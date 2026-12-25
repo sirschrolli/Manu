@@ -37,6 +37,7 @@ const ghost = (boss, life = 12) => {
 function hop(boss, at) {
   ghost(boss, 14);
   pixels(boss.dimension, boss.center, 20);
+  at = boss.apart(at);
   const y = groundY(boss.dimension, { ...at, y: at.y + 0.5 }, 3, 8);
   boss.place({ x: at.x, y: y ?? boss.pos.y, z: at.z });
   pixels(boss.dimension, boss.center, 20);
@@ -101,7 +102,7 @@ const rubber = art("rubberband", 3, 56, {
       hop(boss, { x: l.x + d.x * 2.6, y: l.y, z: l.z + d.z * 2.6 });
       boss.turnTo(l, 360);
       boss.say("windup", 2, 1.3);
-      fx.sector(boss.dimension, "pixel", { ...boss.pos, y: boss.pos.y + 0.3 }, ...arc(boss, 75), 1, 4.8, { n: 26, ticks: 9, size: 0.2, color: MAGENTA, glow: true });
+      fx.fan(boss.dimension, boss.pos, boss.forward, 78, 5, 9, { color: MAGENTA });
     }
     if (i !== 35) return;
     boss.say("smash", 2.5, 1.2);
@@ -144,19 +145,22 @@ function clone(boss, target, at, color, aside) {
     pixels(p.dimension, c, 60, 1.2, 7);
     flash(p.dimension, c, TINT[color], 3.2);
     boss.sound(`${VOICE}.clone_crash`, 2, rand(0.9, 1.1), c);
-    boss.hit(boss.around(p.at, 2.8, 2.6), { damage: scaled(boss, 10), push: [0.8, 0.4], from: c, cause: "magic" });
+    boss.hit(boss.around(p.at, 3.4, 2.6), { damage: scaled(boss, 10), push: [0.8, 0.4], from: c, cause: "magic" });
     p.remove();
   };
+  // Sie erscheinen nie im Gesicht des Spielers und stürzen drei Blöcke vor ihm ab: So sieht man, was da rennt
+  [at, aside] = [boss.apart(at, 3.4), boss.apart(aside, 3.4)];
   const c = prop(boss, "glitch_clone", at, {
     kind: "klon", life: 70, yaw: boss.yaw, end: crash,
     tick(p, i) {
       if (!target.isValid) return pop(p);
       const goal = i < 9 ? aside : target.location, d = toward(p.at, goal, boss.forward), speed = i < 9 ? 0.55 : 0.36;
-      const next = { x: p.at.x + d.x * speed, y: p.at.y, z: p.at.z + d.z * speed };
+      let next = { x: p.at.x + d.x * speed, y: p.at.y, z: p.at.z + d.z * speed };
+      if (i < 9) next = boss.apart(next, 3);                // beim Ausschwärmen um den Spieler herum
       next.y = groundY(p.dimension, next, 1.4, 5) ?? p.at.y;
       p.go({ ...next, y: p.at.y + Math.max(-0.5, Math.min(0.6, next.y - p.at.y)) });
       p.face(Math.atan2(-d.x, d.z) * 180 / Math.PI, 0);
-      if (i > 6 && boss.foes.all().some(e => flat(e.location, p.at) < 2 && Math.abs(e.location.y - p.at.y) < 2.4)) crash(p);
+      if (i > 8 && boss.foes.all().some(e => flat(e.location, p.at) < 2.8 && Math.abs(e.location.y - p.at.y) < 2.4)) crash(p);
     },
     hit: p => pop(p, true),
   });
@@ -250,9 +254,16 @@ const rollback = art("rollback", 7, 76, {
     if (i === 2) boss.say("rollback_mark", 2.5, 1);
     if (i === 10) {
       run.marks = boss.around(boss.pos, 24, 12).map(e => ({ e, at: { ...e.location }, look: e.getRotation?.() }));
-      for (const { at } of run.marks) prop(boss, "rueckbild", at, { kind: "rueckbild", life: 44 });
     }
-    if (i > 10 && i < 50 && i % 10 === 0) for (const { at } of run.marks) fx.ring(dimension, "pixel", { ...at, y: at.y + 0.1 }, 0.7, { n: 10, up: 2, ticks: 12, size: 0.16, color: CYAN, glow: true, spin: 200 });
+    // Sein altes Bild steht erst da, wenn er drei Blöcke fort ist: Vorher stünde es genau in seinen Augen (bis dahin zeigt ein Ring am Boden den Ort)
+    if (i >= 10 && i < 50 && i % 2 === 0) {
+      for (const mark of run.marks) {
+        if (mark.shown || !mark.e.isValid || flat(mark.e.location, mark.at) < 3) continue;
+        mark.shown = true;
+        prop(boss, "rueckbild", mark.at, { kind: "rueckbild", life: 54 - i });
+      }
+    }
+    if (i >= 10 && i < 50 && i % 10 === 0) for (const { at } of run.marks) fx.ring(dimension, "pixel", { ...at, y: at.y + 0.1 }, 0.7, { n: 10, up: 2, ticks: 12, size: 0.16, color: CYAN, glow: true, spin: 200 });
     if (i === 50) {
       boss.say("rollback", 3, 1);
       const back = run.marks.filter(({ e, at }) => boss.foes.is(e) && flat(e.location, at) < 48 && e.dimension.id === dimension.id);
@@ -271,6 +282,7 @@ const rollback = art("rollback", 7, 76, {
       }
       boss.announce("§b", text("rollback"));
       run.lunge = back.map(({ at }) => at).sort((a, b) => flat(a, boss.pos) - flat(b, boss.pos))[0];
+      if (run.lunge) fx.circle(dimension, boss.ground(run.lunge), 3.4, 12, { color: RED });             // Dorthin springt er mit dem Hammer
     }
     if (!run.lunge) return;
     if (i === 52) boss.say("windup", 2, 1.2);
@@ -376,13 +388,12 @@ const speedhack = art("speedhack", 12, 98, {
       run.done = false;
     }
     if (p < 10) {
-      boss.turnTo(target.location, 40);
-      run.dir = toward(pos, target.location, boss.forward);
-      if (p % 4 === 1) {
-        const y = boss.ground(pos).y + 0.3, on = s => ({ x: pos.x + run.dir.x * s, y, z: pos.z + run.dir.z * s });
-        fx.line(dimension, "pixel", on(2), on(15), { n: 18, color: RED, size: 0.26, ticks: 5, spread: 0.1, glow: true });
-        fx.line(dimension, "pixel", on(2.5), on(15), { n: 12, color: CYAN, size: 0.2, ticks: 5, spread: 0.3, glow: true });
-      }
+      const y = boss.ground(pos).y, on = s => ({ x: pos.x + run.dir.x * s, y, z: pos.z + run.dir.z * s });
+      if (p < 6) {
+        boss.turnTo(target.location, 40);
+        run.dir = toward(pos, target.location, boss.forward);
+        if (p % 3 === 1) fx.line(dimension, "pixel", { ...on(2), y: y + 0.3 }, { ...on(15), y: y + 0.3 }, { n: 18, color: CYAN, size: 0.24, ticks: 5, spread: 0.3, glow: true });
+      } else if (p === 6) fx.lane(dimension, on(1), on(16), 2.2, 15, { color: RED });       // Hier rast er gleich entlang: zur Seite!
       return boss.stop();
     }
     if (p === 10) {

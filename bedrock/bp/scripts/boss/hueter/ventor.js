@@ -202,11 +202,11 @@ guardian("ventor", {
   attacks: [
     // Böe: ein Kegel, der einen gegen die Mauer wirft
     attack({
-      name: "gust", clip: "attack_4", ticks: 30, cooldown: 0, turn: 12, turnRate: 14, again: false, weight: pick(2, 1, 0),
+      name: "gust", clip: "attack_4", ticks: 30, cooldown: 0, turn: 6, turnRate: 14, again: false, weight: pick(2, 1, 0),
       tick(boss, target, t) {
         const f = boss.forward, a = Math.atan2(f.z, f.x), w = 42 * Math.PI / 180;
         if (t === 2) play(boss, say("gather", 2.2));
-        if (t === 4) for (const r of [3, 6, 9]) fx.sector(boss.dimension, "glow", { ...boss.pos, y: boss.pos.y + 0.15 }, a - w, a + w, r - 0.2, r, { n: 12 + r * 2, color: WIND, ticks: 10, size: 0.18 });
+        if (t === 4) fx.fan(boss.dimension, boss.pos, f, 42, 9.4, 11, { color: WIND });
         if (t !== 14) return;
         play(boss, say("gust", 3));
         for (const y of [0.5, 1.4]) fx.sector(boss.dimension, "cloud", { ...boss.pos, y: boss.pos.y + y }, a - w, a + w, 1.2, 3, { n: 40, grow: 13, color: 0xe6ffff, ticks: 10, size: 0.55 });
@@ -225,7 +225,7 @@ guardian("ventor", {
       tick(boss, target, t, run) {
         const f = boss.forward;
         boss.vel = t >= 11 && t < 15 ? { x: f.x * 0.8, y: 0, z: f.z * 0.8 } : { x: 0, y: 0, z: 0 };
-        if (t === 3) fx.line(boss.dimension, "glow", { ...boss.point(0, 0.2, 1) }, boss.point(0, 0.2, 5.6), { n: 18, color: BRONZE, size: 0.18, ticks: 9, spread: 0.4 });
+        if (t === 3) fx.lane(boss.dimension, boss.point(0, 0, 0.8), boss.point(0, 0, 7.6), 1.6, 11, { color: BRONZE });
         if (t === 11) play(boss, say("thrust", 2.4));
         if (t < 12 || t > 15) return;
         if (t === 12) fx.line(boss.dimension, "star", boss.point(-0.3, 1.8, 1), boss.point(-0.3, 1.6, 4.8), { n: 20, color: BRONZE, size: 0.3, ticks: 7, spread: 0.1 });

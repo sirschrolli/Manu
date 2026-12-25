@@ -10,9 +10,10 @@
 // auf, Treffer und Heilung blitzen, an einer Phase zerspringt ihr Edelstein. Jede Nachricht sagt, wo etwas jetzt steht und wo in einer Viertelsekunde; dazwischen
 // bewegt es das Gerät. Eigens geschickt wird nur, solange sich etwas bewegt (`nudge`, höchstens fünfmal je Sekunde), dazu einmal eine Sekunde danach zur Sicherheit.
 import { world } from "@minecraft/server";
+import { answer, ask } from "../../core/bus.js";
 import { everyone } from "../../core/everyone.js";
 import { carry, nudge } from "../../core/screen.js";
-import { german } from "../../core/text.js";
+import { actionbar, german } from "../../core/text.js";
 import { every, now, report } from "../../core/time.js";
 import { BARS, FIELDS, HEAD, LETTERS, MARKS, NO_CARD, NO_SIGHT, PLACES } from "../../data/bars.js";
 import { fog } from "../../events/veil.js";
@@ -240,6 +241,17 @@ carry(player => {
   }
   return text;
 });
+
+// Wer statt unserer Oberfläche die einfache Zeile gewählt hat (Einstellungen), liest Name und Leben dort
+answer("line_busy", ({ player }) => !!views.get(player.id)?.list.length);
+every(20, () => {
+  for (const player of everyone()) {
+    const own = views.get(player.id), view = own?.list.find(({ gone }) => !gone);
+    if (!view || !ask("plain_screen", { player }, false)) continue;
+    const { entry, life } = view.gauge, full = Math.max(life > 0 ? 1 : 0, Math.round(life * 20));
+    actionbar(player, `§6${entry.names[own.german ? 0 : 1]} §c${"|".repeat(full)}§8${"|".repeat(20 - full)} §f${Math.ceil(life * 100)}`);
+  }
+}, "Bosszeile");
 
 /** Welche Leisten er gerade sieht (für Proben). */
 export const gaugesOf = player => views.get(player.id)?.list.map(({ gauge }) => gauge) ?? [];

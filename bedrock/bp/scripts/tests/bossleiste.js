@@ -94,8 +94,9 @@ probe("bossleiste", async ({ ok, equal, player, dimension, wait }) => {
   await wait(20);
   equal(bars(me)?.map(p => p.bar), ["fire"], "zurück in der Nähe");
 
-  // Besiegt: Sie läuft leer und vergeht
+  // Besiegt: Sie läuft leer und vergeht (erst abwarten, bis sie nach der Rückkehr wieder ganz dasteht)
   body.heal();
+  await wait(30);
   boss.collapse(me);
   const end = (await film(70)).filter(Boolean);
   ok(end.some(p => p.steht === "o" && p.jetzt < 60) && end.at(-1).steht === "x", `Tod: ${end.map(p => p.steht + p.jetzt).join(" ")}`);

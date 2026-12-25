@@ -22,6 +22,7 @@ import { reward } from "./reward.js";
 import { clearShots } from "./shots.js";
 import { SkyWard } from "./sky.js";
 import { bodyPoint, clampBox, clear, forward, onGround, wrap, yawOf } from "./space.js";
+import { unveil } from "./unveil.js";
 
 const KEY = "kaw:boss";
 const lerp = (f, a, b) => a + (b - a) * clamp(f, 0, 1);
@@ -353,6 +354,7 @@ export class Boss {
     emit("boss_started", { boss: this.entity, id: this.id, players: near, home: this.home, lair: this.lair, music: this.def.music });
     this.call("awaken", "start");
     if (!this.def.awaken?.ticks) this.begin();
+    else unveil(this, near);
   }
   hardness() {
     const byDifficulty = this.def.difficulty;
@@ -418,6 +420,7 @@ export class Boss {
         this.sky?.tick();
       }
       this.move();
+      if (this.age % 3 === 0 && !this.scene) this.makeRoom();
     }
     if (this.age % 20 === 0) this.recover();
     if (this.dirty || this.age % 200 === 0) this.save();
@@ -510,7 +513,7 @@ export class Boss {
     if (this.flying) return this.circle(at, this.def.flies?.radius ?? 26, this.def.flies?.height ?? 18, this.def.flies?.speed ?? 0.65);
     const d = flat(at, this.pos);
     const value = v => (typeof v === "function" ? v(this, d) : v);
-    this.chase(at, { stopAt: value(this.def.stopAt) ?? 1.2 + this.body.width * 0.5, speed: value(this.def.stride) ?? 2.16 * this.body.speed * this.body.speed, turnRate: this.def.turnRate ?? 9 });
+    this.chase(at, { stopAt: Math.max(value(this.def.stopAt) ?? 1.2 + this.body.width * 0.5, this.berth && this.berth + 0.3), speed: value(this.def.stride) ?? 2.16 * this.body.speed * this.body.speed, turnRate: this.def.turnRate ?? 9 });
   }
 
   phases() {

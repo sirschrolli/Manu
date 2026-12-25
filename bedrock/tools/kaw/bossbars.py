@@ -19,6 +19,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from . import barlife, bosscard, lettering, skyward
+from .anzeigen import read, some
 from .common import MOD
 
 BARS = {k: v for k, v in json.loads((Path(__file__).parent / "bossbars.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
@@ -28,8 +29,8 @@ TOP = 15
 HIGH = TOP + H
 FOLDER = "textures/kaw/gui/boss"
 #: Der Bogen: Bild -> (links, oben, breit, hoch). Das Band der Füllung ist um eine Musterlänge (256) länger als der Balken, damit es strömen kann
-SHEET = (512, 360)
-STRIP, SHINE = (0, 0, 438, 9), (0, 10, 438, 9)
+SHEET = (512, 372)
+STRIP, SHINE, ICY = (0, 0, 438, 9), (0, 10, 438, 9), (0, 360, 438, 9)
 EMPTY, TRAIL, EDGE = (0, 20, 182, 9), (190, 20, 182, 9), (380, 20, 9, 9)
 FRAME, LIGHT, AURA, FACE = (0, 30, 240, 44), (250, 30, 240, 44), (0, 76, 240, 44), (250, 76, 96, 96)
 GEMS, GLOWS = [(0, 122 + 10 * k, 190, 9) for k in range(3)], [(0, 152 + 10 * k, 190, 9) for k in range(3)]
@@ -165,6 +166,9 @@ def sheet(ctx, bar, entry, motes) -> Image.Image:
         strip.paste(tile, (i, 0))
     out.paste(strip, STRIP[:2])
     out.paste(barlife.bright(strip), SHINE[:2])
+    # unter dem Schild ist sie wie vereist (fertig gemalt: Das Gerät tönt erst und macht dann grau, nicht umgekehrt)
+    ice = strip.convert("L").point(lambda v: min(255, 70 + v))
+    out.paste(Image.merge("RGBA", (ice.point(lambda v: round(v * 0.62)), ice.point(lambda v: round(v * 0.9)), ice, strip.getchannel("A"))), ICY[:2])
     empty = cut(0, 58, w, h)
     out.paste(empty, EMPTY[:2])
     # die Spur eines Treffers: hell, in der Mitte am hellsten; und die glimmende Kante der Füllung
@@ -273,7 +277,7 @@ INNER, BODY, HEAD_AT = (BAR[0], BAR[1] + TOP, BAR[2], BAR[3]), (0, TOP, W, H), (
 SHADE, FLOW, RUSH, GLASS, GLOWING, RIM, TRACE, FLASH, HOLLOW, HALO, BODY_Z, GLEAM, FACE_Z, SIGNS, STONES, NAME_Z, MOTES, SHARDS = 0, 1, 3, 4, 5, 6, 8, 10, 11, 13, 16, 17, 21, 23, 24, 26, 27, 35
 
 
-#: Bilder, die sich alle teilen: Sie liegen vom ersten Augenblick an im Speicher
+#: Bilder, die sich alle teilen: Beim Laden zeigt sie der gemeinsame Vorrat ein paar Sekunden lang als Punkte (`stock` in anzeigen.py), dann behält das Gerät sie
 SHARED = ("schatten", "zeichen", "splitter", "funken", "schleier", "visier", "karte_grund")
 
 
@@ -286,7 +290,8 @@ def reader(k: int) -> dict:
     """Das Lesepult eines Platzes: schneidet seine Stellen aus der Nachricht und legt sie bereit. Nur hier wird gerechnet."""
     own = lambda expression, target: {"binding_type": "view", "source_property_name": expression, "target_property_name": target}  # noqa: E731
     is_ = lambda name, sign, target: own(f"('{sign}' = {field(name)})", target)  # noqa: E731
-    return {"type": "panel", "size": [1, 1], "controls": [{"vorab": preloaded("#texture", 0, bindings=[{"binding_type": "view", "source_control_name": f"kaw_bosse_pult_{k + 1}", "source_property_name": "#bogen", "target_property_name": "#texture"}])}],
+    from_here = lambda name, target: {"binding_type": "view", "source_control_name": f"kaw_bosse_pult_{k + 1}", "source_property_name": name, "target_property_name": target}  # noqa: E731
+    return {"type": "panel", "size": [1, 1], "controls": [{"vorab": preloaded("#texture", 0, visible=False, bindings=[from_here("#bogen", "#texture"), from_here("#da", "#visible")])}],
             "property_bag": {"#p": BLANK, "#s": BLANK[START + SIZE * k:START + SIZE * (k + 1)]}, "bindings": [
         {"binding_type": "view", "source_control_name": "kaw_bosse_fach", "source_property_name": "#p", "target_property_name": "#p"},
         own(cut(START + SIZE * k, START + SIZE * (k + 1), "#p"), "#s"),
@@ -306,7 +311,7 @@ def body(ui: dict) -> dict:
     """Eine Leiste, wie sie dasteht. Der Auftritt und der Abgang zeigen dieselbe noch einmal, in Bewegung."""
     slow = {"uv": chain(ui, "stroemt", "uv", ([0, 0], [128, 0], 5.76), ([128, 0], [256, 0], 5.76))}
     fast = {"uv": chain(ui, "rauscht", "uv", ([0, 0], [128, 0], 2.56), ([128, 0], [256, 0], 2.56))}
-    pulse, soft, wave = (chain(ui, name, "alpha", (a, b, t), (b, a, t), easing="in_out_sine") for name, a, b, t in (("puls", 0.25, 1.0, 0.55), ("schimmer", 0.3, 0.62, 0.9), ("woge", 0.1, 0.34, 0.55)))
+    pulse, soft, wave = (chain(ui, name, "alpha", (a, b, t), (b, a, t), easing="in_out_sine") for name, a, b, t in (("puls", 0.25, 1.0, 0.55), ("schimmer", 0.5, 0.85, 0.9), ("woge", 0.1, 0.34, 0.55)))
     # Glanz: Schmale Fenster ziehen alle paar Sekunden über die Leiste; darin sieht man den hellen Rahmen, der dabei an seinem Platz bleibt.
     # Drei ineinander, immer schmaler und heller: So wirkt der Streif weich
     glints = []
@@ -322,7 +327,7 @@ def body(ui: dict) -> dict:
         {"stroemt": picture(STRIP, FLOW, INNER, shown("#ruhig"), **slow)},
         {"rauscht": picture(STRIP, FLOW + 1, INNER, shown("#letzte"), visible=False, **fast)},
         {"glueht": picture(SHINE, RUSH, INNER, shown("#letzte"), visible=False, alpha=wave, **fast)},
-        {"glas": picture(STRIP, GLASS, INNER, shown("#schild"), visible=False, grayscale=True, color=[0.62, 0.9, 1.0], alpha=soft)},
+        {"glas": picture(ICY, GLASS, INNER, shown("#schild"), visible=False, alpha=soft)},
         {"kante": {"type": "panel", "size": FULL, "bindings": [shown("#offen")], "controls": [{"licht": cover(EDGE, RIM, "#kante")}]}},
         {"spur": cover(TRAIL, TRACE, "#deckt")},
         {"leer": cover(EMPTY, HOLLOW, "#spur")},
@@ -345,12 +350,20 @@ def once(control: str, flag: str) -> dict:
             "bindings": [desk(f"({flag} * 1)", "#collection_length")]}
 
 
-def chosen(key: str, roles: dict, **given) -> dict:
-    """Eine Fabrik, die nachschlägt, was sie erzeugt: `roles` sagt zu jedem Schlüssel, welche Bausteine. Kommt ein unbekannter, erzeugt sie nichts."""
+def built(control: str, pult: str, flag: str = "#da") -> dict:
+    """Erst wenn `flag` wahr wird, entsteht `control`, und danach vergeht es wieder. Denn endlose Bewegungen (Strömen, Glanz, Glimmen) laufen am Gerät auch auf
+    unsichtbaren Teilen weiter, und jede, die etwas verschiebt, lässt es jedes Bild alle Plätze neu ausrechnen: Ohne Boss soll keine einzige da sein."""
+    name = f"kaw_bosse_bau_{control}"
+    return {"type": "stack_panel", "size": FULL, "collection_name": name, "factory": {"name": name, "control_name": f"kaw_bosse.{control}"},
+            "bindings": [{"binding_type": "view", "source_control_name": pult, "source_property_name": f"({flag} * 1)", "target_property_name": "#collection_length"}]}
+
+
+def chosen(key: str, none: str, roles: dict, **given) -> dict:
+    """Eine Fabrik, die nachschlägt, was sie erzeugt: `roles` sagt zu jedem Schlüssel, welche Bausteine; bei `none` keine."""
     known = sorted({role for names in roles.values() for role in names})
     return {"type": "stack_panel", "size": FULL, "collection_name": "kaw_bosse_wahl", **given,
             "factory": {"name": "kaw_bosse_wahl", "control_ids": {role: f"@kaw_bosse.{role}" for role in known}, "factory_variables": ["$pult", *given]},
-            "property_bag": {f"#{k}": names for k, names in roles.items()},
+            "property_bag": {"#wahl": none, f"#{none}": [], **{f"#{k}": names for k, names in roles.items()}},
             "bindings": [desk(key, "#wahl"), {"binding_type": "view", "source_property_name": "('#' + #wahl)", "target_property_name": "#collection_length"}]}
 
 
@@ -367,7 +380,7 @@ def effects(ui: dict, motes: dict) -> list:
     # Der Edelstein über einer Kerbe zerspringt: Welche es ist, sagt ein Buchstabe – jede hat zwei, damit auch dieselbe zweimal nacheinander zerspringen kann
     for i, name in enumerate(("splitter", "funken")):
         ui[f"fliegt_{i}"] = {"anim_type": "flip_book", "frame_count": barlife.BURST_FRAMES, "fps": barlife.BURST_FPS, "looping": False}
-    size, burst = barlife.BURST, {"o": []}
+    size, burst = barlife.BURST, {}
     for i, f in enumerate(marks()):
         middle = (BAR[0] + round(BAR[2] * f) + 0.5, BAR[1] - 5.5 + TOP)
         box = (middle[0] - size / 2, middle[1] - size / 2, size, size)
@@ -382,11 +395,11 @@ def effects(ui: dict, motes: dict) -> list:
         {"ganz@kaw_bosse.leiste": {"offset": "@kaw_bosse.steigt", "alpha": fade("vergeht", 1.0, 0.0, 1.1, "in_quad"), "propagate_alpha": True}},
         {"licht": picture(LIGHT, GLEAM, BODY, alpha=fade("verglueht", 1.0, 0.0, 0.7))}]}
     swarm = lambda which, name, start: {f"schwebt_{name}": {"type": "panel", "size": FULL, "layer": MOTES + 2 * list(barlife.FIELDS).index(name), "controls": [{"fabrik": chosen(  # noqa: E731
-        which, {f"{start}{n:02}": ([f"schwebt_{kinds[k][0].lower()}"] if (k := 1 if name == "auch" else 0) < len(kinds) else []) for n, kinds in numbered(motes)} | {f"{start}00": []},
+        which, f"{start}00", {f"{start}{n:02}": ([f"schwebt_{kinds[k][0].lower()}"] if (k := 1 if name == "auch" else 0) < len(kinds) else []) for n, kinds in numbered(motes)},
         **{"$feld": [barlife.AT[0] + barlife.FIELDS[name][0], barlife.AT[1] + barlife.FIELDS[name][1]]})}]}}
     return [
         *[{f"{name}_{sign}": once(name, f"#{name}_{sign}")} for name in ("treffer", "heilt", "phase") for sign in "ab"],
-        {"bricht": chosen("#bricht", burst)}, {"kommt": once("auftritt", "#kommt")}, {"geht": once("abgang", "#geht")},
+        {"bricht": chosen("#bricht", "o", burst)}, {"kommt": once("auftritt", "#kommt")}, {"geht": once("abgang", "#geht")},
         swarm("#id", "grund", "b"), swarm("#id", "auch", "b"), swarm("#mehr", "mehr", "c"), swarm("#sturm", "sturm", "d")]
 
 
@@ -429,25 +442,33 @@ def screen(motes: dict, sight: dict) -> dict:
     ui["leiste"] = body(ui)
     ui["wirkungen"] = {"type": "panel", "size": FULL, "controls": effects(ui, motes)}
     for k in range(PLACES):
-        ui[f"platz_{k + 1}"] = {"type": "panel", "size": FULL, "$pult": f"kaw_bosse_pult_{k + 1}", "controls": [
-            {"da": {"type": "panel", "size": FULL, "bindings": [shown("#steht")], "controls": [{"ganz@kaw_bosse.leiste": {}}]}},
-            {"gleitet": {"type": "panel", "size": FULL, "bindings": [shown("#steht")], "factory": {"name": "hud_title_text_factory", "control_ids": {"hud_title_text": f"gleiten@{gliding(ui, k)}"}}}},
-            {"wirkung@kaw_bosse.wirkungen": {}}]}
+        pult = {"$pult": f"kaw_bosse_pult_{k + 1}"}
+        ui[f"inhalt_{k + 1}"] = {"type": "panel", "size": FULL, **pult, "controls": [
+            {"da": {"type": "panel", "size": FULL, "bindings": [shown("#steht")], "controls": [{"ganz@kaw_bosse.leiste": {}}]}}, {"wirkung@kaw_bosse.wirkungen": {}}]}
+        ui[f"platz_{k + 1}"] = {"type": "panel", "size": FULL, **pult, "controls": [
+            {"bau": built(f"inhalt_{k + 1}", pult["$pult"])},
+            {"gleitet": {"type": "panel", "size": FULL, "bindings": [shown("#steht")], "factory": {"name": "hud_title_text_factory", "control_ids": {"hud_title_text": f"gleiten@{gliding(ui, k)}"}}}}]}
     # Ein Boss: groß in der Mitte. Kommen weitere dazu, stehen sie kleiner nebeneinander darunter. Die Höhe folgt immer der Breite
     big, small, ratio = 37.5, 25, HIGH / W
     here = lambda k: [{"binding_type": "view", "source_control_name": f"kaw_bosse_pult_{k}", "source_property_name": "#da", "target_property_name": "#visible"}]  # noqa: E731
+    # Wie viel Platz die Knöpfe der Oberfläche oben brauchen, fragt das Gerät jedes Bild – aber nur, solange ein Boss da ist
+    asked = lambda name, target: {"binding_name": name, "binding_name_override": target, "binding_type": "global", "binding_condition": "always_when_visible"}  # noqa: E731
+    ui["rand"] = {"type": "panel", "visible": False, "size": [1, 1], "bindings": [*here(1), asked("#boss_hud_padding", "#knoepfe"), asked("#boss_hud_touch_padding", "#finger")]}
     room = lambda name, high: {"type": "panel", "visible": False, "size": ["100%", high], "bindings": [  # noqa: E731
-        {"binding_name": name, "binding_name_override": "#visible", "binding_type": "global", "binding_condition": "always"}]}
+        {"binding_type": "view", "source_control_name": "kaw_bosse_rand", "source_property_name": name, "target_property_name": "#visible"}]}
     hidden, slim = {"visible": False}, {"size": [f"{100 / ratio:.7f}%y", "100%"]}
     ui["post"] = {"type": "panel", "size": [1, 1], "controls": [{"kaw_bosse_fach@kaw_bosse.fach": {}}, *[{f"kaw_bosse_pult_{k + 1}": reader(k)} for k in range(PLACES)], {"kaw_bosse_visier": sight}, {"kaw_bosse_kartenpult": bosscard.reader(cut, CARD)},
-                                                                  *[{f"vorab_{name}": preloaded(f"{FOLDER}/{name}", i)} for i, name in enumerate(SHARED)]]}
+        {"kaw_bosse_rand@kaw_bosse.rand": {}},
+        {"vorrat": {"type": "panel", "visible": False, "size": [1, 1], "bindings": [read("vorrat", some(1, 2), "#visible")],
+                    "controls": [{f"vorab_{name}": preloaded(f"{FOLDER}/{name}", i)} for i, name in enumerate(SHARED)]}}]}
     ui["leisten"] = {"type": "stack_panel", "orientation": "vertical", "size": FULL, "layer": 14, "controls": [
-        {"platz_fuer_knoepfe": room("#boss_hud_padding", 20)}, {"platz_fuer_finger": room("#boss_hud_touch_padding", "15%")}, {"rand": {"type": "panel", "size": ["100%", "0.9%"]}},
+        {"platz_fuer_knoepfe": room("#knoepfe", 20)}, {"platz_fuer_finger": room("#finger", "15%")}, {"rand": {"type": "panel", "size": ["100%", "0.9%"]}},
         {"oben": {"type": "panel", **hidden, "size": ["100%", f"{big * ratio:.7f}%x"], "bindings": here(1), "controls": [{"platz_1@kaw_bosse.platz_1": {"size": [f"{big}%", "100%"]}}]}},
         {"luft": {"type": "panel", "size": ["100%", "0.8%"]}},
         {"unten": {"type": "panel", **hidden, "size": ["100%", f"{small * ratio:.7f}%x"], "bindings": here(2), "controls": [
             {"reihe": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", "100%"], "controls": [
-                {"platz_2@kaw_bosse.platz_2": slim}, {"platz_3@kaw_bosse.platz_3": {**slim, **hidden, "bindings": here(3)}}]}}]}}]}
+                {"platz_2@kaw_bosse.platz_2": slim}, {"platz_3@kaw_bosse.platz_3": {**slim, **hidden, "bindings": here(3)}}]}}]}},
+        {"luft_zur_karte": {"type": "panel", "size": ["100%", "3.4%"]}}, {"bosskarte@kaw_bosse.karte": {}}]}
     return ui
 
 
@@ -474,7 +495,7 @@ def run(ctx):
               f"/** Anteile, bei denen ein Edelstein zerspringen kann: Der wievielte es ist, sagt der Buchstabe. */\nexport const MARKS = {json.dumps(marks())}, LETTERS = {json.dumps(LETTERS)};\n"
               f"/** Dahinter die Stellen der Himmelswacht (boss/core/sight.js): So steht dort nichts. */\nexport const NO_SIGHT = {json.dumps(skyward.NONE)};\n"
               f"/** Und ganz hinten die der großen Karte (boss/core/card.js): Nummer und Schritt. */\nexport const NO_CARD = {json.dumps(bosscard.NONE)};\n")
-    ward, sight = skyward.run(ctx, cut, SIGHT, LETTERS)
+    ward, sight = skyward.run(ctx, cut, SIGHT, LETTERS, built)
     ctx.write("rp", "ui/kaw_bosse.json", {**screen(motes, sight), **ward, **bosscard.controls()})
     bosscard.run(ctx, BARS, full_names)
     ctx.report(f"{len(rows)} Bossleisten")

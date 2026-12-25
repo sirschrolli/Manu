@@ -2,7 +2,7 @@
 // es einmal je Tick in `move()`. Teil der Klasse Boss (boss.js).
 import { wallAt } from "../../core/ray.js";
 import { clamp, flat } from "../../core/vec.js";
-import { height } from "./foes.js";
+import { height, impulse, isPlayer } from "./foes.js";
 import { approach, clear, groundY, spin, toward, turn, wrap, yawOf } from "./space.js";
 
 export const MOTION = {
@@ -48,6 +48,45 @@ export const MOTION = {
   walk(speed) {
     const d = this.forward;
     this.vel = { x: d.x * speed, y: 0, z: d.z * speed };
+  },
+  /**
+   * So viel Platz braucht seine Figur um sich (Blöcke von der Mitte; 0: keinen). Wer näher steht, sieht nur noch Stoff und Schuppen. Große halten sich darum
+   * jeden vom Leib; `def.berth` setzt es fest (Weltenfresser und Kraken: 0, dort gehört Berührung zum Kampf).
+   */
+  get berth() {
+    if (this.def.berth !== undefined) return this.def.berth;
+    const { width, height: tall } = this.body;
+    if (tall < 2.9 && width < 1.6) return 0;
+    // so weit, dass er noch zuschlagen kann (Reichweite eines Wesens in Java) – und der Spieler auch
+    return Math.min(width * 0.5 + Math.min(2, tall * 0.5, 0.8 + width * 0.55), Math.sqrt(4 * width * width + 0.6) - 0.4);
+  },
+  /** Schiebt sanft hinaus, wer in seiner Figur steht: am Rand kaum, in der Mitte fest. */
+  makeRoom() {
+    const room = this.berth, { x, y, z } = this.pos;
+    if (!room) return;
+    for (const e of this.foes.all()) {
+      if (!isPlayer(e)) continue;
+      const l = e.location, dx = l.x - x, dz = l.z - z, d = Math.hypot(dx, dz);
+      if (d >= room || l.y > y + this.body.height || l.y < y - 1.5 || e.isGliding) continue;
+      const force = 0.14 + 0.5 * (1 - d / room), way = d > 0.05 ? { x: dx / d, z: dz / d } : this.forward;
+      impulse(e, { x: way.x * force, y: 0, z: way.z * force });
+    }
+  },
+  /**
+   * Derselbe Ort – aber nie auf einem Spieler: So weit rückt er (oder sein Doppelgänger, `min`) fort, dass man die ganze Figur sieht. Taugt der neue Platz nichts,
+   * bleibt es beim alten.
+   */
+  apart(at, min = Math.max(3, this.berth + 0.8)) {
+    let { x, z } = at, moved = false;
+    for (const player of this.players(60)) {
+      const l = player.location, dx = x - l.x, dz = z - l.z, d = Math.hypot(dx, dz);
+      if (d >= min || Math.abs(l.y - at.y) > this.body.height + 2) continue;
+      const look = player.getViewDirection(), a = d > 0.2 ? Math.atan2(dz, dx) : Math.atan2(look.z, look.x);
+      [x, z, moved] = [l.x + Math.cos(a) * min, l.z + Math.sin(a) * min, true];
+    }
+    if (!moved) return at;
+    const y = groundY(this.dimension, { x, y: at.y + 1.2, z }, 2, 5);
+    return y === undefined || !clear(this.dimension, { x, y: y + 0.4, z }, { x, y: y + Math.max(1.6, this.body.height * 0.8), z }) ? at : { x, y, z };
   },
   /** Gleitet so, dass er im nächsten Augenblick genau dort ist (für Erwachen, Griffe, feste Bahnen); in der Luft oder als Geist. */
   glide(at) {

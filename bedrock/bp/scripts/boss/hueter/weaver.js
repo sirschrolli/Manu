@@ -92,11 +92,11 @@ guardian("star_weaver", {
   attacks: [
     // Biss
     attack({
-      name: "bite", clip: "attack_3", ticks: 22, cooldown: 25, turn: 10, turnRate: 14, holds: false, again: false, weight: by(3, 0, 0),
+      name: "bite", clip: "attack_3", ticks: 22, cooldown: 25, turn: 6, turnRate: 14, holds: false, again: false, weight: by(3, 0, 0),
       tick(boss, target, t) {
         const d = boss.forward;
         boss.vel = t >= 6 && t < 10 && flat(target.location, boss.pos) > 2.4 ? { x: d.x * 0.45, y: 0, z: d.z * 0.45 } : { x: 0, y: 0, z: 0 };
-        if (t === 4) fx.sector(boss.dimension, "glow", feet(boss), Math.atan2(d.z, d.x) - 0.6, Math.atan2(d.z, d.x) + 0.6, 1.5, 4.6, { n: 26, color: STAR, ticks: 9, size: 0.18 });
+        if (t === 4) fx.fan(boss.dimension, boss.pos, d, 60, 5.2, 8, { color: STAR });
         if (t !== 11) return;
         play(boss, say("bite", 2.5));
         boss.hit(boss.around(boss.pos, 4.6, 3).filter(e => boss.angleTo(e.location) < 60), { damage: fierce(boss, 13), push: [0.5, 0.22], afflict: ill("poison", 80, 1) });

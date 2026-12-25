@@ -103,7 +103,11 @@ const jet = attack({
     boss.head = boss.yaw;
     const from = boss.point(0, 1.5, 2.6), f = boss.forward, dir = { x: f.x, y: -0.08, z: f.z };
     if (i === 2) boss.say("roar", 2, 1.3);
-    if (i < 18) return void (i % 3 === 0 && fx.burst(boss.dimension, "water", from, { n: 4, radius: 0.5, speed: 0.6 }));
+    if (i < 18) {
+      if (i % 3) return;
+      fx.burst(boss.dimension, "water", from, { n: 4, radius: 0.5, speed: 0.6 });
+      return void fx.beam(boss.dimension, from, { x: from.x + dir.x * JET, y: from.y + dir.y * JET, z: from.z + dir.z * JET }, { wide: 0.07, ticks: 4, color: AQUA });
+    }
     if (i === 18 || i === 44) boss.say("jet", 3, i === 18 ? 1 : 0.9);
     if (i >= 66) return;
     fx.spray(boss.dimension, "water", from, dir, { n: 9, speed: 20, spread: 1.6, size: 0.6, ticks: 14, drag: 0.2 });
@@ -200,7 +204,8 @@ const roll = attack({
       run.bounced = false;
       boss.say("roll", 3, 1);
       // die Bahn leuchtet auf, ehe er schnell wird
-      fx.line(boss.dimension, "water", { ...boss.pos, y: boss.pos.y + 0.3 }, { x: boss.pos.x + run.dir.x * 14, y: boss.pos.y + 0.3, z: boss.pos.z + run.dir.z * 14 }, { n: 30, ticks: 14, size: 0.35, spread: 1.4 });
+      const g = boss.ground(boss.pos), wide = boss.body.width * 0.5 + 0.9;
+      fx.lane(boss.dimension, { x: g.x + run.dir.x * wide, y: g.y, z: g.z + run.dir.z * wide }, { x: g.x + run.dir.x * 16, y: g.y, z: g.z + run.dir.z * 16 }, wide, 18, { color: AQUA });
     }
     boss.yaw += 38;
     const { dir } = run;

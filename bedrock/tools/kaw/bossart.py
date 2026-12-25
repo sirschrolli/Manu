@@ -1,8 +1,10 @@
 """Bilder und Teilchen für die Künste der Bosse: Warnkreise, Wellen, Strahlen, Wirbel, Säulen, Splitter (bp/scripts/boss/core/fx.js spielt sie ab).
 
-Sieben Teilchen (kingdomsatwar:boss_…), jedes auch leuchtend (…_glow), dazu Siegel und Pfeil der Himmelswacht (wacht_…). Alles, was sie zeigen sollen, bekommen sie als Molang-Werte vom Script: Farbe,
-Bild, Anzahl, Größe, Dauer, Form. Ein Aufruf zeichnet so eine ganze Welle oder einen ganzen Wirbel – das hält ein Handy aus. Zwei Bilder:
-boss_small (16 Punkte, je Reihe acht Schritte eines Funkens) und boss_shapes (128 Punkte, 4 × 4: Kreise am Boden und Stehendes)."""
+Sieben Teilchen (kingdomsatwar:boss_…), jedes auch leuchtend (…_glow), drei Zeichen, die auf jedem Boden zu sehen sind (boss_sign, boss_path,
+boss_beam), dazu Siegel und Pfeil der Himmelswacht (wacht_…). Alles, was sie zeigen sollen, bekommen sie als Molang-Werte vom Script: Farbe, Bild,
+Anzahl, Größe, Dauer, Form. Ein Aufruf zeichnet so eine ganze Welle oder einen ganzen Wirbel – das hält ein Handy aus. Vier Bilder: boss_small
+(16 Punkte, je Reihe acht Schritte eines Funkens), boss_shapes (128 Punkte, 4 × 4: Kreise am Boden und Stehendes), boss_signs (128 Punkte, 4 × 2:
+Ansagen) und boss_watch (Himmelswacht)."""
 import numpy as np
 from PIL import Image
 
@@ -96,14 +98,17 @@ def _ring(n):
     return _white(np.maximum.reduce([line(0.95, 0.045), 0.7 * line(0.84, 0.02), ticks * 0.9, gems, 0.22 * _soft(r, 0.55, 0.95) * (r < 0.95)]))
 
 
-def _circle(n):
-    """Zauberkreis: drei Ringe, dazwischen eine Blüte und kleine Bögen – keine Schriftzeichen, kein Stern."""
+def _spell(n, more=0.0):
+    """Die Linien des Zauberkreises: drei Ringe, dazwischen eine Blüte und kleine Bögen – keine Schriftzeichen, kein Stern. `more`: so viel breiter (für den Saum)."""
     x, y = _grid(n)
     r, a = np.hypot(x, y), np.arctan2(y, x)
-    line = lambda at, w: np.clip(1 - np.abs(r - at) / w, 0, 1)
-    petals = np.clip(1 - np.abs(r - (0.5 + 0.16 * np.cos(8 * a))) / 0.028, 0, 1)
-    arcs = np.clip(1 - np.abs(r - (0.76 + 0.045 * np.cos(24 * a))) / 0.02, 0, 1)
-    return _white(np.maximum.reduce([line(0.95, 0.04), line(0.87, 0.018), petals, arcs, line(0.26, 0.025), 0.35 * np.clip(1 - r / 0.22, 0, 1), 0.12 * (r < 0.95)]))
+    line = lambda at, w: np.clip((1 - np.abs(r - at) / (w + more)) * (1 + 30 * more), 0, 1)  # noqa: E731
+    return np.maximum.reduce([line(0.95, 0.04), line(0.87, 0.018), line(0.5 + 0.16 * np.cos(8 * a), 0.028), line(0.76 + 0.045 * np.cos(24 * a), 0.02), line(0.26, 0.025)]), r
+
+
+def _circle(n):
+    lines, r = _spell(n)
+    return _white(np.maximum.reduce([lines, 0.35 * np.clip(1 - r / 0.22, 0, 1), 0.12 * (r < 0.95)]))
 
 
 def _cracks(n, rng):
@@ -233,6 +238,42 @@ def shapes(ctx) -> Image.Image:
     return sheet
 
 
+# ---------------------------------------------------------------------------------------------------------------- Ansagen am Boden
+def signs() -> Image.Image:
+    """Leuchtendes geht auf Schnee, Sand und Quarz unter. Diese Bilder sind darum gemalt, helle Linie mit dunklem Saum: Rand und Füllung des Warnkreises,
+    zwei schmale Streifen (Strahl, Linie mit Saum), ein Punkt, die Front einer Welle und der Zauberkreis."""
+    n = 128
+    x, y = _grid(n)
+    r = np.hypot(x, y)
+    band = lambda at, w: np.clip(1.5 - np.abs(r - at) / w * 1.5, 0, 1)  # noqa: E731
+    gems = lambda size: np.maximum.reduce([(np.abs(x - 0.865 * np.cos(a)) + np.abs(y - 0.865 * np.sin(a)) < size) * 1.0 for a in (np.arange(8) + 0.5) * np.pi / 4])  # noqa: E731
+
+    def seamed(light, seam, wash):
+        """Helle Linien, darum ihr dunkler Saum, darunter ein Hauch Farbe."""
+        alpha = np.maximum(light, 0.78 * seam)
+        return _image(_white(np.maximum(alpha, wash), np.where(alpha >= wash, np.clip(light / np.maximum(alpha, 1e-3), 0, 1), 1.0)))
+
+    rim = seamed(np.maximum.reduce([band(0.93, 0.034), 0.8 * band(0.80, 0.016), gems(0.05)]), np.maximum.reduce([band(0.93, 0.068), 0.8 * band(0.80, 0.042), 0.9 * gems(0.085)]), 0.2 * _soft(r, 0.45, 0.9) * (r < 0.93))
+    edge = np.clip(1.6 - np.abs(r - 0.945) / 0.035 * 1.6, 0, 1)
+    fill = np.maximum.reduce([edge, np.where(r < 0.95, 0.26 + 0.4 * _soft(r, 0.25, 0.95), 0), 0.7 * band(0.97, 0.045) * (r < 1)])
+    inner = _image(_white(fill, np.where(edge > 0.35, 1.0, np.where(r < 0.95, 0.92, 0.05))))
+    dot = seamed(np.maximum(band(0.72, 0.1), 0.55 * (r < 0.72)), np.clip((0.94 - r) / 0.06, 0, 1) * (r > 0.74), 0 * r)
+    u = np.abs((np.arange(32) + 0.5) / 16 - 1)
+    strips = np.zeros((n, n, 4), np.float32)
+    strips[:, 0:32] = _white(np.clip((1 - u) / 0.7, 0, 1) ** 1.3)[None]
+    v = (np.arange(n) + 0.5) / n
+    strips[:, 64:96] = strips[:, 0:32]                                                         # derselbe Strahl, zu beiden Enden hin verblassend
+    strips[:, 64:96, 3] *= (np.clip(np.minimum(v, 1 - v) / 0.32, 0, 1) ** 1.3)[:, None]
+    strips[:, 32:64] = _white(np.where(u < 0.5, 1.0, 0.78 * np.clip((1 - u) / 0.12, 0, 1)), np.where(u < 0.5, 1.0, 0.0))[None]
+    crest = np.clip(1.4 - np.abs(r - 0.9) / 0.06 * 1.4, 0, 1)
+    front = seamed(np.maximum(crest, 0.5 * _soft(r, 0.35, 0.86) * (r < 0.88)), np.maximum(band(0.955, 0.05), 0.75 * band(0.83, 0.03)), 0 * r)
+    spell = seamed(np.clip(1.7 * _spell(n)[0], 0, 1), _spell(n, 0.022)[0], 0.12 * (r < 0.95))
+    sheet = Image.new("RGBA", (4 * n, 2 * n))
+    for i, tile in enumerate((rim, inner, _image(strips), dot, front, spell)):
+        sheet.paste(tile, (i % 4 * n, i // 4 * n))
+    return sheet
+
+
 # ---------------------------------------------------------------------------------------------------------------- Teilchen
 V = "variable."
 RND = [f"{V}particle_random_{i}" for i in range(1, 5)]
@@ -248,6 +289,8 @@ SIZE = f"{V}size * (0.7 + {RND[3]} * 0.6)"
 #: Jeder sieht es so für sich, ohne dass der Server etwas schickt. Sagt ein Gerät den Abstand nicht (0), bleibt alles, wie es ist.
 FAR = "query.distance_from_camera"
 SIGHT = f"{V}nah = {FAR} > 0.05 ? math.clamp({FAR} * 0.25, 0.3, 1) : 1; {V}klar = {FAR} > 0.05 ? math.clamp({FAR} * 0.625 - 0.875, 0.22, 1) : 1;"
+#: Dasselbe für Strahlen, deren Quelle weit weg ist: Das Script sagt, wann sie bei jemandes Augen sind (`eyes`, Sekunden; `near`: wie schnell sie dort sind)
+PASS = f"math.clamp(math.abs({AGE} * (0.75 + {RND[1]} * 0.5) - {V}eyes) * {V}near, 0.3, 1)"
 CLEAR = {"minecraft:emitter_initialization": {"creation_expression": SIGHT, "per_update_expression": SIGHT}}
 NEAR, HALF = f"{V}nah", f"math.max({V}nah, 0.55)"
 
@@ -265,6 +308,15 @@ def _tint(alpha) -> dict:
     return {"color": [f"{V}color.r", f"{V}color.g", f"{V}color.b", alpha]}
 
 
+def _sign(uv, uv_size, size, mode, **more) -> dict:
+    return {"size": size, "facing_camera_mode": mode, **more, "uv": {"texture_width": 512, "texture_height": 256, "uv": uv, "uv_size": uv_size}}
+
+
+def _nth(name, value) -> str:
+    """Ein Wert, der von Teilchen zu Teilchen weiterzählt (`{i}`: 0, 1, 2 …). Jeder braucht seinen eigenen Zähler: In welcher Reihenfolge gefragt wird, weiß keiner."""
+    return f"{V}{name}_n = {V}{name}; {V}{name} = {V}{name} + 1; return " + value.replace("{i}", f"{V}{name}_n") + ";"
+
+
 RISE = f"(math.clamp({AGE} / {V}rise, 0, 1) * math.clamp(({LIFE} - {AGE}) / {V}sink, 0, 1))"
 EFFECTS = {
     # Wolke: n Funken aus einer Kugel (radius), die mit speed auseinanderfliegen und mit lift steigen oder fallen
@@ -280,7 +332,8 @@ EFFECTS = {
         "minecraft:particle_initial_speed": [f"({V}dir.{a} + math.random(-{V}spread, {V}spread)) * (0.75 + {RND[1]} * 0.5)" for a in "xyz"],
         "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, f"{V}lift", 0], "linear_drag_coefficient": f"{V}drag"},
         "minecraft:particle_lifetime_expression": {"max_lifetime": f"{V}life * (0.75 + {RND[0]} * 0.4)"},
-        "minecraft:particle_appearance_billboard": _small(f"{V}size * (0.35 + 1.9 * {PART}) * (0.7 + {RND[3]} * 0.6) * {NEAR}"), "minecraft:particle_appearance_tinting": _tint(FADE)}),
+        "minecraft:particle_appearance_billboard": _small(f"{V}size * (0.35 + 1.9 * {PART}) * (0.7 + {RND[3]} * 0.6) * {NEAR} * {PASS}"),
+        "minecraft:particle_appearance_tinting": _tint(f"{FADE} * math.max({PASS}, 0.5)")}),
     # Rundes am Boden: Ring, Scheibe, Kreisausschnitt, Welle, Säule – von Winkel a0 über span, zwischen r0 und r1, wächst mit grow, steigt mit up
     "ring": ("boss_small", {
         **CLEAR, "minecraft:emitter_shape_point": {},
@@ -344,8 +397,9 @@ def _cut(x, w, h) -> dict:
     return {"texture_width": 256, "texture_height": 128, "uv": [x, 0], "uv_size": [w, h]}
 
 
+#: Beide gemalt (vor dem hellen Himmel) und leuchtend (…_glow, bei Nacht)
 WATCH = {
-    "flat_glow": {**EFFECTS["flat"][1], "minecraft:particle_appearance_billboard": {**EFFECTS["flat"][1]["minecraft:particle_appearance_billboard"], "uv": _cut(0, 128, 128)}},
+    "flat": {**EFFECTS["flat"][1], "minecraft:particle_appearance_billboard": {**EFFECTS["flat"][1]["minecraft:particle_appearance_billboard"], "uv": _cut(0, 128, 128)}},
     # Der Bannpfeil fliegt in Richtung dir (samt Tempo), längs ausgerichtet
     "lance": {"minecraft:emitter_shape_point": {}, "minecraft:particle_initial_speed": [f"{V}dir.{k}" for k in "xyz"], "minecraft:particle_motion_dynamic": {},
               "minecraft:particle_lifetime_expression": {"max_lifetime": f"{V}life"},
@@ -353,12 +407,42 @@ WATCH = {
                                                           "uv": _cut(128, 128, 32)},
               "minecraft:particle_appearance_tinting": _tint("1")},
 }
+#: Teilchen aus einer Reihe: Das wievielte es ist, steckt in seiner Lebensdauer (so liest es auch, wer später fragt)
+STEP = 0.004
+#: Auf jedem Boden zu sehen (nur gemalt, nie leuchtend)
+SIGNS = {
+    # Liegendes Bild: Halbmesser von r0 nach r1, nach grow Sekunden ganz da
+    "sign": {
+        "minecraft:emitter_shape_point": {},
+        "minecraft:particle_initial_spin": {"rotation": f"{V}a0", "rotation_rate": f"{V}spin"},
+        "minecraft:particle_motion_dynamic": {},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": f"{V}life"},
+        "minecraft:particle_appearance_billboard": _sign([f"math.mod({V}tile, 4) * 128", f"math.floor({V}tile / 4) * 128"], [128, 128], [f"math.lerp({V}r0, {V}r1, math.min(1, {AGE} / {V}grow))"] * 2, "emitter_transform_xz"),
+        "minecraft:particle_appearance_tinting": _tint(f"{V}alpha * math.clamp({AGE} * 12, 0, 1) * math.clamp(({LIFE} - {AGE}) * 10, 0, 1)")},
+    # n Punkte von hier bis hier + dir: Ein Licht läuft in diese Richtung über sie hin
+    "path": {
+        "minecraft:emitter_initialization": {"creation_expression": " ".join(f"{V}{k} = 0;" for k in ("px", "py", "pz", "pl"))},
+        "minecraft:emitter_shape_point": {"offset": [_nth(f"p{a}", f"{V}dir.{a} * ({{i}} + 0.5) / {V}n") for a in "xyz"]},
+        "minecraft:particle_motion_dynamic": {},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": _nth("pl", f"{V}life + {{i}} * {STEP}")},
+        "minecraft:particle_appearance_billboard": _sign([384, 0], [128, 128], [f"{V}size * math.clamp({AGE} * 8, 0.4, 1)"] * 2, "emitter_transform_xz"),
+        "minecraft:particle_appearance_tinting": _tint(f"math.clamp(({V}life - {AGE}) * 10, 0, 1) * (0.35 + 0.65 * math.pow(1 - math.mod({AGE} * 2.2 - ({LIFE} - {V}life) / {STEP} / {V}n + 2, 1), 2))")},
+    # Strahl, Faden oder Rand von hier bis hier + dir (far Blöcke lang) aus n Stücken: Seine lange Seite liegt in der Richtung, die schmale dreht sich zur Kamera
+    "beam": {
+        "minecraft:emitter_initialization": {"creation_expression": " ".join(f"{V}{k} = 0;" for k in ("bx", "by", "bz"))},
+        "minecraft:emitter_shape_point": {"offset": [_nth(f"b{a}", f"{V}dir.{a} * ({{i}} + 0.5) / {V}n") for a in "xyz"], "direction": [f"{V}dir.{a}" for a in "xyz"]},
+        "minecraft:particle_initial_speed": 0.001,
+        "minecraft:particle_motion_dynamic": {},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": f"{V}life"},
+        "minecraft:particle_appearance_billboard": _sign([f"256 + {V}tile * 32", 0], [32, 128], [f"{V}size", f"{V}far * 0.5 / {V}n"], "lookat_direction", direction={"mode": "derive_from_velocity", "min_speed_threshold": 0.0001}),
+        "minecraft:particle_appearance_tinting": _tint(f"{V}alpha * math.clamp(({LIFE} - {AGE}) * 12, 0, 1)")},
+}
 
 
 def run(ctx) -> None:
     folder = ctx.rp / "textures/kaw/particle"
     folder.mkdir(parents=True, exist_ok=True)
-    for name, image in (("boss_small", small(ctx)), ("boss_shapes", shapes(ctx)), ("boss_watch", watch(ctx))):
+    for name, image in (("boss_small", small(ctx)), ("boss_shapes", shapes(ctx)), ("boss_signs", signs()), ("boss_watch", watch(ctx))):
         ctx._make_room(folder / f"{name}.png")
         image.save(folder / f"{name}.png", optimize=True)
     for name, (texture, components) in EFFECTS.items():
@@ -367,8 +451,13 @@ def run(ctx) -> None:
             ctx.write("rp", f"particles/boss_{name}{suffix}.particle.json", {"format_version": "1.10.0", "particle_effect": {
                 "description": {"identifier": f"{MOD}:boss_{name}{suffix}", "basic_render_parameters": {"material": material, "texture": f"textures/kaw/particle/{texture}"}},
                 "components": {"minecraft:emitter_rate_instant": {"num_particles": 1 if one else f"{V}n"}, "minecraft:emitter_lifetime_once": {"active_time": 0.05}, **components}}})
+    for name, components in SIGNS.items():
+        ctx.write("rp", f"particles/boss_{name}.particle.json", {"format_version": "1.10.0", "particle_effect": {
+            "description": {"identifier": f"{MOD}:boss_{name}", "basic_render_parameters": {"material": "particles_blend", "texture": "textures/kaw/particle/boss_signs"}},
+            "components": {"minecraft:emitter_rate_instant": {"num_particles": 1 if name == "sign" else f"{V}n"}, "minecraft:emitter_lifetime_once": {"active_time": 0.05}, **components}}})
     for name, components in WATCH.items():
-        ctx.write("rp", f"particles/wacht_{name}.particle.json", {"format_version": "1.10.0", "particle_effect": {
-            "description": {"identifier": f"{MOD}:wacht_{name}", "basic_render_parameters": {"material": "particles_add", "texture": "textures/kaw/particle/boss_watch"}},
-            "components": {"minecraft:emitter_rate_instant": {"num_particles": 1}, "minecraft:emitter_lifetime_once": {"active_time": 0.05}, **components}}})
-    ctx.report(f"{len(EFFECTS)} Teilchen der Bosse")
+        for suffix, material in (("", "particles_blend"), ("_glow", "particles_add")):
+            ctx.write("rp", f"particles/wacht_{name}{suffix}.particle.json", {"format_version": "1.10.0", "particle_effect": {
+                "description": {"identifier": f"{MOD}:wacht_{name}{suffix}", "basic_render_parameters": {"material": material, "texture": "textures/kaw/particle/boss_watch"}},
+                "components": {"minecraft:emitter_rate_instant": {"num_particles": 1}, "minecraft:emitter_lifetime_once": {"active_time": 0.05}, **components}}})
+    ctx.report(f"{len(EFFECTS) + len(SIGNS)} Teilchen der Bosse")

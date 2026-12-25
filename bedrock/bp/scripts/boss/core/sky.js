@@ -134,7 +134,7 @@ export class SkyWard {
       bolt.dir = steer(bolt.dir, want, (4.5 + theme.tier) * Math.PI / 180);
     }
     const next = { x: bolt.at.x + bolt.dir.x * bolt.speed, y: bolt.at.y + bolt.dir.y * bolt.speed, z: bolt.at.z + bolt.dir.z * bolt.speed };
-    lance(dimension, bolt.at, bolt.dir, bolt.speed, { color: 0xffffff, size: 1.5 });
+    lance(dimension, bolt.at, bolt.dir, bolt.speed, { color: 0xffffff, rim: theme.color, size: 1.5 });
     burst(dimension, "glow", next, { n: 1, radius: 0, speed: 0, size: 0.8, ticks: 3, color: theme.color });
     line(dimension, "glow", bolt.at, next, { n: 7, color: theme.color, size: 0.3, ticks: 9, spread: 0.05 });
     if (bolt.t % 3 === 0) burst(dimension, theme.sprite, next, { n: 2, radius: 0.1, speed: 0.5 });

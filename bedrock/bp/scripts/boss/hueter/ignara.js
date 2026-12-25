@@ -121,13 +121,11 @@ guardian("ignara", {
   attacks: [
     // Peitschenhieb: ein weiter Bogen, als Phönix zwei
     attack({
-      name: "lash", clip: "attack_3", ticks: 32, cooldown: 0, turn: 21, turnRate: 14, again: false, weight: by(2, 1, 0, 6, 12),
+      name: "lash", clip: "attack_3", ticks: 32, cooldown: 0, turn: 6, turnRate: 14, again: false, weight: by(2, 1, 0, 6, 12),
       tick(boss, target, t) {
-        if (t === 4) {
-          play(boss, say("swing", 1.8, rand(1, 1.1)));
-          const f = boss.forward, a = Math.atan2(f.z, f.x);
-          for (const r of [2.6, 4.7, 6.8]) fx.sector(boss.dimension, "glow", { ...boss.pos, y: floorOf(boss) + 0.15 }, a - 1.2, a + 1.2, r - 0.2, r, { n: 20, color: FLAME, ticks: 9, size: 0.18 });
-        }
+        if (t === 4) play(boss, say("swing", 1.8, rand(1, 1.1)));
+        if (t > 12 && t < 15 && wild(boss)) boss.turnTo(target.location, 40);
+        if (t === 4 || (t === 14 && wild(boss))) fx.fan(boss.dimension, { ...boss.pos, y: floorOf(boss) }, boss.forward, 70, 7, 9, { color: FLAME });
         if (t === 12) lash(boss, 1);
         if (t === 22 && wild(boss)) lash(boss, -1);
       },

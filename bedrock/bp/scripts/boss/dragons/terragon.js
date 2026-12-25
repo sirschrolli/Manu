@@ -205,15 +205,21 @@ const avalanche = attack({
 /** Erdspalter: Ein Riss läuft im Zickzack auf das Ziel zu, kurz hinter der Spitze schießen Felsnadeln empor (in der letzten Phase zwei Risse daneben). */
 const IMPACT = 18, LENGTH = 30, DELAY = 7;
 const splitter = attack({
-  name: "earthsplitter", clip: "erupt", ticks: IMPACT + LENGTH + DELAY + 14, cooldown: 280, turn: IMPACT - 2, weight: when(7, { near: 5, far: LENGTH + 4, angle: 50, otherwise: 2 }),
+  name: "earthsplitter", clip: "erupt", ticks: IMPACT + LENGTH + DELAY + 14, cooldown: 280, turn: IMPACT - 6, weight: when(7, { near: 5, far: LENGTH + 4, angle: 50, otherwise: 2 }),
   start(boss, target, run) {
     run.hit = new Set();
     run.cracks = (boss.phase >= 3 ? [0, 0.35, -0.35] : [0]).map(turn => ({ turn, points: [] }));
   },
   tick(boss, target, t, run) {
     const { dimension, pos } = boss, step = t - IMPACT;
-    if (step === 0) {
+    if (step === -6) {                                                // er holt aus: Hier entlang wird es reißen
       run.aim = Math.atan2(target.location.z - pos.z, target.location.x - pos.x);
+      for (const { turn } of run.cracks) {
+        const on = r => boss.ground({ x: pos.x + Math.cos(run.aim + turn) * r, y: pos.y, z: pos.z + Math.sin(run.aim + turn) * r }, 3, 6);
+        fx.lane(dimension, on(4), on(4 + LENGTH), 1.4, 24, { color: AMBER });
+      }
+    }
+    if (step === 0) {
       boss.sound("GENERIC_EXPLODE", 4, 0.4);
       boss.shake(60, 0.7, 20);
       crumble(boss, boss.ground(boss.point(0, 0, 5)), 30, { radius: 3 });

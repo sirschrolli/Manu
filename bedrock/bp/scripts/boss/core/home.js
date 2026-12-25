@@ -6,6 +6,9 @@ import { hideBar } from "./bar.js";
 import { fighter, middle } from "./foes.js";
 import { burst } from "./fx.js";
 
+/** Was keinem Boss anhaftet: Sein Script führt ihn, da darf ihn nichts heben oder verbergen. */
+const NEVER = ["levitation", "slow_falling", "jump_boost", "invisibility"];
+
 export const HOMING = {
   giveUp() {
     if (this.attack) this.endAttack();
@@ -74,11 +77,15 @@ export const HOMING = {
     this.save();
   },
   /**
-   * Einmal je Sekunde: Tränke und Zustände prallen ab (außer mit `immune: false`), und trifft ihn zehn Sekunden niemand und ist keiner in der Nähe,
-   * heilt er zwei von hundert (HardCombat).
+   * Einmal je Sekunde: Tränke und Zustände prallen ab – alle, mit `immune: ["wither"]` nur diese (und was ihn hebt oder verbirgt), mit `immune: false` keiner –,
+   * und trifft ihn zehn Sekunden niemand und ist keiner in der Nähe, heilt er zwei von hundert (HardCombat).
    */
   recover() {
-    if (this.def.immune !== false) for (const effect of this.entity.getEffects()) this.entity.removeEffect(effect.typeId);
+    const { immune } = this.def;
+    if (immune !== false) for (const { typeId } of this.entity.getEffects()) {
+      const name = typeId.replace("minecraft:", "");
+      if (!Array.isArray(immune) || immune.includes(name) || NEVER.includes(name)) this.entity.removeEffect(typeId);
+    }
     if (!this.fighting || this.age - this.lastHurt < 200 || this.share >= 1) return;
     if (this.dimension.getPlayers({ location: this.pos, maxDistance: 32 }).some(fighter)) return;
     this.heal(this.health.effectiveMax * 0.02);

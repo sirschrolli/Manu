@@ -7,6 +7,9 @@ import { BlockVolume, system, world } from "@minecraft/server";
 import { on } from "../../core/bus.js";
 import { clearItem, definitionOf, summonBoss } from "../../boss/core/index.js";
 import { CELL, settle, worldOf } from "../../world/places.js";
+import { warnings } from "./ansage.js";
+import { film } from "./film.js";
+import { watches } from "../../boss/core/unveil.js";
 
 const heard = [];
 for (const name of ["boss_started", "boss_phase", "boss_defeated", "boss_left", "boss_asleep", "enemy_killed", "fight_music"]) on(name, data => heard.push({ name, ...data }));
@@ -120,7 +123,13 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
   if (!ok(boss, `${short}: erscheint nicht`)) return {};
   ok(said("boss_started").length === 1, `${short}: boss_started fehlt`);
   const patience = (def.awaken?.ticks ?? 0) + 60;
-  for (let i = 0; i < patience && !boss.fighting; i++) await wait(1);      // (Tick für Tick: Gleich danach geht er schon auf sein Ziel zu)
+  let filmed = false;
+  for (let i = 0; i < patience && !boss.fighting; i++) {      // (Tick für Tick: Gleich danach geht er schon auf sein Ziel zu)
+    filmed ||= watches(me);
+    await wait(1);
+  }
+  ok(filmed === ((def.awaken?.ticks ?? 0) >= 80 && def.scene !== false), `${short}: Kamerafahrt beim ersten Erwachen ${filmed ? "läuft, obwohl er keine hat" : "fehlt"}`);
+  ok(!watches(me), `${short}: Die Kamera kehrt nicht zurück`);
   ok(boss.fighting, `${short}: erwacht nicht (${boss.state})`);
   ok(boss.mode === "air" || (Math.abs(boss.pos.y - post().y) < 3 && Math.hypot(boss.pos.x - at.x, boss.pos.z - at.z) < 4), `${short}: steht nach dem Erwachen falsch (${JSON.stringify(boss.pos)})`);
   body.take();
@@ -132,6 +141,7 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
   const quiet = () => (boss.idle = 1e6);
   boss.fury?.hold(1e6);
   boss.data.hazard = 1e6;
+  const told = warnings(boss, me, size + 60), reel = globalThis.kawFilm && film(boss, me, at);
   for (const attack of def.attacks) {
     const { name } = attack;
     if (skip.includes(name) || (only && !only.includes(name)) || !boss.valid) continue;
@@ -150,6 +160,8 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
     body.take();
     await prepare?.(boss, me, name, act);
     const errors = boss.data.hits ?? 0, servants = boss.minionCount(), begin = system.currentTick, trace = [spotOf()];
+    told.begin(name);
+    if (reel) reel.begin(name);
     if (!ok(boss.force(name, me), `${short}.${name}: lässt sich nicht auslösen`)) continue;
     for (let i = 0; i < 400 && boss.valid && (boss.attack?.name === name || i < 4); i++) {
       await wait(1);
@@ -159,11 +171,16 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
     quiet();
     const ticks = system.currentTick - begin;
     await wait(rest(name));
+    trace.push(spotOf());
+    told.end();
+    if (reel) reel.end();
     const taken = body.take().map(v => Math.round(v * 10) / 10), hits = (boss.data.hits ?? 0) - errors, ills = body.ills();       // (Gebrüll schadet nicht, aber es schwächt)
     values[name] = { ticks, taken, hits, ills, marked: ills.length > 0 };
     ok(hits > 0 || taken.length || ills.length || boss.valid && boss.minionCount() > servants || maybe.includes(name), `${short}.${name}: trifft nicht (Abstand ${d}, ${ticks} Ticks; ${trace.join(" -> ")})`);
   }
   console.warn(`[KAW] ${short}: ${Object.entries(values).map(([n, v]) => `${n} ${v.ticks}t/${v.hits}×${v.marked ? "*" : ""} [${v.taken.slice(0, 8).join(" ")}]${v.hits || v.taken.length ? "" : ` ${v.ills.join(" ")}`}`).join(" | ")}`);
+  if (reel) reel.close();
+  console.warn(`[KAW] Ansagen ${short}: ${told.line().text}`);
   if (!phases || !boss.valid) return { boss, me, act, body, place, values, said };
 
   // ein echter Schlag, dann mit Gewalt durch alle Phasen. Geschwächt (von seiner letzten Kunst), hinter seinen Dienern oder gleich nach einem anderen

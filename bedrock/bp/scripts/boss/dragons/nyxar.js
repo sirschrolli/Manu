@@ -29,6 +29,7 @@ const shriek = attack({
   name: "shadow_shriek", clip: "roar", ticks: 46, cooldown: 280, where: "any", weight: when(3, { far: 18 }),
   tick(boss, target, t) {
     const { mouth } = boss;
+    if (t === 0) fx.circle(boss.dimension, boss.ground(boss.pos, 2, 40), 18, 14, { color: VIOLET });
     if (t < 14) return void (t % 3 === 0 && souls(boss, mouth, 6, 0.8, 0.4));
     if (t !== 14) return;
     boss.sound(SHRIEK, 8, 0.6, mouth);
@@ -73,7 +74,7 @@ const step = attack({
       boss.sound("SOUL_ESCAPE", 4, 0.5, run.from);
       boss.setMode("ghost");                                             // der Leib ist fort, nur sein Schatten gleitet
       boss.place({ ...run.from, y: run.from.y - DEEP });
-      fx.circle(boss.dimension, run.to, 6, RISE - FLOW, { color: VIOLET });
+      fx.circle(boss.dimension, run.to, 4, RISE - FLOW, { color: VIOLET, fill: false });
     }
     if (t < RISE) {
       const u = (t - FLOW) / (RISE - FLOW), at = boss.ground({ x: run.from.x + (run.to.x - run.from.x) * u, y: Math.max(run.from.y, run.to.y), z: run.from.z + (run.to.z - run.from.z) * u }, 3, 12);
@@ -92,6 +93,7 @@ const step = attack({
       boss.sound("WARDEN_EMERGE", 4, 1.2);
       boss.say("roar", 5, 1.12);
       boss.shake(30, 0.4, 10);
+      fx.circle(boss.dimension, boss.ground(boss.point(0, 0, 5)), 6, STRIKE - RISE, { color: VIOLET });
     }
     if (t !== STRIKE) return;
     const front = boss.point(0, 1.5, 5);
@@ -183,6 +185,8 @@ const drain = attack({
     if (t < 16) {
       if (t % 3 === 0) souls(boss, mouth, 6, 0.8, 0.4);
       if (t === 2) boss.sound("SCULK_SHRIEKER_SHRIEK", 3, 0.5, mouth);
+      // dünne Fäden zeigen, nach wem er greift: Wer jetzt Abstand sucht, entgeht ihm
+      if (t % 4 === 3) for (const e of byDistance(boss.around(boss.pos, 18, 8), boss.pos).slice(0, 3)) fx.beam(boss.dimension, mouth, middle(e, 0.6), { wide: 0.05, ticks: 5, color: VIOLET, alpha: 0.75 });
       return;
     }
     if (t === 16) {

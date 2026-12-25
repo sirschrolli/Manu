@@ -44,8 +44,8 @@ export function hang(dimension, id, at, values) {
   dimension.spawnParticle(`kingdomsatwar:${id}`, at, vars);
 }
 
-/** Diese Bosse werden in Java mit sinkendem Leben weder stärker noch schneller – nur der Zorn (Fury) legt zu. */
-export const STEADY = { power: () => 1, tempo: () => 1 };
+/** Diese Bosse werden in Java mit sinkendem Leben weder stärker noch schneller – nur der Zorn (Fury) legt zu –, und Gift und Verdorren schaden ihnen. */
+export const STEADY = { power: () => 1, tempo: () => 1, immune: [] };
 
 /**
  * Einschlag: Schaden nach Nähe (am Rand noch `least`), alle fliegen auf und weg. `away`, `up`: Stoß; `sound`: [Name, laut, hoch]; `dust`: Funken der Welle.
@@ -92,14 +92,19 @@ export const toss = (victim, to, ticks = 16) => {
 export function crescent(boss, from, dir, { span = 6, speed = 0.8, life = 30, damage = 8, color = 0xffffff, sprite = "glow", push = [0.55, 0.3], afflict, cause = "magic", hit = new Set() } = {}) {
   const { dimension } = boss, half = span / 2, side = { x: -dir.z, z: dir.x };
   let at = boss.ground(from, 2, 12);
-  boss.during(life, i => {
+  boss.during(life + fx.DELAY, i => {
     at = boss.ground({ x: at.x + dir.x * speed, y: at.y, z: at.z + dir.z * speed }, 1.6, 5);
-    if (i % 2 === 0) {
+    if (i % 2 === 0 && i < life) {
       const tip = x => ({ x: at.x + side.x * x * half - dir.x * 1.3 * x * x, y: at.y + 0.35, z: at.z + side.z * x * half - dir.z * 1.3 * x * x });
-      for (const [a, b] of [[-1, -0.35], [-0.35, 0.35], [0.35, 1]]) fx.line(dimension, sprite, tip(a), tip(b), { n: span * 1.3, size: 0.42, ticks: 5, up: 0.4, spread: 0.06, color });
+      for (const [a, b] of [[-1, -0.35], [-0.35, 0.35], [0.35, 1]]) {
+        fx.beam(dimension, tip(a), tip(b), { wide: 0.24, ticks: 4, color });
+        fx.line(dimension, sprite, tip(a), tip(b), { n: span * 0.8, size: 0.42, ticks: 5, up: 0.4, spread: 0.06, color });
+      }
     }
-    for (const e of boss.around(at, half + 1.4, 2)) {
-      const x = e.location.x - at.x, z = e.location.z - at.z, across = (x * side.x + z * side.z) / half, along = x * dir.x + z * dir.z + 1.3 * across * across;
+    if (i < fx.DELAY) return;
+    const seen = { x: at.x - dir.x * speed * fx.DELAY, y: at.y, z: at.z - dir.z * speed * fx.DELAY };            // (sie trifft, wo man sie sieht)
+    for (const e of boss.around(seen, half + 1.4, 2)) {
+      const x = e.location.x - seen.x, z = e.location.z - seen.z, across = (x * side.x + z * side.z) / half, along = x * dir.x + z * dir.z + 1.3 * across * across;
       if (Math.abs(across) > 1.12 || along < -1.1 || along > 0.9 || e.location.y - at.y > 1.1) continue;
       boss.hit([e], { damage, once: hit, cause, afflict });
       if (!hit.has(`${e.id}!`)) boss.fling(e, { x: dir.x * push[0], y: push[1], z: dir.z * push[0] });
@@ -187,9 +192,9 @@ export function groundWave(boss, at, { from = 1.5, to = 14, speed = 0.65, damage
   const ticks = Math.max(1, Math.round((to - from) / speed));
   if (sound) boss.sound(sound[0], sound[1] ?? 3, sound[2] ?? 1, at);
   fx.wave(boss.dimension, at, from, to, ticks, { color, sprite });
-  boss.during(ticks, i => {
-    const r = from + speed * (i + 1);
-    for (const e of boss.around(at, r + 1.2, 3)) {
+  boss.during(ticks + fx.DELAY, i => {
+    const r = from + speed * (i + 1 - fx.DELAY);           // (sie trifft, wenn man sie bei sich sieht)
+    if (r > from) for (const e of boss.around(at, r + 1.2, 3)) {
       const d = flat(e.location, at);
       if (hit.has(e.id) || d < r - speed - band || d > r + band || e.location.y - at.y > tall || !e.isOnGround || fits?.(e) === false) continue;
       boss.hit([e], { damage, push: [out, up], from: at, once: hit, cause, afflict });

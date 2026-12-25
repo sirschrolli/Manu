@@ -23,6 +23,7 @@ function shift(boss, at) {
   play(boss, say("blink"));
   amber(boss, boss.center, 44, 0.9);
   dial(boss, boss.ground(boss.pos, 2, 4), 1.8, 0.4, 12, { spin: -400 });
+  at = boss.apart(at);
   boss.place(at);
   dial(boss, at, 0.4, 2.2, 14, { spin: 400 });
   amber(boss, boss.center, 34, 0.8);
@@ -227,12 +228,11 @@ guardian("hour_warden", {
   attacks: [
     // Zeigerhieb; im Zorn schlägt der Stundenzeiger nach
     attack({
-      name: "sweep", clip: "attack_3", ticks: 28, cooldown: 0, turn: 9, turnRate: 12, again: false, weight: by(3, 0, 0, 5.2),
+      name: "sweep", clip: "attack_3", ticks: 28, cooldown: 0, turn: 6, turnRate: 12, again: false, weight: by(3, 0, 0, 5.2),
       tick(boss, target, t) {
         if (t === 4) {
           play(boss, say("step", 1.5, 0.8));
-          const f = boss.forward, a = Math.atan2(f.z, f.x);
-          for (const r of [2, 3.8, 5.6]) fx.sector(boss.dimension, "glow", { ...boss.pos, y: boss.pos.y + 0.15 }, a - 1.4, a + 1.4, r - 0.2, r, { n: 20, color: AMBER, ticks: 9, size: 0.18 });
+          fx.fan(boss.dimension, boss.pos, boss.forward, 75, 5.8, 9, { color: AMBER });
         }
         if (t === 12) slash(boss, wild(boss) ? 19 : 16, 5.6, 75, 1);
         if (t === 21 && wild(boss)) slash(boss, 10.4, 4.6, 70, -1);
@@ -358,7 +358,7 @@ guardian("hour_warden", {
               boss.hit(boss.around(old, 3.2, 3), { damage: 10, cause: "magic" });
             });
           }
-          fx.sector(boss.dimension, "glow", { ...boss.pos, y: boss.pos.y + 0.15 }, 0, Math.PI * 2, 4.2, 4.5, { n: 30, color: GOLD, ticks: 9, size: 0.18 });
+          fx.circle(boss.dimension, boss.ground(boss.pos), 4.8, 9, { color: GOLD });
         }
         if (t > 6 && t < 15) boss.turnTo(target.location, 40);
         if (t !== 15 || flat(target.location, boss.pos) > 4.8) return;

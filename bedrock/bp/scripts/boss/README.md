@@ -24,7 +24,7 @@ Erfahrung und gibt ihm Leiste, Physik und Trefferzonen; Leben, Rüstung und Temp
                     "zones": [["kern", 0.9, 0.9, 1.6, [0, 2.2, 0.9]], ["head", 1.0, 1.0, 1.3, [0, 3.4, 0.4], null, 1]] } }
 ```
 
-- `hud`: so weit sieht man die Leiste; `darken`: der Himmel wird dunkel. Orte in Blöcken vom Fuß aus: x links, y oben, z vorn.
+- `hud`: so weit sieht man die Leiste; `darken`: Es wird dunkel (Nebel `boss_dark`), solange man sie sieht. Orte in Blöcken vom Fuß aus: x links, y oben, z vorn.
 - `mouth`: woher Odem, Strahl und Geschosse kommen (auch Hand oder Stab); mit `neck` folgt er dem Blick. Ohne `mouth`: die Augen.
 - `zones`: Name, Breite, Höhe, Schadensfaktor, Ort am Boden, Ort im Flug (`null`: derselbe), folgt dem Kopf. Nur für große Bosse nötig.
 - `ai: true` lässt den eigenen Verstand in der Gruppe `kaw:ki` (Ereignisse `kaw:ki_an`/`kaw:ki_aus`), falls er zeitweise selbst laufen soll.
@@ -96,7 +96,8 @@ für dieses Wesen) und `room: { min, max }` – sein Raum: Er verlässt ihn nich
 | `hazards`, `fury`, `sky` | `hazards("fire")` ab Phase 2; `{ element, attacks: ["rain", "lines"] }` (`rain waves lines pull beams sectors`, dazu ab halbem Leben Zorn und Vernichtung); `skyOf("fire")` gegen Elytren |
 | `loot`, `lootAt(boss)`, `xp`, `extra(boss, player, wievielter)` | Beutetabelle (sonst `entities/<name>`), Ort, Erfahrung, weitere Stapel. Beim ersten Sieg kommt `entities/<name>.first` von selbst dazu |
 | `refuseDeath(boss, killer)`, `onFall`, `onSpawn`, `onLoad`, `onReset`, `tick`, `linger`, `goHome` | wahr: stirbt nicht (zweite Gestalt: `transform`); Einhängepunkte |
-| `party: "join"`, `immune: false`, `start: "sleep"` | Leben wächst mit jedem, der einsteigt (Bosse in der offenen Welt); Tränke wirken; nach dem Setzen nicht sofort wach |
+| `party: "join"`, `immune: false`, `start: "sleep"` | Leben wächst mit jedem, der einsteigt (Bosse in der offenen Welt); Tränke wirken (`immune: ["wither"]`: nur diese nicht); nach dem Setzen nicht sofort wach |
+| `scene: false` | keine Kamerafahrt beim ersten Erwachen (sonst bekommt sie, wer mindestens vier Sekunden lang erwacht: `core/unveil.js`) |
 | `clips`, `cause` | leiht sich die Gesten eines anderen Wesens (gleiche Knochennamen); Art seines Schadens (Vorgabe `entityAttack`; `magic` geht durch die Rüstung) |
 
 ## Angriffe
@@ -108,7 +109,11 @@ für dieses Wesen) und `room: { min, max }` – sein Raum: Er verlässt ihn nich
 - `turn`: so viele Ticks dreht er sich noch zum Ziel – danach kann man ausweichen. `holds: false`: Der Angriff bewegt ihn selbst (`boss.vel`). `steady`: immer in gleichem Tempo.
 - `run` ist der Zettel dieses einen Angriffs. Was darüber hinaus weiterläuft (Felder, Einschläge), gehört in `boss.during(ticks, i => …, ende)` oder `boss.after(ticks, …)`.
 - Jeder Baustein gibt so eine Beschreibung zurück; alles darin darfst du überschreiben, `start`/`at`/`tick`/`stop` laufen zusätzlich. Ihre Maße stehen über jeder Funktion.
-- **Ausweichbar**: Kreis (`fx.circle`), Bahn, Leuchten oder Geste mindestens eine halbe Sekunde vorher; Ringe überspringt man (`jump`), hinter Mauern ist man vor Strahl und Vernichtung sicher.
+- **Ausweichbar**: Jede Fläche zeigt sich mindestens eine halbe Sekunde vorher am Boden, und von da an dreht er sich nicht mehr mit – `fx.circle(d, ort, radius, ticks, { color })` (voll heißt: jetzt; `fill: false`, solange er noch zielt),
+  `fx.fan(d, ort, richtung, halberWinkel, reichweite, ticks)` für Hieb, Biss und Odem, `fx.lane(d, von, bis, halbeBreite, ticks)` für Ansturm und Reihen. `strike` und `sweep` tun es von selbst (`warn`). Diese Zeichen sind gemalt, mit dunklem
+  Saum: Auf Schnee und Quarz sieht man sie so gut wie auf Schlacke. Ringe überspringt man (`jump`), hinter Mauern ist man vor Strahl und Vernichtung sicher.
+- **Gerecht**: Über einen Realm sieht der Spieler alles rund drei Ticks später, und wir erfahren ebenso spät, wohin er läuft (`fx.DELAY`). `boss.around` und `boss.cone` verschonen darum, wer gerade hinausläuft, Warnkreise sind so viel früher voll,
+  und was über den Boden läuft (Welle, Sichel, Strahl), trifft dort, wo man es sieht: Eigene Wellen prüfen ihre Front von vor `DELAY` Ticks. Für eigene Formen: `caught(wesen, ort => …)` in `core/foes.js`.
 
 Der Boss kann: `boss.hit(liste, { damage, push: [weg, hoch], from, afflict, once })`, `boss.around(ort, radius, höhe)`, `boss.cone(…)`, `boss.foes.all()`, `boss.hurt`, `boss.push`, `boss.fling`,
 `boss.mouth`, `boss.point(x, y, z)`, `boss.center`, `boss.forward`, `boss.angleTo(ort)`, `boss.sees(wesen)`, `boss.ground(ort)`, `boss.inside(ort, radius)`, `boss.arena`, `boss.gesture`, `boss.pose`,
@@ -123,10 +128,18 @@ Geschosse: `shoot(boss, "fireball", von, richtung, tempo, schaden)`; Arten in `c
 `direct` trifft nur den, den es berührt, `flat` alle im Umkreis gleich stark, `least` lässt am Rand noch so viel übrig, `guided` mit `guide(shot)` lenkt selbst, `returns` lässt sich zurückschlagen, `cause: "magic"`.
 Mehrere zugleich starten mit `fanOut(von, richtung, anzahl, grad)` nebeneinander – aus einem Punkt abgeschossen träfen sie sich gegenseitig. Durch eigene Diener fliegen sie hindurch.
 Eigene Bilder für `fx.flat` und `fx.stand`: `fx.defineShapes("hueter", ["web", …])`.
-Zu sehen und zu hören: `fx.burst spray ring disc sector column helix line flat circle castCircle wave stand pillar bolt arc blast` (ein Aufruf zeichnet eine ganze Form); Blöcke auf Zeit: `placeFor(dimension, ort, block, ticks)`.
+Zu sehen und zu hören: `fx.burst spray ring disc sector column helix line flat beam fan lane circle castCircle wave stand pillar bolt arc blast` (ein Aufruf zeichnet eine ganze Form); Blöcke auf Zeit: `placeFor(dimension, ort, block, ticks)`.
+`fx.beam` (und `fx.line` mit „glow“) zieht eine klare Linie aus wenigen Bildern statt aus vielen Funken. Leuchtendes (`glow`) leuchtet nur im Dunkeln: Vor hellem Himmel würde aus Feuer blasses Weiß.
+Ansehen ohne Spiel: `python3 tools/kunst_schau.py BILD.png --grund schnee,sculk "fx.circle(d, at(0, 7), 3, 30, { color: 0x9fe8ff })"` zeichnet einzelne Aufrufe aus den Augen eines Spielers.
 Zweite Gestalt: `refuseDeath: boss => !!transform(boss, "kingdomsatwar:…", { awaken: true })` (dasselbe Wesen: `boss.data.keep`, Leben auffüllen, `setBar(boss, "schrolli_true")`).
 
-**Leiste:** Treffer, Heilung und neue Phasen zeigt sie von selbst (`flashBar(boss, "hit" | "heal" | "phase")`); was um sie schwebt, liest `tools/kaw/barlife.py` aus der Java-Mod.
+**Leiste:** Sie ergibt sich ganz aus dem Leben (`core/gauge.js`): Füllung, helle Spur, Treffer, Heilung, zerspringende Edelsteine, Schild (`shield`, `armor`) und Zorn. Mitten im
+Kampf eine andere: `setBar(boss, "schrolli_true")`. Für Wesen ohne dieses Gerüst: `openGauge({ bar, range, life, at, state })`, am Ende `close({ fallen })`. Gemalt wird sie in
+`tools/kaw/bossbars.py` (dort steht auch, wie die Nachricht aufgebaut ist und warum nie ein Bild wechselt); was um sie schwebt, liest `barlife.py` aus der Java-Mod. Ansehen:
+`python3 tools/leisten_schau.py PAKET BILD.png fire:0.4:0.1:treffer` (oder `--alle halb`, `--karte anni2`, `--visier 6:0.5`); prüfen: Probe `bossleiste`.
+**Große Karte:** `title(player, name, beiname, { draw: bossCard("anni2") })` zeigt statt des gewöhnlichen Titels die Karte dieser Leiste (`core/card.js`, `tools/kaw/bosscard.py`).
+**Abstand:** Große Figuren schieben jeden sanft aus sich heraus (`berth`: Blöcke von der Mitte, ergibt sich aus der Größe; `berth: 0` schaltet es ab). Wer sich oder einen Doppelgänger
+irgendwohin setzt, nimmt `boss.apart(ort)`: Dann erscheint niemand im Gesicht eines Spielers (Probe `bossabstand`).
 **Sieg:** Gewonnen hat, wer beim letzten Treffer dabei ist – auch wenn er noch stirbt, während der Boss vergeht (`boss.victors`); von da an schadet der Boss niemandem mehr.
 
 **Sparsam bleiben:** Ein Aufruf für Teilchen kostet etwa 0,02 ms – gleich, wie viele er zeichnet. Also lieber eine Form mit vielen Teilchen als viele kleine Aufrufe, Spuren nur jeden zweiten bis
@@ -177,3 +190,7 @@ probe("keeper", async t => {
 in der Mitte; `prepare(boss, me, name)`: vor jedem Angriff; `before`/`after`: vor dem letzten Treffer und nach dem Sieg). `boss.force("name", ziel)` löst einen Angriff sofort aus; `boss.fury.start("rain")` einen Zornangriff.
 Gemessen auf 1.26.71: Ein Wesen bewegt sich mit `clearVelocity()` und `applyImpulse(v)` genau `v` je Tick (das macht `boss.vel`); Trefferkästen drehen sich nicht mit, darum schaltet das Gerüst acht Fassungen um;
 `applyDamage` mit Angreifer rechnet die Schwierigkeit mit ein (schwer: das Anderthalbfache).
+
+**Vorwarnzeiten:** `trial` druckt je Boss „Ansagen“: wie viele Ticks vom Beginn bis zum Treffer vergehen, welches Zeichen wie früh auf dem Getroffenen lag, und unter „knapp“, was kürzer als eine halbe Sekunde ist oder weit trifft, ohne sich zu zeigen.
+**Der Kampf in Bildern:** Mit der Probe `film` dazu (`film,drachen1`) schreibt der Prüfstand jede Kunst mit – Boss, Geste, Teilchen, Geschosse, Requisiten –, und
+`python3 tools/kampf_schau.py PAKET PROTOKOLL BILD.png fire_dragon_boss --grund netherrack` zeichnet daraus, was der Spieler sah: Zeichen, kurz vor dem Treffer, Treffer, Nachhall.

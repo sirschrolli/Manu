@@ -2,7 +2,7 @@
 // der Java-Mod (DragonBossEntity, CommonAttacks). Ein Drache ist dann `defineBoss("kingdomsatwar:fire_dragon_boss", dragon("fire", { … }))`.
 import { BlockPermutation, BlockVolume, ItemStack } from "@minecraft/server";
 import { report } from "../../core/time.js";
-import { rand, randInt } from "../../core/vec.js";
+import { flat, rand, randInt } from "../../core/vec.js";
 import { attack, breath, diveBreath, fx, give, hazards, land, leave, nova, segmentDistance, skyOf, stomp, strike, sweep, takeOff, uproar, when } from "../core/index.js";
 
 /** Sicht, Kampfplatz und Leine um die Mitte des Nests. */
@@ -108,15 +108,16 @@ export function openMound(boss, radius, top, { floor = "minecraft:moss_block", s
 // ------------------------------------------------------------------------------------------------------------ Die gewöhnlichen Angriffe
 /** Der Kopf schnappt von oben nach vorn: Getroffen wird, wer auf der Bahn zwischen Brust und Maul steht. (In Java schwebt der Treffer am Maul über den Köpfen.) */
 const jaws = boss => {
-  const m = boss.mouth, a = boss.point(0, 0, 3), flat = p => ({ x: p.x, y: 0, z: p.z });
-  return boss.around(boss.pos, 20, 8).filter(e => segmentDistance(flat(e.location), flat(a), flat(m)) < 3.2);
+  const m = boss.mouth, a = boss.point(0, 0, 3), low = p => ({ x: p.x, y: 0, z: p.z });
+  return boss.around(boss.pos, 20, 8).filter(e => segmentDistance(low(e.location), low(a), low(m)) < 3.2);
 };
+const snap = (boss, ticks) => fx.fan(boss.dimension, boss.ground(boss.pos), boss.forward, 20, flat(boss.mouth, boss.pos) + 3.2, ticks, { color: boss.color, inner: boss.body.width * 0.55 });
 export const bite = (damage, reach, more) => strike({
-  name: "bite", clip: "bite", ticks: 24, cooldown: 30, turn: 9, hit: 12, who: jaws, damage, push: [0.8, 0.3], lunge: 2.5, sound: [BITE, 3, 0.5],
+  name: "bite", clip: "bite", ticks: 24, cooldown: 30, turn: 5, hit: 12, warn: 8, mark: snap, who: jaws, damage, push: [0.8, 0.3], lunge: 2.5, sound: [BITE, 3, 0.5],
   weight: when(7, { far: reach, angle: 45 }), at: { 6: boss => boss.say("roar", 1.6, 1.1) }, ...more,
 });
 export const claw = (damage, more) => strike({
-  name: "claw", clip: "claw", ticks: 26, cooldown: 40, turn: 8, hit: 13, spot: [0, 1.2, 5.2], radius: 4.2, tall: 3.5, damage, push: [1.3, 0.35], sound: ["PLAYER_ATTACK_SWEEP", 2.5, 0.4], dust: "dust",
+  name: "claw", clip: "claw", ticks: 26, cooldown: 40, turn: 5, hit: 13, warn: 9, spot: [0, 1.2, 5.2], radius: 4.2, tall: 3.5, damage, push: [1.3, 0.35], sound: ["PLAYER_ATTACK_SWEEP", 2.5, 0.4], dust: "dust",
   weight: when(5, { far: 9.5, angle: 55 }), ...more,
 });
 /** `points`: die Glieder des Schwanzes (aus den Trefferzonen, deren Name mit „tail“, „club“, „blade“ oder „fluke“ beginnt). */
@@ -125,9 +126,10 @@ export const tail = (damage, more) => sweep({
   points: boss => boss.body.zones.filter(z => /^(tail|club|blade|fluke)/.test(z.name)).map(z => z.at), ...more,
 });
 export const buffet = (damage, more) => attack({
-  name: "wing_buffet", clip: "wing_buffet", ticks: 32, cooldown: 120, turn: 12,
+  name: "wing_buffet", clip: "wing_buffet", ticks: 32, cooldown: 120, turn: 7,
   weight: (boss, target, d, a) => (d < 16 && a < 50 ? (boss.around(boss.point(0, 0, 7), 7, 4).length >= 2 ? 6 : 2) : 0),
   at: {
+    6: boss => fx.fan(boss.dimension, boss.ground(boss.pos), boss.forward, 50, 19, 12, { color: boss.color, inner: boss.body.width * 0.5 }),
     16(boss) {
       const from = boss.point(0, 1, 2), dir = boss.forward;
       boss.sound(FLAP, 4, 0.4);

@@ -13,6 +13,7 @@ const images = new Map();
 
 /** Ein Spiegelbild seines Meisters an dieser Stelle. */
 export function mirror(boss, at) {
+  at = boss.apart(at);
   const entity = boss.summon(ID, at, e => e.setProperty("kingdomsatwar:look", ORDER.indexOf(boss.def.element)));
   if (!entity) return undefined;
   images.set(entity.id, { entity, boss, yaw: boss.yaw, age: 0, shot: randInt(25, 54) });

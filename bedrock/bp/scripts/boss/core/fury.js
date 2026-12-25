@@ -7,8 +7,8 @@ import { actionbar, t } from "../../core/text.js";
 import { report } from "../../core/time.js";
 import { alive } from "../../core/combat.js";
 import { flat, randInt } from "../../core/vec.js";
-import { AFFLICT, fighter, give, impulse, isPlayer, middle, width } from "./foes.js";
-import { blast, bolt, burst, castCircle, circle, COLORS, flat as lying, line, pillar, ring, sector, sound, stand, wave } from "./fx.js";
+import { AFFLICT, caught, fighter, give, impulse, isPlayer, middle, width } from "./foes.js";
+import { blast, bolt, burst, castCircle, circle, COLORS, DELAY, fan, flat as lying, lane, line, pillar, ring, sector, sound, stand, wave } from "./fx.js";
 import { clear, groundY, toward } from "./space.js";
 
 const RANGE = 32, FIRST = 200, ENRAGE_AT = 0.5, NOVA_RADIUS = 16, SECTOR_RADIUS = 13, BEAM = 15, PULL_RADIUS = 6.5;
@@ -200,8 +200,8 @@ export class Fury {
         wave(boss.dimension, this.center, 1, 1 + 0.45 * life, life, { color: this.color, sprite: this.element });
         boss.sound("MACE_SMASH_GROUND_HEAVY", 1.6, 0.6 + k * 0.1);
       }
-      if (age < 0 || age > life) return;
-      const r = 1 + 0.45 * age;
+      if (age < DELAY || age > life + DELAY) return;       // (er trifft, wenn man ihn bei sich sieht)
+      const r = 1 + 0.45 * (age - DELAY);
       for (const e of this.fighters()) {
         const key = `${e.id}#${k}`;
         if (this.struck.has(key) || Math.abs(flat(e.location, this.center) - r) > 0.7 + width(e) * 0.5 || e.location.y - this.center.y > JUMP) continue;
@@ -210,7 +210,7 @@ export class Fury {
         this.knock(e, this.center, 0.7, 0.25);
       }
     });
-    return i < starts[2] + life + 1;
+    return i < starts[2] + life + DELAY + 1;
   }
 
   /** Risse laufen sternförmig vom Boss aus, einer auf jeden Kämpfer; dann bricht das Element an ihnen entlang hervor. */
@@ -226,12 +226,9 @@ export class Fury {
       for (let k = this.dirs.length; k < 5; k++) this.dirs.push({ x: Math.cos(base + TAU * k / 5 + 0.3), y: 0, z: Math.sin(base + TAU * k / 5 + 0.3) });
       boss.sound("WARDEN_DIG", 2, 0.8);
     }
-    if (i <= open && i % 3 === 0) {
-      const far = Math.min(19, 2 + i * 1.2);
-      for (const d of this.dirs) {
-        line(dimension, "glow", this.along(d, 1.5, 0.12), this.along(d, far, 0.12), { n: far * 1.6, color: this.color, size: 0.2, ticks: 26 - i, spread: 0.5 });
-        if (i % 6 === 0) lying(dimension, "cracks", this.along(d, far - 1, 0), 0.6, 1.5, 44 - i, { color: this.color, angle: Math.random() * 360 });
-      }
+    if (i === 0) for (const d of this.dirs) lane(dimension, this.along(d, 1.5, 0), this.along(d, 19, 0), 1.3, open + 6, { color: this.color });
+    if (i <= open && i % 6 === 0) {
+      for (const d of this.dirs) lying(dimension, "cracks", this.along(d, 1 + i * 1.2, 0), 0.6, 1.5, 44 - i, { color: this.color, angle: Math.random() * 360 });
     }
     const k = (i - open) / 2;
     if (k >= 0 && Number.isInteger(k) && k <= 11) {
@@ -295,10 +292,10 @@ export class Fury {
       castCircle(dimension, this.center, 2.5, arm, this.color);
       boss.sound("BEACON_ACTIVATE", 2, 1.4);
     }
-    const a0 = this.angle + this.spin * Math.max(0, i - arm);
+    const a0 = this.angle + this.spin * Math.max(0, i - arm), late = this.spin * Math.min(DELAY, Math.max(0, i - arm));       // (er trifft, wo man ihn sieht)
     const from = { x: this.center.x, y: this.center.y + 0.55, z: this.center.z }, foes = i < arm ? [] : this.fighters();
     for (let k = 0; k < n; k++) {
-      const a = a0 + TAU * k / n, d = { x: Math.cos(a), z: Math.sin(a) };
+      const a = a0 + TAU * k / n, d = { x: Math.cos(a), z: Math.sin(a) }, seen = { x: Math.cos(a - late), z: Math.sin(a - late) };
       const to = { x: from.x + d.x * BEAM, y: from.y, z: from.z + d.z * BEAM };
       if (i < arm) {
         if (i % 4 === 0) line(dimension, "glow", from, to, { n: 15, color: this.color, size: 0.12, ticks: 6 });
@@ -307,8 +304,8 @@ export class Fury {
       if (i % 3 === 0) line(dimension, "glow", from, to, { n: 36, color: this.color, size: 0.42, ticks: 4, spread: 0.12 });
       if (i % 8 === k) line(dimension, this.element, from, to, { n: 12, size: 0.3, ticks: 10, spread: 0.4, up: 0.8 });
       for (const e of foes) {
-        const x = e.location.x - from.x, z = e.location.z - from.z, along = x * d.x + z * d.z, y = e.location.y - this.center.y;
-        if (along < 0 || along > BEAM || Math.hypot(x - d.x * along, z - d.z * along) > 0.6 + width(e) * 0.5 || y > JUMP || y < -1.5) continue;
+        const x = e.location.x - from.x, z = e.location.z - from.z, along = x * seen.x + z * seen.z, y = e.location.y - this.center.y;
+        if (along < 0 || along > BEAM || Math.hypot(x - seen.x * along, z - seen.z * along) > 0.6 + width(e) * 0.5 || y > JUMP || y < -1.5) continue;
         if (i - (this.last.get(e.id) ?? -100) < 12) continue;
         this.last.set(e.id, i);
         this.strike(e, DAMAGE.beams);
@@ -327,17 +324,17 @@ export class Fury {
       boss.sound("WARDEN_SONIC_CHARGE", 1.8, 1.5);
       boss.sound("WARDEN_DIG", 1.6, 1.2);
     }
-    if (i % 12 === 0 && i < second) {
-      for (let k = 0; k < 8; k++) {
-        const a = this.angle + part * k, d = { x: Math.cos(a), y: 0, z: Math.sin(a) };
-        line(dimension, "glow", this.along(d, 1.6, 0.12), this.along(d, SECTOR_RADIUS, 0.12), { n: 18, color: this.color, size: 0.14, ticks: 13, spread: 0.2 });
+    if (i === 0 || i === first + 1) {
+      for (let s = i ? 1 : 0; s < 8; s += 2) {
+        const a = this.angle + part * (s + 0.5);
+        fan(dimension, this.center, { x: Math.cos(a), y: 0, z: Math.sin(a) }, 22, SECTOR_RADIUS, i ? second - i : first, { color: this.color, inner: 1.6 });
       }
     }
     const early = i < first + 2, blastAt = early ? first : second;
-    if (i >= (early ? 0 : first + 2) && i < blastAt && i % 5 === 0) {
+    if (i >= (early ? 0 : first + 2) && i < blastAt && i % 8 === 0) {
       for (let s = early ? 0 : 1; s < 8; s += 2) {
         const a = this.angle + part * s;
-        sector(dimension, "glow", { ...this.center, y: this.center.y + 0.12 }, a + 0.04, a + part - 0.04, 1.5, SECTOR_RADIUS, { n: 26, color: this.color, size: 0.3, ticks: 9, up: 0.3 });
+        sector(dimension, "glow", { ...this.center, y: this.center.y + 0.12 }, a + 0.04, a + part - 0.04, 1.5, SECTOR_RADIUS, { n: 20, color: this.color, size: 0.3, ticks: 12, up: 0.3 });
       }
     }
     if (i === first || i === second) {
@@ -349,11 +346,12 @@ export class Fury {
           if (g) impact(dimension, element, g, 1.1, { quiet: true });
         }
       }
+      const inside = l => {
+        const x = l.x - this.center.x, z = l.z - this.center.z, d = Math.hypot(x, z);
+        return d <= SECTOR_RADIUS && d >= 1 && Math.abs(l.y - this.center.y) <= 4 && Math.floor(((Math.atan2(z, x) - this.angle) % TAU + TAU) % TAU / part) % 2 === odd;
+      };
       for (const e of this.fighters()) {
-        const x = e.location.x - this.center.x, z = e.location.z - this.center.z, d = Math.hypot(x, z);
-        if (d > SECTOR_RADIUS || d < 1 || Math.abs(e.location.y - this.center.y) > 4) continue;
-        const a = ((Math.atan2(z, x) - this.angle) % TAU + TAU) % TAU;
-        if (Math.floor(a / part) % 2 !== odd) continue;
+        if (!caught(e, inside)) continue;
         this.strike(e, DAMAGE.sectors);
         impulse(e, { x: 0, y: 0.45, z: 0 });
       }
@@ -424,7 +422,7 @@ export class Fury {
   }
   over(e, at, radius, tall) {
     const y = e.location.y - at.y;
-    return flat(e.location, at) <= radius + width(e) * 0.5 && y > -1.5 && y < tall;
+    return y > -1.5 && y < tall && caught(e, l => flat(l, at) <= radius + width(e) * 0.5);
   }
   strike(e, damage) {
     this.hurt(e, damage);

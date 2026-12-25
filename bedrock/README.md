@@ -36,6 +36,7 @@ unten). Vor jeder Auslieferung `tools/ausliefern.sh`, danach `tools/ids.py ORDNE
 | `tools/anzeige_kosten.py` | Was die Anzeige je Bild kostet, wenn nichts geschieht (gezeichnete Bilder, Bündel, Bindungen, Bewegungen) und wie viel eine Nachricht auslöst – neben Minecraft ohne uns und neben früheren Fassungen. |
 | `tools/spiel_schau.py` | Zeichnet die Minispiele (`rp/ui/kaw_handwerk.json`, gebaut von `tools/kaw/spiele.py`) zu einer Nachricht des Servers und einem Zeitpunkt. |
 | `tools/teilchen.py` | Zeichnet unsere Teilchen ohne Spiel und rechnet dabei jede Formel wirklich aus. |
+| `tools/kunst_schau.py`, `tools/kampf_schau.py` | Was die Künste der Bosse zeigen, aus den Augen eines Spielers: einzelne Aufrufe auf jedem Boden, oder ein ganzer Kampf aus dem Protokoll einer Probe (Wesen, Gesten, Teilchen, Geschosse). Der Zeichner steht in `tools/kaw/blick.py`. |
 | `tools/bds.sh` | Startet den Bedrock-Server von Mojang mit den Paketen und meldet, was im Protokoll steht (läuft nur in der Cloud). |
 
     python3 bedrock/tools/build.py ZIEL [--ohne-ton] [--nur items,blocks]   # -> ZIEL/bp, ZIEL/rp (und mit --packen das .mcaddon)
@@ -61,7 +62,7 @@ unten). Vor jeder Auslieferung `tools/ausliefern.sh`, danach `tools/ids.py ORDNE
   `rp/ui/kaw_gitter.json`; ein unsichtbares Kennzeichen im Titel (`§b§a§u…`) schaltet die Zeichnung ein und das graue Fenster aus. Immer gibt es daneben die Liste
   („einfache Fenster“). Ein Fehler darin wäre beim Spieler ein leeres Fenster: `tools/check.py` rechnet es nach (`tools/kaw/jsonui.py`), und
   `tools/fenster.py PAKET PROTOKOLL ZIEL [--pruefen]` zeichnet es aus den Formulardaten einer Probe und nennt Texte, die nicht in ihre Fläche passen.
-- **Eigene Zeichen** (`rp/font/glyph_XX.png`): E0 und E1 gehören Minecraft. Frei: E2 Handwerk, E3 Held, E4 Bosse, E5 Geschichte, E6 Siedlung, E7 Krieg, E8 Magie,
+- **Eigene Zeichen** (`rp/font/glyph_XX.png`): E0 und E1 gehören Minecraft. Frei: E2 Handwerk, E3 Held, E4 (frei), E5 Geschichte, E6 Siedlung, E7 Krieg, E8 Magie,
   E9 Ereignisse, EA Dungeons, EB Klänge/Umgebung.
 - **Umgewandelte Dateien ergänzen**, ohne den Umwandler anzufassen: `bp/<ordner>/<thema>.patch.json` mit `{"datei andere_datei": { … }}` – Objekte werden vereint, `null` löscht.
 - **Kommentare** auf Deutsch, wie im Rest des Projekts.
@@ -80,7 +81,7 @@ unten). Vor jeder Auslieferung `tools/ausliefern.sh`, danach `tools/ids.py ORDNE
 | `core/time.js` | `every(ticks, fn)`, `later(ticks, fn)`, `job(generator)` – Fehler landen mit Namen im Protokoll statt alles anzuhalten |
 | `core/store.js` | dauerhafte Daten als JSON: `book` (Welt), `playerBook` (Spieler), `read`/`write` (Wesen); `touch()` schreibt innerhalb von zwei Sekunden, `now()` sofort (siehe „Nichts verlieren“) |
 | `core/text.js` | `t(key, ...args)`, `tell(player, …)`, `actionbar`, `title` |
-| `core/screen.js` | der eine Kanal zu eigenen Anzeigen am Bildschirm (JSON-UI liest den Titel mit): `mark(player, "kaw:hudP", …)`; Kennzeichen „kaw:hud…“ Held, „kaw:boss…“ Bosse, „kaw:toast…“ Meldungen. Jede Nachricht ist Arbeit für das Gerät: nur bei Änderungen, und was sich zusammen ändert, in EIN Feld. Ein neues Feld braucht ein Fach in `rp/ui/kaw_post.json` (`check.py` meldet, wenn es fehlt); gelesen wird es dort mit `@kaw_post.text` oder `@kaw_post.bild` |
+| `core/screen.js` | der eine Kanal zu eigenen Anzeigen am Bildschirm (JSON-UI liest den Titel mit): `mark(player, "kaw:hudP", …)`; Kennzeichen „kaw:hud…“ Held, „kaw:toast…“ Meldungen; die Bosse (Leisten, Visier, Karte) reisen als Untertitel mit (`carry`, boss/core/gauge.js). Jede Nachricht ist Arbeit für das Gerät: nur bei Änderungen, und was sich zusammen ändert, in EIN Feld. Ein neues Feld braucht ein Fach in `rp/ui/kaw_post.json` (`check.py` meldet, wenn es fehlt); gelesen wird es dort mit `@kaw_post.text` oder `@kaw_post.bild` |
 | `core/clock.js`, `core/mana.js` | `gameTime()`: Spielzeit, die das Speichern überlebt; Mana: `mana`, `maxMana`, `addMana`, `spendMana` |
 | `core/hub.js` | das Hauptmenü (Gegenstand „Chronik“); jedes Thema meldet seine Einträge mit `menuEntry` an (`order` 60–69: Bücher, hinter einem Knopf; mehr als acht: hinter „Mehr …“) |
 | `core/menu.js` | Fenster (`list`, `form`, `confirm`), die warten, bis der Spieler frei ist; Listen mit mehr als 24 Knöpfen bekommen von selbst Seiten |

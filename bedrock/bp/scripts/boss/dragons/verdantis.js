@@ -197,8 +197,9 @@ const wave = attack({
         }
       }
       if (age % 6 === 0) boss.sound("AZALEA_LEAVES_BREAK", 3, 0.6);
+      const front = r - fx.DELAY * PACE;                    // (er trifft, wenn man ihn bei sich sieht)
       for (const e of boss.around(run.c, r + 1, 8)) {
-        if (Math.abs(flat(e.location, run.c) - r) > 0.8 || e.location.y - boss.ground(e.location, 1, 6).y > 1) continue;
+        if (Math.abs(flat(e.location, run.c) - front) > 0.8 || e.location.y - boss.ground(e.location, 1, 6).y > 1) continue;
         boss.hit([e], { damage: 10, once: hit, afflict: x => (AFFLICT.poison(x, 3), give(x, "slowness", 60, 1)) });
       }
     });
@@ -232,6 +233,7 @@ const lashes = attack({
       const n = k / 3, back = n >= VINES, i = back ? 2 * VINES - 1 - n : n, a = run.aim + 120 * RAD * (i / (VINES - 1) - 0.5), s = back ? -1 : 1;
       const at = boss.ground({ x: pos.x + Math.cos(a) * run.radius, y: pos.y, z: pos.z + Math.sin(a) * run.radius }, 4, 8);
       run.vines.push({ at, lash: { x: -Math.sin(a) * s, z: Math.cos(a) * s }, born: t, hit: new Set() });
+      fx.lane(dimension, at, { x: at.x - Math.sin(a) * s * 5, y: at.y, z: at.z + Math.cos(a) * s * 5 }, 1.9, LASH, { color: GREEN });
       fx.stand(dimension, "vine", at, { width: 3, height: 5.5, ticks: 28, rise: 0.25 });
       fx.burst(dimension, "dust", { ...at, y: at.y + 0.3 }, { n: 12, radius: 0.6, speed: 2.5 });
       boss.sound("ROOTED_DIRT_BREAK", 2.5, 0.7, at);

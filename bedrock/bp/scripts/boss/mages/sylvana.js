@@ -48,6 +48,7 @@ function bloom(boss, goal) {
 
 defineBoss("kingdomsatwar:nature_mage", mage("nature", {
   fury: ["lines", "pull"], immune: /contact|thorns/,
+  sign: (boss, target, ticks) => boss.phase >= 3 && fx.circle(boss.dimension, boss.ground(boss.pos, 1, 5), 8, ticks, { color: boss.color }),
   /** Ihr Zauber heilt sie selbst; in der letzten Phase halten Wurzeln ihre Gegner fest. */
   spell(boss) {
     boss.heal((2 + 2 * boss.phase) * rank(boss) + 8);

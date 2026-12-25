@@ -13,9 +13,14 @@ const sparks = (boss, at, n = 10) => fx.burst(boss.dimension, "spark", at, { n, 
 
 defineBoss("kingdomsatwar:lightning_mage", mage("lightning", {
   fury: ["beams", "rain"], immune: /lightning/, blinkRest: 60,
-  /** Ein Blitz auf das Ziel, von dem er (ab der zweiten Phase) weiterspringt. */
+  sign(boss, target, ticks) {
+    boss.data.strike = lead(boss, target, 4);
+    fx.circle(boss.dimension, boss.data.strike, 3, ticks, { color: boss.color });
+  },
+  /** Ein Blitz dorthin, wo das Ziel eben noch hinlief, und von dort (ab der zweiten Phase) weiter. */
   spell(boss, target) {
-    const at = boss.ground(target.location, 1.5, 8), power = rank(boss);
+    const at = boss.data.strike ?? boss.ground(target.location, 1.5, 8), power = rank(boss);
+    boss.data.strike = undefined;
     fx.bolt(boss.dimension, at);
     bolt(boss, tip(boss), { ...at, y: at.y + 0.4 });
     boss.sound("LIGHTNING_BOLT_THUNDER", 6, 1, at);
@@ -42,16 +47,19 @@ defineBoss("kingdomsatwar:lightning_mage", mage("lightning", {
     name: "arc_beam", ticks: 58,
     tick(boss, target, t) {
       if (t === 0) boss.sound("BEACON_POWER_SELECT", 1.8, 1.6);
-      if (t < 8) return gather(boss, t, "spark");
-      const from = tip(boss), to = middle(target);
-      if (dist(from, to) > 22 || !clear(boss.dimension, from, to)) return;           // eine Säule dazwischen hält ihn auf
+      const from = tip(boss), to = middle(target), free = dist(from, to) <= 22 && clear(boss.dimension, from, to);
+      if (t < 8) {
+        if (free && t % 3 === 1) fx.beam(boss.dimension, from, to, { wide: 0.04, ticks: 4, color: YELLOW, alpha: 0.75 });         // Faden: Dich meint er
+        return gather(boss, t, "spark");
+      }
+      if (!free) return;                                                             // eine Säule dazwischen hält ihn auf
       const next = boss.phase >= 2 ? boss.around(target.location, 7, 4).find(e => e.id !== target.id) : undefined;
       if (t % 3 === 0) {
         bolt(boss, from, to, 0.34);
         if (next) bolt(boss, to, middle(next), 0.24);
       }
       if (t === 8) boss.sound("LIGHTNING_BOLT_IMPACT", 1.4, 1.8, from);
-      if (t % 4) return;
+      if (t % 4 || t < 12) return;
       sparks(boss, to, 8);
       boss.hit([target], { damage: 2.4, afflict: t % 12 ? undefined : stun });
       if (next) boss.hit([next], { damage: 1.6 });

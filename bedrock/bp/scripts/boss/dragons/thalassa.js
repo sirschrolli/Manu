@@ -85,7 +85,8 @@ const flood = attack({
       }
     }
     if (t % 4 === 0) boss.sound("AMBIENT_UNDERWATER_EXIT", 2.5, 0.5, run.c);
-    boss.hit(boss.around(run.c, r + 1.2, 6).filter(e => flat(e.location, run.c) > r - 1.6), { damage: 12, once: run.hit, push: [1.6, 0.55], from: run.c, afflict: e => e.extinguishFire(false) });
+    const front = r - fx.DELAY * 0.75;                     // (sie trifft, wenn man sie bei sich sieht)
+    if (front > 2) boss.hit(boss.around(run.c, front + 1.2, 6).filter(e => flat(e.location, run.c) > front - 1.6), { damage: 12, once: run.hit, push: [1.6, 0.55], from: run.c, afflict: e => e.extinguishFire(false) });
   },
   stop(boss) {
     boss.data.rise = 0;

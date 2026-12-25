@@ -23,6 +23,7 @@ const gust = art("gust", 2, 44, {
   weight: (boss, target) => (dist(target.location, boss.pos) > 18 ? 0 : 1),
   tick(boss, target, i) {
     pause(boss);
+    if (i === 2) fx.fan(boss.dimension, boss.ground(boss.pos, 1, 14), boss.forward, 75, 18, 34, { color: ROSE, inner: 2 });
     if (i !== 12 && i !== 24 && i !== 36) return;
     const from = boss.center, m = middle(target), dir = unit({ x: m.x - from.x, y: m.y - from.y, z: m.z - from.z });
     boss.say("gust", 3, 0.9 + i * 0.005);

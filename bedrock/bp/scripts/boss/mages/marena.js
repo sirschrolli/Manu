@@ -3,7 +3,7 @@ import { soon } from "../../core/time.js";
 import { dist, flat, rand } from "../../core/vec.js";
 import { AFFLICT, defineBoss, fx, give, middle, shoot, spin, unit } from "../core/index.js";
 import { mage } from "./common.js";
-import { ahead, anyone, down, gather, lead, mark, TAU, tip, toward, victims, wide } from "./tools.js";
+import { ahead, announce, anyone, down, gather, lead, mark, TAU, tip, toward, victims, wide } from "./tools.js";
 
 const RAD = Math.PI / 180, FOAM = 0xd6f4ff;
 const drench = seconds => e => (AFFLICT.soak(e, seconds), e.extinguishFire(false));
@@ -27,8 +27,10 @@ function wave(boss, from, dir) {
     if (!boss.fighting) return false;
     const c = { x: from.x + dir.x * PACE * i, y: from.y, z: from.z + dir.z * PACE * i };
     if (i % 4 === 0) fx.line(dimension, "water", { x: c.x - side.x * WIDTH / 2, y: c.y + 0.5, z: c.z - side.z * WIDTH / 2 }, { x: c.x + side.x * WIDTH / 2, y: c.y + 0.5, z: c.z + side.z * WIDTH / 2 }, { n: 22, up: 1.6, size: 0.55, ticks: 9, spread: 0.5 });
-    for (const e of boss.around(c, WIDTH * 0.6, 3)) {
-      const x = e.location.x - c.x, z = e.location.z - c.z;
+    if (i < fx.DELAY) return true;
+    const seen = { x: c.x - dir.x * PACE * fx.DELAY, y: c.y, z: c.z - dir.z * PACE * fx.DELAY };            // (sie trifft, wo man sie sieht)
+    for (const e of boss.around(seen, WIDTH * 0.6, 3)) {
+      const x = e.location.x - seen.x, z = e.location.z - seen.z;
       if (hit.has(e.id) || Math.abs(x * dir.x + z * dir.z) > 1.3 || Math.abs(x * side.x + z * side.z) > WIDTH / 2) continue;
       hit.add(e.id);
       boss.hit([e], { damage: 8, afflict: drench(3) });
@@ -40,6 +42,7 @@ function wave(boss, from, dir) {
 
 defineBoss("kingdomsatwar:water_mage", mage("water", {
   fury: ["pull", "sectors"], immune: /drown/, reach: 7,
+  sign: (boss, target, ticks) => announce(boss, target, 7 * wide(boss), 0.6, ticks),
   /** Woge: drängt alles vor ihr zurück; ab der zweiten Phase heilt sie sich dabei. */
   spell(boss, target) {
     const reach = 7 * wide(boss), { from, dir, foes } = ahead(boss, target, reach, 0.6), low = { ...from, y: from.y - 0.8 };
@@ -51,15 +54,16 @@ defineBoss("kingdomsatwar:water_mage", mage("water", {
   },
   strike: {
     name: "tidal_wave", ticks: 36,
-    tick(boss, target, t) {
-      if (t === 2) boss.sound("BUBBLE_COLUMN_UPWARDS_INSIDE", 2, 0.6);
+    tick(boss, target, t, run) {
+      if (t === 2) {
+        boss.sound("BUBBLE_COLUMN_UPWARDS_INSIDE", 2, 0.6);
+        const base = toward(boss, target), foot = boss.ground(boss.pos, 1, 5);
+        run.ways = (boss.phase >= 3 ? [-40, 0, 40] : [0]).map(turn => spin(base, turn * RAD)).map(d => ({ d, from: { x: foot.x + d.x * 1.5, y: foot.y, z: foot.z + d.z * 1.5 } }));
+        for (const { d, from } of run.ways) fx.lane(boss.dimension, from, { x: from.x + d.x * PACE * 40, y: from.y, z: from.z + d.z * PACE * 40 }, WIDTH / 2, 20, { color: boss.color });
+      }
       if (t < 12) return gather(boss, t, "water");
       if (t !== 12) return;
-      const base = toward(boss, target), foot = boss.ground(boss.pos, 1, 5);
-      for (const turn of boss.phase >= 3 ? [-40, 0, 40] : [0]) {
-        const d = spin(base, turn * RAD);
-        wave(boss, { x: foot.x + d.x * 1.5, y: foot.y, z: foot.z + d.z * 1.5 }, d);
-      }
+      for (const { d, from } of run.ways) wave(boss, from, d);
       boss.sound("GENERIC_SPLASH", 2.4, 0.5);
       boss.sound("PLAYER_SPLASH_HIGH_SPEED", 2, 0.6);
     },

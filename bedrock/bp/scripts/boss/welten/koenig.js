@@ -50,10 +50,10 @@ const sweep = art("sweep", "sweep", 30, {
   weight: (boss, target, d) => (d < 9 ? 2 : 0),
   tick(boss, target, i) {
     const l = target.location;
-    hover(boss, before(boss, l, i < 16 ? 4 : 6, 2), l, 0.35, i < 14 ? 6 : 1);
+    hover(boss, before(boss, l, i < 16 ? 4 : 6, 2), l, i < 6 || i > 16 ? 0.35 : 0.05, i < 7 ? 9 : 1);        // (sobald der Bogen am Boden liegt, steht er)
     if (i === 8) boss.say("sweep", 2, 0.9);
     const f = boss.forward, a = Math.atan2(f.z, f.x), low = { ...boss.pos, y: boss.ground(boss.pos, 1, 8).y + 0.9 };
-    if (i === 3) fx.sector(boss.dimension, "glow", { ...low, y: low.y - 0.8 }, a - 1.35, a + 1.35, 1.5, 8.3, { n: 46, ticks: 13, size: 0.18, color: VIOLET });
+    if (i === 6) fx.fan(boss.dimension, { ...low, y: low.y - 0.9 }, f, 80, 8.5, 11, { color: VIOLET, inner: 1.5 });
     if (i !== 16) return;
     fx.sector(boss.dimension, "cloud", low, a - 1.35, a + 1.35, 2, 8, { n: 46, ticks: 8, size: 0.6, grow: 6, color: 0xe8dcff });
     fx.sector(boss.dimension, "star", low, a - 1.35, a + 1.35, 3, 8, { n: 24, ticks: 11, size: 0.3 });

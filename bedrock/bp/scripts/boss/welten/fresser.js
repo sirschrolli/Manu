@@ -92,8 +92,11 @@ const devour = art("devour", 104, {
       if (dist(h, run.at) > 3) go(boss, run.at, 1, 14);
       else face(boss, { ...c, y: c.y + 1.5 }, 14);
       maw(boss, 1);
-      if (i === 28) boss.say("inhale", 4, 1);
       const m = mouth(boss), d = headingOf(boss);
+      if (i === 28) {
+        boss.say("inhale", 4, 1);
+        fx.circle(dimension, boss.ground(m, 2, 12), 6, 52, { color: GLOW });       // hier schnappt er zu
+      }
       if (i % 5 === 0) {
         for (const k of [6, 13]) fx.burst(dimension, "cloud", { x: m.x + d.x * k, y: m.y + d.y * k, z: m.z + d.z * k }, { n: 14, radius: k * 0.5, speed: -k * 0.9, drag: 0, ticks: 10, size: 0.45, color: 0xe8c8b0 });
         fx.spray(dimension, "cloud", { x: m.x + d.x * 22, y: m.y + d.y * 22, z: m.z + d.z * 22 }, { x: -d.x, y: -d.y, z: -d.z }, { n: 16, speed: 24, spread: 5, size: 0.5, ticks: 16 });
@@ -353,7 +356,7 @@ function grow(boss) {
 
 defineBoss("kingdomsatwar:world_eater", {
   name: "boss.kingdomsatwar.world_eater", bar: "world_eater", music: "beast", element: "void", color: 0xff5a3a, voice: VOICE,
-  reach: 70, tall: 50, phases: [0.66, 0.5, 0.33], pause: boss => (wrath(boss) ? [24, 44] : [40, 70]), chain: false, patience: 600, xp: 500, ...STEADY,
+  berth: 0, reach: 70, tall: 50, phases: [0.66, 0.5, 0.33], pause: boss => (wrath(boss) ? [24, 44] : [40, 70]), chain: false, patience: 600, xp: 500, ...STEADY,
   attacks: [bite, spit, devour, sweep, breath, gravity, call, rage],
   move(boss) {
     boss.setMode("air");
@@ -389,6 +392,7 @@ defineBoss("kingdomsatwar:world_eater", {
   },
 
   // Der Abgrund grollt, die sieben Kronensplitter zerspringen nacheinander – dann bricht er durch den Schlund empor und brüllt
+  scene: false,                                             // (er kommt aus dem Abgrund, mal hier, mal dort)
   awaken: {
     ticks: 160,
     start(boss) {

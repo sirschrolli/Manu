@@ -1,26 +1,26 @@
 // Mit dem Körper: Hieb, Rundumschlag, Ansturm, Sprung.
 import { flat } from "../../core/vec.js";
-import { circle, line, ring, sector } from "../core/fx.js";
-import { RAD } from "../core/space.js";
+import { circle, fan, lane, line, ring } from "../core/fx.js";
+import { forward, yawOf } from "../core/space.js";
 import { attack, noise, spotOf, when } from "./base.js";
 import { shockwave } from "./ground.js";
 
 /**
  * Hieb: trifft in den Ticks `hit` alle im Umkreis `radius` um einen Punkt am Körper (`spot`: "mouth" oder [x, y, z]) – oder, mit `arc`, alle im Bogen vor
- * sich (halber Winkel in Grad, `radius` ist dann die Reichweite). `warn`: so viele Ticks vorher leuchtet die Fläche am Boden. `who(boss, target)`: wen er
- * trifft, wenn beides nicht passt.
+ * sich (halber Winkel in Grad, `radius` ist dann die Reichweite). `warn`: so viele Ticks vorher leuchtet die Fläche am Boden, und von da an dreht er sich
+ * nicht mehr mit. `who(boss, target)`: wen er trifft, wenn beides nicht passt; dann zeichnet `mark(boss, ticks)` die Fläche.
  */
-export const strike = ({ hit = 12, spot = "mouth", radius = 3.6, tall = 4, arc, damage = 10, push = [0.8, 0.3], afflict, sound, dust, warn = 0, who, ...more }) => {
+export const strike = ({ hit = 12, spot = "mouth", radius = 3.6, tall = 4, arc, damage = 10, push = [0.8, 0.3], afflict, sound, dust, warn = 0, who, mark, ...more }) => {
   const hits = [hit].flat();
   const area = boss => (arc ? { ...boss.pos } : spotOf(boss, spot));
   return attack({
-    ticks: Math.max(...hits) + 12, cooldown: 30, turn: Math.max(0, hits[0] - 3), weight: when(6, { far: radius + 4, angle: arc ?? 50 }),
+    ticks: Math.max(...hits) + 12, cooldown: 30, turn: Math.max(0, hits[0] - (warn ? warn - 1 : 3)), weight: when(6, { far: radius + 4, angle: arc ?? 50 }),
     tick(boss, target, t) {
       for (const h of hits) {
         if (warn && t === Math.max(0, h - warn)) {
           const c = area(boss), floor = boss.ground(c);
-          const a = Math.atan2(boss.forward.z, boss.forward.x);
-          if (arc) for (const r of [0.35, 0.7, 1]) sector(boss.dimension, "glow", { ...floor, y: floor.y + 0.15 }, a - arc * RAD, a + arc * RAD, radius * r - 0.3, radius * r, { n: 24, color: boss.color, ticks: warn + 2, size: 0.2 });
+          if (mark) mark(boss, warn + 2);
+          else if (arc) fan(boss.dimension, floor, boss.forward, arc, radius, warn + 2, { color: boss.color, inner: boss.body.width * 0.4 });
           else circle(boss.dimension, floor, radius, warn, { color: boss.color });
         }
         if (t !== h) continue;
@@ -45,10 +45,17 @@ export const sweep = ({ from = 10, to = 24, step = 15, points = [[0, 1, -3]], ra
     run.once = new Set();
   },
   tick(boss, target, t, run) {
+    if (t === 0) {
+      // so weit fegt es herum: vom Punkt, der am weitesten draußen ist, nach dieser Seite
+      run.points = typeof points === "function" ? points(boss) : points;
+      const far = run.points.map(p => boss.point(...p)).sort((a, b) => flat(b, boss.pos) - flat(a, boss.pos))[0], whole = step * (to - from);
+      const mid = yawOf({ x: far.x - boss.pos.x, z: far.z - boss.pos.z }) + run.side * whole / 2;
+      if (whole < 340) fan(boss.dimension, boss.ground(boss.pos), forward(mid), whole / 2 + 10, flat(far, boss.pos) + radius, from + 6, { color: boss.color, inner: boss.body.width * 0.5 });
+      else circle(boss.dimension, boss.ground(boss.pos), flat(far, boss.pos) + radius, from, { color: boss.color });
+    }
     if (t < from || t >= to) return;
     boss.yaw += step * run.side;
     if (t === from + 1) noise(boss, sound);
-    run.points ??= typeof points === "function" ? points(boss) : points;
     for (const p of run.points) {
       const at = boss.point(...p);
       boss.hit(boss.around(at, radius, tall), { damage, push, afflict, once: run.once });
@@ -58,7 +65,7 @@ export const sweep = ({ from = 10, to = 24, step = 15, points = [[0, 1, -3]], ra
 }, more);
 
 /**
- * Ansturm: `aim` Ticks lang zielt er (eine Bahn leuchtet am Boden), dann rennt er bis zu `run` Ticks geradeaus, `speed` Blöcke je Tick, und rammt jeden auf
+ * Ansturm: `aim` Ticks lang zielt er (zwei Linien am Boden folgen dem Ziel; vier Ticks vor dem Start steht die Bahn fest, und Lichter laufen darauf), dann rennt er bis zu `run` Ticks geradeaus, `speed` Blöcke je Tick, und rammt jeden auf
  * seinem Weg einmal. Prallt er gegen eine Wand, hält er `stun` Ticks inne (`wall(boss)` für eigene Folgen).
  */
 export const charge = ({ aim = 18, run: far = 26, speed = 0.9, wide, tall = 3.5, damage = 12, push = [1.8, 0.6], afflict, trail = "dust", sound, step, stun = 30, wall, over = 4, color, ...more }) => attack({
@@ -76,11 +83,12 @@ export const charge = ({ aim = 18, run: far = 26, speed = 0.9, wide, tall = 3.5,
         run.dir = boss.forward;
         run.length = Math.min(speed * far, flat(target.location, boss.pos) + over);
       }
-      if (t % 4 === 0) {
-        const from = boss.ground(boss.pos), to = boss.ground({ x: boss.pos.x + run.dir.x * run.length, y: boss.pos.y, z: boss.pos.z + run.dir.z * run.length });
+      const from = boss.ground(boss.pos), to = boss.ground({ x: boss.pos.x + run.dir.x * run.length, y: boss.pos.y, z: boss.pos.z + run.dir.z * run.length });
+      if (t === aim - 4) lane(boss.dimension, from, to, reach, 6 + Math.ceil(run.length / speed), { color: color ?? boss.color });
+      else if (t % 4 === 0 && t < aim - 4) {
         for (const side of [-reach, reach]) {
           const s = { x: -run.dir.z * side, z: run.dir.x * side };
-          line(boss.dimension, "glow", { x: from.x + s.x, y: from.y + 0.15, z: from.z + s.z }, { x: to.x + s.x, y: to.y + 0.15, z: to.z + s.z }, { n: run.length * 1.6, color: color ?? boss.color, size: 0.16, ticks: 6 });
+          line(boss.dimension, "glow", { x: from.x + s.x, y: from.y + 0.15, z: from.z + s.z }, { x: to.x + s.x, y: to.y + 0.15, z: to.z + s.z }, { color: color ?? boss.color, size: 0.16, ticks: 5 });
         }
       }
       if (t < aim) return;
@@ -154,12 +162,13 @@ export const leap = ({ aim = 12, air = 18, high = 5, radius = 5, damage = 12, la
 }, more);
 
 /**
- * Griff: Er packt das Ziel (Reichweite `reach` bei Tick `hit`), hält es `hold` Ticks fest (alle zehn Ticks `squeeze` Schaden) und schleudert es fort
+ * Griff: Ein Fächer zeigt `warn` Ticks vorher, wie weit er langt; dann packt er das Ziel (Reichweite `reach` bei Tick `hit`), hält es `hold` Ticks fest (alle zehn Ticks `squeeze` Schaden) und schleudert es fort
  * (`throw`: [Stoß, Höhe]). Wer in der Zeit genug Schaden macht (`free`, Anteil seines Lebens), kommt los.
  */
-export const grab = ({ hit = 14, reach = 4.5, angle = 60, spot = [0, 1.6, 2.2], hold = 40, squeeze = 3, damage = 8, throw: [far, up] = [2, 0.8], free = 0.03, sound, afflict, holding, ...more }) => attack({
-  ticks: hit + hold + 14, cooldown: 260, turn: hit - 2, steady: true, weight: when(4, { far: reach, angle }),
+export const grab = ({ hit = 14, reach = 4.5, angle = 60, spot = [0, 1.6, 2.2], hold = 40, squeeze = 3, damage = 8, throw: [far, up] = [2, 0.8], free = 0.03, sound, afflict, holding, warn = 9, ...more }) => attack({
+  ticks: hit + hold + 14, cooldown: 260, turn: Math.max(2, hit - warn + 1), steady: true, weight: when(4, { far: reach, angle }),
   tick(boss, target, t, run) {
+    if (t === Math.max(0, hit - warn)) fan(boss.dimension, boss.ground(boss.pos), boss.forward, angle, reach + 0.5, Math.min(hit, warn) + 1, { color: boss.color, inner: boss.body.width * 0.4 });
     if (t === hit) {
       noise(boss, sound);
       const c = boss.pos;

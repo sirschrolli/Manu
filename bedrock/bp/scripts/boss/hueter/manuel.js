@@ -225,9 +225,9 @@ defineBoss(ID, {
   attacks: [
     // das Regelbuch auf den Kopf
     attack({
-      name: "melee", clip: "attack_9", ticks: 16, cooldown: 0, turn: 8, turnRate: 16, again: false, weight: (boss, target, d) => (d <= 4 ? 3 : 0),
+      name: "melee", clip: "attack_9", ticks: 16, cooldown: 0, turn: 5, turnRate: 16, again: false, weight: (boss, target, d) => (d <= 4 ? 3 : 0),
       tick(boss, target, t) {
-        if (t === 2) fx.sector(boss.dimension, "glow", { ...boss.pos, y: boss.pos.y + 0.15 }, Math.atan2(boss.forward.z, boss.forward.x) - 0.9, Math.atan2(boss.forward.z, boss.forward.x) + 0.9, 3.2, 3.5, { n: 14, color: VIOLET, ticks: 7, size: 0.18 });
+        if (t === 1) fx.fan(boss.dimension, boss.pos, boss.forward, 60, 3.6, 8, { color: VIOLET });
         if (t !== 8 || flat(target.location, boss.pos) > 3.6) return;
         play(boss, [["PLAYER_ATTACK_STRONG", 1.6, 0.7], ["BOOK_PUT", 1.6, 0.7]]);
         boss.hit([target], { damage: 14, push: [0.9, 0.3] });

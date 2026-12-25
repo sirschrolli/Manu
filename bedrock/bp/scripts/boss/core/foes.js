@@ -5,6 +5,7 @@ import { alive } from "../../core/combat.js";
 import { apply, asBoss } from "../../core/effects.js";
 import { everyoneIn } from "../../core/everyone.js";
 import { dist, flat } from "../../core/vec.js";
+import { DELAY } from "./fx.js";
 import { inBox, toward } from "./space.js";
 
 export const isPlayer = entity => entity?.typeId === "minecraft:player";
@@ -38,6 +39,18 @@ export const width = entity => {
 export function middle(entity, share = 0.5) {
   const { x, y, z } = entity.location;
   return { x, y: y + height(entity) * share, z };
+}
+
+/**
+ * Trifft es ihn dort, wo er steht? `inside(ort)` prüft einen Ort. Ein Spieler zählt nur, wenn er auch auf seinem eigenen Bildschirm noch darin steht: Wer
+ * gerade hinausläuft, ist dort schon draußen (DELAY, siehe fx.js).
+ */
+export function caught(entity, inside) {
+  const l = entity.location;
+  if (!inside(l)) return false;
+  if (!isPlayer(entity)) return true;
+  const v = entity.getVelocity();
+  return Math.abs(v.x) + Math.abs(v.z) < 0.02 || inside({ x: l.x + v.x * DELAY, y: l.y, z: l.z + v.z * DELAY });
 }
 
 /** Die Gegner in der Nähe von `center`, alle zwei Ticks gesucht (Soldaten und Tiere alle zehn). */
@@ -81,20 +94,16 @@ export class Foes {
 
   /** Alle im waagerechten Umkreis, höchstens `tall` Blöcke darüber oder darunter. */
   around(center, radius, tall = 4) {
-    return this.all().filter(e => {
-      const l = e.location;
-      return flat(l, center) <= radius && l.y <= center.y + tall && l.y + height(e) >= center.y - tall;
-    });
+    return this.all().filter(e => caught(e, l => flat(l, center) <= radius && l.y <= center.y + tall && l.y + height(e) >= center.y - tall));
   }
 
   /** Alle in einem Kegel: Ursprung, Richtung (Länge 1), Reichweite, halber Öffnungswinkel in Grad. */
   cone(origin, dir, range, half) {
     const cos = Math.cos(half * Math.PI / 180);
-    return this.all().filter(e => {
-      const m = middle(e);
-      const x = m.x - origin.x, y = m.y - origin.y, z = m.z - origin.z, d = Math.hypot(x, y, z);
+    return this.all().filter(e => caught(e, l => {
+      const x = l.x - origin.x, y = l.y + height(e) * 0.5 - origin.y, z = l.z - origin.z, d = Math.hypot(x, y, z);
       return d <= range && d > 0.01 && (x * dir.x + y * dir.y + z * dir.z) / d >= cos;
-    });
+    }));
   }
 }
 

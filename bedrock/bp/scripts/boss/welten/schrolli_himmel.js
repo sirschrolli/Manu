@@ -294,12 +294,13 @@ const seraphs = art("seraphs", 12, 64, {
   },
 });
 
-/** Lichtsprung: Er zerfällt in Licht, erscheint hinter seinem Ziel und fegt mit dem Zepter. */
+/** Lichtsprung: Er zerfällt in Licht, erscheint hinter seinem Ziel, ein Fächer zeigt den Hieb, dann fegt er mit dem Zepter. (In Java steht er nur vier Ticks da, ehe er trifft.) */
+const REAPPEAR = 10;
 const blink = art("blink", 13, 48, {
   weight: 2,
   tick(boss, target, t) {
     if (t < 4) boss.turnTo(target.location, 20);
-    if (t < 16) slow(boss, t < 4 ? 0.8 : 0);
+    if (t < REAPPEAR) slow(boss, t < 4 ? 0.8 : 0);
     if (t === 4) {
       boss.pose("flash");
       conceal(boss);
@@ -307,21 +308,22 @@ const blink = art("blink", 13, 48, {
       sparks(boss, raised(boss.pos, 3), 50, 1.4, 5);
       snd(boss, "blink", 3, 1);
     }
-    if (t === 10) boss.pose("flash", false);
-    if (t === 16) {
+    if (t === REAPPEAR) {
+      boss.pose("flash", false);
       const l = target.location, look = target.getViewDirection?.() ?? dirOf(target.getRotation().y), d = Math.hypot(look.x, look.z) || 1;
       const p = raised(boss.ground(boss.inside({ x: l.x - look.x / d * 3.8 * grown(boss), y: l.y, z: l.z - look.z / d * 3.8 * grown(boss) }, 60), 4, 48), 0.3);
       boss.place(p, yawTo(p, l));
       conceal(boss, "all", false);
       glare(boss, raised(p, 3), WHITE, 7);
       snd(boss, "blink", 3, 1.4, p);
+      fx.fan(boss.dimension, p, boss.forward, 82, 6 * grown(boss), 11, { color: HEX[GOLD], inner: 1 });
     }
     if (t === 20) {
       trail(boss, { tilt: 8, up: 1.4 });
       boss.hit(inBall(boss, raised(boss.pos, 1), 6 * grown(boss)).filter(e => flat(e.location, boss.pos) < 0.6 || boss.angleTo(e.location) < 82), { damage: 18, push: [1.3, 0.45] });
       snd(boss, "smite", 3, 1.4);
     }
-    if (t > 16) t > 24 ? steer(boss, raised(boss.pos, 6), 0.06, 0.45) : slow(boss, 0);
+    if (t > REAPPEAR) t > 24 ? steer(boss, raised(boss.pos, 6), 0.06, 0.45) : slow(boss, 0);
   },
 });
 
@@ -332,6 +334,7 @@ const gale = art("gale", 14, 66, {
     keepNear(boss, target, 9, 5);
     if (t === 1) snd(boss, "wings", 3, 0.6);
     if (t < 30 && t % 4 === 0) gather(boss, raised(boss.pos, 4), 7, 7);
+    if (t === 14) fx.circle(boss.dimension, boss.ground(boss.pos, 2, 48), 22, 16, { color: HEX[GOLD] });
     if (t !== 30) return;
     const c = boss.pos, g = boss.ground(c, 2, 48);
     snd(boss, "wings", 6, 0.5);

@@ -78,9 +78,10 @@ def view(expression: str, target: str, source=None) -> dict:
 
 def reader(cut, first: int) -> dict:
     """Das Lesepult der Karte (`cut` wie in bossbars.py)."""
-    ahead = {"type": "image", "texture": "#texture", "keep_ratio": False, "size": [1, 1], "alpha": 0.01, "layer": 1, "bindings": [view("#bild", "#texture", "kaw_bosse_kartenpult")]}
+    ahead = {"type": "image", "texture": "#texture", "keep_ratio": False, "size": [1, 1], "alpha": 0.01, "layer": 1, "visible": False,
+             "bindings": [view("#bild", "#texture", "kaw_bosse_kartenpult"), view("#da", "#visible", "kaw_bosse_kartenpult")]}
     return {"type": "panel", "size": [1, 1], "controls": [{"vorab": ahead}], "property_bag": {"#nummer": "b00", "#schritt": "o", "#d": "d"}, "bindings": [
-        view("#p", "#p", "kaw_bosse_fach"), view(cut(first, first + 3, "#p"), "#nummer"), view(cut(first + 3, first + 4, "#p"), "#schritt"), view(cut(5, 6, "#p"), "#d"),
+        view("#p", "#p", "kaw_bosse_fach"), view(cut(first, first + 3, "#p"), "#nummer"), view("(not ('b00' = #nummer))", "#da"), view(cut(first + 3, first + 4, "#p"), "#schritt"), view(cut(5, 6, "#p"), "#d"),
         view(f"('{FOLDER}/karte_' + #d + #nummer)", "#bild"), view(f"('{FOLDER}/' + #nummer)", "#bogen"),
         view("(#schritt = 'i')", "#kommt"), view("(#schritt = 's')", "#steht"), view("(#schritt = 'x')", "#geht")]}
 
@@ -108,9 +109,10 @@ def controls() -> dict:
     ui["karte_geht"] = {**full, "controls": parts("ab")}
     once = lambda control, flag: {"type": "stack_panel", "size": ["100%", "100%"], "collection_name": "kaw_bosse_karte", "factory": {"name": "kaw_bosse_karte", "control_name": f"kaw_bosse.{control}"},  # noqa: E731
                                   "bindings": [desk(f"({flag} * 1)", "#collection_length")]}
-    ui["karte"] = {"type": "panel", "size": [f"{SHARE:.6f}%", f"{100 * top / WIDE:.6f}%x"], "layer": 26, "offset": [0, "-17%"], "controls": [
+    # Sie steht unter der Leiste, wie breit oder hoch der Bildschirm auch ist (Höhe nach der Breite)
+    ui["karte"] = {"type": "panel", "size": ["100%", f"{SHARE * top / WIDE:.6f}%x"], "layer": 13, "controls": [{"mitte": {"type": "panel", "size": [f"{SHARE:.6f}%", "100%"], "controls": [
         {"kommt": once("karte_kommt", "#kommt")}, {"geht": once("karte_geht", "#geht")},
-        {"steht": {**full, "visible": False, "bindings": [desk("#steht", "#visible")], "controls": parts("")}}]}
+        {"steht": {**full, "visible": False, "bindings": [desk("#steht", "#visible")], "controls": parts("")}}]}}]}
     return ui
 
 

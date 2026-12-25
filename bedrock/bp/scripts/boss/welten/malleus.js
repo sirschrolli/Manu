@@ -53,8 +53,7 @@ const sparks = attack({
   name: "sparks", clip: "attack_5", ticks: 50, cooldown: 40, again: false, steady: true, turn: 42, turnRate: 5, weight: when(1.2, { far: 9 }),
   tick(boss, target, i) {
     if (i === 3) {
-      const a = Math.atan2(boss.forward.z, boss.forward.x), g = boss.ground(boss.pos);
-      for (const r of [3, 6, 8.6]) fx.sector(boss.dimension, "glow", { ...g, y: g.y + 0.15 }, a - 35 * RAD, a + 35 * RAD, r - 0.3, r, { n: 18, color: GLUT, ticks: 9, size: 0.2 });
+      fx.fan(boss.dimension, boss.ground(boss.pos), boss.forward, 36, 8.9, 10, { color: GLUT, inner: 1.2 });
     }
     if (i < 10 || i > 42) return;
     const f = boss.forward, from = boss.point(0, 2, 1.3);

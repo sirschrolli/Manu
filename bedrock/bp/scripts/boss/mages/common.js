@@ -3,6 +3,7 @@
 // hüllen sich in einen Schild und erneuern ihre Kraft. Ein Magier ist dann `defineBoss("kingdomsatwar:fire_mage", mage("fire", { … }))`:
 //
 //   spell(boss, target), reach      der Zauber seines Elements auf der Stufe seiner Phase, und wie weit er reicht
+//   sign(boss, target, ticks)       zeigt so viele Ticks vorher am Boden, wo er trifft
 //   strike, trap                    seine beiden Meisterzauber: { name, ticks, tick(boss, target, t, run), … }
 //   ultimate                        sein großer Zauber (ab der zweiten Phase, in der letzten oft)
 //   tick(boss)                      seine Eigenheit, jeden Kampftick
@@ -126,9 +127,10 @@ export function shatter(boss, message) {
   boss.announce("§6", text(message, boss.title));
 }
 
-const spelling = (spell, reach) => attack({
+const spelling = (spell, reach, sign) => attack({
   name: "spell", clip: CLIP.cast, ticks: 26, cooldown: 70, weight: (boss, target, d) => (d < reach ? 3 : 0), ...CALM,
   tick(boss, target, t) {
+    if (t === 2) sign?.(boss, target, 11);
     if (t === 4) boss.say("cast", 1.5, 1);
     if (t < 12) return gather(boss, t);
     if (t !== 12) return;
@@ -181,14 +183,14 @@ function hover(boss) {
 }
 
 // ------------------------------------------------------------------------------------------------------------ Der Magier
-export function mage(element, { spell, reach = 30, strike, trap, ultimate, more = [], fury, tick, struck, immune, blinkRest = 120, ...rest }) {
+export function mage(element, { spell, sign, reach = 30, strike, trap, ultimate, more = [], fury, tick, struck, immune, blinkRest = 120, ...rest }) {
   return {
     element, name: `entity.kingdomsatwar:${element}_mage.name`, title: `boss.kingdomsatwar.mage_${element}.title`, bar: `mage_${element}`, music: "magic", voice: `kingdomsatwar:entity.${element}_mage`,
     clips: "mage_image", cause: "magic", start: "sleep", floats: true, difficulty: { Peaceful: 0.75, Easy: 0.75, Normal: 1, Hard: 1.3 }, perAlly: 0.4, xp: 400,
     reach: 28, tall: 12, patience: 160, phases: [0.66, 0.33], power: boss => [1.1, 1.35, 1.6][boss.phase - 1] ?? 1.6, tempo: () => 1, pause: [10, 26], chain: false,
     sky: skyOf(element), fury: { element, attacks: fury, voice: "cast" }, wake: { radius: 10, height: 5, run: pull },
     attacks: [
-      missiles, spelling(spell, reach), blinking(blinkRest), images, shield, renew, greatest(ultimate),
+      missiles, spelling(spell, reach, sign), blinking(blinkRest), images, shield, renew, greatest(ultimate),
       attack({ clip: CLIP.cast, cooldown: 130, weight: 5, ...CALM }, strike), attack({ clip: CLIP.cast, cooldown: 190, weight: boss => (boss.phase >= 2 ? 5 : 2), ...CALM }, trap), ...more.map(own => attack(CALM, own)),
     ],
     move: drift,

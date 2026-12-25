@@ -83,7 +83,10 @@ class Boss:
         ai = {k: c.pop(k) for k in list(c) if k.startswith(("minecraft:behavior.", "minecraft:navigation.", "minecraft:movement."))}
         for key in ("minecraft:loot", "minecraft:experience_reward", "minecraft:despawn", "minecraft:hurt_on_condition"):
             c.pop(key, None)                       # Beute und Erfahrung gibt das Script (boss/core/reward.js), wenn der Boss gefallen ist
-        ambient = c.pop("minecraft:ambient_sound_interval", None)
+        # Ruhelaute gibt er nur, solange er wach ist (die Gruppe „kaw:leiste“ unten setzt das Zeichen): Wer schläft, betet oder schmiedet, schweigt wie in Java
+        ambient = c.pop("minecraft:ambient_sound_interval", {})
+        c["minecraft:ambient_sound_interval"] = {"value": ambient.get("value", 8.0), "range": ambient.get("range", 16.0),
+                                                 "event_names": [{"event_name": ambient.get("event_name", "ambient"), "condition": "query.mark_variant == 1"}]}
         c["minecraft:persistent"] = {}
         if self.scale != 1:
             c["minecraft:collision_box"] = {"width": rnd(self.v["width"] * self.scale, 2), "height": rnd(self.v["height"] * self.scale, 2)}
@@ -100,7 +103,7 @@ class Boss:
             events[f"kaw:{name}"] = {"remove": {"component_groups": [f"kaw:{n}" for n in ("boden", "luft", "geist") if n != name]}, "add": {"component_groups": [f"kaw:{name}"]}}
         # Seine Leiste kommt über den Untertitel (bossbars.py), nicht über „minecraft:boss“: Dessen Balken nennt am Gerät jeden „Unbekannt“. Die Gruppe heißt noch so,
         # weil sie in gespeicherten Welten steht; wach ist er, solange sie gilt
-        groups["kaw:leiste"] = {"minecraft:ambient_sound_interval": ambient} if ambient else {}
+        groups["kaw:leiste"] = {"minecraft:mark_variant": {"value": 1}}
         events["kaw:leiste_an"] = {"add": {"component_groups": ["kaw:leiste"]}}
         events["kaw:leiste_aus"] = {"remove": {"component_groups": ["kaw:leiste"]}}
         if self.entry.get("ai"):

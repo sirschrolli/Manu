@@ -5,7 +5,10 @@
 //   burst(dim, "flame", at, { n: 20, radius: 1, speed: 4 })          Wolke
 //   spray(dim, "flame", from, dir, { speed: 18, spread: 2 })          Odem
 //   ring / disc / sector / column / helix / line                      Formen aus Funken
+//   beam(dim, from, to, { wide, color, ticks })                       klare Linie: Laser, Faden, Blitz
 //   circle(dim, at, radius, ticks, { color })                         Warnkreis: füllt sich, bis es einschlägt
+//   fan(dim, at, dir, half, radius, ticks, { color })                 Fächer am Boden: So weit reicht der Hieb
+//   lane(dim, from, to, half, ticks, { color })                       Bahn am Boden: Hier stürmt er entlang
 //   wave(dim, at, r0, r1, ticks, { color, sprite })                   Ring, der über den Boden läuft
 //   stand(dim, "spike", at, { width, height, ticks })                 Säule, Felsspitze, Eiskristall, Ranke, Faust
 //   bolt(dim, at, color)                                              Blitz vom Himmel (nur zu sehen)
@@ -13,7 +16,7 @@
 //
 // Wer mitten im Einschlag steht, soll noch etwas sehen: Nah an der Kamera werden Funken von selbst kleiner und stehende Bilder durchsichtig (bossart.py), und
 // die Wolke einer Explosion bekommt nicht zu sehen, wer in ihr steht (`blast`).
-import { CameraShakeType, MolangVariableMap } from "@minecraft/server";
+import { CameraShakeType, MolangVariableMap, system } from "@minecraft/server";
 import { everyoneIn } from "../../core/everyone.js";
 import { particleRoom, sound as playSound } from "../../core/fx.js";
 import { dist } from "../../core/vec.js";
@@ -32,6 +35,18 @@ export const SPARKS = {
   shadow: ["shadow", 0xffffff], light: ["star", 0xffe9a0, true], sound: ["glow", 0x40e0d0, true], void: ["glow", 0xc060ff, true], poison: ["cloud", 0x8fd04f], steel: ["star", 0xe8f0ff, true],
   wind: ["cloud", 0xf0fbff],
 };
+
+/**
+ * Was am Boden Gefahr ansagt, hören die Proben mit: `signs.heard(form, ort, halbmesser, ticks)` (tests/lib/ansage.js misst damit, wie früh jede Kunst zu sehen ist);
+ * `signs.drawn(teilchen, ort, farbe, werte, dir)`: alles, was gezeichnet wird (tests/lib/film.js).
+ */
+export const signs = { heard: undefined, drawn: undefined };
+
+/**
+ * So viele Ticks hinkt, was wir vom Spieler wissen, hinter dem her, was er sieht und tut (Weg zum Gerät und zurück, über einen Realm eine Zehntelsekunde und
+ * mehr). Warnkreise sind darum so viel früher voll, Wellen treffen so viel später, und wer gerade hinausläuft, ist schon draußen (foes.js).
+ */
+export const DELAY = 3;
 
 const rgb = new Map();
 function tint(color) {
@@ -58,10 +73,49 @@ function mapOf(id, color, values) {
   return map;
 }
 
+/**
+ * Ist es dort dunkel (Nacht, Höhle, schwarzer Himmel)? Nur dann leuchtet etwas (…_glow): Leuchtendes legt sein Licht auf das, was dahinter ist – vor dem Tag
+ * wird aus Feuer blasses Weiß. Gemerkt je Gegend für fünf Sekunden.
+ */
+const places = new Map();
+function gloom(dimension, at) {
+  const key = `${dimension.id} ${at.x >> 5} ${at.z >> 5}`, now = system.currentTick, known = places.get(key);
+  if (known && now < known.until) return known.dark;
+  let light;
+  try {
+    light = dimension.getSkyLightLevel({ x: at.x, y: at.y + 2, z: at.z });
+  } catch {
+    // über der Welt oder nicht geladen
+  }
+  const dark = light === undefined ? known?.dark ?? false : light < 7;
+  if (places.size > 100) places.clear();
+  places.set(key, { dark, until: now + 100 });
+  return dark;
+}
+
+/** Freie Sicht für den, den es trifft: wie weit weg (Blöcke) die ersten Augen auf diesem Weg sind (`dir`: Länge 1, `open`: So weit öffnet sich der Kegel je Block). */
+function eyesOn(dimension, at, dir, reach, open) {
+  let least;
+  for (const { location: l } of everyoneIn(dimension.id)) {
+    const x = l.x - at.x, y = l.y + 1.6 - at.y, z = l.z - at.z, along = x * dir.x + y * dir.y + z * dir.z;
+    if (along < 1 || along > (least ?? reach) || x * x + y * y + z * z - along * along > (2 + along * open) ** 2) continue;
+    least = along;
+  }
+  return least;
+}
+/** Endet (oder beginnt) eine Linie an jemandem, dann eine Armlänge vor ihm: Sonst füllte das breite Ende ihm den Bildschirm. */
+function atArmsLength(dimension, from, to) {
+  const far = dist(from, to);
+  if (far < 3.5) return [from, to];
+  const f = 1.1 / far, d = { x: (to.x - from.x) * f, y: (to.y - from.y) * f, z: (to.z - from.z) * f };
+  const near = p => everyoneIn(dimension.id).some(({ location: l }) => Math.hypot(l.x - p.x, l.y + 1.3 - p.y, l.z - p.z) < 1.2);
+  return [near(from) ? { x: from.x + d.x, y: from.y + d.y, z: from.z + d.z } : from, near(to) ? { x: to.x - d.x, y: to.y - d.y, z: to.z - d.z } : to];
+}
+
 /** Weitere Bilder: Name -> [Anfang der Teilchen, Feld]. `defineShapes("hueter", ["web", …])` nimmt kingdomsatwar:hueter_flat und …_stand (je 4 × 4 Felder). */
 const more = new Map();
 export const defineShapes = (set, names) => names.forEach((name, tile) => more.set(name, [set, tile]));
-defineShapes("wacht", ["seal"]);                            // das Siegel der Himmelswacht (liegend, leuchtend)
+defineShapes("wacht", ["seal"]);                            // das Siegel der Himmelswacht (liegend)
 const shapeOf = name => more.get(name) ?? ["boss", SHAPES.indexOf(name)];
 
 function spawn(dimension, effect, at, color, values, dir, set = "boss") {
@@ -69,17 +123,20 @@ function spawn(dimension, effect, at, color, values, dir, set = "boss") {
   try {
     const map = mapOf(`${set}_${effect}`, color, values);
     if (dir) map.setVector3("variable.dir", dir);
+    signs.drawn?.(`${set}_${effect}`, at, color, values, dir);
     dimension.spawnParticle(`kingdomsatwar:${set}_${effect}`, at, map);
   } catch {
     // nicht geladen
   }
 }
 
+/** Bilder, die grau gemalt sind und ohne eigene Farbe weiß wären: Laub ist grün. */
+const PLAIN = { leaf: 0x7fbf4a };
 /** Ein Funkenbild: Name („flame“) oder Element („fire“) -> [Reihe, Farbe, Endung]. */
-function look(sprite, color, glow) {
+function look(sprite, color, glow, dimension, at) {
   const own = SPARKS[sprite];
   const row = SPRITES.indexOf(own ? own[0] : sprite);
-  return [row < 0 ? 9 : row, color ?? (own ? own[1] : 0xffffff), (glow ?? (own ? own[2] : sprite === "glow" || sprite === "spark" || sprite === "star")) ? "_glow" : ""];
+  return [row < 0 ? 9 : row, color ?? own?.[1] ?? PLAIN[sprite] ?? 0xffffff, (glow ?? (own ? own[2] : sprite === "glow" || sprite === "spark" || sprite === "star")) && gloom(dimension, at) ? "_glow" : ""];
 }
 
 /** Höchstens 90 Funken auf einmal, und so viele, wie die Spieler in der Nähe sehen wollen und ihre Geräte vertragen (core/fx.js zählt mit, was schon fliegt; diese leben `ticks`
@@ -87,18 +144,24 @@ function look(sprite, color, glow) {
 const few = (n, dimension, at, ticks, sign = false) => particleRoom(dimension, at, Math.min(90, n), ticks / 20, sign);
 
 export function burst(dimension, sprite, at, { n = 16, radius = 0.6, speed = 2, size = 0.3, ticks = 16, lift = 0, drag = 1.2, color, glow } = {}) {
-  const [row, tone, end] = look(sprite, color, glow);
+  const [row, tone, end] = look(sprite, color, glow, dimension, at);
   spawn(dimension, "burst" + end, at, tone, { row, n: few(n, dimension, at, ticks), radius, speed, size, life: ticks / 20, lift, drag });
 }
 
-/** `dir`: Richtung (Länge 1), `speed`: Blöcke je Sekunde, `spread`: Streuung in Blöcken je Sekunde. */
+/**
+ * `dir`: Richtung (Länge 1), `speed`: Blöcke je Sekunde, `spread`: Streuung in Blöcken je Sekunde. Funken wachsen unterwegs; dort, wo jemand steht, werden sie
+ * wieder klein und fliegen als Schauer an ihm vorbei (`eyes`: nach so vielen Sekunden sind sie bei seinen Augen).
+ */
 export function spray(dimension, sprite, at, dir, { n = 8, speed = 16, spread = 2.5, size = 0.45, ticks = 18, lift = 0, drag = 0.6, color, glow } = {}) {
-  const [row, tone, end] = look(sprite, color, glow);
-  spawn(dimension, "spray" + end, at, tone, { row, n: few(n, dimension, at, ticks), spread, size, life: ticks / 20, lift, drag }, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed });
+  const [row, tone, end] = look(sprite, color, glow, dimension, at);
+  const far = eyesOn(dimension, at, dir, speed * ticks / 20, spread / speed), left = far === undefined ? 0 : 1 - far * drag / speed;       // so viel ihres Tempos haben sie dort noch
+  const pass = left > 0.05 ? { eyes: drag ? -Math.log(left) / drag : far / speed, near: speed * left / 3.5 } : { eyes: 99, near: 1 };
+  spawn(dimension, "spray" + end, at, tone, { row, n: few(n, dimension, at, ticks), spread, size, life: ticks / 20, lift, drag, ...pass }, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed });
 }
 
 function round(dimension, sprite, at, { n, r0, r1 = r0, grow = 0, a0 = 0, span = 360, spin = 0, height = 0.1, up = 0, size = 0.28, ticks = 12, color, glow }) {
-  const [row, tone, end] = look(sprite, color, glow);
+  const [row, tone, end] = look(sprite, color, glow, dimension, at);
+  signs.heard?.(span < 360 ? "ausschnitt" : "funken", at, r1 + grow * ticks / 20, ticks);
   spawn(dimension, "ring" + end, at, tone, { row, n: few(n, dimension, at, ticks, span < 360), r0, r1, grow, a0, span, spin, height, up, size, life: ticks / 20 });
 }
 
@@ -114,27 +177,97 @@ export const column = (dimension, sprite, at, radius, height, { n = 22, up = 3, 
 
 /** Schraube aus drei Armen (Wirbelsturm): unten r0, oben r1. */
 export function helix(dimension, sprite, at, { height = 8, r0 = 0.4, r1 = 2.4, turns = 1.7, spin = 500, angle = 0, n = 36, size = 0.35, ticks = 6, up = 0, color, glow } = {}) {
-  const [row, tone, end] = look(sprite, color, glow);
+  const [row, tone, end] = look(sprite, color, glow, dimension, at);
   spawn(dimension, "helix" + end, at, tone, { row, n: few(n, dimension, at, ticks), r0, r1, turns, spin, a0: angle * 180 / Math.PI, height, up, size, life: ticks / 20 });
 }
 
-/** Funken entlang der Strecke. */
-export function line(dimension, sprite, from, to, { n, spread = 0.15, size = 0.25, ticks = 8, up = 0, color, glow } = {}) {
-  const [row, tone, end] = look(sprite, color, glow);
+/** Kräftig genug für jeden Boden: Dunkles (Schatten, Leere) wird aufgehellt, der gemalte Saum hebt Helles ab. */
+const bold = new Map();
+function lit(color) {
+  let found = bold.get(color);
+  if (found === undefined) {
+    const parts = [16, 8, 0].map(s => (color >> s) & 255), light = (0.3 * parts[0] + 0.59 * parts[1] + 0.11 * parts[2]) / 255;
+    const f = Math.max(0.12, light < 0.62 ? Math.min(0.5, (0.62 - light) / (1 - light)) : 0);
+    bold.set(color, (found = parts.reduce((sum, v) => (sum << 8) | Math.round(v + (255 - v) * f), 0)));
+  }
+  return found;
+}
+
+/** Die Streifen des Strahls (boss_signs): weich, mit dunklem Saum für den Boden, zu beiden Enden verblassend. */
+const SOFT = 0, SEAMED = 1, FADING = 2;
+const along = (a, b, f) => ({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, z: a.z + (b.z - a.z) * f });
+function strip(dimension, from, to, tile, { wide = 0.12, ticks = 6, color = 0xffffff, alpha = 0.95 }) {
+  const dir = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z }, far = Math.hypot(dir.x, dir.y, dir.z);
+  if (far >= 0.05) spawn(dimension, "beam", from, tile === SEAMED ? lit(color) : color, { tile, n: Math.min(12, Math.ceil(far / 5)), far, size: wide, life: ticks / 20, alpha }, dir);
+}
+/** Eine klare Linie: Laser, Faden, Blitz. `wide`: halbe Breite; `seam`: mit dunklem Saum, für den Boden. Vor den Augen dessen, den sie trifft, verblasst sie. */
+export function beam(dimension, from, to, { seam = false, ...look } = {}) {
+  if (seam) return strip(dimension, from, to, SEAMED, look);
+  const [a, b] = atArmsLength(dimension, from, to), far = dist(a, b), k = Math.min(0.45, 1.6 / far), over = Math.min(0.1, 0.6 / far);
+  if (a !== from) strip(dimension, a, along(a, b, k + over), FADING, look);
+  if (b !== to) strip(dimension, along(a, b, 1 - k - over), b, FADING, look);
+  strip(dimension, a === from ? a : along(a, b, k), b === to ? b : along(a, b, 1 - k), SOFT, look);
+}
+
+/** Ein Punkt der Bahn am Boden: So folgt die Linie Stufen und Hängen. */
+const low = (p, y = p.y) => ({ x: p.x, y: y + 0.13, z: p.z });
+
+/** Fächer: So weit reicht ein Hieb, ein Odem, ein Windstoß. `dir`: Blickrichtung (Länge 1), `half`: halber Winkel in Grad; `inner`: ab dort. */
+export function fan(dimension, at, dir, half, radius, ticks, { color = 0xff5030, inner = 0.8 } = {}) {
+  const mid = Math.atan2(dir.z, dir.x), w = half * Math.PI / 180, steps = Math.max(2, Math.ceil(half / 13));
+  const on = (a, r) => low({ x: at.x + Math.cos(a) * r, y: at.y, z: at.z + Math.sin(a) * r }), look = { color, ticks, seam: true };
+  signs.heard?.("fächer", { x: at.x + dir.x * radius / 2, y: at.y, z: at.z + dir.z * radius / 2 }, radius * Math.max(0.55, Math.sin(Math.min(w, Math.PI / 2))), ticks);
+  for (let i = 0; i < steps; i++) beam(dimension, on(mid - w + 2 * w * i / steps, radius), on(mid - w + 2 * w * (i + 1) / steps, radius), { ...look, wide: 0.1 });
+  if (half < 170) for (const a of [mid - w, mid + w]) beam(dimension, on(a, inner), on(a, radius), { ...look, wide: 0.08 });
+  // drei Reihen Punkte laufen nach außen: Dorthin geht der Schlag
+  for (const f of half > 25 ? [-0.55, 0, 0.55] : [0]) track(dimension, on(mid + w * f, inner + 0.3), on(mid + w * f, radius - 0.3), Math.min(0.3, radius * 0.06), ticks, color);
+}
+
+/** Eine Reihe Punkte, über die ein Licht läuft. */
+function track(dimension, from, to, size, ticks, color) {
   const dir = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z };
+  spawn(dimension, "path", from, lit(color), { n: Math.max(2, Math.min(14, Math.round(Math.hypot(dir.x, dir.z) / Math.max(1.1, size * 3.4)))), size, life: ticks / 20 }, dir);
+}
+
+/** Bahn: Hier stürmt, rollt oder bricht es entlang. `half`: halbe Breite. */
+export function lane(dimension, from, to, half, ticks, { color = 0xff5030 } = {}) {
+  const d = { x: to.x - from.x, z: to.z - from.z }, far = Math.hypot(d.x, d.z) || 1, s = { x: -d.z / far * half, z: d.x / far * half };
+  signs.heard?.("bahn", from, far, ticks);
+  for (const k of [-1, 1]) beam(dimension, low({ x: from.x + s.x * k, y: from.y, z: from.z + s.z * k }), low({ x: to.x + s.x * k, y: to.y, z: to.z + s.z * k }), { wide: 0.09, ticks, color, seam: true });
+  track(dimension, low(from), low(to), Math.min(0.55, half * 0.42), ticks, color);
+}
+
+/** Funken entlang der Strecke. Lichtlinien („glow“) sind gemalt statt gepunktet, wenn sie nicht streuen sollen. */
+export function line(dimension, sprite, from, to, { n, spread = 0.15, size = 0.25, ticks = 8, up = 0, color, glow } = {}) {
+  if (sprite === "glow" && spread < 0.4 && !up) {
+    signs.heard?.("linie", from, dist(from, to), ticks);
+    return beam(dimension, from, to, { wide: size * 0.75, ticks: ticks + 1, color });
+  }
+  const [row, tone, end] = look(sprite, color, glow, dimension, from);
+  const dir = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z };
+  signs.heard?.("linie", from, dist(from, to), ticks);
   spawn(dimension, "line" + end, from, tone, { row, n: few(n ?? dist(from, to) * 2.5, dimension, from, ticks, true), spread, size, up, life: ticks / 20 }, dir);
 }
+
+/** Gemalte Zeichen (boss_signs): Name -> Feld. Leuchtende Ringe gehen auf Schnee, Sand und Quarz unter; diese haben einen dunklen Saum. */
+const SIGNS = { ring: 0, fill: 1, wave: 4, circle: 5 };
+/** `grow`: nach so vielen Ticks ist es ganz da. */
+const sign = (dimension, name, at, r0, r1, ticks, { color, grow = ticks, alpha = 1, spin = 0, angle = 0, up = 0.08 }) =>
+  spawn(dimension, "sign", { x: at.x, y: at.y + up, z: at.z }, name === "fill" ? color : lit(color), { tile: SIGNS[name], r0, r1, grow: Math.max(2, grow) / 20, life: ticks / 20, alpha, spin, a0: angle });
 
 /** Liegendes Bild am Boden (SHAPES): Halbmesser von r0 nach r1. */
 export function flat(dimension, shape, at, r0, r1, ticks, { color = 0xffffff, alpha = 0.9, spin = 0, angle = 0, sink = 0.2, glow = true } = {}) {
   const [set, tile] = shapeOf(shape);
-  spawn(dimension, glow ? "flat_glow" : "flat", { x: at.x, y: at.y + 0.07, z: at.z }, color, { tile, r0, r1, life: ticks / 20, alpha, spin, a0: angle, sink }, undefined, set);
+  signs.heard?.(shape, at, Math.max(r0, r1), ticks);
+  if (glow && SIGNS[shape] !== undefined && shape !== "fill") return sign(dimension, shape, at, r0, r1, ticks, { color, alpha, spin, angle });
+  spawn(dimension, glow && gloom(dimension, at) ? "flat_glow" : "flat", { x: at.x, y: at.y + 0.07, z: at.z }, color, { tile, r0, r1, life: ticks / 20, alpha, spin, a0: angle, sink }, undefined, set);
 }
 
-/** Warnkreis: Der Rand steht fest, die Füllung wächst bis zum Einschlag. */
-export function circle(dimension, at, radius, ticks, { color = 0xff5030, sprite } = {}) {
-  flat(dimension, "ring", at, radius, radius, ticks + 2, { color, alpha: 1, spin: 40, sink: 0.1 });
-  flat(dimension, "fill", { x: at.x, y: at.y + 0.02, z: at.z }, 0.1, radius * 0.97, ticks, { color, alpha: 0.55, sink: 0.05, glow: false });
+/** Warnkreis, auf Schnee so gut zu sehen wie auf Schlacke: Der Rand steht fest, die Füllung wächst – ist sie voll, schlägt es ein. `fill: false`: nur der Rand (er zielt noch). */
+export function circle(dimension, at, radius, ticks, { color = 0xff5030, sprite, fill = true } = {}) {
+  signs.heard?.("kreis", at, radius, ticks);
+  if (fill) sign(dimension, "fill", at, 0.1, radius, ticks + 2, { color, grow: ticks - DELAY, alpha: 0.95 });
+  sign(dimension, "ring", at, radius / 0.95, radius / 0.95, ticks + 2, { color, spin: 40, up: 0.1 });
   if (sprite) ring(dimension, sprite, at, radius, { n: radius * 5 + 5, up: 0.8, ticks, size: 0.16 });
 }
 
@@ -143,14 +276,14 @@ export const castCircle = (dimension, at, radius, ticks, color) => flat(dimensio
 
 /** Welle, die über den Boden läuft: liegender Ring und Funken am Rand, beide genau so schnell wie der Treffer. */
 export function wave(dimension, at, r0, r1, ticks, { color = 0xffffff, sprite = "cloud", height = 0.9 } = {}) {
-  flat(dimension, "wave", at, r0 / 0.9, r1 / 0.9, ticks, { color, alpha: 0.95, sink: 0.15 });
+  sign(dimension, "wave", at, r0 / 0.9, r1 / 0.9, ticks, { color });
   ring(dimension, sprite, at, r0, { n: 70, grow: (r1 - r0) / ticks * 20, ticks, height, size: 0.4, up: 0.2 });
 }
 
 /** Etwas, das aus dem Boden bricht und wieder versinkt (SHAPES: spike, crystal, vine, fist, coral, pillar, bolt). */
 export function stand(dimension, shape, at, { width = 2, height = 3, ticks = 20, rise = 0.12, sink = 0.25, color = 0xffffff, alpha = 1, glow = false } = {}) {
   const [set, tile] = shapeOf(shape);
-  spawn(dimension, glow ? "stand_glow" : "stand", at, color, { tile, width, height, life: ticks / 20, rise, sink, alpha }, undefined, set);
+  spawn(dimension, glow && gloom(dimension, at) ? "stand_glow" : "stand", at, color, { tile, width, height, life: ticks / 20, rise, sink, alpha }, undefined, set);
 }
 
 /** Säule aus Licht, Feuer oder Wasser (`bare`: ohne den Schein am Boden, für viele zugleich). */
@@ -167,21 +300,31 @@ export function bolt(dimension, at, color = 0xe8f4ff, { height = 18, quiet = fal
   if (!quiet) sound(dimension, "LIGHTNING_BOLT_IMPACT", at, 1.6, 0.9 + Math.random() * 0.3);
 }
 
-/** Gezackter Bogen zwischen zwei Punkten. */
+/** Gezackter Blitz zwischen zwei Punkten; `sprite`: Funken, die dabei abspringen. */
 export function arc(dimension, from, to, { sprite = "glow", color = 0xfff0a0, size = 0.22, ticks = 5, jag = 1.2 } = {}) {
-  const steps = Math.max(2, Math.min(6, Math.round(dist(from, to) / 3)));
+  const [start, end] = atArmsLength(dimension, from, to), open = [start !== from, end !== to];
+  [from, to] = [start, end];
+  const far = dist(from, to), steps = Math.max(3, Math.min(6, Math.round(far / 2))), sway = Math.min(jag, far / steps * 0.9);
   let last = from;
   for (let i = 1; i <= steps; i++) {
-    const f = i / steps, r = i === steps ? 0 : jag;
+    const f = i / steps, r = i === steps ? 0 : sway;
     const next = { x: from.x + (to.x - from.x) * f + (Math.random() - 0.5) * r, y: from.y + (to.y - from.y) * f + (Math.random() - 0.5) * r, z: from.z + (to.z - from.z) * f + (Math.random() - 0.5) * r };
-    line(dimension, sprite, last, next, { n: dist(last, next) * 5 + 2, spread: 0.05, size, ticks, color, glow: true });
+    // das Ende vor jemandes Augen verblasst
+    const first = i === 1 && open[0], final = i === steps && open[1], tile = first || final ? FADING : SOFT, a = final ? along(last, next, -0.3) : last, b = first ? along(last, next, 1.3) : next;
+    strip(dimension, a, b, tile, { wide: size * 0.6, ticks: ticks + 1, color, alpha: 0.4 });
+    strip(dimension, a, b, tile, { wide: size * 0.2, ticks: ticks + 1, color: lit(color) });
+    if (sprite !== "glow" && i % 2) line(dimension, sprite, last, next, { n: 4, spread: 0.4, size, ticks, color, glow: true });
     last = next;
   }
 }
 
-/** Eine Lanze aus Licht, die in Richtung `dir` (Länge 1) fliegt, `speed` Blöcke je Tick; jeden Tick neu gerufen, zieht sie eine Bahn. */
-export const lance = (dimension, at, dir, speed, { color = 0xffffff, size = 1.3, ticks = 2 } = {}) =>
-  spawn(dimension, "lance", at, color, { size, life: ticks / 20 }, { x: dir.x * speed * 20, y: dir.y * speed * 20, z: dir.z * speed * 20 }, "wacht");
+/** Eine Lanze aus Licht, die in Richtung `dir` (Länge 1) fliegt, `speed` Blöcke je Tick; jeden Tick neu gerufen, zieht sie eine Bahn. `rim`: Farbe ihres Saums, damit
+ *  man sie auch vor dem hellen Himmel sieht. */
+export function lance(dimension, at, dir, speed, { color = 0xffffff, rim, size = 1.3, ticks = 2 } = {}) {
+  const way = { x: dir.x * speed * 20, y: dir.y * speed * 20, z: dir.z * speed * 20 }, dark = gloom(dimension, at), life = ticks / 20;
+  if (rim !== undefined && !dark) spawn(dimension, "lance", at, rim, { size: size * 1.5, life }, way, "wacht");
+  spawn(dimension, dark ? "lance_glow" : "lance", at, color, { size, life }, way, "wacht");
+}
 
 /** So nah vor seinen Augen nähme die Wolke jemandem die Sicht (die große, die kleine). */
 const CLOUD = [6.5, 4.5];

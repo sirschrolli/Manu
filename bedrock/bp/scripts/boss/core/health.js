@@ -10,7 +10,7 @@ import { burst } from "./fx.js";
 import { owner } from "./party.js";
 import { bodyPoint } from "./space.js";
 
-/** Soldaten, Drachen und Golems zählen nur zu diesem Teil. */
+/** Soldaten, Drachen und Golems zählen nur zu diesem Teil (Gift, Feuer und Dornen, hinter denen keiner steht, ganz). */
 const OTHERS = 0.4;
 const NEVER = new Set(["suffocation", "fall", "drowning", "flyIntoWall", "contact", "starve", "freezing"]);
 
@@ -66,7 +66,7 @@ onDamage("Boss", 210, hit => {
     return;
   }
   const player = owner(attacker);
-  if (!isPlayer(attacker)) hit.amount *= def.others ?? OTHERS;
+  if (attacker && !isPlayer(attacker)) hit.amount *= def.others ?? OTHERS;
   if (boss.scene) {
     hit.amount = boss.scene.hurt?.(boss, hit) ?? 0;     // in einer Szene (Kokon, Wiedergeburt) entscheidet sie, was durchkommt
     if (hit.amount <= 0) return void (hit.cancel = true);

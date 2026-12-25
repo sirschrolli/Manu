@@ -26,7 +26,7 @@ const phase = (boss, at) => {
 /** Er vergeht und steht im selben Augenblick anderswo. */
 function shift(boss, at, sound = say("blink", 2.2, 1.25)) {
   phase(boss, boss.center);
-  boss.place(at);
+  boss.place(boss.apart(at));
   play(boss, sound);
   phase(boss, boss.center);
 }
@@ -67,7 +67,7 @@ onDamage("Trugbild", 1, hit => {
 });
 /** Ein Trugbild geht auf sein Opfer zu und schlägt wie er – nur schwächer. */
 function mirror(boss, at) {
-  const e = boss.summon(MIRROR, at);
+  const e = boss.summon(MIRROR, boss.apart(at));
   if (!e) return;
   phase(boss, { ...at, y: at.y + 1.6 });
   if (wild(boss)) e.setProperty("kingdomsatwar:poses", 1);
@@ -202,12 +202,11 @@ guardian("phasmor", {
   },
   attacks: [
     attack({
-      name: "slash", clip: "attack_3", ticks: 32, cooldown: 0, turn: 14, turnRate: 14, again: false, weight: by(2, 1, 0, 5.5, 12),
+      name: "slash", clip: "attack_3", ticks: 32, cooldown: 0, turn: 8, turnRate: 14, again: false, weight: by(2, 1, 0, 5.5, 12),
       tick(boss, target, t) {
         if (t === 6) {
           play(boss, say("swing", 1.8, rand(0.95, 1.05)));
-          const f = boss.forward, a = Math.atan2(f.z, f.x);
-          for (const r of [2.2, 3.7, 5.2]) fx.sector(boss.dimension, "glow", { ...boss.pos, y: boss.pos.y + 0.15 }, a - 1.15, a + 1.15, r - 0.2, r, { n: 18, color: PHASIT, ticks: 9, size: 0.18 });
+          fx.fan(boss.dimension, boss.pos, boss.forward, 66, 5.4, 10, { color: PHASIT });
         }
         if (t !== 15) return;
         play(boss, say("slash", 2.4));

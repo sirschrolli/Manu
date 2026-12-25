@@ -413,8 +413,7 @@ guardian("quetzara", {
         if (t === 1) s.pose(2.7, 0.6, 0.35), play(boss, say("hiss", 2, 1.2));
         if (t < 16) look(boss, middle(target), 28);
         if (t === 5) {
-          const f = toward(s.at, target.location, boss.forward), a = Math.atan2(f.z, f.x);
-          fx.sector(boss.dimension, "glow", { ...s.at, y: s.at.y + 0.15 }, a - 0.4, a + 0.4, 2, 6.4, { n: 30, color: JADE, ticks: 9, size: 0.18 });
+          fx.fan(boss.dimension, s.at, toward(s.at, target.location, boss.forward), 24, 6.6, 10, { color: JADE, inner: 1.6 });
         }
         if (t === 12) s.pose(0.95, 0.8, 1), play(boss, say("strike", 2));
         if (t >= 12 && t < 16) {

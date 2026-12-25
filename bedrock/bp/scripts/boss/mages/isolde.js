@@ -5,7 +5,7 @@ import { soon } from "../../core/time.js";
 import { flat, rand } from "../../core/vec.js";
 import { AFFLICT, defineBoss, fanOut, fx, give, middle, shoot, unit } from "../core/index.js";
 import { mage, shatter } from "./common.js";
-import { above, ahead, anyone, CLIP, down, gather, lead, mark, plain, rank, TAU, tip, victims, wide } from "./tools.js";
+import { above, ahead, announce, anyone, CLIP, down, gather, lead, mark, plain, rank, TAU, tip, victims, wide } from "./tools.js";
 
 const PALE = 0xd8f4ff;
 const WARD = 26, REGROW = 360;
@@ -101,6 +101,7 @@ const cocoon = {
 
 defineBoss("kingdomsatwar:ice_mage", mage("ice", {
   fury: ["sectors", "beams"], immune: /freez/, reach: 8,
+  sign: (boss, target, ticks) => announce(boss, target, 8 * wide(boss), 0.8, ticks),
   /** Frosthauch: ein Kegel aus Reif; in der letzten Phase friert er fest. */
   spell(boss, target) {
     const { dimension } = boss, reach = 8 * wide(boss), { from, dir, foes } = ahead(boss, target, reach, 0.8);

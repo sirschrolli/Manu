@@ -22,7 +22,8 @@ export function stance(boss, name, on = true) {
 }
 
 /** So weit reicht seine Faust (Mitte zu Mitte): sein halber Körper, eine Armlänge und der halbe Gegner. */
-const armLength = boss => boss.body.width * 0.5 + (boss.def.arm ?? 1.35);
+const armLength = boss => Math.max(boss.body.width * 0.5 + (boss.def.arm ?? 1.35), boss.berth + 0.6);
+const closeBy = boss => Math.max(boss.body.width * 0.5 + 0.9, boss.berth + 0.2);
 
 /** Zurück an seinen Platz, in einer Wolke. */
 function home(boss) {
@@ -40,7 +41,7 @@ export const blow = ({ clip = "swing", hit = 5, ticks = 14, damage, push = [0.5,
     run.idle = boss.idle;
   },
   tick(boss, target, t, run) {
-    boss.chase(target, { stopAt: boss.body.width * 0.5 + 0.9, speed: boss.def.stride(boss), turnRate: 14 });
+    boss.chase(target, { stopAt: closeBy(boss), speed: boss.def.stride(boss), turnRate: 14 });
     if (t !== hit) return;
     if (flat(target.location, boss.pos) > armLength(boss) + 0.35 || Math.abs(target.location.y - boss.pos.y) > boss.body.height || boss.angleTo(target.location) > 80) return;
     play(boss, sound);
@@ -66,7 +67,7 @@ export function mini(name, { speed: [calm, wild], melee, attacks, voice = `kingd
       return 2.16 * v * v / boss.speed * (slow ? Math.max(0.4, 0.85 - 0.15 * slow.amplifier) : 1);
     },
     move(boss, target) {
-      const near = boss.chase(target, { stopAt: boss.body.width * 0.5 + 0.9, speed: boss.def.stride(boss), turnRate: 12 });
+      const near = boss.chase(target, { stopAt: closeBy(boss), speed: boss.def.stride(boss), turnRate: 12 });
       if (!fist || boss.age < (boss.data.next ?? 0) || near > armLength(boss) || Math.abs(target.location.y - boss.pos.y) > boss.body.height || boss.angleTo(target.location) > 60) return;
       boss.data.next = boss.age + every;
       boss.startAttack(fist, target);

@@ -209,7 +209,7 @@ onStats(player => stale({ player }));
 // Ersatz für alle, die lieber eine Textzeile haben (oder deren Bildschirm andere Pakete umgebaut haben)
 every(40, () => {
   for (const player of everyone()) {
-    if (setting(player, "hud") !== "line" || !alive(player)) continue;
+    if (setting(player, "hud") !== "line" || !alive(player) || ask("line_busy", { player }, false)) continue;      // (im Bosskampf steht dort sein Leben)
     const data = hero(player), level = levelFor(data.xp), { now, max } = manaSeen(player), ability = abilityView(player);
     actionbar(player, `${G.badge}§e${level} `, glyphBar(progress(data.xp), 8), now < max - 0.5 ? ` ${G.mana}§b${Math.floor(now)}` : "",
       ability ? ["", " §f", t(`hero.kingdomsatwar.ability.${ability.id}`), ability.left > 0 ? ` §e${Math.ceil(ability.left / 20)}` : ""].reduce((a, b) => join(a, b)) : "",

@@ -152,7 +152,7 @@ export const vortex = (name, look, { radius = 9, pull = 20, strength = 0.18, dam
 export function backOf(boss, target, far = 2.2) {
   const view = target.getViewDirection?.() ?? { x: 0, z: 1 }, l = target.location;
   const back = toward({ x: 0, z: 0 }, view, boss.forward);
-  const away = far + Math.max(0, boss.body.width * 0.5 - 0.5);
+  const away = Math.max(3, boss.berth + 0.6, far + Math.max(0, boss.body.width * 0.5 - 0.5));      // nie so nah, dass man nur noch Stoff sähe
   for (const a of [Math.PI, Math.PI / 2, -Math.PI / 2, Math.PI * 0.75, -Math.PI * 0.75, 0]) {
     const d = spin(back, a), at = footing(boss, { x: l.x + d.x * away, y: l.y + 0.5, z: l.z + d.z * away }, 1.5, 4);
     if (at && roomy(boss, at)) return at;
@@ -177,7 +177,7 @@ export const step = (name, look, { damage, hit, clips = {}, ...more }) => attack
       blink(boss, at, { sprite: look.sprite, sound: look.strike });
       run.there = true;
       if (clips.strike) boss.gesture(clips.strike);
-      fx.circle(boss.dimension, at, boss.body.width * 0.5 + 1.8, STRIKE, { color: look.color });
+      fx.circle(boss.dimension, at, boss.body.width * 0.5 + 2.9, STRIKE, { color: look.color });
       return;
     }
     if (t !== VANISH + STRIKE || !run.there) return;

@@ -6,7 +6,7 @@ import { steel } from "./lib/boss.js";
 import { bossIn, fightOf, fights, inArena, startArena, summonBoss } from "../boss/core/index.js";
 
 const over = [];
-on("arena_over", data => over.push({ won: data.won, lair: data.lair }));
+on("arena_over", data => [1, 2].includes(data.lair?.probe) && over.push({ won: data.won, lair: data.lair }));      // (nur die eigenen: Vor ihr endete vielleicht die einer anderen Probe)
 const immortals = new Set();
 answer("immortal", ({ player }) => (immortals.has(player.id) ? true : undefined));
 

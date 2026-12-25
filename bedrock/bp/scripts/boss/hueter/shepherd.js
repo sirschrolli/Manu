@@ -69,12 +69,12 @@ guardian("soul_shepherd", {
     }),
     // Laternenschwung: ein weiter Bogen aus Seelenfeuer
     attack({
-      name: "lantern", clip: "attack_4", ticks: 30, cooldown: 35, turn: 10, again: false, weight: by(2, 1, 0),
+      name: "lantern", clip: "attack_4", ticks: 30, cooldown: 35, turn: 7, again: false, weight: by(2, 1, 0),
       tick(boss, target, t) {
         const a = Math.atan2(boss.forward.z, boss.forward.x), at = { ...boss.ground(boss.pos), y: boss.pos.y + 0.2 };
         if (t === 5) {
           play(boss, say("lantern", 2.5));
-          for (const r of [2.4, 4, 5.8]) fx.sector(boss.dimension, "glow", at, a - 1.36, a + 1.36, r - 0.2, r, { n: 20, color: SOUL, ticks: 10, size: 0.2 });
+          fx.fan(boss.dimension, boss.pos, boss.forward, 78, 6, 10, { color: SOUL });
         }
         if (t !== 14) return;
         fx.sector(boss.dimension, "fire", { ...at, y: at.y + 0.6 }, a - 1.36, a + 1.36, 1.4, 5.8, { n: 60, color: SOUL, glow: true, size: 0.5, ticks: 16, height: 1.2, grow: 2 });

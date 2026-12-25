@@ -22,6 +22,7 @@ function fist(boss, at, radius, damage, up, quiet) {
 
 defineBoss("kingdomsatwar:earth_mage", mage("earth", {
   fury: ["waves", "lines"], immune: /stalactite|stalagmite|fallingBlock|anvil/, reach: 5.5,
+  sign: (boss, target, ticks) => fx.circle(boss.dimension, boss.ground(boss.pos, 1, 5), 5 * wide(boss), ticks, { color: boss.color }),
   /** Erdstoß: schleudert alle in der Nähe von ihm fort. */
   spell(boss) {
     const at = boss.ground(boss.pos, 1, 5), radius = 5 * wide(boss);
@@ -37,18 +38,19 @@ defineBoss("kingdomsatwar:earth_mage", mage("earth", {
   strike: {
     name: "stone_spikes", ticks: 50,
     tick(boss, target, t, run) {
-      if (t === 2) boss.say("cast", 1.6, 0.9);
-      if (t < 10) return gather(boss, t, "dust");
-      if (t === 10) {
-        run.dir = toward(boss, target);
+      if (t === 2) {
+        boss.say("cast", 1.6, 0.9);
         run.from = boss.ground(boss.pos, 1, 5);
         run.hit = new Set();
-        boss.shake(24, 0.4, 30);
+        run.dirs = (boss.phase >= 3 ? [-20, 0, 20] : [0]).map(turn => spin(toward(boss, target), turn * RAD));
+        for (const d of run.dirs) fx.lane(boss.dimension, { x: run.from.x + d.x, y: run.from.y, z: run.from.z + d.z }, { x: run.from.x + d.x * 21, y: run.from.y, z: run.from.z + d.z * 21 }, 1.3, 26, { color: boss.color });
       }
+      if (t < 10) return gather(boss, t, "dust");
+      if (t === 10) boss.shake(24, 0.4, 30);
       const i = (t - 10) / 2;
       if (!Number.isInteger(i) || i >= 16) return;
-      for (const turn of boss.phase >= 3 ? [-20, 0, 20] : [0]) {
-        const d = spin(run.dir, turn * RAD), far = 1.8 + i * 1.3, at = boss.ground({ x: run.from.x + d.x * far + rand(-0.2, 0.2), y: run.from.y + 0.5, z: run.from.z + d.z * far + rand(-0.2, 0.2) }, 2, 6);
+      for (const d of run.dirs) {
+        const far = 1.8 + i * 1.3, at = boss.ground({ x: run.from.x + d.x * far + rand(-0.2, 0.2), y: run.from.y + 0.5, z: run.from.z + d.z * far + rand(-0.2, 0.2) }, 2, 6);
         if (Math.abs(at.y - run.from.y) > 3) continue;
         spike(boss, at, rand(0.85, 1.2), 30);
         dust(boss, at, 7);

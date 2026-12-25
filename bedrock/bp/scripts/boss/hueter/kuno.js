@@ -56,8 +56,9 @@ const swing = (boss, range, half, damage, push, more) =>
   boss.hit(boss.around(boss.pos, range + 0.3, 2.6).filter(e => flat(e.location, boss.pos) < 0.8 || boss.angleTo(e.location) <= half), { damage, push: [push, 0.3 + push * 0.15], from: boss.pos, ...more });
 /** Zeigt den Bogen am Boden an. */
 function warn(boss, range, half, ticks) {
-  const f = boss.forward, a = Math.atan2(f.z, f.x), w = half * Math.PI / 180, at = { ...boss.ground(boss.pos, 2, 4), y: boss.pos.y + 0.15 };
-  for (const r of [0.4, 0.7, 1]) fx.sector(boss.dimension, "glow", at, a - w, a + w, range * r - 0.2, range * r, { n: 12 + half * 0.14, color: GOLD, ticks, size: 0.18 });
+  const at = { ...boss.ground(boss.pos, 2, 4), y: boss.pos.y };
+  if (half < 170) fx.fan(boss.dimension, at, boss.forward, half, range + 0.2, ticks, { color: GOLD });
+  else fx.circle(boss.dimension, at, range + 0.2, ticks, { color: GOLD });
 }
 const slash = (boss, range, height = 1.1) => fx.flat(boss.dimension, "slash", { ...boss.pos, y: boss.pos.y + height }, range * 0.6, range, 7, { color: 0xfff0c8, angle: -boss.yaw });
 

@@ -1154,6 +1154,9 @@ class Painter:
             shown = piece()
             if tint and isinstance(tint, (list, tuple)):
                 shown = Image.merge("RGBA", [c.point(lambda q, f=f: round(q * f)) for c, f in zip(shown.split(), (*tint[:3], 1))])
+            if node.get("grayscale", False) is True:                               # das Gerät tönt erst und macht dann grau
+                gray = shown.convert("RGB").convert("L")
+                shown = Image.merge("RGBA", (gray, gray, gray, shown.getchannel("A")))
             if alpha < 1:
                 shown.putalpha(shown.getchannel("A").point(lambda q: round(q * max(0.0, alpha))))
             layered = Image.new("RGBA", image.size)

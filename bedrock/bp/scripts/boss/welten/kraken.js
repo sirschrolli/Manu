@@ -300,7 +300,8 @@ const wave = art({
     boss.during(ticks, i => {
       const r = 4 + (i + 1) * 0.9;
       if (i % 3 === 0) fx.ring(boss.dimension, "cloud", sea(boss, c, 0.5), r, { n: 30, grow: 14, ticks: 8, size: 0.7, up: 0.6 });
-      for (const e of boss.around(c, r + 1.6, 4)) if (Math.abs(flat(e.location, c) - r) < 1.6) boss.hit(hit.has(e.id) ? [] : [e], { damage: 13.5, push: [1.6, 0.7], from: c, once: hit });
+      const front = r - fx.DELAY * 0.9;                    // (sie trifft, wenn man sie bei sich sieht)
+      for (const e of boss.around(c, r + 1.6, 4)) if (Math.abs(flat(e.location, c) - front) < 1.6) boss.hit(hit.has(e.id) ? [] : [e], { damage: 13.5, push: [1.6, 0.7], from: c, once: hit });
     });
   },
 });
@@ -546,7 +547,7 @@ function wash(boss) {
 
 defineBoss("kingdomsatwar:kraken", {
   name: "boss.kingdomsatwar.kraken", title: "boss.kingdomsatwar.kraken.title", bar: "kraken", music: "beast", element: "water", voice: VOICE, color: GLOW,
-  reach: RING, tall: 24, phases: [0.67, 0.34], chain: false, patience: 600, xp: 550, floats: true, ...STEADY,
+  reach: RING, tall: 24, phases: [0.67, 0.34], chain: false, patience: 600, xp: 550, floats: true, berth: 0, ...STEADY,
   /** Wie in Java: 32, verwundet 26, in der Raserei 18 Ticks und bis zu 16 mehr. (Das Gerüst kürzt Pausen mit sinkendem Leben; das ist hier ausgeglichen.) */
   pause(boss) {
     const low = [32, 26, 18][boss.phase - 1] / (1 - 0.8 * boss.rage);

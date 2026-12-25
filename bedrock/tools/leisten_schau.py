@@ -49,20 +49,20 @@ class Screen:
     """Der Bildschirm eines Spielers."""
 
     def __init__(self, rp: Path):
-        self.rp, self.painter = rp, jsonui.Painter(rp, ZOOM)
+        self.rp, self.painter, self.size, self.touch = rp, jsonui.Painter(rp, ZOOM), (WIDE, HIGH), False
         self.screens = jsonui.Screens(rp / "ui")
-        self.screens.spaces["kaw_bosse"]["schau"] = ({"type": "panel", "size": ["100%", "100%"], "controls": [{"kaw_bosse_post@kaw_bosse.post": {}}, {"kaw_bosse_leisten@kaw_bosse.leisten": {}}, {"kaw_visier@kaw_bosse.visier": {}}, {"kaw_bosse_karte@kaw_bosse.karte": {}}]}, "")
+        self.screens.spaces["kaw_bosse"]["schau"] = ({"type": "panel", "size": ["100%", "100%"], "controls": [{"kaw_post_vorrat": {"type": "panel", "size": [1, 1], "property_bag": {"#p": "v1"}}}, {"kaw_bosse_post@kaw_bosse.post": {}}, {"kaw_bosse_leisten@kaw_bosse.leisten": {}}, {"kaw_visier@kaw_bosse.visier": {}}]}, "")
 
     def draw(self, bars: list, t=0.5, lang="d", ground=(112, 128, 144), sight=skyward.NONE, card=bosscard.NONE) -> Image.Image:
         root, text = jsonui.grow(self.screens, "schau@kaw_bosse.schau", {}, {}, "kaw_bosse"), message(bars, lang, sight, card)
-        world = {"#hud_subtitle_text_string": text, "#boss_hud_padding": False, "#boss_hud_touch_padding": False}
+        world = {"#hud_subtitle_text_string": text, "#boss_hud_padding": False, "#boss_hud_touch_padding": self.touch}
         jsonui.settle(root, world | {"#hud_subtitle_text_string": ""}, frames=2)
         jsonui.announce(root, "hud_title_text_factory", "hud_title_text", {"$subtitle_text": text, "$title_text": "kaw:z"})
         jsonui.settle(root, world, frames=12)
         for node in root.walk():
             node.clock = t
-        jsonui.measure(root, (0, 0, WIDE, HIGH))
-        image = Image.new("RGBA", (WIDE * ZOOM, HIGH * ZOOM), (*ground, 255))
+        jsonui.measure(root, (0, 0, *self.size))
+        image = Image.new("RGBA", tuple(v * ZOOM for v in self.size), (*ground, 255))
         self.painter.paint(image, root)
         return image
 

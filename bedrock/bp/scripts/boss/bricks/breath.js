@@ -1,6 +1,6 @@
 // Aus der Ferne: Odem, Strahl, Salve.
 import { middle } from "../core/foes.js";
-import { burst, line, spray } from "../core/fx.js";
+import { beam as light, burst, line, spray } from "../core/fx.js";
 import { fanOut, RAD, segmentDistance, spin, unit, wallAt } from "../core/space.js";
 import { steer } from "../core/sky.js";
 import { aim as aimed, shoot } from "../core/shots.js";
@@ -54,7 +54,10 @@ export const beam = ({ sprite = "glow", color, damage = 5, range = 26, width = 0
     }
     if (t === load) noise(boss, sound, from);
     boss.turnTo({ x: from.x + run.dir.x * 10, y: 0, z: from.z + run.dir.z * 10 }, 6);
-    if (t % 2 === 0) line(dimension, sprite, from, to, { n: far * 3, color: tone, size: thick, ticks: 3, spread: 0.08, glow: true });
+    if (t % 2 === 0) {
+      line(dimension, sprite, from, to, { n: far * 3, color: tone, size: thick, ticks: 3, spread: 0.08, glow: true });
+      if (sprite === "glow") light(dimension, from, to, { wide: thick * 0.28, ticks: 4 });       // heller Kern
+    }
     if (t % 4 === 0) burst(dimension, "star", to, { n: 6, speed: 4, color: tone, size: 0.25 });
     if (single || t % every === 0) boss.hit(boss.foes.all().filter(e => segmentDistance(middle(e), from, to) < width + 0.4), { damage, afflict, push, from, once: single ? (run.once ??= new Set()) : undefined });
     if (t === load + last) end?.(boss, to);

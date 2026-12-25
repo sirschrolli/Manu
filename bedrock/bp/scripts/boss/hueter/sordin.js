@@ -156,12 +156,11 @@ guardian("sordin", {
   },
   attacks: [
     attack({
-      name: "swing", clip: "attack_3", ticks: 30, cooldown: 0, turn: 13, turnRate: 14, again: false, weight: by(2, 0, 0, 5, 12),
+      name: "swing", clip: "attack_3", ticks: 30, cooldown: 0, turn: 8, turnRate: 14, again: false, weight: by(2, 0, 0, 5, 12),
       tick(boss, target, t) {
         if (t === 6) {
           play(boss, say("swing", 1.8, rand(0.95, 1.05)));
-          const f = boss.forward, a = Math.atan2(f.z, f.x);
-          for (const r of [2.4, 3.5, 4.6]) fx.sector(boss.dimension, "glow", { ...boss.pos, y: boss.pos.y + 0.15 }, a - 1.1, a + 1.1, r - 0.2, r, { n: 16, color: SCULK, ticks: 8, size: 0.18 });
+          fx.fan(boss.dimension, boss.pos, boss.forward, 63, 4.8, 9, { color: SCULK });
         }
         if (t !== 14) return;
         play(boss, say("fork", 1.6, 1.25));
