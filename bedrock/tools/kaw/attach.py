@@ -9,9 +9,9 @@ Drehpunkt des Knochens, an den `binding` es bindet (rightItem -6 15 1, leftItem 
 3. Person: Java dreht am Ende des Arms um -90° (x) und 180° (y), rückt um (1, 2, -10) und wendet die „display“-Werte an. Beides zusammen ist eine
 einzige Lage gegenüber dem Knochen; der Arm selbst steht in beiden Spielen gleich.
 
-Eigene Sicht: Bedrock zeichnet den Spieler mit einem verdrehten rechten Arm (animation.player.first_person.empty_hand). Das Auge steht über
-dem Drehpunkt des Rumpfs (EYE, gemittelt aus dem bloßen Arm, Dreizack, Bogen und Schild von Mojang, die dort wie in Java aussehen sollen) und
-blickt nach +z. ZOOM: Mojang hält Gegenstände anderthalbmal so weit weg und anderthalbmal so groß wie Java – im Bild ist das dasselbe."""
+Eigene Sicht: Bedrock zeichnet den Spieler mit einem verdrehten rechten Arm (animation.player.first_person.empty_hand). Das Auge steht vier
+Bildpunkte über dem Drehpunkt des Rumpfs (EYE) und blickt nach +z; das Sichtfeld ist 70 Grad, senkrecht gemessen. Beides ist an einem Film von der PS5
+eingemessen: Der Umriss eines gehaltenen Speers deckt sich dort auf einen Bildpunkt genau mit dieser Rechnung. ZOOM: Mojang hält Gegenstände anderthalbmal so weit weg und anderthalbmal so groß wie Java – im Bild ist das dasselbe."""
 import math
 
 import numpy as np
@@ -19,7 +19,7 @@ from PIL import Image
 
 from .itemrender import default_uv, display_matrix, move, scaled, turn
 
-EYE = np.array([0.0, 26.2, 0.0])
+EYE = np.array([0.0, 28.02, 0.0])
 ZOOM = 1.5
 HOLD = np.array([0.0, 24.0, 0.0])                      # dieser Punkt liegt auf dem Drehpunkt des Knochens
 ARM = {"right": np.array([-5.0, 22, 0]), "left": np.array([5.0, 22, 0])}
@@ -128,9 +128,11 @@ def eye(view: np.ndarray, zoom=ZOOM) -> np.ndarray:
     return move(*EYE) @ np.diag([k, k, -k, 1.0]) @ view
 
 
-def first(display: dict, side="right", spear=False, extra=None) -> np.ndarray:
-    """Lage in eigener Sicht, gegenüber dem Knochen."""
-    return np.linalg.inv(first_bone(side, spear)) @ eye(first_view(display, side, extra))
+def first(display: dict, side="right", spear=False, extra=None, fit=None, down=None) -> np.ndarray:
+    """Lage in eigener Sicht, gegenüber dem Knochen. `fit`: So weit schrumpft der Gegenstand um seinen Griff, `down`: so weit sinkt er (sight.py)."""
+    view = first_view(display, side, extra)
+    view = view if fit is None else view @ fit
+    return np.linalg.inv(first_bone(side, spear)) @ eye(view if down is None else down @ view)
 
 
 def use_bow(power: float) -> np.ndarray:

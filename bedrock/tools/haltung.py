@@ -18,9 +18,9 @@ from PIL import Image, ImageDraw
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kaw import attach, itemrender as render, magic, swing  # noqa: E402
+from kaw import attach, itemrender as render, magic, sight, swing  # noqa: E402
 from kaw.common import MOD, Context  # noqa: E402
-from kaw.equipment import RAISED, SPEARS, display  # noqa: E402
+from kaw.equipment import RAISED, SPEARS, Equipment, display  # noqa: E402
 from kaw.itemmodel import ItemModels  # noqa: E402
 from kaw.items import kind  # noqa: E402
 
@@ -163,6 +163,25 @@ class Bedrock:
         assert playing == 1, f"{d['identifier']}: {playing} Haltungen zugleich"
         return bones
 
+    def arms(self, name: str, side: str, state: dict) -> dict:
+        """Wie die Armhaltung (rp/animations/arme, abgespielt von gear/arms.js) die Arme stellt: Seite -> Winkel. Blick geradeaus."""
+        art, held = kind_of(name), state.get("held", -1)
+        clip = {"bow": "bow", "crossbow": "crossbow", "shield": f"guard_{side}"}.get(art) or ("cast" if name == "aetherit_staff" else "raise" if name in RAISED else "")
+        if not clip or side == "left" and art != "shield":
+            return {}
+        out = {}
+        # (die Arme heben sich in den ersten Ticks; verglichen wird die fertige Haltung)
+        env = {"main_hand_item_max_duration": 72000.0, "main_hand_item_use_duration": 72000.0 - max(held, 5) if held >= 0 else 0.0, "item_is_charged": float(state.get("loaded", 0)),
+               "is_sneaking": state.get("is_sneaking", 0.0)}
+        for bone, channels in json.loads((self.rp / "animations/arme.animation.json").read_text(encoding="utf-8"))["animations"][f"animation.kaw.arms.{clip}"]["bones"].items():
+            own = "right" if bone.startswith("right") else "left"
+            now = (attach.ARM_HOLDS if own == side else 0.0, 0.0, 0.0)
+            env["is_sneaking"] = state.get("is_sneaking", 0.0) if art == "shield" else 0.0
+            out[own] = tuple(v + molang(text, {**env, "": v}) for v, text in zip(now, channels["rotation"]))
+            if art == "shield" and own == side and state.get("is_sneaking"):          # gedeckt wird geduckt: So weit gleicht der Arm den vorgebeugten Leib aus
+                out[own] = (out[own][0] + 28, *out[own][1:])
+        return out
+
     def faces(self, name: str, first: bool, side: str, state: dict, t=0.0) -> list:
         """Flächen in der Welt des Betrachters – eigene Sicht in Blöcken vor dem Auge, sonst Datei-Maß. `t`: wie weit der Schlag ist (0 bis 1)."""
         d = json.loads((self.rp / f"attachables/{name}.json").read_text(encoding="utf-8"))["minecraft:attachable"]["description"]
@@ -192,7 +211,7 @@ class Bedrock:
         if first:
             m = np.linalg.inv(attach.eye(np.eye(4))) @ swing.first_bone(t, side, stages, state.get("charge", 0.0)) @ m
         else:
-            m = swing.third_bones(t, stages, (side,), state.get("charge", 0.0))[side + "item"] @ m
+            m = swing.third_bones(t, stages, (side,), state.get("charge", 0.0), self.arms(name, side, state))[side + "item"] @ m
         out = []
         for cube in item["cubes"]:
             lo = np.array(cube["origin"], float)
@@ -214,6 +233,7 @@ def move(v):
 
 CTX = Context.__new__(Context)
 MODELS = ItemModels(CTX)
+FITS = {}
 CTX.warnings = []
 
 
@@ -243,31 +263,65 @@ def java_faces(name: str, first: bool, side: str, state: dict, t=0.0) -> list:
         options = {"charged": "arrow"}
     ref, _ = MODELS.pick(MODELS.definition(name), context, **options)[0]
     model = MODELS.model(ref)
-    if not model["elements"]:          # der Stab: zwei flache Bilder übereinander; sonst ein flaches Bild
+    solid = bool(model["elements"])
+    if not solid:          # der Stab: zwei flache Bilder übereinander; sonst ein flaches Bild
         model = magic.layered(MODELS, ref) if "layer1" in model["textures"] else {**model, "elements": render.flat(MODELS.texture(model["textures"]["layer0"]))}
     shown = display(model, first, side)
     if first:
-        extra = None
+        extra, down, fit = None, None, np.eye(4)
+        # In eigener Sicht ist manches kleiner oder tiefer als in Java, damit es nicht im Weg ist (kaw/sight.py)
+        if art == "shield" and state.get("is_sneaking"):
+            down = sight.lower(model, attach.first_view(shown, side), sight.SHIELD_UP)
+        elif solid and (art == "shield" or not using and not state.get("loaded")):
+            down = Equipment.down(model, shown, side, art)
+        if art != "shield":
+            if name not in FITS:
+                calm = MODELS.model(MODELS.pick(MODELS.definition(name), "thirdperson_righthand")[0][0])
+                calm = model if name == "aetherit_staff" else calm
+                FITS[name] = sight.fit(calm, display(calm, True, "right")) if calm["elements"] else np.eye(4)          # flache Bilder bleiben, wie sie sind
+            fit = attach.TO_JAVA @ FITS[name] @ np.linalg.inv(attach.TO_JAVA)
         if using and art == "bow":
             extra = attach.use_bow(state["bent"])
         elif art == "crossbow" and side == "right" and (using or state.get("loaded")):
             extra = attach.charged_crossbow() if state.get("loaded") else attach.use_crossbow(power)
         elif using and name in RAISED:
-            extra = attach.use_trident(power)
+            extra = magic.cast(power) if name == "aetherit_staff" else attach.use_trident(power)
         s = 1 if side == "right" else -1
         if t:
             extra = swing.stab(t, side) if stabs(name) else swing.whack(t, side)
         elif state.get("charge") and side == "right":
             extra = swing.couched()
-        m = (move((0.56 * s, -0.52, -0.72)) if extra is None else extra) @ render.display_matrix(shown, side == "left")
-        return render.quads(MODELS, model, m)
-    (arm, _), stab = java_arms(name, side, t, using, state.get("charge", 0.0))
+        m = (move((0.56 * s, -0.52, -0.72)) if extra is None else extra) @ render.display_matrix(shown, side == "left") @ fit
+        return render.quads(MODELS, model, m if down is None else down @ m)
+    (arm, _), stab = java_arms(name, side, t, using, state.get("charge", 0.0), state)
     s = 1 if side == "right" else -1
     m = arm @ render.turn("x", -90) @ render.turn("y", 180) @ move((s / 16, 2 / 16, -10 / 16)) @ stab @ render.display_matrix(shown, side == "left")
     return render.quads(MODELS, model, attach.FROM_ENTITY @ m)
 
 
-def java_arms(name: str, side: str, t=0.0, using=False, charge=0.0) -> tuple:
+def java_use(name: str, s: int, state: dict) -> tuple | None:
+    """Java, F5: Winkel des haltenden und des anderen Arms, solange jemand etwas benutzt (HumanoidModel.poseRightArm, AnimationUtils); Blick geradeaus."""
+    art, held = kind_of(name), state.get("held", -1) >= 0
+    d = math.degrees
+    if art == "shield" and state.get("is_sneaking"):
+        return (d(-.9424779), -30 * s, 0), (0, 0, 0)
+    if s < 0:
+        return None
+    if art == "bow" and held:
+        return (-90, d(-.1), 0), (-90, d(.5), 0)
+    if art == "crossbow" and state.get("loaded"):
+        return (-90 + d(.1), d(-.3), 0), (d(-1.5), d(.6), 0)
+    if art == "crossbow" and held:
+        p = min(1.0, state["held"] / 25)
+        return (d(-.97079635), d(-.8), 0), (d(-.97079635) * (1 - p) - 90 * p, d(.4 + .45 * p), 0)
+    if name == "aetherit_staff" and held:          # anders als in Java, wo er wie ein Dreizack hinter dem Kopf hängt: Der Arm streckt sich vor
+        return (-95, -10, 0), (-30, 0, -14)
+    if name in RAISED and held:
+        return (-180, 0, 0), (0, 0, 0)
+    return None
+
+
+def java_arms(name: str, side: str, t=0.0, using=False, charge=0.0, state=None) -> tuple:
     """Java, F5: ((Lage des haltenden Arms, die des anderen), was ein Stoß oder der Anlauf am Gegenstand tut)."""
     s = 1 if side == "right" else -1
     forward = CTX.items[f"{MOD}:{name}"]["components"].get("minecraft:kinetic_weapon", {}).get("forward_movement", 0.0)
@@ -276,6 +330,9 @@ def java_arms(name: str, side: str, t=0.0, using=False, charge=0.0) -> tuple:
         x -= 30 * charge
         one, two = move((0, -0.03125, 0.125)), move((0, 0, 0.125))
         stab = move((0, 0, -forward * charge)) @ one @ render.turn("x", -70 * charge) @ np.linalg.inv(one) @ two @ render.turn("y", 90 * charge) @ np.linalg.inv(two)
+    if poses := java_use(name, s, state or {}):          # spannt, lädt, holt aus oder deckt
+        put = lambda k, turns: move((-5 * k / 16, 2 / 16, 0)) @ render.turn("z", turns[2]) @ render.turn("y", turns[1]) @ render.turn("x", turns[0])  # noqa: E731
+        return tuple(put(k, turns) for k, turns in zip((s, -s), poses)), stab
     start = attach.ARM_JAVA_SPEAR if name in SPEARS and not using else JAVA_ARM
     turned = 0 if stabs(name) else trunk          # beim Stoß bleiben die Arme vorn, nur die Schultern gehen mit
     a = math.radians(trunk)
@@ -303,16 +360,16 @@ def body(right: np.ndarray, left: np.ndarray, trunk=None) -> list:
     return out
 
 
-def java_body(name: str, side: str, t=0.0, charge=0.0) -> list:
-    own, other = java_arms(name, side, t, charge=charge)[0]
+def java_body(name: str, side: str, t=0.0, charge=0.0, state=None) -> list:
+    own, other = java_arms(name, side, t, charge=charge, state=state)[0]
     both = {side: own, "left" if side == "right" else "right": other}
     trunk = swing.java_third(t, stabs(name), side)[1]
     fixed = {k: attach.FROM_ENTITY @ m @ np.linalg.inv(attach.FROM_ENTITY @ move((-5 * (1 if k == "right" else -1) / 16, 2 / 16, 0))) for k, m in both.items()}
     return body(fixed["right"], fixed["left"], attach.FROM_ENTITY @ render.turn("y", trunk) @ np.linalg.inv(attach.FROM_ENTITY))
 
 
-def bedrock_body(bedrock: Bedrock, name: str, side: str, t=0.0, charge=0.0) -> list:
-    bones = swing.third_bones(t, swing.thrust(t, bedrock.seconds(name)) if lifted(name) and side == "right" else (), (side,), charge)
+def bedrock_body(bedrock: Bedrock, name: str, side: str, t=0.0, charge=0.0, state=None) -> list:
+    bones = swing.third_bones(t, swing.thrust(t, bedrock.seconds(name)) if lifted(name) and side == "right" else (), (side,), charge, bedrock.arms(name, side, state or {}))
     return body(bones["right"], bones["left"], bones["body"])
 
 
@@ -440,7 +497,7 @@ def check_swing(bedrock: Bedrock, name: str) -> tuple:
     kind = "spear" if lifted(name) else swing.kinds(name, kind_of(name))[0]
     if kind == "whack":
         worst = max(far(java_faces(name, True, "right", state, t), mine[t], 16)[0] for t in MOMENTS)
-    elif kind != "push":
+    elif kind in ("stab", "lunge", "spear"):
         ahead = pointing(corners(mine[0.0]), corners(mine[0.3]), np.array([0.6, -0.6, -0.6]))
         if ahead[2] > -0.45:
             wrong.append(f"sticht nicht nach vorn {np.round(ahead, 2)}")
@@ -511,7 +568,7 @@ def main() -> None:
         for side in ("right", "left") if a.links else ("right",):
             one, two, three, four = compare(bedrock, text, side)
             name, state = states(text)
-            three, four = three + java_body(name, side, 0.0, state.get("charge", 0.0)), four + bedrock_body(bedrock, name, side, 0.0, state.get("charge", 0.0))
+            three, four = three + java_body(name, side, 0.0, state.get("charge", 0.0), state), four + bedrock_body(bedrock, name, side, 0.0, state.get("charge", 0.0), state)
             tiles = [picture_first(one), picture_first(two), *(picture_third(faces, angle) for angle in (yaw, 180 - yaw) for faces in (three, four))]
             width = sum(t.width + 4 for t in tiles)
             row = Image.new("RGB", (width, 206), (24, 26, 34))

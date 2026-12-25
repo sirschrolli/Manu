@@ -17,7 +17,7 @@ from .common import MOD
 from .dazu_erze import ORBS
 from .equipment import RIGHT, SPOTS, Equipment, display, pulled
 from .itemmodel import save, tint
-from .itemrender import flat
+from .itemrender import flat, move, turn
 
 STEP = 73
 RANKS = ["apprentice", "adept", "mage", "magister", "archmage", "aetherlord"]
@@ -33,6 +33,14 @@ SLOW = ["morning_star", "tuning_fork", "phase_blade", "keeper_maul", "soul_scyth
         "minute_hand"]
 #: Womit man ausholt wie mit einem Dreizack (gedrückt halten, loslassen)
 RAISED = ["draconium_warhammer", "storm_trident", "frost_spear"]
+
+
+def cast(power: float):
+    """Zaubern in eigener Sicht (power 0 bis 1): Der Stab hebt sich und neigt den Kristall nach vorn. (In Java hält man auch ihn wie einen Dreizack über dem
+    Kopf, zu sehen ist dann nur sein unteres Ende.)"""
+    return move(0.56 - 0.17 * power, -0.52 + 0.13 * power, -0.72 - 0.14 * power) @ turn("z", 7 * power) @ turn("x", -24 * power)
+
+
 #: Was die Glutspitzhacke von Minecrafts Erzen schmilzt (nur Rohstoffe und Erze, nie Stein)
 VANILLA_SMELT = {
     "raw_iron": "iron_ingot", "raw_gold": "gold_ingot", "raw_copper": "copper_ingot", "ancient_debris": "netherite_scrap", "iron_ore": "iron_ingot", "gold_ore": "gold_ingot",
@@ -205,10 +213,11 @@ class Staffs:
         moments = [strip.crop((0, y, wide, y + wide)) for y in range(0, strip.height, max(wide, strip.height // TWINKLES))]
         if len(moments) > 1:
             d["render_controllers"] = [TWINKLE]
+        fit = eq.fit("aetherit_staff", model)
         for spot, (when, side) in SPOTS.items():
             first = spot.startswith("first")
             shown = display(model, first, side)
-            d["animations"][spot] = eq.holds.add(attach.as_bone(attach.first(shown, side) if first else attach.third(shown, side)), f"aetherit_staff.{spot}")
+            d["animations"][spot] = eq.holds.add(attach.as_bone(attach.first(shown, side, fit=fit) if first else attach.third(shown, side)), f"aetherit_staff.{spot}")
             d["scripts"]["animate"].append({spot: when})
         swing.strike(d, SPOTS, "aetherit_staff", "magic", eq.holds.animations)
         self.raise_up(d, casting, "aetherit_staff")
@@ -241,7 +250,7 @@ class Staffs:
         """Ausgeholt wie mit einem Dreizack, solange er gehalten wird (Equipment.thrown für den Wurfspeer)."""
         eq = self.equipment
         shown = display(model, True, RIGHT)
-        lay = [attach.as_bone(attach.first(shown, extra=attach.use_trident(p))) for p in (0.0, 1.0)]
+        lay = [attach.as_bone(attach.first(shown, extra=(cast if label == "aetherit_staff" else attach.use_trident)(p), fit=eq.fit(label))) for p in (0.0, 1.0)]
         eq.replace(d, "first", "variable.held >= 0.0", "first_raise", eq.holds.add(pulled(*lay, "variable.power"), f"{label}_raise.first"))
         eq.replace(d, "third", "variable.held >= 0.0", "third_raise", eq.holds.add(attach.as_bone(attach.third(display(model, False, RIGHT))), f"{label}_raise.third"))
         swing.calm(d, "variable.held >= 0.0")

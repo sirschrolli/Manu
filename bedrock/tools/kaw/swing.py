@@ -76,8 +76,9 @@ def third_turn(t: float) -> tuple:
     return -30 * (1.2 * s + sin(t * 180)), 90 * s - 30 if s > 1e-9 else 0.0
 
 
-def third_bones(t: float, spear=(), holds=("right",), charge=0.0) -> dict:
-    """F5: Lagen von Rumpf und Armen und der beiden Hände (diese für den Punkt HOLD), mitten im Schlag oder (`charge`) im Anlauf."""
+def third_bones(t: float, spear=(), holds=("right",), charge=0.0, using=None) -> dict:
+    """F5: Lagen von Rumpf und Armen und der beiden Hände (diese für den Punkt HOLD), mitten im Schlag oder (`charge`) im Anlauf. `using`: Seite -> Winkel
+    der Arme, wenn jemand spannt, ausholt oder deckt (rp/animations/arme)."""
     body = bone(HOLD, rotation=(0, 10 * sin(360 * math.sqrt(t)), 0))
     lift, aside = third_turn(t)
     arms = {side: [ARM_HOLDS if side in holds else 0.0, 0.0] for side in ARM}
@@ -91,7 +92,7 @@ def third_bones(t: float, spear=(), holds=("right",), charge=0.0) -> dict:
         arms["left"][0] += lift / 3
     out = {"body": body}
     for side, (x, y) in arms.items():
-        out[side] = body @ bone(ARM[side], rotation=(x, y, 0))
+        out[side] = body @ bone(ARM[side], rotation=(using or {}).get(side, (x, y, 0)))
         shift, tilt = hand[side]
         out[side + "item"] = out[side] @ bone(ITEM[side], shift, (tilt, 0, 0)) @ move(*(ITEM[side] - HOLD))
     return out
@@ -220,6 +221,24 @@ def thrusting(tilt: float):
     return hand
 
 
+def smashing(t: float) -> np.ndarray:
+    """Hämmer, Keulen und Doppeläxte: ausholen über die Schulter, mit Wucht vor die Füße, ein kurzer Rückprall, langsam zurück. (Java schwingt auch sie wie ein
+    Schwert.)"""
+    up = ease("sine", t / .26) * (1 - ease("quad", (t - .26) / .17))
+    down = ease("quad", (t - .26) / .17) * (1 - ease("sine", (t - .56) / .44))
+    bounce = sin(min(max((t - .43) / .13, 0), 1) * 180)
+    return (move(0.56 - 0.04 * up - 0.26 * down, -0.52 + 0.20 * up + 0.06 * down + 0.05 * bounce, -0.72 + 0.04 * up - 0.24 * down)
+            @ turn("z", -7 * up + 12 * down) @ turn("x", 30 * up - 82 * down + 13 * bounce))
+
+
+def sweeping(t: float) -> np.ndarray:
+    """Sense und Sichel mähen: Die Klinge legt sich flach und zieht von rechts nach links durch das Bild."""
+    back = ease("sine", t / .22) * (1 - ease("sine", (t - .22) / .25))
+    over = ease("sine", (t - .18) / .32) * (1 - ease("sine", (t - .58) / .42))
+    return (move(0.56 + 0.08 * back - 0.50 * over, -0.52 + 0.03 * back + 0.07 * over, -0.72 + 0.03 * back - 0.20 * over)
+            @ turn("y", -28 * back + 34 * over) @ turn("z", -10 * back + 66 * over) @ turn("x", -30 * over))
+
+
 def pushing(t: float) -> np.ndarray:
     """Ein kleiner Ruck nach vorn: Bogen, Armbrust, Schild und Landkarte sind keine Hiebwaffen."""
     hit = sin(math.sqrt(t) * 180)
@@ -242,18 +261,22 @@ def steady(t: float) -> float:
 
 
 #: Schlagart -> was sich dabei vor die Ruhehaltung schiebt; mit eigenen Augen und von außen
-FIRST = {"whack": whack, "stab": thrusting(70), "lunge": thrusting(10), "push": pushing}
+FIRST = {"whack": whack, "stab": thrusting(70), "lunge": thrusting(10), "push": pushing, "smash": smashing, "sweep": sweeping}
 THIRD = {"chop": chop, "level": level, "steady": steady}
 #: Damit sticht man zu. (Echte Speere tragen das Merkmal minecraft:is_spear, für sie hebt und stößt das Spiel selbst.) Der Speer des Schöpfers zeigt
 #: schon in Ruhe nach vorn
 STABBING = {"javelin": ("stab", "level"), "frost_spear": ("stab", "level"), "storm_trident": ("stab", "steady"), "creator_scepter": ("lunge", "chop")}
+#: Womit man zuschlägt wie mit einem Hammer, und womit man mäht
+HEAVY = {"bannhammer", "miner_hammer", "keeper_maul", "draconium_warhammer", "ember_hammer", "morning_star", "troll_club", "bog_club", "spore_club", "tide_anchor", "steel_double_axe", "labrys"}
+MOWING = {"soul_scythe", "grave_sickle"}
 #: Das trägt man von außen gesehen aufrecht, wie einen Wanderstab
 UPRIGHT = {"shepherd_crook", "soul_scythe", "sea_witch_staff", "aetherit_staff"}
 
 
 def kinds(name: str, art: str) -> tuple:
     """(Schlagart mit eigenen Augen, Schlagart von außen oder nichts)"""
-    return STABBING.get(name) or ("push" if art in ("bow", "crossbow", "shield", "map") else "whack", "chop" if name in UPRIGHT else "")
+    first = "push" if art in ("bow", "crossbow", "shield", "map") or name.endswith("backpack") else "smash" if name in HEAVY else "sweep" if name in MOWING else "whack"
+    return STABBING.get(name) or (first, "chop" if name in UPRIGHT else "")
 
 
 #: wie weit ein Speer gerade gesenkt ist (0 bis 1): Das Spiel rechnet es für seine eigenen Speere aus und lässt es jedes Attachable lesen
@@ -308,7 +331,7 @@ def animation(kind: str, hold: dict) -> dict:
         down = extra([rest, bone(HOLD, rotation=(42, 0, 0)) @ rest], hold)[1]
         return both({"position": times(SLID, down[:3] / -6), "rotation": times(SLID, down[3:] / -6)}, rolled(hold))
     lay = (lambda t: counter(t, FIRST[kind])) if kind in FIRST else (lambda t: lean(t, THIRD[kind]))
-    return waves(lay, hold, 9 if kind == "stab" else WAVES)
+    return waves(lay, hold, 9 if kind in ("stab", "smash", "sweep") else WAVES)
 
 
 def play(d: dict, key: str, kind: str, spot: str, when: str, animations: dict) -> None:

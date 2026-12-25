@@ -592,8 +592,9 @@ class Checker:
             if name in self.wearers:
                 continue
             owner = f"kingdomsatwar:{name.split('.')[2]}"
+            known = {"attack_time"} | ({"is_first_person"} if name.startswith("animation.kaw.arms.") else set())          # die laufen nur auf Spielern (gear/arms.js)
             for formula in formeln.formulas(move):
-                self.follow(name, self.steps(name, formula), {"attack_time"}, properties=self.properties.get(owner, set()))
+                self.follow(name, self.steps(name, formula), set(known), properties=self.properties.get(owner, set()))
 
     def check_held(self) -> None:
         """Attachables für Gegenstände, die es nicht gibt, und Klänge, die Gegenstände nennen."""

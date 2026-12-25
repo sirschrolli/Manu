@@ -5,7 +5,7 @@ import re
 
 import numpy as np
 
-from . import armor, attach, maps, swing
+from . import armor, attach, maps, sight, swing
 from .common import MOD
 from .itemmodel import ItemModels, color_of
 from .items import kind, mine
@@ -67,7 +67,7 @@ def pulled(start: dict, end: dict, power: str) -> dict:
 class Equipment:
     def __init__(self, ctx):
         self.ctx, self.models, self.holds = ctx, ItemModels(ctx), Holds()
-        self.controllers, self.done = {}, []
+        self.controllers, self.done, self.fits = {}, [], {}
 
     # ---------------------------------------------------------------- Bilder und Modelle
     def dress(self, label: str, model: dict, colors=None) -> tuple:
@@ -91,6 +91,21 @@ class Equipment:
         ref, tints = self.models.pick(self.models.definition(name), context, using, stage, charged)[0]
         return ref, self.models.model(ref), dict(enumerate(color_of(t) for t in tints))
 
+    def fit(self, name: str, model=None) -> np.ndarray:
+        """Wie klein ein Gegenstand in eigener Sicht sein muss (sight.py) – einmal gemessen in Ruhe, dann gilt es für jede Haltung."""
+        if name not in self.fits:
+            model = model or self.variant(name)[1]
+            self.fits[name] = sight.fit(model, display(model, True, RIGHT))
+        return self.fits[name]
+
+    @staticmethod
+    def down(model: dict, shown: dict, side: str, art: str):
+        """Wie weit etwas in Ruhe zum Rand rückt: Schilde und was sonst frei im Bild schwebte."""
+        view = attach.first_view(shown, side)
+        if art == "shield":
+            return sight.shield_rest(model, view, side)
+        return sight.lower(model, view, sight.NEAR, .1, side) if sight.floats(model, display(model, True, RIGHT)) else None
+
     # ---------------------------------------------------------------- Gegenstände
     def item(self, name: str, art: str) -> bool:
         ref, model, colors = self.variant(name)
@@ -105,11 +120,13 @@ class Equipment:
             d["textures"]["plain"] = plain
             d["render_controllers"] = ["controller.render.kaw.item"]
         label = ref.split("/")[-1].replace("_in_hand", "")
+        fit = None if art == "shield" else self.fit(name, model)
         for spot, (when, side) in SPOTS.items():
             first = spot.startswith("first")
             shown = display(model, first, side)
             raised = spear and side == RIGHT            # nur den rechten Arm hebt das Spiel für einen Speer
-            lay = attach.first(shown, side, raised) if first else attach.third(shown, side, raised, name in SPEARS)
+            down = self.down(model, shown, side, art) if first else None
+            lay = attach.first(shown, side, raised, fit=fit, down=down) if first else attach.third(shown, side, raised, name in SPEARS)
             d["animations"][spot] = self.holds.add(attach.as_bone(lay), f"{label}.{spot}")
             d["scripts"]["animate"].append({spot: when})
         swing.strike(d, SPOTS, name, art, self.holds.animations)
@@ -143,7 +160,8 @@ class Equipment:
         for spot, (_, side) in SPOTS.items():
             first = spot.startswith("first")
             shown = display(model, first, side)
-            lay = attach.first(shown, side) if first else attach.third(shown, side)
+            down = sight.lower(model, attach.first_view(shown, side), sight.SHIELD_UP) if first else None
+            lay = attach.first(shown, side, down=down) if first else attach.third(shown, side)
             self.replace(d, spot, "q.is_sneaking", f"{spot}_block", self.holds.add(attach.as_bone(lay), f"{name}_block.{spot}"))
 
     def frames(self, name: str, d: dict, stages: list, index: str) -> None:
@@ -169,7 +187,7 @@ class Equipment:
         self.frames(name, d, [{"using": True, "stage": s} for s in (0.0, 0.7, 1.0)], "variable.stage")
         _, model, _ = self.variant(name, using=True, stage=1.0, context="firstperson_righthand")
         shown = display(model, True, RIGHT)
-        lay = [attach.as_bone(attach.first(shown, extra=attach.use_bow(p))) for p in (0.0, 1.0)]
+        lay = [attach.as_bone(attach.first(shown, extra=attach.use_bow(p), fit=self.fit(name))) for p in (0.0, 1.0)]
         moves = pulled(*lay, "variable.power")
         # das Zittern, wenn man lange hält
         moves["position"][1] = f"{moves['position'][1]} + (variable.power > 0.1 ? math.sin((variable.held - 0.1) * 74.5) * (variable.power - 0.1) * 0.1 : 0.0)"
@@ -185,9 +203,9 @@ class Equipment:
         self.frames(name, d, [*({"using": True, "stage": s} for s in (0.0, 0.6, 1.0)), {"charged": "arrow"}], "variable.stage")
         _, model, _ = self.variant(name, context="firstperson_righthand")
         shown = display(model, True, RIGHT)
-        lay = [attach.as_bone(attach.first(shown, extra=attach.use_crossbow(p))) for p in (0.0, 1.0)]
+        lay = [attach.as_bone(attach.first(shown, extra=attach.use_crossbow(p), fit=self.fit(name))) for p in (0.0, 1.0)]
         self.replace(d, "first", "variable.stage > 0.0 && !variable.loaded", "first_pull", self.holds.add(pulled(*lay, "variable.power"), f"{name}_pull.first"))
-        loaded = attach.as_bone(attach.first(shown, extra=attach.charged_crossbow()))
+        loaded = attach.as_bone(attach.first(shown, extra=attach.charged_crossbow(), fit=self.fit(name)))
         self.replace(d, "first", "variable.loaded", "first_loaded", self.holds.add(loaded, f"{name}_loaded.first"))
         swing.calm(d, "variable.held >= 0.0")
 
@@ -198,7 +216,7 @@ class Equipment:
             "variable.power = math.clamp(variable.held / 10.0, 0.0, 1.0);"]
         _, model, _ = self.variant(name, using=True, context="firstperson_righthand")
         shown = display(model, True, RIGHT)
-        lay = [attach.as_bone(attach.first(shown, extra=attach.use_trident(p))) for p in (0.0, 1.0)]
+        lay = [attach.as_bone(attach.first(shown, extra=attach.use_trident(p), fit=self.fit(name))) for p in (0.0, 1.0)]
         self.replace(d, "first", "variable.held >= 0.0", "first_raise", self.holds.add(pulled(*lay, "variable.power"), f"{name}_raise.first"))
         _, model, _ = self.variant(name, using=True)
         self.replace(d, "third", "variable.held >= 0.0", "third_raise", self.holds.add(attach.as_bone(attach.third(display(model, False, RIGHT))), f"{name}_raise.third"))

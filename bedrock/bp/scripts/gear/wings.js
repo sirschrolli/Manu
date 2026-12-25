@@ -26,9 +26,11 @@ export const KINDS = {
   creator_wings: { look: 5, rest: 30, along: 1.55, lift: 0.12, most: 3.2, trail: "kingdomsatwar:divine_spark", ban: 0.4, sound: "kingdomsatwar:entity.schrolli.wings", eternal: true },
 };
 const NOTE = "kaw:wings_note", BANNED = "kaw:banned";
-/** Spieler -> { air: Ticks in der Luft, glide: Ticks im Gleitflug, wear: angesammelte Abnutzung } */
+/** Nach der Landung bleibt die Elytra noch so viele Ticks: So lange legen sich die Schwingen an. Tauschte man gleich, spränge das Bild von offen auf zu. */
+const SETTLE = 8;
+/** Spieler -> { air: Ticks in der Luft, down: Ticks seit der Landung, glide: Ticks im Gleitflug, wear: angesammelte Abnutzung } */
 const flights = new Map();
-const flight = player => flights.get(player.id) ?? flights.set(player.id, { air: 0, glide: 0, wear: 0 }).get(player.id);
+const flight = player => flights.get(player.id) ?? flights.set(player.id, { air: 0, down: 0, glide: 0, wear: 0 }).get(player.id);
 
 const disguised = stack => (stack?.typeId === "minecraft:elytra" ? stack.getDynamicProperty(WINGS) : undefined);
 /** Welche Schwingen jemand trägt, auch im Flug („fae_elytra“, „minecraft:elytra“ oder „“). */
@@ -136,8 +138,9 @@ function tick(player) {
   }
   const own = flight(player), air = loft(player) || player.isGliding;
   own.air = air ? own.air + 2 : 0;
+  own.down = air ? 0 : own.down + 2;
   if (hidden) {
-    if (banned || !air) return void fold(player, stack);
+    if (banned || own.down >= SETTLE) return void fold(player, stack);
     if (player.isGliding) soar(player, name, kind, own);
     return;
   }

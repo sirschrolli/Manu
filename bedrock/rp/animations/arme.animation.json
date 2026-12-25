@@ -1,0 +1,81 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.kaw.arms.none": { "loop": true },
+    "animation.kaw.arms.bow": {
+      "loop": true,
+      "bones": {
+        "rightArm": { "rotation": [
+          "variable.is_first_person || query.main_hand_item_use_duration <= 0.0 ? 0.0 : math.clamp((query.main_hand_item_max_duration - query.main_hand_item_use_duration) / 3.0, 0.0, 1.0) * (query.target_x_rotation - 90.0 - query.is_sneaking * 26.0 - this)",
+          "variable.is_first_person || query.main_hand_item_use_duration <= 0.0 ? 0.0 : math.clamp((query.main_hand_item_max_duration - query.main_hand_item_use_duration) / 3.0, 0.0, 1.0) * (query.target_y_rotation - 5.7 - this)",
+          "variable.is_first_person || query.main_hand_item_use_duration <= 0.0 ? 0.0 : -1.0 * this"
+        ] },
+        "leftArm": { "rotation": [
+          "variable.is_first_person || query.main_hand_item_use_duration <= 0.0 ? 0.0 : math.clamp((query.main_hand_item_max_duration - query.main_hand_item_use_duration) / 3.0, 0.0, 1.0) * (query.target_x_rotation - 90.0 - query.is_sneaking * 26.0 - this)",
+          "variable.is_first_person || query.main_hand_item_use_duration <= 0.0 ? 0.0 : math.clamp((query.main_hand_item_max_duration - query.main_hand_item_use_duration) / 3.0, 0.0, 1.0) * (query.target_y_rotation + 28.6 - this)",
+          "variable.is_first_person || query.main_hand_item_use_duration <= 0.0 ? 0.0 : -1.0 * this"
+        ] }
+      }
+    },
+    "animation.kaw.arms.crossbow": {
+      "loop": true,
+      "bones": {
+        "rightArm": { "rotation": [
+          "variable.is_first_person ? 0.0 : (query.item_is_charged ? query.target_x_rotation - 84.3 - query.is_sneaking * 26.0 - this : (query.main_hand_item_use_duration > 0.0 ? -55.6 - this : 0.0))",
+          "variable.is_first_person ? 0.0 : (query.item_is_charged ? query.target_y_rotation - 17.2 - this : (query.main_hand_item_use_duration > 0.0 ? -45.8 - this : 0.0))",
+          "variable.is_first_person || (!query.item_is_charged && query.main_hand_item_use_duration <= 0.0) ? 0.0 : -1.0 * this"
+        ] },
+        "leftArm": { "rotation": [
+          "variable.is_first_person ? 0.0 : (query.item_is_charged ? query.target_x_rotation - 85.9 - query.is_sneaking * 26.0 - this : (query.main_hand_item_use_duration > 0.0 ? -55.6 - 34.4 * math.clamp((query.main_hand_item_max_duration - query.main_hand_item_use_duration) / 25.0, 0.0, 1.0) - this : 0.0))",
+          "variable.is_first_person ? 0.0 : (query.item_is_charged ? query.target_y_rotation + 34.4 - this : (query.main_hand_item_use_duration > 0.0 ? 22.9 + 25.8 * math.clamp((query.main_hand_item_max_duration - query.main_hand_item_use_duration) / 25.0, 0.0, 1.0) - this : 0.0))",
+          "variable.is_first_person || (!query.item_is_charged && query.main_hand_item_use_duration <= 0.0) ? 0.0 : -1.0 * this"
+        ] }
+      }
+    },
+    "animation.kaw.arms.raise": {
+      "loop": true,
+      "bones": {
+        "rightArm": { "rotation": [
+          "variable.is_first_person || query.main_hand_item_use_duration <= 0.0 ? 0.0 : math.clamp((query.main_hand_item_max_duration - query.main_hand_item_use_duration) / 5.0, 0.0, 1.0) * (-180.0 - query.is_sneaking * 26.0 - this)",
+          "variable.is_first_person || query.main_hand_item_use_duration <= 0.0 ? 0.0 : -1.0 * this",
+          "variable.is_first_person || query.main_hand_item_use_duration <= 0.0 ? 0.0 : -1.0 * this"
+        ] }
+      }
+    },
+    "animation.kaw.arms.cast": {
+      "loop": true,
+      "bones": {
+        "rightArm": { "rotation": [
+          "variable.is_first_person || query.main_hand_item_use_duration <= 0.0 ? 0.0 : math.clamp((query.main_hand_item_max_duration - query.main_hand_item_use_duration) / 5.0, 0.0, 1.0) * (query.target_x_rotation * 0.5 - 95.0 - query.is_sneaking * 26.0 + math.sin(query.life_time * 420.0) * 1.2 - this)",
+          "variable.is_first_person || query.main_hand_item_use_duration <= 0.0 ? 0.0 : math.clamp((query.main_hand_item_max_duration - query.main_hand_item_use_duration) / 5.0, 0.0, 1.0) * (query.target_y_rotation * 0.5 - 10.0 - this)",
+          "variable.is_first_person || query.main_hand_item_use_duration <= 0.0 ? 0.0 : -1.0 * this"
+        ] },
+        "leftArm": { "rotation": [
+          "variable.is_first_person || query.main_hand_item_use_duration <= 0.0 ? 0.0 : math.clamp((query.main_hand_item_max_duration - query.main_hand_item_use_duration) / 5.0, 0.0, 1.0) * (-30.0 - query.is_sneaking * 26.0 - this)",
+          0,
+          "variable.is_first_person || query.main_hand_item_use_duration <= 0.0 ? 0.0 : math.clamp((query.main_hand_item_max_duration - query.main_hand_item_use_duration) / 5.0, 0.0, 1.0) * (-14.0 - this)"
+        ] }
+      }
+    },
+    "animation.kaw.arms.guard_right": {
+      "loop": true,
+      "bones": {
+        "rightArm": { "rotation": [
+          "variable.is_first_person || !query.is_sneaking ? 0.0 : -73.0 - this * 0.5",
+          "variable.is_first_person || !query.is_sneaking ? 0.0 : -30.0 - this",
+          0
+        ] }
+      }
+    },
+    "animation.kaw.arms.guard_left": {
+      "loop": true,
+      "bones": {
+        "leftArm": { "rotation": [
+          "variable.is_first_person || !query.is_sneaking ? 0.0 : -73.0 - this * 0.5",
+          "variable.is_first_person || !query.is_sneaking ? 0.0 : 30.0 - this",
+          0
+        ] }
+      }
+    }
+  }
+}

@@ -8,6 +8,7 @@ import "./bows.js";
 import "./thrown.js";
 import "./creator.js";
 import "./shields.js";
+import "./arms.js";
 import "./wings.js";
 import "./tools.js";
 import "./things.js";
