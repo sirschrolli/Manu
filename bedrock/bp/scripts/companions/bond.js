@@ -10,7 +10,7 @@ import { list } from "../core/menu.js";
 import { ownerId } from "../core/owner.js";
 import { book } from "../core/store.js";
 import { actionbar, join, t, tell } from "../core/text.js";
-import { every, later, now, report, wait } from "../core/time.js";
+import { every, guard, later, now, report, wait } from "../core/time.js";
 import { flat } from "../core/vec.js";
 import { particle } from "../core/fx.js";
 
@@ -132,6 +132,17 @@ every(100, () => {
   }
 }, "Gefährten");
 
+// Verschwindet einer mit seiner Gegend, gilt die Stelle, an der er wirklich war: Die Runde oben kommt nur alle fünf Sekunden und nur, solange sein Herr im
+// Spiel ist – ein Drache ist in dieser Zeit hundert Blöcke weiter, ein streunender in einer Nacht am anderen Ende des Tals. Der nächste Ruf fände ihn nicht.
+world.beforeEvents.entityRemove.subscribe(guard("Gefährte außer Sicht", ({ removedEntity: entity }) => {
+  for (const mine of Object.values(companions.data)) {
+    const entry = mine[entity.id];
+    if (!entry) continue;
+    Object.assign(entry, { d: entity.dimension.id, at: place(entity.location) });
+    companions.touch();
+  }
+}));
+
 world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
   if (!deadEntity.isValid) return;
   const owner = ownerId(deadEntity);
@@ -172,7 +183,46 @@ export const onCall = fn => void callers.push(fn);
 const lastCall = new Map();
 export const CALL_PAUSE = 600;
 
-/** Holt einen Gefährten zu seinem Herrn, auch aus einer Gegend oder Welt, die gerade nicht geladen ist. */
+/** So weit um die Stelle im Buch wird gesucht, erst nah, dann weit (Blöcke). Weiter kommt ein Tier nicht, das sich noch regte, als niemand mehr hinsah. */
+const SEARCH = [16, 56];
+/** Holt einen Gefährten an die Seite seines Herrn und gibt ihn zurück – auch aus einer Gegend oder Welt, die gerade nicht geladen ist (`search`: dann vorher rufen). */
+export async function bringTo(player, id, search) {
+  const entry = companions.data[player.id]?.[id], areas = world.tickingAreaManager;
+  if (!entry) return undefined;
+  let entity = world.getEntity(id), area;
+  const drop = () => {
+    if (area && areas.hasTickingArea(area)) areas.removeTickingArea(area);
+    area = undefined;
+  };
+  if (!entity?.isValid) search?.();
+  for (const reach of SEARCH) {
+    if (entity?.isValid) break;
+    drop();
+    area = `kaw_ruf_${id}_${reach}`;
+    const [x, y, z] = entry.at;
+    try {
+      // (auf 1.26.71 kommt ein Chunk manchmal nie an: nicht ewig darauf warten)
+      await Promise.race([areas.createTickingArea(area, { dimension: world.getDimension(entry.d), from: { x: x - reach, y, z: z - reach }, to: { x: x + reach, y, z: z + reach } }), wait(200)]);
+    } catch (error) {
+      report("Gefährten suchen", error);
+    }
+    for (let i = 0; i < 24 && !entity?.isValid; i++) {
+      await wait(5);
+      entity = world.getEntity(id);
+    }
+  }
+  if (!entity?.isValid || !player.isValid) return void drop();
+  const size = entity.getAABB().extent;
+  entity.teleport(besides(player.dimension, player.location, 2.5 + size.x * 2, Math.ceil(size.y * 2)), { dimension: player.dimension, facingLocation: player.location });
+  await wait(2);
+  drop();
+  entity = world.getEntity(id) ?? entity;
+  if (!entity.isValid || !player.isValid) return undefined;
+  for (const fn of callers) fn(entity, player);
+  note(entity);
+  return entity;
+}
+/** Ruft einen Gefährten (Knopf im Hauptmenü). */
 export async function call(player, id) {
   const entry = companions.data[player.id]?.[id];
   if (!entry) return false;
@@ -182,41 +232,11 @@ export async function call(player, id) {
     return false;
   }
   lastCall.set(player.id, now());
-  let entity = world.getEntity(id), area;
-  if (!entity?.isValid) {
-    actionbar(player, "§7", t("kaw.begleiter.call.search"));
-    area = `kaw_ruf_${id}`;
-    const [x, y, z] = entry.at;
-    try {
-      // (auf 1.26.71 kommt ein Chunk manchmal nie an: nicht ewig darauf warten)
-      await Promise.race([world.tickingAreaManager.createTickingArea(area, { dimension: world.getDimension(entry.d), from: { x: x - 16, y, z: z - 16 }, to: { x: x + 16, y, z: z + 16 } }), wait(200)]);
-    } catch (error) {
-      report("Gefährten suchen", error);
-    }
-    for (let i = 0; i < 30 && !entity?.isValid; i++) {
-      await wait(5);
-      entity = world.getEntity(id);
-    }
-  }
-  const drop = () => {
-    if (area && world.tickingAreaManager.hasTickingArea(area)) world.tickingAreaManager.removeTickingArea(area);
-  };
-  if (!entity?.isValid || !player.isValid) {
-    drop();
-    if (player.isValid) tell(player, "§c", t("kaw.begleiter.call.lost", entry.n || { translate: `entity.${entry.t.replace("minecraft:", "")}.name` }));
-    return false;
-  }
-  const size = entity.getAABB().extent;
-  entity.teleport(besides(player.dimension, player.location, 2.5 + size.x * 2, Math.ceil(size.y * 2)), { dimension: player.dimension, facingLocation: player.location });
-  await wait(2);
-  drop();
-  entity = world.getEntity(id) ?? entity;
-  if (entity.isValid) {
-    for (const fn of callers) fn(entity, player);
-    note(entity);
-    actionbar(player, "§a", t("kaw.begleiter.call.came", nameOf(entity)));
-  }
-  return true;
+  const entity = await bringTo(player, id, () => actionbar(player, "§7", t("kaw.begleiter.call.search")));
+  if (!player.isValid) return false;
+  if (entity) actionbar(player, "§a", t("kaw.begleiter.call.came", nameOf(entity)));
+  else tell(player, "§c", t("kaw.begleiter.call.lost", entry.n || { translate: `entity.${entry.t.replace("minecraft:", "")}.name` }));
+  return !!entity;
 }
 
 // ------------------------------------------------------------------------------------------- Im Hauptmenü

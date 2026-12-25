@@ -27,7 +27,8 @@ FIXED = {
     "truffle_pig": {"step": "minecraft:entity.pig.step"}, "warhorse": {}, "bear": {"step": "minecraft:entity.polar_bear.step"},
     **{n: {"ambient": f"entity.{n}.ambient"} for n in ("brass_sentinel", "brood_mother", "chain_lord", "chorus_warden", "crypt_king", "dungeon_master", "fungal_colossus", "ghost_captain", "gorrak",
                                                       "jackal_warden", "mycelium_mother", "necromancer", "rune_warden", "sand_pharaoh", "shadow_archivist", "spider_knight", "spider_queen")},
-    **{f"{e}_dragon": {"ambient": f"entity.{e}_dragon.ambient", "ambient.baby": "entity.dragon.baby_ambient"} for e in ("fire", "ice", "lightning", "nature", "earth", "water")},
+    # Eigene Drachen: Ihre Stimme hängt am Alter, und das Spiel kennt nur eine Stimmlage je Art – Ruf, Schmerz und Tod spielt companions/dragon/index.js (speak)
+    **{f"{e}_dragon": {"ambient": "", "hurt": "", "death": ""} for e in ("fire", "ice", "lightning", "nature", "earth", "water")},
 }
 #: Lautstärke und Stimmlage, wo der Quelltext mehr rechnet als eine Zahl: (Lautstärke, (tief, hoch)). Drachen: ausgewachsen.
 LEVELS = {**{f"{e}_dragon": (1.4, (0.85, 1.0)) for e in ("fire", "ice", "lightning", "nature", "earth", "water")},
@@ -66,7 +67,7 @@ GESTURES = {
     **{f"{e}_dragon_boss": {"roar": f"entity.{e}_dragon.roar 6 0.92 1.05"} for e in ("fire", "ice", "lightning", "nature", "earth", "water", "shadow")},
 }
 #: Klang beim Treffer (doHurtTarget), wo ihn schon eine Geste mitbringt oder ein Boss ihn selbst spielt
-NO_HIT = {"chorus_maw", "ember_wyrm", "void_maw"}
+NO_HIT = {"chorus_maw", "ember_wyrm", "void_maw", *(f"{e}_dragon" for e in ("fire", "ice", "lightning", "nature", "earth", "water"))}
 ARMED = ("swordsman", "knight", "captain", "spearman", "shieldbearer", "man_at_arms", "lancer")
 
 
@@ -77,7 +78,6 @@ MOODS = {
     "griffin": [("!query.is_on_ground && !query.is_in_water", "ambient.in.air")], "snow_leopard": [("query.is_tamed && @lie", "sleep"), ("query.has_target", "ambient.aggressive")],
     "bloodhound": [("query.is_tamed && query.health < query.max_health * 0.4", "ambient.worried")], "cyclops": [("@sit", "sleep")], "mimic": [("!@legs", "sleep")],
     "shard_warden": [("!@open", "sleep")], "kobold": [("@prowl", "sleep")], "mushroomling": [("@hide", "sleep")], "mire_shambler": [("@sunk", "sleep")], "giant_turtle": [("query.is_baby", "sleep")],
-    **{f"{e}_dragon": [("query.is_baby", "ambient.baby")] for e in ("fire", "ice", "lightning", "nature", "earth", "water")},
 }
 #: Nach der Pause (getAmbientSoundInterval) kommt der Ruf in Java mit jedem Tick wahrscheinlicher: im Mittel nach zwei Sekunden, höchstens vier
 AFTER = 4.0
@@ -117,7 +117,7 @@ class Voices:
             volume, pitch = fixed[0] or volume, fixed[1]
         events = {}
         sounds = {k: v for k, v in (value.get("sounds") or {}).items()}
-        for event, sound in {**sounds, **{k: v if ":" in v else f"{MOD}:{v}" for k, v in FIXED.get(name, {}).items() if k != "step"}}.items():
+        for event, sound in {**sounds, **{k: v if ":" in v or not v else f"{MOD}:{v}" for k, v in FIXED.get(name, {}).items() if k != "step"}}.items():
             found = self.name(sound) if sound else ""
             if not found:
                 events[event] = ""

@@ -39,7 +39,8 @@ def run(ctx):
     target.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(sheet, "RGBA").save(target)
 
-    # variable.aim: Richtung, variable.range: wie weit (Blöcke), variable.size: Größe des Drachen, variable.count: wie viele (0 = ein ganzer Stoß)
+    # variable.aim: Richtung, variable.range: wie weit (Blöcke), variable.size: Größe des Drachen, variable.count: wie viele (0 = ein ganzer Stoß),
+    # variable.push: was sie an Fahrt mitbekommen (Blöcke je Sekunde; ein Drache im Flug, sonst nichts)
     for row, (element, (count, spread, speed, lift, bright)) in enumerate(LOOK.items()):
         aim = [f"variable.aim.{a} + math.random(-{spread}, {spread})" for a in "xyz"]
         size = "variable.size * (0.16 + 0.5 * variable.particle_age / variable.particle_lifetime) * (0.8 + 0.4 * variable.particle_random_2)"
@@ -47,7 +48,7 @@ def run(ctx):
             "minecraft:emitter_rate_instant": {"num_particles": f"variable.count > 0 ? variable.count : {count}"},
             "minecraft:emitter_lifetime_once": {"active_time": 0.05},
             "minecraft:emitter_shape_sphere": {"radius": "0.12 * variable.size", "direction": aim},
-            "minecraft:particle_initial_speed": f"variable.range * {speed} * (0.75 + 0.35 * variable.particle_random_1)",
+            "minecraft:particle_initial_speed": [f"({way}) * variable.range * {speed} * (0.75 + 0.35 * variable.particle_random_1) + variable.push.{a}" for way, a in zip(aim, "xyz")],
             "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": "math.random(-90, 90)"},
             "minecraft:particle_lifetime_expression": {"max_lifetime": "0.5 + 0.25 * variable.particle_random_3"},
             "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, lift, 0], "linear_drag_coefficient": 2.1},

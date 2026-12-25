@@ -7,7 +7,8 @@ import { alive, around, effect, heal, hurt, push } from "../../core/combat.js";
 import { apply } from "../../core/effects.js";
 import { particle, sound } from "../../core/fx.js";
 import { clear, struck } from "../../core/ray.js";
-import { add, dist, dot, facing, len, mul, norm, sub } from "../../core/vec.js";
+import { now } from "../../core/time.js";
+import { add, clamp, dist, dot, facing, len, mul, norm, sub } from "../../core/vec.js";
 import { isAlly } from "../bond.js";
 import { SIT, flies, isDragon, stageOf } from "./data.js";
 
@@ -25,6 +26,19 @@ export const middleOf = entity => {
   return center;
 };
 
+/**
+ * Wo man das Maul beim Speien sieht: tiefer als oben, denn der Hals streckt sich dabei – und im Flug neigt sich der Rumpf mit (sechs Zehntel des Steigwinkels,
+ * wie im Aussehen: animation „lean“). Nachgerechnet am Modell. `v`: seine Fahrt in Blöcken je Tick.
+ */
+function snoutOf(state, v) {
+  const { dragon } = state, { scale } = stageOf(state), ahead = facing(dragon.getRotation().y), at = dragon.location;
+  if (!flies(state)) return add(at, { x: ahead.x * 2.8 * scale, y: scale, z: ahead.z * 2.8 * scale });
+  const wanted = clamp(Math.atan2(v.y, Math.max(Math.hypot(v.x, v.z), 0.08)), -1.08, 0.87) * 0.6;
+  state.tilt = state.tilt === undefined ? wanted : state.tilt + (wanted - state.tilt) * 0.28;
+  const c = Math.cos(state.tilt), s = Math.sin(state.tilt), far = (2.7 * c + 0.2 * s) * scale;
+  return add(at, { x: ahead.x * far, y: (1.06 + 2.7 * s - 0.2 * c) * scale, z: ahead.z * far });
+}
+
 /** Beginnt den Odem in Richtung `direction` (Länge 1). `rider`: Er folgt dem Blick des Reiters. */
 export function startBreath(state, direction) {
   const stage = stageOf(state);
@@ -32,6 +46,8 @@ export function startBreath(state, direction) {
   state.breath = BREATH_TICKS;
   state.cooldown = BREATH_TICKS + (state.order ? 20 : 60);                  // im Kriegsflug holt er schneller wieder Luft
   state.aim = direction;
+  state.tilt = undefined;
+  state.frost = undefined;
   const { dragon } = state;
   dragon.setProperty("kingdomsatwar:breath", true);
   play(dragon, flies(state) ? "breath_air" : "breath", { stop: "!query.property('kingdomsatwar:breath')", blend: 0.35, quiet: true });
@@ -44,9 +60,12 @@ export function stopBreath(state) {
   if (state.dragon.isValid) state.dragon.setProperty("kingdomsatwar:breath", false);
 }
 
-/** Der Strahl trifft, was der Reiter ansieht – vom Maul aus gerechnet, nicht aus seinen Augen. */
-function riderAim(rider, mouth, range) {
-  const eye = rider.getHeadLocation(), look = rider.getViewDirection(), far = range + 5;
+/** So viele Ticks hinkt auf den Geräten her, was sich bewegt: Das Spiel gleitet dort sanft von Stelle zu Stelle, Teilchen dagegen erscheinen sofort. */
+const LAG = 3;
+/** Der Strahl trifft, was der Reiter ansieht – vom Maul aus gerechnet, nicht aus seinen Augen; und so, wie er es sah: In voller Fahrt ist der Server schon
+ *  ein paar Blöcke weiter, als sein Bildschirm zeigt. */
+function riderAim(rider, mouth, range, v) {
+  const eye = sub(rider.getHeadLocation(), mul(v, LAG)), look = rider.getViewDirection(), far = range + 5;
   const way = sub(struck(rider.dimension, add(eye, mul(look, 2)), look, far)?.point ?? add(eye, mul(look, far)), mouth);
   return dot(norm(way), look) > 0.3 ? norm(way) : look;                      // (was hinter dem Maul liegt, zählt nicht)
 }
@@ -54,20 +73,29 @@ function riderAim(rider, mouth, range) {
 /** Einen Tick lang speien; `rider`: der Spieler im Sattel. */
 export function tickBreath(state, rider, foe) {
   if (state.cooldown > 0) state.cooldown--;
+  // Er schlug zu, als der Drache noch Luft holte: Das gilt, sobald er wieder kann
+  if (rider && !state.cooldown && now() < (state.eager ?? 0)) startBreath(state, rider.getViewDirection());
   if (state.breath <= 0) return;
   const { dragon } = state, mouth = mouthOf(state);
   const left = state.breath--;
   if (left <= 1) return stopBreath(state);
   if (left % 2) return;
   const range = stageOf(state).range;
-  const aim = rider ? riderAim(rider, mouth, range) : foe?.isValid ? norm(sub(foe.getHeadLocation(), mouth)) : state.aim ?? dragon.getViewDirection();
-  blow(dragon.dimension, state.element, mouth, aim, range, stageOf(state).scale);
+  const v = dragon.getVelocity();
+  const aim = rider ? riderAim(rider, mouth, range, v) : foe?.isValid ? norm(sub(foe.getHeadLocation(), mouth)) : state.aim ?? dragon.getViewDirection();
+  blow(state, aim, range, v);
   if (left % 4 === 0) strike(state, mouth, aim, range, left);
 }
 
-/** Der Strahl: ein Ruf je zwei Ticks, die Teilchen fliegen selbst weiter. */
-function blow(dimension, element, mouth, aim, range, scale) {
-  particle(dimension, `kingdomsatwar:odem_${element}`, mouth, { "variable.aim": aim, "variable.range": range, "variable.size": 0.55 + scale * 0.45, "variable.count": 0 });
+/** Womit seine Fahrt in den Strahl eingeht: Die Teilchen bremst die Luft (2,1 je Sekunde), den Drachen nicht – am Ende ihres Lebens (gut 0,6 Sekunden) sollen sie
+ *  so weit vor dem Maul sein, als stünde er. */
+const CARRY = 1.8 * 20;
+/** Der Strahl: ein Ruf je zwei Ticks, die Teilchen fliegen selbst weiter. In voller Fahrt nehmen sie den Schwung des Drachen mit – sonst flöge er samt Reiter
+ *  durch seine eigenen Flammen. Geteilt durch das Maß ihrer Geschwindigkeit steht er im Ziel selbst: So bleibt der Strahl so schmal wie im Stehen. */
+function blow(state, aim, range, v) {
+  const { scale } = stageOf(state);
+  particle(state.dragon.dimension, `kingdomsatwar:odem_${state.element}`, sub(snoutOf(state, v), mul(v, LAG)),
+    { "variable.aim": aim, "variable.range": range, "variable.size": 0.55 + scale * 0.45, "variable.count": 0, "variable.push": mul(v, CARRY) });
 }
 
 function reachable(dimension, mouth, target) {
@@ -95,7 +123,7 @@ function strike(state, mouth, aim, range, left) {
     if (target.typeId === "minecraft:player" && !world.gameRules.pvp) continue;
     hurt(target, damage, dragon);
     if (!alive(target)) continue;
-    affect(element, target, dragon, damage);
+    affect(state, target, damage);
     if (element === "lightning" && !struck && left % 12 === 0) {
       struck = true;
       bolt(dimension, target);
@@ -104,13 +132,19 @@ function strike(state, mouth, aim, range, left) {
   }
 }
 
-function affect(element, target, dragon, damage) {
+/** So viele Treffer eines Odems, und ein Gegner ist durchgefroren. */
+const FROZEN = 4;
+function affect(state, target, damage) {
+  const { element, dragon } = state;
   switch (element) {
     case "fire":
       target.setOnFire(5, true);
       break;
     case "ice":
       effect(target, "slowness", 80, 2);
+      state.frost ??= new Map();
+      state.frost.set(target.id, (state.frost.get(target.id) ?? 0) + 1);
+      if (state.frost.get(target.id) >= FROZEN) apply(target, "chilled", 80);     // erstarrt: Raureif, und der Frost zehrt an ihm
       break;
     case "lightning":
       apply(target, "glowing", 100);

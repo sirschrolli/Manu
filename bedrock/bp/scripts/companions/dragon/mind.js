@@ -10,6 +10,7 @@ import { isAlly, isFoe, mayFight, presentOwner } from "../bond.js";
 import { forgetFlight, groundAt, onFloor, seldom, settle, steer } from "../wings.js";
 import { ROAM, SIT, FOLLOW, flies, keepDistance, maxTurn, ridden, setLage, stageOf, toOrders } from "./data.js";
 import { middleOf, mouthOf, startBreath } from "./breath.js";
+import { leaveLand, takeLand } from "./errand.js";
 import { IDLE_TICKS, RETREAT_HEALTH, canWar, nearestEnemy, retreat } from "./war.js";
 
 const voice = (state, name, volume = 1) => sound(state.dragon.dimension, `kaw.entity.${name}`, state.dragon.location, { volume: volume + stageOf(state).scale, pitch: stageOf(state).pitch + rand(-0.05, 0.05) });
@@ -78,13 +79,19 @@ function bite(state, foe) {
   if (fight.bite > 0) fight.bite--;
   if (fight.bite > 0 || state.breath > 0 || !canBite(state, foe) || !sees(state, foe)) return false;
   fight.bite = 20;
-  showBite(state);
+  showBite(state, foe);
   hurt(foe, stageOf(state).attack, state.dragon);
   return true;
 }
-export function showBite(state) {
+/** Wohin er schnappt: tief hinab, hinab, geradeaus, hinauf, hoch hinauf (tools/kaw/entity_looks.py gibt dazu, was Hals, Kopf und Brust anders machen). */
+const AIMED = ["bite_deep", "bite_down", undefined, "bite_up", "bite_high"];
+/** Der Kopf schnellt dorthin, wo der Gegner ist: hinab zu kleinen, hinauf zu fliegenden. */
+export function showBite(state, foe) {
   play(state.dragon, flies(state) ? "bite_air" : "bite", { quiet: true });
   voice(state, "dragon.bite", 0.4);
+  if (!foe?.isValid) return;
+  const aim = AIMED[2 + Math.round(clamp((middleOf(foe).y - mouthOf(state).y) / (1.5 * stageOf(state).scale), -1, 1) * 2)];
+  if (aim) play(state.dragon, aim, { quiet: true });
 }
 
 /** Der Odem, wenn das Ziel in Reichweite und vor dem Maul ist. */
@@ -121,12 +128,22 @@ function climb(state, foe) {
   Object.assign(state.fight, { circling: true, ticks: 0, orbit: angle(state.dragon.location, foe.location) });
 }
 
+/** Steht ihm einer unter dem Hals, weicht er ein, zwei Schritte zurück, bis er ihn wieder vor dem Maul hat – aber nie über eine Kante. */
+function stepBack(state, foe) {
+  const { dragon } = state, { scale } = stageOf(state), at = dragon.location;
+  if (flat(at, foe.location) >= 3 * scale - 0.6 || Math.abs(foe.location.y - at.y) > 2 * scale || !dragon.isOnGround) return;
+  const ahead = facing(dragon.getRotation().y), behind = { x: at.x - ahead.x * (1.1 * scale + 0.6), y: at.y, z: at.z - ahead.z * (1.1 * scale + 0.6) };
+  if (Math.abs(groundAt(dragon.dimension, behind) - at.y) > 1.2) return;
+  dragon.applyImpulse({ x: -ahead.x * 0.11, y: 0, z: -ahead.z * 0.11 });
+}
+
 function fight(state) {
   const { foe, dragon } = state, stage = stageOf(state);
   state.fight.age = (state.fight.age ?? 0) + 1;
   if (!flies(state)) {
     // hinlaufen und beißen macht das Verhalten selbst; hier: Odem, und in die Luft, wenn es am Boden nicht geht
     breathe(state, foe);
+    if (state.fight.age % 2 === 0) stepBack(state, foe);
     if (state.fight.age % 5) return;
     const at = dragon.location, far = dist(at, foe.location), reach = 3 * stage.scale + foe.getAABB().extent.x + 0.9;
     const moved = state.fight.at ? dist(state.fight.at, at) : 1;
@@ -243,6 +260,7 @@ function warOrders(state) {
   const health = dragon.getComponent("minecraft:health");
   if (!canWar(state) || order.left <= 0) return recall(state);
   order.left -= 10;
+  takeLand(state);
   if (health.currentValue < health.effectiveMax * RETREAT_HEALTH) {
     recall(state);
     roar(state);
@@ -264,6 +282,7 @@ function warOrders(state) {
 export function recall(state) {
   state.order = undefined;
   state.foe = undefined;
+  leaveLand(state.id);
 }
 
 // ------------------------------------------------------------------------------------------- Der Takt
@@ -283,20 +302,27 @@ export function act(state) {
   if (!flies(state)) return;
   const owner = state.saved.mode === FOLLOW ? seldom(state, "owner", 10, () => presentOwner(state.dragon)) : undefined;
   if (state.saved.mode === ROAM) roam(state);
-  else if (owner?.isValid && flat(owner.location, state.dragon.location) < 96) follow(state, owner);
-  else settle(state.dragon, state);
+  else if (!owner?.isValid) settle(state.dragon, state);
+  // Weiter fort als vier Chunks von jedem Spieler steht für Wesen die Zeit still: Dort bliebe er in der Luft stehen, bis ihn jemand holt
+  else if (flat(owner.location, state.dragon.location) > 44) {
+    if (state.flight % 10 === 0) comeAlong(state, owner);
+  } else follow(state, owner);
 }
 
 /** Alle zehn Ticks: was als Nächstes zu tun ist. */
 export function think(state) {
   const { dragon, saved } = state, stage = stageOf(state);
   if (state.order) return warOrders(state);
+  leaveLand(state.id);
   if (state.foe || ridden(state)) return;
   if ((state.roar -= 10) <= 0) {
     state.roar = rand(600, 1800);
     if (saved.stage >= 3 && chance(1 / 3)) roar(state);
   }
-  if (flies(state)) return;
+  if (flies(state)) {                                                        // auch im Flug an der Seite seines Herrn hält er Wache
+    const owner = saved.mode === FOLLOW ? presentOwner(dragon) : undefined;
+    return void (owner && guard(state, owner));
+  }
   if (saved.mode === ROAM) {
     if (stage.fly && chance(1 / 40)) {
       takeOff(state);
@@ -327,11 +353,19 @@ function comeAlong(state, owner) {
   if (high) takeOff(state);
 }
 
-/** Wache: Ungeheuer, die seinem Herrn oder ihm zu nahe kommen, stellt er, bevor sie zuschlagen. */
+/** So nah am Herrn ist jedes Ungeheuer eine Gefahr; so weit reicht die Wache für eines, das es auf ihn abgesehen hat. */
+const CLOSE = 10, WATCH = 20;
+/** Hat es jemand auf ihn abgesehen? Wen ein Ungeheuer jagt, verrät das Spiel nicht – aber es schaut ihn an, und zwischen ihnen ist nichts. */
+function stalks(foe, victim) {
+  const way = sub(victim.getHeadLocation(), foe.getHeadLocation());
+  return dot(foe.getViewDirection(), norm(way)) > 0.94 && clear(foe.dimension, foe.getHeadLocation(), victim.getHeadLocation());
+}
+/** Wache: Ungeheuer, die seinem Herrn oder ihm zu nahe kommen, stellt er, bevor sie zuschlagen – auch Schützen, die von fern auf einen von beiden zielen. */
 function guard(state, owner) {
-  const near = dist(owner.location, state.dragon.location) < 24;
-  if (!near) return;
-  const threat = owner.dimension.getEntities({ location: owner.location, maxDistance: 10, families: ["monster"], closest: 4 }).find(e => isFoe(e) && !isAlly(state.dragon, e) && alive(e) && sees(state, e));
+  const { dragon } = state;
+  if (dist(owner.location, dragon.location) >= 24) return;
+  const threat = owner.dimension.getEntities({ location: owner.location, maxDistance: WATCH, families: ["monster"], closest: 8 })
+    .find(e => isFoe(e) && !isAlly(dragon, e) && alive(e) && (dist(e.location, owner.location) < CLOSE ? sees(state, e) : stalks(e, owner) || stalks(e, dragon)));
   if (threat) prey(state, threat);
 }
 /** Macht ein Wesen für kurze Zeit zur Beute: Das Verhalten am Boden greift alles mit diesem Zeichen an. */

@@ -23,12 +23,16 @@ import { forgetFlight } from "../wings.js";
 import { startBreath, stopBreath, tickBreath } from "./breath.js";
 import { ARMOR, DRAGONS, FOLLOW, ROAM, SIT, allStates, dropState, flies, isDragon, keep, ridden, setLage, stageOf, stateOf, toOrders } from "./data.js";
 import { onHatch, sparks } from "./egg.js";
+import { leaveLand } from "./errand.js";
 import { act, face, roar, showBite, think } from "./mind.js";
 import { isEnemy } from "./war.js";
 import "./compass.js";
 import "./scales.js";
 
 const say = (state, name, volume = 1) => sound(state.dragon.dimension, `kaw.entity.${name}`, state.dragon.location, { volume, pitch: stageOf(state).pitch + rand(-0.05, 0.05) });
+/** Ruf, Schmerz und Tod in der Stimme seines Elements und nach dem Alter gestimmt: Der Schlüpfling zirpt noch, der Älteste grollt tief. (Das Spiel selbst kennt nur
+ *  eine Stimmlage je Art; darum schweigt es bei den eigenen Drachen – tools/kaw/voices.py.) */
+export const speak = (state, name) => say(state, name === "ambient" && state.saved.stage <= 2 ? "dragon.baby_ambient" : `${state.element}_dragon.${name}`, name === "death" ? 3 : 0.8 + stageOf(state).scale);
 
 // ------------------------------------------------------------------------------------------- Wachsen
 /** Setzt die Wachstumsstufe: Größe, Leben, Biss, Sattelplatz. `full`: danach ist er bei voller Gesundheit. */
@@ -228,12 +232,20 @@ afterDamage("Drache", hit => {
   const { target, attacker } = hit;
   if (isDragon(target)) {
     const state = stateOf(target), { armor } = state.saved, plate = ARMOR[armor?.id];
+    if (alive(target) && now() - (state.cried ?? -10) >= 10) {
+      state.cried = now();
+      speak(state, "hurt");
+    }
     if (plate && !THROUGH.has(hit.cause) && !(plate.fireproof && ["fire", "lava", "magma"].includes(hit.cause))) {   // Treffer nutzen den Panzer ab
       armor.damage += Math.max(1, Math.floor(hit.amount / 4));
       if (armor.damage >= plate.durability) dropArmor(state, true);
       else state.dirty = true;
     }
-    if (attacker?.isValid) face(state, attacker);
+    if (attacker?.isValid) {
+      face(state, attacker);
+      // Wer einen angreift, hat auch die anderen Drachen seines Herrn gegen sich
+      for (const other of allStates()) if (other !== state && other.saved.owner !== undefined && other.saved.owner === state.saved.owner && !other.foe && other.dragon.isValid && dist(other.dragon.location, target.location) < 32) face(other, attacker);
+    }
   }
   if (!attacker?.isValid) return;
   // Wer den Herrn angreift oder mit wem er kämpft, der bekommt es mit seinen Drachen zu tun
@@ -244,9 +256,14 @@ afterDamage("Drache", hit => {
     }
   }
 });
-world.afterEvents.entityHitEntity.subscribe(({ damagingEntity }) => {
-  if (damagingEntity.isValid && isDragon(damagingEntity) && !flies(stateOf(damagingEntity))) showBite(stateOf(damagingEntity));
+/** Spieler -> wann er zuletzt mit der Hand jemanden traf */
+const struckAt = new Map();
+world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
+  if (!damagingEntity.isValid) return;
+  if (damagingEntity.typeId === "minecraft:player") struckAt.set(damagingEntity.id, now());
+  else if (isDragon(damagingEntity) && !flies(stateOf(damagingEntity))) showBite(stateOf(damagingEntity), hitEntity);
 });
+world.afterEvents.playerLeave.subscribe(({ playerId }) => struckAt.delete(playerId));
 // Wen sich das Verhalten selbst zum Ziel nimmt
 onTarget(DRAGONS, (dragon, foe) => face(stateOf(dragon), foe));
 
@@ -286,19 +303,28 @@ flyingMount(DRAGONS, {
   },
 });
 
+/** So lange (Ticks) gilt ein Schlag, der zu früh kam: Der Drache speit, sobald er wieder Luft hat. */
+const EAGER = 20;
 /** Der Reiter lässt ihn speien. */
 export function riderBreath(player) {
   const dragon = ridingOn(player);
   if (!dragon || !isDragon(dragon) || mountOf(dragon)?.rider.id !== player.id) return false;
-  return startBreath(stateOf(dragon), player.getViewDirection());
+  const state = stateOf(dragon);
+  if (startBreath(state, player.getViewDirection())) return true;
+  if (state.breath) return false;
+  if (state.cooldown <= EAGER) state.eager = now() + EAGER + 1;
+  else actionbar(player, "§7", t("kaw.begleiter.dragon.breathless", Math.ceil(state.cooldown / 20)));
+  return false;
 }
-/** Ein Schlag ins Leere – nicht nach einem Wesen und nicht nach einem Block in Reichweite. */
-function intoTheAir(player) {
-  if (lookedAt(player, 5)) return false;
-  return !player.getEntitiesFromViewDirection({ maxDistance: 5 }).some(({ entity }) => entity.id !== ridingOn(player)?.id && entity.id !== player.id);
-}
+/** Steht jemand so nah vor ihm, dass der Schlag auch ihm gelten kann? */
+const someoneNear = player => player.getEntitiesFromViewDirection({ maxDistance: 5 }).some(({ entity }) => entity.id !== ridingOn(player)?.id && entity.id !== player.id);
 world.afterEvents.playerSwingStart.subscribe(guard("Odem", ({ player, swingSource }) => {
-  if ((swingSource === "Attack" || swingSource === "None") && player.isValid && ridingOn(player) && isDragon(ridingOn(player)) && intoTheAir(player)) riderBreath(player);
+  if (swingSource !== "Attack" && swingSource !== "None" || !player.isValid) return;
+  const dragon = ridingOn(player), mount = isDragon(dragon) && mountOf(dragon);
+  if (!mount || !mount.air && lookedAt(player, 5)) return;                   // (am Boden gilt der Schlag vielleicht einem Block)
+  if (!someoneNear(player)) return void riderBreath(player);
+  // Trifft der Hieb niemanden – zwischen Klinge und Feind liegt der lange Hals –, speit der Drache
+  later(2, () => player.isValid && now() - (struckAt.get(player.id) ?? -10) > 3 && riderBreath(player), "Odem");
 }));
 world.afterEvents.itemUse.subscribe(guard("Odem mit dem Horn", ({ source, itemStack }) => {
   if (itemStack.typeId === "kingdomsatwar:dragon_horn" && source.typeId === "minecraft:player" && ridingOn(source)) riderBreath(source);
@@ -335,6 +361,10 @@ kind(DRAGONS, {
     if (!alive(dragon)) return;
     if (state.lage === undefined && !state.fresh) wake(dragon);
     state.age = (state.age ?? 0) + 10;
+    if ((state.call = (state.call ?? randInt(120, 320)) - 10) <= 0) {
+      state.call = randInt(240, 320);
+      if (!state.breath && !state.foe) speak(state, "ambient");
+    }
     grow(state, 10);
     if (state.age % 200 === 0 || state.dirty) {
       state.dirty = false;
@@ -344,6 +374,7 @@ kind(DRAGONS, {
   },
   die(dragon) {
     const state = stateOf(dragon);
+    speak(state, "death");
     // zusätzlich zur Beutetabelle: Schuppen, je älter, desto mehr – und der Panzer
     let left = state.saved.stage * 2 + randInt(0, 2);
     dragon.dimension.spawnItem(new ItemStack(`kingdomsatwar:${state.element}_dragon_scale`, left), dragon.location);
@@ -352,7 +383,10 @@ kind(DRAGONS, {
     if (state.saved.owner !== undefined) forget(state.saved.owner, dragon.id);
   },
 });
-world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => dropState(removedEntityId));
+world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => {
+  dropState(removedEntityId);
+  leaveLand(removedEntityId);
+});
 
 // Jeder Tick, aber nur für die, die gerade fliegen, kämpfen oder speien
 every(1, () => {

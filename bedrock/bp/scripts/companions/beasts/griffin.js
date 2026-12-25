@@ -13,7 +13,7 @@ import { chance, clamp, dist, facing, flat, len, norm, rand, randInt } from "../
 import { isFoe, isTame, mayFight, nameOf, note, ownerId, ownerName, owns } from "../bond.js";
 import { bird, birdOrder, land, perch, takeOff, wake } from "../birds.js";
 import { creatureOf, intruder } from "../creatures.js";
-import { touches } from "../inputs.js";
+import { keys, touches } from "../inputs.js";
 import { FOLLOW, isYoung, modeOf, pet, petOf } from "../pets.js";
 import { flyingMount, mountOf, mountUp, passengers, resume as resumeRide } from "../ride.js";
 import { onFight } from "../targets.js";
@@ -270,6 +270,9 @@ flyingMount(GRIFFIN, {
   },
   tick(griffin, rider, mount) {
     if (!mount.air) return;
+    // Ohne Eingabe trägt ihn die Luft nur langsam hinab, gut einen Block je Sekunde – so landet er auch von selbst
+    const key = keys(rider);
+    if (!key.jump && !key.sneak && Math.hypot(key.forward, key.strafe) < 0.1 && griffin.getVelocity().y > -0.055) griffin.applyImpulse({ x: 0, y: -0.012, z: 0 });
     diving(griffin, rider, mount);
     if (mount.flight % 20 === 0 && !mount.high && griffin.location.y - groundAt(griffin.dimension, griffin.location) >= 30) {
       mount.high = true;

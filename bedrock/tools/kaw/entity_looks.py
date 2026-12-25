@@ -1016,6 +1016,27 @@ class Look:
             if bones and self.add_animation(name + ("_air" if in_air else ""), bones, animation_length=seconds,
                                             **({"loop": "hold_on_last_frame"} if name in ("state_awakening", "state_slumber", "death") else {})):
                 self.gestures[name + ("_air" if in_air else "")] = rnd(seconds * 20, 0)
+        if tamed:
+            self.aimed_bites(neck)
+
+    def aimed_bites(self, neck):
+        """Der gezielte Biss (DragonEntityMotion.snapBite, „dip“): Der Export kennt nur den geradeaus. Was Hals, Kopf und Brust anders machen, wenn es hinab zu einem
+        kleinen Gegner geht oder hinauf zu einem fliegenden, spielt als eigene Geste daneben – ein Vielfaches des Bisses selbst, im Verhältnis der Zahlen aus Java."""
+        straight = self.files["anim"].get(f"animation.kaw.{self.name}.bite")
+        if not straight:
+            return
+        bones = straight["bones"]
+        curve = lambda bone: {t: v[0] for t, v in bones.get(bone, {}).get("rotation", {}).items()}  # noqa: E731
+        first = curve(neck[0])
+        most = max(first.values(), default=0) or 1
+        # (hinab nur gut halb so weit wie in Java: Dort fährt die Schnauze bis zu einem Dreiviertelblock tief in den Boden)
+        for name, down, up in (("bite_deep", 0.55, 0), ("bite_down", 0.3, 0), ("bite_up", 0, 0.5), ("bite_high", 0, 1)):
+            shares = {**{n: (0.55 * down - 0.5 * up) / 0.6 for n in neck}, "head": (0.3 * down - 0.2 * up) / -0.25, "body": (0.1 * down - 0.12 * up) / 0.05}
+            moves = {bone: {"rotation": {t: [rnd(x * share, 2), 0, 0] for t, x in curve(bone).items()}} for bone, share in shares.items() if curve(bone)}
+            if down:                                                                   # die Brust senkt sich
+                moves.setdefault("body", {})["position"] = {t: [0, rnd(-1.2 * down * max(0, x) / most, 2), 0] for t, x in first.items()}
+            if self.add_animation(name, moves, animation_length=straight["animation_length"]):
+                self.gestures[name] = rnd(straight["animation_length"] * 20, 0)
 
     def tame_dragon(self, neck, parts, beat):
         """Was die eigenen Drachen dazu brauchen: Schräglage in Kurven, steiler Sturzflug, die Gestalt der Jungen, der Schlag der Schwingen im Ohr."""
