@@ -1,8 +1,9 @@
 // Gegenprobe der Hüter: was neben ihren Künsten versprochen ist. Kunos Rappe flieht gesattelt und lässt sich zureiten, an der Böe des Gladiators und am Schildwall
 // des Raubritters prallen Pfeile ab, wer verschwindet, bleibt verschwunden, und Gift wirkt auf jeden außer der Schlange.
-import { BlockPermutation, system, world } from "@minecraft/server";
+import { BlockPermutation } from "@minecraft/server";
 import { flat } from "../core/vec.js";
 import { definitionOf } from "../boss/core/index.js";
+import { stage } from "./lib/boss.js";
 import { field } from "./lib/welten.js";
 import { probe } from "./lib/probe.js";
 
@@ -159,8 +160,8 @@ probe("gegenprobe_bannpfeil", async t => {
 // Was über den Block hinausragt: Das Tuch steht genau einmal auf dem Rabenbanner, zerrissen nach Kunos Fall, und geht mit dem Block – auch wenn ihn niemand abbaut
 probe("gegenprobe_zierrat", async t => {
   const { ok, wait, dimension } = t, at = { x: 3000, y: 220, z: 960 }, flags = () => dimension.getEntities({ type: "kingdomsatwar:raven_flag", location: at, maxDistance: 6 });
+  const place = await stage(dimension, { ...at, size: 14 });
   await t.player({ at: { x: 3006.5, y: 220, z: 960.5 } });
-  dimension.runCommand("fill 2998 219 958 3008 219 962 stone");
   const put = (name, states) => dimension.setBlockPermutation(at, BlockPermutation.resolve(`kingdomsatwar:${name}`, states));
   const state = () => flags().map(e => `${e.getProperty("kingdomsatwar:stage")} ${Math.round(e.getRotation().y)}`).join(", ");
   put("raven_banner", { "kaw:phase": "fallen", "minecraft:cardinal_direction": "west" });
@@ -172,8 +173,15 @@ probe("gegenprobe_zierrat", async t => {
   dimension.runCommand("setblock 3000 220 960 air");
   await wait(8);
   ok(!state(), `Banner fort: Tuch steht noch (${state()})`);
-  for (const way of ["north", "south", "west", "east"]) put("world_eater_trophy", { "minecraft:cardinal_direction": way });
+  const trophies = ["world_eater", "crypt_king", "rune_warden", "troll_father", "ghost_captain", "sand_pharaoh", "spider_queen", "mycelium_mother", "clockmaker"];
+  for (const name of trophies) for (const way of ["north", "south", "west", "east"]) put(`${name}_trophy`, { "minecraft:cardinal_direction": way });
   await wait(2);
-  ok(dimension.getBlock(at)?.typeId === "kingdomsatwar:world_eater_trophy", "Die Trophäe steht nicht");
-  dimension.runCommand("fill 2998 219 958 3008 220 962 air");
-}, { seconds: 20 });
+  ok(dimension.getBlock(at)?.typeId === "kingdomsatwar:clockmaker_trophy", "Die Trophäen stehen nicht");
+  put("raven_banner", { "kaw:phase": "fallen" });
+  await wait(25);
+  ok(flags().length === 1, `Banner neu gesetzt: ${flags().length} Tücher`);
+  dimension.getBlock(at).setType("minecraft:air");
+  await wait(8);
+  place.clean();
+  ok(!flags().length, "beim Aufräumen bleibt ein Tuch stehen");
+}, { seconds: 40 });

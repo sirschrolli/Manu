@@ -253,7 +253,7 @@ probe("bosse3_sordin_hoert", async ({ ok, equal, player, dimension, wait }) => {
     await wait(12);
     await does?.();
     await wait(24);
-    await act("stopMoving");
+    await act("stop");
     equal(boss.state, "sleep", `${what} weckt ihn`);
   };
   await sleeps("Stillstehen");
@@ -263,7 +263,7 @@ probe("bosse3_sordin_hoert", async ({ ok, equal, player, dimension, wait }) => {
   me.teleport(home, { rotation: { x: 0, y: 0 } });
   await act("move", 0, 1, 1);
   await wait(20);
-  await act("stopMoving");
+  await act("stop");
   ok(boss.state !== "sleep", "er hört Schritte nicht");
   boss.leave();
   dimension.setBlockType(spot, "minecraft:air");

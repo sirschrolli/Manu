@@ -235,10 +235,10 @@ def trophies(ctx):
         picture = np.array(Image.open(files[3]).convert("RGBA"))
         picture[..., 3] = np.where(picture[..., 3] > 0, 255, 0)
         made[trophy] = figure(model, scale, foot, at)
-        lift = (at[1] - span(made[trophy])[:, 1].min()) * (foot == 0)          # (die Spinne steht im Modell über dem Boden: Ihre Füße gehören auf den Sockel)
-        for c in made[trophy] if abs(lift) > 0.05 else ():
-            for corner in ("origin", "pivot"):
-                if corner in c:
+        if not foot:                                                           # (die Spinne steht im Modell über dem Boden: Ihre Füße gehören auf den Sockel)
+            lift = at[1] - span(made[trophy])[:, 1].min()
+            for c in made[trophy]:
+                for corner in {"origin", "pivot"} & c.keys():
                     c[corner][1] = rnd(c[corner][1] + lift)
         leaf.take(name, made[trophy], Image.fromarray(picture, "RGBA"), picture.shape[1] / model["description"]["texture_width"], coarse)
     texture = ctx.terrain_texture("trophy_figures", put(ctx, "textures/kaw/block/trophy_figures", leaf.lay()))
