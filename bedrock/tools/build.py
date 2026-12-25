@@ -4,12 +4,14 @@ ZIEL/bp ist danach das Verhaltenspaket, ZIEL/rp das Ressourcenpaket. Die Umwandl
 Mit --grund liegt ein fertig gebautes Paket darunter: „--grund G --nur keiner“ legt nur das von Hand Geschriebene (Scripts, Texte) darüber
 und braucht dafür Sekunden."""
 import argparse
+import fcntl
 import importlib
 import re
 import json
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -58,6 +60,24 @@ def link_scripts(scripts: Path) -> None:
         print(f"Probe {name} lädt nicht: {why}")
 
 
+def turn(most: int = 2):
+    """Ein Bau füllt einen Rechenkern ganz: Mehr als zwei zugleich (mehrere Arbeitsbäume auf einem Rechner) bremsen sich nur aus. Wartet, bis einer der Plätze frei ist, und
+    hält ihn bis zum Ende des Programms."""
+    told = False
+    while True:
+        for i in range(most):
+            f = open(Path(tempfile.gettempdir()) / f"kaw-bau-{i}.lock", "w")
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return f
+            except OSError:
+                f.close()
+        if not told:
+            print("wartet, bis ein anderer Bau fertig ist …", flush=True)
+            told = True
+        time.sleep(1)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("ziel")
@@ -68,6 +88,7 @@ def main():
     p.add_argument("--grund")
     p.add_argument("--schau", action="store_true", help="mit Schaukasten (nur für eine Probefassung zum Anschauen)")
     a = p.parse_args()
+    place = turn()  # noqa: F841 – offen halten, sonst ist der Platz wieder frei
     out = Path(a.ziel).resolve()
     for name in ("bp", "rp"):
         if (out / name).exists():
