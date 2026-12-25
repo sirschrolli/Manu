@@ -1,6 +1,6 @@
 // Was die Bosse der Welten gemeinsam brauchen: Himmelswacht je Boss, Einschlag, Ruck zum Boss, Diener auf den Gegner hetzen, Schwellen des Lebens.
 import { MolangVariableMap, system } from "@minecraft/server";
-import { AFFLICT, fx, give, groundY, middle, unit } from "../core/index.js";
+import { AFFLICT, fx, give, groundY, middle, toGround, unit } from "../core/index.js";
 import { alive } from "../../core/combat.js";
 import { dist, flat } from "../../core/vec.js";
 
@@ -21,7 +21,7 @@ export const SKY = {
   mystik: { tier: 2, color: 0xff5ab4, sprite: "star", rider: all(curse("blindness", 50), (e, boss) => fx.burst(boss.dimension, "smoke", middle(e), { n: 20, radius: 0.6, speed: 1 })) },
   forge: { tier: 2, color: 0xff8a2a, sprite: "flame", rider: all(e => AFFLICT.burn(e, 4), reel(0.9)) },
   star: { tier: 2, color: 0xbfd0ff, sprite: "star", rider: all(curse("glowing", 160), reel(0.8)) },
-  glitch: { tier: 2, color: 0x20e8ff, sprite: "pixel" },
+  glitch: { tier: 2, color: 0x20e8ff, sprite: "pixel", rider: toGround, says: "message.kingdomsatwar.sky_ward.no_fly" },      // „Fliegen ist auf diesem Server nicht erlaubt.“
   void: { tier: 2, color: 0xb45aff, sprite: "void", rider: curse("wither", 100, 1) },
   maw: { tier: 3, color: 0xff3a5a, sprite: "shadow", rider: reel(1.3) },
   creator: { tier: 3, color: 0xffd24a, sprite: "star", rider: all(curse("weakness", 160, 1), curse("glowing", 160)) },

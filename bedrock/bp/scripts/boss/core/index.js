@@ -7,7 +7,7 @@ export { withArea, work } from "./area.js";
 export { defineBoss, summonBoss, transform, bossOf, allBosses, definitionOf } from "./define.js";
 export { Boss, uproar } from "./boss.js";
 export { Fury, afflict, impact, JUMP } from "./fury.js";
-export { SkyWard, skyOf, RIDERS, steer } from "./sky.js";
+export { SkyWard, skyOf, RIDERS, steer, toGround } from "./sky.js";
 export { hazards } from "./hazards.js";
 export { KINDS, defineShot, shoot, aim, lob, clearShots, shotsOf } from "./shots.js";
 export { leave, clearItem } from "./keep.js";

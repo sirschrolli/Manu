@@ -256,6 +256,12 @@ const rollback = art("rollback", 7, 76, {
     if (i === 50) {
       boss.say("rollback", 3, 1);
       const back = run.marks.filter(({ e, at }) => boss.foes.is(e) && flat(e.location, at) < 48 && e.dimension.id === dimension.id);
+      // Steht er auf einer der Marken, springt er vorher zur Seite – sonst risse es jemanden mitten in seinen Bauch
+      const under = back.find(({ at }) => flat(at, boss.pos) < 5);
+      if (under) {
+        const d = toward(under.at, boss.pos, boss.forward);
+        hop(boss, boss.inside({ x: under.at.x + d.x * 6.5, y: boss.pos.y, z: under.at.z + d.z * 6.5 }, boss.reach - 3));
+      }
       for (const { e, at, look } of back) {
         pixels(dimension, { ...e.location, y: e.location.y + 1 }, 20, 0.6);
         e.teleport(at, { rotation: e.getRotation?.() ?? look });
@@ -270,7 +276,7 @@ const rollback = art("rollback", 7, 76, {
     if (i === 52) boss.say("windup", 2, 1.2);
     if (i > 50 && i < 60) {
       boss.turnTo(run.lunge, 30);
-      if (flat(run.lunge, boss.pos) > 2.4) boss.walk(0.75);
+      if (flat(run.lunge, boss.pos) > 3.4) boss.walk(0.75);
       else boss.stop();
       if (i % 3 === 0) ghost(boss, 8);
     } else boss.stop();

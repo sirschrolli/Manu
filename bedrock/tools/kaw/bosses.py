@@ -11,6 +11,7 @@ bosse.json; mehrere Namen in einem Schlüssel bekommen denselben Eintrag). Darau
 - die Bossleisten (bossbars.py), die Teilchen (bossart.py) und die Kampfwelten (arenas.py)."""
 import json
 import math
+import re
 from pathlib import Path
 
 from .rig import rnd
@@ -152,18 +153,21 @@ class Boss:
             if kind == "look":
                 for bone in clip.get("bones", {}).values():
                     if isinstance(bone.get("rotation"), list):
-                        bone["rotation"] = [x.replace("query.target_y_rotation", "(query.target_y_rotation + variable.hals)") if isinstance(x, str) else x for x in bone["rotation"]]
+                        bone["rotation"] = [x.replace("query.target_y_rotation", "(query.target_y_rotation + variable.hals)") if isinstance(x, str) and "variable.hals" not in x else x for x in bone["rotation"]]
             elif kind not in STEADY and not kind.startswith(("mood_", "state_")) and kind != "death" and not clip.get("anim_time_update") and clip.get("loop") is not True:
                 clip["anim_time_update"] = "query.anim_time + query.delta_time * query.property('kingdomsatwar:tempo')"
 
+        if self.name.endswith("_dragon_boss"):
+            self.sway(data["animations"])
         for part, bones in self.entry.get("parts", {}).items():
             data["animations"][f"animation.kaw.{self.name}.off_{part}"] = {"loop": True, "bones": {bone: {"scale": 0} for bone in bones}}
 
     def face(self, data):
         description = data["minecraft:client_entity"]["description"]
         scripts = description.setdefault("scripts", {})
+        stepped = self.turns(description)
         if "variable.hals = 0;" in scripts.get("initialize", []):
-            return False                           # (schon geschehen: Der Bau setzt auf ein fertiges Paket auf)
+            return stepped                         # (schon geschehen: Der Bau setzt auf ein fertiges Paket auf)
         if "parts" in self.entry:
             off = lambda i: f"math.mod(math.floor(query.property('kingdomsatwar:off') / {2 ** i}), 2)"
             description["render_controllers"] = [{name: f"({when}) && !{off(0)}" for name, when in (c if isinstance(c, dict) else {c: "1"}).items()} for c in description["render_controllers"]]
@@ -172,6 +176,59 @@ class Boss:
                 scripts.setdefault("animate", []).append({f"off_{part}": off(i)})
         scripts.setdefault("initialize", []).append("variable.hals = 0;")
         scripts.setdefault("pre_animation", []).append("variable.hals = variable.hals + (query.property('kingdomsatwar:neck') - variable.hals) * math.min(1, query.delta_time * 6);")
+
+    def sway(self, clips):
+        """Der Schwanz schwingt nach: Dreht sich der Körper, bleibt er zurück, und hält er an, schwingt er darüber hinaus (DragonRig in Java: je Glied eine Feder;
+        hier zwei, `ansatz` und die weichere `spitze`, dazwischen gemischt)."""
+        known = {b for clip in clips.values() if isinstance(clip, dict) for b in clip.get("bones", {})}
+        row = lambda kind: sorted((b for b in known if re.fullmatch(kind + r"\d+", b)), key=lambda b: int(b[4:]))  # noqa: E731
+        tails, necks = row("tail"), row("neck")
+        share, last = min(1, 5 / max(1, len(tails))), max(1, len(tails) - 1)
+        clips[f"animation.kaw.{self.name}.schwung"] = {"loop": True, "bones": {
+            bone: {"rotation": [0, f"{rnd(share * (1 - i / last), 3)} * variable.ansatz + {rnd(share * i / last, 3)} * variable.spitze", 0]} for i, bone in enumerate(tails)}}
+        # Bei einem Treffer zuckt er (DragonRig.flinch): Kopf und Hals fahren hoch und zur Seite, das Maul geht auf, der Leib gibt nach
+        flinch = {"head": {"rotation": ["-4.4 * variable.zuck", "6.5 * variable.quer", 0]}, "jaw": {"rotation": ["10 * variable.zuck", 0, 0]},
+                  "body": {"rotation": [0, 0, "3.3 * variable.quer"], "position": [0, "-0.45 * variable.zuck", 0]},
+                  **{bone: {"rotation": [f"{rnd(-3.7 * (i + 1) / len(necks), 2)} * variable.zuck", "2.4 * variable.quer", 0]} for i, bone in enumerate(necks)}}
+        clips[f"animation.kaw.{self.name}.schwung"]["bones"].update({bone: value for bone, value in flinch.items() if bone in known})
+
+    #: Was `turns` am Gerät je Bild ausrechnet; jeder Bau schreibt es frisch, auch auf ein fertiges Paket
+    OWN = ("takt", "schwenk", "sah", "treffer", "leben", "still", "seite", "zuck", "zuck_v", "quer", "ansatz", "ansatz_v", "spitze", "spitze_v")
+
+    def turns(self, description) -> bool:
+        """Was die Drehung des Körpers bewegt: `schwenk` ist ihr Tempo (Grad je Sekunde, geglättet). Dreht sich ein Drache auf der Stelle, treten seine Beine mit,
+        statt dass er sich dreht wie auf einer Scheibe (updateWalkAnimation in Java), und der Schwanz schwingt nach (`sway`). Und was ein Treffer bewegt: `zuck`
+        schlägt aus, sobald er Leben verliert (DragonRig.flinch in Java) – bei Schlägen in dichter Folge nur noch ein Drittel, denn ein ganzes Heer trifft ständig."""
+        scripts = description.setdefault("scripts", {})
+        mine = tuple(f"variable.{x} = " for x in self.OWN)
+        lines = [line for line in scripts.get("pre_animation", []) if not line.startswith(mine)]
+        at = next((i for i, line in enumerate(lines) if line.startswith("variable.gang = ")), None)
+        if at is None or not self.name.endswith("_dragon_boss"):
+            return False
+        if "variable.schwenk" not in lines[at]:
+            lines[at] = lines[at].replace("query.modified_move_speed > 0.03", "(query.modified_move_speed > 0.03 || math.abs(variable.schwenk) > 25)")
+        spring = lambda x, k, c, lag, kick: [  # noqa: E731
+            f"variable.{x}_v = variable.{x}_v + ({k} * ({-lag} * variable.schwenk - variable.{x}) - {c} * variable.{x}_v) * variable.takt + {kick} * variable.treffer * variable.seite;",
+            f"variable.{x} = math.clamp(variable.{x} + variable.{x}_v * variable.takt, -24, 24);"]
+        scripts["pre_animation"] = lines[:at] + [
+            "variable.takt = math.clamp(query.delta_time, 0.001, 0.05);",
+            "variable.schwenk = variable.schwenk + (math.min_angle(query.body_y_rotation - variable.sah) / variable.takt - variable.schwenk) * math.min(1, variable.takt * 12);",
+            "variable.sah = query.body_y_rotation;",
+            "variable.treffer = query.health < variable.leben && variable.still > 0.4 ? (variable.still < 0.65 ? 0.35 : 1) : 0;",
+            "variable.leben = query.health;",
+            "variable.still = variable.treffer > 0 ? 0 : variable.still + query.delta_time;",
+            "variable.seite = variable.treffer > 0 ? (math.random(0, 1) < 0.5 ? -1 : 1) : variable.seite;",
+            "variable.zuck_v = variable.zuck_v + 21.8 * variable.treffer - (130 * variable.zuck + 12.5 * variable.zuck_v) * variable.takt;",
+            "variable.zuck = variable.zuck + variable.zuck_v * variable.takt;",
+            "variable.quer = variable.zuck * variable.seite;",
+            *spring("ansatz", 45, 6, 0.11, 12), *spring("spitze", 18, 3.5, 0.2, 30)] + lines[at:]
+        start = {"sah": "query.body_y_rotation", "still": "9", "seite": "1"}
+        scripts["initialize"] = [line for line in scripts.get("initialize", []) if not line.startswith(mine)] + [
+            f"variable.{x} = {start.get(x, 0)};" for x in self.OWN if x not in ("takt", "treffer", "quer")]
+        description.setdefault("animations", {})["schwung"] = f"animation.kaw.{self.name}.schwung"
+        if "schwung" not in scripts.setdefault("animate", []):
+            scripts["animate"].append("schwung")
+        return True
 
     def build(self) -> bool:
         if not self.v or not self.change("bp", f"entities/{self.name}.json", self.mind):
@@ -182,6 +239,51 @@ class Boss:
         if self.change("rp", f"animations/{self.name}.animation.json", self.moves):
             self.change("rp", f"entity/{self.name}.entity.json", self.face)
         return True
+
+
+#: Der Schein, der bei einem Treffer über einen Boss läuft (warmes Rot wie in Java, nur heller), wie stark er beginnt und wie schnell er vergeht (je Sekunde)
+BLOW, STRONG, FADE = (1.0, 0.45, 0.35), 0.42, 3.5
+
+
+def blows(ctx, names):
+    """Treffer. Das Rot des Spiels liegt unter ständigen Schlägen ununterbrochen auf dem Boss, und zwar auf jeder Schicht, auch auf dem Leuchten: Im Film vom 24.12.
+    ist Anni sekundenlang eine rote Wand. Darum läuft bei einem Treffer, der wirklich Leben kostet, ein kurzer warmer Schein über ihn, höchstens zweimal in der Sekunde;
+    dazwischen behält er seine Farben. Die sieben Drachen bekommen gar keinen, sie zucken (`turns`) – beides wie in Java („ein ganzes Heer trifft ständig“).
+    Dieser Schritt kommt zuletzt: Schrolli und das Schimmern (welten.py) schreiben eigene Überlagerungen, von beiden gilt die stärkere."""
+    light = dict(zip("rgb", map(str, BLOW)))
+
+    def color(data):
+        for name, control in data["render_controllers"].items():
+            bare = not control.get("ignore_lighting")
+            whole = name.split(".")[3] == name.split(".")[-1]
+            control["is_hurt_color"] = {"r": 1.0, "g": 0.45, "b": 0.35, "a": 0.0}
+            if name.split(".")[3].endswith("_dragon_boss") or not (bare or whole):
+                continue
+            own = control.get("overlay_color")
+            if not own or "variable.puls" in str(own):
+                control["overlay_color"] = {**light, "a": "variable.puls"}
+            else:
+                a = f"({own['a']})"
+                control["overlay_color"] = {**{c: f"{a} >= variable.puls ? ({own[c]}) : {light[c]}" for c in "rgb"}, "a": f"math.max({a}, variable.puls)"}
+
+    def beat(data):
+        scripts = data["minecraft:client_entity"]["description"].setdefault("scripts", {})
+        mine = ("variable.schein = ", "variable.puls = ", "variable.leben = ")
+        for key, lines in (("initialize", ["variable.schein = 9;", "variable.puls = 0;", "variable.leben = 0;"]),
+                           ("pre_animation", ["variable.schein = query.health < variable.leben && variable.schein > 0.4 ? 0 : variable.schein + query.delta_time;",
+                                              "variable.leben = query.health;", f"variable.puls = {STRONG} * math.pow(math.clamp(1 - {FADE} * variable.schein, 0, 1), 2);"])):
+            scripts[key] = [line for line in scripts.get(key, []) if not line.startswith(mine)] + lines
+
+    for name in names:
+        for path, change in ((f"render_controllers/{name}.render_controllers.json", color), (f"entity/{name}.entity.json", beat)):
+            file = ctx.rp / path
+            if not file.is_file() or change is beat and name.endswith("_dragon_boss"):
+                continue
+            data = json.loads(file.read_text(encoding="utf-8"))
+            change(data)
+            ctx.from_base.discard(file)
+            file.unlink()
+            file.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 def run(ctx):
@@ -203,3 +305,4 @@ def run(ctx):
     bossbars.run(ctx)
     arenas.run(ctx)
     welten.run(ctx)
+    blows(ctx, [*own, "weltenglied", "weltenschwanz"])

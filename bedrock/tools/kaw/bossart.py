@@ -1,6 +1,6 @@
 """Bilder und Teilchen für die Künste der Bosse: Warnkreise, Wellen, Strahlen, Wirbel, Säulen, Splitter (bp/scripts/boss/core/fx.js spielt sie ab).
 
-Sieben Teilchen (kingdomsatwar:boss_…), jedes auch leuchtend (…_glow). Alles, was sie zeigen sollen, bekommen sie als Molang-Werte vom Script: Farbe,
+Sieben Teilchen (kingdomsatwar:boss_…), jedes auch leuchtend (…_glow), dazu Siegel und Pfeil der Himmelswacht (wacht_…). Alles, was sie zeigen sollen, bekommen sie als Molang-Werte vom Script: Farbe,
 Bild, Anzahl, Größe, Dauer, Form. Ein Aufruf zeichnet so eine ganze Welle oder einen ganzen Wirbel – das hält ein Handy aus. Zwei Bilder:
 boss_small (16 Punkte, je Reihe acht Schritte eines Funkens) und boss_shapes (128 Punkte, 4 × 4: Kreise am Boden und Stehendes)."""
 import numpy as np
@@ -243,6 +243,13 @@ FADE = f"(1 - math.pow({PART}, 3))"
 TURN = f"({V}a0 + {RND[0]} * {V}span + {V}spin * {AGE})"
 REACH = f"({V}r0 + ({V}r1 - {V}r0) * math.sqrt({RND[2]}) + {V}grow * {AGE})"
 SIZE = f"{V}size * (0.7 + {RND[3]} * 0.6)"
+#: Freie Sicht: Wer mitten im Einschlag steht, bekäme die Funken direkt vor die Augen – bildschirmfüllende Klötze (BossFx.impact in Java hält sie darum einzeln
+#: von ihm fern). Hier weiß die Quelle, wie nah die Kamera ist: Bis vier Blöcke werden ihre Funken kleiner (`nah`), Stehendes wird durchsichtig (`klar`).
+#: Jeder sieht es so für sich, ohne dass der Server etwas schickt. Sagt ein Gerät den Abstand nicht (0), bleibt alles, wie es ist.
+FAR = "query.distance_from_camera"
+SIGHT = f"{V}nah = {FAR} > 0.05 ? math.clamp({FAR} * 0.25, 0.3, 1) : 1; {V}klar = {FAR} > 0.05 ? math.clamp({FAR} * 0.625 - 0.875, 0.22, 1) : 1;"
+CLEAR = {"minecraft:emitter_initialization": {"creation_expression": SIGHT, "per_update_expression": SIGHT}}
+NEAR, HALF = f"{V}nah", f"math.max({V}nah, 0.55)"
 
 
 def _small(size) -> dict:
@@ -262,39 +269,39 @@ RISE = f"(math.clamp({AGE} / {V}rise, 0, 1) * math.clamp(({LIFE} - {AGE}) / {V}s
 EFFECTS = {
     # Wolke: n Funken aus einer Kugel (radius), die mit speed auseinanderfliegen und mit lift steigen oder fallen
     "burst": ("boss_small", {
-        "minecraft:emitter_shape_sphere": {"radius": f"{V}radius", "direction": "outwards"},
+        **CLEAR, "minecraft:emitter_shape_sphere": {"radius": f"math.max({V}radius, {V}nah < 0.6 ? 1.4 : 0)", "direction": "outwards"},
         "minecraft:particle_initial_speed": f"{V}speed * (0.35 + {RND[1]} * 0.9)",
         "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, f"{V}lift", 0], "linear_drag_coefficient": f"{V}drag"},
         "minecraft:particle_lifetime_expression": {"max_lifetime": f"{V}life * (0.6 + {RND[0]} * 0.7)"},
-        "minecraft:particle_appearance_billboard": _small(SIZE), "minecraft:particle_appearance_tinting": _tint(FADE)}),
+        "minecraft:particle_appearance_billboard": _small(f"{SIZE} * {NEAR}"), "minecraft:particle_appearance_tinting": _tint(FADE)}),
     # Strahl aus einem Maul: in Richtung dir (samt Tempo), gestreut um spread, wächst unterwegs
     "spray": ("boss_small", {
-        "minecraft:emitter_shape_point": {},
+        **CLEAR, "minecraft:emitter_shape_point": {},
         "minecraft:particle_initial_speed": [f"({V}dir.{a} + math.random(-{V}spread, {V}spread)) * (0.75 + {RND[1]} * 0.5)" for a in "xyz"],
         "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, f"{V}lift", 0], "linear_drag_coefficient": f"{V}drag"},
         "minecraft:particle_lifetime_expression": {"max_lifetime": f"{V}life * (0.75 + {RND[0]} * 0.4)"},
-        "minecraft:particle_appearance_billboard": _small(f"{V}size * (0.35 + 1.9 * {PART}) * (0.7 + {RND[3]} * 0.6)"), "minecraft:particle_appearance_tinting": _tint(FADE)}),
+        "minecraft:particle_appearance_billboard": _small(f"{V}size * (0.35 + 1.9 * {PART}) * (0.7 + {RND[3]} * 0.6) * {NEAR}"), "minecraft:particle_appearance_tinting": _tint(FADE)}),
     # Rundes am Boden: Ring, Scheibe, Kreisausschnitt, Welle, Säule – von Winkel a0 über span, zwischen r0 und r1, wächst mit grow, steigt mit up
     "ring": ("boss_small", {
-        "minecraft:emitter_shape_point": {},
+        **CLEAR, "minecraft:emitter_shape_point": {},
         "minecraft:particle_motion_parametric": {"relative_position": [f"math.cos({TURN}) * {REACH}", f"{RND[1]} * {V}height + {V}up * {AGE}", f"math.sin({TURN}) * {REACH}"]},
         "minecraft:particle_lifetime_expression": {"max_lifetime": f"{V}life * (0.8 + {RND[1]} * 0.25)"},
-        "minecraft:particle_appearance_billboard": _small(SIZE), "minecraft:particle_appearance_tinting": _tint(FADE)}),
+        "minecraft:particle_appearance_billboard": _small(f"{SIZE} * {HALF}"), "minecraft:particle_appearance_tinting": _tint(FADE)}),
     # Linie von hier bis hier + dir, gestreut um spread
     "line": ("boss_small", {
-        "minecraft:emitter_shape_point": {},
+        **CLEAR, "minecraft:emitter_shape_point": {},
         "minecraft:particle_motion_parametric": {"relative_position": [f"{V}dir.{a} * {RND[0]} + ({r} - 0.5) * {V}spread" + (f" + {V}up * {AGE}" if a == "y" else "") for a, r in zip("xyz", (RND[1], RND[2], RND[3]))]},
         "minecraft:particle_lifetime_expression": {"max_lifetime": f"{V}life * (0.75 + {RND[1]} * 0.4)"},
-        "minecraft:particle_appearance_billboard": _small(SIZE), "minecraft:particle_appearance_tinting": _tint(FADE)}),
+        "minecraft:particle_appearance_billboard": _small(f"{SIZE} * {HALF}"), "minecraft:particle_appearance_tinting": _tint(FADE)}),
     # Wirbel: drei Arme von Radius r0 (unten) nach r1 (oben, height), turns Windungen, dreht sich mit spin Grad je Sekunde
     "helix": ("boss_small", {
-        "minecraft:emitter_shape_point": {},
+        **CLEAR, "minecraft:emitter_shape_point": {},
         "minecraft:particle_motion_parametric": {"relative_position": [
             f"math.cos({V}a0 + math.floor({RND[1]} * 3) * 120 + {RND[0]} * {V}turns * 360 + {V}spin * {AGE}) * math.lerp({V}r0, {V}r1, {RND[0]}) * (0.9 + {RND[2]} * 0.2)",
             f"{RND[0]} * {V}height + {V}up * {AGE}",
             f"math.sin({V}a0 + math.floor({RND[1]} * 3) * 120 + {RND[0]} * {V}turns * 360 + {V}spin * {AGE}) * math.lerp({V}r0, {V}r1, {RND[0]}) * (0.9 + {RND[2]} * 0.2)"]},
         "minecraft:particle_lifetime_expression": {"max_lifetime": f"{V}life * (0.75 + {RND[2]} * 0.4)"},
-        "minecraft:particle_appearance_billboard": _small(SIZE), "minecraft:particle_appearance_tinting": _tint(FADE)}),
+        "minecraft:particle_appearance_billboard": _small(f"{SIZE} * {HALF}"), "minecraft:particle_appearance_tinting": _tint(FADE)}),
     # Liegendes Bild: Halbmesser von r0 nach r1, dreht sich mit spin, blendet ein und aus
     "flat": ("boss_shapes", {
         "minecraft:emitter_shape_point": {},
@@ -305,18 +312,53 @@ EFFECTS = {
         "minecraft:particle_appearance_tinting": _tint(f"{V}alpha * math.clamp({AGE} * 10, 0, 1) * math.clamp(({LIFE} - {AGE}) / {V}sink, 0, 1)")}),
     # Stehendes Bild: wächst in rise Sekunden aus dem Boden (width, height), versinkt in den letzten sink Sekunden
     "stand": ("boss_shapes", {
-        "minecraft:emitter_shape_point": {},
+        **CLEAR, "minecraft:emitter_shape_point": {},
         "minecraft:particle_motion_parametric": {"relative_position": [0, f"{V}height * 0.5 * {RISE}", 0]},
         "minecraft:particle_lifetime_expression": {"max_lifetime": f"{V}life"},
         "minecraft:particle_appearance_billboard": _large([f"{V}width * 0.5", f"{V}height * 0.5 * {RISE}"], "rotate_y"),
-        "minecraft:particle_appearance_tinting": _tint(f"{V}alpha")}),
+        "minecraft:particle_appearance_tinting": _tint(f"{V}alpha * {V}klar")}),
+}
+
+
+# ---------------------------------------------------------------------------------------------------------------- Himmelswacht
+def watch(ctx) -> Image.Image:
+    """Siegel der Himmelswacht (Ring mit durchgestrichener Schwinge, 128 × 128) und daneben der Bannpfeil: eine Lanze aus Licht, zu beiden Enden spitz."""
+    n = 128
+    x, y = _grid(n)
+    r, a = np.hypot(x, y), np.arctan2(y, x)
+    java = np.asarray(Image.open(ctx.source(f"assets/{MOD}/textures/entity/sky_ward/sigil.png")).convert("RGBA").resize((n, n), Image.BILINEAR), np.float32) / 255
+    light = java[..., :3].max(axis=2) * java[..., 3] * ((r < 0.68) | (r > 0.86))              # ohne die Schriftzeichen im Ring …
+    k = (a / (np.pi / 8)) % 1 - 0.5
+    light = np.maximum(light, np.clip(1.6 - (np.abs(r - 0.765) / 0.028 + np.abs(k * np.pi / 8 * r) / 0.028), 0, 1))       # … dafür sechzehn Rauten
+    seal = _image(_white(np.maximum(light, 0.1 * (r < 0.95))))
+    u, v = np.meshgrid((np.arange(n) + 0.5) / n * 2 - 1, (np.arange(32) + 0.5) / 32 * 2 - 1)
+    slim = np.clip(1 - np.abs(v) / np.maximum(0.62 * (1 - np.abs(u) ** 1.5), 0.001), 0, 1)
+    lance = _image(_white(slim ** 0.8))
+    sheet = Image.new("RGBA", (2 * n, n))
+    sheet.paste(seal, (0, 0))
+    sheet.paste(lance, (n, 0))
+    return sheet
+
+
+def _cut(x, w, h) -> dict:
+    return {"texture_width": 256, "texture_height": 128, "uv": [x, 0], "uv_size": [w, h]}
+
+
+WATCH = {
+    "flat_glow": {**EFFECTS["flat"][1], "minecraft:particle_appearance_billboard": {**EFFECTS["flat"][1]["minecraft:particle_appearance_billboard"], "uv": _cut(0, 128, 128)}},
+    # Der Bannpfeil fliegt in Richtung dir (samt Tempo), längs ausgerichtet
+    "lance": {"minecraft:emitter_shape_point": {}, "minecraft:particle_initial_speed": [f"{V}dir.{k}" for k in "xyz"], "minecraft:particle_motion_dynamic": {},
+              "minecraft:particle_lifetime_expression": {"max_lifetime": f"{V}life"},
+              "minecraft:particle_appearance_billboard": {"size": [f"{V}size", f"{V}size * 0.25"], "facing_camera_mode": "direction_x", "direction": {"mode": "derive_from_velocity", "min_speed_threshold": 0.01},
+                                                          "uv": _cut(128, 128, 32)},
+              "minecraft:particle_appearance_tinting": _tint("1")},
 }
 
 
 def run(ctx) -> None:
     folder = ctx.rp / "textures/kaw/particle"
     folder.mkdir(parents=True, exist_ok=True)
-    for name, image in (("boss_small", small(ctx)), ("boss_shapes", shapes(ctx))):
+    for name, image in (("boss_small", small(ctx)), ("boss_shapes", shapes(ctx)), ("boss_watch", watch(ctx))):
         ctx._make_room(folder / f"{name}.png")
         image.save(folder / f"{name}.png", optimize=True)
     for name, (texture, components) in EFFECTS.items():
@@ -325,4 +367,8 @@ def run(ctx) -> None:
             ctx.write("rp", f"particles/boss_{name}{suffix}.particle.json", {"format_version": "1.10.0", "particle_effect": {
                 "description": {"identifier": f"{MOD}:boss_{name}{suffix}", "basic_render_parameters": {"material": material, "texture": f"textures/kaw/particle/{texture}"}},
                 "components": {"minecraft:emitter_rate_instant": {"num_particles": 1 if one else f"{V}n"}, "minecraft:emitter_lifetime_once": {"active_time": 0.05}, **components}}})
+    for name, components in WATCH.items():
+        ctx.write("rp", f"particles/wacht_{name}.particle.json", {"format_version": "1.10.0", "particle_effect": {
+            "description": {"identifier": f"{MOD}:wacht_{name}", "basic_render_parameters": {"material": "particles_add", "texture": "textures/kaw/particle/boss_watch"}},
+            "components": {"minecraft:emitter_rate_instant": {"num_particles": 1}, "minecraft:emitter_lifetime_once": {"active_time": 0.05}, **components}}})
     ctx.report(f"{len(EFFECTS)} Teilchen der Bosse")

@@ -20,6 +20,8 @@ probe("kampfwelt", async ({ ok, equal, player, dimension, at, wait }) => {
     steel(me).heal();
   }
   const enemy = (d, c) => summonBoss("kingdomsatwar:fire_dragon_boss", d, c, { home: c, awaken: true });
+  const spear = dimension.spawnEntity("kingdomsatwar:spearman", { x: at.x + 4.5, y: at.y, z: at.z + 0.5 });
+  spear.setDynamicProperty("kaw:owner", a.me.id);
   const begin = system.currentTick;
   const fight = await startArena({ world: "arcane_sphere", stage: "fire", dimension, focus: at, lair: { probe: 1 }, players: [a.me, b.me], boss: enemy });
   console.warn(`[KAW] Sphäre: ${system.currentTick - begin} Ticks bis zum Kampf, Mitte ${JSON.stringify(fight?.center)}`);
@@ -60,6 +62,14 @@ probe("kampfwelt", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(12);
   ok(a.me.location.y > fight.center.y - 6, `nach dem Sturz nicht zurückgeworfen (${a.me.location.y})`);
   ok(h.currentValue < h.effectiveMax, "der Sturz tut nicht weh");
+  // auch ein Soldat, der mitkam, geht nicht verloren
+  const own = fight.fighters.find(f => !f.player), soldier = own && world.getEntity(own.id);
+  if (ok(soldier?.isValid && soldier.dimension.id === sphere.id, `der Soldat kam nicht mit (${JSON.stringify(own)})`)) {
+    soldier.addEffect("health_boost", 2000, { amplifier: 49, showParticles: false });
+    soldier.teleport({ x: fight.center.x + 40, y: fight.center.y - 20, z: fight.center.z });
+    await wait(12);
+    ok(soldier.isValid && soldier.location.y > fight.center.y - 6, `der abgestürzte Soldat wird nicht zurückgeworfen (${soldier.isValid && soldier.location.y})`);
+  }
 
   // Tod: alles verloren – außer für Unsterbliche
   b.me.kill();

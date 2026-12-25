@@ -9,7 +9,12 @@
 //   wave(dim, at, r0, r1, ticks, { color, sprite })                   Ring, der über den Boden läuft
 //   stand(dim, "spike", at, { width, height, ticks })                 Säule, Felsspitze, Eiskristall, Ranke, Faust
 //   bolt(dim, at, color)                                              Blitz vom Himmel (nur zu sehen)
+//   lance(dim, at, dir, speed, { color, size })                       Lanze aus Licht, die in dieser Richtung fliegt
+//
+// Wer mitten im Einschlag steht, soll noch etwas sehen: Nah an der Kamera werden Funken von selbst kleiner und stehende Bilder durchsichtig (bossart.py), und
+// die Wolke einer Explosion bekommt nicht zu sehen, wer in ihr steht (`blast`).
 import { CameraShakeType, MolangVariableMap } from "@minecraft/server";
+import { everyoneIn } from "../../core/everyone.js";
 import { particleRoom, sound as playSound } from "../../core/fx.js";
 import { dist } from "../../core/vec.js";
 
@@ -56,6 +61,7 @@ function mapOf(id, color, values) {
 /** Weitere Bilder: Name -> [Anfang der Teilchen, Feld]. `defineShapes("hueter", ["web", …])` nimmt kingdomsatwar:hueter_flat und …_stand (je 4 × 4 Felder). */
 const more = new Map();
 export const defineShapes = (set, names) => names.forEach((name, tile) => more.set(name, [set, tile]));
+defineShapes("wacht", ["seal"]);                            // das Siegel der Himmelswacht (liegend, leuchtend)
 const shapeOf = name => more.get(name) ?? ["boss", SHAPES.indexOf(name)];
 
 function spawn(dimension, effect, at, color, values, dir, set = "boss") {
@@ -173,10 +179,19 @@ export function arc(dimension, from, to, { sprite = "glow", color = 0xfff0a0, si
   }
 }
 
-/** Explosionswolke von Minecraft (macht nichts kaputt). */
+/** Eine Lanze aus Licht, die in Richtung `dir` (Länge 1) fliegt, `speed` Blöcke je Tick; jeden Tick neu gerufen, zieht sie eine Bahn. */
+export const lance = (dimension, at, dir, speed, { color = 0xffffff, size = 1.3, ticks = 2 } = {}) =>
+  spawn(dimension, "lance", at, color, { size, life: ticks / 20 }, { x: dir.x * speed * 20, y: dir.y * speed * 20, z: dir.z * speed * 20 }, "wacht");
+
+/** So nah vor seinen Augen nähme die Wolke jemandem die Sicht (die große, die kleine). */
+const CLOUD = [6.5, 4.5];
+/** Explosionswolke von Minecraft (macht nichts kaputt). Wer mitten darin stünde, sieht sie nicht: Er sieht, was daneben geschieht. */
 export function blast(dimension, at, big = false) {
+  const id = big ? "minecraft:huge_explosion_emitter" : "minecraft:large_explosion", far = big ? CLOUD[0] : CLOUD[1];
   try {
-    dimension.spawnParticle(big ? "minecraft:huge_explosion_emitter" : "minecraft:large_explosion", at);
+    const all = everyoneIn(dimension.id), free = all.filter(({ location: l }) => Math.hypot(l.x - at.x, l.y + 1.6 - at.y, l.z - at.z) >= far);
+    if (free.length === all.length) dimension.spawnParticle(id, at);
+    else for (const player of free) if (dist(player.location, at) < 128) player.spawnParticle(id, at);
   } catch {
     // nicht geladen
   }

@@ -1,7 +1,8 @@
 // Die Himmelswacht: Wer im Kampf zu lange gleitet, den nimmt der Boss ins Visier. Landet er nicht, löst sich ein Bannpfeil, jagt ihm nach und holt
 // ihn herunter – Schaden, Ende des Gleitens, Flugbann. Zahlen wie in Java (SkyWard, SkyBoltEntity, SkyTheme).
 //
-//   sky: { tier: 1, color: 0xff7a2a, sprite: "flame", rider(victim, boss) { … } }
+//   sky: { tier: 1, color: 0xff7a2a, sprite: "flame", rider(victim, boss) { … }, says: "message.…" }       says: was der Getroffene liest (sonst, wie lange er gebannt ist)
+import { system } from "@minecraft/server";
 import { ask } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
 import { define, give as banish, level } from "../../core/effects.js";
@@ -10,9 +11,9 @@ import { actionbar, t, tell } from "../../core/text.js";
 import { every } from "../../core/time.js";
 import { clamp } from "../../core/vec.js";
 import { AFFLICT, fighter, give } from "./foes.js";
-import { burst, chatColor, flat, line, sound } from "./fx.js";
+import { burst, chatColor, flat, lance, line, sound } from "./fx.js";
 import { aimed, clearSight, hunted } from "./sight.js";
-import { unit } from "./space.js";
+import { groundY, unit, wallAt } from "./space.js";
 
 const RANGE = 64, HEIGHT = 96;
 /** Gute Schwingen verkürzen den Bann. */
@@ -73,10 +74,14 @@ export class SkyWard {
     const { pos } = this.boss, l = player.location;
     return Math.hypot(l.x - pos.x, l.z - pos.z) <= RANGE && Math.abs(l.y - pos.y) <= HEIGHT;
   }
-  /** Das Siegel schwebt ein Stück über dem Kopf. */
+  /** Das Siegel schwebt ein Stück über dem Kopf, unter einer niedrigen Decke tiefer. */
   anchor() {
-    const { pos, body } = this.boss;
-    return { x: pos.x, y: pos.y + body.height + 1.5 + Math.min(2.5, body.width * 0.25), z: pos.z };
+    const { pos, body, dimension } = this.boss, top = pos.y + body.height + 0.4, want = 1.1 + Math.min(2.5, body.width * 0.25);
+    if (this.roofAt !== system.currentTick >> 4) {
+      this.roofAt = system.currentTick >> 4;                          // (die Decke nur dann und wann)
+      this.roof = wallAt(dimension, { x: pos.x, y: top, z: pos.z }, { x: 0, y: 1, z: 0 }, want + 0.5);
+    }
+    return { x: pos.x, y: top + (this.roof === undefined ? want : Math.max(0, Math.min(want, this.roof - 0.5))), z: pos.z };
   }
 
   fly() {
@@ -97,8 +102,12 @@ export class SkyWard {
         return;
       }
       if (bolt.t % 5 === 1) {
-        flat(dimension, "circle", from, 1.4, 1.4 + bolt.t / bolt.charge, 7, { color: theme.color, spin: 200 });
+        // Das Siegel wächst, solange es lädt, und dreht sich weiter; auf der Lichtlinie laufen Pulse zum Flieger
+        const share = bolt.t / bolt.charge;
+        flat(dimension, "seal", from, 1.3 + share * 1.3, 1.5 + share * 1.5, 7, { color: theme.color, spin: 90, angle: bolt.t * 4.5, sink: 0.12 });
         line(dimension, "glow", from, at, { n: 30, color: theme.color, size: 0.12, ticks: 6 });
+        const f = (bolt.t % 15) / 15, pulse = { x: from.x + (at.x - from.x) * f, y: from.y + (at.y - from.y) * f, z: from.z + (at.z - from.z) * f };
+        burst(dimension, "glow", pulse, { n: 2, radius: 0.05, speed: 0, size: 0.5, ticks: 6, color: 0xffffff });
         burst(dimension, theme.sprite, from, { n: 5, radius: 1.5, speed: -3, ticks: 8 });
         aimed(target, chatColor(theme.color), bolt.t / bolt.charge);
       }
@@ -125,6 +134,8 @@ export class SkyWard {
       bolt.dir = steer(bolt.dir, want, (4.5 + theme.tier) * Math.PI / 180);
     }
     const next = { x: bolt.at.x + bolt.dir.x * bolt.speed, y: bolt.at.y + bolt.dir.y * bolt.speed, z: bolt.at.z + bolt.dir.z * bolt.speed };
+    lance(dimension, bolt.at, bolt.dir, bolt.speed, { color: 0xffffff, size: 1.5 });
+    burst(dimension, "glow", next, { n: 1, radius: 0, speed: 0, size: 0.8, ticks: 3, color: theme.color });
     line(dimension, "glow", bolt.at, next, { n: 7, color: theme.color, size: 0.3, ticks: 9, spread: 0.05 });
     if (bolt.t % 3 === 0) burst(dimension, theme.sprite, next, { n: 2, radius: 0.1, speed: 0.5 });
     if (bolt.state === "hunt" && bolt.t % 4 === 1) hunted(target, chatColor(theme.color), next);
@@ -161,7 +172,7 @@ export class SkyWard {
     sound(boss.dimension, "kingdomsatwar:boss.sky_ward.hit", victim.location, 2.5, 1);
     burst(boss.dimension, theme.sprite, victim.location, { n: 22, speed: 5 });
     burst(boss.dimension, "star", victim.location, { n: 14, speed: 6, color: theme.color });
-    actionbar(victim, chatColor(theme.color), t("message.kingdomsatwar.sky_ward.banned", seconds));
+    actionbar(victim, ...(theme.says ? ["§c", t(theme.says)] : [chatColor(theme.color), t("message.kingdomsatwar.sky_ward.banned", seconds)]));
     this.drop();
   }
 }
@@ -181,6 +192,25 @@ function banish_(victim, ticks) {
   const actual = Math.max(20, Math.round(ticks * (ask("ban_factor", { player: victim }) ?? WINGS[worn] ?? 1)));
   banish(victim, "flight_ban", actual, 0, { quiet: true });
   return Math.ceil(actual / 20);
+}
+
+/**
+ * „Fliegen ist auf diesem Server nicht erlaubt“: Der Flieger steht mit einem Ruck wieder auf dem Boden unter sich – aber nicht im Boss: Wer über ihm flog, landet
+ * ein paar Schritte vor ihm. (rubberBand in Java)
+ */
+export function toGround(victim, boss) {
+  const { dimension } = boss, l = victim.location, floor = (x, z) => groundY(dimension, { x, y: l.y, z }, 0, 96);
+  let { x, z } = l;
+  const room = boss.body.width * 0.5 + 6, d = Math.hypot(x - boss.pos.x, z - boss.pos.z);
+  if (d < room) {
+    const f = boss.forward, away = d < 0.01 ? f : { x: (x - boss.pos.x) / d, z: (z - boss.pos.z) / d };
+    const aside = { x: boss.pos.x + away.x * room, z: boss.pos.z + away.z * room };
+    if (floor(aside.x, aside.z) !== undefined) ({ x, z } = aside);
+  }
+  const y = floor(x, z);
+  if (y === undefined) return;
+  victim.teleport({ x, y, z });
+  victim.clearVelocity?.();
 }
 
 /** Dreht eine Richtung höchstens um `max` (Bogenmaß) auf eine andere zu. */

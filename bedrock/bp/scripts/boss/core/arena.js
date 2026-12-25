@@ -316,6 +316,11 @@ every(5, () => {
     const { fall } = ARENAS[fight.world], players = stand(fight);
     if (system.currentTick % 100 < 5) hold(fight);
     for (const player of players) if (player.location.y < fight.center.y - fall) rescue(fight, player);
+    // auch ihre Soldaten schleudert die Welt zurück
+    for (const { id, player } of fight.fighters) {
+      const soldier = player ? undefined : world.getEntity(id);
+      if (soldier?.isValid && inside(soldier, fight) && soldier.location.y < fight.center.y - fall) rescue(fight, soldier);
+    }
     if (fight.won) {
       if (gameTime() - fight.won >= RETURN_DELAY) finish(fight, true);
       continue;

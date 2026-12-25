@@ -523,7 +523,7 @@ def prepare(ctx) -> None:
     scripts = d["scripts"]
     scripts["animate"] = ["idle", "look", {"ground": G}, {"walk": f"{G} * math.min(query.modified_move_speed * 1.6, 1)"}, {"hof": f"{ALL} > 0.01"}]
     scripts["initialize"] = [line for line in scripts["initialize"] if "variable.p_" in line] + ["variable.fluegel = 0;"]
-    scripts["pre_animation"] = [line for line in scripts["pre_animation"] if "variable.p_" in line] + ["variable.fluegel = variable.fluegel + query.delta_time * (69 + math.min(92, query.modified_move_speed * 60));"]
+    scripts["pre_animation"] = [line for line in scripts["pre_animation"] if "variable.p_" in line or line.startswith("variable.poses ")] + ["variable.fluegel = variable.fluegel + query.delta_time * (69 + math.min(92, query.modified_move_speed * 60));"]
     # er wächst mit jeder Gestalt: um drei, dann noch einmal um zweieinhalb Zehntel
     scripts["scale"] = f"2 * (1 + 0.3 * {TRUE} + 0.25 * {ALL})"
     d["render_controllers"] = [{f"controller.render.kaw.{NAME}.hof": f"{ALL} > 0.02"}, f"controller.render.kaw.{NAME}"]

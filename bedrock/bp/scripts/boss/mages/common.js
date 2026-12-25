@@ -186,7 +186,7 @@ export function mage(element, { spell, reach = 30, strike, trap, ultimate, more 
     element, name: `entity.kingdomsatwar:${element}_mage.name`, title: `boss.kingdomsatwar.mage_${element}.title`, bar: `mage_${element}`, music: "magic", voice: `kingdomsatwar:entity.${element}_mage`,
     clips: "mage_image", cause: "magic", start: "sleep", floats: true, difficulty: { Peaceful: 0.75, Easy: 0.75, Normal: 1, Hard: 1.3 }, perAlly: 0.4, xp: 400,
     reach: 28, tall: 12, patience: 160, phases: [0.66, 0.33], power: boss => [1.1, 1.35, 1.6][boss.phase - 1] ?? 1.6, tempo: () => 1, pause: [10, 26], chain: false,
-    sky: skyOf(element), fury: { element, attacks: fury }, wake: { radius: 10, height: 5, run: pull },
+    sky: skyOf(element), fury: { element, attacks: fury, voice: "cast" }, wake: { radius: 10, height: 5, run: pull },
     attacks: [
       missiles, spelling(spell, reach), blinking(blinkRest), images, shield, renew, greatest(ultimate),
       attack({ clip: CLIP.cast, cooldown: 130, weight: 5, ...CALM }, strike), attack({ clip: CLIP.cast, cooldown: 190, weight: boss => (boss.phase >= 2 ? 5 : 2), ...CALM }, trap), ...more.map(own => attack(CALM, own)),
@@ -239,7 +239,10 @@ export function mage(element, { spell, reach = 30, strike, trap, ultimate, more 
           boss.data.dozes = true;
           boss.pose("dormant", true);
         }
-        if (boss.age % 12 === 0 && everyoneIn(boss.dimension.id).some(p => dist(p.location, boss.pos) < 32)) fx.burst(boss.dimension, "glow", boss.center, { n: 3, radius: 0.9, speed: 0.2, lift: 0.4, ticks: 26, size: 0.18, color: boss.color });
+        const heard = boss.age % 12 === 0 && everyoneIn(boss.dimension.id).some(p => dist(p.location, boss.pos) < 32);
+        // Er raunt seine Formeln: Wer die Treppe heraufkommt, hört, dass oben jemand ist (im Kampf ruft ihn das Spiel, siehe kaw:leiste)
+        if (heard && boss.age % 200 < 12) boss.say("ambient", 1, rand(0.97, 1.03));
+        if (heard) fx.burst(boss.dimension, "glow", boss.center, { n: 3, radius: 0.9, speed: 0.2, lift: 0.4, ticks: 26, size: 0.18, color: boss.color });
         return;
       }
       if (boss.state === "dying") return;

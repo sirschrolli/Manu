@@ -758,8 +758,10 @@ export class Boss {
     if (saved.state === "dying") this.stateTicks = saved.ticks ?? 0;
     this.setMode(saved.mode === "air" || saved.mode === "water" ? saved.mode : "ground");
     if (saved.state === "awakening") this.health.resetToMaxValue();
-    if (awake && saved.state !== "dying") showBar(this);
-    else hideBar(this);
+    if (awake && saved.state !== "dying") {
+      showBar(this);
+      this.fury?.resume();
+    } else hideBar(this);
     this.def.onLoad?.(this);
     return true;
   }

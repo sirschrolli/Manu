@@ -623,11 +623,30 @@ def seen(ctx):
         file.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
+#: So nah an der Kamera (Blöcke bis zu den Füßen) verschwindet, was sonst das ganze Bild füllte: Annis farbige Abbilder (gemessen im Film vom 24.12.: vier
+#: Zehntel des Bilds rosa, wenn man vor seinem Bauch steht), seine Kopien, sein Nachbild und das Abbild an der Stelle, an die der Rückruck einen zurückholt
+DISCREET = {"anni_troll": (("s1", "s2"), 6), "glitch_clone": (None, 2.2), "rueckbild": (None, 2.4)}
+
+
+def discreet(ctx):
+    for name, (parts, far) in DISCREET.items():
+        file = ctx.rp / f"render_controllers/{name}.render_controllers.json"
+        if not file.is_file():
+            continue
+        data = json.loads(file.read_text(encoding="utf-8"))
+        for id_, control in data["render_controllers"].items():
+            if parts is None or id_.rsplit(".", 1)[-1] in parts:
+                control["part_visibility"] = [{"*": f"query.distance_from_camera > {far}"}]
+        ctx._make_room(file)
+        file.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 def run(ctx):
     kraken(ctx)
     anni(ctx)
     shimmer(ctx)
     seen(ctx)
+    discreet(ctx)
     for name in REACH:
         file = ctx.rp / f"animations/{name}.animation.json"
         if file.is_file():

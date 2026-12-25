@@ -75,6 +75,10 @@ export class Fury {
     this.current = undefined;
     this.held = 0;
   }
+  /** Nach dem Laden: Unter halber Kraft ist er schon im Zorn – ohne neuen Ausbruch. */
+  resume() {
+    this.enraged = this.boss.share <= ENRAGE_AT;
+  }
   /** Hält die Zornangriffe so lange zurück (Ticks). */
   hold(ticks) {
     this.held = Math.max(this.held, system.currentTick + ticks);
@@ -374,6 +378,12 @@ export class Fury {
         burst(dimension, "glow", eye, { n: 5, radius: 0.3 + i / 50, speed: 0.4, size: 0.4 + i / 70, color: this.color, ticks: 8 });
       }
       if (i === 30) boss.sound("WARDEN_SONIC_CHARGE", 3, 0.8);
+      // Wer in Reichweite steht, liest, ob seine Deckung hält (in Java erfährt er es erst, wenn es ihn trifft)
+      if (i >= 16 && i % 8 === 0) for (const e of this.fighters()) {
+        if (!isPlayer(e) || !this.reached(e)) continue;
+        const safe = this.covered(eye, e);
+        actionbar(e, safe ? "§a" : "§c", t(safe ? "kaw.fury.covered" : "kaw.fury.open"));
+      }
       return true;
     }
     if (i === end) {
@@ -384,8 +394,8 @@ export class Fury {
       boss.sound("WARDEN_SONIC_BOOM", 3, 0.8);
       boss.shake(50, 1, 20);
       for (const e of this.fighters()) {
-        if (Math.hypot(e.location.x - boss.pos.x, e.location.y - boss.pos.y, e.location.z - boss.pos.z) > NOVA_RADIUS + boss.body.width * 0.5) continue;
-        if (!clear(dimension, eye, middle(e, 0.9)) && !clear(dimension, eye, middle(e, 0.5))) {
+        if (!this.reached(e)) continue;
+        if (this.covered(eye, e)) {
           burst(dimension, "star", middle(e), { n: 10, speed: 3 });
           continue;
         }
@@ -397,6 +407,15 @@ export class Fury {
   }
 
   // ------------------------------------------------------------------------------------------------------------ Werkzeuge
+  /** Reicht die Vernichtung bis zu ihm? */
+  reached(e) {
+    const { pos, body } = this.boss, l = e.location;
+    return Math.hypot(l.x - pos.x, l.y - pos.y, l.z - pos.z) <= NOVA_RADIUS + body.width * 0.5;
+  }
+  /** Liegen Blöcke zwischen dem Boss und ihm (an Augen und Brust)? */
+  covered(eye, e) {
+    return !clear(this.boss.dimension, eye, middle(e, 0.9)) && !clear(this.boss.dimension, eye, middle(e, 0.5));
+  }
   /** Höchstens zehn, die nächsten zuerst. */
   fighters() {
     const { boss } = this;

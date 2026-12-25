@@ -590,8 +590,9 @@ def run(ctx) -> None:
             if f"{MOD}:{rest}" in loot.monsters:
                 pools += [{**p, "conditions": [{"condition": "killed_by_player"}, *p["conditions"]]} for p in coins]
             for pool in java.get("pools", []):
-                if "minecraft:killed" in json.dumps(pool.get("condition")):
-                    firsts[rest] = [{**pool, "condition": None}]
+                # (die Statistik „minecraft:killed“, nicht „minecraft:killed_by_player“ – das hieße nur, dass ein Spieler ihn besiegt hat)
+                if '"minecraft:killed"' in json.dumps(pool.get("condition")):
+                    firsts.setdefault(rest, []).append({**pool, "condition": None})
         loot.write(path, pools)
         done[{"entities": "Wesen", "chests": "Truhen"}.get(folder, "andere")] += 1
     # Der erste Sieg über einen Erzmagier (und Schrolli) lässt sicher etwas fallen: eigene Tabelle, die das Script des Wesens dazugibt
