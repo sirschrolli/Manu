@@ -57,6 +57,12 @@ VANILLA_LOOT = {"chests/jungle_temple_dispenser": "chests/dispenser_trap", "arch
                 "archaeology/trail_ruins_rare": "entities/trail_ruins_brushable_block_rare"}
 
 
+try:
+    from . import pflege
+except ImportError:
+    pflege = None
+
+
 def loot_path(java: str) -> str:
     """„kingdomsatwar:chests/crypt“ -> `loot_tables/chests/crypt.json`: Die Tabellen heißen wie in Java (Absprache mit den Gegenständen)."""
     space, _, path = java.partition(":")
@@ -84,13 +90,18 @@ class Source:
 
     def names(self):
         # die Dörfer mit Außenhöfen („hof_…“, am 24.12.2026 dazugekommen) zuletzt: In gespeicherten Welten stehen Dörfer mit der Nummer ihrer Spielart
-        return sorted((n[:-5] for n in self.files if n.endswith(".json")), key=lambda n: ("/hof_" in n, n))
+        # (samt den Fassungen für anderen Boden, die pflege_boden.py daraus ableitet: „site/dig_site_sand/0“)
+        return sorted([n[:-5] for n in self.files if n.endswith(".json")] + (pflege.extra(self) if pflege else []), key=lambda n: ("/hof_" in n, n))
 
     def __contains__(self, name):
         return name + ".json" in self.files
 
     def sample(self, name) -> "Sample":
-        return Sample(name, json.load(io.TextIOWrapper(io.BytesIO(self.files[name + ".json"]()), "utf-8")), self.files[name + ".bin"]())
+        if pflege and name in pflege.EXTRA:
+            return pflege.derive(name, self.sample(pflege.EXTRA[name][0]))
+        sample = Sample(name, json.load(io.TextIOWrapper(io.BytesIO(self.files[name + ".json"]()), "utf-8")), self.files[name + ".bin"]())
+        # Verschönerungen (tools/kaw/pflege.py): Hier kommen alle vorbei, Kacheln wie ganze Vorlagen
+        return pflege.improve(sample) if pflege else sample
 
 
 def _numbers(raw: bytes) -> np.ndarray:
@@ -574,6 +585,20 @@ def _leaning(structure: Structure) -> np.ndarray:
     return out
 
 
+#: Was seitlich an einer Wand hängt: Liegt die Wand in der Nachbarkachel, steht sie beim Setzen vielleicht noch nicht
+_SIDEWAYS = re.compile(r"ladder$|torch$|wall_banner$|wall_sign$|frame$|lever$|button$|tripwire_hook$|vine$|glow_lichen$|sculk_vein$|cocoa$|_wall_fan$|sconce$|hanging_sign$")
+
+
+def _late(structure: Structure) -> np.ndarray:
+    """Zellen am Rand einer Kachel, die an der Wand der Nachbarkachel hängen könnten: Sie kommen zuletzt, wenn alle Wände stehen."""
+    hung = np.array([bool(_SIDEWAYS.search(name)) for name, _ in structure.palette] + [False])[structure.blocks]
+    edge = np.zeros(structure.blocks.shape, bool)
+    for axis in (0, 2):
+        at = np.arange(structure.blocks.shape[axis]) % TILE
+        edge |= ((at == 0) | (at == TILE - 1)).reshape([-1 if a == axis else 1 for a in range(3)])
+    return hung & edge
+
+
 def _slabs(used: np.ndarray):
     """Schnitthöhen einer Kachel, so dass keine Scheibe mehr als FULL Blöcke hat."""
     layers = used.sum(axis=(0, 2))
@@ -589,11 +614,26 @@ def _slabs(used: np.ndarray):
 def tiles(structure: Structure):
     """Schneidet in Kacheln, jede knapp um ihren Inhalt, volle in Scheiben von unten nach oben; gibt (Ecke, Kachel) zurück."""
     sx, sy, sz = structure.size
-    leaning = _leaning(structure)
+    leaning, late = _leaning(structure), _late(structure)
+
+    def tile(mine, x, y, z):
+        lo, hi = [], []
+        for axis in range(3):
+            hit = np.flatnonzero(mine.any(axis=tuple(a for a in range(3) if a != axis)))
+            lo.append(int(hit[0]))
+            hi.append(int(hit[-1]) + 1)
+        corner = (x + lo[0], y + lo[1], z + lo[2])
+        piece = structure.cut(*corner, x + hi[0], y + hi[1], z + hi[2])
+        piece.blocks[~mine[lo[0]:hi[0], lo[1]:hi[1], lo[2]:hi[2]]] = -1
+        if piece.water is not None:
+            piece.water &= piece.blocks >= 0
+        piece.block_entities = {p: v for p, v in piece.block_entities.items() if piece.blocks[p] >= 0}
+        return corner, piece.compact()
+
     for x in range(0, sx, TILE):
         for z in range(0, sz, TILE):
             for y in range(0, sy, TILE_HEIGHT):
-                part = structure.blocks[x:x + TILE, y:y + TILE_HEIGHT, z:z + TILE]
+                part = np.where(late[x:x + TILE, y:y + TILE_HEIGHT, z:z + TILE], -1, structure.blocks[x:x + TILE, y:y + TILE_HEIGHT, z:z + TILE])
                 if not (part >= 0).any():
                     continue
                 # zu welcher Scheibe gehört eine Zelle? Was hängt, geht mit seinem Halt.
@@ -605,20 +645,14 @@ def tiles(structure: Structure):
                     slab[:, k, :][lean[:, k, :]] = slab[:, k + 1, :][lean[:, k, :]]
                 for number in range(int(slab.max()) + 1):
                     mine = (slab == number) & (part >= 0)
-                    if not mine.any():
-                        continue
-                    lo, hi = [], []
-                    for axis in range(3):
-                        hit = np.flatnonzero(mine.any(axis=tuple(a for a in range(3) if a != axis)))
-                        lo.append(int(hit[0]))
-                        hi.append(int(hit[-1]) + 1)
-                    corner = (x + lo[0], y + lo[1], z + lo[2])
-                    piece = structure.cut(*corner, x + hi[0], y + hi[1], z + hi[2])
-                    piece.blocks[~mine[lo[0]:hi[0], lo[1]:hi[1], lo[2]:hi[2]]] = -1
-                    if piece.water is not None:
-                        piece.water &= piece.blocks >= 0
-                    piece.block_entities = {p: v for p, v in piece.block_entities.items() if piece.blocks[p] >= 0}
-                    yield corner, piece.compact()
+                    if mine.any():
+                        yield tile(mine, x, y, z)
+    # zuletzt, was an der Wand einer Nachbarkachel hängt
+    for x in range(0, sx, TILE):
+        for z in range(0, sz, TILE):
+            mine = late[x:x + TILE, :, z:z + TILE]
+            if mine.any():
+                yield tile(mine, x, 0, z)
 
 
 def rows(cells, origin, low=-1, high=4) -> list:

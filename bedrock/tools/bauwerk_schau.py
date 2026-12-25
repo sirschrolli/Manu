@@ -4,6 +4,8 @@
     bauwerk_schau.py BILD.jpg --paket ZIEL castle_r0_0 …        liest ZIEL/bp/structures/kaw und bp/scripts/world/generated/sites.js
     bauwerk_schau.py BILD.jpg --muster ORDNER|ARCHIV feature/fae/ruins_0 …     liest die Muster des Exports (NAME.json + NAME.bin)
         [--blick "-34,14;146,30"]  Blickrichtungen: Drehung, Neigung        [--breite 480]  [--spalten 4]  [--boden]  eine Wiese darunter
+        [--kamera "-40,1,0,0,8,0"]  aus der Sicht eines Spielers: Auge, Blickziel
+        [--etage 4]  nur, was unter dieser Höhe liegt (0 = erste Schicht über dem Boden)      [--schnitt z:0.5]  den vorderen Teil weglassen (x oder z, Anteil)
 
 Aus Namen und Zuständen von Bedrock wird über die Übersetzungstabelle wieder der Java-Zustand; gezeichnet wird mit den Modellen und Bildern der
 Java-Mod und von Minecraft (tools/plan_preview.py – die Bilder von Minecraft liegen nur in der Entwicklungsumgebung)."""
@@ -140,6 +142,9 @@ def main():
     ap.add_argument("--breite", type=int, default=420)
     ap.add_argument("--spalten", type=int, default=4)
     ap.add_argument("--boden", action="store_true")
+    ap.add_argument("--etage", type=int)
+    ap.add_argument("--kamera", help="statt der Rundblicke: Auge und Blickziel x,y,z,x,y,z, mehrere mit ; getrennt (wie ein Spieler, der dort steht)")
+    ap.add_argument("--schnitt", help="x oder z, dahinter der Anteil: z:0.5")
     args = ap.parse_args()
     ctx = Context(Path(tempfile.mkdtemp(prefix="kaw_schau_")))
     painter = Painter(ctx)
@@ -154,11 +159,17 @@ def main():
             if origin[1] <= -1:
                 layer = cells[:, -1 - origin[1], :]
                 layer[layer < 0] = len(java) - 1
+        if args.etage is not None:
+            cells = cells[:, :max(1, args.etage - origin[1])]
+        if args.schnitt:
+            axis, _, part = args.schnitt.partition(":")
+            axis, cells = "xyz".index(axis), cells.copy()
+            cells[tuple(slice(0, int(cells.shape[axis] * float(part or 0.5))) if i == axis else slice(None) for i in range(3))] = -1
         box = [*origin, *(o + s - 1 for o, s in zip(origin, cells.shape))]
         scene = painter.scene(java, box, cells)
-        for view in args.blick.split(";"):
-            yaw, pitch = (float(v) for v in view.split(","))
-            image = scene.around(yaw, pitch, w, h)
+        for view in (args.kamera or args.blick).split(";"):
+            numbers = [float(v) for v in view.split(",")]
+            image = scene.inside(numbers, w, h) if args.kamera else scene.around(*numbers, w, h)
             draw = ImageDraw.Draw(image)
             draw.rectangle((0, 0, 7 * len(name) + 6, 13), fill=(0, 0, 0))
             draw.text((3, 1), name, fill=(255, 230, 90))
