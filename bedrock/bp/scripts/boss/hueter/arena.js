@@ -11,6 +11,7 @@ import { book } from "../../core/store.js";
 import { actionbar, t } from "../../core/text.js";
 import { dist, flat } from "../../core/vec.js";
 import { allBosses, clear, fighter, fx, groundY, summonBoss } from "../core/index.js";
+import { hang } from "../welten/common.js";
 import { rand } from "./tools.js";
 
 const CAGE = "minecraft:trial_spawner", WIND = 0x62dbe8, BRONZE = 0xd7b25e, STATE = "kaw:phase";
@@ -125,6 +126,12 @@ function tell(core, player) {
   else if (arena) actionbar(player, fx.chatColor(BRONZE), progress(arena));
 }
 
+/** Über dem Spawner der Böen schwebt je Käfig ein kupfernes Windsiegel, ihm zugewandt: matt, bis er bezwungen ist; sind es alle, kreisen sie. */
+function hover({ dimension, location: { x, y, z } }, arena, ready) {
+  const at = { x: x + 0.5, y: y + 2.85, z: z + 0.5 };
+  arena.cages.forEach(([cx, , cz], i) => hang(dimension, "wind_seal", at, { a: Math.atan2(cz - z, cx - x) * 180 / Math.PI, i, lit: ready || arena.won[i] < 0 ? 1 : 0, ready: ready ? 1 : 0 }));
+}
+
 /** Zweimal in der Sekunde. */
 export function watchArena(core) {
   const id = keyOf(core), { dimension, location: l } = core, seal = { x: l.x + 0.5, y: l.y + 1, z: l.z + 0.5 };
@@ -138,8 +145,9 @@ export function watchArena(core) {
     arenas.touch();
     if (!arena.cages.length) return;
   }
-  if (world.getDifficulty() === Difficulty.Peaceful) return;
   const phase = phaseOf(core), now = gameTime();
+  if (phase !== "awake") hover(core, arena, phase === "ready");
+  if (world.getDifficulty() === Difficulty.Peaceful) return;
   if (phase === "awake") {
     if (bossAt(id)) return void missing.delete(id);
     const times = (missing.get(id) ?? 0) + 1;

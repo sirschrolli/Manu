@@ -5,13 +5,13 @@ import { AFFLICT, attack, defineBoss, fx, give, middle, onGround, segmentDistanc
 import { emit } from "../../core/bus.js";
 import { t } from "../../core/text.js";
 import { clamp, dist, flat, rand, randInt } from "../../core/vec.js";
-import { SKY, STEADY, crash, did, drag, once } from "./common.js";
+import { SKY, STEADY, crash, did, drag, once, shardAt } from "./common.js";
 import { Body, align, face, headOf, headingOf, steer } from "./body.js";
 import { clearProps, dart, prop } from "./props.js";
 
 const VOICE = "kingdomsatwar:entity.world_eater", GLOW = 0xff5a1e, HOME = "kingdomsatwar:world_maw";
-/** Der Ring des Schlunds: innen, außen, wo die Kronensplitter stehen. Und seine Bahn darum (in Java 40; hier bleibt er im Blick eines Handys). */
-const IN = 11.5, OUT = 27.5, SHARDS = 15.5, ORBIT = 34;
+/** Der Ring des Schlunds: innen und außen. Und seine Bahn darum (in Java 40; hier bleibt er im Blick eines Handys). */
+const IN = 11.5, OUT = 27.5, ORBIT = 34;
 const LIMBS = 12, wrath = boss => !!boss.data.keep?.wrath;
 const center = boss => boss.home;
 const maw = (boss, open) => {
@@ -343,10 +343,6 @@ function circle(boss) {
   data.dive = 0;
 }
 
-const shardAt = (c, k) => {
-  const a = -Math.PI / 2 + (k + 0.5) * Math.PI * 2 / 7;
-  return { x: Math.floor(c.x) + Math.round(Math.cos(a) * SHARDS), y: Math.floor(c.y) + 1, z: Math.floor(c.z) + Math.round(Math.sin(a) * SHARDS) };
-};
 function grow(boss) {
   const limbs = [];
   for (let i = 0; i < LIMBS; i++) limbs.push({ name: "weltenglied", back: 5.4 + i * 3.9, tall: 4.4, look: (i * 7 + 1) % 4, share: 0.55, lead: limbs[i - 1] });

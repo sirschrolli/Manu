@@ -18,6 +18,18 @@ export function play(boss, sounds, at = boss.pos) {
 /** Funken eines Aussehens ({ color, sprite, glow }) über eine Fläche verteilt. */
 export const sparks = (boss, look, at, options) => fx.burst(boss.dimension, look.sprite, at, { color: look.color, glow: look.glow, ...options });
 
+/** Macht ihn höchstens `ticks` lang unsichtbar (nur so bleibt er es: was fremde Tränke ihm antun, räumt `guardian` einmal je Sekunde fort) … */
+export function vanish(boss, ticks) {
+  boss.data.veil = boss.age + ticks;
+  boss.entity.addEffect("invisibility", ticks, { amplifier: 0, showParticles: false });
+}
+/** … und zeigt ihn wieder. */
+export function appear(boss) {
+  if (!boss.valid) return;
+  boss.data.veil = 0;
+  boss.entity.removeEffect("invisibility");
+}
+
 /** Fester Boden in der Nähe eines Punkts (höchstens `up` Blöcke höher, `depth` tiefer) oder undefined. */
 export function footing(boss, at, up = 2, depth = 5) {
   const y = groundY(boss.dimension, at, up, depth);

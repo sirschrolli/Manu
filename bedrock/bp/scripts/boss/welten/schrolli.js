@@ -294,6 +294,8 @@ function milestones(boss) {
 function guard(boss, hit) {
   const now = boss.attack?.name, t = boss.t, { attacker, projectile } = hit;
   if (boss.data.hidden || (now === "timestop" && t >= FREEZE && t < RESUME)) return 0;
+  // kein Trank wirkt auf ihn: weder Gift und Verdorren noch ein Wurftrank des Schadens
+  if (hit.cause === "wither" || (hit.cause === "magic" && !attacker) || /potion/.test(projectile?.isValid ? projectile.typeId : "")) return 0;
   const from = projectile?.location ?? attacker?.location, bounce = () => {
     const p = projectile?.isValid ? { ...projectile.location } : raised(boss.pos, 3);
     boss.after(1, () => {
@@ -373,6 +375,7 @@ defineBoss("kingdomsatwar:schrolli", {
     if (low && !(boss.attack?.name === "plunge" && boss.t <= IMPACT)) stick(boss);
     if (boss.state === "dying") return;
     shimmer(boss);
+  if (boss.age % 20 === 0) for (const { typeId } of boss.entity.getEffects()) boss.entity.removeEffect(typeId);
     if (boss.age % 20 === 0 && boss.fighting && !boss.scene) milestones(boss);
     if (boss.attack && boss.t === 1 && boss.data.counted !== boss.attack) {
       boss.data.counted = boss.attack;

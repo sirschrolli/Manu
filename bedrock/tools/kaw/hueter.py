@@ -6,7 +6,8 @@
   ihrer Dauer in scripts/data/looks.js (CLIPS) – dort sucht sie `boss.gesture("hieb")`.
 - Haltungen, die beim Umwandeln fehlten (POSES), etwa das Aufstehen des Gruftkönigs.
 - Was sich in Java von selbst bewegt und beim Aufzeichnen stillstand: das Uhrwerk des Stundenwächters, sein Pendel, seine Zahnräder, Manuels Würfel – und
-  Manuels Spielleiterschirm."""
+  Manuels Spielleiterschirm.
+- Schlaf und Wunden: das Lid des Zyklopen, Runen und Risse des Runenwächters, das gedämpfte Leuchten schlafender Hüter."""
 import json
 import re
 
@@ -16,6 +17,7 @@ from PIL import Image
 from . import hueter_poses
 from .bossart import _grid, _image, _painted, _shade, _soft, _tint, _white, EFFECTS
 from .common import MOD
+from .golems import FLICKER, Figure, RISSE, put
 from .rig import rnd
 from .welten import ENGINE, LOOK, PITCH, aligned, movements, puppet
 
@@ -594,6 +596,75 @@ def steps(ctx):
     change(ctx, "rp", "animations/rune_warden.animation.json", warden)
 
 
+# ---------------------------------------------------------------------------------------------------------------- Schlaf und Wunden
+def eyelid(ctx, name="cyclops"):
+    """Das Lid des Zyklopen (CyclopsGeometry): Im Schlaf und geblendet ist es zu, sonst blinzelt er."""
+    def model(data):
+        shape = data["minecraft:geometry"][0]
+        side = lambda u, v, w, h: {"uv": [u, v], "uv_size": [w, h]}
+        shape["bones"].append({"name": "eyelid", "parent": "head", "pivot": [0, 58.1, -9.05], "cubes": [{"origin": [-3.95, 52.9, -9.4], "size": [7.9, 5.2, 0.6], "uv": {
+            "north": side(282, 210, 16, 12), "south": side(300, 210, 16, 12), "east": side(280, 210, 2, 12), "west": side(298, 210, 2, 12), "up": side(282, 208, 16, 2), "down": side(298, 210, 16, -2)}}]})
+
+    def client(data):
+        d = data["minecraft:client_entity"]["description"]
+        d["animations"]["lid"] = f"animation.kaw.{name}.lid"
+        d["scripts"]["initialize"].append("variable.lid = 0;")
+        # (Haltung „sit“: Er ist aufgestanden; „blind“: Er hält sich das Auge)
+        d["scripts"]["pre_animation"].append("t.zu = !math.mod(math.floor(variable.poses / 2), 2) || math.mod(variable.poses, 2) || math.mod(query.life_time, 4.7) < 0.2; variable.lid = variable.lid + (t.zu - variable.lid) * math.min(1, query.delta_time * 14);")
+        d["scripts"]["animate"].append("lid")
+    change(ctx, "rp", f"models/entity/{name}.geo.json", model)
+    change(ctx, "rp", f"animations/{name}.animation.json", lambda d: d["animations"].update({f"animation.kaw.{name}.lid": {"loop": True, "bones": {"eyelid": {"scale": [1, "variable.lid", 1]}}}}))
+    change(ctx, "rp", f"entity/{name}.entity.json", client)
+
+
+def runes(ctx, name="rune_warden"):
+    """Der Runenwächter (RuneWardenRenderer): Wach glimmen seine Runen, im Schlaf sind sie erloschen; unter drei Vierteln, der Hälfte und einem Viertel zeigt er Risse."""
+    figure = Figure(ctx, name)
+    glow = ctx.source(f"assets/{MOD}/textures/entity/iron_golem/runenwaechter_glow.png")
+    if not figure.ready or glow is None:
+        return ctx.warn(f"Hüter: Runen für {name} fehlen")
+    cracks = [ctx.copy_texture(f"entity/iron_golem/risse_{level}", f"entity/iron_golem_risse/{level}") for level in RISSE]
+    share = "query.health / math.max(query.max_health, 1)"
+    figure.layer("risse", cracks, index=f"math.clamp(math.floor({share} * 4), 0, 2)", when=f"{share} < 0.75")
+    light = np.asarray(Image.open(glow).convert("RGBA")).astype(np.uint16)
+    paths = []
+    for i, strength in enumerate(FLICKER):
+        dim = light.copy()
+        dim[..., 3] = (dim[..., 3] * strength + 0.5).astype(np.uint16)
+        paths.append(put(ctx, f"textures/kaw/entity/rune_warden_runen/{i}", Image.fromarray(dim.astype(np.uint8), "RGBA")))
+    figure.look["materials"]["runen"] = "entity_alphablend"
+    figure.before("variable.glut = math.clamp(math.floor(1.9 + 1.2 * math.sin(query.life_time * 241) + 0.5 * math.sin(query.life_time * 1490 + 40)), 0, 3);")
+    figure.layer("runen", paths, material="runen", index="variable.glut", when="math.mod(query.property('kingdomsatwar:poses'), 2)", ignore_lighting=True)
+    figure.save()
+
+
+#: Wie hell ein Hüter im Schlaf noch leuchtet (Anteil; `glow` in seinem Renderer)
+DOZING = {"stone_keeper": 0.16, "sea_witch": 0.35, "hour_warden": 0.18, "soul_shepherd": 0.32}
+
+
+def dozing(ctx, looks):
+    """Schlafende Hüter leuchten kaum: ein zweites Bild, in dem die leuchtenden Stellen matt sind (je deckender, desto weniger leuchten sie)."""
+    for name, share in DOZING.items():
+        picture, bit = ctx.rp / f"textures/kaw/entity/{name}.png", looks.parts["POSES"].get(name, {}).get("dormant")
+        if bit is None or not picture.is_file():
+            ctx.warn(f"Hüter: {name} hat kein Bild für den Schlaf")
+            continue
+        image = np.asarray(Image.open(picture).convert("RGBA")).copy()
+        alpha = image[..., 3].astype(np.float32)
+        image[..., 3] = np.where((alpha > 0) & (alpha < 255), np.round(255 - (255 - alpha) * share), alpha).astype(np.uint8)
+        path = put(ctx, f"textures/kaw/entity/{name}_schlaf", Image.fromarray(image, "RGBA"))
+
+        def client(data):
+            data["minecraft:client_entity"]["description"]["textures"]["schlaf"] = path
+
+        def controller(data):
+            draws = data["render_controllers"][f"controller.render.kaw.{name}"]
+            draws["arrays"] = {"textures": {"Array.schlaf": ["Texture.default", "Texture.schlaf"]}}
+            draws["textures"] = [f"Array.schlaf[math.mod(math.floor(query.property('kingdomsatwar:poses') / {2 ** bit}), 2)]"]
+        change(ctx, "rp", f"entity/{name}.entity.json", client)
+        change(ctx, "rp", f"render_controllers/{name}.render_controllers.json", controller)
+
+
 # ---------------------------------------------------------------------------------------------------------------- Uhrwerk, Pendel, Zahnrad, Würfel
 def always(ctx, name, clip, value):
     """Eine Bewegung, die immer läuft."""
@@ -628,6 +699,16 @@ def gear(ctx):
 HANG, HALF, SWINGS, LONG, WIDE = 26, 20, 3, 14.0, 52          # wie in bp/scripts/boss/hueter/warden.js
 
 
+def faces(cube) -> dict:
+    """Kastenabwicklung als einzelne Flächen (nur so lässt sich ein Teil vergrößern)."""
+    if isinstance(cube["uv"], dict):
+        return cube["uv"]
+    (u, v), (w, h, d) = cube["uv"], cube["size"]
+    face = lambda a, b, c, e: {"uv": [a, b], "uv_size": [c, e]}
+    return {"north": face(u + d, v + d, w, h), "south": face(u + 2 * d + w, v + d, w, h), "east": face(u, v + d, d, h), "west": face(u + d + w, v + d, d, h), "up": face(u + d, v, w, d),
+            "down": face(u + d + w, v + d, w, -d)}
+
+
 def pendulum(ctx):
     """In Java wird das Pendel aus vielen Stücken gezeichnet: das Lager, dreizehn Stangen, die Klinge anderthalbmal so groß. Hier ist es ein einziges Modell;
     es fährt aus dem Lager herab, schwingt und zieht sich wieder hinauf."""
@@ -636,15 +717,6 @@ def pendulum(ctx):
     def build(data):
         parts = {b["name"]: b for b in data["minecraft:geometry"][1]["bones"]}
         head = {**data["minecraft:geometry"][0]["description"], "visible_bounds_width": 32, "visible_bounds_height": 34, "visible_bounds_offset": [0, -7, 0]}
-
-        def faces(cube):
-            """Kastenabwicklung als einzelne Flächen (nur so lässt sich ein Teil vergrößern)."""
-            if isinstance(cube["uv"], dict):
-                return cube["uv"]
-            (u, v), (w, h, d) = cube["uv"], cube["size"]
-            face = lambda a, b, c, e: {"uv": [a, b], "uv_size": [c, e]}
-            return {"north": face(u + d, v + d, w, h), "south": face(u + 2 * d + w, v + d, w, h), "east": face(u, v + d, d, h), "west": face(u + d + w, v + d, d, h), "up": face(u + d, v, w, d),
-                    "down": face(u + d + w, v + d, w, -d)}
 
         def put(cube, down=0.0, big=1.0):
             return {"origin": [rnd(v * big - (down if i == 1 else 0), 3) for i, v in enumerate(cube["origin"])], "size": [rnd(v * big, 3) for v in cube["size"]], "uv": faces(cube)}
@@ -755,6 +827,9 @@ def run(ctx):
     stances(ctx, looks)
     sleepers(ctx, looks)
     steps(ctx)
+    eyelid(ctx)
+    runes(ctx)
+    dozing(ctx, looks)
     knight(ctx)
     clockwork(ctx, looks)
     gear(ctx)

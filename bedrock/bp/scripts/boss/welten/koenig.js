@@ -148,7 +148,7 @@ const beam = art("beam", "beam", 110, {
     const yaw = run.from + (i - LOAD) / (110 - LOAD) * 200;
     boss.yaw = boss.head = yaw;
     if (i % 2) return;
-    run.drop += Math.max(-0.02, Math.min(0.02, steep(boss, target) - run.drop));       // er senkt den Strahl auf die Entfernung seines Ziels
+    if (target.isOnGround) run.drop += Math.max(-0.02, Math.min(0.02, steep(boss, target) - run.drop));   // er senkt den Strahl auf die Entfernung seines Ziels (und folgt keinem Sprung)
     const d = slope(yaw, run.drop), far = wallAt(dimension, h, d, LONG) ?? LONG, end = { x: h.x + d.x * far, y: h.y + d.y * far, z: h.z + d.z * far };
     fx.line(dimension, "glow", h, end, { n: far * 2.6, size: 0.75, ticks: 4, spread: 0.05, color: RIFT });
     fx.line(dimension, "glow", h, end, { n: far * 2.2, size: 0.34, ticks: 4, spread: 0.02, color: 0xffffff });
@@ -157,8 +157,8 @@ const beam = art("beam", "beam", 110, {
   },
 });
 const ahead = (p, yaw) => ({ x: p.x - Math.sin(yaw * Math.PI / 180) * 9, y: p.y, z: p.z + Math.cos(yaw * Math.PI / 180) * 9 });
-/** Neigung des Strahls (Blöcke hinab je Block nach vorn), mit der er sein Ziel in Brusthöhe streift. */
-const steep = (boss, target) => Math.max(0.2, Math.min(1.1, (heart(boss).y - target.location.y - 0.9) / Math.max(3, flat(target.location, boss.pos))));
+/** Neigung des Strahls (Blöcke hinab je Block nach vorn), mit der er sein Ziel an den Füßen streift: Wer im rechten Augenblick springt, entgeht ihm. */
+const steep = (boss, target) => Math.max(0.2, Math.min(1.1, (heart(boss).y - target.location.y - 0.2) / Math.max(3, flat(target.location, boss.pos))));
 const slope = (yaw, drop) => {
   const a = yaw * Math.PI / 180, l = Math.hypot(1, drop);
   return { x: -Math.sin(a) / l, y: -drop / l, z: Math.cos(a) / l };

@@ -1,7 +1,8 @@
 // Ignara, die Flammenpriesterin: Hüterin des ewigen Feuers mitten im Lavameer. Sie schwebt betend vor ihrem Altar; geweckt schwingt sie die Flammenpeitsche,
 // holt damit ein, lässt Glut über den Boden rollen, Säulen aufbrechen und Feueropal regnen. Bei halbem Leben steigt sie als Phönix auf: schneller, härter, und
 // wer ihr zu nahe kommt, verbrennt. Zahlen und Ablauf wie in Java (IgnaraEntity).
-import { attack, defineShot, fx, shoot, skyOf, toward } from "../core/index.js";
+import { attack, defineShot, fx, shoot, toward } from "../core/index.js";
+import { SKY } from "../welten/common.js";
 import { by, guardian, ripple } from "./guardian.js";
 import { stance } from "./mini.js";
 import { burn, clampTo, flat, floorOf, ill, middle, play, rand, reel, servant, sparks } from "./tools.js";
@@ -65,7 +66,7 @@ function pillars(boss, target) {
 guardian("ignara", {
   color: FLAME, element: "fire", music: "magic", xp: 450, floats: true, arena: ARENA, leash: 36, wakeAt: 12, wakeTall: 10, dust: FIRE, sound: { away: say("pillar", 2, 1.3) }, pause: [22, 40], turnRate: 12,
   fury: { element: "fire", attacks: ["beams", "pull"], voice: "call" },
-  sky: skyOf("fire", { tier: 2, color: 0xff6a1a, rider: (victim, boss) => (burn(6)(victim), reel(boss, victim, 1)) }),
+  sky: SKY.priest,
   move(boss, target) {
     hover(boss, target);
     boss.turnTo(target.location, 12);

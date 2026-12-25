@@ -1,9 +1,10 @@
 // Der Seelenhirte: Hüter der Verlorenen, Wächter des Seelenpferchs in der Schattenwelt. Hirtenstab und Laterne, Irrlichter, eine Glocke, deren Klang man
 // überspringt, und ein Pferch aus Seelenfeuer. Zahlen und Ablauf wie in Java (SoulShepherdEntity).
-import { attack, defineShot, fx, shoot, skyOf, spin, toward } from "../core/index.js";
+import { attack, defineShot, fx, shoot, spin, toward } from "../core/index.js";
+import { SKY } from "../welten/common.js";
 import { backOf } from "./arts.js";
-import { by, guardian, pace, ripple } from "./guardian.js";
-import { both, burn, flat, footing, ill, middle, play, rand, sparks } from "./tools.js";
+import { by, fierce, guardian, pace, ripple } from "./guardian.js";
+import { appear, both, burn, flat, footing, ill, middle, play, rand, sparks, vanish } from "./tools.js";
 import { homing } from "./witch.js";
 
 const SOUL = 0x7ae8dc;
@@ -25,7 +26,7 @@ const toll = (boss, damage) => {
 
 guardian("soul_shepherd", {
   color: SOUL, element: "shadow", music: "dark", xp: 450, arena: 27, leash: 34, wakeAt: 12, dust: FOG, sound: { away: say("fog", 2.5, 0.9) }, stride: pace(1, 1.2), stopAt: 3.4,
-  fury: { element: "shadow", attacks: ["lines", "pull"], voice: "fury" }, sky: skyOf("shadow", { color: 0x6fd8e8, sprite: "fire" }),
+  fury: { element: "shadow", attacks: ["lines", "pull"], voice: "fury" }, sky: SKY.ash,
   tick: boss => boss.state !== "sleep" && boss.age % 10 === 0 && sparks(boss, FIRE, lantern(boss), { n: 2, radius: 0.2, speed: 0.3, lift: 0.8, size: 0.2 }),
   awaken: {
     ticks: 72,
@@ -63,7 +64,7 @@ guardian("soul_shepherd", {
         }
         if (t !== 24 || run.hooked !== target.id || flat(target.location, boss.pos) > 4.6) return;
         fx.flat(boss.dimension, "slash", { ...boss.pos, y: boss.pos.y + 1.2 }, 2, 4.2, 7, { color: SOUL, angle: -boss.yaw });
-        boss.hit([target], { damage: 9, push: [0.6, 0.28] });
+        boss.hit([target], { damage: fierce(boss, 9), push: [0.6, 0.28] });
       },
     }),
     // Laternenschwung: ein weiter Bogen aus Seelenfeuer
@@ -77,7 +78,7 @@ guardian("soul_shepherd", {
         }
         if (t !== 14) return;
         fx.sector(boss.dimension, "fire", { ...at, y: at.y + 0.6 }, a - 1.36, a + 1.36, 1.4, 5.8, { n: 60, color: SOUL, glow: true, size: 0.5, ticks: 16, height: 1.2, grow: 2 });
-        boss.hit(boss.around(boss.pos, 5.8, 3).filter(e => flat(e.location, boss.pos) < 1.2 || boss.angleTo(e.location) < 78), { damage: 10, push: [0.9, 0.3], afflict: burn(5) });
+        boss.hit(boss.around(boss.pos, 5.8, 3).filter(e => flat(e.location, boss.pos) < 1.2 || boss.angleTo(e.location) < 78), { damage: fierce(boss, 10), push: [0.9, 0.3], afflict: burn(5) });
       },
     }),
     // Irrlichter: Sie steigen aus der Laterne und suchen sich ihr Opfer
@@ -88,7 +89,7 @@ guardian("soul_shepherd", {
         const every = boss.phase > 1 ? 4 : 6;
         if (t < 12 || t > 32 || (t - 12) % every) return;
         const a = rand(0, Math.PI * 2), born = boss.age, chase = homing(target, 0.5, 0.11);
-        shoot(boss, "irrlicht", lantern(boss), { x: Math.cos(a) * 0.35, y: rand(0.3, 0.45), z: Math.sin(a) * 0.35 }, 0.42, 6, {
+        shoot(boss, "irrlicht", lantern(boss), { x: Math.cos(a) * 0.35, y: rand(0.3, 0.45), z: Math.sin(a) * 0.35 }, 0.42, fierce(boss, 6, 1), {
           guide(shot) {
             // erst sammeln, dann jagen
             if (boss.age - born < 10) shot.v = { x: shot.v.x * 0.9, y: shot.v.y * 0.9, z: shot.v.z * 0.9 };
@@ -110,7 +111,7 @@ guardian("soul_shepherd", {
           play(boss, say("fog", 2.5));
           sparks(boss, FOG, boss.center, { n: 50, radius: 1, speed: 2.4, size: 0.7 });
         }
-        if (t === 8) boss.entity.addEffect("invisibility", 14, { amplifier: 0, showParticles: false });
+        if (t === 8) vanish(boss, 14);
         if (t > 8 && t < 20 && t % 3 === 0) sparks(boss, FOG, boss.center, { n: 8, radius: 1, speed: 1, size: 0.6 });
         if (t === 16) {
           run.at = backOf(boss, target, 2.4);
@@ -121,15 +122,15 @@ guardian("soul_shepherd", {
         }
         if (t === 20) {
           if (run.at) boss.place(run.at);
-          boss.entity.removeEffect("invisibility");
+          appear(boss);
           boss.turnTo(target.location, 360);
           sparks(boss, FOG, boss.center, { n: 50, radius: 1, speed: 3, size: 0.7 });
         }
         if (t !== 24 || flat(target.location, boss.pos) > 4) return;
         play(boss, say("hook", 2, 1.2));
-        boss.hit([target], { damage: 9, push: [0.7, 0.3], afflict: ill("blindness", 30) });
+        boss.hit([target], { damage: fierce(boss, 9), push: [0.7, 0.3], afflict: ill("blindness", 30) });
       },
-      stop: boss => boss.valid && boss.entity.removeEffect("invisibility"),
+      stop: appear,
     }),
     // Seelenpferch: ein Zaun aus Feuer um das Ziel, drei Sekunden lang
     attack({
@@ -173,7 +174,7 @@ guardian("soul_shepherd", {
         boss.shake(26, 0.6, 12);
         fx.wave(boss.dimension, run.at, 0.5, 3.4, 7, { color: 0x8ef0e4, sprite: "fire" });
         fx.line(boss.dimension, "fire", run.at, { x: run.at.x + run.dir.x * 3.5, y: run.at.y, z: run.at.z + run.dir.z * 3.5 }, { n: 24, color: SOUL, glow: true, spread: 0.5, ticks: 24 });
-        boss.hit(boss.around(run.at, 3, 2.5), { damage: 13, push: [0.7, 0.62], from: boss.pos });
+        boss.hit(boss.around(run.at, 3, 2.5), { damage: fierce(boss, 13), push: [0.7, 0.62], from: boss.pos });
       },
     }),
     // Seelensturm (Zorn): Er zieht alle zu sich – wer zu nah kommt, verdorrt

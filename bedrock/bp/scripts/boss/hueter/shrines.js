@@ -15,24 +15,25 @@ import { allBosses, bodyPoint, fighter, fx, groundY, summonBoss, yawOf } from ".
 
 const OWN = "kingdomsatwar:", SPAWN = 48, AGAIN = 900;
 const voice = (boss, kind) => `${OWN}entity.${boss}.${kind}`;
-/** Je Platz: wer dort schläft und wo (vom Block aus), womit man ihn zurückruft, ab wann man etwas ahnt, Farbe, Klang der Ahnung. */
+/** Je Platz: wer dort schläft und wo (vom Block aus), womit man ihn zurückruft, ab wann man etwas ahnt, Farbe, Klang der Ahnung, `rise`: Klang des Erwachens,
+ *  `tear`: wie der Platz klingt und stiebt, wenn sein Hüter fällt ([Klang, laut, hoch, Funken]; ohne: nur Rauch), `over`: was über den Block hinausragt (`dress`). */
 const SHRINES = {
   keeper_stone: { boss: "stone_keeper", home: [0, 0, -4], gift: `${OWN}moonstone`, warn: 30, color: 0xa8d4ff, sound: [voice("stone_keeper", "ambient"), 1.4, 0.7], look: "frost" },
   witch_cauldron: { boss: "sea_witch", home: [0, 3, 0], floats: true, gift: `${OWN}pearl`, warn: 26, color: 0x7af0c8, sound: [voice("sea_witch", "ambient"), 1.2, 0.8], look: "water" },
   soul_bell: { boss: "soul_shepherd", home: [0, -5, 1], gift: `${OWN}soul_crystal`, warn: 30, color: 0x7ae8dc, sound: [voice("soul_shepherd", "bell"), 1.2, 0.7], look: "fire" },
   weaver_nest: { boss: "star_weaver", home: [0, 0, 0], gift: `${OWN}sky_iron_ingot`, warn: 30, color: 0xb8d4ff, sound: [voice("star_weaver", "ambient"), 1, 0.8], look: "star" },
   clock_heart: { boss: "hour_warden", home: [0, 1, 0], yaw: 0, gift: `${OWN}chronit`, warn: 32, color: 0xffc86a, sound: [voice("hour_warden", "ambient"), 1.4, 0.8], look: "glow" },
-  raven_banner: { boss: "robber_knight", home: [2, 0, 2], turned: true, gift: "minecraft:banner", data: 0, warn: 34, color: 0xe4c254, sound: ["HORSE_ANGRY", 2, 0.7], look: "dust", rise: [voice("robber_knight", "horn"), 3, 0.9],
-    tear: `${OWN}block.raven_banner.tear`, phases: ["guarded", "awake", "fallen"], texts: ["hint", "awake", "fallen"] },
+  raven_banner: { boss: "robber_knight", over: "raven_flag", home: [2, 0, 2], turned: true, gift: "minecraft:banner", data: 0, warn: 34, color: 0xe4c254, sound: ["HORSE_ANGRY", 2, 0.7], look: "dust", rise: [voice("robber_knight", "horn"), 3, 0.9],
+    tear: [`${OWN}block.raven_banner.tear`, 2, 0.9, "dust"], phases: ["guarded", "awake", "fallen"], texts: ["hint", "awake", "fallen"] },
   // Priesterin und König: vor ihrem Altar oder Thron, je nachdem, wohin er blickt (`back`: Sie wendet sich ihm zu)
   flame_altar: { boss: "ignara", home: [0, 0.6, 2], turned: true, back: true, gift: `${OWN}fire_opal`, warn: 34, color: 0xff9a3a, sound: [voice("ignara", "pray"), 1.6, 1], look: "flame", phases: ["praying", "awake", "defeated"],
-    rise: [`${OWN}block.flame_altar.ignite`, 2.5, 1], tear: "FIRE_EXTINGUISH" },
+    rise: [`${OWN}block.flame_altar.ignite`, 2.5, 1], tear: ["FIRE_EXTINGUISH", 2, 0.6, "smoke"] },
   void_throne: { boss: "phasmor", home: [0, 0, 5], turned: true, gift: `${OWN}phasit`, warn: 34, color: 0x3fe6cc, sound: [voice("phasmor", "guard"), 1.6, 0.9], look: "glow", phases: ["guarded", "awake", "defeated"],
-    rise: [`${OWN}block.void_throne.kindle`, 2.5, 1], tear: `${OWN}block.void_throne.kindle` },
+    rise: [`${OWN}block.void_throne.kindle`, 2.5, 1], tear: [`${OWN}block.void_throne.kindle`, 2, 0.5, "smoke"] },
   organ_desk: { boss: "sordin", home: [0, 0, 1], turned: true, back: true, gift: `${OWN}echo_crystal`, warn: 36, color: 0x29dfeb, sound: [voice("sordin", "organ"), 1.6, 0.9], look: "glow", phases: ["guarded", "awake", "silenced"],
-    texts: ["hint", "awake", "silenced"], rise: [`${OWN}block.organ_desk.kindle`, 2.5, 1] },
+    texts: ["hint", "awake", "silenced"], rise: [`${OWN}block.organ_desk.kindle`, 2.5, 1], tear: [`${OWN}block.organ_desk.kindle`, 2, 0.5, "smoke"] },
   serpent_altar: { boss: "quetzara", home: [0, 0, 1.4], turned: true, gift: "minecraft:gold_block", warn: 24, color: 0x3fd98a, sound: [voice("quetzara", "hiss"), 2.5, 0.8], look: "leaf", phases: ["sleeping", "awake", "fallen"],
-    texts: ["hint", "awake", "fallen"], rise: [`${OWN}block.serpent_altar.offer`, 2, 1], tear: `${OWN}block.serpent_altar.shatter` },
+    texts: ["hint", "awake", "fallen"], rise: [`${OWN}block.serpent_altar.offer`, 2, 1], tear: [`${OWN}block.serpent_altar.shatter`, 2, 1, "glow"] },
 };
 const PHASES = ["sleeping", "awake", "defeated"], TEXTS = ["hint", "awake", "defeated"];
 const SLEEPS = 0, AWAKE = 1, BEATEN = 2, STATE = "kaw:phase";
@@ -44,6 +45,21 @@ const phaseOf = core => (SHRINES[nameOf(core)].phases ?? PHASES).indexOf(core.pe
 function setPhase(core, phase) {
   const next = (SHRINES[nameOf(core)].phases ?? PHASES)[phase];
   if (core.permutation.getState(STATE) !== next) core.setPermutation(core.permutation.withState(STATE, next));
+  dress(core);
+}
+/** Was kein Block fasst (über dreißig Bildpunkte), steht als Wesen ohne Verstand auf ihm: beim Rabenbanner Querholz, Knauf und Tuch – zerrissen, wenn sein Herr fiel. */
+function dress(core) {
+  const { over } = SHRINES[nameOf(core)] ?? {}, { dimension, location: { x, y, z } } = core;
+  if (!over) return;
+  const at = { x: x + 0.5, y, z: z + 0.5 }, [old, ...twins] = dimension.getEntities({ type: OWN + over, location: at, maxDistance: 0.7 }), stage = phaseOf(core) === BEATEN ? 1 : 0;
+  for (const twin of twins) twin.remove();
+  const flag = old ?? dimension.spawnEntity(OWN + over, at, { initialRotation: YAW[core.permutation.getState("minecraft:cardinal_direction")] ?? 0 });
+  if (flag.getProperty("kingdomsatwar:stage") !== stage) flag.setProperty("kingdomsatwar:stage", stage);
+}
+/** Der Block ist fort, gleich wodurch: Was auf ihm stand, geht mit. */
+function undress({ block: core, dimension, brokenBlockPermutation: { type } }) {
+  const over = SHRINES[type.id.slice(OWN.length)]?.over, { x, y, z } = core.location;
+  if (over && core.typeId !== type.id) for (const e of dimension.getEntities({ type: OWN + over, location: { x: x + 0.5, y, z: z + 0.5 }, maxDistance: 0.7 })) e.remove();
 }
 const say = (core, player, text, color) => actionbar(player, color, t(`block.kingdomsatwar.${nameOf(core)}.${text}`));
 const peaceful = () => world.getDifficulty() === Difficulty.Peaceful;
@@ -78,6 +94,7 @@ function place(core, awake, target) {
 export function watch(core) {
   const id = keyOf(core), shrine = SHRINES[nameOf(core)], { dimension, location } = core;
   if (!shrine) return;
+  dress(core);
   if (beaten.data[id]) {
     delete beaten.data[id];
     beaten.touch();
@@ -132,6 +149,7 @@ export function touch(core, player) {
 block("kingdomsatwar:shrine", {
   onTick: ({ block: core }) => watch(core),
   onPlayerInteract: ({ block: core, player }) => player && touch(core, player),
+  onBreak: undress,
 });
 
 on("boss_defeated", ({ lair }) => {
@@ -146,8 +164,9 @@ on("boss_defeated", ({ lair }) => {
   if (core && !SHRINES[nameOf(core)]) return;               // der Platz ist fort
   if (core) {
     setPhase(core, BEATEN);
-    const { tear } = SHRINES[nameOf(core)];
-    if (tear) fx.sound(core.dimension, tear, core.location, 2, 0.9);
+    const { color, tear: [id, volume, pitch, look = "smoke"] = [] } = SHRINES[nameOf(core)], at = { x: core.location.x + 0.5, y: core.location.y + 1.1, z: core.location.z + 0.5 };
+    if (id) fx.sound(core.dimension, id, at, volume, pitch);
+    fx.burst(core.dimension, look, at, { n: 34, radius: 0.5, speed: 2, lift: look === "smoke" ? 1 : -1, size: 0.4, ticks: 30, color: look === "smoke" ? undefined : color });
   } else {
     beaten.data[lair] = 1;
     beaten.touch();

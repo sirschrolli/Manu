@@ -1,5 +1,6 @@
 // Der Name über dem Kopf: „[47] Dev“, die Zahl golden. Andere Themen hängen Titel an (Weltenretter, Gottestöter):
 //   nameTitle(player, "geschichte", t("title.kingdomsatwar.saviour"))      und wieder weg: nameTitle(player, "geschichte")
+//   nameTitle(player, "geschichte", "§6Weltenretter", { before: true })    vor dem Namen: „[47] Weltenretter Dev“
 // Das Namensschild kennt nur festen Text, darum bekommt es Titel schon übersetzt (deutsch, wie der Auftraggeber spielt, wenn nichts anderes geht).
 import { world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
@@ -8,10 +9,10 @@ import { levelOf } from "./state.js";
 
 const titles = new Map();
 
-/** Setzt oder nimmt einen Titel hinter dem Namen (fertiger Text, auch mit Farbzeichen). */
-export function nameTitle(player, source, text) {
+/** Setzt oder nimmt einen Titel hinter dem Namen – mit `before` davor (fertiger Text, auch mit Farbzeichen). */
+export function nameTitle(player, source, text, { before = false } = {}) {
   const own = titles.get(player.id) ?? new Map();
-  if (text) own.set(source, String(text));
+  if (text) own.set(source, { text: String(text), before });
   else own.delete(source);
   titles.set(player.id, own);
   publish(player);
@@ -19,8 +20,8 @@ export function nameTitle(player, source, text) {
 
 export function publish(player) {
   if (!player.isValid) return;
-  const extra = [...(titles.get(player.id)?.values() ?? [])].map(text => ` ${text}§r`).join("");
-  const tag = `§6[§e${levelOf(player)}§6]§r ${player.name}${extra}`;
+  const own = [...(titles.get(player.id)?.values() ?? [])], put = before => own.filter(title => title.before === before);
+  const tag = `§6[§e${levelOf(player)}§6]§r ${put(true).map(({ text }) => `${text}§r `).join("")}${player.name}${put(false).map(({ text }) => ` ${text}§r`).join("")}`;
   if (player.nameTag !== tag) player.nameTag = tag;
 }
 

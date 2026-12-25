@@ -1,8 +1,9 @@
 // Die Sternenweberin: Spinnerin der Leere. Schlafend hängt sie hoch über ihrem Gelege im Netz; erwacht lässt sie sich fallen. Fäden, die einholen, ein
 // Sternbild, dessen Linien aufflammen, Sterne vom Himmel, und im Zorn die Spindel: vier Fäden, die sich drehen – man überspringt sie. Zahlen und Ablauf wie
 // in Java (StarWeaverEntity).
-import { attack, defineShot, free, fx, give, lob, placeFor, segmentDistance, shoot, skyOf, spin, toward } from "../core/index.js";
-import { by, guardian, pace } from "./guardian.js";
+import { attack, defineShot, free, fx, give, lob, placeFor, segmentDistance, shoot, spin, toward } from "../core/index.js";
+import { SKY } from "../welten/common.js";
+import { by, fierce, guardian, pace } from "./guardian.js";
 import { flat, footing, hold, ill, middle, play, rand, servant, sparks } from "./tools.js";
 import { stance } from "./mini.js";
 
@@ -38,7 +39,7 @@ function landing(boss, damage) {
 guardian("star_weaver", {
   color: STAR, element: "light", music: "beast", xp: 600, arena: 19, leash: 32, wakeAt: 14, dust: DUST, sound: { away: say("thread", 2.5, 0.8) }, stride: pace(1.05, 1.25), stopAt: 3.2, turnRate: 14,
   wake: { radius: 14, height: 15, sight: false },
-  fury: { element: "light", attacks: ["lines", "rain"], voice: "fury" }, sky: skyOf("ice", { tier: 2, color: 0xbfd0ff, sprite: "star" }),
+  fury: { element: "light", attacks: ["lines", "rain"], voice: "fury" }, sky: SKY.star,
   // im Schlaf hängt sie über ihrem Gelege und dreht sich langsam
   onSpawn: boss => hangUp(boss), onReset: boss => hangUp(boss), onLoad: boss => (boss.state === "sleep" ? hangUp(boss) : stance(boss, "hang", false)),
   tick(boss) {
@@ -98,7 +99,7 @@ guardian("star_weaver", {
         if (t === 4) fx.sector(boss.dimension, "glow", feet(boss), Math.atan2(d.z, d.x) - 0.6, Math.atan2(d.z, d.x) + 0.6, 1.5, 4.6, { n: 26, color: STAR, ticks: 9, size: 0.18 });
         if (t !== 11) return;
         play(boss, say("bite", 2.5));
-        boss.hit(boss.around(boss.pos, 4.6, 3).filter(e => boss.angleTo(e.location) < 60), { damage: 13, push: [0.5, 0.22], afflict: ill("poison", 80, 1) });
+        boss.hit(boss.around(boss.pos, 4.6, 3).filter(e => boss.angleTo(e.location) < 60), { damage: fierce(boss, 13), push: [0.5, 0.22], afflict: ill("poison", 80, 1) });
       },
     }),
     // Faden: Er klebt am Ziel, dann holt sie es ein
@@ -124,7 +125,7 @@ guardian("star_weaver", {
         }
         if (t !== 34 || flat(reeled.location, boss.pos) > 4.8) return;
         play(boss, say("bite", 2.5, 1.1));
-        boss.hit([reeled], { damage: 9, push: [0.6, 0.25], afflict: ill("poison", 60) });
+        boss.hit([reeled], { damage: fierce(boss, 9), push: [0.6, 0.25], afflict: ill("poison", 60) });
       },
     }),
     // Netzschuss: eines, im Zorn drei
@@ -172,7 +173,7 @@ guardian("star_weaver", {
         for (let i = 1; i < stars.length; i++) {
           const [a, b] = [stars[i - 1], stars[i]], low = Math.min(a.y, b.y);
           const hit = boss.foes.all().filter(e => e.location.y - low < 2.4 && e.location.y - low > -1.2 && segmentDistance({ ...e.location, y: 0 }, { ...a, y: 0 }, { ...b, y: 0 }) < 0.95);
-          boss.hit(hit, { damage: 12, cause: "magic", push: [0, 0.5], once, afflict: ill("glowing", 100) });
+          boss.hit(hit, { damage: fierce(boss, 12), cause: "magic", push: [0, 0.5], once, afflict: ill("glowing", 100) });
         }
       },
     }),
@@ -194,7 +195,7 @@ guardian("star_weaver", {
           fx.burst(dimension, "star", { ...at, y: at.y + 0.4 }, { n: 30, radius: 0.5, speed: 6, color: STAR, size: 0.45 });
           fx.wave(dimension, at, 0.4, 2.6, 6, { color: STAR, sprite: "star" });
           boss.sound("AMETHYST_BLOCK_BREAK", 1.8, rand(0.6, 0.9), at);
-          boss.hit(boss.around(at, 2.4, 3), { damage: 10, push: [0.4, 0.4], from: at });
+          boss.hit(boss.around(at, 2.4, 3), { damage: fierce(boss, 10), push: [0.4, 0.4], from: at });
         });
       },
     }),
@@ -260,7 +261,7 @@ guardian("star_weaver", {
         if (left > 0.3 && t < 72) return;
         run.down = true;
         boss.setMode("ground");
-        landing(boss, 16);
+        landing(boss, fierce(boss, 16));
       },
       stop: boss => boss.setMode("ground"),
     }),

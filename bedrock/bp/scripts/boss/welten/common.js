@@ -1,4 +1,5 @@
 // Was die Bosse der Welten gemeinsam brauchen: Himmelswacht je Boss, Einschlag, Ruck zum Boss, Diener auf den Gegner hetzen, Schwellen des Lebens.
+import { MolangVariableMap, system } from "@minecraft/server";
 import { AFFLICT, fx, give, groundY, middle, unit } from "../core/index.js";
 import { alive } from "../../core/combat.js";
 import { dist, flat } from "../../core/vec.js";
@@ -29,7 +30,19 @@ export const SKY = {
   echo: { tier: 2, color: 0x29dfeb, sprite: "sound", rider: all(curse("nausea", 120), reel(1)) },
   wind: { tier: 2, color: 0x62dbe8, sprite: "wind", rider: all(curse("nausea", 120), curse("slowness", 80), reel(1)) },
   serpent: { tier: 2, color: 0x3fd98a, sprite: "spore", rider: all(curse("poison", 120, 1), curse("slowness", 80, 1), reel(0.9)) },
+  keeper: { tier: 1, color: 0x9ed0ff, sprite: "frost", rider: all(curse("slowness", 80, 2), curse("mining_fatigue", 100, 1)) },
+  ash: { tier: 1, color: 0x6fd8e8, sprite: "fire", rider: curse("wither", 120) },
+  raven: { tier: 2, color: 0xe4c254, sprite: "star", rider: all(curse("slowness", 120, 1), curse("mining_fatigue", 120), reel(0.8)) },
+  time: { tier: 2, color: 0xffb347, sprite: "glow", rider: all(curse("slowness", 60, 3), curse("mining_fatigue", 80, 1), reel(0.8)) },
 };
+
+/** Ein Bild, das über einem Block in der Luft steht (tools/kaw/zierrat.py): zweimal in der Sekunde neu gesetzt, und dank der Weltzeit `t` ohne Ruck. */
+export function hang(dimension, id, at, values) {
+  const vars = new MolangVariableMap();
+  for (const key in values) vars.setFloat(`variable.${key}`, values[key]);
+  vars.setFloat("variable.t", system.currentTick % 7200 / 20);
+  dimension.spawnParticle(`kingdomsatwar:${id}`, at, vars);
+}
 
 /** Diese Bosse werden in Java mit sinkendem Leben weder stärker noch schneller – nur der Zorn (Fury) legt zu. */
 export const STEADY = { power: () => 1, tempo: () => 1 };
@@ -205,3 +218,9 @@ export function shine(boss, on) {
   boss.data.glanz = on;
   boss.entity.setProperty("kingdomsatwar:glanz", on ? 1 : 0);
 }
+
+/** Wo der `k`-te der sieben Kronensplitter steht, die den Weltenfresser binden (`c`: Mitte des Rings). */
+export const shardAt = (c, k) => {
+  const a = -Math.PI / 2 + (k + 0.5) * Math.PI * 2 / 7;
+  return { x: Math.floor(c.x) + Math.round(Math.cos(a) * 15.5), y: Math.floor(c.y) + 1, z: Math.floor(c.z) + Math.round(Math.sin(a) * 15.5) };
+};

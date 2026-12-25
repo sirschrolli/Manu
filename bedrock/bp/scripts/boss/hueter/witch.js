@@ -2,8 +2,9 @@
 // sie dabei ansieht, treibt zu ihr hin – und ruft Haie. Zahlen und Ablauf wie in Java (SeaWitchEntity).
 import { alive } from "../../core/combat.js";
 import { actionbar, t as text } from "../../core/text.js";
-import { attack, defineShot, fx, isPlayer, shoot, skyOf, toward } from "../core/index.js";
-import { by, fan, guardian, row, warnRow } from "./guardian.js";
+import { attack, defineShot, fx, isPlayer, shoot, toward } from "../core/index.js";
+import { SKY } from "../welten/common.js";
+import { by, fan, fierce, guardian, row, warnRow } from "./guardian.js";
 import { both, flat, footing, hold, ill, middle, play, rand, servant, sparks } from "./tools.js";
 
 const GLOW = 0x7af0c8, TIDE = 0x4fd0e8;
@@ -28,7 +29,7 @@ defineShot("tinte", {
 
 guardian("sea_witch", {
   color: GLOW, element: "water", music: "magic", xp: 400, floats: true, arena: 24, leash: 30, wakeAt: 10, dust: INK, sound: { away: say("laugh", 2, 1.1) }, pause: [24, 40],
-  fury: { element: "water", attacks: ["rain", "pull"], voice: "fury" }, sky: skyOf("water", { color: 0x3fe0c0 }),
+  fury: { element: "water", attacks: ["rain", "pull"], voice: "fury" }, sky: SKY.reef,
   // sie umkreist ihr Ziel schwebend
   move(boss, target) {
     const { data } = boss, wild = boss.phase > 1;
@@ -48,6 +49,8 @@ guardian("sea_witch", {
       return;
     }
     if (age % 12 === 0) sparks(boss, { sprite: "glow", color: GLOW }, boss.center, { n: 3, radius: 0.8, speed: 0.4, lift: 0.8, ticks: 26, size: 0.16 });
+    // im Zorn zieht Tinte hinter ihr her
+    if (boss.phase > 1 && age % 5 === 0) sparks(boss, INK, boss.center, { n: 4, radius: 0.5, speed: 0.3, ticks: 40, size: 0.55 });
   },
   awaken: {
     ticks: 70,
@@ -105,7 +108,7 @@ guardian("sea_witch", {
           for (const e of boss.around(at, r * 1.8, r * 1.4)) {
             const d = flat(e.location, at), way = toward(e.location, at), y = Math.max(-0.04, Math.min(0.03, (at.y + 0.6 - e.location.y) * 0.02));
             boss.fling(e, { x: way.x * 0.07 - way.z * 0.09, y, z: way.z * 0.07 + way.x * 0.09 });
-            if (i % 10 === 9 && d < r) boss.hurt(e, 3, "magic");
+            if (i % 10 === 9 && d < r) boss.hurt(e, fierce(boss, 3, 1), "magic");
           }
         });
       },
@@ -140,17 +143,18 @@ guardian("sea_witch", {
         boss.hit(boss.around(boss.pos, 4.4, 4).filter(e => run.charmed.has(e.id)), { damage: 8, push: [0.6, 0.3], afflict: ill("slowness", 40, 1) });
       },
     }),
-    // Blase: Sie schließt das Ziel ein und presst ihm die Luft ab
+    // Blase: Sie schließt das Ziel ein (im Zorn noch einen) und presst ihm die Luft ab
     attack({
       name: "bubble", clip: "attack_6", ticks: 40, cooldown: 160, turn: 14, turnRate: 14, again: false, weight: by(1, 1, 0),
       tick(boss, target, t, run) {
         if (t === 2) {
-          run.at = footing(boss, target.location, 2, 6) ?? { ...target.location };
-          fx.circle(boss.dimension, run.at, 1.8, 10, { color: 0x8ae8ff, sprite: "water" });
+          const other = boss.phase > 1 && boss.around(boss.pos, 24, 16).find(e => isPlayer(e) && e.id !== target.id);
+          run.spots = [target, ...(other ? [other] : [])].map(e => footing(boss, e.location, 2, 6) ?? { ...e.location });
+          for (const at of run.spots) fx.circle(boss.dimension, at, 1.8, 10, { color: 0x8ae8ff, sprite: "water" });
         }
         if (t !== 12) return;
         play(boss, say("bubble", 2.5));
-        for (const e of boss.around(run.at, 1.8, 3)) {
+        for (const e of new Map(run.spots.flatMap(at => boss.around(at, 1.8, 3)).map(e => [e.id, e])).values()) {
           if (isPlayer(e)) actionbar(e, "§b", text(lines("bubble")));
           const tall = (middle(e, 1).y - e.location.y) * 1.45;
           fx.stand(boss.dimension, "sphere", { ...e.location, y: e.location.y - 0.3 }, { width: tall, height: tall, ticks: 52, rise: 0.2, sink: 0.1, glow: true, color: 0x9ae8ff });
@@ -161,7 +165,7 @@ guardian("sea_witch", {
             end(v) {
               fx.burst(boss.dimension, "water", middle(v), { n: 30, radius: 0.8, speed: 4 });
               play(boss, say("bubble", 1.6, 1.6), v.location);
-              boss.hurt(v, 5, "magic");
+              boss.hurt(v, fierce(boss, 5), "magic");
             },
           });
         }
@@ -195,7 +199,7 @@ guardian("sea_witch", {
         }
         if (t !== 16 || !run.from) return;
         play(boss, say("coral", 2.5));
-        for (const dir of run.dirs) row(boss, run.from, dir, { count: 10, step: 1.6, every: 2, first: 1.6, shape: "coral", sprite: "water", damage: 9, up: 0.85 });
+        for (const dir of run.dirs) row(boss, run.from, dir, { count: 10, step: 1.6, every: 2, first: 1.6, shape: "coral", sprite: "water", damage: fierce(boss, 9, 1), up: 0.85, afflict: ill("slowness", 40, 1) });
       },
     }),
     // Fluch der Tiefe (Zorn): Wer im Kreis bleibt, wird schwach, und sie heilt sich daran
@@ -228,7 +232,7 @@ guardian("sea_witch", {
         if (t !== 12) return;
         fx.ring(boss.dimension, "water", { ...boss.pos, y: boss.pos.y + 0.5 }, 1.5, { n: 40, grow: 14, spin: 300, ticks: 8, size: 0.45 });
         fx.flat(boss.dimension, "slash", { ...boss.pos, y: boss.pos.y + 0.4 }, 3.4, 4.8, 8, { color: TIDE, spin: -500 });
-        boss.hit(boss.around(boss.pos, 4.8, 4), { damage: 11, push: [1.1, 0.4] });
+        boss.hit(boss.around(boss.pos, 4.8, 4), { damage: fierce(boss, 11), push: [1.1, 0.4] });
       },
     }),
   ],

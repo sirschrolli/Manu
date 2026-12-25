@@ -2,9 +2,10 @@
 // dann ansieht, erstarrt), hängt ein Pendel über sein Ziel und spult sich zurück, wenn ihn niemand stört. Zahlen und Ablauf wie in Java (HourWardenEntity).
 import { actionbar, t as text } from "../../core/text.js";
 import { full } from "../../gear/armor.js";
-import { attack, clear, fx, groundY, skyOf, spin, toward, wallAt } from "../core/index.js";
+import { attack, clear, fx, groundY, spin, toward, wallAt } from "../core/index.js";
+import { SKY } from "../welten/common.js";
 import { backOf } from "./arts.js";
-import { by, guardian, pace, ripple, tell } from "./guardian.js";
+import { by, fierce, guardian, pace, ripple, tell } from "./guardian.js";
 import { flat, footing, height, hold, ill, isPlayer, middle, places, play, rand, sparks } from "./tools.js";
 
 const AMBER = 0xffb347, GOLD = 0xffc86a;
@@ -170,13 +171,13 @@ function hourglass(boss, at) {
     fx.blast(dimension, { ...at, y: at.y + 0.6 });
     fx.burst(dimension, "dust", { ...at, y: at.y + 0.5 }, { n: 50, radius: 1.4, speed: 5, size: 0.45, color: 0xf0d890 });
     fx.wave(dimension, at, 0.6, 3.5, 7, { color: AMBER, sprite: "dust" });
-    boss.hit(boss.around(at, 3.4, 3), { damage: 12, cause: "magic", push: [0, 0.5], from: at });
+    boss.hit(boss.around(at, 3.4, 3), { damage: fierce(boss, 12), cause: "magic", push: [0, 0.5], from: at });
   });
 }
 
 guardian("hour_warden", {
   color: AMBER, element: "steel", music: "beast", xp: 700, arena: 18, leash: 30, wakeAt: 13, dust: DUST, sound: { away: say("blink", 2.5, 0.9) }, stride: pace(1, 1.2), stopAt: 3.6, pause: [16, 32],
-  fury: { element: "steel", attacks: ["beams", "sectors"], voice: "fury" }, sky: skyOf("steel", { tier: 2, color: AMBER, sprite: "glow" }),
+  fury: { element: "steel", attacks: ["beams", "sectors"], voice: "fury" }, sky: SKY.time,
   tick: boss => boss.state !== "sleep" && boss.age % 16 === 0 && sparks(boss, DUST, boss.center, { n: 3, radius: 1.1, speed: 0.4, lift: 0.5, ticks: 24, size: 0.16 }),
   onReset: boss => Object.assign(boss.data, { rewinds: 0, taken: 0, frozen: undefined, stopped: undefined, hung: undefined, rewound: undefined }),
   // das Uhrwerk zieht sich auf, dann schlägt die Glocke

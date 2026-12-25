@@ -5,13 +5,14 @@ import { world } from "@minecraft/server";
 import { alive, hurt } from "../../core/combat.js";
 import { onDamage } from "../../core/damage.js";
 import { guard, soon } from "../../core/time.js";
-import { allBosses, attack, defineShot, fx, lob, shoot, skyOf, toward, wallAt } from "../core/index.js";
+import { allBosses, attack, defineShot, fx, lob, shoot, toward, wallAt } from "../core/index.js";
+import { SKY } from "../welten/common.js";
 import { blinkSpot } from "../bricks/magic.js";
 import { backOf } from "./arts.js";
 import { by, guardian, pace } from "./guardian.js";
 import { stance } from "./mini.js";
 import { hoist } from "./stones.js";
-import { flat, footing, ill, isPlayer, middle, play, rand, reel, roomy, sparks } from "./tools.js";
+import { appear, flat, footing, ill, isPlayer, middle, play, rand, roomy, sparks, vanish } from "./tools.js";
 
 const PHASIT = 0x3fe6cc, MIRROR = "kingdomsatwar:phasmor_illusion";
 const say = (kind, volume = 2.5, pitch = 1) => [`kingdomsatwar:entity.phasmor.${kind}`, volume, pitch];
@@ -138,7 +139,7 @@ function swallow(e) {
 guardian("phasmor", {
   color: PHASIT, element: "void", music: "dark", xp: 500, arena: 17, leash: 40, wakeAt: 14, wakeTall: 10, dust: DUST, sound: { away: say("blink", 2, 0.8) }, stride: pace(1, 1.25), stopAt: 3.4, pause: [20, 38], turnRate: 14,
   fury: { element: "void", attacks: ["pull", "sectors"], voice: "awaken" },
-  sky: skyOf("shadow", { tier: 2, color: PHASIT, sprite: "glow", rider: (victim, boss) => (ill("slowness", 80, 2)(victim), reel(boss, victim, 1.1)) }),
+  sky: SKY.phase,
   // Geschosse trifft er zur Hälfte nicht: Er ist schon anderswo
   guard(boss, hit) {
     if (!hit.projectile || boss.attack?.name === "stagger" || boss.transition > 0 || Math.random() < 0.5) return undefined;
@@ -213,28 +214,28 @@ guardian("phasmor", {
         cleave(boss, 5.2, 66, more(boss, 11));
       },
     }),
-    // Phasensprung in den Rücken
+    // Phasensprung in den Rücken: Wo er zerfließt, steht schon fest, wohin (ein Ring zeigt es) – wer sofort losläuft, dem fährt die Klinge ins Leere
     attack({
       name: "blink", clip: "attack_4", ticks: 40, cooldown: 0, turn: 0, steady: true, away: true, again: false, weight: by(1, 2, 1, 5.5, 12),
-      tick(boss, target, t) {
+      tick(boss, target, t, run) {
         if (t === 8) {
           play(boss, say("blink", 2.2));
           phase(boss, boss.center);
-          boss.entity.addEffect("invisibility", 8, { amplifier: 0, showParticles: false });
+          vanish(boss, 8);
+          run.at = backOf(boss, target, 2.6) ?? blinkSpot(boss, target, { near: 2, far: 3.6 });
+          if (run.at) fx.circle(boss.dimension, run.at, 4.4, 11, { color: PHASIT });
         }
         if (t === 14) {
-          const at = backOf(boss, target, 2.6) ?? blinkSpot(boss, target, { near: 2, far: 3.6 });
-          if (at) shift(boss, at);
-          boss.entity.removeEffect("invisibility");
+          if (run.at) shift(boss, run.at);
+          appear(boss);
           boss.turnTo(target.location, 360);
-          fx.sector(boss.dimension, "glow", { ...boss.pos, y: boss.pos.y + 0.15 }, 0, Math.PI * 2, 4.1, 4.4, { n: 30, color: PHASIT, ticks: 6, size: 0.18 });
         }
         if (t === 16) play(boss, say("swing", 2, 1.1));
         if (t !== 19) return;
         play(boss, say("slash", 2.6, 1.1));
         cleave(boss, 4.4, 57, more(boss, 13));
       },
-      stop: boss => boss.valid && boss.entity.removeEffect("invisibility"),
+      stop: appear,
     }),
     // Trugbilder: Sie umstellen das Ziel, und einer von ihnen ist er
     attack({
@@ -325,16 +326,20 @@ guardian("phasmor", {
         }
       },
     }),
-    // Phasensturm (gekrönt): fünf Sprünge, jeder mit einem Rundschlag
+    // Phasensturm (gekrönt): fünf Sprünge, jeder mit einem Rundschlag. Wo er gleich steht, glüht der Boden zehn Ticks vorher auf – wer hinausläuft, entgeht ihm
     attack({
       name: "storm", clip: "attack_8", ticks: 84, cooldown: 0, phase: 2, turn: 0, steady: true, away: true, again: false, weight: 2,
-      tick(boss, target, t) {
-        const i = (t - 8) / 14;
+      tick(boss, target, t, run) {
+        const next = t / 14, i = (t - 8) / 14;
+        if (Number.isInteger(next) && next < 5) {
+          const foes = boss.around(boss.pos, 22, 8);
+          run.aim = foes[Math.floor(Math.random() * foes.length)] ?? target;
+          run.at = blinkSpot(boss, run.aim, { near: 1.8, far: 3.2 });
+          fx.circle(boss.dimension, run.at ?? boss.ground(boss.pos), 3.8, 10, { color: PHASIT });
+        }
         if (Number.isInteger(i) && i >= 0 && i < 5) {
-          const foes = boss.around(boss.pos, 22, 8), aim = foes[Math.floor(Math.random() * foes.length)] ?? target, at = blinkSpot(boss, aim, { near: 1.8, far: 3.2 });
-          if (at) shift(boss, at, say("blink", 2, rand(1.1, 1.4)));
-          boss.turnTo(aim.location, 360);
-          fx.circle(boss.dimension, boss.ground(boss.pos), 3.8, 3, { color: PHASIT });
+          if (run.at) shift(boss, run.at, say("blink", 2, rand(1.1, 1.4)));
+          if (run.aim?.isValid) boss.turnTo(run.aim.location, 360);
         }
         if ((t - 10) % 14 || t < 10 || t > 66) return;
         play(boss, say("slash", 2.2, 1.2));

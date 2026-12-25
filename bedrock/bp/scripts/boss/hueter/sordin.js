@@ -5,11 +5,12 @@ import { EquipmentSlot, MolangVariableMap, world } from "@minecraft/server";
 import { alive } from "../../core/combat.js";
 import { guard } from "../../core/time.js";
 import { dist } from "../../core/vec.js";
-import { allBosses, attack, clear, fighter, fx, segmentDistance, skyOf, spin } from "../core/index.js";
+import { allBosses, attack, clear, fighter, fx, segmentDistance, spin } from "../core/index.js";
+import { SKY } from "../welten/common.js";
 import { backOf } from "./arts.js";
 import { by, guardian, pace, ripple } from "./guardian.js";
 import { stance } from "./mini.js";
-import { flat, footing, ill, isPlayer, middle, play, rand, reel, sparks } from "./tools.js";
+import { appear, flat, footing, ill, isPlayer, middle, play, rand, sparks, vanish } from "./tools.js";
 
 const SCULK = 0x29dfeb, CRYSTAL = 0x9cd8ff;
 const say = (kind, volume = 2.5, pitch = 1) => [`kingdomsatwar:entity.sordin.${kind}`, volume, pitch];
@@ -82,7 +83,7 @@ function jar(boss) {
   boss.data.jarred = boss.age;
   boss.startAttack(boss.def.attacks.find(a => a.name === "stagger"), boss.target);
   play(boss, say("stagger", 3));
-  boss.entity.removeEffect("invisibility");
+  appear(boss);
 }
 const rings = (block, player) => {
   if (block?.typeId !== "minecraft:noteblock") return;
@@ -108,10 +109,10 @@ world.afterEvents.playerInteractWithBlock.subscribe(guard("Lärm bei Sordin", ({
 
 guardian("sordin", {
   color: SCULK, element: "sound", music: "dark", xp: 500, arena: 30, leash: 44, wakeAt: 10, wakeTall: 12, dust: DUST, sound: { away: say("hush", 1.6, 1.2) }, stride: pace(1, 1.25), stopAt: 3.6, pause: [20, 38], turnRate: 12,
-  fury: { element: "sound", attacks: ["waves", "beams"], voice: "fortissimo" },
-  sky: skyOf("shadow", { tier: 2, color: SCULK, sprite: "glow", rider: (victim, boss) => (ill("nausea", 120)(victim), reel(boss, victim, 1)) }),
+  immune: ["darkness", "blindness"], fury: { element: "sound", attacks: ["waves", "beams"], voice: "fortissimo" },
+  sky: SKY.echo,
   guard: (boss, hit) => {
-    if (boss.entity.getEffect("invisibility")) boss.after(1, () => boss.valid && boss.entity.removeEffect("invisibility"));
+    if (boss.data.veil > boss.age) boss.after(1, () => appear(boss));
     return boss.attack?.name === "stagger" ? hit.amount * 1.3 : undefined;
   },
   onReset: boss => stance(boss, "fortissimo", false),
@@ -218,7 +219,7 @@ guardian("sordin", {
         }
         if (t === 12) {
           sparks(boss, DUST, boss.center, { n: 40, radius: 1, speed: 2 });
-          boss.entity.addEffect("invisibility", 32, { amplifier: 0, showParticles: false });
+          vanish(boss, 32);
           boss.fury?.hold(50);
         }
         if (t > 12 && t < 40) return void boss.chase(target, { stopAt: 5, speed: boss.def.stride(boss) * 1.3, turnRate: 20 });
@@ -230,7 +231,7 @@ guardian("sordin", {
           fx.circle(boss.dimension, boss.ground(boss.pos), 4.4, 14, { color: SCULK });
         }
         if (t === 44) {
-          boss.entity.removeEffect("invisibility");
+          appear(boss);
           sparks(boss, DUST, boss.center, { n: 40, radius: 1, speed: 3 });
           play(boss, say("swing", 2, 0.8));
         }
@@ -239,7 +240,7 @@ guardian("sordin", {
         play(boss, say("fork", 1.8, 1.3));
         cleave(boss, 57, 12);
       },
-      stop: boss => boss.valid && boss.entity.removeEffect("invisibility"),
+      stop: appear,
     }),
     // Widerhall: Wo man eben stand, bricht der Schall auf – in Bewegung bleiben
     attack({

@@ -3,10 +3,11 @@
 // ihre Haut ab und verschwindet; was da liegt, platzt. Zahlen und Ablauf wie in Java (QuetzaraEntity, VenomGlobEntity, ShedSkinEntity).
 import { alive, hurt } from "../../core/combat.js";
 import { clamp, dist } from "../../core/vec.js";
-import { attack, defineShot, fx, groundY, shoot, skyOf, spin, toward, wallAt } from "../core/index.js";
+import { attack, defineShot, fx, groundY, shoot, spin, toward, wallAt } from "../core/index.js";
+import { SKY } from "../welten/common.js";
 import { guardian } from "./guardian.js";
 import { Limb, limbsOf } from "./limbs.js";
-import { flat, footing, hold, ill, middle, play, rand, reel, sparks } from "./tools.js";
+import { appear, flat, footing, hold, ill, middle, play, rand, sparks, vanish } from "./tools.js";
 
 const JADE = 0x3fd98a, VENOM = 0xa8e83a, ARENA = 21, DEG = Math.PI / 180, UP = 0.65;
 const say = (kind, volume = 2.5, pitch = 1) => [`kingdomsatwar:entity.quetzara.${kind}`, volume, pitch];
@@ -186,8 +187,8 @@ class Serpent {
     this.hidden = on;
     boss.entity.setProperty("kingdomsatwar:look", boss.data.molted ? 1 : 0);
     for (const { body } of this.limbs) body?.look(this.skin);
-    if (on) this.boss.entity.addEffect("invisibility", 200, { amplifier: 0, showParticles: false });
-    else this.boss.entity.removeEffect("invisibility");
+    if (on) vanish(boss, 200);
+    else appear(boss);
   }
   /** Die Schnauze. */
   get snout() {
@@ -289,8 +290,8 @@ guardian("quetzara", {
     const k = wild(boss) ? 0.65 : 1, long = boss.lastAttack === "feathers" || boss.lastAttack === "constrict" ? 10 : 0;
     return [14 * k + long, 32 * k + long];
   },
-  fury: { element: "poison", attacks: ["sectors", "beams"], voice: "screech" },
-  sky: skyOf("nature", { tier: 2, color: JADE, sprite: "spore", rider: (victim, boss) => (ill("poison", 120, 1)(victim), ill("slowness", 80, 1)(victim), reel(boss, victim, 0.9)) }),
+  immune: ["poison"], fury: { element: "poison", attacks: ["sectors", "beams"], voice: "screech" },
+  sky: SKY.serpent,
   move(boss, target) {
     const s = leib(boss), d = flat(target.location, s.at), { goal } = boss.data;
     // frisch gehäutet schleicht sie erst einmal davon

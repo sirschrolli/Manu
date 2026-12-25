@@ -3,9 +3,10 @@
 // geduckt hält man stand. Zahlen und Ablauf wie in Java (VentorEntity, WindVortexEntity, GladiatorNetEntity).
 import { alive } from "../../core/combat.js";
 import { snare } from "../../items/shots.js";
-import { attack, clear, defineShot, fx, placeFor, shoot, skyOf, spin, toward } from "../core/index.js";
+import { attack, clear, defineShot, fx, placeFor, shoot, spin, toward } from "../core/index.js";
+import { SKY } from "../welten/common.js";
 import { guardian, pace } from "./guardian.js";
-import { flat, footing, ill, isPlayer, middle, play, rand, reel, sparks } from "./tools.js";
+import { flat, footing, ill, isPlayer, middle, play, rand, sparks } from "./tools.js";
 
 const WIND = 0x62dbe8, BRONZE = 0xd7b25e, ARENA = 22, NET = "kingdomsatwar:gladiator_net";
 const say = (kind, volume = 2.5, pitch = 1) => [`kingdomsatwar:entity.ventor.${kind}`, volume, pitch];
@@ -136,10 +137,19 @@ const pick = (near, middle, far, ready = () => true, spear = 0) => (boss, target
 guardian("ventor", {
   color: WIND, element: "wind", music: "warrior", xp: 500, arena: ARENA, leash: 25, wakeAt: 12, patience: 600, dust: GUST, sound: { away: say("gather", 2, 1.2) }, stride: pace(1, 1.15), stopAt: 3.6, pause: [16, 34], turnRate: 14,
   fury: { element: "wind", attacks: ["beams", "pull"], voice: "rage" },
-  sky: skyOf("shadow", { tier: 2, color: WIND, sprite: "cloud", rider: (victim, boss) => (ill("nausea", 120)(victim), ill("slowness", 80)(victim), reel(boss, victim, 1)) }),
-  // Windladungen tun ihm nichts
+  sky: SKY.wind,
+  // Windladungen tun ihm nichts, und solange die Böe weht oder er sich im Zyklon dreht, prallt jedes andere Geschoss an ihm ab (nur sein eigener Dreizack nicht)
   guard(boss, hit) {
-    if (/wind_charge/.test(hit.projectile?.typeId ?? "")) hit.cancel = true;
+    const id = hit.projectile?.typeId ?? "", { attack: now, t } = boss;
+    if (/wind_charge/.test(id)) hit.cancel = true;
+    else if (id && id !== "kingdomsatwar:storm_trident" && (now?.name === "gust" ? t >= 8 && t <= 22 : now?.name === "cyclone" && t >= 10 && t <= 62)) {
+      const at = { ...hit.projectile.location };
+      hit.cancel = true;
+      boss.after(1, () => {
+        play(boss, ["BREEZE_DEFLECT", 1.4, 0.8], at);
+        sparks(boss, GUST, at, { n: 10, radius: 0.2, speed: 3 });
+      });
+    }
     return undefined;
   },
   // Verlässt ihn das Publikum, zieht er sich ins Siegel zurück; ohne Siegel bleibt er

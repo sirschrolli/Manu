@@ -1,9 +1,12 @@
 // Ritter Kuno von Rabenfels, Herr der Raubritterburg. Er hält Hof zu Pferd unter seinem Rabenbanner. Sein Lanzenritt bricht an einem gehobenen Schild –
 // dann wankt er. Bei halbem Leben wirft ihn das Ross ab, und er kämpft zu Fuß weiter, mit Streitkolben und Schild. Zahlen wie in Java (RobberKnightEntity).
-import { ItemStack } from "@minecraft/server";
+import { ItemStack, world } from "@minecraft/server";
 import { onDamage } from "../../core/damage.js";
+import { guard } from "../../core/time.js";
+import { wear } from "../../gear/lib.js";
 import { blocking, breakShield, disableShield } from "../../mobs/shield.js";
-import { attack, fx, skyOf, toward } from "../core/index.js";
+import { attack, fx, toward } from "../core/index.js";
+import { SKY } from "../welten/common.js";
 import { guardian, pace } from "./guardian.js";
 import { flat, footing, ill, isPlayer, places, play, rand, servant, sparks } from "./tools.js";
 import { stance } from "./mini.js";
@@ -24,14 +27,15 @@ function dismount(boss, on = true) {
   boss.entity.triggerEvent(on ? "kaw:zu_fuss" : "kaw:zu_pferd");
 }
 
-/** Sein Rappe flieht: Wer will, kann ihn zähmen. Der Sattel bleibt im Staub liegen. Beides nur beim ersten Sturz. */
+const STEED = "kingdomsatwar:warhorse", SADDLED = "kaw:kunos_rappe";
+/** Sein Rappe flieht, gesattelt und herrenlos: Wer will, reitet ihn zu. Nur beim ersten Sturz. */
 function bolt(boss) {
   boss.data.keep = { ...boss.data.keep, thrown: true };
   const { dimension } = boss, back = { x: -boss.forward.x, z: -boss.forward.z };
-  const e = dimension.spawnEntity("kingdomsatwar:warhorse", boss.pos);
+  const e = dimension.spawnEntity(STEED, boss.pos, { initialRotation: boss.yaw + 180, initialPersistence: true });
   e.setProperty("kingdomsatwar:look", 2);
-  e.setRotation({ x: 0, y: boss.yaw + 180 });
-  dimension.spawnItem(new ItemStack("minecraft:saddle"), boss.point(0, 0.6, -1.2));
+  e.setDynamicProperty(SADDLED, true);
+  e.triggerEvent("kaw:stray");
   play(boss, horse("GALLOP", 1.6, 1));
   boss.during(50, i => {
     if (!e.isValid) return false;
@@ -41,6 +45,11 @@ function bolt(boss) {
     return true;
   });
 }
+
+// Fällt der Rappe, bleibt sein Sattel liegen
+world.afterEvents.entityDie.subscribe(guard("Kunos Rappe", ({ deadEntity: e }) => {
+  if (e.isValid && e.getDynamicProperty(SADDLED)) e.dimension.spawnItem(new ItemStack("minecraft:saddle"), { ...e.location, y: e.location.y + 0.8 });
+}), { entityTypes: [STEED] });
 
 /** Ein Schlag im Bogen vor ihm (halber Winkel in Grad; 180: rundum). */
 const swing = (boss, range, half, damage, push, more) =>
@@ -83,6 +92,7 @@ function hail(boss, marks) {
 /** Am gehobenen Schild zersplittert die Lanze. */
 function shatter(boss, player, dir) {
   const { dimension } = boss, tip = { x: boss.pos.x + dir.x * 2.7, y: boss.pos.y + 1.7, z: boss.pos.z + dir.z * 2.7 };
+  wear(player, 12, /shield$/.test(player.getComponent("minecraft:equippable").getEquipment("Offhand")?.typeId) ? "Offhand" : "Mainhand");
   disableShield(player, 3);
   boss.join(player);
   boss.fling(player, { x: dir.x * 0.9, y: 0.25, z: dir.z * 0.9 });
@@ -98,7 +108,7 @@ const afoot = (near, middle, far) => (boss, target, d) => (riding(boss) ? 0 : d 
 
 guardian("robber_knight", {
   color: GOLD, element: "steel", music: "beast", xp: 450, arena: 30, leash: 40, wakeAt: 14, wakeTall: 12, dust: DUST, sound: { away: horse("GALLOP", 2, 0.8) }, stride: pace(1.15, 1), stopAt: boss => (riding(boss) ? 4.4 : 2.4), pause: [16, 32],
-  fury: { element: "steel", attacks: ["rain", "lines"], voice: "horn" }, sky: skyOf("steel", { tier: 2, color: GOLD, sprite: "star" }),
+  fury: { element: "steel", attacks: ["rain", "lines"], voice: "horn" }, sky: SKY.raven,
   onSpawn: boss => dismount(boss, false),
   onReset: boss => dismount(boss, false),
   onLoad: boss => dismount(boss, boss.state !== "sleep" && boss.phase > 1),
@@ -255,7 +265,7 @@ guardian("robber_knight", {
     }),
     // Hornruf: Seine Leute kommen gelaufen
     attack({
-      name: "horn", clip: "attack_7", ticks: 42, cooldown: 600, turn: 30, again: false, weight: boss => (boss.minionCount() < 3 && boss.age > (boss.data.horn ?? 0) ? 1.5 : 0),
+      name: "horn", clip: "attack_7", ticks: 42, cooldown: 600, turn: 30, again: false, weight: boss => (boss.minionCount() < 4 && boss.age > (boss.data.horn ?? 0) ? 1.5 : 0),
       tick(boss, target, t, run) {
         if (t === 10) {
           boss.data.horn = boss.age + 600;

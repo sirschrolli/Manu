@@ -11,8 +11,11 @@ import { block } from "../../core/components.js";
 import { everyone } from "../../core/everyone.js";
 import { book } from "../../core/store.js";
 import { actionbar, t } from "../../core/text.js";
-import { report } from "../../core/time.js";
+import { later, report } from "../../core/time.js";
+import { ARENAS } from "../../data/arenas.js";
+import { challengers } from "../core/arena.js";
 import { allBosses, arenaWorld, fightAt, fighter, fx, joinArena, startArena, summonBoss } from "../core/index.js";
+import { hang, shardAt } from "./common.js";
 
 const OWN = "kingdomsatwar:", REST = 0, AWAKE = 1, BEATEN = 2, STATE = "kaw:phase", AGAIN = 900, POST = 48;
 /**
@@ -20,27 +23,30 @@ const OWN = "kingdomsatwar:", REST = 0, AWAKE = 1, BEATEN = 2, STATE = "kaw:phas
  * höchste Lage] um diesen Platz (`at`: um einen anderen Punkt); `rest`: Ruhe nach dem Einschlafen; `phases`, `texts`: Zustände und Texte des Blocks;
  * `gift`: ruft ihn zurück; `posted`: Er ist schon da (er schläft, betet, schmiedet) und wartet; `arena`: Kampfwelt – `stage` (gebaut) oder `island` (Abbild
  * des Horts um `origin`), `center`: was dort die Mitte ist, `start`: wo er dort erscheint, `loot`: wohin die Beute heimkommt (alles vom Block aus).
+ * `omen`: was der hört, dem die Ahnung gilt ([Klang, laut, hoch], oder eine Funktion), `fell`, `again`: wie der Hort klingt und aussieht, wenn sein Boss
+ * besiegt ist und wenn die Gabe ihn neu weckt ([Klang, laut, hoch, Funken]), `watch(core, near, own)`: läuft bei jedem Blick mit, `ready(core, boss)`: Der Boss
+ * steht (hier oder in seiner Kampfwelt; `core` ist der Block dort).
  * Wer mehr braucht (der Altar des Schöpfers): `touch(core, player)`, `show(own, phase)`: welchen Zustand der Block zeigt, `over(own, gewonnen)`, `join`: So
  * nah folgen Nachzügler den anderen.
  */
 const LAIRS = {
-  atoll_core: { boss: "reef_colossus", home: [0, 3, 0], wake: [8, -4, 12], warn: [56, -30, 60], text: "atoll.kingdomsatwar.warning", color: 0x3fe0c0, rest: 1200, yaw: 0,
+  atoll_core: { boss: "reef_colossus", omen: ["BUBBLE_COLUMN_WHIRLPOOL_AMBIENT", 1, 0.5], home: [0, 3, 0], wake: [8, -4, 12], warn: [56, -30, 60], text: "atoll.kingdomsatwar.warning", color: 0x3fe0c0, rest: 1200, yaw: 0,
     before: core => mound(core.dimension, core.location, false), after: (dimension, at, phase) => phase === REST && mound(dimension, at, true) },
   kraken_core: { boss: "kraken", home: [0, 72, 0], wake: [30, -76, 40], warn: [72, -70, 70], text: "kraken.kingdomsatwar.warning", color: 0x5ad8e8, rest: 1200, yaw: 180,
-    omen: (core, player) => fx.sound(core.dimension, "AMBIENT_UNDERWATER_LOOP_ADDITIONS_ULTRA_RARE", player.location, 1.2, 0.5) },
+    omen: ["AMBIENT_UNDERWATER_LOOP_ADDITIONS_ULTRA_RARE", 1.2, 0.5] },
   moth_cocoon: { boss: "moth_queen", home: [0, 0, 0], gift: "fae_dust", quiet: true, color: 0xe6c8ff,
     before: core => core.setType("minecraft:air"), after: (dimension, at) => cocoon(dimension, at) },
-  stage_hat: { boss: "miss_mystik", home: [0, 0, 0], wake: [10, -5, 10], warn: [40, -30, 30], phases: ["waiting", "show", "empty"], texts: ["hint", "show", "empty"], gift: "fae_dust", color: 0xe88aff,
+  stage_hat: { boss: "miss_mystik", omen: tune, watch: music, fell: ["AMETHYST_BLOCK_CHIME", 2, 0.6, "star"], again: [`${OWN}entity.miss_mystik.card_trick`, 2, 1.2, "star"], home: [0, 0, 0], wake: [10, -5, 10], warn: [40, -30, 30], phases: ["waiting", "show", "empty"], texts: ["hint", "show", "empty"], gift: "fae_dust", color: 0xe88aff,
     arena: { world: "moon_stage", island: { radius: 31, below: 18, above: 32, salt: 11, taper: 0.86 }, origin: [0, -3, 6], loot: [0, 0, 3] } },
-  glut_anvil: { boss: "glutschmied", home: { ahead: 2 }, wake: [7, -3, 8], warn: [40, -50, 20], phases: ["dormant", "awake", "cold"], texts: ["hint", "awake", "cold"], gift: "minecraft:netherite_ingot", posted: true, color: 0xff8a2a,
+  glut_anvil: { boss: "glutschmied", fell: ["FIRE_EXTINGUISH", 2, 0.6, "smoke"], again: [`${OWN}entity.glutschmied.stoke`, 2, 1.2, "flame"], ready: spear, home: { ahead: 2 }, wake: [7, -3, 8], warn: [40, -50, 20], phases: ["dormant", "awake", "cold"], texts: ["hint", "awake", "cold"], gift: "minecraft:netherite_ingot", posted: true, color: 0xff8a2a,
     arena: { world: "ember_forge", island: { radius: 40, below: 12, above: 58, salt: 23, taper: 0.6, jagged: true }, origin: { ahead: -6, up: -47 }, loot: { ahead: 3, up: 0.5 } } },
-  starstone: { boss: "asteria", home: [0, -1, 0], wake: [9, -5, 14], warn: [40, -40, 40], phases: ["dormant", "awake", "dim"], texts: ["hint", "awake", "dim"], gift: "minecraft:end_crystal", color: 0x9ad8ff,
+  starstone: { boss: "asteria", omen: wanderer, fell: ["AMETHYST_BLOCK_BREAK", 2, 0.5, "star"], again: [`${OWN}entity.asteria.constellation`, 2, 1.2, "star"], home: [0, -1, 0], wake: [9, -5, 14], warn: [40, -40, 40], phases: ["dormant", "awake", "dim"], texts: ["hint", "awake", "dim"], gift: "minecraft:end_crystal", color: 0x9ad8ff,
     arena: { world: "star_canopy", island: { radius: 37, below: 30, above: 48, salt: 37 }, origin: [0, -2, 0], loot: [0, -1, 3] } },
-  error_core: { boss: "anni_troll", home: [0, -1, 4], wake: [12, -8, 12], warn: [44, -30, 30], phases: ["waiting", "running", "crashed"], texts: ["hint", "running", "crashed"], gift: "minecraft:redstone_block", color: 0x20e8ff,
+  error_core: { boss: "anni_troll", omen: [`${OWN}entity.anni_troll.lag`, 1, 0.8], watch: hum, fell: [`${OWN}block.error_core.off`, 2, 1, "pixel"], again: [`${OWN}block.error_core.on`, 2, 1, "pixel"], home: [0, -1, 4], wake: [12, -8, 12], warn: [44, -30, 30], phases: ["waiting", "running", "crashed"], texts: ["hint", "running", "crashed"], gift: "minecraft:redstone_block", color: 0x20e8ff,
     arena: { world: "error_space", island: { radius: 34, below: 18, above: 38, salt: 41, taper: 0.84 }, origin: [0, -2, 0], loot: [0, -1, 4], core: true } },
-  throne_seal: { boss: "shattered_king", home: [0, 4, 17], wake: [18, -3, 14], warn: [70, -40, 60], text: "throne.kingdomsatwar.warning", color: 0xd8c4ff,
+  throne_seal: { boss: "shattered_king", omen: ["AMETHYST_BLOCK_RESONATE", 1, 0.5], home: [0, 4, 17], wake: [18, -3, 14], warn: [70, -40, 60], text: "throne.kingdomsatwar.warning", color: 0xd8c4ff,
     arena: { world: "throne_realm", stage: "0", center: [0, 3, 17], start: [0, 5, 10.5], yaw: 0, loot: [0, 4, 19] } },
-  hoard_seal: { boss: "world_eater", home: [0, 4, 19], wake: [28, -3, 16], inner: 9, warn: [110, -60, 60], text: "hoard.kingdomsatwar.warning", color: 0xff5a3a,
+  hoard_seal: { boss: "world_eater", omen: ["WARDEN_HEARTBEAT", 1.4, 0.4], watch: chains, home: [0, 4, 19], wake: [28, -3, 16], inner: 9, warn: [110, -60, 60], text: "hoard.kingdomsatwar.warning", color: 0xff5a3a,
     arena: { world: "world_maw", stage: "0", center: [0, 3, 19], start: [0, 4, 19], loot: [0, 4, 41] } },
 };
 /** Karkinos' Hügel: Sand und Kies, oben schaut die Kuppel seines Gehäuses heraus, schräg darin der Speer (AtollPiece). */
@@ -63,6 +69,73 @@ function mound(dimension, core, up) {
   }
   if (up) set(0, y0 + 4, 0, `${OWN}embedded_tide_spear`);
 }
+// ---- Was man von einem Hort schon von Weitem hört und sieht
+/** Die Spieluhr der Zauberbühne: ein kleiner Walzer (Halbtöne über dem tiefsten Fis des Notenblocks, je Achtel einer; `null`: Pause). */
+const WALTZ = [1, 6, 10, 13, null, 10, 11, null, 8, 6, null, 5, 3, 6, 8, 11, null, 8, 10, null, 5, 6];
+function tune(core) {
+  const { dimension } = core, at = spot(core, [0, 1.4, 0]);
+  WALTZ.forEach((n, i) => n !== null && later(i * 5, () => fx.sound(dimension, "NOTE_BLOCK_CHIME", at, 2.4, 0.5 * 2 ** (n / 12)), "Spieluhr"));
+}
+const playing = new Map();
+/** Solange die Bühne auf ihr Publikum wartet, weht die Musik alle halbe Minute über die Lichtung. */
+function music(core, near, own) {
+  const id = keyOf(core), home = spot(core);
+  if (own.p !== REST || !near.some(p => within(p.location, home, LAIRS.stage_hat.warn))) return void playing.delete(id);
+  const next = playing.get(id) ?? gameTime() + 200;
+  if (gameTime() < next) return void playing.set(id, next);
+  playing.set(id, gameTime() + 600);
+  tune(core);
+}
+/** Über der Sternwarte zieht ein Stern gegen den Himmel: aus dem Sternstein empor und davon. */
+function wanderer(core, player) {
+  const { dimension } = core, from = spot(core, [0, 1.6, 0]), a = Math.random() * Math.PI * 2, on = k => ({ x: from.x + Math.cos(a) * k * k * 0.05, y: from.y + k * 1.9, z: from.z + Math.sin(a) * k * k * 0.05 });
+  fx.sound(dimension, "AMETHYST_BLOCK_CHIME", player.location, 1, 0.6);
+  for (let k = 0; k < 20; k++) {
+    later(k * 2, () => {
+      fx.line(dimension, "glow", on(k), on(k + 1), { n: 7, size: 0.5, ticks: 16, spread: 0.05, color: 0xeaf6ff });
+      if (k % 2) fx.burst(dimension, "star", on(k), { n: 5, radius: 0.3, speed: 0.8, lift: -0.6, ticks: 30, color: 0x9ad8ff });
+    }, "Wanderstern");
+  }
+}
+/** Der Fehlerkern brummt leise, solange er läuft. */
+function hum(core, near, own) {
+  const at = spot(core, [0, 0.5, 0]);
+  if (own.p !== BEATEN && Math.random() < 0.12 && near.some(p => within(p.location, at, [16, -16, 16]))) fx.sound(core.dimension, `${OWN}block.error_core.hum`, at, 0.8, 0.8 + Math.random() * 0.4);
+}
+/**
+ * Über jeder Druse am Schlund schwebt ein Kronensplitter, bis der Weltenfresser sie zerspringen lässt. Solange er schläft, halten ihn Lichtketten von allen sieben
+ * zum Siegelstern hoch über dem Schlund (SealShardRenderer, HoardSealBlockEntity.chains).
+ */
+function chains(core, near, own) {
+  const home = spot(core, LAIRS.hoard_seal.home), hub = { ...home, y: home.y + 5.5 }, { dimension } = core, asleep = own.p === REST;
+  if (!near.some(p => within(p.location, home, [72, -40, 60]))) return;
+  for (let k = 0; k < 7; k++) {
+    const at = shardAt(home, k);
+    if (dimension.getBlock(at)?.typeId !== `${OWN}seal_shard`) continue;
+    const crystal = { x: at.x + 0.5, y: at.y + 2.2, z: at.z + 0.5 };
+    hang(dimension, "seal_crystal", { ...crystal, y: crystal.y + 0.275 }, { i: k });
+    fx.burst(dimension, "glow", crystal, { n: 1, radius: 0, speed: 0, size: 1.7, ticks: 13, color: 0xb27cff });
+    if (asleep) fx.line(dimension, "glow", { ...crystal, y: crystal.y + 0.3 }, hub, { n: 10, size: 0.16, ticks: 14, spread: 0.05, color: 0xc8a8ff });
+  }
+  if (asleep) fx.burst(dimension, "star", hub, { n: 5, radius: 0.4, speed: 0.4, ticks: 16, color: 0xe8dcff });
+}
+/** Der Glutspeer liegt auf dem Amboss, bis der Schmied ihn im Erwachen herunternimmt (GlutAnvilBlockEntity.onSpearTaken). */
+function spear(core, boss) {
+  const show = phase => core.isValid && core.typeId === `${OWN}glut_anvil` && core.setPermutation(core.permutation.withState(STATE, phase));
+  show("dormant");
+  boss.data.tookSpear = () => {
+    show("awake");
+    fx.sound(core.dimension, "ANVIL_PLACE", spot(core), 0.7, 0.6);
+    fx.burst(core.dimension, "flame", spot(core, [0, 1, 0]), { n: 14, radius: 0.4, speed: 2, lift: 2 });
+  };
+}
+/** Der Hort klingt und funkelt: Sein Boss ist besiegt (`fell`), oder die Gabe weckt ihn (`again`). */
+function sign(core, [id, volume, pitch, sprite]) {
+  const at = spot(core, [0, 1, 0]);
+  fx.sound(core.dimension, id, at, volume, pitch);
+  fx.burst(core.dimension, sprite, at, { n: 40, radius: 0.5, speed: 3, color: sprite === "smoke" ? undefined : LAIRS[nameOf(core)].color });
+}
+
 /** Noctuas Kokon spinnt sich nach jedem Kampf neu – an der alten Stelle, wenn dort Platz ist. */
 function cocoon(dimension, at) {
   const block = dimension.getBlock(at);
@@ -129,6 +202,13 @@ export async function rouseLair(core, player) {
   }
   const { arena } = spec, center = spot(core, arena.center), { x, y, z } = center;
   setPhase(core, AWAKE);
+  // von weit her getroffen (ein Pfeil), und niemand steht nah genug, um mitgezogen zu werden: Dann kämpft er hier
+  if (sleeper && !challengers(dimension, center, ARENAS[arena.world].pull).length) {
+    spec.ready?.(core, sleeper);
+    sleeper.awaken();
+    sleeper.target = player;
+    return sleeper;
+  }
   sleeper?.leave();
   const fight = await startArena({
     world: arena.world, stage: arena.stage, island: arena.island && { ...arena.island, origin: spot(core, arena.origin) }, dimension, focus: center, lair: id, loot: spot(core, arena.loot),
@@ -137,7 +217,10 @@ export async function rouseLair(core, player) {
       // dieselbe Stelle in der Kampfwelt: vom Mittelpunkt aus gerechnet
       const at = p => ({ x: c.x - 0.5 + p.x - Math.floor(x), y: c.y - 1 + p.y - Math.floor(y), z: c.z - 0.5 + p.z - Math.floor(z) });
       const place = at(home), start = arena.start ? at(spot(core, arena.start)) : place;
-      return summonBoss(typeId, to, start, { home: place, lair: id, awaken: true, yaw: arena.yaw ?? (Array.isArray(spec.home) ? undefined : YAW[facing(core)] + 180) });
+      const boss = summonBoss(typeId, to, start, { home: place, lair: id, awaken: true, yaw: arena.yaw ?? (Array.isArray(spec.home) ? undefined : YAW[facing(core)] + 180) });
+      const twin = spec.ready && to.getBlock({ x: c.x, y: c.y - 1, z: c.z });
+      if (boss && twin) spec.ready(twin, boss);
+      return boss;
     },
   });
   if (!fight) setPhase(core, REST, gameTime() + 60);
@@ -149,7 +232,15 @@ export function watch(core) {
   if (!spec || arenaWorld(dimension)) return;
   const id = keyOf(core), own = stateOf(id, nameOf(core)), now = gameTime(), home = spot(core, spec.home), near = everyone().filter(p => p.isValid && p.dimension.id === dimension.id);
   spec.watch?.(core, near, own);
-  if (own.p === BEATEN) return setPhase(core, BEATEN);
+  if (own.p === BEATEN) {
+    // (alle waren in der Kampfwelt: Sie sehen und hören es, sobald sie wieder hier stehen)
+    if (own.fresh && near.some(p => within(p.location, home, [POST, -POST, POST]))) {
+      own.fresh = undefined;
+      horte.touch();
+      if (spec.fell) sign(core, spec.fell);
+    }
+    return setPhase(core, BEATEN);
+  }
   const fight = fightAt(id);
   if (fight) {                                           // Nachzügler folgen den anderen
     for (const p of near) if (fighter(p) && within(p.location, home, spec.join ?? spec.wake ?? [8, -5, 10])) joinArena(fight, p);
@@ -158,7 +249,7 @@ export function watch(core) {
   const boss = bossAt(id);
   if (boss) {
     missing.delete(id);
-    setPhase(core, boss.state === "sleep" ? REST : AWAKE);
+    if (boss.state !== "awakening" || !spec.ready) setPhase(core, boss.state === "sleep" ? REST : AWAKE);      // (im Erwachen zeigt `ready`, wie weit es ist)
     if (boss.state !== "sleep") return;
     boss.data.rouse ??= player => void rouseLair(core, player);     // ein Schlag weckt ihn ebenso
   } else if (own.p === AWAKE) {
@@ -184,7 +275,8 @@ export function watch(core) {
     if (!spec.warn || !within(l, home, spec.warn) || now - (warned.get(mark) ?? -AGAIN) < AGAIN) continue;
     warned.set(mark, now);
     say(core, player, spec.text ?? "warning", fx.chatColor(spec.color));
-    spec.omen?.(core, player);
+    if (typeof spec.omen === "function") spec.omen(core, player);
+    else if (spec.omen) fx.sound(dimension, spec.omen[0], l, spec.omen[1], spec.omen[2]);
   }
 }
 /** Er wartet dort schon: schlafend, betend, am Werk. */
@@ -212,7 +304,8 @@ export function touch(core, player) {
     if (left) stack.amount = left;
     hand.setEquipment(EquipmentSlot.Mainhand, left ? stack : undefined);
   }
-  fx.burst(core.dimension, "star", spot(core, [0, 1.2, 0]), { n: 40, radius: 0.5, speed: 3, color: spec.color });
+  if (spec.again) sign(core, spec.again);
+  else fx.burst(core.dimension, "star", spot(core, [0, 1.2, 0]), { n: 40, radius: 0.5, speed: 3, color: spec.color });
   setPhase(core, REST);
   // Der Kokon bricht auf; bei den anderen steht der Boss gleich da, wo er wartet – wer am Hort steht, weckt ihn damit
   if (spec.quiet || fighter(player)) rouseLair(core, player).catch(error => report(`Hort ${nameOf(core)}`, error));
@@ -241,7 +334,7 @@ function settle(id, phase) {
   if (!own || !spec || !dimension) return;
   const next = spec.quiet || spec.over ? REST : phase;    // der Kokon ist nach jedem Kampf wieder da, der Altar wartet auf einen neuen Funken
   spec.over?.(own, phase === BEATEN);
-  Object.assign(own, { p: next, until: next === REST ? gameTime() + (spec.rest ?? 200) : 0 });
+  Object.assign(own, { p: next, until: next === REST ? gameTime() + (spec.rest ?? 200) : 0, fresh: next === BEATEN ? 1 : undefined });
   horte.touch();
   try {
     spec.after?.(world.getDimension(dimension), { x: +x, y: +y, z: +z }, next);
