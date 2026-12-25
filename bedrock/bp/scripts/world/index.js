@@ -2,3 +2,4 @@
 import "./places.js";
 import "./plan.js";
 import "./eye.js";
+import "./vanilla.js";

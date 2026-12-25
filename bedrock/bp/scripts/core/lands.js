@@ -32,3 +32,11 @@ function real(id) {
 Dimension.prototype.calculateClosestBiomeFromSeed = function (from, biome, options) {
   return calculateClosestBiomeFromSeed.call(this, from, typeof biome === "string" ? real(biome) : biome, options);
 };
+/** Ist dieses Stück Land mit unseren Landschaften entstanden? Nur in älterem stehen noch Minecrafts Dörfer und Tempel. (undefined: nicht geladen) */
+export function isNewLand(dimension, at) {
+  try {
+    return getBiome.call(dimension, at)?.id.startsWith("kingdomsatwar:");
+  } catch {
+    return undefined;
+  }
+}
