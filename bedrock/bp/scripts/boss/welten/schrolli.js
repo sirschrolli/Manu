@@ -141,7 +141,7 @@ function ascend(boss) {
         snd(boss, "supernova", 5, 1.2);
         boss.shake(90, 0.9, 20);
         speak(boss, "true_face");
-        headline(boss, "§d§l", text("entity.kingdomsatwar.schrolli.true_title"), ["§b", text("boss.kingdomsatwar.schrolli_true.title")], 80);
+        headline(boss, "§d§l", text("entity.kingdomsatwar.schrolli.true_title"), ["§b", text("boss.kingdomsatwar.schrolli_true.title")], 80, "schrolli_true");
         for (const player of everybody(boss)) moment(player, "boss_schrolli_true");
       }
       if (t === REVEAL + 20) boss.pose("flash", false);
@@ -230,7 +230,7 @@ function transcend(boss) {
         snd(boss, "supernova", 7, 1.3);
         boss.shake(120, 1, 24);
         speak(boss, "almighty");
-        headline(boss, "§6§l", text("boss.kingdomsatwar.schrolli_almighty"), ["§e", text("boss.kingdomsatwar.schrolli_almighty.title")], 90);
+        headline(boss, "§6§l", text("boss.kingdomsatwar.schrolli_almighty"), ["§e", text("boss.kingdomsatwar.schrolli_almighty.title")], 90, "schrolli_almighty");
         for (const player of everybody(boss)) moment(player, "boss_schrolli_almighty");
       }
       if (t === BIRTH + 24) boss.pose("flash", false);

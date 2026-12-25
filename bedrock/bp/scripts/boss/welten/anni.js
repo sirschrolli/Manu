@@ -1,7 +1,7 @@
 // Anni der Troll: riesig, bucklig und kaputt – er haust in einer Fehlerzone und glitcht wie ein Spielfehler. Er hängt mitten im Hieb fest, springt durch
 // den Raum, läuft durch Wände, und manche Treffer werden „nicht registriert“. Unter halber Kraft stürzt er ab und startet im Fehlermodus neu; statt zu
 // sterben, lädt er seine Sicherung und kommt als Anni 2.0 wieder. (AnniTrollEntity)
-import { attack, defineBoss, fx, give, groundY, setBar, toward } from "../core/index.js";
+import { attack, bossCard, defineBoss, fx, give, groundY, setBar, toward } from "../core/index.js";
 import { CLIPS } from "../../data/looks.js";
 import { join, t, title } from "../../core/text.js";
 import { flat, rand, randInt } from "../../core/vec.js";
@@ -444,7 +444,7 @@ const revive = art("revive", 13, 150, {
       boss.say("teleport", 3, 0.6);
       flash(dimension, c, RED, 5);
       pixels(dimension, c, 90, 1.7, 7);
-      for (const player of boss.players(64)) title(player, join("§c", t("boss.kingdomsatwar.anni2")), join("§7", t("boss.kingdomsatwar.anni2.title")), { fadeIn: 6, stay: 60, fadeOut: 20 });
+      for (const player of boss.players(64)) title(player, join("§c", t("boss.kingdomsatwar.anni2")), join("§7", t("boss.kingdomsatwar.anni2.title")), { fadeIn: 6, stay: 60, fadeOut: 20, draw: bossCard("anni2") });
     }
     if (i > 112) boss.turnTo(target.location, 10);
     if (i === 118) {

@@ -59,6 +59,7 @@ class Boss:
         return {"health": rnd(a["max_health"]), "armor": rnd(a.get("armor", 0)), "toughness": rnd(a.get("armor_toughness", 0)), "speed": rnd(a.get("movement_speed", 0.25)),
                 "attack": rnd(a.get("attack_damage", 0)), "width": rnd(v["width"] * self.scale, 2), "height": rnd(v["height"] * self.scale, 2), "eye": rnd(v.get("eye", v["height"] * 0.85), 2),
                 "step": rnd(a.get("step_height", 0.6), 2), "follow": rnd(a.get("follow_range", 32)), **({"xp": v["xp"]} if v.get("xp") else {}),
+                "hud": int(self.entry.get("hud", 64)), **({"dark": 1} if self.entry.get("darken") else {}),
                 **{k: self.entry[k] for k in ("mouth", "neck", "swims") if k in self.entry}, **({"parts": list(self.entry["parts"])} if "parts" in self.entry else {}), **({"zones": zones(self.entry)} if self.entry.get("zones") else {})}
 
     def change(self, pack, path, fn) -> bool:
@@ -96,9 +97,9 @@ class Boss:
         for name, physics in (("boden", {}), ("luft", air), ("geist", {"has_gravity": False, "has_collision": False})):
             groups[f"kaw:{name}"] = {"minecraft:physics": physics}
             events[f"kaw:{name}"] = {"remove": {"component_groups": [f"kaw:{n}" for n in ("boden", "luft", "geist") if n != name]}, "add": {"component_groups": [f"kaw:{name}"]}}
-        # Das Spiel zeigt als Namen der Leiste den Namen des Wesens; ihn setzt boss/core/bar.js samt unsichtbarem Kennzeichen
-        groups["kaw:leiste"] = {"minecraft:boss": {"hud_range": int(self.entry.get("hud", 64)), "should_darken_sky": bool(self.entry.get("darken"))},
-                                **({"minecraft:ambient_sound_interval": ambient} if ambient else {})}
+        # Seine Leiste kommt über den Untertitel (bossbars.py), nicht über „minecraft:boss“: Dessen Balken nennt am Gerät jeden „Unbekannt“. Die Gruppe heißt noch so,
+        # weil sie in gespeicherten Welten steht; wach ist er, solange sie gilt
+        groups["kaw:leiste"] = {"minecraft:ambient_sound_interval": ambient} if ambient else {}
         events["kaw:leiste_an"] = {"add": {"component_groups": ["kaw:leiste"]}}
         events["kaw:leiste_aus"] = {"remove": {"component_groups": ["kaw:leiste"]}}
         if self.entry.get("ai"):

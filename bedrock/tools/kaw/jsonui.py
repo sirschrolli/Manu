@@ -589,7 +589,7 @@ def make(node: Node, wanted) -> bool:
         return False
     node.children = [c for c in node.children if not c.fresh]
     one, many = value(factory.get("control_name"), node.env), value(factory.get("control_ids"), node.env) or {}
-    handed = {k: node.env.get(k) for k in value(factory.get("factory_variables"), node.env) or [] if node.env.get(k) is not None}
+    handed = {k: node.env.get(k) for k in factory.get("factory_variables") or [] if node.env.get(k) is not None}
     for i, role in enumerate(roles):
         ref = value(one or many.get(role) or "", node.env)
         if not ref:
@@ -1080,7 +1080,7 @@ class Painter:
         if uv[0] + part[0] > raw.width + 0.01 or uv[1] + part[1] > raw.height + 0.01:
             self.problems.add(f"{node.path}: Ausschnitt {uv} {part} liegt nicht in {path} {raw.size}")
         slices, base = self.sliced(str(path), node)
-        ratio, side = node.get("clip_ratio", 0) or 0, node.get("clip_direction")
+        ratio, side = node.now("clip_ratio", 0) or 0, node.get("clip_direction")
         ratio = max(0.0, min(1.0, node.bag.get("#clip_ratio", ratio) if isinstance(node.bag.get("#clip_ratio", 0), (int, float)) else 0.0))
         if side and ratio >= 1:
             return None
@@ -1098,7 +1098,8 @@ class Painter:
                 dy, v, dh, vh = dy + (h * (1 - keep) if side == "down" else 0), v + (vh * (1 - keep) if side == "down" else 0), h * keep, vh * keep
         elif not slices and not tiled and (abs(dw - w) > 0.5 or abs(dh - h) > 0.5):
             self.problems.add(f"{node.path}: {w:g} × {h:g} gewünscht, gemalt werden {dw:.3g} × {dh:.3g} (keep_ratio)")
-        tint = node.now("color") or node.bag.get("#color")
+        tint = node.now("color")
+        tint = node.bag.get("#color") if tint in (None, "#color") else tint
         smooth = Image.BILINEAR if node.get("bilinear", False) is True else Image.NEAREST
         left, top, across, high = math.floor((x + dx) * s + 1e-6), math.floor((y + dy) * s + 1e-6), math.ceil(dw * s - 1e-6), math.ceil(dh * s - 1e-6)
 

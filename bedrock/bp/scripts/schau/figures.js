@@ -1,7 +1,7 @@
 // Die großen Stationen des Rundgangs: ein Drache (stehend, fliegend, geritten), ein Boss, der seine Bewegungen vorführt, und drei Häuser. Alles ist nur
 // zum Anschauen – der Boss ist eine Puppe, die niemanden angreift.
 import { system } from "@minecraft/server";
-import { hideBar, showBar, updateBar } from "../boss/core/bar.js";
+import { hideBar, showBar } from "../boss/core/bar.js";
 import { forget } from "../companions/bond.js";
 import { FOLLOW, SIT, maxTurn, stateOf } from "../companions/dragon/data.js";
 import { bondWith, command, setStage } from "../companions/dragon/index.js";
@@ -150,7 +150,6 @@ export const bossBar = {
       v.note = note;
       Object.assign(own, change);
       life.setCurrentValue(Math.max(1, full * share));
-      updateBar(own);
       await v.wait(50);
     }
     v.rounds = 1;

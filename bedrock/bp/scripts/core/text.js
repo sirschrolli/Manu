@@ -87,13 +87,16 @@ export function actionbar(player, ...parts) {
 /** Wer die großen Titel zeichnet (core/screen.js: eine Karte): (player, oben, unten, ticks) => zeigt er ihn? Sonst zeigt ihn das Spiel. */
 let card;
 export const titles = fn => void (card = fn);
-/** Große Schrift in der Bildmitte, darunter eine kleinere Zeile. Zeiten in Ticks; `loud`: auch, wenn sonst Stille gilt (`mute`). */
-export function title(player, main, sub, { fadeIn = 10, stay = 60, fadeOut = 20, loud = false } = {}) {
+/**
+ * Große Schrift in der Bildmitte, darunter eine kleinere Zeile. Zeiten in Ticks; `loud`: auch, wenn sonst Stille gilt (`mute`); `draw(player, ticks)`: zeigt
+ * ihn selbst, etwa als gemalte Karte (boss/core/card.js), und sagt, ob es ging.
+ */
+export function title(player, main, sub, { fadeIn = 10, stay = 60, fadeOut = 20, loud = false, draw } = {}) {
   if (muted.has(player.id) && !loud) return;
   const big = ink(main, "chat"), small = sub === undefined ? undefined : ink(sub, "chat");
   heard?.(player, "title", big, small);
   hold(player, fadeIn + stay + fadeOut, "title");
-  if (card?.(player, big, small, fadeIn + stay + fadeOut)) return;
+  if (draw?.(player, fadeIn + stay + fadeOut) || card?.(player, big, small, fadeIn + stay + fadeOut)) return;
   player.onScreenDisplay.setTitle(big, { subtitle: small, fadeInDuration: fadeIn, stayDuration: stay, fadeOutDuration: fadeOut });
 }
 

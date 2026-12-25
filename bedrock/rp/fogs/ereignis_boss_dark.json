@@ -1,0 +1,22 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "kingdomsatwar:event_boss_dark"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 0.3,
+        "fog_end": 1.0,
+        "fog_color": "#140E1E",
+        "render_distance_type": "render"
+      },
+      "weather": {
+        "fog_start": 0.25,
+        "fog_end": 0.95,
+        "fog_color": "#100B18",
+        "render_distance_type": "render"
+      }
+    }
+  }
+}

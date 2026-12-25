@@ -17,7 +17,7 @@ from PIL import Image
 STEP = 71
 STATE = [("kaw:held", 27), ("kaw:magie", 56), ("kaw:evS", 8), ("kaw:evT", 12), ("kaw:dunV", 4), ("kaw:dunU", 6), ("kaw:dunZ", 10)]
 #: Fächer mit eigener Nachricht
-BOXES = ["hudT", "karte", "titel", "toast", "intro", "boden", "gruppe", "hilfe", "kombo", "spielN", "bossE", "bossV", "bossP", "bossW"]
+BOXES = ["hudT", "karte", "titel", "toast", "intro", "boden", "gruppe", "hilfe", "kombo", "spielN"]
 #: Stellen des Bildpfads vor dem Text einer Meldung (scripts/progress/toast.js)
 ICON = 56
 HEAD = sum(room for _, room in STATE)

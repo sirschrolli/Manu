@@ -1,6 +1,8 @@
 """Das Leben der Bossleisten (BossBarRenderer in Java): Glut, Flocken, Blätter, Blasen … schweben um die Leiste, je Phase mehr; ein zersprungener
 Edelstein wirft Splitter. Bedrock kann an der Oberfläche nichts rechnen, darum zieht dort ein kleines Bild voller Punkte immer wieder durch ein Fenster
-(auf, ab oder quer), andere funkeln an Ort und Stelle. Welche Leiste was umschwebt, steht im Quelltext der Java-Mod und wird dort gelesen."""
+(auf, ab oder quer), andere funkeln an Ort und Stelle. Welche Leiste was umschwebt, steht im Quelltext der Java-Mod und wird dort gelesen.
+
+Alle Maße an der Oberfläche sind Anteile: So wächst alles mit der Leiste, und die mit dem Bildschirm."""
 import math
 import random
 import re
@@ -10,17 +12,17 @@ from PIL import Image
 from .common import ROOT
 
 BAR_X, BAR_Y, BAR_W, BAR_H, FRAME_W, FRAME_H = 48, 18, 182, 9, 240, 44
-#: Der Rahmen erscheint in drei Vierteln seiner Größe; ein Bildpunkt eines Punktebilds ist einer der Anzeige
-SCALE, WIDE, HIGH = 0.75, 180, 48
+#: Ein Feld voller Punkte: so breit wie der Rahmen und so hoch wie das höchste Fenster. Vier davon liegen auf dem Bogen der Leiste (ab AT)
+WIDE, HIGH, AT = 240, 64, (0, 230)
 #: So viel Mal die Menge, die Java in der ersten Phase nennt: Grundstock, ab der zweiten Phase dazu, in der letzten noch dazu
 SHARES = (1.2, 1.0, 1.8)
-#: Art -> (oben und unten des Fensters in Pixeln des Rahmens, wohin es zieht, Bildpunkte je Sekunde, wie lange ein Teilchen in Java lebt, schaukelt es?)
+#: Art -> (oben und unten des Fensters auf dem Rahmen, wohin es zieht, Punkte je Sekunde, wie lange ein Teilchen in Java lebt, schaukelt es?)
 WAYS = {
-    "EMBER": (-13, 27, "auf", 9, 1.25, True), "SHARD": (-13, 27, "auf", 6, 1.25, True), "SMOKE": (-11, 29, "auf", 4, 2.2, True), "BUBBLE": (-6, 42, "auf", 7, 2.0, True), "GLITTER": (-2, 46, "auf", 2, 0.9, False),
-    "SNOW": (-2, 46, "ab", 5, 2.8, True), "LEAF": (-2, 46, "ab", 5, 2.8, True), "CONFETTI": (-2, 46, "ab", 9, 2.8, True), "ARC": (-9, 31, "ab", 11, 0.9, True), "DUST": (28, 52, "ab", 6, 1.1, False), "DRIP": (28, 52, "ab", 10, 1.2, False),
-    "GUST": (0, 44, "quer", 30, 0.7, False), "TWINKLE": (0, 44, "funkelt", 0, 0.9, False), "SPARK": (2, 42, "zuckt", 0, 0.5, False), "GLITCH": (2, 42, "zuckt", 0, 0.5, False),
+    "EMBER": (-13, 27, "auf", 12, 1.25, True), "SHARD": (-13, 27, "auf", 8, 1.25, True), "SMOKE": (-11, 29, "auf", 5, 2.2, True), "BUBBLE": (-6, 42, "auf", 9, 2.0, True), "GLITTER": (-2, 46, "auf", 3, 0.9, False),
+    "SNOW": (-2, 46, "ab", 7, 2.8, True), "LEAF": (-2, 46, "ab", 7, 2.8, True), "CONFETTI": (-2, 46, "ab", 12, 2.8, True), "ARC": (-9, 31, "ab", 15, 0.9, True), "DUST": (28, 52, "ab", 8, 1.1, False), "DRIP": (28, 52, "ab", 13, 1.2, False),
+    "GUST": (0, 44, "quer", 40, 0.7, False), "TWINKLE": (0, 44, "funkelt", 0, 0.9, False), "SPARK": (2, 42, "zuckt", 0, 0.5, False), "GLITCH": (2, 42, "zuckt", 0, 0.5, False),
 }
-BURST, BURST_FRAMES, BURST_FPS = 48, 8, 10
+BURST, BURST_FRAMES, BURST_FPS = 64, 15, 20
 SOURCE = "src/main/java/io/github/sirschrolli/kingdomsatwar/client/boss/BossBarRenderer.java"
 
 
@@ -110,13 +112,13 @@ def dot(image: Image.Image, area: tuple, x: float, y: float, what: tuple) -> Non
 def dots(kind: str, rate: float, colors: list, share: float, r: random.Random) -> Image.Image:
     """Ein Bild voller Teilchen dieser Art; oben und unten (beim Wind: links und rechts) schließt es an sich selbst an."""
     top, bottom, way, _, life, _ = WAYS[kind]
-    high, image = round((bottom - top) * SCALE), Image.new("RGBA", (WIDE, HIGH))
+    high, image = bottom - top, Image.new("RGBA", (WIDE, HIGH))
     left = 34 if way in ("funkelt", "zuckt", "quer") or kind == "GLITTER" else BAR_X
     right = 234 if left == 34 else BAR_X + BAR_W
     count = max(2, round(rate * share * life))
     for i in range(count):
         # gleichmäßig verteilt, aber nicht in Reih und Glied
-        x, y = (left + (i + r.random()) / count * (right - left)) * SCALE, r.random() * high
+        x, y = left + (i + r.random()) / count * (right - left), r.random() * high
         k, age, number = 0.12 + r.random() * 0.7, r.random() * 3, r.random() * 100
         if way == "funkelt":
             k = 0.5
@@ -144,23 +146,25 @@ def sheet(motes: list, seed: str) -> Image.Image:
     return out
 
 
-def burst() -> Image.Image:
-    """Ein Edelstein zerspringt: links weiße Splitter, rechts ein Ring aus Funken (die Oberfläche färbt ihn)."""
-    strip, r = Image.new("RGBA", (BURST * 2, BURST * BURST_FRAMES)), random.Random("splitter")
-    for column, (kind, speed) in enumerate((("BREAK", 40), ("SPARK", 58))):
-        for i in range(18):
-            a, v, number = (i + r.random() * 0.6) / 18 * math.tau, speed * (0.6 + r.random() * 0.6), r.random() * 100
+def bursts() -> list:
+    """Ein Edelstein zerspringt: weiße Splitter, dazu ein Ring aus Funken (die Oberfläche färbt ihn). Je eine Bilderfolge, Rahmen neben Rahmen, der letzte leer."""
+    out, r = [], random.Random("splitter")
+    for kind, speed in (("BREAK", 46), ("SPARK", 64)):
+        strip = Image.new("RGBA", (BURST * BURST_FRAMES, BURST))
+        for i in range(20):
+            a, v, number = (i + r.random() * 0.6) / 20 * math.tau, speed * (0.6 + r.random() * 0.6), r.random() * 100
             falls = kind == "BREAK"
-            mote = [0, 0, math.cos(a) * v, math.sin(a) * v - (22 if falls else 0), 0.75 if falls else 0.45 + r.random() * 0.2]
+            mote = [0, 0, math.cos(a) * v, math.sin(a) * v - (22 if falls else 0), 0.7 if falls else 0.4 + r.random() * 0.2]
             way = path(mote, 120 if falls else 0, 0 if falls else 4)
-            for frame in range(BURST_FRAMES):
+            for frame in range(BURST_FRAMES - 1):
                 age = (frame + 0.3) / BURST_FPS
                 if age >= mote[4]:
                     continue
                 x, y = way[min(len(way) - 1, int(age * 40))]
-                big = 2 if number > 55 or frame < 2 else 1
-                dot(strip, (BURST * column, BURST * frame, BURST * (column + 1), BURST * (frame + 1)), x * SCALE + BURST / 2, y * SCALE + BURST / 2, (0, 0, big, big, 0xFFFFFF, 255 * min(1, (1 - age / mote[4]) * 2.4)))
-    return strip
+                big = 2 if number > 55 or frame < 3 else 1
+                dot(strip, (BURST * frame, 0, BURST * (frame + 1), BURST), x + BURST / 2, y + BURST / 2, (0, 0, big, big, 0xFFFFFF, 255 * min(1, (1 - age / mote[4]) * 2.4)))
+        out.append(strip)
+    return out
 
 
 def bright(image: Image.Image) -> Image.Image:
@@ -171,56 +175,55 @@ def bright(image: Image.Image) -> Image.Image:
     return out
 
 
-def controls(corner: dict) -> dict:
-    """Die Steuerelemente: je Art eines, `$schweben` ist das Bild der Leiste, `$feld` das Feld darauf."""
-    ui = {}
+def share(part: float, whole: float) -> str:
+    """Ein Anteil in Prozent, so genau, dass er auf den Bildpunkt trifft."""
+    return f"{100 * part / whole:.7f}".rstrip("0").rstrip(".") + "%"
 
-    def chain(name, kind, *steps, **more):
-        """Bewegungen, die der Reihe nach immer wieder ablaufen: (von, bis, Sekunden)."""
-        for i, (start, end, seconds) in enumerate(steps):
-            ui[f"{name}_{i}"] = {"anim_type": kind, "easing": "linear", "duration": round(seconds, 2), "from": start, "to": end, "next": f"@kaw_bosse.{name}_{(i + 1) % len(steps)}", **more}
 
-    chain("schaukelt", "offset", ([-1.5, 0], [1.5, 0], 1.3), ([1.5, 0], [-1.5, 0], 1.3), easing="in_out_sine")
-    chain("funkelt", "alpha", (0.0, 1.0, 0.7), (1.0, 0.0, 0.7), easing="in_out_sine")
-    chain("zuckt", "alpha", (1.0, 1.0, 0.1), (0.0, 0.0, 0.24), (0.8, 0.8, 0.07), (0.0, 0.0, 0.33))
-    for kind, (top, bottom, way, speed, _, sways) in WAYS.items():
-        high, move = round((bottom - top) * SCALE), f"zug_{kind.lower()}"
-        image = lambda at, **more: {"type": "image", "texture": "$schweben", "uv": "$feld", "uv_size": [WIDE, high], "size": [WIDE, high], "offset": at, **corner, **more}  # noqa: B023, E731
+def chain(ui: dict, name: str, kind: str, *steps, easing="linear") -> str:
+    """Bewegungen, die der Reihe nach immer wieder ablaufen: (von, bis, Sekunden). Gibt an, wie man sie anhängt."""
+    for i, (start, end, seconds) in enumerate(steps):
+        ui[f"{name}_{i}"] = {"anim_type": kind, "easing": easing, "duration": round(seconds, 3), "from": start, "to": end, "next": f"@kaw_bosse.{name}_{(i + 1) % len(steps)}"}
+    return f"@kaw_bosse.{name}_0"
+
+
+def controls(top: int, whole: int) -> dict:
+    """Die Steuerelemente: je Art eines, `$feld` ist das Feld auf dem Bogen, `$pult` das Lesepult der Leiste. `top`: So weit steht der Rahmen unter dem oberen Rand
+    der Leiste, `whole`: so hoch ist sie."""
+    ui, corner, full = {}, {"anchor_from": "top_left", "anchor_to": "top_left"}, ["100%", "100%"]
+    sway = chain(ui, "schaukelt", "offset", (["-0.8%", 0], ["0.8%", 0], 1.3), (["0.8%", 0], ["-0.8%", 0], 1.3), easing="in_out_sine")
+    glint = chain(ui, "funkelt", "alpha", (0.0, 1.0, 0.7), (1.0, 0.0, 0.7), easing="in_out_sine")
+    chain(ui, "zuckt", "alpha", (1.0, 1.0, 0.1), (0.0, 0.0, 0.24), (0.8, 0.8, 0.07), (0.0, 0.0, 0.33))
+    for kind, (upper, lower, way, speed, _, sways) in WAYS.items():
+        high = lower - upper
+        image = lambda size, at, layer, **more: {"type": "image", "texture": "#texture", "keep_ratio": False, "uv": "$feld", "uv_size": [WIDE, high], "size": size, "offset": at, "layer": layer, **corner,  # noqa: B023, E731
+                                                 "bindings": [{"binding_type": "view", "source_control_name": "$pult", "source_property_name": "#bogen", "target_property_name": "#texture"}], **more}
         if way in ("auf", "ab", "quer"):
-            size, length = ([WIDE * 2, high], WIDE) if way == "quer" else ([WIDE, high * 2], high)
-            put = lambda far: [far, 0] if way == "quer" else [0, far]  # noqa: B023, E731
-            begin, half, end = (0, -length / 2, -length) if way == "auf" else (-length, -length / 2, 0)
-            chain(move, "offset", (put(begin), put(half), length / 2 / speed), (put(half), put(end), length / 2 / speed))
-            more = {"alpha": "@kaw_bosse.funkelt_0"} if kind == "GLITTER" else {}
-            inner = {"type": "panel", "size": size, "offset": f"@kaw_bosse.{move}_0", **corner, "controls": [{"eins": image([0, 0], **more)}, {"zwei": image(put(length), **more)}]}
-            inside = [{"zug": inner}]
+            put = (lambda k: [k, 0]) if way == "quer" else (lambda k: [0, k])
+            begin, end = ("0%", "-100%") if way == "auf" else ("-100%", "0%")
+            length = WIDE if way == "quer" else high
+            move = chain(ui, f"zug_{kind.lower()}", "offset", (put(begin), put("-50%"), length / 2 / speed), (put("-50%"), put(end), length / 2 / speed))
+            size, half = (["200%", "100%"], ["50%", "100%"]) if way == "quer" else (["100%", "200%"], ["100%", "50%"])
+            more = {"alpha": glint} if kind == "GLITTER" else {}
+            inside = [{"zug": {"type": "panel", "size": size, "offset": move, **corner, "controls": [{"eins": image(half, [0, 0], 0, **more)}, {"zwei": image(half, put("50%"), 1, **more)}]}}]
             if sways:
-                inside = [{"schaukel": {"type": "panel", "size": size, "offset": "@kaw_bosse.schaukelt_0", **corner, "controls": inside}}]
+                inside = [{"schaukel": {"type": "panel", "size": full, "offset": sway, **corner, "controls": inside}}]
         else:                                                # zwei Bilder, ein Stück versetzt, die sich abwechseln
-            inside = [{"eins": image([0, 0], alpha=f"@kaw_bosse.{way}_0")}, {"zwei": image([11, 6], alpha=f"@kaw_bosse.{way}_{1 if way == 'funkelt' else 3}")}]
-        ui[f"schwebt_{kind.lower()}"] = {"type": "panel", "size": [WIDE, high], "offset": [0, round(top * SCALE, 2)], "clips_children": True, "layer": 10, **corner, "controls": inside}
+            inside = [{"eins": image(full, [0, 0], 0, alpha=f"@kaw_bosse.{way}_0")}, {"zwei": image(full, ["6%", "13%"], 1, alpha=f"@kaw_bosse.{way}_{1 if way == 'funkelt' else 3}")}]
+        ui[f"schwebt_{kind.lower()}"] = {"type": "panel", "size": full, "controls": [
+            {"fenster": {"type": "panel", "size": ["100%", share(high, whole)], "offset": [0, share(top + upper, whole)], "clips_children": True, **corner, "controls": inside}}]}
     return ui
 
 
-def run(ctx, folder: str, bars) -> dict:
-    """Schreibt die Bilder; gibt für jede Leiste zurück, welches sie nimmt und welche Arten darauf sind."""
-    known, out, all_styles = {}, {}, styles()
-    (ctx.rp / folder).mkdir(parents=True, exist_ok=True)
+#: Die vier Felder auf dem Bogen: erste Art, erste Art ab der zweiten Phase, zweite Art, erste Art in der letzten Phase
+FIELDS = {"grund": (0, 0), "mehr": (WIDE, 0), "auch": (0, HIGH), "sturm": (WIDE, HIGH)}
 
-    def save(name, image):
-        file = ctx.rp / folder / f"{name}.png"
-        ctx._make_room(file)
-        image.save(file, optimize=True)
-        return f"{folder}/{name}"
 
+def kinds(ctx, bars) -> dict:
+    """Leiste -> ihre Teilchen (höchstens zwei Arten)."""
+    known, out = styles(), {}
     for bar in bars:
-        motes = all_styles.get(bar)
-        if not motes:
+        if not known.get(bar):
             ctx.warn(f"Leiste {bar}: in Java schwebt nichts um sie")
-            motes = [("GLITTER", 2.0, [0xFFFFFF])]
-        key = repr(motes)
-        if key not in known:
-            known[key] = save(f"schweben_{bar}", sheet(motes, bar))
-        out[bar] = known[key], [kind for kind, _, _ in motes[:2]]
-    save("splitter", burst())
+        out[bar] = (known.get(bar) or [("GLITTER", 2.0, [0xFFFFFF])])[:2]
     return out

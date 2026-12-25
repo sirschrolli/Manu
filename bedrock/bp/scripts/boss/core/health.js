@@ -92,7 +92,6 @@ onDamage("Boss", 210, hit => {
   hit.amount /= boss.tough;
   hit.amount = Math.min(hit.amount, max);
   boss.lastHurt = boss.age;
-  boss.struck = true;
   if (state === "returning" && attacker) boss.setState("fight");
   if (boss.age - (boss.lastCry ?? -99) >= 30) {
     boss.lastCry = boss.age;

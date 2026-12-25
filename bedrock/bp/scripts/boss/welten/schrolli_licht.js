@@ -1,7 +1,7 @@
 // Schrollis Handwerkszeug: Gestalt und Maße, Schweben und Schreiten, Strahlen, Speere, Säulen und Ringe aus Licht – und seine Stimme. Die Künste selbst
 // stehen in schrolli_himmel.js (Luft), schrolli_klinge.js (Boden), schrolli_wahr.js und schrolli_sonne.js (Wahre Gestalt, der Allmächtige).
 // Zeiten in Ticks seit Beginn der Kunst, wie in Java (SchrolliAttacks).
-import { attack, fx, middle, unit, wrap } from "../core/index.js";
+import { attack, bossCard, fx, middle, unit, wrap } from "../core/index.js";
 import { join, t, tell, title } from "../../core/text.js";
 import { dist, flat, lerp, rand, randInt } from "../../core/vec.js";
 import { conceal, flash, groundWave } from "./common.js";
@@ -81,8 +81,9 @@ export function speakOnce(boss, line) {
   speak(boss, line);
 }
 export const word = name => t(`entity.kingdomsatwar.schrolli.${name}`);
-export function headline(boss, color, main, sub, stay = 60) {
-  for (const player of hearers(boss)) title(player, join(color, main), sub && join(...sub), { fadeIn: 8, stay, fadeOut: 20 });
+/** Große Schrift für alle im Hof; `bar`: die Leiste der neuen Gestalt – dann erscheint ihre Karte. */
+export function headline(boss, color, main, sub, stay = 60, bar = "") {
+  for (const player of hearers(boss)) title(player, join(color, main), sub && join(...sub), { fadeIn: 8, stay, fadeOut: 20, draw: bossCard(bar) });
 }
 /** Weißes Licht hüllt den Blick eines Spielers ein (Sekunden). */
 export function whiten(player, { rise = 0.2, hold = 0.2, fall = 0.8 } = {}) {

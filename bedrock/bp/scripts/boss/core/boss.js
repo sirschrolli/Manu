@@ -10,7 +10,8 @@ import { read, write } from "../../core/store.js";
 import { actionbar, join, t, title } from "../../core/text.js";
 import { report } from "../../core/time.js";
 import { clamp, dist, flat, rand, randInt } from "../../core/vec.js";
-import { flashBar, hideBar, showBar, updateBar } from "./bar.js";
+import { hideBar, showBar } from "./bar.js";
+import { bossCard } from "./card.js";
 import { Foes, fighter, impulse, isPlayer, middle, push } from "./foes.js";
 import { Fury } from "./fury.js";
 import { blast, burst, chatColor, COLORS, ring, shake, sound } from "./fx.js";
@@ -239,12 +240,10 @@ export class Boss {
     this.shielded = !!state;
     this.shieldHits = !!state?.hits;
     if (state) this.shieldLeft = state.hits ?? state.left ?? Infinity;
-    updateBar(this);
   }
   /** Ein Panzer, der viel abhält (der Schutz selbst steht in `guard`): Die Leiste zeigt ihn wie einen Schild. */
   armor(on) {
     this.armored = on;
-    updateBar(this);
   }
   /** So viele Ticks steht er benommen da und tut nichts. */
   stun(ticks) {
@@ -264,7 +263,6 @@ export class Boss {
   heal(amount) {
     if (!this.valid) return;
     heal(this.entity, amount, { plain: true });
-    flashBar(this, "heal", 10);
   }
   /** Meldung über der Schnellleiste aller, die dabei sind. */
   announce(...text) {
@@ -349,7 +347,7 @@ export class Boss {
     this.health.resetToMaxValue();
     const code = chatColor(this.color);
     for (const player of this.players(110)) {
-      title(player, join(code, this.data.name ?? bigName(this.def.name)), this.def.title || epithet(this.def.name) ? join("§7", t(this.def.title ?? this.def.name)) : undefined, { fadeIn: 20, stay: 70, fadeOut: 30 });
+      title(player, join(code, this.data.name ?? bigName(this.def.name)), this.def.title || epithet(this.def.name) ? join("§7", t(this.def.title ?? this.def.name)) : undefined, { fadeIn: 20, stay: 70, fadeOut: 30, draw: bossCard(this.bar) });
     }
     showBar(this);
     emit("boss_started", { boss: this.entity, id: this.id, players: near, home: this.home, lair: this.lair, music: this.def.music });
@@ -385,8 +383,6 @@ export class Boss {
     this.stateTicks++;
     this.pos = this.entity.location;
     this.here = this.entity.dimension;
-    if (this.struck) flashBar(this, "hit");                 // (im Augenblick des Treffers darf sich an der Welt noch nichts ändern)
-    this.struck = false;
     this.works();
     switch (this.state) {
       case "sleep": this.sleeps(); break;
@@ -422,7 +418,6 @@ export class Boss {
         this.sky?.tick();
       }
       this.move();
-      if (this.age % 10 === 0) updateBar(this);
     }
     if (this.age % 20 === 0) this.recover();
     if (this.dirty || this.age % 200 === 0) this.save();
@@ -535,8 +530,6 @@ export class Boss {
   change(phase) {
     this.stage = phase;
     if (this.attack) this.endAttack();
-    flashBar(this, "phase", 16, phase - 2);
-    updateBar(this);
     emit("boss_phase", { boss: this.entity, id: this.id, lair: this.lair, phase });
     this.def.onPhase?.(this, phase);
     const transition = this.def.transition;
@@ -707,7 +700,7 @@ export class Boss {
     this.vel = { x: 0, y: 0, z: 0 };
     if (this.mode === "air" || this.mode === "ghost") this.setMode(this.still);
     this.health.setCurrentValue(1);
-    hideBar(this);
+    hideBar(this, { fallen: true });
     for (const player of this.players(this.reach * 1.5)) if (fighter(player)) this.join(player, true);
     this.victors = new Set(near(this).map(player => player.id));        // Wer jetzt dabei ist, hat gewonnen – auch wenn er noch stirbt, ehe die Beute fällt
     clearShots(this);
