@@ -161,7 +161,7 @@ def layouts() -> dict:
     # Tippen in der Mitte: Neben der breiteren Schnellleiste ist kein Platz, die Tafeln stehen über den Reihen – unseren oder denen des Spiels
     panels = {"tafeln": {"type": "panel", "size": ["100%", HIGH + 1], "controls": [
         {"links": {**half("held", "left", "50% - 1px", 0), **at("top_left")}}, {"rechts": {**half("magie", "right", "50% - 1px", 0), **at("top_right")}}]}}
-    theirs = {"platz": {"type": "panel", "size": ["100%", 21], "bindings": [read("z", none(13, 16), "#visible")]}}
+    theirs = {"platz": {"type": "panel", "visible": False, "size": ["100%", 21], "bindings": [read("z", none(13, 16), "#visible")]}}
     touch = {**screen, "bindings": seen("#hud_visible_centered_touch"), "controls": [
         {"stapel": {"type": "stack_panel", "orientation": "vertical", "size": [256, "100%c"], **at("bottom_middle", 0, -31), "controls": [panels, {"reihen": stack(down)}, theirs]}},
         {"zeilen@kaw_held.zeilen": at("bottom_middle", 0, -101)}]}

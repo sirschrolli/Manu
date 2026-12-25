@@ -211,7 +211,7 @@ def root(ways) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------------------ größer
-KEEP = {"uv", "uv_size", "color", "collection_index", "layer", "duration", "from", "to", "default_focus_precedence", "alpha"}
+KEEP = {"uv", "uv_size", "color", "collection_index", "layer", "duration", "from", "to", "default_focus_precedence", "alpha", "button_mappings"}
 
 
 def whole(number: float):
@@ -225,7 +225,9 @@ def grown(value, spaces, tail: str, times: float, key=""):
         out = {}
         for k, v in value.items():
             name, at, base = k.partition("@")
-            out[f"{name}{at}{rename(base, spaces, tail)}"] = grown(v, spaces, tail, times, name if name.startswith("$") or not at else "")
+            out[f"{name}{at}{rename(base, spaces, tail)}"] = own = grown(v, spaces, tail, times, name if name.startswith("$") or not at else "")
+            if base == "common.close_button":                                     # Mojangs Kreuz ist 21 groß, sein Bild 15
+                own.update({"size": [whole(21 * times)] * 2, "$close_button_panel_size": [whole(15 * times)] * 2})
         if out.get("type") == "label" and "font_scale_factor" not in out:
             out["font_scale_factor"] = times
         return out
@@ -256,11 +258,8 @@ def build(ctx) -> str:
     screens.update({name: json.loads((ctx.rp / f"ui/{name}.json").read_text(encoding="utf-8")) for name in ("kaw_baum", "kaw_zubehoer", "kaw_menue")})
     for tail, _, times in SIZES.values():
         for name, screen in screens.items() if tail else ():
-            big = {k: v for k, v in grown(screen, set(screens), tail, times).items() if k not in ("stehenbleiben", "groesse")}
+            big = {k: v for k, v in grown(screen, set(screens), tail, times).items() if k not in ("groesse", "grautitel")}
             big["namespace"] = f"{name}{tail}"
-            for key, own in big.items():
-                if key.startswith("schliessen@"):                                 # Mojangs Kreuz ist 21 groß, sein Bild 15
-                    own.update({"size": [whole(21 * times)] * 2, "$close_button_panel_size": [whole(15 * times)] * 2})
             ctx.write("rp", f"ui/{name}{tail}.json", big)
     ctx.report(f"{len(pages(ways))} gezeichnete Seiten in {len(SIZES)} Größen")
     marks = {"tree": "§m", "worn": "§g§0", "hub": "§h§0", "list": "§n§0", "read": "§n§1", "size": "§s§0"}

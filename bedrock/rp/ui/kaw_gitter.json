@@ -1,6 +1,22 @@
 {
  "namespace": "kaw_gitter",
- "stehenbleiben": { "anim_type": "offset", "easing": "linear", "duration": 0.25, "from": [0, 0], "to": [0, 0], "play_event": "screen.exit_pop", "end_event": "screen.exit_end" },
+ "stehenbleiben": { "anim_type": "alpha", "easing": "linear", "duration": 0.5, "from": 1.0, "to": 1.0, "play_event": "screen.exit_pop", "end_event": "screen.exit_end" },
+ "gleich_weg": { "anim_type": "alpha", "easing": "linear", "duration": 0.1, "from": 1.0, "to": 1.0, "play_event": "button.menu_exit", "end_event": "screen.exit_end" },
+ "halt": { "type": "panel", "size": [0, 0], "anims": ["@kaw_gitter.stehenbleiben"] },
+ "flucht": {
+  "type": "input_panel",
+  "size": [0, 0],
+  "anims": ["@kaw_gitter.gleich_weg"],
+  "button_mappings": [
+   { "from_button_id": "button.menu_cancel", "to_button_id": "button.menu_exit", "mapping_type": "global" }
+  ]
+ },
+ "flucht_e@kaw_gitter.flucht": {
+  "button_mappings": [
+   { "from_button_id": "button.menu_cancel", "to_button_id": "button.menu_exit", "mapping_type": "global" },
+   { "from_button_id": "button.menu_inventory_cancel", "to_button_id": "button.menu_exit", "mapping_type": "global" }
+  ]
+ },
  "bild": { "type": "image", "keep_ratio": false, "anchor_from": "top_left", "anchor_to": "top_left" },
  "knopfbild": {
   "type": "image",
@@ -149,7 +165,44 @@
    }
   ]
  },
- "schliessen@common.close_button": { "$close_button_offset": [-3, 3] },
+ "schliessen": {
+  "type": "panel",
+  "size": ["100%", "100%"],
+  "controls": [
+   {
+    "kreuz@common.close_button": { "$close_button_offset": [-3, 3], "anims": ["@kaw_gitter.gleich_weg"] }
+   },
+   {
+    "flucht@kaw_gitter.flucht_e": {}
+   },
+   {
+    "halt@kaw_gitter.halt": {}
+   }
+  ]
+ },
+ "grautitel": {
+  "type": "panel",
+  "size": ["100%", "100%"],
+  "controls": [
+   {
+    "wort": {
+     "type": "label",
+     "text": "#title_text",
+     "localize": false,
+     "color": "$title_text_color",
+     "size": ["default", 10],
+     "max_size": ["100%", 10],
+     "layer": 4,
+     "bindings": [
+      { "binding_name": "#title_text", "binding_condition": "always" }
+     ]
+    }
+   },
+   {
+    "kreuz@common.close_button": { "$close_button_offset": [7.5, -3.5], "anchor_from": "right_middle", "anchor_to": "right_middle", "anims": ["@kaw_gitter.gleich_weg"] }
+   }
+  ]
+ },
  "licht": {
   "type": "image",
   "keep_ratio": false,
@@ -493,7 +546,7 @@
           "tafel@kaw_gitter.tafel": {}
          },
          {
-          "ziel@kaw_gitter.bild": { "texture": "$ziel", "size": [148, 236], "offset": "$ziel_ort", "layer": 30 }
+          "ziel@kaw_gitter.bild": { "texture": "$ziel", "size": "$ziel_mass", "offset": "$ziel_ort", "layer": 30 }
          }
         ]
        }
@@ -512,6 +565,9 @@
    },
    {
     "kopf@kaw_gitter.kopf": { "layer": 4 }
+   },
+   {
+    "ruhe@kaw_gitter.ruhe": { "layer": 1 }
    },
    {
     "rolle@common.scrolling_panel": {

@@ -29,7 +29,7 @@ from pathlib import Path
 
 ANCHORS = {"top_left": (0, 0), "top_middle": (0.5, 0), "top_right": (1, 0), "left_middle": (0, 0.5), "center": (0.5, 0.5), "right_middle": (1, 0.5),
            "bottom_left": (0, 1), "bottom_middle": (0.5, 1), "bottom_right": (1, 1)}
-KINDS = {"panel", "image", "label", "button", "stack_panel", "collection_panel", "custom"}
+KINDS = {"panel", "image", "label", "button", "stack_panel", "collection_panel", "custom", "input_panel"}
 #: Was das Spiel jedem Fenster an Variablen mitgibt (Rechner mit Tastatur; für eine Konsole: ENGINE | {"$game_pad": True, …})
 ENGINE = {f"${name}": name in ("desktop_screen", "mouse", "win10_edition", "is_desktop", "microsoft_os") for name in (
     "desktop_screen pocket_screen pocket_edition win10_edition osx_edition console_edition education_edition is_console is_desktop is_ios is_ps4 xbox_one is_xbox touch game_pad mouse is_pregame "
@@ -37,8 +37,8 @@ ENGINE = {f"${name}": name in ("desktop_screen", "mouse", "win10_edition", "is_d
 KEYS = {"type", "size", "offset", "layer", "anchor_from", "anchor_to", "controls", "bindings", "texture", "uv", "uv_size", "color", "alpha", "text", "shadow",
         "text_alignment", "font_scale_factor", "line_padding", "bilinear", "keep_ratio", "orientation", "collection_name", "collection_index", "default_control",
         "hover_control", "pressed_control", "locked_control", "button_mappings", "focus_enabled", "visible", "ignored", "factory", "modifications", "max_size",
-        "renderer", "property_bag", "localize", "sound_name", "sound_volume", "sound_pitch", "clips_children"}
-BOUND = {"#title_text", "#form_text", "#form_button_text", "#form_button_texture", "#form_button_texture_file_system"}
+        "renderer", "property_bag", "localize", "sound_name", "sound_volume", "sound_pitch", "clips_children", "default_focus_precedence", "anims"}
+BOUND = {"#title_text", "#form_text", "#form_button_contents", "#form_button_text", "#form_button_texture", "#form_button_texture_file_system"}
 PICTURED = {"#texture", "#texture_file_system", "#visible", "#text", "#collection_length", "#default_focus_precedence", "#default_focus_precedence_gamepad", "#enabled", "#alpha", "#clip_ratio"}
 
 
@@ -1156,8 +1156,10 @@ STUBS = {"common": {"button": ({"type": "button", "default_control": "default", 
                     "close_button": ({"type": "button", "size": [21, 21], "anchor_from": "top_right", "anchor_to": "top_right", "offset": "$close_button_offset"}, "")}}
 #: Unsichtbare Zeichen am Anfang des Titels: Damit weicht das gewöhnliche Fenster dem gezeichneten
 VEIL = "§b§a§u"
-#: So groß darf ein Fenster sein: Bei üblichen Bildschirmen (16:9, 16:10) ist die Oberfläche nie kleiner
-MOST = (400, 250)
+#: Die Wurzel aller gezeichneten Fenster (tools/kaw/window_ui.py), und so viele Bausteine darf sie an ein fremdes Formular hängen
+ROOT, LIGHT = "kaw_fenster.fenster", 4
+#: So groß darf ein Fenster höchstens sein: Auf einem Fernseher hat die Oberfläche 960 x 540 Punkte. Die kleinste Fassung (400 x 246) passt auf jeden Bildschirm
+MOST = (800, 500)
 
 
 def lint(screens: Screens, names) -> list[str]:
@@ -1256,26 +1258,45 @@ def check(rp: Path, vanilla=None, pictures=frozenset()) -> list[str]:
     texts = {line.split("=", 1)[0] for line in (rp / "texts/en_US.lang").read_text(encoding="utf-8").splitlines() if "=" in line}
     out = screens.problems + lint(screens, names) + [f"{name}{path}: {why}: {text}" for (name, text), (path, why) in wrong.items()]
     try:
-        root = grow(screens, "fenster@kaw_gitter.fenster", {}, {}, "kaw_gitter")
+        root = grow(screens, f"fenster@{ROOT}", {}, {}, ROOT.split(".")[0])
+        form, _ = screens.find("server_form.long_form", "server_form")
     except (KeyError, ValueError) as error:
-        return [*out, f"kaw_gitter.fenster lässt sich nicht aufbauen: {error}"]
-    out += inspect(root, rp, texts, pictures)
-    # Jede Kennung zeigt genau ihre Seite, und das gewöhnliche Fenster weicht nur ihnen
-    form, _ = screens.find("server_form.long_form", "server_form")
-    marks = {node.env["$kennung"] for node in everything(root) if "$kennung" in node.own}
+        return [*out, f"{ROOT} lässt sich nicht aufbauen: {error}"]
+    # An gewöhnlichen Formularen hängt fast nichts; zu jedem Kennzeichen entsteht genau eine Seite, sie passt in ihr Fenster, und Mojangs Formular weicht ihr
+    book = next((node.own["property_bag"] for node in root.walk() if "property_bag" in node.own and "factory" in node.own), {})
+    marks = {key[1:]: roles for key, roles in book.items()}
     words = lambda text, wide, factor: (0, 0)   # noqa: E731
-    for title in ["Hauptmenü", *sorted(marks)]:
-        bind(root, {"#title_text": f"{title}§rTitel", "buttons": [{"text": "x", "icon": "textures/kaw/gui/baum/an/rund_v"}] * 400})
-        measure(root, (0, 0, *MOST), words)
-        pages = [node for node, _ in walk(root) if "$kennung" in node.own]
-        plain = evaluate(form["bindings"][1]["source_property_name"], lambda n, t=title: f"{t}§rTitel")
-        if [node.env["$kennung"] for node in pages] != ([title] if title in marks else []) or plain != (title not in marks):
-            out.append(f"Kennung {title}: zeigt {[node.name for node in pages]}, gewöhnliches Fenster {plain}")
-        for node, _ in walk(root):
-            x, y, w, h = node.box
-            if node.get("type") in ("button", "image") and w and (x < -0.01 or y < -0.01 or x + w > MOST[0] + 0.01 or y + h > MOST[1] + 0.01):
-                out.append(f"{node.path}: ragt aus dem Bild ({x:.0f}, {y:.0f}, {w:.0f} x {h:.0f})")
+    kinds = ["button"] * 100 + ["header", "divider", "label"]
+    for title in ["Hauptmenü", "12 Münzen", "", *marks]:
+        bind(root, {"#title_text": f"{title}§rTitel" if title in marks else title, "#form_text": "§rText",
+                    "buttons": [{"text": "§a§0§rx", "icon": "textures/kaw/gui/baum/an/rund_v", "kind": kind} for kind in kinds]})
+        pages = [node for node in root.walk() if node.fresh and node.parent.own.get("property_bag") == book]
+        plain = evaluate(form["bindings"][1]["source_property_name"], lambda n, t=title: f"{t}§rTitel" if t in marks else t)
+        if len(pages) != (title in marks) or plain != (title not in marks):
+            out.append(f"Kennzeichen {title}: zeigt {[node.name for node in pages]}, gewöhnliches Formular {plain}")
+        if title not in marks:
+            if (count := sum(1 for _ in root.walk())) > LIGHT:
+                out.append(f"An jedem gewöhnlichen Formular hängen {count} Bausteine, höchstens {LIGHT} sind erlaubt")
+            continue
+        out += inspect(root, rp, texts, pictures)
+        measure(root, (0, 0, 960, 540), words)
+        for page in pages:
+            x0, y0, wide, high = page.box
+            if wide > MOST[0] or high > MOST[1]:
+                out.append(f"{page.path}: {wide:.0f} x {high:.0f} passt auf keinen Fernseher")
+            for node, _ in walk(page):
+                x, y, w, h = node.box
+                inside = any(up.get("type") in ("scroll_view", "scroll_track") or up.name.startswith(("rahmen_", "name_")) for up in lineage(node))
+                if node.get("type") in ("button", "image") and w and not inside and (x < x0 - .01 or y < y0 - .01 or x + w > x0 + wide + .01 or y + h > y0 + high + .01):
+                    out.append(f"{node.path}: ragt aus dem Fenster ({x - x0:.0f}, {y - y0:.0f}, {w:.0f} x {h:.0f})")
     return sorted(set(out))
+
+
+def lineage(node: Node):
+    """Ein Element und alles, worin es steckt."""
+    while node:
+        yield node
+        node = node.parent
 
 
 # ------------------------------------------------------------------------------------------------------------ Selbstprüfung

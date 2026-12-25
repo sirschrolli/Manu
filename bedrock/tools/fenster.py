@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Zeichnet unsere gemalten Fenster (Talentbaum, Zubehör) ohne Spiel.
+"""Zeichnet unsere gemalten Fenster (Hauptmenü, Talentbaum, Zubehör, Listen …) ohne Spiel.
 
-fenster.py PAKET PROTOKOLL ZIEL [--sprache de_DE] [--nur TEIL] [--maus X,Y] [--groessen gross,mittel,klein]
+fenster.py PAKET PROTOKOLL ZIEL [--sprache de_DE] [--nur TEIL] [--nr 3,7] [--maus X,Y] [--bilder fernseher,pc] [--groesse normal|big|huge] [--pruefen] [--zaehlen]
 
 Nimmt echte Formulardaten aus dem Protokoll einer Probe (Zeilen „[KAW] AUGE …“ von tests/lib/augen.js), rechnet die Oberfläche aus rp/ui nach
-(tools/kaw/jsonui.py) und schreibt je Fenster und Größe ein Bild ZIEL_<Nummer>_<Größe>.png. `--maus`: Dort (in Oberflächenpunkten des Fensters) steht der
-Mauszeiger. Gerechnet und gemalt wird mit dem gemeinsamen Modell (tools/kaw/jsonui.py) – auch, was auf dem Gerät schiefginge. Mojangs Bausteine und Bilder
-werden nur gelesen (BEDROCK_SAMPLES)."""
+(tools/kaw/jsonui.py) und schreibt je Fenster und Bildschirm ein Bild ZIEL_<Nummer>_<Bildschirm>.png. `--maus`: Dort (in Oberflächenpunkten des Fensters) steht
+der Mauszeiger, `--groesse`: in dieser Größe statt der im Protokoll (hero/look.js), `--zaehlen`: nur, aus wie vielen Bausteinen jedes Fenster besteht. Gerechnet und
+gemalt wird mit dem gemeinsamen Modell – auch, was auf dem Gerät schiefginge. Mojangs Bausteine und Bilder werden nur gelesen (BEDROCK_SAMPLES)."""
 import argparse
 import os
 import re
@@ -21,8 +21,11 @@ from kaw import jsonui                                                          
 
 SAMPLES = Path(os.environ.get("BEDROCK_SAMPLES", "/home/claude/mojang/bedrock-samples")) / "resource_pack"
 ART = Path(os.environ["SPIELBILDER"]) if os.environ.get("SPIELBILDER") else None
-#: Bildschirm in echten Punkten und Vergrößerung der Oberfläche
-SCREENS = {"gross": (1920, 1080, 4), "mittel": (1920, 1080, 3), "klein": (1366, 768, 3), "wqhd": (2560, 1440, 5), "eng": (1680, 1050, 4)}
+#: Bildschirm in echten Punkten und Vergrößerung der Oberfläche: So groß stellt das Spiel sie von sich aus ein (Fernseher und Full HD 960 x 540, WQHD 853 x 480)
+SCREENS = {"fernseher": (1920, 1080, 2), "pc": (2560, 1440, 3), "klein": (1366, 768, 3), "eng": (1680, 1050, 4), "handy": (2340, 1080, 4.5)}
+SIZES = {"normal": "§1", "big": "§2", "huge": "§3"}
+#: So lang ist das Kennzeichen vor der Größe
+LEAD = len(jsonui.VEIL)
 
 
 class Painter:
@@ -51,8 +54,8 @@ class Painter:
         return self.pictures[path]
 
     # ------------------------------------------------------------------------------------------------ Fenster
-    def build(self, form: dict, root="kaw_gitter.fenster"):
-        node = jsonui.grow(self.screens, f"fenster@{root}", {}, {}, "kaw_gitter")
+    def build(self, form: dict, root=jsonui.ROOT):
+        node = jsonui.grow(self.screens, f"fenster@{root}", {}, {}, root.split(".")[0])
         jsonui.bind(node, form)
         self.speak(node)
         return node
@@ -69,7 +72,8 @@ class Painter:
         wide, high, zoom = SCREENS[screen]
         root = self.build(form)
         jsonui.measure(root, (0, 0, wide / zoom, high / zoom), self.words)
-        x, y, w, h = root.box
+        page = next((n for n in root.walk() if n.fresh), root)                    # das Fenster selbst: die Seite, die der Verteiler erzeugt hat
+        x, y, w, h = page.box
         canvas = Image.new("RGBA", (wide, high), (96, 122, 92, 255))
         ImageDraw.Draw(canvas).rectangle((0, 0, wide, high * 0.45), fill=(126, 160, 206, 255))
         if x < 0 or y < 0:
@@ -96,11 +100,11 @@ class Painter:
         return canvas.convert("RGB"), root, [n for n, _ in jsonui.walk(root)]
 
     def tight(self, form: dict) -> list:
-        """Texte, die länger sind als ihre Fläche – in jedem Zustand, auch wenn die Maus auf irgendeinem Knopf steht."""
+        """Texte, die länger sind als ihre Fläche – in jedem Zustand, auch wenn die Maus auf irgendeinem Knopf steht. Was sich rollen lässt, darf länger sein."""
         root, out = self.build(form), []
-        jsonui.measure(root, (0, 0, 480, 270), self.words)
+        jsonui.measure(root, (0, 0, 960, 540), self.words)
         for node, _ in jsonui.walk(root):
-            if node.get("type") == "label" and jsonui.said(node) and node.parent:
+            if node.get("type") == "label" and jsonui.said(node) and node.parent and not node.name.startswith("name_"):
                 x, y, w, h = node.box
                 px, py, pw, ph = node.parent.box
                 text = jsonui.said(node)
@@ -110,13 +114,16 @@ class Painter:
 
 
 def forms(log: Path, reader) -> list:
-    """Die Fenster einer Probe als {„#title_text“, „#form_text“, buttons}, mit eingesetzten Texten."""
+    """Die Fenster einer Probe als (wo, {„#title_text“, „#form_text“, buttons}), mit eingesetzten Texten."""
     out = []
     for view in augen.collect([log]):
         if view.get("k") != "fenster" or not view.get("grid"):
             continue
-        out.append({"#title_text": reader.read(view.get("title")), "#form_text": reader.read(view.get("body") or ""),
-                    "buttons": [{"text": reader.read(e.get("text") or ""), "icon": e.get("icon")} for e in view.get("entries", [])]})
+        rows, listed = [], view["grid"].startswith("§n")                           # nur in Listen gibt es Überschriften, Linien und bloßen Text
+        for e in view.get("entries", []):
+            kind = "header" if "header" in e else "divider" if "divider" in e else "label" if listed and not e.get("tap") else "button"
+            rows.append({"text": reader.read(e.get("header") or e.get("text") or ""), "icon": e.get("icon"), "kind": kind})
+        out.append((view.get("w", ""), {"#title_text": reader.read(view.get("title")), "#form_text": reader.read(view.get("body") or ""), "buttons": rows}))
     return out
 
 
@@ -128,23 +135,33 @@ def main() -> None:
     p.add_argument("--sprache", default="de_DE")
     p.add_argument("--nur", default="")
     p.add_argument("--maus", default="")
-    p.add_argument("--groessen", default="gross,mittel,klein")
+    p.add_argument("--nr", default="")
+    p.add_argument("--bilder", default="fernseher")
+    p.add_argument("--groesse", choices=SIZES)
     p.add_argument("--pruefen", action="store_true", help="keine Bilder: nur nennen, welcher Text nicht in seine Fläche passt")
+    p.add_argument("--zaehlen", action="store_true", help="keine Bilder: nur, aus wie vielen Bausteinen jedes Fenster besteht")
     a = p.parse_args()
     painter = Painter(a.paket, a.sprache)
     reader = augen.Reader(augen.texts(a.paket, a.sprache))
-    mouse = tuple(float(v) for v in a.maus.split(",")) if a.maus else None
-    for number, form in enumerate(forms(a.protokoll, reader)):
-        title = re.sub("§.", "", form["#title_text"])
-        if a.nur and a.nur not in title:
+    times = {"normal": 1, "big": 1.5, "huge": 2}[a.groesse or "normal"]
+    mouse = tuple(float(v) * times for v in a.maus.split(",")) if a.maus else None
+    for number, (where, form) in enumerate(forms(a.protokoll, reader)):
+        title = f"{where}: {re.sub('§.', '', form['#title_text'])}".replace("\n", " – ")
+        if a.nur and a.nur not in title or a.nr and str(number) not in a.nr.split(","):
+            continue
+        if a.groesse:
+            mark = form["#title_text"]
+            form["#title_text"] = f"{mark[:LEAD]}{SIZES[a.groesse]}{mark[LEAD + 2:]}"
+        if a.zaehlen:
+            print(number, title, len(form["buttons"]), "Knöpfe,", sum(1 for _ in painter.build(form).walk()), "Bausteine")
             continue
         if a.pruefen:
             tight = painter.tight(form)
-            print(number, title.replace("\n", " – "), len(form["buttons"]), "Knöpfe,", f"{len(tight)} Texte zu lang" if tight else "alles passt")
+            print(number, title, len(form["buttons"]), "Knöpfe,", f"{len(tight)} Texte zu lang" if tight else "alles passt")
             for more, where, text in tight[:4]:
                 print(f"     {more:4.0f} Punkte zu hoch: {where}: {text[:230]}")
             continue
-        for screen in a.groessen.split(","):
+        for screen in a.bilder.split(","):
             image, *_ = painter.paint(form, screen, mouse)
             image.save(f"{a.ziel}_{number}_{screen}.png")
         print(number, title)
