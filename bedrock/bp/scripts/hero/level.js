@@ -6,6 +6,7 @@ import { EnchantmentTypes, GameMode, world } from "@minecraft/server";
 import { answer, ask, emit, on } from "../core/bus.js";
 import * as effects from "../core/effects.js";
 import { everyone } from "../core/everyone.js";
+import { scene } from "../core/screen.js";
 import { stat } from "../core/stats.js";
 import { actionbar, join, t, tell, title } from "../core/text.js";
 import { every, guard, later } from "../core/time.js";
@@ -65,6 +66,7 @@ export function celebrate(player, before, level) {
   const points = level - before;
   title(player, join("§6", t("hero.kingdomsatwar.level_up.title", level)), join("§e", t(points === 1 ? "kaw.hero.level_up.point" : "kaw.hero.level_up.points", points)),
     { fadeIn: 5, stay: milestone ? 70 : 40, fadeOut: 15 });
+  scene(player, "aufstieg", milestone ? 90 : 60);
   ripple(dimension, at, COLOR, milestone ? 6 : 3.5, 1);
   spiral(dimension, at, COLOR);
   sparks(dimension, at);

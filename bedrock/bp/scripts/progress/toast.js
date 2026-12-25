@@ -4,7 +4,7 @@ import { system, world } from "@minecraft/server";
 import { answer, ask } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
 import { windowOpen } from "../core/menu.js";
-import { mark } from "../core/screen.js";
+import { arriving, mark, preload } from "../core/screen.js";
 import { raw, t } from "../core/text.js";
 import { every } from "../core/time.js";
 import { tabOf, title } from "./catalogue.js";
@@ -14,7 +14,10 @@ const ICON = 56;
 const SINGLE = 4, EACH = 40, LAST = 80, SPECIAL = 100;
 const FRAME = { g: ["kaw.progress.toast.goal", "§e"], c: ["kaw.progress.toast.challenge", "§d"] };
 
-/** Spieler -> { queue, until (dann kommt das nächste), small (kleine bisher), open } */
+/** So lange vor der Meldung lädt das Gerät schon ihr Bild (Ticks). */
+const LOAD = 10;
+const CHRONICLE = "textures/kaw/item/chronicle";
+/** Spieler -> { queue, until (dann kommt das nächste), small (kleine bisher), open, loaded (dieses Bild ist unterwegs) } */
 const cards = new Map();
 
 export function toast(player, entry) {
@@ -32,7 +35,7 @@ function show(player, heading, color, text, icon) {
 
 function next(player, mine) {
   const now = system.currentTick;
-  if (now < mine.until || windowOpen(player) || ask("waiting", { player })) return;
+  if (now < mine.until || windowOpen(player) || arriving(player) || ask("waiting", { player })) return;
   // Die Titelkarte eines Kapitels reicht in schmalen Fenstern bis unter das Kärtchen: Es tritt ab, die übrigen warten, bis sie vorüber ist
   if (ask("chapter_card", { player })) {
     if (mine.open) mark(player, "kaw:toast", "");
@@ -44,10 +47,16 @@ function next(player, mine) {
     cards.delete(player.id);
     return;
   }
-  const small = mine.queue.filter(entry => !entry.frame).length;
-  if (!mine.queue[0].frame && mine.small >= SINGLE && small > 1) {
+  const small = mine.queue.filter(entry => !entry.frame).length, many = !mine.queue[0].frame && mine.small >= SINGLE && small > 1, icon = many ? CHRONICLE : mine.queue[0].icon;
+  if (mine.loaded !== icon) {
+    mine.loaded = icon;
+    preload(player, icon);
+    mine.until = now + LOAD;
+    return;
+  }
+  if (many) {
     mine.queue = [];
-    show(player, t("kaw.progress.toast.more", small), "§6", t("kaw.progress.toast.more.hint"), "textures/kaw/item/chronicle");
+    show(player, t("kaw.progress.toast.more", small), "§6", t("kaw.progress.toast.more.hint"), CHRONICLE);
     mine.until = now + LAST;
     return;
   }

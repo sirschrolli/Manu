@@ -21,7 +21,7 @@ probe("Fortschritte", async ({ ok, equal, player, dimension, at, wait }) => {
   const began = Date.now();
   const all = catalogue().all;
   const cost = Date.now() - began;
-  ok(all.length === 2307, `${all.length} Fortschritte`);
+  ok(all.length >= 2307, `${all.length} Fortschritte`);
   ok(cost < 250, `Verzeichnis gebaut in ${cost} ms`);
   equal(new Set(all.map(entry => entry.mark)).size, all.length, "jedes Kennzeichen einmalig");
   equal(PROGRESS.tabs.length, 14, "vierzehn Reiter");

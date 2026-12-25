@@ -65,14 +65,14 @@ probe("Gegenprobe Dungeon", async ({ ok, equal, player, wait }) => {
     // Viele Herzen – und „Blindes Vertrauen“: Auch die Herzen in Schichten sind fort
     setStats(me, "probe", { health: 60 });
     await wait(24);
-    const hearts = () => marked(me, "kaw:held")?.slice(12, 16);
-    ok(/^h\d*[1-9]\d*$/.test(hearts()), `Schichten: ${hearts()}`);
+    const hearts = () => marked(me, "kaw:leben");
+    ok(/^r1/.test(hearts()), `Schichten: ${hearts()}`);
     await curse([me], "BLIND_TRUST");
     await wait(24);
-    equal([ask("no_hearts", { player: me }), hearts()], [true, "h000"], "Blindes Vertrauen");
+    equal([ask("no_hearts", { player: me }), hearts()], [true, undefined], "Blindes Vertrauen");
     await curse([me], "CAT_EYES");
     await wait(24);
-    ok(/^h\d*[1-9]\d*$/.test(hearts()), "danach sind sie wieder da");
+    ok(/^r1/.test(hearts()), "danach sind sie wieder da");
     // Ein Spiegelbild hat so viel Leben wie er
     const twin = image(dimension, { x: here.x + 2, y: here.y, z: here.z + 2 }, me, new ItemStack("minecraft:iron_sword"));
     await wait(10);

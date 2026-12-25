@@ -10,6 +10,7 @@ import { addMana, mana, manaShare, maxMana, setMana } from "../core/mana.js";
 import { soon } from "../core/time.js";
 import { CROWN, LEVEL, PER } from "../data/hero.js";
 import { gameTime } from "../core/clock.js";
+import { scene } from "../core/screen.js";
 import { t, tell, title, join } from "../core/text.js";
 import { crownsHit, crownsHurt, dropAgain, monsterFell, roll } from "./crowns.js";
 import { fighting, is, isMighty, isPlayer, owner } from "./foes.js";
@@ -150,6 +151,7 @@ function rise(player) {
   sound(dimension, "block.beacon.activate", at, { volume: 1, pitch: 1.4 });
   sound(dimension, "block.amethyst_block.resonate", at, { volume: 1, pitch: 0.8 });
   title(player, join("§6", t("hero.kingdomsatwar.immortal.title")), join("§e", t("hero.kingdomsatwar.immortal.subtitle", minutes)), { fadeIn: 5, stay: 60, fadeOut: 20 });
+  scene(player, "unsterblich", 85);
   tell(player, "§6", t("hero.kingdomsatwar.immortal.saved", minutes));
 }
 

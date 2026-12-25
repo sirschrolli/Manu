@@ -1,9 +1,17 @@
-"""Die Heldenleiste am Bildschirm: baut rp/ui/kaw_held.json und malt die Medaillen mit der Stufe. Was darin steht, schickt scripts/hero/hud.js als Teil der einen
+"""Die Heldenleiste am Bildschirm: baut rp/ui/kaw_held.json und malt die Ziffern der Stufe. Was darin steht, schickt scripts/hero/hud.js als Teil der einen
 Zustandsnachricht (scripts/core/screen.js, Bausteine und Rechenregeln in anzeigen.py):
 
-    kaw:held    l0070 a1 x0654 h047 k04 r27 t0003     Stufe (Bild) · Tafel zu sehen? · was der Leiste fehlt (Tausendstel) · Herzen · goldene · Rüstung · Tode
+    kaw:held    l2070 a1 x0654 t0003     Stufe (wie viele Ziffern, dann drei; 4 heißt tausend) · Tafel zu sehen (2: die des Vampirs)? · was der Leiste fehlt
+                (Tausendstel) · Tode (beim Vampir: Blut)
+    kaw:leben   r1 a b 0350 §l23½        Reihe zu sehen? · volle Schicht darunter · ihre Farbe · was ihr fehlt · die Zahl – ebenso kaw:gold und kaw:panzer
     kaw:magie   a1 x0383 s0400 whirlwind....... …     Tafel zu sehen? · was dem Mana fehlt · was dem Schatten fehlt · Fähigkeit (16) · Text (28, mit Leerzeichen aufgefüllt)
+    kaw:zauber  z1 s0400 fire            Zauber des Stabs: zu sehen? · was dem Schatten fehlt · sein Bild
+    kaw:ritt    m10 x0340 n0240    großes Reittier: zu sehen (10: über dem Hunger, 01: über der Luft)? · was ihm fehlt · Lebenspunkte
     kaw:satz    der eine übersetzte Text ganz hinten: der Hinweis über der Erfahrung
+
+KEIN BILDWECHSEL IM SPIEL. Ein Bild, das die PS5 noch nicht geladen hat, fehlt 183 ms lang ganz (Film vom 24.12., Bild für Bild) – früher gab es je Punktzahl ein
+eigenes, und die Herzen blitzten bei jedem Treffer. Jetzt sind es rund siebzig kleine Bilder, die `stock` beim Aufbau alle lädt; was sich ändert, wird abgeschnitten,
+eingeblendet oder steht als Schrift da.
 
 Die Herzen des Spiels treten nur ab, solange in dieser Nachricht wirklich Herzen stehen (hud_screen.held.part.json).
 
@@ -12,12 +20,13 @@ goldene, Rüstung; rechts Hunger, Luft, Reittier), 63–75 der Name des Gegensta
 aufwärts der Text der Aktionsleiste (Erzähler, Meldungen)."""
 from PIL import Image, ImageDraw
 
-from .anzeigen import HEAD, at, cut, label, none, own, picture, read, rest, some
+from .common import MOD
+from .anzeigen import HEAD, at, cut, filled, label, loaded, own, picture, read, rest, some
 
 POST = "textures/kaw/gui/hero"
 #: Breite der beiden Tafeln, Höhe wie die Schnellleiste
 WIDE, HIGH = 126, 22
-#: So groß steht die Medaille da; gemalt ist sie doppelt so fein
+#: So groß steht die Medaille da; gemalt sind Ring und Ziffern doppelt so fein
 MEDAL = 18
 #: Ziffern der Medaille: große für ein und zwei Stellen, mittlere für drei, schmale für vier
 BIG = {"0": ".#####. ####### ##...## ##...## ##...## ##...## ##...## ##...## ####### .#####.", "1": "...##.. ..###.. .####.. ...##.. ...##.. ...##.. ...##.. ...##.. .###### .######",
@@ -29,22 +38,44 @@ MIDDLE = {"0": ".###. ##.## ##.## ##.## ##.## ##.## ##.## .###.", "1": "..##. .#
           "3": ".###. ##.## ...## ..##. ..##. ...## ##.## .###.", "4": "...## ..### .#.## ##.## ##### ...## ...## ...##", "5": "##### ##... ####. ...## ...## ...## ##.## .###.",
           "6": ".###. ##... ##... ####. ##.## ##.## ##.## .###.", "7": "##### ...## ...## ..##. ..##. .##.. .##.. .##..", "8": ".###. ##.## ##.## .###. ##.## ##.## ##.## .###.",
           "9": ".###. ##.## ##.## ##.## .#### ...## ...## .###."}
-SLIM = {"0": ".##. #### #..# #..# #..# #### .##.", "1": ".## ### .## .## .## .## .##"}
+#: „1000“ in schmalen Ziffern
+ONE, ZERO = ".## ### .## .## .## .## .##".split(), ".##. #### #..# #..# #..# #### .##.".split()
+THOUSAND = [".".join((one, zero, zero, zero)) for one, zero in zip(ONE, ZERO)]
 
 
 # ------------------------------------------------------------------------------------------------------------ Medaillen
-def digits(text: str) -> Image.Image:
-    """Die Stufe als Maske, so groß es in die Medaille passt."""
-    letters = [(BIG if len(text) < 3 else MIDDLE if len(text) == 3 else SLIM)[c].split() for c in text]
-    mask = Image.new("L", (sum(len(rows[0]) + 1 for rows in letters) - 1, len(letters[0])))
-    x = 0
-    for rows in letters:
-        for y, row in enumerate(rows):
-            for i, c in enumerate(row):
-                if c == "#":
-                    mask.putpixel((x + i, y), 255)
-        x += len(rows[0]) + 1
-    return mask
+def digit(rows: list) -> Image.Image:
+    """Eine Ziffer (oder „1000“): oben hell, unten golden, dunkel umrandet."""
+    image = Image.new("RGBA", (len(rows[0]) + 2, len(rows) + 2))
+    inked = {(x, y) for y, row in enumerate(rows) for x, c in enumerate(row) if c == "#"}
+    for x, y in inked:
+        for u in (-1, 0, 1):
+            for v in (-1, 0, 1):
+                image.putpixel((x + 1 + u, y + 1 + v), (13, 10, 16, 255))
+    for x, y in inked:
+        f = y / max(1, len(rows) - 1)
+        image.putpixel((x + 1, y + 1), (255, round(246 - 40 * f), round(200 - 120 * f), 255))
+    return image
+
+
+def drops(count: int, color: tuple, shine: tuple) -> Image.Image:
+    """So viele Blutstropfen nebeneinander, je vier Bildpunkte breit, dunkel gesäumt."""
+    shape = (".#..", ".##.", "####", "#*##", "####", ".##.")[-6:]
+    image = Image.new("RGBA", (5 * count + 1, 8))
+    for turn in ("rim", "fill"):
+        for i in range(count):
+            for y, row in enumerate(shape):
+                for x, c in enumerate(row):
+                    if c == ".":
+                        continue
+                    if turn == "rim":
+                        for u in (-1, 0, 1):
+                            for v in (-1, 0, 1):
+                                if 0 <= 5 * i + 1 + x + u < image.width:
+                                    image.putpixel((5 * i + 1 + x + u, y + 1 + v), (13, 8, 12, 255))
+                    else:
+                        image.putpixel((5 * i + 1 + x, y + 1), (*(shine if c == "*" else color), 255))
+    return image
 
 
 def ring() -> Image.Image:
@@ -77,68 +108,97 @@ def ring() -> Image.Image:
     return image
 
 
-def medal(level: int, empty: Image.Image) -> Image.Image:
-    image, mask = empty.copy(), digits(str(level))
-    left, top = round(MEDAL - mask.width / 2), round(MEDAL + 1 - mask.height / 2)
-    for y in range(-1, mask.height + 1):
-        for x in range(-1, mask.width + 1):
-            near = [(x + a, y + b) for a in (-1, 0, 1) for b in (-1, 0, 1)]
-            if any(0 <= u < mask.width and 0 <= v < mask.height and mask.getpixel((u, v)) for u, v in near):
-                image.putpixel((left + x, top + y), (13, 10, 16, 255))
-    for y in range(mask.height):
-        f = y / max(1, mask.height - 1)
-        for x in range(mask.width):
-            if mask.getpixel((x, y)):
-                image.putpixel((left + x, top + y), (255, round(246 - 40 * f), round(200 - 120 * f), 255))
-    return image
-
-
 # ------------------------------------------------------------------------------------------------------------ Oberfläche
 def words(field: str, expression: str, layer: int, size: list, bindings=(), **more) -> dict:
     """Eine Zeile Text; was nicht in ihr Feld passt, kürzt das Spiel mit „…“."""
-    one = label(field, expression, 0.75, size=size, layer=layer, text_alignment="left", **more)
+    one = label(field, expression, 0.75, **{"size": size, "layer": layer, "text_alignment": "left", **more})
     return {**one, "bindings": [*one["bindings"], *bindings]}
 
 
-def gauge(field: str, frame: str, first: int, last: int, **more) -> dict:
+def gauge(field: str, frame: str, first: int, last: int, inner=("100% - 2px", 4), **more) -> dict:
     """Rahmen und Füllung: Die Nachricht sagt, wie viel davon fehlt (Tausendstel)."""
     return {"type": "panel", "size": ["100% - 25px", 6], "layer": 2, **more, "controls": [
         {"rahmen": picture(f"{POST}/hud/{frame}_rahmen", ["100%", "100%"], 1)},
-        {"fuellung": picture(f"{POST}/hud/{frame}_fuellung", ["100% - 2px", 4], 2, clip_direction="left", clip_pixelperfect=False,
+        {"fuellung": picture(f"{POST}/hud/{frame}_fuellung", list(inner), 2, clip_direction="left", clip_pixelperfect=False,
                              bindings=[read(field, f"(.001 * {cut(first, last)})", "#clip_ratio")])}]}
 
 
-def row(name: str, letter: int, first: int, last: int, **more) -> dict:
-    """Eine Reihe Herzen oder Rüstung samt Zahl. Steht in der Nachricht null, ist sie nicht da und nimmt auch keinen Platz ein."""
-    return {name: picture("#texture", [108, 10], 2, visible=False, **more, bindings=[
-        read("z", f"('{POST}/hud/' + {cut(letter, last)})", "#texture"), read("z", some(first, last), "#visible")])}
+def row(box: str, picturesque: str, tint: list) -> dict:
+    """Eine Reihe Herzen oder Rüstung: unten die volle Schicht davor (oder leere Fassungen), darüber ihre eigene, rechts abgeschnitten, links die Zahl. Steht in der
+    Nachricht null, ist sie nicht da und nimmt auch keinen Platz ein."""
+    icons = lambda layer, **more: picture("#texture", [81, 9], layer, **at("top_left", 27, 0), **more)  # noqa: E731
+    name = lambda letter: read(box, f"('{POST}/hud/{picturesque}_' + {cut(letter, letter + 1)})", "#texture")  # noqa: E731
+    return {box: {"type": "panel", "visible": False, "size": [108, 10], "layer": 2, "bindings": [read(box, some(1, 2), "#visible")], "controls": [
+        {"unten": icons(1, bindings=[name(2)])},
+        {"oben": icons(2, clip_direction="left", clip_pixelperfect=False, bindings=[name(3), read(box, f"(.001 * {cut(4, 8)})", "#clip_ratio")])},
+        {"zahl": {**label(box, layer=1, size=[26, 10], text_alignment="right", color=tint, **at("top_left")), "bindings": [read(box, cut(8, 17), "#roh"), own("(#roh - '.')", "#text")]}}]}}
 
 
-ROWS = (("ruestung", 19, 20, 22), ("gold", 16, 17, 19), ("leben", 12, 13, 16))
+ROWS = (("panzer", "panzer", [0.92, 0.94, 1]), ("gold", "reihe", [1, 0.9, 0.6]), ("leben", "reihe", [1, 0.84, 0.84]))
+
+
+def medal() -> dict:
+    """Die Stufe in ihrer Medaille: ein Ring, darin eine, zwei oder drei Ziffern – je Stellenzahl ein eigenes Feld, damit sie immer genau in der Mitte stehen."""
+    def field(count: int, size: str, wide: int, high: int) -> dict:
+        whole, middle, places = count * (wide + 1) - 1, MEDAL, []                  # in Bildpunkten der Ziffern (halbe Punkte)
+        for i in range(count):
+            x, y = middle - whole / 2 + i * (wide + 1) - 1, middle + 1 - high / 2 - 1
+            places.append({f"ziffer_{i}": picture("#texture", [(wide + 2) / 2, (high + 2) / 2], 2, **at("top_left", x / 2, y / 2), bindings=[
+                read("z", f"('{POST}/hud/{size}' + {cut(5 - count + i, 6 - count + i)})", "#texture")])})
+        return {"type": "panel", "visible": False, "size": [MEDAL, MEDAL], "controls": places, "bindings": [read("z", cut(1, 2), "#n"), own(f"(#n = {count})", "#visible")]}
+    wide, high = len(THOUSAND[0]), len(THOUSAND)
+    thousand = {"type": "panel", "visible": False, "size": [MEDAL, MEDAL], "bindings": [read("z", cut(1, 2), "#n"), own("(#n = 4)", "#visible")], "controls": [
+        {"tausend": picture(f"{POST}/hud/tausend", [(wide + 2) / 2, (high + 2) / 2], 2, **at("top_left", (MEDAL - wide / 2 - 1) / 2, (MEDAL - high / 2) / 2))}]}
+    return {"type": "panel", "size": [MEDAL, MEDAL], "layer": 3, "controls": [
+        {"ring": picture(f"{POST}/hud/medaille", ["100%", "100%"], 1)},
+        {"eine": field(1, "gross", 7, 10)}, {"zwei": field(2, "gross", 7, 10)}, {"drei": field(3, "mittel", 5, 8)}, {"vier": thousand}]}
 
 
 def left() -> dict:
-    """Medaille, Hinweis, darunter die Erfahrung – und wer schon einmal starb, sieht daneben den Schädel mit der Zahl; die Leiste macht ihm Platz."""
-    flat = lambda wide, one, **more: {"type": "panel", "size": [wide, 8], "controls": [one], **more}  # noqa: E731
-    dead = {"type": "stack_panel", "orientation": "horizontal", "visible": False, "size": ["100%c", 8], "bindings": [read("z", some(23, 27), "#visible")], "controls": [
-        {"kopf": flat(11, {"bild": picture(f"{POST}/hud/kopf", [7, 7], 1, **at("left_middle", 3, 0))})},
-        {"zahl": flat("100%cm", {"wert": {**words("z", f"('§7' + {cut(23, 27)})", 1, ["default", "default"]), **at("top_left", 0, 0.4)}})}]}
+    """Medaille, Hinweis, darunter die Erfahrung – und wer schon einmal starb, sieht daneben den Schädel mit der Zahl; die Leiste macht ihm Platz. Ein Vampir steigt
+    nicht auf, er lebt vom Blut: statt der Medaille die Fledermaus, statt der Erfahrung zwanzig Tropfen (events/vampire/hud.js)."""
+    flat = lambda wide, *all, **more: {"type": "panel", "size": [wide, 8], "controls": list(all), **more}  # noqa: E731
+    kind = lambda n, one: {**one, "visible": False, "bindings": [*one.get("bindings", []), read("z", cut(6, 7), "#n"), own(f"(#n = {n})", "#visible")]}  # noqa: E731
+    dead = {"type": "stack_panel", "orientation": "horizontal", "visible": False, "size": ["100%c", 8], "bindings": [read("z", some(13, 17), "#visible")], "controls": [
+        {"kopf": flat(11, {"bild": kind(1, picture(f"{POST}/hud/kopf", [7, 7], 1, **at("left_middle", 3, 0)))}, {"tropfen": kind(2, picture(f"{POST}/hud/tropfen", [5, 7], 1, **at("left_middle", 4, 0)))})},
+        {"zahl": flat("100%cm", {"wert": {**words("z", f"('§7' + {cut(13, 17)})", 1, ["default", "default"]), **at("top_left", 0, 0.4)}})}]}
     return {"type": "panel", "visible": False, "size": ["100%", HIGH], "max_size": [WIDE, HIGH], "bindings": [read("z", some(6, 7), "#visible")], "controls": [
         {"grund": picture(f"{POST}/hud/plate", ["100%", "100%"], 1)},
-        {"medaille": picture("#texture", [MEDAL, MEDAL], 3, **at("top_left", 2, 2), bindings=[read("z", f"('{POST}/stufe/' + {cut(0, 5)})", "#texture")])},
+        {"medaille": kind(1, {**medal(), **at("top_left", 2, 2)})},
+        {"wappen": kind(2, picture(f"{POST}/hud/vampir", [MEDAL, MEDAL], 3, **at("top_left", 2, 2)))},
         {"satz": words("z", rest(HEAD), 3, ["100% - 26px", 8], **at("top_left", 23, 3.4))},
         {"fuss": {"type": "stack_panel", "orientation": "horizontal", "size": ["100% - 26px", 8], "layer": 2, **at("top_left", 22, 12), "controls": [
-            {"feld": flat("fill", {"leiste": gauge("z", "erfahrung", 8, 12, size=["100%", 6], layer=0, **at("center"))})}, {"tode": dead}]}}]}
+            {"feld": flat("fill", {"leiste": kind(1, gauge("z", "erfahrung", 8, 12, size=["100%", 6], layer=0, **at("center")))},
+                          {"blut": kind(2, gauge("z", "blut", 8, 12, ("100%", "100%"), size=["100%", 7], layer=0, **at("center")))})}, {"tode": dead}]}}]}
 
 
 def right() -> dict:
+    """Mana, daneben in goldener Fassung der gewählte Zauber (solange er einen Stab hält) und die Fähigkeit; was ruht, liegt im Schatten, der nach unten abläuft."""
+    def framed(box: str, name: tuple, path: str, first: int, last: int, extra=()) -> dict:
+        return {"type": "panel", "size": [20, 18], "controls": [
+            {"rahmen": picture(f"{POST}/hud/frame", [18, 18], 0, **at("top_left", 2, 0))},
+            {"bild": picture("#texture", [16, 16], 1, **at("top_left", 3, 1), bindings=[read(box, cut(*name), "#name"), own(f"('{path}/' + (#name - '.'))", "#texture")])},
+            {"schatten": picture(f"{POST}/hud/schatten", [16, 16], 2, **at("top_left", 3, 1), clip_direction="down", clip_pixelperfect=False, bindings=[
+                read(box, f"(.001 * {cut(first, last)})", "#clip_ratio")])}, *extra]}
+    spells = "textures/kaw/gui/magic"
+    spell = framed("zauber", (7, 18), spells, 3, 7, [{"vorrat": loaded([f"{spells}/{name}" for name in ("aether_bolt", "earth", "fire", "ice", "lightning", "nature", "water")])}])
     return {"type": "panel", "visible": False, "size": ["100%", HIGH], "max_size": [WIDE, HIGH], "bindings": [read("magie", some(1, 2), "#visible")], "controls": [
         {"grund": picture(f"{POST}/hud/plate", ["100%", "100%"], 1)},
-        {"rahmen": picture(f"{POST}/hud/frame", [18, 18], 2, **at("top_right", -2, 2))},
-        {"kunst": picture("#texture", [16, 16], 3, **at("top_right", -3, 3), bindings=[read("magie", cut(12, 28), "#name"), own(f"('{POST}/ability/' + (#name - '.'))", "#texture")])},
-        {"schatten": picture(f"{POST}/hud/schatten", [16, 16], 4, **at("top_right", -3, 3), clip_direction="down", clip_pixelperfect=False, bindings=[read("magie", f"(.001 * {cut(8, 12)})", "#clip_ratio")])},
-        {"satz": words("magie", cut(28, 56), 3, ["100% - 27px", 8], **at("top_left", 4, 3.4))},
-        {"leiste": gauge("magie", "mana", 3, 7, **at("top_left", 3, 13))}]}
+        {"zeile": {"type": "stack_panel", "orientation": "horizontal", "size": ["100% - 5px", 18], "layer": 2, **at("top_left", 3, 2), "controls": [
+            {"feld": {"type": "panel", "size": ["fill", 18], "controls": [
+                {"satz": words("magie", cut(28, 56), 1, ["100% - 2px", 8], **at("top_left", 1, 1.4))}, {"leiste": gauge("magie", "mana", 3, 7, size=["100% - 1px", 6], layer=0, **at("top_left", 0, 11))}]}},
+            {"zauber": {**spell, "visible": False, "bindings": [read("zauber", some(1, 2), "#visible")]}},
+            {"kunst": framed("magie", (12, 28), f"{POST}/ability", 8, 12)}]}}]}
+
+
+def mount(low: float, high: float, **place) -> dict:
+    """Das Leben eines großen Reittiers in einer Zeile – das Spiel malte bei einem Drachen ein Dutzend Reihen Herzen. Unter Wasser steht dort die Luft: eine Etage höher."""
+    line = lambda y: {"type": "panel", "visible": False, "size": [100, 10], "layer": 2, **place, "offset": [place["offset"][0], y], "bindings": [  # noqa: E731
+        read("ritt", some(1, 2) if y == low else some(2, 3), "#visible")], "controls": [
+        {"zahl": words("ritt", f"('§r' + {cut(9, 13)})", 1, [18, 8], text_alignment="right", **at("left_middle"))},
+        {"herz": picture(f"{POST}/hud/ritt", [9, 9], 1, **at("left_middle", 19, 0))},
+        {"leiste": gauge("ritt", "ritt", 4, 8, size=[71, 6], layer=0, **at("right_middle"))}]}
+    return {"type": "panel", "size": ["100%", "100%"], "controls": [{"tief": line(low)}, {"hoch": line(high)}]}
 
 
 def lines() -> dict:
@@ -150,36 +210,57 @@ def layouts() -> dict:
     half = lambda name, side, wide, y: {"type": "panel", "size": [wide, HIGH], **at(f"bottom_{side}", 0, y), "controls": [  # noqa: E731
         {f"{name}@kaw_held.{name}": {"anchor_from": f"{'right' if side == 'left' else 'left'}_middle", "anchor_to": f"{'right' if side == 'left' else 'left'}_middle"}}]}
     seen = lambda name: [{"binding_name": name, "binding_name_override": "#visible", "binding_type": "global"}]  # noqa: E731
-    here = [read("z", some(13, 16), "#visible")]
-    stack = lambda rows, **place: {"type": "stack_panel", "orientation": "vertical", "visible": False, "size": [108, "100%c"], **place, "bindings": here, "controls": rows}  # noqa: E731
+    stack = lambda rows, **place: {"type": "stack_panel", "orientation": "vertical", "size": [108, "100%c"], **place, "controls": rows}  # noqa: E731
     down, screen = [row(*r) for r in ROWS], {"type": "panel", "size": ["100%", "100%"]}
     # Tasten und Gamepad: neben der Schnellleiste, die Reihen an ihrem gewohnten Platz darüber (die Zahl links davon)
     keys = {**screen, "bindings": seen("#hud_visible_centered"), "controls": [
         {"links": half("held", "left", "50% - 95px", -1.5)}, {"rechts": half("magie", "right", "50% - 95px", -1.5)},
         {"reihen": stack(down, anchor_from="bottom_middle", anchor_to="bottom_left", offset=[-118, -31])},
+        {"ritt": mount(-41, -51, anchor_from="bottom_middle", anchor_to="bottom_right", offset=[91, 0])},
         {"zeilen@kaw_held.zeilen": at("bottom_middle", 0, -77)}]}
     # Tippen in der Mitte: Neben der breiteren Schnellleiste ist kein Platz, die Tafeln stehen über den Reihen – unseren oder denen des Spiels
-    panels = {"tafeln": {"type": "panel", "size": ["100%", HIGH + 1], "controls": [
-        {"links": {**half("held", "left", "50% - 1px", 0), **at("top_left")}}, {"rechts": {**half("magie", "right", "50% - 1px", 0), **at("top_right")}}]}}
-    theirs = {"platz": {"type": "panel", "visible": False, "size": ["100%", 21], "bindings": [read("z", none(13, 16), "#visible")]}}
     touch = {**screen, "bindings": seen("#hud_visible_centered_touch"), "controls": [
-        {"stapel": {"type": "stack_panel", "orientation": "vertical", "size": [256, "100%c"], **at("bottom_middle", 0, -31), "controls": [panels, {"reihen": stack(down)}, theirs]}},
+        {"links": half("held", "left", "50% - 1px", -62)}, {"rechts": half("magie", "right", "50% - 1px", -62)},
+        {"reihen": stack(down, anchor_from="bottom_middle", anchor_to="bottom_left", offset=[-128, -31])},
+        {"ritt": mount(-41, -51, anchor_from="bottom_middle", anchor_to="bottom_right", offset=[101, 0])},
         {"zeilen@kaw_held.zeilen": at("bottom_middle", 0, -101)}]}
     # Handy: Reihen oben links, wo auch das Spiel seine Herzen zeigt
     phone = {**screen, "bindings": seen("#hud_visible_not_centered"), "controls": [
         {"links": half("held", "left", "50% - 1px", -34)}, {"rechts": half("magie", "right", "50% - 1px", -34)},
-        {"reihen": stack([row(*r) for r in reversed(ROWS)], **at("top_left", 2, 2))},
+        {"reihen": stack([row(*r) for r in reversed(ROWS)], **at("top_left", 2, 2))}, {"ritt": mount(12, 22, **at("top_right", -2, 0))},
         {"zeilen@kaw_held.zeilen": at("bottom_middle", 0, -77)}]}
     return {"tastatur": keys, "tippen": touch, "handy": phone}
 
 
+def stock(ctx) -> dict:
+    """Der Vorrat: alle Bilder der Anzeigen von Anfang an; dazu das eine, das ein Script ankündigt (`preload` in core/screen.js)."""
+    mine = sorted(f.relative_to(ctx.rp).with_suffix("").as_posix() for folder in ("hud", "ability") for f in (ctx.rp / POST / folder).glob("*.png") if not f.stem.endswith("_rest"))
+    more = [f"textures/kaw/gui/{name}" for name in ("story_band", "story_line", "story_toast", "story_downed", "title_band")]
+    more += [f"textures/kaw/gui/szene/{name}" for name in ("licht", "ring", "strahlen_a", "strahlen_b", "funke")]
+    out = loaded(mine + more, -30)
+    out["controls"].append({"bald": picture("#texture", [1, 1], 0, visible=False, alpha=0.01, **at("bottom_right"), bindings=[read("bald", "#p", "#texture"), filled("bald")])})
+    return out
+
+
 def run(ctx) -> None:
-    empty = ring()
-    folder = ctx.rp / POST / "stufe"
-    folder.mkdir(parents=True, exist_ok=True)
-    for level in range(1001):
-        file = folder / f"l{level:04d}.png"
+    def save(name: str, image: Image.Image) -> None:
+        file = ctx.rp / POST / f"hud/{name}.png"
         ctx._make_room(file)
-        medal(level, empty).quantize(64, method=Image.Quantize.FASTOCTREE).save(file)
-    ctx.write("rp", "ui/kaw_held.json", {"namespace": "kaw_held", "held": left(), "magie": right(), "zeilen": lines(), **layouts()})
-    ctx.report("Heldenleiste: 1001 Medaillen")
+        file.parent.mkdir(parents=True, exist_ok=True)
+        image.save(file)
+
+    save("medaille", ring())
+    bat = Image.open(ctx.source(f"assets/{MOD}/textures/gui/sprites/vampire/emblem.png")).convert("RGBA")
+    shield = ring()
+    shield.alpha_composite(bat.resize((bat.width * 3 // 2, bat.height * 3 // 2), Image.NEAREST), (MEDAL - bat.width * 3 // 4, MEDAL + 1 - bat.height * 3 // 4))
+    save("vampir", shield)
+    save("tropfen", drops(1, (222, 34, 46), (255, 150, 150)))
+    save("blut_rahmen", drops(20, (58, 26, 34), (84, 44, 54)))
+    save("blut_fuellung", drops(20, (222, 34, 46), (255, 150, 150)))
+    save("tausend", digit(THOUSAND))
+    for size, shapes in (("gross", BIG), ("mittel", MIDDLE)):
+        for name, rows in shapes.items():
+            save(f"{size}{name}", digit(rows.split()))
+    pictures = stock(ctx)
+    ctx.write("rp", "ui/kaw_held.json", {"namespace": "kaw_held", "vorrat": pictures, "held": left(), "magie": right(), "zeilen": lines(), **layouts()})
+    ctx.report(f"Heldenleiste: {len(pictures['controls'])} Bilder im Vorrat")

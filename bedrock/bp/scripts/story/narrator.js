@@ -5,7 +5,7 @@ import { system, world } from "@minecraft/server";
 import { answer, ask } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
 import { windowOpen } from "../core/menu.js";
-import { mark } from "../core/screen.js";
+import { arriving, mark } from "../core/screen.js";
 import { free, hold, para, t, tell } from "../core/text.js";
 import { every, later } from "../core/time.js";
 import { STORY } from "../data/story.js";
@@ -109,7 +109,7 @@ function hide(player) {
 
 /** Jetzt nicht: Ein Fenster ist offen, der Spieler liegt am Boden, wartet im Warteraum oder ist tot. */
 function blocked(player) {
-  if (windowOpen(player) || ask("downed", { player }) || ask("waiting", { player })) return true;
+  if (windowOpen(player) || arriving(player) || ask("downed", { player }) || ask("waiting", { player })) return true;
   return (player.getComponent("minecraft:health")?.currentValue ?? 1) <= 0;
 }
 

@@ -4,7 +4,7 @@
       {
         "array_name": "controls",
         "operation": "insert_back",
-        "value": [ { "kaw_geschichte@kaw_geschichte.alles": {} } ]
+        "value": [ { "kaw_szenen@kaw_szenen.buehne": {} }, { "kaw_geschichte@kaw_geschichte.alles": {} } ]
       }
     ]
   }

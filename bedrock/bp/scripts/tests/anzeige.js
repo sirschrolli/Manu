@@ -26,7 +26,7 @@ async function listen(work) {
 
 probe("Anzeige: Bote", async ({ ok, equal, player, wait }) => {
   const { me } = await player();
-  await wait(80);
+  await wait(260);                       // nach dem Betreten wiederholt der Bote eine Weile alles jede Sekunde
   equal([digits(7, 3), digits(1234, 3), gone(1), gone(0), gone(0.346)], ["007", "999", "0000", "1000", "0654"], "feste Stellen");
   equal(["020", "inf", "=x", "no", "Nordwind", "§e4", "h020", "kaw"].map(odd), [true, true, true, true, false, false, false, false], "womit nichts beginnen darf");
 
@@ -103,11 +103,10 @@ probe("Anzeige: Bote", async ({ ok, equal, player, wait }) => {
   // Ein großer Titel ist eine Karte und geht von selbst
   const big = await listen(async () => {
     title(me, join("§6", "Oben"), "Unten", { fadeIn: 5, stay: 40, fadeOut: 5 });
-    await wait(20);
-    equal(plain(join(...[marked(me, "kaw:titel")].flat())), "§r§6Oben\n§rUnten", "Titelkarte");
-    await wait(50);
+    await wait(70);
   });
+  ok(big.some(({ text }) => text === "kaw:titel§r§6Oben\n§rUnten"), "Titelkarte");
   ok(!JSON.stringify(marked(me, "kaw:titel") ?? "").includes("Oben"), "sie geht von selbst");          // (ein Reich, das er gerade entdeckt, darf dort stehen)
   ok(big.every(({ text }) => text.startsWith("kaw:")), "kein echter Titel dazwischen");
-  equal([ZERO["kaw:held"].length, pending(me) < 4], [27, true], "Ruhe");
+  ok(Object.entries(ZERO).every(([name, nothing]) => nothing.length <= STATE.get(name)) && pending(me) < 4, "Ruhe");
 });

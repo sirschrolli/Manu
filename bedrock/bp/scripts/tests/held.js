@@ -88,9 +88,10 @@ probe("Held: Anzeige", async ({ ok, equal, player, wait }) => {
   const { me } = await player();
   setXp(me, total(47) + Math.round((total(48) - total(47)) / 2));
   await wait(12);
-  // l0047a1x0500h000k00r00t0000: Stufe, Tafel, was fehlt, Herzen, goldene, Rüstung, Tode (tools/kaw/leiste.py)
-  const held = (from, to) => marked(me, "kaw:held")?.slice(from, to), hearts = () => held(12, 16), golden = () => held(16, 19), hint = () => text(marked(me, "kaw:satz"));
-  equal([held(0, 7), Math.abs(Number(held(8, 12)) - 500) < 9, held().length], ["l0047a1", true, 27], "Stufe, halber Weg");
+  // l2047a1x0500t0000: Stufe (zwei Ziffern), Tafel, was fehlt, Tode; r1bc0648§l23½: eine Reihe Herzen (tools/kaw/leiste.py)
+  const held = (from, to) => marked(me, "kaw:held")?.slice(from, to), hearts = () => marked(me, "kaw:leben"), golden = () => marked(me, "kaw:gold"), hint = () => text(marked(me, "kaw:satz"));
+  const count = row => 2 * Number((row?.split("§l")[1] ?? "").replace("½", ".5"));
+  equal([held(0, 7), Math.abs(Number(held(8, 12)) - 500) < 9, held().length], ["l2047a1", true, 17], "Stufe, halber Weg");
   ok(hint().includes("hud.kingdomsatwar.hero.points"), `freie Punkte: ${hint()}`);
   equal(marked(me, "kaw:magie"), undefined, "volles Mana bleibt verborgen");
   setMana(me, 50);
@@ -113,27 +114,27 @@ probe("Held: Anzeige", async ({ ok, equal, player, wait }) => {
   await wait(6);
   equal(marked(me, "kaw:hudT"), undefined, "Zeilen wieder weg");
   // viele Herzen: eigene Anzeige in Schichten
-  equal(held(12, 22), "h000k00r00", "gewöhnliche Herzen");
+  equal([hearts(), golden()], [undefined, undefined], "gewöhnliche Herzen");
   setStats(me, "probe", { health: 60 });
   await wait(12);
-  ok(/^h\d{3}$/.test(hearts()) && Number(hearts().slice(1)) > 20 && Number(hearts().slice(1)) <= 80, `Herzen in Schichten: ${hearts()}`);
+  ok(/^r1[a-hx][a-h]\d{4}§l/.test(hearts()) && count(hearts()) > 20 && count(hearts()) <= 80, `Herzen in Schichten: ${hearts()}`);
   me.addEffect("absorption", 400, { amplifier: 3 });
   await wait(24);
-  equal(golden(), "k16", "acht goldene Herzen");
+  equal(count(golden()), 16, "acht goldene Herzen");
   me.applyDamage(5, { cause: "override" });
   await wait(24);
-  equal(golden(), "k11", "fünf Punkte weniger");
+  equal([count(golden()), golden()?.slice(0, 4)], [11, "r1xk"], "fünf Punkte weniger");
   me.removeEffect("absorption");
   await wait(24);
-  equal(golden(), "k00", "ohne Gold");
+  equal(golden(), undefined, "ohne Gold");
   me.addEffect("poison", 60);
   await wait(24);
-  ok(/^g\d{3}$/.test(hearts()), `vergiftet: grüne Herzen: ${hearts()}`);
+  ok(/^r1[vx]v/.test(hearts()), `vergiftet: grüne Herzen: ${hearts()}`);
   me.removeEffect("poison");
   await wait(24);
-  ok(/^h\d{3}$/.test(hearts()), `wieder gesund: ${hearts()}`);
+  ok(/^r1[a-hx][a-h]/.test(hearts()), `wieder gesund: ${hearts()}`);
   setStats(me, "probe");
   await wait(12);
-  equal(hearts(), "h000", "wieder gewöhnlich");
+  equal(hearts(), undefined, "wieder gewöhnlich");
   equal(levelFor(hero(me).xp), 47, "Stufe bleibt");
 });

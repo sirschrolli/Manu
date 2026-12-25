@@ -13,7 +13,7 @@ from PIL import Image
 from . import jsonui
 from .anzeigen import STATE
 
-ZERO = {"kaw:held": "l0000a0x1000h000k00r00t0000", "kaw:magie": "a0x1000s0000mana"}
+ZERO = {"kaw:held": "l1000a0x1000t0000", "kaw:leben": "r0xx1000", "kaw:gold": "r0xx1000", "kaw:panzer": "r0xx1000", "kaw:magie": "a0x1000s0000mana", "kaw:zauber": "z0s1000fire", "kaw:ritt": "m00x1000n0000", "kaw:szene": "a0b0"}
 
 
 def state(satz: str = "", **parts) -> str:
@@ -28,6 +28,22 @@ def state(satz: str = "", **parts) -> str:
     return f"kaw:z{out}{satz}"
 
 
+def hero(level: int, missing: int, deaths=0) -> str:
+    """Das Feld „kaw:held“ wie in scripts/hero/hud.js."""
+    return f"l{min(4, len(str(level)))}{level % 1000:03d}a1x{missing:04d}t{deaths:04d}"
+
+
+def layers(points: int, letters: str, text: str) -> str:
+    """Eine Reihe Herzen oder Rüstung („kaw:leben“, „kaw:gold“, „kaw:panzer“) wie in scripts/hero/hud.js: `letters` nennt die Farben der Schichten, von unten nach oben."""
+    tier, rest = (points - 1) // 20, (points - 1) % 20 + 1
+    color = lambda n: letters[n % len(letters)]  # noqa: E731
+    return f"r1{color(tier - 1) if tier else 'x'}{color(tier)}{0 if rest == 20 else round(1000 - 1000 * (4 * rest + 0.5) / 81):04d}§l{text}"
+
+
+def hearts(points: int, letters="abcdefgh") -> str:
+    return layers(points, letters, f"{points // 2 or ''}{'½' if points % 2 else ''}")
+
+
 def magic(share: float, rest: float, ability: str, text: str) -> str:
     """Das Feld „kaw:magie“ wie in scripts/hero/hud.js."""
     gone = lambda s: f"{round(1000 - 1000 * s):04d}"  # noqa: E731
@@ -35,21 +51,20 @@ def magic(share: float, rest: float, ability: str, text: str) -> str:
 
 
 class Screen:
-    """`kind`: „tastatur“ (auch Gamepad), „tippen“ (Leiste in der Mitte, mit dem Finger) oder „handy“ (Herzen oben links)."""
+    """`kind`: „tastatur“ (auch Gamepad), „tippen“ (Leiste in der Mitte, mit dem Finger) oder „handy“ (Herzen oben links). `world`: was das Spiel sonst noch meldet
+    ({"#show_survival_ui": False} im Kreativmodus)."""
 
-    def __init__(self, rp, vanilla, wide=960, high=540, kind="tastatur"):
+    def __init__(self, rp, vanilla, wide=960, high=540, kind="tastatur", world=()):
         self.rp, self.vanilla, self.wide, self.high = Path(rp), Path(vanilla), wide, high
         self.screens, self.problems = jsonui.Screens(self.vanilla / "ui", self.rp / "ui"), []
         self.root = jsonui.grow(self.screens, "bild@hud.root_panel", {"size": ["100%", "100%"]}, {}, "hud")
-        for node in self.root.walk():
-            if node.name.startswith("layout_customization"):                       # Mojangs Fenster zum Verschieben der Leisten
-                node.own["visible"], node.own["bindings"] = False, []
+        self.root.children = [node for node in self.root.children if not node.name.startswith("layout_customization")]      # Mojangs Fenster zum Verschieben der Leisten
         off = dict.fromkeys(("#interact_visible", "#hotbar_no_xp_bar", "#hotbar_with_locator_bar", "#hotbar_visible_not_centered_resizable", "#boss_hud_touch_padding", "#emote_tips_visible",
                              "#auto_save_animation_visible", "#paper_doll_visible", "#editor_chat_layout_active"), False)
         self.world = {**off, "#hud_title_text_string": "", "#hud_subtitle_text_string": "", "#item_text": "", "#gamertag": "", "#show_survival_ui": True, "#is_armor_visible": True,
                       "#hud_visible_centered": kind == "tastatur", "#hud_visible_centered_touch": kind == "tippen", "#hud_visible_not_centered": kind == "handy",
                       "#hotbar_visible_not_centered": kind == "handy", "#hotbar_with_xp_bar": True, "#boss_hud_padding": True, "#item_name_text_offset": [0, -36.5],
-                      "#left_helper_count": 0, "#right_helper_count": 0}
+                      "#left_helper_count": 0, "#right_helper_count": 0, "#creative_horse_hearts": False, "#survival_horse_hearts": False, "#horse_hearts_touch": False, **dict(world)}
         self.settle()
 
     def settle(self, frames=12) -> None:

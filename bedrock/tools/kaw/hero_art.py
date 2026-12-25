@@ -1,7 +1,5 @@
 """Bilder für den Helden: Zeichen der Fenster, die Heldenleiste am Bildschirm (Erfahrung, Mana, Herzen in Schichten) – gezeichnet aus den Bildern
-der Java-Mod. Herzen und Rüstung liegen je Punktzahl als fertige Reihe vor, die Zahl links davon gleich mit darin (`h047` Herzen, `g…` vergiftet, `d…` verdorrt,
-`f…` durchgefroren, `k04` goldene, `r27` Rüstung): Die Nachricht wählt das Bild, und alles sitzt auf den Bildpunkt genau. Jeder Name beginnt mit einem
-Buchstaben – aus reinen Ziffern machte das Gerät eine Zahl und fände das Bild nicht. Wie daraus die Leiste wird: leiste.py.
+der Java-Mod. Für Herzen und Rüstung gibt es je Farbe eine volle Reihe, für die Stufe die Ziffern: wenige Bilder, die von Anfang an geladen sind (leiste.py `stock`).
 """
 from PIL import Image, ImageChops, ImageDraw
 
@@ -12,23 +10,10 @@ GUI = "textures/kaw/gui/hero"
 #: Farben der Herzen-Schichten, wie in client/hero/HeroHearts (die erste ist das gewohnte Rot)
 TIERS = [0xFF5A5A, 0xFFA040, 0xFF5CAA, 0xB46CFF, 0x5A90FF, 0x3FE0F0, 0x46E07E, 0xF4F4FF]
 #: Vergiftet und verdorrt färbt sich die ganze Reihe (wie bei Minecraft)
-SICK = {"g": 0xA9B52E, "d": 0x746B66, "f": 0x9FDDF6}
+SICK = {"v": 0xA9B52E, "w": 0x746B66, "y": 0x9FDDF6}
 #: … und die der Rüstung (client/hero/HeroArmor): silbern, golden, diamantblau, violett
 ARMOR = [0xD8DCE6, 0xFFC43A, 0x66E8F5, 0xB46CFF]
 GOLD = 0xF2C14E
-#: Bis so viele Punkte gibt es Reihen (scripts/hero/hud.js: MOST, ILL, GOLDEN, PLATES)
-MOST, ILL, GOLDEN, PLATES = 200, 100, 40, 80
-#: So breit ist das Feld für die Zahl links einer Reihe, samt Abstand
-NUMBER = 27
-#: Kräftige Ziffern, so hoch wie die Schrift des Spiels, selbst gesetzt (zwei Bildpunkte dick: So liest man sie auch im Kampf aus dem Augenwinkel)
-DIGITS = {
-    "0": (".####.", "##..##", "##..##", "##..##", "##..##", "##..##", ".####."), "1": ("..##..", ".###..", "..##..", "..##..", "..##..", "..##..", "######"),
-    "2": (".####.", "##..##", "....##", "..###.", ".##...", "##....", "######"), "3": (".####.", "##..##", "....##", "..###.", "....##", "##..##", ".####."),
-    "4": ("...###", "..####", ".##.##", "##..##", "######", "....##", "....##"), "5": ("######", "##....", "#####.", "....##", "....##", "##..##", ".####."),
-    "6": ("..###.", ".##...", "##....", "#####.", "##..##", "##..##", ".####."), "7": ("######", "##..##", "....##", "...##.", "..##..", "..##..", "..##.."),
-    "8": (".####.", "##..##", "##..##", ".####.", "##..##", "##..##", ".####."), "9": (".####.", "##..##", "##..##", ".#####", "....##", "...##.", ".###.."),
-    ".": ("..", "..", "..", "..", "..", "##", "##"),
-}
 
 
 def rgb(value: int) -> tuple[int, int, int]:
@@ -121,84 +106,27 @@ def outlined(image: Image.Image, color=(18, 10, 16)) -> Image.Image:
     return edge
 
 
-def count(text: str, color: int) -> Image.Image:
-    """Die Zahl neben einer Reihe, rechtsbündig in ihrem Feld: fast weiß, nach unten in der Farbe der Reihe, dunkel umrandet wie die Stufe über der
-    Erfahrungsleiste."""
-    image, base, x = Image.new("RGBA", (NUMBER, 9)), rgb(color), NUMBER - 3
-    for letter in reversed(text):
-        rows = DIGITS[letter]
-        x -= len(rows[0])
-        for y, row in enumerate(rows):
-            for i, c in enumerate(row):
-                if c == "#":
-                    image.putpixel((x + i, y + 1), (*mix(mix(base, (255, 255, 255), 0.85), mix(base, (255, 255, 255), 0.2), y / 6), 255))
-        x -= 1
-    return outlined(image)
-
-
-def halves(points: int) -> str:
-    """Punkte als Herzen: 47 -> „23.5“ (der Punkt ist so klein, dass er auch als Komma durchgeht)."""
-    return f"{points // 2}{'.5' if points % 2 else ''}"
-
-
-def row(text: str, color: int, icons: Image.Image) -> Image.Image:
-    """Zahl und Reihe, darunter ein leerer Bildpunkt: So stehen mehrere Reihen im gewohnten Abstand übereinander."""
-    image = Image.new("RGBA", (NUMBER + 81, 10))
-    image.alpha_composite(count(text, color))
-    image.alpha_composite(icons, (NUMBER, 0))
-    return image
-
-
-def hearts(full: Image.Image, half: Image.Image, shine: Image.Image, count: int, color: int, below: int | None = None) -> Image.Image:
-    """Zehn Herzen, davon `count` halbe in dieser Farbe; darunter liegt die volle Schicht davor (`below`) oder leere Fassungen."""
-    image, empty = Image.new("RGBA", (81, 9)), Image.new("RGBA", full.size, (52, 30, 40, 0))
-    empty.putalpha(full.getchannel("A").point(lambda a: 235 if a else 0))
-    for i in range(10):
-        left, heart = count - 2 * i, empty.copy()
-        if below is not None:
-            heart.alpha_composite(tint(full, below))
-        if left >= 1:
-            heart.alpha_composite(tint(full if left >= 2 else half, color))
-        if left >= 2 or below is not None:
-            heart.alpha_composite(shine)
-        elif left == 1:                                                    # ein halbes Herz glänzt nur auf seiner Hälfte
-            heart.alpha_composite(shine.crop((0, 0, 5, 9)))
-        image.alpha_composite(outlined(heart), (i * 8, 0))
-    return image
-
-
-def armor(full: Image.Image, half: Image.Image, shine: Image.Image, count: int, tier: int) -> Image.Image:
-    """Zehn Panzer, davon `count` halbe in der Farbe der Schicht, darunter die Schicht davor (oder dunkle Umrisse)."""
-    image = Image.new("RGBA", (81, 9))
-    for i in range(10):
-        x = i * 8
-        left = count - 2 * i
-        if left < 2:
-            image.alpha_composite(tint(full, ARMOR[tier - 1] if tier else 0x3A3644), (x, 0))
-        if left >= 1:
-            image.alpha_composite(tint(full if left >= 2 else half, ARMOR[tier]), (x, 0))
-        if left >= 2 or tier:
-            image.alpha_composite(shine, (x, 0))
-    return image
-
-
 def rows(ctx) -> None:
-    """Alle Reihen: Herzen je Punktzahl (gesund, vergiftet, verdorrt, durchgefroren), goldene Herzen, Rüstung."""
-    layered = lambda points: ((points - 1) // 20, (points - 1) % 20 + 1) if points else (0, 0)
-    full, half, shine = (sprite(ctx, f"hero/heart/{n}") for n in ("full", "half", "shine"))
-    for points in range(MOST + 1):
-        tier, n = layered(points)
-        color = TIERS[tier % len(TIERS)]
-        save(ctx, f"hud/h{points:03d}", row(halves(points), color, hearts(full, half, shine, n, color, TIERS[(tier - 1) % len(TIERS)] if tier else None)))
-        if 0 < points <= ILL:
-            for name, sick in SICK.items():
-                save(ctx, f"hud/{name}{points:03d}", row(halves(points), sick, hearts(full, half, shine, 20 if tier else n, sick)))
-    for points in range(1, GOLDEN + 1):
-        save(ctx, f"hud/k{points:02d}", row(halves(points), GOLD, hearts(full, half, shine, min(20, points), GOLD)))
-    full, half, shine = (sprite(ctx, f"hero/armor/{n}") for n in ("full", "half", "shine"))
-    for points in range(1, PLATES + 1):
-        tier, n = layered(points)
-        save(ctx, f"hud/r{points:02d}", row(str(points), ARMOR[tier], armor(full, half, shine, n, tier)))
+    """Die Reihen über der Schnellleiste: je Farbe EINE volle Reihe, dazu eine leere. Wie viel davon zu sehen ist, schneidet der Bildschirm ab (leiste.row) – so wechselt
+    im Kampf nie ein Bild (ein neues fehlte auf der PS5 jedes Mal 183 ms lang, gemessen)."""
+    full, shine = (sprite(ctx, f"hero/heart/{n}") for n in ("full", "shine"))
+    empty = Image.new("RGBA", full.size, (52, 30, 40, 0))
+    empty.putalpha(full.getchannel("A").point(lambda a: 235 if a else 0))
+
+    def line(icon: Image.Image) -> Image.Image:
+        image = Image.new("RGBA", (81, 9))
+        for i in range(10):
+            image.alpha_composite(icon, (i * 8, 0))
+        return image
+
+    save(ctx, "hud/reihe_x", line(outlined(empty)))
+    for letter, color in {**dict(zip("abcdefgh", TIERS)), **SICK, "k": GOLD}.items():
+        save(ctx, f"hud/reihe_{letter}", line(outlined(Image.alpha_composite(tint(full, color), shine))))
+    full, shine = (sprite(ctx, f"hero/armor/{n}") for n in ("full", "shine"))
+    save(ctx, "hud/reihe_herz", outlined(Image.alpha_composite(tint(sprite(ctx, "hero/heart/full"), GOLD), sprite(ctx, "hero/heart/shine"))))      # im Licht der Unsterblichkeit
+    save(ctx, "hud/panzer_x", line(tint(full, 0x3A3644)))
+    for letter, color in zip("abcd", ARMOR):
+        save(ctx, f"hud/panzer_{letter}", line(Image.alpha_composite(tint(full, color), shine)))
 
 
 #: Die Zeichenseite des Helden (glyph_E3.png, 16 × 16 Felder): core/hero-Zeichen in Texten, siehe scripts/hero/glyphs.js
@@ -352,6 +280,10 @@ def draw(ctx) -> None:
     for name, back, color in (("erfahrung", (38, 32, 30), GOLD), ("mana", (22, 26, 48), 0x4A9CFF)):
         save(ctx, f"hud/{name}_rahmen", frame(back))
         save(ctx, f"hud/{name}_fuellung", filling(color))
+    save(ctx, "hud/ritt_rahmen", frame((44, 28, 18), 71, 6))                  # das Leben eines großen Reittiers
+    save(ctx, "hud/ritt_fuellung", filling(0xF0862E))
+    beast = Image.alpha_composite(tint(sprite(ctx, "hero/heart/full"), 0xF0862E), sprite(ctx, "hero/heart/shine"))
+    save(ctx, "hud/ritt", outlined(beast))
     save(ctx, "hud/hilfe_rahmen", frame((18, 34, 20), 124, 10))               # so weit ist der Helfer (kaw_geschichte.boden)
     save(ctx, "hud/hilfe_fuellung", filling(0x5CD04E))
     save(ctx, "hud/schatten", Image.new("RGBA", (1, 1), (8, 6, 14, 165)))

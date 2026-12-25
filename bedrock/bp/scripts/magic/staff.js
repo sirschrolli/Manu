@@ -15,6 +15,7 @@ import { menuEntry } from "../core/hub.js";
 import { loreLines, relore } from "../core/lore.js";
 import { hasMana, mana, spendMana } from "../core/mana.js";
 import { list } from "../core/menu.js";
+import { gone, mark } from "../core/screen.js";
 import { onJoin, stat } from "../core/stats.js";
 import { actionbar, join, t, tell } from "../core/text.js";
 import { every, guard, later, soon } from "../core/time.js";
@@ -309,15 +310,23 @@ world.afterEvents.playerHotbarSelectedSlotChange.subscribe(guard("Zauber blätte
 
 // ------------------------------------------------------------------------------------------- Solange er ihn hält
 const held = own => own.main.startsWith("aetherit_staff");
+/** Spieler -> { name, full }: so lange ruht dieser Zauber insgesamt (Ticks) */
+const shades = new Map();
 whileWorn("Stab", 10, held, player => {
   const bag = bagOf(player), slot = player.selectedSlotIndex, stack = bag.getItem(slot);
   if (!isStaff(stack)) return;
   // Ein frisch gebauter Stab bekommt seine Beschreibung, wenn ihn jemand das erste Mal hält
   if (stack.getDynamicProperty("kaw:lore") === undefined && holdingSince(player) === undefined) bag.setItem(slot, shaped(stack));
   const name = chosen(stack), level = known(stack)[name], rest = Math.ceil(restOf(player, name) / 20);
+  // sein Bild steht neben dem Mana (hero/hud.js, tools/kaw/leiste.py): Der Schatten darüber läuft in Sechzehnteln ab
+  const ticks = restOf(player, name), last = shades.get(player.id), full = last?.name === name && last.full >= ticks ? last.full : ticks;
+  shades.set(player.id, { name, full });
+  mark(player, "kaw:zauber", `z1s${gone(ticks > 0 ? Math.ceil((16 * ticks) / full) / 16 : 0)}${name}`);
   emit("hud_line", { player, source: "stab", order: 40, content: [GLYPHS[name], " ", COLOR[name], spellName(name), ` §7${numeral(level)}  `, rest > 1 ? `§8${rest} s` : `§9${manaCost(name, level)}`] });
 }, player => {
   loading.delete(player.id);
+  shades.delete(player.id);
+  mark(player, "kaw:zauber", "");
   emit("hud_line", { player, source: "stab" });
 });
 // Beim ersten Mal in jeder Sitzung sagen wir, wie man wählt
@@ -331,6 +340,7 @@ whileWorn("Stabhinweis", 60, held, player => {
 answer("wants_mana", ({ player }) => held(worn(player)) || undefined);
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
+  shades.delete(playerId);
   for (const map of [seen, resting, pending, loading, returning, moved, told]) map.delete(playerId);
 });
 

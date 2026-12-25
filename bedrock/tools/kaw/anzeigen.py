@@ -14,10 +14,10 @@ MEHRERE ZEILEN IN EINER NACHRICHT. Was zusammen erscheinen soll, kommt zusammen:
 Größe (`line`): Das Schriftfeld zeigt den ganzen Text, ein Rahmen schneidet alles außer seiner Zeile ab."""
 from PIL import Image
 
-STEP = 71
-STATE = [("kaw:held", 27), ("kaw:magie", 56), ("kaw:evS", 8), ("kaw:evT", 12), ("kaw:dunV", 4), ("kaw:dunU", 6), ("kaw:dunZ", 10)]
+STEP = 79          # nach Geschichte und Ereignissen: Der Vorrat kennt deren Bilder
+STATE = [("kaw:held", 17), ("kaw:leben", 17), ("kaw:gold", 17), ("kaw:panzer", 17), ("kaw:magie", 56), ("kaw:zauber", 18), ("kaw:ritt", 13), ("kaw:evS", 8), ("kaw:evT", 12), ("kaw:dunV", 4), ("kaw:dunU", 6), ("kaw:dunZ", 10), ("kaw:szene", 4)]
 #: Fächer mit eigener Nachricht
-BOXES = ["hudT", "karte", "titel", "toast", "intro", "boden", "gruppe", "hilfe", "kombo", "spielN"]
+BOXES = ["hudT", "karte", "titel", "toast", "intro", "boden", "gruppe", "hilfe", "kombo", "bald", "spielN"]
 #: Stellen des Bildpfads vor dem Text einer Meldung (scripts/progress/toast.js)
 ICON = 56
 HEAD = sum(room for _, room in STATE)
@@ -101,7 +101,7 @@ def post() -> dict:
         first = START[name]
         if name == "kaw:held":                                                  # liest gleich im Zustand
             continue
-        whole = name == "kaw:magie"                                             # hat selbst feste Stellen: Die Punkte bleiben stehen
+        whole = START["kaw:held"] < first < START["kaw:evS"] or name == "kaw:szene"        # haben selbst feste Stellen: Die Punkte bleiben stehen
         controls.append({f"kaw_post_{name[4:]}": {"type": "panel", "size": [1, 1], "property_bag": {"#roh": "", "#p": ""}, "bindings": [
             read("z", cut(first, first + room), "#p" if whole else "#roh"), *([] if whole else [own("(#roh - '.')", "#p")])]}})
     controls += [{f"kaw_post_{name}@kaw_post.fach": {"$mark": f"kaw:{name}"}} for name in BOXES]
@@ -193,16 +193,24 @@ def veil(box: str, path: str) -> dict:
     return shown(box, layer=-20, controls=[{"bild@kaw_post.bild": {"size": ["100%", "100%"], "layer": 0, "bilinear": True, "$fach": f"kaw_post_{box}", "$path": path}}])
 
 
+def loaded(names: list, layer=-1) -> dict:
+    """Bilder, die gleich gebraucht werden, je einen Punkt groß und so gut wie durchsichtig: So sind sie geladen, wenn es so weit ist (leiste.py: „Kein Bildwechsel“)."""
+    return {"type": "panel", "size": ["100%", "100%"], "layer": layer, "controls": [{f"bild_{i}": picture(name, [1, 1], 0, alpha=0.01, **at("bottom_left", i, 0))} for i, name in enumerate(names)]}
+
+
 def dungeon() -> dict:
     clock = shown("dunU", size=[36, 62], layer=20, **at("right_middle", -4, -8), controls=[
         {"glas@kaw_post.bild": {"size": [26, 46], "layer": 1, **at("top_middle"), "$fach": "kaw_post_dunU", "$path": "textures/kaw/gui/dungeon/uhr_"}},
-        {"zeit": label("dunZ", layer=2, size=["100%", "default"], **at("bottom_middle"))}])
+        {"zeit": label("dunZ", layer=2, size=["100%", "default"], **at("bottom_middle"))},
+        {"vorrat": loaded([f"textures/kaw/gui/dungeon/uhr_{kind}{n}" for kind in ("sand", "won", "fall") for n in range(9)])}])
     return {"namespace": "kaw_dungeon", "schleier": veil("dunV", "textures/kaw/gui/dungeon/grau_"), "uhr": clock}
 
 
-def events() -> dict:
+def events(names: list) -> dict:
+    veils = veil("evS", "textures/kaw/gui/veil/")
+    veils["controls"].append({"vorrat": loaded([f"textures/kaw/gui/veil/{name}" for name in names])})      # die Finsternis nimmt in Stufen zu
     card = shown("evT", layer=30, controls=[{"bild@kaw_post.bild": {"size": [80, 130], "layer": 1, **at("center", 0, -14), "$fach": "kaw_post_evT", "$path": "textures/kaw/gui/tarot/"}}])
-    return {"namespace": "kaw_ereignisse", "schleier": veil("evS", "textures/kaw/gui/veil/"), "karte": card}
+    return {"namespace": "kaw_ereignisse", "schleier": veils, "karte": card}
 
 
 def band() -> Image.Image:
@@ -229,7 +237,10 @@ def run(ctx) -> None:
     ctx._make_room(file)
     file.parent.mkdir(parents=True, exist_ok=True)
     band().save(file)
-    for screen in (post(), story(), dungeon(), events()):
+    veils = sorted(f.stem for f in (ctx.rp / "textures/kaw/gui/veil").glob("*.png") if f.stem != "aus")
+    from . import szenen
+    szenen.run(ctx)
+    for screen in (post(), story(), dungeon(), events(veils)):
         ctx.write("rp", f"ui/{screen['namespace']}.json", screen)
 
 
@@ -240,8 +251,10 @@ def pictures(bp, rp) -> list[str]:
     said = lambda name: (bp / "scripts" / name).read_text(encoding="utf-8") if (bp / "scripts" / name).is_file() else ""  # noqa: E731
     skills, cards = re.search(r"const ABILITIES = \{(.*?)\n\}", said("data/hero.js"), re.S), re.search(r"const TAROT = (.*)", said("data/events.js"))
     hero, gui = "gui/hero", {f.relative_to(rp / "textures/kaw").with_suffix("").as_posix() for f in (rp / "textures/kaw/gui").rglob("*.png")}
-    need = [f"{hero}/stufe/l{n:04d}" for n in range(1001)] + [f"{hero}/hud/h{n:03d}" for n in range(1, 201)] + [f"{hero}/hud/{c}{n:03d}" for c in "gdf" for n in range(1, 101)]
-    need += [f"{hero}/hud/k{n:02d}" for n in range(1, 41)] + [f"{hero}/hud/r{n:02d}" for n in range(1, 81)] + [f"gui/dungeon/uhr_{kind}{n}" for kind in ("sand", "won", "fall") for n in range(9)]
+    need = [f"{hero}/hud/{size}{n}" for size in ("gross", "mittel") for n in range(10)] + [f"{hero}/hud/{name}" for name in ("medaille", "tausend", "reihe_x", "panzer_x")]
+    need += [f"{hero}/hud/reihe_{letter}" for letter in "abcdefghvwyk"] + [f"{hero}/hud/panzer_{letter}" for letter in "abcd"]
+    need += [f"gui/dungeon/uhr_{kind}{n}" for kind in ("sand", "won", "fall") for n in range(9)]
+    need += [f"gui/magic/{name}" for name in ("aether_bolt", "earth", "fire", "ice", "lightning", "nature", "water")]
     need += ["gui/dungeon/grau_halb", "gui/dungeon/grau_ganz", "gui/tarot/back", f"{hero}/ability/mana"]
     need += [f"{hero}/ability/{name}" for name in re.findall(r'^"(\w+)": *\{', skills[1], re.M)] if skills else []
     need += [f"gui/tarot/{name}" for name in re.findall(r'"id": "(\w+)"', cards[1])] if cards else []
@@ -305,8 +318,9 @@ def walk_through(rp, vanilla) -> list[str]:
     from PIL import Image
 
     from . import schirm
-    out, one = [], schirm.Screen(rp, vanilla)
-    full = schirm.state("§a3 Punkte frei", held="l0070a1x0654h020k08r23t0003", magie=schirm.magic(0.6, 0.4, "whirlwind", "§b37§7/60  §e12 s"), evS="rot", dunU="sand5", dunZ="§e4:50")
+    out, one = [], schirm.Screen(rp, vanilla, world={"#survival_horse_hearts": True})
+    full = schirm.state("§a3 Punkte frei", held=schirm.hero(70, 654, 3), leben=schirm.hearts(47), gold=schirm.hearts(8, "k"), panzer=schirm.layers(23, "abcd", "23"),
+                        magie=schirm.magic(0.6, 0.4, "whirlwind", "§b37§7/60  §e12 s"), evS="rot", dunU="sand5", dunZ="§e4:50")
     keys = "kaw_held_tastatur/"
 
     def want(when: str, **expected):
@@ -314,16 +328,18 @@ def walk_through(rp, vanilla) -> list[str]:
             if one.seen(path) is not seen:
                 out.append(f"Bildschirm, {when}: {path} ist {'nicht ' if seen else ''}zu sehen")
         for path, (prop, value) in expected.get("bag", {}).items():
-            got = one.find(path).bag.get(prop)
+            got = one.find(path.strip()).bag.get(prop)
             if got != value and not (isinstance(value, float) and isinstance(got, (int, float)) and abs(got - value) < 1e-6):
                 out.append(f"Bildschirm, {when}: {path} {prop} ist {got!r} statt {value!r}")
 
-    panels = {f"{keys}links/held": True, f"{keys}rechts/magie": True, f"{keys}reihen/leben": True, f"{keys}reihen/gold": True, f"{keys}reihen/ruestung": True, "middle/heart_rend": False,
+    panels = {f"{keys}links/held": True, f"{keys}links/held/medaille/zwei": True, f"{keys}links/held/medaille/eine": False, f"{keys}links/held/medaille/drei": False, f"{keys}rechts/magie": True, f"{keys}reihen/leben": True, f"{keys}reihen/gold": True, f"{keys}reihen/panzer": True, "middle/heart_rend": False,
               "middle/armor_rend": False, "kaw_dungeonuhr": True, "kaw_schleier": True, "kaw_dungeonschleier": False, "kaw_tarotkarte": False, "/karte": False, "/meldung": False, "/intro": False}
-    right = {f"{keys}links/held/medaille": ("#texture", "textures/kaw/gui/hero/stufe/l0070"), f"{keys}reihen/leben": ("#texture", "textures/kaw/gui/hero/hud/h020"),
-             f"{keys}reihen/gold": ("#texture", "textures/kaw/gui/hero/hud/k08"), f"{keys}reihen/ruestung": ("#texture", "textures/kaw/gui/hero/hud/r23"),
-             f"{keys}links/held/fuss/feld/leiste/fuellung": ("#clip_ratio", 0.654), f"{keys}rechts/magie/leiste/fuellung": ("#clip_ratio", 0.4), f"{keys}links/held/satz": ("#text", "§a3 Punkte frei"),
-             f"{keys}rechts/magie/satz": ("#text", "§b37§7/60  §e12 s".ljust(25)), f"{keys}rechts/magie/kunst": ("#texture", "textures/kaw/gui/hero/ability/whirlwind"),
+    right = {f"{keys}links/held/medaille/zwei/ziffer_0": ("#texture", "textures/kaw/gui/hero/hud/gross7"), f"{keys}links/held/medaille/zwei/ziffer_1": ("#texture", "textures/kaw/gui/hero/hud/gross0"),
+             f"{keys}reihen/leben/unten": ("#texture", "textures/kaw/gui/hero/hud/reihe_b"), f"{keys}reihen/leben/oben": ("#texture", "textures/kaw/gui/hero/hud/reihe_c"),
+             f"{keys}reihen/leben/zahl": ("#text", "§l23½"), f"{keys}reihen/leben/oben ": ("#clip_ratio", 0.648), f"{keys}reihen/gold/unten": ("#texture", "textures/kaw/gui/hero/hud/reihe_x"),
+             f"{keys}reihen/panzer/oben": ("#texture", "textures/kaw/gui/hero/hud/panzer_b"), f"{keys}reihen/panzer/zahl": ("#text", "§l23"),
+             f"{keys}links/held/fuss/feld/leiste/fuellung": ("#clip_ratio", 0.654), f"{keys}rechts/magie/zeile/feld/leiste/fuellung": ("#clip_ratio", 0.4), f"{keys}links/held/satz": ("#text", "§a3 Punkte frei"),
+             f"{keys}rechts/magie/zeile/feld/satz": ("#text", "§b37§7/60  §e12 s".ljust(25)), f"{keys}rechts/magie/zeile/kunst/bild": ("#texture", "textures/kaw/gui/hero/ability/whirlwind"),
              "kaw_dungeonuhr/glas": ("#texture", "textures/kaw/gui/dungeon/uhr_sand5"), "kaw_dungeonuhr/zeit": ("#text", "§e4:50"), "kaw_schleier/bild": ("#texture", "textures/kaw/gui/veil/rot")}
     nothing = {name: False for name in panels} | {"middle/heart_rend": True, "middle/armor_rend": True}
     want("ehe etwas ankam", seen=nothing)
@@ -336,6 +352,10 @@ def walk_through(rp, vanilla) -> list[str]:
         "/meldung/bild": ("#texture", "textures/kaw/item/chronicle"), "/meldung/text": ("#text", "§6Siedlung\n§fHier bleiben wir")})
     one.paint(Image.new("RGBA", (960, 540)))
     out += [f"Bildschirm: {line}" for line in one.problems if "kaw_" in line]
+    for flags, low, high in (("10", True, False), ("01", False, True)):
+        one.send(schirm.state(ritt=f"m{flags}x0340n0152"))
+        want("auf einem Drachen", seen={f"{keys}ritt/tief": low, f"{keys}ritt/hoch": high, "middle/horse_heart_rend_1": False}, bag={
+            f"{keys}ritt/tief/zahl": ("#text", "§r152"), f"{keys}ritt/hoch/leiste/fuellung": ("#clip_ratio", 0.34)})
     one.send("kaw:karte")
     one.send("kaw:toast")
     one.send(schirm.state())

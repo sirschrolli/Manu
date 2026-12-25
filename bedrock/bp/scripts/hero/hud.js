@@ -1,8 +1,10 @@
 // Die Heldenleiste: links der Schnellleiste Stufe, Erfahrung und Tode, rechts davon Mana und Fähigkeit, darüber Herzen und Rüstung in Schichten (am Handy oben
 // links). Gezeichnet wird sie von ui/kaw_held.json (tools/kaw/leiste.py); hier steht nur, was darin steht. Alles reist in der einen Zustandsnachricht
 // (core/screen.js) auf festen Stellen (ohne die Lücken):
-//   kaw:held   l0070 a1 x0654 h047 k04 r27 t0003     Stufe · Tafel zu sehen? · was der Leiste fehlt · Herzen · goldene · Rüstung · Tode
+//   kaw:held   l2070 a1 x0654 t0003                  Stufe (wie viele Ziffern, dann drei) · Tafel zu sehen (2: Vampir)? · was der Leiste fehlt · Tode oder Blut
+//   kaw:leben  r1 a b 0350 §l23½                     Reihe zu sehen? · volle Schicht darunter · ihre Farbe · was ihr fehlt · die Zahl; ebenso kaw:gold, kaw:panzer
 //   kaw:magie  a1 x0383 s0400 whirlwind....... …     Tafel zu sehen? · was dem Mana fehlt · was dem Schatten fehlt · Fähigkeit · Text
+//   kaw:ritt   m10 x0340 n0240                       großes Reittier: zu sehen (10; unter Wasser eine Etage höher: 01)? · was ihm fehlt · Lebenspunkte
 //   kaw:satz   der Hinweis über der Erfahrung, übersetzt vom Gerät
 // Die Herzen des Spiels blendet nicht das Script aus, sondern der Bildschirm – genau dann, wenn in der Nachricht, die er hat, unsere stehen. So sind immer welche
 // da. Dazu höchstens zwei Zeilen anderer Themen über der Schnellleiste (kaw:hudT):
@@ -18,6 +20,7 @@ import { afterDamage } from "../core/damage.js";
 import { everyone } from "../core/everyone.js";
 import { manaSeen } from "../core/mana.js";
 import { digits, gone, mark } from "../core/screen.js";
+import { mountBelow } from "../core/riding.js";
 import { onStats, stat } from "../core/stats.js";
 import { actionbar, join, t } from "../core/text.js";
 import { every, guard } from "../core/time.js";
@@ -37,17 +40,18 @@ const POWER = 28;
 const fill = text => text + " ".repeat(Math.max(0, POWER - text.length - (text.match(/§/g)?.length ?? 0)));
 /** Wer sich die einfache Zeile gewünscht hat, dessen Bildschirm haben vielleicht andere Pakete umgebaut: Große Titel zeigt ihm das Spiel selbst. */
 answer("plain_screen", ({ player }) => setting(player, "hud") === "line");
+/** Sieht er die Tafeln? Und `ask("hero_panel", { player })`: Wer nicht aufsteigt (der Vampir), nennt hier, was statt der Stufe dort steht: { share, count, text }. */
+const barred = player => setting(player, "hud") === "bar" && player.getGameMode() !== GameMode.Spectator;
+answer("hero_bar", ({ player }) => barred(player));
 
 /**
- * Spieler -> { gained, until, lines: Map(quelle -> { content, order }), stale: neu zeichnen, wanted: Manaleiste zu sehen, compact: Herzen in Schichten,
- *   mana, ability: wie sie zuletzt gezeichnet wurden, rest: so lange ruht die Fähigkeit insgesamt, snow: seit so vielen Takten im Pulverschnee,
- *   panel: { level, missing, deaths, text } der linken Tafel oder nichts, rows: Herzen, goldene, Rüstung auf ihren Stellen }
+ * Spieler -> { gained, until, lines: Map(quelle -> { content, order }), stale: neu zeichnen, wanted: Manaleiste zu sehen,
+ *   mana, ability: wie sie zuletzt gezeichnet wurden, rest: so lange ruht die Fähigkeit insgesamt, snow: seit so vielen Takten im Pulverschnee }
  */
-const NONE = "h000k00r00";
 const views = new Map();
 const view = player => {
   let found = views.get(player.id);
-  if (!found) views.set(player.id, (found = { gained: 0, until: 0, lines: new Map(), stale: true, wanted: false, compact: false, mana: 0, ability: "", rest: 0, snow: 0, panel: undefined, rows: NONE }));
+  if (!found) views.set(player.id, (found = { gained: 0, until: 0, lines: new Map(), stale: true, wanted: false, mana: 0, ability: "", rest: 0, snow: 0 }));
   return found;
 };
 
@@ -98,12 +102,19 @@ function golden(player) {
   return 0;
 }
 
-/** Bis so viele Punkte gibt es Bilder (tools/kaw/hero_art.py): Herzen, kranke Herzen, goldene, Rüstung. */
-const MOST = 200, ILL = 100, GOLDEN = 40, PLATES = 80;
+/** Farben der Schichten, von unten nach oben (tools/kaw/hero_art.py): gesunde Herzen, Rüstung. Kranke und goldene haben je eine. */
+const HEALTHY = "abcdefgh", GOLDEN = "k", PLATES = "abcd";
+/** Eine Reihe auf festen Stellen: zu sehen, die volle Schicht darunter (x: leere Fassungen), ihre Farbe, was ihr rechts fehlt, die Zahl. */
+function layers(points, colors, text) {
+  const tier = Math.floor((points - 1) / 20), rest = (points - 1) % 20 + 1, color = n => colors[n % colors.length];
+  return `r1${tier ? color(tier - 1) : "x"}${color(tier)}${rest === 20 ? "0000" : digits(1000 - (4000 * rest + 500) / 81, 4)}§l${text}`;
+}
+/** Punkte als Herzen: 47 -> „23½“. */
+const halves = points => `${points >> 1 || ""}${points % 2 ? "½" : ""}`;
 /** Vergiftet, verdorrt und durchgefroren färben sich die Herzen (wie bei Minecraft). */
 function ailing(player, own) {
-  if (player.getEffect("poison") || player.getEffect("fatal_poison")) return "g";
-  if (player.getEffect("wither")) return "d";
+  if (player.getEffect("poison") || player.getEffect("fatal_poison")) return "v";
+  if (player.getEffect("wither")) return "w";
   let cold = false;
   try {
     cold = player.dimension.getBlock(player.location)?.typeId === "minecraft:powder_snow";
@@ -111,33 +122,28 @@ function ailing(player, own) {
     // über oder unter der Welt
   }
   own.snow = cold ? own.snow + 1 : 0;
-  return own.snow > 28 ? "f" : "";                                    // nach sieben Sekunden (Takte zu fünf Ticks)
+  return own.snow > 28 ? "y" : "";                                    // nach sieben Sekunden (Takte zu fünf Ticks)
 }
-/** Herzen und Rüstung in Schichten, sobald sie die gewohnten Reihen sprengen: mehr als zwanzig Herzen oder mehr als zehn Panzer. */
-function rows(player, own) {
-  own.compact = false;
-  // „Blindes Vertrauen“: Dann weiß er nicht, wie es um ihn steht. Und wer schöpft oder zusieht, dem zeigt das Spiel auch keine
-  if (ask("no_hearts", { player }) || [GameMode.Creative, GameMode.Spectator].includes(player.getGameMode())) return NONE;
-  const { now, max, armor } = body(player);
-  if (!setting(player, "hearts") || !(max > 40 || armor > 20)) return NONE;
-  own.compact = true;
-  const points = Math.max(1, Math.min(MOST, Math.ceil(now - 1e-6) || 1)), ill = points <= ILL ? ailing(player, own) : "";
-  return `${ill || "h"}${digits(points, 3)}k${digits(Math.min(GOLDEN, Math.ceil(golden(player))), 2)}r${digits(Math.min(PLATES, armor > 0 ? Math.max(1, armor) : 0), 2)}`;
-}
-/** Die linke Tafel samt Herzen und Rüstung (die auch ohne sie da sind). */
-function show(player, own) {
-  const { level = "0000", missing = "1000", deaths = "0000", text = "" } = own.panel ?? {};
-  mark(player, "kaw:held", own.panel || own.rows !== NONE ? `l${level}a${own.panel ? 1 : 0}x${missing}${own.rows}t${deaths}` : "");
-  mark(player, "kaw:satz", text);
-}
-/** Alle fünf Ticks: Haben sich Herzen oder Rüstung geändert? */
+/**
+ * Herzen und Rüstung in Schichten, sobald sie die gewohnten Reihen sprengen: mehr als zwanzig Herzen oder zehn Panzer, oder mehr als drei Reihen übereinander –
+ * so viel Platz ist unter dem Namen des Gegenstands (die Etagen in tools/kaw/leiste.py).
+ */
 function hearts(player, own) {
-  const now = rows(player, own);
-  if (now === own.rows) return;
-  own.rows = now;
-  show(player, own);
+  // „Blindes Vertrauen“: Dann weiß er nicht, wie es um ihn steht. Und wer schöpft oder zusieht, dem zeigt das Spiel auch keine
+  const seen = setting(player, "hearts") && !ask("no_hearts", { player }) && ![GameMode.Creative, GameMode.Spectator].includes(player.getGameMode());
+  const { now = 0, max = 0, armor = 0 } = seen ? body(player) : {}, gold = seen ? Math.ceil(golden(player)) : 0;
+  const compact = max > 40 || armor > 20 || Math.ceil((max + gold) / 20) + (armor > 0) > 3;
+  const points = Math.max(1, Math.ceil(now - 1e-6) || 1), plates = armor > 0 ? Math.max(1, Math.min(80, Math.round(armor))) : 0;
+  mark(player, "kaw:leben", compact ? layers(points, ailing(player, own) || HEALTHY, halves(points)) : "");
+  mark(player, "kaw:gold", compact && gold > 0 ? layers(gold, GOLDEN, halves(gold)) : "");
+  mark(player, "kaw:panzer", compact && plates ? layers(plates, PLATES, plates) : "");
 }
-
+/** Ab so vielen Lebenspunkten bekommt ein Reittier seine eigene Zeile (bis dahin genügen Minecrafts zwei Reihen Herzen). */
+const BEAST = 40;
+function ride(player) {
+  const life = mountBelow(player)?.getComponent("minecraft:health"), most = life?.effectiveMax ?? 0;
+  mark(player, "kaw:ritt", most > BEAST && player.getGameMode() !== GameMode.Spectator ? `m${player.isInWater ? "01" : "10"}x${gone(life.currentValue / most)}n${digits(Math.ceil(life.currentValue), 4)}` : "");
+}
 /** Der kleine Text über der Erfahrungsleiste: was gerade dazukam, freie Punkte, ein nahes Ziel oder wie viel noch fehlt. */
 function hint(player, data, level, own) {
   if (system.currentTick < own.until) return ["§e", t("hud.kingdomsatwar.hero.plus", number(own.gained))];
@@ -167,12 +173,12 @@ function power(player, own, ability, all) {
 
 /** Alles, was sich nur ab und zu ändert: einmal je Sekunde, und sofort, wenn etwas geschah (`stale`). */
 function draw(player, own) {
-  const data = hero(player), bar = setting(player, "hud") === "bar";
+  const data = hero(player), bar = barred(player), other = bar ? ask("hero_panel", { player }) : undefined;
   own.stale = false;
-  own.rows = rows(player, own);
   const level = levelFor(data.xp);
-  own.panel = bar ? { level: digits(level, 4), missing: gone(progress(data.xp)), deaths: digits(data.deaths, 4), text: hint(player, data, level, own) } : undefined;
-  show(player, own);
+  if (other) mark(player, "kaw:held", `l1000a2x${gone(other.share)}t${digits(other.count, 4)}`);
+  else mark(player, "kaw:held", bar ? `l${Math.min(4, String(level).length)}${digits(level % 1000, 3)}a1x${gone(progress(data.xp))}t${digits(data.deaths, 4)}` : "");
+  mark(player, "kaw:satz", bar ? other?.text ?? hint(player, data, level, own) : "");
   // zwei Zeilen haben Platz, was mehr ist, rückt in die zweite
   mark(player, "kaw:hudT", [...own.lines.values()].sort((a, b) => a.order - b.order).flatMap(({ content }, i) => [["§r", "\n§r"][i] ?? "§r   ", content]));
   own.wanted = false;
@@ -185,8 +191,9 @@ function draw(player, own) {
 
 const paint = guard("Heldenleiste", (player, all) => {
   const own = view(player);
-  if (own.stale || all) return void (alive(player) && draw(player, own));
+  ride(player);
   hearts(player, own);
+  if (own.stale || all) return void (alive(player) && draw(player, own));
   if (own.wanted) power(player, own, abilityView(player));
   else if (setting(player, "hud") === "bar" && power(player, own)) draw(player, own);          // er hat gerade Mana ausgegeben: Leiste zeigen
 });

@@ -5,8 +5,8 @@
       {"binding_name": "#show_survival_ui", "binding_name_override": "#kaw_da", "binding_type": "global"},
       {
         "binding_type": "view",
-        "source_control_name": "kaw_post_z",
-        "source_property_name": "(0 < (('%.16s' * #p) - ('%.13s' * #p)))",
+        "source_control_name": "kaw_post_leben",
+        "source_property_name": "(0 < (('%.2s' * #p) - ('%.1s' * #p)))",
         "target_property_name": "#kaw_eigene"
       },
       {"binding_type": "view", "source_property_name": "(#kaw_da and (not #kaw_eigene))", "target_property_name": "#visible"}
@@ -17,8 +17,68 @@
       {"binding_name": "#is_armor_visible", "binding_name_override": "#kaw_da", "binding_type": "global"},
       {
         "binding_type": "view",
-        "source_control_name": "kaw_post_z",
-        "source_property_name": "(0 < (('%.16s' * #p) - ('%.13s' * #p)))",
+        "source_control_name": "kaw_post_leben",
+        "source_property_name": "(0 < (('%.2s' * #p) - ('%.1s' * #p)))",
+        "target_property_name": "#kaw_eigene"
+      },
+      {"binding_type": "view", "source_property_name": "(#kaw_da and (not #kaw_eigene))", "target_property_name": "#visible"}
+    ]
+  },
+  "centered_gui_elements_at_bottom_middle/horse_heart_rend_0": {
+    "bindings": [
+      {"binding_name": "#creative_horse_hearts", "binding_name_override": "#kaw_da", "binding_type": "global"},
+      {
+        "binding_type": "view",
+        "source_control_name": "kaw_post_ritt",
+        "source_property_name": "(0 < (('%.3s' * #p) - ('%.1s' * #p)))",
+        "target_property_name": "#kaw_eigene"
+      },
+      {"binding_type": "view", "source_property_name": "(#kaw_da and (not #kaw_eigene))", "target_property_name": "#visible"}
+    ]
+  },
+  "centered_gui_elements_at_bottom_middle/horse_heart_rend_1": {
+    "bindings": [
+      {"binding_name": "#survival_horse_hearts", "binding_name_override": "#kaw_da", "binding_type": "global"},
+      {
+        "binding_type": "view",
+        "source_control_name": "kaw_post_ritt",
+        "source_property_name": "(0 < (('%.3s' * #p) - ('%.1s' * #p)))",
+        "target_property_name": "#kaw_eigene"
+      },
+      {"binding_type": "view", "source_property_name": "(#kaw_da and (not #kaw_eigene))", "target_property_name": "#visible"}
+    ]
+  },
+  "centered_gui_elements_at_bottom_middle_touch/horse_heart_rend_0": {
+    "bindings": [
+      {"binding_name": "#creative_horse_hearts", "binding_name_override": "#kaw_da", "binding_type": "global"},
+      {
+        "binding_type": "view",
+        "source_control_name": "kaw_post_ritt",
+        "source_property_name": "(0 < (('%.3s' * #p) - ('%.1s' * #p)))",
+        "target_property_name": "#kaw_eigene"
+      },
+      {"binding_type": "view", "source_property_name": "(#kaw_da and (not #kaw_eigene))", "target_property_name": "#visible"}
+    ]
+  },
+  "centered_gui_elements_at_bottom_middle_touch/horse_heart_rend_1": {
+    "bindings": [
+      {"binding_name": "#survival_horse_hearts", "binding_name_override": "#kaw_da", "binding_type": "global"},
+      {
+        "binding_type": "view",
+        "source_control_name": "kaw_post_ritt",
+        "source_property_name": "(0 < (('%.3s' * #p) - ('%.1s' * #p)))",
+        "target_property_name": "#kaw_eigene"
+      },
+      {"binding_type": "view", "source_property_name": "(#kaw_da and (not #kaw_eigene))", "target_property_name": "#visible"}
+    ]
+  },
+  "not_centered_gui_elements/horse_heart_rend": {
+    "bindings": [
+      {"binding_name": "#horse_hearts_touch", "binding_name_override": "#kaw_da", "binding_type": "global"},
+      {
+        "binding_type": "view",
+        "source_control_name": "kaw_post_ritt",
+        "source_property_name": "(0 < (('%.3s' * #p) - ('%.1s' * #p)))",
         "target_property_name": "#kaw_eigene"
       },
       {"binding_type": "view", "source_property_name": "(#kaw_da and (not #kaw_eigene))", "target_property_name": "#visible"}
@@ -147,7 +207,7 @@
   },
   "root_panel": {
     "modifications": [
-      {"array_name": "controls", "operation": "insert_front", "value": [{"kaw_post@kaw_post.post": {}}]},
+      {"array_name": "controls", "operation": "insert_front", "value": [{"kaw_post@kaw_post.post": {}}, {"kaw_vorrat@kaw_held.vorrat": {}}]},
       {
         "array_name": "controls",
         "operation": "insert_back",

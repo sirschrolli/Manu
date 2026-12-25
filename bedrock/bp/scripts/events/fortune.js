@@ -14,7 +14,7 @@ import { addLuck, apply, define, level } from "../core/effects.js";
 import { particle, sound } from "../core/fx.js";
 import { kind } from "../core/kinds.js";
 import { list } from "../core/menu.js";
-import { mark } from "../core/screen.js";
+import { mark, preload } from "../core/screen.js";
 import { stat } from "../core/stats.js";
 import { playerBook } from "../core/store.js";
 import { tappable } from "../core/tap.js";
@@ -122,6 +122,7 @@ export function draw(player, teller, card) {
 function reveal(player, card) {
   const { dimension } = player, name = t(`tarot.kingdomsatwar.${card.id}`);
   mark(player, "kaw:evT", "back");
+  preload(player, `textures/kaw/gui/tarot/${card.id}`);
   sound(dimension, "BOOK_PAGE_TURN", player.location, { volume: 0.8, pitch: 0.9 });
   later(14, () => {
     if (!player.isValid) return;
