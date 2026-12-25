@@ -15,9 +15,9 @@ Größe (`line`): Das Schriftfeld zeigt den ganzen Text, ein Rahmen schneidet al
 from PIL import Image
 
 STEP = 79          # nach Geschichte und Ereignissen: Der Vorrat kennt deren Bilder
-STATE = [("kaw:held", 17), ("kaw:leben", 17), ("kaw:gold", 17), ("kaw:panzer", 17), ("kaw:magie", 56), ("kaw:zauber", 18), ("kaw:ritt", 13), ("kaw:evS", 8), ("kaw:evT", 12), ("kaw:dunV", 4), ("kaw:dunU", 6), ("kaw:dunZ", 10), ("kaw:szene", 4)]
+STATE = [("kaw:held", 17), ("kaw:leben", 17), ("kaw:gold", 17), ("kaw:panzer", 17), ("kaw:magie", 56), ("kaw:zauber", 18), ("kaw:ritt", 13), ("kaw:evS", 8), ("kaw:evT", 12), ("kaw:dunV", 4), ("kaw:dunU", 6), ("kaw:dunZ", 10), ("kaw:szene", 4), ("kaw:tor", 2), ("kaw:stein", 5), ("kaw:vorrat", 2)]
 #: Fächer mit eigener Nachricht
-BOXES = ["hudT", "karte", "titel", "toast", "intro", "boden", "gruppe", "hilfe", "kombo", "bald", "spielN"]
+BOXES = ["hudT", "karte", "titel", "toast", "intro", "boden", "gruppe", "hilfe", "kombo", "blick", "bald", "spielN"]
 #: Stellen des Bildpfads vor dem Text einer Meldung (scripts/progress/toast.js)
 ICON = 56
 HEAD = sum(room for _, room in STATE)
@@ -99,9 +99,7 @@ def post() -> dict:
     controls = [{"kaw_post_z@kaw_post.fach": {"$mark": "kaw:z"}}]
     for name, room in STATE:
         first = START[name]
-        if name == "kaw:held":                                                  # liest gleich im Zustand
-            continue
-        whole = START["kaw:held"] < first < START["kaw:evS"] or name == "kaw:szene"        # haben selbst feste Stellen: Die Punkte bleiben stehen
+        whole = first < START["kaw:evS"] or name in ("kaw:szene", "kaw:tor", "kaw:stein", "kaw:vorrat")        # haben selbst feste Stellen: Die Punkte bleiben stehen
         controls.append({f"kaw_post_{name[4:]}": {"type": "panel", "size": [1, 1], "property_bag": {"#roh": "", "#p": ""}, "bindings": [
             read("z", cut(first, first + room), "#p" if whole else "#roh"), *([] if whole else [own("(#roh - '.')", "#p")])]}})
     controls += [{f"kaw_post_{name}@kaw_post.fach": {"$mark": f"kaw:{name}"}} for name in BOXES]
@@ -156,6 +154,26 @@ def fallen() -> dict:
             {"luft2": space(3)}, {"rat": text(2, 1, rows=3)}]}}])
 
 
+def gaze() -> dict:
+    """Was einer gerade ansieht (k10x0450, dahinter drei Zeilen). Erste Ziffer: ein Sternbild im Fernrohr (events/stars.js) – Name, Segen, ein Faden, der sich
+    füllt, Rat. Zweite Ziffer: der Gefährte, dem ein Gefallener zusieht (dungeon/watch.js) – Name, seine zehn Herzen, die Tasten. Die Zahl sagt, was noch fehlt."""
+    kind = lambda first, **more: {"type": "panel", "visible": False, "bindings": [read("blick", some(first, first + 1), "#visible")], **more}  # noqa: E731
+    text = lambda number, scale, **more: line("blick", number, scale, 2, rest(8), **more)  # noqa: E731
+    left_out = lambda texture, size, layer, **more: picture(texture, size, layer, clip_direction="left", clip_pixelperfect=False,  # noqa: E731
+                                                            bindings=[read("blick", f"(.001 * {cut(4, 8)})", "#clip_ratio")], **more)
+    thread = {"type": "panel", "size": ["100%", 5], "controls": [{"faden": {"type": "panel", "visible": False, "size": [92, 5], "bindings": [read("blick", f"(1000 > {cut(4, 8)})", "#visible")], "controls": [
+        {"rahmen": picture("textures/ui/Black", ["100%", "100%"], 1, alpha=0.55)}, {"fuellung": left_out("textures/kaw/gui/szene/weiss", ["100% - 2px", 3], 2, color=[0.82, 0.88, 1])}]}}]}
+    stars = kind(1, size=["100%", "100%c"], **at("top_middle", 0, 22), controls=[{"zeilen": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "controls": [
+        {"name": {"type": "panel", "size": ["100%", 18], "controls": [
+            {"schein": picture("textures/kaw/gui/szene/licht", [300, 86], 1, bilinear=True, alpha=0.4, color=[0.5, 0.58, 0.95])}, {"text": text(0, 1.6)}]}},
+        {"segen": text(1, 0.85)}, {"luft": space(4)}, {"faden": thread}, {"luft2": space(3)}, {"rat": text(2, 0.75)}]}}])
+    hearts = {"type": "panel", "size": ["100%", 13], "controls": [{"leer": picture("textures/kaw/gui/hero/hud/reihe_x", [81, 9], 2)}, {"voll": left_out("textures/kaw/gui/hero/hud/reihe_a", [81, 9], 3)}]}
+    friend = kind(2, size=[230, 46], **at("bottom_middle", 0, -10), controls=[
+        {"grund": picture("textures/kaw/gui/title_band", ["100%", "100%"], 1)},
+        {"zeilen": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "controls": [{"name": text(0, 1, color=GOLD)}, {"luft": space(2)}, {"herzen": hearts}, {"tasten": text(2, 0.75)}]}}])
+    return {"type": "panel", "size": ["100%", "100%"], "layer": 12, "controls": [{"sterne": stars}, {"gefaehrte": friend}]}
+
+
 def intro() -> dict:
     """Das Intro (story/intro): t0 oder t1 – steht der große Name da? –, dahinter eine Zeile Hinweis und darunter, was der Erzähler sagt."""
     bar = lambda high, edge, controls: {"type": "panel", "size": ["100%", high], **at(f"{edge}_middle"), "controls": [  # noqa: E731
@@ -181,10 +199,13 @@ def plate(box: str, scale: float, layer: int, dark=0.4, **more) -> dict:
 def story() -> dict:
     pulse = lambda a, b, then: {"anim_type": "alpha", "easing": "in_out_sine", "from": a, "to": b, "duration": 0.7, "next": f"@kaw_geschichte.{then}"}  # noqa: E731
     combo = label("kombo", scale=1.5, layer=13, size=["100%", "default"], **at("center", 0, 18))
-    edge = shown("boden", layer=-15, controls=[{"bild": picture("textures/kaw/gui/story_downed", ["100%", "100%"], 1, bilinear=True, anims=["@kaw_geschichte.puls_an"])}])
-    parts = {"rand": edge, "karte": chapter(), "titel": headline(), "meldung": message(), "boden": fallen(), "intro": intro(), "kombo": combo,
+    # (eine Bewegung läuft auch auf dem, was niemand sieht: Der pulsende Rand entsteht erst, wenn einer am Boden liegt)
+    edge = {"type": "collection_panel", "size": ["100%", "100%"], "layer": -15, "property_bag": {"#collection_length": 0}, "factory": {"name": "kaw_rand", "control_name": "kaw_geschichte.rand_bild"},
+            "bindings": [filled("boden", "#da"), own("(1 * #da)", "#collection_length")]}
+    parts = {"rand": edge, "karte": chapter(), "titel": headline(), "meldung": message(), "boden": fallen(), "intro": intro(), "kombo": combo, "blick": gaze(),
              "gruppe": plate("gruppe", 0.75, 12, **at("left_middle", 8, "-13%")), "hilfe": plate("hilfe", 1, 13, **at("center", 0, "-10%"))}
-    return {"namespace": "kaw_geschichte", "puls_an": pulse(0.6, 1.0, "puls_ab"), "puls_ab": pulse(1.0, 0.6, "puls_an"), **parts,
+    return {"namespace": "kaw_geschichte", "puls_an": pulse(0.6, 1.0, "puls_ab"), "puls_ab": pulse(1.0, 0.6, "puls_an"),
+            "rand_bild": picture("textures/kaw/gui/story_downed", ["100%", "100%"], 1, bilinear=True, anims=["@kaw_geschichte.puls_an"]), **parts,
             "alles": {"type": "panel", "size": ["100%", "100%"], "controls": [{f"{name}@kaw_geschichte.{name}": {}} for name in parts]}}
 
 
@@ -193,24 +214,31 @@ def veil(box: str, path: str) -> dict:
     return shown(box, layer=-20, controls=[{"bild@kaw_post.bild": {"size": ["100%", "100%"], "layer": 0, "bilinear": True, "$fach": f"kaw_post_{box}", "$path": path}}])
 
 
-def loaded(names: list, layer=-1) -> dict:
-    """Bilder, die gleich gebraucht werden, je einen Punkt groß und so gut wie durchsichtig: So sind sie geladen, wenn es so weit ist (leiste.py: „Kein Bildwechsel“)."""
-    return {"type": "panel", "size": ["100%", "100%"], "layer": layer, "controls": [{f"bild_{i}": picture(name, [1, 1], 0, alpha=0.01, **at("bottom_left", i, 0))} for i, name in enumerate(names)]}
-
-
 def dungeon() -> dict:
     clock = shown("dunU", size=[36, 62], layer=20, **at("right_middle", -4, -8), controls=[
         {"glas@kaw_post.bild": {"size": [26, 46], "layer": 1, **at("top_middle"), "$fach": "kaw_post_dunU", "$path": "textures/kaw/gui/dungeon/uhr_"}},
-        {"zeit": label("dunZ", layer=2, size=["100%", "default"], **at("bottom_middle"))},
-        {"vorrat": loaded([f"textures/kaw/gui/dungeon/uhr_{kind}{n}" for kind in ("sand", "won", "fall") for n in range(9)])}])
+        {"zeit": label("dunZ", layer=2, size=["100%", "default"], **at("bottom_middle"))}])
     return {"namespace": "kaw_dungeon", "schleier": veil("dunV", "textures/kaw/gui/dungeon/grau_"), "uhr": clock}
 
 
-def events(names: list) -> dict:
-    veils = veil("evS", "textures/kaw/gui/veil/")
-    veils["controls"].append({"vorrat": loaded([f"textures/kaw/gui/veil/{name}" for name in names])})      # die Finsternis nimmt in Stufen zu
+def events() -> dict:
     card = shown("evT", layer=30, controls=[{"bild@kaw_post.bild": {"size": [80, 130], "layer": 1, **at("center", 0, -14), "$fach": "kaw_post_evT", "$path": "textures/kaw/gui/tarot/"}}])
-    return {"namespace": "kaw_ereignisse", "schleier": veils, "karte": card}
+    return {"namespace": "kaw_ereignisse", "schleier": veil("evS", "textures/kaw/gui/veil/"), "karte": card}
+
+
+def stock(ctx) -> dict:
+    """Der Vorrat: alle Bilder, deren Namen sich im Spiel ändern oder die plötzlich da sein müssen; dazu das eine, das ein Script ankündigt (`preload` in core/screen.js).
+    Ein Bild wird geladen, wenn es zum ersten Mal gezeichnet wird – die PS5 zeigt es dann 183 ms lang gar nicht –, danach hält sein Steuerelement es fest. Darum steht hier
+    nach dem Aufbau ein paar Sekunden lang jedes als fast durchsichtiger Punkt und verschwindet dann („kaw:vorrat“): Dauernd dazustehen kostete je Bild hundert Zeichenaufträge."""
+    gui = ctx.rp / "textures/kaw/gui"
+    names = [f"hero/{folder}/{f.stem}" for folder in ("hud", "ability") for f in sorted((gui / f"hero/{folder}").glob("*.png")) if not f.stem.endswith("_rest")]
+    names += [f"{folder}/{f.stem}" for folder in ("szene", "veil", "tarot", "dungeon") for f in sorted((gui / folder).glob("*.png")) if folder != "dungeon" or f.stem.startswith(("uhr_", "grau_"))]
+    names += [f"magic/{name}" for name in ("aether_bolt", "earth", "fire", "ice", "lightning", "nature", "water")]
+    names += ["story_band", "story_line", "story_toast", "story_downed", "title_band"]
+    dots = [{f"bild_{i}": picture(f"textures/kaw/gui/{name}", [1, 1], 0, alpha=0.01, **at("bottom_left", i % 200, -(i // 200)))} for i, name in enumerate(names)]
+    return {"namespace": "kaw_vorrat", "alles": {"type": "panel", "size": ["100%", "100%"], "layer": -30, "controls": [
+        {"alle": {"type": "panel", "visible": False, "size": ["100%", "100%"], "bindings": [read("vorrat", some(1, 2), "#visible")], "controls": dots}},
+        {"bald": picture("#texture", [1, 1], 0, visible=False, alpha=0.01, **at("bottom_right"), bindings=[read("bald", "#p", "#texture"), filled("bald")])}]}}
 
 
 def band() -> Image.Image:
@@ -237,10 +265,9 @@ def run(ctx) -> None:
     ctx._make_room(file)
     file.parent.mkdir(parents=True, exist_ok=True)
     band().save(file)
-    veils = sorted(f.stem for f in (ctx.rp / "textures/kaw/gui/veil").glob("*.png") if f.stem != "aus")
     from . import szenen
     szenen.run(ctx)
-    for screen in (post(), story(), dungeon(), events(veils)):
+    for screen in (post(), story(), dungeon(), events(), stock(ctx)):
         ctx.write("rp", f"ui/{screen['namespace']}.json", screen)
 
 
@@ -315,9 +342,7 @@ def check(bp, rp, vanilla=None) -> list[str]:
 
 def walk_through(rp, vanilla) -> list[str]:
     """Der ganze Weg am Bildschirm der PS5 – auch, was auf einer trägen Leitung geschieht: Zwei Nachrichten kommen in aufeinanderfolgenden Bildern an."""
-    from PIL import Image
-
-    from . import schirm
+    from . import jsonui, schirm
     out, one = [], schirm.Screen(rp, vanilla, world={"#survival_horse_hearts": True})
     full = schirm.state("§a3 Punkte frei", held=schirm.hero(70, 654, 3), leben=schirm.hearts(47), gold=schirm.hearts(8, "k"), panzer=schirm.layers(23, "abcd", "23"),
                         magie=schirm.magic(0.6, 0.4, "whirlwind", "§b37§7/60  §e12 s"), evS="rot", dunU="sand5", dunZ="§e4:50")
@@ -332,8 +357,19 @@ def walk_through(rp, vanilla) -> list[str]:
             if got != value and not (isinstance(value, float) and isinstance(got, (int, float)) and abs(got - value) < 1e-6):
                 out.append(f"Bildschirm, {when}: {path} {prop} ist {got!r} statt {value!r}")
 
+    # In Ruhe: Was niemand sieht, darf sich nicht bewegen, und der Vorrat steht nur kurz da (tools/anzeige_kosten.py)
+    one.send(schirm.state(vorrat="v1"))
+    want("beim Laden", seen={"kaw_vorrat/alle": True})
+    one.send(schirm.state())
+    want("in Ruhe", seen={"kaw_vorrat/alle": False})
+    for node in one.root.walk():
+        if "/kaw_" in node.path and not jsonui.seen(node) and (moves := jsonui.endless(node)):
+            out.append(f"Bildschirm, in Ruhe: {node.path} bewegt sich endlos ({', '.join(moves)}), obwohl es niemand sieht: Das kostet jedes Bild. In eine Fabrik damit")
+    one = schirm.Screen(rp, vanilla, world={"#survival_horse_hearts": True})
+
     panels = {f"{keys}links/held": True, f"{keys}links/held/medaille/zwei": True, f"{keys}links/held/medaille/eine": False, f"{keys}links/held/medaille/drei": False, f"{keys}rechts/magie": True, f"{keys}reihen/leben": True, f"{keys}reihen/gold": True, f"{keys}reihen/panzer": True, "middle/heart_rend": False,
-              "middle/armor_rend": False, "kaw_dungeonuhr": True, "kaw_schleier": True, "kaw_dungeonschleier": False, "kaw_tarotkarte": False, "/karte": False, "/meldung": False, "/intro": False}
+              "middle/armor_rend": False, "kaw_dungeonuhr": True, "kaw_schleier": True, "kaw_dungeonschleier": False, "kaw_tarotkarte": False, "/karte": False, "/meldung": False, "/intro": False,
+              "kaw_tiefe/stein": False}
     right = {f"{keys}links/held/medaille/zwei/ziffer_0": ("#texture", "textures/kaw/gui/hero/hud/gross7"), f"{keys}links/held/medaille/zwei/ziffer_1": ("#texture", "textures/kaw/gui/hero/hud/gross0"),
              f"{keys}reihen/leben/unten": ("#texture", "textures/kaw/gui/hero/hud/reihe_b"), f"{keys}reihen/leben/oben": ("#texture", "textures/kaw/gui/hero/hud/reihe_c"),
              f"{keys}reihen/leben/zahl": ("#text", "§l23½"), f"{keys}reihen/leben/oben ": ("#clip_ratio", 0.648), f"{keys}reihen/gold/unten": ("#texture", "textures/kaw/gui/hero/hud/reihe_x"),
@@ -356,6 +392,16 @@ def walk_through(rp, vanilla) -> list[str]:
         one.send(schirm.state(ritt=f"m{flags}x0340n0152"))
         want("auf einem Drachen", seen={f"{keys}ritt/tief": low, f"{keys}ritt/hoch": high, "middle/horse_heart_rend_1": False}, bag={
             f"{keys}ritt/tief/zahl": ("#text", "§r152"), f"{keys}ritt/hoch/leiste/fuellung": ("#clip_ratio", 0.34)})
+    # Szenen und Tore: Fabriken bauen sie auf und wieder ab
+    for scene, gate, right in (("a1b0", "t0", (1, 0, 0)), ("a0b1", "t2", (0, 1, 1)), ("a0b0", "t0", (0, 0, 0))):
+        one.send(schirm.state(szene=scene, tor=gate))
+        got = tuple(len(one.find(path).children) for path in ("kaw_szenen/aufstieg_a", "kaw_szenen/aufstieg_b", "kaw_tiefe/tor_tide_da"))
+        if got != right:
+            out.append(f"Bildschirm: Szene {scene}, Tor {gate} baut {got} statt {right}")
+    one.send(schirm.state(stein="s0600"))
+    want("halb versteinert", seen={"kaw_tiefe/stein": True, "kaw_tiefe/stein/grau": False}, bag={"kaw_tiefe/stein/schicht": ("#size_binding_x", 1.38), "kaw_tiefe/stein/schicht ": ("#alpha", 0.72)})
+    one.send(schirm.state(stein="s1000"))
+    want("ganz versteinert", seen={"kaw_tiefe/stein": True, "kaw_tiefe/stein/grau": True}, bag={"kaw_tiefe/stein/schicht": ("#size_binding_y", 1.0)})
     one.send("kaw:karte")
     one.send("kaw:toast")
     one.send(schirm.state())

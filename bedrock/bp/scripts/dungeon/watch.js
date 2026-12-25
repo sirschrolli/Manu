@@ -1,8 +1,10 @@
 // Zusehen: Wer im Dungeon fällt, während andere darin weiterkämpfen, darf ihnen durch ihre Augen zusehen (Ducken: der Nächste, Springen: heim) – und am
 // Wiederbelebungsschrein zurückgeholt werden, mit allem, was er verlor. Wer gefallen ist, kommt nicht wieder hinein, solange noch andere darin sind.
 import { InputButton, system, world } from "@minecraft/server";
+import { ask } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { confirm } from "../core/menu.js";
+import { gone, mark } from "../core/screen.js";
 import { standNear } from "../core/walk.js";
 import { actionbar, t } from "../core/text.js";
 import { guard, later, report } from "../core/time.js";
@@ -114,13 +116,21 @@ function look(own) {
     if (!own.told) report("Zusehen", error);
     own.told = true;
   }
-  // (wem er zusieht, wie viele Herzen der noch hat, und welche Taste was tut)
-  if (own.turn++ % 10 === 0) actionbar(player, "§7", t("hud.kingdomsatwar.dungeon_watch.watching", target.name), " §c", HEART, ` ${Math.ceil(target.getComponent("minecraft:health").currentValue / 2)}`, " §8· ", t("kaw.dungeon.watch.hint"));
+  if (own.turn++ % 4 === 0) tellWhom(player, target);
+}
+/** Wem er zusieht, wie viele von dessen zehn Herzen noch voll sind, und welche Taste was tut (tools/kaw/anzeigen.py, `gaze`). */
+function tellWhom(player, target) {
+  const { currentValue, effectiveMax } = target.getComponent("minecraft:health"), halves = Math.ceil((20 * currentValue) / Math.max(1, effectiveMax));
+  const whom = t("hud.kingdomsatwar.dungeon_watch.watching", target.name), keys = t("kaw.dungeon.watch.hint");
+  // (jedes halbe Herz ist vier Bildpunkte breit)
+  if (!ask("plain_screen", { player }, false)) mark(player, "kaw:blick", [`k01x${halves >= 20 ? "0000" : gone((4 * halves + 0.5) / 81)}`, "§r", whom, "\n§r\n§7", keys]);
+  else if (watchers.get(player.id)?.turn % 20 < 4) actionbar(player, "§7", whom, " §c", HEART, ` ${Math.ceil(currentValue / 2)}`, " §8· ", keys);
 }
 /** Er sieht nicht mehr zu (und ist noch, wo er ist). */
 function release(player) {
   watchers.delete(player.id);
   if (!player.isValid) return "Survival";
+  mark(player, "kaw:blick");
   let mode = "Survival";
   try {
     ({ mode } = JSON.parse(player.getDynamicProperty(NOTE) ?? "{}"));

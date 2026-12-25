@@ -1,6 +1,9 @@
 """Szenen auf dem Bildschirm: der Aufstieg des Helden (HeroLevelUpOverlay in Java) und das Licht der Unsterblichkeit (ImmortalOverlay). Hinter dem großen Titel
 blitzt es, ein Ring läuft nach außen, Strahlen schimmern, das Abzeichen mit der neuen Stufe springt herein, Funken stieben davon.
 
+Ganz unten (`depth`) liegt, was zwischen Auge und Welt kommt: der Schimmer dessen, der in einem Tor steht (FaePortalOverlay, TideGateOverlay; Schattentor und Risse
+haben hier auch einen), und der Stein, der unter dem Blick des Basilisken vom Rand her wächst (BasiliskClient).
+
 Alles bewegt das Gerät selbst; der Server sagt nur an, dass es losgeht (`scene` in scripts/core/screen.js, Feld „kaw:szene“: a1b0). Eine Bewegung beginnt nur dann
 von vorn, wenn ihr Steuerelement neu entsteht (gemessen, ANI-37) – darum liegt jede Szene in einer Fabrik, und es gibt jede zweimal (a und b): Folgen zwei Aufstiege
 dicht aufeinander, löst die eine die andere ab. Käme die Fabrik auf einem Gerät nicht in Gang, fehlte nur der Schmuck: Der Titel steht für sich."""
@@ -8,12 +11,16 @@ import math
 
 from PIL import Image
 
-from .anzeigen import at, cut, label, own, picture, read
+from .anzeigen import at, cut, label, own, picture, read, some
+from .common import MOD
 
 GUI = "textures/kaw/gui/szene"
 #: Name -> (Farbe des Lichts, Farbe der Strahlen, steigen die Funken auf?)
 SCENES = {"aufstieg": ((255, 224, 150), (255, 206, 104), False), "unsterblich": ((255, 250, 226), (255, 236, 176), True)}
 SPARKS = 14
+#: Tor -> (dunkle Wolken, helle Wolken, Rand, Sekunden bis zur vollen Stärke); dieselbe Reihenfolge wie GATES in scripts/core/screen.js
+GATES = {"fae": ((168, 74, 178), (255, 186, 150), (255, 190, 220), 2.0), "tide": ((12, 66, 112), (64, 190, 178), (10, 60, 110), 1.5), "shadow": ((44, 18, 84), (150, 92, 226), (22, 8, 48), 1.5),
+         "void": ((26, 14, 74), (126, 104, 255), (10, 4, 36), 1.0), "abyss": ((92, 14, 10), (255, 112, 44), (44, 4, 4), 1.0)}
 
 
 # ------------------------------------------------------------------------------------------------------------ Bilder
@@ -27,11 +34,32 @@ def painted(side: int, light) -> Image.Image:
     return image
 
 
+def clouds(seed: int) -> Image.Image:
+    """Weiche Schwaden, weiß mit wechselnder Deckkraft (gestreckt über den ganzen Bildschirm)."""
+    image, waves = Image.new("RGBA", (96, 54)), [(1.3 + (i * 7 + seed * 5) % 4 * 0.8, 0.9 + (i * 5 + seed * 3) % 5 * 0.6, 1.7 * i + 2.3 * seed) for i in range(5)]
+    for x in range(96):
+        for y in range(54):
+            u, v = x / 96 * 2 * math.pi, y / 54 * 2 * math.pi
+            bend = u + 0.7 * math.sin(1.5 * v + seed), v + 0.7 * math.sin(1.2 * u + 2 * seed)
+            deep = sum(math.sin(a * bend[0] * (1 if i % 2 else -1) + b * bend[1] + c) for i, (a, b, c) in enumerate(waves)) / len(waves)
+            image.putpixel((x, y), (255, 255, 255, round(255 * max(0.0, min(1.0, 0.5 + 1.1 * deep)) ** 1.3)))
+    return image
+
+
+def border() -> Image.Image:
+    image = Image.new("RGBA", (64, 36))
+    for x in range(64):
+        for y in range(36):
+            far = math.hypot((x - 31.5) / 34, (y - 17.5) / 19)
+            image.putpixel((x, y), (255, 255, 255, round(255 * max(0.0, min(1.0, (far - 0.35) / 0.8)) ** 1.6)))
+    return image
+
+
 def pictures() -> dict:
     fade = lambda r: max(0.0, 1 - r) ** 1.5  # noqa: E731
     rays = lambda turn, n: lambda r, a: fade(r) * max(0.0, math.cos((a + turn) * n / 2)) ** 9 * (0.55 + 0.45 * math.cos((a + turn) * n)) * min(1.0, r * 5) * 1.9  # noqa: E731
     return {"licht": painted(64, lambda r, a: max(0.0, 1 - r) ** 2), "ring": painted(128, lambda r, a: math.exp(-(((r - 0.88) / 0.035) ** 2)) + 0.35 * math.exp(-(((r - 0.8) / 0.1) ** 2))),
-            "strahlen_a": painted(128, rays(0, 12)), "strahlen_b": painted(128, rays(math.pi / 12, 12)), "funke": painted(12, lambda r, a: max(0.0, 1 - r) ** 1.2 + max(0.0, 1 - 6 * abs(math.sin(a) * math.cos(a)) - 0.2 * r))}
+            "wolken_a": clouds(1), "wolken_b": clouds(4), "rand": border(), "strahlen_a": painted(128, rays(0, 12)), "strahlen_b": painted(128, rays(math.pi / 12, 12)), "funke": painted(12, lambda r, a: max(0.0, 1 - r) ** 1.2 + max(0.0, 1 - 6 * abs(math.sin(a) * math.cos(a)) - 0.2 * r))}
 
 
 # ------------------------------------------------------------------------------------------------------------ Bewegungen
@@ -39,16 +67,49 @@ def move(kind: str, start, end, seconds: float, easing="linear", then=None) -> d
     return {"anim_type": kind, "from": start, "to": end, "duration": seconds, "easing": easing, **({"next": f"@kaw_szenen.{then}"} if then else {})}
 
 
+def tone(color) -> list:
+    return [round(c / 255, 3) for c in color]
+
+
+def chain(name: str, moves: dict):
+    """`anim(was, *schritte)`: eine Kette von Bewegungen, jede ruft die nächste; `around`: Schritt, zu dem die letzte zurückkehrt."""
+    def anim(what: str, *steps, around=None) -> str:
+        for i, step in enumerate(steps):
+            after = i + 1 if i + 1 < len(steps) else around
+            moves[f"{name}_{what}_{i}"] = move(*step, then=None if after is None else f"{name}_{what}_{after}")
+        return f"@kaw_szenen.{name}_{what}_0"
+    return anim
+
+
+def gate(name: str, moves: dict) -> dict:
+    """Wer in einem Tor steht: Schwaden ziehen gegeneinander, vom Rand kommt Farbe, Funken glimmen – immer dichter, bis es ihn hinüberträgt."""
+    dark, light, edge, seconds = GATES[name]
+    anim, parts = chain(name, moves), []
+    for turn, color, much, layer in (("a", dark, 0.66, 1), ("b", light, 0.5, 2)):
+        far = [["-9%", "-6%"], ["9%", "6%"]] if turn == "a" else [["8%", "-7%"], ["-8%", "7%"]]
+        parts.append({f"wolken_{turn}": picture(f"{GUI}/wolken_{turn}", ["122%", "122%"], layer, bilinear=True, color=tone(color), alpha=anim(turn, ("alpha", 0.0, much, seconds, "in_quad")),
+                                                anims=[anim(f"zug_{turn}", ("offset", far[0], far[1], 3.1, "in_out_sine"), ("offset", far[1], far[0], 3.1, "in_out_sine"), around=0)])})
+    parts.append({"rand": picture(f"{GUI}/rand", ["100%", "100%"], 3, bilinear=True, color=tone(edge), alpha=anim("rand", ("alpha", 0.0, 0.85, 0.7 * seconds, "out_quad")))})
+    for i in range(10):
+        wait, size = 0.1 + 0.17 * (i * 3 % 10), 6 + 3 * (i % 3)
+        glow = anim(f"glimmen_{i}", ("alpha", 0.0, 0.0, round(wait, 2)), ("alpha", 0.0, 0.9, 0.3, "out_quad"), ("alpha", 0.9, 0.0, 0.5, "in_quad"), around=1)
+        parts.append({f"funke_{i}": picture(f"{GUI}/funke", [size, size], 4, color=tone([(c + 255) // 2 for c in light]), alpha=glow, **at("center", f"{(i * 37 % 90) - 45}%", f"{(i * 53 % 84) - 42}%"))})
+    return {"type": "panel", "size": ["100%", "100%"], "controls": parts}
+
+
+def stone() -> dict:
+    """Der Stein: EIN Bild, das vom Rand her enger wird (Größe und Deckkraft hängen an der Zahl, `s0450`: so viel Stein, in Tausendsteln); ganz zu Stein liegt Grau über allem."""
+    grow = picture(f"{GUI}/stein", ["100%", "100%"], 1, bilinear=True, alpha="#alpha", property_bag={"#stein": 0, "#fehlt": 1, "#weit": 0, "#blass": 1, "#alpha": 0}, bindings=[
+        read("stein", f"(.001 * {cut(1, 5)})", "#stein"), own("(1 - #stein)", "#fehlt"), own("(.95 * #fehlt)", "#weit"), own("(1 + #weit)", "#size_binding_x"), own("(1 + #weit)", "#size_binding_y"),
+        own("(.7 * #fehlt)", "#blass"), own("(1 - #blass)", "#alpha")])
+    grey = picture(f"{GUI}/weiss", ["100%", "100%"], 2, color=tone((128, 126, 118)), alpha=0.31, visible=False, bindings=[read("stein", f"(999 < {cut(1, 5)})", "#visible")])
+    return {"type": "panel", "visible": False, "size": ["100%", "100%"], "bindings": [read("stein", some(1, 5), "#visible")], "controls": [{"schicht": grow}, {"grau": grey}]}
+
+
 def scene(name: str, moves: dict) -> dict:
     """Baut eine Szene; ihre Bewegungen kommen in `moves`."""
     light, warm, rising = SCENES[name]
-    tone = lambda color: [round(c / 255, 3) for c in color]  # noqa: E731
-
-    def anim(what: str, *steps) -> str:
-        """Eine Kette von Bewegungen; jede ruft die nächste."""
-        for i, step in enumerate(steps):
-            moves[f"{name}_{what}_{i}"] = move(*step, then=f"{name}_{what}_{i + 1}" if i + 1 < len(steps) else None)
-        return f"@kaw_szenen.{name}_{what}_0"
+    anim = chain(name, moves)
 
     big = 1.25 if rising else 1
     parts = [
@@ -78,7 +139,7 @@ def scene(name: str, moves: dict) -> dict:
     pop = anim("abzeichen", ("size", [2, 2], [58, 58], 0.28, "out_quad"), ("size", [58, 58], [44, 44], 0.16, "in_out_sine"), ("size", [44, 44], [48, 48], 0.12, "in_out_sine"))
     parts.append({"abzeichen": {"type": "panel", "size": [48, 48], "layer": 6, "anims": [pop], "controls": [
         {"ring": picture("textures/kaw/gui/hero/hud/medaille", ["100%", "100%"], 0)},
-        {"zahl": label("z", f"('§l§6' + {cut(2, 5)})", 1.5, layer=1, size=[48, 15], **at("center", 0.75, 1.5)) if name == "aufstieg" else
+        {"zahl": label("held", f"('§l§6' + {cut(2, 5)})", 1.5, layer=1, size=[48, 15], **at("center", 0.75, 1.5)) if name == "aufstieg" else
          picture("textures/kaw/gui/hero/hud/reihe_herz", [21, 21], 1, **at("center", 0, 1))}]}})
     return {"type": "panel", "size": ["100%", "100%"], "controls": parts}
 
@@ -93,11 +154,18 @@ def screen() -> dict:
             factories.append({f"{name}_{turn}": {
                 "type": "collection_panel", "size": ["100%", "100%"], "factory": {"name": f"kaw_{name}_{turn}", "control_name": f"kaw_szenen.{name}"},
                 "property_bag": {"#collection_length": 0}, "bindings": [read("szene", cut(first, first + 1), "#n"), own(f"(1 * (#n = {n}))", "#collection_length")]}})
-    return {"namespace": "kaw_szenen", **moves, **scenes, "buehne": {"type": "panel", "size": ["100%", "100%"], "layer": 20, "offset": [0, "-25%"], "controls": factories}}
+    below = [{"stein": stone()}]
+    for n, name in enumerate(GATES, 1):
+        scenes[f"tor_{name}"] = gate(name, moves)
+        below.append({f"tor_{name}_da": {"type": "collection_panel", "size": ["100%", "100%"], "factory": {"name": f"kaw_tor_{name}", "control_name": f"kaw_szenen.tor_{name}"},
+                                         "property_bag": {"#collection_length": 0}, "bindings": [read("tor", cut(1, 2), "#n"), own(f"(1 * (#n = {n}))", "#collection_length")]}})
+    return {"namespace": "kaw_szenen", **moves, **scenes, "buehne": {"type": "panel", "size": ["100%", "100%"], "layer": 20, "offset": [0, "-25%"], "controls": factories},
+            "tiefe": {"type": "panel", "size": ["100%", "100%"], "layer": -22, "controls": below}}
 
 
 def run(ctx) -> None:
-    for name, image in pictures().items():
+    from_java = Image.open(ctx.source(f"assets/{MOD}/textures/misc/stone_gaze.png")).convert("RGBA")
+    for name, image in {**pictures(), "stein": from_java, "weiss": Image.new("RGBA", (4, 4), (255, 255, 255, 255))}.items():
         file = ctx.rp / f"{GUI}/{name}.png"
         ctx._make_room(file)
         file.parent.mkdir(parents=True, exist_ok=True)

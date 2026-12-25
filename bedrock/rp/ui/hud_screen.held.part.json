@@ -207,7 +207,7 @@
   },
   "root_panel": {
     "modifications": [
-      {"array_name": "controls", "operation": "insert_front", "value": [{"kaw_post@kaw_post.post": {}}, {"kaw_vorrat@kaw_held.vorrat": {}}]},
+      {"array_name": "controls", "operation": "insert_front", "value": [{"kaw_post@kaw_post.post": {}}, {"kaw_vorrat@kaw_vorrat.alles": {}}]},
       {
         "array_name": "controls",
         "operation": "insert_back",

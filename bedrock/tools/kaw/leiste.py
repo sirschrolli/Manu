@@ -10,8 +10,8 @@ Zustandsnachricht (scripts/core/screen.js, Bausteine und Rechenregeln in anzeige
     kaw:satz    der eine übersetzte Text ganz hinten: der Hinweis über der Erfahrung
 
 KEIN BILDWECHSEL IM SPIEL. Ein Bild, das die PS5 noch nicht geladen hat, fehlt 183 ms lang ganz (Film vom 24.12., Bild für Bild) – früher gab es je Punktzahl ein
-eigenes, und die Herzen blitzten bei jedem Treffer. Jetzt sind es rund siebzig kleine Bilder, die `stock` beim Aufbau alle lädt; was sich ändert, wird abgeschnitten,
-eingeblendet oder steht als Schrift da.
+eigenes, und die Herzen blitzten bei jedem Treffer. Jetzt sind es rund siebzig kleine Bilder; was sich ändert, wird abgeschnitten, eingeblendet oder steht als Schrift da.
+Geladen werden sie alle beim Aufbau (`stock` in anzeigen.py).
 
 Die Herzen des Spiels treten nur ab, solange in dieser Nachricht wirklich Herzen stehen (hud_screen.held.part.json).
 
@@ -21,7 +21,7 @@ aufwärts der Text der Aktionsleiste (Erzähler, Meldungen)."""
 from PIL import Image, ImageDraw
 
 from .common import MOD
-from .anzeigen import HEAD, at, cut, filled, label, loaded, own, picture, read, rest, some
+from .anzeigen import HEAD, at, cut, label, own, picture, read, rest, some
 
 POST = "textures/kaw/gui/hero"
 #: Breite der beiden Tafeln, Höhe wie die Schnellleiste
@@ -144,10 +144,10 @@ def medal() -> dict:
         for i in range(count):
             x, y = middle - whole / 2 + i * (wide + 1) - 1, middle + 1 - high / 2 - 1
             places.append({f"ziffer_{i}": picture("#texture", [(wide + 2) / 2, (high + 2) / 2], 2, **at("top_left", x / 2, y / 2), bindings=[
-                read("z", f"('{POST}/hud/{size}' + {cut(5 - count + i, 6 - count + i)})", "#texture")])})
-        return {"type": "panel", "visible": False, "size": [MEDAL, MEDAL], "controls": places, "bindings": [read("z", cut(1, 2), "#n"), own(f"(#n = {count})", "#visible")]}
+                read("held", f"('{POST}/hud/{size}' + {cut(5 - count + i, 6 - count + i)})", "#texture")])})
+        return {"type": "panel", "visible": False, "size": [MEDAL, MEDAL], "controls": places, "bindings": [read("held", cut(1, 2), "#n"), own(f"(#n = {count})", "#visible")]}
     wide, high = len(THOUSAND[0]), len(THOUSAND)
-    thousand = {"type": "panel", "visible": False, "size": [MEDAL, MEDAL], "bindings": [read("z", cut(1, 2), "#n"), own("(#n = 4)", "#visible")], "controls": [
+    thousand = {"type": "panel", "visible": False, "size": [MEDAL, MEDAL], "bindings": [read("held", cut(1, 2), "#n"), own("(#n = 4)", "#visible")], "controls": [
         {"tausend": picture(f"{POST}/hud/tausend", [(wide + 2) / 2, (high + 2) / 2], 2, **at("top_left", (MEDAL - wide / 2 - 1) / 2, (MEDAL - high / 2) / 2))}]}
     return {"type": "panel", "size": [MEDAL, MEDAL], "layer": 3, "controls": [
         {"ring": picture(f"{POST}/hud/medaille", ["100%", "100%"], 1)},
@@ -158,30 +158,42 @@ def left() -> dict:
     """Medaille, Hinweis, darunter die Erfahrung – und wer schon einmal starb, sieht daneben den Schädel mit der Zahl; die Leiste macht ihm Platz. Ein Vampir steigt
     nicht auf, er lebt vom Blut: statt der Medaille die Fledermaus, statt der Erfahrung zwanzig Tropfen (events/vampire/hud.js)."""
     flat = lambda wide, *all, **more: {"type": "panel", "size": [wide, 8], "controls": list(all), **more}  # noqa: E731
-    kind = lambda n, one: {**one, "visible": False, "bindings": [*one.get("bindings", []), read("z", cut(6, 7), "#n"), own(f"(#n = {n})", "#visible")]}  # noqa: E731
-    dead = {"type": "stack_panel", "orientation": "horizontal", "visible": False, "size": ["100%c", 8], "bindings": [read("z", some(13, 17), "#visible")], "controls": [
+    kind = lambda n, one: {**one, "visible": False, "bindings": [*one.get("bindings", []), read("held", cut(6, 7), "#n"), own(f"(#n = {n})", "#visible")]}  # noqa: E731
+    dead = {"type": "stack_panel", "orientation": "horizontal", "visible": False, "size": ["100%c", 8], "bindings": [read("held", some(13, 17), "#visible")], "controls": [
         {"kopf": flat(11, {"bild": kind(1, picture(f"{POST}/hud/kopf", [7, 7], 1, **at("left_middle", 3, 0)))}, {"tropfen": kind(2, picture(f"{POST}/hud/tropfen", [5, 7], 1, **at("left_middle", 4, 0)))})},
-        {"zahl": flat("100%cm", {"wert": {**words("z", f"('§7' + {cut(13, 17)})", 1, ["default", "default"]), **at("top_left", 0, 0.4)}})}]}
-    return {"type": "panel", "visible": False, "size": ["100%", HIGH], "max_size": [WIDE, HIGH], "bindings": [read("z", some(6, 7), "#visible")], "controls": [
+        {"zahl": flat("100%cm", {"wert": {**words("held", f"('§7' + {cut(13, 17)})", 1, ["default", "default"]), **at("top_left", 0, 0.4)}})}]}
+    return {"type": "panel", "visible": False, "size": ["100%", HIGH], "max_size": [WIDE, HIGH], "bindings": [read("held", some(6, 7), "#visible")], "controls": [
         {"grund": picture(f"{POST}/hud/plate", ["100%", "100%"], 1)},
         {"medaille": kind(1, {**medal(), **at("top_left", 2, 2)})},
         {"wappen": kind(2, picture(f"{POST}/hud/vampir", [MEDAL, MEDAL], 3, **at("top_left", 2, 2)))},
         {"satz": words("z", rest(HEAD), 3, ["100% - 26px", 8], **at("top_left", 23, 3.4))},
         {"fuss": {"type": "stack_panel", "orientation": "horizontal", "size": ["100% - 26px", 8], "layer": 2, **at("top_left", 22, 12), "controls": [
-            {"feld": flat("fill", {"leiste": kind(1, gauge("z", "erfahrung", 8, 12, size=["100%", 6], layer=0, **at("center")))},
-                          {"blut": kind(2, gauge("z", "blut", 8, 12, ("100%", "100%"), size=["100%", 7], layer=0, **at("center")))})}, {"tode": dead}]}}]}
+            {"feld": flat("fill", {"leiste": kind(1, gauge("held", "erfahrung", 8, 12, size=["100%", 6], layer=0, **at("center")))},
+                          {"blut": kind(2, gauge("held", "blut", 8, 12, ("100%", "100%"), size=["100%", 7], layer=0, **at("center")))})}, {"tode": dead}]}}]}
+
+
+def ready() -> dict:
+    """Es ist wieder so weit: Die Fassung blitzt auf (AbilityHud in Java). Entsteht, wenn der Schatten abgelaufen ist, und verglüht von selbst."""
+    move = lambda kind, start, end, seconds: {"anim_type": kind, "easing": "out_quad", "from": start, "to": end, "duration": seconds}  # noqa: E731
+    return {"blitz_licht": move("alpha", 1.0, 0.0, 1.1), "blitz_ring": move("alpha", 0.9, 0.0, 0.7), "blitz_weit": move("size", [12, 12], [46, 46], 0.7), "bereit": {"type": "panel", "size": [18, 18], "controls": [
+        {"licht": picture("textures/kaw/gui/szene/licht", [40, 40], 0, bilinear=True, color=[1, 0.86, 0.47], alpha="@kaw_held.blitz_licht")},
+        {"ring": picture("textures/kaw/gui/szene/ring", [12, 12], 1, bilinear=True, color=[1, 0.93, 0.7], alpha="@kaw_held.blitz_ring", anims=["@kaw_held.blitz_weit"])}]}}
 
 
 def right() -> dict:
     """Mana, daneben in goldener Fassung der gewählte Zauber (solange er einen Stab hält) und die Fähigkeit; was ruht, liegt im Schatten, der nach unten abläuft."""
-    def framed(box: str, name: tuple, path: str, first: int, last: int, extra=()) -> dict:
-        return {"type": "panel", "size": [20, 18], "controls": [
+    def framed(box: str, name: tuple, path: str, first: int, last: int) -> dict:
+        parts = [
             {"rahmen": picture(f"{POST}/hud/frame", [18, 18], 0, **at("top_left", 2, 0))},
             {"bild": picture("#texture", [16, 16], 1, **at("top_left", 3, 1), bindings=[read(box, cut(*name), "#name"), own(f"('{path}/' + (#name - '.'))", "#texture")])},
             {"schatten": picture(f"{POST}/hud/schatten", [16, 16], 2, **at("top_left", 3, 1), clip_direction="down", clip_pixelperfect=False, bindings=[
-                read(box, f"(.001 * {cut(first, last)})", "#clip_ratio")])}, *extra]}
+                read(box, f"(.001 * {cut(first, last)})", "#clip_ratio")])}]
+        if box == "magie":                                          # (beim Zauber wäre das nach jedem Wurf)
+            parts.append({"blitz": {"type": "collection_panel", "size": [18, 18], "layer": 3, **at("top_left", 2, 0), "property_bag": {"#collection_length": 0}, "factory": {
+                "name": "kaw_kunst_bereit", "control_name": "kaw_held.bereit"}, "bindings": [read(box, f"(999 < {cut(first, last)})", "#da"), own("(1 * #da)", "#collection_length")]}})
+        return {"type": "panel", "size": [20, 18], "controls": parts}
     spells = "textures/kaw/gui/magic"
-    spell = framed("zauber", (7, 18), spells, 3, 7, [{"vorrat": loaded([f"{spells}/{name}" for name in ("aether_bolt", "earth", "fire", "ice", "lightning", "nature", "water")])}])
+    spell = framed("zauber", (7, 18), spells, 3, 7)
     return {"type": "panel", "visible": False, "size": ["100%", HIGH], "max_size": [WIDE, HIGH], "bindings": [read("magie", some(1, 2), "#visible")], "controls": [
         {"grund": picture(f"{POST}/hud/plate", ["100%", "100%"], 1)},
         {"zeile": {"type": "stack_panel", "orientation": "horizontal", "size": ["100% - 5px", 18], "layer": 2, **at("top_left", 3, 2), "controls": [
@@ -232,16 +244,6 @@ def layouts() -> dict:
     return {"tastatur": keys, "tippen": touch, "handy": phone}
 
 
-def stock(ctx) -> dict:
-    """Der Vorrat: alle Bilder der Anzeigen von Anfang an; dazu das eine, das ein Script ankündigt (`preload` in core/screen.js)."""
-    mine = sorted(f.relative_to(ctx.rp).with_suffix("").as_posix() for folder in ("hud", "ability") for f in (ctx.rp / POST / folder).glob("*.png") if not f.stem.endswith("_rest"))
-    more = [f"textures/kaw/gui/{name}" for name in ("story_band", "story_line", "story_toast", "story_downed", "title_band")]
-    more += [f"textures/kaw/gui/szene/{name}" for name in ("licht", "ring", "strahlen_a", "strahlen_b", "funke")]
-    out = loaded(mine + more, -30)
-    out["controls"].append({"bald": picture("#texture", [1, 1], 0, visible=False, alpha=0.01, **at("bottom_right"), bindings=[read("bald", "#p", "#texture"), filled("bald")])})
-    return out
-
-
 def run(ctx) -> None:
     def save(name: str, image: Image.Image) -> None:
         file = ctx.rp / POST / f"hud/{name}.png"
@@ -261,6 +263,4 @@ def run(ctx) -> None:
     for size, shapes in (("gross", BIG), ("mittel", MIDDLE)):
         for name, rows in shapes.items():
             save(f"{size}{name}", digit(rows.split()))
-    pictures = stock(ctx)
-    ctx.write("rp", "ui/kaw_held.json", {"namespace": "kaw_held", "vorrat": pictures, "held": left(), "magie": right(), "zeilen": lines(), **layouts()})
-    ctx.report(f"Heldenleiste: {len(pictures['controls'])} Bilder im Vorrat")
+    ctx.write("rp", "ui/kaw_held.json", {"namespace": "kaw_held", "held": left(), "magie": right(), "zeilen": lines(), **ready(), **layouts()})

@@ -3,9 +3,11 @@
 // schaut, hat es gefunden; das erste jeder Nacht segnet ihn bis zum Morgen.
 import { world } from "@minecraft/server";
 import { CONSTELLATIONS, REACH } from "../data/events.js";
+import { ask } from "../core/bus.js";
 import { apply } from "../core/effects.js";
 import { sound } from "../core/fx.js";
 import { list } from "../core/menu.js";
+import { gone, mark } from "../core/screen.js";
 import { playerBook } from "../core/store.js";
 import { actionbar, join, lines, t } from "../core/text.js";
 import { every, guard, soon } from "../core/time.js";
@@ -13,7 +15,7 @@ import { DAY, day, JavaRandom, mixedSeed, seed, sunAngle, time } from "./clock.j
 import { feat } from "./frame.js";
 import { underSky } from "./land.js";
 import { FAR, onSky } from "./sky.js";
-import { bar, effectName, rgb, tint } from "./words.js";
+import { effectName, rgb, tint } from "./words.js";
 import { raining } from "./weather.js";
 
 const NIGHTS = CONSTELLATIONS.length, PAIRS = 5, WATCH = 40, AIM = Math.cos(7 * Math.PI / 180);
@@ -83,7 +85,7 @@ const watching = new Map();
 world.afterEvents.itemStartUse.subscribe(({ itemStack, source }) => {
   if (itemStack?.typeId === "minecraft:spyglass") watching.set(source.id, { index: undefined, ticks: 0, up: 0 });
 });
-const lower = ({ source }) => watching.delete(source.id);
+const lower = ({ source }) => void (watching.delete(source.id) && source.isValid && mark(source, "kaw:blick"));
 world.afterEvents.itemStopUse.subscribe(lower);
 world.afterEvents.itemReleaseUse.subscribe(lower);
 world.afterEvents.playerLeave.subscribe(({ playerId }) => watching.delete(playerId));
@@ -110,19 +112,26 @@ every(STEP, () => {
     watch.up = clear && view.y > 0.2 ? watch.up + STEP : 0;
     if (aimed === undefined) {
       // eine Nacht ohne Sternbild: nach einer Weile ein leiser Hinweis
-      if (watch.up > 50 && !tonight().length) actionbar(player, "§9", t("gui.kingdomsatwar.constellation.empty"), "\n§7", t("gui.kingdomsatwar.constellation.empty_hint"));
+      const nothing = watch.up > 50 && !tonight().length;
+      see(player, 0, nothing ? ["§9", t("gui.kingdomsatwar.constellation.empty"), "\n§7", t("gui.kingdomsatwar.constellation.empty_hint"), "\n§r"] : undefined);
       continue;
     }
     if (watch.ticks === WATCH) find(player, aimed);
-    else if (watch.ticks < WATCH) show(player, aimed, watch.ticks / WATCH);
+    show(player, aimed, Math.min(1, watch.ticks / WATCH));
   }
 }, "Fernrohr");
+
+/** Oben im Bild: drei Zeilen, dazwischen der Faden (tools/kaw/anzeigen.py, `gaze`); wer unsere Anzeigen nicht hat, liest es über der Schnellleiste. */
+function see(player, share, words) {
+  if (!ask("plain_screen", { player }, false)) mark(player, "kaw:blick", words ? [`k10x${gone(share)}`, ...words] : "");
+  else if (words) actionbar(player, ...words);
+}
 
 function show(player, index, share) {
   const { id, color, blessing } = CONSTELLATIONS[index], own = book.of(player), code = tint(color), known = own.found.includes(id);
   const hint = own.night === day() ? (own.blessing === id ? "tonight" : "blessed") : known ? "known" : "watch";
-  actionbar(player, code, known ? "✦ " : "", t(`constellation.kingdomsatwar.${id}`), known ? " ✦" : "", "\n§7", t("gui.kingdomsatwar.constellation.blessing", effectName(blessing)),
-    `\n${bar(share, code)}`, "\n§8", t(`gui.kingdomsatwar.constellation.${hint}`));
+  see(player, share, [code, known ? "✦ " : "", t(`constellation.kingdomsatwar.${id}`), known ? " ✦" : "", "\n§7", t("gui.kingdomsatwar.constellation.blessing", effectName(blessing)),
+    ...(share < 1 ? ["\n§7", t(`gui.kingdomsatwar.constellation.${hint}`)] : ["\n§r"])]);
 }
 
 /** Gefunden: Es kommt auf die Sternkarte, und das erste dieser Nacht segnet bis zum Morgen. Wahr, wenn es ihn gesegnet hat. */

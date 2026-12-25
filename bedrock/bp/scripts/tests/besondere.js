@@ -5,6 +5,7 @@ import { isTame, owns } from "../companions/bond.js";
 import { mountOf, mountUp } from "../companions/ride.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { level } from "../core/effects.js";
+import { marked } from "../core/screen.js";
 import { fightOf } from "../mobs/fight.js";
 import { stoneOf } from "../mobs/stone.js";
 import { dealing, might } from "../mobs/strike.js";
@@ -160,7 +161,7 @@ probe("Künste der besonderen Wesen", async ({ ok, player, dimension, at, wait }
   for (const line of lines) console.warn(`[KAW] WESEN ${line}`);
 }, { seconds: 170 });
 
-probe("Eigenheiten der besonderen Wesen", async ({ ok, player, dimension, at, wait }) => {
+probe("Eigenheiten der besonderen Wesen", async ({ ok, equal, player, dimension, at, wait }) => {
   const time = world.getTimeOfDay(), spot = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
   world.setTimeOfDay(18000);
   const { me, act } = await player({ at: spot }), life = me.getComponent("minecraft:health"), gear = me.getComponent("minecraft:equippable");
@@ -184,9 +185,12 @@ probe("Eigenheiten der besonderen Wesen", async ({ ok, player, dimension, at, wa
   fight.start(fight.beast.arts.stare, me);
   await until(() => stoneOf(me) >= 50, 60);
   ok(level(me, "petrifying") >= 1, `Versteinerung: Stein ${stoneOf(me)}, Stufe ${level(me, "petrifying")}`);
+  ok(/^s0[4-9]/.test(marked(me, "kaw:stein")), `der Stein wächst vor seinen Augen: ${marked(me, "kaw:stein")}`);
   ok(await until(() => level(me, "petrified") > 0, 80), `ganz zu Stein: ${stoneOf(me)}`);
+  equal(marked(me, "kaw:stein"), "s1000", "ganz zu Stein: der Schleier");
   fight.stop(true);
   ok(await until(() => !level(me, "petrified"), 80), "der Stein löst sich");
+  ok(await until(() => marked(me, "kaw:stein") !== "s1000", 20), `auch vor den Augen: ${marked(me, "kaw:stein")}`);
   gear.setEquipment("Offhand", new ItemStack("minecraft:shield"));
   me.teleport(spot, { facingLocation: { ...mob.location, y: mob.location.y + 1.2 } });
   await act("sneak", true);
@@ -196,6 +200,7 @@ probe("Eigenheiten der besonderen Wesen", async ({ ok, player, dimension, at, wa
   await act("sneak", false);
   gear.setEquipment("Offhand", undefined);
   mob.remove();
+  ok(await until(() => marked(me, "kaw:stein") === undefined, 400), `ohne seinen Blick bröckelt auch der Rest: ${marked(me, "kaw:stein")}`);
 
   // --- Panzer und Schilde: Treffer während der Kunst
   mob = summon("frost_tortoise", 2.4);

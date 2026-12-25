@@ -3,6 +3,7 @@
 import { ItemStack } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { ask } from "../core/bus.js";
+import { marked } from "../core/screen.js";
 import { seal } from "../story/state.js";
 import { isFirm } from "../world/ground.js";
 import { withLoaded } from "../world/load.js";
@@ -17,10 +18,12 @@ async function traveller({ ok, equal, player, dimension, wait }) {
   const enter = async (place, to, name, seconds = 60) => {
     const from = Date.now();
     me.teleport({ x: place.x + 0.5, y: place.y, z: place.z + 0.5 });
-    for (let i = 0; i < seconds * 4 && me.dimension.id !== to; i++) await wait(5);
+    let light;
+    for (let i = 0; i < seconds * 20 && me.dimension.id !== to; i++) light ??= marked(me, "kaw:tor"), await wait(1);
     if (!equal(me.dimension.id, to, `${name}: andere Welt`)) return false;
     console.warn(`[KAW] ${name}: nach ${Date.now() - from} ms in ${to} bei ${here()}`);
     await wait(20);
+    ok(light && marked(me, "kaw:tor") === undefined, `${name}: Schimmer vor den Augen ${light}, danach ${marked(me, "kaw:tor")}`);
     ok(isFirm(block(-0.5)), `${name}: steht auf ${block(-0.5)?.typeId}`);
     ok(block(0.1) && !isFirm(block(0.1)), `${name}: steckt in ${block(0.1)?.typeId}`);
     await wait(30);

@@ -1,6 +1,6 @@
 // Der Bote zum Bildschirm (core/screen.js): alles in einer Nachricht, nie zwei auf einmal, Verlorenes kommt wieder, Leeres dreimal, der Untertitel reist mit.
 import { ScreenDisplay, system } from "@minecraft/server";
-import { STATE, ZERO, carry, digits, gone, mark, marked, nudge, odd, only, pending, refresh } from "../core/screen.js";
+import { STATE, ZERO, carry, digits, gone, mark, marked, nudge, odd, only, pending, refresh, scene } from "../core/screen.js";
 import { join, title } from "../core/text.js";
 import { probe } from "./lib/probe.js";
 
@@ -71,6 +71,25 @@ probe("Anzeige: Bote", async ({ ok, equal, player, wait }) => {
   ok(["karte", "toast", "gruppe", "hilfe", "boden"].every(name => many.filter(({ text }) => text.startsWith(`kaw:${name}`)).length >= 2), "alles kam an und nach dem Fenster noch einmal");
   for (const name of ["karte", "toast", "gruppe", "hilfe", "boden"]) mark(me, `kaw:${name}`, "");
 
+  // Der Vorrat an Bildern: nicht nach einem Fenster; nach einem Neuaufbau kurz, dann verschwindet er (jeder Punkt kostete sonst jedes Bild)
+  refresh(me, 60);
+  equal(marked(me, "kaw:vorrat"), undefined, "Vorrat nach einem Fenster");
+  refresh(me);
+  equal(marked(me, "kaw:vorrat"), "v1", "Vorrat beim Laden");
+  await wait(112);
+  equal(marked(me, "kaw:vorrat"), undefined, "danach ohne Vorrat");
+
+  // Szenen: Die nächste löst die vorige ab (die andere Fabrik) und geht von selbst wieder
+  scene(me, "aufstieg", 20);
+  const first_scene = marked(me, "kaw:szene");
+  await wait(12);
+  scene(me, "unsterblich", 40);
+  const second = marked(me, "kaw:szene");
+  await wait(16);
+  equal([[first_scene, second].sort().join(" ").replace("a0b1 a2b0", "a0b2 a1b0"), marked(me, "kaw:szene")], ["a0b2 a1b0", second], "Aufstieg, dann Unsterblichkeit");
+  await wait(30);
+  equal(marked(me, "kaw:szene"), undefined, "danach ist die Bühne leer");
+
   // Der Untertitel: reist mit allem mit; ändert nur er sich, geht der Zustand mit ihm hinaus
   await wait(120);
   const under = await listen(async () => {
@@ -109,4 +128,4 @@ probe("Anzeige: Bote", async ({ ok, equal, player, wait }) => {
   ok(!JSON.stringify(marked(me, "kaw:titel") ?? "").includes("Oben"), "sie geht von selbst");          // (ein Reich, das er gerade entdeckt, darf dort stehen)
   ok(big.every(({ text }) => text.startsWith("kaw:")), "kein echter Titel dazwischen");
   ok(Object.entries(ZERO).every(([name, nothing]) => nothing.length <= STATE.get(name)) && pending(me) < 4, "Ruhe");
-});
+}, { seconds: 90 });

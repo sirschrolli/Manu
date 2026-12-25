@@ -734,6 +734,25 @@ EASE = {"linear": lambda t: t, "spring": lambda t: (math.sin(math.pi * t * (2.5 
         **{f"out_{k}": (lambda f: lambda t: 1 - f(1 - t))(f) for k, f in _IN.items()}, **{f"in_out_{k}": _both(f) for k, f in _IN.items()}}
 
 
+def endless(node: Node) -> list:
+    """Die Arten der Bewegungen, die auf diesem Teil nie zu Ende gehen. Sie laufen auch, wenn es niemand sieht, und eine von `size` oder `offset` lässt das Gerät jedes Bild
+    alle Plätze neu berechnen (NB-604, NB-605): Was nur manchmal da ist, gehört in eine Fabrik."""
+    out = []
+    for ref in [*(node.get("anims") or []), *(node.get(key) for key in ("alpha", "offset", "size", "uv", "color", "clip_ratio"))]:
+        ref, met = value(ref, node.env), []
+        while isinstance(ref, str) and ref.startswith("@") and ref not in met:
+            met.append(ref)
+            try:
+                move, _ = node.screens.find(ref[1:], node.space)
+            except KeyError:
+                break
+            ref = value(move.get("next"), node.env)
+            if move["anim_type"] == "flip_book" and value(move.get("looping", True), node.env) or ref in met:
+                out.append(move["anim_type"])
+                break
+    return out
+
+
 def moving(node: Node, ref: str, t: float, sheet=None) -> tuple:
     """(Bewegung, Wert) einer Kette von Bewegungen nach `t` Sekunden. Eine Bilderfolge gibt (Anfang, Breite) in ihrem Bild (`sheet`: dessen Breite)."""
     for _ in range(5000):
@@ -809,6 +828,10 @@ def _size(node: Node, pw: float, ph: float, words, room=(None, None)) -> tuple:
     kind, spec, whole = node.get("type"), node.now("size", ["default", "default"]), (pw, ph)
     if not isinstance(spec, list):
         spec = ["default", "default"]
+    tied = [node.bag.get(f"#size_binding_{axis}") for axis in "xy"]
+    if any(isinstance(v, (int, float)) for v in tied):                             # gebundene Größe: ein Vielfaches des Elternteils; sonst bleibt vom Angegebenen das erste Glied (LAY-10, LAY-11)
+        first = lambda raw: raw if not isinstance(raw, str) or raw in ("default", "fill") else TERM.search(raw).group().strip()  # noqa: E731
+        spec = [f"{100 * v}%" if isinstance(v, (int, float)) else first(raw) for v, raw in zip(tied, spec)]
     flat = node.get("orientation", "vertical") == "horizontal"
     natural = "text" if kind == "label" else "stack" if kind == "stack_panel" else "parent"
     out, bounds = [None, None], [(node.get(k) or ["default", "default"]) for k in ("min_size", "max_size")]

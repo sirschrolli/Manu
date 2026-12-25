@@ -2,6 +2,7 @@
 // Manuel vor dem Schlund.
 import { BlockPermutation, ItemStack, system } from "@minecraft/server";
 import { ask } from "../core/bus.js";
+import { marked as shown } from "../core/screen.js";
 import { stat } from "../core/stats.js";
 import { visitOf } from "../dungeon/banes.js";
 import { homecoming } from "../dungeon/curses/group.js";
@@ -136,10 +137,12 @@ probe("Dungeon zu zweit", async ({ ok, equal, player, wait, dimension: over, at:
     await actA("respawn");
     if (ok(await until(() => watching(a), 200), `A sieht nicht zu: ${a.dimension.id}, ${life(a).currentValue}`)) {
       equal(a.getGameMode(), "Spectator", "Zuschauer");
+      ok(await until(() => shown(a, "kaw:blick")?.[0] === "k01x0000", 20), `seine Tafel: ${JSON.stringify(shown(a, "kaw:blick"))}`);
       const spot = { x: Math.floor(here.x) + 2, y: Math.floor(here.y), z: Math.floor(here.z) };
       dimension.setBlockPermutation(spot, BlockPermutation.resolve(`${OWN}revive_shrine`, { "kaw:lit": true, "minecraft:cardinal_direction": "south" }));
       equal(tap(b, dimension.getBlock(spot)), 1, "Schrein");
       await wait(10);
+      equal(shown(a, "kaw:blick"), undefined, "die Tafel ist weg");
       equal([watching(a), a.getGameMode(), dungeon.contains(a), bag(a).getItem(10)?.amount, marked(bag(a).getItem(10)), bag(a).getItem(11)?.amount], [false, "Survival", true, 5, true, 10], "am Schrein zurück");
       ok(life(a).currentValue > 5 && life(a).currentValue < 15, `halbes Leben: ${life(a).currentValue}`);
       equal(tap(b, dimension.getBlock(spot)), 0, "Der Schrein ist erloschen");

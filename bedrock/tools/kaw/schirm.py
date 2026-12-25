@@ -13,7 +13,7 @@ from PIL import Image
 from . import jsonui
 from .anzeigen import STATE
 
-ZERO = {"kaw:held": "l1000a0x1000t0000", "kaw:leben": "r0xx1000", "kaw:gold": "r0xx1000", "kaw:panzer": "r0xx1000", "kaw:magie": "a0x1000s0000mana", "kaw:zauber": "z0s1000fire", "kaw:ritt": "m00x1000n0000", "kaw:szene": "a0b0"}
+ZERO = {"kaw:held": "l1000a0x1000t0000", "kaw:leben": "r0xx1000", "kaw:gold": "r0xx1000", "kaw:panzer": "r0xx1000", "kaw:magie": "a0x1000s0000mana", "kaw:zauber": "z0s1000fire", "kaw:ritt": "m00x1000n0000", "kaw:szene": "a0b0", "kaw:tor": "t0", "kaw:stein": "s0000", "kaw:vorrat": "v0"}
 
 
 def state(satz: str = "", **parts) -> str:

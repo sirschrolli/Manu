@@ -1,5 +1,5 @@
 // Gegenprobe zu den Monstern (docs/abdeckung/gegenprobe_be_kampf.md): was beim Vergleich mit der Java-Mod, Satz für Satz, gefehlt hatte.
-import { veilOf } from "../events/veil.js";
+import { marked } from "../core/screen.js";
 import { leaderOf, rideOut } from "../mobs/beasts/centaur.js";
 import { isFound } from "../mobs/beasts/fae.js";
 import { fightOf } from "../mobs/fight.js";
@@ -131,6 +131,6 @@ probe("Gegenprobe Kampf", async ({ ok, equal, player, dimension, at, wait }) => 
   me.setGameMode("Survival");
   petrify(me);
   await wait(2);
-  equal(veilOf(me), "stein4", "ganz versteinert: Die Kruste deckt fast alles zu");
-  ok(await until(() => veilOf(me) === "", 80), "danach ist der Blick wieder frei");
+  equal(marked(me, "kaw:stein"), "s1000", "ganz versteinert: Die Kruste deckt fast alles zu");
+  ok(await until(() => marked(me, "kaw:stein") === undefined, 120), "danach ist der Blick wieder frei");
 }, { seconds: 150 });

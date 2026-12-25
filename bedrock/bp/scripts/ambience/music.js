@@ -28,7 +28,7 @@ const FRESH = 12000;
 const states = new Map();
 const state = player => {
   let found = states.get(player.id);
-  if (!found) states.set(player.id, (found = { world: undefined, next: 0, until: 0, piece: "", heard: {}, fight: undefined, battle: "", won: false, extra: undefined }));
+  if (!found) states.set(player.id, (found = { world: undefined, next: 0, until: 0, late: 0, piece: "", heard: {}, fight: undefined, battle: "", won: false, extra: undefined }));
   return found;
 };
 const between = ([low, high]) => low + Math.floor(Math.random() * (high - low));
@@ -61,11 +61,12 @@ function gap(theme) {
   return ticks;
 }
 
-/** Beendet ein laufendes Stück der Welt; der Siegesklang darf ausklingen. */
+/** Beendet ein laufendes Stück der Welt (oder eines, das noch auf seinen Einsatz wartet); der Siegesklang darf ausklingen. */
 function silence(player, s, now) {
   if (s.piece === VICTORY && now < s.until) return;
-  if (s.piece && now < s.until) player.stopMusic();
+  if ((s.piece && now < s.until) || now < s.late) player.stopMusic();
   s.piece = "";
+  s.late = 0;
   s.until = now;
 }
 
@@ -90,6 +91,7 @@ function worlds(player, s, now) {
   }
   s.piece = theme.night && night() ? theme.night : theme.day;
   s.until = s.heard[id] = now + length(s.piece);
+  s.late = s.until + FOREIGN;                                        // es beginnt erst, wenn das laufende Stück des Spiels zu Ende ist
   start(player, s.piece, { fade: 2, gentle: true });
 }
 
@@ -107,8 +109,10 @@ function battle(player, s, now) {
   const own = setting(player, "battle"), piece = own && s.fight ? s.fight.pieces[s.fight.stage - 1] : "";
   if (piece !== s.battle) {
     if (piece) {
-      start(player, piece, { fade: s.battle ? 1.5 : 1, loop: true });
+      // (so lange verklingt das alte, dann erst beginnt das neue – gemessen im Film: Mit 1,5 s war es mitten im Kampf zwei Sekunden still)
+      start(player, piece, { fade: s.battle ? 0.3 : 0.6, loop: true });
       s.piece = "";
+      s.late = 0;
     } else if (own && s.won) {
       s.piece = VICTORY;
       s.until = now + length(s.piece);

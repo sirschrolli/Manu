@@ -31,6 +31,9 @@ unten). Vor jeder Auslieferung `tools/ausliefern.sh`, danach `tools/ids.py ORDNE
 | `tools/pruefe_rezepte.py` | Jedes Rezept (Werkbank, Öfen, Braustand, Küche, Brauerei, Schmiede, Glas): Gibt es alle Zutaten und das Ergebnis, und kommt man an sie heran? |
 | `tools/schnur_schau.py` | Zeichnet die Angelschnur mit den ausgelieferten Formeln nach (Ich-Sicht, F5, Mitspieler) und misst, wie weit sie neben der Rutenspitze endet; `--pruefen` meldet Fehler. |
 | `tools/kaw/jsonui.py` | EIN Rechenmodell für alle Fenster und Anzeigen: rechnet und malt JSON-UI wie das Gerät (gemessene Regeln, geeicht am ersten Foto; der Kopf der Datei nennt sie). Prüfung (`check.py`) und alle Vorschauen benutzen es; allein aufgerufen prüft es sich selbst. |
+| `tools/kaw/anzeigen.py`, `leiste.py`, `szenen.py`, `schirm.py` | Die Anzeigen im Spiel: Briefkasten, Karten, Meldungen, Schleier und der Vorrat an Bildern; Heldenleiste; bewegte Szenen; dazu der ganze Bildschirm als Rechenmodell. Was der Server schickt, erklärt `bp/scripts/core/screen.js`. `check.py` spielt damit den Weg jeder Nachricht durch. |
+| `tools/leiste_vorschau.py` | Zeichnet den Bildschirm im Spiel in gut dreißig Lagen (Kampf, Vampir, unter Wasser, auf dem Drachen, am Boden …) für Tastatur, Tippen und Handy und nennt, was sich überdeckt oder verrutscht. |
+| `tools/anzeige_kosten.py` | Was die Anzeige je Bild kostet, wenn nichts geschieht (gezeichnete Bilder, Bündel, Bindungen, Bewegungen) und wie viel eine Nachricht auslöst – neben Minecraft ohne uns und neben früheren Fassungen. |
 | `tools/spiel_schau.py` | Zeichnet die Minispiele (`rp/ui/kaw_handwerk.json`, gebaut von `tools/kaw/spiele.py`) zu einer Nachricht des Servers und einem Zeitpunkt. |
 | `tools/teilchen.py` | Zeichnet unsere Teilchen ohne Spiel und rechnet dabei jede Formel wirklich aus. |
 | `tools/bds.sh` | Startet den Bedrock-Server von Mojang mit den Paketen und meldet, was im Protokoll steht (läuft nur in der Cloud). |

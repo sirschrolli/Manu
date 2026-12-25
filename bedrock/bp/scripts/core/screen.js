@@ -10,16 +10,19 @@
 //   preload(player, "textures/kaw/item/crown")    gleich wird dieses Bild gebraucht: laden lassen (siehe BILDER)
 //   arriving(player)                              er lädt wohl noch eine Welt: Meldungen warten besser
 //   scene(player, "aufstieg")                     Schmuck hinter einem großen Titel, den das Gerät von selbst abspielt (tools/kaw/szenen.py)
+//   shimmer(player, "fae")                        er steht in einem Tor: Der Schimmer nimmt zu, bis `shimmer(player)` ihn beendet
 //
 // DER ZUSTAND. Was dauernd zu sehen ist und feste Stellen hat (STATE), reist zusammen in einer einzigen Nachricht („kaw:z“), dahinter der eine Text, den das Gerät
 // übersetzt („kaw:satz“). Geht eine Nachricht verloren, fehlt also nie die Hälfte, und nach einer einzigen steht alles wieder da.
 //
-// VERLUSTE. Die Leitung zu einem Realm bündelt Nachrichten, und nach jedem Weltwechsel, einem Tod oder einem Fenster baut das Gerät seinen Bildschirm neu auf:
-// Alles Gemerkte ist weg, ohne dass der Server davon erfährt. Darum kommt jede Änderung nach einer Sekunde noch einmal, alles Sichtbare alle drei Sekunden, nach
-// einem Wechsel eine Weile lang jede Sekunde – und was leer wird, dreimal. Teuer ist das nicht: Dieselbe Nachricht ändert am Bildschirm nichts.
+// VERLUSTE. Die Leitung zu einem Realm bündelt Nachrichten, und nach jedem Weltwechsel oder Tod baut das Gerät seinen Bildschirm neu auf: Alles Gemerkte ist weg,
+// ohne dass der Server davon erfährt. (Hinter einem Fenster bleibt es stehen, im Film vom 24.12. zu sehen.) Darum kommt jede Änderung nach einer Sekunde noch
+// einmal, alles Sichtbare alle drei Sekunden, nach einem Wechsel eine Weile lang jede Sekunde – und was leer wird, dreimal. Teuer ist das nicht: Dieselbe
+// Nachricht ändert am Bildschirm nichts.
 //
 // BILDER. Ein Bild, das die PS5 noch nicht geladen hat, fehlt 183 ms lang ganz (gemessen). Was sich im Spiel ändert, wechselt deshalb nie den Bildnamen; was
-// erst später feststeht (das Bild einer Meldung), nennt `preload` mindestens zehn Ticks vorher.
+// erst später feststeht (das Bild einer Meldung), nennt `preload` mindestens zehn Ticks vorher. Alle anderen zeigt das Gerät nach jedem Neuaufbau ein paar Sekunden
+// lang als fast durchsichtige Punkte („kaw:vorrat“, tools/kaw/anzeigen.py) und behält sie; dann verschwindet dieser Vorrat, denn auch ein Punkt kostet je Bild.
 //
 // INHALTE. Das Gerät macht aus allem, was mit einer Ziffer beginnt, eine Zahl („020“ wird 20, „inf…“ unendlich). Was ein Bildname oder ein Text werden soll, muss
 // deshalb mit einem Buchstaben oder einer Farbe beginnen (`odd`; die Proben melden es).
@@ -36,12 +39,14 @@ import { every, guard, later, report } from "./time.js";
 const STEP = 4;
 /** Wiederholungen (Ticks): eine Änderung einmal nach ECHO, Sichtbares alle BEAT, nach einem Wechsel FRESH lang alle ECHO; Leeres nach diesen Abständen. */
 const ECHO = 20, BEAT = 60, FRESH = 240, GONE = [20, 60];
+/** So lange (Ticks) steht nach einem Neuaufbau der Vorrat an Bildern da. */
+const STOCK = 100;
 
 /** Die Zustandsnachricht: Feld -> Stellen (was kürzer ist, füllen Punkte auf). Dieselbe Tabelle steht in tools/kaw/leiste.py; check.py vergleicht beide. */
-export const STATE = new Map([["kaw:held", 17], ["kaw:leben", 17], ["kaw:gold", 17], ["kaw:panzer", 17], ["kaw:magie", 56], ["kaw:zauber", 18], ["kaw:ritt", 13], ["kaw:evS", 8], ["kaw:evT", 12], ["kaw:dunV", 4], ["kaw:dunU", 6], ["kaw:dunZ", 10], ["kaw:szene", 4]]);
+export const STATE = new Map([["kaw:held", 17], ["kaw:leben", 17], ["kaw:gold", 17], ["kaw:panzer", 17], ["kaw:magie", 56], ["kaw:zauber", 18], ["kaw:ritt", 13], ["kaw:evS", 8], ["kaw:evT", 12], ["kaw:dunV", 4], ["kaw:dunU", 6], ["kaw:dunZ", 10], ["kaw:szene", 4], ["kaw:tor", 2], ["kaw:stein", 5], ["kaw:vorrat", 2]]);
 const WHOLE = "kaw:z", TAIL = "kaw:satz";
 /** Steht in diesen nichts, reist trotzdem etwas mit: lauter Nullen. */
-export const ZERO = { "kaw:held": "l1000a0x1000t0000", "kaw:leben": "r0xx1000", "kaw:gold": "r0xx1000", "kaw:panzer": "r0xx1000", "kaw:magie": "a0x1000s0000mana", "kaw:zauber": "z0s1000fire", "kaw:ritt": "m00x1000n0000", "kaw:szene": "a0b0" };
+export const ZERO = { "kaw:held": "l1000a0x1000t0000", "kaw:leben": "r0xx1000", "kaw:gold": "r0xx1000", "kaw:panzer": "r0xx1000", "kaw:magie": "a0x1000s0000mana", "kaw:zauber": "z0s1000fire", "kaw:ritt": "m00x1000n0000", "kaw:szene": "a0b0", "kaw:tor": "t0", "kaw:stein": "s0000", "kaw:vorrat": "v0" };
 const width = text => {
   let n = 0;
   for (const c of text) n += c < "\u0080" ? 1 : c < "\u0800" ? 2 : c < "\u{10000}" ? 3 : 4;       // geschnitten wird nach Bytes
@@ -51,12 +56,12 @@ const width = text => {
 /**
  * Spieler -> { fields: Map(Feld -> { text, content, since: ungeschickt seit, again: dann noch einmal, left: so oft wird das Leere noch wiederholt }),
  *   parts: Map(Feld des Zustands -> { text, content }), fresh: bis dahin öfter wiederholen, nudged: der Untertitel ist neu, last: letzte Nachricht,
- *   due: vorher ist sicher nichts zu tun, real: bis dahin steht ein echter Titel da, away: bis dahin lädt er wohl noch, pose: so stand er dabei, turn: welche Fabrik dran ist }
+ *   stock: bis dahin steht der Vorrat da (0: gar nicht), due: vorher ist sicher nichts zu tun, real: bis dahin steht ein echter Titel da, away: bis dahin lädt er wohl noch, pose: so stand er dabei, turn: welche Fabrik dran ist }
  */
 const screens = new Map();
 const screen = player => {
   let found = screens.get(player.id);
-  if (!found) screens.set(player.id, (found = { fields: new Map(), parts: new Map(), fresh: 0, nudged: false, last: 0, due: 0, real: 0, away: 0, pose: "", turn: false }));
+  if (!found) screens.set(player.id, (found = { fields: new Map(), parts: new Map(), fresh: 0, nudged: false, last: 0, stock: 0, due: 0, real: 0, away: 0, pose: "", turn: false }));
   return found;
 };
 
@@ -144,11 +149,15 @@ export const marked = (player, name) => {
 /** Wie viele Felder ihm noch zu schicken sind (für Proben). */
 export const pending = player => [...screens.get(player.id)?.fields.values() ?? []].filter(({ since }) => since !== undefined).length;
 
-/** Alles Sichtbare noch einmal, und eine Weile lang öfter: Sein Bildschirm ist wohl neu (nach dem Betreten, einem Tod, einem Weltwechsel, einem Fenster). */
+/** Alles Sichtbare noch einmal, und eine Weile lang öfter: Sein Bildschirm ist wohl neu (nach dem Betreten, einem Tod, einem Weltwechsel; kürzer nach einem Fenster). */
 export function refresh(player, ticks = FRESH) {
   const own = screens.get(player.id);
   if (!own) return;
   own.fresh = Math.max(own.fresh, now + ticks);
+  if (ticks >= FRESH) {                                               // neu aufgebaut: Seine Bilder muss es wieder laden (nach einem Fenster nicht)
+    own.stock = now + STOCK;
+    mark(player, "kaw:vorrat", "v1");
+  }
   own.nudged = true;
   for (const [name, field] of own.fields) if (name !== SOON && !empty(field.text) && allowed(player, name)) field.since ??= now;
 }
@@ -180,6 +189,10 @@ export function scene(player, name, ticks = 70) {
   mark(player, "kaw:szene", content);
   later(ticks, () => player.isValid && marked(player, "kaw:szene") === content && mark(player, "kaw:szene", ""), "Szene");
 }
+
+/** Tore, deren Schimmer es gibt (dieselbe Reihenfolge wie GATES in tools/kaw/szenen.py). */
+const GATES = ["", "fae", "tide", "shadow", "void", "abyss"];
+export const shimmer = (player, gate = "") => mark(player, "kaw:tor", gate && `t${GATES.indexOf(gate)}`);
 
 // ------------------------------------------------------------------------------------------- Der Untertitel
 const carriers = [];
@@ -215,6 +228,12 @@ function choose(own) {
   return best;
 }
 
+/** Die Bilder sind geladen: Der Vorrat verschwindet. Solange er noch lädt oder die Bühne einem Intro gehört, hat er sie nicht gesehen. */
+function clear(player, own) {
+  if (arriving(player) || !allowed(player, WHOLE)) own.stock = now + STOCK;
+  else own.stock = 0, mark(player, "kaw:vorrat", "");
+}
+
 function step(player, own) {
   const best = choose(own);
   if (!best) {
@@ -240,6 +259,7 @@ every(STEP, () => {
   now += STEP;
   for (const player of everyone()) {
     const own = screens.get(player.id);
+    if (own?.stock && now >= own.stock) clear(player, own);
     if (own && now >= own.real && (own.nudged || now >= own.due || now >= own.last + BEAT)) step(player, own);
   }
 }, "Anzeige");

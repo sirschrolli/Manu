@@ -65,7 +65,7 @@ async function show(form, player) {
     return await waitFor(form, player);
   } finally {
     open.delete(player.id);
-    if (player.isValid) refresh(player, 60);           // hinter einem Fenster zeichnet das Gerät seine Anzeigen nicht und vergisst sie womöglich
+    if (player.isValid) refresh(player, 60);           // was unterwegs verloren ging, während das Fenster davor lag, kommt so noch einmal
   }
 }
 

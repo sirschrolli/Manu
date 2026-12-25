@@ -34,3 +34,31 @@ Was kein eigenes Kapitel hat:
 | Schwebendes in der Luft (Sporen, Funken, Asche) | fertig | Rund um jeden Spieler höchstens 16 Teilchen je zwei Sekunden (in Java bis zu 300 je Sekunde). |
 | Raumklang (Hall in Höhlen und Hallen) | entfällt | Bedrock bietet Addons keinen Zugriff auf den Klangraum. |
 | Ton 37,3 MB statt 99 MB | fertig | Musik stereo mit 32 kHz (rund 60 kbit/s), Klänge im Raum mono; je Laut zwei Spielarten (Rufe drei) statt bis zu vier, unhörbare Enden sind ab. Alles ab drei Sekunden streamt das Gerät, statt es beim ersten Mal ganz auszupacken. |
+
+## Anzeigen am Bildschirm
+
+Alle 22 Anzeigen der Java-Mod (`registerAbove`/`registerBelow` in `client/`), geprüft am Rechenmodell in drei Lagen (Tastatur, Tippen, Handy; `tools/leiste_vorschau.py`) und mit Proben auf dem
+Server (`tests/anzeige.js`, `held.js`, `besondere.js`, `tore.js`, `ereignisse_sterne.js`, `dungeon_gruppe.js`). Die Regeln dazu – feste Etagen, kein Bildwechsel im Spiel, alles in einer Nachricht –
+stehen im Kopf von `tools/kaw/anzeigen.py`, `tools/kaw/leiste.py` und `bp/scripts/core/screen.js`.
+
+| Anzeige in Java | Stand | was anders ist |
+|---|---|---|
+| Heldenleiste, Herzen, Rüstung (`HeroHud`, `HeroHearts`, `HeroArmor`) | fertig | Herzen und Rüstung in Schichten mit Farbe und Zahl; Gift, Wither, Frost färben sie. |
+| Mana, Zauber, Fähigkeit (`ManaHud`, `SpellHud`, `AbilityHud`) | fertig | Rechts neben der Schnellleiste zusammen; der Schatten läuft ab, bei „bereit“ blitzt die Fassung auf. Die Taste steht nicht dabei: Bedrock verrät sie nicht. |
+| Vampir (`VampireHud`) | fertig | Fledermaus und zwanzig Tropfen statt Stufe und Erfahrung, der Tagesstand als Hinweis darüber. |
+| Aufstieg, Unsterblichkeit (`HeroLevelUpOverlay`, `ImmortalOverlay`) | fertig | Ring, Strahlen, Funken und Medaille spielt das Gerät selbst ab. |
+| Gruppe, am Boden, Treffer in Folge (`GroupHud`, `DownedOverlay`, `ComboHud`) | fertig | |
+| Kapitelkarte (`ChapterCardOverlay`) | fertig | |
+| Sanduhr, Flüche des Dungeons (`HourglassHud`, `DungeonCurseClient`) | fertig | |
+| Soldat im Blick (`SoldierHud`) | fertig | Zwei Zeilen über der Schnellleiste. |
+| Himmelswacht (`SkyWardHud`) | fertig | gehört den Bossen (`tools/kaw/skyward.py`). |
+| Fernrohr (`StargazeHud`) | fertig | Name, Segen und Faden oben im Bild. |
+| Zusehen im Dungeon (`DungeonWatchClient`) | fertig | Name, zehn Herzen und Tasten unten im Bild, wo sonst die Schnellleiste ist. |
+| Stein unter dem Blick des Basilisken (`BasiliskClient`) | fertig | Der Stein wächst in Schritten von fünf Hundertsteln; langsamer umsehen kann Bedrock nicht. |
+| Schimmer im Feentor und Gezeitentor (`FaePortalOverlay`, `TideGateOverlay`) | besser | Ziehende Schwaden und Funken statt des groben Blockbilds, dazu eigene Farben für Schattentor, Leeren- und Abgrundriss. |
+| Lichtblitze des Schöpfers (`CreatorClient`) | fertig | über die Kamera (gehört zu seinem Kampf). |
+
+Wegweiser, Wegkompass, Aufträge, Ruf und Belagerung haben auch in Java keine eigene Anzeige, nur Zeilen über der Schnellleiste. Hier zeigen Wegweiser und Kompass dazu Pfeil und Entfernung und einen
+Stern auf der Ortungsleiste.
+
+**Was das kostet** (`tools/anzeige_kosten.py`, Bilder und Texte je gezeichnetem Bild in Ruhe): Minecraft allein 30, die Fassung 1.0.3 42, heute 61. Eine Nachricht löst 109 Rechnungen aus (1.0.3: 110).

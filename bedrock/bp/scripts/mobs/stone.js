@@ -3,20 +3,23 @@
 //
 //   gaze(opfer, 1)     ein Tick unter seinem Blick (2, wenn man ihm in die Augen sieht)
 //   stoneOf(opfer)     0–99
+//
+// Ein Spieler sieht den Stein vom Rand des Bildschirms her wachsen („kaw:stein“, tools/kaw/szenen.py); ganz versteinert deckt er fast alles zu.
 import { system } from "@minecraft/server";
-import { sound } from "../core/fx.js";
+import { ask } from "../core/bus.js";
 import { clear, give, left, level } from "../core/effects.js";
+import { sound } from "../core/fx.js";
+import { digits, mark } from "../core/screen.js";
 import { actionbar, t } from "../core/text.js";
 import { every, later } from "../core/time.js";
-import { veil } from "../events/veil.js";
 import { dust } from "./fx.js";
 import { height, middle } from "./strike.js";
 
-const FULL = 100, PLAYER = 50, MOB = 80, FADE_DELAY = 40, STONE = 0x8a8a84;
-/** Vom Rand des Bildschirms kriecht eine Kruste aus Stein heran: Stufe 1 bis 3, 4 deckt fast alles zu, 0 nimmt sie fort. */
-const crust = (victim, step) => victim.isValid && victim.typeId === "minecraft:player" && veil(victim, "stein", step ? `stein${step}` : undefined, 40);
+const FULL = 100, PLAYER = 50, MOB = 80, FADE_DELAY = 40, STONE = 0x8a8a84, CRUMBLE = 7;
 /** Kennung -> { victim, stone, at } */
 const stones = new Map();
+/** So weit (0–1) steht ihm der Stein vor den Augen, in Schritten von einem Zwanzigstel. */
+const veil = (victim, share) => victim.typeId === "minecraft:player" && mark(victim, "kaw:stein", share > 0 ? `s${digits(50 * Math.ceil(share * 20), 4)}` : "");
 
 export const stoneOf = victim => stones.get(victim?.id)?.stone ?? 0;
 export const petrified = victim => level(victim, "petrified") > 0;
@@ -39,26 +42,26 @@ export function petrify(victim, ticks = victim.typeId === "minecraft:player" ? P
   victim.clearVelocity();
   sound(victim.dimension, "entity.basilisk.petrify", victim.location, { pitch: 0.9 + Math.random() * 0.2 });
   rubble(victim, 30);
+  veil(victim, 1);
   if (victim.typeId === "minecraft:player") {
     actionbar(victim, "§7", t("message.kingdomsatwar.petrified"));
-    crust(victim, 4);
-    // vor den Augen wird es einen Atemzug lang grau
-    victim.camera.fade({ fadeColor: { red: 0.46, green: 0.46, blue: 0.42 }, fadeTime: { fadeInTime: 0.15, holdTime: 0.35, fadeOutTime: 0.8 } });
+    // wer unsere Anzeigen nicht hat, dem wird es wenigstens einen Atemzug lang grau
+    if (ask("plain_screen", { player: victim }, false)) victim.camera.fade({ fadeColor: { red: 0.46, green: 0.46, blue: 0.42 }, fadeTime: { fadeInTime: 0.15, holdTime: 0.35, fadeOutTime: 0.8 } });
   }
   later(ticks, () => {
     if (!victim.isValid) return;
-    crust(victim, 0);
     sound(victim.dimension, "entity.basilisk.crumble", victim.location, { pitch: 0.95 + Math.random() * 0.1 });
     rubble(victim, 36);
+    for (let n = 1; n <= CRUMBLE; n++) later(4 * n, () => victim.isValid && !petrified(victim) && !stones.has(victim.id) && veil(victim, 1 - n / CRUMBLE), "Stein bröckelt");
   }, "Stein bröckelt");
 }
 
 function stage({ victim, stone }) {
+  veil(victim, (0.9 * stone) / FULL);
   const want = Math.min(3, Math.floor(stone / 25)), now = level(victim, "petrifying");
   if (want === now && (!want || left(victim, "petrifying") > 20)) return;
   if (want !== now) clear(victim, "petrifying");
   if (want) give(victim, "petrifying", 60, want - 1, { quiet: want === now });
-  crust(victim, want);
 }
 
 every(3, () => {
@@ -69,6 +72,6 @@ every(3, () => {
     }
     if (system.currentTick - entry.at <= FADE_DELAY) continue;
     if (--entry.stone > 0) stage(entry);
-    else stones.delete(id), clear(entry.victim, "petrifying"), crust(entry.victim, 0);
+    else stones.delete(id), clear(entry.victim, "petrifying"), veil(entry.victim, 0);
   }
 }, "Versteinerung");

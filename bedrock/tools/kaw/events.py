@@ -186,20 +186,7 @@ def star_icons(ctx, stars):
 
 # ------------------------------------------------------------------------------------------------ Schleier über dem Bild
 #: Alle Schleier (scripts/events/veil.js). Sie werden kurz nach dem Betreten geladen (spiele.py): Sonst fehlte der nächste beim ersten Wechsel einen Augenblick lang
-VEILS = ("rot", *(f"dunkel{i}" for i in range(1, 5)), "sand", "sandrot", "schnee", "asche", "brennen", "fleder", "durst", *(f"stein{i}" for i in range(1, 5)))
-
-
-def stone_crust(ctx):
-    """Der Blick des Basilisken (scripts/mobs/stone.js; Java: BasiliskClient): Je mehr Stein in einem steckt, desto weiter kriecht die Kruste vom Rand herein. Drei Stufen,
-    und ganz versteinert liegt dazu ein grauer Film über allem."""
-    crust = Image.open(ctx.source(f"assets/{MOD}/textures/misc/stone_gaze.png")).convert("RGBA")
-    w, h = crust.size
-    for step, share in enumerate((0.225, 0.45, 0.675, 1.0), 1):
-        grow = 1 + (1 - share) * 0.95
-        a, b = w / grow, h / grow                                                              # größer als der Bildschirm: Zu sehen ist nur die Mitte
-        seen = crust.resize((320, 180), Image.BILINEAR, box=((w - a) / 2, (h - b) / 2, (w + a) / 2, (h + b) / 2))
-        seen.putalpha(seen.getchannel("A").point(lambda v, f=min(1.0, 0.3 + share * 0.8): round(v * f)))
-        save(ctx, f"gui/veil/stein{step}", Image.alpha_composite(Image.new("RGBA", seen.size, (128, 126, 118, 80)), seen) if share == 1 else seen)
+VEILS = ("rot", *(f"dunkel{i}" for i in range(1, 5)), "sand", "sandrot", "schnee", "asche", "brennen", "fleder", "durst")
 
 
 def veils(ctx):
@@ -225,7 +212,6 @@ def veils(ctx):
     put("brennen", np.dstack([np.ones((h, w)), 0.34 + 0.5 * ember * cloud, np.full((h, w), 0.05)]), 0.72 * ember ** 1.3)
     put("fleder", [0.10, 0.02, 0.10], 0.06 + 0.62 * corner ** 1.4)
     put("durst", [0.30, 0.0, 0.05], 0.55 * np.clip(corner * 1.3 - 0.25, 0, 1))
-    stone_crust(ctx)
     save(ctx, "gui/veil/aus", Image.new("RGBA", (4, 4)))
 
 

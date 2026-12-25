@@ -13,6 +13,7 @@ import { answer, ask, on } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { everyone } from "../core/everyone.js";
 import { particle, sound, soundTo } from "../core/fx.js";
+import { shimmer } from "../core/screen.js";
 import { book } from "../core/store.js";
 import { actionbar, t, tell } from "../core/text.js";
 import { every, guard, report } from "../core/time.js";
@@ -183,13 +184,13 @@ anchors((realm, x, z) => {
 });
 
 // ------------------------------------------------------------------------------------------------------------ Im Schleier stehen
-/** Block -> [so viele Ticks im Schleier, was dann geschieht] */
+/** Block -> [so viele Ticks im Schleier, was dann geschieht, wie es ihm dabei vor den Augen schimmert (core/screen.js)] */
 const VEILS = {
-  [`${OWN}shadow_portal`]: [30, player => throughShadow(player)],
-  [`${OWN}fae_portal`]: [40, (player, at, axis) => throughFrame(player, "fae", at, axis)],
-  [`${OWN}tide_gate`]: [30, (player, at, axis) => throughFrame(player, "tide", at, axis)],
-  [`${OWN}void_rift`]: [20, (player, at) => throughRift(player, "void", at)],
-  [`${OWN}abyss_rift`]: [20, (player, at) => throughRift(player, "abyss", at)],
+  [`${OWN}shadow_portal`]: [30, player => throughShadow(player), "shadow"],
+  [`${OWN}fae_portal`]: [40, (player, at, axis) => throughFrame(player, "fae", at, axis), "fae"],
+  [`${OWN}tide_gate`]: [30, (player, at, axis) => throughFrame(player, "tide", at, axis), "tide"],
+  [`${OWN}void_rift`]: [20, (player, at) => throughRift(player, "void", at), "void"],
+  [`${OWN}abyss_rift`]: [20, (player, at) => throughRift(player, "abyss", at), "abyss"],
 };
 const STEP = 5, standing = new Map();
 /** Geht mit jemandem hindurch. Ist gerade kein Platz zum Laden (viele sind unterwegs), versucht es das Tor von selbst noch einmal. */
@@ -199,6 +200,8 @@ async function pass(player, go, at, axis) {
   } catch (error) {
     if (!(error instanceof NotNow)) return report("Durch ein Tor", error);
     standing.delete(player.id);
+  } finally {
+    if (player.isValid) shimmer(player);
   }
 }
 every(STEP, () => {
@@ -207,13 +210,13 @@ every(STEP, () => {
     const { x, y, z } = player.location, at = { x: Math.floor(x), y: Math.floor(y + 0.1), z: Math.floor(z) };
     const found = [0, 1].map(up => see(player.dimension, { ...at, y: at.y + up })).find(b => b && VEILS[b.typeId]), before = standing.get(player.id);
     if (!found) {
-      if (before) standing.delete(player.id);
+      if (before) standing.delete(player.id), !travelling(player) && shimmer(player);
       continue;
     }
     // wer gerade erst ankam, muss den Schleier zuerst verlassen
     if (before?.done || travelling(player)) continue;
-    const ticks = (before?.ticks ?? 0) + STEP, [wait, go] = VEILS[found.typeId];
-    if (!before) soundTo(player, "PORTAL_TRIGGER", { volume: 0.4, pitch: 1.4 });
+    const ticks = (before?.ticks ?? 0) + STEP, [wait, go, light] = VEILS[found.typeId];
+    if (!before) soundTo(player, "PORTAL_TRIGGER", { volume: 0.4, pitch: 1.4 }), shimmer(player, light);
     if (ticks < wait && player.getGameMode() !== "Creative") {
       standing.set(player.id, { ticks });
       continue;
@@ -222,7 +225,10 @@ every(STEP, () => {
     pass(player, go, { ...found.location }, found.permutation.getState("kaw:axis") ?? "x");
   }
 }, "Tore");
-world.afterEvents.playerDimensionChange.subscribe(({ player }) => standing.set(player.id, { done: true }));
+world.afterEvents.playerDimensionChange.subscribe(({ player }) => {
+  standing.set(player.id, { done: true });
+  shimmer(player);
+});
 world.afterEvents.playerLeave.subscribe(({ playerId }) => standing.delete(playerId));
 
 // ------------------------------------------------------------------------------------------------------------ Öffnen und Schließen
