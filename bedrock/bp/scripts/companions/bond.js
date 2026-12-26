@@ -277,7 +277,7 @@ async function openCompanion(player, id) {
   const health = near?.getComponent("minecraft:health");
   const more = near ? commands.map(fn => fn(near, player)).flat().filter(Boolean) : [];
   return list(player, {
-    title: entryName(entry),
+    title: entryName(entry), picture: creatureIcon(entry.t),
     body: join(health ? join(t("kaw.begleiter.health", Math.ceil(health.currentValue), Math.ceil(health.effectiveMax)), "\n") : "", ...more.filter(m => m.line).flatMap(m => [m.line, "\n"]),
       t(MODES[entry.m]), "\n", where(player, entry)),
     entries: [

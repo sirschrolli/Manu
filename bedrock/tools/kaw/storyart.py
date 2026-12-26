@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 from .common import MOD
 
@@ -402,6 +402,28 @@ def crystal_particle() -> dict:
             "minecraft:particle_appearance_tinting": {"color": ["1", "1", "1", "0.85 + 0.15 * math.sin(variable.particle_age / 3.5 * 720)"]}}}}
 
 
+#: So viele Zeilen bekommt das Banner des Intros unten dazu (anzeigen.py `intro` kennt sein neues Maß)
+BELOW = 22
+
+
+def title(banner: Image.Image) -> Image.Image:
+    """Der große Name am Ende des Intros: das Banner mit weichem Rand. Seine Buchstaben stehen unten fast auf der Kante – in Java nimmt ihnen der Rand die Füße. Hier geht
+    das Bild unten in seinen eigenen Farben weiter und verschwindet erst dort."""
+    picture = np.asarray(banner.convert("RGB"))
+    high, wide = picture.shape[:2]
+    # gespiegelt geht die Landschaft ohne Kante weiter; wo dabei das Gold der Buchstaben noch einmal käme, steht der mittlere Farbton der Felsen ringsum
+    more = picture[::-1][:BELOW].copy()
+    gold = (more[..., 0] > 90) & (more[..., 0].astype(int) - more[..., 2] > 24) & (np.abs(np.arange(wide) - wide * 0.49) < wide * 0.2)
+    gold = np.asarray(Image.fromarray(gold.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(5))) > 0
+    tones = np.array([np.median(part.reshape(-1, 3), axis=0) for part in np.array_split(picture[-14:], 13, axis=1)], np.uint8)
+    more[gold] = np.asarray(Image.fromarray(tones[None]).resize((wide, BELOW), Image.BICUBIC))[gold]
+    more = np.asarray(Image.fromarray(more).filter(ImageFilter.GaussianBlur(1)))
+    smooth = lambda a: (lambda v: v * v * (3 - 2 * v))(np.clip(a, 0, 1))  # noqa: E731
+    x, y = np.arange(wide), np.arange(high + BELOW)[:, None]
+    alpha = smooth(np.minimum(np.minimum(x, wide - 1 - x) / 70, np.minimum(y / 26, (high + BELOW - 1 - y) / BELOW)))
+    return Image.fromarray(np.dstack([np.vstack([picture, more]), np.round(alpha * 255).astype(np.uint8)]))
+
+
 def run(ctx) -> None:
     def save(image: Image.Image, path: str) -> None:
         file = ctx.rp / path
@@ -418,5 +440,5 @@ def run(ctx) -> None:
     ctx.write("rp", "particles/waystone_crystal.particle.json", crystal_particle())
     for name, art in BUTTONS.items():
         save(rows(art, INK).resize((32, 32), Image.NEAREST), f"textures/kaw/gui/story_{name}.png")
-    for name in ("intro_title", "intro_dragon_warfare"):
-        ctx.copy_texture(f"gui/{name}", f"gui/{name}")
+    save(title(Image.open(ctx.source("kingdomsatwar_banner.png"))), "textures/kaw/gui/intro_title.png")
+    ctx.copy_texture("gui/intro_dragon_warfare", "gui/intro_dragon_warfare")

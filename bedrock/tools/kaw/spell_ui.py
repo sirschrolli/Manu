@@ -188,7 +188,6 @@ def art(ctx) -> None:
     base.paste(Image.new("RGB", light.size, (104, 72, 168)), (0, 0), light.point(lambda v: v // 2))
     pen = ImageDraw.Draw(base)
     side_column(pen)
-    box(pen, (6, 220, 26, 240), (32, 26, 50), (62, 52, 90), 1)
     corners(pen)
     full = base.convert("RGBA")
     full.alpha_composite(disc, (TABLE[0] * FLAT, TABLE[1] * FLAT))

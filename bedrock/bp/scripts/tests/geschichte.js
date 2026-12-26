@@ -3,6 +3,7 @@ import { BlockPermutation, DimensionTypes, ItemStack } from "@minecraft/server";
 import { openAdmin } from "../core/admin.js";
 import { ask, emit, on } from "../core/bus.js";
 import { openHub } from "../core/hub.js";
+import { openGauge } from "../boss/core/gauge.js";
 import { windowOpen } from "../core/menu.js";
 import { marked } from "../core/screen.js";
 import { free } from "../core/text.js";
@@ -13,7 +14,7 @@ import { mayEnter, mayFight } from "../story/gate.js";
 import { lost, recall } from "../story/keepsakes.js";
 import { aim, pointer, target } from "../story/guide.js";
 import { worldName } from "../story/names.js";
-import { showing, silence, waiting } from "../story/narrator.js";
+import { queue, showing, silence, waiting } from "../story/narrator.js";
 import { BREAK_TICKS, insert, plates, RING, SHATTER, socketOf } from "../story/seal.js";
 import { current, defeated, has, lair, own, reach, resetPlayer, resetWorld, seal } from "../story/state.js";
 import { skipQuiet, update } from "../story/track.js";
@@ -210,4 +211,28 @@ probe("Geschichte", async ({ ok, equal, player, dimension, at, wait }) => {
   resetPlayer(me);
   resetWorld();
   equal(now(), "kingdom", "zurück auf Anfang");
+}, { seconds: 90 });
+
+// Fällt ein Drache, bekommen alle die nächste Titelkarte – auch wer gerade gegen einen anderen Boss kämpft. Oben steht dann dessen Leben: Die Karte wartet, Sätze und Kärtchen nicht.
+probe("Geschichte: Im Bosskampf wartet die Titelkarte", async ({ ok, equal, player, dimension, wait }) => {
+  const { me } = await player({ name: "Kampfprobe" });
+  const until = async (test, ticks = 400) => {
+    for (let i = 0; i < ticks / 5 && !test(); i++) await wait(5);
+    return test();
+  };
+  await wait(40);
+  silence(me);
+  const bar = openGauge({ bar: "ice", range: 40, life: () => 0.5, at: () => ({ where: dimension, spot: me.location }) });
+  if (!ok(await until(() => ask("line_busy", { player: me }, false)), "keine Bossleiste")) return bar.close();
+  queue(me, { chapter: "chronicle", lines: [] });
+  queue(me, { lines: ["kingdom"], patience: 900 });
+  ok(await until(() => showing(me)?.line === "kingdom"), "der Erzähler spricht trotzdem");
+  equal([showing(me)?.chapter, waiting(me), ask("chapter_card", { player: me })], [undefined, 1, false], "die Karte wartet und hält niemanden auf");
+  toast(me, find("bestiary/seen_deer"));
+  ok(await until(() => !!marked(me, "kaw:toast"), 100), "ein Kärtchen kommt auch im Kampf");
+  equal(!!marked(me, "kaw:karte"), false, "nichts unter der Bossleiste");
+  bar.close();
+  ok(await until(() => showing(me)?.chapter === "chronicle", 900), `nach dem Kampf steht sie: ${JSON.stringify(showing(me))}, wartend ${waiting(me)}, Leiste ${ask("line_busy", { player: me }, false)}`);
+  ok(!!marked(me, "kaw:karte") && !marked(me, "kaw:toast"), "… und das Kärtchen hat Platz gemacht");
+  silence(me);
 }, { seconds: 90 });

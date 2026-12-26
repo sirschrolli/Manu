@@ -17,7 +17,7 @@ export function iconOf(id) {
 }
 
 /** Wer kein Spawn-Ei mit eigenem Bild hat – oder ein besseres. */
-const EGGS = { ocelot: undefined, rabbit: undefined, shadow_dragon: undefined, ender_dragon: undefined, dungeon_master: "textures/kaw/item/master_die" };
+const EGGS = { ocelot: undefined, rabbit: undefined, shadow_dragon: undefined, ender_dragon: undefined, dungeon_master: "textures/kaw/item/master_die", warhorse: "textures/kaw/item/horse_spawn_egg" };
 /** Das Bild eines Wesens für Listen: sein Spawn-Ei. */
 export function creatureIcon(type) {
   const name = type.replace(/^.*:/, "").replace(/_boss$/, "");

@@ -39,7 +39,8 @@ export function openHero(player) {
     [drawn(player) ? "§6" : `§f${G.badge} §6`, t("gui.kingdomsatwar.character.level.tip", level, 1000)],
     ["§f", glyphBar(progress(data.xp), drawn(player) ? 7 : 12), drawn(player) ? "\n§e" : " §e", top ? t("gui.kingdomsatwar.character.experience.max", number(data.xp)) : t("gui.kingdomsatwar.character.experience", number(data.xp), number(total(level + 1)))],
     [free ? "§a" : "§7", t("gui.kingdomsatwar.character.points", free)],
-    ["§7", t("gui.kingdomsatwar.character.biomes", data.biomes.length), "   §f", G.skull, " §7", data.deaths],
+    // (die Tode stehen gezeichnet auf ihrer eigenen Kachel; ab zehn Biomen und zehn Toden wäre die Zeile hier zu lang)
+    ["§7", t("gui.kingdomsatwar.character.biomes", data.biomes.length), ...(drawn(player) ? [] : ["   §f", G.skull, " §7", data.deaths])],
     ["§c", t("gui.kingdomsatwar.character.hearts", data.crystals.heart, CRYSTAL.MAX), "   §b", t("gui.kingdomsatwar.character.mana", data.crystals.mana, CRYSTAL.MAX)],
   ];
   if (level < NEWCOMER) body.push(["§e", t("kaw.hero.how")]);

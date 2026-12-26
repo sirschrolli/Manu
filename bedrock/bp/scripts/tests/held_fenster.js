@@ -5,6 +5,7 @@ import { openHub } from "../core/hub.js";
 import { clearAnswers, confirm, decides, list, watchWindows } from "../core/menu.js";
 import { openOptionGroup } from "../core/options.js";
 import { join, lines, t } from "../core/text.js";
+import { bond, forget, openCompanions } from "../companions/bond.js";
 import { ItemStack } from "@minecraft/server";
 import { ACCESSORIES } from "../data/accessories.js";
 import { ARMS, NODES } from "../data/hero.js";
@@ -244,6 +245,15 @@ probe("Held: Hauptmenü, Einstellungen, Größe der Fenster", async ({ ok, equal
   ok(at("kaw.options.title") > FIRST_TILE + COLUMNS * (ROWS - 1), `die Einstellungen liegen in der letzten Reihe: ${at("kaw.options.title")}`);
   equal([at("kaw.hero.keys.tile") > at("kaw.hub.books"), (await click(openHub, "kaw.hero.keys.tile"))[1]?.page, (await click(openHub, 4))[1]?.page], [true, PAGES.note, PAGES.note], "Tasten und der Weg zum Rucksack: je ein Brief");
   equal(hub.buttons.filter(b => b.run && !b.icon).length, 0, "jede Kachel hat ein Bild");
+  // Ein Gefährte, der gerade fort ist: zwei Zeilen Text, darum hängt sein Bild daneben
+  scene("Gefährte");
+  const beast = me.dimension.spawnEntity("kingdomsatwar:snow_leopard", me.location), { id: lost } = beast;
+  beast.nameTag = "Räude";
+  bond(beast, me, 1);
+  beast.remove();
+  const friend = (await click(openCompanions, "Räude"))[1];
+  forget(me.id, lost);
+  equal([friend?.page, friend?.picture], [PAGES.picture, "textures/kaw/item/snow_leopard_spawn_egg"], "die Seite eines Gefährten: ein Brief mit seinem Bild");
   // Einstellungen: ein Klick stellt um, dieselbe Seite steht wieder da
   scene("Einstellungen");
   const hearts = setting(me, "hearts"), pages = await click(openHub, "kaw.options.title", "kaw.options.view", "kaw.hero.settings.hearts", "kaw.hero.settings.hud", "gui.back", "gui.back");
@@ -296,6 +306,12 @@ probe("Held: Hauptmenü, Einstellungen, Größe der Fenster", async ({ ok, equal
   equal([windows[2].entries.length, windows[2].entries[3].icon], [4, "textures/kaw/gui/hero/ability/war_cry"], "ihr Bild hängt neben dem Brief: der Knopf nach „Zurück“ und den beiden unten");
   const [sheet] = await click(openHero);
   equal([sheet.page, sheet.buttons.length >= 4, sheet.buttons.every(b => b.icon)], [PAGES.sheet, true, true], "das Heldenblatt: lauter Kacheln mit Bild");
+  // Wer lange spielt: Die Zeile mit den Biomen trägt nur noch diese, die Tode stehen auf ihrer Kachel
+  const { biomes, deaths } = hero(me);
+  Object.assign(hero(me), { biomes: Array.from({ length: 45 }, (_, i) => `probe_${i}`), deaths: 27 });
+  const [late] = await click(openHero), told = JSON.stringify(late.body);
+  equal([/character\.biomes[^\n]*45/.test(told), told.includes("27"), late.buttons.some(b => /deaths\.tile.*27/.test(text(b)))], [true, false, true], "45 Biome, 27 Tode");
+  Object.assign(hero(me), { biomes, deaths });
   const laid = n => list(me, { title: "Karten", body: t("kaw.mode.body"), cards: true, entries: rows(n) });
   await click(() => laid(3));
   await click(() => laid(5));

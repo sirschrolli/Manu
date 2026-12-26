@@ -60,10 +60,13 @@ export function showing(player) {
 }
 export const waiting = player => stages.get(player.id)?.queue.length ?? 0;
 
-/** Steht die Titelkarte eines Kapitels, oder ist sie als Nächstes dran? */
+/** Oben steht das Leben eines Bosses – genau dort, wo die Titelkarte läge (boss/core/gauge.js). Sie wartet, bis der Kampf vorüber ist. */
+const fighting = player => ask("line_busy", { player }, false);
+
+/** Steht die Titelkarte eines Kapitels, oder ist sie als Nächstes dran? (Wartet sie auf das Ende eines Kampfs, darf sonst alles weitergehen.) */
 answer("chapter_card", ({ player }) => {
   const { current, age, queue } = stages.get(player.id) ?? {};
-  return current ? !!current.chapter && age < current.cardEnd : !!queue?.[0]?.chapter;
+  return current ? !!current.chapter && age < current.cardEnd : !!queue?.[0]?.chapter && !fighting(player);
 });
 
 export function silence(player) {
@@ -119,12 +122,14 @@ function run(player, mine) {
   if (!mine.current && !mine.queue.length) return;
   const busy = blocked(player);
   if (!mine.current) {
-    const next = mine.queue[0];
+    // im Bosskampf wartet die Titelkarte, bloße Sätze des Erzählers gehen solange vor
+    const at = fighting(player) ? mine.queue.findIndex(card => !card.chapter) : 0, next = mine.queue[at];
+    if (!next) return void (mine.settle = SETTLE);
     // die Bildmitte gehört erst dem großen Titel (ein Boss, ein Aufstieg), falls gerade einer läuft
     // … und das Kärtchen oben rechts darf zu Ende gelesen werden (progress/toast.js): Beide zugleich lägen in schmalen Fenstern übereinander
     if (busy || (next.chapter && (!free(player, "title") || ask("toast_card", { player })))) return void (mine.settle = SETTLE);
     if (mine.settle > 0) return void (mine.settle -= STEP);
-    mine.current = mine.queue.shift();
+    [mine.current] = mine.queue.splice(at, 1);
     Object.assign(mine, { age: 0, sent: -REPEAT });
     plan(mine.current);
     if (mine.current.chapter) show(player, chapter(mine.current.chapter));

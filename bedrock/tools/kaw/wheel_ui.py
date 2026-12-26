@@ -70,7 +70,7 @@ def pages(scroll: dict) -> dict:
         cells = []
         for i, (x, y) in enumerate(spots(count)):
             x, y = round(x - RING / 2), round(y - RING / 2)
-            cells.append({f"fassung{i}@kaw_menue.fassung": {"collection_index": 1 + i, "offset": [x, y], "$weg": [SIDE[0] - x, SIDE[1] - 18 - y], **shortcut(i + 1)}})
+            cells.append({f"fassung{i}@kaw_menue.fassung": {"collection_index": 1 + i, "offset": [x, y], "$weg": [SIDE[0] - x, SIDE[1] - 18 - y], **shortcut(i + 1), "$ziffer": f"§f{i + 1}"}})      # (weiß: die Zahl liegt auf dem Ring)
         out[name] = {"type": "panel", "size": list(WINDOW), "controls": [
             {"grund@kaw_gitter.bild": {"size": ["100%", "100%"], "texture": f"{HOME}/liste", "layer": 0}},
             {"scheibe@kaw_gitter.bild": {"size": [DISC, DISC], "texture": f"{HOME}/{name}", "bilinear": True, "layer": 1, "offset": [MIDDLE[0] - DISC // 2, MIDDLE[1] - DISC // 2]}},

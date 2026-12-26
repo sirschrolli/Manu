@@ -186,7 +186,7 @@ def intro() -> dict:
         {"schwarz": picture("textures/ui/Black", ["100%", "100%"], 1)}, *controls]}
     named = shown("intro", layer=3, controls=[
         {"dunkel": picture("textures/ui/Black", ["100%", "100%"], 1, alpha=0.45)},
-        {"name": picture("textures/kaw/gui/intro_title", ["72%", "19.4%x"], 2, **at("center", 0, "-12%"))},
+        {"name": picture("textures/kaw/gui/intro_title", ["72%", "22.4%x"], 2, **at("center", 0, "-10%"))},
         {"untertitel": picture("textures/kaw/gui/intro_dragon_warfare", ["50%", "9.1%x"], 2, **at("center", 0, "13%"))}])
     named["bindings"] = [read("intro", some(1, 2), "#visible")]
     return shown("intro", layer=40, controls=[
