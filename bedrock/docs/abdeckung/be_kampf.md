@@ -30,6 +30,7 @@ Aussehen und Bewegungen am Bildschirm prüft der Server nicht: Das zeigt erst ei
 | Härte aller Feinde (`mobs/hardness.js`; Probe „Härte aller Feinde“ in `tests/monster.js`: jede Art, Leben und Hieb) | Nur wer einen Kampfstil hat, bekam das doppelte Leben; siebzehn Arten nicht (Tiefenhüter 500 statt 1000, beide Riffwächter, Windgeist, Schreinling, Plagegeist, Silberling, Leermilbe, Vampir, Nachtschwinge, Kobold, Geisterreiter und -hund, Rankling, Sternspinnling, Mondmotte, Seraphling) | Alle doppelt, auch die, die schon in der Welt sind. Ein Anführer 2,3-fach, unter dem Blutmond +40 % vom Grundwert (beides addiert wie in Java); im Dungeon behält er seinen Zuschlag |
 | Rüstung der Wesen (`mobs/armor.js`) | 54 Arten: fester Abschlag von 2,8 % je Punkt, das machte sie 5 bis 9 % zäher; Sternenfresser und Seraphling hatten keine | Javas Formel, Treffer für Treffer: Schwache Hiebe hält sie besser ab als starke. Vom Höhlentroll (sechs Punkte) kommen von zwei Schaden 1,6 an, von zehn 9,5 |
 | Odem des Frostgeists, Panzer der Frostschildkröte, Funken des Zahnradrollers | 2,25-mal so hart wie in Java | In Java nennt dieser Schaden niemanden, darum wächst er weder mit „Schwer“ noch mit der Härte: 1,5, 5 und 4 |
+| Rußschwinge | biss nie: Sie kreiste immer drei Blöcke entfernt | kreist mal enger, mal weiter und beißt, wenn sie nahe kommt (4, wie in Java), dazu der Sturzflug (5) |
 | Moorschnapper, Mammut, Riesenschildkröte | Moorschnapper und Mammut trugen ihre Rüstung doppelt (fester Abschlag und Formel); bei der Schildkröte kam die Rüstung vor dem Panzer | wie in Java: Im Panzer kommt beim Moorschnapper ein gutes Drittel durch, von acht Schaden bleiben 1,84 |
 | Räuberhauptmann, Piratenkapitän | galten als Bosse: 80 und 70 Leben, kein Kampfstil | Feinde wie ihre Leute: 160 und 140 Leben, Hiebe × 1,5, Kampfstil, Witterung 48; sie verschwinden weiter nicht von selbst |
 | Wilder Jäger, Enderdrache, Aschenkönig | wie im Spiel | Bosse der Härte: +15 % Schaden, heilen sich in Ruhe zwei Hundertstel je Sekunde; Jäger 275 Leben, der Drache nimmt vier Fünftel des Schadens (wie 250 Leben). Der Aschenkönig behält Bedrocks 600 Leben (Java 375) |
@@ -51,12 +52,19 @@ Gezählt wie in Java (`werk/dorfnacht`): „Schwer“, ein Spieler schwebt zwöl
 | Wald, alles zusammen (Boden, Dächer, Höhlen darunter) | 3 bis 8 / 20 | 18 bis 28, im Mittel 25 / 105 | 9 bis 15, im Mittel 12 / 27 |
 | davon in Java auf dem Waldboden | Wald 2 bis 4, dunkler Wald 3 bis 9 | | mehr als 5 kommen nicht dazu |
 | Höhle, 16 bis 24 Blöcke unter null | nachts 0 bis 6, am Tag 3 bis 9 / 27 und 34 | 14 bis 17, im Mittel 16 / 85 | 4 bis 9, im Mittel 7 / 24 |
-| Unter Dächern im Dorf, vier Nächte (be_geschichte) | 7 erschienen | 140 | höchstens 2 je Nacht und Spieler (im Dorf noch nicht nachgemessen) |
+| Dorf, unter Dächern erschienen (Fachwerk- und Lehmdorf, je eine Nacht) | 2 und 4 | 14 und 59 | 2 und 3 |
+| Dorf, unter freiem Himmel zugleich | 1,4 | 2,4 | 1,7 |
+
+In diesen zwei Nächten fehlte morgens kein Bewohner und keine Wache; ein Eisenwächter von zweien fiel (in Java zwei von acht). Vorher zählte be_geschichte (`tests/lang/dorf_nacht.js`).
 
 Der Grund: Alles, was ein Dach oder Laub über sich hat, zählt in Bedrock als Untergrund und hat einen eigenen, doppelt so großen Vorrat, den das Spiel nah an den Spieler setzt und jede Sekunde auffüllt.
 Jetzt hat jeder Spieler drei Guthaben (im Freien und unter Bäumen, unter Dächern, in der Tiefe). Sie wachsen mit der Zeit und mit jedem Schritt in neues Land; ist eines leer, geht der Neue im selben Tick wieder.
 Das trifft je Spieler etwa jede zweite Sekunde einen (894 in neun Minuten bei drei Spielern) und kostet dann knapp eine Millisekunde; dafür leben um ihn halb so viele. Der Schein einer Lampe hält sie jetzt überall fern, nicht mehr nur in den Dörfern (Java: Blocklicht null).
 Was Ereignisse, Orte und Bosse rufen, trägt das Schlagwort `kaw_called` und zählt nicht.
+
+Fallen für Ungeheuer („Farmen“): Steht ein Spieler zwei Minuten am selben Fleck und wollen alle nur noch in einer engen finsteren Kammer erscheinen, weil ringsum alles hell ist, rückt dort alle drei Sekunden
+einer nach, höchstens sieben zugleich. Eine Kammer mit 196 finsteren Feldern, alle fünf Sekunden geerntet, gibt in der Minute: Java 7 und 10 auf Höhe 250, 11 und 20 am Boden; Bedrock ohne jede Begrenzung 12;
+mit ihr nach den ersten zwei Minuten 4, 6 und 9 in drei Läufen – abgewiesen wurde dabei fast niemand (0, 4 und 8), mehr schickt das Spiel dort nicht. Nachts gilt es nur ab Höhe 160 (am Boden kämen sie in Java draußen im dunklen Land), und nie, wo im Umkreis von 40 Blöcken Dorfbewohner oder Bürger leben.
 
 Bleibt anders, weil es dem Spiel gehört: Rudelgrößen der Monster (Javas „vier“ sind vier Versuche, daraus werden ein bis drei), Fische, Ertrunkene, Delfine in den offenen Meeren, die Gewichte im Nether,
 Lamas in der Savanne, Pandas und Papageien am Dschungelrand, Bedrocks eigene Arten. Leuchttintenfische erscheinen nicht mehr in unseren Dungeons.

@@ -234,8 +234,9 @@ const SPECIAL = /realm_|_image$|_clone$|_illusion$/;
 const HANDLESS = /archer|crossbowman|creeper|:skeleton$|stray|bogged|parched|pillager|illusioner|breeze|blaze|witch$|evocation|guardian|creaking|kobold|vex$|piglin$|anglerfish|bone_caller|wailing_spirit|spark_imp|frost_spirit|web_weaver|seraphling/;
 /** Hoglin und Zoglin schlagen in Java mit drei bis acht zu, wie es kommt. */
 const VARIES = /hoglin|zoglin/;
-/** Diese beiden treffen nur mit ihrer Kunst, und die hat in Java ihre eigene Zahl: der Sporenstoß, der Sturz aus der Luft. */
-const ARTFUL = { "kingdomsatwar:spore_puffer": 3, "kingdomsatwar:ghost_rider": 6 };
+/** Diese treffen vor allem mit ihrer Kunst, und die hat in Java ihre eigene Zahl: der Sporenstoß, der Sturz aus der Luft. (Die Rußschwinge beißt auch, mit vier – aber nur,
+ *  wenn sie ihm beim Kreisen nahe genug kommt, und das kann dauern.) */
+const ARTFUL = { "kingdomsatwar:spore_puffer": 3, "kingdomsatwar:ghost_rider": 6, "kingdomsatwar:soot_wing": 5 };
 probe("Härte aller Feinde", async ({ ok, player, dimension, at, wait }) => {
   const time = world.getTimeOfDay(), short = id => id.replace(/^\w+:/, ""), odd = [], ids = Object.keys(ENEMIES);
   while (bloodMoonDay(day())) world.setAbsoluteTime(world.getAbsoluteTime() + 24000);
@@ -294,12 +295,14 @@ probe("Härte aller Feinde", async ({ ok, player, dimension, at, wait }) => {
         };
         hears.add(listen);
         mob.applyDamage(1, { cause: "entityAttack", damagingEntity: me });
+        let near = Infinity;
         for (let n = 0; n < (id === "minecraft:warden" ? 90 : 44) && !fits && mob.isValid; n++) {
           await wait(4);
+          if (mob.isValid) near = Math.min(near, Math.hypot(mob.location.x - spot.x, mob.location.y - spot.y, mob.location.z - spot.z));
           if (n % 5 === 4 && mob.isValid && Math.hypot(mob.location.x - spot.x, mob.location.z - spot.z) > 5) mob.teleport({ x: spot.x + 2, y: spot.y + 0.1, z: spot.z });
         }
         hears.delete(listen);
-        if (!fits) hits.push(`statt ${round(want)}`);
+        if (!fits) hits.push(`statt ${round(want)} (nah ${round(near)}${mob.isValid ? `, in ${short(dimension.getBlock(mob.location)?.typeId ?? "")}` : ", fort"})`);
         if (mob.isValid) mob.remove();
         for (const e of dimension.getEntities({ location: spot, maxDistance: 7, excludeTypes: ["minecraft:player"] })) if (Math.abs(e.location.z - spot.z) < 3.8 && (e.location.x > at.x) === (spot.x > at.x)) e.remove();
         await wait(2);

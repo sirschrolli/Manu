@@ -1,11 +1,11 @@
 // Schmiede: Schlackengolem (Bodenschlag, Magmabatzen), Funkenkobold (wirft Funken, hüpft davon), Hammerknecht (Rüstungsbrecher) und Rußschwinge
 // (kreist, beißt, stürzt herab).
 import { play } from "../../../core/body.js";
-import { chance, dist, facing, norm, rand, sub } from "../../../core/vec.js";
+import { dist, facing, norm, rand, sub } from "../../../core/vec.js";
 import { crit, dust, own, shock, snd, sparks } from "../../fx.js";
 import { middle } from "../../strike.js";
 import { gravity, lead, lob, shoot } from "../../shots.js";
-import { circle, drift, due, effect, glide, halt, touching } from "../lib.js";
+import { circle, drift, effect, glide, halt, touching } from "../lib.js";
 import { dungeon, num } from "./lib.js";
 
 const burning = (f, victim) => victim.setOnFire(2, true);
@@ -127,14 +127,19 @@ dungeon("soot_wing", {
 }, {
   think(f, foe) {
     if (!foe) return halt(f.mob);
-    const { mob } = f, far = f.distanceTo(foe);
-    // dicht über seinem Kopf stößt sie immer wieder zu
-    if (far < 3 && chance(0.5) && due(f, "Biss", 30)) {
-      drift(mob, { ...sub(middle(foe, 0.8), mob.location) }, 6);
-      if (far < 2.2 && f.strike(foe, [1])) play(mob, "attack");
+    const { mob, data, now } = f, far = f.distanceTo(foe);
+    // Dicht über seinem Kopf kreist sie, mal enger, mal weiter. Kommt sie ihm dabei nahe, fliegt sie ihm ins Gesicht und beißt; dann hat er anderthalb Sekunden Ruhe
+    if (far < 3 && now >= (data.bites ?? 0)) {
+      if (far < 2.2) {
+        data.bites = now + 30;
+        if (f.strike(foe, [1])) play(mob, "attack");
+      } else {
+        const way = norm(sub(middle(foe, 0.8), mob.location));
+        drift(mob, { x: way.x * 0.35, y: way.y * 0.35, z: way.z * 0.35 }, 6);
+      }
       return undefined;
     }
-    circle(f, foe, { radius: 3, height: 2.6, speed: 0.28, turn: 40 });
+    circle(f, foe, { radius: 3 + Math.sin(now * 0.03), height: 2.6 + Math.sin(now * 0.07) * 0.6, speed: 0.28, turn: 40 });
     return undefined;
   },
 });

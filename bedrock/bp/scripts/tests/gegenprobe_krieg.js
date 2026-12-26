@@ -108,10 +108,16 @@ probe("Gegenprobe Krieg: Gefolge", async ({ ok, player, dimension, at, wait }) =
   men.forEach((f, i) => f.entity.teleport({ x: at.x - 11.5, y: at.y, z: at.z - 1 + i }));
   const foe = dimension.spawnEntity("minecraft:husk", { x: at.x - 8.5, y: at.y, z: at.z + 0.5 });
   for (const effect of ["resistance", "weakness"]) foe.addEffect(effect, 20000, { amplifier: 255, showParticles: false });
-  await wait(100);
+  // (Er bleibt auf seinem Fleck: Sonst stoßen ihn ihre Hiebe dem Herrn hinterher, das Gefecht zieht mit, und niemand fällt zurück – oder er stürzt vom Steg)
+  const pin = () => foe.isValid && foe.teleport({ x: at.x - 8.5, y: at.y, z: at.z + 0.5 });
+  for (let i = 0; i < 25; i++) {
+    await wait(4);
+    pin();
+  }
   const busy = men.filter(f => f.target?.id === foe.id).length;
   for (let x = -13.5; x < 42; x += 0.28) {
     me.teleport({ x: at.x + x, y: at.y, z: at.z + 0.5 });
+    pin();
     await wait(1);
   }
   await wait(40);

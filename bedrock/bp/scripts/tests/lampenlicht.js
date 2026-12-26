@@ -69,7 +69,7 @@ probe("Lampenlicht", async ({ ok, equal, player, dimension, at, wait }) => {
     // Wie viele kommen: im Freien und unter Bäumen fünf, unter einem Dach einer, in der Tiefe sieben – dann ist lange Ruhe
     set("minecraft:air", 15, 0, 1);
     await wait(10);
-    const { free, roof, deep } = POCKETS;
+    const { free, roof, deep, trap } = POCKETS;
     accounts.clear();
     equal(await band(12), free.most, "auf freiem Feld");
     equal(await band(6), 0, "gleich darauf keiner mehr");
@@ -96,6 +96,31 @@ probe("Lampenlicht", async ({ ok, equal, player, dimension, at, wait }) => {
     accounts.get(me.id).cell = "anderswo";
     accounts.get(me.id).seen.clear();
     equal(await band(6), 1, "neues Land");
+    // Eine Falle: Er steht lange still, und alle wollen in derselben finsteren Kammer erscheinen. Dann rücken sie rasch nach – nur nicht nachts am Boden, da kämen sie draußen
+    fill([-4, 4, -17], [8, 4, -8], "stone");
+    world.setTimeOfDay(6000);
+    await wait(10);
+    accounts.clear();
+    equal(await band(24), roof.most, "noch steht er nicht lange genug hier");
+    const own = accounts.get(me.id);
+    own.since -= 2400;
+    equal(await band(12), trap.most, "an der Falle");
+    own.tick -= 2 * trap.pause;
+    equal(await band(12), 2, "sie füllt sich rasch wieder");
+    own.tick -= 2 * trap.pause;
+    world.setTimeOfDay(18000);
+    await wait(5);
+    equal(await band(6), 0, "nachts am Boden ist es keine");
+    world.setTimeOfDay(6000);
+    const neighbour = dimension.spawnEntity("kingdomsatwar:villager", cell(4, 0, 2));
+    await wait(5);
+    equal(await band(6), 0, "neben einem Dorfbewohner auch nicht");
+    neighbour.remove();
+    own.tries.push([at.x + 60, at.z]);
+    equal(await band(6), 0, "und nicht, wo sie von weit her kommen");
+    world.setTimeOfDay(18000);
+    fill([-4, 4, -17], [8, 4, -8], "air");
+    await wait(10);
     // Wen ein Script ruft, der trägt einen Vermerk; und wo von selbst niemand erscheint, geht auch niemand
     equal(await band(6, one => one.addTag("kaw_called")), 6, "gerufen");
     nature.on = before;

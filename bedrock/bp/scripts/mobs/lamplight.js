@@ -7,7 +7,7 @@
 //   jemand sieht.
 //   (Gemessen: docs/abdeckung/be_kampf.md, „Wie viele Ungeheuer in einer Nacht“)
 import { system, world } from "@minecraft/server";
-import { openSky } from "../core/sky.js";
+import { isDay, openSky } from "../core/sky.js";
 import { guard } from "../core/time.js";
 import { placeAt } from "../world/places.js";
 import { STYLE } from "./fight.js";
@@ -33,23 +33,33 @@ export const POCKETS = {
   free: { most: 5, pause: 360, stretch: 18 },
   roof: { most: 1, pause: 9000, stretch: 900 },
   deep: { most: 7, pause: 360, stretch: 10 },
+  trap: { most: 7, pause: 60, stretch: Infinity },
 };
 const FULL = Object.fromEntries(Object.entries(POCKETS).map(([zone, { most }]) => [zone, most]));
+/**
+ * Eine Falle für Ungeheuer: Wer alles ringsum ausleuchtet bis auf eine dunkle Kammer und sich danebenstellt, dem füllt sie sich in Java sofort wieder, denn alle siebzig
+ * drängen nun dorthin. Hier erkennt man sie daran, dass er sich zwei Minuten lang kaum acht Blöcke weit bewegt und das letzte Dutzend, das erscheinen wollte, auf engem Raum kam.
+ * Dann gilt für die Kammer ein eigenes Guthaben (`trap`). Gemessen an 196 finsteren Feldern: Java gibt sieben bis zehn in der Minute auf Höhe 250 und elf bis zwanzig am Boden,
+ * Bedrock von sich aus zwölf. Nachts nur hoch in der Luft – am Boden kämen sie in Java draußen im Land –, und nie, wo Dorfbewohner oder Bürger leben: Dort sind die finsteren
+ * Ecken der Häuser keine Falle.
+ */
+const TRAP = { still: 2400, room: 8, tries: 12, narrow: 32, high: 160, folk: 40 }, FOLK = ["kaw_villager", "kaw_citizen"];
 /** Neues Land: ein Würfel dieser Kantenlänge, in dem er seit einer Minute nicht war. (Wer im Kampf hin und her läuft, betritt keines.) */
 const CELL = 24, FORGET = 1200, CELLS = 40;
 
-/** Kennung des Spielers -> { free, roof, deep, tick, cell, seen: Map(Würfel -> Tick) } */
+/** Kennung des Spielers -> { free, roof, deep, tick, cell, spot und since (wo er sich seit wann kaum rührt), seen: Map(Würfel -> Tick), tries: [[x, z] …] (wo zuletzt jemand erscheinen wollte) } */
 export const accounts = new Map();
 world.afterEvents.playerLeave.subscribe(({ playerId }) => accounts.delete(playerId));
 function account(player, now) {
   const { x, y, z } = player.location, cell = `${Math.floor(x / CELL)},${Math.floor(y / CELL)},${Math.floor(z / CELL)}`;
   let own = accounts.get(player.id);
-  if (!own) accounts.set(player.id, own = { ...FULL, tick: now, cell, seen: new Map() });
+  if (!own) accounts.set(player.id, own = { ...FULL, tick: now, cell, spot: { x, y, z }, since: now, seen: new Map(), tries: [] });
   if (own.tick !== now || own.cell !== cell) {
     const fresh = own.cell !== cell && now - (own.seen.get(cell) ?? -FORGET) >= FORGET;
     for (const zone in POCKETS) own[zone] = Math.min(POCKETS[zone].most, own[zone] + (now - own.tick) / POCKETS[zone].pause + (fresh ? CELL / POCKETS[zone].stretch : 0));
     own.tick = now;
     own.cell = cell;
+    if (Math.hypot(x - own.spot.x, y - own.spot.y, z - own.spot.z) > TRAP.room) Object.assign(own, { spot: { x, y, z }, since: now });
   }
   own.seen.delete(cell);
   own.seen.set(cell, now);
@@ -65,9 +75,17 @@ export function zoneOf(dimension, at) {
   return (dimension.getTopmostBlock({ x: Math.floor(at.x), z: Math.floor(at.z) })?.y ?? at.y) + 1 - at.y > ROOF ? "deep" : "roof";
 }
 
+const wide = list => Math.max(...list) - Math.min(...list);
+/** Steht er an einer Falle (TRAP)? */
+const trapping = ({ since, tries }, now) => now - since >= TRAP.still && tries.length >= TRAP.tries && wide(tries.map(at => at[0])) <= TRAP.narrow && wide(tries.map(at => at[1])) <= TRAP.narrow;
+function isTrap(own, dimension, at, now) {
+  if (!own.length || !own.every(one => trapping(one, now)) || at.y < TRAP.high && !isDay({ dimension })) return false;
+  return !FOLK.some(family => dimension.getEntities({ location: at, maxDistance: TRAP.folk, families: [family], closest: 1 }).length);
+}
+
 /** Gehen um diesen Spieler schon genug um? */
-function enough(player, zone, newcomer) {
-  let room = POCKETS[zone].most;
+function enough(player, zone, newcomer, most) {
+  let room = most;
   for (const mob of player.dimension.getEntities({ location: player.location, maxDistance: NEAR, families: ["monster"] })) {
     if (mob.id !== newcomer && CROWD.has(mob.typeId) && zoneOf(mob.dimension, mob.location) === zone && --room < 1) return true;
   }
@@ -78,9 +96,11 @@ export function turnedAway({ id, typeId, dimension, location }) {
   if (!CROWD.has(typeId) || dimension.id !== OVERWORLD) return false;
   const now = system.currentTick, near = typeId === SWIMS ? [] : dimension.getPlayers({ location, maxDistance: NEAR }), own = near.map(player => account(player, now));
   const zone = near.length ? zoneOf(dimension, location) : undefined;
-  if (own.some(left => left[zone] < 1) || near.some(player => enough(player, zone, id))) return true;
+  for (const { tries } of own) if (tries.push([location.x, location.z]) > TRAP.tries) tries.shift();
+  const pocket = zone && isTrap(own, dimension, location, now) ? "trap" : zone;
+  if (own.some(left => left[pocket] < 1) || near.some(player => enough(player, zone, id, POCKETS[pocket].most))) return true;
   if (NIGHT.has(typeId) && lamplit(dimension, location) && placeAt(dimension, location, RIM)?.kind !== "village_vampire") return true;
-  for (const left of own) left[zone]--;
+  for (const left of own) left[pocket]--;
   return false;
 }
 
