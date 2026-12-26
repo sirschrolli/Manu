@@ -315,8 +315,10 @@ def reader(k: int) -> dict:
 
 def body(ui: dict) -> dict:
     """Eine Leiste, wie sie dasteht. Der Auftritt und der Abgang zeigen dieselbe noch einmal, in Bewegung."""
-    slow = {"uv": chain(ui, "stroemt", "uv", ([0, 0], [128, 0], 5.76), ([128, 0], [256, 0], 5.76))}
-    fast = {"uv": chain(ui, "rauscht", "uv", ([0, 0], [128, 0], 2.56), ([128, 0], [256, 0], 2.56))}
+    # Das Band auf dem Bogen ist um eine Musterlänge (256) breiter als der Balken. Zu sehen ist immer nur ein Fenster so breit wie der Balken (`seen`); es wandert genau
+    # eine Musterlänge weit und beginnt dann unmerklich von vorn. Zeigte es das ganze Band, schöbe es sich hinaus ins Leere, und die volle Leiste liefe scheinbar leer.
+    seen = lambda strip: (*strip[:2], BAR[2], BAR[3])  # noqa: E731
+    flow = lambda name, y, t: {"uv": chain(ui, name, "uv", ([0, y], [128, y], t), ([128, y], [256, y], t))}  # noqa: E731
     pulse, soft, wave = (chain(ui, name, "alpha", (a, b, t), (b, a, t), easing="in_out_sine") for name, a, b, t in (("puls", 0.25, 1.0, 0.55), ("schimmer", 0.5, 0.85, 0.9), ("woge", 0.1, 0.34, 0.55)))
     # Glanz: Schmale Fenster ziehen alle paar Sekunden über die Leiste; darin sieht man den hellen Rahmen, der dabei an seinem Platz bleibt.
     # Drei ineinander, immer schmaler und heller: So wirkt der Streif weich
@@ -330,10 +332,10 @@ def body(ui: dict) -> dict:
     gems = [(BAR[0] - 4, BAR[1] - 10 + TOP, 190, 9)] * 3
     return {"type": "panel", "size": FULL, "controls": [
         {"schatten": common("schatten", (96, 32), SHADE, (-14, 2, 268, HIGH + 6), bilinear=True, alpha=0.62)},
-        {"stroemt": picture(STRIP, FLOW, INNER, shown("#ruhig"), **slow)},
-        {"rauscht": picture(STRIP, FLOW + 1, INNER, shown("#letzte"), visible=False, **fast)},
-        {"glueht": picture(SHINE, RUSH, INNER, shown("#letzte"), visible=False, alpha=wave, **fast)},
-        {"glas": picture(ICY, GLASS, INNER, shown("#schild"), visible=False, alpha=soft)},
+        {"stroemt": picture(seen(STRIP), FLOW, INNER, shown("#ruhig"), **flow("stroemt", STRIP[1], 5.76))},
+        {"rauscht": picture(seen(STRIP), FLOW + 1, INNER, shown("#letzte"), visible=False, **flow("rauscht", STRIP[1], 2.56))},
+        {"glueht": picture(seen(SHINE), RUSH, INNER, shown("#letzte"), visible=False, alpha=wave, **flow("glueht", SHINE[1], 2.56))},
+        {"glas": picture(seen(ICY), GLASS, INNER, shown("#schild"), visible=False, alpha=soft)},
         {"kante": {"type": "panel", "size": FULL, "bindings": [shown("#offen")], "controls": [{"licht": cover(EDGE, RIM, "#kante")}]}},
         {"spur": cover(TRAIL, TRACE, "#deckt")},
         {"leer": cover(EMPTY, HOLLOW, "#spur")},
@@ -384,7 +386,7 @@ def effects(ui: dict, motes: dict) -> list:
     ui["zuckt_bildnis"] = {"anim_type": "offset", "easing": "out_elastic", "duration": 0.34, "from": [share(HEAD_AT[0] - 3, W), share(HEAD_AT[1] + 2, HIGH)], "to": [share(HEAD_AT[0], W), share(HEAD_AT[1], HIGH)]}
     ui["treffer"] = hold({"blitz": {**cover(EDGE, FLASH, "#deckt"), "alpha": fade("blitzt", 0.95, 0.0, 0.26)}},
                          {"schmerz": {**picture(FACE, FACE_Z + 1, HEAD_AT, bilinear=True, color=[1.0, 0.34, 0.27]), "offset": "@kaw_bosse.zuckt_bildnis", "alpha": fade("schmerzt", 0.85, 0.0, 0.34, "in_quad")}})
-    ui["heilt"] = hold({"schein": picture(SHINE, GLOWING, INNER, color=[0.72, 1.0, 0.76], alpha=fade("heilend", 0.8, 0.0, 0.7, "in_quad"))})
+    ui["heilt"] = hold({"schein": picture((*SHINE[:2], BAR[2], BAR[3]), GLOWING, INNER, color=[0.72, 1.0, 0.76], alpha=fade("heilend", 0.8, 0.0, 0.7, "in_quad"))})
     ui["phase"] = hold({"rahmen_hell": picture(LIGHT, GLEAM, BODY, alpha=fade("erhellt", 1.0, 0.0, 0.8, "in_quad"))}, {"hof_hell": picture(AURA, HALO + 2, BODY, alpha=fade("erhellt_lang", 1.0, 0.0, 1.4, "in_quad"))})
     # Der Edelstein über einer Kerbe zerspringt: Welche es ist, sagt ein Buchstabe – jede hat zwei, damit auch dieselbe zweimal nacheinander zerspringen kann
     for i, name in enumerate(("splitter", "funken")):

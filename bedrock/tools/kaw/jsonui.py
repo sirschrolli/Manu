@@ -1323,6 +1323,101 @@ def check(rp: Path, vanilla=None, pictures=frozenset()) -> list[str]:
     return sorted(set(out))
 
 
+def regions(rp: Path) -> list[str]:
+    """Liegt jeder Ausschnitt in seinem Bild – auch unterwegs? Wo eine Bewegung ihn hinausschiebt, malt das Gerät nichts: So lief bis zum 26.12.2026 jede volle Bossleiste
+    scheinbar leer, und gesehen hat es keiner, weil am Anfang alles stimmte. Geprüft werden alle unsere Dateien, von jeder Bewegung Anfang, Mitte und Ende jedes
+    Abschnitts. Steht der Name des Bilds erst im Spiel fest, muss der Ausschnitt in wenigstens eines passen, dessen Pfad so anfängt wie einer in der Datei."""
+    from PIL import Image
+    screens, sizes, out = Screens(rp / "ui"), {}, []
+
+    def size(file: Path):
+        if file not in sizes:
+            sizes[file] = Image.open(file).size
+        return sizes[file]
+
+    def spots(ref, space, given, met=()) -> list:
+        """Alle Stellen, an denen ein Ausschnitt im Lauf steht: [x, y] – oder ("rahmen", Anzahl) bei einer Bilderfolge."""
+        if isinstance(ref, list):
+            return [ref] if len(ref) == 2 and all(isinstance(n, (int, float)) for n in ref) else []
+        if isinstance(ref, str) and ref.startswith("$") and ref not in met:
+            return [spot for own in given.get(ref, []) for spot in spots(own, space, given, (*met, ref))]
+        found = []
+        while isinstance(ref, str) and ref.startswith("@") and ref not in met:
+            met = (*met, ref)
+            try:
+                move, space = screens.find(ref[1:], space)
+            except KeyError:
+                break
+            if move.get("anim_type") == "flip_book" and isinstance(move.get("frame_count"), (int, float)):
+                found.append(("rahmen", move["frame_count"]))
+            elif move.get("anim_type") == "uv":
+                for a in spots(move.get("from"), space, given):
+                    for b in spots(move.get("to"), space, given):
+                        found += [a, [(p + q) / 2 for p, q in zip(a, b)], b]
+            ref = move.get("next")
+        return found
+
+    def fits(spot, part, whole) -> bool:
+        if spot[0] == "rahmen":                                                    # (wie breit ein Rahmen ist, sagt das Bild: seine Breite durch ihre Zahl)
+            return part is None or abs(whole[0] / spot[1] - part[0]) < 0.51 and part[1] <= whole[1]
+        wide, high = part or (0, 0)
+        return -0.01 <= spot[0] <= whole[0] - wide + 0.01 and -0.01 <= spot[1] <= whole[1] - high + 0.01
+
+    for file in sorted((rp / "ui").glob("*.json")):
+        content = read(file)
+        space, text = content.get("namespace", file.stem), file.read_text(encoding="utf-8")
+        # Bilder, deren Name erst im Spiel entsteht: alles, was in der Datei nur angefangen dasteht („textures/kaw/gui/boss/“) – ohne die, die sie sonst ganz nennt
+        given, named = {}, {hit for hit in re.findall(r"textures/kaw/[\w/.-]*", text)}
+        whole = {rp / f"{hit}.png" for hit in named if (rp / f"{hit}.png").is_file()}
+        begun = {found for hit in named if rp / f"{hit}.png" not in whole and (rp / hit).parent.is_dir() for found in
+                 ((rp / hit).glob("*.png") if hit.endswith("/") else (rp / hit).parent.glob(f"{Path(hit).name}*.png"))}
+        maybe = begun - whole or begun
+
+        def collect(one):
+            for key, own in one.items() if isinstance(one, dict) else enumerate(one):
+                if isinstance(key, str) and key.startswith("$") and isinstance(own, (list, str)):
+                    given.setdefault(key.split("|")[0], []).append(own)
+                if isinstance(own, (dict, list)):
+                    collect(own)
+
+        collect(content)
+
+        def look(own, path, name):
+            if name:
+                try:
+                    base, _ = screens.find(name, space)
+                    own = {**base, **own}
+                except KeyError:
+                    pass
+            refs = [own[key] for key in ("uv",) if key in own] + [ref for ref in own.get("anims") or [] if isinstance(ref, str)]
+            part = own.get("uv_size")
+            for hit in [part] if isinstance(part, list) else given.get(part, []) if isinstance(part, str) else [None]:
+                hit = hit if isinstance(hit, list) and len(hit) == 2 and all(isinstance(n, (int, float)) for n in hit) else None
+                places = [spot for ref in refs for spot in spots(ref, space, given)] or ([[0, 0]] if hit else [])
+                picture = own.get("texture")
+                if not places or (hit is None and all(spot == [0, 0] for spot in places)):
+                    continue
+                if isinstance(picture, str) and picture.startswith("textures/"):
+                    sheets = [rp / f"{picture}.png"] if (rp / f"{picture}.png").is_file() else []
+                else:
+                    sheets = sorted(maybe)
+                bad = [spot for spot in places if sheets and not any(fits(spot, hit, size(sheet)) for sheet in sheets)]
+                if bad:
+                    where = f"nicht in {picture} {size(sheets[0])}" if len(sheets) == 1 else f"in keinem der {len(sheets)} Bilder, die „{picture}“ sein kann"
+                    out.append(f"{path}: Ausschnitt {bad[0]} {hit} liegt {where}")
+            for entry in own.get("controls") or []:
+                for key, child in entry.items():
+                    label, _, base = key.partition("@")
+                    if isinstance(child, dict):
+                        look(child, f"{path}/{label}", base)
+
+        for key, own in content.items():
+            if isinstance(own, dict) and "anim_type" not in own:
+                label, _, base = key.partition("@")
+                look(own, f"{file.name}: {label}", base)
+    return sorted(set(out))
+
+
 def lineage(node: Node):
     """Ein Element und alles, worin es steckt."""
     while node:

@@ -390,6 +390,7 @@ def check_displays(bp, rp):
         return
     vanilla = SAMPLES / "resource_pack/ui"
     problems.extend(anzeigen.check(bp, rp, vanilla if vanilla.exists() else None))
+    problems.extend(f"ui/{line}" for line in jsonui.regions(rp))
     for ui in (rp / "ui").glob("*.json"):
         text = ui.read_text(encoding="utf-8")
         if re.search(r'"\([^"]*\$actionbar_text\b', text):
