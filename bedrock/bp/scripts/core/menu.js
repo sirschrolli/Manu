@@ -6,7 +6,7 @@ import { onGamepad, onTouch } from "./device.js";
 import { ink } from "./ink.js";
 import { refresh } from "./screen.js";
 import { report } from "./time.js";
-import { join, raw, t } from "./text.js";
+import { join, raw, suited, t } from "./text.js";
 
 // Nur für Proben: vorbereitete Antworten, denn ein simulierter Spieler hat keinen Bildschirm. Je Fenster eine: bei einer Liste ein Stück aus
 // Text oder Schlüssel des Knopfs (oder seine Nummer), bei einem Formular die Werte, bei Ja/Nein true oder false.
@@ -244,6 +244,8 @@ function barOf(way, turns) {
 /** Das Formular dazu: { form, shown: was darin steht (für Proben), buttons: Nummer -> Eintrag, drawing: welche Seite }. `way`: was „Zurück“ tut, wenn es nicht
  *  unter den Einträgen steht; `turns`: das Blättern. */
 function frame(player, { title, body, entries, turns, way, rows, cards, wheel, sheet, page, middle, chart, picture }) {
+  const fitting = part => suited(player, part);
+  [body, chart, middle] = [body, chart, middle].map(fitting);
   // auf Pergament und auf Mojangs hellen Knöpfen dunkle Schrift, sonst helle
   const own = look.of(player), paper = own && onPaper(title), ground = own && !paper ? "dark" : "light", plain = paper ? "light" : "dark";
   way ??= entries.find(isBack) ?? (own && (entries.find(isEnd) ?? shut));
@@ -266,7 +268,7 @@ function frame(player, { title, body, entries, turns, way, rows, cards, wheel, s
   if (plan) lower.push(["§0§m§r", picture]);
   lower.forEach(cell => add(...cell));
   for (const [at, entry] of (own || !way ? rest : [...rest, way]).entries()) {
-    const { text, info, header, divider, run, focus } = entry;
+    const { divider, run, focus } = entry, [text, info, header] = [entry.text, entry.info, entry.header].map(fitting);
     if (run || round) {
       const start = focus && own && (wheel || page || onGamepad(player)), fixed = places && `${run ? "§a" : "§c"}${start ? "§1" : entry.closed ? "§2" : "§0"}§r`;     // hier steht mit dem Controller die Auswahl
       const words = entry.bare && places ? { rawtext: [{ text: " " }] } : ink(info === undefined ? text : join(text, "\n", info), places && (drawing !== PAGES.compass || at >= STONES) ? "dark" : ground);
@@ -353,10 +355,10 @@ export async function grid(player, { page, title, body, cells, focus, quick }) {
   const paper = PAPER[page] && onPaper(title), ground = paper ? "light" : "dark";
   if (!prepared.has(player.id) && page !== PAGES.size) await look.first?.(player);
   if (!onGamepad(player)) focus = undefined;                                          // eine Maus steht schon irgendwo: Zwei leuchtende Plätze wären einer zu viel
-  const list = Array.from(cells, cell => cell ?? {}), head = led(veil(player, paper ? PAPER[page] : page), title), text = led("§r", body ?? "", ground);
+  const list = Array.from(cells, cell => cell ?? {}), head = led(veil(player, paper ? PAPER[page] : page), title), text = led("§r", suited(player, body ?? ""), ground);
   const form = new ActionFormData().title(head).body(text);
   // `ready`: Der Text ist schon fertig (die Leiste unter dem Raster hat eigene Zeichen)
-  const texts = list.map(({ text: own, run, ready }, i) => ready ?? (own === undefined || own === "" ? "" : led(`${run ? "§a" : "§c"}${i === focus ? "§1" : "§0"}§r`, own, i < FIRST_ICON ? "dark" : ground)));
+  const texts = list.map(({ text: own, run, ready }, i) => ready ?? (own === undefined || own === "" ? "" : led(`${run ? "§a" : "§c"}${i === focus ? "§1" : "§0"}§r`, suited(player, own), i < FIRST_ICON ? "dark" : ground)));
   list.forEach(({ icon }, i) => form.button(texts[i], icon));
   seen?.(player, { grid: page, title: head, body: text, entries: list.map(({ icon, run }, i) => ({ text: texts[i], icon, tap: !!run })) });
   let cell;
@@ -383,6 +385,7 @@ export async function grid(player, { page, title, body, cells, focus, quick }) {
  * `undefined`, wenn der Spieler es schließt.
  */
 export async function form(player, { title, fields, submit }) {
+  fields = fields.map(field => ({ ...field, label: suited(player, field.label), hint: suited(player, field.hint) }));
   seen?.(player, { title: ink(title, "light"), fields: fields.map(({ type, label, options, hint }) => ({ type, label: ink(label), options, hint })), submit });
   // Unser Kennzeichen vorn: Dann liegt es auf dunklem Grund mit goldenem Rand statt auf Mojangs grauem (rp/ui/kaw_gitter.json, formgrund)
   const modal = new ModalFormData().title(look.of(player) ? led(`${VEIL}§r§6`, title) : ink(title, "light"));
@@ -406,6 +409,7 @@ export async function confirm(player, { title, body, yes, no, picture }) {
     seen?.(player, shown);
     return !!answer(player, { title, body, yes, page: drawing });
   }
+  body = suited(player, body);
   seen?.(player, { title: ink(title, "light"), body: ink(body), yes, no });
   if (prepared.has(player.id)) return !!answer(player, { title, body, yes });
   const message = new MessageFormData().title(ink(title, "light")).body(ink(body)).button1(ink(no, "light")).button2(ink(yes, "light"));

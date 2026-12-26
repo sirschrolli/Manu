@@ -1,14 +1,13 @@
 """Prüft ein gebautes Paket, ohne dass ein Spiel läuft: check.py ZIEL [--kurz]
 
 1. Wesen, Gegenstände, Blöcke … gegen die Schemata von Mojang (wie streng der Server ist: unbekannte Felder sind Fehler)
-2. Verweise: Modelle, Bewegungen, Steuerungen, Bilder, Beutetabellen, Kennungen, Texte
+2. Verweise: Modelle, Bewegungen, Steuerungen, Bilder, Beutetabellen, Kennungen; alle Texte (pruefe_texte.py)
 3. Molang: nur Abfragen und Rechenarten, die es gibt; Klammern schließen
 4. Scripts: bekannte Fallen (README, „Falle“)
 5. Stille Fehler: was erst auf dem Gerät eine Zeile ins Inhaltsprotokoll schriebe (pruefe_geraet.py)
 6. Größe: was ein Handy laden muss
 
 Die Schemata und Listen liest es aus einer Kopie von Mojangs „bedrock-samples“ (Umgebungsvariable BEDROCK_SAMPLES); ohne sie entfällt Teil 1."""
-import augen
 import ids as identifiers
 import json
 import os
@@ -24,6 +23,7 @@ from urllib.parse import unquote
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import klangnamen  # noqa: E402
 import pruefe_geraet  # noqa: E402
+import pruefe_texte  # noqa: E402
 from kaw import anzeigen, jsonui  # noqa: E402
 from kaw import audio  # noqa: E402
 
@@ -352,25 +352,9 @@ def check_textures(rp):
                     problems.append(f"Gegenstandsbild {key}: {p} fehlt")
 
 
-def check_languages(rp):
-    texts = {}
-    for file in (rp / "texts").glob("*.lang"):
-        texts[file.stem] = dict(line.split("=", 1) for line in file.read_text(encoding="utf-8").splitlines() if "=" in line)
-    if len(texts) >= 2:
-        de, en = texts.get("de_DE", {}), texts.get("en_US", {})
-        for only, name in ((set(de) - set(en), "en_US"), (set(en) - set(de), "de_DE")):
-            for key in sorted(only)[:10]:
-                problems.append(f"{name}: Text {key} fehlt")
-    # Auf einem Handy gibt es weder Tasten noch Maus: Solche Texte bekommen in rp/texts/wortlaut.*.lang einen eigenen Wortlaut
-    for code, own in texts.items():
-        for key, text in own.items():
-            found = code in augen.KEYS and not augen.FINE.match(key) and augen.KEYS[code].search(re.sub("§.", "", text))
-            if found:
-                problems.append(f"{code}: Text {key} nennt eine Taste („{found[0]}“): {text[:90]}")
-            if odd := jsonui.foreign(text.replace("\\n", "")):
-                problems.append(f"{code}: Text {key} kippt ganz in die dünne Ersatzschrift wegen „{odd}“ (core/text.js, LETTERS): {text[:90]}")
-            if "\\n" in text and not key.startswith(("tip.", "item.")):          # nur Namen von Gegenständen brechen dort um
-                problems.append(f"{code}: Text {key} zeigt im Spiel „\\n“ statt eines Umbruchs: {text[:90]}")
+def check_languages(bp, rp):
+    """Alle Texte (tools/pruefe_texte.py): beide Sprachen, Platzhalter, Tasten, Geräte, Namen, Rohes, Schreibweisen."""
+    problems.extend(pruefe_texte.check(bp, rp))
 
 
 def check_pictures(bp, rp):
@@ -516,7 +500,7 @@ def main():
     check_looks(rp, ids)
     check_materials(bp)
     check_textures(rp)
-    check_languages(rp)
+    check_languages(bp, rp)
     check_windows(rp)
     check_paths(bp, rp)
     check_scripts(bp)

@@ -156,7 +156,8 @@ class Context:
         for code, texts in self.lang.items():
             file = self.rp / f"texts/{code}.lang"
             if file.exists():
-                texts.update(line.split("=", 1) for line in file.read_text(encoding="utf-8").splitlines() if "=" in line)
+                # (Die Texte für genau eins, für Maus und Controller leitet der Abschluss jedes Mal neu ab: tools/kaw/wording.py, devices.py)
+                texts.update(line.split("=", 1) for line in file.read_text(encoding="utf-8").splitlines() if "=" in line and not line.split("=", 1)[0].endswith((".maus", ".pad", ".one")))
 
     def _make_room(self, file: Path) -> None:
         """Eine Datei aus dem Grundpaket darf ersetzt werden (erst lösen, dann schreiben – sonst änderte sich das Grundpaket mit)."""
@@ -437,6 +438,10 @@ class Context:
         self.borrow_used_texts()
         self.fill_gaps()
         self.split_lines()
+        from . import devices, wording
+        ones = wording.singles(self)
+        self.write("bp", "scripts/data/wording.js", "// Erzeugt: Diese Texte gibt es eigens für genau eins („….one“, tools/kaw/wording.py), für die Maus („….maus“) und den Controller („….pad“, tools/kaw/devices.py).\n"
+                   + "".join(f"export const {name} = new Set({json.dumps(keys, separators=(',', ':'))});\n" for name, keys in (("ONES", ones), ("DEVICES", devices.run(self)))))
         if self.tests:
             self.list_keys()
             self.list_names()
@@ -444,6 +449,7 @@ class Context:
         # Formulare dagegen verschluckten ein einzelnes „%“ – dort schaltet rp/ui/server_form.held.part.json das zweite Übersetzen ab.
         for texts in self.lang.values():
             texts.update({k: v.replace("%%", "%") for k, v in texts.items() if "%%" in v})
+        wording.run(self)
         self.basic_letters()
         for code, texts in self.lang.items():
             missing = [k for k in self.lang["de_DE" if code == "en_US" else "en_US"] if k not in texts]
@@ -486,7 +492,7 @@ class Context:
         for file in (self.bp / "scripts").rglob("*.js"):
             for names, path in re.findall(r'import\s*\{([^}]*)\}\s*from\s*"(\.[^"]+)"', file.read_text(encoding="utf-8")):
                 target = (file.parent / path).resolve()
-                if not target.exists() and target.name not in ("lines.js", "keys.js", "names.js"):         # (diese drei schreibt der Abschluss selbst)
+                if not target.exists() and target.name not in ("lines.js", "wording.js", "keys.js", "names.js"):         # (diese vier schreibt der Abschluss selbst)
                     missing.setdefault(target, set()).update(n.split(" as ")[0].strip() for n in names.split(",") if n.strip())
         for target, names in missing.items():
             target.parent.mkdir(parents=True, exist_ok=True)

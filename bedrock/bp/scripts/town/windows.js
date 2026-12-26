@@ -229,8 +229,8 @@ function progress(town, work) {
   const xs = [...new Set(at.map(p => p.x))].sort((a, b) => a - b), zs = [...new Set(at.map(p => p.z))].sort((a, b) => a - b), rows = zs.map(() => xs.map(() => OPEN));
   at.forEach((p, k) => (rows[zs.indexOf(p.z)][xs.indexOf(p.x)] = k === part ? BUSY : k < part ? DONE : OPEN));
   // (die Farbe nur, wo sie wechselt: Eine Burg hat mehr als dreihundert Abschnitte)
-  const map = rows.map(row => row.map((color, i) => (color === row[i - 1] ? "" : color) + TILE).join("")).join("\n");
-  return [G("site.done", done, all), G(crew === 1 ? "site.builder" : "site.builders", crew), t("kaw.town.site.part", Math.floor((place.x0 + place.x1) / 2), Math.floor((place.z0 + place.z1) / 2)), "", `${map}§r`,
+  const middle = { x: (place.x0 + place.x1) / 2, z: (place.z0 + place.z1) / 2 }, map = rows.map(row => row.map((color, i) => (color === row[i - 1] ? "" : color) + TILE).join("")).join("\n");
+  return [G("site.done", done, all), G(crew === 1 ? "site.builder" : "site.builders", crew), t("kaw.town.site.part", paces(P(town.banner), middle), direction(P(town.banner), middle)), "", `${map}§r`,
     join(DONE, TILE, "§r ", G("site.done_key"), "  ", BUSY, TILE, "§r ", G("site.busy"), "  ", OPEN, TILE, "§r ", G("site.open"))];
 }
 async function openSites(player, town) {
@@ -564,10 +564,10 @@ function openCrown(player, town) {
   });
 }
 async function openSettings(player, town) {
-  const { state, chance } = outlook(town), lord = town.owner === player.id;
+  const { state, chance } = outlook(town), lord = town.owner === player.id, age = Math.max(0, Math.floor((now() - town.founded) / DAY.length));
   return list(player, {
     title: t("kaw.town.settings"),
-    body: lines(state === "open" ? G("settlers.open", chance) : G(`settlers.${state}`), G("settlers.hint"), "", t("kaw.town.founded.at", Math.max(0, Math.floor((now() - town.founded) / DAY.length))), ""),
+    body: lines(state === "open" ? G("settlers.open", chance) : G(`settlers.${state}`), G("settlers.hint"), "", age < 1 ? t("kaw.town.founded.today") : t("kaw.town.founded.at", age), ""),
     entries: [
       { text: G("settlers.title"), info: t(town.life.settlers ? "kaw.town.settlers.on" : "kaw.town.settlers.off"), icon: `${UI}FriendsDiversity`, run: () => {
         if (!still(player, town)) return undefined;

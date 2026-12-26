@@ -41,7 +41,7 @@ action.interact.kaw.open=Öffnen
 action.interact.kaw.stranger=Hineingreifen
 # Begleiter
 kaw.begleiter.raven.hint=Dein Rabe hält Ausschau: Ungeheuer in deiner Nähe tragen ein Leuchtzeichen, und er krächzt eine Warnung. Antippen: sitzen oder folgen
-kaw.begleiter.owl.hint=Bei Nacht siehst du mit den Augen deiner Eule, solange sie bei dir ist, und sie jagt die Phantome. Antippen: sitzen oder folgen
+kaw.begleiter.owl.hint=Bei Nacht siehst du mit den Augen deiner Eule, solange sie bei dir ist, und sie jagt die Nachtmahre. Antippen: sitzen oder folgen
 kaw.begleiter.griffin.hint=Leg deinem Greif einen Sattel auf, dann trägt er dich in die Lüfte. Geduckt antippen: sitzen oder folgen
 kaw.begleiter.griffin.ride_hint=Springen: abheben und steigen · Schauen: Richtung, steil hinab zuschlagen · Ducken: sinken, am Boden absteigen
 kaw.begleiter.fox.hint=Dein Fuchs folgt dir, verteidigt dich und gräbt dir hin und wieder etwas aus. Rohes Hühnchen heilt ihn. Antippen: sitzen oder folgen

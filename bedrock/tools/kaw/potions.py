@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image
 
 from .common import MOD, ROOT
+from .itemtext import wrap
 
 JAVA = ROOT / "src/main/java/io/github/sirschrolli/kingdomsatwar/registry"
 SHAPES = ("potion", "splash_potion", "lingering_potion")
@@ -118,7 +119,13 @@ def swirl() -> Image.Image:
     return image
 
 
+#: Die Härte der Welt kürzt jeden Trank (hero/rules/hardness.js, RULES.POTION). In Java steht auf der Flasche schon die kurze Zeit (HardWorld, POTION_DURATION_SCALE) – hier auch.
+HARD = 0.5
+
+
 def clock(ticks: int) -> str:
+    """So lange wirkt es wirklich, wie es auf der Flasche steht."""
+    ticks = int(ticks * HARD)
     return f"{ticks // 1200}:{ticks // 20 % 60:02d}"
 
 
@@ -150,7 +157,7 @@ def dipped(ctx, base: str) -> str:
 
 
 def arrows(ctx, write) -> None:
-    """Pfeile, die ein Achtel so lang wirken wie der Trank (wie in Minecraft); getränkt werden acht mit einem Verweiltrank."""
+    """Pfeile, die ein Achtel so lang wirken wie der Trank (wie in Minecraft; die Härte der Welt halbiert auch das, items/tipped.js); getränkt werden acht mit einem Verweiltrank."""
     table = {}
     for name, base, ticks, level in kinds():
         item, key = f"tipped_arrow_{name}", f"item.minecraft.tipped_arrow.effect.{MOD}.{base}"
@@ -186,7 +193,7 @@ def run(ctx, write) -> list:
             texts = []
             for code in ("de_DE", "en_US"):
                 effect = ctx.name(f"effect.{MOD}.{base}", code) + (" II" if level else "")
-                texts.append(f"{ctx.name(key, code)}\\n§9{effect} ({clock(ticks // 4 if shape == 'lingering_potion' else ticks)})\\n§7{ctx.name(f'effect.{MOD}.{base}.description', code)}")
+                texts.append(f"{ctx.name(key, code)}\\n§9{effect} ({clock(ticks // 4 if shape == 'lingering_potion' else ticks)})" + "".join(f"\\n§7{line}" for line in wrap(ctx.name(f"effect.{MOD}.{base}.description", code))))
             ctx.text(f"tip.{MOD}:{item}", *texts)
             ctx.text(f"item.{MOD}:{item}", ctx.name(key), ctx.name(key, "en_US"))
             components = {

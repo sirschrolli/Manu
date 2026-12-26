@@ -16,12 +16,14 @@ const short = id => id.replace("kingdomsatwar:", "");
 export const pieceIcon = id => `textures/kaw/item/${short(id)}${SLOTS[short(id)] ? "_icon" : ""}`;
 export const pieceName = (id, style = "") => join(TONES[ACCESSORIES[short(id)]?.rarity ?? "common"], style, itemName(id));
 
+/** Hier heißt es „+1 Herz“, aber „+2 Herzen“. */
+const ONE = new Set(["max_health", "block_reach", "safe_fall"]);
 /** Ein Wert als Zeile: grün, was hilft, rot, was schadet. */
 export function statLine(stat, value) {
   const { format, low } = STAT_KINDS[stat], tone = (value > 0) !== !!low ? "§a" : "§c", key = `accessory.kingdomsatwar.stat.${stat}`;
   if (format === "flag") return join(tone, t(key));
   const shown = format.startsWith("percent") ? value * 100 : stat === "max_health" ? value / 2 : value;
-  return join(tone, t(key, join(shown > 0 && !format.endsWith("plain") ? "+" : "", decimal(shown))));
+  return join(tone, t(ONE.has(stat) && Math.abs(shown) === 1 ? `${key}.one` : key, join(shown > 0 && !format.endsWith("plain") ? "+" : "", decimal(shown))));
 }
 
 /** Woher ein Teil stammt (selbst gefertigt: nichts). */

@@ -1,8 +1,9 @@
 // Probe: eigene Wirkungen geben, wirken lassen, vergehen lassen.
 import { apply, clear, give, left, level } from "../core/effects.js";
+import { stat } from "../core/stats.js";
 import { probe } from "./lib/probe.js";
 
-probe("effects", async ({ ok, equal, dimension, at, wait }) => {
+probe("effects", async ({ ok, equal, player, dimension, at, wait }) => {
   const cow = dimension.spawnEntity("minecraft:cow", { x: at.x + 5.5, y: at.y, z: at.z + 5.5 });
   await wait(5);
   const has = id => !!cow.getEffect(id);
@@ -25,4 +26,23 @@ probe("effects", async ({ ok, equal, dimension, at, wait }) => {
   cow.applyDamage(1000);
   await wait(2);
   ok(!level(cow, "purification"), "nach dem Tod ist nichts übrig");
+
+  // Was sie einem Spieler dazu gibt oder nimmt, kommt und geht mit ihr (je Stufe, wie in Java)
+  const { me } = await player({ name: "Trinker" });
+  const NAMES = ["knockback", "speed", "melee", "step"], values = () => NAMES.map(name => stat(me, name)), bare = values();
+  const gives = (id, stage) => {
+    give(me, id, 400, stage - 1);
+    const found = values().map((value, i) => Math.round((value - bare[i]) * 100) / 100);
+    return found;
+  };
+  equal(gives("stone_skin", 1), [0.25, -0.08, 0, 0], "Steinhaut: fester Stand, schwerer Schritt");
+  equal(gives("stone_skin", 2), [0.5, -0.16, 0, 0], "Steinhaut II: doppelt so viel, nicht dreimal");
+  clear(me, "stone_skin");
+  equal(gives("chaos_frenzy", 1), [0, 0, 0.25, 0], "Chaosrausch: ein Viertel mehr Hiebe, also Schaden");
+  clear(me, "chaos_frenzy");
+  equal(gives("star_stride", 1), [0, 0, 0, 0.5], "Sternenschritt: ganze Blöcke hinauf");
+  clear(me, "star_stride");
+  equal(gives("petrifying", 3), [0, 0, -0.36, 0], "Versteinerung III: schwerfällige Hiebe");
+  clear(me);
+  equal(values(), bare, "danach ist alles wie vorher");
 });

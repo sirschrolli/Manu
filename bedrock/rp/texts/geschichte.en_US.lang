@@ -6,7 +6,7 @@ chronicle.kingdomsatwar.goal.read=Open the chronicle
 kaw.story.menu=Story
 kaw.story.command=Opens the chronicle or brings back a lost one
 kaw.story.welcome=The Chronicle of the Seal is in your inventory. Take it in your hand and tap with it: it tells the story, names your next goal and opens everything else.
-kaw.story.remind=Hint: Hold the chronicle in your hand and tap with it. The whole menu lies behind it – and what to do next.
+kaw.story.remind=Tip: Hold the chronicle in your hand and tap with it. The whole menu lies behind it – and what to do next.
 kaw.story.returned=The chronicle is back with you.
 kaw.story.back=Back
 kaw.story.read=Read this chapter
@@ -53,7 +53,7 @@ kaw.story.guide.here=very close
 kaw.story.guide.blocks=about %s blocks
 kaw.story.guide.elsewhere=%s lies in another world
 kaw.story.world.shadow_world=The Shadow World
-kaw.story.world.mirror_realm=The Mirror World
+kaw.story.world.mirror_realm=The Mirror Realm
 ## Quests
 kaw.quest.book=Quests
 kaw.quest.talk=Talk

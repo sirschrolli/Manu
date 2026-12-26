@@ -1,6 +1,8 @@
 // Texte: Der Server kennt die Sprache der Spieler nicht, darum geht alles als Schlüssel hinaus, und jedes Spiel übersetzt selbst.
 import { system, world } from "@minecraft/server";
 import { LINES } from "../data/lines.js";
+import { DEVICES, ONES } from "../data/wording.js";
+import { onGamepad, onKeyboard } from "./device.js";
 import { ink } from "./ink.js";
 
 // Auf dem Prüfserver sieht `known` jeden Schlüssel an, ehe er hinausgeht (tests/lib/probe.js); im fertigen Paket ist es leer.
@@ -11,9 +13,15 @@ export const watchKeys = check => void (known = check);
 let heard;
 export const watchTexts = fn => void (heard = fn);
 
-/** Ein übersetzter Text; Argumente dürfen Texte, Zahlen oder wieder übersetzte Texte sein. (Tränke nennt das Spiel „%potion.heal.name“: Das „%“ fällt weg.) */
+/** Steht die erste Zahl unter den Werten für genau eins? */
+const NUMBER = /^[+-]?\d+(?:[.,]\d+)?$/;
+const single = args => Math.abs(Number(args.find(value => typeof value === "number" || typeof value === "string" && NUMBER.test(value)))) === 1;
+
+/** Ein übersetzter Text; Argumente dürfen Texte, Zahlen oder wieder übersetzte Texte sein. (Tränke nennt das Spiel „%potion.heal.name“: Das „%“ fällt weg.)
+ *  „%s Soldaten folgen dir“ heißt bei einem „1 Soldat folgt dir“: Das ist der Text „….one“, wo es ihn gibt (rp/texts/einzahl.*.lang, tools/kaw/wording.py). */
 export function t(key, ...args) {
-  const translate = key?.[0] === "%" ? key.slice(1) : key;
+  let translate = key?.[0] === "%" ? key.slice(1) : key;
+  if (args.length && ONES.has(translate) && single(args)) translate += ".one";
   known?.(translate);
   return args.length ? { translate, with: { rawtext: args.map(raw) } } : { translate };
 }
@@ -52,6 +60,28 @@ export function decimal(value, digits = 2) {
 
 export const lines = (...parts) => join(...parts.filter(there).flatMap((part, i) => (i ? ["\n", part] : [part])));
 
+/** Dieselbe Anweisung für sein Gerät: Die Texte sagen „antippen“; mit der Maus liest er „Rechtsklick“ oder „anklicken“, mit dem Controller „LT/L2“ (tools/kaw/devices.py).
+ *  Alles, was an einen einzelnen Spieler hinausgeht, kommt hier vorbei: Chat, Zeile, Titel und jedes Fenster. */
+export function suited(player, part) {
+  const way = onKeyboard(player) ? ".maus" : onGamepad(player) ? ".pad" : undefined;
+  return way ? turned(part, way) : part;
+}
+function turned(part, way) {
+  if (part === null || typeof part !== "object") return part;
+  if (Array.isArray(part)) {
+    const parts = part.map(one => turned(one, way));
+    return parts.some((one, i) => one !== part[i]) ? parts : part;
+  }
+  const out = {};
+  if (DEVICES.has(part.translate)) out.translate = part.translate + way;
+  if (out.translate) known?.(out.translate);
+  for (const inner of ["rawtext", "with"]) {
+    const found = part[inner] && turned(part[inner], way);
+    if (found !== part[inner]) out[inner] = found;
+  }
+  return Object.keys(out).length ? { ...part, ...out } : part;
+}
+
 // Im Warteraum und beim Intro redet niemand dazwischen: Große Titel und die Zeile über der Schnellleiste entfallen, Nachrichten im Chat warten.
 const muted = new Map();
 /** `mute(player)`: still; `mute(player, false)`: Was inzwischen gesagt wurde, kommt jetzt. */
@@ -66,7 +96,7 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => [muted, lately].forEac
 
 export function tell(player, ...parts) {
   if (!player?.isValid) return;                          // eben gegangen
-  const text = ink(join(...parts), "chat");
+  const text = ink(suited(player, join(...parts)), "chat");
   heard?.(player, "chat", text);
   if (muted.has(player.id)) muted.get(player.id).push(text);
   else player.sendMessage(text);
@@ -97,7 +127,7 @@ function stands(player, line) {
 /** Eine Zeile über der Schnellleiste. */
 export function actionbar(player, ...parts) {
   if (!free(player) || muted.has(player.id)) return;
-  const line = join(...parts);
+  const line = suited(player, join(...parts));
   heard?.(player, "bar", line);
   if (!stands(player, line)) player.onScreenDisplay.setActionBar(line);
 }
@@ -111,7 +141,7 @@ export const titles = fn => void (card = fn);
  */
 export function title(player, main, sub, { fadeIn = 10, stay = 60, fadeOut = 20, loud = false, draw } = {}) {
   if (muted.has(player.id) && !loud) return;
-  const big = ink(main, "chat"), small = sub === undefined ? undefined : ink(sub, "chat");
+  const big = ink(suited(player, main), "chat"), small = sub === undefined ? undefined : ink(suited(player, sub), "chat");
   heard?.(player, "title", big, small);
   hold(player, fadeIn + stay + fadeOut, "title");
   if (draw?.(player, fadeIn + stay + fadeOut) || card?.(player, big, small, fadeIn + stay + fadeOut)) return;

@@ -1,0 +1,6 @@
+# Instructions for the mouse where the rules in tools/kaw/devices.py do not give a good sentence (“….maus”; the controller's “….pad” is made from it).
+hero.kingdomsatwar.reward.pat.maus=You have learned to pat! Sneak + right-click any creature with an empty hand. Your own soldiers and animals get half a heart back.
+kaw.hero.reward.pat.maus=You have learned to pat! Sneak + right-click any creature with an empty hand. Your own soldiers and animals get half a heart back.
+kaw.hero.reward.pat.pad=You have learned to pat! Sneak and press LT/L2 on any creature with an empty hand. Your own soldiers and animals get half a heart back.
+hero.kingdomsatwar.reward.pat.pad=You have learned to pat! Sneak and press LT/L2 on any creature with an empty hand. Your own soldiers and animals get half a heart back.
+gui.kingdomsatwar.character.tab.abilities.hint.pad=Learn them in the talent tree – press the one you want to use

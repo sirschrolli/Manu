@@ -8,6 +8,8 @@ Nennt eine Beschreibung der Java-Mod Tasten oder Maus, steht in rp/texts/wortlau
 import re
 from pathlib import Path
 
+from .wording import polish
+
 NAMED = {"black": "0", "dark_blue": "1", "dark_green": "2", "dark_aqua": "3", "dark_red": "4", "dark_purple": "5", "gold": "6", "gray": "7",
          "dark_gray": "8", "blue": "9", "green": "a", "aqua": "b", "red": "c", "light_purple": "d", "yellow": "e", "white": "f"}
 #: Farben, auf die Farbwerte der Java-Mod gerundet werden (ohne die, die auf dem dunklen Schild nicht zu lesen sind)
@@ -17,10 +19,10 @@ CODES = {"2": 0x00AA00, "3": 0x00AAAA, "5": 0xAA00AA, "6": 0xFFAA00, "7": 0xAAAA
 WIDTH = 44
 #: Was in Bedrock etwas anderes tut als in Java, heißt auch anders (es gibt kein Angriffstempo und keine längere Hand zum Bauen; siehe hero/worn.js)
 HERE = {
-    "accessory.kingdomsatwar.stat.attack_speed": ("%s %% Nahkampfschaden", "%s %% melee damage"),
-    "accessory.kingdomsatwar.stat.block_reach": ("%s Blöcke Sammelweite", "%s blocks pickup range"),
+    "accessory.kingdomsatwar.stat.attack_speed": ("%s %% Nahkampfschaden", "%s%% Melee Damage"),
+    "accessory.kingdomsatwar.stat.block_reach": ("%s Blöcke Sammelweite", "%s Blocks Pickup Range"),
     # weder Schwerkraft noch Erschütterungen lassen sich in Bedrock ändern (scripts/gear/armor.js)
-    "lore.kingdomsatwar.starwalker_armor.1": ("Jeder Teil: leichter – höher springen, sanfter landen (die Stiefel noch mehr)", "Each piece: lighter – jump higher, land softer (the boots even more)"),
+    "lore.kingdomsatwar.starwalker_armor.1": ("Jedes Teil: leichter – höher springen, sanfter landen (die Stiefel noch mehr)", "Each piece: lighter – jump higher, land softer (the boots even more)"),
     "lore.kingdomsatwar.listener_armor.3": ("Stiefel: Wollsohlen – schleichend kommst du viel schneller voran", "Boots: woollen soles – you sneak much faster"),
 }
 #: Eine Zeile mehr, wo man in Bedrock etwas wissen muss
@@ -51,7 +53,7 @@ WORDING = {code: dict(line.split("=", 1) for line in (Path(__file__).resolve().p
                       if "=" in line and not line.startswith("#")) for code in ("de_DE", "en_US")}
 #: Zeilen, die nur den Zustand eines frischen Stücks zeigen (0 von 27 Plätzen …) – den zeigen später die Scripts
 STATE = re.compile(r"^\s*(\d+ / \d+|Stufe \d|Level \d|Seelen: \d|Souls: \d|Wegsteine: \d|Waystones: \d|Kein Ziel|No target|Mana: |▶|Zauber:$|Spells:$|Ohne Wappen"
-                   r"|No crest|Ein leerer Steckbrief|A blank|Einfach$|Simple$)")
+                   r"|No crest|Without a coat of arms|Umschalt halten|Hold Shift|Ein leerer Steckbrief|A blank|Einfach$|Simple$)")
 
 
 def nearest(color: str) -> str:
@@ -112,13 +114,15 @@ class Texts:
             text = " " + part["own"][0 if code == "de_DE" else 1]
         elif "translate" in part:
             values = [self.resolve(w, code, own) for w in part.get("with", [])]
-            queue = iter(values)
+            queue, key = iter(values), part["translate"]
+            if values and f"{key}.one" in WORDING[code] and re.fullmatch(r"[+-]?1", plain(values[0])):     # „+1 Herz“, „+2 Herzen“
+                key += ".one"
 
             def fill(m):
                 if m[0] == "%%":
                     return "%"
                 return values[int(m[1]) - 1] if m[1] else next(queue, "")
-            text = re.sub(r"%%|%(?:(\d)\$)?[sd]", fill, self._key(part["translate"], code))
+            text = re.sub(r"%%|%(?:(\d)\$)?[sd]", fill, self._key(key, code))
         text = "".join([text] + [self.resolve(e, code, own) for e in part.get("extra", [])])
         return f"§{own}{text}§{color}" if own != color else text
 
@@ -138,6 +142,7 @@ class Texts:
             text = self.resolve(part, code)
             for pattern, word in WORDS[code]:
                 text = re.sub(pattern, word, text)
+            text = polish(text, code)                                        # vor dem Umbrechen: „10 %“ soll nicht auseinanderfallen
             text = re.sub(r"\(0(\d:\d\d)\)", r"(\1)", text)            # „(1:30)“ wie an den Tränken, nicht „(01:30)“
             if code == "de_DE":
                 text = re.sub(r"(\d)\.(\d\d?)(?!\d)", r"\1,\2", text)    # „Sättigung 12,8“; „1.000“ bleibt
@@ -156,7 +161,7 @@ class Texts:
         names, tips = {}, {}
         for i, code in enumerate(("de_DE", "en_US")):
             names[code] = item["names"][i] if "names" in item else self._key(item["name"], code)
-            lines = self.lines(item, code) + [part for line in (*extra, *MORE.get(name, ())) for part in wrap(line[i])]
+            lines = self.lines(item, code) + [part for line in (*extra, *MORE.get(name, ())) for part in wrap(polish(line[i], code))]
             tips[code] = "\\n".join([names[code]] + [line if line.startswith("§") else "§7" + line for line in lines])
         self.ctx.text(short, names["de_DE"], names["en_US"])
         if tips["de_DE"] == names["de_DE"]:

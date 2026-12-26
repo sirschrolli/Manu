@@ -152,7 +152,7 @@ gearItem("surveyors_rod", {
     if (!a || b || a.dimension !== at.dimension) {
       note(player, FIRST, at);
       note(player, SECOND);
-      say(player, "§a", "first", x, y, z);
+      say(player, "§a", "first");
       snd(dimension, "UI_CARTOGRAPHY_TABLE_TAKE_RESULT", at, 0.6, 1.6);
     } else {
       const size = [Math.abs(a.x - x) + 1, Math.abs(a.y - y) + 1, Math.abs(a.z - z) + 1];

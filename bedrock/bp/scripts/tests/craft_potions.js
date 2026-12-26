@@ -1,6 +1,6 @@
 // Tränke: trinken, werfen, Wolke. Rückstoß mit und ohne Standfestigkeit.
 import { ItemStack } from "@minecraft/server";
-import { level, left } from "../core/effects.js";
+import { clear, give, level, left } from "../core/effects.js";
 import { probe } from "./lib/probe.js";
 import { inscribe } from "../craft/runes.js";
 import { enchant } from "../craft/enchant.js";
@@ -30,7 +30,8 @@ probe("traenke", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(level(cow, "star_stride") >= 1, "Wolke wirkt auf die Kuh");
   cow.remove();
 
-  // Rückstoß
+  // Rückstoß (ohne die Steinhaut von eben: Sie hält selbst ein Viertel davon ab)
+  clear(me);
   const thrown = async gear => {
     me.clearVelocity?.();
     me.teleport({ x: 0.5, y: 120, z: 0.5 });
@@ -50,4 +51,7 @@ probe("traenke", async ({ ok, equal, player, dimension, at, wait }) => {
   const free = await thrown(undefined), held = await thrown(enchant(inscribe(new ItemStack("minecraft:iron_chestplate"), "uruz"), "steadfast", 3));
   console.warn(`[KAW] RÜCKSTOSS ohne ${free.toFixed(2)}, mit 55 % ${held.toFixed(2)}`);
   ok(free > 1.9 && Math.abs(held - 0.8) < 0.2, `Standfest: ${free} -> ${held} (in Java 2,1 -> 0,8)`);
-}, { seconds: 60 });
+  give(me, "stone_skin", 400);
+  const stone = await thrown(undefined);
+  ok(Math.abs(stone / free - 0.75) < 0.12, `Steinhaut: ein Viertel weniger Rückstoß: ${free} -> ${stone}`);
+}, { seconds: 80 });

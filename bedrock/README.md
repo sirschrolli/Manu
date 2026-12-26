@@ -56,7 +56,10 @@ unten). Vor jeder Auslieferung `tools/ausliefern.sh`, danach `tools/ids.py ORDNE
   als `t("…")`, mehrzeilig als `para("…")`. Deutsch und Englisch sind Pflicht.
 - **Auf ein Handy passt:** ein Knopf mit zwei Zeilen (Text und `info`) zu je gut 30 Zeichen – was darüber hinausgeht, ist abgeschnitten –, ein Fenster mit etwa acht Knöpfen,
   ein großer Titel mit gut 20 Zeichen. Kein Text nennt Tasten oder Maus (außer dort, wo nur Tastaturspieler ihn sehen: `FINE` in `tools/augen.py`): „antippen“, „benutzen“, „ducken“, „springen“, „halten“ (`rp/texts/wortlaut.*.lang` ersetzt, was die
-  Java-Mod anders sagt; `tools/check.py` meldet Rückfälle). Wie es beim Spieler steht, zeigt eine Probe mit `--proben augen,<probe>` und danach
+  Java-Mod anders sagt). Aus „antippen“ macht der Bau denselben Satz für Maus („Rechtsklick“, in Fenstern „anklicken“) und Controller („LT/L2“); `core/text.js` und `core/menu.js` zeigen
+  jedem seinen (`tools/kaw/devices.py`, von Hand in `rp/texts/geraete.*.lang`). Was an Gegenständen steht, lesen alle gleich: dort heißt es „Benutzen“. „1 Punkt“ statt „1 Punkte“ macht
+  `t()` von selbst, ganze Sätze stehen in `rp/texts/einzahl.*.lang`. Schreibweisen (en_US ist amerikanisch) glättet `tools/kaw/wording.py`; `tools/pruefe_texte.py` (läuft in `check.py`
+  mit) meldet alles, was davon abweicht – auch Koordinaten, zwei Fortschritte mit demselben Titel und Meldungen über der Schnellleiste mit mehr als zwei Zeilen. Wie es beim Spieler steht, zeigt eine Probe mit `--proben augen,<probe>` und danach
   `tools/augen.py PROTOKOLL --paket ORDNER [--alles]`: jedes Fenster, jede Nachricht, beide Sprachen, mit allem, was nicht passt.
 - **Oberfläche** (JSON-UI): Jedes Thema schreibt seine Fenster in eine eigene Datei `rp/ui/kaw_<thema>.json` (Namensraum `kaw_<thema>`; der Bau trägt sie in
   `_ui_defs.json` ein) und hängt sie über `rp/ui/<bildschirm>.<thema>.part.json` in den Bildschirm von Minecraft ein (nur `modifications` und eigene

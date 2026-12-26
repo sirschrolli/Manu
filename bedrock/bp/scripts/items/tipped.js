@@ -1,6 +1,7 @@
 // Pfeile, in einen der sieben eigenen Tränke getaucht: Sie fliegen von Minecrafts Bogen und Armbrust (gear/bows.js), tragen die Farbe des Tranks hinter
-// sich her und geben, wen sie treffen, ein Achtel seiner Dauer. Was danebengeht, kann man wieder aufheben.
+// sich her und geben, wen sie treffen, ein Achtel seiner Dauer (die Härte der Welt kürzt auch sie). Was danebengeht, kann man wieder aufheben.
 import { world } from "@minecraft/server";
+import { ask } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { apply, COLORS } from "../core/effects.js";
 import { particle } from "../core/fx.js";
@@ -22,7 +23,8 @@ world.afterEvents.projectileHitEntity.subscribe(guard("Getränkter Pfeil", event
   const values = inside.get(event.projectile?.id), victim = values && event.getEntityHit()?.entity;
   if (!victim?.isValid || !alive(victim)) return;
   inside.delete(event.projectile.id);
-  apply(victim, ...values);
+  const [effect, ticks, level] = values;
+  apply(victim, effect, Math.max(1, Math.round(ticks * ask("potion_time", { player: victim }, 1))), level);
 }));
 kind(SHOT, {
   every: 2,

@@ -6,13 +6,13 @@ import json
 STEP = 84
 SNEAK, JUMP, HIT = ":_input_key.sneak:", ":_input_key.jump:", ":_input_key.attack:"
 #: (deutsch, englisch) je Eingabe: am Handy, am Handy mit Steuerkreuz, mit Tasten
-DOWN = (("Zum Absteigen: Schleichen", "Sneak to get off"), ("Zum Absteigen den Knopf zum Absteigen antippen", "Tap the dismount button to get off"),
+DOWN = (("Ducken: absteigen", "Sneak to get off"), ("Zum Absteigen auf „Absteigen“ tippen", "Tap “Dismount” to get off"),
         (f"Absteigen: {SNEAK}", f"Get off: {SNEAK}"))
-ABOARD = (("Schleichen: sinken, am Boden absteigen", "Sneak: sink, get off on the ground"),) * 2
+ABOARD = (("Ducken: sinken, am Boden absteigen", "Sneak: sink, get off on the ground"),) * 2
 DRAGON = (*ABOARD, (f"{JUMP} abheben und steigen · {SNEAK} sinken, am Boden absteigen · {HIT} Odem", f"{JUMP} take off and climb · {SNEAK} sink, get off on the ground · {HIT} breath"))
 GRIFFIN = (*ABOARD, (f"{JUMP} abheben und steigen · {SNEAK} sinken, am Boden absteigen", f"{JUMP} take off and climb · {SNEAK} sink, get off on the ground"))
-SEAT = (("Zum Aufstehen: Schleichen", "Sneak to stand up"), ("Zum Aufstehen den Knopf zum Absteigen antippen", "Tap the dismount button to stand up"), (f"Aufstehen: {SNEAK}", f"Stand up: {SNEAK}"))
-BAT = (("Schleichen: Du wirst wieder du selbst", "Sneak to turn back"),) * 2 + ((f"Zurückverwandeln: {SNEAK}", f"Turn back: {SNEAK}"),)
+SEAT = (("Ducken: aufstehen", "Sneak to stand up"), ("Zum Aufstehen auf „Absteigen“ tippen", "Tap “Dismount” to stand up"), (f"Aufstehen: {SNEAK}", f"Stand up: {SNEAK}"))
+BAT = (("Ducken: Du wirst wieder du selbst", "Sneak to turn back"),) * 2 + ((f"Zurückverwandeln: {SNEAK}", f"Turn back: {SNEAK}"),)
 OWN = {**{f"{e}_dragon": DRAGON for e in ("fire", "ice", "lightning", "nature", "earth", "water")}, "griffin": GRIFFIN, "seat": SEAT, "vampire_bat": BAT}
 
 

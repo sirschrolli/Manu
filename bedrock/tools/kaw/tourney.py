@@ -19,7 +19,7 @@ STEP = 56
 P = "query.property('kingdomsatwar:{}')".format
 ARMY = 0x3C44AA
 BARDINGS = ("chain_barding", "steel_barding", "mithril_barding")
-NAMES = {"chain_barding": ("Kettenharnisch", "Chain Barding"), "steel_barding": ("Stahlharnisch", "Steel Barding"), "mithril_barding": ("Mithrilharnisch", "Mithril Barding")}
+NAMES = {"chain_barding": ("Ketten-Rossharnisch", "Chain Barding"), "steel_barding": ("Stahl-Rossharnisch", "Steel Barding"), "mithril_barding": ("Mithril-Rossharnisch", "Mithril Barding")}
 ADJECTIVES = {"white": ("weißer", "White"), "orange": ("orangefarbener", "Orange"), "magenta": ("magentafarbener", "Magenta"), "light_blue": ("hellblauer", "Light Blue"), "yellow": ("gelber", "Yellow"),
               "lime": ("hellgrüner", "Lime"), "pink": ("rosafarbener", "Pink"), "gray": ("grauer", "Gray"), "light_gray": ("hellgrauer", "Light Gray"), "cyan": ("türkisfarbener", "Cyan"),
               "purple": ("violetter", "Purple"), "blue": ("blauer", "Blue"), "brown": ("brauner", "Brown"), "green": ("grüner", "Green"), "red": ("roter", "Red"), "black": ("schwarzer", "Black")}
@@ -176,7 +176,7 @@ def dyed(ctx) -> None:
     overlay = Image.open(ctx.source("assets/kingdomsatwar/textures/item/barding_caparison.png"))
     for barding in BARDINGS:
         icon = np.asarray(Image.open(ctx.source(f"assets/kingdomsatwar/textures/item/{barding}.png")).convert("RGBA")).astype(float)
-        variants(ctx, barding, icon, overlay, lambda dye, b=barding: (f"{NAMES[b][0]} mit {ADJECTIVES[dye][0]} Schabracke", f"{NAMES[b][1]} with {ADJECTIVES[dye][1]} caparison"))
+        variants(ctx, barding, icon, overlay, lambda dye, b=barding: (f"{NAMES[b][0]} mit {ADJECTIVES[dye][0]} Schabracke", f"{NAMES[b][1]} with {ADJECTIVES[dye][1]} Caparison"))
 
 
 def shelve(ctx) -> None:

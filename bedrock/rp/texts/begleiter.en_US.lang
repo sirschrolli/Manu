@@ -38,7 +38,7 @@ action.interact.kaw.open=Open
 action.interact.kaw.stranger=Reach In
 # Companions
 kaw.begleiter.raven.hint=Your raven keeps watch: monsters near you carry a glowing mark, and it croaks a warning. Tap: sit or follow
-kaw.begleiter.owl.hint=At night you see with your owl's eyes while it is near, and it hunts the phantoms. Tap: sit or follow
+kaw.begleiter.owl.hint=At night you see with your owl's eyes while it is near, and it hunts the nightmares. Tap: sit or follow
 kaw.begleiter.griffin.hint=Put a saddle on your griffin and it will carry you into the sky. Tap while sneaking: sit or follow
 kaw.begleiter.griffin.ride_hint=Jump: take off and climb · Look: steer, dive to strike · Sneak: descend, dismount on the ground
 kaw.begleiter.fox.hint=Your fox follows you, defends you and now and then digs something up for you. Raw chicken heals it. Tap: sit or follow

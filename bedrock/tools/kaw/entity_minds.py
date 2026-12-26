@@ -54,6 +54,10 @@ def item(name):
     return name
 
 
+def has_egg(ctx, name) -> bool:
+    return bool(ctx.source(f"assets/kingdomsatwar/textures/item/{name}_spawn_egg.png"))
+
+
 def merge(base, more):
     """Mischt `more` in `base`; null löscht."""
     for key, value in more.items():
@@ -445,7 +449,8 @@ class Mind:
             self.properties["kingdomsatwar:poses"] = {"type": "int", "range": [0, 2 ** (max(self.look.poses.values()) + 1) - 1], "default": 0, "client_sync": True}
         if self.isa("dragon.DragonEntity") or self.name == "warhorse":
             self.properties["kingdomsatwar:armor"] = {"type": "int", "range": [0, 12], "default": 0, "client_sync": True}
-        description = {"identifier": self.identifier, "is_spawnable": True, "is_summonable": True}
+        # Im Kreativmenü liegt nur, was in Java ein Ei mit Bild und Namen hat (sonst stünde dort ein roher Schlüssel); der Spielleiter ruft alles andere selbst
+        description = {"identifier": self.identifier, "is_spawnable": self.identifier.startswith("minecraft:") or has_egg(self.ctx, self.name), "is_summonable": True}
         entity = {"description": description, "component_groups": self.groups, "components": self.c, "events": self.events}
         for data in more:
             for name in data.get("remove", []):
@@ -509,8 +514,7 @@ def run(ctx, vanilla, looks, skip):
         else:
             simple(ctx, name, identifier, look, more.get(name, []))
         ctx.text_from(f"entity.{full}.name", v["name"])
-        egg = ctx.source(f"assets/kingdomsatwar/textures/item/{name}_spawn_egg.png")
-        if egg and name not in vanilla:
+        if has_egg(ctx, name) and name not in vanilla:
             ctx.text_from(f"item.spawn_egg.entity.{full}.name", f"item.kingdomsatwar.{name}_spawn_egg")
         count += 1
     for name, identifier in vanilla.items():

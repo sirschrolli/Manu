@@ -21,7 +21,8 @@ import { every, guard, report } from "./time.js";
 /** Kennung einer Wirkung aus dem Namen, den `beforeEvents.effectAdd` nennt. Das ist nämlich der angezeigte, samt Stufe: „Fatal Poison“, „Instant Health II“ (gemessen auf 1.26.71). */
 export const effectId = shown => shown.replace("minecraft:", "").replace(/ [IVXLC]+$/, "").toLowerCase().replaceAll(" ", "_");
 
-/** Name -> { harmful, milk (false: Milch hilft nicht), vanilla: [[Zustand, Stufe => Stufe]], every, tick(wesen, stufe), start, end } */
+/** Name -> { harmful, milk (false: Milch hilft nicht), vanilla: [[Zustand, Stufe => Stufe]], every, tick(wesen, stufe), start, end,
+ *  stats: { Wert: je Stufe } – was sie einem Spieler dazu gibt oder nimmt (core/stats.js) } */
 const kinds = new Map();
 /** Kennung des Wesens -> { entity, effects: Map(Name -> { until, amplifier, next }) } */
 const holders = new Map();
@@ -117,6 +118,7 @@ export function give(entity, id, ticks, amplifier = 0, { quiet = false } = {}) {
   for (const [vanilla, stage] of definition.vanilla ?? []) {
     entity.addEffect(vanilla, Math.min(until - now, 1e7), { amplifier: stage ? stage(amplifier) : amplifier, showParticles: false });
   }
+  if (definition.stats && isPlayer(entity)) setStats(entity, `wirkung_${kind}`, Object.fromEntries(Object.entries(definition.stats).map(([name, each]) => [name, each * (amplifier + 1)])));
   if (!old) run("start", kind, entity, amplifier);
   if (isPlayer(entity) && !quiet) actionbar(entity, ...name(kind, amplifier, until - now));
   return true;
@@ -156,6 +158,7 @@ function end(holder, kind) {
   holder.effects.delete(kind);
   if (holder.entity.isValid) {
     for (const [vanilla] of kinds.get(kind)?.vanilla ?? []) holder.entity.removeEffect(vanilla);
+    if (kinds.get(kind)?.stats && isPlayer(holder.entity)) setStats(holder.entity, `wirkung_${kind}`);
     run("end", kind, holder.entity, found.amplifier);
   }
   if (!holder.effects.size) {
@@ -270,15 +273,17 @@ define("flight_ban", { harmful: true, milk: false });
 // Gunst des Delfins: Den Zustand gibt es in Bedrock nicht – hier schwimmt er damit genauso schnell wie mit den Schuppen des Wasserdrachen
 define("dolphins_grace", { start: entity => isPlayer(entity) && setStats(entity, "delfin", { swim: 1 }), end: entity => isPlayer(entity) && setStats(entity, "delfin") });
 define("deep_breath", { vanilla: [["conduit_power", () => 0]] });
-define("stone_skin", { vanilla: [["resistance"]] });
+// (Resistenz steht für die Rüstung aus Fels; fester Stand und schwerer Schritt sind die Werte aus Java)
+define("stone_skin", { vanilla: [["resistance"]], stats: { knockback: 0.25, speed: -0.08 } });
+// (Angriffstempo ist hier überall Schaden, siehe hero/powers.js; Eile lässt den Arm sichtbar schneller schwingen)
 define("chaos_frenzy", {
-  vanilla: [["haste"]],
+  vanilla: [["haste"]], stats: { melee: 0.25 },
   tick(entity, stage) {
     const tired = entity.getComponent("minecraft:player.exhaustion");
     if (tired) tired.setCurrentValue(Math.min(tired.effectiveMax, tired.currentValue + 0.6 * stage));
   },
 });
-define("star_stride", { vanilla: [["speed", () => 0], ["jump_boost"]] });
+define("star_stride", { vanilla: [["speed", () => 0], ["jump_boost"]], stats: { step: 0.5 } });
 define("ember_skin", { vanilla: [["fire_resistance", () => 0]], start: entity => entity.extinguishFire(false) });
 define("purification", { tick: (entity, stage) => (stage > 1 || system.currentTick % 40 < 20) && cleanse(entity) });
 define("bleeding", {
@@ -293,7 +298,7 @@ define("bleeding", {
   },
 });
 define("dented_armor", { harmful: true });
-define("petrifying", { harmful: true, milk: false, vanilla: [["slowness"]] });
+define("petrifying", { harmful: true, milk: false, vanilla: [["slowness"]], stats: { melee: -0.12 } });
 const MOVES = [InputPermissionCategory.Movement, InputPermissionCategory.Jump, InputPermissionCategory.Mount];
 const allow = (player, free) => isPlayer(player) && MOVES.forEach(move => player.inputPermissions.setPermissionCategory(move, free));
 define("petrified", { harmful: true, milk: false, vanilla: [["slowness", () => 9], ["mining_fatigue", () => 4]], start: entity => allow(entity, false), end: entity => allow(entity, true) });
