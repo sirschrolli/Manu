@@ -13,8 +13,10 @@ import { emit } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
 import { read, write } from "../core/store.js";
 import { every, report } from "../core/time.js";
+import { standNear } from "../core/walk.js";
 import { variants } from "./build.js";
 import { SITES } from "./generated/sites.js";
+import { footing } from "./ground.js";
 
 export const CELL = 256;
 /** So viele Felder je Seite liegen in einem Blatt des Verzeichnisses */
@@ -137,8 +139,8 @@ export class Place {
   /** Der ganze Kasten in Weltkoordinaten: { x0, y0, z0, x1, y1, z1 } */
   get box() {
     const parts = this.spec.parts ?? [this.spec], lifts = this.entry.h ?? [];
-    const low = i => Math.min(...parts.map((p, n) => p.box[i] + (i === 1 ? lifts[n] ?? 0 : 0)));
-    const high = i => Math.max(...parts.map((p, n) => p.box[i] + (i === 4 ? lifts[n] ?? 0 : 0)));
+    const low = i => Math.min(...parts.map((p, n) => p.box[i] + (i === 1 ? raised(lifts[n]) : 0)));
+    const high = i => Math.max(...parts.map((p, n) => p.box[i] + (i === 4 ? raised(lifts[n]) : 0)));
     const [ax, az] = spin(low(0), low(2), this.turn), [bx, bz] = spin(high(3), high(5), this.turn);
     return { x0: this.x + Math.min(ax, bx), y0: this.y + low(1), z0: this.z + Math.min(az, bz), x1: this.x + Math.max(ax, bx), y1: this.y + high(4), z1: this.z + Math.max(az, bz) };
   }
@@ -161,25 +163,25 @@ export class Place {
   marks(name) {
     const out = [];
     (this.spec.parts ?? [this.spec]).forEach((part, i) => {
-      for (const [block, a, b, c] of part.marks ?? []) if (!name || block === name) out.push({ block, ...this.at([a, b, c], this.entry.h?.[i]) });
+      for (const [block, a, b, c] of part.marks ?? []) if (!name || block === name) out.push({ block, ...this.at([a, b, c], raised(this.entry.h?.[i])) });
     });
     return out;
   }
-  /** Um wie viel das Haus höher steht, zu dem eine Stelle des Musters gehört. */
+  /** Um wie viel das Haus höher steht, zu dem eine Stelle des Musters gehört; draußen: der Platz oder der Weg. */
   lift([a, , c]) {
-    const lifts = this.entry.h;
+    const lifts = this.entry.h, { parts } = this.spec;
     if (!lifts) return 0;
-    const i = this.spec.parts.findIndex((p, n) => p.floor !== undefined && a >= p.box[0] - 1 && a <= p.box[3] + 1 && c >= p.box[2] - 1 && c <= p.box[5] + 1);
-    return i < 0 ? 0 : lifts[i];
+    const on = (p, rim) => a >= p.box[0] - rim && a <= p.box[3] + rim && c >= p.box[2] - rim && c <= p.box[5] + rim;
+    const house = parts.findIndex(p => p.floor !== undefined && on(p, 1));
+    return raised(lifts[house < 0 ? parts.findIndex(p => p.floor === undefined && on(p, 0)) : house]);
   }
   /** Alle Bewohner mit Ort in der Welt: { id, x, y, z, occasion, details } – Orte in den Einzelheiten (Bett, Arbeit, Tür) ebenso. */
   people() {
     const out = [];
     (this.spec.parts ?? [this.spec]).forEach((part, i) => {
-      const lift = this.entry.h?.[i] ?? 0;
-      for (const [id, a, b, c, occasion, details] of part.people ?? []) {
-        const moved = {};
-        for (const [k, v] of Object.entries(details ?? {})) moved[k] = Array.isArray(v) && v.length === 3 && v.every(n => typeof n === "number") ? this.at(v, this.lift(v)) : v;
+      for (const [j, [id, a, b, c, occasion, details]] of (part.people ?? []).entries()) {
+        const lift = raised(this.entry.h?.[i], j), moved = {}, own = v => part.floor === undefined && Math.hypot(v[0] + 0.5 - a, v[2] + 0.5 - c) < 1;
+        for (const [k, v] of Object.entries(details ?? {})) moved[k] = Array.isArray(v) && v.length === 3 && v.every(n => typeof n === "number") ? this.at(v, own(v) ? lift : this.lift(v)) : v;
         if (this.turn && moved.yaw !== undefined) moved.yaw = (moved.yaw + 90 * this.turn) % 360;
         out.push({ id, ...this.spot([a, b, c], lift), occasion, details: moved });
       }
@@ -190,6 +192,10 @@ export class Place {
     return Math.hypot(this.x - location.x, this.z - location.z);
   }
 }
+
+/** Wie viel höher ein Teil eines Dorfs steht als im Muster. Wege, Plätze und Mauern liegen Säule für Säule auf dem Land: Dort hat jeder, der daraufsteht, seine
+ *  eigene Höhe ([für den ersten, für den zweiten …]), und die erste gilt für alles andere. */
+const raised = (h, person = 0) => (Array.isArray(h) ? h[person] ?? h[0] : h) ?? 0;
 
 const cellOf = v => Math.floor(v / CELL);
 
@@ -271,17 +277,32 @@ export function placeById(id) {
 // ------------------------------------------------------------------------------------------------ Betreten und Bewohner
 const inside = new Map();
 
+/** Wege, Plätze, Stege und Mauern eines Dorfs liegen Säule für Säule auf dem Land. Wer dort steht, bekommt den nächsten Platz zum Stehen über oder unter dem
+ *  geplanten (und was er sich in derselben Säule merkt, ebenso), ein Boot kommt aufs Wasser. */
+function seated(place, { id, x, y, z, details }) {
+  const at = { x, y, z }, { dimension } = place;
+  if (id === "minecraft:boat") {
+    const top = footing(dimension, { x, y: y + 12, z }, 24);
+    return { at: top?.isLiquid ? { x, y: top.y + 0.9, z } : at, details };
+  }
+  const free = standNear(dimension, at, { to: 1, up: 8, down: 8 });
+  if (!free) return { at, details };
+  const shift = Math.floor(free.y + 0.01) - Math.floor(y + 0.01), beside = v => v && typeof v === "object" && Math.hypot(v.x + 0.5 - x, v.z + 0.5 - z) < 1.5;
+  return { at: free, details: Object.fromEntries(Object.entries(details).map(([k, v]) => [k, shift && beside(v) ? { ...v, y: v.y + shift } : v])) };
+}
+
 /** Setzt die Bewohner eines Bauwerks (einmal; was in ungeladenen Chunks steht, kommt beim nächsten Mal). */
 function populate(place) {
   // (fehlt ihm noch ein Stück, zieht vorerst niemand ein – anchors.js; und nirgends, wo noch nicht nachgesehen ist)
   const raw = place.entry.f, bare = ({ x, z }) => raw && (raw === 1 || raw.includes(`${Math.floor(x) >> 4},${Math.floor(z) >> 4}`));
   if (place.entry.c?.length) return;
-  const people = place.people(), done = place.entry.n ?? 0;
+  const people = place.people(), done = place.entry.n ?? 0, outside = (place.spec.parts ?? []).flatMap(part => (part.people ?? []).map(() => part.floor === undefined));
   let i = done;
   for (; i < people.length && !bare(people[i]); i++) {
-    const { id, x, y, z, occasion, details } = people[i];
+    const { id, occasion } = people[i];
     try {
-      const entity = place.dimension.spawnEntity(id, { x, y: y + 0.05, z }, { initialPersistence: true, initialRotation: details.yaw ?? 0 });
+      const { at, details } = outside[i] ? seated(place, people[i]) : { at: people[i], details: people[i].details };
+      const entity = place.dimension.spawnEntity(id, { x: at.x, y: at.y + 0.05, z: at.z }, { initialPersistence: true, initialRotation: details.yaw ?? 0 });
       entity.setDynamicProperty("kaw:place", place.id);
       emit("person_placed", { entity, place, occasion, details });
     } catch (error) {

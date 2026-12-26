@@ -4,4 +4,5 @@ import "./anchors.js";
 import "./plan.js";
 import "./eye.js";
 import "./dolphin.js";
+import "./slopes.js";
 import "./vanilla.js";

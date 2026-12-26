@@ -2,7 +2,7 @@
 
 Geprüft von be_ereignisse am 25. und 26.12.: die mit „fertig“ gekennzeichneten Kapitel von `bloecke.md`, Satz für Satz gegen README, Java-Quelltext und Addon gehalten. Wo sich etwas zählen
 lässt, wurde es für alle auf einmal nachgerechnet statt an Beispielen: jedes Rezept, jede Erzhöhe, jeder Halt eines Blocks, jede Landschaftsregel mit ihren Biomen. Dazu eine Messung auf Mojangs
-Server (1.26.71): 30 Biome der Oberwelt, je zwei Flächen von 96 × 96 Blöcken, gezählt, was wirklich darin steht. Farben und Bilder beurteilt diese Gegenprobe nur, wo sie auffielen.
+Server (1.26.71): 30 Biome der Oberwelt und die zwei neuen Landschaften, je zwei Flächen von 96 × 96 Blöcken, gezählt, was wirklich darin steht. Farben und Bilder beurteilt diese Gegenprobe nur, wo sie auffielen.
 
 | Kapitel | geprüfte Aussagen | gefunden und behoben | offen (bei wem) |
 |---|---|---|---|
@@ -10,7 +10,7 @@ Server (1.26.71): 30 Biome der Oberwelt, je zwei Flächen von 96 × 96 Blöcken,
 | Neu in 3.3.7: Treibsand in freier Natur | rund 25 | Wer im Treibsand oder Morast erstickte, hinterließ keine Meldung; jetzt liest man wie in Java „… wurde vom Treibsand verschluckt“ und „… versank im Morast“. | – |
 | Neu in 3.2.1: Gärten und Statuen (Teil „Statuen, Rosenbogen, Formschnitt“) | rund 25 | – | – |
 | Pflanzen der Schattenwelt | rund 20 (jede Pflanze je Gegend) | – | – |
-| Die neue Oberwelt | rund 90; dazu alle 93 Landschaftsteile der Java-Mod | An Flüssen wuchs kein Schilf (gemessen: keins auf zwölf Fluss-Chunks): Die Regel verlangte schon für die Mitte des Beets eine Stelle am Ufer. Im Nebelmoor fehlten die Blasseichen, auf den Königsauen die Wildblumen und das hohe Gras, an der Korallenküste die Seegurken, im Urhain Büsche und Glühwürmchenbüsche, auf den Aschefeldern das trockene Gras. Alles von bloecke behoben (1c087c62). | Aschefelder, Frostgipfel, Sturmküste, Bleicher Garten, Gipfel, Tafelland und Dschungel lagen beim geprüften Weltsamen nicht in der Nähe oder werden mit dem neuen Stand von bloecke nachgemessen. |
+| Die neue Oberwelt | rund 90; dazu alle 93 Landschaftsteile der Java-Mod | An Flüssen wuchs kein Schilf (gemessen: keins auf zwölf Fluss-Chunks): Die Regel verlangte schon für die Mitte des Beets eine Stelle am Ufer. Im Nebelmoor fehlten die Blasseichen, auf den Königsauen die Wildblumen und das hohe Gras, an der Korallenküste die Seegurken, im Urhain Büsche und Glühwürmchenbüsche, auf den Aschefeldern das trockene Gras. Alles von bloecke behoben (1c087c62) und danach nachgemessen: Auf den Fluss-Flächen steht jetzt Schilf, auf den Aschefeldern trockenes Gras, und Frostgipfel, Sturmküste, Bleicher Garten, Gipfel, Tafelland und Dschungel tragen ihre eigenen Steine, Kristalle, Felsen und Pflanzen. | – |
 | Das lebendige Meer (Teil „Blöcke“) | rund 5 | – | – |
 | Die Tiefe des Meeres (Landschaften und Meeresleuchten) | rund 20 | – | – |
 | Unter Wasser: Meereshölzer und Meeresbäume | rund 25 | – | – |

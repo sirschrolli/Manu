@@ -65,10 +65,10 @@ function tiles(name, corners, dimension, x, y, z, bends) {
   })(), "Kacheln");
 }
 
-/** Was von gerodeten Bäumen und Ranken abfällt */
-const CHAFF = /(?:berries|_sapling|_propagule|cocoa_beans|_seeds|moss_carpet|leaf_litter|_petals|:(?:stick|apple|kelp|bamboo|sugar_cane|snowball|vine|brown_mushroom|red_mushroom))$/;
+/** Was von Bäumen, Ranken, Gras und Blumen abfällt, wenn der Bauplatz gerodet wird */
+const CHAFF = /(?:berries|_sapling|_propagule|_seeds|_petals|:(?:bamboo|stick|snowball|apple|leaf_litter|sugar_cane|reeds|kelp|vine|cocoa_beans|\w*(?:tulip|orchid|bluet|daisy|flowers?|mushroom|moss_carpet|eyeblossom|bush|fern|grass)|dandelion|poppy|allium|cornflower|lilac|peony|sunflower|lily_of_the_valley))$/;
 /** Räumt auf, was beim Bauen ins Rutschen kam und irgendwo hängen blieb (am Rand des geladenen Gebiets fällt nichts zu Ende) – und was beim Roden abfiel: Im Hof einer
- *  neuen Burg lagen sonst siebzig Leuchtbeeren, jede ein eigenes Wesen. */
+ *  neuen Burg lagen sonst siebzig Leuchtbeeren, in einem Bambuswald achtzig Stangen, jede ein eigenes Wesen. */
 export async function sweep(dimension, [x0, y0, z0, x1, y1, z1], x, y, z) {
   const area = { location: { x: x + x0 - 8, y: y + y0 - 24, z: z + z0 - 8 }, volume: { x: x1 - x0 + 16, y: y1 - y0 + 48, z: z1 - z0 + 16 } };
   const falling = () => dimension.getEntities({ ...area, type: "minecraft:falling_block" });
@@ -367,7 +367,9 @@ async function village(site, spec, { dimension, x, y, z, relief, level: flat }) 
   // erst die Höhen aller Häuser, dann die Wege, zuletzt die Häuser (sie liegen über den Wegen)
   for (const [i, part] of spec.parts.entries()) {
     if (part.floor === undefined) {
-      lifts.push(0);
+      // (Wege, Plätze und Mauern liegen Säule für Säule auf dem Land. Wer dort steht, richtet sich nach dem Land an seinem Platz: der Händler am Marktstand, die Wachen.)
+      const over = ([a, , c]) => (smooth(x + Math.floor(a), z + Math.floor(c)) ?? y - 1) - (y - 1), spots = (part.people ?? []).map(p => p[5]?.work ?? p.slice(1, 4));
+      lifts.push(!flat ? 0 : spots.length ? spots.map(over) : over([(part.box[0] + part.box[3]) / 2, 0, (part.box[2] + part.box[5]) / 2]));
       continue;
     }
     const [x0, z0, x1, z1] = footprint(part.rows, part.box), lie = flat && relief.survey(x + x0, z + z0, x + x1, z + z1, 4);
@@ -408,12 +410,12 @@ async function village(site, spec, { dimension, x, y, z, relief, level: flat }) 
     await tiles(`${spec.name}/${part.n ?? i}`, part.tiles, dimension, x, y + lifts[i], z, part.corners);
     labels(part.signs, dimension, x, y + lifts[i], z);
   }
-  return lifts.some(l => l) ? lifts : undefined;
+  return lifts.some(l => (Array.isArray(l) ? l.some(Boolean) : l)) ? lifts : undefined;
 }
 
 /**
  * Setzt ein Bauwerk. `kind`: Art wie in Java („crypt“, „village_timber“), `variant`: Nummer der Spielart; x, y, z: Ursprung.
- * Gibt { variant, lifts } zurück (`lifts`: um wie viel jedes Haus eines Dorfs höher steht als im Muster).
+ * Gibt { variant, lifts } zurück (`lifts`: um wie viel jedes Haus eines Dorfs höher steht als im Muster; bei Wegen, Plätzen und Mauern je Bewohner eine Zahl).
  */
 export async function raise(kind, { dimension, x, y, z, variant = 0, relief = new Relief(dimension), level: flat = true, spread = 0 }) {
   const site = SITES[kind], spec = site?.variants[variant % site.variants.length];

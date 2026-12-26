@@ -116,6 +116,19 @@ def strips(width: int, middle: int) -> dict:
     return out
 
 
+def tiles(w: int, l: int, need: np.ndarray | None = None):
+    """(Streifen quer, Streifen längs, die Stücke [(i, j)], das mittlere zuerst). `need`: die Säulen, auf die es ankommt. Leere Stücke am Rand, an denen kein anderes hängt,
+    entfallen dann: Um jedes Stück ebnet der Generator das Land, auch wenn nichts darin steht."""
+    across, along = strips(w, w // 2), strips(l, l // 2)
+    order = sorted(((i, j) for i in across for j in along), key=lambda t: (abs(t[0]) + abs(t[1]), t))
+    if need is not None:
+        for i, j in reversed(order[1:]):
+            hang = [(i + (i > 0) - (i < 0), j)] if i else [(0, j + (j > 0) - (j < 0)), (1, j), (-1, j)]
+            if not need[slice(*across[i]), slice(*along[j])].any() and not any(tile in order for tile in hang):
+                order.remove((i, j))
+    return across, along, order
+
+
 def connector(facing: int, name: str, target: str, pool: str, final: str):
     return ("minecraft:jigsaw", (("facing_direction", facing), ("rotation", 0))), {**jigsaw(final), "name": f"{MOD}:{name}", "target": target, "target_pool": pool, "joint": "aligned"}
 
@@ -124,10 +137,9 @@ def split(structure: Structure, name: str, layer: int, final: str):
     """Teilt eine Vorlage. `layer`: die leere Lage, in der die Verbindungen sitzen (dort bleibt `final`). Gibt ([(Name, Stück, seine Ecke x, z)], Tiefe) zurück; das
     erste Stück ist die Mitte und heißt wie das Ganze."""
     w, _, l = structure.size
-    across, along = strips(w, w // 2), strips(l, l // 2)
+    across, along, order = tiles(w, l, getattr(structure, "need", None))
     if len(across) == len(along) == 1:
         return [(name, structure, (0, 0))], 0
-    order = sorted(((i, j) for i in across for j in along), key=lambda t: (abs(t[0]) + abs(t[1]), t))
     number = {tile: n for n, tile in enumerate(order)}
     parts = {}
     for i, j in order:
@@ -243,6 +255,8 @@ class Puzzle:
         """`names`: (Art, Spielart) -> Name des Musters; `mason(sample)`: übersetzt ein Muster (structures.Mason)."""
         self.ctx, self.source, self.mason, self.sites, self.names, self.rules, self.translate = ctx, source, mason, sites, names, rules, translate
         self.numbers, self.bytes, self.files, self.anchors, self.across, self.hushed, self.depths, self.reach, self.levels, self.corners = Numbers(), 0, 0, {}, {}, {}, {}, {}, {}, {}
+        #: Nummer des Ankers -> [x0, z0, x1, z1]: was von der Vorlage an der Oberfläche übrig ist, wenn leere Stücke entfallen (slopes.js)
+        self.tops: dict = {}
 
     def lots(self) -> dict:
         """{Schicht: {Art: (Lose je Feld, [Biome])}} für alles, was der Generator in der Oberwelt setzt."""
@@ -311,7 +325,7 @@ class Puzzle:
                 self.ctx.write("bp", "worldgen/structure_sets/land_below.json", _set("land_below", SALT["land"], [(f"{n}_below", w) for n, w in zip(names, weights)]))
         self._tag(tags)
         self.numbers.save()
-        return {"spacing": SPACING, "separation": SEPARATION, "layers": table, "anchors": self.anchors, "across": self.across, "hush": self.hushed}
+        return {"spacing": SPACING, "separation": SEPARATION, "layers": table, "anchors": self.anchors, "across": self.across, "hush": self.hushed, "top": self.tops}
 
     @staticmethod
     def _gap(kinds: dict) -> float:
@@ -424,6 +438,8 @@ class Puzzle:
             self._anchored(kind, v, top, air, 1 if not sea else -low)
             top.put((mx, top.size[1] - 1, mz), JIGSAW, jigsaw("minecraft:water" if ground == "seabed" else "minecraft:air"))
             self._crossways(kind, v, top)
+            if ground == "rock":
+                self._visible(kind, v, top)
             if low < base:
                 # (hier ganz unten, tief im Boden: Nach ihm bleibt Stein)
                 under = Piece(mason, origin, cells, low - 1, base - 1, rim)
@@ -444,6 +460,17 @@ class Puzzle:
             else:
                 self._json(f"{name}_below", MARK + name, ["kaw/gen/leer"] * len(variants), _at(280), None, "none")
         return structure
+
+    def _visible(self, kind: str, v: int, top: Piece) -> None:
+        """Von einem Stollen sieht man oben nur das Brunnenhaus, von der Gruft nur die Kapelle: Bloß dort (und zwei Blöcke ringsum) braucht es ein Stück und ebenes Land."""
+        need = (top.cells >= 0).any(axis=1)
+        for _ in range(2):
+            need[1:] |= need[:-1].copy(); need[:-1] |= need[1:].copy(); need[:, 1:] |= need[:, :-1].copy(); need[:, :-1] |= need[:, 1:].copy()
+        top.structure.need = need
+        across, along, order = tiles(top.size[0], top.size[2], need)
+        if len(order) < len(across) * len(along):
+            (x0, x1), (z0, z1) = ((min(s[0] for s in side), max(s[1] for s in side) - 1) for side in ([across[i] for i, _ in order], [along[j] for _, j in order]))
+            self.tops[self.numbers.of(kind, v)] = [int(n) for n in (x0 + top.origin[0], z0 + top.origin[2], x1 + top.origin[0], z1 + top.origin[2])]
 
     def _deep(self, kind: str, wanted: set):
         from .siterules import DEEP

@@ -31,6 +31,9 @@ Was man wissen muss (alles gemessen auf 1.26.71):
   ein. **Nie selbst `place.x + stelle` rechnen.**
 - `beard_box` ebnet das Land rings um den Kasten, nach der untersten Lage der Vorlage. Darum ist ein Bauwerk zweigeteilt: Alles ab der Bodenlage liegt im Satz
   `land`, was darunter ist, im Satz `land_below` mit demselben Salz, denselben Gewichten und derselben Reihenfolge – beide würfeln dasselbe.
+- Wo das Land abfällt oder Wasser steht, endet die Platte als senkrechte Kante, fünf Blöcke dick. `slopes.js` sieht nach, sobald ein Bauwerk eingetroffen ist (`entry.b`),
+  und schüttet dort einen Hang an: mit dem Boden, der am Rand der Platte üblich ist, mal breiter, mal schmaler, Bäume bleiben stehen. Auf ebenem Land geschieht nichts.
+  Gräben und Gruben gehören zum Grundriss (`sites.js`: `rows`) und bleiben.
 - `separation` muss kleiner sein als die Hälfte von `spacing`, und Gewichte über ein paar Hundert lehnt das Spiel ab (529): Beides lässt den ganzen Satz wegfallen.
 - Bäume und Gras wachsen immer erst nach den Bauwerken, gleich welche Stufe man angibt. Über offener Erde liegt darum ein unsichtbarer Platzhalter (`site_hush`),
   sonst stünden Bäume in Höfen und Gängen.
@@ -83,7 +86,12 @@ Probe: `VORHER=… AKTE=1.0.3 TESTS=angeschnitten`.
 ## Der Bauhof
 
 `yard.js` baut Dörfer (jedes Haus steht auf seiner eigenen Höhe; wo eins hingehört, sagt das Los des Generators), Buchten (die Seeseite muss zum Wasser zeigen),
-Burgen und Wachtürme der Reiche, alles Einmalige, Nether und End. Regeln, die bleiben müssen, weil sonst die Welt stockt:
+Burgen und Wachtürme der Reiche, alles Einmalige, Nether und End.
+
+Uferdörfer (mit Stegen und Booten) würfelt der Same, bevor jemand das Land kennt. Enden ihre Stege nicht im Wasser, setzt `villages.js` kurz vor dem Bauen ein anderes
+Dorf derselben Bauweise an dieselbe Stelle; in Java entscheidet das der Grundriss selbst.
+
+Regeln, die bleiben müssen, weil sonst die Welt stockt:
 
 1. Nachgesehen wird nie, indem etwas geladen wird. Ein Ladegebiet kostet nicht nur seine eigenen Chunks, sondern auch vier ringsum: (Breite + 8)² Chunks.
 2. Eine Baustelle zur Zeit, danach eine Pause, die sich nach ihrer Dauer richtet; und nur, wenn der Server mitkommt (`pulse.js`: `calm()`).

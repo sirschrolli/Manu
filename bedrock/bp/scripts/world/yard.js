@@ -33,6 +33,7 @@ import { findSpot, reach, SEAWARD, shapes, span } from "./spot.js";
 import { glimpse, marksOf } from "./torn.js";
 import { findUnique, reserve } from "./unique.js";
 import { makeWay } from "./vanilla.js";
+import { suit } from "./villages.js";
 
 export { hasOldLand };
 
@@ -265,6 +266,7 @@ async function carryOut(plan) {
       const spot = plan.again ?? (await work(findSpot(kind, { dimension, relief, area, x, z, dice, must, list: lists[i], taken, origin: within(cx, cz) }), "Platzsuche"));
       trace(kind, spot ? `passt (${spot.cost?.toFixed(1)})` : "passt hier nicht");
       if (!spot) continue;
+      suit(kind, spot, relief, within(cx, cz));
       await narrow(grounds(kind, spot));
       relief = new Relief(dimension);
       place = await construct(plan, dimension, kind, spot, relief);
