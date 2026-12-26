@@ -5,7 +5,7 @@ import { allBosses, arenaWorld, bossIn, endArena, fightAt, groundY, summonBoss }
 import { phaseOf, rouseLair } from "../../boss/welten/lairs.js";
 import { ask } from "../../core/bus.js";
 import { placesNear, WORLDS } from "../../world/places.js";
-import { nearest } from "../../world/plan.js";
+import { nearest, prepareUnique } from "../../world/plan.js";
 
 /** Lässt ihn `seconds` lang frei kämpfen und schreibt auf, was er tat. `walk`: der Spieler läuft hin und her. */
 export async function brawl({ ok, wait }, boss, me, act, body, { seconds = 20, home = boss.home, walk = true, least = 3 } = {}) {
@@ -66,7 +66,8 @@ const OWN = "kingdomsatwar:";
 async function journey({ ok, player, wait }, { realm, kind, core }) {
   const id = WORLDS[realm], { me } = await player({ mode: "Creative" }), body = steel(me);
   await wait(40);
-  // (die einmaligen Orte sucht der Bauhof erst, wenn die Welt eine Weile läuft)
+  // (In einer neuen Welt sucht der Bauhof erst minutenlang die einmaligen Orte, vorher baut er nichts: hier geschieht das gleich)
+  await prepareUnique();
   let place;
   for (let i = 0; i < 60 && !place; i++) {
     place = await nearest(kind, world.getDimension(id), { x: 0, y: 80, z: 0 });

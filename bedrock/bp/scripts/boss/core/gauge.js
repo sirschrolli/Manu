@@ -4,6 +4,7 @@
 //
 //   const gauge = openGauge({ bar: "fire", range: 96, life: () => 0.4, at: () => ({ where: dimension, spot: location }), state: () => ({ shield, rage, last, calm }) })
 //   gauge.bar = "schrolli_true"            mitten im Kampf eine andere Leiste
+//   openGauge({ …, title: german => "Graf Otto der Kühne" })       der Name, wo auf dem Bogen keiner gemalt ist (`free`: die Herrscher der kleineren Reiche)
 //   gauge.close({ fallen: true })          besiegt: Sie läuft leer, leuchtet auf und vergeht
 //
 // Hier wird nur gerechnet: Aus dem Leben folgt alles andere – die Füllung zieht weich nach, die helle Spur bleibt nach einem Treffer kurz stehen und schließt dann
@@ -38,8 +39,8 @@ const gauges = new Set();
 let count = 0;
 
 class Gauge {
-  constructor({ bar, range = 64, dark = false, life, at, state = () => ({}) }) {
-    Object.assign(this, { name: bar, range, dark, read: life, at, state, id: ++count, born: now() + LOAD, changed: now() });
+  constructor({ bar, range = 64, dark = false, life, at, state = () => ({}), title }) {
+    Object.assign(this, { name: bar, range, dark, read: life, at, state, title, id: ++count, born: now() + LOAD, changed: now() });
     this.life = this.goal = 0;
     /** Füllung: läuft von `from` (seit `since`) auf `life` zu; Spur: steht bis `begin` auf `trail`, dann folgt sie. */
     this.from = this.trail = 0;
@@ -61,6 +62,10 @@ class Gauge {
     this.name = name;
     this.passed = -1;
     this.changed = now();
+  }
+  /** So heißt, wem sie gehört. */
+  called(german) {
+    return this.title?.(german) ?? this.entry.names?.[german ? 0 : 1] ?? "";
   }
   /** Beendet: Wer sie sieht, sieht sie noch vergehen. */
   close({ fallen = false } = {}) {
@@ -229,8 +234,8 @@ const stage = ({ gauge, since, gone }, t) => (gone || (gauge.closed && t >= gaug
 export function message(player, t = now(), sending = false) {
   const own = views.get(player.id), aim = sight(player, sending), card = cardOf(player, t, sending);
   if (!own && !aim && !card) return "";
-  const places = own?.list.map(view => view.gauge.record(t) + stage(view, t)) ?? [];
-  return `${HEAD}${own?.german ?? german(player) ? "d" : "e"}${places.join("")}${NONE.repeat(PLACES - places.length)}${aim ?? NO_SIGHT}${card ?? NO_CARD}`;
+  const places = own?.list.map(view => view.gauge.record(t) + stage(view, t)) ?? [], free = own?.list.find(({ gauge }) => gauge.entry.free)?.gauge.called(own.german) ?? "";
+  return `${HEAD}${own?.german ?? german(player) ? "d" : "e"}${places.join("")}${NONE.repeat(PLACES - places.length)}${aim ?? NO_SIGHT}${card ?? NO_CARD}${free}`;
 }
 carry(player => {
   const own = views.get(player.id), t = now(), text = message(player, t, true);
@@ -248,8 +253,8 @@ every(20, () => {
   for (const player of everyone()) {
     const own = views.get(player.id), view = own?.list.find(({ gone }) => !gone);
     if (!view || !ask("plain_screen", { player }, false)) continue;
-    const { entry, life } = view.gauge, full = Math.max(life > 0 ? 1 : 0, Math.round(life * 20));
-    actionbar(player, `§6${entry.names[own.german ? 0 : 1]} §c${"|".repeat(full)}§8${"|".repeat(20 - full)} §f${Math.ceil(life * 100)}`);
+    const { life } = view.gauge, full = Math.max(life > 0 ? 1 : 0, Math.round(life * 20));
+    actionbar(player, `§6${view.gauge.called(own.german)} §c${"|".repeat(full)}§8${"|".repeat(20 - full)} §f${Math.ceil(life * 100)}`);
   }
 }, "Bosszeile");
 

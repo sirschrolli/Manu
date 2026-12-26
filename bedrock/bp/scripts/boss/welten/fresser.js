@@ -23,7 +23,13 @@ const mouth = boss => {
   const h = headOf(boss), d = headingOf(boss);
   return { x: h.x + d.x * 3.6, y: h.y + d.y * 3.6, z: h.z + d.z * 3.6 };
 };
-const go = (boss, goal, speed, turn) => steer(boss, goal, speed * (wrath(boss) ? 1.18 : 1), turn);
+/** Weiter hinaus darf er nicht: Rund 64 Blöcke um die Mitte hält core/arena.js seine Welt wach (HOLD). Dahinter bliebe er stehen, bis jemand kommt. */
+const EDGE = 54;
+function go(boss, goal, speed, turn) {
+  const h = headOf(boss), c = center(boss);
+  if (flat(h, c) > EDGE) [goal, turn] = [{ x: c.x, y: goal.y, z: c.z }, Math.max(turn, 18)];
+  return steer(boss, goal, speed * (wrath(boss) ? 1.18 : 1), turn);
+}
 const orbit = (boss, angle, up) => ({ x: center(boss).x + Math.cos(angle) * ORBIT, y: center(boss).y + up, z: center(boss).z + Math.sin(angle) * ORBIT });
 const bearing = boss => {
   const h = headOf(boss), c = center(boss);

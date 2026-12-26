@@ -10,6 +10,7 @@
 //   });
 import { ItemStack } from "@minecraft/server";
 import { CLIPS, POSES } from "../../data/looks.js";
+import { HITS } from "../../data/voices.js";
 import { t } from "../../core/text.js";
 import { attack, defineBoss, fx } from "../core/index.js";
 import { flat, middle, play, rand, sparks } from "./tools.js";
@@ -56,7 +57,8 @@ export const blow = ({ clip = "swing", hit = 5, ticks = 14, damage, push = [0.5,
 }, more);
 
 export function mini(name, { speed: [calm, wild], melee, attacks, voice = `kingdomsatwar:entity.${name}`, wakes = {}, rages = {}, aura, snore, weapon, immune: hates = [], death, onReset, ...more }) {
-  const fist = melee && blow(melee), every = melee?.every ?? 20;
+  // (klingt sein Treffer schon nach ihm selbst, ambience/voices.js, schlägt er nicht noch einmal denselben Ton an)
+  const fist = melee && blow(HITS[name] ? { ...melee, sound: null } : melee), every = melee?.every ?? 20;
   return defineBoss(`kingdomsatwar:${name}`, {
     start: "sleep", voice, xp: 120, chain: false, immune: false,
     wake: { radius: 11, height: 8 }, reach: 32, tall: 24, patience: 400,

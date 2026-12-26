@@ -73,8 +73,8 @@ probe("turm", async ({ ok, equal, player, dimension, wait }) => {
     const first = await enter();
     if (!ok(first && arenaWorld(me.dimension) === "arcane_sphere", `nicht in der Sphäre (${me.dimension.id} ${JSON.stringify(me.location)})`)) return;
     ok(!own(), "der Magier sitzt noch immer im Turm");
-    for (let i = 0; i < 30 && !first.fighting; i++) await wait(5);
-    ok(first.fighting && first.target?.id === me.id, `er kämpft nicht (${first.state})`);
+    for (let i = 0; i < 40 && !(first.fighting && first.target); i++) await wait(5);
+    ok(first.fighting && first.target?.id === me.id, `er kämpft nicht (${first.state}, Ziel ${first.target?.typeId} ${first.target?.id === me.id})`);
     // ein freier Kampf: Er wählt selbst, schwebt umher und bleibt in seinem Saal
     const used = new Set(), middle = first.home;
     let far = 0, low = 99;

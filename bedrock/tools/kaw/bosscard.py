@@ -135,6 +135,8 @@ def run(ctx, bars: dict, full_names) -> None:
 
     save("karte_grund", ground())
     for i, (bar, entry) in enumerate(bars.items()):
+        if "wappen" in entry:                                                  # ein Herrscher tritt ohne Karte auf
+            continue
         for lang, (name, epithet) in zip("de", titles(ctx, bar, full_names(ctx, bar))):
             save(f"karte_{lang}b{i + 1:02}", card(name, epithet, int(entry["color"], 16)))
     for lang in "de":

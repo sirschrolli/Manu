@@ -31,6 +31,9 @@ let count = 0;
 export class Slate {
   constructor(dimension) {
     this.dimension = dimension;
+    /** Tiefste und höchste Lage der Welt: Was darüber hinausragt, bleibt weg (ein einziger Block zu hoch, und das Spiel setzte den ganzen Abschnitt nicht) */
+    const { min, max } = dimension.heightRange;
+    [this.low, this.high] = [min, max - 1];
     /** Chunk-Säule -> { cx, cz, parts: Abschnitt von 16 Lagen -> 4.096 Nummern, slabs: Quader } */
     this.columns = new Map();
     this.blocks = [undefined];
@@ -68,6 +71,8 @@ export class Slate {
   }
 
   slab(x0, y0, z0, x1, y1, z1, what) {
+    y0 = Math.max(y0, this.low);
+    y1 = Math.min(y1, this.high);
     if (y0 <= y1) this.column(x0 >> 4, z0 >> 4, true).slabs.push([new BlockVolume({ x: x0, y: y0, z: z0 }, { x: x1, y: y1, z: z1 }), this.number(what), y0 >> 4, y1 >> 4]);
   }
 
@@ -78,6 +83,8 @@ export class Slate {
   }
 
   run(x, z, from, to, what, wet) {
+    from = Math.max(from, this.low);
+    to = Math.min(to, this.high);
     if (to < from) return;
     const n = this.number(what, wet), foot = ((x & 15) << 8) | ((z & 15) << 4);
     for (let y = from; y <= to;) {

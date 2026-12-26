@@ -223,6 +223,9 @@ def kinds(ctx, bars) -> dict:
     """Leiste -> ihre Teilchen (höchstens zwei Arten)."""
     known, out = styles(), {}
     for bar, entry in bars.items():
+        if "wappen" in entry:                                   # die Herrscher (lordbars.py): Goldstaub von ihrem Kronreif
+            out[bar] = [("GLITTER", 3.0, [0xFFE9A0, 0xFFFFFF, int(entry["color"], 16)])]
+            continue
         if entry.get("funken"):
             known[bar] = [(kind, float(rate), [int(c, 16) for c in colors]) for kind, rate, colors in entry["funken"]]
         if not known.get(bar):

@@ -157,7 +157,8 @@ probe("Mehrspieler: Boss", async ({ ok, equal, player, dimension, wait }) => {
   equal(heard.filter(e => e.name === "enemy_killed").map(e => e.who).sort(), ["Anna", "Bert", "Cora"], "… für jeden genau einmal");
   const filled = me => Array.from({ length: bag(me).size }, (_, i) => bag(me).getItem(i)).filter(Boolean).length;
   ok(filled(bert) > 0 && filled(cora) > 0, `Beute im Inventar: Bert ${filled(bert)}, Cora ${filled(cora)} Stapel`);
-  equal(Array.from({ length: bag(dora).size }, (_, i) => bag(dora).getItem(i)).filter(Boolean).map(item => `${item.amount} ${item.typeId}`), [], "Wer nur zusah, bekommt nichts");
+  // (die Chronik bekommt jeder, der eine Weile da ist)
+  equal(Array.from({ length: bag(dora).size }, (_, i) => bag(dora).getItem(i)).filter(item => item && item.typeId !== "kingdomsatwar:chronicle").map(item => `${item.amount} ${item.typeId}`), [], "Wer nur zusah, bekommt nichts");
   place.clean();
 }, { seconds: 150 });
 
@@ -184,7 +185,7 @@ probe("Mehrspieler: Herrscher", async ({ ok, equal, player, dimension, at, wait 
   equal(steps.map(([full]) => Math.round(full / steps[0][0] * 100)), [100, 135, 170], "Der Herrscher hält mit jedem mehr aus");
   ok(steps.every(([, part]) => part > 0.74 && part < 0.82), `Sein Anteil bleibt: ${steps.map(([, part]) => part.toFixed(2))}`);
   await wait(25);
-  ok(f.gauge?.name === "realm_lord", "Über ihm steht seine Leiste");
+  ok(f.gauge?.name === "eisenmark", "Oben steht seine Leiste");
   heard.length = 0;
   const told = [];
   watchTexts((who, kind, text) => JSON.stringify(text).includes("realm.kingdomsatwar.lord_fallen") && told.push(who.name));

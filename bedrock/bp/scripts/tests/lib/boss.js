@@ -179,6 +179,25 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
     ok(hits > 0 || taken.length || ills.length || boss.valid && boss.minionCount() > servants || maybe.includes(name), `${short}.${name}: trifft nicht (Abstand ${d}, ${ticks} Ticks; ${trace.join(" -> ")})`);
   }
   console.warn(`[KAW] ${short}: ${Object.entries(values).map(([n, v]) => `${n} ${v.ticks}t/${v.hits}×${v.marked ? "*" : ""} [${v.taken.slice(0, 8).join(" ")}]${v.hits || v.taken.length ? "" : ` ${v.ills.join(" ")}`}`).join(" | ")}`);
+  // im Film auch der Zorn: seine beiden Angriffe und die Vernichtung
+  if (reel && boss.valid && boss.fury) for (const name of [...(def.fury?.attacks ?? []), "nova_"]) {
+    if (boss.attack) boss.endAttack();
+    quiet();
+    boss.fury.stop();
+    boss.setMode(boss.still);
+    boss.place(post(false), -90);
+    me.teleport(mine(8), { facingLocation: boss.center });
+    await wait(4);
+    body.heal();
+    reel.begin(`zorn_${name.replace("_", "")}`);
+    boss.fury.start(name);
+    for (let i = 0; i < 240 && boss.valid && boss.fury.current === name; i++) await wait(1), quiet();
+    await wait(12);
+    reel.end();
+    body.heal();
+    body.take();
+  }
+  boss.fury?.hold(1e6);
   if (reel) reel.close();
   console.warn(`[KAW] Ansagen ${short}: ${told.line().text}`);
   if (!phases || !boss.valid) return { boss, me, act, body, place, values, said };

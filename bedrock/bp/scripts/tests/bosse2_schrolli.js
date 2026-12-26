@@ -10,7 +10,7 @@ import { TRUE_ARTS } from "../boss/welten/schrolli_wahr.js";
 const ID = "kingdomsatwar:schrolli", NEAR = { smite: 7, blink: 6, rise: 4, strike: 5, dash: 12, whirl: 4, guard: 4, counter: 5, sunwheel: 10, prism: 12, supernova: 9, world_blade: 9, sun_cleave: 9, planets: 9, twin_halos: 7, sunbeam: 14, eye_beams: 16 };
 const arts = list => list.map(a => a.name);
 const LINGER = { seraphs: 130, halo: 30, orb: 30, planets: 40, descend: 40, smite: 40, plunge: 45, whirl: 40, comet: 45, slashes: 30, choir: 50 };
-const run = (name, form, only, x) => probe(name, t => trial(t, ID, { x, size: 48, only, spots: Object.fromEntries(only.map(a => [a, NEAR[a] ?? 8])), linger: LINGER, finish: false, phases: false, maybe: ["recreation", "stunned", "flare"],
+const run = (name, form, only, x) => probe(name, t => trial(t, ID, { x, size: 48, only, spots: Object.fromEntries(only.map(a => [a, NEAR[a] ?? 8])), linger: LINGER, finish: false, phases: false, maybe: ["recreation", "stunned", "flare", "constellation"],
   async prepare(boss, me, name, act) {
     if ((boss.data.keep.form ?? 1) !== form) become(boss, form);
     boss.data.keep.done = "supernova;apocalypse;recreation;solar;solar2;";

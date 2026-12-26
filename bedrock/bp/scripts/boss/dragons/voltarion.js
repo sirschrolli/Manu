@@ -243,7 +243,7 @@ const cage = attack({
     }
     if (t !== STRIKE) return;
     for (const { c } of cages) {
-      fx.bolt(dimension, c, PALE);
+      fx.bolt(dimension, c, PALE, { quiet: true });
       fx.burst(dimension, "spark", { ...c, y: c.y + 1 }, { n: 40, radius: 2, speed: 8 });
       boss.hit(boss.around(c, WIDE - 0.3, 4), { damage: 16, afflict: stun(2) });
       boss.sound("LIGHTNING_BOLT_IMPACT", 6, 0.6, c);

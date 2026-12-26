@@ -8,7 +8,7 @@ import { allBosses, clear, groundY } from "../../boss/core/index.js";
 import { isFirm } from "../../world/ground.js";
 import { watchBuilding } from "../../world/load.js";
 import { CELL, entryAt, isSettled, placesNear, WORLDS } from "../../world/places.js";
-import { nearest, reserve } from "../../world/plan.js";
+import { nearest, prepareUnique, reserve } from "../../world/plan.js";
 import { steel, trial } from "./boss.js";
 
 /** `list`: { kurzname: { spots, maybe, … } } – Felder wie bei `trial`. */
@@ -41,6 +41,7 @@ function underLand(kind, dimension) {
 export async function journey({ ok, player, wait }, { realm, kind, core, guest, deep = false }) {
   const id = WORLDS[realm], { me } = await player({ mode: "Creative" }), body = steel(me);
   await wait(60);
+  await prepareUnique();                                                                    // (vorher baut der Bauhof in einer neuen Welt nichts)
   const place = deep ? underLand(kind, world.getDimension(id)) : await nearest(kind, world.getDimension(id), { x: 0, y: 80, z: 0 });
   if (!ok(place, `${kind}: nicht zu finden`)) return undefined;
   const steps = [];
@@ -98,7 +99,11 @@ export async function visit(t, name, { realm, kind, core, deep, last = "defeated
   me.setGameMode("Survival");
   body.heal();
   me.teleport(first, { facingLocation: boss.center });
-  for (let i = 0; i < 60 && !boss.fighting; i++) await wait(5);
+  for (let i = 0; i < 80 && !boss.fighting; i++) {
+    // (hinter einem Mast oder von der Reling gerutscht sieht er ihn nicht: dann von einer anderen Stelle, wie es ein Spieler auch täte)
+    if (i % 20 === 19 && boss.state === "sleep") me.teleport(stand(4, 8) ?? first, { facingLocation: boss.center });
+    await wait(5);
+  }
   if (!ok(boss.fighting, `${name}: erwacht nicht (${boss.state}, Spieler ${spot(me.location)})`)) return;
   // ein freier Kampf, nach der Hälfte im Zorn; der Spieler weicht aus
   const used = new Map(), trail = [];

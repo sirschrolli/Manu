@@ -30,6 +30,7 @@ import { allied, foeRule, kindOf, outOfPlay } from "../sides.js";
 import { fooled, fools } from "./disguise.js";
 import { YIELDS, declareWar, rumoured, treachery, welcome } from "./diplomacy.js";
 import { whiteFlag } from "./flag.js";
+import { lordBar } from "./lordbar.js";
 import { aimFactor, fullName, greatRealms, healthFactor, pauseFactor, realmAt, realmOf, shortName } from "./realms.js";
 import { alarm, atWar, isConquered, losses } from "./state.js";
 import { giveParole } from "./parole.js";
@@ -205,7 +206,7 @@ export const alarms = [];
 /** Weitere Aufgaben je Krieger (Turmwache, Heerhaufen): `fn(krieger, jetzt)`, einmal je Sekunde. */
 export const chores = [];
 export function think(f, now) {
-  const { entity, w } = f;
+  const { entity, w, role } = f;
   if (f.yields) return now >= f.yields ? void vanish(f) : 10;
   if (now >= (f.chore ?? 0)) {
     f.chore = now + 20;
@@ -231,6 +232,7 @@ export function think(f, now) {
     const found = pick(f, now);
     if (found) engage(f, found.e);
   }
+  if (role.id === "lord") lordBar(f, now);
   if (f.target) return fight(f, now);
   hands(f, 0);
   return idle(f, now);

@@ -112,7 +112,7 @@ für dieses Wesen) und `room: { min, max }` – sein Raum: Er verlässt ihn nich
 - Jeder Baustein gibt so eine Beschreibung zurück; alles darin darfst du überschreiben, `start`/`at`/`tick`/`stop` laufen zusätzlich. Ihre Maße stehen über jeder Funktion.
 - **Ausweichbar**: Jede Fläche zeigt sich mindestens eine halbe Sekunde vorher am Boden, und von da an dreht er sich nicht mehr mit – `fx.circle(d, ort, radius, ticks, { color })` (voll heißt: jetzt; `fill: false`, solange er noch zielt),
   `fx.fan(d, ort, richtung, halberWinkel, reichweite, ticks)` für Hieb, Biss und Odem, `fx.lane(d, von, bis, halbeBreite, ticks)` für Ansturm und Reihen. `strike` und `sweep` tun es von selbst (`warn`). Diese Zeichen sind gemalt, mit dunklem
-  Saum: Auf Schnee und Quarz sieht man sie so gut wie auf Schlacke. Ringe überspringt man (`jump`), hinter Mauern ist man vor Strahl und Vernichtung sicher.
+  Saum: Auf Schnee und Quarz sieht man sie so gut wie auf Schlacke. Steht jemand in einem Kreis, ragen von dessen Rand Lichtstäbe auf: So sieht ihn auch, wer zu einem fliegenden Boss hinaufschaut. Ringe überspringt man (`jump`), hinter Mauern ist man vor Strahl und Vernichtung sicher.
 - **Gerecht**: Über einen Realm sieht der Spieler alles rund drei Ticks später, und wir erfahren ebenso spät, wohin er läuft (`fx.DELAY`). `boss.around` und `boss.cone` verschonen darum, wer gerade hinausläuft, Warnkreise sind so viel früher voll,
   und was über den Boden läuft (Welle, Sichel, Strahl), trifft dort, wo man es sieht: Eigene Wellen prüfen ihre Front von vor `DELAY` Ticks. Für eigene Formen: `caught(wesen, ort => …)` in `core/foes.js`.
 - **Freie Sicht**: Niemandem füllt seine eigene Niederlage den Bildschirm. `spray` macht seine Funken dort klein, wo jemandes Augen sind, `beam`, `line` und `arc` verblassen eine Armlänge vor
@@ -137,7 +137,8 @@ Ansehen ohne Spiel: `python3 tools/kunst_schau.py BILD.png --grund schnee,sculk 
 Zweite Gestalt: `refuseDeath: boss => !!transform(boss, "kingdomsatwar:…", { awaken: true })` (dasselbe Wesen: `boss.data.keep`, Leben auffüllen, `setBar(boss, "schrolli_true")`).
 
 **Leiste:** Sie ergibt sich ganz aus dem Leben (`core/gauge.js`): Füllung, helle Spur, Treffer, Heilung, zerspringende Edelsteine, Schild (`shield`, `armor`) und Zorn. Mitten im
-Kampf eine andere: `setBar(boss, "schrolli_true")`. Für Wesen ohne dieses Gerüst: `openGauge({ bar, range, life, at, state })`, am Ende `close({ fallen })`. Gemalt wird sie in
+Kampf eine andere: `setBar(boss, "schrolli_true")`. Für Wesen ohne dieses Gerüst: `openGauge({ bar, range, life, at, state })`, am Ende `close({ fallen })`. Die Herrscher der Reiche
+(`war/realm/lordbar.js`) malt `tools/kaw/lordbars.py` aus ihrem Wappen („wappen“ in `bossbars.json`); wer keinen festen Namen hat („frei“), gibt ihn mit: `title: german => "…"`. Gemalt wird sie in
 `tools/kaw/bossbars.py` (dort steht auch, wie die Nachricht aufgebaut ist und warum nie ein Bild wechselt); was um sie schwebt, liest `barlife.py` aus der Java-Mod. Ansehen:
 `python3 tools/leisten_schau.py PAKET BILD.png fire:0.4:0.1:treffer` (oder `--alle halb`, `--karte anni2`, `--visier 6:0.5`); prüfen: Probe `bossleiste`.
 **Große Karte:** `title(player, name, beiname, { draw: bossCard("anni2") })` zeigt statt des gewöhnlichen Titels die Karte dieser Leiste (`core/card.js`, `tools/kaw/bosscard.py`).

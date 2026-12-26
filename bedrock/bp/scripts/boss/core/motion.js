@@ -1,9 +1,18 @@
 // Wie sich ein Boss bewegt: Der Boden trägt ihn, in der Luft schwebt er, als Geist gleitet er durch Fels. Alles in Blöcken je Tick; ausgeführt wird
 // es einmal je Tick in `move()`. Teil der Klasse Boss (boss.js).
-import { wallAt } from "../../core/ray.js";
+import { struck, wallAt } from "../../core/ray.js";
 import { clamp, flat } from "../../core/vec.js";
 import { height, impulse, isPlayer } from "./foes.js";
 import { approach, clear, groundY, spin, toward, turn, wrap, yawOf } from "./space.js";
+
+/** Liegt hier Wasser, bevor `far` Blöcke tief Boden kommt? */
+function wet(dimension, from, far) {
+  try {
+    return /water$/.test(struck(dimension, from, { x: 0, y: -1, z: 0 }, far, { liquids: true })?.block.typeId ?? "");
+  } catch {
+    return false;                                                         // nicht geladen
+  }
+}
 
 export const MOTION = {
   /** So steht er, wenn er weder fliegt noch springt: Schwimmer (`swims`) und Schwebende (`floats`) ohne Schwerkraft. */
@@ -127,10 +136,10 @@ export const MOTION = {
     const goal = this.detour?.at ?? to;
     this.turnTo(goal, turnRate * (1 + 0.5 * this.rage));
     if ((d > stopAt || this.detour) && this.angleTo(goal) < angle) {
-      // vor einem Abgrund hält er an und sucht einen Weg darum herum (auf schwebenden Inseln liefe er sonst ins Leere)
+      // Vor einem Abgrund hält er an und sucht einen Weg darum herum (auf schwebenden Inseln liefe er sonst ins Leere)
       if (this.age % 3 === 0) {
         const f = this.forward, far = this.body.width * 0.5 + 0.8;
-        this.brink = this.mode === "ground" && wallAt(this.dimension, { x: this.pos.x + f.x * far, y: this.pos.y + 0.6, z: this.pos.z + f.z * far }, { x: 0, y: -1, z: 0 }, 14) === undefined;
+        this.brink = this.mode === "ground" && !this.leads({ x: this.pos.x + f.x * far, y: this.pos.y + 0.6, z: this.pos.z + f.z * far }, to);
         if (this.brink && this.age % 9 === 0) this.way(to);
       }
       if (this.brink) return this.stop(), d;
@@ -142,6 +151,11 @@ export const MOTION = {
       this.walkedFrom = undefined;
     }
     return d;
+  },
+  /** Geht es hier weiter? Tiefer als ein paar Blöcke springt er nur jemandem nach, der selbst dort unten steht; ins Wasser steigt er auch so. */
+  leads(foot, to) {
+    const { dimension } = this, few = clamp(this.body.height * 1.6, 4, 14), down = far => wallAt(dimension, foot, { x: 0, y: -1, z: 0 }, far + 0.6) !== undefined;
+    return down(few) || (few < 14 && (to.y < this.pos.y - 3 || wet(dimension, foot, few + 0.6)) && down(14));
   },
   /** Kommt er nicht voran, sucht er einen Weg herum, springt oder fliegt. */
   progress(to) {

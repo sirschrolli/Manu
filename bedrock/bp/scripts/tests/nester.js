@@ -64,6 +64,8 @@ async function nest({ ok, equal, player, dimension, wait }, element, { x, z = 60
       last = dragon.attack;
       if (i % 20 === 19) {
         body.heal();
+        // (ein Flügelschlag wirft ihn auch einmal ganz aus dem Nest: Dort holt ihn keiner ab, und der Drache stünde am Rand seines Reviers)
+        if (Math.hypot(me.location.x - c.x, me.location.z - c.z) > 32) me.teleport(floor(Math.round(edge), 0));
         trail.push([dragon.pos.x - c.x, dragon.pos.y - c.y, dragon.pos.z - c.z].map(Math.round).join("/") + (dragon.flying ? "L" : ""));
         if (!dragon.attack && Math.hypot(dragon.pos.x - before.x, dragon.pos.z - before.z) < 0.5 && Math.hypot(me.location.x - dragon.pos.x, me.location.z - dragon.pos.z) > 14) stuck++;
         before = dragon.pos;

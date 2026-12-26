@@ -3,11 +3,9 @@
 // noch bleibt, ändert sich dabei nicht. Fällt er, zählt der Sieg für jeden Mitstreiter, der noch lebt und in der Nähe ist: Was am Boden liegt, gehört dem, der
 // ihn zuletzt traf; jeder andere würfelt seine eigene Beute und bekommt sie gleich ins Inventar. Ruht der Kampf fünf Minuten, beginnt er mit neuen Mitstreitern.
 //
-// Solange er kämpft, sieht jeder in der Nähe seine Leiste (28 Blöcke, wie in Java).
+// Solange er kämpft, sieht jeder in der Nähe seine Leiste (lordbar.js).
 //
 // Die Mitstreiter stehen in seinen Angaben (`f.w.m`: Kennungen, `f.w.mt`: wann zuletzt gekämpft wurde) und überstehen so auch einen Neustart des Realms.
-import { system } from "@minecraft/server";
-import { openGauge } from "../../boss/core/gauge.js";
 import { REWARD_RANGE, owner } from "../../boss/core/party.js";
 import { roll } from "../../boss/core/reward.js";
 import { emit } from "../../core/bus.js";
@@ -16,32 +14,15 @@ import { hand } from "../../core/coins.js";
 import { alive } from "../../core/combat.js";
 import { afterDamage, onDamage } from "../../core/damage.js";
 import { everyone } from "../../core/everyone.js";
-import { BARS } from "../../data/bars.js";
 import { actionbar, t, tell } from "../../core/text.js";
 import { dist } from "../../core/vec.js";
-import { fighterOf, share } from "../fighter.js";
+import { fighterOf } from "../fighter.js";
 import { kindOf, outOfPlay } from "../sides.js";
-import { chores, deaths, keep } from "./warriors.js";
+import { deaths, keep } from "./warriors.js";
 
 /** So lange (Ticks) darf der Kampf ruhen; so lange nach seinem letzten Treffer gehört einem die Beute am Boden. */
 const FORGET = 6000, RECENT = 100;
 const isLord = f => f?.role?.id === "lord" && !!f.w;
-
-/** So weit sieht man seine Leiste, so lange nach dem letzten Treffer bleibt sie noch (Ticks). */
-const SEEN = 28, LINGER = 100;
-chores.push((f, now) => {
-  if (!isLord(f)) return;
-  const fights = !!f.target || now - f.lastHurt < LINGER, { entity } = f;
-  if (fights && !f.gauge && BARS.realm_lord) {
-    f.gauge = openGauge({
-      bar: "realm_lord", range: SEEN, life: () => (entity.isValid ? share(f) : 0), at: () => (entity.isValid ? { where: entity.dimension, spot: entity.location } : undefined),
-      state: () => ({ rage: f.brave > system.currentTick }),
-    });
-  } else if (!fights && f.gauge) {
-    f.gauge.close();
-    f.gauge = undefined;
-  }
-});
 
 /** Die Mitstreiter, die noch leben und in der Nähe sind. */
 export const partners = f => everyone().filter(p => p.isValid && f.w.m?.includes(p.id) && alive(p) && !outOfPlay(p) && p.dimension.id === f.entity.dimension.id && dist(p.location, f.entity.location) <= REWARD_RANGE);

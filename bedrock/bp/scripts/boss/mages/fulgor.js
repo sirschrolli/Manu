@@ -74,7 +74,7 @@ defineBoss("kingdomsatwar:lightning_mage", mage("lightning", {
       if (i < 0 || !Number.isInteger(i) || i >= 8) return;
       const e = anyone(boss);
       mark(boss, e ? lead(boss, e, 6, 3) : boss.arena, 2.6, 16, at => {
-        fx.bolt(boss.dimension, at);
+        fx.bolt(boss.dimension, at, undefined, { quiet: true });
         bolt(boss, tip(boss), { ...at, y: at.y + 0.5 }, 0.36);
         boss.sound("LIGHTNING_BOLT_IMPACT", 2, 1, at);
         boss.hit(boss.around(at, 2.6, 4), { damage: 8, afflict: stun });

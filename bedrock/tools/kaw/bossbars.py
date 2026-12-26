@@ -18,7 +18,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-from . import barlife, bosscard, lettering, skyward
+from . import barlife, bosscard, lettering, lordbars, skyward
 from .anzeigen import read, some
 from .common import MOD
 
@@ -61,17 +61,21 @@ LETTERS = "abcdefghijklmnpqrstuvwxyz"
 SIGHT = START + SIZE * PLACES
 CARD = SIGHT + len(skyward.NONE)
 BLANK = f"{HEAD}d" + "".join(none for *_, none in FIELDS) * PLACES + skyward.NONE + bosscard.NONE
+#: Und dahinter, so lang er eben ist, der Name eines Herrschers, dessen Reich es nur in dieser Welt gibt („frei“): Auf seinem Bogen ist das Band leer
+FREE = [i + 1 for i, entry in enumerate(BARS.values()) if entry.get("frei")]
+#: So breit (auf dem Rahmen) ist dieses leere Band; so groß steht die Schrift des Spiels darauf: auf der großen Leiste, auf den kleinen
+FREE_WIDE, FREE_TEXT = 184, (1.25, 0.85)
 
 
 def names(ctx, bar) -> list:
     """Der Name auf Deutsch und Englisch; Mini-Bosse haben in der Java-Mod nur den ihres Wesens. „kurz“ steht in bossbars.json, wo er nicht auf sein Band passt."""
-    return BARS[bar].get("kurz") or full_names(ctx, bar)
+    return ["", ""] if BARS[bar].get("frei") else BARS[bar].get("kurz") or full_names(ctx, bar)
 
 
 def full_names(ctx, bar) -> list:
     out = []
     for code in ("de_DE", "en_US"):
-        text = ctx.name(f"boss.kingdomsatwar.{bar}", code) or ctx.name(f"entity.kingdomsatwar.{bar}", code)
+        text = ctx.name(f"boss.kingdomsatwar.{bar}", code) or ctx.name(f"entity.kingdomsatwar.{bar}", code) or ctx.name(f"realm.kingdomsatwar.{bar}.ruler", code)
         if not text:
             ctx.warn(f"Leiste {bar}: kein Name")
             text = bar
@@ -121,9 +125,10 @@ def icons() -> Image.Image:
 
 
 def plate(java, text: str, color: int) -> Image.Image:
-    """Das Namensband: links und rechts die Zipfel aus Java, dazwischen das Tuch, so breit wie der Name, zwei Reihen höher als dort; darauf der Name in Zierschrift."""
+    """Das Namensband: links und rechts die Zipfel aus Java, dazwischen das Tuch, so breit wie der Name, zwei Reihen höher als dort; darauf der Name in Zierschrift.
+    Ohne Namen bleibt es leer: Dann schreibt das Gerät darauf."""
     _, _, room, high = NAMES["de"]
-    name = lettering.shaded(lettering.line(text), lettering.rgb(color))
+    name = lettering.shaded(lettering.line(text), lettering.rgb(color)) if text else Image.new("RGBA", (FREE_WIDE, 1))
     taller = lambda part: _stretched(part, 7, 2)  # noqa: E731
     left, cloth, right = (taller(java.crop(box)) for box in ((80, 128, 96, 146), (64, 128, 80, 143), (96, 128, 112, 146)))
     for end in (left, right):
@@ -152,7 +157,7 @@ def _stretched(part, row: int, more: int) -> Image.Image:
 
 
 def sheet(ctx, bar, entry, motes) -> Image.Image:
-    java = Image.open(ctx.source(f"assets/{MOD}/textures/gui/boss_bar/{bar}.png")).convert("RGBA")
+    java = lordbars.template(ctx, entry["wappen"], int(entry["color"], 16)) if "wappen" in entry else Image.open(ctx.source(f"assets/{MOD}/textures/gui/boss_bar/{bar}.png")).convert("RGBA")
     cut = lambda x, y, w, h: java.crop((x, y, x + w, y + h))  # noqa: E731
     out = Image.new("RGBA", SHEET)
     x, y, w, h = BAR
@@ -297,6 +302,7 @@ def reader(k: int) -> dict:
         own(cut(START + SIZE * k, START + SIZE * (k + 1), "#p"), "#s"),
         own(f"(not ('b00' = {field('id')}))", "#da"),
         own(f"('{FOLDER}/' + {field('id')})", "#bogen"),
+        own(f"({FREE[0] - 1} < {number('id')})", "#ab"), own(f"({FREE[-1] + 1} > {number('id')})", "#bis"), own("(#ab and #bis)", "#frei"),
         own(field("id"), "#id"), own(field("mehr"), "#mehr"), own(field("sturm"), "#sturm"),
         own("('d' = %s)" % cut(START - 1, START, "#p"), "#deutsch"), own("('e' = %s)" % cut(START - 1, START, "#p"), "#englisch"),
         own(number("deckt"), "#leben"), own("(#leben * .001)", "#deckt"), own("((#leben - 11) * .001)", "#kante"), own("(#leben < 1000)", "#offen"), own(f"(.001 * {number('spur')})", "#spur"),
@@ -341,6 +347,9 @@ def body(ui: dict) -> dict:
         *[{f"stein_{i + 1}": picture(GEMS[i], STONES, gems[i], shown(f"#stein{i + 1}"), visible=False)} for i in range(3)],
         *[{f"nah_{i + 1}": picture(GLOWS[i], STONES + 1, gems[i], shown(f"#nah{i + 1}"), visible=False, alpha=pulse)} for i in range(3)],
         *[{f"name_{lang}": picture(NAMES[lang], NAME_Z, (MIDDLE - NAMES[lang][2] // 2, 0, *NAMES[lang][2:]), shown(name), visible=False)} for lang, name in (("de", "#deutsch"), ("en", "#englisch"))],
+        {"name_frei": {"type": "panel", "visible": False, **place(MIDDLE - FREE_WIDE // 2, 1, FREE_WIDE, 15), "layer": NAME_Z, "bindings": [shown("#frei")], "controls": [{"text": {
+            "type": "label", "text": "#text", "property_bag": {"#text": ""}, "localize": False, "shadow": True, "color": [1.0, 0.87, 0.55], "font_scale_factor": "$schrift", "layer": 1, "size": ["default", "default"],
+            "bindings": [{"binding_type": "view", "source_control_name": "kaw_bosse_fach", "source_property_name": f"(#p - ('%.{len(BLANK)}s' * #p))", "target_property_name": "#text"}]}}]}},
     ]}
 
 
@@ -442,7 +451,7 @@ def screen(motes: dict, sight: dict) -> dict:
     ui["leiste"] = body(ui)
     ui["wirkungen"] = {"type": "panel", "size": FULL, "controls": effects(ui, motes)}
     for k in range(PLACES):
-        pult = {"$pult": f"kaw_bosse_pult_{k + 1}"}
+        pult = {"$pult": f"kaw_bosse_pult_{k + 1}", "$schrift": FREE_TEXT[min(k, 1)]}
         ui[f"inhalt_{k + 1}"] = {"type": "panel", "size": FULL, **pult, "controls": [
             {"da": {"type": "panel", "size": FULL, "bindings": [shown("#steht")], "controls": [{"ganz@kaw_bosse.leiste": {}}]}}, {"wirkung@kaw_bosse.wirkungen": {}}]}
         ui[f"platz_{k + 1}"] = {"type": "panel", "size": FULL, **pult, "controls": [
@@ -481,7 +490,7 @@ def run(ctx):
         image.save(folder / f"{name}.png", optimize=True)
 
     for i, (bar, entry) in enumerate(BARS.items()):
-        rows.append(f"  {bar}: " + json.dumps({"id": i + 1, "color": int(entry["color"], 16), "phases": entry["phases"], "names": names(ctx, bar)}, ensure_ascii=False, separators=(", ", ": ")) + ",\n")
+        rows.append(f"  {bar}: " + json.dumps({"id": i + 1, "color": int(entry["color"], 16), "phases": entry["phases"], **({"free": True} if entry.get("frei") else {"names": names(ctx, bar)})}, ensure_ascii=False, separators=(", ", ": ")) + ",\n")
         save(f"b{i + 1:02}", sheet(ctx, bar, entry, motes[bar]))
     save("b00", Image.new("RGBA", SHEET))
     save("schatten", shadow())
@@ -495,6 +504,8 @@ def run(ctx):
               f"/** Anteile, bei denen ein Edelstein zerspringen kann: Der wievielte es ist, sagt der Buchstabe. */\nexport const MARKS = {json.dumps(marks())}, LETTERS = {json.dumps(LETTERS)};\n"
               f"/** Dahinter die Stellen der Himmelswacht (boss/core/sight.js): So steht dort nichts. */\nexport const NO_SIGHT = {json.dumps(skyward.NONE)};\n"
               f"/** Und ganz hinten die der großen Karte (boss/core/card.js): Nummer und Schritt. */\nexport const NO_CARD = {json.dumps(bosscard.NONE)};\n")
+    ctx.write("bp", "scripts/data/rulers.js", "// Erzeugt von tools/kaw/lordbars.py: Titel und Beinamen der Herrscher je Sprache (d, e) und Geschlecht; ihre Leiste schreibt den ganzen Namen auf ihr Band.\n"
+              f"export const RULERS = {json.dumps(lordbars.words(ctx), ensure_ascii=False)};\n")
     ward, sight = skyward.run(ctx, cut, SIGHT, LETTERS, built)
     ctx.write("rp", "ui/kaw_bosse.json", {**screen(motes, sight), **ward, **bosscard.controls()})
     bosscard.run(ctx, BARS, full_names)

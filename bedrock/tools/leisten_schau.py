@@ -42,7 +42,8 @@ def message(bars: list, lang="d", sight=skyward.NONE, card=bosscard.NONE) -> str
             now["bricht"] = bossbars.LETTERS[bossbars.marks().index(phases[passed - 1])]
         now["steht"] = "i" if "auf" in states else "x" if "ab" in states else "o"
         out += "".join(now[name] for name, _, _ in bossbars.FIELDS)
-    return out + "".join(none for *_, none in bossbars.FIELDS) * (bossbars.PLACES - len(bars)) + sight + card
+    free = any(bossbars.BARS[bar].get("frei") for bar, _, _ in bars)            # ein Herrscher, dessen Namen das Gerät schreibt (der längste, den es gibt)
+    return out + "".join(none for *_, none in bossbars.FIELDS) * (bossbars.PLACES - len(bars)) + sight + card + (("Markgräfin Kunigunde die Freigebige" if lang == "d" else "Margravine Kunigunde the Generous") if free else "")
 
 
 class Screen:
