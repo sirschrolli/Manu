@@ -1,7 +1,8 @@
 // Der Zorn der Bosse: je Boss zwei Zornangriffe in seinem Element, die neben seinen eigenen herlaufen, und ab halber Kraft die Zornphase –
 // Ausbruch, mehr Tempo und Schaden, doppelt so viele Zornangriffe und die Vernichtung, vor der nur Deckung schützt. Zahlen wie in Java (Fury).
 //
-//   fury: { element: "fire", attacks: ["sectors", "lines"], voice: "roar" }      Elemente: fx.js COLORS; Angriffe: rain waves lines pull beams sectors
+//   fury: { element: "fire", attacks: ["sectors", "lines"], voice: "roar" }      Elemente: fx.js COLORS; Angriffe: rain waves lines pull beams sectors;
+//                                                                                `pitch`: Tonhöhe der Stimme beim Ausbruch (0,9; FuryVoice in Java)
 import { system } from "@minecraft/server";
 import { actionbar, t } from "../../core/text.js";
 import { over } from "../../core/body.js";
@@ -146,7 +147,7 @@ export class Fury {
   enrage() {
     const { boss } = this;
     this.enraged = true;
-    boss.say(this.profile.voice ?? "roar", 4, 0.9);
+    boss.say(this.profile.voice ?? "roar", 4, this.profile.pitch ?? 0.9);
     const g = this.ground(boss.pos, 12) ?? boss.pos;
     wave(boss.dimension, g, 1.5, 12, 14, { color: this.color, sprite: this.element });
     burst(boss.dimension, this.element, boss.center, { n: 60, radius: boss.body.width * 0.6, speed: 7, size: 0.45, ticks: 24 });

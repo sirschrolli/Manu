@@ -194,7 +194,7 @@ Bedrock erlaubt eigenen Welten ohne Experiment nur den leeren Erzeuger und ein e
   60 Blöcke um jeden Spieler.
 - **Tore** (`worlds/gates.js`): Schattentor, Feentor, Leerenriss, Abgrundriss, Gezeitentor, jedes mit Gegenstück und Rückweg.
 - **Bauwerke** (`worlds/sites.js`): Das Land kennt sie, bevor es entsteht, und formt sich danach.
-- **Erze** (`worlds/ores.js`) liegen schon im Boden, wenn er gesetzt wird; **Bewuchs** (`worlds/flora.js`) kommt nach dem Wasser, Kleines je Chunk auf einmal.
+- **Erze** (`worlds/ores.js`) liegen schon im Boden, wenn er gesetzt wird, je Chunk so viele wie in Java (das Land ist dünner, darum dichter); **Bewuchs** (`worlds/flora.js`) kommt nach dem Wasser, Kleines je Chunk auf einmal.
 - **Spiegelreich** (`worlds/mirror.js`): hinter jedem alten Spiegel eine eigene Insel mit drei Kammern, Spiegelbildern und einem Schatz.
 - **Schlaf** (`worlds/rest.js`): nirgends außer im Urmeer; Feenreich und Schattenwelt merken sich das Bett.
 - **Etwas hinzufügen**: `adorn("Name", function* (realm, piece) { … })` aus `settle.js` läuft für jede fertige Scholle. Es liest die Welt nicht, sondern

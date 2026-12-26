@@ -37,6 +37,7 @@ Beide stehen an derselben Stelle (0,0 Blöcke auseinander), ohne Schaden und ohn
 | Wer reiste, wartete, bis fertig war, was gerade für andere entstand, Land oder Bauwerk | Er hat eigene Hände; alles andere ruht solange |
 | Wer im Dunkeln stand, konnte getroffen werden; ein Fehler im Land hätte ihn dort für immer stehen lassen | Nichts trifft ihn; nach zwei Minuten wird es hell, mit einer Nachricht |
 | Wer sein Tor erst baut, wartete trotzdem die ganze Zeit | Das Land drüben entsteht schon, sobald der Rahmen wächst, der Schlüssel in der Hand liegt oder das Siegel bricht |
+| Die Erze waren nach ihrer Dichte im Fels umgerechnet, ohne die Halbierung der Härte: Je Chunk lag meist weniger als in Java (Aquamarin 2 statt 15 Blöcke), nur Himmelseisen und Abyssit lagen öfter | Je Chunk so viel wie in Java, auf unser dünneres Land umgerechnet (gilt für Land, das neu entsteht) |
 
 Auf dem Weg nach Tod, Abmelden mitten in der Reise und Neustart des Servers führt dasselbe Tor an dieselbe Stelle, kein zweites entsteht
 (`TESTS=reise_heim`). Musik: Die Stücke der Welt beginnen kurz nach der Ankunft wie bisher, im Dunkeln klingt leise das Tor.

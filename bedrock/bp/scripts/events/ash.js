@@ -1,6 +1,7 @@
 // Asche, die ein Vulkan streut: Frische Asche liegt ein paar Minuten, dann sinkt sie ein, und das Land blüht (FreshAshBlock); Vulkanasche ist ein
 // Dünger wie Knochenmehl.
 import { BlockPermutation, ItemStack } from "@minecraft/server";
+import { PACE } from "../blocks/growth.js";
 import { block, item } from "../core/components.js";
 import { particle, sound } from "../core/fx.js";
 import { chance, pick, randInt } from "../core/vec.js";
@@ -33,9 +34,10 @@ export function bloom(dimension, at) {
 
 block(FRESH_ASH, {
   onRandomTick({ block: ash, dimension }) {
-    const age = ash.permutation.getState("kaw:age");
+    // (Bedrock lost Blöcke seltener aus als Java: Darum zählt mancher Zug doppelt)
+    const age = ash.permutation.getState("kaw:age") + (chance(PACE - 1) ? 2 : 1);
     if (isAir(ash.below()?.typeId ?? "minecraft:air")) dimension.setBlockType(ash.location, "minecraft:air");
-    else if (age < 3) ash.setPermutation(ash.permutation.withState("kaw:age", age + 1));
+    else if (age <= 3) ash.setPermutation(ash.permutation.withState("kaw:age", age));
     else bloom(dimension, ash.location);
   },
 });

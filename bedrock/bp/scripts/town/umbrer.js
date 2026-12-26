@@ -16,7 +16,7 @@ import { goods, label, offersOf, picture } from "../core/trade.js";
 import { pick } from "../core/vec.js";
 import { WALK, standNear } from "../core/walk.js";
 import { talk } from "../craft/talk.js";
-import { provoke } from "../events/vampire/villages.js";
+import { nudge as provoke } from "../core/nudge.js";
 import { chat, freeFromWall, hold, serve, serving, welcome } from "./people.js";
 import { A, P, now } from "./state.js";
 import { busy } from "./traders.js";

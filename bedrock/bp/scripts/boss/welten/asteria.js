@@ -285,7 +285,7 @@ defineBoss("kingdomsatwar:asteria", {
     boss.pose("climb", boss.vel.y > 0.12);
   },
   onPhase: boss => boss.after(2, () => boss.force("supernova")),
-  fury: { element: "light", attacks: ["beams", "pull"], voice: "cry" }, sky: SKY.star,
+  fury: { element: "light", attacks: ["beams", "pull"], voice: "cry", pitch: 0.95 }, sky: SKY.star,
   tick(boss) {
     if (boss.age % 10 === 0) shine(boss, radiant(boss) && boss.attack?.name !== "supernova");
     if (boss.state !== "sleep" && boss.age % (radiant(boss) ? 4 : 7) === 0) fx.burst(boss.dimension, "star", boss.point(rand(-4, 4), 0.6, rand(-1, 1)), { n: 2, radius: 0.3, speed: 0.2, lift: -0.5, ticks: 26, size: 0.18, color: BRIGHT });

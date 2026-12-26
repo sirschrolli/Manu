@@ -29,7 +29,7 @@ defineShot("tinte", {
 
 guardian("sea_witch", {
   color: GLOW, element: "water", music: "magic", xp: 400, floats: true, arena: 24, leash: 30, wakeAt: 10, dust: INK, sound: { away: say("laugh", 2, 1.1) }, pause: [24, 40],
-  fury: { element: "water", attacks: ["rain", "pull"], voice: "fury" }, sky: SKY.reef,
+  fury: { element: "water", attacks: ["rain", "pull"], voice: "fury", pitch: 1 }, sky: SKY.reef,
   // sie umkreist ihr Ziel schwebend
   move(boss, target) {
     const { data } = boss, wild = boss.phase > 1;

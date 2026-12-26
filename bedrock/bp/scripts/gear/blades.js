@@ -5,6 +5,7 @@ import { alive, heal } from "../core/combat.js";
 import { stat } from "../core/stats.js";
 import { actionbar, t } from "../core/text.js";
 import { BREAKS } from "../data/magic.js";
+import { isBane } from "../items/shots.js";
 import { burstOf, flash, flatOf, ringOf, shake } from "../magic/fx.js";
 import { attackOf, body, boss, burn, burning, away, ahead, fireproof, foe, fx, hostile, inHand, inflict, isPlayer, near, night, note, place, ready, roll, short, shove, snd, strike, undead, under, wet } from "./lib.js";
 import { whileWorn } from "./armor.js";
@@ -36,12 +37,10 @@ export function blast(player, center, { damage, radius, push, spare, burnSeconds
 // ------------------------------------------------------------------------------------------- Draconium, Mondsilber
 for (const [name, seconds] of [["draconium_sword", 4], ["draconium_axe", 5]]) gearItem(name, { hit: ({ target }) => burn(target, seconds) });
 
-const SHADOWS = ["shade_stalker", "crystal_crawler", "night_wing", "shadow_archivist", "werewolf"];
-export const bane = entity => undead(entity) || SHADOWS.includes(short(entity.typeId));
 gearItem("moonsilver_blade", {
-  bonus: (hit, { target, extra }) => bane(target) && extra(6),
+  bonus: (hit, { target, extra }) => isBane(target) && extra(6),
   hit({ target, dimension }) {
-    if (!bane(target)) return;
+    if (!isBane(target)) return;
     inflict(target, "glowing", 80);
     fx(dimension, "END_ROD", body(target, 0.6), 10, { x: 0.3, y: 0.4, z: 0.3 }, 0.03);
   },

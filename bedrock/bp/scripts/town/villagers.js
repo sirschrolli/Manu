@@ -373,3 +373,8 @@ answer("village_name", ({ dimension, at }) => {
   const place = villageAt(dimension, at);
   return place && villageName(place);
 });
+/** Der Dorfplatz (in einer Siedlung: das Banner). */
+answer("village_square", ({ dimension, at }) => {
+  const [x, y, z] = townAt(dimension.id, at)?.banner ?? [], place = x === undefined && villageAt(dimension, at);
+  return place ? { x: place.x, y: place.y, z: place.z } : x === undefined ? undefined : { x, y, z };
+});

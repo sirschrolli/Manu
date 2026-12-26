@@ -73,7 +73,7 @@ export const volley = ({ shot = "fireball", count = 4, first = 14, every = 8, sp
     if (t < first || (t - first) % every || (t - first) / every >= amount(count, boss)) return;
     const from = spotOf(boss, spot, target), n = amount(fan, boss);
     const straight = aimed(from, target, lead, spread);
-    fanOut(from, straight, n, angle).forEach(({ at, dir }, i) => shoot(boss, shot, at, dir, speed, damage, typeof extra === "function" ? extra(boss, target, i) : extra));
+    fanOut(from, straight, n, angle).forEach(({ at, dir }, i) => shoot(boss, shot, at, dir, speed, amount(damage, boss), typeof extra === "function" ? extra(boss, target, i) : extra));
     noise(boss, sound, from);
   },
 }, more);

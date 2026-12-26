@@ -20,7 +20,7 @@ const KOBOLD = "kingdomsatwar:kobold", SACK = "kaw:sack", LIMIT = 32, SEARCH = 8
 /** Tempo in Blöcken je Tick, wie es sich in Java aus 0,28 und den Faktoren ergibt. */
 const SNEAK = 0.075, WALK = 0.15, TROT = 0.22, DASH = 0.34;
 const TORCH = /^minecraft:(soul_|copper_)?torch$/;
-const isLoot = id => TORCH.test(id) || /_ore$/.test(id) || /:(coal|charcoal|raw_(iron|gold|copper|moonsilver|nightsteel|sky_iron)|ancient_debris)$/.test(id);
+const isLoot = id => TORCH.test(id) || /_ore$/.test(id) || /:(coal|charcoal|raw_(iron|gold|copper|moonsilver|nightsteel|sky_iron|mithril|sea_silver|chaos_iron|meteoric_iron|tin|titanium)|ancient_debris)$/.test(id);
 
 // ------------------------------------------------------------------------------------------- Der Sack
 const sackOf = mob => read(mob, SACK, []);

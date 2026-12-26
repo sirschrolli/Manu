@@ -8,7 +8,8 @@ import { all, kind } from "../core/kinds.js";
 import { later } from "../core/time.js";
 import { chance, dist, yawTo } from "../core/vec.js";
 import { seen, standNear } from "../core/walk.js";
-import { OWN_GOLEM, provoke } from "../events/vampire/villages.js";
+import { nudge } from "../core/nudge.js";
+import { OWN_GOLEM } from "../events/vampire/villages.js";
 
 export const GOLEM = "minecraft:iron_golem", HOME = "kaw:home";
 /** So weit darf kein anderer Eisenwächter stehen, wenn ein Dorf seinen ruft; so weit entfernt er sich höchstens vom Posten. */
@@ -58,7 +59,7 @@ afterDamage("Eisenwächter hilft", ({ target, attacker }) => {
   for (const golem of all(GOLEM)) {
     const a = golem.location, b = target.location;
     if (golem.dimension.id !== target.dimension.id || Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z)) > HELP || Math.abs(a.y - b.y) > TALL) continue;
-    if (!(player && golem.hasTag(OWN_GOLEM))) provoke(golem, attacker);
+    if (!(player && golem.hasTag(OWN_GOLEM))) nudge(golem, attacker);
   }
 });
 

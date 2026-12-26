@@ -1,8 +1,10 @@
 // Die alten Mini-Bosse mit ganz eigenen Künsten: Brutmutter, Gruftkönig, Runenwächter, Troll-Vater, Minotaurus, Nekromant, Zyklop. Zahlen und Ablauf wie
 // in Java (entity/miniboss/*Entity.java).
-import { ItemStack } from "@minecraft/server";
+import { ItemStack, world } from "@minecraft/server";
 import { emit, on } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
+import { onDamage } from "../../core/damage.js";
+import { guard } from "../../core/time.js";
 import { attack, blink, bossOf, charge, defineShot, field, free, fx, give, leap, midst, over, placeFor, spin, stands, strike, toward, volley, wallAt, when } from "../core/index.js";
 import { call, nova, rift } from "./arts.js";
 import { mini, stance } from "./mini.js";
@@ -417,6 +419,21 @@ defineShot("totenfeuer", {
   fly: shot => shot.age % 3 === 0 && fx.burst(shot.boss.dimension, "fire", shot.at, { n: 3, radius: 0.15, speed: 0.3, size: 0.26, ticks: 10, color: GREEN, glow: true }),
 });
 const HELMETS = ["iron_helmet", "leather_helmet", "chainmail_helmet", "chainmail_helmet"];
+/** So tief (Blöcke) liegt ein Toter, wenn der Ruf ihn erreicht, und so lange (Ticks) steigt er; solange ihn die Erde hält, trifft ihn nichts. */
+const DEPTH = 1.7, RISE = 20, buried = new Set();
+onDamage("Totenruf", 3, hit => {
+  if (buried.has(hit.target?.id)) hit.cancel = true;
+});
+function lift({ e, at }, k) {
+  if (e.isValid) e.teleport({ x: at.x, y: at.y - DEPTH * (1 - k / RISE), z: at.z });
+}
+/** Er steht auf seinem Grab und geht los – auch wenn der Ruf mittendrin abbricht. */
+function release(run) {
+  for (const one of run.rising ?? []) {
+    if (buried.delete(one.e.id)) lift(one, RISE);
+  }
+  run.rising = [];
+}
 const dead = boss => (boss.phase > 1 ? 7 : 5);
 /** Die Stellen, aus denen Tote steigen: die Gräber seines Friedhofs in der Nähe des Ziels, sonst irgendwo ringsum. */
 function graves(boss, target, n) {
@@ -482,17 +499,29 @@ mini("necromancer", {
           if (t === 14) for (const at of run.spots) fx.stand(dimension, "hand", at, { width: 0.9, height: 1.2, ticks: 20, rise: 0.35 });
           return;
         }
-        if (t !== 24) return;
+        // Zwanzig Ticks lang steigen sie aus der Erde, dann gehen sie los
+        const k = t - 24;
+        if (k > 0 && k < RISE) {
+          for (const one of run.rising) lift(one, k);
+          if (k % 3 === 0) for (const at of run.spots) fx.burst(dimension, "dust", { ...at, y: at.y + 0.1 }, { n: 5, radius: 0.4, speed: 2 });
+        }
+        if (k === RISE) release(run);
+        if (k !== 0) return;
         play(boss, ["ZOMBIE_VILLAGER_CURE", 1, 0.5]);
         run.spots.forEach((at, i) => {
-          servant(boss, i % 3 === 1 ? "minecraft:skeleton" : "minecraft:zombie", at, target, { gear: () => ({ Head: new ItemStack(`minecraft:${HELMETS[Math.floor(Math.random() * HELMETS.length)]}`) }), setup: e => e.addEffect("slowness", 20, { amplifier: 9, showParticles: false }) });
+          const e = servant(boss, i % 3 === 1 ? "minecraft:skeleton" : "minecraft:zombie", { ...at, y: at.y - DEPTH }, target, { gear: () => ({ Head: new ItemStack(`minecraft:${HELMETS[Math.floor(Math.random() * HELMETS.length)]}`) }), setup: e => e.addEffect("slowness", RISE + 4, { amplifier: 9, showParticles: false }) });
+          if (e) {
+            buried.add(e.id);
+            run.rising.push({ e, at });
+          }
           fx.column(dimension, "fire", at, 0.6, 1.9, { n: 20, color: GREEN, glow: true });
         });
       },
+      stop: (boss, run) => release(run),
     }),
     // Seelenblitze: drei nacheinander
     volley({
-      name: "bolt", clip: "bolt", shot: "totenfeuer", first: 12, every: 6, count: 3, speed: 0.85, damage: 6.5, lead: 6, spread: 0.02, ticks: 32, cooldown: 65, where: "ground", weight: when(5, { near: 3.5, far: 22 }),
+      name: "bolt", clip: "bolt", shot: "totenfeuer", first: 12, every: 6, count: 3, speed: 0.85, damage: boss => (boss.phase > 1 ? 7 : 6), lead: 6, spread: 0.02, ticks: 32, cooldown: 65, where: "ground", weight: when(5, { near: 3.5, far: 22 }),
       sound: ["particle.soul_escape", 1.6, 1.3], start: boss => play(boss, [necro("cast"), 1.8, 1]),
       tick: (boss, target, t) => t < 12 && t % 3 === 0 && sparks(boss, FLAME, boss.mouth, { n: 3, radius: 0.2, speed: -0.6, size: 0.24 }),
     }),
@@ -567,18 +596,42 @@ const AMBER = 0xf0b040;
 const giant = kind => voice("cyclops", kind);
 const EYE = 3.38;
 const blinded = boss => boss.attack?.name === "blind";
-/** Ein Treffer ins Auge: ein Geschoss von vorn in Augenhöhe, ein Hieb von dort, wo sein Auge ist – oder aus seiner Faust heraus. */
-function hitsEye(boss, hit) {
-  const { attacker, projectile } = hit, f = boss.forward;
-  if (projectile?.isValid) {
-    const p = projectile.location, v = projectile.getVelocity();
-    return (p.x - boss.pos.x) * f.x + (p.z - boss.pos.z) * f.z > 0.2 && v.x * f.x + v.z * f.z < 0 && Math.abs(p.y - boss.pos.y - EYE) < 0.75;
-  }
-  if (!attacker?.isValid || !hit.melee) return false;
+/** Ein Geschoss ins Auge: von vorn (`v`: wohin es fliegt), in Augenhöhe. */
+function shotInEye(boss, p, v) {
+  const f = boss.forward;
+  return (p.x - boss.pos.x) * f.x + (p.z - boss.pos.z) * f.z > 0.2 && v.x * f.x + v.z * f.z < 0 && Math.abs(p.y - boss.pos.y - EYE) < 0.75;
+}
+/** Ein Hieb ins Auge: von dort, wo sein Auge ist – oder aus seiner Faust heraus. */
+function hitsEye(boss, { attacker, melee }) {
+  const f = boss.forward;
+  if (!attacker?.isValid || !melee) return false;
   if (boss.run?.held?.victim.id === attacker.id && !boss.run.held.free) return true;
   const l = attacker.location, eye = attacker.getHeadLocation?.().y ?? l.y + 1.6;
   return (l.x - boss.pos.x) * f.x + (l.z - boss.pos.z) * f.z > 0.6 && Math.abs(eye - boss.pos.y - EYE) < 0.9;
 }
+
+/** Sieht er schon nichts, oder ist er auf der Hut? (Nach jedem Treffer hält er das Auge eine Weile geschützt.) */
+const wary = boss => blinded(boss) || boss.age < (boss.data.wary ?? 0);
+/** Er ist geblendet: im nächsten Tick, denn mitten im Treffer ändert man nichts. */
+function blindBy(boss, attacker) {
+  boss.data.wary = boss.age + 440;
+  boss.after(1, () => {
+    if (boss.state !== "fight") return;
+    const eye = boss.point(0, EYE, 0.9);
+    fx.burst(boss.dimension, "drop", eye, { n: 18, radius: 0.3, speed: 3, color: 0xe8f4ff, lift: -8 });
+    play(boss, [giant("blind"), 3, 1]);
+    boss.startAttack(boss.def.attacks.find(a => a.name === "blind"), alive(attacker) && boss.foes.is(attacker) ? attacker : boss.target);
+    if (attacker?.isValid && isPlayer(attacker)) emit("feat", { player: attacker, id: "adventure/nobody" });
+  });
+}
+// Geschosse stehen in `guard` schon still, und was keinen Schaden macht, meldet das Spiel dort gar nicht – wie bei Odysseus genügt aber ein Schneeball. (Tränke,
+// Zauberfläschchen und der Schwimmer der Angel sind auch in Java kein Treffer.)
+const GENTLE = /potion|bottle|fishing|bobber/;
+world.afterEvents.projectileHitEntity.subscribe(guard("Zyklop", event => {
+  const boss = bossOf(event.getEntityHit()?.entity);
+  if (boss?.def.id !== "kingdomsatwar:cyclops" || boss.state !== "fight" || wary(boss) || GENTLE.test(event.projectile?.typeId)) return;
+  if (shotInEye(boss, event.location, event.hitVector)) blindBy(boss, event.source);
+}));
 
 mini("cyclops", {
   speed: [0.25, 0.29], color: AMBER, element: "earth", music: "beast", snore: [giant("snore"), 1.8, 1], arm: 1.8,
@@ -588,17 +641,7 @@ mini("cyclops", {
   // ein Treffer ins Auge blendet ihn; geblendet schadet ihm alles doppelt
   guard(boss, hit) {
     if (blinded(boss)) return hit.amount * 2;
-    if (boss.age < (boss.data.wary ?? 0) || !hitsEye(boss, hit)) return undefined;
-    boss.data.wary = boss.age + 440;
-    const { attacker } = hit;
-    boss.after(1, () => {
-      if (boss.state !== "fight") return;
-      const eye = boss.point(0, EYE, 0.9);
-      fx.burst(boss.dimension, "drop", eye, { n: 18, radius: 0.3, speed: 3, color: 0xe8f4ff, lift: -8 });
-      play(boss, [giant("blind"), 3, 1]);
-      boss.startAttack(boss.def.attacks.find(a => a.name === "blind"), alive(attacker) && boss.foes.is(attacker) ? attacker : boss.target);
-      if (attacker?.isValid && isPlayer(attacker)) emit("feat", { player: attacker, id: "adventure/nobody" });
-    });
+    if (!wary(boss) && hitsEye(boss, hit)) blindBy(boss, hit.attacker);
     return undefined;
   },
   onReset(boss) {

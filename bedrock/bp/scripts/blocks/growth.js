@@ -12,7 +12,7 @@ import { drop, firm, isLeaves, next, set, short } from "./ground.js";
 import { sprout } from "./trees.js";
 
 /** Bedrock lost Blöcke etwas seltener aus als Java (gemessen: 5,1 statt 7,3 je 10.000 Ticks). */
-const PACE = 1.44;
+export const PACE = 1.44;
 const often = p => chance(Math.min(1, p * PACE));
 /** Wie `often` für alles, was reift und rankt: Härte und Winter lassen es öfter ruhen (events/fields.js) – wie CropGrowEvent in Java. */
 const grows = (b, p) => often(p) && !ask("plant_rests", b);

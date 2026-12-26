@@ -1,6 +1,6 @@
 // Das Trüffelschwein (TrufflePig): schnüffelt unter Bäumen nach Trüffeln. Wild frisst es sie selbst, zahm überlässt es sie seinem Herrn.
 // Trüffel wachsen nur an der Wurzel eines Baums – im Gras, in der Erde, im Podsol oder im Moos; zurück bleibt Wurzelerde.
-import { BlockTypes, BlockVolume, ItemStack } from "@minecraft/server";
+import { BlockTypes, BlockVolume, ItemStack, world } from "@minecraft/server";
 import { play, pose } from "../../core/body.js";
 import { emit } from "../../core/bus.js";
 import { particle, sound } from "../../core/fx.js";
@@ -75,7 +75,7 @@ function unearth(state, spot) {
   const { pet: pig } = state, { dimension } = pig, tame = isTame(pig), top = { x: spot.x + 0.5, y: spot.y + 1.1, z: spot.z + 0.5 };
   particle(dimension, "block", top, { block: "minecraft:dirt", count: 20, spread: 0.3, speed: 0.08 });
   sound(dimension, "dig.gravel", top, { volume: 1 });
-  dimension.setBlockType(spot, "minecraft:dirt_with_roots");
+  if (world.gameRules.mobGriefing) dimension.setBlockType(spot, "minecraft:dirt_with_roots");
   changed(dimension, spot);
   play(pig, "found");
   sound(dimension, "entity.truffle_pig.find", pig.location, { volume: 1 });

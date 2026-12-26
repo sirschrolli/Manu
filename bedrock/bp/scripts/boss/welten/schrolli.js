@@ -338,7 +338,7 @@ defineBoss("kingdomsatwar:schrolli", {
   power: boss => [1, 1.35, 1.6][form(boss) - 1],
   attacks: [...SKY_ARTS, ...BLADE_ARTS, ...TRUE_ARTS, ...SUN_ARTS],
   move, guard,
-  fury: { element: "light", attacks: ["rain", "sectors"], voice: "word" }, sky: SKY.creator,
+  fury: { element: "light", attacks: ["rain", "sectors"], voice: "word", pitch: 1 }, sky: SKY.creator,
 
   /** Beim ersten tödlichen Treffer steigt er in die Wahre Gestalt auf, beim zweiten wird er zum Allmächtigen. Erst beim dritten Mal vergeht er. */
   refuseDeath(boss) {

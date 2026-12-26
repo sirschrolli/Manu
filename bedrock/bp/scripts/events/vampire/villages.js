@@ -9,11 +9,11 @@
 // Wer mit diesem Spieler nicht spricht, den erreicht sein Antippen gar nicht erst: Kein anderes Thema muss danach fragen.
 import { system, world } from "@minecraft/server";
 import { emit, on } from "../../core/bus.js";
-import { alive, hurt } from "../../core/combat.js";
-import { onDamage } from "../../core/damage.js";
+import { alive } from "../../core/combat.js";
 import { everyone } from "../../core/everyone.js";
 import { sound } from "../../core/fx.js";
 import { all } from "../../core/kinds.js";
+import { nudge } from "../../core/nudge.js";
 import { actionbar, t } from "../../core/text.js";
 import { every, guard, soon } from "../../core/time.js";
 import { fighter } from "../frame.js";
@@ -59,21 +59,6 @@ export const nameOf = entity => (entity.nameTag ? entity.nameTag : { translate: 
 const voice = (entity, line) => sound(entity.dimension, `entity.human_${entity.getProperty("kingdomsatwar:look") % 4 === 2 ? "female" : "male"}.${line}`, entity.location, { volume: 1.2, pitch: 0.95 + Math.random() * 0.1 });
 
 // ------------------------------------------------------------------------------------------- Zu den Waffen
-/** Der Stups: Wer keinem Script gehorcht, nimmt sich nur den vor, der ihn verletzt – also trifft ihn ein Hauch in dessen Namen. */
-let nudging = false;
-onDamage("Alarm", 299, hit => {
-  if (nudging) hit.amount = 0.01;
-});
-export function provoke(entity, foe) {
-  if (!alive(entity)) return;
-  nudging = true;
-  try {
-    hurt(entity, 1, foe, "entityAttack", { quiet: true });
-  } finally {
-    nudging = false;
-  }
-}
-
 /** Bewohner -> bis wann er schon geschrien hat (Tick) */
 const cried = new Map();
 /** Er ruft um Hilfe: im Dorf der Menschen die Wachen, im Vampirdorf die Vampire der Nacht. */
@@ -83,7 +68,7 @@ export function callHelp(villager, player) {
   emit("village_alarm", { player, villager, at, vampires });
   const near = options => dimension.getEntities({ location: at, maxDistance: HELP, ...options });
   const helpers = vampires ? near({ type: VAMPIRE }) : [...near({ tags: [GUARD] }), ...near({ type: GOLEM, excludeTags: [OWN_GOLEM] })];
-  for (const helper of helpers) provoke(helper, player);
+  for (const helper of helpers) nudge(helper, player);
   return helpers.length;
 }
 /** Wen er hier nicht sehen will: im Dorf der Menschen Vampire, im Vampirdorf Sterbliche. */

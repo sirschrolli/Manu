@@ -127,8 +127,8 @@ class Landscape:
         self.built = {}
 
     # ------------------------------------------------------------------------------------------------ Vorlagen
-    def shape(self, path: str, name: str, count: int) -> str:
-        """Schreibt die Spielarten einer Form als Vorlagen und gibt das Feature zurück, das eine davon mit dem Fuß auf seine Stelle setzt."""
+    def shape(self, path: str, name: str, count: int, pit: dict | None = None) -> str:
+        """Schreibt die Spielarten einer Form als Vorlagen und gibt das Feature zurück, das eine davon mit dem Fuß auf seine Stelle setzt. `pit`: die Angaben eines Treibsands."""
         if name in self.kinds:
             return self.kinds[name]
         found = []
@@ -141,13 +141,31 @@ class Landscape:
         found, cover = self.uncovered(name, found[:count])
         if name == "badlands_spires":
             found = [_banded(n, *f) for n, f in enumerate(found)]
+        if pit:
+            found = [self.floored(*f, pit["floor"]) for f in found]
         low = self.templates(name, found)
         some = self.world.feature(f"{name}_any", "weighted_random_feature", {"features": [[self.world.feature(f"{name}_{n}", "structure_template_feature", {
             "structure_name": f"kaw:feature/{name}_{n}", "adjustment_radius": 0, "facing_direction": "south", "constraints": {}}), 1] for n in range(len(found))]})
         at = self.world.feature(f"{name}_at", "scatter_feature", {"places_feature": some, "distribution": {
             "iterations": 1, "coordinate_eval_order": "xzy", **{axis: int(v) for axis, v in zip("xyz", low)}}})
-        self.kinds[name] = self.world.feature(f"{name}_dressed", "aggregate_feature", {"features": [at, cover]}) if cover else at
+        dressed = [at, *([cover] if cover else []), *([self.skull(name, pit["skull_chance"])] if pit else [])]
+        self.kinds[name] = self.world.feature(f"{name}_dressed", "aggregate_feature", {"features": dressed}) if len(dressed) > 1 else at
         return self.kinds[name]
+
+    @staticmethod
+    def floored(sample, corner, cells, floor) -> tuple:
+        """Fester Grund unter jeder Säule Treibsand, damit niemand in eine Höhle hindurchsinkt."""
+        cells = np.pad(cells, ((0, 0), (1, 0), (0, 0)), constant_values=-1)
+        sample.data["palette"].append(floor)
+        for x, z in np.argwhere((cells >= 0).any(1)):
+            cells[x, np.argmax(cells[x, :, z] >= 0) - 1, z] = len(sample.data["palette"]) - 1
+        return sample, np.subtract(corner, (0, 1, 0)), cells
+
+    def skull(self, name: str, share: float) -> str:
+        """Manchmal liegt am Rand ein Schädel: Wer genau hinsieht, ist gewarnt. (Vier Versuche, neben dem Treibsand festen Boden zu finden.)"""
+        one = self.scattered(f"{name}_skull", [({"name": "minecraft:skeleton_skull", "states": {"facing_direction": 1}}, 1)], 1, 5, GROUND, wet=False)
+        some = self.world.feature(f"{name}_skull_near", "aggregate_feature", {"early_out": "first_success", "features": [one] * 4})
+        return self.world.feature(f"{name}_skull", "scatter_feature", {"places_feature": some, "distribution": {"iterations": 1, "scatter_chance": round(share * 100), "x": 0, "y": 0, "z": 0}})
 
     def uncovered(self, name: str, found: list) -> tuple:
         """Nimmt aus den Mustern, was nur auf dem Gelände liegt (Moosteppich am Stamm, Asche, Farn). In Java legt es sich auf den Boden jeder einzelnen Säule; in einer starren Vorlage
@@ -215,7 +233,7 @@ class Landscape:
         step = "surface_pass"
         if source in SHAPES or kind in ("boulder", "spire", "fallen_trunk", "ice_spike", "fissure", "vent", "bog_pool", "oasis", "quicksand", "sea_stack", "vent_field"):
             shape, count = SHAPES.get(source, (name, 4))
-            at = self.shape(source, shape, count)
+            at = self.shape(source, shape, count, java if kind == "quicksand" else None)
             if kind == "sea_stack":      # steht fest auf dem Grund und ragt immer gleich weit aus dem Wasser
                 depth = f"q.heightmap(v.worldx, v.worldz) - {SEA_FLOOR}"
                 self.world.rule(name + "_rule", at, biomes, "before_surface_pass", {**spots, "y": f"({depth}) > 3 && ({depth}) < 22 ? {SEA - 20} : -999"})

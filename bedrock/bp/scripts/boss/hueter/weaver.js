@@ -39,7 +39,7 @@ function landing(boss, damage) {
 guardian("star_weaver", {
   color: STAR, element: "light", music: "beast", xp: 600, arena: 19, leash: 32, wakeAt: 14, dust: DUST, sound: { away: say("thread", 2.5, 0.8) }, stride: pace(1.05, 1.25), stopAt: 3.2, turnRate: 14,
   wake: { radius: 14, height: 15, sight: false },
-  fury: { element: "light", attacks: ["lines", "rain"], voice: "fury" }, sky: SKY.star,
+  fury: { element: "light", attacks: ["lines", "rain"], voice: "fury", pitch: 1 }, sky: SKY.star,
   // im Schlaf hängt sie über ihrem Gelege und dreht sich langsam
   onSpawn: boss => hangUp(boss), onReset: boss => hangUp(boss), onLoad: boss => (boss.state === "sleep" ? hangUp(boss) : stance(boss, "hang", false)),
   tick(boss) {

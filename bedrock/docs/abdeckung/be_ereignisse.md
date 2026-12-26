@@ -13,7 +13,7 @@
 | Neu in 3.5.2: Die Wilde Jagd | fertig |  |
 | Neu in 3.3.11: Das Geisterdorf | fertig |  |
 | Neu in 3.3.10: Die verschollene Expedition | fertig | Ein Addon kann keine Karte mit einem Kreuz zeichnen: Das entzifferte Blatt zeigt, solange man es hält, einen Stern auf der Ortungsleiste und Richtung und Entfernung. In den Lagern liegen Decken statt Feldbetten. |
-| Neu in 3.3.8: Sandstürme und wandernde Dünen | fertig | Wen ein Monster jagt, verrät Bedrock nicht: Verirrt ist, wer weiter als acht Blöcke vom nächsten Spieler weg ist. (Schneestürme aus 3.4.3 ebenso.) |
+| Neu in 3.3.8: Sandstürme und wandernde Dünen | fertig | Wen ein Monster jagt, verrät Bedrock nicht: Verirrt ist, wer weiter als acht Blöcke vom nächsten Spieler weg ist. (Im Schneesturm verirrt sich wie in Java niemand; nur der Yeti ist dort schneller.) |
 | Neu in 2.4.3: Dorffeste | fertig | Die Leckerei gibt es auch an jedem Mast. |
 | Neu in 2.4.2: Sternschnuppen und Meteoriten | fertig |  |
 | Neu in 2.4.1: Jahreszeiten | fertig | Die Farbe von Gras und Laub kann ein Addon zur Laufzeit nicht ändern: Dafür fallen im Herbst rote, orange und goldene Blätter, im Frühling Blüten. Im Winter schneit eigener Schnee, im Herbst in der Taiga Schneeregen. |

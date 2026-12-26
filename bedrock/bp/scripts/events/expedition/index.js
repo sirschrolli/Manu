@@ -1,5 +1,5 @@
 // Die verschollene Expedition (wie ExpeditionTrails und ExpeditionNoteItem in der Java-Mod): In der Truhe des Basislagers liegt Aldrics Kartenblatt. Wer es
-// entziffert, hat eine Karte zum nächsten Lager – 150 bis 240 Blöcke weiter, ungefähr in dieselbe Richtung, nie im Wasser. Dort liegen das nächste
+// entziffert, hat eine Karte zum nächsten Lager – 170 bis 230 Blöcke weiter, ungefähr in dieselbe Richtung, nie im Wasser. Dort liegen das nächste
 // Blatt und die nächsten Seiten seines Tagebuchs; im letzten, dem vierten Lager, sein Fund.
 //
 // Ein Addon kann keine Karte mit einem Kreuz zeichnen. Darum zeigt das entzifferte Blatt, solange man es in der Hand hält, wo es langgeht: als Stern auf der
@@ -24,7 +24,8 @@ import { CAMPS, RADIUS } from "./camps.js";
 import { Site } from "./site.js";
 
 export const NOTE = "kingdomsatwar:expedition_note";
-const NEAR = 150, FAR = 240, LAST = 4, PAGES = { 2: 2, 3: 2, 4: 3 };
+/** So weit ist es zum nächsten Lager; wo sich nichts findet, eine kürzere Etappe (ab SHORT). */
+const NEAR = 170, FAR = 230, SHORT = 130, LAST = 4, PAGES = { 2: 2, 3: 2, 4: 3 };
 /** Spuren: „x,y,z“ des Basislagers -> { heading, camps: [{ x, y, z }, …] } (das erste ist das Basislager; die anderen kommen nach und nach dazu) */
 const trails = book("kaw:expeditions", () => ({}));
 const keyOf = ({ x, y, z }) => `${x},${y},${z}`;
@@ -91,9 +92,9 @@ export function spots(from, heading) {
   const add = (x, z) => {
     const dx = x - from.x, dz = z - from.z, far = Math.hypot(dx, dz), corner = v => Math.abs(v - Math.round(v / CELL) * CELL);
     // auf den Ecken der Felder stehen Wachtürme
-    if (far < NEAR || far > FAR || (corner(x) < 44 && corner(z) < 44)) return;
+    if (far < SHORT || far > FAR || (corner(x) < 44 && corner(z) < 44)) return;
     const turn = Math.atan2(dz, dx) - heading;
-    found.push({ x, z, cost: Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) + rand(0, 0.25) });
+    found.push({ x, z, cost: Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) + rand(0, 0.25) + (far < NEAR ? 1 : 0) });
   };
   for (let line = Math.ceil((from.x - FAR) / CELL) * CELL; line <= from.x + FAR; line += CELL) for (let z = -FAR; z <= FAR; z += 12) add(line, Math.round(from.z) + z);
   for (let line = Math.ceil((from.z - FAR) / CELL) * CELL; line <= from.z + FAR; line += CELL) for (let x = -FAR; x <= FAR; x += 12) add(Math.round(from.x) + x, line);

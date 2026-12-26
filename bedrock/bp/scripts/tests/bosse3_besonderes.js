@@ -142,6 +142,20 @@ probe("bosse3_nekromant", async t => {
     const risen = dimension.getEntities({ location: at, maxDistance: 26 }).filter(e => /zombie|skeleton/.test(e.typeId));
     ok(risen.length >= 3 && risen.every(({ location: l }) => graves.some(([x, , z]) => Math.hypot(x + 0.5 - l.x, z + 0.5 - l.z) < 1.2)), `die Toten steigen nicht aus den Gräbern (${yaw}: ${risen.length})`);
   }
+  // Sie kriechen heraus: erst tief in der Erde und unverwundbar, nach zwanzig Ticks stehen sie oben
+  boss.dismiss();
+  await face(9);
+  boss.force("raise", me);
+  const risen = () => dimension.getEntities({ location: at, maxDistance: 26 }).filter(e => /zombie|skeleton/.test(e.typeId)), low = [], hardy = [];
+  for (let i = 0; i < 40 && !risen().length; i++) await wait(1);
+  for (let i = 0; i < 12; i++) {
+    low.push(Math.min(...risen().map(e => e.location.y - at.y)));
+    if (i === 4) for (const e of risen()) hardy.push(e.applyDamage(5, { cause: "entityAttack", damagingEntity: me }));
+    await wait(2);
+  }
+  const heights = low.map(y => +y.toFixed(2)), hale = risen().every(e => e.getComponent("minecraft:health").currentValue === e.getComponent("minecraft:health").effectiveMax);
+  ok(heights[0] < -1.2 && heights.at(-1) > -0.1 && heights.every((y, i) => !i || y >= heights[i - 1] - 0.05), `die Toten steigen nicht aus der Erde: ${heights}`);
+  ok(hardy.length >= 3 && hale, "solange die Erde sie hält, trifft sie etwas");
   calm();
   boss.health.setCurrentValue(boss.health.effectiveMax * 0.35);
   await wait(6);
@@ -184,6 +198,30 @@ probe("bosse3_zyklop", async t => {
   ok(dim - boss.health.currentValue > plain * 1.8, `geblendet schadet ihm nicht alles doppelt (${plain.toFixed(1)} gegen ${(dim - boss.health.currentValue).toFixed(1)})`);
   for (let i = 0; i < 40 && boss.attack?.name === "blind"; i++) await wait(5);
   ok(boss.attack?.name !== "blind", "bleibt geblendet");
+  // Wie bei Odysseus genügt ein Schneeball: von vorn ins Auge – nicht vor die Brust, nicht von hinten, und nicht gleich noch einmal
+  const snowball = async (high, side, type = "minecraft:snowball") => {
+    feats.length = 0;
+    await face(5);
+    const from = boss.point(0, high, 3.5 * side), to = boss.point(0, high, 0), shot = dimension.spawnEntity(type, from).getComponent("minecraft:projectile");
+    shot.owner = me;
+    shot.shoot({ x: (to.x - from.x) / 3, y: 0.06, z: (to.z - from.z) / 3 });
+    await wait(9);
+    const blind = boss.attack?.name === "blind";
+    if (blind) boss.endAttack();
+    return blind;
+  };
+  const watchful = await snowball(3.38, 1);
+  boss.data.wary = 0;
+  equal([watchful, await snowball(1.6, 1), await snowball(3.38, -1), await snowball(3.38, 1)], [false, false, false, true], "Schneebälle: auf der Hut, Brust, Hinterkopf, Auge");
+  ok(feats.includes("adventure/nobody"), "der Fortschritt fehlt nach dem Schneeball");
+  const shots = [];
+  for (const type of ["minecraft:egg", "minecraft:arrow", "kingdomsatwar:steel_arrow_shot", "kingdomsatwar:thrown_javelin", "kingdomsatwar:storm_trident"]) {
+    boss.data.wary = 0;
+    if (!(await snowball(3.38, 1, type))) shots.push(type);
+    boss.data.wary = 0;
+    if (await snowball(1.6, 1, type)) shots.push(`${type} vor die Brust`);
+  }
+  equal(shots, [], "Ei, Pfeil, Stahlpfeil, Speer und Dreizack: ins Auge ja, vor die Brust nein");
   end();
 }, { seconds: 60 });
 

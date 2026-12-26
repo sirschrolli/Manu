@@ -1,7 +1,7 @@
 // Große Brocken: Höhlentroll (versteinert im Sonnenlicht), Lindwurm (Schwanzhieb) und Yeti (brüllt, reißt Eis aus dem Boden und wirft es).
 import { world } from "@minecraft/server";
 import { play, pose } from "../../core/body.js";
-import { emit, on } from "../../core/bus.js";
+import { ask, emit } from "../../core/bus.js";
 import { openSky } from "../../core/sky.js";
 import { guard } from "../../core/time.js";
 import { clamp, dist, flat, rand, yawTo } from "../../core/vec.js";
@@ -118,7 +118,8 @@ beast("kingdomsatwar:yeti", {
     },
   },
   think(f) {
-    const storm = blizzards.has(f.foe?.id);
+    if (!due(f, "sturm", 20)) return;
+    const storm = ask("storm", { dimension: f.dimension, at: f.mob.location }) === "snow";
     if (storm !== !!f.data.storm) pace(f.mob, "Sturm", (f.data.storm = storm) ? 1.25 : 1);
   },
   guard(f, hit) {
@@ -126,9 +127,6 @@ beast("kingdomsatwar:yeti", {
   },
   struck: f => void (f.phase === "idle" && play(f.mob, "slam")),
 });
-/** Spieler, um die gerade ein Schneesturm tobt */
-const blizzards = new Set();
-on("snowstorm", ({ phase, player }) => player && (phase === "start" ? blizzards.add(player.id) : blizzards.delete(player.id)));
 // Zurück an den Absender: Jemand trifft ihn mit einem seiner Eisbrocken
 world.afterEvents.projectileHitEntity.subscribe(guard("Yeti", event => {
   if (event.projectile?.typeId !== "kingdomsatwar:ice_chunk" || event.source?.typeId !== "minecraft:player" || event.getEntityHit()?.entity?.typeId !== "kingdomsatwar:yeti") return;

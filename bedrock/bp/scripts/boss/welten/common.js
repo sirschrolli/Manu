@@ -2,6 +2,7 @@
 import { MolangVariableMap, system } from "@minecraft/server";
 import { AFFLICT, fx, give, groundY, middle, over, toGround, unit } from "../core/index.js";
 import { alive } from "../../core/combat.js";
+import { nudge } from "../../core/nudge.js";
 import { dist, flat } from "../../core/vec.js";
 
 /** Ein Ruck zum Boss hin (die Kette des Schmieds, die Schwere des Sterns, der Sog des Schlunds) – für die Himmelswacht. */
@@ -131,13 +132,7 @@ export function fallingStar(boss, at, { wait = 20, fall = 15, height = 21, radiu
 }
 
 /** Hetzt einen gerufenen Diener auf seinen Gegner: Ein Nadelstich in dessen Namen, und er wehrt sich – auch friedliche Tiere, auch unter Wasser. */
-export function rouse(mob, target) {
-  if (!alive(mob) || !alive(target)) return;
-  const health = mob.getComponent("minecraft:health"), before = health?.currentValue;
-  mob.applyDamage(0.01, { cause: "entityAttack", damagingEntity: target });
-  if (health && mob.isValid) health.setCurrentValue(before);
-  mob.target = target;
-}
+export const rouse = (mob, target) => void (alive(target) && nudge(mob, target));
 
 /** Freie Plätze rings um den Boss (Diener, Trugbilder): `count` Punkte in `near` bis `far` Blöcken, auf festem Boden nah seiner Höhe. */
 export function places(boss, count, near, far, center = boss.pos) {

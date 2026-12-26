@@ -3,18 +3,20 @@
 import { ItemStack, world } from "@minecraft/server";
 import { ask, emit, on } from "../core/bus.js";
 import { give as coins, hand } from "../core/coins.js";
-import { biomeOf, cold, desert, badlands, jungle, savanna, swamp } from "../craft/biomes.js";
+import { biomeOf, cold, desert, badlands, savanna } from "../craft/biomes.js";
 import { everyone, everyoneIn } from "../core/everyone.js";
 import { book } from "../core/store.js";
+import { soundTo } from "../core/fx.js";
 import { join, t, tell, title } from "../core/text.js";
-import { every } from "../core/time.js";
+import { every, guard, later } from "../core/time.js";
 import { flat } from "../core/vec.js";
 import { lookKeys } from "../core/body.js";
 import { find } from "./kinds.js";
 import { rollSize } from "./pick.js";
 import { fishName } from "./stack.js";
 
-export const DAY = 6, SEASON = 8, FROM = 1000, UNTIL = 12000, RADIUS = 80;
+/** RADIUS: So weit vom Dorfplatz zählt ein Fang; REACH: so weit um einen Spieler laden die Dörfer dazu ein. */
+export const DAY = 6, SEASON = 8, FROM = 1000, UNTIL = 12000, RADIUS = 80, REACH = 96;
 const PRIZES = [["kingdomsatwar:gold_angler_trophy", 27], ["kingdomsatwar:silver_angler_trophy", 9], ["kingdomsatwar:bronze_angler_trophy", 4]];
 const NAMES = ["Fischer Hein", "Nachbarin Grete", "Der alte Jost", "Müllers Lene", "Schmied Bodo", "Oma Trude"];
 const POOLS = {
@@ -51,15 +53,18 @@ export function ranking(contest, time) {
 
 // ------------------------------------------------------------------------------------------- Dörfer
 const isFisher = villager => (villager.typeId === "kingdomsatwar:villager" ? lookKeys(villager).some(key => key.startsWith("fisher")) : villager.getComponent("minecraft:variant")?.value === 2);
-/** Findet ein Dorf mit Fischer in der Nähe eines Spielers und eröffnet dort den Wettbewerb. */
+/** Jedes Dorf in der Nähe eines Spielers, in dem ein Fischer wohnt, eröffnet den Wettbewerb auf seinem Dorfplatz. */
 function invite(player) {
-  if (state.data.contests.some(c => flat(c, player.location) < RADIUS * 1.6)) return;
-  const near = ["kaw_villager", "villager"].flatMap(family => player.dimension.getEntities({ location: player.location, maxDistance: 72, families: [family] }));
-  const fisher = near.find(isFisher);
-  if (fisher) openContest(player.dimension, fisher.location, fisher, near);
+  const { dimension, location } = player;
+  if (state.data.contests.some(c => flat(c, location) < REACH / 2)) return;
+  const near = ["kaw_villager", "villager"].flatMap(family => dimension.getEntities({ location, maxDistance: REACH, families: [family] }));
+  for (const fisher of near.filter(isFisher)) {
+    const square = ask("village_square", { dimension, at: fisher.location }) ?? fisher.location;
+    if (!state.data.contests.some(c => flat(c, square) < RADIUS)) openContest(dimension, square, fisher, near.filter(v => flat(v.location, square) < RADIUS));
+  }
 }
 export function openContest(dimension, at, fisher, near = []) {
-  const biome = biomeOf(dimension, at), pool = POOLS[cold(biome) ? "cold" : desert(biome) || badlands(biome) || savanna(biome) || jungle(biome) || swamp(biome) ? "hot" : "mild"];
+  const biome = biomeOf(dimension, at), pool = POOLS[cold(biome) ? "cold" : desert(biome) || badlands(biome) || savanna(biome) ? "hot" : "mild"];          // (heiß ist es ab Temperatur 1: Dschungel und Sumpf sind milder)
   const people = [fisher, ...near.filter(v => v.id !== fisher?.id && v.nameTag)].slice(0, 3), names = [...NAMES].sort(() => Math.random() - 0.5);
   const rivals = Array.from({ length: 3 }, (_, i) => {
     const expert = i === 0;
@@ -170,9 +175,11 @@ export function trophy(place, contest, [name, id, cm]) {
 }
 export function finish(contest) {
   const list = ranking(contest, UNTIL);
-  for (const player of audience(contest)) {
-    tell(player, "§b", t("message.kingdomsatwar.fishing_contest.over", where(contest)));
-    list.slice(0, 5).forEach((e, i) => tell(player, ["§6", "§f", "§e"][i] ?? "§7", t("message.kingdomsatwar.fishing_contest.rank", i + 1, e[0], fishName(e[1]), e[2])));
+  if (!Object.keys(contest.anglers).length) return;                                                  // ohne Teilnehmer keine Siegerehrung
+  // Es hört sie, wer am Wasser ist und wer mitgeangelt hat, gleich wo er jetzt steht
+  for (const player of new Set([...audience(contest), ...everyone().filter(p => contest.anglers[p.name])])) {
+    tell(player, "§3§l", t("message.kingdomsatwar.fishing_contest.over", where(contest)));
+    list.slice(0, 3).forEach((e, i) => tell(player, ["§6", "§f", "§e"][i], t("message.kingdomsatwar.fishing_contest.rank", i + 1, e[0], fishName(e[1]), e[2])));
   }
   for (const player of everyone()) {
     const place = list.findIndex(e => e[4] && e[0] === player.name);
@@ -185,10 +192,17 @@ export function finish(contest) {
     title(player, join(["§6", "§f", "§e"][place], t(`title.kingdomsatwar.fishing_contest.place.${place + 1}`)), t("title.kingdomsatwar.fishing_contest.catch", where(contest), fishName(entry[1]), entry[2]));
     hand(player, trophy(place, contest, entry));
     coins(player, PRIZES[place][1], "fishing_contest");
-    player.playSound("random.levelup", { pitch: 0.9 });
+    if (place === 0) soundTo(player, "UI_TOAST_CHALLENGE_COMPLETE", { volume: 0.9 });
+    else player.playSound("random.levelup", { volume: 0.9 });
     emit("contest_placed", { player, place: place + 1, id: entry[1], length: entry[2] });
   }
 }
+
+const announce = player => tell(player, "§b", t("message.kingdomsatwar.fishing_contest.today", t("message.kingdomsatwar.fishing_contest.name")));
+// Wer erst im Lauf des Tages dazukommt, erfährt es beim Betreten der Welt
+world.afterEvents.playerSpawn.subscribe(guard("Angelwettbewerb: Ansage", ({ player, initialSpawn }) => {
+  if (initialSpawn && state.data.told && state.data.day === world.getDay() && running()) later(100, () => player.isValid && running() && announce(player), "Angelwettbewerb: Ansage");
+}));
 
 every(100, () => {
   const day = world.getDay(), time = world.getTimeOfDay(), today = state.data;
@@ -208,7 +222,7 @@ every(100, () => {
   if (!today.told && players.length) {
     today.told = true;
     state.touch();
-    for (const player of players) tell(player, "§b", t("message.kingdomsatwar.fishing_contest.today", t("message.kingdomsatwar.fishing_contest.name")));
+    players.forEach(announce);
   }
   players.forEach(invite);
   for (const contest of today.contests) {

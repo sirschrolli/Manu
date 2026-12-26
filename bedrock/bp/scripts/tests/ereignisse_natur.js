@@ -41,6 +41,9 @@ probe("Stürme", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(stormOf(me).sand > 0.7, `Sandsturm nur ${JSON.stringify(stormOf(me))}`);
   ok(/^sandstorm_[345]$/.test(fogOf(me)), `Sicht: ${fogOf(me)}`);
   equal([heard.at(0), veilOf(me), ask("storm", { dimension, at: me.location })], ["sandstorm:start", "sand", "sand"], "Meldung und Tönung");
+  const stood = { ...me.location };
+  await wait(40);
+  ok(Math.hypot(me.location.x - stood.x, me.location.z - stood.z) < 0.02, "der Wind schiebt den Spieler (das tut er in Java nicht)");
   // Verirrte: fern vom Spieler treibt es sie fort, nah nicht
   const far = dimension.spawnEntity("minecraft:husk", { x: at.x + 11.5, y: at.y, z: at.z + 0.5 }), close = dimension.spawnEntity("minecraft:husk", { x: at.x + 4.5, y: at.y, z: at.z + 0.5 });
   await wait(2);
@@ -72,6 +75,34 @@ probe("Stürme", async ({ ok, equal, player, dimension, at, wait }) => {
   for (let i = 0; i < 30 && fogOf(me); i++) await wait(5);
   equal([fogOf(me), heard.at(-1)], ["", "sandstorm:end"], "die Sicht klart auf");
   pretend.biome = undefined;
+  back();
+}, { seconds: 40 });
+
+// Im Schneetreiben verirrt sich niemand (in Java nur im Sandsturm), und der Yeti ist dort ein Viertel schneller
+probe("Schneesturm", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player(), back = await summer(wait);
+  me.addEffect("resistance", 1200, { amplifier: 9, showParticles: false });
+  const yeti = dimension.spawnEntity("kingdomsatwar:yeti", { x: at.x + 12.5, y: at.y, z: at.z + 0.5 }), husk = dimension.spawnEntity("minecraft:husk", { x: at.x - 13.5, y: at.y, z: at.z + 0.5 });
+  const pace = () => +(yeti.getComponent("minecraft:movement").currentValue / 0.26).toFixed(2), slowed = [];
+  try {
+    for (let i = 0; i < 30 && pace() !== 1; i++) await wait(5);                // (erst brüllt er und steht dabei still)
+    equal(pace(), 1, "Tempo des Yetis bei klarem Himmel");
+    pretend.biome = "frozen_peaks";
+    dimension.setWeather("Rain", 6000);
+    for (let i = 0; i < 16 && !(stormOf(me).snow > 0.75); i++) await wait(5);
+    ok(stormOf(me).snow > 0.7 && ask("storm", { dimension, at: yeti.location }) === "snow", `kein Schneesturm: ${JSON.stringify(stormOf(me))}`);
+    for (let i = 0; i < 12; i++) {
+      await wait(5);
+      for (const mob of [yeti, husk]) if (mob.isValid && mob.getEffect("slowness")) slowed.push(mob.typeId);
+    }
+    equal([slowed, pace()], [[], 1.25], "im Schneesturm: gelähmt, Tempo des Yetis");
+  } finally {
+    pretend.biome = undefined;
+    dimension.setWeather("Clear");
+  }
+  for (let i = 0; i < 16 && pace() !== 1; i++) await wait(5);
+  equal(pace(), 1, "danach wieder wie sonst");
+  for (const mob of [yeti, husk]) if (mob.isValid) mob.remove();
   back();
 }, { seconds: 40 });
 

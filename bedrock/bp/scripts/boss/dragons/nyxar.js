@@ -308,7 +308,7 @@ defineBoss("kingdomsatwar:shadow_dragon_boss", dragon("shadow", {
     step, claws, eclipse, drain, rain, novaOf("shadow", 13, 24, { afflict: wither(2) }), chains,
   ],
   signature: (boss, phase) => (phase >= 3 ? "shadow_rain" : "eclipse"),
-  fury: { element: "shadow", attacks: ["beams", "rain"] },
+  fury: { element: "shadow", attacks: ["beams", "rain"], pitch: 1 },
   // Verdorren, Gift und fremde Zauber tun ihm nichts; Feuer trifft ihn härter
   guard(boss, hit) {
     if (/wither|magic|poison/i.test(hit.cause) && !isPlayer(hit.attacker)) return 0;

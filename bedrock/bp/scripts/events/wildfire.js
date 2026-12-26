@@ -3,6 +3,7 @@
 // sich durch Laub, Stämme und Unterholz, höchstens 28 Blöcke weit und sechs Minuten lang, nie in die Nähe von Gebautem. Regen und Wasser löschen es,
 // ausschlagen kann man es auch. Danach liegt Brandboden da, auf dem Weidenröschen blühen, bis wieder Gras wächst.
 import { BlockPermutation, BlockTypes, BlockVolume, world } from "@minecraft/server";
+import { PACE } from "../blocks/growth.js";
 import { emit } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";
 import { hurt } from "../core/combat.js";
@@ -347,4 +348,5 @@ export function regrow(dimension, at, roll = randInt(0, 39)) {
     put(dimension, above, `minecraft:${SAPLINGS.find(([test]) => test.test(biome))?.[1] ?? "oak"}_sapling`);
   }
 }
-block(SOIL, { onRandomTick: ({ block: b, dimension }) => regrow(dimension, b.location) });
+// (Bedrock lost Blöcke seltener aus als Java: Darum sind es weniger Nieten)
+block(SOIL, { onRandomTick: ({ block: b, dimension }) => regrow(dimension, b.location, randInt(0, Math.round(40 / PACE) - 1)) });

@@ -109,7 +109,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(guard("Lärm bei Sordin", ({
 
 guardian("sordin", {
   color: SCULK, element: "sound", music: "dark", xp: 500, arena: 30, leash: 44, wakeAt: 10, wakeTall: 12, dust: DUST, sound: { away: say("hush", 1.6, 1.2) }, stride: pace(1, 1.25), stopAt: 3.6, pause: [20, 38], turnRate: 12,
-  immune: ["darkness", "blindness"], fury: { element: "sound", attacks: ["waves", "beams"], voice: "fortissimo" },
+  immune: ["darkness", "blindness"], fury: { element: "sound", attacks: ["waves", "beams"], voice: "fortissimo", pitch: 1 },
   sky: SKY.echo,
   guard: (boss, hit) => {
     if (boss.data.veil > boss.age) boss.after(1, () => appear(boss));

@@ -1,6 +1,6 @@
 // Sandstürme und Schneestürme (wie Sandstorm und Snowstorm in der Java-Mod): Regnet es anderswo, weht in Wüste und Tafelbergen der Sand und auf den
-// Gipfeln der Schnee. Die Sicht reicht in den Böen keine zehn Blöcke weit, Körner schießen mit dem Wind vorbei, der Wind schiebt, und Tiere wie
-// Monster verirren sich. Jeder Spieler hat seinen eigenen Sturm: am Rand der Wüste dünner, unter Dach und Fels fast still.
+// Gipfeln der Schnee. Die Sicht reicht in den Böen keine zehn Blöcke weit, Körner schießen mit dem Wind vorbei, und im Sandsturm verirren sich Tiere wie
+// Monster. Jeder Spieler hat seinen eigenen Sturm: am Rand der Wüste dünner, unter Dach und Fels fast still.
 import { system, world } from "@minecraft/server";
 import { answer, emit } from "../core/bus.js";
 import { particle } from "../core/fx.js";
@@ -98,17 +98,8 @@ every(10, () => {
       view.on = name;
       emit(name, { phase: "start", player });
     }
-    push(player, kind, strength);
   }
 }, "Stürme");
-
-/** In den Böen schiebt der Wind – wer sich duckt, hält stand. */
-function push(player, kind, strength) {
-  const force = strength * (gust(kind) - 0.55);
-  if (force <= 0.05 || player.isSneaking || player.isFlying || openness(player) < 0.6 || player.getGameMode() === "Spectator" || mountBelow(player)) return;
-  const angle = wind() + rand(-0.2, 0.2);
-  player.applyImpulse({ x: Math.cos(angle) * force * 0.22, y: 0, z: Math.sin(angle) * force * 0.22 });
-}
 
 // ------------------------------------------------------------------------------------------- Körner, Flocken und Schwaden
 every(3, () => {
@@ -140,7 +131,7 @@ const wanders = mob => isMonster(mob) || mob.getComponent("minecraft:type_family
 const drifting = new Map();
 
 /**
- * Ein Wesen im Sturm: Ein Monster, das weiter als acht Blöcke vom nächsten Spieler weg ist, findet ihn nicht mehr – der Wind treibt es fort (wen es
+ * Ein Wesen im Sandsturm: Ein Monster, das weiter als acht Blöcke vom nächsten Spieler weg ist, findet ihn nicht mehr – der Wind treibt es fort (wen es
  * jagt, verrät Bedrock nicht, darum zählt der Abstand). Tiere irren ab und zu mit dem Wind umher.
  */
 export function lose(mob, players = overworldPlayers(), angle = wind() + rand(-1.1, 1.1)) {
@@ -163,7 +154,8 @@ every(20, () => {
       // wen es gerade treibt, den lässt es erst einmal in dieser Richtung ziehen
       if (seen.has(mob.id) || drifting.has(mob.id)) continue;
       seen.add(mob.id);
-      if (stormAt(mob.dimension, mob.location)) lose(mob, players);
+      // (nur im Sand: Im Schneetreiben findet jeder seinen Weg, und der Yeti ist dort erst recht in seinem Element)
+      if (stormAt(mob.dimension, mob.location) === "sand") lose(mob, players);
     }
   }
 }, "Stürme: Verirrte");

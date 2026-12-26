@@ -6,6 +6,7 @@ import "./shadow.js";
 import "./rift.js";
 import "./giants.js";
 import "./basilisk.js";
+import "./statue.js";
 import "./kobold.js";
 import "./burrows.js";
 import "./centaur.js";

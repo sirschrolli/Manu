@@ -8,7 +8,7 @@ import { gameTime } from "../core/clock.js";
 import { alive } from "../core/combat.js";
 import { particle, sound } from "../core/fx.js";
 import { all, kind } from "../core/kinds.js";
-import { isNight } from "../core/sky.js";
+import { isNight, thundering } from "../core/sky.js";
 import { playerBook } from "../core/store.js";
 import { tappable } from "../core/tap.js";
 import { t, tell } from "../core/text.js";
@@ -58,6 +58,8 @@ function show(entity, visible, player) {
 }
 
 // ------------------------------------------------------------------------------------------- Jede Nacht
+/** Draußen ist es dunkel: nachts und im Gewitter. */
+const dark = entity => isNight(entity) || entity.dimension.id === "minecraft:overworld" && thundering();
 const listeners = (entity, range) => entity.dimension.getPlayers({ location: entity.location, maxDistance: range }).filter(player => player.getGameMode() !== "Spectator" && alive(player));
 function say(entity, line, pitch) {
   for (const player of listeners(entity, HEAR)) tell(player, "§b§o", t("ghost.kingdomsatwar.says", t(nameKey(entity)), t(line)));
@@ -90,7 +92,7 @@ kind(GHOST, {
   tick(entity) {
     const own = mind(entity);
     if (own.leaving) return;
-    const near = listeners(entity, SEEN), night = isNight(entity);
+    const near = listeners(entity, SEEN), night = dark(entity);
     show(entity, night && near.length > 0, near[0]);
     if (!shown(entity)) {
       own.line = -1;
@@ -162,7 +164,7 @@ function drift(spirit, own) {
 // ------------------------------------------------------------------------------------------- Die Glocke
 /** Eine Glocke läutet: Wer nachts in der Nähe umgeht, hört sie. Wahr, wenn die Geister damit Ruhe finden. */
 export function rung(dimension, at) {
-  const ghosts = all(GHOST).filter(entity => entity.dimension.id === dimension.id && dist(entity.location, at) < BELL && !mind(entity).leaving && isNight(entity));
+  const ghosts = all(GHOST).filter(entity => entity.dimension.id === dimension.id && dist(entity.location, at) < BELL && !mind(entity).leaving && dark(entity));
   if (!ghosts.length) return false;
   const players = dimension.getPlayers({ location: at, maxDistance: BELL }).filter(player => player.getGameMode() !== "Spectator" && alive(player));
   if (!players.some(heardAll)) {

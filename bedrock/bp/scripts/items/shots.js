@@ -51,12 +51,9 @@ const height = entity => entity.getAABB().extent.y * 2;
 const middle = (entity, share = 0.5) => add(entity.location, { x: 0, y: height(entity) * share, z: 0 });
 
 // ------------------------------------------------------------------------------------------------ Einzelne Wirkungen
-/** Untote, Werwesen und Schattenwesen: Silber trifft sie doppelt. */
-const BANE = /werewolf|shade|shadow|umbrer|night_wing|phasmor|vampire|soot_wing/;
-export const isBane = entity => {
-  const families = entity.getComponent("minecraft:type_family");
-  return !!families && (families.hasTypeFamily("undead") || families.hasTypeFamily("shadow") || families.hasTypeFamily("werebeast")) || BANE.test(entity.typeId);
-};
+/** Was Silber fürchtet: Untote, Werwesen und Schattenwesen (die Merkmale `undead`, `werebeasts` und `shadow_creatures` der Java-Mod; dem Wither fehlt in Bedrock die Familie). */
+const BANE = new Set(["minecraft:wither", ...["werewolf", "shade_stalker", "crystal_crawler", "night_wing", "shadow_archivist"].map(id => MOD + id)]);
+export const isBane = entity => BANE.has(entity.typeId) || !!entity.getComponent("minecraft:type_family")?.hasTypeFamily("undead");
 
 /** Netz um die Füße (bei Großen auch um den Leib). Festhalten kann ein eigener Block in Bedrock niemanden, das übernimmt die Langsamkeit. */
 export function snare(victim, ticks = 70) {
@@ -157,6 +154,22 @@ function flare(dimension, at, owner, victim) {
   sound(dimension, "mob.ghast.fireball", at, { volume: 0.4, pitch: 1.4 });
 }
 
+/** Er zündet wie jeder brennende Pfeil, was er trifft: Lagerfeuer, Kerzen und TNT. */
+export function kindle(block) {
+  if (!block?.isValid) return;
+  const { typeId, permutation, dimension } = block;
+  if (/^minecraft:(soul_)?campfire$/.test(typeId)) {
+    if (!block.isWaterlogged && permutation.getState("extinguished")) block.setPermutation(permutation.withState("extinguished", false));
+  } else if (/^minecraft:(\w+_)?candle(_cake)?$/.test(typeId)) {
+    if (!block.isWaterlogged && !permutation.getState("lit")) block.setPermutation(permutation.withState("lit", true));
+  } else if (typeId === "minecraft:tnt") {
+    const at = block.bottomCenter();
+    block.setType("minecraft:air");
+    dimension.spawnEntity("minecraft:tnt", at);
+    sound(dimension, "random.fuse", at);
+  }
+}
+
 /** Kennung -> { type, owner, way, look, stack, landed }: Ein Geschoss, das beim Treffer verschwindet, kennt man danach nur noch hieraus. */
 const flights = new Map();
 const used = new Map();
@@ -200,7 +213,10 @@ world.afterEvents.projectileHitBlock.subscribe(guard("Einschlag", event => {
   if (!flight || flight.landed) return;
   flight.landed = true;
   if (!flight.struck) strike(flight, event, 1);
-  if (flight.type === "fire_arrow_shot" && !flight.struck) flare(event.dimension, event.location, flight.owner);
+  if (flight.type === "fire_arrow_shot" && !flight.struck) {
+    flare(event.dimension, event.location, flight.owner);
+    kindle(event.getBlockHit()?.block);
+  }
   if (flight.type === "gladiator_net" && !flight.struck) {          // daneben: Es bleibt als Falle liegen
     const { block, face } = event.getBlockHit();
     const step = { Up: [0, 1, 0], Down: [0, -1, 0], North: [0, 0, -1], South: [0, 0, 1], West: [-1, 0, 0], East: [1, 0, 0] }[face];
