@@ -1,7 +1,7 @@
 // Was man überspringen soll, lässt sich überspringen – auch über einen Realm. Der Spieler springt so, dass die Welle auf SEINEM Bildschirm genau unter seinem höchsten Punkt durchläuft,
 // oder erst, wenn sie fast bei ihm ist; der Server erfährt davon `late` Ticks später (allein etwa einer, über einen Realm drei bis fünf). Wer stehen bleibt, wird getroffen.
 import { BlockVolume, system, world } from "@minecraft/server";
-import { nova } from "../boss/core/index.js";
+import { fx, nova } from "../boss/core/index.js";
 import { ripple } from "../boss/hueter/guardian.js";
 import { line } from "../boss/welten/anni.js";
 import { crescent } from "../boss/welten/common.js";
@@ -185,7 +185,7 @@ probe("springen_hufschlag", async t => {
 // Die Spindel der Sternenweberin: Alle 37 Ticks läuft einer ihrer vier Fäden durch, sechsmal muss man springen
 probe("springen_spindel", async t => {
   const { ok, equal, wait } = t, { boss, me, act, body, place, at } = await field(t, "kingdomsatwar:star_weaver", { x: 3400, away: 8 });
-  // Nur die Fäden zählen: Im Dunkeln beißt auch einmal ein Tier, das dort herumläuft
+  // Nur die Fäden zählen; was ihn sonst trifft (ein Sturz, ein Tier im Dunkeln), steht mit Ursache in der Messung
   const struck = [], listen = world.afterEvents.entityHurt.subscribe(({ hurtEntity, damageSource }) => void (hurtEntity.id === me.id && struck.push(damageSource.cause)));
   const whirl = async (far, late) => {
     if (boss.attack) boss.endAttack();
@@ -200,6 +200,7 @@ probe("springen_spindel", async t => {
     for (let i = 0; i < 40 && !(me.isOnGround && i > 5); i++) await wait(1);
     body.heal();
     body.take();
+    boss.place({ x: at.x, y: at.y, z: at.z }, -90);                // (inzwischen ging sie auf ihn zu; je näher an ihr, desto länger braucht ein Faden, um vorbeizukommen)
     boss.phase = 2;
     boss.force("spindle", me);
     const c = boss.run.at, quarter = Math.PI / 2, turn = 2.4 * Math.PI / 180;
@@ -211,7 +212,8 @@ probe("springen_spindel", async t => {
     for (let i = 0; i < 150 && boss.attack && boss.t < 140; i++) {
       await wait(1);
       for (const cause of struck.splice(0)) cause === "magic" ? hits.push(boss.t) : others.push(`${cause} ${boss.t}`);
-      if (!there && boss.t >= COME && coming(spot) > 16 && coming(spot) < 32) there = true, me.teleport(spot);
+      // (alle 37,5 Ticks ein Faden; er trifft noch DELAY und gut zwei Ticks, nachdem er hier vorbei war: Wer ihm auf dem Fuß folgte, liefe hinein)
+      if (!there && boss.t >= COME && coming(spot) > 16 && coming(spot) < 34 - fx.DELAY) there = true, me.teleport(spot);
       if (!there || late === undefined || boss.t < next || Math.abs(coming(me.location) + late - UP) > 0.6) continue;
       next = boss.t + 14;
       jumps.push(boss.t);
