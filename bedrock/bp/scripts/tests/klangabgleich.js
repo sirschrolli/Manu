@@ -3,6 +3,7 @@
 import { ItemStack } from "@minecraft/server";
 import { summonBoss } from "../boss/core/index.js";
 import { pecks } from "../companions/birds.js";
+import { sound } from "../core/fx.js";
 import { soundId } from "../core/sounds.js";
 import { heard, listening } from "./lib/hear.js";
 import { probe } from "./lib/probe.js";
@@ -43,6 +44,13 @@ probe("Klänge wie in Java", listening(async ({ ok, equal, player, dimension, at
     equal(heard.filter(h => h.id === `kaw.entity.${name}.${song}`).map(h => h.volume), [0.5], `${name}: ein leiser Laut beim Picken`);
     pet.remove();
   }
+
+  // Drei gleiche Klänge im selben Augenblick wären ein einziger, viel zu lauter Schlag
+  heard.length = 0;
+  for (let i = 0; i < 3; i++) sound(dimension, "block.bell.hit", at, { pitch: 1 });
+  await wait(1);
+  sound(dimension, "block.bell.hit", at, { pitch: 1 });
+  equal(heard.filter(h => h.id === "block.bell.hit").map(h => Math.round(h.pitch * 100)), [100, 104, 96, 100], "jede Wiederholung im selben Tick in eigener Stimmlage");
 
   const home = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
   me.setGameMode("Creative");

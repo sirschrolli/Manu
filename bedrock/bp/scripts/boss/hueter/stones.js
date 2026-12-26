@@ -11,7 +11,7 @@ const boulder = more => ({
     fx.blast(dimension, { ...at, y: at.y + 0.3 });
     fx.burst(dimension, "dust", at, { n: 40, radius: 0.8, speed: 6, size: 0.5, ticks: 20 });
     fx.wave(dimension, at, 0.4, 2.6, 7, { color: 0xc8b8a0, sprite: "dust" });
-    boss.sound("kingdomsatwar:entity.cave_troll.smash", 2.4, 0.65, at);
+    boss.sound("kingdomsatwar:entity.cave_troll.smash", 2.4, rand(0.6, 0.75), at);
     // in Rage fliegen Splitter weiter
     for (let i = 0; split && i < 5; i++) {
       const a = i * Math.PI * 2 / 5 + rand(0, 0.5);
@@ -23,7 +23,7 @@ const boulder = more => ({
 defineShot("brocken", boulder());
 defineShot("deckenstein", boulder({ radius: 1.5, push: 0.3, sound: ["STONE_BREAK", 2, 0.6], burst({ boss }, at) {
   fx.burst(boss.dimension, "dust", at, { n: 24, radius: 0.5, speed: 4.5, size: 0.4, ticks: 18 });
-  boss.sound("kingdomsatwar:entity.cave_troll.smash", 1.4, 0.95, at);
+  boss.sound("kingdomsatwar:entity.cave_troll.smash", 1.4, rand(0.9, 1.05), at);
 } }));
 
 /** Er hält etwas über sich (ein Wesen, das `at(boss)` jeden Tick folgt), bis `drop()` oder das Ende des Angriffs. */

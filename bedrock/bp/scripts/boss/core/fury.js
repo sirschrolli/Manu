@@ -44,7 +44,7 @@ export function afflict(element, victim) {
 }
 
 /** Ein Einschlag des Elements am Boden – nur zu sehen und zu hören. */
-export function impact(dimension, element, at, size = 1, { quiet = false } = {}) {
+export function impact(dimension, element, at, size = 1, { quiet = false, mute = false } = {}) {
   const color = COLORS[element];
   switch (element) {
     case "fire": case "water": pillar(dimension, at, size * 0.8, 5, 14, color, quiet); break;
@@ -59,7 +59,7 @@ export function impact(dimension, element, at, size = 1, { quiet = false } = {})
   }
   if (quiet) return;                                      // einer von vielen: nur das Bild
   burst(dimension, element, { x: at.x, y: at.y + 0.4, z: at.z }, { n: 10, radius: size * 0.4, speed: 3 });
-  sound(dimension, HIT[element], at, 1.4, 0.8 + Math.random() * 0.3);
+  if (!mute) sound(dimension, HIT[element], at, 1.4, 0.8 + Math.random() * 0.3);
 }
 
 export class Fury {
@@ -239,13 +239,15 @@ export class Fury {
       for (const d of this.dirs) {
         const g = this.ground(this.along(d, 2 + 1.5 * k, 2), 6);
         if (!g) continue;
-        impact(dimension, element, g, 0.9, { quiet: k % 2 === 1 });
+        impact(dimension, element, g, 0.9, { quiet: k % 2 === 1, mute: true });
         for (const e of foes) {
           if (this.struck.has(e.id) || !this.over(e, g, 1.3, 3)) continue;
           this.struck.add(e.id);
           this.strike(e, DAMAGE.lines);
         }
       }
+      // (ein Schlag für alle fünf Risse, wie in Java: Fünf auf einmal, sechsmal in der Sekunde, wären nur Lärm)
+      if (k % 2 === 0) boss.sound(HIT[element], 1.2, 0.9 + k * 0.03);
     }
     return i < open + 26;
   }

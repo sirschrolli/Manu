@@ -138,7 +138,7 @@ guardian("stone_keeper", {
         if (t !== 16) return;
         play(boss, [say("smash", 3), say("crystal", 3)]);
         boss.shake(30, 0.6, 12);
-        for (const dir of run.dirs) row(boss, run.from, dir, { count: 12, step: 1.45, every: 2, first: 2.2, shape: "crystal", sprite: "frost", damage: fierce(boss, 8, 1), up: 0.8, size: 1.1, afflict: ill("slowness", 40, 1), sound: say("crystal", 1.6, 1.2) });
+        for (const dir of run.dirs) row(boss, run.from, dir, { count: 12, step: 1.45, every: 2, first: 2.2, shape: "crystal", sprite: "frost", damage: fierce(boss, 8, 1), up: 0.8, size: 1.1, afflict: ill("slowness", 40, 1), sound: () => say("crystal", 1.4, rand(0.85, 1.15)) });
       },
     }),
     // Mondsteinkäfig: Ein Kranz aus Kristallen bricht um das Ziel hervor, eine Lücke bleibt (im Zorn enger, eine Säule aus Licht zeigt sie) – dann schließt er sich

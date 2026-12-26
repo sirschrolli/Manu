@@ -204,6 +204,21 @@ export function line(dimension, id, from, to, step = 0.5, vars) {
   }
 }
 
+/** Wie oft dieser Klang in dieser Stimmlage im laufenden Tick schon erklang */
+const struck = new Map();
+let struckAt = -1;
+/** Beginnt derselbe Klang mehrmals im selben Augenblick (sieben Steine schlagen zugleich auf), addieren sich die Wellen zu einem einzigen, viel zu lauten Schlag:
+ *  Darum klingt jede Wiederholung ein wenig höher oder tiefer. */
+function apart(name, pitch) {
+  if (struckAt !== system.currentTick) {
+    struckAt = system.currentTick;
+    struck.clear();
+  }
+  const key = `${name} ${pitch}`, n = struck.get(key) ?? 0;
+  struck.set(key, n + 1);
+  return n ? pitch * (1 + (n % 2 ? 0.04 : -0.04) * Math.ceil(n / 2)) : pitch;
+}
+
 /**
  * Ein Klang für alle in der Nähe. `id`: Name aus der Java-Mod („entity.fire_dragon.roar“, „minecraft:block.anvil.land“, auch die Konstante
  * „ANVIL_LAND“) oder eine Kennung von Bedrock; Lautstärke und Stimmlage wie in Java – über 1 reicht er weiter, statt lauter zu werden.
@@ -213,7 +228,7 @@ export function sound(dimension, id, at, { volume = 1, pitch = 1, exact = false 
   const name = soundId(id);
   if (!name) return;
   try {
-    dimension.playSound(name, at, { volume: exact ? volume : soundVolume(id, volume), pitch });
+    dimension.playSound(name, at, { volume: exact ? volume : soundVolume(id, volume), pitch: apart(name, pitch) });
   } catch {
     // nicht geladen
   }

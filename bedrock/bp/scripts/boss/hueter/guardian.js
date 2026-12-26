@@ -46,7 +46,7 @@ export function row(boss, from, dir, { count = 10, step = 1.5, every = 2, first 
     if (!at) return;
     fx.stand(boss.dimension, shape, at, { width: 2 * size, height: (2 + Math.min(k, 5) * 0.12) * size, ticks: 24, color });
     if (k % 2 === 0) fx.burst(boss.dimension, sprite, { ...at, y: at.y + 0.3 }, { n: 8, radius: 0.4, speed: 3 });
-    if (sound && k % 3 === 0) play(boss, sound, at);
+    if (sound && k % 3 === 0) play(boss, typeof sound === "function" ? sound() : sound, at);      // (drei Reihen in derselben Stimmlage klängen wie ein einziger, viel zu lauter Schlag)
     boss.hit(boss.around(at, radius, 2.6), { damage, push: [0, up], from: at, once, afflict });
   });
 }
