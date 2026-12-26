@@ -400,12 +400,14 @@ class Context:
         for folder, file in patches:
             self.patch(folder, file)
         # Alles Aussehen steht: Formeln der Wesen vereinfachen, die der Client je Bild rechnet, leere Fläche von ihren Bildern schneiden, nichts ungesetzt lassen
-        from . import secure, sheets, slim, weld
+        from . import schichten, secure, sheets, slim, weld
         step, self.step = self.step, "schlank"
         slim.run(self)
         sheets.run(self)
         self.step = "sicher"
         secure.run(self)
+        self.step = "schichten"
+        schichten.run(self)
         self.step = "schweißen"
         weld.run(self)
         self.step = step

@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import klangnamen  # noqa: E402
 import pruefe_geraet  # noqa: E402
 import pruefe_texte  # noqa: E402
-from kaw import anzeigen, jsonui  # noqa: E402
+from kaw import anzeigen, jsonui, schichten  # noqa: E402
 from kaw import audio  # noqa: E402
 
 SAMPLES = Path(os.environ.get("BEDROCK_SAMPLES", "/home/claude/mojang/bedrock-samples"))
@@ -409,6 +409,22 @@ def check_windows(rp):
     vanilla = pack / "ui"
     for line in jsonui.check(rp, vanilla if vanilla.exists() else None, theirs):
         problems.append(f"Fenster: {line}")
+def check_layers(rp):
+    """Was am Gerät durchfiele oder im Nebel aufleuchtete: zwei durchscheinende Schichten auf einem Leib (tools/kaw/schichten.py), leuchtende Bilder mit schwarzem Grund (secure.py)."""
+    problems.extend(schichten.check(rp))
+    for file in sorted((rp / "particles").rglob("*.json")):
+        look = json.loads(file.read_text(encoding="utf-8"))["particle_effect"]["description"]["basic_render_parameters"]
+        picture = rp / f"{look['texture']}.png"
+        if look["material"] == "particles_add" and picture.is_file() and dark_ground(picture):
+            problems.append(f"particles/{file.name}: {look['texture']} ist innen schwarz und deckend – im Nebel leuchtet dann die ganze Fläche")
+
+
+@lru_cache(maxsize=None)
+def dark_ground(picture) -> bool:
+    data = Image.open(picture).convert("RGBA").resize((64, 64), Image.NEAREST).tobytes()
+    return sum(max(data[i:i + 3]) < 24 and data[i + 3] > 200 for i in range(0, len(data), 4)) > 40
+
+
 def check_displays(bp, rp):
     """Anzeigen am Bildschirm (tools/kaw/anzeigen.py): Fächer, Felder, zusammengesetzte Bildnamen, Seitenverhältnisse – und der ganze Weg einer Nachricht."""
     if not (rp / "ui/kaw_post.json").is_file():
@@ -536,6 +552,7 @@ def main():
     check_pictures(bp, rp)
     check_streams(rp)
     check_displays(bp, rp)
+    check_layers(rp)
     problems.extend(klangnamen.faults(bp, rp))                         # jeder genannte Klang, jedes genannte Teilchen gibt es
     check_motes(bp, rp)
     check_calls(bp)

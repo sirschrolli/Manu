@@ -10,7 +10,10 @@
    Darstellungsfehler). Türen, Statuen und Altäre, die das taten, bekommen überall den durchsichtigen – mit einem Bild ohne Löcher sieht er gleich aus.
 5. Flügel, Häute und Blätter sind Quader ohne Dicke: Ihre zwei Seiten liegen genau aufeinander. Zeichnet der Stoff beide und tragen sie verschiedene Bilder,
    gewinnt je Bildpunkt mal die eine, mal die andere – es flimmert, sobald sich etwas bewegt. Solche bekommen einen Hauch Dicke (THIN).
-6. Dasselbe geschieht, wo sich zwei Quader eines Modells in einer Ebene überdecken: gekreuzte Balken, Platten, Flughäute. layers.py staffelt sie."""
+6. Dasselbe geschieht, wo sich zwei Quader eines Modells in einer Ebene überdecken: gekreuzte Balken, Platten, Flughäute. layers.py staffelt sie.
+7. Leuchtende Teilchen (`particles_add`) addieren ihr Bild zu dem, was dahinter ist; Schwarz ändert also nichts – solange kein Nebel dazwischen ist. Der mischt seine Farbe auch in den
+   schwarzen Grund, und dann leuchtet die ganze Fläche: So standen über der Schattenwelt statt der Sterne riesige helle Vielecke (Film des Nutzers vom 26.12.2026). Darum steht die
+   Helligkeit eines solchen Bilds immer in seiner Deckkraft."""
 import json
 from collections import defaultdict
 
@@ -46,6 +49,29 @@ def particles(ctx) -> int:
             first["creation_expression"] = " ".join([*(start(name, needs[name]) for name in sorted(needs)), first.get("creation_expression", "")]).strip()
             ctx.write("rp", file.relative_to(ctx.rp).as_posix(), data)
             changed += 1
+    return changed
+
+
+def lights(ctx) -> int:
+    """Gibt den Bildern leuchtender Teilchen ihre Helligkeit als Deckkraft: Ohne Nebel sieht es gleich aus, mit Nebel bleibt der Grund durchsichtig."""
+    use = defaultdict(set)
+    for file in (ctx.rp / "particles").rglob("*.json"):
+        look = json.loads(file.read_text(encoding="utf-8"))["particle_effect"]["description"]["basic_render_parameters"]
+        use[look["texture"]].add(look["material"])
+    changed = 0
+    for name, stuff in sorted(use.items()):
+        file = ctx.rp / f"{name}.png"
+        if stuff != {"particles_add"} or not file.is_file():
+            continue
+        picture = np.asarray(Image.open(file).convert("RGBA")).astype(float)
+        bright = picture[..., :3].max(-1)
+        if not ((picture[..., 3] > 0) & (bright < 250)).any():
+            continue
+        color = np.where(bright[..., None] > 0, picture[..., :3] * 255 / np.maximum(bright, 1)[..., None], 0)
+        done = np.dstack([color, picture[..., 3] * bright / 255])
+        ctx._make_room(file)
+        Image.fromarray(np.rint(done).astype(np.uint8), "RGBA").save(file)
+        changed += 1
     return changed
 
 
@@ -229,4 +255,4 @@ def blocks(ctx, memory) -> int:
 def run(ctx) -> None:
     thin, lifted = planes(ctx)
     ctx.report(f"{particles(ctx)} Teilchen mit Grundwerten, {bones(ctx)} Kanäle an fehlenden Knochen entfernt, {bearers(ctx)} Wesen antworten Speer und Dreizack, "
-               f"{stuffs(ctx)} Blöcke mit einheitlichem Stoff, {thin} flache Häute mit einem Hauch Dicke, {lifted} Quader gestaffelt")
+               f"{stuffs(ctx)} Blöcke mit einheitlichem Stoff, {lights(ctx)} leuchtende Bilder mit durchsichtigem Grund, {thin} flache Häute mit einem Hauch Dicke, {lifted} Quader gestaffelt")
