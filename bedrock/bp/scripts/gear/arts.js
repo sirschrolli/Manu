@@ -398,7 +398,7 @@ gearItem("basilisk_eye", {
 // ------------------------------------------------------------------------------------------- Draconium-Kriegshammer
 gearItem("draconium_warhammer", {
   hold: {
-    ready: 16,
+    ready: 16, waves: true,          // er fährt sichtbar nieder (in Java liegt er danach einfach wieder in der Hand)
     tick({ player, dimension }, held) {
       if (held === 16) snd(dimension, "FIRECHARGE_USE", player.location, 0.6, 0.6);
       if (held < 16 || held % 4) return;

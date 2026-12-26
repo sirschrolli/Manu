@@ -15,6 +15,7 @@
 // Die Abklingzeit zeigt das Spiel am Gegenstand selbst: Jedes Stück hat in seinem JSON eine eigene Gruppe „kaw_<name>“ (bp/items/ausruestung.patch.json).
 // Schwere Waffen mit einer Fähigkeit haben darum keine Pause zwischen den Hieben mehr im JSON; wie in Java zählt ein übereilter Hieb weniger (`power`).
 import { EquipmentSlot, InputMode, system, world } from "@minecraft/server";
+import { wave } from "../core/arm.js";
 import { on } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
@@ -69,8 +70,13 @@ function use(player, stack) {
   const now = system.currentTick;
   if (now - (last.get(player.id) ?? -10) < 4 || cooling(player, stack) > 0) return;
   last.set(player.id, now);
-  const ticks = run(stack.typeId, "use", definition.use, context(player, stack));
-  if (typeof ticks === "number") cool(player, stack, ticks);
+  worked(player, stack, run(stack.typeId, "use", definition.use, context(player, stack)));
+}
+/** Wer Ticks zurückgibt, hat etwas bewirkt: So lange ruht es, und der Arm holt aus. */
+function worked(player, stack, ticks) {
+  if (typeof ticks !== "number" || !player.isValid) return;
+  cool(player, stack, ticks);
+  wave(player);
 }
 world.afterEvents.itemUse.subscribe(guard("Antippen", ({ source, itemStack }) => use(source, itemStack)));
 
@@ -91,7 +97,7 @@ world.afterEvents.itemStartUseOn.subscribe(guard("Antippen am Block", ({ source:
   const result = run(stack.typeId, "on", definition.on, context(player, stack), { block, face });
   if (result === false) return void instead();
   last.set(player.id, system.currentTick);
-  if (typeof result === "number") cool(player, stack, result);
+  worked(player, stack, result);
 }));
 
 // ------------------------------------------------------------------------------------------- Halten und loslassen
@@ -117,7 +123,9 @@ function finish(player) {
   const { stack, since, definition } = held, ticks = system.currentTick - since;
   if (ticks < (definition.hold.ready ?? 0) || inHand(player)?.typeId !== stack.typeId) return void run(stack.typeId, "stop", definition.hold.stop ?? (() => {}), context(player, stack), ticks);
   const rest = run(stack.typeId, "release", definition.hold.release, context(player, inHand(player)), ticks);
-  if (typeof rest === "number") cool(player, stack, rest);
+  if (typeof rest !== "number") return;
+  cool(player, stack, rest);
+  if (definition.hold.waves) wave(player);
 }
 /** Nur angetippt: gleich wieder losgelassen. */
 const brief = (player, stack) => player.isValid && !holding.has(player.id) && inHand(player)?.typeId === stack.typeId && begin(player, stack) && finish(player);

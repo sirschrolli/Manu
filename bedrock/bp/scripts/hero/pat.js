@@ -2,6 +2,7 @@
 // bekommen dabei ein halbes Herz zurück, höchstens alle drei Sekunden. Am Handy ist Antippen ein Schlag, darum gilt auch der: Wer geduckt und mit leerer
 // Hand etwas Friedliches schlägt, streichelt es. Die Hand ist selbst gemalt (tools/kaw/hero_art.py).
 import { GameMode, world } from "@minecraft/server";
+import { wave } from "../core/arm.js";
 import { alive, heal, health } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
 import { guard, soon } from "../core/time.js";
@@ -27,6 +28,7 @@ export function pat(player, target) {
   if (dist(player.getHeadLocation(), body(target, 0.5)) > PAT.RANGE + 1.5 || !ready(player, "pat")) return false;
   rest(player, "pat", PAT.COOLDOWN);
   const { dimension } = target;
+  wave(player);
   sound(dimension, "hero.pat", top, { volume: 1, pitch: 0.95 + Math.random() * 0.1 });
   particle(dimension, "kingdomsatwar:hero_pat", { x: top.x, y: top.y + 0.12, z: top.z });
   if (belongs(target, player) && health(target).currentValue < health(target).effectiveMax && ready(target, "patted")) {

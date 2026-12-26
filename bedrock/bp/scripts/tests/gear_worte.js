@@ -284,15 +284,15 @@ probe("gear_worte_ruestung", async ({ ok, player, dimension, at, wait }) => {
   // Schöpfer: Heiligenschein und Ringe
   s.put("Head", "creator_halo");
   s.put("Legs", "creator_rings");
-  const husk = await s.dummy(4, 0, "minecraft:husk");
-  await wait(4);
-  const had = life(husk);
-  me.removeEffect("resistance");
   me.addEffect("blindness", 400);
   me.getComponent("minecraft:health").setCurrentValue(10);
   await wait(70);
+  ok(!me.getEffect("blindness") && life(me) > 10, `Heiligenschein: Segen (Leben ${life(me)}, blind ${me.getEffect("blindness")?.duration ?? 0})`);
+  const husk = await s.dummy(4, 0, "minecraft:husk");          // erst jetzt: Ein Wüstenzombie wirft auch aus vier Blöcken mit Sand
+  await wait(4);
+  const had = life(husk);
+  await wait(60);
   say("Heiligenschein: Leben", life(me), "Wüstenzombie", round(had - life(husk)), burns(husk), "leuchtet", level(husk, "glowing"), "Tempo", stat(me, "speed"), "Stufe", stat(me, "step"));
-  ok(!me.getEffect("blindness") && life(me) > 10, "Heiligenschein: Segen");
   ok(had - life(husk) >= 2 && burns(husk) > 0, "Heiligenschein: Untote brennen nicht");
   ok(level(husk, "glowing") > 0 && Math.abs(stat(me, "speed") - 0.12) < 0.01 && stat(me, "step") > 0.3, "Augenringe");
   // Nachtsicht nur, wo es dunkel ist (core/dark.js): am hellen Tag bliche sie den Himmel aus

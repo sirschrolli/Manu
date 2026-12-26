@@ -29,6 +29,9 @@ Stapel aus; `wearing(player)` sagt, was er trägt. Das Modul merkt es sich selbs
 Schadenswert eines Teils, das kein Fenster zeigt (`kingdomsatwar:outfit` in `slot.armor.body`). Gezeichnet wird es vom Brustpanzer, wenn einer getragen
 wird (unsere, die von Minecraft, Schwingen, Elytra – `Armor.clothe` in `tools/kaw/armor.py`), sonst vom Kleider-Teil selbst; nie von beiden.
 
+**Schwung beim Benutzen** – `core/arm.js`: `wave(player)` lässt den Arm einmal ausholen, wie es Java bei jedem Benutzen tut (Bedrock nur beim Schlagen und
+Abbauen). Aufrufen, sobald etwas gewirkt hat; doppelt schwingt er nicht. Was über `gearItem` läuft, tut es von selbst, wenn `use` Ticks zurückgibt.
+
 **Schwingen** – Bedrock gleitet nur mit `minecraft:elytra`, und sie müssen im Brustplatz liegen, bevor man in der Luft springt. Fällt jemand mit unseren
 Schwingen, tauscht `gear/wings.js` sie gegen Elytren (`pack`/`unpack` aus `items/stack.js` merken sich das Stück als Eigenschaft daran) und nach der
 Landung zurück. Währenddessen macht `wingsShown(player, 1…5)` die Elytren zu Feen-, Fehler-, Sternen-, Wyvernit- oder

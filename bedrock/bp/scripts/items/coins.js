@@ -1,6 +1,7 @@
 // Münzen wechseln, wie es an ihnen steht: Benutzen macht aus neun Münzen eine größere, geduckt aus einer neun kleinere – genau wie an der Werkbank
 // (Java item/CoinItem). Beute aus einem Dungeon bleibt dabei Beute: Was in der Beschreibung steht, geht auf die neuen Münzen über.
 import { ItemStack, world } from "@minecraft/server";
+import { wave } from "../core/arm.js";
 import { COINS, hand } from "../core/coins.js";
 import { sound } from "../core/fx.js";
 import { soundId } from "../core/sounds.js";
@@ -26,4 +27,4 @@ export function change(player, smaller = player.isSneaking) {
   for (const [name, volume, pitch] of [["CHAIN_HIT", 0.7, 1.6], ["AMETHYST_BLOCK_CHIME", 0.5, 1.4]]) sound(player.dimension, soundId(name), player.location, { volume, pitch: pitch * (smaller ? 1.25 : 0.9) });
   return true;
 }
-world.afterEvents.itemUse.subscribe(guard("Münzen wechseln", ({ source, itemStack }) => void (COINS.some(coin => coin.item === itemStack?.typeId) && change(source))));
+world.afterEvents.itemUse.subscribe(guard("Münzen wechseln", ({ source, itemStack }) => void (COINS.some(coin => coin.item === itemStack?.typeId) && change(source) && wave(source))));

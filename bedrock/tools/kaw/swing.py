@@ -55,9 +55,12 @@ def thrust(t: float, seconds: float) -> tuple:
     return ease("sine", t * seconds / .05), ease("quad", (t * seconds - .05) / .15), ease("expo", 1 - (1 - t) * seconds / .6)
 
 
-def first_bone(t: float, side="right", spear=(), charge=0.0) -> np.ndarray:
+def first_bone(t: float, side="right", spear=(), charge=0.0, wave=None) -> np.ndarray:
     """Wohin Bedrock den Punkt HOLD in eigener Sicht bringt, mitten im Schlag. `spear`: bei einem Speer (Merkmal minecraft:is_spear), wie weit er
-    gehoben, gestoßen, zurückgezogen ist (thrust) – ihn stößt das Spiel statt zu schlagen. `charge`: 1 = eingelegt zum Anlauf."""
+    gehoben, gestoßen, zurückgezogen ist (thrust) – ihn stößt das Spiel statt zu schlagen. `charge`: 1 = eingelegt zum Anlauf. `wave`: was ein Script den
+    rechten Arm dazu tun lässt (Knochen -> Kanäle, siehe `used`)."""
+    arm = lambda shift, tilt: bone(ARM["right"], np.array(FIRST_ARM[0]) + shift, np.array(FIRST_ARM[1]) + tilt)  # noqa: E731
+    more = (wave["rightArm"]["position"], wave["rightArm"]["rotation"]) if wave else (0, 0)
     item = np.array(FIRST_ITEM, float)
     if side == "left":          # der linke Arm bleibt, wie er ist
         return bone(ITEM["left"], item) @ move(*(ITEM["left"] - HOLD))
@@ -65,9 +68,8 @@ def first_bone(t: float, side="right", spear=(), charge=0.0) -> np.ndarray:
     if len(spear):
         up, out, back = spear
         shift, tilt = np.array(SPEAR_FIRST[0]) + (4 * (up - out), 3 * (back - up), 26 * (up - out)), np.array(SPEAR_FIRST[1]) + (0, 20 * (up - back + charge), 60 * (back - up - charge))
-        return bone(ARM["right"], *FIRST_ARM) @ bone(ITEM["right"], item + shift, tilt) @ to_item
-    shift, tilt = punch(t)
-    return bone(ARM["right"], np.array(FIRST_ARM[0]) + shift, np.array(FIRST_ARM[1]) + tilt) @ bone(ITEM["right"], item) @ to_item
+        return arm(*more) @ bone(ITEM["right"], item + shift, tilt) @ to_item
+    return arm(*(more if wave else punch(t))) @ bone(ITEM["right"], item) @ to_item
 
 
 def third_turn(t: float) -> tuple:
@@ -76,10 +78,10 @@ def third_turn(t: float) -> tuple:
     return -30 * (1.2 * s + sin(t * 180)), 90 * s - 30 if s > 1e-9 else 0.0
 
 
-def third_bones(t: float, spear=(), holds=("right",), charge=0.0, using=None) -> dict:
+def third_bones(t: float, spear=(), holds=("right",), charge=0.0, using=None, wave=None) -> dict:
     """F5: Lagen von Rumpf und Armen und der beiden Hände (diese für den Punkt HOLD), mitten im Schlag oder (`charge`) im Anlauf. `using`: Seite -> Winkel
-    der Arme, wenn jemand spannt, ausholt oder deckt (rp/animations/arme)."""
-    body = bone(HOLD, rotation=(0, 10 * sin(360 * math.sqrt(t)), 0))
+    der Arme, wenn jemand spannt, ausholt oder deckt (rp/animations/arme). `wave`: was ein Script dazutut (siehe `used`)."""
+    body = bone(HOLD, rotation=(0, 10 * sin(360 * math.sqrt(t)), 0) if wave is None else wave["body"]["rotation"])
     lift, aside = third_turn(t)
     arms = {side: [ARM_HOLDS if side in holds else 0.0, 0.0] for side in ARM}
     hand = {side: ((0, 0, 0), 0.0) for side in ARM}
@@ -92,7 +94,8 @@ def third_bones(t: float, spear=(), holds=("right",), charge=0.0, using=None) ->
         arms["left"][0] += lift / 3
     out = {"body": body}
     for side, (x, y) in arms.items():
-        out[side] = body @ bone(ARM[side], rotation=(using or {}).get(side, (x, y, 0)))
+        turns = (using or {}).get(side, (x, y, 0))
+        out[side] = body @ bone(ARM[side], rotation=turns if wave is None else np.array(turns, float) + wave[side + "Arm"]["rotation"])
         shift, tilt = hand[side]
         out[side + "item"] = out[side] @ bone(ITEM[side], shift, (tilt, 0, 0)) @ move(*(ITEM[side] - HOLD))
     return out
@@ -365,6 +368,29 @@ def charge(d: dict, spots: dict, kinetic: dict, animations: dict) -> None:
         "variable.held = q.main_hand_item_use_duration > 0.0 ? q.main_hand_item_max_duration - (q.main_hand_item_use_duration - q.frame_alpha + 1.0) : -1.0;",
         f"variable.couched = math.clamp(math.min(variable.held / {delay}.0, ({end}.0 - variable.held) / 5.0), 0.0, 1.0);"]
     play(d, "couched", "couch", "first", f"{spots['first'][0]} && variable.couched > 0.0", animations)
+
+
+#: Benutzen: so lange schwingt der Arm (Sekunden, in Java sechs Ticks), und an so vielen Stellen steht, wie er liegt – am schnellen Anfang dichter
+USED, STOPS = 0.3, 10
+
+
+def used() -> dict:
+    """Der Schwung beim Benutzen. Löst man in Java eine Fähigkeit aus, holt der Arm aus wie zum Schlag; Bedrock schwingt ihn nur beim Schlagen und Abbauen.
+    gear/lib.js (`wave`) spielt diese Bewegung deshalb auf dem Spieler ab: in eigener Sicht genau der Weg, den die Hand in Java nimmt (der ganze Arm samt
+    allem, was er hält), von außen Arme und Rumpf wie dort."""
+    before, rest, last = eye(np.eye(4)), bone(ARM["right"], *FIRST_ARM), np.array(FIRST_ARM[1], float)
+    seen = lambda one, other: f"variable.is_first_person ? {number(one, 2)} : {number(other, 2)}"  # noqa: E731
+    bones = {"rightArm": {"position": {}, "rotation": {}}, "leftArm": {"rotation": {}}, "body": {"rotation": {}}}
+    for t in np.linspace(0, 1, STOPS + 1) ** 2:
+        arm = as_bone(before @ whack(t) @ np.linalg.inv(whack(0.0)) @ np.linalg.inv(before) @ rest, ARM["right"])
+        last = nearest_angles(arm["rotation"], last)
+        outside, body, _ = java_third(t, False)
+        at = f"{t * USED:.4f}"
+        bones["rightArm"]["position"][at] = [seen(v, 0) for v in arm["position"] - FIRST_ARM[0]]
+        bones["rightArm"]["rotation"][at] = [seen(*v) for v in zip(last - FIRST_ARM[1], outside)]
+        bones["leftArm"]["rotation"][at] = [seen(0, body), 0, 0]
+        bones["body"]["rotation"][at] = [0, seen(0, body), 0]
+    return {"animation_length": USED, "bones": bones}
 
 
 def calm(d: dict, when: str) -> None:

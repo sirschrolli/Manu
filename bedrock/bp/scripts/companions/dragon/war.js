@@ -4,6 +4,7 @@
 //   in den Himmel, oder geduckt Rückkehr
 // Für das Thema „war“: `attack`, `strike`, `recallAll`, `defend(dimension, besitzer, ort, ticks)`; `enemyRule(fn)` sagt, welche Krieger Feinde sind.
 import { world } from "@minecraft/server";
+import { wave } from "../../core/arm.js";
 import { everyone } from "../../core/everyone.js";
 import { alive } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
@@ -122,6 +123,7 @@ export function horn(player) {
   if (now() - (blown.get(player.id) ?? -PAUSE) < PAUSE) return "wait";
   blown.set(player.id, now());
   player.startItemCooldown("kaw_dragon_horn", PAUSE);
+  wave(player);
   sound(player.dimension, "horn.call.5", player.location, { volume: 4, pitch: 0.75 });
   const states = warDragons(player.dimension, player.id, player.location);
   if (!states.length) {

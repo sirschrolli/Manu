@@ -3,6 +3,7 @@
 //   in den Himmel         alle folgen        geduckt in den Himmel: das Menü mit allen Befehlen, Aufstellung und Auswahl der Truppen
 //   auf eine eigene Belagerungswaffe: bemannen, zielen, abziehen (siege/crew.js meldet sich mit `onBaton` an)
 import { system, world } from "@minecraft/server";
+import { wave } from "../../core/arm.js";
 import { alive } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
 import { list } from "../../core/menu.js";
@@ -160,6 +161,7 @@ export function useBaton(player) {
   tapped(player);
   const target = aimed(player), sneaking = player.isSneaking;
   for (const fn of firsts) if (fn(player, target, sneaking)) return undefined;
+  if (target.entity || target.at || !sneaking) wave(player);          // geduckt ins Leere öffnet sich das Fenster
   if (target.entity) return attack(player, target.entity);
   if (target.at) return hold(player, target.at, sneaking);
   return sneaking ? openBaton(player) : follow(player);

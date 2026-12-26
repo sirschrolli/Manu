@@ -6,7 +6,7 @@ gebaute Paket zeichnet (Attachable, Geometrie, Bewegung). Beide müssen gleich a
     haltung.py PAKET BILD.png steel_sword,steel_axe --schlag [--links] [--ohne-aussen]      Bilderreihe: sechs Augenblicke eines Schlags
 
 Hinter @ steht ein Zustand: block (Schild erhoben), pull=0…1 (Bogen, Armbrust, Wurfspeer gespannt), loaded (Armbrust geladen), charge (Speer im Anlauf),
-eat=32…0 (so viele Ticks isst man noch)."""
+eat=32…0 (so viele Ticks isst man noch), use=0…1 (benutzt: der Arm schwingt)."""
 import argparse
 import json
 import math
@@ -124,6 +124,8 @@ class Bedrock:
         for file in ("kaw_hold", "kaw_swing", "kaw_magic", "kaw_magic_swing"):          # die letzte: Aetherit-Stab und was man wie ihn hebt (tools/kaw/magic.py)
             if (self.rp / f"animations/{file}.animation.json").is_file():
                 self.animations |= json.loads((self.rp / f"animations/{file}.animation.json").read_text(encoding="utf-8"))["animations"]
+        file = self.rp / "animations/kaw_use.animation.json"
+        self.use = json.loads(file.read_text(encoding="utf-8"))["animations"]["animation.kaw.arms.use"] if file.is_file() else None
         self.controllers = json.loads((self.rp / "render_controllers/kaw_items.render_controllers.json").read_text(encoding="utf-8"))["render_controllers"]
 
     def seconds(self, name: str) -> float:
@@ -144,6 +146,13 @@ class Bedrock:
         times = [float(k) for k in keys]
         spots = np.array([[molang(v, env) for v in values[k]] for k in keys])
         return np.array([np.interp(time, times, spots[:, i]) for i in range(3)])
+
+    def wave(self, state: dict, first: bool) -> dict | None:
+        """Der Schwung beim Benutzen (core/arm.js), so weit er ist: Knochen -> Kanäle."""
+        if "used" not in state:
+            return None
+        time, env = state["used"] * self.use["animation_length"], {"is_first_person": float(first)}
+        return {bone: {channel: self.moment(values, time, env) for channel, values in channels.items()} for bone, channels in self.use["bones"].items()}
 
     def pose(self, d: dict, env: dict) -> dict:
         """Was die laufenden Bewegungen mit den Knochen machen: Name -> Kanäle (mehrere Bewegungen zählen zusammen)."""
@@ -214,9 +223,9 @@ class Bedrock:
             own = bones.get(item["name"], {})
             m = m @ attach.bone(item["pivot"], *(own.get(k, v) for k, v in (("position", (0, 0, 0)), ("rotation", (0, 0, 0)), ("scale", (1, 1, 1)))))
         if first:
-            m = np.linalg.inv(attach.eye(np.eye(4))) @ swing.first_bone(t, side, stages, state.get("charge", 0.0)) @ m
+            m = np.linalg.inv(attach.eye(np.eye(4))) @ swing.first_bone(t, side, stages, state.get("charge", 0.0), self.wave(state, True)) @ m
         else:
-            m = swing.third_bones(t, stages, (side,), state.get("charge", 0.0), self.arms(name, side, state))[side + "item"] @ m
+            m = swing.third_bones(t, stages, (side,), state.get("charge", 0.0), self.arms(name, side, state), self.wave(state, False))[side + "item"] @ m
         out = []
         for cube in item["cubes"]:
             lo = np.array(cube["origin"], float)
@@ -259,6 +268,7 @@ def stabs(name: str) -> bool:
 def java_faces(name: str, first: bool, side: str, state: dict, t=0.0) -> list:
     """Dasselbe nach Java: Modell und „display“ der Mod, Sicht und Arm wie im Quelltext von Minecraft. `t`: wie weit der Schlag ist."""
     context = f"{'first' if first else 'third'}person_{side}hand"
+    t = state.get("used", t)          # wer etwas benutzt, schwingt den Arm wie beim Schlag
     power, art = state.get("power", 0.0), kind_of(name)
     using = side == "right" and ("held" in state and state["held"] >= 0 or state.get("is_sneaking"))
     options = {"using": bool(using or side == "left" and state.get("is_sneaking"))}
@@ -297,7 +307,7 @@ def java_faces(name: str, first: bool, side: str, state: dict, t=0.0) -> list:
             down = None if down is None else down * (1 - done) + np.eye(4) * done
         s = 1 if side == "right" else -1
         if t:
-            extra = swing.stab(t, side) if stabs(name) else swing.whack(t, side)
+            extra = swing.stab(t, side) if stabs(name) and "used" not in state else swing.whack(t, side)
         elif state.get("charge") and side == "right":
             extra = swing.couched()
         m = (move((0.56 * s, -0.52, -0.72)) if extra is None else extra) @ render.display_matrix(shown, side == "left") @ fit
@@ -378,7 +388,8 @@ def java_body(name: str, side: str, t=0.0, charge=0.0, state=None) -> list:
 
 
 def bedrock_body(bedrock: Bedrock, name: str, side: str, t=0.0, charge=0.0, state=None) -> list:
-    bones = swing.third_bones(t, swing.thrust(t, bedrock.seconds(name)) if lifted(name) and side == "right" else (), (side,), charge, bedrock.arms(name, side, state or {}))
+    bones = swing.third_bones(t, swing.thrust(t, bedrock.seconds(name)) if lifted(name) and side == "right" else (), (side,), charge, bedrock.arms(name, side, state or {}),
+                              bedrock.wave(state or {}, False))
     return body(bones["right"], bones["left"], bones["body"])
 
 
@@ -413,6 +424,8 @@ def paint(faces, size, project) -> Image.Image:
     return tile
 
 
+#: Benutzen: an diesen wird nachgemessen, wie der Arm dabei schwingt (er tut es bei allen gleich)
+WAVED = ("flame_whip", "soul_scythe", "draconium_warhammer", "dragon_horn", "creator_scepter")
 #: Essen: so viele Ticks bleiben noch (Anfang, Weg zum Mund, wippend, letzter Bissen)
 BITES = (32, 31.5, 31, 30, 29, 26, 25, 24, 21.5, 14, 3.3, 1)
 
@@ -436,6 +449,8 @@ def states(text: str) -> tuple:
         state = {"loaded": 1.0, "stage": 4, "held": -1.0}
     elif rest == "charge":
         state = {"charge": 1.0}
+    elif rest.startswith("use"):
+        state = {"used": float(rest.partition("=")[2] or .3)}
     elif rest.startswith("eat"):
         state = {"main_hand_item_use_duration": float(rest.partition("=")[2] or 14), "main_hand_item_max_duration": 32.0, "frame_alpha": 1.0}
     if "held" not in state:
@@ -560,6 +575,7 @@ def main() -> None:
             swings += [(round(distance, 2), name)] if distance is not None else []
             bad += [f"{name}: {w}" for w in wrong]
             for state in ("", *(["@block"] if art == "shield" else ["@pull=0", "@pull=1"] if art in ("bow", "crossbow") or name in RAISED else []), *(["@loaded"] if art == "crossbow" else []),
+                          *([f"@use={used}" for used in (.05, .3, .6)] if name in WAVED else []),
                           *([f"@eat={left}" for left in BITES] if "minecraft:consumable" in CTX.items[f"{MOD}:{name}"]["components"] else [])):
                 for side in ("right", "left") if state in ("", "@block") else ("right",):
                     one, two, three, four = compare(bedrock, name + state, side)
@@ -584,7 +600,7 @@ def main() -> None:
         for side in ("right", "left") if a.links else ("right",):
             one, two, three, four = compare(bedrock, text, side)
             name, state = states(text)
-            three, four = three + java_body(name, side, 0.0, state.get("charge", 0.0), state), four + bedrock_body(bedrock, name, side, 0.0, state.get("charge", 0.0), state)
+            three, four = three + java_body(name, side, state.get("used", 0.0), state.get("charge", 0.0), state), four + bedrock_body(bedrock, name, side, 0.0, state.get("charge", 0.0), state)
             tiles = [picture_first(one), picture_first(two), *(picture_third(faces, angle) for angle in (yaw, 180 - yaw) for faces in (three, four))]
             width = sum(t.width + 4 for t in tiles)
             row = Image.new("RGB", (width, 206), (24, 26, 34))

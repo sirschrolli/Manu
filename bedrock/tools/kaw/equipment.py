@@ -271,6 +271,7 @@ class Equipment:
         files = {"hold": {}, "swing": {}, "worn": {}}
         for name, animation in self.holds.animations.items():
             files[name.split(".")[2]][name] = animation
+        files["use"] = {"animation.kaw.arms.use": swing.used()}
         for part, animations in files.items():
             self.ctx.write("rp", f"animations/kaw_{part}.animation.json", {"format_version": "1.8.0", "animations": animations})
         self.ctx.write("rp", "render_controllers/kaw_items.render_controllers.json", {"format_version": "1.8.0", "render_controllers": self.controllers})

@@ -2,6 +2,7 @@
 // gehen erst, wenn das Gericht gelungen ist. Regeln: Java kitchen/Cooking, KitchenRecipes, KitchenStationBlock, RecipeCardItem.
 import { ItemStack, world } from "@minecraft/server";
 import { G } from "../data/craft_glyphs.js";
+import { wave } from "../core/arm.js";
 import { answer, emit } from "../core/bus.js";
 import { particle, sound } from "../core/fx.js";
 import { menuEntry } from "../core/hub.js";
@@ -71,6 +72,7 @@ world.afterEvents.itemUse.subscribe(guard("Rezeptkarte", ({ source: player, item
   if (!id) return;
   if (!learn(id)) return actionbar(player, "§7", t("message.kingdomsatwar.recipe.known", dishName(id)));
   spend(player);
+  wave(player);
   world.sendMessage(join("§6", t("message.kingdomsatwar.recipe.learned", player.name, dishName(id))));
   sound(player.dimension, "item.book.page_turn", player.location);
   sound(player.dimension, "random.levelup", player.location, { volume: 0.4, pitch: 1.6 });

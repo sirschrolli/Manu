@@ -4,6 +4,7 @@
 //   wears(player, "mirror_ring")     trägt er dieses Teil (und wirkt es gerade)?      auch: ask("worn", { player }, []) -> Kennungen
 //   equip(player, platz im Inventar) / unequip(player, zubehörplatz)
 import { world } from "@minecraft/server";
+import { wave } from "../core/arm.js";
 import { answer, ask, emit } from "../core/bus.js";
 import { hand } from "../core/coins.js";
 import { sound } from "../core/fx.js";
@@ -151,7 +152,9 @@ world.afterEvents.itemUse.subscribe(guard("Zubehör anlegen", ({ source: player,
   if (!kind || kind === "back" && !player.isSneaking) return;
   soon(() => {
     if (!player.isValid || bagOf(player).getItem(slot)?.typeId !== itemStack.typeId) return;
-    if (equip(player, slot) && kind !== "back") actionbar(player, "§7", t("kaw.hero.worn.put_on", itemName(itemStack.typeId)));
+    if (!equip(player, slot)) return;
+    wave(player);
+    if (kind !== "back") actionbar(player, "§7", t("kaw.hero.worn.put_on", itemName(itemStack.typeId)));
   }, "Zubehör anlegen");
 }));
 

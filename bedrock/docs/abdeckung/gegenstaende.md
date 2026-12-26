@@ -19,6 +19,7 @@ Anders als in Java, weil es so schöner ist:
 - **Eigene Sicht:** Nichts verdeckt mehr als 9 % des Bildes, nichts kommt dem Fadenkreuz nahe (`tools/kaw/sight.py`); in Java füllte ein Turmschild fast ein Viertel. Hämmer holen
   weit aus, Sensen mähen, Speere stechen.
 - **Von außen** heben sich die Arme beim Spannen, Laden, Ausholen, Zaubern und Decken (`gear/arms.js`).
+- **Beim Benutzen** schwingt der Arm wie in Java (`core/arm.js`); von selbst täte Bedrock das nur beim Schlagen und Abbauen. Der Kriegshammer fährt nach dem Erdstoß sichtbar nieder.
 - **Klang der Schläge:** Hämmer, Sensen und Dolche klingen nach ihrer Art (`tools/kaw/blows.py`), in Java klingt jede Waffe gleich.
 
 Das Gezeitenhorn nimmt das Herz des Meeres aus dem Gepäck: In die andere Hand lässt Bedrock es nicht.

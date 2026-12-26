@@ -1,6 +1,7 @@
 // Was es nur in der Bedrock-Fassung gibt: Rubinklinge (Glutstoß), Saphirspeer (Wasserschild), Drachenzahnkette. Werte, Rezepte und Texte stehen in
 // tools/kaw/dazu_kampf.py. Nichts davon läuft dauernd: Alles hängt an einem Treffer oder am Benutzen.
 import { system, world } from "@minecraft/server";
+import { wave } from "../core/arm.js";
 import { onDamage } from "../core/damage.js";
 import { addMana, mana, maxMana } from "../core/mana.js";
 import { stat } from "../core/stats.js";
@@ -74,7 +75,7 @@ gearItem("sapphire_spear", {
     fx(dimension, "SPLASH", body(target, 0.6), 8, 0.25, 0.1);
     burstOf(dimension, "glow", body(target, 0.6), { n: 5, radius: 0.2, speed: 2, size: 0.18, ticks: 8, color: 0x5fa8ff });
   },
-  use: ({ player }) => void raise(player),
+  use: ({ player }) => void (raise(player) && wave(player)),
 });
 
 /** Was auch durch Wasser geht (Gift trägt man schon in sich, ein Zauber kommt von außen). */

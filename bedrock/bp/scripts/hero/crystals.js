@@ -2,6 +2,7 @@
 // fünfzig von jeder Sorte. Sie wachsen selten in Höhlen, liegen in Truhen, und mancher Boss hinterlässt einen. Was aufgenommen ist, bleibt auch nach
 // dem Tod. (Halbe Herzen zeigt Bedrock nicht: Es zeigt ganze Herzenpaare, und dazwischen tut jeder Treffer etwas weniger weh, siehe core/stats.js.)
 import { GameMode, world } from "@minecraft/server";
+import { wave } from "../core/arm.js";
 import { heal } from "../core/combat.js";
 import { addMana, maxMana } from "../core/mana.js";
 import { onJoin, setStats } from "../core/stats.js";
@@ -66,6 +67,7 @@ world.afterEvents.itemUse.subscribe(guard("Kristall", ({ source: player, itemSta
         bag.setItem(slot, stack);
       } else bag.setItem(slot, undefined);
     }
+    wave(player);
     celebrate(player, kind);
     const count = hero(player).crystals[kind];
     actionbar(player, kind === "heart" ? "§c" : "§b", t(`message.kingdomsatwar.crystal.${kind}.absorbed`, kind === "heart" ? hearts(vitals(player).max) : Math.round(maxMana(player)), count, CRYSTAL.MAX));
