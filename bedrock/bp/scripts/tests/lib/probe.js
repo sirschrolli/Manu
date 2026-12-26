@@ -38,7 +38,7 @@ const HOME = { x: 0, y: 120, z: 0 };
 let spawned = 0;
 // Stirbt ein Probenspieler, ohne dass die Probe es will, sagt das Protokoll wenigstens, woran
 world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource: { cause, damagingEntity, damagingProjectile } }) => {
-  if (deadEntity.typeId !== "minecraft:player") return;
+  if (!deadEntity.isValid || deadEntity.typeId !== "minecraft:player") return;          // (er meldete sich im selben Augenblick ab)
   const { x, y, z } = deadEntity.location, by = [damagingEntity, damagingProjectile].filter(e => e?.isValid).map(e => e.typeId).join(" mit ");
   console.warn(`[KAW] TOT ${deadEntity.name}: ${cause}${by ? ` durch ${by}` : ""} bei ${[x, y, z].map(n => n.toFixed(1))}`);
 }, { entityTypes: ["minecraft:player"] });
