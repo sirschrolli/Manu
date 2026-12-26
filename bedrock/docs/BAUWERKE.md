@@ -256,11 +256,21 @@ nur am Startwert der Welt, darum rechnet `world/vanilla.js` nach, wo (`/locate` 
   herankommt. Nie in altem Land, nie, wo schon ein Spieler war. In der Oberwelt schließt sich der Boden (`world/heal.js`), im Nether der Fels (`world/netherruin.js`: In jeder
   Höhe setzt sich fort, was ringsum liegt – Fels, Luft oder Lava). `ruinIn("overworld", x0, z0, x1, z1)` sagt, ob in einem Kasten eine liegt.
 - **Die Festung mit dem Endportal** (bei uns trägt der Sternensturz das Portal, dorthin fliegen die Enderaugen): in jedem vierten Feld von 200 × 200 Chunks eine. Ihre Gänge
-  reichen neun Chunks weit (`fortNear`). Der Merkstein der Minen räumt sie Chunk für Chunk mit (`world/fort.js`): In jeder Säule wird vom Boden bis zur Decke alles Fels. Kann
-  auch nur ein Chunk von ihr schon erkundet sein, bleibt sie für immer ganz (`fortHere`).
+  reichen neun Chunks weit (`fortNear`). Der Merkstein der Minen räumt sie Chunk für Chunk mit (`world/fort.js`): In jeder Säule wird vom Boden bis zur Decke alles Fels.
 - **Minen**: `world/mines.js`, `tools/kaw/mines.py`.
 - Die Gerippe in den Seelensandtälern (Netherfossilien) verstreut in Bedrock eine Regel des Weltgenerators. In unserem Paket steht eine mit demselben Namen, die nirgends gilt: Damit
   entstehen sie nicht (`tools/kaw/lands.py`, `TESTS=netherfossil`). Dort liegen die Riesengebeine.
+
+**Was schon jemand kennt, verschwindet nie** – auch nicht, wenn eine neue Fassung über eine alte Welt kommt. „Dieses Feld ist erledigt“ (`isSettled`) reicht dafür nicht: Der Bauhof hakt
+ein Feld erst ab, wenn er dort fertig ist, und solange jemand zusieht, baut er nicht (gemessen: So verschwand eine Ruine, vor der in 1.0.4 jemand gestanden hatte). Eine Grenze setzt
+Bedrock selbst: Einen Chunk, in dem sich nie etwas geändert hat, speichert es nicht und erzeugt ihn nach dem Update neu, dann nach den neuen Regeln. Darum:
+
+- **Festung**: In einer Welt, die älter ist als diese Fassung, sieht `inquire` (`world/vanilla.js`) in fünf Reihen von Chunks nach. Land von früher hat keinen Merkstein mehr oder hatte
+  nie einen; ein einziger solcher Chunk genügt, und sie bleibt für immer ganz, samt Bett und brennendem Portal. Bis das klar ist, warten die Merksteine. Wer schon darin steht, behält sie.
+- **Mine**: Liegt ein Stück von ihr in Land aus der Zeit vor den Merksteinen (bis 1.0.3), bleibt sie fünf Chunks weit stehen (`isKnown` in `world/mines.js`).
+- **Portalruine**: Im Nether bleibt alles bis zwei Felder um Erledigtes, überall jede, in der ein Tor brennt oder in der schon einmal jemand stand.
+
+Geprüft wird das mit echten Updates: `TESTS=altfestung` (nach 1.0.4) und `TESTS=altmine` (nach 1.0.3), das frühere Paket liegt dazu im Ordner „vorher“ (`tools/strecke/nachlass/`).
 - **Alte Welten** haben noch Dörfer, Tempel, Außenposten, Wracks (und im Nether Portalruinen). Im Spielleiter-Menü (nur Kreativmodus) zeigt „Standard-Bauwerke in der Nähe“, was davon steht, was
   beim Abtragen verschwände und was bleibt (`admin/oldworld.js`, `world/oldworld.js`). Dörfer erkennt `world/pieces.js` Haus für Haus: Das Spiel stellt jedes Haus der
   Bauart einmal weit draußen in der Leere auf (`placeJigsaw`), danach wird im Dorf nach genau diesen gesucht. Was nicht passt, hat jemand gebaut und bleibt stehen.

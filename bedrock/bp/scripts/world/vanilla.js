@@ -103,13 +103,23 @@ export function fortHere(dimension, cx, cz, fresh) {
   if (!fort) return false;
   if (!(data.since >= SINCE)) return undefined;
   const key = `f${fort.key}`;
+  // (wer schon darin steht – hingezaubert, oder beim letzten Mal dort eingeschlafen –, behält sie)
+  if (!data[key] && everyoneIn(dimension.id).some(player => dwells(player, fort))) mark(key, KEPT);
   if (!data[key] && data.aged) return void inquire(dimension, fort, key, fresh);
   if (!data[key]) mark(key, GONE);
   return data[key] === GONE;
 }
+/** Steht dieser Spieler zwischen den Mauern dieser Festung? */
+function dwells({ dimension, location: { x, y, z } }, { cx, cz }) {
+  if (y > 70 || Math.abs((x >> 4) - cx) > FORT_REACH || Math.abs((z >> 4) - cz) > FORT_REACH) return false;
+  const box = new BlockVolume({ x: Math.floor(x) - 4, y: Math.max(-64, Math.floor(y) - 3), z: Math.floor(z) - 4 }, { x: Math.floor(x) + 4, y: Math.floor(y) + 5, z: Math.floor(z) + 4 });
+  return dimension.containsBlock(box, { includeTypes: mc("stone_bricks mossy_stone_bricks cracked_stone_bricks") }, true);
+}
 /** Nur für Proben: Was das Buch über eine Festung sagt (1 = verschwindet, 2 = bleibt) */
 export const verdict = fort => fort && ruins.data[`f${fort.key}`];
 const inquiries = new Set();
+/** In welchen Reihen von Chunks nachgesehen wird, von der Mitte aus: Wer irgendwo war, hat ringsum mindestens neun mal neun Chunks erlebt, also immer zwei dieser Reihen gekreuzt */
+const ROWS = [0, -4, 4, -8, 8];
 /** Die Welt ist älter als diese Fassung: War in dieser Festung schon jemand? Land von früher hat keinen Merkstein mehr oder hatte nie einen. Findet sich auch nur ein einziger
  *  solcher Chunk, bleibt sie für immer ganz – dort steht vielleicht ein Bett, oder das Portal brennt schon. */
 async function inquire(dimension, { key: name, cx, cz }, key, fresh) {
@@ -117,15 +127,17 @@ async function inquire(dimension, { key: name, cx, cz }, key, fresh) {
   inquiries.add(key);
   let old = false;
   try {
-    for (const [a0, a1] of [[-FORT_REACH, -1], [0, FORT_REACH]]) for (const [b0, b1] of [[-FORT_REACH, -1], [0, FORT_REACH]]) {
+    for (const row of ROWS) {
       if (old) break;
-      await withLoaded(dimension, { x0: (cx + a0) * 16, z0: (cz + b0) * 16, x1: (cx + a1) * 16 + 15, z1: (cz + b1) * 16 + 15 }, async () => {
+      // (der äußerste Ring eines Ladegebiets wird nie ganz fertig: ringsum ein Chunk mehr, der nicht mitzählt)
+      const box = { x0: (cx + row - 1) * 16, z0: (cz - FORT_REACH - 1) * 16, x1: (cx + row + 1) * 16 + 15, z1: (cz + FORT_REACH + 1) * 16 + 15 };
+      await withLoaded(dimension, box, async () => {
         // (was eben erst entstand, braucht einen Augenblick, bis alles darin steht)
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < 8; i++) {
           old = false;
-          for (let a = a0; a <= a1 && !old; a++) for (let b = b0; b <= b1 && !old; b++) old = !fresh(dimension, cx + a, cz + b);
+          for (let b = -FORT_REACH; b <= FORT_REACH && !old; b++) old = !fresh(dimension, cx + row, cz + b);
           if (!old) return;
-          await system.waitTicks(20);
+          await system.waitTicks(10);
         }
       }, "ruine");
     }

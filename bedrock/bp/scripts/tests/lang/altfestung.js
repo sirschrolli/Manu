@@ -3,7 +3,7 @@
 import { world } from "@minecraft/server";
 import { probe } from "../lib/probe.js";
 import { count } from "../lib/gelaende.js";
-import { withLoaded } from "../../world/load.js";
+import { watchBuilding, withLoaded } from "../../world/load.js";
 import { isSettled } from "../../world/places.js";
 import { fortNear, spots, verdict } from "../../world/vanilla.js";
 
@@ -40,7 +40,14 @@ probe("Alte Festung", async ({ ok, player, wait }) => {
   }, "probe");
   // Eine dritte, in der nie jemand war: Sie verschwindet
   const third = fortNear(317, -287), box = { x0: (third.cx - 7) * 16, z0: (third.cz - 7) * 16, x1: (third.cx + 7) * 16 + 15, z1: (third.cz + 7) * 16 + 15 };
-  me.teleport({ x: box.x0 - 40, y: 200, z: third.cz * 16 }, { dimension: over });
+  me.teleport({ x: third.cx * 16, y: 200, z: third.cz * 16 }, { dimension: over });
+  // (solange nachgesehen wird, braucht der Räumer Platz für hundert Chunks: Die Probe lädt erst danach)
+  const begun = Date.now(), steps = [];
+  watchBuilding(text => /Festung|ruine|lädt nicht/.test(text) && steps.push(`${Math.round((Date.now() - begun) / 1000)} s ${text}`));
+  for (let i = 0; i < 130 && !verdict(third); i++) await wait(20);
+  watchBuilding(undefined);
+  say(`nachgesehen in ${Math.round((Date.now() - begun) / 1000)} s: ${steps.join(" | ")}`);
+  ok(verdict(third) === 1, `Das Buch sagt zur dritten Festung ${verdict(third)}`);
   await withLoaded(over, box, async () => {
     let stones = 1;
     for (let i = 0; i < 30 && stones; i++) {

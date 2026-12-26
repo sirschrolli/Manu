@@ -26,9 +26,20 @@ async function census(d, x0, z0, x1, z1, wait) {
   }
   return { sum, box, chunks };
 }
+/** Ein Stück Boden aus Mauerwerk mit drei Blöcken Luft darüber und ringsum */
+async function hall(d, { cx, cz }, wait) {
+  for (let y = -60; y < 60; y++) {
+    for (let x = cx * 16 - 16; x < cx * 16 + 32; x += 2) for (let z = cz * 16 - 16; z < cz * 16 + 32; z += 2) {
+      if (!/stone_bricks$/.test(d.getBlock({ x, y, z })?.typeId ?? "")) continue;
+      if ([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => [1, 2].every(up => d.getBlock({ x: x + a, y: y + up, z: z + b })?.isAir))) return { x, y, z };
+    }
+    await wait(1);
+  }
+  return undefined;
+}
 const masonry = sum => Object.entries(sum).reduce((n, [id, v]) => n + (/stone_bricks|portal|bookshelf|iron/.test(id) ? v : 0), 0);
 
-probe("Festung mit dem Endportal", async ({ ok, equal, wait }) => {
+probe("Festung mit dem Endportal", async ({ ok, equal, player, wait }) => {
   const d = world.getDimension("overworld"), all = [];
   for (let rx = -4; rx <= 4; rx++) for (let rz = -4; rz <= 4; rz++) if (fortIn(rx, rz)) all.push(fortIn(rx, rz));
   all.sort((a, b) => Math.hypot(a.cx, a.cz) - Math.hypot(b.cx, b.cz));
@@ -71,4 +82,20 @@ probe("Festung mit dem Endportal", async ({ ok, equal, wait }) => {
   say(`erkundet: ${JSON.stringify(kept.sum)}`);
   ok(masonry(kept.sum) > 300, `Eine schon erkundete Festung ist angetastet: ${JSON.stringify(kept.sum)}`);
   world.tickingAreaManager.removeTickingArea("festung");
-}, { seconds: 300 });
+  await wait(20);
+  // steht schon jemand darin, wenn ihr Land zum ersten Mal lebt, bleibt sie auch – und er wird nicht eingemauert
+  const third = all[2], { me } = await player({ mode: "Creative" });
+  hold.on = true;
+  await load("festung", third, 2);
+  await wait(60);
+  const floor = await hall(d, third, wait);
+  if (!ok(floor, "In der dritten Festung ist kein Gang zu finden")) return;
+  me.teleport({ x: floor.x + 0.5, y: floor.y + 1, z: floor.z + 0.5 });
+  await wait(20);
+  hold.on = false;
+  await wait(500);
+  const head = d.getBlock({ x: floor.x, y: floor.y + 1, z: floor.z }), lived = await census(d, third.cx * 16 - 32, third.cz * 16 - 32, third.cx * 16 + 47, third.cz * 16 + 47, wait);
+  say(`er steht darin bei ${floor.x} ${floor.y + 1} ${floor.z}: ${head?.typeId}, ${JSON.stringify(lived.sum)}`);
+  ok(head?.isAir && masonry(lived.sum) > 300 && !fortHere(d, third.cx, third.cz), `Wer schon darin steht, steht in ${head?.typeId}: ${JSON.stringify(lived.sum)}`);
+  world.tickingAreaManager.removeTickingArea("festung");
+}, { seconds: 360 });

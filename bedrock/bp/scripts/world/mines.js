@@ -3,12 +3,15 @@
 // Mine hindurchführt, nimmt sie heraus und schließt ihre Gänge mit dem Fels ringsum. Danach ist der Merkstein Grundgestein.
 //
 // So trifft es nur Land, in dem noch niemand war: In älteren Welten gibt es dort keinen Merkstein, und setzt ein Spieler irgendwo den ersten Block, bevor der Chunk an der Reihe
-// war, ist er damit erledigt – auch in den Nachbarn wird nie etwas angerührt, was schon erledigt ist.
+// war, ist er damit erledigt – auch in den Nachbarn wird nie etwas angerührt, was schon erledigt ist. Liegt ein Stück der Mine in altem Land, bleibt sie ringsum stehen.
 import { BlockTypes, BlockVolume, world } from "@minecraft/server";
 import { block } from "../core/components.js";
+import { everyoneIn } from "../core/everyone.js";
+import { isNewLand } from "../core/lands.js";
 import { guard, report } from "../core/time.js";
-import { SITES } from "./generated/sites.js";
+import { hasOldLand } from "./era.js";
 import { raze } from "./fort.js";
+import { SITES } from "./generated/sites.js";
 import { foretell } from "./grid.js";
 import { groundAt, isNatural } from "./ground.js";
 import { turn, work } from "./pace.js";
@@ -108,6 +111,26 @@ function isMine(dimension, cx, cz, at, low, high) {
   return false;
 }
 
+/** So weit (Chunks) reicht eine Mine höchstens */
+const SPAN = 5;
+/** Kennt diese Mine schon jemand? In einer Welt, die es vor den Merksteinen gab, kann ein Stück von ihr in altem Land liegen. Dann bleibt sie auch hier stehen, sonst endeten die
+ *  Gänge, durch die jemand geht, plötzlich im Fels. Gesucht wird von Chunk zu Chunk, solange Pfosten oder Schienen darin sind. */
+function* isKnown(dimension, cx, cz, low, high) {
+  const open = [[cx, cz]], seen = new Set([`${cx} ${cz}`]);
+  for (let from = open.pop(); from; from = open.pop()) {
+    for (let a = from[0] - 1; a <= from[0] + 1; a++) for (let b = from[1] - 1; b <= from[1] + 1; b++) {
+      if (seen.has(`${a} ${b}`) || Math.abs(a - cx) > SPAN || Math.abs(b - cz) > SPAN) continue;
+      seen.add(`${a} ${b}`);
+      const x = a * 16, z = b * 16, fresh = isNewLand(dimension, { x: x + 8, y: 64, z: z + 8 });
+      if (fresh === undefined || !dimension.containsBlock(new BlockVolume({ x, y: low, z }, { x: x + 15, y: high, z: z + 15 }), { includeTypes: names().sure }, true)) continue;
+      if (!fresh) return true;
+      open.push([a, b]);
+    }
+    yield;
+  }
+  return false;
+}
+
 /** Die Gänge: Alle fünf Blöcke steht ein Bogen aus zwei Pfosten und einem Balken; dazwischen ist der Gang drei breit und drei hoch. -> Kästen [x0, y0, z0, x1, y1, z1] */
 function pieces(dimension, cx, cz, at) {
   const idAt = (a, b, c) => at.get(`${a} ${b} ${c}`)?.[1] ?? (a >> 4 === cx && c >> 4 === cz ? undefined : dimension.getBlock({ x: a, y: b, z: c })?.typeId) ?? "", out = new Map();
@@ -152,6 +175,7 @@ export function* sweep(dimension, cx, cz, gone = () => false) {
     // Ein Stamm gehört nur in der Tiefe dazu, ein Käfig nur, wenn er nicht auf den Bruchsteinen eines Verlieses steht
     for (const [k, [p, id]] of at) if (LOG.test(id) ? p.y >= NO_TREES : id === SPAWNER && COBBLE.test(dimension.getBlock({ x: p.x, y: p.y - 1, z: p.z })?.typeId ?? "")) at.delete(k);
     if (!at.size || !isMine(dimension, cx, cz, at, low, high)) continue;
+    if (hasOldLand() && (yield* isKnown(dimension, cx, cz, low, high))) continue;
     if (mines.size > 4000) mines.clear();
     mines.add(`${cx} ${cz}`);
     yield;
@@ -161,7 +185,10 @@ export function* sweep(dimension, cx, cz, gone = () => false) {
     for (let i = 0; i < sections.length; i++) {
       yield;
       if (gone()) return done;
-      const [x0, y0, z0, x1, y1, z1] = sections[i], rock = !(own.length && spared({ x: x0, y: y0, z: z0 })) && rockAround(dimension, sections[i]);
+      const [x0, y0, z0, x1, y1, z1] = sections[i];
+      // (niemand wird eingemauert)
+      if (everyoneIn(dimension.id).some(({ location: at }) => at.x > x0 - 1 && at.x < x1 + 2 && at.y > y0 - 2 && at.y < y1 + 1 && at.z > z0 - 1 && at.z < z1 + 2)) continue;
+      const rock = !(own.length && spared({ x: x0, y: y0, z: z0 })) && rockAround(dimension, sections[i]);
       if (!rock) continue;
       // Ragt das Stück in einen Chunk, der schon erledigt oder nicht geladen ist: nur unseren Teil
       const free = [x0, x1].every(a => [z0, z1].every(c => (a >> 4 === cx && c >> 4 === cz) || waits(dimension, a >> 4, c >> 4)));

@@ -1,0 +1,48 @@
+// Eine Welt aus der Fassung 1.0.3, in der jemand eine halbe Mine erkundet und dort gebaut hat – und nun kommt diese Fassung. Die Mine bleibt, auch in ihrer anderen Hälfte, die erst
+// jetzt entsteht; eine andere, die noch niemand kennt, verschwindet. Das frühere Paket liegt im Ordner „vorher“ und bringt tools/strecke/nachlass/minenwelt.js mit; AKTE=1.0.3 SAMEN=7
+import { BlockVolume, world } from "@minecraft/server";
+import { probe } from "../lib/probe.js";
+import { isNewLand } from "../../core/lands.js";
+import { hasOldLand } from "../../world/era.js";
+
+const say = text => console.warn(`[KAW] MESS ${text}`), WOOD = ["rail", "oak_fence", "dark_oak_fence", "oak_planks", "dark_oak_planks"].map(id => `minecraft:${id}`), MARK = "kingdomsatwar:mine_mark";
+probe("Alte Mine", async ({ ok, wait }) => {
+  const d = world.getDimension("overworld"), manager = world.tickingAreaManager, before = world.getDynamicProperty("kawprobe:mine");
+  if (!ok(before > 500, `Das frühere Paket hat keine Mine hinterlassen: ${before}`)) return;
+  const wood = ({ x0, z0, x1, z1 }) => {
+    let n = 0;
+    for (let x = x0; x <= x1; x += 16) for (let z = z0; z <= z1; z += 16) n += d.getBlocks(new BlockVolume({ x, y: -63, z }, { x: x + 15, y: 62, z: z + 15 }), { includeTypes: WOOD }, true).getCapacity();
+    return n;
+  };
+  const marks = ({ x0, z0, x1, z1 }) => {
+    let n = 0;
+    for (let x = x0; x <= x1; x += 16) for (let z = z0; z <= z1; z += 16) if (d.getBlock({ x: x + 8, y: -64, z: z + 8 })?.typeId === MARK) n++;
+    return n;
+  };
+  const visit = async (name, box) => {
+    await manager.createTickingArea(name, { dimension: d, from: { x: box.x0, y: 0, z: box.z0 }, to: { x: box.x1, y: 0, z: box.z1 } });
+    await wait(60);
+    const first = wood(box), waiting = marks(box);
+    for (let i = 0; i < 40 && marks(box); i++) await wait(20);
+    const out = { first, waiting, left: marks(box), after: wood(box) };
+    return out;
+  };
+  const west = { x0: -336, z0: -368, x1: -257, z1: -209 }, east = { x0: -256, z0: -368, x1: -177, z1: -209 }, far = { x0: 1600, z0: -1600, x1: 1759, z1: -1441 };
+  const all = await visit("alt", { ...west, x1: east.x1 }), [w, e] = [wood(west), wood(east)];
+  say(`alte Welt ${hasOldLand()}, Westen alt ${isNewLand(d, { x: -300, y: 64, z: -300 }) === false}, Osten neu ${isNewLand(d, { x: -200, y: 64, z: -300 })}; ${all.waiting} Merksteine; Holz im Westen ${before} -> ${w}, im Osten ${e} (vorher zusammen ${all.first})`);
+  // Fehlt dort etwas: welche Sorte, in welchem Chunk?
+  const then = JSON.parse(world.getDynamicProperty("kawprobe:minenholz")), missing = [];
+  for (const [key, counts] of Object.entries(then)) {
+    const [x, z] = key.split(" ").map(Number), now = WOOD.map(id => d.getBlocks(new BlockVolume({ x, y: -63, z }, { x: x + 15, y: 62, z: z + 15 }), { includeTypes: [id] }, true).getCapacity());
+    if (now.some((n, i) => n !== counts[i])) missing.push(`${key} (${isNewLand(d, { x: x + 8, y: 64, z: z + 8 }) ? "neu" : "alt"}): ${WOOD.map((id, i) => (now[i] === counts[i] ? "" : `${id.slice(10)} ${counts[i]} -> ${now[i]}`)).filter(Boolean).join(", ")}`);
+  }
+  say(`Unterschiede im Westen: ${missing.join(" | ") || "keine"}`);
+  ok(w === before, `Im erkundeten Westen waren es ${before}, jetzt ${w}`);
+  ok(!all.left && w + e >= all.first * 0.98 && e > 200, `Im Osten blieben ${e} von ${all.first - w}, ${all.left} Merksteine warten`);
+  manager.removeTickingArea("alt");
+  await wait(40);
+  const other = await visit("neu", far);
+  say(`andere Mine: ${other.first} -> ${other.after}, ${other.waiting} Merksteine, davon übrig ${other.left}`);
+  ok(!other.left && other.after * 20 < other.first, `Eine Mine, die niemand kennt, steht noch: ${other.after} von ${other.first}`);
+  manager.removeTickingArea("neu");
+}, { seconds: 200 });
