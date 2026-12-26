@@ -8,7 +8,8 @@ import { emit, on } from "../core/bus.js";
 import { block } from "../core/components.js";
 import { report } from "../core/time.js";
 import { cornerAt, label } from "./build.js";
-import { hasOldLand } from "./era.js";
+import { hasOldLand, isFresh } from "./era.js";
+import { hollowed } from "./cellars.js";
 import { isSoft } from "./ground.js";
 import { PUZZLE } from "./generated/puzzle.js";
 import { trace } from "./load.js";
@@ -38,11 +39,11 @@ export function arrive(anchor) {
 }
 /** Trägt ein Bauwerk des Generators ein: { kind, variant, q, origin, cx, cz }. */
 export function register(name, { kind, variant, q, origin, cx, cz }) {
-  const p = [origin.x, origin.y, origin.z], same = [...cellPlaces(name, cx, cz)].find(place => place.kind === kind && (!place.standing || Math.hypot(place.x - p[0], place.z - p[2]) < 12));
+  const p = [origin.x, origin.y, origin.z], all = [...cellPlaces(name, cx, cz)];
+  const same = all.find(place => place.kind === kind && (!place.standing || ((place.entry.v ?? 0) === variant && Math.hypot(place.x - p[0], place.z - p[2]) < 12)));
   if (same?.standing) return undefined;
   // vorgemerkt, weil eine Karte oder ein Auftrag hierher weist: Was sich andere dazu gemerkt haben, bleibt. Steht im Feld schon etwas anderes (eine Burg des
   // Bauhofs, ein Bauwerk aus einer älteren Fassung), kommt es in ein freies Fach daneben.
-  if (same?.standing) return undefined;
   const { g, m, ...kept } = same?.entry ?? {}, slots = [DEEP.has(kind) ? "t" : "", "n", "b"];
   const extra = same ? (same.key.split("/")[1] ?? "") : slots.find(slot => !entryAt(name, cx, cz, slot)) ?? "n";
   // (`o`: in einer Welt mit älterem Land wird nachgesehen, ob es ganz ist)
@@ -55,7 +56,7 @@ export function register(name, { kind, variant, q, origin, cx, cz }) {
 }
 
 block(ANCHOR, { onTick: event => void arrive(event.block) });
-on("place_unfinished", ({ place }) => dress(place));
+on("place_unfinished", ({ place }) => (place.entry.f ? dress(place) : prove(place)));
 
 const numbers = new Map(Object.entries(PUZZLE.anchors).map(([number, [kind, variant]]) => [`${kind}/${variant}`, number]));
 /** Quer stehende Blöcke mit eigenen Zuständen (Gitter, Pendel) dreht der Generator nicht mit; false: dort ist noch nichts geladen. */
@@ -82,6 +83,8 @@ function duties({ spec, turn, entry, box, ...place }, at) {
 const GROWN = /leaves|_log$|_wood$|_stem$|_hyphae$|_roots$|_block$|_cap$|vine|(?<!moss)_carpet$|_coral|_fan$|_sapling$|_nest$/;
 /** Woran man jedes Bauwerk erkennt, das noch nicht ganz geladen war (torn.js) */
 const marked = new Map();
+/** (nicht nur nach dem Fach im Verzeichnis: Dort kann nacheinander zweierlei stehen, borders.js) */
+const nameOf = ({ id, entry }) => `${id} ${entry.k}/${entry.v ?? 0} ${entry.p}`;
 /** Steht das Bauwerk in diesem Chunk? Am Rand des alten Landes fehlt es dort vielleicht: Das merkt sich `entry.c`, und der Bauhof baut es nach (yard.js). `undefined`:
  *  noch nicht geladen */
 function whole({ entry, dimension }, key, marks) {
@@ -90,6 +93,38 @@ function whole({ entry, dimension }, key, marks) {
   if (share === undefined) return undefined;
   if (missing(share, marks.get(key)) && !entry.c?.includes(key)) (entry.c ??= []).push(key);
   return true;
+}
+
+/** Nach einem Wechsel der Lostabelle (places.js: `reopen`): Ein Bauwerk, das schon ganz dastand, verliert die Chunks, die das Spiel nie gesichert hat und jetzt neu erzeugt. Was in
+ *  solchen fehlt, merkt sich `entry.c`. (Was ein Spieler abgebaut hat, liegt in altem Land und bleibt, wie es ist.) `entry.t`: 1 = noch jeden Chunk, sonst die übrigen; `entry.u`: Es fehlt der Keller */
+function prove(place) {
+  const { entry, dimension, box, spec } = place;
+  if (busy.has(place.id)) return;
+  busy.add(place.id);
+  work((function* () {
+    const own = numbers.has(`${entry.k}/${entry.v ?? 0}`) && !spec.parts, rest = [];
+    let keys = own ? entry.t : [], marks;
+    if (keys === 1) {
+      keys = [];
+      for (let x = box.x0 >> 4; x <= box.x1 >> 4; x++) for (let z = box.z0 >> 4; z <= box.z1 >> 4; z++) keys.push(`${x},${z}`);
+    }
+    for (const key of keys) {
+      const fresh = isFresh(dimension, ...key.split(",").map(Number));
+      if (fresh === undefined) rest.push(key);
+      if (!fresh) continue;
+      marks ??= yield* marksOf(place);
+      if (marks.has(key) && !entry.c?.includes(key) && missing(stands(dimension, marks.get(key)) ?? 0, marks.get(key))) (entry.c ??= []).push(key);
+      yield;
+    }
+    if (rest.length === keys.length && Array.isArray(entry.t)) return;
+    // (erst nachsehen, dann abhaken: Hielte der Server dazwischen an, wüsste es sonst niemand mehr)
+    if (!rest.length && own && !entry.c && (yield* hollowed(place))) entry.u = 1;
+    if (rest.length) entry.t = rest;
+    else delete entry.t;
+    if (entry.c) trace("angeschnitten", place.kind, place.x, place.z, "neu entstanden sind", entry.c.length, "Chunks");
+    if (entry.u) trace("ohne Keller", place.kind, place.x, place.z);
+    place.save();
+  })(), "Bauwerk nachsehen").finally(() => busy.delete(place.id));
 }
 
 /** Holt nach, was der Generator nicht kann, Chunk für Chunk. Was noch nicht geladen ist, kommt beim nächsten Blick an die Reihe (places.js: `place_unfinished`).
@@ -110,8 +145,8 @@ function* finishing(place) {
     return place.save();
   }
   // (die Stellen auszusuchen kostet einige Millisekunden: Solange noch nicht alles geladen war, bleiben sie im Gedächtnis)
-  const marks = entry.o && !place.spec.parts ? marked.get(place.id) ?? (yield* marksOf(place)) : undefined;
-  if (marks) marked.set(place.id, marks);
+  const marks = entry.o && !place.spec.parts ? marked.get(nameOf(place)) ?? (yield* marksOf(place)) : undefined;
+  if (marks) marked.set(nameOf(place), marks);
   for (const key of entry.f === 1 ? chunks.keys() : entry.f) {
     // (macht eine spätere Fassung ein Bauwerk kleiner, gehört ein gemerkter Chunk vielleicht nicht mehr dazu)
     if (!chunks.has(key)) continue;
@@ -142,8 +177,14 @@ function* finishing(place) {
     yield;
   }
   if (!rest.length) {
-    marked.delete(place.id);
+    marked.delete(nameOf(place));
     delete entry.o;
+    // (fehlt nur, was unter der Erde liegt, ist es nicht angeschnitten: cellars.js)
+    if (entry.c && marks && (yield* hollowed(place))) {
+      delete entry.c;
+      entry.u = 1;
+      trace("ohne Keller", place.kind, place.x, place.z);
+    }
     if (entry.c) trace("angeschnitten", place.kind, place.x, place.z, "es fehlt in", entry.c.length, "von", marks?.size ?? "?", "Chunks");
   }
   entry.f = rest.length ? rest : ["ecken"];

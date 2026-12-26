@@ -3,21 +3,17 @@ eine Losliste für `scripts/world/plan.js`.
 
 In Java liegt jede Art auf ihrem eigenen Raster, und ein Wächter (StructureSpacing) hält sie auseinander. Auf Bedrock teilen sich alle Arten ein
 Raster aus Feldern von 256 Blöcken: höchstens ein Bauwerk je Feld, immer ganz darin – so steht nie eines im anderen, und niemand muss Nachbarn
-fragen. Wie oft ein Feld bebaut ist und womit, folgt den Häufigkeiten von Java."""
+fragen. Wie oft ein Feld bebaut ist und womit, folgt dem, was in Java wirklich steht (gezählt: dichte.py)."""
 from __future__ import annotations
 
 import json
-import math
 
 from .common import MOD
+from .dichte import Density
 from .worldbiomes import NAMES
 
 #: Kantenlänge eines Feldes
 CELL = 256
-#: Von so vielen Losen findet in Java ungefähr eines wirklich Platz (Gelände, Wasser)
-FITS = 0.6
-#: So viele Felder halten sich in Java zwei Bauwerke gegenseitig frei (Kreis von acht Chunks)
-CROWD = math.pi * 128 ** 2 / CELL ** 2
 _OCEAN = ["frozen_ocean", "ocean", "cold_ocean", "lukewarm_ocean", "warm_ocean"]
 _DEEP = ["deep_frozen_ocean", "deep_cold_ocean", "deep_ocean", "deep_lukewarm_ocean"]
 _JUNGLE, _BADLANDS = ["bamboo_jungle", "jungle", "sparse_jungle"], ["badlands", "eroded_badlands", "wooded_badlands"]
@@ -39,13 +35,12 @@ VANILLA = {
 }
 #: Was mit der Seeseite zum Wasser zeigen muss: Das kann der Weltgenerator nicht, der Bauhof stellt es an die Wasserkante – an Stränden und Küsten
 SHORE, STRAND = ("pirate_bay", "smuggler_cove"), ("beach", "coast")
-#: So oft bekommt ein Feld mit Strand eine Bucht
-COVES = 0.2
+#: So oft wird in einem Feld mit Strand eine Bucht versucht, je Art. (In Java steht auf 256 km² eine Schmugglerbucht oder zwei, eine Piratenbucht auf tausend: Der Strand ist fast
+#: überall zu schmal. Je Quadratkilometer Strand zu rechnen, führte bei einem so schmalen Streifen zu nichts; darum eine auf etwa zwanzig Quadratkilometer Land und Meer.)
+COVES = {"smuggler_cove": 0.03, "pirate_bay": 0.02}
 #: Tief im Fels: Sie stören niemanden an der Oberfläche und haben ihr eigenes Los; dazu die Höhe ihres Bodens (von, bis), wie in Java
 DEEP = {"brood_grotto": (-48, -9), "dwarf_hall": (-52, -15), "troll_den": (-36, -3), "trial_arena": (-40, -20), "silent_cathedral": (-43, -34),
         "crystal_grotto": (-30, 10), "forgotten_vault": (-30, 10)}
-#: Nur an wenigen Stellen passt das Gelände (Wasserstollen laufen in Java unter Hügeln entlang); am Strand steht nicht nur ein Schrein am anderen
-RARE = {"aqueduct": 0.3, "tide_shrine": 0.045}
 #: Was es nur einmal gibt oder nach eigenen Regeln steht, würfelt nicht mit
 ALONE = {"dragon_lairs", "realm_castles", "realm_towers", "seal_circle", "sunken_atoll", "kraken_maw", "shadow_citadel", "void_throne", "world_eater_hoard",
          *(f"{e}_dragon_lair" for e in ("fire", "ice", "lightning", "nature", "earth", "water"))}
@@ -81,7 +76,7 @@ class Rules:
         return [_name(value)]
 
     def lots(self):
-        """[(Art, Welt, Biome, Lose je Feld)] – aus allen Rastern, bei gemischten Rastern nach Gewicht geteilt."""
+        """[(Art, Biom, Lose je Feld)] – aus allen Rastern, bei gemischten Rastern nach Gewicht geteilt. (Wie oft wirklich etwas steht: dichte.py)"""
         out = []
         for name, entry in self.sets.items():
             place = entry["placement"]
@@ -101,7 +96,7 @@ class Rules:
             for biome in dict.fromkeys(b for k in kinds for b in k[2]):
                 here = [(k, w) for k, w, list_ in kinds if biome in list_]
                 total = sum(w for _, w in here)
-                out += [(k, biome, each * w / total * RARE.get(k, 1)) for k, w in here]
+                out += [(k, biome, each * w / total) for k, w in here]
         for kind, each in INSTEAD.items():
             if kind in self.sites:
                 out += [(kind, biome, each) for biome in self.biomes(self.structures[kind]["biomes"])]
@@ -117,25 +112,17 @@ class Rules:
 
     def table(self) -> dict:
         """{Welt: {"biomes": {Biom: [Wahrscheinlichkeit, [Art, Gewicht, …]]}, "deep": {…}, "shore": {…}}}"""
-        found: dict = {}
+        density = Density(self)
+        out: dict = {world: {"biomes": density.chances(world), "deep": {}, "shore": {}} for world in ("nether", "end", "shadow", "fae", "void", "abyss", "urmeer")}
+        # (was der Generator setzt, steht in seiner eigenen Tabelle, puzzle.py; hier bleiben davon die Landschaften, nach denen climate.js fragt)
+        found: dict = {"biomes": {}, "deep": {}, "shore": {}}
         for kind, biome, each in self.lots():
             layer = "deep" if kind in DEEP else "shore" if kind in SHORE else "biomes"
-            if layer == "shore" and not biome.endswith(STRAND):
+            if self.sites[kind]["world"] != "overworld" or biome.startswith(f"{MOD}:urmeer_") or (layer == "shore" and not biome.endswith(STRAND)):
                 continue
-            # (Muschelfeld, Korallenpalast und Gebeine des Seedrachen liegen in den Meeren der Oberwelt und im Urmeer)
-            world = "urmeer" if biome.startswith(f"{MOD}:urmeer_") else self.sites[kind]["world"]
-            found.setdefault(world, {}).setdefault(layer, {}).setdefault(biome, []).append((kind, each))
-        out: dict = {}
-        for world, layers in found.items():
-            for layer, biomes in layers.items():
-                for biome, list_ in biomes.items():
-                    total = sum(e for _, e in list_) * FITS
-                    chance = min(0.8, (1 - math.exp(-total * CROWD)) / CROWD if layer != "shore" else COVES)
-                    row = [round(chance, 3), []]
-                    for kind, each in sorted(list_, key=lambda e: -e[1]):
-                        row[1] += [kind, max(1, round(each * 1000))]
-                    out.setdefault(world, {"biomes": {}, "deep": {}, "shore": {}})[layer][biome] = row
-        return out
+            row = found[layer].setdefault(biome, [sum(COVES.values()) if layer == "shore" else 1, []])
+            row[1] += [kind, round(COVES[kind] * 1000) if layer == "shore" else max(1, round(each * 1000))]
+        return {"overworld": found, **out}
 
     def homes(self) -> dict:
         """{Art: [Biome]} – für die Suche nach dem nächsten Bauwerk einer Art, samt allem, was nach eigenen Regeln steht."""
@@ -156,7 +143,8 @@ class Rules:
 
 def write(ctx, sites: dict) -> Rules:
     rules = Rules(ctx, sites)
-    out = {"worlds": rules.table(), "homes": rules.homes(), "alone": rules.alone(), "depths": DEEP}
+    density = Density(rules)
+    out = {"worlds": rules.table(), "homes": rules.homes(), "alone": rules.alone(), "depths": DEEP, "apart": {**density.apart("nether"), **density.apart("end")}}
     ctx.write("bp", "scripts/world/generated/rules.js", "// Umgewandelt aus der Java-Mod (tools/kaw/siterules.py) – nicht von Hand ändern.\n"
               f"export const RULES = {json.dumps(out, separators=(',', ':'))};\n")
     return rules

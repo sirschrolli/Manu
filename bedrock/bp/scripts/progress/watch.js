@@ -77,6 +77,8 @@ export function landInTheEnd(dimension, { x, y, z }) {
   for (let dx = -14; dx <= 14; dx += 7) {
     for (let dz = -14; dz <= 14; dz += 7) {
       let top = dimension.getTopmostBlock({ x: x + dx, z: z + dz });
+      // (über der Leere liegt ganz unten nur der unsichtbare Merkstein von world/cities.js: Dort ist keine Insel)
+      if (top?.y <= dimension.heightRange.min) top = undefined;
       // unter Farnen, Glocken und kleinen Pilzen liegt der Boden, der zählt
       if (top && !/moss|mycelium|quartz|end_stone/.test(top.typeId)) top = top.below() ?? top;
       tops.push(top && { id: top.typeId, y: top.y });

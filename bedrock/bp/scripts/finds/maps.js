@@ -22,8 +22,9 @@ import { legendsOf } from "../craft/campfire.js";
 import { arrow, PIN } from "../story/icons.js";
 import { placeName } from "../story/places.js";
 import { eagerly } from "../world/climate.js";
+import { work } from "../world/pace.js";
 import { SITES, WORLDS, placeById, placesNear, worldOf } from "../world/places.js";
-import { nearest } from "../world/plan.js";
+import { estate, nearest } from "../world/plan.js";
 import { seatsAround } from "../world/realms.js";
 
 const MOD = "kingdomsatwar:", OVERWORLD = "minecraft:overworld", TARGET = "kaw:map";
@@ -87,12 +88,15 @@ async function nest(from) {
   return found.sort((a, b) => a.distance(from) - b.distance(from))[0];
 }
 
-/** Die nächste Burg eines Reichs, die noch nicht erobert ist (was erobert ist, weiß der Krieg: `answer("conquered", ({ realm }) => …)`). */
-function castle(from) {
-  const seat = seatsAround(from.x, from.z).filter(s => !ask("conquered", { realm: s.id }, false)).sort((a, b) => Math.hypot(a.x - from.x, a.z - from.z) - Math.hypot(b.x - from.x, b.z - from.z))[0];
-  if (!seat) return undefined;
-  const built = placesNear(world.getDimension(OVERWORLD), seat, 300, "realm_castle", true).find(p => p.entry.r === seat.id);
-  return { x: built?.x ?? seat.x, y: built?.y, z: built?.z ?? seat.z, dimension: OVERWORLD, id: built?.id, label: seat.info.name && t("item.kingdomsatwar.map.realm_castle", seat.info.name) };
+/** Die nächste Burg eines Reichs, die noch nicht erobert ist (was erobert ist, weiß der Krieg: `answer("conquered", ({ realm }) => …)`). Nicht jedes Reich auf der Landkarte hat
+ *  eine: Wo sein Sitz im Meer läge oder an einem Steilhang, sagt der Weltsamen, bevor jemand hingeht. */
+async function castle(from) {
+  const dimension = world.getDimension(OVERWORLD), far = s => Math.hypot(s.x - from.x, s.z - from.z);
+  for (const seat of seatsAround(from.x, from.z).filter(s => !ask("conquered", { realm: s.id }, false)).sort((a, b) => far(a) - far(b))) {
+    const built = placesNear(dimension, seat, seat.great ? 2400 : 300, "realm_castle", true).find(p => p.entry.r === seat.id), at = built ?? (seat.great ? seat : await work(estate(dimension, seat), "Burgsuche"));
+    if (at) return { x: at.x, y: built?.y, z: at.z, dimension: OVERWORLD, id: built?.id, label: seat.info.name && t("item.kingdomsatwar.map.realm_castle", seat.info.name) };
+  }
+  return undefined;
 }
 
 /** Das nächste Bauwerk einer dieser Arten: ein bekanntes, das passt, sonst wird eins vorgemerkt, das dort entsteht, sobald jemand hinkommt. */

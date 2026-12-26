@@ -8,7 +8,7 @@ import { raise } from "../world/build.js";
 import { RULES } from "../world/generated/rules.js";
 import { SITES } from "../world/generated/sites.js";
 import { distances } from "../world/ground.js";
-import { withLoaded } from "../world/load.js";
+import { trace, withLoaded } from "../world/load.js";
 import { BUILDING, CELL, enter, entryAt, isSettled, PLANNED, placesNear, settle, STANDING } from "../world/places.js";
 import { PRIVATE } from "../world/plan.js";
 import { Dice } from "../world/random.js";
@@ -172,7 +172,7 @@ async function plan(realm, cx, cz, raw) {
     const look = await survey(realm, raw, x, z, x, z);
     for (const land of [look.above(x, z), look.land(x, z)]) {
       const lots = land && rules.biomes[`kingdomsatwar:${land}`];
-      if (lots && luck < lots[0]) kinds.push(...dice.order(lots[1]).slice(0, 3));
+      if (lots && luck < lots[0]) kinds.push(...dice.order(lots[1]).slice(0, lots[2] ?? 3));
       if (kinds.length) break;
     }
   }
@@ -180,6 +180,7 @@ async function plan(realm, cx, cz, raw) {
   for (const kind of kinds) {
     if (!SITES[kind]) continue;
     const spot = await find(realm, raw, kind, cx, cz, x, z, dice, Boolean(must));
+    trace(kind, spot ? "passt" : "passt hier nicht", name);
     if (!spot) continue;
     place = enter(name, cx, cz, { k: kind, v: spot.variant, p: [spot.x, spot.y, spot.z], s: PLANNED });
     break;

@@ -4,7 +4,7 @@
 //
 // So trifft es nur Land, in dem noch niemand war: In älteren Welten gibt es dort keinen Merkstein, und setzt ein Spieler irgendwo den ersten Block, bevor der Chunk an der Reihe
 // war, ist er damit erledigt – auch in den Nachbarn wird nie etwas angerührt, was schon erledigt ist. Liegt ein Stück der Mine in altem Land, bleibt sie ringsum stehen.
-import { BlockTypes, BlockVolume, world } from "@minecraft/server";
+import { BlockTypes, BlockVolume, system, world } from "@minecraft/server";
 import { block } from "../core/components.js";
 import { everyoneIn } from "../core/everyone.js";
 import { isNewLand } from "../core/lands.js";
@@ -12,7 +12,7 @@ import { guard, report } from "../core/time.js";
 import { hasOldLand } from "./era.js";
 import { raze } from "./fort.js";
 import { SITES } from "./generated/sites.js";
-import { foretell } from "./grid.js";
+import { tales } from "./grid.js";
 import { groundAt, isNatural } from "./ground.js";
 import { turn, work } from "./pace.js";
 import { CELL, placesNear } from "./places.js";
@@ -58,13 +58,14 @@ function* ours(dimension, x, z, close = false) {
   for (const place of known) near(place.box, place.y + (place.spec?.box?.[1] ?? -20), place.y + (place.spec?.box?.[4] ?? 60));
   for (let cx = Math.floor((x - 224) / CELL); cx <= Math.floor((x + 96) / CELL); cx++) for (let cz = Math.floor((z - 224) / CELL); cz <= Math.floor((z + 96) / CELL); cz++) {
     for (const layer of ["land", "deep"]) {
-      const found = yield* foretell(dimension, layer, cx, cz, { old: true });
-      if (!found || known.some(place => place.standing && place.kind === found.kind && Math.abs(place.x - found.x) < 12 && Math.abs(place.z - found.z) < 12)) continue;
-      const spec = SITES[found.kind].variants[found.variant], parts = spec.parts ?? [spec], low = Math.min(...parts.map(p => p.box[1])), high = Math.max(...parts.map(p => p.box[4]));
-      const { ground } = SITES[found.kind], sunk = ground === "rock" || (ground === "seabed" && !close) ? SUNK : 0;
-      // (an der Oberfläche weiß die Vorhersage die Höhe nicht: lieber etwas mehr verschonen)
-      if (found.y === undefined) near(found.box, (close ? footOf(dimension, found.box) : 40) + low - sunk, 320);
-      else near(found.box, found.y + low, found.y + high);
+      for (const found of yield* tales(dimension, layer, cx, cz)) {
+        if (known.some(place => place.standing && place.kind === found.kind && Math.abs(place.x - found.x) < 12 && Math.abs(place.z - found.z) < 12)) continue;
+        const spec = SITES[found.kind].variants[found.variant], parts = spec.parts ?? [spec], low = Math.min(...parts.map(p => p.box[1])), high = Math.max(...parts.map(p => p.box[4]));
+        const { ground } = SITES[found.kind], sunk = ground === "rock" || (ground === "seabed" && !close) ? SUNK : 0;
+        // (an der Oberfläche weiß die Vorhersage die Höhe nicht: lieber etwas mehr verschonen)
+        if (found.y === undefined) near(found.box, (close ? footOf(dimension, found.box) : 40) + low - sunk, 320);
+        else near(found.box, found.y + low, found.y + high);
+      }
     }
   }
   return out;
@@ -261,6 +262,11 @@ block(MARK, { onTick: ({ block: { location: { x, z } }, dimension }) => {
   busy = true;
   work(clear(), "Minen").finally(() => (busy = false));
 } });
+/** Wartet (höchstens zwanzig Sekunden), bis in diesen Chunks („cx,cz“, geladen) nachgesehen ist, ob eine Mine hindurchführt: Ihre Schienen und Balken sind dann fort und sehen nicht
+ *  mehr nach jemandem aus, der hier wohnt (torn.js: `lived`) */
+export async function swept(dimension, keys) {
+  for (let i = 0; i < 40 && keys.some(key => waits(dimension, ...key.split(",").map(Number))); i++) await system.waitTicks(10);
+}
 // Hier baut schon jemand: Der Chunk ist erledigt, für immer – das steht in der Welt selbst, nicht nur im Gedächtnis
 world.afterEvents.playerPlaceBlock.subscribe(guard("Minen: hier wird gebaut", ({ block: { location: { x, z } }, dimension }) => {
   if (dimension.id !== OVERWORLD) return;

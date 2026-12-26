@@ -2,26 +2,53 @@
 // baut es nach, sobald niemand hinsieht, gedreht wie der Rest. (Hat dort schon jemand gebaut: bewohnt.js)      VORHER=v103 AKTE=1.0.3 TESTS=angeschnitten … 700
 import { world } from "@minecraft/server";
 import { probe } from "../lib/probe.js";
+import { eagerly } from "../../world/climate.js";
 import { foretell } from "../../world/grid.js";
 import { watchBuilding, withLoaded } from "../../world/load.js";
 import { work } from "../../world/pace.js";
-import { CELL, cellPlaces, hasOpenRim, Place, pretend } from "../../world/places.js";
-import { marksOf, stands } from "../../world/torn.js";
+import { decided, decision, levelOf } from "../../world/borders.js";
+import { CELL, cellPlaces, enter, hasOpenRim, Place, pretend, strike } from "../../world/places.js";
+import { glimpse, marksOf, stands } from "../../world/torn.js";
 import { outline } from "../lib/generator.js";
 import { awake } from "../lib/wach.js";
 
 const say = text => console.warn(`[KAW] MESS ${text}`), cell = v => Math.floor(v / CELL);
-/** Art, ein Punkt in seinem Feld, wo er steht, wenn er hinsieht (auf der Seite des neuen Landes); „1“: In diesem Feld war schon die ältere Fassung (das Übliche am
- *  Rand des erkundeten Landes) */
-const CASES = [["aqueduct", 4192, 2688, [4216, 2688], "0"], ["robber_castle", 2592, 3904, [2632, 3904], "1"]];
+/** Land aus der älteren Fassung, von x, z bis x, z: vom Pionier (tools/strecke/pionier: LANDS und CUTS) – oder jeder zweite Streifen einer Gegend (tools/strecke/streifen.js) */
+const STRIPES = Array.from({ length: 12 }, (_, i) => [-1536 + i * 128, -1536, -1536 + i * 128 + 63, -1]);
+let LANDS = [[4096, 2608, 4175, 2767], [2496, 3840, 2591, 3967], ...[[3072, 3072], [3584, 3072], [3072, 3584], [3584, 3584]].map(([x, z]) => [x - 32, z - 32, x + 223, z + 223])], CASES = 2;
+/** Was die heutige Lostabelle an ihren Rändern setzt: Bauwerke, die teils in altem, teils in neuem Land lägen: { cx, cz, told, side: wo er steht, wenn er hinsieht } */
+function* onEdges(dimension) {
+  const out = [], seen = new Set();
+  for (const [x0, z0, x1, z1] of LANDS) {
+    for (let cx = cell(x0) - 1; cx <= cell(x1) + 1; cx++) for (let cz = cell(z0) - 1; cz <= cell(z1) + 1; cz++) {
+      if (seen.has(`${cx},${cz}`)) continue;
+      const told = yield* foretell(dimension, "land", cx, cz, { old: true }), b = told?.box;
+      if (!told?.natural) continue;
+      let old = 0, all = 0;
+      for (let a = b.x0 >> 4; a <= b.x1 >> 4; a++) for (let c = b.z0 >> 4; c <= b.z1 >> 4; c++) {
+        all++;
+        if (LANDS.some(l => a * 16 + 15 >= l[0] && a * 16 <= l[2] && c * 16 + 15 >= l[1] && c * 16 <= l[3])) old++;
+      }
+      if (!old || old === all) continue;
+      seen.add(`${cx},${cz}`);
+      const mx = (b.x0 + b.x1) / 2, mz = (b.z0 + b.z1) / 2;
+      out.push({ cx, cz, told, side: [mx + Math.sign(mx - (x0 + x1) / 2) * 24, mz], part: `${old} von ${all} Chunks alt` });
+    }
+  }
+  return out;
+}
 
 probe("Angeschnittene Bauwerke", async ({ ok, equal, player, dimension, wait }) => {
+  if (world.getDynamicProperty("kawprobe:streifen")) LANDS = STRIPES;
   const { me } = await player({ mode: "Creative" }), steps = [], go = awake(me);
   watchBuilding(text => steps.push(text));
-  for (const [kind, x, z, [px, pz], state] of CASES) {
-    const cx = cell(x), cz = cell(z), told = await work(foretell(dimension, "land", cx, cz, { old: true }), "Vorhersage");
-    pretend("overworld", cx, cz, state);
-    if (!ok(told?.kind === kind, `${kind}: vorhergesagt (${told?.kind})`)) continue;
+  const edges = await eagerly(work(onEdges(dimension), "Vorhersage"));
+  say(`am Rand des alten Landes: ${edges.map(e => `${e.told.kind} ${e.told.x},${e.told.z} (${e.part})`).join("; ")}`);
+  ok(edges.length >= CASES, `genug zu prüfen (${edges.length})`);
+  // („1“: In diesem Feld war schon die ältere Fassung – das Übliche am Rand des erkundeten Landes)
+  for (const [i, { cx, cz, told, side: [px, pz] }] of edges.slice(0, CASES).entries()) {
+    const { kind } = told;
+    pretend("overworld", cx, cz, `${i % 2}`);
     const find = () => [...cellPlaces("overworld", cx, cz)].find(place => place.kind === kind);
     await go({ x: px, y: 160, z: pz });
     for (let i = 0; i < 40 && !(find()?.standing && find().entry.f?.[0] !== 1 && find().entry.c); i++) await wait(20);
@@ -59,6 +86,27 @@ probe("Angeschnittene Bauwerke", async ({ ok, equal, player, dimension, wait }) 
     ok(!hasOpenRim("overworld", cx, cz), `${kind}: das Feld ist geprüft`);
     ok(!find().people().length || find().entry.s === 3, `${kind}: jetzt ziehen die Bewohner ein (${find().people().length})`);
   }
+  // --- Steht in altem Land schon etwas vom Bauhof, in das es hineinmüsste, bliebe es für immer halb: Dann weicht es ganz (borders.js)
+  const far = edges.slice(CASES).find(({ told }) => edges.slice(0, CASES).every(e => Math.hypot(e.told.x - told.x, e.told.z - told.z) > 700));
+  if (ok(far, "ein drittes Bauwerk am Rand, weit genug von den anderen")) {
+    const { cx, cz, told } = far, b = told.box, spots = [];
+    await go({ x: told.x + 1500, y: 160, z: told.z });
+    for (let x = b.x0; x <= b.x1; x += 8) for (let z = b.z0; z <= b.z1; z += 8) if (LANDS.some(l => x >= l[0] + 4 && x <= l[2] - 4 && z >= l[1] + 4 && z <= l[3] - 4)) spots.push([x, z]);
+    const [x, z] = spots[spots.length >> 1] ?? [b.x0, b.z0], rival = enter("overworld", cx, cz, { k: "witch_tree", v: 0, p: [x, 64, z], s: 2 }, "b");
+    steps.length = 0;
+    pretend("overworld", cx, cz, "1");
+    await decided(dimension, cx, cz);
+    say(`${told.kind} ${told.x},${told.z} neben einem Bauwerk des Bauhofs: ${steps.filter(step => /^(Rand|Rest|im Rest)/.test(step)).join(" | ")}`);
+    ok(decision(cx, cz, "land") === 2, `${told.kind}: weicht (${decision(cx, cz, "land")})`);
+    await withLoaded(dimension, { x0: b.x0 - 16, z0: b.z0 - 16, x1: b.x1 + 16, z1: b.z1 + 16 }, async () => {
+      await wait(20);
+      const [level, range] = await work(levelOf(dimension, told), "Spuren"), shape = new Place("overworld", `${cx},${cz}`, { k: told.kind, v: told.variant, p: [told.x, level, told.z], q: told.q, s: 2 });
+      const lift = await work(glimpse(shape, await work(marksOf(shape), "Spuren"), new Set(), range), "Spuren");
+      ok(lift === undefined, `${told.kind}: nichts ist übrig (${lift})`);
+      ok(![...cellPlaces("overworld", cx, cz)].some(place => place.kind === told.kind && place.standing), `${told.kind}: steht nicht mehr im Verzeichnis`);
+    }, "probe");
+    strike("overworld", cx, cz, rival.key.split("/")[1]);
+  }
   go.end();
   watchBuilding(undefined);
-}, { seconds: 640 });
+}, { seconds: 800 });

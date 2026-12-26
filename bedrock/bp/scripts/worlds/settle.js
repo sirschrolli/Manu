@@ -55,7 +55,7 @@ export const settled = (realm, x, z) => {
 // ------------------------------------------------------------------------------------------------------------ Die gerechneten Schollen
 const pieces = new Map(), KEEP = 80;
 /** Die rohe Form einer Scholle, ohne Bauwerke (gerechnet wird sie nur einmal, die letzten achtzig bleiben im Gedächtnis). */
-async function rawOf(realm, sx, sz) {
+export async function rawOf(realm, sx, sz) {
   const key = `${realm.name}/${sx},${sz}`;
   let entry = pieces.get(key);
   if (entry) pieces.delete(key);

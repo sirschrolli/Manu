@@ -3,14 +3,15 @@ import { BlockVolume, EquipmentSlot, ItemStack, world } from "@minecraft/server"
 import { probe } from "./lib/probe.js";
 import { hold, sweep, tally } from "../world/mines.js";
 import { foretell } from "../world/grid.js";
-import { placesNear, SITES } from "../world/places.js";
+import { CELL, placesNear, SITES } from "../world/places.js";
 
 const WOOD = ["rail", "web", "oak_fence", "dark_oak_fence", "oak_planks", "dark_oak_planks", "torch"].map(k => `minecraft:${k}`), MARK = ["kingdomsatwar:mine_mark"];
-/** Zählt in einem Kasten: { Name: Zahl } */
-function* count(d, { x0, z0, x1, z1 }, names, y0 = -64, y1 = 62) {
+/** Zählt in einem Kasten: { Name: Zahl }; `skip`: Kästen, die nicht zählen */
+function* count(d, { x0, z0, x1, z1 }, names, y0 = -64, y1 = 62, skip = []) {
   const sum = {};
   for (let x = x0; x <= x1; x += 16) for (let z = z0; z <= z1; z += 16) {
     for (const at of d.getBlocks(new BlockVolume({ x, y: y0, z }, { x: Math.min(x + 15, x1), y: y1, z: Math.min(z + 15, z1) }), { includeTypes: names }, true).getBlockLocationIterator()) {
+      if (skip.some(b => at.x >= b.x0 && at.x <= b.x1 && at.z >= b.z0 && at.z <= b.z1)) continue;
       const id = d.getBlock(at).typeId.replace(/^\w+:/, "");
       sum[id] = (sum[id] ?? 0) + 1;
     }
@@ -61,7 +62,12 @@ probe("Minen: nichts bleibt", async ({ ok, wait }) => {
       if (found) [dirty.most, dirty.found, dirty.filled] = [Math.max(dirty.most, time.most), dirty.found + found, dirty.filled + filled];
     }
     await wait(40);
-    const after = await run(count(d, box, WOOD, -64, top), wait), things = d.getEntities({ type: "minecraft:item" }).map(e => e.getComponent("minecraft:item").itemStack.typeId.replace("minecraft:", ""));
+    // (was der Weltgenerator von uns hierher gesetzt hat, bleibt: Netze der Brutgrotte, Balken der Gruft)
+    const own = [];
+    for (let cx = Math.floor((x - 224) / CELL); cx <= Math.floor((x + 256) / CELL); cx++) for (let cz = Math.floor((z - 224) / CELL); cz <= Math.floor((z + 256) / CELL); cz++) {
+      for (const layer of ["land", "deep"]) own.push(...[await run(foretell(d, layer, cx, cz), wait)].filter(found => found?.natural).map(found => found.box));
+    }
+    const after = await run(count(d, box, WOOD, -64, top, own), wait), things = d.getEntities({ type: "minecraft:item" }).map(e => e.getComponent("minecraft:item").itemStack.typeId.replace("minecraft:", ""));
     const carts = cartsIn();
     ok(!carts, `${name}: ${carts} Loren mit Truhe`);
     console.warn(`[KAW] MINEN ${name} ${x} ${z}: vorher ${JSON.stringify(before)} und ${cartsBefore} Loren, nachher ${JSON.stringify(after)}; ${clean.n} Chunks ohne ${(clean.ms / Math.max(clean.n, 1)).toFixed(2)} ms, ${dirty.n} mit `

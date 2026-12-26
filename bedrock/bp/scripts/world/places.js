@@ -34,7 +34,7 @@ function leaf(worldName, cx, cz) {
   const key = `kaw:orte/${worldName}/${Math.floor(cx / LEAF)},${Math.floor(cz / LEAF)}`;
   let found = leaves.get(key);
   if (!found) {
-    // seen: je Feld ein Zeichen (0 = noch nie angesehen, 1 = vor Fassung 1.1 erledigt, 2 = erledigt, 3 = wie 1, und auch sein Rand ist geprüft); places: die Bauwerke darin
+    // seen: je Feld ein Zeichen (0 = noch nie angesehen, 1 = von einer früheren Fassung erledigt, 2 = erledigt, 3 = wie 1, und auch sein Rand ist geprüft); places: die Bauwerke darin
     found = read(world, key, undefined) ?? { seen: "0".repeat(LEAF * LEAF), places: {} };
     found.key = key;
     found.x = Math.floor(cx / LEAF) * LEAF * CELL;
@@ -58,9 +58,9 @@ function* leavesOf(worldName) {
 }
 const slot = (cx, cz) => (((cx % LEAF) + LEAF) % LEAF) * LEAF + (((cz % LEAF) + LEAF) % LEAF);
 
-/** Je Feld ein Zeichen: 0 = noch nie angesehen, 1 = vor Fassung 1.1 erledigt (dieses Land kennt die Bauwerke des Weltgenerators nicht), 2 = erledigt */
+/** Je Feld ein Zeichen: 0 = noch nie angesehen, 1 = von einer früheren Fassung erledigt (in diesem Land steht nichts vom Weltgenerator, oder anderes), 2 = erledigt */
 export const isSettled = (worldName, cx, cz) => leaf(worldName, cx, cz).seen[slot(cx, cz)] !== "0";
-/** Hier hat schon eine Fassung vor 1.1 nachgesehen: Das Land stammt von damals – jedenfalls dort, wo damals jemand war */
+/** Hier hat schon eine frühere Fassung nachgesehen: Das Land stammt von damals – jedenfalls dort, wo damals jemand war */
 export const isOldLand = (worldName, cx, cz) => "13".includes(leaf(worldName, cx, cz).seen[slot(cx, cz)]);
 /** Ob der Weltgenerator im neuen Teil so eines Felds ein angeschnittenes Bauwerk hinterlassen hat, ist noch offen (yard.js). `closeRim`: nachgesehen. */
 export const hasOpenRim = (worldName, cx, cz) => leaf(worldName, cx, cz).seen[slot(cx, cz)] === "1";
@@ -71,10 +71,34 @@ export function closeRim(worldName, cx, cz) {
   dirty.add(l);
 }
 
+/** Zählt, wie oft sich geändert hat, was als altes Land gilt (beim Laden der Welt; wer sich Antworten merkt, fragt danach) */
+export let ageing = 0;
+/** Der Weltgenerator setzt ab jetzt anderes als bisher (era.js): Alles schon Erledigte gilt als altes Land, und sein Rand wird noch einmal geprüft. */
+export function reopen(worldName, edition) {
+  ageing++;
+  for (const l of leavesOf(worldName)) {
+    l.seen = l.seen.replace(/[23]/g, "1");
+    // `o`: Was dort noch nicht ganz geladen war, endet vielleicht am neuen Land. `t`: Und auch einem Bauwerk, das schon ganz dastand, kann ein Stück fehlen – Chunks, in denen sich
+    // seit ihrer Entstehung nichts geändert hat, sichert das Spiel oft nicht, sie entstehen dann neu (anchors.js sieht beides nach)
+    for (const [key, entry] of Object.entries(l.places)) {
+      if (entry.s < STANDING) continue;
+      // (wo etwas steht, ist das Land alt, auch wenn der Bauhof über dieses Feld noch nicht nachgedacht hatte)
+      const i = slot(...key.split("/")[0].split(",").map(Number));
+      if (l.seen[i] === "0") l.seen = l.seen.slice(0, i) + "1" + l.seen.slice(i + 1);
+      if (entry.f && entry.f[0] !== "ecken") entry.o = 1;
+      entry.t = 1;
+      entry.e ??= edition;            // (stand schon, als diese Lostabelle galt: Jemand kennt es)
+    }
+    dirty.add(l);
+  }
+  saveAll();
+}
+
 /** Nur für Proben: So sieht ein Feld aus, in dem eine ältere Fassung schon war */
 export function pretend(worldName, cx, cz, state) {
   const l = leaf(worldName, cx, cz), i = slot(cx, cz);
   l.seen = l.seen.slice(0, i) + state + l.seen.slice(i + 1);
+  ageing++;
 }
 export function settle(worldName, cx, cz) {
   const l = leaf(worldName, cx, cz), i = slot(cx, cz);
@@ -333,7 +357,7 @@ export function watch() {
     for (let cx = cellOf(x - 128); cx <= cellOf(x + 128); cx++) {
       for (let cz = cellOf(z - 128); cz <= cellOf(z + 128); cz++) {
         for (const place of cellPlaces(name, cx, cz)) {
-          if (place.entry.f) emit("place_unfinished", { place });      // (anchors.js zieht nach, was beim Eintragen noch nicht geladen war)
+          if (place.entry.f || place.entry.t) emit("place_unfinished", { place });      // (anchors.js zieht nach, was beim Eintragen noch nicht geladen war)
           if (place.entry.s !== STANDING) continue;
           const b = place.box;
           if (Math.max(b.x0 - x, x - b.x1, b.z0 - z, z - b.z1) < 48) populate(place);

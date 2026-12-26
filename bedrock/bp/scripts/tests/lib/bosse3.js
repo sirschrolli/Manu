@@ -8,7 +8,7 @@ import { allBosses, clear, groundY } from "../../boss/core/index.js";
 import { isFirm } from "../../world/ground.js";
 import { watchBuilding } from "../../world/load.js";
 import { CELL, entryAt, isSettled, placesNear, WORLDS } from "../../world/places.js";
-import { nearest, prepareUnique, reserve } from "../../world/plan.js";
+import { nearest, prepareUnique, realize, reserve } from "../../world/plan.js";
 import { steel, trial } from "./boss.js";
 
 /** `list`: { kurzname: { spots, maybe, … } } – Felder wie bei `trial`. */
@@ -49,6 +49,8 @@ export async function journey({ ok, player, wait }, { realm, kind, core, guest, 
   const goal = { x: place.x + 30, y: realm === "overworld" ? 200 : 90, z: place.z + 30 }, here = () => placesNear(id, { x: place.x, z: place.z }, 400, kind)[0];
   if (/overworld|nether|end/.test(realm)) me.teleport(goal, { dimension: world.getDimension(id) });
   else await ask("travel", { player: me, to: id, at: goal });
+  // (was der Weltgenerator setzt, meldet sich, sobald sein Land da ist. Ein wirklicher Spieler lädt es beim Hingehen, ein Probenspieler nicht)
+  if (place.entry.g) await realize(place);
   for (let i = 0; i < 120 && !here(); i++) await wait(20);
   const built = here();
   watchBuilding(undefined);

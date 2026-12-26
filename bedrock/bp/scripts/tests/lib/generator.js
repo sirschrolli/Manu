@@ -89,6 +89,11 @@ export function* compare(dimension, name, origin, q) {
           veins++;
           continue;
         }
+        // (und in kaltem Land schneit es hinein, und das Wasser friert)
+        if ((want.type.id === "minecraft:air" && is.typeId === "minecraft:snow_layer") || (/:(?:flowing_)?water$/.test(want.type.id) && is.typeId === "minecraft:ice")) {
+          trees++;
+          continue;
+        }
         if (want.type.id === "minecraft:air" && SOFT.test(is.typeId)) trees++;
         // wo steht dieser Baum? Der unterste Stamm: was die Vorlage dort und darunter hat
         if (/_log$/.test(is.typeId) && want.type.id !== is.typeId) {

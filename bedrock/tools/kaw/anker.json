@@ -202,5 +202,21 @@
 "error_zone/10": 200,
 "error_zone/11": 201,
 "aqueduct/3": 202,
-"aqueduct/4": 203
+"aqueduct/4": 203,
+"deep_dungeon/3": 204,
+"deep_dungeon/4": 205,
+"deep_dungeon/5": 206,
+"deep_dungeon/6": 207,
+"deep_dungeon/7": 208,
+"labyrinth/3": 209,
+"labyrinth/4": 210,
+"labyrinth/5": 211,
+"labyrinth/6": 212,
+"labyrinth/7": 213,
+"trap_temple/2": 214,
+"trap_temple/3": 215,
+"trap_temple/4": 216,
+"trap_temple/5": 217,
+"trap_temple/6": 218,
+"trap_temple/7": 219
 }

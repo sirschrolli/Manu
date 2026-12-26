@@ -24,6 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
+from . import dichte
 from .common import MOD
 from .mcstructure import Structure, byte
 try:
@@ -38,10 +39,11 @@ SPACING, SEPARATION = 16, 7
 SALT = {"land": 24122026, "deep": 25122026}
 #: Was der Generator nicht kann: am Ufer muss die Seeseite zum Wasser zeigen, Dörfer stellen jedes Haus auf seine eigene Höhe
 BY_SCRIPT = ("village_",)
-#: Anteil der leeren Maschen: So schwer wiegt „nichts“ gegen die Lose der Bauwerke (trifft die Häufigkeiten in siterules.table auf wenige Prozent)
-NOTHING = 1.2
-#: So viel Gewicht hat ein Los; das Spiel nimmt keine beliebig großen Gewichte (529 lehnt es ab, 177 nimmt es), darum steht „nichts“ mehrmals in der Liste
-LOT, HEAVY = 330, 150
+#: So schwer wiegt „nichts“ gegen die Lose der Bauwerke, je Schicht. (Je schwerer, desto feiner lassen sich seltene Arten abstufen – desto mehr Lose braucht aber der
+#: Gezeitenschrein, der auf zwei von drei Stränden steht.) Wie schwer jede Art wiegt, damit sie so oft steht wie in Java, rechnet dichte.py aus.
+NOTHING = {"land": 540, "deep": 540}
+#: Das Spiel nimmt keine beliebig großen Gewichte (529 lehnt es ab, 177 nimmt es): Was schwerer wiegt, steht mehrmals in der Liste
+HEAVY = 177
 #: So viele Säulen rings um ein Bauwerk an Land werden noch geebnet und von Bäumen frei gehalten; größer als so viele Blöcke darf eine Vorlage nicht sein
 RIM, WIDEST = 3, 128
 #: Auf dem Meer: erste Schicht über dem Wasser
@@ -60,6 +62,44 @@ ANCHOR = f"{MOD}:site_anchor"
 MARK = "kaw_site_"
 HUSH = (f"{MOD}:site_hush", ())
 NUMBERS = Path(__file__).with_name("anker.json")
+#: Jede Lostabelle, die je ausgeliefert wurde (tools/ids.py trägt sie beim Festhalten ein): In den Welten der Spieler steht Land, das mit ihr entstand. Ausgabe -> Tabelle
+TABLES = Path(__file__).with_name("lose.json")
+
+
+def _plain(layers: dict) -> dict:
+    return json.loads(json.dumps(layers))
+
+
+def editions(layers: dict) -> tuple[int, dict]:
+    """(Nummer dieser Ausgabe, {frühere Ausgabe: {Schicht: Lose}}). Eine frühere Tabelle steht kurz da: [Nummer des Loses von heute, Gewicht, Spielarten, falls es andere waren];
+    ein Los, das es so nicht mehr gibt, steht ganz da. scripts/world/grid.js rechnet damit nach, was in altem Land steht."""
+    known, now = json.loads(TABLES.read_text(encoding="utf-8")) if TABLES.exists() else {}, _plain(layers)
+    last = max((int(n) for n in known), default=0)
+    edition = last if last and known[str(last)]["layers"] == now else last + 1
+    former = {}
+    for n in sorted(int(n) for n in known if int(n) != edition):
+        former[n] = {}
+        for layer, table in known[str(n)]["layers"].items():
+            rows, order = [], now[layer]["order"]
+            if table["salt"] != now[layer]["salt"]:
+                raise ValueError(f"Das Salz der Schicht {layer} darf sich nie ändern: Sonst stünden am Rand des alten Landes zwei Bauwerke ineinander")
+            for lot in table["order"]:
+                same = next((i for i, o in enumerate(order) if o[0] == lot[0] and o[3:] == lot[3:] and len(o) > 2), None)
+                rows.append(lot if same is None else [same, lot[1]] if order[same][2] == lot[2] else [same, lot[1], lot[2]])
+            former[n][layer] = rows
+    return edition, former
+
+
+def record(bp: Path, version: str) -> str:
+    """Hält die Lostabelle einer ausgelieferten Fassung fest (aus dem fertigen Paket gelesen)."""
+    text = (bp / "scripts/world/generated/puzzle.js").read_text(encoding="utf-8")
+    built = json.loads(text[text.index("{", text.index("PUZZLE")):text.rindex("}") + 1])
+    known = json.loads(TABLES.read_text(encoding="utf-8")) if TABLES.exists() else {}
+    if str(built["edition"]) in known:
+        return f"Lostabelle: Ausgabe {built['edition']} wie bisher"
+    known[str(built["edition"])] = {"seit": version, "layers": built["layers"]}
+    TABLES.write_text(json.dumps(known, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    return f"Lostabelle: Ausgabe {built['edition']} festgehalten"
 
 
 def ground_layer(ground: str) -> int:
@@ -259,18 +299,28 @@ class Puzzle:
         self.tops: dict = {}
 
     def lots(self) -> dict:
-        """{Schicht: {Art: (Lose je Feld, [Biome])}} für alles, was der Generator in der Oberwelt setzt."""
+        """{Schicht: {Art: [Biome]}} für alles, was der Generator in der Oberwelt setzt."""
         from .siterules import DEEP, SHORE
         out: dict = {"land": {}, "deep": {}}
-        for kind, biome, each in self.rules.lots():
+        for kind, biome, _ in self.rules.lots():
             if self.sites[kind]["world"] != "overworld" or kind in SHORE:
                 continue
             if self.sites[kind]["ground"] in ("land", "rock") and kind not in DEEP and any(w in biome for w in WET):
                 continue
-            entry = out["deep" if kind in DEEP else "land"].setdefault(kind, ([], []))
-            entry[0].append(each)
-            entry[1].append(biome)
-        return {layer: {k: (sum(v[0]) / len(v[0]), v[1]) for k, v in sorted(kinds.items())} for layer, kinds in out.items()}
+            out["deep" if kind in DEEP else "land"].setdefault(kind, []).append(biome)
+        return {layer: dict(sorted(kinds.items())) for layer, kinds in out.items()}
+
+    @staticmethod
+    def least():
+        """Untergrenze je Art und Landschaft (je km²): Dörfer stehen nicht seltener als in 1.0.4 (lose.json, Ausgabe 1), alles andere wenigstens so oft wie dichte.LEAST."""
+        old = json.loads(TABLES.read_text(encoding="utf-8"))["1"]["layers"]["land"]["order"]
+        full: dict = {}
+        for lot in old:
+            for biome in lot[3] if len(lot) > 2 else []:
+                full[biome] = full.get(biome, 0) + lot[1]
+        none = sum(lot[1] for lot in old if len(lot) == 2)
+        towns = {(lot[0], biome): lot[1] / (full[biome] + none) / dichte.FIELD for lot in old if lot[0].startswith(BY_SCRIPT) for biome in lot[3]}
+        return lambda kind, biome: towns.get((kind, biome), dichte.LEAST)
 
     def looks(self, kind: str, biomes: list) -> list:
         """[(Spielarten, Biome)] – welche Bauart in welche Landschaft gehört (looks.py: Eis in die Kälte, Sandgrab in die Wüste …)."""
@@ -290,27 +340,30 @@ class Puzzle:
         blocks = np.zeros((1, 2, 1), np.int32)
         blocks[0, 1, 0] = 1
         self._save("leer", Structure(blocks, [("minecraft:air", ()), JIGSAW], None, {(0, 1, 0): jigsaw("minecraft:air")}))
+        density = dichte.Density(self.rules)
         for layer, kinds in lots.items():
             order, names, below = [], [], []
-            for kind, (each, biomes) in kinds.items():
-                weight = max(1, min(177, round(each * LOT)))
+            heavy = density.weights(layer, [(kind, here) for kind, biomes in kinds.items() for _, here in self.looks(kind, biomes)], NOTHING[layer], self.least())
+            for kind, biomes in kinds.items():
                 groups = self.looks(kind, biomes)
                 # (eine Bauart, deren Landschaft diese Art nie besucht, braucht keine Vorlage – Köhler im Kirschhain, Banditen in den Badlands gibt es auch in Java nicht)
                 wanted = {v for variants, _ in groups for v in variants}
                 shapes = None if kind.startswith(BY_SCRIPT) else self._deep(kind, wanted) if layer == "deep" else self._land(kind, wanted)
-                # jede Bauart ist ein eigenes Bauwerk mit demselben Gewicht: Ihre Landschaften schließen sich aus
+                # jede Bauart ist ein eigenes Bauwerk mit eigenem Gewicht: Ihre Landschaften schließen sich aus
                 for i, (variants, here) in enumerate(groups):
-                    name = kind if i == 0 else f"{kind}_{i}"
+                    name, weight = kind if i == 0 else f"{kind}_{i}", heavy.pop(0)
                     for biome in here:
                         tags.setdefault(biome, set()).add(MARK + name)
-                    order.append([kind, weight, list(variants), here, *([self.depths[kind]] if layer == "deep" else [])])
-                    names.append(name)
+                    parts = math.ceil(weight / HEAVY)
+                    for _ in range(parts):
+                        order.append([kind, max(1, round(weight / parts)), list(variants), here, *([self.depths[kind]] if layer == "deep" else [])])
+                        names.append(name)
                     if shapes is None:
                         # nur ein Platzhalter: Das Script rechnet nach, dass hier ein Dorf hingehört, und baut es selbst
                         self._empty(name, MARK + name, below if layer == "land" else None)
                     else:
                         shapes(name, variants)
-            nothing = round((NOTHING if layer == "land" else self._gap(kinds)) * LOT)
+            nothing = NOTHING[layer]
             parts = math.ceil(nothing / HEAVY)
             for i in range(parts):
                 order.append(["nothing", nothing // parts])
@@ -325,13 +378,21 @@ class Puzzle:
                 self.ctx.write("bp", "worldgen/structure_sets/land_below.json", _set("land_below", SALT["land"], [(f"{n}_below", w) for n, w in zip(names, weights)]))
         self._tag(tags)
         self.numbers.save()
-        return {"spacing": SPACING, "separation": SEPARATION, "layers": table, "anchors": self.anchors, "across": self.across, "hush": self.hushed, "top": self.tops}
+        edition, former = editions(table)
+        self._mark(edition)
+        return {"edition": edition, "former": former, "spacing": SPACING, "separation": SEPARATION, "layers": table, "anchors": self.anchors, "across": self.across, "hush": self.hushed, "top": self.tops}
 
-    @staticmethod
-    def _gap(kinds: dict) -> float:
-        """In der Tiefe: so oft leer, wie es die Tabelle der Lose vorsieht (Mittel über alle Arten)."""
-        total = sum(each for each, _ in kinds.values())
-        return total * (1 / min(0.8, 1 - math.exp(-0.6 * total)) - 1)
+    def _mark(self, edition: int) -> None:
+        """Jeder neue Chunk der Oberwelt merkt sich, mit welcher Ausgabe der Lostabelle er entstand: Ein Block Grundgestein in der untersten Lage bekommt einen Zustand, dem man nichts
+        ansieht und der nichts bewirkt, solange dort kein Feuer brennt; sein x ist die Nummer der Ausgabe. (borders.js trägt nur ab, was nachweislich in neuem Land steht.)"""
+        name = f"{MOD}:land_mark"
+        self.ctx.write("bp", "features/land_mark.json", {"format_version": "1.21.40", "minecraft:single_block_feature": {
+            "description": {"identifier": name}, "places_block": {"name": "minecraft:bedrock", "states": {"infiniburn_bit": True}},
+            "enforce_placement_rules": False, "enforce_survivability_rules": False, "may_replace": ["minecraft:bedrock"]}})
+        self.ctx.write("bp", "feature_rules/land_mark_rule.json", {"format_version": "1.21.40", "minecraft:feature_rules": {
+            "description": {"identifier": f"{name}_rule", "places_feature": name},
+            "conditions": {"placement_pass": "final_pass", "minecraft:biome_filter": [{"test": "has_biome_tag", "operator": "==", "value": "overworld"}]},
+            "distribution": {"iterations": 1, "x": edition, "y": -64, "z": 4}}})
 
     def _json(self, name: str, tag: str, files: list, height, projection, adaptation) -> None:
         self.ctx.write("bp", f"worldgen/structures/{name}.json", _structure(name, tag, height, projection, adaptation, max(16, *(self.reach[f] for f in files)), max(self.levels[f] for f in files)))

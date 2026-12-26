@@ -8,8 +8,9 @@
 import { world } from "@minecraft/server";
 import { isNatural, isSoft } from "./ground.js";
 
-/** So viele Stellen je Chunk werden verglichen, wenigstens so viele müssen es sein; so viele Zellen je Kachel werden höchstens angesehen */
-const MARKS = 14, ENOUGH = 4, LOOKS = 240;
+/** So viele Stellen je Chunk werden verglichen, wenigstens so viele müssen es sein; so viele Zellen je Kachel werden höchstens angesehen (genug, dass auch eine Ecke, die nur
+ *  mit ein paar Säulen in einen Chunk ragt, ihre Stellen bekommt) */
+const MARKS = 14, ENOUGH = 4, LOOKS = 1500;
 /** Ab diesem Anteil steht das Bauwerk in einem Chunk (Spieler dürfen schon etwas verändert haben). Wo nur ein Graben oder Keller liegt, zählt die ausgehobene Luft; Wasser
  *  oder eine Höhle können sie verändert haben */
 const STANDS = 0.4, PLAIN = 0.35;
@@ -17,7 +18,8 @@ export const missing = (share, marks) => share < (marks.plain ? PLAIN : STANDS);
 /** Daran erkennt man nichts: Das gibt es auch ohne Bauwerk */
 const DULL = /^minecraft:(?:air|water|lava|structure_void|light_block.*)$|_log$|leaves/;
 
-export function* marksOf(place) {
+/** `under`: nur, was tiefer liegt als diese Lage des Musters; `from`: nur, was wenigstens so hoch liegt */
+export function* marksOf(place, under = Infinity, from = -Infinity) {
   const out = new Map(), dug = new Map(), { spec } = place;
   const note = (into, at, id) => {
     const key = `${at.x >> 4},${at.z >> 4}`, list = into.get(key);
@@ -25,12 +27,13 @@ export function* marksOf(place) {
     else if (list.length < MARKS) list.push([at, id]);
   };
   for (const [i, [a, b, c]] of spec.tiles.entries()) {
-    const tile = world.structureManager.get(`kaw:${spec.name}_${i}`);
+    const tile = b < under && world.structureManager.get(`kaw:${spec.name}_${i}`);
     if (!tile) continue;
     const { x: w, y: h, z: l } = tile.size, all = w * h * l;
     // in großen Schritten kreuz und quer durch die Kachel
     for (let n = 0, cell = 0; n < Math.min(LOOKS, all); n++, cell = (cell + 7919) % all) {
-      const y = cell % h, x = Math.floor(cell / h) % w, z = Math.floor(cell / h / w), id = tile.getBlockPermutation({ x, y, z })?.type.id;
+      if (n % 400 === 399) yield;
+      const y = cell % h, x = Math.floor(cell / h) % w, z = Math.floor(cell / h / w), id = b + y < under && b + y >= from && tile.getBlockPermutation({ x, y, z })?.type.id;
       if (!id) continue;
       if (!DULL.test(id) && !isNatural(id) && !isSoft(id)) note(out, place.at([a + x, b + y, c + z]), id);
       // (was unter dem Boden ausgehoben ist: ein Graben, ein Keller. Erde zählt nicht, gewachsenen Boden lässt der Generator stehen, wie er ist)
@@ -89,8 +92,9 @@ function sortOf(id) {
   if (sort === undefined) sorts.set(id, (sort = HOME.test(id) ? 2 : CRAFTED.test(id) ? 1 : 0));
   return sort;
 }
-/** Hat in einem dieser Kästen ({ x0, y0, z0, x1, y1, z1 }, geladen) schon jemand gebaut? Dort steht im alten Land vielleicht sein Haus oder seine Mine. */
-export function* lived(dimension, boxes) {
+/** Hat in einem dieser Kästen ({ x0, y0, z0, x1, y1, z1 }, geladen) schon jemand gebaut? Dort steht im alten Land vielleicht sein Haus oder seine Mine. `own(x, y, z, Kennung)`:
+ *  Dieser Block gehört zu unserem Bauwerk und verrät nichts. Gibt zurück, was wo stand (für die Fehlersuche), oder undefined. */
+export function* lived(dimension, boxes, own = () => false) {
   const { min, max } = dimension.heightRange;
   let n = 0;
   for (const { x0, y0, z0, x1, y1, z1 } of boxes) {
@@ -100,7 +104,8 @@ export function* lived(dimension, boxes) {
       for (let y = Math.max(min, y0); y <= top; y++) {
         if (++n % 300 === 0) yield;
         const id = dimension.getBlock({ x, y, z })?.typeId, sort = id ? sortOf(id) : 0;
-        if (sort === 2 || (sort && ++few >= SOME)) return id;
+        if (!sort || own(x, y, z, id)) continue;
+        if (sort === 2 || ++few >= SOME) return `${id} ${x},${y},${z}`;
       }
     }
   }

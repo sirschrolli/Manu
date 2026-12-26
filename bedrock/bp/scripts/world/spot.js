@@ -13,6 +13,9 @@ const DEPTH = { coral_palace: [20, 60], sunken_temple: [17, 60], sea_dragon: [7,
   tide_pillars: [18, 60], diving_bell: [24, 80], fisher_isle: [8, 30], drift_raft: [6, 90], kraken_maw: [30, 90], lake_pavilion: [3, 28], island_monastery: [3, 28] };
 /** Nur ganz ebenes Land: hier zählt jede Stufe */
 const FLAT = { labyrinth: 8, realm_castle: 11, sea_dragon: 7, tide_shrine: 3 };
+/** Was in Java seinen Platz im Nether nicht sucht, sondern sich schafft: Eine Hortfeste gräbt sich in den Hang (so viel darf der Höhlenboden darunter auf und ab gehen), Heiligtum und
+ *  Aschenesse ragen auch einmal ins Ufer (so viel der Mitte muss offene Lava sein) */
+const CAVE = 9, ROUGH = { hortfeste: 18 }, OPEN = 0.7, ASHORE = { flame_sanctuary: 0.5, ash_forge: 0.55 };
 
 /** Rechteck, das eine Spielart am Boden bedeckt. (`span` und `whole` stehen schon in der Tabelle: Dafür müssen nicht alle ihre Bauteile ausgepackt werden, core/packed.js.) */
 export function span(spec) {
@@ -198,7 +201,7 @@ function* air({ size, relief, x, z }) {
 
 /** Lavameer der Unterwelt: die Oberfläche muss offen sein – wo Brücken bis in den Fels reichen (tools/kaw/pflege_esse.py), nur in der Mitte (`info.core`: wie weit).
  *  `info.lift`: So hoch über dem Boden des Musters liegt sein eigener Lavasee. */
-function* lava({ spec, size: whole, dimension, x, z, must }) {
+function* lava({ kind, spec, size: whole, dimension, x, z, must }) {
   const { core, lift = 0 } = spec.info ?? {}, size = core ? [-core, -core, core, core] : whole;
   let good = 0, n = 0;
   for (let i = 0; i < 4; i++) {
@@ -214,7 +217,7 @@ function* lava({ spec, size: whole, dimension, x, z, must }) {
       } catch { /* nicht geladen */ }
     }
   }
-  if (good < n * (must ? 0.35 : 0.7)) return undefined;
+  if (good < n * (must ? 0.35 : ASHORE[kind] ?? OPEN)) return undefined;
   return { y: LAVA + 1 - lift, cost: n - good + Math.max(0, spec.box[4] - 40) / 10 };
 }
 
@@ -231,7 +234,7 @@ export function caveFloor(dimension, x, z, high, low = 32) {
   return undefined;
 }
 
-function* cave({ spec, size, dimension, relief, x, z, must }) {
+function* cave({ kind, spec, size, dimension, relief, x, z, must }) {
   try {
     const middle = caveFloor(dimension, x, z, 100);
     if (!middle || middle.y < 32) return undefined;
@@ -241,7 +244,7 @@ function* cave({ spec, size, dimension, relief, x, z, must }) {
     relief.from = middle.y + 7;
     relief.columns.clear();
     const s = yield* relief.scan(x + size[0], z + size[1], x + size[2], z + size[3], 6);
-    if (!s.n || s.none > s.n || s.spread > (must ? 24 : 9)) return undefined;
+    if (!s.n || s.none > s.n || s.spread > (must ? 24 : ROUGH[kind] ?? CAVE)) return undefined;
     return { y: s.middle + 1, cost: s.spread + Math.max(0, tall - middle.free) + (s.middle <= LAVA ? 20 : 0) };
   } catch {
     return undefined;

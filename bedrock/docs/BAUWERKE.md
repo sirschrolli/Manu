@@ -6,11 +6,11 @@ Script (der **Bauhof**).
 
 | Schritt | Wo | Was |
 |---|---|---|
-| Aufzeichnen | `gametest/BedrockStructures.java` (Java) | erzeugt jede Art in zwei bis sechs Spielarten und schreibt Blöcke, Wesen, Schilder, Bücher und Anker nach `bedrock/export/bauwerke.tar.xz`; Gewächse und Felsen nach `gewaechse.tar.xz` |
+| Aufzeichnen | `gametest/BedrockStructures.java` (Java) | erzeugt jede Art in zwei bis acht Spielarten und schreibt Blöcke, Wesen, Schilder, Bücher und Anker nach `bedrock/export/bauwerke.tar.xz`; Gewächse und Felsen nach `gewaechse.tar.xz` |
 | Umwandeln | `tools/kaw/structures.py`, `siterules.py` | Kacheln `bp/structures/kaw/…`, dazu `world/generated/sites.js` (was jede Spielart enthält) und `rules.js` (wo was steht, aus den Regeln der Java-Mod) |
 | Weltgenerator | `tools/kaw/puzzle.py`, `looks.py` | ganze Vorlagen `bp/structures/kaw/gen/…` und die Dateien in `bp/worldgen/`, dazu `world/generated/puzzle.js` |
 | Eintragen, Vorhersagen | `bp/scripts/world/anchors.js`, `grid.js`, `climate.js`, für alte Welten `torn.js`, `patch.js` | der Anker im Bauwerk meldet sich; wo eins steht, rechnet das Script aus dem Weltsamen |
-| Bauhof | `bp/scripts/world/yard.js`, `unique.js`, `spot.js`, `build.js` | Dörfer, Burgen, Buchten, Einmaliges, Nether, End: Platz suchen, ebnen, bauen, eintragen |
+| Bauhof | `bp/scripts/world/yard.js`, `unique.js`, `spot.js`, `build.js`, `cellars.js` | Dörfer, Burgen, Buchten, Einmaliges, Nether, End: Platz suchen, ebnen, bauen, eintragen |
 | Suchen | `bp/scripts/world/search.js` (Einstieg für alle: `plan.js`) | das nächste Bauwerk einer Art, für Karten und Aufträge |
 | Eigene Welten | `bp/scripts/worlds/`, `tools/kaw/worlds.py` | Land, Tore, Ankunft, Erze, Bauwerke dort |
 
@@ -22,7 +22,21 @@ die Gewächse. Vorschaubilder ohne Spiel: `python3 bedrock/tools/bauwerk_schau.p
 Bedrock erzeugt eigene „Jigsaw“-Bauwerke ohne Experiment. Vorteil: Sie entstehen in den Fäden des Weltgenerators, ohne dass ein Script dafür Land vorausladen
 muss – genau das hat früher Server und Spieler aufgehalten. `puzzle.py` schreibt dafür je Art eine Vorlage pro Spielart, ein Bauwerk und ein Los in einem
 gemeinsamen Satz: Raster 16 Chunks (ein Feld des Verzeichnisses, 256 Blöcke), je Feld höchstens eins an der Oberfläche und eins in der Tiefe. So stehen nie
-zwei ineinander. Wie oft was kommt, folgt den Rastern der Java-Mod (`siterules.py`), welche Bauart in welche Landschaft gehört, sagt `looks.py`.
+zwei ineinander. Welche Bauart in welche Landschaft gehört, sagt `looks.py`; wie oft was kommt, der nächste Abschnitt.
+
+**Wie oft etwas steht: wie in der Java-Mod wirklich.** Deren Raster sagen das nicht, denn viele Bauwerke scheitern dort am Gelände. Gezählt hat es `SpacingGameTests`
+(`-Dkingdomsatwar.spacing=500`: je Startwert und Welt 256 km²); die Zusammenfassung steht in `tools/kaw/dichte.json`, das Modell in `dichte.py`:
+
+1. Die Summe je Welt und Schicht ist die von Java (Oberwelt 4,3 Bauwerke des Generators je km² oben und 6,8 tief im Fels, Nether 7,7, Ende 3,7, Feenreich 13,9, Abgrund 11,9 …).
+2. Jede Art steht so oft wie dort, aber wenigstens einmal je zehn Quadratkilometer ihrer Landschaften. Gemischte Sätze (`wonders_*`) teilen sich nach ihren Gewichten.
+3. Dörfer stehen nicht seltener als in 1.0.4. Mehr als ein Bauwerk passt nicht in ein Feld: Wo Java öfter etwas setzt (Gezeitenschreine am Strand, Seelenpferche im Seelenmoor), bleibt es dabei.
+
+Daraus rechnet `weights` die Gewichte der Lose, für Nether, Ende und eigene Welten `solve` Wahrscheinlichkeit und Gewichte je Landschaft; dort zählt mit, wie oft eine Art Platz findet
+(`FITS`, gemessen mit `TESTS=dichte_bauhof` und `TESTS=dichte_welten`). In den eigenen Welten gelten die Anteile der Landschaften an unserem Gelände (`OURS`), und es bleibt je Feld bei
+einem Versuch, wo der genügt: Findet der erste Zug keinen Platz, scheitert der zweite meist am selben Hindernis, und die Zahlen gerieten durcheinander. Gemessen je km² (Java in Klammern):
+Nether 7,6 (7,7), Ende 3,6 (3,7), Feenreich 14,0 (13,8), Schattenwelt 11,5 (11,3), Abgrund 12,0 (11,9), Urmeer 10,5 (10,1), Leere 4,2 (5,2: Java hat dort Sternennetze dichter, als Felder da
+sind). Für die Oberwelt braucht es keinen Server mehr: `TESTS=dichte SAMEN=…` schreibt die Landschaft jedes Felds ins
+Protokoll, damit lässt sich jede Lostabelle nachzählen.
 
 Was man wissen muss (alles gemessen auf 1.26.71):
 
@@ -32,7 +46,10 @@ Was man wissen muss (alles gemessen auf 1.26.71):
 - `beard_box` ebnet das Land rings um den Kasten, nach der untersten Lage der Vorlage. Darum ist ein Bauwerk zweigeteilt: Alles ab der Bodenlage liegt im Satz
   `land`, was darunter ist, im Satz `land_below` mit demselben Salz, denselben Gewichten und derselben Reihenfolge – beide würfeln dasselbe.
 - Nach dem Biom fragt das Spiel in der Höhe, in der der Drehpunkt (`mitte`) sitzt. Beim Keller liegt er darum dicht unter der Oberfläche (`puzzle.py`: `_hinge`). Bis 1.0.4 saß er ganz
-  unten: Lag dort eine Üppige oder eine Tropfsteinhöhle, blieb der Keller weg. Das traf vor allem den Tiefen Kerker (3 von 15). Probe: `TESTS=keller`.
+  unten: Lag dort eine Üppige oder eine Tropfsteinhöhle, blieb der Keller weg. Das traf vor allem den Tiefen Kerker (3 von 15). Und weil der Satz danach weiterwürfelte, steckt dort manchmal
+  der Keller eines anderen Bauwerks (eine Gruft ohne Kapelle). `cellars.js` merkt es (`hollowed`, `entry.u`), findet das Fremde (`grid.js`: `runnersUp`), schließt es mit Fels und gräbt den
+  richtigen Keller nach – nur, wenn dort niemand gebaut hat oder gewesen sein kann. Proben: `TESTS=keller`; `TESTS=kellerlos`; mit zwei echten Kerkern aus 1.0.4 `VORHER=… AKTE=1.0.4
+  SAMEN=4711 TESTS=kelleralt` (`tools/strecke/nachlass/kellerwelt.js`).
 - Wo das Land abfällt oder Wasser steht, endet die Platte als senkrechte Kante, fünf Blöcke dick. `slopes.js` sieht nach, sobald ein Bauwerk eingetroffen ist (`entry.b`),
   und schüttet dort einen Hang an: mit dem Boden, der am Rand der Platte üblich ist, mal breiter, mal schmaler, Bäume bleiben stehen. Auf ebenem Land geschieht nichts.
   Gräben und Gruben gehören zum Grundriss (`sites.js`: `rows`) und bleiben.
@@ -83,9 +100,18 @@ const best = await work(plot(dimension, "realm_castle", { x, z, variant, far: 12
 Bekommt `plot` die Kästen der Nachbarn (`taken`), hält es wenigstens 8 Blöcke Abstand und, wo es geht, 48. Ein Grenzturm entsteht so dicht neben etwas anderem gar nicht.
 `TESTS=abstand` misst die Abstände, `TESTS=kathedrale` die Vorhersage im Tiefen Dunkel.
 
-**Welten von früher.** Land, das vor dieser Fassung entstand, hat keine Bauwerke des Generators. Felder, in denen 1.0.x schon nachgesehen hat, tragen im
-Verzeichnis eine 1 (`isOldLand`), dort sagt `grid.js` nichts voraus. Weist eine Karte in Land, das es schon gab, ohne dass ein Feld eingetragen war, sieht der
-Bauhof vorher nach dem Anker und baut es sonst selbst.
+**Welten von früher.** Land aus Fassungen bis 1.0.3 hat keine Bauwerke des Generators, Land aus 1.0.4 und 1.0.5 die einer anderen Lostabelle (beide derselben). Jede ausgelieferte Tabelle steht in
+`tools/kaw/lose.json` (`tools/ids.py … --festhalten` trägt sie ein) und bleibt im Paket: `PUZZLE.edition` zählt sie, `PUZZLE.former` sind die früheren. Beim ersten Start mit einer neuen
+Tabelle gelten alle schon erledigten Felder als alt (`era.js`, `reopen`). Sie tragen im Verzeichnis eine 1 (`isOldLand`), dort sagt `foretell` nichts voraus; was in ihnen und zwei Felder
+ringsum stehen kann, nach der neuen und nach den früheren Tabellen, sagt `tales`. Weist eine Karte in Land, das es schon gab, ohne dass ein Feld eingetragen war, sieht der Bauhof vorher
+nach dem Anker und baut es sonst selbst.
+
+Stößt neues Land an welches aus einer früheren Tabelle, kann auf demselben Fleck zweierlei stehen: Der Chunk, in dem ein Feld sein Bauwerk hat, ist immer derselbe, was darin steht, nicht.
+`borders.js` entscheidet, bevor jemand hinkommt: Was in altem Land steht, bleibt immer und wird ergänzt. Das andere wird abgetragen (`remains.js`), aber nur in Chunks, die diese Fassung
+erzeugt hat – der Weltgenerator dreht in jedem einen Block Grundgestein um (`isFresh`) –, und nur, wenn noch nie jemand näher als 160 Blöcke war (`remember` schreibt sich auf, welchen
+noch offenen Feldern jemand nahe kam). Sonst bleiben beide, und jedes wird nur dort ergänzt, wo das andere nicht steht. Stand das frühere schon im Verzeichnis, kennt es jemand: Dann wird
+es auch später noch wieder ganz, sobald alle 80 Blöcke weit weg sind und sich in dem anderen niemand eingerichtet hat. Dasselbe gilt, wenn in altem Land etwas steht, das der Bauhof
+gebaut hat, und das neue dort hineinmüsste: Es bliebe für immer halb. Ist ein Feld einmal erledigt, kostet es beim nächsten Besuch nichts mehr (`closed`). Probe: `VORHER=… AKTE=1.0.4 TESTS=grenze` mit `tools/strecke/streifen.js`; `TESTS=reste` trägt je Untergrund ein ganzes Bauwerk ab.
 
 Am Rand des alten Landes schneidet der Generator durch: Schon erzeugte Chunks fasst er nicht mehr an, dort fehlt einem Bauwerk ein Stück. In solchen Welten
 (`era.js`: `hasOldLand`) vergleicht `anchors.js` darum jeden Chunk eines neuen Bauwerks mit seinen Kacheln (`torn.js`: `marksOf`, `stands`). Was fehlt, steht in
@@ -94,7 +120,8 @@ alten Land, meldet er sich nie: Dann sucht der Bauhof an der vorhergesagten Stel
 Proben: `VORHER=… AKTE=1.0.3 TESTS=angeschnitten`, und in einer neuen Welt `TESTS=bewohnt`.
 
 Altes Land hat keinen glatten Rand. War ein Chunk früher nur Sekunden geladen und änderte sich nichts darin, behielt Bedrock ihn oft nicht: Er entsteht neu, nach den heutigen Regeln
-(gemessen mit `tests/lang/netheralt.js`: 31 von 64 nach fünfzehn Sekunden). Einem Bauwerk können darum auch Chunks mittendrin fehlen. Und gerade der alte Chunk kann der sein, in dem
+(gemessen mit `tests/lang/netheralt.js`: 31 von 64 nach fünfzehn Sekunden). Einem Bauwerk können darum auch Chunks mittendrin fehlen, nach einem Wechsel der Lostabelle selbst einem,
+das schon ganz dastand (`anchors.js`: `prove`). Und gerade der alte Chunk kann der sein, in dem
 jemand gebaut hat. Vor dem Nachbauen sucht `lived` (`torn.js`) dort nach Truhen, Betten, Werkbänken, Türen, Fackeln, Brettern … Findet es etwas, bleibt das Bauwerk angeschnitten.
 
 ## Der Bauhof
@@ -247,12 +274,14 @@ Seit dem 23. Dezember 2026 gibt es Welten mit diesem Addon. Darum bleibt ab jetz
 
 - **Die Nummern der Spielarten**: Ein Ort merkt sich nur Art und Nummer (`entry.v`). Neue Spielarten kommen ans Ende, keine fällt weg, keine tauscht den Platz
   (so kamen am 24.12.2026 die Dörfer mit Außenhöfen dazu, `hof_…`: `Source.names` in `tools/kaw/structures.py` reiht sie hinter alle anderen).
-- **Alles, woraus der Weltgenerator würfelt**: Raster, Salz, Gewichte, Reihenfolge und Biome der Lose (`tools/kaw/puzzle.py`, `siterules.py`, `looks.py`). Ändert sich
-  etwas daran, steht in schon erzeugtem Land anderes, als `grid.js` vorhersagt. Und die Nummern der Anker (`tools/kaw/anker.json`).
+- **Raster und Salz des Weltgenerators** (`tools/kaw/puzzle.py`): Sie sagen, in welchem Chunk eines Felds sein Bauwerk steht. Änderten sie sich, stünden am Rand des alten Landes zwei
+  Bauwerke ineinander. Und die Nummern der Anker (`tools/kaw/anker.json`).
+- **Jede ausgelieferte Lostabelle** (`tools/kaw/lose.json`). Gewichte, Reihenfolge und Spielarten dürfen sich ändern, aber nur, wenn die alte Tabelle im Paket bleibt (siehe „Welten von
+  früher“). Das merkt der Bau von selbst: Weicht die Tabelle von der letzten festgehaltenen ab, bekommt sie die nächste Nummer.
 - **Die Landformeln** in `worlds/*.js` (Rauschen, Höhen, Gegenden): Eine Änderung gäbe Kanten zwischen altem und neuem Land.
-- **Die Namen der Schlüssel**: `kaw:orte/<welt>/…` (Orte; je Feld ein Zeichen: 0 unbekannt, 1 vor Fassung 1.1 erledigt, 2 erledigt,
-  3 wie 1 und auch sein Rand ist geprüft), `kaw:boden/<welt>/…`
-  (fertiges Land, je Scholle eine Ziffer), `kaw:tore`, `kaw:spiegel`, `kaw:zeitalter` (gibt es Land von früher?).
+- **Die Namen der Schlüssel**: `kaw:orte/<welt>/…` (Orte; je Feld ein Zeichen: 0 unbekannt, 1 von einer früheren Fassung erledigt, 2 erledigt,
+  3 wie 1 und auch sein Rand ist geprüft), `kaw:boden/<welt>/…` (fertiges Land, je Scholle eine Ziffer), `kaw:tore`, `kaw:spiegel`, `kaw:zeitalter` (gibt es Land von früher, und
+  nach welchen Lostabellen?), `kaw:grenzen` (was an dessen Rand entschieden ist), `kaw:endstaedte`.
 
 ## Was Minecraft selbst gebaut hat
 
@@ -389,8 +418,8 @@ Grund, Anker und Blöcke wie oben beschrieben. „Blöcke der Mod“ findet `pla
 |---|---|---|---|---|---|---|
 | `alchemist_tower` | Alchemistenturm | land | 3 |  |  | witch |
 | `apiary` | Imkerei | land | 3 |  |  | bee |
-| `aqueduct` | Wasserstollen der Alten | rock | 3 |  |  |  |
-| `bandit_camp` | Räuberlager | land | 3 |  |  | villager |
+| `aqueduct` | Wasserstollen der Alten | rock | 5 |  |  |  |
+| `bandit_camp` | Räuberlager | land | 12 |  |  | villager |
 | `barrow` | Hünengrab | land | 3 |  |  |  |
 | `basilisk_well` | Basiliskenbrunnen | land | 3 |  |  | stone_statue, basilisk |
 | `brood_grotto` | Brutgrotte | rock | 3 |  |  | brood_mother |
@@ -403,15 +432,15 @@ Grund, Anker und Blöcke wie oben beschrieben. „Blöcke der Mod“ findet `pla
 | `crypt` | Gruft der Vergessenen | rock | 3 |  |  | crypt_king |
 | `crystal_grotto` | Kristallgrotte | rock | 3 |  |  | zombie, bat |
 | `cyclops_isle` | Zyklopeninsel | water | 3 |  |  | sheep, cyclops |
-| `deep_dungeon` | Tiefer Kerker | land | 3 |  |  | cave_troll |
-| `dig_site` | Ausgrabung | land | 3 |  |  | archaeologist |
+| `deep_dungeon` | Tiefer Kerker | land | 8 |  |  | cave_troll |
+| `dig_site` | Ausgrabung | land | 9 |  |  | archaeologist |
 | `dune_ruin` | Dünenruine | land | 8 |  |  |  |
 | `dungeon` | Dungeoneingang | land | 16 |  | dungeon_gate | dungeon_master |
 | `dwarf_hall` | Zwergenhalle | rock | 3 |  |  | rune_warden |
 | `earth_dragon_lair` | Terragons Felsschlucht | land, einmalig (900–2500 Blöcke vom Ursprung) | 1 |  | dragon_lair_core |  |
 | `earth_mage_tower` | Magierturm der Erde | land | 2 |  | magic_table | earth_mage |
 | `ember_gate` | Glutpforte | land | 3 |  |  |  |
-| `error_zone` | Fehlerzone | land | 3 |  | error_core |  |
+| `error_zone` | Fehlerzone | land | 12 |  | error_core |  |
 | `expedition` | Basislager der Expedition | land | 3 |  |  |  |
 | `fallen_star` | Sternensturz | land | 4 |  |  |  |
 | `fire_dragon_lair` | Pyrrhons Vulkankrater | land, einmalig (1200–2800 Blöcke vom Ursprung) | 1 |  | dragon_lair_core |  |
@@ -424,7 +453,7 @@ Grund, Anker und Blöcke wie oben beschrieben. „Blöcke der Mod“ findet `pla
 | `hunting_lodge` | Jagdhütte | land | 3 |  |  |  |
 | `ice_dragon_lair` | Glaciaras Gletscherkessel | land, einmalig (1000–2600 Blöcke vom Ursprung) | 1 |  | dragon_lair_core |  |
 | `ice_mage_tower` | Magierturm des Eises | land | 2 |  | magic_table | ice_mage |
-| `labyrinth` | Labyrinth | land | 3 |  |  | minotaur |
+| `labyrinth` | Labyrinth | land | 8 |  |  | minotaur |
 | `lightning_dragon_lair` | Voltarions Sturmgipfel | land, einmalig (1100–2700 Blöcke vom Ursprung) | 1 |  | dragon_lair_core |  |
 | `lightning_mage_tower` | Magierturm des Blitzes | land | 2 |  | magic_table | lightning_mage |
 | `mirror` | Alter Spiegel | land | 3 |  | ancient_mirror |  |
@@ -444,7 +473,7 @@ Grund, Anker und Blöcke wie oben beschrieben. „Blöcke der Mod“ findet `pla
 | `sunken_atoll` | Versunkenes Atoll | water, einmalig (450–1300 Blöcke vom Ursprung) | 1 |  | atoll_core |  |
 | `sunken_temple` | Versunkener Tempel | seabed | 3 |  | tide_gate |  |
 | `tide_shrine` | Gezeitenschrein | land | 3 |  |  |  |
-| `trap_temple` | Fallentempel | land | 2 |  | pendulum, symbol_stone, temple_door, golden_idol |  |
+| `trap_temple` | Fallentempel | land | 8 |  | pendulum, symbol_stone, temple_door, golden_idol |  |
 | `treasure_isle` | Schatzinsel | water | 3 |  |  | drowned |
 | `trial_arena` | Arena der Prüfungen | rock | 3 |  | arena_seal |  |
 | `troll_den` | Trollhöhle | rock | 3 |  |  | troll_father |

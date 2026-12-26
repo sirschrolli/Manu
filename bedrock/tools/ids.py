@@ -4,7 +4,7 @@
 Steht in einer Welt ein Block, liegt ein Gegenstand in einer Truhe oder lebt ein Wesen, dessen Kennung es in einer neuen Fassung nicht mehr gibt, ist es dort
 unwiederbringlich fort. Darum hält jede ausgelieferte Fassung hier fest, was es gab (tools/kaw/ids.json), und tools/check.py vergleicht jeden späteren Bau damit.
 
-    python3 tools/ids.py ORDNER --festhalten 1.0.0      nach dem Ausliefern einer Fassung: alles Neue aufnehmen
+    python3 tools/ids.py ORDNER --festhalten 1.0.0      nach dem Ausliefern einer Fassung: alles Neue aufnehmen (auch die Lostabelle der Bauwerke, tools/kaw/lose.json)
     python3 tools/ids.py ORDNER                          nur vergleichen
 """
 import argparse
@@ -84,6 +84,8 @@ def main():
             sys.exit("erst beheben, dann festhalten")
         found = collect(bp)
         STORE.write_text(json.dumps({"version": a.festhalten, **found}, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
+        from kaw import puzzle
+        print(puzzle.record(bp, a.festhalten))
         print(f"{a.festhalten}: {len(found['items'])} Gegenstände, {len(found['blocks'])} Blöcke, {len(found['entities'])} Wesen, {len(found['dimensions'])} Welten")
     sys.exit(1 if lost else 0)
 

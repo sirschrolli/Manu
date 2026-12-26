@@ -81,6 +81,8 @@ const underWater = block => block && (isWater(block.typeId) || block.isWaterlogg
 
 /** Meeresspiegel der Oberwelt: Dort liegt fast alles Wasser, dort wird zuerst nachgesehen. */
 const SEA = 62;
+/** Unsichtbar und nirgends Boden: der Platzhalter über offener Erde (tools/kaw/puzzle.py) und im Ende der Merkstein ganz unten in jedem Chunk (cities.js), auch über der Leere */
+const HUSH = "kingdomsatwar:site_hush";
 /** Der Boden einer Säule: { y, id, water } – `water`: wie viele Blöcke Wasser darüber stehen; undefined, wo nichts ist oder nichts geladen. */
 export function groundAt(dimension, x, z, from) {
   try {
@@ -88,7 +90,7 @@ export function groundAt(dimension, x, z, from) {
     for (let i = 0; block && i < 120; i++) {
       const id = block.typeId;
       // (Eis auf dem Meer ist kein Land, und auf Muscheln oder Tang steht kein Haus: Sonst schüttete `level` Senken damit zu)
-      if (!isWater(id) && !isSoft(id) && !isOpen(id) && !(id === "minecraft:ice" && underWater(block.below()))) return { y: block.y, id, water: depthAt(dimension, x, block.y, z) };
+      if (id !== HUSH && !isWater(id) && !isSoft(id) && !isOpen(id) && !(id === "minecraft:ice" && underWater(block.below()))) return { y: block.y, id, water: depthAt(dimension, x, block.y, z) };
       block = block.below();
     }
   } catch {

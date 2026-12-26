@@ -5,7 +5,7 @@ import { allBosses, arenaWorld, bossIn, endArena, fightAt, groundY, summonBoss }
 import { phaseOf, rouseLair } from "../../boss/welten/lairs.js";
 import { ask } from "../../core/bus.js";
 import { placesNear, WORLDS } from "../../world/places.js";
-import { nearest, prepareUnique } from "../../world/plan.js";
+import { nearest, prepareUnique, realize } from "../../world/plan.js";
 
 /** Lässt ihn `seconds` lang frei kämpfen und schreibt auf, was er tat. `walk`: der Spieler läuft hin und her. */
 export async function brawl({ ok, wait }, boss, me, act, body, { seconds = 20, home = boss.home, walk = true, least = 3 } = {}) {
@@ -77,6 +77,8 @@ async function journey({ ok, player, wait }, { realm, kind, core }) {
   const goal = { x: place.x + 30, y: realm === "overworld" ? 200 : 90, z: place.z + 30 }, here = () => placesNear(id, { x: place.x, z: place.z }, 400, kind)[0];
   if (/overworld|nether|end/.test(realm)) me.teleport(goal, { dimension: world.getDimension(id) });
   else await ask("travel", { player: me, to: id, at: goal });
+  // (was der Weltgenerator setzt, meldet sich, sobald sein Land da ist. Ein wirklicher Spieler lädt es beim Hingehen, ein Probenspieler nicht)
+  if (place.entry.g) await realize(place);
   for (let i = 0; i < 120 && !(here()?.entry.s >= 2); i++) await wait(20);
   const built = here(), box = built?.box;
   if (!ok(built?.entry.s >= 2, `${kind}: steht nach zwei Minuten nicht (${JSON.stringify(place.entry)})`)) return undefined;

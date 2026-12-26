@@ -99,7 +99,8 @@ probe("Vorkommen", async ({ ok, player, wait }) => {
       nowhere.push(kind);
       continue;
     }
-    const start = Date.now(), place = await nearest(kind, world.getDimension(id), { x: 0, y: 64, z: 0 });
+    // (manche Landschaft liegt weit draußen, und der erste Fleck davon kann schon vergeben sein: dann weiter, als ein Auftrag je suchte)
+    const start = Date.now(), from = { x: 0, y: 64, z: 0 }, place = (await nearest(kind, world.getDimension(id), from)) ?? (await nearest(kind, world.getDimension(id), from, { reach: 8192 }));
     if (place) places.push([kind, far(place), Date.now() - start]);
     else nowhere.push(kind);
   }

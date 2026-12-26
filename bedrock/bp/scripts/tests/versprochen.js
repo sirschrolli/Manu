@@ -9,9 +9,11 @@ import { nearest } from "../world/plan.js";
 probe("Versprochen und vom Generator gesetzt", async ({ ok, equal, player, wait }) => {
   const dimension = world.getDimension("overworld"), { me } = await player({ mode: "Creative" }), steps = [], go = awake(me);
   watchBuilding(text => steps.push(text));
-  for (const [kind, x, z] of [["graveyard", -9000, 3000], ["crypt", 9000, -7000]]) {
-    const place = await nearest(kind, dimension, { x, y: 64, z }, { within: 0 });
-    if (!ok(place?.entry.g, `${kind}: vorhergesagt`)) continue;
+  // (was in der Nähe keins vom Generator hat, baut der Bauhof selbst: Dann das nächste der Liste)
+  for (const [kinds, x, z] of [[["dungeon", "castle_ruin", "nature_mage_tower", "barrow"], -9000, 3000], [["crypt"], 9000, -7000]]) {
+    let place, kind;
+    for (kind of kinds) if ((place = await nearest(kind, dimension, { x, y: 64, z }, { within: 0 }))?.entry.g) break;
+    if (!ok(place?.entry.g, `${kinds}: vorhergesagt`)) continue;
     // erst weit weg (der Bauhof denkt über das Feld nach), dann Schritt für Schritt näher, zuletzt mitten hinein
     for (const far of [420, 260, 120, 70, 35, 12]) {
       await go({ x: place.x + far, y: 220, z: place.z });

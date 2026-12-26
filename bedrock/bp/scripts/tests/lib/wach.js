@@ -19,7 +19,15 @@ export function awake(me, chunks = 4) {
       drop();
       await system.waitTicks(20);
     }
-    await manager.createTickingArea(next, area);
+    // (wird ein Chunk im selben Augenblick entladen und wieder verlangt, kommt er auf 1.26.71 nie an: Dann noch einmal, ein Stück später)
+    for (let attempt = 0; ; attempt++) {
+      let there = false;
+      manager.createTickingArea(next, area).then(() => (there = true), () => {});
+      for (let i = 0; i < 400 && !there; i++) await system.waitTicks(1);
+      if (there || attempt === 3) break;
+      if (manager.hasTickingArea(next)) manager.removeTickingArea(next);
+      await system.waitTicks(40);
+    }
     if (before && manager.hasTickingArea(before)) manager.removeTickingArea(before);
     id = next;
     await system.waitTicks(4);

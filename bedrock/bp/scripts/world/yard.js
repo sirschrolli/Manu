@@ -13,14 +13,17 @@ import { everyone } from "../core/everyone.js";
 import { every, report } from "../core/time.js";
 import { grounds, landscape, raise, RIM, variants, work } from "./build.js";
 import { register } from "./anchors.js";
-import { among, awaited, biomeOf, briskly, closest, eagerly, landAt, SEAS } from "./climate.js";
+import { decided, levelOf, pending, twin } from "./borders.js";
+import { dig } from "./cellars.js";
+import { among, awaited, biomeOf, briskly, closest, eagerly, SEAS } from "./climate.js";
 import { hasOldLand } from "./era.js";
 import { PUZZLE } from "./generated/puzzle.js";
 import { RULES } from "./generated/rules.js";
 import { SITES } from "./generated/sites.js";
-import { builtUp, comingIn, foretell, layerOf, looks } from "./grid.js";
+import { builtUp, comingIn, foretell, layerOf, looks, tales } from "./grid.js";
 import { Relief } from "./ground.js";
 import { NotNow, trace, withLoaded } from "./load.js";
+import { swept } from "./mines.js";
 import { hurrying } from "./pace.js";
 import { patch } from "./patch.js";
 import { plot, ROOMY } from "./plot.js";
@@ -28,9 +31,10 @@ import { BUILDING, CELL, cellPlaces, closeRim, enter, entryAt, forward, hasOpenR
 import { calm, strain, stutter } from "./pulse.js";
 import { Dice } from "./random.js";
 import { drowned, ownerAt, plots, seatIn } from "./realms.js";
+import { belongs } from "./remains.js";
 import { hollow, PRIVATE, unique } from "./search.js";
 import { findSpot, reach, SEAWARD, shapes, span } from "./spot.js";
-import { glimpse, lived, marksOf } from "./torn.js";
+import { glimpse, lived, marksOf, missing, stands } from "./torn.js";
 import { findUnique, reserve } from "./unique.js";
 import { makeWay } from "./vanilla.js";
 import { standing, tidy } from "./cities.js";
@@ -46,7 +50,7 @@ const BEHIND = 48, LONG = 2400;
 const PROMISED = 400, LAIR = 520;
 /** So viele Sekunden voraus zählt, wohin jemand unterwegs ist; schneller als PACE (Blöcke je Sekunde) heißt „unterwegs“ */
 const AHEAD = 8, PACE = 3;
-/** So weit hält sich eine Art von ihresgleichen fern (Java: fast die halbe Breite ihres Rasters) */
+/** So weit hält sich eine Art höchstens von ihresgleichen fern (Java: fast die halbe Breite ihres Rasters); was oft vorkommt, weniger (RULES.apart) */
 const SAME = 800;
 /** Um den Einstiegspunkt der Welt bleibt es ruhig */
 const CALM = 180;
@@ -79,6 +83,19 @@ function* settleOn(dimension, cx, cz, kind, variant, { x, z }, far, except) {
 export const shifted = (dimension, cx, cz, kind, variant, wish, except) => settleOn(dimension, cx, cz, kind, variant, wish, 112, except);
 /** Steiler oder nasser baut niemand, der nicht muss */
 const fit = (at, most) => at && at.wet <= 0.2 && at.cost - at.crowded <= most;
+/** So eben muss das Land um eine Burg sein: Dann steht wie in Java in vier von zehn Feldern der Reiche eine (gemessen: tests/lang/dichte.js). In einer Welt aus einer früheren Fassung
+ *  bleibt es beim alten Maß: Dort kennt vielleicht schon jemand ein Reich, von der Landkarte oder aus einem Krieg, dessen Burg sonst nie entstünde. */
+const LEVEL = 14, FORMERLY = 30;
+/** Wo die Burg dieses kleineren Reichs hinkommt; undefined: im Meer oder an einer Steilwand – dann gibt es dieses Reich nicht, und sein Land fällt an die Nachbarn. */
+export function* estate(dimension, seat) {
+  const at = yield* settleOn(dimension, cell(seat.x), cell(seat.z), "realm_castle", seat.variant, seat, 144);
+  if (fit(at, hasOldLand() ? FORMERLY : LEVEL)) {
+    plots.set(seat.id, { x: at.x, z: at.z });
+    return at;
+  }
+  drowned.add(seat.id);
+  return undefined;
+}
 
 /** Was schon vorgemerkt ist: von einer Karte, einem Auftrag, der Geschichte – auch aus älteren Fassungen */
 function* pledged(dimension, name, cx, cz) {
@@ -86,7 +103,7 @@ function* pledged(dimension, name, cx, cz) {
   for (const place of cellPlaces(name, cx, cz)) {
     const { k, v, p: [x, y, z], s, g, m } = place.entry, more = { kinds: [k], v, x, z, extra: place.key.split("/")[1] ?? "", promised: true, place };
     // (am Rand des alten Landes fehlt ihm ein Stück: Das kommt nach, sobald niemand hinsieht)
-    if (s >= STANDING && place.entry.c?.length) out.push({ ...job(name, cx, cz, { kinds: [k], v, x, z, slack: 0 }), box: place.box, mend: place });
+    if (s >= STANDING && (place.entry.c?.length || place.entry.u)) out.push({ ...job(name, cx, cz, { kinds: [k], v, x, z, slack: 0 }), box: place.box, mend: place });
     if (s >= STANDING || !SITES[k]) continue;
     // (hat der Server mitten im Bauen aufgehört, geht es genau dort weiter)
     if (s === BUILDING) Object.assign(more, { slack: 0, again: { variant: v ?? 0, x, y, z, spread: 0 } });
@@ -134,14 +151,15 @@ function watchtower(name, cx, cz) {
 }
 
 /** Steht im Feld schon, was der Generator dort setzt? (Ein anderes Bauwerk derselben Art, das eine ältere Fassung gebaut hat, zählt nicht.) */
-const present = ({ kind, x, z }, cx, cz) => [...cellPlaces("overworld", cx, cz)].find(place => place.kind === kind && (!place.standing || Math.hypot(place.x - x, place.z - z) < 12));
+const present = ({ kind, variant, x, z }, cx, cz) => [...cellPlaces("overworld", cx, cz)].find(place => place.kind === kind
+  && (!place.standing || ((place.entry.v ?? 0) === variant && Math.hypot(place.x - x, place.z - z) < 12)));
 /** In einer Welt mit altem Land wartet jedes vorhergesagte Bauwerk, bis sich sein Anker meldet: Liegt der im alten Land, kommt er nie (`look` sieht dann nach). */
 const watchFor = (told, cx, cz) => ({ ...job("overworld", cx, cz, { kinds: [told.kind], v: told.variant, x: told.x, z: told.z }), box: told.box, told, seen: new Set() });
 function* witnesses(dimension, cx, cz) {
   const out = [];
+  // (neben Land aus einer früheren Fassung kann es zweierlei sein: Beides wird gesucht)
   for (const layer of ["land", "deep"]) {
-    const told = yield* foretell(dimension, layer, cx, cz, { old: true });
-    if (told?.natural && !present(told, cx, cz)?.standing) out.push(watchFor(told, cx, cz));
+    for (const told of yield* tales(dimension, layer, cx, cz)) if (told.natural && !present(told, cx, cz)?.standing) out.push(watchFor(told, cx, cz));
   }
   return out;
 }
@@ -157,17 +175,13 @@ export function* chores(name, cx, cz) {
     const { biomes } = RULES.worlds[name], x = cx * CELL + dice.range(72, CELL - 73), z = cz * CELL + dice.range(72, CELL - 73), luck = dice.next();
     if (out.length || entryAt(name, cx, cz) || hollow(name, cx, cz)) return out;
     const lots = biomes[yield* biomeOf(dimension, x, z)];
-    const kinds = lots && luck < lots[0] ? dice.order(lots[1]).filter(kind => !crowded(name, kind, { x, z }, SAME)).slice(0, 3) : [];
+    const kinds = lots && luck < lots[0] ? dice.order(lots[1]).filter(kind => !crowded(name, kind, { x, z }, RULES.apart[kind] ?? SAME)).slice(0, 3) : [];
     return kinds.length ? [job(name, cx, cz, { kinds, x, z })] : [];
   }
   const seat = seatIn(cx, cz), castle = seat && !placesNear(dimension, seat, 700, "realm_castle", true).some(place => place.entry.r === seat.id);
   if (castle) {
-    const at = yield* settleOn(dimension, cx, cz, "realm_castle", seat.variant, seat, 144);
-    // (im Meer oder an einer Steilwand: Dieses Reich gibt es nicht)
-    if (fit(at, 30)) {
-      plots.set(seat.id, { x: at.x, z: at.z });
-      out.push(job(name, cx, cz, { kinds: ["realm_castle"], v: seat.variant, x: at.x, z: at.z, must: 1, slack: 8, more: { r: seat.id }, seat }));
-    } else drowned.add(seat.id);
+    const at = yield* estate(dimension, seat);
+    if (at) out.push(job(name, cx, cz, { kinds: ["realm_castle"], v: seat.variant, x: at.x, z: at.z, must: 1, slack: 8, more: { r: seat.id }, seat }));
   }
   const told = yield* foretell(dimension, "land", cx, cz);
   if (hasOldLand()) out.push(...yield* witnesses(dimension, cx, cz));
@@ -192,6 +206,8 @@ async function ponder(name, cx, cz) {
   if (fields.has(key) || pondering.has(key)) return;
   pondering.add(key);
   try {
+    // (am Rand älteren Landes steht vielleicht zweierlei: Erst wird entschieden, was bleibt)
+    if (name === "overworld") await decided(world.getDimension(WORLDS[name]), cx, cz);
     const jobs = await work(chores(name, cx, cz), "Vorhaben");
     if (!jobs) return;                                              // (steht schon im Protokoll)
     if (jobs.length) trace("Feld", key, jobs.map(j => `${j.kinds.join("/")}${j.promised ? " (versprochen)" : ""}`).join(", "));
@@ -298,8 +314,9 @@ async function verify(plan) {
   }
   if (now()?.standing) return now();
   // Vielleicht liegt nur der Anker im alten Land, und ringsum steht ein Stück davon: Dann wird es ergänzt, nicht neu gebaut
-  const dimension = world.getDimension(WORLDS[name]), told = hasOldLand() && (await work(foretell(dimension, layerOf(k), plan.cx, plan.cz), "Vorhersage"));
-  if (told?.kind === k) {
+  const dimension = world.getDimension(WORLDS[name]), all = hasOldLand() ? await work(tales(dimension, layerOf(k), plan.cx, plan.cz), "Vorhersage") : [];
+  const told = all.find(t => t.natural && t.kind === k && (v === undefined || t.variant === v));
+  if (told) {
     const witness = watchFor(told, plan.cx, plan.cz);
     await withLoaded(dimension, told.box, async () => {
       for (let i = 0; i < 8 && !(await observe(witness)); i++) await system.waitTicks(4);
@@ -314,18 +331,11 @@ async function verify(plan) {
 }
 
 // ------------------------------------------------------------------------------------------------ Am Rand des alten Landes
-/** Ungefähr in welcher Höhe der Generator ein Bauwerk ansetzte, und wie weit darunter und darüber man es suchen muss (auf altem Land zählen auch Baumkronen) */
-function* levelOf(dimension, { kind, y, start: [x, z] }) {
-  const { ground } = SITES[kind];
-  if (y !== undefined) return [y + 1 - Math.min(...variants(kind).map(v => v.box[1])), [-4, 4]];
-  if (ground === "water") return [63, [-2, 2]];
-  if (ground === "seabed") return [63, [-56, 1]];
-  return [((yield* landAt(dimension, x, z))?.y ?? 70) + (ground === "rock" ? -30 : 1), [-32, 8]];
-}
 /** Der Anker kam nicht, obwohl sein Chunk da ist: Dann liegt der im alten Land. Steht ringsum trotzdem ein Stück des Bauwerks, kommt es ins Verzeichnis; was fehlt,
  *  merkt sich dann `dress` (anchors.js). Lädt nichts. Wahr, wenn alles geklärt ist. */
 async function observe(plan) {
   const { told, name, cx, cz, seen } = plan, { kind, variant, q, x, z } = told, dimension = world.getDimension(WORLDS[name]);
+  if (pending(cx, cz)) return false;
   if (present(told, cx, cz)?.standing) return true;
   const anchor = Object.values(PUZZLE.anchors).find(a => a[0] === kind && a[1] === variant), [dx, dz] = spin(anchor[2], anchor[4], q);
   if (!dimension.getBlock({ x: x + dx, y: 64, z: z + dz })) return false;
@@ -335,32 +345,48 @@ async function observe(plan) {
     const [y, range] = await work(levelOf(dimension, told), "Spuren"), shape = new Place(name, `${cx},${cz}`, { k: kind, v: variant, p: [x, y, z], q, s: STANDING });
     Object.assign(plan, { shape, range, marks: await work(marksOf(shape), "Spuren") });
   }
+  // (steht auf demselben Fleck schon etwas anderes, zählen nur die Chunks, in denen es fehlt: Zwei Labyrinthe gleichen sich in vielen Mauern)
+  const other = twin(plan.shape);
+  if (other) {
+    if (plan.other?.id !== other.id) plan.other = { id: other.id, marks: await work(marksOf(other), "Spuren") };
+    for (const [key, list] of plan.other.marks) if (!missing(stands(dimension, list) ?? 0, list)) seen.add(key);
+  }
   const lift = await work(glimpse(plan.shape, plan.marks, seen, plan.range), "Spuren");
-  if (lift === undefined) return seen.size >= plan.marks.size;
+  if (lift === undefined) return [...plan.marks.keys()].every(key => seen.has(key));
   if (!present(told, cx, cz)?.standing) register(name, { kind, variant, q, cx, cz, origin: { x, y: plan.shape.y + lift, z } });
   return true;
 }
 /** So weit neben dem Bauwerk ebnet und rodet `patch` noch (in der Tiefe setzt es nur Kacheln) */
 const BESIDE = 9;
-/** Baut nach, was einem Bauwerk am Rand des alten Landes fehlt. Aber nie über etwas, das dort schon jemand gebaut hat: Dann bleibt es angeschnitten. */
+/** Baut nach, was einem Bauwerk am Rand des alten Landes fehlt. Aber nie über etwas, das dort schon jemand gebaut hat, und nicht in Chunks, in denen schon ein anderes Bauwerk
+ *  steht: Dort bleibt es angeschnitten. */
 async function repair({ mend: place }) {
-  const { entry, dimension, box: own } = place, gone = new Set(entry.c), deep = place.kind in RULES.depths, parts = [], reach = [];
-  for (const key of gone) {
+  if (place.entry.u && !place.entry.c?.length) return dig(place);
+  if (!place.entry.c?.length) return place;                                // (inzwischen hat dort jemand gebaut: `claim`)
+  const { entry, dimension, box: own } = place, deep = place.kind in RULES.depths, by = deep ? 1 : BESIDE;
+  const part = key => {
     const [cx, cz] = key.split(",").map(Number);
-    parts.push({ x0: Math.max(own.x0, cx * 16), z0: Math.max(own.z0, cz * 16), x1: Math.min(own.x1, cx * 16 + 15), z1: Math.min(own.z1, cz * 16 + 15) });
-    const by = deep ? 1 : BESIDE;
-    reach.push({ x0: Math.max(own.x0 - by, cx * 16), z0: Math.max(own.z0 - by, cz * 16), x1: Math.min(own.x1 + by, cx * 16 + 15), z1: Math.min(own.z1 + by, cz * 16 + 15), y0: own.y0 - 2, y1: own.y1 + by });
-  }
-  const all = { x0: Math.min(...parts.map(b => b.x0)), z0: Math.min(...parts.map(b => b.z0)), x1: Math.max(...parts.map(b => b.x1)), z1: Math.max(...parts.map(b => b.z1)) };
-  const others = placesNear(dimension, { x: all.x0, z: all.z0 }, 320, undefined, true).filter(p => p.id !== place.id && p.kind in RULES.depths === deep && parts.some(b => meets(b, p.box)));
+    return { x0: Math.max(own.x0, cx * 16), z0: Math.max(own.z0, cz * 16), x1: Math.min(own.x1, cx * 16 + 15), z1: Math.min(own.z1, cz * 16 + 15) };
+  };
+  const wide = key => {
+    const [cx, cz] = key.split(",").map(Number);
+    return { x0: Math.max(own.x0 - by, cx * 16), z0: Math.max(own.z0 - by, cz * 16), x1: Math.min(own.x1 + by, cx * 16 + 15), z1: Math.min(own.z1 + by, cz * 16 + 15), y0: own.y0 - 2, y1: own.y1 + by };
+  };
+  const whole = keys => keys.map(part).reduce((a, b) => ({ x0: Math.min(a.x0, b.x0), z0: Math.min(a.z0, b.z0), x1: Math.max(a.x1, b.x1), z1: Math.max(a.z1, b.z1) }));
+  const middle = { x: (own.x0 + own.x1) / 2, z: (own.z0 + own.z1) / 2 }, others = placesNear(dimension, middle, 320, undefined, true).filter(p => p.id !== place.id && p.kind in RULES.depths === deep && meets(own, p.box)), second = twin(place);
+  // (was fest gebaut ist, hält seinen ganzen Kasten frei; das andere auf demselben Fleck nur die Chunks, in denen es wirklich steht)
+  const free = entry.c.filter(key => !others.some(p => p.id !== second?.id && meets(part(key), p.box)));
   let touched;
-  if (!others.length) await withLoaded(dimension, grow(all, RIM), async () => {
+  if (free.length) await withLoaded(dimension, grow(whole(free), RIM), async () => {
+    const theirs = second && (await work(marksOf(second), "Spuren")), gone = new Set(free.filter(key => !theirs?.has(key) || missing(stands(dimension, theirs.get(key)) ?? 0, theirs.get(key))));
+    if (!gone.size) return;
+    await swept(dimension, [...gone]);
     // (hat dort inzwischen jemand gebaut, bleibt sein Haus stehen – und das Bauwerk, wie es ist)
-    const sign = await work(lived(dimension, reach), "Nachsehen");
+    const sign = await work(lived(dimension, [...gone].map(wide), belongs(place)), "Nachsehen");
     if (sign) return void trace("hier war schon jemand", place.kind, sign);
     const relief = new Relief(dimension);
     let built = 0, n = 0;
-    for (const b of deep ? [] : parts) {
+    for (const b of deep ? [] : [...gone].map(part)) {
       const seen = await work(relief.scan(b.x0, b.z0, b.x1, b.z1, 3), "Nachsehen");
       built += seen.built * seen.n;
       n += seen.n;
@@ -452,7 +478,7 @@ function look() {
     }
     // Versprochenes (auch in Feldern, die sonst erledigt sind, und wenn das Versprechen erst kam, als über das Feld schon nachgedacht war)
     for (const place of placesNear(player.dimension, player.location, LAIR + 80, undefined, true)) {
-      if (place.standing && !place.entry.c?.length) continue;
+      if (place.standing && !place.entry.c?.length && !place.entry.u) continue;
       const [cx, cz] = place.key.split("/")[0].split(",").map(Number), key = keyOf(name, cx, cz);
       if (key !== busy?.key && fields.has(key) && !fields.get(key).jobs.some(j => (j.place ?? j.mend)?.id === place.id)) fields.delete(key);
       if (!fields.has(key)) add(key, name, cx, cz, away(within(cx, cz), x, z) / 4);
@@ -464,7 +490,7 @@ function look() {
   for (const [key, field] of fields) for (const plan of [...field.jobs]) if (plan.promised && plan !== busy?.plan && placeById(plan.place.id)?.standing) finish(key, plan);
   for (const [key, field] of fields) {
     for (const plan of field.jobs) {
-      if (!plan.told || plan.looking || !players.some(p => worldOf(p.dimension) === field.name && away(plan.box, p.location.x, p.location.z) < 96)) continue;
+      if (!plan.told || plan.looking || !players.some(p => worldOf(p.dimension) === field.name && away(plan.box, p.location.x, p.location.z) < NEAR)) continue;
       plan.looking = true;
       observe(plan).then(done => done && finish(key, plan)).catch(error => report("Rand des alten Landes", error)).finally(() => (plan.looking = false));
     }
@@ -516,7 +542,7 @@ function hire() {
   let best, low = Infinity, key;
   for (const [k, field] of fields) {
     for (const plan of field.jobs) {
-      if (plan.told || (plan.later ?? 0) > now) continue;
+      if (plan.told || (plan.later ?? 0) > now || (plan.mend && pending(plan.cx, plan.cz))) continue;
       const d = urgency(plan, players);
       if (d < low) [best, low, key] = [plan, d, k];
     }
@@ -564,6 +590,7 @@ function claim({ block, player }) {
       if (plan.promised || plan.told || plan === busy?.plan || away(plan.box, block.x, block.z) >= 6) continue;
       if (plan.mend) {
         delete plan.mend.entry.c;
+        delete plan.mend.entry.u;
         plan.mend.save();
       }
       finish(key, plan);
@@ -601,6 +628,8 @@ async function fetch(dimension, cx, cz, { kind, box }) {
   }
   return there();
 }
+/** Nur für Proben: ergänzt sofort, was einem Bauwerk am Rand des alten Landes fehlt */
+export const mendNow = place => repair({ mend: place });
 /** Baut etwas Vorgemerktes sofort und gibt den fertigen Ort zurück – auch wenn es ein Feld weiter ziehen musste. */
 export async function realize(place) {
   let now = place;
