@@ -5,7 +5,7 @@ import { alive } from "../core/combat.js";
 import { gameTime } from "../core/clock.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { dim } from "../core/dark.js";
-import { cleanse, clear, effectId } from "../core/effects.js";
+import { cleanse, clear, refuse } from "../core/effects.js";
 import { struck } from "../core/ray.js";
 import { actionbar, t } from "../core/text.js";
 import { unseen } from "../core/unseen.js";
@@ -103,12 +103,11 @@ const bossNear = player => near(player.dimension, player.location, 48, 32, e => 
  * Was gar nicht erst ankommt. Helm der Lauscher: die Dunkelheit aus der Tiefe (Tiefenhüter, Kreischer), die der Bosse bleibt. Heiligenschein des Schöpfers:
  * weder Blindheit noch Dunkelheit.
  */
-world.beforeEvents.effectAdd.subscribe(guard("Blindheit abhalten", event => {
-  const id = effectId(event.effectType), dark = id === "darkness";
-  if (!dark && id !== "blindness" || !isPlayer(event.entity)) return;
-  const { head } = worn(event.entity);
-  if (head === "creator_halo" || dark && head === "listener_helmet" && !bossNear(event.entity)) event.cancel = true;
-}));
+refuse(["blindness", "darkness"], (entity, id) => {
+  if (!isPlayer(entity)) return false;
+  const { head } = worn(entity);
+  return head === "creator_halo" || id === "darkness" && head === "listener_helmet" && !bossNear(entity);
+});
 /** Ein leiser Ruf, der jedes Wesen im Umkreis von sechzehn Blöcken zeigt – auch durch Wände. */
 export function listen(player) {
   const { dimension } = player, at = { ...player.location };

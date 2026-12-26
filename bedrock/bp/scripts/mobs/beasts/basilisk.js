@@ -7,7 +7,8 @@ import { dist, dot, norm, sub } from "../../core/vec.js";
 import { beast } from "../fight.js";
 import { players, sees, valid } from "../foes.js";
 import { own, sparks } from "../fx.js";
-import { blocking } from "../shield.js";
+import { wear } from "../../gear/lib.js";
+import { blocking, carries } from "../shield.js";
 import { gaze, petrified, rubble } from "../stone.js";
 import { middle } from "../strike.js";
 
@@ -57,7 +58,11 @@ const stare = {
         f.n += mirror(victim) ? 2 : 1;
         const shield = { x: head.x - to.x / flat * 0.7, y: head.y - 0.35, z: head.z - to.z / flat * 0.7 };
         if (t % 2 === 0) beam(dimension, eyes, shield, GAZE), beam(dimension, shield, eyes, GLINT);
-        if (!before || Math.floor(before / 10) !== Math.floor(f.n / 10)) dimension.playSound("item.shield.block", victim.location, { volume: 0.7, pitch: 1.4 });
+        if (!before || Math.floor(before / 10) !== Math.floor(f.n / 10)) {
+          dimension.playSound("item.shield.block", victim.location, { volume: 0.7, pitch: 1.4 });
+          // Sein Blick nagt am Schild; der Spiegelschild trägt keinen Kratzer davon
+          if (!mirror(victim)) wear(victim, 1, carries(victim, "Offhand") ? "Offhand" : "Mainhand");
+        }
         if (f.n < MIRROR) continue;
         f.b = t + STONE;
         pose(mob, "spread", false);

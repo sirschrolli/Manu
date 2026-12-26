@@ -206,7 +206,7 @@ class Mind:
             c["minecraft:despawn"] = {"despawn_from_distance": {}}
         elif self.boss or self.v["category"] == "MISC" or self.isa("SoldierEntity"):
             c["minecraft:persistent"] = {}
-        if self.isa("PathfinderMob") and not self.boss and "Enemy" not in self.v.get("interfaces", []):
+        if self.isa("PathfinderMob") and not self.boss and "Enemy" not in self.v.get("interfaces", []) and not self.never("canBeLeashed"):
             c["minecraft:leashable"] = {}
 
     def moving(self):

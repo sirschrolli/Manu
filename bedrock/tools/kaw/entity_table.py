@@ -188,7 +188,9 @@ TABLE = {
                         "poses": {**WALKER, "folded": "", "rebel": "", "yielded": "", "blessing": ""}, "skip": HUMANOID_SKIP},
     "skeleton": {**chosen(pick(60, 20, 20)), "poses": {**WALKER, "holding_bow": f"{TARGET}"}, "skip": HUMANOID_SKIP},
     "stray": {"poses": {**WALKER, "holding_bow": f"{TARGET}"}, "skip": HUMANOID_SKIP},
-    "bogged": {"poses": {**WALKER, "holding_bow": f"{TARGET}"}, "skip": HUMANOID_SKIP},
+    # Die Pilze lassen sich abscheren
+    "bogged": {"poses": {**WALKER, "holding_bow": f"{TARGET}"}, "skip": HUMANOID_SKIP,
+               "parts": when("!query.is_sheared", "mushrooms", "red_mushroom_1", "red_mushroom_2", "brown_mushroom_1", "brown_mushroom_2", "shelf_fungus")},
     "parched": {"poses": {**WALKER, "holding_bow": f"{TARGET}"}, "skip": HUMANOID_SKIP},
     "wither_skeleton": {**chosen(f"variable.look = {SOUL} ? 1 : 0;"), "poses": {**WALKER, "holding_bow": ""}, "skip": HUMANOID_SKIP},
     "creeper": {**chosen(case((DEEP, 3), (SNOWY, 2), (DRY, 1), (f"{JUNGLE} || {WET}", 4), 0)),

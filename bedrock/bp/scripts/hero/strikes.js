@@ -1,12 +1,11 @@
 // Wie hart ein Treffer ist, und was er bewirkt (HeroSkills der Java-Mod). Reihenfolge wie dort: Vollstrecker, Drachentöter, Berserker, Arkane
 // Klinge (nur Hiebe) – dann Lage, Flammenklinge und Blutspur zusammen (Hiebe, Pfeile, Zauber) – Kleinode – zuletzt der Wuchtschlag. Die festen
 // Werte (Stärke, Legende, Zauberkraft …) sind da schon eingerechnet (powers.js über core/stats.js).
-import { world } from "@minecraft/server";
 import { armorLets, armorPoints } from "../core/armor.js";
 import { on } from "../core/bus.js";
 import { alive, heal, health } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
-import { clear, effectId, level as effectLevel, ward } from "../core/effects.js";
+import { clear, level as effectLevel, refuse, ward } from "../core/effects.js";
 import { addMana, mana, manaShare, maxMana, setMana } from "../core/mana.js";
 import { soon } from "../core/time.js";
 import { CROWN, LEVEL, PER } from "../data/hero.js";
@@ -203,6 +202,4 @@ on("enemy_killed", ({ player, entity, weapon }) => {
 const resists = (entity, id) => isPlayer(entity) && has(entity, "poison_ward") && ["poison", "fatal_poison", "wither", "hunger", "bleeding"].includes(id)
   && Math.random() < PER.POISON_WARD_CHANCE * rank(entity, "poison_ward");
 ward(resists);
-world.beforeEvents.effectAdd.subscribe(event => {
-  if (resists(event.entity, effectId(event.effectType))) event.cancel = true;
-});
+refuse(["poison", "fatal_poison", "wither", "hunger"], resists);

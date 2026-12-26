@@ -101,14 +101,15 @@ function cross(at) {
 world.afterEvents.playerInteractWithBlock.subscribe(guard("Ruinentruhe", ({ block }) => {
   if (block.isValid && block.typeId === "minecraft:chest" && block.dimension.id === "kingdomsatwar:fae_realm") cross(block.location);
 }));
-/** Die Chunks ringsum (sieben weit wie in Java), die nächsten zuerst: Jedes Mal sieht es sich zwei davon an – so findet es die nächste Truhe, ohne je zu bremsen. */
+/** Die Chunks ringsum (sieben weit wie in Java), die nächsten zuerst: Jedes Mal sieht es sich fünf davon an – so findet es die nächste Truhe, ohne je zu bremsen, und weiß nach
+ *  vierzehn Sekunden, wenn keine da ist. */
 const RINGS = Array.from({ length: 225 }, (_, i) => [i % 15 - 7, Math.floor(i / 15) - 7]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
 /** Eine Ruinentruhe steht zwischen Mondsteinziegeln (die eines Spielers meist nicht). */
 const MOONSTONE = { includeTypes: ["bricks", "brick_slab", "brick_stairs"].map(part => `kingdomsatwar:moonstone_${part}`) };
 const box = (at, wide, low, high, more = 0) => new BlockVolume({ x: at.x - wide, y: at.y - low, z: at.z - wide }, { x: at.x + wide + more, y: at.y + high, z: at.z + wide + more });
 function ruin(mob, state) {
   const { dimension, location: at } = mob, y = Math.floor(at.y);
-  for (let n = 0; n < 2; n++) {
+  for (let n = 0; n < 5; n++) {
     const [dx, dz] = RINGS[state.ring++] ?? [];
     if (dx === undefined) return undefined;
     try {

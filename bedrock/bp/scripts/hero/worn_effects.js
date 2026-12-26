@@ -3,7 +3,7 @@
 import { system, world } from "@minecraft/server";
 import { alive, heal, health, hurt } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
-import { apply, effectId, fromBoss } from "../core/effects.js";
+import { apply, refuse } from "../core/effects.js";
 import { everyone } from "../core/everyone.js";
 import { stat } from "../core/stats.js";
 import { actionbar, t } from "../core/text.js";
@@ -142,10 +142,7 @@ world.afterEvents.entityLoad.subscribe(({ entity }) => {
 // ------------------------------------------------------------------------------------------------ Was nicht wirkt
 /** Skarabäus: keine Blindheit;  Weberin: kein Gift;  Myzel: keine Übelkeit – es sei denn, ein Boss hat es gewirkt. */
 const PROOF = { blindness: "scarab_amulet", poison: "weaver_ring", fatal_poison: "weaver_ring", nausea: "mycel_amulet" };
-world.beforeEvents.effectAdd.subscribe(event => {
-  const piece = PROOF[effectId(event.effectType)];
-  if (piece && !fromBoss() && isPlayer(event.entity) && wears(event.entity, piece)) event.cancel = true;
-});
+refuse(Object.keys(PROOF), (entity, id, boss) => !boss && isPlayer(entity) && wears(entity, PROOF[id]));
 
 // ------------------------------------------------------------------------------------------------ Zeit
 /** Spieler -> höchster Punkt, seit er den Boden verließ (nur mit dem Meteorring) */

@@ -1,5 +1,5 @@
 // Schilde: Wer einen hebt (duckt sich mit Schild in der Hand), kann ihn für eine Weile verlieren.
-const carries = (player, slot) => /shield$/.test(player.getComponent("minecraft:equippable")?.getEquipment(slot)?.typeId ?? "");
+export const carries = (player, slot) => /shield$/.test(player.getComponent("minecraft:equippable")?.getEquipment(slot)?.typeId ?? "");
 export const hasShield = victim => victim.typeId === "minecraft:player" && (carries(victim, "Offhand") || carries(victim, "Mainhand"));
 export const blocking = victim => hasShield(victim) && victim.isSneaking && victim.getItemCooldown("shield") <= 0;
 

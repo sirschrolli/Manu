@@ -2,7 +2,7 @@
 // der Mod kannten weder Pfeilhagel noch gesparte Pfeile, Segensglück kam im Dungeon nie an –, dazu jeder Wert des Zubehörs und jede Lage einmal gemessen.
 import { BlockPermutation, EquipmentSlot, ItemStack, world } from "@minecraft/server";
 import { heal } from "../core/combat.js";
-import { apply, asBoss, give, level as effectLevel, luck } from "../core/effects.js";
+import { apply, asBoss, give, level as effectLevel, luck, wording } from "../core/effects.js";
 import { arrive, setStats, stat, strip } from "../core/stats.js";
 import { enchant } from "../craft/enchant.js";
 import { ACCESSORIES } from "../data/accessories.js";
@@ -141,8 +141,20 @@ probe("Gegenprobe Held: Schutz und Leben", async ({ ok, equal, player, dimension
   const plain = !!me.getEffect("poison");
   apply(me, "poison", 100, 1);                    // (das Spiel nennt die Stufe im Namen der Wirkung: „Poison II“)
   const strong = !!me.getEffect("poison");
+  // Auf einem deutschen Gerät hieße der Zustand vielleicht „Vergiftung“: Dann ist er gleich darauf wieder fort
+  const english = wording.id;
+  await wait(2);
+  wording.id = () => "vergiftung";
+  apply(me, "poison", 100);
+  await wait(2);
+  const foreign = !!me.getEffect("poison");
   asBoss(() => apply(me, "poison", 100));
-  equal([plain, strong, !!me.getEffect("poison")], [false, false, true], "Ring der Weberin: Nur ein Boss kann ihn vergiften");
+  await wait(2);
+  const mighty = !!me.getEffect("poison");
+  me.removeEffect("poison");
+  wording.id = english;
+  asBoss(() => apply(me, "poison", 100));
+  equal([plain, strong, foreign, mighty, !!me.getEffect("poison")], [false, false, false, true, true], "Ring der Weberin: Nur ein Boss kann ihn vergiften");
   me.removeEffect("poison");
   don(me);
   teach(me, { immortal: 1 });

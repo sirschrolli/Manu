@@ -17,6 +17,7 @@ const ID = "kingdomsatwar:mire_shambler", MUDDY = /mud|dirt|grass|peat|clay|moss
 const sink = (mob, on) => {
   pose(mob, "sunk", on);
   pace(mob, "Versunken", on ? 0 : 1);
+  mob.triggerEvent(on ? "kaw:sink" : "kaw:rise");                 // (versunken lässt er sich nicht schieben)
 };
 const soft = mob => {
   const { x, y, z } = mob.location;
@@ -59,7 +60,7 @@ const arts = {
 };
 beast(ID, {
   sure: true, arts,
-  start: f => void (hasPose(f.mob, "sunk") && pace(f.mob, "Versunken", 0)),
+  start: f => sink(f.mob, hasPose(f.mob, "sunk")),
   think(f, foe) {
     const { mob } = f;
     if (due(f, "nass", 20) && (mob.isInWater || raining(mob))) heal(mob, 1);

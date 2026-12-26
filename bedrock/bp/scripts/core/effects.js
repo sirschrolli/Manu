@@ -70,6 +70,30 @@ export function asBoss(fn) {
   }
 }
 
+// ------------------------------------------------------------------------------------------- Zustände abhalten
+/** Vorher nennt das Spiel einen Zustand nur beim angezeigten Namen, samt Stufe: „Fatal Poison“, „Poison II“ (gemessen auf 1.26.71). Daraus wird hier die Kennung. */
+export const wording = { id: shown => shown.replace("minecraft:", "").replace(/ [IVXLC]+$/, "").toLowerCase().replaceAll(" ", "_") };
+const refusals = [], seen = new Map();
+let seenAt = -1;
+/**
+ * `refuse(["poison"], (wesen, id, vomBoss) => …)`: Gibt es wahr zurück, bekommt es diesen Zustand nicht. Auf einem Gerät mit anderer Sprache kann der angezeigte Name ein anderer
+ * sein; was wir daran nicht erkennen, nimmt der nächste Augenblick wieder fort.
+ */
+export const refuse = (ids, fn) => void refusals.push({ ids: new Set(ids), fn });
+const refused = (entity, id, boss) => refusals.some(({ ids, fn }) => ids.has(id) && fn(entity, id, boss));
+world.beforeEvents.effectAdd.subscribe(guard("Zustände abhalten", event => {
+  const now = system.currentTick, { entity } = event, id = wording.id(event.effectType), boss = fromBoss();
+  if (now !== seenAt) seen.clear(), (seenAt = now);
+  seen.set(`${entity.id}|${id}`, boss);
+  if (boss) seen.set(entity.id, true);
+  if (refused(entity, id, boss)) event.cancel = true;
+}));
+world.afterEvents.effectAdd.subscribe(guard("Zustände abhalten", ({ entity, effect }) => {
+  if (!effect?.isValid || !entity.isValid) return;                 // (schon wieder vorbei)
+  const id = effect.typeId.replace("minecraft:", "");
+  if (!seen.has(`${entity.id}|${id}`) && refused(entity, id, seen.get(entity.id) ?? false)) entity.removeEffect(id);
+}));
+
 /** Leidet dieses Wesen gerade unter irgendetwas Schädlichem (von Minecraft oder eigenem)? */
 export function afflicted(entity) {
   for (const kind of holders.get(entity.id)?.effects.keys() ?? []) if (kinds.get(kind)?.harmful) return true;

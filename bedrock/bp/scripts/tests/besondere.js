@@ -197,6 +197,8 @@ probe("Eigenheiten der besonderen Wesen", async ({ ok, equal, player, dimension,
   await wait(4);
   fight.start(fight.beast.arts.stare, me);
   ok(await until(() => fight.b !== undefined, 60), `der Schild wirft den Blick zurück (${fight.n}, Stein ${stoneOf(me)})`);
+  const held = gear.getEquipment("Offhand"), dents = held?.getComponent("minecraft:durability")?.damage;
+  ok(dents > 0, `und nutzt sich dabei ab (${held?.typeId}: ${dents})`);
   await act("sneak", false);
   gear.setEquipment("Offhand", undefined);
   mob.remove();

@@ -35,15 +35,21 @@ probe("Gegenprobe Kampf", async ({ ok, equal, player, dimension, at, wait }) => 
   for (const name of ["yeti", "ice_spider", "frost_tortoise", "frost_spirit", "rime_wolf", "bear"]) equal(await hurts(name, "freezing"), false, `${name} friert nicht`);
   for (const name of ["soul_heron", "star_ray", "star_spiderling", "ghost_hound"]) equal(await hurts(name, "fall"), false, `${name} nimmt keinen Fallschaden`);
 
-  // --- Ein geworfener Eisbrocken lässt sein Opfer frieren
-  const cow = summon("minecraft:cow", 6, 0);
-  await wait(10);
-  const chunk = summon("ice_chunk", 3, 0), flight = chunk.getComponent("minecraft:projectile");
-  chunk.teleport({ x: at.x + 4, y: at.y + 0.8, z: at.z + 0.5 });
-  flight.owner = me;
-  flight.shoot({ x: 1.2, y: 0, z: 0 });
-  ok(await until(() => coldness(cow) > 0, 30, 1), `der Getroffene friert (${coldness(cow).toFixed(2)})`);
-  if (cow.isValid) cow.remove();
+  // --- Ein geworfener Eisbrocken lässt sein Opfer frieren (trifft er nicht, weil es einen Schritt tat: noch einmal)
+  let chill = 0;
+  for (let i = 0; i < 4 && !chill; i++) {
+    const cow = summon("minecraft:cow", 6, 0);
+    await wait(10);
+    cow.teleport({ x: at.x + 6.5, y: at.y, z: at.z + 0.5 });
+    const chunk = summon("ice_chunk", 3, 0), flight = chunk.getComponent("minecraft:projectile");
+    chunk.teleport({ x: at.x + 4, y: at.y + 0.8, z: at.z + 0.5 });
+    flight.owner = me;
+    flight.shoot({ x: 1.2, y: 0, z: 0 });
+    await until(() => coldness(cow) > 0, 30, 1);
+    chill = coldness(cow);
+    for (const e of [cow, chunk]) if (e.isValid) e.remove();
+  }
+  ok(chill > 0, `der Getroffene friert (${chill.toFixed(2)})`);
 
   // --- Zentauren: Ein Anführer reitet weit hinaus, die anderen galoppieren ihm nach; fällt er, führt ein anderer
   const y = at.y - 1, [x0, z0] = [Math.floor(at.x), Math.floor(at.z)];
@@ -132,7 +138,7 @@ probe("Gegenprobe Kampf", async ({ ok, equal, player, dimension, at, wait }) => 
   ghast.teleport({ x: at.x + 13.5, y: at.y + 2, z: at.z + 0.5 });
   await wait(12);
   let volleys = 0;
-  while (ghast.isValid && volleys < 4) {
+  while (ghast.isValid && volleys < 9) {
     volleys++;
     ghast.teleport({ x: at.x + 13.5, y: at.y + 2, z: at.z + 0.5 });
     face2(ghast);
@@ -248,8 +254,10 @@ probe("Gegenprobe Kampf", async ({ ok, equal, player, dimension, at, wait }) => 
   // --- Greift der Moorschlurfer zu, dann statt eines Hiebs
   me.setGameMode("Survival");
   // (er steht zu weit weg, um von selbst zu schlagen, und kommt nicht vom Fleck)
-  const mud = summon("mire_shambler", 3, 0), body = me.getComponent("minecraft:health"), stuck = () => mud.teleport({ x: at.x + 3.7, y: at.y, z: at.z + 0.5 });
-  me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
+  const mud = summon("mire_shambler", 4, 0), body = me.getComponent("minecraft:health"), stuck = () => {
+    mud.teleport({ x: at.x + 4.7, y: at.y, z: at.z + 0.5 });
+    me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
+  };
   mud.addEffect("slowness", 1200, { amplifier: 200, showParticles: false });
   await wait(6);
   const mire = fightOf(mud);
@@ -285,4 +293,4 @@ probe("Gegenprobe Kampf", async ({ ok, equal, player, dimension, at, wait }) => 
   await wait(2);
   equal(marked(me, "kaw:stein"), "s1000", "ganz versteinert: Die Kruste deckt fast alles zu");
   ok(await until(() => marked(me, "kaw:stein") === undefined, 120), "danach ist der Blick wieder frei");
-}, { seconds: 300 });
+}, { seconds: 330 });
