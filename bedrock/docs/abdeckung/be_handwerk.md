@@ -5,7 +5,7 @@
 | Neu in 3.7.9: Lagerfeuer-Geschichten | fertig | Die Sagenkarte weist mit Pfeil und Entfernung (Bedrock kann ungesehenes Land nicht auf Karten zeichnen). |
 | Neu in 3.7.8: Der Angelwettbewerb | fertig | Stand als Zeile über der Schnellleiste statt als Bossleiste. |
 | Neu in 3.7.6: Der Fallensteller | fertig | Freigelassene Hasen und Füchse bekommen ihr Fell vom Biom. |
-| Neu in 3.7.5: Der Pfeilmacher | fertig | Die Geschosse stehen in items/shots.js. |
+| Neu in 3.7.5: Der Pfeilmacher | fertig | Die Geschosse stehen in items/shots.js. Spektralpfeile gibt es in Bedrock nicht; dieses eine Angebot entfällt. |
 | Neu in 3.6.3: Verfluchte Gegenstände | fertig | Kein farbiger Name und kein Schimmer, stattdessen Zeilen in der Beschreibung und violetter Dunst an der Waffe. Der Priester trägt Namen und Stimme, ist unverwundbar und kehrt an seinen Platz zurück (`town/keepers.js`). Bis Fassung 1.0.4 konnte er sterben: Wer ein Dorf betritt, dem er fehlt, trifft dort wieder einen an. |
 | Neu in 3.6.0: Die Runenschmiede | fertig | Wahl von Stein und Stück als Liste statt mit Fächern. |
 | Dazu: Schimmer und kleine Rune in der Ecke des Fachs | entfällt | Bewusste Ausnahme: Bild und Schimmer gelten in Bedrock für eine ganze Gegenstandsart, nie für ein einzelnes Stück. Dafür beginnt die Beschreibung mit dem Zeichen der Rune in ihrer Farbe, dahinter Name, Bedeutung und Wirkung (`craft/runes.js`, `runeTitle`). |
@@ -17,6 +17,9 @@
 | Verzauberungen | fertig | Die eigenen Verzauberungen stehen als Zeilen am Gegenstand (Bedrock kennt keine eigenen); Bücher trägt man am Amboss oder Schmiedeamboss über ein Fenster auf. |
 | Angeln (seit 0.79) | fertig | Eigener Schwimmer für alle Ruten (auch die von Minecraft), weil ein Script den echten nicht lenken kann; 8.369 Arten in 400 Gestalten, die Art steht in der Beschreibung. Der Biss dauert etwas länger (Handy). Die Schnur endet an der gezeichneten Rutenspitze: in der Ich-Sicht rechnet das Gerät sie in jedem Bild nach (dafür stellt der Auswurf das Sichtfeld sanft auf 60, oder man trägt in den Einstellungen sein eigenes ein), von außen aus Körperdrehung und Haltung. Dass an der ausgeworfenen Rute kein Haken mehr hängt, sieht nur der Angler selbst. Der Drill als Bild wie in Java, links neben der Schnur, und mit Javas Werten; wer weit weg vom Server spielt, bekommt etwas Luft (bis ein Zehntel langsamer). Wie es geht, steht die ersten dreieinhalb Sekunden auf der Karte (in Java nur einen Augenblick). |
 | Landwirtschaft und Nahrung | fertig | – |
+| Beute in Truhen | fertig | Was sich 23 Truhen und die Hortfesten aus Minecrafts Truhen borgen, würfelt ein Script beim ersten Öffnen aus (`craft/borrowed.js`): Eine Beutetabelle kann es nicht ausdünnen. Bis dahin liegt dort ein gestempelter Zettel; wer ihn aus einem Trichter nimmt, bekommt die Beute. Was schon einmal offen war, bleibt, wie es ist. Nur in Bedrock teilen sich bei Waffen aus Eisen manche Truhen das Gewicht mit Bronze. |
+| Karten in Truhen | fertig | Sie zeigen Pfeil und Entfernung und suchen ihr Ziel, sobald man sie in die Hand nimmt. Köhlereien und Muscheln haben eigene Zusammenstellungen statt Minecrafts Tabellen (`tools/kaw/strewn.py`); dieselben gelten in Wracks und Ruinen aus der Zeit vor dem Addon. Auch die Kartografen von Minecraft, die es nur noch in alten Dörfern und aus dem Ei gibt, haben einen eigenen Handel. |
+| Braurezepte | fertig | 105 von 108. Leuchtgelee ergibt immer Tiefenatem; in Java stehen für dieselben Zutaten drei weitere Rezepte (Nachtsicht), die dort nie an die Reihe kommen. |
 
 ## Damit die Spiele auf der PS5 über einen Realm flüssig laufen (24./25.12.)
 

@@ -52,6 +52,16 @@ export const KINDS = {
   legend: { item: "legend_map", sites: TOLD, away: 48, label: place => t("item.kingdomsatwar.legend_map", placeName(place.kind)) },
   pirate_treasure: { item: "pirate_treasure_map", sites: ["treasure_isle"], away: 150 },
   tide_shrine: { item: "tide_chart", sites: ["tide_shrine"], away: 80 },
+  // Aus den Truhen der Köhlereien und Muschelfelder (craft/borrowed.js): jede führt woandershin, nur die Schatzkarte zum nächsten Schrein
+  charcoal_camp: { item: "map_charcoal_camp", sites: ["charcoal_camp"], fresh: true, away: 48 },
+  trial_arena: { item: "map_trial_arena", sites: ["trial_arena"], fresh: true, away: 48 },
+  serpent_temple: { item: "map_serpent_temple", sites: ["serpent_temple"], fresh: true, away: 48 },
+  robber_castle: { item: "map_robber_castle", sites: ["robber_castle"], fresh: true, away: 48 },
+  aqueduct: { item: "map_aqueduct", sites: ["aqueduct"], fresh: true, away: 48 },
+  silent_cathedral: { item: "map_silent_cathedral", sites: ["silent_cathedral"], fresh: true, away: 48 },
+  caravanserai: { item: "map_caravanserai", sites: ["caravanserai"], fresh: true, away: 48 },
+  clam_field: { item: "map_clam_field", sites: ["clam_field"], fresh: true, away: 48 },
+  treasure: { item: "map_treasure", sites: ["tide_shrine"] },
 };
 const BY_ITEM = new Map(Object.entries(KINDS).map(([kind, { item }]) => [MOD + item, kind]));
 export const isMap = id => BY_ITEM.has(id);

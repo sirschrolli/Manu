@@ -591,9 +591,12 @@ class Context:
         self.write("bp", "scripts/data/keys.js", f"// Erzeugt (nur Proben): alle Textschlüssel, eigene und die des Spiels.\nexport const KEYS = new Set({json.dumps(chr(10).join(keys), ensure_ascii=False)}.split(\"\\n\"));\n")
 
     def list_names(self) -> None:
-        """Nur für Proben: alle Klänge und Teilchen, die es gibt. tests/lib/names.js meldet damit jeden Namen, den ein Script vergeblich spielt."""
+        """Nur für Proben: alle Klänge und Teilchen, die es gibt. tests/lib/names.js meldet damit jeden Namen, den ein Script vergeblich spielt. Dazu die Tabellen aller
+        Truhen: tests/geborgt.js füllt jede einmal und misst, wie lange das Spiel dafür braucht."""
         import klangnamen
-        self.write("bp", "scripts/data/names.js", klangnamen.names_module(self.bp, self.rp))
+        tables = self.bp / "loot_tables"
+        chests = sorted(f.relative_to(tables).with_suffix("").as_posix() for f in (tables / "chests").rglob("*.json"))
+        self.write("bp", "scripts/data/names.js", klangnamen.names_module(self.bp, self.rp) + f"export const CHESTS = {json.dumps(chests)};\n")
 
     def basic_letters(self) -> None:
         """Zeichen, die der Grundschrift fehlen, werden zu eigenen Bildzeichen: Sonst stünde der ganze Text in der dünnen Ersatzschrift (Liste und Grund: core/text.js)."""

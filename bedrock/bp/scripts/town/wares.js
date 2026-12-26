@@ -14,7 +14,7 @@ const TEXTS = { unbreaking: "durability", lure: "fishingSpeed", power: "arrowDam
   feather_falling: "protect.fall", depth_strider: "waterWalker", blast_protection: "protect.explosion", sharpness: "damage.all", projectile_protection: "protect.projectile", breach: "heavy_weapon.breach",
   luck_of_the_sea: "lootBonusFishing", riptide: "tridentRiptide", knockback: "knockback", efficiency: "digging", aqua_affinity: "waterWorker", channeling: "tridentChanneling", binding: "curse.binding",
   fire_protection: "protect.fire", protection: "protect.all", fortune: "lootBonusDigger", silk_touch: "untouching", fire_aspect: "fire", looting: "lootBonus", impaling: "tridentImpaling", respiration: "oxygen",
-  mending: "mending" };
+  mending: "mending", density: "heavy_weapon.density", frost_walker: "frostwalker", lunge: "lunge" };
 const POTIONS = { leaping: "jump", harming: "harm", slow_falling: "slowFalling", night_vision: "nightVision", weakness: "weakness", poison: "poison", swiftness: "moveSpeed", healing: "heal", slowness: "moveSlowdown",
   strength: "damageBoost", fire_resistance: "fireResistance", water_breathing: "waterBreathing", regeneration: "regeneration", invisibility: "invisibility" };
 const CHRONICLE = "book.kingdomsatwar.umbrer_chronicle", PAGES = 5;

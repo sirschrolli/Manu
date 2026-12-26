@@ -3,6 +3,8 @@
 Was Bedrock nicht kann, steht hier schon ausgerechnet darin:
 - Karge Truhen und Monster (loot/Lean…LootModifier): Ein Teil jedes Gewichts fällt auf „nichts“, die Stapel schrumpfen.
 - Rezeptkarten und Funde der Welten (…LootModifier) als eigene Griffe in jede Truhe, Münzen als Griff bei jedem Monster.
+- Was eine Truhe sich aus einer Tabelle von Minecraft borgt (Gezeitenschrein, Sternwarte, Hortfeste …), lässt sich hier nicht ausdünnen: Dafür liegt ein
+  gestempelter Zettel darin, den das Script beim ersten Öffnen einlöst (bp/scripts/craft/borrowed.js) – samt Karten, Funden der Welt und Rezeptkarte.
 - Dungeontruhen: je Art und Ebene eine eigene Tabelle, chests/site/dungeon_room/<art>_<ebene>.json (Ebene 0 ist die oberste). Sie sind noch nicht
   ausgedünnt: Wie karg eine Truhe dort ist, hängt auch an Manuels Stufe und am Glück – das rechnet bp/scripts/dungeon/loot.js wie Java beim Öffnen.
 - Blockzustände (reif, doppelt, untere Hälfte): je Zustand eine eigene Tabelle, blocks/<name>.<zustand>.<wert>.json – welche, sagt block_tables().
@@ -15,36 +17,41 @@ import math
 import re
 from collections import Counter
 
-from . import vanilla
+from . import strewn, vanilla
 from .common import MOD, ROOT
 from .maps import KINDS
+from .strewn import CHARTED, TREASURE
 
 JAVA = ROOT / "src/main/java/io/github/sirschrolli/kingdomsatwar"
 #: Truhen von Minecraft, die in Bedrock anders heißen
 CHESTS = {"shipwreck_supply": "shipwrecksupply", "shipwreck_treasure": "shipwrecktreasure", "shipwreck_map": "shipwreck", "buried_treasure": "buriedtreasure"}
-#: So viel (Anteil) bleibt von einer Truhe von Minecraft, auf die eine eigene verweist (sie selbst lässt sich nicht ausdünnen)
-VANILLA_SHARE = 0.6
+#: Truhen unserer Bauwerke, die in Java unmittelbar eine Tabelle von Minecraft tragen -> unsere Tabelle, in der nur der Zettel dafür liegt (structures.py)
+BORROWED = {f"chests/bastion_{n}": f"chests/site/hortfeste_{n}" for n in ("treasure", "other", "bridge", "hoglin_stable")}
+#: Pfeilfallen im Schlangentempel und im Tiefen Kerker: in Java Minecrafts Fallentabelle, ausgedünnt wie jede Truhe (ein oder zwei Griffe zu zwei bis sieben Pfeilen)
+TRAP, TRAPPED = "chests/site/trap_dispenser", {"pools": [{"rolls": {"min": 1, "max": 2}, "entries": [
+    {"type": "minecraft:item", "name": "minecraft:arrow", "modifier": {"type": "minecraft:set_count", "count": {"min": 2, "max": 7}}}]}]}
 POTIONS = {"night_vision": "nightvision", "long_night_vision": "long_nightvision"}
 #: Schätze, die sich niemand nebenbei holt, werden nicht ausgedünnt (LeanLootModifier.EARNED)
 EARNED = {"chests/site/mirror_treasure", "chests/site/dungeon_vault", "chests/site/dungeon_locked", "chests/site/expedition_last"}
 VALUABLE = re.compile(r"minecraft:(diamond|emerald|gold_ingot|gold_block|filled_map|netherite_\w+|enchanted_book|(enchanted_)?golden_apple|experience_bottle|(diamond|emerald)_block"
                       r"|\w+_(sword|pickaxe|axe|shovel|hoe|helmet|chestplate|leggings|boots|spear)|bow|crossbow|shield|trident|mace|elytra|fishing_rod|flint_and_steel|shears|brush"
-                      r"|music_disc_\w+|\w+_(template|skull|head|pattern|sherd)|totem_of_undying|heart_of_the_sea|nautilus_shell|echo_shard|recovery_compass|goat_horn|name_tag|beacon|conduit"
-                      r"|dragon_breath|end_crystal|nether_star|ominous_\w+|trial_key|disc_fragment_5|carrot_on_a_stick|warped_fungus_on_a_stick)$")
+                      r"|music_disc_\w+|\w+_(template|skull|head|pattern|sherd)|totem_of_undying|heart_of_the_sea|nautilus_shell|echo_shard|recovery_compass|goat_horn|beacon|conduit"
+                      r"|dragon_breath|nether_star|ominous_bottle|heavy_core|disc_fragment_5|carrot_on_a_stick|warped_fungus_on_a_stick)$")
 #: Die füllt das Script und dünnt sie dabei selbst aus (scripts/dungeon/loot.js)
 SCRIPTED = "chests/site/dungeon_"
 NEEDED = {"minecraft:heart_of_the_sea", "minecraft:netherite_upgrade_smithing_template", "minecraft:trial_key", "minecraft:ominous_trial_key", "minecraft:buried_treasure_map",
-          *(f"{MOD}:{n}" for n in ("dragon_compass", "abyssite_upgrade_smithing_template", "heart_crystal", "mana_crystal", "riddle_map"))}
+          *(f"{MOD}:{n}" for n in ("dragon_compass", "abyssite_upgrade_smithing_template", "heart_crystal", "mana_crystal", "riddle_map")), TREASURE}
 #: Stempel der Bücher mit den Verzauberungen der Dungeons (DungeonEnchantments.ALL)
 DEPTH_BOOKS = ("ench:dungeon_common", "ench:grave_rest")
 #: Was Monster immer behalten (LeanDropsLootModifier.spared)
 SPARED = {f"minecraft:{n}" for n in ("blaze_rod", "ender_pearl", "ghast_tear", "shulker_shell", "wither_skeleton_skull", "nether_star", "totem_of_undying", "breeze_rod", "echo_shard")}
 THEMES = ("crypt", "forge", "ice", "sunken", "tomb", "nest", "fungal", "clockwork")
 FLOORS = 7
-#: Zu welcher Welt eine Truhe gehört (sonst: Oberwelt); die Bauwerke der Welten stehen in SiteKind.java
-WORLDS = {"void_ruin": "void", "star_web": "void", "fae_ruin": "fae", "moonstone_quarry": "fae", "moon_temple": "fae", "witch_grotto": "urmeer", "soul_pen": "abyss", "clock_tower": "abyss",
-          "crystal_mine": "abyss", "lighthouse": "urmeer", "kraken_maw": "urmeer", "sea_village": "urmeer", "sunken_atoll": "urmeer", "shadow_citadel": "shadow", "umbrer": "shadow",
-          "old_world_ruin": "abyss", "deep_dungeon": None, "dungeon": None, "mirror": None, "starwatch": "end", "phase_sanctuary": "end", "ash_forge": "nether", "flame_sanctuary": "nether"}
+#: In welcher Welt eine Truhe steht (sonst: Oberwelt, oder was SiteKind.java sagt) – danach richten sich in Java Funde und Rezeptkarten. Geprüft an den Biomen, in denen
+#: die Java-Mod die Bauwerke setzt; None: Dort liegt nichts extra (Dungeons hinter den Portalen, Spiegelreich). Der Tiefe Kerker und das Atoll liegen in der Oberwelt.
+WORLDS = {"void_ruin": "void", "star_web": "void", "fae_ruin": "fae", "moonstone_quarry": "fae", "witch_grotto": "urmeer", "kraken_maw": "urmeer", "sea_village": "urmeer", "clock_tower": "abyss",
+          "shadow_citadel": "shadow", "umbrer": "shadow", "moon_temple": "shadow", "soul_pen": "shadow", "crystal_mine": "shadow", "lighthouse": "shadow", "old_world_ruin": "shadow",
+          "starwatch": "end", "phase_sanctuary": "end", "ash_forge": "nether", "flame_sanctuary": "nether", "dragon_graveyard": "overworld", "dungeon": None, "mirror": None}
 #: Küche einer Welt (die Leere hat keine eigene)
 KITCHENS = {"urmeer": "sea", "void": "any"}
 FORTUNE = 3
@@ -53,6 +60,11 @@ FORTUNE = 3
 def stamp(text: str) -> str:
     """Ein unsichtbarer Text: jede Hexziffer als Farbzeichen (bp/scripts/items/stamps.js liest ihn wieder)."""
     return "".join("§" + digit for digit in ("kaw:" + text).encode().hex())
+
+
+def note(path: str) -> dict:
+    """Der Zettel in einer Truhe: Hier kommt noch dazu, was diese Tabelle von Minecraft hergibt (bp/scripts/craft/borrowed.js)."""
+    return {"type": "item", "name": f"{MOD}:recipe_card", "functions": [{"function": "set_lore", "lore": [stamp("loot:" + path)]}]}
 
 
 def number(value, scale=1.0, low=None):
@@ -67,6 +79,22 @@ def number(value, scale=1.0, low=None):
     if low is not None:
         lo, hi = max(low, lo), max(low, hi)
     return lo if lo == hi else {"min": lo, "max": hi}
+
+
+def shrunk(count, scale: float) -> list:
+    """Eine Anzahl in einer kargen Truhe: [(fest oder {min, max}, Anteil)]. Java rundet jede für sich und lässt eins bei eins – aus zwei bis sechs Barren wird in einem
+    von fünf Fällen einer, sonst zwei oder drei. Wo die Anzahl null ist, liegt nichts: Diesen Teil gibt niemand an."""
+    if scale == 1.0 or not isinstance(count, dict):
+        return [(number(count, scale), 1.0)]
+    low, high = int(count.get("min", 0)), int(count.get("max", count.get("n", 1)))
+    often = Counter(max(1, math.floor(n * scale + 0.5)) if n > 1 else n for n in range(low, high + 1))
+    found = []
+    for amount, times in sorted(often.items()):
+        if amount and found and found[-1][2] == times:
+            found[-1][1] = amount
+        elif amount:
+            found.append([amount, amount, times])
+    return [(a if a == b else {"min": a, "max": b}, (b - a + 1) * times / (high - low + 1)) for a, b, times in found]
 
 
 def tool(enchantment: str, low=1, high=None) -> dict:
@@ -96,6 +124,8 @@ class Table:
         self.decay = any(m["type"].endswith("explosion_decay") for m in self.modifiers(java))
         self.chest = name.startswith("chests/")
         self.fields = {}
+        #: (Kargheit, nur für Loot.never_empty): Jeder Eintrag sagt unter „_“, wie leicht er wegfällt und ob er kostbar ist
+        self.fates = None
         self.scripted = name.startswith(SCRIPTED)
         if self.chest and name not in EARNED and not self.scripted:
             self.lean = tuple(loot.lean[k] for k in ("drop", "drop_valuable", "keep"))
@@ -250,10 +280,15 @@ class Table:
                 own = own + [{"function": "explosion_decay"}]
             if own:
                 found["functions"] = own
+            if self.fates:
+                drop, drop_valuable, _ = self.fates
+                found["_"] = [0.0 if needed else drop_valuable if precious else drop, precious]
             return found, share * part, conditions
 
+        if bonus is None and self.fates:                    # (hier zählt nur, ob etwas darin lag: null Stück sind keins)
+            return [entry(number(count), sum(part for _, part in shrunk(count, 0.5)), [])]
         if bonus is None:
-            return [entry(number(count, scale), 1.0, [])]
+            return [entry(amount, part, []) for amount, part in shrunk(count, scale)]
         # Glück am Werkzeug: für jede Stufe eigene Einträge
         found = []
         for level in range(FORTUNE + 1):
@@ -289,23 +324,23 @@ class Table:
                     found.append(({"type": "loot_table", "pools": inner}, weight, case))
                     continue
                 space, path = value.split(":")
-                share = 1.0
                 if space == "minecraft":
                     folder, _, rest = path.partition("/")
                     if path in self.loot.missing:
                         found.append((None, weight, case))
                         continue
+                    assert path not in CHARTED, f"{self.name}: {path} darf in Bedrock niemand ziehen (strewn.py)"
                     path = f"{folder}/{CHESTS.get(rest, rest)}"
-                    share = VANILLA_SHARE if self.chest else 1.0
-                found.append(({"type": "loot_table", "name": f"loot_tables/{path}.json"}, weight * share, case))
-                if share < 1:
-                    found.append((None, weight * (1 - share), case))
+                    if self.chest:
+                        found.append((note(path), weight, case))
+                        continue
+                found.append(({"type": "loot_table", "name": f"loot_tables/{path}.json"}, weight, case))
             elif kind == "item":
                 rest = Counter()
                 for entry, share, conditions in self.item(java, extra):
                     found.append((entry, weight * share, case + conditions))
                     rest[json.dumps(case + conditions)] += weight * share
-                if self.lean:
+                if self.lean or self.fates:
                     found += [(None, weight - kept, json.loads(key)) for key, kept in rest.items() if weight - kept > 1e-6]
             else:
                 raise KeyError(f"{self.name}: Eintrag {kind}")
@@ -394,10 +429,19 @@ class Table:
 
     @staticmethod
     def tidy(pool: dict) -> dict:
-        """Doppelte Bedingungen fallen weg."""
-        if "conditions" in pool:
-            pool["conditions"] = [json.loads(t) for t in dict.fromkeys(json.dumps(c) for c in pool["conditions"])]
+        """Doppelte Bedingungen fallen weg. Zwei gleiche Würfe bleiben zwei: Dreißig Prozent, von denen dreißig übrig bleiben, sind neun."""
+        kept = []
+        for condition in pool.get("conditions", []):
+            if condition["condition"].startswith("random_chance") or condition not in kept:
+                kept.append(condition)
+        if kept:
+            pool["conditions"] = kept
         return pool
+
+
+def borrows(pools: list) -> bool:
+    """Liegt in dieser Truhe ein Zettel für Minecrafts Beute?"""
+    return stamp("loot:") in json.dumps(pools, ensure_ascii=False)
 
 
 def nothing(pools: list) -> float:
@@ -418,10 +462,50 @@ def drawn(pool: dict) -> tuple:
     return chance, sum(e.get("weight", 1) for e in pool["entries"] if e["type"] != "empty") / total
 
 
+def spread(rolls) -> range:
+    """Wie oft ein Griff zugreifen kann, jede Anzahl gleich wahrscheinlich."""
+    return range(rolls, rolls + 1) if isinstance(rolls, int) else range(rolls["min"], rolls["max"] + 1)
+
+
+def weighed(rows: list) -> dict:
+    """Ein Wurf aus [(Eintrag, Wahrscheinlichkeit)] mit ganzzahligen Gewichten; Gleiches wird eins, was fast nie vorkommt, entfällt."""
+    merged = {}
+    for entry, odds in rows:
+        key = json.dumps(entry, sort_keys=True)
+        merged[key] = merged.get(key, 0.0) + odds
+    total = sum(merged.values())
+    whole = {k: round(w * 100000 / total) for k, w in merged.items()}
+    divisor = math.gcd(*(w for w in whole.values() if w))
+    return {"rolls": 1, "entries": [json.loads(k) | ({"weight": w // divisor} if w // divisor > 1 else {}) for k, w in whole.items() if w]}
+
+
+def one(entry: dict) -> dict:
+    """Dieser Eintrag, aber nur ein Stück davon."""
+    functions = [f for f in entry.get("functions", []) if f["function"] != "set_count"]
+    return {"type": "item", "name": entry["name"]} | ({"functions": functions} if functions else {})
+
+
+def giving(pool: dict) -> list:
+    """Dieser Griff, wenn feststeht, dass er etwas hergibt: Ein Treffer ist sicher; wie oft er danach noch zugreift, hängt daran, wann der erste kam. Im Mittel stimmt es genau."""
+    good, share, after = [e for e in pool["entries"] if e["type"] != "empty"], drawn(pool)[1], Counter()
+    for rolls in spread(pool["rolls"]):
+        for first in range(rolls):
+            after[rolls - first - 1] += (1 - share) ** first * share
+    sure, most, mean = {"rolls": 1, "entries": good}, max(after), sum(n * odds for n, odds in after.items()) / sum(after.values())
+    if not most:
+        return [sure]
+    least = max(0, math.ceil(2 * mean - most - 1e-9))
+    hit, whole = share * mean / ((least + most) / 2), sum(e.get("weight", 1) for e in good)
+    more = weighed([({k: v for k, v in e.items() if k != "weight"}, hit * e.get("weight", 1) / whole) for e in good] + [({"type": "empty"}, 1 - hit)])
+    return [sure, more | {"rolls": number({"min": least, "max": most})}]
+
+
 class Loot:
     def __init__(self, ctx):
         self.ctx = ctx
         self.tables = ctx.data("loot_table")
+        #: Tabellen in Tabellen: Inhalt -> Datei (write)
+        self.parts = {}
         items = ctx.items
         #: Karge Truhen (Java: loot/LeanLootModifier): so oft fällt ein Stapel weg, so oft ein kostbarer, so viel bleibt von den übrigen
         self.lean = json.loads((ctx.generated / f"data/{MOD}/loot_modifiers/lean_chests.json").read_text(encoding="utf-8"))
@@ -469,50 +553,63 @@ class Loot:
         return [{"conditions": chance(0.03), "rolls": 1, "entries": [{"type": "item", "name": i} for i in self.jewels[world]]},
                 {"conditions": chance(0.124), "rolls": 1, "entries": [card(KITCHENS.get(world, world)) | {"weight": 30}, card("legend")]}]
 
-    def anchored(self, table: Table) -> list:
-        """Die Griffe einer Truhe. Ganz leer bleibt in Java keine: Der größte Griff gibt beim ersten Mal sicher etwas."""
+    def never_empty(self, table: Table) -> list:
+        """Die Griffe einer Truhe. Ganz leer bleibt in Java keine (LeanLootModifier): Fällt alles weg, bleibt das Bescheidenste, und zwar eins davon. „Sonst“ kennt
+        eine Beutetabelle in Bedrock nicht. Darum entscheidet hier ein einziger Wurf, welcher Griff als erster etwas hergibt – die davor geben dann nichts, die danach,
+        was sie wollen – oder dass alles wegfällt. Was fast nie der erste ist (seltener als einmal in 250 Truhen), zählt zu den übrigen Fällen."""
         pools = table.pools()
-        if not table.lean or nothing(pools) < 0.03:
-            return pools
         plain = Table(self, table.name, table.java, table.state, table.floor, table.theme)
-        plain.lean = None
-        if nothing(plain.pools()) > 0.02:
-            return pools                # auch ohne die Kargheit mitunter leer (Krüge)
-        modest = lambda p: [e for e in p["entries"] if e["type"] == "item" and e["name"] not in self.precious and not VALUABLE.match(e["name"]) and "conditions" not in e]  # noqa: E731
-        free = [p for p in pools if all(c["condition"] == "random_chance" for c in p.get("conditions", [])) and modest(p)]
-        if not free:
+        plain.lean, plain.fates = None, table.lean
+        raw = plain.pools() if table.lean else []
+        known = lambda p: all(c["condition"] == "random_chance" for c in p.get("conditions", [])) and all(e["type"] in ("item", "empty") and "conditions" not in e for e in p["entries"])  # noqa: E731
+        if not table.lean or nothing(pools) < 1e-4 or len(raw) != len(pools) or not all(map(known, pools + raw)):
             return pools
-        many = lambda n: n if isinstance(n, int) else (n["min"] + n["max"]) / 2  # noqa: E731
-        main = max(free, key=lambda p: math.prod(drawn(p)) * many(p["rolls"]))
-        low, high = (main["rolls"], main["rolls"]) if isinstance(main["rolls"], int) else (main["rolls"]["min"], main["rolls"]["max"])
-        total, chance = sum(e.get("weight", 1) for e in main["entries"]), drawn(main)[0]
-        plain = modest(main)
-        better = [e for e in main["entries"] if e["type"] != "empty" and e not in plain]
-        share = lambda entries: chance * sum(e.get("weight", 1) for e in entries) / total  # noqa: E731
-
-        def grab(of_better: float, of_plain: float) -> list:
-            """Einträge eines Griffs, der mit diesen Wahrscheinlichkeiten etwas Kostbares oder etwas Bescheidenes gibt (sonst nichts)."""
-            found = []
-            for entries, odds in ((better, of_better), (plain, of_plain)):
-                whole = sum(e.get("weight", 1) for e in entries)
-                found += [{**e, "weight": max(1, round(10000 * odds * e.get("weight", 1) / whole))} for e in entries if odds > 0.001]
-            left = 10000 - sum(e["weight"] for e in found)
-            return found + ([{"type": "empty", "weight": left}] if left > 100 else [])
-
-        # Der sichere Griff ist einer von ihnen: Kostbares gibt er so oft wie in Java, sonst etwas Bescheidenes. Die übrigen Griffe gleichen aus, was er an
-        # Bescheidenem zu viel gibt; so liegt im Schnitt genau so viel in der Truhe wie in Java.
-        sure = {"rolls": 1, "entries": grab(share(better), 1 - share(better))}
-        rest = [p for p in pools if p is not main]
-        again = {"min": max(0, low - 1), "max": high - 1}
-        if (more := many(again)) > 0:
-            as_plain = (many(main["rolls"]) * share(plain) + nothing(pools) - 1 + share(better)) / more
-            entries = grab(share(better) * (many(main["rolls"]) - 1) / more, min(1.0, max(0.0, as_plain)))
-            if any(e["type"] != "empty" for e in entries):
-                rest.append({**{k: v for k, v in main.items() if k != "conditions"}, "rolls": number(again), "entries": entries})
-        return [sure, *rest]
+        # Je Griff: dass alles wegfällt (gone), dass nichts Gewöhnliches wegfällt und auch sonst nichts bleibt (scarce), dass gar nichts darin war (bare)
+        gone, scarce, bare, lost = [], [], [], []
+        for pool in raw:
+            chance, total = drawn(pool)[0], sum(e.get("weight", 1) for e in pool["entries"])
+            of = lambda e: e.get("weight", 1) / total  # noqa: E731
+            void = sum(of(e) for e in pool["entries"] if e["type"] == "empty")
+            plainly, dearly = ([(e, of(e) * e["_"][0]) for e in pool["entries"] if e["type"] == "item" and e["_"][1] is dear] for dear in (False, True))
+            odds = lambda q: 1 - chance + chance * sum(q ** n for n in spread(pool["rolls"])) / len(spread(pool["rolls"]))  # noqa: E731
+            gone.append(odds(void + sum(w for _, w in plainly) + sum(w for _, w in dearly)))
+            scarce.append(odds(void + sum(w for _, w in dearly)))
+            bare.append(odds(void))
+            lost.append((plainly, dearly))
+        assert all(abs(gone[i] - nothing([p])) < 0.004 for i, p in enumerate(pools)), table.name
+        rows, before = [], 1.0
+        order = sorted(range(len(pools)), key=lambda i: gone[i])          # (der ergiebigste zuerst, dann bleibt die Tabelle klein)
+        for k, i in enumerate(order):
+            if (odds := before * (1 - gone[i])) >= 0.004:
+                rows.append(({"type": "loot_table", "pools": [*giving(pools[i]), *(pools[j] for j in order[k + 1:])]}, odds))
+            before *= gone[i]
+        # Fällt alles weg: das erste Gewöhnliche, das gezogen war; war nur Kostbares dabei, das erste davon
+        for choice, had, none, later in ((0, gone, scarce, gone), (1, scarce, bare, scarce)):
+            for i in range(len(pools)):
+                whole = sum(w for _, w in lost[i][choice])
+                odds = math.prod(none[:i]) * (had[i] - none[i]) * math.prod(later[i + 1:])
+                rows += [(one(e), odds * w / whole) for e, w in lost[i][choice] if whole]
+        rows.append(({"type": "empty"}, math.prod(bare)))
+        return [weighed(rows)]
 
     def write(self, path: str, pools: list) -> None:
-        self.ctx.write("bp", f"loot_tables/{path}.json", {"pools": pools})
+        """Schreibt eine Tabelle. Tabellen in einer Tabelle würfelt Bedrock nur, wenn sie eine eigene Datei haben (gemessen auf 1.26.71: Eingebettete geben nichts her) –
+        sie liegen unter parts/, gleiche nur einmal."""
+        def apart(node):
+            if isinstance(node, list):
+                return [apart(x) for x in node]
+            if not isinstance(node, dict):
+                return node
+            node = {k: apart(v) for k, v in node.items()}
+            if node.get("type") != "loot_table" or "pools" not in node:
+                return node
+            text = json.dumps(node.pop("pools"), sort_keys=True)
+            if text not in self.parts:
+                self.parts[text] = f"loot_tables/parts/{path}.{sum(name.startswith(f'loot_tables/parts/{path}.') for name in self.parts.values()) + 1}.json"
+                self.ctx.write("bp", self.parts[text], {"pools": json.loads(text)})
+            return {"type": "loot_table", "name": self.parts[text], **{k: v for k, v in node.items() if k != "type"}}
+
+        self.ctx.write("bp", f"loot_tables/{path}.json", {"pools": apart(pools)})
 
     # ---------------------------------------------------------------- Blöcke
     def tool_needed(self) -> dict:
@@ -603,14 +700,15 @@ def run(ctx) -> None:
             own = [p for p in java["pools"] if '"theme"' in json.dumps(p)]
             common = {**java, "pools": [p for p in java["pools"] if p not in own]}
             for floor in range(FLOORS):
-                loot.write(f"{path}/{floor}", loot.anchored(Table(loot, path, common, floor=floor)))
+                loot.write(f"{path}/{floor}", loot.never_empty(Table(loot, path, common, floor=floor)))
                 for theme in THEMES:
                     extra = Table(loot, path, {**java, "pools": own}, floor=floor, theme=theme).pools()
                     loot.write(f"{path}/{theme}_{floor}", [{"rolls": 1, "entries": [{"type": "loot_table", "name": f"loot_tables/{path}/{floor}.json"}]}, *extra])
             done["Dungeontruhen"] += 1
             continue
-        pools = loot.anchored(Table(loot, path, java)) if folder == "chests" else Table(loot, path, java).pools()
-        if folder == "chests" and path not in EARNED:
+        pools = loot.never_empty(Table(loot, path, strewn.spelled_out(path, java))) if folder == "chests" else Table(loot, path, java).pools()
+        # (wo ein Zettel liegt, legt das Script beim Öffnen auch die Funde dazu – nach der Welt, in der die Truhe wirklich steht)
+        if folder == "chests" and not borrows(pools):
             pools += loot.finds(path)
         if folder == "entities":
             if f"{MOD}:{rest}" in loot.monsters:
@@ -621,6 +719,10 @@ def run(ctx) -> None:
                     firsts.setdefault(rest, []).append({**pool, "condition": None})
         loot.write(path, pools)
         done[{"entities": "Wesen", "chests": "Truhen"}.get(folder, "andere")] += 1
+    for path, own in BORROWED.items():
+        loot.write(own, [{"rolls": 1, "entries": [note(path)]}])
+    loot.write(TRAP, loot.never_empty(Table(loot, TRAP, TRAPPED)) + loot.finds(TRAP))
+    strewn.write(loot, lambda path, pools: loot.never_empty(Table(loot, path, {"pools": pools})) + loot.finds(path))
     # Der erste Sieg über einen Erzmagier (und Schrolli) lässt sicher etwas fallen: eigene Tabelle, die das Script des Wesens dazugibt
     for name, pools in firsts.items():
         loot.write(f"entities/{name}.first", Table(loot, f"entities/{name}", {"pools": pools}).pools())
@@ -628,6 +730,8 @@ def run(ctx) -> None:
               f"export const FIRST_KILLS = {json.dumps(sorted(firsts))};\n"
               "/** Karge Truhen (Java: loot/LeanLootModifier): so oft fällt ein Stapel weg, so oft ein kostbarer, so viel bleibt von den übrigen. */\n"
               f"export const LEAN = {json.dumps({'drop': loot.lean['drop'], 'precious': loot.lean['drop_valuable'], 'keep': loot.lean['keep']})};\n"
+              "/** Schmuck, den man nur in den Truhen einer Welt findet (Java: RealmJewelLootModifier). */\n"
+              f"export const JEWELS = {json.dumps(loot.jewels)};\n"
               "/** In den Dungeontruhen: was kostbar ist – und was ihnen niemand nimmt, weil man es braucht oder weil es ihr eigener Schatz ist. */\n"
               + "".join(f"export const {name} = new Set({json.dumps(sorted(kinds))});\n" for name, kinds in loot.kinds.items()))
     ctx.report(", ".join(f"{n} {k}" for k, n in done.items()) + " mit Beutetabelle")

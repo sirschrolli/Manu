@@ -80,9 +80,9 @@ NIE = {
     r"(?:fire|ice|lightning|nature|earth|water)_rune": "Runen früherer Fassungen, auch in Java nirgends mehr zu finden",
 }
 #: Beutetabellen von Minecraft, die Bauwerke und Scripts nennen (auf dem Server nachgesehen)
-VANILLA = re.compile(r"chests/(?:bastion_(?:bridge|hoglin_stable|other|treasure)|dispenser_trap|trial_chambers/(?:reward(?:_ominous)?|supply)|desert_pyramid|jungle_temple|ancient_city"
-                     r"|ruined_portal|underwater_ruin_(?:big|small)|woodland_mansion|igloo_chest|abandoned_mineshaft|nether_bridge|shipwrecksupply|shipwrecktreasure|buriedtreasure"
-                     r"|pillager_outpost|abandoned_camp_(?:common|secret)_chest|simple_dungeon|end_city_treasure)|gameplay/fishing/(?:junk|fish|treasure)"
+VANILLA = re.compile(r"chests/(?:bastion_(?:bridge|hoglin_stable|other|treasure)|trial_chambers/(?:reward(?:_ominous)?|supply)|desert_pyramid|jungle_temple|ancient_city"
+                     r"|ruined_portal|woodland_mansion|igloo_chest|abandoned_mineshaft|nether_bridge|shipwrecksupply|shipwrecktreasure|buriedtreasure"
+                     r"|pillager_outpost|simple_dungeon|end_city_treasure)|gameplay/fishing/(?:junk|fish|treasure)"
                      r"|entities/(?:(?:cold|warm)_ocean_ruins|desert_pyramid|trail_ruins)_brushable_block(?:_common|_rare)?|pots/trial_chambers/corridor"
                      r"|spawners/(?:ominous/)?trial_chamber/(?:consumables|key|items_to_drop_when_ominous)")
 #: Tabellen, die niemand würfelt, und warum das stimmt
@@ -91,6 +91,7 @@ UNGENUTZT = {
     r"entities/village_ghost": "leer",
     r"equipment/\w+": "Rüstzeug der Soldaten, das Scripts anlegen",
     r"entities/illusioner": "der Gaukler kommt auch in Java nur aus dem Ei",
+    r"chests/(?:abandoned_camp_(?:common|secret)_chest|underwater_ruin_(?:big|small)|shipwreck)": "gelten statt der gleichnamigen von Minecraft (tools/kaw/strewn.py)",
 }
 
 

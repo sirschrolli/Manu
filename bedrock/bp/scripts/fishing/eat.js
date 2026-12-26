@@ -5,6 +5,7 @@ import { apply, cleanse } from "../core/effects.js";
 import { particle, sound } from "../core/fx.js";
 import { guard } from "../core/time.js";
 import { randInt } from "../core/vec.js";
+import { feed } from "../craft/dishes.js";
 import { isFish, speciesOf } from "./kinds.js";
 import { tasted } from "./log.js";
 
@@ -33,12 +34,22 @@ export function eatFish(player, fish) {
   tasted(player, fish.id);
 }
 
+/**
+ * Wie viel mehr eine Art nährt, als an ihrem Gegenstand steht. Die Fische der Landschaften teilen sich ein paar hundert Gegenstände, und die sättigen alle wie ein
+ * gewöhnlicher; in Java nährt jede Art 2 und je Seltenheit 1 mehr (FishSpecies). Die von Hand benannten haben ihren eigenen Gegenstand: Dort steht es schon richtig.
+ */
+export const extraFood = (stack, fish) => (fish.biome ? Math.max(0, 2 + fish.rarity - (stack.getComponent("minecraft:food")?.nutrition ?? 2)) : 0);
+
 const last = new Map();
-function finish(player, stack) {
+export function finish(player, stack) {
   if (!stack || !isFish(stack.typeId) || system.currentTick - (last.get(player.id) ?? -9) <= 2) return;
   last.set(player.id, system.currentTick);
   const fish = speciesOf(stack);
-  if (fish) eatFish(player, fish);
+  if (!fish) return;
+  const more = extraFood(stack, fish);
+  // (Sättigung wie das Spiel sie rechnet: Nährwert × 0,3 × 2)
+  if (more) feed(player, more, more * 0.6);
+  eatFish(player, fish);
 }
 item("kingdomsatwar:fish", {
   onConsume({ itemStack, source }) {

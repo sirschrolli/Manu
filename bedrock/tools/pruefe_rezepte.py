@@ -44,6 +44,15 @@ def js_const(file, name):
     return json.JSONDecoder().raw_decode(text[start:])[0]
 
 
+def borrowed(node: dict) -> str | None:
+    """Die Tabelle von Minecraft, für die ein Zettel in einer unserer Truhen steht: ein unsichtbarer Stempel „kaw:loot:…“ in der ersten Zeile (tools/kaw/loot.py)."""
+    line = next((str(f["lore"][0]) for f in node.get("functions", []) if f.get("function") == "set_lore" and f.get("lore")), "")
+    if not re.fullmatch(r"(?:§[0-9a-f]){2,}", line):
+        return None
+    text = bytes.fromhex(line.replace("§", "")).decode()
+    return text.removeprefix("kaw:loot:") if text.startswith("kaw:loot:") else None
+
+
 class Pack:
     def __init__(self, out):
         self.bp = Path(out) / "bp"
@@ -76,8 +85,8 @@ class Pack:
     # ------------------------------------------------------------------------------------------ Rezepte
     def options(self, part):
         """Womit eine Zutat erfüllt ist: Liste von Kennungen – oder ["#tag"], wenn Minecraft den Tag selbst kennt."""
-        if isinstance(part, str):
-            return [part]
+        if isinstance(part, str):               # „minecraft:splash_potion:4“: Die Zahl sagt, was in der Flasche ist
+            return [re.sub(r"^(\w+:\w+):\d+$", r"\1", part)]
         if "tags" in part:                      # eine Frage wie in minecraft:repairable
             return [o for tag in re.findall(r"'([^']+)'", part["tags"]) for o in self.options({"tag": tag})]
         if "tag" in part:
@@ -135,7 +144,9 @@ class Pack:
                     for x in node:
                         walk(x)
                 elif isinstance(node, dict):
-                    if node.get("type") == "item" and "name" in node:
+                    if table := borrowed(node):
+                        nested[path].add(f"loot_tables/{table}.json")
+                    elif node.get("type") == "item" and "name" in node:
                         found.add(node["name"] if ":" in node["name"] else "minecraft:" + node["name"])
                     if node.get("type") == "loot_table" and "name" in node:
                         nested[path].add(node["name"])

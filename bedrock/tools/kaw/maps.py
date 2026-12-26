@@ -24,6 +24,16 @@ KINDS = {
     "legend_map": (("Sagenkarte", "Legend Map"), None, "stone", "night", (86, 70, 140)),
     "pirate_treasure_map": (f"item.{MOD}.pirate_treasure_map", None, "island", "sea", (34, 30, 30)),
     "tide_chart": (f"item.{MOD}.tide_chart", None, "shrine", "sea", (44, 104, 142)),
+    # Schatzkarten aus Köhlereien und Muschelfeldern: In Java sind es die von Minecraft, nur führen sie zu unseren Bauwerken (datagen/ModStructureTagsProvider)
+    "map_charcoal_camp": (("Karte zu einer Köhlerei", "Map to a Charcoal Burners' Camp"), None, "kiln", "forest", (62, 54, 48)),
+    "map_trial_arena": (("Karte zu einer Arena der Prüfungen", "Map to an Arena of Trials"), None, "arena", "hills", (176, 92, 44)),
+    "map_serpent_temple": (("Karte zu einem Schlangentempel", "Map to a Serpent Temple"), None, "serpent", "forest", (66, 126, 60)),
+    "map_robber_castle": (("Karte zu einer Raubritterburg", "Map to a Robber Baron's Castle"), None, "robbers", "forest", (140, 30, 26)),
+    "map_aqueduct": (("Karte zu einem Wasserstollen", "Map to an Aqueduct of the Ancients"), None, "arches", "hills", (58, 108, 156)),
+    "map_silent_cathedral": (("Karte zu einer Stillen Kathedrale", "Map to a Silent Cathedral"), None, "cathedral", "night", (70, 48, 104)),
+    "map_caravanserai": (("Karte zu einer Karawanserei", "Map to a Caravanserai"), None, "caravans", "meadow", (198, 138, 58)),
+    "map_clam_field": (("Karte zu einem Muschelfeld", "Map to a Clam Field"), None, "clam", "sea", (150, 112, 160)),
+    "map_treasure": (("Schatzkarte", "Treasure Map"), None, "cross", "sea", (178, 34, 28)),
 }
 SIZE = 64
 INK, FADED, RED = (92, 60, 32), (146, 108, 66), (178, 34, 28)
@@ -41,6 +51,14 @@ SIGNS = {
     "stone": ["w.w...###", ".G...#ww#", "w.w.#wpw#", "....#pwp#", "....#wpw#", "....#www#", "....#www#", "..#######"],
     "island": ["..gg.gg..", ".gg#g#gg.", "..g.#..g.", "....#....", "R.R.#....", ".R.##....", "R.RGGGG..", ".GGGGGGG."],
     "shrine": ["....B....", "..#.B.#..", "..B.B.B..", "..BBBBB..", "....B....", ".#######.", "..#w#w#..", "..#w#w#..", ".#######."],
+    "kiln": ["....#....", ".....#...", "....#....", "...###...", "..#####..", ".##o#o##.", ".#######.", "##o###o##", "#########"],
+    "arena": ["#.#.#.#.#", "#########", "#w#w#w#w#", "#w#w#w#w#", "#########", ".#wwwww#.", ".#wwRww#.", ".#wwwww#.", "..#####.."],
+    "serpent": ["...ggg...", "..gR.gg..", "..gg.....", "...gggg..", "......gg.", "..#####g.", ".##www##.", ".#ww#ww#.", "###w#w###"],
+    "robbers": ["R...R...R", "RR..RR..R", "#.#.#.#.#", "#########", "#w#####w#", "#w#rrr#w#", "###rrr###", "###rrr###", "#########"],
+    "arches": ["BBBBBBBBBBB", "###########", "##..###..##", "#....#....#", "#....#....#", "#....#....#", "#....#....#"],
+    "cathedral": ["..#...#..", ".###.###.", ".#w#.#w#.", ".#w###w#.", ".#w#p#w#.", ".#wpppw#.", ".#wpppw#.", ".#w###w#.", ".##www##."],
+    "caravans": ["....G....", "...###...", "..#www#..", "#.#####.#", "###www###", "#w#w#w#w#", "#ww###ww#", "#ww###ww#", "#########"],
+    "clam": ["..#####..", ".#w#w#w#.", "#w#w#w#w#", "#w#w#w#w#", "#ww#w#ww#", ".#w#w#w#.", "..#####..", "...BBB..."],
 }
 COLORS = {"#": INK, "R": RED, "r": (120, 24, 22), "B": (52, 96, 160), "G": (204, 156, 52), "g": (74, 122, 58), "w": (240, 228, 196), "p": (110, 66, 150), "o": (206, 104, 38)}
 #: Wo das Ziel liegt und woher der Weg kommt (Bildpunkte)
@@ -216,6 +234,9 @@ SMALL = {
     "tower": ["..B..", ".BBB.", ".#w#.", ".#w#.", "#####"], "dragon": ["o...o", "oo.oo", "ooooo", ".ooo.", "..o.."], "castle": ["#.#.#", "#####", "#w#w#", "##G##", "##G##"],
     "circle": [".R.B.", "o...g", "..G..", "p...R", ".B.o."], "tent": ["..#..", ".#g#.", "#ggg#", "#g#g#", "#####"], "stone": [".##..", "#ww#.", "#pw#.", "#ww#G", "#####"],
     "island": [".gRg.", "g.#.g", "..#..", ".GGG.", "BGGGB"], "shrine": ["B.B.B", "BBBBB", "..B..", ".#B#.", "#####"],
+    "kiln": ["..#..", "..#..", ".###.", "#o#o#", "#####"], "arena": ["#.#.#", "#####", "#w#w#", ".#R#.", ".###."], "serpent": [".ggg.", ".gR..", "..gg.", "#..g#", "#####"],
+    "robbers": ["R...R", "#.#.#", "#####", "#rrr#", "#rrr#"], "arches": ["BBBBB", "#####", "#.#.#", "#.#.#", "#.#.#"], "cathedral": ["#...#", "#.#.#", "#ppp#", "#ppp#", "##w##"],
+    "caravans": ["..G..", ".###.", "#www#", "#w#w#", "#w#w#"], "clam": [".###.", "#w#w#", "#w#w#", ".#w#.", "..#.."],
 }
 
 

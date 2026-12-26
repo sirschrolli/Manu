@@ -384,7 +384,9 @@ def trades(goods: Goods, offers: dict) -> dict:
             table.append(offer)
         return numbers[key]
 
-    lists = lambda variants, make: [[number(make(o)) for o in v] for v in variants]  # noqa: E731
+    # Den Spektralpfeil des Pfeilmachers gibt es in Bedrock nicht: Als gewöhnlicher stünde er noch einmal da, halb so viele für fast das Doppelte
+    gone = lambda o: (o.get("get") or {}).get("id") == "minecraft:spectral_arrow"  # noqa: E731
+    lists = lambda variants, make: [[number(make(o)) for o in v if not gone(o)] for v in variants]  # noqa: E731
     kinds = {}
     for name, offers_ in offers["citizen"].items():
         kinds["citizen/" + name] = lists([offers_], goods.offer)

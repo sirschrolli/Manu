@@ -21,6 +21,15 @@ kaw.map.about.expedition=Aldric Weißdorns Handschrift: der Weg zum nächsten La
 kaw.map.about.legend=Der Wanderer am Feuer hat den Ort gezeichnet, von dem seine Sage erzählt.
 kaw.map.about.pirate_treasure=Salzflecken, ein Ring vom Becher – und ein rotes X unter einer Palme. Hier liegt der Schatz der Piraten.
 kaw.map.about.tide_shrine=Eine Seekarte, von Hand gezogene Tiefenlinien. An der Küste steht ein Schrein, den das Meer einmal am Tag berührt.
+kaw.map.about.charcoal_camp=Rußige Fingerabdrücke am Rand. Zwischen den Bäumen steigt Rauch auf: Dort schwelt ein Kohlenmeiler.
+kaw.map.about.trial_arena=Ein Kreis aus Rängen, tief unter der Erde. Daneben steht: „Wer besteht, wird belohnt.“
+kaw.map.about.serpent_temple=Eine Schlange windet sich um einen Tempel im Dschungel. An den Stufen sind kleine Pfeile eingezeichnet.
+kaw.map.about.robber_castle=Rote Fahnen über einer Burg im Wald. Jemand hat notiert, wo die Beute liegt – und es wieder ausgestrichen.
+kaw.map.about.aqueduct=Bögen, durch die einmal Wasser floss. Der Stollen der Alten führt weit unter die Erde.
+kaw.map.about.silent_cathedral=Zwei Türme und ein dunkles Fenster, mit ganz leiser Feder gezeichnet. Am Rand steht nur: „Kein Laut.“
+kaw.map.about.caravanserai=Mauern, ein Tor, dahinter Schatten und Wasser: Hier rasteten die Karawanen auf dem Weg durch die Hitze.
+kaw.map.about.clam_field=Riesige Muscheln auf dem Grund des Meeres. Manche stehen offen, und in einigen glänzt es.
+kaw.map.about.treasure=Ein rotes X an der Küste, halb vom Salzwasser verwischt. Was dort im Schrein liegt, hat das Meer nie zurückgefordert.
 # Handel gegen Münzen (core/trade.js)
 kaw.trade.purse=Dein Beutel:
 kaw.trade.sell=Verkaufen:

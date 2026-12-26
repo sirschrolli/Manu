@@ -10,10 +10,11 @@
 import { answer, on } from "../core/bus.js";
 import { bodyOf } from "../core/mind.js";
 import { join, t, actionbar } from "../core/text.js";
-import { offer, offersOf, openTrade, shop } from "../core/trade.js";
+import { offer, openTrade, shop } from "../core/trade.js";
 import { recipeCard } from "../craft/kitchen.js";
 import { chart } from "../finds/maps.js";
 import { bagOf, fishCount, takeFish, upgrade } from "../fishing/bag.js";
+import { freshStock } from "./fresh.js";
 import { welcome } from "./people.js";
 
 const kinds = new Map();
@@ -24,7 +25,7 @@ const MAPS = { seal_map: "seal_circle", nest_map: "nest", realm_map: "realm", vi
 const RARITY = ["common", "uncommon", "rare", "epic", "legendary"];
 const fishOf = special => (special?.startsWith("sell_fish_") ? RARITY.indexOf(special.slice(10)) : -1);
 
-/** Welche Spielart der Waren er gerade führt: Nach jeder Pause sind es andere. */
+/** Aus welchem Zufall seine Waren gerade stammen (fresh.js): Nach jeder Pause sind es andere. */
 function variantOf(entity) {
   let own;
   try {
@@ -34,7 +35,7 @@ function variantOf(entity) {
   }
   const { wait, n } = shop(entity);
   if (!own || own.closed && !wait) {
-    own = { v: Math.floor(Math.random() * 1000), closed: false };
+    own = { v: Math.floor(Math.random() * 0x7fffffff), closed: false };
     entity.setDynamicProperty("kaw:stock", JSON.stringify(own));
   }
   return { v: own.v, wait, n };
@@ -47,7 +48,7 @@ on("traded", ({ trader }) => {
 
 /** Seine Angebote für diesen Spieler. */
 export function offersFor(player, entity, trader = describe(entity)) {
-  const { v } = variantOf(entity), all = [...(trader.first?.(player) ?? []), ...offersOf(trader.kind, v), ...(trader.offers ?? []).map(offer)];
+  const { v } = variantOf(entity), all = [...(trader.first?.(player) ?? []), ...freshStock(trader.kind, v), ...(trader.offers ?? []).map(offer)];
   return all.map(found => {
     if (found.special === "fish_bag_upgrade") {
       const bag = bagOf(player);

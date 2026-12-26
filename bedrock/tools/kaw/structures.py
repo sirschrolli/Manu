@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from .common import BEDROCK, MOD
+from .loot import BORROWED, TRAP
 from . import puzzle, siterules
 from .mcstructure import BLOCK_VERSION, Structure, byte, short
 from .vanillastates import Block, entity, parse, translate
@@ -50,7 +51,7 @@ ENTITY_IDS = {"chest": "Chest", "trapped_chest": "Chest", "barrel": "Barrel", "d
 
 
 #: Beutetabellen von Minecraft, die in Bedrock anders heißen
-VANILLA_LOOT = {"chests/jungle_temple_dispenser": "chests/dispenser_trap", "archaeology/ocean_ruin_warm": "entities/warm_ocean_ruins_brushable_block",
+VANILLA_LOOT = {**BORROWED, "chests/jungle_temple_dispenser": TRAP, "archaeology/ocean_ruin_warm": "entities/warm_ocean_ruins_brushable_block",
                 "archaeology/ocean_ruin_cold": "entities/cold_ocean_ruins_brushable_block", "archaeology/desert_pyramid":
                 "entities/desert_pyramid_brushable_block", "archaeology/desert_well": "entities/desert_well_brushable_block",
                 "archaeology/trail_ruins_common": "entities/trail_ruins_brushable_block_common",

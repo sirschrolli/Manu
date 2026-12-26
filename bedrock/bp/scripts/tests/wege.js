@@ -3,18 +3,18 @@
 import { BlockVolume, ItemStack, ItemTypes, world } from "@minecraft/server";
 import { setStats } from "../core/stats.js";
 import { goods } from "../core/trade.js";
-import { bless, luckyFind, secondRoll, share, untouched } from "../craft/treasure.js";
+import { bless, luckyFind, opened, secondRoll, share, untouched } from "../craft/treasure.js";
 import { OFFERS } from "../data/town_trades.js";
 import { spoils } from "../dungeon/trophies.js";
 import { probe } from "./lib/probe.js";
 
-const BORROWED = ["chests/bastion_bridge", "chests/bastion_hoglin_stable", "chests/bastion_other", "chests/bastion_treasure", "chests/dispenser_trap", "chests/trial_chambers/reward",
+const BORROWED = ["chests/bastion_bridge", "chests/bastion_hoglin_stable", "chests/bastion_other", "chests/bastion_treasure", "chests/trial_chambers/reward",
   "chests/trial_chambers/reward_ominous", "gameplay/fishing/junk", "gameplay/fishing/fish", "gameplay/fishing/treasure", "entities/cold_ocean_ruins_brushable_block",
   "entities/warm_ocean_ruins_brushable_block", "entities/desert_pyramid_brushable_block", "entities/trail_ruins_brushable_block_common", "entities/trail_ruins_brushable_block_rare",
   "pots/trial_chambers/corridor", "spawners/ominous/trial_chamber/consumables", "spawners/ominous/trial_chamber/key", "spawners/trial_chamber/consumables",
-  "spawners/trial_chamber/items_to_drop_when_ominous", "spawners/trial_chamber/key", ...["desert_pyramid", "jungle_temple", "ancient_city", "ruined_portal", "underwater_ruin_big",
-    "underwater_ruin_small", "woodland_mansion", "igloo_chest", "abandoned_mineshaft", "nether_bridge", "shipwrecksupply", "shipwrecktreasure", "buriedtreasure", "pillager_outpost",
-    "abandoned_camp_common_chest", "abandoned_camp_secret_chest", "simple_dungeon", "end_city_treasure", "trial_chambers/supply"].map(name => `chests/${name}`)];
+  "spawners/trial_chamber/items_to_drop_when_ominous", "spawners/trial_chamber/key", ...["desert_pyramid", "jungle_temple", "ancient_city", "ruined_portal", "woodland_mansion",
+    "igloo_chest", "abandoned_mineshaft", "nether_bridge", "shipwrecksupply", "shipwrecktreasure", "buriedtreasure", "pillager_outpost", "simple_dungeon", "end_city_treasure",
+    "trial_chambers/supply"].map(name => `chests/${name}`)];
 
 probe("Wege", async ({ ok, equal, player, dimension, at, wait }) => {
   const tables = world.getLootTableManager();
@@ -65,7 +65,8 @@ probe("Wege", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(1);
   ok(inside().length > 0 && !untouched(chest), `das Öffnen füllt sie (${inside().length} Stapel)`);
   setStats(me, "probe", { luck: 100 });
-  const before = [inside().length, count()], got = bless(me, chest, () => 0);
+  // (Die Gruft borgt sich ihre Beute von den Verliesen: Im ersten Griff wird der Zettel dafür eingelöst)
+  const before = [inside().length, count()], got = opened(me, chest, true, () => 0);
   ok(got.second && (got.found || inside().length === box().size) && inside().length > before[0] && count() > before[1] * 1.3, `mehr darin: ${before} -> ${inside().length},${count()} ${JSON.stringify(got)}`);
   equal(bless(me, chest, () => 1), { second: false, found: false }, "nicht jedes Mal");
   setStats(me, "probe");

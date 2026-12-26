@@ -10,6 +10,7 @@ import { particle, sound } from "../../core/fx.js";
 import { actionbar, t, tell } from "../../core/text.js";
 import { later, now, report } from "../../core/time.js";
 import { chance, dist, facing, rand, randInt } from "../../core/vec.js";
+import { chestLoot } from "../../craft/stamps.js";
 import { feelings, isTame, owns } from "../bond.js";
 import { creatureOf } from "../creatures.js";
 import { FOLLOW, SIT, modeOf, order, pet, petOf } from "../pets.js";
@@ -168,8 +169,7 @@ pet(MIMIC, {
     const loot = mimic.getDynamicProperty(BELLY);
     if (!loot || isTame(mimic)) return;
     try {
-      const manager = world.getLootTableManager(), table = manager.getLootTable(loot.replace(/^loot_tables\/|\.json$/g, ""));
-      for (const stack of (table && manager.generateLootFromTable(table)) ?? []) mimic.dimension.spawnItem(stack, { ...mimic.location, y: mimic.location.y + 0.5 });
+      for (const stack of chestLoot(loot.replace(/^loot_tables\/|\.json$/g, ""), mimic.dimension)) mimic.dimension.spawnItem(stack, { ...mimic.location, y: mimic.location.y + 0.5 });
     } catch (error) {
       report("Beute der Mimik", error);
     }

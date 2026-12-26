@@ -221,14 +221,17 @@ def dipping(ctx):
 
 
 def recipes(ctx):
-    """Braurezepte: (Name, Inhalt, Art). Aus dem seltsamen Trank entsteht der Trank zum Trinken; Schwarzpulver und Drachenatem machen daraus Wurf- und
-    Verweiltrank (Bedrock unterscheidet beim seltsamen Trank nicht, in welcher Flasche er steckt)."""
+    """Braurezepte: (Name, Inhalt, Art). Aus dem seltsamen Trank entsteht unser Trank, in jeder der drei Flaschen; Schwarzpulver und Drachenatem machen aus einem fertigen
+    Wurf- und Verweiltrank. „potion_type:awkward“ meint in Bedrock nur den Trinktrank. Wurf- und Verweiltrank erkennt es an der Zahl 4 hinter dem Namen: Ohne sie nähme es
+    jede solche Flasche, auch eine mit Wasser (beides auf dem Server nachgesehen, tests/brauen.js)."""
     def mix(name, start, reagent, end):
         return f"brew_{name}", {"input": start, "reagent": reagent, "output": end}, "recipe_brewing_mix"
 
     known = {name for name, *_ in kinds()}
     for reagent, base in REAGENTS.items():
         yield mix(base, "minecraft:potion_type:awkward", f"{MOD}:{reagent}", f"{MOD}:potion_{base}")
+        for shape in SHAPES[1:]:
+            yield mix(f"awkward_{shape}_{base}", f"minecraft:{shape}:4", f"{MOD}:{reagent}", f"{MOD}:{shape}_{base}")
         for shape in SHAPES:
             for prefix, dust in (("long", "minecraft:redstone"), ("strong", "minecraft:glowstone_dust")):
                 yield mix(f"{shape}_{prefix}_{base}", f"{MOD}:{shape}_{base}", dust, f"{MOD}:{shape}_{prefix}_{base}")
