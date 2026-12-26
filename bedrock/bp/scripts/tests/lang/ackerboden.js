@@ -6,6 +6,7 @@ import { bounds, designs } from "../../town/plans.js";
 import { check } from "../../town/sites.js";
 import { today } from "../../town/state.js";
 import { withLoaded } from "../../world/load.js";
+import { placesNear } from "../../world/places.js";
 import { probe } from "../lib/probe.js";
 import { endTown, newTown, raise, storage } from "../lib/siedlung.js";
 
@@ -53,6 +54,7 @@ probe("ackerboden", async ({ ok, player, dimension, wait }) => {
       say(`Entwurf ${b.d}: verloren ${lost.length}: ${JSON.stringify(turned)}`);
       ok(!lost.length, `Entwurf ${b.d}: ${lost.length} von ${first[i].size} Ackerboden verloren`);
     });
+    say(`Bauwerke der Welt ringsum: ${placesNear(dimension, at, 160, undefined, true).map(one => `${one.kind} (${one.entry.s}) ${one.box.x0}..${one.box.x1} ${one.box.z0}..${one.box.z1}`).join("; ") || "keine"}`);
     endTown(town);
   }, "acker");
 }, { seconds: 480 });

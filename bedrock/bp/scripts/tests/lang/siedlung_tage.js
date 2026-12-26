@@ -8,12 +8,15 @@ import { dist } from "../../core/vec.js";
 import { course, tally, trouble, walking } from "../../core/walk.js";
 import { clearing, ground } from "../../story/ambush.js";
 import { rescues } from "../../town/catchup.js";
+import { laid } from "../../town/doorsteps.js";
 import { citizensOf, idleReason, spawnCitizen, workHours } from "../../town/citizens.js";
 import { grow } from "../../town/jobs/lumberjack.js";
 import { alarm } from "../../town/life.js";
 import { check, startSite } from "../../town/sites.js";
 import { clock, P, today } from "../../town/state.js";
+import { Relief } from "../../world/ground.js";
 import { withLoaded } from "../../world/load.js";
+import { CELL, placesNear, settle } from "../../world/places.js";
 import { probe } from "../lib/probe.js";
 import { endTown, newTown, raise, storage } from "../lib/siedlung.js";
 
@@ -25,10 +28,30 @@ const say = text => console.warn(`[KAW] ${text}`), round = p => `${p.x.toFixed(1
 probe("siedlung_tage", async ({ ok, player, dimension, wait }) => {
   world.setAbsoluteTime(DAY * 10 + 23000);
   const { me } = await player({ mode: "Creative" });
-  const land = ["plains", "forest", "savanna", "taiga"].map(id => dimension.calculateClosestBiomeFromSeed({ x: 0, y: 64, z: 0 }, `minecraft:${id}`, { boundingSize: { x: 4096, y: 128, z: 4096 } })).find(Boolean);
-  if (!ok(land, "kein Land")) return;
+  // Welches Land? Hügelig darf es sein, aber alle zwölf Häuser müssen Platz finden: das erste ohne See
+  const lands = [];
+  for (const [x, z] of [[0, 0], [2000, 0], [0, 2000], [-2000, 0], [0, -2000], [3000, 3000], [-3000, 3000], [3000, -3000]]) for (const id of ["plains", "savanna"]) {
+    const found = dimension.calculateClosestBiomeFromSeed({ x, y: 64, z }, `minecraft:${id}`, { boundingSize: { x: 1800, y: 128, z: 1800 } });
+    if (found && !lands.some(one => Math.hypot(one.x - found.x, one.z - found.z) < 400)) lands.push(found);
+  }
+  for (const [i, land] of lands.entries()) if (await visit(land, i === lands.length - 1)) return;
+
+  /** Zieht dorthin; `false`: Das Land taugt nicht. */
+  async function visit(land, last) {
+  // (Der Bauhof der Welt ist hier schon gewesen: Sonst stellte er in diesen Tagen ein Räuberlager mitten auf die Felder.)
+  const cells = v => [Math.floor((v - REACH - 60) / CELL), Math.floor((v + REACH + 60) / CELL)], [cx0, cx1] = cells(land.x), [cz0, cz1] = cells(land.z);
+  for (let cx = cx0; cx <= cx1; cx++) for (let cz = cz0; cz <= cz1; cz++) settle("overworld", cx, cz);
   me.teleport({ x: land.x + 0.5, y: 160, z: land.z + 0.5 });
-  await withLoaded(dimension, { x0: land.x - REACH - 40, z0: land.z - REACH - 40, x1: land.x + REACH + 40, z1: land.z + REACH + 40 }, async () => {
+  return withLoaded(dimension, { x0: land.x - REACH - 40, z0: land.z - REACH - 40, x1: land.x + REACH + 40, z1: land.z + REACH + 40 }, async () => {
+    const view = new Relief(dimension).survey(land.x - 56, land.z - 56, land.x + 56, land.z + 56, 8);
+    say(`Land bei ${land.x} ${land.z}: Wasser ${view.water.toFixed(2)}, gebaut ${view.built.toFixed(2)}, Höhen ${view.low}..${view.high} (${view.spread})`);
+    if (!last && (view.none || view.water > 0.02 || view.built > 0.03 || view.spread > 16)) return false;
+    await live(land);
+    return true;
+  }, "tage");
+  }
+
+  async function live(land) {
     const banner = clearing(dimension, land.x, land.z, 5, 40), at = banner;
     if (!ok(at, "kein Platz für das Banner")) return;
     me.teleport({ x: at.x + 0.5, y: at.y + 13, z: at.z + 0.5 });
@@ -110,7 +133,8 @@ probe("siedlung_tage", async ({ ok, player, dimension, wait }) => {
     });
     const bangs = world.afterEvents.explosion.subscribe(({ source }) => note(`Explosion von ${source?.isValid ? source.typeId : "nichts"}`));
     let rang = false;
-    const driven = {};
+    const driven = {}, jumps = [];
+    let last = world.getAbsoluteTime();
     const timer = system.runInterval(() => world.setAbsoluteTime(world.getAbsoluteTime() + FAST), 1);
     const start = system.currentTick;
     try {
@@ -118,7 +142,9 @@ probe("siedlung_tage", async ({ ok, player, dimension, wait }) => {
         await wait(10);
         // Gemessen wird der Alltag: Wer hier ringsum haust (ein Räuberlager in Sichtweite), bleibt fort. Den Überfall misst ueberfall.js.
         for (const family of ["kaw_bandit", "monster"]) for (const e of dimension.getEntities({ location: at, maxDistance: 110, families: [family] })) driven[e.typeId] = (driven[e.typeId] ?? 0) + 1, e.remove();
-        const day = today() - from - 1, time = clock(), mark = days[day];
+        const day = today() - from - 1, time = clock(), mark = days[day], real = world.getAbsoluteTime();
+        if (Math.abs(real - last - 10 * (FAST + 1)) > 120) jumps.push(`${last} -> ${real} (Tag ${day}, die wahre Uhr ${time})`);
+        last = real;
         if (alarm(town) !== rang) {
           rang = !rang;
           const near = {};
@@ -157,6 +183,9 @@ probe("siedlung_tage", async ({ ok, player, dimension, wait }) => {
     days.forEach((mark, i) => say(`Tag ${i}: vormittags arbeiten ${mark.work} von ${all}, um 13500 im Bett ${mark.bed}, um 15500 ${mark.late}, Tore offen ${mark.open}${mark.awake.length ? `; nicht im Bett: ${mark.awake.slice(0, 4).join("; ")}` : ""}`));
     say(`Gehen in ${DAYS} Tagen: ${JSON.stringify(moved)}, Baustelle angeschoben ${rescues.count}-mal; Ackerboden ${acre} -> ${soil()}; Gebäude ${town.buildings.length}, Baustellen ${town.sites.length}, Leute ${town.people.length}`);
     say(`Stillstand beim Gehen (Sekunden): ${[...seen.values()].map(w => Math.round(w.total / 2)).sort((a, b) => b - a).join(" ")}`);
+    say(`Stufen vor Türen: ${laid.join("; ") || "keine nötig"}`);
+    if (jumps.length) say(`Sprünge der Uhr: ${jumps.slice(0, 6).join("; ")}`);
+    say(`Bauwerke der Welt ringsum: ${placesNear(dimension, at, 160, undefined, true).map(one => `${one.kind} (${one.entry.s}) ${one.box.x0}..${one.box.x1} ${one.box.z0}..${one.box.z1}`).join("; ") || "keine"}`);
     if (Object.keys(driven).length) say(`Vertrieben: ${JSON.stringify(driven)}`);
     if (alarms.length || blows.size) say(`Unruhe: ${alarms.slice(0, 8).join("; ")}; Schläge ${JSON.stringify([...blows])}`);
     for (const line of hung.slice(0, 14)) say(`hängt: ${line}`);
@@ -169,5 +198,5 @@ probe("siedlung_tage", async ({ ok, player, dimension, wait }) => {
     ok(days.every(mark => !mark.open), "nachts stehen Tore offen");
     ok(town.people.length === all, `${all - town.people.length} Leute sind verschwunden`);
     endTown(town);
-  }, "tage");
-}, { seconds: 1500 });
+  }
+}, { seconds: 1600 });

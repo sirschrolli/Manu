@@ -149,6 +149,8 @@ selbst. Hat ein simulierter Spieler die Welt gewechselt (versetzt oder dort gest
 Addon und mit einem gewöhnlichen Schneeball (gemessen): Mojangs Fehler, der echte Spieler nicht trifft. In Proben meldet er sich dort ab und kommt neu. Stürzt der Server im Dauerlauf ab, steht am Ende des Protokolls,
 was zuletzt geschah („SPUR“, `tests/lib/spur.js`). Gemessen auch: `getBlockBelow`/`getBlockAbove` liefern den Block mit, von dem man ausgeht (eine Schleife damit läuft ewig), und
 `getSkyLightLevel` sinkt nachts auf 4 – ob freier Himmel ist, sagt `underSky` aus `core/sky.js`.
+Wasser, Lava, Laub und Treppen übersieht das Spiel dabei leicht: Boden sucht man mit `groundAt` und `footing` aus `world/ground.js`, nie von Hand (Messwerte:
+[docs/BAUWERKE.md](docs/BAUWERKE.md), `tests/oberster.js`).
 
 **Sparsam sein.** Das Spiel läuft auf Handys: Dort rechnet ein Kern Welt und Skripte zugleich, drei- bis fünfmal langsamer als der Server in der Cloud. Die Probe
 `leistung` misst, was die Skripte kosten (`TESTS=leistung probe.sh NAME 300`; die Zeilen `[PROFIL]` nennen Themen, Zeitgeber und Funktionen in Millisekunden je

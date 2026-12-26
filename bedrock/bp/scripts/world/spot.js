@@ -1,4 +1,5 @@
 // Sucht in einem geladenen Gebiet den besten Platz für ein Bauwerk: eben genug, trocken oder tief genug, nicht auf fremden Bauten.
+import { ask } from "../core/bus.js";
 import { footprint } from "./build.js";
 import { SITES } from "./generated/sites.js";
 import { isNatural, isSoft, isWater, Relief } from "./ground.js";
@@ -73,6 +74,8 @@ export function* findSpot(kind, { dimension, relief, area, x, z, dice, must = 0,
         px = align(px, spec.tiles[0][0], area.x0 - size[0], area.x1 - size[2]);
         pz = align(pz, spec.tiles[0][2], area.z0 - size[1], area.z1 - size[3]);
       }
+      // (Wo jemand siedelt, baut die Welt nichts – auch nichts Versprochenes: Seine Felder und Wege sehen aus wie gewachsenes Land.)
+      if (ask("claimed", { dimension, x0: px + size[0], z0: pz + size[1], x1: px + size[2], z1: pz + size[3] })) continue;
       const found = yield* test({ kind, site, spec, size, dimension, relief, x: px, z: pz, must });
       yield;
       if (!found) continue;

@@ -1,10 +1,11 @@
 // Schmied, Wirt, Händler, Kartograf und Glasbläser: Sie stehen an ihrem Platz und bedienen. Der Schmied schmilzt dazwischen Erz und macht am
 // Morgen gutes Werkzeug für alle; der Wirt holt die Zutaten und kocht für die ganze Siedlung.
 import { particle, sound } from "../../core/fx.js";
-import { face, go } from "../../core/mind.js";
+import { face } from "../../core/mind.js";
 import { STROLL } from "../../core/walk.js";
 import { system } from "@minecraft/server";
 import { gesture, hold, jobTasks } from "../citizens.js";
+import { reach } from "../doorsteps.js";
 import { toolIron, tooled } from "../life.js";
 import { planOf, spot } from "../plans.js";
 import { clock, dimensionOf, save, today, workplaceOf } from "../state.js";
@@ -29,7 +30,7 @@ export function standOf(town, me) {
 function* toPlace(body) {
   const stand = standOf(body.town, body.me);
   if (!stand) return undefined;
-  yield* go(body, stand.at, { speed: STROLL * 1.3, reach: 0.6, wait: 60, patience: 1200 });
+  yield* reach(body, stand.at, { speed: STROLL * 1.3, reach: 0.6, patience: 1200 });
   return stand.shop;
 }
 

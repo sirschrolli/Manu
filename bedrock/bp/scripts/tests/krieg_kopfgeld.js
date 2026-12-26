@@ -59,6 +59,7 @@ probe("Kopfgeld: Steckbrief und Lager", async ({ ok, equal, player, dimension, a
   const near = dimension.getEntities({ location: gang, maxDistance: 24, families: ["kaw_bandit"] }), chief = near.find(e => e.id === gang.captain);
   const camp = { Feuer: dimension.getBlock(gang)?.typeId, Kiste: dimension.getBlock({ x: gang.x - 3, y: gang.y, z: gang.z + 2 })?.typeId, Beute: dimension.getBlock({ x: gang.x - 3, y: gang.y, z: gang.z + 2 })?.getComponent("minecraft:inventory")?.container };
   say("Lager", [gang.x, gang.y, gang.z], camp.Feuer, camp.Kiste, `Beute ${camp.Beute ? camp.Beute.size - camp.Beute.emptySlotsCount : "?"}`, near.map(e => `${e.typeId.slice(14)} ${e.nameTag}`));
+  ok(camp.Feuer === "minecraft:campfire" && [1, 2, 3].every(up => dimension.getBlock({ x: gang.x, y: gang.y + up, z: gang.z })?.isAir) && !dimension.getBlock({ x: gang.x + 9, y: gang.y + 2, z: gang.z })?.isLiquid, `das Lager steht nicht auf trockenem Land: ${[1, 2, 3].map(up => dimension.getBlock({ x: gang.x, y: gang.y + up, z: gang.z })?.typeId)}`);
   ok(!!chief && near.length >= 3 && near.length <= 5, `Bande: ${near.length}`);
   equal([camp.Feuer, camp.Kiste], ["minecraft:campfire", "minecraft:chest"], "Feuer und Kiste");
   ok(camp.Beute && camp.Beute.emptySlotsCount < camp.Beute.size, "die Kiste ist leer");

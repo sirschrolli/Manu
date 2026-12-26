@@ -20,7 +20,7 @@ import { pick } from "../core/vec.js";
 import { RUN, STROLL, standNear, standable } from "../core/walk.js";
 import { callHelp } from "../events/vampire/villages.js";
 import { placeById, placesNear } from "../world/places.js";
-import { doorsteps } from "./doorsteps.js";
+import { doorsteps, reach } from "./doorsteps.js";
 import { besideBed, chat, freeFromWall, gesture, hold, menace, say, serve, serving, sleepIn } from "./people.js";
 import { addReputation } from "./reputation.js";
 import { A, P, clock, townAt } from "./state.js";
@@ -281,17 +281,6 @@ function* standAt(body, at, speed) {
   }
   yield* reach(body, body.stand ?? middle, { speed, reach: 0.9 });
 }
-/**
- * Geht hin. Führt kein Weg hinein (die Tür hängt über dem Hang) oder hinaus, legt das Dorf Stufen an, und er versucht es noch einmal; zur Not steht er
- * gleich darauf dort – niemand drückt sich lange an einer Wand herum.
- */
-function* reach(body, goal, options) {
-  const { entity } = body, { dimension } = entity;
-  if (yield* go(body, goal, { ...options, jump: false })) return true;
-  if ((yield* doorsteps(dimension, goal)) || (yield* doorsteps(dimension, entity.location, true))) if (yield* go(body, goal, { ...options, jump: false })) return true;
-  return yield* go(body, goal, { ...options, wait: 40 });
-}
-
 function* work(body) {
   const { entity, folk, woman } = body, { dimension } = entity, craft = CRAFTS[folk.job], at = P(folk.work);
   const helper = folk.job === "peasant", end = now() + (helper ? 600 + rand(900) : 1800 + rand(1800)), bench = benchOf(dimension, at, craft.bench);

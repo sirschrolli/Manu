@@ -1,7 +1,8 @@
-// Stufen vor der Haustür: In einem Dorf am Hang hängt manche Tür über dem Boden oder liegt hinter einer Böschung. Findet ein Bewohner keinen Weg hinein, legt
-// das Dorf dort Stufen an – hinab bis zum Boden oder durch die Böschung hinauf. Angerührt wird nur gewachsener Boden, nie etwas Gebautes.
+// Stufen vor der Haustür: In einem Dorf (oder einer eigenen Siedlung) am Hang hängt manche Tür über dem Boden oder liegt hinter einer Böschung. Findet ein
+// Bewohner keinen Weg hinein, legt er dort Stufen an – hinab bis zum Boden oder durch die Böschung hinauf. Angerührt wird nur gewachsener Boden, nie Gebautes.
 import { BlockPermutation, BlockTypes } from "@minecraft/server";
 import { sound } from "../core/fx.js";
+import { go } from "../core/mind.js";
 import { report } from "../core/time.js";
 import { changed, passable, standable } from "../core/walk.js";
 import { isGrowth } from "./sites.js";
@@ -126,4 +127,15 @@ function lay(dimension, door, dx, dz, found) {
     }
   }
   return undefined;
+}
+
+/**
+ * Geht hin (`options` wie bei `go`). Führt kein Weg hinein (die Tür hängt über dem Hang) oder hinaus, legen die Leute Stufen an, und er versucht es noch
+ * einmal; zur Not steht er gleich darauf dort – niemand drückt sich lange an einer Wand herum, auch kein Baumeister, der sich im Rohbau eingebaut hat.
+ */
+export function* reach(body, goal, options) {
+  const { entity } = body, { dimension } = entity;
+  if (yield* go(body, goal, { ...options, jump: false })) return true;
+  if ((yield* doorsteps(dimension, goal)) || (yield* doorsteps(dimension, entity.location, true))) if (yield* go(body, goal, { ...options, jump: false })) return true;
+  return yield* go(body, goal, { ...options, wait: 40 });
 }

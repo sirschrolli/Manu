@@ -115,6 +115,7 @@ probe("Finsternis", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(isEclipse(), "sie beginnt nicht");
   equal([Math.floor(world.getTimeOfDay() / 100), Math.floor(time() / 100), day(), clockAhead()], [174, 44, d, 13000], "Uhr der Welt auf Nacht, die wahre Zeit bleibt");
   equal([fogOf(me), veilOf(me)], ["eclipse", ""], "Dunst");
+  equal(ask("sleepless"), true, "Niemand legt sich schlafen, auch die Soldaten im Feldlager nicht");
   const zombie = dimension.spawnEntity("minecraft:zombie", { x: at.x + 5.5, y: at.y, z: at.z + 5.5 });
   await wait(12);
   ok(zombie.isValid && !zombie.getComponent("minecraft:onfire"), "Untote brennen");

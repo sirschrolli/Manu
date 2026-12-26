@@ -1,6 +1,6 @@
 // Gründen: Wer das Stadtbanner aufstellt, gründet eine Siedlung (oder stellt sein Banner wieder auf). Antippen öffnet das Fenster der Siedlung.
 import { system, world } from "@minecraft/server";
-import { emit } from "../core/bus.js";
+import { answer, emit } from "../core/bus.js";
 import { block } from "../core/components.js";
 import { t, tell } from "../core/text.js";
 import { bounds, middle } from "./plans.js";
@@ -60,6 +60,14 @@ export function found(player, dimension, at) {
   emit("town_founded", { player, town: made.id });
   return made;
 }
+
+/** Gehört von diesem Kasten schon etwas einer Siedlung (samt einem Rand für den nächsten Rang)? Der Bauhof der Welt fragt, bevor er dort etwas hinstellt. */
+const RIM = 16;
+answer("claimed", ({ dimension, x0, z0, x1, z1 }) => towns().some(town => {
+  if (dimensionOf(town).id !== dimension.id) return false;
+  const [x, , z] = town.banner;
+  return Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1)) < radius(town) + RIM;
+}) || undefined);
 
 /** Löst eine Siedlung auf (Befehl, Untergang); die Häuser bleiben stehen. */
 export function disband(town) {

@@ -2,6 +2,7 @@
 // an Wänden hinauf. Das Spiel selbst kann große Wesen in der Luft nicht führen (es sucht Wege, wo Bögen gefragt sind).
 import { clamp, facing, flat, len, sub, yawTo } from "../core/vec.js";
 import { report } from "../core/time.js";
+import { footing } from "../world/ground.js";
 
 const wrap = a => ((a + 540) % 360 + 360) % 360 - 180;
 const NOTHING = { x: 0, y: 0, z: 0 };
@@ -16,7 +17,7 @@ export function groundAt(dimension, { x, y, z }) {
       const top = dimension.getTopmostBlock({ x: from.x, z: from.z });
       return top ? top.y + 1 : y;
     }
-    const below = dimension.getBlockBelow(from, { includeLiquidBlocks: true, includePassableBlocks: false, maxDistance: 200 });
+    const below = footing(dimension, from, 200);
     return below ? below.y + 1 : min;
   } catch {
     return y;                                                                // nicht geladen

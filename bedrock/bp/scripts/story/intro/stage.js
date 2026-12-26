@@ -1,25 +1,28 @@
 // Der Schauplatz des Intros: Es spielt im eigenen Land, gleich am Anfang der Welt. Hier wird nachgesehen, wie das Land liegt, wohin man blickt, wie
 // hoch die Drachen schweben müssen und wo das Heer einen freien Platz hat (wie der Anfang von `IntroFlight` in Java).
 import { job, wait } from "../../core/time.js";
+import { crown } from "../../events/land.js";
 import { withLoaded } from "../../world/load.js";
 import { ground } from "../ambush.js";
 import { AHEAD, at, dir, pillar, plus, RADIUS } from "./paths.js";
 
-const REACH = 102, STEP = 3, SIDE = (2 * REACH) / STEP + 1;
+export const REACH = 102, STEP = 3, SIDE = (2 * REACH) / STEP + 1;
 /** So lange (Ticks) wird höchstens auf das Land gewartet; was dann fehlt, wird geschätzt. */
 const PATIENCE = 260;
-const TREE = /leaves|_log$|_stem$|wood$|mushroom_block|bamboo|mangrove_roots/;
+const TREE = /leaves|_log$|_stem$|wood$|mushroom_block|bamboo|mangrove_roots/, TALL = 34;
 
-/** Tastet das Land rings um `home` ab: Höhe des obersten Blocks, Laub, Wasser. */
-function survey(dimension, home) {
+/** Tastet das Land rings um `home` ab: Höhe des obersten Blocks, Laub, Wasser. (`getTopmostBlock` sieht durch Laub und Wasser hindurch: Was über dem Boden
+ *  steht, sagt erst der Blick von oben – aus Baumhöhe, von ganz oben dauerte er zu lange.) */
+export function survey(dimension, home) {
   const map = new Array(SIDE * SIDE);
   return new Promise(resolve => job((function* () {
     try {
       for (let i = 0; i < SIDE; i++) {
         for (let j = 0; j < SIDE; j++) {
           try {
-            const block = dimension.getTopmostBlock({ x: home.x - REACH + i * STEP, z: home.z - REACH + j * STEP });
-            if (block) map[i * SIDE + j] = { y: block.y + 1, tree: TREE.test(block.typeId), wet: block.isLiquid };
+            const x = home.x - REACH + i * STEP, z = home.z - REACH + j * STEP, block = dimension.getTopmostBlock({ x, z }), top = block && crown(dimension, x, z, block.y + TALL);
+            const tree = TREE.test(top?.typeId ?? "") || TREE.test(block?.typeId ?? ""), wet = !!top?.isLiquid;
+            if (block) map[i * SIDE + j] = { y: (tree || wet ? Math.max(block.y, top?.y ?? 0) : block.y) + 1, tree, wet };
           } catch {
             // hier ist nichts geladen
           }

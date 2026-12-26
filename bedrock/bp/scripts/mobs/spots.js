@@ -2,6 +2,7 @@
 // statt der Natur setzen (eigene Welten, Bauwerke, Schneestürme).
 import { GROUNDS } from "../data/spawns.js";
 import { randInt } from "../core/vec.js";
+import { isFirm } from "../world/ground.js";
 
 const SOILS = Object.fromEntries(Object.entries(GROUNDS).map(([name, blocks]) => [name, new Set(blocks)]));
 const typeAt = (dimension, x, y, z) => dimension.getBlock({ x, y, z })?.typeId ?? "";
@@ -20,8 +21,14 @@ function shore(dimension, x, y, z, reach) {
 const SEARCH = {
   /** Fester Boden unter `from`, darüber zwei Blöcke Platz (die Suche kommt von oben ungehindert herunter). */
   ground(dimension, x, from, z, need) {
-    const block = dimension.getBlockBelow({ x, y: from, z }, { maxDistance: 60, includePassableBlocks: false, includeLiquidBlocks: true });
-    if (!block || from - block.y < 3 || block.isLiquid || (need.on && !SOILS[need.on].has(block.typeId))) return undefined;
+    // (Diese Suche sieht nur volle Blöcke, durch Laub, Stufen, Glas und Wasser geht sie hindurch: Was über dem Boden ist, muss man eigens nachsehen – sonst
+    // stünden Trolle auf dem Meeresgrund und Räuber in einem Zaun.)
+    const block = dimension.getBlockBelow({ x, y: from, z }, { maxDistance: 60, includePassableBlocks: false });
+    if (!block || from - block.y < 3 || (need.on && !SOILS[need.on].has(block.typeId))) return undefined;
+    for (const up of [1, 2]) {
+      const over = block.above(up);
+      if (!over || over.isLiquid || isFirm(over)) return undefined;
+    }
     const y = block.y + 1, near = need.shore ?? need.deep?.[1];
     return near && !shore(dimension, x, y, z, near) ? undefined : { x, y, z };
   },

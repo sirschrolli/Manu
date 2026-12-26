@@ -6,6 +6,7 @@
 // Es ist dunkel, die Sterne kommen heraus, Untote brennen nicht. Danach geht sie genau dort weiter, wo sie ohne die Finsternis wäre; den Sprung
 // verdeckt ein Lidschlag. `clock()` in clock.js kennt immer die wahre Zeit. Alles übersteht ein Neuladen mittendrin.
 import { world } from "@minecraft/server";
+import { answer } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { sound } from "../core/fx.js";
 import { t, tell } from "../core/text.js";
@@ -34,6 +35,8 @@ export function coverage(now = time()) {
   return (PARTIAL_END - now) / (PARTIAL_END - TOTAL_END);
 }
 export const isEclipse = () => !!running("eclipse");
+// (Die Uhr der Welt steht dann auf Mitternacht: Wer sie liest, um schlafen zu gehen – Soldaten im Feldlager –, bleibt trotzdem auf, wie in Java.)
+answer("sleepless", () => isEclipse() || undefined);
 /** Ruft für heute (ist der Vormittag vorbei, für morgen) eine Finsternis herbei oder schickt sie fort. */
 export function callEclipse(wanted) {
   own().day = wanted ? day() + (time() < TOTAL_END ? 0 : 1) : -1;

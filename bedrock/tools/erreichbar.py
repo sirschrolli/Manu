@@ -77,7 +77,7 @@ class Package:
         self.said = set(re.findall(r"""["'`]([\w#/:.]+)["'`]""", self.code))
         tabs = "|".join(sorted({name.split("/")[0] for name, _ in self.rows}))
         self.templates = [(t, template(t)) for t in set(re.findall(rf"`((?:{tabs})/[^`]*\$\{{[^`]*)`", self.code))]
-        self.companions = "\n".join(text for name, text in self.scripts.items() if name.startswith("companions/"))
+        self.companions = "\n".join(text for name, text in self.scripts.items() if name.startswith("companions/") or 'emit("tamed"' in text)
         self.lists()
 
     def lists(self):

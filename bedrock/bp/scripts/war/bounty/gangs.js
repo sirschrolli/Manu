@@ -121,7 +121,8 @@ export function wantedOn(stack) {
   const text = stack?.getDynamicProperty(KEY);
   if (typeof text !== "string") return undefined;
   const wanted = JSON.parse(text), gang = gangOf(wanted.gang);
-  return { ...wanted, state: gang ? gang.s : wanted.done ? CLOSED : -1 };
+  // (wo sie jetzt lagert: Fand sie dort, wo sie hinwollte, keinen Platz, liegt ihr Lager ein Stück daneben)
+  return { ...wanted, ...(gang ? { x: gang.x, z: gang.z } : {}), state: gang ? gang.s : wanted.done ? CLOSED : -1 };
 }
 loreLines("Steckbrief", 20, stack => {
   if (stack.typeId !== POSTER && stack.typeId !== RING) return [];

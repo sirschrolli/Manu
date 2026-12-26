@@ -63,18 +63,21 @@ const PLANT = /(grass|fern|flower|bush|vine|tulip|dandelion|poppy|orchid|allium|
 export const isTree = id => TREE.test(id);
 export const isGrowth = id => TREE.test(id) || PLANT.test(id) && !id.endsWith("grass_block") && !id.endsWith("mycelium");
 export const isWater = id => id === "minecraft:water" || id === "minecraft:flowing_water";
+/** Steht in diesem Block Wasser (auch um Tang und Seegras)? */
+export const isWet = block => !!block && (isWater(block.typeId) || block.isWaterlogged || /kelp|seagrass|bubble_column/.test(block.typeId));
 
-/** Der Boden einer Säule: { y: erste freie Lage darüber, water } – Bäume und Pflanzen zählen nicht. undefined: nicht geladen. */
+/** Der Boden einer Säule: { y: erste freie Lage darüber, water: steht mehr als eine Lage Wasser darüber? } – Bäume und Pflanzen zählen nicht.
+ *  undefined: nicht geladen. */
 export function groundAt(dimension, x, z) {
   try {
-    let block = dimension.getTopmostBlock({ x, z }), water = false;
+    let block = dimension.getTopmostBlock({ x, z });
     for (let i = 0; i < 40 && block; i++) {
       const id = block.typeId;
-      if (isWater(id)) water = true;
-      else if (id !== "minecraft:air" && !isGrowth(id)) return { y: block.y + 1, water };
+      if (id !== "minecraft:air" && !isWater(id) && !isGrowth(id)) break;
       block = block.below(1);
     }
-    return block && { y: block.y + 1, water };
+    // (Die Suche von oben sieht durch Wasser hindurch bis auf den Grund: nachsehen, was darüber steht. Eine Pfütze stört nicht, wie in Java.)
+    return block && { y: block.y + 1, water: isWet(block.above(1)) && isWet(block.above(2)) };
   } catch {
     // nicht geladen (am Rand des Geladenen gibt es den Block, aber er antwortet nicht)
     return undefined;

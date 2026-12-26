@@ -10,6 +10,7 @@ import { sound, soundTo } from "../../core/fx.js";
 import { book } from "../../core/store.js";
 import { join, t, tell, title } from "../../core/text.js";
 import { every } from "../../core/time.js";
+import { ground as dry } from "../../story/ambush.js";
 import { allTowns, dragonFoes, dragonsDefend, ownTownOf, townPlunder, townStore, townTier } from "../links.js";
 import { everyFighter, fighterOf, roomFor } from "../fighter.js";
 import { enemies } from "./lords.js";
@@ -36,16 +37,9 @@ export function band(realm, number, tier, roll = () => Math.floor(Math.random() 
   return out;
 }
 /** Fester, trockener Boden in dieser Spalte – oder nichts. */
-function ground(dimension, x, z) {
-  try {
-    const top = dimension.getTopmostBlock({ x, z });
-    if (!top || top.isLiquid) return undefined;
-    let block = top;
-    for (let i = 0; i < 12 && block && /leaves|log|grass$|fern|flower|bush|snow_layer|mushroom/.test(block.typeId) && !/grass_block/.test(block.typeId); i++) block = block.below();
-    return block && !block.isLiquid && !block.isAir ? { x: block.location.x + 0.5, y: block.location.y + 1, z: block.location.z + 0.5 } : undefined;
-  } catch {
-    return undefined;                                                     // nicht geladen
-  }
+export function ground(dimension, x, z) {
+  const found = dry(dimension, x, z);
+  return found && { x: found.x + 0.5, y: found.y, z: found.z + 0.5 };
 }
 /** Der Sammelplatz: auf der Seite, auf der die Burg liegt. */
 export function musterPoint(dimension, realm, [bx, , bz]) {

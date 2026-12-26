@@ -5,6 +5,7 @@
 //   find(dimension, ort)            die nächste Reihe im Umkreis: { axis: "x" | "z", from, to, across, y } – oder nichts
 //   obstruction(dimension, reihe)   der erste Block, der in der Bahn stört (oder wo der Boden fehlt)
 import { struck } from "../../core/ray.js";
+import { footing } from "../../world/ground.js";
 
 export const MIN_LENGTH = 16, MAX_LENGTH = 64;
 /** So weit liegt die Mitte der Bahn neben der Schranke; so weit vor dem Ende warten die Reiter; so weit dahinter wendet der Ritter. */
@@ -73,8 +74,8 @@ export function obstruction(dimension, l) {
       if (found) return found;
     }
     for (let a = l.from - 2; s && a <= l.to + 2; a++) {
-      const place = at(l, a + 0.5, s, 0.4), ground = dimension.getBlockBelow(place, { maxSteps: 2, includePassableBlocks: false, includeLiquidBlocks: false });
-      if (ground?.location.y !== l.y - 1) return { x: Math.floor(place.x), y: l.y - 1, z: Math.floor(place.z) };
+      const place = at(l, a + 0.5, s, 0.4), ground = footing(dimension, place, 2);
+      if (ground?.location.y !== l.y - 1 || ground.isLiquid) return { x: Math.floor(place.x), y: l.y - 1, z: Math.floor(place.z) };
     }
   }
   return undefined;

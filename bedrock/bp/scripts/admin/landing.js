@@ -9,7 +9,7 @@ const DEADLY = /lava|fire|magma|cactus|campfire|powder_snow/;
 const open = block => !!block && !block.isLiquid && !isFirm(block) && !DEADLY.test(block.typeId);
 const RADIUS = 40;
 
-function stand(dimension, x, z) {
+export function stand(dimension, x, z) {
   const { min, max } = dimension.heightRange;
   try {
     if (dimension.id === "minecraft:nether") {
@@ -20,7 +20,8 @@ function stand(dimension, x, z) {
       return undefined;
     }
     const top = dimension.getTopmostBlock({ x, z });
-    if (!top || DEADLY.test(top.typeId) || top.location.y > max - 4) return undefined;
+    // (die Suche von oben sieht durch Wasser, Lava und Laub hindurch: nachsehen, was über dem Boden steht)
+    if (!top || DEADLY.test(top.typeId) || top.location.y > max - 4 || !open(top.above(1)) || !open(top.above(2))) return undefined;
     return { x: x + 0.5, y: top.location.y + 1, z: z + 0.5 };
   } catch {
     return undefined;       // am Rand des geladenen Gebiets

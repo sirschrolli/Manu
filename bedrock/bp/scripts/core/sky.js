@@ -8,6 +8,7 @@ import { WeatherType, world } from "@minecraft/server";
 import { ask } from "./bus.js";
 import { book } from "./store.js";
 import { guard } from "./time.js";
+import { isFirm } from "../world/ground.js";
 
 const OVERWORLD = "minecraft:overworld";
 const weather = book("kaw:weather", () => ({ now: WeatherType.Clear }));
@@ -22,14 +23,20 @@ export const isNight = entity => above(entity) && world.getTimeOfDay() >= 13000 
 export const isDay = entity => above(entity) && (world.getTimeOfDay() < 12500 || world.getTimeOfDay() >= 23500);
 export const fullMoon = () => world.getMoonPhase() === 0;
 
-/** Liegt über dieser Stelle nur Himmel (oder Glas)? Das Himmelslicht taugt dafür nicht: Es wird nachts und bei Regen schwächer (gemessen: 4 um Mitternacht). */
+/** Alles, auch Laub, Treppen, Stufen und Wasser. (Gemessen: Ohne `includePassableBlocks` sieht `getBlockAbove` nur volle Blöcke – ein Dach aus Treppen,
+ *  eine Baumkrone, das Meer gälten als freier Himmel.) */
+const ANY = { includeLiquidBlocks: true, includePassableBlocks: true };
+/** Fest, und doch sieht man den Himmel daran vorbei */
+const THIN = /glass|pane$|_bars$|grate|fence|_wall$|door$|lantern|chain|chest|hopper|candle|pot$|potted|skull|head$|anvil|bell$|rod$|scaffolding|cactus|bamboo|waterlily|dripleaf|cluster|chandelier/;
+/** Liegt über dieser Stelle nur Himmel (oder Glas, Gitter, Gewächse)? Dächer, Laub, Wasser und Eis verdecken ihn, wie `canSeeSky` in Java. Das Himmelslicht taugt
+ *  dafür nicht: Es wird nachts und bei Regen schwächer (gemessen: 4 um Mitternacht). */
 export function openSky(dimension, at) {
   let from = at;
   try {
-    for (let i = 0; i < 8; i++) {
-      const block = dimension.getBlockAbove(from, { includeLiquidBlocks: true, includePassableBlocks: false, maxSteps: 400 });
+    for (let i = 0; i < 24; i++) {
+      const block = dimension.getBlockAbove(from, ANY);
       if (!block) return true;
-      if (!block.typeId.includes("glass")) return false;
+      if (block.isLiquid || block.isWaterlogged || isFirm(block) && !THIN.test(block.typeId)) return false;
       from = { x: at.x, y: block.y + 1, z: at.z };
     }
   } catch {

@@ -7,7 +7,7 @@ import { seen } from "../core/walk.js";
 import { PEOPLED, placesNear } from "../world/places.js";
 import { dressOf } from "./dress.js";
 import { bounds, designs, plan, spot } from "./plans.js";
-import { isGrowth } from "./sites.js";
+import { isGrowth, isWet } from "./sites.js";
 import { erect } from "./work.js";
 
 const NEAR = 220, RIM = 14, STEP = 4, UNEVEN = 2;
@@ -19,11 +19,13 @@ const SOIL = /^minecraft:(grass_block|dirt|coarse_dirt|podzol|snow|mycelium|moss
 let busy = false;
 
 /** Der gewachsene Boden einer Säule: seine erste freie Lage; undefined: Wasser, ein Weg, etwas Gebautes oder nicht geladen. */
-function soil(dimension, x, z) {
+export function soil(dimension, x, z) {
   try {
     let block = dimension.getTopmostBlock({ x, z });
     for (let i = 0; i < 30 && block && (block.isAir || isGrowth(block.typeId)); i++) block = block.below(1);
-    return block && SOIL.test(block.typeId) ? block.y + 1 : undefined;
+    // (die Suche von oben sieht durch Wasser und Lava hindurch: Was darunter liegt, ist kein Bauland)
+    const over = block?.above(1);
+    return block && SOIL.test(block.typeId) && !isWet(over) && !over?.isLiquid ? block.y + 1 : undefined;
   } catch {
     return undefined;
   }

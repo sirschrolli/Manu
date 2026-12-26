@@ -16,6 +16,7 @@ import { struck } from "../core/ray.js";
 import { actionbar, join, lines, t } from "../core/text.js";
 import { every, guard, later, report, soon } from "../core/time.js";
 import { dist } from "../core/vec.js";
+import { footing } from "../world/ground.js";
 import { cloud } from "./light.js";
 import { heroEntry } from "./menu_window.js";
 import { bring, current, forgetPack, ID, idOf, inside, isPack, KINDS, label, OPEN, owe, owed, packId, stampOf, store, stray, used, USED, usedOf, VERSION } from "./pack_store.js";
@@ -84,8 +85,8 @@ function spotFor(player) {
     if (hit) far = Math.min(far, hit.far - 0.45);
   }
   const spot = { x: at.x + way.x * Math.max(0.5, far), y: at.y, z: at.z + way.z * Math.max(0.5, far) };
-  const ground = dimension.getBlockBelow({ ...spot, y: at.y + 0.6 }, { maxDistance: 3, includePassableBlocks: false });
-  if (ground) spot.y = Math.max(ground.y + 1, at.y - 2);
+  const ground = footing(dimension, { ...spot, y: at.y + 0.6 }, 3);
+  if (ground && !ground.isLiquid) spot.y = Math.max(ground.y + 1, at.y - 2);
   return spot;
 }
 

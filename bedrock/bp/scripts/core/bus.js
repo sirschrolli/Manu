@@ -116,6 +116,7 @@
 //   recipe_card, tome, curse_item, forge_item, dish, drink, fish       fertige Gegenstände für Händler und Beute; fish_bag, upgrade_fish_bag, take_fish: der
 //                      Beutel des Anglers für den Fischer (alles mit Beispielen: craft/offers.js)              Handwerk
 //   village_name       dimension, at                Name des Dorfs an dieser Stelle (Text)                      Siedlung
+//   claimed            dimension, x0, z0, x1, z1    ja, wenn dort jemand siedelt: Der Bauhof der Welt stellt dort nichts hin      Siedlung
 //   meter              player, id                   eine Zahl für die Fortschritte („building/house“, „fish_species“, „hearts“, „branch/miner“, „spell/fire“ …
 //                                                   alle Kennungen: progress/meters.js)                         wer sie führt
 //   enchantments       item                         eigene Verzauberungen auf einem Gegenstand, ["lifesteal", …]  Handwerk
@@ -149,7 +150,7 @@
 //   festival                                        { id, day, treat: { item, amount, price } } des Fests von heute     Ereignisse
 //   festival_places    dimension, at, radius        [{ x, y, z, name }], wo außer den Dörfern noch gefeiert wird (Masten, Wimpel, Feuerwerk)     Siedlung
 //   snowfall                                        { left, thunder }, wenn im Winter Schnee statt Regen fällt  Ereignisse
-//   sleepless                                       ja, solange niemand Schlaf findet (Blutmond): Bewohner und Soldaten bleiben auf     Ereignisse
+//   sleepless                                       ja, solange niemand Schlaf findet (Blutmond, Finsternis): Bewohner und Soldaten bleiben auf     Ereignisse
 //   storm              dimension, at                „sand“ oder „snow“, wenn hier gerade ein Sturm tobt        Ereignisse
 //   vampire, shunned   player                       ja, wenn er ein Vampir ist; ja, wenn ihn die Menschen davonjagen (nicht im Kreativmodus)     Ereignisse
 //   vampire_mode                                    ja, wenn es in dieser Welt Vampire gibt                     Ereignisse

@@ -14,6 +14,7 @@ import { dist, flat, pick } from "../core/vec.js";
 import { HURRY, RUN, STROLL, seen, standNear } from "../core/walk.js";
 import { G } from "../data/town_glyphs.js";
 import { settle } from "./beds.js";
+import { reach } from "./doorsteps.js";
 import { alarm, food, meal, pace, raiseAlarm } from "./life.js";
 import { besideBed, chat, freeFromWall, gesture, heal, hold, menace, rest, serve, serving, sleepIn } from "./people.js";
 import { bounds, planOf, spot } from "./plans.js";
@@ -238,7 +239,7 @@ function* sleep(body) {
       if (entity.isValid) rest(body);
     }
   }
-  yield* sleepIn(body, P(me.bed), { clock, from: DAY.sleep, late: DAY.late, awake: () => ask("sleepless", {}, false), lost: () => nudgeBeds(town) });
+  yield* sleepIn(body, P(me.bed), { clock, from: DAY.sleep, late: DAY.late, awake: () => ask("sleepless", {}, false), lost: () => nudgeBeds(town), walk: reach });
 }
 function nudgeBeds(town) {
   system.runTimeout(() => settle(town), 20);
@@ -257,7 +258,7 @@ function* hide(body) {
   if (me.job === "miner" && work && entity.location.y < work.at[1] - 3) {
     while (true) yield* heal(body, 100);
   }
-  yield* go(body, bedside(town, me) ?? besideBanner(town), { speed: RUN, reach: 1.2 });
+  yield* reach(body, bedside(town, me) ?? besideBanner(town), { speed: RUN, reach: 1.2 });
   while (true) yield* heal(body, 60);
 }
 

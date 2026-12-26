@@ -12,6 +12,7 @@
 import { world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
 import { book } from "../core/store.js";
+import { clock as now } from "../events/clock.js";
 import { bounds, inside, isGreat, planOf, spot } from "./plans.js";
 import { BUILDINGS, CAMP, DAY, JOBS, TIERS, VILLAGE } from "./types.js";
 
@@ -73,9 +74,9 @@ export function nextNumber() {
 }
 
 // ------------------------------------------------------------------------------------------------ Zeit
-export const now = () => world.getAbsoluteTime();
+// (Die wahre: Während einer Sonnenfinsternis steht die Uhr der Welt eine Minute lang auf Mitternacht – davon geht niemand zu Bett.)
+export { clock as now, time as clock } from "../events/clock.js";
 export const today = () => Math.floor(now() / DAY.length);
-export const clock = () => world.getTimeOfDay();
 
 // ------------------------------------------------------------------------------------------------ Orte
 export const P = a => ({ x: a[0], y: a[1], z: a[2] });

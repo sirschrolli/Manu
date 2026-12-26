@@ -55,6 +55,25 @@ const isOpen = id => known(open, id, i => OPEN.test(i) && !TOUGH.test(i) && i !=
 export const isFirm = block => !!block && !block.isAir && !block.isLiquid && known(firm, block.typeId, id => TOUGH.test(id) || (!isSoft(id) && !(OPEN.test(id) && id !== "minecraft:bell")));
 export const isWater = id => id === WATER || id === "minecraft:flowing_water";
 
+/**
+ * Worauf man zu stehen (oder zu schwimmen) käme, fiele man hier hinab: der nächste Block mit Körper – auch Laub, Stufen, Zäune, Glas – oder die Fläche von Wasser
+ * und Lava (`isLiquid`); undefined, wenn auf `far` Blöcken nichts kommt oder nichts geladen ist. Der Block an der Stelle selbst zählt mit.
+ * (Gemessen, tests/oberster.js: `getBlockBelow` mit `includePassableBlocks: false` sieht nur volle Blöcke, und Wasser auch mit `includeLiquidBlocks` nie.)
+ */
+export function footing(dimension, { x, y, z }, far = 64) {
+  const least = y - far;
+  try {
+    for (let i = 0; i < 16 && y > least; i++) {
+      const block = dimension.getBlockBelow({ x, y, z }, { includePassableBlocks: true, includeLiquidBlocks: true, maxDistance: Math.ceil(y - least) });
+      if (!block || block.isLiquid || underWater(block) || isFirm(block)) return block;
+      y = block.y - 1;                                                       // Gras, Schnee, eine Fackel: darunter weiter
+    }
+  } catch {
+    // nicht geladen oder unter der Welt
+  }
+  return undefined;
+}
+
 const underWater = block => block && (isWater(block.typeId) || block.isWaterlogged || /kelp|seagrass/.test(block.typeId));
 
 /** Meeresspiegel der Oberwelt: Dort liegt fast alles Wasser, dort wird zuerst nachgesehen. */

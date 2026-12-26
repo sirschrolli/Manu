@@ -1,22 +1,18 @@
 // Orte der Questreihen: der überfallene Wagen am Weg und das Lager der Bande. Sie entstehen erst, wenn jemand in die Nähe kommt – vorher ist
 // das Land dort nicht geladen (wie `AmbushSite` und die Lager der Banden in Java).
-import { BlockPermutation, ItemStack } from "@minecraft/server";
+import { BlockPermutation, BlockVolume, ItemStack } from "@minecraft/server";
 import { rand } from "../core/vec.js";
+import { groundAt, isFirm, isNatural } from "../world/ground.js";
 
 const block = (id, states) => BlockPermutation.resolve(id, states);
 const WATER = /water|lava|kelp|seagrass|ice$/;
-const SOFT = /air|grass|fern|flower|leaves|log|vine|bush|snow_layer|poppy|dandelion|tulip|daisy|mushroom|azalea|bamboo|cactus|web|petals|litter|orchid|allium|lily|berries|sapling|plant|sunflower|rose|lilac|peony/;
 
-/** Der feste Boden unter freiem Himmel, ohne Bäume und Gras; nichts, wenn dort Wasser steht oder das Land nicht geladen ist. */
+/** Der feste Boden unter freiem Himmel, ohne Bäume und Gras – wo die Füße stehen; nichts, wenn dort Wasser steht oder das Land nicht geladen ist. */
 export function ground(dimension, x, z) {
-  let found;
-  try {
-    found = dimension.getTopmostBlock({ x: Math.floor(x), z: Math.floor(z) });
-    while (found && SOFT.test(found.typeId)) found = found.below();
-  } catch {
-    return undefined;
-  }
-  return found && !WATER.test(found.typeId) ? { x: found.x, y: found.y + 1, z: found.z } : undefined;
+  const at = { x: Math.floor(x), z: Math.floor(z) }, found = groundAt(dimension, at.x, at.z);
+  if (!found || found.water || WATER.test(found.id)) return undefined;
+  // (die Suche von oben sieht auch durch Lava hindurch)
+  return dimension.getBlock({ ...at, y: found.y + 1 })?.isLiquid ? undefined : { x: at.x, y: found.y + 1, z: at.z };
 }
 
 const SEAS = ["ocean", "deep_ocean", "cold_ocean", "lukewarm_ocean", "river"].map(id => `minecraft:${id}`), SEA = 63;
@@ -32,38 +28,106 @@ export function wet(dimension, { x, z }) {
   }
 }
 
-/** Ein ebener, trockener Platz für `radius` Blöcke ringsum, so nah wie möglich an (x, z). */
-export function clearing(dimension, x, z, radius = 5, search = 40) {
-  let best;
-  for (let r = 0; r <= search; r += 5) {
-    for (let i = 0; i < Math.max(1, r); i += 2) {
-      const a = i / Math.max(1, r) * Math.PI * 2;
-      const middle = ground(dimension, x + Math.cos(a) * r, z + Math.sin(a) * r);
-      if (!middle) continue;
-      const around = [[radius, 0], [-radius, 0], [0, radius], [0, -radius], [radius, radius], [-radius, -radius], [radius, -radius], [-radius, radius]].map(([dx, dz]) => ground(dimension, middle.x + dx, middle.z + dz));
-      if (around.some(place => !place)) continue;
-      const slope = Math.max(...around.map(place => Math.abs(place.y - middle.y)));
-      if (!best || slope < best.slope) best = { place: middle, slope };
-      if (slope <= 1) return middle;
+/** So viel höher darf der Boden am Rand liegen (er wird abgetragen) und so viel tiefer (er wird aufgefüllt), wie in Java; so tiefe Tümpel lassen sich zuschütten */
+const HIGHER = 3, LOWER = 2, GRID = 4, SHALLOW = 3;
+const LOG = /(_log|_wood|(crimson|warped|mushroom)_stem|mushroom_block)$/, TILLED = /farmland|grass_path/;
+/**
+ * Ein Platz für `radius` Blöcke ringsum, so nah wie möglich an (x, z): eben, trocken und gewachsen – nie, wo jemand gebaut oder gepflügt hat –, am liebsten einer,
+ * auf dem kein Baum fallen muss (wie `Hideout.find` in Java). Ist es überall zu steil, der flachste. undefined: nur Wasser, Gebautes oder nichts geladen.
+ * `even`: Der Aufrufer ebnet den Platz selbst – dann ist y die mittlere Höhe des Landes, sonst die des Bodens genau dort. Findet sich nichts Trockenes, darf
+ * dann auch ein Stück flaches Wasser dabei sein (im Sumpf ist es nirgends anders), er schüttet es zu.
+ */
+export function clearing(dimension, x, z, radius = 5, search = 40, even = false) {
+  const columns = new Map(), [mx, mz] = [Math.floor(x), Math.floor(z)];
+  const look = (px, pz) => {
+    const key = (px - mx + 128) * 256 + pz - mz + 128;
+    let found = columns.get(key);
+    if (found !== undefined) return found;
+    const g = groundAt(dimension, px, pz), over = g && dimension.getBlock({ x: px, y: g.y + 1, z: pz });
+    if (!g || TILLED.test(g.id) || !isNatural(g.id) || over?.typeId.endsWith("lava")) found = null;
+    else if (g.water || WATER.test(g.id)) found = even && g.water <= SHALLOW && !/lava/.test(g.id) ? { wet: true } : null;
+    else found = { y: g.y + 1, tree: LOG.test(over?.typeId ?? "") };
+    columns.set(key, found);
+    return found;
+  };
+  /** Wie eben ist es um (cx, cz), und wie viele Stämme stehen dort? Der Platz liegt so hoch wie das meiste Land ringsum. undefined: Hier geht es nicht. */
+  const survey = (cx, cz) => {
+    const middle = look(cx, cz), heights = [];
+    if (!middle || middle.tree || middle.wet) return undefined;
+    let trees = 0, wet = 0;
+    for (let dx = -radius - 1; dx <= radius + 1; dx += 2) for (let dz = -radius - 1; dz <= radius + 1; dz += 2) {
+      if (dx * dx + dz * dz > (radius + 1.6) ** 2) continue;
+      const here = look(cx + dx, cz + dz);
+      if (!here) return undefined;
+      if (here.wet && ++wet > 14) return undefined;
+      if (here.wet) continue;
+      if (here.tree) trees++;
+      heights.push(here.y);
     }
-    if (best && best.slope <= 2 && r >= 15) break;
+    heights.sort((a, b) => a - b);
+    const y = heights[heights.length >> 1], rise = heights.at(-1) - y, drop = y - heights[0];
+    // (wer den Platz nicht ebnet, stellt sich mitten hinauf: Dort muss es stimmen)
+    if (Math.abs(middle.y - y) > 1) return undefined;
+    return { place: { x: cx, y: even ? y : middle.y, z: cz }, trees, flat: !wet && rise <= HIGHER && drop <= LOWER, rough: Math.max(rise, drop) + wet };
+  };
+  let best, second;
+  // (Im dichten Wald muss immer ein Baum fallen, im Gebirge ist es nirgends eben: Dann lohnt es nicht, das ganze Land abzusuchen.)
+  for (let ring = 0; ring * GRID <= search && !(best && ring > (best.trees ? 6 : 3)) && !(second && ring > 9); ring++) {
+    for (let i = -ring; i <= ring; i++) for (let j = -ring; j <= ring; j++) {
+      if (Math.max(Math.abs(i), Math.abs(j)) !== ring) continue;
+      const found = survey(mx + i * GRID, mz + j * GRID);
+      if (found?.flat && !found.trees && found.rough <= 1) return found.place;
+      if (found?.flat && (!best || found.trees * 2 + found.rough < best.trees * 2 + best.rough)) best = found;
+      if (found && !found.flat && (!second || found.rough < second.rough)) second = found;
+    }
   }
-  return best?.place ?? ground(dimension, x, z);
+  return (best ?? second)?.place;
 }
 
-/** Baut auf dem Platz: räumt weg, was darüber steht, und füllt Löcher auf. */
+const CROWNS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "cherry", "mangrove", "pale_oak", "azalea"].map(wood => `minecraft:${wood}_leaves`).concat("minecraft:azalea_leaves_flowered");
+/** Fällt die Bäume, die in einen Platz ragen, ganz: alle Stämme, die mit einem Stamm dort zusammenhängen, und ihr Laub (sonst schwebte die halbe Krone darüber). */
+export function fell(dimension, center, radius) {
+  const known = new Set(), logs = [];
+  const add = (x, y, z) => {
+    const key = `${x},${y},${z}`;
+    if (known.has(key) || logs.length >= 300) return;
+    known.add(key);
+    if (LOG.test(dimension.getBlock({ x, y, z })?.typeId ?? "")) logs.push({ x, y, z });
+  };
+  for (let dx = -radius; dx <= radius; dx++) for (let dz = -radius; dz <= radius; dz++) for (let dy = -1; dy <= 10; dy++) add(center.x + dx, center.y + dy, center.z + dz);
+  for (let i = 0; i < logs.length; i++) {
+    const p = logs[i];
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) if (p.y + dy >= center.y - 1) add(p.x + dx, p.y + dy, p.z + dz);
+  }
+  const leaves = (from, to) => dimension.fillBlocks(new BlockVolume(from, to), "minecraft:air", { blockFilter: { includeTypes: CROWNS }, ignoreChunkBoundErrors: true });
+  const done = [];
+  for (const { x, y, z } of logs) {
+    if (!done.some(p => Math.abs(p.x - x) <= 1 && Math.abs(p.z - z) <= 1 && Math.abs(p.y - y) <= 2)) {
+      leaves({ x: x - 4, y: y - 3, z: z - 4 }, { x: x + 4, y: y + 5, z: z + 4 });
+      done.push({ x, y, z });
+    }
+    dimension.getBlock({ x, y, z })?.setType(y < center.y ? "minecraft:dirt" : "minecraft:air");
+  }
+  leaves({ x: center.x - radius, y: center.y, z: center.z - radius }, { x: center.x + radius, y: center.y + 6, z: center.z + radius });
+}
+
+/** Baut auf dem Platz: Bäume fort, Buckel ab, Mulden aufgefüllt, oben wieder, was dort wächst. */
 function level(dimension, center, radius, height = 6) {
+  fell(dimension, center, radius);
   for (let dx = -radius; dx <= radius; dx++) for (let dz = -radius; dz <= radius; dz++) {
     if (dx * dx + dz * dz > (radius + 0.5) ** 2) continue;
     const top = ground(dimension, center.x + dx, center.z + dz);
+    const skin = top ? dimension.getBlock({ x: center.x + dx, y: top.y - 1, z: center.z + dz })?.typeId ?? "minecraft:grass_block" : "minecraft:dirt";
     for (let y = 0; y < height; y++) {
       const found = dimension.getBlock({ x: center.x + dx, y: center.y + y, z: center.z + dz });
       if (found && !found.isAir) found.setType("minecraft:air");
     }
-    const skin = top ? dimension.getBlock({ x: center.x + dx, y: top.y - 1, z: center.z + dz })?.typeId ?? "minecraft:grass_block" : "minecraft:dirt";
     for (let y = -1; y >= -4; y--) {
       const found = dimension.getBlock({ x: center.x + dx, y: center.y + y, z: center.z + dz });
-      if (!found || (!found.isAir && !SOFT.test(found.typeId) && !WATER.test(found.typeId))) break;
+      if (!found || isFirm(found)) {
+        if (y === -1 && found?.typeId === "minecraft:dirt") found.setType(skin);          // unter einem abgetragenen Buckel läge blanke Erde
+        break;
+      }
       found.setType(y === -1 ? skin : "minecraft:dirt");
     }
   }
@@ -75,7 +139,7 @@ const board = (upper, open = false, direction = 0) => block("minecraft:spruce_tr
 
 /** Der umgestürzte Wagen, die zerrissene Plane, aufgebrochene Kisten. Gibt die Mitte zurück. */
 export function buildWagon(dimension, x, z) {
-  const center = clearing(dimension, x, z, 4);
+  const center = clearing(dimension, x, z, 4, 40, true);
   if (!center) return undefined;
   level(dimension, center, 5);
   const set = (dx, dy, dz, permutation) => dimension.setBlockPermutation({ x: center.x + dx, y: center.y + dy, z: center.z + dz }, permutation);
@@ -125,7 +189,7 @@ export function chief(dimension, center, name) {
 
 /** Das Lager der Bande: Feuer, zwei Zelte aus Stoff, Kisten – und die Bande selbst. Gibt { center, captain } zurück. */
 export function buildCamp(dimension, x, z, name) {
-  const center = clearing(dimension, x, z, 6);
+  const center = clearing(dimension, x, z, 6, 40, true);
   if (!center) return undefined;
   level(dimension, center, 7);
   const set = (dx, dy, dz, permutation) => dimension.setBlockPermutation({ x: center.x + dx, y: center.y + dy, z: center.z + dz }, permutation);

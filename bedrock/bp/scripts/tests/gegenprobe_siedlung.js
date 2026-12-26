@@ -7,20 +7,26 @@ import { job } from "../core/time.js";
 import { dist } from "../core/vec.js";
 import { WALK, tally, walkTo } from "../core/walk.js";
 import { callBloodMoon, isBloodMoon } from "../events/bloodmoon.js";
+import { setAhead } from "../events/clock.js";
 import { advice } from "../town/advice.js";
+import { settle as settleBeds } from "../town/beds.js";
 import { clearOf, inFront } from "../town/blueprint.js";
 import { build } from "../town/catchup.js";
 import { bodyOfPerson, dismiss, spawnCitizen } from "../town/citizens.js";
+import { laid } from "../town/doorsteps.js";
 import { dressOf } from "../town/dress.js";
 import { alarm, raiseAlarm } from "../town/life.js";
 import { menace } from "../town/people.js";
 import { bounds, designs, inside, planOf, spot } from "../town/plans.js";
-import { prefer, startSite } from "../town/sites.js";
-import { P, today } from "../town/state.js";
+import { check, prefer, startSite } from "../town/sites.js";
+import { P, clock, today } from "../town/state.js";
 import { containerAt, countItem, houseChest, seek, stirred, stray } from "../town/storage.js";
 import { BUILDING_IDS } from "../town/types.js";
 import { demolish, repair } from "../town/upkeep.js";
 import { erect, finishNow, lack, workOf } from "../town/work.js";
+import { Relief } from "../world/ground.js";
+import { Dice } from "../world/random.js";
+import { findSpot } from "../world/spot.js";
 import { probe } from "./lib/probe.js";
 import { endTown, newTown, raise, storage } from "./lib/siedlung.js";
 
@@ -182,9 +188,9 @@ probe("gegenprobe_siedlung", async ({ ok, equal, player, dimension, at, wait }) 
   for (let i = 0; i < 30; i++) {
     await wait(5);
     fled ||= body.doing === "fliehen";
-    if (husk.isValid) most = Math.max(most, dist(entity.location, husk.location));
+    most = Math.max(most, dist(entity.location, p));                      // (der Zombie läuft ihm nach: gemessen wird, wie weit er kommt)
   }
-  ok(fled && most > 6, `läuft nicht davon: ${body.doing}, höchstens ${most.toFixed(1)} Blöcke weg`);
+  ok(fled && most > 6, `läuft nicht davon: ${body.doing}, höchstens ${most.toFixed(1)} Blöcke weit`);
   raiseAlarm(town, entity, husk);
   ok(alarm(town), "Kein Alarm bei einem Ungeheuer");
   if (husk.isValid) husk.remove();
@@ -242,3 +248,59 @@ probe("gegenprobe_siedlung", async ({ ok, equal, player, dimension, at, wait }) 
   }
   dimension.runCommand(`fill ${at.x - 16} ${at.y} ${at.z - 16} ${at.x + 16} ${at.y + 17} ${at.z + 16} air`);      // (höher, als die nächste Probe selbst räumt)
 }, { seconds: 360 });
+
+probe("gegenprobe_siedlung2", async ({ ok, equal, player, dimension, at, wait }) => {
+  world.setTimeOfDay(3000);
+  const { me } = await player({ mode: "Creative", at: { x: at.x + 14.5, y: at.y, z: at.z + 14.5 } }), town = newTown(me, dimension, { ...at }, "Teichdorf");
+
+  // --- Nicht ins Wasser gebaut: Ein Teich hält einen Bauplan auf, eine Pfütze nicht
+  const b = { type: "house", d: 8, r: 0, at: [at.x - 8, at.y + 2, at.z - 8] }, box = bounds(b);
+  const fill = (rim, low, high, id) => dimension.runCommand(`fill ${box.x0 - rim} ${at.y + low} ${box.z0 - rim} ${box.x1 + rim} ${at.y + high} ${box.z1 + rim} ${id}`);
+  fill(1, 0, 1, "stone");
+  equal(check(town, b, dimension), "placed", "auf trockenem Land");
+  fill(0, 0, 1, "water");
+  await wait(2);
+  equal([check(town, b, dimension), check(town, b, dimension, { quick: true })], ["water", "water"], "im Teich (zwei Lagen Wasser)");
+  fill(0, 0, 0, "stone");
+  equal(check(town, b, dimension), "placed", "in einer Pfütze");
+  fill(1, 0, 1, "air");
+
+  // --- Eine Sonnenfinsternis: Die Uhr der Welt steht auf Mitternacht, aber niemand geht zu Bett (und kein Tag vergeht)
+  const farmer = spawnCitizen(town, "farmer");
+  await wait(60);
+  const body = bodyOfPerson(farmer), before = [body?.doing, today(), Math.floor(clock() / 1000)], real = world.getAbsoluteTime();
+  try {
+    setAhead(13000);
+    world.setAbsoluteTime(real + 13000);
+    await wait(100);
+    equal([body?.doing, today(), Math.floor(clock() / 1000)], before, "in der Finsternis bleibt alles beim Alten");
+    ok(world.getTimeOfDay() > 15500 && !body?.resting, `Uhr der Welt ${world.getTimeOfDay()}, ruht ${body?.resting}`);
+  } finally {
+    setAhead(0);
+    world.setAbsoluteTime(real + 100);
+  }
+  world.setTimeOfDay(17000);
+  await wait(100);
+  equal(body?.doing, "schlafen", "in der wirklichen Nacht schon");
+  world.setTimeOfDay(3000);
+
+  // --- Ein Haus am Hang: Seine Tür hängt drei Blöcke über dem Boden. Wer dort wohnt, legt abends Stufen an und geht zu Fuß ins Bett, statt versetzt zu werden
+  world.setTimeOfDay(3000);
+  const hut = await raise(town, { type: "house", d: 8, r: 0, at: [at.x - 8, at.y + 3, at.z + 8] }, wait);
+  settleBeds(town);
+  await wait(100);
+  const first = { ...tally }, steps = laid.length;
+  world.setTimeOfDay(12600);
+  for (let i = 0; i < 80 && body.resting !== 1; i++) await wait(10);
+  equal([body.resting, laid.length - steps, tally.jumps - first.jumps, tally.hops - first.hops], [1, 1, 0, 0], `im Bett am Hang (${farmer.bed}, ${laid.at(-1)}): ruht, Stufen angelegt, versetzt, gehüpft`);
+  ok(farmer.bed && inside(bounds(hut), P(farmer.bed)), `sein Bett steht im neuen Haus: ${farmer.bed}`);
+  world.setTimeOfDay(3000);
+  await wait(60);
+
+  // --- Wo jemand siedelt, stellt der Bauhof der Welt nichts hin: kein Räuberlager auf dem Acker
+  dimension.runCommand(`fill ${at.x - 16} ${at.y} ${at.z - 16} ${at.x + 16} ${at.y + 12} ${at.z + 16} air`);
+  const camp = () => done(findSpot("bandit_camp", { dimension, relief: new Relief(dimension), area: { x0: at.x - 15, z0: at.z - 15, x1: at.x + 15, z1: at.z + 15 }, x: at.x, z: at.z, dice: new Dice(1, 2) }));
+  equal(await camp(), undefined, "Räuberlager mitten in der Siedlung");
+  endTown(town);
+  ok(await camp(), "ohne Siedlung passte es dorthin");
+}, { seconds: 120 });

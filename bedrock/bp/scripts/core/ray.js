@@ -54,15 +54,22 @@ export function wallAt(dimension, from, dir, range) {
   }
 }
 
+const LIQUIDS = { includePassableBlocks: true, includeLiquidBlocks: true, includeTypes: ["minecraft:water", "minecraft:flowing_water", "minecraft:lava", "minecraft:flowing_lava"] };
 /**
  * Der Treffer des Spiels ({ block, face, faceLocation }), dazu `point` (der genaue Punkt) und `far` (seine Entfernung) – oder undefined, wenn auf `range` Blöcken
- * nichts im Weg ist. Wirft, wenn die Gegend nicht geladen ist.
+ * nichts im Weg ist. Wirft, wenn die Gegend nicht geladen ist. `liquids`: auch Wasser und Lava halten ihn auf, `passable`: auch Gras und Fackeln.
+ * Gemessen (tests/oberster.js): Ohne `includePassableBlocks` geht jeder Strahl durch Wasser und Lava, was immer `includeLiquidBlocks` sagt. Darum sucht dann ein
+ * zweiter nur danach.
  */
 export function struck(dimension, from, way, range, { liquids = false, passable = false } = {}) {
-  const dir = norm(way), hit = dimension.getBlockFromRay(from, dir, { includePassableBlocks: passable, includeLiquidBlocks: liquids, maxDistance: steps(dir, range) });
-  if (!hit) return undefined;
-  const point = hitPoint(hit), far = Math.hypot(point.x - from.x, point.y - from.y, point.z - from.z);
-  return far <= range ? { block: hit.block, face: hit.face, faceLocation: hit.faceLocation, point, far } : undefined;
+  const dir = norm(way), look = options => {
+    const hit = dimension.getBlockFromRay(from, dir, { ...options, maxDistance: steps(dir, range) });
+    if (!hit) return undefined;
+    const point = hitPoint(hit), far = Math.hypot(point.x - from.x, point.y - from.y, point.z - from.z);
+    return far <= range ? { block: hit.block, face: hit.face, faceLocation: hit.faceLocation, point, far } : undefined;
+  };
+  const found = look({ includePassableBlocks: passable, includeLiquidBlocks: liquids }), wet = liquids && !passable ? look(LIQUIDS) : undefined;
+  return wet && (!found || wet.far < found.far) ? wet : found;
 }
 
 /** Ist die Strecke frei von festen Blöcken? */

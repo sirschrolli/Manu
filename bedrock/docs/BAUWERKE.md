@@ -120,6 +120,12 @@ Stolpersteine: `Block.isSolid` gibt es nur in Versuchsfassungen (sonst immer und
 `world/ground.js`. Der zweite Wert von `getTopmostBlock` ist die Höhe, von der aus **abwärts** gesucht wird. Ein simulierter Spieler lädt keine Chunks. Sand und Kies ohne festen Grund fallen sofort;
 der Umwandler legt ihnen Sandstein oder Andesit unter. Schichtweises Setzen (`animationMode`) lässt Türen, Laternen und Ranken abfallen.
 
+Wer nach oben oder unten sucht (gemessen am 26.12.2026, `tests/oberster.js`): `getTopmostBlock` sieht durch Wasser, Lava, Laub, Pflanzen und Lagerfeuer hindurch.
+`getBlockBelow` und `getBlockAbove` sehen mit `includePassableBlocks: false` nur volle Blöcke, also kein Laub, keine Treppe, Stufe, kein Glas und keinen Zaun. Wasser
+und Lava sieht damit niemand, auch kein Strahl, was immer `includeLiquidBlocks` sagt; eine Angabe `maxSteps` gibt es nicht, sie heißt `maxDistance`. Darum immer diese
+nehmen: `groundAt` (gewachsener Boden und wie tief das Wasser darüber steht) und `footing` (worauf man fiele, auch Wasser) aus `world/ground.js`, `struck` mit `liquids`
+aus `core/ray.js`, `openSky` aus `core/sky.js`.
+
 ## Was in echten Welten gespeichert ist
 
 Seit dem 23. Dezember 2026 gibt es Welten mit diesem Addon. Darum bleibt ab jetzt fest:

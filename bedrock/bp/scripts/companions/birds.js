@@ -14,6 +14,7 @@ import { everyone } from "../core/everyone.js";
 import { sound } from "../core/fx.js";
 import { every, report } from "../core/time.js";
 import { chance, dist, facing, flat, norm, rand } from "../core/vec.js";
+import { footing } from "../world/ground.js";
 import { isTame, mayFight, ownerId, presentOwner } from "./bond.js";
 import { creatureOf, intruder } from "./creatures.js";
 import { FOLLOW, SIT, isYoung, modeOf } from "./pets.js";
@@ -123,7 +124,8 @@ function seek(state) {
   for (let i = 0; i < 2; i++) {
     const x = Math.floor(pet.location.x + rand(-r, r)), z = Math.floor(pet.location.z + rand(-r, r));
     try {
-      let ground = dimension.getTopmostBlock({ x, z });
+      // (`getTopmostBlock` sähe durch Laub und Wasser hindurch: Dann fände keine Eule einen Wipfel und kein Flamingo einen Teich)
+      let ground = footing(dimension, { x, y: Math.min(dimension.heightRange.max - 1, Math.floor(pet.location.y) + 24), z }, 120);
       if (!k.treetops) for (let n = 0; ground && n < 24 && LEAVES.test(ground.typeId); n++) ground = ground.below();
       if (!ground || ground.isAir) continue;
       const value = k.spot(ground.typeId, ground);

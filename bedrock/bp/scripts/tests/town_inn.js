@@ -23,6 +23,7 @@ const keys = player => {
 probe("town_inn", async ({ ok, equal, player, dimension, at, wait }) => {
   const day = 24000 * 20;
   world.setAbsoluteTime(day + 9000);
+  dimension.runCommand("weather clear");                                  // (bei Gewitter darf man auch am Tag schlafen, und eine frühere Probe ließ eines zurück)
   forgetArrivals();
   const { me, act } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z + 1.5 } });
   me.runCommand("clear @s");
@@ -136,13 +137,13 @@ probe("town_inn", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(hired.trip.lord === me.id && total(me) < money, `Angeheuert: ${hired.trip.lord}, Münzen ${money} -> ${total(me)}`);
   equal(hired.entity.getComponent("minecraft:health").effectiveMax, 30, "Leben des Söldners");
   me.teleport({ x: at.x - 10.5, y: at.y, z: at.z + 10.5 });
-  await wait(100);
+  for (let i = 0; i < 20 && dist(hired.entity.location, me.location) >= 6; i++) await wait(10);
   ok(dist(hired.entity.location, me.location) < 6, `Er folgt nicht: ${dist(hired.entity.location, me.location).toFixed(1)}`);
   const zombie = dimension.spawnEntity("minecraft:husk", { x: me.location.x + 3, y: at.y, z: me.location.z });
   zombie.addEffect("slowness", 600, { amplifier: 3 });
   for (let i = 0; i < 30 && zombie.isValid && zombie.getComponent("minecraft:health")?.currentValue > 0; i++) await wait(10);
   const his = hired.entity.isValid ? hired.entity : undefined;
-  ok(!zombie.isValid || zombie.getComponent("minecraft:health").currentValue <= 0, `Er besiegt keinen Wüstenzombie: ${hired.doing}, lebt ${his?.getComponent("minecraft:health")?.currentValue}, bei ${his && dist(his.location, zombie.location).toFixed(1)}`);
+  ok(!zombie.isValid || zombie.getComponent("minecraft:health").currentValue <= 0, `Er besiegt keinen Wüstenzombie: ${hired.doing}, lebt ${his?.getComponent("minecraft:health")?.currentValue}, bei ${his && zombie.isValid && dist(his.location, zombie.location).toFixed(1)}`);
   if (zombie.isValid) zombie.remove();
 
   // Die anderen brechen auf und sind bald fort

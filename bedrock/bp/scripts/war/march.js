@@ -13,6 +13,7 @@ import { system } from "@minecraft/server";
 import { wallAt } from "../core/ray.js";
 import { stopWalk, walkTo } from "../core/walk.js";
 import { report } from "../core/time.js";
+import { footing } from "../world/ground.js";
 
 const moving = new Set();
 /** Zählwerk für Proben. */
@@ -34,7 +35,7 @@ function clear(body, p, to, flat, wide) {
     }
     for (const d of [1.3, 2.6]) {
       if (d > flat) break;
-      const under = dimension.getBlockBelow({ x: p.x + dx * d, y: p.y + 1.2, z: p.z + dz * d }, { maxSteps: 5, includeLiquidBlocks: true, includePassableBlocks: false });
+      const under = footing(dimension, { x: p.x + dx * d, y: p.y + 1.2, z: p.z + dz * d }, 5);
       if (!under || under.isLiquid || /campfire|magma|cactus|fire$|sweet_berry/.test(under.typeId)) return false;
     }
   } catch {
