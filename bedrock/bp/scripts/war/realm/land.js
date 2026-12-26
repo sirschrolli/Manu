@@ -269,7 +269,6 @@ every(40, () => {
 const seenBook = playerBook("kaw:realms_seen", () => []);
 /** Die Reiche, die ein Spieler schon betreten hat. */
 export const realmsSeen = player => seenBook.of(player);
-const where = new Map();
 export const watchers = [];
 /** Der große Titel beim ersten Betreten eines Reichs. (Wie man eine Burg erobert, steht erst da, wenn er auf sie zugeht: castle.js) */
 export function announceRealm(player, realm) {
@@ -278,23 +277,56 @@ export function announceRealm(player, realm) {
     { fadeIn: 15, stay: 80, fadeOut: 25 });
   sound(player.dimension, "event.raid.horn", player.location, { volume: 0.6, pitch: 1.15 });
 }
-function look(player) {
-  const p = player.location, land = landAt(OVER, p), realm = land ? undefined : realmAt(p.x, p.z), id = land ? `town:${land.id}` : realm?.id, before = where.get(player.id);
-  if (!id || id === before) return;
-  where.set(player.id, id);
-  if (land) {
-    if (before === undefined) return;
-    const mine = townOf(player.id), own = mine?.id === land.id, state = own ? "enter_own" : { alliance: "enter_town_allied", fellow: "enter_town_allied", war: "enter_town_enemy", vassal: "enter_town_vassal", liege: "enter_town_liege" }[mine && standingBetween(mine, land)] ?? "enter_town";
-    actionbar(player, { enter_own: "§6", enter_town_allied: "§a", enter_town_enemy: "§c" }[state] ?? "§e", t(`border.kingdomsatwar.${state}`, land.name, land.ownerName ?? "?"));
-    for (const fn of watchers) fn(land, player);
-    return;
+/**
+ * Gesagt wird es erst, wenn er auch bleibt: Wer über die Grafschaften hinwegfliegt oder an einer Grenze hin und her geht, bekam sonst bei jedem Wechsel das Banner. Groß stellt sich
+ * ein Reich vor, wenn er das erste Mal darin verweilt, nie zwei in derselben Minute; eine Zeile nennt den Wechsel in ein bekanntes, dasselbe höchstens alle drei Minuten.
+ * STAY: so lange muss er dort sein (Ticks); BRISK: wer schneller ist (Blöcke je Sekunde), reist nur durch.
+ */
+const STAY = 80, BRISK = 8, GAP = 1200, AGAIN = 3600;
+/** Spieler -> { id: in wessen Land er steht, since: seit wann, spot und at: wo und wann er zuletzt gesehen wurde, told: wovon er zuletzt erfuhr, lines: { Kennung: wann zuletzt eine
+ *  Zeile }, big: wann zuletzt groß, fresh: Reiche, die sich noch vorstellen, quiet: eben erst in die Welt gekommen } */
+const where = new Map();
+const nobody = () => ({ lines: {}, big: -GAP, fresh: new Set() });
+/** Was ist jetzt zu sagen? „big“, „line“ oder nichts. `isNew`: Dieses Reich betritt er zum ersten Mal. */
+export function tidings(own, id, { x, z }, t, isNew = false) {
+  const { spot } = own, brisk = !!spot && Math.hypot(x - spot.x, z - spot.z) * 20 > BRISK * Math.max(1, t - own.at);
+  own.spot = { x, z };
+  own.at = t;
+  if (id !== own.id) {
+    own.quiet = own.id === undefined;                                     // über bekanntes Land kein Wort, wenn er eben erst kommt
+    own.id = id;
+    own.since = t;
+    if (isNew) own.fresh.add(id);
   }
-  const seen = realmsSeen(player);
-  if (!seen.includes(realm.id)) {
+  if (own.told === id || brisk || t - own.since < STAY) return undefined;
+  own.told = id;
+  if (own.fresh.has(id) && t - own.big >= GAP) {
+    own.fresh.delete(id);
+    own.big = t;
+    return "big";
+  }
+  if (own.quiet || t - (own.lines[id] ?? -AGAIN) < AGAIN) return undefined;
+  own.lines[id] = t;
+  return "line";
+}
+/** Der Gruß am Rand einer Siedlung. */
+function greeting(player, land) {
+  const mine = townOf(player.id), own = mine?.id === land.id, state = own ? "enter_own" : { alliance: "enter_town_allied", fellow: "enter_town_allied", war: "enter_town_enemy", vassal: "enter_town_vassal", liege: "enter_town_liege" }[mine && standingBetween(mine, land)] ?? "enter_town";
+  return [{ enter_own: "§6", enter_town_allied: "§a", enter_town_enemy: "§c" }[state] ?? "§e", t(`border.kingdomsatwar.${state}`, land.name, land.ownerName ?? "?")];
+}
+function look(player) {
+  const p = player.location, land = landAt(OVER, p), realm = land ? undefined : realmAt(p.x, p.z), id = land ? `town:${land.id}` : realm?.id;
+  if (!id) return;
+  if (!where.has(player.id)) where.set(player.id, nobody());
+  const own = where.get(player.id), before = own.id, seen = realmsSeen(player), isNew = !!realm && !seen.includes(realm.id);
+  if (isNew) {                                                            // (die Karte und die Turniere kennen es sofort)
     seen.push(realm.id);
     seenBook.touch(player);
-    announceRealm(player, realm);
-  } else if (before !== undefined) actionbar(player, t("realm.kingdomsatwar.enter", colored(realm)));
+  }
+  const news = tidings(own, id, p, system.currentTick, isNew);
+  if (land && before !== undefined && before !== id) for (const fn of watchers) fn(land, player);      // (und die Wachen sehen ihn sofort)
+  if (news === "big") announceRealm(player, realm);
+  else if (news === "line") actionbar(player, ...(land ? greeting(player, land) : [t("realm.kingdomsatwar.enter", colored(realm))]));
 }
 // Wer eben erst angekommen ist, soll in Ruhe lesen, was die Chronik ihm sagt: Bis dahin stellt sich kein Reich vor
 const CALM = 900, calm = new Map();
