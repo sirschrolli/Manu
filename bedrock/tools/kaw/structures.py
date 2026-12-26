@@ -19,7 +19,7 @@ import numpy as np
 from .common import BEDROCK, MOD
 from .loot import BORROWED, TRAP
 from . import puzzle, siterules
-from .mcstructure import BLOCK_VERSION, Structure, byte, short
+from .mcstructure import BLOCK_VERSION, Structure, byte, long, short
 from .vanillastates import Block, entity, parse, translate
 
 ARCHIVE = BEDROCK / "export/bauwerke.tar.xz"
@@ -102,7 +102,7 @@ class Source:
             return pflege.derive(name, self.sample(pflege.EXTRA[name]))
         sample = Sample(name, json.load(io.TextIOWrapper(io.BytesIO(self.files[name + ".json"]()), "utf-8")), self.files[name + ".bin"]())
         # Verschönerungen (tools/kaw/pflege.py): Hier kommen alle vorbei, Kacheln wie ganze Vorlagen
-        return pflege.improve(sample) if pflege else sample
+        return settled(pflege.improve(sample) if pflege else sample)
 
 
 def _numbers(raw: bytes) -> np.ndarray:
@@ -208,10 +208,47 @@ def _plant(plant: Block) -> dict:
     return {"name": plant.name, "states": {k: byte(v) if isinstance(v, bool) else v for k, v in plant.states.items()}, "version": BLOCK_VERSION}
 
 
+#: Schriftfarbe eines Schilds -> der Farbwert, den Bedrock dafür aufhebt (gemessen mit `getTextDyeColor`)
+INK = {"black": 0x000000, "white": 0xF0F0F0, "red": 0xB02E26}
+
+
+def _sign(kind: str, nbt: dict | None) -> dict | None:
+    """Farbe, Leuchten und Wachs eines Schilds: die weiße oder blutrote Leuchtschrift über jedem Dorftor. Die Worte schreibt das Script darauf (world/build.js label), denn nur so
+    liest sie jeder in seiner Sprache; Farbe und Wachs bleiben dabei."""
+    sides = [(nbt or {}).get(side, {}) for side in ("front_text", "back_text")]
+    if not (nbt or {}).get("is_waxed") and not any(side.get("has_glowing_text") or side.get("color", "black") != "black" for side in sides):
+        return None
+    front, back = ({"FilteredText": "", "HideGlowOutline": byte(0), "IgnoreLighting": byte(bool(side.get("has_glowing_text"))), "PersistFormatting": byte(1),
+                    "SignTextColor": INK[side.get("color", "black")] - (1 << 24), "Text": "", "TextOwner": ""} for side in sides)
+    return {"id": kind, "isMovable": byte(1), "FrontText": front, "BackText": back, "IsWaxed": byte(bool(nbt.get("is_waxed"))), "LockedForEditingBy": long(-1)}
+
+
+def beside(java: str) -> tuple | None:
+    """Hälfte einer Doppeltruhe: (Schritt nach x, Schritt nach z zur anderen Hälfte, ob sie selbst im Fenster zuerst kommt); None: Die Truhe steht allein. Die linke Hälfte hat die rechte im
+    Uhrzeigersinn neben ihrer Blickrichtung (ChestBlock.getConnectedDirection), und die rechte kommt zuerst."""
+    name, p = parse(java)
+    if not name.endswith("chest") or p.get("type") not in ("left", "right"):
+        return None
+    x, z = WAYS[p["facing"]]
+    return (-z, x, False) if p["type"] == "left" else (z, -x, True)
+
+
 def block_entity(java: str, block: Block, nbt: dict | None, seed: int) -> dict | None:
     """Die Daten einer Blockentität für die Kachel; None: Das Spiel legt beim Setzen selbst eine an."""
     data = {k: v for k, v in (block.entity or {}).items()}
     kind = data.get("id")
+    if other := beside(java):
+        # (ohne das griffe eine Hälfte mit Beute nicht nach der anderen und eine leere nach der falschen: Aus vier Truhen in einer Reihe wurden eine einzelne, ein Paar, eine einzelne)
+        return {"id": "Chest", "isMovable": byte(1), "Findable": byte(0), "pair": other, **({"LootTable": loot_path(nbt["LootTable"]), "LootTableSeed": 0} if "LootTable" in (nbt or {}) else {})}
+    if kind in ("Sign", "HangingSign"):
+        return _sign(kind, nbt)
+    if kind == "CopperGolemStatue":
+        return {"id": kind, "isMovable": byte(1), "Pose": data["Pose"]}
+    if kind == "Lectern":
+        # In den Bibliotheken der Dungeons liegt ein leeres Buch aufgeschlagen. Steht etwas darin (Tagebuch, Aufzeichnungen der Magier), bleibt das Pult hier leer, und scripts/events/
+        # lectern.js zeigt den Text beim Antippen: Ob ein Gerät Textschlüssel in einem Buch auf dem Pult übersetzt, ist nicht geprüft.
+        return None if nbt else {"id": kind, "isMovable": byte(1), "hasBook": byte(1), "page": 0, "totalPages": 1,
+                                 "book": {"Name": "minecraft:writable_book", "Count": byte(1), "Damage": short(0), "WasPickedUp": byte(0)}}
     if kind == "Banner":
         return _banner(block, nbt)
     if kind == "Bed":
@@ -220,7 +257,7 @@ def block_entity(java: str, block: Block, nbt: dict | None, seed: int) -> dict |
         return {"id": "Skull", "SkullType": byte(data["SkullType"][1]), "Rotation": float(data["Rotation"]), "MouthMoving": byte(0), "MouthTickCount": 0}
     if kind == "FlowerPot":
         return {"id": "FlowerPot", **({"PlantBlock": _plant(data["PlantBlock"])} if "PlantBlock" in data else {})}
-    if kind in ("Sign", "HangingSign", "Cauldron") or nbt is None:
+    if kind == "Cauldron" or nbt is None:
         return None
     name = java.partition("[")[0].removeprefix("minecraft:")
     if name == "frame":
@@ -249,8 +286,8 @@ def block_entity(java: str, block: Block, nbt: dict | None, seed: int) -> dict |
     return None
 
 
-#: Prüfungsspawner: Art im Namen der Java-Einstellung -> Wesen, Beutetabelle seiner Ausrüstung
-TRIALS = {"poison_skeleton": "bogged", "baby_zombie": "zombie"}
+#: Prüfungsspawner: Art im Namen der Java-Einstellung -> Wesen (in spitzen Klammern das Ereignis, mit dem es erscheint: ein kleiner Zombie)
+TRIALS = {"poison_skeleton": "bogged", "baby_zombie": "zombie<minecraft:as_baby>"}
 
 
 def trial_spawner(nbt: dict) -> dict:
@@ -447,38 +484,98 @@ def stood(java: list, origin, cells: np.ndarray):
 
 CORNERS = ("straight", "inner_left", "inner_right", "outer_left", "outer_right")
 LEFT = {"north": "west", "west": "south", "south": "east", "east": "north"}
+RIGHT = {b: a for a, b in LEFT.items()}
+
+
+class Stairs:
+    """Alle Treppen eines Felds: Stelle -> (Blickrichtung, oben oder unten, Ecke, Block)."""
+
+    def __init__(self, java: list, cells):
+        kinds = {}
+        for i, state in enumerate(java):
+            if "_stairs[" in state:
+                name, p = parse(state)
+                kinds[i] = (p["facing"], p["half"], p["shape"], name)
+        self.at = {tuple(map(int, spot)): kinds[int(cells[tuple(spot)])] for spot in np.argwhere(np.isin(cells, list(kinds)))} if kinds else {}
+
+    @staticmethod
+    def step(spot, side):
+        return spot[0] + SIDES[side][0], spot[1], spot[2] + SIDES[side][2]
+
+    def natural(self, spot, at=None) -> str:
+        """Welche Ecke Bedrock dieser Treppe aus ihren Nachbarn gibt. Die Regel ist die von Java (StairBlock.getStairsShape), bis auf eins: Die Treppe daneben, die eine Ecke verhindert, muss hier
+        aus demselben Stoff sein (gemessen: tests/richtungen.js). In einem Dach aus Fichte und Schwarzeiche entstünden sonst Ecken, wo in Java keine sind."""
+        at = at or self.at
+        facing, half, _, name = at[spot]
+        for side, kind in ((facing, "outer"), (BACK[facing], "inner")):
+            other = at.get(self.step(spot, side))
+            if other and other[1] == half and other[0] not in (facing, BACK[facing]):
+                beside = at.get(self.step(spot, BACK[other[0]] if kind == "outer" else other[0]))
+                if not beside or beside[0] != facing or beside[1] != half or beside[3] != name:
+                    return f"{kind}_{'left' if other[0] == LEFT[facing] else 'right'}"
+        return "straight"
 
 
 def corners(java: list, origin, cells) -> list:
     """Treppen, deren Ecke der Baumeister von Hand gelegt hat (Kegeldächer, Türme): Beim Setzen einer Kachel rechnet das Spiel jede Ecke nach
-    ihren Nachbarn neu – was davon abweicht, setzt build.js danach zurecht. `[x, y, z, Ecke, …]`, Ecke = Stelle in CORNERS."""
-    stairs = {}
-    for i, state in enumerate(java):
-        if "_stairs[" in state:
-            props = parse(state)[1]
-            stairs[i] = (props["facing"], props["half"], props["shape"])
-    if not stairs:
-        return []
-    out = []
+    ihren Nachbarn neu – was davon abweicht, setzt build.js danach zurecht. `[x, y, z, Ecke, …]`, Ecke = Stelle in CORNERS. Die Nummer danach
+    meint einen Stiel, der sich zu seinem Kürbis neigt: Den richtet das Spiel auf, solange der Kürbis noch nicht liegt."""
+    stairs = Stairs(java, cells)
+    found = [(spot, CORNERS.index(shape)) for spot, (_, _, shape, _) in stairs.at.items() if stairs.natural(spot) != shape]
+    stems = [i for i, state in enumerate(java) if state.startswith(("minecraft:attached_pumpkin_stem[", "minecraft:attached_melon_stem["))]
+    found += [(tuple(map(int, spot)), len(CORNERS)) for spot in np.argwhere(np.isin(cells, stems))] if stems else []
+    return [n for spot, number in found for n in (*(a + o for a, o in zip(spot, origin)), number)]
 
-    def at(x, y, z, side):
-        dx, _, dz = SIDES[side]
-        x, z = x + dx, z + dz
-        return stairs.get(int(cells[x, y, z])) if 0 <= x < cells.shape[0] and 0 <= z < cells.shape[2] else None
 
-    for x, y, z in np.argwhere(np.isin(cells, list(stairs))):
-        facing, half, shape = stairs[int(cells[x, y, z])]
-        across = ("north", "south") if facing in ("east", "west") else ("east", "west")
-        found = "straight"
-        for other, kind, turn in ((at(x, y, z, facing), "outer", BACK), (at(x, y, z, BACK[facing]), "inner", None)):
-            if other and other[1] == half and other[0] in across:
-                beside = at(x, y, z, turn[other[0]] if turn else other[0])
-                if not beside or beside[0] != facing or beside[1] != half:
-                    found = f"{kind}_{'left' if other[0] == LEFT[facing] else 'right'}"
-                    break
-        if found != shape:
-            out += [int(x) + origin[0], int(y) + origin[1], int(z) + origin[2], CORNERS.index(shape)]
-    return out
+def settled(sample: Sample) -> Sample:
+    """Liegen zwei Ecken von Hand unmittelbar nebeneinander, bleibt keine: Setzt build.js die eine zurecht, rechnet das Spiel die andere wieder um (gemessen: 276 von 336, vor allem die Spitzen
+    der Türme und Kegeldächer). Jede Ecke hat aber zwei Namen: „nach Norden, außen links“ sieht genauso aus wie „nach Westen, außen rechts“. Unter dem passenden kommt das Spiel von selbst
+    darauf – vier Ecken um eine Spitze etwa, wenn jede zur nächsten blickt."""
+    palette = sample.data["palette"]
+    for _, _, _, cells in sample.parts:
+        stairs = Stairs(palette, cells) if cells is not None else None
+        forced = {spot for spot, (_, _, shape, _) in stairs.at.items() if stairs.natural(spot) != shape} if stairs else set()
+        while forced:
+            group, open_ = set(), [forced.pop()]
+            while open_:
+                spot = open_.pop()
+                group.add(spot)
+                near = {stairs.step(spot, side) for side in SIDES} & forced
+                forced -= near
+                open_ += near
+            if len(group) > 1:
+                for spot, (facing, half, shape, name) in _untangled(stairs, group).items():
+                    old = palette[int(cells[spot])]
+                    new = re.sub(r"facing=\w+", f"facing={facing}", re.sub(r"shape=\w+", f"shape={shape}", old))
+                    if new not in palette:
+                        palette.append(new)
+                    cells[spot] = palette.index(new)
+                    stairs.at[spot] = facing, half, shape, name
+    return sample
+
+
+def _untangled(stairs: Stairs, group: set) -> dict:
+    """Die Ecken der Gruppe, die einen anderen Namen brauchen, damit möglichst wenige nebeneinander von Hand zu setzen sind: Stelle -> (Blickrichtung, Hälfte, Ecke, Block)"""
+    def twin(facing, half, shape, name):
+        kind, _, hand = shape.partition("_")
+        return (LEFT[facing], half, kind + "_right", name) if hand == "left" else (RIGHT[facing], half, kind + "_left", name)
+    around = {n for spot in group for side in SIDES if (n := stairs.step(spot, side)) in stairs.at}
+    free = sorted(spot for spot in group | around if stairs.at[spot][2] != "straight")
+    seen = group | around | {n for spot in free for side in SIDES if (n := stairs.step(spot, side)) in stairs.at}
+
+    def cost(turned: frozenset):
+        at = {**stairs.at, **{spot: twin(*stairs.at[spot]) for spot in turned}}
+        wrong = {spot for spot in seen if stairs.natural(spot, at) != at[spot][2]}
+        return sum(stairs.step(spot, side) in wrong for spot in wrong for side in SIDES), len(wrong), len(turned)
+    # (erst jede einzeln, dann zu zweit wenden, solange es besser wird)
+    best = frozenset()
+    least, better = cost(best), True
+    while better and least[0]:
+        better = False
+        for turn in [{a} for a in free] + [{a, b} for i, a in enumerate(free) for b in free[i + 1:] if sum(abs(p - q) for p, q in zip(a, b)) <= 2]:
+            if (now := cost(best ^ turn)) < least:
+                best, least, better = best ^ turn, now, True
+    return {spot: twin(*stairs.at[spot]) for spot in best}
 
 
 class Mason:
@@ -497,8 +594,8 @@ class Mason:
             self.table[i] = keys[block.key]
         self.table[-1] = -1
         self.wet = np.array([b.water for b in self.blocks] + [False])
-        #: Blöcke, die auch ohne Eintrag im Export Daten brauchen (Betten, Banner, Köpfe, Töpfe)
-        self.needy = np.array([b.entity is not None for b in self.blocks] + [False])
+        #: Blöcke, die auch ohne Eintrag im Export Daten brauchen (Betten, Banner, Köpfe, Töpfe, Doppeltruhen)
+        self.needy = np.array([b.entity is not None or beside(s) is not None for b, s in zip(self.blocks, self.java)] + [False])
         self.data = {tuple(e["pos"]): e["nbt"] for e in sample.data["block_entities"]}
 
     def structure(self, origin, cells) -> Structure:

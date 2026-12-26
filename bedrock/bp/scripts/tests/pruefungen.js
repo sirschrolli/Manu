@@ -19,6 +19,7 @@ probe("Arena der Prüfungen", async ({ ok, equal, player, dimension, at, wait })
     equal([spawners.length, vaults.length], [7, 3], "Spawner und Tresore");
     // (die Proben schalten das Erscheinen von Monstern ab; dann warten auch Prüfungsspawner)
     dimension.runCommand("gamerule domobspawning true");
+    let small = 0;
     for (const s of spawners) {
       const spot = [[2, 0], [-2, 0], [0, 2], [0, -2]].map(([a, c]) => ({ x: s.x + a, y: s.y, z: s.z + c })).find(p => dimension.getBlock(p)?.isAir) ?? { x: s.x, y: s.y + 1, z: s.z };
       me.teleport({ x: spot.x + 0.5, y: spot.y, z: spot.z + 0.5 }, { facingLocation: s.center() });
@@ -30,9 +31,11 @@ probe("Arena der Prüfungen", async ({ ok, equal, player, dimension, at, wait })
       }
       ok(now.length && state() >= 2, `Spawner bei ${s.x - place.x} ${s.y - place.y} ${s.z - place.z}: Zustand ${state()}, ruft ${now.map(e => e.typeId.replace("minecraft:", "")).join(" ")}`);
       console.warn(`[KAW] MESS Spawner ${s.x - place.x} ${s.y - place.y} ${s.z - place.z}: Zustand ${state()}, ruft ${now.map(e => e.typeId.replace("minecraft:", "")).join(" ")}`);
+      if (now.length && now.every(e => e.typeId === "minecraft:zombie" && e.getComponent("minecraft:is_baby"))) small++;
       for (const e of now) e.remove();
     }
     dimension.runCommand("gamerule domobspawning false");
+    equal(small, 1, "Spawner, die kleine Zombies rufen");
     const bag = me.getComponent("minecraft:inventory").container;
     for (const v of vaults) {
       const dark = v.permutation.getState("ominous"), key = dark ? "minecraft:ominous_trial_key" : "minecraft:trial_key", face = v.permutation.getState("minecraft:cardinal_direction");

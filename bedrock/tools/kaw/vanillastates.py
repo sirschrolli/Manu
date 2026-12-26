@@ -161,6 +161,8 @@ def _directional(name: str, p: dict) -> dict | None:
 
 #: Glocken zeigen in Bedrock auf ihre Wand (auf dem Server gemessen: 0 hängt an der nördlichen)
 BELL = {"north": 0, "east": 1, "south": 2, "west": 3}
+#: Endstäbe ebenso: Waagerecht zählt die Seite, an der sie halten, nicht die, in die sie zeigen (tests/richtungen.js) – sonst säße der Fuß am freien Ende
+ROD = {"down": 0, "up": 1, "south": 2, "north": 3, "east": 4, "west": 5}
 VINES = {"south": 1, "west": 2, "north": 4, "east": 8}
 MULTIFACE = {"down": 1, "up": 2, "south": 4, "west": 8, "north": 16, "east": 32}
 
@@ -176,7 +178,7 @@ SINGLE = {
     "ladder": lambda p: {"facing_direction": SIX[p["facing"]]},
     # (in Java ein Wesen: der Exporter nennt Seite und Inhalt, structures.py macht den Block daraus)
     "frame": lambda p: {"facing_direction": SIX[p["facing"]], "item_frame_map_bit": False, "item_frame_photo_bit": False},
-    "end_rod": lambda p: {"facing_direction": SIX[p["facing"]]},
+    "end_rod": lambda p: {"facing_direction": ROD[p["facing"]]},
     "chest": lambda p: {CARDINAL: p["facing"]},
     "trapped_chest": lambda p: {CARDINAL: p["facing"]},
     "ender_chest": lambda p: {CARDINAL: p["facing"]},
@@ -353,6 +355,11 @@ def vanilla(name: str, p: dict) -> Block:
         return out(name, {"redstone_signal": 0, **{f"redstone_{side}": p[side] for side in ("north", "east", "south", "west")}})
     if name == "light":
         return out("light_block_" + p["level"])
+    # ---- Pult mit Buch, Statue in einer Haltung: steht in der Blockentität
+    if name == "lectern" and yes(p, "has_book"):
+        return out(name, SINGLE[name](p), {"id": "Lectern"})
+    if name.endswith("copper_golem_statue") and p.get("copper_golem_pose", "standing") != "standing":
+        return out(name, _directional(name, p), {"id": "CopperGolemStatue", "Pose": ("standing", "sitting", "running", "star").index(p["copper_golem_pose"])})
     # ---- Ranken und Blätter aus mehreren Blöcken
     if name in ("cave_vines", "cave_vines_plant"):
         tip = name == "cave_vines"

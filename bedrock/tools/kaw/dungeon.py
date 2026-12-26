@@ -191,7 +191,7 @@ class Table:
             return known, states, None
         block = vanillastates.translate(self.ctx, name + ("[" + ",".join(f"{k}={v}" for k, v in props.items()) + "]" if props else ""))
         part = None
-        if block.entity and block.entity["id"] in ("Bed", "Banner", "Skull", "FlowerPot") and (block.entity["id"] != "FlowerPot" or "PlantBlock" in block.entity):
+        if block.entity and block.entity["id"] in ("Bed", "Banner", "Skull", "FlowerPot", "Lectern", "CopperGolemStatue") and (block.entity["id"] != "FlowerPot" or "PlantBlock" in block.entity):
             key = json.dumps([block.name, block.states, repr(block.entity)], sort_keys=True)
             part = self.parts.setdefault(key, (len(self.parts), name, block))[0]
         return block.name, block.states, part
@@ -205,10 +205,7 @@ class Table:
             free = [k for k in free if k != "rotation"] + ["rotation"]
         rows = []
         for combo in itertools.product(*(domain[k] for k in free)):
-            props = {**default, **dict(zip(free, combo))}
-            if name.endswith(("_skull", "_head")):          # acht Richtungen genügen
-                props["rotation"] = str(int(props["rotation"]) // 2 * 2)
-            known, states, part = self.look(name, props)
+            known, states, part = self.look(name, {**default, **dict(zip(free, combo))})
             rows.append((dict(zip(free, combo)), {"name": known, **states, **({} if part is None else {"entity": part})}))
         base = rows[0][1]["name"] if len({r[1]["name"] for r in rows}) == 1 else None
         rules = []

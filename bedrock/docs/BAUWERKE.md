@@ -332,6 +332,25 @@ endet in einer Treppe (`landing` in `kaw/pflege_orte.py`, `ascent` in `world/bui
 Raubritterburg kommt man in den Eckturm hinter dem Kamin (`tower_door`). In den Dungeons ist über der Wendeltreppe der Turmkammer und der Treppe des Bergfrieds ein Block mehr frei (`BETTER` in
 `kaw/dungeon.py`); Räume, die schon stehen, bleiben, wie sie sind.
 
+## Steht alles wie in Java? (`tools/vergleiche_java.py`)
+`KAW_JAVA=<Java-Mod> python3 tools/vergleiche_java.py <Paket> ['village/clay/*' …] [--was bauwerke,kampfwelten,generator,siedlung,dungeon,gewaechse] [--json DATEI]` (eine Minute) hält jede fertige
+Vorlage Zelle für Zelle gegen den rohen Export. Beide Seiten liest es von Grund auf; vom Umwandler nimmt es nur dessen Regeln, um zu wissen, was sich ändern sollte. Jede Zelle ist *gleich*, *gewollt*
+anders (mit dem Namen der Regel, und das Paket hat genau deren Ergebnis) oder *unerklärt* – das ist ein Fehler. Dazu alles, was nicht im Zustand steht: Farbe der Betten und Banner, Muster, Beute, Pflanze im Topf, Drehung der Köpfe, Text und Farbe der Schilder, Doppeltruhen,
+Treppenecken, Wesen. Ob die Übersetzung der Zustände selbst stimmt, sagt eine zweite, davon unabhängige Tabelle (`tools/zustaende.py`), die jeden Bedrock-Zustand des Pakets zurückliest. Sie ist auf
+Mojangs Server gemessen: In `tests/richtungen.js` stellt ein Probenspieler 74 Blöcke aus vier Himmelsrichtungen hin, `python3 tools/zustaende.py PROTOKOLL` vergleicht mit dem, was Java aus demselben
+Handgriff macht. Den Rest des Wegs, von der Kachel in die Welt, prüft `lib/verify.js` (`tests/lang/pflege_alle.js`), auch jede Drehung.
+
+Was dabei herauskam und nun gilt:
+- Endstäbe zählt Bedrock waagerecht nach der Seite, an der sie halten (`ROD` in `kaw/vanillastates.py`); alle anderen Richtungen heißen wie in Java.
+- Leuchtende, gefärbte, gewachste Schrift muss in der Kachel stehen (`_sign`), die Worte schreibt das Script darauf.
+- Gleiche Truhen nebeneinander verbinden sich von selbst, eine mit Beute aber nicht: Doppeltruhen nennen darum ihre andere Hälfte (`beside`). Eine Kachelgrenze darf nicht durch sie laufen.
+- Treppenecken rechnet das Spiel beim Setzen aus den Nachbarn, nach der Regel von Java bis auf eins: Dass daneben eine gleich gerichtete Treppe weiterläuft, verhindert die Ecke hier nur, wenn sie
+  aus demselben Stoff ist. Was abweicht, steht in `corners` und wird danach zurechtgesetzt – ebenso Kürbisstiele, die das Spiel aufrichtet, solange der Kürbis noch nicht liegt.
+- Zwei Ecken von Hand unmittelbar nebeneinander halten nicht: Die eine rechnet das Spiel um, sobald die andere gesetzt ist. Jede Ecke hat aber zwei Namen, die gleich aussehen, und unter dem
+  passenden kommt das Spiel von selbst darauf (`settled`). Nur wo zwei gerade Treppen nebeneinander von Hand zu setzen wären (zwölf in sechs Bauwerken, 48 unter den Sphären der Magier), bleibt eine Ecke.
+- Nicht wie in Java, weil Bedrock es nicht kann: Wappentiere auf Bannern (eine Raute), die Lage eines Knopfs auf dem Boden, das Zauntor zwischen unseren eigenen Mauern (es sitzt drei Pixel höher:
+  Bedrock erkennt nur seine). Achtzehn Pulte mit Text sind leer; man liest sie durch Antippen.
+
 ## Prüfen
 
 - `TESTS=tore` jedes Tor für sich hin und zurück, gebrochener Rahmen, Ankunft im Gedränge; `TESTS=welten` Ankunft, Land im Umkreis, Sturz in allen fünf Welten.
@@ -356,6 +375,9 @@ Raubritterburg kommt man in den Eckturm hinter dem Kamin (`tower_door`). In den 
 - `TESTS=liegt_herum` was nach dem Bauen als Gegenstand herumliegt; `TESTS=last_siedlung` (zwölf Minuten) was eine arbeitende Siedlung, ein Dorf und eine Burg
   den Geräten zumuten: Aufrufe, Würfel, Wesen in Bewegung, Gegenstände am Boden. `TESTS=langsam,rennen` nennt jeden Schritt, der zu lange dauert.
 - `TESTS=leistung` Ticks je Sekunde und die Wesen je Art.
+- `TESTS=kacheldaten` Leuchtschrift, Doppeltruhen, Buch und Statuen aus den Kacheln; `TESTS=pfeilfallen` die Stolperdrähte im Schlangentempel und im Tiefen Kerker (beide unter einer Minute);
+  `TESTS=richtungen` (drei Minuten) wie Bedrock jeden gerichteten Block hinstellt, dazu Türangeln, Treppenecken, Truhenpaare. `TESTS=pflege_alle` (zwanzig Minuten) und `TESTS=pflege_dorf`
+  (sechs Minuten) setzen jede Spielart und jedes Dorf und vergleichen Block für Block samt Zuständen.
 
 ## Alle Arten
 

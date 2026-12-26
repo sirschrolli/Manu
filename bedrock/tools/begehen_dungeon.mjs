@@ -3,6 +3,7 @@
 //     node begehen_dungeon.mjs PAKET/bp/scripts ZIEL [--samen 1] [--ebenen 9]        je Bauform ein Dungeon, alle Arten der Reihe nach
 //
 // Je Dungeon entsteht ZIEL/<Art>_<Bauform>.json (Kasten, Zustände in den Worten von Java und Bedrock, Räume, Truhen, Eingänge) und .bin (Nummern der Zustände, x, darin y, darin z).
+// `parts`: Java-Zustand -> Nummer seiner Kachel dungeon/teil. vergleiche_java.py hält die Zustände und Kacheln gegeneinander.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { register } from "node:module";
 import { join, resolve } from "node:path";
@@ -85,12 +86,13 @@ for (const [n, shape] of shapes.entries()) for (let k = 0; k < count; k++) {
     if (!used.has(number)) used.set(number, used.size + 1);
     field[((x - box[0]) * sy + y - box[1]) * sz + z - box[2]] = used.get(number);
   }
-  const states = [...used.keys()].map(number => {
+  const parts = {}, states = [...used.keys()].map(number => {
     const state = STATES[number], known = translate(state);
+    if (known.entity !== undefined) parts[state] = known.entity;
     return [String(state), named(known.name, { ...known.states, ...(state.water && !state.block.wet ? { waterlogged: true } : {}) })];
   });
   const word = thing => String(typeof thing.id === "function" ? thing.id() : thing.id ?? thing), name = `${word(theme)}_${word(shape)}${count > 1 ? `_${k}` : ""}`.toLowerCase().replaceAll(/[^a-z0-9_]/g, "_");
-  writeFileSync(join(out, `${name}.json`), JSON.stringify({ name, seed, floors: plan.floors, box, states, rooms, chests, entrances }));
+  writeFileSync(join(out, `${name}.json`), JSON.stringify({ name, seed, floors: plan.floors, box, states, parts, rooms, chests, entrances }));
   writeFileSync(join(out, `${name}.bin`), field);
   console.log(`${name}: Samen ${seed}, ${plan.floors} Ebenen, ${rooms.length} Räume, ${chests.length} Truhen, ${sx} × ${sy} × ${sz}`);
   made++;

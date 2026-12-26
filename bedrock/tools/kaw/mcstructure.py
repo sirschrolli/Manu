@@ -198,6 +198,9 @@ class Structure:
             layers.append(np.where(self.water.reshape(-1), index, -1))
         positions = {}
         for (x, y, z), data in self.block_entities.items():
+            if "pair" in data:                              # Doppeltruhe: In der Datei steht, wo die andere Hälfte liegt (gezählt ab der Ecke der Kachel), nicht der Schritt dorthin
+                right, front, lead = data["pair"]
+                data = {k: v for k, v in data.items() if k != "pair"} | {"pairx": x + right, "pairz": z + front, "pairlead": byte(lead)}
             positions[str((x * sy + y) * sz + z)] = {"block_entity_data": {**data, "x": x, "y": y, "z": z}}
         for (x, y, z), queue in self.ticks.items():
             positions.setdefault(str((x * sy + y) * sz + z), {})["tick_queue_data"] = queue

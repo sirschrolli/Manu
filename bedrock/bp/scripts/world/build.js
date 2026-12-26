@@ -85,33 +85,42 @@ export async function sweep(dimension, [x0, y0, z0, x1, y1, z1], x, y, z) {
   }
 }
 
-/** Reihenfolge wie in tools/kaw/structures.py (CORNERS) */
-const CORNERS = ["none", "inner_left", "inner_right", "outer_left", "outer_right"];
+/** Reihenfolge wie in tools/kaw/structures.py (CORNERS); die nächste Nummer meint einen Stiel, der sich zu seiner Frucht neigt */
+const CORNERS = ["none", "inner_left", "inner_right", "outer_left", "outer_right"], STEM = CORNERS.length;
+/** Wohin er sich neigt: `facing_direction` 2 bis 5 */
+const ASIDE = [[0, -1], [0, 1], [-1, 0], [1, 0]];
 
 /** Von Hand gelegte Treppenecken (Kegeldächer): Beim Setzen einer Kachel rechnet das Spiel sie neu, hier kommen sie zurück – die in diesem Kasten. */
 function bend(list, [x0, y0, z0, x1, y1, z1], dimension, x, y, z) {
   for (let i = 0; i < list.length; i += 4) {
     const [a, b, c] = [list[i], list[i + 1], list[i + 2]];
-    if (a >= x0 && a < x1 && b >= y0 && b < y1 && c >= z0 && c < z1) turnCorner(dimension, { x: x + a, y: y + b, z: z + c }, CORNERS[list[i + 3]]);
+    if (a >= x0 && a < x1 && b >= y0 && b < y1 && c >= z0 && c < z1) turnCorner(dimension, { x: x + a, y: y + b, z: z + c }, list[i + 3]);
   }
 }
 /** Setzt eine handgelegte Treppenecke (Nummer in CORNERS); false, wenn dort noch nichts geladen ist. */
 export function cornerAt(dimension, at, number) {
   if (!dimension.getBlock(at)) return false;
-  turnCorner(dimension, at, CORNERS[number]);
+  turnCorner(dimension, at, number);
   return true;
 }
-function turnCorner(dimension, at, corner) {
-  const block = dimension.getBlock(at)?.permutation, now = block?.getState("minecraft:corner");
-  if (now === undefined || now === corner) return false;
+function turnCorner(dimension, at, number) {
+  if (number === STEM) return void lean(dimension, at);
+  const block = dimension.getBlock(at)?.permutation, now = block?.getState("minecraft:corner"), corner = CORNERS[number];
+  if (now === undefined || now === corner) return;
   dimension.setBlockPermutation(at, block.withState("minecraft:corner", corner));
-  return true;
+}
+/** Neigt den Stiel wieder zu seinem Kürbis: Lag der beim Setzen der Kachel noch nicht da, hat das Spiel ihn aufgerichtet. */
+function lean(dimension, { x, y, z }) {
+  const stem = dimension.getBlock({ x, y, z });
+  if (!/:(?:pumpkin|melon)_stem$/.test(stem?.typeId ?? "") || stem.permutation.getState("facing_direction") > 1) return;
+  const side = ASIDE.findIndex(([east, south]) => /:(?:pumpkin|melon_block)$/.test(dimension.getBlock({ x: x + east, y, z: z + south })?.typeId ?? ""));
+  if (side >= 0) stem.setPermutation(stem.permutation.withState("facing_direction", side + 2));
 }
 /** Sieht am Ende noch zweimal nach: Die Nachbarkachel rührt daran, und eine Ecke an der nächsten. */
 function* mend(list, dimension, x, y, z) {
   for (let round = 0; list && round < 2; round++) {
     for (let i = 0; i < list.length; i += 4) {
-      turnCorner(dimension, { x: x + list[i], y: y + list[i + 1], z: z + list[i + 2] }, CORNERS[list[i + 3]]);
+      turnCorner(dimension, { x: x + list[i], y: y + list[i + 1], z: z + list[i + 2] }, list[i + 3]);
       if (i % 80 === 0) yield;
     }
   }
