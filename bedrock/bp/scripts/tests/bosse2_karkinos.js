@@ -16,7 +16,11 @@ probe("karkinos_lagune", async t => {
   body.take();
   const crabs = t.dimension.getEntities({ type: "kingdomsatwar:giant_crab", location: boss.pos, maxDistance: 20 });
   t.ok(crabs.length === 3, `${crabs.length} Krabben`);
-  t.ok(crabs.every(c => c.target?.id === me.id), "die Brut hat kein Ziel");
+  // (ein Ziel verrät Bedrock nicht: Es zählt, dass sie auf ihn losgehen)
+  const far = () => crabs.map(c => (c.isValid ? +Math.hypot(c.location.x - me.location.x, c.location.z - me.location.z).toFixed(1) : 0)), before = far();
+  await t.wait(60);
+  const now = far();
+  t.ok(now.filter((d, i) => d < 4 || d < before[i] - 1.5).length >= 2, `die Brut geht nicht auf ihn los: ${before} -> ${now}`);
   let bites = 0;
   for (let i = 0; i < 24 && !bites; i++) {
     await t.wait(5);

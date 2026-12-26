@@ -61,7 +61,7 @@ probe("steinbilder", async ({ ok, equal, player, dimension, at, wait }) => {
   const things = () => dimension.getEntities({ type: "minecraft:item", location: at, maxDistance: 16 });
   // (wer so nah steht, hebt den Schutt gleich auf: Darum zählt auch sein Beutel)
   const bag = me.getComponent("minecraft:inventory").container;
-  const sum = () => [...things().map(e => e.getComponent("minecraft:item").itemStack), ...[...Array(bag.size).keys()].map(i => bag.getItem(i))].filter(stack => stack)
+  const sum = () => [...things().map(e => e.getComponent("minecraft:item").itemStack), ...[...Array(bag.size).keys()].map(i => bag.getItem(i))].filter(stack => stack && !stack.typeId.endsWith(":chronicle"))
     .reduce((all, { typeId, amount }) => ({ ...all, [typeId]: (all[typeId] ?? 0) + amount }), {});
   for (const e of things()) e.remove();
 

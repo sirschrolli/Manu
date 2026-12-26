@@ -68,6 +68,24 @@ probe("Wahrsagerin", async ({ ok, equal, player, dimension, at, wait }) => {
   await rewind(before, wait);
 }, { seconds: 40 });
 
+// Im Gewitter ist es auch am Tag dunkel genug (er steht so fern, dass er noch nichts erzählt)
+probe("Geist im Gewitter", async ({ equal, player, dimension, at, wait }) => {
+  await player({ at: { x: at.x - 13.5, y: at.y, z: at.z - 13.5 } });
+  const before = world.getAbsoluteTime();
+  await clock(6000, wait);
+  const ghost = dimension.spawnEntity(GHOST, { x: at.x + 6.5, y: at.y, z: at.z + 6.5 }), seen = [], shown = () => ghost.getProperty("kingdomsatwar:shown");
+  await wait(12);
+  seen.push(shown());
+  for (const [weather, want] of [["Thunder", 1], ["Clear", 0]]) {
+    dimension.setWeather(weather, 2400);
+    for (let i = 0; i < 24 && shown() !== want; i++) await wait(5);
+    seen.push(shown());
+  }
+  equal(seen, [0, 1, 0], "bei Tag, im Gewitter, wieder klar");
+  ghost.remove();
+  await rewind(before, wait);
+});
+
 probe("Geisterdorf", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player();
   const before = world.getAbsoluteTime(), heard = listen("feat"), xp = me.getTotalXp();

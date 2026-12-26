@@ -162,9 +162,12 @@ class Landscape:
         return sample, np.subtract(corner, (0, 1, 0)), cells
 
     def skull(self, name: str, share: float) -> str:
-        """Manchmal liegt am Rand ein Schädel: Wer genau hinsieht, ist gewarnt. (Vier Versuche, neben dem Treibsand festen Boden zu finden.)"""
-        one = self.scattered(f"{name}_skull", [({"name": "minecraft:skeleton_skull", "states": {"facing_direction": 1}}, 1)], 1, 5, GROUND, wet=False)
-        some = self.world.feature(f"{name}_skull_near", "aggregate_feature", {"early_out": "first_success", "features": [one] * 4})
+        """Manchmal liegt am Rand ein Schädel: Wer genau hinsieht, ist gewarnt. (Sechs Versuche, neben dem Treibsand festen Boden zu finden.)"""
+        block = self.world.block(f"{name}_skull_block", {"name": "minecraft:skeleton_skull", "states": {"facing_direction": 1}}, GROUND, AIR)
+        floor = self.world.feature(f"{name}_skull_floor", "snap_to_surface_feature", {"feature_to_snap": block, "vertical_search_range": 3, "surface": "floor", "allow_air_placement": True,
+                                                                                      "allow_underwater_placement": False})
+        one = self.world.feature(f"{name}_skull_one", "scatter_feature", {"places_feature": floor, "distribution": {"iterations": 1, "x": _uniform(-5, 5), "y": 0, "z": _uniform(-5, 5)}})
+        some = self.world.feature(f"{name}_skull_near", "aggregate_feature", {"early_out": "first_success", "features": [one] * 6})
         return self.world.feature(f"{name}_skull", "scatter_feature", {"places_feature": some, "distribution": {"iterations": 1, "scatter_chance": round(share * 100), "x": 0, "y": 0, "z": 0}})
 
     def uncovered(self, name: str, found: list) -> tuple:
