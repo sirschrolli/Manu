@@ -10,7 +10,7 @@ Bauwerke bei den Bauwerken.
 |---|---|---|
 | Die Tiefe des Meeres: Karkinos, der Riffkoloss | fertig | Den Zangengriff löst auch Schaden. Der Gezeitenspeer bricht beim Tod in einem von fünf Kämpfen aus der Kuppel. |
 | Das Feenreich: Noctua, die Mottenkönigin | fertig | |
-| Der Zerbrochene König | fertig | Seine freien Hände greifen gleich weit wie in Java, aber immer vor ihm (nicht genau zum Ziel). Den Sternenstrahl senkt er auf die Füße seines Ziels; wer im rechten Augenblick springt, entgeht ihm. |
+| Der Zerbrochene König | fertig | Seine freien Hände greifen gleich weit wie in Java, aber immer vor ihm (nicht genau zum Ziel). Den Sternenstrahl senkt er auf die Füße seines Ziels; wer springt, wenn er kommt, ist darüber (von vier Blöcken an, auch über einen Realm: `tests/springen.js`), direkt unter dem König geht er wie in Java über einen hinweg. |
 | Der Weltenfresser | fertig | Er kreist in 34 statt 40 Blöcken (so bleibt sein Leib auf dem Handy geladen). Der Rissatem folgt dem Ziel, statt feste Kreise zu ziehen. Sein Kopf auf der Trophäe pulsiert nicht. |
 | Der Kraken | fertig | Abgetaucht liegt er wirklich zwanzig Blöcke tief (in Java nur sein Bild). Der Armfeger lässt die Seite, über die er fegt, vorher aufschäumen, der Würgegriff zeigt eine Linie aus Blasen. |
 | Malleus, der Glutschmied | fertig | Die Bahnen des Glutfächers leuchten vorher auf. |

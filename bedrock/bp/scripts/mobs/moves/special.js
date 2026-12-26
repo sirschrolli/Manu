@@ -1,6 +1,8 @@
 // Die besonderen Künste der Monster (Java: entity/combat/moves/SpecialMoves): Schreie, Kreise, Risse, Atem und die Kniffe der Kriecher.
 import { system } from "@minecraft/server";
 import { MEMBERS, MOVES } from "../../data/combat.js";
+import { DELAY as LAG } from "../../boss/core/fx.js";
+import { over } from "../../core/body.js";
 import { effect } from "../../core/combat.js";
 import { later } from "../../core/time.js";
 import { dist, facing, flat, norm, rand, sub, yawTo } from "../../core/vec.js";
@@ -249,19 +251,19 @@ arts({
         shock(f.dimension, f.a, 0xff7a1a, { radius: START, growth: GROWTH, ticks: LIFE });
         snd(f.mob, "item.firecharge.use", 1.4, 0.6);
       }
-      const r = START + GROWTH * t;
-      if (t % 2 === 0) {
+      const r = START + GROWTH * t, seen = r - GROWTH * LAG;                   // (er trifft, wenn man ihn bei sich sieht)
+      if (t % 2 === 0 && t < LIFE) {
         const n = Math.min(16, 6 + Math.floor(r * 1.4)), turn = Math.random() * 6;
         for (let i = 0; i < n; i++) sparks(f.dimension, { x: f.a.x + Math.cos(turn + i / n * 6.283) * r, y: f.a.y + 0.2, z: f.a.z + Math.sin(turn + i / n * 6.283) * r }, 0xff9a2a, { count: 2, wide: 0.15, high: 0.15, rise: 2, size: 1.7, life: 0.5 });
       }
-      for (const victim of f.victims(f.a, r + 1)) {
-        const off = Math.abs(flat(victim.location, f.a) - r), up = victim.location.y - f.a.y;
-        if (off > 0.6 + halfWidth(victim) || up > 0.55 || up < -1.5 || f.hit.has(victim.id)) continue;
+      if (t >= LAG) for (const victim of f.victims(f.a, seen + 1)) {
+        const off = Math.abs(flat(victim.location, f.a) - seen), up = victim.location.y - f.a.y;
+        if (off > 0.3 + halfWidth(victim) || over(victim, f.a.y, 0.55) || up < -1.5 || f.hit.has(victim.id)) continue;
         f.hit.add(victim.id);
         f.burn(victim, 4);
         victim.setOnFire(3, true);
       }
-      return t < LIFE;
+      return t < LIFE + LAG;
     },
   },
 

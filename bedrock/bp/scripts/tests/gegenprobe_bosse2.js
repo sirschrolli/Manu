@@ -1,12 +1,11 @@
 // Gegenprobe der Weltenbosse: was neben ihren Künsten versprochen ist. Ehrentitel vor dem Namen, der Schmied aus der Ferne getroffen (kämpft am Hort, der Speer
-// liegt bis dahin auf dem Amboss), die Lichtketten am Schlund der Welten, der Sternenstrahl des Königs zum Überspringen, kein Trank gegen den Schöpfer.
+// liegt bis dahin auf dem Amboss), die Lichtketten am Schlund der Welten, kein Trank gegen den Schöpfer. (Der Sternenstrahl zum Überspringen: springen.js)
 import { system } from "@minecraft/server";
 import { allBosses, summonBoss } from "../boss/core/index.js";
 import { noted, phaseOf } from "../boss/welten/lairs.js";
 import { shardAt } from "../boss/welten/common.js";
 import { honour } from "../boss/welten/titles.js";
 import { stage, steel } from "./lib/boss.js";
-import { field } from "./lib/welten.js";
 import { probe } from "./lib/probe.js";
 
 const OWN = "kingdomsatwar:";
@@ -56,42 +55,6 @@ probe("gegenprobe_horte", async t => {
   await wait(5);
   place.clean();
 }, { seconds: 100 });
-
-probe("gegenprobe_strahl", async t => {
-  const { ok, wait } = t, { boss, me, act, body, place, at } = await field(t, `${OWN}shattered_king`, { x: 2800, away: 11 });
-  /** Einmal der Sternenstrahl; `jump`: springt, kurz bevor er da ist. Gibt die Wunden zurück. */
-  const beam = async jump => {
-    if (boss.attack) boss.endAttack();
-    boss.idle = 1e6;
-    boss.fury.hold(1e6);
-    boss.jobs = [];
-    boss.place({ x: at.x, y: at.y + 2.5, z: at.z }, -90);
-    me.teleport({ x: at.x + 11, y: at.y, z: at.z });
-    await wait(6);
-    body.heal();
-    body.take();
-    boss.phase = 2;
-    boss.force("beam", me);
-    let leapt = false, high = [];
-    for (let i = 0; i < 114 && boss.attack; i++) {
-      await wait(1);
-      if (leapt && high.length < 16) high.push(`${(me.location.y - at.y).toFixed(1)}/${boss.angleTo(me.location).toFixed(0)}`);
-      if (!jump || leapt || boss.t < 32 || boss.angleTo(me.location) > jump) continue;
-      leapt = true;
-      act("jump");
-    }
-    const taken = body.take();
-    if (jump) console.warn(`[KAW] Strahl, Sprung bei ${jump} Grad: ${taken.length} Treffer (Höhe/Winkel ${high.join(" ")})`);
-    return taken;
-  };
-  const still = await beam(0), tries = [];
-  ok(still.length > 0, "wer stehen bleibt, den trifft der Strahl nicht");
-  for (const angle of [17, 21, 25]) tries.push((await beam(angle)).length);
-  ok(tries.some(n => !n), `darüber springen hilft nicht (${tries})`);
-  boss.leave();
-  await wait(3);
-  place.clean();
-}, { seconds: 70 });
 
 probe("gegenprobe_trank", async t => {
   const { ok, wait, dimension } = t, place = await stage(dimension, { x: 3000, size: 34 }), { me } = await t.player({ at: { x: 3012.5, y: 120, z: 0.5 } }), body = steel(me);

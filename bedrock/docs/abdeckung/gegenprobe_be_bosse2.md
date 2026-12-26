@@ -24,7 +24,8 @@ Die Ehrentitel „Weltenretter“ und „Gottbezwinger“ standen hinter dem Nam
 ersetzt den anderen. Im Chat und in der Spielerliste erscheinen sie nicht: An beides kommt ein Addon nur mit der Beta-Schnittstelle.
 
 Fairness: Aufgefallen ist ein Angriff, dem man trotz Ansage nicht entkam, der Sternenstrahl. In der Probe trifft er jetzt den, der stehen bleibt; wer springt, kurz bevor er da ist, bleibt
-unversehrt, wer zu früh springt, nicht.
+unversehrt, wer zu früh springt, nicht. Nachtrag 26.12.: Das galt nur ohne Verzögerung. Kommt der Sprung drei bis fünf Ticks später an (Realm), traf er trotzdem, ebenso die Ringe der Hüter,
+die Spindel und der Feuerring der Monster. Jetzt treffen sie erst, wenn man sie bei sich sieht, und wer in der Luft ist, ist darüber (`over` in core/body.js; Probe `springen.js`).
 
 README und Java widersprechen sich an zwei Stellen; das Addon folgt dem Java-Quelltext: Der König ruft zwei, drei und drei Wachen (README: zwei, zwei, drei), Annis Rückruck dauert zwei
 Sekunden (README: drei).

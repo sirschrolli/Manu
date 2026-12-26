@@ -10,7 +10,7 @@ import { row } from "../../core/shapes.js";
 import { actionbar, t as text, tell } from "../../core/text.js";
 import { clamp } from "../../core/vec.js";
 import { talk } from "../../craft/talk.js";
-import { attack, bossOf, clear, defineBoss, fighter, fx, groundY, segmentDistance, toward } from "../core/index.js";
+import { attack, bossOf, clear, defineBoss, fighter, fx, groundY, over, segmentDistance, toward } from "../core/index.js";
 import { stance } from "./mini.js";
 import { backOf } from "./arts.js";
 import { burn, flat, footing, ill, isPlayer, middle, play, rand, servant, sparks } from "./tools.js";
@@ -338,9 +338,9 @@ defineBoss(ID, {
           fx.flat(boss.dimension, "cracks", run.at, 1.2, 2.4, 40, { color: VIOLET });
           fx.wave(boss.dimension, run.at, 1, 7.5, 14, { color: 0xe8dcff, sprite: "cloud" });
         }
-        if (t < 16 || t > 30) return;
-        const r = 1 + (t - 16) / 14 * 6.5;
-        boss.hit(boss.around(run.at, r + 0.9, 1.5).filter(e => Math.abs(flat(e.location, run.at) - r) <= 0.9 && e.location.y - run.at.y < 0.5), { damage: 12, push: [0.8, 0.45], from: run.at, once: run.once });
+        const age = t - 16 - fx.DELAY, r = 1 + age / 14 * 6.5;            // (er trifft, wenn man ihn bei sich sieht)
+        if (age < 0 || age > 14) return;
+        boss.hit(boss.around(run.at, r + 0.6, 1.5).filter(e => Math.abs(flat(e.location, run.at) - r) <= 0.6 && !over(e, run.at.y, 0.5)), { damage: 12, push: [0.8, 0.45], from: run.at, once: run.once });
       },
     }),
     // sein Zug: in einer Rauchwolke hinter das Ziel

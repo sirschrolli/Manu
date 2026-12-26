@@ -31,7 +31,7 @@ function shift(boss, at) {
 /** Ein Glockenschlag rollt als Ring davon – springen. */
 const toll = (boss, at, from, damage) => {
   dial(boss, at, from, from + 3.5, 12, { spin: 160 });
-  ripple(boss, at, { r0: from, r1: 19, speed: 0.6, damage, push: [0.5, 0.55], band: 0.9, color: AMBER, sprite: "glow", cause: "magic" });
+  ripple(boss, at, { r0: from, r1: 19, speed: 0.6, damage, push: [0.5, 0.55], color: AMBER, sprite: "glow", cause: "magic" });
 };
 
 /** Der Hieb mit einem Zeiger: ein weiter Bogen vor ihm, wer darin steht, fliegt zur Seite. */

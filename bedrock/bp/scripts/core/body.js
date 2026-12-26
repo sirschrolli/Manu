@@ -74,3 +74,10 @@ export function look(entity, key) {
 }
 
 export const lookKeys = entity => LOOKS[short(entity)]?.[entity.getProperty("kingdomsatwar:look") ?? 0] ?? [];
+
+/**
+ * Ist er über dem, was bei der Höhe `floor` über den Boden läuft (Ring, Faden, Strahl)? Wer in der Luft ist, oder wer höher steht als `clear`. In Java zählt allein die Höhe 0,9 –
+ * so hoch ist ein Sprung aber nur sechs Ticks lang, und ein langsamer Ring braucht fünf, um vorbeizulaufen: Über einen Realm traf er auch den, der auf seinem Bildschirm genau
+ * richtig sprang. Dazu gehört, dass die Welle erst trifft, wenn man sie bei sich sieht (DELAY in boss/core/fx.js).
+ */
+export const over = (entity, floor, clear = 0.9) => entity.location.y - floor >= clear || !entity.isOnGround && !entity.isInWater;

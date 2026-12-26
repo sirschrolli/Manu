@@ -1,4 +1,5 @@
 // Am Boden: Stoßwelle, Ring, Ausbruch, Regen von oben, Felder, die liegen bleiben.
+import { over } from "../../core/body.js";
 import { flat, randInt } from "../../core/vec.js";
 import { circle, DELAY, disc, lane, ring, wave } from "../core/fx.js";
 import { impact } from "../core/fury.js";
@@ -46,7 +47,7 @@ export const stomp = ({ hit = 20, spot = [0, 0, 3], radius = 10, damage = 10, la
   },
 }, more);
 
-/** Ring: läuft ab Tick `load` in `spread` Ticks von `r0` nach `radius`; wer darüber springt (`jump` Blöcke), bleibt unversehrt. `count` Ringe nacheinander. Er trifft, wenn man ihn bei sich sieht (DELAY). */
+/** Ring: läuft ab Tick `load` in `spread` Ticks von `r0` nach `radius`; wer darüber springt oder höher als `jump` Blöcke steht, bleibt unversehrt. `count` Ringe nacheinander. Er trifft, wenn man ihn bei sich sieht (DELAY). */
 export const nova = ({ load = 20, spread = 24, r0 = 3, radius = 20, damage = 12, jump = 1.2, band = 1.6, push = [1.4, 0.5], afflict, sprite, color, count = 1, gap = 14, charging = ["BEACON_POWER_SELECT", 3, 0.5], sound = ["GENERIC_EXPLODE", 4, 0.6], ...more }) => attack({
   clip: "ring", ticks: boss => load + spread + (amount(count, boss) - 1) * gap + 4 + DELAY, cooldown: 240, weight: when(7, { far: radius }),
   start(boss, target, run) {
@@ -72,7 +73,7 @@ export const nova = ({ load = 20, spread = 24, r0 = 3, radius = 20, damage = 12,
       if (i < DELAY) continue;
       const r = r0 + (i - DELAY) * (radius - r0) / spread;
       for (const e of boss.around(run.center, r + 1, 3)) {
-        if (flat(e.location, run.center) <= r - band || e.location.y - run.center.y >= jump || run.hit.has(`${e.id}#${k}`)) continue;
+        if (flat(e.location, run.center) <= r - band || over(e, run.center.y, jump) || run.hit.has(`${e.id}#${k}`)) continue;
         run.hit.add(`${e.id}#${k}`);
         boss.hit([e], { damage, push, from: run.center, afflict });
       }

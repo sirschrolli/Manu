@@ -1,5 +1,5 @@
 // Pyrrhon, der Aschenfürst: steigt beim Erwachen aus dem Lavasee seines Kraters. Das Muster für einen vollständigen Boss (siehe boss/README.md).
-import { AFFLICT, attack, defineBoss, eruption, fx, rainfall, RAD, volley, when } from "../core/index.js";
+import { AFFLICT, attack, defineBoss, eruption, fx, over, rainfall, RAD, volley, when } from "../core/index.js";
 import { flat, rand } from "../../core/vec.js";
 import { bite, breathOf, buffet, claw, diveOf, dragon, fallen, novaOf, roar, tail, trample } from "./common.js";
 
@@ -145,9 +145,11 @@ const crescents = attack({
         const side = x => ({ x: sweep.at.x - d.z * x * SPAN / 2 - d.x * 1.6 * x * x, y: sweep.at.y + 0.3, z: sweep.at.z + d.x * x * SPAN / 2 - d.z * 1.6 * x * x });
         for (const [a, b] of [[-1, -0.35], [-0.35, 0.35], [0.35, 1]]) fx.line(dimension, "fire", side(a), side(b), { n: 7, size: 0.7, ticks: 8, up: 2.2, spread: 0.12 });
       }
-      for (const e of boss.around(sweep.at, SPAN / 2 + 1, 3)) {
-        const l = e.location, x = l.x - sweep.at.x, z = l.z - sweep.at.z, across = (x * -d.z + z * d.x) / (SPAN / 2), along = x * d.x + z * d.z + 1.6 * across * across;
-        if (Math.abs(across) > 1.05 || along < -1.3 || along > 0.9 || l.y - sweep.at.y > 1.1) continue;
+      // (sie trifft, wo man sie sieht)
+      const seen = { x: sweep.at.x - d.x * SPEED * fx.DELAY, y: sweep.at.y, z: sweep.at.z - d.z * SPEED * fx.DELAY };
+      if (i >= fx.DELAY) for (const e of boss.around(seen, SPAN / 2 + 1, 3)) {
+        const l = e.location, x = l.x - seen.x, z = l.z - seen.z, across = (x * -d.z + z * d.x) / (SPAN / 2), along = x * d.x + z * d.z + 1.6 * across * across;
+        if (Math.abs(across) > 1.05 || along < -1.3 || along > 0.9 || over(e, seen.y, 1.1)) continue;
         boss.hit([e], { damage: 12, once: sweep.hit, push: [0.9, 0.35], from: { x: l.x - d.x, y: l.y, z: l.z - d.z }, afflict: burn(5) });
       }
     }

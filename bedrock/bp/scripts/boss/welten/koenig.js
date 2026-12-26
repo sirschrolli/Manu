@@ -1,7 +1,7 @@
 // Der Zerbrochene König, der letzte König der Alten: ein schwebender Riese aus Sternenmarmor über dem Thron der Leere. Seine Hände schweben frei neben
 // ihm und führen jeden Angriff aus. Er ruft Splitterwächter, zürnt unter halber Kraft – und lässt, wenn er fällt, die Welt hinter dem Thron aufreißen.
 // (ShatteredKingEntity)
-import { attack, defineBoss, fx, give, groundY, middle, segmentDistance, spin, toward, wallAt, width } from "../core/index.js";
+import { attack, defineBoss, fx, give, groundY, height, middle, spin, toward, wallAt, width } from "../core/index.js";
 import { pose } from "../../core/body.js";
 import { t } from "../../core/text.js";
 import { flat, rand } from "../../core/vec.js";
@@ -126,13 +126,26 @@ const summon = art("summon", "summon", 50, {
   },
 });
 
-/** Sternenstrahl: Aus seinem Herzen fegt ein Strahl in weitem Bogen über den Platz – hinter einer Säule ist man sicher. */
+/** Sternenstrahl: Aus seinem Herzen fegt ein Strahl in weitem Bogen über den Platz – hinter einer Säule ist man sicher, und wer springt, wenn er kommt, ist darüber. */
 const LONG = 26, LOAD = 30;
+/**
+ * Trifft dieser Strahl (`h`: sein Anfang, `d`: seine Richtung, `far`: so weit kommt er) dieses Wesen? Verglichen wird seine Höhe an der Stelle, wo es steht: Über den Kopf hinweg
+ * trifft er nicht, und wer in der Luft ist und die Füße darüber hat, dem fegt er unter ihnen durch. Nah am König ist er schmaler, sonst bräuchte er dort länger, um
+ * vorbeizulaufen, als ein Sprung dauert; ganz nah, unter ihm (UNDER), geht er wie in Java über einen hinweg.
+ */
+const UNDER = 3.5;
+function sears(e, { h, d, far }) {
+  const l = e.location, long = Math.hypot(d.x, d.z), x = l.x - h.x, z = l.z - h.z, along = (x * d.x + z * d.z) / long;
+  if (along < UNDER || along > far * long + 1 || Math.abs(x * d.z - z * d.x) / long > Math.min(0.6 + width(e) * 0.5, along * 0.11)) return false;
+  const high = h.y + d.y / long * along - l.y;                    // so hoch über seinen Füßen
+  return high < height(e) + 0.2 && high > (e.isOnGround ? -0.5 : 0.1);
+}
 const beam = art("beam", "beam", 110, {
   phase: 2, cooldown: 200, weight: boss => (last(boss) ? 2 : 1),
   start(boss, target, run) {
     run.from = boss.yaw - 100;
     run.drop = steep(boss, target);
+    run.past = [];
   },
   tick(boss, target, i, run) {
     const { dimension } = boss, h = heart(boss);
@@ -147,18 +160,23 @@ const beam = art("beam", "beam", 110, {
     if (i === LOAD) boss.say("beam", 3, 1);
     const yaw = run.from + (i - LOAD) / (110 - LOAD) * 200;
     boss.yaw = boss.head = yaw;
-    if (i % 2) return;
+    if (i % 2) {
+      // Er trifft, wenn man ihn bei sich sieht: Gezeichnet wird er an den geraden Ticks, dieser hier ist drei Ticks alt (DELAY)
+      const [seen] = run.past;
+      if (run.past.length > 1) boss.hit(boss.foes.all().filter(e => sears(e, seen)), { damage: HAND * 0.9, cause: "magic", afflict: e => give(e, "slowness", 30, 1) });
+      return;
+    }
     if (target.isOnGround) run.drop += Math.max(-0.02, Math.min(0.02, steep(boss, target) - run.drop));   // er senkt den Strahl auf die Entfernung seines Ziels (und folgt keinem Sprung)
     const d = slope(yaw, run.drop), far = wallAt(dimension, h, d, LONG) ?? LONG, end = { x: h.x + d.x * far, y: h.y + d.y * far, z: h.z + d.z * far };
     fx.line(dimension, "glow", h, end, { n: far * 2.6, size: 0.75, ticks: 4, spread: 0.05, color: RIFT });
     fx.line(dimension, "glow", h, end, { n: far * 2.2, size: 0.34, ticks: 4, spread: 0.02, color: 0xffffff });
     if (i % 4 === 0) fx.burst(dimension, "star", end, { n: 7, radius: 0.3, speed: 3, color: VIOLET });
-    boss.hit(boss.foes.all().filter(e => segmentDistance(middle(e), h, end) < 0.9 + width(e) * 0.5), { damage: HAND * 0.9, cause: "magic", afflict: e => give(e, "slowness", 30, 1) });
+    run.past = [...run.past, { h, d, far }].slice(-2);
   },
 });
 const ahead = (p, yaw) => ({ x: p.x - Math.sin(yaw * Math.PI / 180) * 9, y: p.y, z: p.z + Math.cos(yaw * Math.PI / 180) * 9 });
 /** Neigung des Strahls (Blöcke hinab je Block nach vorn), mit der er sein Ziel an den Füßen streift: Wer im rechten Augenblick springt, entgeht ihm. */
-const steep = (boss, target) => Math.max(0.2, Math.min(1.1, (heart(boss).y - target.location.y - 0.2) / Math.max(3, flat(target.location, boss.pos))));
+const steep = (boss, target) => Math.max(0.2, Math.min(2.4, (heart(boss).y - target.location.y - 0.2) / Math.max(UNDER, flat(target.location, boss.pos))));
 const slope = (yaw, drop) => {
   const a = yaw * Math.PI / 180, l = Math.hypot(1, drop);
   return { x: -Math.sin(a) / l, y: -drop / l, z: Math.cos(a) / l };

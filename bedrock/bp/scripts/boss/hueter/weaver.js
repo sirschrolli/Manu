@@ -1,7 +1,7 @@
 // Die Sternenweberin: Spinnerin der Leere. Schlafend hängt sie hoch über ihrem Gelege im Netz; erwacht lässt sie sich fallen. Fäden, die einholen, ein
 // Sternbild, dessen Linien aufflammen, Sterne vom Himmel, und im Zorn die Spindel: vier Fäden, die sich drehen – man überspringt sie. Zahlen und Ablauf wie
 // in Java (StarWeaverEntity).
-import { attack, defineShot, free, fx, give, lob, placeFor, segmentDistance, shoot, spin, toward } from "../core/index.js";
+import { attack, defineShot, free, fx, give, lob, over, placeFor, segmentDistance, shoot, spin, toward } from "../core/index.js";
 import { SKY } from "../welten/common.js";
 import { by, fierce, guardian, pace } from "./guardian.js";
 import { flat, footing, hold, ill, middle, play, rand, servant, sparks } from "./tools.js";
@@ -287,12 +287,14 @@ guardian("star_weaver", {
           fx.line(boss.dimension, "glow", { x: c.x + Math.cos(a) * 1.4, y: c.y, z: c.z + Math.sin(a) * 1.4 }, { x: c.x + Math.cos(a) * 14.5, y: c.y, z: c.z + Math.sin(a) * 14.5 }, { n: 26, color: SILK, size: 0.24, ticks: 4, spread: 0.04 });
         }
         if (t % 24 === 0) play(boss, say("spindle", 1.4, 1.6));
-        if (t < 16) return;
+        (run.past ??= []).push(run.angle);
+        const seen = run.past.at(-1 - fx.DELAY);           // (ein Faden trifft, wenn man ihn bei sich sieht)
+        if (t < 16 || seen === undefined) return;
         for (const e of boss.around(run.at, 14.9, 2)) {
           const l = e.location, x = l.x - c.x, z = l.z - c.z, d = Math.hypot(x, z);
-          if (d < 1.6 || l.y > run.at.y + 0.85 || t - (run.hits.get(e.id) ?? -99) < 12) continue;
-          const turn = Math.atan2(z, x) - run.angle, off = Math.abs(Math.atan2(Math.sin(turn * 4), Math.cos(turn * 4))) / 4 * d;
-          if (off > 0.75 + 0.3) continue;
+          if (d < 1.6 || over(e, run.at.y, 0.85) || t - (run.hits.get(e.id) ?? -99) < 12) continue;
+          const turn = Math.atan2(z, x) - seen, off = Math.abs(Math.atan2(Math.sin(turn * 4), Math.cos(turn * 4))) / 4 * d;
+          if (off > 0.45 + 0.3) continue;                  // (in Java 1,05: Näher als neun Blöcke liefe der Faden länger unter einem durch, als ein Sprung dauert)
           run.hits.set(e.id, t);
           boss.hit([e], { damage: 8, cause: "magic" });
           boss.fling(e, { x: -z / d * 0.7, y: 0.42, z: x / d * 0.7 });

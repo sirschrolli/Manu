@@ -4,6 +4,7 @@
 //   fury: { element: "fire", attacks: ["sectors", "lines"], voice: "roar" }      Elemente: fx.js COLORS; Angriffe: rain waves lines pull beams sectors
 import { system } from "@minecraft/server";
 import { actionbar, t } from "../../core/text.js";
+import { over } from "../../core/body.js";
 import { report } from "../../core/time.js";
 import { alive } from "../../core/combat.js";
 import { flat, randInt } from "../../core/vec.js";
@@ -204,7 +205,7 @@ export class Fury {
       const r = 1 + 0.45 * (age - DELAY);
       for (const e of this.fighters()) {
         const key = `${e.id}#${k}`;
-        if (this.struck.has(key) || Math.abs(flat(e.location, this.center) - r) > 0.7 + width(e) * 0.5 || e.location.y - this.center.y > JUMP) continue;
+        if (this.struck.has(key) || Math.abs(flat(e.location, this.center) - r) > 0.7 + width(e) * 0.5 || over(e, this.center.y, JUMP)) continue;
         this.struck.add(key);
         this.strike(e, DAMAGE.waves);
         this.knock(e, this.center, 0.7, 0.25);
@@ -305,7 +306,7 @@ export class Fury {
       if (i % 8 === k) line(dimension, this.element, from, to, { n: 12, size: 0.3, ticks: 10, spread: 0.4, up: 0.8 });
       for (const e of foes) {
         const x = e.location.x - from.x, z = e.location.z - from.z, along = x * seen.x + z * seen.z, y = e.location.y - this.center.y;
-        if (along < 0 || along > BEAM || Math.hypot(x - seen.x * along, z - seen.z * along) > 0.6 + width(e) * 0.5 || y > JUMP || y < -1.5) continue;
+        if (along < 0 || along > BEAM || Math.hypot(x - seen.x * along, z - seen.z * along) > 0.6 + width(e) * 0.5 || over(e, this.center.y, JUMP) || y < -1.5) continue;
         if (i - (this.last.get(e.id) ?? -100) < 12) continue;
         this.last.set(e.id, i);
         this.strike(e, DAMAGE.beams);

@@ -1,6 +1,6 @@
 // Schrollis Künste in der Luft (alle Gestalten): Lichtspeere, Heiligenschein-Klinge, Säulen des Lichts, Sternenregen, Zepterschlag, Strahl der Schöpfung,
 // Weltkugel, Federsturm, Göttliches Urteil, Seraphim, Lichtsprung, Schwingensturm, Sonnenrad, Engelschor, „Es werde Licht!“, stillstehende Zeit, Lichtkäfig.
-import { fx, give, middle, spin } from "../core/index.js";
+import { fx, give, middle, over, spin } from "../core/index.js";
 import { emit } from "../../core/bus.js";
 import { actionbar, t as text } from "../../core/text.js";
 import { dist, flat, lerp, rand } from "../../core/vec.js";
@@ -371,11 +371,13 @@ const sunwheel = art("sunwheel", 15, 172, {
       if (truly(boss) && t === 91) run.dir = -run.dir;
       run.sweep += run.dir * (truly(boss) ? 1.7 : 1.2);
       run.rays.forEach((p, k) => p?.span(hub, end(k)));
-      for (const e of boss.around(hub, WHEEL + 1, 3)) {
+      (run.past ??= []).push(run.sweep);
+      const was = run.past.at(-1 - fx.DELAY);            // (ein Strahl trifft, wenn man ihn bei sich sieht)
+      if (was !== undefined) for (const e of boss.around(hub, WHEEL + 1, 3)) {
         const l = e.location;
-        if (l.y > boss.arena.y + 1 || (run.seen.get(e.id) ?? 0) > t) continue;                      // drübergesprungen
-        const d = flat(l, hub), a = yawTo(hub, l), off = Math.min(...Array.from({ length: spokes }, (_, k) => Math.abs((((a - run.sweep - k * 360 / spokes) % 360) + 540) % 360 - 180)));
-        if (d > 1 && Math.sin(Math.min(90, off) * RAD) * d > 0.9) continue;
+        if (over(e, boss.arena.y, 1) || (run.seen.get(e.id) ?? 0) > t) continue;                      // drübergesprungen
+        const d = flat(l, hub), a = yawTo(hub, l), off = Math.min(...Array.from({ length: spokes }, (_, k) => Math.abs((((a - was - k * 360 / spokes) % 360) + 540) % 360 - 180)));
+        if (d > 1 && Math.sin(Math.min(90, off) * RAD) * d > 0.65) continue;                 // (so breit wie gezeichnet, samt dem Spieler: Sonst liefe er länger unter einem durch, als ein Sprung dauert)
         run.seen.set(e.id, t + 10);
         boss.hit([e], { damage: 9, cause: "magic" });
         boss.fling(e, { x: 0, y: 0.6, z: 0 });

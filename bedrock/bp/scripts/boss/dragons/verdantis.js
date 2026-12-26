@@ -2,7 +2,7 @@
 // ruft Ranklinge und heilt sich aus den Lebensblüten rund um ihr Nest – die man zertreten kann.
 import { BlockVolume } from "@minecraft/server";
 import { afterDamage } from "../../core/damage.js";
-import { pose } from "../../core/body.js";
+import { over, pose } from "../../core/body.js";
 import { AFFLICT, attack, beam, defineBoss, field, fx, give, middle, placeFor, rainfall, RAD, row, segmentDistance, volley, when } from "../core/index.js";
 import { clamp, flat, rand, randInt } from "../../core/vec.js";
 import { bite, breathOf, buffet, claw, diveOf, dragon, fallen, openMound, roar, tail } from "./common.js";
@@ -199,7 +199,7 @@ const wave = attack({
       if (age % 6 === 0) boss.sound("AZALEA_LEAVES_BREAK", 3, 0.6);
       const front = r - fx.DELAY * PACE;                    // (er trifft, wenn man ihn bei sich sieht)
       for (const e of boss.around(run.c, r + 1, 8)) {
-        if (Math.abs(flat(e.location, run.c) - front) > 0.8 || e.location.y - boss.ground(e.location, 1, 6).y > 1) continue;
+        if (Math.abs(flat(e.location, run.c) - front) > 0.8 || over(e, boss.ground(e.location, 1, 6).y, 1)) continue;
         boss.hit([e], { damage: 10, once: hit, afflict: x => (AFFLICT.poison(x, 3), give(x, "slowness", 60, 1)) });
       }
     });

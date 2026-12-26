@@ -4,7 +4,7 @@
 //
 //   guardian("sea_witch", { color, element, arena: 24, leash: 30, wakeAt: 10, rage: { ticks: 60, clip: "attack_11", text: "…", tick(boss, t) {} }, immune: ["poison"], … })
 import { t } from "../../core/text.js";
-import { attack, defineBoss, fx, give, spin, toward } from "../core/index.js";
+import { attack, defineBoss, fx, give, over, spin, toward } from "../core/index.js";
 import { stance } from "./mini.js";
 import { flat, footing, ill, play, rand } from "./tools.js";
 
@@ -20,14 +20,16 @@ export const fierce = (boss, plain, extra = 2) => plain + (boss.phase > 1 ? extr
 /** Was nie an ihm haftet: Tränke, die ihn höben oder verbärgen (unsichtbar ist er nur, wenn er selbst es will: `vanish`). */
 const SHED = ["levitation", "slow_falling", "jump_boost", "invisibility"];
 
-/** Ein Ring läuft über den Boden, `speed` Blöcke je Tick von `r0` bis `r1`: Wer höher als `jump` springt, bleibt unversehrt. */
-export function ripple(boss, at, { r0 = 1, r1 = 12, speed = 0.6, damage, push = [0.5, 0.5], band = 0.95, jump = 0.9, color = boss.color, sprite, afflict, cause } = {}) {
+/** Ein Ring läuft über den Boden, `speed` Blöcke je Tick von `r0` bis `r1`: Wer springt oder höher als `jump` steht, bleibt unversehrt.
+ *  `band`: so weit vor und hinter der Linie trifft er (schmal: Je breiter, desto länger müsste man in der Luft bleiben; wer steht, dem entgeht er auch so nicht). */
+export function ripple(boss, at, { r0 = 1, r1 = 12, speed = 0.6, damage, push = [0.5, 0.5], band = 0.6, jump = 0.9, color = boss.color, sprite, afflict, cause } = {}) {
   const ticks = Math.ceil((r1 - r0) / speed), once = new Set();
   fx.wave(boss.dimension, at, r0, r1, ticks, { color, sprite });
-  boss.during(ticks + 1, i => {
-    const r = r0 + i * speed;
+  boss.during(ticks + 1 + fx.DELAY, i => {
+    const r = r0 + (i - fx.DELAY) * speed;                 // (er trifft, wenn man ihn bei sich sieht)
+    if (r < r0) return;
     for (const e of boss.around(at, r + band, 3)) {
-      if (Math.abs(flat(e.location, at) - r) > band || e.location.y - at.y >= jump || once.has(e.id)) continue;
+      if (Math.abs(flat(e.location, at) - r) > band || over(e, at.y, jump) || once.has(e.id)) continue;
       once.add(e.id);
       boss.hit([e], { damage, push, from: at, afflict, cause });
     }

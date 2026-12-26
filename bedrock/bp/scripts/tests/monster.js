@@ -21,10 +21,13 @@ const CASES = {
   SPEAR: ["skeleton", 15, { fix: 5.58 }, { side: -2, when: 0 }], SPIT: ["spider", 7, { fix: 2 }, { when: 1 }], BITE: ["spider", 1.9, 1], SKITTER: ["spider", 1.8, 0.9, { when: 5 }], FEINT: ["creeper", 4, 0],
   SPORES: ["creeper", 3, 1, { step: 8 }], BARRAGE: ["witch", 7, 0], CURSE: ["witch", 7, { fix: 3 }, { when: 4 }], BLINK: ["witch", 4, 0], LIGHTNING: ["witch", 8, { fix: 4.5 }, { when: 16 }],
   NET: ["pillager", 7, { fix: 2 }, { when: 1 }], FANGS: ["evocation_illager", 7, { fix: 6 }], SHARDS: ["enderman", 7, { fix: 2.5 }, { when: 1 }], AMBUSH: ["enderman", 6, 1.25, { step: -4, when: 1 }], HEADBUTT: ["hoglin", 4, 1.1],
-  QUAKE: ["hoglin", 6, 1], FIRE_RING: ["blaze", 4, { fix: 4 }, { jump: true, when: (f, me) => { const { START, GROWTH } = f.art.num; return f.a && START + GROWTH * (f.t + 3) > Math.hypot(me.location.x - f.a.x, me.location.z - f.a.z) - 0.9; } }], PILLAR: ["blaze", 7, { fix: 5 }, { when: 4 }], SCREECH: ["phantom", 6, 0], SMOKE: ["ghast", 7, 0], BURST: ["slime", 5, 1.25, { when: 14 }],
+  QUAKE: ["hoglin", 6, 1], FIRE_RING: ["blaze", 4, { fix: 4 }, { jump: true, when: (f, me) => { const { START, GROWTH } = f.art.num; return f.a && START + GROWTH * (f.t + 4) > Math.hypot(me.location.x - f.a.x, me.location.z - f.a.z); } }], PILLAR: ["blaze", 7, { fix: 5 }, { when: 4 }], SCREECH: ["phantom", 6, 0], SMOKE: ["ghast", 7, 0], BURST: ["slime", 5, 1.25, { when: 14 }],
   CIRCLE: ["kingdomsatwar:werewolf", 4, 1.05, { when: 999 }], FROST_BREATH: ["kingdomsatwar:crystal_crawler", 4, { fix: 2 }, { step: 8 }],
 };
 const LANES = 5;
+/** Reicht weiter als seine Bahn breit ist (der Ring läuft durch die Wände): kommt allein dran, sonst stieße er die Nachbarn herum. */
+const WIDE = new Set(["FIRE_RING"]);
+let running = 0, alone = false;
 
 let log = [];
 let calm = false;
@@ -53,6 +56,9 @@ probe("Kampfstile", async ({ ok, player, dimension, at, wait }) => {
     while (queue.length) {
       const [name, [short, far, damage, { step = 5, side = 0, jump = false, when = -1 } = {}]] = queue.shift(), id = short.includes(":") ? short : `minecraft:${short}`;
       const rounds = damage === 0 || when === 999 ? [false] : [false, true];
+      while (alone) await wait(1);
+      if (WIDE.has(name)) for (alone = true; running; ) await wait(1);
+      running++;
       for (let round_ = 0, again = 0; round_ < rounds.length; round_++) {
         const dodge = rounds[round_];
         for (const e of me.getEffects()) if (!e.typeId.endsWith("health_boost")) me.removeEffect(e.typeId);
@@ -111,6 +117,8 @@ probe("Kampfstile", async ({ ok, player, dimension, at, wait }) => {
         }
         await wait(3);
       }
+      running--;
+      if (WIDE.has(name)) alone = false;
     }
   }
   await Promise.all(Array.from({ length: LANES }, (_, i) => lane(i)));

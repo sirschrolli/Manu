@@ -1,6 +1,6 @@
 // Was die Bosse der Welten gemeinsam brauchen: Himmelswacht je Boss, Einschlag, Ruck zum Boss, Diener auf den Gegner hetzen, Schwellen des Lebens.
 import { MolangVariableMap, system } from "@minecraft/server";
-import { AFFLICT, fx, give, groundY, middle, toGround, unit } from "../core/index.js";
+import { AFFLICT, fx, give, groundY, middle, over, toGround, unit } from "../core/index.js";
 import { alive } from "../../core/combat.js";
 import { dist, flat } from "../../core/vec.js";
 
@@ -105,7 +105,7 @@ export function crescent(boss, from, dir, { span = 6, speed = 0.8, life = 30, da
     const seen = { x: at.x - dir.x * speed * fx.DELAY, y: at.y, z: at.z - dir.z * speed * fx.DELAY };            // (sie trifft, wo man sie sieht)
     for (const e of boss.around(seen, half + 1.4, 2)) {
       const x = e.location.x - seen.x, z = e.location.z - seen.z, across = (x * side.x + z * side.z) / half, along = x * dir.x + z * dir.z + 1.3 * across * across;
-      if (Math.abs(across) > 1.12 || along < -1.1 || along > 0.9 || e.location.y - at.y > 1.1) continue;
+      if (Math.abs(across) > 1.12 || along < -1.1 || along > 0.9 || over(e, at.y, 1.1)) continue;
       boss.hit([e], { damage, once: hit, cause, afflict });
       if (!hit.has(`${e.id}!`)) boss.fling(e, { x: dir.x * push[0], y: push[1], z: dir.z * push[0] });
       hit.add(`${e.id}!`);

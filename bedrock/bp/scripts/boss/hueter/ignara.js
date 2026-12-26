@@ -1,7 +1,7 @@
 // Ignara, die Flammenpriesterin: Hüterin des ewigen Feuers mitten im Lavameer. Sie schwebt betend vor ihrem Altar; geweckt schwingt sie die Flammenpeitsche,
 // holt damit ein, lässt Glut über den Boden rollen, Säulen aufbrechen und Feueropal regnen. Bei halbem Leben steigt sie als Phönix auf: schneller, härter, und
 // wer ihr zu nahe kommt, verbrennt. Zahlen und Ablauf wie in Java (IgnaraEntity).
-import { attack, defineShot, fx, shoot, toward } from "../core/index.js";
+import { attack, defineShot, fx, over, shoot, toward } from "../core/index.js";
 import { SKY } from "../welten/common.js";
 import { by, guardian, ripple } from "./guardian.js";
 import { stance } from "./mini.js";
@@ -191,11 +191,11 @@ guardian("ignara", {
         fx.ring(dimension, "flame", c, 5.5, { n: 60, up: 2.4, ticks: 14, size: 0.45 });
         fx.circle(dimension, c, 1.6, 36, { color: FLAME });
         boss.during(36, i => {
-          const r = 5.5 - 4.7 * i / 36;
+          const r = 5.5 - 4.7 * i / 36, seen = r + 4.7 * fx.DELAY / 36;                  // (er trifft, wo man ihn sieht)
           if (i % 6 === 0) fx.ring(dimension, "flame", c, r, { n: 10 + r * 6, grow: -2.6, up: 0.9, ticks: 10, size: 0.34 });
           if (i % 12 === 0) play(boss, ["FIRE_AMBIENT", 2, 0.8], c);
-          for (const e of boss.around(c, r + 0.8, 3)) {
-            if (once.has(e.id) || Math.abs(flat(e.location, c) - r) > 0.7 || e.location.y - c.y >= 0.9) continue;
+          if (i >= fx.DELAY) for (const e of boss.around(c, seen + 0.8, 3)) {
+            if (once.has(e.id) || Math.abs(flat(e.location, c) - seen) > 0.7 || over(e, c.y)) continue;
             once.add(e.id);
             boss.hit([e], { damage: more(boss, 4, 2), afflict: burn(4) });
           }

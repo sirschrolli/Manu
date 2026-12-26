@@ -1,6 +1,6 @@
 // Schrolli am Boden, mit der Klinge aus Licht: Landung und Aufschwung, Klingenhieb, Lichtsicheln, Sturmlauf, Klingenwirbel, Himmelssturz, Schwingenwehr samt
 // Gegenschlag, die Weltenklinge der Wahren Gestalt und der Sonnenspalter des Allmächtigen. Weiße Hiebe fängt ein Schild ab, goldene nicht.
-import { fx, height, segmentDistance, width } from "../core/index.js";
+import { fx, height, over, segmentDistance, width } from "../core/index.js";
 import { flat, lerp, rand, randInt } from "../../core/vec.js";
 import {
   AMBER, COSMIC, EMBER, GOLD, HEX, HOLY, WHITE, almighty, along, art, at, circle, dirOf, dust, fissure, form, gather, glare, grown, hover, inBall, inCourt, lead, mustRise, pillar, plus, raised, ray, ring, sickle,
@@ -402,17 +402,23 @@ const worldBlade = art("world_blade", 38, 134, {
     if (t === SWEEP) {
       snd(boss, "beam", 3, 0.7);
       run.hit = new Set();
+      run.path = [];
       run.blade = ray(boss, COSMIC, raised(c, 1), plus(c, boss.forward, WIDE, 1), { width: 1.1, life: SWEPT - SWEEP });
+      // (sie trifft, wenn man sie bei sich sieht)
+      boss.during(SWEPT - SWEEP + fx.DELAY, i => {
+        const f = run.path[i - fx.DELAY];
+        if (f) for (const e of boss.around(c, WIDE, 3)) {
+          const l = e.location, d = flat(l, c);
+          if (run.hit.has(e.id) || over(e, c.y, 1) || (d > 2 && ((l.x - c.x) * f.x + (l.z - c.z) * f.z) / d < 0.9)) continue;                // zu weit – oder drübergesprungen
+          boss.hit([e], { damage: 20, cause: "magic", push: [1, 0.5], once: run.hit });
+        }
+      });
     }
     if (t < SWEPT) {
       turnBy(boss, 20);
       const f = boss.forward;
+      run.path.push(f);
       run.blade?.span(raised(c, 1), plus(c, f, WIDE, 1));
-      for (const e of boss.around(c, WIDE, 3)) {
-        const l = e.location, d = flat(l, c);
-        if (run.hit.has(e.id) || l.y > c.y + 1 || (d > 2 && ((l.x - c.x) * f.x + (l.z - c.z) * f.z) / d < 0.9)) continue;                // zu weit – oder drübergesprungen
-        boss.hit([e], { damage: 20, cause: "magic", push: [1, 0.5], once: run.hit });
-      }
       fx.line(boss.dimension, "star", plus(c, f, 3, 1), plus(c, f, WIDE, 1), { n: 16, size: 0.32, ticks: 9, spread: 0.2, color: HEX[t % 2 ? COSMIC : WHITE] });
       if ((t - SWEEP) % 6 === 0) snd(boss, "whirl", 3, 0.8);
       return;
