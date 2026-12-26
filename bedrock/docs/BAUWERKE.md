@@ -281,6 +281,8 @@ Bedrock selbst: Einen Chunk, in dem sich nie etwas geändert hat, speichert es n
 - **Portalruine**: Im Nether bleibt alles bis zwei Felder um Erledigtes, überall jede, in der ein Tor brennt oder in der schon einmal jemand stand.
 
 Geprüft wird das mit echten Updates: `TESTS=altfestung` (nach 1.0.4) und `TESTS=altmine` (nach 1.0.3), das frühere Paket liegt dazu im Ordner „vorher“ (`tools/strecke/nachlass/`).
+Was die Räumer an Rechenzeit kosten, misst `tests/lang/raeumstrecke.js` neben der Messstrecke (`STRECKE=1`, zum Vergleich ein Paket ohne Räumer im Ordner „reihe“).
+
 - **Alte Welten** haben noch Dörfer, Tempel, Außenposten, Wracks (und im Nether Portalruinen). Im Spielleiter-Menü (nur Kreativmodus) zeigt „Standard-Bauwerke in der Nähe“, was davon steht, was
   beim Abtragen verschwände und was bleibt (`admin/oldworld.js`, `world/oldworld.js`). Dörfer erkennt `world/pieces.js` Haus für Haus: Das Spiel stellt jedes Haus der
   Bauart einmal weit draußen in der Leere auf (`placeJigsaw`), danach wird im Dorf nach genau diesen gesucht. Was nicht passt, hat jemand gebaut und bleibt stehen.

@@ -78,4 +78,5 @@ probe("Anfang der Welt", async ({ ok, player, wait }) => {
     say(`Samen ${world.seed}: ${place.info.layout}, Herberge ${JSON.stringify(inn)}`);
     ok(inn, `Im ersten Dorf (${place.info.layout}) steht keine Herberge`);
   }, "probe");
-}, { seconds: 300 });
+  // (steht schon irgendwo ein Dorf, weil vorher andere Proben liefen, nennt das Spiel zu Recht dieses)
+}, { seconds: 300, first: true });

@@ -6,6 +6,7 @@ const WEST = { x0: -336, z0: -368, x1: -257, z1: -209 }, WOOD = ["rail", "oak_fe
 world.afterEvents.worldLoad.subscribe(() => system.run(async () => {
   try {
     const dimension = world.getDimension("overworld");
+    dimension.runCommand("gamerule dofiretick false");
     await system.waitTicks(100);
     await world.tickingAreaManager.createTickingArea("mine", { dimension, from: { x: WEST.x0 - 16, y: 0, z: WEST.z0 - 16 }, to: { x: WEST.x1 + 16, y: 0, z: WEST.z1 + 16 } });
     await system.waitTicks(400);

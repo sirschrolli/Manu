@@ -33,7 +33,8 @@ watchKeys(key => {
 });
 const probes = [];
 export { answers } from "../../core/menu.js";
-export const probe = (name, run, { seconds = 60 } = {}) => probes.push({ name, run, seconds });
+/** `seconds`: so lange darf sie dauern; `first`: Sie braucht eine Welt, in der noch niemand war, und kommt vor allen anderen dran */
+export const probe = (name, run, { seconds = 60, first = false } = {}) => void probes[first ? "unshift" : "push"]({ name, run, seconds });
 
 const HOME = { x: 0, y: 120, z: 0 };
 let spawned = 0;

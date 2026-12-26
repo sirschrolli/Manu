@@ -16,8 +16,8 @@ import { pressed } from "./load.js";
 const LEAST = 1, MOST = 8, HURRY = 22;
 const crew = [];
 let budget = 4, last = 0, clock, hurried = 0, dark = 0;
-/** Für Proben: `watch.slow = (name, ms) => …` erfährt von jedem einzelnen Schritt, der zu lange dauert. */
-export const watch = { slow: undefined };
+/** Für Proben: `watch.slow = (name, ms) => …` erfährt von jedem einzelnen Schritt, der zu lange dauert, `watch.cost` von jedem Schritt überhaupt. */
+export const watch = { slow: undefined, cost: undefined };
 const LONG = 12;
 
 /** Führt einen Generator über mehrere Ticks aus und liefert, was er am Ende zurückgibt. `ease` ({ on: true }): Das kann warten – steht jemand im Dunkeln, kommt es
@@ -94,7 +94,7 @@ function tick() {
       continue;
     }
     asleep = 0;
-    const begun = watch.slow && Date.now();
+    const begun = (watch.slow || watch.cost) && Date.now();
     try {
       const { done, value } = job.generator.next();
       if (done) job.done(value);
@@ -106,7 +106,11 @@ function tick() {
       report(job.name, error);
       job.done(undefined);
     }
-    if (begun && Date.now() - begun > LONG) watch.slow(job.name, Date.now() - begun);
+    if (begun) {
+      const took = Date.now() - begun;
+      watch.cost?.(job.name, took);
+      if (took > LONG) watch.slow?.(job.name, took);
+    }
     if (Date.now() - start >= budget) return;
   }
   if (crew.length) return;

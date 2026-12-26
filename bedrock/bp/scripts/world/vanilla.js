@@ -141,7 +141,8 @@ async function inquire(dimension, { key: name, cx, cz }, key, fresh) {
           if (!old) return;
           await system.waitTicks(10);
         }
-      }, "ruine");
+        // (nicht in der Reihe der Ruinen: Dort ließe der Bauhof, solange er in der Nähe zu tun hat, minutenlang niemanden vor)
+      }, "boden");
     }
     mark(key, old ? KEPT : GONE);
     trace("Festung", name, cx * 16, cz * 16, old ? "bleibt" : "verschwindet");

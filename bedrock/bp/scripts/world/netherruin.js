@@ -118,7 +118,9 @@ export function* clearNether(dimension, ruin, { most = 1, spared = () => false }
   }
   const ranked = [...tops].sort((a, b) => b[1] - a[1]), wild = /nether_wastes|hell/.test(land), top = (wild ? ranked : ranked.filter(([id]) => id !== ROCK))[0]?.[0] ?? ROCK;
   yield* rest();
+  let n = 0;
   for (const [i, id] of becomes) {
+    if (++n % 40 === 0) yield* rest();
     const x = ax + (i % nx), z = az + (Math.floor(i / nx) % nz), y = y0 + Math.floor(i / nx / nz);
     if (spared(x, z)) continue;
     const roofless = y < y1 && sort(now(x, y + 1, z)) === 0;
