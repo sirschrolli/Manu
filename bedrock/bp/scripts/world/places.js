@@ -81,10 +81,9 @@ export function reopen(worldName, edition) {
     // `o`: Was dort noch nicht ganz geladen war, endet vielleicht am neuen Land. `t`: Und auch einem Bauwerk, das schon ganz dastand, kann ein Stück fehlen – Chunks, in denen sich
     // seit ihrer Entstehung nichts geändert hat, sichert das Spiel oft nicht, sie entstehen dann neu (anchors.js sieht beides nach)
     for (const [key, entry] of Object.entries(l.places)) {
+      // (wo etwas steht, ist das Land alt, auch wenn der Bauhof über dieses Feld noch nicht nachgedacht hatte – und was die frühere Tabelle versprochen hat, hält sein Feld)
+      if (entry.s >= STANDING || entry.g) grow(l, key);
       if (entry.s < STANDING) continue;
-      // (wo etwas steht, ist das Land alt, auch wenn der Bauhof über dieses Feld noch nicht nachgedacht hatte)
-      const i = slot(...key.split("/")[0].split(",").map(Number));
-      if (l.seen[i] === "0") l.seen = l.seen.slice(0, i) + "1" + l.seen.slice(i + 1);
       if (entry.f && entry.f[0] !== "ecken") entry.o = 1;
       entry.t = 1;
       entry.e ??= edition;            // (stand schon, als diese Lostabelle galt: Jemand kennt es)
@@ -92,6 +91,21 @@ export function reopen(worldName, edition) {
     dirty.add(l);
   }
   saveAll();
+}
+
+/** Dieses Feld gilt als altes Land */
+function grow(l, key) {
+  const i = slot(...key.split("/")[0].split(",").map(Number));
+  if (l.seen[i] === "0") l.seen = l.seen.slice(0, i) + "1" + l.seen.slice(i + 1);
+}
+/** Dasselbe für Welten, die schon mit 1.0.6 liefen: Dort hielt Versprochenes sein Feld noch nicht frei (era.js) */
+export function reservePromised(worldName) {
+  ageing++;
+  for (const l of leavesOf(worldName)) for (const [key, entry] of Object.entries(l.places)) {
+    if (entry.s >= STANDING || !entry.g) continue;
+    grow(l, key);
+    dirty.add(l);
+  }
 }
 
 /** Nur für Proben: So sieht ein Feld aus, in dem eine ältere Fassung schon war */
@@ -286,10 +300,10 @@ export function placesNear(dimension, location, radius = 1000, kind, planned = f
   return out.sort((a, b) => a.distance(location) - b.distance(location));
 }
 
-/** Merkt sich, wohin etwas Vorgemerktes aus diesem Feld gezogen ist: Karten und Wegweiser folgen ihm. */
-export function forward(worldName, cx, cz, place) {
+/** Merkt sich, wohin etwas Vorgemerktes aus diesem Feld (und Fach) gezogen ist: Karten und Wegweiser folgen ihm. */
+export function forward(worldName, cx, cz, place, extra = "") {
   const l = leaf(worldName, cx, cz);
-  (l.moved ??= {})[`${cx},${cz}`] = place.key;
+  (l.moved ??= {})[`${cx},${cz}${extra && "/" + extra}`] = place.key;
   dirty.add(l);
   return place;
 }
@@ -297,9 +311,9 @@ export function forward(worldName, cx, cz, place) {
 export function placeById(id) {
   let [worldName, key, extra] = id.split("/");
   for (let i = 0; i < 12; i++) {
-    const [cx, cz] = key.split(",").map(Number), found = entryAt(worldName, cx, cz, extra), next = leaf(worldName, cx, cz).moved?.[key];
-    if (found || !next || extra) return found;
-    key = next;
+    const [cx, cz] = key.split(",").map(Number), found = entryAt(worldName, cx, cz, extra), next = leaf(worldName, cx, cz).moved?.[extra ? `${key}/${extra}` : key];
+    if (found || !next) return found;
+    [key, extra] = next.split("/");
   }
   return undefined;
 }

@@ -55,7 +55,8 @@ probe("Bauhof", async ({ ok, player, dimension, at, wait }) => {
     const done = isSettled("overworld", cx, cz);
     me.teleport({ x: box.x0 - 30, y: 200, z });
     await wait(300);
-    ok(!standing(), `${kind}: nicht vor seinen Augen`);
+    // (hat ihm die Geschichte genau dieses Dorf als Ziel genannt, ist es versprochen und entsteht notfalls auch vor ihm)
+    ok(!standing() || asked.has(standing().id), `${kind}: nicht vor seinen Augen`);
     // hundert Blöcke weit weg: Jetzt entsteht es
     areas.length = 0;
     me.teleport({ x: box.x0 - 100, y: 200, z });

@@ -62,7 +62,7 @@ const meets = (a, b) => a.x0 <= a.x1 && a.z0 <= a.z1 && a.x0 <= b.x1 && a.x1 >= 
 const away = ({ x0, z0, x1, z1 }) => Math.min(...everyoneIn(OVERWORLD).map(({ location: { x, z } }) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1))));
 
 /** Steht in diesen Chunks etwas davon? { shape: Place, keys: Set der Chunks, in denen man es erkennt, marks } oder undefined. Alles muss geladen sein. */
-function* found(dimension, told, cx, cz, keys) {
+export function* found(dimension, told, cx, cz, keys) {
   const { kind, variant, q, x, z } = told, known = [...cellPlaces("overworld", cx, cz)].find(p => p.standing && p.kind === kind && (p.entry.v ?? 0) === variant && Math.hypot(p.x - x, p.z - z) < 12);
   let shape = known, marks;
   if (known) marks = yield* marksOf(known);

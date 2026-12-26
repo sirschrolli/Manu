@@ -141,19 +141,59 @@ export function mapTo(kind, place, { label } = {}) {
 
 function bind(target, kind, place, label) {
   const dimension = typeof place.dimension === "string" ? place.dimension : place.dimension?.id ?? OVERWORLD;
-  target.setDynamicProperty(TARGET, JSON.stringify({ x: Math.round(place.x), y: place.y === undefined ? undefined : Math.round(place.y), z: Math.round(place.z), d: dimension, id: place.id, label }));
+  target.setDynamicProperty(TARGET, JSON.stringify({ x: Math.round(place.x), y: place.y === undefined ? undefined : Math.round(place.y), z: Math.round(place.z), d: dimension, id: place.id, k: place.kind, label }));
   if (label) target.setLore([{ rawtext: [{ text: "§r§6" }, label] }]);
   return kind;
 }
 
-/** Wohin eine Karte führt: { x, y, z, d, id, label, place } – steht das Bauwerk schon, ist es der genaue Ort. */
+/** Gerüchte und Sagen handeln von allem Möglichen. Wovon, steht auf der Karte (`k`), bis 1.0.6 höchstens in ihrem Namen */
+const TALES = new Set(["rumor", "legend"]);
+const siteOf = ({ k, label }) => [k, /place\.kingdomsatwar\.(\w+)/.exec(JSON.stringify(label ?? ""))?.[1]].find(id => SITES[id]);
+/** Wohin eine Karte führt: { x, y, z, d, id, k, label, place } – steht das Bauwerk schon, ist es der genaue Ort. `lost`: Den Ort gibt es nicht mehr. */
 export function goal(stack) {
   const text = stack.getDynamicProperty(TARGET);
   if (typeof text !== "string") return undefined;
-  const found = JSON.parse(text);
-  const place = found.id && placeById(found.id);
-  return place ? { ...found, x: place.x, y: place.standing ? place.y : found.y, z: place.z, place } : found;
+  const found = JSON.parse(text), kind = BY_ITEM.get(stack.typeId), place = found.id && placeById(found.id), sites = found.k ? [found.k] : TALES.has(kind) ? undefined : KINDS[kind]?.sites;
+  // (ein Fach im Verzeichnis kann nacheinander zweierlei tragen: Dann zählt, wovon die Karte erzählt)
+  if (place && (!sites || sites.includes(place.kind))) return { ...found, x: place.x, y: place.standing ? place.y : found.y, z: place.z, place };
+  return found.id ? { ...found, lost: true } : found;
 }
+
+// ------------------------------------------------------------------------------------------------ Nie ins Leere
+// Bis 1.0.6 konnte ein Ort verloren gehen, zu dem jemand schon eine Karte hatte (der Weltgenerator setzte dort nach dem Update etwas anderes). Solche Karten bekommen den nächsten
+// gleichartigen Ort, vom alten aus gesehen: sobald jemand die Welt betritt, und was in einer Truhe lag, sobald er es in die Hand nimmt.
+/** Eine neue Karte für diese, deren Ort es nicht mehr gibt. Findet sich keiner, ist sie wieder leer und sucht sich ihr Ziel dort, wo sie jemand aufschlägt. */
+async function redrawn(stack) {
+  const was = goal(stack), { x, y = 64, z, d } = was, kind = BY_ITEM.get(stack.typeId), own = KINDS[kind], from = { x, y, z }, site = siteOf(was), sites = site ? [site] : own.sites;
+  const place = await eagerly(own.find ? own.find(from) : search(sites, world.getDimension(d), from));
+  if (place) bind(stack, kind, place, place.label ?? own.label?.(place));
+  else {
+    stack.setDynamicProperty(TARGET, undefined);
+    stack.setLore([]);
+  }
+  return stack;
+}
+const drawing = new Set();
+/** `read()`, `write(stack)`: der Platz, an dem die Karte steckt */
+async function redraw(player, read, write) {
+  const stack = read(), was = stack && isMap(stack.typeId) && goal(stack)?.lost && stack.getDynamicProperty(TARGET);
+  if (!was || drawing.has(player.id + was)) return;
+  drawing.add(player.id + was);
+  try {
+    const fresh = await redrawn(stack), now = player.isValid && read();
+    if (now && now.typeId === fresh.typeId && now.getDynamicProperty(TARGET) === was) write(fresh);
+  } finally {
+    drawing.delete(player.id + was);
+  }
+}
+async function redrawAll(player) {
+  const bag = player.getComponent("minecraft:inventory")?.container, gear = player.getComponent("minecraft:equippable");
+  for (let i = 0; bag?.isValid && i < bag.size; i++) await redraw(player, () => (bag.isValid ? bag.getItem(i) : undefined), stack => bag.setItem(i, stack));
+  await redraw(player, () => gear?.getEquipment("Offhand"), stack => gear.setEquipment("Offhand", stack));
+}
+world.afterEvents.playerSpawn.subscribe(guard("Karten ohne Ort", ({ player, initialSpawn }) => {
+  if (initialSpawn) redrawAll(player).catch(error => report("Karten ohne Ort", error));
+}));
 
 // Wer am Lagerfeuer eine Sage hört, bekommt den Ort auf eine Sagenkarte gezeichnet (craft/campfire.js)
 on("saga_heard", ({ player, site }) => {
@@ -233,6 +273,12 @@ every(10, () => {
       if (reading.has(player.id)) actionbar(player, "§7", t("kaw.map.reading"));
       continue;
     }
+    if (found.lost) {
+      const gear = player.getComponent("minecraft:equippable");
+      redraw(player, () => gear.getEquipment(own.slot), stack => gear.setEquipment(own.slot, stack)).catch(error => report("Karten ohne Ort", error));
+      actionbar(player, "§7", t("kaw.map.reading"));
+      continue;
+    }
     mark(player, found);
     actionbar(player, ...pointer(player, own.stack, found));
   }
@@ -252,7 +298,7 @@ const worldName = id => t(`kaw.story.world.${id.split(":")[1]}`);
 
 export async function open(player, stack = held(player)?.stack) {
   const found = stack && goal(stack);
-  if (!found) return void actionbar(player, "§7", t("kaw.map.reading"));
+  if (!found || found.lost) return void actionbar(player, "§7", t("kaw.map.reading"));
   sound(player.dimension, "minecraft:item.book.page_turn", player.location, { volume: 0.8 });
   const kind = BY_ITEM.get(stack.typeId), id = stack.typeId.slice(MOD.length);
   emit("map_read", { player, kind, place: found.id });

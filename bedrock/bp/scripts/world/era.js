@@ -3,9 +3,10 @@
 import { world } from "@minecraft/server";
 import { book } from "../core/store.js";
 import { PUZZLE } from "./generated/puzzle.js";
-import { reopen } from "./places.js";
+import { reopen, reservePromised } from "./places.js";
 
-/** { old, edition, before } – ob es älteres Land gibt (beim ersten Start festgestellt), nach welcher Lostabelle neues entsteht, und nach welchen früheren welches entstand */
+/** { old, edition, before, kept } – ob es älteres Land gibt (beim ersten Start festgestellt), nach welcher Lostabelle neues entsteht, nach welchen früheren welches entstand, und
+ *  ob Versprochenes aus ihnen sein Feld schon freihält (seit 1.0.7) */
 const era = book("kaw:zeitalter", () => ({}));
 export const hasOldLand = () => Boolean(era.data.old);
 /** Frühere Lostabellen, nach denen in dieser Welt Land entstanden ist, die jüngste zuerst */
@@ -25,7 +26,9 @@ world.afterEvents.worldLoad.subscribe(() => {
     data.before = [data.edition ?? 1, ...formerEditions()];
     data.old = true;
     reopen("overworld", data.before[0]);
-  } else return;
+  } else if (data.old && data.before && !data.kept) reservePromised("overworld");
+  else return;
+  data.kept = 1;
   data.edition = PUZZLE.edition;
   era.now();
 });

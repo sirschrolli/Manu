@@ -169,6 +169,18 @@ export function* tales(dimension, layer, cx, cz) {
   }
   return out;
 }
+/** Ein vorgemerkter Ort, den nur eine frühere Lostabelle hierher gesetzt hätte: wie `foretell`. undefined: Der Weltgenerator setzt es auch heute, oder es war nie seine Sache */
+export function* formerly({ kind, entry: { v = 0 }, x, z, key, dimension }) {
+  const layer = byGenerator(kind) && layerOf(kind), [cx, cz] = key.split("/")[0].split(",").map(Number);
+  if (!layer) return undefined;
+  const same = told => told?.natural && told.kind === kind && told.variant === v && Math.hypot(told.x - x, told.z - z) < 12;
+  if (same(yield* foretell(dimension, layer, cx, cz, { old: true }))) return undefined;
+  for (const edition of formerEditions().filter(one => tables.has(one))) {
+    const told = yield* foretell(dimension, layer, cx, cz, { old: true, edition });
+    if (same(told)) return told;
+  }
+  return undefined;
+}
 /** Setzten hier alle Fassungen dasselbe? (Sonst weiß man erst an Ort und Stelle, ob das Land schon stand: Dorthin weist keine Karte.) */
 function* settled(dimension, layer, cx, cz) {
   const before = earlier(cx, cz), now = before.length && (yield* foretell(dimension, layer, cx, cz, { old: true }));

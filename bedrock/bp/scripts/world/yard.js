@@ -20,7 +20,7 @@ import { hasOldLand } from "./era.js";
 import { PUZZLE } from "./generated/puzzle.js";
 import { RULES } from "./generated/rules.js";
 import { SITES } from "./generated/sites.js";
-import { builtUp, comingIn, foretell, layerOf, looks, tales } from "./grid.js";
+import { builtUp, comingIn, foretell, formerly, layerOf, looks, tales } from "./grid.js";
 import { Relief } from "./ground.js";
 import { NotNow, trace, withLoaded } from "./load.js";
 import { swept } from "./mines.js";
@@ -31,8 +31,9 @@ import { BUILDING, CELL, cellPlaces, closeRim, enter, entryAt, forward, hasOpenR
 import { calm, strain, stutter } from "./pulse.js";
 import { Dice } from "./random.js";
 import { drowned, ownerAt, plots, seatIn } from "./realms.js";
+import { honour } from "./promises.js";
 import { belongs } from "./remains.js";
-import { hollow, PRIVATE, unique } from "./search.js";
+import { hollow, nearest, PRIVATE, unique } from "./search.js";
 import { findSpot, reach, SEAWARD, shapes, span } from "./spot.js";
 import { glimpse, lived, marksOf, missing, stands } from "./torn.js";
 import { findUnique, reserve } from "./unique.js";
@@ -81,6 +82,8 @@ function* settleOn(dimension, cx, cz, kind, variant, { x, z }, far, except) {
 }
 /** Wohin der Bauhof etwas Vorgemerktes in seinem Feld rückt. (So erfährt auch, wer es vormerken will, vorher, wo es stehen wird: story/first.js) */
 export const shifted = (dimension, cx, cz, kind, variant, wish, except) => settleOn(dimension, cx, cz, kind, variant, wish, 112, except);
+/** So weit (in x und in z) rückt ein versprochenes Dorf, bevor es sich ringsum etwas Besseres sucht */
+const CLOSE = 40;
 /** Steiler oder nasser baut niemand, der nicht muss */
 const fit = (at, most) => at && at.wet <= 0.2 && at.cost - at.crowded <= most;
 /** So eben muss das Land um eine Burg sein: Dann steht wie in Java in vier von zehn Feldern der Reiche eine (gemessen: tests/lang/dichte.js). In einer Welt aus einer früheren Fassung
@@ -105,11 +108,18 @@ function* pledged(dimension, name, cx, cz) {
     // (am Rand des alten Landes fehlt ihm ein Stück: Das kommt nach, sobald niemand hinsieht)
     if (s >= STANDING && (place.entry.c?.length || place.entry.u)) out.push({ ...job(name, cx, cz, { kinds: [k], v, x, z, slack: 0 }), box: place.box, mend: place });
     if (s >= STANDING || !SITES[k]) continue;
+    // (heute setzte der Weltgenerator dort etwas anderes: Es bleibt trotzdem, wohin die Karte weist)
+    const old = s === PLANNED && name === "overworld" && hasOldLand() && (yield* formerly(place));
+    if (old) {
+      out.push({ ...job(name, cx, cz, { ...more, must: 1, slack: 0 }), box: old.box, old });
+      continue;
+    }
     // (hat der Server mitten im Bauen aufgehört, geht es genau dort weiter)
     if (s === BUILDING) Object.assign(more, { slack: 0, again: { variant: v ?? 0, x, y, z, spread: 0 } });
     else if (g) more.slack = 0;
     else if (name === "overworld" && ["land", "rock"].includes(SITES[k].ground)) {
-      const at = yield* shifted(dimension, cx, cz, k, v ?? 0, { x, z }, place.id);
+      // (ein Dorf rückt nur weit, wenn es dicht an seiner Stelle gar nicht geht)
+      const near = k.startsWith("village_") && (yield* settleOn(dimension, cx, cz, k, v ?? 0, { x, z }, CLOSE, place.id)), at = fit(near, 26) ? near : yield* shifted(dimension, cx, cz, k, v ?? 0, { x, z }, place.id);
       if (at) Object.assign(more, { x: at.x, z: at.z, slack: 10 });
     }
     // (auch eine Stammburg sucht sich erst nebenan etwas Besseres: Vor ihrem Tor muss man anrücken können)
@@ -330,6 +340,16 @@ async function verify(plan) {
   return carryOut({ ...plan, slack: 28 });
 }
 
+/** Versprochen nach einer früheren Lostabelle: Steht dort nichts davon, entsteht es genau an seiner Stelle (promises.js) */
+const keepWord = ({ place, old, cx, cz }) => {
+  const witness = watchFor(old, cx, cz);
+  return honour(place, old, async () => {
+    for (let i = 0; i < 8 && !(await observe(witness)); i++) await system.waitTicks(4);
+    const now = placeById(place.id);
+    return now?.standing ? now : undefined;
+  });
+};
+
 // ------------------------------------------------------------------------------------------------ Am Rand des alten Landes
 /** Der Anker kam nicht, obwohl sein Chunk da ist: Dann liegt der im alten Land. Steht ringsum trotzdem ein Stück des Bauwerks, kommt es ins Verzeichnis; was fehlt,
  *  merkt sich dann `dress` (anchors.js). Lädt nichts. Wahr, wenn alles geklärt ist. */
@@ -405,21 +425,24 @@ async function repair({ mend: place }) {
 async function complete(plan) {
   if (plan.told) return undefined;
   if (plan.mend) return repair(plan);
-  const { name, cx, cz, place, seat } = plan, done = await (place?.entry.g ? verify(plan) : carryOut(plan));
+  const { name, cx, cz, place, seat } = plan, done = await (plan.old ? keepWord(plan) : place?.entry.g ? verify(plan) : carryOut(plan));
   if (done?.standing) return done;
   if (seat) drowned.add(seat.id);
   else if (place) {
     // versprochen, aber hier ging es nicht: Ein kleineres Reich ohne Burg gibt es nicht; alles andere (auch jede Stammburg) sucht sich ein Feld in der Nähe
-    const { entry } = place;
+    const { entry } = place, dimension = world.getDimension(WORLDS[name]);
     strike(name, cx, cz, plan.extra);
-    if (entry.r && !variants(entry.k)[entry.v]?.info?.great) drowned.add(entry.r);
-    else await work(move(name, world.getDimension(WORLDS[name]), entry, cx, cz), "Verlegen");
+    if (entry.r && !variants(entry.k)[entry.v]?.info?.great) return void drowned.add(entry.r);
+    if (await work(move(name, dimension, entry, cx, cz, plan.extra), "Verlegen")) return undefined;
+    // (ringsum ist alles vergeben: Dann weist die Karte zum nächsten seiner Art, nie ins Leere)
+    const next = await nearest(entry.k, dimension, { x: entry.p[0], y: 64, z: entry.p[2] });
+    if (next) forward(name, cx, cz, next, plan.extra);
   }
   return undefined;
 }
 
-/** Verlegt etwas Vorgemerktes in das nächste freie Feld – wenn es geht, in eines mit dem richtigen Biom. */
-function* move(name, dimension, entry, cx, cz) {
+/** Verlegt etwas Vorgemerktes in das nächste freie Feld – wenn es geht, in eines mit dem richtigen Biom. Gibt den neuen Ort zurück; undefined, wenn ringsum keins frei ist. */
+function* move(name, dimension, entry, cx, cz, extra) {
   const [x, , z] = entry.p, more = { m: (entry.m ?? 0) + 1, ...(entry.v === undefined ? {} : { v: entry.v }), ...(entry.d && { d: entry.d }), ...(entry.r && { r: entry.r }) }, r = reach(entry.k) + 12;
   let spare;
   for (let ring = 1; ring <= 4; ring++) {
@@ -434,10 +457,10 @@ function* move(name, dimension, entry, cx, cz) {
       if (!spare && (yield* clear(middle))) spare = middle;
       const at = yield* closest(dimension, RULES.homes[entry.k] ?? [], middle.x, middle.z, 56);
       yield;
-      if (at && (yield* clear(at))) return void forward(name, cx, cz, reserve(name, entry.k, at.x, at.z, more));
+      if (at && (yield* clear(at))) return forward(name, cx, cz, reserve(name, entry.k, at.x, at.z, more), extra);
     }
   }
-  if (spare) forward(name, cx, cz, reserve(name, entry.k, spare.x, spare.z, more));
+  return spare && forward(name, cx, cz, reserve(name, entry.k, spare.x, spare.z, more), extra);
 }
 
 // ------------------------------------------------------------------------------------------------ Wann gebaut wird

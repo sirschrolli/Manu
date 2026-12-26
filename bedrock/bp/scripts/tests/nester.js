@@ -56,7 +56,7 @@ async function nest({ ok, equal, player, dimension, wait }, element, { x, z = 60
     ok(dragon.fighting, `${element}: der Kampf beginnt nicht`);
     // ein freier Kampf: Er wählt selbst, läuft, fliegt; der Spieler hält still
     const used = new Map(), trail = [];
-    let last, stuck = 0, before = dragon.pos;
+    let last, still = 0, stuck = 0, before = dragon.pos;
     for (let i = 0; i < seconds * 10; i++) {
       await wait(2);
       if (!dragon.valid) break;
@@ -67,14 +67,16 @@ async function nest({ ok, equal, player, dimension, wait }, element, { x, z = 60
         // (ein Flügelschlag wirft ihn auch einmal ganz aus dem Nest: Dort holt ihn keiner ab, und der Drache stünde am Rand seines Reviers)
         if (Math.hypot(me.location.x - c.x, me.location.z - c.z) > 32) me.teleport(floor(Math.round(edge), 0));
         trail.push([dragon.pos.x - c.x, dragon.pos.y - c.y, dragon.pos.z - c.z].map(Math.round).join("/") + (dragon.flying ? "L" : ""));
-        if (!dragon.attack && Math.hypot(dragon.pos.x - before.x, dragon.pos.z - before.z) < 0.5 && Math.hypot(me.location.x - dragon.pos.x, me.location.z - dragon.pos.z) > 14) stuck++;
+        // (zwischen zwei Angriffen steht er gern einen Augenblick: Fest steckt er erst, wenn er lange am selben Fleck bleibt)
+        still = !dragon.attack && Math.hypot(dragon.pos.x - before.x, dragon.pos.z - before.z) < 0.5 && Math.hypot(me.location.x - dragon.pos.x, me.location.z - dragon.pos.z) > 14 ? still + 1 : 0;
+        stuck = Math.max(stuck, still);
         before = dragon.pos;
       }
     }
     const hits = dragon.data.hits ?? 0;
     console.warn(`[KAW] ${element}: ${[...used].map(([n, k]) => `${n}×${k}`).join(" ")} | ${hits} Treffer | Weg ${trail.join(" ")}`);
     ok(used.size >= 3 && hits > 0, `${element}: kämpft nicht (${used.size} Angriffe, ${hits} Treffer)`);
-    ok(stuck < 3, `${element}: steckt fest (${stuck}-mal)`);
+    ok(stuck < 3, `${element}: steckt fest (${stuck * 2} Sekunden lang)`);
     ok(dragon.valid && Math.hypot(dragon.pos.x - c.x, dragon.pos.z - c.z) < 84 && dragon.pos.y > c.y - 14, `${element}: hat das Nest verlassen (${trail.at(-1)})`);
     if (!dragon.valid) return;
     // Phasen überspringen, letzter Treffer

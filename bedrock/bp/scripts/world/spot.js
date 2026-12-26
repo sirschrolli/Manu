@@ -96,6 +96,12 @@ export function* findSpot(kind, { dimension, relief, area, x, z, dice, must = 0,
   return best;
 }
 
+/** Wie hoch käme es genau hier zu stehen? `size`: sein (gedrehter) Grundriss um x, z. { y, … } oder undefined, wo es gar nicht geht (ein Wrack an Land) */
+export function* levelAt(kind, variant, { dimension, relief, x, z, size }) {
+  const site = SITES[kind];
+  return yield* (TESTS[site.ground] ?? land)({ kind, site, spec: site.variants[variant], size, dimension, relief, x, z, must: 2 });
+}
+
 function limit(kind, size, must) {
   if (must) return kind === "realm_castle" ? 26 : 60;
   return FLAT[kind] ?? Math.min(10, 5 + Math.max(size[2] - size[0], size[3] - size[1]) / 14);

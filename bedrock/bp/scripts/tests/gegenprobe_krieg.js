@@ -22,6 +22,7 @@ import { engineOf } from "../war/siege/engine.js";
 import { setUp } from "../war/siege/kits.js";
 import { launch } from "../war/siege/shots.js";
 import { SIEGE } from "../war/siege/types.js";
+import { DEEP } from "../world/layers.js";
 import { CELL, enter, entryAt, isSettled, PLANNED, placesNear, settle } from "../world/places.js";
 import { prepareUnique, settleCell } from "../world/plan.js";
 import { greatSeats } from "../world/realms.js";
@@ -61,8 +62,11 @@ probe("Gegenprobe Krieg: Stammburgen", async ({ ok, equal, player, dimension, wa
     place = castlePlace(realmOf("eisenmark"));
   }
   if (!ok(!!place, "die Burg Eisenmark steht nicht")) return;
-  const { box } = place, x0 = cell(place.x) * CELL, z0 = cell(place.z) * CELL;
-  ok(box.x0 >= x0 && box.z0 >= z0 && box.x1 < x0 + CELL && box.z1 < z0 + CELL, `ragt aus ihrem Feld: ${JSON.stringify(box)}`);
+  const { box } = place;
+  // (hinausragen darf sie: Dem Bauhof genügt es, wenn ihr Ursprung im Feld liegt und sie niemandem im Weg steht)
+  ok(cell(place.x) === Number(place.key.split("/")[0].split(",")[0]) && cell(place.z) === Number(place.key.split("/")[0].split(",")[1]), `steht in einem anderen Feld als eingetragen: ${place.key} ${place.x},${place.z}`);
+  const crossed = placesNear(dimension, place, 400).filter(p => p.id !== place.id && !DEEP.has(p.kind) && p.box.x0 <= box.x1 && p.box.x1 >= box.x0 && p.box.z0 <= box.z1 && p.box.z1 >= box.z0);
+  equal(crossed.map(p => p.kind), [], "und steht in keinem anderen Bauwerk");
   // (Probenspieler laden kein Land, das tut nur ein fester Bereich: Sonst stünde die Besatzung im Ungeladenen, und niemand wäre zu zählen)
   await world.tickingAreaManager.createTickingArea("kaw_burg", { dimension, from: { x: box.x0, y: 0, z: box.z0 }, to: { x: box.x1, y: 0, z: box.z1 } });
   try {
