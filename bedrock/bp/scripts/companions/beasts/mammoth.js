@@ -5,7 +5,7 @@ import { play, pose } from "../../core/body.js";
 import { emit } from "../../core/bus.js";
 import { alive, health, hurt } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
-import { every, guard, now } from "../../core/time.js";
+import { every, guard, later, now } from "../../core/time.js";
 import { chance, facing, norm, rand } from "../../core/vec.js";
 import { isMonster, isTame, mayFight } from "../bond.js";
 import { creature, creatureOf } from "../creatures.js";
@@ -48,6 +48,8 @@ export function stampede(mammoth, rider, push = false) {
   pose(mammoth, "charge", true);
   play(mammoth, "stomp", { quiet: true });
   sound(mammoth.dimension, "entity.mammoth.trumpet", mammoth.location, { volume: 1.8, pitch: rand(0.9, 1) });
+  // Es schnaubt, sobald es wieder kann (in Java zeigt das der Sprungbalken)
+  if (rider) later(PAUSE, () => mammoth.isValid && passengers(mammoth).length && sound(mammoth.dimension, "entity.mammoth.ambient", mammoth.location, { volume: 0.8, pitch: 1.2 }), "Ansturm");
   return true;
 }
 /** Wer eben erst verwundet wurde (ein Zombie in der Sonne brennt), steckt den Stoß noch weg: Er bekommt ihn, sobald es geht – so lange merkt sich das Mammut ihn. */

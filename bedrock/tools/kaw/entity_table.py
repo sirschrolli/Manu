@@ -16,8 +16,9 @@ Felder je Wesen:
   rest_as         eine andere Aufzeichnung als Grundhaltung nehmen (etwa: Fische schwimmen)"""
 
 # ---- Biome: Marken von Bedrock und eigene Biome
-SNOWY = "query.entity_biome_has_any_tags('frozen', 'ice', 'ice_plains')"
 TAIGA = "query.entity_biome_has_any_tags('taiga')"
+# (Schnee liegt auch im Hain, an verschneiten Stränden und in der Schneetaiga: Die heißt bei Bedrock nur „cold“ und „taiga“)
+SNOWY = f"(query.entity_biome_has_any_tags('frozen', 'ice', 'ice_plains', 'spawns_snow_foxes') || (query.entity_biome_has_any_tags('cold') && {TAIGA}))"
 DRY = "query.entity_biome_has_any_tags('desert', 'mesa', 'savanna')"
 JUNGLE = "query.entity_biome_has_any_tags('jungle')"
 WET = "query.entity_biome_has_any_tags('swamp', 'mangrove_swamp')"

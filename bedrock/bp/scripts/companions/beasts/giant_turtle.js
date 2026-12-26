@@ -11,7 +11,7 @@ import { onPress } from "../inputs.js";
 import { isYoung, pet, petOf } from "../pets.js";
 import { passengers, ridingOn } from "../ride.js";
 import { consume } from "../touch.js";
-import { now } from "../../core/time.js";
+import { later, now } from "../../core/time.js";
 
 const TURTLE = "kingdomsatwar:giant_turtle";
 /** So lange bleibt sie im Panzer; so viel kommt hindurch; so tief unter dem Meeresspiegel (63) gilt sie als abgetaucht. */
@@ -56,6 +56,8 @@ onPress((player, button) => {
   petOf(turtle).dash = now() + DASH;
   sound(turtle.dimension, "entity.giant_turtle.dash", turtle.location, { volume: 1.2 });
   if (turtle.isInWater) particle(turtle.dimension, "bubble", turtle.location, { count: 14, spread: 0.9, speed: 0.1 });
+  // Sie ist wieder bei Kräften: Das hört, wer auf ihr sitzt
+  later(DASH, () => turtle.isValid && passengers(turtle).length && sound(turtle.dimension, "entity.giant_turtle.dash_ready", turtle.location, { volume: 0.8 }), "Flossenschlag");
 });
 
 pet(TURTLE, {

@@ -10,10 +10,10 @@ import { InputPermissionCategory, world } from "@minecraft/server";
 import { alive } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
 import { everyone } from "../core/everyone.js";
-import { particle, sound } from "../core/fx.js";
+import { LAG, particle, sound } from "../core/fx.js";
 import { onJoin } from "../core/stats.js";
 import { every, guard, later, now, report, wait } from "../core/time.js";
-import { clamp, facing, len } from "../core/vec.js";
+import { clamp, facing, len, mul, sub } from "../core/vec.js";
 import { mountBelow } from "../core/riding.js";
 import { actionbar, t, tell } from "../core/text.js";
 import { bringTo, nameOf } from "./bond.js";
@@ -252,7 +252,7 @@ function airTick(mount, key) {
   if (mount.flight % 3 === 0) {
     const v = entity.getVelocity(), fast = len(v);
     if (fast > 1.25) {                                                       // Fahrtwind an den Flügelspitzen
-      const size = kind.size(entity), side = facing(entity.getRotation().y + 90), at = entity.location;
+      const size = kind.size(entity), side = facing(entity.getRotation().y + 90), at = sub(entity.location, mul(v, LAG));
       for (const s of [-1, 1]) {
         particle(entity.dimension, "kingdomsatwar:fahrtwind", { x: at.x + side.x * 3.2 * size * s, y: at.y + 1.7 * size, z: at.z + side.z * 3.2 * size * s }, { "variable.aim": { x: -v.x / fast, y: -v.y / fast, z: -v.z / fast } });
       }

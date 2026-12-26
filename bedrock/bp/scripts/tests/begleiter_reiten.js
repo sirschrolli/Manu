@@ -91,6 +91,7 @@ probe("Reittiere", async ({ ok, equal, player, dimension, at, wait }) => {
       const foes = [-1.5, 0.5, 2.5].map(x => dimension.spawnEntity("minecraft:zombie", { x, y: at.y, z: beast.location.z + 5 }));
       for (const f of foes) f.addEffect("slowness", 200, { amplifier: 6 });
       await wait(12);                                                        // (die Härte der Welt macht sie erst zäher)
+      for (const f of foes) for (const slot of ["head", "chest", "legs", "feet"]) f.runCommand(`replaceitem entity @s slot.armor.${slot} 0 air`);      // (mancher trägt eine Rüstung)
       beast.teleport({ x: 0.5, y: at.y, z: beast.location.z }, { rotation: { x: 0, y: 0 } });      // (beim Reiten kam es ein Stück zur Seite)
       await wait(1);
       const front = beast.location.z + 5;

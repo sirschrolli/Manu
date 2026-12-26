@@ -146,6 +146,10 @@ function lifeOf(id, options) {
   return fixed + each * (options?.life ?? 1);
 }
 
+/** So viele Ticks hinkt auf den Geräten her, was sich bewegt: Das Spiel gleitet dort sanft von Stelle zu Stelle, Teilchen dagegen erscheinen sofort. Wolken, die
+ *  an einem schnellen Wesen hängen sollen, rücken darum um seine Fahrt mal `LAG` zurück. */
+export const LAG = 3;
+
 /**
  * Teilchen wie `ServerLevel.sendParticles` in Java – ein Aufruf für die ganze Wolke, nicht einer je Teilchen:
  *
@@ -171,7 +175,7 @@ export function particle(dimension, name, at, options) {
     // verschiedene Wünsche: jedem seine eigene Wolke
     for (const each of near) if (each.share > 0) put(each.player, id, at, options, room([each], n * each.share, life));
   } catch (error) {
-    if (!/unloaded|LocationInUnloaded/i.test(String(error))) report("Teilchen", `${name}: ${error}`);
+    if (!/unloaded|LocationInUnloaded|OutOfWorldBoundaries/i.test(String(error))) report("Teilchen", `${name}: ${error}`);      // (über der Welt gibt es keine Teilchen)
   }
 }
 

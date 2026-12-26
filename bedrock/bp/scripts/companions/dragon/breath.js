@@ -5,7 +5,7 @@ import { world } from "@minecraft/server";
 import { play } from "../../core/body.js";
 import { alive, around, effect, heal, hurt, push } from "../../core/combat.js";
 import { apply } from "../../core/effects.js";
-import { particle, sound } from "../../core/fx.js";
+import { LAG, particle, sound } from "../../core/fx.js";
 import { clear, struck } from "../../core/ray.js";
 import { now } from "../../core/time.js";
 import { add, clamp, dist, dot, facing, len, mul, norm, sub } from "../../core/vec.js";
@@ -60,13 +60,17 @@ export function stopBreath(state) {
   if (state.dragon.isValid) state.dragon.setProperty("kingdomsatwar:breath", false);
 }
 
-/** So viele Ticks hinkt auf den Geräten her, was sich bewegt: Das Spiel gleitet dort sanft von Stelle zu Stelle, Teilchen dagegen erscheinen sofort. */
-const LAG = 3;
 /** Der Strahl trifft, was der Reiter ansieht – vom Maul aus gerechnet, nicht aus seinen Augen; und so, wie er es sah: In voller Fahrt ist der Server schon
  *  ein paar Blöcke weiter, als sein Bildschirm zeigt. */
 function riderAim(rider, mouth, range, v) {
   const eye = sub(rider.getHeadLocation(), mul(v, LAG)), look = rider.getViewDirection(), far = range + 5;
-  const way = sub(struck(rider.dimension, add(eye, mul(look, 2)), look, far)?.point ?? add(eye, mul(look, far)), mouth);
+  let hit;
+  try {
+    hit = struck(rider.dimension, add(eye, mul(look, 2)), look, far)?.point;
+  } catch {
+    // über den Wolken: Oberhalb der Welt trifft der Blick keinen Block (das Spiel wirft dort)
+  }
+  const way = sub(hit ?? add(eye, mul(look, far)), mouth);
   return dot(norm(way), look) > 0.3 ? norm(way) : look;                      // (was hinter dem Maul liegt, zählt nicht)
 }
 

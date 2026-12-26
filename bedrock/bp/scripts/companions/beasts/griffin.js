@@ -144,6 +144,12 @@ pet(GRIFFIN, {
     birdOrder(state, mode);
   },
   eats: state => play(state.pet, "eat", { quiet: true, stop: "query.anim_time > 1.2" }) && sound(state.pet.dimension, "random.eat", state.pet.location, { volume: 0.9, pitch: 0.7 }),
+  // Wen er gerade angreift, von dem nimmt er nichts
+  refuses(state, player) {
+    if (state.prey?.id !== player.id) return false;
+    play(state.pet, "screech");
+    return true;
+  },
   shy(state, player) {
     getUp(state);
     play(state.pet, "screech");

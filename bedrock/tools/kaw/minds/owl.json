@@ -53,11 +53,11 @@
       "add": null,
       "sequence": [
         {
-          "filters": {"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "frozen"}, {"test": "has_biome_tag", "subject": "self", "value": "ice"}]},
+          "filters": {"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_snow_foxes"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "frozen"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}, {"all_of": [{"test": "has_biome_tag", "subject": "self", "value": "cold"}, {"test": "has_biome_tag", "subject": "self", "value": "taiga"}]}]},
           "randomize": [{"weight": 1, "set_property": {"kingdomsatwar:look": 1}}]
         },
         {
-          "filters": {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "frozen"}, {"test": "has_biome_tag", "subject": "self", "value": "ice"}]}]},
+          "filters": {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_snow_foxes"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "frozen"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}, {"all_of": [{"test": "has_biome_tag", "subject": "self", "value": "cold"}, {"test": "has_biome_tag", "subject": "self", "value": "taiga"}]}]}]},
           "randomize": [{"weight": 1, "set_property": {"kingdomsatwar:look": 0}}]
         },
         {

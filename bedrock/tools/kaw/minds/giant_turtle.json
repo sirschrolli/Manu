@@ -6,6 +6,8 @@
     "minecraft:behavior.random_swim": {"priority": 5, "speed_multiplier": 1.0, "xz_dist": 16, "y_dist": 6, "interval": 0},
     "minecraft:navigation.generic": {"is_amphibious": true, "can_path_over_water": false, "can_swim": true, "can_walk": true, "can_sink": false, "avoid_damage_blocks": true},
     "minecraft:movement.amphibious": {"max_turn": 5},
+    "minecraft:movement": {"value": 0.06},
+    "minecraft:underwater_movement": {"value": 0.12},
     "minecraft:balloonable": null
   },
   "component_groups": {
@@ -74,7 +76,8 @@
       "minecraft:movement": {"value": 0.08},
       "minecraft:underwater_movement": {"value": 0.08},
       "minecraft:input_ground_controlled": {},
-      "minecraft:physics": {"has_gravity": true}
+      "minecraft:physics": {"has_gravity": true},
+      "minecraft:dash_action": {"cooldown_time": 2, "horizontal_momentum": 8, "vertical_momentum": 0.1, "can_dash_underwater": false, "direction": "entity"}
     },
     "kaw:free": {"minecraft:physics": {"has_gravity": true}}
   },
@@ -84,6 +87,7 @@
       "add": null,
       "randomize": [{"weight": 95, "add": {"component_groups": ["kaw:adult", "kaw:wild", "kaw:walk"]}}, {"weight": 5, "add": {"component_groups": ["kaw:baby", "kaw:wild", "kaw:walk"]}}]
     },
+    "minecraft:entity_born": {"add": {"component_groups": ["kaw:baby", "kaw:walk"]}},
     "kaw:be_follow": null,
     "kaw:be_sit": null,
     "kaw:be_busy": null,

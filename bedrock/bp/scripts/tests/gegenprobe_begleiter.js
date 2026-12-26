@@ -1,14 +1,14 @@
 // Gegenprobe zu den Drachen (be_krieg): was beim Absteigen, Ausloggen, Weltwechsel und in der Ferne verloren ging, wie der Odem im Flug und vor der Nase
 // eines Feindes gehorcht, Frost, gezielter Biss, Zurückweichen und Wache.
-import { InputPermissionCategory, world } from "@minecraft/server";
+import { InputPermissionCategory, ItemStack, world } from "@minecraft/server";
 import { alive, health } from "../core/combat.js";
 import { level } from "../core/effects.js";
 import { probe } from "./lib/probe.js";
 import { giveDragon } from "../companions/admin.js";
-import { companionsOf } from "../companions/bond.js";
+import { companionsOf, ownerId } from "../companions/bond.js";
 import { pretend } from "../companions/inputs.js";
 import { mountOf, mountUp, passengers, ridingOn, tests } from "../companions/ride.js";
-import { petOf, tame } from "../companions/pets.js";
+import { order, petOf, tame } from "../companions/pets.js";
 import { command, riderBreath } from "../companions/dragon/index.js";
 import { FOLLOW, SIT, flies, stateOf } from "../companions/dragon/data.js";
 import { recallAll, strike } from "../companions/dragon/war.js";
@@ -127,7 +127,23 @@ probe("Gegenprobe Drachen: Odem und Biss", async ({ ok, equal, player, dimension
   ok(!riderBreath(me) && state.eager > 0, "ein Schlag kurz vor der Zeit wird nicht vermerkt");
   ok(await until(() => state.breath > 0, 14, 1), "und er speit danach nicht von selbst");
   await until(() => !state.breath && !state.cooldown, 140, 5);
-  // ---- In voller Fahrt: Der Strahl trifft, was der Reiter ansieht
+  // ---- Über den Wolken: Oberhalb der Welt (320) wirft das Spiel, wenn man dort nach Blöcken fragt – der Odem trifft trotzdem
+  dragon.teleport({ x: 0.5, y: 318.4, z: 0.5 }, { rotation: { x: 0, y: 0 } });
+  await wait(4);
+  dimension.runCommand("fill -1 317 7 2 317 9 glass");
+  const high = dimension.spawnEntity("minecraft:husk", { x: 0.5, y: 318, z: 8 });
+  high.addEffect("fire_resistance", 200, { amplifier: 0, showParticles: false });
+  let hits = 0;
+  const count = world.afterEvents.entityHurt.subscribe(({ hurtEntity }) => void (hurtEntity.id === high.id && hits++));
+  await wait(2);
+  ok(riderBreath(me), "über den Wolken speit er nicht");
+  ok(await until(() => hits > 0, 30, 1), `über den Wolken trifft er nicht (Feind auf ${n(high.isValid ? high.location.y : 0)}, Auge ${n(me.getHeadLocation().y)})`);
+  world.afterEvents.entityHurt.unsubscribe(count);
+  dimension.runCommand("fill -1 317 7 2 317 9 air");
+  if (high.isValid) high.remove();
+  await until(() => !state.breath && !state.cooldown, 140, 5);
+  dragon.teleport({ x: 0.5, y: at.y + 2, z: 0.5 });
+  await wait(4);
   dragon.getComponent("minecraft:rideable").ejectRiders();
   pretend(me);
   await wait(4);
@@ -228,4 +244,113 @@ probe("Gegenprobe Greif: ohne Eingabe tiefer", async ({ ok, player, dimension, a
   ok(await until(() => !mountOf(griffin)?.air, 160, 2), "er setzt nicht von selbst auf");
   pretend(me);
   griffin.remove();
+}, { seconds: 40 });
+
+// Junge: Wen man füttert, der findet zueinander (dem Greif fehlte der Trieb dazu); die Jungen zahmer Eltern tragen deren Gestalt und gehören deren Herrn.
+// Erst die Jäger, dann ihre Beute – sonst flieht sie, statt sich zu paaren.
+const FAMILIES = [
+  [
+    ["kingdomsatwar:griffin", "minecraft:rabbit", 1], ["kingdomsatwar:snow_leopard", "minecraft:rabbit", 1], ["kingdomsatwar:truffle_pig", "minecraft:brown_mushroom", 2],
+    ["kingdomsatwar:bloodhound", "minecraft:beef", 1], ["kingdomsatwar:ember_salamander", "minecraft:magma_cream", 1], ["kingdomsatwar:giant_turtle", "minecraft:seagrass", null],
+    ["kingdomsatwar:mammoth", "minecraft:golden_carrot"], ["kingdomsatwar:primeval_elk", "minecraft:golden_apple"], ["kingdomsatwar:wildcat", "minecraft:cod"],
+    ["minecraft:fox", "minecraft:sweet_berries"],
+  ], [
+    ["minecraft:donkey", "minecraft:golden_carrot"], ["kingdomsatwar:goose", "minecraft:wheat"], ["kingdomsatwar:deer", "minecraft:apple"], ["kingdomsatwar:wild_boar", "minecraft:carrot"],
+    ["kingdomsatwar:giant_crab", "minecraft:kelp"], ["minecraft:goat", "minecraft:wheat"], ["minecraft:cow", "minecraft:wheat"], ["minecraft:pig", "minecraft:carrot"],
+    ["minecraft:sheep", "minecraft:wheat"], ["minecraft:chicken", "minecraft:wheat_seeds"],
+  ],
+];
+FAMILIES.forEach((families, second) => probe(`Gegenprobe Nachwuchs: ${second ? "Weide" : "Begleiter"}`, async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me, act } = await player(), until = untilOf(wait), LOOK = "kingdomsatwar:look", bag = me.getComponent("minecraft:inventory").container;
+  const herds = families.map(([id, food, look], i) => {
+    const x = -10 + 5 * (i % 5), z = -5 + 9 * Math.floor(i / 5);
+    return { id, food, look, pair: [-0.9, 0.9].map(d => dimension.spawnEntity(id, { x: x + d, y: at.y, z })) };
+  });
+  const everyone = herds.flatMap(({ pair, look }) => pair.map(beast => ({ beast, look })));
+  await wait(2);
+  for (const { beast } of everyone) {
+    if (beast.hasComponent("minecraft:is_baby")) beast.triggerEvent("minecraft:ageable_grow_up");
+    beast.addEffect("resistance", 2400, { amplifier: 4, showParticles: false });
+  }
+  await wait(3);
+  for (const { beast, look } of everyone) {
+    if (look !== undefined) {
+      if (look !== null) beast.setProperty(LOOK, look);
+      tame(petOf(beast), me, FOLLOW);
+    } else beast.getComponent("minecraft:tamemount")?.tameToPlayer(false, me);
+    if (beast.typeId.endsWith("wildcat")) beast.triggerEvent("kaw:trust");
+  }
+  await wait(6);
+  me.selectedSlotIndex = 0;
+  // (die Kleinen sind noch schutzlos: Fuchs und Leopard holten sie, ehe hier jemand nachsieht)
+  const born = new Map(), watch = world.afterEvents.entitySpawn.subscribe(({ entity, cause }) => {
+    if (cause !== "Born" || !entity.isValid) return;
+    entity.addEffect("resistance", 2400, { amplifier: 4, showParticles: false });
+    born.set(entity.typeId, entity);
+  });
+  const child = ({ id }) => born.get(id);
+  for (let round = 0; round < 4 && herds.some(herd => !child(herd)); round++) {
+    for (const herd of herds) if (!child(herd)) for (const beast of herd.pair) {
+      if (!beast.isValid) continue;
+      bag.setItem(0, new ItemStack(herd.food, 16));
+      me.isSneaking = beast.typeId.endsWith(":deer");                        // (vor einem, der aufrecht kommt, läuft er davon)
+      me.teleport({ x: beast.location.x, y: at.y, z: beast.location.z - beast.getAABB().extent.z - 1 }, { facingLocation: beast.location });
+      await wait(1);
+      if (beast.isValid) await act("interactEntity", beast.id);
+    }
+    await until(() => herds.every(child), 160);
+  }
+  await wait(8);
+  world.afterEvents.entitySpawn.unsubscribe(watch);
+  me.isSneaking = false;
+  for (const herd of herds) {
+    const young = child(herd), name = herd.id.split(":")[1], parent = herd.pair.find(beast => beast.isValid);
+    if (!ok(!!young?.isValid, `${name}: kein Junges (${herd.pair.filter(beast => beast.isValid).length} Eltern, ${young ? "geboren und fort" : "keines geboren"})`)) continue;
+    const [pace, usual] = [young, parent ?? young].map(beast => beast.getComponent("minecraft:movement").currentValue);
+    ok(pace < usual * 1.5, `${name}: Das Junge rast davon (Tempo ${n(pace)} statt ${n(usual)})`);
+    if (herd.look === undefined) continue;
+    equal([herd.look === null ? null : young.getProperty(LOOK), ownerId(young) === me.id, young.hasComponent("minecraft:is_tamed")], [herd.look, true, true], `${name}: Gestalt, Herr, zahm`);
+  }
+}, { seconds: 100 }));
+
+// Der Glutsalamander läuft über Lava wie über festen Boden und folgt seinem Herrn hinüber; Wasser bekommt ihm nicht
+probe("Gegenprobe Tiere: über die Lava", async ({ ok, player, dimension, at, wait }) => {
+  const { me } = await player(), until = untilOf(wait), y = at.y - 1;
+  const fill = (from, to, block) => dimension.runCommand(`fill ${from.join(" ")} ${to.join(" ")} ${block}`);
+  fill([-16, y - 1, -4], [16, y - 1, 4], "stone");
+  fill([-16, y, -2], [16, y, 2], "lava");
+  try {
+    const beast = dimension.spawnEntity("kingdomsatwar:ember_salamander", { x: 0.5, y: at.y + 0.3, z: 0.5 });
+    await wait(2);
+    if (beast.hasComponent("minecraft:is_baby")) beast.triggerEvent("minecraft:ageable_grow_up");
+    tame(petOf(beast), me, SIT);
+    const whole = health(beast).currentValue, heights = [];
+    for (let i = 0; i < 100; i++) {
+      await wait(1);
+      heights.push(beast.location.y - y);
+    }
+    const usual = heights.slice(40).sort((a, b) => a - b)[30];
+    console.warn("[KAW] Glut: Höhe über dem Grund der Lava", heights.filter((h, i) => i % 5 === 0).map(n).join(" "));
+    ok(usual > 0.6 && health(beast).currentValue >= whole, `er sinkt in die Lava ein (${n(usual)} über ihrem Grund, Leben ${whole} → ${n(health(beast).currentValue)})`);
+    // hinüber zu seinem Herrn
+    beast.teleport({ x: 0.5, y: at.y, z: -3.5 });
+    me.teleport({ x: 0.5, y: at.y, z: 7.4 });                                // (weiter fort holt ihn das Spiel mit einem Sprung)
+    order(petOf(beast), FOLLOW);
+    const way = [];
+    ok(await until(() => {
+      way.push(beast.location);
+      return beast.location.z > 3.5;
+    }, 300, 2), `er bleibt vor der Lava stehen (${n(beast.location.z)})`);
+    ok(way.filter(p => Math.abs(p.z - 0.5) < 2).length > 4, `er ist nicht hinübergelaufen (${way.filter((p, i) => i % 5 === 0).map(p => n(p.z))})`);
+    ok(health(beast).currentValue >= whole, "die Lava verbrennt ihn");
+    // Wasser
+    const dry = health(beast).currentValue;
+    fill([-1, at.y, 6], [2, at.y, 8], "water");
+    beast.teleport({ x: 0.5, y: at.y, z: 7.5 });
+    ok(await until(() => !alive(beast) || health(beast).currentValue < dry, 60), "Wasser schadet ihm nicht");
+    fill([-6, at.y, 1], [7, at.y, 15], "air");
+    beast.remove();
+  } finally {
+    fill([-16, y, -2], [16, y, 2], "stone");
+  }
 }, { seconds: 40 });

@@ -3,7 +3,7 @@
   "components": {
     "minecraft:navigation.walk": {"can_path_over_lava": true, "can_walk_in_lava": true, "can_sink": false, "avoid_water": true, "can_path_over_water": false, "avoid_damage_blocks": false},
     "minecraft:lava_movement": {"value": 0.24},
-    "minecraft:behavior.rise_to_liquid_level": {"priority": 0, "liquid_y_offset": 0.25, "rise_delta": 0.02, "sink_delta": 0.02},
+    "minecraft:behavior.rise_to_liquid_level": {"priority": 0, "liquid_y_offset": 0.05, "rise_delta": 0.04, "sink_delta": 0.02},
     "minecraft:hurt_on_condition": {"damage_conditions": [{"filters": {"test": "in_contact_with_water", "subject": "self"}, "cause": "drowning", "damage_per_tick": 1}]},
     "minecraft:on_target_acquired": {"event": "kaw:foe_seen", "target": "self"},
     "minecraft:on_target_escape": {"event": "kaw:foe_lost", "target": "self"}

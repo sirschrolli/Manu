@@ -7,6 +7,7 @@
 //   pet("kingdomsatwar:raven", {
 //     food: ["minecraft:gold_nugget"], chance: 5,      einer von so vielen Bissen zähmt
 //     shy: state => …,                                 nur geduckt; wer aufrecht kommt, vor dem geschieht das
+//     refuses: (state, player) => …,                   von dem nimmt er nichts (true)
 //     heal: 4,                                         so viel heilt ein Bissen (Zahl oder item => Zahl)
 //     rest: "sit",                                     Haltung beim Sitzen (data/looks.js)
 //     sits: true,                                      setzt sich nach dem Zähmen erst einmal hin
@@ -95,6 +96,7 @@ export function tame(state, player, mode = state.kind.sits === false ? FOLLOW : 
 
 function offer(state, player, item) {
   const { pet, kind: k } = state;
+  if (k.refuses?.(state, player)) return undefined;
   if (k.shy && !player.isSneaking) return k.shy(state, player);
   consume(player);
   nibble(state, item.typeId);
@@ -159,8 +161,9 @@ function inherit(state) {
   } else {                                                                   // der Herr ist gerade nicht im Spiel
     young.setDynamicProperty("kaw:owner", ownerId(parent));
     young.setDynamicProperty("kaw:owner_name", ownerName(parent));
-    young.triggerEvent("minecraft:on_tame");
   }
+  // Manchmal hält das Spiel das Junge zahmer Eltern schon für zahm und schweigt dann: Was Zahme ausmacht, bekommt es auf jeden Fall
+  young.triggerEvent("minecraft:on_tame");
   order(state, FOLLOW);
 }
 

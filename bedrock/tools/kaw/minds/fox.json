@@ -175,24 +175,24 @@
       "add": null,
       "sequence": [
         {
-          "filters": {"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "frozen"}, {"test": "has_biome_tag", "subject": "self", "value": "ice"}]},
+          "filters": {"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_snow_foxes"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "frozen"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}, {"all_of": [{"test": "has_biome_tag", "subject": "self", "value": "cold"}, {"test": "has_biome_tag", "subject": "self", "value": "taiga"}]}]},
           "randomize": [{"weight": 15, "set_property": {"kingdomsatwar:look": 0}}, {"weight": 85, "set_property": {"kingdomsatwar:look": 1}}]
         },
         {
           "filters": {
-            "all_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "desert"}, {"test": "has_biome_tag", "subject": "self", "value": "mesa"}, {"test": "has_biome_tag", "subject": "self", "value": "desert_like"}]}, {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "frozen"}, {"test": "has_biome_tag", "subject": "self", "value": "ice"}]}]}]
+            "all_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "desert"}, {"test": "has_biome_tag", "subject": "self", "value": "mesa"}, {"test": "has_biome_tag", "subject": "self", "value": "desert_like"}]}, {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_snow_foxes"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "frozen"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}, {"all_of": [{"test": "has_biome_tag", "subject": "self", "value": "cold"}, {"test": "has_biome_tag", "subject": "self", "value": "taiga"}]}]}]}]
           },
           "randomize": [{"weight": 1, "set_property": {"kingdomsatwar:look": 2}}]
         },
         {
           "filters": {
-            "all_of": [{"test": "has_biome_tag", "subject": "self", "value": "taiga"}, {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "frozen"}, {"test": "has_biome_tag", "subject": "self", "value": "ice"}]}]}, {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "desert"}, {"test": "has_biome_tag", "subject": "self", "value": "mesa"}, {"test": "has_biome_tag", "subject": "self", "value": "desert_like"}]}]}]
+            "all_of": [{"test": "has_biome_tag", "subject": "self", "value": "taiga"}, {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_snow_foxes"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "frozen"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}, {"all_of": [{"test": "has_biome_tag", "subject": "self", "value": "cold"}, {"test": "has_biome_tag", "subject": "self", "value": "taiga"}]}]}]}, {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "desert"}, {"test": "has_biome_tag", "subject": "self", "value": "mesa"}, {"test": "has_biome_tag", "subject": "self", "value": "desert_like"}]}]}]
           },
           "randomize": [{"weight": 90, "set_property": {"kingdomsatwar:look": 0}}, {"weight": 10, "set_property": {"kingdomsatwar:look": 3}}]
         },
         {
           "filters": {
-            "none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "frozen"}, {"test": "has_biome_tag", "subject": "self", "value": "ice"}]}, {"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "desert"}, {"test": "has_biome_tag", "subject": "self", "value": "mesa"}, {"test": "has_biome_tag", "subject": "self", "value": "desert_like"}]}, {"test": "has_biome_tag", "subject": "self", "value": "taiga"}]
+            "none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_snow_foxes"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "frozen"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}, {"all_of": [{"test": "has_biome_tag", "subject": "self", "value": "cold"}, {"test": "has_biome_tag", "subject": "self", "value": "taiga"}]}]}, {"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "desert"}, {"test": "has_biome_tag", "subject": "self", "value": "mesa"}, {"test": "has_biome_tag", "subject": "self", "value": "desert_like"}]}, {"test": "has_biome_tag", "subject": "self", "value": "taiga"}]
           },
           "randomize": [{"weight": 96, "set_property": {"kingdomsatwar:look": 0}}, {"weight": 4, "set_property": {"kingdomsatwar:look": 3}}]
         },
