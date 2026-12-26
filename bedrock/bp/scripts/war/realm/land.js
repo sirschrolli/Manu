@@ -8,6 +8,7 @@ import { particle, sound } from "../../core/fx.js";
 import { book, playerBook } from "../../core/store.js";
 import { actionbar, join, t, tell, title } from "../../core/text.js";
 import { every, guard, later } from "../../core/time.js";
+import { groundAt } from "../../world/ground.js";
 import { placesNear } from "../../world/places.js";
 import { townContains, townOf, townTier, allTowns } from "../links.js";
 import { castleOf, announceWar } from "./warriors.js";
@@ -286,23 +287,41 @@ every(40, () => {
 }, "Reiche entdecken");
 world.afterEvents.playerLeave.subscribe(({ playerId }) => void (where.delete(playerId), calm.delete(playerId)));
 
-// Wer einen Grenzstein in der Hand hält, sieht sein Land: golden die Grenze, eine kleine Säule über jedem Stein
-const SHOW = 48;
+// Wer einen Grenzstein in der Hand hält, sieht sein Land: golden die Grenze, eine kleine Säule über jedem Stein – und blass den Kreis um das Stadtbanner, bis zu dem die
+// Steine stehen dürfen. Alles liegt auf dem Boden, 64 Blöcke weit, und nur er sieht es.
+const SHOW = 64, EDGE = { color: 0xf2c94c, size: 1.8 }, LIMIT = { color: 0xb8b8c8, size: 1.2 };
+/** Wie hoch der Boden (oder das Wasser) an einer Stelle ist, zehn Sekunden lang gemerkt: Die Punkte liegen immer wieder an denselben Stellen. */
+const heights = new Map();
+function surface(dimension, x, z) {
+  const key = `${Math.floor(x)},${Math.floor(z)}`, now = system.currentTick, known = heights.get(key);
+  if (known && now - known.at < 200) return known.y;
+  let y;
+  try {
+    const found = groundAt(dimension, Math.floor(x), Math.floor(z));
+    if (found) y = found.y + 1 + (found.water || 0);
+  } catch {
+    // dort ist gerade nichts geladen
+  }
+  if (heights.size > 2000) heights.clear();
+  heights.set(key, { at: now, y });
+  return y;
+}
 every(20, () => {
   for (const player of everyone()) {
     const hands = player.getComponent("minecraft:equippable");
     if (hands?.getEquipment("Mainhand")?.typeId !== STONE && hands?.getEquipment("Offhand")?.typeId !== STONE) continue;
     const town = townOf(player.id), p = player.location;
     if (!town || town.dim !== player.dimension.id) continue;
-    const dot = (x, y, z) => particle(player.dimension, "dust", { x, y, z }, { color: 0xf2c94c, size: 1.6 }), near = (x, z) => Math.hypot(x - p.x, z - p.z) < SHOW, hull = hullFor(town);
-    for (const [x, y, z] of stonesOf(town)) if (near(x, z)) for (let k = 1; k <= 3; k++) dot(x + 0.5, y + 0.6 + k * 0.5, z + 0.5);
-    if (!hull) continue;
-    hull.forEach((a, i) => {
+    const near = (x, z) => Math.hypot(x - p.x, z - p.z) < SHOW, hull = hullFor(town), [bx, , bz] = town.banner, reach = reachOf(townTier(town));
+    const dot = (x, z, look) => {
+      const y = near(x, z) ? surface(player.dimension, x, z) : undefined;
+      if (y !== undefined) particle(player, "dust", { x, y: y + 0.25, z }, look);
+    };
+    for (const [x, y, z] of stonesOf(town)) if (near(x, z)) for (let k = 1; k <= 3; k++) particle(player, "dust", { x: x + 0.5, y: y + 0.6 + k * 0.5, z: z + 0.5 }, EDGE);
+    hull?.forEach((a, i) => {
       const b = hull[(i + 1) % hull.length], long = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      for (let s = 0; s <= long; s += 2.5) {
-        const x = a[0] + (b[0] - a[0]) * s / long, z = a[1] + (b[1] - a[1]) * s / long;
-        if (near(x, z)) dot(x, p.y + 0.4, z);
-      }
+      for (let s = 0; s <= long; s += 2) dot(a[0] + (b[0] - a[0]) * s / long, a[1] + (b[1] - a[1]) * s / long, EDGE);
     });
+    for (let k = 0, n = Math.floor(2 * Math.PI * reach / 3); k < n; k++) dot(bx + 0.5 + Math.cos(k * 2 * Math.PI / n) * reach, bz + 0.5 + Math.sin(k * 2 * Math.PI / n) * reach, LIMIT);
   }
 }, "Land zeigen");

@@ -1,5 +1,5 @@
 // Das Heer mit einem echten Spieler: ausheben, folgen, Befehle mit dem Stab, Pfeile gegen Rüstung, zwölf gegen zwölf. (Lager, Ausbildung und Söldner: krieg_lager.js)
-import { ItemStack, system, world } from "@minecraft/server";
+import { EnchantmentType, ItemStack, system, world } from "@minecraft/server";
 import { answers, probe } from "./lib/probe.js";
 import { shoot } from "../war/blows.js";
 import { fullLife, life, load, stats } from "../war/fighter.js";
@@ -10,6 +10,14 @@ import { FOLLOW, HOLD, PATROL, TYPE_IDS, TYPES, hirePrice, rankCost } from "../w
 import { levelFor, total } from "../war/army/veterancy.js";
 import { menOf } from "../war/army/roster.js";
 import { layout } from "../war/army/formation.js";
+import { gearOf, gearStack, handFor } from "../war/army/gear.js";
+import { shotOf } from "../war/army/edge.js";
+import { blade, spearBonus, strike as strikeWith } from "../war/fight.js";
+import { ATTACK } from "../data/war.js";
+import { setGrade } from "../craft/smith.js";
+import { inscribe } from "../craft/runes.js";
+import { enchant } from "../craft/enchant.js";
+import { pack } from "../items/stack.js";
 
 const say = (...x) => console.warn(`[KAW] Heer: ${x.map(v => (typeof v === "string" ? v : JSON.stringify(v))).join(" ")}`);
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -23,6 +31,13 @@ probe("Heer: Regeln", async ({ ok, equal }) => {
   equal(rankCost("knight", 4), undefined, "Legende ist der höchste Rang");
   ok(TYPE_IDS.length === 11 && TYPE_IDS.every(id => TYPES[id].health > 20), "elf Arten");
   equal(layout("ring", 8).length, 8, "Kreis");
+  // was sie in die Hand nehmen: Schwerter, Äxte, Speere und den Streitkolben – Schützen nur ihren Bogen, Ritter und Schildträger jeden Schild
+  const takes = (type, id) => handFor(type, new ItemStack(id.includes(":") ? id : `kingdomsatwar:${id}`));
+  const arms = ["abyssite_greatsword", "soul_scythe", "tide_anchor", "wind_key", "shepherd_crook", "sea_witch_staff", "keeper_maul", "minute_hand", "flame_whip", "phase_blade", "steel_halberd", "glut_spear", "labrys",
+    "minecraft:mace", "minecraft:iron_axe", "minecraft:golden_sword", "minecraft:iron_spear"];
+  equal(arms.filter(id => takes("swordsman", id) !== "w"), [], "nimmt jede Waffe");
+  equal(["window_sword", "ember_fang", "miner_hammer", "knight_lance", "steel_buckler", "minecraft:trident", "minecraft:iron_pickaxe", "minecraft:bow"].filter(id => takes("swordsman", id)), [], "und nichts anderes");
+  equal([takes("knight", "steel_buckler"), takes("shieldbearer", "minecraft:shield"), takes("archer", "rime_bow"), takes("archer", "steel_sword"), takes("crossbowman", "meteor_crossbow")], ["s", "s", "w", undefined, "w"], "Schilde und Bögen");
 });
 
 probe("Heer: Befehle", async ({ ok, equal, player, dimension, at, wait }) => {
@@ -91,6 +106,68 @@ probe("Heer: Befehle", async ({ ok, equal, player, dimension, at, wait }) => {
   for (const f of men) if (f.entity.isValid) f.entity.remove();
   menOf(me.id).forEach(dismiss);
 }, { seconds: 50 });
+
+probe("Heer: geschmiedete Waffen", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me, act } = await player(), equippable = me.getComponent("minecraft:equippable"), bag = me.getComponent("minecraft:inventory").container;
+  const knight = raise(me, "knight", dimension, { x: at.x + 1.5, y: at.y, z: at.z + 0.5 });
+  // ein Schwert mit allem, was die Mod kennt: Güte, Rune, eigene und gewöhnliche Verzauberungen, ein Name
+  const sword = new ItemStack("kingdomsatwar:steel_sword");
+  sword.nameTag = "Morgenrot";
+  sword.getComponent("minecraft:enchantable").addEnchantments([{ type: new EnchantmentType("sharpness"), level: 3 }, { type: new EnchantmentType("fire_aspect"), level: 1 }]);
+  sword.getComponent("minecraft:durability").damage = 7;
+  enchant(inscribe(setGrade(sword, 4), "kenaz"), "lifesteal", 2);
+  me.selectedSlotIndex = 0;
+  bag.setItem(0, sword);
+  await wait(4);
+  const keep = ({ own, ...rest }) => JSON.stringify([rest, ["kaw:forge", "kaw:rune", "kaw:ench"].map(key => own?.[key])]), all = keep(pack(bag.getItem(0))), before = stats(knight).attack;
+  await act("interactEntity", knight.entity.id);
+  await wait(8);
+  ok(!bag.getItem(0) && knight.me.w?.name === "Morgenrot", "er nimmt es");
+  equal(stats(knight).attack - before, ATTACK["kingdomsatwar:steel_sword"] - ATTACK[TYPES.knight.main] + 2.5, "die Güte schlägt mit");
+  // was die Verzauberungen dazugeben: Schärfe III 2,75, gegen Untote die Rune noch einmal 2
+  const husk = dimension.spawnEntity("minecraft:husk", { x: at.x + 1.5, y: at.y, z: at.z + 2.5 }), cow = dimension.spawnEntity("minecraft:cow", { x: at.x + 4.5, y: at.y, z: at.z + 4.5 });
+  equal([blade.sharpen(knight, cow, 10), blade.sharpen(knight, husk, 10)], [12.75, 14.75], "Schärfe und Rune");
+  knight.entity.getComponent("minecraft:health").setCurrentValue(20);
+  const life = husk.getComponent("minecraft:health"), full = life.currentValue;
+  let hit = false;
+  for (let i = 0; i < 10 && !hit; i++) (hit = strikeWith(knight, husk)), await wait(2);
+  ok(hit && life.currentValue < full, `er trifft (${full} -> ${husk.isValid && life.currentValue})`);
+  ok(!husk.isValid || husk.getComponent("minecraft:onfire"), "der Getroffene brennt");
+  ok(knight.entity.getComponent("minecraft:health").currentValue > 20, "und er selbst erholt sich");
+  if (husk.isValid) husk.remove();
+  cow.remove();
+  // zurück kommt genau dieses Schwert
+  answers(me, ["kaw.war.order.gear"]);
+  await wait(8);
+  await act("interactEntity", knight.entity.id);
+  await wait(10);
+  const back = Array.from({ length: bag.size }, (_, i) => bag.getItem(i)).find(stack => stack?.typeId === "kingdomsatwar:steel_sword");
+  equal(back && keep(pack(back)), all, "zurück kommt genau dieses Schwert");
+  // so standen Waffen bis Fassung 1.0.4 in den Spielständen
+  equal(pack(gearStack({ id: "minecraft:iron_sword", name: "Alt", ench: { sharpness: 2 }, dmg: 5 })), { id: "minecraft:iron_sword", name: "Alt", damage: 5, magic: [["sharpness", 2]] }, "alte Einträge bleiben lesbar");
+  // ein Speerträger mit Schwert sticht nicht mehr
+  const spearman = raise(me, "spearman", dimension, { x: at.x - 2.5, y: at.y, z: at.z + 0.5 }), horse = dimension.spawnEntity("minecraft:horse", { x: at.x - 2.5, y: at.y, z: at.z + 3.5 });
+  const lance = spearBonus(spearman, horse);
+  spearman.me.w = gearOf(new ItemStack("minecraft:iron_sword"));
+  equal([lance, spearBonus(spearman, horse)], [1.75, 1], "der Zuschlag gegen Reiter gilt nur mit Speer");
+  horse.remove();
+  // Bogen: Stärke, Flamme und Schlag; Armbrust: Schnellladen und Durchschuss
+  const bow = new ItemStack("minecraft:bow"), crossbow = new ItemStack("minecraft:crossbow"), magic = (stack, list) => (stack.getComponent("minecraft:enchantable").addEnchantments(Object.entries(list).map(([id, level]) => ({ type: new EnchantmentType(id), level }))), gearOf(stack));
+  equal(shotOf({ w: magic(bow, { power: 5, flame: 1, punch: 2 }) }), { bow: 4 + 1.7 * 3.75, bolt: 8, quick: 0, more: { fire: 5, punch: 2, pierce: 0 } }, "Bogen");
+  equal(shotOf({ w: magic(crossbow, { quick_charge: 3, piercing: 2 }) }), { bow: 4, bolt: 8, quick: 15, more: { fire: 0, punch: 0, pierce: 2 } }, "Armbrust");
+  // ein Bolzen mit Durchschuss trifft auch, wer dahinter steht
+  const row = [3, 6].map(z => dimension.spawnEntity("minecraft:husk", { x: at.x + 0.5, y: at.y, z: at.z + z + 3 })), lives = row.map(e => e.getComponent("minecraft:health").currentValue);
+  for (const e of row) e.addEffect("slowness", 400, { amplifier: 10, showParticles: false });
+  await wait(6);
+  for (let i = 0; i < 8 && row.some((e, n) => e.isValid && e.getComponent("minecraft:health").currentValue >= lives[n]); i++) {
+    shoot(knight, row[0], { amount: 6, speed: 2.6, spread: 0, height: 0.6, from: { x: at.x + 0.5, y: at.y + 1.4, z: at.z + 1.5 }, more: { fire: 5, punch: 0, pierce: 1 } });
+    await wait(12);
+  }
+  equal(row.map((e, n) => !e.isValid || e.getComponent("minecraft:health").currentValue < lives[n]), [true, true], "Durchschuss");
+  for (const e of row) if (e.isValid) e.remove();
+  for (const one of menOf(me.id)) dismiss(one);
+  bag.clearAll();
+}, { seconds: 60 });
 
 probe("Heer: Pfeile und Rüstung", async ({ ok, player, dimension, at, wait }) => {
   const { me } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 3.5 } }), { me: rival } = await player({ at: { x: at.x + 6.5, y: at.y, z: at.z + 6.5 } });

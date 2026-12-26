@@ -192,17 +192,29 @@ function openHire(player, town) {
           text: join(ok ? "" : "§8", jobName(job), ` (${count(town, job)}/${jobs(town, job)})`),
           info: ok ? join(charge(cost), JOBS[job].trader ? join(" §8· ", t("kaw.town.hire.trader")) : "") : join("§8", place ? t("kaw.town.hire.needs", buildingName(place)) : t("kaw.town.hire.builder_limit")),
           icon: JOBS[job].icon,
-          run: () => {
-            const result = hire(player, town, job);
-            if (result !== "hired") {
-              tell(player, "§c", result === "no_workplace" && place ? G("hire.needs", buildingName(place)) : t(`message.kingdomsatwar.town.hire.${result}`));
-              return undefined;
-            }
-            return openHire(player, town);
-          },
+          run: () => openJob(player, town, job),
         };
       }),
       back(() => openTown(player, town)),
+    ],
+  });
+}
+/** Ein Beruf: was er tut und was die Siedlung davon hat (in Java ein Hinweis an seiner Karte), was er kostet – und was noch fehlt, um jemanden anzuheuern. */
+function openJob(player, town, job) {
+  const { icon, place, trader } = JOBS[job], cost = hirePrice(town, job, player), told = part => t(`profession.kingdomsatwar.${job}.${part}`);
+  const short = !hasWork(town, job) ? (place ? G("hire.needs", buildingName(place)) : G("hire.builder_limit")) : freeBeds(town) <= 0 ? G("hire.no_bed") : !canAfford(player, cost) ? G("hire.not_enough") : undefined;
+  return list(player, {
+    title: jobName(job), picture: icon,
+    body: lines(told("description"), job !== "glassblower" && join("§2", told("benefit"), "§r"), "", place && join("§7", G("hire.workplace", buildingName(place)), "§r"), trader && join("§3", G("hire.trader"), "§r"),
+      costLine(cost), join(G("purse"), " ", price(total(player))), ...(short ? ["", join("§4", short, "§r")] : [])),
+    entries: [
+      !short && { text: join("§l", G("hire")), icon, run: () => {
+        const result = hire(player, town, job);
+        if (result === "hired") return openHire(player, town);
+        tell(player, "§c", result === "no_workplace" && place ? G("hire.needs", buildingName(place)) : t(`message.kingdomsatwar.town.hire.${result}`));
+        return undefined;
+      } },
+      back(() => openHire(player, town)),
     ],
   });
 }

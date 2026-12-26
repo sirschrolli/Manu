@@ -12,7 +12,8 @@ import { STORY } from "../data/story.js";
 import { eagerly } from "../world/climate.js";
 import { PEOPLED, placeAt, placeById } from "../world/places.js";
 import { nearest } from "../world/plan.js";
-import { buildCamp, buildWagon, chief, CREW, wet } from "./ambush.js";
+import { CHIEF, SPOTS, build, nameTagOf } from "../war/bounty/hideout.js";
+import { buildWagon, wet } from "./ambush.js";
 import { bearing, roundish } from "./chapters.js";
 import { creatureName, thingName } from "./names.js";
 import { have, hand_over, heroLevel, hunters, LEVELS, matches, reward } from "./quests.js";
@@ -214,7 +215,23 @@ function finish(player, chain) {
 }
 
 // ------------------------------------------------------------------------------------------------------------------ Draußen
-const captainName = ({ gang }) => `§c${gang?.first ?? "?"}`;
+/** Der Hauptmann der Bande an ihrem Feuer. */
+function chief(dimension, center, gang) {
+  const captain = dimension.spawnEntity("kingdomsatwar:bandit_captain", { x: center.x + CHIEF[0], y: center.y, z: center.z + CHIEF[1] });
+  captain.nameTag = nameTagOf(gang ?? { first: FIRST[0], epithet: 0 });
+  captain.addTag("kaw_quest_gang");
+  return captain;
+}
+/** Das Lager: dasselbe Versteck wie das jeder gesuchten Bande (war/bounty/hideout.js) – Feuer, zwei Zelte, die Kiste mit ihrer Beute –, darin der Hauptmann und `men` seiner
+ *  Leute. Gibt { center, captain } zurück; nichts, wenn dort kein Platz ist. */
+const CREW = ["bandit_archer", "bandit", "bandit", "bandit_archer"];
+export function buildCamp(dimension, x, z, gang, men = CREW.length) {
+  const center = build(dimension, { x, z }, randInt(0, 1e6));
+  if (!center) return undefined;
+  const captain = chief(dimension, center, gang);
+  CREW.slice(0, men).forEach((kind, i) => dimension.spawnEntity(`kingdomsatwar:${kind}`, { x: center.x + SPOTS[i][0] + 0.5, y: center.y, z: center.z + SPOTS[i][1] + 0.5 }).addTag("kaw_quest_gang"));
+  return { center, captain };
+}
 function lead(player, captain) {
   log(player).gang.captain = captain.id;
   captain.setDynamicProperty("kaw:gang_of", player.id);
@@ -239,7 +256,7 @@ function raise(player, step, { x, z }) {
   const { dimension, location: here } = player, n = waited(player);
   for (const share of n % 5 ? [0] : [0, 0.3, 0.6, 0.9]) {
     const to = [x + (here.x - x) * share, z + (here.z - z) * share];
-    const made = step.kind === "site" ? buildWagon(dimension, ...to) : buildCamp(dimension, ...to, captainName(log(player)), crew(player));
+    const made = step.kind === "site" ? buildWagon(dimension, ...to) : buildCamp(dimension, ...to, log(player).gang, crew(player));
     if (made) return made;
   }
   return undefined;
@@ -274,7 +291,7 @@ export function check(player) {
   // Der Hauptmann ist fort, und niemand hat es gezählt (ein Freund erschlug ihn, während der Spieler nicht da war; Befehl; friedlich): Ein anderer führt die Bande
   else if (waited(player) >= 4 && world.getDifficulty() !== Difficulty.Peaceful) {
     patience.delete(player.id);
-    lead(player, chief(player.dimension, target, captainName(mine)));
+    lead(player, chief(player.dimension, target, mine.gang));
     save(player);
   }
 }

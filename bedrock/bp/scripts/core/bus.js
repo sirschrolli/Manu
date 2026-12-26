@@ -90,6 +90,7 @@
 //   hero_level         player                       Zahl                                                        Held
 //   kill_xp            entity                       Heldenerfahrung für dieses Wesen                            Held
 //   owner              entity                       Kennung des Spielers, dem es gehört (wo „gezähmt“ nicht reicht)  Heer, Siedlung, Begleiter
+//   rebel_against      entity, lord                 ja: Dieser Bürger erhebt sich gerade gegen ihn (oder seinen Mitregenten)  Siedlung
 //   weapon_damage      player, stack                Schaden eines Hiebs mit dieser Waffe, ohne Zuschläge            Magie, sonst der Held
 //   tool_speed         player, stack                Anteil, um den er mit diesem Werkzeug schneller abbaut (oft gefragt: `stack` erst ansehen, wenn
 //                                                   es darauf ankommt)                                          Held

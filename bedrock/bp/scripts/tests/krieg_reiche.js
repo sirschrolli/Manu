@@ -1,7 +1,7 @@
 // Die Reiche mit einem echten Spieler: Regeln der Diplomatie, Gesandter und Verträge, eine Burg wird gebaut, verteidigt und erobert, Tribut, Heerhaufen, Karte.
 import { ItemStack, world } from "@minecraft/server";
-import { DYES } from "../craft/dyes.js";
-import { wear } from "../items/outfit.js";
+import { dye } from "../craft/tailor.js";
+import { equip, placesOf, unequip } from "../hero/worn.js";
 import { fools } from "../war/realm/disguise.js";
 import { announceVillage, hoist, villagePrice } from "../war/realm/villages.js";
 import { alert, eyesOn, intruder } from "../war/realm/watch.js";
@@ -224,10 +224,13 @@ probe("Reiche: Farben, Gefangene, Dörfer", async ({ ok, equal, player, dimensio
   say("isSolid", String(dimension.getBlock({ x: at.x, y: at.y - 1, z: at.z }).isSolid));
   reset(realm.id);
   // in fremden Farben: Der Ritter schöpft Verdacht, dann ist er enttarnt
-  const tabard = new ItemStack("kingdomsatwar:tabard"), dye = DYES[realm.dye];
-  tabard.getComponent("minecraft:dyeable").color = { red: (dye >> 16) / 255, green: ((dye >> 8) & 255) / 255, blue: (dye & 255) / 255 };
-  wear(me, "tabard", tabard);
-  equal(fools(me, realm), true, `Waffenrock in ${realm.dye}`);
+  const [rack] = placesOf("tabard"), dress = banner => {
+    me.getComponent("minecraft:inventory").container.setItem(0, dye(new ItemStack("kingdomsatwar:tabard"), realm.dye, banner));
+    equip(me, 0);
+    me.getComponent("minecraft:inventory").container.setItem(0, undefined);
+    return fools(me, realm);
+  };
+  equal([dress(false), dress(true)], [false, true], `Waffenrock in ${realm.dye}: bloß gefärbt, nach dem Banner`);
   const knight = muster(dimension, "knight", realm, { x: at.x + 3.5, y: at.y, z: at.z + 0.5 }, {}, 90);
   await wait(30);
   ok(!knight.target, "greift einen der Seinen an");
@@ -236,7 +239,7 @@ probe("Reiche: Farben, Gefangene, Dörfer", async ({ ok, equal, player, dimensio
   equal(fools(me, realm), false, "nach sieben Sekunden nicht enttarnt");
   await wait(20);
   equal(knight.target?.id, me.id, "der Ritter greift den Enttarnten nicht an");
-  wear(me, "tabard");
+  unequip(me, rack);
   // zwölf Soldaten fallen durch seine Hand: Einige geraten in Gefangenschaft
   me.setGameMode("Creative");
   for (let i = 0; i < 12; i++) {

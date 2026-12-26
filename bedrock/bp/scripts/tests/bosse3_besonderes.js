@@ -88,16 +88,19 @@ probe("bosse3_stundenwaechter", async t => {
 
 probe("bosse3_kuno", async t => {
   const { ok, equal, dimension, wait } = t, { boss, me, act, at, body, face, strike, calm, end } = await duel(t, "robber_knight", 800, { d: 12, size: 34 });
-  // ein gehobener Schild bricht die Lanze
-  me.getComponent("minecraft:equippable").setEquipment(EquipmentSlot.Offhand, new ItemStack("minecraft:shield"));
-  await face(13);
-  await act("sneak", true);
-  await wait(6);
-  boss.force("charge", me);
-  for (let i = 0; i < 60 && boss.attack?.name !== "stagger"; i++) await wait(1);
-  equal(boss.attack?.name, "stagger", "die Lanze bricht nicht am Schild");
-  await act("sneak", false);
-  me.getComponent("minecraft:equippable").setEquipment(EquipmentSlot.Offhand, undefined);
+  // ein gehobener Schild bricht die Lanze – der von Minecraft und unsere, auch der Buckler
+  for (const shield of ["minecraft:shield", "kingdomsatwar:steel_buckler"]) {
+    me.getComponent("minecraft:equippable").setEquipment(EquipmentSlot.Offhand, new ItemStack(shield));
+    for (let i = 0; i < 200 && (boss.attack || me.getItemCooldown("shield") > 0); i++) await wait(1);
+    await face(13);
+    await act("sneak", true);
+    await wait(6);
+    boss.force("charge", me);
+    for (let i = 0; i < 60 && boss.attack?.name !== "stagger"; i++) await wait(1);
+    equal(boss.attack?.name, "stagger", `die Lanze bricht nicht am Schild (${shield})`);
+    await act("sneak", false);
+    me.getComponent("minecraft:equippable").setEquipment(EquipmentSlot.Offhand, undefined);
+  }
   // ohne Schild trifft sie
   await face(13);
   boss.force("charge", me);

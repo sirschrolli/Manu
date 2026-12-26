@@ -5,7 +5,9 @@
 //   f.mind    { near(f, ort, radius) – seine Feinde dort, giveUp(f) – dorthin kommt er nicht, holds(f) – schießt er, ohne zu weichen?,
 //               via(f, ziel) – führt der Weg dorthin durch eine Bresche? }
 //   f.shot    { bow, bolt (Schaden), aim (Streuung ×), pause (Pause ×), range (Reichweite), spread (Streuung des Bogens), rest, relax ([mindestens, dazu höchstens]
-//               Ticks nach dem Schuss: Bogen, Armbrust) }; fehlt etwas, gilt das Übliche
+//               Ticks nach dem Schuss: Bogen, Armbrust), quick (so viele Ticks spannt er die Armbrust schneller), more (was sein Geschoss sonst noch tut,
+//               siehe `shoot`) }; fehlt etwas, gilt das Übliche
+//   f.haste   so viel schneller geht er auf sein Ziel los (der Zorn des Herrschers, realm/lordfury.js)
 import { push } from "../core/combat.js";
 import { particle, sound } from "../core/fx.js";
 import { chance, randInt } from "../core/vec.js";
@@ -21,17 +23,23 @@ const until = (now, then) => Math.max(2, Math.min(FIGHT, then - now));
 /** Gibt die Ticks bis zum nächsten Nachdenken zurück. */
 export function fight(f, now) {
   const { type } = f;
-  if (type.mounted && f.mount?.isValid) return riding.charge(f, now);
+  if (type.mounted && f.mount?.isValid && couched(f)) return riding.charge(f, now);
   if (type.ranged) return type.crossbow ? crossbow(f, now) : bow(f, now);
   return melee(f, now);
 }
 
 /** Den Anritt liefert army/steed.js. */
 export const riding = { charge: melee };
+/** Was an der Waffe hängt, die ein Spieler seinem Soldaten gab, liefert army/edge.js: der Schaden damit gegen dieses Ziel, und was der Treffer sonst noch tut. */
+export const blade = { sharpen: (f, target, amount) => amount, bite() {} };
+
+/** Führt er Speer oder Lanze? Einem Soldaten kann sein Herr etwas anderes gegeben haben: Dann sticht er nicht, er schlägt zu, und auch zu Pferd reitet er nicht mehr an. */
+const SPEAR = /(?<!frost)_spear$|lance/;
+const spears = f => f.type.spear && (!f.me?.w || SPEAR.test(f.me.w.id)), couched = f => !f.me?.w || SPEAR.test(f.me.w.id);
 
 // ------------------------------------------------------------------------------------------------ Nahkampf
 function melee(f, now) {
-  const { target, type } = f, reach = type.spear ? SPIKE : ARM;
+  const { target, type } = f, reach = spears(f) ? SPIKE : ARM;
   if (type.shielded) shield(f, now);
   if (type.bearer) taunt(f, now);
   if (within(f, target, reach) && (now < (f.cool ?? 0) || sees(f.entity, target))) {
@@ -45,7 +53,7 @@ function melee(f, now) {
   }
   const near = reach + (kindOf(f.entity).wide + kindOf(target).wide) / 2 - 0.15;
   // wer den Schild hebt, geht langsamer
-  const speed = pace(type.speed, f.shield > now ? 0.75 : 1.15), via = f.mind.via?.(f, target, now);
+  const speed = pace(type.speed, (f.shield > now ? 0.75 : 1.15) * (f.haste ?? 1)), via = f.mind.via?.(f, target, now);
   if (!via && isBarred(f, target.id, target.location)) return f.mind.giveUp(f, true), FIGHT;     // ein Kamerad hat es schon versucht
   if ((via ? go(f, via, { speed, reach: 1.6, up: 3 }) : go(f, target, { speed, reach: near, up: 1.6 })) === "stuck") f.mind.giveUp(f, true);
   return FIGHT;
@@ -53,7 +61,7 @@ function melee(f, now) {
 
 /** Der Spieß trifft Reiter, Pferde und große Ungetüme besonders hart. */
 export function spearBonus(f, target) {
-  if (!f.type.spear) return 1;
+  if (!spears(f)) return 1;
   const kind = kindOf(target), big = kind.big || kind.horse || target.hasComponent("minecraft:riding") || (target.getComponent("minecraft:rideable")?.getRiders().length ?? 0) > 0;
   return !big ? 1 : f.type.id === "spearman" ? 1.75 : 1.3;
 }
@@ -62,7 +70,8 @@ export const edges = [];
 
 export function strike(f, target, plus = 0) {
   const bonus = spearBonus(f, target) * edges.reduce((product, fn) => product * (fn(f, target) ?? 1), 1), at = target.location;
-  if (!blow(f, target, { factor: bonus, plus, clip: f.type.spear ? "stab" : f.type.heavy ? "smash" : "slash" })) return false;
+  if (!blow(f, target, { factor: bonus, plus, clip: spears(f) ? "stab" : f.type.heavy ? "smash" : "slash", keen: amount => blade.sharpen(f, target, amount) })) return false;
+  blade.bite(f, target);
   if (bonus > 1) particle(f.entity.dimension, "crit", { ...at, y: at.y + 1.1 }, { count: 10, spread: 0.3, speed: 0.25 });
   if (f.type.heavy) cleave(f, target);
   return true;
@@ -163,7 +172,7 @@ function bow(f, now) {
     hands(f, 0);
     f.cool = now + lull(f, f.shot?.rest ?? [20, 0]);
     if (friendInLine(f, target, f.from)) return FIGHT;                    // lieber nicht schießen
-    shoot(f, target, { speed: 1.7, amount: (f.shot?.bow ?? 4) + (Math.random() < 0.4 ? 1 : 0), spread: (f.shot?.spread ?? 3) * (f.shot?.aim ?? 1), rise: 0.2, from: f.from });
+    shoot(f, target, { speed: 1.7, amount: (f.shot?.bow ?? 4) + (Math.random() < 0.4 ? 1 : 0), spread: (f.shot?.spread ?? 3) * (f.shot?.aim ?? 1), rise: 0.2, from: f.from, more: f.shot?.more });
     sound(entity.dimension, "random.bow", entity.location, { volume: 1, pitch: 1 / (Math.random() * 0.4 + 0.8) });
   } else if (now >= f.cool && far <= range && clear) {
     f.drawn = now;
@@ -190,10 +199,11 @@ function crossbow(f, now) {
     f.loaded = false;
     hands(f, 0);
     if (f.shot?.relax) f.cool = now + lull(f, f.shot.relax);
-    shoot(f, target, { speed: 2.6, amount: f.shot?.bolt ?? 8, spread: 1.2 * (f.shot?.aim ?? 1), fall: 0.025, height: 0.4, from: f.from });
+    shoot(f, target, { speed: 2.6, amount: f.shot?.bolt ?? 8, spread: 1.2 * (f.shot?.aim ?? 1), fall: 0.025, height: 0.4, from: f.from, more: f.shot?.more });
     sound(entity.dimension, "crossbow.shoot", entity.location, { volume: 1, pitch: 1 / (Math.random() * 0.4 + 0.8) });
   } else if (f.drawn) {
-    if (now - f.drawn < CHARGE) return until(now, f.drawn + CHARGE);
+    const charge = CHARGE - (f.shot?.quick ?? 0);
+    if (now - f.drawn < charge) return until(now, f.drawn + charge);
     f.drawn = 0;
     f.loaded = true;
     f.cool = now + (f.shot?.relax ? 0 : lull(f, [10, 13]));                                                   // anlegen und zielen

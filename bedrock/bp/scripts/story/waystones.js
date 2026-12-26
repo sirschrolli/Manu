@@ -15,6 +15,7 @@ import { every, guard, later } from "../core/time.js";
 import { dist, flat, yawTo } from "../core/vec.js";
 import { FACE, STONES } from "../data/windows.js";
 import { biomeName } from "../hero/level.js";
+import { rough } from "../war/compass.js";
 import { bearing, roundish } from "./chapters.js";
 import * as icons from "./icons.js";
 
@@ -145,18 +146,29 @@ export function touch(player, block) {
 
 /** Steine, in deren Nähe gerade jemand ist: Dimension|x,y,z -> { block, at } */
 const near = new Map();
-const BEAT = 70;
+const BEAT = 70, FAR = 64;
+/** Spieler -> der Stein (Dimension|x,y,z), zu dem der Kompass in seiner Hand gerade weist */
+const aims = new Map();
+export const aimOf = player => aims.get(player.id);
+/** Der Kristall über dem Stein: ein Teilchen, das sich eine Runde lang dreht. Wer mit dem Kompass hierher unterwegs ist – und nur er –, sieht ihn schneller kreisen
+ *  und heller leuchten (Java: WaystoneRenderer). */
+function crystal({ dimension, location }, key, at, size) {
+  const watching = everyone().filter(player => player.isValid && player.dimension.id === dimension.id && dist(player.location, location) < FAR);
+  if (!watching.some(player => aims.get(player.id) === key)) return particle(dimension, "kingdomsatwar:waystone_crystal", at, { size, lit: 0 });
+  for (const player of watching) particle(player, "kingdomsatwar:waystone_crystal", at, { size, lit: aims.get(player.id) === key ? 1 : 0 });
+  return undefined;
+}
 blockPart("kingdomsatwar:waystone", {
   onPlayerInteract({ block, player }) {
     if (player) touch(player, block);
   },
-  // der Kristall über dem Stein: ein Teilchen, das sich eine Runde lang dreht; dazu Zeichen, die zu ihm hinaufschweben
+  // der Kristall über dem Stein, dazu Zeichen, die zu ihm hinaufschweben
   onTick({ block }) {
-    const { dimension, location } = block;
+    const { dimension, location } = block, key = keyOf(dimension.id, location);
     if (!everyone().some(player => player.isValid && player.dimension.id === dimension.id && dist(player.location, location) < 48)) return;
-    near.set(keyOf(dimension.id, location), { block, at: system.currentTick });
+    near.set(key, { block, at: system.currentTick });
     const open = !block.above() || block.above().isAir || block.above().isLiquid;
-    particle(dimension, "kingdomsatwar:waystone_crystal", middle(location, open ? 1.2 : 1.0), { size: open ? 1 : 0.7 });
+    crystal(block, key, middle(location, open ? 1.2 : 1.0), open ? 1 : 0.7);
     if (Math.random() < 0.6) particle(dimension, "enchant", middle(location, 1.3), { count: 3, spread: 0.5, speed: 0.5 });
     if (Math.random() < 0.25) particle(dimension, "end_rod", middle(location, 1.05), { count: 1, spread: 0.12, speed: 0.012 });
   },
@@ -198,7 +210,7 @@ const wind = found => t(`direction.kingdomsatwar.${found.direction}`);
 function where(player, stone) {
   if (stone.d !== player.dimension.id) return window(`dimension.${WORLDS[stone.d] ?? "other"}`);
   const found = bearing(player.location, stone);
-  return found.distance < HERE ? window("here") : window("distance", roundish(found.distance), wind(found));
+  return found.distance < HERE ? window("here") : window("distance", rough(found.distance, 0), wind(found));
 }
 const ICON = "textures/kaw/item/waystone_compass_16";
 
@@ -227,7 +239,7 @@ export async function openCompass(player) {
   const { list: stones, goal } = known(slot), target = stones[goal], painted = !!drawn(player);
   const short = stone => {
     const found = bearing(player.location, stone);
-    return stone.d === player.dimension.id && found.distance >= HERE ? window("distance_short", roundish(found.distance), wind(found)) : where(player, stone);
+    return stone.d === player.dimension.id && found.distance >= HERE ? window("distance_short", rough(found.distance, 0), wind(found)) : where(player, stone);
   };
   const places = stones.map((stone, i) => ({
     text: join(i === goal ? (painted ? "§l" : `${icons.PIN} §l`) : "", spoken(stone.n), "§r"), info: painted ? join("§8", short(stone)) : where(player, stone), icon: painted ? undefined : ICON,
@@ -323,6 +335,8 @@ every(10, () => {
       actionbar(player, "§c", said("gone", spoken(goal.n)));
       goal = undefined;
     }
+    if (goal) aims.set(player.id, keyOf(goal.d, goal));
+    else aims.delete(player.id);
     if (goal || marks.has(player.id)) mark(player, goal);
     if (slot && (calm.get(player.id) ?? 0) < now) actionbar(player, ...point(player, goal));
     else if (!slot && near.size) look(player);
@@ -335,7 +349,7 @@ function look(player) {
   const found = struck(player.dimension, player.getHeadLocation(), player.getViewDirection(), 7)?.block;
   if (found?.typeId === STONE && (calm.get(player.id) ?? 0) < system.currentTick) actionbar(player, "§b", spoken(nameAt(found)));
 }
-world.afterEvents.playerLeave.subscribe(({ playerId }) => [touched, calm, marks, carried].forEach(map => map.delete(playerId)));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => [touched, calm, marks, aims, carried].forEach(map => map.delete(playerId)));
 
 /** Ein Wegkompass, der diese Steine schon kennt (Proben, Belohnungen). */
 export function compassWith(blocks, goal = 0) {

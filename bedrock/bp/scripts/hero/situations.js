@@ -1,11 +1,11 @@
 // Die Lagen: wann ein Knoten wie „Nachtklinge“ oder „Rückenstich“ gilt. Hiebe, Pfeile und Zauber zählen – der Sturzhieb nur für Hiebe, der
 // Fernschuss nur für Geschosse.
-import { EquipmentSlot } from "@minecraft/server";
 import { alive, health } from "../core/combat.js";
 import { afflicted } from "../core/effects.js";
 import { manaShare, maxMana } from "../core/mana.js";
 import { fullMoon, isDay, isNight, raining, underSky } from "../core/sky.js";
 import { dist, norm, sub } from "../core/vec.js";
+import { carries } from "../mobs/shield.js";
 import { is } from "./foes.js";
 
 const SEA_LEVEL = 63;
@@ -49,7 +49,7 @@ const WHEN = {
   forest: ({ attacker }) => attacker.dimension.getBiome(attacker.location)?.getTags().some(tag => WOODS.includes(tag)),
   afflicted: ({ target }) => afflicted(target),
   full_mana: ({ attacker }) => maxMana(attacker) > 0 && manaShare(attacker) >= 0.9,
-  shield: ({ attacker }) => /shield/.test(attacker.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand)?.typeId ?? ""),
+  shield: ({ attacker }) => carries(attacker, "Offhand"),
   far_shot: ({ attacker, target, projectile }) => !!projectile && dist(attacker.location, target.location) >= 20,
   full_food: ({ attacker }) => (attacker.getComponent("minecraft:player.hunger")?.currentValue ?? 0) >= 20,
 };

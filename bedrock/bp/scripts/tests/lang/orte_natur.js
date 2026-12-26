@@ -1,7 +1,8 @@
 // Die Orte der Questreihen und die Lager der Banden auf gewachsenem Land: Liegen sie auf dem Boden (nicht darin und nicht darüber), auf trockenem Land, und
 // bleiben keine halben Bäume in der Luft? Läuft nur, wenn man sie nennt: --proben orte_natur
 import { BiomeTypes, world } from "@minecraft/server";
-import { buildCamp, buildWagon, clearing, ground } from "../../story/ambush.js";
+import { buildWagon, clearing, ground } from "../../story/ambush.js";
+import { buildCamp } from "../../story/chains.js";
 import { build } from "../../war/bounty/hideout.js";
 import { isFirm } from "../../world/ground.js";
 import { withLoaded } from "../../world/load.js";
@@ -26,7 +27,7 @@ probe("Orte auf gewachsenem Land", async ({ ok, player, dimension, wait }) => {
       const place = fire && dimension.getBlock(fire), free = !fire || !isFirm(place) && !place.isLiquid && isFirm(place.below());
       ok(free, `${biome}: das Lagerfeuer des Anfangs stünde in ${place?.typeId} auf ${place?.below()?.typeId}`);
       const kind = ["Wagen", "Lager", "Versteck"][i % 3], from = Date.now();
-      const made = kind === "Wagen" ? buildWagon(dimension, land.x, land.z) : kind === "Lager" ? buildCamp(dimension, land.x, land.z, "Probe")?.center : build(dimension, land, i + 1), time = Date.now() - from;
+      const made = kind === "Wagen" ? buildWagon(dimension, land.x, land.z) : kind === "Lager" ? buildCamp(dimension, land.x, land.z, { first: "Probe", epithet: 0 })?.center : build(dimension, land, i + 1), time = Date.now() - from;
       if (!made) return void (none++, say(`${biome}: kein Platz für ${kind} (${time} ms)`));
       built++;
       await wait(20);

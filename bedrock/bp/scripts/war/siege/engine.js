@@ -111,7 +111,7 @@ export function fire(g, shooter) {
   if (type.vehicle || !ready(g)) return false;
   const player = shooter?.typeId === "minecraft:player" ? shooter : undefined;
   if (type.ammo) {
-    if (!loaded(g) && player) loadFrom(g, player, type.per * 2);
+    if (!loaded(g) && player) loadFrom(g, player, type.capacity);
     if (!loaded(g)) {
       sound(entity.dimension, "random.click", entity.location, { volume: 0.8, pitch: 0.6 });
       if (player) actionbar(player, "§c", K("no_ammo", { translate: `item.${type.ammo}` }));
@@ -143,11 +143,14 @@ function release(g) {
   if (g.orders.at) g.orders.shots = (g.orders.shots ?? 0) + 1;
   show(g);
 }
-/** Ein Stoß gegen ein Tor: Nach genug Stößen bricht es, nach einer halben Minute Ruhe ist es wieder heil. */
+/** Ein Stoß gegen ein Tor: Nach genug Stößen bricht es. Ruht der Rammbock eine halbe Minute, ist alles wieder heil, was er angeschlagen hat. */
 function dent(g, { location: { x, y, z } }, part) {
-  const key = `${x},${y},${z}`, now = system.currentTick, old = g.dents.get(key), sum = (old && now - old.t < 600 ? old.n : 0) + part;
+  const key = `${x},${y},${z}`, now = system.currentTick;
+  if (now - (g.rammed ?? now) > 600) g.dents.clear();
+  g.rammed = now;
+  const sum = (g.dents.get(key) ?? 0) + part;
   if (sum >= 0.999) return g.dents.delete(key), true;
-  g.dents.set(key, { n: sum, t: now });
+  g.dents.set(key, sum);
   return false;
 }
 /** Lädt höchstens `most` Stück aus dem Gepäck. */

@@ -19,6 +19,9 @@ probe("Banne und Tiefer Kerker", async ({ ok, equal, player, wait, dimension, at
     stand("labyrinth");
     equal([placeAt(dimension, me.location)?.kind, wardAt(dimension, me.location)?.name, wardAt(dimension, { x: x + 60, y, z })?.name], ["labyrinth", "labyrinth", undefined], "Labyrinth");
     equal([mayBreak(me, floor) === true, mayBreak(me, dimension.getBlock(torch)), mayBreak(me, dimension.getBlock(web), undefined) === true, mayBreak(me, dimension.getBlock(web), new ItemStack("minecraft:iron_sword"))], [false, true, false, true], "Abbauen im Labyrinth");
+    // Klingen zerschneiden Spinnweben, Hämmer, Speere, Stäbe und Keulen nicht (auch wenn sie für das Spiel als Schwert gelten)
+    const cuts = id => mayBreak(me, dimension.getBlock(web), new ItemStack(`kingdomsatwar:${id}`)) === true;
+    equal([["khopesh", "phase_blade", "soul_scythe"].filter(id => !cuts(id)), ["draconium_warhammer", "steel_halberd", "frost_spear", "shepherd_crook", "bog_club"].filter(cuts)], [[], []], "was eine Klinge ist");
     equal(ask("may_break", { player: me, block: floor }), false, "Druckwellen im Labyrinth");
     // auf der Mauer: Die Hecke setzt ihn in den Gang darunter
     dimension.setBlockType({ x: x + 6, y: y + 4, z: z + 6 }, "minecraft:stone");

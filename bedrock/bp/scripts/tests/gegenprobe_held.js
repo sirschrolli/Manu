@@ -494,8 +494,10 @@ probe("Gegenprobe Held: jede Lage", async ({ ok, equal, player, dimension, at, w
   me.getComponent("minecraft:player.hunger").setCurrentValue(15);
   lie("full_food", here(cow), false);
   lie("shield", here(cow), false);
-  me.getComponent("minecraft:equippable").setEquipment(EquipmentSlot.Offhand, new ItemStack("minecraft:shield"));
-  lie("shield", here(cow), true);
+  for (const shield of ["minecraft:shield", "kingdomsatwar:steel_buckler"]) {
+    me.getComponent("minecraft:equippable").setEquipment(EquipmentSlot.Offhand, new ItemStack(shield));
+    lie("shield", here(cow), true, shield);
+  }
   me.getComponent("minecraft:equippable").setEquipment(EquipmentSlot.Offhand, undefined);
   setStats(me, "probe", { mana: 50 });
   await wait(2);

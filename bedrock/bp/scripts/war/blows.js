@@ -1,11 +1,11 @@
 // Hiebe und Schüsse der Kämpfer dieses Themas: Reichweite, Sichtlinie, Schusslinie, Flugbahn wie in Java.
 import { system, world } from "@minecraft/server";
 import { armorOf, through } from "../core/attributes.js";
-import { hurt } from "../core/combat.js";
+import { alive, hurt, push } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
 import { sound } from "../core/fx.js";
 import { wallAt } from "../core/ray.js";
-import { guard, later, report } from "../core/time.js";
+import { guard, later, report, soon } from "../core/time.js";
 import { difficulty } from "../mobs/strike.js";
 import { isFirm } from "../world/ground.js";
 import { stats } from "./fighter.js";
@@ -90,9 +90,9 @@ export function friendInLine(f, target, from) {
   return false;
 }
 
-/** Ein Hieb mit dem, was er in der Hand hat. `factor`: Faktor auf seinen Angriff, `plus`: fester Zuschlag. */
-export function blow(f, target, { factor = 1, plus = 0, clip = f.swing ?? "slash" } = {}) {
-  const amount = (stats(f).attack + (f.brave > system.currentTick ? 3 : 0) + plus) * factor;
+/** Ein Hieb mit dem, was er in der Hand hat. `factor`: Faktor auf seinen Angriff, `plus`: fester Zuschlag, `keen(schaden)`: was seine Waffe daraus macht. */
+export function blow(f, target, { factor = 1, plus = 0, clip = f.swing ?? "slash", keen = amount => amount } = {}) {
+  const amount = keen((stats(f).attack + (f.brave > system.currentTick ? 3 : 0) + plus) * factor);
   turnTo(f, target.location, 180);
   gesture(f.entity, clip);
   sound(f.entity.dimension, "game.player.attack.strong", f.entity.location, { volume: 0.7, pitch: 0.9 + Math.random() * 0.2 });
@@ -135,14 +135,14 @@ export function rest(f, n) {
 }
 
 // ------------------------------------------------------------------------------------------------ Geschosse
-/** Geschosse in der Luft: Kennung -> { amount, by (Kämpfer) } */
+/** Geschosse in der Luft: Kennung -> { amount, by (Kämpfer), way (Richtung), fire (Sekunden Brand), punch (Rückstoß), pierce (durch so viele dringt es hindurch) } */
 const shots = new Map();
 /**
  * Schießt wie `Projectile.shoot` in Java: auf das Ziel, etwas höher (`rise` je Block Entfernung oder `fall` für den Ausgleich des Flugs),
  * mit `speed` Blöcken je Tick und `spread` Streuung. `amount`: Schaden des Treffers. Von einer Mauer herab stimmt Javas Faustregel nicht (der Pfeil fiele vor
- * dem Ziel zu Boden): Dann wird ausgerechnet, wie weit er unterwegs sinkt.
+ * dem Ziel zu Boden): Dann wird ausgerechnet, wie weit er unterwegs sinkt. `more`: { fire, punch, pierce }, was es außer dem Schaden noch tut.
  */
-export function shoot(f, target, { type = "minecraft:arrow", amount, speed, spread = 1, rise = 0, fall = 0, height = 1 / 3, from } = {}) {
+export function shoot(f, target, { type = "minecraft:arrow", amount, speed, spread = 1, rise = 0, fall = 0, height = 1 / 3, from, more } = {}) {
   const e = f.entity, eye = eyes(e), start = from ?? { x: eye.x, y: eye.y - 0.1, z: eye.z }, goal = { ...target.location, y: target.location.y + kindOf(target).tall * height };
   const dx = goal.x - start.x, dz = goal.z - start.z, flat = Math.hypot(dx, dz), down = goal.y - start.y;
   let dy = down + flat * rise + fall * (flat / speed) ** 2;
@@ -162,9 +162,23 @@ export function shoot(f, target, { type = "minecraft:arrow", amount, speed, spre
   }
   const projectile = arrow.getComponent("minecraft:projectile");
   projectile.owner = e;
+  if (more?.fire) arrow.setOnFire(10, true);
   projectile.shoot({ x: way.x * speed, y: way.y * speed, z: way.z * speed }, { uncertainty: spread });
-  shots.set(arrow.id, { amount, by: f });
+  shots.set(arrow.id, { ...more, amount, by: f, way });
   return arrow;
+}
+/** Was ein Geschoss außer seinem Schaden noch tut: Es brennt, es stößt zurück – und es dringt durch den Getroffenen in die, die in derselben Linie hinter ihm stehen.
+ *  (Ein neues Geschoss hinter ihm taugt dafür nicht: Auf seinem ersten Stück fliegt es durch jeden hindurch, gemessen.) */
+function follow(target, shot) {
+  const { amount, way, by, fire, punch, pierce } = shot, sting = e => {
+    if (fire) e.setOnFire(fire, true);
+    if (punch) push(e, { x: e.location.x - way.x, y: e.location.y, z: e.location.z - way.z }, 0.6 * punch, 0.1);
+  };
+  if (!target.isValid) return;
+  sting(target);
+  if (!pierce || !by.entity.isValid) return;
+  const behind = target.dimension.getEntitiesFromRay(middle(target), way, { maxDistance: 16 }).sort((a, b) => a.distance - b.distance).map(({ entity }) => entity);
+  for (const e of behind.filter(e => e.id !== target.id && alive(e) && !allied(by.side, sideOf(e))).slice(0, pierce)) if (hurt(e, amount, by.entity, "projectile")) sting(e);
 }
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => void (shots.size && system.runTimeout(() => shots.delete(removedEntityId), 5)));
 /**
@@ -202,10 +216,11 @@ function lets(player, damage) {
 onDamage("Geschosse des Heers", 4, hit => {
   const shot = shotOf(hit.projectile);
   if (!shot) return;
-  if (hit.target.id === shot.by.id || allied(shot.by.side, sideOf(hit.target))) hit.cancel = true;
-  else if (hit.target.typeId !== "minecraft:player") hit.amount = shot.amount;
+  if (hit.target.id === shot.by.id || allied(shot.by.side, sideOf(hit.target))) return void (hit.cancel = true);
+  if (hit.target.typeId !== "minecraft:player") hit.amount = shot.amount;
   else {
     const amount = difficulty(shot.amount);                                // (bei Hieben rechnet das Spiel die Schwierigkeit selbst dazu)
     hit.amount = amount * lets(hit.target, amount);
   }
+  if (shot.fire || shot.punch || shot.pierce) soon(() => follow(hit.target, shot), "Geschosse des Heers");
 });

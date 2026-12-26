@@ -31,6 +31,7 @@ import { fooled, fools } from "./disguise.js";
 import { YIELDS, declareWar, rumoured, treachery, welcome } from "./diplomacy.js";
 import { whiteFlag } from "./flag.js";
 import { lordBar } from "./lordbar.js";
+import { arouse } from "./lordfury.js";
 import { aimFactor, fullName, greatRealms, healthFactor, pauseFactor, realmAt, realmOf, shortName } from "./realms.js";
 import { alarm, atWar, isConquered, losses } from "./state.js";
 import { giveParole } from "./parole.js";
@@ -93,7 +94,7 @@ export function keep(f) {
 const HARD = 2, HARD_LORD = 1.25;
 /** Der Herrscher hält mit jedem weiteren Mitstreiter mehr aus. */
 const crowd = f => 1 + PER_ALLY * (Math.min(MAX_PARTY, Math.max(1, f.w.m?.length ?? 1)) - 1);
-const stats = f => ({ health: f.role.health * (f.role.id === "lord" ? HARD_LORD : HARD) * healthFactor(f.realm) * crowd(f), armor: f.role.armor, tough: f.role.tough, stand: f.role.stand, attack: f.role.attack + (f.role.ranged ? 0 : ATTACK[f.role.main] ?? 0) });
+const stats = f => ({ health: f.role.health * (f.role.id === "lord" ? HARD_LORD : HARD) * healthFactor(f.realm) * crowd(f), armor: f.role.armor, tough: f.role.tough, stand: f.role.stand, attack: (f.role.attack + (f.role.ranged ? 0 : ATTACK[f.role.main] ?? 0)) * (f.rage ?? 1) });
 function dress(f) {
   const { entity, realm, role, w } = f, face = Math.min(w.v ?? 0, 2);
   entity.setProperty("kingdomsatwar:livery", liveryOf(realm) * 3 + face);
@@ -427,7 +428,9 @@ fighters(WARRIORS, {
     dress(f);
     hands(f, 0);
     // Wer den Herrscher eines Reichs stellt, hört „Schwert und Schild“ (in Java hängt das an seiner Leiste: 28 Blöcke weit, solange er kämpft)
-    if (f.role.id === "lord") accompany(f.entity, { theme: "warrior", range: 28, share: () => share(f), active: () => !!f.target && !f.yields });
+    if (f.role.id !== "lord") return;
+    accompany(f.entity, { theme: "warrior", range: 28, share: () => share(f), active: () => !!f.target && !f.yields });
+    arouse(f);
   },
   blocked(f) {
     sound(f.entity.dimension, "item.shield.block", f.entity.location, { volume: 1, pitch: 0.8 + Math.random() * 0.4 });

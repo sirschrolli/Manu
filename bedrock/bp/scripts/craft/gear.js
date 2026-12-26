@@ -80,7 +80,8 @@ onDamage("Waffen des Handwerks", 15, hit => {
   }
 });
 
-function spark(target) {
+/** Ein Funkenschlag im Getroffenen (Donnerschlag). */
+export function spark(target) {
   if (!target.isValid) return;
   const at = target.location;
   const { dimension } = target, { extent } = target.getAABB(), wide = extent.x * 2, high = extent.y * 2, heart = { x: at.x, y: at.y + high * 0.55, z: at.z };

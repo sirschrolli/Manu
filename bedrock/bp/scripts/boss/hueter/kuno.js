@@ -10,6 +10,7 @@ import { SKY } from "../welten/common.js";
 import { guardian, pace } from "./guardian.js";
 import { flat, footing, ill, isPlayer, places, play, rand, servant, sparks } from "./tools.js";
 import { stance } from "./mini.js";
+import { carries } from "../../mobs/shield.js";
 
 const GOLD = 0xe4c254, RED = 0xc03a2a;
 const say = (kind, volume = 2.5, pitch = 1) => [`kingdomsatwar:entity.robber_knight.${kind}`, volume, pitch];
@@ -93,7 +94,7 @@ function hail(boss, marks) {
 /** Am gehobenen Schild zersplittert die Lanze. */
 function shatter(boss, player, dir) {
   const { dimension } = boss, tip = { x: boss.pos.x + dir.x * 2.7, y: boss.pos.y + 1.7, z: boss.pos.z + dir.z * 2.7 };
-  wear(player, 12, /shield$/.test(player.getComponent("minecraft:equippable").getEquipment("Offhand")?.typeId) ? "Offhand" : "Mainhand");
+  wear(player, 12, carries(player, "Offhand") ? "Offhand" : "Mainhand");
   disableShield(player, 3);
   boss.join(player);
   boss.fling(player, { x: dir.x * 0.9, y: 0.25, z: dir.z * 0.9 });

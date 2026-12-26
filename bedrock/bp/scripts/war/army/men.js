@@ -9,6 +9,7 @@ import { read, write } from "../../core/store.js";
 import { actionbar, join, letters, t, tell } from "../../core/text.js";
 import { ATTACK } from "../../data/war.js";
 import { arm, gesture, hands, rest } from "../blows.js";
+import { forged, shotOf } from "./edge.js";
 import { everyFighter, fighterOf, fighters, fullLife, life, rethink, setShare, share, wake } from "../fighter.js";
 import { place } from "../march.js";
 import { reside } from "../scene.js";
@@ -57,12 +58,10 @@ export function troops(lord, dimension, at, range) {
 }
 
 // ------------------------------------------------------------------------------------------------ Körper
-/** Der Angriffswert, den eine Waffe einem Wesen gibt (wie das Attribut in Java), mit Schärfe. */
-export const weaponAttack = weapon => (ATTACK[weapon.id] ?? 0) + (weapon.ench?.sharpness ? 0.5 * weapon.ench.sharpness + 0.5 : 0);
 const stats = f => {
   const { me, type } = f, own = strength(type, me.r, levelOf(me));
-  f.shot = { bow: 4 + me.r * 0.5, bolt: 8 + me.r * 0.5 };
-  return { ...own, attack: own.attack + (type.ranged ? 0 : weaponAttack(me.w ?? { id: type.main })), tough: type.tough };
+  f.shot = shotOf(me);
+  return { ...own, attack: own.attack + (type.ranged ? 0 : (ATTACK[me.w?.id ?? type.main] ?? 0) + forged(f)), tough: type.tough };
 };
 
 /** Zeigt, was sein Eintrag sagt: Gesicht, Rang, Name, Ausrüstung. */

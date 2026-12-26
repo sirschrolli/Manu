@@ -872,6 +872,12 @@ def footprint(part):
     return [min(a for a, _ in spans), rows[0], max(b for _, b in spans), rows[0] + (len(rows) - 1) // 2 - 1]
 
 
+def larder(sample) -> list:
+    """Die Truhen der Vorratskammer als [x, y, z, karg?]: Wie viel darin liegt, bestimmt das Reich, das in der Burg wohnt, nicht ihr Bauplan (bp/scripts/war/realm/castle.js)."""
+    tables = [(e["pos"], str(e["nbt"].get("LootTable", "")).rpartition("/")[2]) for e in sample.data["block_entities"]]
+    return [[*map(int, at), int(table == "meagre_stores")] for at, table in tables if table in ("stores", "meagre_stores")]
+
+
 def packed(sites):
     """Das Verzeichnis der Bauwerke als Script. Als Objekte belegte es neun Megabyte im Speicher des Servers, als Text eines."""
     plain = lambda value: json.dumps(value, ensure_ascii=False, separators=(",", ":"))
@@ -924,6 +930,8 @@ def run(ctx) -> None:
             built = [builder.single(name, sample)]
         for b in built:
             b["info"] = {k: v for k, v in sample.info.items() if k not in ("kind", "anchors", "posts", "tag", "feature")}
+            if kind == "realm_castle":
+                b["info"]["stores"] = larder(sample)
             origins[kind, len(entry["variants"]) + built.index(b)] = sample.name
         entry["variants"] += built
 

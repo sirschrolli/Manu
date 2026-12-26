@@ -1,5 +1,6 @@
 // Was ein Soldat tut: erst sehen, ob ein Feind da ist – dann kämpft er nach seiner Art (fight.js) –, sonst folgt er, hält Stellung oder geht Streife.
 import { system, world } from "@minecraft/server";
+import { ask } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
 import { particle } from "../../core/fx.js";
 import { afterDamage } from "../../core/damage.js";
@@ -9,7 +10,7 @@ import { hands, sees, vantage } from "../blows.js";
 import { FIGHT, bar, everyFighter, fullLife, hunters, isBarred, life, mend, wake } from "../fighter.js";
 import { go, halt, pace, place, turn, turnTo } from "../march.js";
 import { foesOf } from "../scene.js";
-import { allied, foeByRule, kindOf, lordsAllied, outOfPlay, sideOf } from "../sides.js";
+import { allied, foeByRule, foeRule, kindOf, lordsAllied, outOfPlay, sideOf } from "../sides.js";
 import { fight } from "../fight.js";
 import { onTheMove, slotOf, towed, tracksOf } from "./follow.js";
 import { lordOf, note } from "./men.js";
@@ -18,7 +19,7 @@ import { tend } from "./steed.js";
 import { FOLLOW, HOLD } from "./types.js";
 import { LEGEND_RANGE } from "./veterancy.js";
 
-const SIGHT = 32, LEASH = 20;
+const SIGHT = 32, LEASH = 20, RIOT = 32;
 /** Einen Befehl führt er aus, bis der Gegner so weit fort ist oder er ihn so lange (Sekunden) nicht mehr gesehen hat: Wer eine Burg stürmt, sieht ihren Herrn erst im
  *  Thronsaal. */
 const ORDERED = { far: 110, unseen: 90 };
@@ -60,10 +61,12 @@ function hostile(own, seen) {
   if (own.lord && bears(own.lord, seen.id)) return !sparedPlayer(own, side, seen.e);
   return (kind.monster || kind.bandit) && !kind.creeper;
 }
-/** Wer Stellung hält, jagt niemanden weit weg vom Posten. */
+/** Bürger, die sich gegen ihren Herrn erheben: Sein Heer und das seiner Mitregenten stellen sich vor ihn (town/reign.js). */
+foeRule((side, { e, kind }) => (side.lord && kind.people && ask("rebel_against", { entity: e, lord: side.lord }, false) ? true : undefined));
+/** Wer Stellung hält, jagt niemanden weit weg vom Posten – im Aufstand etwas weiter. */
 const leashed = (f, seen) => {
   const post = f.me.m !== FOLLOW && f.me.p;
-  return !!post && Math.hypot(seen.p.x - post[0], seen.p.y - post[1], seen.p.z - post[2]) > LEASH;
+  return !!post && Math.hypot(seen.p.x - post[0], seen.p.y - post[1], seen.p.z - post[2]) > (seen.kind.people ? RIOT : LEASH);
 };
 /** Ist das ein Feind, den er von sich aus angreift? */
 export const isFoe = (f, seen) => hostile(f.side, seen) && !leashed(f, seen);

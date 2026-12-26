@@ -194,7 +194,8 @@ probe("Eigenheiten der besonderen Wesen", async ({ ok, equal, player, dimension,
   fight.stop(true);
   ok(await until(() => !level(me, "petrified"), 80), "der Stein löst sich");
   ok(await until(() => marked(me, "kaw:stein") !== "s1000", 20), `auch vor den Augen: ${marked(me, "kaw:stein")}`);
-  gear.setEquipment("Offhand", new ItemStack("minecraft:shield"));
+  // (auch der Buckler ist ein Schild)
+  gear.setEquipment("Offhand", new ItemStack("kingdomsatwar:steel_buckler"));
   me.teleport(spot, { facingLocation: { ...mob.location, y: mob.location.y + 1.2 } });
   await act("sneak", true);
   await wait(4);

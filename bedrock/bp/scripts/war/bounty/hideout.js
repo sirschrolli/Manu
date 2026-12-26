@@ -73,17 +73,18 @@ export function member(dimension, gang, kind, at) {
 }
 export const gangIdOf = entity => entity.getDynamicProperty(GANG);
 export function captain(dimension, gang, at) {
-  const entity = member(dimension, gang, "bandit_captain", { x: at.x + 1.5, y: at.y, z: at.z + 0.5 });
+  const entity = member(dimension, gang, "bandit_captain", { x: at.x + CHIEF[0], y: at.y, z: at.z + CHIEF[1] });
   look(entity, gang.face % 3);
-  entity.nameTag = NAMES(gang);
+  entity.nameTag = nameTagOf(gang);
   gang.captain = entity.id;
   save();
   return entity;
 }
 /** Namensschilder kann das Spiel nicht übersetzen: der Vorname und sein Beiname auf Deutsch. */
 const EPITHETS = ["der Rote", "der Schwarze", "der Krumme", "der Einäugige", "der Narbige", "der Hinkende", "der Graue", "der Zahnlose", "der Blutige", "der Stumme", "der Lange", "der Fuchs", "der Wolf", "Eisenfaust"];
-const NAMES = gang => `§c${gang.first} ${EPITHETS[gang.epithet % 14]}`;
-const SPOTS = [[-1, -1.4], [1.6, -1.4], [-1.4, 3], [2, 3]];
+export const nameTagOf = gang => `§c${gang.first} ${EPITHETS[gang.epithet % 14]}`;
+/** Wo der Hauptmann steht und wo seine Leute, von der Mitte des Lagers aus. */
+export const CHIEF = [1.5, 0.5], SPOTS = [[-1, -1.4], [1.6, -1.4], [-1.4, 3], [2, 3]];
 export function settleCamp(dimension, gang) {
   const center = build(dimension, gang, gang.id);
   if (!center) return undefined;

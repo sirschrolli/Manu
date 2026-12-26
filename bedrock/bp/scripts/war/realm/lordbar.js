@@ -1,6 +1,6 @@
 // Die Leiste des Herrschers: Solange er kämpft, sehen ihn die Spieler bis 28 Blöcke weit oben am Bildschirm, mit dem Wappen und in den Farben seines Reichs
 // (Bilder: tools/kaw/lordbars.py; gerechnet und geschickt wird sie wie die der Bosse, boss/core/gauge.js). Der Edelstein sitzt dort, wo er zum Heiltrank greift;
-// solange der ihn stärkt, brennt am Medaillon die Flamme.
+// solange der ihn stärkt oder er im Zorn ist (lordfury.js), brennt am Medaillon die Flamme.
 import { system } from "@minecraft/server";
 import { openGauge } from "../../boss/core/gauge.js";
 import { BARS } from "../../data/bars.js";
@@ -31,6 +31,6 @@ export function lordBar(f, now) {
   f.gauge = openGauge({
     bar, range: RANGE, title: realm.names && (german => called(realm, german)),
     life: () => (entity.isValid ? share(f) : 0), at: () => (entity.isValid ? { where: entity.dimension, spot: entity.location } : undefined),
-    state: () => ({ rage: f.brave > system.currentTick }),
+    state: () => ({ rage: f.brave > system.currentTick || !!f.fury?.enraged }),
   });
 }

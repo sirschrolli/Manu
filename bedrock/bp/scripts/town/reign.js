@@ -7,12 +7,16 @@ import { onDamage } from "../core/damage.js";
 import { particle, sound } from "../core/fx.js";
 import { bodyOf, face, nudge, quit } from "../core/mind.js";
 import { pose } from "../core/body.js";
+import { alive } from "../core/combat.js";
 import { actionbar, t, tell } from "../core/text.js";
 import { dist } from "../core/vec.js";
-import { HURRY, stopWalk, walkTo } from "../core/walk.js";
+import { standNear, stopWalk, walkTo } from "../core/walk.js";
+import { sees } from "../war/blows.js";
+import { allNear, reside } from "../war/scene.js";
+import { outOfPlay } from "../war/sides.js";
 import { CITIZEN, citizensOf, hold, say, uprising } from "./citizens.js";
 import { GLUM, MERRY, START_MOOD, UNREST, comfort, employed } from "./life.js";
-import { contains, rules, rulersOnline, save, today, towns } from "./state.js";
+import { P, contains, rules, rulersOnline, save, today, towns } from "./state.js";
 import { DECREES, JOBS, TAXES } from "./types.js";
 
 const FIEF = 4, MARKET_FEE = 2, FEAST = 9, WEEK = 7, MAX_REBELS = 6;
@@ -126,6 +130,7 @@ export function rise(town, wanted) {
   rule.rebels = [];
   for (const body of present.slice(0, n)) {
     body.me.rebel = 1;
+    reside(body.entity.id);                                // (er gehört jetzt zu niemandem: Das Heer seines Herrn soll es gleich wissen)
     rule.rebels.push(body.me.id);
     const at = body.entity.location;
     for (let i = 0; i < 3; i++) particle(body.entity.dimension, "minecraft:villager_angry", { x: at.x + Math.random() - 0.5, y: at.y + 2.1, z: at.z + Math.random() - 0.5 });
@@ -147,6 +152,7 @@ function calm(town) {
     pose(body.entity, "rebel", false);
     pose(body.entity, "yielded", false);
     hold(body, undefined);
+    reside(body.entity.id);
     body.entity.getComponent("minecraft:health")?.resetToMaxValue();
     nudge(body);
   }
@@ -167,7 +173,26 @@ function quelled(town) {
   }
 }
 
-/** Ein Aufständischer: läuft auf den Herrn, seine Mitregenten und seine Soldaten los. */
+/** Tempo wie in Java (Blöcke je Tick): 1,15-mal so schnell wie sonst auf einen Gegner los, 0,95-mal zum Banner. So weit sieht er seine Gegner, so hart schlägt er zu, und
+ *  mit so viel Leben gibt er auf. */
+const CHASE = 0.26, MARCH = 0.18, SIGHT = 48, BLOW = 3, YIELD = 6;
+/** Wen er angreift: den Herrn, seine Mitregenten und die Soldaten beider – den Nächsten, den er sieht. */
+function oppressor({ entity, town }) {
+  const at = entity.location, { dimension } = entity, lords = rulersOnline(town).filter(p => p.dimension.id === dimension.id && !outOfPlay(p));
+  const men = allNear(dimension, at, SIGHT, ({ kind, side }) => kind.soldier && !!side.lord && rules(town, side.lord)).map(({ e }) => e);
+  return [...lords, ...men].map(e => ({ e, far: dist(e.location, at) })).filter(({ far }) => far < SIGHT).sort((a, b) => a.far - b.far).slice(0, 4).find(({ e }) => sees(entity, e))?.e;
+}
+/** Wo sie sich zusammenrotten: drei bis sechs Blöcke vor dem Stadtbanner, auf der Seite, von der er kommt. */
+function square({ entity, town }) {
+  const banner = P(town.banner), at = entity.location, dx = at.x - banner.x - 0.5, dz = at.z - banner.z - 0.5, close = dx * dx + dz * dz < 1;
+  for (let i = 0; i < 4; i++) {
+    const a = close ? Math.random() * 2 * Math.PI : Math.atan2(dz, dx) + (Math.random() - 0.5) * 0.8, r = 3 + Math.random() * 3;
+    const spot = standNear(entity.dimension, { x: banner.x + 0.5 + Math.cos(a) * r, y: banner.y, z: banner.z + 0.5 + Math.sin(a) * r }, { to: 1, up: 3, down: 3 });
+    if (spot) return spot;
+  }
+  return standNear(entity.dimension, banner, { from: 1, to: 5, up: 3, down: 3 });
+}
+/** Ein Aufständischer: läuft auf den Herrn, seine Mitregenten und seine Soldaten los. Sieht er keinen, rottet er sich mit den anderen am Banner zusammen und murrt. */
 uprising.task = function* (body) {
   const { entity, town, me } = body;
   if (me.rebel === 2) {
@@ -178,23 +203,38 @@ uprising.task = function* (body) {
   }
   hold(body, JOBS[me.job].tool ?? "minecraft:torch");
   pose(entity, "rebel", true);
-  let next = 0;
+  let foe, spot, look = 0, unseen = 0, next = 0, shout = system.currentTick + 20 + Math.random() * 60;
   try {
     while (true) {
-      const foe = rulersOnline(town).filter(p => p.dimension.id === entity.dimension.id && !["Creative", "Spectator"].includes(p.getGameMode()) && dist(p.location, entity.location) < 24)
-        .sort((a, b) => dist(a.location, entity.location) - dist(b.location, entity.location))[0];
+      const now = system.currentTick;
+      if (foe && (!foe.isValid || !alive(foe) || outOfPlay(foe) || foe.dimension.id !== entity.dimension.id || dist(foe.location, entity.location) > SIGHT)) foe = undefined;
+      if (now >= look) {
+        look = now + 20;
+        if (!foe) foe = oppressor(body);
+        else if ((unseen = sees(entity, foe) ? 0 : unseen + 1) > 3) foe = undefined;
+        if (foe) spot = undefined;
+        else unseen = 0;
+      }
       if (!foe) {
-        yield 20;
+        spot ??= square(body);
+        const way = spot && walkTo(entity, spot, { speed: MARCH, reach: 1.5 });
+        if (way === "lost") spot = undefined;                // da kommt er nicht hin: ein anderer Platz
+        else if (way === "there") face(entity, entity.dimension.getPlayers({ location: entity.location, maxDistance: 16, closest: 1 })[0]?.location ?? P(town.banner));
+        if (now >= shout) {
+          shout = now + 50 + Math.random() * 90;
+          say(body, "no", 0.9);
+        }
+        yield 10;
         continue;
       }
-      if (dist(foe.location, entity.location) > 1.9) walkTo(entity, foe.location, { speed: HURRY, reach: 1.4, jump: false });
+      if (dist(foe.location, entity.location) > 1.9) walkTo(entity, foe.location, { speed: CHASE, reach: 1.4, jump: false });
       else {
         stopWalk(entity);
         face(entity, foe.location);
-        if (system.currentTick >= next) {
-          next = system.currentTick + 22;
+        if (now >= next) {
+          next = now + 20;
           entity.playAnimation("animation.kaw.people.work", { controller: "kaw_people" });
-          foe.applyDamage(4, { cause: "entityAttack", damagingEntity: entity });
+          foe.applyDamage(BLOW, { cause: "entityAttack", damagingEntity: entity });
           if (!JOBS[me.job].tool && Math.random() < 0.25) foe.setOnFire(2, true);
         }
       }
@@ -215,7 +255,7 @@ onDamage("Aufständische", 280, hit => {
     if (ours) hit.cancel = true;
     return;
   }
-  if (hit.health - hit.amount > 4) return;
+  if (hit.health - hit.amount > YIELD) return;
   hit.cancel = true;
   me.rebel = 2;
   system.run(() => surrender(body, by));
@@ -224,7 +264,8 @@ onDamage("Aufständische", 280, hit => {
 function surrender(body, by) {
   const { town, me, entity } = body, { rule } = town;
   if (!entity.isValid) return;
-  entity.getComponent("minecraft:health")?.setCurrentValue(4);
+  entity.getComponent("minecraft:health")?.setCurrentValue(YIELD);
+  reside(entity.id);                                       // (wer aufgab, steht wieder unter dem Schutz seines Herrn)
   quit(body);
   nudge(body);
   say(body, "no", 1);

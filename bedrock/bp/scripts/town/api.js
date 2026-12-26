@@ -22,7 +22,7 @@ import { answer } from "../core/bus.js";
 import { spare } from "../world/oldworld.js";
 import { crown } from "./coronation.js";
 import { points } from "./reputation.js";
-import { beds, capacity, contains, dimensionOf, ownTown, person, ruled, tier, town as townById, towns } from "./state.js";
+import { beds, capacity, contains, dimensionOf, ownTown, person, ruled, rules, tier, town as townById, towns } from "./state.js";
 import { HAMLET } from "./types.js";
 answer("town", ({ player }) => {
   const town = ruled(player.id)[0];
@@ -47,8 +47,13 @@ answer("meter", ({ player, id }) => {
 });
 answer("owner", ({ entity }) => {
   if (entity.typeId !== "kingdomsatwar:citizen") return undefined;
-  const town = townById(entity.getDynamicProperty("kaw:town"));
-  return town && person(town, entity.getDynamicProperty("kaw:citizen")) ? town.owner : undefined;
+  const town = townById(entity.getDynamicProperty("kaw:town")), who = town && person(town, entity.getDynamicProperty("kaw:citizen"));
+  return who && who.rebel !== 1 ? town.owner : undefined;                                // (wer sich erhoben hat, gehört niemandem)
+});
+answer("rebel_against", ({ entity, lord }) => {
+  if (entity.typeId !== "kingdomsatwar:citizen") return false;
+  const town = townById(entity.getDynamicProperty("kaw:town")), who = town?.rule.rebels.length && person(town, entity.getDynamicProperty("kaw:citizen"));
+  return !!who && who.rebel === 1 && rules(town, lord);
 });
 // Gefeiert wird auch hier, rings um das Banner, sobald ein paar Leute da wohnen (events/festival.js). Ohne solche Siedlung: nichts, dann darf ein anderer antworten.
 answer("festival_places", ({ dimension, at, radius }) => {

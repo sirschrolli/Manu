@@ -34,11 +34,11 @@ probe("town_windows", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(JSON.stringify(advice(town)).includes("no_builder"), "Der Rat empfiehlt keinen Baumeister");
   // anheuern über das Fenster am Banner
   const purse = total(me);
-  await tap([`${G}tab.hire`, "profession.kingdomsatwar.builder"]);
+  await tap([`${G}tab.hire`, "profession.kingdomsatwar.builder", `${G}hire"`]);
   equal(town.people.map(p => p.job), ["builder"], "angeheuert");
   equal(purse - total(me), 36, "Lohn des Baumeisters");
   equal(points(me), 5, "Ansehen fürs Anheuern");
-  await tap([`${G}tab.hire`, "profession.kingdomsatwar.farmer"]);
+  await tap([`${G}tab.hire`, "profession.kingdomsatwar.farmer", "kaw.town.back"]);                     // (ohne Feld steht auf seiner Seite kein „Anheuern“)
   equal(town.people.length, 1, "Ein Bauer ohne Feld kam trotzdem");
   await tap([`${G}tab.residents`, "builder", "kaw.town.back"]);
   // Steuern

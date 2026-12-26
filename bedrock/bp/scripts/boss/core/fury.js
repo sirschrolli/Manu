@@ -94,6 +94,7 @@ export class Fury {
       return;
     }
     if (this.current) {
+      if (this.nova > 0) this.nova--;                          // (ihre Pause läuft weiter, während er etwas anderes tut)
       let go = false;
       try {
         go = this[this.current](this.t++);

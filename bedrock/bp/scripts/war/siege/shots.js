@@ -7,6 +7,7 @@ import { particle, sound } from "../../core/fx.js";
 import { guard, report } from "../../core/time.js";
 import { path, slow, strikes, trace } from "./aim.js";
 import { bolt, shatters, stone } from "./impacts.js";
+import { typeOf } from "./types.js";
 
 const SHOT = "kingdomsatwar:siege_projectile", PIERCE = 3, STUCK = 600;
 /** Kennung -> { …schuss, entity, at (Tick), p, v, pierced } */
@@ -92,7 +93,7 @@ world.afterEvents.projectileHitEntity.subscribe(guard("Treffer", event => {
   if (own.type.lobs) return void strike(own, event.location, own.v, target);
   own.pierced.add(target.id);
   const hit = bolt(own, target, own.v);
-  if (hit && own.pierced.size >= PIERCE) {
+  if (hit && (own.pierced.size >= PIERCE || typeOf(target))) {                                  // (in einem Belagerungsgerät bleibt er stecken)
     flying.delete(own.entity.id);
     return void (own.entity.isValid && own.entity.remove());
   }

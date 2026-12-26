@@ -2,7 +2,7 @@
 import { EquipmentSlot, ItemStack } from "@minecraft/server";
 import { FACE } from "../data/windows.js";
 import { target } from "../story/guide.js";
-import { compassOf, compassWith, COMPASS, dial, known, markOf, MAX, nameAt, openCompass, STONE } from "../story/waystones.js";
+import { aimOf, compassOf, compassWith, COMPASS, dial, known, markOf, MAX, nameAt, openCompass, STONE } from "../story/waystones.js";
 import { answers, probe } from "./lib/probe.js";
 
 probe("Wegsteine", async ({ ok, equal, player, dimension, at, wait }) => {
@@ -71,6 +71,7 @@ probe("Wegsteine", async ({ ok, equal, player, dimension, at, wait }) => {
   // (auch Wegweiser, Karten und Expedition setzen dort Punkte: Es zählt nur der des Kompasses)
   const shown = point => !!point?.isValid && anna.locatorBar.hasWaypoint(point), firstMark = markOf(anna);
   ok(shown(firstMark), "ein Punkt auf der Ortungsleiste");
+  ok(aimOf(anna)?.endsWith(`|${second.location.x},${second.location.y},${second.location.z}`), `über diesem Stein leuchtet der Kristall für sie heller (${aimOf(anna)})`);
   second.setType("minecraft:air");
   await wait(50);
   equal([known(compassOf(anna)).list.length, known(compassOf(anna)).goal], [1, -1], "steht nicht mehr: vergessen");

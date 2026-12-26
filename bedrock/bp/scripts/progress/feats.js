@@ -7,6 +7,7 @@ import { owner } from "../core/owner.js";
 import { every, guard, later } from "../core/time.js";
 import { dist, flat } from "../core/vec.js";
 import { mountBelow } from "../core/riding.js";
+import { hasShield } from "../mobs/shield.js";
 import { STORY } from "../data/story.js";
 import { grant } from "./engine.js";
 import { add } from "./store.js";
@@ -108,7 +109,7 @@ on("boss_defeated", ({ boss: victim, players = [], killer }) => {
 // Mit dem Schild abgefangen: Bedrock sagt nicht, wie viel – es zählt der Hieb, der keinen Schaden machte (fünf Punkte)
 const hurtAt = new Map();
 afterDamage("Schild", hit => void (isPlayer(hit.target) && hurtAt.set(hit.target.id, system.currentTick)));
-const shielded = player => player.isSneaking && [EquipmentSlot.Mainhand, EquipmentSlot.Offhand].some(slot => /shield|buckler/.test(player.getComponent("minecraft:equippable").getEquipment(slot)?.typeId ?? ""));
+const shielded = player => player.isSneaking && hasShield(player);
 const blow = player => {
   if (!isPlayer(player) || !shielded(player)) return;
   later(1, () => player.isValid && system.currentTick - (hurtAt.get(player.id) ?? -100) > 2 && add(player, "blocked", 5), "Schild");

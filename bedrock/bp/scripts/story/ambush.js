@@ -1,7 +1,6 @@
-// Orte der Questreihen: der überfallene Wagen am Weg und das Lager der Bande. Sie entstehen erst, wenn jemand in die Nähe kommt – vorher ist
-// das Land dort nicht geladen (wie `AmbushSite` und die Lager der Banden in Java).
+// Der überfallene Wagen am Weg einer Questreihe (`AmbushSite` in Java) – und das Werkzeug, mit dem auch die Lager der Banden (war/bounty/hideout.js) ihren Platz finden:
+// Sie entstehen erst, wenn jemand in die Nähe kommt, vorher ist das Land dort nicht geladen.
 import { BlockPermutation, BlockVolume, ItemStack } from "@minecraft/server";
-import { rand } from "../core/vec.js";
 import { groundAt, isFirm, isNatural } from "../world/ground.js";
 
 const block = (id, states) => BlockPermutation.resolve(id, states);
@@ -177,46 +176,4 @@ export function buildWagon(dimension, x, z) {
   chest?.setItem(14, new ItemStack("minecraft:paper", 1));
   chest?.setItem(22, new ItemStack("minecraft:wheat", 4));
   return center;
-}
-
-/** Der Hauptmann der Bande vor seinem Feuer. */
-export function chief(dimension, center, name) {
-  const captain = dimension.spawnEntity("kingdomsatwar:bandit_captain", { x: center.x + 0.5, y: center.y, z: center.z - 1.5 });
-  captain.nameTag = name;
-  captain.addTag("kaw_quest_gang");
-  return captain;
-}
-
-/** Das Lager der Bande: Feuer, zwei Zelte aus Stoff, Kisten – und die Bande selbst: der Hauptmann und `crew` seiner Leute. Gibt { center, captain } zurück. */
-export const CREW = [["bandit_archer", -2, -2], ["bandit", 2, 1], ["bandit", -2, 1], ["bandit", 1, -3]];
-export function buildCamp(dimension, x, z, name, crew = CREW.length) {
-  const center = clearing(dimension, x, z, 6, 40, true);
-  if (!center) return undefined;
-  level(dimension, center, 7);
-  const set = (dx, dy, dz, permutation) => dimension.setBlockPermutation({ x: center.x + dx, y: center.y + dy, z: center.z + dz }, permutation);
-  set(0, 0, 0, block("minecraft:campfire", { "minecraft:cardinal_direction": NORTH, extinguished: false }));
-  // zwei Zelte: Wolltuch über einem First aus Zaunpfählen
-  for (const side of [-1, 1]) {
-    const color = side < 0 ? "red" : "brown";
-    for (let dz = -1; dz <= 1; dz++) {
-      set(side * 4, 2, dz, block(`minecraft:${color}_wool`));
-      set(side * 4 - 1, 1, dz, block(`minecraft:${color}_wool`));
-      set(side * 4 + 1, 1, dz, block(`minecraft:${color}_wool`));
-      set(side * 4 - 2, 0, dz, block(`minecraft:${color}_wool`));
-      set(side * 4 + 2, 0, dz, block(`minecraft:${color}_wool`));
-    }
-    set(side * 4, 0, 1, block("minecraft:hay_block"));
-    set(side * 4, 0, 0, block(`minecraft:${side < 0 ? "gray" : "green"}_carpet`));
-  }
-  for (const [dx, dz] of [[2, -3], [3, -4], [-3, 4]]) set(dx, 0, dz, block("minecraft:barrel", { facing_direction: 1 }));
-  set(2, 1, -3, block("minecraft:lantern", { hanging: false }));
-  set(-1, 0, 3, block("minecraft:spruce_log", { pillar_axis: "x" }));
-  set(0, 0, 3, block("minecraft:spruce_log", { pillar_axis: "x" }));
-  const spot = (dx, dz) => ({ x: center.x + dx + 0.5, y: center.y, z: center.z + dz + 0.5 });
-  const captain = chief(dimension, center, name);
-  for (const [id, dx, dz] of CREW.slice(0, crew)) {
-    const helper = dimension.spawnEntity(`kingdomsatwar:${id}`, spot(dx + rand(-0.3, 0.3), dz));
-    helper.addTag("kaw_quest_gang");
-  }
-  return { center, captain };
 }

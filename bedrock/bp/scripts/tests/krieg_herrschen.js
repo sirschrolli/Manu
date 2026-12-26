@@ -19,6 +19,9 @@ import { march, raids } from "../war/realm/raids.js";
 import { realmAt, realmsAround } from "../war/realm/realms.js";
 import { levy, levyWait, openLevy, openSpies, spyReturns, targets } from "../war/realm/reign.js";
 import { warriorsOf } from "../war/realm/warriors.js";
+import { afterDamage } from "../core/damage.js";
+import { rise } from "../town/reign.js";
+import { citizensOf, spawnCitizen } from "../town/citizens.js";
 
 const say = (...x) => console.warn(`[KAW] Herrschen: ${x.map(v => (typeof v === "string" ? v : JSON.stringify(v, (k, n) => (typeof n === "number" ? Math.round(n * 100) / 100 : n)))).join(" ")}`);
 const feats = [];
@@ -137,3 +140,43 @@ probe("Herrschen: Heerhaufen vor der Siedlung", async ({ ok, equal, player, dime
   endTown(town);
   field("air");
 }, { seconds: 140 });
+
+probe("Herrschen: Aufstand", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player({ mode: "Creative", at: { x: at.x + 12.5, y: at.y, z: at.z + 12.5 } }), town = newTown(me, dimension, { x: at.x, y: at.y, z: at.z }, "Unruhig");
+  for (const job of ["farmer", "farmer", "lumberjack", "miner", "innkeeper"]) spawnCitizen(town, job);
+  await wait(20);
+  const folk = citizensOf(town), far = b => Math.hypot(b.entity.location.x - at.x, b.entity.location.z - at.z), blows = [];
+  equal(folk.length, 5, "fünf Bürger");
+  folk.forEach((b, i) => b.entity.teleport({ x: at.x - 12.5 + i, y: at.y, z: at.z - 11.5 }));
+  // ohne Gegner (ihr Herr ist im Kreativmodus): Sie rotten sich am Banner zusammen
+  ok(rise(town, 4), "kein Aufstand");
+  const rebels = folk.filter(b => b.me.rebel);
+  await wait(200);
+  ok(rebels.every(b => far(b) < 8), `nicht am Banner: ${rebels.map(b => far(b).toFixed(1))}`);
+  // das Heer ihres Herrn stellt sich ihnen, von selbst
+  afterDamage("Probe: Aufstand", hit => rebels.some(b => b.entity.id === hit.attacker?.id) && blows.push(`${hit.target.typeId.slice(10)} ${hit.amount.toFixed(1)}`));
+  const men = ["swordsman", "knight", "spearman"].map((type, i) => raise(me, type, dimension, { x: at.x + 7 + i, y: at.y, z: at.z + 7 }));
+  let met = false;
+  for (let i = 0; i < 60 && town.rule.rebels.length; i++) {
+    met ||= men.some(f => rebels.some(b => b.entity.id === f.target?.id));
+    await wait(10);
+  }
+  ok(met, "Das Heer sieht nur zu");
+  say("Aufstand", { übrig: town.rule.rebels.length, Hiebe: blows.slice(0, 8), Leben: men.map(f => f.entity.isValid) });
+  equal([town.rule.rebels.length, town.people.length, town.rule.mood >= 40], [0, 5, true], "niedergeschlagen, und niemand ist gefallen");
+  ok(blows.some(text => /knight|swordsman|spearman/.test(text)), "sie greifen auch die Soldaten an");
+  await wait(20);
+  ok(citizensOf(town).every(b => !b.me.rebel && b.entity.getComponent("minecraft:health").currentValue === 20), "danach ist jeder wieder bei Kräften");
+  ok(men.every(f => !rebels.some(b => b.entity.id === f.target?.id)), "und das Heer lässt von ihnen ab");
+  clearMen(me);
+  // der Herr selbst: drei Schaden je Hieb, die Schwierigkeit rechnet das Spiel dazu
+  me.setGameMode("Survival");
+  me.teleport({ x: at.x + 4.5, y: at.y, z: at.z + 0.5 });
+  blows.length = 0;
+  ok(rise(town, 2), "kein zweiter Aufstand");
+  for (const b of citizensOf(town).filter(one => one.me.rebel)) rebels.push(b);
+  await wait(100);
+  ok(blows.some(text => text.startsWith("player")), `Sie lassen ihren Herrn in Ruhe: ${blows}`);
+  say("gegen den Herrn", blows.slice(0, 5));
+  endTown(town);
+}, { seconds: 90 });

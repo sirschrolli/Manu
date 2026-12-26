@@ -3,7 +3,7 @@
 //
 //   me = { n, o (Herr), t (Art), name, f (Gesicht), r (Rang), x (Erfahrung), m (Befehl), p (Posten [x, y, z]), d (Welt), at (zuletzt gesehen),
 //          e (Kennung des Wesens), h (Anteil Leben 0…1), ra (Rationen), fed (Tag der letzten Mahlzeit), hu (hungert), ca (auf Schlachtzug),
-//          w, s (Waffe und Schild vom Spieler: { id, name, ench, dmg }), st (Kennung des Rosses), sw (bekommt ein Ross), lv (Heerbann bis), hm (warm gegessen am),
+//          w, s (Waffe und Schild vom Spieler: { id, name, ench, all – das ganze Stück, gear.js }), st (Kennung des Rosses), sw (bekommt ein Ross), lv (Heerbann bis), hm (warm gegessen am),
 //          lent: { o: der eigentliche Herr, until } }
 import { world } from "@minecraft/server";
 import { answer } from "../../core/bus.js";

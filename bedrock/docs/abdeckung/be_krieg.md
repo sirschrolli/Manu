@@ -1,6 +1,6 @@
 | Kapitel | Stand | was anders ist als in Java |
 |---|---|---|
-| Neu in 3.7.7: Verkleidung | fertig | Es zählt nur die Farbe von Wappenrock und Umhang, nicht das Muster (eigene Kleidung kennt in Bedrock nur eine Farbe). Das Misstrauen steht als Zeile über der Schnellleiste. |
+| Neu in 3.7.7: Verkleidung | fertig | Wie in Java täuscht nur, was am Schneidertisch nach dem Banner des Reichs gefärbt ist. Vom Banner zählt die Grundfarbe, nicht das Muster (das sieht ein Script einem Banner nicht an, und auf Kleidung zeigt Bedrock keins). Das Misstrauen steht als Zeile über der Schnellleiste. |
 | Neu in 3.2.4: Kerker und Lösegeld | fertig | Gefangene gehen an einer Leine statt an einer Eisenkette mit Halseisen; das Kerkerbuch ist eine Liste mit den Bildern der Gefangenen. |
 | Neu in 3.2.0: Burgmodule | fertig | Gehört zur Siedlung: der Burgplan aus dem Fenster „Bauen“, die Bausteine rasten um das Banner ein. |
 | Neu in 3.1.3: Piraten | fertig | Die Namen der Kapitäne stehen nur auf Deutsch über dem Kopf (Bedrock übersetzt Namensschilder nicht). |

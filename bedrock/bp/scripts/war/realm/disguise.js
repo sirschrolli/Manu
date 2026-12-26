@@ -1,13 +1,15 @@
-// Verkleidung: Wer Waffenrock oder Umhang in der Farbe eines Reichs trägt, den halten seine Wachen für einen der Ihren – bis sie misstrauisch werden: Je näher
+// Verkleidung: Wer Waffenrock oder Umhang nach dem Banner eines Reichs trägt, den halten seine Wachen für einen der Ihren – bis sie misstrauisch werden: Je näher
 // und je höher ihr Rang, desto genauer sehen sie hin; wer rennt, fällt auf. Wer zuschlägt, ist sofort enttarnt, und einen Tag lang kennt man ihn auch in
-// diesen Farben. (Das Wappen selbst kann Bedrock auf Kleidung nicht zeigen, darum zählt hier nur die Farbe.)
+// diesen Farben. (In Java muss es das genaue Wappen sein. Das kann Bedrock weder auf Kleidung zeigen noch einem Banner ansehen: Hier zählt dessen Grundfarbe –
+// was nur ein Farbstoff gefärbt hat, täuscht niemanden.)
 import { emit } from "../../core/bus.js";
 import { gameTime } from "../../core/clock.js";
 import { sound } from "../../core/fx.js";
 import { playerBook } from "../../core/store.js";
 import { actionbar, join, t } from "../../core/text.js";
-import { wearing } from "../../items/outfit.js";
 import { DYES } from "../../craft/dyes.js";
+import { placesOf, worn } from "../../hero/worn.js";
+import { wearing } from "../../items/outfit.js";
 import { shortName } from "./realms.js";
 
 const SHADE = Object.fromEntries(Object.keys(DYES).map((name, i) => [name, i + 2]));
@@ -15,10 +17,14 @@ export const LIMIT = 12, NEAR = 6, THRONE = 5, BURNT = 24000;
 const burns = playerBook("kaw:unmasked", () => ({}));
 const suspicion = new Map(), told = new Map();
 
-/** Trägt er die Farbe dieses Reichs? */
+/** Trägt er die Farben dieses Reichs: ein Stück, das am Schneidertisch nach dessen Banner gefärbt ist (craft/tailor.js) – und noch so aussieht (im Kessel geht das Wappen
+ *  verloren)? */
 export function wears(player, realm) {
-  const { tabard, cloak } = wearing(player), shade = SHADE[realm.dye];
-  return !!shade && (tabard === shade || cloak === shade);
+  const now = wearing(player), shade = SHADE[realm.dye];
+  return ["tabard", "cloak"].some(kind => now[kind] === shade && placesOf(kind).some(place => {
+    const own = worn(player)[place]?.own;
+    return !!own?.["kaw:arms"] && own["kaw:color"] === realm.dye;
+  }));
 }
 export const burnt = (player, realm, now = gameTime()) => (burns.of(player)[realm.id] ?? 0) > now;
 export const fools = (player, realm) => wears(player, realm) && !burnt(player, realm);

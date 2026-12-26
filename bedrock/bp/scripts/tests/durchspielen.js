@@ -62,7 +62,7 @@ probe("Durchgespielt", async ({ ok, equal, player, dimension, at, wait }) => {
   if (!ok(town, "die Siedlung steht nicht")) return;
   hand(undefined);
   pay(me, 400);
-  answers(me, [`${G}tab.hire`, "profession.kingdomsatwar.builder"]);
+  answers(me, [`${G}tab.hire`, "profession.kingdomsatwar.builder", `${G}hire"`]);
   await act("interactBlock", banner, "South");
   await wait(20);
   equal(town.people.length, 1, "der erste Getreue");

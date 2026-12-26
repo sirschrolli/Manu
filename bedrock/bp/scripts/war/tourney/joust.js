@@ -21,6 +21,7 @@ import { tappable } from "../../core/tap.js";
 import { guard, later, report } from "../../core/time.js";
 import { pick, randInt } from "../../core/vec.js";
 import { actionbar, join, t, title } from "../../core/text.js";
+import { carries } from "../../mobs/shield.js";
 import { arm, gesture, hands } from "../blows.js";
 import { mount, saddleUp } from "../army/steed.js";
 import { couched, mainhand, isSpear, mountOf, speedOf } from "../knight/couch.js";
@@ -372,7 +373,7 @@ function strike(t, own, dimension, entry, player) {
     return;
   }
   let n = Math.random() < 0.08 + 0.17 * skill ? 3 : Math.random() < 0.35 + 0.25 * skill ? 2 : 1;
-  const master = n === 3, shield = /shield$/.test(player.getComponent("minecraft:equippable")?.getEquipment("Offhand")?.typeId ?? "");
+  const master = n === 3, shield = carries(player, "Offhand");
   if (shield && n > 1) n--;
   t.pk = n;
   sound(dimension, "kingdomsatwar:entity.robber_knight.lance_hit", spot, { volume: 1 });

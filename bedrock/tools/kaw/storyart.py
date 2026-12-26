@@ -386,8 +386,12 @@ def crystal(ctx) -> Image.Image:
 
 
 def crystal_particle() -> dict:
+    """`variable.lit` 1: Der Wegstein ist das Ziel des Kompasses, den man gerade hält – der Kristall kreist schneller und leuchtet heller, mit einem Hauch Gold."""
     width, height, frames = CRYSTAL
-    v = "variable."
+    v, lit = "variable.", "variable.lit"
+    # (in einer Runde von dreieinhalb Sekunden dreht er sich um ein ganzes oder um vier ganze Viertel: Der nächste setzt genau dort an)
+    frame = f"math.mod(math.floor({v}particle_age * {round(frames / 3.5, 4)} * (1 + 3 * {lit})), {frames})"
+    pulse = f"(0.5 + 0.5 * math.sin({v}particle_age / 3.5 * 360))"
     return {"format_version": "1.10.0", "particle_effect": {
         "description": {"identifier": f"{MOD}:waystone_crystal", "basic_render_parameters": {"material": "particles_blend", "texture": "textures/kaw/particle/waystone_crystal"}},
         "components": {
@@ -397,9 +401,8 @@ def crystal_particle() -> dict:
             "minecraft:particle_motion_parametric": {"relative_position": [0, "0.045 * math.sin(variable.particle_age / 3.5 * 360)", 0]},
             "minecraft:particle_appearance_billboard": {
                 "size": [f"0.14 * {v}size", f"0.2 * {v}size"], "facing_camera_mode": "rotate_y",
-                "uv": {"texture_width": width * frames, "texture_height": height, "flipbook": {
-                    "base_UV": [0, 0], "size_UV": [width, height], "step_UV": [width, 0], "frames_per_second": round(frames / 3.5, 4), "max_frame": frames, "loop": True}}},
-            "minecraft:particle_appearance_tinting": {"color": ["1", "1", "1", "0.85 + 0.15 * math.sin(variable.particle_age / 3.5 * 720)"]}}}}
+                "uv": {"texture_width": width * frames, "texture_height": height, "uv": [f"{width} * {frame}", 0], "uv_size": [width, height]}},
+            "minecraft:particle_appearance_tinting": {"color": [1, f"1 - 0.015 * {lit}", f"1 - 0.075 * {lit}", f"0.784 + 0.157 * {pulse} * (0.4 + {lit}) + 0.059 * {lit}"]}}}}
 
 
 #: So viele Zeilen bekommt das Banner des Intros unten dazu (anzeigen.py `intro` kennt sein neues Maß)

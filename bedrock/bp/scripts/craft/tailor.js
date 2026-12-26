@@ -17,10 +17,10 @@ import { station } from "./station.js";
 const HOOD = "kingdomsatwar:hood";
 export const GARMENTS = [HOOD, "kingdomsatwar:tabard", "kingdomsatwar:cloak"];
 loreLines("Kleidung", 50, stack => {
-  const color = GARMENTS.includes(stack.typeId) ? stack.getDynamicProperty("kaw:color") : undefined;
+  const color = GARMENTS.includes(stack.typeId) ? stack.getDynamicProperty("kaw:color") : undefined, arms = !!stack.getDynamicProperty("kaw:arms");
   if (!color) return [];
-  // in den Farben eines Reichs halten einen dessen Krieger für einen der Ihren (war/realm/disguise.js) – die Kapuze zählt nicht
-  return [join("§7", t(stack.getDynamicProperty("kaw:arms") ? "kaw.tailor.arms" : "kaw.tailor.color", colorName(color))), ...(stack.typeId === HOOD ? [] : [join("§7", t("item.kingdomsatwar.garment.disguise"))])];
+  // nach dem Banner eines Reichs gefärbt, halten einen dessen Krieger für einen der Ihren (war/realm/disguise.js) – die Kapuze zählt nicht
+  return [join("§7", t(arms ? "kaw.tailor.arms" : "kaw.tailor.color", colorName(color))), ...(arms && stack.typeId !== HOOD ? [join("§7", t("item.kingdomsatwar.garment.disguise"))] : [])];
 });
 /** Wessen Farbe das ist: die Reiche ringsum und die vier großen – so weiß man, womit man sich verkleidet. */
 function realmsOf(block) {

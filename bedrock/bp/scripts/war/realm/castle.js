@@ -13,12 +13,13 @@ import { playerBook, write } from "../../core/store.js";
 import { actionbar, join, t, tell, title } from "../../core/text.js";
 import { every, guard, job, later } from "../../core/time.js";
 import { chance, rand, randInt } from "../../core/vec.js";
+import { scatter } from "../../dungeon/loot.js";
 import { unpack } from "../../items/stack.js";
 import { placesNear } from "../../world/places.js";
 import { everyFighter } from "../fighter.js";
 import { MAX_TRIBUTE_DAYS, DAY, garrisonOf } from "./diplomacy.js";
 import { ensureEnvoy, envoysOf } from "./envoy.js";
-import { colored, realmOf, reinforcementFactor, ruler, shortName, traits, tributeScale } from "./realms.js";
+import { colored, has, realmOf, reinforcementFactor, ruler, shortName, traits, tributeScale } from "./realms.js";
 import { castleOf, deaths, muster, vanish, warriorsOf } from "./warriors.js";
 import { conquer, conqueror, entry, isConquered, isLordless, losses, peek, sabotaged, save } from "./state.js";
 
@@ -52,11 +53,42 @@ const hasPost = (place, realm, p) => postsOf(place, realm).some(post => same(pos
 /** Eine Burg steht: Das Reich merkt sie sich. */
 on("place_built", ({ place }) => {
   if (place.kind !== "realm_castle" || !place.entry.r) return;
-  const e = entry(place.entry.r);
+  const e = entry(place.entry.r), realm = realmOfCastle(place);
   e.castle = place.id;
   e.relief ??= gameTime();
   save();
+  if (realm && wrongStores(place, realm).length) {
+    place.data.stores = 1;
+    place.save();
+    restock(place, realm);
+  }
 });
+
+/** In den Lagern eines hungrigen Reichs liegt wenig. Die Baupläne wissen das nicht: Alle kleinen Reiche teilen sich sechzehn, und in der Truhe der Vorratskammer liegt,
+ *  was zu dem Reich gehört, für das ein Plan gezeichnet wurde. [[x, y, z, karg?], …] */
+const wrongStores = (place, realm) => (place.info.stores ?? []).filter(chest => !!chest[3] !== has(realm, "hungry"));
+/** Füllt sie neu, gleich nach dem Bau oder sobald die Kammer geladen ist – nur in Burgen, die eben erst entstanden sind: In den anderen war vielleicht schon jemand. */
+export function restock(place, realm) {
+  if (!place.data.stores) return;
+  const { dimension } = place, manager = world.getLootTableManager(), table = manager.getLootTable(`chests/realm/${has(realm, "hungry") ? "meagre_stores" : "stores"}`);
+  const chests = wrongStores(place, realm).map(chest => dimension.getBlock(place.at(chest)));
+  if (chests.some(block => !block)) return;
+  for (const block of chests) {
+    if (block.typeId !== "minecraft:chest") continue;
+    // (was das Spiel hineinlegen will, weiß die Truhe selbst: Nur eine frisch gesetzte vergisst es. Beim Abbau würfelt es seine Beute noch und lässt sie fallen –
+    // gemessen –, die räumen wir weg)
+    const { permutation } = block, center = block.center();
+    block.getComponent("minecraft:inventory").container.clearAll();
+    block.setType("minecraft:air");
+    block.setPermutation(permutation);
+    scatter(block.getComponent("minecraft:inventory").container, (table && manager.generateLootFromTable(table)) ?? []);
+    later(1, () => {
+      for (const drop of dimension.getEntities({ type: "minecraft:item", location: center, maxDistance: 3 })) drop.remove();
+    }, "Vorratskammer");
+  }
+  delete place.data.stores;
+  place.save();
+}
 /** Die Burg eines Reichs, wenn sie schon steht. */
 export const castlePlace = realm => {
   const found = peek(realm.id)?.castle && castleOf(peek(realm.id).castle);
@@ -127,6 +159,7 @@ every(100, () => {
       e.castle = place.id;
       save();
     }
+    restock(place, realm);
     relieve(place, realm);
     payTribute(place, realm);
     ensureEnvoy(place, realm);
@@ -215,7 +248,6 @@ function take(player, place, realm) {
   for (const other of world.getAllPlayers()) tell(other, "§6", t("realm.kingdomsatwar.conquer.announce", player.name, shortName(realm)));
   tell(player, "§6", t("kaw.war.trophy", shortName(realm)));
   tell(player, "§e", t("realm.kingdomsatwar.conquer.tribute"));
-  emit("hero_xp", { player, amount: 500, reason: "conquest" });
   emit("castle_taken", { player, realm: realm.id, castle: place.id });
   emit("moment", { player, id: "castle_taken" });
   return true;

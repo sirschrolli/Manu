@@ -8,6 +8,7 @@ import { wallAt } from "../core/ray.js";
 import { every, guard, later } from "../core/time.js";
 import { dist, dot, flat, norm, sub } from "../core/vec.js";
 import { mountBelow } from "../core/riding.js";
+import { carries } from "../mobs/shield.js";
 import { catalogue, waiting } from "./catalogue.js";
 import { begin, counted, gauge, gaugeAll, give, grant, happened, survey } from "./engine.js";
 import { muster } from "./links.js";
@@ -97,6 +98,9 @@ export function place(player) {
   }
 }
 
+/** Eine Waffe ist, was Java dafür hält: Klingen, Äxte, Speere, der Streitkolben und jedes Werkzeug. */
+const ARMS = ["minecraft:is_tool", "minecraft:is_sword", "minecraft:is_axe", "minecraft:is_spear", "minecraft:is_trident"];
+const armed = stack => !!stack && (stack.typeId === "minecraft:mace" || ARMS.some(tag => stack.hasTag(tag)));
 /** Was der Spieler am Leib trägt: ganze Rüstungssätze und die volle Ausrüstung. */
 export function dress(player) {
   const gear = player.getComponent("minecraft:equippable");
@@ -106,7 +110,7 @@ export function dress(player) {
   if (!all.size) return;
   for (const entry of catalogue().wears) if (!has(player, entry) && entry.list.every(id => all.has(id))) give(player, entry);
   for (const id of jewels) happened(player, "h", id);
-  if (worn.slice(0, 4).every(Boolean) && jewels.length >= 4 && worn[4]?.includes("shield") && gear.getEquipment(EquipmentSlot.Mainhand)?.hasTag("minecraft:is_sword")) grant(player, "armoury/full_kit", { amount: 0 });
+  if (worn.slice(0, 4).every(Boolean) && jewels.length >= 4 && carries(player, "Offhand") && armed(gear.getEquipment(EquipmentSlot.Mainhand))) grant(player, "armoury/full_kit", { amount: 0 });
 }
 
 const owns = (player, stack) => {

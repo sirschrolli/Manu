@@ -18,7 +18,8 @@ import { stat } from "../core/stats.js";
 import { ask, on } from "../core/bus.js";
 import { armorOf } from "../core/attributes.js";
 import { total } from "../core/coins.js";
-import { wear } from "../items/outfit.js";
+import { BANNERS } from "../craft/dyes.js";
+import { equip, placesOf, unequip } from "../hero/worn.js";
 import { wears } from "../war/realm/disguise.js";
 import { greatRealms } from "../war/realm/realms.js";
 
@@ -213,10 +214,21 @@ probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
   answers(me, ["tabard", `color.${realm.dye}`]);
   await tap(table, FREE);
   await wait(4);
-  const tabard = bag.getItem(0);
-  wear(me, "tabard", tabard);
-  equal([wears(me, realm), lore(tabard).includes("garment.disguise")], [true, true], `Wappenrock in den Farben von ${realm.id}`);
-  wear(me, "tabard");
+  // bloß gefärbt täuscht er niemanden, nach dem Banner des Reichs schon
+  const dyed = lore(bag.getItem(0)), [rack] = placesOf("tabard");
+  equip(me, 0);
+  equal([wears(me, realm), dyed.includes("garment.disguise")], [false, false], `Wappenrock in der Farbe von ${realm.id}`);
+  unequip(me, rack);
+  await wait(2);
+  me.runCommand(`give @s banner 1 ${BANNERS.indexOf(realm.dye)}`);
+  await wait(3);
+  answers(me, ["tabard", `color.${realm.dye}`]);
+  await tap(table, FREE);
+  await wait(4);
+  const at0 = Array.from({ length: bag.size }, (_, i) => i).find(i => bag.getItem(i)?.typeId === "kingdomsatwar:tabard"), tabard = bag.getItem(at0);
+  equip(me, at0);
+  equal([wears(me, realm), lore(tabard).includes("garment.disguise")], [true, true], `Wappenrock nach dem Banner von ${realm.id}`);
+  unequip(me, rack);
   bag.clearAll();
 
   // Glas

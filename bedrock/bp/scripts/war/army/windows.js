@@ -139,7 +139,7 @@ touch(SOLDIERS, ({ entity, player, item, sneaking }) => {
     consume(player);
     return salute(f);
   }
-  const slot = id && handFor(me.t, id);
+  const slot = id && handFor(me.t, item);
   if (slot) return equip(player, f, item, slot);
   return openSoldier(player, f);
 });
