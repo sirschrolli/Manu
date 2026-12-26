@@ -850,6 +850,47 @@ def blossom(sample: Sample) -> None:
 _FULL = re.compile(r"^(?!minecraft:(?:cave_|void_)?air)[a-z_]+:[a-z_0-9]+$")
 
 
+#: Was an einer Spielart schwer wiegt: steht als Text in der Tabelle und wird erst ausgepackt, wenn es jemand braucht (bp/scripts/core/packed.js)
+HEAVY = ("parts", "rows", "tiles", "corners", "people", "marks", "books", "posts", "signs")
+
+
+def footprint(part):
+    """Rechteck, das ein Bauteil am Boden bedeckt: [x0, z0, x1, z1] – genau wie `footprint` in world/ground.js (die Probe „grundlast“ vergleicht beide)."""
+    rows, box = part.get("rows"), part.get("box")
+    if not rows:
+        return [box[0], box[2], box[3], box[5]] if box else [0, 0, 0, 0]
+    spans = [(a, b) for a, b in zip(rows[1::2], rows[2::2]) if a <= b]
+    return [min(a for a, _ in spans), rows[0], max(b for _, b in spans), rows[0] + (len(rows) - 1) // 2 - 1]
+
+
+def packed(sites):
+    """Das Verzeichnis der Bauwerke als Script. Als Objekte belegte es neun Megabyte im Speicher des Servers, als Text eines."""
+    plain = lambda value: json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    out = {}
+    for kind, site in sites.items():
+        variants = []
+        for spec in site["variants"]:
+            light = {k: v for k, v in spec.items() if k not in HEAVY}
+            marks = [footprint(part) for part in spec.get("parts", [spec])]
+            light["span"] = [min(m[0] for m in marks), min(m[1] for m in marks), max(m[2] for m in marks), max(m[3] for m in marks)]
+            if "parts" in spec:
+                boxes = [part["box"] for part in spec["parts"]]
+                light["whole"] = [min(b[i] for b in boxes) for i in range(3)] + [max(b[i] for b in boxes) for i in range(3, 6)]
+                light["levels"] = [b[i] for b in boxes for i in (1, 4)]          # je Bauteil: von welcher bis zu welcher Höhe (places.js: `box`)
+            variants.append([light, plain({k: v for k, v in spec.items() if k in HEAVY})])
+        out[kind] = {**site, "variants": variants}
+    return ("// Umgewandelt aus der Java-Mod (tools/kaw/structures.py) – nicht von Hand ändern. Je Spielart: was offen daliegt, und das Schwere als Text.\n"
+            f'import {{ designs }} from "../../core/packed.js";\nexport const SITES = designs({plain(out)});\n')
+
+
+def read_sites(text):
+    """Liest dieses Script wieder als gewöhnliche Tabelle (für Werkzeuge; auch in der früheren Form)."""
+    sites = json.loads(text[text.index("{", text.index("export const SITES")):text.rindex("}") + 1])
+    for site in sites.values():
+        site["variants"] = [{**v[0], **json.loads(v[1])} if isinstance(v, list) else v for v in site["variants"]]
+    return sites
+
+
 def run(ctx) -> None:
     source = Source()
     if not source.files:
@@ -901,7 +942,5 @@ def run(ctx) -> None:
     puzzle.write(ctx, Both(source, grown), Mason, sites, origins, rules, translate)
     if hall:        # die Insel hinter den alten Spiegeln: hat kein Los, worlds/mirror.js setzt sie
         sites["mirror_hall"] = {"world": "mirror", "ground": "air", "variants": [hall]}
-    text = json.dumps(sites, ensure_ascii=False, separators=(",", ":"))
-    ctx.write("bp", "scripts/world/generated/sites.js", "// Umgewandelt aus der Java-Mod (tools/kaw/structures.py) – nicht von Hand ändern.\n"
-              f"export const SITES = {text};\n")
+    ctx.write("bp", "scripts/world/generated/sites.js", packed(sites))
     ctx.report(f"{len(sites)} Arten, {sum(len(s['variants']) for s in sites.values())} Spielarten, {builder.files} Kacheln, {builder.bytes / 1e6:.1f} MB")

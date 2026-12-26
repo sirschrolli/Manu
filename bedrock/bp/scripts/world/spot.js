@@ -14,8 +14,9 @@ const DEPTH = { coral_palace: [20, 60], sunken_temple: [17, 60], sea_dragon: [7,
 /** Nur ganz ebenes Land: hier zählt jede Stufe */
 const FLAT = { labyrinth: 8, realm_castle: 11, sea_dragon: 7, tide_shrine: 3 };
 
-/** Rechteck, das eine Spielart am Boden bedeckt. */
+/** Rechteck, das eine Spielart am Boden bedeckt. (`span` und `whole` stehen schon in der Tabelle: Dafür müssen nicht alle ihre Bauteile ausgepackt werden, core/packed.js.) */
 export function span(spec) {
+  if (spec.span) return spec.span;
   if (!spec.parts) return footprint(spec.rows, spec.box);
   const boxes = spec.parts.map(p => footprint(p.rows, p.box));
   return [Math.min(...boxes.map(b => b[0])), Math.min(...boxes.map(b => b[1])), Math.max(...boxes.map(b => b[2])), Math.max(...boxes.map(b => b[3]))];
@@ -25,7 +26,7 @@ export function span(spec) {
 export function reach(kind, list) {
   let r = 0;
   for (const spec of list ? list.map(i => SITES[kind].variants[i]) : SITES[kind].variants) {
-    for (const b of spec.parts ? spec.parts.map(p => p.box) : [spec.box]) r = Math.max(r, -b[0], -b[2], b[3], b[5]);
+    for (const b of spec.whole ? [spec.whole] : spec.parts ? spec.parts.map(p => p.box) : [spec.box]) r = Math.max(r, -b[0], -b[2], b[3], b[5]);
   }
   return r;
 }

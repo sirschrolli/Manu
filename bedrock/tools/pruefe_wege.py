@@ -22,6 +22,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kaw_scripts import Scripts  # noqa: E402
+from kaw.structures import read_sites  # noqa: E402
 from pruefe_rezepte import MOD, NEVER, Pack, js_const, load  # noqa: E402
 
 ELEMENTS = ("fire", "ice", "lightning", "nature", "earth", "water")
@@ -141,7 +142,10 @@ class Ways(Pack):
 
     def world_plan(self):
         rules = js_const(self.bp / "scripts/world/generated/rules.js", "RULES")
-        sites = js_const(self.bp / "scripts/world/generated/sites.js", "SITES")
+        sites = read_sites((self.bp / "scripts/world/generated/sites.js").read_text(encoding="utf-8"))
+        # (Truhen in den Loren und Booten der Bauwerke: In der Tabelle stehen die Bewohner als Text, den `Scripts` nicht liest)
+        for table in sorted(set(re.findall(r'"loot": "([\w/.-]+)"', json.dumps(sites)))):
+            self.add("@tabelle/" + table, [], "Fahrzeug in einem Bauwerk")
         planned = {name for w in rules["worlds"].values() for _, names in w["biomes"].values() for name in names if isinstance(name, str)} | set(rules["alone"])
         for w in rules["worlds"].values():
             for part in ("deep", "shore"):

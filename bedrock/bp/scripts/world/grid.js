@@ -85,7 +85,9 @@ function draws(layer, x, z) {
 }
 /** Der ganze Kasten einer Spielart: [x0, y0, z0, x1, y1, z1] */
 function boxOf(kind, variant) {
-  const spec = SITES[kind].variants[variant], parts = spec.parts ?? [spec];
+  const spec = SITES[kind].variants[variant], whole = spec.box ?? spec.whole;
+  if (whole) return whole;
+  const parts = spec.parts ?? [spec];
   return [0, 1, 2, 3, 4, 5].map(i => Math[i < 3 ? "min" : "max"](...parts.map(p => p.box[i])));
 }
 /** In welcher Höhe der Generator etwas Tiefes ansetzt: Das würfelt er zuerst; an der Oberfläche zählt das Land. */

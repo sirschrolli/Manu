@@ -101,7 +101,7 @@ def from_pack(ctx, target: Path, names):
             back.setdefault((block.key, block.water), java)
             back.setdefault((block.key, not block.water), java)
     text = (target / "bp/scripts/world/generated/sites.js").read_text(encoding="utf-8")
-    sites = json.loads(text[text.index("{"):text.rindex("}") + 1])
+    sites = structures.read_sites(text)
     for name in names:
         for kind, site in sites.items():
             for variant in site["variants"]:

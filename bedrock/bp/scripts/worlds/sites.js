@@ -26,7 +26,7 @@ const HEIGHTS = { void_throne: [140], world_eater_hoard: [140], clock_tower: [10
 const PITS = { kraken_maw: [37, 44] };
 const cellOf = v => Math.floor(v / CELL);
 const smooth = t => t * t * (3 - 2 * t);
-const box = spec => spec.box ?? [0, 1, 2].map(i => Math.min(...spec.parts.map(p => p.box[i]))).concat([3, 4, 5].map(i => Math.max(...spec.parts.map(p => p.box[i]))));
+const box = spec => spec.box ?? spec.whole ?? [0, 1, 2].map(i => Math.min(...spec.parts.map(p => p.box[i]))).concat([3, 4, 5].map(i => Math.max(...spec.parts.map(p => p.box[i]))));
 
 // ------------------------------------------------------------------------------------------------------------ Würfeln
 /** Rohe Schollen eines Kastens (ohne Bauwerke), als Auskunft über Höhen: `top(x, z, lage)`, `land(x, z)` */

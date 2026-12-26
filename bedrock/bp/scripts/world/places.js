@@ -138,11 +138,16 @@ export class Place {
   }
   /** Der ganze Kasten in Weltkoordinaten: { x0, y0, z0, x1, y1, z1 } */
   get box() {
-    const parts = this.spec.parts ?? [this.spec], lifts = this.entry.h ?? [];
-    const low = i => Math.min(...parts.map((p, n) => p.box[i] + (i === 1 ? raised(lifts[n]) : 0)));
-    const high = i => Math.max(...parts.map((p, n) => p.box[i] + (i === 4 ? raised(lifts[n]) : 0)));
-    const [ax, az] = spin(low(0), low(2), this.turn), [bx, bz] = spin(high(3), high(5), this.turn);
-    return { x0: this.x + Math.min(ax, bx), y0: this.y + low(1), z0: this.z + Math.min(az, bz), x1: this.x + Math.max(ax, bx), y1: this.y + high(4), z1: this.z + Math.max(az, bz) };
+    // (oft gefragt, darum aus dem, was offen in der Tabelle steht: Die Bauteile eines Dorfes müssen dafür nicht ausgepackt werden)
+    const { spec } = this, lifts = this.entry.h ?? [], levels = spec.levels ?? (spec.parts ?? [spec]).flatMap(p => [p.box[1], p.box[4]]);
+    const [x0, , z0, x1, , z1] = spec.box ?? spec.whole ?? [0, 1, 2, 3, 4, 5].map(i => Math[i < 3 ? "min" : "max"](...spec.parts.map(p => p.box[i])));
+    let low = Infinity, high = -Infinity;
+    for (let n = 0; n < levels.length; n += 2) {
+      low = Math.min(low, levels[n] + raised(lifts[n / 2]));
+      high = Math.max(high, levels[n + 1] + raised(lifts[n / 2]));
+    }
+    const [ax, az] = spin(x0, z0, this.turn), [bx, bz] = spin(x1, z1, this.turn);
+    return { x0: this.x + Math.min(ax, bx), y0: this.y + low, z0: this.z + Math.min(az, bz), x1: this.x + Math.max(ax, bx), y1: this.y + high, z1: this.z + Math.max(az, bz) };
   }
   /** Wo ein Block des Musters in der Welt steht */
   at([a, b, c], lift = 0) {
