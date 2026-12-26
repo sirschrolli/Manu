@@ -15,7 +15,8 @@ const NEAR = 220, RIM = 14, STEP = 4, UNEVEN = 2;
 export const odds = { inn: 0.6 };
 /** In jeder Bauweise steht sie im Kleid ihres Dorfs (dress.js). */
 const STYLES = ["village_timber", "village_nordic", "village_clay", "village_stilt"];
-const SOIL = /^minecraft:(grass_block|dirt|coarse_dirt|podzol|snow|mycelium|moss_block|sand|red_sand|mud)$/;
+/** Bauland: der Boden der Landschaften von Minecraft und unserer eigenen (kein Stein und kein Ton, daraus sind im Lehmdorf die Dächer) */
+const SOIL = /^(minecraft:(grass_block|dirt|coarse_dirt|podzol|snow|mycelium|moss_block|sand|red_sand|mud|gravel)|kingdomsatwar:((cracked_)?red_earth|bone_sand|rust_rock|ash_block|cinder_soil|frozen_soil|peat|rubble|glowing_moss))$/;
 let busy = false;
 
 /** Der gewachsene Boden einer Säule: seine erste freie Lage; undefined: Wasser, ein Weg, etwas Gebautes oder nicht geladen. */
@@ -32,8 +33,8 @@ export function soil(dimension, x, z) {
 }
 const front = (dx, dz) => (Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 1 : 3) : dz > 0 ? 2 : 0);
 
-/** Der beste Bauplatz: eben, nichts im Weg, nah an der Mitte (Generator). */
-function* spotFor(place, d, style) {
+/** Der beste Bauplatz: eben, nichts im Weg, nah an der Mitte (Generator). `rim`: so weit über den Rand des Dorfs hinaus, `uneven`: so viel Stufe darf sein. */
+function* spotFor(place, d, style, rim = RIM, uneven = UNEVEN) {
   const { dimension, box, x: cx, z: cz } = place, heights = new Map(), door = plan("inn", d).door;
   const height = (x, z) => {
     const key = `${x},${z}`;
@@ -41,8 +42,8 @@ function* spotFor(place, d, style) {
     return heights.get(key);
   };
   let best, least = Infinity, looked = 0;
-  for (let x = box.x0 - RIM; x <= box.x1 + RIM; x += STEP) {
-    for (let z = box.z0 - RIM; z <= box.z1 + RIM; z += STEP) {
+  for (let x = box.x0 - rim; x <= box.x1 + rim; x += STEP) {
+    for (let z = box.z0 - rim; z <= box.z1 + rim; z += STEP) {
       const far = Math.hypot(x - cx, z - cz);
       if (far < 12 || far >= least) continue;
       if (++looked % 4 === 0) yield;
@@ -54,7 +55,7 @@ function* spotFor(place, d, style) {
       for (let i = area.x0 - 1; i <= area.x1 + 1 && fits; i += 3) {
         for (let k = area.z0 - 1; k <= area.z1 + 1 && fits; k += 3) {
           const ground = height(i, k);
-          fits = ground !== undefined && Math.abs(ground - y) <= UNEVEN;
+          fits = ground !== undefined && Math.abs(ground - y) <= uneven;
           rough += fits ? Math.abs(ground - y) : 0;
         }
       }
@@ -69,7 +70,8 @@ function* settle(place) {
   const { info, data, dimension } = place, { designs: all, plan: style } = dressOf(place.kind, designs("inn")), d = all[Math.floor(Math.random() * all.length)];
   // (das erste Dorf der Welt verspricht ein Bett für die Nacht: story/first.js)
   const wanted = !info.vampire && (data.first || info.layout !== "weiler" && (info.layout === "marktflecken" || Math.random() < odds.inn));
-  const b = wanted ? yield* spotFor(place, d, style) : undefined;
+  let b = wanted ? yield* spotFor(place, d, style) : undefined;
+  if (!b && data.first) b = yield* spotFor(place, d, style, 30, 3);       // im ersten Dorf muss eine stehen: weiter draußen, notfalls am sanften Hang
   if (b) {
     const middle = { x: b.at[0], y: b.at[1] + 2, z: b.at[2] };
     if (seen(dimension, middle, 40)) return;                              // es steht jemand davor: ein andermal
