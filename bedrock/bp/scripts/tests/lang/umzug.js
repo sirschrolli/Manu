@@ -213,6 +213,9 @@ probe("Umzug von der alten Fassung", async ({ ok: count, player, dimension, wait
     say(`Baustelle ${short(old.sites[0])} -> ${short(site)}, Lager ${short([...stock.items].slice(0, 12))}`);
     await wait(1200);
     const later = town.sites[0];
+    const kinds = list => list.map(b => b.type).sort().join(" ");
+    equal(kinds([...town.buildings, ...town.sites]), kinds([...old.buildings, ...old.sites]), "kein Haus und keine Baustelle ging verloren");
+    say(`nach einer Minute ${town.buildings.length} Gebäude (es waren ${old.buildings.length}) und die Baustellen ${short(town.sites.map(({ type, n }) => [type, n]))}`);
     ok(!later || later !== site || JSON.stringify([later.part ?? 0, later.n]) !== JSON.stringify(from), `der Bau geht weiter (${short(from)} -> ${short(later && [later.part ?? 0, later.n])}, ${town.buildings.length} Gebäude)`);
   }
 
