@@ -2,7 +2,7 @@
 // das den ganzen Tempel weckt. Alles steckt an den Blöcken selbst (bp/blocks/dungeon.patch.json) – so wirkt es auch in selbst gebauten Fallen, mit Platten
 // oder Redstone. Die Pendelbeile stehen in pendulum.js, der rollende Felsen in boulder.js.
 import { BlockVolume, ItemStack, system } from "@minecraft/server";
-import { emit } from "../core/bus.js";
+import { emit, on } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { block } from "../core/components.js";
 import { everyoneIn } from "../core/everyone.js";
@@ -12,6 +12,7 @@ import { later } from "../core/time.js";
 import { shake } from "./collapse.js";
 import { dropBoulder } from "./boulder.js";
 import { DIRS, dart } from "./darts.js";
+import { spin } from "../world/places.js";
 import { plays } from "./record.js";
 
 const OWN = "kingdomsatwar:", PLATE = `${OWN}trap_plate`, DARTS = `${OWN}dart_wall`, TILE = `${OWN}brittle_tile`, TRAP = `${OWN}boulder_trap`, DOOR = `${OWN}temple_door`, STONE = `${OWN}symbol_stone`, IDOL = `${OWN}golden_idol`;
@@ -228,6 +229,61 @@ function solved(door) {
   return stones.length > 0 && stones.every(b => state(b, "glyph") === state(b, "target"));
 }
 block(`${OWN}symbol_stone`, { onPlayerInteract: ({ block: b }) => void turn(b) });
+
+/** Die drei Zeichen über dem Treppenbogen und die drei Steine vor der Tür, je von links nach rechts (TrapTemple.java: HINTS, STONES; vom Ursprung aus) */
+const SIGNS = [-1, 0, 1].map(x => [x, -4, -7]), STONES = [9, 10, 11].map(x => [x, -7, 19]);
+/** Diese Lösung steht in jeder Vorlage: Sie sind alle am selben Ort gebaut */
+const CARVED = ["sun", "scarab", "star"];
+/** So stehen die drei Steine anfangs: Jeder zeigt das Zeichen eines anderen */
+const mixed = goal => goal.map((_, i) => goal[(i + 2) % 3]);
+/** Drei verschiedene Zeichen, für jeden Tempel andere: dieselbe Rechnung wie TrapTemple.solution, mit 64 Bit. */
+export function solutionAt({ x, y, z }) {
+  const at = (BigInt(x) & 0x3ffffffn) << 38n | (BigInt(z) & 0x3ffffffn) << 12n | BigInt(y) & 0xfffn, h = (at * 0x9e3779b97f4a7c15n) & 0xffffffffffffffffn, left = [...GLYPHS];
+  return [13n, 29n, 41n].map(shift => left.splice(Number((h >> shift) % BigInt(left.length)), 1)[0]);
+}
+/** Die drei Zeichen und die drei Steine eines Tempels, wie auch immer er gedreht ist; undefined: Einer davon ist nicht geladen oder fort. */
+function riddleOf({ x, y, z, dimension }) {
+  for (let q = 0; q < 4; q++) {
+    const rows = [SIGNS, STONES].map(row => row.map(([a, b, c]) => {
+      const [dx, dz] = spin(a, c, q);
+      return dimension.getBlock({ x: x + dx, y: y + b, z: z + dz });
+    }));
+    if (rows.flat().every(b => b?.typeId === STONE)) return rows;
+  }
+}
+/** Gibt einem Tempel seine eigene Lösung, Zeichen und Steine zugleich – aber nur, solange noch alles so steht, wie es gebaut wurde. false: Noch ist nicht alles geladen. */
+export function engrave(place) {
+  const rows = riddleOf(place);
+  if (!rows) return false;
+  const [signs, stones] = rows, is = (row, name, wanted) => row.every((b, i) => state(b, name) === wanted[i]), shown = signs.map(b => state(b, "glyph"));
+  if (is(signs, "glyph", CARVED) && is(stones, "target", CARVED) && is(stones, "glyph", mixed(CARVED))) {
+    const goal = solutionAt(place), first = mixed(goal);
+    signs.forEach((b, i) => b.setPermutation(b.permutation.withState("kaw:glyph", goal[i]).withState("kaw:target", goal[i])));
+    stones.forEach((b, i) => b.setPermutation(b.permutation.withState("kaw:glyph", first[i]).withState("kaw:target", goal[i])));
+  } else if (!is(stones, "target", shown)) stones.forEach((b, i) => put(b, "target", shown[i]));      // (ein Stück wurde neu gesetzt: Es gilt, was über dem Bogen steht)
+  return true;
+}
+const engraving = new Set();
+/** Versucht es, bis alles geladen ist. Der Ort merkt sich, ob es noch aussteht („offen“). */
+function prepare(place, tries = 60) {
+  const done = engrave(place);
+  if (!done && tries > 0) return void later(20, () => prepare(place, tries - 1), "Rätsel des Tempels");
+  engraving.delete(place.id);
+  if (!done) return;
+  place.data.riddle = "eigen";
+  place.save();
+}
+/** Ein Tempel ist eben entstanden (`built`), oder jemand betritt ihn: Hat er seine Lösung schon? Wo vor dieser Fassung schon jemand war, bleibt das Rätsel, wie er es kennt. */
+export function welcome({ place, first }, built) {
+  if (place?.kind !== "trap_temple" || engraving.has(place.id)) return;
+  if (!place.data.riddle && (built || first && place.entry.w.length === 1)) place.data.riddle = "offen";
+  if (place.data.riddle !== "offen") return;
+  place.save();
+  engraving.add(place.id);
+  prepare(place);
+}
+on("place_built", data => welcome(data, true));
+on("place_entered", data => welcome(data, false));
 
 // ------------------------------------------------------------------------------------------------ Das goldene Idol
 /** Der Tempel erwacht: Er bebt, das Tor hinter einem schließt sich, das Fluchttor geht auf, und der Felsen bricht los. */

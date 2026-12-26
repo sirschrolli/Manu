@@ -1,6 +1,7 @@
 // Was der Abgleich mit dem Quelltext der Java-Mod bei Geschossen und Tieren ergab: Wen Silber doppelt trifft, was ein Brandpfeil anzündet, und die Steinbilder im
 // Brunnen des Basilisken. (Der Schneeball ins Auge des Zyklopen steht in bosse3_besonderes.js, die Stürme in ereignisse_natur.js.)
 import { BlockPermutation, BlockVolume } from "@minecraft/server";
+import { bloodMoonDay, eclipseDay, eruptionTime, heatRoll, meteorRoll, wind } from "../events/clock.js";
 import { isBane, kindle } from "../items/shots.js";
 import { dress } from "../mobs/beasts/statue.js";
 import { CELL, enter, entryAt, strike } from "../world/places.js";
@@ -163,3 +164,26 @@ probe("Erze der eigenen Welten", async ({ ok, wait }) => {
     ok(Math.abs(each / java - 1) < (realm === "void" || realm === "abyss" ? 0.75 : 0.25), `${name}: ${each.toFixed(2)} Blöcke je Chunk statt ${java}`);
   }
 }, { seconds: 110 });
+
+// Der Kalender einer Welt, wie ihn Java 21 mit den Formeln der Mod ausrechnet (Vulkan: Krater bei −1204 91 733, Tag:Tageszeit; Wind je Tag im Bogenmaß)
+const YEARS = [
+  { seed: 1n, blood: "16 24 32 88 104 112 176 192 200 208 216 224 232", eclipse: "12 52 60 92 108 124 220 236", stars: "1 7 12 13 16 17 18 22 24 27 28 32 35 37 46 47 52 55 58 59 60 69 77 79",
+    heat: "2 7 10 12 20 22 27 35 46 51 55 59", volcano: "4:11774 10:9554 11:13934 12:18903 13:13192 15:8656 18:10333 28:11844" },
+  { seed: -7123123123n, blood: "8 24 48 64 96 104 136 152 160 176 208 224 232", eclipse: "12 44 52 68 132 148 164 212 220", stars: "8 9 10 12 17 18 20 22 23 29 30 32 34 37 41 44 47 59 62 65 67 76 79",
+    heat: "0 10 14 15 16 17 20 23 24 25 30 31 35 38 39", volcano: "9:2814 22:16278 23:17114 30:7300 37:6925" },
+  { seed: 98234987234987n, blood: "72 104 136 152 224", eclipse: "20 36 108 140 148 172 180 196 212 228", stars: "3 5 8 10 14 23 24 30 40 45 52 53 64 65 66 73 75 76",
+    heat: "2 3 4 8 10 24 27 32 36 37 40 41 44 47 49 57", volcano: "9:15377 11:12997 12:15930 15:15520 16:10779 24:1580 33:7997" },
+  { seed: -4555666777888999n, blood: "8 40 64 72 80 96 120 136 176 192 208", eclipse: "28 36 140 148 180 212", stars: "3 5 7 12 13 15 16 17 23 24 26 33 40 41 45 48 51 54 60 71 73",
+    heat: "4 21 24 29 32 33 34 35 40 49 55 57", volcano: "2:15918 14:5779 28:12217" },
+], BREEZES = [5.6983, 0.6279, 5.2681, 3.9662, 5.6222, 2.8841, 3.3414, 2.2925];
+probe("Kalender wie in Java", async ({ equal, ok }) => {
+  const days = (n, fits) => [...Array(n).keys()].filter(fits).join(" "), crater = { x: -1204, y: 91, z: 733 };
+  for (const { seed, blood, eclipse, stars, heat, volcano } of YEARS) {
+    const bursts = [...Array(40).keys()].map(d => [d, eruptionTime(crater, d, seed)]).filter(([, start]) => start >= 0).map(e => e.join(":")).join(" ");
+    equal([days(240, d => bloodMoonDay(d, seed)), days(240, d => eclipseDay(d, seed)), days(80, d => meteorRoll(d, seed) < 0.3), days(60, d => heatRoll(d, seed)), bursts], [blood, eclipse, stars, heat, volcano], `Startwert ${seed}`);
+  }
+  const share = [...Array(4000).keys()].filter(d => meteorRoll(d, 1n) < 0.12).length / 4000;
+  ok(Math.abs(share - 0.12) < 0.02, `Sternschnuppen im Frühling in ${share} aller Nächte statt 0,12`);
+  const off = BREEZES.map((aim, d) => { const turn = wind(d * 24000) - aim; return Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))); });
+  ok(Math.max(...off) < 0.001, `Der Wind: ${off.map(v => v.toFixed(3))}`);
+});

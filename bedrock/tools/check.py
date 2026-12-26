@@ -478,6 +478,7 @@ TRAPS = [       # was in Scripts nicht stehen darf: (Muster, warum, wo es sein d
     (r"\.entityRidingOn\b", "wirft, wenn das Reittier eben verschwand: mountBelow() aus core/riding.js", ("core/riding.js",)),
     (r"\bconsole\.\w+\(", "Ausgabe im fertigen Paket: report() aus core/time.js", ("core/time.js", "core/store.js", "main.js")),
     (r"\bfor \(const [^)]* of [^)]*\bevent\.items\b", "Ereignislisten lassen sich nicht durchlaufen: several() aus core/several.js", ()),
+    (r"\basUintN\(64\b", "behält im Spiel das Vorzeichen (gemessen auf 1.26.71): `& 0xFFFFFFFFFFFFFFFFn`", ("world/grid.js",)),      # (grid.js schneidet danach auf 48 Bit)
 ]
 
 

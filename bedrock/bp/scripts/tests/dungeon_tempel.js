@@ -2,7 +2,7 @@
 import { BlockPermutation, ItemStack, world } from "@minecraft/server";
 import { boulders } from "../dungeon/boulder.js";
 import { active, bladeAt } from "../dungeon/pendulum.js";
-import { take, turn } from "../dungeon/temple.js";
+import { engrave, solutionAt, take, turn, welcome } from "../dungeon/temple.js";
 import { until } from "./lib/dungeon.js";
 import { probe } from "./lib/probe.js";
 
@@ -95,3 +95,56 @@ probe("Fallentempel", async ({ ok, equal, player, wait, dimension, at }) => {
     dimension.getEntities({ type: "minecraft:item", location: at, maxDistance: 40 }).forEach(e => e.remove());
   }
 }, { seconds: 100 });
+
+// Jeder Tempel hat seine eigene Lösung (die Vorlagen kennen nur eine): Zeichen über dem Bogen und Steine vor der Tür zusammen, in jeder Drehung
+probe("Rätsel des Fallentempels", async ({ ok, equal, wait, dimension, at }) => {
+  const own = `${OWN}symbol_stone`, CARVED = ["sun", "scarab", "star"], touched = [], origin = { x: Math.floor(at.x), y: Math.floor(at.y) + 12, z: Math.floor(at.z) };
+  const turned = (x, z, q) => [[x, z], [-z, x], [-x, -z], [z, -x]][q], FACES = ["south", "west", "north", "east"];
+  const build = (q, o) => [[-1, 0, 1].map(x => [x, -4, -7]), [9, 10, 11].map(x => [x, -7, 19])].map((row, fixed) => row.map(([a, b, c], i) => {
+    const [x, z] = turned(a, c, q), spot = { x: o.x + x, y: o.y + b, z: o.z + z };
+    dimension.setBlockPermutation(spot, BlockPermutation.resolve(own, { "minecraft:cardinal_direction": FACES[q], "kaw:fixed": !fixed, "kaw:target": CARVED[i], "kaw:glyph": fixed ? CARVED[(i + 2) % 3] : CARVED[i] }));
+    touched.push(spot);
+    return spot;
+  }));
+  const read = (spots, name) => spots.map(spot => dimension.getBlock(spot).permutation.getState(`kaw:${name}`));
+  const clear = () => touched.splice(0).forEach(spot => dimension.setBlockType(spot, "minecraft:air"));
+  try {
+    equal(solutionAt({ x: 48008, y: 140, z: 52008 }), CARVED, "Javas Tempel am Ort des Exports");
+    const all = new Set();
+    for (let i = 0; i < 1500; i++) all.add(solutionAt({ x: i * 256 - 90000, y: 60 + (i % 9), z: 300 - i * 512 }).join());
+    ok(all.size > 100 && [...all].every(s => new Set(s.split(",")).size === 3), `${all.size} Lösungen auf 1500 Tempel`);
+    equal(engrave({ ...origin, dimension }), false, "Wo keine Steine stehen");
+    for (let q = 0; q < 4; q++) {
+      const o = { ...origin, x: origin.x + q }, [signs, stones] = build(q, o), goal = solutionAt(o);
+      equal(engrave({ ...o, dimension }), true, `Drehung ${q}`);
+      equal([read(signs, "glyph"), read(stones, "target"), read(stones, "glyph")], [goal, goal, [goal[2], goal[0], goal[1]]], `Zeichen und Steine in Drehung ${q}`);
+      // wer daran gedreht hat, dem ändert niemand mehr etwas; ein neu gesetztes Stück folgt den Zeichen über dem Bogen
+      turn(dimension.getBlock(stones[0]));
+      const now = read(stones, "glyph");
+      engrave({ ...o, dimension });
+      equal([read(signs, "glyph"), read(stones, "glyph")], [goal, now], `Zweiter Blick in Drehung ${q}`);
+      stones.forEach((spot, i) => dimension.setBlockPermutation(spot, dimension.getBlock(spot).permutation.withState("kaw:target", CARVED[i])));
+      engrave({ ...o, dimension });
+      equal(read(stones, "target"), goal, `Neu gesetzte Steine in Drehung ${q}`);
+      clear();
+    }
+    // der Ort meldet sich: erst einer ohne Steine (noch nicht geladen), dann stehen sie, dann hat er seine Lösung
+    let saved = 0;
+    const o = { ...origin, x: origin.x - 2 }, place = { ...o, dimension, id: "probe/tempel", kind: "trap_temple", data: {}, entry: { w: ["Probe"] }, save: () => saved++ };
+    welcome({ place }, true);
+    await wait(5);
+    equal(place.data.riddle, "offen", "Noch steht nichts");
+    const [signs, stones] = build(1, o), goal = solutionAt(o);
+    await wait(30);
+    equal([place.data.riddle, read(signs, "glyph"), read(stones, "target")], ["eigen", goal, goal], "Er holt es nach");
+    ok(saved >= 2, "Der Ort merkt es sich nicht");
+    clear();
+    // wo vor dieser Fassung schon jemand war, bleibt alles, wie er es kennt
+    const known = { ...place, id: "probe/bekannt", data: {}, entry: { w: ["Alter Gast", "Neuer Gast"] } }, before = build(0, o)[0];
+    welcome({ place: known, first: true }, false);
+    await wait(30);
+    equal([known.data.riddle, read(before, "glyph")], [undefined, CARVED], "Ein besuchter Tempel");
+  } finally {
+    clear();
+  }
+}, { seconds: 40 });

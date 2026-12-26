@@ -20,7 +20,8 @@ export const time = () => ((clock() % DAY) + DAY) % DAY;
 export const between = (from, to, t = time()) => t >= from && t < to;
 
 // ------------------------------------------------------------------------------------------- Der Zufall der Welt, wie in Java gerechnet
-const u64 = x => BigInt.asUintN(64, x);
+/** (nicht `BigInt.asUintN(64, x)`: Im Spiel behält die Zahl dort ihr Vorzeichen – gemessen auf 1.26.71 –, und Sternschnuppen fielen doppelt so oft wie in Java) */
+const u64 = x => x & 0xFFFFFFFFFFFFFFFFn;
 const s64 = x => BigInt.asIntN(64, x);
 /** h ^= h >>> n (ohne Vorzeichen geschoben) */
 const fold = (h, n) => s64(h ^ (u64(h) >> n));
