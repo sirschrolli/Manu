@@ -14,7 +14,9 @@ probe("bosse3_ort_arena", async t => {
   if (!trip) return;
   const { me, body, dimension, mark } = trip, c = { x: mark.x + 0.5, y: mark.y + 1, z: mark.z + 0.5 }, phase = () => dimension.getBlock(mark)?.permutation.getState("kaw:phase");
   me.teleport({ ...c, y: c.y + 6 });
-  for (let i = 0; i < 60 && !(dimension.getBlock({ ...c, x: c.x + 20 }) && dimension.getBlock({ ...c, x: c.x - 20 })); i++) await wait(5);
+  // erst zählen, wenn jeder Chunk der Arena da ist (so hält es auch das Siegel): Einer, der noch fehlt, nähme seinen Käfig mit
+  const steps = [-18, -6, 6, 18];
+  for (let i = 0; i < 60 && !steps.every(x => steps.every(z => dimension.getBlock({ ...c, x: c.x + x, z: c.z + z }))); i++) await wait(5);
   const cages = [...dimension.getBlocks(new BlockVolume({ x: c.x - 18, y: c.y - 4, z: c.z - 18 }, { x: c.x + 18, y: c.y + 1, z: c.z + 18 }), { includeTypes: ["minecraft:trial_spawner"] }, true).getBlockLocationIterator()]
     .filter(p => p.x !== mark.x || p.z !== mark.z);
   ok(cages.length >= 6, `Arena: nur ${cages.length} Käfige`);

@@ -139,8 +139,9 @@ export function watchArena(core) {
   if (!here.some(p => p.getGameMode() !== GameMode.Spectator)) return;
   let arena = arenas.data[id];
   if (!arena?.cages.length) {
-    // erst, wenn die ganze Arena geladen ist – sonst fehlten Käfige
-    if (![-FAR, FAR].every(a => [-FAR, FAR].every(b => dimension.getBlock({ x: l.x + a, y: l.y, z: l.z + b })))) return;
+    // erst, wenn die ganze Arena geladen ist – sonst fehlten Käfige (nicht nur die Ecken: Dazwischen liegen noch Chunks, und mancher Käfig steht dort)
+    const steps = [-FAR, -FAR / 3, FAR / 3, FAR];
+    if (!steps.every(a => steps.every(b => dimension.getBlock({ x: l.x + a, y: l.y, z: l.z + b })))) return;
     arena = arenas.data[id] = scan(core);
     arenas.touch();
     if (!arena.cages.length) return;
