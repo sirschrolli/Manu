@@ -16,7 +16,7 @@ import re
 
 import numpy as np
 
-from .blockstates import bedrock_state
+from .blockstates import LAND, TINTED, bedrock_state
 from .common import MOD
 from .landscape import _chorus_plant, _loose
 from .mcstructure import Structure
@@ -91,6 +91,8 @@ class Flora:
         self.placed, self.java = ctx.data("worldgen/placed_feature"), ctx.data("worldgen/feature")
         self.source = Source(GROWTH)
         self.shapes, self.soils, self.files = {}, [], 0
+        #: Form mit Gras oder Laub in der Farbe der Gegend -> [Ende des Dateinamens, Vorlage]
+        self.tinted = {}
 
     # ------------------------------------------------------------------------------------------------ Formen
     def shape(self, name: str, count: int, paths: tuple) -> dict:
@@ -105,12 +107,14 @@ class Flora:
             structure = structure or Mason(self.ctx, mason).structure(tuple(corner), cells)
             blocks = int((cells >= 0).sum())
             cuts = self.cuts(cells, WET_SLICE if DROWNED.search(name) else SLICE)
-            if len(cuts) > 1 or not ready:
-                for k, y in enumerate(cuts):
-                    top = cuts[k + 1] if k + 1 < len(cuts) else cells.shape[1]
-                    part = structure.cut(0, y, 0, cells.shape[0], top, cells.shape[2])
-                    part.write(self.ctx.bp / f"structures/kaw/feature/{name}_{n}{f'_{k}' if len(cuts) > 1 else ''}.mcstructure")
+            for k, y in enumerate(cuts):
+                top = cuts[k + 1] if k + 1 < len(cuts) else cells.shape[1]
+                part, suffix = structure.cut(0, y, 0, cells.shape[0], top, cells.shape[2]), f"_{n}{f'_{k}' if len(cuts) > 1 else ''}"
+                if len(cuts) > 1 or not ready:
+                    part.write(self.ctx.bp / f"structures/kaw/feature/{name}{suffix}.mcstructure")
                     self.files += 1
+                if any(LAND in dict(states) for _, states in part.palette):
+                    self.tinted.setdefault(name, []).append((suffix, part))
             # der Fuß: feste Blöcke auf Bodenhöhe; wie weit sie vom Stamm wegstehen
             at = np.argwhere(solid) + corner
             base = at[(at[:, 1] >= 0) & (at[:, 1] <= 1)] if len(at) else at
@@ -316,7 +320,7 @@ class Flora:
                 kept = [{k: v for k, v in e.items() if v is not None} for e in entries if e]
                 for e in kept:
                     e["o"] = e.get("o", ORDER.get(e["k"], 50))
-                flora[land] = sorted(kept, key=lambda e: e["o"])
+                flora[land] = self.color(land, sorted(kept, key=lambda e: e["o"]))
         shapes = {name: {k: v for k, v in s.items() if k != "size"} for name, s in sorted(self.shapes.items())}
         line = lambda v: json.dumps(v, separators=(",", ":"), ensure_ascii=False)  # noqa: E731
         body = ",\n".join(f"  {land}: [\n" + ",\n".join(f"    {line(e)}" for e in entries) + "]" for land, entries in flora.items())
@@ -327,6 +331,26 @@ class Flora:
                        "// FLORA: Gegend -> was (k, of), wie oft je Chunk (n), Versuche (m), Umkreis (r), Boden (soil), Wassertiefe (wet) …\n"
                        f"export const FLORA = {{\n{body}\n}};\n")
         self.ctx.report(f"{len(shapes)} Formen und {sum(len(e) for e in flora.values())} Einträge für {len(flora)} Gegenden eigener Welten ({self.files} Vorlagen dazu)")
+
+    def color(self, land: str, entries: list) -> list:
+        """Gras und Laub tragen die Nummer ihrer Gegend (blockstates.TINTED): Einzelnes als Zustand, Bäume als eigene Vorlage („shadow_tree_land2_0“)."""
+        world = next(name for name, w in WORLDS.items() if land in w["lands"])
+        names, number = [name for name, (home, _) in TINTED.items() if home == world], WORLDS[world]["lands"].index(land) + 1
+        if not names:
+            return entries
+        entries = json.loads(re.sub(rf'({K}(?:{"|".join(names)})\|(?:[^"|]*\|)*{LAND}=)0', rf"\g<1>{number}", json.dumps(entries, ensure_ascii=False)))
+        for e in entries:
+            if e["k"] != "shape" or e["of"] not in self.tinted:
+                continue
+            own = f"{e['of']}_land{number}"
+            if own not in self.shapes:
+                for suffix, part in self.tinted[e["of"]]:
+                    palette = [(name, tuple((k, number if k == LAND and name.split(":")[-1] in names else v) for k, v in dict(states).items())) for name, states in part.palette]
+                    Structure(part.blocks, palette, part.water, part.block_entities, part.entities, part.ticks).write(self.ctx.bp / f"structures/kaw/feature/{own}{suffix}.mcstructure")
+                    self.files += 1
+                self.shapes[own] = self.shapes[e["of"]]
+            e["of"] = own
+        return entries
 
     def extra(self, land: str) -> list:
         """Was in Java Features von Minecraft beisteuern: Korallen, Seegras, Tang, Gras und Zuckerrohr."""

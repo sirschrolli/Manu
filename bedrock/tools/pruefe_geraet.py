@@ -534,6 +534,9 @@ class Checker:
                     self.fail("Klang fehlt", f"{file.name}: {text}")
                 if path[-1] == "music_definition" and text and text not in self.ours.music and text not in self.theirs.music:      # (leer: keine Musik)
                     self.fail("Klang fehlt", f"{file.name}: {text}")
+            air = (load(file).get("minecraft:client_biome") or {}).get("components", {}).get("minecraft:precipitation") or {}
+            if len(air) > 1:
+                self.fail("Zu viel in der Luft", f"{file.name}: {', '.join(air)} (ein Biom verträgt nur eine Art)")
         for name, entry in self.ours.music.items():
             event = entry.get("event_name") if isinstance(entry, dict) else None
             if event and event not in self.ours.sounds and event not in self.theirs.sounds:

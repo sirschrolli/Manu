@@ -9,6 +9,7 @@ import { RULES } from "../world/generated/rules.js";
 import { SITES } from "../world/generated/sites.js";
 import { distances } from "../world/ground.js";
 import { trace, withLoaded } from "../world/load.js";
+import { work } from "../world/pace.js";
 import { BUILDING, CELL, enter, entryAt, isSettled, PLANNED, placesNear, settle, STANDING } from "../world/places.js";
 import { PRIVATE } from "../world/plan.js";
 import { Dice } from "../world/random.js";
@@ -16,6 +17,7 @@ import { bearing, HOW, rounds, samples, thrown } from "../world/rings.js";
 import { span } from "../world/spot.js";
 import { N, NONE, PATCHES, SIDE, STEP, under } from "./piece.js";
 import { REALMS, realmOf } from "./realms.js";
+import { tint } from "./tint.js";
 
 /** So viel Rand bleibt in jedem Feld frei */
 const EDGE = 18;
@@ -282,7 +284,8 @@ export async function build(realm, place) {
   if (entry.s >= STANDING) return;
   await withLoaded(dimension, { x0: b.x0 - 4, z0: b.z0 - 4, x1: b.x1 + 4, z1: b.z1 + 4 }, () => {
     entry.s = BUILDING;
-    return raise(place.kind, { dimension, x: place.x, y: place.y, z: place.z, variant: entry.v, level: false });
+    return raise(place.kind, { dimension, x: place.x, y: place.y, z: place.z, variant: entry.v, level: false })
+      .then(() => work(tint(realm, dimension, { ...b, y0: place.y + box(place.spec)[1], y1: place.y + box(place.spec)[4] }), "Farbe der Gegend"));
   }, "boden");
   entry.s = STANDING;
   emit("place_built", { place: enter(realm.name, cx, cz, entry) });

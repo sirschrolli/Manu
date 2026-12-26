@@ -5,8 +5,9 @@ import json
 import re
 
 from . import blockbehaviour
-from .blockstates import CARDINAL, FACE, HALF, PART
+from .blockstates import CARDINAL, FACE, HALF, PART, TINTED
 from .common import MOD, ROOT
+from .worlds import WORLDS
 
 try:
     from .loot import block_tables      # welche Beutetabelle in welchem Zustand gilt
@@ -109,6 +110,9 @@ class Spec:
     def colors(self, props: dict) -> dict:
         """Nummer der Färbung -> Farbe."""
         if self.name in TINTS:
+            land, (world, key) = int(props.get("land", 0)), TINTED[self.name]
+            if land:
+                return {0: _rgb(int(self.ctx.data("worldgen/biome")[WORLDS[world]["lands"][land - 1]]["effects"][key].lstrip("#"), 16))}
             return {0: _rgb(TINTS[self.name])}
         if self.name == "brew_kettle":
             return {0: _rgb(BREWS[props["liquid"]])}

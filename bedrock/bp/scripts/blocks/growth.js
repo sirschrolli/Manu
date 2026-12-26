@@ -69,7 +69,9 @@ const tall = id => /(moon_fern|starlace)$/.test(id);
 function plant(ground, id) {
   const at = next(ground, "Up");
   if (!at?.isAir) return false;
-  if (!tall(id)) return !!put(at, id) || true;
+  // (Sprossen haben die Farbe des Grases, auf dem sie stehen: worlds/tint.js)
+  const land = id.endsWith("_sprouts") ? ground.permutation.getState("kaw:land") : undefined;
+  if (!tall(id)) return !!put(at, id, land ? { "kaw:land": land } : undefined) || true;
   const top = next(at, "Up");
   if (!top?.isAir) return false;
   put(at, id, { "minecraft:multi_block_part": 0 });
@@ -122,7 +124,7 @@ const GROWN = {
     if (!breathes(b)) return void b.setType(OWN + info.soil);
     for (let i = 0; i < 4; i++) {
       const at = near(b, randInt(-1, 1), randInt(-3, 1), randInt(-1, 1));
-      if (at?.typeId === OWN + info.soil && breathes(at)) at.setType(b.typeId);
+      if (at?.typeId === OWN + info.soil && breathes(at)) at.setPermutation(b.permutation);      // (samt der Farbe seiner Gegend)
     }
   },
   moss(b, info) {

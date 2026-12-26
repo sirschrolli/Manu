@@ -19,10 +19,12 @@ const rock = { rock: own("shadow_stone"), floor: "minecraft:bedrock", deep: [6, 
 export const skins = [
   { top: own("shadow_grass"), soil: own("shadow_soil"), ...rock }, { top: own("glimmer_moss"), soil: own("shadow_soil"), ...rock }, { top: own("shadow_soil"), ...rock },
   { top: own("shadow_sand"), ...rock }, { top: own("shadow_stone"), depth: 0, ...rock }, { top: own("ash_snow_block"), soil: own("shadow_stone"), ...rock }, { top: "minecraft:gravel", depth: 2, ...rock },
-  { top: own("deep_shadow_stone"), depth: 0, ...rock }, { top: own("shadow_grass"), soil: own("shadow_soil"), rock: own("shadow_stone") },
+  { top: own("deep_shadow_stone"), depth: 0, ...rock }, { top: `${own("shadow_grass")}|kaw:land=${ISLES_LAND + 1}`, soil: own("shadow_soil"), rock: own("shadow_stone") },
   { top: own("glimmer_moss"), soil: own("shadow_soil"), rock: own("shadow_stone") },
 ];
 const [GRASS, MOSS, SOIL, SAND, STONE, SNOW, GRAVEL, DARK, ISLE_GRASS, ISLE_MOSS] = skins.keys();
+/** Gras hat in jeder Gegend seine eigene Farbe (tint.js) */
+const GRASS_OF = lands.map((_, k) => skins.push({ ...skins[GRASS], top: `${own("shadow_grass")}|kaw:land=${k + 1}` }) - 1);
 const smooth = t => t * t * (3 - 2 * t);
 
 export function* shape(X, Z) {
@@ -64,6 +66,7 @@ export function* shape(X, Z) {
     else if (here === MARSH) skin[i] = p > 0.6 ? MOSS : p < -0.8 ? SOIL : GRASS;
     else if (here === CHASMS) skin[i] = h < 40 ? STONE : p > 0.7 ? MOSS : GRASS;
     else skin[i] = GRASS;
+    if (skin[i] === GRASS) skin[i] = GRASS_OF[here];
   });
   under(ground, THICK);
   const layers = [ground];

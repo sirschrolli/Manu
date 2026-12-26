@@ -14,6 +14,8 @@ from __future__ import annotations
 import itertools
 from functools import lru_cache
 
+from .worlds import WORLDS
+
 SIDES = ("north", "south", "west", "east")
 FACES = ("up", "down", "north", "south", "west", "east")
 CARDINAL, FACE, HALF, CORNER, PART = ("minecraft:cardinal_direction", "minecraft:block_face", "minecraft:vertical_half", "minecraft:corner",
@@ -26,6 +28,11 @@ DROPPED = {"waterlogged": "false", "powered": "false", "distance": "7"}
 LEFT_OUT = {("stained_window", "pattern"): {"cross": "star"}}
 #: Ranken und Tang: Java zählt 26 Alter, hier reichen acht (danach wächst die Spitze nicht weiter)
 VINE_AGES = 8
+#: Gras und Laub in der Farbe ihrer Gegend (Java: ShadowClient, FaeClient): Block -> eigene Welt, Farbe ihres Bioms. Eine eigene Welt hat in Bedrock nur ein Biom, darum trägt
+#: der Block seine Gegend selbst: 0 = außerhalb dieser Welt, sonst ihre Nummer in WORLDS von 1 an (gesetzt von flora.py, scripts/worlds/shadow.js, fae.js und tint.js).
+TINTED = {"shadow_grass": ("shadow_world", "grass_color"), "shadow_sprouts": ("shadow_world", "grass_color"), "shadow_leaves": ("shadow_world", "foliage_color"),
+          "fae_grass": ("fae_realm", "grass_color"), "fae_sprouts": ("fae_realm", "grass_color")}
+LAND = "kaw:land"
 
 
 def _plain(value: str):
@@ -113,6 +120,9 @@ def _rules(name: str, block: dict):
         for n in names:
             props.pop(n)
 
+    if name.split(":")[-1] in TINTED:
+        lands = WORLDS[TINTED[name.split(":")[-1]][0]]["lands"]
+        yield Rule({LAND: list(range(len(lands) + 1))}, lambda p: {LAND: int(p.get("land", 0))}, lambda s: {"land": str(s[LAND])})
     keep = {"powered"} if "PendulumBlock" in classes else set()
     for prop, value in DROPPED.items():
         if prop in props and prop not in keep:

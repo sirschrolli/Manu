@@ -538,7 +538,7 @@ def prepare(ctx) -> None:
     moves = {"idle": {"loop": True, "bones": always()}, "ground": {"loop": True, "bones": stand},
              "walk": {"loop": True, "animation_length": 1.6, "anim_time_update": "query.modified_distance_moved * 0.107", "bones": steps(model)},
              "look": {"loop": True, "bones": {"head": {"rotation": ["math.clamp(query.target_x_rotation, -35, 35) * 0.6", "math.clamp(query.target_y_rotation, -50, 50) * 0.8", 0]}}},
-             "hof": {"loop": True, "bones": {"hof": {"rotation": [0, 0, "query.life_time * 9"], "scale": [f"{ALL} * (1 + 0.07 * math.sin(query.life_time * 80))"] * 3}}}, **found}
+             "hof": {"loop": True, "bones": {"hof": {"rotation": [0, 0, "query.life_time * 9"], "scale": ["math.max(variable.hof, 0) * (1 + 0.07 * math.sin(query.life_time * 80))"] * 3}}}, **found}
     put(f"animations/{NAME}.animation.json", {"format_version": "1.8.0", "animations": {f"animation.kaw.{NAME}.{k}": v for k, v in moves.items()}})
     pose = lambda bit: f"math.mod(math.floor(query.property('kingdomsatwar:poses') / {2 ** bit}), 2)"
     truly, almighty = pose(3), pose(4)
@@ -561,7 +561,7 @@ def prepare(ctx) -> None:
     d.pop("enable_attachables", None)          # sein Speer gehört zum Modell, in die Hand nimmt er nichts
     d["animations"] = {k: f"animation.kaw.{NAME}.{k}" for k in moves}
     scripts = d["scripts"]
-    scripts["animate"] = ["idle", "look", {"ground": G}, {"walk": f"{G} * math.min(query.modified_move_speed * 1.6, 1)"}, {"hof": f"{ALL} > 0.01"}]
+    scripts["animate"] = ["idle", "look", {"ground": G}, {"walk": f"{G} * math.min(query.modified_move_speed * 1.6, 1)"}, {"hof": "variable.hof > 0.01"}]
     scripts["initialize"] = [line for line in scripts["initialize"] if "variable.p_" in line] + ["variable.fluegel = 0;"]
     scripts["pre_animation"] = [line for line in scripts["pre_animation"] if "variable.p_" in line or line.startswith("variable.poses ")] + ["variable.fluegel = variable.fluegel + query.delta_time * (69 + math.min(92, query.modified_move_speed * 60));"]
     # Aufleuchten: sonst in einem Wimpernschlag, mit der Haltung „wing“ in Sekunden, dazu mit „attack_time“ über den ganzen Tod (schrolli_licht.js, shine)
@@ -569,9 +569,13 @@ def prepare(ctx) -> None:
     speed = f"({bit(2)} ? ({bit(5)} ? ({bit(0)} ? 0.14 : 0.29 - 0.085 * {TRUE}) : 3.33) : ({bit(5)} ? -0.5 : -3.33))"
     scripts["pre_animation"] = [f"variable.p_flash = variable.poses + variable.p_flash ? math.clamp(variable.p_flash + query.delta_time * {speed}, 0, 1) : 0;" if line.startswith("variable.p_flash ") else line
                                 for line in scripts["pre_animation"]]
+    # Der Lichthof kommt erst eine Sekunde nach der Gestalt und wächst langsam (im Tod erlischt er wie in Java): Auch durchsichtige Flächen merken sich auf dem Gerät ihren Abstand,
+    # und was an Funken danach hinter ihnen entsteht, fehlt dann. Im Film vom 26.12. schnitt er so eine Ecke aus dem Lichtblitz der Verwandlung
+    scripts["initialize"].append("variable.hof = -0.5;")
+    scripts["pre_animation"].append(f"variable.hof = math.clamp(variable.hof + query.delta_time * ({bit(4)} ? ({bit(0)} && {bit(2)} && {bit(5)} ? -0.14 : 0.5) : -4), -0.5, 1);")
     # er wächst mit jeder Gestalt: um drei, dann noch einmal um zweieinhalb Zehntel
     scripts["scale"] = f"2 * (1 + 0.3 * {TRUE} + 0.25 * {ALL})"
-    d["render_controllers"] = [{f"controller.render.kaw.{NAME}.hof": f"{ALL} > 0.02"}, f"controller.render.kaw.{NAME}"]
+    d["render_controllers"] = [{f"controller.render.kaw.{NAME}.hof": "variable.hof > 0.02"}, f"controller.render.kaw.{NAME}"]
     put(f"entity/{NAME}.entity.json", client)
     remember(ctx, NAME, ticks, fresh=True)
     ctx.report(f"Schrolli: {len(parts)} Knochen, {len(found)} Gesten, drei Gestalten")

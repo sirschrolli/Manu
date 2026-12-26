@@ -7,7 +7,7 @@
 import { world } from "@minecraft/server";
 import { answer } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
-import { every } from "../core/time.js";
+import { every, later } from "../core/time.js";
 import { realmOf } from "./realms.js";
 import { clearing, landAt, weak } from "./settle.js";
 
@@ -34,11 +34,34 @@ export function mist(player, realm, x, z, y) {
   shown.set(player.id, { fog, step, land, next: land, times: 0, realm: realm.name });
 }
 
+/** So viele Ticks nach einem Weltwechsel bekommt das Gerät seinen Dunst noch einmal gesagt (auf der PS5 dauert der Wechsel fünf Sekunden). */
+const AGAIN = [60, 160, 320], WAKE = "kaw_weck";
+/**
+ * Der Stapel liegt am Server, und wer ankommt, hat seinen Dunst schon: `mist` legt ihn VOR der Reise auf. Das Gerät baut beim Wechsel alles neu, und im Film vom 26.12. lag über
+ * den Bleichen Öden der violette Dunst des Bioms statt ihr grauer. Darum liegt das oberste Blatt kurz doppelt: Jede Änderung schickt den ganzen Stapel noch einmal.
+ */
+function remind(player) {
+  if (!player.isValid) return;
+  const top = player.fogSettings.getStack().at(-1);                        // (der zuletzt aufgelegte steht hinten)
+  if (!top) return;
+  player.fogSettings.push(top, WAKE);
+  later(4, () => player.isValid && player.fogSettings.remove(WAKE), "Dunst");
+}
+/** Spieler -> die Welt, in der er zuletzt stand */
+const where = new Map();
+function arrived(player) {
+  const { id } = player.dimension;
+  if (where.get(player.id) === id) return;
+  where.set(player.id, id);
+  for (const ticks of AGAIN) later(ticks, () => remind(player), "Dunst nach dem Weltwechsel");
+}
+
 answer("sight", ({ player }) => LEVELS[shown.get(player.id)?.step]?.[0]);
 
 every(10, () => {
   for (const player of everyone()) {
     if (!player.isValid) continue;
+    arrived(player);
     const realm = realmOf(player.dimension), before = shown.get(player.id);
     if (!realm) {
       if (before) show(player, undefined), shown.delete(player.id);
@@ -57,4 +80,4 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   // der Stapel übersteht das Verlassen der Welt, unsere Liste nicht
   if (initialSpawn && !shown.has(player.id)) player.fogSettings.remove(TAG);
 });
-world.afterEvents.playerLeave.subscribe(({ playerId }) => shown.delete(playerId));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => void (shown.delete(playerId), where.delete(playerId)));

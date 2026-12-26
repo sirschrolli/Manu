@@ -997,6 +997,10 @@ class Look:
         Haltungen, deren Anteile zusammen immer eins ergeben; Angriffe und Launen kommen als Unterschied zur Ruhe obendrauf."""
         c = self.clips
         tamed = bool(c.get("_tamed"))
+        if tamed:
+            # Aufgezeichnet ist ein frisch geschlüpfter Drache: Kopf anderthalbmal so groß, kurzer Hals, kleine Schwingen (DragonModel, „Jungtiere“). Das gehört nur den Jungen
+            # und kommt mit der Bewegung „young“ je nach Größe dazu – bis 1.0.7 galt es für alle und bei den Jungen doppelt: Ihre Köpfe stießen auf den Boden
+            c = {name: self.full_grown(series) for name, series in c.items()}
         flying, sits = "query.property('kingdomsatwar:flying')", "query.property('kingdomsatwar:mode') == 1"
         air = flying if tamed else f"{pose_on(0)}"
         self.initialize += ["variable.luft = 0;", "variable.sitz = 0;", "variable.gang = 0;", "variable.lauf = 0;", "variable.weg = 0;", "variable.steigt = 0;", "variable.gleitet = 0;",
@@ -1101,6 +1105,20 @@ class Look:
         if tamed:
             self.aimed_bites(neck)
 
+    #: Was DragonModel einem Jungtier an Maßen gibt: Teil -> (Achsen, Faktor); „young“ in tame_dragon gibt genau das zurück
+    HATCHLING = {"head": (("sx", "sy", "sz"), 1.55), "neck1": (("sz",), 0.75), "neck2": (("sz",), 0.75), "neck3": (("sz",), 0.75), "wing_l": (("sx", "sy", "sz"), 0.65), "wing_r": (("sx", "sy", "sz"), 0.65)}
+
+    def full_grown(self, series):
+        """Eine aufgezeichnete Reihe ohne die Maße des Jungtiers."""
+        if not isinstance(series, dict):
+            return series
+        out = dict(series)
+        for part, (axes, factor) in self.HATCHLING.items():
+            if isinstance(out.get(part), dict):
+                even = lambda v: [x / factor for x in v] if isinstance(v, list) else v / factor  # noqa: B023, E731
+                out[part] = {k: even(v) if k in axes else v for k, v in out[part].items()}
+        return out
+
     def aimed_bites(self, neck):
         """Der gezielte Biss (DragonEntityMotion.snapBite, „dip“): Der Export kennt nur den geradeaus. Was Hals, Kopf und Brust anders machen, wenn es hinab zu einem
         kleinen Gegner geht oder hinauf zu einem fliegenden, spielt als eigene Geste daneben – ein Vielfaches des Bisses selbst, im Verhältnis der Zahlen aus Java."""
@@ -1137,7 +1155,7 @@ class Look:
         for w in ("wing_l", "wing_r"):
             young[w] = {"scale": "1 - 0.35 * variable.jung"}
         self.add_animation("young", young, loop=True)
-        self.play("young", "variable.jung")
+        self.play("young", "variable.jung > 0")          # (die Maße rechnen schon mit `jung`: als Gewicht noch einmal, wären Halbwüchsige zu erwachsen)
         self.files["anim"][f"animation.kaw.{self.name}.flap"] = {"loop": True, "animation_length": rnd(beat, 4), "anim_time_update": "variable.schlag",
                                                                 "sound_effects": {str(rnd(beat * 0.3, 3)): {"effect": "flap"}}}
         self.animations["flap"] = f"animation.kaw.{self.name}.flap"

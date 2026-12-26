@@ -3,6 +3,7 @@
 //
 //   sprout(setzling, info)      lässt ihn wachsen; `info` aus GROWS: trees (einer davon), four (vier Setzlinge im Quadrat)
 import { world } from "@minecraft/server";
+import { ask } from "../core/bus.js";
 import { TREES } from "../data/block_rules.js";
 import { pick, randInt } from "../core/vec.js";
 import { look, near, work } from "./careful.js";
@@ -50,8 +51,8 @@ const at = (origin, cell) => ({ x: origin.x + cell.x, y: origin.y + cell.y, z: o
 const place = (dimension, where, permutation) => {
   const target = look(dimension, where);
   if (!target) return;
-  const wet = target.typeId === "minecraft:water" || target.isWaterlogged;
-  target.setPermutation(permutation);
+  const wet = target.typeId === "minecraft:water" || target.isWaterlogged, dyed = permutation.type.id === "kingdomsatwar:shadow_leaves" && ask("tinted", { dimension, at: where, permutation });
+  target.setPermutation(dyed || permutation);
   if (wet && !target.isWaterlogged && target.canContainLiquid("Water")) target.setWaterlogged(true);
 };
 

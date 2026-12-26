@@ -330,7 +330,7 @@ class Maker:
                 seen.append(cache[key])
         kinds = {next(iter(s.materials.values()))["render_method"] for s in seen}
         for part, look, props, state in zip(parts, seen, java, states):
-            info = looks[tuple(sorted(props.items()))]
+            info = looks[tuple(sorted((k, v) for k, v in props.items() if k != "land"))]      # (die Gegend kennt Java nicht als Zustand: blockstates.TINTED)
             part["minecraft:geometry"] = look.geometry if len(look.geometry) > 1 else look.geometry["identifier"]
             # was selbst leuchtet, bekommt wie in Java keine Schatten in den Ecken
             part["minecraft:material_instances"] = look.materials if not info["light"] else {k: {**m, "ambient_occlusion": 0.0} for k, m in look.materials.items()}

@@ -13,6 +13,8 @@ import "./flora.js";
 import { realmOf } from "./realms.js";
 import "./rest.js";
 import { landAt } from "./settle.js";
+import "./tint.js";
+import "./repaint.js";
 
 answer("land", ({ dimension, x, z, y }) => {
   const realm = realmOf(dimension);

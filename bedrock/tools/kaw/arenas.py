@@ -12,13 +12,14 @@ from .common import MOD
 #: Kennung -> Himmel, Dunst, wo der Dunst beginnt und endet, Höhe der Wolken, Höhe der Welt (unten, Schichten), Gras, Laub, Wasser und die Regeln aus
 #: BossArenaKind: reach (so weit reicht alles), fall (so tief darf man stürzen), pull (so nah am Hort wird man mitgezogen, so weit darüber/darunter),
 #: spawn (zwischen diesen Abständen erscheinen die Kämpfer), space (Abstand zweier Kämpfe), home (Welt des Horts)
+#: air: Asche in der Luft, Wahrscheinlichkeit in Java mal 60 (skies.py, OPEN) – nur eine Art, mehr erlaubt Bedrock keinem Biom
 WORLDS = {
     "arcane_sphere": {"sky": 0x120A26, "fog": 0x2A1A4C, "near": 28, "far": 150, "clouds": 58, "low": 0, "height": 256, "green": (0x8EB971, 0x71A74D, 0x6A4AC8), "music": "end",
                       "reach": 46, "fall": 14, "pull": (14, 8), "spawn": (12, 15), "space": 1024, "floor": 100},
     "moon_stage": {"sky": 0x2A1F5C, "fog": 0x6A4A9A, "near": 48, "far": 260, "clouds": 34, "low": 0, "height": 256, "green": (0xA6F0BE, 0xF6A6C8, 0x4FA8D8),
                    "reach": 34, "fall": 30, "pull": (22, 12), "spawn": (9, 15), "home": f"{MOD}:fae_realm"},
     "ember_forge": {"sky": 0x3A0A04, "fog": 0x7A2208, "near": 30, "far": 200, "clouds": 150, "low": 0, "height": 256, "green": (0xBFB755, 0xAEA42A, 0x3F76E4), "music": "crimson_forest",
-                    "air": {"ash": 1.2, "white_ash": 0.3}, "reach": 40, "fall": 60, "pull": (20, 12), "spawn": (3, 7), "home": "minecraft:nether"},
+                    "air": {"ash": 0.48}, "reach": 40, "fall": 60, "pull": (20, 12), "spawn": (3, 7), "home": "minecraft:nether"},
     "star_canopy": {"sky": 0x070B24, "fog": 0x1A2450, "near": 60, "far": 300, "clouds": 20, "low": 0, "height": 256, "green": (0x8EB971, 0x71A74D, 0x6A7AE0), "music": "end",
                     "reach": 40, "fall": 34, "pull": (22, 14), "spawn": (4, 9), "home": "minecraft:the_end"},
     "error_space": {"sky": 0x0C0014, "fog": 0x2A0A3A, "near": 40, "far": 220, "clouds": 40, "low": -64, "height": 384, "green": (0x91BD59, 0x77AB2F, 0x3F76E4),
@@ -26,7 +27,7 @@ WORLDS = {
     "throne_realm": {"sky": 0x0B0618, "fog": 0x2A1A40, "near": 40, "far": 260, "clouds": 512, "low": -64, "height": 384, "green": (0x8EB971, 0x71A74D, 0x6A4AC8), "music": "deep_dark",
                      "reach": 48, "fall": 40, "pull": (26, 16), "spawn": (6, 13), "home": f"{MOD}:the_void"},
     "world_maw": {"sky": 0x12060A, "fog": 0x3A1012, "near": 30, "far": 240, "clouds": 512, "low": -64, "height": 384, "green": (0x8EB971, 0x71A74D, 0x8A3A2A), "music": "soulsand_valley",
-                  "air": {"ash": 0.8}, "reach": 92, "fall": 48, "pull": (34, 18), "spawn": (15, 24), "home": f"{MOD}:the_abyss"},
+                  "air": {"ash": 0.3}, "reach": 92, "fall": 48, "pull": (34, 18), "spawn": (15, 24), "home": f"{MOD}:the_abyss"},
     "creation": {"sky": 0x2A1C64, "fog": 0xF0BE86, "near": 90, "far": 460, "clouds": 98, "low": -64, "height": 384, "green": (0x9AE07A, 0x7ACC5A, 0x5AC8FF),
                  "music": "kaw_creation", "reach": 132, "fall": 70, "pull": (16, 10), "spawn": (16, 30), "home": "minecraft:overworld", "floor": 150},
 }

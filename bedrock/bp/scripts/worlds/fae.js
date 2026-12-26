@@ -21,6 +21,8 @@ export const skins = [
   { top: own("fae_grass"), soil: own("fae_soil"), rock: own("faestone") }, { top: own("fae_moss"), soil: own("fae_soil"), rock: own("faestone") },
 ];
 const [GRASS, MOSS, SOIL, SAND, CLAY, STONE, CALCITE, ISLE_GRASS, ISLE_MOSS] = skins.keys();
+/** Gras hat in jeder Gegend seine eigene Farbe (tint.js), auch auf den Eilanden darüber */
+const [GRASS_OF, ISLE_GRASS_OF] = [GRASS, ISLE_GRASS].map(n => lands.map((_, k) => skins.push({ ...skins[n], top: `${own("fae_grass")}|kaw:land=${k + 1}` }) - 1));
 
 export function* shape(X, Z) {
   const [lakes, zone, wet, warm, hills, rugged, bumps, mounds, mask, spots] = yield* samples(X, Z, [LAKES, 16], [ZONE, 16], [VEGETATION, 16], [TEMPERATURE, 32], [HILLS, 16],
@@ -43,6 +45,7 @@ export function* shape(X, Z) {
     else if (steep(top, i) > 3) skin[i] = p > 0.8 ? CALCITE : STONE;
     else if (h <= SEA && here === LAKE) skin[i] = SAND;
     else skin[i] = here === GROVE ? (s > -0.35 ? MOSS : GRASS) : here === WOOD ? (p > 0.75 ? MOSS : GRASS) : here === THORN ? (p > 0.35 ? SOIL : GRASS) : GRASS;
+    if (skin[i] === GRASS) skin[i] = GRASS_OF[here];
   });
   under(ground, THICK);
   const layers = [ground];
@@ -53,12 +56,12 @@ export function* shape(X, Z) {
       v[i] = shapes[i] * 1.4 + ramp(mask[i], 0.22, 0.55, -2, 0.35) - 0.25;
       if (v[i] > 0) any = true;
     }
-    if (any) layers.push(isle(columns(v)));
+    if (any) layers.push(isle(columns(v), land));
   }
   return { X, Z, layers, land, height, sea: SEA };
 }
 
-function isle(v) {
+function isle(v, land) {
   const layer = new Layer();
   for (let i = 0; i < COLUMNS; i++) {
     if (v[i] <= 0) continue;
@@ -67,7 +70,7 @@ function isle(v) {
     const j = i & ~65;
     layer.low[i] = Math.floor(ISLE - 11 * Math.max(0, v[j]) * (0.7 + 0.3 * PATCHES[j])) & ~1;
     if (layer.low[i] > layer.top[i]) layer.low[i] = layer.top[i];
-    layer.skin[i] = PATCHES[i] > 0.5 ? ISLE_MOSS : ISLE_GRASS;
+    layer.skin[i] = PATCHES[i] > 0.5 ? ISLE_MOSS : ISLE_GRASS_OF[land[nearest(i)]];
   }
   return layer;
 }

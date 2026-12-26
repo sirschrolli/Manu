@@ -121,8 +121,9 @@ function ascend(boss) {
         sparks(boss, heart, 60, 3, 12);
         snd(boss, "blast", 6, 0.6);
         boss.shake(80, 0.9, 20);
-        run.sun = light(boss, SUN, heart, { size: 0.55, kind: "ei", life: 2000 });
       }
+      // (die Sonne erst nach dem Blitz: Ihr Schein stanzte sonst ein schwarzes Loch hinein, denn auch Durchsichtiges verdeckt auf dem Gerät die Funken dahinter)
+      if (t === SHATTER + 12) run.sun = light(boss, SUN, heart, { size: 0.55, kind: "ei", life: 2000 });
       if (t === WHITEN) for (const player of everybody(boss)) curtain(player, "firmament", { rise: 0.6, hold: 1.2, fall: 0.9 });
       if (t === SHIFT) shift(boss, "1", 18);
       if (t > SHATTER && t < REVEAL && t % 3 === 0) {
@@ -217,7 +218,7 @@ function transcend(boss) {
           run.sun?.grow(0.4 + (t - TURN) / (BIRTH - TURN) * 2);
           gather(boss, heart, 16, 14, HEX[EMBER]);
         }
-        if (t % 12 === 0) glare(boss, heart, EMBER, 9, 9);
+        if (t % 12 === 0) sparks(boss, heart, 18, 2.4, 7, HEX[EMBER]);          // (kein großes Licht um die Sonne: siehe ascend)
       }
       if (t === BIRTH) {
         run.sun?.remove();

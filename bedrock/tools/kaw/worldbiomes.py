@@ -174,7 +174,7 @@ BIOMES = {
         "patches": [*_rust(), _patch(0.14, 0.42, 0.05, top=_own("cracked_red_earth")), _patch(-0.62, -0.36, 0.05, top=_own("bone_sand"), mid=_own("bone_sand")),
                     _patch(0.6, 1.0, 0.0625, top=_own("rust_rock"), mid=_own("rust_rock"))],
         "steep": _own("rust_rock"),
-        "colors": (0xC29A86, 0xE3BC96, 0x6E5A4E, 0x3A2A24, 0xA8763F, 0x8F6238), "fog": (30, 176), "air": {"white_ash": 0.22, "red_spores": 0.03}, "music": "dripstone_caves"},
+        "colors": (0xC29A86, 0xE3BC96, 0x6E5A4E, 0x3A2A24, 0xA8763F, 0x8F6238), "fog": (30, 176), "air": {"white_ash": 0.22}, "music": "dripstone_caves"},
     "wisteria_vale": {
         "climate": (0.6, 0.7), "replaces": [("birch_forest", 0.25), ("flower_forest", 0.35), ("cherry_grove", 0.3), ("old_growth_birch_forest", 0.3)], "scale": 0.6,
         "tags": ["animal", "bee_habitat", "kaw_woodland"],

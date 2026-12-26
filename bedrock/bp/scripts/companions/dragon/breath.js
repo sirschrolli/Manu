@@ -32,11 +32,12 @@ export const middleOf = entity => {
  */
 function snoutOf(state, v) {
   const { dragon } = state, { scale } = stageOf(state), ahead = facing(dragon.getRotation().y), at = dragon.location;
-  if (!flies(state)) return add(at, { x: ahead.x * 2.8 * scale, y: scale, z: ahead.z * 2.8 * scale });
+  const young = clamp((1 - scale) / 0.72, 0, 1), reach = 3.45 - 0.62 * young;          // (Halbwüchsige: kürzerer Hals, größerer Kopf)
+  if (!flies(state)) return add(at, { x: ahead.x * reach * scale, y: (1.6 - 0.95 * young) * scale, z: ahead.z * reach * scale });
   const wanted = clamp(Math.atan2(v.y, Math.max(Math.hypot(v.x, v.z), 0.08)), -1.08, 0.87) * 0.6;
   state.tilt = state.tilt === undefined ? wanted : state.tilt + (wanted - state.tilt) * 0.28;
-  const c = Math.cos(state.tilt), s = Math.sin(state.tilt), far = (2.7 * c + 0.2 * s) * scale;
-  return add(at, { x: ahead.x * far, y: (1.06 + 2.7 * s - 0.2 * c) * scale, z: ahead.z * far });
+  const far = reach * Math.cos(state.tilt) * scale;
+  return add(at, { x: ahead.x * far, y: (0.95 - 0.3 * young + 3.1 * Math.sin(state.tilt)) * scale, z: ahead.z * far });
 }
 
 /** Beginnt den Odem in Richtung `direction` (Länge 1). `rider`: Er folgt dem Blick des Reiters. */
