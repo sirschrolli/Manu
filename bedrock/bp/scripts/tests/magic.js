@@ -10,7 +10,7 @@ import { chosen, choose, known, openSpells, RANKS, restOf, staffXp, withSpells }
 import { inscriptions, openTable } from "../magic/table.js";
 import { castSpell, manaCost, ORDER } from "../magic/spells.js";
 import { set } from "../hero/settings.js";
-import { row, shapesShown, single } from "../core/shapes.js";
+import { hoop, row, shapesShown, single } from "../core/shapes.js";
 import { foe } from "../gear/lib.js";
 
 const say = (...parts) => console.warn(`[KAW] MESSUNG ${parts.map(p => (typeof p === "string" ? p : JSON.stringify(p))).join(" ")}`);
@@ -158,6 +158,8 @@ probe("magie_gestalten", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(4);
   // Je Zauber die richtige Gestalt: Kristalle und Kerker, Ranken, Welle
   const cast = async (name, level) => {
+    other.teleport(s.spot(4));                       // (Frosthauch und Woge stoßen ihn fort)
+    await wait(1);
     castSpell(me, name, level);
     await wait(2);
     const found = shapes().map(e => [prop(e, "form"), prop(e, "count")]).sort((a, b) => a[0] - b[0]);
@@ -183,10 +185,10 @@ probe("magie_gestalten", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(flying(), [2], "Feuerblitz I");
   dimension.getEntities({ type: "kingdomsatwar:spell_projectile" }).forEach(e => e.remove());
   // Was die Bosse brauchen: jede Gestalt entsteht und vergeht
-  const kinds = ["spike", "vine", "moon", "coral", "fist", "flower"];
+  const kinds = ["spike", "vine", "moon", "coral", "fist", "flower", "web", "cog", "bars"];
   equal(kinds.map((kind, i) => single(dimension, { ...s.home, x: s.home.x + i - 3 }, kind, { size: 0.8, ticks: 10, tint: 0xd8c890 })), kinds.map(() => true), "einzelne Stücke");
   await wait(2);
-  equal(shapes().map(e => [prop(e, "form"), prop(e, "tint")]).sort((a, b) => a[0] - b[0]), [5, 6, 7, 8, 9, 10].map(form => [form, 0xd8c890]), "sechs Gestalten, getönt");
+  equal(shapes().map(e => [prop(e, "form"), prop(e, "tint")]).sort((a, b) => a[0] - b[0]), [5, 6, 7, 8, 9, 10, 13, 14, 15].map(form => [form, 0xd8c890]), "neun Gestalten, getönt");
   await wait(12);
   // Sechzehn Spitzen in einer Reihe: zwei Wesen, das zweite kommt, wenn das erste seine zwölf gesetzt hat
   ok(row(dimension, s.home, 0, { count: 16, step: 0.5, pace: 1, ticks: 8 }), "Reihe");
@@ -196,6 +198,10 @@ probe("magie_gestalten", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(shapes().map(e => prop(e, "count")).sort((a, b) => b - a), [12, 4], "dann die übrigen vier");
   await wait(18);
   equal(shapes().length, 0, "und alle vergehen");
+  ok(hoop(dimension, s.home, 0.6, 40, { ticks: 8, tint: 0xffd24a }), "Bebenring");
+  await wait(2);
+  equal(shapes().map(e => ["form", "size", "far", "life", "pace", "tint"].map(name => Math.round(prop(e, name) * 10) / 10)), [[12, 0.6, 40, 8, 1, 0xffd24a]], "Bebenring: woher, wie weit, wie hoch");
+  await wait(8);
   // Zu viele auf einmal: Der Rest wird mit Teilchen gezeichnet
   const all = Array.from({ length: 40 }, (_, i) => single(dimension, { ...s.home, x: s.home.x + (i % 10) - 5, z: s.home.z + Math.floor(i / 10) }, "spike", { ticks: 8 }));
   equal([all.filter(Boolean).length, shapesShown()], [32, 32], "höchstens zweiunddreißig zugleich");
@@ -358,7 +364,7 @@ probe("magie_tisch", async ({ ok, equal, player, dimension, at, wait }) => {
   me.resetLevel();
   me.addLevels(20);
   equal(await appears(true), 1, "über dem Tisch schwebt etwas");
-  await wait(15);
+  for (let i = 0; i < 30 && says("near")[0] !== true; i++) await wait(1);          // (sein Takt beginnt versetzt: core/time.js)
   equal(says("lit", "near", "staff", "ritual"), [0b101, true, 0, 0], "es zeigt Aether-Blitz und Frosthauch");
   ok(!foe(me, floating()[0]), "niemand hält es für einen Gegner");
   answers(me, ["spell.kingdomsatwar.fire", "gui.kingdomsatwar.magic_table.inscribe"]);

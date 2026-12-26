@@ -99,12 +99,19 @@ FADE_LATE = f"math.min(1, 1.5 - {AGE})"                                         
 CLOUDY = f"math.min({AGE} / 0.15, 1) * 0.85 * (1 - math.max(0, ({AGE} - 0.55) / 0.45))"   # BossParticle, durchscheinend
 
 
+#: Dicht vor der Kamera wird ein solches Teilchen kleiner und, wenn es durchscheint, blasser – ein einziges verdeckte sonst das halbe Bild (BossParticle.nearScale). In
+#: Bedrock kennt nur die Quelle den Abstand zur Kamera; was streut, kommt ihr näher. Sagt ein Gerät ihn nicht (0), bleibt alles, wie es ist (wie in bossart.py).
+FAR = "query.distance_from_camera"
+NEAR = (f"variable.fern = {FAR} > 0.05 ? math.max({FAR} - 0.5 * variable.spread.x, 0.4) : 40; variable.klar = math.clamp((variable.fern - 1) / 2.5, 0, 1);"
+        " variable.eng = variable.fern * 0.15 + math.pow(math.max(variable.fern - 5, 0), 2) * 0.5;")
+
+
 def boss(low, high, start, end, friction, gravity, bright, soft, spin, upright=False, zoom=1.0):
     """Eine der Odem-Wolken (client.boss.BossParticle.Style, Werte wie dort): wächst beim Fliegen und blendet aus."""
     grow = f"({start} + {round(end - start, 3)} * (1 - (1 - {AGE}) * (1 - {AGE})))"
     turning = None if upright or not spin else f"({R4} - 0.5) * {round(spin * 20 * 180 / math.pi, 1)}"
-    return fx("own", between(low, high + 1), f"{grow} * (0.8 + {R3} * 0.4) * {zoom}", gravity, friction, alpha=CLOUDY if soft else 1, material=BLEND if soft else CUT, lit=not bright,
-              spin=None if upright else f"{R2} * 360", turn=turning, most=40)
+    return dict(fx("own", between(low, high + 1), f"math.min({grow} * (0.8 + {R3} * 0.4) * {zoom}, variable.eng)", gravity, friction, alpha=f"{CLOUDY} * variable.klar" if soft else 1,
+                   material=BLEND if soft else CUT, lit=not bright, spin=None if upright else f"{R2} * 360", turn=turning, most=40), near=True)
 
 
 # Eigene Teilchen: Name -> (Beschreibung, Bilder). Die Bilder nennt assets/kingdomsatwar/particles/<name>.json.
@@ -266,7 +273,7 @@ def palette(name, text):
 
 def effect(name, f, sprite, prefix=MOD):
     """Baut die JSON-Datei eines Teilchens."""
-    components = {"minecraft:emitter_initialization": {"creation_expression": DEFAULTS}}
+    components = {"minecraft:emitter_initialization": {"creation_expression": f"{DEFAULTS} {NEAR}", "per_update_expression": NEAR} if f.get("near") else {"creation_expression": DEFAULTS}}
     if f["rate"]:
         per_second, seconds = f["rate"]
         components["minecraft:emitter_rate_steady"] = {"spawn_rate": per_second, "max_particles": 100}

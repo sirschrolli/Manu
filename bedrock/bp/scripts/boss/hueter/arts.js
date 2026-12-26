@@ -46,7 +46,7 @@ const ERUPT = {
   bone: (d, at, size) => fx.stand(d, "hand", at, { width: 1.5 * size, height: 1.9 * size, ticks: 20 }),
   crystal: (d, at, size, color) => fx.stand(d, "crystal", at, { width: 2 * size, height: 2.3 * size, ticks: 22, color }),
   vine: (d, at, size, color) => fx.stand(d, "vine", at, { width: 1.9 * size, height: 2.8 * size, ticks: 20, color }),
-  saw: (d, at, size, color) => fx.stand(d, "saw", at, { width: 2.8 * size, height: 2.8 * size, ticks: 20, rise: 0.06, color }),      // (das Rad füllt die untere Hälfte)
+  saw: (d, at, size, color, yaw) => fx.stand(d, "saw", at, { width: 2.8 * size, height: 2.8 * size, ticks: 20, rise: 0.06, color, yaw }),      // (als Bild füllt das Rad die untere Hälfte; es steht längs des Risses)
   pillar: (d, at, size, color) => fx.pillar(d, at, 0.9 * size, 4, 14, color),
   bloom(d, at, size, color) {
     fx.stand(d, "bloom", at, { width: 2.6 * size, height: 2.2 * size, ticks: 22, rise: 0.18, color });
@@ -87,7 +87,7 @@ export const rift = (name, look, { shape = "spike", tint = look.color, size = 1,
     const k = (t - OPEN) / 2;
     if (!Number.isInteger(k) || k >= segments) return;
     const g = spot(k);
-    ERUPT[shape](dimension, g, size, tint);
+    ERUPT[shape](dimension, g, size, tint, Math.atan2(-run.dir.x, run.dir.z) * 180 / Math.PI);
     sparks(boss, look, { ...g, y: g.y + 0.5 }, { n: 10, radius: 0.4, speed: 3.4, size: 0.35 });
     if (k % 2 === 0) play(boss, look.strike, g);
     boss.hit(boss.around(g, 1.6, 2.6), { damage, push: [0, up], from: g, afflict: hit, once: run.once });
@@ -105,10 +105,13 @@ export const barrage = (name, look, { impact = "pillar", tint = look.color, coun
   },
   tick(boss, target, t, run) {
     const { dimension } = boss;
-    if (impact === "cog" && t >= windup - 10 && (t - windup + 10) % 4 === 0) {
-      // ein Zahnrad stürzt herab und bleibt im Boden stecken
-      const at = run.spots[(t - windup + 10) / 4];
-      if (at) fx.line(dimension, "star", { ...at, y: at.y + 7 }, { ...at, y: at.y + 0.5 }, { n: 16, color: tint, size: 0.3, ticks: 8, spread: 0.7 });
+    if (impact === "cog" && t >= windup - 4 && (t - windup) % 4 === 0) {
+      // ein Zahnrad stürzt herab (vier Ticks lang) und bleibt im Boden stecken
+      const next = (t - windup) / 4 + 1, at = run.spots[next];
+      if (at) {
+        fx.line(dimension, "star", { ...at, y: at.y + 7 }, { ...at, y: at.y + 0.5 }, { n: 8, color: look.color, size: 0.2, ticks: 8, spread: 0.7 });
+        (run.fallen ??= [])[next] = fx.cog(dimension, at, radius * 0.75);
+      }
     }
     if (t < windup) {
       if (t % 5 === 0) for (const at of run.spots) sparks(boss, look, { ...at, y: at.y + 0.2 }, { n: 2, radius: radius * 0.6, speed: 0.6, lift: 1.5 });
@@ -116,7 +119,7 @@ export const barrage = (name, look, { impact = "pillar", tint = look.color, coun
     }
     const i = (t - windup) / 4, at = Number.isInteger(i) && run.spots[i];
     if (!at) return;
-    if (impact === "cog") fx.stand(dimension, "saw", at, { width: radius * 2.2, height: radius * 2.2, ticks: 26, rise: 0.04, color: tint });
+    if (impact === "cog") run.fallen?.[i] || fx.stand(dimension, "saw", at, { width: radius * 2.2, height: radius * 2.2, ticks: 26, rise: 0.04, color: tint });
     else ERUPT[impact](dimension, at, radius * 0.62, tint);
     sparks(boss, look, { ...at, y: at.y + 0.5 }, { n: 16, radius: radius * 0.4, speed: 3.5, size: 0.35 });
     const [id, volume, pitch] = look.strike;

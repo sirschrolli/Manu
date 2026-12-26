@@ -8,7 +8,9 @@
 //   cage(dimension, at, { size: 1, ticks: 30 })          Eiskristalle rings um jemanden
 //   roots(dimension, at, { size: 0.7, far: 0.6, ticks: 36 })       drei Ranken, die nach innen greifen
 //   wave(dimension, at, yaw, { width: 6, far: 9, ticks: 17 })      Flutwelle, die `far` Blöcke weit rollt
-//   single(dimension, at, "moon", { size: 1, ticks: 24 })          ein einzelnes Stück: spike, vine, moon (Mondkristalle), coral, fist, flower
+//   hoop(dimension, at, r0, r1, { ticks: 12, tint, height: 0.9 })       Bebenring: eine niedrige, leuchtende Wand, die von `r0` nach `r1` läuft
+//   single(dimension, at, "moon", { size: 1, ticks: 24 })          ein einzelnes Stück: spike, vine, moon (Mondkristalle), coral, fist, flower, cage, bars (eiserner
+//                                                                 Käfig), web (Netz um jemanden), cog (Zahnrad; `fall`: stürzt aus so vielen Blöcken herab, in vier Ticks ist es unten)
 //
 // `ground(punkt)`: wie hoch dort der Boden liegt (oder nichts, wo keiner ist). Größen wie die Maßstäbe in Java, `yaw` wie die Drehung eines Wesens,
 // `tint` (0xRRGGBB) tönt das Bild.
@@ -16,7 +18,7 @@
 import { later } from "./time.js";
 import { clamp } from "./vec.js";
 
-const ID = "kingdomsatwar:spell_fx", FORM = { ring: 0, path: 1, cage: 2, roots: 3, wave: 4, moon: 5, coral: 6, fist: 7, flower: 8, spike: 9, vine: 10, row: 11 }, MOST = 32, RAD = Math.PI / 180;
+const ID = "kingdomsatwar:spell_fx", FORM = { ring: 0, path: 1, cage: 2, roots: 3, wave: 4, moon: 5, coral: 6, fist: 7, flower: 8, spike: 9, vine: 10, row: 11, hoop: 12, web: 13, cog: 14, bars: 15 }, MOST = 32, RAD = Math.PI / 180;
 /** Schwankung von Winkel (Grad) und Seite (Anteil des Abstands) – dieselben Zahlen wie in tools/kaw/spells.py. */
 const jitter = i => 9 * Math.sin(i * 137 * RAD), aside = i => 0.25 * Math.sin((i * 97 + 40) * RAD);
 let shown = 0;
@@ -31,13 +33,14 @@ function show(dimension, at, form, ticks, values) {
   } catch {
     return false;                       // nicht geladen
   }
-  entity.setProperty("kingdomsatwar:form", FORM[form]);
-  for (const name in values) if (values[name] !== undefined) entity.setProperty(`kingdomsatwar:${name}`, values[name]);
+  // (zuerst sein Ende: Misslingt danach etwas, bleibt nichts stehen)
   shown++;
   later(ticks, () => {
     shown--;
     if (entity.isValid) entity.remove();
   }, "Zauberbild");
+  entity.setProperty("kingdomsatwar:form", FORM[form]);
+  for (const name in values) if (values[name] !== undefined) entity.setProperty(`kingdomsatwar:${name}`, values[name]);
   return true;
 }
 
@@ -83,6 +86,7 @@ export function path(dimension, at, yaw, { count = 5, far = 8, size = 0.5, ticks
 export const cage = (dimension, at, { size = 1, ticks = 30 } = {}) => show(dimension, at, "cage", ticks, { size, life: ticks, yaw: Math.random() * 360 });
 export const roots = (dimension, at, { size = 0.7, far = 0.6, count = 3, ticks = 36, yaw = Math.random() * 360, tint } = {}) => show(dimension, at, "roots", ticks, { count, size, far, life: ticks, yaw, tint });
 export const wave = (dimension, at, yaw, { width = 4, far = 7, ticks = 14 } = {}) => show(dimension, at, "wave", ticks, { size: width, far, life: ticks, yaw });
-export function single(dimension, at, kind, { size = 1, ticks = 24, yaw, tint } = {}) {
-  return show(dimension, at, kind, ticks, { count: 1, size, life: ticks, yaw: yaw ?? Math.random() * 360, tint });
+export const hoop = (dimension, at, r0, r1, { ticks = 12, tint, height = 0.9 } = {}) => show(dimension, at, "hoop", ticks, { size: r0, far: r1, life: ticks, yaw: 0, pace: height / 0.9, tint });
+export function single(dimension, at, kind, { size = 1, ticks = 24, yaw, tint, fall } = {}) {
+  return show(dimension, at, kind, ticks, { count: 1, size, life: ticks, yaw: yaw ?? Math.random() * 360, tint, pace: fall });
 }

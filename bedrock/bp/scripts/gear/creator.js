@@ -4,7 +4,7 @@ import { system } from "@minecraft/server";
 import { alive, dooms, heal } from "../core/combat.js";
 import { epitaph } from "../core/epitaph.js";
 import { later } from "../core/time.js";
-import { burstOf, circle, pillar, shake, shock } from "../magic/fx.js";
+import { burstOf, circle, flash, pillar, shake, shock } from "../magic/fx.js";
 import { aimed, away, ahead, body, burn, eyes, foe, fx, gear, hostile, inflict, near, pierce, roll, short, shove, sight, snd, strike, undead } from "./lib.js";
 import { whileWorn } from "./armor.js";
 import { shoot } from "./shots.js";
@@ -63,8 +63,9 @@ function lightSpear({ player, dimension, power }, from, look) {
 }
 /** Jeder dritte Treffer in Folge entfesselt eine Lichtwelle. */
 function lightWave({ player, dimension, power }, at) {
-  shock(dimension, up(at, 0.1), 0.6, 0.32, 12, GOLD, "star");
-  burstOf(dimension, "star", up(at, 1), { n: 16, radius: 0.3, speed: 5, size: 0.45, ticks: 10, color: HOLY, glow: true });
+  shock(dimension, up(at, 0.1), 0.6, 0.32, 16, GOLD, "star");
+  flash(dimension, up(at, 1), HOLY);
+  burstOf(dimension, "star", up(at, 1), { n: 8, radius: 0.3, speed: 5, size: 0.3, ticks: 10, color: HOLY, glow: true });
   sparks(dimension, up(at, 0.8), 30, { x: 1.2, y: 0.5, z: 1.2 }, 0.2);
   fx(dimension, "END_ROD", up(at, 0.6), 20, { x: 1.6, y: 0.3, z: 1.6 }, 0.08);
   snd(dimension, "kingdomsatwar:entity.schrolli.blast", at, 1, 1.3);
@@ -77,6 +78,7 @@ function lightPillar({ player, dimension, power }, at) {
     if (!player.isValid) return;
     pillar(dimension, at, 3.2, 24, 18, HOLY);
     shock(dimension, at, 3.2, 0.25, 14, GOLD, "star");
+    flash(dimension, up(at, 1), HOLY);
     fx(dimension, "END_ROD", up(at, 1), 16, { x: 1, y: 2, z: 1 }, 0.2);
     shake(dimension, at, 14, 1, 8);
     snd(dimension, "kingdomsatwar:entity.schrolli.pillar", at, 1.8, 1.2);

@@ -5,7 +5,7 @@ import { give, level as effectLevel } from "../core/effects.js";
 import { blockColor } from "../core/fx.js";
 import { actionbar, t } from "../core/text.js";
 import { later } from "../core/time.js";
-import { beam, burstOf, crystal, flatOf, lineOf, ringOf, shake, shock } from "../magic/fx.js";
+import { beam, crystal, flash, flatOf, lineOf, ringOf, shake, shock } from "../magic/fx.js";
 import { guardFor } from "./guard.js";
 import { attackOf, ahead, aimed, away, body, boss, burn, cone, count, eyes, foe, fx, ground, hostile, inflict, leap, near, pierce, prolong, roll, sees, shove, sight, snd, strike, target, through, under, wet } from "./lib.js";
 import { stall } from "./time.js";
@@ -87,7 +87,7 @@ gearItem("minute_hand", {
     const at = { ...victim.location };
     snd(dimension, "kingdomsatwar:item.minute_hand.hour", at, 2, 1);
     shock(dimension, at, 0.6, 0.4, 10, 0xffb347);
-    burstOf(dimension, "glow", up(at, 1), { n: 14, radius: 0.4, speed: 4, size: 0.5, ticks: 8, color: 0xffb347 });
+    flash(dimension, up(at, 1), 0xffb347);
     amber(dimension, up(at, 1), 30, { x: 1.2, y: 0.6, z: 1.2 });
     for (const other of near(dimension, at, 4, 2.5, e => foe(player, e))) {
       strike(other, 8 + 1.5 * sharp, player);

@@ -5,7 +5,7 @@ import { alive, heal } from "../core/combat.js";
 import { stat } from "../core/stats.js";
 import { actionbar, t } from "../core/text.js";
 import { BREAKS } from "../data/magic.js";
-import { burstOf, flatOf, ringOf, shake } from "../magic/fx.js";
+import { burstOf, flash, flatOf, ringOf, shake } from "../magic/fx.js";
 import { attackOf, body, boss, burn, burning, away, ahead, fireproof, foe, fx, hostile, inHand, inflict, isPlayer, near, night, note, place, ready, roll, short, shove, snd, strike, undead, under, wet } from "./lib.js";
 import { whileWorn } from "./armor.js";
 import { gearItem } from "./use.js";
@@ -357,7 +357,8 @@ function ban(player, target, power) {
   const { dimension } = player, at = { ...target.location };
   fx(dimension, "kingdomsatwar:glitch_pixel", { ...at, y: at.y + 0.6 }, 60, { x: 1.4, y: 0.4, z: 1.4 }, 0.2);
   flatOf(dimension, "wave", at, 0.4, 3.7, 9, { color: 0xf800f8 });
-  burstOf(dimension, "pixel", { ...at, y: at.y + 0.8 }, { n: 30, radius: 0.6, speed: 6, size: 0.3, ticks: 14, color: 0xf800f8, glow: true });
+  flash(dimension, { ...at, y: at.y + 0.8 }, 0xf800f8);
+  burstOf(dimension, "pixel", { ...at, y: at.y + 0.8 }, { n: 24, radius: 0.6, speed: 6, size: 0.22, ticks: 14, color: 0xf800f8, glow: true });
   snd(dimension, "kingdomsatwar:item.bannhammer.ban", at, 1.6, 1);
   actionbar(player, "§d", t("item.kingdomsatwar.bannhammer.ban"));
   for (const other of near(dimension, at, 3.5, 2, e => foe(player, e))) {

@@ -74,8 +74,8 @@ def small(ctx) -> Image.Image:
                 tile = _image(_white(((k < 0.11) & (r < 0.85 - 0.45 * t)) | (r < 0.2)))
             elif name == "star":                       # Funkeln: schmale Raute, die auf- und abschwillt
                 s = np.sin(np.pi * (i + 0.6) / 8.2)
-                u, v = np.abs(x + y) / 1.42, np.abs(x - y) / 1.42
-                tile = _image(_white(np.clip(1.25 - (u / (0.75 * s + 0.05) + v / (0.75 * s + 0.05)), 0, 1) ** 0.6))
+                away = np.abs(x) / (0.62 * s + 0.06) + np.abs(y) / (0.95 * s + 0.06)
+                tile = _image(_white(np.clip((1.05 - away) * 3, 0, 1) * np.where(away < 0.55, 1.0, 0.6)))
             elif name == "drop":
                 h = (1 - y) / 2
                 tile = _image(_white((np.abs(x) < 0.34 * np.sqrt(np.clip(np.sin(np.pi * np.clip(h, 0, 1) ** 1.6), 0, 1)) * (1 - 0.4 * t)) * 0.9, 0.8 + 0.2 * (x < 0)))

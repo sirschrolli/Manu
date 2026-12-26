@@ -38,6 +38,7 @@ const everyoneIn = () => EYE;
 const particleRoom = (d, at, n) => n;
 const playSound = () => undefined;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+const single = () => false, hoop = () => false;      // Gestalten (core/shapes.js) zeigt diese Vorschau nicht: Es kommen die Bilder und Funken, die sie ersetzen
 """
 
 

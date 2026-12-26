@@ -1,4 +1,4 @@
-"""Teilchen ohne Spiel ansehen und prüfen: teilchen.py ZIEL BILD.png [name,name] [--anzahl 14 --streuung 0.35 --tempo 0.05]
+"""Teilchen ohne Spiel ansehen und prüfen: teilchen.py ZIEL BILD.png [name,name] [--anzahl 14 --streuung 0.35 --tempo 0.05 --fern 6]
 
 Rechnet jede Formel der Teilchen wirklich aus (eigener kleiner Molang-Rechner) und zeichnet je Teilchen eine Reihe: die Wolke nach 0,05, 0,3, 0,8 und 1,6 Sekunden
 in einem Ausschnitt von 4 × 4 Blöcken. Bilder aus dem Spiel selbst gibt es hier nicht – an ihrer Stelle steht eine Scheibe in der Farbe des Teilchens.
@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kaw.molang import MolangError, run  # noqa: E402
+from kaw.molang import MolangError, run, runs  # noqa: E402
 
 TIMES = (0.05, 0.3, 0.8, 1.6)
 VIEW, CELL = 4.0, 150
@@ -65,6 +65,8 @@ def cloud(effect, options, moments):
     components = effect["particle_effect"]["components"]
     shared = {"count": options["count"], "speed": options["speed"], "size": 1, "life": options.get("life", 1), "emitter_age": 0, "emitter_random_1": random.random(),
               **{f"spread.{a}": options["spread"] for a in "xyz"}, **{f"motion.{a}": options["motion"][i] for i, a in enumerate("xyz")}, **{f"color.{a}": c for a, c in zip("rgb", options["color"])}}
+    # was die Quelle ausrechnet, etwa wie nah die Kamera ist
+    runs([components.get("minecraft:emitter_initialization", {}).get("per_update_expression", "")], shared, {"distance_from_camera": options.get("far", 6.0)})
     dt, now, alive, pictures = 0.025, 0.0, [], []
     if "minecraft:emitter_rate_steady" in components:
         rate, active = components["minecraft:emitter_rate_steady"]["spawn_rate"], components["minecraft:emitter_lifetime_once"]["active_time"]
@@ -94,11 +96,12 @@ def main():
     a.add_argument("--anzahl", type=int, default=14)
     a.add_argument("--streuung", type=float, default=0.35)
     a.add_argument("--tempo", type=float, default=0.05)
+    a.add_argument("--fern", type=float, default=6, help="so weit ist die Kamera weg: Manche werden dicht vor ihr kleiner und blasser")
     a = a.parse_args()
     rp = Path(a.ziel) / "rp"
     wanted = a.namen.split(",") if a.namen else None
     files = [f for f in sorted((rp / "particles/kaw").glob("*.json")) if not wanted or f.name.split(".")[0] in wanted]
-    options = {"count": a.anzahl, "spread": a.streuung, "speed": a.tempo, "motion": (0, 0, 0), "color": (1, 1, 1)}
+    options = {"count": a.anzahl, "spread": a.streuung, "speed": a.tempo, "motion": (0, 0, 0), "color": (1, 1, 1), "far": a.fern}
     columns = 2 if len(files) > 8 else 1
     rows = math.ceil(len(files) / columns)
     sheet = Image.new("RGB", (columns * (len(TIMES) * CELL + 8), rows * (CELL + 16)), (70, 86, 104))

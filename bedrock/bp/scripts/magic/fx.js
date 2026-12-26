@@ -39,6 +39,8 @@ export const arc = (dimension, from, to, color = 0xfff06a, width = 0.2, ticks = 
 export const pillar = (dimension, at, radius, height, ticks, color) => draw(drawPillar, dimension, at, radius, height, ticks, color);
 /** Ring aus Energie, der sich am Boden ausbreitet: von `r0` um `grow` Blöcke je Tick. */
 export const shock = (dimension, at, r0, grow, ticks, color, sprite = "glow") => draw(drawWave, dimension, at, r0, r0 + grow * ticks, ticks, { color, sprite, height: 0.4 });
+/** Kurzes Aufblitzen (in Java das Teilchen „flash“): ein einziger weicher Schein. */
+export const flash = (dimension, at, color, size = 1.7) => draw(burst, dimension, "glow", at, { n: 1, radius: 0, speed: 0, size, ticks: 5, color, glow: true });
 /** Der leise Ruf der Echoortung: zwei flache Ringe. */
 export function echo(dimension, at, radius, ticks, color) {
   draw(flat, dimension, "wave", at, 0.6, radius, ticks, { color, alpha: 0.5, sink: 0.5 });

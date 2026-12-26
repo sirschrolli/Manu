@@ -20,7 +20,7 @@
 import { CameraShakeType, MolangVariableMap, system } from "@minecraft/server";
 import { everyoneIn } from "../../core/everyone.js";
 import { particleRoom, sound as playSound } from "../../core/fx.js";
-import { single } from "../../core/shapes.js";
+import { hoop, single } from "../../core/shapes.js";
 import { dist } from "../../core/vec.js";
 
 /** Reihen und Felder der Bilder (wie in tools/kaw/bossart.py). */
@@ -303,24 +303,29 @@ export function circle(dimension, at, radius, ticks, { color = 0xff5030, sprite,
 /** Zauberkreis unter einem Boss, der ausholt. */
 export const castCircle = (dimension, at, radius, ticks, color) => flat(dimension, "circle", at, radius * 0.4, radius, ticks, { color, spin: 60, alpha: 0.9 });
 
-/** Welle, die über den Boden läuft: liegender Ring und Funken am Rand, beide genau so schnell wie der Treffer. */
+/** Welle, die über den Boden läuft: liegender Ring, darauf eine niedrige leuchtende Wand wie in Java und ein paar Funken, alle genau so schnell wie der Treffer. Ohne Wand
+ *  (es stehen schon zu viele Gestalten) zeigen mehr Funken, wo sie gerade ist. */
 export function wave(dimension, at, r0, r1, ticks, { color = 0xffffff, sprite = "cloud", height = 0.9 } = {}) {
   sign(dimension, "wave", at, r0 / 0.9, r1 / 0.9, ticks, { color });
-  ring(dimension, sprite, at, r0, { n: 70, grow: (r1 - r0) / ticks * 20, ticks, height, size: 0.4, up: 0.2 });
+  const wall = hoop(dimension, at, r0, r1, { ticks, tint: color, height: Math.max(0.9, height) });
+  ring(dimension, sprite, at, r0, { n: wall ? 8 + 2 * Math.max(r0, r1) : 24 + 3 * Math.max(r0, r1), grow: (r1 - r0) / ticks * 20, ticks, height, size: wall ? 0.22 : 0.3, up: wall ? 0.9 : 0.3 });
 }
 
 /** Was kürzer steht (und dafür alle paar Ticks neu kommt), ist als Bild besser dran: Ein Wesen müsste jedes Mal erst herauswachsen. */
 const BRIEF = 12;
 /** Was es plastisch gibt: Bild -> [Gestalt in core/shapes.js, ihre Höhe in Blöcken beim Maßstab 1]. */
-const SOLID = { spike: ["spike", 2.7], crystal: ["moon", 1.9], vine: ["vine", 3.4], fist: ["fist", 2], coral: ["coral", 1.9], bloom: ["flower", 2.5] };
-/** Etwas, das aus dem Boden bricht und wieder versinkt (SHAPES: spike, crystal, vine, fist, coral, bolt). Felsspitzen, Ranken, Fäuste … kommen plastisch, solange nicht
- *  schon zu viele stehen; sonst, und alles andere, als ein Bild, das zur Kamera schaut. */
-export function stand(dimension, shape, at, { width = 2, height = 3, ticks = 20, rise = 0.12, sink = 0.25, color = 0xffffff, alpha = 1, glow = false } = {}) {
+const SOLID = { spike: ["spike", 2.7], crystal: ["moon", 1.9], vine: ["vine", 3.4], fist: ["fist", 2], coral: ["coral", 1.9], bloom: ["flower", 2.5], cage: ["bars", 2.3], cocoon: ["web", 2], saw: ["cog", 2.8] };
+/** Etwas, das aus dem Boden bricht und wieder versinkt (SHAPES: spike, crystal, vine, fist, coral, bolt). Felsspitzen, Ranken, Fäuste … kommen plastisch (`yaw`: ihre
+ *  Richtung), solange nicht schon zu viele stehen; sonst, und alles andere, als ein Bild, das zur Kamera schaut. */
+export function stand(dimension, shape, at, { width = 2, height = 3, ticks = 20, rise = 0.12, sink = 0.25, color = 0xffffff, alpha = 1, glow = false, yaw } = {}) {
   const solid = !glow && ticks >= BRIEF && SOLID[shape];
-  if (solid && single(dimension, at, solid[0], { size: height / solid[1], ticks, tint: color === 0xffffff ? undefined : color })) return;
+  if (solid && single(dimension, at, solid[0], { size: height / solid[1], ticks, yaw, tint: color === 0xffffff ? undefined : color })) return;
   const [set, tile] = shapeOf(shape);
   spawn(dimension, glow && gloom(dimension, at) ? "stand_glow" : "stand", at, color, { tile, width, height, life: ticks / 20, rise, sink, alpha }, undefined, set);
 }
+
+/** Ein Zahnrad stürzt aus `fall` Blöcken herab, schlägt nach vier Ticks ein und bleibt schräg stecken. Gibt zurück, ob es zu sehen ist (sonst: stand „saw“). */
+export const cog = (dimension, at, size, { ticks = 34, fall = 7 } = {}) => single(dimension, at, "cog", { size, ticks, fall });
 
 /** Dieselbe Farbe, um den Anteil `f` zu Weiß hin aufgehellt. */
 const pale = (color, f) => [16, 8, 0].reduce((sum, s) => sum | (Math.round(((color >> s) & 255) + (255 - ((color >> s) & 255)) * f) << s), 0);
