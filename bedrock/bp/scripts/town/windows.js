@@ -423,7 +423,8 @@ function openReign(player, town) {
     entries: [
       { text: G("reign.collect"), info: price(rule.treasury), icon: "textures/kaw/item/gold_coin", run: () => {
         const { ok, text } = collect(player, town);
-        return openReign(player, town, notice(player, ok, text));
+        notice(player, ok, text);
+        return openReign(player, town);
       } },
       { text: G("reign.taxes"), info: rule.tax === "none" ? G("reign.tax.free") : G("reign.tax_line", t(`reign.kingdomsatwar.tax.${rule.tax}`), price(TAXES[rule.tax][0])), icon: "textures/kaw/item/bronze_coin", run: () => openTaxes(player, town) },
       { text: G("reign.decree"), info: rule.decree === "none" ? G("reign.decree.none") : t(`reign.kingdomsatwar.decree.${rule.decree}`), icon: `${UI}book_edit_default`, run: () => openDecrees(player, town) },

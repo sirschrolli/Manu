@@ -14,6 +14,7 @@ import { captain, member } from "../war/bounty/hideout.js";
 import { bounty, deliver, freeBunks, offered, openLedger, prisoners, ransom } from "../war/bounty/jail.js";
 import { throwKnife } from "../war/bounty/knives.js";
 import { rally } from "../war/bounty/pirates.js";
+import { intruder } from "../war/realm/watch.js";
 import { clearing } from "../story/ambush.js";
 
 const say = (...x) => console.warn(`[KAW] Kopfgeld: ${x.map(v => (typeof v === "string" ? v : JSON.stringify(v, (k, n) => (typeof n === "number" ? Math.round(n * 100) / 100 : n)))).join(" ")}`);
@@ -90,8 +91,10 @@ probe("Kopfgeld: Fesseln und Kerker", async ({ ok, equal, player, dimension, at,
   bandit.setDynamicProperty("kaw:yields", true);
   await wait(12);
   const most = health(bandit).effectiveMax;
+  const reported = [intruder({ owner: me.id }, bandit)];                    // meldet ihn die Wache einer Siedlung?
   hurt(bandit, most * 3, me);
   await wait(4);
+  reported.push(intruder({ owner: me.id }, bandit));
   ok(bandit.isValid && alive(bandit) && captiveOf(bandit)?.s === YIELDED, `ergibt sich nicht: ${JSON.stringify(captiveOf(bandit) ?? null)}`);
   say("ergeben", { Leben: health(bandit).currentValue, von: most, Haltung: [bandit.getProperty("kingdomsatwar:hands"), bandit.getProperty("kingdomsatwar:poses")] });
   await wait(12);                                                          // (der Hieb hat ihn noch geschoben)
@@ -119,6 +122,7 @@ probe("Kopfgeld: Fesseln und Kerker", async ({ ok, equal, player, dimension, at,
   equal(deliver(me, ledger), 1, "abgeliefert");
   await wait(30);
   equal([captiveOf(bandit)?.s, bandit.getProperty("kingdomsatwar:rest"), prisoners(dimension, ledger).length, freeBunks(dimension, ledger).length], [JAILED, 2, 1, 1], "sitzt auf der Pritsche");
+  equal([...reported, intruder({ owner: me.id }, bandit)], [true, false, false], "die Wache meldet ihn nur, solange er frei ist");
   ok(flat(bandit.location, { x: at.x - 8.5, z: at.z - 8.5 }) < 0.6 && bandit.location.y - at.y < 0.8, `sitzt bei ${JSON.stringify(bandit.location)}`);
   ok(feats.includes("kingdoms/jailer"), "Kerkermeister");
   equal(count(me, "minecraft:lead") + dimension.getEntities({ type: "minecraft:item" }).filter(e => e.getComponent("minecraft:item").itemStack.typeId === "minecraft:lead").length, 0, "eine Leine liegt herum");

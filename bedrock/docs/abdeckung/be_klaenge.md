@@ -59,7 +59,7 @@ stehen im Kopf von `tools/kaw/anzeigen.py`, `tools/kaw/leiste.py` und `bp/script
 | Zusehen im Dungeon (`DungeonWatchClient`) | fertig | Name, zehn Herzen und Tasten unten im Bild, wo sonst die Schnellleiste ist. |
 | Stein unter dem Blick des Basilisken (`BasiliskClient`) | fertig | Der Stein wächst in Schritten von fünf Hundertsteln; langsamer umsehen kann Bedrock nicht. |
 | Schimmer im Feentor und Gezeitentor (`FaePortalOverlay`, `TideGateOverlay`) | besser | Ziehende Schwaden und Funken statt des groben Blockbilds, dazu eigene Farben für Schattentor, Leeren- und Abgrundriss. |
-| Lichtblitze des Schöpfers (`CreatorClient`) | fertig | über die Kamera (gehört zu seinem Kampf). |
+| Lichtblitze des Schöpfers, Name der neuen Bühne (`CreatorClient`) | fertig | Das weiße Licht kommt von der Kamera und liegt zugleich über der Anzeige; darin steht, wohin der Hof sich wandelt: „Das Firmament“, „Das Herz der Sonne“. |
 
 Wegweiser, Wegkompass, Aufträge, Ruf und Belagerung haben auch in Java keine eigene Anzeige, nur Zeilen über der Schnellleiste. Hier zeigen Wegweiser und Kompass dazu Pfeil und Entfernung und einen
 Stern auf der Ortungsleiste.

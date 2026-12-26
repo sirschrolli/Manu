@@ -15,6 +15,7 @@ import { direction, rough } from "../compass.js";
 import { everyFighter, fighterOf } from "../fighter.js";
 import { onSpot } from "../army/brain.js";
 import { FOLLOW } from "../army/types.js";
+import { captiveOf } from "../bounty/captive.js";
 import { allTowns, townOf } from "../links.js";
 import { scene } from "../scene.js";
 import { kindOf } from "../sides.js";
@@ -90,7 +91,7 @@ export const lastReport = town => heard.get(town.id);
 /** Meldet man diesen Gegner? Krieger der Reiche, Banditen, Plünderer und wer mit der Siedlung in Fehde liegt – nicht jeden Zombie der Nacht. */
 export function intruder(town, entity) {
   const kind = kindOf(entity), f = fighterOf(entity);
-  if (f?.captive) return false;
+  if (kind.bandit && captiveOf(entity)) return false;          // wer gefangen ist (ergeben, gefesselt, im Kerker), dringt nicht ein
   if (kind.realm || kind.bandit || kind.raider) return true;
   const lord = kind.player ? entity.id : f?.side.lord;
   return !!lord && enemies(town.owner, lord);

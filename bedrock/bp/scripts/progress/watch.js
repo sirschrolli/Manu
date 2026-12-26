@@ -132,7 +132,11 @@ function travel(player) {
   add(player, "played", STRIDE);
   add(player, "alive", STRIDE);
   if (!old || old.dimension !== now.dimension) return;
-  if (now.sleeping && !old.sleeping) add(player, "nights");
+  if (now.sleeping && !old.sleeping) {
+    add(player, "nights");
+    const { x, y, z } = now.at;
+    if ([0, 0.6].some(down => player.dimension.getBlock({ x, y: y - down, z })?.typeId === "minecraft:straw_bed")) add(player, "sleep_in_straw_bed");
+  }
   const way = dist(old.at, now.at);
   if (way > 4 * STRIDE) return;              // weiter kommt keiner in dieser Zeit: Dann hat ihn etwas versetzt
   if (way < 0.05 && old.peak === undefined) return;
@@ -230,7 +234,6 @@ watch("playerInteractWithBlock", "Benutzen", ({ player, block, isFirstEvent, ite
   else if (id === "flower_pot" && held) add(player, "pot_flower");
   else if (id === "cauldron" && /banner$/.test(held)) add(player, "clean_banner");
   else if (/(^|:)(\w+_)?cake$/.test(id) || id.endsWith("candle_cake")) add(player, "eat_cake_slice");
-  else if (id === "kingdomsatwar:straw_bed") add(player, "sleep_in_straw_bed");
 });
 
 // Zucht: Bedrock sagt nur, dass etwas geboren wurde. Wer eben noch gefüttert hat, war es – bis die Begleiter es selbst ansagen („bred“).

@@ -14,7 +14,7 @@ const HOT = /^minecraft:(lava|flowing_lava|magma|fire|soul_fire|campfire|soul_ca
 /** Ist Glut in der Nähe? Zwölf Stichproben, damit die Suche nichts kostet. */
 function nearHeat(entity) {
   const at = entity.location;
-  if (entity.isInLava) return true;
+  if (HOT.test(entity.dimension.getBlock(at)?.typeId ?? "")) return true;
   for (let i = 0; i < 12; i++) {
     const block = entity.dimension.getBlock({ x: at.x + randInt(-3, 3), y: at.y + randInt(-2, 1), z: at.z + randInt(-3, 3) });
     if (block && HOT.test(block.typeId)) return true;

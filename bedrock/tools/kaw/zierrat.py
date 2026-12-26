@@ -133,7 +133,7 @@ def wind_seals(ctx):
         "relative_position": [f"math.cos({angle}) * 1.2", f"math.sin({NOW} * 92 + variable.i * 97) * 0.06", f"math.sin({angle}) * 1.2"],
         "rotation": f"{NOW} * (variable.lit ? 46 : 11) + variable.i * 57"}
     parts["minecraft:particle_appearance_billboard"] = {
-        "size": [size, size], "facing_camera_mode": "direction_z", "direction": {"mode": "custom_direction", "custom_direction": [f"math.cos({angle})", 0.365, f"math.sin({angle})"]},
+        "size": [size, size], "facing_camera_mode": "direction_z", "direction": {"mode": "custom", "custom_direction": [f"math.cos({angle})", 0.365, f"math.sin({angle})"]},
         "uv": {"texture_width": 32, "texture_height": 16, "uv": ["variable.lit ? 16 : 0", 0], "uv_size": [16, 16]}}
     parts["minecraft:particle_appearance_tinting"] = {"color": [shade, shade, shade, 1]}
     ctx.write("rp", "particles/wind_seal.particle.json", effect)

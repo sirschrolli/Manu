@@ -397,9 +397,9 @@ def walk_through(rp, vanilla) -> list[str]:
         want("auf einem Drachen", seen={f"{keys}ritt/tief": low, f"{keys}ritt/hoch": high, "middle/horse_heart_rend_1": False}, bag={
             f"{keys}ritt/tief/zahl": ("#text", "§r152"), f"{keys}ritt/hoch/leiste/fuellung": ("#clip_ratio", 0.34)})
     # Szenen und Tore: Fabriken bauen sie auf und wieder ab
-    for scene, gate, right in (("a1b0", "t0", (1, 0, 0)), ("a0b1", "t2", (0, 1, 1)), ("a0b0", "t0", (0, 0, 0))):
+    for scene, gate, right in (("a1b0", "t0", (1, 0, 0, 0, 0)), ("a0b1", "t2", (0, 1, 1, 0, 0)), ("a3b0", "t0", (0, 0, 0, 1, 0)), ("a0b4", "t0", (0, 0, 0, 0, 1)), ("a0b0", "t0", (0, 0, 0, 0, 0))):
         one.send(schirm.state(szene=scene, tor=gate))
-        got = tuple(len(one.find(path).children) for path in ("kaw_szenen/aufstieg_a", "kaw_szenen/aufstieg_b", "kaw_tiefe/tor_tide_da"))
+        got = tuple(len(one.find(path).children) for path in ("kaw_szenen/aufstieg_a", "kaw_szenen/aufstieg_b", "kaw_tiefe/tor_tide_da", "kaw_szenen/firmament_a", "kaw_szenen/sun_heart_b"))
         if got != right:
             out.append(f"Bildschirm: Szene {scene}, Tor {gate} baut {got} statt {right}")
     one.send(schirm.state(stein="s0600"))

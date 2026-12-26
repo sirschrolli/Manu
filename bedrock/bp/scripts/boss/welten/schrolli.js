@@ -17,7 +17,7 @@ import { BLADE_ARTS, IMPACT, STUCK, WEHR, parry, settle } from "./schrolli_kling
 import { SUN_ARTS } from "./schrolli_sonne.js";
 import { TRUE_ARTS } from "./schrolli_wahr.js";
 import {
-  COSMIC, EMBER, GOLD, HEX, HOLY, SUN, VOICE, WHITE, above, almighty, circle, forced, form, gather, glare, grounded, grown, headline, hole, hover, light, pull, raised, ring, snd, sparks, speak, speakOnce,
+  COSMIC, EMBER, GOLD, HEX, HOLY, SUN, VOICE, WHITE, above, almighty, circle, curtain, forced, form, gather, glare, grounded, grown, headline, hole, hover, light, pull, raised, ring, snd, sparks, speak, speakOnce,
   steer, stick, toward, truly, walk, whiten, turnBy,
 } from "./schrolli_licht.js";
 
@@ -123,7 +123,7 @@ function ascend(boss) {
         boss.shake(80, 0.9, 20);
         run.sun = light(boss, SUN, heart, { size: 0.55, kind: "ei", life: 2000 });
       }
-      if (t === WHITEN) for (const player of everybody(boss)) whiten(player, { rise: 0.6, hold: 1.2, fall: 0.9 });
+      if (t === WHITEN) for (const player of everybody(boss)) curtain(player, "firmament", { rise: 0.6, hold: 1.2, fall: 0.9 });
       if (t === SHIFT) shift(boss, "1", 18);
       if (t > SHATTER && t < REVEAL && t % 3 === 0) {
         run.sun?.go(heart);
@@ -206,7 +206,7 @@ function transcend(boss) {
         sparks(boss, top, 60, 5, 16, HEX[COSMIC]);
         snd(boss, "supernova", 7, 0.5);
         boss.shake(120, 1.1, 26);
-        for (const player of everybody(boss)) whiten(player, { rise: 0.8, hold: 1.4, fall: 1.2 });
+        for (const player of everybody(boss)) curtain(player, "sun_heart", { rise: 0.8, hold: 1.4, fall: 1.2 });
       }
       if (t === TURN) shift(boss, "2", 16);
       if (t > COLLAPSE) boss.vel = { x: 0, y: 0, z: 0 };

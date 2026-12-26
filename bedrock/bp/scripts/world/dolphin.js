@@ -41,7 +41,7 @@ touch("minecraft:dolphin", [{
   name: "feed",
   when: ({ item }) => FISH.has(item?.typeId),
   run: ({ entity, player }) => {
-    consume(player, "Mainhand");
+    consume(player);
     const at = entity.location;
     sound(entity.dimension, "mob.dolphin.eat", at);
     particle(entity.dimension, "happy_villager", { ...at, y: at.y + 0.8 }, { count: 6, spread: 0.5 });

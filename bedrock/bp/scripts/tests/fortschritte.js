@@ -173,3 +173,23 @@ probe("Fortschritte", async ({ ok, equal, player, dimension, at, wait }) => {
   world.getDimension("overworld").runCommand("weather clear");
   reset(me);
 }, { seconds: 110 });
+
+probe("Auf Stroh gebettet", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me, act } = await player(), time = world.getTimeOfDay();
+  const foot = { x: Math.floor(at.x) + 2, y: Math.floor(at.y), z: Math.floor(at.z) + 2 };
+  dimension.runCommand(`setblock ${foot.x} ${foot.y} ${foot.z} straw_bed ["minecraft:cardinal_direction"="south","head_piece_bit"=false]`);
+  dimension.runCommand(`setblock ${foot.x} ${foot.y} ${foot.z + 1} straw_bed ["minecraft:cardinal_direction"="south","head_piece_bit"=true]`);
+  const before = [count(me, "nights"), count(me, "sleep_in_straw_bed")];
+  world.setTimeOfDay(15000);
+  me.teleport({ x: foot.x - 0.7, y: at.y, z: foot.z + 0.5 });
+  await wait(20);
+  await act("interactBlock", foot, "Up");
+  for (let i = 0; i < 12 && !me.isSleeping; i++) await wait(5);
+  if (ok(me.isSleeping, `liegt nicht im Bett: ${dimension.getBlock(foot)?.typeId}`)) {
+    await wait(45);
+    equal([count(me, "nights") - before[0], count(me, "sleep_in_straw_bed") - before[1]], [1, 1], `eine Nacht, und auf Stroh (er liegt bei ${JSON.stringify(me.location)}, das Bett bei ${JSON.stringify(foot)})`);
+  }
+  me.teleport(at);
+  world.setTimeOfDay(time);
+  dimension.runCommand(`fill ${foot.x} ${foot.y} ${foot.z} ${foot.x} ${foot.y} ${foot.z + 1} air`);
+}, { seconds: 40 });

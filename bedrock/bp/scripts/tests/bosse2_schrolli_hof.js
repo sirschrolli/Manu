@@ -5,6 +5,7 @@ import { probe } from "./lib/probe.js";
 import { stage, steel } from "./lib/boss.js";
 import { brawl, field } from "./lib/welten.js";
 import { on } from "../core/bus.js";
+import { marked } from "../core/screen.js";
 import { allBosses, arenaWorld, bossIn, fightAt } from "../boss/core/index.js";
 import { noted } from "../boss/welten/lairs.js";
 import { become } from "../boss/welten/schrolli.js";
@@ -75,10 +76,13 @@ probe("schrolli_hof", async t => {
     ok(boss.valid && boss.state === "fight" && boss.scene, `Gestalt ${form}: stirbt, statt sich zu wandeln (${boss.state})`);
     strike();
     let ticks = 0;
+    const lights = new Set();                                  // was dabei auf der Bühne seiner Anzeige lag
     for (; ticks < 900 && boss.scene; ticks += 2) {
       await wait(2);
       quiet();
+      lights.add(marked(me, "kaw:szene") ?? "");
     }
+    ok([...lights].some(l => l.includes(String(form + 1))) && lights.has(""), `Gestalt ${form}: Der Name der neuen Bühne steht nicht im Licht oder bleibt stehen (${[...lights]})`);
     console.warn(`[KAW] schrolli: Verwandlung ${form} dauerte ${ticks} Ticks, ${Math.round((Date.now() - begin) / 1000)} s`);
     await wait(3);
     ok(boss.data.keep.form === form && boss.share > 0.99 && !boss.data.hidden && boss.bar === bar, `Gestalt ${form}: ${boss.data.keep.form}, Leben ${boss.share.toFixed(2)}, Leiste ${boss.bar}, verborgen ${boss.data.hidden}`);

@@ -1,5 +1,6 @@
 """Szenen auf dem Bildschirm: der Aufstieg des Helden (HeroLevelUpOverlay in Java) und das Licht der Unsterblichkeit (ImmortalOverlay). Hinter dem großen Titel
-blitzt es, ein Ring läuft nach außen, Strahlen schimmern, das Abzeichen mit der neuen Stufe springt herein, Funken stieben davon.
+blitzt es, ein Ring läuft nach außen, Strahlen schimmern, das Abzeichen mit der neuen Stufe springt herein, Funken stieben davon. Und wenn im Kampf gegen den
+Schöpfer der Hof wechselt (`stage`, CreatorClient in Java): gleißendes Licht über allem, darin der Name der neuen Bühne.
 
 Ganz unten (`depth`) liegt, was zwischen Auge und Welt kommt: der Schimmer dessen, der in einem Tor steht (FaePortalOverlay, TideGateOverlay; Schattentor und Risse
 haben hier auch einen), und der Stein, der unter dem Blick des Basilisken vom Rand her wächst (BasiliskClient).
@@ -18,6 +19,8 @@ GUI = "textures/kaw/gui/szene"
 #: Name -> (Farbe des Lichts, Farbe der Strahlen, steigen die Funken auf?)
 SCENES = {"aufstieg": ((255, 224, 150), (255, 206, 104), False), "unsterblich": ((255, 250, 226), (255, 236, 176), True)}
 SPARKS = 14
+#: Bühnen des Schöpfers: Name -> (Licht, Tinte, Sekunden: hell werden, hell bleiben, klären; wann der Name fort ist). Dieselben Zeiten wie in boss/welten/schrolli.js
+STAGES = {"firmament": ((255, 253, 244), (58, 42, 106), (0.6, 1.2, 0.9), 1.8), "sun_heart": ((255, 241, 210), (138, 48, 8), (0.8, 1.4, 1.2), 3.0)}
 #: Tor -> (dunkle Wolken, helle Wolken, Rand, Sekunden bis zur vollen Stärke); dieselbe Reihenfolge wie GATES in scripts/core/screen.js
 GATES = {"fae": ((168, 74, 178), (255, 186, 150), (255, 190, 220), 2.0), "tide": ((12, 66, 112), (64, 190, 178), (10, 60, 110), 1.5), "shadow": ((44, 18, 84), (150, 92, 226), (22, 8, 48), 1.5),
          "void": ((26, 14, 74), (126, 104, 255), (10, 4, 36), 1.0), "abyss": ((92, 14, 10), (255, 112, 44), (44, 4, 4), 1.0)}
@@ -63,6 +66,18 @@ def pictures() -> dict:
 
 
 # ------------------------------------------------------------------------------------------------------------ Bewegungen
+def ornaments() -> dict:
+    """Neben dem Namen einer Bühne: eine Linie, die nach außen verblasst, und eine kleine Raute."""
+    line, lozenge = Image.new("RGBA", (64, 1)), Image.new("RGBA", (5, 5))
+    for x in range(64):
+        line.putpixel((x, 0), (255, 255, 255, round(255 * (1 - x / 64))))
+    for x in range(5):
+        for y in range(5):
+            if abs(x - 2) + abs(y - 2) < 4:
+                lozenge.putpixel((x, y), (255, 255, 255, 255))
+    return {"strich_rechts": line, "strich_links": line.transpose(Image.Transpose.FLIP_LEFT_RIGHT), "raute": lozenge}
+
+
 def move(kind: str, start, end, seconds: float, easing="linear", then=None) -> dict:
     return {"anim_type": kind, "from": start, "to": end, "duration": seconds, "easing": easing, **({"next": f"@kaw_szenen.{then}"} if then else {})}
 
@@ -144,13 +159,35 @@ def scene(name: str, moves: dict) -> dict:
     return {"type": "panel", "size": ["100%", "100%"], "controls": parts}
 
 
+def stage(name: str, moves: dict) -> dict:
+    """Der Hof wechselt: Licht hüllt alles ein (in ihm entsteht die neue Bühne), und wenn es am hellsten ist, steht darin ihr Name; dann klärt es sich."""
+    light, ink, (rise, hold, fall), gone = STAGES[name]
+    anim, key = chain(name, moves), f"arena.{MOD}.creation.{name}"
+    seen = lambda what, much: anim(what, ("alpha", 0.0, 0.0, round(rise - 0.2, 2)), ("alpha", 0.0, much, 0.4, "out_quad"), ("alpha", much, much, round(gone - rise - 0.6, 2)),  # noqa: E731
+                                   ("alpha", much, 0.0, 0.4, "in_quad"))
+    word = lambda what, text, scale, much, **more: {"type": "label", "text": text, "color": tone(ink), "shadow": False, "font_scale_factor": scale, "text_alignment": "center",  # noqa: E731
+                                                    "size": ["default", "default"], "layer": 2, "alpha": seen(what, much), **more}
+    beside = lambda side: {"type": "panel", "size": [120, "100%"], "controls": [{"linie": picture(f"{GUI}/strich_{side}", ["100%", 1], 2, color=tone(ink), alpha=seen(f"linie_{side}", 0.8))}]}  # noqa: E731
+    lozenge = lambda side: {"type": "panel", "size": [17, "100%"], "controls": [{"bild": picture(f"{GUI}/raute", [5, 5], 2, color=tone(ink), alpha=seen(f"raute_{side}", 1.0))}]}  # noqa: E731
+    title = {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", 26], **at("center", 0, "-8% + 12px"), "controls": [
+        {"links": beside("links")}, {"raute_links": lozenge("links")},
+        {"feld": {"type": "panel", "size": ["100%c", "100%"], "controls": [{"name": word("name", key, 2.6, 1.0)}]}},
+        {"raute_rechts": lozenge("rechts")}, {"rechts": beside("rechts")}]}
+    # (die Bühne liegt um ein Viertel nach oben versetzt, dieses Licht füllt den ganzen Bildschirm)
+    return {"type": "panel", "size": ["100%", "100%"], "offset": [0, "25%"], "layer": 30, "controls": [
+        {"licht": picture(f"{GUI}/weiss", ["100%", "100%"], 1, color=tone(light), alpha=anim("licht", ("alpha", 0.0, 1.0, rise, "in_out_sine"), ("alpha", 1.0, 1.0, hold), ("alpha", 1.0, 0.0, fall, "in_out_sine")))},
+        {"titel": title}, {"beiname": word("beiname", f"{key}.subtitle", 1.1, 0.85, **at("center", 0, "-8% + 35px"))}]}
+
+
 def screen() -> dict:
     moves, scenes = {}, {}
     for name in SCENES:
         scenes[name] = scene(name, moves)
+    for name in STAGES:
+        scenes[name] = stage(name, moves)
     factories = []
     for turn, first in (("a", 1), ("b", 3)):
-        for n, name in enumerate(SCENES, 1):
+        for n, name in enumerate([*SCENES, *STAGES], 1):
             factories.append({f"{name}_{turn}": {
                 "type": "collection_panel", "size": ["100%", "100%"], "factory": {"name": f"kaw_{name}_{turn}", "control_name": f"kaw_szenen.{name}"},
                 "property_bag": {"#collection_length": 0}, "bindings": [read("szene", cut(first, first + 1), "#n"), own(f"(1 * (#n = {n}))", "#collection_length")]}})
@@ -165,9 +202,12 @@ def screen() -> dict:
 
 def run(ctx) -> None:
     from_java = Image.open(ctx.source(f"assets/{MOD}/textures/misc/stone_gaze.png")).convert("RGBA")
-    for name, image in {**pictures(), "stein": from_java, "weiss": Image.new("RGBA", (4, 4), (255, 255, 255, 255))}.items():
+    for name, image in {**pictures(), "stein": from_java, "weiss": Image.new("RGBA", (4, 4), (255, 255, 255, 255)), **ornaments()}.items():
         file = ctx.rp / f"{GUI}/{name}.png"
         ctx._make_room(file)
         file.parent.mkdir(parents=True, exist_ok=True)
         image.save(file)
+    for name in STAGES:
+        for part in ("", ".subtitle"):
+            ctx.text_from(f"arena.{MOD}.creation.{name}{part}", f"arena.{MOD}.creation.{name}{part}")
     ctx.write("rp", "ui/kaw_szenen.json", screen())

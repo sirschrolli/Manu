@@ -53,8 +53,8 @@ def check_sounds(bp, rp, with_files):
         if d.get("category") not in ("ambient", "block", "hostile", "music", "neutral", "player", "record", "ui", "weather", "bottle"):
             faults.append(f"Klang {name}: Kategorie {d.get('category')}")
         paths = [s if isinstance(s, str) else s["name"] for s in d.get("sounds", [])]
-        for path, n in Counter(paths).items():
-            if n > 1:
+        for (path, _), n in Counter((path, isinstance(s, dict) and s.get("pitch")) for path, s in zip(paths, d.get("sounds", []))).items():
+            if n > 1:                                                               # (dieselbe Datei in anderer Tonhöhe ist eine eigene Spielart: blows.py)
                 faults.append(f"Klang {name}: {path} doppelt")
         for path in paths:
             if path.startswith("sounds/kaw/"):
@@ -84,7 +84,7 @@ def check_sounds(bp, rp, with_files):
             if bedrock and bedrock not in known:
                 faults.append(f"data/sounds.js: {java} -> {bedrock} gibt es nicht")
         listed = {f"kaw.{head}.{word}" for head, text in (exported(table, "OWN") or {}).items() for word in text.split()[::2]}
-        for name in listed ^ set(own):
+        for name in listed ^ {name for name in own if not re.match(r"kaw\.item\.(heavy|wide|quick)\.", name)}:          # (die Hiebe spielt das Spiel selbst: blows.py)
             faults.append(f"data/sounds.js und Verzeichnis nennen nicht dasselbe: {name}")
     return known
 

@@ -13,6 +13,8 @@ import ids as identifiers
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 from collections import Counter
 from functools import lru_cache
@@ -482,6 +484,22 @@ def check_scripts(bp):
                     problems.append(f"{where}:{number}: {why}")
 
 
+def check_motes(bp, rp):
+    """Teilchen und Nebel gegen Mojangs Schema, jede Formel gerechnet: Ein falsches Wort („custom_direction“), und das Gerät zeigt das Teilchen falsch oder gar nicht."""
+    import pruefe_klaenge                                              # erst hier: Es benutzt diese Datei selbst
+    pruefe_klaenge.check_particles(bp, rp)
+    pruefe_klaenge.check_fogs(bp, rp)
+    problems.extend(f"Teilchen und Nebel: {line}" for line in [*pruefe_klaenge.faults, *pruefe_klaenge.check.problems])
+
+
+def check_calls(bp):
+    """Angaben, die eine Funktion gar nicht liest (aufrufe.mjs): Das meldet sonst niemand, sie fehlen einfach."""
+    node = shutil.which("node")
+    if node:
+        done = subprocess.run([node, "--expose-internals", "--no-warnings", str(Path(__file__).with_name("aufrufe.mjs")), str(bp / "scripts")], capture_output=True, text=True)
+        problems.extend(f"Aufruf: {line}" for line in (done.stdout if done.returncode == 0 else done.stderr[-300:]).splitlines() if line.strip())
+
+
 def sizes(out):
     for pack in ("bp", "rp"):
         total = Counter()
@@ -507,6 +525,8 @@ def main():
     check_streams(rp)
     check_displays(bp, rp)
     problems.extend(klangnamen.faults(bp, rp))                         # jeder genannte Klang, jedes genannte Teilchen gibt es
+    check_motes(bp, rp)
+    check_calls(bp)
     if SCHEMAS.exists():
         problems.extend(f"Gerät: {kind}: {line}" for kind, lines in pruefe_geraet.Checker(out).run().items() for line in lines)          # was auf dem Gerät eine Fehlerzeile auslöst
     sizes(out)

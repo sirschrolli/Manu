@@ -2,6 +2,7 @@
 // stehen in schrolli_himmel.js (Luft), schrolli_klinge.js (Boden), schrolli_wahr.js und schrolli_sonne.js (Wahre Gestalt, der Allmächtige).
 // Zeiten in Ticks seit Beginn der Kunst, wie in Java (SchrolliAttacks).
 import { attack, bossCard, fx, middle, unit, wrap } from "../core/index.js";
+import { scene } from "../../core/screen.js";
 import { join, t, tell, title } from "../../core/text.js";
 import { dist, flat, lerp, rand, randInt } from "../../core/vec.js";
 import { conceal, flash, groundWave } from "./common.js";
@@ -92,6 +93,13 @@ export function whiten(player, { rise = 0.2, hold = 0.2, fall = 0.8 } = {}) {
   } catch {
     // gerade ohne Kamera
   }
+}
+/** Der Hof wechselt: weißes Licht über allem, und wenn es am hellsten ist, steht darin der Name der neuen Bühne (CreatorClient; gemalt in tools/kaw/szenen.py, `stage`,
+ *  mit denselben Zeiten). */
+export function curtain(player, name, seconds) {
+  whiten(player, seconds);
+  const ticks = Math.round((seconds.rise + seconds.hold + seconds.fall) * 20), key = `arena.kingdomsatwar.creation.${name}`;
+  if (!scene(player, name, ticks + 4)) title(player, t(key), t(`${key}.subtitle`), { fadeIn: 8, stay: ticks - 30, fadeOut: 8 });
 }
 
 // ---------------------------------------------------------------------------------------------------------------- Bewegung

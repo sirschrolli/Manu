@@ -179,15 +179,16 @@ export function arriving(player) {
   return now < own.away;
 }
 
-const SCENES = { aufstieg: 1, unsterblich: 2 };
-/** Zwei Fabriken je Szene wechseln sich ab: Nur was neu entsteht, bewegt sich von vorn. */
+const SCENES = { aufstieg: 1, unsterblich: 2, firmament: 3, sun_heart: 4 };
+/** Zwei Fabriken je Szene wechseln sich ab: Nur was neu entsteht, bewegt sich von vorn. Falsch, wenn seine Anzeige keine Szenen kennt. */
 export function scene(player, name, ticks = 70) {
-  if (ask("plain_screen", { player }, false)) return;
+  if (ask("plain_screen", { player }, false)) return false;
   const own = screen(player);
   own.turn = !own.turn;
   const content = own.turn ? `a${SCENES[name]}b0` : `a0b${SCENES[name]}`;
   mark(player, "kaw:szene", content);
   later(ticks, () => player.isValid && marked(player, "kaw:szene") === content && mark(player, "kaw:szene", ""), "Szene");
+  return true;
 }
 
 /** Tore, deren Schimmer es gibt (dieselbe Reihenfolge wie GATES in tools/kaw/szenen.py). */
