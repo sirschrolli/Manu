@@ -652,7 +652,9 @@ final class BedrockStructures {
             // Arten, die ohnehin mehrere Muster haben (Themen, Trümmerarten), brauchen weniger Spielarten je Muster
             int variants = switch (sample.kind()) {
                 case DUNGEON, GIANT_BONES, DUNE_RUIN, CLAM_FIELD, FALLEN_STAR -> 2;
-                case VOLCANO, SILENT_CATHEDRAL, ROBBER_CASTLE, HORTFESTE, ASH_FORGE, STARWATCH, TRAP_TEMPLE, CORAL_PALACE -> 2;
+                case VOLCANO, SILENT_CATHEDRAL, ROBBER_CASTLE, HORTFESTE, ASH_FORGE, STARWATCH, CORAL_PALACE -> 2;
+                // (wer sich darin verlaufen soll, darf den Weg nicht schon kennen; nur hinten anfügen, die Nummern stehen in gespeicherten Welten)
+                case LABYRINTH, DEEP_DUNGEON, TRAP_TEMPLE -> 8;
                 default -> 3;
             };
             for (int v = 0; v < variants; v++) {

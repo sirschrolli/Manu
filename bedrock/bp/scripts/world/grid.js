@@ -11,47 +11,23 @@
 //
 // Dörfer stehen zwar im selben Los, ihre Häuser folgen aber jedes für sich dem Land: Sie baut das Script (yard.js) genau dort, wo das Los sie hinlegt. In Land,
 // das älter ist als diese Fassung, hat der Generator nichts gesetzt (`isOldLand`).
-import { world } from "@minecraft/server";
 import { among, biomeOf, ring, tempo } from "./climate.js";
 import { PUZZLE } from "./generated/puzzle.js";
 import { RULES } from "./generated/rules.js";
 import { SITES } from "./generated/sites.js";
 import { CELL, isOldLand, placesNear, spin } from "./places.js";
-
-const MASK = (1n << 48n) - 1n, FACTOR = 0x5DEECE66Dn, signed = v => BigInt.asIntN(64, v);
-/** Javas Zufallszahlen (java.util.Random) */
-class Random {
-  constructor(seed) {
-    this.seed = (BigInt.asUintN(64, seed) ^ FACTOR) & MASK;
-  }
-  next(bits) {
-    this.seed = (this.seed * FACTOR + 0xBn) & MASK;
-    return Number(BigInt.asIntN(32, this.seed >> BigInt(48 - bits)));
-  }
-  int(n) {
-    if ((n & (n - 1)) === 0) return Number((BigInt(n) * BigInt(this.next(31))) >> 31n);
-    for (;;) {
-      const u = this.next(31), r = u % n;
-      if (u - r + (n - 1) < 2 ** 31) return r;
-    }
-  }
-  long() {
-    return signed((BigInt(this.next(32)) << 32n) + BigInt(this.next(32)));
-  }
-}
-let seed;
-const seeded = () => (seed ??= BigInt(world.seed));
+import { JavaRandom, signed, worldSeed } from "./random.js";
 
 /** Der Chunk, in dem diese Masche ihr Bauwerk hat */
 export function startOf(layer, cx, cz) {
-  const { spacing, separation, layers } = PUZZLE, r = new Random(signed(BigInt(cx) * 341873128712n + BigInt(cz) * 132897987541n + seeded() + BigInt(layers[layer].salt)));
+  const { spacing, separation, layers } = PUZZLE, r = new JavaRandom(signed(BigInt(cx) * 341873128712n + BigInt(cz) * 132897987541n + worldSeed() + BigInt(layers[layer].salt)));
   const wide = spacing - separation, x = r.int(wide), z = r.int(wide);
   return [cx * spacing + x, cz * spacing + z];
 }
 /** Die Zufallszahlen eines Chunks: Mit ihnen beginnen die Auswahl und dann noch einmal jedes Bauwerk */
 export function chunkRandom(x, z) {
-  const r = new Random(seeded()), a = r.long(), b = r.long();
-  return new Random(signed((BigInt(x) * a) ^ (BigInt(z) * b) ^ seeded()));
+  const r = new JavaRandom(worldSeed()), a = r.long(), b = r.long();
+  return new JavaRandom(signed((BigInt(x) * a) ^ (BigInt(z) * b) ^ worldSeed()));
 }
 /** Je Los: die Biome, in denen es passt (eine Art mit mehreren Bauarten hat mehrere Lose: Eisverlies, Sandgrab …) */
 const homes = new Map(Object.values(PUZZLE.layers).flatMap(({ order }) => order).filter(lot => lot[3]).map(lot => [lot, new Set(lot[3])]));

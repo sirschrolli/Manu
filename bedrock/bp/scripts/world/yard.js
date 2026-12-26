@@ -13,7 +13,7 @@ import { everyone } from "../core/everyone.js";
 import { every, report } from "../core/time.js";
 import { grounds, landscape, raise, RIM, variants, work } from "./build.js";
 import { register } from "./anchors.js";
-import { among, awaited, biomeOf, briskly, closest, eagerly, landAt } from "./climate.js";
+import { among, awaited, biomeOf, briskly, closest, eagerly, landAt, SEAS } from "./climate.js";
 import { hasOldLand } from "./era.js";
 import { PUZZLE } from "./generated/puzzle.js";
 import { RULES } from "./generated/rules.js";
@@ -33,6 +33,7 @@ import { findSpot, reach, SEAWARD, shapes, span } from "./spot.js";
 import { glimpse, lived, marksOf } from "./torn.js";
 import { findUnique, reserve } from "./unique.js";
 import { makeWay } from "./vanilla.js";
+import { standing, tidy } from "./cities.js";
 import { suit } from "./villages.js";
 
 export { hasOldLand };
@@ -101,7 +102,6 @@ function* pledged(dimension, name, cx, cz) {
   return out;
 }
 
-const SEAS = ["ocean", "deep_ocean", "cold_ocean", "deep_cold_ocean", "lukewarm_ocean", "deep_lukewarm_ocean", "warm_ocean", "frozen_ocean", "deep_frozen_ocean"].map(b => `minecraft:${b}`);
 /** Wohin geht es von diesem Strand aufs Meer? { x, z, turn } – die Wasserkante und die Drehung, deren Seeseite dorthin zeigt */
 function* seaside(dimension, { x, z }) {
   let best;
@@ -248,7 +248,9 @@ async function construct({ name, cx, cz, extra, place: planned, more }, dimensio
 /** Was im Umkreis schon steht, noch vom Generator kommt oder versprochen ist: Kästen, in die nichts hineinragen darf */
 function* obstacles(dimension, name, box, self) {
   if (name === "overworld") return (yield* builtUp(dimension, box, { except: self?.id, villages: false })).map(b => grow(b, 6));
-  return placesNear(dimension, { x: (box.x0 + box.x1) / 2, z: (box.z0 + box.z1) / 2 }, 320, undefined, true).filter(place => place.id !== self?.id).map(place => grow(place.box, 6));
+  // (im Ende auch Minecrafts Städte, soweit sie stehen bleiben)
+  return [...placesNear(dimension, { x: (box.x0 + box.x1) / 2, z: (box.z0 + box.z1) / 2 }, 320, undefined, true).filter(place => place.id !== self?.id).map(place => place.box), ...standing(dimension, box)]
+    .map(b => grow(b, 6));
 }
 
 /** Führt ein Vorhaben aus. Gibt den fertigen Ort zurück; undefined, wenn es dort nicht geht. */
@@ -259,6 +261,8 @@ async function carryOut(plan) {
   const load = (box, fn) => withLoaded(dimension, box, fn, "bau"), lists = kinds.map(kind => shapes(kind, dice, v, biome && looks(kind, biome)));
   // (kein Stück größer als nötig: Neues Land zu erzeugen, dauert am längsten)
   const area = grow(wish, slack), box = grow(area, must ? RIM : RIM - 4);
+  // (im Ende: Ragt Minecrafts Endstadt herein, verschwindet sie zuerst)
+  await tidy(dimension, box);
   const taken = await eagerly(work(obstacles(dimension, name, box, plan.place), "Nachbarn"));
   let place;
   await load(box, async narrow => {

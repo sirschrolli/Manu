@@ -122,7 +122,9 @@ class Rules:
             layer = "deep" if kind in DEEP else "shore" if kind in SHORE else "biomes"
             if layer == "shore" and not biome.endswith(STRAND):
                 continue
-            found.setdefault(self.sites[kind]["world"], {}).setdefault(layer, {}).setdefault(biome, []).append((kind, each))
+            # (Muschelfeld, Korallenpalast und Gebeine des Seedrachen liegen in den Meeren der Oberwelt und im Urmeer)
+            world = "urmeer" if biome.startswith(f"{MOD}:urmeer_") else self.sites[kind]["world"]
+            found.setdefault(world, {}).setdefault(layer, {}).setdefault(biome, []).append((kind, each))
         out: dict = {}
         for world, layers in found.items():
             for layer, biomes in layers.items():
@@ -147,8 +149,8 @@ class Rules:
         return out
 
     def alone(self) -> dict:
-        """{Art: [Mindestabstand, Höchstabstand vom Ursprung]}"""
-        return {self.sets[n]["structures"][0]["structure"].split(":")[1]: [self.sets[n]["placement"]["min_distance"], self.sets[n]["placement"]["max_distance"]]
+        """{Art: [Mindestabstand, Höchstabstand vom Ursprung, Javas Salz]}"""
+        return {self.sets[n]["structures"][0]["structure"].split(":")[1]: [self.sets[n]["placement"][key] for key in ("min_distance", "max_distance", "salt")]
                 for n in sorted(ALONE - {"dragon_lairs", "realm_towers"})}
 
 

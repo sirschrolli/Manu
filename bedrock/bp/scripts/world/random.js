@@ -51,3 +51,33 @@ export class Dice {
     return out.sort((a, b) => a[1] - b[1]).map(e => e[0]);
   }
 }
+
+const MASK = (1n << 48n) - 1n, FACTOR = 0x5DEECE66Dn;
+/** Eine ganze Zahl, wie Java sie in 64 Bit behält */
+export const signed = v => BigInt.asIntN(64, v);
+/** Javas Zufallszahlen (java.util.Random): Der Weltgenerator würfelt damit, und wo etwas genau so liegen soll wie in der Java-Mod, das Script auch */
+export class JavaRandom {
+  constructor(seed) {
+    this.seed = (BigInt.asUintN(64, seed) ^ FACTOR) & MASK;
+  }
+  next(bits) {
+    this.seed = (this.seed * FACTOR + 0xBn) & MASK;
+    return Number(BigInt.asIntN(32, this.seed >> BigInt(48 - bits)));
+  }
+  int(n) {
+    if ((n & (n - 1)) === 0) return Number((BigInt(n) * BigInt(this.next(31))) >> 31n);
+    for (;;) {
+      const u = this.next(31), r = u % n;
+      if (u - r + (n - 1) < 2 ** 31) return r;
+    }
+  }
+  long() {
+    return signed((BigInt(this.next(32)) << 32n) + BigInt(this.next(32)));
+  }
+  double() {
+    return (this.next(26) * 2 ** 27 + this.next(27)) / 2 ** 53;
+  }
+}
+let whole;
+/** Der Startwert der Welt */
+export const worldSeed = () => (whole ??= BigInt(world.seed));

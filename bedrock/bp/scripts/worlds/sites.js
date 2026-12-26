@@ -12,6 +12,7 @@ import { withLoaded } from "../world/load.js";
 import { BUILDING, CELL, enter, entryAt, isSettled, PLANNED, placesNear, settle, STANDING } from "../world/places.js";
 import { PRIVATE } from "../world/plan.js";
 import { Dice } from "../world/random.js";
+import { bearing, HOW, rounds, samples, thrown } from "../world/rings.js";
 import { span } from "../world/spot.js";
 import { N, NONE, PATCHES, SIDE, STEP, under } from "./piece.js";
 import { REALMS, realmOf } from "./realms.js";
@@ -287,20 +288,32 @@ export async function build(realm, place) {
 }
 
 // ------------------------------------------------------------------------------------------------------------ Suchen und Vormerken
-/** Entfernung vom Ursprung, in der das Einmalige steht, wie in Java: Zitadelle, Thron, Hort, Schlund. Beim ersten Laden der Welt vorgemerkt. */
-export async function reserveUnique(raw) {
-  for (const [kind, [low, high]] of Object.entries(RULES.alone)) {
-    const realm = realmOf(SITES[kind]?.world);
-    if (!realm || placesNear(realm.id, { x: 0, z: 0 }, 6000, kind, true).length) continue;
-    const dice = new Dice(0x01e, kind.length, kind.charCodeAt(0)), homes = RULES.homes[kind] ?? [], start = dice.next() * Math.PI * 2;
-    let at;
-    for (let i = 0; i < 24; i++) {
-      const a = start + i * 2.4, r = dice.range(low, high), x = (cellOf(Math.cos(a) * r) + 0.5) * CELL, z = (cellOf(Math.sin(a) * r) + 0.5) * CELL;
+/** Zitadelle und Schlund: der erste Platz von innen nach außen, der ganz in der richtigen Landschaft liegt, wie in Java (world/rings.js). Ohne einen solchen: der erste freie. */
+async function innermost(realm, raw, kind) {
+  const homes = RULES.homes[kind], angle = bearing(kind), pieces = new Map();
+  const fits = async ([x, z]) => {
+    const key = `${Math.floor(x / SIDE)},${Math.floor(z / SIDE)}`;
+    if (!pieces.has(key)) pieces.set(key, await survey(realm, raw, x, z, x, z));
+    return homes.includes(`kingdomsatwar:${pieces.get(key).land(x, z)}`);
+  };
+  let spare;
+  for (const pass of [0, 1]) {
+    for (const [x, z] of rounds(kind, angle, pass)) {
       if (isSettled(realm.name, cellOf(x), cellOf(z)) || entryAt(realm.name, cellOf(x), cellOf(z))) continue;
-      at = [x, z];
-      const look = await survey(realm, raw, x, z, x, z);
-      if (homes.includes(`kingdomsatwar:${look.land(x, z)}`)) break;
+      spare ??= [x, z];
+      let good = await fits([x, z]);
+      for (const at of samples(kind, x, z)) good &&= await fits(at);
+      if (good) return [x, z];
     }
+  }
+  return spare;
+}
+/** Merkt beim ersten Laden der Welt vor, was es in den eigenen Welten nur einmal gibt: Zitadelle, Thron, Hort, Schlund. */
+export async function reserveUnique(raw) {
+  for (const kind of Object.keys(RULES.alone)) {
+    const realm = realmOf(SITES[kind]?.world);
+    if (!realm || placesNear(realm.id, { x: 0, z: 0 }, 9000, kind, true).length) continue;
+    const at = HOW[kind] ? await innermost(realm, raw, kind) : thrown(kind);
     if (at) enter(realm.name, cellOf(at[0]), cellOf(at[1]), { k: kind, p: [at[0], 64, at[1]], s: PLANNED });
   }
 }

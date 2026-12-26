@@ -16,6 +16,7 @@ import { worldOf } from "./places.js";
 
 /** Kästen für „was ist hier?“ und für die Suche */
 const TIGHT = { boundingSize: { x: 128, y: 128, z: 128 } }, TALL = { boundingSize: { x: 128, y: 256, z: 128 } }, CORNER = 64, STEP = 256, WIDE = { boundingSize: { x: STEP, y: 128, z: STEP } };
+export const SEAS = ["ocean", "deep_ocean", "cold_ocean", "deep_cold_ocean", "lukewarm_ocean", "deep_lukewarm_ocean", "warm_ocean", "frozen_ocean", "deep_frozen_ocean"].map(b => `minecraft:${b}`);
 /** Landschaften, in denen nichts von uns steht: Auch sie muss die Antwort kennen */
 const EXTRA = ["minecraft:birch_forest_mutated", "minecraft:mushroom_island", "minecraft:mushroom_island_shore", "minecraft:frozen_river", "minecraft:river"];
 let waiting = 0, base = 1;
@@ -165,6 +166,28 @@ export const among = (dimension, biomes, x, z, depth) => {
   [x, z] = [Math.floor(x), Math.floor(z)];
   return biomes.some(biome => (depth === undefined ? here(dimension, biome, x, z) !== undefined : !CAVES.has(biome) || deep(dimension, biome, x, z, depth)));
 };
+
+/** Liegt irgendwo in dem Kasten von 256 Blöcken um diese Stelle eins dieser Biome? (Ein Fleck, der schmaler ist als 64 Blöcke, kann der Frage entgehen.) */
+export function* nearby(dimension, biomes, x, z) {
+  yield* patience();
+  for (const biome of biomes) {
+    if (ask(dimension, biome, Math.floor(x), Math.floor(z), WIDE)) {
+      yield tempo.rest;
+      return true;
+    }
+    if (++asked % STEPS === 0) yield tempo.rest;
+  }
+  return false;
+}
+/** Liegt an jeder dieser Stellen ([x, z]) eins dieser Biome? Nach der ersten, für die es nicht stimmt, ist Schluss. */
+export function* everywhere(dimension, biomes, spots) {
+  for (const [x, z] of spots) {
+    yield* patience();
+    if (!among(dimension, biomes, x, z)) return false;
+    yield tempo.rest;
+  }
+  return true;
+}
 
 /** Die Kästen eines Rings um die Mitte: [i, j] */
 export function* ring(r) {

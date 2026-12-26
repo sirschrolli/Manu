@@ -42,6 +42,8 @@ const GRIDS = {
   village: [10387312, 34, 26, true], outpost: [165745296, 80, 56, true], temple: [14357617, 32, 24, false], monument: [10387313, 32, 27, true], mansion: [10387319, 80, 60, true],
   nether: [40552231, 25, 15, false], treasure: [16842397, 4, 2, true],
   ruins: [14357621, 20, 12, false], shipwreck: [165745295, 24, 20, false], portal: [40552231, 40, 25, false],
+  // (die Endstadt räumt cities.js)
+  city: [10387313, 20, 9, true],
 };
 let seed;
 /** Der Startwert der Welt, soweit er hier zählt: seine unteren 32 Bit */

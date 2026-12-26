@@ -117,6 +117,11 @@ Regeln, die bleiben müssen, weil sonst die Welt stockt:
 Wo eine Burg, ein Turm oder etwas Einmaliges hinkommt, sucht `plot.js` vorher aus dem Weltsamen aus. Geladen wird nur noch die Stelle, an der wirklich gebaut wird; dort sieht
 `spot.js` noch einmal genau hin. Die Buchten liegen am Wasser: Ihre Kandidaten wandern vom Ufer aus landein- und seewärts (`SEAWARD`).
 
+Nester, Siegelkreis, Atoll, Zitadelle und Schlund liegen, wo die Java-Mod sie hinlegt (`rings.js`): Ring um Ring um den Ursprung, von innen nach außen, abwechselnd links und rechts einer
+Grundrichtung, und der erste Platz, der ganz in der richtigen Landschaft liegt, gilt. Die Grundrichtung kommt aus Javas Zufallszahlen. Gemessen mit denselben Startwerten 1 und 2: Wasser-,
+Sturm- und Feuernest und Atoll liegen 8 bis 61 Blöcke neben der Stelle in Java (`TESTS=einmalig SAMEN=1`); wo eigene Landschaften mitspielen, die in Bedrock anders verteilt sind, auch weit
+daneben. Die Suche rechnet 8 bis 17 Sekunden, verteilt auf die ersten Minuten einer neuen Welt. Was eine bestehende Welt schon festgelegt hat, bleibt.
+
 ## Ein Bauwerk oder einen Raum per Script setzen
 
 ```js
@@ -249,7 +254,7 @@ Seit dem 23. Dezember 2026 gibt es Welten mit diesem Addon. Darum bleibt ab jetz
 ## Was Minecraft selbst gebaut hat
 
 In neuem Land bleibt nichts davon. Das meiste entsteht gar nicht erst (`tools/kaw/lands.py`: Jede Landschaft trägt einen eigenen Namen, nach dem kein Dorf fragt), auch im
-Nether: Statt Festung und Bastion stehen dort die Aschenesse und die Hortfeste (`TESTS=netherland`). Drei Dinge fragen kein Biom und entstehen überall; Minecrafts Zufall hängt
+Nether: Statt Festung und Bastion stehen dort die Aschenesse und die Hortfeste (`TESTS=netherland`). Vier Dinge fragen kein Biom und entstehen überall; Minecrafts Zufall hängt
 nur am Startwert der Welt, darum rechnet `world/vanilla.js` nach, wo (`/locate` nennt dieselben Stellen, auch nachdem dort nichts mehr steht):
 
 - **Portalruinen**: in der Oberwelt gut eine je 640 × 640 Blöcke, im Nether eine je 400 × 400. Jede wird geräumt, sobald ihr Land geladen ist oder jemand auf 130 Blöcke
@@ -258,6 +263,11 @@ nur am Startwert der Welt, darum rechnet `world/vanilla.js` nach, wo (`/locate` 
 - **Die Festung mit dem Endportal** (bei uns trägt der Sternensturz das Portal, dorthin fliegen die Enderaugen): in jedem vierten Feld von 200 × 200 Chunks eine. Ihre Gänge
   reichen neun Chunks weit (`fortNear`). Der Merkstein der Minen räumt sie Chunk für Chunk mit (`world/fort.js`): In jeder Säule wird vom Boden bis zur Decke alles Fels.
 - **Minen**: `world/mines.js`, `tools/kaw/mines.py`.
+- **Die Endstadt samt Endschiff** (in der Java-Mod steht die Sternwarte dort). Ein Zwilling des Bioms hilft im Ende nicht: Ersetzen lassen sich nur Landschaften der Oberwelt und des
+  Nethers (gemessen auf 1.26.71). `world/cities.js` rechnet darum die Plätze aus dem Weltsamen (Raster, und Land ab Höhe 60 an vier Ecken), lädt sie 512 Blöcke voraus und nimmt die Stadt
+  mit ihren Shulkern fort; Endstein und Chorus bleiben. Gemessen: eine Stadt in fünf Sekunden, drei Städte mit einem Schiff und 34.158 Blöcken ohne Rest. Nichts verschwindet, was jemand
+  kennen könnte: Jeder neue Chunk trägt eine unsichtbare Marke (`tools/kaw/cities.py`, `site_hush` bei y = 0). Fehlt sie irgendwo unter der Stadt, ist das Land älter, und sie bleibt für
+  immer; ebenso, wenn in neuem Land schon jemand näher als 128 Blöcke war. Proben: `TESTS=staedte`, und mit einer Welt aus 1.0.4, in der jemand davorsteht, `TESTS=altende`.
 - Die Gerippe in den Seelensandtälern (Netherfossilien) verstreut in Bedrock eine Regel des Weltgenerators. In unserem Paket steht eine mit demselben Namen, die nirgends gilt: Damit
   entstehen sie nicht (`tools/kaw/lands.py`, `TESTS=netherfossil`). Dort liegen die Riesengebeine.
 

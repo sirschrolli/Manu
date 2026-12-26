@@ -18,7 +18,7 @@ export const trace = (...words) => listener?.(words.join(" "));
 const QUEUE = 3600;
 /** Wer warten kann, je größer, desto geduldiger: Diese Reihen bauen auf Vorrat und lassen den anderen (Ankunft, Kämpfe, Siedlungen, Dungeons) den Vortritt
  *  und, solange es geht, so viele Chunks frei. */
-const PATIENCE_OF = { boden: 1, bau: 2, bau2: 2, bau3: 2, vor1: 2, vor2: 2, vor3: 2, ruine: 2 }, SPARE = 48;
+const PATIENCE_OF = { boden: 1, stadt: 1, bau: 2, bau2: 2, bau3: 2, vor1: 2, vor2: 2, vor3: 2, ruine: 2 }, SPARE = 48;
 /** Wer gerade auf Platz wartet, in der Reihenfolge des Kommens: { patience, count, possible } – `possible`: Es ginge, wenn nur die Geduldigen fertig wären */
 const waiting = [];
 /** So viele Chunks halten die Geduldigen (PATIENCE_OF: 2) selbst geladen oder laden sie gerade */

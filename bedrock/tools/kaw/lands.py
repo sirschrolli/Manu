@@ -5,7 +5,8 @@ Bedrock kennt keinen Schalter dafür. Der Erzeuger fragt aber bei fast allen nac
 Stelle ein Biom mit anderem Namen, entsteht dort keins. Also bekommt jede Landschaft hier einen Zwilling „kingdomsatwar:mc_…“, der sie ganz ersetzt
 (minecraft:replace_biomes, ohne Experiment) und sonst genau gleich ist: dasselbe Klima, derselbe Boden, dieselben Merkmale, nach denen Pflanzen, Erze und
 Tiere fragen. Nachgemessen an 48 Gegenden: gleiche Höhen, gleiche Böden, gleich viele Bäume, gleiche Zeit. Es bleiben Portalruinen, Minen und Festungen mit Endportal: Nach
-dem Biom fragt der Erzeuger bei ihnen nicht. Portalruinen räumt world/vanilla.js weg (auch im Nether), Minen world/mines.js (tools/kaw/mines.py), Festungen world/fort.js.
+dem Biom fragt der Erzeuger bei ihnen nicht. Portalruinen räumt world/vanilla.js weg (auch im Nether), Minen world/mines.js (tools/kaw/mines.py), Festungen world/fort.js. Im Ende
+lässt sich kein Biom ersetzen: Die Endstädte räumt world/cities.js (tools/kaw/cities.py).
 
 Im Nether geht es genauso (die Ersetzung dort gibt es seit Format 1.26.0): Statt Minecrafts Festung ragt die Aschenesse aus der Lava, statt der Bastion steht die
 Hortfeste, wie in der Java-Mod. Nachgemessen auf Samen 7 an zehn Gegenden von 128 × 128 Blöcken: `/locate` findet keine Festung und keine Bastion mehr, alles andere
