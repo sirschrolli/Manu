@@ -12,7 +12,7 @@ Server. Was behoben ist, deckt die Probe `tests/gegenprobe.js` ab.
 | Neu in 3.7.6: Der Fallensteller | 26 | – | – |
 | Neu in 3.7.5: Der Pfeilmacher | 17 | – (Spender schießen die eigenen Pfeile: auf dem Server gemessen) | – |
 | Neu in 3.6.3: Verfluchte Gegenstände | 22 | Ruhelos: Wer die Taste festhielt, kam doch ins Bett, und im Zelt galt der Fluch gar nicht | – |
-| Neu in 3.6.0: Die Runenschmiede | 26 | – | – |
+| Neu in 3.6.0: Die Runenschmiede | 26 | – | Ein beschriftetes Stück schimmert im Fach nicht und trägt dort keine farbige Marke: Seine Rune steht in der Beschreibung. |
 | Neu in 3.2.14: Glasbläserei | 14 | – | – |
 | Neu in 2.2.3: Schneiderei | 9 | – | – |
 | Neu in 2.2.2: Schmieden im Takt | 18 | – | – |

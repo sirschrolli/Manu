@@ -167,8 +167,8 @@ export function shoot(f, target, { type = "minecraft:arrow", amount, speed, spre
   shots.set(arrow.id, { ...more, amount, by: f, way });
   return arrow;
 }
-/** Was ein Geschoss außer seinem Schaden noch tut: Es brennt, es stößt zurück – und es dringt durch den Getroffenen in die, die in derselben Linie hinter ihm stehen.
- *  (Ein neues Geschoss hinter ihm taugt dafür nicht: Auf seinem ersten Stück fliegt es durch jeden hindurch, gemessen.) */
+/** Was ein Geschoss außer seinem Schaden noch tut: Es brennt, es stößt zurück – und es dringt durch den Getroffenen in die, die in derselben Linie hinter ihm stehen
+ *  (gerechnet, nicht mit einem neuen Geschoss geschossen: So trifft es auch den, der dicht dahinter steht). */
 function follow(target, shot) {
   const { amount, way, by, fire, punch, pierce } = shot, sting = e => {
     if (fire) e.setOnFire(fire, true);

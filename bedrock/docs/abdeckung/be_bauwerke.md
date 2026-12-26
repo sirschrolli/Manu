@@ -18,7 +18,7 @@ wird, fällt an keinem der sechs Drachennester mehr etwas (nachgemessen, auch f�
 | Bauwerke der Schattenwelt | fertig |  |
 | Die Leere | fertig | Man geht durch einen Riss und steht nach gut sechs Sekunden auf der Ankerinsel (so lange entsteht das Land). Die Bruchstücke treiben in zwei Lagen, die großen unten, flache Splitter hoch darüber. |
 | Der Abgrund | fertig | Drei gewellte Lagen aus Bruchstücken statt eines Raums voller Rauschen, dazu die gekippten Splitter der Java-Mod. |
-| Bauwerke der Oberwelt | fertig | An den Grenzen der Reiche stehen Wachtürme, und manches Dorf hat Höfe vor den Häusern: Schafstall, Scheune, Windmühle, Sägewerk, Stollen, Fischerhütte. Die Bauwerke von Minecraft lassen sich auf Bedrock nicht abschalten: Dörfer, Festungen und Minen des Spiels gibt es daneben weiter; unsere halten Abstand. Enderaugen fliegen zum Sternensturz, sein Portal öffnet sich mit dem zwölften Auge. |
+| Bauwerke der Oberwelt | fertig | An den Grenzen der Reiche stehen Wachtürme, und manches Dorf hat Höfe vor den Häusern: Schafstall, Scheune, Windmühle, Sägewerk, Stollen, Fischerhütte. Minecrafts eigene Bauwerke entstehen wie in Java in neuem Land nicht mehr: Die meisten gar nicht erst (`tools/kaw/lands.py`), Minen, Portalruinen und Festungen mit Endportal räumt ein Script weg, bevor jemand hinkommt. Enderaugen fliegen zum Sternensturz, sein Portal öffnet sich mit dem zwölften Auge. |
 | Bauwerke des Nethers | fertig |  |
 | Bauwerke des Ends | fertig | Die Elytren hängen in drei von fünf Sternwarten. |
 | Das Urmeer | fertig | Weniger als halb so tief wie in Java (Wasser zu setzen kostet auf Bedrock mehr als jeder Stein). Die Reise dauert rund 15 Sekunden; der Tang wächst noch, wenn man schon angekommen ist. |

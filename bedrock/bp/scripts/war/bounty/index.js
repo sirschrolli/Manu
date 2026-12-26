@@ -6,3 +6,4 @@ import "./jail.js";
 import "./board.js";
 import "./pirates.js";
 import "./knives.js";
+import "./blades.js";

@@ -14,6 +14,7 @@ import { captain, member } from "../war/bounty/hideout.js";
 import { bounty, deliver, freeBunks, offered, openLedger, prisoners, ransom } from "../war/bounty/jail.js";
 import { throwKnife } from "../war/bounty/knives.js";
 import { rally } from "../war/bounty/pirates.js";
+import { stoneSword } from "../war/bounty/blades.js";
 import { intruder } from "../war/realm/watch.js";
 import { clearing } from "../story/ambush.js";
 
@@ -199,3 +200,32 @@ probe("Piraten", async ({ ok, equal, player, dimension, at, wait }) => {
   for (const e of [chief, ...crew]) if (e.isValid) e.remove();
   ok(all("kingdomsatwar:pirate_captain").length === 0, "");
 }, { seconds: 40 });
+
+probe("Räuber: Axt oder Steinschwert", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player();
+  me.setGameMode("Creative");
+  const men = Array.from({ length: 24 }, (_, i) => dimension.spawnEntity("kingdomsatwar:bandit", { x: at.x - 6 + (i % 8) * 1.5, y: at.y, z: at.z + 4 + Math.floor(i / 8) * 1.5 }));
+  await wait(4);
+  const holds = (man, item) => man.isValid && man.runCommand(`testfor @s[hasitem={item=${item},location=slot.weapon.mainhand}]`).successCount > 0;
+  const swords = men.filter(man => holds(man, "stone_sword")), axes = men.filter(man => holds(man, "iron_axe"));
+  equal([swords.length + axes.length, swords.length > 1 && swords.length < 17], [24, true], `etwa ein Drittel trägt das Steinschwert (${swords.length} von 24)`);
+  // derselbe Hieb: sieben statt elf Punkte
+  for (const man of men.slice(1)) man.remove();
+  const [man] = men, cow = dimension.spawnEntity("minecraft:cow", { x: at.x + 0.5, y: at.y, z: at.z + 1.5 }), life = cow.getComponent("minecraft:health");
+  cow.addEffect("health_boost", 400, { amplifier: 40, showParticles: false });
+  await wait(4);
+  const hit = async () => {
+    life.resetToMaxValue();
+    await wait(12);
+    const full = life.currentValue;
+    cow.applyDamage(11, { cause: "entityAttack", damagingEntity: man });
+    return full - life.currentValue;
+  };
+  man.removeTag("kaw_steinschwert");
+  const axe = await hit();
+  stoneSword(man);
+  const sword = await hit();
+  ok(axe > 0 && Math.abs(sword / axe - 7 / 11) < 0.02, `das Schwert trifft schwächer: ${axe} und ${sword}`);
+  man.remove();
+  cow.remove();
+}, { seconds: 30 });

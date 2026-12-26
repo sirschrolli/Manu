@@ -435,7 +435,8 @@ class Loot:
         spoils += re.findall(r"\w+", re.search(r"case ([\w,\s]+?) -> AccessoryOrigin\.DUNGEON;", accessories)[1].lower())
         self.needed = NEEDED | {f"{MOD}:{n}" for n in spoils} | {i for i in items if i.endswith("_spell_tablet")}
         parts = re.findall(r'= part\("(\w+)"', (JAVA / "registry/MonsterGear.java").read_text(encoding="utf-8"))
-        self.spared = self.needed | SPARED | {f"{MOD}:{p}" for p in parts} | {i for i in items if i.endswith("_coin")} | self.precious
+        # (der Edelstein ist in Java kein seltenes Stück: Höhlentroll, Werwolf und Vampir behalten ihn nicht immer)
+        self.spared = self.needed | SPARED | {f"{MOD}:{p}" for p in parts} | {i for i in items if i.endswith("_coin")} | (self.precious - {f"{MOD}:gemstone"})
         tag = json.loads((ctx.generated / f"data/{MOD}/tags/entity_type/drops_coins.json").read_text(encoding="utf-8"))["values"]
         self.monsters = {v for v in tag if isinstance(v, str)}
         self.drops_coins = [v if isinstance(v, str) else v["id"] for v in tag]

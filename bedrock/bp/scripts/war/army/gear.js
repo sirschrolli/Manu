@@ -9,7 +9,7 @@ import { TYPES } from "./types.js";
 /** Was Java als Schwert, Axt oder Speer kennzeichnet, dazu der Streitkolben. Phasenklinge und Flammenpeitsche tragen das Kennzeichen hier nicht (sie schlagen anders zu), die
  *  Ritterlanze nur hier: Sie führt allein, wer selbst reitet. */
 const BLADES = ["minecraft:is_sword", "minecraft:is_axe", "minecraft:is_spear"], MORE = new Set(["minecraft:mace", "kingdomsatwar:phase_blade", "kingdomsatwar:flame_whip"]);
-const isWeapon = stack => MORE.has(stack.typeId) || !stack.hasTag("kingdomsatwar:any_knight_lance") && BLADES.some(tag => stack.hasTag(tag));
+const isWeapon = stack => MORE.has(stack.typeId) || !stack.typeId.startsWith("kingdomsatwar:knight_lance") && BLADES.some(tag => stack.hasTag(tag));
 /** Merkt sich ein Stück ganz (`all`: auch Schmiedegüte, Rune, Fluch, eigene Verzauberungen, Beschreibung), dazu einzeln, was man oft braucht. */
 export function gearOf(stack) {
   const gear = { id: stack.typeId, all: pack(stack) }, ench = stack.getComponent("minecraft:enchantable")?.getEnchantments() ?? [];

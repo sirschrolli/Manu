@@ -156,9 +156,11 @@ probe("Heer: geschmiedete Waffen", async ({ ok, equal, player, dimension, at, wa
   equal(shotOf({ w: magic(bow, { power: 5, flame: 1, punch: 2 }) }), { bow: 4 + 1.7 * 3.75, bolt: 8, quick: 0, more: { fire: 5, punch: 2, pierce: 0 } }, "Bogen");
   equal(shotOf({ w: magic(crossbow, { quick_charge: 3, piercing: 2 }) }), { bow: 4, bolt: 8, quick: 15, more: { fire: 0, punch: 0, pierce: 2 } }, "Armbrust");
   // ein Bolzen mit Durchschuss trifft auch, wer dahinter steht
-  const row = [3, 6].map(z => dimension.spawnEntity("minecraft:husk", { x: at.x + 0.5, y: at.y, z: at.z + z + 3 })), lives = row.map(e => e.getComponent("minecraft:health").currentValue);
+  const row = [3, 6].map(z => dimension.spawnEntity("minecraft:husk", { x: at.x + 0.5, y: at.y, z: at.z + z + 3 }));
   for (const e of row) e.addEffect("slowness", 400, { amplifier: 10, showParticles: false });
-  await wait(6);
+  await wait(10);
+  // (erst jetzt: Die Härte der Welt verdoppelt ihr Leben einen Augenblick nach dem Erscheinen)
+  const lives = row.map(e => e.getComponent("minecraft:health").currentValue);
   for (let i = 0; i < 8 && row.some((e, n) => e.isValid && e.getComponent("minecraft:health").currentValue >= lives[n]); i++) {
     shoot(knight, row[0], { amount: 6, speed: 2.6, spread: 0, height: 0.6, from: { x: at.x + 0.5, y: at.y + 1.4, z: at.z + 1.5 }, more: { fire: 5, punch: 0, pierce: 1 } });
     await wait(12);
