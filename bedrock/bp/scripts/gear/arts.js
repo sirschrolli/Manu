@@ -7,19 +7,20 @@ import { actionbar, t } from "../core/text.js";
 import { later } from "../core/time.js";
 import { beam, crystal, flash, flatOf, lineOf, ringOf, shake, shock } from "../magic/fx.js";
 import { guardFor } from "./guard.js";
-import { attackOf, ahead, aimed, away, body, boss, burn, cone, count, eyes, foe, fx, ground, hostile, inflict, leap, lined, near, pierce, prolong, roll, sees, shove, sight, snd, strike, target, through, under, wet } from "./lib.js";
+import { attackOf, ahead, aimed, away, body, boss, burn, cone, count, eyes, firm, foe, fx, ground, hostile, inflict, leap, lined, near, pierce, prolong, roll, sees, shove, sight, snd, strike, target, through, under, wet } from "./lib.js";
 import { stall } from "./time.js";
 import { shoot } from "./shots.js";
 import { gearItem } from "./use.js";
 
 const up = (at, y) => ({ x: at.x, y: at.y + y, z: at.z });
-/** Zieht ein Wesen zum Spieler hin (stark wie in Java, je weiter desto kräftiger). */
-function drag(player, entity, base, perBlock, most, lift, least = 1.5) {
+/** Zieht ein Wesen zum Spieler hin (stark wie in Java, je weiter desto kräftiger). `grip`, `up`: Anteil der Standfestigkeit, der Zug und Hub kürzt. */
+function drag(player, entity, base, perBlock, most, lift, { least = 1.5, grip = 0, up: held = 0 } = {}) {
   const x = player.location.x - entity.location.x, z = player.location.z - entity.location.z, d = Math.hypot(x, z);
   if (d <= least || boss(entity)) return;
-  const k = Math.min(most, base + d * perBlock) / d;
+  const still = grip || held ? firm(entity) : 0, k = Math.min(most, base + d * perBlock) * (1 - grip * still);
+  if (k <= 0.01) return;
   entity.clearVelocity();
-  shove(entity, x * k, lift, z * k);
+  shove(entity, x * k / d, lift * (1 - held * still), z * k / d);
 }
 
 // ------------------------------------------------------------------------------------------- Schlangenzahn
@@ -238,7 +239,7 @@ gearItem("flame_whip", {
     snd(dimension, "kingdomsatwar:item.flame_whip.crack", tip, 1.6, roll(0.95, 0.1));
     if (victim && strike(victim, 9 + 1.5 * sharp, player)) {
       burn(victim, 5);
-      drag(player, victim, 0.25, 0.07, 1.1, 0.32, 2);
+      drag(player, victim, 0.25, 0.07, 1.1, 0.32, { least: 2 });
     }
     wear(1);
     return 30;
@@ -308,7 +309,7 @@ gearItem("shepherd_crook", {
     strike(victim, 4 + 0.5 * sharp, player);
     if (alive(victim)) {
       inflict(victim, "slowness", 40, 1);
-      drag(player, victim, 0.45, 0.09, 1.8, 0.32);
+      drag(player, victim, 0.45, 0.09, 1.8, 0.32, { grip: 1, up: 1 });
     }
     wear(1);
     return 60;
@@ -330,7 +331,7 @@ gearItem("tide_anchor", {
     strike(victim, 4 + (damp ? 3 : 0), player);
     if (alive(victim)) {
       inflict(victim, "slowness", 40, 1);
-      drag(player, victim, 0.35, 0.11, 1.8, 0.32);
+      drag(player, victim, 0.35, 0.11, 1.8, 0.32, { grip: 0.7 });
     }
     snd(dimension, "CHAIN_BREAK", victim.location, 1, 0.7);
     snd(dimension, "GENERIC_SPLASH", victim.location, 0.6, 0.8);

@@ -77,8 +77,7 @@ function unearth(state, spot) {
   sound(dimension, "dig.gravel", top, { volume: 1 });
   if (world.gameRules.mobGriefing) dimension.setBlockType(spot, "minecraft:dirt_with_roots");
   changed(dimension, spot);
-  play(pig, "found");
-  sound(dimension, "entity.truffle_pig.find", pig.location, { volume: 1 });
+  play(pig, "found");                                                        // (samt seinem Laut: data/voices.js)
   if (tame) {
     const item = dimension.spawnItem(new ItemStack("kingdomsatwar:truffle", chance(1 / 6) ? 2 : 1), top);
     item.applyImpulse({ x: rand(-0.05, 0.05), y: 0.2, z: rand(-0.05, 0.05) });

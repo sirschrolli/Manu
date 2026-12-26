@@ -38,8 +38,13 @@ FIXED = {
                                               "realm_footman", "realm_archer", "realm_crossbowman", "realm_knight", "realm_captain", "realm_lord")},
     # Ein Steinbild stöhnt nicht wie ein Spieler: In Java zerbröckelt es, ohne verletzt zu werden oder zu sterben (StoneStatue.crumble)
     "stone_statue": {"hurt": "", "death": ""},
+    # Der Dorfgeist seufzt aus dem Script (events/ghosts.js), und nur, solange man ihn sieht
+    "village_ghost": {"ambient": ""},
     # Eigene Drachen: Ihre Stimme hängt am Alter, und das Spiel kennt nur eine Stimmlage je Art – Ruf, Schmerz und Tod spielt companions/dragon/index.js (speak)
     **{f"{e}_dragon": {"ambient": "", "hurt": "", "death": ""} for e in ("fire", "ice", "lightning", "nature", "earth", "water")},
+    # Drachenbosse, Erzmagier und Schrolli schreien in Java nicht bei jedem Treffer (playHurtSound). Den Abstand hält boss/core/health.js ein (RARELY)
+    **{n: {"hurt": ""} for n in (*(f"{e}_dragon_boss" for e in ("fire", "ice", "lightning", "nature", "earth", "water", "shadow")),
+                                 *(f"{e}_mage" for e in ("fire", "ice", "lightning", "nature", "earth", "water")), "schrolli")},
 }
 #: Lautstärke und Stimmlage, wo der Quelltext mehr rechnet als eine Zahl: (Lautstärke, (tief, hoch)). Drachen: ausgewachsen.
 LEVELS = {**{f"{e}_dragon": (1.4, (0.85, 1.0)) for e in ("fire", "ice", "lightning", "nature", "earth", "water")},

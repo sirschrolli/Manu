@@ -6,7 +6,7 @@
 import { ItemStack, world } from "@minecraft/server";
 import { TAROT } from "../data/events.js";
 import { pose } from "../core/body.js";
-import { answer } from "../core/bus.js";
+import { answer, emit } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { block } from "../core/components.js";
 import { canAfford, hand, pay, price } from "../core/coins.js";
@@ -129,7 +129,10 @@ function reveal(player, card) {
     mark(player, "kaw:evT", card.id);
     const at = player.location;
     if (card.effect) apply(player, card.effect, untilDawn(), 0, { quiet: true });
-    else player.addExperience(MAGICIAN_XP);
+    else {
+      player.addExperience(MAGICIAN_XP);
+      emit("xp_given", { player, amount: MAGICIAN_XP });
+    }
     actionbar(player, card.blessing ? "§6" : "§c", "§l", name, "§r", card.blessing ? "§6" : "§c", " – ", t(`tarot.kingdomsatwar.${card.id}.effect`));
     tell(player, card.blessing ? "§6" : "§c", name, "§7§o – ", t(`tarot.kingdomsatwar.${card.id}.prophecy`));
     if (card.blessing) {

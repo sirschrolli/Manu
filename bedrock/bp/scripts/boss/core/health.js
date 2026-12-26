@@ -73,6 +73,10 @@ afterDamage("Giftige Treffer der Bosse", hit => {
   else if (Math.random() < 0.15) effect(target, "weakness", 80);
 });
 
+/** Wer in Java nicht bei jedem Treffer aufschreit (playHurtSound): [Ticks Ruhe dazwischen, Lautstärke, tief, hoch]. Ihr Laut fehlt darum in rp/sounds.json (tools/kaw/voices.py).
+ *  Alle übrigen lässt das Spiel selbst schreien: Käme es auch von hier, schrien sie doppelt. */
+const RARELY = { dragon_boss: [30, 3, 0.95, 1.05], mage: [20, 1.5, 0.97, 1.03], schrolli: [14, 3, 0.86, 1.14] };
+
 onDamage("Boss", 210, hit => {
   const boss = bossOf(hit.target);
   if (!boss) return;
@@ -121,9 +125,10 @@ onDamage("Boss", 210, hit => {
   hit.amount = Math.min(hit.amount, max);
   boss.lastHurt = boss.age;
   if (state === "returning" && attacker) boss.setState("fight");
-  if (boss.age - (boss.lastCry ?? -99) >= 30) {
+  const [rest, volume, low, high] = RARELY[/dragon_boss$|mage$|schrolli$/.exec(boss.name)?.[0]] ?? [];
+  if (rest && boss.age - (boss.lastCry ?? -99) >= rest) {
     boss.lastCry = boss.age;
-    soon(() => boss.valid && boss.say("hurt", 3, 0.95 + Math.random() * 0.1), "Boss: Schmerz");
+    soon(() => boss.valid && boss.say("hurt", volume, low + Math.random() * (high - low)), "Boss: Schmerz");
   }
   def.onHurt?.(boss, hit);
   /** Er stirbt nicht einfach, er spielt seinen Tod aus. (Auch wer ihn anders fällt, ruft das: Hinrichtung, hero/jewels.js.) */

@@ -55,6 +55,7 @@
 //                      aus Java (`Achievements.grant(player, "kingdoms/forge")`), `step` für einen einzelnen Teil (ein Sternbild von allen)
 //   achievement        player, id, frame, xp                          Fortschritte (erreicht; frame: „task“, „goal“, „challenge“; xp: false, wenn er keine Heldenerfahrung bringt)
 //   hero_xp            player, amount, reason                         wer Heldenerfahrung vergibt; der Held schreibt sie gut
+//   xp_given           player, amount                                 wer einem Spieler eben Erfahrung gab, die in Java nicht aus Kugeln kommt (sie vermehrt sich nicht, hero/table.js)
 //   plant_fed          dimension, location                            wer eine Pflanze mit Absicht wachsen lässt (Dünger, Zauber, Bauer): Das zählt ganz (events/fields.js)
 //   hud_line           player, source, content, order                 wer eine Zeile über der Schnellleiste braucht (ohne content: weg)
 //   world_ready        mode, hardcore, vampire                        Held (die Art der Welt steht fest: bei jedem Laden und nach der Wahl)
@@ -172,6 +173,7 @@
 //   biome              player                       in welchem Biom der Java-Mod er steht („kingdomsatwar:shadow_forest“,    Klänge
 //                                                   „minecraft:plains“): nicht getBiome() fragen, das kennt in einer eigenen Welt nur eines
 //   boss_dies          boss                         der letzte Treffer fällt diesen Boss: Steht er noch einmal auf?    Dungeons (Fluch der untoten Wächter)
+//   firm               entity                       wie fest dieses Wesen steht (0 bis 1; Java: KNOCKBACK_RESISTANCE)   Monster (mobs/armor.js)
 //   regeneration       entity, quiet                Leben je Sekunde für ein verwundetes Monster oder einen     Bosse (sonst mobs/hardness.js:
 //                                                   Boss; quiet: Ticks seit seiner letzten Wunde                0,5 nach fünf Sekunden Ruhe)
 import { world } from "@minecraft/server";

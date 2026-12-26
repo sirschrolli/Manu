@@ -1,7 +1,7 @@
 // Zusehen: Wer im Dungeon fällt, während andere darin weiterkämpfen, darf ihnen durch ihre Augen zusehen (Ducken: der Nächste, Springen: heim) – und am
 // Wiederbelebungsschrein zurückgeholt werden, mit allem, was er verlor. Wer gefallen ist, kommt nicht wieder hinein, solange noch andere darin sind.
 import { InputButton, system, world } from "@minecraft/server";
-import { ask } from "../core/bus.js";
+import { ask, emit } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { confirm } from "../core/menu.js";
 import { gone, mark } from "../core/screen.js";
@@ -201,4 +201,5 @@ function restore(player, { items, xp }) {
   }
   player.resetLevel();
   player.addExperience(xp);
+  emit("xp_given", { player, amount: xp });
 }

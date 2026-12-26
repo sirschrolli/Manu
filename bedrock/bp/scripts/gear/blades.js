@@ -7,7 +7,7 @@ import { actionbar, t } from "../core/text.js";
 import { BREAKS } from "../data/magic.js";
 import { isBane } from "../items/shots.js";
 import { burstOf, flash, flatOf, ringOf, shake } from "../magic/fx.js";
-import { attackOf, body, burn, burning, away, ahead, fireproof, foe, fx, hostile, inHand, inflict, isPlayer, near, night, note, place, ready, roll, short, shove, snd, strike, undead, under, wet } from "./lib.js";
+import { attackOf, body, burn, burning, away, ahead, fireproof, firm, foe, fx, hostile, inHand, inflict, isPlayer, near, night, note, place, ready, roll, short, shove, snd, strike, undead, under, wet } from "./lib.js";
 import { whileWorn } from "./armor.js";
 import { gearItem } from "./use.js";
 
@@ -190,8 +190,8 @@ gearItem("khopesh", {
     for (const other of ids) {
       if (Math.hypot(other.location.x - player.location.x, other.location.z - player.location.z) > 3.5) continue;
       strike(other, power(other, 1 + attackOf(player, stack) * (0.5 + stat(player, "sweep"))), player);
-      const dir = ahead(player);
-      shove(other, dir.x * 0.4, 0.1, dir.z * 0.4);
+      const dir = ahead(player), loose = 1 - firm(other);
+      shove(other, dir.x * 0.4 * loose, 0.1 * loose, dir.z * 0.4 * loose);
     }
     const dir = ahead(player);
     fx(dimension, "SWEEP_ATTACK", { x: player.location.x + dir.x, y: player.location.y + 0.9, z: player.location.z + dir.z });
@@ -261,7 +261,8 @@ gearItem("steel_halberd", {
     let last = body(target);
     for (const { other, c } of others) {
       strike(other, attackOf(player, stack) * 0.6, player);
-      shove(other, look.x * 0.35, 0.1, look.z * 0.35);
+      const loose = 1 - firm(other);
+      shove(other, look.x * 0.35 * loose, 0.1 * loose, look.z * 0.35 * loose);
       fx(dimension, "CRIT", { x: (last.x + c.x) / 2, y: (last.y + c.y) / 2, z: (last.z + c.z) / 2 }, 12, { x: 0.35, y: 0.1, z: 0.35 }, 0.05);
       last = c;
     }
@@ -279,7 +280,8 @@ gearItem("abyssite_greatsword", {
       const x = other.location.x - from.x, z = other.location.z - from.z, long = Math.hypot(x, z);
       if (long > 0.2 && (x * dir.x + z * dir.z) / long < Math.cos(70 * Math.PI / 180)) continue;
       if (!strike(other, attackOf(player, stack) * 0.75, player)) continue;
-      away(other, from, 0.5, 0.2, dir);
+      const loose = 1 - firm(other);
+      away(other, from, 0.5 * loose, 0.2 * loose, dir);
       hit++;
     }
     const yaw = Math.atan2(dir.z, dir.x) * 180 / Math.PI, at = { x: from.x, y: from.y + 1, z: from.z };

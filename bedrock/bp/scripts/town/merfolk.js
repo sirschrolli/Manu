@@ -5,7 +5,6 @@ import { system, world } from "@minecraft/server";
 import { look, play } from "../core/body.js";
 import { ask, on } from "../core/bus.js";
 import { alive, culprit, hurt } from "../core/combat.js";
-import { sound } from "../core/fx.js";
 import { all, kind } from "../core/kinds.js";
 import { face } from "../core/mind.js";
 import { clear } from "../core/ray.js";
@@ -109,7 +108,7 @@ kind(TRITON, {
       hurt(foe, 8, entity);                                             // (den Klang dazu spielt ambience/voices.js)
     } else if (d > 6 && d < 18 && now >= own.toss && entity.getEntitiesFromViewDirection({ maxDistance: 20 })[0]?.entity.id === foe.id) {
       own.toss = now + 60 + Math.floor(Math.random() * 40);
-      play(entity, "toss");
+      play(entity, "toss");                                             // (samt dem Klang des Wurfs: data/voices.js)
       toss(entity, foe);
     }
   },
@@ -121,6 +120,5 @@ function toss(entity, foe) {
   if (!shot) return void trident.remove();
   shot.owner = entity;
   shot.shoot({ x: dx / n * 1.7, y: (dy + flat * 0.12) / n * 1.7, z: dz / n * 1.7 }, { uncertainty: 2 });
-  sound(entity.dimension, "entity.drowned.shoot", from, { volume: 1, pitch: 0.9 });
   system.runTimeout(() => trident.isValid && trident.remove(), 60);
 }

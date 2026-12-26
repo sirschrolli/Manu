@@ -9,6 +9,7 @@ import { late } from "../core/lag.js";
 import { ownerId } from "../core/owner.js";
 import { struck } from "../core/ray.js";
 import { soundId } from "../core/sounds.js";
+import { stat } from "../core/stats.js";
 import { guard } from "../core/time.js";
 import { dot, norm } from "../core/vec.js";
 import { ARENAS } from "../data/arenas.js";
@@ -76,7 +77,8 @@ const families = (entity, ...names) => {
 };
 export const undead = entity => families(entity, "undead");
 export const hostile = entity => families(entity, "monster", "kaw_boss", "undead");
-export const boss = entity => families(entity, "kaw_boss") || ["minecraft:wither", "minecraft:ender_dragon", "minecraft:warden", "minecraft:elder_guardian"].includes(entity.typeId);
+/** Bosse (Java: Hardness.isBoss) – Tiefenhüter und Großer Wächter gehören nicht dazu. */
+export const boss = entity => families(entity, "kaw_boss") || ["minecraft:wither", "minecraft:ender_dragon"].includes(entity.typeId);
 export const family = families;
 export const fireproof = entity => entity.hasComponent("minecraft:fire_immune");
 
@@ -203,6 +205,8 @@ export function away(entity, from, strength, lift, fallback) {
   const d = long > 1e-2 ? { x: x / long, z: z / long } : fallback ?? { x: 0, z: 0 };
   shove(entity, d.x * strength, lift, d.z * strength);
 }
+/** Wie fest jemand steht (Java: KNOCKBACK_RESISTANCE, 0 bis 1). `applyImpulse` weiß nichts davon: Wo Java den Stoß daran misst, kommt nur `1 - firm(wesen)` an. */
+export const firm = entity => (isPlayer(entity) ? Math.max(0, Math.min(1, stat(entity, "knockback"))) : ask("firm", { entity }, 0));
 export const burn = (entity, seconds) => !fireproof(entity) && entity.setOnFire(Math.max(1, Math.round(seconds)), true);
 export const burning = entity => (entity.getComponent("minecraft:onfire")?.onFireTicksRemaining ?? 0) > 0;
 /** Ein Zustand oder eine Wirkung, benannt wie in Java. */

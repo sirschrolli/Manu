@@ -82,9 +82,8 @@ export function shadowStep(entity, target) {
   const own = mind(entity), to = behind(target);
   if (!to) return void (own.step = 40), false;
   own.vanish = system.currentTick + 8;
-  play(entity, "vanish");
+  play(entity, "vanish");          // (samt seinem Laut: data/voices.js)
   entity.addEffect("slowness", 10, { amplifier: 10, showParticles: false });
-  sound(entity.dimension, "ILLUSIONER_PREPARE_MIRROR", entity.location, { volume: 1, pitch: 0.7 });
   later(8, () => {
     own.vanish = 0;
     own.step = randInt(140, 239);
@@ -95,7 +94,7 @@ export function shadowStep(entity, target) {
     entity.teleport(spot, { facingLocation: target.getHeadLocation() });
     smoke(entity.dimension, spot);
     sound(entity.dimension, "PHANTOM_FLAP", spot, { volume: 1.2, pitch: 0.6 });
-    play(entity, "appear");
+    play(entity, "appear", { quiet: true });          // (die Fledermaus fliegt dort auf, wo er verschwand)
     later(6, () => entity.isValid && target.isValid && alive(target) && dist(entity.location, target.location) < 2.6 && hurt(target, 6, entity), "Vampir: Biss");
   }, "Schattenschritt");
   return true;
@@ -153,7 +152,7 @@ onDamage("Vampire unter sich", 195, hit => {
   if (hit.attacker?.typeId === VAMPIRE && hit.target.typeId === "minecraft:player" && isVampire(hit.target) && minds.get(hit.attacker.id)?.foe !== hit.target.id) hit.cancel = true;
 });
 
-// Der Biss stillt seinen Durst
+// Der Biss stillt seinen Durst (den Schluck dazu hört man aus ambience/voices.js, wie jeden Trefferklang)
 afterDamage("Vampirbiss", hit => {
   const { attacker, target, amount } = hit;
   if (attacker?.typeId !== VAMPIRE || amount <= 0 || !alive(attacker)) return;
@@ -161,7 +160,6 @@ afterDamage("Vampirbiss", hit => {
   heal(attacker, amount * 0.5);
   if (!target.isValid) return;
   particle(target.dimension, "dust", { ...target.location, y: target.location.y + 1.4 }, { count: 8, spread: { x: 0.2, y: 0.25, z: 0.2 }, color: 0x9a0a1e });
-  sound(attacker.dimension, "GENERIC_DRINK", attacker.location, { volume: 0.6, pitch: 0.7 });
 });
 
 // ------------------------------------------------------------------------------------------- Der Sarg

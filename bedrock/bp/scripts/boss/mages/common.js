@@ -241,10 +241,8 @@ export function mage(element, { spell, sign, reach = 30, strike, trap, ultimate,
           boss.data.dozes = true;
           boss.pose("dormant", true);
         }
-        const heard = boss.age % 12 === 0 && everyoneIn(boss.dimension.id).some(p => dist(p.location, boss.pos) < 32);
-        // Er raunt seine Formeln: Wer die Treppe heraufkommt, hört, dass oben jemand ist (im Kampf ruft ihn das Spiel, siehe kaw:leiste)
-        if (heard && boss.age % 200 < 12) boss.say("ambient", 1, rand(0.97, 1.03));
-        if (heard) fx.burst(boss.dimension, "glow", boss.center, { n: 3, radius: 0.9, speed: 0.2, lift: 0.4, ticks: 26, size: 0.18, color: boss.color });
+        // (dass er seine Formeln raunt, macht das Spiel selbst: tools/kaw/voices.py, moods)
+        if (boss.age % 12 === 0 && everyoneIn(boss.dimension.id).some(p => dist(p.location, boss.pos) < 32)) fx.burst(boss.dimension, "glow", boss.center, { n: 3, radius: 0.9, speed: 0.2, lift: 0.4, ticks: 26, size: 0.18, color: boss.color });
         return;
       }
       if (boss.state === "dying") return;

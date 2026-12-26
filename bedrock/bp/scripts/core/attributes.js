@@ -10,7 +10,7 @@
 //   efficiency           wie Effizienz an jedem Werkzeug             submerged  unter Wasser abbauen (0.8 = wie an Land)
 //   oxygen               so viel länger reicht der Atem (1 = doppelt so lang)      swim  schneller im Wasser (0.5 = halb so schnell wie an Land dazu)
 //   night_vision         Nachtsicht      magnet  Umkreis, aus dem Liegendes heranfliegt      heal  Heilung wirkt stärker
-//   natural_heal         Anteil auf die natürliche Erholung (−0.5 = halb so viel)
+//   natural_heal         Anteil auf die natürliche Erholung (−0.5 = halb so viel)      cure  Anteil auf alle andere Heilung (Tränke, Äpfel, Quellen)
 //
 // Rüstung rechnet Bedrock seit 1.26 wie Java, samt Härte (core/armor.js); darum lässt sich genau ausrechnen, was mehr davon ausmacht.
 import { EntityDamageCause as Cause, EntityHealCause, EquipmentSlot, GameMode, system, world } from "@minecraft/server";
@@ -143,12 +143,12 @@ world.afterEvents.playerSwingStart.subscribe(guard("Reichweite", ({ player, swin
 }));
 
 // ------------------------------------------------------------------------------------------------ Heilung (das Glück rechnet core/effects.js)
-healFactor(target => (isPlayer(target) ? Math.max(0, 1 + stat(target, "heal")) : 1));
+const cured = player => Math.max(0, 1 + stat(player, "heal")) * Math.max(0, 1 + stat(player, "cure"));
+healFactor(target => (isPlayer(target) ? cured(target) : 1));
 world.beforeEvents.entityHeal.subscribe(guard("Heilung", event => {
   const player = event.healedEntity;
   if (!isPlayer(player)) return;
-  let factor = Math.max(0, 1 + stat(player, "heal"));
-  if (event.healSource.cause === EntityHealCause.SelfHeal) factor *= Math.max(0, 1 + stat(player, "natural_heal"));
+  const factor = event.healSource.cause === EntityHealCause.SelfHeal ? Math.max(0, 1 + stat(player, "heal")) * Math.max(0, 1 + stat(player, "natural_heal")) : cured(player);
   if (factor !== 1) event.healing *= factor;
 }));
 

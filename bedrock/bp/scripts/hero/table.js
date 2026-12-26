@@ -1,7 +1,7 @@
 // Essen und Trinken, Erfahrungskugeln, Bretter und Zwillinge: Kochkunst, Feinschmecker, Festmahl, Trankkunde, Ewiger Trank, Belesenheit,
 // Zimmermann und Hirte.
 import { GameMode, ItemStack, system, world } from "@minecraft/server";
-import { ask } from "../core/bus.js";
+import { ask, on } from "../core/bus.js";
 import { heal, nearestPlayer } from "../core/combat.js";
 import { hand } from "../core/coins.js";
 import { HARMFUL } from "../core/effects.js";
@@ -87,6 +87,8 @@ every(10, () => {
     seen.set(player.id, player.getTotalXp());
   }
 }, "Belesenheit");
+// Nur Kugeln zählen (Java: PickupXp). Was ihm ein Thema so gibt – am Schrein seine eigene Erfahrung zurück –, bekäme er sonst zweimal
+on("xp_given", ({ player, amount }) => seen.set(player.id, (seen.get(player.id) ?? player.getTotalXp() - amount) + amount));
 world.afterEvents.playerLeave.subscribe(event => [seen, started].forEach(map => map.delete(event.playerId)));
 
 // ------------------------------------------------------------------------------------------------ Zimmermann

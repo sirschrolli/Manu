@@ -1,6 +1,7 @@
 // Flüche und Segen für Leib, Kampf und Hunger. Zahlen wie in Java (DungeonBane, DungeonBaneEvents, DungeonCurses). Wer den Talisman der Wahrheit trägt,
 // den trifft jeder Fluch nur halb.
 import { EquipmentSlot, InputPermissionCategory, ItemComponentTypes, system, world } from "@minecraft/server";
+import { ARMORED, armorOf, unarmored } from "../../core/attributes.js";
 import { alive, heal, hurt } from "../../core/combat.js";
 import { onDamage } from "../../core/damage.js";
 import { clear } from "../../core/effects.js";
@@ -29,7 +30,7 @@ bane("LUCKY", { stats: { luck: 3 } });
 bane("CAT_EYES", { stats: { night_vision: 1 } });
 bane("BLOOD_THIN", { stats: { natural_heal: -1 } });
 // Tränke, goldene Äpfel und Quellen heilen halb – was man von selbst heilt, bleibt
-bane("PALE_BLOOD", { stats: { heal: -0.5, natural_heal: 1 } });
+bane("PALE_BLOOD", { stats: { cure: -0.5 } });
 
 // ------------------------------------------------------------------------------------------------ Was Treffer anrichten
 const more = factor => ({ weak }) => (weak ? 1 + (factor - 1) / 2 : factor);
@@ -42,7 +43,16 @@ bane("BURNING_BLOOD", {
   struck: (visit, hit) => void (FIRE.has(hit.cause) && (hit.amount *= burning(visit))),
   tick: ({ player }) => player.getEffect("fire_resistance") && player.removeEffect("fire_resistance"),
 });
-bane("BLOODSUCKERS", { suffered: ({ weak }, { attacker, amount }) => attacker?.isValid && attacker.typeId !== "minecraft:player" && alive(attacker) && heal(attacker, amount * (weak ? 0.5 : 1)) });
+/** Was ein Treffer wog, bevor die Rüstung ihn minderte: So viel zählt in Java, wenn sich ein Gegner daran labt. */
+function weight(player, { amount, cause }) {
+  if (!ARMORED.has(cause)) return amount;
+  const { armor, toughness } = armorOf(player);
+  return unarmored(amount, armor, toughness);
+}
+bane("BLOODSUCKERS", {
+  struck: ({ player, memo }, hit) => void (memo.bite = weight(player, hit)),
+  suffered: ({ weak, memo }, { attacker }) => attacker?.isValid && attacker.typeId !== "minecraft:player" && alive(attacker) && heal(attacker, (memo.bite ?? 0) * (weak ? 0.5 : 1)),
+});
 bane("BLOOD_THIRST", { landed: ({ player }, { amount }) => amount > 0 && heal(player, amount * 0.15) });
 bane("PLAGUE_BOILS", { suffered({ player, weak }, { attacker }) {
   if (attacker?.isValid && attacker.getComponent("minecraft:type_family")?.hasTypeFamily("undead")) player.addEffect("poison", weak ? 50 : 100);

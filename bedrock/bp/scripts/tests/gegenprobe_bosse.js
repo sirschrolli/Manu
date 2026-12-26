@@ -215,13 +215,13 @@ probe("gegenprobe_bosse", async ({ ok, equal, player, dimension, wait }) => {
   dragon.leave();
   body.heal();
 
-  // ------------------------------------------------------------------------------------------------ Ein Magier raunt, solange er meditiert
+  // ------------------------------------------------------------------------------------------------ Ein Magier raunt, solange er meditiert: Das macht das Spiel, das Script schweigt
   const mage = summonBoss(`${OWN}fire_mage`, dimension, at, { home: at, awaken: false }), said = [];
   mage.busy = true;                                       // (er zieht heute niemanden in seine Welt)
   mage.say = kind => said.push(kind);
   me.teleport({ x: at.x + 14, y: at.y, z: at.z });
   await wait(230);
-  ok(said.filter(kind => kind === "ambient").length === 1 && mage.state === "sleep", `der meditierende Magier raunt nicht einmal in zehn Sekunden (${said}, ${mage.state})`);
+  ok(!said.length && mage.state === "sleep", `der meditierende Magier raunt doppelt, auch noch aus dem Script (${said}, ${mage.state})`);
   mage.leave();
 
   // ------------------------------------------------------------------------------------------------ Aschenkönig und Sternenfresser wachen über den Himmel: ein Gleitflug

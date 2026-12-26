@@ -70,7 +70,7 @@ probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
   await curse("CAT_EYES");
   const base = name => bases[name] ?? 0, bases = Object.fromEntries(["health_share", "speed", "melee", "luck", "night_vision", "natural_heal", "heal"].map(name => [name, stat(me, name)]));
   bases.night_vision -= 1;
-  for (const [name, key, value] of [["HALF_HEART", "health_share", -0.5], ["LEADEN_LIMBS", "speed", -0.15], ["WEASEL_SPEED", "speed", 0.2], ["FEEBLE", "melee", -0.33], ["BEAR_STRENGTH", "melee", 0.3], ["LAME_ARMS", "melee", -0.4], ["LUCKY", "luck", 3], ["CAT_EYES", "night_vision", 1], ["BLOOD_THIN", "natural_heal", -1], ["PALE_BLOOD", "heal", -0.5]]) {
+  for (const [name, key, value] of [["HALF_HEART", "health_share", -0.5], ["LEADEN_LIMBS", "speed", -0.15], ["WEASEL_SPEED", "speed", 0.2], ["FEEBLE", "melee", -0.33], ["BEAR_STRENGTH", "melee", 0.3], ["LAME_ARMS", "melee", -0.4], ["LUCKY", "luck", 3], ["CAT_EYES", "night_vision", 1], ["BLOOD_THIN", "natural_heal", -1], ["PALE_BLOOD", "cure", -0.5]]) {
     await curse(name);
     equal(+(stat(me, key) - base(key)).toFixed(3), value, name);
   }
@@ -124,11 +124,31 @@ probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
   const visit = await curse("LUCKLESS_HAND");
   visit.memo.swings = 4;
   equal(await strike(), 0, "Glücklose Hand: Der fünfte Hieb sitzt doch");
+  // Er heilt sich um das, was sein Hieb vor der Rüstung wog: Gegen Diamant trinkt er so viel wie gegen bloße Haut
   await curse("BLOODSUCKERS");
-  pain.setCurrentValue(5);
-  await hit(4, "entityAttack", foe);
-  await wait(2);
-  ok(pain.currentValue > 5, `Blutsauger: ${pain.currentValue}`);
+  const drinks = [], plates = ["helmet", "chestplate", "leggings", "boots"];
+  for (const armored of [false, true]) {
+    ["Head", "Chest", "Legs", "Feet"].forEach((slot, i) => worn.setEquipment(slot, armored ? new ItemStack(`minecraft:diamond_${plates[i]}`) : undefined));
+    pain.setCurrentValue(5);
+    const lost = await hit(4, "entityAttack", foe);
+    await wait(2);
+    drinks.push([lost, pain.currentValue - 5]);
+  }
+  ["Head", "Chest", "Legs", "Feet"].forEach(slot => worn.setEquipment(slot, undefined));
+  const [[bare, first], [shielded, second]] = drinks;
+  ok(first >= 4 && shielded < bare * 0.6 && near(second, first, 0.2), `Blutsauger: ohne und mit Rüstung [Schaden, Heilung] ${JSON.stringify(drinks)}`);
+  // Bleiches Blut: Ein Trank heilt halb, die natürliche Erholung bleibt, wie sie ist
+  const drink = async () => {
+    life.setCurrentValue(4);
+    me.addEffect("instant_health", 1, { amplifier: 0 });
+    await wait(3);
+    return life.currentValue - 4;
+  };
+  await curse("CAT_EYES");
+  const potion = await drink(), natural = stat(me, "natural_heal");
+  await curse("PALE_BLOOD");
+  const pale = await drink();
+  ok(potion > 2 && near(pale, potion / 2, 0.3) && stat(me, "natural_heal") === natural, `Bleiches Blut: ein Trank heilt ${pale} statt ${potion}, natürlich ${stat(me, "natural_heal")} statt ${natural}`);
   await curse("PLAGUE_BOILS");
   await hit(2, "entityAttack", foe);
   await wait(2);

@@ -22,7 +22,7 @@ import { setStats } from "../core/stats.js";
 import { join, t, tell, title } from "../core/text.js";
 import { every, guard, now, soon } from "../core/time.js";
 import { unseen } from "../core/unseen.js";
-import { away, body, burn, foe, hostile, near } from "../gear/lib.js";
+import { away, body, burn, firm, foe, hostile, near } from "../gear/lib.js";
 import { forget } from "../mobs/foes.js";
 import { isFirm } from "../world/ground.js";
 
@@ -220,13 +220,19 @@ function ring(player, id, height, count, speed) {
 }
 const cloud = (player, id, height, count, spread, speed, more) => particle(player.dimension, id, { ...player.location, y: player.location.y + height }, { count, spread, speed, ...more });
 const noise = (player, id, volume, pitch) => sound(player.dimension, id, player.location, { volume, pitch });
+/** Stößt einen Feind vom Träger weg; wer fest steht, fliegt weniger weit. */
+function push(player, victim, strength, lift) {
+  if (!victim.isValid) return;
+  const loose = 1 - firm(victim);
+  if (loose > 0) away(victim, player.location, strength * loose, lift * loose);
+}
 
 const POWERS = {
   ember(player) {
     for (const victim of foesAround(player, 6)) {
       strike(player, victim, 10);
       burn(victim, 8);
-      away(victim, player.location, 0.8, 0.35);
+      push(player, victim, 0.8, 0.35);
     }
     ring(player, "flame", 0.3, 24, 0.42);
     ring(player, "small_flame", 0.9, 16, 0.3);
@@ -259,7 +265,7 @@ const POWERS = {
   stone(player) {
     for (const victim of foesAround(player, 6)) {
       strike(player, victim, 6);
-      if (victim.isValid) away(victim, player.location, 0.05, 0.9);
+      push(player, victim, 0, 0.9);
     }
     cloud(player, "block", 0.2, 90, { x: 2.6, y: 0.2, z: 2.6 }, 0, { block: "minecraft:stone" });
     ring(player, "campfire_cosy_smoke", 0.1, 16, 0.12);
@@ -282,7 +288,7 @@ const POWERS = {
       strike(player, victim, 4);
       if (!victim.isValid) continue;
       victim.extinguishFire(false);
-      away(victim, player.location, 1.6, 0.45);
+      push(player, victim, 1.6, 0.45);
     }
     ring(player, "splash", 0.4, 32, 0.6);
     cloud(player, "splash", 0.8, 100, { x: 2.6, y: 0.6, z: 2.6 }, 0.2);
@@ -314,7 +320,7 @@ const POWERS = {
   creator(player) {
     for (const victim of foesAround(player, 8)) {
       strike(player, victim, 16);
-      if (victim.isValid) away(victim, player.location, 1, 0.4);
+      push(player, victim, 1, 0.4);
     }
     ring(player, "end_rod", 0.3, 32, 0.5);
     ring(player, "end_rod", 1.2, 20, 0.3);

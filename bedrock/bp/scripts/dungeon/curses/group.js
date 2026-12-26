@@ -1,6 +1,6 @@
 // Flüche und Segen für Gruppen: Sie wirken nur, solange mindestens zwei im Dungeon mitspielen.
 import { system, world } from "@minecraft/server";
-import { ask, on } from "../../core/bus.js";
+import { ask, emit, on } from "../../core/bus.js";
 import { alive, culprit, heal, hurt, push } from "../../core/combat.js";
 import { afterDamage, onDamage } from "../../core/damage.js";
 import { give, left, might } from "../../core/effects.js";
@@ -151,8 +151,11 @@ export function reward(killer, xp, dimension, at, champion = false) {
   const all = xp * (champion ? 3 : 1) * (under(killer, DungeonBane.WISDOM) ? 2 : 1), mates = under(killer, DungeonBane.SHARED_EXPERIENCE) ? matesOf(visitOf(killer).dungeon, killer) : [];
   if (mates.length) {
     const each = Math.round(all * 1.5);
-    killer.addExperience(each - xp);
-    for (const mate of mates) mate.addExperience(each);
+    for (const player of [killer, ...mates]) {
+      const amount = player === killer ? each - xp : each;
+      player.addExperience(amount);
+      emit("xp_given", { player, amount });
+    }
   } else if (all > xp) dimension.spawnXp({ x: at.x, y: at.y + 0.5, z: at.z }, all - xp);
 }
 world.afterEvents.entityDie.subscribe(guard("Erfahrung im Dungeon", ({ deadEntity: dead, damageSource }) => {

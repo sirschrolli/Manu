@@ -300,6 +300,12 @@ def armor(ctx, ids):
     return out
 
 
+def firm(ctx, bedrock):
+    """Standfestigkeit aller Wesen (KNOCKBACK_RESISTANCE, 0 bis 1), auch der von Minecraft: So viel kürzen sie die Züge und Stöße, die das Script selbst rechnet."""
+    values = {bedrock(full.split(":")[1]): v.get("attributes", {}).get("minecraft:knockback_resistance", 0) for full, v in ctx.entities.items()}
+    return {full: round(value, 3) for full, value in values.items() if value}
+
+
 def simple(chain):
     return [c.split(".")[-1] for c in chain]
 
@@ -373,14 +379,15 @@ def run(ctx):
     ctx.report(f"{bodies(ctx, enemies)} eigene Monster wittern weiter")
     data = {
         "FAMILIES": table, "MEMBERS": member, "ARCHERS": archers, "STEADY": steady, "MOVES": kinds, "TEMPERS": temper, "RULES": rules,
-        "ENEMIES": enemies, "DUNGEON": dungeon, "ARMED": armed, "ODD": odd, "JAVA": {k: v for k, v in java.items() if k in enemies}, "ARMOR": armor(ctx, ids)}
+        "ENEMIES": enemies, "DUNGEON": dungeon, "ARMED": armed, "ODD": odd, "JAVA": {k: v for k, v in java.items() if k in enemies}, "ARMOR": armor(ctx, ids),
+        "FIRM": firm(ctx, bedrock)}
     about = {"FAMILIES": "Familien: Farbe, Art, Künste zur Auswahl", "MEMBERS": "Wesen -> Familie", "ARCHERS": "Familien, die immer aus der Ferne kämpfen",
              "STEADY": "Wesen mit eigenem Tempo (Temperament und Raserei ändern es nicht)",
              "MOVES": "Künste: Vorwarnung, Erholung, Wartezeit [fest, dazu bis zu], Reichweite, Hieb [Stärke, Stoß, Ersatzschaden], Konstanten der Klasse",
              "TEMPERS": "Temperamente: [Gewicht, Tempo]", "RULES": "Zahlen aus Fight und Combat", "ENEMIES": "alle Monster außer Bossen: [Leben, Schaden mit Waffe] ohne Härte",
              "DUNGEON": "Künste der Verlies-Monster", "ARMED": "Wesen mit eigenen Haltungen (animation.kaw.<name>.c_<kunst>); die übrigen teilen sich animation.kaw.combat.<kunst>_<vorwarnung>",
              "ODD": "Wesen, deren Körper anders aufgehängt ist: Ihre Haltung trägt den Namen am Ende", "JAVA": "Bedrock-Kennung -> Name in der Java-Mod",
-             "ARMOR": "Angewachsene Rüstung: [Punkte, Härte] (mobs/armor.js)"}
+             "ARMOR": "Angewachsene Rüstung: [Punkte, Härte] (mobs/armor.js)", "FIRM": "Standfestigkeit: Anteil, um den Züge und Stöße kürzer ausfallen (mobs/armor.js)"}
     text = "// Erzeugt von tools/kaw/combat.py aus dem Quelltext der Java-Mod (entity/combat, entity/dungeon/monster).\n"
     text += "".join(f"/** {about[k]} */\nexport const {k} = {json.dumps(v, ensure_ascii=False, separators=(',', ':'))};\n" for k, v in data.items())
     ctx.write("bp", "scripts/data/combat.js", text)

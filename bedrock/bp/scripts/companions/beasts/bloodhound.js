@@ -63,8 +63,7 @@ function endTrail(state, found) {
   pose(hound, "trail", false);
   resume(state);
   if (!found) return whine(hound);
-  play(hound, "bay");
-  sound(hound.dimension, "entity.bloodhound.bay", hound.location, { volume: 2.5, pitch: 0.84 });
+  play(hound, "bay");                                                        // (samt seinem Laut: data/voices.js)
   const owner = presentOwner(hound);
   if (!owner || dist(owner.location, hound.location) > LOST) return undefined;
   actionbar(owner, "§6", t("message.kingdomsatwar.bloodhound.found", nameOf(hound)));

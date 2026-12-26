@@ -10,7 +10,7 @@ import { heal } from "../core/combat.js";
 import { give } from "../core/effects.js";
 import { placeForAWhile } from "../core/temporary.js";
 import { growOne } from "../hero/plants.js";
-import { ally, aimed, away, body, burn, cone, eyes, fireproof, foe, fx, ground, inflict, isPlayer, near, roll, shove, sight, size, snd, strike, target, under } from "../gear/lib.js";
+import { ally, aimed, away, body, burn, cone, eyes, fireproof, firm, foe, fx, ground, inflict, isPlayer, near, roll, shove, sight, size, snd, strike, target, under } from "../gear/lib.js";
 import { shoot } from "../gear/shots.js";
 import { AETHER, arc, beam, bubble, burstOf, circle, crystals, discOf, flatOf, flood, lineOf, pillar, prison, ringOf, shock, sigil, spikes, sprayOf, thunder, vines } from "./fx.js";
 
@@ -201,7 +201,7 @@ const cast = {
     const knock = 1.4 * (1 + 0.15 * (level - 1)) * Math.max(0.7, scale);
     for (const e of near(dimension, at, radius, 2, enemy)) {
       if (!strike(e, 6 * power, caster, "magic")) continue;
-      away(e, at, knock, 0.5 + 0.1 * (level - 1));
+      away(e, at, knock * (1 - firm(e)), 0.5 + 0.1 * (level - 1));          // den Hub mindert die Standfestigkeit nicht
       if (level < 3) continue;
       inflict(e, "slowness", 60, 1);
       inflict(e, "nausea", 60);
@@ -221,8 +221,9 @@ const cast = {
     fx(dimension, "BUBBLE_POP", aimed(up(from, -0.8), look, reach * 0.5), 24, { x: reach * 0.3, y: 0.3, z: reach * 0.3 }, 0.05);
     const knock = 1.8 * (1 + 0.2 * (level - 1)) * Math.max(0.7, scale);
     for (const e of cone(caster, reach, 0.6, enemy)) {
+      const force = knock * (1 - firm(e));
       e.extinguishFire(true);
-      shove(e, look.x * knock, 0.65, look.z * knock);          // 0,4 vom Stoß, 0,25 dazu
+      shove(e, look.x * force, Math.min(0.4, force) + 0.25, look.z * force);          // bis 0,4 vom Stoß, 0,25 dazu
     }
     putOutFire(dimension, from, look, reach);
     caster.extinguishFire(true);

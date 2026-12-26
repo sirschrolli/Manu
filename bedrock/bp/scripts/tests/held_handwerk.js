@@ -1,5 +1,6 @@
 // Der Talentbaum abseits des Kampfs: Abbauen, Fällen, Ernten, Wachstum, Essen, Tränke, Erfahrungskugeln, Bretter, Zwillinge.
 import { BlockPermutation, ItemStack, world } from "@minecraft/server";
+import { emit } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";
 import { ripen } from "../hero/rules/breeding.js";
 import { hero } from "../hero/state.js";
@@ -155,6 +156,14 @@ probe("Held: Tisch und Stall", async ({ ok, equal, player, dimension, at, wait }
   for (let i = 0; i < 100 && me.getTotalXp() === xp; i++) await wait(1);            // bis er die Kugeln hat …
   await wait(25);                                                                       // … und alle, die noch unterwegs sind
   ok(me.getTotalXp() - xp >= 48 && me.getTotalXp() - xp <= 52, `Erfahrungskugeln: ${me.getTotalXp() - xp} aus 20`);
+  // Was keine Kugel war, vermehrt sich nicht: Wer im Dungeon fiel, bekommt am Schrein genau seine Erfahrung zurück
+  const whole = me.getTotalXp();
+  me.resetLevel();
+  await wait(25);
+  me.addExperience(whole);
+  emit("xp_given", { player: me, amount: whole });
+  await wait(25);
+  ok(me.getTotalXp() === whole, `Zurückgegebene Erfahrung: ${me.getTotalXp()} statt ${whole}`);
   // Selbstheilung
   teach(me, { mending_flesh: 5 });
   hunger.setCurrentValue(10);
