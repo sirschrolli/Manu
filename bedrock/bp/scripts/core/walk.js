@@ -246,11 +246,43 @@ function footing(ground, from) {
   return best;
 }
 
+const WONDER = 160, SEALED = 120, NEARER = 400;
+/**
+ * Ist das Ziel ringsum zu (hinter einer Theke, in einer Wand)? Vom Ziel aus gesehen ist das nach ein paar Dutzend Blicken klar, während die Suche vom Gehenden aus
+ * erst das halbe Dorf ablaufen müsste. Großzügig gerechnet: Auch wo man in Wahrheit nicht weiterkäme, gilt es als offen – `true` heißt also sicher zu.
+ */
+function* sealed(ground, [sx, sy, sz], { tx, ty, tz, gx, gz, close, up }) {
+  if (!(ground.cost(sx, sy, sz) > 0)) return false;                       // (er steht selbst irgendwo, wo man nicht stehen kann: Das lässt sich so nicht sagen)
+  const seen = new Set(), next = [], look = (x, y, z) => {
+    const key = code(x, y, z);
+    if (seen.has(key) || !(ground.cost(x, y, z) > 0)) return false;
+    seen.add(key);
+    next.push([x, y, z]);
+    return x === sx && y === sy && z === sz;
+  };
+  const r = Math.ceil(Math.sqrt(close));
+  for (let x = gx - r; x <= gx + r; x++) {
+    for (let z = gz - r; z <= gz + r; z++) {
+      if (!((x - tx) ** 2 + (z - tz) ** 2 <= close || x === gx && z === gz)) continue;
+      for (let y = Math.floor(ty - up) - 1; y <= Math.ceil(ty + up); y++) if (Math.abs(y + ground.lift(x, y, z) - ty) <= up && look(x, y, z)) return false;
+    }
+  }
+  for (let n = 1; next.length; n++) {
+    if (seen.size > SEALED) return false;
+    if (n % 4 === 0) yield;
+    const [x, y, z] = next.pop();
+    // von wo käme man hierher? einen hinauf, eben, bis zu drei hinunter; Leitern hinauf und hinab
+    if (look(x, y - 1, z) || look(x, y + 1, z)) return false;
+    for (const [dx, dz] of SIDES) for (let dy = -1; dy <= 3; dy++) if (look(x + dx, y + dy, z + dz)) return false;
+  }
+  return true;
+}
+
 /**
  * Sucht einen Weg; ein Generator, der nach je zwanzig Schritten Luft holt (etwa eine halbe Millisekunde). Ergebnis: { points, reached } – `points` sind Stehplätze
  * ({ x, y, z, climb, gate }), der letzte liegt am Ziel oder (reached: false) so nah daran, wie es geht.
  */
-export function* search(dimension, from, to, { reach = 1, up = 1.6, limit = LIMIT, fields = false } = {}) {
+export function* search(dimension, from, to, { reach = 1, up = 1.6, limit = LIMIT, fields = false, strict = false } = {}) {
   const ground = new Ground(dimension);
   if (fields) ground.field = 1.5;
   let sx = Math.floor(from.x), sy = Math.floor(from.y + 0.05), sz = Math.floor(from.z);
@@ -269,7 +301,7 @@ export function* search(dimension, from, to, { reach = 1, up = 1.6, limit = LIMI
     heap.push(node, cost + guess(x, y, z));
   };
   visit(sx, sy, sz, 0, null);
-  let best = null, nearest = Infinity, reached = false, steps = 0;
+  let best = null, nearest = Infinity, reached = false, steps = 0, nearer = 0, closed = false;
   while (heap.items.length) {
     const node = heap.pop();
     if (node.done) continue;
@@ -280,13 +312,16 @@ export function* search(dimension, from, to, { reach = 1, up = 1.6, limit = LIMI
     if (left < nearest) {
       nearest = left;
       best = node;
+      nearer = steps;
     }
     if ((away <= close || x === gx && z === gz) && Math.abs(y + lift - ty) <= up) {
       best = node;
       reached = true;
       break;
     }
-    if (++steps > limit) break;
+    if (++steps > limit || closed && steps - nearer > NEARER) break;
+    // Dauert es länger, lohnt der Blick vom Ziel her. Ist dort alles zu, geht der eine gar nicht erst los (`strict`), der andere, solange er ihm noch näher kommt
+    if (steps === WONDER && (closed = yield* sealed(ground, [sx, sy, sz], { tx, ty, tz, gx, gz, close, up })) && strict) return { points: [], reached: false, steps };
     if (steps % BREATH === 0) yield;
     const here = ground.kind(x, y, z), high = y + lift;
     const roof = ground.open(x, y + 2, z);
@@ -372,34 +407,65 @@ function straight(ground, a, b) {
   return true;
 }
 
-// Alle Suchen laufen nacheinander in einer einzigen Arbeit – so bleibt der Server auch dann flüssig, wenn morgens zwanzig Leute losgehen.
-const queue = [];
+// Alle Suchen laufen nebeneinander in einer einzigen Arbeit, die je Tick nur ein paar Millisekunden bekommt (`job`). Dran ist immer, wer bisher am wenigsten gesucht
+// hat: Kurze Wege stehen dann sofort fest, statt hinter einem zu warten, der kein Ziel findet. Wer steht, kommt vor dem, der seinen alten Weg noch weitergehen kann,
+// und wer schon lange wartet, vor allen.
+const TOGETHER = 12, BEHIND = 6, PATIENT = 8;
+/** { walk, token, keep, since (Tick), spent: so oft war er dran, steps: seine Suche, wenn sie läuft } */
+const asked = [];
 let busy = false;
+/** Wer ist dran? Mehr als TOGETHER zugleich wären zu viel Speicher: Dann kommt erst ein anderer zum Ende. */
+function upNext() {
+  const now = system.currentTick, full = asked.reduce((n, one) => n + (one.steps ? 1 : 0), 0) >= TOGETHER;
+  let best = -1, low = Infinity;
+  for (let i = 0; i < asked.length; i++) {
+    const { spent, keep, since, steps } = asked[i], rank = spent + (keep ? BEHIND : 0) - (now - since) / PATIENT;
+    if (rank < low && (steps || !full)) [best, low] = [i, rank];
+  }
+  return best;
+}
 function* work() {
-  while (queue.length) {
-    const { walk, token } = queue.shift();
-    if (walks.get(walk.id) !== walk || walk.token !== token || !walk.entity.isValid) continue;
-    try {
-      const found = yield* search(walk.entity.dimension, walk.entity.location, walk.to, walk);
-      if (walks.get(walk.id) === walk && walk.token === token) take(walk, found);
-    } catch (error) {
-      report("Wegsuche", error);
-      if (walk.token === token) take(walk, { points: [], reached: false });
+  while (asked.length) {
+    const i = upNext(), one = asked[i], { walk, token } = one;
+    let found;
+    if (walks.get(walk.id) === walk && walk.token === token && walk.entity.isValid) {
+      try {
+        one.steps ??= search(walk.entity.dimension, walk.entity.location, walk.to, walk);
+        const { done, value } = one.steps.next();
+        one.spent++;
+        if (!done) {
+          yield;
+          continue;
+        }
+        found = value;
+      } catch (error) {
+        report("Wegsuche", error);
+        found = { points: [], reached: false };
+      }
+    }
+    asked.splice(i, 1);
+    if (found) {
+      const waited = system.currentTick - one.since;
+      tally.waited += waited;
+      take(walk, found);
+      trouble.found?.(walk, { waited, steps: found.steps ?? 0, reached: found.reached, keep: one.keep });
     }
     yield;
   }
   busy = false;
 }
 
+/** Wer die Suchen antreibt (Proben messen damit andere Arten). */
+export const engine = { run: generator => job(generator, "Wegsuche") };
 /** Sucht den Weg neu. `keep`: Er geht den alten weiter, bis der neue gefunden ist. */
-function ask(walk, keep) {
+function ask(walk, keep = false) {
   walk.token = ++tokens;
   walk.pending = true;
   if (!keep) walk.points = undefined;
-  queue.push({ walk, token: walk.token });
+  asked.push({ walk, token: walk.token, keep, since: system.currentTick, spent: 0 });
   if (!busy) {
     busy = true;
-    job(work(), "Wegsuche");
+    engine.run(work());
   }
 }
 
@@ -407,8 +473,8 @@ function ask(walk, keep) {
 /** Kennung -> { entity, id, to, reach, speed, jump, points, index, last, … } */
 const walks = new Map();
 let tokens = 0;
-/** Wer an sein Ziel gesetzt werden musste, und wie oft überhaupt gegangen wurde (für Proben). */
-export const tally = { walks: 0, arrived: 0, hops: 0, jumps: 0, lost: 0, searches: 0 };
+/** Wer an sein Ziel gesetzt werden musste, wie oft überhaupt gegangen wurde und wie viele Ticks alle zusammen auf ihren Weg gewartet haben (für Proben). */
+export const tally = { walks: 0, arrived: 0, hops: 0, jumps: 0, lost: 0, searches: 0, waited: 0 };
 
 const near = (p, to, reach, up = 1.6) => (p.x - to.x) ** 2 + (p.z - to.z) ** 2 <= reach * reach && Math.abs(p.y - to.y) <= up;
 
@@ -463,9 +529,10 @@ function finish(walk) {
 
 export const stopWalk = entity => void walks.delete(entity.id);
 export const walking = entity => walks.has(entity.id) && !walks.get(entity.id).settled;
-/** Für Proben: wohin er gerade geht und wie weit er damit ist; `trouble.tell(walk, was)` erfährt, wenn jemand versetzt werden musste. */
+/** Für Proben: wohin er gerade geht und wie weit er damit ist; `trouble.tell(walk, was)` erfährt, wenn jemand versetzt werden musste, `trouble.found(walk, { waited,
+ *  steps, reached, keep })` von jeder Suche, die zu Ende ist: wie viele Ticks er auf sie wartete, wie viele Schritte sie brauchte. */
 export const course = entity => walks.get(entity.id);
-export const trouble = { tell: undefined };
+export const trouble = { tell: undefined, found: undefined };
 
 function take(walk, { points, reached }) {
   tally.searches++;
@@ -525,7 +592,8 @@ function step(walk, now) {
   const { entity } = walk;
   if (now - walk.asked > 100) return void walks.delete(walk.id);          // niemand fragt mehr danach
   if (walk.settled) return;
-  if (walk.again && now >= walk.next) {
+  // (läuft noch eine Suche, wartet er ihr Ergebnis ab: Sonst käme bei einem Ziel, das sich dauernd bewegt, nie eine zu Ende)
+  if (walk.again && now >= walk.next && !walk.pending) {
     walk.again = false;
     walk.next = now + REPLAN;
     ask(walk, true);

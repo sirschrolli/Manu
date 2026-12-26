@@ -64,9 +64,10 @@ export const wait = ticks => system.waitTicks(ticks);
 
 // Ein Auftrag des Spiels (`system.runJob`) nimmt sich bis zu 25 Millisekunden je Tick (gemessen: tests/lang/zeitscheibe.js). Auf einem Realm, der sich seine
 // Maschine teilt, ist das schon alles, was er hat. Darum teilen sich unsere Aufträge ein eigenes, kleines Maß: Es wächst, solange die Ticks pünktlich kommen, und
-// schrumpft sofort, wenn einer zu spät ist. Wartet jemand im Dunkeln darauf (`hurry`), geht das vor und darf so viel wie das Bauen in Eile (world/pace.js).
-const LEAST = 1.5, MOST = 5, HURRY = 22, jobs = [];
-let budget = MOST, clock, last = 0;
+// schrumpft sofort, wenn einer zu spät ist. (Mit höchstens fünf warteten von dreißig Leuten, die zugleich losgehen, viele über drei Sekunden auf ihren Weg, mit zehn
+// kaum einer – auf dem langsamsten Rechner sechs von 179 –, und kein Tick kam später: tests/lang/wege_morgens.js, auf einem halben Kern.) Wartet jemand im Dunkeln darauf (`hurry`), geht das vor und darf so viel wie das Bauen in Eile (world/pace.js).
+const LEAST = 1.5, MOST = 10, HURRY = 22, jobs = [];
+let budget = 5, clock, last = 0;
 function toil() {
   const start = Date.now(), gap = start - last;
   last = start;
