@@ -128,18 +128,22 @@ function flee(dungeon, thief, player) {
 /**
  * Was er gerade hat, liegt zugleich als kleines Bauwerk in der Welt, und beim Bestohlenen steht, unter welchem Namen: Schließt die Welt mitten in der Flucht (ein
  * Update, ein Neustart) oder geht er selbst, bekommt er es beim Wiederkommen genau so zurück. (Java speichert den Kobold mit der Sache in der Hand.)
+ * Es steckt dabei im Fach desselben Wesens, das auch den Inhalt der Rucksäcke bewahrt (hero/pack_store.js).
  */
-const STOLEN = "kaw:diebesgut", KEEP = 3600;
-const shelfOf = player => `${STOLEN}_${player.id.replace("-", "m")}_`;
+const STOLEN = "kaw:diebesgut", KEEP = 3600, CARRIER = "kingdomsatwar:open_backpack";
+const shelfOf = player => `${STOLEN}_${player.id.replace("-", "m")}_`, inside = entity => entity.getComponent("minecraft:inventory").container;
 function deposit(player, loot, at) {
-  const name = shelfOf(player) + Date.now().toString(36), parcel = player.dimension.spawnItem(loot, at);
+  const name = shelfOf(player) + Date.now().toString(36);
+  let carrier;
   try {
-    lock(name, parcel);
+    carrier = player.dimension.spawnEntity(CARRIER, at);
+    inside(carrier).setItem(0, loot);
+    lock(name, carrier);
     player.setDynamicProperty(STOLEN, name);
   } catch (error) {
     report("Diebesgut", error);
   } finally {
-    if (parcel.isValid) parcel.remove();
+    if (carrier?.isValid) carrier.remove();
   }
 }
 /** Er hat es wieder, oder es ist endgültig fort. (Das Bauwerk bleibt noch drei Minuten liegen: Nach einem Absturz ist sein Gepäck älter als alles, was hier steht.) */
@@ -149,19 +153,21 @@ function settled(player) {
   player.setDynamicProperty(STOLEN, undefined);
   later(KEEP, () => world.structureManager.delete(name), "Diebesgut vergessen");
 }
-/** Gibt ihm zurück, was noch für ihn aufgehoben ist (ist die Gegend noch nicht geladen, gleich noch einmal). */
+/** Gibt ihm zurück, was noch für ihn aufgehoben ist. Ist das Land um ihn noch nicht ganz da, kommt nichts heraus: dann gleich noch einmal, zwanzig Sekunden lang. */
 export function reclaim(player, tries = 20) {
   const name = player.isValid && player.getDynamicProperty(STOLEN);
   if (!name || visitOf(player)?.memo.loot) return undefined;
-  let parcel;
+  let carrier, trouble = "kam nicht heraus";
   try {
-    parcel = unlock(name, player.dimension, player.location, found => found.typeId === "minecraft:item");
+    carrier = unlock(name, player.dimension, player.location, found => found.typeId === CARRIER);
   } catch (error) {
-    return void (tries > 0 ? later(20, () => reclaim(player, tries - 1), "Diebesgut") : report("Diebesgut", error));
+    trouble = error;
   }
+  // (klappt es gar nicht, bleibt der Vermerk stehen: Beim nächsten Mal versucht er es wieder)
+  if (!carrier) return void (tries > 0 ? later(20, () => reclaim(player, tries - 1), "Diebesgut") : report("Diebesgut", `${name}: ${trouble}`));
+  const stack = inside(carrier).getItem(0);
+  carrier.remove();
   settled(player);
-  const stack = parcel?.getComponent("minecraft:item")?.itemStack;
-  parcel?.remove();
   if (stack) hand(player, stack);
   return stack;
 }

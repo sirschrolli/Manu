@@ -2,6 +2,7 @@
 // Zahnradroller).
 import { play, pose } from "../../../core/body.js";
 import { heal } from "../../../core/combat.js";
+import { refuse } from "../../../core/effects.js";
 import { all } from "../../../core/kinds.js";
 import { placeForAWhile } from "../../../core/temporary.js";
 import { chance, dist, yawTo } from "../../../core/vec.js";
@@ -13,9 +14,10 @@ import { zone } from "../../zones.js";
 import { behind, due, effect, hop, leapAt, slow, touching } from "../lib.js";
 import { dungeon, num } from "./lib.js";
 
-/** Was ihnen nichts anhaben kann, vergeht sofort (Java: canBeAffected): Spinnen und ein Uhrwerk kennen kein Gift, den Pilzen schaden ihre Sporen nicht. */
-const proof = (...ids) => f => ids.forEach(id => f.mob.getEffect(id) && f.mob.removeEffect(id));
-const venomous = proof("poison"), fungal = proof("poison", "nausea");
+/** Was ihnen nichts anhaben kann, nehmen sie gar nicht erst an (Java: canBeAffected): Spinnen und ein Uhrwerk kennen kein Gift, den Pilzen schaden ihre Sporen nicht. */
+const kindOf = (...names) => (kinds => entity => kinds.has(entity.typeId))(new Set(names.map(name => `kingdomsatwar:${name}`)));
+refuse(["poison", "fatal_poison"], kindOf("spiderling", "web_weaver", "clockwork_soldier", "gear_roller", "spore_puffer", "shroom_walker"));
+refuse(["nausea"], kindOf("spore_puffer", "shroom_walker"));
 
 // ------------------------------------------------------------------------------------------- Schwärme
 const kin = (f, reach) => all(f.mob.typeId).filter(e => e.id !== f.id && e.dimension.id === f.dimension.id && dist(e.location, f.mob.location) <= reach);
@@ -43,7 +45,7 @@ dungeon("scarab", {
 dungeon("spiderling", {
   pounce: leapAt({ speed: d => Math.min(1.1, 0.3 + d * 0.12), up: 0.38, start: f => own(f.mob, "ambient", 0.6, 1.15) }),
   brood: rally(14, 0xe8e8e4),
-}, { struck: (f, victim) => chance(1 / 3) && effect(victim, "poison", 40), hurt: avenge, think: f => void venomous(f) });
+}, { struck: (f, victim) => chance(1 / 3) && effect(victim, "poison", 40), hurt: avenge });
 
 // ------------------------------------------------------------------------------------------- Sandgespenst
 const SAND = 0xd8c38a;
@@ -94,7 +96,7 @@ dungeon("web_weaver", {
     if (placed) snd(target, "place.cloth", 1, 0.8);
     return false;
   },
-}, { stay: [4, 10], think: venomous });
+}, { stay: [4, 10] });
 
 // ------------------------------------------------------------------------------------------- Pilzhöhle
 const SPORES = 0x9a7a4a;
@@ -125,7 +127,6 @@ dungeon("spore_puffer", {
     return false;
   },
 }, {
-  think: f => void fungal(f),
   // platzt im Tod und hinterlässt noch eine kleine Wolke
   hurt(f, hit) {
     const life = f.mob.isValid && f.mob.getComponent("minecraft:health");
@@ -173,7 +174,6 @@ dungeon("shroom_walker", {
     },
   },
 }, { think(f) {
-  fungal(f);
   if (!due(f, "Erde", 40)) return;
   // auf Myzel, Moos oder Erde wächst er langsam nach
   const { mob } = f, life = mob.getComponent("minecraft:health"), { x, y, z } = mob.location;
@@ -214,7 +214,7 @@ dungeon("clockwork_soldier", {
     guard: (f, hit) => void (f.phase === "act" && (hit.amount *= num("clockwork_soldier", "RUN_DOWN_DAMAGE"))),
     end: f => pose(f.mob, "flag_blend", false),
   },
-}, { think: f => void venomous(f) });
+});
 
 dungeon("gear_roller", {
   roll_charge: {
@@ -256,4 +256,4 @@ dungeon("gear_roller", {
     for (const victim of f.within(mob.location, reach + 0.4)) if (f.burn(victim, 4, { cause: "lightning", free: true })) slow(victim, 40, 2);
     return false;
   },
-}, { think: f => void venomous(f) });
+});

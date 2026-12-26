@@ -3,7 +3,7 @@
 // vorbeifliegt, und stellte es beim Herausholen ein zweites Mal hin (gemessen). Nur Spieler nimmt es nie mit.
 //
 //   lock(name, entity)                      hebt es auf; das Wesen steht danach noch, wo es stand. Wirft, wenn die Gegend nicht geladen ist
-//   unlock(name, dimension, at, isIt)       stellt es hin und gibt das Wesen zurück, für das `isIt` wahr ist
+//   unlock(name, dimension, at, isIt)       stellt es hin und gibt das Wesen zurück, für das `isIt` wahr ist (undefined: Es kam keins heraus)
 import { StructureSaveMode, world } from "@minecraft/server";
 
 const WHOLE = { includeBlocks: false, includeEntities: true };
@@ -36,13 +36,21 @@ export function lock(name, entity) {
 }
 
 export function unlock(name, dimension, at, isIt) {
-  const around = () => dimension.getEntities({ location: at, maxDistance: 12, excludeTypes: PLAYERS }), before = new Set(around().map(found => found.id));
-  world.structureManager.place(name, dimension, block(at), WHOLE);
-  let entity;
-  for (const found of around()) {
-    if (before.has(found.id)) continue;
-    if (!entity && isIt(found)) entity = found;
-    else found.remove();                                     // geriet beim Aufheben mit hinein: Es gibt es längst
-  }
-  return entity;
+  const around = () => dimension.getEntities({ location: at, maxDistance: 12, excludeTypes: PLAYERS }), before = new Set(around().map(found => found.id)), { x, y, z } = block(at);
+  const pick = () => {
+    let entity;
+    for (const found of around()) {
+      if (before.has(found.id)) continue;
+      if (!entity && isIt(found)) entity = found;
+      else found.remove();                                   // geriet beim Aufheben mit hinein: Es gibt es längst
+    }
+    return entity;
+  };
+  world.structureManager.place(name, dimension, { x, y, z }, WHOLE);
+  const entity = pick();
+  if (entity) return entity;
+  // Ging eben der letzte Spieler aus dieser Welt und kommt wieder, gibt das Spiel das Land dort gerade frei: Es gilt noch als geladen, aber so kommt kein Wesen heraus,
+  // ohne jeden Fehler. Der Befehl schafft es dann meist noch (gemessen mit simulierten Spielern, die selbst kein Land laden: tests/aufheben.js).
+  dimension.runCommand(`structure load "${name}" ${x} ${y} ${z} 0_degrees none true false`);
+  return pick();
 }

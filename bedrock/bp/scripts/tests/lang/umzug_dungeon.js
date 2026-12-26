@@ -91,7 +91,9 @@ probe("Umzug mitten im Dungeon", async ({ ok: count, player, dimension, wait }) 
   const { Dora: dora, Emil: emil, Frida: frida, Gerd: gerd, Hans: hans } = who, { A, B, D } = dungeons;
   for (const [name, dungeon] of [["Dora", A], ["Emil", B], ["Frida", B], ["Gerd", D]]) {
     const me = who[name], at = was.orte[name], floor = me.dimension.getBlockBelow(me.location, { maxDistance: 6 });
-    ok(dungeonOf(me) === dungeon && near(me.location, at, 5) && Math.abs(me.location.y - at.y) < 3 && floor, `${name} steht noch in seinem Dungeon (${me.dimension.id} ${short(me.location)} statt ${short(at)}, ${floor?.typeId})`);
+    // (Emil und Frida stößt der Wächter in seiner Halle herum: Bei ihnen genügt derselbe Raum)
+    const room = dungeon.roomAt(me.location), there = dungeon === B ? room?.id === was.paar.hall : near(me.location, at, 5);
+    ok(dungeonOf(me) === dungeon && there && Math.abs(me.location.y - at.y) < 3 && floor, `${name} steht noch in seinem Dungeon (${me.dimension.id} ${short(me.location)} statt ${short(at)}, ${floor?.typeId})`);
     const back = dungeon.returnOf(me), key = { Dora: "A", Emil: "B", Frida: "B", Gerd: "D" }[name];
     ok(back?.d === OVER && near(back, front(key), 2.5), `${name} weiß noch, woher er kam (${short(back)})`);
     ok(visitOf(me)?.dungeon === dungeon && visitOf(me).banes.map(b => b.id()).join() === dungeon.own.map(b => b.id()).join(), `${name}: Die Flüche gelten wieder`);

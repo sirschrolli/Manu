@@ -30,7 +30,7 @@ probe("Dungeonwesen: Nachwachsen und Gift", async ({ ok, player, dimension, at, 
   await wait(90);
   const lost = Object.fromEntries([...foes, ["scarab", other]].map(([type, mob]) => [type, before.get(type) - now(mob)]));
   ok(!left.length, `Gift bleibt an: ${left}`);
-  ok(IMMUNE.every(type => lost[type] <= 1), `Gift kostet Leben: ${JSON.stringify(lost)}`);
+  ok(IMMUNE.every(type => lost[type] <= 0), `Gift kostet Leben: ${JSON.stringify(lost)}`);
   ok(lost.scarab >= 4, `Dem Skarabäus schadet es: ${lost.scarab}`);
   console.warn(`[KAW] Dungeonwesen: Schreitpilz +${grown} auf Myzel, +${still} auf Stein; Gift II kostet ${JSON.stringify(lost)}`);
   for (const [, mob] of [...walkers, ...foes, ["", other]]) if (mob.isValid) mob.remove();

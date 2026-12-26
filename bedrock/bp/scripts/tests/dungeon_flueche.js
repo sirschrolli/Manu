@@ -18,6 +18,7 @@ import { travel, sendHome } from "../dungeon/passage.js";
 import { create, forget } from "../dungeon/record.js";
 import { spotIn } from "../dungeon/spots.js";
 import { DungeonTheme } from "../dungeon/theme.js";
+import { withLoaded } from "../world/load.js";
 import { until } from "./lib/dungeon.js";
 import { dummy } from "./lib/hero.js";
 import { probe } from "./lib/probe.js";
@@ -429,13 +430,19 @@ probe("Dungeonflüche: Stumpfe Klingen, falsche Türen", async ({ ok, equal, pla
   const thief = steal(visitOf(me)), id = thief?.id;
   ok(thief?.isValid && !bag.getItem(15), "Der Kobold greift nicht zu");
   await wait(10);
-  const back = await away(me, () => wait(20)), pack = back.getComponent("minecraft:inventory").container, blades = () => Array.from({ length: pack.size }, (_, i) => pack.getItem(i)).filter(stack => stack?.typeId === "minecraft:diamond_sword");
-  ok(await until(() => blades().length, 200), "Das Diebesgut ist nach dem Wiederkommen fort");
+  const back = await away(me, () => wait(20)), { x, z } = back.location;
+  // (geht der letzte Spieler, gibt das Spiel das Land des Dungeons frei. Ein echter lädt es beim Wiederkommen selbst, ein simulierter nicht: Das übernimmt hier die Probe)
+  let done;
+  withLoaded(dimension, { x0: Math.floor(x) - 24, z0: Math.floor(z) - 24, x1: Math.floor(x) + 24, z1: Math.floor(z) + 24 }, () => new Promise(ready => (done = ready)), "probe");
+  await until(() => done, 200);
+  const pack = back.getComponent("minecraft:inventory").container, blades = () => Array.from({ length: pack.size }, (_, i) => pack.getItem(i)).filter(stack => stack?.typeId === "minecraft:diamond_sword");
+  ok(await until(() => blades().length, 400), "Das Diebesgut ist nach dem Wiederkommen fort");
   await wait(40);
   const describe = stack => [stack.nameTag, stack.getComponent("minecraft:enchantable")?.getEnchantment("sharpness")?.level, stack.getComponent("minecraft:durability").damage, stack.getDynamicProperty("kaw:probe")];
   equal(blades().map(describe), [["Morgenrot", 4, 77, "eigen"]], "genau ein Schwert, genau so wie vorher");
   equal([world.getEntity(id)?.isValid ?? false, back.getDynamicProperty("kaw:diebesgut") ?? null], [false, null], "Kobold und Vermerk sind fort");
   equal(dimension.getEntities({ location: back.location, maxDistance: 24, type: "minecraft:item" }).filter(e => e.getComponent("minecraft:item").itemStack.typeId === "minecraft:diamond_sword").length, 0, "keins liegt am Boden");
+  done?.();
 
   system.clearRun(sweeper);
   sendHome(back, dungeon);
