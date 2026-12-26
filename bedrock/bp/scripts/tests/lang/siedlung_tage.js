@@ -8,13 +8,14 @@ import { dist } from "../../core/vec.js";
 import { course, tally, trouble, walking } from "../../core/walk.js";
 import { clearing, ground } from "../../story/ambush.js";
 import { rescues } from "../../town/catchup.js";
-import { laid } from "../../town/doorsteps.js";
+import { doubts, laid } from "../../town/doorsteps.js";
 import { citizensOf, idleReason, spawnCitizen, workHours } from "../../town/citizens.js";
 import { grow } from "../../town/jobs/lumberjack.js";
 import { alarm } from "../../town/life.js";
+import { bounds, inside, planOf, spot } from "../../town/plans.js";
 import { check, startSite } from "../../town/sites.js";
 import { clock, P, today } from "../../town/state.js";
-import { Relief } from "../../world/ground.js";
+import { Relief, groundAt, isNatural } from "../../world/ground.js";
 import { withLoaded } from "../../world/load.js";
 import { CELL, placesNear, settle } from "../../world/places.js";
 import { probe } from "../lib/probe.js";
@@ -122,7 +123,11 @@ probe("siedlung_tage", async ({ ok, player, dimension, wait }) => {
 
     // --- drei Tage, jede halbe Sekunde nachgesehen
     const seen = new Map(), hung = [], pushed = [], from = today(), first = { ...tally }, days = Array.from({ length: DAYS }, () => ({ bed: 0, late: undefined, work: 0, idle: [], all, awake: [], open: 0 }));
+    const cut = new Set(), doubt = [];                                    // Häuser, in die jemand versetzt werden musste
+    doubts.tell = text => doubt.push(text);
     trouble.tell = (walk, what) => {
+      const house = town.buildings.find(b => inside(bounds(b), { x: Math.floor(walk.to.x), y: Math.floor(walk.to.y), z: Math.floor(walk.to.z) }, 1));
+      if (house) cut.add(house);
       const body = bodyOf(walk.entity), p = walk.from ?? walk.entity.location, way = (walk.points ?? []).slice(Math.max(0, walk.index - 1), walk.index + 2).map(q => `${round(q)} [${pile(q)}]${q.gate ? " Tür" : ""}`);
       pushed.push(`${body?.me?.job} (${body?.doing}) um ${clock()} ${what}; stand bei ${round(p)} [${pile(p)}], Weg ${way.join(" -> ")}, Ziel ${round(walk.to)} [${pile(walk.to)}]`);
     };
@@ -159,7 +164,7 @@ probe("siedlung_tage", async ({ ok, player, dimension, wait }) => {
             w.total++;
             if (++w.still === 16) {
               const c = course(body.entity);
-              hung.push(`${body.me.name} (${body.me.job}, ${body.doing}) Tag ${day} um ${time} bei ${round(p)} [${pile(p)}], Ziel ${c && round(c.to)} [${c && pile(c.to)}], Punkt ${c?.index}/${c?.points?.length}`);
+              hung.push(`${body.me.name} (${body.me.job}, ${body.doing}) Tag ${day} um ${time} bei ${round(p)} [${pile(p)}], Ziel ${c && round(c.to)} [${c && pile(c.to)}], Punkt ${c?.index}/${c?.points?.length}${c?.points?.[c.index] ? ` ${round(c.points[c.index])} [${pile(c.points[c.index])}]` : ""}, steht ${c?.stuck}, gesucht ${c?.tries}`);
             }
           }
         }
@@ -182,10 +187,27 @@ probe("siedlung_tage", async ({ ok, player, dimension, wait }) => {
       world.afterEvents.entityHurt.unsubscribe(hurts);
       world.afterEvents.explosion.unsubscribe(bangs);
       trouble.tell = undefined;
+      doubts.tell = undefined;
+    }
+    // Warum kam niemand zu Fuß hinein? Das Land ringsum von oben (Höhe über der Schwelle; ^ ist die Tür nach draußen) und der Schnitt vor der Tür
+    for (const b of [...cut].slice(0, 3)) {
+      const door = spot(b, planOf(b).door), back = spot(b, [planOf(b).door[0], 0, planOf(b).door[2] + 1]), dx = door.x - back.x, dz = door.z - back.z, box = bounds(b);
+      say(`Haus ${b.type}/${b.d} bei ${b.at} r ${b.r}, Kasten ${box.x0}..${box.x1} ${box.z0}..${box.z1}, vor der Tür ${door.x} ${door.y} ${door.z}, hinaus ${dx} ${dz}`);
+      for (let z = box.z0 - 12; z <= box.z1 + 12; z++) {
+        let line = "";
+        for (let x = box.x0 - 12; x <= box.x1 + 12; x++) {
+          const g = groundAt(dimension, x, z), high = g ? g.y + 1 - door.y : NaN;
+          line += x === door.x && z === door.z ? "^" : !g ? "?" : g.water ? "~" : !isNatural(g.id) ? (/stairs|cobble/.test(g.id) ? "=" : "#") : high === 0 ? "0" : high > 0 ? String.fromCharCode(96 + Math.min(26, high)) : String.fromCharCode(64 + Math.min(26, -high));
+        }
+        say(`Land ${String(z).padStart(5)} ${line}`);
+      }
+      for (let k = -2; k <= 11; k++) say(`Schnitt ${String(k).padStart(2)}: ${Array.from({ length: 13 }, (_, i) => (id({ x: door.x + dx * k, y: door.y - 6 + i, z: door.z + dz * k }) ?? "?").slice(0, 9)).join(" ")}`);
+      for (const text of doubt.filter(text => { const [x, , z] = text.split(" ").map(Number); return x >= box.x0 - 2 && x <= box.x1 + 2 && z >= box.z0 - 2 && z <= box.z1 + 2; }).slice(0, 6)) say(`Suche ${text}`);
     }
     const moved = Object.fromEntries(Object.entries(tally).map(([key, n]) => [key, n - (first[key] ?? 0)]));
     days.forEach((mark, i) => say(`Tag ${i}: vormittags arbeiten ${mark.work} von ${mark.all}${mark.idle.length ? ` (nicht: ${mark.idle.join(", ")})` : ""}, um 13500 im Bett ${mark.bed}, um 15500 ${mark.late}, Tore offen ${mark.open}${mark.awake.length ? `; nicht im Bett: ${mark.awake.slice(0, 4).join("; ")}` : ""}`));
     say(`Gehen in ${DAYS} Tagen: ${JSON.stringify(moved)}, Baustelle angeschoben ${rescues.count}-mal; Ackerboden ${acre} -> ${soil()}; Gebäude ${town.buildings.length}, Baustellen ${town.sites.length}, Leute ${town.people.length}`);
+    say(`Auf den Weg gewartet: im Mittel ${(moved.waited / Math.max(1, moved.searches)).toFixed(1)} Ticks je Suche`);
     say(`Stillstand beim Gehen (Sekunden): ${[...seen.values()].map(w => Math.round(w.total / 2)).sort((a, b) => b - a).join(" ")}`);
     say(`Stufen vor Türen: ${laid.join("; ") || "keine nötig"}`);
     if (jumps.length) say(`Sprünge der Uhr: ${jumps.slice(0, 6).join("; ")}`);
@@ -197,8 +219,8 @@ probe("siedlung_tage", async ({ ok, player, dimension, wait }) => {
     ok(!hung.length, `${hung.length}-mal blieb jemand acht Sekunden lang hängen`);
     ok(pushed.length <= DAYS, `${pushed.length}-mal wurde jemand versetzt`);
     for (const [i, mark] of days.entries()) ok(mark.late === mark.all, `Tag ${i}: um 15500 liegen nur ${mark.late} von ${mark.all} im Bett`);
-    // wer am Vormittag nichts tut, hat wirklich nichts zu tun: der Baumeister ohne Baustelle, jemand ohne Werkstatt
-    ok(days.every(mark => mark.idle.every(text => /no_project|no_workplace/.test(text))), `vormittags ohne Grund untätig: ${days.map(mark => mark.idle.filter(text => !/no_project|no_workplace/.test(text)).join(", ") || "niemand").join(" / ")}`);
+    // wer am Vormittag nichts tut, hat wirklich nichts zu tun: der Baumeister ohne Baustelle, jemand ohne Werkstatt, der Holzfäller, der alles gefällt hat und Setzlinge zieht
+    ok(days.every(mark => mark.idle.every(text => /no_project|no_workplace|no_tree/.test(text))), `vormittags ohne Grund untätig: ${days.map(mark => mark.idle.filter(text => !/no_project|no_workplace|no_tree/.test(text)).join(", ") || "niemand").join(" / ")}`);
     ok(soil() >= acre, `Ackerboden zertrampelt: ${acre} -> ${soil()}`);
     ok(days.every(mark => !mark.open), "nachts stehen Tore offen");
     ok(town.people.length >= all, `${all - town.people.length} Leute sind verschwunden`);

@@ -578,7 +578,7 @@ function put(walk, at) {
     return false;                                                         // nicht geladen
   }
   walk.last = undefined;
-  walk.stuck = 0;
+  walk.stuck = walk.held = 0;
   walk.near = Infinity;
   return true;
 }
@@ -642,7 +642,7 @@ function step(walk, now) {
   if (flat < (walk.index === points.length - 1 ? 0.25 : next.gate || climbing ? 0.22 : 0.4) && Math.abs(dy) < (climbing ? 0.35 : 1.1)) {
     walk.index++;
     walk.near = Infinity;
-    walk.stuck = 0;
+    walk.stuck = walk.held = 0;
     if (!climbing) return step(walk, now);
     return;
   }
@@ -655,21 +655,20 @@ function step(walk, now) {
   const left = flat + Math.abs(dy);
   if (now < walk.waits) return back(walk, next, p);                       // er lässt jemanden vor
   if (left < walk.near - 0.15) {
+    if (walk.near < Infinity) walk.held = 0;
     walk.near = left;
-    walk.stuck = 0;
+    walk.stuck = walk.held ?? 0;
   } else if (++walk.stuck % 12 === 0 && crowded(walk, next, flat)) {
     walk.waits = now + 16 + Math.floor(Math.random() * 10);
     return;
-  } else if (walk.stuck === 40 || walk.stuck === 90) {
+  } else if (walk.stuck === 40 || walk.stuck === 75) {
     walk.tries++;
     memos.get(entity.dimension.id)?.cells.clear();
     if (walk.tries < 6) {
-      const { stuck } = walk;
-      ask(walk);                                                          // neuer Weg
-      walk.stuck = stuck;
-      return;
+      walk.held = walk.stuck;                                             // (ob er damit vorankommt, zeigt sich erst: Bis dahin zählt weiter, wie lange er schon dasteht)
+      return ask(walk);                                                   // neuer Weg
     }
-  } else if (walk.stuck > 120) {
+  } else if (walk.stuck > 95) {
     tally.hops++;
     trouble.tell?.(walk, `über eine Stelle gehoben, nächster Punkt ${next.x} ${next.y} ${next.z}`);
     return void put(walk, { x: next.x, y: next.y + 0.05, z: next.z });    // einen Schritt weiter

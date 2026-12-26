@@ -23,6 +23,8 @@ probe("town_steps", async ({ ok, player, dimension, at, wait }) => {
   set(-9, 2, -3, "minecraft:stone_stairs", { weirdo_direction: 2 });
   for (let k = 0; k < 6; k++) fill(5, 0, -3 - k, 13, Math.min(3, 1 + k), -3 - k, "dirt");      // die Böschung vor der rechten Hütte steigt an …
   fill(4, 0, -14, 14, 3, -9, "dirt"), fill(14, 0, -14, 15, 2, -3, "dirt"), fill(5, 3, -14, 13, 3, -9, "grass_block");
+  // vor der linken Hütte steht ein Baum, dessen Laub tief über den künftigen Stufen hängt
+  fill(-11, 3, -7, -7, 5, -4, 'oak_leaves ["persistent_bit"=true]'), fill(-9, 0, -5, -9, 4, -5, "oak_log");
   await wait(105);                                                        // (was eben noch dort stand, weiß die Wegsuche fünf Sekunden lang)
   const folk = [[high, -9], [low, 9], [plain, 0]].map(([goal, x]) => ({ goal, x, start: { x: at.x + x + 0.5, y: at.y + (x === 9 ? 4 : 0), z: at.z - 11.5 } }));
   for (const one of folk) one.entity = dimension.spawnEntity("kingdomsatwar:citizen", one.start), lead(one.entity);
@@ -53,6 +55,7 @@ probe("town_steps", async ({ ok, player, dimension, at, wait }) => {
     ok(result === "there", `Hütte ${one.x}: danach ${result}, steht bei ${(p.x - at.x).toFixed(1)} ${(p.y - at.y).toFixed(1)} ${(p.z - at.z).toFixed(1)}`);
   }
   ok(dimension.getBlock({ x: at.x - 9, y: at.y + 5, z: at.z - 3 }).typeId === "minecraft:spruce_planks", "Der Dachüberstand ist fort");
+  ok(![1, 2, 3, 4].some(y => dimension.getBlock({ x: at.x - 9, y: at.y + y, z: at.z - 5 }).typeId === "minecraft:oak_log"), "Der Stamm hängt noch in der Luft");
   for (const one of folk) one.entity.remove();
   for (let y = 0; y < 12; y += 6) fill(-16, y, -16, 16, y + 5, 16, "air");
   me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
