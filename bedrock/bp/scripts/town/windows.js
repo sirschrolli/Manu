@@ -5,7 +5,7 @@ import { everyone } from "../core/everyone.js";
 import { canAfford, hand, pay, price, total } from "../core/coins.js";
 import { emit } from "../core/bus.js";
 import { menuEntry, openHub } from "../core/hub.js";
-import { confirm, form, list } from "../core/menu.js";
+import { confirm, drawn, form, list, turnsOf } from "../core/menu.js";
 import { actionbar, join, lines, t, tell } from "../core/text.js";
 import { sound } from "../core/fx.js";
 import { advice } from "./advice.js";
@@ -15,7 +15,7 @@ import { crown } from "./coronation.js";
 import { window as banner } from "./founding.js";
 import { lackText } from "./jobs/builder.js";
 import { COOKED_MEAL, MEAL, WELCOMING, alarm, comforts, cooks, direction, eaters, food, meal, outlook, paces, tooled } from "./life.js";
-import { designs, planOf, spot } from "./plans.js";
+import { designs, drawingOf, planOf, sketchOf, spot } from "./plans.js";
 import { capacity as treasuryRoom, collect, decreed, fiefs, income, moodName, setDecree, setTax, taxes, trend, uprisingChance } from "./reign.js";
 import { addReputation, discount, discounted, points, rank, rankName } from "./reputation.js";
 import { begun, buildPrice, buildingName, cancelSite, costs, nameOf, prefer, siteName } from "./sites.js";
@@ -101,7 +101,7 @@ function openBuild(player, town, page) {
     return {
       text: join(open ? "" : "§8", buildingName(type), n ? ` §8×${n}` : ""),
       info: open ? join(price(buildPrice(town, b, player)), enough ? "" : join(" §8· §4", t("kaw.town.build.short"))) : join("§8", G("build.locked", tierName(BUILDINGS[type].tier))),
-      icon: BUILDINGS[type].icon,
+      icon: sketchOf(b) ?? BUILDINGS[type].icon,
       run: () => openType(player, town, type, page),
     };
   });
@@ -119,34 +119,39 @@ function openBuild(player, town, page) {
 /** Weitere Fenster, die andere Dateien einhängen: plans(player, town) – eigene Baupläne (architect.js). */
 export const extra = {};
 
-function openType(player, town, type, page) {
-  const info = BUILDINGS[type], all = designs(type), have = stock(town), open = info.tier <= tier(town), body = [t(`building.kingdomsatwar.${type}.description`), ""];
-  body.push(t("item.kingdomsatwar.blueprint.price", price(buildPrice(town, { type, d: all[0] }, player))));
-  if (info.beds) body.push(G("build.beds", info.beds));
-  if (info.jobs) body.push(G("build.jobs", info.jobs, jobName(JOB_IDS.find(job => JOBS[job].place === type))));
-  if (["well", "herb_garden", "rose_garden", "hedge_garden"].includes(type)) body.push(G("build.mood"));
-  if (type === "tavern") body.push(G("build.mood.innkeeper"));
+/** Wie ein Entwurf heißt und wie groß er ist. */
+const designName = (type, d) => t(`building.kingdomsatwar.${type}.design.${d}`);
+const designSize = (type, d) => {
+  const [x0, , z0, x1, , z1] = planOf({ type, d }).box;
+  return `${x1 - x0 + 1} × ${z1 - z0 + 1}`;
+};
+/** Ein Bau und seine Entwürfe. In den gezeichneten Fenstern liegt einer nach dem anderen auf dem Tisch (`at`), mit Bild und seinen eigenen Kosten; sonst stehen alle in einer Liste. */
+function openType(player, town, type, page, at = 0) {
+  const own = drawn(player), info = BUILDINGS[type], every = designs(type), all = own ? [every[at]] : every, have = stock(town), open = info.tier <= tier(town);
+  const facts = [t("item.kingdomsatwar.blueprint.price", price(buildPrice(town, { type, d: all[0] }, player)))];
+  if (info.beds) facts.push(G("build.beds", info.beds));
+  if (info.jobs) facts.push(G("build.jobs", info.jobs, jobName(JOB_IDS.find(job => JOBS[job].place === type))));
+  if (["well", "herb_garden", "rose_garden", "hedge_garden"].includes(type)) facts.push(G("build.mood"));
+  if (type === "tavern") facts.push(G("build.mood.innkeeper"));
   const least = [0, 1, 2].map(m => Math.min(...all.map(d => costs({ type, d })[m]))), most = [0, 1, 2].map(m => Math.max(...all.map(d => costs({ type, d })[m])));
   if (most.some(Boolean)) {
-    body.push(G("build.materials"));
-    most.forEach((n, m) => n && body.push(join("  ", have[m] >= n ? "§2" : have[m] >= least[m] ? "§6" : "§4", G("build.material", least[m] === n ? n : `${least[m]}–${n}`, materialName(m), have[m]), "§r")));
-  } else body.push(G("build.no_materials"));
-  if (!open) body.push("", join("§4", G("build.needs_tier", tierName(info.tier)), "§r"));
-  body.push("");
+    facts.push(G("build.materials"));
+    most.forEach((n, m) => n && facts.push(join("  ", have[m] >= n ? "§2" : have[m] >= least[m] ? "§6" : "§4", G("build.material", least[m] === n ? n : `${least[m]}–${n}`, materialName(m), have[m]), "§r")));
+  } else facts.push(G("build.no_materials"));
+  if (!open) facts[own ? "unshift" : "push"](join("§4", G("build.needs_tier", tierName(info.tier)), "§r"), ...(own ? [""] : []));
   const take = d => {
     hand(player, blueprint(type, d));
     sound(player.dimension, "item.book.page_turn", player.location);
     tell(player, "§a", t("message.kingdomsatwar.town.blueprint_taken", nameOf({ type, d })), " §7", t("kaw.town.plan.how"));
   };
+  const random = open && every.length > 1 && type !== "castle" && { text: t("kaw.town.build.random"), icon: `${UI}icon_new_item`, run: () => take(every[Math.floor(Math.random() * every.length)]) };
   return list(player, {
     title: buildingName(type),
-    body: lines(...body),
+    body: lines(own && join("§l", designName(type, all[0]), "§r"), t(`building.kingdomsatwar.${type}.description`)), facts: lines(...facts),
+    page: "plan", picture: drawingOf({ type, d: all[0] }), turns: own && turnsOf(player, at, every.length, to => () => openType(player, town, type, page, to)),
     entries: [
-      ...(open ? (all.length > 1 && type !== "castle" ? [{ text: t("kaw.town.build.random"), icon: `${UI}icon_new_item`, run: () => take(all[Math.floor(Math.random() * all.length)]) }] : []) : []),
-      ...(open ? all.map(d => {
-        const [x0, , z0, x1, , z1] = planOf({ type, d }).box;
-        return { text: t(`building.kingdomsatwar.${type}.design.${d}`), info: `${x1 - x0 + 1} × ${z1 - z0 + 1}`, icon: info.icon, run: () => take(d) };
-      }) : []),
+      ...(own ? [open && { text: t("kaw.town.build.take"), info: designSize(type, all[0]), icon: "textures/kaw/item/blueprint", run: () => take(all[0]) }, random]
+        : [random, ...(open ? all.map(d => ({ text: designName(type, d), info: designSize(type, d), icon: sketchOf({ type, d }) ?? info.icon, run: () => take(d) })) : [])]),
       back(() => openBuild(player, town, page)),
     ],
   });
@@ -242,7 +247,7 @@ async function openSites(player, town) {
         return {
           text: join(siteName(site), ` · ${percent(work.fraction)}`),
           info: short ? join(why === "material" ? "§4" : "§6", G("lack"), " ", lackText(missing)) : why ? G(`pause.${why}`) : t("citizen.kingdomsatwar.activity.working"),
-          icon: BUILDINGS[site.type]?.icon,
+          icon: sketchOf(site) ?? BUILDINGS[site.type]?.icon,
           run: () => openSite(player, town, site),
         };
       }),
@@ -258,19 +263,20 @@ async function openSite(player, town, site) {
   if (why && why !== "next.later") body.push(G(`pause.${why}.full`), G(`pause.${why}.help`));
   if (site.kind === "repair" || site.kind === "demolish") body.push(G(`kind.${site.kind}.hint`));
   if (work.parts) body.push("", ...progress(town, work));
+  const facts = [];                                                                // was noch fehlt, muss man sehen, ohne zu rollen
   if (!work.down) {
     const missing = lack(town, site), need = work.demand();
-    if (missing.some(Boolean) || missing.items.length) body.push("", join("§4", G("lack.title"), ": ", lackText(missing), "§r"), G("lack.hint"));
-    else if (need.some(Boolean)) body.push("", join("§2", t("kaw.town.site.supplied"), "§r"));
+    if (missing.some(Boolean) || missing.items.length) facts.push(join("§4", G("lack.title"), ": ", lackText(missing), "§r"), G("lack.hint"));
+    else if (need.some(Boolean)) facts.push(join("§2", t("kaw.town.site.supplied"), "§r"));
   }
-  body.push("");
   const again = note => {
     if (note) notice(player, true, note);
     return openSites(player, town);
   };
   return list(player, {
     title: siteName(site),
-    body: lines(...body),
+    body: lines(...body), facts: facts.length ? lines(...facts) : undefined,
+    page: "plan", picture: drawingOf(site),
     entries: [
       mine && i > 0 && { text: G("prefer"), icon: `${UI}up_arrow`, run: () => still(player, town) && (prefer(town, site), again(G("notice.preferred", nameOf(site)))) },
       mine && site.kind === "build" && { text: G(site.fast ? "mode.fast" : "mode.slow"), info: G("mode.switch"), icon: `${UI}icon_timer`, run: () => {
@@ -301,7 +307,7 @@ function openBuildings(player, town) {
         return {
           text: join(isDamaged(state) ? "§4" : "", nameOf(b)),
           info: busy ? G("buildings.busy") : isDamaged(state) ? G("buildings.missing", state.missing) : usage(town, b),
-          icon: BUILDINGS[b.type]?.icon,
+          icon: sketchOf(b) ?? BUILDINGS[b.type]?.icon,
           run: () => openBuilding(player, town, b),
         };
       }),
@@ -334,6 +340,7 @@ function openBuilding(player, town, b) {
   return list(player, {
     title: nameOf(b),
     body: lines(...body),
+    page: "plan", picture: drawingOf(b),
     entries: [
       mine && { text: G("buildings.repair"), info: t("kaw.town.repair.cost"), icon: "textures/items/iron_shovel", run: async () => report(await repair(player, town, b)) },
       mine && { text: G("buildings.demolish"), icon: "textures/items/iron_pickaxe", run: async () => {

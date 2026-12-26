@@ -14,6 +14,7 @@ kaw.town.founded=You have founded %1$s! Tap the banner to hire citizens and take
 kaw.town.founded.at=Founded %1$s days ago.
 kaw.town.lack=Missing:
 kaw.town.build.short=materials missing
+kaw.town.build.take=Take this design
 kaw.town.build.random=A random design
 kaw.town.hire.trader=trades with you
 kaw.town.hire.needs=needs: %1$s

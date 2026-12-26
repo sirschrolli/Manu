@@ -14,6 +14,7 @@ kaw.town.founded=Du hast %1$s gegründet! Tippe das Banner an: Dort heuerst du B
 kaw.town.founded.at=Gegründet vor %1$s Tagen.
 kaw.town.lack=Fehlt:
 kaw.town.build.short=Baustoffe fehlen
+kaw.town.build.take=Diesen Entwurf nehmen
 kaw.town.build.random=Ein Entwurf nach Zufall
 kaw.town.hire.trader=handelt mit dir
 kaw.town.hire.needs=braucht: %1$s

@@ -23,7 +23,7 @@ PICTURES = {"liste": "papier_liste", "brief": "papier_text", "raster": "papier_r
             "leiste": "holz_leiste", "leiste_an": "holz_leiste_an", "fuss": "holz_fuss", "fuss_an": "holz_fuss_an", "knopf_breit": "holz_breit", "knopf_breit_an": "holz_breit_an", "reiter_drauf": "papier_drauf", "karte": "holz_karte", "bildrahmen": "papier_rahmen"}
 #: Was es noch einmal in dieser Haut gibt; alles andere (Tasten, Kreuz, Knopfbilder) teilen sich beide
 OWN = {"kaw_gitter": ["liste", "lesen", "reihen", "reihe", "reihentext", "reihenkopf", "strich", "textundreihen", "langtext", "auskunft", "knopftext", "tafel", "drauf", "rasterfach", "druckknopf"],
-       "kaw_menue": ["brief", "bildbrief", "fussknopf", "raster", "leiste", "karten", "karte", "landkarte", "kompass"]}
+       "kaw_menue": ["brief", "bildbrief", "fussknopf", "raster", "leiste", "karten", "karte", "landkarte", "bauplan", "kompass"]}
 
 
 def stretched(image: Image.Image, size: tuple, margin: int) -> Image.Image:

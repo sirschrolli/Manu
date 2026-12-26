@@ -65,17 +65,20 @@ unten). Vor jeder Auslieferung `tools/ausliefern.sh`, danach `tools/ids.py ORDNE
   dem Verteiler (`rp/ui/kaw_fenster.json`), welche EINE Seite entsteht – fremde Formulare tragen nur vier leere Bausteine mehr.
   - Seiten von `list`: Reihen links und Text rechts; viel Text über die ganze Breite; ein Text mit höchstens zwei Antworten als Brief. Auf Wunsch `icons: true`
     (Fächer wie in einer Truhe), `cards: true` (bis zu vier große Karten), `wheel: true` (Rad mit sieben oder acht Fassungen), `sheet: true` (Heldenblatt), `chart: …`
+    (Karte aus Bildzeichen neben den Knöpfen), `picture: …` (ein Bild im Rahmen neben einem Brief), `page: "compass"` (Wegkompass mit Zifferblatt), `page: "sky"`
+    (Sternkarte) und `page: "plan", picture: …, facts: …` (Bauzeichnung: links groß das Bild, darunter der Text, rechts die Knöpfe und unter ihnen die Zahlen). Feste
     (Karte aus Bildzeichen neben den Knöpfen), `picture: …` (ein Bild im Rahmen neben einem Brief), `page: "compass"` (Wegkompass mit Zifferblatt) und `page: "sky"` (Sternkarte). Feste Zeichnungen mit eigenen Plätzen
     (Talentbaum, Zubehör, Hauptmenü) gehen über `grid`.
     (Fächer wie in einer Truhe), `cards: true` (bis zu vier große Karten), `wheel: true` (Rad mit sieben oder acht Fassungen), `sheet: true` (Heldenblatt), `chart: …` (Karte aus Bildzeichen neben den
     Knöpfen). Feste
     Zeichnungen mit eigenen Plätzen (Talentbaum, Zubehör, Hauptmenü) gehen über `grid`.
+  - Die Bauzeichnungen der 65 Entwürfe malt `tools/kaw/drawings.py` aus dem Export der Baupläne: eigene Blöcke mit ihren Bildern, die von Minecraft nur mit einer von Hand
+    gewählten Farbe. Wer einen Plan zeigt, fragt `drawingOf(bau)` (groß) oder `sketchOf(bau)` (Symbol für Listen) aus `town/plans.js`.
   - Zwei Häute: Pergament wie in Java, dunkel mit goldenem Rand für Held, Zauberei, Sterne, Dungeon, Einstellungen und Spielleiter (`DARK` in `core/menu.js` nennt die
     Schlüssel der Titel). „Zurück“ (Schlüssel endet auf `back`) steht immer unten links, sonst dort „Schließen“; daneben wird geblättert.
   - Drei Größen („Fenster und Anzeige“ in den Einstellungen, `hero/look.js` fragt einmal). Tasten: 1–9 Kacheln, Wege und Fassungen, Q zurück, E und Esc schließen; Schultertasten blättern. Die Bilder der Seiten lädt der gemeinsame Vorrat beim
     Betreten der Welt (`stock` in `tools/kaw/anzeigen.py`), die von Talentbaum, Zubehör, Rädern und Karten das erste Hauptmenü.
-  - Gebaut werden sie in `tools/kaw/window_ui.py` (dazu `paper_ui`, `cards_ui`, `wheel_ui`, `sheet_ui`, `compass_ui`, `sky_ui`, `hero_ui`, `worn_ui`) aus den Bausteinen von `rp/ui/kaw_gitter.json`.
-  - Gebaut werden sie in `tools/kaw/window_ui.py` (dazu `paper_ui`, `cards_ui`, `wheel_ui`, `sheet_ui`, `hero_ui`, `worn_ui`) aus den Bausteinen von `rp/ui/kaw_gitter.json`.
+  - Gebaut werden sie in `tools/kaw/window_ui.py` (dazu `paper_ui`, `cards_ui`, `wheel_ui`, `sheet_ui`, `compass_ui`, `sky_ui`, `drawings`, `hero_ui`, `worn_ui`) aus den Bausteinen von `rp/ui/kaw_gitter.json`.
     Ein Fehler darin wäre beim Spieler ein leeres Fenster: `tools/check.py` rechnet alles nach (`tools/kaw/jsonui.py`), und `tools/fenster.py PAKET PROTOKOLL ZIEL`
     zeichnet jedes Fenster einer Probe (`--pruefen`: welcher Text nicht passt, `--zaehlen`: aus wie vielen Bausteinen es besteht, `--bilder fernseher,pc,handy`,
     `--groesse big`, `--maus X,Y`).

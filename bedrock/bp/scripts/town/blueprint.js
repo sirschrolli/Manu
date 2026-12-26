@@ -3,11 +3,11 @@
 import { ItemStack, MolangVariableMap, system, world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
 import { price } from "../core/coins.js";
-import { form, list } from "../core/menu.js";
+import { drawn, form, list, turnsOf } from "../core/menu.js";
 import { lookedAt } from "../core/ray.js";
 import { actionbar, join, lines, t, tell } from "../core/text.js";
 import { every, guard, report } from "../core/time.js";
-import { bounds, customPlans, designs, nextDesign, planOf, spot } from "./plans.js";
+import { bounds, customPlans, designs, drawingOf, nextDesign, planOf, sketchOf, spot } from "./plans.js";
 import { buildPrice, buildingName, check, costs, groundAt, nameOf, place, placeSite, snap } from "./sites.js";
 import { managedAt } from "./state.js";
 import { stock } from "./storage.js";
@@ -215,15 +215,17 @@ function spin(player, view) {
 
 async function ask(player, view) {
   const { b } = view, town = managedAt(player.id, player.dimension.id, { x: b.at[0], y: b.at[1], z: b.at[2] }), box = bounds(b), need = costs(b), have = town ? stock(town) : [0, 0, 0];
-  const good = view.result === "placed", info = [good ? join("§2", t("kaw.town.plan.fits")) : join("§4", place(view.result)), "§r"];
-  if (!b.plan) info.push(t(`building.kingdomsatwar.${b.type}.description`), "");
-  info.push(t("item.kingdomsatwar.blueprint.size", box.x1 - box.x0 + 1, box.z1 - box.z0 + 1));
-  if (town) info.push(t("item.kingdomsatwar.blueprint.price", price(buildPrice(town, b, player))));
-  if (need.some(Boolean)) info.push(join(t("gui.kingdomsatwar.town.build.materials"), ...need.flatMap((n, m) => ["\n  ", have[m] >= n ? "§2" : "§4", t("gui.kingdomsatwar.town.build.material", n, materialName(m), have[m]), "§r"])));
-  const all = b.plan || b.type === "castle" ? [] : designs(b.type);
+  const good = view.result === "placed", all = b.plan || b.type === "castle" ? [] : designs(b.type), picture = drawingOf(b), leafed = drawn(player) && !!picture && all.length > 0;
+  const verdict = good ? join("§2", t("kaw.town.plan.fits"), "§r") : join("§4", place(view.result), "§r"), about = !b.plan && t(`building.kingdomsatwar.${b.type}.description`);
+  // neben der Zeichnung steht das Urteil bei den Zahlen unter den Knöpfen, sonst ganz oben
+  const told = leafed ? [join("§l", t(`building.kingdomsatwar.${b.type}.design.${b.d}`), "§r"), about] : [verdict, about && "", about];
+  const facts = [leafed && verdict, t("item.kingdomsatwar.blueprint.size", box.x1 - box.x0 + 1, box.z1 - box.z0 + 1)];
+  if (town) facts.push(t("item.kingdomsatwar.blueprint.price", price(buildPrice(town, b, player))));
+  if (need.some(Boolean)) facts.push(join(t("gui.kingdomsatwar.town.build.materials"), ...need.flatMap((n, m) => (n ? ["\n  ", have[m] >= n ? "§2" : "§4", t("gui.kingdomsatwar.town.build.material", n, materialName(m), have[m]), "§r"] : []))));
   await list(player, {
     title: nameOf(b),
-    body: lines(...info),
+    body: lines(...told), facts: lines(...facts),
+    page: "plan", picture, turns: leafed && turnsOf(player, all.indexOf(b.d), all.length, to => () => leaf(player, view, all[to])),
     entries: [
       good && { text: join("§l", t("kaw.town.plan.build")), icon: "textures/items/iron_shovel", run: () => build(player, view) },
       { text: t("kaw.town.plan.rotate"), icon: "textures/ui/Rotate", run: () => {
@@ -232,12 +234,24 @@ async function ask(player, view) {
         return again(player, view);
       } },
       b.type !== "castle" && { text: t("kaw.town.plan.move"), icon: "textures/ui/icon_expand", run: () => move(player, view) },
-      all.length > 1 && { text: t("kaw.town.plan.design"), info: t(`building.kingdomsatwar.${b.type}.design.${b.d}`), icon: BUILDINGS[b.type].icon, run: () => choose(player, view, all) },
+      all.length > 1 && !leafed && { text: t("kaw.town.plan.design"), info: t(`building.kingdomsatwar.${b.type}.design.${b.d}`), icon: sketchOf(b) ?? BUILDINGS[b.type].icon, run: () => choose(player, view, all) },
       { text: t("kaw.town.plan.release"), icon: "textures/ui/cancel", run: () => {
         views.delete(player.id);
       } },
     ],
   });
+}
+/** Ein anderer Entwurf an derselben Stelle. */
+function swap(player, view, d) {
+  view.b = clearOf(player, { ...view.b, d });
+  held(player)?.setDynamicProperty("kaw:design", d);
+}
+/** Blättert zum nächsten Entwurf: Der Rahmen in der Welt geht mit, das Fenster bleibt offen. */
+function leaf(player, view, d) {
+  swap(player, view, d);
+  Object.assign(view, { key: undefined, until: system.currentTick + PINNED, result: judge(player, view.b, false) });
+  frame(player, view.b, view.result === "placed");
+  return ask(player, view);
 }
 /** Zeigt kurz den Rahmen, dann geht das Fenster wieder auf. */
 async function again(player, view) {
@@ -270,10 +284,9 @@ async function choose(player, view, all) {
     title: t("kaw.town.plan.design"),
     entries: all.map(d => ({
       text: t(`building.kingdomsatwar.${view.b.type}.design.${d}`),
-      icon: BUILDINGS[view.b.type].icon,
+      icon: sketchOf({ type: view.b.type, d }) ?? BUILDINGS[view.b.type].icon,
       run: () => {
-        view.b = clearOf(player, { ...view.b, d });
-        held(player)?.setDynamicProperty("kaw:design", d);
+        swap(player, view, d);
         return again(player, view);
       },
     })),

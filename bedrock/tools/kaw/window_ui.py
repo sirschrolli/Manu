@@ -11,8 +11,9 @@ import re
 from PIL import Image, ImageDraw, ImageOps
 
 from .common import BEDROCK, MOD
-from . import cards_ui, compass_ui, paper_ui, sheet_ui, sky_ui, spell_ui, wheel_ui
+from . import cards_ui, compass_ui, drawings, paper_ui, sheet_ui, sky_ui, spell_ui, wheel_ui
 from .hero_ui import FLAT, QUIT, SHOULDER, SIDE, WINDOW, corners, golden, mix, save, shortcut, side_column
+from .town import RETIRED
 from .worn_ui import WIDE, slot
 
 HOME, TREE = "textures/kaw/gui/fenster", "textures/kaw/gui/baum"
@@ -31,6 +32,8 @@ BAR_SIGNS = {"back": "§0§a", "before": "§0§b", "after": "§0§c", "where": "
 ICONS, CORNER, PITCH, FIRST_ICON = (9, 8), (5, 5), 26, 5
 #: Eine Landkarte steht im Knopf nach der Leiste (ihr Text beginnt mit §0§m, damit sie keine Reihe wird)
 CHART = 4
+#: Ebenso eine Bauzeichnung (drawings.py): so hoch ist ihr Bogen – etwas niedriger, damit darunter mehr Text steht
+BOARD, SHEET = (228, 146), (228, 134)
 #: Knöpfe unter einem Brief, rechts neben „Zurück“: Größe, Zahl
 FOOT, FEET = (134, 22), 2
 #: Rahmen für das Bild eines Briefs
@@ -110,11 +113,18 @@ def art(ctx) -> None:
         pen.line((6, 4, image.width - 7, 4), fill=mix(fill, (255, 255, 255), 0.18))
         save(ctx, name, image, HOME)
     save(ctx, "strich", Image.new("RGB", (8, 2), (104, 82, 52)), HOME)
-    chart = Image.new("RGB", (228 * FLAT, 146 * FLAT), (26, 21, 18))              # der Grund einer Landkarte, gerahmt wie ein Bild
-    pen = ImageDraw.Draw(chart)
-    for i, color in enumerate(((20, 14, 10), (150, 108, 48), (92, 62, 26), (46, 32, 18))):
-        pen.rectangle((i, i, chart.width - 1 - i, chart.height - 1 - i), outline=color)
-    save(ctx, "landkarte", chart, HOME)
+    for name, size, fill in (("landkarte", BOARD, (26, 21, 18)), ("bauplan", SHEET, (238, 225, 192))):     # der Grund einer Landkarte, der Bogen einer Bauzeichnung: gerahmt wie ein Bild
+        board = Image.new("RGB", (size[0] * FLAT, size[1] * FLAT), fill)
+        pen = ImageDraw.Draw(board)
+        if name == "bauplan":                                                         # Zeichenpapier mit Linien im Abstand von zwölf Punkten, jede vierte kräftiger
+            for step, tone in ((24, (230, 215, 179)), (96, (219, 201, 160))):
+                for x in range(board.width // 2 % step, board.width, step):
+                    pen.line((x, 0, x, board.height), fill=tone)
+                for y in range(board.height // 2 % step, board.height, step):
+                    pen.line((0, y, board.width, y), fill=tone)
+        for i, color in enumerate(((20, 14, 10), (150, 108, 48), (92, 62, 26), (46, 32, 18))):
+            pen.rectangle((i, i, board.width - 1 - i, board.height - 1 - i), outline=color)
+        save(ctx, name, board, HOME)
     hung = Image.new("RGB", (PICTURE * FLAT, PICTURE * FLAT), (30, 23, 46))
     pen = ImageDraw.Draw(hung)
     for i, color in enumerate(((10, 8, 16), (224, 176, 74), (150, 104, 36), (14, 11, 22))):
@@ -298,6 +308,20 @@ def menu_screen(stars: list) -> dict:
             {"knoepfe": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", FOOT[1]], "layer": 3, "collection_name": "form_buttons", "anchor_from": "top_right", "anchor_to": "top_right",
                          "offset": [-6, BAR], "controls": [{f"knopf{i}@kaw_menue.fussknopf": {"collection_index": 1 + i}} for i in range(FEET)]}}]}
 
+    def table(sheet: str, size: tuple, inside: dict) -> dict:
+        """Links ein großes Bild im Rahmen, darunter der Text, rechts die Reihen. Was im Rahmen liegt, steht im Knopf nach der Leiste (CHART)."""
+        below = 7 + size[1]
+        return {"type": "panel", "size": list(WINDOW), "controls": [
+            {"grund@kaw_gitter.bild": {"size": ["100%", "100%"], "texture": f"{HOME}/liste", "layer": 0}},
+            {"kopf@kaw_gitter.kopf": {"layer": 4}},
+            {"ruhe@kaw_gitter.ruhe": {"layer": 1}},
+            {"rand@kaw_gitter.bild": {"size": list(size), "offset": [9, 6], "texture": f"{HOME}/{sheet}", "layer": 1}},
+            {"feld": {"type": "collection_panel", "size": list(size), "collection_name": "form_buttons", "layer": 3, **corner, "offset": [9, 6], "controls": [
+                {"karte": {"type": "panel", "size": ["100%", "100%"], "collection_index": CHART, "controls": [inside]}}]}},
+            {"text@common.scrolling_panel": {**SCROLL, **corner, "size": [234, 212 - below], "offset": [6, below], "layer": 2, "$scrolling_content": "kaw_gitter.langtext"}},
+            {"rolle@common.scrolling_panel": {**SCROLL, **corner, "size": [153, 208], "offset": [243, 32], "layer": 2, "$scrolling_content": "kaw_gitter.reihen"}},
+            {"leiste@kaw_menue.leiste": {"layer": 3}}]}
+
     return {
         "namespace": "kaw_menue",
         "seite": {"type": "panel", "size": list(WINDOW), "controls": [
@@ -316,18 +340,9 @@ def menu_screen(stars: list) -> dict:
                 {"hover": {"type": "image", "keep_ratio": False, "texture": f"{HOME}/fuss_an", "size": ["100%", "100%"], "layer": 1}},
                 {"bild@kaw_gitter.knopfbild": {"size": [16, 16], "layer": 2, "anchor_from": "left_middle", "anchor_to": "left_middle", "offset": [5, 0]}},
                 {"wort@kaw_gitter.knopftext": {"color": [1, 1, 1], "size": ["100% - 46px", "default"], "max_size": ["100% - 46px", 20], "layer": 2, "text_alignment": "center", "shadow": True}}]}}]},
-        # Landkarte: links die Karte aus Bildzeichen (17 mal 11, siehe CHART), darunter der Text, rechts die Reihen
-        "landkarte": {"type": "panel", "size": list(WINDOW), "controls": [
-            {"grund@kaw_gitter.bild": {"size": ["100%", "100%"], "texture": f"{HOME}/liste", "layer": 0}},
-            {"kopf@kaw_gitter.kopf": {"layer": 4}},
-            {"ruhe@kaw_gitter.ruhe": {"layer": 1}},
-            {"rand@kaw_gitter.bild": {"size": [228, 146], "offset": [9, 6], "texture": f"{HOME}/landkarte", "layer": 1}},
-            {"feld": {"type": "collection_panel", "size": [228, 146], "collection_name": "form_buttons", "layer": 3, **corner, "offset": [9, 6], "controls": [
-                {"karte": {"type": "panel", "size": ["100%", "100%"], "collection_index": CHART, "controls": [
-                    {"bild@kaw_gitter.knopftext": {"color": [1, 1, 1], "size": [222, "default"], "font_scale_factor": 0.75, "line_padding": 5, "text_alignment": "center"}}]}}]}},
-            {"text@common.scrolling_panel": {**SCROLL, **corner, "size": [234, 59], "offset": [6, 153], "layer": 2, "$scrolling_content": "kaw_gitter.langtext"}},
-            {"rolle@common.scrolling_panel": {**SCROLL, **corner, "size": [153, 208], "offset": [243, 32], "layer": 2, "$scrolling_content": "kaw_gitter.reihen"}},
-            {"leiste@kaw_menue.leiste": {"layer": 3}}]},
+        # Landkarte: eine Karte aus Bildzeichen (17 mal 11); Bauplan: die Zeichnung eines Baus
+        "landkarte": table("landkarte", BOARD, {"bild@kaw_gitter.knopftext": {"color": [1, 1, 1], "size": [222, "default"], "font_scale_factor": 0.75, "line_padding": 5, "text_alignment": "center"}}),
+        "bauplan": table("bauplan", SHEET, {"bild@kaw_gitter.knopfbild": {"size": [drawings.SIZE[0] // FLAT, drawings.SIZE[1] // FLAT], "layer": 1, "anchor_from": "center", "anchor_to": "center"}}),
         "raster": {"type": "panel", "size": list(WINDOW), "controls": [
             {"grund@kaw_gitter.bild": {"size": ["100%", "100%"], "texture": f"{HOME}/raster", "layer": 0}},
             {"kopf@kaw_gitter.kopf": {"layer": 4}},
@@ -371,7 +386,7 @@ def joined(ours: dict, theirs: dict) -> dict:
 def pages(ways: list) -> dict:
     """Kennzeichen (ohne Größe) -> Baustein der Seite"""
     out = {f"§m§{i}": f"kaw_baum.seite_{name}" for i, name in enumerate(ways)}
-    out.update({"§g§0": "kaw_zubehoer.seite", "§h§0": "kaw_menue.seite", "§h§1": "kaw_menue.seite_erst", "§n§0": "kaw_gitter.liste", "§n§1": "kaw_gitter.lesen", "§n§2": "kaw_menue.brief", "§n§3": "kaw_menue.raster", "§n§4": "kaw_menue.karten", "§n§5": "kaw_menue.landkarte", "§n§6": "kaw_menue.kompass", "§n§7": "kaw_menue.bildbrief", "§q§0": "kaw_menue.rad7", "§q§1": "kaw_menue.rad8", "§q§2": "kaw_menue.heldenblatt", "§q§3": "kaw_menue.himmel"})
+    out.update({"§g§0": "kaw_zubehoer.seite", "§h§0": "kaw_menue.seite", "§h§1": "kaw_menue.seite_erst", "§n§0": "kaw_gitter.liste", "§n§1": "kaw_gitter.lesen", "§n§2": "kaw_menue.brief", "§n§3": "kaw_menue.raster", "§n§4": "kaw_menue.karten", "§n§5": "kaw_menue.landkarte", "§n§6": "kaw_menue.kompass", "§n§7": "kaw_menue.bildbrief", "§n§8": "kaw_menue.bauplan", "§q§0": "kaw_menue.rad7", "§q§1": "kaw_menue.rad8", "§q§2": "kaw_menue.heldenblatt", "§q§3": "kaw_menue.himmel"})
     return joined({**out, **{mark.replace("§n", "§p"): f"kaw_papier.{page.split('.')[1]}" for mark, page in out.items() if mark.startswith("§n")}}, spell_ui.PAGES)
 
 
@@ -441,6 +456,7 @@ def build(ctx) -> str:
     sheet_ui.art(ctx, BAR, TILE)
     compass_ui.art(ctx)
     stars = sky_ui.art(ctx)
+    drawn = drawings.build(ctx, BEDROCK / "export/bauplaene.tar.xz", RETIRED)
     paper_ui.art(ctx, [grid_spot(i) for i in range(ICONS[0] * ICONS[1])], PITCH, BAR, BAR_KNOB, FOOT, (228, 26), WIDE)
     ways = [key[6:] for key in json.loads((ctx.rp / "ui/kaw_baum.json").read_text(encoding="utf-8")) if key.startswith("seite_")]
     # Wer das Hauptmenü zum ersten Mal öffnet, lädt nebenbei alles, was Talentbaum, Zubehör, Räder und Karten an Bildern haben
@@ -463,8 +479,8 @@ def build(ctx) -> str:
             big = {k: v for k, v in grown(screen, set(screens), tail, times).items() if k not in ("groesse", "grautitel", "formgrund")}
             big["namespace"] = f"{name}{tail}"
             ctx.write("rp", f"ui/{name}{tail}.json", big)
-    ctx.report(f"{len(pages(ways))} gezeichnete Seiten in {len(SIZES)} Größen")
-    marks = {"tree": "§m", "worn": "§g§0", "hub": "§h§0", "hub_first": "§h§1", "list": "§n§0", "read": "§n§1", "note": "§n§2", "icons": "§n§3", "cards": "§n§4", "chart": "§n§5", "compass": "§n§6", "picture": "§n§7", "wheel": "§q§0", "wheel_wide": "§q§1", "sheet": "§q§2", "sky": "§q§3", "size": "§s§0"}
+    ctx.report(f"{len(pages(ways))} gezeichnete Seiten in {len(SIZES)} Größen, {drawn} Bauzeichnungen")
+    marks = {"tree": "§m", "worn": "§g§0", "hub": "§h§0", "hub_first": "§h§1", "list": "§n§0", "read": "§n§1", "note": "§n§2", "icons": "§n§3", "cards": "§n§4", "chart": "§n§5", "compass": "§n§6", "picture": "§n§7", "plan": "§n§8", "wheel": "§q§0", "wheel_wide": "§q§1", "sheet": "§q§2", "sky": "§q§3", "size": "§s§0"}
     marks = joined(marks, spell_ui.MARKS)
     if len(set(marks.values())) < len(marks):
         raise ValueError(f"Fenster: Kennzeichen doppelt vergeben in {marks}")

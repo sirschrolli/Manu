@@ -66,6 +66,10 @@ export const styles = { find: () => undefined };
 
 /** Alle Entwürfe eines Baus (Nummern). */
 export const designs = type => (PLANS[type] ?? []).map(p => p.n);
+const drawnAs = ({ type, d, plan: custom }, home) => (custom || !designs(type).includes(d) ? undefined : `textures/kaw/gui/bau/${home}${type}_${d}`);
+/** Die Bauzeichnung dieses Baus (tools/kaw/drawings.py) und ihr Symbol für Listen; eigene Pläne haben keine. */
+export const drawingOf = b => drawnAs(b, "");
+export const sketchOf = b => drawnAs(b, "klein/");
 export const nextDesign = (type, d) => {
   const all = designs(type);
   return all[(all.indexOf(d) + 1) % all.length];

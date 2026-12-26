@@ -4,7 +4,7 @@ import { answers, probe } from "./lib/probe.js";
 import { give, total } from "../core/coins.js";
 import { citizensOf } from "../town/citizens.js";
 import { viewOf } from "../town/blueprint.js";
-import { bounds } from "../town/plans.js";
+import { bounds, designs } from "../town/plans.js";
 import { mayFound } from "../town/founding.js";
 import { ownTown, removeTown, towns } from "../town/state.js";
 import { points } from "../town/reputation.js";
@@ -47,8 +47,8 @@ probe("town_windows", async ({ ok, equal, player, dimension, at, wait }) => {
   // umbenennen
   await tap(["kaw.town.settings", `${G}rename`, ["Probenstadt"]]);
   equal(town.name, "Probenstadt", "Name");
-  // Bauplan nehmen: Bauen -> Brunnen -> Entwurf 3
-  await tap([`${G}tab.build`, `building.kingdomsatwar.house`, "house.design.8"]);
+  // Bauplan nehmen: Bauen -> Haus -> bis zum fünften Entwurf (Nummer 8) blättern
+  await tap([`${G}tab.build`, `building.kingdomsatwar.house`, ...Array(designs("house").indexOf(8)).fill("kaw.menu.next"), "kaw.town.build.take"]);
   let slot = -1;
   for (let i = 0; i < bag.size; i++) if (bag.getItem(i)?.typeId === "kingdomsatwar:blueprint") slot = i;
   if (!ok(slot >= 0, "kein Bauplan im Inventar")) return;
