@@ -83,7 +83,7 @@ probe("Kampfstile", async ({ ok, player, dimension, at, wait }) => {
         }
         const end = mob.isValid ? round(Math.hypot(mob.location.x - spot.x, mob.location.z - spot.z)) : "fort";
         // Endermänner entrücken sich, wann sie wollen (dann bricht die Kunst ab): noch einmal
-        if (short === "enderman" && end > 9 && again++ < 6) {
+        if (short === "enderman" && end > far + 1.5 && again++ < 6) {
           round_--;
           mob.remove();
           await wait(4);

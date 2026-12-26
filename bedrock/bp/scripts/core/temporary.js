@@ -4,11 +4,10 @@
 //   placeForAWhile(dimension, ort, "minecraft:frosted_ice", 80, undefined, "minecraft:water")     statt dieses Blocks, der danach wiederkommt
 import { BlockPermutation, system, world } from "@minecraft/server";
 import { book } from "./store.js";
-import { every } from "./time.js";
+import { every, guard } from "./time.js";
 import { floor } from "./vec.js";
 
 const placed = book("kaw:temporary", () => []);
-let first = true;
 
 export function placeForAWhile(dimension, at, id, ticks, states, over) {
   const p = floor(at);
@@ -31,9 +30,8 @@ every(10, () => {
   const list = placed.data;
   if (list.length) {
     const now = system.currentTick;
-    // Nach einem Neustart zählen die Ticks neu: Dann ist alles, was noch steht, abgelaufen
     const keep = list.filter(([dimension, x, y, z, id, until, over]) => {
-      if (!first && now < until) return true;
+      if (now < until) return true;
       try {
         const block = world.getDimension(dimension).getBlock({ x, y, z });
         if (!block) return true;          // Gebiet nicht geladen: später
@@ -48,5 +46,8 @@ every(10, () => {
       placed.touch();
     }
   }
-  first = false;
 }, "Blöcke auf Zeit");
+// Nach einem Neustart zählt die Uhr der Ticks von vorn: Dann ist alles, was noch steht, abgelaufen – auch was erst Stunden später wieder geladen wird
+world.afterEvents.worldLoad.subscribe(guard("Blöcke auf Zeit", () => {
+  for (const e of placed.data) e[5] = 0;
+}));

@@ -45,16 +45,18 @@ function edges({ radius, below, above, jagged = false, taper = 1, salt = 1 }) {
   return table;
 }
 
+/** Zählt die Stücke aller Aufrufe: Beginnen zwei Kämpfe zugleich, löschte sonst der eine das Stück, an dem der andere gerade schneidet. */
+let count = 0;
+
 /** Schneidet die Insel um `origin` (Boden der Mitte) aus `from` und setzt sie um `target` in `to`. Beide Gebiete müssen geladen sein. */
 export async function copyIsland(from, origin, to, target, shape) {
   const { radius: r, below, above } = shape;
   const air = BlockPermutation.resolve("minecraft:air");
   const rim = edges(shape);
   const low = Math.max(from.heightRange.min, origin.y - below), high = Math.min(from.heightRange.max - 1, origin.y + above);
-  let n = 0;
   for (let x = -r; x <= r; x += TILE) {
     for (let z = -r; z <= r; z += TILE) {
-      const name = `kaw:insel_${n++}`;
+      const name = `kaw:insel_${count++ % 10000}`;
       const a = { x: origin.x + x, y: low, z: origin.z + z }, b = { x: origin.x + Math.min(r, x + TILE - 1), y: high, z: origin.z + Math.min(r, z + TILE - 1) };
       try {
         world.structureManager.delete(name);

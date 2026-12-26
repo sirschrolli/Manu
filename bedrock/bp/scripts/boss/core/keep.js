@@ -1,20 +1,22 @@
-// Beute, die liegen bleibt: Bedrock lässt Gegenstände nach fünf Minuten verschwinden. Was hier abgelegt wird, wird vorher erneuert, bis es jemand
-// aufhebt – und Kostbares (`precious`: Siegelsplitter, das Herz der Schatten) liegt wieder da, wenn Lava oder eine Explosion es verschlang.
+// Beute, die liegen bleibt: Bedrock lässt Gegenstände nach fünf Minuten verschwinden. Was hier abgelegt wird, wird vorher erneuert: Kostbares (`precious`:
+// Siegelsplitter, das Herz der Schatten), bis es jemand aufhebt – es liegt auch wieder da, wenn Lava oder eine Explosion es verschlang –, alles andere fünfmal.
+// So bleiben 25 Minuten (gezählt wird nur, solange die Gegend geladen ist), und was keiner will, liegt nicht für immer herum.
 import { system, world } from "@minecraft/server";
 import { several } from "../../core/several.js";
 import { every, guard, report } from "../../core/time.js";
 
-const KEY = "kaw:keep", ITEM = "minecraft:item", RENEW = 4800;
-/** Kennung des Wesens -> { entity, dimension, at, stack, precious, since } */
+const KEY = "kaw:keep", AGAIN = "kaw:keep_again", ITEM = "minecraft:item", RENEW = 4800, MOST = 5;
+/** Kennung des Wesens -> { entity, dimension, at, stack, precious, again: so oft schon erneuert, since } */
 const kept = new Map();
 const picked = new Map();
 
-export function leave(dimension, stack, at, { precious = false } = {}) {
+export function leave(dimension, stack, at, { precious = false, again = 0 } = {}) {
   try {
     const entity = dimension.spawnItem(stack, at);
     entity.clearVelocity();
     entity.setDynamicProperty(KEY, precious ? 2 : 1);
-    kept.set(entity.id, { entity, dimension, at, stack, precious, since: system.currentTick });
+    if (again) entity.setDynamicProperty(AGAIN, again);
+    kept.set(entity.id, { entity, dimension, at, stack, precious, again, since: system.currentTick });
     return entity;
   } catch (error) {
     report("Beute ablegen", error);
@@ -46,16 +48,18 @@ every(100, () => {
     item.at = item.entity.location;
     if (now - item.since < RENEW) continue;
     kept.delete(id);
+    if (!item.precious && item.again >= MOST) continue;                    // (ab hier räumt das Spiel auf)
     const stack = item.entity.getComponent(ITEM)?.itemStack ?? item.stack;
     item.entity.remove();
-    leave(item.dimension, stack, item.at, item);
+    leave(item.dimension, stack, item.at, { precious: item.precious, again: item.again + 1 });
   }
 }, "Beute");
 
 world.afterEvents.entityLoad.subscribe(guard("Beute geladen", ({ entity }) => {
   if (!entity.isValid || entity.typeId !== ITEM || kept.has(entity.id)) return;
   const mark = entity.getDynamicProperty(KEY);
-  if (mark) kept.set(entity.id, { entity, dimension: entity.dimension, at: entity.location, stack: entity.getComponent(ITEM)?.itemStack, precious: mark === 2, since: system.currentTick });
+  if (mark) kept.set(entity.id, { entity, dimension: entity.dimension, at: entity.location, stack: entity.getComponent(ITEM)?.itemStack, precious: mark === 2, again: entity.getDynamicProperty(AGAIN) ?? 0,
+    since: system.currentTick });
 }));
 world.afterEvents.entityItemPickup.subscribe(({ items }) => {
   for (const stack of several(items)) if (stack) picked.set(stack.typeId, system.currentTick);

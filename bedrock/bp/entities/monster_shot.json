@@ -23,6 +23,7 @@
         "height": 0.4
       },
       "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:transient": {},
       "minecraft:projectile": {
         "on_hit": {},
         "ignored_entities": ["kingdomsatwar:monster_shot", "minecraft:arrow", "minecraft:xp_orb", "minecraft:item"],

@@ -54,6 +54,7 @@ every(5, () => {
   const now = system.currentTick, due = list.filter(e => e[5] <= now);
   if (!due.length) return;
   const gone = new Set(due.sort((a, b) => b[2] - a[2]).filter(restore));          // von oben nach unten, damit nichts seinen Halt verliert und herabfällt
+  if (!gone.size) return;                                                         // (ihre Gegend ist nicht geladen: Dann ändert sich nichts, und nichts wird gespeichert)
   placed.data.list = list.filter(e => !gone.has(e));
   placed.touch();
 }, "Blöcke auf Zeit");

@@ -94,7 +94,7 @@ export function resetLair(id) {
 every(10, () => {
   const all = Object.entries(lairs.data);
   if (!all.length) return;
-  const now = gameTime();
+  const now = gameTime(), looked = new Set();
   for (const player of everyone()) {
     if (!fighter(player)) continue;
     const { x, y, z } = player.location;
@@ -103,7 +103,9 @@ every(10, () => {
       const nest = NESTS[lair.e], [cx, cy, cz] = lair.c, d = Math.hypot(x - cx - 0.5, z - cz - 0.5), up = y - cy;
       if (d > (nest.warn ?? 64) || up < -40 || up > 80) continue;
       if (lair.phase === AWAKE) {
-        // verschwunden, ohne besiegt zu sein (etwa per Befehl): nach einer halben Minute ruht das Nest wieder
+        // verschwunden, ohne besiegt zu sein (etwa per Befehl): nach einer halben Minute ruht das Nest wieder – gleich, wie viele danebenstehen
+        if (looked.has(id)) continue;
+        looked.add(id);
         lair.missing = allBosses().some(boss => boss.lair?.nest === id) ? 0 : (lair.missing ?? 0) + 1;
         if (lair.missing > 60) Object.assign(lair, { phase: REST, until: now + 200, missing: 0 }), lairs.touch();
         continue;

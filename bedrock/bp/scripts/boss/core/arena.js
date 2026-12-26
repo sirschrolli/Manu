@@ -43,6 +43,8 @@ import { yawOf } from "./space.js";
 const OWN = "kingdomsatwar:";
 /** So lange nach dem Sieg bleibt Zeit, sich umzusehen; so viele Sekunden darf der Boss fehlen; so weit um die Spieler kommen ihre Soldaten mit. */
 const RETURN_DELAY = 100, MISSING = 120, TROOPS = 24, FALL_DAMAGE = 6;
+/** Länger (Ticks) steht niemand im Dunkeln, auch wenn das Land der Kampfwelt so lange nicht kommt: Dann sieht er wieder, wo er ist, und wird erst geholt, wenn es da ist. */
+const DARKEST = 2400;
 const log = book("kaw:arenas", () => ({ next: 1, fights: [], stranded: [], built: {} }));
 const busy = new Set();
 
@@ -185,7 +187,7 @@ export async function startArena(options) {
     // bis sie dort stehen, bleibt es dunkel (die Bühne entsteht vielleicht erst), mit dem Namen der Welt darin
     const waiting = new Set();
     let arrived;
-    const there = new Promise(done => (arrived = done));
+    const there = Promise.race([new Promise(done => (arrived = done)), system.waitTicks(DARKEST).then(() => waiting.clear())]);
     try {
       for (const player of who()) {
         waiting.add(player.id);

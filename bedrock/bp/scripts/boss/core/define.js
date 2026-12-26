@@ -29,6 +29,10 @@ function take(entity, fresh) {
       if (boss.valid && boss.state === "sleep" && !boss.held && def.start !== "sleep") boss.awaken();
     });
     boss.save();
+  } else if (boss.lair) {
+    // Er war lange nicht geladen, und in seinem Nest ist inzwischen ein anderer erwacht: Zwei gibt es nie, der Heimkehrer geht
+    const mine = JSON.stringify(boss.lair);
+    if (allBosses().some(other => other !== boss && JSON.stringify(other.lair) === mine)) soon(() => boss.valid && boss.leave());
   }
   return boss;
 }

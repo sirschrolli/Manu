@@ -27,6 +27,9 @@ BOSSES = set("""moth_queen sea_witch soul_shepherd star_weaver hour_warden stone
     shattered_king world_eater schrolli reef_colossus kraken rune_warden minotaur dungeon_master necromancer cyclops brood_mother crypt_king troll_father gorrak chorus_warden
     shadow_archivist void_keeper chain_lord ghost_captain thorn_queen jackal_warden sand_pharaoh spider_knight spider_queen fungal_colossus mycelium_mother brass_sentinel clockmaker
     wild_huntsman realm_lord bandit_captain pirate_captain""".split())
+#: Requisiten eines einzigen Angriffs (Stundenwächter, Ventor, Manuel), Geschosse und gestemmte Brocken der Bosse: Nur das Script bewegt sie, und nur, solange es läuft.
+#: Sie werden nie gespeichert – schließt die Welt mittendrin, hingen sie sonst für immer reglos in der Luft
+MOMENTARY = {"clock_gear", "clock_pendulum", "wind_vortex", "master_die", "boss_projectile", "magic_missile", "soul_wisp", "keeper_boulder", "troll_boulder", "phase_boulder"}
 #: Menschen und Völker, die niemand angreift, solange kein Script es sagt
 PEOPLE = set("""wanderer guild_herald dungeon_trader archaeologist village_ghost caravan_leader realm_envoy tourney_knight traveler fortune_teller priest goblin_trader mermaid umbrer
     umbrer_guard triton""".split())
@@ -503,8 +506,11 @@ def simple(ctx, name, identifier, look, more):
         c["minecraft:health"] = {"value": 60, "max": 60}
         c["minecraft:physics"] = {}
         c["minecraft:pushable_by_block"] = {}
-        c["minecraft:persistent"] = {}
+        if name not in MOMENTARY:
+            c["minecraft:persistent"] = {}
         c["minecraft:knockback_resistance"] = {"value": 1}
+    if name in MOMENTARY:
+        c["minecraft:transient"] = {}
     properties = {}
     if look and len(look.look_keys) > 1:
         properties["kingdomsatwar:look"] = {"type": "int", "range": [0, len(look.look_keys) - 1], "default": 0, "client_sync": True}

@@ -105,6 +105,7 @@ export const HOMING = {
     try {
       const e = this.dimension.spawnEntity(id, at);
       this.minions.add(e.id);
+      this.dirty = true;                                                     // (gleich gespeichert: Auch nach einem Neustart geht er mit seinem Boss)
       setup?.(e);
       return e;
     } catch (error) {

@@ -972,6 +972,13 @@ class Look:
                     for kind, v in e.items():
                         blend = np.linspace(0, 1, 21)[:, None]
                         v[-21:] = v[-21:] * (1 - blend) + v[0] * blend
+            elif loop:                           # ein Schlag, eine Schrittfolge: Schwanz und Bartfäden schwingen in einem anderen Takt als der Flügel. Was am Ende bis zum
+                for e in moves.values():         # Anfang fehlt, verteilt sich auf den ganzen Durchlauf – sonst zuckte der Drache an jeder Naht, einmal je Sekunde
+                    for kind, v in e.items():
+                        gap = v[-1] - v[0]
+                        if kind == "rotation":
+                            gap = gap - 360 * np.round(gap / 360)
+                        v -= np.linspace(0, 1, len(v))[:, None] * gap
             more = {"animation_length": rnd(times[-1], 4)}
             if time:
                 more["anim_time_update"] = time
