@@ -416,16 +416,53 @@ def round_studs(image):
     return Image.fromarray(a)
 
 
-def textures(ctx) -> None:
-    """Je Gestalt ein Bild: Das Leuchten (in Java zwei weitere Durchgänge, die Licht addieren) ist hineingerechnet."""
+#: Welche Seite eines Kastens (Bedrock) wohin schaut
+SIDES = {"north": (0, 0, -1), "south": (0, 0, 1), "east": (-1, 0, 0), "west": (1, 0, 0), "up": (0, 1, 0), "down": (0, -1, 0)}
+
+
+def shading(model: dict) -> np.ndarray:
+    """Wie hell jede Bildstelle steht (0…1, 640 × 640), nach der Lage ihrer Fläche in Ruhe: oben hell, vorn und hinten etwas dunkler, die Seiten noch etwas, unten am dunkelsten.
+
+    Er leuchtet in Java mit vollem Licht, aber jede Fläche behält ihren Schatten. Auf dem Gerät nimmt `ignore_lighting` ihn weg: Dann ist jeder Kasten ringsum gleich weiß, und
+    Weltkugel, Stern und Schwingen sehen aus wie Klötze (Film von der PS5, 26.12.). Darum steht der Schatten hier im Bild. Teilen sich Flächen eine Bildstelle, gilt ihr Mittel."""
+    turns, bones = {}, {b["name"]: b for b in model["bones"]}
+
+    def turned(x, y, z):          # Bedrocks Drehsinn: x und z laufen andersherum als y
+        (cx, sx), (cy, sy), (cz, sz) = ((math.cos(a * D), math.sin(a * D)) for a in (x, y, z))
+        return np.array([[cz, sz, 0], [-sz, cz, 0], [0, 0, 1]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cx, sx], [0, -sx, cx]])
+
+    def world(name):
+        if name not in turns:
+            b = bones[name]
+            turns[name] = (world(b["parent"]) if b.get("parent") in bones else np.eye(3)) @ turned(*b.get("rotation", (0, 0, 0)))
+        return turns[name]
+    lamps = [np.array(v) / np.linalg.norm(v) for v in ((0.35, 1, -0.65), (-0.35, 1, 0.65))]          # wie Lighting.setupLevel, die Seiten etwas heller
+    total, count = np.zeros((640, 640)), np.zeros((640, 640))
+    for name, b in bones.items():
+        for c in b.get("cubes", ()):
+            m = world(name) @ turned(*c.get("rotation", (0, 0, 0)))
+            for side, face in (c["uv"].items() if isinstance(c["uv"], dict) else ()):
+                n = m @ np.array(SIDES[side], float)
+                light = min(1.0, 0.4 + 0.6 * sum(max(0.0, float(n @ lamp)) for lamp in lamps))
+                (u, v), (du, dv) = face["uv"], face.get("uv_size", (0, 0))
+                x0, x1, y0, y1 = (int(round(k)) for k in (min(u, u + du), max(u, u + du), min(v, v + dv), max(v, v + dv)))
+                total[y0:max(y1, y0 + 1), x0:max(x1, x0 + 1)] += light
+                count[y0:max(y1, y0 + 1), x0:max(x1, x0 + 1)] += 1
+    return np.where(count > 0, total / np.maximum(count, 1), 1.0)
+
+
+def textures(ctx, model: dict) -> None:
+    """Je Gestalt ein Bild: Das Leuchten (in Java zwei weitere Durchgänge, die Licht addieren) und die Schatten der Flächen sind hineingerechnet."""
     folder = "assets/kingdomsatwar/textures/entity/schrolli/"
     load = lambda name: np.asarray(round_studs(Image.open(ctx.source(f"{folder}{name}.png")).convert("RGBA")), float)
+    light_of = shading(model)[..., None]
     for i, form in enumerate(FORMS):
         base, glow = load(f"schrolli{form}"), load(f"schrolli{form}_glow")
-        shine = (0.12, 0.5, 0.45)[i]
-        light = glow[..., :3] * glow[..., 3:] / 255
+        shine = (0.88, 0.7, 0.62)[i]
+        light = glow[..., :3] * glow[..., 3:] / 255 * (1 - 0.4 * (1 - light_of))          # auch was leuchtet, behält einen Hauch Schatten: Sonst wäre der Stern ein Fleck
+        dim = base[..., :3] * (1 - 0.62 * (1 - light_of))
         # Licht addieren, ohne die hellen Stellen auszubrennen
-        out = 255 - (255 - base[..., :3]) * (1 - light * shine / 255)
+        out = 255 - (255 - dim) * (1 - light * shine / 255)
         picture = np.concatenate([out, np.where(glow[..., 3:] > 0, np.maximum(base[..., 3:], 254), base[..., 3:])], -1)
         save(ctx, f"textures/kaw/entity/schrolli{'' if not i else f'_{i}'}.png", Image.fromarray(picture.round().clip(0, 255).astype(np.uint8), "RGBA"))
     # der Lichthof der Sonne hinter dem Allmächtigen: warmer Schein, darin acht Strahlen
@@ -486,8 +523,8 @@ def prepare(ctx) -> None:
     if not entity.is_file():
         return ctx.warn("Schrolli: kein umgewandeltes Wesen")
     parts = ctx.models[NAME]["geometry"]
-    model = Model(parts)
-    textures(ctx)
+    model, shape = Model(parts), body(parts)
+    textures(ctx, shape["minecraft:geometry"][0])
     found, ticks = clips(model)
 
     def put(path, value):
@@ -495,7 +532,7 @@ def prepare(ctx) -> None:
         ctx._make_room(file)
         file.unlink(missing_ok=True)
         file.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    put(f"models/entity/{NAME}.geo.json", body(parts))
+    put(f"models/entity/{NAME}.geo.json", shape)
     stand = track([model.pose("NONE", 0, 1)], [model.pose()])
     moves = {"idle": {"loop": True, "bones": always()}, "ground": {"loop": True, "bones": stand},
              "walk": {"loop": True, "animation_length": 1.6, "anim_time_update": "query.modified_distance_moved * 0.107", "bones": steps(model)},
@@ -509,7 +546,9 @@ def prepare(ctx) -> None:
             "arrays": {"textures": {"Array.gestalt": ["Texture.default", "Texture.wahr", "Texture.allmacht"]}}, "geometry": "Geometry.default", "materials": [{"*": "Material.default"}],
             "textures": [f"Array.gestalt[{almighty} ? 2 : {truly}]"], "ignore_lighting": True,
             # sein ganzer Leib leuchtet auf: weiß, bei der Neuschöpfung violett (Haltung ascension), der Allmächtige wie Glut
-            "overlay_color": {"r": f"{pose(1)} ? 0.78 : 1.0", "g": f"{pose(1)} ? 0.56 : (0.96 - 0.18 * {ALL})", "b": f"{pose(1)} ? 1.0 : (0.88 - 0.35 * {ALL})", "a": "variable.p_flash * 0.82"},
+            "overlay_color": {"r": f"{pose(1)} ? 0.78 : 1.0", "g": f"{pose(1)} ? 0.56 : (0.96 - 0.18 * {ALL})", "b": f"{pose(1)} ? 1.0 : (0.88 - 0.35 * {ALL})",
+                              # (die Neuschöpfung schimmert nur, wie in Java: 0,3 und langsam auf und ab)
+                              "a": f"variable.p_flash * ({pose(1)} ? 0.3 + 0.18 * math.sin(query.life_time * 286) : 0.82)"},
             "part_visibility": [{"*": True}, {"true_*": f"{TRUE} > 0.02"}, {"almighty_*": f"{ALL} > 0.02"}, *[{part: f"{G} > 0.01"} for part in ("leftLeg", "rightLeg", "left_shin", "right_shin", "left_foot", "right_foot", "blade*")],
                                 {"scepter*": f"{G} < 0.62"}, {"orb": f"{G} < 0.62"}]},
         f"controller.render.kaw.{NAME}.hof": {"geometry": "Geometry.hof", "materials": [{"*": "Material.default"}], "textures": ["Texture.hof"], "ignore_lighting": True}}})
@@ -524,6 +563,11 @@ def prepare(ctx) -> None:
     scripts["animate"] = ["idle", "look", {"ground": G}, {"walk": f"{G} * math.min(query.modified_move_speed * 1.6, 1)"}, {"hof": f"{ALL} > 0.01"}]
     scripts["initialize"] = [line for line in scripts["initialize"] if "variable.p_" in line] + ["variable.fluegel = 0;"]
     scripts["pre_animation"] = [line for line in scripts["pre_animation"] if "variable.p_" in line or line.startswith("variable.poses ")] + ["variable.fluegel = variable.fluegel + query.delta_time * (69 + math.min(92, query.modified_move_speed * 60));"]
+    # Aufleuchten: sonst in einem Wimpernschlag, mit der Haltung „wing“ in Sekunden, dazu mit „attack_time“ über den ganzen Tod (schrolli_licht.js, shine)
+    bit = lambda n: f"math.mod(math.floor(variable.poses / {2 ** n}), 2)"
+    speed = f"({bit(2)} ? ({bit(5)} ? ({bit(0)} ? 0.14 : 0.29 - 0.085 * {TRUE}) : 3.33) : ({bit(5)} ? -0.5 : -3.33))"
+    scripts["pre_animation"] = [f"variable.p_flash = variable.poses + variable.p_flash ? math.clamp(variable.p_flash + query.delta_time * {speed}, 0, 1) : 0;" if line.startswith("variable.p_flash ") else line
+                                for line in scripts["pre_animation"]]
     # er wächst mit jeder Gestalt: um drei, dann noch einmal um zweieinhalb Zehntel
     scripts["scale"] = f"2 * (1 + 0.3 * {TRUE} + 0.25 * {ALL})"
     d["render_controllers"] = [{f"controller.render.kaw.{NAME}.hof": f"{ALL} > 0.02"}, f"controller.render.kaw.{NAME}"]
@@ -636,9 +680,10 @@ def swirl_picture(dark):
 
 
 def ball(radius, uv):
-    """Eine kantige Kugel aus drei Quadern."""
-    a, b = radius, radius * 0.72
-    return [{"origin": rig.vec(-w, -h, -d), "size": rig.vec(2 * w, 2 * h, 2 * d), "uv": {f: {"uv": uv[:2], "uv_size": uv[2:]} for f in ("north", "south", "east", "west", "up", "down")}} for w, h, d in ((a, b, b), (b, a, b), (b, b, a))]
+    """Eine Kugel aus dreizehn Quadern, deren Ecken alle auf ihr liegen. (Drei reichten nicht: Von unten sah man auf der PS5 schwarze Kisten.)"""
+    shapes = [(0.92, 0.28, 0.28), (0.28, 0.92, 0.28), (0.28, 0.28, 0.92), (0.67, 0.67, 0.32), (0.67, 0.32, 0.67), (0.32, 0.67, 0.67), (0.577, 0.577, 0.577),
+              *((0.8, 0.46, 0.385), (0.8, 0.385, 0.46), (0.46, 0.8, 0.385), (0.385, 0.8, 0.46), (0.46, 0.385, 0.8), (0.385, 0.46, 0.8))]
+    return [{"origin": rig.vec(*(-radius * k for k in s)), "size": rig.vec(*(2 * radius * k for k in s)), "uv": {f: {"uv": uv[:2], "uv_size": uv[2:]} for f in ("north", "south", "east", "west", "up", "down")}} for s in shapes]
 
 
 def disc(half, faces, uv=(0, 0, 96, 96)):
@@ -681,7 +726,7 @@ THINGS = {
     # ein Schwarzes Loch: dunkler Kern in einem gleißenden Ring, darum wirbelnde Scheiben (Halbmesser: kingdomsatwar:size)
     "schwarzesloch": {
         "size": [0.2, 0.2], "material": "entity_alphablend", "sheet": [96, 96], "wide": [34, 34], "properties": SIZE,
-        "parts": [("dunkel", [{"name": "root", "pivot": [0, 0, 0]}, {"name": "kern", "parent": "root", "pivot": [0, 0, 0], "cubes": ball(5.2, [44, 44, 4, 4])},
+        "parts": [("dunkel", [{"name": "root", "pivot": [0, 0, 0]}, {"name": "kern", "parent": "root", "pivot": [0, 0, 0], "cubes": ball(5.7, [44, 44, 4, 4])},
                              *[{"name": f"rauch{i}", "parent": "root", "pivot": [0, 0, 0], "rotation": [0, 90 * i, 0]} for i in range(2)], *[{"name": f"qualm{i}", "parent": f"rauch{i}", "pivot": [0, 0, 0], "cubes": [disc(13, ("north", "south"))]} for i in range(2)]], ["@dunkel"], None),
                   ("hell", [{"name": "root", "pivot": [0, 0, 0]}, {"name": "lage1", "parent": "root", "pivot": [0, 0, 0], "rotation": [24, 0, 0]}, {"name": "scheibe1", "parent": "lage1", "pivot": [0, 0, 0], "cubes": [disc(16, ("up", "down"))]},
                             {"name": "lage2", "parent": "root", "pivot": [0, 0, 0], "rotation": [24, 0, 12]}, {"name": "scheibe2", "parent": "lage2", "pivot": [0, 0, 0], "cubes": [disc(10.5, ("up", "down"))]},

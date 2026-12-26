@@ -10,7 +10,7 @@ import { calling } from "./schrolli_seraph.js";
 import { freeze, thaw } from "./schrolli_zeit.js";
 import {
   AMBER, BOLT, COSMIC, CYAN, DISC, FEATHER, GLOBE, GOLD, HEX, HOLY, SHOT, WHITE, above, almighty, along, around, art, at, burst, circle, dirOf, dust, eyes, falling, fissure, form, gather, glare, grown, headline,
-  highRing, hole, hover, inBall, keepNear, lead, light, orbHand, pillar, plus, pull, raised, rake, ray, ring, sample, scepter, slow, snd, sparks, speak, spear, steer, trail, truly, warnPillar, whiten, word, yawTo,
+  highRing, hole, hover, inBall, keepNear, lead, light, orbHand, pillar, plus, pull, raised, rake, ray, ring, sample, scepter, shine, slow, snd, sparks, speak, spear, steer, trail, truly, warnPillar, whiten, word, yawTo,
 } from "./schrolli_licht.js";
 
 const RAD = Math.PI / 180;
@@ -410,10 +410,8 @@ const word_ = art("word", 17, 86, {
   tick(boss, target, t) {
     above(boss, 12, 0.05, 0.45);
     boss.turnTo(target.location, 8);
-    if (t === 1) {
-      boss.pose("flash");
-      snd(boss, "charge", 4, 0.5);
-    }
+    if (t === 1) snd(boss, "charge", 4, 0.5);
+    if (t === 20) shine(boss, true, 1);
     if (t < FLASH && t % 3 === 0) gather(boss, raised(boss.pos, 4), 12, 12);
     if (t === 26) {
       speak(boss, "light");
@@ -437,9 +435,9 @@ const word_ = art("word", 17, 86, {
         } else actionbar(foe, "§a", word("looked_away"));
       }
     }
-    if (t === 62) boss.pose("flash", false);
+    if (t === 62) shine(boss, false);
   },
-  stop: boss => boss.pose("flash", false),
+  stop: boss => shine(boss, false),
 });
 
 /** Die Zeit steht still: Alle erstarren; er stellt Speere um jeden – wenn die Zeit weiterläuft, fliegen sie (weglaufen!). */

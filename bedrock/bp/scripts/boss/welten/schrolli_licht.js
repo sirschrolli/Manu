@@ -25,6 +25,15 @@ export const almighty = boss => form(boss) > 2;
 export const grown = boss => [1, 1.3, 1.55][form(boss) - 1];
 /** Am Boden, mit der Klinge? */
 export const grounded = boss => boss.mode !== "air";
+/**
+ * Er leuchtet auf, oder das Leuchten vergeht wieder: `slow` 0 in einem Wimpernschlag, 1 in Sekunden (Aufstieg), 2 noch langsamer (Vergehen) – wie SchrolliRenderer.flash.
+ * Dem Gerät sagen es zwei Haltungen, für die er kein eigenes Bild hat (tools/kaw/schrolli.py, p_flash).
+ */
+export function shine(boss, on, slow = 0) {
+  boss.pose("wing", slow > 0);
+  boss.pose("attack_time", slow > 1);
+  boss.pose("flash", on);
+}
 /** Eine Stelle an seinem Körper: rechts, hoch, vor – in Blöcken bei normaler Größe. */
 export function at(boss, right, up, ahead) {
   const s = grown(boss);

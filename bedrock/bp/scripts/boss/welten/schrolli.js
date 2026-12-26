@@ -17,7 +17,7 @@ import { BLADE_ARTS, IMPACT, STUCK, WEHR, parry, settle } from "./schrolli_kling
 import { SUN_ARTS } from "./schrolli_sonne.js";
 import { TRUE_ARTS } from "./schrolli_wahr.js";
 import {
-  COSMIC, EMBER, GOLD, HEX, HOLY, SUN, VOICE, WHITE, above, almighty, circle, curtain, forced, form, gather, glare, grounded, grown, headline, hole, hover, light, pull, raised, ring, snd, sparks, speak, speakOnce,
+  COSMIC, EMBER, GOLD, HEX, HOLY, SUN, VOICE, WHITE, above, almighty, circle, curtain, forced, form, gather, glare, grounded, grown, headline, hole, hover, light, pull, raised, ring, shine, snd, sparks, speak, speakOnce,
   steer, stick, toward, truly, walk, whiten, turnBy,
 } from "./schrolli_licht.js";
 
@@ -60,7 +60,7 @@ function calm(boss, ticks) {
   boss.fury?.stop();
   boss.fury?.reset();
   boss.fury?.hold(ticks);
-  boss.pose("flash", false), boss.pose("ascension", false);
+  shine(boss, false), boss.pose("ascension", false);
   settle(boss, false);
   reveal(boss);
 }
@@ -105,7 +105,7 @@ function ascend(boss) {
         boss.jobs = [];
         snd(boss, "ascend", 6, 1);
         speak(boss, "shattered");
-        boss.pose("flash");
+        shine(boss, true, 1);
       }
       if (t < SHATTER) {
         steer(boss, raised(c, 18), 0.05, 0.3);
@@ -135,6 +135,7 @@ function ascend(boss) {
         become(boss, 2);
         fill(boss, 0);
         conceal(boss, "all", false);
+        shine(boss, false, 1);
         glare(boss, heart, COSMIC, 14, 12);
         glare(boss, heart, WHITE, 9, 10);
         sparks(boss, heart, 60, 3, 10, HEX[COSMIC]);
@@ -144,7 +145,6 @@ function ascend(boss) {
         headline(boss, "§d§l", text("entity.kingdomsatwar.schrolli.true_title"), ["§b", text("boss.kingdomsatwar.schrolli_true.title")], 80, "schrolli_true");
         for (const player of everybody(boss)) moment(player, "boss_schrolli_true");
       }
-      if (t === REVEAL + 20) boss.pose("flash", false);
       if (t > REVEAL && t <= FILLED) {
         if (t % 4 === 0) fill(boss, (t - REVEAL) / (FILLED - REVEAL));
         if (t % 4 === 0) gather(boss, raised(boss.pos, 4), 10, 8, HEX[COSMIC]);
@@ -182,6 +182,7 @@ function transcend(boss) {
         boss.jobs = [];
         snd(boss, "ascend", 6, 0.6);
         speak(boss, "transcend");
+        shine(boss, true, 1);
         sky(boss, { eclipse: 1 });                                       // das Schwarze Loch verdunkelt den Himmel
         run.hole = hole(boss, top, { size: 2, life: COLLAPSE + 4 });
       }
@@ -194,7 +195,6 @@ function transcend(boss) {
           snd(boss, "charge", 4, 0.4 + k * 0.4);
           circle(boss, boss.ground(c, 2, 12), 38, 20, COSMIC);
         }
-        if (t === 50) boss.pose("flash");
         // der Sog zieht alle sanft zur Mitte, ohne Schaden
         if (t > 40 && t % 2 === 0) for (const e of boss.foes.all()) if (flat(e.location, c) > 3) pull(boss, e, { ...c, y: e.location.y + 0.9 }, 0.008 * (t - 40), 0);
       }
@@ -224,6 +224,7 @@ function transcend(boss) {
         become(boss, 3);
         fill(boss, 0);
         conceal(boss, "all", false);
+        shine(boss, false, 1);
         for (const [color, size] of [[EMBER, 16], [GOLD, 12], [WHITE, 9]]) glare(boss, heart, color, size, 12);
         sparks(boss, heart, 60, 4, 12);
         fx.burst(boss.dimension, "flame", heart, { n: 60, radius: 3, speed: 9, size: 0.8, ticks: 26 });
@@ -233,7 +234,6 @@ function transcend(boss) {
         headline(boss, "§6§l", text("boss.kingdomsatwar.schrolli_almighty"), ["§e", text("boss.kingdomsatwar.schrolli_almighty.title")], 90, "schrolli_almighty");
         for (const player of everybody(boss)) moment(player, "boss_schrolli_almighty");
       }
-      if (t === BIRTH + 24) boss.pose("flash", false);
       if (t > BIRTH && t <= FULL) {
         if (t % 4 === 0) fill(boss, (t - BIRTH) / (FULL - BIRTH));
         if (t % 4 === 0) gather(boss, raised(boss.pos, 5), 12, 9, HEX[GOLD]);
@@ -253,7 +253,7 @@ function finished(boss, f) {
   boss.data.waiting = false;
   if (form(boss) < f) become(boss, f);
   boss.health.resetToMaxValue();
-  boss.pose("flash", false);
+  shine(boss, false);
   if (boss.data.hidden) conceal(boss, "all", false);
   clearProps(boss, "ei");
   boss.idle = f > 2 ? 14 : 16;
@@ -420,9 +420,11 @@ defineBoss("kingdomsatwar:schrolli", {
         boss.glide(raised(c, 44 - 35 * (1 - (1 - k) ** 3)));
         turnBy(boss, (1 - k) * 6);
         if (t % 4 === 0) gather(boss, raised(boss.pos, 3), 6, 7);
-        if (t === 30) boss.pose("flash", false);
+        if (t === 5) shine(boss, false, 1);
+        if (t === 84) shine(boss, true);
       } else boss.vel = { x: 0, y: 0, z: 0 };
       if (t === 92) {
+        shine(boss, false);
         snd(boss, "blast", 5, 0.7);
         glare(boss, raised(boss.pos, 4), WHITE, 10, 10);
         sparks(boss, raised(boss.pos, 4), 60, 2.6, 5);
@@ -449,7 +451,7 @@ defineBoss("kingdomsatwar:schrolli", {
     clearProps(boss);
     boss.jobs = [];
     boss.setMode("air");
-    boss.pose("flash", false);
+    shine(boss, false);
     snd(boss, "death", 6, 1);
     speak(boss, "defeated");
   },
@@ -467,7 +469,7 @@ defineBoss("kingdomsatwar:schrolli", {
       }
       if (i === 120) speak(boss, "farewell");
       if (i === 200) sky(boss, { flare: 1, reveal: 0, sunrise: 0, eclipse: 0 });
-      if (i === 150) boss.pose("flash");
+      if (i === 108) shine(boss, true, 2);
       if (i === 200) {
         fx.pillar(dimension, boss.ground(boss.pos, 2, 48), 5, 90, 60, HEX[WHITE]);
         snd(boss, "ascend", 6, 0.8);
