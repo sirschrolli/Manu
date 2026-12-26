@@ -20,15 +20,12 @@ probe("maps", async ({ ok, equal, player, dimension, at, wait }) => {
   const legend = mapTo("legend", { x: at.x + 300, y: 64, z: at.z - 300, dimension }, { label: { text: "Sagenkarte: Probe" } });
   equal([goal(legend).x, goal(legend).z, goal(legend).d], [at.x + 300, at.z - 300, "minecraft:overworld"], "Ziel gemerkt");
   equal(legend.getLore().length, 1, "der genaue Name steht daran");
-  // (der Wegweiser der Geschichte setzt vielleicht gerade selbst einen Punkt: erst, wenn sich drei Sekunden nichts mehr ändert)
-  let before = -1;
-  for (let i = 0; i < 10 && before !== me.locatorBar.count; i++) {
-    before = me.locatorBar.count;
-    await wait(60);
-  }
+  // (der Wegweiser der Geschichte setzt seinen Punkt, wann er will: Hier zählt nur, was dorthin zeigt, wohin die Karte führt)
+  const points = () => me.locatorBar.getAllWaypoints().map(point => point.getDimensionLocation()).filter(({ x, z }) => Math.hypot(x - at.x - 300, z - at.z + 300) < 3).length;
+  equal(points(), 0, "ohne Karte kein Punkt");
   bag.setItem(0, legend);
   await wait(25);
-  equal(me.locatorBar.count, before + 1, "roter Punkt, solange man sie hält");
+  equal(points(), 1, "roter Punkt, solange man sie hält");
   // aufschlagen
   let opened;
   on("map_read", ({ player: who, kind }) => void (opened = [who.id === me.id, kind]));
@@ -38,7 +35,7 @@ probe("maps", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(opened, [true, "legend"], "Antippen schlägt sie auf");
   bag.setItem(0);
   await wait(25);
-  equal(me.locatorBar.count, before, "weggelegt: der Punkt verschwindet");
+  equal(points(), 0, "weggelegt: der Punkt verschwindet");
   // zwei Karten zu Ausgrabungen führen zu zwei verschiedenen; dorthin, wo man steht, keine
   const one = await chart("dig_site", { from: me.location }), two = await chart("dig_site", { from: me.location });
   if (ok(one && two, "Karten zu Ausgrabungen")) {

@@ -211,6 +211,7 @@ probe("Geschichte", async ({ ok, equal, player, dimension, at, wait }) => {
   resetPlayer(me);
   resetWorld();
   equal(now(), "kingdom", "zurück auf Anfang");
+  seal.data.center = null;      // (der Kreis der Probe steht nicht mehr)
 }, { seconds: 90 });
 
 // Fällt ein Drache, bekommen alle die nächste Titelkarte – auch wer gerade gegen einen anderen Boss kämpft. Oben steht dann dessen Leben: Die Karte wartet, Sätze und Kärtchen nicht.

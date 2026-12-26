@@ -18,16 +18,21 @@ import { nearestVillage } from "../story/locate.js";
 import { aim, pointer, target } from "../story/guide.js";
 import { silence } from "../story/narrator.js";
 import { accept, log, refresh, resetQuests, template, turnIn } from "../story/quests.js";
-import { current, own, resetPlayer, resetWorld } from "../story/state.js";
+import { current, own, resetPlayer, resetWorld, seal } from "../story/state.js";
 import { hurry, nextLine, nextStep, openSteps, restart } from "../story/steps.js";
 import { probe } from "./lib/probe.js";
 
 const read = [];
 const listen = name => watchTexts((who, kind, text, more) => who.name === name && read.push(`${kind} ${JSON.stringify(text)}${more ? JSON.stringify(more) : ""}`));
 const heard = what => read.filter(line => line.includes(what)).length;
+/** Eine Welt, in der noch nichts geschah – auch der Siegelkreis einer früheren Probe ist vergessen (er gälte hier auf der Platte sonst gleich als gefunden). */
+const untouched = () => {
+  resetWorld();
+  seal.data.center = null;
+};
 
 probe("Erste Schritte", async ({ ok, equal, player, dimension, at, wait }) => {
-  resetWorld();
+  untouched();
   const { me, act } = await player({ name: "Neu" });
   listen("Neu");
   pretendDevice(me, "KeyboardAndMouse");
@@ -90,7 +95,7 @@ probe("Erste Schritte", async ({ ok, equal, player, dimension, at, wait }) => {
 
   // --- im Dorf: der Herold, ein Auftrag, der Lohn
   const herald = dimension.spawnEntity("kingdomsatwar:guild_herald", { x: at.x + 8.5, y: at.y, z: at.z + 8.5 });
-  emit("place_entered", { player: me, id: "village_timber", first: true, place: { x: at.x, y: at.y, z: at.z } });
+  emit("place_entered", { player: me, id: "village_timber", first: true, place: { kind: "village_timber", entry: {}, data: {}, x: at.x, y: at.y, z: at.z } });
   equal([await until("kaw.step.quest.how"), nextStep(me), heard("kaw.step.village.done")], [1, "quest", 1], "Dorf gefunden");
   ok(JSON.stringify(target(me)?.name)?.includes("guild_herald"), `der Stern zeigt zum Herold: ${JSON.stringify(target(me))}`);
   refresh(me);
@@ -134,7 +139,7 @@ probe("Erste Schritte", async ({ ok, equal, player, dimension, at, wait }) => {
 }, { seconds: 400 });
 
 probe("Erste Schritte: alte Bekannte und Rückwege", async ({ ok, equal, player, dimension, at, wait }) => {
-  resetWorld();
+  untouched();
   const { me, act } = await player({ name: "Alt" });
   listen("Alt");
   const quiet = async (ticks = 60) => {

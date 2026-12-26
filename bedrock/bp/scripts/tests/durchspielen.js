@@ -248,4 +248,6 @@ probe("Durchgespielt", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(10);
   endTown(town);
   resetWorld();
+  // (der Kreis stand mitten auf der Platte und ist mit ihr fort: Sonst fände ihn jeder Neuling einer späteren Probe, sobald sein Königreich steht)
+  seal.data.center = null;
 }, { seconds: 1200 });

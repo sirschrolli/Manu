@@ -131,19 +131,21 @@ probe("Expedition", async ({ ok, equal, player, dimension, at, wait }) => {
     equal(chestOf(dimension, camp), chestWanted(n, me), `Truhe in Lager ${n}`);
     camps[n - 1] = n < 4 ? { x: camp.x + 200 * (n - 1), y: camp.y, z: camp.z } : camp;
   }
-  // das Blatt wird zur Karte und zeigt, wo es langgeht (andere Themen zeigen auf der Leiste auch etwas)
-  const shown = me.locatorBar.count;
+  // das Blatt wird zur Karte und zeigt, wo es langgeht. Auf der Leiste stehen auch die Sterne anderer Themen (der zum ersten Dorf kommt, wann er will): Hier zählt nur der rote.
+  const red = ({ color }) => color.red > 0.8 && color.green < 0.3 && color.blue < 0.3;
+  const stars = () => me.locatorBar.getAllWaypoints().filter(red).map(star => star.getDimensionLocation()).map(({ x, z }) => [x, z]);
+  equal(stars(), [], "noch kein Stern der Expedition");
   bag.setItem(0, note(key, 1));
   me.selectedSlotIndex = 0;
   await act("use", 0);
   await wait(3);
   equal([bag.getItem(0)?.typeId, bag.getItem(0)?.nameTag], [NOTE, `§r§6${spoken("item.kingdomsatwar.map.expedition.2", me)}`], "das Blatt ist jetzt eine Karte");
-  for (let i = 0; i < 12 && me.locatorBar.count <= shown; i++) await wait(3);
-  equal(me.locatorBar.count, shown + 1, "Stern auf der Ortungsleiste");
+  for (let i = 0; i < 12 && !stars().length; i++) await wait(3);
+  equal(stars(), [[camps[1].x + 0.5, camps[1].z + 0.5]], "der Stern auf der Ortungsleiste zeigt zum nächsten Lager");
   bag.setItem(0);
   me.teleport({ x: at.x + 4.5, y: at.y + 2, z: at.z + 4.5 });
   await wait(22);
-  equal([me.locatorBar.count, heard.includes("adventure/last_diary")], [shown, true], "ohne Karte kein Stern; am letzten Lager liegt sein letztes Tagebuch");
+  equal([stars(), heard.includes("adventure/last_diary")], [[], true], "ohne Karte kein Stern; am letzten Lager liegt sein letztes Tagebuch");
   forgetTrail(key);
   dimension.runCommand(`fill ${at.x - 16} ${at.y - 3} ${at.z - 16} ${at.x + 16} ${at.y - 2} ${at.z + 16} air`);
 }, { seconds: 30 });
