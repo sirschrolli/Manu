@@ -100,8 +100,28 @@ probe("Gegenprobe Krieg: Gefolge", async ({ ok, player, dimension, at, wait }) =
   say("im Sattel", { "Herr am Boden": me.isOnGround, "Pferd am Boden": horse.isOnGround, weit: far() });
   ok(far() < 12, `sie holen den Reiter nicht ein: ${far().toFixed(1)} Blöcke`);
   horse.remove();
+  // Sie schlagen sich mit einem, der nicht fällt, und der Herr zieht weiter: Dann lassen sie ab und kommen nach. Bleibt er stehen, kämpfen sie
+  const strip = block => dimension.runCommand(`fill ${at.x + 17} ${at.y - 1} ${at.z - 3} ${at.x + 46} ${at.y - 1} ${at.z + 3} ${block}`);
+  strip("stone");
+  me.teleport({ x: at.x - 13.5, y: at.y, z: at.z + 0.5 });
+  men.forEach((f, i) => f.entity.teleport({ x: at.x - 11.5, y: at.y, z: at.z - 1 + i }));
+  const foe = dimension.spawnEntity("minecraft:husk", { x: at.x - 8.5, y: at.y, z: at.z + 0.5 });
+  for (const effect of ["resistance", "weakness"]) foe.addEffect(effect, 20000, { amplifier: 255, showParticles: false });
+  await wait(100);
+  const busy = men.filter(f => f.target?.id === foe.id).length;
+  for (let x = -13.5; x < 42; x += 0.28) {
+    me.teleport({ x: at.x + x, y: at.y, z: at.z + 0.5 });
+    await wait(1);
+  }
+  await wait(40);
+  // (`recall`: Er ließ von selbst ab – der Gegner war nicht etwa gefallen)
+  const broke = men.filter(f => f.recall).length;
+  say("Gefecht und Weitermarsch", { "im Kampf": busy, "ließen ab": broke, weit: far(), "Gegner lebt": foe.isValid && alive(foe) });
+  ok(busy >= 2 && broke >= 2 && far() < 14, `der Herr zieht weiter: ${busy} waren im Kampf, ${broke} ließen ab, der letzte ist ${far().toFixed(1)} Blöcke zurück`);
+  if (foe.isValid) foe.remove();
+  strip("air");
   for (const m of menOf(me.id)) dismiss(m);
-});
+}, { seconds: 90 });
 
 probe("Gegenprobe Krieg: In der Spur", async ({ ok, player, dimension, at, wait }) => {
   const { me } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 11.5 } }), men = [];

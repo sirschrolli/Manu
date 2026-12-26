@@ -11,7 +11,7 @@ import { go, halt, pace, place, turn, turnTo } from "../march.js";
 import { foesOf } from "../scene.js";
 import { allied, foeByRule, kindOf, lordsAllied, outOfPlay, sideOf } from "../sides.js";
 import { fight } from "../fight.js";
-import { slotOf, towed, tracksOf } from "./follow.js";
+import { onTheMove, slotOf, towed, tracksOf } from "./follow.js";
 import { lordOf, note } from "./men.js";
 import { mealtime } from "./provisions.js";
 import { tend } from "./steed.js";
@@ -97,6 +97,15 @@ const spotters = [];
 /** `fn(soldat, feind)`: Er hat gerade einen Feind entdeckt (die Wachen melden Eindringlinge, siehe land.js). */
 export const onSpot = fn => void spotters.push(fn);
 
+/** So weit lässt sich das Gefolge zurückfallen, wenn sein Herr weiterzieht: Dann lässt es vom Gegner ab und kommt nach. (In Java kämpft es dort zu Ende, und der Herr
+ *  steht siebzig Blöcke weiter allein da.) Bleibt er stehen, kämpfen sie fertig; ein Befehl anzugreifen geht immer vor. */
+const LEFT = 30;
+function leftBehind(f, q, now) {
+  const lord = lordOf(f.me);
+  if (!lord?.isValid || !alive(lord) || lord.dimension.id !== f.entity.dimension.id || !onTheMove(lord, now)) return false;
+  const p = lord.location;
+  return Math.hypot(p.x - q.x, p.z - q.z) > LEFT;
+}
 function aim(f, now) {
   const { entity, target } = f;
   if (target) {
@@ -106,7 +115,10 @@ function aim(f, now) {
       f.check = now + 20;
       const p = target.location, q = entity.location, far = Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z), post = f.me.m !== FOLLOW && f.me.p;
       f.unseen = spots(f, target) ? 0 : (f.unseen ?? 0) + 1;
-      if (far > (ordered ? ORDERED.far : SIGHT * 1.3) || f.unseen > (ordered ? ORDERED.unseen : 4) || post && !ordered && Math.hypot(p.x - post[0], p.z - post[2]) > LEASH + 14 || !mayAttack(f, target)) f.target = undefined;
+      if (!ordered && !f.wish && f.me.m === FOLLOW && leftBehind(f, q, now)) {
+        f.target = undefined;
+        f.recall = now + 100;
+      } else if (far > (ordered ? ORDERED.far : SIGHT * 1.3) || f.unseen > (ordered ? ORDERED.unseen : 4) || post && !ordered && Math.hypot(p.x - post[0], p.z - post[2]) > LEASH + 14 || !mayAttack(f, target)) f.target = undefined;
     }
     if (f.target) {
       // kommt er nicht heran, weil andere davorstehen, nimmt er den Nächsten, der sich bietet
@@ -118,6 +130,7 @@ function aim(f, now) {
     }
     hands(f, 0);
   }
+  if (now < (f.recall ?? 0)) return;
   // erst, wer ihm im Weg steht, dann der Befehl, dann alle anderen
   const found = pick(f, now), p = entity.location, q = found?.location, close = !!q && Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) < 5;
   if (!close && f.wish && resume(f, now)) return;

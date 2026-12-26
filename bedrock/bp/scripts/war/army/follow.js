@@ -66,6 +66,7 @@ export const tracksOf = lord => tracks.get(lord.id);
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   tracks.delete(playerId);
   columns.delete(playerId);
+  strides.delete(playerId);
 });
 
 /** Wo er im Gefolge steht: { x, y, z, still }. */
@@ -96,6 +97,17 @@ function walled(dimension, from, to) {
   }
 }
 
+/** Herr -> { p, t, on }: Zieht er gerade weiter? Höchstens einmal je Sekunde gemessen, für alle gemeinsam; zwei Messungen nacheinander müssen es zeigen. */
+const strides = new Map();
+export function onTheMove(lord, now) {
+  const p = lord.location, own = strides.get(lord.id);
+  if (!own || now - own.t > 100) return strides.set(lord.id, { p, t: now, on: 0 }), false;
+  if (now - own.t >= 20) {
+    const pace = Math.hypot(p.x - own.p.x, p.z - own.p.z) / (now - own.t);
+    Object.assign(own, { p, t: now, on: pace > 0.1 ? own.on + 1 : 0 });
+  }
+  return own.on >= 2;
+}
 /** Steht er auf festem Boden – oder sein Reittier? (Wer reitet, gilt dem Spiel selbst nie als am Boden.) */
 export const grounded = lord => (mountBelow(lord) ?? lord).isOnGround && !lord.isGliding && !lord.isFlying;
 /** Er ist zu weit zurück: Er steht wieder hinter seinem Herrn (nicht, solange der fliegt, schwimmt oder fällt). Wahr, wenn es ging. */

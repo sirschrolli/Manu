@@ -35,20 +35,22 @@ Burgen bleiben stehen. Neue Stammburgen meiden außerdem Plätze mit einem See o
 
 ## Truppen im Gelände
 
-Gemessen mit 16 Mann hinter einem Herrn, der in Schrittgeschwindigkeit einen begehbaren Weg geht, vorher und nachher in derselben Welt an denselben Stellen
-(je 106 bis 150 Blöcke Weg):
+Gemessen mit 16 Mann hinter einem Herrn, der in Schrittgeschwindigkeit einen begehbaren Weg geht (je 106 bis 150 Blöcke), vorher und nachher in derselben Welt an denselben
+Stellen. Schlucht und Wald liefen nacheinander auf demselben Rechner, und nur die Kriegsskripte waren verschieden; Sumpf und Ebene stammen aus getrennten Läufen.
 
 | Gelände | Wegsuchen | Abstand zum Herrn: Mitte / neun von zehn | nachgeholt (versetzt) |
 |---|---|---|---|
-| Felsenschlucht | 344 → 64 | 9,7 / 14,4 → 5,7 / 9,3 Blöcke | 9 → 3 |
+| Felsenschlucht | 328 → 47 | 10,8 / 20,9 → 5,7 / 9,0 Blöcke | 13 → 0 |
+| Wald | 214 → 27 | 11,2 / 15,4 → 8,1 / 11,6 | 3 → 4 |
 | Mangrovensumpf | 308 → 84 | 10,6 / 17,5 → 9,1 / 16,4 | 12 → 5 |
-| Wald | 201 → 21 | 10,3 / 12,6 → 7,8 / 11,4 | 0 → 3 |
 | Ebene mit Fluss | 259 → 0 | 9,4 / 12,1 → 5,4 / 8,3 | 0 → 0 |
 
 Früher suchte sich jeder Mann bei jedem Hindernis einen eigenen Weg. Jetzt geht das Gefolge in der Spur seines Herrn: Wo er durchkam, kommen auch sie durch. Einem Baum
 oder Fels weichen sie seitlich aus, einen natürlichen Hang gehen sie Stufe für Stufe hinauf, und in Gassen, Gängen und Torwegen laufen sie zu zweit hintereinander, statt
-draußen neben der Mauer her. Im Wald sind drei Mann versetzt worden, vorher keiner; wohl die, die zu Beginn in einer Senke standen. Im Sumpf hängen sie weiterhin
-am weitesten zurück.
+draußen neben der Mauer her. Im Sumpf hängen sie weiterhin am weitesten zurück.
+
+Traf das Gefolge unterwegs auf Gegner und ging der Herr weiter, blieb es dort und kämpfte (gemessen: bis zu 88 Blöcke hinter ihm; in Java gibt es dafür auch keine Grenze). Jetzt
+lassen sie ab, sobald er weiterzieht und mehr als 30 Blöcke fort ist. Bleibt er stehen, kämpfen sie zu Ende, und ein Befehl anzugreifen geht immer vor.
 
 Heerhaufen: Der Platz, an dem sich ein Haufen sammelt, wurde bisher nur auf festen, trockenen Boden geprüft (wie in Java). Lag dort ein Dach, ein Mast oder eine Felsnadel,
 kam niemand herunter, und der ganze Haufen stand still. In der Welt der Proben, wo ringsum Meer ist, traf das seit dem 26.12. fast immer zu („Heerhaufen rückt nicht vor“).
@@ -57,17 +59,21 @@ je zwei Haufen zu sechst): Nach 40 Sekunden waren 39 von 48 am Banner, sechs noc
 
 ## Was eine Schlacht kostet
 
-Gezählt sind die Skripte des ganzen Pakets je Tick (von 50 Tausendstelsekunden), gemessen auf den Rechnern der Probenläufe, nicht auf einer PS5:
+Gezählt sind Tausendstelsekunden je Tick (von 50), gemessen auf den Rechnern der Probenläufe, nicht auf einer PS5. Beide Fassungen liefen nacheinander auf demselben Rechner:
 
-| Lage | vorher | nachher |
+| Marsch, 16 im Gefolge, neues Land | Wegsuche | alle Skripte |
 |---|---|---|
-| Marsch, 16 im Gefolge, neues Land | 7,99 ms | 3,31 ms |
-| Geschlossenes Tor, 20 gegen 28 | 8,98 ms | 2,72 bis 3,58 ms |
-| Feldschlacht, 20 gegen 20 | 2,42 ms | 1,92 ms |
+| Felsenschlucht | 2,88 → 0,36 | 8,78 → 6,17 |
+| Wald | 1,50 → 0,35 | 7,29 → 6,37 |
 
-Die Zahlen stammen aus getrennten Läufen auf verschiedenen Rechnern und sind darum nur grob vergleichbar. Ein Teil des Gewinns kommt von be_bosse3, der alle Aufträge zusammen auf fünf Tausendstelsekunden je Tick begrenzt hat. Der größte Posten waren Wegsuchen ohne Ergebnis: Vor einem
-geschlossenen Tor suchte jeder für sich den Weg zu jedem Verteidiger. Jetzt weiß es nach der ersten vergeblichen Suche die ganze Seite, zwanzig Sekunden lang und je Teil der
-Burg (39 statt 97 Suchen in 20 Sekunden).
+Was bleibt, ist vor allem der Bau der Welt (rund 4,5 davon), weil dort zum ersten Mal jemand hinkommt. Vorher hatte be_bosse3 schon alle Aufträge zusammen auf fünf
+Tausendstelsekunden je Tick begrenzt; davor lag allein die Wegsuche in derselben Schlucht bei 5,2.
+
+Vor einem geschlossenen Tor suchte jeder für sich den Weg zu jedem Verteidiger, und eine Suche ohne Ergebnis ist die teuerste. Jetzt weiß es nach der ersten vergeblichen
+Suche die ganze Seite, zwanzig Sekunden lang und je Teil der Burg: 39 statt 107 Suchen in 20 Sekunden, 0,4 statt 1,9 Tausendstelsekunden je Tick.
+
+Eine Feldschlacht 20 gegen 20 kostete in vier Läufen auf verschiedenen Rechnern 1,4 bis 3,8; ob sie billiger geworden ist, lässt sich daraus nicht sagen. 20 Ticks je Sekunde
+hielten alle.
 
 Wie viele leben zugleich: Ein Spieler führt 32 Mann und je Kaserne acht mehr, eine Stammburg hat 28 Verteidiger, ein Heerhaufen kommt in Wellen zu neun, und neue Wellen warten, solange im
 Umkreis von 72 Blöcken schon 40 Kämpfer leben. Am Tor einer Stammburg standen in der Messung rund 50 Kämpfer. Dazu kamen bisher Dinge, die niemand sieht oder braucht:
