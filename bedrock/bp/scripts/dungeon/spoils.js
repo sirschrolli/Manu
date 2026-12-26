@@ -6,6 +6,7 @@ import { actionbar, t, tell } from "../core/text.js";
 import { guard } from "../core/time.js";
 import { yawTo } from "../core/vec.js";
 import { magic } from "../craft/pieces.js";
+import { gesture, lower } from "../gear/arms.js";
 import { consume } from "../gear/lib.js";
 import { arrow } from "../story/icons.js";
 import { onRest } from "./curses/body.js";
@@ -32,6 +33,7 @@ export function read(player) {
   if (reading.has(player.id)) return;
   const { id } = player;
   reading.set(id, system.currentTick);
+  gesture(player, "read");
   sound(player.dimension, "BOOK_PAGE_TURN", player.location, { pitch: 0.8 });
   player.addEffect("slowness", READ, { amplifier: 2, showParticles: false });
   let ticks = 0;
@@ -46,6 +48,7 @@ export function read(player) {
     }
     system.clearRun(run);
     reading.delete(id);
+    lower(player, "read");
     if (reads) home(player);
   }), 4);
 }

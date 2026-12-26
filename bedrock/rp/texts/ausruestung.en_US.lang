@@ -4,6 +4,7 @@ message.kingdomsatwar.architect.how=Tap two corners of a building with the rod
 message.kingdomsatwar.architect.second=Area %s × %s × %s – sneak and tap to draw the plan
 kaw.ausruestung.wings.boost=Jump or sneak: beat your wings
 kaw.ausruestung.wings.blink=Jump or sneak: blink eight blocks ahead
+kaw.ausruestung.wings.torn=Your wings are torn. To mend them at an anvil: %s
 kaw.ausruestung.shield=Sneak to raise the shield
 kaw.ausruestung.beacon.tiers=The base is %s layers high and reaches %s blocks.
 kaw.ausruestung.beacon.price=Each choice costs one ingot or gem.

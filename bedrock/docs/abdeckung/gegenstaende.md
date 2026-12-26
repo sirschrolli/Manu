@@ -22,5 +22,6 @@ Anders als in Java, weil es so schöner ist:
 - **Klang der Schläge:** Hämmer, Sensen und Dolche klingen nach ihrer Art (`tools/kaw/blows.py`), in Java klingt jede Waffe gleich.
 
 Das Gezeitenhorn nimmt das Herz des Meeres aus dem Gepäck: In die andere Hand lässt Bedrock es nicht.
+Zerrissene Schwingen haben kein eigenes Bild (Bedrock kann es nicht wechseln): Wer mit ihnen fällt, liest, womit er sie flickt.
 
 Von mir außerdem: getränkte Pfeile der eigenen Tränke, die Leuchtqualle im Eimer, Schatz-, See- und Sagenkarten, das gemeinsame Handelsfenster.

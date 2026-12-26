@@ -6,6 +6,7 @@ import { give } from "../core/effects.js";
 import { boost, flightOf, wingsOf } from "../gear/wings.js";
 import { markCount } from "../gear/reveal.js";
 import { shine } from "../gear/beacon.js";
+import { resting } from "../gear/lib.js";
 import { cool, SEAS } from "../gear/sea.js";
 import { throwDie } from "../gear/things.js";
 const say = (...parts) => console.warn(`[KAW] MESSUNG ${parts.map(p => (typeof p === "string" ? p : JSON.stringify(p))).join(" ")}`);
@@ -48,6 +49,17 @@ probe("gear_schwingen", async ({ ok, player, dimension, at, wait }) => {
     if (name === "wyvernit_glider") ok(!went, `${name} hat keinen Antrieb`);
     if (wear && name !== "creator_wings") ok(wear.damage > 5, `${name}: nutzt sich nicht ab`);
   }
+  // Zerrissene tragen nicht, und wer damit fällt, erfährt es
+  const torn = new ItemStack("kingdomsatwar:fae_elytra"), left = torn.getComponent("minecraft:durability");
+  left.damage = left.maxDurability - 1;
+  s.put("Chest", torn);
+  await wait(4);
+  const early = resting(me, "wings_torn");
+  me.teleport({ x: at.x - 10, y: at.y + 60, z: at.z - 14 });
+  await wait(30);
+  ok(!early && resting(me, "wings_torn") > 0 && chest()?.typeId === "kingdomsatwar:fae_elytra" && !me.isGliding, `Zerrissene Schwingen: ${chest()?.typeId}, Hinweis ${resting(me, "wings_torn")}`);
+  me.teleport(s.home);
+  await wait(12);
   // Flugbann: Die Schwingen fallen aus, danach tragen sie wieder
   s.put("Chest", "fae_elytra");
   me.teleport({ x: at.x - 10, y: at.y + 60, z: at.z - 14 });

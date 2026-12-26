@@ -17,12 +17,13 @@ import { dress, whileWorn, WINGS } from "./armor.js";
 import { flying, image } from "./creator.js";
 import { creative, enchantment, eyes, fx, gear, place, ready, short, sight, snd } from "./lib.js";
 
-/** Name -> Nummer des Bildes, Abklingzeit des Antriebs, Stoß { along: in Blickrichtung, lift, most: Höchsttempo }, Spur, wie lange ein Flugbann hält */
+/** Name -> Nummer des Bildes, womit man sie flickt, Abklingzeit des Antriebs, Stoß { along: in Blickrichtung, lift, most: Höchsttempo }, Spur, wie lange
+ *  ein Flugbann hält */
 export const KINDS = {
-  fae_elytra: { look: 1, rest: 40, along: 0.75, lift: 0.42, most: 2.2, trail: "kingdomsatwar:fae_spark", ban: 0.85, sound: "kingdomsatwar:item.fae_elytra.flap" },
-  glitch_wings: { look: 2, rest: 40, blink: 8, trail: "kingdomsatwar:glitch_pixel", ban: 0.6, sound: "kingdomsatwar:item.glitch_wings.blink" },
-  star_wings: { look: 3, rest: 60, along: 1.25, lift: 0, most: 2.8, trail: "END_ROD", ban: 0.7, sound: "kingdomsatwar:item.star_wings.boost" },
-  wyvernit_glider: { look: 4 },
+  fae_elytra: { look: 1, mend: "fae_dust", rest: 40, along: 0.75, lift: 0.42, most: 2.2, trail: "kingdomsatwar:fae_spark", ban: 0.85, sound: "kingdomsatwar:item.fae_elytra.flap" },
+  glitch_wings: { look: 2, mend: "glitch_shard", rest: 40, blink: 8, trail: "kingdomsatwar:glitch_pixel", ban: 0.6, sound: "kingdomsatwar:item.glitch_wings.blink" },
+  star_wings: { look: 3, mend: "star_shard", rest: 60, along: 1.25, lift: 0, most: 2.8, trail: "END_ROD", ban: 0.7, sound: "kingdomsatwar:item.star_wings.boost" },
+  wyvernit_glider: { look: 4, mend: "wyvernit" },
   creator_wings: { look: 5, rest: 30, along: 1.55, lift: 0.12, most: 3.2, trail: "kingdomsatwar:divine_spark", ban: 0.4, sound: "kingdomsatwar:entity.schrolli.wings", eternal: true },
 };
 const NOTE = "kaw:wings_note", BANNED = "kaw:banned";
@@ -144,7 +145,10 @@ function tick(player) {
     if (player.isGliding) soar(player, name, kind, own);
     return;
   }
-  if (!banned && own.air >= 4 && !broken(stack)) spread(player, stack, name);
+  if (banned || own.air < 4) return;
+  if (!broken(stack)) return void spread(player, stack, name);
+  // In Java zeigt das Bild, dass sie zerrissen sind. Das kann Bedrock nicht, also sagt es ihm, wer damit fällt
+  if (own.air >= 16 && player.getVelocity().y < -0.4 && ready(player, "wings_torn", 1200)) actionbar(player, "§7", t("kaw.ausruestung.wings.torn", t(`item.kingdomsatwar:${kind.mend}`)));
 }
 
 function soar(player, name, kind, own) {

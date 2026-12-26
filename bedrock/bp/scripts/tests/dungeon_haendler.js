@@ -14,6 +14,7 @@ import { offers, serve } from "../dungeon/trader.js";
 import { finish as fold, place as pack } from "../hero/backpack.js";
 import { usedOf } from "../hero/pack_store.js";
 import { until } from "./lib/dungeon.js";
+import { poseOf } from "../gear/arms.js";
 import { answers, probe } from "./lib/probe.js";
 
 const OWN = "kingdomsatwar:";
@@ -73,8 +74,10 @@ probe("Dungeonhändler und Beute", async ({ ok, equal, player, wait, dimension, 
   }
   worn.setEquipment("Mainhand", new ItemStack(`${OWN}return_scroll`, 2));
   read(me);
+  equal(poseOf(me).right, "read", "Zum Lesen hebt er die Hand");
   ok(await until(() => me.dimension.id === dimension.id, 200), "Die Schriftrolle trägt ihn nicht heim");
   await wait(10);
+  equal(poseOf(me).right, "none", "Nach dem Lesen sinkt sie");
   equal([worn.getEquipment("Mainhand")?.amount, bag.getItem(12)?.amount, marked(bag.getItem(12)), chart()?.typeId], [1, 2, false, undefined], "Daheim mit der Beute, ohne die Karte");
   ok(Math.hypot(me.location.x - home.x, me.location.z - home.z) < 1.5, "nicht am alten Ort");
   const again = pack(me, 13), content = again?.entity?.getComponent("minecraft:inventory").container;

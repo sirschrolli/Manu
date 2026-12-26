@@ -25,6 +25,10 @@ function play(player, clip, side) {
 for (const [side, slot, clip] of [["right", "main", main], ["left", "off", off]]) {
   whileWorn("Arme", 60, own => !!clip(own[slot]), (player, own) => play(player, clip(own[slot]), side), player => play(player, "none", side));
 }
+/** Eine Geste des rechten Arms, solange man etwas tut, das kein Gerät von selbst weiß: Die Schriftrolle liest man mit gehobener Hand. */
+export const gesture = (player, clip) => play(player, clip, "right");
+/** Die Geste endet – außer er hat inzwischen etwas anderes bereit. */
+export const lower = (player, clip) => void (player.isValid && poseOf(player).right === clip && play(player, "none", "right"));
 /** Gleich beim Greifen und beim Ausholen, nicht erst nach drei Sekunden. */
 const now = (player, name) => main(name) && play(player, main(name), "right");
 world.afterEvents.playerHotbarSelectedSlotChange.subscribe(guard("Arme", ({ player, itemStack }) => now(player, short(itemStack?.typeId))));
