@@ -25,7 +25,7 @@ Der zweite Film, soweit er den Kampf zeigt:
 |---|---|---|
 | 23, 28, 46, 51 s | Anni ist unter Schlägen eine rote Wand. Bedrocks Rot deckt ihn fast ganz zu und lag auch auf den Leuchtschichten; in Java ist es ein Hauch. | Je Treffer, der Leben kostet, läuft ein kurzer warmer Schein über den Boss, höchstens gut zweimal in der Sekunde; dazwischen behält er seine Farben. Die sieben Drachen bekommen gar keinen und zucken, wie in Java. |
 | 41,6–43 s | Vier Zehntel des Bilds rosa: Annis versetztes Abbild steht in der Kamera. | Seine Abbilder erscheinen erst ab sechs Blöcken Abstand, Klone ab gut zwei. |
-| 43,6–45,6 s | „Rückruck!“ setzt den Spieler in Annis Bauch. | Steht Anni auf der Marke, springt er vorher zur Seite (gemessen: 6,5 Blöcke). |
+| 43,6–45,6 s | „Rückruck!“ setzt den Spieler in Annis Bauch. | Steht Anni auf der Marke, springt er vorher zur Seite (gemessen: 6,5 Blöcke). Der rote Ring liegt genau, wo der Hammer landet (höchstens 0,1 Blöcke daneben); stand der Spieler weit weg, lag er bis zu acht Blöcke daneben. |
 | 63–65 s | Die Klone sind flache Farbflächen ohne Gesicht. | Annis eigenes Bild, zur Hälfte gefärbt, leicht durchscheinend, mit Licht und Schatten. |
 | ganzer Film | Leiste „Unbekannt“, Titel mitten im Bild, Randschleier in groben Stufen, Boss zu nah vor der Kamera | bei be_bosse, dort nur gemeldet |
 

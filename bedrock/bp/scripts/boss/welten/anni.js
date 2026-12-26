@@ -282,7 +282,13 @@ const rollback = art("rollback", 7, 76, {
       }
       boss.announce("§b", text("rollback"));
       run.lunge = back.map(({ at }) => at).sort((a, b) => flat(a, boss.pos) - flat(b, boss.pos))[0];
-      if (run.lunge) fx.circle(dimension, boss.ground(run.lunge), 3.4, 12, { color: RED });             // Dorthin springt er mit dem Hammer
+      if (run.lunge) {
+        // Der Ring liegt, wo der Hammer gleich landet: höchstens neun Schritte läuft er auf die Marke zu, fünf Blöcke davor bremst er und rutscht noch ein Stück
+        boss.turnTo(run.lunge, 360);
+        const steps = Math.max(0, Math.min(9, Math.ceil((flat(run.lunge, boss.pos) - 5) / 0.75)));
+        run.blow = boss.ground(boss.point(0, 1, steps * 0.75 + (steps ? 0.65 : 0) + 3.8));
+        fx.circle(dimension, run.blow, 3.2, 12, { color: RED });
+      }
     }
     if (!run.lunge) return;
     if (i === 52) boss.say("windup", 2, 1.2);

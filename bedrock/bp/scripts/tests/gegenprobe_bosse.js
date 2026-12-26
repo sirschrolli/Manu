@@ -127,6 +127,36 @@ probe("gegenprobe_bosse", async ({ ok, equal, player, dimension, wait }) => {
   ok(back > 4, `der Rückruck setzt den Spieler in den Boss (${back?.toFixed(1)} Blöcke)`);
   console.warn(`[KAW] Rückruck: ${back?.toFixed(1)} Blöcke von Anni`);
 
+  // … und der Ring am Boden liegt, wo der Hammer landet: vor ihm, hinter ihm und auch, wenn er die Marke nicht erreicht
+  let blow;
+  const around = anni.around.bind(anni), beside = [];
+  anni.around = (center, ...more) => {
+    if (anni.attack?.name === "rollback" && anni.t === 62) blow = { ...center };
+    return around(center, ...more);
+  };
+  for (const [far, yaw] of [[8, 180], [11.5, 90], [20, 0]]) {
+    still();
+    if (anni.attack) anni.endAttack();
+    anni.stop();
+    anni.place(at, yaw);
+    me.teleport({ x: at.x + far, y: at.y, z: at.z });
+    await wait(4);
+    body.heal();
+    blow = undefined;
+    ok(anni.force("rollback", me), `Rückruck bei ${far} Blöcken lässt sich nicht auslösen`);
+    for (let i = 0; i < 40 && anni.t < 12; i++) await wait(1);
+    me.teleport({ x: at.x + far, y: at.y, z: at.z + 14 });
+    body.take();
+    for (let i = 0; i < 90 && !blow; i++) await wait(1);
+    await wait(2);
+    const { blow: ring, lunge } = anni.run, off = ring && blow ? flat(ring, blow) : 99;
+    beside.push(off.toFixed(2));
+    ok(off < 0.4, `Rückruck, Marke bei ${far}: Der Hammer landet ${off.toFixed(2)} Blöcke neben dem Ring`);
+    equal(body.take().length, blow && flat(lunge, blow) < 3.2 ? 2 : 1, `Rückruck, Marke bei ${far}: Treffer (Ruck, Hammer)`);
+  }
+  delete anni.around;
+  console.warn(`[KAW] Rückruck: Hammer neben dem Ring ${beside.join(" / ")} Blöcke`);
+
   // ------------------------------------------------------------------------------------------------ Vernichtung: Deckt mich die Mauer?
   const nova = async spot => {
     if (anni.attack) anni.endAttack();
@@ -206,4 +236,4 @@ probe("gegenprobe_bosse", async ({ ok, equal, player, dimension, wait }) => {
   watchTexts(undefined);
   await wait(2);
   place.clean();
-}, { seconds: 280 });
+}, { seconds: 320 });
