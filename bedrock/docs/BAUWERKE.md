@@ -248,13 +248,20 @@ Seit dem 23. Dezember 2026 gibt es Welten mit diesem Addon. Darum bleibt ab jetz
 
 ## Was Minecraft selbst gebaut hat
 
-In neuem Land entsteht fast nichts mehr davon (`tools/kaw/lands.py`: Jede Landschaft trägt einen eigenen Namen, nach dem kein Dorf fragt). Das gilt auch im Nether: Statt
-Festung und Bastion stehen dort die Aschenesse und die Hortfeste (`TESTS=netherland`). Es bleiben Minen und Festungen mit Endportal, die Endstädte und:
+In neuem Land bleibt nichts davon. Das meiste entsteht gar nicht erst (`tools/kaw/lands.py`: Jede Landschaft trägt einen eigenen Namen, nach dem kein Dorf fragt), auch im
+Nether: Statt Festung und Bastion stehen dort die Aschenesse und die Hortfeste (`TESTS=netherland`). Drei Dinge fragen kein Biom und entstehen überall; Minecrafts Zufall hängt
+nur am Startwert der Welt, darum rechnet `world/vanilla.js` nach, wo (`/locate` nennt dieselben Stellen, auch nachdem dort nichts mehr steht):
 
-- **Portalruinen** stehen überall, gut eine je 640 × 640 Blöcke. `world/vanilla.js` rechnet nach, wo (Minecrafts Zufall hängt nur am Startwert der Welt; `/locate`
-  nennt dieselben Stellen), und räumt jede, sobald ihr Land geladen ist oder jemand auf 130 Blöcke herankommt. Nie in altem Land, nie, wo schon ein Spieler war.
-  `ruinIn("overworld", x0, z0, x1, z1)` sagt, ob in einem Kasten eine liegt.
-- **Alte Welten** haben noch Dörfer, Tempel, Außenposten, Wracks. Im Spielleiter-Menü (nur Kreativmodus) zeigt „Standard-Bauwerke in der Nähe“, was davon steht, was
+- **Portalruinen**: in der Oberwelt gut eine je 640 × 640 Blöcke, im Nether eine je 400 × 400. Jede wird geräumt, sobald ihr Land geladen ist oder jemand auf 130 Blöcke
+  herankommt. Nie in altem Land, nie, wo schon ein Spieler war. In der Oberwelt schließt sich der Boden (`world/heal.js`), im Nether der Fels (`world/netherruin.js`: In jeder
+  Höhe setzt sich fort, was ringsum liegt – Fels, Luft oder Lava). `ruinIn("overworld", x0, z0, x1, z1)` sagt, ob in einem Kasten eine liegt.
+- **Die Festung mit dem Endportal** (bei uns trägt der Sternensturz das Portal, dorthin fliegen die Enderaugen): in jedem vierten Feld von 200 × 200 Chunks eine. Ihre Gänge
+  reichen neun Chunks weit (`fortNear`). Der Merkstein der Minen räumt sie Chunk für Chunk mit (`world/fort.js`): In jeder Säule wird vom Boden bis zur Decke alles Fels. Kann
+  auch nur ein Chunk von ihr schon erkundet sein, bleibt sie für immer ganz (`fortHere`).
+- **Minen**: `world/mines.js`, `tools/kaw/mines.py`.
+- Die Gerippe in den Seelensandtälern (Netherfossilien) verstreut in Bedrock eine Regel des Weltgenerators. In unserem Paket steht eine mit demselben Namen, die nirgends gilt: Damit
+  entstehen sie nicht (`tools/kaw/lands.py`, `TESTS=netherfossil`). Dort liegen die Riesengebeine.
+- **Alte Welten** haben noch Dörfer, Tempel, Außenposten, Wracks (und im Nether Portalruinen). Im Spielleiter-Menü (nur Kreativmodus) zeigt „Standard-Bauwerke in der Nähe“, was davon steht, was
   beim Abtragen verschwände und was bleibt (`admin/oldworld.js`, `world/oldworld.js`). Dörfer erkennt `world/pieces.js` Haus für Haus: Das Spiel stellt jedes Haus der
   Bauart einmal weit draußen in der Leere auf (`placeJigsaw`), danach wird im Dorf nach genau diesen gesucht. Was nicht passt, hat jemand gebaut und bleibt stehen.
   Dazu kommen die Wege und die wilden Beete zwischen den Häusern samt Wasserlöchern und Kleinkram am Rand (`judge` in `world/oldworld.js`).
@@ -269,7 +276,8 @@ läuft den Hang hinunter. Darum verschwinden kleine Gewässer in den Beeten mit,
 sucht `world/foresee.js`, ohne etwas zu laden: Landschaft und Bodenhöhe stehen im Weltsamen (gemessen an 160 Stellen auf zwei Samen, 158-mal auf höchstens einen Block
 genau; daneben lagen nur Felsnadeln der Tafelberge). `TESTS=anfang SAMEN=…` prüft es, `TESTS=ahnung` die Vorhersage.
 
-Prüfen: `TESTS=ruinen`; mit Bildern vorher und nachher (`tools/gelaende.py PROTOKOLL ORDNER`) `TESTS=ruinen_bilder SAMEN=…` und `TESTS=altland` – dafür nach dem Bauen
+Prüfen: `TESTS=ruinen,ruinen_nether,festung,minen`; `TESTS=standard SAMEN=…` fragt `/locate` in allen drei Welten nach allem, was Minecraft bauen könnte. Mit Bildern vorher und
+nachher (`tools/gelaende.py PROTOKOLL ORDNER`) `TESTS=ruinen_bilder SAMEN=…`, `TESTS=netherruinen` und `TESTS=altland` – dafür nach dem Bauen
 `bp/biomes/mc_*.json` löschen, dann entsteht das Land wie in den ersten Fassungen.
 
 ## Was die Muster nach dem Export noch lernen (`tools/kaw/pflege*.py`)

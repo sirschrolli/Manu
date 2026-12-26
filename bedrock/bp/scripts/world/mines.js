@@ -8,16 +8,18 @@ import { BlockTypes, BlockVolume, world } from "@minecraft/server";
 import { block } from "../core/components.js";
 import { guard, report } from "../core/time.js";
 import { SITES } from "./generated/sites.js";
+import { raze } from "./fort.js";
 import { foretell } from "./grid.js";
-import { isNatural } from "./ground.js";
+import { groundAt, isNatural } from "./ground.js";
 import { turn, work } from "./pace.js";
 import { CELL, placesNear } from "./places.js";
+import { fortHere } from "./vanilla.js";
 
 /** Der Schalter: `false` lässt Minen stehen, der Merkstein wird dann einfach zu Grundgestein. */
 export const AWAY = true;
 const MARK = "kingdomsatwar:mine_mark", BEDROCK = "minecraft:bedrock", AIR = "minecraft:air", OVERWORLD = "minecraft:overworld";
 let kinds;
-/** Woran man eine Mine erkennt; was zu ihr gehört; was nur in einer Festung steht (die bleibt: Dort liegt das Endportal) */
+/** Woran man eine Mine erkennt; was zu ihr gehört; was nur in einer Festung steht (hat sie jemand schon erkundet, bleibt sie, und ihre Türen und Regale gehören keiner Mine) */
 const names = () => (kinds ??= Object.fromEntries(Object.entries({
   signs: "rail web oak_fence dark_oak_fence oak_planks dark_oak_planks mob_spawner", sure: "rail oak_fence dark_oak_fence",
   mine: "rail web oak_fence dark_oak_fence oak_planks dark_oak_planks torch mob_spawner iron_chain chain oak_log dark_oak_log",
@@ -37,8 +39,15 @@ const waits = (dimension, cx, cz) => dimension.getBlock(markOf(cx, cz))?.typeId 
 /** Chunks, in denen eine Mine war („cx cz“): Ein Rest ohne Schienen gehört dazu, wenn nebenan eine war */
 const mines = new Set();
 
-/** Was von uns in diesem Chunk steht (auch, was der Weltgenerator eben erst gesetzt hat und noch in keinem Verzeichnis steht): Kästen [x0, y0, z0, x1, y1, z1] */
-function* ours(dimension, x, z) {
+/** So hoch liegt der Boden mindestens, auf dem dieses Bauwerk steht: an den Ecken seines Kastens gemessen; ist dort nichts geladen, zur Sicherheit 40 */
+function footOf(dimension, { x0, z0, x1, z1 }) {
+  const all = [[x0, z0], [x1, z0], [x0, z1], [x1, z1]].map(([x, z]) => groundAt(dimension, x, z)?.y);
+  return all.includes(undefined) ? 40 : Math.min(...all) - 4;
+}
+
+/** Was von uns in diesem Chunk steht (auch, was der Weltgenerator eben erst gesetzt hat und noch in keinem Verzeichnis steht): Kästen [x0, y0, z0, x1, y1, z1].
+ *  `close`: unter einem Bauwerk an der Oberfläche nur so tief, wie es wirklich reicht */
+function* ours(dimension, x, z, close = false) {
   const out = [], near = (b, y0, y1) => b.x0 <= x + 17 && b.x1 >= x - 2 && b.z0 <= z + 17 && b.z1 >= z - 2 && out.push([b.x0 - 2, y0 - 2, b.z0 - 2, b.x1 + 2, y1 + 3, b.z1 + 2]);
   const known = placesNear(dimension, { x: x + 8, z: z + 8 }, 140, undefined, true);
   for (const place of known) near(place.box, place.y + (place.spec?.box?.[1] ?? -20), place.y + (place.spec?.box?.[4] ?? 60));
@@ -48,7 +57,7 @@ function* ours(dimension, x, z) {
       if (!found || known.some(place => place.standing && place.kind === found.kind && Math.abs(place.x - found.x) < 12 && Math.abs(place.z - found.z) < 12)) continue;
       const spec = SITES[found.kind].variants[found.variant], parts = spec.parts ?? [spec], low = Math.min(...parts.map(p => p.box[1])), high = Math.max(...parts.map(p => p.box[4]));
       // (an der Oberfläche weiß die Vorhersage die Höhe nicht: lieber etwas mehr verschonen)
-      if (found.y === undefined) near(found.box, 40 + low, 320);
+      if (found.y === undefined) near(found.box, (close ? footOf(dimension, found.box) : 40) + low, 320);
       else near(found.box, found.y + low, found.y + high);
     }
   }
@@ -118,6 +127,12 @@ function pieces(dimension, cx, cz, at) {
 export function* sweep(dimension, cx, cz, gone = () => false) {
   const x = cx * 16, z = cz * 16, { signs, mine, keep } = names(), done = { found: 0, filled: 0 };
   const mesa = MESA.test(dimension.getBiome({ x: x + 8, y: 70, z: z + 8 })?.id ?? "");
+  // Reicht eine Festung hierher, verschwindet sie zuerst (fort.js)
+  if (yield* fortHere(dimension, cx, cz)) {
+    const own = yield* ours(dimension, x, z, true), spared = p => own.some(b => p.x >= b[0] && p.x <= b[3] && p.y >= b[1] && p.y <= b[4] && p.z >= b[2] && p.z <= b[5]);
+    done.fort = yield* raze(dimension, cx, cz, spared, gone);
+    if (gone()) return done;
+  }
   for (const [low, high] of mesa ? [[-63, TOP], [TOP + 1, MESA_TOP]] : [[-63, TOP]]) {
     const all = new BlockVolume({ x, y: low, z }, { x: x + 15, y: high, z: z + 15 });
     if (!dimension.containsBlock(all, { includeTypes: signs }, true)) continue;
@@ -177,17 +192,18 @@ export function* sweep(dimension, cx, cz, gone = () => false) {
 const queue = new Map();
 let busy = false;
 /** Für Proben: was bisher geschah; `hold.on` lässt die Merksteine warten */
-export const tally = { chunks: 0, mines: 0, found: 0, filled: 0 }, hold = { on: false };
+export const tally = { chunks: 0, mines: 0, found: 0, filled: 0, forts: 0 }, hold = { on: false };
 function* clear() {
   while (queue.size) {
     const [key, one] = queue.entries().next().value, { dimension, cx, cz } = one;
     try {
-      const { found, filled } = AWAY && waits(dimension, cx, cz) ? yield* sweep(dimension, cx, cz, () => one.gone) : { found: 0, filled: 0 };
+      const { found, filled, fort = 0 } = AWAY && waits(dimension, cx, cz) ? yield* sweep(dimension, cx, cz, () => one.gone) : { found: 0, filled: 0 };
       if (waits(dimension, cx, cz)) dimension.setBlockType(markOf(cx, cz), BEDROCK);
       tally.chunks++;
       tally.mines += found ? 1 : 0;
       tally.found += found;
       tally.filled += filled;
+      tally.forts += fort;
     } catch (error) {
       // (schon wieder fort: Der Merkstein bleibt und meldet sich beim nächsten Mal)
       if (!/Unloaded|OutOfWorld/.test(String(error))) {

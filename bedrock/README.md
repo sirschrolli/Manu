@@ -203,7 +203,9 @@ immer so. Aber es muss zueinander passen:
   „Kein Land für Standard-Bauwerke“ (`tests/worldgen.js`), dann gehört es in die Tabelle.
 - **Minen** hält kein Biom ab, weder sein Name noch ein Merkmal. In jedem neuen Chunk steckt darum ein Merkstein im Grundgestein (`tools/kaw/mines.py`); tickt er zum ersten Mal, nimmt
   `world/mines.js` heraus, was dort von einer Mine liegt, und schließt ihre Gänge mit dem Fels ringsum. Altes Land hat keinen Merkstein, und wo ein Spieler etwas setzt, ist er sofort erledigt.
-  Unsere Bauten (`foretell`, `placesNear`) und Festungen bleiben. Abschalten: `AWAY` in `world/mines.js`. Probe: `tests/minen.js`.
+  Unsere Bauten (`foretell`, `placesNear`) bleiben. Abschalten: `AWAY` in `world/mines.js`. Probe: `tests/minen.js`.
+- **Festungen mit Endportal und Portalruinen** (auch die im Nether) fragen ebenso wenig. Wo sie liegen, rechnet `world/vanilla.js` aus dem Weltsamen; die Festung räumt der Merkstein der
+  Minen mit (`world/fort.js`), die Ruinen verschwinden, bevor jemand hinkommt. Proben: `tests/festung.js`, `tests/ruinen.js`, `tests/ruinen_nether.js`, alles auf einmal `TESTS=standard`.
 - **Was es nur in Bedrock gibt** (Zinn, Bronze, Titan, Rubin, Saphir, Runenerz, Fossilien, Drachenfriedhof, Blauregental, ihre Ausrüstung), steht in `tools/kaw/dazu_*.py`, je
   Thema eine Datei mit `fill(d)`. `dazu.py` macht daraus dieselben Dateien, die sonst die Java-Mod liefert, und hängt sie als dritte Quelle an: Alle Umwandler laufen unverändert
   darüber. Wie man etwas Neues anmeldet, erklärt der Kopf von `dazu.py`; fehlt ein Bild, bricht der Bau ab und nennt es.

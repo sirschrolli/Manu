@@ -1,8 +1,10 @@
 // Minecrafts eigene Bauwerke: Unsere Welt hat ihre eigenen, darum soll es sie nicht geben – so ist es auch in der Java-Mod. In neuem Land entstehen die
-// meisten gar nicht erst (tools/kaw/lands.py). Nur nach den Portalruinen fragt der Erzeuger kein Biom, sie stehen überall. Diese Datei rechnet nach, wo
-// (Minecraft würfelt das aus dem Startwert der Welt; `/locate` nennt dieselben Stellen), und räumt jede weg, bevor jemand hinkommt.
+// meisten gar nicht erst (tools/kaw/lands.py). Nur nach Portalruinen, Minen und Festungen fragt der Erzeuger kein Biom, sie entstehen überall. Diese Datei rechnet
+// nach, wo (Minecraft würfelt das aus dem Startwert der Welt; `/locate` nennt dieselben Stellen), und räumt die Portalruinen der Oberwelt und des Nethers weg, bevor
+// jemand hinkommt. Die Festungen räumt fort.js, die Minen mines.js – beide Chunk für Chunk, sobald das Land entsteht.
 //
 //   ruinIn("overworld", x0, z0, x1, z1)      liegt in diesem Kasten eine Portalruine (oder lag eine)? Kostet nichts, lädt nichts.
+//   yield* fortHere(dimension, cx, cz)       reicht eine Festung in diesen Chunk, die verschwinden soll?
 //
 // Geräumt wird nur in neuem Land und nur, wo noch kein Spieler war. Was in alten Welten schon steht, nimmt der Spielleiter fort (oldworld.js).
 import { BlockVolume, world } from "@minecraft/server";
@@ -13,8 +15,9 @@ import { every, job, report } from "../core/time.js";
 import { BASE, breath, LEVEL, UPON, Wound } from "./heal.js";
 import { comingIn } from "./grid.js";
 import { NotNow, trace, withLoaded } from "./load.js";
+import { clearNether, findNether } from "./netherruin.js";
 import { work } from "./pace.js";
-import { BUILDING, CELL, isSettled, placesNear } from "./places.js";
+import { BUILDING, CELL, isSettled, placesNear, WORLDS } from "./places.js";
 import { Slate } from "./slate.js";
 
 // ------------------------------------------------------------------------------------------------ Wo Minecraft baut
@@ -37,9 +40,12 @@ function draws(start, n) {
 /** Art -> [Salz, Weite des Rasters, Spielraum darin (Chunks), Mittel aus zwei Würfen?] */
 const GRIDS = {
   village: [10387312, 34, 26, true], outpost: [165745296, 80, 56, true], temple: [14357617, 32, 24, false], monument: [10387313, 32, 27, true], mansion: [10387319, 80, 60, true],
+  nether: [40552231, 25, 15, false], treasure: [16842397, 4, 2, true],
   ruins: [14357621, 20, 12, false], shipwreck: [165745295, 24, 20, false], portal: [40552231, 40, 25, false],
 };
 let seed;
+/** Der Startwert der Welt, soweit er hier zählt: seine unteren 32 Bit */
+const startValue = () => (seed ??= Number(BigInt.asUintN(32, BigInt(world.seed))));
 const known = new Map();
 /** Der Chunk, in dem Minecraft in diesem Feld seines Rasters baut (wenn das Land dort passt): [cx, cz] */
 function chunkIn(grid, rx, rz) {
@@ -47,9 +53,8 @@ function chunkIn(grid, rx, rz) {
   let found = known.get(key);
   if (found) return found;
   const [salt, spacing, room, twice] = GRIDS[grid];
-  seed ??= Number(BigInt.asUintN(32, BigInt(world.seed)));
   // (es zählen nur die unteren 32 Bit von rx · 341873128712 + rz · 132897987541 + Startwert + Salz)
-  const rolls = draws((Math.imul(rx, 2570712328) + Math.imul(rz, 4048968661) + seed + salt) >>> 0, twice ? 4 : 2).map(v => v % room);
+  const rolls = draws((Math.imul(rx, 2570712328) + Math.imul(rz, 4048968661) + startValue() + salt) >>> 0, twice ? 4 : 2).map(v => v % room);
   const [x, z] = twice ? [(rolls[0] + rolls[1]) >> 1, (rolls[2] + rolls[3]) >> 1] : rolls;
   if (known.size > 4000) known.clear();
   known.set(key, (found = [rx * spacing + x, rz * spacing + z]));
@@ -64,6 +69,50 @@ export function* spots(grid, { x0, z0, x1, z1 }) {
       if (x >= x0 && x <= x1 && z >= z0 && z <= z1) yield { x, z, key: `${rx},${rz}` };
     }
   }
+}
+
+// ------------------------------------------------------------------------------------------------ Festungen mit dem Endportal
+/** Felder von 200 × 200 Chunks; in jedem vierten liegt eine Festung, irgendwo in den mittleren hundert. (Geeicht mit `/locate` auf zwei Samen: Alle 24 Festungen im Umkreis
+ *  von 13.000 Blöcken liegen auf den Chunk genau dort, und wo gerechnet keine ist, ist keine – 85 Felder.) */
+const FORT = { salt: 97858791, wide: 200, edge: 50, room: 100, chance: 0.25 };
+/** So weit (Chunks) reichen ihre Gänge von dem Chunk aus, in dem sie beginnt */
+export const FORT_REACH = 9;
+const forts = new Map();
+/** Die Festung in diesem Feld: { key, cx, cz } (der Chunk, in dem sie beginnt) oder undefined */
+export function fortIn(rx, rz) {
+  const key = `${rx},${rz}`;
+  let fort = forts.get(key);
+  if (fort === undefined) {
+    const { salt, wide, edge, room, chance } = FORT, middle = wide / 2;
+    const [a, b, luck] = draws((Math.imul(rx * wide + middle, 2611735377) + Math.imul(rz * wide + middle, 3194531513) + startValue() + salt) >>> 0, 3);
+    fort = luck / 2 ** 32 < chance ? { key, cx: rx * wide + edge + (a % room), cz: rz * wide + edge + (b % room) } : null;
+    if (forts.size > 1000) forts.clear();
+    forts.set(key, fort);
+  }
+  return fort ?? undefined;
+}
+/** Die Festung, deren Gänge bis in diesen Chunk reichen können (sie liegt nie näher als fünfzig Chunks am Rand ihres Felds: Es zählt immer nur eine) */
+export function fortNear(cx, cz) {
+  const fort = fortIn(Math.floor(cx / FORT.wide), Math.floor(cz / FORT.wide));
+  return fort && Math.abs(fort.cx - cx) <= FORT_REACH && Math.abs(fort.cz - cz) <= FORT_REACH ? fort : undefined;
+}
+/** Reicht in diesen Chunk eine Festung, die verschwinden soll? Lag ein Stück von ihr schon im erkundeten Land, bleibt sie für immer ganz. */
+export function* fortHere(dimension, cx, cz) {
+  const fort = fortNear(cx, cz);
+  if (!fort) return false;
+  while (!(ruins.data.since >= SINCE)) yield 10;
+  const key = `f${fort.key}`;
+  if (!ruins.data[key]) {
+    // (Land von früher, das kein Script kennt: Die Welt ist älter als das Addon)
+    let old = false;
+    for (let x = fort.cx - FORT_REACH; x <= fort.cx + FORT_REACH && !old; x++) {
+      for (let z = fort.cz - FORT_REACH; z <= fort.cz + FORT_REACH && !old; z++) old = isNewLand(dimension, { x: x * 16 + 8, y: 64, z: z * 16 + 8 }) === false;
+      yield;
+    }
+    mark(key, old ? KEPT : GONE);
+    trace("Festung", fort.key, fort.cx * 16, fort.cz * 16, old ? "bleibt" : "verschwindet");
+  }
+  return ruins.data[key] === GONE;
 }
 
 // ------------------------------------------------------------------------------------------------ Portalruinen
@@ -85,7 +134,7 @@ const WALLS = { includeTypes: mc("obsidian crying_obsidian gold_block stone_bric
   + "polished_blackstone_brick_wall blackstone blackstone_stairs blackstone_slab blackstone_wall gilded_blackstone") };
 const BUBBLES = { includeTypes: mc("bubble_column") };
 const LAVA = { includeTypes: mc("lava flowing_lava fire") }, HOLLOW = { includeTypes: mc("air lava flowing_lava water flowing_water bubble_column seagrass kelp netherrack magma") };
-const LOOSE = /:(?:vine|jungle_leaves|cobblestone)$/, HIGHEST = 200;
+const CHESTS = { includeTypes: mc("chest") }, LOOSE = /:(?:vine|jungle_leaves|cobblestone)$/, HIGHEST = 200;
 
 /** Alle Blöcke einer Sorte in einem Kasten, 16 × 16 × 32 auf einmal */
 function* find(dimension, [x0, y0, z0, x1, y1, z1], filter, rest, fn) {
@@ -181,18 +230,21 @@ export function* clearRuin(dimension, ruin, { most = 1, spared = () => false } =
 export const around = ruin => ({ x0: Math.min(ruin.x0, ruin.x - 12) - 8, z0: Math.min(ruin.z0, ruin.z - 12) - 8, x1: Math.max(ruin.x1, ruin.x + 12) + 8, z1: Math.max(ruin.z1, ruin.z + 12) + 8 });
 
 // ------------------------------------------------------------------------------------------------ Räumen, bevor jemand hinkommt
-/** Erledigte Ruinen: Feld im Raster -> GONE (geräumt, oder da war keine) oder KEPT (altes Land, oder ein Spieler war zuerst da: Dann bleibt sie für immer) */
+/** Erledigte Ruinen: Feld im Raster -> GONE (geräumt, oder da war keine) oder KEPT (altes Land, oder ein Spieler war zuerst da: Dann bleibt sie für immer). Im Nether steht
+ *  ein n davor, bei einer Festung ein f. `since`: So viel weiß das Buch über das Land, das vor ihm schon erkundet war (1 = Ruinen der Oberwelt, 2 = auch Nether und Festungen). */
 const ruins = book("kaw:ruinen", () => ({}));
-const GONE = 1, KEPT = 2;
+const GONE = 1, KEPT = 2, SINCE = 2;
 /** So nah an ihrer Ecke war ein Spieler „in ihren Chunks“; von hier an wird geräumt, auch wenn ihr Land dafür erst entsteht; so weit wird vorausgesehen */
 const THERE = 30, NEAR = 130, AHEAD = 340;
-const OVERWORLD = "minecraft:overworld";
+const OVERWORLD = "minecraft:overworld", NETHER = "minecraft:nether";
+/** Wo Ruinen stehen: Welt -> [Raster, Vorsilbe im Buch] */
+const RUINED = { [OVERWORLD]: ["portal", ""], [NETHER]: ["nether", "n"] };
 const mark = (key, how) => {
   ruins.data[key] = how;
   ruins.touch();
 };
 const far = (at, { x, z }) => Math.max(Math.abs(at.x - x), Math.abs(at.z - z));
-const nearest = spot => Math.min(...everyoneIn(OVERWORLD).map(player => far(player.location, spot)));
+const nearest = (id, spot) => Math.min(...everyoneIn(id).map(player => far(player.location, spot)));
 
 /** Ist ihr Land schon da, weil jemand bis dorthin sehen kann? Dann kostet es nichts mehr, und sie kann gleich weg. */
 function there(dimension, { x, z }) {
@@ -205,53 +257,84 @@ function there(dimension, { x, z }) {
 function* ours(dimension, ruin, except) {
   const near = placesNear(dimension, ruin, 260, undefined, true).filter(place => place.entry.s >= BUILDING && place.id !== except).map(place => place.box);
   const own = near.filter(b => b.y1 >= ruin.y0 - 6 && b.y0 <= ruin.y1 + 20);
-  for (const { natural, box } of yield* comingIn(dimension, around(ruin))) if (natural) own.push(box);
+  if (dimension.id === OVERWORLD) for (const { natural, box } of yield* comingIn(dimension, around(ruin))) if (natural) own.push(box);
   return (px, pz) => own.some(b => px >= b.x0 - 2 && px <= b.x1 + 2 && pz >= b.z0 - 2 && pz <= b.z1 + 2);
 }
+/** Wo genau steht sie, und wie verschwindet sie? In der Oberwelt heilt der Boden, im Nether der Fels. */
+export function* whereIs(dimension, spot, except) {
+  if (dimension.id !== NETHER) return yield* findRuin(dimension, spot);
+  // (auch unsere Bauten im Nether haben Obsidian und Gold: Was zu ihnen gehört, zählt nicht)
+  const { x, z } = spot, all = { x, z, x0: x - 18, z0: z - 18, x1: x + 18, z1: z + 18, y0: -64, y1: 320 };
+  return yield* findNether(dimension, spot, yield* ours(dimension, all, except));
+}
+const dissolve = (dimension, ruin, options) => (dimension.id === NETHER ? clearNether(dimension, ruin, options) : clearRuin(dimension, ruin, options));
+
 /** Bevor der Bauhof in diesem Kasten baut (alles darin ist geladen): Eine Portalruine verschwindet zuerst, sonst stünde sie nachher mitten im Dorf.
  *  `except`: Kennung des Orts, der hier entstehen soll */
 export function* makeWay(dimension, box, except) {
-  if (dimension.id !== OVERWORLD || !ruins.data.since) return;
-  for (const spot of spots("portal", box)) {
-    if (ruins.data[spot.key] || busy === spot.key || nearest(spot) < THERE || !isNewLand(dimension, { x: spot.x, y: 64, z: spot.z })) continue;
-    const ruin = yield* findRuin(dimension, spot), land = ruin && around(ruin);
+  const [grid, sort] = RUINED[dimension.id] ?? [];
+  if (!grid || !(ruins.data.since >= SINCE)) return;
+  for (const spot of spots(grid, box)) {
+    const key = sort + spot.key;
+    if (ruins.data[key] || busy === key || nearest(dimension.id, spot) < THERE || !isNewLand(dimension, { x: spot.x, y: 64, z: spot.z })) continue;
+    const ruin = yield* whereIs(dimension, spot, except), land = ruin && around(ruin);
     // (ragt sie über den Kasten hinaus, kommt sie später an die Reihe)
     if (ruin && (land.x0 < box.x0 || land.z0 < box.z0 || land.x1 > box.x1 || land.z1 > box.z1)) continue;
-    if (ruin) yield* clearRuin(dimension, ruin, { spared: yield* ours(dimension, ruin, except) });
-    mark(spot.key, GONE);
-    trace("Ruine vor dem Bau", spot.key, spot.x, spot.z);
+    if (ruin) yield* dissolve(dimension, ruin, { spared: yield* ours(dimension, ruin, except) });
+    mark(key, GONE);
+    trace("Ruine vor dem Bau", key, spot.x, spot.z);
   }
 }
 
-/** Räumt eine Ruine ({ x, z, key } aus `spots`): Erst wird nachgesehen, wo sie genau steht, dann ist nur noch das geladen, was sie berührt. */
-export async function clear(dimension, spot) {
-  const { x, z, key } = spot;
-  let how = GONE;
-  await withLoaded(dimension, { x0: x - 16, z0: z - 16, x1: x + 15, z1: z + 15 }, async narrow => {
-    if (![[0, 0], [-16, -16], [15, -16], [-16, 15], [15, 15]].every(([a, b]) => isNewLand(dimension, { x: x + a, y: 64, z: z + b }))) return void (how = KEPT);
-    const ruin = await work(findRuin(dimension, spot), "Ruine suchen");
+/** Räumt eine Ruine ({ x, z, key } aus `spots`): Erst wird nachgesehen, wo sie genau steht, dann ist nur noch das geladen, was sie berührt. `asked`: Der Spielleiter will es so,
+ *  auch in altem Land und auch, wenn jemand davorsteht; `spare(ort)`: diese Truhe bleibt dann stehen (es liegt etwas darin). Gibt zurück, wie viele Säulen (im Nether: Blöcke) sich geändert haben. */
+export async function clear(dimension, spot, { asked = false, spare, line = "ruine", most = 1 } = {}) {
+  const { x, z } = spot, { id } = dimension, key = RUINED[id][1] + spot.key;
+  let how = GONE, healed = 0;
+  // (im Nether hat niemand die Mitte ausgerechnet: ein Chunk mehr ringsum)
+  const wide = id === NETHER ? 32 : 16;
+  await withLoaded(dimension, { x0: x - wide, z0: z - wide, x1: x + wide - 1, z1: z + wide - 1 }, async narrow => {
+    if (!asked && ![[0, 0], [-16, -16], [15, -16], [-16, 15], [15, 15]].every(([a, b]) => isNewLand(dimension, { x: x + a, y: 64, z: z + b }))) return void (how = KEPT);
+    const ruin = await work(whereIs(dimension, spot), "Ruine suchen");
     if (!ruin) return;
     await narrow(around(ruin));
-    if (nearest(spot) < THERE) return void (how = KEPT);
-    const done = await work(clearRuin(dimension, ruin, { spared: await work(ours(dimension, ruin), "Nachbarn") }), "Ruine räumen");
-    trace("Ruine", key, ruin.x, ruin.y0, ruin.z, done?.healed, done?.buried ? "im Fels" : "");
-  }, "ruine");
+    if (!asked && nearest(id, spot) < THERE) return void (how = KEPT);
+    const own = await work(ours(dimension, ruin), "Nachbarn"), full = new Set(), { x0, z0, x1, z1 } = around(ruin);
+    if (spare) await work(find(dimension, [x0, Math.max(-64, ruin.y0 - 4), z0, x1, ruin.y1 + 20, z1], CHESTS, breath(most), at => void (spare(at) && full.add(`${at.x} ${at.z}`))), "Truhen");
+    const done = await work(dissolve(dimension, ruin, { most, spared: full.size ? (px, pz) => own(px, pz) || full.has(`${px} ${pz}`) : own }), "Ruine räumen");
+    healed = done?.healed ?? 0;
+    trace("Ruine", key, ruin.x, ruin.y0, ruin.z, healed, done?.buried ? "im Fels" : "");
+  }, line);
   mark(key, how);
+  return healed;
 }
+/** In welchem Raster diese Welt Portalruinen hat (undefined: hier gibt es keine) */
+export const ruinGrid = dimension => RUINED[dimension.id]?.[0];
 
 /** Was vor dieser Fassung schon erkundet war, bleibt, wie es ist (seitdem merkt sich `look`, wo jemand war). */
-function* old() {
+export function* oldLand() {
+  const { data } = ruins, before = data.since ?? 0;
   for (const id of world.getDynamicPropertyIds()) {
-    const [, lx, lz] = /^kaw:orte\/overworld\/(-?\d+),(-?\d+)$/.exec(id) ?? [];
+    const [, name, lx, lz] = /^kaw:orte\/(overworld|nether)\/(-?\d+),(-?\d+)$/.exec(id) ?? [];
     if (lx === undefined) continue;
     for (let i = 0; i < 256; i++) {
       if (i % 32 === 0) yield;
       const cx = Number(lx) * 16 + (i >> 4), cz = Number(lz) * 16 + (i & 15);
-      if (!isSettled("overworld", cx, cz)) continue;
-      for (const { key } of spots("portal", { x0: cx * CELL - REACH, z0: cz * CELL - REACH, x1: (cx + 1) * CELL + REACH, z1: (cz + 1) * CELL + REACH })) ruins.data[key] = KEPT;
+      if (!isSettled(name, cx, cz)) continue;
+      const box = { x0: cx * CELL - REACH, z0: cz * CELL - REACH, x1: (cx + 1) * CELL + REACH, z1: (cz + 1) * CELL + REACH }, [grid, sort] = RUINED[WORLDS[name]];
+      if (name === "nether" || before < 1) for (const { key } of spots(grid, box)) data[sort + key] = KEPT;
+      if (name === "nether") continue;
+      // Eine Festung bleibt ganz, sobald ein einziger ihrer Chunks schon da sein kann
+      const x0 = cx * 16 - FORT_REACH, z0 = cz * 16 - FORT_REACH, x1 = cx * 16 + 15 + FORT_REACH, z1 = cz * 16 + 15 + FORT_REACH;
+      for (let rx = Math.floor(x0 / FORT.wide); rx <= Math.floor(x1 / FORT.wide); rx++) {
+        for (let rz = Math.floor(z0 / FORT.wide); rz <= Math.floor(z1 / FORT.wide); rz++) {
+          const fort = fortIn(rx, rz);
+          if (fort && fort.cx >= x0 && fort.cx <= x1 && fort.cz >= z0 && fort.cz <= z1) data[`f${fort.key}`] = KEPT;
+        }
+      }
     }
   }
-  ruins.data.since = 1;
+  data.since = SINCE;
   ruins.touch();
 }
 
@@ -260,22 +343,24 @@ let busy = false;
 export const hold = { on: false };
 /** Alle anderthalb Sekunden: Wer war wo, und welche Ruine ist als Nächste dran? */
 function look() {
-  const players = everyoneIn(OVERWORLD);
-  if (!players.length || hold.on || !ruins.data.since) return;
-  const dimension = players[0].dimension, { data } = ruins;
+  const { data } = ruins;
+  if (hold.on || !(data.since >= SINCE)) return;
   let best, low = Infinity;
-  for (const { location } of players) {
-    for (const spot of spots("portal", { x0: location.x - AHEAD, z0: location.z - AHEAD, x1: location.x + AHEAD, z1: location.z + AHEAD })) {
-      if (data[spot.key]) continue;
-      const d = far(location, spot);
-      if (d < THERE) {
-        if (busy !== spot.key) mark(spot.key, KEPT);
-      } else if (d < low && !busy && (d <= NEAR || there(dimension, spot))) [best, low] = [spot, d];
+  for (const [id, [grid, sort]] of Object.entries(RUINED)) {
+    for (const { location, dimension } of everyoneIn(id)) {
+      for (const spot of spots(grid, { x0: location.x - AHEAD, z0: location.z - AHEAD, x1: location.x + AHEAD, z1: location.z + AHEAD })) {
+        const key = sort + spot.key;
+        if (data[key]) continue;
+        const d = far(location, spot);
+        if (d < THERE) {
+          if (busy !== key) mark(key, KEPT);
+        } else if (d < low && !busy && (d <= NEAR || there(dimension, spot))) [best, low] = [{ dimension, spot, key }, d];
+      }
     }
   }
   if (!best) return;
   busy = best.key;
-  clear(dimension, best).catch(error => {
+  clear(best.dimension, best.spot).catch(error => {
     // (gerade ist zu viel anderes geladen: beim nächsten Mal)
     if (error instanceof NotNow) return;
     report("Portalruine", error);
@@ -283,6 +368,6 @@ function look() {
   }).finally(() => (busy = false));
 }
 world.afterEvents.worldLoad.subscribe(() => {
-  if (!ruins.data.since) job(old(), "Altes Land merken");
+  if (!(ruins.data.since >= SINCE)) job(oldLand(), "Altes Land merken");
   every(30, look, "Portalruinen");
 });

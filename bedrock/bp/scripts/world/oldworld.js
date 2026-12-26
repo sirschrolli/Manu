@@ -16,7 +16,7 @@ import { work } from "./pace.js";
 import { kin, learn, place, recognise, whence } from "./pieces.js";
 import { placesNear } from "./places.js";
 import { Slate } from "./slate.js";
-import { around, clearRuin, findRuin, spots } from "./vanilla.js";
+import { clear, ruinGrid, spots, whereIs } from "./vanilla.js";
 
 const LINE = "ruine", MS = 2, ICE = "minecraft:ice";
 const mc = names => names.split(" ").map(name => `minecraft:${name}`);
@@ -98,7 +98,11 @@ const exists = names => mc(names).filter(id => BlockTypes.get(id));
 
 /** Was steht an dieser Stelle? (Drei mal drei Chunks müssen geladen sein.) */
 function* inspect(dimension, grid, { x, z }, rest) {
-  if (grid === "portal") return (yield* findRuin(dimension, { x, z }, rest)) ? "portal" : undefined;
+  if (grid === ruinGrid(dimension)) {
+    // (brennt ihr Tor, benutzt es jemand: Dann steht sie nicht zur Wahl)
+    const ruin = yield* whereIs(dimension, { x, z }), lit = ruin && new BlockVolume({ x: ruin.x0 - 4, y: Math.max(dimension.heightRange.min, ruin.y0 - 4), z: ruin.z0 - 4 }, { x: ruin.x1 + 4, y: ruin.y1 + 16, z: ruin.z1 + 4 });
+    return ruin && !dimension.containsBlock(lit, { includeTypes: ["minecraft:portal"] }, true) ? "portal" : undefined;
+  }
   for (const [kind, { signs, box }] of Object.entries(KINDS).filter(([, k]) => k.grid === grid)) {
     let all = true;
     // (nur dort zählen, wo es wirklich stehen kann – nebenan steht vielleicht etwas Ähnliches von uns)
@@ -126,7 +130,9 @@ function* inspect(dimension, grid, { x, z }, rest) {
 /** Sieht überall nach, wo Minecraft im Umkreis gebaut haben könnte. Das nächste zuerst. */
 export async function search(dimension, { x, z }, radius, tell = () => {}) {
   const list = [], out = [];
-  for (const grid of new Set(Object.values(KINDS).map(k => k.grid))) for (const spot of spots(grid, { x0: x - radius - 8, z0: z - radius - 8, x1: x + radius - 8, z1: z + radius - 8 })) list.push([grid, spot, Math.hypot(spot.x + 8 - x, spot.z + 8 - z)]);
+  // (im Nether stehen nur Portalruinen in einem Raster, das der Weltsamen verrät)
+  const grids = dimension.id === "minecraft:overworld" ? new Set(Object.values(KINDS).map(k => k.grid)) : [ruinGrid(dimension)].filter(Boolean);
+  for (const grid of grids) for (const spot of spots(grid, { x0: x - radius - 8, z0: z - radius - 8, x1: x + radius - 8, z1: z + radius - 8 })) list.push([grid, spot, Math.hypot(spot.x + 8 - x, spot.z + 8 - z)]);
   const near = list.filter(([, , d]) => d <= radius).sort((a, b) => a[2] - b[2]);
   for (const [i, [grid, spot]] of near.entries()) {
     tell(i / near.length);
@@ -135,7 +141,7 @@ export async function search(dimension, { x, z }, radius, tell = () => {}) {
     if (placesNear(dimension, at, 400).some(({ box: b }) => at.x >= b.x0 - 4 && at.x <= b.x1 + 4 && at.z >= b.z0 - 4 && at.z <= b.z1 + 4)) continue;
     const kind = await withLoaded(dimension, { x0: spot.x - 16, z0: spot.z - 16, x1: spot.x + 31, z1: spot.z + 31 }, () => {
       // in neuem Land entsteht nur noch die Portalruine
-      if (grid !== "portal" && isNewLand(dimension, { ...at, y: 64 })) return undefined;
+      if (grid !== ruinGrid(dimension) && isNewLand(dimension, { ...at, y: 64 })) return undefined;
       return work(inspect(dimension, grid, spot, breath(MS)), "Altes suchen");
     }, LINE);
     if (kind) out.push({ kind, ...at, spot });
@@ -548,7 +554,7 @@ function* trees(dimension, logs, rest) {
 /** Trägt ein Bauwerk nach dem Plan ab. Gibt zurück, wie viele Blöcke verschwanden. */
 export async function raze(dimension, plan, tell = () => {}) {
   const { kind, spot, area } = plan;
-  if (kind === "portal") return ruin(dimension, spot);
+  if (kind === "portal") return clear(dimension, spot, { asked: true, spare: at => filled(dimension, at), line: LINE, most: MS });
   return withLoaded(dimension, area, async () => {
     for (const one of neighbours(dimension, area).filter(e => dwells(e, KINDS[kind].folk, plan.boxes))) {
       const { x, y, z } = one.location;
@@ -621,14 +627,4 @@ function puddle(dimension, x, y, z) {
     return pool;
   };
   return flood([x, y, z], false, 500) ?? flood([x, y, z], true, 12) ?? [];
-}
-async function ruin(dimension, spot) {
-  let gone = 0;
-  await withLoaded(dimension, { x0: spot.x - 16, z0: spot.z - 16, x1: spot.x + 15, z1: spot.z + 15 }, async narrow => {
-    const found = await work(findRuin(dimension, spot), "Ruine suchen");
-    if (!found) return;
-    await narrow(around(found));
-    gone = (await work(clearRuin(dimension, found, { most: MS }), "Ruine räumen"))?.healed ?? 0;
-  }, LINE);
-  return gone;
 }

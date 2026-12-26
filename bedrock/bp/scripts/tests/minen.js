@@ -68,7 +68,9 @@ probe("Minen: nichts bleibt", async ({ ok, wait }) => {
       + `${(dirty.ms / Math.max(dirty.n, 1)).toFixed(2)} ms (längster Schritt ${dirty.most}); ${dirty.found} Blöcke, ${dirty.filled} Gangstücke geschlossen; Gegenstände ${things.join(" ") || "keine"}`);
     if (name === "Mine") ok(before.rail > 50 && dirty.found > 500, `hier war gar keine Mine: ${JSON.stringify(before)}`);
     ok(dirty.most <= 25, `${name}: ein Schritt dauerte ${dirty.most} ms`);
-    ok(!after.rail && !after.oak_fence && !after.dark_oak_fence && total(after) * 100 <= total(before), `${name}: übrig blieb ${JSON.stringify(after)}`);
+    // (Spinnweben ohne jedes Holz: die Höhle einer unserer Spinnen)
+    const webs = Object.keys(before).every(id => id === "web");
+    ok(webs || (!after.rail && !after.oak_fence && !after.dark_oak_fence && total(after) * 100 <= total(before)), `${name}: übrig blieb ${JSON.stringify(after)}`);
     hold.on = false;
     const left = await settled(d, box, wait);
     ok(!left, `${name}: ${left} Merksteine warten noch`);

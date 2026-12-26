@@ -84,4 +84,4 @@ async function offer(player, dimension, { x, z }) {
   if (place && player.isValid) tell(player, a(place === "built" ? "ours.built" : place === "none" ? "ours.none" : "ours.done"));
 }
 
-adminEntry({ order: 22, text: a("title"), icon: "textures/kaw/item/draconium_warhammer", show: player => player.dimension.id === "minecraft:overworld", run: open });
+adminEntry({ order: 22, text: a("title"), icon: "textures/kaw/item/draconium_warhammer", show: player => ["minecraft:overworld", "minecraft:nether"].includes(player.dimension.id), run: open });

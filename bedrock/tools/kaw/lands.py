@@ -4,8 +4,8 @@ In der Java-Mod sind Minecrafts eigene Bauwerke abgeschaltet (leere Biom-Merkmal
 Bedrock kennt keinen Schalter dafür. Der Erzeuger fragt aber bei fast allen nach dem NAMEN des Bioms (gemessen auf dem Server 1.26.71 mit `/locate`): Steht an der
 Stelle ein Biom mit anderem Namen, entsteht dort keins. Also bekommt jede Landschaft hier einen Zwilling „kingdomsatwar:mc_…“, der sie ganz ersetzt
 (minecraft:replace_biomes, ohne Experiment) und sonst genau gleich ist: dasselbe Klima, derselbe Boden, dieselben Merkmale, nach denen Pflanzen, Erze und
-Tiere fragen. Nachgemessen an 48 Gegenden: gleiche Höhen, gleiche Böden, gleich viele Bäume, gleiche Zeit. Es bleiben Minen, Festungen mit Endportal, Portalruinen und
-das End; Portalruinen räumt world/vanilla.js weg (nur in der Oberwelt), Minen world/mines.js (tools/kaw/mines.py).
+Tiere fragen. Nachgemessen an 48 Gegenden: gleiche Höhen, gleiche Böden, gleich viele Bäume, gleiche Zeit. Es bleiben Portalruinen, Minen und Festungen mit Endportal: Nach
+dem Biom fragt der Erzeuger bei ihnen nicht. Portalruinen räumt world/vanilla.js weg (auch im Nether), Minen world/mines.js (tools/kaw/mines.py), Festungen world/fort.js.
 
 Im Nether geht es genauso (die Ersetzung dort gibt es seit Format 1.26.0): Statt Minecrafts Festung ragt die Aschenesse aus der Lava, statt der Bastion steht die
 Hortfeste, wie in der Java-Mod. Nachgemessen auf Samen 7 an zehn Gegenden von 128 × 128 Blöcken: `/locate` findet keine Festung und keine Bastion mehr, alles andere
@@ -295,4 +295,10 @@ def run(ctx) -> None:
         ctx.write("bp", f"biomes/{PREFIX}{name}.json", {"format_version": "1.26.30", "minecraft:biome": {"description": {"identifier": full}, "components": server}})
         ctx.write("rp", f"biomes/{PREFIX}{name}.client_biome.json", {"format_version": "1.21.120", "minecraft:client_biome": {
             "description": {"identifier": full}, "components": client}})
+    # Die Gerippe in den Seelensandtälern (Netherfossilien) sind in Bedrock kein Bauwerk, `/locate` kennt sie nicht: Eine Regel des Weltgenerators verstreut sie. Hier steht eine mit
+    # demselben Namen, die nirgends gilt, und die gewinnt (gemessen: 71 Gerippe in fünf Tälern, danach keins; das Feature selbst zu ersetzen hilft nicht). Dort liegen unsere Riesengebeine.
+    ctx.write("bp", "feature_rules/soulsand_valley_fossil_surface_feature.json", {"format_version": "1.13.0", "minecraft:feature_rules": {
+        "description": {"identifier": "minecraft:soulsand_valley_fossil_surface_feature", "places_feature": "minecraft:nether_fossil_feature"},
+        "conditions": {"placement_pass": "surface_pass", "minecraft:biome_filter": [{"test": "has_biome_tag", "operator": "==", "value": "kaw_nirgends"}]},
+        "distribution": {"iterations": 0, "x": 0, "y": 0, "z": 0}}})
     ctx.report(f"{len(LANDS)} Landschaften der Oberwelt und {len(NETHER)} des Nethers ohne Standard-Bauwerke")
