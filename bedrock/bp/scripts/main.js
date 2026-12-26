@@ -7,6 +7,7 @@ import "./core/store.js";
 import "./core/kinds.js";
 import "./core/bus.js";
 import "./core/damage.js";
+import "./core/window.js";
 import "./core/stats.js";
 import "./core/effects.js";
 import "./core/components.js";

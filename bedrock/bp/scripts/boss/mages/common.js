@@ -186,7 +186,7 @@ function hover(boss) {
 export function mage(element, { spell, sign, reach = 30, strike, trap, ultimate, more = [], fury, tick, struck, immune, blinkRest = 120, ...rest }) {
   return {
     element, name: `entity.kingdomsatwar:${element}_mage.name`, title: `boss.kingdomsatwar.mage_${element}.title`, bar: `mage_${element}`, music: "magic", voice: `kingdomsatwar:entity.${element}_mage`,
-    clips: "mage_image", cause: "magic", start: "sleep", floats: true, difficulty: { Peaceful: 0.75, Easy: 0.75, Normal: 1, Hard: 1.3 }, perAlly: 0.4, xp: 400,
+    clips: "mage_image", cause: "magic", start: "sleep", floats: true, difficulty: { Peaceful: 0.75, Easy: 0.75, Normal: 1, Hard: 1.3 }, party: "awaken", perAlly: 0.4, xp: 400,
     reach: 28, tall: 12, patience: 160, phases: [0.66, 0.33], power: boss => [1.1, 1.35, 1.6][boss.phase - 1] ?? 1.6, tempo: () => 1, pause: [10, 26], chain: false,
     sky: skyOf(element), fury: { element, attacks: fury, voice: "cast" }, wake: { radius: 10, height: 5, run: pull },
     attacks: [

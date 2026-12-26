@@ -12,6 +12,7 @@ import json
 import math
 import re
 
+from . import funkeln
 from .common import MOD
 
 FORMAT = "1.26.10"
@@ -320,6 +321,8 @@ def strip(ctx, name):
     from PIL import Image
     listed = json.loads(ctx.source(f"assets/{MOD}/particles/{name}.json").read_text(encoding="utf-8"))["textures"]
     frames = [Image.open(ctx.source(f"assets/{MOD}/textures/particle/{t.split(':')[1]}.png")).convert("RGBA") for t in listed]
+    if "spark" in name:
+        frames = [funkeln.rounded(frame) or frame for frame in frames]
     w, h = frames[0].size
     sheet = Image.new("RGBA", (w * len(frames), h))
     for i, frame in enumerate(frames):

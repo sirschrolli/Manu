@@ -18,7 +18,7 @@
 //   dragon      Zuschlag auf jeden Schaden an Drachen (gear/gems.js)
 //   Rüstung, Härte, Rückstoß, Reichweite, Rundschlag, Brenndauer, Atem, Schwimmen, Magnet …   siehe core/attributes.js
 import { EntityDamageCause, world } from "@minecraft/server";
-import { armorLets, armorPoints } from "./armor.js";
+import { reinforced } from "./armor.js";
 import { afterDamage, onDamage } from "./damage.js";
 import { alive, heal } from "./combat.js";
 import { everyone } from "./everyone.js";
@@ -156,8 +156,7 @@ onDamage("Werte des Angreifers", 20, hit => {
     if (!hit.projectile || /arrow/.test(hit.projectile.typeId)) hit.amount *= 1 + s("bow");              // Bogenschießen: Pfeile, kein Dreizack, kein Wurfmesser
   } else if ((hit.melee || smash) && !hit.scripted) {
     // Der Schaden hier ist schon mit der Rüstung des Ziels gerechnet: Was dazukommt, muss auch hindurch
-    const attack = s("attack");
-    hit.amount = Math.max(0, hit.amount + (attack && attack * armorLets(armorPoints(hit.target)))) * (1 + s("melee"));
+    hit.amount = reinforced(hit.target, hit.amount, s("attack")) * (1 + s("melee"));
     swings.set(hit.attacker.id, hit.amount);
     if (Math.random() < s("crit")) hit.amount *= 2;
   } else if (MAGIC.has(hit.cause)) hit.amount *= 1 + s("magic");

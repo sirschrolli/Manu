@@ -8,6 +8,7 @@ import { count as chain, BURST } from "../story/combos.js";
 import { fallOf, helpers, hurry, isDown } from "../story/downed.js";
 import { accept, chat, decline, invite, kick, lead, leave, MAX, offersFor, openGroup, partyOf, resetGroups, together } from "../story/group.js";
 import { log, resetQuests, roll, TEMPLATES, accept as acceptQuest } from "../story/quests.js";
+import { dummy } from "./lib/hero.js";
 import { answers, probe } from "./lib/probe.js";
 
 const life = entity => entity.getComponent("minecraft:health").currentValue;
@@ -93,7 +94,8 @@ probe("Gruppe", async ({ ok, equal, player, dimension, at, wait }) => {
   [anna, bert, cora].forEach(resetQuests);
 
   // --- Kombo: acht Hiebe im Wechsel, der letzte trifft auch den daneben
-  const rinds = [0, 2].map(x => dimension.spawnEntity("minecraft:zombie", { x: at.x + 0.5 + x, y: at.y, z: at.z + 6 }));
+  // (ohne Rüstung und eigenen Kampfstil: Ein „zäher“ Zombie steckte mitten in der Kombo auf einmal ein Fünftel weg)
+  const rinds = [0, 2].map(x => dummy(dimension, "minecraft:zombie", { x: at.x + 0.5 + x, y: at.y, z: at.z + 6 }));
   await wait(16);
   for (const one of rinds) {
     one.addEffect("health_boost", 2000, { amplifier: 60, showParticles: false });

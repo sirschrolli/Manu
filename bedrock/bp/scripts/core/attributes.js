@@ -12,10 +12,11 @@
 //   night_vision         Nachtsicht      magnet  Umkreis, aus dem Liegendes heranfliegt      heal  Heilung wirkt stärker
 //   natural_heal         Anteil auf die natürliche Erholung (−0.5 = halb so viel)
 //
-// Rüstung rechnet Bedrock seit 1.26 wie Java, samt Härte (gemessen); darum lässt sich genau ausrechnen, was mehr davon ausmacht.
+// Rüstung rechnet Bedrock seit 1.26 wie Java, samt Härte (core/armor.js); darum lässt sich genau ausrechnen, was mehr davon ausmacht.
 import { EntityDamageCause as Cause, EntityHealCause, EquipmentSlot, GameMode, system, world } from "@minecraft/server";
+import { through, unarmored, wornBy } from "./armor.js";
 import { ask } from "./bus.js";
-import { alive, healFactor, hurt } from "./combat.js";
+import { alive, blow, healFactor, hurt } from "./combat.js";
 import { afterDamage, onDamage } from "./damage.js";
 import { dim } from "./dark.js";
 import { everyone } from "./everyone.js";
@@ -26,6 +27,7 @@ import { jumpSteps, setStats, stat, swingOf } from "./stats.js";
 import { every, guard, later } from "./time.js";
 import { clamp, norm, sub } from "./vec.js";
 
+export { through, unarmored };
 const isPlayer = entity => entity?.typeId === "minecraft:player";
 const plays = player => alive(player) && player.getGameMode() !== GameMode.Spectator;
 
@@ -43,22 +45,9 @@ world.afterEvents.playerLeave.subscribe(event => states.delete(event.playerId));
 const ARMORED = new Set([Cause.entityAttack, Cause.projectile, Cause.entityExplosion, Cause.blockExplosion, Cause.contact, Cause.lava, Cause.fire, Cause.magma, Cause.campfire, Cause.soulCampfire,
   Cause.thorns, Cause.lightning, Cause.anvil, Cause.fallingBlock, Cause.stalactite, Cause.ramAttack, Cause.maceSmash, Cause.fireworks]);
 
-/** Welcher Anteil von `damage` durch die Rüstung kommt. */
-export const through = (damage, armor, toughness) => 1 - Math.min(20, Math.max(armor / 5, armor - 4 * damage / (toughness + 8))) / 25;
-
-/** Wie viel es vor der Rüstung war, wenn `after` durchgekommen ist. */
-export function unarmored(after, armor, toughness) {
-  if (armor <= 0 || after <= 0) return after;
-  const free = 1 - armor / 25, k = 4 / (toughness + 8) / 25;
-  const damage = (Math.sqrt(free * free + 4 * k * after) - free) / (2 * k);
-  const points = armor - 25 * k * damage;
-  return points > 20 ? after / 0.2 : points < armor / 5 ? after / (1 - armor / 125) : damage;
-}
-
 /** Rüstung und Härte, wie sie wirklich zählen: { armor, toughness } mit allem, { worn, hard } nur vom Getragenen. Höchstens 30 und 20, wie in Java. */
 export function armorOf(player) {
-  const gear = player.getComponent("minecraft:equippable");
-  const worn = gear?.totalArmor ?? 0, hard = gear?.totalToughness ?? 0;
+  const [worn, hard] = wornBy(player);
   return { worn, hard, armor: clamp((worn + stat(player, "armor")) * (1 + stat(player, "armor_share")), 0, 30), toughness: clamp(hard + stat(player, "toughness"), 0, 20) };
 }
 
@@ -154,8 +143,7 @@ world.afterEvents.playerSwingStart.subscribe(guard("Reichweite", ({ player, swin
   // Der Hieb ging ins Leere: Steht dort, wo er hinschaut, jemand gerade außer Reichweite?
   const [found] = player.getEntitiesFromViewDirection({ maxDistance: REACH + more + 0.5 }).filter(({ entity }) => near(player, entity));
   if (!found) return;
-  const damage = ask("weapon_damage", { player, stack: heldItemStack }, 1);
-  found.entity.applyDamage(damage, { cause: Cause.entityAttack, damagingEntity: player });
+  blow(found.entity, ask("weapon_damage", { player, stack: heldItemStack }, 1), player);
 }));
 
 // ------------------------------------------------------------------------------------------------ Heilung (das Glück rechnet core/effects.js)

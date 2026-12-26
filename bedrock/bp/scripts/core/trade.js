@@ -160,7 +160,8 @@ async function deal(player, trader, options, found, left) {
     const thing = found.give ?? found.get;
     const answer = await form(player, { title: found.name ?? label(thing), fields: [{ type: "slider", label: join(t("kaw.trade.times"), " (", thing[1] > 1 ? `${thing[1]} × ` : "", price(found.give ? found.earn : found.pay), ")"), min: 1, max: most, value: 1 }], submit: t(found.give ? "kaw.trade.sell.do" : "kaw.trade.buy.do") });
     if (!answer) return;
-    times = Math.round(answer[0]);
+    // (inzwischen kann ein anderer bei ihm gehandelt haben: Mehr, als er bis zur Pause noch gibt, gibt er auch hier nicht)
+    times = Math.min(Math.round(answer[0]), shop(trader).left);
   }
   let no = refusal(player, trader, options, found, times), made;
   if (!no && found.special) {

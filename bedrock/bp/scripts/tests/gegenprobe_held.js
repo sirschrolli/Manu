@@ -37,10 +37,9 @@ function don(player, ...names) {
 probe("Gegenprobe Held: Schaden", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player();
   const meter = watch(), home = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
-  const foe = dummy(dimension, "minecraft:ravager", { ...home, x: home.x + 2.5 }), near = dummy(dimension, "minecraft:ravager", { ...home, x: home.x + 2.5, z: home.z + 1.4 });
-  // Zwei Verwüster so dicht beieinander schieben sich auseinander (nach vier Ticks steht der zweite außer Reichweite): Sie treten erst unmittelbar vor dem Hieb an
-  const line = () => (foe.teleport({ ...home, x: home.x + 2.5 }), near.teleport({ ...home, x: home.x + 2.5, z: home.z + 1 }), [foe, near].forEach(e => e.clearVelocity()));
-  const back = () => (me.teleport(home), line(), [me, foe, near].forEach(fill));
+  const foe = dummy(dimension, "minecraft:ravager", { ...home, x: home.x + 2.5 }), near = dummy(dimension, "minecraft:vindicator", { ...home, x: home.x + 2.5, z: home.z + 1.4 });
+  // (ein schmaler Nachbar: Zwei Verwüster so dicht beieinander schieben sich auseinander, und der zweite steht außer Reichweite)
+  const back = () => (me.teleport(home), foe.teleport({ ...home, x: home.x + 2.5 }), near.teleport({ ...home, x: home.x + 2.5, z: home.z + 1.4 }), [foe, near].forEach(e => e.clearVelocity()), [me, foe, near].forEach(fill));
   hold(me, new ItemStack("minecraft:iron_sword"));
   await wait(4);
   /** Lernt, stellt alle auf, tut etwas und liest, was beide abbekamen. */
@@ -48,9 +47,7 @@ probe("Gegenprobe Held: Schaden", async ({ ok, equal, player, dimension, at, wai
     teach(me, skills);
     await wait(12);
     back();
-    await wait(2);
-    for (let i = 0; i < 60 && !me.isOnGround; i++) await wait(1);                          // in der Luft gibt es keinen Schwung
-    line();
+    for (let i = 0; i < 20 && (i < 2 || !me.isOnGround); i++) await wait(1); // (Rundhieb und Schwertwind gibt es nur mit festem Stand)
     meter.clear();
     act();
     await wait(ticks);
@@ -83,7 +80,7 @@ probe("Gegenprobe Held: Schaden", async ({ ok, equal, player, dimension, at, wai
   };
   const bare = await clad({}), strong = await clad({ hero_might: 40 }), arcane = await clad({ arcane_blade: 1, hero_spirit: 40 });
   ok(bare > 3 && bare < 7, `durch eine Eisenrüstung: ${bare} von zehn`);
-  equal([round(strong - bare), round(arcane - bare)], [3.2, 2], "acht Stärke und fünf Arkane Klinge durch fünfzehn Punkte Rüstung");
+  equal([round(strong - bare), round(arcane - bare)], [7.68, 4.5], "acht Stärke und fünf Arkane Klinge durch fünfzehn Punkte Rüstung (harte Hiebe gehen weiter hindurch)");
   // Bogenschießen: Pfeile ja, Wurfmesser nein
   teach(me, { archery: 20 });
   const shoot = async id => {
@@ -346,11 +343,14 @@ probe("Gegenprobe Held: Zubehör", async ({ ok, equal, player, dimension, at, wa
     fill(me);
     await wait(1);
     meter.clear();
-    strike(me, foe, 4);
+    strike(me, calm, 4);
     await wait(2);
-    return [meter.seen.find(hit => hit.id === me.id && hit.cause === "entityAttack")?.amount, meter.of(foe)[0]];          // (nur der Hieb, nicht etwa ein Sturz davor)
+    return [meter.seen.find(hit => hit.id === me.id && hit.cause === "entityAttack")?.amount, meter.of(calm)[0]];          // (nur der Hieb, nicht etwa ein Sturz davor)
   };
+  // (eine Kuh: Der Verwüster schlägt auch von selbst zu, und der eine Punkt dafür läge noch im Fenster des nächsten Treffers)
+  const calm = dummy(dimension, "minecraft:cow", { ...home, x: home.x - 2.5 });
   const [took, gave] = await spikes("thorn_bracelet");
+  calm.remove();
   ok(gave >= 1 && Math.abs(gave - Math.max(1, took * 0.25)) < 0.02, `Dornenreif: ${gave} für ${took}`);
   // Magnet und lange Hand: was fünf und was gut zwei Blöcke entfernt liegt
   const drawn = async (away, ...names) => {

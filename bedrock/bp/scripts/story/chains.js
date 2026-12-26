@@ -245,7 +245,7 @@ function huntFor(player, victim) {
   else actionbar(player, "§e", t("quest.kingdomsatwar.progress", stepName(chain, step), mine.progress, step.amount));
 }
 
-on("enemy_killed", ({ player, entity }) => hunters(player, entity).forEach(hunter => huntFor(hunter, entity)));
+on("enemy_killed", ({ player, entity, boss }) => (boss ? [player] : hunters(player, entity)).forEach(hunter => huntFor(hunter, entity)));
 /** Der Gegner eines Kapitels ist gefallen: Wer ihn sucht und in der Nähe war, hat es geschafft. */
 function slain(id, dimension, at) {
   for (const player of everyone()) {

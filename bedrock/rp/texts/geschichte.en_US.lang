@@ -83,6 +83,7 @@ group.kingdomsatwar.refused.alone=You are not in a group. Invite someone under â
 group.kingdomsatwar.downed.fallen=%s is down! Sneak next to them within %s seconds to help them up.
 hud.kingdomsatwar.downed.give_up=Sneak for two seconds to give up
 hud.kingdomsatwar.downed.help=Sneak to help %s up (%s s)
+kaw.group.down.far=%s is down (%s s)
 kaw.group.where=(main menu of the chronicle â†’ Group)
 kaw.group.explain=Up to %s friends set out together. In a group you see each other's health and direction, don't hurt each other, share hero experience and hunts, and join in on each other's quests.
 kaw.group.hint=Tap someone to see more. Help fallen friends up by sneaking next to them.

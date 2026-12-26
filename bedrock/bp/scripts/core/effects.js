@@ -8,7 +8,7 @@
 //   clear(wesen, "petrified") / clear(wesen) eine oder alle
 //   define("meine", { … })                   ein Thema meldet eine weitere an (Felder siehe unten)
 import { InputPermissionCategory, system, world } from "@minecraft/server";
-import { armorLets, armorPoints } from "./armor.js";
+import { pared } from "./armor.js";
 import { alive } from "./combat.js";
 import { afterDamage, onDamage } from "./damage.js";
 import { epitaph } from "./epitaph.js";
@@ -313,11 +313,7 @@ onDamage("Wirkungen: Ziel", 120, hit => {
   }
   if (level(hit.target, "petrified")) hit.amount *= 0.75;
   const dents = level(hit.target, "dented_armor");
-  if (dents && (hit.melee || hit.projectile)) {
-    // je Stufe vier Punkte Rüstung weniger; der Schaden hier ist schon mit der ganzen Rüstung gerechnet
-    const points = armorPoints(hit.target);
-    hit.amount *= armorLets(Math.max(0, points - 4 * dents)) / armorLets(points);
-  }
+  if (dents && (hit.melee || hit.projectile)) hit.amount = pared(hit.target, hit.amount, armor => armor - 4 * dents);       // je Stufe vier Punkte Rüstung weniger
 });
 afterDamage("Gluthaut", hit => {
   const stage = level(hit.target, "ember_skin");

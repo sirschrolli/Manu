@@ -15,11 +15,11 @@ export const REWARD_RANGE = 160;
 /** Der Spieler hinter einem Angriff: er selbst oder der Herr eines Soldaten, Drachen, Wolfs. */
 export const owner = entity => (entity?.isValid && isPlayer(entity) ? entity : ownerOf(entity));
 
-/** Rechnet aus, wie zäh er gegen so viele ist. */
-export function rescale(boss, quiet = true) {
-  const n = Math.max(1, boss.members.size);
+/** Rechnet aus, wie zäh er gegen so viele ist (`boss.data.keep.vigor`: Seine zweite Gestalt hat weniger oder mehr Kraft). */
+export function rescale(boss, quiet = true, fighters = boss.members.size) {
+  const n = Math.max(1, fighters);
   const more = boss.def.perAlly ?? PER_ALLY;
-  const designed = (boss.def.health ?? boss.body.health) * (boss.strength?.health ?? 1) * boss.hardness() * (1 + more * (Math.min(MAX_PARTY, n) - 1));
+  const designed = (boss.def.health ?? boss.body.health) * (boss.strength?.health ?? 1) * boss.hardness() * (boss.data.keep?.vigor ?? 1) * (1 + more * (Math.min(MAX_PARTY, n) - 1));
   boss.tough = Math.max(0.05, designed / boss.health.effectiveMax);
   boss.dirty = true;
   if (quiet || n < 2) return;

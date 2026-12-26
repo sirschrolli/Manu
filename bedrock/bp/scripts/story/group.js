@@ -55,6 +55,8 @@ function save() {
   side = undefined;
   groups.touch();
 }
+/** Wer zu wem gehört, wird neu nachgesehen (für Proben: tests/lib/wieder.js ändert Kennungen im Buch). */
+export const reindex = () => void (side = undefined);
 
 /** Die Gruppe eines Spielers oder nichts. */
 export const partyOf = player => sides().get(player.id);
@@ -384,6 +386,12 @@ const WAYS = 40;
 /** Entfernungen springen nicht bei jedem Schritt. */
 const near = distance => (distance < 25 ? Math.round(distance) : distance < 100 ? Math.round(distance / 5) * 5 : Math.round(distance / 10) * 10);
 
+/** Pfeil und Entfernung zu einem anderen, vom Blick des Spielers aus. */
+export function wayTo(player, { location: to }) {
+  const { location: from } = player, yaw = Math.atan2(from.x - to.x, to.z - from.z) * 180 / Math.PI;
+  return `${icons.arrow((yaw - player.getRotation().y) / 45)}§7${near(dist(to, from))}`;
+}
+
 /** Ein Gefährte: Stufe, Name, Lebensleiste – zu dritt in zwei Zeilen, bei mehr in einer –, dahinter Pfeil und Entfernung (`way`). */
 function row(player, member, leader, small) {
   const mate = online(member.id);
@@ -393,13 +401,7 @@ function row(player, member, leader, small) {
   const bar = typeof left === "number" ? [icons.BROKEN, `§c${left} s`] : small ? [icons.HEART, `§f${Math.ceil(now)}`] : [icons.bar(now / max, 8, "red")];
   let way = [];
   if (mate.dimension.id !== player.dimension.id) way = [" §7", worldName(mate.dimension.id)];
-  else {
-    const distance = dist(mate.location, player.location);
-    if (distance > 6) {
-      const yaw = Math.atan2(player.location.x - mate.location.x, mate.location.z - player.location.z) * 180 / Math.PI;
-      way = [` ${icons.arrow((yaw - player.getRotation().y) / 45)}§7${near(distance)}`];
-    }
-  }
+  else if (dist(mate.location, player.location) > 6) way = [` ${wayTo(player, mate)}`];
   return { core: small ? [...bar, " ", ...name] : [...name, "\n", ...bar], way };
 }
 

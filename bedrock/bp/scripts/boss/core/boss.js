@@ -17,7 +17,7 @@ import { Fury } from "./fury.js";
 import { blast, burst, chatColor, COLORS, ring, shake, sound } from "./fx.js";
 import { HOMING } from "./home.js";
 import { MOTION } from "./motion.js";
-import { near, rescale } from "./party.js";
+import { near, owner as ownerOf, rescale } from "./party.js";
 import { reward } from "./reward.js";
 import { clearShots } from "./shots.js";
 import { SkyWard } from "./sky.js";
@@ -342,9 +342,9 @@ export class Boss {
     this.home = { x: home.x, y: home.y, z: home.z };
     this.setState("awakening");
     const near = this.players(this.reach * 1.4).filter(fighter);
-    for (const player of near) this.join(player, true);
     this.tough = this.hardness();
-    if (this.def.party !== "join") rescale(this);
+    // Drachen, Erzmagier und Schrolli zählen beim Erwachen, wie viele sich ihnen stellen; alle anderen wachsen mit jedem, der wirklich mitkämpft (`join`)
+    rescale(this, true, this.def.party === "awaken" ? near.length : this.members.size);
     this.health.resetToMaxValue();
     const code = chatColor(this.color);
     for (const player of this.players(110)) {
@@ -687,7 +687,7 @@ export class Boss {
     if (this.members.has(player.id) || !isPlayer(player) || !fighter(player)) return;           // (auch Drachen und Soldaten werden gefangen)
     this.members.set(player.id, player.name);
     this.dirty = true;
-    if (this.def.party === "join") rescale(this, quiet);
+    if (this.def.party !== "awaken" && this.state !== "dying") rescale(this, quiet);
   }
 
   // ------------------------------------------------------------------------------------------------------------ Tod
@@ -704,8 +704,10 @@ export class Boss {
     if (this.mode === "air" || this.mode === "ghost") this.setMode(this.still);
     this.health.setCurrentValue(1);
     hideBar(this, { fallen: true });
-    for (const player of this.players(this.reach * 1.5)) if (fighter(player)) this.join(player, true);
-    this.victors = new Set(near(this).map(player => player.id));        // Wer jetzt dabei ist, hat gewonnen – auch wenn er noch stirbt, ehe die Beute fällt
+    const victor = ownerOf(killer);
+    if (victor) this.join(victor, true);                                 // (fiel er gleich beim ersten Treffer, stünde der Sieger noch nicht auf der Liste)
+    // Wer mitgekämpft hat und jetzt noch steht, hat gewonnen – auch wenn er noch stirbt, ehe die Beute fällt (wer nur zusah, geht wie in Java leer aus)
+    this.victors = new Set(near(this).map(player => player.id));
     clearShots(this);
     this.shake(90, 0.9, 60);
     this.gesture("death");

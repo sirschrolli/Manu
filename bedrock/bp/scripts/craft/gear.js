@@ -6,7 +6,7 @@ import { BODIES } from "../data/bosses.js";
 import { XP } from "../data/craft_nature.js";
 import { WEAPONS } from "../data/magic.js";
 import { GRADES } from "../data/recipes_forge.js";
-import { armorLets, armorPoints } from "../core/armor.js";
+import { pared, reinforced } from "../core/armor.js";
 import { answer, ask, emit, on } from "../core/bus.js";
 import { alive, culprit, heal, hurt } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
@@ -54,12 +54,12 @@ export function strikeBonus(weapon, target, power = 1) {
   if (magic.dragonslayer && dragon(target)) bonus += 3 * magic.dragonslayer * force;
   if (magic.guardian_bane && boss(target)) bonus += 2.5 * magic.guardian_bane * force;
   // Schärfe gibt in der Mod 0,75 je Stufe und 0,5 dazu, Bann, Nemesis und Harpune 3 je Stufe – mal der Stärke der Waffe. Das Spiel selbst rechnet schon
-  // 1,25 und 2,5 je Stufe: Hier kommt dazu, was noch fehlt (bei Schärfe also erst auf starken Waffen etwas)
-  const sharp = book.sharpness ?? 0, more = sharp ? Math.max(0, (0.75 * sharp + 0.5) * force - 1.25 * sharp) : 0;
+  // 1,25 und 2,5 je Stufe, abgerundet auf ganze Punkte (gemessen): Hier kommt dazu, was noch fehlt (bei Schärfe also erst auf starken Waffen etwas)
+  const sharp = book.sharpness ?? 0, edge = Math.floor(1.25 * sharp), more = sharp ? Math.max(0, (0.75 * sharp + 0.5) * force - edge) : 0;
   const slayer = (book.smite && undead(target) ? book.smite : 0) + (book.bane_of_arthropods && arthropod(target) ? book.bane_of_arthropods : 0) + (book.impaling && aquatic(target) ? book.impaling : 0);
   // unter schwacher Magie geht wieder ab, was das Spiel selbst gerechnet hat
-  const lost = power < 1 ? (1 - power) * (1.25 * sharp + 2.5 * slayer) : 0;
-  return bonus - lost + power * (more + slayer * (3 * force - 2.5));
+  const bane = Math.floor(2.5 * slayer), lost = power < 1 ? (1 - power) * (edge + bane) : 0;
+  return bonus - lost + power * (more + 3 * slayer * force - bane);
 }
 
 onDamage("Waffen des Handwerks", 15, hit => {
@@ -71,9 +71,8 @@ onDamage("Waffen des Handwerks", 15, hit => {
   }
   if (!hit.melee || hit.scripted) return;                               // eine Fähigkeit ist kein Hieb mit der Klinge
   const power = powerFor(hit.attacker), bonus = strikeBonus(hit.weapon, hit.target, power), magic = active(hit.weapon, power);
-  const points = bonus || magic.armor_breaker ? armorPoints(hit.target) : 0;
-  hit.amount = Math.max(0, hit.amount + bonus * armorLets(points));       // auch der Zuschlag geht durch die Rüstung
-  if (magic.armor_breaker && points) hit.amount *= armorLets(points * (1 - 0.12 * magic.armor_breaker)) / armorLets(points);
+  hit.amount = reinforced(hit.target, hit.amount, bonus);                 // auch der Zuschlag geht durch die Rüstung
+  if (magic.armor_breaker) hit.amount = pared(hit.target, hit.amount, armor => armor * (1 - 0.12 * magic.armor_breaker));
   if (magic.thunderstrike && Math.random() < 0.08 + 0.07 * magic.thunderstrike) {
     hit.amount += 1 + 1.5 * magic.thunderstrike;
     const { target } = hit;

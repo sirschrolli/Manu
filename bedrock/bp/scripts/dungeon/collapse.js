@@ -9,7 +9,7 @@ import { every, soon } from "../core/time.js";
 import { DungeonBane } from "./generated/bane.js";
 import { onEnter, exit, forfeit, onGone } from "./passage.js";
 import { onDungeon, onVisit } from "./realm.js";
-import { allDungeons, plays } from "./record.js";
+import { allDungeons, forget, plays } from "./record.js";
 import { onFallen } from "./lairs.js";
 import { ceilingOver, dropRock } from "./rocks.js";
 import { word, hint, say } from "./words.js";
@@ -201,5 +201,7 @@ every(40, () => {
   for (const dungeon of allDungeons()) {
     if (!dungeon.collapsed && dungeon.data.doom && now >= dungeon.data.doom) close(dungeon, false);
     if (dungeon.collapsed && !dungeon.buried) bury(dungeon);
+    // Dorthin kommt nie wieder jemand: Muss auch keiner mehr von dort heimkehren, verlässt er nach einer halben Minute das Buch (sonst wüchse es mit jedem)
+    else if (dungeon.buried && !Object.keys(dungeon.data.returns).length && (dungeon.still = (dungeon.still ?? 0) + 1) > 15) forget(dungeon);
   }
 }, "Einsturz");

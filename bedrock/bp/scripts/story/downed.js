@@ -7,8 +7,9 @@
 //   answer("helping_hand", ({ player }) => true)   Segen der Kameradenhilfe (Dungeons): doppelte Zeit, dreimal so schnelles Aufhelfen
 import { GameMode, InputPermissionCategory as Input, system, world } from "@minecraft/server";
 import { answer, ask, emit } from "../core/bus.js";
-import { alive } from "../core/combat.js";
+import { alive, doom, dooms } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
+import { epitaph } from "../core/epitaph.js";
 import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
 import { gone, mark, unmark } from "../core/screen.js";
@@ -17,14 +18,16 @@ import { join, t, tell } from "../core/text.js";
 import { every, guard, later, soon } from "../core/time.js";
 import { dist } from "../core/vec.js";
 import { mountBelow } from "../core/riding.js";
-import { together } from "./group.js";
+import { together, wayTo } from "./group.js";
 import * as icons from "./icons.js";
 
 /** So lange (Ticks) liegt man, so lange dauert das Aufhelfen, so lange duckt sich, wer aufgibt. */
 export const TIME = 600, HELP = 60, GIVE_UP = 40;
 export const HELPER_RANGE = 96, REACH = 3.5;
-/** Ab hier sagt der Bildschirm einem Mitspieler, was er tun kann. */
+/** Ab hier sagt der Bildschirm einem Mitspieler, was er tun kann. Weiter weg steht da, wo der Gefallene liegt (in Java leuchtet er durch die Wände). */
 const HINT = 7;
+/** Ein Pfeil dreht sich mit jedem Schritt: Nur seinetwegen kommt höchstens jede Sekunde eine Nachricht (Ticks). */
+const WAYS = 20;
 const STEP = 2;
 const FATAL = new Set(["void", "override", "selfDestruct", "none"]);
 const FIELD = "kaw:boden", HINTS = "kaw:hilfe";
@@ -36,7 +39,7 @@ const isPlayer = entity => entity?.typeId === "minecraft:player";
 const said = (key, ...args) => t(`group.kingdomsatwar.downed.${key}`, ...args);
 const shown = (key, ...args) => t(`hud.kingdomsatwar.downed.${key}`, ...args);
 
-/** Kennung -> { player, cause, killer, blessed, time, left, help, helper, sneaking, ready, alone, beat } */
+/** Kennung -> { player, cause, killer, death: was alle lesen, wenn er stirbt (core/epitaph.js), blessed, time, left, help, helper, sneaking, ready, alone, beat } */
 const falls = new Map();
 const finishing = new Set();
 export const isDown = player => falls.has(player?.id);
@@ -81,7 +84,7 @@ onDamage("Aufhelfen", 298, hit => {
   if (!isPlayer(target) || hit.amount < hit.health || !catchable(target, hit) || !helpers(target).length) return;
   hit.cancel = true;
   const blessed = !!ask("helping_hand", { player: target }, false), time = blessed ? 2 * TIME : TIME;
-  falls.set(target.id, { player: target, cause: hit.cause, killer: hit.attacker?.id, blessed, time, left: time, help: 0, helper: undefined, sneaking: 0, ready: !target.isSneaking, alone: 0, beat: 0 });
+  falls.set(target.id, { player: target, cause: hit.cause, killer: hit.attacker?.id, death: doom(), blessed, time, left: time, help: 0, helper: undefined, sneaking: 0, ready: !target.isSneaking, alone: 0, beat: 0 });
   soon(() => fall(target), "Am Boden");
 });
 
@@ -151,11 +154,12 @@ export function finish(player, blow) {
   const killer = found.killer && world.getEntity(found.killer);
   finishing.add(player.id);
   try {
-    const hit = killer?.isValid ? player.applyDamage(1e5, { cause: found.cause, damagingEntity: killer })
-      : player.applyDamage(1e5, { cause: ["entityAttack", "projectile", "sonicBoom", "ramAttack", "maceSmash", "thorns"].includes(found.cause) ? "override" : found.cause });
+    const hit = dooms(found.death, () => (killer?.isValid ? player.applyDamage(1e5, { cause: found.cause, damagingEntity: killer })
+      : player.applyDamage(1e5, { cause: ["entityAttack", "projectile", "sonicBoom", "ramAttack", "maceSmash", "thorns"].includes(found.cause) ? "override" : found.cause })));
     // Wich er dem Hieb aus oder fing etwas anderes ihn ab, ist es trotzdem vorbei (in den Dungeons wird erst abgerechnet, dann stirbt er – einen
     // Augenblick später: dungeon/passage.js)
     if ((!hit || alive(player)) && !ask("dies_soon", { player }, false)) player.kill();
+    epitaph(player, found.death, killer);
   } catch {
     player.kill();
   } finally {
@@ -200,12 +204,13 @@ function draw(fall) {
     ...(helped ? ["§a", shown("being_helped")] : [shown("wait"), "\n§r", ...(fall.sneaking ? [icons.bar(fall.sneaking / GIVE_UP, 8, "amber")] : ["§7", shown("give_up")])])]);
 }
 
-const watching = new Set();
+/** Wer gerade einen Hinweis sieht -> { best: auf wen, at: seit wann der Pfeil so steht } */
+const watching = new Map();
 function advise() {
-  const seen = new Set();
+  const seen = new Set(), now = system.currentTick;
   for (const helper of falls.size ? everyone() : []) {
-    if (!helper.isValid || isDown(helper) || !alive(helper)) continue;
-    let best, near = HINT;
+    if (!helper.isValid || isDown(helper) || !alive(helper) || helper.getGameMode() === GameMode.Spectator || ask("waiting", { player: helper })) continue;
+    let best, near = HELPER_RANGE;
     for (const fall of falls.values()) {
       if (!fall.player.isValid || fall.player.dimension.id !== helper.dimension.id || feud(fall.player, helper)) continue;
       const far = dist(fall.player.location, helper.location);
@@ -213,17 +218,22 @@ function advise() {
     }
     if (!best) continue;
     seen.add(helper.id);
+    if (near > HINT) {
+      const last = watching.get(helper.id);
+      if (last?.best === best.player.id && now - last.at < WAYS) continue;
+      watching.set(helper.id, { best: best.player.id, at: now });
+      mark(helper, HINTS, ["§c", icons.BROKEN, "§c", t("kaw.group.down.far", best.player.name, seconds(best)), " ", wayTo(helper, best.player)]);
+      continue;
+    }
+    watching.set(helper.id, {});
     mark(helper, HINTS, best.helper === helper.id ? join("§a", shown("helping", best.player.name), "\n", icons.bar(best.help / HELP, 12, "green"))
       : join("§c", shown("help", best.player.name, seconds(best))));
   }
-  for (const id of [...watching, ...seen]) {
-    if (seen.has(id)) watching.add(id);
-    else {
-      watching.delete(id);
-      const player = everyone().find(other => other.id === id);
-      if (!player) continue;
-      unmark(player, HINTS);
-    }
+  for (const id of [...watching.keys()]) {
+    if (seen.has(id)) continue;
+    watching.delete(id);
+    const player = everyone().find(other => other.id === id);
+    if (player) unmark(player, HINTS);
   }
 }
 

@@ -69,7 +69,8 @@ function felled(killer, victim, source) {
 world.afterEvents.entityDie.subscribe(guard("Kunststücke", ({ deadEntity: victim, damageSource: source }) => {
   if (!victim.isValid || victim.typeId === "minecraft:player" || !monster(victim)) return;
   const killer = source.damagingEntity;
-  if (killer?.isValid) felled(killer, victim, source);
+  // (ging der letzte Hieb durch das Trefferfenster eines anderen, weiß nur `struck`, womit er fiel: core/combat.js)
+  if (killer?.isValid) felled(killer, victim, source.cause === EntityDamageCause.override ? struck.get(victim.id) ?? source : source);
   else if (source.cause === EntityDamageCause.fall) {
     const last = struck.get(victim.id);
     if (last?.player.isValid && system.currentTick - last.at <= 100) give(last.player, "hunt/fall");

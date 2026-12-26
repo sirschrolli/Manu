@@ -112,7 +112,7 @@ probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
   };
   const husk = dimension.spawnEntity("minecraft:husk", { x: at.x - 4, y: at.y, z: at.z });
   equal([strength(s("kingdomsatwar:bannhammer")), strength(s("minecraft:trident")), strikeBonus(spelled("minecraft:diamond_sword", "sharpness", 5), camel), strikeBonus(spelled("kingdomsatwar:bannhammer", "sharpness", 5), camel),
-    strikeBonus(spelled("minecraft:diamond_sword", "smite", 4), husk), strikeBonus(spelled("kingdomsatwar:bannhammer", "smite", 4), husk), strikeBonus(spelled("kingdomsatwar:creator_scepter", "sharpness", 1), camel) > 2], [2, 1, 0, 2.25, 2, 14, true], "Schärfe und Bann auf starken Waffen");
+    strikeBonus(spelled("minecraft:diamond_sword", "smite", 4), husk), strikeBonus(spelled("kingdomsatwar:bannhammer", "smite", 4), husk), strikeBonus(spelled("kingdomsatwar:creator_scepter", "sharpness", 1), camel) > 2], [2, 1, 0, 2.5, 2, 14, true], "Schärfe und Bann auf starken Waffen");
   husk.remove();
   await hit(inscribe(s("minecraft:iron_sword"), "isa"));
   ok(camel.getEffect("slowness"), "Isa bremst");

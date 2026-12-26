@@ -96,6 +96,7 @@ für dieses Wesen) und `room: { min, max }` – sein Raum: Er verlässt ihn nich
 | `hazards`, `fury`, `sky` | `hazards("fire")` ab Phase 2; `{ element, attacks: ["rain", "lines"] }` (`rain waves lines pull beams sectors`, dazu ab halbem Leben Zorn und Vernichtung); `skyOf("fire")` gegen Elytren |
 | `loot`, `lootAt(boss)`, `xp`, `extra(boss, player, wievielter)` | Beutetabelle (sonst `entities/<name>`), Ort, Erfahrung, weitere Stapel. Beim ersten Sieg kommt `entities/<name>.first` von selbst dazu |
 | `refuseDeath(boss, killer)`, `onFall`, `onSpawn`, `onLoad`, `onReset`, `tick`, `linger`, `goHome` | wahr: stirbt nicht (zweite Gestalt: `transform`); Einhängepunkte |
+| `party: "awaken"`, `immune: false`, `start: "sleep"` | Leben richtet sich nur danach, wie viele ihn wecken (Drachen, Erzmagier, Schrolli) – alle anderen wachsen auch mit jedem, der später einsteigt; Tränke wirken; nach dem Setzen nicht sofort wach |
 | `party: "join"`, `immune: false`, `start: "sleep"` | Leben wächst mit jedem, der einsteigt (Bosse in der offenen Welt); Tränke wirken (`immune: ["wither"]`: nur diese nicht); nach dem Setzen nicht sofort wach |
 | `scene: false` | keine Kamerafahrt beim ersten Erwachen (sonst bekommt sie, wer mindestens vier Sekunden lang erwacht: `core/unveil.js`) |
 | `clips`, `cause` | leiht sich die Gesten eines anderen Wesens (gleiche Knochennamen); Art seines Schadens (Vorgabe `entityAttack`; `magic` geht durch die Rüstung) |

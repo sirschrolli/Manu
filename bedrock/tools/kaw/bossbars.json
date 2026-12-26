@@ -1,5 +1,5 @@
 {
-  "_": "Die Bossleisten: Name (Bild der Java-Mod textures/gui/boss_bar/<name>.png) -> Farbe des Namens und Phasen (Anteile des Lebens, dort sitzen die Edelsteine). Die Reihenfolge ist die Nummer des Bogens (b07.png): neue immer hinten anfügen. „kurz“: der Name auf Deutsch und Englisch, wo der volle nicht auf das Band passt.",
+  "_": "Die Bossleisten: Name (Bild der Java-Mod textures/gui/boss_bar/<name>.png) -> Farbe des Namens und Phasen (Anteile des Lebens, dort sitzen die Edelsteine). Die Reihenfolge ist die Nummer des Bogens (b07.png): neue immer hinten anfügen. „kurz“: der Name auf Deutsch und Englisch, wo der volle nicht auf das Band passt. „funken“: was um sie schwebt (Art, Anzahl je Sekunde, Farben), wo die Java-Mod sie nicht kennt.",
   "fire": { "color": "FF6A1A", "phases": [0.6, 0.3] },
   "ice": { "color": "9FE8FF", "phases": [0.6, 0.3] },
   "lightning": { "color": "FFE45A", "phases": [0.6, 0.3] },
@@ -60,5 +60,6 @@
   "clockmaker": { "color": "8AD8FF", "phases": [0.4] },
   "necromancer": { "color": "5CFF7A", "phases": [0.4] },
   "cyclops": { "color": "F0B040", "phases": [0.4] },
-  "wild_huntsman": { "color": "A8E8FF", "phases": [0.4] }
+  "wild_huntsman": { "color": "A8E8FF", "phases": [0.4] },
+  "realm_lord": { "color": "FF9A70", "phases": [0.3], "kurz": ["Herrscher des Reichs", "Ruler of the Realm"], "funken": [["EMBER", 4, ["FFB060", "FF7030", "FFE0A0"]]] }
 }

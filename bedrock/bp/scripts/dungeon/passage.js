@@ -4,8 +4,9 @@ import { EntityDamageCause, EquipmentSlot, ItemStack, system, world } from "@min
 import { answer, emit } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
 import { hand } from "../core/coins.js";
-import { alive } from "../core/combat.js";
+import { alive, doom } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
+import { epitaph } from "../core/epitaph.js";
 import { particle, sound } from "../core/fx.js";
 import { stat } from "../core/stats.js";
 import { actionbar, t, title } from "../core/text.js";
@@ -270,7 +271,7 @@ onDamage("Tod im Dungeon", 298.5, hit => {
   if (hands.length && !cold) return;
   hit.cancel = true;
   dying.add(player.id);
-  const { attacker, cause } = hit;
+  const { attacker, cause } = hit, death = doom();
   soon(() => {
     if (!player.isValid) return void dying.delete(player.id);
     for (const fn of before) fn(player, dungeon);
@@ -284,6 +285,7 @@ onDamage("Tod im Dungeon", 298.5, hit => {
     player.applyDamage(1e6, attacker?.isValid ? { cause, damagingEntity: attacker } : { cause: cause === EntityDamageCause.none ? EntityDamageCause.override : cause });
     if (alive(player)) player.kill();
     dying.delete(player.id);
+    epitaph(player, death, attacker);
   }, "Tod im Dungeon");
 });
 // Ein Befehl („/kill“) fragt niemanden: Dann liegt sein Gepäck, wo er starb – aber er erwacht vor dem Schlund wie jeder andere

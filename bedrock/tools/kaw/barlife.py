@@ -222,7 +222,9 @@ FIELDS = {"grund": (0, 0), "mehr": (WIDE, 0), "auch": (0, HIGH), "sturm": (WIDE,
 def kinds(ctx, bars) -> dict:
     """Leiste -> ihre Teilchen (höchstens zwei Arten)."""
     known, out = styles(), {}
-    for bar in bars:
+    for bar, entry in bars.items():
+        if entry.get("funken"):
+            known[bar] = [(kind, float(rate), [int(c, 16) for c in colors]) for kind, rate, colors in entry["funken"]]
         if not known.get(bar):
             ctx.warn(f"Leiste {bar}: in Java schwebt nichts um sie")
         out[bar] = (known.get(bar) or [("GLITTER", 2.0, [0xFFFFFF])])[:2]

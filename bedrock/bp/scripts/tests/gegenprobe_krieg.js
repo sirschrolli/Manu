@@ -86,6 +86,7 @@ probe("Gegenprobe Krieg: Gefolge", async ({ ok, player, dimension, at, wait }) =
   // Er sitzt im Sattel: Wer weit zurückliegt, ist gleich wieder bei ihm
   me.teleport({ x: at.x - 14.5, y: at.y, z: at.z + 0.5 });
   const horse = dimension.spawnEntity("minecraft:horse", { x: at.x - 13.5, y: at.y, z: at.z + 0.5 });
+  horse.triggerEvent("minecraft:ageable_grow_up");                                    // (jedes fünfte kommt als Fohlen zur Welt, darauf sitzt niemand)
   await wait(10);
   if (!horse.getComponent("minecraft:rideable")) horse.triggerEvent("minecraft:ageable_grow_up");      // (manchmal kommt ein Fohlen)
   await wait(5);

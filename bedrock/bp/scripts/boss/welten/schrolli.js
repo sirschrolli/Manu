@@ -334,7 +334,7 @@ function shimmer(boss) {
 
 defineBoss("kingdomsatwar:schrolli", {
   name: "boss.kingdomsatwar.schrolli", title: "boss.kingdomsatwar.schrolli.title", bar: "schrolli", music: MUSIC[0], element: "light", color: HEX[GOLD], voice: VOICE,
-  reach: 96, tall: 90, phases: [0.7, 0.4], pause, chain: false, patience: 1200, perAlly: 0.25, xp: 1000, cap: 0.05, floats: true, cause: "entityAttack", tempo: () => 1,
+  reach: 96, tall: 90, phases: [0.7, 0.4], pause, chain: false, patience: 1200, party: "awaken", perAlly: 0.25, xp: 1000, cap: 0.05, floats: true, cause: "entityAttack", tempo: () => 1,
   power: boss => [1, 1.35, 1.6][form(boss) - 1],
   attacks: [...SKY_ARTS, ...BLADE_ARTS, ...TRUE_ARTS, ...SUN_ARTS],
   move, guard,

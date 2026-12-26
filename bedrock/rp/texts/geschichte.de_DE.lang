@@ -83,6 +83,7 @@ group.kingdomsatwar.refused.alone=Du bist in keiner Gruppe. Im Hauptmenü der Ch
 group.kingdomsatwar.downed.fallen=%s liegt am Boden! Ducke dich in den nächsten %s Sekunden neben ihm, um ihm aufzuhelfen.
 hud.kingdomsatwar.downed.give_up=Zwei Sekunden ducken: aufgeben
 hud.kingdomsatwar.downed.help=Ducke dich, um %s aufzuhelfen (%s s)
+kaw.group.down.far=%s liegt am Boden (%s s)
 kaw.group.where=(Hauptmenü der Chronik → Gruppe)
 kaw.group.explain=Bis zu %s Freunde ziehen gemeinsam los. In einer Gruppe seht ihr Leben und Richtung der anderen, verletzt einander nicht, teilt Heldenerfahrung und Jagden und macht bei Aufträgen gemeinsam mit.
 kaw.group.hint=Tippe jemanden an, um mehr zu sehen. Wer am Boden liegt, dem helft ihr auf, indem ihr euch neben ihm duckt.

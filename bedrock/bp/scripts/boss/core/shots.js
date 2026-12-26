@@ -5,7 +5,7 @@
 //   aim(boss, target, from, 10)                          Richtung mit Vorhalt (Ticks)
 import { world } from "@minecraft/server";
 import { LOOKS } from "../../data/looks.js";
-import { alive } from "../../core/combat.js";
+import { alive, hurt } from "../../core/combat.js";
 import { every, guard, report } from "../../core/time.js";
 import { dist } from "../../core/vec.js";
 import { AFFLICT, isPlayer, middle } from "./foes.js";
@@ -193,7 +193,7 @@ function back(shot) {
   flying.delete(shot.id);
   if (shot.entity.isValid) shot.entity.remove();
   shot.kind.burst?.(shot, shot.at);
-  boss.entity.applyDamage(shot.damage * 3, { cause: "magic", damagingEntity: player.isValid ? player : undefined });
+  hurt(boss.entity, shot.damage * 3, player, "magic");
   return true;
 }
 // Ein gut gezielter Schlag wirft magische Geschosse zurück

@@ -18,6 +18,7 @@ import "./army/glance.js";
 import "./camp/camp.js";
 import "./realm/flag.js";
 import "./realm/warriors.js";
+import "./realm/lordfight.js";
 import "./realm/castle.js";
 import "./realm/envoy.js";
 import "./realm/land.js";

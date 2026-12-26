@@ -3,8 +3,10 @@
 // (raids.js), halten Wache auf den Grenztürmen (towers.js) und folgen als Waffenhilfe einem Verbündeten. Zahlen wie in WarriorRole und RealmWarriorEntity.
 //
 // Was einer tut, steht am Wesen (Eigenschaft „kaw:warrior“): { r: Reich, v: Gesicht, c: Burg (Kennung des Bauwerks), p: Posten [x, y, z], y: Blickrichtung,
-//   raid, goal: [x, y, z], tower: [x, y, z], hunt: { home, prey, until }, lord: Waffenhilfe für diesen Spieler, until }
+//   raid, goal: [x, y, z], tower: [x, y, z], hunt: { home, prey, until }, lord: Waffenhilfe für diesen Spieler, until, m und mt: wer gegen den Herrscher
+//   kämpft und seit wann (lordfight.js) }
 import { system, world } from "@minecraft/server";
+import { MAX_PARTY, PER_ALLY } from "../../boss/core/party.js";
 import { look, pose } from "../../core/body.js";
 import { emit } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
@@ -85,7 +87,12 @@ export function keep(f) {
   f.side = sideFor(f.w);
   write(f.entity, KEY, f.w);
 }
-const stats = f => ({ health: f.role.health * healthFactor(f.realm), armor: f.role.armor, tough: f.role.tough, stand: f.role.stand, attack: f.role.attack + (f.role.ranged ? 0 : ATTACK[f.role.main] ?? 0) });
+/** Die Härte des Spiels gilt auch für sie (Java: rules/Hardness): doppelt so viel Leben, der Herrscher als Boss ein Viertel mehr. (Fünfzig Prozent mehr Schaden
+ *  bekommen sie in mobs/hardness.js, er seine fünfzehn in lordfight.js.) */
+const HARD = 2, HARD_LORD = 1.25;
+/** Der Herrscher hält mit jedem weiteren Mitstreiter mehr aus. */
+const crowd = f => 1 + PER_ALLY * (Math.min(MAX_PARTY, Math.max(1, f.w.m?.length ?? 1)) - 1);
+const stats = f => ({ health: f.role.health * (f.role.id === "lord" ? HARD_LORD : HARD) * healthFactor(f.realm) * crowd(f), armor: f.role.armor, tough: f.role.tough, stand: f.role.stand, attack: f.role.attack + (f.role.ranged ? 0 : ATTACK[f.role.main] ?? 0) });
 function dress(f) {
   const { entity, realm, role, w } = f, face = Math.min(w.v ?? 0, 2);
   entity.setProperty("kingdomsatwar:livery", liveryOf(realm) * 3 + face);

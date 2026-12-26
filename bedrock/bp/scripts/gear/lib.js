@@ -2,7 +2,7 @@
 // wie sieht und klingt es. Die Zahlen und Namen der Klänge und Teilchen stehen wie im Java-Quelltext.
 import { EquipmentSlot, GameMode, system, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
-import { alive, hurt } from "../core/combat.js";
+import { alive, blow, hurt } from "../core/combat.js";
 import { apply, define, might } from "../core/effects.js";
 import { particle, sound } from "../core/fx.js";
 import { struck } from "../core/ray.js";
@@ -174,7 +174,7 @@ export const strike = (entity, amount, player, cause = "entityAttack") => hurt(e
 export function pierce(entity, amount, player, shot) {
   if (!alive(entity)) return false;
   try {
-    if (shot?.isValid) return entity.applyDamage(amount, { damagingEntity: player, damagingProjectile: shot });
+    if (shot?.isValid) return blow(entity, amount, player, "projectile", shot);
   } catch {
     // schon fort: Dann zählt es als Hieb
   }

@@ -13,6 +13,8 @@ from collections.abc import Mapping
 from functools import cached_property, lru_cache
 from pathlib import Path
 
+from . import funkeln
+
 BEDROCK = Path(__file__).resolve().parents[2]
 #: Wo die Java-Mod liegt (gewöhnlich im selben Repository; KAW_JAVA zeigt auf ein anderes, wenn hier nur der Ordner bedrock ausgecheckt ist)
 ROOT = Path(os.environ.get("KAW_JAVA") or BEDROCK.parent)
@@ -302,7 +304,11 @@ class Context:
         self._make_room(target)
         if not target.exists():
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source, target)
+            stars = funkeln.opened(source) if bedrock.startswith("item/fish/") or bedrock.removeprefix("item/") in funkeln.SPARKLING else None
+            if stars:
+                stars.save(target, optimize=True)
+            else:
+                shutil.copyfile(source, target)
         return path
 
     def item_texture(self, key: str, path: str) -> str:
@@ -422,7 +428,8 @@ class Context:
             names = sorted(f.name for f in (BEDROCK / "bp/scripts/tests").glob("*.js") if not wanted or f.stem in wanted)
             # Lange Proben (tests/lang/, mehrere Minuten) laufen nur, wenn man sie nennt
             names += sorted(f"lang/{f.name}" for f in (BEDROCK / "bp/scripts/tests/lang").glob("*.js") if f.stem in wanted)
-            text = main.read_text(encoding="utf-8") + "".join(f'import "./tests/{n}";\n' for n in names)
+            # (wieder.js zuerst: Kommt ein Probenspieler zurück, muss er alles bei sich haben, ehe ihn sonst jemand begrüßt)
+            text = 'import "./tests/lib/wieder.js";\n' + main.read_text(encoding="utf-8") + "".join(f'import "./tests/{n}";\n' for n in names)
             main.unlink()
             main.write_text(text, encoding="utf-8")
         self.borrow_used_texts()

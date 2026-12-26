@@ -487,7 +487,7 @@ const revive = art("revive", 13, 150, {
 /** Die Sicherung ist geladen: rote Augen, eigene Leiste – sie fasst nur 60 % seiner Kraft. */
 function upgrade(boss) {
   const keep = (boss.data.keep ??= {});
-  if (!keep.v2) boss.tough *= 0.6;
+  if (!keep.v2) boss.tough *= keep.vigor = 0.6;
   keep.v2 = keep.crashed = 1;
   dress(boss);
   boss.dirty = true;

@@ -32,6 +32,8 @@ const back = run => ({ text: t("kaw.town.back"), icon: `${UI}arrow_left_white`, 
 const percent = f => `${Math.floor(f * 100)} %`;
 /** Kurze Rückmeldung über der Leiste. */
 const notice = (player, good, text) => actionbar(player, good ? "§a" : "§c", text);
+/** Ein Fenster kann lange offen stehen: Wer inzwischen abgesetzt wurde oder wessen Siedlung es nicht mehr gibt, ändert darin nichts mehr. */
+const still = (player, town, lord = false) => !!townById(town.id) && (lord ? town.owner === player.id : rules(town, player.id)) || void tell(player, "§c", t("reign.kingdomsatwar.refused.not_ruler"));
 
 // ------------------------------------------------------------------------------------------------ Übersicht
 export async function openTown(player, town, note) {
@@ -270,8 +272,9 @@ async function openSite(player, town, site) {
     title: siteName(site),
     body: lines(...body),
     entries: [
-      mine && i > 0 && { text: G("prefer"), icon: `${UI}up_arrow`, run: () => (prefer(town, site), again(G("notice.preferred", nameOf(site)))) },
+      mine && i > 0 && { text: G("prefer"), icon: `${UI}up_arrow`, run: () => still(player, town) && (prefer(town, site), again(G("notice.preferred", nameOf(site)))) },
       mine && site.kind === "build" && { text: G(site.fast ? "mode.fast" : "mode.slow"), info: G("mode.switch"), icon: `${UI}icon_timer`, run: () => {
+        if (!still(player, town)) return undefined;
         site.fast = !site.fast;
         save();
         notice(player, true, G(site.fast ? "notice.fast" : "notice.slow", nameOf(site)));
@@ -279,6 +282,7 @@ async function openSite(player, town, site) {
       } },
       mine && { text: site.kind === "build" ? G("cancel") : G(`cancel.${site.kind}`), info: site.kind === "build" ? t(begun(site) ? "kaw.town.cancel.half" : "kaw.town.cancel.full") : undefined, icon: `${UI}cancel`, run: async () => {
         if (!(await confirm(player, { title: siteName(site), body: site.kind === "build" ? lines(G("cancel.refund"), G("cancel.clears")) : G("cancel.demolish.hint"), yes: t("kaw.town.yes"), no: t("kaw.town.no") }))) return openSite(player, town, site);
+        if (!still(player, town)) return undefined;
         const result = cancelSite(player, town, site);
         return again(result && G(`notice.${result}`, nameOf(site)));
       } },
@@ -378,6 +382,7 @@ function openPerson(player, town, me) {
     entries: [
       mine && { text: G("dismiss", me.name), icon: `${UI}trash_default`, run: async () => {
         if (!(await confirm(player, { title: G("dismiss", me.name), body: t("kaw.town.dismiss.sure", me.name), yes: t("kaw.town.yes"), no: t("kaw.town.no") }))) return openPerson(player, town, me);
+        if (!still(player, town)) return undefined;
         if (town.people.includes(me)) dismiss(town, me);
         notice(player, true, G("notice.dismissed", me.name));
         return openPeople(player, town);
@@ -422,6 +427,7 @@ function openReign(player, town) {
     body: lines(...body),
     entries: [
       { text: G("reign.collect"), info: price(rule.treasury), icon: "textures/kaw/item/gold_coin", run: () => {
+        if (!still(player, town)) return undefined;
         const { ok, text } = collect(player, town);
         notice(player, ok, text);
         return openReign(player, town);
@@ -447,6 +453,7 @@ function openTaxes(player, town) {
         info: t("kaw.town.tax", head ? price(head) : t("kaw.town.tax.free"), mood > 0 ? `+${mood}` : mood < 0 ? `−${-mood}` : "±0"),
         icon: tax === rule.tax ? `${UI}confirm` : "textures/kaw/item/bronze_coin",
         run: () => {
+          if (!still(player, town)) return undefined;
           const { ok, text } = setTax(town, tax, player);
           notice(player, ok, text);
           return openReign(player, town);
@@ -467,6 +474,7 @@ function openDecrees(player, town) {
         info: id === "none" ? undefined : join("§2", DECREE_LINES(id, "pro"), "\n§4", DECREE_LINES(id, "con")),
         icon: id === rule.decree ? `${UI}confirm` : `${UI}book_edit_default`,
         run: () => {
+          if (!still(player, town)) return undefined;
           const { ok, text } = setDecree(town, id, player);
           notice(player, ok, text);
           return openReign(player, town);
@@ -492,7 +500,9 @@ function openCouncil(player, town, near) {
     body: lines(...body),
     entries: [
       ...guests.map(guest => ({ text: join(G("council.appoint"), ": ", guest.name), icon: `${UI}FriendsDiversity`, run: () => {
+        if (!still(player, town, true)) return undefined;
         if (town.rulers.length >= MAX_RULERS) return notice(player, false, G("council.full"));
+        if (!guest.isValid || town.rulers.some(r => r.id === guest.id)) return openCouncil(player, town, near);
         town.rulers.push({ id: guest.id, name: guest.name });
         save();
         emit("town_founded", { player: guest, town: town.id });
@@ -502,6 +512,7 @@ function openCouncil(player, town, near) {
       } })),
       ...(lord ? town.rulers.map(r => ({ text: G("council.depose", r.name), icon: `${UI}cancel`, run: async () => {
         if (!(await confirm(player, { title: G("tab.council"), body: G("council.depose", r.name), yes: t("kaw.town.yes"), no: t("kaw.town.no") }))) return openCouncil(player, town, near);
+        if (!still(player, town, true)) return undefined;
         town.rulers = town.rulers.filter(x => x.id !== r.id);
         save();
         const other = everyone().find(p => p.id === r.id);
@@ -536,6 +547,7 @@ function openCrown(player, town) {
     body: lines(...body),
     entries: [
       town.owner === player.id && { text: join(G("crown.address"), " ", t(town.queen ? "kaw.town.queen" : "kaw.town.king")), info: G("mode.switch"), icon: "textures/kaw/item/gemstone_crown", run: () => {
+        if (!still(player, town, true)) return undefined;
         town.queen = !town.queen;
         save();
         return openCrown(player, town);
@@ -551,6 +563,7 @@ async function openSettings(player, town) {
     body: lines(state === "open" ? G("settlers.open", chance) : G(`settlers.${state}`), G("settlers.hint"), "", t("kaw.town.founded.at", Math.max(0, Math.floor((now() - town.founded) / DAY.length))), ""),
     entries: [
       { text: G("settlers.title"), info: t(town.life.settlers ? "kaw.town.settlers.on" : "kaw.town.settlers.off"), icon: `${UI}FriendsDiversity`, run: () => {
+        if (!still(player, town)) return undefined;
         town.life.settlers = !town.life.settlers;
         save();
         notice(player, true, G(town.life.settlers ? "notice.settlers_on" : "notice.settlers_off"));
@@ -559,7 +572,7 @@ async function openSettings(player, town) {
       lord && { text: G("rename"), icon: `${UI}book_edit_default`, run: async () => {
         const values = await form(player, { title: G("rename"), fields: [{ type: "text", label: G("name_hint"), value: town.name }], submit: t("kaw.town.ok") });
         const name = String(values?.[0] ?? "").replace(/[§\n]/g, "").trim();
-        if (name && name.length <= 32) {
+        if (name && name.length <= 32 && still(player, town, true)) {
           town.name = name;
           save();
           notice(player, true, G("notice.renamed", name));

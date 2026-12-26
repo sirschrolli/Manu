@@ -217,9 +217,9 @@ BUTTONS = {
 #s#ss#ss#ss#ss##
 ################
 #gggggggggggggg#
-#ggg##gggggggGg#
-#ggg#G##ggggGGG#
-#ggg#GGG##gggGg#
+#ggg##ggggggGGg#
+#ggg#G##ggggGGg#
+#ggg#GGG##ggggg#
 #ggg#GGGGG#gggg#
 #ggg#GGG##ggggg#
 #ggg#G##ggggggg#

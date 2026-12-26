@@ -1,22 +1,37 @@
-// Wie viel Rüstung ein Wesen am Leib trägt. Das Spiel sagt es den Scripts nicht, darum steht hier, was die Teile wert sind.
-import { GEAR } from "../data/gear.js";
+// Wie viel von einem Treffer durch eine Rüstung kommt. Bedrock rechnet seit 1.26 wie Java, samt Härte (gemessen auf 1.26.71): Harte Treffer gehen weiter
+// hindurch als sanfte. Der Schaden in `onDamage` ist schon mit der getragenen Rüstung gerechnet – was dazukommt, muss auch hindurch (`reinforced`).
+//
+// Nur Spieler verraten den Scripts, was sie tragen; bei allen anderen Wesen gilt hier: keine Rüstung.
 
-const SLOTS = ["Head", "Chest", "Legs", "Feet"];
-/** Rüstungen von Minecraft: Helm, Brustpanzer, Beinschutz, Stiefel. */
-const VANILLA = { leather: [1, 3, 2, 1], golden: [2, 5, 3, 1], copper: [2, 4, 3, 1], chainmail: [2, 5, 4, 1], iron: [2, 6, 5, 2], turtle: [2], diamond: [3, 8, 6, 3], netherite: [3, 8, 6, 3] };
-
-/** Rüstungspunkte eines Gegenstands. */
-export function armorOf(id, slot = 0) {
-  if (id.startsWith("kingdomsatwar:")) return GEAR[id.slice(14)]?.armor ?? 0;
-  return VANILLA[id.slice(10).split("_")[0]]?.[slot] ?? 0;
+/** Getragene Rüstung und Härte: [Rüstung, Härte] */
+export function wornBy(entity) {
+  const gear = entity.getComponent("minecraft:equippable");
+  return [gear?.totalArmor ?? 0, gear?.totalToughness ?? 0];
 }
 
-/** Alle Rüstungspunkte (jeder hält 4 % ab, höchstens 80 %). */
-export function armorPoints(entity) {
-  const worn = entity.getComponent("minecraft:equippable");
-  if (!worn) return 0;
-  return SLOTS.reduce((sum, slot, i) => sum + armorOf(worn.getEquipment(slot)?.typeId ?? "minecraft:", i), 0);
+/** Welcher Anteil von `damage` durch die Rüstung kommt. */
+export const through = (damage, armor, toughness) => 1 - Math.min(20, Math.max(armor / 5, armor - 4 * damage / (toughness + 8))) / 25;
+
+/** Wie viel es vor der Rüstung war, wenn `after` durchgekommen ist. */
+export function unarmored(after, armor, toughness) {
+  if (armor <= 0 || after <= 0) return after;
+  const free = 1 - armor / 25, k = 4 / (toughness + 8) / 25;
+  const damage = (Math.sqrt(free * free + 4 * k * after) - free) / (2 * k);
+  const points = armor - 25 * k * damage;
+  return points > 20 ? after / 0.2 : points < armor / 5 ? after / (1 - armor / 125) : damage;
 }
 
-/** Welcher Anteil eines Hiebs durch die Rüstung kommt. Der Schaden in `onDamage` ist schon damit gerechnet. */
-export const armorLets = points => 1 - Math.min(0.8, points * 0.04);
+/** Der Treffer mit einem Zuschlag (oder Abzug) `more`, der wie er selbst durch die Rüstung des Ziels muss. */
+export function reinforced(target, amount, more) {
+  if (!more) return amount;
+  const [armor, hard] = wornBy(target), full = Math.max(0, unarmored(amount, armor, hard) + more);
+  return full * through(full, armor, hard);
+}
+
+/** Derselbe Treffer, wenn von der getragenen Rüstung nur noch `left(Rüstung)` zählt. */
+export function pared(target, amount, left) {
+  const [armor, hard] = wornBy(target);
+  if (armor <= 0) return amount;
+  const full = unarmored(amount, armor, hard);
+  return full * through(full, Math.max(0, left(armor)), hard);
+}

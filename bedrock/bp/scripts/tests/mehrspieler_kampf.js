@@ -1,0 +1,272 @@
+// Zu mehreren gegen denselben Gegner: Jeder Hieb zählt (das Spiel nähme nach jedem Treffer zehn Ticks lang keinen weiteren an), auch Zauber und Pfeile gehen
+// durch das Fenster des anderen. Bosse wachsen mit jedem, der dazukommt, jeder Mitstreiter bekommt seine eigene Beute, wer nur zusieht, keine. Auch der
+// Herrscher eines Reichs ist ein gemeinsamer Kampf.
+import { ItemStack, system, world } from "@minecraft/server";
+import { ask, on } from "../core/bus.js";
+import { hurt } from "../core/combat.js";
+import { summonBoss } from "../boss/core/index.js";
+import { count } from "../core/coins.js";
+import { marked } from "../core/screen.js";
+import { watchTexts } from "../core/text.js";
+import { fullLife, setShare, share } from "../war/fighter.js";
+import { realmOf } from "../war/realm/realms.js";
+import { muster } from "../war/realm/warriors.js";
+import { finish, isDown } from "../story/downed.js";
+import { resetGroups } from "../story/group.js";
+import { stage, steel } from "./lib/boss.js";
+import { bars } from "./lib/leiste.js";
+import { probe } from "./lib/probe.js";
+
+const life = entity => entity.getComponent("minecraft:health").currentValue, bag = player => player.getComponent("minecraft:inventory").container;
+const send = (name, action, ...args) => system.sendScriptEvent("kawprobe:do", JSON.stringify({ name, action, args }));
+const say = text => console.warn(`[KAW] ${text}`);
+const heard = [];
+for (const name of ["enemy_killed", "boss_defeated", "fight_music"]) on(name, data => heard.push({ name, ...data, who: data.player?.name, players: data.players?.map(p => p.name) }));
+
+probe("Mehrspieler: Hiebe", async ({ ok, equal, player, dimension, at, wait }) => {
+  resetGroups();
+  const names = ["Anna", "Bert", "Cora", "Dora"], all = [];
+  for (const [i, name] of names.entries()) {
+    const { me } = await player({ name, at: { x: at.x + 0.5 + (i % 2 ? 2 : -2), y: at.y, z: at.z + 2.5 + (i > 1 ? 1.2 : 0) } });
+    bag(me).setItem(0, new ItemStack("minecraft:iron_sword"));
+    me.selectedSlotIndex = 0;
+    all.push(me);
+  }
+  const [anna, bert] = all, spot = { x: at.x + 0.5, y: at.y, z: at.z + 2.5 }, landed = [];
+  const victim = dimension.spawnEntity("minecraft:cow", spot);
+  for (const [effect, amplifier] of [["health_boost", 100], ["slowness", 200]]) victim.addEffect(effect, 20000, { amplifier, showParticles: false });
+  world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage, damageSource: { damagingEntity: by, cause } }) => void (hurtEntity.id === victim.id && landed.push([by?.name, damage, cause])));
+  const put = async () => {
+    victim.teleport(spot);
+    victim.getComponent("minecraft:health").resetToMaxValue();
+    all.forEach((me, i) => me.teleport({ x: spot.x + (i % 2 ? 2 : -2), y: at.y, z: spot.z + (i > 1 ? 1.2 : 0) }, { facingLocation: spot }));
+    await wait(30);
+    landed.length = 0;
+  };
+  await wait(10);
+  // Jeder schlägt zehnmal zu, versetzt um drei Ticks
+  const sums = [];
+  for (const n of [1, 2, 4]) {
+    await put();
+    for (let i = 0; i < 120; i++) {
+      for (let k = 0; k < n; k++) if ((i + k * 3) % 12 === 0) send(names[k], "attack", victim.id);
+      if (i % 12 === 11) victim.teleport(spot);
+      await wait(1);
+    }
+    await wait(5);
+    equal(landed.length, 10 * n, `Zu ${n}: so viele von ${10 * n} Hieben zählten`);
+    sums.push(landed.reduce((sum, [, damage]) => sum + damage, 0));
+  }
+  say(`Schaden zu eins, zwei, vier: ${sums.map(n => n.toFixed(1)).join(", ")}`);
+  ok(sums[1] > sums[0] * 1.8 && sums[2] > sums[0] * 3.6, `Zusammen richten sie so viel mehr aus: ${sums.map(n => n.toFixed(0))}`);
+  // Wer selbst zu schnell schlägt, gewinnt nichts
+  await put();
+  for (let i = 0; i < 4; i++) {
+    send("Anna", "attack", victim.id);
+    await wait(4);
+  }
+  await wait(4);
+  equal(landed.length, 2, "Vier Hiebe im Abstand von vier Ticks: Nur zwei zählen, jeder hat sein eigenes Fenster");
+  // Ein Zauber im Fenster des anderen – und einer im eigenen
+  await put();
+  send("Anna", "attack", victim.id);
+  await wait(3);
+  hurt(victim, 8, bert, "magic");
+  hurt(victim, 8, bert, "magic");
+  await wait(3);
+  equal(landed.map(([name]) => name), ["Anna", "Bert"], "Sein Zauber geht durch ihr Fenster, der zweite gleich danach nicht mehr");
+  // Brennt das Ziel, verschlucken die Flammen keinen Hieb
+  await put();
+  victim.setOnFire(20, false);
+  for (let i = 0; i < 6; i++) {
+    send("Anna", "attack", victim.id);
+    await wait(12);
+    victim.teleport(spot);
+  }
+  equal(landed.filter(([name]) => name === "Anna").length, 6, "Sechs Hiebe auf ein brennendes Ziel");
+  victim.remove();
+  // Sieg mit einem Hieb, der hindurchging: Er wird genannt, und womit er schlug, stimmt
+  const prey = dimension.spawnEntity("minecraft:cow", spot);
+  await wait(20);
+  heard.length = 0;
+  hurt(prey, 1, anna);
+  await wait(2);
+  hurt(prey, 500, bert);
+  await wait(5);
+  equal(heard.filter(e => e.name === "enemy_killed").map(e => [e.who, e.cause]), [["Bert", "entityAttack"]], "Wer gewann und womit");
+}, { seconds: 90 });
+
+probe("Mehrspieler: Boss", async ({ ok, equal, player, dimension, wait }) => {
+  resetGroups();
+  const place = await stage(dimension, { x: 700, size: 24 }), { at } = place, all = [];
+  for (const [i, name] of ["Anna", "Bert", "Cora", "Dora"].entries()) {
+    const { me } = await player({ name, at: { x: at.x + 5, y: at.y, z: at.z - 3 + i * 2 } });
+    steel(me).heal();
+    all.push(me);
+  }
+  const [anna, bert, cora, dora] = all;
+  // Dora ist beim Erwachen noch weit weg, Cora und Bert auch
+  for (const me of [bert, cora, dora]) me.teleport({ x: at.x + 23, y: at.y, z: at.z + 23 });
+  const ID = "kingdomsatwar:crypt_king", boss = summonBoss(ID, dimension, at, { home: at });
+  if (!ok(boss, "Der Boss erscheint nicht")) return;
+  const hold = () => {
+    boss.idle = 1e6;
+    boss.fury?.hold(1e6);
+  };
+  for (let i = 0; i < 80 && !boss.fighting; i++) await wait(5);
+  hold();
+  equal(boss.members.size, 0, "Wer nur in der Nähe steht, kämpft noch nicht mit");
+  hurt(boss.entity, 1, anna);
+  await wait(3);
+  equal(boss.members.size, 1, "Wer ihn trifft, schon");
+  // Der Kampf läuft schon, da kommt Bert dazu, dann Cora: Er wird zäher, der Anteil bleibt
+  boss.health.setCurrentValue(boss.health.effectiveMax * 0.7);
+  await wait(4);
+  const steps = [[boss.tough, boss.share]];
+  for (const me of [bert, cora]) {
+    me.teleport({ x: at.x + 6, y: at.y, z: at.z });
+    await wait(12);
+    hold();
+    const before = boss.share;
+    hurt(boss.entity, 1, me);
+    await wait(3);
+    steps.push([boss.tough, boss.share]);
+    ok(Math.abs(before - boss.share) < 0.03, `Sein Anteil springt nicht (${before.toFixed(2)} -> ${boss.share.toFixed(2)})`);
+  }
+  equal(steps.map(([tough]) => Math.round(tough / steps[0][0] * 100)), [100, 135, 170], "Mit jedem weiteren ein gutes Drittel zäher");
+  equal(boss.members.size, 3, "Mitstreiter");
+  await wait(40);
+  const shows = me => (bars(me) ?? []).length > 0;
+  equal([anna, bert, cora].map(shows), [true, true, true], "Auch wer später dazukam, sieht die Leiste des Bosses");
+  equal([...new Set(heard.filter(e => e.name === "fight_music" && e.theme).map(e => e.who))].filter(name => name !== "Dora").sort(), ["Anna", "Bert", "Cora"], "… und hört seine Musik");
+  // Er fällt: Anna trifft zuletzt, Dora sieht nur zu
+  dora.teleport({ x: at.x + 8, y: at.y, z: at.z + 4 });
+  for (const me of all) for (let i = 0; i < bag(me).size; i++) bag(me).setItem(i, undefined);
+  hold();
+  await wait(12);
+  heard.length = 0;
+  for (let i = 0; i < 40 && boss.valid && boss.state !== "dying"; i++) {
+    boss.health.setCurrentValue(1);
+    hurt(boss.entity, 1e5, anna);
+    await wait(12);
+  }
+  for (let i = 0; i < 60 && boss.valid; i++) await wait(5);
+  await wait(10);
+  const won = heard.find(e => e.name === "boss_defeated");
+  equal(won?.players?.sort(), ["Anna", "Bert", "Cora"], "Der Sieg zählt für die drei, die mitgekämpft haben");
+  equal(heard.filter(e => e.name === "enemy_killed").map(e => e.who).sort(), ["Anna", "Bert", "Cora"], "… für jeden genau einmal");
+  const filled = me => Array.from({ length: bag(me).size }, (_, i) => bag(me).getItem(i)).filter(Boolean).length;
+  ok(filled(bert) > 0 && filled(cora) > 0, `Beute im Inventar: Bert ${filled(bert)}, Cora ${filled(cora)} Stapel`);
+  equal(Array.from({ length: bag(dora).size }, (_, i) => bag(dora).getItem(i)).filter(Boolean).map(item => `${item.amount} ${item.typeId}`), [], "Wer nur zusah, bekommt nichts");
+  place.clean();
+}, { seconds: 150 });
+
+probe("Mehrspieler: Herrscher", async ({ ok, equal, player, dimension, at, wait }) => {
+  resetGroups();
+  const all = [];
+  for (const [i, name] of ["Anna", "Bert", "Cora"].entries()) {
+    const { me } = await player({ name, at: { x: at.x + 6.5, y: at.y, z: at.z - 3 + i * 3 } });
+    steel(me).heal();
+    for (let k = 0; k < bag(me).size; k++) bag(me).setItem(k, undefined);
+    all.push(me);
+  }
+  const [anna, bert, cora] = all, realm = realmOf("eisenmark");
+  const f = muster(dimension, "lord", realm, { x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
+  if (!ok(f, "Der Herrscher erscheint nicht")) return;
+  await wait(10);
+  setShare(f, 0.8);
+  const steps = [];
+  for (const me of all) {
+    hurt(f.entity, 1, me);
+    await wait(12);
+    steps.push([fullLife(f), share(f)]);
+  }
+  equal(steps.map(([full]) => Math.round(full / steps[0][0] * 100)), [100, 135, 170], "Der Herrscher hält mit jedem mehr aus");
+  ok(steps.every(([, part]) => part > 0.74 && part < 0.82), `Sein Anteil bleibt: ${steps.map(([, part]) => part.toFixed(2))}`);
+  await wait(25);
+  ok(f.gauge?.name === "realm_lord", "Über ihm steht seine Leiste");
+  heard.length = 0;
+  const told = [];
+  watchTexts((who, kind, text) => JSON.stringify(text).includes("realm.kingdomsatwar.lord_fallen") && told.push(who.name));
+  for (let i = 0; i < 40 && f.entity.isValid && !f.dead; i++) {
+    hurt(f.entity, 500, anna);
+    await wait(11);
+  }
+  await wait(5);
+  watchTexts(undefined);
+  const swords = [...dimension.getEntities({ type: "minecraft:item", location: at, maxDistance: 24 }).map(e => e.getComponent("minecraft:item").itemStack), ...all.flatMap(me => Array.from({ length: bag(me).size }, (_, i) => bag(me).getItem(i)))]
+    .filter(stack => stack?.typeId === "kingdomsatwar:steel_sword");
+  equal([told.sort(), swords.length], [["Anna", "Bert", "Cora"], 1], "Alle lesen, dass er gefallen ist, und sein Schwert bleibt liegen (genau eines)");
+  equal(heard.filter(e => e.name === "enemy_killed" && e.id === "kingdomsatwar:realm_lord").map(e => e.who).sort(), ["Anna", "Bert", "Cora"], "Sein Fall zählt für alle drei, für jeden einmal");
+  const coins = all.map(me => count(me, "kingdomsatwar:bronze_coin"));
+  ok(coins[1] >= 12 && coins[2] >= 12, `Bert und Cora haben eigene Beute (Bronze ${coins})`);
+}, { seconds: 60 });
+
+probe("Mehrspieler: Gefallene finden", async ({ ok, equal, player, at, wait }) => {
+  resetGroups();
+  const { me: anna } = await player({ name: "Anna", at: { x: at.x - 12.5, y: at.y, z: at.z + 0.5 } }), { me: bert } = await player({ name: "Bert", at: { x: at.x + 12.5, y: at.y, z: at.z + 0.5 } });
+  await wait(20);
+  hurt(anna, 1000, undefined, "magic");
+  await wait(12);
+  const hint = () => JSON.stringify(marked(bert, "kaw:hilfe") ?? "");
+  ok(isDown(anna) && hint().includes("kaw.group.down.far") && hint().includes("Anna") && /§725/.test(hint()), `Weit weg: Name, Zeit, Pfeil und Entfernung – auch ohne Gruppe (${hint()})`);
+  bert.teleport({ x: at.x - 10, y: at.y, z: at.z + 0.5 });
+  await wait(12);
+  ok(hint().includes("downed.help") && !hint().includes("down.far"), `Ganz nah: was er tun soll (${hint()})`);
+  send("Bert", "sneak", true);
+  await wait(80);
+  send("Bert", "sneak", false);
+  await wait(10);
+  equal([isDown(anna), hint()], [false, '""'], "Aufgeholfen: Der Hinweis ist fort");
+}, { seconds: 40 });
+
+probe("Mehrspieler: Todesmeldungen", async ({ ok, equal, player, dimension, at, wait }) => {
+  resetGroups();
+  const said = [], spot = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
+  const { me: anna } = await player({ name: "Anna", at: spot });
+  const { me: bert } = await player({ name: "Bert", at: { ...spot, x: spot.x + 2 } });
+  watchTexts((who, kind, text) => kind === "chat" && JSON.stringify(text).includes("death.attack.kingdomsatwar") && said.push(`${who.name}: ${/kingdomsatwar\.(\w+)/.exec(JSON.stringify(text))[1]}`));
+  const news = () => said.splice(0).sort(), all = death => [`Anna: ${death}`, `Bert: ${death}`], dead = [];
+  const grave = world.afterEvents.entityDie.subscribe(({ deadEntity }) => deadEntity.isValid && deadEntity.typeId === "minecraft:player" && dead.push(deadEntity.name)), buried = () => dead.splice(0).join();
+  const again = async (me, name) => {
+    if (life(me) <= 0) send(name, "respawn");
+    for (let i = 0; i < 100 && life(me) <= 0; i++) await wait(1);
+    me.teleport(spot);
+    await wait(30);
+  };
+  try {
+    // Ein Freund steht daneben: Sie liegt erst am Boden, und die Falle nennt erst der Tod
+    await wait(30);
+    hurt(anna, 1000, undefined, "contact", { death: "rolling_boulder" });
+    await wait(6);
+    equal([ask("downed", { player: anna }), buried(), news()], [true, "", []], "Am Boden: Noch meldet niemand ihren Tod");
+    finish(anna);
+    await wait(6);
+    equal([buried(), news()], ["Anna", all("rolling_boulder")], "Niemand half: Alle lesen, woran sie starb");
+    await again(anna, "Anna");
+    // Allein stirbt man gleich
+    bert.teleport({ ...spot, x: spot.x + 160 });
+    await wait(20);
+    hurt(anna, 1000, undefined, "contact", { death: "quicksand" });
+    await wait(6);
+    equal([buried(), news()], ["Anna", all("quicksand")], "Allein: sofort, für alle");
+    await again(anna, "Anna");
+    // Durch das Fenster eines anderen: Der Treffer auf ein Monster meldet nichts, der auf einen Spieler mit Täter schon
+    const foe = dimension.spawnEntity("minecraft:ravager", { ...spot, z: spot.z + 3 });
+    foe.addEffect("slowness", 2000, { amplifier: 20, showParticles: false });
+    await wait(2);
+    hurt(foe, 1, bert);
+    const before = life(foe);
+    hurt(foe, 5, anna, undefined, { death: "divine" });
+    ok(before - life(foe) > 3, `Annas Treffer geht durch Berts Fenster (${(before - life(foe)).toFixed(1)} von 5)`);
+    equal(news(), [], "… und ein Monster bekommt keinen Nachruf");
+    hurt(anna, 1000, foe, "blockExplosion", { death: "siege_stone" });
+    await wait(6);
+    equal([buried(), news()], ["Anna", all("siege_stone")], "Ein Geschoss mit Schützen: Auch der Täter steht dabei");
+    foe.remove();
+    await again(anna, "Anna");
+  } finally {
+    world.afterEvents.entityDie.unsubscribe(grave);
+    watchTexts(undefined);
+  }
+}, { seconds: 90 });

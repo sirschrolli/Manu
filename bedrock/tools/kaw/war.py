@@ -203,6 +203,25 @@ def tabard(image: Image.Image, sign: str) -> Image.Image:
     return image
 
 
+#: Dieselbe Raute auf dem Umhang der Herrscher und Gesandten kleiner Reiche (links, oben auf dem Bogen)
+CAPE, CAPE_SIGN = (78, 5), ["..##..", ".####.", "######", "=####=", ".=##=.", "..==.."]
+
+
+def cape(image: Image.Image) -> Image.Image:
+    """Malt ein Kreuz auf dem Umhang um; die Wappentiere der großen Reiche bleiben, wie sie sind."""
+    if image.width < 128:
+        return image
+    far = lambda a, b: sum(abs(i - j) for i, j in zip(a[:3], b[:3]))
+    at = lambda x, y: image.getpixel((CAPE[0] + x, CAPE[1] + y))
+    field, bar = at(0, 0), at(2, 2)
+    if not bar[3] or far(field, bar) < 120 or any(far(at(*p), bar) > 60 for p in ((2, 0), (3, 5), (0, 2), (5, 3))) or any(far(at(*p), bar) < 100 for p in ((0, 0), (5, 0), (0, 5), (5, 5))):
+        return image
+    for y, row in enumerate(CAPE_SIGN):
+        for x, mark in enumerate(row):
+            image.putpixel((CAPE[0] + x, CAPE[1] + y), {".": field, "#": bar, "=": (*(int(c * 0.78) for c in bar[:3]), 255)}[mark])
+    return image
+
+
 def tabards(ctx) -> None:
     for name, faces in (("swordsman", 4), ("knight", 2), ("shieldbearer", 3)):
         for face in range(faces):
@@ -319,7 +338,7 @@ def realm_looks(ctx) -> None:
                         break
                 key = f"c{n}_{wanted}"
                 if key not in paths:
-                    paths[key] = save(ctx, f"textures/kaw/entity/realm/{coat}/{role}_{wanted}", tabard(Image.open(source).convert("RGBA"), "lozenge"))
+                    paths[key] = save(ctx, f"textures/kaw/entity/realm/{coat}/{role}_{wanted}", cape(tabard(Image.open(source).convert("RGBA"), "lozenge")))
                 order.append(key)
         client = json.loads(file.read_text(encoding="utf-8"))
         d = client["minecraft:client_entity"]["description"]
@@ -377,9 +396,23 @@ def table_cloth(ctx) -> None:
     save(ctx, "textures/kaw/block/recruitment_table_banner", image)
 
 
+def plain_shield(image: Image.Image) -> Image.Image:
+    """Der gemalte Schild auf der Vorderseite eines Grenzsteins, der noch niemandem gehört: die Krone des Heers statt des goldenen Kreuzes."""
+    gold = {(x, y) for x in range(5, 11) for y in range(7, 14) if image.getpixel((x, y))[0] > 170 and image.getpixel((x, y))[2] < 140}
+    light, dark = image.getpixel((7, 9)), image.getpixel((8, 11))
+    for x, y in gold:
+        image.putpixel((x, y), image.getpixel((5 if x < 8 else 10, 10)))
+    for y, row in enumerate(["#.##.#", "######", "======"], 9):
+        for x, mark in enumerate(row, 5):
+            if mark != ".":
+                image.putpixel((x, y), light if mark == "#" else dark)
+    return image
+
+
 def border_stones(ctx) -> None:
     """Auf beide breiten Seiten eines Grenzsteins kommt ein Schild mit dem Wappen des Landes davor (Java: BorderStoneRenderer). Welches, sagen die Zustände
     kaw:front und kaw:back (dazu …_more für die Nummern ab 16); sichtbar ist immer nur der eine Schild (die Reihenfolge: STONE_ARMS in data/war.js)."""
+    save(ctx, "textures/kaw/block/border_stone_front", plain_shield(Image.open(ctx.source("assets/kingdomsatwar/textures/block/border_stone_front.png")).convert("RGBA")))
     data = json.loads((ctx.rp / "models/blocks/border_stone.geo.json").read_text(encoding="utf-8"))
     block = json.loads((ctx.bp / "blocks/border_stone.json").read_text(encoding="utf-8"))
     bones, parts, visible = data["minecraft:geometry"][0]["bones"], block["minecraft:block"]["components"], {}

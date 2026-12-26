@@ -91,6 +91,7 @@ every(2, () => {
  * Ein Buch der ganzen Welt, das im Speicher liegt und von selbst gesichert wird: `const towns = book("kaw:towns", () => ({}))`, dann
  * `towns.data` lesen und ändern und `towns.touch()` rufen (oder `towns.now()`: sofort).
  */
+const books = [];
 export function book(key, create) {
   const entry = {
     key,
@@ -117,6 +118,7 @@ export function book(key, create) {
       flush(this);
     },
   };
+  books.push(entry);
   return entry;
 }
 
@@ -155,6 +157,9 @@ export function playerBook(key, create) {
   playerBooks.push(entry);
   return entry;
 }
+
+/** Alle Bücher, der Welt und der Spieler (für Proben: tests/lib/wieder.js, tests/lang/dauer_daten.js). */
+export const shelves = { books, playerBooks };
 
 world.beforeEvents.playerLeave.subscribe(guard("Speichern beim Gehen", event => playerBooks.forEach(entry => entry.save(event.player.id))));
 world.afterEvents.playerLeave.subscribe(event => playerBooks.forEach(entry => entry.forget(event.playerId)));

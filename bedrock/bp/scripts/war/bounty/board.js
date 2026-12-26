@@ -38,7 +38,7 @@ export function openPoster(player, stack) {
   const wanted = wantedOn(stack);
   if (!wanted) return list(player, { title: W("title"), body: t("item.kingdomsatwar.wanted_poster.blank"), entries: [] });
   const over = player.dimension.id === OVER, [stamp, color] = wanted.state >= BROKEN ? STAMP[wanted.state] : [];
-  const state = join(wanted.state === CLOSED ? "§a" : "§c", W(`state.${STATE[wanted.state] ?? "unknown"}`)), camp = over && wanted.state < BROKEN && W("camp", wayTo(player.location, wanted));
+  const state = join(wanted.state === CLOSED ? "§a" : "§c", W(`state.${STATE[wanted.state] ?? "unknown"}`)), camp = over && wanted.state >= WAITING && wanted.state < BROKEN && W("camp", wayTo(player.location, wanted));
   if (drawn(player)) {
     // gezeichnet hängt er da wie in Java: sein Bild, der Name, das Kopfgeld – und quer darüber der Stempel
     return list(player, {

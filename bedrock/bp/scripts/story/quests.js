@@ -183,7 +183,8 @@ export function hunted(player, victim) {
 /** Wer an einer Jagd teilhat: der Jäger und seine Gefährten in der Nähe. */
 export const hunters = (player, victim) => [player, ...everyone().filter(other => other.id !== player.id && other.dimension.id === player.dimension.id
   && ask("friends", { player, other }) && Math.hypot(other.location.x - victim.location.x, other.location.y - victim.location.y, other.location.z - victim.location.z) <= 64)];
-on("enemy_killed", ({ player, entity }) => hunters(player, entity).forEach(hunter => hunted(hunter, entity)));
+// (der Sieg über einen Boss wird für jeden Mitstreiter einzeln gemeldet: Er zählt für jeden einmal, nicht für seine Freunde noch einmal)
+on("enemy_killed", ({ player, entity, boss }) => (boss ? [player] : hunters(player, entity)).forEach(hunter => hunted(hunter, entity)));
 
 answer("meter", ({ player, id }) => (id === "quests" ? log(player).done : undefined));
 

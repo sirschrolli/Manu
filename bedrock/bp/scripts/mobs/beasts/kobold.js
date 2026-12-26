@@ -4,6 +4,7 @@
 import { BlockTypes, BlockVolume, EntityDamageCause, ItemStack, system, world } from "@minecraft/server";
 import { play, pose } from "../../core/body.js";
 import { afterDamage, onDamage } from "../../core/damage.js";
+import { dooms } from "../../core/combat.js";
 import { epitaph } from "../../core/epitaph.js";
 import { kind } from "../../core/kinds.js";
 import { face, go, mind, bodyOf, nudge, stroll } from "../../core/mind.js";
@@ -77,7 +78,7 @@ onDamage("Kobold: zwickt", 290, hit => void (pinching && (hit.amount = 1)));
 export function pinch(mob, player) {
   pinching = true;
   try {
-    const done = deal(mob, player, 1, { cause: EntityDamageCause.override });
+    const done = dooms("kobold_pinch", () => deal(mob, player, 1, { cause: EntityDamageCause.override }));
     epitaph(player, "kobold_pinch", mob);
     return done;
   } finally {

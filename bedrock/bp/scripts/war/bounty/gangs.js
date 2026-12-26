@@ -22,7 +22,7 @@ import { allTowns, giveReputation } from "../links.js";
 
 export const WAITING = 0, CAMPED = 1, BROKEN = 2, CLOSED = 3, CAPTURED = 4;
 export const POSTER = "kingdomsatwar:wanted_poster", RING = "kingdomsatwar:captain_ring", OVER = "minecraft:overworld";
-const OFFERS = 3, REGION = 1024, NEAREST = 350, FARTHEST = 1100, FACES = 3, FORGET = 56, KEY = "kaw:wanted";
+const OFFERS = 3, REGION = 1024, NEAREST = 350, FARTHEST = 1100, FACES = 3, FORGET = 56, MOST = 100, KEY = "kaw:wanted";
 const FIRST = "Ulf Jorg Hagen Bertram Konrad Lutz Wido Arno Gero Kunz Heinz Ebbo Rutger Volker Gunther Ortwin Diether Wolfram Siegbert Hartmut".split(" ");
 /** Wo eine Bande lagert: offenes Land, kein Dschungel, kein Sumpf, kein Gipfel. */
 const LAND = ["plains", "forest", "birch_forest", "taiga", "savanna", "sunflower_plains", "flower_forest", "meadow", "desert", "ice_plains", "cold_taiga", "cherry_grove", "extreme_hills"];
@@ -88,6 +88,10 @@ function found(gang) {
   const own = store.data, id = own.next++, day = today();
   for (const old of gangs()) if (old.s === CLOSED && old.day < day - FORGET) delete own.gangs[old.id];
   for (const key in own.taken) if (Number(key.split(":")[2]) < Math.floor(day / 7) - 8) delete own.taken[key];
+  // Java behält jede, deren Kopfgeld niemand holte. Hier gehen, sobald es zu viele werden, die ältesten – zuerst die, deren Lager nie jemand fand (auf einem Realm wüchse das Buch sonst
+  // ohne Ende). Wer dann noch ihren Steckbrief hat, liest: „Von dieser Bande weiß niemand“
+  const idle = gangs().filter(old => old.day < day - FORGET).sort((a, b) => (a.s !== WAITING) - (b.s !== WAITING) || a.day - b.day);
+  for (const old of idle.slice(0, Math.max(0, gangs().length - MOST + 1))) delete own.gangs[old.id];
   own.gangs[id] = { id, loot: 0, day, s: WAITING, ...gang };
   save();
   return own.gangs[id];

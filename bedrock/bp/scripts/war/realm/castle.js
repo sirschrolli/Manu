@@ -121,7 +121,8 @@ deaths.push((f, by) => {
   save();
   // Sein Schwert bleibt liegen, abgenutzt vom Kampf; bei den kleineren Reichen nur manchmal, denn es gibt viele von ihnen
   if (by && chance(f.realm.great ? 1 : 0.25)) {
-    const whole = new ItemStack("kingdomsatwar:steel_sword").getComponent("minecraft:durability").maxDurability;
+    // (das Schwert selbst festhalten: Ohne es gibt es auch seinen Bestandteil nicht mehr, und die Frage nach der Haltbarkeit wirft)
+    const sword = new ItemStack("kingdomsatwar:steel_sword"), whole = sword.getComponent("minecraft:durability").maxDurability;
     f.entity.dimension.spawnItem(unpack({ id: "kingdomsatwar:steel_sword", damage: whole - 1 - randInt(0, randInt(0, whole - 4)), magic: [["sharpness", 2], ["unbreaking", 2]] }), f.entity.location);
   }
   for (const player of everyone()) {

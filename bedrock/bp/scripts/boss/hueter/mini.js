@@ -58,7 +58,7 @@ export const blow = ({ clip = "swing", hit = 5, ticks = 14, damage, push = [0.5,
 export function mini(name, { speed: [calm, wild], melee, attacks, voice = `kingdomsatwar:entity.${name}`, wakes = {}, rages = {}, aura, snore, weapon, immune: hates = [], death, onReset, ...more }) {
   const fist = melee && blow(melee), every = melee?.every ?? 20;
   return defineBoss(`kingdomsatwar:${name}`, {
-    start: "sleep", voice, xp: 120, perAlly: 0, chain: false, immune: false,
+    start: "sleep", voice, xp: 120, chain: false, immune: false,
     wake: { radius: 11, height: 8 }, reach: 32, tall: 24, patience: 400,
     phases: [0.4], pause: [40, 62], turnRate: 12, power: () => 1, tempo: () => 1,
     /** Blöcke je Tick wie ein Wesen in Java, das mit 1,1-fachem Tempo angreift; Langsamkeit bremst ihn. */
