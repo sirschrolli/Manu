@@ -33,6 +33,8 @@ ICONS, CORNER, PITCH, FIRST_ICON = (9, 8), (5, 5), 26, 5
 CHART = 4
 #: Knöpfe unter einem Brief, rechts neben „Zurück“: Größe, Zahl
 FOOT, FEET = (134, 22), 2
+#: Rahmen für das Bild eines Briefs
+PICTURE = 66
 
 
 def grid_spot(i: int) -> tuple:
@@ -113,6 +115,11 @@ def art(ctx) -> None:
     for i, color in enumerate(((20, 14, 10), (150, 108, 48), (92, 62, 26), (46, 32, 18))):
         pen.rectangle((i, i, chart.width - 1 - i, chart.height - 1 - i), outline=color)
     save(ctx, "landkarte", chart, HOME)
+    hung = Image.new("RGB", (PICTURE * FLAT, PICTURE * FLAT), (30, 23, 46))
+    pen = ImageDraw.Draw(hung)
+    for i, color in enumerate(((10, 8, 16), (224, 176, 74), (150, 104, 36), (14, 11, 22))):
+        pen.rectangle((i, i, hung.width - 1 - i, hung.height - 1 - i), outline=color)
+    save(ctx, "bildrahmen", hung, HOME)
     # Formulare zum Ausfüllen (Namen, Regler) malt weiter Minecraft, aber auf unserem Grund: gerahmt wird es in neun Teilen, denn seine Größe wechselt
     base, pen = golden(160, 120)
     pen.rectangle((6, 6, 160 * FLAT - 7, 120 * FLAT - 7), fill=(22, 17, 35))
@@ -275,6 +282,22 @@ def menu_screen(stars: list) -> dict:
         x, y = grid_spot(i)
         icons.append({f"fach{i}@kaw_gitter.rasterfach": {"collection_index": FIRST_ICON + i, "offset": [x, y], "$t": [PITCH - 2, PITCH - 2], "$weg": [SIDE[0] - x, SIDE[1] - 20 - y]}})
     act = {"tun@kaw_gitter.druckknopf": {"collection_index": FIRST_ICON - 1, "offset": [247, 218], "size": [145, 18], "$knopf": f"{HOME}/knopf_breit", "$knopf_an": f"{HOME}/knopf_breit_an"}}
+
+    def letter(framed=False) -> dict:
+        """Ein Brief; `framed`: rechts oben hängt ein Bild im Rahmen (es liegt auf dem Knopf nach denen unten), der Text lässt ihm Platz."""
+        extra = [{"bild": {"type": "collection_panel", "size": [PICTURE, PICTURE], **corner, "offset": [WINDOW[0] - PICTURE - 13, 33], "layer": 3, "collection_name": "form_buttons", "controls": [
+            {"rahmen": {"type": "panel", "size": ["100%", "100%"], "collection_index": 1 + FEET, "controls": [
+                {"grund@kaw_gitter.bild": {"size": ["100%", "100%"], "texture": f"{HOME}/bildrahmen", "layer": 1}},
+                {"ding@kaw_gitter.knopfbild": {"size": [48, 48], "layer": 2, "anchor_from": "center", "anchor_to": "center"}}]}}]}}] if framed else []
+        return {"type": "panel", "size": list(WINDOW), "controls": [
+            {"grund@kaw_gitter.bild": {"size": ["100%", "100%"], "texture": f"{HOME}/brief", "layer": 0}},
+            title, {"schliessen@kaw_gitter.schliessen": {"layer": 4}}, {"ruhe@kaw_gitter.ruhe": {"layer": 1}},
+            {"rolle@common.scrolling_panel": {**SCROLL, **corner, "size": [386 - (PICTURE + 12 if framed else 0), BAR - 31], "offset": [7, 26], "layer": 2, "$scrolling_content": "kaw_gitter.langtext"}},
+            *extra,
+            {"leiste@kaw_menue.leiste": {"layer": 3}},
+            {"knoepfe": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", FOOT[1]], "layer": 3, "collection_name": "form_buttons", "anchor_from": "top_right", "anchor_to": "top_right",
+                         "offset": [-6, BAR], "controls": [{f"knopf{i}@kaw_menue.fussknopf": {"collection_index": 1 + i}} for i in range(FEET)]}}]}
+
     return {
         "namespace": "kaw_menue",
         "seite": {"type": "panel", "size": list(WINDOW), "controls": [
@@ -285,13 +308,7 @@ def menu_screen(stars: list) -> dict:
             {"namen": {"type": "panel", "size": ["100%", "100%"], "layer": 2, "controls": names}},
             {"kacheln": {**panel, "layer": 3, "controls": [*cells, {"stand@kaw_gitter.zeile": {"collection_index": FIRST_TILE + COLUMNS * ROWS, "offset": [247, 29], "size": [145, 22]}},
                                                           {"fuss@kaw_gitter.zeile": {"collection_index": FIRST_TILE + COLUMNS * ROWS + 1, "offset": [247, 217], "size": [145, 24]}}]}}]},
-        "brief": {"type": "panel", "size": list(WINDOW), "controls": [
-            {"grund@kaw_gitter.bild": {"size": ["100%", "100%"], "texture": f"{HOME}/brief", "layer": 0}},
-            title, {"schliessen@kaw_gitter.schliessen": {"layer": 4}}, {"ruhe@kaw_gitter.ruhe": {"layer": 1}},
-            {"rolle@common.scrolling_panel": {**SCROLL, "anchor_from": "top_left", "anchor_to": "top_left", "size": [386, BAR - 31], "offset": [7, 26], "layer": 2, "$scrolling_content": "kaw_gitter.langtext"}},
-            {"leiste@kaw_menue.leiste": {"layer": 3}},
-            {"knoepfe": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", FOOT[1]], "layer": 3, "collection_name": "form_buttons", "anchor_from": "top_right", "anchor_to": "top_right",
-                         "offset": [-6, BAR], "controls": [{f"knopf{i}@kaw_menue.fussknopf": {"collection_index": 1 + i}} for i in range(FEET)]}}]},
+        "brief": letter(), "bildbrief": letter(True),
         "leiste": bar(),
         "fussknopf": {"type": "panel", "size": [FOOT[0] + 4, FOOT[1]], "bindings": filled, "controls": [
             {"taste@kaw_gitter.taste": {"size": list(FOOT), "anchor_from": "right_middle", "anchor_to": "right_middle", "default_control": "default", "controls": [
@@ -354,7 +371,7 @@ def joined(ours: dict, theirs: dict) -> dict:
 def pages(ways: list) -> dict:
     """Kennzeichen (ohne Größe) -> Baustein der Seite"""
     out = {f"§m§{i}": f"kaw_baum.seite_{name}" for i, name in enumerate(ways)}
-    out.update({"§g§0": "kaw_zubehoer.seite", "§h§0": "kaw_menue.seite", "§h§1": "kaw_menue.seite_erst", "§n§0": "kaw_gitter.liste", "§n§1": "kaw_gitter.lesen", "§n§2": "kaw_menue.brief", "§n§3": "kaw_menue.raster", "§n§4": "kaw_menue.karten", "§n§5": "kaw_menue.landkarte", "§n§6": "kaw_menue.kompass", "§q§0": "kaw_menue.rad7", "§q§1": "kaw_menue.rad8", "§q§2": "kaw_menue.heldenblatt", "§q§3": "kaw_menue.himmel"})
+    out.update({"§g§0": "kaw_zubehoer.seite", "§h§0": "kaw_menue.seite", "§h§1": "kaw_menue.seite_erst", "§n§0": "kaw_gitter.liste", "§n§1": "kaw_gitter.lesen", "§n§2": "kaw_menue.brief", "§n§3": "kaw_menue.raster", "§n§4": "kaw_menue.karten", "§n§5": "kaw_menue.landkarte", "§n§6": "kaw_menue.kompass", "§n§7": "kaw_menue.bildbrief", "§q§0": "kaw_menue.rad7", "§q§1": "kaw_menue.rad8", "§q§2": "kaw_menue.heldenblatt", "§q§3": "kaw_menue.himmel"})
     return joined({**out, **{mark.replace("§n", "§p"): f"kaw_papier.{page.split('.')[1]}" for mark, page in out.items() if mark.startswith("§n")}}, spell_ui.PAGES)
 
 
@@ -447,11 +464,11 @@ def build(ctx) -> str:
             big["namespace"] = f"{name}{tail}"
             ctx.write("rp", f"ui/{name}{tail}.json", big)
     ctx.report(f"{len(pages(ways))} gezeichnete Seiten in {len(SIZES)} Größen")
-    marks = {"tree": "§m", "worn": "§g§0", "hub": "§h§0", "hub_first": "§h§1", "list": "§n§0", "read": "§n§1", "note": "§n§2", "icons": "§n§3", "cards": "§n§4", "chart": "§n§5", "compass": "§n§6", "wheel": "§q§0", "wheel_wide": "§q§1", "sheet": "§q§2", "sky": "§q§3", "size": "§s§0"}
+    marks = {"tree": "§m", "worn": "§g§0", "hub": "§h§0", "hub_first": "§h§1", "list": "§n§0", "read": "§n§1", "note": "§n§2", "icons": "§n§3", "cards": "§n§4", "chart": "§n§5", "compass": "§n§6", "picture": "§n§7", "wheel": "§q§0", "wheel_wide": "§q§1", "sheet": "§q§2", "sky": "§q§3", "size": "§s§0"}
     marks = joined(marks, spell_ui.MARKS)
     if len(set(marks.values())) < len(marks):
         raise ValueError(f"Fenster: Kennzeichen doppelt vergeben in {marks}")
-    fixed = {"note": FEET, "cards": cards_ui.MOST, **{key: count for key, (count, _) in zip(("wheel", "wheel_wide"), wheel_ui.WHEELS.values())}, "sheet": sheet_ui.TILES, "compass": compass_ui.STONES + compass_ui.FEET, "sky": len(stars)}
+    fixed = {"note": FEET, "picture": FEET, "cards": cards_ui.MOST, **{key: count for key, (count, _) in zip(("wheel", "wheel_wide"), wheel_ui.WHEELS.values())}, "sheet": sheet_ui.TILES, "compass": compass_ui.STONES + compass_ui.FEET, "sky": len(stars)}
     return ("// Kennzeichen und Plätze der gezeichneten Fenster (rp/ui/kaw_fenster.json) – erzeugt von tools/kaw/window_ui.py, nicht von Hand ändern.\n"
             f'export const VEIL = "{VEIL}", SIZE = {json.dumps({name: sign for name, (_, sign, _) in SIZES.items()}, ensure_ascii=False)};\n'
             f'export const PAGES = {json.dumps(marks, ensure_ascii=False)};\n'

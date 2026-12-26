@@ -365,6 +365,8 @@ def check_languages(rp):
             found = code in augen.KEYS and not augen.FINE.match(key) and augen.KEYS[code].search(re.sub("§.", "", text))
             if found:
                 problems.append(f"{code}: Text {key} nennt eine Taste („{found[0]}“): {text[:90]}")
+            if odd := jsonui.foreign(text.replace("\\n", "")):
+                problems.append(f"{code}: Text {key} kippt ganz in die dünne Ersatzschrift wegen „{odd}“ (core/text.js, LETTERS): {text[:90]}")
             if "\\n" in text and not key.startswith(("tip.", "item.")):          # nur Namen von Gegenständen brechen dort um
                 problems.append(f"{code}: Text {key} zeigt im Spiel „\\n“ statt eines Umbruchs: {text[:90]}")
 

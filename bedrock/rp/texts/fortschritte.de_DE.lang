@@ -1,4 +1,5 @@
 kaw.progress.title=Fortschritte
+kaw.progress.tile=Fortschritte
 kaw.progress.body=Such dir ein Ziel aus. Was du beim Spielen nebenbei schaffst, zählt immer mit.
 kaw.progress.count=%s von %s erreicht
 kaw.progress.of=%s von %s

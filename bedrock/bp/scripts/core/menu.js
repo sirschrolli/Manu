@@ -185,13 +185,13 @@ function withHome(player, title, entries) {
  * `wheel`: bis zu acht Dinge im Kreis, `focus` leuchtet, `closed` hat eine silberne Fassung, was kein `run` hat, ist nur Auskunft; `middle`: was in der Mitte steht (wheel_ui.py).
  * `sheet`: bis zu acht Kacheln neben der Figur des Spielers, `middle` steht unter ihr (sheet_ui.py). `chart`: eine Karte aus Bildzeichen (17 mal 11), sie bekommt
  * ihren eigenen Platz neben den Knöpfen; in Mojangs Listen steht sie über dem Text. `page`: ein Fenster, das es nur einmal gibt – "compass" (compass_ui.py) oder
- * "sky" (sky_ui.py). `turns`: Das Fenster hat selbst mehrere Seiten (siehe turnsOf).
+ * "sky" (sky_ui.py); `middle` darf dort eine Reihe von Texten sein. `picture`: Ist das Fenster ein Brief, hängt dieses Bild groß daneben. `turns`: Das Fenster hat selbst mehrere Seiten (siehe turnsOf).
  */
-export async function list(player, { title, body, entries, icons, rows, cards, wheel, sheet, page, middle, chart, turns: own }) {
+export async function list(player, { title, body, entries, icons, rows, cards, wheel, sheet, page, middle, chart, picture, turns: own }) {
   if (chart && !look.of(player)) body = body === undefined ? chart : join(chart, "\n\n", body);
   if (icons && look.of(player) && !onTouch(player)) return showcase(player, { title, body, entries: withHome(player, title, entries.filter(Boolean)) });
   const every = withHome(player, title, entries.filter(Boolean)), pages = Array.isArray(prepared.get(player.id)) ? [every] : pagesOf(every);
-  if (pages.length === 1) return choose(player, { title, body, entries: every, rows, cards, wheel, sheet, page, middle, chart, turns: own });
+  if (pages.length === 1) return choose(player, { title, body, entries: every, rows, cards, wheel, sheet, page, middle, chart, picture, turns: own });
   const name = JSON.stringify(title), place = places.get(player.id) ?? { deep: 0, at: new Map() };
   places.set(player.id, place);
   place.deep++;
@@ -240,14 +240,14 @@ function barOf(way, turns) {
 
 /** Das Formular dazu: { form, shown: was darin steht (für Proben), buttons: Nummer -> Eintrag, drawing: welche Seite }. `way`: was „Zurück“ tut, wenn es nicht
  *  unter den Einträgen steht; `turns`: das Blättern. */
-function frame(player, { title, body, entries, turns, way, rows, cards, wheel, sheet, page, middle, chart }) {
+function frame(player, { title, body, entries, turns, way, rows, cards, wheel, sheet, page, middle, chart, picture }) {
   // auf Pergament und auf Mojangs hellen Knöpfen dunkle Schrift, sonst helle
   const own = look.of(player), paper = own && onPaper(title), ground = own && !paper ? "dark" : "light", plain = paper ? "light" : "dark";
   way ??= entries.find(isBack) ?? (own && (entries.find(isEnd) ?? shut));
   const rest = entries.filter(entry => entry !== way), wanted = [page && PAGES[page], wheel && PAGES.wheel, wheel && PAGES.wheel_wide, sheet && PAGES.sheet, cards && PAGES.cards].filter(Boolean);
   // Karten, Rad, Blatt und Brief haben feste Plätze; passt es nicht darauf, wird es doch eine Liste
-  const drawing = own && (chart ? PAGES.chart : wanted.find(mark => rest.length && rest.length <= PLACES[mark] && (wheel || page || rest.every(({ run }) => run))) ?? pageFor(body, rest, rows));
-  const places = PLACES[drawing] ?? 0, round = !!drawing && (wheel || sheet || page) && wanted.includes(drawing);
+  const fit = own && (chart ? PAGES.chart : wanted.find(mark => rest.length && rest.length <= PLACES[mark] && (wheel || page || rest.every(({ run }) => run))) ?? pageFor(body, rest, rows));
+  const drawing = picture && fit === PAGES.note ? PAGES.picture : fit, places = PLACES[drawing] ?? 0, round = !!drawing && (wheel || sheet || page) && wanted.includes(drawing);
   const shown = { grid: drawing, title: own ? led(veil(player, (paper && PAPER[drawing]) || drawing), title) : { rawtext: [{ text: "§r" }, ...ink(title, "light").rawtext] }, body: body === undefined ? undefined : led("§r", body, plain), entries: [] };
   const form = new ActionFormData().title(shown.title), buttons = [];
   if (shown.body) form.body(shown.body);
@@ -279,7 +279,8 @@ function frame(player, { title, body, entries, turns, way, rows, cards, wheel, s
     }
   }
   for (let i = rest.length; i < places; i++) add("");                                 // leere Plätze bleiben unsichtbar
-  if (round) add(led("§c§0§r", middle ?? ""));
+  if (round) [middle ?? ""].flat().forEach(word => add(word === "" ? "" : led("§c§0§r", word)));
+  if (drawing === PAGES.picture) add("", picture);
   return { form, shown, buttons, drawing };
 }
 
@@ -392,9 +393,9 @@ export async function form(player, { title, fields, submit }) {
 }
 
 /** Ja oder nein. */
-export async function confirm(player, { title, body, yes, no }) {
+export async function confirm(player, { title, body, yes, no, picture }) {
   if (look.of(player)) {
-    const content = { title, body, entries: [{ text: yes, run: () => true }], way: { text: no, run: () => false } };
+    const content = { title, body, picture, entries: [{ text: yes, run: () => true }], way: { text: no, run: () => false } };
     if (!prepared.has(player.id)) return !!(await choose(player, content));
     const { shown, drawing } = frame(player, content);
     seen?.(player, shown);

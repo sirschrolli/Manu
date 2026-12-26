@@ -60,10 +60,11 @@ probe("Kern", async ({ ok, equal, player, wait }) => {
   await wait(3);
   world.afterEvents.entityHurt.unsubscribe(seen);
   ok(hits.length === 3 && Math.abs(hits[1] / hits[0] - 2) < 0.01 && Math.abs(hits[2] / hits[0] - 1) < 0.01, `ein Hieb doppelt, was ein Script austeilt nicht: ${hits}`);
-  let opened = false;
-  menuEntry({ order: 1, text: "Probe", run: () => (opened = true) });
+  let opened = false, trying = true;
+  menuEntry({ order: 1, text: "Probe", show: () => trying, run: () => (opened = true) });         // (danach ist sie fort: Andere Proben zählen die Kacheln)
   answers(me, ["Probe"]);
   await openHub(me);
+  trying = false;
   ok(opened, "Hauptmenü");
   // Auf ein Handy passen etwa acht Knöpfe: Was nicht hineinpasst, liegt hinter „Mehr …“; lange Listen kommen in Seiten
   const sizes = [], find = (buttons, key) => buttons.findIndex(b => b.text?.translate === key);

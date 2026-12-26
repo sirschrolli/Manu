@@ -4,9 +4,9 @@ und die Edelsteine in der Lünette stehen, wo sie liegen. Ein Fenster steht stil
 
     list(player, { …, page: "compass", middle })        story/waystones.js: acht Plätze, dann bis zu FEET Knöpfe unten
 
-`middle` malt das Zifferblatt und ist nie zu lesen: ein Zeichen für die Nadel (FACE.needles: sechzehn Richtungen zum Ziel, sechzehn zum Spawn), dann sechzehn Felder
-zu vier Bytes für die Himmelsrichtungen und sechzehn zu sechs für die Edelsteine, immer von vorne rechtsherum. Ein Baustein kann nur den Anfang eines Texts
-nehmen und einen Text von einem anderen abziehen – so kommt jedes Feld an sein Stück."""
+`middle` malt das Zifferblatt, eine Reihe kurzer Texte: ein Zeichen für die Nadel (FACE.needles: sechzehn Richtungen zum Ziel, sechzehn zum Spawn), dann sechzehn
+Felder für die Himmelsrichtungen und sechzehn für die Edelsteine, immer von vorne rechtsherum. Jedes steht in seinem eigenen Knopf des Formulars, genau wie die Zahlen
+im Fenster des Zubehörs. Fehlte das Zifferblatt doch einmal, steht alles Nötige noch da: Entfernung und Himmelsrichtung auf jedem Platz und unter dem Blatt."""
 import json
 import math
 
@@ -23,9 +23,9 @@ CARD, SIDES, TOP, STEP, DIAL, SPOT, NEEDLE = (122, 42), (9, 269), 30, 45, 97, (1
 MARKS, LETTERS = 43, 30
 COLORS = (0x4FD2E0, 0xF2C14E, 0xF07C9A, 0x7BD86B, 0xB48CF0, 0xF59A4A, 0x6FA8FF, 0xE8EEF2)
 NEEDLES = "0123456789abcdefABCDEFGHIJKLMNOP"
-#: Kennzeichen des Texts (neun Bytes) und die Nadel
-HEAD = 10
-FACE = {"needles": NEEDLES, "jewel": "\ue302", "none": "\ue3ff", "tones": ["§b", "§g", "§d", "§a", "§u", "§6", "§9", "§f"]}
+#: Der Knopf mit der Nadel; dahinter die Buchstaben, dann die Edelsteine
+FIRST = 1 + STONES + FEET
+FACE = {"needles": NEEDLES, "jewel": "\ue302", "tones": ["§b", "§g", "§d", "§a", "§u", "§6", "§9", "§f"]}
 corner = {"anchor_from": "top_left", "anchor_to": "top_left"}
 word = {"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons", "binding_condition": "always"}
 
@@ -128,13 +128,16 @@ def card(i: int) -> dict:
 
 def fields() -> list:
     """Nadel, Buchstaben und Edelsteine auf dem Zifferblatt."""
-    out = [{f"nadel{i}": picture("kompass_nadel", [NEEDLE, NEEDLE], f"(('%.{HEAD}s' * #form_button_text) = '§c§0§r{sign}')", layer=4, uv=[i % FIELDS * NEEDLE, i // FIELDS * NEEDLE], uv_size=[NEEDLE, NEEDLE])}
-           for i, sign in enumerate(NEEDLES)]
-    for name, first, bytes_, far, more in (("ort", HEAD, 4, LETTERS, {"layer": 3}), ("lage", HEAD + 4 * FIELDS, 6, MARKS, {"layer": 5, "font_scale_factor": 0.8})):
+    middle = {"anchor_from": "center", "anchor_to": "center"}
+    out = [{"nadel": {"type": "panel", "size": [NEEDLE, NEEDLE], **middle, "collection_index": FIRST, "layer": 4, "controls": [
+        {f"richtung{i}": picture("kompass_nadel", [NEEDLE, NEEDLE], f"(('%.10s' * #form_button_text) = '§c§0§r{sign}')", uv=[i % FIELDS * NEEDLE, i // FIELDS * NEEDLE], uv_size=[NEEDLE, NEEDLE])}
+        for i, sign in enumerate(NEEDLES)]}}]
+    for name, first, far, layer, more in (("ort", FIRST + 1, LETTERS, 2, {}), ("lage", FIRST + 1 + FIELDS, MARKS, 5, {"font_scale_factor": 0.8})):
         for i in range(FIELDS):
-            a, start = i * 2 * math.pi / FIELDS, first + i * bytes_
-            out.append({f"{name}{i}": {"type": "label", "text": "#text", "localize": False, "color": [1, 1, 1], **more, "offset": [round(math.sin(a) * far, 1), round(-math.cos(a) * far, 1)], "bindings": [
-                word, {"binding_type": "view", "binding_condition": "always", "source_property_name": f"(('%.{start + bytes_}s' * #form_button_text) - ('%.{start}s' * #form_button_text))", "target_property_name": "#text"}]}})
+            a = i * 2 * math.pi / FIELDS
+            # (abgeschnitten: Ein falscher Text liefe sonst quer übers Fenster)
+            out.append({f"{name}{i}": {"type": "panel", "size": [14, 12], "clips_children": True, **middle, "layer": layer, "collection_index": first + i, "offset": [round(math.sin(a) * far, 1), round(-math.cos(a) * far, 1)], "controls": [
+                {"wort@kaw_gitter.knopftext": {"color": [1, 1, 1], "size": ["100%", "default"], "text_alignment": "center", **more, **middle}}]}})
     return out
 
 
@@ -147,13 +150,13 @@ def page(title: dict, foot: tuple, bar: int) -> dict:
         {"leiste@kaw_menue.leiste": {"layer": 3}},
         {"plaetze": {"type": "collection_panel", "size": ["100%", "100%"], "collection_name": "form_buttons", "layer": 2, "controls": [
             *(card(i) for i in range(STONES)),
-            {"zeiger": {"type": "panel", "size": [DIAL, DIAL], **corner, "offset": list(SPOT), "collection_index": 1 + STONES + FEET, "controls": fields()}}]}},
+            {"zeiger": {"type": "panel", "size": [DIAL, DIAL], **corner, "offset": list(SPOT), "controls": fields()}}]}},
         {"knoepfe": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", foot[1]], "layer": 3, "collection_name": "form_buttons", "anchor_from": "top_right", "anchor_to": "top_right",
                      "offset": [-6, bar], "controls": [{f"knopf{i}@kaw_menue.fussknopf": {"collection_index": 1 + STONES + i}} for i in range(FEET)]}}]}}
 
 
 def table() -> str:
-    return ("/** Der Wegkompass (tools/kaw/compass_ui.py): so viele Plätze für Steine; womit sein Zifferblatt gemalt wird – Zeichen für die Nadel, ein Edelstein, nichts, die Farben der Plätze. */\n"
+    return ("/** Der Wegkompass (tools/kaw/compass_ui.py): so viele Plätze für Steine; womit sein Zifferblatt gemalt wird – Zeichen für die Nadel, ein Edelstein, die Farben der Plätze. */\n"
             f"export const STONES = {STONES}, FACE = {json.dumps(FACE, ensure_ascii=True)};\n"
             "/** Der goldene Stern mitten im Text (Zeichenseite des Helden). */\n"
             'export const STAR = "\\ue30c";\n')

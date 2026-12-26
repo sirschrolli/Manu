@@ -301,9 +301,10 @@ def evaluate(text: str, get):
 #: Zeilenhöhe; so weit unter dem oberen Rand der Zeile beginnen Großbuchstaben, so hoch sind sie (am Foto gemessen: Ihre Mitte ist die der Zeile, auf 0,2 Punkte)
 LINE, TOP, CAPS = 10, 1.5, 7
 WIDTHS = {**dict.fromkeys("!',.:;i|", 2), **dict.fromkeys("`l", 3), **dict.fromkeys(' "()*I[]t{}', 4), **dict.fromkeys("<>fk", 5), **dict.fromkeys("@~", 7), **dict.fromkeys("—■", 9)}
-#: Zeichen, die die Grundschrift sicher hat. Alles andere (auch „·“, „★“, „✦“) zeichnet das Spiel mit der Ersatzschrift – und zwar den ganzen Text. „…“, „—“ und „■“ standen
-#: im Film vom 24.12. auf der PS5 in der Grundschrift (12 s und 62 s: Die Zeilen sind auf den Punkt so breit, wie sie es darin sein müssen)
-SAFE = {chr(i) for i in range(32, 127)} | set("ÄÖÜäöüßéèêëàâçîïôùûÉ½–…—■") | {"\n"}
+#: Zeichen, die die Grundschrift hat. Alles andere (etwa „•“, „★“, „✦“, „→“) zeichnet das Spiel mit der Ersatzschrift – und zwar den ganzen Text; was wir davon brauchen,
+#: tauscht core/text.js (LETTERS) gegen eigene Bildzeichen. „·“, „…“, „—“, „■“, „×“, „–“, „█“ und „░“ standen in den Filmen auf der PS5 in der Grundschrift (24.12.: 12, 44 und
+#: 62 s), „•“ kippte dort ein ganzes Fenster. Die Anführungszeichen sind nur erschlossen: Mojangs eigene deutsche Texte sind voll davon; „«»▌“ stehen in den ersten 224 Zeichen (NB-526)
+SAFE = {chr(i) for i in range(32, 127)} | set("ÄÖÜäöüßéèêëàâçîïôùûÉ½–—·…■×█░▌«»„“”‘’\u00a0") | {"\n"}
 OWN = re.compile("[\ue000-\uf8ff]")
 #: Unsere eigenen Zeichen (font/glyph_E?.png): Zeichen -> (Bild, erste sichtbare Spalte, Zahl der sichtbaren Spalten). Ein Bildpunkt ist ein Punkt (NB-541, Foto)
 signs: dict = {}
@@ -1186,8 +1187,9 @@ STUBS = {"common": {"button": ({"type": "button", "default_control": "default", 
 VEIL = "§b§a§u"
 #: Die Wurzel aller gezeichneten Fenster (tools/kaw/window_ui.py), und so viele Bausteine darf sie an ein fremdes Formular hängen
 ROOT, LIGHT = "kaw_fenster.fenster", 4
-#: So groß darf ein Fenster höchstens sein: Auf einem Fernseher hat die Oberfläche 960 x 540 Punkte. Die kleinste Fassung (400 x 246) passt auf jeden Bildschirm
-MOST = (800, 500)
+#: So groß darf ein Fenster höchstens sein: Auf einem Fernseher hat die Oberfläche 960 x 540 Punkte, ringsum bleiben 16 frei. Die kleinste Fassung (400 x 246) passt
+#: auf jeden Bildschirm
+MOST = (928, 508)
 
 
 def lint(screens: Screens, names) -> list[str]:
@@ -1314,7 +1316,7 @@ def check(rp: Path, vanilla=None, pictures=frozenset()) -> list[str]:
                 out.append(f"{page.path}: {wide:.0f} x {high:.0f} passt auf keinen Fernseher")
             for node, _ in walk(page):
                 x, y, w, h = node.box
-                inside = any(up.get("type") in ("scroll_view", "scroll_track") or up.name.startswith(("rahmen_", "name_")) for up in lineage(node))
+                inside = any(up.get("type") in ("scroll_view", "scroll_track") or up.name.startswith(("rahmen_", "name_")) or up.name == "nacht" for up in lineage(node))      # „nacht“: der Schleier über dem ganzen Bild hinter dem Zauberkreis
                 if node.get("type") in ("button", "image") and w and not inside and (x < x0 - .01 or y < y0 - .01 or x + w > x0 + wide + .01 or y + h > y0 + high + .01):
                     out.append(f"{node.path}: ragt aus dem Fenster ({x - x0:.0f}, {y - y0:.0f}, {w:.0f} x {h:.0f})")
     return sorted(set(out))

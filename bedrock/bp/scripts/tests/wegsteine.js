@@ -1,7 +1,8 @@
 // Wegsteine: Name nach der Landschaft und vom Namensschild, merken, wählen, vergessen, voll, verschwunden, Richtung in der Hand; abgebaut behält er seinen Namen.
 import { EquipmentSlot, ItemStack } from "@minecraft/server";
 import { FACE } from "../data/windows.js";
-import { compassOf, compassWith, COMPASS, dial, known, MAX, nameAt, openCompass, STONE } from "../story/waystones.js";
+import { target } from "../story/guide.js";
+import { compassOf, compassWith, COMPASS, dial, known, markOf, MAX, nameAt, openCompass, STONE } from "../story/waystones.js";
 import { answers, probe } from "./lib/probe.js";
 
 probe("Wegsteine", async ({ ok, equal, player, dimension, at, wait }) => {
@@ -46,13 +47,13 @@ probe("Wegsteine", async ({ ok, equal, player, dimension, at, wait }) => {
     goals.push(known(compassOf(anna)).goal);
   }
   equal(goals, [1, -1, 0, -1], "im Fenster gewählt und aufgehoben");
-  // das Zifferblatt: Oben ist vorne (sie sieht nach Süden, Osten liegt also links); erst die Nadel, dann Buchstaben, dann Edelsteine, jedes Feld gleich lang
+  // das Zifferblatt: Oben ist vorne (sie sieht nach Süden, Osten liegt also links); erst die Nadel, dann Buchstaben, dann Edelsteine
   anna.setRotation({ x: 0, y: 0 });
   await wait(2);
-  const stones = known(compassOf(anna)).list, plain = part => part.rawtext?.map(plain).join("") ?? part.text ?? "?", parts = (goal, face = plain(dial(anna, stones, goal))) => [face[0], face.slice(1, 49), face.slice(49)];
-  const [needle, letters, jewels] = parts(stones[0]), field = (row, i) => row.slice(3 * i, 3 * i + 3);
-  equal([needle, [0, 4, 8, 12].map(i => field(letters, i)), field(letters, 1)], [FACE.needles[12], ["§7?", "§7?", "§c?", "§7?"], "§7 "], "die Nadel zeigt nach links, Norden (rot) ist hinten");
-  equal([field(jewels, 12), field(jewels, 4), field(jewels, 0), jewels.length], [`${FACE.tones[0]}${FACE.jewel}`, `${FACE.tones[1]}${FACE.jewel}`, `§r${FACE.none}`, 48], "jeder Edelstein in seiner Richtung");
+  const stones = known(compassOf(anna)).list, plain = part => part.rawtext?.map(plain).join("") ?? part.text ?? "?", parts = goal => dial(anna, stones, goal).map(word => (typeof word === "string" ? word : plain(word)));
+  const face = parts(stones[0]), letters = face.slice(1, 17), jewels = face.slice(17);
+  equal([face.length, face[0], [0, 4, 8, 12].map(i => letters[i]), letters.filter(Boolean).length], [33, FACE.needles[12], ["§7?", "§7?", "§c?", "§7?"], 4], "die Nadel zeigt nach links, Norden (rot) ist hinten");
+  equal([jewels[12], jewels[4], jewels.filter(Boolean).length], [`${FACE.tones[0]}${FACE.jewel}`, `${FACE.tones[1]}${FACE.jewel}`, 2], "jeder Edelstein in seiner Richtung");
   ok(FACE.needles.indexOf(parts(undefined)[0]) >= 16 || parts(undefined)[0] === "-", "ohne Ziel zum Spawn");
   answers(anna, ["kaw.waystone.forget", 0, true]);
   await openCompass(anna);
@@ -67,13 +68,21 @@ probe("Wegsteine", async ({ ok, equal, player, dimension, at, wait }) => {
   // --- verschwindet das Ziel, merkt er es in seiner Nähe von selbst
   hand(compassWith([first, second], 1));
   await wait(12);
-  ok(anna.locatorBar.count >= 1, "ein Punkt auf der Ortungsleiste");
+  // (auch Wegweiser, Karten und Expedition setzen dort Punkte: Es zählt nur der des Kompasses)
+  const shown = point => !!point?.isValid && anna.locatorBar.hasWaypoint(point), firstMark = markOf(anna);
+  ok(shown(firstMark), "ein Punkt auf der Ortungsleiste");
   second.setType("minecraft:air");
   await wait(50);
   equal([known(compassOf(anna)).list.length, known(compassOf(anna)).goal], [1, -1], "steht nicht mehr: vergessen");
+  equal([markOf(anna), shown(firstMark)], [undefined, false], "ohne Ziel kein Punkt");
+  hand(compassWith([first], 0));
+  await wait(12);
+  const secondMark = markOf(anna);
+  ok(shown(secondMark), "mit neuem Ziel wieder einer");
   hand(undefined);
   await wait(12);
-  equal(anna.locatorBar.count, 0, "ohne Kompass kein Punkt");
+  equal([markOf(anna), shown(secondMark)], [undefined, false], "ohne Kompass kein Punkt");
+  console.warn(`[KAW] Ortungsleiste ohne Kompass: ${anna.locatorBar.count} Punkte von anderen, Wegweiser: ${JSON.stringify(target(anna)?.place ?? null)}`);
 
   // --- abgebaut behält er seinen Namen, aufgestellt trägt er ihn wieder
   hand(new ItemStack("minecraft:netherite_pickaxe"));

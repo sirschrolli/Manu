@@ -18,8 +18,19 @@ export function t(key, ...args) {
   return args.length ? { translate, with: { rawtext: args.map(raw) } } : { translate };
 }
 
+/** Zeichen, die der Grundschrift fehlen -> ein eigenes Bildzeichen oder etwas, das sie hat. Ein einziges davon genügt, und das Spiel schreibt den ganzen Text in seiner
+ *  dünnen Ersatzschrift (im Film des Nutzers zu sehen: ein „•“, und das ganze Stadtfenster sah anders aus). „·“, „…“, „–“ und „×“ hat sie.
+ *  Der Bau tauscht nach derselben Liste auch die Sprachdateien aus (tools/kaw/common.py liest sie hier: Es muss JSON bleiben). */
+const LETTERS = {
+  "↑": "\ue530", "↗": "\ue531", "→": "\ue532", "↘": "\ue533", "↓": "\ue534", "↙": "\ue535", "←": "\ue536", "↖": "\ue537", "▲": "\ue530", "◀": "\ue536",
+  "★": "\ue23a", "☆": "\ue23b", "✦": "\ue23a", "✔": "\ue238", "✘": "\ue239", "◆": "\ue302", "●": "\ue307", "○": "\ue308", "■": "█", "□": "░",
+  "⚔": "\ue30a", "♛": "\ue301", "⚜": "\ue301", "❤": "\ue305", "☠": "\ue300", "•": "·", "−": "-", "±": "+/-", "≈": "~", "°": ""
+};
+const FOREIGN = new RegExp(`[${Object.keys(LETTERS).join("")}]`, "g");
+export const letters = text => text.replace(FOREIGN, letter => LETTERS[letter]);
+
 export function raw(value) {
-  return value !== null && typeof value === "object" ? value : { text: String(value) };
+  return value !== null && typeof value === "object" ? value : { text: letters(String(value)) };
 }
 
 /** Mehrere Stücke hintereinander. Was es nicht gibt (`bedingung && …`), entfällt. */

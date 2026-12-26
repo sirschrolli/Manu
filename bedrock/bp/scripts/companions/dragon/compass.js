@@ -94,7 +94,7 @@ every(10, () => {
       continue;
     }
     if (player.dimension.id !== "minecraft:overworld" && !ELSEWHERE[player.dimension.id]) {
-      actionbar(player, "§7", ARROWS[Math.floor(Math.random() * 8)]);        // in fremden Welten dreht sie sich ziellos
+      actionbar(player, "§f", ARROWS[Math.floor(Math.random() * 8)]);        // in fremden Welten dreht sie sich ziellos
       continue;
     }
     const target = aim(player, slot);

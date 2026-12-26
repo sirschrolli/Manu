@@ -6,7 +6,7 @@ import { emit, answer } from "../../core/bus.js";
 import { everyone } from "../../core/everyone.js";
 import { particle } from "../../core/fx.js";
 import { read, write } from "../../core/store.js";
-import { actionbar, join, t, tell } from "../../core/text.js";
+import { actionbar, join, letters, t, tell } from "../../core/text.js";
 import { ATTACK } from "../../data/war.js";
 import { arm, gesture, hands, rest } from "../blows.js";
 import { everyFighter, fighterOf, fighters, fullLife, life, rethink, setShare, share, wake } from "../fighter.js";
@@ -29,7 +29,7 @@ export const OWN = "kaw:soldier";
 export const levelOf = me => levelFor(me.x);
 /** „Ritter Konrad ★★“ für Nachrichten; am Wesen selbst steht nur „Konrad ★★“ (die Art sieht man, und jeder liest sie in seiner Sprache). */
 export const nameOf = me => (me.r ? t("soldier.kingdomsatwar.name.ranked", typeName(me.t), me.name, "★".repeat(me.r)) : t("soldier.kingdomsatwar.name", typeName(me.t), me.name));
-const tag = me => me.name + (me.r ? ` ${"★".repeat(me.r)}` : "");
+const tag = me => me.name + (me.r ? ` ${letters("★").repeat(me.r)}` : "");
 export const lordOf = me => everyone().find(player => player.id === me.o);
 /** Sagt es dem Herrn über der Schnellleiste (`far`: höchstens so weit weg) oder im Chat. */
 export function report(me, at, text, { chat = false, range = Infinity } = {}) {

@@ -74,7 +74,7 @@ export function readTablet(player, n) {
   const text = [1, 2, 3].map(line => join("§6§o", t(`lore.kingdomsatwar.clay_tablet.${n}.${line}`)));
   const end = mine.length === 6 ? ["", join("§a", t("kaw.dig.tablets.all"))] : ["", join("§8", t("kaw.dig.tablets.count", mine.length))];
   return list(player, {
-    title: t(`item.kingdomsatwar.clay_tablet.${n}`), body: lines(join("§7", t("lore.kingdomsatwar.clay_tablet.number", n, 6)), "", ...text, ...end),
+    title: t(`item.kingdomsatwar.clay_tablet.${n}`), body: lines(join("§7", t("lore.kingdomsatwar.clay_tablet.number", n, 6)), "", ...text, ...end), picture: "textures/kaw/item/clay_tablet",
     entries: [...mine.filter(other => other !== n).map(other => ({ text: t(`item.kingdomsatwar.clay_tablet.${other}`), icon: "textures/kaw/item/clay_tablet", run: () => readTablet(player, other) })),
       { text: t("kaw.dig.tablets.away"), run: () => undefined }],
   });

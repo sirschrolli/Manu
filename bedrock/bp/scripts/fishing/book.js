@@ -103,7 +103,7 @@ export function describe(log, fish) {
   );
 }
 const fishPage = (player, name, group, fish) => list(player, {
-  title: logOf(player).fish[fish.id] ? fishName(fish.id) : "???", body: describe(logOf(player), fish), entries: [back(() => waterMenu(player, name, group))],
+  title: logOf(player).fish[fish.id] ? fishName(fish.id) : "???", body: describe(logOf(player), fish), picture: picture(fish, logOf(player).fish[fish.id]), entries: [back(() => waterMenu(player, name, group))],
 });
 
 menuEntry({ order: 60, text: t("gui.kingdomsatwar.fish_book.title"), icon: "textures/kaw/item/fish_bag", run: bookMenu });

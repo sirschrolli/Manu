@@ -95,7 +95,7 @@ function openFish(player, id) {
   if (!count) return open(player);
   const take = n => () => (withdraw(player, slot, id, n), openFish(player, id));
   return list(player, {
-    title: fishName(id), body: lines(join(COLORS[fish.rarity], t(`fishing.kingdomsatwar.rarity.${RARITIES[fish.rarity]}`)), `×${count}`),
+    title: fishName(id), body: lines(join(COLORS[fish.rarity], t(`fishing.kingdomsatwar.rarity.${RARITIES[fish.rarity]}`)), `×${count}`), picture: picture(fish, true),
     entries: [
       { text: t("kaw.bag.one"), icon: picture(fish, true), run: take(1) }, count > 1 && { text: t("kaw.bag.stack", Math.min(64, count)), icon: picture(fish, true), run: take(64) },
       count > 64 && { text: t("kaw.bag.all", count), icon: picture(fish, true), run: take(count) }, { text: t("kaw.menu.back"), run: () => open(player) },

@@ -20,10 +20,10 @@ EDGE, CLOTH = 5, 22
 WOOD = {"dark": (28, 18, 10), "deep": (46, 29, 16), "plain": (116, 73, 42), "light": (164, 116, 74), "hover": (142, 96, 56), "shine": (192, 144, 96), "gold": (224, 176, 74)}
 #: dunkles Bild -> das auf Pergament
 PICTURES = {"liste": "papier_liste", "brief": "papier_text", "raster": "papier_raster", "tafel": "papier_tafel", "reihe": "papier_reihe", "reihe_an": "papier_reihe_an", "strich": "papier_strich",
-            "leiste": "holz_leiste", "leiste_an": "holz_leiste_an", "fuss": "holz_fuss", "fuss_an": "holz_fuss_an", "knopf_breit": "holz_breit", "knopf_breit_an": "holz_breit_an", "reiter_drauf": "papier_drauf", "karte": "holz_karte"}
+            "leiste": "holz_leiste", "leiste_an": "holz_leiste_an", "fuss": "holz_fuss", "fuss_an": "holz_fuss_an", "knopf_breit": "holz_breit", "knopf_breit_an": "holz_breit_an", "reiter_drauf": "papier_drauf", "karte": "holz_karte", "bildrahmen": "papier_rahmen"}
 #: Was es noch einmal in dieser Haut gibt; alles andere (Tasten, Kreuz, Knopfbilder) teilen sich beide
 OWN = {"kaw_gitter": ["liste", "lesen", "reihen", "reihe", "reihentext", "reihenkopf", "strich", "textundreihen", "langtext", "auskunft", "knopftext", "tafel", "drauf", "rasterfach", "druckknopf"],
-       "kaw_menue": ["brief", "fussknopf", "raster", "leiste", "karten", "karte", "landkarte", "kompass"]}
+       "kaw_menue": ["brief", "bildbrief", "fussknopf", "raster", "leiste", "karten", "karte", "landkarte", "kompass"]}
 
 
 def stretched(image: Image.Image, size: tuple, margin: int) -> Image.Image:
@@ -145,6 +145,13 @@ def art(ctx, spots: list, pitch: int, bar: int, knob: tuple, foot: tuple, row: t
         pen.line((7 + y * 37 % 90, y + 4, 40 + y * 37 % 110, y + 4), fill=(*(c + 8 for c in WOOD["plain"]), 255))
     pen.rectangle((8, top, across - 9, tall - 9), fill=(34, 21, 12, 255), outline=(*WOOD["dark"], 255))
     save(ctx, PICTURES["karte"], board, HOME)
+    frame = Image.new("RGB", (66, 66), (226, 206, 160))                         # ein Bild im Holzrahmen
+    pen = ImageDraw.Draw(frame)
+    for i, color in enumerate((WOOD["dark"], WOOD["light"], WOOD["plain"], WOOD["plain"], WOOD["deep"], (190, 164, 118))):
+        pen.rectangle((i, i, 65 - i, 65 - i), outline=color)
+    for x, y in ((1, 1), (62, 1), (1, 62), (62, 62)):
+        pen.rectangle((x, y, x + 2, y + 2), fill=WOOD["gold"])
+    save(ctx, PICTURES["bildrahmen"], frame, HOME)
     ring = Image.new("RGBA", (24, 24))
     ImageDraw.Draw(ring).rectangle((0, 0, 23, 23), fill=(255, 240, 200, 70), outline=(200, 138, 42, 255), width=2)
     save(ctx, PICTURES["reiter_drauf"], ring, HOME)

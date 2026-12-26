@@ -35,10 +35,11 @@ const given = (value, player) => (typeof value === "function" ? value(player) : 
 export function openHero(player) {
   const data = hero(player), level = levelFor(data.xp), top = level >= 1000, free = unspent(data);
   const body = [
-    ["§6", G.badge, " ", t("gui.kingdomsatwar.character.level.tip", level, 1000)],
-    [glyphBar(progress(data.xp), 12), drawn(player) ? "\n§e" : " §e", top ? t("gui.kingdomsatwar.character.experience.max", number(data.xp)) : t("gui.kingdomsatwar.character.experience", number(data.xp), number(total(level + 1)))],
+    // (Bildzeichen bekommen Weiß davor: Die Schriftfarbe färbt sie sonst ein. Neben den Kacheln ist die Zeile ohne das Abzeichen gerade lang genug.)
+    [drawn(player) ? "§6" : `§f${G.badge} §6`, t("gui.kingdomsatwar.character.level.tip", level, 1000)],
+    ["§f", glyphBar(progress(data.xp), drawn(player) ? 7 : 12), drawn(player) ? "\n§e" : " §e", top ? t("gui.kingdomsatwar.character.experience.max", number(data.xp)) : t("gui.kingdomsatwar.character.experience", number(data.xp), number(total(level + 1)))],
     [free ? "§a" : "§7", t("gui.kingdomsatwar.character.points", free)],
-    ["§7", t("gui.kingdomsatwar.character.biomes", data.biomes.length), "   ", G.skull, " ", data.deaths],
+    ["§7", t("gui.kingdomsatwar.character.biomes", data.biomes.length), "   §f", G.skull, " §7", data.deaths],
     ["§c", t("gui.kingdomsatwar.character.hearts", data.crystals.heart, CRYSTAL.MAX), "   §b", t("gui.kingdomsatwar.character.mana", data.crystals.mana, CRYSTAL.MAX)],
   ];
   if (level < NEWCOMER) body.push(["§e", t("kaw.hero.how")]);
@@ -112,7 +113,7 @@ function openAbility(player, id) {
     { text: join("§l", t("kaw.hero.abilities.node")), icon: `${ICONS}emblem`, run: () => showTree(player, { name: id, back: openAbilities }) },
     { text: join("§8", t("kaw.hero.back")), icon: `${ICONS}lock`, run: openAbilities },
   ];
-  return list(player, { title: t(`hero.kingdomsatwar.ability.${id}`), entries,
+  return list(player, { title: t(`hero.kingdomsatwar.ability.${id}`), entries, picture: `${ICONS}ability/${id}`,
     body: lines(join("§f", t(`hero.kingdomsatwar.ability.${id}.desc`)), "", join("§7", t("gui.kingdomsatwar.character.ability.cooldown", decimal(restTicks(id, rank(player, id)) / 20)))) });
 }
 

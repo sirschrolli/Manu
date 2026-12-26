@@ -292,7 +292,8 @@ probe("Held: Hauptmenü, Einstellungen, Größe der Fenster", async ({ ok, equal
   watchWindows((_, window) => void windows.push(window));
   windows.length = 0;
   const ability = await click(openAbilities, "ability.war_cry", "ability.war_cry");
-  equal([ability.map(({ page }) => page), chosen(me), windows[1].entries.length, windows[1].entries.filter(e => /§a§1/.test(JSON.stringify(e.text))).length], [[PAGES.wheel_wide, PAGES.wheel_wide, PAGES.note], "war_cry", 10, 1], "Rad der Fähigkeiten: wählen, dann mehr darüber");
+  equal([ability.map(({ page }) => page), chosen(me), windows[1].entries.length, windows[1].entries.filter(e => /§a§1/.test(JSON.stringify(e.text))).length], [[PAGES.wheel_wide, PAGES.wheel_wide, PAGES.picture], "war_cry", 10, 1], "Rad der Fähigkeiten: wählen, dann mehr darüber");
+  equal([windows[2].entries.length, windows[2].entries[3].icon], [4, "textures/kaw/gui/hero/ability/war_cry"], "ihr Bild hängt neben dem Brief: der Knopf nach „Zurück“ und den beiden unten");
   const [sheet] = await click(openHero);
   equal([sheet.page, sheet.buttons.length >= 4, sheet.buttons.every(b => b.icon)], [PAGES.sheet, true, true], "das Heldenblatt: lauter Kacheln mit Bild");
   const laid = n => list(me, { title: "Karten", body: t("kaw.mode.body"), cards: true, entries: rows(n) });

@@ -73,7 +73,7 @@ export function openBoard(player, herald) {
 function openOffer(player, herald, quest) {
   const full = log(player).active.length >= MAX_ACTIVE;
   return list(player, {
-    title: questName(quest),
+    title: questName(quest), picture: icon(quest),
     body: lines(questGoal(quest), "", join("§7", t("gui.kingdomsatwar.quests.tier", template(quest).tier), "§r"), join("§6", t("gui.kingdomsatwar.quests.reward"), "§r"), rewardLine(quest), ...(full ? ["", join("§c", t("gui.kingdomsatwar.quests.full"), "§r")] : [])),
     entries: [
       !full && { text: t("gui.kingdomsatwar.quests.accept"), icon: ITEM("silver_coin"), run: p => {
@@ -88,7 +88,7 @@ function openOffer(player, herald, quest) {
 function openQuest(player, herald, quest) {
   const can = ready(player, quest);
   return list(player, {
-    title: questName(quest),
+    title: questName(quest), picture: icon(quest),
     body: lines(questGoal(quest), join("§e", t("gui.kingdomsatwar.quests.count", progressOf(player, quest), quest.amount), "§r"), "", join("§6", t("gui.kingdomsatwar.quests.reward"), "§r"), rewardLine(quest), "",
       join("§7", t(can ? (herald ? "kaw.quest.ready.here" : "kaw.quest.ready") : "gui.kingdomsatwar.quests.not_ready"), "§r")),
     entries: [

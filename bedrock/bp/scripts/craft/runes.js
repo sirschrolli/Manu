@@ -77,7 +77,7 @@ function open(player, block) {
 function choose(player, block, stone, id) {
   const found = pieces(player, stack => fits(stack, id));
   return list(player, {
-    title: t(`rune.kingdomsatwar.${id}`),
+    title: t(`rune.kingdomsatwar.${id}`), picture: `textures/kaw/item/${id}_rune_stone`,
     body: lines(t(`rune.kingdomsatwar.${id}.effect`), join("§7", t(`rune.kingdomsatwar.for_${RUNES[id].kind === "weapon" ? "weapons" : "armor"}`)), "", t(found.length ? "kaw.rune.piece" : "kaw.rune.no_piece")),
     entries: [
       ...found.map(slot => {

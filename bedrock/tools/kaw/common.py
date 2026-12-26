@@ -435,6 +435,7 @@ class Context:
         # Formulare dagegen verschluckten ein einzelnes „%“ – dort schaltet rp/ui/server_form.held.part.json das zweite Übersetzen ab.
         for texts in self.lang.values():
             texts.update({k: v.replace("%%", "%") for k, v in texts.items() if "%%" in v})
+        self.basic_letters()
         for code, texts in self.lang.items():
             missing = [k for k in self.lang["de_DE" if code == "en_US" else "en_US"] if k not in texts]
             if missing:
@@ -554,6 +555,13 @@ class Context:
         """Nur für Proben: alle Klänge und Teilchen, die es gibt. tests/lib/names.js meldet damit jeden Namen, den ein Script vergeblich spielt."""
         import klangnamen
         self.write("bp", "scripts/data/names.js", klangnamen.names_module(self.bp, self.rp))
+
+    def basic_letters(self) -> None:
+        """Zeichen, die der Grundschrift fehlen, werden zu eigenen Bildzeichen: Sonst stünde der ganze Text in der dünnen Ersatzschrift (Liste und Grund: core/text.js)."""
+        table = re.search(r"^const LETTERS = (\{.*?\});", (BEDROCK / "bp/scripts/core/text.js").read_text(encoding="utf-8"), re.S | re.M)[1]
+        swap = str.maketrans(json.loads(table))
+        for texts in self.lang.values():
+            texts.update({key: value.translate(swap) for key, value in texts.items()})
 
     def split_lines(self) -> None:
         """Sprachdateien kennen keinen Zeilenumbruch: Mehrzeilige Texte werden zu schlüssel.1, schlüssel.2 …; core/text.js setzt sie mit

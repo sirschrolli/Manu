@@ -58,7 +58,7 @@ const choices = (player, found, place, after) => found.map(({ slot, id, kind }) 
 }));
 
 /** Ein Teil ansehen, darunter, was man damit tun kann. */
-const openPiece = (player, id, actions, after) => list(player, { title: itemName(id), body: lines(...describe(id), ""), entries: [...actions, back(t("kaw.hero.back"), after)] });
+const openPiece = (player, id, actions, after) => list(player, { title: itemName(id), body: lines(...describe(id), ""), picture: pieceIcon(id), entries: [...actions, back(t("kaw.hero.back"), after)] });
 
 /** Was alles zusammen bringt, Zeile für Zeile. */
 export function sums(player) {

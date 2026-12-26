@@ -7,7 +7,6 @@ import { landOf } from "../ambience/land.js";
 import { block as blockPart } from "../core/components.js";
 import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
-import { onTouch } from "../core/device.js";
 import { confirm, drawn, list, windowOpen } from "../core/menu.js";
 import { struck } from "../core/ray.js";
 import { book } from "../core/store.js";
@@ -210,23 +209,26 @@ export function dial(player, stones, target) {
   const toward = at => (near(player.location, at) ? undefined : field(yawTo(player.location, { x: at.x + 0.5, z: at.z + 0.5 })));
   const here = stone => stone.d === player.dimension.id, spot = target ? here(target) && target : player.dimension.id === "minecraft:overworld" && world.getDefaultSpawnLocation();
   const way = spot ? toward(spot) : undefined;
-  const letters = Array(16).fill("§7 "), jewels = Array(16).fill(`§r${FACE.none}`);
+  const letters = Array(16).fill(""), jewels = Array(16).fill("");
   for (const [name, degrees] of [["south", 0], ["west", 90], ["north", 180], ["east", 270]]) letters[field(degrees)] = join(name === "north" ? "§c" : "§7", window(name));
   // zwei in derselben Richtung: Der spätere rückt ein Feld weiter; das Ziel kommt zuerst
   const order = stones.map((stone, i) => i).filter(i => here(stones[i])).sort((a, b) => (stones[b] === target) - (stones[a] === target));
   for (const i of order) {
-    const at = toward(stones[i]), free = at === undefined ? undefined : [0, 1, -1, 2, -2].map(k => (at + k + 16) % 16).find(k => jewels[k].endsWith(FACE.none));
+    const at = toward(stones[i]), free = at === undefined ? undefined : [0, 1, -1, 2, -2].map(k => (at + k + 16) % 16).find(k => !jewels[k]);
     if (free !== undefined) jewels[free] = `${FACE.tones[i]}${FACE.jewel}`;
   }
-  return join(way === undefined ? "-" : FACE.needles[way + (target ? 0 : 16)], ...letters, ...jewels);
+  return [way === undefined ? "-" : FACE.needles[way + (target ? 0 : 16)], ...letters, ...jewels];
 }
 
 /** Ein Klick auf einen Stein macht ihn zum Ziel, noch einer hebt es auf – wie in Java; vergessen lässt sich einer über den Knopf unten. */
 export async function openCompass(player) {
   const slot = compassOf(player);
   if (!slot || windowOpen(player)) return undefined;
-  const { list: stones, goal } = known(slot), target = stones[goal], painted = drawn(player) && !onTouch(player);
-  const short = stone => (stone.d === player.dimension.id && bearing(player.location, stone).distance >= HERE ? window("distance_short", roundish(bearing(player.location, stone).distance), wind(bearing(player.location, stone))) : where(player, stone));
+  const { list: stones, goal } = known(slot), target = stones[goal], painted = !!drawn(player);
+  const short = stone => {
+    const found = bearing(player.location, stone);
+    return stone.d === player.dimension.id && found.distance >= HERE ? window("distance_short", roundish(found.distance), wind(found)) : where(player, stone);
+  };
   const places = stones.map((stone, i) => ({
     text: join(i === goal ? (painted ? "§l" : `${icons.PIN} §l`) : "", spoken(stone.n), "§r"), info: painted ? join("§8", short(stone)) : where(player, stone), icon: painted ? undefined : ICON,
     focus: i === goal, run: () => aim(player, i === goal ? undefined : stone),
@@ -290,6 +292,8 @@ world.afterEvents.itemUse.subscribe(guard("Wegkompass", ({ source, itemStack }) 
 // ------------------------------------------------------------------------------------------------------------------ In der Hand
 /** Der Punkt auf der Ortungsleiste, solange man den Kompass hält: Spieler -> { key, waypoint } */
 const marks = new Map();
+/** Der Punkt des Kompasses auf der Ortungsleiste (dort stehen auch die von Wegweiser, Karten und Expedition). */
+export const markOf = player => marks.get(player.id)?.waypoint;
 function mark(player, stone) {
   const key = stone ? keyOf(stone.d, stone) : "", old = marks.get(player.id);
   if ((old?.key ?? "") === key) return;

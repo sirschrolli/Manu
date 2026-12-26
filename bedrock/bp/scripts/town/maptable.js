@@ -247,7 +247,7 @@ async function choose(player, own, at, dimension) {
   await list(player, {
     title: t(`${G}hint.1`), chart: all.length ? lines(...drawing(at, all, own.goal)) : undefined, body: all.length ? join("§8", t("kaw.town.table.scale", STEP)) : lines(join("§c", t(`${G}no_villages.1`)), join("§7", t(`${G}no_villages.2`))),
     entries: [...all.map(place => ({
-      text: join(place.id === own.goal ? "§2" : "", villageName(place), " §8", arrow(at, place), ` ${Math.round(place.distance(at))}`), info: join("§8", t("kaw.town.table.wants", wants(place))), icon: `textures/items/${place.standing ? "map_filled" : "map_empty"}`,
+      text: join(place.id === own.goal ? "§2" : "", villageName(place), " §f", arrow(at, place), ` §8${Math.round(place.distance(at))}`), info: join("§8", t("kaw.town.table.wants", wants(place))), icon: `textures/items/${place.standing ? "map_filled" : "map_empty"}`,
       run: () => (own.goal = place.id, tables.touch()),
     })), { text: t("kaw.town.stall.close"), run: () => undefined }],
   });
@@ -276,7 +276,7 @@ export async function openTable(player, key) {
       body.push(join("§6", villageName(to), "§r §7", toward(at, to), " · ", trek(at, to)), join("§7", t(`${G}wants.tip`, join("§a", wants(to), "§7"))), join("§7", t(`${G}risk`, percent(risk(far, own.escort))), " · ", t(`${G}cost`), " ", price(cost(own, far))),
         own.g.length ? join("§7", t(`${G}estimate`), " ", price(income)) : join("§c", t(`${G}blocked.cargo`)));
     } else body.push(join("§7", t(`${G}blocked.target`)));
-    for (const camp of camps(at).slice(0, 3)) body.push(join("§c", t(`${G}camp`, camp.name), " §7", arrow(at, camp), " ", rough(camp.x - at.x, camp.z - at.z), " · ", t(`${G}camp.${camp.state}`), " · ", price(camp.reward)));
+    for (const camp of camps(at).slice(0, 3)) body.push(join("§c", t(`${G}camp`, camp.name), " §f", arrow(at, camp), " §7", rough(camp.x - at.x, camp.z - at.z), " · ", t(`${G}camp.${camp.state}`), " · ", price(camp.reward)));
     if (own.last) body.push(join(own.last.robbed ? "§c" : "§7", t(`${G}${own.last.robbed ? "last.robbed" : "last"}`), " ", price(own.last.pay)));
     const again = await list(player, {
       title: nameOf(TABLE), chart: lines(...drawing(at, all, own.goal)), body: lines(...body, "", join("§8", t("kaw.town.table.scale", STEP))),

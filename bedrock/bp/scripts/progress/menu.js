@@ -78,7 +78,7 @@ const openLast = player => {
 
 export function openTab(player, tab) {
   const n = doneOf(player, tab.entries);
-  const head = [join("§7", description(tab.root), "§r"), join("§6", t("kaw.progress.of", n, tab.entries.length), `§r §f${icons.bar(n / tab.entries.length)}§r`)];
+  const head = [join("§7", description(tab.root), "§r"), join("§6", t("kaw.progress.of", n, tab.entries.length), "§r"), `§f${icons.bar(n / tab.entries.length)}§r`];
   if (!tab.groups.length) return pages(player, { name: title(tab.root), head, entries: tab.entries.filter(entry => entry !== tab.root), from: openProgress });
   return list(player, {
     title: title(tab.root),
@@ -96,4 +96,4 @@ export function openTab(player, tab) {
 const openGroup = (player, tab, group) =>
   pages(player, { name: title(group.head), head: [join("§7", description(group.head), "§r")], entries: group.entries, from: p => openTab(p, tab) });
 
-menuEntry({ order: 63, text: t("kaw.progress.title"), icon: "textures/items/spyglass", run: openProgress });
+menuEntry({ order: 63, text: t("kaw.progress.title"), tile: t("kaw.progress.tile"), icon: "textures/items/spyglass", run: openProgress });

@@ -36,7 +36,7 @@ export function openAlmanac(player) {
 }
 /** Was eine Jahreszeit bringt. */
 const openSeason = (player, name) => list(player, {
-  title: seasonName(name), body: lines(t(`title.kingdomsatwar.season.${name}`), "", key(`season.${name}`), "", key("feast", feastName(festivalOf(SEASONS.indexOf(name) * DAYS).id))),
+  title: seasonName(name), body: lines(t(`title.kingdomsatwar.season.${name}`), "", key(`season.${name}`), "", key("feast", feastName(festivalOf(SEASONS.indexOf(name) * DAYS).id))), picture: `textures/kaw/gui/season/${name}`,
   entries: [{ text: t("gui.back"), icon: `textures/kaw/gui/season/${name}`, run: () => openAlmanac(player) }],
 });
 

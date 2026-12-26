@@ -64,7 +64,7 @@ unten). Vor jeder Auslieferung `tools/ausliefern.sh`, danach `tools/ids.py ORDNE
   dem Verteiler (`rp/ui/kaw_fenster.json`), welche EINE Seite entsteht – fremde Formulare tragen nur vier leere Bausteine mehr.
   - Seiten von `list`: Reihen links und Text rechts; viel Text über die ganze Breite; ein Text mit höchstens zwei Antworten als Brief. Auf Wunsch `icons: true`
     (Fächer wie in einer Truhe), `cards: true` (bis zu vier große Karten), `wheel: true` (Rad mit sieben oder acht Fassungen), `sheet: true` (Heldenblatt), `chart: …`
-    (Karte aus Bildzeichen neben den Knöpfen), `page: "compass"` (Wegkompass mit Zifferblatt) und `page: "sky"` (Sternkarte). Feste Zeichnungen mit eigenen Plätzen
+    (Karte aus Bildzeichen neben den Knöpfen), `picture: …` (ein Bild im Rahmen neben einem Brief), `page: "compass"` (Wegkompass mit Zifferblatt) und `page: "sky"` (Sternkarte). Feste Zeichnungen mit eigenen Plätzen
     (Talentbaum, Zubehör, Hauptmenü) gehen über `grid`.
     (Fächer wie in einer Truhe), `cards: true` (bis zu vier große Karten), `wheel: true` (Rad mit sieben oder acht Fassungen), `sheet: true` (Heldenblatt), `chart: …` (Karte aus Bildzeichen neben den
     Knöpfen). Feste

@@ -236,7 +236,7 @@ export async function open(player, stack = held(player)?.stack) {
   const kind = BY_ITEM.get(stack.typeId), id = stack.typeId.slice(MOD.length);
   emit("map_read", { player, kind, place: found.id });
   return list(player, {
-    title: name(stack, found), body: lines(join("§7", t(`kaw.map.about.${kind}`)), "", join("§6", where(player, found)), "", join("§8", t("kaw.map.hint"))),
+    title: name(stack, found), body: lines(join("§7", t(`kaw.map.about.${kind}`)), "", join("§6", where(player, found)), "", join("§8", t("kaw.map.hint"))), picture: `textures/kaw/ui/${id}`,
     entries: [{ text: t("kaw.map.close"), icon: `textures/kaw/ui/${id}`, run: () => undefined }],
   });
 }

@@ -43,11 +43,11 @@ function open(player, block) {
   });
 }
 const chooseGround = (player, block, pattern) => list(player, {
-  title: windowName(pattern), body: t("gui.kingdomsatwar.glass_bench.ground"),
+  title: windowName(pattern), picture: `textures/kaw/item/window_${pattern}`, body: t("gui.kingdomsatwar.glass_bench.ground"),
   entries: [...dyesOf(player).map(ground => ({ text: colorName(ground), icon: iconOf(dyeItem(ground)), run: () => chooseFigure(player, block, pattern, ground) })), { text: t("kaw.menu.back"), run: () => open(player, block) }],
 });
 const chooseFigure = (player, block, pattern, ground) => list(player, {
-  title: windowName(pattern), body: lines(join(t("gui.kingdomsatwar.glass_bench.ground"), ": ", colorName(ground)), t("gui.kingdomsatwar.glass_bench.figure")),
+  title: windowName(pattern), picture: `textures/kaw/item/window_${pattern}`, body: lines(join(t("gui.kingdomsatwar.glass_bench.ground"), ": ", colorName(ground)), t("gui.kingdomsatwar.glass_bench.figure")),
   entries: [...dyesOf(player).map(figure => ({ text: colorName(figure), icon: iconOf(dyeItem(figure)), run: () => blow(player, block, pattern, ground, figure) })), { text: t("kaw.menu.back"), run: () => chooseGround(player, block, pattern) }],
 });
 

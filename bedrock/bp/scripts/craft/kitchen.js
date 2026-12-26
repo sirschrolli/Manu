@@ -227,7 +227,7 @@ export async function showDish(player, block, d, choice = []) {
     })),
   });
   return list(player, {
-    title: dishName(d.id),
+    title: dishName(d.id), picture: icon(d.id),
     body: lines(
       ...(block ? [] : [join("§e", t("item.kingdomsatwar.recipe_card.where", t(`kitchen.kingdomsatwar.station.${d.station}`), t(`kitchen.kingdomsatwar.world.${d.world}`)))]),
       join("§7", t(`kitchen.kingdomsatwar.world.${d.world}`), " · ", commas(d.games.map(game => t(`kitchen.kingdomsatwar.game.${game}`)))),

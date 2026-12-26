@@ -38,7 +38,7 @@ const openKinds = player => list(player, { title: t("kaw.admin.worn"), entries: 
   ...KINDS.map(kind => ({ text: t(`accessory.kingdomsatwar.slot.${kind}`), info: join("§8", String(all(kind).length)), icon: `textures/kaw/gui/hero/slot/${kind}`, run: () => openKind(player, kind) })), back(openAdmin)] });
 const openKind = (player, kind) => list(player, { title: t(`accessory.kingdomsatwar.slot.${kind}`), entries: [
   ...all(kind).map(id => ({ text: pieceName(id), icon: pieceIcon(id), run: () => openPiece(player, kind, id) })), back(() => openKinds(player))] });
-const openPiece = (player, kind, id) => list(player, { title: itemName(id), body: lines(...describe(id), ""), entries: [
+const openPiece = (player, kind, id) => list(player, { title: itemName(id), body: lines(...describe(id), ""), picture: pieceIcon(id), entries: [
   { text: join("§2§l", t("kaw.admin.worn.give")), icon: pieceIcon(id), run: () => (hand(player, new ItemStack(id)), openKind(player, kind)) }, back(() => openKind(player, kind))] });
 
 adminEntry({ order: 43, text: t("kaw.admin.worn"), icon: "textures/kaw/gui/hero/slot/ring", run: openKinds });

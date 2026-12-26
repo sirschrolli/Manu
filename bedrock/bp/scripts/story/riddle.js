@@ -332,7 +332,7 @@ export async function open(player) {
   try {
     const found = await read(player);
     if (!found || !player.isValid) return;
-    await list(player, { title: t("riddle.kingdomsatwar.title"), body: sheet(player, found), entries: [{ text: t("kaw.riddle.close"), icon: "textures/kaw/item/riddle_map", run: () => undefined }] });
+    await list(player, { title: t("riddle.kingdomsatwar.title"), body: sheet(player, found), picture: "textures/kaw/item/riddle_map", entries: [{ text: t("kaw.riddle.close"), icon: "textures/kaw/item/riddle_map", run: () => undefined }] });
   } finally {
     reading.delete(player.id);
   }

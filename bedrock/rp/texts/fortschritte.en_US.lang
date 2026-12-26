@@ -1,4 +1,5 @@
 kaw.progress.title=Advancements
+kaw.progress.tile=Progress
 kaw.progress.body=Pick a goal. Whatever you do along the way always counts.
 kaw.progress.count=%s of %s earned
 kaw.progress.of=%s of %s

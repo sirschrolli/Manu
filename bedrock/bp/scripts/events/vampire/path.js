@@ -82,7 +82,7 @@ export function openPath(player) {
 function openSkill(player, skill) {
   const r = rank(player, skill), can = canLearn(player, skill);
   return list(player, {
-    title: t(key(skill)),
+    title: t(key(skill)), picture: `textures/kaw/gui/vampire/${skill}`,
     body: lines(t(`${key(skill)}.desc`), "", ...[1, 2, 3].map(n => join(n <= r ? "§4" : "§7", gui("rank", n, EFFECT[skill](n)))), "", levelOf(player) < SKILLS[skill] ? gui("locked", SKILLS[skill]) : r >= MAX_RANK ? gui("max") : gui("points", unspent(player))),
     entries: [
       can && {
