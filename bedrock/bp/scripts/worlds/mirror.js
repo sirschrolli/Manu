@@ -15,7 +15,8 @@ import { raiseInStrips } from "../world/build.js";
 import { isFirm } from "../world/ground.js";
 import { withLoaded } from "../world/load.js";
 import { hurry } from "../world/pace.js";
-import { veiled } from "./arrive.js";
+import { docked } from "./arrive.js";
+import { veiled } from "./curtain.js";
 
 const OWN = "kingdomsatwar:", REALM = `${OWN}mirror_realm`, IMAGE = `${OWN}mirror_image`, OLD = `${OWN}ancient_mirror`, RETURN = `${OWN}return_mirror`;
 /** Höhe des Bodens, Abstand der Inseln voneinander, Ankunftsplatz, Schatztruhe und Spiegeltor – von der Mitte der Insel aus */
@@ -45,7 +46,19 @@ function inFront(block) {
   const way = free(1) ? (free(2) ? 2 : 1) : free(-1) ? (free(-2) ? -2 : -1) : 2;
   return { x: x + dx * way + 0.5, y, z: z + dz * way + 0.5, yaw: way > 0 ? yaw : yaw + 180 };
 }
-const moving = new Set();
+const moving = new Set(), building = new Map();
+/** Baut die Halle hinter einem Spiegel – einmal, auch wenn zwei Freunde ihn zugleich berühren. */
+function raiseHall(hall, realm) {
+  let running = building.get(hall.i);
+  if (!running) {
+    running = hurry(raiseInStrips("mirror_hall", { dimension: realm, ...center(hall) }, (box, fn) => withLoaded(realm, box, fn, "ankunft"))).then(() => {
+      hall.built = true;
+      mirrors.touch();
+    }).finally(() => building.delete(hall.i));
+    building.set(hall.i, running);
+  }
+  return running;
+}
 async function enter(player, block) {
   if (block.permutation.getState("kaw:cracked")) return say(player, "cracked");
   const { dimension } = block, at = [block.location.x, block.location.y, block.location.z];
@@ -56,24 +69,20 @@ async function enter(player, block) {
   sound(dimension, "AMETHYST_BLOCK_RESONATE", block.location, { volume: 1.2, pitch: 0.7 });
   particle(dimension, "end_rod", { ...player.location, y: player.location.y + 1 }, { count: 24, spread: { x: 0.3, y: 0.6, z: 0.3 }, speed: 0.05 });
   const realm = world.getDimension(REALM), goal = from(hall, ARRIVAL, 0.5);
-  if (!hall.built) {
-    await veiled(player, hurry(raiseInStrips("mirror_hall", { dimension: realm, ...center(hall) }, (box, fn) => withLoaded(realm, box, fn, "ankunft"))));
-    hall.built = true;
-    mirrors.touch();
-  }
-  await withLoaded(realm, { x0: Math.floor(goal.x) - 20, z0: 30, x1: Math.floor(goal.x) + 20, z1: 70 }, async () => {
-    if (!player.isValid) return;
-    player.teleport({ ...goal, y: FLOOR }, { dimension: realm, rotation: { x: 0, y: 180 } });
-    await system.waitTicks(20);
-    sound(realm, "AMETHYST_BLOCK_CHIME", goal, { volume: 1.5, pitch: 0.6 });
-    say(player, hall.looted ? "again" : "enter");
-  }, "ankunft");
+  await veiled(player, (async () => {
+    if (!hall.built) await raiseHall(hall, realm);
+    await docked(realm, goal, () => player.isValid && player.teleport({ ...goal, y: FLOOR }, { dimension: realm, rotation: { x: 0, y: 180 } }));
+  })(), { to: "mirror" });
+  await system.waitTicks(20);
+  if (!player.isValid) return;
+  sound(realm, "AMETHYST_BLOCK_CHIME", goal, { volume: 1.5, pitch: 0.6 });
+  say(player, hall.looted ? "again" : "enter");
 }
 async function leave(player) {
   const hall = hallAt(player.location.x), back = hall?.back[player.id], spawn = world.getDefaultSpawnLocation();
   const goal = back ?? { d: "minecraft:overworld", x: spawn.x + 0.5, y: undefined, z: spawn.z + 0.5, yaw: 0 }, dimension = world.getDimension(goal.d);
   sound(player.dimension, "AMETHYST_BLOCK_RESONATE", player.location, { volume: 1.2, pitch: 1.2 });
-  await veiled(player, withLoaded(dimension, { x0: Math.floor(goal.x) - 16, z0: Math.floor(goal.z) - 16, x1: Math.floor(goal.x) + 16, z1: Math.floor(goal.z) + 16 }, async () => {
+  await veiled(player, docked(dimension, goal, () => {
     const y = goal.y ?? (dimension.getTopmostBlock({ x: Math.floor(goal.x), z: Math.floor(goal.z) })?.y ?? 100) + 1;
     if (!player.isValid) return;
     player.teleport({ x: goal.x, y, z: goal.z }, { dimension, rotation: { x: 0, y: goal.yaw } });
@@ -82,8 +91,8 @@ async function leave(player) {
       if (hall.looted && hall.d === dimension.id) crack(dimension, hall.at) && soon(() => player.isValid && say(player, "shattered"));
       mirrors.touch();
     }
-    await system.waitTicks(20);
-  }, "ankunft"));
+  }), { to: goal.d === "minecraft:overworld" ? "home" : undefined });
+  await system.waitTicks(20);
 }
 /** Der alte Spiegel bekommt einen Sprung (beide Hälften). */
 function crack(dimension, [x, y, z]) {

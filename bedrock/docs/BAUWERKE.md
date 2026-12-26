@@ -169,8 +169,14 @@ Bedrock erlaubt eigenen Welten ohne Experiment nur den leeren Erzeuger und ein e
 - **Land** (`worlds/settle.js`, `piece.js`, je Welt eine Datei): entsteht in Schollen von 64 × 64 Blöcken vor den Spielern her, gerechnet nach den
   Höhenformeln der Java-Mod. Was fertig ist, steht in `kaw:boden/<welt>/…` und wird nie wieder angefasst.
 - **Gegenden**: In Java sind es Biome. `ask("land", { dimension, x, z, y })` nennt ihren Namen; undefined heißt, dass dort noch kein Land ist.
-- **Ankunft** (`worlds/arrive.js`): `ask("travel", { player, to, at })` macht erst das Land fertig und bringt dann den Spieler hin. Wer ins Nichts stürzt,
-  wird verwundet am nächsten Tor oder dort ausgespuckt, wo er zuletzt sicher stand.
+- **Ankunft** (`worlds/arrive.js`): `ask("travel", { player, to, at })` macht erst das Land fertig und bringt dann den Spieler hin – mitten in eine Scholle, dann
+  genügt diese eine. Solange ist es dunkel, mit Namen und einem Satz der Welt (`worlds/curtain.js`, auch auf dem Weg in die Kampfwelten); niemand kann ihm etwas
+  tun. Wer gleichzeitig kommt, kommt gemeinsam an (`docked`). `foresee(welt, { x, z })` lässt das Land drüben schon entstehen, wenn jemand Anstalten macht
+  (Rahmen, Schlüssel, Siegel). Wer ins Nichts stürzt, wird verwundet am nächsten Tor oder dort ausgespuckt, wo er zuletzt sicher stand.
+- **Dunst** (`worlds/air.js`): je Gegend in sechs Sichtweiten von 144 bis 20 Blöcken. Er endet immer vor dem, was noch entsteht, Land oder Bauwerk
+  (`clearing` in `settle.js`): Niemand sieht zu. `ask("sight", { player })` nennt die Weite.
+- **Himmel** (`ambience/vault.js`, `tools/kaw/vaultart.py`): Bedrock gibt eigenen Welten keinen. Abendsonne, Mond, Sterne, Milchstraße und Risse sind Leuchtbilder,
+  60 Blöcke um jeden Spieler.
 - **Tore** (`worlds/gates.js`): Schattentor, Feentor, Leerenriss, Abgrundriss, Gezeitentor, jedes mit Gegenstück und Rückweg.
 - **Bauwerke** (`worlds/sites.js`): Das Land kennt sie, bevor es entsteht, und formt sich danach.
 - **Erze** (`worlds/ores.js`) liegen schon im Boden, wenn er gesetzt wird; **Bewuchs** (`worlds/flora.js`) kommt nach dem Wasser, Kleines je Chunk auf einmal.
@@ -269,6 +275,9 @@ Raum stockfinster?), ein Bild mit `tools/bauwerk_schau.py` und auf dem Server `t
 ## Prüfen
 
 - `TESTS=tore` jedes Tor für sich hin und zurück, gebrochener Rahmen, Ankunft im Gedränge; `TESTS=welten` Ankunft, Land im Umkreis, Sturz in allen fünf Welten.
+- `TESTS=reise_zwei` zu zweit durch jedes Tor, zurück und noch einmal; `TESTS=reise_nebel` ob je etwas Unfertiges zu sehen ist und was Vorausdenken bringt;
+  `TESTS=reise_heim` Tod, Abmelden unterwegs und Neustart (hält den Server einmal an); `TESTS=kampfwelt_reise` der Weg in die Kampfwelten. Mit `SCHWACH=50` messen.
+- `TESTS=weltkarte` nimmt Land von oben auf, `tools/weltkarte.py PROTOKOLL PAKET BILD.png` zeichnet daraus schräge Ansichten.
 - `TESTS=welten_orte` Bauwerke dort; `TESTS=welten_ruhe` Schlaf und Bett; `TESTS=spiegel` das Spiegelreich; `TESTS=admin` Reisen über das Spielleiter-Menü.
 - `TESTS=sternensturz` Endportal und Enderauge; `TESTS=pruefungen` Prüfungsspawner und Tresore; `TESTS=fest` ob `isFirm` für jeden Block des Spiels stimmt.
 - `SAMEN=4711 TESTS=samen` (15 Minuten): alle Arten der Oberwelt, des Nethers und des Ends auf einem fremden Weltsamen – zu finden, gebaut, auf festem Grund.

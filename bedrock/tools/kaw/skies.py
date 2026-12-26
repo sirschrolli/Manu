@@ -8,7 +8,7 @@
 import json
 import re
 
-from . import vanillasounds
+from . import vanillasounds, vaultart
 from .common import MOD
 from .javacode import strip_comments
 
@@ -104,9 +104,11 @@ def vaults(ctx) -> int:
             ctx.warn(f"kein Himmel in {source}")
         ctx.copy_texture(f"environment/{picture}", f"particle/vault_{name}")
         tables[name] = {"columns": columns, "pictures": rows}
+    tables |= vaultart.run(ctx)
     ctx.write("bp", "scripts/data/vaults.js", "// Erzeugt von tools/kaw/skies.py aus AbyssSkyRenderer und CreationSkyRenderer: [Gier, Winkel vom Zenit, Drehung, halbe Breite, halbe Höhe (bei\n"
               "// Abstand 100), Feld im Bild, Helligkeit, …]; Abgrund: …, Phase, Takt, Abstand der Flammenstöße]; Schöpfung: …, Drehung je Sekunde, Takt, erst Wahre Gestalt?, erst\n"
-              f"// Allmächtiger?].\nexport const VAULTS = {json.dumps(tables, separators=(',', ':'))};\n")
+              "// Allmächtiger?]; Feenreich, Schattenwelt, Leere (vaultart.py): …, Funkeln, Takt, Phase, Farbe].\n"
+              f"export const VAULTS = {json.dumps(tables, separators=(',', ':'))};\n")
     return sum(len(t["pictures"]) for t in tables.values())
 
 

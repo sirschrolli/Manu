@@ -21,7 +21,7 @@ import { groundAt, isFirm } from "../world/ground.js";
 import { NotNow, withLoaded } from "../world/load.js";
 import { work } from "../world/pace.js";
 import { placesNear } from "../world/places.js";
-import { anchors, travel, travelling } from "./arrive.js";
+import { anchors, crossing, foresee, travel, travelling } from "./arrive.js";
 import { along, anchor, counterGate, faeGate, findFrame, isFrame, lens, light, outward, rift, riftHeight, see, shift, throneStage, tideGate, unrift, yawOf, yields } from "./masonry.js";
 import { realmOf } from "./realms.js";
 
@@ -37,15 +37,7 @@ const say = (player, color, key) => actionbar(player, color, t(key));
 // ------------------------------------------------------------------------------------------------------------ Hindurchgehen
 /** Bringt jemanden in eine Welt; `prepare(dimension, platz)` baut dort, was fehlt, und nennt den Platz vor dem Tor. */
 async function cross(player, to, at, prepare) {
-  if (realmOf(to)) return travel(player, to, at, { prepare });
-  const dimension = world.getDimension(to), x = Math.floor(at.x), z = Math.floor(at.z);
-  return withLoaded(dimension, { x0: x - 20, z0: z - 20, x1: x + 20, z1: z + 20 }, async () => {
-    const goal = await prepare(dimension, at);
-    if (!player.isValid || !goal) return undefined;
-    player.teleport(goal, { dimension, rotation: { x: 0, y: goal.yaw ?? player.getRotation().y } });
-    await system.waitTicks(40);
-    return goal;
-  }, "ankunft");
+  return realmOf(to) ? travel(player, to, at, { prepare }) : crossing(player, world.getDimension(to), at, prepare);
 }
 /** Zwei Blöcke vor der Unterkante, mit dem Rücken zum Tor; ist es dort zu eng, auf der anderen Seite. */
 function before(dimension, foot, axis) {
@@ -77,9 +69,10 @@ async function throughShadow(player) {
       return { x: at.x + 0.5, y: (floor?.y ?? 90) + 1, z: at.z + 0.5 };
     });
   }
-  const known = gates.data.shadow && spot(gates.data.shadow);
-  return cross(player, SHADOW, known ?? player.location, async (dimension, place) => {
-    const center = known ?? { x: Math.floor(place.x), y: Math.floor(place.y), z: Math.floor(place.z) };
+  // (wo es herauskommt, fragt erst, wer drüben an der Reihe ist: Gehen zwei zugleich, hat der Erste das Gegentor da schon gebaut)
+  const known = () => gates.data.shadow && spot(gates.data.shadow);
+  return cross(player, SHADOW, known() ?? seal ?? player.location, async (dimension, place) => {
+    const center = known() ?? { x: Math.floor(place.x), y: Math.floor(place.y), z: Math.floor(place.z) };
     if (see(dimension, center)?.typeId !== `${OWN}shadow_portal`) {
       await work(counterGate(dimension, center), "Gegentor");
       gates.data.shadow = list(center);
@@ -159,6 +152,7 @@ async function throughRift(player, kind, at) {
     return cross(player, OVERWORLD, home, dimension => ({ x: home.x + 0.5, y: (floorAt(dimension, Math.floor(home.x), Math.floor(home.z))?.y ?? 90) + 1, z: home.z + 0.5 }));
   }
   return cross(player, HOMES[kind], spot(here.at), async (dimension, place) => {
+    if (here.to) return before(dimension, spot(here.to.at), riftAt(here.to.d, here.to.at)?.a ?? here.a);        // (ein Freund war einen Augenblick schneller)
     const bottom = await dropAnchor(dimension, kind, place, here.a);
     here.to = { d: HOMES[kind], at: list(bottom) };
     riftAt(HOMES[kind], here.to.at).to = { d: here.d, at: here.at };
@@ -244,6 +238,7 @@ const RITUAL = {
 };
 /** Drei Herzschläge, Funken sammeln sich an der Linse – dann reißt es auf. */
 async function tear(dimension, kind, bottom, axis) {
+  if (dimension.id !== HOMES[kind]) foresee(kind, bottom);
   const r = RITUAL[kind], heart = center(bottom, kind), side = along(axis), high = riftHeight(kind);
   sound(dimension, r.start[0], heart, { volume: r.start[1], pitch: r.start[2] });
   for (let age = 2; age < r.ticks; age += 2) {
@@ -305,6 +300,7 @@ function kindle(dimension, kind, clicked, face) {
   const frame = findFrame(dimension, kind, { x: clicked.x + a, y: clicked.y + b, z: clicked.z + c }) ?? (b === 0 ? findFrame(dimension, kind, { ...clicked, y: clicked.y + 1 }) : undefined);
   if (!frame) return false;
   light(dimension, kind, frame);
+  if (dimension.id === OVERWORLD) foresee(kind === "fae" ? "fae" : "urmeer", clicked);
   const foot = shift(frame.corner, frame.axis, Math.floor(frame.wide / 2)), heart = shift(foot, frame.axis, 0, frame.high / 2);
   gates.data[kind].push({ d: dimension.id, at: list(foot), a: frame.axis });
   gates.touch();
@@ -319,13 +315,54 @@ answer("use_gate", ({ player, key, block, face }) => {
 });
 // das Herz des Meeres ist ein Gegenstand von Minecraft; es bleibt dabei ganz
 world.beforeEvents.playerInteractWithBlock.subscribe(guard("Tore", event => {
-  if (!event.isFirstEvent || event.itemStack?.typeId !== "minecraft:heart_of_the_sea" || !isFrame("tide", event.block.typeId)) return;
+  if (!event.isFirstEvent || event.itemStack?.typeId !== HEART || !isFrame("tide", event.block.typeId)) return;
   const { player, blockFace } = event, at = { ...event.block.location }, dimension = player.dimension;
   event.cancel = true;
   system.run(guard("Gezeitentor", () => {
     if (!kindle(dimension, "tide", at, blockFace)) say(player, "§b", "block.kingdomsatwar.tide_gate.no_frame");
   }));
 }));
+
+// ------------------------------------------------------------------------------------------------------------ Wer bald hindurchgeht
+// Drüben entsteht das Land schon, während hier noch der Rahmen wächst, das Siegel bricht oder jemand den Schlüssel in der Hand hält (foresee in arrive.js)
+const HEART = "minecraft:heart_of_the_sea";
+/** Hat er ein Herz des Meeres dabei? Prismarin allein verrät noch nicht, dass jemand ein Gezeitentor baut. */
+const heartful = player => {
+  const bag = player.getComponent("minecraft:inventory")?.container;
+  for (let i = 0; i < (bag?.size ?? 0); i++) if (bag.getItem(i)?.typeId === HEART) return true;
+  return false;
+};
+world.afterEvents.playerPlaceBlock.subscribe(guard("Bald auf Reisen", ({ player, block, dimension }) => {
+  if (dimension.id !== OVERWORLD || !block.isValid) return;
+  if (isFrame("fae", block.typeId)) foresee("fae", block.location);
+  else if (isFrame("tide", block.typeId) && heartful(player)) foresee("urmeer", block.location);
+}));
+on("place_entered", ({ player, id }) => id === "sunken_temple" && player.dimension.id === OVERWORLD && heartful(player) && foresee("urmeer", player.location));
+on("seal_broken", ({ center: at }) => gates.data.shadow || foresee("shadow", at));
+/** Schlüssel in der Hand -> [Welt dahinter, in welchen Welten er etwas öffnet] */
+const HELD = {
+  [`${OWN}shadow_heart`]: ["void", id => id.startsWith("minecraft:")], [`${OWN}rift_key`]: ["abyss", id => id === VOID], [HEART]: ["urmeer", id => id === OVERWORLD],
+  [`${OWN}fae_dust`]: ["fae", id => id === OVERWORLD],
+};
+const stood = new Map();
+every(30, () => {
+  for (const player of everyone()) {
+    if (!player.isValid || realmOf(player.dimension)?.name === "fae") continue;
+    const at = player.location, id = player.dimension.id, last = stood.get(player.id), [to, opens] = HELD[player.getComponent("minecraft:equippable")?.getEquipment("Mainhand")?.typeId] ?? [];
+    stood.set(player.id, { at, id });
+    // (er steht damit an einer Stelle; wer nur vorbeiläuft, will nichts öffnen)
+    const still = last?.id === id && flat(last.at, at) < 4;
+    if (still && to && opens(id)) foresee(to, at);
+    // ein Tor, durch das noch niemand ging
+    if (id === OVERWORLD && !gates.data.shadow) {
+      const seal = ask("seal_center", {}, undefined);
+      if (seal && flat(seal, at) < 48 && see(player.dimension, seal)?.typeId === `${OWN}shadow_portal`) foresee("shadow", seal);
+    }
+    const rift = riftNear(id, at, 32);
+    if (rift && !rift.to && id !== HOMES[rift.k]) foresee(rift.k, spot(rift.at));
+  }
+}, "Bald auf Reisen");
+world.afterEvents.playerLeave.subscribe(({ playerId }) => stood.delete(playerId));
 
 // ------------------------------------------------------------------------------------------------------------ Bricht der Rahmen, erlischt das Tor
 const VEIL_OF = { [LINKS.fae.veil]: "fae", [LINKS.tide.veil]: "tide" };

@@ -67,6 +67,7 @@ probe("Gegenprobe Kampfwelt: Tod", async ({ ok, equal, player, wait }) => {
           equal([count(a.me), count(b.me), ground()], [ALL, {}, 0], `${text}, ${name}: Annika hat schon auf dem Todesbildschirm alles, genau einmal`);
           for (const { act } of [a, b]) await act("respawn");
           for (let i = 0; i < 60 && [a.me, b.me].some(me => life(me).currentValue <= 0); i++) await wait(2);
+          for (let i = 0; i < 80 && [a.me, b.me].some(me => me.dimension.id !== "minecraft:overworld"); i++) await wait(2);
           await wait(30);
           equal([count(a.me), count(b.me), ground()], [ALL, {}, 0], `${text}, ${name}: … und nach dem Wiedererscheinen`);
           if (name === "Treffer") equal([bagOf(a.me).getItem(0)?.typeId, bagOf(a.me).getItem(12)?.amount, wornBy(a.me).getEquipment(EquipmentSlot.Chest)?.typeId], [GEAR.sword, 7, GEAR.chest], `${text}: jedes an seinem Platz`);

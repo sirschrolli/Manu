@@ -137,15 +137,19 @@ class Site {
     for (const [chunk, list] of this.waiting.entries()) {
       for (let i = 0; i < list.length;) {
         const touched = new Set(), group = [];
+        let wet = false;
         for (let bulk = 0; i < list.length && (!bulk || bulk < BULK); i++) {
           const [, { x, y, z }, , size] = list[i];
-          bulk += size.x * size.y * size.z * (sea !== undefined && y <= sea ? WET : 1);
+          const drowned = sea !== undefined && y <= sea;
+          wet ||= drowned;
+          bulk += size.x * size.y * size.z * (drowned ? WET : 1);
           for (let a = x >> 4; a <= x + size.x - 1 >> 4; a++) for (let b = y >> 4; b <= y + size.y - 1 >> 4; b++) for (let c = z >> 4; c <= z + size.z - 1 >> 4; c++) touched.add(`${a},${b},${c}`);
           group.push(list[i]);
         }
         yield* breathe(dimension, piece.X + (chunk >> 2) * 16 + 8, piece.Z + (chunk & 3) * 16 + 8, touched.size);
         for (const [tile, at, options] of group) world.structureManager.place(tile, dimension, at, options);
-        yield sea === undefined ? undefined : SOAK;
+        // (nur wo wirklich Wasser angestoßen wurde: Auf trockenem Land kostete das je Scholle eine Sekunde)
+        yield wet ? SOAK : undefined;
       }
       list.length = 0;
     }

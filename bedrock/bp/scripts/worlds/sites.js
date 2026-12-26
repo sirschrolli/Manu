@@ -31,8 +31,10 @@ const box = spec => spec.box ?? [0, 1, 2].map(i => Math.min(...spec.parts.map(p 
 // ------------------------------------------------------------------------------------------------------------ Würfeln
 /** Rohe Schollen eines Kastens (ohne Bauwerke), als Auskunft über Höhen: `top(x, z, lage)`, `land(x, z)` */
 async function survey(realm, raw, x0, z0, x1, z1) {
-  const pieces = new Map();
-  for (let sx = Math.floor(x0 / SIDE); sx <= Math.floor(x1 / SIDE); sx++) for (let sz = Math.floor(z0 / SIDE); sz <= Math.floor(z1 / SIDE); sz++) pieces.set(`${sx},${sz}`, await raw(realm, sx, sz));
+  const pieces = new Map(), wanted = [];
+  for (let sx = Math.floor(x0 / SIDE); sx <= Math.floor(x1 / SIDE); sx++) for (let sz = Math.floor(z0 / SIDE); sz <= Math.floor(z1 / SIDE); sz++) wanted.push([sx, sz]);
+  // (alle zugleich: Nacheinander kostete jede zwei Ticks, und darauf wartet, wer gerade reist)
+  await Promise.all(wanted.map(async ([sx, sz]) => pieces.set(`${sx},${sz}`, await raw(realm, sx, sz))));
   const at = (x, z) => pieces.get(`${Math.floor(x / SIDE)},${Math.floor(z / SIDE)}`);
   return {
     top(x, z, layer = 0) {

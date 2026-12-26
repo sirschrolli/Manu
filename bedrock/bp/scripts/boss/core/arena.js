@@ -23,12 +23,15 @@ import { everyone } from "../../core/everyone.js";
 import { hurt } from "../../core/combat.js";
 import { sound } from "../../core/fx.js";
 import { ownerId } from "../../core/owner.js";
+import { arriving } from "../../core/screen.js";
 import { book } from "../../core/store.js";
 import { actionbar, t, tell } from "../../core/text.js";
 import { every, guard, report } from "../../core/time.js";
 import { flat } from "../../core/vec.js";
 import { isFirm } from "../../world/ground.js";
 import { NotNow } from "../../world/load.js";
+import { homeward } from "../../worlds/arrive.js";
+import { veiled } from "../../worlds/curtain.js";
 import { withArea, work } from "./area.js";
 import { allBosses, bossOf } from "./define.js";
 import { fighter } from "./foes.js";
@@ -179,9 +182,14 @@ export async function startArena(options) {
       loot: { x: loot.x, y: loot.y, z: loot.z }, fighters: [], boss: undefined, won: 0, missing: 0, building: true };
     log.data.fights.push(fight);
     log.touch();
+    // bis sie dort stehen, bleibt es dunkel (die Bühne entsteht vielleicht erst), mit dem Namen der Welt darin
+    const waiting = new Set();
+    let arrived;
+    const there = new Promise(done => (arrived = done));
     try {
       for (const player of who()) {
-        veil(player, 2.5);
+        waiting.add(player.id);
+        veiled(player, there, { to: name, after: 8, rest: 0.6 }).catch(error => report("Schleier zur Kampfwelt", error));
         sound(dimension, "PORTAL_TRIGGER", player.location, { volume: 0.7, pitch: 1.3 });
       }
       await ready(fight, options);
@@ -195,13 +203,15 @@ export async function startArena(options) {
         const at = options.spots?.(to, fight.center, players.length + men.length) ?? spots(to, fight.center, options.spawn ?? rules.spawn, players.length + men.length);
         players.forEach((player, i) => {
           enter(fight, player, at[i], true);
-          veil(player, 0.6);
+          if (!waiting.has(player.id)) veil(player, 0.6);
           tell(player, "§d", pulled ?? t(`${texts(fight)}.pulled`));
           tell(player, "§7", t("message.kingdomsatwar.arena.rules"));
         });
         men.forEach((soldier, i) => enter(fight, soldier, at[players.length + i], false));
+        arrived();
         log.save();
-        await system.waitTicks(5);
+        // der Boss erwacht erst, wenn sie die neue Welt vor sich sehen (ihre Geräte laden sie noch)
+        for (let i = 0; i < 10 && (i < 4 || players.some(player => player.isValid && arriving(player))); i++) await system.waitTicks(5);
         const foe = await boss?.(to, { x: fight.center.x + 0.5, y: fight.center.y + 1, z: fight.center.z + 0.5 }, fight);
         fight.boss = foe?.entity?.id;
         sound(to, "PORTAL_TRAVEL", fight.center, { volume: 0.6, pitch: 1.3 });
@@ -214,6 +224,8 @@ export async function startArena(options) {
       report(`Kampfwelt ${name}`, error);
       await finish(fight, false);
       return undefined;
+    } finally {
+      arrived();
     }
   } finally {
     busy.delete(key);
@@ -225,9 +237,11 @@ export async function joinArena(fight, player) {
   if (!fight || fight.won || fight.building || fight.ending || !fighter(player) || inside(player, fight)) return false;
   const other = fightOf(player);
   if (other && other !== fight) return false;
-  veil(player, 1);
   const to = place(fight);
   await withArea(to, fight.center, 24, async () => {
+    // (jede halbe Sekunde wird gefragt, wer noch dort steht: Vielleicht ist er inzwischen schon hier)
+    if (!player.isValid || fight.ending || !fighter(player) || inside(player, fight)) return;
+    veil(player, 0.6);
     enter(fight, player, spots(to, fight.center, ARENAS[fight.world].spawn, 1)[0], true);
     tell(player, "§d", t(`${texts(fight)}.pulled`));
     tell(player, "§7", t("message.kingdomsatwar.arena.rules"));
@@ -419,12 +433,8 @@ export async function finish(fight, won) {
   log.save();
 }
 
-/** Schickt ihn an seinen Schlafplatz, sonst an den Anfang der Welt. */
-export function toSpawn(player) {
-  const own = player.getSpawnPoint(), start = world.getDefaultSpawnLocation(), over = world.getDimension("overworld");
-  const at = own ?? { x: start.x, y: start.y > over.heightRange.max - 2 ? 120 : start.y, z: start.z };
-  player.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { dimension: own?.dimension ?? over });
-}
+/** Schickt ihn an seinen Schlafplatz, sonst an den Anfang der Welt, auf festen Boden. */
+export const toSpawn = player => void homeward(player).catch(error => report("Heimweg", error));
 
 // Wer abgemeldet war, als sein Kampf endete, kehrt beim Anmelden zurück; wer ohne Kampf in einer Kampfwelt steht, auch
 world.afterEvents.playerSpawn.subscribe(guard("Kampfwelt: Anmeldung", ({ player, initialSpawn }) => {

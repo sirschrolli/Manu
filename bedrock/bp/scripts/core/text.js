@@ -37,8 +37,9 @@ const LETTERS = {
 const FOREIGN = new RegExp(`[${Object.keys(LETTERS).join("")}]`, "g");
 export const letters = text => text.replace(FOREIGN, letter => LETTERS[letter]);
 
+/** Ein Stück Text, wie das Spiel es haben will; eine Liste wird zu einem Stück aus mehreren (eine Liste IN einer Nachricht nimmt das Spiel nicht an). */
 export function raw(value) {
-  return value !== null && typeof value === "object" ? value : { text: letters(String(value)) };
+  return Array.isArray(value) ? join(...value) : value !== null && typeof value === "object" ? value : { text: letters(String(value)) };
 }
 
 /** Mehrere Stücke hintereinander. Was es nicht gibt (`bedingung && …`), entfällt. */

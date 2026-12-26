@@ -74,8 +74,10 @@ FOOTING = {
     **dict.fromkeys(("crystal_tree", "small_crystal_tree", "crystal_giant"), {"names": [K + n for n in ("void_moss", "void_stone", "stardust")]}),
 }
 #: Worauf Pflanzen von Minecraft hier stehen
-SOIL = {"short_grass": _GREEN, "poppy": _GREEN, "tall_grass": _GREEN, "fern": _GREEN, "dandelion": _GREEN, "melon": _GREEN, "dead_bush": {"tags": ["sand"]},
-        "crimson_roots": {"names": ["minecraft:crimson_nylium", "minecraft:grass_block"]}}
+SOIL = {**dict.fromkeys(("short_grass", "poppy", "tall_grass", "fern", "dandelion", "melon", "cornflower", "oxeye_daisy", "azure_bluet"), _GREEN), "dead_bush": {"tags": ["sand"]},
+        "crimson_roots": {"names": ["minecraft:crimson_nylium", "minecraft:grass_block"]}, "crimson_fungus": {"names": ["minecraft:crimson_nylium"]}}
+#: Die Böden des Abgrunds, für das, was dort über Java hinaus steht (`Flora.extra`)
+_NETHER, _END, _SHADE = {"names": ["minecraft:netherrack", "minecraft:blackstone"]}, {"names": ["minecraft:end_stone"]}, {"names": [K + "shadow_grass"]}
 #: Das macht das Land selbst (bp/scripts/worlds); die Korallen stehen unten bei `extra`
 ELSEWHERE = re.compile(r"/ore_|fae/(mondhain|mystik_stage|moonstone_quarry)$|/coral_gardens$")
 #: Reihenfolge auf einer Scholle: erst, was den Boden ändert, dann Großes (von klein nach groß, damit der Riese ganz bleibt), dann Kleines
@@ -330,8 +332,21 @@ class Flora:
         """Was in Java Features von Minecraft beisteuern: Korallen, Seegras, Tang, Gras und Zuckerrohr."""
         grass = lambda n, tall: {"k": "bed", "n": n, "m": 8, "r": 6, "deep": 2, "of": [[100 - tall, self.block("minecraft:seagrass")], [tall, *self.plant("minecraft:tall_seagrass")]]}  # noqa: E731
         kelp = lambda n: {"k": "kelp", "n": n, "m": 10, "r": 6, "giant": 0.1}  # noqa: E731
+        plants = lambda name, n, m: {"k": "patch", "n": n, "m": m, "r": 6, "of": [[1, *self.plant(K + name)]], "soil": self.plant_soil(K + name)}  # noqa: E731
         coral = lambda n: [{"k": "shape", "of": self.coral(), "n": n, "wet": 999, "fit": 1, "o": 12}, {**self.corals(), "n": 1.5}]  # noqa: E731
+        also = self.also
         return {
+            # Der Abgrund ist aus Stücken anderer Welten zusammengebrochen: Auf seinen weiten Platten steht mehr davon als in Java, damit sie nicht kahl sind
+            "abyss_fractured_lands": lambda: [also("young_oak", 1, _GREEN), also("oak_tree", 0.5, _GREEN), also("birch_tree", 0.3, _GREEN), also("oak_bush", 0.8, _GREEN), also("young_birch", 0.3, _GREEN),
+                                              also("forest_fallen_oaks", 0.12, _GREEN), also("forest_mossy_boulders", 0.2, _GREEN), also("world_remnant", 0.07, _GREEN),
+                                              self.green("tall_grass", 1, 8), self.green("fern", 1, 6), self.green("dandelion", 0.5, 6), self.green("cornflower", 0.5, 6), self.green("oxeye_daisy", 0.4, 6)],
+            "abyss_ember_falls": lambda: [also("ash_fields_spires", 0.25, _NETHER), also("ash_fields_vents", 0.12, _NETHER), also("bone_arch", 0.06, _NETHER),
+                                          {"k": "patch", "n": 0.8, "m": 5, "r": 5, "of": [[1, self.block("minecraft:crimson_fungus")]], "soil": self.plant_soil("minecraft:crimson_fungus")}],
+            "abyss_star_wreck": lambda: [also("chorus", 1.5, _END), also("shard_spire", 0.2, _END), also("void_ruin", 0.05, _END), also("world_remnant", 0.03, _END)],
+            "abyss_shadow_chasm": lambda: [also("shadow_tree", 0.7, _SHADE), plants("moonflower", 0.7, 6), plants("star_blossom", 0.5, 5), plants("moon_fern", 0.4, 4)],
+            "abyss_seam": lambda: [also("young_oak", 0.6, _GREEN), also("shadow_tree", 0.6, _SHADE), also("chorus", 0.6, _END), also("world_remnant", 0.05, _GREEN), self.green("poppy", 0.5, 5)],
+            # Im Schattenmeer glimmen Algen am Grund, dazwischen steht Tang (in Java ist er leer)
+            "abyssal_sea": lambda: [{"k": "bed", "n": 0.6, "m": 40, "r": 7, "deep": 5, "of": [[20, self.block(K + "glow_algae")], [2, self.block(K + "glow_coral")]]}, {**kelp(0.5), "giant": 0}],
             "urmeer_coral_garden": lambda: [*coral(3.5), grass(6, 30)], "urmeer_reef": lambda: [*coral(2.5), grass(5, 30)], "urmeer_deep": lambda: [grass(4, 70), kelp(0.8)],
             "urmeer_trench": lambda: [grass(2, 80)], "urmeer_glow_depths": lambda: [grass(2, 80)], "urmeer_pearl_grounds": lambda: [grass(5, 30)],
             "urmeer_kelp_forest": lambda: [grass(5, 70), kelp(2)],
@@ -339,6 +354,15 @@ class Flora:
                                      self.green("dandelion", 0.3, 5), self.green("melon", 0.02, 4),
                                      {"k": "reeds", "n": 1.2, "m": 10, "of": [self.block("minecraft:sugar_cane", age=0)], "stack": 3, "soil": self.soil({"tags": ["dirt", "grass", "sand"]})}],
         }.get(land, lambda: [])()
+
+    def also(self, name, n, soil) -> dict | None:
+        """Eine Form, die es schon gibt, auch in einer anderen Gegend: eine der Oberwelt (landscape.py) oder eine aus SHAPES."""
+        found = [(path, count) for path, (own, count) in SHAPES.items() if own == name]
+        if name not in self.land.built and not found:
+            self.ctx.warn(f"Bewuchs: die Form {name} gibt es nicht")
+            return None
+        shape = self.shape(name, found[0][1] if found else len(self.land.built[name]), tuple(path for path, _ in found[:1]))
+        return {"k": "shape", "of": name, "n": n, "soil": self.soil(soil), "o": FIRST.get(name, 10 + min(60, shape["size"] // 20)), **({"sink": 1} if SINKS.search(name) else {})}
 
     def green(self, name, n, m) -> dict:
         return {"k": "patch", "n": n, "m": m, "r": 6, "of": [[1, *self.plant("minecraft:" + name)]], "soil": self.plant_soil("minecraft:" + name)}

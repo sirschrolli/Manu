@@ -2,6 +2,7 @@
 import { ItemStack, system, world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { answer, on } from "../core/bus.js";
+import { marked } from "../core/screen.js";
 import { steel } from "./lib/boss.js";
 import { bossIn, fightOf, fights, inArena, startArena, summonBoss } from "../boss/core/index.js";
 
@@ -23,8 +24,16 @@ probe("kampfwelt", async ({ ok, equal, player, dimension, at, wait }) => {
   const spear = dimension.spawnEntity("kingdomsatwar:spearman", { x: at.x + 4.5, y: at.y, z: at.z + 0.5 });
   spear.setDynamicProperty("kaw:owner", a.me.id);
   const begin = system.currentTick;
+  // wie lange er im Dunkeln steht, und ob ihm solange jemand sagt, wohin es geht
+  let gone, board;
+  const watch = system.runInterval(() => {
+    if (a.me.dimension.id === "kingdomsatwar:arcane_sphere") gone ??= system.currentTick - begin;
+    else board ??= marked(a.me, "kaw:titel");
+  }, 1);
   const fight = await startArena({ world: "arcane_sphere", stage: "fire", dimension, focus: at, lair: { probe: 1 }, players: [a.me, b.me], boss: enemy });
-  console.warn(`[KAW] Sphäre: ${system.currentTick - begin} Ticks bis zum Kampf, Mitte ${JSON.stringify(fight?.center)}`);
+  system.clearRun(watch);
+  console.warn(`[KAW] Sphäre: drüben nach ${gone} Ticks, ${system.currentTick - begin} Ticks bis zum Kampf, Mitte ${JSON.stringify(fight?.center)}, Tafel ${JSON.stringify(board)?.includes("arcane_sphere") ? "da" : "fehlt"}`);
+  ok(gone < 24 || JSON.stringify(board)?.includes("arcane_sphere"), `keine Tafel auf dem Weg in die Sphäre (${gone} Ticks)`);
   if (!ok(fight, "kein Kampf")) return;
   await wait(20);
   const sphere = world.getDimension("kingdomsatwar:arcane_sphere");
@@ -76,8 +85,10 @@ probe("kampfwelt", async ({ ok, equal, player, dimension, at, wait }) => {
   b.me.kill();
   await wait(5);
   await b.act("respawn");
-  await wait(30);
+  for (let i = 0; i < 80 && b.me.dimension.id !== "minecraft:overworld"; i++) await wait(2);      // (der Heimweg lädt erst den Anfang der Welt)
   equal(b.me.dimension.id, "minecraft:overworld", "nach dem Tod daheim");
+  await wait(25);
+  ok(b.me.isOnGround && b.me.getComponent("minecraft:health").currentValue >= 19, `daheim nicht heil auf dem Boden (${JSON.stringify(b.me.location)}, Leben ${b.me.getComponent("minecraft:health").currentValue})`);
   ok(!bag(b.me).getItem(0), "der Gefallene hat noch etwas bei sich");
   ok(sphere.getEntities({ type: "minecraft:item", location: fight.center, maxDistance: 60 }).length === 0, "seine Sachen liegen noch da");
 

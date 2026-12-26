@@ -1,17 +1,20 @@
-// Gemalte Himmel, wie AbyssSkyRenderer und CreationSkyRenderer der Java-Mod: Über dem Abgrund (und dem Weltenschlund) klaffen glühende Risse, über der Schöpfung stehen
+// Gemalte Himmel. Über Feenreich, Schattenwelt und Leere stehen Abendsonne, Mond und Sterne still, wie in Java (tools/kaw/vaultart.py). Und wie AbyssSkyRenderer und
+// CreationSkyRenderer der Java-Mod: Über dem Abgrund (und dem Weltenschlund) klaffen glühende Risse, über der Schöpfung stehen
 // Sonnenrad, Nebel, eine Galaxie und ferne Welten. Den Himmel selbst lässt Bedrock nicht bemalen – darum hängen hier große Leuchtbilder rund um jeden Spieler,
 // zweimal je Sekunde erneuert (die alten blenden aus, während die neuen kommen) und nur die, die er sehen kann. Wer keine Teilchen will, sieht auch keine Risse.
 //
 //   emit("sky_mood", { dimension, flare: 1 })                       alles flammt auf und verlischt in vier Sekunden (Zorn des Weltenfressers, Jüngstes Gericht)
 //   emit("sky_mood", { dimension, reveal: 1, sunrise: 0, eclipse: 0 })   Schöpfung: die Wahre Gestalt, die Sonne des Allmächtigen, das Schwarze Loch (je 0 bis 1)
 import { MolangVariableMap, system } from "@minecraft/server";
-import { on } from "../core/bus.js";
+import { ask, on } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
+import { struck } from "../core/ray.js";
 import { every } from "../core/time.js";
 import { VAULTS } from "../data/vaults.js";
 import { setting } from "./settings.js";
 
-const SKIES = { "kingdomsatwar:the_abyss": "abyss", "kingdomsatwar:world_maw": "abyss", "kingdomsatwar:creation": "creation" };
+const SKIES = { "kingdomsatwar:the_abyss": "abyss", "kingdomsatwar:world_maw": "abyss", "kingdomsatwar:creation": "creation",
+  "kingdomsatwar:fae_realm": "fae", "kingdomsatwar:shadow_world": "shadow", "kingdomsatwar:the_void": "void" };
 /** So weit weg hängen die Bilder (Blöcke), so oft werden sie erneuert (Ticks). */
 const FAR = 60, STEP = 10, RAD = Math.PI / 180;
 const WHITE = { red: 1, green: 1, blue: 1 };
@@ -25,7 +28,7 @@ function hang(name, columns, [yaw, zenith, roll, width, height, cell, ...rest]) 
   map.setFloat("variable.column", cell % columns);
   map.setFloat("variable.row", Math.floor(cell / columns));
   return {
-    id: `kingdomsatwar:vault_${name}`, map, roll: roll * RAD, cell, rest,
+    id: `kingdomsatwar:vault_${VAULTS[name].sheet ?? name}`, map, roll: roll * RAD, cell, rest,
     dir: { x: -sinZ * sinY, y: cosZ, z: sinZ * cosY }, across: { x: cosY, y: 0, z: sinY }, along: { x: -cosZ * sinY, y: -sinZ, z: cosZ * cosY },
     // zu sehen, solange der Blick höchstens so weit daneben geht: halber Bildschirm, halbes Bild und was man bis zum nächsten Mal weiterdreht
     edge: Math.cos(Math.min(180, 70 + Math.atan(Math.max(width, height) / 100) / RAD) * RAD),
@@ -60,6 +63,22 @@ function rift([bright, phase, speed, period], seconds) {
   const since = (seconds + phase * 7) % period, flame = since < 0.25 ? since / 0.25 : Math.exp(-(since - 0.25) * 1.6);
   return clamp(bright * (0.84 + 0.11 * Math.sin(seconds * speed + phase) + 0.05 * Math.sin(seconds * 2.3 + phase * 1.7) + 0.35 * flame));
 }
+
+// ------------------------------------------------------------------------------------------------------------------ Feenreich, Schattenwelt, Leere
+const SUN = 0, MOON = 2;
+/** Sonne und Mond hängen vor allem, was weiter weg ist als FAR: Steht dort ein Berg oder ein Wald davor, sind sie eben untergegangen. */
+function hidden(player, head, { cell, dir }) {
+  if (cell !== SUN && cell !== MOON) return false;
+  try {
+    return struck(player.dimension, { x: head.x + dir.x * FAR, y: head.y + dir.y * FAR, z: head.z + dir.z * FAR }, dir, 84, { passable: true }) !== undefined;
+  } catch {
+    return false;                                                    // dort ist nichts geladen
+  }
+}
+/** Im dichten Nebel sieht man keine Sterne: so viel bleibt von ihnen */
+const clearness = player => clamp((ask("sight", { player }, 144) - 40) / 60);
+/** Sterne funkeln, Mond und Abendsonne atmen kaum merklich. */
+const twinkle = ([bright, deep, speed, phase, red, green, blue], seconds) => ({ glow: clamp(bright * (1 - deep * (0.5 + 0.5 * Math.sin(seconds * speed + phase)))), color: { red, green, blue } });
 
 // ------------------------------------------------------------------------------------------------------------------ Schöpfung
 const WHEEL = 0, HALO = 12;
@@ -99,13 +118,19 @@ export function paint(player, now = system.currentTick) {
   const head = player.getHeadLocation(), view = player.getViewDirection(), own = player.getVelocity(), pace = Math.hypot(own.x, own.y, own.z);
   // die Bilder wandern mit ihm mit, sonst blieben sie beim Laufen zurück
   const move = pace < 0.0005 ? { x: 0, y: 1, z: 0 } : { x: own.x / pace, y: own.y / pace, z: own.z / pace }, speed = pace < 0.0005 ? 0 : pace * 20;
-  const seconds = (now % 1728000) / 20, m = mood(id);
+  const seconds = (now % 1728000) / 20, m = mood(id), clear = name === "creation" ? 1 : clearness(player);
+  if (!clear) return 0;
   let shown = 0;
   pictures(name).forEach((picture, i) => {
     if (wish === "few" && picture.rest[0] < 0.7) return;             // auf schwachen Handys nur die großen, hellen
     if (name === "abyss") {
-      shown += show(player, head, view, move, speed, picture, rift(picture.rest, seconds));
+      shown += show(player, head, view, move, speed, picture, rift(picture.rest, seconds) * clear);
       if (m.flare > 0.05) shown += show(player, head, view, move, speed, picture, m.flare * (0.75 + 0.25 * picture.rest[0]), { red: 1, green: 0.92, blue: 0.85 });
+      return;
+    }
+    if (name !== "creation") {
+      const { glow, color } = twinkle(picture.rest, seconds);
+      if (!hidden(player, head, picture)) shown += show(player, head, view, move, speed, picture, glow * clear, color);
       return;
     }
     const lit = light(picture, i, seconds, m), spin = picture.rest[1] * (picture.cell === WHEEL ? 1 + 1.5 * m.reveal : 1);

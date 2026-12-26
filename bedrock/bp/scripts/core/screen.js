@@ -247,13 +247,14 @@ function step(player, own) {
     return;
   }
   const { name, field, rank } = best, none = empty(field.text) || !allowed(player, name);
-  send(player, own, name, none ? blank(name) : field.content);
   field.since = undefined;
   if (name === SOON) field.again = undefined;
   else if (!none) field.again = now + (rank === 0 || now < own.fresh ? ECHO : BEAT);
   else if (field.left > 0) field.again = now + GONE[GONE.length - field.left--];
   else if (empty(field.text)) own.fields.delete(name);
   else field.again = undefined;                                       // darf er gerade nicht sehen
+  // (zuletzt: Nimmt das Spiel einen Inhalt nicht an, hält er die anderen Felder nicht auf)
+  send(player, own, name, none ? blank(name) : field.content);
 }
 
 let now = 1;          // eigene Uhr in Ticks: spart eine Frage ans Spiel

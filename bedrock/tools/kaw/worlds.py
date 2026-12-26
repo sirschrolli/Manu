@@ -28,6 +28,8 @@ WORLDS = {
 }
 #: So weit sieht man höchstens (Blöcke): dahinter ist noch kein Gelände (bp/scripts/worlds/settle.js: REACH). Auf schwachen Geräten weniger.
 FAR, NEAR_FAR = 144, 92
+#: Dichterer Dunst, solange ringsum noch Land oder ein Bauwerk entsteht (bp/scripts/worlds/air.js: LEVELS)
+MISTS = (68, 48, 32, 20)
 #: Wie weit man unter Wasser sieht
 WATER = {"urmeer_coral_garden": 60, "urmeer_reef": 56, "urmeer_isles": 56, "urmeer_pearl_grounds": 52, "urmeer_deep": 46, "urmeer_kelp_forest": 40, "urmeer_trench": 34,
          "urmeer_glow_depths": 32}
@@ -78,6 +80,6 @@ def run(ctx) -> None:
             **air, "minecraft:biome_music": {"music_definition": w["music"]}}}})
         _fog(ctx, f"fog_{name}", w["biome"], look, w.get("far", FAR))
         for land in w["lands"]:
-            for far, end in ((w.get("far", FAR), ""), (NEAR_FAR, "_nah")):
+            for far, end in ((w.get("far", FAR), ""), (NEAR_FAR, "_nah"), *(((m, f"_{m}") for m in MISTS) if name != "mirror_realm" else ())):
                 _fog(ctx, f"land_{land}{end}", land, _look(ctx, land), far)
     ctx.report(f"{len(WORLDS)} eigene Welten, {sum(len(w['lands']) for w in WORLDS.values())} Gegenden")

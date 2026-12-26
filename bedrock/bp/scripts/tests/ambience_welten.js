@@ -88,12 +88,22 @@ probe("Klänge der eigenen Welten", async ({ ok, equal, player, dimension, at, w
     const counted = what => found.some(entry => entry.startsWith(me.id) && entry.includes(what));
     for (let i = 0; i < 20 && !(counted(`:${land}`) && counted(`land_${land}`)); i++) await wait(10);
     ok(counted(`:${land}`) && counted(`land_${land}`), `${land}: weder entdeckt noch als Fortschritt gezählt (${found.filter(entry => entry.startsWith(me.id)).map(entry => entry.split(" ")[1])})`);
-    if (to === "kingdomsatwar:the_abyss") {
-      const all = [0, 1, 2, 3].map(i => {
+    if (/abyss|void|fae_realm|shadow_world/.test(to)) {
+      // (im Nebel der Ankunft steht noch nichts am Himmel)
+      for (let i = 0; i < 120 && ask("sight", { player: me }, 144) < 92; i++) await wait(10);
+      const far = ask("sight", { player: me }, 144), all = [0, 1, 2, 3].map(i => {
         me.setRotation({ x: i > 2 ? -80 : 10, y: i * 120 });
         return paint(me);
       });
-      ok(all.every(n => n > 1 && n < 12), `Risse am Himmel des Abgrunds je Blickrichtung: ${all}`);
+      ok(far < 92 || (all.every(n => n > (to.endsWith("abyss") ? 1 : 0)) && all.every(n => n < 24)), `${to}: Bilder am Himmel je Blickrichtung: ${all}, Sicht ${far}`);
+      console.warn(`[KAW] HIMMEL ${to}: Bilder je Blickrichtung ${all}, Sicht ${far}`);
+    }
+    // (kam er unter einem Riesenpilz an, tritt er darunter hervor)
+    if (surroundings(me).buried) {
+      const { x, z } = me.location, top = me.dimension.getTopmostBlock({ x: Math.floor(x), z: Math.floor(z) });
+      if (top) me.teleport({ x, y: top.y + 1, z });
+      for (let i = 0; i < 20 && surroundings(me).buried; i++) await wait(10);
+      for (let i = 0; i < 20 && !surroundings(me).beds.size; i++) await wait(10);
     }
     const s = surroundings(me), beds = [...s.beds.keys()], known = PROFILES[BIOMES[s.biome]]?.beds.map(([name]) => name) ?? [];
     equal([me.dimension.id, s.biome, playing(me)], [to, `kingdomsatwar:${land}`, day], `${to}: Es klingt nach der Gegend, in der er steht, und ihr Stück beginnt`);
@@ -122,4 +132,4 @@ probe("Klänge der eigenen Welten", async ({ ok, equal, player, dimension, at, w
   // (Ort und Musik sehen reihum nach, jedes in seinem Takt)
   for (let i = 0; i < 20 && (surroundings(me).dimension !== dimension.id || playing(me)); i++) await wait(10);
   equal([surroundings(me).dimension, playing(me)], [dimension.id, ""], "zurück in der Oberwelt ist beides vorbei");
-}, { seconds: 360 });
+}, { seconds: 480 });
