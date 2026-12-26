@@ -4,7 +4,7 @@ import { dist, rand } from "../../core/vec.js";
 import { AFFLICT, clear, defineBoss, fx, middle } from "../core/index.js";
 import { mage } from "./common.js";
 import { orb } from "./missiles.js";
-import { anyone, CLIP, gather, lead, mark, nearest, plain, rank, TAU, tip, victims } from "./tools.js";
+import { anyone, CLIP, gather, lead, mark, nearest, plain, rank, TAU, tip, twice, victims } from "./tools.js";
 
 const YELLOW = 0xfff06a;
 const stun = e => AFFLICT.stun(e, 1);
@@ -104,7 +104,7 @@ defineBoss("kingdomsatwar:lightning_mage", mage("lightning", {
       boss.shake(22, 0.5, 10);
       const foes = boss.around(boss.pos, 6, 4);
       for (const e of foes) bolt(boss, at, middle(e), 0.22);
-      boss.hit(foes, { damage: 4.5, push: [0.8, 0.3], afflict: stun });
+      boss.hit(foes, { damage: twice(boss, 4.5), push: [0.8, 0.3], afflict: stun });
     },
   }],
   struck(boss, hit, damage) {

@@ -19,12 +19,12 @@ probe("malleus_frei", async t => {
   boss.place({ x: at.x + 24, y: at.y, z: at.z });
   await t.wait(24);
   t.ok(Math.hypot(boss.pos.x - at.x, boss.pos.z - at.z) < 12, "kehrt nicht zurück");
-  // niemand mehr da: heim an den Amboss
+  // niemand mehr da: nach dreißig Sekunden heim an den Amboss
   me.teleport({ x: at.x + 60, y: at.y + 40, z: at.z });
   me.addEffect("slow_falling", 2000);
-  for (let i = 0; i < 100 && boss.state !== "sleep"; i++) await t.wait(5);
+  for (let i = 0; i < 170 && boss.state !== "sleep"; i++) await t.wait(5);
   t.equal(boss.state, "sleep", "schmiedet nicht wieder");
   t.equal(boss.minions.size, 0, "Gesellen bleiben");
   boss.leave();
   place.clean();
-}, { seconds: 90 });
+}, { seconds: 125 });

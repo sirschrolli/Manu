@@ -33,6 +33,8 @@ export function spotOf(boss, at, target) {
   return typeof at === "function" ? at(boss, target) : boss.point(...at);
 }
 
+/** Ein Wert je Phase, der letzte gilt weiter: `pause: phased([34, 54], [22, 42])`. */
+export const phased = (...values) => boss => values[Math.min(boss.phase, values.length) - 1];
 /** Zahl oder Funktion des Bosses (etwa mehr in späteren Phasen): `count: boss => boss.phase + 2`. */
 export const amount = (value, boss) => (typeof value === "function" ? value(boss) : value);
 

@@ -75,7 +75,7 @@ export const nova = ({ load = 20, spread = 24, r0 = 3, radius = 20, damage = 12,
       for (const e of boss.around(run.center, r + 1, 3)) {
         if (flat(e.location, run.center) <= r - band || over(e, run.center.y, jump) || run.hit.has(`${e.id}#${k}`)) continue;
         run.hit.add(`${e.id}#${k}`);
-        boss.hit([e], { damage, push, from: run.center, afflict });
+        boss.hit([e], { damage: amount(damage, boss), push, from: run.center, afflict });
       }
     }
   },

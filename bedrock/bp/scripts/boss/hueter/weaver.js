@@ -1,7 +1,7 @@
 // Die Sternenweberin: Spinnerin der Leere. Schlafend hängt sie hoch über ihrem Gelege im Netz; erwacht lässt sie sich fallen. Fäden, die einholen, ein
 // Sternbild, dessen Linien aufflammen, Sterne vom Himmel, und im Zorn die Spindel: vier Fäden, die sich drehen – man überspringt sie. Zahlen und Ablauf wie
 // in Java (StarWeaverEntity).
-import { attack, defineShot, free, fx, give, lob, over, placeFor, segmentDistance, shoot, spin, stands, toward } from "../core/index.js";
+import { attack, defineShot, free, fx, give, lob, over, phased, placeFor, segmentDistance, shoot, spin, stands, toward } from "../core/index.js";
 import { SKY } from "../welten/common.js";
 import { by, fierce, guardian, pace } from "./guardian.js";
 import { flat, footing, hold, ill, middle, play, rand, servant, sparks } from "./tools.js";
@@ -37,7 +37,7 @@ function landing(boss, damage) {
 }
 
 guardian("star_weaver", {
-  color: STAR, element: "light", music: "beast", xp: 600, arena: 19, leash: 32, wakeAt: 14, dust: DUST, sound: { away: say("thread", 2.5, 0.8) }, stride: pace(1.05, 1.25), stopAt: 3.2, turnRate: 14,
+  color: STAR, element: "light", music: "beast", xp: 600, rest: 10, pause: phased([18, 34], [10, 22]), arena: 19, leash: 32, wakeAt: 14, dust: DUST, sound: { away: say("thread", 2.5, 0.8) }, stride: pace(1.05, 1.25), stopAt: 3.2, turnRate: 14,
   wake: { radius: 14, height: 15, sight: false },
   fury: { element: "light", attacks: ["lines", "rain"], voice: "fury", pitch: 1 }, sky: SKY.star,
   // im Schlaf hängt sie über ihrem Gelege und dreht sich langsam

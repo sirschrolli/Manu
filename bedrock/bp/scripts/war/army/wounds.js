@@ -3,10 +3,11 @@ import { system, world } from "@minecraft/server";
 import { guard as guarded } from "../../core/time.js";
 import { afterDamage, onDamage } from "../../core/damage.js";
 import { particle, sound } from "../../core/fx.js";
-import { emit } from "../../core/bus.js";
+import { emit, on } from "../../core/bus.js";
 import { hand } from "../../core/coins.js";
 import { t } from "../../core/text.js";
 import { chance, dist } from "../../core/vec.js";
+import { isBoss } from "../../hero/foes.js";
 import { everyFighter, isBarred, fighterOf, setShare, share } from "../fighter.js";
 import { allied, alliedEntities, kindOf, sideOf } from "../sides.js";
 import { grudge, setTarget } from "./brain.js";
@@ -130,10 +131,14 @@ afterDamage("Kampferfahrung", ({ attacker, target, amount }) => {
   if (!f?.me || !(amount > 0) || !worthy(f, target)) return;
   award(f, Math.min(amount, target.getComponent("minecraft:health")?.effectiveMax ?? amount) * PER_DAMAGE);
 });
-world.afterEvents.entityDie.subscribe(guarded("Sieg", ({ deadEntity, damageSource }) => {
-  const f = fighterOf(damageSource.damagingEntity);
+world.afterEvents.entityDie.subscribe(guarded("Sieg", ({ deadEntity, damageSource }) => won(damageSource.damagingEntity, deadEntity, deadEntity?.isValid ? deadEntity.getComponent("minecraft:health")?.effectiveMax : 0)));
+// (Bosse spielen ihren Tod aus und gehen dann von selbst; `life`: so viel Leben haben sie in Java)
+on("boss_defeated", ({ boss, killer, life }) => won(killer, boss, life));
+/** Wer den letzten Hieb tat, lernt am meisten, seine Kameraden ringsum ein wenig. */
+function won(victor, deadEntity, life = 20) {
+  const f = fighterOf(victor);
   if (!f?.me || !f.entity.isValid || !deadEntity?.isValid || !worthy(f, deadEntity)) return;
-  const xp = killXp(deadEntity.getComponent("minecraft:health")?.effectiveMax ?? 20, kindOf(deadEntity).boss);
+  const xp = killXp(life, isBoss(deadEntity));
   award(f, xp);
   for (const mate of everyFighter()) {
     if (mate !== f && mate.me && mate.entity.isValid && allied(f.side, mate.side) && dist(mate.entity.location, f.entity.location) <= SHARE_RANGE) award(mate, xp * SHARE);
@@ -141,4 +146,4 @@ world.afterEvents.entityDie.subscribe(guarded("Sieg", ({ deadEntity, damageSourc
   if (chance(0.5)) cheer(f);
   const lord = f.side.lord && world.getEntity(f.side.lord);
   if (lord) emit("soldier_kill", { player: lord, entity: f.entity, victim: deadEntity });
-}));
+}

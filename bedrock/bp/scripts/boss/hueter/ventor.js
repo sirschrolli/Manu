@@ -135,7 +135,11 @@ const pick = (near, middle, far, ready = () => true, spear = 0) => (boss, target
 };
 
 guardian("ventor", {
-  color: WIND, element: "wind", music: "warrior", xp: 500, arena: ARENA, leash: 25, wakeAt: 12, patience: 600, dust: GUST, sound: { away: say("gather", 2, 1.2) }, stride: pace(1, 1.15), stopAt: 3.6, pause: [16, 34], turnRate: 14,
+  color: WIND, element: "wind", music: "warrior", xp: 450, arena: ARENA, leash: 25, wakeAt: 12, patience: 600, dust: GUST, sound: { away: say("gather", 2, 1.2) }, stride: pace(1, 1.15), stopAt: 3.6, turnRate: 14,
+  pause(boss) {
+    const k = wild(boss) ? 0.65 : 1, long = boss.lastAttack === "dive" ? 8 : 0;
+    return [16 * k + long, 32 * k + long];
+  },
   fury: { element: "wind", attacks: ["beams", "pull"], voice: "rage", pitch: 1 },
   sky: SKY.wind,
   // Windladungen tun ihm nichts, und solange die Böe weht oder er sich im Zyklon dreht, prallt jedes andere Geschoss an ihm ab (nur sein eigener Dreizack nicht)

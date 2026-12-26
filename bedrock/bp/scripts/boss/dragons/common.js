@@ -19,7 +19,7 @@ export function dragon(element, { attacks, flies = {}, tick, death = {}, slumber
   return {
     element, bar: element, name: `boss.kingdomsatwar.${element}`, title: `boss.kingdomsatwar.${element}.title`, music: "dragon",
     voice: `kingdomsatwar:entity.${element}_dragon`, difficulty: { Peaceful: 0.75, Easy: 0.75, Normal: 1, Hard: 1.3 },
-    party: "awaken", reach: ARENA, leash: LEASH, phases: [0.6, 0.3], lastStand: 0.12, stride, stopAt: boss => 5.5 + boss.body.width * 0.5, turnRate: 4.5, pause: [16, 30], xp: 1200,
+    others: 0.4, party: "awaken", reach: ARENA, leash: LEASH, phases: [0.6, 0.3], lastStand: 0.12, stride, stopAt: boss => 5.5 + boss.body.width * 0.5, turnRate: 4.5, pause: [16, 30], xp: 1200,
     transition: { ...uproar({ sprite: element, afflict }), text: phase => `boss.kingdomsatwar.${phase >= 4 ? "last_stand" : phase === 3 ? "enraged" : "angered"}` },
     hazards: hazards(element), sky: skyOf(element),
     flies: flies && { ground: [420, 680], air: [300, 500], height: 18, radius: 26, speed: 0.65, takeOff: takeOff({ sound: [FLAP, 4, 0.45] }), land: land(), ...flies },

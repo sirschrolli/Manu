@@ -236,7 +236,7 @@ const breath = art("breath", 124, {
       fx.line(dimension, "flame", m, at, { n: 40, size: 0.8, ticks: 6, spread: 0.45 });
       const struck = near(boss, OUT + 8).filter(e => i - (run.burnt.get(e.id) ?? -9) >= 8 && segmentDistance(middle(e), m, at) < 1.9);
       struck.forEach(e => run.burnt.set(e.id, i));
-      boss.hit(struck, { damage: wrath(boss) ? 8 : 7, cause: "fire", afflict: e => AFFLICT.burn(e, 3) });
+      boss.hit(struck, { damage: wrath(boss) ? 8 : 7, afflict: e => AFFLICT.burn(e, 3) });
       if (i % 4) return;
       fx.burst(dimension, "flame", { ...at, y: at.y + 0.3 }, { n: 12, radius: 0.8, speed: 4, lift: 3, size: 0.5 });
       fx.flat(dimension, "glow", at, 2.2, 1.2, 14, { color: GLOW });

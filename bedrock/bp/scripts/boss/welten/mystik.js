@@ -1,7 +1,7 @@
 // MissMystik, die Feen-Zauberkünstlerin: Einst unterhielt sie den Feenhof; seit das Siegel zerbrach, sind ihre Tricks gefährlich geworden. Sie wartet im
 // Großen Zauberzylinder ihrer Bühne und schwebt dann in weiten Kreisen um ihr Publikum – Karten, Lichttauben, Spiegelbilder, der Hut, der alles
 // verschlingt, und zuletzt das große Finale: Deckung suchen! (MissMystikEntity)
-import { attack, clear, defineBoss, fx, give, groundY, middle, stands, toward, unit } from "../core/index.js";
+import { attack, clear, defineBoss, fx, give, groundY, middle, phased, stands, toward, unit } from "../core/index.js";
 import { play, pose } from "../../core/body.js";
 import { t } from "../../core/text.js";
 import { dist, flat, rand, randInt } from "../../core/vec.js";
@@ -507,7 +507,7 @@ const dispel = boss => propsOf(boss, "bild").forEach(p => shatter(p));
 
 defineBoss("kingdomsatwar:miss_mystik", {
   name: "boss.kingdomsatwar.mystic", title: "boss.kingdomsatwar.mystic.title", bar: "mystic", music: "magic", element: "light", color: MAGIC, voice: VOICE,
-  reach: 40, tall: 24, leash: 40, phases: [0.6, 0.3], pause: [28, 46], chain: false, patience: 600, xp: 350, ...STEADY,
+  reach: 40, tall: 24, leash: 40, phases: [0.6, 0.3], pause: phased([28, 46], [16, 30]), chain: false, patience: 600, rest: 5, xp: 350, ...STEADY,
   attacks: [cards, doves, vanish, mirrors, hatTrick, swords, spotlight, trick, finale],
   move(boss, target) {
     boss.setMode("air");

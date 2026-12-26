@@ -11,6 +11,8 @@ import { playerBook } from "../../core/store.js";
 import { t, tell } from "../../core/text.js";
 import { report } from "../../core/time.js";
 import { leave } from "./keep.js";
+import { barOf } from "./mettle.js";
+import { LEVEL } from "../../data/hero.js";
 import { near, owner } from "./party.js";
 import { groundY } from "./space.js";
 
@@ -71,12 +73,17 @@ function drop(dimension, stack, at) {
   leave(dimension, stack, { x: at.x + Math.cos(a) * r, y: at.y, z: at.z + Math.sin(a) * r });
 }
 
+/** Anteil an der Heldenerfahrung wie in Java (BossParty.honour): ganz, wenn ein Spieler ihn fällte, ein Viertel, wenn es ein Soldat oder Drache war, keiner, wenn es niemand war (Gift, Feuer). */
+const shareOf = ({ fell }) => (fell === "player" ? 1 : fell === "follower" ? LEVEL.FOLLOWER_SHARE : 0);
+
 /** Gibt allen ihren Lohn und nennt die Spieler, die gewonnen haben: wer beim letzten Treffer dabei war oder jetzt da ist. */
 export function reward(boss) {
-  const { def, dimension, name } = boss;
+  const { def, dimension, name } = boss, life = barOf(boss), share = shareOf(boss);
   const players = everyone().filter(player => boss.victors?.has(player.id));
   for (const player of near(boss)) if (!players.some(p => p.id === player.id)) players.push(player);
   const victor = owner(boss.killer) ?? players[0];
+  // Mini-Bosse sind in Java keine Gruppenbosse: Sieg und Beute hat, wer zuletzt traf (und seine Gruppe den Anteil, den sie bei jedem Monster hat)
+  if (def.solo && victor) players.splice(0, players.length, victor);
   const at = refuge(boss, players);
   const path = def.loot === undefined ? `entities/${name}` : def.loot;
   const xp = def.xp ?? boss.body.xp ?? 0;
@@ -93,7 +100,8 @@ export function reward(boss) {
       stacks.forEach(stack => hand(player, stack));
       tell(player, "§6", t(stacks.length ? "message.kingdomsatwar.party.loot" : "message.kingdomsatwar.party.victory", boss.title));
     }
-    emit("enemy_killed", { player, entity: boss.entity, id: boss.id, weapon: player.getComponent("minecraft:equippable")?.getEquipment("Mainhand"), boss: true, first: count === 1 });
+    emit("enemy_killed", { player, entity: boss.entity, id: boss.id, weapon: player.getComponent("minecraft:equippable")?.getEquipment("Mainhand"),
+      drops: player.id === victor?.id ? stacks : [], boss: !def.solo, solo: def.solo, first: count === 1, life, share });
   }
   for (let i = 0; xp && i < 8; i++) dimension.spawnXp({ x: at.x, y: at.y + 1, z: at.z }, Math.ceil(xp / 8));
   return players;

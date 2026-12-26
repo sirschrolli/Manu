@@ -12,7 +12,7 @@ import { ItemStack } from "@minecraft/server";
 import { CLIPS, POSES } from "../../data/looks.js";
 import { HITS } from "../../data/voices.js";
 import { t } from "../../core/text.js";
-import { attack, defineBoss, foreseen, fx, toward } from "../core/index.js";
+import { attack, defineBoss, foreseen, fx, phased, toward } from "../core/index.js";
 import { flat, middle, play, rand, sparks } from "./tools.js";
 
 /** Haltungen, die zeigen, dass er wach ist – je nach Modell eine davon („sit“ hebt beim Zyklopen das Sitzen auf). */
@@ -62,13 +62,13 @@ export function mini(name, { speed: [calm, wild], melee, attacks, voice = `kingd
   // (klingt sein Treffer schon nach ihm selbst, ambience/voices.js, schlägt er nicht noch einmal denselben Ton an)
   const fist = melee && blow(HITS[name] ? { ...melee, sound: null } : melee), every = melee?.every ?? 20;
   return defineBoss(`kingdomsatwar:${name}`, {
-    start: "sleep", voice, xp: 120, chain: false, immune: false,
+    start: "sleep", voice, xp: 120, chain: false, immune: false, perAlly: 0, solo: true,
     wake: { radius: 11, height: 8 }, reach: 32, tall: 24, patience: 400,
-    phases: [0.4], pause: [40, 62], turnRate: 12, power: () => 1, tempo: () => 1,
+    phases: [0.4], pause: phased([36, 60], [22, 46]), recharge: phased(1, 2 / 3), turnRate: 12, power: () => 1, tempo: () => 1, even: true,
     /** Blöcke je Tick wie ein Wesen in Java, das mit 1,1-fachem Tempo angreift; Langsamkeit bremst ihn. */
     stride(boss) {
       const v = 1.1 * (boss.phase > 1 ? wild : calm), slow = boss.entity.getEffect("slowness");
-      return 2.16 * v * v / boss.speed * (slow ? Math.max(0.4, 0.85 - 0.15 * slow.amplifier) : 1);
+      return 2.16 * v * v * (slow ? Math.max(0.4, 0.85 - 0.15 * slow.amplifier) : 1);
     },
     move(boss, target) {
       const near = boss.chase(target, { stopAt: closeBy(boss), speed: boss.def.stride(boss), turnRate: 12 });

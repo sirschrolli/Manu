@@ -393,11 +393,12 @@ export async function finish(fight, won) {
       const rest = leftovers(fight);
       if (won) {
         const goods = rest.filter(e => e.typeId === "minecraft:item").map(e => e.getComponent("minecraft:item")?.itemStack).filter(Boolean);
-        const xp = rest.filter(e => e.typeId === "minecraft:xp_orb").length;
-        if (goods.length || xp) {
+        const orbs = rest.filter(e => e.typeId === "minecraft:xp_orb");
+        if (goods.length || orbs.length) {
           await withArea(home, fight.loot, 16, async () => {
             for (const stack of goods) leave(home, stack, { x: fight.loot.x + Math.random() * 2 - 1, y: fight.loot.y + 0.4, z: fight.loot.z + Math.random() * 2 - 1 });
-            if (xp) home.spawnXp(fight.loot, xp * 3);
+            // die Kugeln kommen selbst mit: Wie viel eine wert ist, verrät das Spiel nicht
+            for (const orb of orbs) if (orb.isValid) orb.teleport({ x: fight.loot.x + Math.random() - 0.5, y: fight.loot.y + 0.4, z: fight.loot.z + Math.random() - 0.5 }, { dimension: home });
           }).catch(error => {
             if (!(error instanceof NotNow)) throw error;
             // daheim lädt gerade nichts: Dann bekommt es einer der Sieger in die Hand

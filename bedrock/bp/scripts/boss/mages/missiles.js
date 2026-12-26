@@ -53,7 +53,7 @@ export const orb = (boss, prey, angle, orbit, speed, damage) => {
 };
 
 defineShot("phoenix", {
-  entity: "kingdomsatwar:spell_projectile", look: "phoenix", guided: true, life: 130, size: 1, radius: 3.5, least: 0.5, trail: "flame", seconds: 4, hit: AFFLICT.burn, push: 0.8, sound: ["GENERIC_EXPLODE", 1.6, 1.1],
+  entity: "kingdomsatwar:spell_projectile", look: "phoenix", cause: "entityAttack", fire: true, guided: true, life: 130, size: 1, radius: 3.5, least: 0.5, trail: "flame", seconds: 4, hit: AFFLICT.burn, push: 0.8, sound: ["GENERIC_EXPLODE", 1.6, 1.1],
   // er steigt auf, zieht einen Bogen und stößt dann auf sein Ziel herab
   guide(shot) {
     const { age, prey, speed } = shot;
@@ -75,4 +75,4 @@ defineShot("ice_lance", {
   hit: (e, s) => AFFLICT.freeze(e, s) && give(e, "slowness", 60, 2), sound: ["GLASS_BREAK", 0.8, 1.4],
 });
 // der Feuerblitz des Stabs
-defineShot("firebolt", { entity: "kingdomsatwar:spell_projectile", look: 2, size: 0.7, radius: 1, direct: true, life: 70, trail: "flame", push: 0, seconds: 5, hit: AFFLICT.burn, sound: ["GENERIC_EXPLODE", 0.7, 1.5] });
+defineShot("firebolt", { entity: "kingdomsatwar:spell_projectile", look: 2, cause: "entityAttack", fire: true, size: 0.7, radius: 1, direct: true, life: 70, trail: "flame", push: 0, seconds: 5, hit: AFFLICT.burn, sound: ["GENERIC_EXPLODE", 0.7, 1.5] });

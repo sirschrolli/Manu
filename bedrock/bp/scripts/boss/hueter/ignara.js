@@ -64,7 +64,7 @@ function pillars(boss, target) {
 }
 
 guardian("ignara", {
-  color: FLAME, element: "fire", music: "magic", xp: 450, floats: true, arena: ARENA, leash: 36, wakeAt: 12, wakeTall: 10, dust: FIRE, sound: { away: say("pillar", 2, 1.3) }, pause: [22, 40], turnRate: 12,
+  color: FLAME, element: "fire", music: "magic", xp: 450, rest: 5, floats: true, arena: ARENA, leash: 36, wakeAt: 12, wakeTall: 10, dust: FIRE, sound: { away: say("pillar", 2, 1.3) }, turnRate: 12,
   fury: { element: "fire", attacks: ["beams", "pull"], voice: "call", pitch: 0.95 },
   sky: SKY.priest,
   move(boss, target) {
@@ -86,7 +86,7 @@ guardian("ignara", {
     // als Phönix verbrennt sie, wer ihr zu nahe kommt
     if (!boss.fighting || !wild(boss) || age % 20 || boss.transition > 0) return;
     fx.ring(boss.dimension, "flame", { ...boss.pos, y: boss.pos.y + 0.3 }, 2.6, { n: 16, up: 0.8, ticks: 14, size: 0.26 });
-    boss.hit(boss.around(boss.pos, 3, 2.5), { damage: 2, cause: "fire", afflict: burn(2) });
+    boss.hit(boss.around(boss.pos, 3, 2.5), { damage: 2, cause: "fireTick", afflict: burn(2) });
   },
   awaken: {
     ticks: 70,

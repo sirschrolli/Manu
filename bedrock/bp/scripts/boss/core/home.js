@@ -62,7 +62,9 @@ export const HOMING = {
       this.target = target;
       return this.setState("fight");
     }
-    if (this.age % 20 === 0) this.heal(this.health.effectiveMax * 0.02);
+    this.alone++;
+    const { even } = this.def;
+    if (this.age % 20 === 0 && !even) this.heal(this.health.effectiveMax * 0.02);      // (nur die Drachen heilen auf dem Heimweg)
     if (this.def.goHome) return this.def.goHome(this);
     const d = flat(this.pos, this.home);
     if (this.def.flies && this.mode === "ground" && d > 12 && this.entity.isOnGround) {
@@ -76,7 +78,7 @@ export const HOMING = {
       this.chase(this.home, { stopAt: 1, speed: this.def.stride?.(this, d) ?? 2.16 * this.body.speed * this.body.speed });
     } else {
       this.stop();
-      if (this.share >= 0.99) this.setState("slumber");
+      if (even || this.share >= 0.99) this.setState("slumber");      // (Drachen heilen erst aus; die anderen legen sich gleich hin und sind dann heil)
     }
   },
   /** Eingeschlafen: Der Kampf ist vergessen. Nester räumen ihn fort (def.slumber.vanish), andere schlafen an ihrem Platz weiter. */
@@ -116,8 +118,10 @@ export const HOMING = {
     this.save();
   },
   /**
-   * Einmal je Sekunde: Tränke und Zustände prallen ab – alle, mit `immune: ["wither"]` nur diese (und was ihn hebt oder verbirgt), mit `immune: false` keiner –,
-   * und trifft ihn zehn Sekunden niemand und ist keiner in der Nähe, heilt er zwei von hundert (HardCombat).
+   * Einmal je Sekunde: Tränke und Zustände prallen ab – alle, mit `immune: ["wither"]` nur diese (und was ihn hebt oder verbirgt), mit `immune: false` keiner. Und er heilt:
+   * wen Java zu den gewöhnlichen Feinden zählt (`hard`), ein halbes Leben, sobald ihn fünf Sekunden niemand trifft, auch wenn jemand danebensteht; die anderen zwei von hundert,
+   * wenn ihn zehn Sekunden niemand trifft und keiner in der Nähe ist (HardCombat) – keiner, solange er brennt. Ganz ohne Gegner kommt dazu, was er sich selbst gönnt:
+   * `rest` Lebenspunkte nach zehn Sekunden (`restAfter` Ticks).
    */
   recover() {
     const { immune } = this.def;
@@ -125,9 +129,12 @@ export const HOMING = {
       const name = typeId.replace("minecraft:", "");
       if (!Array.isArray(immune) || immune.includes(name) || NEVER.includes(name)) this.entity.removeEffect(typeId);
     }
-    if (!this.fighting || this.age - this.lastHurt < 200 || this.share >= 1) return;
-    if (this.dimension.getPlayers({ location: this.pos, maxDistance: 32 }).some(fighter)) return;
-    this.heal(this.health.effectiveMax * 0.02);
+    if (!this.fighting && this.state !== "returning" || this.share >= 1) return;
+    const { rest, restAfter = 200 } = this.def, quiet = this.age - this.lastHurt;
+    if (rest && this.alone > restAfter) this.mend(rest);
+    if (this.entity.getComponent("minecraft:onfire")) return;
+    if (this.body.hard) quiet >= 100 && this.mend(0.5);
+    else if (quiet >= 200 && !this.dimension.getPlayers({ location: this.pos, maxDistance: 32 }).some(fighter)) this.heal(this.health.effectiveMax * 0.02);
   },
   dismiss() {
     for (const id of this.minions) {

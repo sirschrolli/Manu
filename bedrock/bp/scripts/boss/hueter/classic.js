@@ -352,9 +352,9 @@ mini("minotaur", {
   // benommen nach dem Aufprall: Jeder Treffer zählt anderthalbfach
   guard: (boss, hit) => (boss.data.reels > boss.age ? hit.amount * 1.5 : undefined),
   attacks: [
-    // Hornstoß: Er scharrt, die Bahn glüht, dann stürmt er – gegen eine Wand gelockt taumelt er drei Sekunden
+    // Hornstoß: Er scharrt, die Bahn glüht (zehn Ticks vor dem Start steht sie fest), dann stürmt er dreißig Ticks geradeaus – gegen eine Wand gelockt taumelt er drei Sekunden
     charge({
-      name: "charge", clip: "charge", aim: 26, run: 30, speed: 0.82, wide: 1.35, damage: 15, push: [1.6, 0.6], stun: 60, cooldown: 145, weight: when(6, { near: 5, far: 22 }), trail: "dust", over: 5,
+      name: "charge", clip: "charge", aim: 26, lock: 16, run: 30, speed: 0.82, wide: 1.35, damage: 15, push: [1.6, 0.6], stun: 60, cooldown: 145, weight: when(6, { near: 5, far: 22 }), trail: "dust", over: 25,
       sound: [bull("roar"), 2.5, 1.05], step: [bull("step"), 1.6, 1],
       start: boss => play(boss, [bull("ambient"), 2.2, 1]),
       tick(boss, target, t, run) {
@@ -583,7 +583,7 @@ mini("necromancer", {
           e.remove();
         }
         if (!servants.length) return;
-        boss.heal(8 * servants.length / boss.tough);
+        boss.mend(8 * servants.length);
         play(boss, ["ZOMBIE_VILLAGER_CURE", 1.2, 0.7]);
         fx.column(boss.dimension, "fire", boss.pos, 1, 2.4, { n: 40, color: GREEN, glow: true });
       },

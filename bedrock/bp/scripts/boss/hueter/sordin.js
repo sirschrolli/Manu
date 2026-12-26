@@ -5,7 +5,7 @@ import { EquipmentSlot, MolangVariableMap, world } from "@minecraft/server";
 import { alive } from "../../core/combat.js";
 import { guard } from "../../core/time.js";
 import { dist } from "../../core/vec.js";
-import { allBosses, attack, clear, fighter, fx, midst, segmentDistance, spin, stands } from "../core/index.js";
+import { allBosses, attack, clear, fighter, fx, midst, phased, segmentDistance, spin, stands } from "../core/index.js";
 import { SKY } from "../welten/common.js";
 import { backOf } from "./arts.js";
 import { by, guardian, pace, ripple } from "./guardian.js";
@@ -108,7 +108,7 @@ for (const event of ["playerBreakBlock", "playerPlaceBlock"]) world.afterEvents[
 world.afterEvents.playerInteractWithBlock.subscribe(guard("Lärm bei Sordin", ({ player, block, isFirstEvent }) => isFirstEvent !== false && OPENS.test(block.typeId) && hears(player, block.location)));
 
 guardian("sordin", {
-  color: SCULK, element: "sound", music: "dark", xp: 500, arena: 30, leash: 44, wakeAt: 10, wakeTall: 12, dust: DUST, sound: { away: say("hush", 1.6, 1.2) }, stride: pace(1, 1.25), stopAt: 3.6, pause: [20, 38], turnRate: 12,
+  color: SCULK, element: "sound", music: "dark", xp: 450, arena: 30, leash: 44, wakeAt: 10, wakeTall: 12, dust: DUST, sound: { away: say("hush", 1.6, 1.2) }, stride: pace(1, 1.25), stopAt: 3.6, pause: phased([22, 40], [10, 24]), turnRate: 12,
   immune: ["darkness", "blindness"], fury: { element: "sound", attacks: ["waves", "beams"], voice: "fortissimo", pitch: 1 },
   sky: SKY.echo,
   guard: (boss, hit) => {

@@ -20,20 +20,20 @@ import { placeFor } from "./temp.js";
  */
 export const KINDS = {
   fireball: { look: 2, size: 1, radius: 3, seconds: 4, trail: "flame", hit: AFFLICT.burn, sound: ["GENERIC_EXPLODE", 1.6, 0.8], big: false },
-  meteor: { look: 3, size: 2.2, radius: 4.2, seconds: 5, falls: 0.04, trail: "flame", hit: AFFLICT.burn, sound: ["GENERIC_EXPLODE", 3, 0.8], big: true },
+  meteor: { look: 3, size: 2.2, radius: 4.2, seconds: 5, falls: 0.04, cause: "entityAttack", trail: "flame", hit: AFFLICT.burn, sound: ["GENERIC_EXPLODE", 3, 0.8], big: true },
   ice_spear: { look: 0, size: 1, radius: 2.6, seconds: 4, trail: "frost", hit: AFFLICT.freeze, sound: ["GLASS_BREAK", 1.6, 0.7] },
-  icicle: { look: 1, size: 1.3, radius: 3, seconds: 4, falls: 0.04, trail: "frost", hit: AFFLICT.freeze, sound: ["GLASS_BREAK", 1.6, 0.7] },
+  icicle: { look: 1, size: 1.3, radius: 3, seconds: 4, falls: 0.04, cause: "entityAttack", trail: "frost", hit: AFFLICT.freeze, sound: ["GLASS_BREAK", 1.6, 0.7] },
   thorn: { look: 4, size: 0.8, radius: 2.4, seconds: 5, trail: "spore", hit: AFFLICT.poison, sound: ["SWEET_BERRY_BUSH_BREAK", 1.6, 0.8] },
   seed: { look: 5, size: 1, radius: 2.8, seconds: 4, falls: 0.04, trail: "spore", hit: AFFLICT.poison, sound: ["ROOTED_DIRT_BREAK", 1.6, 0.6], brambles: true },
-  boulder: { look: 6, size: 2.2, radius: 4, seconds: 0, falls: 0.05, trail: "dust", sound: ["GENERIC_EXPLODE", 3, 0.5], push: 1.4, big: true },
+  boulder: { look: 6, size: 2.2, radius: 4, seconds: 0, falls: 0.05, cause: "entityAttack", trail: "dust", sound: ["GENERIC_EXPLODE", 3, 0.5], push: 1.4, big: true },
   rolling: { look: 7, size: 2, radius: 3, seconds: 0, rolls: true, life: 90, trail: "dust", sound: ["GENERIC_EXPLODE", 3, 0.5], push: 1.4 },
   spark: { look: 8, size: 1.1, radius: 3.2, seconds: 2, trail: "spark", hit: AFFLICT.stun, sound: ["LIGHTNING_BOLT_IMPACT", 1.6, 1.2] },
-  bubble: { look: 9, size: 1.5, radius: 3.2, seconds: 4, trail: "water", hit: AFFLICT.soak, sound: ["GENERIC_SPLASH", 1.6, 0.6], push: 1 },
+  bubble: { look: 9, size: 1.5, radius: 3.2, seconds: 4, cause: "entityAttack", trail: "water", hit: AFFLICT.soak, sound: ["GENERIC_SPLASH", 1.6, 0.6], push: 1 },
   soul_bolt: { look: 10, size: 1.1, radius: 3, seconds: 3, trail: "shadow", hit: AFFLICT.wither, sound: ["SCULK_SHRIEKER_SHRIEK", 1.2, 1.4] },
 };
 /**
  * Weitere Arten anmelden (eigenes Wesen über `entity`, seine Gestalt als Nummer oder Name über `look`, eigene Folgen über `burst(shot, ort)`; `flat`: voller Schaden
- * im ganzen Wirkungskreis, etwa für Karten und Pfeile; `cause`: „magic“ geht durch die Rüstung).
+ * im ganzen Wirkungskreis, etwa für Karten und Pfeile; `cause`: „magic“ geht durch die Rüstung, bei „entityAttack“ zählt sie; `fire`: Feuerresistenz schützt ganz).
  */
 export const defineShot = (name, kind) => void (KINDS[name] = { size: 1, radius: 2.5, seconds: 0, trail: "glow", ...kind });
 
@@ -84,6 +84,10 @@ export function aim(from, target, lead = 10, spread = 0.06) {
 /** Der Wurf, mit dem ein fallendes Geschoss nach `ticks` am Ziel ankommt: Geschwindigkeit in Blöcken je Tick. */
 export const lob = (from, to, ticks, gravity = 0.05) => ({ x: (to.x - from.x) / ticks, y: (to.y - from.y) / ticks + gravity * (ticks + 1) / 2, z: (to.z - from.z) / ticks });
 
+/** Wann einen Spieler zuletzt ein Geschoss traf (Kennung -> Tick): Geschosse wirken nicht wie seine Hiebe (health.js, „Giftige Treffer“). */
+export const shotAt = new Map();
+world.afterEvents.playerLeave.subscribe(event => shotAt.delete(event.playerId));
+
 /** `touched`: wen es berührte – der bekommt den vollen Schaden. */
 export function explode(shot, at, touched) {
   if (!flying.delete(shot.id)) return;
@@ -104,8 +108,11 @@ export function explode(shot, at, touched) {
   const struck = kind.direct ? near.filter(({ e }) => !touched || e.id === touched.id).slice(0, 1) : near;
   for (const { e, d } of struck) {
     const f = kind.direct || kind.flat || e.id === touched?.id ? 1 : Math.max(kind.least ?? 0.35, 1 - d / (r + 0.5));
-    if (shot.touched?.has(e.id)) continue;
-    if (isPlayer(e)) boss.join(e);
+    if (shot.touched?.has(e.id) || (kind.fire && e.getEffect("fire_resistance"))) continue;
+    if (isPlayer(e)) {
+      boss.join(e);
+      shotAt.set(e.id, system.currentTick);
+    }
     e.applyDamage(shot.damage * f, { cause: kind.cause ?? boss.def.cause ?? "entityAttack", damagingEntity: boss.entity });
     if (kind.seconds) kind.hit?.(e, kind.seconds);
     kind.after?.(e, shot);

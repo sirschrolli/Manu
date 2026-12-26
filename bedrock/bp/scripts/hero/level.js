@@ -106,9 +106,9 @@ export function tone(value) {
 }
 
 // ------------------------------------------------------------------------------------------------ Kampf
-on("enemy_killed", ({ player, entity }) => {
-  const xp = killXp(entity);
-  if (xp) award(player, xp, "kill");
+on("enemy_killed", ({ player, entity, life, share = 1 }) => {
+  const xp = Math.round(killXp(entity, life) * share);                   // (`share`: Einen Boss, den ein Soldat oder Drache fällte, zählt allen nur zum Viertel)
+  if (xp) award(player, xp, share < 1 ? "follower" : "kill");
 });
 // ein Sieg der Soldaten und gezähmten Drachen: ein Viertel davon
 world.afterEvents.entityDie.subscribe(guard("Sieg der Gefährten", ({ deadEntity, damageSource: { damagingEntity: killer } }) => {
@@ -164,7 +164,7 @@ on("achievement", ({ player, frame, xp }) => xp !== false && award(player, LEVEL
 on("castle_taken", ({ player }) => player && award(player, LEVEL.CONQUEST, "castle"));
 on("hero_xp", ({ player, amount, reason }) => award(player, amount, reason));
 answer("hero_level", ({ player }) => levelOf(player));
-answer("kill_xp", ({ entity }) => killXp(entity));
+answer("kill_xp", ({ entity, life }) => killXp(entity, life));
 
 world.afterEvents.playerSpawn.subscribe(guard("Held beim Betreten", ({ player }) => {
   complete(player);

@@ -5,7 +5,7 @@ import { soon } from "../../core/time.js";
 import { dist, rand } from "../../core/vec.js";
 import { defineBoss, fx, give, isPlayer, shockwave, shoot, spin } from "../core/index.js";
 import { mage } from "./common.js";
-import { gather, lead, mark, plain, rank, standing, TAU, tip, toward, victims, wide } from "./tools.js";
+import { gather, lead, mark, plain, rank, standing, TAU, tip, toward, twice, victims, wide } from "./tools.js";
 
 const RAD = Math.PI / 180;
 const dust = (boss, at, n = 14) => fx.burst(boss.dimension, "dust", { ...at, y: at.y + 0.4 }, { n, radius: 0.6, speed: 4, lift: -7, size: 0.42 });
@@ -31,7 +31,7 @@ function fist(boss, at, radius, damage, up, quiet) {
   boss.sound("GENERIC_EXPLODE", 1.6, 0.5, at);
   boss.sound("ANVIL_LAND", 0.8, 0.5, at);
   if (!quiet) boss.shake(18, 0.6, 14);
-  boss.hit(standing(boss, at, radius, 3.5), { damage, push: [0, up], from: at, afflict: e => give(e, "nausea", 70, 0) });
+  boss.hit(standing(boss, at, radius, 3.5), { damage: twice(boss, damage), push: [0, up], from: at, afflict: e => give(e, "nausea", 70, 0) });
 }
 
 defineBoss("kingdomsatwar:earth_mage", mage("earth", {
@@ -70,7 +70,7 @@ defineBoss("kingdomsatwar:earth_mage", mage("earth", {
         if (!run.rows.has(d)) spike(boss, at, rand(0.85, 1.2), 30);
         dust(boss, at, 7);
         if (i % 2 === 0) boss.sound("POINTED_DRIPSTONE_LAND", 1.3, rand(0.5, 0.7), at);
-        boss.hit(standing(boss, at, 1.35, 3), { damage: 9, once: run.hit, push: [0, 0.75], from: at, afflict: e => give(e, "slowness", 40, 1) });
+        boss.hit(standing(boss, at, 1.35, 3), { damage: twice(boss, 9), once: run.hit, push: [0, 0.75], from: at, afflict: e => give(e, "slowness", 40, 1) });
       }
     },
   },

@@ -107,7 +107,8 @@ probe("Mehrspieler: Boss", async ({ ok, equal, player, dimension, wait }) => {
   const [anna, bert, cora, dora] = all;
   // Dora ist beim Erwachen noch weit weg, Cora und Bert auch
   for (const me of [bert, cora, dora]) me.teleport({ x: at.x + 23, y: at.y, z: at.z + 23 });
-  const ID = "kingdomsatwar:crypt_king", boss = summonBoss(ID, dimension, at, { home: at });
+  // (ein Hüter: Mini-Bosse haben wie in Java keine Gruppenstärke, siehe „Mehrspieler: Mini-Boss“)
+  const ID = "kingdomsatwar:stone_keeper", boss = summonBoss(ID, dimension, at, { home: at });
   if (!ok(boss, "Der Boss erscheint nicht")) return;
   const hold = () => {
     boss.idle = 1e6;
@@ -133,7 +134,7 @@ probe("Mehrspieler: Boss", async ({ ok, equal, player, dimension, wait }) => {
     steps.push([boss.tough, boss.share]);
     ok(Math.abs(before - boss.share) < 0.03, `Sein Anteil springt nicht (${before.toFixed(2)} -> ${boss.share.toFixed(2)})`);
   }
-  equal(steps.map(([tough]) => Math.round(tough / steps[0][0] * 100)), [100, 135, 170], "Mit jedem weiteren ein gutes Drittel zäher");
+  equal(steps.map(([tough]) => Math.round(tough * 100)), [200, 235, 270], "Mit jedem weiteren um ein gutes Drittel seines Grundlebens zäher");
   equal(boss.members.size, 3, "Mitstreiter");
   await wait(40);
   const shows = me => (bars(me) ?? []).length > 0;
@@ -161,6 +162,37 @@ probe("Mehrspieler: Boss", async ({ ok, equal, player, dimension, wait }) => {
   equal(Array.from({ length: bag(dora).size }, (_, i) => bag(dora).getItem(i)).filter(item => item && item.typeId !== "kingdomsatwar:chronicle").map(item => `${item.amount} ${item.typeId}`), [], "Wer nur zusah, bekommt nichts");
   place.clean();
 }, { seconds: 150 });
+
+probe("Mehrspieler: Mini-Boss", async ({ ok, equal, player, dimension, wait }) => {
+  resetGroups();
+  const place = await stage(dimension, { x: 780, size: 24 }), { at } = place, all = [];
+  for (const [i, name] of ["Anna", "Bert"].entries()) {
+    const { me } = await player({ name, at: { x: at.x + 5, y: at.y, z: at.z - 2 + i * 3 } });
+    steel(me).heal();
+    for (let k = 0; k < bag(me).size; k++) bag(me).setItem(k, undefined);
+    all.push(me);
+  }
+  const [anna, bert] = all, boss = summonBoss("kingdomsatwar:crypt_king", dimension, at, { home: at });
+  if (!ok(boss, "Der Mini-Boss erscheint nicht")) return;
+  for (let i = 0; i < 80 && !boss.fighting; i++) await wait(5);
+  for (const me of [bert, anna]) {
+    boss.idle = 1e6;
+    hurt(boss.entity, 1, me);
+    await wait(12);
+  }
+  equal([boss.members.size, Math.round(boss.tough * 100)], [2, 125], "Mini-Boss: zwei kämpfen, er wird nicht zäher");
+  heard.length = 0;
+  for (let i = 0; i < 40 && boss.valid && boss.state !== "dying"; i++) {
+    boss.health.setCurrentValue(1);
+    hurt(boss.entity, 1e5, anna);
+    await wait(12);
+  }
+  for (let i = 0; i < 60 && boss.valid; i++) await wait(5);
+  await wait(10);
+  equal(heard.filter(e => e.name !== "fight_music").map(e => [e.name, e.who ?? e.players]), [["enemy_killed", "Anna"], ["boss_defeated", ["Anna"]]], "Sieg und Beute hat, wer zuletzt traf");
+  equal(Array.from({ length: bag(bert).size }, (_, i) => bag(bert).getItem(i)).filter(item => item && item.typeId !== "kingdomsatwar:chronicle").length, 0, "Bert bekommt nichts in die Hand");
+  place.clean();
+}, { seconds: 90 });
 
 probe("Mehrspieler: Herrscher", async ({ ok, equal, player, dimension, at, wait }) => {
   resetGroups();

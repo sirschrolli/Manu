@@ -42,10 +42,14 @@ export const isPlayer = entity => entity?.typeId === "minecraft:player";
 
 /** Schleime teilen sich, und jeder zählt nach seiner Größe (1, 2 oder 4): Der große hat 16 Lebenspunkte, der kleine einen. */
 const SLIME = /^minecraft:(slime|magma_cube)$/;
-/** Heldenerfahrung für einen Sieg: die Hälfte der Lebenspunkte (mit der Härte der Mod), Bosse doppelt, höchstens 500. */
-export function killXp(entity) {
+/**
+ * Heldenerfahrung für einen Sieg: die Hälfte der Lebenspunkte (mit der Härte der Mod), Bosse doppelt, höchstens 500.
+ * `life`: So viel Leben hatte ein Boss gerade (Dungeonstufe, Mitstreiter); ohne die Angabe zählt das übliche.
+ */
+export function killXp(entity, life) {
   if (SLIME.test(entity.typeId)) return Math.max(1, Math.round((entity.getComponent("minecraft:variant")?.value ?? 1) ** 2 * (1 + HARD.ENEMY_HEALTH) * LEVEL.KILL_SHARE));
   const known = FOES[entity.typeId];
+  if (life && known) return Math.min(LEVEL.MAX_KILL, Math.round(Math.max(1, life * LEVEL.KILL_SHARE) * (known[0].includes("B") ? 2 : 1)));
   if (known?.[1]) return known[1];
   if (!is(entity, "E")) return 0;
   const most = entity.getComponent("minecraft:health")?.effectiveMax ?? 20;

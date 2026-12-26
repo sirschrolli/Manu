@@ -161,7 +161,8 @@ export class SkyWard {
   strike(victim) {
     const { boss, theme } = this;
     const seconds = banish_(victim, 120 + theme.tier * 40);
-    boss.hurt(victim, (6 + theme.tier * 2) * padding(victim), "entityExplosion");
+    // feste Zahlen; nur bei Drachen und Erzmagiern zählen Wut und Phase mit (in Java: ElementalBoss.damageMultiplier)
+    boss.hurt(victim, (6 + theme.tier * 2) * padding(victim) / (boss.def?.difficulty ? 1 : boss.power ?? 1), "entityExplosion");
     if (!alive(victim)) for (const player of everyone()) tell(player, "§7", t("death.attack.kingdomsatwar.sky_bolt", victim.name, boss.title));
     victim.clearVelocity();
     try {

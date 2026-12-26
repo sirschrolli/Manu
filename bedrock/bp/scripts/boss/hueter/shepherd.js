@@ -1,6 +1,6 @@
 // Der Seelenhirte: Hüter der Verlorenen, Wächter des Seelenpferchs in der Schattenwelt. Hirtenstab und Laterne, Irrlichter, eine Glocke, deren Klang man
 // überspringt, und ein Pferch aus Seelenfeuer. Zahlen und Ablauf wie in Java (SoulShepherdEntity).
-import { attack, defineShot, fx, shoot, spin, stands, toward } from "../core/index.js";
+import { attack, defineShot, fx, phased, shoot, spin, stands, toward } from "../core/index.js";
 import { SKY } from "../welten/common.js";
 import { backOf } from "./arts.js";
 import { by, fierce, guardian, pace, ripple } from "./guardian.js";
@@ -13,7 +13,7 @@ const FIRE = { sprite: "fire", color: SOUL, glow: true }, FOG = { sprite: "smoke
 /** Die Laterne an der Krücke. */
 const lantern = boss => boss.point(-0.87, 3.1, 1.3);
 defineShot("irrlicht", {
-  entity: "kingdomsatwar:soul_wisp", size: 0.7, radius: 1.1, seconds: 3, guided: true, life: 90, trail: undefined, push: 0.3, sound: say("wisp_hit", 1.6), hit: (e, s) => both(burn(s), ill("slowness", 40))(e),
+  entity: "kingdomsatwar:soul_wisp", cause: "magic", size: 0.7, radius: 1.1, seconds: 2, guided: true, life: 90, trail: undefined, push: 0.3, sound: say("wisp_hit", 1.6), hit: (e, s) => ill("wither", s * 20)(e),
   burst: ({ boss }, at) => fx.burst(boss.dimension, "fire", at, { n: 22, radius: 0.4, speed: 3.4, color: SOUL, glow: true }),
   fly: shot => shot.age % 4 === 0 && fx.burst(shot.boss.dimension, "fire", shot.at, { n: 4, radius: 0.2, speed: 0.3, size: 0.26, ticks: 14, color: SOUL, glow: true }),
 });
@@ -25,7 +25,7 @@ const toll = (boss, damage) => {
 };
 
 guardian("soul_shepherd", {
-  color: SOUL, element: "shadow", music: "dark", xp: 450, arena: 27, leash: 34, wakeAt: 12, dust: FOG, sound: { away: say("fog", 2.5, 0.9), sleep: say("ambient", 2, 0.7) }, stride: pace(1, 1.2), stopAt: 3.4,
+  color: SOUL, element: "shadow", music: "dark", xp: 450, rest: 8, pause: phased([20, 36], [12, 24]), arena: 27, leash: 34, wakeAt: 12, dust: FOG, sound: { away: say("fog", 2.5, 0.9), sleep: say("ambient", 2, 0.7) }, stride: pace(1, 1.2), stopAt: 3.4,
   fury: { element: "shadow", attacks: ["lines", "pull"], voice: "fury", pitch: 1 }, sky: SKY.ash,
   tick: boss => boss.state !== "sleep" && boss.age % 10 === 0 && sparks(boss, FIRE, lantern(boss), { n: 2, radius: 0.2, speed: 0.3, lift: 0.8, size: 0.2 }),
   awaken: {

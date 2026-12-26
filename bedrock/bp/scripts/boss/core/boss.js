@@ -4,7 +4,7 @@ import { world } from "@minecraft/server";
 import { BODIES } from "../../data/bosses.js";
 import { CLIPS } from "../../data/looks.js";
 import { pose, short } from "../../core/body.js";
-import { emit } from "../../core/bus.js";
+import { ask, emit } from "../../core/bus.js";
 import { alive, heal, hurt } from "../../core/combat.js";
 import { late, waiting } from "../../core/lag.js";
 import { read, write } from "../../core/store.js";
@@ -17,6 +17,7 @@ import { Foes, fighter, impulse, isPlayer, middle, push } from "./foes.js";
 import { Fury } from "./fury.js";
 import { blast, burst, chatColor, COLORS, ring, shake, sound } from "./fx.js";
 import { ALONE, HOMING } from "./home.js";
+import { barOf, lifeOf } from "./mettle.js";
 import { MOTION } from "./motion.js";
 import { near, owner as ownerOf, rescale } from "./party.js";
 import { reward } from "./reward.js";
@@ -28,6 +29,8 @@ import { unveil } from "./unveil.js";
 /** So viele Ticks braucht jemand, bis er auf das reagiert, was er sieht (und einen, bis er läuft); höchstens um diesen Anteil holt ein Boss langsamer aus. */
 const REACT = 7, SLOWEST = 0.65;
 const KEY = "kaw:boss";
+/** Was die Welt selbst antut – Frost, Glut, Wasser, eine Wand –, hat in Java keinen Verursacher: Weder „Schwer“ noch die Härte steigern es, und keine Rüstung hilft. */
+const WORLDLY = new Set(["freezing", "fireTick", "drowning", "flyIntoWall"]);
 const lerp = (f, a, b) => a + (b - a) * clamp(f, 0, 1);
 const EMPTY = { health: 100, armor: 0, toughness: 0, speed: 0.25, attack: 6, width: 1, height: 2, eye: 1.7, step: 1, follow: 32 };
 
@@ -78,7 +81,7 @@ export class Boss {
     this.slowed = 0;
     this.ready = new Map();
     this.idle = 40;
-    this.modeTicks = this.lonely = this.retarget = this.blocked = this.transition = 0;
+    this.modeTicks = this.lonely = this.alone = this.retarget = this.blocked = this.transition = 0;
     this.circleAngle = Math.random() * Math.PI * 2;
     this.jobs = [];
     this.lastHurt = -1000;
@@ -127,18 +130,19 @@ export class Boss {
   get rage() {
     return this.fighting ? clamp(1 - this.share, 0, 1) : 0;
   }
-  /** Schaden aller Angriffe: bis zu 70 % mehr (samt Zorn). */
+  /** Schaden aller Angriffe: bis zu 70 % mehr. Der Zorn legt nur bei denen 12 % darauf, die ihren Schaden in Java aus dem Attribut lesen (`keen`: Kraken, Karkinos, der König). */
   get power() {
     const base = this.def.power ? this.def.power(this) : 1 + 0.55 * this.rage + (this.phase >= 3 ? 0.15 : 0);
-    return base * (this.fury?.enraged ? 1.12 : 1) * (this.strength?.damage ?? 1);
+    return base * (this.def.keen && this.fury?.enraged ? 1.12 : 1) * (this.strength?.damage ?? 1);
   }
   /** Tempo neuer Angriffe. */
   get tempo() {
     return this.def.tempo ? this.def.tempo(this) : 1 + 0.32 * this.rage + (this.phase >= 3 ? 0.08 : 0);
   }
-  /** Laufen, Schwimmen und Fliegen. */
+  /** Laufen, Schwimmen und Fliegen: Drachen eilen mit der Wut immer mehr; alle anderen (`even`) nur im Zorn (12 % mehr Tempo, und wer läuft, legt in Java das Quadrat davon zurück). */
   get speed() {
-    return (1 + 0.3 * this.rage) * (this.fury?.enraged ? 1.12 : 1);
+    const angry = this.fury?.enraged ? 1.12 : 1;
+    return this.def.even ? angry * angry : (1 + 0.3 * this.rage) * angry;
   }
   /** Name als Text (mit Namensschild: dieser). */
   get title() {
@@ -211,11 +215,11 @@ export class Boss {
   }
 
   // ------------------------------------------------------------------------------------------------------------ Schaden und Zeichen
-  /** Fügt Schaden zu (Rüstung und Schild zählen wie bei jedem Schlag); `cause`: magic, fire, entityExplosion … (Vorgabe: def.cause) */
+  /** Fügt Schaden zu; `cause` (Vorgabe: def.cause): Bei entityAttack zählt die Rüstung, magic geht hindurch, WORLDLY trifft in niemandes Namen. */
   hurt(target, damage, cause = this.def.cause ?? "entityAttack") {
     if (this.state === "dying" || !alive(target)) return false;         // (ein Sterbender tut niemandem mehr etwas)
     if (isPlayer(target)) this.join(target);
-    const done = hurt(target, damage * this.power, this.entity, cause);
+    const done = hurt(target, damage * this.power, WORLDLY.has(cause) ? undefined : this.entity, cause);
     if (done) this.data.hits = (this.data.hits ?? 0) + 1;
     return done;
   }
@@ -270,6 +274,10 @@ export class Boss {
   heal(amount) {
     if (!this.valid) return;
     heal(this.entity, amount, { plain: true });
+  }
+  /** Heilt so viele Lebenspunkte wie in Java: Dort zählen sie auf sein ganzes Leben mit Härte und Mitstreitern, höchstens 1024. Wer Anteile heilt, nimmt `heal`. */
+  mend(points) {
+    this.heal(points / barOf(this) * this.health.effectiveMax);
   }
   /** Meldung über der Schnellleiste aller, die dabei sind. */
   announce(...text) {
@@ -349,6 +357,7 @@ export class Boss {
   awaken(home = this.home ?? this.pos) {
     this.home = { x: home.x, y: home.y, z: home.z };
     this.setState("awakening");
+    this.alone = 0;
     const near = this.players(this.reach * 1.4).filter(fighter);
     this.tough = this.hardness();
     // Drachen, Erzmagier und Schrolli zählen beim Erwachen, wie viele sich ihnen stellen; alle anderen wachsen mit jedem, der wirklich mitkämpft (`join`) –
@@ -488,6 +497,7 @@ export class Boss {
     }
     const target = this.target;
     if (!target) {
+      this.alone++;
       if (this.attack) this.endAttack();
       this.lonely = this.awaited ? 0 : this.lonely + 1;
       if (this.lonely > (this.called ? ALONE : this.def.patience ?? 200)) return this.giveUp();
@@ -499,7 +509,7 @@ export class Boss {
       }
       return;
     }
-    this.lonely = 0;
+    this.lonely = this.alone = 0;
     if (this.home && this.def.leash && flat(this.pos, this.home) > this.def.leash) return this.giveUp();
     if (this.dazed > 0) {
       this.dazed--;
@@ -601,7 +611,7 @@ export class Boss {
     return where === "any" || (where === "ground" ? this.mode !== "air" : this.mode === where);
   }
   choose(target) {
-    const { flies, attacks } = this.def;
+    const { flies, attacks, even } = this.def;
     if (flies) {
       const high = target.location.y - this.pos.y > 6 && target.isOnGround;
       if (this.mode === "ground" && this.entity.isOnGround && (this.modeTicks > (this.groundTime ??= randInt(...flies.ground)) || this.blocked >= 40 || high)) {
@@ -625,7 +635,7 @@ export class Boss {
       } catch (error) {
         report(`Boss ${this.name}: Gewicht ${attack.name}`, error);
       }
-      if (w > 0 && (attack.phase ?? 1) > 1) w *= 1 + this.rage;
+      if (w > 0 && !even && (attack.phase ?? 1) > 1) w *= 1 + this.rage;
       if (w > 0) {
         options.push([attack, w]);
         total += w;
@@ -693,12 +703,12 @@ export class Boss {
     } catch (error) {
       report(`Boss ${this.name}: Ende von ${attack.name}`, error);
     }
-    const rage = this.rage;
+    const { even, recharge } = this.def, rage = even ? 0 : this.rage;      // (nur bei Drachen werden Pausen und Abklingzeiten mit der Wut immer kürzer)
     const rest = typeof attack.cooldown === "function" ? attack.cooldown(this) : attack.cooldown ?? 60;
-    this.ready.set(attack.name, this.age + Math.round(rest * (1 - 0.5 * rage)));
+    this.ready.set(attack.name, this.age + Math.round(rest * (1 - 0.5 * rage) * (recharge?.(this) ?? 1)));
     const { pause } = this.def, [low, high] = (typeof pause === "function" ? pause(this) : pause) ?? [16, 30];
     this.idle = Math.round(lerp(rage, low, low * 0.2) + rand(0, lerp(rage, high - low, (high - low) * 0.35)));
-    const chain = this.def.chain === false ? 0 : this.phase >= 3 ? 0.45 : this.phase === 2 ? 0.2 : 0;
+    const chain = even || this.def.chain === false ? 0 : this.phase >= 3 ? 0.45 : this.phase === 2 ? 0.2 : 0;
     if (!attack.steady && Math.random() < chain) this.idle = randInt(0, 2);
   }
   /** Beginnt einen Angriff sofort (Proben, Zauber, die einander rufen). */
@@ -724,7 +734,7 @@ export class Boss {
   /** Der letzte Treffer: Er stirbt nicht sofort, sondern spielt seinen Tod aus. */
   collapse(killer) {
     if (this.state === "dying") return;
-    if (this.def.refuseDeath?.(this, killer)) return;
+    if (this.def.refuseDeath?.(this, killer) || ask("boss_dies", { boss: this }, false)) return;      // (ein Fluch des Dungeons lässt den Wächter noch einmal aufstehen)
     if (this.attack) this.endAttack();
     this.scene = undefined;
     this.fury?.stop();
@@ -735,6 +745,7 @@ export class Boss {
     this.health.setCurrentValue(1);
     hideBar(this, { fallen: true });
     const victor = ownerOf(killer);
+    this.fell = !victor ? undefined : victor.id === killer.id ? "player" : "follower";      // (wer ihn fällte: davon hängt die Heldenerfahrung aller ab)
     if (victor) this.join(victor, true);                                 // (fiel er gleich beim ersten Treffer, stünde der Sieger noch nicht auf der Liste)
     // Wer mitgekämpft hat und jetzt noch steht, hat gewonnen – auch wenn er noch stirbt, ehe die Beute fällt (wer nur zusah, geht wie in Java leer aus)
     this.victors = new Set(near(this).map(player => player.id));
@@ -753,7 +764,7 @@ export class Boss {
     this.dismiss();
     const players = reward(this);
     this.call("death", "end", players);
-    emit("boss_defeated", { boss: this.entity, id: this.id, players, killer: this.killer, home: this.home, lair: this.lair, at: this.pos, dimension: this.dimension, music: this.def.music });
+    emit("boss_defeated", { boss: this.entity, id: this.id, life: barOf(this), players, killer: this.killer, home: this.home, lair: this.lair, at: this.pos, dimension: this.dimension, music: this.def.music });
     this.shake(90, 0.6, 20);
     this.leave();
   }
@@ -771,7 +782,7 @@ export class Boss {
     if (!this.valid) return;
     this.dirty = false;
     write(this.entity, KEY, { state: this.state, ticks: this.state === "dying" ? this.stateTicks : 0, mode: this.mode, phase: this.phase, last: this.lastStand, home: this.home, lair: this.lair,
-      tough: Math.round(this.tough * 1e4) / 1e4, members: [...this.members], keep: this.data.keep, strength: this.strength, room: this.room, called: this.called || undefined,
+      tough: Math.round(this.tough * 1e4) / 1e4, hard: 1, members: [...this.members], keep: this.data.keep, strength: this.strength, room: this.room, called: this.called || undefined,
       minions: this.minions.size ? [...this.minions] : undefined });
   }
   /** Nach dem Laden geht ein unterbrochenes Erwachen oder Einschlafen als Kampf weiter. */
@@ -787,6 +798,8 @@ export class Boss {
     this.members = new Map(saved.members ?? []);
     this.data.keep = saved.keep;
     this.strength = saved.strength;
+    // ein Kampf aus der Zeit, ehe die Härte galt: Was ihm an Zähigkeit fehlt, kommt dazu (der Anteil seines Lebens und die Mitstreiter bleiben)
+    if (!saved.hard && saved.state !== "sleep") this.tough += lifeOf(this, 0) / this.health.effectiveMax;
     this.room = saved.room;
     this.called = !!saved.called;
     this.minions = new Set(saved.minions ?? []);

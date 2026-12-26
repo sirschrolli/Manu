@@ -54,12 +54,20 @@ class Boss:
         self.a = {k.split(":")[1]: x for k, x in (self.v or {}).get("attributes", {}).items()}
         self.scale = self.a.get("scale", 1)         # (die Maße im Export sind die der Wesensart, die Größe des Wesens kommt in Java als Wert dazu)
 
+    @property
+    def hard(self) -> bool:
+        """Härte (Java: rules/Hardness.isBoss): Boss ist dort nur, wer Drache, Erzmagier (ElementalBoss), Mini-Boss oder in c:bosses ist. Alle übrigen – Weltenbosse, Hüter,
+        Manuel – gelten als gewöhnliche Feinde und sind doppelt so zäh statt um ein Viertel (boss/core/mettle.js)."""
+        kinds = {name.rsplit(".", 1)[-1] for name in (*self.v.get("class", []), *self.v.get("interfaces", []))}
+        marked = json.loads(self.ctx.source("data/c/tags/entity_type/bosses.json").read_text(encoding="utf-8"))["values"]
+        return not kinds & {"ElementalBoss", "MiniBoss"} and f"kingdomsatwar:{self.name}" not in marked
+
     def body(self) -> dict:
         """Was das Script wissen muss."""
         v, a = self.v, self.a
         return {"health": rnd(a["max_health"]), "armor": rnd(a.get("armor", 0)), "toughness": rnd(a.get("armor_toughness", 0)), "speed": rnd(a.get("movement_speed", 0.25)),
                 "attack": rnd(a.get("attack_damage", 0)), "width": rnd(v["width"] * self.scale, 2), "height": rnd(v["height"] * self.scale, 2), "eye": rnd(v.get("eye", v["height"] * 0.85), 2),
-                "step": rnd(a.get("step_height", 0.6), 2), "follow": rnd(a.get("follow_range", 32)), **({"xp": v["xp"]} if v.get("xp") else {}),
+                "step": rnd(a.get("step_height", 0.6), 2), "follow": rnd(a.get("follow_range", 32)), **({"hard": 1} if self.hard else {}), **({"xp": v["xp"]} if v.get("xp") else {}),
                 "hud": int(self.entry.get("hud", 64)), **({"dark": 1} if self.entry.get("darken") else {}),
                 **{k: self.entry[k] for k in ("mouth", "neck", "swims") if k in self.entry}, **({"parts": list(self.entry["parts"])} if "parts" in self.entry else {}), **({"zones": zones(self.entry)} if self.entry.get("zones") else {})}
 

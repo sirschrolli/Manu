@@ -1,6 +1,6 @@
 // Asteria, die Sternenreiterin: die Letzte ihres Ordens, auf einem gepanzerten Sternenrochen, die Sternenlanze in der Hand. Sie kreist hoch über ihren
 // Gegnern und stößt zum Angriff herab; unter halber Kraft sammelt sie das Licht der Sterne – Deckung suchen! (AsteriaEntity)
-import { attack, clear, defineBoss, fx, give, groundY, middle, midst, segmentDistance, stands, toward, unit } from "../core/index.js";
+import { attack, clear, defineBoss, fx, give, groundY, middle, midst, phased, segmentDistance, stands, toward, unit } from "../core/index.js";
 import { t } from "../../core/text.js";
 import { clamp, dist, flat, rand } from "../../core/vec.js";
 import { crescent, fallingStar, shine, SKY, STEADY } from "./common.js";
@@ -130,7 +130,7 @@ const comet = art("comet", 5, 58, {
       const to = { x: m.x + v.x * n, y: m.y + 0.012 * n * n * 0.5, z: m.z + v.z * n };
       boss.say("comet_throw", 3.5, 1);
       dart(boss, "sternenlanze", from, { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z }, 1.7, {
-        damage: radiant(boss) ? 15 : 12, falls: 0.012, size: 0.5, radius: 3.2, push: [1, 0.4], cause: "entityAttack", spark: "star", color: BRIGHT, sound: [`${VOICE}.comet_impact`, 3, 1],
+        damage: radiant(boss) ? 15 : 12, falls: 0.012, size: 0.5, radius: 3.2, push: [1, 0.4], cause: "magic", spark: "star", color: BRIGHT, sound: [`${VOICE}.comet_impact`, 3, 1],
         afflict: e => give(e, "glowing", 160, 0),
         land(p, at) {
           fx.burst(dimension, "star", { ...at, y: at.y + 0.4 }, { n: 50, radius: 0.6, speed: 7, color: BRIGHT, ticks: 20 });
@@ -277,7 +277,7 @@ const supernova = art("supernova", 7, 104, {
 
 defineBoss("kingdomsatwar:asteria", {
   name: "boss.kingdomsatwar.star", title: "boss.kingdomsatwar.star.title", bar: "star", music: "magic", element: "light", color: STAR, voice: VOICE,
-  reach: 44, tall: 40, phases: [0.5], pause: [22, 40], patience: 100, xp: 500, ...STEADY,
+  reach: 44, tall: 40, phases: [0.5], pause: phased([26, 46], [14, 28]), patience: 100, rest: 6, xp: 500, ...STEADY,
   attacks: [tjost, starfall, constellation, comet, wingbeat, hole, crescents, supernova],
   move(boss, target) {
     boss.setMode("air");

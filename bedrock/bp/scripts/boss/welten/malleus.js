@@ -1,6 +1,6 @@
 // Malleus, der Glutschmied: ein verkohltes Gerippe, das auf dem Dach der Aschenesse am Glutamboss kniet und an seinem Speer schmiedet. Wer ihm zu nahe
 // kommt, den reißt er in seine Glutesse. Unter halber Kraft facht er die Esse in seiner Brust an und wird weißglühend. (GlutschmiedEntity)
-import { AFFLICT, attack, defineBoss, defineShot, fx, give, lob, middle, nova, RAD, shoot, spin, stands, toward, when } from "../core/index.js";
+import { AFFLICT, attack, defineBoss, defineShot, fx, give, lob, middle, nova, phased, RAD, shoot, spin, stands, toward, when } from "../core/index.js";
 import { dist, flat, rand } from "../../core/vec.js";
 import { crash, drag, shine, SKY } from "./common.js";
 
@@ -9,7 +9,8 @@ const burn = seconds => e => AFFLICT.burn(e, seconds);
 const hot = boss => boss.phase >= 2;
 defineShot("glob", { entity: "kingdomsatwar:glutklumpen", size: 0.9, radius: 2.3, seconds: 4, falls: 0.05, trail: "flame", hit: AFFLICT.burn, sound: ["kingdomsatwar:entity.glutschmied.glob", 1.6, 1], push: 0.4, big: true });
 
-/** Was er trifft, brennt; weißglühend trifft er um ein Drittel härter (`power`). */
+/** Was er trifft, brennt; weißglühend trifft er härter: vorher `cold`, danach `glowing` Schaden. */
+const glows = (boss, cold, glowing) => (hot(boss) ? glowing : cold);
 const dirTo = (boss, target) => toward(boss.pos, target.location, boss.forward);
 const hammer = (boss, far = 2.2, pitch = 0.9) => {
   const at = boss.point(0, 0.2, far);
@@ -36,7 +37,7 @@ const thrust = attack({
     for (const e of boss.around(boss.pos, 5.8, 3)) {
       const to = toward(boss.pos, e.location, d);
       if (flat(e.location, boss.pos) > 0.5 && to.x * d.x + to.z * d.z < 0.55) continue;
-      boss.hit([e], { damage: 9, afflict: burn(4) });
+      boss.hit([e], { damage: glows(boss, 9, 12), afflict: burn(4) });
       boss.fling(e, { x: d.x * 0.5, y: 0.15, z: d.z * 0.5 });
     }
   },
@@ -44,7 +45,7 @@ const thrust = attack({
 
 /** Hammerschlag: Eine Schockwelle läuft als Ring über das Dach – darüber springen. */
 const slam = nova({
-  name: "slam", clip: "attack_4", ticks: 36, load: 17, spread: 14, r0: 1.4, radius: 11.5, damage: 8, jump: 0.6, band: 1, push: [0.5, 0.65], sprite: "fire", color: GLUT, charging: undefined, sound: undefined,
+  name: "slam", clip: "attack_4", ticks: 36, load: 17, spread: 14, r0: 1.4, radius: 11.5, damage: boss => glows(boss, 8, 10), jump: 0.6, band: 1, push: [0.5, 0.65], sprite: "fire", color: GLUT, charging: undefined, sound: undefined,
   cooldown: 30, again: false, steady: true, turn: 14, weight: when(1.2, { far: 11 }), at: { 17: boss => hammer(boss) },
 });
 
@@ -61,7 +62,7 @@ const sparks = attack({
     if (i % 2 === 0) fx.spray(boss.dimension, "spark", from, { x: f.x, y: -0.12, z: f.z }, { n: 8, speed: 13, spread: 5, size: 0.3, ticks: 14, lift: -4, color: 0xffc060 });
     if (i % 4 === 0) fx.spray(boss.dimension, "flame", from, { x: f.x, y: -0.1, z: f.z }, { n: 7, speed: 11, spread: 4.4, size: 0.45, ticks: 14 });
     if (i % 3) return;
-    boss.hit(boss.around(boss.pos, 8.8, 3).filter(stands(l => boss.angleTo(l) <= 36 || flat(l, boss.pos) < 0.6)), { damage: 3, afflict: burn(3) });
+    boss.hit(boss.around(boss.pos, 8.8, 3).filter(stands(l => boss.angleTo(l) <= 36 || flat(l, boss.pos) < 0.6)), { damage: glows(boss, 3, 4), afflict: burn(3) });
   },
 });
 
@@ -76,7 +77,7 @@ const globs = attack({
     const ticks = Math.round(14 + flat(to, hand) * 0.9), d = lob(hand, { ...to, y: to.y + 0.3 }, ticks);
     fx.circle(boss.dimension, to, 2.3, ticks, { color: GLUT });
     fx.burst(boss.dimension, "flame", hand, { n: 10, radius: 0.3, speed: 1.4 });
-    shoot(boss, "glob", hand, d, Math.hypot(d.x, d.y, d.z), 6);
+    shoot(boss, "glob", hand, d, Math.hypot(d.x, d.y, d.z), glows(boss, 6, 8));
   },
 });
 
@@ -134,7 +135,7 @@ const chain = attack({
     if (i === 20) fx.circle(dimension, boss.ground(boss.pos), 3.6, 8, { color: GLUT });
     if (i !== 28) return;
     hammer(boss, 1.8, 1.1);
-    boss.hit(boss.around(boss.pos, 4.2, 3), { damage: 12, push: [0.9, 0.6], afflict: burn(4) });
+    boss.hit(boss.around(boss.pos, 4.2, 3), { damage: glows(boss, 12, 16), push: [0.9, 0.6], afflict: burn(4) });
   },
 });
 
@@ -159,7 +160,7 @@ const molten = attack({
       const r = 1.6 + step * 1.05, at = boss.ground({ x: boss.pos.x + dir.x * r, y: boss.pos.y, z: boss.pos.z + dir.z * r }, 2, 4);
       fx.stand(boss.dimension, "pillar", at, { width: 1.5, height: 2.6, ticks: 15, color: 0xff8a30, glow: true });
       for (const e of boss.around(at, 1.3, 2.5)) {
-        boss.hit([e], { damage: 5, once: run.hit, afflict: burn(5) });
+        boss.hit([e], { damage: glows(boss, 5, 7), once: run.hit, afflict: burn(5) });
         boss.fling(e, { x: dir.x * 0.35, y: 0.35, z: dir.z * 0.35 });
       }
     }
@@ -193,7 +194,7 @@ const grate = attack({
     const hit = new Set();
     for (const at of erupt) {
       fx.stand(boss.dimension, "pillar", at, { width: 2.7, height: 3.4, ticks: 13, color: 0xff7a20, glow: true });
-      boss.hit(boss.around(at, 1.8, 2.5), { damage: 7, push: [0, 0.4], once: hit, afflict: burn(4) });
+      boss.hit(boss.around(at, 1.8, 2.5), { damage: glows(boss, 7, 9), push: [0, 0.4], once: hit, afflict: burn(4) });
     }
   },
 });
@@ -211,13 +212,13 @@ const stoke = attack({
     boss.pose("stoked");
     boss.shake(32, 0.6, 16);
     for (const r of [1.5, 3, 4.5]) fx.ring(boss.dimension, "fire", { ...boss.pos, y: boss.pos.y + 0.2 }, r, { n: 22, up: 3, ticks: 18, size: 0.5 });
-    boss.hit(boss.around(boss.pos, 5.2, 3), { damage: 4.6, push: [1, 0.5], afflict: burn(5) });
+    boss.hit(boss.around(boss.pos, 5.2, 3), { damage: 6, push: [1, 0.5], afflict: burn(5) });
   },
 });
 
 defineBoss("kingdomsatwar:glutschmied", {
   name: "boss.kingdomsatwar.forge", title: "boss.kingdomsatwar.forge.title", bar: "forge", music: "warrior", element: "fire", color: 0xff8a30, voice: "kingdomsatwar:entity.glutschmied",
-  reach: 32, leash: 40, tall: 20, phases: [0.5], pause: [22, 42], xp: 400, power: boss => (hot(boss) ? 1.32 : 1), tempo: () => 1,
+  reach: 32, leash: 40, tall: 20, phases: [0.5], pause: phased([24, 44], [12, 26]), patience: 600, rest: 4, xp: 400, power: () => 1, tempo: () => 1, even: true,
   stopAt: 3.2, stride: boss => (hot(boss) ? 0.185 : 0.148),
   attacks: [thrust, slam, sparks, globs, call, chain, molten, grate, stoke],
   onPhase: boss => boss.after(2, () => boss.force("stoke")),
@@ -235,7 +236,7 @@ defineBoss("kingdomsatwar:glutschmied", {
     // weißglühend: Wer ihm zu nahe kommt, verbrennt
     if (hot(boss) && age % 20 === 0) {
       fx.ring(dimension, "flame", { ...boss.pos, y: boss.pos.y + 0.3 }, 3, { n: 16, up: 0.8, ticks: 14, size: 0.3 });
-      boss.hit(boss.around(boss.pos, 3.4, 2.5), { damage: 1.5, cause: "fireTick", afflict: burn(2) });
+      boss.hit(boss.around(boss.pos, 3.4, 2.5), { damage: 2, cause: "fireTick", afflict: burn(2) });
     }
     // Vom Dach gestürzt: Er kehrt in einer Flammensäule zurück
     if (age % 10 === 0 && boss.home && (flat(boss.pos, boss.home) > ROOF || boss.pos.y < boss.home.y - 3.5)) returnTo(boss, boss.home);

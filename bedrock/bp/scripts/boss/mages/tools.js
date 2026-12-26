@@ -9,6 +9,8 @@ export const CLIP = { cast: "gesture_1", missiles: "gesture_2", ultimate: "gestu
 
 /** Spitze des Stabs: rechte Hand, über dem Kopf. */
 export const tip = boss => boss.point(-0.72, 2.75, 0.4);
+/** Diese Künste steigert seine Kampfphase zweimal: in Java in der Kunst selbst und noch einmal beim Treffer (1,21-, 1,82- und 2,56-fach). */
+export const twice = (boss, damage) => damage * boss.def.power(boss);
 /** Schaden, den seine Kampfphase nicht noch einmal steigert (die Zauber haben eigene Stufen). */
 export const plain = (boss, damage) => damage / boss.power;
 /** Zauberstufe 1 bis 3 (gleich seiner Phase): 1 / 1,35 / 1,7. */

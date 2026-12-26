@@ -47,7 +47,7 @@ export class Hunt {
     this.home = { ...lord.at };
     this.storm = false;
     this.awake = this.enraged = false;
-    this.cover = this.melee = this.haste = this.lonely = this.slot = 0;
+    this.cover = this.melee = this.haste = this.lonely = this.slot = this.calm = 0;
     this.pause = 40;
     this.rest = {};
     this.passed = new Set();
@@ -184,6 +184,8 @@ export class Hunt {
     if (!isPrey(prey) || dist(prey.location, lord.at) > 80) return this.lose();
     this.last = lord.at;
     const life = lord.entity.getComponent("minecraft:health");
+    // zehn Sekunden kein Treffer und kein Kämpfer in seiner Nähe: Er heilt je Sekunde zwei von hundert, wie jeder Boss (HardCombat)
+    if (++this.calm > 200 && age % 20 === 0 && !fighters().some(player => dist(player.location, lord.at) < 32)) heal(lord.entity, life.effectiveMax * 0.02);
     if (!this.enraged && life.currentValue <= life.effectiveMax * 0.4) this.rage();
     if (underSky(prey)) this.cover = Math.max(0, this.cover - 2);
     else if (++this.cover > COVER) return this.leave("lost");
@@ -234,6 +236,7 @@ export class Hunt {
   }
   /** Getroffen: Wer in seinem Griff zuschlägt, kommt los; wer den Vorbeireitenden trifft, den wittert er. */
   struck(attacker) {
+    this.calm = 0;
     if (this.held && attacker?.id === this.held.id) {
       this.release();
       if (this.art) this.finish();

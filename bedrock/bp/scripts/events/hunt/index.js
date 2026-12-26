@@ -3,7 +3,7 @@
 // kündigt sie an: Wer sich duckt oder unter ein Dach geht, den übersieht sie.
 import { Difficulty, system, world } from "@minecraft/server";
 import { emit } from "../../core/bus.js";
-import { afterDamage } from "../../core/damage.js";
+import { afterDamage, measure, onDamage } from "../../core/damage.js";
 import { sound } from "../../core/fx.js";
 import { kind } from "../../core/kinds.js";
 import { actionbar, t } from "../../core/text.js";
@@ -12,10 +12,12 @@ import { chance, dist, rand } from "../../core/vec.js";
 import { day } from "../clock.js";
 import { fighters, memory, narrate, overworldPlayers, remember } from "../frame.js";
 import { isLoaded, underSky } from "../land.js";
+import { isMonster } from "../../mobs/foes.js";
 import { ground, Spirit } from "../spirit.js";
 import { HOUND, Hunt, LORD, RIDER, storm, stormNight, Stray } from "./hunt.js";
 
 const REACH = 56, HEIGHT = 20, CHANCE = 0.12;
+const TOUGH = 1.25;
 /** Kennung des Jägers -> Jagd */
 const hunts = new Map();
 export const allHunts = () => [...hunts.values()];
@@ -111,4 +113,12 @@ kind([RIDER, HOUND], {
     else later(20, () => entity.isValid && (owned(entity.id) || call(entity)), "Geist aus dem Ei");      // (sein Jäger wird vielleicht erst nach ihm geladen)
   },
 });
+// Die Härte wie in Java (rules/Hardness; der Jäger zählt dort als Mini-Boss): Er hält ein Viertel mehr aus und trifft jeden, der kein Monster ist, um 15 % härter
+onDamage("Härte des Wilden Jägers", 30, hit => {
+  if (hit.attacker?.typeId === LORD && !isMonster(hit.target)) hit.amount *= 1.15;
+});
+onDamage("Zähigkeit des Wilden Jägers", 210, hit => {
+  if (hit.target.typeId === LORD) hit.amount /= TOUGH;
+});
+measure((target, amount) => (target.typeId === LORD ? amount * TOUGH : amount));
 afterDamage("Wilde Jagd", hit => hunts.get(hit.target.id)?.struck(hit.attacker));

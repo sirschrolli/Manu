@@ -121,7 +121,11 @@ const CURSES = [["slowness", 200, 1, "leaden_limbs"], ["weakness", 200, 1, "feeb
 
 defineBoss(ID, {
   start: "sleep", name: "boss.kingdomsatwar.dungeon_master", bar: "dungeon_master", voice: "kingdomsatwar:entity.dungeon_master", color: VIOLET, element: "void", music: "magic", xp: 450,
-  reach: 40, leash: 46, tall: 24, patience: 600, phases: [0.6, 0.25], pause: [28, 36], chain: false, tempo: () => 1, turnRate: 12,
+  reach: 40, leash: 46, tall: 24, patience: 600, phases: [0.6, 0.25], chain: false, tempo: () => 1, even: true, turnRate: 12,
+  pause(boss) {
+    const ticks = [34, 26, 18][boss.phase - 1] / (raging(boss) ? 2 : 1);
+    return [ticks, ticks];
+  },
   power: boss => [1, 1.1, 1.2][boss.phase - 1] * (raging(boss) ? 1.25 : 1),
   // ein Würfelwurf entscheidet, wer beginnt: Er lacht, dann geht es los
   awaken: {
@@ -153,7 +157,7 @@ defineBoss(ID, {
   // er hält Abstand: nicht zu weit, nicht zu nah
   move(boss, target) {
     const d = flat(target.location, boss.pos), v = 0.28 * (raging(boss) ? 1.25 : 1), speed = 2.16 * v * v;
-    if (d > 9) return void boss.chase(target, { stopAt: 8, speed: speed / boss.speed, turnRate: 12 });
+    if (d > 9) return void boss.chase(target, { stopAt: 8, speed, turnRate: 12 });
     boss.turnTo(target.location, 14);
     if (d >= 2.5) return boss.stop();
     const away = toward(target.location, boss.pos, { x: -boss.forward.x, y: 0, z: -boss.forward.z }), to = { x: boss.pos.x + away.x * 1.5, y: boss.pos.y + 1, z: boss.pos.z + away.z * 1.5 };

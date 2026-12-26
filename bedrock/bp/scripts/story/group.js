@@ -215,10 +215,14 @@ const isBoss = entity => (bosses ??= new Set(Object.values(STORY.bosses ?? {}).f
 world.afterEvents.entityDie.subscribe(guard("Gruppe: Sieg", ({ deadEntity: victim, damageSource }) => {
   if (!sides().size || !victim.isValid || isPlayer(victim)) return;
   const killer = culprit(damageSource), player = isPlayer(killer) ? killer : killer && owner(killer);
-  if (!player?.isValid || !partyOf(player) || isBoss(victim)) return;
-  const xp = ask("kill_xp", { entity: victim }, 0);
-  if (xp > 0) for (const mate of matesNear(player)) emit("hero_xp", { player: mate, amount: Math.max(1, Math.round(xp * SHARE)), reason: "friend" });
+  if (player?.isValid && !isBoss(victim)) treat(player, victim);
 }));
+// (Mini-Bosse sind auch hier nur Monster; sie gehen von selbst, darum sagt es ihr Lohn an)
+on("enemy_killed", ({ player, entity, solo, life }) => solo && treat(player, entity, life));
+function treat(player, victim, life) {
+  const xp = partyOf(player) ? ask("kill_xp", { entity: victim, life }, 0) : 0;
+  if (xp > 0) for (const mate of matesNear(player)) emit("hero_xp", { player: mate, amount: Math.max(1, Math.round(xp * SHARE)), reason: "friend" });
+}
 
 /** Angebote, bei einem Auftrag mitzumachen: { from, quest, until }. */
 let offers = [];

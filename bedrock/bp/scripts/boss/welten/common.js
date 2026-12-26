@@ -46,7 +46,7 @@ export function hang(dimension, id, at, values) {
 }
 
 /** Diese Bosse werden in Java mit sinkendem Leben weder stärker noch schneller – nur der Zorn (Fury) legt zu –, und Gift und Verdorren schaden ihnen. */
-export const STEADY = { power: () => 1, tempo: () => 1, immune: [] };
+export const STEADY = { power: () => 1, tempo: () => 1, even: true, immune: [] };
 
 /**
  * Einschlag: Schaden nach Nähe (am Rand noch `least`), alle fliegen auf und weg. `away`, `up`: Stoß; `sound`: [Name, laut, hoch]; `dust`: Funken der Welle.

@@ -12,7 +12,7 @@
 import { everyoneIn } from "../../core/everyone.js";
 import { t as text, tell } from "../../core/text.js";
 import { clamp, dist, flat, rand, randInt } from "../../core/vec.js";
-import { attack, blink, clear, fx, groundY, middle, raise, skyOf, unit } from "../core/index.js";
+import { attack, blink, clear, fx, groundY, middle, phased, raise, skyOf, unit } from "../core/index.js";
 import { imagesOf, mirror } from "./images.js";
 import { missile } from "./missiles.js";
 import { seal } from "./seal.js";
@@ -186,8 +186,8 @@ function hover(boss) {
 export function mage(element, { spell, sign, reach = 30, strike, trap, ultimate, more = [], fury, tick, struck, immune, blinkRest = 120, ...rest }) {
   return {
     element, name: `entity.kingdomsatwar:${element}_mage.name`, title: `boss.kingdomsatwar.mage_${element}.title`, bar: `mage_${element}`, music: "magic", voice: `kingdomsatwar:entity.${element}_mage`,
-    clips: "mage_image", cause: "magic", start: "sleep", floats: true, difficulty: { Peaceful: 0.75, Easy: 0.75, Normal: 1, Hard: 1.3 }, party: "awaken", perAlly: 0.4, xp: 400,
-    reach: 28, tall: 12, patience: 160, phases: [0.66, 0.33], power: boss => [1.1, 1.35, 1.6][boss.phase - 1] ?? 1.6, tempo: () => 1, pause: [10, 26], chain: false,
+    clips: "mage_image", cause: "magic", start: "sleep", floats: true, difficulty: { Peaceful: 0.75, Easy: 0.75, Normal: 1, Hard: 1.3 }, others: 0.4, party: "awaken", perAlly: 0.4, xp: 400,
+    reach: 28, tall: 12, patience: 160, phases: [0.66, 0.33], power: boss => [1.1, 1.35, 1.6][boss.phase - 1] ?? 1.6, tempo: () => 1, even: true, pause: phased([10, 26], [8, 21], [6, 16]), recharge: phased(1, 0.8, 0.62),
     sky: skyOf(element), fury: { element, attacks: fury, voice: "cast", pitch: 0.85 }, wake: { radius: 10, height: 5, run: pull },
     attacks: [
       missiles, spelling(spell, reach, sign), blinking(blinkRest), images, shield, renew, greatest(ultimate),

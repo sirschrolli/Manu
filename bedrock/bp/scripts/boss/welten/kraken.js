@@ -4,7 +4,7 @@
 //
 // Seine Höhe ist immer die des Wasserspiegels (`boss.home.y`). Taucht er ab, sinkt er wirklich hinunter: `boss.data.sink` sagt, wie tief (0 aufgetaucht,
 // 1 ganz unten, kurz unter 0, wenn er aus dem Wasser bricht) – dort unten trifft ihn nichts.
-import { attack, defineBoss, forward, fx, give, middle, RAD, smooth, when, wrap, yawOf } from "../core/index.js";
+import { attack, defineBoss, forward, fx, give, middle, phased, RAD, smooth, when, wrap, yawOf } from "../core/index.js";
 import { mountBelow } from "../../core/riding.js";
 import { clamp, flat, rand } from "../../core/vec.js";
 import { count, crash, drag, rouse, since, SKY, STEADY } from "./common.js";
@@ -547,12 +547,8 @@ function wash(boss) {
 
 defineBoss("kingdomsatwar:kraken", {
   name: "boss.kingdomsatwar.kraken", title: "boss.kingdomsatwar.kraken.title", bar: "kraken", music: "beast", element: "water", voice: VOICE, color: GLOW,
-  reach: RING, tall: 24, phases: [0.67, 0.34], chain: false, patience: 600, xp: 550, floats: true, berth: 0, ...STEADY,
-  /** Wie in Java: 32, verwundet 26, in der Raserei 18 Ticks und bis zu 16 mehr. (Das Gerüst kürzt Pausen mit sinkendem Leben; das ist hier ausgeglichen.) */
-  pause(boss) {
-    const low = [32, 26, 18][boss.phase - 1] / (1 - 0.8 * boss.rage);
-    return [low, low + 16 / (1 - 0.65 * boss.rage)];
-  },
+  reach: RING, tall: 24, keen: true, phases: [0.67, 0.34], chain: false, patience: 600, xp: 550, floats: true, berth: 0, ...STEADY,
+  pause: phased([32, 48], [26, 42], [18, 34]),
   attacks: [slam, sweep, grab, inky, whirl, call, wave, charge, breach, geyser, cage],
   fury: { element: "water", attacks: ["beams", "rain"], voice: "roar" }, sky: SKY.reef,
   onPhase(boss) {
@@ -571,7 +567,7 @@ defineBoss("kingdomsatwar:kraken", {
   /** Tief unten trifft ihn nichts. Hält er jemanden fest, zählt jeder Treffer für dessen Freiheit. */
   guard(boss, hit) {
     if (boss.data.sink > 0.4) return void (hit.cancel = true);
-    if (boss.run.victim) boss.run.hurt += hit.raw;
+    if (boss.run.victim) boss.run.hurt += hit.amount;
     return hit.amount;
   },
   tick(boss) {

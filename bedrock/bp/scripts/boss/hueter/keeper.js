@@ -26,7 +26,7 @@ defineShot("mondbrocken", {
 const armored = boss => boss.data.armor > 0;
 
 guardian("stone_keeper", {
-  key: "keeper", color: MOON, element: "earth", music: "beast", xp: 300, arena: 27, leash: 34, wakeAt: 11, dust: { sprite: "dust" }, sound: { away: say("shatter", 2.5, 0.8), sleep: say("ambient", 2, 0.6) },
+  key: "keeper", color: MOON, element: "earth", music: "beast", xp: 300, rest: 5, arena: 27, leash: 34, wakeAt: 11, dust: { sprite: "dust" }, sound: { away: say("shatter", 2.5, 0.8), sleep: say("ambient", 2, 0.6) },
   stride: pace(1, 1.15), stopAt: 3.2,
   fury: { element: "earth", attacks: ["rain", "lines"], voice: "roar" }, sky: SKY.keeper,
   awaken: {
@@ -61,7 +61,7 @@ guardian("stone_keeper", {
   guard(boss, hit) {
     if (boss.attack?.name === "stagger") return hit.amount * 1.5;
     if (!armored(boss)) return undefined;
-    boss.data.armor -= hit.amount * 0.6;
+    boss.data.armor -= hit.amount;                          // (der volle Schaden, ehe Panzer und Rüstung ihn mindern: nach siebzig zerspringt er)
     boss.after(1, () => {
       sparks(boss, CRYSTAL, boss.center, { n: 12, radius: 1.4, speed: 4 });
       if (boss.data.armor > 0 || boss.state !== "fight") return;
@@ -147,7 +147,7 @@ guardian("stone_keeper", {
       tick(boss, target, t, run) {
         if (t === 4) {
           run.at = footing(boss, target.location) ?? { ...target.location };
-          run.n = boss.phase > 1 ? 14 : 12;
+          run.n = boss.phase > 1 ? 16 : 14;
           run.gap = Math.floor(rand(0, run.n));
           fx.circle(boss.dimension, run.at, 3.2, 10, { color: MOON, sprite: "dust" });
           play(boss, [say("dig", 2.5, 1.1), say("roar", 2, 1.25)]);
@@ -173,14 +173,14 @@ guardian("stone_keeper", {
             boss.hit([e], { damage: fierce(boss, 4, 1), push: [-0.5, 0.15], from: run.at, afflict: ill("slowness", 40, 1) });
           }
         }
-        if (t === 34) fx.circle(boss.dimension, run.at, 2.6, 10, { color: 0xff6a50 });
+        if (t === 34) fx.circle(boss.dimension, run.at, 3, 10, { color: 0xff6a50 });
         if (t !== 44) return;
         play(boss, [say("smash", 3), say("shatter", 2.5)], run.at);
         boss.shake(28, 0.7, 12);
         for (let i = 0; i < 6; i++) fx.stand(boss.dimension, "crystal", { x: run.at.x + Math.cos(i) * 1.1, y: run.at.y, z: run.at.z + Math.sin(i) * 1.1 }, { width: 1.8, height: 2.8, ticks: 14, rise: 0.05 });
         fx.burst(boss.dimension, "frost", { ...run.at, y: run.at.y + 0.8 }, { n: 30, radius: 1.6, speed: 6, size: 0.4 });
         fx.burst(boss.dimension, "dust", run.at, { n: 40, radius: 1.4, speed: 5 });
-        boss.hit(boss.around(run.at, 2.6, 3), { damage: fierce(boss, 12, 3), push: [0.2, 0.6], from: run.at, afflict: ill("slowness", 60, 2) });
+        boss.hit(boss.around(run.at, 3, 3), { damage: fierce(boss, 12, 3), push: [0.2, 0.6], from: run.at, afflict: ill("slowness", 60, 2) });
       },
     }),
     // Sprung auf das Ziel
@@ -223,7 +223,7 @@ guardian("stone_keeper", {
             const p = midst(foreseen(e), e), s = Math.max(0, Math.min(far, (p.x - from.x) * dir.x + (p.y - from.y) * dir.y + (p.z - from.z) * dir.z));
             return Math.hypot(p.x - from.x - dir.x * s, (p.y - from.y - dir.y * s) * 0.6, p.z - from.z - dir.z * s) < 1.05;
           };
-          boss.hit(boss.foes.all().filter(near), { damage: 5, push: [0.25, 0.05], from, afflict: both(ill("glowing", 60), ill("slowness", 40)) });
+          boss.hit(boss.foes.all().filter(near), { damage: 5, cause: "magic", push: [0.25, 0.05], from, afflict: both(ill("glowing", 60), ill("slowness", 40)) });
         }
       },
     }),

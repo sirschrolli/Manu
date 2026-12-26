@@ -279,10 +279,10 @@ function move(boss, target) {
   boss.idle = 20;
   boss.force(FORCED[due] ?? due, target);
 }
-/** Pausen wie in Java: je schwächer, desto kürzer; in der Wahren Gestalt kaum, am Boden dichter. (Die Wut des Gerüsts ist herausgerechnet.) */
+/** Pausen wie in Java: je schwächer, desto kürzer; in der Wahren Gestalt kaum, am Boden dichter. */
 function pause(boss) {
-  const f = form(boss), k = boss.share, low = grounded(boss) ? [k > 0.7 ? 18 : 12, 8, 5][f - 1] : [k > 0.7 ? 30 : k > 0.4 ? 22 : 16, 12, 8][f - 1], r = boss.rage, start = low / (1 - 0.8 * r);
-  return [start, start + 12 / (1 - 0.65 * r)];
+  const f = form(boss), k = boss.share, low = grounded(boss) ? [k > 0.7 ? 18 : 12, 8, 5][f - 1] : [k > 0.7 ? 30 : k > 0.4 ? 22 : 16, 12, 8][f - 1];
+  return [low, low + (boss.lastAttack === "descend" ? 6 : 12)];
 }
 /** Was er an Wendepunkten sagt. */
 const SAYS = [[[0.7, "dust"], [0.4, "enough"]], [[0.5, "stars"]], [[0.5, "sun_heart"]]];
@@ -334,7 +334,7 @@ function shimmer(boss) {
 
 defineBoss("kingdomsatwar:schrolli", {
   name: "boss.kingdomsatwar.schrolli", title: "boss.kingdomsatwar.schrolli.title", bar: "schrolli", music: MUSIC[0], element: "light", color: HEX[GOLD], voice: VOICE,
-  reach: 96, tall: 90, phases: [0.7, 0.4], pause, chain: false, patience: 1200, party: "awaken", perAlly: 0.25, xp: 1000, cap: 0.05, floats: true, cause: "entityAttack", tempo: () => 1,
+  reach: 96, tall: 90, phases: [0.7, 0.4], pause, chain: false, patience: 1200, party: "awaken", perAlly: 0.25, xp: 1000, cap: 0.05, floats: true, cause: "entityAttack", tempo: () => 1, even: true,
   power: boss => [1, 1.35, 1.6][form(boss) - 1],
   attacks: [...SKY_ARTS, ...BLADE_ARTS, ...TRUE_ARTS, ...SUN_ARTS],
   move, guard,
@@ -389,7 +389,7 @@ defineBoss("kingdomsatwar:schrolli", {
     const a = boss.age * 0.01, c = boss.arena;
     if (grounded(boss)) settle(boss, false);
     steer(boss, { x: c.x + Math.cos(a) * 6, y: c.y + 12 + Math.sin(boss.age * 0.03) * 1.5, z: c.z + Math.sin(a) * 6 }, 0.05, 0.35);
-    if (boss.lonely > 200 && boss.age % 20 === 0) boss.heal(boss.health.effectiveMax * 0.02);
+    if (boss.alone > 200 && boss.age % 20 === 0) boss.heal(boss.health.effectiveMax * 0.02);
   },
   goHome: boss => boss.setState("slumber"),
   lootAt(boss) {

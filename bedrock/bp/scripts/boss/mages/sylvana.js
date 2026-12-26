@@ -4,7 +4,7 @@ import { soon } from "../../core/time.js";
 import { dist, rand } from "../../core/vec.js";
 import { AFFLICT, defineBoss, fx, give, impact, placeFor } from "../core/index.js";
 import { mage } from "./common.js";
-import { anyone, beside, lead, mark, plain, rank, standing, TAU, victims } from "./tools.js";
+import { anyone, beside, lead, mark, plain, rank, standing, TAU, twice, victims } from "./tools.js";
 
 const GREEN = 0x7fe05a, PINK = 0xff9ad8;
 const earth = (boss, at, n = 14) => fx.burst(boss.dimension, "dust", { ...at, y: at.y + 0.3 }, { n, radius: 0.5, speed: 3, lift: -6, size: 0.35 });
@@ -38,7 +38,7 @@ function bloom(boss, goal) {
     if (age < 24 || age > 140 || age % 10) return true;
     fx.burst(boss.dimension, "spore", { ...at, y: at.y + 2.6 }, { n: 12, radius: 1.2, speed: 2.4, lift: -1, size: 0.34, ticks: 30 });
     if (age % 30 === 0) boss.sound("PUFFER_FISH_BLOW_OUT", 1.2, 0.6, at);
-    boss.hit(standing(boss, at, 4.2, 3.5), { damage: 1.6, afflict: e => AFFLICT.poison(e, 3) });
+    boss.hit(standing(boss, at, 4.2, 3.5), { damage: twice(boss, 1.6), afflict: e => AFFLICT.poison(e, 3) });
     if (boss.share < 1 && dist(boss.pos, at) < 14) {
       boss.heal(boss.health.effectiveMax * 0.006);
       fx.line(boss.dimension, "glow", { ...at, y: at.y + 2.4 }, boss.center, { n: 12, size: 0.16, ticks: 9, color: GREEN });
@@ -52,7 +52,7 @@ defineBoss("kingdomsatwar:nature_mage", mage("nature", {
   sign: (boss, target, ticks) => boss.phase >= 3 && fx.circle(boss.dimension, boss.ground(boss.pos, 1, 5), 8, ticks, { color: boss.color }),
   /** Ihr Zauber heilt sie selbst; in der letzten Phase halten Wurzeln ihre Gegner fest. */
   spell(boss) {
-    boss.heal((2 + 2 * boss.phase) * rank(boss) + 8);
+    boss.mend((2 + 2 * boss.phase) * rank(boss) + [4, 10, 21][boss.phase - 1]);        // (samt der Regeneration und Absorption, die der Zauber in Java nachlegt)
     mended(boss, boss.center, 26);
     fx.ring(boss.dimension, "spore", boss.ground(boss.pos, 1, 5), 1.8, { n: 22, up: 1.6, ticks: 22, size: 0.3 });
     if (boss.phase >= 3) {
@@ -74,7 +74,7 @@ defineBoss("kingdomsatwar:nature_mage", mage("nature", {
           vines(boss, at);
           boss.sound("ROOTED_DIRT_BREAK", 1.6, 0.6, at);
           boss.sound("SWEET_BERRY_BUSH_PLACE", 1.4, 0.7, at);
-          boss.hit(standing(boss, at, 1.7, 3.5), { damage: 7, push: [0, 0.35], from: at, afflict: e => (AFFLICT.poison(e, 3), give(e, "slowness", 40, 4)) });
+          boss.hit(standing(boss, at, 1.7, 3.5), { damage: twice(boss, 7), push: [0, 0.35], from: at, afflict: e => (AFFLICT.poison(e, 3), give(e, "slowness", 40, 4)) });
         });
       }
     },
@@ -119,7 +119,7 @@ defineBoss("kingdomsatwar:nature_mage", mage("nature", {
       boss.sound("SWEET_BERRY_BUSH_PLACE", 2, 0.6);
       boss.during(100, i => {
         if (i % 12 || !boss.fighting) return;
-        boss.heal(1);
+        boss.mend(1);
         mended(boss, boss.center, 6);
       });
     },

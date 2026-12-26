@@ -33,7 +33,7 @@ probe("bosse3_raum", async ({ ok, equal, player, dimension, wait }) => {
   inside.me.teleport({ x: at.x + 6, y: at.y, z: at.z });
   await wait(10);
   ok(boss.foes.all().length === 1, "sieht den Gast nicht");
-  ok(boss.tough > 1.4 && boss.tough < 1.6, `Stärke wirkt nicht (${boss.tough})`);
+  ok(Math.abs(boss.tough - 1.5 * 1.25) < 0.01, `Stärke und Härte wirken nicht (${boss.tough})`);
   body.take();
   boss.data.next = 1e6;
   boss.force("sand_pillars", inside.me);

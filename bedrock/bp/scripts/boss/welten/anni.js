@@ -545,7 +545,7 @@ function stalk(boss, target) {
 
 defineBoss("kingdomsatwar:anni_troll", {
   name: "boss.kingdomsatwar.anni", title: "boss.kingdomsatwar.anni.title", bar: "anni", music: "beast", element: "earth", color: MAGENTA, voice: VOICE,
-  reach: 40, tall: 24, leash: 46, phases: [0.5], pause: boss => by(boss, [22, 40], [10, 22], [6, 16]), chain: false, patience: 600, xp: 600, ...STEADY,
+  reach: 40, tall: 24, leash: 46, phases: [0.5], pause: boss => by(boss, [22, 40], [10, 22], [6, 16]), chain: false, patience: 600, rest: 8, xp: 600, ...STEADY,
   attacks: [smash, rubber, clones, missing, rain, rollback, scanline, laugh, crashed, speedhack, revive],
   move: stalk,
   onPhase: boss => !boss.data.keep?.crashed && boss.after(2, () => boss.force("crash")),

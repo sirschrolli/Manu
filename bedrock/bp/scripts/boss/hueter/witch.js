@@ -2,7 +2,7 @@
 // sie dabei ansieht, treibt zu ihr hin – und ruft Haie. Zahlen und Ablauf wie in Java (SeaWitchEntity).
 import { alive } from "../../core/combat.js";
 import { actionbar, t as text } from "../../core/text.js";
-import { attack, defineShot, fx, isPlayer, shoot, toward } from "../core/index.js";
+import { attack, defineShot, fx, isPlayer, phased, shoot, toward } from "../core/index.js";
 import { SKY } from "../welten/common.js";
 import { by, fan, fierce, guardian, row, warnRow } from "./guardian.js";
 import { both, flat, footing, hold, ill, middle, play, rand, servant, sparks } from "./tools.js";
@@ -20,7 +20,7 @@ export const homing = (target, speed, turn) => shot => {
   shot.v = { x: n.x / r * speed, y: n.y / r * speed, z: n.z / r * speed };
 };
 defineShot("tinte", {
-  entity: "kingdomsatwar:ink_bolt", size: 0.6, radius: 1, seconds: 2, guided: true, life: 70, trail: "smoke", push: 0.15, sound: say("ink_hit", 1.4), hit: (e, s) => ill("blindness", s * 20)(e),
+  entity: "kingdomsatwar:ink_bolt", cause: "magic", size: 0.6, radius: 1, seconds: 2, guided: true, life: 70, trail: "smoke", push: 0.15, sound: say("ink_hit", 1.4), hit: (e, s) => ill("blindness", s * 20)(e),
   burst: ({ boss }, at) => {
     fx.burst(boss.dimension, "smoke", at, { n: 20, radius: 0.5, speed: 2.6, size: 0.5, color: 0x2a2040 });
     fx.flat(boss.dimension, "ink", footing(boss, at, 1, 2) ?? at, 0.4, 1.3, 40, { color: 0x1c1630, glow: false });
@@ -28,7 +28,7 @@ defineShot("tinte", {
 });
 
 guardian("sea_witch", {
-  color: GLOW, element: "water", music: "magic", xp: 400, floats: true, arena: 24, leash: 30, wakeAt: 10, dust: INK, sound: { away: say("laugh", 2, 1.1), sleep: say("ambient", 1.5, 0.8) }, pause: [24, 40],
+  color: GLOW, element: "water", music: "magic", xp: 400, rest: 8, floats: true, arena: 24, leash: 30, wakeAt: 10, dust: INK, sound: { away: say("laugh", 2, 1.1), sleep: say("ambient", 1.5, 0.8) }, pause: phased([24, 40], [14, 26]),
   fury: { element: "water", attacks: ["rain", "pull"], voice: "fury", pitch: 1 }, sky: SKY.reef,
   // sie umkreist ihr Ziel schwebend
   move(boss, target) {
@@ -220,7 +220,7 @@ guardian("sea_witch", {
           fx.stand(boss.dimension, "skull", e.location, { width: 1.6, height: 1.8, ticks: 18, color: 0xb07aff, glow: true });
           actionbar(e, "§5", text(lines("curse")));
         }
-        boss.heal(12 * caught.length / boss.tough);
+        boss.mend(12 * caught.length);
       },
     }),
     // Schwanzhieb

@@ -2,7 +2,7 @@
 // dann ansieht, erstarrt), hängt ein Pendel über sein Ziel und spult sich zurück, wenn ihn niemand stört. Zahlen und Ablauf wie in Java (HourWardenEntity).
 import { actionbar, t as text } from "../../core/text.js";
 import { full } from "../../gear/armor.js";
-import { attack, clear, fx, groundY, spin, stands, toward, wallAt } from "../core/index.js";
+import { attack, clear, fx, groundY, phased, spin, stands, toward, wallAt } from "../core/index.js";
 import { SKY } from "../welten/common.js";
 import { backOf } from "./arts.js";
 import { by, fierce, guardian, pace, ripple, tell } from "./guardian.js";
@@ -176,7 +176,7 @@ function hourglass(boss, at) {
 }
 
 guardian("hour_warden", {
-  color: AMBER, element: "steel", music: "warrior", xp: 700, arena: 18, leash: 30, wakeAt: 13, dust: DUST, sound: { away: say("blink", 2.5, 0.9), sleep: say("time_stop", 1.5, 0.7) }, stride: pace(1, 1.2), stopAt: 3.6, pause: [16, 32],
+  color: AMBER, element: "steel", music: "warrior", xp: 700, rest: 12, arena: 18, leash: 30, wakeAt: 13, dust: DUST, sound: { away: say("blink", 2.5, 0.9), sleep: say("time_stop", 1.5, 0.7) }, stride: pace(1, 1.2), stopAt: 3.6, pause: phased([16, 32], [10, 20]),
   fury: { element: "steel", attacks: ["beams", "sectors"], voice: "fury", pitch: 1 }, sky: SKY.time,
   tick: boss => boss.state !== "sleep" && boss.age % 16 === 0 && sparks(boss, DUST, boss.center, { n: 3, radius: 1.1, speed: 0.4, lift: 0.5, ticks: 24, size: 0.16 }),
   onReset: boss => Object.assign(boss.data, { rewinds: 0, taken: 0, frozen: undefined, stopped: undefined, hung: undefined, rewound: undefined }),
@@ -208,12 +208,12 @@ guardian("hour_warden", {
     },
   },
   signature: () => "tolls",
-  guard(boss, hit) {
-    if (boss.attack?.name === "stagger") return hit.amount * 1.25;
-    if (boss.attack?.name !== "rewind") return undefined;
+  guard: (boss, hit) => (boss.attack?.name === "stagger" ? hit.amount * 1.25 : undefined),
+  /** Wer ihm beim Zurückdrehen ein Zwanzigstel seines Lebens nimmt (nach seiner Rüstung), bringt ihn aus dem Takt: Er taumelt. */
+  onHurt(boss, hit) {
+    if (boss.attack?.name !== "rewind") return;
     boss.data.taken = (boss.data.taken ?? 0) + hit.amount;
-    if (boss.data.taken < boss.tough * boss.health.effectiveMax * 0.05) return undefined;
-    // aus dem Takt gebracht: Er taumelt
+    if (boss.data.taken < boss.health.effectiveMax * 0.05) return;
     boss.data.taken = -9999;
     boss.after(1, () => {
       if (boss.state !== "fight" || boss.transition > 0) return;
@@ -222,7 +222,6 @@ guardian("hour_warden", {
       fx.burst(boss.dimension, "spark", boss.center, { n: 50, radius: 1, speed: 6, size: 0.35, color: GOLD });
       tell(boss, "hour_warden.stagger", "§e");
     });
-    return undefined;
   },
   attacks: [
     // Zeigerhieb; im Zorn schlägt der Stundenzeiger nach

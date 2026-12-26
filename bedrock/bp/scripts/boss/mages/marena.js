@@ -4,7 +4,7 @@ import { soon } from "../../core/time.js";
 import { dist, flat, rand } from "../../core/vec.js";
 import { AFFLICT, defineBoss, fx, give, middle, shoot, spin, unit } from "../core/index.js";
 import { mage } from "./common.js";
-import { ahead, announce, anyone, down, gather, lead, mark, TAU, tip, toward, victims, wide } from "./tools.js";
+import { ahead, announce, anyone, down, gather, lead, mark, TAU, tip, toward, twice, victims, wide } from "./tools.js";
 
 const RAD = Math.PI / 180, FOAM = 0xd6f4ff;
 const drench = seconds => e => (AFFLICT.soak(e, seconds), e.extinguishFire(false));
@@ -39,7 +39,7 @@ function wave(boss, from, dir) {
       const x = e.location.x - seen.x, z = e.location.z - seen.z;
       if (hit.has(e.id) || Math.abs(x * dir.x + z * dir.z) > 1.3 || Math.abs(x * side.x + z * side.z) > WIDTH / 2) continue;
       hit.add(e.id);
-      boss.hit([e], { damage: 8, afflict: drench(3) });
+      boss.hit([e], { damage: twice(boss, 8), afflict: drench(3) });
       boss.fling(e, { x: dir.x * 1.4, y: 0.45, z: dir.z * 1.4 });
     }
     return true;
@@ -55,7 +55,7 @@ defineBoss("kingdomsatwar:water_mage", mage("water", {
     fx.spray(boss.dimension, "water", low, dir, { n: 40, speed: reach * 1.7, spread: reach * 0.5, size: 0.45, ticks: 14, lift: -3 });
     fx.spray(boss.dimension, "cloud", low, dir, { n: 14, speed: reach * 1.4, spread: reach * 0.4, size: 0.55, ticks: 13, color: FOAM });
     boss.hit(foes, { damage: 2, push: [1.8 * wide(boss), 0.5], afflict: drench(2) });
-    if (boss.phase >= 2) boss.heal(boss.phase >= 3 ? 10 : 6);
+    if (boss.phase >= 2) boss.mend(boss.phase >= 3 ? 5 : 3);
     boss.sound("GENERIC_SPLASH", 1.2, 0.8);
   },
   strike: {
@@ -92,7 +92,7 @@ defineBoss("kingdomsatwar:water_mage", mage("water", {
           boss.during(60, i => {
             if (!victim.isValid || !boss.foes.is(victim)) return false;
             if (i % 4 === 0) bubble(boss, victim);
-            if (i % 10 === 5) boss.hit([victim], { damage: 1.8 });
+            if (i % 10 === 5) boss.hit([victim], { damage: twice(boss, 1.8) });
             return true;
           }, () => {
             if (!victim.isValid) return;
@@ -158,7 +158,7 @@ defineBoss("kingdomsatwar:water_mage", mage("water", {
         for (let k = 0; k < 6; k++) splash(boss, { x: foot.x + Math.cos(k * TAU / 6) * 2.4, y: foot.y, z: foot.z + Math.sin(k * TAU / 6) * 2.4 }, 0.7);
         boss.sound("GENERIC_SPLASH", 2, 0.6);
         boss.sound("PLAYER_SPLASH_HIGH_SPEED", 1.6, rand(0.75, 0.85));
-        boss.hit(boss.around(boss.pos, 5, 3.5), { damage: 4, push: [1.6, 0.45], afflict: e => give(e, "slowness", 40, 1) });
+        boss.hit(boss.around(boss.pos, 5, 3.5), { damage: twice(boss, 4), push: [1.6, 0.45], afflict: e => give(e, "slowness", 40, 1) });
       }, "Gegenwelle");
     }
     return damage;

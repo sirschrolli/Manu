@@ -1,6 +1,7 @@
 // Flüche und Segen, die die Gegner ändern: Pfeilfest, Schattenpirscher, Auferstehung, Rachsucht, Totenpriester, Untote Wächter. (Horde, Zähe Brut,
 // Raserei, Gepanzerte Feinde und die Wut der Wächter stecken schon in ihrer Beschreibung: mobs.js und generated/rooms.js.)
 import { system, world } from "@minecraft/server";
+import { answer } from "../../core/bus.js";
 import { alive, culprit, heal } from "../../core/combat.js";
 import { onDamage } from "../../core/damage.js";
 import { line, particle, sound } from "../../core/fx.js";
@@ -72,12 +73,10 @@ world.afterEvents.entityDie.subscribe(guard("Fluch: Einer fällt", ({ deadEntity
 }));
 
 /** Untote Wächter: Der Wächter jeder Ebene (nicht der Endgegner) steht einmal wieder auf – bevor sein Tod etwas auslöst. */
-onDamage("Untote Wächter", 209, hit => {
-  const { target } = hit;
-  if (!target.hasTag(TAG.boss) || hit.amount < hit.health || target.hasTag(RISEN) || !over(target, DungeonBane.UNDEAD_GUARDIANS)) return;
-  const dungeon = dungeonOf(target), floor = +(target.getTags().find(tag => tag.startsWith(TAG.floor)) ?? "").slice(TAG.floor.length), boss = bossOf(target);
-  if (floor >= dungeon.plan.floors - 1 || (boss && (boss.state !== "fight" || boss.lastStand))) return;
-  hit.cancel = true;
+function rises(target, boss) {
+  if (!target.hasTag(TAG.boss) || target.hasTag(RISEN) || !over(target, DungeonBane.UNDEAD_GUARDIANS)) return false;
+  const dungeon = dungeonOf(target), floor = +(target.getTags().find(tag => tag.startsWith(TAG.floor)) ?? "").slice(TAG.floor.length);
+  if (floor >= dungeon.plan.floors - 1 || (boss && (boss.state !== "fight" || boss.lastStand))) return false;
   system.run(() => {
     if (!target.isValid || target.hasTag(RISEN)) return;
     target.addTag(RISEN);
@@ -88,6 +87,12 @@ onDamage("Untote Wächter", 209, hit => {
     sound(dungeon.dimension, "ZOMBIE_VILLAGER_CURE", target.location, { volume: 1.2, pitch: 0.5 });
     for (const player of dungeon.party) hint(player, "§4", "undead_guardian");
   });
+  return true;
+}
+// (Wer am Bossgerüst hängt, hält mehr aus, als seine Leiste sagt: Ob ein Treffer ihn fällt, weiß nur das Gerüst – es fragt, bevor er fällt)
+answer("boss_dies", ({ boss }) => rises(boss.entity, boss) || undefined);
+onDamage("Untote Wächter", 209, hit => {
+  if (hit.amount >= hit.health && !bossOf(hit.target) && rises(hit.target)) hit.cancel = true;
 });
 
 // ------------------------------------------------------------------------------------------------ Totenpriester

@@ -299,7 +299,7 @@ function calls(boss) {
 
 defineBoss("kingdomsatwar:shattered_king", {
   name: "boss.kingdomsatwar.void", title: "boss.kingdomsatwar.void.title", bar: "void", music: "dark", element: "void", color: 0xd8c4ff, voice: VOICE,
-  reach: 32, tall: 24, phases: [0.5, 0.25], pause: boss => (last(boss) ? [14, 28] : angry(boss) ? [20, 34] : [30, 48]), chain: false, patience: 600, xp: 500, ...STEADY,
+  reach: 32, tall: 24, keen: true, phases: [0.5, 0.25], pause: boss => (last(boss) ? [14, 28] : angry(boss) ? [20, 34] : [30, 48]), chain: false, patience: 600, xp: 500, ...STEADY,
   attacks: [slam, volley, rift, quake, fall, sweep, gravity, beam, summon],
   move(boss, target) {
     boss.setMode("air");

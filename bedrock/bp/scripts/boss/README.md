@@ -88,11 +88,13 @@ mit `spawnEntity` an seinen Platz stellt, gibt ihm die Eigenschaft `kaw:place` o
 |---|---|
 | `name`, `title` | Textschlüssel (Name ohne Angabe: der des Wesens; Titel nur, wenn es einen gibt – beide erscheinen groß beim Erwachen) |
 | `bar`, `music`, `voice`, `element`, `color` | Leiste (`bossbars.json`), Kampfmusik (`dragon magic beast dark warrior`), Anfang der Klangnamen (`….roar/hurt/death/ambient`), Element (Funken, Farbe), Farbe |
-| `health`, `difficulty`, `perAlly` | anderes Leben als in Java; Faktor `{ Peaceful, Easy, Normal, Hard }`; mehr Leben je weiterem Mitstreiter (0,35) |
-| `cap`, `others`, `guard(boss, hit)`, `onHurt` | Obergrenze je Treffer (Anteil des Lebens); wie viel Soldaten und Tiere schaden (0,4); eigener Schutz (gibt den neuen Schaden zurück); danach. Beide laufen **vor** dem Treffer: Die Welt verändern nur mit `boss.after(1, …)` |
+| `health`, `difficulty`, `perAlly`, `solo` | anderes Leben als in Java; Faktor `{ Peaceful, Easy, Normal, Hard }`; mehr Leben je weiterem Mitstreiter (0,35; Mini-Bosse wachsen nicht: 0); `solo`: Sieg und Beute nur für den, der zuletzt traf |
+| `cap`, `others`, `guard(boss, hit)`, `onHurt` | Obergrenze je Treffer (Anteil des Lebens); wie viel alles schadet, was nicht von einem Spieler kommt (nur Drachen und Erzmagier: 0,4); eigener Schutz, kommt **vor** der Rüstung (gibt den neuen Schaden zurück); danach, mit dem Schaden, der ankommt. Beide laufen **vor** dem Treffer: Die Welt verändern nur mit `boss.after(1, …)` |
+| `rest`, `restAfter` | so viele Lebenspunkte heilt er je Sekunde, wenn er so lange (200 Ticks) keinen Gegner hat |
 | `reach`, `leash`, `tall`, `patience` | Kampfplatz um `home` (40), Leine, Höhe (48), Ticks ohne Gegner bis zur Heimkehr (200) |
 | `phases`, `lastStand`, `transition`, `signature`, `onPhase` | Grenzen (`[0.6, 0.3]`), letztes Aufbäumen (`0.12`), Phasenwechsel `{ ticks, clip, text(phase), tick(boss, t, phase) }` (unverwundbar; `uproar()` macht Druckwelle und Gebrüll), Angriff danach |
-| `attacks`, `pause`, `chain`, `power`, `tempo` | Angriffe; Pause dazwischen `[kurz, lang]` (oder `boss => […]`); `chain: false` ohne Ketten; eigener Faktor für Schaden, Tempo (sonst mit der Wut) |
+| `attacks`, `pause`, `chain`, `power`, `tempo`, `keen` | Angriffe; Pause dazwischen `[kurz, lang]` (oder `boss => […]`); `chain: false` ohne Ketten; eigener Faktor für Schaden, Tempo (sonst mit der Wut); `keen`: im Zorn trifft er 12 % härter (nur wer seinen Schaden in Java aus dem Attribut liest) |
+| `even`, `recharge` | alle außer den Drachen: Pausen, Abklingzeiten und Lauftempo hängen nicht an der Wut, sondern gelten je Phase (`pause: phased([34, 54], [22, 42])`), keine Ketten; `recharge: phased(1, 2 / 3)`: Faktor auf die Abklingzeiten |
 | `move(boss, target)`, `stride`, `stopAt`, `turnRate` | eigene Bewegung – oder nur Tempo (Blöcke je Tick), Abstand, Drehen (Grad je Tick) |
 | `floats`, `swims` | schwebt dicht über dem Boden; lebt im Wasser: In `boss.data.sea` steht die Höhe des Wasserspiegels, `boss.ground()` und `boss.feet` rechnen von da an damit |
 | `flies` | `{ ground: [von, bis], air: […], height, radius, speed, takeOff: takeOff(), land: land() }`: wechselt zwischen Boden und Luft |
@@ -131,7 +133,7 @@ Der Boss kann: `boss.hit(liste, { damage, push: [weg, hoch], from, afflict, once
 `boss.mouth`, `boss.point(x, y, z)`, `boss.center`, `boss.forward`, `boss.angleTo(ort)`, `boss.sees(wesen)`, `boss.ground(ort)`, `boss.inside(ort, radius)`, `boss.arena`, `boss.gesture`, `boss.pose`,
 `boss.sound(name, laut, hoch, ort)`, `boss.say("roar")`, `boss.shake(radius, stärke, ticks)`, `boss.announce("§c", t(…))`, `boss.walk`, `boss.chase`, `boss.flyTo`, `boss.glide`, `boss.jump`, `boss.place`,
 `boss.setMode("ground"|"air"|"water"|"ghost")`, `boss.summon(id, ort)`, `boss.minionCount()`, `boss.stun(ticks)`, `boss.shield({ left })` oder `({ hits })`, `boss.armor(true)` (zeigt einen Panzer an), `boss.phase`, `boss.share`, `boss.rage`, `boss.data` (frei; `boss.data.keep` wird gespeichert).
-Schaden nennst du mit den Zahlen aus Java: Schwierigkeit, Rüstung und Schild rechnet das Spiel, Wut und Zorn das Gerüst.
+Schaden nennst du mit den Zahlen aus Java: Schwierigkeit, Rüstung und Schild rechnet das Spiel, Wut, Zorn und Härte das Gerüst.
 
 **Szene** (Wiedergeburt, Kokon, Steinschlaf): `boss.perform({ ticks, clip, tick(boss, i), end(boss, ganz), hurt(boss, hit) })` – so lange tut er nichts anderes, und `hurt` gibt zurück, wie
 viel von einem Treffer durchkommt (ohne: nichts). `boss.endScene()` bricht sie ab.
@@ -157,6 +159,20 @@ irgendwohin setzt, nimmt `boss.apart(ort)`: Dann erscheint niemand im Gesicht ei
 
 **Sparsam bleiben:** Ein Aufruf für Teilchen kostet etwa 0,02 ms – gleich, wie viele er zeichnet. Also lieber eine Form mit vielen Teilchen als viele kleine Aufrufe, Spuren nur jeden zweiten bis
 vierten Tick, `boss.foes.all()` je Angriff und Tick nur einmal. Ziel: höchstens etwa 0,3 ms je Boss und Tick (`tests/leistung_bosse.js` misst es).
+
+## Härte
+
+Wie in Java (`rules/Hardness`, `rules/HardCombat`) trägt jeder Boss einen festen Zuschlag; du musst nichts dafür tun (`core/mettle.js`, Kennzeichen `hard` in `data/bosses.js`).
+
+| | Leben | Schaden | heilt von selbst | Soldaten, Drachen, Golems |
+|---|---|---|---|---|
+| Drachen, Erzmagier | +25 % | +15 % | 2 % je Sekunde: zehn Sekunden kein Treffer und kein Kämpfer in 32 Blöcken | 40 % |
+| Mini-Bosse, der Zerbrochene König | +25 % | +15 % | ebenso | voll |
+| Weltenbosse, Hüter, Manuel (`hard`) | +100 % | +50 % | ein halbes Leben je Sekunde: fünf Sekunden kein Treffer, auch wenn jemand danebensteht | voll |
+
+Gedachtes Leben = Grundwert × `strength.health` × zweite Gestalt × (Schwierigkeit × Mitstreiter + Zuschlag): Die Zuschläge werden addiert. Die Leiste bleibt so lang, wie sie ist; dafür zählt
+jeder Treffer weniger (`boss.tough`). Was in Java in Lebenspunkten heilt, heilt hier mit `boss.mend(punkte)`, was in Anteilen heilt, mit `boss.heal(…)`. In `afterDamage` steht wieder der
+Schaden, den der Treffer in Java gemacht hätte. Hiebe und Zauber der `hard`-Bosse schwächen mitunter (15 %, vier Sekunden), die Sternenweberin vergiftet (30 %, fünf Sekunden), Geschosse nicht.
 
 ## Drachen und Erzmagier
 

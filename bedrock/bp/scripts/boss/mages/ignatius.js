@@ -3,7 +3,7 @@ import { t as text } from "../../core/text.js";
 import { AFFLICT, defineBoss, fanOut, fx, middle, shoot, spin, unit } from "../core/index.js";
 import { mage } from "./common.js";
 import { phoenix } from "./missiles.js";
-import { above, anyone, beside, CLIP, down, gather, lead, mark, plain, rank, standing, tip, toward, victims } from "./tools.js";
+import { above, anyone, beside, CLIP, down, gather, lead, mark, plain, rank, standing, tip, toward, twice, victims } from "./tools.js";
 
 const RAD = Math.PI / 180;
 const burn = seconds => e => AFFLICT.burn(e, seconds);
@@ -43,7 +43,7 @@ const ashes = {
     boss.shake(26, 0.7, 16);
     fx.burst(dimension, "flame", center, { n: 90, radius: 1.4, speed: 11, ticks: 22 });
     fx.wave(dimension, boss.ground(boss.pos, 1, 5), 0.8, 6, 10, { color: 0xff8a30, sprite: "flame" });
-    boss.hit(boss.around(boss.pos, 6, 4), { damage: 8, push: [1.3, 0.45], afflict: burn(4) });
+    boss.hit(boss.around(boss.pos, 6, 4), { damage: twice(boss, 8), push: [1.3, 0.45], afflict: burn(4) });
     flight(boss, boss.foes.all(), 2, center, 80, 0.45, 0.6);
     boss.announce("§6", text("boss.kingdomsatwar.mage.rebirth"));
   },
@@ -89,7 +89,7 @@ defineBoss("kingdomsatwar:fire_mage", mage("fire", {
           fx.column(boss.dimension, "flame", at, 1.1, 3, { n: 30, up: 6, ticks: 18, size: 0.5 });
           boss.sound("BLAZE_SHOOT", 1.6, 0.6, at);
           boss.sound("FIRECHARGE_USE", 1.2, 0.7, at);
-          boss.hit(standing(boss, at, 1.9, 5), { damage: 10, push: [0, 0.55], from: at, afflict: burn(5) });
+          boss.hit(standing(boss, at, 1.9, 5), { damage: twice(boss, 10), push: [0, 0.55], from: at, afflict: burn(5) });
         });
       }
     },

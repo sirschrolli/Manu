@@ -2,7 +2,7 @@
 // der Farbe seines Elements, und seine Magie hält den Saal zusammen – nichts lässt sich abbauen, setzen oder sprengen, keine Enderperle trägt hinaus –,
 // bis er fällt oder niemand mehr da ist (MageBossEntity.seal, MageArenaEvents in Java).
 import { every } from "../../core/time.js";
-import { arenaWorld, clearPlaced, fx, placeFor, protect } from "../core/index.js";
+import { allBosses, arenaWorld, clearPlaced, fx, placeFor, protect } from "../core/index.js";
 
 const SEAL = "kingdomsatwar:arcane_barrier";
 /** So weit um seinen Platz sucht er Öffnungen im Boden; so weit und so hoch reicht der Schutz des Saals. */
@@ -42,6 +42,11 @@ protect({
   color: "§d", key: "message.kingdomsatwar.mage.sealed", active: () => halls.size > 0,
   test: (dimension, at) => [...halls.values()].some(({ dimension: { id }, x, y, z }) => id === dimension.id && Math.hypot(at.x - x, at.z - z) <= HALL && at.y >= y - 1 && at.y <= y + ROOF),
 });
+
+// Der Stein, auf dem ein Erzmagier steht, und der unter seinem Platz halten immer, auch solange er ruht: Sonst grübe man ihm im Schlaf den Boden weg (Java: rules/MageGround)
+const mages = () => allBosses().filter(boss => boss.name.endsWith("_mage"));
+const under = (p, at) => !!p && Math.floor(p.x) === at.x && Math.floor(p.y) - 1 === at.y && Math.floor(p.z) === at.z;
+protect({ breaks: true, active: () => mages().length > 0, test: (dimension, at) => mages().some(boss => boss.dimension.id === dimension.id && (under(boss.home, at) || under(boss.pos, at))) });
 
 every(40, () => {
   for (const [boss, hall] of halls) boss.valid && (boss.fighting || boss.state === "awakening") ? hold(boss, hall.holes) : lift(boss, hall);

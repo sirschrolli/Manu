@@ -2,7 +2,7 @@
 import { flat } from "../../core/vec.js";
 import { stands } from "../core/foes.js";
 import { circle, fan, lane, line, ring } from "../core/fx.js";
-import { forward, yawOf } from "../core/space.js";
+import { forward, wallAt, yawOf } from "../core/space.js";
 import { attack, noise, spotOf, when } from "./base.js";
 import { shockwave } from "./ground.js";
 
@@ -65,11 +65,22 @@ export const sweep = ({ from = 10, to = 24, step = 15, points = [[0, 1, -3]], ra
   },
 }, more);
 
+/** Die Bahn eines Ansturms am Boden, so weit er kommt: bis zur Wand, an der er zerschellt. `fixed`: Jetzt steht sie fest und leuchtet so viele Ticks; sonst zwei Linien, die dem Ziel folgen. */
+function course(boss, { dir, length }, half, color, fixed) {
+  const { dimension, pos } = boss, far = wallAt(dimension, { ...pos, y: pos.y + 1 }, dir, length) ?? length;
+  const from = boss.ground(pos), to = boss.ground({ x: pos.x + dir.x * far, y: pos.y, z: pos.z + dir.z * far });
+  if (fixed) return lane(dimension, from, to, half, fixed, { color });
+  for (const side of [-half, half]) {
+    const x = -dir.z * side, z = dir.x * side;
+    line(dimension, "glow", { x: from.x + x, y: from.y + 0.15, z: from.z + z }, { x: to.x + x, y: to.y + 0.15, z: to.z + z }, { color, size: 0.16, ticks: 5 });
+  }
+}
+
 /**
- * Ansturm: `aim` Ticks lang zielt er (zwei Linien am Boden folgen dem Ziel; vier Ticks vor dem Start steht die Bahn fest, und Lichter laufen darauf), dann rennt er bis zu `run` Ticks geradeaus, `speed` Blöcke je Tick, und rammt jeden auf
+ * Ansturm: `aim` Ticks lang zielt er (zwei Linien am Boden folgen dem Ziel; ab Tick `lock`, sonst vier vor dem Start, steht die Bahn fest, und Lichter laufen darauf), dann rennt er bis zu `run` Ticks geradeaus, `speed` Blöcke je Tick, und rammt jeden auf
  * seinem Weg einmal. Prallt er gegen eine Wand, hält er `stun` Ticks inne (`wall(boss)` für eigene Folgen).
  */
-export const charge = ({ aim = 18, run: far = 26, speed = 0.9, wide, tall = 3.5, damage = 12, push = [1.8, 0.6], afflict, trail = "dust", sound, step, stun = 30, wall, over = 4, color, ...more }) => attack({
+export const charge = ({ aim = 18, lock = aim - 4, run: far = 26, speed = 0.9, wide, tall = 3.5, damage = 12, push = [1.8, 0.6], afflict, trail = "dust", sound, step, stun = 30, wall, over = 4, color, ...more }) => attack({
   ticks: aim + far + stun, cooldown: 160, holds: false, steady: true, weight: when(5, { near: 6, far: speed * far + 2, angle: 90 }),
   start(boss, target, run) {
     run.once = new Set();
@@ -79,19 +90,12 @@ export const charge = ({ aim = 18, run: far = 26, speed = 0.9, wide, tall = 3.5,
     const reach = (wide ?? boss.body.width * 0.5 + 0.6);
     if (run.phase === "aim") {
       boss.stop();
-      if (t < aim - 4) {
+      if (t < lock) {
         boss.turnTo(target.location, 14);
         run.dir = boss.forward;
         run.length = Math.min(speed * far, flat(target.location, boss.pos) + over);
       }
-      const from = boss.ground(boss.pos), to = boss.ground({ x: boss.pos.x + run.dir.x * run.length, y: boss.pos.y, z: boss.pos.z + run.dir.z * run.length });
-      if (t === aim - 4) lane(boss.dimension, from, to, reach, 6 + Math.ceil(run.length / speed), { color: color ?? boss.color });
-      else if (t % 4 === 0 && t < aim - 4) {
-        for (const side of [-reach, reach]) {
-          const s = { x: -run.dir.z * side, z: run.dir.x * side };
-          line(boss.dimension, "glow", { x: from.x + s.x, y: from.y + 0.15, z: from.z + s.z }, { x: to.x + s.x, y: to.y + 0.15, z: to.z + s.z }, { color: color ?? boss.color, size: 0.16, ticks: 5 });
-        }
-      }
+      if (t === lock || (t < lock && t % 4 === 0)) course(boss, run, reach, color ?? boss.color, t === lock && aim - lock + 2 + Math.ceil(run.length / speed));
       if (t < aim) return;
       run.phase = "run";
       run.left = Math.ceil(run.length / speed);

@@ -8,9 +8,10 @@
 //   worn_changed       player, id, worn                               Held (Schmuck, Kleidung oder Rucksack an- oder abgelegt)
 //   pack_lost          stack                                          wer einen Rucksack für immer verschwinden lässt (sein Inhalt wird vergessen)
 //   enemy_killed       player, entity, id, weapon, cause              core (unten; cause: EntityDamageCause des tödlichen Treffers)
+//                      … bei Bossen dazu: boss, solo (Mini-Boss: zählt wie ein Monster), first, drops (Beute dieses Spielers), life (sein gedachtes Leben), share (Anteil an der Heldenerfahrung)
 //   boss_started       boss, id, players, home, lair, music           Bosse (er erwacht; `lair`: woran er gebunden ist – Hort, Schrein, Dungeonraum)
 //   boss_phase         boss, id, lair, phase                          Bosse (die nächste Phase beginnt)
-//   boss_defeated      boss, id, players, killer, home, lair, at      Bosse (`players`: alle, die mitkämpften, leben und in der Nähe sind)
+//   boss_defeated      boss, id, life, players, killer, home, lair, at      Bosse (`players`: alle, die mitkämpften, leben und in der Nähe sind)
 //   boss_left          boss, id, lair                                 Bosse (niemand mehr da: er kehrt heim)
 //   boss_asleep        id, lair, home                                 Bosse (er schläft wieder – oder ist aus der Welt verschwunden)
 //   boss_transformed   from, to, id                                   Bosse (zweite Gestalt)
@@ -88,7 +89,7 @@
 //
 //   Frage              Felder                       Antwort                                                     beantwortet
 //   hero_level         player                       Zahl                                                        Held
-//   kill_xp            entity                       Heldenerfahrung für dieses Wesen                            Held
+//   kill_xp            entity, life?                Heldenerfahrung für dieses Wesen                            Held
 //   owner              entity                       Kennung des Spielers, dem es gehört (wo „gezähmt“ nicht reicht)  Heer, Siedlung, Begleiter
 //   rebel_against      entity, lord                 ja: Dieser Bürger erhebt sich gerade gegen ihn (oder seinen Mitregenten)  Siedlung
 //   weapon_damage      player, stack                Schaden eines Hiebs mit dieser Waffe, ohne Zuschläge            Magie, sonst der Held
@@ -170,6 +171,7 @@
 //                                                   wo keine ist oder ihr Boden noch fehlt
 //   biome              player                       in welchem Biom der Java-Mod er steht („kingdomsatwar:shadow_forest“,    Klänge
 //                                                   „minecraft:plains“): nicht getBiome() fragen, das kennt in einer eigenen Welt nur eines
+//   boss_dies          boss                         der letzte Treffer fällt diesen Boss: Steht er noch einmal auf?    Dungeons (Fluch der untoten Wächter)
 //   regeneration       entity, quiet                Leben je Sekunde für ein verwundetes Monster oder einen     Bosse (sonst mobs/hardness.js:
 //                                                   Boss; quiet: Ticks seit seiner letzten Wunde                0,5 nach fünf Sekunden Ruhe)
 import { world } from "@minecraft/server";

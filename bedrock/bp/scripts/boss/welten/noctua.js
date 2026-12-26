@@ -3,7 +3,7 @@
 import { afflicted } from "../../core/effects.js";
 import { actionbar, t } from "../../core/text.js";
 import { dist, flat, rand } from "../../core/vec.js";
-import { attack, defineBoss, fighter, fx, give, middle, segmentDistance, unit } from "../core/index.js";
+import { attack, defineBoss, fighter, fx, give, middle, phased, segmentDistance, unit } from "../core/index.js";
 import { crash, once, SKY, STEADY } from "./common.js";
 import { aimFlyer, flyer } from "./flyers.js";
 
@@ -259,7 +259,7 @@ const spiral = art("spiral", 11, 90, {
 
 defineBoss("kingdomsatwar:moth_queen", {
   name: "boss.kingdomsatwar.moth", title: "boss.kingdomsatwar.moth.title", bar: "moth", music: "beast", element: "light", color: ROSE, voice: "kingdomsatwar:entity.moth_queen",
-  reach: 44, tall: 30, phases: [0.5], pause: [34, 54], patience: 100, xp: 300, ...STEADY,
+  reach: 44, tall: 30, phases: [0.5], pause: phased([34, 54], [22, 42]), patience: 100, rest: 8, restAfter: 600, xp: 300, ...STEADY,
   attacks: [gust, scales, swarm, beam, dive, stunned, lullaby, eclipse, cocoon, spiral],
   move: (boss, target) => (boss.setMode("air"), circle(boss, target), boss.turnTo(target.location, 12)),
   fury: { element: "light", attacks: ["rain", "sectors"], voice: "screech" }, sky: SKY.moth,

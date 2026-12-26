@@ -4,7 +4,7 @@
 //
 //   guardian("sea_witch", { color, element, arena: 24, leash: 30, wakeAt: 10, rage: { ticks: 60, clip: "attack_11", text: "…", tick(boss, t) {} }, immune: ["poison"], … })
 import { t } from "../../core/text.js";
-import { attack, defineBoss, fx, give, over, spin, toward } from "../core/index.js";
+import { attack, defineBoss, fx, give, over, phased, spin, toward } from "../core/index.js";
 import { stance } from "./mini.js";
 import { flat, footing, ill, play, rand } from "./tools.js";
 
@@ -13,7 +13,7 @@ export const by = (near, middle, far, a = 4.6, b = 11) => (boss, target, d) => (
 /** Läuft wie ein Wesen in Java mit diesem Tempo (`speed`: MOVEMENT_SPEED, `calm`/`wild`: Faktor vorher und im Zorn); Langsamkeit bremst ihn. */
 export const pace = (calm, wild) => boss => {
   const v = boss.body.speed * (boss.phase > 1 ? wild : calm), slow = boss.entity.getEffect("slowness");
-  return 2.16 * v * v / boss.speed * (slow ? Math.max(0.4, 0.85 - 0.15 * slow.amplifier) : 1);
+  return 2.16 * v * v * (slow ? Math.max(0.4, 0.85 - 0.15 * slow.amplifier) : 1);
 };
 /** Im Zorn schlagen sie härter zu: `plain` Schaden, danach `extra` mehr. */
 export const fierce = (boss, plain, extra = 2) => plain + (boss.phase > 1 ? extra : 0);
@@ -76,7 +76,8 @@ export function guardian(name, { key = name, arena, leash = arena + 8, wakeAt, w
     start: "sleep", name: `boss.kingdomsatwar.${key}`, title: `boss.kingdomsatwar.${key}.title`, bar: key, voice: `kingdomsatwar:entity.${name}`, floats,
     // (`wakeTall`: so hoch über ihm weckt man ihn noch – auf Emporen und auf der Orgel –, sonst zählt die Entfernung)
     wake: wakeTall ? { radius: Math.hypot(wakeAt, wakeTall), height: wakeTall, sight: false, allow: (boss, { location: l }) => flat(l, boss.pos) <= wakeAt && l.y > boss.pos.y - 6 }
-      : { radius: wakeAt, height: wakeAt, sight: false }, reach: arena + 7, leash, tall: 24, patience: 400, phases: [0.5], pause: [20, 36], turnRate: 10,
+      : { radius: wakeAt, height: wakeAt, sight: false }, reach: arena + 7, leash, tall: 24, patience: 400, phases: [0.5], pause: phased([22, 40], [12, 26]), turnRate: 10,
+    power: () => 1, tempo: () => 1, even: true,
     transition: { ...rage, text: () => rage.text },
     slumber: { ticks: 30 },
     ...more,

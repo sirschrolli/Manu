@@ -1,6 +1,7 @@
 // Zauberei: Diener rufen, sich versetzen, Schild.
 import { burst, castCircle, circle, column, line, ring } from "../core/fx.js";
 import { middle } from "../core/foes.js";
+import { barOf } from "../core/mettle.js";
 import { clear, groundY } from "../core/space.js";
 import { amount, attack, noise, when } from "./base.js";
 
@@ -81,7 +82,7 @@ export const ward = ({ hit = 14, last = 160, strength, hits, until, broken, stun
 
 /** Zieht einen Schild hoch (auch außerhalb eines Angriffs). */
 export function raise(boss, { last = 160, strength, hits, until, broken, stun = 40, sprite = "glow", color, shatter } = {}) {
-  boss.shield({ hits, left: strength === undefined ? Infinity : strength * (boss.def.health ?? boss.body.health) });
+  boss.shield({ hits, left: strength === undefined ? Infinity : strength * barOf(boss) });
   const r = boss.body.width * 0.7 + 0.5;
   boss.during(last, i => {
     if (!boss.shielded) return false;

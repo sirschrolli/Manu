@@ -201,7 +201,7 @@ const drain = attack({
       if (t % 12 !== 4) continue;
       const hits = boss.data.hits ?? 0;
       boss.hit([e], { damage: 3.5, cause: "magic", afflict: v => give(v, "slowness", 30, 1) });
-      if ((boss.data.hits ?? 0) > hits) boss.heal(Math.min(7, boss.health.effectiveMax * 0.01));
+      if ((boss.data.hits ?? 0) > hits) boss.mend(7);
       boss.sound("SOUL_ESCAPE", 1.2, 0.8, chest);
     }
     if (t % 20 === 0 && run.victims.length) boss.sound("WARDEN_HEARTBEAT", 3, 0.7, mouth);

@@ -13,7 +13,7 @@ export const isPlayer = entity => entity?.typeId === "minecraft:player";
 const FREE = new Set([GameMode.Creative, GameMode.Spectator]);
 /** Ein Spieler, der kämpfen kann. */
 export const fighter = player => alive(player) && !FREE.has(player.getGameMode());
-const family = (entity, name) => entity.getComponent("minecraft:type_family")?.hasTypeFamily(name) ?? false;
+export const family = (entity, name) => entity.getComponent("minecraft:type_family")?.hasTypeFamily(name) ?? false;
 export const isBossEntity = entity => family(entity, "kaw_boss");
 const heights = new Map();
 /** So hoch ist ein Wesen (alle halbe Sekunde neu gefragt: Wer schleicht oder gleitet, ist kleiner). */

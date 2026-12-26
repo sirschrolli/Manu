@@ -13,6 +13,7 @@ export { KINDS, defineShot, shoot, aim, lob, clearShots, shotsOf } from "./shots
 export { leave, clearItem } from "./keep.js";
 export { free, placeFor, clearPlaced } from "./temp.js";
 export { setBar } from "./bar.js";
+export { barOf } from "./mettle.js";
 export { bossCard } from "./card.js";
 export { victories, roll } from "./reward.js";
 export { AFFLICT, fighter, foreseen, give, height, impulse, isPlayer, middle, midst, push, stands, width } from "./foes.js";

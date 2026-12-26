@@ -1,7 +1,7 @@
 // Karkinos, der Riffkoloss: eine Krabbe, groß wie ein Haus, mit der Kuppel des versunkenen Tempels auf dem Rücken und dem Gezeiten-Speer darin. Er schläft
 // im Sand der Lagune des Versunkenen Atolls. Der erste Boss der Mod – mit Zahlen und Zeiten der Java-Mod (ReefColossusEntity).
 import { ItemStack } from "@minecraft/server";
-import { attack, defineBoss, fx, give, grab, leave, middle, when } from "../core/index.js";
+import { attack, defineBoss, fx, give, grab, leave, middle, phased, when } from "../core/index.js";
 import { t } from "../../core/text.js";
 import { flat, rand } from "../../core/vec.js";
 import { crash, did, once, places, rouse, SKY, STEADY } from "./common.js";
@@ -336,7 +336,7 @@ function trap(boss, e) {
       const m = middle(e);
       for (const [r, y] of [[1.15, 0], [0.85, 0.75], [0.85, -0.75]]) fx.ring(boss.dimension, "glow", { x: m.x, y: m.y + y, z: m.z }, r, { n: 12, spin: 60, ticks: 6, size: 0.16, color: 0x9ae8ff });
     }
-    if (i % 16 === 8) boss.hit([e], { damage: 1, cause: "drowning" });
+    if (i % 16 === 8) boss.hit([e], { damage: 0.96, cause: "drowning" });
     return true;
   }, () => {
     if (!e.isValid) return;
@@ -369,7 +369,7 @@ const bubbles = attack({
 // ------------------------------------------------------------------------------------------------------------ Der Boss
 defineBoss("kingdomsatwar:reef_colossus", {
   name: "boss.kingdomsatwar.reef", title: "boss.kingdomsatwar.reef.title", bar: "reef", music: "beast", element: "water", voice: "kingdomsatwar:entity.reef_colossus",
-  reach: LAGOON + 8, tall: 18, phases: [0.66, 0.4], pause: [30, 46], patience: 300, xp: 300, ...STEADY, move: scuttle,
+  reach: LAGOON + 8, tall: 18, keen: true, phases: [0.66, 0.4], pause: phased([34, 52], [28, 46], [22, 40]), patience: 600, xp: 300, ...STEADY, move: scuttle,
   attacks: [claw, pinch, jet, burrow, roll, brood, wrath, lances, maelstrom, bubbles],
   onPhase: (boss, phase) => boss.after(2, () => boss.force(phase === 2 ? "summon" : "tide")),
   fury: { element: "water", attacks: ["lines", "sectors"] }, sky: SKY.reef,

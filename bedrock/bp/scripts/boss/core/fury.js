@@ -431,8 +431,9 @@ export class Fury {
     this.hurt(e, damage);
     afflict(this.element, e);
   }
+  /** Zornangriffe treffen mit festen Zahlen: Weder Wut noch Phase steigern sie (nur Schwierigkeit und Härte). */
   hurt(e, damage) {
-    this.boss.hurt(e, damage);
+    this.boss.hurt(e, damage / (this.boss.power ?? 1));
   }
   knock(e, from, power, lift) {
     const d = toward(from, e.location);

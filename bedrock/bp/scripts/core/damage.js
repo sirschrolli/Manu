@@ -31,6 +31,10 @@ export function onDamage(name, order, fn) {
 export function afterDamage(name, fn) {
   after.push({ name, fn });
 }
+const measures = [];
+/** So viele Lebenspunkte kostete der Treffer in Java: Bosse halten hier mehr aus, indem jeder Treffer weniger zählt; `hit.amount` in `afterDamage` (Lebensraub, Kampferfahrung, Zählungen)
+ *  rechnet das zurück. `fn(target, amount)` gibt den Schaden zurück, wie er sein sollte (boss/core/health.js, events/hunt). */
+export const measure = fn => void measures.push(fn);
 
 /** Beschreibt einen Treffer. `gone`: So viel davon hat das Spiel vom Leben des Ziels schon abgezogen. */
 function describe(target, attacker, projectile, cause, amount, gone = amount) {
@@ -78,6 +82,10 @@ reckoning(({ target, attacker, projectile, cause, amount }) => {
   return weigh(hit) ? hit.amount : 0;
 });
 
+/** Geschoss -> { at, way }: wo und mit welchem Schwung es traf. Im nächsten Tick, wenn sein Schaden fällt, ist es schon abgeprallt. */
+const impacts = new Map();
+export const impactOf = shot => impacts.get(shot.id) ?? { at: shot.location, way: shot.getVelocity() };
+
 /**
  * Eigene Geschosse gelten dem Spiel selbst als Angreifer: Es gäbe keine Erfahrung, keine Beute für den Spieler und keinen Zorn auf ihn. Darum trifft
  * ihr Schaden erst im nächsten Tick, dann aber im Namen dessen, der sie geworfen hat.
@@ -89,6 +97,9 @@ function inHisName(event) {
   if (!owner?.isValid || owner.typeId !== "minecraft:player") return false;
   event.cancel = true;
   if (owner.id === target.id) return true;
+  const { id } = projectile;
+  impacts.set(id, { at: projectile.location, way: projectile.getVelocity() });
+  system.runTimeout(() => impacts.delete(id), 3);
   const raw = DAMAGE[projectile.typeId] ?? unarmored(event.damage, ...wornBy(target));
   system.run(() => void (alive(target) && owner.isValid && blow(target, raw, owner, "projectile", projectile)));
   return true;
@@ -130,6 +141,7 @@ world.afterEvents.entityHurt.subscribe(event => {
   const mark = scriptMark(event);
   if (!after.length) return;
   const hit = hitOf(event, mark?.stands);
+  for (const fn of measures) hit.amount = fn(hit.target, hit.amount);
   hit.scripted = !!mark?.scripted;
   hit.quiet = !!mark?.quiet;
   for (const { name, fn } of after) {
