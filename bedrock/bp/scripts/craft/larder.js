@@ -77,8 +77,9 @@ for (const [name, nutrition, saturation] of [["cheese_wheel", 3, 0.6], ["feast",
       feed(player, nutrition, nutrition * saturation * 2);
       sound(block.dimension, "random.eat", player.location, { pitch: rand(0.9, 1.1) });
       const eaten = block.permutation.getState("kaw:servings_eaten");
-      if (eaten < SERVINGS - 1) setState(block, "kaw:servings_eaten", eaten + 1);
-      else block.setType("minecraft:air");
+      if (eaten < SERVINGS - 1) return void setState(block, "kaw:servings_eaten", eaten + 1);
+      if (name === "feast") sound(block.dimension, "random.burp", player.location, { volume: 0.6, pitch: rand(0.9, 1.1) });
+      block.setType("minecraft:air");
     },
   });
 }

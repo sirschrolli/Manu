@@ -207,12 +207,13 @@ export function line(dimension, id, from, to, step = 0.5, vars) {
 /**
  * Ein Klang für alle in der Nähe. `id`: Name aus der Java-Mod („entity.fire_dragon.roar“, „minecraft:block.anvil.land“, auch die Konstante
  * „ANVIL_LAND“) oder eine Kennung von Bedrock; Lautstärke und Stimmlage wie in Java – über 1 reicht er weiter, statt lauter zu werden.
+ * `exact`: nicht weiter als dort (16 Blöcke mal Lautstärke), auch wenn die Klangdatei für mehr gemacht ist – für Wesen, die oft rufen.
  */
-export function sound(dimension, id, at, { volume = 1, pitch = 1 } = {}) {
+export function sound(dimension, id, at, { volume = 1, pitch = 1, exact = false } = {}) {
   const name = soundId(id);
   if (!name) return;
   try {
-    dimension.playSound(name, at, { volume: soundVolume(id, volume), pitch });
+    dimension.playSound(name, at, { volume: exact ? volume : soundVolume(id, volume), pitch });
   } catch {
     // nicht geladen
   }

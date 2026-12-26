@@ -221,6 +221,13 @@ probe("Umzug von der alten Fassung", async ({ ok: count, player, dimension, wait
 
   // ---------------------------------------------------------------------------------------------- Mitten in etwas: Ei, Brief, Dungeon, Boss
   say("Mitten in etwas");
+  const priest = world.getEntity(was.priester ?? "");
+  if (ok(priest?.isValid, "der Priester ist noch da")) {
+    ok(/^§6\S+ \S+$/.test(priest.nameTag), `er heißt jetzt auch so („${priest.nameTag}“)`);
+    priest.applyDamage(1000, { cause: "entityAttack", damagingEntity: bert });
+    await wait(5);
+    ok(priest.isValid && priest.getComponent("minecraft:health").currentValue === 20, "und niemand kann ihm mehr etwas anhaben");
+  }
   const egg = dimension.getBlock({ x: YARD.x + 9, y: 120, z: YARD.z - 6 });
   ok(egg?.typeId === `${MOD}fire_dragon_egg` && canIncubate(egg), `das Drachenei brütet noch (${egg?.typeId})`);
   for (let i = 0; i < 100 && !Object.values(carried(bert)).some(text => text.startsWith("~paper")); i++) {
@@ -232,6 +239,8 @@ probe("Umzug von der alten Fassung", async ({ ok: count, player, dimension, wait
   if (ok(was.dungeon, "Carl war in einem Dungeon")) {
     const place = was.dungeon.at, there = world.getDimension(place.dimension), low = n => Math.floor(n) - 24;
     await world.tickingAreaManager.createTickingArea("umzug_dungeon", { dimension: there, from: { x: low(place.x), y: 0, z: low(place.z) }, to: { x: low(place.x) + 48, y: 0, z: low(place.z) + 48 } });
+    // (Die Ungeheuer von vorhin sind noch da. Vier Blöcke hinter ihm steht das Tor hinaus: Ein Stoß, und er wäre schon daheim, ehe hier jemand nachsieht)
+    const calm = () => there.getEntities({ location: place, maxDistance: 40, families: ["monster"] }).forEach(mob => mob.remove()), calming = system.runInterval(calm, 5);
     const { me: carl } = await player({ name: "Carl", at: place, id: heirs.Carl.id });
     equal(carl.id, heirs.Carl.id, "Carl kommt mit seiner Kennung");
     carl.addEffect("resistance", 1000000, { amplifier: 255, showParticles: false });
@@ -251,6 +260,7 @@ probe("Umzug von der alten Fassung", async ({ ok: count, player, dimension, wait
       await wait(20);
       ok(carl.dimension.id === "minecraft:overworld" && Math.hypot(carl.location.x - YARD.x, carl.location.z - YARD.z) < 16, `er findet heim (${carl.dimension.id} ${short(carl.location)}, unterwegs ${short(trail)})`);
     }
+    system.clearRun(calming);
     world.tickingAreaManager.removeTickingArea("umzug_dungeon");
   }
 

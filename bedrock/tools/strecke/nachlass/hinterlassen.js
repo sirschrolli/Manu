@@ -250,6 +250,8 @@ async function main() {
   await step("chronik", () => void giveChronicle(anna));
 
   // ---------------------------------------------------------------------------------------------- Mitten in etwas: ein Boss, ein Dungeon, ein Ei, ein Brief
+  // (Bis 1.0.4 war ein Priester sterblich und namenlos)
+  await step("priester", () => dimension.spawnEntity(`${MOD}priest`, { x: YARD.x - 8.5, y: 120, z: YARD.z - 5.5 }, { initialPersistence: true }).id);
   await step("ei", () => {
     const egg = dimension.getBlock({ x: YARD.x + 9, y: 120, z: YARD.z - 6 });
     egg.south().setType("minecraft:lit_pumpkin");
@@ -312,6 +314,8 @@ async function main() {
     for (let i = 0; i < 240 && !dungeon.contains(carl); i++) await wait(10);
     if (!dungeon.contains(carl)) throw new Error("Carl kommt nicht hinein");
     const { x, y, z } = carl.location;
+    // (kein Ungeheuer soll ihn durch das Tor hinausstoßen, das vier Blöcke hinter ihm steht)
+    system.runInterval(() => carl.isValid && carl.dimension.getEntities({ location: carl.location, maxDistance: 40, families: ["monster"] }).forEach(mob => mob.remove()), 5);
     return { n: dungeon.index, seed: dungeon.seed, at: { x, y, z, dimension: carl.dimension.id }, built: dungeon.data.built.length };
   });
   await step("brief", async () => {

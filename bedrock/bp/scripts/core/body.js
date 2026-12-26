@@ -33,7 +33,7 @@ export function play(entity, clip, { blend = 0.25, stop, quiet = false } = {}) {
 export function voice(entity, clip) {
   const [id, volume, low, high] = VOICES[short(entity)]?.[clip.replace(/_air$/, "")] ?? [];
   if (!id) return false;
-  sound(entity.dimension, id, entity.location, { volume, pitch: low + Math.random() * (high - low) });
+  sound(entity.dimension, id, entity.location, { volume, pitch: low + Math.random() * (high - low), exact: true });
   return true;
 }
 

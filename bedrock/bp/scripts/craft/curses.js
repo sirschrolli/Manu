@@ -8,6 +8,7 @@ import { pose } from "../core/body.js";
 import { loreLines, relore } from "../core/lore.js";
 import { everyone } from "../core/everyone.js";
 import { actionbar, entityName, join, t } from "../core/text.js";
+import { face } from "../core/mind.js";
 import { every, later } from "../core/time.js";
 import { pick } from "../core/vec.js";
 import { creative, nameOf, stock } from "./bag.js";
@@ -15,6 +16,7 @@ import { outfit, refit } from "./gear.js";
 import { curseOf, isArmor, isCursed, isWeapon, WORN } from "./pieces.js";
 import { talk } from "./talk.js";
 import { noSleep } from "../events/sleep.js";
+import { refuse, speak, titleOf } from "../town/keepers.js";
 
 /** Fluch -> worauf er liegen kann */
 export const CURSES = { blood: "weapon", binding: "armor", hunger: "any", restless: "any", darkness: "any" };
@@ -94,23 +96,38 @@ every(20, () => {
 noSleep(player => (carries(player, "restless") ? [VIOLET, t("message.kingdomsatwar.curse.restless")] : undefined));
 
 // ------------------------------------------------------------------------------------------- der Priester
+/** So lange hebt er die Hände (Ticks); über ihnen funkelt es. */
+const BLESSING = 50;
+function glint(priest) {
+  const { x, y, z } = priest.location, yaw = priest.getRotation().y * Math.PI / 180, side = Math.random() < 0.5 ? 0.38 : -0.38;
+  particle(priest.dimension, "wax_off", { x: x - Math.sin(yaw) * 0.3 - Math.cos(yaw) * side, y: y + 2.05 + Math.random() * 0.3, z: z + Math.cos(yaw) * 0.3 - Math.sin(yaw) * side });
+}
 function visit(priest, player) {
-  const who = entityName(priest.typeId), say = (color, key, ...more) => actionbar(player, color, t(`message.kingdomsatwar.priest.${key}`, who, ...more));
-  if (player.hasTag("kaw_vampire")) return say("§4", "vampire");
+  const who = titleOf(priest) || entityName(priest.typeId), say = (color, key, ...more) => actionbar(player, color, t(`message.kingdomsatwar.priest.${key}`, who, ...more));
+  face(priest, player.location);
+  if (player.hasTag("kaw_vampire")) {
+    refuse(priest, player);
+    return say("§4", "vampire");
+  }
   const worn = player.getComponent("minecraft:equippable");
   const slot = ["Mainhand", ...Object.values(WORN)].map(name => worn.getEquipmentSlot(name)).find(s => s.hasItem() && isCursed(s.getItem()));
-  if (!slot) return carries(player) ? say("§d", "sense") : say("§6", curseOf(worn.getEquipment("Mainhand")) ? "clean" : "greet");
+  if (!slot) {
+    speak(priest, "ambient", 0.6);
+    return carries(player) ? say("§d", "sense") : say("§6", curseOf(worn.getEquipment("Mainhand")) ? "clean" : "greet");
+  }
   const stack = slot.getItem(), price = liftPrice(stack);
-  if (!canAfford(player, price)) {
+  if (!canAfford(player, price) || !pay(player, price, "priest")) {
+    refuse(priest, player);
     return say("§6", "price", priceText(price));
   }
-  pay(player, price, "priest");
   slot.setItem(lift(stack));
   refit(player);
   pose(priest, "blessing", true);
-  later(50, () => priest.isValid && pose(priest, "blessing", false), "Segen");
+  later(BLESSING, () => priest.isValid && pose(priest, "blessing", false), "Segen");
+  for (let i = 2; i < BLESSING; i += 4) later(i, () => priest.isValid && glint(priest), "Segen");
   const at = player.location, dimension = player.dimension;
   sound(dimension, "block.bell.hit", priest.location, { volume: 0.8, pitch: 1.2 });
+  sound(dimension, "particle.soul_escape", at, { volume: 1.2, pitch: 0.8 });
   sound(dimension, "chime.amethyst_block", at, { pitch: 1.3 });
   // der Fluch entweicht als Seelen und violetter Dunst, dann glitzert es ringsum
   particle(dimension, "soul", { ...at, y: at.y + 1 }, { count: 8, spread: { x: 0.3, y: 0.5, z: 0.3 }, speed: 0.04 });

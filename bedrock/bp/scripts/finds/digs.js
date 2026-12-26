@@ -13,9 +13,10 @@ import { openTrade } from "../core/trade.js";
 import { dist, pick } from "../core/vec.js";
 import { talk } from "../craft/talk.js";
 import { happened } from "../progress/engine.js";
+import { titled } from "../town/people.js";
 import { chart } from "./maps.js";
 
-const MOD = "kingdomsatwar:", ARCHAEOLOGIST = `${MOD}archaeologist`, HOME = "kaw:home";
+const MOD = "kingdomsatwar:", ARCHAEOLOGIST = `${MOD}archaeologist`, HOME = "kaw:home", NAME = "kaw:name";
 /** So weit darf er von seinem Tisch weg, ehe er wieder dort steht (geschoben, gestoßen, in die Grube gefallen). */
 const STRAY = 7;
 const MEN = ["Hans", "Konrad", "Heinrich", "Ulrich", "Friedrich", "Albrecht", "Gottfried", "Wilhelm", "Otto", "Dietrich", "Bernhard", "Leopold", "Matthis", "Jakob", "Lorenz", "Veit", "Kaspar",
@@ -25,10 +26,13 @@ const WOMEN = ["Agnes", "Gertrud", "Mechthild", "Adelheid", "Hildegard", "Kunigu
 
 // ------------------------------------------------------------------------------------------------ Der Archäologe
 const isWoman = entity => entity.getProperty("kingdomsatwar:look") === 2;
-/** Gibt ihm Namen und Platz, wenn er noch keinen hat. */
+/** Gibt ihm Namen und Platz, wenn er noch keinen hat: „Archäologe Hans“. (Bis Fassung 1.0.4 stand über ihm nur „Hans“: So heißt er weiter.) */
 function settle(entity, home) {
   if (home || !entity.getDynamicProperty(HOME)) entity.setDynamicProperty(HOME, home ?? { ...entity.location });
-  if (!entity.nameTag) entity.nameTag = `§6${pick(isWoman(entity) ? WOMEN : MEN)}`;
+  if (entity.getDynamicProperty(NAME)) return;
+  const woman = isWoman(entity), name = entity.nameTag.replace(/§./g, "") || pick(woman ? WOMEN : MEN);
+  entity.setDynamicProperty(NAME, name);
+  titled(entity, "archaeologist", woman, name, "§6");
 }
 on("person_placed", ({ entity, details }) => {
   if (entity.typeId === ARCHAEOLOGIST) settle(entity, details.home && { x: details.home.x + 0.5, y: details.home.y, z: details.home.z + 0.5 });
@@ -38,6 +42,7 @@ kind(ARCHAEOLOGIST, {
   spawn: entity => soon(() => entity.isValid && settle(entity)),
   tick(entity) {
     const home = entity.getDynamicProperty(HOME);
+    if (!entity.getDynamicProperty(NAME)) settle(entity);
     if (home && dist(entity.location, home) > STRAY) entity.teleport(home);
   },
 });
@@ -46,7 +51,7 @@ kind(ARCHAEOLOGIST, {
 const TABLETS = ["", "_1", "_2", "_3", "_4", "_5", "_6"].map(n => `${MOD}clay_tablet${n}`);
 talk(ARCHAEOLOGIST, (entity, player) => openTrade(player, entity, {
   kind: "archaeologist", woman: isWoman(entity),
-  title: t(`entity.kingdomsatwar.archaeologist.titled${isWoman(entity) ? "_female" : ""}`, entity.nameTag.replace(/§./g, "") || "?"),
+  title: t(`entity.kingdomsatwar.archaeologist.titled${isWoman(entity) ? "_female" : ""}`, entity.getDynamicProperty(NAME) ?? "?"),
   about: t("kaw.dig.greeting"),
   alike: id => (id === TABLETS[0] ? TABLETS : [id]),
   async make() {

@@ -4,6 +4,7 @@ import { emit, on } from "../core/bus.js";
 import { count, give, total } from "../core/coins.js";
 import { shop } from "../core/trade.js";
 import { legendsOf } from "../craft/campfire.js";
+import { TITLES } from "../data/town_goods.js";
 import { tabletsOf } from "../finds/digs.js";
 import { chart, goal, isMap, KINDS, mapTo } from "../finds/maps.js";
 import { answers, probe } from "./lib/probe.js";
@@ -113,7 +114,13 @@ probe("archaeologist", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(seen.size > 1, `verschiedene Gesichter (${[...seen]})`);
   const trader = dimension.spawnEntity(`${MOD}archaeologist`, { x: at.x + 2.5, y: at.y, z: at.z + 0.5 });
   await wait(10);
-  ok(trader.nameTag.length > 3, `Name ${trader.nameTag}`);
+  const titles = TITLES.archaeologist[trader.getProperty("kingdomsatwar:look") === 2 ? 1 : 0].map(title => `§6${title.split("%")[0]}`);
+  ok(titles.some(title => trader.nameTag.startsWith(title) && trader.nameTag.length > title.length + 2), `Titel und Name: ${trader.nameTag}`);
+  // Bis 1.0.4 stand über ihm nur der Vorname: Er behält ihn und bekommt seinen Titel
+  trader.setDynamicProperty("kaw:name", undefined);
+  trader.nameTag = "§6Balthasar";
+  await wait(50);
+  ok(titles.some(title => trader.nameTag === `${title}Balthasar`), `einer von früher heißt jetzt „${trader.nameTag}“`);
   // verkaufen: Münzen und zwei verschiedene Tafeln, mit dem Schieber
   bag.clearAll();
   bag.setItem(3, new ItemStack(`${MOD}ancient_coin`, 5));

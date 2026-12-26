@@ -50,14 +50,18 @@ async function seek(realm, from, land, wait) {
   return undefined;
 }
 
-probe("Die Luft im Urhain", async ({ ok, equal, player, dimension, wait }) => {
-  const { me } = await player(), home = me.location, id = "kingdomsatwar:primeval_forest";
-  me.setGameMode(GameMode.Creative);
+/** Geht dorthin, wo diese Landschaft am nächsten liegt, und sieht nach, was dort um einen Spieler schwebt. */
+async function breathe(id, me, { ok, equal, dimension, wait }) {
   const at = dimension.calculateClosestBiomeFromSeed({ x: 0, y: 64, z: 0 }, id, { boundingSize: { x: 4096, y: 128, z: 4096 } });
-  if (!at) return void console.warn("[KAW] LUFT Urhain: bei diesem Weltsamen nicht in der Nähe");
-  const x = Math.floor(at.x), z = Math.floor(at.z);
+  if (!at) return void console.warn(`[KAW] LUFT ${id}: bei diesem Weltsamen nicht in der Nähe`);
+  let x = Math.floor(at.x), z = Math.floor(at.z);
   // ein simulierter Spieler lädt nichts um sich
-  await withLoaded(dimension, { x0: x - 16, z0: z - 16, x1: x + 16, z1: z + 16 }, async () => {
+  await withLoaded(dimension, { x0: x - 32, z0: z - 32, x1: x + 32, z1: z + 32 }, async () => {
+    // (die Suche rechnet grob: Genau dort kann schon ein Fluss sein)
+    const ring = [0, 8, -8, 16, -16, 24, -24], there = (a, b) => dimension.getBiome({ x: x + a, y: dimension.getTopmostBlock({ x: x + a, z: z + b }).y + 1, z: z + b })?.id === id;
+    const [dx, dz] = ring.flatMap(a => ring.map(b => [a, b])).sort((p, q) => Math.hypot(...p) - Math.hypot(...q)).find(([a, b]) => there(a, b)) ?? [0, 0];
+    x += dx;
+    z += dz;
     const top = dimension.getTopmostBlock({ x, z });
     me.teleport({ x: x + 0.5, y: top.y + 1, z: z + 0.5 });
     for (let i = 0; i < 30 && surroundings(me)?.biome !== id; i++) await wait(10);
@@ -65,17 +69,37 @@ probe("Die Luft im Urhain", async ({ ok, equal, player, dimension, wait }) => {
     floating.set(me.id, new Set());
     const wanted = AIR[id].map(([name]) => particleId(name)), missing = () => wanted.filter(name => !floating.get(me.id).has(name));
     for (let i = 0; i < 15 && missing().length; i++) await wait(10);
-    equal([wanted.length, missing()], [2, []], "Sporen und Glühwürmchen schweben um einen wirklichen Spieler");
+    equal(missing(), [], `${id}: ${wanted} schwebt um einen wirklichen Spieler`);
     await wait(100);
-    ok(particlesAlive(me) > 10, `nach fünf Sekunden leben ${particlesAlive(me)} um ihn`);
-    console.warn(`[KAW] LUFT Urhain (${x} ${top.y} ${z}, ${top.typeId}): ${[...floating.get(me.id)].join(", ")}; vor ihm leben ${Math.round(particlesAlive(me))}`);
+    const alive = Math.round(particlesAlive(me));
+    ok(alive > 1 && alive < 200, `${id}: nach fünf Sekunden leben ${alive} um ihn`);
+    console.warn(`[KAW] LUFT ${id} (${x} ${top.y} ${z}, ${top.typeId}): ${[...floating.get(me.id)].join(", ")}; vor ihm leben ${alive}`);
   }, "probe");
+  return undefined;
+}
+
+probe("Die Luft im Urhain", async test => {
+  const { me } = await test.player(), home = me.location;
+  me.setGameMode(GameMode.Creative);
+  test.equal(AIR["kingdomsatwar:primeval_forest"].length, 2, "Sporen und Glühwürmchen");
+  await breathe("kingdomsatwar:primeval_forest", me, test);
   me.teleport(home);
 }, { seconds: 90 });
+
+probe("Die Luft in Minecrafts Landschaften", async test => {
+  const { me } = await test.player(), home = me.location;
+  me.setGameMode(GameMode.Creative);
+  const names = "roofed_forest swampland mangrove_swamp flower_forest meadow snowy_slopes grove jagged_peaks".split(" ").map(name => `minecraft:${name}`);
+  test.equal(names.filter(name => !AIR[name]?.length), [], "überall schwebt etwas, wo es in Java schwebt (weiße Asche zeigt das Spiel selbst)");
+  test.equal(["minecraft:plains", "minecraft:forest", "minecraft:mesa"].filter(name => AIR[name]), [], "und sonst nirgends");
+  for (const name of ["roofed_forest", "swampland", "meadow", "grove"]) await breathe(`minecraft:${name}`, me, test);
+  me.teleport(home);
+}, { seconds: 240 });
 
 probe("Klänge der eigenen Welten", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player();
   me.setGameMode(GameMode.Creative);
+  await wait(70);                                                       // (die Heimat zählt nicht als Entdeckung: Erst muss der Held sie kennen, hero/level.js)
   for (const [to, { day }] of Object.entries(WORLDS).filter(([id]) => id.startsWith("kingdomsatwar:"))) {
     await ask("travel", { player: me, to }, undefined);
     let land;

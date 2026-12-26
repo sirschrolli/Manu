@@ -84,7 +84,8 @@ def check_sounds(bp, rp, with_files):
             if bedrock and bedrock not in known:
                 faults.append(f"data/sounds.js: {java} -> {bedrock} gibt es nicht")
         listed = {f"kaw.{head}.{word}" for head, text in (exported(table, "OWN") or {}).items() for word in text.split()[::2]}
-        for name in listed ^ {name for name in own if not re.match(r"kaw\.item\.(heavy|wide|quick)\.", name)}:          # (die Hiebe spielt das Spiel selbst: blows.py)
+        # (Hiebe und Rufe spielt das Spiel selbst: blows.py, voices.py)
+        for name in listed ^ {name for name in own if not re.match(r"kaw\.item\.(heavy|wide|quick)\.", name) and not (name.endswith(".ruf") and name[:-4] in own)}:
             faults.append(f"data/sounds.js und Verzeichnis nennen nicht dasselbe: {name}")
     return known
 

@@ -3,6 +3,7 @@
 import { ask, on } from "../core/bus.js";
 import { price } from "../core/coins.js";
 import { hubBody, menuEntry } from "../core/hub.js";
+import { sound } from "../core/fx.js";
 import { tappable } from "../core/tap.js";
 import { confirm, list, STATE } from "../core/menu.js";
 import { book } from "../core/store.js";
@@ -10,6 +11,7 @@ import { join, lines, t, tell } from "../core/text.js";
 import { later } from "../core/time.js";
 import { dist, flat } from "../core/vec.js";
 import { STORY } from "../data/story.js";
+import { say } from "../town/people.js";
 import * as chains from "./chains.js";
 import { aim, toVillage } from "./guide.js";
 import * as icons from "./icons.js";
@@ -45,6 +47,11 @@ function standOf(player, quest) {
 const rewardLine = ({ coins, xp, reputation, bonus }) => join(coins ? price(coins) : "", xp ? join(coins ? " · " : "", t("gui.kingdomsatwar.quests.reward_xp", xp)) : "",
   reputation ? join(" · ", t("gui.kingdomsatwar.quests.reward_reputation", reputation)) : "", bonus ? join("\n§d", t("gui.kingdomsatwar.quests.reward_bonus", t(`item.${bonus}`)), "§r") : "");
 const near = (player, herald) => herald?.isValid && herald.dimension.id === player.dimension.id && dist(player.location, herald.location) <= REACH;
+/** Daraus wird nichts: Der Herold schüttelt den Kopf. */
+function shrug(player, herald) {
+  if (herald?.isValid) say({ entity: herald, woman: herald.getProperty("kingdomsatwar:look") === 2 }, "no", 0.6);
+  return tell(player, "§7", t("kaw.quest.gone"));
+}
 const back = herald => ({ text: t("kaw.story.back"), run: player => openBoard(player, herald) });
 
 /** Die Tafel (mit Herold) oder das Auftragsbuch (ohne). */
@@ -82,7 +89,7 @@ function openOffer(player, herald, quest) {
     body: lines(questGoal(quest), whereabouts(quest), "", join("§7", t("gui.kingdomsatwar.quests.tier", template(quest).tier), "§r"), join("§6", t("gui.kingdomsatwar.quests.reward"), "§r"), rewardLine(quest), ...(full ? ["", join("§c", t("gui.kingdomsatwar.quests.full"), "§r")] : [])),
     entries: [
       !full && { text: t("gui.kingdomsatwar.quests.accept"), icon: ITEM("silver_coin"), run: p => {
-        if (!near(p, herald) || !accept(p, quest)) return tell(p, "§7", t("kaw.quest.gone"));
+        if (!near(p, herald) || !accept(p, quest)) return shrug(p, herald);
         return openBoard(p, herald);
       } },
       back(herald),
@@ -98,7 +105,7 @@ function openQuest(player, herald, quest) {
       join("§7", t(can ? (herald ? "kaw.quest.ready.here" : "kaw.quest.ready") : "gui.kingdomsatwar.quests.not_ready"), "§r")),
     entries: [
       can && herald && { text: t("gui.kingdomsatwar.quests.turn_in"), icon: ITEM("gold_coin"), run: p => {
-        if (!near(p, herald) || !turnIn(p, quest)) return tell(p, "§7", t("kaw.quest.gone"));
+        if (!near(p, herald) || !turnIn(p, quest)) return shrug(p, herald);
         return openBoard(p, herald);
       } },
       { text: t("gui.kingdomsatwar.quests.abandon"), run: async p => {
@@ -137,8 +144,8 @@ function openChain(player, herald, chain) {
     title: chains.chainName(chain),
     body: lines(...body),
     entries: [
-      state === "open" && herald && { text: t("gui.kingdomsatwar.chains.start"), icon: ITEM("wanted_poster"), run: p => near(p, herald) && void chains.start(p, chain) },
-      step && chains.atHerald(step) && herald && enough && { text: t("gui.kingdomsatwar.chains.turn_in"), icon: ITEM("gold_coin"), run: p => near(p, herald) && void chains.turnIn(p) },
+      state === "open" && herald && { text: t("gui.kingdomsatwar.chains.start"), icon: ITEM("wanted_poster"), run: p => void (near(p, herald) && chains.start(p, chain) || shrug(p, herald)) },
+      step && chains.atHerald(step) && herald && enough && { text: t("gui.kingdomsatwar.chains.turn_in"), icon: ITEM("gold_coin"), run: p => void (near(p, herald) && chains.turnIn(p) || shrug(p, herald)) },
       way,
       state === "active" && { text: t("gui.kingdomsatwar.chains.abandon"), run: async p => {
         if (await confirm(p, { title: chains.chainName(chain), body: t("kaw.quest.abandon.sure"), yes: t("gui.kingdomsatwar.chains.abandon"), no: t("kaw.story.back") })) chains.abandon(p);
@@ -152,6 +159,7 @@ function openChain(player, herald, chain) {
 // (core/tap.js weiß, wer getippt hat: Steht ein Freund näher am Herold, geht nicht bei ihm das Fenster auf)
 tappable(HERALD, (herald, player) => {
   if (ask("shunned", { player })) return tell(player, "§7", t("message.kingdomsatwar.herald.vampire", herald.nameTag || t(`entity.${HERALD}.name`)));
+  sound(herald.dimension, "BOOK_PAGE_TURN", herald.location, { volume: 0.8 });
   return openBoard(player, herald);
 });
 // Neben den Kacheln des Hauptmenüs: was er gerade zu erledigen hat

@@ -6,13 +6,15 @@
 #   SAMEN   Weltsamen, je einer ein Lauf in der Cloud, alle zugleich (ohne Angabe 7 und 4711)
 #
 #   cd /home/claude/manu/bedrock
-#   tools/umzug.sh /home/claude/werk/ausgabe/bedrock-1.0.3/KingdomsAtWar-Bedrock-1.0.3.mcaddon ORDNER_DER_NEUEN_FASSUNG
+#   tools/umzug.sh /home/claude/werk/ausgabe/bedrock-1.0.4/KingdomsAtWar-Bedrock-1.0.4.mcaddon ORDNER_DER_NEUEN_FASSUNG
 #
 # Am Ende steht „UPDATE IN ORDNUNG“ (Rückgabe 0) oder „UPDATE NICHT IN ORDNUNG“ mit allem, was schlecht ist (Rückgabe 1); das Protokoll bleibt dann liegen.
 # Rückgabe 2: Es wurde nichts geprüft (falsch aufgerufen, nicht gebaut, Cloud ohne Antwort).
 #
 # Was geschieht: In der alten Fassung leben Anna, Bert und Carl und hinterlassen alles, was man in Wochen sammelt (strecke/nachlass/hinterlassen.js). Danach
 # läuft dieselbe Welt mit der neuen weiter (bds.sh: Ordner „vorher“), und bp/scripts/tests/lang/umzug.js sieht Stück für Stück nach.
+# In den Akten der Welt steht dabei noch die alte Nummer, und die neue Fassung trägt ihre eigene: So zeigt der Server selbst, ob eine bestehende Welt sie überhaupt
+# findet (nur die letzte Zahl darf steigen, README). Trägt NEU noch keine (ohne --packen gebaut), wird geprüft, als wäre sie die nächste nach ALT.
 # Andere Wolke als die übliche: WOLKE=/pfad/bds_cloud.sh. Kommt in der neuen Fassung etwas dazu, das man sammeln kann, gehört es in hinterlassen.js und umzug.js.
 set -uo pipefail
 export PYTHONDONTWRITEBYTECODE=1
@@ -21,15 +23,10 @@ nichts() { echo "NICHTS GEPRÜFT: $*" >&2; exit 2; }
 HIER=$(cd "$(dirname "$0")" && pwd); ALT=$(realpath -m "$1"); NEU=$(realpath -m "$2"); shift 2; SAMEN=("${@:-}"); [ -n "${SAMEN[0]}" ] || SAMEN=(7 4711)
 WOLKE=${WOLKE:-/home/claude/werk/tools/bds_cloud.sh}
 [ -f "$ALT" ] || nichts "$ALT gibt es nicht"
-[ -f "$NEU/bp/manifest.json" ] || nichts "in $NEU liegt keine gebaute Fassung (bp/manifest.json fehlt)"
+[ -f "$NEU/bp/manifest.json" ] && [ -f "$NEU/rp/manifest.json" ] || nichts "in $NEU liegt keine gebaute Fassung (bp/manifest.json und rp/manifest.json)"
 [ -f "$WOLKE" ] || nichts "$WOLKE gibt es nicht (WOLKE=…)"
 ORT=$(mktemp -d "$(dirname "$NEU")/umzug.XXXXXX") || nichts "kein Platz neben $NEU"      # (daneben, damit harte Verweise genügen)
 trap 'rm -rf "${ORT:?}"' EXIT
-
-echo "baue die Probe über $NEU …"
-python3 "$HIER/build.py" "$ORT" --grund "$NEU" --ohne-ton --nur keiner --proben umzug > "$ORT/bau.txt" 2>&1 || { tail -n 5 "$ORT/bau.txt"; nichts "die Probe lässt sich nicht bauen"; }
-grep -q 'tests/lang/umzug.js' "$ORT/bp/scripts/main.js" || nichts "die Probe ist nicht im Paket"
-rm -f "$ORT/bp/contents.json" "$ORT/rp/contents.json"                                    # (das Verzeichnis des fertigen Pakets kennt die Proben nicht)
 
 VORHER=$ORT/vorher; mkdir -p "$VORHER"
 FASSUNG=$(python3 -I - "$ALT" "$VORHER/bp" <<'PY'
@@ -47,30 +44,68 @@ for name in box.namelist():
 print(".".join(map(str, json.loads((out / "manifest.json").read_text(encoding="utf-8"))["header"]["version"])))
 PY
 ) || nichts "$ALT lässt sich nicht auspacken"
+
+# Die Nummer: Was schon hier nicht stimmt, braucht keine Cloud
+NUMMER=$(python3 -I - "$FASSUNG" "$NEU/bp/manifest.json" "$NEU/rp/manifest.json" <<'PY'
+import json, sys
+old = [int(n) for n in sys.argv[1].split(".")]
+bp, rp = (json.load(open(f, encoding="utf-8"))["header"]["version"] for f in sys.argv[2:])
+new, text = [*old[:2], old[2] + 1] if bp == [1, 0, 0] else bp, lambda v: ".".join(map(str, v))
+if bp != rp:
+    sys.exit(f"Verhaltens- und Ressourcenpaket tragen verschiedene Nummern: {text(bp)} und {text(rp)}")
+if new[:2] != old[:2]:
+    sys.exit(f"Nummer {text(new)}: Eine Welt mit {text(old)} in den Akten findet sie nicht und startet OHNE Addon – nur die letzte Zahl darf steigen")
+if new <= old:
+    sys.exit(f"Nummer {text(new)}: Das Spiel ersetzt {text(old)} nur durch eine höhere")
+print(text(new))
+PY
+) || { echo "UPDATE NICHT IN ORDNUNG"; exit 1; }
+
+echo "baue die Probe über $NEU …"
+python3 "$HIER/build.py" "$ORT" --grund "$NEU" --ohne-ton --nur keiner --proben umzug > "$ORT/bau.txt" 2>&1 || { tail -n 5 "$ORT/bau.txt"; nichts "die Probe lässt sich nicht bauen"; }
+grep -q 'tests/lang/umzug.js' "$ORT/bp/scripts/main.js" || nichts "die Probe ist nicht im Paket"
+rm -f "$ORT/bp/contents.json" "$ORT/rp/contents.json"                                    # (das Verzeichnis des fertigen Pakets kennt die Proben nicht)
+# (der Probenbau heißt immer 1.0.0: Er bekommt die Nummer, mit der die neue Fassung hinausgeht)
+python3 -I - "$NUMMER" "$ORT/bp/manifest.json" "$ORT/rp/manifest.json" <<'PY' || nichts "die Nummer lässt sich nicht eintragen"
+import json, os, sys
+digits = [int(n) for n in sys.argv[1].split(".")]
+for name in sys.argv[2:]:
+    with open(name, encoding="utf-8") as file:
+        data = json.load(file)
+    for part in [data["header"], *data["modules"], *(d for d in data.get("dependencies", []) if "uuid" in d)]:
+        part["version"] = digits
+    os.remove(name)                                                                       # (vielleicht ein harter Verweis auf NEU: nicht hineinschreiben)
+    with open(name, "w", encoding="utf-8") as file:
+        json.dump(data, file, ensure_ascii=False, indent=2)
+PY
+
 mkdir "$VORHER/bp/scripts/hinterlassen"
 cp "$HIER/strecke/nachlass/hinterlassen.js" "$HIER/../bp/scripts/tests/lib/siedlung.js" "$VORHER/bp/scripts/hinterlassen/"
 sed -i 's#"\.\./\.\./#"../#' "$VORHER/bp/scripts/hinterlassen/siedlung.js"
 printf '\nimport "./hinterlassen/hinterlassen.js";\n' >> "$VORHER/bp/scripts/main.js"
 printf '%s\n%s\n' '\[KAW\] NACHLASS ENDE' 480 > "$VORHER/muster"
 
-echo "von $FASSUNG auf $(python3 -c 'import json,sys; print(".".join(map(str, json.load(open(sys.argv[1]))["header"]["version"])))' "$NEU/bp/manifest.json"), Weltsamen ${SAMEN[*]}: läuft in der Cloud, etwa sechs Minuten und die Wartezeit dort …"
+echo "von $FASSUNG auf $NUMMER, Weltsamen ${SAMEN[*]}: läuft in der Cloud, etwa sechs Minuten und die Wartezeit dort …"
 for samen in "${SAMEN[@]}"; do
   BETA=1 AKTE=$FASSUNG SAMEN=$samen bash "$WOLKE" "umzug_$samen" "$ORT" 540 > "$ORT/lauf_$samen.txt" 2>&1 &
 done
 wait
 
-# Gut ist ein Lauf nur, wenn die alte Fassung die Welt ganz gefüllt hat, die Probe zu Ende kam, nichts schlecht war und der Server mit der neuen nichts zu bemängeln hatte
+# Gut ist ein Lauf nur, wenn die Welt die neue Nummer gefunden, die alte Fassung sie ganz gefüllt hat, die Probe zu Ende kam, nichts schlecht war und der Server mit
+# der neuen nichts zu bemängeln hatte
 SCHLECHT=0; OHNE=0
 for samen in "${SAMEN[@]}"; do
-  python3 -I - "$samen" "$ORT/lauf_$samen.txt" <<'PY'
+  python3 -I - "$samen" "$ORT/lauf_$samen.txt" "$NUMMER" <<'PY'
 import re, sys
-seed, text = sys.argv[1], open(sys.argv[2], encoding="utf-8", errors="replace").read()
+seed, text, number = sys.argv[1], open(sys.argv[2], encoding="utf-8", errors="replace").read(), sys.argv[3]
 old, _, new = text.partition("[KAW] NACHHER")
 found = re.search(r"PROBE Umzug von der alten Fassung: (\d+) gut, (\d+) schlecht", new)
 if not new:
     print(f"Samen {seed}: kein Protokoll")
     sys.exit(2)
-bad = [line for line in old.splitlines() if " ERROR] " in line and "NACHLASS" in line]
+packs = re.findall(r"Pack Stack - \[\d+\] Kingdoms at War.*?version: ([\d.]+)\)", new)
+bad = [] if packs == [number] else [f"Die Welt mit der alten Nummer in den Akten lädt {'Fassung ' + ', '.join(packs) if packs else 'gar kein Addon'} statt {number}"]
+bad += [line for line in old.splitlines() if " ERROR] " in line and "NACHLASS" in line]
 if "NACHLASS ENDE" not in old:
     bad.append("Die alte Fassung ist mit dem Füllen der Welt nicht fertig geworden")
 bad += [line for line in new.splitlines() if " ERROR] [" in line and "UMZUG SCHLECHT" not in line]
@@ -79,7 +114,7 @@ if not found:
 elif int(found[1]) < 100:
     bad.append(f"nur {found[1]} Prüfungen, es müssen über hundert sein")
 bad = list(dict.fromkeys(re.sub(r"^\[[^\]]*\] (\[Scripting\] )?", "", line)[:400] for line in bad))
-print(f"Samen {seed}: {found[1] if found else 0} gut, {found[2] if found else '?'} schlecht" + "".join(f"\n    {line}" for line in bad[:30]))
+print(f"Samen {seed}: {found[1] if found else 0} gut, {found[2] if found else '?'} schlecht, geladen {', '.join(packs) or 'nichts'}" + "".join(f"\n    {line}" for line in bad[:30]))
 sys.exit(1 if bad or int(found[2]) else 0)
 PY
   case $? in 0) ;; 2) OHNE=1 ;; *) SCHLECHT=1 ;; esac

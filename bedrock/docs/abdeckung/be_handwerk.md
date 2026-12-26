@@ -6,7 +6,7 @@
 | Neu in 3.7.8: Der Angelwettbewerb | fertig | Stand als Zeile über der Schnellleiste statt als Bossleiste. |
 | Neu in 3.7.6: Der Fallensteller | fertig | Freigelassene Hasen und Füchse bekommen ihr Fell vom Biom. |
 | Neu in 3.7.5: Der Pfeilmacher | fertig | Die Geschosse stehen in items/shots.js. |
-| Neu in 3.6.3: Verfluchte Gegenstände | fertig | Kein farbiger Name und kein Schimmer, stattdessen Zeilen in der Beschreibung und violetter Dunst an der Waffe. |
+| Neu in 3.6.3: Verfluchte Gegenstände | fertig | Kein farbiger Name und kein Schimmer, stattdessen Zeilen in der Beschreibung und violetter Dunst an der Waffe. Der Priester trägt Namen und Stimme, ist unverwundbar und kehrt an seinen Platz zurück (`town/keepers.js`). Bis Fassung 1.0.4 konnte er sterben: Wer ein Dorf betritt, dem er fehlt, trifft dort wieder einen an. |
 | Neu in 3.6.0: Die Runenschmiede | fertig | Wahl von Stein und Stück als Liste statt mit Fächern. |
 | Neu in 3.2.14: Glasbläserei | fertig | Elf Muster; das Kreuzfenster entfällt mit Absicht (keine religiösen Zeichen). Wahl als Liste. |
 | Neu in 2.2.3: Schneiderei | fertig | Farbe nach Farbstoff oder Banner; das Muster des Banners erscheint nicht auf dem Stoff (Bedrock: eigene Rüstung kennt nur eine Farbe), es steht in der Beschreibung. |

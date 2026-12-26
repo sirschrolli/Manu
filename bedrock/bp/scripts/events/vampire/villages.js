@@ -56,7 +56,9 @@ on("person_placed", ({ entity, place, occasion, details }) => {
 world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity }) => entity.isValid && entity.addTag(OWN_GOLEM), { entityTypes: [GOLEM], eventTypes: ["minecraft:from_player"] });
 
 export const nameOf = entity => (entity.nameTag ? entity.nameTag : { translate: entity.localizationKey });
-const voice = (entity, line) => sound(entity.dimension, `entity.human_${entity.getProperty("kingdomsatwar:look") % 4 === 2 ? "female" : "male"}.${line}`, entity.location, { volume: 1.2, pitch: 0.95 + Math.random() * 0.1 });
+/** Frau oder Mann? Bewohner haben je Beruf vier Gesichter, alle anderen drei, und das dritte gehört einer Frau; der fahrende Händler merkt es sich selbst. */
+const isWoman = entity => (entity.getDynamicProperty("kaw:look") ?? entity.getProperty("kingdomsatwar:look") % (FOLK.has(entity.typeId) ? 4 : 3)) === 2;
+const voice = (entity, line, volume) => sound(entity.dimension, `entity.human_${isWoman(entity) ? "female" : "male"}.${line}`, entity.location, { volume, pitch: 0.95 + Math.random() * 0.1 });
 
 // ------------------------------------------------------------------------------------------- Zu den Waffen
 /** Bewohner -> bis wann er schon geschrien hat (Tick) */
@@ -87,7 +89,7 @@ every(20, () => {
     const vampire = villager.hasTag(TAG);
     actionbar(player, "§4", t(`message.kingdomsatwar.villager.alarm_${vampire ? "human" : "vampire"}`, nameOf(villager)));
     if (vampire) sound(villager.dimension, "ILLUSIONER_PREPARE_MIRROR", villager.location, { volume: 1.2, pitch: 1 });
-    else voice(villager, "hurt");
+    else voice(villager, "hurt", 1.2);
     callHelp(villager, player);
   }
 }, "Dorf: Alarm");
@@ -136,7 +138,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe(guard("Dorf: Absage", even
     if (!target.isValid || !player.isValid) return;
     actionbar(player, "§4", t(answer, nameOf(target)));
     if (target.hasTag(TAG)) sound(target.dimension, "entity.vampire.ambient", target.location, { volume: 1, pitch: 1 });
-    else voice(target, "no");
+    else voice(target, "no", 1);
     if (FOLK.has(target.typeId)) callHelp(target, player);
   }, "Dorf: Absage");
 }));

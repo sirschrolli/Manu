@@ -192,8 +192,11 @@ export function finish(contest) {
     title(player, join(["§6", "§f", "§e"][place], t(`title.kingdomsatwar.fishing_contest.place.${place + 1}`)), t("title.kingdomsatwar.fishing_contest.catch", where(contest), fishName(entry[1]), entry[2]));
     hand(player, trophy(place, contest, entry));
     coins(player, PRIZES[place][1], "fishing_contest");
-    if (place === 0) soundTo(player, "UI_TOAST_CHALLENGE_COMPLETE", { volume: 0.9 });
-    else player.playSound("random.levelup", { volume: 0.9 });
+    if (place === 0) {
+      soundTo(player, "UI_TOAST_CHALLENGE_COMPLETE", { volume: 0.9 });
+      // (Den Festklang der Java-Fassung kennt Bedrock nicht: Für den Sieger läuten dazu vier Glocken hinauf)
+      [1, 1.26, 1.5, 2].forEach((pitch, i) => later(2 + i * 4, () => soundTo(player, "NOTE_BLOCK_BELL", { volume: 0.9, pitch }), "Angelwettbewerb"));
+    } else player.playSound("random.levelup", { volume: 0.9 });
     emit("contest_placed", { player, place: place + 1, id: entry[1], length: entry[2] });
   }
 }

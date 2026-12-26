@@ -12,11 +12,11 @@ gegen die Originale. Gehört und gesehen hat es dort niemand: Das kann nur ein e
 | Neu in 4.0.7: Eigene Stimmen – die Bosse in Menschengestalt | fertig | |
 | Neu in 4.0.6: Eigene Stimmen – die Erzmagier | fertig | |
 | Neu in 4.0.5: Eigene Stimmen – die Drachen | fertig | |
-| Neu in 4.0.4: Eigene Stimmen – Menschen und Wesen der Nacht | fertig | |
+| Neu in 4.0.4: Eigene Stimmen – Menschen und Wesen der Nacht | fertig | Bis Fassung 1.0.4 sprachen Priesterin, Archäologin, Wanderin, Heroldin, Händlerinnen, Bürgerinnen und Dorfbewohnerinnen mit Männerstimmen. Soldaten und Krieger schreien aus dem Script (nur das kennt ihre Namen), nicht mehr doppelt. |
 | Neu in 4.0.3: Eigene Stimmen – Wildnis, Wüste und Meer | fertig | |
 | Neu in 4.0.2: Eigene Stimmen – Dungeons und Kerker | fertig | |
 | Neu in 4.0.1: Natürlichere Klänge | fertig | |
-| Neu in 4.0.0: Ein Maß für alle Klänge | fertig | Pegel wie die Originale (im Mittel 0,2 dB daneben), dieselben Reichweiten. |
+| Neu in 4.0.0: Ein Maß für alle Klänge | fertig | Pegel wie die Originale (im Mittel 0,2 dB daneben), dieselben Reichweiten: Rufe und Gesten der Wesen tragen wie in Java 16 Blöcke mal ihre Lautstärke, Schmerz und Tod mindestens so weit. Bei Bossen, Zaubern und Orten zählt die Weite, für die die Klangdatei gemacht ist – in Java endet mancher davon früher, weil ihr Server ihn nicht weiter schickt. |
 | Klänge der Welt | fertig | Auf Wunsch des Auftraggebers seltener und nicht dauerhaft: Teppiche schweigen zwischendurch ganz (in Java nur leiser), Einzelklänge erklingen gut halb so oft. Geprüft wird alle zwei Sekunden, darum setzt ein Biom bis zu zwei Sekunden nach dem Betreten ein (Java: eine halbe). |
 
 Zu den Stimmen: Ruhe, Schmerz, Tod und Schritte spielt das Spiel selbst (`rp/sounds.json`), Brüllen, Biss, Hieb und Zauber gehören zu den Gesten (`scripts/data/voices.js`), alle mit den
@@ -31,7 +31,7 @@ Was kein eigenes Kapitel hat:
 | Teilchen | fertig | Alle eigenen und jedes aus Minecraft, das die Mod benutzt, unter ihrem Java-Namen. Neu: „Teilchen: viele, wenige, keine“ (fürs Handy). |
 | Nebel, Himmels- und Wasserfarben | fertig | Alle 69 Biome. |
 | Gemalter Himmel über Abgrund, Weltenschlund und Schöpfung | fertig | Bedrock lässt den Himmel selbst nicht bemalen: Risse, Sonnenrad, Galaxie und Planeten sind große Leuchtbilder rund um den Spieler, an derselben Stelle wie in Java. Berge, die mehr als 60 Blöcke entfernt sind, liegen dahinter. Mit „Teilchen: keine“ entfällt er. |
-| Schwebendes in der Luft (Sporen, Funken, Asche) | fertig | Rund um jeden Spieler höchstens 16 Teilchen je zwei Sekunden (in Java bis zu 300 je Sekunde). |
+| Schwebendes in der Luft (Sporen, Funken, Asche) | fertig | Rund um jeden Spieler höchstens 16 Teilchen je zwei Sekunden (in Java bis zu 300 je Sekunde). Auch in den elf Landschaften von Minecraft, die in Java etwas dazubekommen; die weiße Asche der Tafelländer zeigt das Spiel selbst. |
 | Wer schläft, schweigt | fertig | Bosse geben Laute erst, wenn sie erwacht sind (die sechs Magier raunen wie in Java auch vorher); im Bett redet kein Dorfbewohner; ein Dorfbewohner, der zum Vampir wurde, klingt wie einer. |
 | Musik der Kämpfe und Siegesklang | fertig | Themen und Stufen wie in Java. Bei zwei Bossen bleibt es beim Stück des ersten; gewonnen ist erst, wenn beide liegen. Die Musik läuft, bis der Boss seinen Tod ausgespielt hat, dann der Siegesklang – auch nach Schrolli (in Java folgt auf ihn nichts). |
 | Lautstärken und Schleifen | fertig | Alle 2.104 Verweise auf unsere Klangdateien haben Lautstärke und Tonhöhe der Java-Fassung. Die 48 Dateien, die in der Schleife laufen (Klangteppiche, Kampfmusik), haben an der Naht weder Loch noch Knacks, Länge und Pegel sind die des Originals. |

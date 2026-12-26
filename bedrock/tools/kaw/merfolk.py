@@ -55,15 +55,19 @@ def merfolk(ctx, looks: dict) -> None:
     looks["mermaid"] = [[f"{job_}/{color}"] + ([job_] if c == 0 else []) + ([color] if j == 0 else []) for j, job_ in enumerate(JOBS) for c, color in enumerate(COLORS)]
 
 
-def peddler(ctx) -> None:
-    """Der fahrende Händler: Frau oder Mann, wie er heißt."""
+def called() -> str:
+    """Molang: Trägt es einen Frauennamen?"""
     source = (BEDROCK / "bp/scripts/town/types.js").read_text(encoding="utf-8")
     women = " ".join(re.findall(r'"([^"]*)"', re.search(r"const WOMEN = \((.*?)\)\.split", source, re.S)[1])).split()
+    return " || ".join(f"query.get_name == '{name}'" for name in women)
+
+
+def peddler(ctx) -> None:
+    """Der fahrende Händler: Frau oder Mann, wie er heißt."""
     client = load(ctx, "rp", "entity/wandering_trader.entity.json")
     scripts = client["minecraft:client_entity"]["description"]["scripts"]
     rest = [line for line in scripts.get("pre_animation", []) if "variable.chosen" not in line]
-    called = " || ".join(f"query.get_name == '{name}'" for name in women)
-    choose = f"variable.chosen < 1 && query.get_name != '' ? {{ variable.look = ({called}) ? 2 : (math.random(0, 1) < 0.5 ? 0 : 1); variable.chosen = 1; }};"
+    choose = f"variable.chosen < 1 && query.get_name != '' ? {{ variable.look = ({called()}) ? 2 : (math.random(0, 1) < 0.5 ? 0 : 1); variable.chosen = 1; }};"
     scripts["pre_animation"] = [choose, *rest]
     ctx.rewrite("rp", "entity/wandering_trader.entity.json", client)
 

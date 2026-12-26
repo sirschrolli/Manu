@@ -8,7 +8,9 @@ import re
 
 from . import vanillasounds
 from .common import MOD
+from .entity_minds import java
 from .javacode import split_choice
+from .merfolk import called
 
 VANILLA_IDS = json.loads((__import__("pathlib").Path(__file__).parent / "vanilla_ids.json").read_text(encoding="utf-8"))
 #: Stimmlage, wenn Java nichts anderes sagt (dort 1 ± 0,2, die Mitte am häufigsten)
@@ -27,6 +29,12 @@ FIXED = {
     "truffle_pig": {"step": "minecraft:entity.pig.step"}, "warhorse": {}, "bear": {"step": "minecraft:entity.polar_bear.step"},
     **{n: {"ambient": f"entity.{n}.ambient"} for n in ("brass_sentinel", "brood_mother", "chain_lord", "chorus_warden", "crypt_king", "dungeon_master", "fungal_colossus", "ghost_captain", "gorrak",
                                                       "jackal_warden", "mycelium_mother", "necromancer", "rune_warden", "sand_pharaoh", "shadow_archivist", "spider_knight", "spider_queen")},
+    # Soldaten und die Krieger der Reiche schreien aus dem Script (war/army/wounds.js, war/realm/warriors.js): Nur das weiß, wer dem Namen nach eine Frau ist –
+    # und niemand soll zweimal zugleich schreien
+    **{n: {"hurt": "", "death": ""} for n in ("swordsman", "archer", "knight", "captain", "spearman", "crossbowman", "shieldbearer", "man_at_arms", "lancer", "engineer", "field_surgeon",
+                                              "realm_footman", "realm_archer", "realm_crossbowman", "realm_knight", "realm_captain", "realm_lord")},
+    # Ein Steinbild stöhnt nicht wie ein Spieler: In Java zerbröckelt es, ohne verletzt zu werden oder zu sterben (StoneStatue.crumble)
+    "stone_statue": {"hurt": "", "death": ""},
     # Eigene Drachen: Ihre Stimme hängt am Alter, und das Spiel kennt nur eine Stimmlage je Art – Ruf, Schmerz und Tod spielt companions/dragon/index.js (speak)
     **{f"{e}_dragon": {"ambient": "", "hurt": "", "death": ""} for e in ("fire", "ice", "lightning", "nature", "earth", "water")},
 }
@@ -111,6 +119,16 @@ class Voices:
         reach = self.ranges.get(sound.split(":", 1)[-1], 16) if not sound.startswith("minecraft:") else 16
         return round(max(volume, reach / 16), 2) if volume >= 1 else round(volume, 3)
 
+    def call(self, found: str, volume: float, loud: float):
+        """Der Ruf, den ein Wesen von selbst hören lässt. Manche Klangdatei ist für mehr Weite gemacht (Eule 64, Rabe 48 Blöcke), aber in Java schickt der Server
+        den Ruf nur 16 Blöcke mal Lautstärke weit – sonst riefe hier ein ganzer Wald voller Eulen statt der einen im nächsten Baum. Lauter und weiter klingt der
+        Laut, wenn ein Script ihn spielt; darum hat der Ruf dann seine eigene Angabe („….ruf“). Nah bleibt er fast so laut wie dort, erst am Rand verklingt er."""
+        near = round(16 * max(volume, 1))
+        if not found.startswith("kaw.") or 16 * loud < 1.2 * near:
+            return found, loud
+        self.ctx.sound_definitions[found + ".ruf"] = {**self.ctx.sound_definitions[found], "min_distance": round(0.6 * near, 1), "max_distance": near}
+        return found + ".ruf", round(volume, 3)
+
     # ------------------------------------------------------------------------------------------ sounds.json
     def entry(self, name: str, value: dict) -> dict:
         chain = value["class"]
@@ -128,7 +146,8 @@ class Voices:
             if not found:
                 events[event] = ""
                 continue
-            events[event] = {"sound": found, "volume": self.loud(sound, volume), "pitch": rounded(pitch)}
+            found, loud = self.call(found, volume, self.loud(sound, volume)) if event.startswith("ambient") else (found, self.loud(sound, volume))
+            events[event] = {"sound": found, "volume": loud, "pitch": rounded(pitch)}
         step = self.step(name, chain)
         if step is not None:
             events["step"] = step
@@ -152,20 +171,31 @@ class Voices:
         found = self.name(sound)
         return {"sound": found, "volume": round(volume, 3), "pitch": rounded(pitch)} if found else None
 
-    def women(self, name: str) -> str | None:
+    def women(self, name: str, value: dict) -> str | None:
         """Molang-Bedingung für die Gestalten mit Frauenstimme: In Java ist es je Beruf oder Rang das letzte Gesicht."""
+        if name == "wandering_trader":                   # ein Wesen des Spiels ohne eigene Eigenschaft: Sein Bild richtet sich nach dem Namen (merfolk.py), die Stimme auch
+            return f"({called()})"
         file = self.ctx.bp / "scripts/data/looks.js"
         if not file.exists():
             return None
         found = re.search(r"export const LOOKS = (\{.*?\});\n", file.read_text(encoding="utf-8"), re.S)
         looks = json.loads(found.group(1)).get(name) if found else None
-        if not looks or not all(len(k) == 1 and re.fullmatch(r"\w+/\d+", k[0]) for k in looks):
+        if not looks or not all(len(k) == 1 and re.fullmatch(r"(?:\w+/)?\d+", k[0]) for k in looks):
             return None
-        faces = [int(k[0].split("/")[1]) for k in looks]
+        # Drei schlichte Gesichter hat auch der Karawanenführer, aber keine Frau darunter: Das weiß nur die Klasse
+        if "/" not in looks[0][0] and "boolean isFeminine()" not in java(value["class"][0]):
+            return None
+        faces = [int(k[0].split("/")[-1]) for k in looks]
         n = max(faces) + 1
         if faces != [i % n for i in range(len(faces))]:
             return None
-        return f"math.mod(query.property('{MOD}:look'), {n}) == {n - 1}"
+        # (der Export zählt bei Bürgern und Dorfbewohnern ein Gesicht zu viel: Das vierte ist noch einmal das Bild des dritten, und das ist die Frau)
+        pictures = json.loads((self.ctx.rp / f"entity/{name}.entity.json").read_text(encoding="utf-8"))["minecraft:client_entity"]["description"]["textures"]
+        picture = [pictures["default" if i == 0 else f"look{i}"] for i in range(len(faces))]
+        last = n - 1
+        while last and all(picture[g + last] == picture[g + last - 1] for g in range(0, len(faces), n)):
+            last -= 1
+        return f"math.mod(query.property('{MOD}:look'), {n}) >= {last}"
 
     def entities(self) -> dict:
         out = {}
@@ -178,7 +208,7 @@ class Voices:
                 continue                                 # klingt wie bei Minecraft, und das Wesen hat dessen Kennung
             entry = self.entry(name, value)
             soldier = any(s and s.endswith(("soldier.hurt", "human_male.hurt")) for s in value["sounds"].values())
-            women = self.women(name) if soldier else None
+            women = self.women(name, value) if soldier and any(v for k, v in entry["events"].items() if k in ("hurt", "death")) else None
             if women:
                 other = json.loads(json.dumps(entry).replace("entity.human_male.", "entity.human_female.").replace("entity.soldier.hurt", "entity.human_female.hurt")
                                    .replace("entity.soldier.death", "entity.human_female.death"))
@@ -268,10 +298,24 @@ class Voices:
         return out
 
 
+def carry(ctx, entities: dict) -> int:
+    """Wer groß ist, den hört man weit: In Java trägt eine Stimme 16 Blöcke mal ihre Lautstärke (getSoundVolume), auch wenn die Klangdatei weniger vorsieht."""
+    count = 0
+    for entry in entities.values():
+        for part in (entry, *entry.get("variants", {}).get("map", {}).values()):
+            for event in part["events"].values():
+                definition = ctx.sound_definitions.get(event["sound"], {}) if isinstance(event, dict) else {}
+                if event and event["volume"] > 1 and definition.get("max_distance", 999) < round(16 * event["volume"]):
+                    definition["max_distance"] = round(16 * event["volume"])
+                    count += 1
+    return count
+
+
 def run(ctx, java, ranges):
     assert split_choice("a ? b : c") == ("a", "b", "c")
     voices = Voices(ctx, java, ranges)
     entities = voices.entities()
+    far = carry(ctx, entities)
     hooves = {f"{MOD}:{n}": {"events": {"gallop": {"default": "mob.horse.gallop"}, "heavy.step": {"default": "mob.horse.wood"}, "step": {"default": "mob.horse.soft", "wood": "mob.horse.wood"}},
                              "pitch": [0.9, 1.1], "volume": 0.45} for n in HOOVES}
     for key in hooves:
@@ -283,4 +327,4 @@ def run(ctx, java, ranges):
     line = lambda d: json.dumps(d, separators=(",", ":"))
     ctx.write("bp", "scripts/data/voices.js", "// Erzeugt von tools/kaw/voices.py: je Wesen der Klang zu einer Geste und der eines Treffers im Nahkampf – [Klang, Lautstärke, tiefste, höchste Stimmlage].\n"
               f"export const VOICES = {line(gestures)};\nexport const HITS = {line(hits)};\n")
-    ctx.report(f"{len(entities)} Wesen mit Stimme ({changed} Rufabstände angepasst), {len(hits)} Trefferklänge")
+    ctx.report(f"{len(entities)} Wesen mit Stimme ({changed} Rufabstände angepasst, {far} Stimmen tragen weiter), {len(hits)} Trefferklänge")
