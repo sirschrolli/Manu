@@ -8,7 +8,7 @@
 //
 // Das Gebiet muss geladen sein (load.js: withLoaded) – in ungeladene Chunks setzt das Spiel die Kacheln erst, wenn sie geladen werden.
 import { BlockTypes, system, world } from "@minecraft/server";
-import { report } from "../core/time.js";
+import { later, report } from "../core/time.js";
 import { SITES } from "./generated/sites.js";
 import { clearTrees, fill, groundAt, isFirm, isNatural, isSoft, isWater, level, Relief, sift, steady, weed } from "./ground.js";
 import { trace } from "./load.js";
@@ -65,13 +65,21 @@ function tiles(name, corners, dimension, x, y, z, bends) {
   })(), "Kacheln");
 }
 
-/** Räumt auf, was beim Bauen ins Rutschen kam und irgendwo hängen blieb (am Rand des geladenen Gebiets fällt nichts zu Ende). */
+/** Was von gerodeten Bäumen und Ranken abfällt */
+const CHAFF = /(?:berries|_sapling|_propagule|cocoa_beans|_seeds|moss_carpet|leaf_litter|_petals|:(?:stick|apple|kelp|bamboo|sugar_cane|snowball|vine|brown_mushroom|red_mushroom))$/;
+/** Räumt auf, was beim Bauen ins Rutschen kam und irgendwo hängen blieb (am Rand des geladenen Gebiets fällt nichts zu Ende) – und was beim Roden abfiel: Im Hof einer
+ *  neuen Burg lagen sonst siebzig Leuchtbeeren, jede ein eigenes Wesen. */
 async function sweep(dimension, [x0, y0, z0, x1, y1, z1], x, y, z) {
   const area = { location: { x: x + x0 - 8, y: y + y0 - 24, z: z + z0 - 8 }, volume: { x: x1 - x0 + 16, y: y1 - y0 + 48, z: z1 - z0 + 16 } };
   const falling = () => dimension.getEntities({ ...area, type: "minecraft:falling_block" });
+  const chaff = () => {
+    for (const e of dimension.getEntities({ ...area, type: "minecraft:item" })) if (CHAFF.test(e.getComponent("minecraft:item")?.itemStack.typeId ?? "")) e.remove();
+  };
   try {
     for (let i = 0; i < 6 && falling().length; i++) await system.waitTicks(10);
     for (const e of falling()) e.remove();
+    chaff();
+    later(160, chaff, "Aufräumen");                                       // (Ranken lösen sich erst nach und nach)
   } catch (error) {
     report("Aufräumen", error);
   }

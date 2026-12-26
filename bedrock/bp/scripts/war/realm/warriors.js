@@ -16,7 +16,7 @@ import { read, write } from "../../core/store.js";
 import { actionbar, t, tell } from "../../core/text.js";
 import { chance } from "../../core/vec.js";
 import { STROLL, seen as watchedBy, standNear } from "../../core/walk.js";
-import { isFirm, isNatural } from "../../world/ground.js";
+import { groundAt, isFirm, isNatural } from "../../world/ground.js";
 import { placeById } from "../../world/places.js";
 import { ATTACK } from "../../data/war.js";
 import { accompany, finale } from "../../boss/core/music.js";
@@ -250,6 +250,14 @@ function strays(f, target) {
   return Math.hypot(p.x - q.x, p.z - q.z) > (w.tower ? WATCH + 6 : 44);
 }
 
+/** Er steht hoch oben (auf einem Dach, einer Felsnadel) oder tief unten: der nächste Boden in seiner Richtung, gleich wie hoch – oder die Fläche des Wassers dort. */
+function down(dimension, p, way) {
+  for (const far of [6, 9, 12]) {
+    const x = Math.floor(p.x + way.x * far), z = Math.floor(p.z + way.z * far), g = groundAt(dimension, x, z);
+    if (g) return { x: x + 0.5, y: g.y + 1 + (g.water || 0), z: z + 0.5 };
+  }
+  return undefined;
+}
 /** Steht auf den nächsten sechs Blöcken etwas Gebautes im Weg? */
 function built(dimension, p, way) {
   for (let s = 0.7; s <= 6; s += 0.8) {
@@ -290,7 +298,10 @@ function idle(f, now) {
         // Vor einer Mauer, die jemand gebaut hat, gehen sie entlang und suchen das Tor – erst nach einer Seite, dann ein Stück weiter nach der anderen
         const turn = (f.turns = (f.turns ?? (f.id.length + Number(f.id.slice(-1)) || 0) % 2) + 1), far = (turn % 2 ? 1 : -1) * (10 + turn * 4);
         f.detour = { at: { x: p.x - way.z * far, y: p.y, z: p.z + way.x * far }, until: now + 100 + Math.abs(far) * 8 };
-      } else if (spot) place(f, spot);                                    // Baum, Fels, Graben: ein Stück weiter, damit der Haufen nicht hängen bleibt
+      } else {
+        const on = spot ?? down(entity.dimension, p, way);
+        if (on) place(f, on);                                             // Baum, Fels, Graben, Dach: ein Stück weiter, damit der Haufen nicht hängen bleibt
+      }
     }
     return FIGHT;
   }

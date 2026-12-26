@@ -1,7 +1,7 @@
 // Heerhaufen: Liegt ein Spieler mit einem Reich im Krieg, schickt es alle paar Tage Krieger gegen seine Siedlung – aber nur, wenn er selbst dort ist. Sie
 // sammeln sich auf der Seite, auf der ihre Burg liegt, stoßen ins Horn und ziehen zum Stadtbanner. Sind sie geschlagen, liegt ihre Kriegskasse im Lager; bewacht
 // das Banner niemand mehr, plündern sie es und ziehen ab. Jeder Heerhaufen eines Reichs ist größer als der vorige; große kommen in Wellen (Handys!).
-import { ItemStack, world } from "@minecraft/server";
+import { ItemStack, system, world } from "@minecraft/server";
 import { emit } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
 import { gameTime } from "../../core/clock.js";
@@ -10,6 +10,7 @@ import { sound, soundTo } from "../../core/fx.js";
 import { book } from "../../core/store.js";
 import { join, t, tell, title } from "../../core/text.js";
 import { every } from "../../core/time.js";
+import { search } from "../../core/walk.js";
 import { ground as dry } from "../../story/ambush.js";
 import { allTowns, dragonFoes, dragonsDefend, ownTownOf, townPlunder, townStore, townTier } from "../links.js";
 import { everyFighter, fighterOf, roomFor } from "../fighter.js";
@@ -41,16 +42,30 @@ export function ground(dimension, x, z) {
   const found = dry(dimension, x, z);
   return found && { x: found.x + 0.5, y: found.y, z: found.z + 0.5 };
 }
-/** Der Sammelplatz: auf der Seite, auf der die Burg liegt. */
+/** Wie weit kommt man von dort in Richtung Banner? (Auf einem Dach, einem Mast oder einer Felsnadel stünde der ganze Haufen fest – in Java geschieht genau das.) */
+function leads(dimension, at, goal) {
+  const job = search(dimension, at, goal, { limit: 300 });
+  let step = job.next();
+  while (!step.done) step = job.next();
+  const { points, reached } = step.value, end = points[points.length - 1];
+  return reached ? Infinity : end ? Math.hypot(end.x - at.x, end.z - at.z) : 0;
+}
+/** Der Sammelplatz: auf der Seite, auf der die Burg liegt. Höchstens vier Plätze werden auf einen Weg geprüft (gemessen: 13 bis 18 Tausendstelsekunden, nur beim Aufbruch). */
 export function musterPoint(dimension, realm, [bx, , bz]) {
   const seat = seatOf(realm), base = Math.atan2(seat.z - bz, seat.x - bx);
+  let tries = 4, best, most = 3;
   for (const off of [0, 0.35, -0.35, 0.7, -0.7, 1.2, -1.2, 1.8, -1.8, Math.PI]) {
     for (const far of [MUSTER, MUSTER * 0.75, MUSTER * 1.2]) {
       const at = ground(dimension, Math.round(bx + Math.cos(base + off) * far), Math.round(bz + Math.sin(base + off) * far));
-      if (at) return at;
+      if (!at) continue;
+      // (gesucht wird in seiner Höhe: Sonst zöge es die Suche auf den nächsten Hügel, wenn das Banner hoch oben hängt)
+      const way = leads(dimension, at, { x: bx + 0.5, y: at.y, z: bz + 0.5 });
+      if (way > 8) return at;
+      if (way > most) [best, most] = [at, way];                           // unwegsam, aber besser als gar keiner
+      if (!--tries) return best;
     }
   }
-  return undefined;
+  return best;
 }
 
 /** Ein Heerhaufen zieht los. `town`: { id, banner, dim, name } */
@@ -76,7 +91,8 @@ function wave(raid) {
   if (!dimension.isChunkLoaded({ x, y, z })) return;
   const n = Math.min(raid.waiting.length, WAVE, roomFor(dimension, { x, y, z }));
   for (let i = 0; i < n; i++) {
-    const spot = ground(dimension, x + Math.floor(Math.random() * 7) - 3, z + Math.floor(Math.random() * 7) - 3) ?? { x: x + 0.5, y, z: z + 0.5 }, yaw = Math.atan2(spot.x - raid.banner[0], raid.banner[2] - spot.z) * 180 / Math.PI;
+    // (daneben kann ein Dach, ein Mast, ein Abgrund sein: Dann lieber genau am Sammelplatz)
+    const beside = ground(dimension, x + Math.floor(Math.random() * 7) - 3, z + Math.floor(Math.random() * 7) - 3), spot = beside && Math.abs(beside.y - y) <= 3 ? beside : { x: x + 0.5, y, z: z + 0.5 }, yaw = Math.atan2(spot.x - raid.banner[0], raid.banner[2] - spot.z) * 180 / Math.PI;
     muster(dimension, raid.waiting.shift(), realm, spot, { raid: raid.id, goal: raid.banner }, yaw);
   }
   if (n) store.touch();
@@ -189,6 +205,8 @@ every(20, () => {
   }
 }, "Heerhaufen");
 
+/** Siedlung -> wann wieder nach einem Sammelplatz gesucht wird (rings nur Wasser oder Dächer: Das ändert sich nicht alle fünf Sekunden) */
+const seekAgain = new Map();
 // Ist es Zeit? Für jeden, der in seiner Siedlung ist und mit einem Reich im Krieg liegt
 every(100, () => {
   if (rules().raids === false) return;
@@ -203,7 +221,9 @@ every(100, () => {
       const feud = (store.data.feuds[`${id}|${player.id}`] ??= { last: now, count: 0 });      // der erste kommt frühestens nach einer vollen Frist
       if (now - feud.last >= INTERVAL * raidFactor(realm) && (!due || feud.last < due.last)) due = { realm, last: feud.last };
     }
-    if (due && march(due.realm, player, town)) return;
+    if (!due || system.currentTick < (seekAgain.get(town.id) ?? 0)) continue;
+    if (march(due.realm, player, town)) return;
+    seekAgain.set(town.id, system.currentTick + 1200);
   }
 }, "Fehden");
 

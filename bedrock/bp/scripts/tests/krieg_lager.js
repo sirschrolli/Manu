@@ -94,7 +94,7 @@ probe("Lager: Feldscher und Feldherrentisch", async ({ ok, equal, player, dimens
     await wait(10);
     plate = JSON.stringify(marked(me, "kaw:hudT") ?? "");
   }
-  ok(plate.includes("▌") && plate.includes(target.me.name), `kein Schild über dem Soldaten: ${plate.slice(0, 160)}`);
+  ok(plate.includes("▌") && plate.includes(target.me.name), `kein Schild über dem Soldaten ${target.me.name}: ${plate.slice(0, 700)}`);
   clearMen(me);
   await wait(10);
 }, { seconds: 60 });
@@ -268,6 +268,11 @@ probe("Lager: Verleihen und Werkzeuge", async ({ ok, equal, player, dimension, a
   await openAdmin(me);
   await wait(25);
   const riders = menOf(me.id);
+  // (wo es für ein Ross zu eng ist, bekommt der Reiter seines erst, wenn er Platz hat: Dann treten sie hinaus)
+  for (let i = 0; i < 8 && dimension.getEntities({ type: "kingdomsatwar:warhorse" }).length < 4; i++) {
+    [...everyFighter()].filter(f => f.me?.t === "lancer" && !f.mount?.isValid).forEach((f, k) => f.entity.teleport({ x: at.x - 8 + k * 4, y: at.y, z: at.z + 12.5 }));
+    await wait(20);
+  }
   say("Rosse", [...everyFighter()].filter(f => f.me?.t === "lancer").map(f => [f.me.n, f.mount?.isValid, Math.round(f.entity.location.x), Math.round(f.entity.location.y), Math.round(f.entity.location.z)]), dimension.getEntities({ type: "kingdomsatwar:warhorse" }).map(h => [h.getProperty("kingdomsatwar:cloth"), Math.round(h.location.x), Math.round(h.location.z)]));
   ok(riders.length === 4 && dimension.getEntities({ type: "kingdomsatwar:warhorse" }).length >= 4 && dimension.getEntities({ type: "kingdomsatwar:warhorse" }).every(h => h.getProperty("kingdomsatwar:cloth") === 12), `Lanzenreiter: ${riders.length}`);
   ok(alive(me), "");

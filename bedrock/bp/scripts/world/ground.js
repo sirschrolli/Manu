@@ -171,7 +171,7 @@ export function* fill(dimension, x0, y0, z0, x1, y1, z1, block, options) {
 
 /** Alles, was zu Bäumen gehört (zum Roden). */
 const TREES = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "cherry", "mangrove", "pale_oak"].flatMap(w => [`minecraft:${w}_log`, `minecraft:${w}_wood`,
-  `minecraft:${w}_leaves`]).concat(["minecraft:azalea_leaves", "minecraft:azalea_leaves_flowered", "minecraft:vine", "minecraft:mangrove_roots", "minecraft:bee_nest",
+  `minecraft:${w}_leaves`]).concat(["minecraft:azalea_leaves", "minecraft:azalea_leaves_flowered", "minecraft:vine", "minecraft:cave_vines", "minecraft:cave_vines_body_with_berries", "minecraft:cave_vines_head_with_berries", "minecraft:mangrove_roots", "minecraft:bee_nest",
   "minecraft:brown_mushroom_block", "minecraft:red_mushroom_block", "minecraft:mushroom_stem", "minecraft:bamboo", "minecraft:pale_hanging_moss", "minecraft:cocoa",
   "minecraft:crimson_stem", "minecraft:warped_stem", "minecraft:nether_wart_block", "minecraft:warped_wart_block", "minecraft:shroomlight", "minecraft:weeping_vines",
   "minecraft:chorus_plant", "minecraft:chorus_flower", "minecraft:cactus"],

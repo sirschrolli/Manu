@@ -24,13 +24,20 @@ import { shortName } from "./realms.js";
 import { atWar, isConquered } from "./state.js";
 import { castleOf, warriorsOf } from "./warriors.js";
 
-/** So lange (Ticks) gilt eine Öffnung; so weit hört man das Horn; so tief liegt die Mauer im Kasten der Burg; so lange steht die Besatzung in der Bresche. */
-const OPEN = 24000, HEARD = 80, RIM = 8, MUSTER = 1200;
+/** So lange (Ticks) gilt eine Öffnung; so weit hört man das Horn; so lange steht die Besatzung in der Bresche. */
+const OPEN = 24000, HEARD = 80, MUSTER = 1200;
 /** Burg -> [{ x, y, z (innen, hinter der Öffnung), t }] */
 const breaches = new Map();
 export const breachesOf = place => (breaches.get(place.id) ?? []).filter(b => gameTime() - b.t < OPEN);
 
-const within = ({ box }, p) => p.x > box.x0 + RIM && p.x < box.x1 - RIM && p.z > box.z0 + RIM && p.z < box.z1 - RIM;
+/**
+ * Steht das innerhalb der Mauern? Nach vorn reicht der Kasten einer Burg weiter hinaus (Torhaus, Vorbau), darum zählt der kürzeste Abstand von der Mitte zum Rand: An
+ * allen zwanzig Entwürfen nachgemessen, liegt die Mauer etwa bei vier Fünfteln davon – und das Fallgitter immer jenseits von zwei Dritteln.
+ */
+export function within({ box, x, z }, p, part = 0.78) {
+  const half = Math.min(x - box.x0, box.x1 - x, z - box.z0, box.z1 - z) * part;
+  return Math.abs(p.x - x) < half && Math.abs(p.z - z) < half;
+}
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const castleAt = (dimension, at) => {
   const place = dimension.id === "minecraft:overworld" ? placeAt(dimension, at, 2) : undefined;
@@ -59,7 +66,7 @@ function passage(place, dimension, at, dir) {
 /** Die Mauer wurde getroffen: Ist sie jetzt offen, beginnt der Sturm. `gate`: Es war das Tor. */
 export function struck({ dimension, at, dir, side, gate }) {
   const place = castleAt(dimension, at), realm = place && realmOfCastle(place), lord = side?.lord;
-  if (!realm || isConquered(realm.id) || within(place, at) || Math.abs(at.y - place.y) > 9) return false;
+  if (!realm || isConquered(realm.id) || within(place, at, 0.65) || Math.abs(at.y - place.y) > 9) return false;
   // (steil von oben kommt ein Stein: Dann zählt die Richtung zur Mitte der Burg)
   const mid = { x: (place.box.x0 + place.box.x1) / 2 - at.x, z: (place.box.z0 + place.box.z1) / 2 - at.z }, way = Math.abs(mid.x) > Math.abs(mid.z) ? { x: Math.sign(mid.x), z: 0 } : { x: 0, z: Math.sign(mid.z) };
   const inner = passage(place, dimension, at, gate ? dir : way), known = breachesOf(place);

@@ -13,7 +13,7 @@ import { bannersOf, castlePlace } from "../war/realm/castle.js";
 import { declareWar } from "../war/realm/diplomacy.js";
 import { realmOf } from "../war/realm/realms.js";
 import { reset } from "../war/realm/state.js";
-import { breachesOf } from "../war/realm/storm.js";
+import { breachesOf, within } from "../war/realm/storm.js";
 import { muster, vanish, warriorsOf } from "../war/realm/warriors.js";
 import { bellNear } from "../war/realm/watch.js";
 import { command, man, soldiersOn } from "../war/siege/crew.js";
@@ -45,11 +45,11 @@ probe("Gegenprobe Krieg: Stammburgen", async ({ ok, equal, player, dimension, wa
   equal(castles(dimension, seat.id).length, 2, "zweimal vorgemerkt");
   await prepareUnique();
   const left = castles(dimension, seat.id);
-  equal(left.map(place => place.key), [near.join(",")], "geblieben ist die, die noch entstehen kann");
-  settle("overworld", ...near);
+  equal(left.length, 1, "geblieben ist genau eine");
+  // Ist auch dieses Feld erledigt, bleibt sie vorgemerkt: Der Bauhof baut Versprochenes überall (das prüft tests/bauhof.js)
+  settle("overworld", ...left[0].key.split("/")[0].split(",").map(Number));
   await prepareUnique();
-  const [again] = castles(dimension, seat.id);
-  ok(again && !isSettled("overworld", cell(again.x), cell(again.z)), `im erledigten Feld entstünde sie nie: ${again?.key}`);
+  equal(castles(dimension, seat.id).length, 1, "im erledigten Feld bleibt sie vorgemerkt");
   // Eisenmark liegt in der Welt der Proben vier Blöcke vom Rand seines Feldes: Dort fand die große Burg früher keinen Platz, und das Reich fiel aus
   let place, plan;
   for (let i = 0; i < 4 && !place; i++) {
@@ -62,13 +62,16 @@ probe("Gegenprobe Krieg: Stammburgen", async ({ ok, equal, player, dimension, wa
   if (!ok(!!place, "die Burg Eisenmark steht nicht")) return;
   const { box } = place, x0 = cell(place.x) * CELL, z0 = cell(place.z) * CELL;
   ok(box.x0 >= x0 && box.z0 >= z0 && box.x1 < x0 + CELL && box.z1 < z0 + CELL, `ragt aus ihrem Feld: ${JSON.stringify(box)}`);
-  for (let i = 0; i < 30 && warriorsOf("eisenmark").length < 28; i++) {
-    me.teleport({ x: place.x, y: place.y + 60, z: place.z });
-    await wait(20);
+  // (Probenspieler laden kein Land, das tut nur ein fester Bereich: Sonst stünde die Besatzung im Ungeladenen, und niemand wäre zu zählen)
+  await world.tickingAreaManager.createTickingArea("kaw_burg", { dimension, from: { x: box.x0, y: 0, z: box.z0 }, to: { x: box.x1, y: 0, z: box.z1 } });
+  try {
+    for (let i = 0; i < 30 && warriorsOf("eisenmark").length < 28; i++) await wait(20);
+    equal(warriorsOf("eisenmark").length, 28, "die Besatzung");
+  } finally {
+    world.tickingAreaManager.removeTickingArea("kaw_burg");
   }
-  equal(warriorsOf("eisenmark").length, 28, "die Besatzung");
   say("Eisenmark steht bei", place.x, place.y, place.z, "Sitz", seats.find(s => s.id === "eisenmark").x, seats.find(s => s.id === "eisenmark").z);
-}, { seconds: 200 });
+}, { seconds: 300 });
 
 probe("Gegenprobe Krieg: Gefolge", async ({ ok, player, dimension, at, wait }) => {
   const { me } = await player({ at: { x: at.x - 14.5, y: at.y, z: at.z + 0.5 } }), men = [];
@@ -151,9 +154,19 @@ probe("Gegenprobe Krieg: In der Spur", async ({ ok, player, dimension, at, wait 
   say("Hang", { ...made, "weit weg": far() });
   ok(Math.max(...far()) < 10, `Hang: zurückgeblieben ${far()}`);
   ok(made.searches <= 4 && made.tows === 0, `Hang: ${made.searches} Suchen, ${made.tows} nachgeholt`);
+  // Einer ist eingemauert, zehn Blöcke neben seinem Herrn: Früher blieb er dort für immer stehen
+  block(-16, -6, 16, 6, 5, "air");
+  block(-1, -1, 1, 1, 3, "stone_bricks");
+  block(0, 0, 0, 0, 3, "air");
+  const [one] = men;
+  one.entity.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
+  await wait(40);
+  const shut = flat(one.entity.location, me.location);
+  for (let i = 0; i < 20 && flat(one.entity.location, me.location) > 6; i++) await wait(20);
+  ok(shut > 8 && flat(one.entity.location, me.location) <= 6, `eingemauert: erst ${shut.toFixed(1)}, dann ${flat(one.entity.location, me.location).toFixed(1)} Blöcke vom Herrn`);
   Object.assign(trace, { path: undefined, lost: undefined });
   for (const m of menOf(me.id)) dismiss(m);
-  block(-16, -6, 16, 6, 5, "air");
+  block(-1, -1, 1, 1, 3, "air");
 }, { seconds: 150 });
 
 probe("Gegenprobe Krieg: Verschossene Pfeile", async ({ equal, ok, player, dimension, at, wait }) => {
@@ -216,16 +229,17 @@ probe("Gegenprobe Krieg: Sturm auf die Burg", async ({ ok, player, dimension, wa
   const realm = realmOf("eisenmark"), place = castlePlace(realm);
   if (!ok(!!place, "keine Burg")) return;
   const { me } = await player(), { box } = place, ground = (x, z) => (dimension.getTopmostBlock({ x: Math.floor(x), z: Math.floor(z) })?.y ?? place.y - 1) + 1;
-  const inside = p => p.x > box.x0 + 8 && p.x < box.x1 - 8 && p.z > box.z0 + 8 && p.z < box.z1 - 8;
+  const inside = p => within(place, p);
   me.addEffect("resistance", 20000, { amplifier: 255, showParticles: false });
   me.teleport({ x: place.x, y: place.y + 60, z: place.z });
   await world.tickingAreaManager.createTickingArea("kaw_sturm", { dimension, from: { x: place.x - 56, y: 0, z: place.z - 48 }, to: { x: place.x + 56, y: 0, z: place.z + 72 } });
   try {
+    for (let i = 0; i < 30 && warriorsOf(realm.id).length < 28; i++) await wait(20);
     ok([...bannersOf(place)].filter(Boolean).length >= 3, "in der Burg hängt kein Reichsbanner");
     // Von den Mauern beschossen wird, wer davorsteht: Früher lagen im Vorfeld zwei von 88 Stellen frei
     const shooters = warriorsOf(realm.id, f => f.role.ranged), target = dimension.spawnEntity("minecraft:armor_stand", { x: place.x, y: place.y + 1, z: place.z + 50 });
     let spots = 0, covered = 0;
-    for (let x = -30; x <= 30; x += 10) for (let z = 41; z <= 56; z += 5) {
+    for (const x of [-6, -3, 0, 3, 6]) for (let z = 41; z <= 56; z += 5) {      // (das Vorfeld; daneben steht je nach Welt Wald)
       const p = { x: place.x + x + 0.5, y: ground(place.x + x, place.z + z), z: place.z + z + 0.5 };
       if (Math.abs(p.y - place.y) > 6) continue;                          // ein Baum
       target.teleport(p);
@@ -233,7 +247,8 @@ probe("Gegenprobe Krieg: Sturm auf die Burg", async ({ ok, player, dimension, wa
       if (shooters.some(f => Math.hypot(f.entity.location.x - p.x, f.entity.location.y - p.y, f.entity.location.z - p.z) <= 26 && vantage(f, target))) covered++;
     }
     target.remove();
-    ok(covered >= spots * 0.3, `nur ${covered} von ${spots} Stellen vor der Mauer liegen unter Beschuss`);
+    say("unter Beschuss", covered, "von", spots, "Stellen im Vorfeld, Besatzung", warriorsOf(realm.id).length, "davon Schützen", shooters.length);
+    ok(covered >= spots * 0.3, `nur ${covered} von ${spots} Stellen im Vorfeld liegen unter Beschuss`);
     // Das Heer vor dem Tor, ein Rammbock mit Mannschaft, der Befehl: Greift den Herrscher an
     const front = { x: place.x + 6, z: box.z1 + 16 }, kinds = ["engineer", "shieldbearer", "swordsman", "spearman", "man_at_arms", "archer", "knight", "crossbowman", "captain", "knight"], men = [];
     me.teleport({ x: front.x + 0.5, y: ground(front.x, front.z), z: front.z + 0.5 });

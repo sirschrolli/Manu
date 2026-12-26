@@ -278,15 +278,22 @@ probe("Reiche: Karte und Heerhaufen", async ({ ok, equal, player, dimension, at,
   // ein Heerhaufen zieht zum Banner (eine gedachte Siedlung auf der Platte)
   declareWar(realm, me.id);
   const town = { id: "probe", owner: me.id, rulers: [], name: "Probstadt", dim: "minecraft:overworld", banner: [0, 120, 0], up: true, tier: 0, buildings: {}, people: [] };
-  // ebenes Feld bis zum Sammelplatz: Unten liegt in manchen Welten nur Meer, und dort sammelt sich keiner
+  // Ein ebenes Feld bis zum Sammelplatz (die Welt der Proben ist hier Meer) – und genau dort, wo sie sich am liebsten sammeln, stehen zwei Türme: Von oben führt
+  // kein Weg fort, und früher stand dann der ganze Haufen still. (Ohne das Feld war es eine Spitze bei 33, 78, -8, fünfzehn Blöcke über dem Meer.)
   const field = block => {
-    for (const [x, z] of [[-48, -48], [1, -48], [-48, 1], [1, 1]]) dimension.runCommand(`fill ${at.x + x} ${at.y - 1} ${at.z + z} ${at.x + x + 48} ${at.y - 1} ${at.z + z + 48} ${block}`);
+    for (const [x, z] of [[-48, -48], [1, -48], [-48, 1], [1, 1]]) dimension.runCommand(`fill ${x} 119 ${z} ${x + 48} 119 ${z + 48} ${block}`);
   };
+  const seat = seatOf(realm), side = Math.atan2(seat.z, seat.x), towers = [44, 33].map(far => [Math.round(Math.cos(side) * far), Math.round(Math.sin(side) * far)]);
+  const build = block => towers.forEach(([x, z]) => dimension.runCommand(`fill ${x - 1} 120 ${z - 1} ${x + 1} 132 ${z + 1} ${block}`));
   field("stone");
+  build("stone_bricks");
   me.addEffect("resistance", 20000, { amplifier: 255, showParticles: false });      // (auf ebenem Feld sind sie schnell bei ihm)
   for (let i = 0; i < 6; i++) await wait(10);
   const raid = march(realm, me, town, { roles: ["captain", "footman", "footman", "archer", "crossbowman"] });
-  if (!ok(!!raid, "kein Sammelplatz")) return field("air");
+  if (!ok(!!raid, "kein Sammelplatz")) return;
+  equal(raid.muster[1], 120, "gesammelt wird auf dem Feld, nicht auf dem Turm");
+  // Wer doch einmal oben steht, kommt herunter
+  const lone = muster(dimension, "footman", realm, { x: towers[1][0] + 0.5, y: 133, z: towers[1][1] + 0.5 }, { raid: "probe", goal: town.banner });
   await wait(20);
   const men = warriorsOf(realm.id, f => f.w.raid === raid.id);
   equal(men.length, 5, "fünf Krieger");
@@ -294,7 +301,10 @@ probe("Reiche: Karte und Heerhaufen", async ({ ok, equal, player, dimension, at,
   await wait(200);
   const now = Math.min(...men.filter(f => f.entity.isValid).map(f => far(f.entity.location, { x: 0, z: 0 })));
   ok(now < start - 12, `Heerhaufen rückt nicht vor: ${start.toFixed(1)} -> ${now.toFixed(1)}`);
-  // (ein Hauptmann ergibt sich vielleicht, und wer gerade einen Hieb bekam, spürt den nächsten nicht)
+  for (let i = 0; i < 12 && lone.entity.isValid && lone.entity.location.y > 123; i++) await wait(20);
+  ok(lone.entity.isValid && lone.entity.location.y < 123, `vom Turm kommt er nicht herunter: ${lone.entity.isValid ? lone.entity.location.y.toFixed(1) : "fort"}`);
+  vanish(lone);
+  // (ein Hauptmann ergibt sich vielleicht, wer gerade einen Hieb bekam, spürt den nächsten nicht, und ein erhobener Schild fängt ihn ab)
   for (let i = 0; i < 6 && raids().some(r => r.id === raid.id); i++) {
     for (const f of men) if (f.entity.isValid && !f.yields) f.entity.applyDamage(2000, { cause: "entityAttack", damagingEntity: me });
     await wait(20);
@@ -303,5 +313,6 @@ probe("Reiche: Karte und Heerhaufen", async ({ ok, equal, player, dimension, at,
   const loot = dimension.getEntities({ type: "minecraft:item", location: { x: 0.5, y: 121, z: 0.5 }, maxDistance: 4 }).map(e => e.getComponent("minecraft:item").itemStack.typeId);
   ok(loot.includes("kingdomsatwar:silver_coin") || count(me, "kingdomsatwar:silver_coin") >= 4, `Kriegskasse ${loot}`);
   reset(realm.id);
+  build("air");
   field("air");
-}, { seconds: 90 });
+}, { seconds: 120 });

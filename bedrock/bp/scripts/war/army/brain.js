@@ -280,6 +280,15 @@ function astray(f, post, now) {
   if (spot) place(f, spot);
 }
 
+/** Steckt er in einer Grube, sitzt er auf einem Baum? Fünf Sekunden am selben Fleck kein Weg zu seinem Herrn: Dann holt ihn der heraus, auch wenn er nah ist. */
+function trapped(f, p, now) {
+  const pit = f.pit;
+  if (!pit || now - pit.last > 60 || Math.hypot(p.x - pit.x, p.z - pit.z) > 1.5) return f.pit = { x: p.x, z: p.z, since: now, last: now }, false;
+  pit.last = now;
+  if (now - pit.since < 100) return false;
+  f.pit = undefined;
+  return true;
+}
 function follow(f, now) {
   const lord = lordOf(f.me), { entity, type } = f;
   if (!lord || !alive(lord) || lord.dimension.id !== entity.dimension.id || lord.getGameMode() === "Spectator") return halt(f);
@@ -299,6 +308,6 @@ function follow(f, now) {
   // wer zurückliegt, beeilt sich
   const speed = Math.min(0.34, pace(type.speed, 1.1) * (off > 6 ? 1.35 : off > 3 ? 1.12 : 1));
   const state = go(f, slot, { speed, reach: 0.7, live, tracks: tracksOf(lord) });
-  if (state === "stuck" && far > 12) towed(f, lord);
+  if (state === "stuck" && (far > 12 || trapped(f, p, now))) towed(f, lord);
   return state === "there" && slot.still ? undefined : FIGHT;
 }

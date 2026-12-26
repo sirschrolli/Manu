@@ -59,9 +59,10 @@ function clear(body, p, to, flat, wide, { far = 4.5, view = far, wet = false } =
     for (const side of [-wide, wide]) {
       const hit = struck(dimension, { x: p.x - dz * side, y: p.y + 1.25, z: p.z + dx * side }, { x: dx, y: 0, z: dz }, sight);
       if (!hit) continue;
-      const { typeId } = hit.block, wild = isNatural(typeId);
-      built = !wild && !isSoft(typeId);
-      if (hit.far <= reach) return wild && uphill(dimension, p, dx, dz, reach, -wide, wet) && uphill(dimension, p, dx, dz, reach, wide, wet);
+      const { typeId } = hit.block;
+      built = !isNatural(typeId) && !isSoft(typeId);
+      // (Wurzeln, umgestürzte Stämme und Laub zählen wie Gelände, Bambus nicht: Auf dem steht keiner)
+      if (hit.far <= reach) return !built && isFirm(hit.block) && uphill(dimension, p, dx, dz, reach, -wide, wet) && uphill(dimension, p, dx, dz, reach, wide, wet);
       if (built) return false;
     }
     for (const d of [1.3, 2.6]) {
