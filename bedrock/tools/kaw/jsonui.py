@@ -1316,8 +1316,9 @@ def check(rp: Path, vanilla=None, pictures=frozenset()) -> list[str]:
                 out.append(f"{page.path}: {wide:.0f} x {high:.0f} passt auf keinen Fernseher")
             for node, _ in walk(page):
                 x, y, w, h = node.box
-                inside = any(up.get("type") in ("scroll_view", "scroll_track") or up.name.startswith(("rahmen_", "name_")) or up.name == "nacht" for up in lineage(node))      # „nacht“: der Schleier über dem ganzen Bild hinter dem Zauberkreis
-                if node.get("type") in ("button", "image") and w and not inside and (x < x0 - .01 or y < y0 - .01 or x + w > x0 + wide + .01 or y + h > y0 + high + .01):
+                inside = any(up.get("type") in ("scroll_view", "scroll_track") or up.name.startswith(("rahmen_", "name_")) for up in lineage(node))
+                veil = x <= x0 and y <= y0 and x + w >= x0 + wide and y + h >= y0 + high                # ein Schleier über dem ganzen Bildschirm (Zauberkreis) ist nichts Verrutschtes
+                if node.get("type") in ("button", "image") and w and not inside and not veil and (x < x0 - .01 or y < y0 - .01 or x + w > x0 + wide + .01 or y + h > y0 + high + .01):
                     out.append(f"{node.path}: ragt aus dem Fenster ({x - x0:.0f}, {y - y0:.0f}, {w:.0f} x {h:.0f})")
     return sorted(set(out))
 

@@ -3,7 +3,10 @@ eigenes Wesen, weil Werfen und Schießen in Bedrock nur die Kennung kennt. Was e
 
 Flug: Der Knochen „body“ richtet ein Geschoss mit AIM auf seine Bahn aus, und die Spitze zeigt in der Datei nach -z. Ein eigenes Geschoss dreht das Spiel dabei
 schon mit der Gier seines Leibs mit (anders als den Pfeil von Minecraft, der eine eigene Klasse hat); darum gehört sie wieder abgezogen, wie in Microsofts Anleitung für
-eigene Geschosse. Mit der bloßen „target_y_rotation“ des Pfeils von Minecraft flöge alles schräg, außer nach Norden und Süden (MCPE-224245). Java rechnet dort mit vorn = +x, oben = +y, rechts = +z (FLIGHT) oder in Weltachsen (WORLD)."""
+eigene Geschosse. Mit der bloßen „target_y_rotation“ des Pfeils von Minecraft flöge alles schräg, außer nach Norden und Süden (MCPE-224245). Gemessen auf Mojangs
+Server (1.26.71, Flug nach 102 Grad): head_y_rotation(0) ist vom ersten Tick an -102, body_y_rotation läuft in fünf Ticks von 0 auf -102, target_y_rotation hinkt
+nach (30 … 60 … 0); im Film eines Spielers drehte sich ein Speer ohne jede Bewegung genau so im Flug weg. Bei der Klasse „minecraft:arrow“ sind alle drei sofort -102.
+Java rechnet mit vorn = +x, oben = +y, rechts = +z (FLIGHT) oder in Weltachsen (WORLD)."""
 import json
 import math
 

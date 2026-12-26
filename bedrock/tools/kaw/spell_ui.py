@@ -23,7 +23,7 @@ RESTS = 4
 #: Knöpfe im Formular: 0 ist hier nicht zu sehen (nur als Liste), dann die sieben Zauber, dahinter einzelne: Kopfzeile, Mitte, Knopf, Fußzeile, Zurück
 FIRST, SINGLE = 1, 8
 #: Größe des Zauberkreises: die Scheibe in der Mitte, darunter drei Zeilen; Ort der Scheibe auf dem Fenster des Tisches
-WHEEL, TABLE = (212, 254), (20, 23)
+WHEEL, TABLE = (212, 250), (20, 23)
 #: Kennzeichen der beiden Fenster: für die Wurzel (window_ui.pages) und für das Script (data/windows.js, PAGES)
 MARKS = {"spells": "§t§0", "inscribe": "§t§1"}
 PAGES = {MARKS["spells"]: "kaw_zauber.rad", MARKS["inscribe"]: "kaw_zauber.tisch"}

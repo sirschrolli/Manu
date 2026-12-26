@@ -38,8 +38,9 @@ probe("Gegenprobe Held: Schaden", async ({ ok, equal, player, dimension, at, wai
   const { me } = await player();
   const meter = watch(), home = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
   const foe = dummy(dimension, "minecraft:ravager", { ...home, x: home.x + 2.5 }), near = dummy(dimension, "minecraft:ravager", { ...home, x: home.x + 2.5, z: home.z + 1.4 });
-  // (zwei Verwüster so dicht beieinander schieben sich auseinander: ohne Schwung und etwas näher, sonst steht der zweite beim ersten Hieb schon außer Reichweite)
-  const back = () => (me.teleport(home), foe.teleport({ ...home, x: home.x + 2.5 }), near.teleport({ ...home, x: home.x + 2.5, z: home.z + 1 }), [foe, near].forEach(e => e.clearVelocity()), [me, foe, near].forEach(fill));
+  // Zwei Verwüster so dicht beieinander schieben sich auseinander (nach vier Ticks steht der zweite außer Reichweite): Sie treten erst unmittelbar vor dem Hieb an
+  const line = () => (foe.teleport({ ...home, x: home.x + 2.5 }), near.teleport({ ...home, x: home.x + 2.5, z: home.z + 1 }), [foe, near].forEach(e => e.clearVelocity()));
+  const back = () => (me.teleport(home), line(), [me, foe, near].forEach(fill));
   hold(me, new ItemStack("minecraft:iron_sword"));
   await wait(4);
   /** Lernt, stellt alle auf, tut etwas und liest, was beide abbekamen. */
@@ -48,6 +49,8 @@ probe("Gegenprobe Held: Schaden", async ({ ok, equal, player, dimension, at, wai
     await wait(12);
     back();
     await wait(2);
+    for (let i = 0; i < 60 && !me.isOnGround; i++) await wait(1);                          // in der Luft gibt es keinen Schwung
+    line();
     meter.clear();
     act();
     await wait(ticks);
