@@ -119,6 +119,7 @@ probe("Klänge der eigenen Welten", async ({ ok, equal, player, dimension, at, w
     }
   }
   me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { dimension });
-  for (let i = 0; i < 20 && surroundings(me).dimension !== dimension.id; i++) await wait(10);
+  // (Ort und Musik sehen reihum nach, jedes in seinem Takt)
+  for (let i = 0; i < 20 && (surroundings(me).dimension !== dimension.id || playing(me)); i++) await wait(10);
   equal([surroundings(me).dimension, playing(me)], [dimension.id, ""], "zurück in der Oberwelt ist beides vorbei");
 }, { seconds: 360 });

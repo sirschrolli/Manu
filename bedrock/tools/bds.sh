@@ -7,7 +7,8 @@
 #   SAMEN=7  Weltsamen
 #   AKTE=1.0.0  in den Akten der Welt steht diese Fassung, eingerichtet ist die neue – so ist es nach einem Update
 #   Liegt neben BP ein Ordner „vorher“ mit einer früheren Fassung (vorher/bp), lebt erst ein Spieler damit in der Welt (tools/strecke/pionier), dann kommt BP über
-#   dieselbe Welt – mit AKTE=1.0.3 ist das genau ein Update (BETA=1).
+#   dieselbe Welt – mit AKTE=1.0.3 ist das genau ein Update (BETA=1). Mit einer Datei vorher/muster (erste Zeile: woran man das Ende erkennt, zweite: wie viele
+#   Sekunden höchstens) kommt kein Pionier: Dann bringt vorher/bp selbst mit, was es in der Welt hinterlässt (tools/umzug.sh).
 #   LAST=1   schreibt mit, wie viel Rechenzeit die Fäden des Servers brauchen (tools/auslastung.py)
 #   SCHWACH=50  der Server bekommt einen einzigen Kern und davon höchstens 50 % – ungefähr wie ein Realm, der sich seine Maschine teilt
 #   STRECKE=3   statt Proben: drei simulierte Spieler stehen, rennen und reiten durch neues Land, und gemessen werden die Ticks (tools/strecke/, mit BETA=1).
@@ -112,9 +113,14 @@ PY
 }
 VORHER="$(dirname "$BP")/vorher"
 if [ -d "$VORHER/bp" ]; then
-  mv development_behavior_packs/kaw kaw.neu; cp -r "$VORHER/bp" development_behavior_packs/kaw; cp -r "$HIER/strecke/pionier" development_behavior_packs/pionier
-  AKTE='' akten "$VORHER/bp" "$HIER/spieler" "$HIER/strecke/pionier"
-  lauf "${VORHER_ZEIT:-420}" "\[KAW\] PIONIER ENDE"; echo "[KAW] VORHER"; grep -a "KAW\]\|ERROR" ausgabe.txt | tail -n 40; echo "[KAW] NACHHER"
+  mv development_behavior_packs/kaw kaw.neu; cp -r "$VORHER/bp" development_behavior_packs/kaw
+  if [ -f "$VORHER/muster" ]; then       # die frühere Fassung bringt selbst mit, was in der Welt geschieht (tools/umzug.sh)
+    { read -r ENDE; read -r DAUER; } < "$VORHER/muster"; PIONIER=(); ZEILEN=200
+  else
+    ENDE="\[KAW\] PIONIER ENDE"; DAUER=${VORHER_ZEIT:-420}; ZEILEN=40; PIONIER=("$HIER/strecke/pionier"); cp -r "$HIER/strecke/pionier" development_behavior_packs/pionier
+  fi
+  AKTE='' akten "$VORHER/bp" "$HIER/spieler" "${PIONIER[@]}"
+  lauf "$DAUER" "$ENDE"; echo "[KAW] VORHER"; grep -a "KAW\]\|ERROR" ausgabe.txt | tail -n "$ZEILEN"; echo "[KAW] NACHHER"
   rm -rf development_behavior_packs/kaw development_behavior_packs/pionier; mv kaw.neu development_behavior_packs/kaw
 fi
 akten "$BP" ${BETA:+"$HIER/spieler"} "${DAZU[@]}"
@@ -131,6 +137,8 @@ cat ausgabe.txt >> alles.txt; mv alles.txt ausgabe.txt
 grep -av "TELEMETRY\|telemetry\|Telemetry\|^NO LOG\|Contents of server.properties\|Profiler config\|handheld/src-server\|To enable this feature\|======\|Session ID\|Build ID\|Commit ID\|Branch:\|##\|CREATING VANILLA\|#  " ausgabe.txt
 [ -n "${LAST:-}" ] && cat auslastung.txt
 grep -aq "\[KAW\] PROFIL AN" ausgabe.txt && python3 "$HIER/profil.py" "$ARBEIT" "$(grep -ao "\[KAW\] PROFIL AN .*" ausgabe.txt | cut -c17- | tr '\n' '|')"
+# Wie viel Speicher die Skripte halten: Eine Probe lässt es den Server aufschreiben („[KAW] KONSOLE script watchdog exportstats“), hier steht dann, was herauskam
+grep -aq "\[KAW\] KONSOLE script watchdog exportstats" ausgabe.txt && python3 "$HIER/speicher.py" "$ARBEIT"
 if [ -n "${WELT_RAUS:-}" ]; then
   echo "WELT BEGINNT"; tar -C "worlds/$WELT" -cJf - . | base64 -w 160; echo "WELT ENDET"
 fi

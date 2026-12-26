@@ -8,6 +8,10 @@ import { add, clearSteps, count, done, has, mark, onCount, step, steps } from ".
 import { toast } from "./toast.js";
 
 const ANNOUNCE_GAP = 100;
+/** Heldenerfahrung bringen (wie in Java) nur die älteren Reiter – die große Sammlung ist zum Sammeln da, sonst machte sie jeden zur Legende – und auch dort nicht,
+ *  was ein Thema selbst verleiht: Das feiert, was schon Erfahrung gebracht hat. */
+const PAID = new Set(["adventure", "kingdoms", "bosses", "dragons", "hero", "worlds"]), OWN = new Set(["a", "f", "F"]);
+const RANK = { "": "task", g: "goal", c: "challenge" };
 const announced = new Map();
 
 /** Vergibt einen Fortschritt; wahr, wenn er neu ist. */
@@ -19,7 +23,7 @@ export function give(player, entry) {
     toast(player, entry);
     announce(player, entry);
   }
-  emit("achievement", { player, id: entry.id, frame: entry.frame });
+  emit("achievement", { player, id: entry.id, frame: RANK[entry.frame], xp: PAID.has(entry.tab) && !OWN.has(entry.kind) });
   const tab = tabOf(entry.tab);
   const { group } = entry;
   // die volle Gruppe erreicht ihren Kopf, alle Köpfe zusammen den ganzen Reiter

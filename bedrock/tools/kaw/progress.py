@@ -180,6 +180,16 @@ def goal_of(value) -> str | None:
     return None
 
 
+#: Was in Java nur eine Angabe am Stapel unterscheidet, sind in Bedrock eigene Gegenstände (items.extras): Jede Gestalt zählt.
+FORMS = {"clay_tablet": [f"clay_tablet_{n}" for n in range(1, 7)]}
+
+
+def forms(goal: str) -> str:
+    """`h:clay_tablet` -> dazu die sechs einzelnen Tafeln (nur die findet man)."""
+    kind, _, values = goal.partition(":")
+    return kind + ":" + ",".join(form for name in values.split(",") for form in (name, *FORMS.get(name, ()))) if kind == "h" else goal
+
+
 KNOWN: set = set()
 
 
@@ -299,7 +309,7 @@ def run(ctx) -> None:
             elif name in order:
                 goal = "g"
             else:
-                goal = new_goal(ctx, tab, name, data, known, sites) if tab in NEW else old_goal(ctx, f"{tab}/{name}", data)
+                goal = forms(new_goal(ctx, tab, name, data, known, sites) if tab in NEW else old_goal(ctx, f"{tab}/{name}", data))
             kinds[goal[0]] = kinds.get(goal[0], 0) + 1
             count += 1
             flags = FRAMES[display.get("frame", "task")] + ("h" if display.get("hidden") else "")

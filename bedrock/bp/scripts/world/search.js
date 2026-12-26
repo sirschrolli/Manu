@@ -49,15 +49,16 @@ function* elsewhere(name, dimension, kind, location, most) {
 
 /**
  * Das nächste Bauwerk einer Art als Place (oder undefined). `within`: So nah muss eins liegen, das schon bekannt ist (0: Es soll ein neues sein);
- * `reach`: So weit wird gesucht.
+ * `reach`: So weit wird gesucht; `skip(place)`: dieses schon bekannte nicht (etwa, weil sein Herrscher längst gefallen ist).
  */
-export async function nearest(kind, dimension, location, { within = 1500, reach: far = FARTHEST } = {}) {
-  const name = worldOf(dimension);
-  if (PRIVATE.has(name)) return PRIVATE.get(name)(kind, location, within);
-  const known = placesNear(dimension, location, within, kind, true)[0];
-  if (known || !name || !SITES[kind] || RULES.alone[kind]) return known ?? placesNear(dimension, location, 20000, kind, true)[0];
+export async function nearest(kind, dimension, location, { within = 1500, reach: far = FARTHEST, skip = () => false } = {}) {
+  const name = worldOf(dimension), first = reach => placesNear(dimension, location, reach, kind, true).find(place => !skip(place));
+  if (PRIVATE.has(name)) return PRIVATE.get(name)(kind, location, within, skip);
+  const known = first(within);
+  if (known || !name || !SITES[kind] || RULES.alone[kind]) return known ?? first(20000);
   return work((function* () {
-    const layer = name === "overworld" && layerOf(kind), unseen = ({ cx, cz }) => within > 0 || ![...cellPlaces(name, cx, cz)].some(place => place.kind === kind);
+    // (steht im Feld schon eins, zählt es nur, wenn auch ein bekanntes genügt – und wenn `skip` es nicht ablehnt)
+    const layer = name === "overworld" && layerOf(kind), unseen = ({ cx, cz }) => ![...cellPlaces(name, cx, cz)].some(place => place.kind === kind && (within <= 0 || skip(place)));
     const told = layer && (yield* seek(dimension, kind, location, Math.min(far, WALK), unseen));
     if (told) return promise(told);
     const own = yield* elsewhere(name, dimension, kind, location, Math.min(far, WALK));

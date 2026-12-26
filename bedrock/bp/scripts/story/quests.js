@@ -23,6 +23,8 @@ export const LEVELS = [0, 0, 30, 80];
 const book = playerBook("kaw:quests", () => ({ v: 1, day: -1, offers: [], active: [], done: 0 }));
 export const log = player => book.of(player);
 export const save = player => book.touch(player);
+/** Sofort: Beim Abgeben wechseln Waren und Münzen im selben Augenblick den Besitzer – sonst gäbe es nach einem Absturz den Lohn zweimal (core/store.js). */
+const saveNow = player => book.now(player);
 
 export const heroLevel = player => ask("hero_level", { player }, 0);
 export const today = () => Math.floor(gameTime() / DAY);
@@ -142,7 +144,7 @@ export function turnIn(player, quest) {
   if (!template(quest).target) hand_over(player, template(quest), quest.amount);
   mine.active.splice(index, 1);
   mine.done++;
-  save(player);
+  saveNow(player);
   reward(player, quest);
   player.playSound("random.levelup", { volume: 0.7, pitch: 1.3 });
   tell(player, "§6", t("quest.kingdomsatwar.completed", questName(quest)));

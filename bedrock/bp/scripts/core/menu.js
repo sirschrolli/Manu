@@ -189,6 +189,7 @@ function withHome(player, title, entries) {
  * Knöpfe und unter ihnen die Zahlen (`facts`, sonst stehen sie hinter dem Text). `picture` allein: Ist das Fenster ein Brief, hängt dieses Bild groß daneben. `turns`: Das Fenster hat selbst mehrere Seiten (siehe turnsOf).
  */
 export async function list(player, { title, body, facts, entries, icons, rows, cards, wheel, sheet, page, middle, chart, picture, turns: own }) {
+  if (!player.isValid) return undefined;                                              // er ging, während noch gesucht oder gerechnet wurde
   if (facts && page === "plan" && picture && look.of(player)) entries = [...entries, { text: facts }];
   else if (facts) body = body === undefined ? facts : join(body, "\n\n", facts);
   if (chart && !look.of(player)) body = body === undefined ? chart : join(chart, "\n\n", body);
@@ -352,6 +353,7 @@ async function showcase(player, { title, body, entries }) {
  * aufgeht (der zuletzt gewählte), `quick`: Diesen Platz darf man auch gleich noch einmal drücken.
  */
 export async function grid(player, { page, title, body, cells, focus, quick }) {
+  if (!player.isValid) return undefined;
   const paper = PAPER[page] && onPaper(title), ground = paper ? "light" : "dark";
   if (!prepared.has(player.id) && page !== PAGES.size) await look.first?.(player);
   if (!onGamepad(player)) focus = undefined;                                          // eine Maus steht schon irgendwo: Zwei leuchtende Plätze wären einer zu viel
@@ -385,6 +387,7 @@ export async function grid(player, { page, title, body, cells, focus, quick }) {
  * `undefined`, wenn der Spieler es schließt.
  */
 export async function form(player, { title, fields, submit }) {
+  if (!player.isValid) return undefined;
   fields = fields.map(field => ({ ...field, label: suited(player, field.label), hint: suited(player, field.hint) }));
   seen?.(player, { title: ink(title, "light"), fields: fields.map(({ type, label, options, hint }) => ({ type, label: ink(label), options, hint })), submit });
   // Unser Kennzeichen vorn: Dann liegt es auf dunklem Grund mit goldenem Rand statt auf Mojangs grauem (rp/ui/kaw_gitter.json, formgrund)
@@ -402,6 +405,7 @@ export async function form(player, { title, fields, submit }) {
 
 /** Ja oder nein. */
 export async function confirm(player, { title, body, yes, no, picture }) {
+  if (!player.isValid) return false;
   if (look.of(player)) {
     const content = { title, body, picture, entries: [{ text: yes, run: () => true }], way: { text: no, run: () => false } };
     if (!prepared.has(player.id)) return !!(await choose(player, content));

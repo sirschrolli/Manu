@@ -3,6 +3,8 @@
 // bleibt und dass nichts immer mehr wird. DAUER=… (Minuten) steht in der Umgebung des Laufs nicht zur Verfügung, darum hier fest.
 import { EntityTypes, ItemStack, ItemTypes, system, world } from "@minecraft/server";
 import { bring } from "../../admin/landing.js";
+import { trail } from "../../core/time.js";
+import { monkey } from "../lib/affe.js";
 import { probe } from "../lib/probe.js";
 import { record } from "../lib/spur.js";
 
@@ -10,11 +12,14 @@ const MINUTES = 18, WORLDS = ["overworld", "nether", "the_end", "kingdomsatwar:s
 const pick = list => list[Math.floor(Math.random() * list.length)], near = (at, r) => ({ x: at.x + (Math.random() - 0.5) * 2 * r, y: at.y, z: at.z + (Math.random() - 0.5) * 2 * r });
 const LIFELESS = /item|xp_orb|arrow|player|painting|falling|boat|minecart|leash|tripod|npc|agent|wither$|ender_dragon|elder_guardian/;
 
+/** Welche Knöpfe schon einmal gedrückt wurden (alle Spieler zusammen). */
+const known = new Map();
 async function live(context, name, until) {
   const { player, wait } = context;
   const items = ItemTypes.getAll().map(t => t.id).filter(id => id.startsWith("kingdomsatwar:") && !/_spawn_egg$/.test(id)), kinds = EntityTypes.getAll().map(t => t.id).filter(id => !LIFELESS.test(id));
   let { me, act } = await player({ name, at: { x: context.at.x + 0.5, y: context.at.y, z: context.at.z + 0.5 } });
-  let done = 0, doing = "";
+  let done = 0, doing = "", paws = monkey(me, known, { deep: 6 });          // Fenster, die dabei aufgehen, beantwortet der Affe
+  const again = () => (paws = monkey(me, known, { deep: 6 }));
   const say = what => console.warn(`[KAW] DAUER ${name}: ${(doing = what)}`);
   const here = () => me.dimension.getEntities({ location: me.location, maxDistance: 9, excludeTypes: ["minecraft:player", "minecraft:item", "minecraft:xp_orb"] }).filter(e => !LIFELESS.test(e.typeId));
   const deeds = {
@@ -73,12 +78,14 @@ async function live(context, name, until) {
       await act("leave");
       await wait(120);
       ({ me, act } = await player({ name, at: near(context.at, 6) }));
+      again();
     },
   };
   const plan = ["wandern", "wandern", "kaempfen", "kaempfen", "kaempfen", "benutzen", "benutzen", "benutzen", "anfassen", "reisen", "reisen", "welt", "sterben", "abmelden"];
   while (Date.now() < until) {
     const deed = pick(plan);
     say(deed);
+    paws.rest();
     try {
       await deeds[deed]();
     } catch (error) {
@@ -90,7 +97,10 @@ async function live(context, name, until) {
       if (me.dimension.id === "minecraft:overworld") await act("respawn");
       else await act("leave");
       await wait(40);
-      if (!me.isValid) ({ me, act } = await player({ name, at: near(context.at, 6) }));
+      if (!me.isValid) {
+        ({ me, act } = await player({ name, at: near(context.at, 6) }));
+        again();
+      }
     } else {
       me.getComponent("minecraft:health").resetToMaxValue();
       if (Math.random() < 0.3) me.getComponent("minecraft:inventory").container.clearAll();
@@ -105,7 +115,8 @@ probe("Dauerlauf", async context => {
   const { ok, dimension, wait } = context, start = Date.now(), until = start + MINUTES * 60000;
   for (const rule of ["domobspawning true", "dodaylightcycle true", "doweathercycle true"]) dimension.runCommand(`gamerule ${rule}`);
   world.setTimeOfDay(9000);
-  console.warn(`[KAW] Fahrtenschreiber: ${record()} Eingriffe`);
+  // (horcht schon jemand mit – TESTS=langsam,dauerlauf –, bleibt der Fahrtenschreiber aus: Er kostet Zeit, und gemessen werden sollen die Hänger des Addons)
+  console.warn(`[KAW] Fahrtenschreiber: ${trail.say ? "aus" : `${record()} Eingriffe`}`);
   const watch = (async () => {
     let tick = system.currentTick, from = Date.now(), slow = 0, most = 0;
     while (Date.now() < until) {

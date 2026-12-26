@@ -95,6 +95,7 @@ export function landAt(realm, x, z, y) {
     return undefined;
   }
   if (piece.above !== undefined && y > realm.high) return realm.lands[piece.above];
+  if (y < realm.deep) return realm.lands[realm.depths];
   return realm.lands[piece.land[Math.round((x - piece.X) / STEP) * N + Math.round((z - piece.Z) / STEP)]];
 }
 

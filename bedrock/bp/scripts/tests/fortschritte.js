@@ -3,7 +3,8 @@ import { EquipmentSlot, ItemStack, world } from "@minecraft/server";
 import { answer, emit, on } from "../core/bus.js";
 import { PROGRESS } from "../data/progress.js";
 import { catalogue, description, find, title } from "../progress/catalogue.js";
-import { gaugeAll, grant, progress, survey } from "../progress/engine.js";
+import { gaugeAll, give, grant, progress, survey } from "../progress/engine.js";
+import { hero } from "../hero/state.js";
 import { almost, openProgress } from "../progress/menu.js";
 import { asked } from "../progress/meters.js";
 import { add, count, done, has, reset } from "../progress/store.js";
@@ -173,6 +174,21 @@ probe("Fortschritte", async ({ ok, equal, player, dimension, at, wait }) => {
   world.getDimension("overworld").runCommand("weather clear");
   reset(me);
 }, { seconds: 110 });
+
+// Der Lohn: Heldenerfahrung wie in Java – 25, 60 oder 150 in den älteren Reitern; nichts für die große Sammlung und für das, was ein Thema selbst verleiht
+probe("Fortschritte: Lohn", async ({ equal, player, wait }) => {
+  const { me } = await player({ name: "Lohn" }), { all } = catalogue();
+  await wait(40);
+  reset(me);
+  const worth = id => {
+    const before = hero(me).xp;
+    return give(me, find(id)) ? hero(me).xp - before : `${id}: nicht verliehen`;
+  };
+  const boss = frame => all.find(entry => entry.tab === "bosses" && entry.kind === "k" && entry.frame === frame).id;
+  equal([boss(""), boss("g"), boss("c"), "kingdoms/forge", "hunt/kill_bogged", "armoury/item_steel_axe"].map(worth), [25, 60, 150, 0, 0, 0], "Erfahrung für einen Fortschritt");
+  equal([worth(boss("")), hero(me).xp], [`${boss("")}: nicht verliehen`, 235], "keiner zweimal");
+  reset(me);
+});
 
 probe("Auf Stroh gebettet", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me, act } = await player(), time = world.getTimeOfDay();

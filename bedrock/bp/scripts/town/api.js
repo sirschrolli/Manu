@@ -21,7 +21,8 @@ export function spotIn(b, name) {
 import { answer } from "../core/bus.js";
 import { crown } from "./coronation.js";
 import { points } from "./reputation.js";
-import { beds, capacity, contains, ownTown, person, ruled, tier, town as townById, towns } from "./state.js";
+import { beds, capacity, contains, dimensionOf, ownTown, person, ruled, tier, town as townById, towns } from "./state.js";
+import { HAMLET } from "./types.js";
 answer("town", ({ player }) => {
   const town = ruled(player.id)[0];
   return town && { id: town.id, name: town.name, tier: tier(town) + 1, residents: town.people.length, beds: beds(town).length, capacity: capacity(town), buildings: town.buildings.length, crowned: town.crowned,
@@ -40,6 +41,11 @@ answer("owner", ({ entity }) => {
   if (entity.typeId !== "kingdomsatwar:citizen") return undefined;
   const town = townById(entity.getDynamicProperty("kaw:town"));
   return town && person(town, entity.getDynamicProperty("kaw:citizen")) ? town.owner : undefined;
+});
+// Gefeiert wird auch hier, rings um das Banner, sobald ein paar Leute da wohnen (events/festival.js). Ohne solche Siedlung: nichts, dann darf ein anderer antworten.
+answer("festival_places", ({ dimension, at, radius }) => {
+  const near = towns().filter(town => town.up && dimensionOf(town).id === dimension.id && tier(town) >= HAMLET && Math.hypot(town.banner[0] - at.x, town.banner[2] - at.z) < radius);
+  return near.length ? near.map(town => ({ x: town.banner[0], y: town.banner[1], z: town.banner[2], name: town.name })) : undefined;
 });
 answer("may_break", ({ player, block }) => {
   const foreign = towns().find(town => contains(town, player.dimension.id, block.location) && !ruled(player.id).includes(town));

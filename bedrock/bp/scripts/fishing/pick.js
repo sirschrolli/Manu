@@ -1,6 +1,6 @@
 // Was beißt: Gewichte, Legenden, Größe, Köder und Ruten – dieselben Zahlen wie in der Java-Mod (FishSpecies.pick, Bait, RodType, Fishing).
 import { clamp } from "../core/vec.js";
-import { ofBiome, species, wide } from "./kinds.js";
+import { ofBiome, species, waterIn, wide } from "./kinds.js";
 
 export const WEIGHTS = [100, 42, 13, 10, 0.9];
 const LEGEND = 0.01;
@@ -9,7 +9,7 @@ const COMMON_HOME = new Set(["fresh", "salt", "lava", "end", "void", "fae", "sha
 
 /** 0: lebt hier nicht, 1: Allerweltsfisch, 2: hier zu Hause. */
 export function home(fish, spot) {
-  if (fish.biome) return fish.biome === spot.biome && fish.media.includes(spot.medium) ? 2 : 0;
+  if (fish.biome) return fish.biome === waterIn(spot.biome) && fish.media.includes(spot.medium) ? 2 : 0;
   return fish.habitats.reduce((best, habitat) => (spot.habitats.includes(habitat) ? Math.max(best, COMMON_HOME.has(habitat) ? 1 : 2) : best), 0);
 }
 const lava = fish => (fish.biome ? fish.media.includes("L") : fish.habitats.some(h => h.startsWith("lava")));

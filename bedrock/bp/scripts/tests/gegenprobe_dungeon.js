@@ -21,9 +21,16 @@ import { probe } from "./lib/probe.js";
 probe("Gegenprobe Dungeon", async ({ ok, equal, player, wait }) => {
   const { me, act } = await player(), { me: mate } = await player(), home = { ...me.location }, over = me.dimension.id;
   const dungeon = create({ theme: DungeonTheme.CRYPT, seed: 477, banes: [DungeonBane.CAT_EYES], stage: 0 }), { dimension } = dungeon;
-  await travel(me, dungeon, { d: over, ...home, yaw: 0 });
+  // Unterwegs ist es dunkel: Was ihn dabei trifft, tut ihm nichts (danach schon wieder)
+  const life = me.getComponent("minecraft:health"), trip = travel(me, dungeon, { d: over, ...home, yaw: 0 }), whole = life.currentValue;
+  me.applyDamage(3);
+  equal(life.currentValue, whole, "im Schlund getroffen");
+  await trip;
   if (!ok(dungeon.contains(me), "nicht angekommen")) return forget(dungeon);
-  const here = entryOf(dungeon, 0), life = me.getComponent("minecraft:health"), worn = me.getComponent("minecraft:equippable"), own = new Set();
+  me.applyDamage(3);
+  ok(life.currentValue < whole, "im Dungeon trifft es ihn wieder");
+  life.resetToMaxValue();
+  const here = entryOf(dungeon, 0), worn = me.getComponent("minecraft:equippable"), own = new Set();
   const sweeper = system.runInterval(() => dimension.getEntities({ tags: [TAG.mob] }).forEach(mob => own.has(mob.id) || mob.hasTag("kaw_schatten") || mob.remove()), 5);
   const curse = async (who, ...names) => {
     dungeon.own = names.map(name => DungeonBane[name]);

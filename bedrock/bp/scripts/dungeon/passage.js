@@ -10,7 +10,7 @@ import { epitaph } from "../core/epitaph.js";
 import { particle, sound } from "../core/fx.js";
 import { stat } from "../core/stats.js";
 import { actionbar, t, title } from "../core/text.js";
-import { every, guard, later, report, soon, wait } from "../core/time.js";
+import { every, guard, later, report, soon, stop, wait } from "../core/time.js";
 import { DungeonBane } from "./generated/bane.js";
 import { NotNow } from "../world/load.js";
 import { lost, own, purge } from "./belongings.js";
@@ -58,7 +58,8 @@ export function refuse(player, message) {
   sound(player.dimension, "SHIELD_BLOCK", player.location, { volume: 0.6, pitch: 0.6 });
 }
 
-const dark = (player, hold) => player.camera.fade({ fadeColor: { red: 0, green: 0, blue: 0 }, fadeTime: { fadeInTime: 0.5, holdTime: hold, fadeOutTime: 1 } });
+/** In `into` Sekunden dunkel, `hold` Sekunden lang, dann wieder hell. Wer schon im Dunkeln steht, bekommt `into` 0: Sonst blitzt beim Erneuern auf, was er gerade verlässt. */
+const dark = (player, hold, into = 0.5) => player.camera.fade({ fadeColor: { red: 0, green: 0, blue: 0 }, fadeTime: { fadeInTime: into, holdTime: hold, fadeOutTime: 1 } });
 
 /** Der Schlund an dieser Stelle: { d, x, y, z, axis, theme } – oder undefined. */
 export function gateAt(player) {
@@ -93,10 +94,17 @@ export async function enter(player, gate) {
 export async function travel(player, dungeon, back) {
   if (travelling.has(player.id)) return;
   travelling.add(player.id);
+  // Es bleibt dunkel, bis er dort steht: Auf einem langsamen Realm ist der erste Raum nicht in vier Sekunden fertig
+  dark(player, 10);
+  let veil = every(40, () => player.isValid && dark(player, 10, 0), "Dunkel im Schlund");
+  const lift = hold => {
+    if (veil === undefined) return;
+    stop(veil);
+    veil = undefined;
+    if (player.isValid) dark(player, hold, 0);
+  };
   try {
     sound(player.dimension, "PORTAL_TRIGGER", player.location, { volume: 0.6, pitch: 0.6 });
-    dark(player, 4);
-    if (!player.isValid) return;
     await prepare(dungeon, 0, async () => {
       if (!player.isValid || !alive(player)) return;
       dungeon.remember(player, back);
@@ -106,20 +114,22 @@ export async function travel(player, dungeon, back) {
       for (let i = 0; i < 100 && player.isValid && !dungeon.contains(player); i += 2) await wait(2);
       await wait(10);
       if (!player.isValid || !dungeon.contains(player)) return;
-      dark(player, 0.2);
+      lift(0.2);
       arrive(player, dungeon);
     });
   } catch (error) {
     // Zu viel ist gerade geladen: Er bleibt, wo er ist, und versucht es gleich noch einmal
     if (!(error instanceof NotNow)) report("Durch den Schlund", error);
-    if (player.isValid && !dungeon.contains(player)) {
-      dark(player, 0);
-      refuse(player, t("kaw.dungeon.crowded"));
-    }
+    if (player.isValid && !dungeon.contains(player)) refuse(player, t("kaw.dungeon.crowded"));
   } finally {
+    lift(0);
     travelling.delete(player.id);
   }
 }
+// (wer im Dunkeln auf den Dungeon wartet, sieht nicht, was nach ihm schlägt)
+onDamage("Im Schlund", 290, hit => {
+  if (travelling.has(hit.target.id)) hit.cancel = true;
+});
 function arrive(player, dungeon) {
   const at = player.location, plan = planOf(dungeon.seed);
   sound(dungeon.dimension, "AMBIENT_CAVE", at, { volume: 1.2, pitch: 0.7 });

@@ -10,6 +10,13 @@ const rows = typeof ROWS === "string" ? ROWS.split("\n") : [];
 /** Zahl aller Arten. */
 export const COUNT = rows.length;
 
+/** Vier Landschaften entstehen nirgends mehr, weil eine eigene ganz an ihre Stelle tritt (tools/kaw/worldbiomes.py) – ihre Fische leben jetzt dort. */
+const MOVED = { "minecraft:frozen_peaks": "kingdomsatwar:frost_peaks", "minecraft:stony_shore": "kingdomsatwar:storm_coast", "minecraft:savanna_plateau": "kingdomsatwar:rock_gorges",
+  "minecraft:windswept_savanna": "kingdomsatwar:rock_gorges" };
+/** In welchem Gewässer die Fische dieser Landschaft stehen (in Land aus früheren Fassungen gibt es die vier noch). */
+export const waterIn = biome => MOVED[biome] ?? biome;
+const place = number => (MOVED[BIOMES[number]] ? BIOMES.indexOf(MOVED[BIOMES[number]]) : Number(number));
+
 /** Art -> Zeile; Biom (Nummer) -> Zeilen; Zeilen der Arten, die nach Lebensraum gehen; Gegenstand -> erste Zeile; je Kapitel: Biom („h“: überall) -> Zeilen */
 const byId = new Map(), byBiome = new Map(), byHabitat = [], byItem = new Map(), perChapter = CHAPTERS.map(() => new Map());
 let next = 0;
@@ -21,13 +28,13 @@ function* build() {
       byId.set(cells[0], next);
       if (cells[6][0] === "h") byHabitat.push(next);
       else {
-        const biome = Number(cells[6]);
+        const biome = place(cells[6]);
         if (!byBiome.has(biome)) byBiome.set(biome, []);
         byBiome.get(biome).push(next);
       }
       const item = Number(cells[13]);
       if (!byItem.has(item)) byItem.set(item, next);
-      const waters = perChapter[Number(cells[8])], water = cells[6][0] === "h" ? "h" : cells[6];
+      const waters = perChapter[Number(cells[8])], water = cells[6][0] === "h" ? "h" : place(cells[6]);
       if (!waters.has(water)) waters.set(water, []);
       waters.get(water).push(next);
     }
@@ -46,7 +53,7 @@ export function species(number) {
   const wide = c[6][0] === "h";
   return {
     number, id: c[0], rarity: Number(c[1]), low: Number(c[2]), high: Number(c[3]), difficulty: Number(c[4]) / 100, behavior: BEHAVIORS[c[5]],
-    biome: wide ? undefined : BIOMES[c[6]], habitats: wide ? c[6].slice(1).split("+").map(i => HABITATS[i]) : [], media: c[7],
+    biome: wide ? undefined : BIOMES[place(c[6])], habitats: wide ? c[6].slice(1).split("+").map(i => HABITATS[i]) : [], media: c[7],
     chapter: CHAPTERS[c[8]], time: TIMES[c[9]], weather: WEATHERS[c[10]], special: SPECIALS[c[11]],
     effects: c[12] ? c[12].split(" ").map(e => e.split(":").map(Number)).map(([kind, seconds, level = 0]) => [EFFECTS[kind], seconds * 20, level]) : [],
     item: ITEMS[c[13]],
@@ -64,7 +71,7 @@ export const rarityOf = number => Number(rows[number].split(",", 2)[1]);
 /** Die Gewässer eines Kapitels im Fischbuch: [[Biom (Kennung) oder undefined für „überall“, Nummern der Arten], …] */
 export const watersOf = name => (ready(), [...perChapter[CHAPTERS.indexOf(name)]].map(([water, numbers]) => [water === "h" ? undefined : BIOMES[water], numbers]));
 /** Alle Arten dieses Bioms (Kennung mit Namensraum), dazu die, die nach Lebensraum gehen. */
-export const ofBiome = biome => (ready(), byBiome.get(BIOMES.indexOf(biome)) ?? []);
+export const ofBiome = biome => (ready(), byBiome.get(BIOMES.indexOf(waterIn(biome))) ?? []);
 export const wide = () => (ready(), byHabitat);
 
 const VANILLA = { "minecraft:cod": "cod", "minecraft:salmon": "salmon", "minecraft:tropical_fish": "tropical_fish", "minecraft:pufferfish": "pufferfish" };

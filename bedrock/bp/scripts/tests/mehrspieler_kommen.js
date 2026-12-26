@@ -45,6 +45,7 @@ probe("Mehrspieler: fort und zurück", async ({ ok, equal, player, dimension, at
   bag(bert).setItem(0, new ItemStack("minecraft:diamond", 3));
   bag(bert).setItem(8, new ItemStack("kingdomsatwar:bronze_coin", 40));
   bert.getComponent("minecraft:equippable").setEquipment("Chest", new ItemStack("minecraft:iron_chestplate"));
+  await wait(60);                                   // (was er eben bekam, bringt ihm Fortschritte und die Erfahrung dafür)
   hero(bert).xp = 777;
   save(bert);
   const had = content(bert), old = bert.id;

@@ -35,7 +35,7 @@ export function monkey(player, seen = new Map(), { deep = 14, never = /$^/ } = {
       console.warn(`[KAW] AFFE sagt ${answer ? "ja" : "nein"} zu „${name}“ (${plain(yes)})`);
       return answer;
     }
-    const keys = buttons.map(b => `${name}|${plain(b.text)}`), rank = keys.map(k => (never.test(k) ? 1e9 : (seen.get(k) ?? 0) + Math.random() * 0.9));
+    const keys = buttons.map(b => `${name}|${plain(b.text)}`), rank = keys.map((k, i) => (!buttons[i].run || never.test(k) ? 1e9 : (seen.get(k) ?? 0) + Math.random() * 0.9));   // leere Fächer drückt auch ein Spieler vergeblich
     const best = rank.indexOf(Math.min(...rank));
     if (best < 0 || rank[best] >= 1e9) return undefined;
     seen.set(keys[best], (seen.get(keys[best]) ?? 0) + 1);

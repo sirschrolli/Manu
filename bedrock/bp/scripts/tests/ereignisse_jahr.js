@@ -10,8 +10,10 @@ import { grow } from "../events/crops.js";
 import { tend } from "../events/fields.js";
 import { checkSeason, settle, thaw } from "../events/seasons.js";
 import { raining, realWeather, setSnowfall, snowfall } from "../events/weather.js";
+import { spawnCitizen } from "../town/api.js";
 import { jump, listen, rewind, tap } from "./lib/ereignisse.js";
 import { answers, probe } from "./lib/probe.js";
+import { endTown, newTown } from "./lib/siedlung.js";
 
 probe("Jahreszeiten", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player();
@@ -128,3 +130,21 @@ probe("Dorffest", async ({ ok, equal, player, dimension, at, wait }) => {
   equal([running("festival") ?? null, here("pole").length, here("garland").length, heard.at(-1)], [null, 0, 0, "festival:end"], "vorbei");
   await rewind(before, wait);
 }, { seconds: 30 });
+
+// Auch die eigene Siedlung feiert, sobald ein paar Leute dort wohnen (ein leeres Lager nicht)
+probe("Dorffest in der eigenen Siedlung", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player({ at: { x: at.x + 2.5, y: at.y, z: at.z + 0.5 } });
+  const before = world.getAbsoluteTime(), heard = listen("festival", "feat"), town = newTown(me, dimension, { x: at.x, y: at.y, z: at.z }, "Probestadt");
+  const asked = () => ask("festival_places", { dimension, at: me.location, radius: 80 }, []).filter(place => place.name === "Probestadt").length;
+  equal(asked(), 0, "ein leeres Lager feiert nicht");
+  for (const job of ["farmer", "farmer", "miner", "lumberjack"]) spawnCitizen(town, job);
+  equal([town.people.length, asked()], [4, 1], "vier Leute wohnen hier");
+  await jump(35, 2000, wait);
+  for (let i = 0; i < 30 && !heard.includes("adventure/village_festival"); i++) await wait(10);
+  const poles = dimension.getEntities({ type: "kingdomsatwar:festival_pole", location: at, maxDistance: 12 });
+  ok(poles.length >= 6 && heard.includes("adventure/village_festival"), `Fest am Banner: ${poles.length} Masten, ${heard}`);
+  await jump(35, 17510, wait);
+  equal(dimension.getEntities({ type: "kingdomsatwar:festival_pole" }).length, 0, "danach ist alles weggeräumt");
+  endTown(town);
+  await rewind(before, wait);
+}, { seconds: 45 });

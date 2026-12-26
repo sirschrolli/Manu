@@ -1,5 +1,7 @@
 // Der Angelplatz: Welt, Biom, Lebensräume und worin der Schwimmer treibt (W Wasser, L Lava, V Leere). Regeln: Java fishing/Habitat, FishSpecies.
 import { badlands, beach, biomeOf, blossom, caveBiome, cold, darkWood, deepOcean, jungle, mountain, ocean, realmOf, savanna, shortBiome, swamp, warmSea } from "../craft/biomes.js";
+import { lairAt } from "../ambience/land.js";
+import { waterIn } from "./kinds.js";
 
 const SEA_LEVEL = 63;
 const LAVA = { crimson_forest: "lava_crimson", warped_forest: "lava_warped", soul_sand_valley: "lava_soul", basalt_deltas: "lava_basalt" };
@@ -35,10 +37,12 @@ const open = (dimension, at) => {
     return true;
   }
 };
-/** Der Platz des Schwimmers: { realm, biome, medium, habitats, sky, dark }. */
+/** Das Gewässer an einer Stelle, wie es im Fischbuch steht: Um ein Drachennest ist es dessen eigenes Land (das Biom dort weiß nichts davon). */
+export const waterAt = (dimension, at) => (realmOf(dimension) === "overworld" && lairAt(dimension, at)) || waterIn(biomeOf(dimension, at));
+/** Der Platz des Schwimmers: { realm, biome (das Gewässer), medium, habitats, sky, dark }. */
 export function spotOf(dimension, at, medium, deep = false) {
   const realm = realmOf(dimension), biome = biomeOf(dimension, at), sky = realm === "nether" ? false : open(dimension, at);
-  return { realm, biome, medium, deep, sky, habitats: habitatsOf({ realm, biome, medium, y: at.y, sky }) };
+  return { realm, biome: waterAt(dimension, at), medium, deep, sky, habitats: habitatsOf({ realm, biome, medium, y: at.y, sky }) };
 }
 
 /** Schwimmt er auf offenem Wasser (fünf mal fünf, darüber nichts)? Nur dort treiben Truhen. */

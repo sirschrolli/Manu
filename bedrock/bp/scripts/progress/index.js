@@ -7,7 +7,7 @@
 //   answer("worn", ({ player }) => [Kennungen])               angelegter Schmuck
 //   answer("owner", ({ entity }) => Kennung des Spielers)     wem ein Tier oder Soldat gehört
 // Welche Kennungen es gibt, steht in der Java-Mod (`Achievements.grant`) und in data/progress.js (Ziel „f“ und „#…“).
-// Erreichtes erfährt man mit `on("achievement", ({ player, id, frame }) => …)`.
+// Erreichtes erfährt man mit `on("achievement", ({ player, id, frame, xp }) => …)` (die Heldenerfahrung dafür gibt hero/level.js).
 import "./feats.js";
 import "./menu.js";
 import "./watch.js";

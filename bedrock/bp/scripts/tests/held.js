@@ -9,6 +9,8 @@ import { award, oreXp, setXp } from "../hero/level.js";
 import { killXp } from "../hero/foes.js";
 import { hudLine } from "../hero/hud.js";
 import { hero, levelFor, levelOf, total } from "../hero/state.js";
+import { waiting } from "../progress/catalogue.js";
+import { give } from "../progress/engine.js";
 import { dummy, enchanted, hold, life, slay } from "./lib/hero.js";
 import { probe } from "./lib/probe.js";
 
@@ -31,6 +33,8 @@ probe("Held: Stufe", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(ups, [[0, 1]], "Meldung des Aufstiegs");
   equal(me.nameTag, `§6[§e1§6]§r ${me.name}`, "Name mit Stufe");
   equal(ask("hero_level", { player: me }, -1), 1, "Frage nach der Stufe");
+  // (der erste Höhlentroll bringt auch einen Fortschritt, und der zählt extra: Den hat er hier schon)
+  for (const entry of waiting("k", "kingdomsatwar:cave_troll")) give(me, entry);
   // Siege
   const spot = { x: at.x + 3.5, y: at.y, z: at.z + 3.5 };
   for (const id of ["minecraft:zombie", "minecraft:wither_skeleton", "kingdomsatwar:cave_troll"]) {

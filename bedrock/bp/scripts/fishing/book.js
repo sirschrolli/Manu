@@ -7,10 +7,10 @@ import { menuEntry } from "../core/hub.js";
 import { iconOf } from "../core/icons.js";
 import { list } from "../core/menu.js";
 import { join, lines, t } from "../core/text.js";
-import { biomeOf } from "../craft/biomes.js";
 import { commas, effectText } from "../craft/names.js";
 import { whenNext } from "./contest.js";
 import { logOf, sumsOf } from "./log.js";
+import { waterAt } from "./places.js";
 import { fishName, rarityColor } from "./stack.js";
 
 const notes = typeof NOTES === "string" ? NOTES.split("\n") : [];
@@ -52,7 +52,7 @@ const back = run => ({ text: t("kaw.menu.back"), run });
 
 /** Das Gewässer der Gegend, in der er steht, kommt gleich nach „Überall“. */
 function nearFirst(player, all) {
-  const here = biomeOf(player.dimension, player.location), rank = water => (water.key === "wide" ? 0 : water.key === here ? 1 : 2);
+  const here = waterAt(player.dimension, player.location), rank = water => (water.key === "wide" ? 0 : water.key === here ? 1 : 2);
   return [...all].sort((a, b) => rank(a) - rank(b));
 }
 

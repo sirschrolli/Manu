@@ -1,18 +1,20 @@
 // Questreihen (wie `QuestChains` in Java): lange Aufträge in Kapiteln – die verschwundene Karawane, die Unruhe der Toten, der Ruf der Meister.
 // Jeder verfolgt eine Reihe zugleich. Ein Kapitel erfüllt sich draußen (eine Spur, eine Bande, eine Jagd, ein Gegner) oder am Herold.
-import { Difficulty, ItemStack, world } from "@minecraft/server";
+import { Difficulty, ItemStack, system, world } from "@minecraft/server";
 import { answer, emit, on } from "../core/bus.js";
 import { price } from "../core/coins.js";
 import { everyone } from "../core/everyone.js";
 import { playerBook } from "../core/store.js";
 import { actionbar, t, tell } from "../core/text.js";
-import { every, guard } from "../core/time.js";
+import { every, guard, report } from "../core/time.js";
 import { dist, flat, pick, randInt } from "../core/vec.js";
 import { STORY } from "../data/story.js";
+import { eagerly } from "../world/climate.js";
+import { PEOPLED, placeAt, placeById } from "../world/places.js";
+import { nearest } from "../world/plan.js";
 import { buildCamp, buildWagon, chief, wet } from "./ambush.js";
 import { bearing, roundish } from "./chapters.js";
 import { creatureName, thingName } from "./names.js";
-import { locate } from "./places.js";
 import { have, hand_over, heroLevel, hunters, LEVELS, matches, reward } from "./quests.js";
 import { own } from "./state.js";
 
@@ -23,10 +25,12 @@ const FOUND = 10, APPROACH = 80, SLAY_REACH = 48;
 const FIRST = ["Ulf", "Jorg", "Hagen", "Bertram", "Konrad", "Lutz", "Wido", "Arno", "Gero", "Kunz", "Heinz", "Ebbo", "Rutger", "Volker", "Gunther", "Ortwin", "Diether", "Wolfram", "Siegbert", "Hartmut"];
 const EPITHETS = 14;
 
-// target: { x, z, y?, built } im Kapitel „Spur“ und „Bande“, das Bauwerk des Gegners bei „Gegner“; gang: { first, epithet, captain (Wesen) }
+// target: { x, z, y?, built } im Kapitel „Spur“ und „Bande“, bei „Gegner“ sein Bauwerk { x, z, id } (null, solange noch gesucht wird); gang: { first, epithet, captain (Wesen) }
 const book = playerBook("kaw:chains", () => ({ v: 1, active: "", chapter: 0, progress: 0, target: null, gang: null, done: [] }));
 export const log = player => book.of(player);
 const save = player => book.touch(player);
+/** Sofort, wo es Lohn gibt oder etwas abgegeben wird (core/store.js): Nach einem Absturz ist beides geschehen oder keins. */
+const saveNow = player => book.now(player);
 
 export const chainOf = player => CHAINS.find(chain => chain.id === log(player).active);
 export const stepOf = player => chainOf(player)?.steps[log(player).chapter];
@@ -119,12 +123,54 @@ function begin(player, chain, from) {
   else if (step.kind === "gang") {
     mine.target = around(from, GANG);
     mine.gang = { first: pick(FIRST), epithet: randInt(0, EPITHETS - 1) };
-  } else if (step.kind === "slay") {
-    const lair = locate(step.lair, from, OVERWORLD);
-    mine.target = lair ? { x: Math.floor(lair.x), z: Math.floor(lair.z) } : null;
   }
-  save(player);
+  saveNow(player);
+  // Das Bauwerk des Gegners zu suchen dauert einen Augenblick; erzählt wird, wenn der Herold weiß, wohin
+  if (step.kind === "slay") return void seek(player, chain, step, from).finally(() => player.isValid && stepOf(player) === step && narrate(player, chain, step));
   narrate(player, chain, step);
+}
+
+/** Spieler -> ab welchem Tick wieder gesucht wird */
+const searches = new Map();
+const SEARCH_AGAIN = 1200;
+/** Sucht das nächste Bauwerk, in dem der Gegner noch haust: Wo er schon einmal fiel, ist niemand mehr. Wahr, wenn es gefunden ist. */
+async function seek(player, chain, step, from) {
+  if (searches.get(player.id) > system.currentTick) return false;
+  searches.set(player.id, system.currentTick + SEARCH_AGAIN);
+  const place = await eagerly(nearest(step.lair, world.getDimension(OVERWORLD), { x: from.x, y: 64, z: from.z }, { skip: other => other.data.slain })).catch(error => report("Questreihen", error));
+  if (!place || !player.isValid || chainOf(player) !== chain || stepOf(player) !== step) return false;
+  searches.delete(player.id);
+  log(player).target = { x: Math.floor(place.x), z: Math.floor(place.z), id: place.id };
+  save(player);
+  return true;
+}
+/** Im Kapitel „Gegner“: Ist sein Bauwerk noch nicht gefunden oder haust dort keiner mehr, geht die Suche weiter – auch nach einem Neustart mittendrin. */
+async function hound(player, chain, step) {
+  const { target } = log(player), place = target?.id && placeById(target.id);
+  if (place && !place.data.slain) {
+    const { x, y, z } = place;
+    // Beim Bauen rückt ein Bauwerk manchmal noch ein Stück: Der Wegweiser geht mit
+    if (Math.floor(x) !== target.x || Math.floor(z) !== target.z) {
+      Object.assign(target, { x: Math.floor(x), z: Math.floor(z) });
+      save(player);
+    }
+    // Er steht davor, und niemand ist da (der Gegner fiel schon, bevor es jemand aufschrieb): Dann eben woanders
+    const alone = place.entry.s === PEOPLED && flat(player.location, place) < 24 && player.dimension.isChunkLoaded({ x, y, z }) && world.getDifficulty() !== Difficulty.Peaceful
+      && !player.dimension.getEntities({ type: step.foe, location: { x, y, z }, maxDistance: 72 }).length;
+    if (!alone) return void patience.delete(player.id);
+    if (waited(player) < 10) return;
+    patience.delete(player.id);
+    empty(place);
+  }
+  const { location } = player;
+  if (!(await seek(player, chain, step, target ?? location))) return;
+  const where = whereOf(player);
+  if (place) tell(player, "§7", t("kaw.quest.lair.empty"));
+  tell(player, "§e", t("quest.kingdomsatwar.chain.goal_line", goalOf(player, chain, step)), ...(where ? [" ", t("quest.kingdomsatwar.chain.where", where)] : []));
+}
+function empty(place) {
+  place.data.slain = true;
+  place.save();
 }
 
 /** Erzählt ein Kapitel im Chat: Reihe und Kapitel, die Geschichte, das Ziel (und wohin). */
@@ -159,7 +205,7 @@ function finish(player, chain) {
   const bonus = chain.bonus && STORY.jewels?.length ? pick(STORY.jewels) : undefined;
   reward(player, { ...chain, bonus });
   Object.assign(mine, { active: "", chapter: 0, progress: 0, target: null, gang: null, done: [...mine.done, chain.id] });
-  save(player);
+  saveNow(player);
   player.playSound("random.levelup", { volume: 0.8, pitch: 0.8 });
   tell(player, "§6§l", t("quest.kingdomsatwar.chain.finished", chainName(chain), price(chain.coins), chain.xp, chain.reputation));
   if (bonus) tell(player, "§d", t("quest.kingdomsatwar.chain.bonus", t(`item.${bonus}`)));
@@ -194,7 +240,9 @@ function raise(player, step, { x, z }) {
 /** Kommt er näher, entsteht der Ort; steht er davor, ist die Spur gefunden. */
 export function check(player) {
   const chain = chainOf(player), step = stepOf(player), mine = log(player);
-  if (!step || !mine.target || player.dimension.id !== OVERWORLD || (step.kind !== "site" && step.kind !== "gang")) return;
+  if (!step || player.dimension.id !== OVERWORLD) return;
+  if (step.kind === "slay") return void hound(player, chain, step);
+  if (!mine.target || (step.kind !== "site" && step.kind !== "gang")) return;
   const { target } = mine;
   const far = flat(player.location, target);
   if (!target.built) {
@@ -222,7 +270,7 @@ export function check(player) {
     save(player);
   }
 }
-world.afterEvents.playerLeave.subscribe(({ playerId }) => patience.delete(playerId));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => (patience.delete(playerId), searches.delete(playerId)));
 
 /** Der Hauptmann fällt – durch wen auch immer: Bei ihm liegt das Diebesgut, und das Kapitel ist geschafft. */
 function captainFell(captain) {
@@ -246,8 +294,13 @@ function huntFor(player, victim) {
 }
 
 on("enemy_killed", ({ player, entity, boss }) => (boss ? [player] : hunters(player, entity)).forEach(hunter => huntFor(hunter, entity)));
-/** Der Gegner eines Kapitels ist gefallen: Wer ihn sucht und in der Nähe war, hat es geschafft. */
+/** Gegner -> sein Bauwerk */
+const LAIRS = new Map(CHAINS.flatMap(chain => chain.steps).filter(step => step.kind === "slay").map(step => [step.foe, step.lair]));
+/** Der Gegner eines Kapitels ist gefallen: Wer ihn sucht und in der Nähe war, hat es geschafft – und in sein Bauwerk schickt der Herold niemanden mehr. */
 function slain(id, dimension, at) {
+  if (!LAIRS.has(id)) return;
+  const place = placeAt(dimension, at, 24);
+  if (place?.kind === LAIRS.get(id)) empty(place);
   for (const player of everyone()) {
     const step = player.isValid && stepOf(player);
     if (step?.kind === "slay" && step.foe === id && player.dimension.id === dimension.id && dist(player.location, at) <= SLAY_REACH) complete(player, chainOf(player), step);
@@ -256,7 +309,7 @@ function slain(id, dimension, at) {
 world.afterEvents.entityDie.subscribe(guard("Questreihen", ({ deadEntity: victim }) => {
   if (!victim.isValid || victim.typeId === "minecraft:player") return;
   if (victim.typeId === "kingdomsatwar:bandit_captain") captainFell(victim);
-  if (CHAINS.some(chain => chain.steps.some(step => step.foe === victim.typeId))) slain(victim.typeId, victim.dimension, victim.location);
+  slain(victim.typeId, victim.dimension, victim.location);
 }));
 // Bosse sterben nicht wie andere Wesen, sie spielen ihren Tod aus und verschwinden: Ihren Fall meldet das Grundgerüst der Bosse
 on("boss_defeated", ({ id, dimension, at }) => dimension && at && slain(id, dimension, at));

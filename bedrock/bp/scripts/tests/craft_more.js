@@ -148,5 +148,12 @@ probe("Handwerk: nebenbei", async ({ ok, equal, player, dimension, at, wait }) =
   const [wanderer] = all("kingdomsatwar:wanderer");
   ok(wanderer && Math.hypot(wanderer.location.x - me.location.x, wanderer.location.z - me.location.z) > 12, "ein Wanderer hat sein Lager aufgeschlagen");
   if (wanderer) packUp(wanderer);
+  // Einer ohne Lager (aus dem Ei): Auch er erzählt, und danach steht er einfach da (sein Merkzettel kennt keinen Platz am Feuer)
+  const lone = dimension.spawnEntity("kingdomsatwar:wanderer", { x: me.location.x + 1.5, y: me.location.y, z: me.location.z });
+  await wait(5);
+  await act("interactEntity", lone.id);
+  await wait(50);
+  ok(JSON.parse(lone.getDynamicProperty("kaw:camp") ?? "{}").told?.includes(me.id), `ein Wanderer ohne Lager erzählt: ${lone.getDynamicProperty("kaw:camp")}`);
+  lone.remove();
   world.setTimeOfDay(1000);
 }, { seconds: 80 });

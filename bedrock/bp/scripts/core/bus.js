@@ -52,7 +52,7 @@
 //   seal_broken        center                                         Geschichte (das Schattentor steht offen)
 //   feat               player, id, amount, step                       wer immer es geschehen lässt: Strichliste und Fortschritte – die Kennungen
 //                      aus Java (`Achievements.grant(player, "kingdoms/forge")`), `step` für einen einzelnen Teil (ein Sternbild von allen)
-//   achievement        player, id, frame                              Fortschritte (erreicht)
+//   achievement        player, id, frame, xp                          Fortschritte (erreicht; frame: „task“, „goal“, „challenge“; xp: false, wenn er keine Heldenerfahrung bringt)
 //   hero_xp            player, amount, reason                         wer Heldenerfahrung vergibt; der Held schreibt sie gut
 //   plant_fed          dimension, location                            wer eine Pflanze mit Absicht wachsen lässt (Dünger, Zauber, Bauer): Das zählt ganz (events/fields.js)
 //   hud_line           player, source, content, order                 wer eine Zeile über der Schnellleiste braucht (ohne content: weg)

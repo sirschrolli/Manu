@@ -61,6 +61,7 @@ kaw.quest.way=Way to the nearest village
 kaw.quest.where=The guild heralds in the villages have new quests. That is also where you hand in what is done.
 kaw.quest.point=Show me the way there
 kaw.quest.star=The golden star on the bar below shows you the way.
+kaw.quest.lair.empty=No one dwells here any more – but the herald knows of another place.
 kaw.quest.none=You have no quest right now. Visit a guild herald in a village.
 kaw.quest.none.here=No quests yet – pick one above.
 kaw.quest.ready=Done! Take it to a guild herald.

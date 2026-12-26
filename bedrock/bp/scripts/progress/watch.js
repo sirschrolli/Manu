@@ -67,8 +67,9 @@ export function endLand(tops, y) {
   }
   return END_LANDS[y > 62 ? 0 : y > 55 ? 1 : y > 45 ? 2 : 3];
 }
-function inTheEnd(player) {
-  const { dimension, location: { x, y, z } } = player, tops = [];
+/** Die Gegend an einer Stelle der äußeren Inseln (sie muss geladen sein). */
+export function landInTheEnd(dimension, { x, y, z }) {
+  const tops = [];
   if (Math.hypot(x, z) < 900) return undefined;
   for (let dx = -14; dx <= 14; dx += 7) {
     for (let dz = -14; dz <= 14; dz += 7) {
@@ -89,7 +90,7 @@ export function place(player) {
   const biome = ask("biome", { player }, undefined);
   if (biome) inLand(player, biome);
   try {
-    const end = dimension.id === "minecraft:the_end" && inTheEnd(player);
+    const end = dimension.id === "minecraft:the_end" && landInTheEnd(dimension, player.location);
     if (end) inLand(player, end);
   } catch {
     // noch nicht geladen

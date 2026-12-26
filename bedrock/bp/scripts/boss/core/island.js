@@ -4,7 +4,8 @@ import { BlockPermutation, StructureSaveMode, world } from "@minecraft/server";
 import { report } from "../../core/time.js";
 import { work } from "./area.js";
 
-const TILE = 48;
+/** Kantenlänge der Stücke: Eins von 48 × 48 hielt beim Setzen das Spiel hundert Millisekunden an (Dauertest, 26.12.), eins von 16 × 16 elf. */
+const TILE = 16;
 /** Was nicht mitkommt: Portale, Spawner, Befehlsblöcke … */
 const NEVER = /^minecraft:(.*portal.*|end_gateway|mob_spawner|trial_spawner|vault|.*command_block|structure_block|jigsaw)$|_core$|_gate$/;
 

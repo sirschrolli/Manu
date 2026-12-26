@@ -1,5 +1,5 @@
 // Angeln: Artenliste, Gewichte, Drill – und einmal ganz: auswerfen, warten, Biss, drillen, Fang im Beutel, Buch, essen, Wettbewerb. Dazu Lava und Leere.
-import { ItemStack, world } from "@minecraft/server";
+import { BiomeTypes, ItemStack, world } from "@minecraft/server";
 import { ask, on } from "../core/bus.js";
 import { answers, probe } from "./lib/probe.js";
 import { bot } from "./lib/bot.js";
@@ -15,11 +15,15 @@ import { loot } from "../fishing/catch.js";
 import { contests, enter, finish, force, holdNow, ranking, trophy, whenNext } from "../fishing/contest.js";
 import { eatFish } from "../fishing/eat.js";
 import { manners } from "../fishing/fight.js";
-import { COUNT, find, fits, species, speciesOf, waterOf } from "../fishing/kinds.js";
+import { CHAPTERS, COUNT, find, fits, species, speciesOf, waterOf } from "../fishing/kinds.js";
 import { logOf } from "../fishing/log.js";
 import { candidates, haste, pickFish, rodPower, rollSize, weight, zoneBonus } from "../fishing/pick.js";
-import { habitatsOf } from "../fishing/places.js";
+import { habitatsOf, spotOf, waterAt } from "../fishing/places.js";
+import { LAIRS } from "../ambience/land.js";
+import { CELL, enter as register, PEOPLED, strike } from "../world/places.js";
 import { fishStack } from "../fishing/stack.js";
+import { JAVA_BIOMES } from "../data/craft_biomes.js";
+import { REALMS } from "../worlds/realms.js";
 
 probe("angeln", async ({ ok, equal, player, dimension, at, wait }) => {
   // Rechnen
@@ -36,6 +40,21 @@ probe("angeln", async ({ ok, equal, player, dimension, at, wait }) => {
   equal([rodPower("kingdomsatwar:kraken_fishing_rod", { medium: "W", sea: true }), rodPower("minecraft:fishing_rod", {}).luck, Math.round(haste(0.25, 0.5) * 1000), zoneBonus(9, 3, 0.3, 1)], [{ haste: 0.5, zone: 0.3, luck: 3 }, 0, 625, 0.6], "Ruten");
   equal(speciesOf(fishStack("pike")).id, "pike", "Art steht am Fisch");
   ok(note(species(0).number).length && waters("rivers").length > 10, "Fischbuch");
+  // Jedes Gewässer im Buch gibt es auch: in der Oberwelt eine Landschaft des Erzeugers oder das Land um ein Drachennest, in den eigenen Welten eine ihrer Gegenden
+  const elsewhere = /^(nether_wastes|crimson_forest|warped_forest|soul_sand_valley|basalt_deltas|the_end|end_\w+|small_end_islands)$/, regions = new Set([...REALMS.flatMap(realm => realm.lands), ...Object.values(LAIRS)]);
+  const names = name => [name, ...Object.keys(JAVA_BIOMES).filter(id => JAVA_BIOMES[id] === name)];
+  equal(CHAPTERS.flatMap(waters).map(water => water.key).filter(key => {
+    const [space, name] = key.split(":");
+    if (key === "wide" || space === "minecraft" && elsewhere.test(name)) return false;
+    return space === "minecraft" ? !names(name).some(id => BiomeTypes.get(`kingdomsatwar:mc_${id}`)) : !regions.has(name) && !BiomeTypes.get(key);
+  }), [], "Gewässer, die es nirgends gibt");
+  const bites = (fish, biome) => candidates({ realm: "overworld", biome, medium: "W", habitats: ["fresh"] }).some(({ id }) => id === fish);
+  equal([bites("highice_stickleback", "kingdomsatwar:frost_peaks"), bites("rockshore_manta", "kingdomsatwar:storm_coast"), bites("farsight_climbing_perch", "kingdomsatwar:rock_gorges"),
+    bites("fallbrook_goldfish", "minecraft:windswept_savanna"), bites("fallbrook_goldfish", "minecraft:river")], [true, true, true, true, false], "Fische der ersetzten Landschaften leben in der neuen");
+  // Um ein Drachennest liegt sein eigenes Land – auch für die Fische
+  const nest = register("overworld", Math.floor(at.x / CELL), Math.floor(at.z / CELL), { k: "fire_dragon_lair", p: [at.x, at.y, at.z], s: PEOPLED, v: 0 }), spot = spotOf(dimension, { x: at.x + 20, y: at.y, z: at.z }, "L");
+  strike("overworld", Math.floor(at.x / CELL), Math.floor(at.z / CELL));
+  equal([nest.kind, spot.biome, candidates(spot).filter(fish => fish.biome === "kingdomsatwar:ashlands").length, waterAt(dimension, at) === "kingdomsatwar:ashlands"], ["fire_dragon_lair", "kingdomsatwar:ashlands", 21, false], "in der Lava am Feuernest beißen seine Fische");
   const riddle = JSON.stringify(describe({ fish: {}, eaten: {} }, find("river_perch")));
   equal([["fishing.kingdomsatwar.time", "fishing.kingdomsatwar.size", "eaten.unknown", "count.none"].filter(key => !riddle.includes(key)), starsOf(find("river_perch")) <= 2, starsOf(find("dragon_koi")) >= 4, picture(find("pike"), false), picture(find("cod"), false)],
     [[], true, true, "textures/kaw/gui/fish_shadow/pike", "textures/kaw/gui/fish_shadow/winterwood_haddock"], "auch ein Schatten im Buch verrät, wann und wo er beißt");

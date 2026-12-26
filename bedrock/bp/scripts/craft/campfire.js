@@ -140,7 +140,7 @@ kind(WANDERER, {
   every: 20,
   tick(wanderer) {
     const own = read(wanderer, CAMP, undefined), time = world.getTimeOfDay();
-    if (!own) return;
+    if (!own?.seat) return;                                             // einer ohne Lager (aus dem Ei) hat sich höchstens gemerkt, wem er schon erzählt hat
     if ((time >= DAWN || time < DUSK) && !(own.until > gameTime())) return packUp(wanderer);
     if (startled.get(wanderer.id) > system.currentTick) return;
     if (startled.delete(wanderer.id) || dist(wanderer.location, own.seat) > 0.8) wanderer.teleport(own.seat, { rotation: { x: 0, y: 0 } });

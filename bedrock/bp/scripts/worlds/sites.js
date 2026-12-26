@@ -53,6 +53,11 @@ async function survey(realm, raw, x0, z0, x1, z1) {
       const p = at(x, z);
       return p && realm.lands[p.land[Math.round((x - p.X) / STEP) * N + Math.round((z - p.Z) / STEP)]];
     },
+    /** Treibt hier eine Insel, die eine Gegend für sich ist (nur in der Schattenwelt; die des Feenreichs gehören zu dem Land darunter)? */
+    above(x, z) {
+      const p = at(x, z);
+      return p?.above !== undefined && this.top(x, z, 1) !== undefined ? realm.lands[p.above] : undefined;
+    },
   };
 }
 
@@ -161,8 +166,8 @@ async function plan(realm, cx, cz, raw) {
   let kinds = must ? [must.k] : [];
   if (!must && rules) {
     // schwebende Inseln der Schattenwelt haben ihr eigenes Los
-    const look = await survey(realm, raw, x, z, x, z), above = realm.high && look.top(x, z, 1) !== undefined ? realm.lands.at(-1) : undefined;
-    for (const land of [above, look.land(x, z)]) {
+    const look = await survey(realm, raw, x, z, x, z);
+    for (const land of [look.above(x, z), look.land(x, z)]) {
       const lots = land && rules.biomes[`kingdomsatwar:${land}`];
       if (lots && luck < lots[0]) kinds.push(...dice.order(lots[1]).slice(0, 3));
       if (kinds.length) break;
@@ -300,6 +305,8 @@ export async function reserveUnique(raw) {
 
 /** Das nächste Bauwerk einer Art in einer eigenen Welt; steht keines, wird im nächsten passenden Feld eins versprochen. */
 async function nearestOwn(realm, raw, kind, location, within) {
+  // (nachgesehen wird in jedem Feld an einer anderen Stelle: Immer in der Mitte träfe das Rauschen, das die Gegenden verteilt, je nach Startwert der Welt jedes
+  // Mal denselben Punkt seines Gitters – manche Gegend fände sich dann nie)
   const known = placesNear(realm.id, location, within, kind, true)[0];
   if (known || RULES.alone[kind] || SITES[kind]?.world !== realm.name) return known ?? placesNear(realm.id, location, 20000, kind, true)[0];
   const homes = RULES.homes[kind] ?? [], cx = cellOf(location.x), cz = cellOf(location.z);
@@ -307,8 +314,8 @@ async function nearestOwn(realm, raw, kind, location, within) {
     for (let i = -r; i <= r; i++) {
       for (let j = -r; j <= r; j++) {
         if (Math.max(Math.abs(i), Math.abs(j)) !== r || isSettled(realm.name, cx + i, cz + j) || entryAt(realm.name, cx + i, cz + j)) continue;
-        const x = (cx + i + 0.5) * CELL, z = (cz + j + 0.5) * CELL, look = await survey(realm, raw, x, z, x, z);
-        if (homes.includes(`kingdomsatwar:${look.land(x, z)}`)) return enter(realm.name, cx + i, cz + j, { k: kind, p: [x, 64, z], s: PLANNED });
+        const dice = new Dice(0x2ea2, cx + i, cz + j), x = (cx + i) * CELL + dice.range(72, CELL - 73), z = (cz + j) * CELL + dice.range(72, CELL - 73), look = await survey(realm, raw, x, z, x, z);
+        if ([look.above(x, z), look.land(x, z)].some(land => homes.includes(`kingdomsatwar:${land}`))) return enter(realm.name, cx + i, cz + j, { k: kind, p: [x, 64, z], s: PLANNED });
       }
     }
   }

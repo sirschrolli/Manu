@@ -36,6 +36,7 @@ probe("Eigene Welten", async ({ ok, equal, player, wait }) => {
     ok(here && !isFirm(here), `${realm.name}: steckt in ${here?.typeId}`);
     ok(settled(realm, x, z), `${realm.name}: Land unter den Füßen ist fertig`);
     ok(ask("land", { dimension: realm.id, x, z, y }), `${realm.name}: Gegend unbekannt`);
+    if (realm.deep) ok(ask("land", { dimension: realm.id, x, z, y: realm.deep - 5 }) === realm.lands[realm.depths] && ask("land", { dimension: realm.id, x, z, y: realm.deep + 5 }) !== realm.lands[realm.depths], `${realm.name}: tief unten liegt keine eigene Gegend`);
     for (let i = 0; i < 90 && ![[100, 0], [-100, 0], [0, 100], [0, -100]].every(([a, b]) => settled(realm, x + a, z + b)); i++) await wait(20);
     ok([[100, 0], [-100, 0], [0, 100], [0, -100]].every(([a, b]) => settled(realm, x + a, z + b)), `${realm.name}: nach anderthalb Minuten kein Land im Umkreis von 100 Blöcken`);
     console.warn(`[KAW] ${realm.name}: Umkreis fertig nach ${Date.now() - from} ms; Gegend ${ask("land", { dimension: realm.id, x, z, y })}; Dunst ${me.fogSettings.getStack()}; ${pace()}`);

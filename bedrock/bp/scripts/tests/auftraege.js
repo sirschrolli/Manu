@@ -1,14 +1,16 @@
 // Aufträge an einem echten Spieler: beim Herold annehmen, jagen, bringen, abgeben – und eine ganze Questreihe mit Wagen, Lager und Hauptmann.
 import { ItemStack, world } from "@minecraft/server";
-import { emit, on } from "../core/bus.js";
+import { answer, ask, emit, on } from "../core/bus.js";
 import { total } from "../core/coins.js";
 import { openBoard } from "../story/board.js";
 import * as chains from "../story/chains.js";
 import { accept, canTake, log, MAX_ACTIVE, matches, ready, refresh, resetQuests, roll, take, template, TEMPLATES, tiers, turnIn } from "../story/quests.js";
 import { summonBoss } from "../boss/core/index.js";
 import { reset } from "../progress/store.js";
+import { CELL, enter, PEOPLED, placeById, strike } from "../world/places.js";
 import { steel } from "./lib/boss.js";
 import { answers, probe } from "./lib/probe.js";
+import { away } from "./lib/wieder.js";
 
 const known = id => {
   try {
@@ -193,3 +195,71 @@ probe("Questreihen", async ({ ok, equal, player, dimension, at, wait }) => {
   chains.resetChains(me);
   reset(me);
 }, { seconds: 150 });
+
+// Wo haust der Gegner? Der Herold muss es wissen (das Suchen dauert), auch wenn er im nächsten Bauwerk schon gefallen ist – und wer vor einem leeren steht, wird
+// weitergeschickt. Dazu: Ein Boss, den zwei Freunde besiegen, zählt für jeden einmal.
+probe("Questreihen: wohin", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player({ name: "Sucherin" }), mine = chains.log(me);
+  const until = async (test, steps = 80) => {
+    for (let i = 0; i < steps && !test(); i++) await wait(5);
+    return test();
+  };
+  const clear = place => {
+    const [cell, extra = ""] = place.key.split("/");
+    strike(place.world, ...cell.split(",").map(Number), extra);
+  };
+  for (const [id, chapter] of [["crypt", 1], ["masters", 1], ["masters", 2]]) {
+    chains.resetChains(me);
+    Object.assign(mine, { active: id, chapter });
+    const { foe, lair } = chains.stepOf(me), start = Date.now();
+    await until(() => mine.target);
+    const first = mine.target && placeById(mine.target.id);
+    if (!ok(first?.kind === lair, `${foe}: niemand weiß, wo (${JSON.stringify(mine.target)})`)) continue;
+    equal([ask("quest_target", { player: me })?.x, !!chains.whereOf(me)], [mine.target.x, true], `${foe}: Wegweiser und Buch zeigen hin (${Math.round(first.distance(me.location))} Blöcke, ${Date.now() - start} ms)`);
+    first.data.slain = true;                                               // dort fiel er schon
+    await until(() => mine.target.id !== first.id);
+    const second = placeById(mine.target.id);
+    ok(second.kind === lair && second.id !== first.id, `${foe}: noch einmal ins leere Bauwerk geschickt`);
+    [first, second].forEach(clear);
+  }
+  // Sie geht mitten in der Suche und kommt wieder: Die Reihe steht noch im Buch, und der Herold sucht von selbst weiter
+  const { me: gone } = await player({ name: "Heimkehrerin" });
+  chains.resetChains(gone);
+  Object.assign(chains.log(gone), { active: "masters", chapter: 1 });
+  const back = await away(gone, () => wait(20));
+  await until(() => chains.log(back).target);
+  ok(chains.log(back).active === "masters" && placeById(chains.log(back).target?.id)?.kind === "dwarf_hall", `nach der Rückkehr geht die Reihe weiter (${JSON.stringify(chains.log(back))})`);
+  if (chains.log(back).target) clear(placeById(chains.log(back).target.id));
+  chains.resetChains(back);
+  // Er steht vor einem leeren (von früher: niemand hat aufgeschrieben, dass der Gegner fiel)
+  chains.resetChains(me);
+  const [cx, cz] = [me.location.x, me.location.z].map(v => Math.floor(v / CELL));
+  const empty = enter("overworld", cx, cz, { k: "crypt", p: [at.x + 6, at.y, at.z + 6], s: PEOPLED, v: 0 });
+  Object.assign(mine, { active: "crypt", chapter: 1, target: { x: at.x + 6, z: at.z + 6, id: empty.id } });
+  await until(() => mine.target.id !== empty.id, 120);
+  ok(empty.data.slain && mine.target.id !== empty.id && placeById(mine.target.id)?.kind === "crypt", `vor der leeren Gruft weitergeschickt (${JSON.stringify(mine.target)})`);
+  clear(placeById(mine.target.id));
+  // Und wo er jetzt fällt, haust danach keiner mehr
+  empty.data.slain = false;
+  mine.target = { x: at.x + 6, z: at.z + 6, id: empty.id };
+  emit("boss_defeated", { id: "kingdomsatwar:crypt_king", dimension, at: { x: at.x + 6, y: at.y + 1, z: at.z + 6 } });
+  equal([chains.stepOf(me)?.kind, empty.data.slain], ["report", true], "der Sieg zählt, die Gruft ist leer");
+  clear(empty);
+  chains.resetChains(me);
+
+  // Zu zweit gegen einen Mini-Boss (untot): Er zählt für jeden einmal, ein gewöhnlicher Gegner auch für den Freund daneben
+  const { me: friend } = await player({ name: "Freundin", at: { x: at.x + 2.5, y: at.y, z: at.z + 0.5 } });
+  answer("friends", ({ player: a, other: b }) => [a, b].every(one => one.id === me.id || one.id === friend.id) || undefined);
+  const hunts = [me, friend].map(one => {
+    resetQuests(one);
+    log(one).active.push({ ...roll(TEMPLATES.find(entry => entry.target === "undead")), amount: 9 });
+    return log(one).active[0];
+  });
+  const zombie = dimension.spawnEntity("minecraft:zombie", { x: at.x - 5, y: at.y, z: at.z });
+  for (const one of [me, friend]) emit("enemy_killed", { player: one, entity: zombie, id: zombie.typeId, boss: true });
+  equal(hunts.map(quest => quest.progress), [1, 1], "ein Boss zählt für jeden einmal");
+  emit("enemy_killed", { player: me, entity: zombie, id: zombie.typeId });
+  equal(hunts.map(quest => quest.progress), [2, 2], "ein Zombie zählt auch für die Freundin daneben");
+  zombie.remove();
+  [me, friend].forEach(resetQuests);
+}, { seconds: 120 });

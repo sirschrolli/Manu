@@ -7,15 +7,18 @@
 //   ask("biome", { player }, undefined)     -> „minecraft:plains“, „kingdomsatwar:shadow_forest“; nichts, solange es dort niemand weiß, und in den Kampfwelten
 import { HOMES } from "../data/ambience.js";
 import { answer, ask } from "../core/bus.js";
-import { placeOf } from "../world/places.js";
+import { placeAt, placeOf } from "../world/places.js";
 
 export const LAIRS = { fire: "ashlands", ice: "frostbasin", earth: "rugged_wilds", nature: "ancient_grove", lightning: "storm_cliffs", water: "abyssal_grotto" };
 
-/** Drachennest, in dem er steht, als Biom der Java-Mod („kingdomsatwar:ashlands“). */
-export function lairOf(player) {
-  const element = /^(\w+)_dragon_lair$/.exec(placeOf(player)?.kind ?? "")?.[1];
+const landAround = place => {
+  const element = /^(\w+)_dragon_lair$/.exec(place?.kind ?? "")?.[1];
   return LAIRS[element] && `kingdomsatwar:${LAIRS[element]}`;
-}
+};
+/** Drachennest, in dem er steht, als Biom der Java-Mod („kingdomsatwar:ashlands“). */
+export const lairOf = player => landAround(placeOf(player));
+/** Dasselbe für irgendeine Stelle in der Oberwelt (mit etwas Rand um das Nest). */
+export const lairAt = (dimension, at) => landAround(placeAt(dimension, at, 16));
 
 /** Kennung des Bioms wie in der Java-Mod; `biome`: das Biom von Bedrock an seinem Ort. */
 export function landOf(player, biome) {
