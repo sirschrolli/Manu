@@ -1,5 +1,5 @@
 // Große Arbeit in kleinen Schritten: Räume rechnen und setzen, Grundrisse planen. Alles läuft nacheinander und nimmt je Tick nur wenige Millisekunden –
-// auf Handys rechnet derselbe Kern auch die Welt. (`job` aus core/time.js nähme sich, was frei ist: auf dem Server gemessen 26 ms je Tick.)
+// auf Handys rechnet derselbe Kern auch die Welt. (Ein Auftrag des Spiels, `system.runJob`, nähme sich, was frei ist: auf dem Server gemessen 26 ms je Tick.)
 import { system } from "@minecraft/server";
 import { guard } from "../core/time.js";
 

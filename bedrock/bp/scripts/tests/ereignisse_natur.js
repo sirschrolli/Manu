@@ -1,13 +1,14 @@
 // Stürme und wandernde Dünen, Vulkan und Asche, Waldbrand.
-import { BlockPermutation, ItemStack } from "@minecraft/server";
+import { BlockPermutation, ItemStack, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
 import { fertilize, sprinkle } from "../events/ash.js";
+import { nextStart, season } from "../events/calendar.js";
 import { afterStorm, odds as dunes } from "../events/dunes.js";
 import { pretend } from "../events/land.js";
 import { lose, stormOf } from "../events/storms.js";
 import { bomb, callEruption, crash, eruptions, RUMBLE } from "../events/volcano.js";
 import { fogOf, veilOf } from "../events/veil.js";
-import { raining } from "../events/weather.js";
+import { raining, realWeather } from "../events/weather.js";
 import { blazes, flames, forgetBlazes, forgetShelter, regrow, sheltered, strikeAt } from "../events/wildfire.js";
 import { listen } from "./lib/ereignisse.js";
 import { probe } from "./lib/probe.js";
@@ -18,13 +19,23 @@ const count = (dimension, from, to, test) => {
   return n;
 };
 
+/** Mitten im Sommer: Im Winter schneit unser eigener Schnee weiter, auch wenn das Spiel aufklart, und am ersten Tag einer Jahreszeit ist Vollmond, vielleicht ein
+ *  Blutmond. Welcher Tag ist, hängt sonst davon ab, was vorher lief. Gibt zurück, was die Uhr wieder zurückstellt. */
+async function summer(wait) {
+  const before = world.getAbsoluteTime();
+  world.setAbsoluteTime((nextStart("summer") + 3) * 24000 + before % 24000);
+  await wait(45);
+  return () => world.setAbsoluteTime(before);
+}
+
 probe("Stürme", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player();
+  const back = await summer(wait);
   const heard = listen("sandstorm", "snowstorm");
   pretend.biome = "desert";
   dimension.setWeather("Rain", 6000);
   for (let i = 0; i < 14 && !(stormOf(me).sand > 0.75); i++) await wait(5);
-  ok(raining(), "das Wetter wird nicht bemerkt");
+  ok(raining(), `das Wetter wird nicht bemerkt: Tag ${world.getAbsoluteTime() / 24000}, ${season()}, ${realWeather()}`);
   ok(stormOf(me).sand > 0.7, `Sandsturm nur ${JSON.stringify(stormOf(me))}`);
   ok(/^sandstorm_[345]$/.test(fogOf(me)), `Sicht: ${fogOf(me)}`);
   equal([heard.at(0), veilOf(me), ask("storm", { dimension, at: me.location })], ["sandstorm:start", "sand", "sand"], "Meldung und Tönung");
@@ -59,6 +70,7 @@ probe("Stürme", async ({ ok, equal, player, dimension, at, wait }) => {
   for (let i = 0; i < 30 && fogOf(me); i++) await wait(5);
   equal([fogOf(me), heard.at(-1)], ["", "sandstorm:end"], "die Sicht klart auf");
   pretend.biome = undefined;
+  back();
 }, { seconds: 40 });
 
 probe("Vulkan", async ({ ok, equal, player, dimension, at, wait }) => {
@@ -105,8 +117,8 @@ probe("Vulkan", async ({ ok, equal, player, dimension, at, wait }) => {
 }, { seconds: 30 });
 
 probe("Waldbrand", async ({ ok, equal, player, dimension, at, wait }) => {
-  const { me, act } = await player({ at: { x: at.x + 10.5, y: at.y, z: at.z + 0.5 } });
-  const heard = listen("wildfire", "feat");
+  await player({ at: { x: at.x + 10.5, y: at.y, z: at.z + 0.5 } });
+  const heard = listen("wildfire", "feat"), back = await summer(wait);
   forgetShelter();
   dimension.runCommand(`fill ${at.x - 5} ${at.y - 1} ${at.z - 5} ${at.x + 5} ${at.y - 1} ${at.z + 5} grass_block`);
   dimension.runCommand(`fill ${at.x - 2} ${at.y + 3} ${at.z - 2} ${at.x + 2} ${at.y + 5} ${at.z + 2} oak_leaves ["persistent_bit"=false,"update_bit"=false]`);
@@ -144,4 +156,5 @@ probe("Waldbrand", async ({ ok, equal, player, dimension, at, wait }) => {
   dimension.runCommand(`fill ${at.x - 6} ${at.y} ${at.z - 6} ${at.x + 6} ${at.y + 9} ${at.z + 6} air`);
   await wait(25);
   equal(flames(), 0, "Flammen bleiben in der Liste");
+  back();
 }, { seconds: 40 });

@@ -24,10 +24,14 @@ function pictureOf(dimension, at) {
   if (picture && now - picture.t < FRESH) return picture;
   const list = [];
   for (const e of dimension.getEntities({ location: { x: (cx + 0.5) * CELL, y: at.y, z: (cz + 0.5) * CELL }, maxDistance: REACH, excludeTypes: SKIP })) {
-    if (!e.isValid) continue;
-    const kind = kindOf(e);
-    if (kind.inanimate || !kind.player && !e.hasComponent("minecraft:health")) continue;
-    list.push({ e, id: e.id, p: e.location, kind, side: side(e, now) });
+    try {
+      const kind = kindOf(e);
+      // (ob eine Art ein Leben hat, ändert sich nie: einmal je Art gefragt)
+      if (kind.inanimate || !kind.player && !(kind.lives ??= e.hasComponent("minecraft:health"))) continue;
+      list.push({ e, id: e.id, p: e.location, kind, side: side(e, now) });
+    } catch (error) {
+      if (e.isValid) throw error;                           // (sonst: im selben Augenblick verschwunden)
+    }
   }
   picture = { t: now, list, foes: new Map() };
   pictures.set(key, picture);

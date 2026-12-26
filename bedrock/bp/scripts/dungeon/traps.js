@@ -203,8 +203,11 @@ function trapsAround(dungeon, people, now) {
   for (const [at, [ci, cj]] of cells) {
     const floor = dungeon.floorOf(at);
     if (floor < 0) continue;
+    const beside = (i, j) => dungeon.plan.roomAt(floor, ci + i, cj + j), here = beside(0, 0);
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
-      const room = dungeon.plan.roomAt(floor, ci + i, cj + j);
+      // (über Eck führt keine Tür, außer aus demselben großen Raum: Dorthin sieht niemand, und jede Welle zeichnet jedem Gerät den Raum neu)
+      if (i && j && beside(i, 0) !== here && beside(0, j) !== here) continue;
+      const room = beside(i, j);
       if (room && (room.kind === Kind.TRAP || room.kind === Kind.PASSAGE) && dungeon.built(room)) rooms.add(room);
     }
   }

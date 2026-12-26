@@ -409,6 +409,14 @@ probe("Was ein Gerät verträgt", async ({ ok, equal, player, dimension, wait })
   equal([particleRoom(dimension, { x: x + 90, y, z }, 60, 1), particleRoom(dimension, { x: x + 400, y, z }, 60, 1)], [30, 0], "von fern genügt die Hälfte, wo niemand ist, entsteht nichts");
   await wait(24);
   ok(particlesAlive(me) < 60, `nach einer Sekunde sind sie verblüht: ${particlesAlive(me)}`);
+  // Schneefall füllt das Maß fast ganz – ein Zauber kommt trotzdem an, und der Schnee weicht ihm
+  const snow = n => {
+    const before = particlesAlive(me);
+    for (let i = 0; i < n; i++) particle(me, "snowflake", spot, { count: 40, life: 20, mere: true });
+    return particlesAlive(me) - before;
+  };
+  const calm = snow(30), spell = particleRoom(dimension, spot, 60, 1), more = particleRoom(dimension, spot, 60, 1), late = snow(1);
+  ok(calm > 250 && spell >= 40 && more >= 20 && late <= 6, `im Schneefall (${calm} Flocken) kommen von je 60 Funken ${spell} und ${more}, danach noch ${late} Flocken`);
   particleWish(me, 1);
 }, { seconds: 20 });
 

@@ -19,7 +19,7 @@
 import { system, world } from "@minecraft/server";
 import { everyone } from "./everyone.js";
 import { GROUND } from "../data/ground.js";
-import { guard, report } from "./time.js";
+import { guard, job, report } from "./time.js";
 
 /** Tempo in Blöcken je Tick: bummeln, gehen, sich beeilen, rennen. */
 export const STROLL = 0.09, WALK = 0.12, HURRY = 0.16, RUN = 0.21;
@@ -86,7 +86,7 @@ function look(dimension, x, y, z) {
     return -1;                                                            // über oder unter der Welt
   }
   if (!block) return -1;
-  const kind = kindOf(block.typeId);
+  const id = block.typeId, kind = kindOf(id);
   if (kind === SLAB) {
     const p = block.permutation;
     return p.getState("minecraft:vertical_half") === "top" || p.getState("kaw:double") === true ? FULL : LOW;
@@ -99,7 +99,7 @@ function look(dimension, x, y, z) {
     const p = block.permutation;
     return p.getState("open_bit") ? WALL : p.getState("upside_down_bit") ? FULL : THIN;
   }
-  if (kind === FREE && block.isWaterlogged) return WATER;
+  if (kind === FREE && id !== "minecraft:air" && block.isWaterlogged) return WATER;
   return kind;
 }
 
@@ -175,7 +175,7 @@ export function standNear(dimension, at, { from = 0, to = 3, up = 1, down = 2, o
 
 // ------------------------------------------------------------------------------------------- Der Weg
 const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]], CORNERS = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
-const LIMIT = 2600, BREATH = 60;
+const LIMIT = 2600, BREATH = 20;
 
 /** Ein Haufen, dessen kleinster Wert oben liegt. */
 class Heap {
@@ -243,7 +243,7 @@ function footing(ground, from) {
 }
 
 /**
- * Sucht einen Weg; ein Generator, der nach je sechzig Schritten Luft holt. Ergebnis: { points, reached } – `points` sind Stehplätze
+ * Sucht einen Weg; ein Generator, der nach je zwanzig Schritten Luft holt (etwa eine halbe Millisekunde). Ergebnis: { points, reached } – `points` sind Stehplätze
  * ({ x, y, z, climb, gate }), der letzte liegt am Ziel oder (reached: false) so nah daran, wie es geht.
  */
 export function* search(dimension, from, to, { reach = 1, up = 1.6, limit = LIMIT, fields = false } = {}) {
@@ -395,7 +395,7 @@ function ask(walk, keep) {
   queue.push({ walk, token: walk.token });
   if (!busy) {
     busy = true;
-    system.runJob(work());
+    job(work(), "Wegsuche");
   }
 }
 

@@ -75,28 +75,37 @@ const ledgers = new Map();
 world.afterEvents.playerLeave.subscribe(({ playerId }) => [wishes, limits, ledgers].forEach(map => map.delete(playerId)));
 function ledger(id, now) {
   let own = ledgers.get(id);
-  if (!own || now - own.passed > 400) ledgers.set(id, (own = { alive: 0, dying: new Map(), passed: now }));      // so lange lebt keines
+  if (!own || now - own.passed > 400) ledgers.set(id, (own = { alive: 0, mere: 0, dying: new Map(), passed: now }));      // so lange lebt keines
   while (own.passed < now) {
     const gone = own.dying.get(++own.passed);
     if (gone) {
-      own.alive -= gone;
+      own.alive -= gone[0];
+      own.mere -= gone[1];
       own.dying.delete(own.passed);
     }
   }
   return own;
 }
-/** Was von `n` Teilchen übrig bleibt, die `life` Sekunden leben, und schreibt es allen in der Nähe an; `least`: dieser Anteil kommt immer. */
-function room(near, n, life, least = 0) {
+/** Was von `n` Teilchen übrig bleibt, die `life` Sekunden leben, und schreibt es allen in der Nähe an; `least`: dieser Anteil kommt immer. `mere`: bloßes
+ *  Beiwerk (Schneefall, Laub) – es füllt, was frei ist, und weicht, sobald etwas geschieht; alles andere zählt es nur halb. (Gemessen: Der Schneefall allein
+ *  brachte es auf 524 von 600, von jedem Zauber wäre im Winter nur ein Viertel angekommen.) */
+function room(near, n, life, least = 0, mere = false) {
   const now = system.currentTick, own = near.map(({ player }) => ledger(player.id, now));
   let share = 1;
-  own.forEach(({ alive }, i) => (share = Math.min(share, 2 - 2 * alive / (limits.get(near[i].player.id) ?? MOST))));
+  own.forEach((each, i) => {
+    const most = limits.get(near[i].player.id) ?? MOST, vital = each.alive - each.mere;
+    share = Math.min(share, mere ? (2 - 2 * each.alive / most) * (vital > most / 8 ? 0.35 : 1) : 2 - (2 * vital + each.mere) / most);
+  });
   let kept = n * Math.max(share, least);
   kept = kept >= 1 ? Math.round(kept) : Math.random() < kept ? 1 : 0;
   if (!kept) return 0;
   const end = now + Math.max(1, Math.min(400, Math.ceil(life * 20)));
   for (const each of own) {
+    const same = each.dying.get(end);
     each.alive += kept;
-    each.dying.set(end, (each.dying.get(end) ?? 0) + kept);
+    if (mere) each.mere += kept;
+    if (same) same[0] += kept, same[1] += mere ? kept : 0;
+    else each.dying.set(end, [kept, mere ? kept : 0]);
   }
   return kept;
 }
@@ -117,7 +126,7 @@ export const particlesAlive = player => ledger(player.id, system.currentTick).al
 function variables(options, at, count) {
   const map = new MolangVariableMap();
   for (const [key, value] of Object.entries(options)) {
-    if (value === undefined || key === "ticks" || key === "sign") continue;
+    if (value === undefined || key === "ticks" || key === "sign" || key === "mere") continue;
     const variable = key.startsWith("variable.") ? key : `variable.${key}`;
     if (key === "block") map.setColorRGB("variable.color", blockColor(value));
     else if (key === "to") {
@@ -160,7 +169,8 @@ export const LAG = 3;
  *   particle(dimension, "trail", eyes, { to: target, ticks: 9, color: 0x80ff60 })    fliegt in so vielen Ticks dorthin
  *   particle(player, …)                                                              nur dieser Spieler sieht sie
  *
- * Dazu `life` (Vielfaches der Dauer) und `sign: true` für Zeichen, die man sehen muss (sie kommen auch, wenn jemand keine Teilchen will). Schlüssel, die mit
+ * Dazu `life` (Vielfaches der Dauer), `sign: true` für Zeichen, die man sehen muss (sie kommen auch, wenn jemand keine Teilchen will), und `mere: true` für
+ * bloßes Beiwerk, das im Kampf Platz macht (Schneefall, Laub). Schlüssel, die mit
  * „variable.“ anfangen, gehen unverändert an Teilchen mit eigenen Variablen.
  */
 export function particle(dimension, name, at, options) {
@@ -171,9 +181,10 @@ export function particle(dimension, name, at, options) {
     if (options?.sign) return put(dimension, id, at, options, room(near, n, life, 1));
     let least = 1;
     for (const { share } of near) if (share < least) least = share;
-    if (near.every(({ share }) => share === least)) return put(dimension, id, at, options, least > 0 ? room(near, n * least, life) : 0);
+    const mere = options?.mere;
+    if (near.every(({ share }) => share === least)) return put(dimension, id, at, options, least > 0 ? room(near, n * least, life, 0, mere) : 0);
     // verschiedene Wünsche: jedem seine eigene Wolke
-    for (const each of near) if (each.share > 0) put(each.player, id, at, options, room([each], n * each.share, life));
+    for (const each of near) if (each.share > 0) put(each.player, id, at, options, room([each], n * each.share, life, 0, mere));
   } catch (error) {
     if (!/unloaded|LocationInUnloaded|OutOfWorldBoundaries/i.test(String(error))) report("Teilchen", `${name}: ${error}`);      // (über der Welt gibt es keine Teilchen)
   }

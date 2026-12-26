@@ -123,10 +123,10 @@ every(3, () => {
     // dort, wohin man blickt, und ein Stück gegen den Wind: So zieht es durchs Bild
     const speed = rand(0.5, 0.8) + g * 0.3, d = rand(3, 7);
     const at = { x: eye.x + look.x * d - wx * 3.5, y: eye.y + look.y * d * 0.6 + 0.2, z: eye.z + look.z * d - wz * 3.5 };
-    particle(player, kind === "sand" ? "sand_grain" : "snow_flurry", at, { count: Math.round(strength * (14 + 14 * g)), spread: { x: 2.6, y: 1.5, z: 2.6 }, motion: { x: wx * speed, y: rand(-0.03, 0.03), z: wz * speed } });
+    particle(player, kind === "sand" ? "sand_grain" : "snow_flurry", at, { mere: true, count: Math.round(strength * (14 + 14 * g)), spread: { x: 2.6, y: 1.5, z: 2.6 }, motion: { x: wx * speed, y: rand(-0.03, 0.03), z: wz * speed } });
     if (Math.random() < strength * (0.35 + 0.4 * g)) {
       const slow = rand(0.14, 0.26) + g * 0.12, far = rand(3, 8);
-      particle(player, kind === "sand" ? "sand_cloud" : "snow_drift", { x: eye.x + look.x * far - wx * 4, y: eye.y - 0.4 + rand(-1, 1.4), z: eye.z + look.z * far - wz * 4 }, { count: 2, spread: { x: 2, y: 0.8, z: 2 }, motion: { x: wx * slow, y: 0, z: wz * slow } });
+      particle(player, kind === "sand" ? "sand_cloud" : "snow_drift", { x: eye.x + look.x * far - wx * 4, y: eye.y - 0.4 + rand(-1, 1.4), z: eye.z + look.z * far - wz * 4 }, { mere: true, count: 2, spread: { x: 2, y: 0.8, z: 2 }, motion: { x: wx * slow, y: 0, z: wz * slow } });
     }
   }
 }, "Stürme: Körner");

@@ -21,8 +21,8 @@ const gone = args => args.some(arg => {
   }
 });
 
-/** Nur für Proben: Wer hier etwas einträgt, erfährt, was gerade beginnt (tests/lib/spur.js). */
-export const trail = { say: undefined };
+/** Nur für Proben: Wer hier etwas einträgt, erfährt, was gerade beginnt (tests/lib/spur.js) und was fertig ist (tests/lib/messung.js). */
+export const trail = { say: undefined, done: undefined };
 
 /** Dieselbe Funktion, nur dass ein Fehler darin gemeldet statt geworfen wird. */
 export function guard(name, fn) {
@@ -30,6 +30,7 @@ export function guard(name, fn) {
     try {
       trail.say?.(name);
       const result = fn(...args);
+      trail.done?.(name);
       if (result instanceof Promise) result.catch(error => gone(args) || report(name, error));
       return result;
     } catch (error) {
@@ -39,21 +40,56 @@ export function guard(name, fn) {
   };
 }
 
+// Fast alles meldet sich beim Laden an, also im selben Tick. Ohne Versatz wären in jedem zwanzigsten Tick über hundert Aufgaben zugleich dran (in jedem hundertsten
+// noch mehr) und dazwischen fast keine: ein Berg je Sekunde. Darum beginnt jede ein paar Ticks später als die vorige ihres Takts.
+const turns = new Map(), begun = new Map(), SPREAD = 40;
 /** Alle `ticks` Ticks; gibt die Nummer zurück, mit der `stop` es beendet. */
-export const every = (ticks, fn, name = fn.name || "every") => system.runInterval(guard(name, fn), ticks);
+export function every(ticks, fn, name = fn.name || "every") {
+  const run = guard(name, fn), turn = turns.get(ticks) ?? 0;
+  turns.set(ticks, turn + 1);
+  // (der Goldene Schnitt verteilt gleichmäßig, wie viele es auch werden)
+  const late = ticks > 1 ? Math.floor((turn * 0.618034 + ticks * 0.137) % 1 * Math.min(ticks, SPREAD)) : 0;
+  if (!late) return system.runInterval(run, ticks);
+  const id = system.runTimeout(() => void begun.set(id, system.runInterval(run, ticks)), late);
+  return id;
+}
 export const later = (ticks, fn, name = fn.name || "later") => system.runTimeout(guard(name, fn), ticks);
 export const soon = (fn, name = fn.name || "soon") => system.run(guard(name, fn));
-export const stop = id => system.clearRun(id);
+export function stop(id) {
+  system.clearRun(begun.get(id) ?? id);
+  begun.delete(id);
+}
 export const now = () => system.currentTick;
 export const wait = ticks => system.waitTicks(ticks);
 
-/** Lässt einen Generator laufen, so viel je Tick, wie das Spiel verträgt. */
-export function job(generator, name = "job") {
-  return system.runJob((function* () {
+// Ein Auftrag des Spiels (`system.runJob`) nimmt sich bis zu 25 Millisekunden je Tick (gemessen: tests/lang/zeitscheibe.js). Auf einem Realm, der sich seine
+// Maschine teilt, ist das schon alles, was er hat. Darum teilen sich unsere Aufträge ein eigenes, kleines Maß: Es wächst, solange die Ticks pünktlich kommen, und
+// schrumpft sofort, wenn einer zu spät ist.
+const LEAST = 1.5, MOST = 5, jobs = [];
+let budget = MOST, clock, last = 0;
+function toil() {
+  const start = Date.now(), gap = start - last;
+  last = start;
+  // (nach einer Pause sagt der Abstand nichts)
+  if (gap < 1000) budget = gap > 58 ? Math.max(LEAST, budget * 0.7) : Math.min(MOST, budget + 0.1);
+  while (jobs.length) {
+    const own = jobs.shift();
+    let done = true;
+    trail.say?.(own.name);
     try {
-      yield* generator;
+      ({ done } = own.generator.next());
     } catch (error) {
-      report(name, error);
+      report(own.name, error);
     }
-  })());
+    trail.done?.(own.name);
+    if (!done) jobs.push(own);
+    if (Date.now() - start >= budget) return;
+  }
+  system.clearRun(clock);
+  clock = undefined;
+}
+/** Lässt einen Generator laufen, so viel je Tick, wie das Spiel verträgt; bis zum nächsten `yield` sollte er höchstens eine Millisekunde brauchen. */
+export function job(generator, name = "job") {
+  jobs.push({ generator, name });
+  clock ??= system.runInterval(toil, 1);
 }

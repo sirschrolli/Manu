@@ -11,7 +11,7 @@ import { emit } from "../core/bus.js";
 import { particle } from "../core/fx.js";
 import { playerBook } from "../core/store.js";
 import { actionbar, t } from "../core/text.js";
-import { every, guard, later } from "../core/time.js";
+import { every, guard, later, wait } from "../core/time.js";
 import { chance, rand, randInt } from "../core/vec.js";
 import { DAYS, dayInSeason, season, SEASON_COLOR, seasonOf, SEASONS } from "./calendar.js";
 import { DAY, day, time, wind } from "./clock.js";
@@ -118,7 +118,7 @@ every(10, () => {
     snowy.add(player.id);
     fog(player, "snowfall", open > 0.4 ? "snowfall" : undefined, 8);
     const angle = wind(), breeze = (falling ? snowfall().thunder : thundering()) ? 0.09 : 0.025;
-    particle(player, "kingdomsatwar:snowfall", { x: eye.x - Math.cos(angle) * 2, y: eye.y + 7, z: eye.z - Math.sin(angle) * 2 }, { count: Math.round((26 + 24 * open) * (falling ? 1 : 0.6)), motion: { x: Math.cos(angle) * breeze, y: -0.14, z: Math.sin(angle) * breeze } });
+    particle(player, "kingdomsatwar:snowfall", { x: eye.x - Math.cos(angle) * 2, y: eye.y + 7, z: eye.z - Math.sin(angle) * 2 }, { mere: true, count: Math.round((26 + 24 * open) * (falling ? 1 : 0.6)), motion: { x: Math.cos(angle) * breeze, y: -0.14, z: Math.sin(angle) * breeze } });
   }
 }, "Schneefall: Flocken");
 world.afterEvents.playerLeave.subscribe(({ playerId }) => snowy.delete(playerId));
@@ -136,62 +136,73 @@ function warm(dimension, { x, y, z }) {
   }
 }
 let layer;
-/** Eine Stelle im Winter: Schnee bleibt liegen (`fall`: es schneit gerade), Wasser gefriert. Gibt zurück, was geschah. */
-export function settle(dimension, x, z, { fall = true, now = season(), biome } = {}) {
+/** Eine Stelle im Winter: Schnee bleibt liegen (`fall`: es schneit gerade), Wasser gefriert. Gibt zurück, was geschah – oder geschehen soll, wenn `act` die
+ *  Änderung nur entgegennimmt; bis dahin kann dort jemand gebaut haben, darum sieht sie selbst noch einmal nach. */
+export function settle(dimension, x, z, { fall = true, now = season(), biome, act = change => change() } = {}) {
   const top = crown(dimension, x, z);
   if (!top) return undefined;
   const at = { x: top.x, y: top.y + 1, z: top.z }, place = biome ?? biomeAt(dimension, at);
   if (!seasonal(place) || !freezes(place, at.y, now)) return undefined;
   if (isWater(top.typeId)) {
     if (top.permutation.getState("liquid_depth") !== 0 || warm(dimension, at)) return undefined;
-    dimension.setBlockType(top.location, "minecraft:ice");
+    const { location } = top;
+    act(() => isWater(idAt(dimension, location)) && dimension.setBlockType(location, "minecraft:ice"));
     return "ice";
   }
   const { typeId } = top;
+  // (Laub, dessen Baum gefällt wurde, vergeht gleich – dann fiele der Schnee darauf als Schneeball herunter: Um ein frisches Dorf lagen fast achtzig)
+  if (isLeaves(typeId) && top.permutation.getState("update_bit")) return undefined;
   if (!fall || !(isLeaves(typeId) || (isFirm(top) && (!BARE.test(typeId) || OWN.has(typeId)))) || !isAir(idAt(dimension, at)) || warm(dimension, at)) return undefined;
   layer ??= BlockPermutation.resolve("minecraft:snow_layer", { height: 0 });
-  dimension.setBlockPermutation(at, layer);
+  act(() => isAir(idAt(dimension, at)) && dimension.setBlockPermutation(at, layer));
   return "snow";
 }
 /** Tauwetter an dieser Stelle: Schnee schmilzt Schicht um Schicht, Eis wird wieder Wasser. */
-export function thaw(dimension, x, z, { now = season(), biome } = {}) {
+export function thaw(dimension, x, z, { now = season(), biome, act = change => change() } = {}) {
   const top = crown(dimension, x, z);
   if (!top) return undefined;
   const snow = top.typeId === "minecraft:snow_layer", ice = top.typeId === "minecraft:ice";
   if (!snow && !ice) return undefined;
   const place = biome ?? biomeAt(dimension, top.location);
   if (!seasonal(place) || freezes(place, top.y, now)) return undefined;
-  if (ice) dimension.setBlockType(top.location, "minecraft:water");
-  else {
-    const height = top.permutation.getState("height") ?? 0;
-    if (height > 0) top.setPermutation(top.permutation.withState("height", height - 1));
-    else dimension.setBlockType(top.location, "minecraft:air");
-  }
+  const { location, typeId, permutation } = top, height = snow ? permutation.getState("height") ?? 0 : 0;
+  act(() => {
+    if (idAt(dimension, location) !== typeId) return;
+    if (height > 0) dimension.setBlockPermutation(location, permutation.withState("height", height - 1));
+    else dimension.setBlockType(location, ice ? "minecraft:water" : "minecraft:air");
+  });
   return snow ? "snow" : "ice";
 }
 /**
  * Sieht in der Nähe jedes Spielers (bis `reach` weit) an `times` zufälligen Stellen nach; sagt, ob es irgendwo etwas zu tun gab. Alle liegen im selben Stück
  * Land (16 × 16): Jede Änderung lässt das Gerät ihr Stück neu bauen – zehn auf einmal kosten es so viel wie eine, über die Gegend verstreut zehnmal so viel.
+ * Darum geschieht am Ende alles zugleich. Nachgesehen wird vorher, je Tick an drei Stellen: Alle in einem Tick hielten den Server alle zwei Sekunden an.
  */
-function sprinkle(reach, times, work) {
-  const dimension = overworld(), piece = v => Math.floor((v + randInt(-reach, reach)) / 16) * 16;
-  let found = false;
-  for (const player of overworldPlayers()) {
-    const at = player.location, x0 = piece(at.x), z0 = piece(at.z);
-    for (let i = 0; i < times; i++) {
+async function sprinkle(reach, times, look) {
+  const dimension = overworld(), piece = v => Math.floor((v + randInt(-reach, reach)) / 16) * 16, changes = [];
+  const fields = overworldPlayers().map(({ location: { x, z } }) => [piece(x), piece(z)]);
+  for (let i = 0; i < times; i++) {
+    if (i && i % 3 === 0) await wait(1);
+    for (const [x0, z0] of fields) {
       const x = x0 + randInt(0, 15), z = z0 + randInt(0, 15);
-      if (isLoaded(dimension, x, z) && work(dimension, x, z)) found = true;
+      if (isLoaded(dimension, x, z)) look(dimension, x, z, change => changes.push([x, z, change]));
     }
   }
-  return found;
+  for (const [x, z, change] of changes) if (isLoaded(dimension, x, z)) change();
+  return changes.length > 0;
 }
 /** Arbeitet mit vollem Eifer, solange es etwas zu tun gibt; nach `patience` vergeblichen Malen kommt nur noch jedes `rest`-te dran. */
 function eager(patience, rest, work) {
-  let idle = 0, turn = 0;
-  return () => {
-    if (idle >= patience && ++turn % rest) return;
-    const worked = work();
-    if (worked !== undefined) idle = worked ? 0 : idle + 1;
+  let idle = 0, turn = 0, busy = false;
+  return async () => {
+    if (busy || idle >= patience && ++turn % rest) return;
+    busy = true;
+    try {
+      const worked = await work();
+      if (worked !== undefined) idle = worked ? 0 : idle + 1;
+    } finally {
+      busy = false;
+    }
   };
 }
 // Jedes dritte Mal nah beim Spieler: Dort sieht man es liegen bleiben
@@ -200,11 +211,11 @@ const reach = far => (++near % 3 ? far : 24);
 every(40, eager(6, 6, () => {
   const now = current, fall = raining();
   if (now !== "winter" && !(fall && now === "autumn")) return undefined;
-  return sprinkle(reach(64), 30, (dimension, x, z) => settle(dimension, x, z, { fall, now }));
+  return sprinkle(reach(64), 30, (dimension, x, z, act) => settle(dimension, x, z, { fall, now, act }));
 }), "Schnee und Eis");
 every(40, eager(3, 6, () => {
   const now = current;
-  return now === "winter" ? undefined : sprinkle(reach(72), 32, (dimension, x, z) => thaw(dimension, x, z, { now }));
+  return now === "winter" ? undefined : sprinkle(reach(72), 32, (dimension, x, z, act) => thaw(dimension, x, z, { now, act }));
 }), "Tauwetter");
 
 // ------------------------------------------------------------------------------------------- Laub und Blüten
@@ -226,9 +237,9 @@ every(12, () => {
       let y = top.y;
       while (y > top.y - 6 && isLeaves(idAt(dimension, { x, y: y - 1, z }))) y--;
       if (now === "spring") {
-        if (chance(0.6)) particle(player, "cherry_leaves", { x: x + rand(0, 1), y: y - 0.1, z: z + rand(0, 1) });
+        if (chance(0.6)) particle(player, "cherry_leaves", { x: x + rand(0, 1), y: y - 0.1, z: z + rand(0, 1) }, { mere: true });
       } else particle(player, "tinted_leaves", { x: x + rand(0, 1), y: y - 0.1, z: z + rand(0, 1) },
-        { count: now === "autumn" ? 4 : 2, spread: { x: 1.4, y: 0.2, z: 1.4 }, color: now === "winter" ? 0x8a6a48 : /birch/.test(top.typeId) ? BIRCH : AUTUMN[Math.abs(hue(biomeAt(dimension, top.location))) % 3] });
+        { mere: true, count: now === "autumn" ? 4 : 2, spread: { x: 1.4, y: 0.2, z: 1.4 }, color: now === "winter" ? 0x8a6a48 : /birch/.test(top.typeId) ? BIRCH : AUTUMN[Math.abs(hue(biomeAt(dimension, top.location))) % 3] });
     }
   }
 }, "Laub");

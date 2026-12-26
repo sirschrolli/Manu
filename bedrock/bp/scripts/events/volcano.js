@@ -128,8 +128,8 @@ export function erupt(crater, phase, state) {
         if (!deep) continue;
         state.smoky.add(player.id);
         const { x, y, z } = player.location;
-        particle(player, "ash", { x, y: y + 5, z }, { count: 26, spread: { x: 9, y: 4, z: 9 } });
-        particle(player, "white_ash", { x, y: y + 4, z }, { count: 10, spread: { x: 8, y: 4, z: 8 } });
+        particle(player, "ash", { x, y: y + 5, z }, { mere: true, count: 26, spread: { x: 9, y: 4, z: 9 } });
+        particle(player, "white_ash", { x, y: y + 4, z }, { mere: true, count: 10, spread: { x: 8, y: 4, z: 8 } });
       }
     }
     if (phase % 40 < 2) {

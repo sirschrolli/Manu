@@ -6,7 +6,7 @@
 //   after(ticks, fn, name)   work(generator, name)  später bzw. nach und nach – ohne Meldung, wenn die Gegend inzwischen fort ist
 import { system } from "@minecraft/server";
 import { block } from "../core/components.js";
-import { report } from "../core/time.js";
+import { job, report } from "../core/time.js";
 
 const EDGE = /^(LocationInUnloadedChunk|LocationOutOfWorldBoundaries|UnloadedChunks|InvalidEntity)Error/;
 /** Kam der Fehler nur daher, dass die Gegend nicht (mehr) geladen oder das Wesen fort ist? */
@@ -44,11 +44,11 @@ export function after(ticks, fn, name) {
   }, ticks);
 }
 export function work(generator, name) {
-  return system.runJob((function* () {
+  job((function* () {
     try {
       yield* generator;
     } catch (error) {
       if (!edge(error)) report(name, error);
     }
-  })());
+  })(), name);
 }

@@ -278,7 +278,7 @@ function air(player, rows) {
   for (const [name, count] of rows) {
     if (name === "underwater" && !(wet ??= submerged(player, head))) continue;
     if (name !== "underwater" && player.dimension.id === "minecraft:overworld" && roofedAt(player.dimension, head.x, head.y, head.z)) return;
-    particle(player, name, at, { count, spread: { x: 6, y: 2.5, z: 6 } });
+    particle(player, name, at, { mere: true, count, spread: { x: 6, y: 2.5, z: 6 } });
   }
 }
 
