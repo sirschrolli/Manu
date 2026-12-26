@@ -8,6 +8,7 @@
 import { on } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
 import { every, report } from "../core/time.js";
+import { sweep } from "./build.js";
 import { PUZZLE } from "./generated/puzzle.js";
 import { SITES } from "./generated/sites.js";
 import { byGenerator } from "./grid.js";
@@ -234,7 +235,11 @@ export async function shape(place) {
     const relief = new Relief(dimension);
     if (!(await work(uneven(place, relief), "Hang?"))) return done();
     const slate = new Slate(dimension), columns = await work(bank(place, relief, slate), "Hang");
-    if (columns) await work(slate.carve(), "Gelände");
+    if (columns) {
+      await work(slate.carve(), "Gelände");
+      // (Zuckerrohr, das nun nicht mehr am Wasser steht, fällt ab)
+      await sweep(dimension, [box.x0 - AROUND, -16, box.z0 - AROUND, box.x1 + AROUND, 16, box.z1 + AROUND], 0, floorOf(place), 0);
+    }
     trace("Hang an", place.kind, box.x0, box.z0, "Säulen", columns);
     banked.push(`${place.kind} ${place.x} ${place.z}: ${columns} Säulen`);
     done();

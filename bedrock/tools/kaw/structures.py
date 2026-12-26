@@ -555,8 +555,10 @@ GATES = {f"{MOD}:{n}" for n in ("dungeon_gate", "dungeon_exit", "void_rift", "ab
 #: Mehr gesetzte Blöcke hat keine Kachel (außer einer einzelnen Schicht): Sie entsteht in einem einzigen Schritt, je Block etwa zwei Mikrosekunden auf
 #: dem Server, auf einem Handy das Vierfache – und der Schritt soll nicht zu spüren sein.
 FULL = 3000
+#: Wohin ein Weg im Muster läuft
+WAYS = {"east": (1, 0), "west": (-1, 0), "north": (0, -1), "south": (0, 1)}
 #: Was am Block darüber hängt oder ohne ihn zerfällt
-HANGS = re.compile(r"vines|hanging_(?:moss|roots)|spore_blossom|icicle|cocoon|kelp|tall_seagrass")
+HANGS = re.compile(r"vines|hanging_(?:moss|roots)|spore_blossom|icicle|cocoon|kelp|tall_seagrass|chandelier|silk_strands")
 
 
 def _hanging(palette) -> np.ndarray:
@@ -564,7 +566,7 @@ def _hanging(palette) -> np.ndarray:
     out = []
     for name, states in palette:
         s = dict(states)
-        out.append(bool(HANGS.search(name) or s.get("hanging") in (True, 1) or s.get("attachment") == "hanging" or s.get("upper_block_bit") is False
+        out.append(bool(HANGS.search(name) or s.get("hanging") in (True, 1) or s.get("kaw:hanging") in (True, 1) or s.get("attachment") == "hanging" or s.get("upper_block_bit") is False
                         or name.endswith("_door") and "trapdoor" not in name))
     return np.array(out + [False])
 
@@ -746,8 +748,15 @@ class Builder:
                 entry["floor"] = info["origin"][1]
                 if "door" in info:
                     entry["front"] = doorstep(info)
+            # (ein Weg, der im Muster steigt oder auf einer Terrasse liegt: [Richtung x, z, Anfang x, z, Höhe des Belags je Schritt …] – der Bauhof zieht sie ab, sonst
+            #  schwebte er in der Welt noch einmal so hoch über dem Land)
+            #  (im Pfahldorf liegen die Stege überall zwei Blöcke höher als das Land: Das soll so sein)
+            heights, usual = info.get("heights") or [] if what == "road" else [], 1 if sample.info.get("style") == "stilt" else -1
+            if any(h != usual for h in heights):
+                entry["slope"] = [*WAYS[info["direction"]], info["origin"][0], info["origin"][2], *(h - usual - 1 for h in heights)]
+            low, high = (info["origin"][1] - 1, info["origin"][1] + 4) if what == "building" else (min(heights, default=-1), max(heights, default=-1) + 5)
             entry["tiles"] = self.tiles(f"{name}/{i}", origin, mason.structure(origin, cells))
-            entry["rows"] = rows(cells, origin, info["origin"][1] - 1 if what == "building" else -1, (info["origin"][1] if what == "building" else 0) + 4)
+            entry["rows"] = rows(cells, origin, low, high)
             self.details(entry, sample, mason, origin, cells, i)
             parts.append(entry)
         first = sample.parts[0][1]

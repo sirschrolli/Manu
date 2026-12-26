@@ -47,4 +47,7 @@ Wasser, Kanten, Bewohner, Keller, Drehung. Gut waren von Anfang an Drehung, Kell
 | Ein Fluss, der in den Grundriss reichte, blieb als schmaler Graben neben den Zelten stehen (Expedition). | Er wird mit aufgefüllt; Burggräben sind ringsum geschlossen und bleiben. |
 | Uferdörfer mit Stegen und Booten standen mitten im Land. | `world/villages.js` nimmt dort ein anderes Dorf derselben Bauweise. |
 | Nach dem Roden lagen Bambus, Schneebälle und Blumen herum, jedes Stück ein eigenes Wesen. | Der Bauhof räumt sie weg (`build.js`: `CHAFF`). |
-
+| Dörfer am Hang: Jede Säule der Wege und Plätze bekam ihre eigene Höhe. Torbögen standen in Stufen zerschert, eine Torsäule fiel 16 Blöcke tief in einen Graben. | Der Platz ist eben wie in Java, Torbögen und Laternen bleiben in einem Stück, schmale Gräben werden überbrückt (`build.js`: `street`). |
+| Die Tafeln an den Dorftoren waren leer. | Dort steht der Name des Dorfs. |
+| In einer Reichsburg lagen zwei Kronleuchter am Boden: Ihre Kette kam erst mit der nächsten Kachel. Ebenso einzelne eigene Hängelaternen. | Sie werden mit dem Block darüber gesetzt (`structures.py`: `HANGS`, `kaw:hanging`). |
+| Eine Turmwache lief auf Streife von der Plattform und fiel hinunter. | Wer auf einem Turm oder Wehrgang steht, hält dort die Stellung (in Java geht er Streife). |

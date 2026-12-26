@@ -89,6 +89,9 @@ Probe: `VORHER=… AKTE=1.0.3 TESTS=angeschnitten`.
 `yard.js` baut Dörfer (jedes Haus steht auf seiner eigenen Höhe; wo eins hingehört, sagt das Los des Generators), Buchten (die Seeseite muss zum Wasser zeigen),
 Burgen und Wachtürme der Reiche, alles Einmalige, Nether und End.
 
+Der Belag der Wege und die Mauern liegen Säule für Säule auf dem Land, schmale Gräben werden überbrückt. Der Platz ist eben, und was auf einem Weg gebaut und höchstens elf
+Blöcke breit ist (Torbogen, Laterne mit Arm), steht in einem Stück auf einer Höhe; seine Pfosten reichen bis zum Boden (`build.js`: `street`).
+
 Uferdörfer (mit Stegen und Booten) würfelt der Same, bevor jemand das Land kennt. Enden ihre Stege nicht im Wasser, setzt `villages.js` kurz vor dem Bauen ein anderes
 Dorf derselben Bauweise an dieselbe Stelle; in Java entscheidet das der Grundriss selbst.
 
@@ -292,6 +295,7 @@ Raum stockfinster?), ein Bild mit `tools/bauwerk_schau.py` und auf dem Server `t
 - `python3 bedrock/tools/pruefe_wege.py ORDNER` prüft auch den Weltgenerator: Jede Vorlage muss von einem Satz aus erreichbar sein, und nichts Genanntes darf fehlen.
 - `TESTS=nestritt` (acht Minuten): ob beim Ritt oder Flug geradewegs zu den Drachennestern alles steht; `TESTS=bauzeit` wie lange Dorf, Burg und Nest brauchen;
   `TESTS=wachturm` die Türme an den Grenzen. `STRECKE=3 SCHWACH=50`: drei Spieler auf einem schwachen Server, mit und ohne Addon (`tools/strecke/`).
+- `TESTS=dorf_am_hang` (zwei Minuten): ebener Platz, unzerscherte Tore, der Dorfname an ihrer Tafel, Wege über einen Graben.
 - `TESTS=boeschung` (eine Minute): Hang vor einer freistehenden Platte, Geröll an der Wand, Fluss und Burggraben, und dass auf ebenem Land nichts geschieht.
 - `TESTS=liegt_herum` was nach dem Bauen als Gegenstand herumliegt; `TESTS=last_siedlung` (zwölf Minuten) was eine arbeitende Siedlung, ein Dorf und eine Burg
   den Geräten zumuten: Aufrufe, Würfel, Wesen in Bewegung, Gegenstände am Boden. `TESTS=langsam,rennen` nennt jeden Schritt, der zu lange dauert.

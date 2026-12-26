@@ -320,9 +320,9 @@ const smooth = t => t * t * (3 - 2 * t);
 /**
  * Ebnet den Bauplatz: Innerhalb des Grundrisses liegt der Boden danach auf `floor` (oberster Block), ringsum geht er über `margin` Blöcke sanft
  * in das Gelände über. Hügel werden abgetragen, Senken aufgefüllt – mit dem, was dort ohnehin liegt. `fluid`: womit Abgetragenes gefüllt wird
- * (unter Wasser: Wasser). `base`: woraus unter dem Bauwerk ein Sims wächst, wo gar kein Boden ist (Rand einer Insel im End). `slate`: die Tafel.
+ * (unter Wasser: Wasser). `track`: `relief` kennt danach die neuen Höhen. `base`: woraus unter dem Bauwerk ein Sims wächst, wo gar kein Boden ist (Rand einer Insel im End). `slate`: die Tafel.
  */
-export function* level(relief, rows, ox, oz, floor, { margin = 7, fluid = AIR, clear = 0, sea, base, slate: given } = {}) {
+export function* level(relief, rows, ox, oz, floor, { margin = 7, fluid = AIR, clear = 0, sea, base, slate: given, track } = {}) {
   const { cells, wide, long, x0, z0, far } = distances(rows, margin), slate = given ?? new Slate(relief.dimension), empty = slate.number(fluid);
   /** Wo im Grundriss über dem neuen Boden noch etwas stehen könnte: 1 bis `clear`, 2 zwei Lagen höher (dort wurde abgetragen) */
   const above = new Uint8Array(clear ? wide * long : 0), shared = slate.columns.size > 0;
@@ -356,6 +356,7 @@ export function* level(relief, rows, ox, oz, floor, { margin = 7, fluid = AIR, c
         if (inside && clear) above[j * wide + i] = 2;
       }
       slate.run(x, z, target, target, g.water && g.id === "minecraft:dirt" && target >= (sea ?? 62) ? "minecraft:grass_block" : g.id);
+      if (track) relief.columns.set(x * 65536 + z, { ...g, y: target, water: Math.max(0, g.y + g.water - target) });
     }
   }
   if (clear) {

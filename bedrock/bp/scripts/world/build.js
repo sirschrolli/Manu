@@ -156,12 +156,12 @@ export function footprint(rows, box) {
 /** So weit neben dem gerodeten Kasten verschwinden noch Äste und liegende Stämme (boughs.js) – mit dem Laub, das darauf liegt */
 const BRANCHES = 13;
 /** Macht auf der Tafel den Platz für einen Grundriss frei und eben; `floor`: Höhe des obersten Bodenblocks. */
-async function prepare(slate, relief, rows, x, z, floor, { margin = 7, clear = 6, fluid, sea, base } = {}) {
+async function prepare(slate, relief, rows, x, z, floor, { margin = 7, clear = 6, fluid, sea, base, track } = {}) {
   if (!rows?.length) return;
   const [x0, z0, x1, z1] = footprint(rows);
   trace("ebne", x + x0, z + z0, x + x1, z + z1, "auf", floor);
   if (!fluid) await work(clearTrees(slate, x + x0 - 3, floor - 2, z + z0 - 3, x + x1 + 3, Math.min(floor + 38, relief.dimension.heightRange.max - 1), z + z1 + 3, exists), "Roden");
-  await work(level(relief, rows, x, z, floor, { margin, clear, fluid, sea, base, slate }), "Ebnen");
+  await work(level(relief, rows, x, z, floor, { margin, clear, fluid, sea, base, slate, track }), "Ebnen");
   // im Grundriss selbst kommt gleich das Bauwerk: Dort weicht alles, was wächst
   const within = (px, py, pz) => {
     const row = pz - z - rows[0];
@@ -303,6 +303,76 @@ function* drape(slate, name, part, { x, z }, height, clean = false, late = slate
   }
 }
 
+/** Was auf einem Dorfweg gebaut und höchstens so viele Blöcke breit ist, bleibt in einem Stück; so tief reichen seine Pfosten, wo daneben ein Graben ist */
+const WHOLE = 11, DEEPEST = 24;
+/** Wie `drape`, für die Wege eines Dorfs: Der Belag liegt Säule für Säule auf dem Land. Ein Torbogen, eine Laterne mit Arm, ein Wegweiser aber stehen auf EINER Höhe und
+ *  bekommen festen Stand (wie VillageGates in Java) – sonst wären sie am Hang in Stufen zerschert. Gibt die Tafeln zurück: [[Schild, Stelle in der Welt] …] */
+function* street(slate, name, part, { x, z }, height, late) {
+  const columns = new Map(), built = new Map(), keyOf = (a, c) => (a + 512) * 1024 + c + 512, solid = block => block && block.type.id !== "minecraft:air";
+  // Steigt der Weg schon im Muster (Hangdorf), zählt jede Lage ab seinem Belag: Das Land hat hier seinen eigenen Hang
+  const [dx, dz, ox, oz, ...rise] = part.slope ?? [], baseOf = (a, c) => (rise.length ? rise[Math.max(0, Math.min(rise.length - 1, (a - ox) * dx + (c - oz) * dz))] + 1 : 0);
+  for (const [i, [a, b, c]] of part.tiles.entries()) {
+    const tile = world.structureManager.get(`kaw:${name}_${i}`);
+    if (!tile) continue;
+    const { x: sx, y: sy, z: sz } = tile.size;
+    for (let tx = 0; tx < sx; tx++) for (let tz = 0; tz < sz; tz++) {
+      const key = keyOf(a + tx, c + tz);
+      let column = columns.get(key);
+      for (let ty = 0; ty < sy; ty++) {
+        const block = tile.getBlockPermutation({ x: tx, y: ty, z: tz });
+        if (!block) continue;
+        if (!column) columns.set(key, (column = { a: a + tx, c: c + tz, base: baseOf(a + tx, c + tz), blocks: new Map() }));
+        column.blocks.set(b + ty, block);
+        if (b + ty >= column.base + 2 && solid(block)) built.set(key * 128 + b + ty + 32, column);
+      }
+      if ((tx * sz + tz) % 16 === 0) yield;
+    }
+  }
+  // Was wenigstens zwei Blöcke über dem Weg zusammenhängt, ist ein Ding – samt den Pfosten, auf denen es steht
+  const seen = new Set();
+  for (const first of built.keys()) {
+    if (seen.has(first)) continue;
+    const thing = [first], area = [Infinity, Infinity, -Infinity, -Infinity];
+    seen.add(first);
+    for (let k = 0; k < thing.length; k++) {
+      const { a, c } = built.get(thing[k]), dy = thing[k] % 128 - 32;
+      [area[0], area[1], area[2], area[3]] = [Math.min(area[0], a), Math.min(area[1], c), Math.max(area[2], a), Math.max(area[3], c)];
+      for (let da = -1; da <= 1; da++) for (let dc = -1; dc <= 1; dc++) for (let d = dy - 1; d <= dy + 1; d++) {
+        const next = keyOf(a + da, c + dc) * 128 + d + 32;
+        if (built.has(next) && !seen.has(next)) seen.add(next), thing.push(next);
+      }
+      if (k % 24 === 23) yield;
+    }
+    if (area[2] - area[0] >= WHOLE || area[3] - area[1] >= WHOLE) continue;                     // (eine Mauer folgt weiter dem Land)
+    // (`ground`: um so viel liegt das ganze Ding höher als im Muster)
+    const heights = [];
+    for (let a = area[0]; a <= area[2]; a++) for (let c = area[1]; c <= area[3]; c++) heights.push((height(x + a, z + c) ?? -999) + 1 - baseOf(a, c));
+    const ground = heights.sort((p, q) => p - q)[heights.length >> 1];
+    if (ground < -500) continue;
+    for (const cell of thing) {
+      const column = built.get(cell);
+      let low = Math.min(column.low ?? 99, cell % 128 - 32);
+      while (low > column.base && solid(column.blocks.get(low - 1))) low--;
+      Object.assign(column, { ground, low });
+    }
+    yield;
+  }
+  let n = 0;
+  for (const { a, c, base, blocks, ground, low = 99 } of columns.values()) {
+    if (++n % 16 === 0) yield;
+    const px = x + a, pz = z + c, top = height(px, pz);
+    if (top === undefined) continue;
+    const put = (from, to, block) => (HANGS.test(block.type.id) ? late : slate).run(px, pz, from, to, block);
+    for (const [dy, block] of blocks) if (dy < low) put(top + 1 + dy - base, top + 1 + dy - base, block);
+    for (const [dy, block] of blocks) if (dy >= low) put(ground + dy, ground + dy, block);
+    if (low === base && ground + low > top + 1) put(Math.max(top + 1, ground + low - DEEPEST), ground + low - 1, blocks.get(low));
+  }
+  return (part.signs ?? []).flatMap(sign => {
+    const [a, dy, c] = sign, column = columns.get(keyOf(a, c)), up = column && (dy >= (column.low ?? 99) ? column.ground : (height(x + a, z + c) ?? NaN) + 1 - column.base);
+    return Number.isFinite(up) ? [[sign, { x: x + a, y: up + dy, z: z + c }]] : [];
+  });
+}
+
 /** So viel muss rings um ein Bauwerk geladen sein: so weit wird geebnet, gerodet und gemäht (die Aschenesse reicht mit ihren Brücken weiter als ihr Dom). */
 export const RIM = 18;
 const RIM_DOME = 4;
@@ -350,7 +420,7 @@ async function quarter(kind, { dimension, x, y, z }, [x0, z0, x1, z1]) {
 
 /** Ein Dorf: Jedes Haus bekommt seine eigene Höhe, die Wege folgen dem Land. Gibt die Höhen der Bauteile zurück (0 = wie im Muster). */
 async function village(site, spec, { dimension, x, y, z, relief, level: flat }) {
-  const lifts = [], houses = [], slate = new Slate(dimension);
+  const lifts = [], houses = [], squares = [], slate = new Slate(dimension);
   const smooth = (px, pz) => {
     let sum = 0, n = 0;
     for (let dx = -1; dx <= 1; dx++) {
@@ -364,17 +434,40 @@ async function village(site, spec, { dimension, x, y, z, relief, level: flat }) 
     }
     return n ? Math.round(sum / n) : undefined;
   };
+  /** Ein schmaler Graben quer über den Weg bekommt eine Brücke, statt dass der Weg hineinfällt */
+  const known = new Map(), over = (px, pz) => {
+    const key = px * 65536 + pz;
+    if (known.has(key)) return known.get(key);
+    let own = smooth(px, pz);
+    if (own !== undefined) {
+      const near = [[5, 0], [-5, 0], [0, 5], [0, -5], [4, 4], [-4, 4], [4, -4], [-4, -4]].map(([dx, dz]) => smooth(px + dx, pz + dz) ?? own).sort((p, q) => p - q), middle = near[4];
+      if (middle - own > 3) own = middle;
+    }
+    known.set(key, own);
+    return own;
+  };
+  // Der Platz ist eben wie in Java (VillageSquare): Brunnenhaus und Marktstände stehen gerade. Danach richten sich Häuser und Wege ringsum. (Im Pfahldorf trägt ihn das Wasser.)
+  for (const [i, part] of spec.parts.entries()) {
+    if (!flat || part.kind !== "square" || spec.info?.style === "stilt") continue;
+    const [x0, z0, x1, z1] = footprint(part.rows, part.box), lie = relief.survey(x + x0, z + z0, x + x1, z + z1, 3);
+    if (!lie.n) continue;
+    const ground = Math.max(lie.water > 0.3 ? 63 : -60, lie.middle);
+    lifts[i] = ground - (y - 1);
+    squares.push([i, part, ground]);
+    await prepare(slate, relief, part.rows, x, z, ground, { margin: 7, clear: 12, sea: 62, track: true });
+  }
   // erst die Höhen aller Häuser, dann die Wege, zuletzt die Häuser (sie liegen über den Wegen)
   for (const [i, part] of spec.parts.entries()) {
+    if (lifts[i] !== undefined) continue;
     if (part.floor === undefined) {
       // (Wege, Plätze und Mauern liegen Säule für Säule auf dem Land. Wer dort steht, richtet sich nach dem Land an seinem Platz: der Händler am Marktstand, die Wachen.)
-      const over = ([a, , c]) => (smooth(x + Math.floor(a), z + Math.floor(c)) ?? y - 1) - (y - 1), spots = (part.people ?? []).map(p => p[5]?.work ?? p.slice(1, 4));
-      lifts.push(!flat ? 0 : spots.length ? spots.map(over) : over([(part.box[0] + part.box[3]) / 2, 0, (part.box[2] + part.box[5]) / 2]));
+      const lift = ([a, , c]) => (smooth(x + Math.floor(a), z + Math.floor(c)) ?? y - 1) - (y - 1), spots = (part.people ?? []).map(p => p[5]?.work ?? p.slice(1, 4));
+      lifts[i] = !flat ? 0 : spots.length ? spots.map(lift) : lift([(part.box[0] + part.box[3]) / 2, 0, (part.box[2] + part.box[5]) / 2]);
       continue;
     }
     const [x0, z0, x1, z1] = footprint(part.rows, part.box), lie = flat && relief.survey(x + x0, z + z0, x + x1, z + z1, 4);
     if (!lie?.n) {
-      lifts.push(0);
+      lifts[i] = 0;
       houses.push([i, part, y + part.floor]);
       continue;
     }
@@ -384,29 +477,40 @@ async function village(site, spec, { dimension, x, y, z, relief, level: flat }) 
     let floor = lie.middle;
     if (ahead !== undefined) floor = Math.max(lie.middle - 3, Math.min(lie.middle + 3, Math.max(ahead, Math.min(ahead + 1, floor))));
     floor = stilt ? Math.max(wet ? 62 : -60, floor) + 1 : Math.max(wet ? 63 : -60, floor);
-    lifts.push(floor - y - part.floor);
+    lifts[i] = floor - y - part.floor;
     houses.push([i, part, stilt ? floor - 1 : floor]);
   }
   for (const [, part, ground] of houses) {
-    if (flat) await prepare(slate, relief, part.rows, x, z, ground, { margin: 4, clear: 8, sea: 62 });
+    if (flat) await prepare(slate, relief, part.rows, x, z, ground, { margin: 4, clear: 8, sea: 62, track: true });
   }
-  const roads = spec.parts.map((part, i) => [`${spec.name}/${part.n ?? i}`, part]).filter(([, part]) => part.floor === undefined);
+  const roads = spec.parts.map((part, i) => [`${spec.name}/${part.n ?? i}`, part, i]).filter(([, part, i]) => part.floor === undefined && !squares.some(([square]) => square === i));
   if (flat) {
     // erst alle Wege roden, dann alle legen: Sonst nähme der nächste Weg dem vorigen die Laternenpfähle
     for (const [, part] of roads) {
       const [x0, z0, x1, z1] = footprint(part.rows, part.box);
       await work(clearTrees(slate, x + x0 - 1, y - 12, z + z0 - 1, x + x1 + 1, y + 26, z + z1 + 1, exists), "Roden");
     }
-    const late = new Slate(dimension);
+    const late = new Slate(dimension), boards = [];
     for (const [name, part] of roads) {
-      await work(drape(slate, name, part, { x, z }, smooth, false, late), "Wege");
+      boards.push(...await work(street(slate, name, part, { x, z }, over, late), "Wege"));
       const [x0, z0, x1, z1] = footprint(part.rows, part.box);
       await work(weed(slate, x + x0 - BRANCHES, y - 24, z + z0 - BRANCHES, x + x1 + BRANCHES, y + 30, z + z1 + BRANCHES), "Mähen");
     }
     await work(slate.carve(), "Gelände");
     await work(late.carve(), "Laternen am Weg");
-  } else for (const [name, part] of roads) await tiles(name, part.tiles, dimension, x, y, z);
-  for (const [i, part] of houses) {
+    // (am Dorftor steht der Name des Dorfs)
+    for (const [sign, at] of boards) {
+      try {
+        label(sign, dimension, at);
+      } catch (error) {
+        report("Schild", error);
+      }
+    }
+  } else for (const [name, part] of roads) {
+    await tiles(name, part.tiles, dimension, x, y, z);
+    labels(part.signs, dimension, x, y, z);
+  }
+  for (const [i, part] of [...squares, ...houses]) {
     await tiles(`${spec.name}/${part.n ?? i}`, part.tiles, dimension, x, y + lifts[i], z, part.corners);
     labels(part.signs, dimension, x, y + lifts[i], z);
   }

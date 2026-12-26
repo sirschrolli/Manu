@@ -7,7 +7,7 @@
 //   p.anchor("throne"), p.marks("keeper_stone"), p.dimension, p.x, p.y, p.z, p.box, p.info
 //   p.data.besiegt = true; p.save();                                       // was ein Thema sich zu diesem Ort merken will
 //
-// Nachrichten (core/bus.js): place_entered { player, id, first, place }, person_placed { entity, place, occasion, details }, place_built { place }.
+// Nachrichten (core/bus.js): place_entered { player, id, first, place }, person_placed { entity, place, occasion, details, high }, place_built { place }.
 import { system, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
@@ -188,7 +188,8 @@ export class Place {
         const lift = raised(this.entry.h?.[i], j), moved = {}, own = v => part.floor === undefined && Math.hypot(v[0] + 0.5 - a, v[2] + 0.5 - c) < 1;
         for (const [k, v] of Object.entries(details ?? {})) moved[k] = Array.isArray(v) && v.length === 3 && v.every(n => typeof n === "number") ? this.at(v, own(v) ? lift : this.lift(v)) : v;
         if (this.turn && moved.yaw !== undefined) moved.yaw = (moved.yaw + 90 * this.turn) % 360;
-        out.push({ id, ...this.spot([a, b, c], lift), occasion, details: moved });
+        // (`high`: oben auf einem Turm oder Wehrgang)
+        out.push({ id, ...this.spot([a, b, c], lift), occasion, details: moved, high: b >= 6 });
       }
     });
     return out;
@@ -304,12 +305,12 @@ function populate(place) {
   const people = place.people(), done = place.entry.n ?? 0, outside = (place.spec.parts ?? []).flatMap(part => (part.people ?? []).map(() => part.floor === undefined));
   let i = done;
   for (; i < people.length && !bare(people[i]); i++) {
-    const { id, occasion } = people[i];
+    const { id, occasion, high } = people[i];
     try {
       const { at, details } = outside[i] ? seated(place, people[i]) : { at: people[i], details: people[i].details };
       const entity = place.dimension.spawnEntity(id, { x: at.x, y: at.y + 0.05, z: at.z }, { initialPersistence: true, initialRotation: details.yaw ?? 0 });
       entity.setDynamicProperty("kaw:place", place.id);
-      emit("person_placed", { entity, place, occasion, details });
+      emit("person_placed", { entity, place, occasion, details, high });
     } catch (error) {
       if (String(error).includes("Unloaded") || String(error).includes("unloaded")) break;
       report(`Bewohner ${id}`, error);
