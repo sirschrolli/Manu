@@ -21,6 +21,8 @@ const on = (...effects) => ({ effects }), self = (...effects) => ({ self: effect
 const nearer = (from, to) => does(({ mob, me }) => Math.hypot(mob.location.x - me.location.x, mob.location.z - me.location.z) >= from && Math.hypot(mob.location.x - me.location.x, mob.location.z - me.location.z) <= to);
 
 /** Wesen -> Kunst -> [Abstand, was geschehen muss, wie man ausweicht ({ step, side, when, jump }); ohne: gar nicht] */
+/** Hängt er in einem Netz? Er steht in den Bahnen genau auf einer Blockgrenze: Es zählt jeder Block, den er berührt, nicht nur der unter seinem Mittelpunkt. */
+const webbed = (dimension, { x, y, z }) => [-0.25, 0.25].some(dx => [-0.25, 0.25].some(dz => dimension.getBlock({ x: x + dx, y: y + 0.1, z: z + dz })?.typeId === "minecraft:web"));
 const CASES = {
   werewolf: { howl: [8, self("speed", "strength")], pounce: [6, m(9 / 7), LATE] },
   mire_shambler: { throwing: [8, 5, { ...SIDE, when: 1 }], grasp: [2.6, 2.5, { step: 6, when: 2 }] },
@@ -57,7 +59,7 @@ const CASES = {
   scarab: { leap: [6, nearer(0, 4)], swarm: [6, self("speed")] },
   sand_wraith: { sand_blast: [5, 3, { step: 7 }], dissolve: [7, nearer(1, 4)] },
   spiderling: { pounce: [5, nearer(0, 3.6)], brood: [6, self("speed")] },
-  web_weaver: { web_spit: [8, 2, { step: 4, when: 1 }], web_trap: [6, does(({ me, dimension }) => dimension.getBlock(me.location)?.typeId === "minecraft:web")] },
+  web_weaver: { web_spit: [8, 2, { step: 4, when: 1 }], web_trap: [6, does(({ me, dimension }) => webbed(dimension, me.location))] },
   spore_puffer: { spore_cloud: [2.4, on("nausea", "poison"), { step: 7 }], spore_burst: [2.2, 3, { step: 5 }] },
   shroom_walker: { cap_slam: [2.2, 6, { step: 5 }], root_grab: [6, 3, { step: 4 }] },
   clockwork_soldier: { spring_lunge: [5, plus(2), LATE], gear_spin: [2, 5, { step: 5 }], run_down: [6, does(() => true)] },
@@ -240,10 +242,12 @@ probe("Eigenheiten der besonderen Wesen", async ({ ok, equal, player, dimension,
   zombie.addEffect("fire_resistance", 2000);
   const band = [summon("centaur", -4, 4), summon("centaur", -5, 1)];
   log = [];
-  ok(await until(() => log.some(h => h.to === zombie.id && band.some(c => c.id === h.by)), 200, 4), "ein Zentaur schießt auf den Untoten");
+  // (gefragt ist, wen sie jagen: Ein Pfeil, der den Zombie neben ihm verfehlt, trifft wie in Java auch einen Menschen in der Schusslinie)
+  const hunted = new Set(), aim = () => band.forEach(c => c.isValid && fightOf(c)?.target?.isValid && hunted.add(fightOf(c).target.id));
+  ok(await until(() => (aim(), log.some(h => h.to === zombie.id && band.some(c => c.id === h.by))), 200, 4), "ein Zentaur schießt auf den Untoten");
   if (zombie.isValid) zombie.remove();
-  await wait(20);
-  ok(!log.some(h => h.to === me.id && band.some(c => c.id === h.by)), "Zentauren tun Menschen nichts");
+  for (let i = 0; i < 10; i++) aim(), await wait(2);
+  ok(hunted.has(zombie.id) && !hunted.has(me.id), `Zentauren jagen den Untoten, nie den Menschen (${hunted.size} Ziele)`);
   gear.setEquipment("Mainhand", new ItemStack("minecraft:golden_carrot", 2));
   const near = band.find(c => c.isValid);
   me.teleport({ x: near.location.x - 1.6, y: spot.y, z: near.location.z }, { facingLocation: { ...near.location, y: near.location.y + 1 } });

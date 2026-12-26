@@ -90,5 +90,7 @@ Mit der Welt wächst nur, was erkundet oder begonnen wird: neues Land und Dungeo
 
 ## Noch ungeklärt
 
-- `krieg_reiche`, „Heerhaufen rückt nicht vor“: schlug in zwei von vier Läufen fehl, auch in Läufen ohne diese Änderungen.
+- `krieg_reiche`, „Heerhaufen rückt nicht vor“: schlug in zwei von vier Läufen fehl, auch in Läufen anderer Helfer ohne diese Änderungen.
+- `besondere`, „web_weaver.web_trap“: war einmal rot (26.12., 2:35). Im Labor fing die Netzfalle in achtzig von achtzig Versuchen, mitten im Block und auf der Blockgrenze; die Ursache ist nicht gefunden. Die Probe
+  schaut jetzt auf jeden Block, den der Gefangene berührt.
 - Eine Zuschauerin hatte nach einem Bosskampf zweimal einen Stapel im Inventar. Seit dem Merge mit 2810fad2 trat es nicht mehr auf; die Probe nennt jetzt den Gegenstand.

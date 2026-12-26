@@ -90,7 +90,7 @@ probe("Mehrspieler: am selben Ding", async ({ ok, equal, player, dimension, at, 
   equal([rules(town, bert.id), town.rule.tax], [false, mood], "Abgesetzt ändert er nichts mehr, auch nicht im offenen Fenster");
   equal(hireCitizen(bert, town, "farmer"), "not_owner", "… und wirbt niemanden an");
   answers(bert, []);
-  endTown?.(town, dimension);
+  endTown(town);
 
   // Ein Söldner, zwei Dienstherren
   const board = { x: at.x + 4, y: at.y, z: at.z - 8 }, man = spawnMercenary(dimension, board, { x: at.x + 0.5, y: at.y, z: at.z - 4.5 }, "swordsman", 0);
