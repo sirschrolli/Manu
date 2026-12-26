@@ -16,11 +16,8 @@ import { feat, titleFor } from "../frame.js";
 import { veil } from "../veil.js";
 import { bloodOf, BLOOD_TICKS, GARLIC, inSun, isVampire, MAX_BLOOD, mortal, of, phase, rank, TAG, vampireMode, vampires } from "./state.js";
 import { gain, reweigh } from "./path.js";
-import { bossOf } from "../../boss/core/define.js";
-import { harshly } from "../../boss/core/mettle.js";
-import { on } from "../../core/bus.js";
 
-const DAY ={ damage: -0.25, speed: -0.1 }, NIGHT = { damage: 0.25, speed: 0.12 };
+const DAY = { damage: -0.25, speed: -0.1 }, NIGHT = { damage: 0.25, speed: 0.12 };
 export const bloodDamage = p => 0.15 * p + 0.012 * p * p;
 export const bloodSpeed = p => 0.004 * p + 0.0003 * p * p;
 
@@ -105,28 +102,23 @@ export function spend(player, points) {
   update(player);
   return true;
 }
-/** So viele Blutpunkte bringt dieses Opfer: fünf, wer in Java als Boss gilt (Hardness.isBoss: Drachen, Erzmagier, Könige und Herrscher, Wither, Enderdrache, Mini-Bosse). */
+/** So viele Blutpunkte bringt dieses Opfer. */
 export function bloodFor(victim) {
   const family = victim.getComponent("minecraft:type_family"), is = name => !!family?.hasTypeFamily(name);
-  if (harshly(victim)) return 5;
+  if (is("kaw_boss") || is("wither") || is("dragon") || victim.typeId === "minecraft:warden") return 5;
   if (victim.typeId === "minecraft:player" || is("villager") || is("kaw_villager") || is("kaw_people") || is("kaw_soldier") || is("wandering_trader")) return 2;
   return 1;
 }
-/** Ein Vampir hat getötet: Blut für ihn und ein Herz. */
-function drink(killer, victim) {
-  if (!killer?.isValid || killer.id === victim.id || !isVampire(killer) || victim.getComponent("minecraft:type_family")?.hasTypeFamily("inanimate")) return;
-  const at = victim.location;
-  feed(killer, bloodFor(victim));
-  heal(killer, 2);
-  particle(victim.dimension, "dust", { ...at, y: at.y + 0.9 }, { count: 14, spread: { x: 0.3, y: 0.4, z: 0.3 }, color: 0x8a0a1a, size: 1 });
-}
-// Ein Boss stirbt nicht wie andere: Sein Gerüst nimmt ihn nach dem letzten Auftritt fort und sagt nur an, wer ihn fällte
-on("boss_defeated", ({ boss, killer }) => void (bossOf(boss) && drink(killer, boss)));
 
 world.afterEvents.entityDie.subscribe(guard("Vampir: Tod", ({ deadEntity: victim, damageSource }) => {
   if (!victim.isValid) return;
   const killer = damageSource.damagingEntity?.isValid ? damageSource.damagingEntity : undefined;
-  drink(killer, victim);
+  if (killer && killer.id !== victim.id && isVampire(killer) && !victim.getComponent("minecraft:type_family")?.hasTypeFamily("inanimate")) {
+    const at = victim.location;
+    feed(killer, bloodFor(victim));
+    heal(killer, 2);
+    particle(victim.dimension, "dust", { ...at, y: at.y + 0.9 }, { count: 14, spread: { x: 0.3, y: 0.4, z: 0.3 }, color: 0x8a0a1a, size: 1 });
+  }
   if (victim.typeId !== "minecraft:player") return;
   // wen ein Vampir tötet, der wird selbst einer (nur im Vampir-Modus)
   if (killer && vampireMode() && !isVampire(victim) && (killer.typeId === "kingdomsatwar:vampire" || isVampire(killer))) turn(victim, true);

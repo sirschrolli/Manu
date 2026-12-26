@@ -148,20 +148,17 @@ every(20, () => {
   const done = new Set();
   for (const player of everyone()) {
     if (!player.isValid) continue;
-    const crystals = around(player).filter(({ id }) => id === FLOAT || id === HOIST);
     for (const e of player.dimension.getEntities({ location: player.location, maxDistance: 18, closest: 24, excludeTypes: ["minecraft:item", "minecraft:xp_orb", "minecraft:player"] })) {
       if (done.has(e.id) || !e.getComponent("minecraft:health")) continue;
       done.add(e.id);
       check(e, false);
-      if (crystals.length) buoy(e, crystals);
     }
-    if (!spectator(player)) lift(player);
+    lift(player);
   }
   if (last.size > 400) last.clear();
 }, "Blöcke spüren (Tiere)");
 
 // ------------------------------------------------------------------------------------------- Was in der Nähe wirkt: Schwebe- und Hubkristalle, Spinneneier
-const FLOAT = "kingdomsatwar:float_crystal", HOIST = "kingdomsatwar:lift_crystal";
 /** Im Umkreis eines Schwebekristalls ist alles leicht; über einem Hubkristall steigt man auf (geduckt sinkt man wieder). */
 function lift(player) {
   const { x, y, z } = player.location;
@@ -178,35 +175,16 @@ function lift(player) {
       }
       continue;
     }
-    if (id === FLOAT && dx * dx + dy * dy + dz * dz <= 49) {
+    if (id === "kingdomsatwar:float_crystal" && dx * dx + dy * dy + dz * dz <= 49) {
       effect(player, "slow_falling", 30, 0, false);
       effect(player, "jump_boost", 30, 3, false);
-    } else if (id === HOIST && dx * dx + dz * dz <= 6.25 && dy <= 1.5) {
+    } else if (id === "kingdomsatwar:lift_crystal" && dx * dx + dz * dz <= 6.25 && dy <= 1.5) {
       if (player.isSneaking) {
         player.removeEffect("levitation");
         effect(player, "slow_falling", 30, 0, false);
       } else effect(player, "levitation", 24, 2, false);
     }
   }
-}
-/** Was von selbst fliegt, dem gilt die Schwerkraft ohnehin nicht. */
-const FLYING = ["can_fly", "flying_speed", "movement.fly", "movement.hover", "movement.glide"].map(name => `minecraft:${name}`);
-/**
- * Dieselbe Schwerkraft gilt allem, was in der Nähe eines Spielers lebt (Java GravityField): In der Kugel des Schwebekristalls sinkt es sacht und springt hoch, in der Säule
- * des Hubkristalls (bis zwanzig Blöcke darüber) steigt es; die Säule geht vor. Bosse bewegen sich selbst und legen solche Zustände gleich wieder ab (boss/core/home.js).
- */
-function buoy(e, crystals) {
-  const { x, y, z } = e.location, top = e.getHeadLocation().y, middle = (y + top) / 2;
-  let up = false, light = false;
-  for (const { id, at } of crystals) {
-    const flat = (at.x + 0.5 - x) ** 2 + (at.z + 0.5 - z) ** 2, high = at.y + 0.5;
-    if (id === HOIST) up ||= flat <= 6.25 && top >= high - 1.5 && y <= high + 20;
-    else light ||= flat + (high - middle) ** 2 <= 49;
-  }
-  if (!up && !light || e.isInWater || family(e, "kaw_boss", "inanimate") || FLYING.some(name => e.hasComponent(name))) return;
-  if (up) return effect(e, "levitation", 30, 2, false);
-  effect(e, "slow_falling", 30, 0, false);
-  effect(e, "jump_boost", 30, 3, false);
 }
 
 // ------------------------------------------------------------------------------------------- Sprungfeder

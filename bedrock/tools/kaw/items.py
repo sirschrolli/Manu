@@ -214,8 +214,6 @@ class Items:
                     "spear": "melee_spear", "rod": "fishing_rod", "weapon": "sword", "shield": "shield"}.get(art)
             if art == "armor" and "equippable" in c:
                 slot = SLOTS[c["equippable"]["slot"]][1]
-            if not slot and "minecraft:durability" in out:
-                slot = "flintsteel"             # was sich nur abnutzt (Mystik-Deck), nimmt Haltbarkeit und Reparatur an (Java: enchantable/durability)
             if slot:
                 out["minecraft:enchantable"] = {"slot": slot, "value": value["value"]}
 

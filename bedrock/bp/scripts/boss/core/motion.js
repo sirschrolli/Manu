@@ -1,10 +1,7 @@
 // Wie sich ein Boss bewegt: Der Boden trägt ihn, in der Luft schwebt er, als Geist gleitet er durch Fels. Alles in Blöcken je Tick; ausgeführt wird
 // es einmal je Tick in `move()`. Teil der Klasse Boss (boss.js).
-import { afterDamage } from "../../core/damage.js";
 import { struck, wallAt } from "../../core/ray.js";
 import { clamp, flat } from "../../core/vec.js";
-import { vanilla } from "../../craft/pieces.js";
-import { bossOf } from "./define.js";
 import { height, impulse, isPlayer } from "./foes.js";
 import { approach, clear, groundY, spin, toward, turn, wrap, yawOf } from "./space.js";
 
@@ -108,13 +105,6 @@ export const MOTION = {
     this.fall = up;
     this.jumping = true;
   },
-  /** Ein Stoß von `from` her (Java: LivingEntity.knockback). Er nimmt ihn nur zu `body.yields` an und hüpft dabei ein wenig; Boden und Luft bremsen ihn wie dort. */
-  shoved(from, strength) {
-    const force = strength * (this.body.yields ?? 0), dx = this.pos.x - from.x, dz = this.pos.z - from.z, d = Math.hypot(dx, dz);
-    if (force < 0.02 || d < 0.01) return;
-    this.recoil = { x: (this.recoil?.x ?? 0) / 2 + dx / d * force, z: (this.recoil?.z ?? 0) / 2 + dz / d * force };
-    if (this.mode === "ground" && this.entity.isOnGround && !this.jumping) this.jump(Math.min(0.4, force));
-  },
   /** Schwebt weich auf einen Punkt zu (Blöcke je Tick) und blickt in Flugrichtung. */
   flyTo(point, speed, accel = 0.08, { floor = 3, turnRate = 5 } = {}) {
     const d = { x: point.x - this.pos.x, y: point.y - this.pos.y, z: point.z - this.pos.z }, l = Math.hypot(d.x, d.y, d.z);
@@ -192,11 +182,7 @@ export const MOTION = {
   },
 
   move() {
-    const e = this.entity, pushed = this.recoil, v = pushed ? { x: this.vel.x + pushed.x, y: this.vel.y, z: this.vel.z + pushed.z } : this.vel;
-    if (pushed) {
-      const left = this.mode === "ground" && e.isOnGround ? 0.546 : 0.91;
-      this.recoil = Math.abs(pushed.x) + Math.abs(pushed.z) > 0.02 ? { x: pushed.x * left, z: pushed.z * left } : undefined;
-    }
+    const e = this.entity, v = this.vel;
     if (this.mode === "ground") {
       const moving = Math.abs(v.x) + Math.abs(v.z) > 1e-3;
       if (moving || this.jumping || this.fall) {
@@ -231,13 +217,3 @@ export const MOTION = {
     }
   },
 };
-
-/** Was in Java stößt: Hieb, Geschoss und Zauber in jemandes Namen. Ein Hieb im Lauf und die Verzauberung „Rückstoß“ legen je einen halben Stoß darauf. */
-const SHOVES = new Set(["entityAttack", "projectile", "magic"]);
-afterDamage("Rückstoß der Bosse", hit => {
-  const boss = bossOf(hit.target), { attacker } = hit;
-  if (!boss?.body.yields || !attacker?.isValid || attacker.id === hit.target.id || !SHOVES.has(hit.cause)) return;
-  boss.shoved(attacker.location, 0.4);
-  const more = hit.melee && !hit.scripted && isPlayer(attacker) ? vanilla(hit.weapon, "knockback") + (attacker.isSprinting ? 1 : 0) : 0;
-  if (more) boss.shoved(attacker.location, 0.5 * more);
-});

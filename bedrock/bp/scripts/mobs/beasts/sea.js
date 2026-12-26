@@ -1,10 +1,10 @@
 // Meer: Der Hai umkreist seine Beute, stößt zu und dreht ab; der Anglerfisch lauert und schnappt; Quallen pumpen sich durchs Wasser und nesseln; bei
-// einem Mantarochen schwimmt man mit der Gunst des Delfins, und manchmal springt er aus dem Wasser.
+// einem Mantarochen schwimmt man schneller, und manchmal springt er aus dem Wasser.
 import { system } from "@minecraft/server";
 import { play, pose } from "../../core/body.js";
 import { afterDamage } from "../../core/damage.js";
-import { apply } from "../../core/effects.js";
 import { all, kind } from "../../core/kinds.js";
+import { setStats } from "../../core/stats.js";
 import { later } from "../../core/time.js";
 import { chance, clamp, dist, norm, rand, sub } from "../../core/vec.js";
 import { beast } from "../fight.js";
@@ -148,14 +148,20 @@ kind(JELLY, {
   die: mob => (pulses.delete(mob.id), stings.delete(mob.id)),
 });
 
-const MANTA = "kingdomsatwar:manta_ray", leaps = new Map();
+const MANTA = "kingdomsatwar:manta_ray", leaps = new Map(), graced = new Map();
 kind(MANTA, {
   every: 20,
   tick(mob) {
     const now = system.currentTick, { dimension, location: at } = mob;
     if (nearestDistance(mob) > 48) return;
     if (!leaps.has(mob.id)) leaps.set(mob.id, now + 300 + Math.random() * 900);
-    for (const player of dimension.getPlayers({ location: at, maxDistance: 5 })) if (player.isInWater) apply(player, "dolphins_grace", 50, 0, { quiet: true });
+    for (const player of dimension.getPlayers({ location: at, maxDistance: 5 })) {
+      if (!player.isInWater) continue;
+      setStats(player, "manta", { swim: 0.6 });
+      const mark = {};
+      graced.set(player.id, mark);
+      later(50, () => graced.get(player.id) === mark && player.isValid && setStats(player, "manta"), "Mantarochen");
+    }
     if (mob.isInWater && !water(dimension, { ...at, y: at.y - 1.2 }) && water(dimension, { ...at, y: at.y + 2 })) mob.applyImpulse({ x: 0, y: 0.22, z: 0 });
     // springt schräg aus dem Wasser, wenn die Oberfläche nah genug ist
     if (now < leaps.get(mob.id) || !mob.isInWater) return;

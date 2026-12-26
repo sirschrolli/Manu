@@ -68,8 +68,6 @@ class Boss:
         return {"health": rnd(a["max_health"]), "armor": rnd(a.get("armor", 0)), "toughness": rnd(a.get("armor_toughness", 0)), "speed": rnd(a.get("movement_speed", 0.25)),
                 "attack": rnd(a.get("attack_damage", 0)), "width": rnd(v["width"] * self.scale, 2), "height": rnd(v["height"] * self.scale, 2), "eye": rnd(v.get("eye", v["height"] * 0.85), 2),
                 "step": rnd(a.get("step_height", 0.6), 2), "follow": rnd(a.get("follow_range", 32)), **({"hard": 1} if self.hard else {}), **({"xp": v["xp"]} if v.get("xp") else {}),
-                # (so viel eines Rückstoßes nimmt er an: boss/core/motion.js; die meisten gar nichts, Drachen und Erzmagier auch ohne das Attribut)
-                **({"yields": give} if (give := rnd(1 - a.get("knockback_resistance", 0), 2)) > 0 and not self.name.endswith(("_dragon_boss", "_mage")) else {}),
                 "hud": int(self.entry.get("hud", 64)), **({"dark": 1} if self.entry.get("darken") else {}),
                 **{k: self.entry[k] for k in ("mouth", "neck", "swims") if k in self.entry}, **({"parts": list(self.entry["parts"])} if "parts" in self.entry else {}), **({"zones": zones(self.entry)} if self.entry.get("zones") else {})}
 

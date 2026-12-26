@@ -223,9 +223,7 @@ probe("Gegenprobe Held: Pfeile", async ({ ok, equal, player, dimension, at, wait
     foe.remove();
     return amount;
   };
-  // (dazu legt die Mod 0,15 Grundschaden je Stufe, mal dem Tempo des Pfeils und voll gespannt bis zur Hälfte mehr: 0,75 mal knapp drei)
-  const bare = await power(new ItemStack("minecraft:bow")), strong = await power(enchanted("minecraft:bow", "power", 5));
-  ok(bare === 4 && strong > 11.2 && strong < 13.4, `Stärke V: auch der Fächer trifft zweieinhalbmal so hart, und der Zuschlag der Mod kommt dazu (${bare}, ${strong})`);
+  equal([await power(new ItemStack("minecraft:bow")), await power(enchanted("minecraft:bow", "power", 5))], [4, 11.5], "Stärke V: auch der Fächer trifft zweieinhalbmal so hart, und die anderthalb der Mod kommen dazu");
   dimension.runCommand(`fill ${at.x - 8} ${at.y} ${at.z + 15} ${at.x + 8} ${at.y + 9} ${at.z + 15} air`);
   flying().forEach(e => e.remove());
   bag(me).clearAll();

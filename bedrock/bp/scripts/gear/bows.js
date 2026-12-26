@@ -6,12 +6,12 @@ import { onDamage } from "../core/damage.js";
 import { guard, later } from "../core/time.js";
 import { chill } from "../items/shots.js";
 import { blast, meteorMark } from "./blades.js";
-import { burn, creative, enchantment, eyes, fx, gear, inHand, isPlayer, short, snd } from "./lib.js";
+import { burn, creative, enchantment, eyes, fx, gear, inHand, isPlayer, short, shove, snd } from "./lib.js";
 import { adopt } from "./shots.js";
 import { cool, cooling } from "./use.js";
 
 const ARROWS = new Set(["minecraft:arrow", "kingdomsatwar:steel_arrow_shot", "kingdomsatwar:silver_arrow_shot", "kingdomsatwar:barbed_arrow_shot", "kingdomsatwar:fire_arrow_shot"]);
-/** Kennung eines Pfeils der Mod -> { flame, crit } vom Bogen, der ihn schoss. Stärke und Schlag gelten in Java nur für Minecrafts eigene Pfeile (Marke `minecraft:arrows`). */
+/** Kennung des Sternenpfeils -> { power, punch, flame, crit } vom Bogen, der ihn schoss */
 const stars = new Map();
 
 /** Der Sternenbogen tauscht den Pfeil gegen einen aus Sternenlicht: schwerelos, ein Drittel schneller; im Schleichen voll gespannt ein Netzpfeil. */
@@ -37,7 +37,7 @@ function starArrow(player, bow, arrow, v) {
   const flight = star.getComponent("minecraft:projectile");
   flight.owner = player;
   flight.shoot(faster);
-  stars.set(star.id, { flame: enchantment(bow, "flame"), crit: full });
+  stars.set(star.id, { power: enchantment(bow, "power"), punch: enchantment(bow, "punch"), flame: enchantment(bow, "flame"), crit: full, dir: { x: v.x / speed, z: v.z / speed } });
   snd(dimension, "AMETHYST_BLOCK_CHIME", player.location, 0.8, 1.6);
 }
 
@@ -113,7 +113,6 @@ function ownArrow(player, bow, arrow, v) {
   dressing.get(item)?.(ours, item);
   flight.owner = player;
   flight.shoot(v);
-  if (enchantment(bow, "flame") && !shot.includes("fire")) stars.set(ours.id, { flame: true });          // (der Brandpfeil brennt von selbst, und länger)
 }
 
 world.afterEvents.entitySpawn.subscribe(guard("Pfeil", ({ entity: arrow }) => {
@@ -128,13 +127,19 @@ world.afterEvents.entitySpawn.subscribe(guard("Pfeil", ({ entity: arrow }) => {
   later(1, () => arrow.isValid && player.isValid && make(player, bow, arrow, arrow.getVelocity()), "Pfeil");
 }));
 
-// Der volle Zug gilt auch für den Sternenpfeil, die Flamme des Bogens für alle Pfeile der Mod
+// Stärke, Schlag und Flamme des Bogens und der volle Zug gelten auch für den Sternenpfeil
 onDamage("Sternenpfeil", 5, hit => {
-  if (hit.projectile?.typeId === "kingdomsatwar:star_arrow" && stars.get(hit.projectile.id)?.crit) hit.amount += Math.random() * (hit.amount / 2 + 1);
+  if (hit.projectile?.typeId !== "kingdomsatwar:star_arrow") return;
+  const from = stars.get(hit.projectile.id);
+  if (!from) return;
+  if (from.power) hit.amount *= 1 + (0.5 * from.power + 0.5) / 2;
+  if (from.crit) hit.amount += Math.random() * (hit.amount / 2 + 1);
 });
 world.afterEvents.projectileHitEntity.subscribe(guard("Sternenpfeil", event => {
-  const from = stars.get(event.projectile?.id), victim = from?.flame && event.getEntityHit()?.entity;
-  if (victim?.isValid) burn(victim, 5);
+  const from = stars.get(event.projectile?.id), victim = from && event.getEntityHit()?.entity;
+  if (!victim?.isValid) return;
+  if (from.punch) shove(victim, from.dir.x * 0.6 * from.punch, 0.1, from.dir.z * 0.6 * from.punch);
+  if (from.flame) burn(victim, 5);
 }));
 world.afterEvents.playerLeave.subscribe(({ playerId }) => volleys.delete(playerId));
 world.afterEvents.entityRemove.subscribe(({ removedEntityId: id }) => {

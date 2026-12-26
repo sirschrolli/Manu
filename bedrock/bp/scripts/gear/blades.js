@@ -7,7 +7,7 @@ import { actionbar, t } from "../core/text.js";
 import { BREAKS } from "../data/magic.js";
 import { isBane } from "../items/shots.js";
 import { burstOf, flash, flatOf, ringOf, shake } from "../magic/fx.js";
-import { attackOf, body, burn, burning, away, ahead, fireproof, foe, fx, hostile, inHand, inflict, isPlayer, near, night, note, place, ready, roll, short, shove, snd, strike, undead, under, wet } from "./lib.js";
+import { attackOf, body, boss, burn, burning, away, ahead, fireproof, foe, fx, hostile, inHand, inflict, isPlayer, near, night, note, place, ready, roll, short, shove, snd, strike, undead, under, wet } from "./lib.js";
 import { whileWorn } from "./armor.js";
 import { gearItem } from "./use.js";
 
@@ -319,10 +319,8 @@ export function meteorMark(dimension, at, small) {
 /** Wo ein Wesen in der letzten Sekunde stand (alle fünf Ticks, vier Orte) – nur solange jemand den Bannhammer hält. */
 const trails = new Map();
 whileWorn("Bannhammer", 5, own => own.main === "bannhammer", player => {
-  if (trails.size > 512) trails.clear();
-  const round = { location: player.location, maxDistance: 12 }, { dimension } = player;
-  for (const entity of [...dimension.getEntities({ ...round, families: ["mob"] }), ...dimension.getPlayers(round)]) {
-    if (entity.id === player.id) continue;
+  if (trails.size > 60) trails.clear();
+  for (const entity of player.dimension.getEntities({ location: player.location, maxDistance: 12, families: ["mob"] })) {
     const trail = trails.get(entity.id) ?? [];
     trail.push({ ...entity.location });
     if (trail.length > 4) trail.shift();
@@ -341,11 +339,11 @@ gearItem("bannhammer", {
     else if (n % 3 === 0) jolt(target, dimension);
   },
 });
-/** Ruckler: Das Ziel hängt fest und springt dorthin zurück, wo es vor einer Sekunde stand – auch ein Boss und ein anderer Spieler, wenn dort Platz ist. */
+/** Ruckler: Das Ziel hängt fest und springt dorthin zurück, wo es vor einer Sekunde stand. */
 function jolt(target, dimension) {
   inflict(target, "slowness", 20, 4);
   const back = trails.get(target.id)?.[0];
-  if (back && Math.hypot(back.x - target.location.x, back.y - target.location.y, back.z - target.location.z) < 8) {
+  if (back && !boss(target) && Math.hypot(back.x - target.location.x, back.y - target.location.y, back.z - target.location.z) < 8) {
     fx(dimension, "kingdomsatwar:glitch_pixel", body(target), 16, { x: 0.3, y: 0.5, z: 0.3 }, 0.05);
     place(target, back);
     target.clearVelocity();

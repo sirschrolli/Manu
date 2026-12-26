@@ -12,13 +12,12 @@ import { facing, norm, sub } from "../core/vec.js";
 import { WORN } from "../data/accessories.js";
 import { dress, enliven, mirrorWriting, WEAPON, weaponOf } from "../dungeon/mirror/image.js";
 import { roll } from "./crowns.js";
-import { fling, foes, is, isPlayer } from "./foes.js";
+import { fling, foes, is, isBoss, isPlayer } from "./foes.js";
 import { body, burst, cloud, dust, ripple, sound } from "./light.js";
 import { natural } from "./plants.js";
 import { weaponDamage } from "./powers.js";
 import { ready, rest } from "./rest.js";
 import { pieces, refreshWorn, silent, wears } from "./worn.js";
-import { guardian } from "../dungeon/tags.js";
 
 const now = () => system.currentTick;
 
@@ -86,7 +85,7 @@ export function stopTime(player) {
   rest(player, "watch", WORN.WATCH_PAUSE);
   const { dimension, location: at } = player;
   for (const foe of foes(player, at, WORN.WATCH_RADIUS, now())) {
-    apply(foe, "slowness", WORN.WATCH_TICKS, guardian(foe) ? 1 : 4);
+    apply(foe, "slowness", WORN.WATCH_TICKS, isBoss(foe) ? 1 : 4);
     dust(dimension, body(foe), WORN.WATCH_GOLD, 10, { x: 0.3, y: 0.5, z: 0.3 });
   }
   ripple(dimension, at, WORN.WATCH_GOLD, WORN.WATCH_RADIUS, 0.8);

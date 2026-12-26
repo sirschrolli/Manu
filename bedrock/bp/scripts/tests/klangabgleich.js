@@ -46,7 +46,8 @@ probe("Klänge wie in Java", listening(async ({ ok, equal, player, dimension, at
 
   const home = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
   me.setGameMode("Creative");
-  for (const [name, sleep, volume, pitch, away] of [["stone_keeper", "ambient", 2, 0.6, "shatter"], ["soul_shepherd", "ambient", 2, 0.7, "fog"], ["hour_warden", "time_stop", 1.5, 0.7, "blink"]]) {
+  for (const [name, sleep, volume, pitch, away] of [["stone_keeper", "ambient", 2, 0.6, "shatter"], ["soul_shepherd", "ambient", 2, 0.7, "fog"], ["hour_warden", "time_stop", 1.5, 0.7, "blink"],
+    ["star_weaver", "thread", 2, 0.7, "thread 0,8"]]) {
     const boss = summonBoss(MOD + name, dimension, home, { home });
     await wait(20);
     heard.length = 0;
