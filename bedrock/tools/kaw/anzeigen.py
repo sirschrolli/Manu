@@ -131,12 +131,16 @@ def headline() -> dict:
             {"oben": line("titel", 0, 2.5, 1, wide="100%")}, {"luft": space(2)}, {"unten": line("titel", 1, 1.25, 1, rows=2)}]}}])
 
 
+#: Das Kärtchen für Fortschritte (storyart.py `card` malt es): breiter liefe es in den Balken eines Bosses, schmaler brauchten die längsten Titel eine vierte Zeile
+CARD = [190, 36]
+
+
 def message() -> dict:
-    """Das Kärtchen oben rechts (progress/toast.js): vorn der Bildpfad auf festen Stellen, dahinter zwei Zeilen."""
-    return shown("toast", size=[160, 32], layer=34, **at("top_right", -34, 38), controls=[
-        {"rahmen": picture("textures/kaw/gui/story_toast", [160, 32], 1)},
+    """Das Kärtchen oben rechts (progress/toast.js): vorn der Bildpfad auf festen Stellen, dahinter zwei bis drei Zeilen."""
+    return shown("toast", size=CARD, layer=34, **at("top_right", -34, 38), controls=[
+        {"rahmen": picture("textures/kaw/gui/story_toast", CARD, 1)},
         {"bild": picture("#texture", [16, 16], 2, **at("left_middle", 8, 0), bindings=[read("toast", cut(0, ICON), "#roh"), own("(#roh - '.')", "#texture")])},
-        {"text": label("toast", rest(ICON), layer=2, size=[124, 22], text_alignment="left", **at("left_middle", 31, 1))}])
+        {"text": label("toast", rest(ICON), layer=2, size=[CARD[0] - 36, "default"], text_alignment="left", **at("left_middle", 31, 0))}])
 
 
 def fallen() -> dict:
@@ -295,13 +299,55 @@ def pictures(bp, rp) -> list[str]:
     return [f"Bild textures/kaw/{name} fehlt" for name in need if name not in gui]
 
 
+def too_long(bp, rp, vanilla=None) -> list[str]:
+    """Passt jeder Fortschritt auf das Kärtchen? Überschrift und Titel zusammen höchstens drei Zeilen, deutsch und englisch (progress/toast.js, progress/catalogue.js)."""
+    import json
+    import re
+
+    from . import jsonui
+    source, out = bp / "scripts/data/progress.js", []
+    if not source.is_file():
+        return out
+    jsonui.load_signs(rp)
+    text = source.read_text(encoding="utf-8")
+    tabs = json.JSONDecoder().raw_decode(text, text.index("{"))[0]["tabs"]
+    entries = [(tab["id"], *row.split("|")) for tab in tabs for group in tab["rows"] for row in group.split("\n")]
+    for code in ("de_DE", "en_US"):
+        words = {}
+        for file in (vanilla and vanilla.parent / f"texts/{code}.lang", rp / f"texts/{code}.lang"):
+            if file and file.is_file():
+                words |= dict(line.split("\t#")[0].split("=", 1) for line in file.read_text(encoding="utf-8-sig").splitlines() if "=" in line and not line.startswith("#"))
+
+        def name(part: str) -> str:
+            kind, value = part[:1], part[2:]
+            if kind in "bwt":
+                return words.get({"b": "kaw.a.biome.", "w": "kaw.a.where.", "t": ""}[kind] + value, value)
+            own = not value.startswith("~")
+            keys = [f"entity.{'kingdomsatwar:' if own else ''}{value.lstrip('~')}.name"] if kind == "e" else [f"item.kingdomsatwar:{value}"] if own else [f"{place}.{value[1:]}.name" for place in ("item", "tile")]
+            return next((words[key] for key in keys if key in words), value.lstrip("~"))
+
+        def title(tab: str, entry: str, said: str) -> str:
+            pattern, *given = said.split(" ") if said else (f"{tab}/{entry}",)
+            values = [name(part) if part[1:2] == ":" else part for part in given]
+            queue = iter(values)
+            return re.sub(r"%%|%(?:(\d)\$)?s", lambda m: "%" if m[0] == "%%" else values[int(m[1]) - 1] if m[1] else next(queue, ""), words.get(f"kaw.a.{pattern}", pattern))
+
+        roots = {tab: title(tab, entry, said) for tab, entry, _, _, _, said, _ in entries if entry == "root"}
+        for tab, entry, flags, _, _, said, _ in entries:
+            kind = flags.replace("h", "")
+            head = words.get({"g": "kaw.progress.toast.goal", "c": "kaw.progress.toast.challenge"}[kind], "") if kind else roots.get(tab, "")
+            if (lines := round(jsonui.spoken(f"{head}\n{title(tab, entry, said)}", CARD[0] - 36)[1] / jsonui.LINE)) > 3:
+                out.append(f"Fortschritt {tab}/{entry} ({code}): {lines} Zeilen, auf das Kärtchen passen drei: {title(tab, entry, said)}")
+    return out
+
+
 def check(bp, rp, vanilla=None) -> list[str]:
     """Fächer, Felder, Bilder und Seitenverhältnisse unserer Anzeigen – und einmal der ganze Weg: Nachrichten hinein, sieht man, was man sehen soll?"""
     import json
     import re
 
     from . import jsonui
-    out, plain = pictures(bp, rp), lambda name: (bp / "scripts" / name).read_text(encoding="utf-8")
+    out, plain = pictures(bp, rp) + too_long(bp, rp, vanilla), lambda name: (bp / "scripts" / name).read_text(encoding="utf-8")
     table = [(name, int(room)) for name, room in re.findall(r'\["(kaw:\w+)", (\d+)\]', plain("core/screen.js"))]
     if table != STATE:
         out.append(f"core/screen.js: Die Stellen des Zustands sind andere als in tools/kaw/anzeigen.py: {table}")

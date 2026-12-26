@@ -204,3 +204,4 @@ action.interact.kaw.stranger=Hineingreifen
 action.interact.kaw.scent=Steckbrief zeigen
 message.kingdomsatwar.architect.first=Ecke 1 gesetzt – jetzt die gegenüberliegende Ecke
 block.kingdomsatwar.bed.mirror_realm=Im Spiegelreich findet niemand Schlaf.
+gui.kingdomsatwar.town.pause.next.help=Oder lass sie diese zuerst fertig machen.

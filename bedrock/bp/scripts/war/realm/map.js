@@ -17,6 +17,8 @@ import { conqueror, isConquered, isLordless } from "./state.js";
 
 const STEP = 80, WIDE = 8, HIGH = 5;
 const ARROWS = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
+/** Die Farben der Reiche, für die Karte gedämpft: Grell nebeneinander sähen sie aus wie buntes Karopapier. */
+const MATT = { "§1": "§t", "§2": "§q", "§3": "§s", "§4": "§m", "§5": "§u", "§6": "§p", "§7": "§h", "§8": "§j", "§9": "§t", "§c": "§n", "§e": "§g" };
 const COLOR = { war: "§c", peace: "§f", trade: "§e", alliance: "§a", conquered: "§6" };
 export const standingName = state => join(COLOR[state], t(`gui.kingdomsatwar.envoy.standing.${state}`), "§r");
 
@@ -27,7 +29,7 @@ export function drawing(player) {
     let row = "", last = "";
     for (let i = -WIDE; i <= WIDE; i++) {
       const gx = cx + i, gz = cz + j, at = { x: (gx + 0.5) * STEP, z: (gz + 0.5) * STEP }, realm = realmAt(at.x, at.z), seat = seats.get(`${gx},${gz}`), land = landAt("minecraft:overworld", at);
-      const color = !i && !j ? "§f" : land ? "§b" : realm?.color ?? "§8", tile = !i && !j ? TILES.you : seat ? TILES.castle : land ? TILES.town : TILES.land;
+      const color = !i && !j ? "§f" : land ? "§b" : MATT[realm?.color] ?? realm?.color ?? "§j", tile = !i && !j ? TILES.you : seat ? TILES.castle : land ? TILES.town : TILES.land;
       if (color !== last) row += (last = color);
       row += tile;
     }

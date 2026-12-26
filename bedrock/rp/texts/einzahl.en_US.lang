@@ -8,6 +8,7 @@ group.kingdomsatwar.troops.gone.one=%s calls %s soldier back.
 group.kingdomsatwar.troops.lent.one=%s soldier now follows %s.
 group.kingdomsatwar.troops.recalled.one=%s soldier returns to you.
 group.kingdomsatwar.troops.received.one=%s puts %s soldier under your command.
+gui.kingdomsatwar.market_stall.open.one=Open · %s person about
 gui.kingdomsatwar.town.beds.hint.one=%s bed in the houses. %s more can camp at the banner until there are enough houses.
 gui.kingdomsatwar.town.build.designs.one=%s design
 gui.kingdomsatwar.town.buildings.damage.one=%s of %s blocks is missing

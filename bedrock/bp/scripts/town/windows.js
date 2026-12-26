@@ -2,7 +2,7 @@
 // Herrschaft, Rat der Mitregenten, Krone. Alles sind Listen zum Antippen – am Handy genauso bequem wie am PC.
 import { world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
-import { canAfford, hand, pay, price, total } from "../core/coins.js";
+import { canAfford, charge, hand, pay, price, total } from "../core/coins.js";
 import { emit } from "../core/bus.js";
 import { menuEntry, openHub } from "../core/hub.js";
 import { confirm, drawn, form, list, turnsOf } from "../core/menu.js";
@@ -18,7 +18,7 @@ import { COOKED_MEAL, MEAL, WELCOMING, alarm, comforts, cooks, direction, eaters
 import { designs, drawingOf, planOf, sketchOf, spot } from "./plans.js";
 import { capacity as treasuryRoom, collect, decreed, fiefs, income, moodName, setDecree, setTax, taxes, trend, uprisingChance } from "./reign.js";
 import { addReputation, discount, discounted, points, rank, rankName } from "./reputation.js";
-import { begun, buildPrice, buildingName, cancelSite, costs, nameOf, prefer, siteName } from "./sites.js";
+import { begun, buildPrice, buildingName, cancelSite, costLine, costs, nameOf, prefer, siteName } from "./sites.js";
 import { P, awake, beds, capacity, count, freeBeds, hasWork, having, homelessCount, jobs, now, radius, ruled, rules, save, tier, town as townById, workers, workplaceOf } from "./state.js";
 import { hasStorage, pantry, stock, sum, yesterday } from "./storage.js";
 import { DAY, BUILDINGS, BUILDING_IDS, CITY, DECREES, GAIN, JOBS, JOB_IDS, RANKS, TAXES, TIERS, jobName, materialIcon, materialName, tierName } from "./types.js";
@@ -100,7 +100,7 @@ function openBuild(player, town, page) {
     const enough = costs(b).every((need, m) => have[m] >= need);
     return {
       text: join(open ? "" : "§8", buildingName(type), n ? ` §8×${n}` : ""),
-      info: open ? join(price(buildPrice(town, b, player)), enough ? "" : join(" §8· §4", t("kaw.town.build.short"))) : join("§8", G("build.locked", tierName(BUILDINGS[type].tier))),
+      info: open ? join(charge(buildPrice(town, b, player)), enough ? "" : join(" §8· §4", t("kaw.town.build.short"))) : join("§8", G("build.locked", tierName(BUILDINGS[type].tier))),
       icon: sketchOf(b) ?? BUILDINGS[type].icon,
       run: () => openType(player, town, type, page),
     };
@@ -128,7 +128,7 @@ const designSize = (type, d) => {
 /** Ein Bau und seine Entwürfe. In den gezeichneten Fenstern liegt einer nach dem anderen auf dem Tisch (`at`), mit Bild und seinen eigenen Kosten; sonst stehen alle in einer Liste. */
 function openType(player, town, type, page, at = 0) {
   const own = drawn(player), info = BUILDINGS[type], every = designs(type), all = own ? [every[at]] : every, have = stock(town), open = info.tier <= tier(town);
-  const facts = [t("item.kingdomsatwar.blueprint.price", price(buildPrice(town, { type, d: all[0] }, player)))];
+  const facts = [costLine(buildPrice(town, { type, d: all[0] }, player))];
   if (info.beds) facts.push(G("build.beds", info.beds));
   if (info.jobs) facts.push(G("build.jobs", info.jobs, jobName(JOB_IDS.find(job => JOBS[job].place === type))));
   if (["well", "herb_garden", "rose_garden", "hedge_garden"].includes(type)) facts.push(G("build.mood"));
@@ -190,7 +190,7 @@ function openHire(player, town) {
         const ok = hasWork(town, job), cost = hirePrice(town, job, player), place = JOBS[job].place;
         return {
           text: join(ok ? "" : "§8", jobName(job), ` (${count(town, job)}/${jobs(town, job)})`),
-          info: ok ? join(price(cost), JOBS[job].trader ? join(" §8· ", t("kaw.town.hire.trader")) : "") : join("§8", place ? t("kaw.town.hire.needs", buildingName(place)) : t("kaw.town.hire.builder_limit")),
+          info: ok ? join(charge(cost), JOBS[job].trader ? join(" §8· ", t("kaw.town.hire.trader")) : "") : join("§8", place ? t("kaw.town.hire.needs", buildingName(place)) : t("kaw.town.hire.builder_limit")),
           icon: JOBS[job].icon,
           run: () => {
             const result = hire(player, town, job);
@@ -503,7 +503,7 @@ function openCouncil(player, town, near) {
   const at = P(town.banner), guests = lord && town.up ? everyone().filter(p => p.isValid && p.id !== player.id && !town.rulers.some(r => r.id === p.id) && p.dimension.id === world.getDimension(town.dim).id
     && Math.hypot(p.location.x - at.x, p.location.z - at.z) < 16) : [];
   return list(player, {
-    title: G("tab.council"),
+    title: G("tab.council"), rows: true,                       // (ein langer Name hat nur in einer Reihe Platz, nicht im Knopf unten)
     body: lines(...body),
     entries: [
       ...guests.map(guest => ({ text: join(G("council.appoint"), ": ", guest.name), icon: `${UI}FriendsDiversity`, run: () => {

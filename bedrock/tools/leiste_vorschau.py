@@ -49,7 +49,7 @@ SCENES = {
     "Zuschauer": ([schirm.state(evS="rot")], TALE, "", "zuschauer"),
     "Kapitel": (["kaw:karte§rKapitel III\n§rDas Banner im Wind\n§rZiel: Gründe eine Siedlung und lass drei Bürger bei dir wohnen", schirm.state("§e+40", held=HERO)], "", ""),
     "Titel und Gruppe": (["kaw:titel§r§cAnni der Troll 2.0\n§r§7Jetzt mit noch mehr Fehlern!", "kaw:gruppe§r§eBert §7Stufe 12\n§r§eCora §7Stufe 9", schirm.state("§e+40", held=HERO, **rows(47, 0, 27, "v"))], "", ""),
-    "Meldung und Sanduhr": ([f"kaw:toast{ICON}§6Siedlung und Heer\n§fHier bleiben wir", schirm.state("§e+40", held=HERO, **rows(47, 0, 27), dunV="halb", dunU="sand5", dunZ="§e4:50")], "", ""),
+    "Meldung und Sanduhr": ([f"kaw:toast{ICON}§6Bestiarium\n§fAuge in Auge: Kuno von Rabenfels, der Raubritter", schirm.state("§e+40", held=HERO, **rows(47, 0, 27), dunV="halb", dunU="sand5", dunZ="§e4:50")], "", ""),
     "Am Boden": (["kaw:bodenh0x1000§rDu bist gefallen\n§r27\n§rWarte auf Hilfe\n§r§7Ducken: aufgeben", schirm.state("§e+40", held=HERO, **rows(1, 0, 27))], "", ""),
     "Hilfe naht": (["kaw:bodenh1x0350§rDu bist gefallen\n§r27\n§r§aJemand hilft dir auf", schirm.state("§e+40", held=HERO, **rows(1, 0, 27))], "", ""),
     "Helfer": (["kaw:hilfe§cBert liegt am Boden (12 s)", schirm.state("§e+40", held=HERO, **rows(47, 0, 27, "y"), evS="schnee")], "", ""),

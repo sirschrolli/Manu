@@ -61,7 +61,9 @@ def pages(scroll: dict) -> dict:
             {"zu": socket("fassung_zu", "((('%.3s' * #form_button_text) = '§c') or (('%.6s' * #form_button_text) = '§a§2'))")},
             {"wahl": {**socket("fassung_wahl", "(('%.6s' * #form_button_text) = '§a§1')"), "size": [RING, RING], "layer": 3}},
             {"bild@kaw_gitter.knopfbild": {"size": [SIGN, SIGN], "layer": 2, **middle}},
-            {"ziffer": {"type": "label", "text": "$ziffer", "localize": False, "color": [1, 1, 1], "font_scale_factor": 0.7, "layer": 4, **corner, "offset": [3, 2]}},
+            # (dunkel hinterlegt: Auf dem goldenen Ring der Scheibe verschwände die Zahl)
+            {"ziffer": {"type": "label", "text": "$ziffer", "localize": False, "color": [1, 1, 1], "font_scale_factor": 0.7, "layer": 5, **corner, "offset": [3, 2], "controls": [
+                {"grund": {"type": "image", "texture": "textures/ui/Black", "keep_ratio": False, "size": ["100% + 3px", "100% + 1px"], "alpha": 0.7, "layer": -1, **middle}}]}},
             {"an@kaw_gitter.taste": {"layer": 5, "controls": [{"hover@kaw_gitter.drauf": {}}]}},
             {"aus@kaw_gitter.schautaste": {"layer": 5, "controls": [{"hover@kaw_gitter.drauf": {}}]}}]}}
     for name, (count, _) in WHEELS.items():

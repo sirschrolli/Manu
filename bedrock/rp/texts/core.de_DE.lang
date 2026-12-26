@@ -34,3 +34,4 @@ kaw.options.story=Geschichte
 kaw.options.story.info=Erzähler, Reihenfolge, Intro
 kaw.options.story.body=Wie viel der Erzähler spricht und ob die Kapitel der Reihe nach kommen.
 kaw.decimal=,
+kaw.coins.free=umsonst

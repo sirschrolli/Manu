@@ -228,7 +228,7 @@ function openKettle(player, block) {
       ...BREWS.map(b => {
         const needs = Object.entries(b.needs), enough = creative(player) || needs.every(([id, n]) => have(id) >= n);
         const text = join(ready && enough ? "§l" : "", t(`item.kingdomsatwar:brew_must_${b.id}`), "§r §7(", t("kaw.brew.seconds", Math.round(b.ticks / 20)), ")");
-        const info = commas(needs.map(([id, n]) => join(enough || have(id) >= n ? "" : "§c", `${n} `, nameOf(id), "§r")));
+        const info = commas(needs.map(([id, n]) => join(enough || have(id) >= n ? "" : "§c", `${n} × `, nameOf(id), "§r")));
         return {
           text, info, icon: `textures/kaw/item/brew_must_${b.id}`,
           run: () => {

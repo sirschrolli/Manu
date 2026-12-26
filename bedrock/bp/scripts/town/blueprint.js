@@ -2,13 +2,12 @@
 // Ducken + Antippen dreht ihn (beim Burgplan: nächster Baustein). Alles geht am Handy mit einem Finger.
 import { ItemStack, MolangVariableMap, system, world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
-import { price } from "../core/coins.js";
 import { drawn, form, list, turnsOf } from "../core/menu.js";
 import { lookedAt } from "../core/ray.js";
 import { actionbar, join, lines, t, tell } from "../core/text.js";
 import { every, guard, report } from "../core/time.js";
 import { bounds, customPlans, designs, drawingOf, nextDesign, planOf, sketchOf, spot } from "./plans.js";
-import { buildPrice, buildingName, check, costs, groundAt, nameOf, place, placeSite, snap } from "./sites.js";
+import { buildPrice, buildingName, check, costLine, costs, groundAt, nameOf, place, placeSite, snap } from "./sites.js";
 import { managedAt } from "./state.js";
 import { stock } from "./storage.js";
 import { BUILDINGS, materialName } from "./types.js";
@@ -220,7 +219,7 @@ async function ask(player, view) {
   // neben der Zeichnung steht das Urteil bei den Zahlen unter den Knöpfen, sonst ganz oben
   const told = leafed ? [join("§l", t(`building.kingdomsatwar.${b.type}.design.${b.d}`), "§r"), about] : [verdict, about && "", about];
   const facts = [leafed && verdict, t("item.kingdomsatwar.blueprint.size", box.x1 - box.x0 + 1, box.z1 - box.z0 + 1)];
-  if (town) facts.push(t("item.kingdomsatwar.blueprint.price", price(buildPrice(town, b, player))));
+  if (town) facts.push(costLine(buildPrice(town, b, player)));
   if (need.some(Boolean)) facts.push(join(t("gui.kingdomsatwar.town.build.materials"), ...need.flatMap((n, m) => (n ? ["\n  ", have[m] >= n ? "§2" : "§4", t("gui.kingdomsatwar.town.build.material", n, materialName(m), have[m]), "§r"] : []))));
   await list(player, {
     title: nameOf(b),

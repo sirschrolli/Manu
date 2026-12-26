@@ -99,3 +99,5 @@ export function price(amount, color) {
   if (!parts.length) return join(color ?? "§6", t("coin.kingdomsatwar.bronze", 0), "§r");
   return join(...parts.flatMap(({ coin, n }, i) => [i ? " " : "", color ?? coin.color, t(`coin.kingdomsatwar.${coin.id}`, n), "§r"]));
 }
+/** Was etwas kostet, auf einem Knopf: wie `price`, nur heißt nichts hier „umsonst“. */
+export const charge = (amount, color) => (amount ? price(amount, color) : join("§2", t("kaw.coins.free"), "§r"));

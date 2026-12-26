@@ -94,7 +94,7 @@ probe("Lager: Feldscher und Feldherrentisch", async ({ ok, equal, player, dimens
     await wait(10);
     plate = JSON.stringify(marked(me, "kaw:hudT") ?? "");
   }
-  ok(plate.includes("▌") && plate.includes(target.me.name), `kein Schild über dem Soldaten ${target.me.name}: ${plate.slice(0, 700)}`);
+  ok(/[\ue538-\ue540]/.test(plate) && plate.includes(target.me.name), `kein Schild über dem Soldaten ${target.me.name}: ${plate.slice(0, 700)}`);
   clearMen(me);
   await wait(10);
 }, { seconds: 60 });

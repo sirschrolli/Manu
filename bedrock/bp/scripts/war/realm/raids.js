@@ -12,6 +12,7 @@ import { join, t, tell, title } from "../../core/text.js";
 import { every } from "../../core/time.js";
 import { search } from "../../core/walk.js";
 import { ground as dry } from "../../story/ambush.js";
+import { bar as cells } from "../../story/icons.js";
 import { allTowns, dragonFoes, dragonsDefend, ownTownOf, townPlunder, townStore, townTier } from "../links.js";
 import { everyFighter, fighterOf, roomFor } from "../fighter.js";
 import { enemies } from "./lords.js";
@@ -125,9 +126,9 @@ function defended(raid) {
     || [...everyFighter()].some(f => f.me && f.side.lord && f.entity.isValid && f.entity.dimension.id === raid.dim && close(f.entity.location) && atWar(raid.realm, f.side.lord));
 }
 function bar(raid, left) {
-  const realm = realmOf(raid.realm), part = raid.total ? left / raid.total : 0, n = Math.round(part * 12);
+  const realm = realmOf(raid.realm), part = raid.total ? left / raid.total : 0;
   for (const player of near(raid)) {
-    emit("hud_line", { player, source: raid.id, order: 5, content: [realm.sign, " §c", t(raid.home ? "raid.kingdomsatwar.bar.retreat" : "raid.kingdomsatwar.bar", shortName(realm), left, raid.total), " ", join("§4", "▌".repeat(n), "§8", "▌".repeat(12 - n))] });
+    emit("hud_line", { player, source: raid.id, order: 5, content: [realm.sign, " §c", t(raid.home ? "raid.kingdomsatwar.bar.retreat" : "raid.kingdomsatwar.bar", shortName(realm), left, raid.total), " ", cells(part, 8, "red")] });
   }
 }
 function end(raid, how) {

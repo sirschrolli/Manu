@@ -232,28 +232,53 @@ BUTTONS = {
 INK.update(h=(222, 176, 138, 255), k=(58, 36, 20, 255))
 
 
+#: Zwei Pfeile, geradeaus und schräg nach rechts; die übrigen sechs sind dieselben, gedreht
+ARROW = """
+....#....
+...#G#...
+..#Ggg#..
+.#Ggggg#.
+#Ggggggg#
+###Ggg###
+..#Ggg#..
+..#Ggg#..
+..#Ggg#..
+..#####..
+"""
+SLANT = """
+..########
+..#GGGGGG#
+...#ggggg#
+....#gggg#
+...#Ggggg#
+..#Ggg#gg#
+.#Ggg#.#g#
+#Ggg#...##
+.#g#......
+..#.......
+"""
+
+
 def glyphs(ctx) -> Image.Image:
+    """Die Zeichenseite der Geschichte. Eine Zeile Text ist zehn Punkte hoch und ein Bildpunkt ist ein Punkt: Was höher ist, deckt die Buchstaben darüber und darunter zu."""
     page = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
     chronicle = Image.open(ctx.source(f"assets/{MOD}/textures/gui/chronicle.png")).convert("RGBA")
 
     def put(number: int, image: Image.Image) -> None:
+        assert image.height <= 12, f"Zeichen {number:#x} ist {image.height} Punkte hoch"
         x, y = number % 16 * CELL, number // 16 * CELL
         page.alpha_composite(image, (x, y + (CELL - image.height) // 2))
 
-    big = lambda box: chronicle.crop((box[0], box[1], box[0] + 9, box[1] + 9)).resize((14, 14), Image.NEAREST)
     # erledigt, offen, verschlossen, hier, Haken
     for number, x in enumerate((360, 350, 340, 330, 320)):
-        put(number, big((x, 0)))
-    for number, art in enumerate((PIN, SKULL, COIN, STAR, HEART, CROWN, BOOK), 5):
-        image = rows(art, INK)
-        put(number, image.resize((round(image.width * 1.3), round(image.height * 1.3)), Image.NEAREST) if image.height <= 10 else image)
+        put(number, chronicle.crop((x, 0, x + 9, 9)))
+    for number, art in enumerate((PIN, SKULL, COIN, STAR, HEART, CROWN, BOOK, BROKEN), 5):
+        put(number, rows(art, INK))
     for i in range(6):
-        put(0x10 + i, chronicle.crop((320 + i * 13, 12, 332 + i * 13, 24)).resize((15, 15), Image.NEAREST))
-        put(0x20 + i, chronicle.crop((320 + i * 13, 25, 332 + i * 13, 37)).resize((15, 15), Image.NEAREST))
+        put(0x10 + i, chronicle.crop((320 + i * 13, 12, 332 + i * 13, 24)))
+        put(0x20 + i, chronicle.crop((320 + i * 13, 25, 332 + i * 13, 37)))
     for i in range(8):
-        a = i * math.pi / 4
-        shape = [(0, -6.6), (5.2, 0.4), (1.9, 0.4), (1.9, 6.4), (-1.9, 6.4), (-1.9, 0.4), (-5.2, 0.4)]
-        put(0x30 + i, polygon([(8 + x * math.cos(a) - y * math.sin(a), 8 + x * math.sin(a) + y * math.cos(a)) for x, y in shape], GOLD))
+        put(0x30 + i, rows(SLANT if i % 2 else ARROW, INK).rotate(-90 * (i // 2), expand=True))
     # Balken: voll, halb, leer – in Gold (Fortschritt), Rot (Leben), Orange (die Zeit läuft) und Grün (Hilfe)
     def cell(number: int, fill: int, color, shine) -> None:
         image = Image.new("RGBA", (8, 10), (0, 0, 0, 0))
@@ -270,8 +295,6 @@ def glyphs(ctx) -> Image.Image:
                                      (0x3d, 0x3e, (226, 112, 36, 255), (255, 190, 110, 255)), (0x3f, 0x40, (92, 176, 66, 255), (190, 240, 140, 255))):
         cell(full, 6, color, shine)
         cell(half, 3, color, shine)
-    broken = rows(BROKEN, INK)
-    put(0x0c, broken.resize((round(broken.width * 1.3), round(broken.height * 1.3)), Image.NEAREST))
     return page
 
 
@@ -301,8 +324,8 @@ def line() -> Image.Image:
 
 
 def card() -> Image.Image:
-    """Das Kärtchen für Fortschritte: dunkles Leder mit goldenem Rand, links ein Feld für das Bild (doppelt so fein wie im Spiel)."""
-    width, height = 320, 64
+    """Das Kärtchen für Fortschritte (CARD in anzeigen.py): dunkles Leder mit goldenem Rand, links ein Feld für das Bild (doppelt so fein wie im Spiel)."""
+    width, height = 380, 72
     image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
     draw.rounded_rectangle((0, 0, width - 1, height - 1), 6, fill=(20, 12, 8, 235))
@@ -313,7 +336,7 @@ def card() -> Image.Image:
             grain = ((x * 7919 + y * 104729) >> 4) % 7
             image.putpixel((x, y), (round(58 - 20 * share) + grain, round(34 - 12 * share) + grain // 2, round(26 - 8 * share) + grain // 2, 240))
     draw = ImageDraw.Draw(image)
-    draw.rectangle((10, 10, 53, 53), fill=(24, 15, 11, 255), outline=(150, 108, 44, 255), width=2)
+    draw.rectangle((10, 14, 53, 57), fill=(24, 15, 11, 255), outline=(150, 108, 44, 255), width=2)
     for x, y in ((3, 3), (width - 4, 3), (3, height - 4), (width - 4, height - 4)):
         draw.ellipse((x - 3, y - 3, x + 3, y + 3), fill=(232, 194, 106, 255))
     return image

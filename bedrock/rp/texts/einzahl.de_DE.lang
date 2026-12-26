@@ -8,6 +8,7 @@ group.kingdomsatwar.troops.gone.one=%s ruft %s Soldaten zurück.
 group.kingdomsatwar.troops.lent.one=%s Soldat hört jetzt auf %s.
 group.kingdomsatwar.troops.recalled.one=%s Soldat kehrt zu dir zurück.
 group.kingdomsatwar.troops.received.one=%s unterstellt dir %s Soldaten.
+gui.kingdomsatwar.market_stall.open.one=Geöffnet · %s Person da
 gui.kingdomsatwar.town.beds.hint.one=%s Bett in den Häusern. Dazu können %s am Banner lagern, bis es genug Häuser gibt.
 gui.kingdomsatwar.town.build.designs.one=%s Entwurf
 gui.kingdomsatwar.town.buildings.damage.one=%s von %s Blöcken fehlt

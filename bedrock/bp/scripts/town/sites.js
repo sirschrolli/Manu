@@ -1,7 +1,7 @@
 // Baustellen: Wo darf gebaut werden, was kostet es, wie wird eine Baustelle eingerichtet, vorgezogen, aufgegeben und fertig?
 import { BlockVolume } from "@minecraft/server";
 import { emit } from "../core/bus.js";
-import { give, pay } from "../core/coins.js";
+import { give, pay, price } from "../core/coins.js";
 import { particle, sound } from "../core/fx.js";
 import { nameOf as itemName } from "../core/icons.js";
 import { join, t, tell } from "../core/text.js";
@@ -27,6 +27,8 @@ export function buildPrice(town, b, player) {
   if (town.crowned && town.owner === player.id) return 0;
   return discounted(b.plan ? planOf(b)?.price ?? 0 : BUILDINGS[b.type].price, discount(player));
 }
+/** „Kosten: 4 Silber“ über einem Entwurf. */
+export const costLine = cost => (cost ? t("item.kingdomsatwar.blueprint.price", price(cost)) : t("kaw.town.build.free"));
 /** Baustoffe: [Holz, Stein, Metall]; ein Lagerhaus kostet nichts. */
 export const costs = b => (BUILDINGS[b.type]?.free ? [0, 0, 0] : planOf(b)?.cost ?? [0, 0, 0]);
 

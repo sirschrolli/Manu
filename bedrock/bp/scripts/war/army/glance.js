@@ -4,11 +4,12 @@ import { emit } from "../../core/bus.js";
 import { everyone } from "../../core/everyone.js";
 import { join, t } from "../../core/text.js";
 import { every } from "../../core/time.js";
+import { bar } from "../../story/icons.js";
 import { everyFighter, fighterOf } from "../fighter.js";
 import { levelOf, nameOf } from "./men.js";
 import { MAX_LEVEL, progress } from "./veterancy.js";
 
-const RANGE = 16, BAR = 10, LINE = "soldat";
+const RANGE = 16, LINE = "soldat";
 /** Spieler -> was gerade dasteht */
 const shown = new Map();
 every(10, () => {
@@ -21,9 +22,9 @@ every(10, () => {
       if (shown.delete(player.id)) emit("hud_line", { player, source: LINE });
       continue;
     }
-    const level = levelOf(me), full = level >= MAX_LEVEL ? BAR : Math.round(progress(me.x) * BAR), text = `${me.n ?? seen.id}|${level}|${full}`;
+    const level = levelOf(me), top = level >= MAX_LEVEL, gauge = bar(top ? 1 : progress(me.x), 8, top ? "gold" : "green"), text = `${me.n ?? seen.id}|${level}|${gauge}`;
     if (shown.get(player.id) === text) continue;
     shown.set(player.id, text);
-    emit("hud_line", { player, source: LINE, order: 60, content: [join("§f", nameOf(me), " §7· ", t("soldier.kingdomsatwar.level", level), " ", level >= MAX_LEVEL ? "§6" : "§a", "▌".repeat(full), "§8", "▌".repeat(BAR - full))] });
+    emit("hud_line", { player, source: LINE, order: 60, content: [join("§f", nameOf(me), " §7· ", t("soldier.kingdomsatwar.level", level), " ", gauge)] });
   }
 }, "Soldat im Blick");

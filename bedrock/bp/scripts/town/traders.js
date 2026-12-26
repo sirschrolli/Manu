@@ -68,7 +68,7 @@ traderOf(VILLAGER, entity => {
     // der Wirt der Blutschenke führt nur, was die Nacht braucht
     kind: vampire && job === "innkeeper" ? "none" : `villager/${job}`, name: entity.nameTag, sort: t(`villager.kingdomsatwar.profession.${job}${woman ? ".female" : ""}`), woman,
     offers: [...(vampire ? ask("vampire_offers", { profession: job }, []).map(plain) : []), ...(feast ? [plain(feast.treat)] : [])], voices: vampire ? NIGHT : undefined,
-    extra: player => [{ text: t("kaw.town.trade.gossip"), icon: "textures/ui/comment", run: () => (gossip(player, body), false) }],
+    extra: player => [{ text: t("kaw.town.trade.gossip"), icon: "textures/kaw/gui/story_speech", run: () => (gossip(player, body), false) }],
   };
 });
 talk(VILLAGER, (entity, player) => {

@@ -19,7 +19,7 @@
 import { ItemStack, world } from "@minecraft/server";
 import { OFFERS, TRADERS } from "../data/town_trades.js";
 import { ask, emit } from "./bus.js";
-import { canAfford, count, give, hand, pay, price, take, total } from "./coins.js";
+import { canAfford, charge, count, give, hand, pay, price, take, total } from "./coins.js";
 import { sound } from "./fx.js";
 import { iconOf, nameOf } from "./icons.js";
 import { form, list } from "./menu.js";
@@ -140,7 +140,7 @@ function row(player, trader, options, found, left) {
   if (selling) {
     const have = stock(player, options, found);
     info = join(have >= amount ? "§2" : "§8", price(found.earn), "§8 · ", t("kaw.trade.have", have));
-  } else info = price(found.pay, canAfford(player, found.pay) ? undefined : "§4");             // rot: dafür reicht der Beutel nicht
+  } else info = charge(found.pay, canAfford(player, found.pay) ? undefined : "§4");             // rot: dafür reicht der Beutel nicht
   return [{ text: selling ? join(t("kaw.trade.sell"), " ", what) : what, info, icon: found.icon ?? picture(thing), run: () => deal(player, trader, options, found, left).then(() => true) }, magic && { text: join("§7", magic) }];
 }
 

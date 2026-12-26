@@ -113,7 +113,7 @@ def art(ctx) -> None:
         pen.line((6, 4, image.width - 7, 4), fill=mix(fill, (255, 255, 255), 0.18))
         save(ctx, name, image, HOME)
     save(ctx, "strich", Image.new("RGB", (8, 2), (104, 82, 52)), HOME)
-    for name, size, fill in (("landkarte", BOARD, (26, 21, 18)), ("bauplan", SHEET, (238, 225, 192))):     # der Grund einer Landkarte, der Bogen einer Bauzeichnung: gerahmt wie ein Bild
+    for name, size, fill in (("landkarte", BOARD, (122, 95, 60)), ("bauplan", SHEET, (238, 225, 192))):     # der Grund einer Landkarte, der Bogen einer Bauzeichnung: gerahmt wie ein Bild
         board = Image.new("RGB", (size[0] * FLAT, size[1] * FLAT), fill)
         pen = ImageDraw.Draw(board)
         if name == "bauplan":                                                         # Zeichenpapier mit Linien im Abstand von zwölf Punkten, jede vierte kräftiger

@@ -8,7 +8,6 @@ import { book } from "../../core/store.js";
 import { join, lines, t } from "../../core/text.js";
 import { guard } from "../../core/time.js";
 import { isPlayer } from "../foes.js";
-import { G } from "../glyphs.js";
 import { heroEntry, openHero } from "../menu_window.js";
 import { hero, saveNow } from "../state.js";
 
@@ -41,7 +40,7 @@ world.afterEvents.entityDie.subscribe(guard("Todeszähler", ({ deadEntity: playe
 
 const openDeaths = player => list(player, {
   title: t("kaw.hero.deaths"),
-  body: lines(...Object.values(everybody.data).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, 60).map(({ name, n }) => join(`§f${G.skull} `, String(n), "  §7", name)), ""),
+  body: lines(...Object.values(everybody.data).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, 60).map(({ name, n }) => join(`§f${n}  §7`, name)), ""),
   entries: [{ text: join("§8", t("kaw.hero.back")), icon: "textures/kaw/gui/hero/lock", run: openHero }],
 });
 heroEntry({ order: 55, text: join("§l", t("kaw.hero.deaths")), icon: "textures/items/bone", run: openDeaths, tile: player => lines(t("kaw.hero.deaths.tile"), `§7${hero(player).deaths}`), info: player => join("§8", t("kaw.hero.deaths.own", hero(player).deaths)) });

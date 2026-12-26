@@ -145,18 +145,19 @@ export function gather(host, players) {
   return joining.length;
 }
 
-function remove(party, id, message) {
+/** `except`: wer die Nachricht nicht braucht, weil er selbst schon Antwort bekommt. */
+function remove(party, id, message, except) {
   const before = everyMember(party);
   party.members = party.members.filter(member => member.id !== id);
   if (party.members.length < 2) {                 // allein ist man keine Gruppe
     groups.data.list = groups.data.list.filter(other => other !== party);
     save();
-    announce(party, message, "§7");
+    announce(party, message, "§7", except);
     announce(party, said("dissolved"), "§7");
   } else {
     if (party.leader === id) party.leader = party.members[0].id;
     save();
-    announce(party, message, "§7");
+    announce(party, message, "§7", except);
   }
   changed(before);
 }
@@ -172,7 +173,7 @@ export function kick(player, id) {
   const party = partyOf(player), member = party?.members.find(other => other.id === id);
   if (!member || id === player.id) return no("alone");
   if (party.leader !== player.id) return no("not_leader");
-  remove(party, id, said("kicked", member.name));
+  remove(party, id, said("kicked", member.name), player.id);
   const gone = online(id);
   if (gone) tell(gone, "§c", said("you_were_kicked"));
   return yes("kicked", member.name);

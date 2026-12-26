@@ -155,7 +155,7 @@ export function openSpies(player, town) {
   return list(player, {
     title: G("spies"), body: lines(...body),
     entries: [
-      ...(spy ? [] : known.map(realm => ({ text: join(realm.sign, " ", fullName(realm)), info: G("mission.chance", Math.round(spyChance(realm) * 100)), icon: realm.icon, run: () => openMission(player, town, realm) }))),
+      ...(spy ? [] : known.map(realm => ({ text: fullName(realm), info: G("mission.chance", Math.round(spyChance(realm) * 100)), icon: realm.icon, run: () => openMission(player, town, realm) }))),
       { text: t("kaw.war.back"), run: () => undefined },
     ],
   });

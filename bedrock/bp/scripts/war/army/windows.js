@@ -6,8 +6,9 @@ import { menuEntry } from "../../core/hub.js";
 import { confirm, drawn, list } from "../../core/menu.js";
 import { emit } from "../../core/bus.js";
 import { particle, sound } from "../../core/fx.js";
-import { actionbar, itemName, join, lines, t, tell } from "../../core/text.js";
+import { actionbar, decimal, itemName, join, lines, t, tell } from "../../core/text.js";
 import { dist } from "../../core/vec.js";
+import { bar as cells } from "../../story/icons.js";
 import { fighterOf, fullLife, life, mend, rethink, setShare, stats } from "../fighter.js";
 import { townOf } from "../links.js";
 import { nutrition } from "../food.js";
@@ -32,18 +33,17 @@ const creative = player => player.getGameMode() === "Creative";
 const good = (player, key, ...args) => actionbar(player, "§a", t(key, ...args));
 const bad = (player, key, ...args) => actionbar(player, "§c", t(key, ...args));
 
-/** Ein Balken aus zehn Kästchen. */
-const bar = (part, color = "§a") => `${color}${"▌".repeat(Math.round(part * 14))}§8${"▌".repeat(14 - Math.round(part * 14))}§r`;
-const number = n => Math.round(n * 10) / 10;
+/** Ein Balken aus zehn Kästchen: red = Leben, gold = Erfahrung. */
+const bar = (part, color) => `${cells(part, 10, color)}§r`;
 
 // ------------------------------------------------------------------------------------------------ Ein Soldat
 /** Wer er ist und wie es ihm geht, als Zeilen. */
 export function portrait(f) {
   const { me } = f, level = levelOf(me), s = stats(f), out = [
     join("§6", rankName(me.r), "§r · ", t("soldier.kingdomsatwar.level", level), " · §7", t(`soldier.kingdomsatwar.${me.t}.role`)),
-    join(bar(life(f) / fullLife(f), "§c"), " ", t("kaw.war.life", Math.ceil(life(f)), Math.ceil(fullLife(f)))),
-    level >= MAX_LEVEL ? join("§e", t("gui.kingdomsatwar.soldier.experience.max", me.x)) : join(bar(progress(me.x), "§e"), " ", t("gui.kingdomsatwar.soldier.experience", me.x - total(level), total(level + 1) - total(level))),
-    join("§7", t("kaw.war.values", number(s.attack), number(s.armor)), "§r"),
+    join(bar(life(f) / fullLife(f), "red"), " ", t("kaw.war.life", Math.ceil(life(f)), Math.ceil(fullLife(f)))),
+    level >= MAX_LEVEL ? join("§e", t("gui.kingdomsatwar.soldier.experience.max", me.x)) : join(bar(progress(me.x), "gold"), " ", t("gui.kingdomsatwar.soldier.experience", me.x - total(level), total(level + 1) - total(level))),
+    join("§7", t("kaw.war.values", decimal(s.attack, 1), decimal(s.armor, 1)), "§r"),
   ];
   if (me.n) {
     out.push(join(me.hu ? "§c" : "§7", me.hu ? t("gui.kingdomsatwar.recruitment.rations.hungry") : t("gui.kingdomsatwar.recruitment.rations", me.ra), "§r · ", t(`message.kingdomsatwar.soldier_mode.${me.m}`),
@@ -253,7 +253,7 @@ export function openTable(player, at) {
       home && { text: t("gui.kingdomsatwar.recruitment.march.count", home), icon: `${V}iron_sword`, run: () => again(march(men)) },
       away && townOf(player.id) && { text: t("gui.kingdomsatwar.recruitment.return.count", away), icon: `${V}bed_red`, run: () => again(returnHome(player, men)) },
       men.length && { header: t("kaw.war.table.camp", men.length) },
-      ...men.map(f => ({ text: nameOf(f.me), info: join(bar(life(f) / fullLife(f), "§c"), ` ${levelOf(f.me)}`, f.me.hu ? " §4!" : "", ready(f) ? " §2▲" : ""), icon: typeIcon[f.me.t], run: () => openTraining(player, at, f) })),
+      ...men.map(f => ({ text: nameOf(f.me), info: join(bar(life(f) / fullLife(f), "red"), ` ${levelOf(f.me)}`, f.me.hu ? " §4!" : "", ready(f) ? " §2▲" : ""), icon: typeIcon[f.me.t], run: () => openTraining(player, at, f) })),
     ],
   });
 }
@@ -338,7 +338,7 @@ export function openArmy(player, back) {
         const f = bodyOfMan(me);
         return {
           text: nameOf(me), icon: typeIcon[me.t],
-          info: f ? join(bar(life(f) / fullLife(f), "§c"), " ", t(`message.kingdomsatwar.soldier_mode.${me.m}`)) : join("§7", t(me.ca ? "kaw.war.army.away" : "kaw.war.army.garrison")),
+          info: f ? join(bar(life(f) / fullLife(f), "red"), " ", t(`message.kingdomsatwar.soldier_mode.${me.m}`)) : join("§7", t(me.ca ? "kaw.war.army.away" : "kaw.war.army.garrison")),
           run: () => (f ? openSoldier(player, f, () => openArmy(player, back)) : (tell(player, "§7", t(me.ca ? "kaw.war.army.away.hint" : "kaw.war.army.garrison.hint", nameOf(me))), undefined)),
         };
       }),
