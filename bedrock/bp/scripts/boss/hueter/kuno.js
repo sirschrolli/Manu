@@ -5,7 +5,7 @@ import { onDamage } from "../../core/damage.js";
 import { guard } from "../../core/time.js";
 import { wear } from "../../gear/lib.js";
 import { blocking, breakShield, disableShield } from "../../mobs/shield.js";
-import { attack, fx, over, toward } from "../core/index.js";
+import { attack, fx, over, stands, toward } from "../core/index.js";
 import { SKY } from "../welten/common.js";
 import { guardian, pace } from "./guardian.js";
 import { flat, footing, ill, isPlayer, places, play, rand, servant, sparks } from "./tools.js";
@@ -53,7 +53,7 @@ world.afterEvents.entityDie.subscribe(guard("Kunos Rappe", ({ deadEntity: e }) =
 
 /** Ein Schlag im Bogen vor ihm (halber Winkel in Grad; 180: rundum). */
 const swing = (boss, range, half, damage, push, more) =>
-  boss.hit(boss.around(boss.pos, range + 0.3, 2.6).filter(e => flat(e.location, boss.pos) < 0.8 || boss.angleTo(e.location) <= half), { damage, push: [push, 0.3 + push * 0.15], from: boss.pos, ...more });
+  boss.hit(boss.around(boss.pos, range + 0.3, 2.6).filter(stands(l => flat(l, boss.pos) < 0.8 || boss.angleTo(l) <= half)), { damage, push: [push, 0.3 + push * 0.15], from: boss.pos, ...more });
 /** Zeigt den Bogen am Boden an. */
 function warn(boss, range, half, ticks) {
   const at = { ...boss.ground(boss.pos, 2, 4), y: boss.pos.y };
@@ -203,10 +203,12 @@ guardian("robber_knight", {
           play(boss, horse("GALLOP", 1.6, rand(0.8, 0.9)));
           cloud(boss, boss.pos, 8, 0.6);
         }
+        const rammed = stands(l => {
+          const x = l.x - boss.pos.x, z = l.z - boss.pos.z, along = x * dir.x + z * dir.z, side = Math.abs(x * dir.z - z * dir.x);
+          return along > 0.6 && along < 4.6 && side < 1.35 || Math.hypot(x, z) <= 1.5;
+        });
         for (const e of boss.around(boss.pos, 4.8, 3)) {
-          if (run.once.has(e.id)) continue;
-          const x = e.location.x - boss.pos.x, z = e.location.z - boss.pos.z, ahead = x * dir.x + z * dir.z, side = Math.abs(x * dir.z - z * dir.x);
-          if (!(ahead > 0.6 && ahead < 4.6 && side < 1.35) && Math.hypot(x, z) > 1.5) continue;
+          if (run.once.has(e.id) || !rammed(e)) continue;
           run.once.add(e.id);
           if (isPlayer(e) && blocking(e)) {
             const look = e.getViewDirection();
@@ -239,14 +241,14 @@ guardian("robber_knight", {
     }),
     // Lanzenstich aus dem Sattel
     attack({
-      name: "thrust", clip: "attack_5", ticks: 26, cooldown: 20, turn: 10, turnRate: 14, again: false, weight: (boss, target, d) => (riding(boss) ? (d < 5.5 ? 2 : d < 7 ? 1 : 0) : 0),
+      name: "thrust", clip: "attack_5", ticks: 26, lands: 12, cooldown: 20, turn: 10, turnRate: 14, again: false, weight: (boss, target, d) => (riding(boss) ? (d < 5.5 ? 2 : d < 7 ? 1 : 0) : 0),
       tick(boss, target, t) {
         if (t === 4) warn(boss, 5.6, 28, 9);
         if (t === 6) play(boss, say("swing", 1.6, 1.2));
         if (t !== 12) return;
         const tip = boss.point(0, 1.7, 5.4);
         fx.line(boss.dimension, "star", boss.point(0.4, 1.9, 1.6), tip, { n: 20, color: 0xfff0c8, size: 0.22, ticks: 6, spread: 0.08 });
-        const n = boss.hit(boss.around(boss.pos, 5.9, 3).filter(e => flat(e.location, boss.pos) < 1 || boss.angleTo(e.location) <= 28), { damage: 9, push: [0.9, 0.3] });
+        const n = boss.hit(boss.around(boss.pos, 5.9, 3).filter(stands(l => flat(l, boss.pos) < 1 || boss.angleTo(l) <= 28)), { damage: 9, push: [0.9, 0.3] });
         if (n) play(boss, say("lance_hit", 1.6, 1.15), tip);
       },
     }),
@@ -350,7 +352,7 @@ guardian("robber_knight", {
     }),
     // Schildstoß: ein Satz nach vorn, wer getroffen wird, fliegt
     attack({
-      name: "bash", clip: "attack_13", ticks: 28, cooldown: 60, turn: 12, turnRate: 14, holds: false, again: false, weight: afoot(1, 1, 0),
+      name: "bash", clip: "attack_13", ticks: 28, lands: 12, cooldown: 60, turn: 12, turnRate: 14, holds: false, again: false, weight: afoot(1, 1, 0),
       start: (boss, target, run) => (run.once = new Set()),
       tick(boss, target, t, run) {
         const f = boss.forward;
@@ -358,8 +360,8 @@ guardian("robber_knight", {
         if (t === 6) play(boss, say("step", 1.6, 0.8));
         boss.vel = t >= 10 && t <= 15 ? { x: f.x * 0.6, y: 0, z: f.z * 0.6 } : { x: 0, y: 0, z: 0 };
         if (t < 12 || t > 15) return;
-        for (const e of boss.around(boss.pos, 2.9, 2.4)) {
-          if (run.once.has(e.id) || flat(e.location, boss.pos) > 0.7 && boss.angleTo(e.location) > 72) continue;
+        for (const e of boss.around(boss.pos, 2.9, 2.4).filter(stands(l => flat(l, boss.pos) <= 0.7 || boss.angleTo(l) <= 72))) {
+          if (run.once.has(e.id)) continue;
           run.once.add(e.id);
           if (isPlayer(e)) breakShield(e, 5);
           play(boss, say("bash", 2.2));

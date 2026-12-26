@@ -5,6 +5,7 @@ import { system, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
+import { ahead } from "../core/lag.js";
 import { actionbar, t } from "../core/text.js";
 import { soon } from "../core/time.js";
 import { whileWorn } from "./armor.js";
@@ -41,8 +42,9 @@ export function blocking(player) {
   for (const slot of ["Offhand", "Mainhand"]) {
     const name = short(place.getEquipment(slot)?.typeId), kind = KINDS[name];
     if (!kind) continue;
+    // (über einen Realm kommt das Ducken später an, als er es tat – bei einem Hieb, der darauf nicht gewartet hat, ist der Schild auf seinem Bild also längst oben)
     const held = system.currentTick - (since.get(player.id) ?? system.currentTick);
-    if (held >= kind.raise) return { name, slot, held, ...kind };
+    if (held >= kind.raise - ahead(player)) return { name, slot, held, ...kind };
   }
   return undefined;
 }

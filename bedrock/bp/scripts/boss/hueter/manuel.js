@@ -10,7 +10,7 @@ import { row } from "../../core/shapes.js";
 import { actionbar, t as text, tell } from "../../core/text.js";
 import { clamp } from "../../core/vec.js";
 import { talk } from "../../craft/talk.js";
-import { attack, bossOf, clear, defineBoss, fighter, fx, groundY, over, segmentDistance, toward } from "../core/index.js";
+import { attack, bossOf, clear, defineBoss, fighter, fx, groundY, over, segmentDistance, stands, toward } from "../core/index.js";
 import { stance } from "./mini.js";
 import { backOf } from "./arts.js";
 import { burn, flat, footing, ill, isPlayer, middle, play, rand, servant, sparks } from "./tools.js";
@@ -227,10 +227,10 @@ defineBoss(ID, {
   attacks: [
     // das Regelbuch auf den Kopf
     attack({
-      name: "melee", clip: "attack_9", ticks: 16, cooldown: 0, turn: 5, turnRate: 16, again: false, weight: (boss, target, d) => (d <= 4 ? 3 : 0),
+      name: "melee", clip: "attack_9", ticks: 16, lands: 8, cooldown: 0, turn: 5, turnRate: 16, again: false, weight: (boss, target, d) => (d <= 4 ? 3 : 0),
       tick(boss, target, t) {
         if (t === 1) fx.fan(boss.dimension, boss.pos, boss.forward, 60, 3.6, 8, { color: VIOLET });
-        if (t !== 8 || flat(target.location, boss.pos) > 3.6) return;
+        if (t !== 8 || !stands(l => flat(l, boss.pos) <= 3.6)(target)) return;
         play(boss, [["PLAYER_ATTACK_STRONG", 1.6, 0.7], ["BOOK_PUT", 1.6, 0.7]]);
         boss.hit([target], { damage: 14, push: [0.9, 0.3] });
       },
@@ -277,7 +277,7 @@ defineBoss(ID, {
           }
         }
         const level = p => ({ ...p, y: 0 });
-        const caught = boss.around(run.c, 10, 3).filter(e => e.location.y - run.c.y < 1.6 && run.lines.some(([a, b]) => segmentDistance(level(e.location), level(a), level(b)) < 0.85));
+        const caught = boss.around(run.c, 10, 3).filter(stands(l => l.y - run.c.y < 1.6 && run.lines.some(([a, b]) => segmentDistance(level(l), level(a), level(b)) < 0.85)));
         boss.hit(caught, { damage: 11, cause: "magic", push: [0, 0.55] });
       },
     }),
@@ -346,7 +346,7 @@ defineBoss(ID, {
     }),
     // sein Zug: in einer Rauchwolke hinter das Ziel
     attack({
-      name: "move", clip: "attack_6", ticks: 20, cooldown: 0, turn: 0, again: false, weight: (boss, target, d) => (d > 13 ? 3 : boss.phase >= 2 && d > 8 ? 1 : 0),
+      name: "move", clip: "attack_6", ticks: 20, lands: 12, cooldown: 0, turn: 0, again: false, weight: (boss, target, d) => (d > 13 ? 3 : boss.phase >= 2 && d > 8 ? 1 : 0),
       tick(boss, target, t) {
         if (t === 6) {
           const at = backOf(boss, target, 2.2);
@@ -358,7 +358,7 @@ defineBoss(ID, {
           }
           boss.turnTo(target.location, 360);
         }
-        if (t !== 12 || flat(target.location, boss.pos) > 3.8) return;
+        if (t !== 12 || !stands(l => flat(l, boss.pos) <= 3.8)(target)) return;
         play(boss, ["PLAYER_ATTACK_SWEEP", 1.6, 0.8]);
         fx.flat(boss.dimension, "slash", { ...boss.pos, y: boss.pos.y + 1.1 }, 1.4, 3.4, 7, { color: VIOLET, angle: -boss.yaw });
         boss.hit([target], { damage: 8.4 });

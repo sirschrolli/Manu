@@ -3,6 +3,7 @@
 import { system, world } from "@minecraft/server";
 import { effect } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
+import { late } from "../core/lag.js";
 import { every, guard, later, soon } from "../core/time.js";
 import { isMonster, valid } from "./foes.js";
 import { dust, sparks } from "./fx.js";
@@ -13,7 +14,7 @@ import { placeForAWhile } from "../core/temporary.js";
 import { chill } from "./frost.js";
 
 const ID = "kingdomsatwar:monster_shot";
-/** Kennung des Geschosses -> { mob, kind, damage, hit(victim, at) } */
+/** Kennung des Geschosses -> { mob, kind, damage, swift (Blöcke je Tick, mit denen es losflog), hit(victim, at) } */
 const flying = new Map();
 /** Kennungen der Geschosse, die ein Schlag zurückschickt (`returns`, siehe unten). */
 const loose = new Set();
@@ -84,7 +85,7 @@ export function shoot(mob, kind, from, velocity, damage, more = {}) {
   flight.gravity = more.gravity ?? gravity(kind);
   flight.airInertia = more.inertia ?? form.inertia ?? 0.99;
   flight.shoot(velocity);
-  flying.set(shot.id, { shot, mob, kind, damage, form, born: system.currentTick, ...more });
+  flying.set(shot.id, { shot, mob, kind, damage, form, born: system.currentTick, swift: Math.hypot(velocity.x, velocity.y, velocity.z), ...more });
   if (form.returns || more.returns) loose.add(shot.id);
   return shot;
 }
@@ -124,8 +125,10 @@ world.afterEvents.projectileHitEntity.subscribe(guard("Geschoss trifft", event =
   const id = event.projectile?.id, entry = flying.get(id);
   if (!entry) return;
   const victim = event.getEntityHit()?.entity;
-  if (victim && victim.id === entry.mob?.id) return;
-  finish({ ...entry, id }, event.location, event.dimension, victim);
+  if (victim && victim.id === entry.mob?.id || hanging.has(id)) return;
+  const far = loose.has(id) && entry.mob?.isValid ? late(victim) : 0;
+  if (far) hang({ ...entry, id }, event, victim, far);
+  else finish({ ...entry, id }, event.location, event.dimension, victim);
 }));
 world.afterEvents.projectileHitBlock.subscribe(guard("Geschoss schlägt ein", event => {
   const id = event.projectile?.id, entry = flying.get(id);
@@ -135,6 +138,30 @@ world.afterEvents.projectileHitBlock.subscribe(guard("Geschoss schlägt ein", ev
 // ------------------------------------------------------------------------------------------- Zurückschlagen
 // Wie der Feuerball des Ghasts: Wer im rechten Augenblick zuschlägt, schickt das Geschoss dorthin, wohin er blickt – ungefähr auf den Schützen gezielt, trifft es ihn.
 // Über einen Realm kommt der Hieb ein paar Ticks später an, als der Spieler ihn sieht; darum zählt auch einer, der eben erst war.
+// Und ist es hier schon da, während sein Hieb noch unterwegs ist, hängt es so lange vor ihm in der Luft (`hang`); im eigenen Spiel trifft es sofort.
+/** Kennung -> { victim, due (Tick), v (sein Schwung) } der Geschosse, die auf einen Hieb warten. */
+const hanging = new Map(), BACK = 0.5;
+function hang({ id, shot, mob, kind, damage, form, born, swift, ...more }, { location: at, hitVector }, victim, ticks) {
+  const way = norm(hitVector);
+  flying.delete(id);
+  loose.delete(id);
+  if (shot.isValid) shot.remove();                                 // (es hat schon getroffen: An seine Stelle tritt ein gleiches, einen halben Block davor)
+  const next = shoot(mob, kind, { x: at.x - way.x * BACK, y: at.y - way.y * BACK, z: at.z - way.z * BACK }, { x: way.x * 0.01, y: way.y * 0.01, z: way.z * 0.01 }, damage, more);
+  if (next) hanging.set(next.id, { victim, due: system.currentTick + ticks, v: { x: way.x * swift, y: way.y * swift, z: way.z * swift } });
+}
+every(1, () => {
+  for (const [id, { victim, due, v }] of hanging) {
+    const entry = flying.get(id);
+    if (entry?.shot.isValid && system.currentTick < due) continue;
+    hanging.delete(id);
+    if (!entry?.shot.isValid) continue;
+    const at = entry.shot.location, l = victim.isValid ? victim.location : undefined;
+    // (wer ihm auf seinem eigenen Bild ausgewichen ist, an dem fliegt es vorbei)
+    if (l && Math.hypot(at.x - l.x, at.z - l.z) < BACK + 0.8 && at.y > l.y - 0.4 && at.y < l.y + 2.2) finish({ ...entry, id }, at, victim.dimension, victim);
+    else entry.shot.getComponent("minecraft:projectile").shoot(v);
+  }
+}, "Geschosse warten");
+
 const PARRY = 5, NEAR = 4.2, AIM = 0.97;
 /** Kennung des Spielers -> { player, tick } seines letzten Schlags. */
 const swung = new Map();
@@ -154,6 +181,7 @@ function strikeBack(player, reach = NEAR) {
     flight.owner = player;
     flight.shoot({ x: way.x * speed, y: way.y * speed, z: way.z * speed });
     loose.delete(id);
+    hanging.delete(id);
     Object.assign(entry, { mob: player, returned: true, damage: entry.damage * 2, born: system.currentTick });
     sparks(player.dimension, at, entry.form.color, { count: 14, wide: 0.2, high: 0.2, speed: 3 });
     sound(player.dimension, "game.player.attack.strong", at, { volume: 1, pitch: 1.4 });

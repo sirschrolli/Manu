@@ -1,6 +1,6 @@
 // Schrollis Künste in der Luft (alle Gestalten): Lichtspeere, Heiligenschein-Klinge, Säulen des Lichts, Sternenregen, Zepterschlag, Strahl der Schöpfung,
 // Weltkugel, Federsturm, Göttliches Urteil, Seraphim, Lichtsprung, Schwingensturm, Sonnenrad, Engelschor, „Es werde Licht!“, stillstehende Zeit, Lichtkäfig.
-import { fx, give, middle, over, spin } from "../core/index.js";
+import { fx, give, middle, over, spin, stands } from "../core/index.js";
 import { emit } from "../../core/bus.js";
 import { actionbar, t as text } from "../../core/text.js";
 import { dist, flat, lerp, rand } from "../../core/vec.js";
@@ -320,7 +320,7 @@ const blink = art("blink", 13, 48, {
     }
     if (t === 20) {
       trail(boss, { tilt: 8, up: 1.4 });
-      boss.hit(inBall(boss, raised(boss.pos, 1), 6 * grown(boss)).filter(e => flat(e.location, boss.pos) < 0.6 || boss.angleTo(e.location) < 82), { damage: 18, push: [1.3, 0.45] });
+      boss.hit(inBall(boss, raised(boss.pos, 1), 6 * grown(boss)).filter(stands(l => flat(l, boss.pos) < 0.6 || boss.angleTo(l) < 82)), { damage: 18, push: [1.3, 0.45] });
       snd(boss, "smite", 3, 1.4);
     }
     if (t > REAPPEAR) t > 24 ? steer(boss, raised(boss.pos, 6), 0.06, 0.45) : slow(boss, 0);

@@ -1,7 +1,7 @@
 // MissMystik, die Feen-Zauberkünstlerin: Einst unterhielt sie den Feenhof; seit das Siegel zerbrach, sind ihre Tricks gefährlich geworden. Sie wartet im
 // Großen Zauberzylinder ihrer Bühne und schwebt dann in weiten Kreisen um ihr Publikum – Karten, Lichttauben, Spiegelbilder, der Hut, der alles
 // verschlingt, und zuletzt das große Finale: Deckung suchen! (MissMystikEntity)
-import { attack, clear, defineBoss, fx, give, groundY, middle, toward, unit } from "../core/index.js";
+import { attack, clear, defineBoss, fx, give, groundY, middle, stands, toward, unit } from "../core/index.js";
 import { play, pose } from "../../core/body.js";
 import { t } from "../../core/text.js";
 import { dist, flat, rand, randInt } from "../../core/vec.js";
@@ -334,7 +334,7 @@ const swords = art("swords", 7, 56, {
     for (const box of run.boxes) {
       flash(dimension, { ...box, y: box.y + 1.2 }, 0xd8b8ff, 3);
       fx.burst(dimension, "star", { ...box, y: box.y + 1.2 }, { n: 30, radius: 0.6, speed: 6, color: GOLD });
-      boss.hit(boss.foes.all().filter(e => Math.abs(e.location.x - box.x) < 1.9 && Math.abs(e.location.z - box.z) < 1.9 && e.location.y > box.y - 0.6 && e.location.y < box.y + 3.2), { damage: scaled(boss, 13), once: struck, cause: "magic" });
+      boss.hit(boss.foes.all().filter(stands(l => Math.abs(l.x - box.x) < 1.9 && Math.abs(l.z - box.z) < 1.9 && l.y > box.y - 0.6 && l.y < box.y + 3.2)), { damage: scaled(boss, 13), once: struck, cause: "magic" });
     }
   },
 });

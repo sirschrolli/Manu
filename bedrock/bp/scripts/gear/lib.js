@@ -5,6 +5,7 @@ import { ask } from "../core/bus.js";
 import { alive, blow, hurt } from "../core/combat.js";
 import { apply, define, might } from "../core/effects.js";
 import { particle, sound } from "../core/fx.js";
+import { late } from "../core/lag.js";
 import { struck } from "../core/ray.js";
 import { soundId } from "../core/sounds.js";
 import { guard } from "../core/time.js";
@@ -102,8 +103,9 @@ export function cone(player, range, cos, test = entity => foe(player, entity)) {
   });
 }
 
-/** Wo ein Strahl eine um `grow` vergrößerte Hülle trifft (Entfernung) – oder undefined. */
-export function through(entity, from, dir, range, grow = 0.3) {
+const NONE = { x: 0, y: 0, z: 0 };
+/** Wo ein Strahl eine um `grow` vergrößerte Hülle trifft (Entfernung) – oder undefined. `shift`: stünde es um so viel verschoben. */
+export function through(entity, from, dir, range, grow = 0.3, shift = NONE) {
   let box;
   try {
     box = entity.getAABB();
@@ -112,7 +114,7 @@ export function through(entity, from, dir, range, grow = 0.3) {
   }
   let near = 0, far = range;
   for (const axis of ["x", "y", "z"]) {
-    const lo = box.center[axis] - box.extent[axis] - grow, hi = box.center[axis] + box.extent[axis] + grow;
+    const mid = box.center[axis] + shift[axis], lo = mid - box.extent[axis] - grow, hi = mid + box.extent[axis] + grow;
     if (Math.abs(dir[axis]) < 1e-6) {
       if (from[axis] < lo || from[axis] > hi) return undefined;
       continue;
@@ -135,6 +137,17 @@ export function sight(dimension, from, dir, range) {
   return hit ? { d: hit.far, block: hit.block, at: hit.point, face: hit.face } : { d: range };
 }
 
+/** Wo es für jemanden, der `ticks` Ticks weit weg ist, noch sein könnte: wo es ist, wo es da war und auf halbem Weg (als Verschiebungen). */
+function trailing(entity, ticks) {
+  if (!ticks) return [NONE];
+  const v = entity.getVelocity(), y = entity.isOnGround ? 0 : v.y;
+  return [0, ticks / 2, ticks].map(k => ({ x: -v.x * k, y: -y * k, z: -v.z * k }));
+}
+/** Wie `through`, für einen Spieler, der zielt: Was läuft, sieht er über einen Realm noch dort, wo es eben war – auch dorthin darf er zielen (core/lag.js). */
+export function lined(player, entity, from, dir, range, grow) {
+  const hits = trailing(entity, late(player)).map(shift => through(entity, from, dir, range, grow, shift)).filter(d => d !== undefined);
+  return hits.length ? Math.min(...hits) : undefined;
+}
 /** Das Wesen, auf das der Spieler zielt (nicht durch Wände); am Handy ist Zielen schwer, darum gilt auch knapp daneben. */
 export function target(player, range, { grow = 0.6, walls = true, test = entity => foe(player, entity) } = {}) {
   const from = eyes(player), look = player.getViewDirection();
@@ -142,7 +155,7 @@ export function target(player, range, { grow = 0.6, walls = true, test = entity 
   let best, least = Infinity;
   for (const entity of player.dimension.getEntities({ location: aimed(from, look, range / 2), maxDistance: range / 2 + 3, excludeTypes: LIFELESS })) {
     if (!test(entity)) continue;
-    const d = through(entity, from, look, reach, grow);
+    const d = lined(player, entity, from, look, reach, grow);
     if (d !== undefined && d < least) [best, least] = [entity, d];
   }
   return best;

@@ -1,6 +1,6 @@
 // Asteria, die Sternenreiterin: die Letzte ihres Ordens, auf einem gepanzerten Sternenrochen, die Sternenlanze in der Hand. Sie kreist hoch über ihren
 // Gegnern und stößt zum Angriff herab; unter halber Kraft sammelt sie das Licht der Sterne – Deckung suchen! (AsteriaEntity)
-import { attack, clear, defineBoss, fx, give, groundY, middle, segmentDistance, toward, unit } from "../core/index.js";
+import { attack, clear, defineBoss, fx, give, groundY, middle, midst, segmentDistance, stands, toward, unit } from "../core/index.js";
 import { t } from "../../core/text.js";
 import { clamp, dist, flat, rand } from "../../core/vec.js";
 import { crescent, fallingStar, shine, SKY, STEADY } from "./common.js";
@@ -108,7 +108,7 @@ const constellation = art("constellation", 4, 66, {
     for (const p of run.stars) fx.burst(dimension, "star", p, { n: 20, radius: 0.3, speed: 5, color: BRIGHT, ticks: 18 });
     fx.column(dimension, "star", run.at, radius, 4, { n: 40, up: 4, ticks: 18, color: STAR });
     const inside = boss.around(run.at, radius + 0.3, 3);
-    boss.hit(boss.around(run.at, radius + 1.8, 3).filter(e => !inside.includes(e) && run.stars.some(p => dist(middle(e), p) < 1.8)), { damage: 7, cause: "magic" });
+    boss.hit(boss.around(run.at, radius + 1.8, 3).filter(stands((l, e) => !inside.includes(e) && run.stars.some(p => dist(midst(l, e), p) < 1.8))), { damage: 7, cause: "magic" });
     boss.hit(inside, { damage: radiant(boss) ? 10 : 8, cause: "magic", afflict: e => give(e, "levitation", 40, 1) });
   },
 });

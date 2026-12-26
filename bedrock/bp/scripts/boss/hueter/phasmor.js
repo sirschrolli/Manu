@@ -5,7 +5,7 @@ import { world } from "@minecraft/server";
 import { alive, hurt } from "../../core/combat.js";
 import { onDamage } from "../../core/damage.js";
 import { guard, soon } from "../../core/time.js";
-import { allBosses, attack, defineShot, fx, lob, shoot, toward, wallAt } from "../core/index.js";
+import { allBosses, attack, defineShot, fx, lob, shoot, stands, toward, wallAt } from "../core/index.js";
 import { SKY } from "../welten/common.js";
 import { blinkSpot } from "../bricks/magic.js";
 import { backOf } from "./arts.js";
@@ -35,7 +35,7 @@ function cleave(boss, range, half, damage, once) {
   const f = boss.forward, a = Math.atan2(f.z, f.x), w = Math.min(180, half) * Math.PI / 180, y = boss.pos.y + 1.5;
   fx.sector(boss.dimension, "glow", { ...boss.pos, y }, a - w, a + w, range * 0.6, range, { n: 40, color: PHASIT, ticks: 9, size: 0.26, grow: 2 });
   fx.flat(boss.dimension, "slash", { ...boss.pos, y }, range * 0.7, range, 7, { color: PHASIT, angle: -boss.yaw });
-  boss.hit(boss.around(boss.pos, range + 0.3, 3).filter(e => flat(e.location, boss.pos) < 0.8 || boss.angleTo(e.location) <= half), { damage, push: [0.7, 0.3], once });
+  boss.hit(boss.around(boss.pos, range + 0.3, 3).filter(stands(l => flat(l, boss.pos) < 0.8 || boss.angleTo(l) <= half)), { damage, push: [0.7, 0.3], once });
 }
 
 defineShot("phasenbrocken", {
@@ -202,7 +202,7 @@ guardian("phasmor", {
   },
   attacks: [
     attack({
-      name: "slash", clip: "attack_3", ticks: 32, cooldown: 0, turn: 8, turnRate: 14, again: false, weight: by(2, 1, 0, 5.5, 12),
+      name: "slash", clip: "attack_3", ticks: 32, lands: 15, cooldown: 0, turn: 8, turnRate: 14, again: false, weight: by(2, 1, 0, 5.5, 12),
       tick(boss, target, t) {
         if (t === 6) {
           play(boss, say("swing", 1.8, rand(0.95, 1.05)));
@@ -327,7 +327,7 @@ guardian("phasmor", {
     }),
     // Phasensturm (gekrönt): fünf Sprünge, jeder mit einem Rundschlag. Wo er gleich steht, glüht der Boden zehn Ticks vorher auf – wer hinausläuft, entgeht ihm
     attack({
-      name: "storm", clip: "attack_8", ticks: 84, cooldown: 0, phase: 2, turn: 0, steady: true, away: true, again: false, weight: 2,
+      name: "storm", clip: "attack_8", ticks: 84, lands: 10, cooldown: 0, phase: 2, turn: 0, steady: true, away: true, again: false, weight: 2,
       tick(boss, target, t, run) {
         const next = t / 14, i = (t - 8) / 14;
         if (Number.isInteger(next) && next < 5) {

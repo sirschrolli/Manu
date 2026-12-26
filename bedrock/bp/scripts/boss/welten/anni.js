@@ -1,7 +1,7 @@
 // Anni der Troll: riesig, bucklig und kaputt – er haust in einer Fehlerzone und glitcht wie ein Spielfehler. Er hängt mitten im Hieb fest, springt durch
 // den Raum, läuft durch Wände, und manche Treffer werden „nicht registriert“. Unter halber Kraft stürzt er ab und startet im Fehlermodus neu; statt zu
 // sterben, lädt er seine Sicherung und kommt als Anni 2.0 wieder. (AnniTrollEntity)
-import { attack, bossCard, defineBoss, fx, give, groundY, over, setBar, toward } from "../core/index.js";
+import { attack, bossCard, defineBoss, fx, give, groundY, over, setBar, stands, toward } from "../core/index.js";
 import { CLIPS } from "../../data/looks.js";
 import { join, t, title } from "../../core/text.js";
 import { flat, rand, randInt } from "../../core/vec.js";
@@ -108,7 +108,7 @@ const rubber = art("rubberband", 3, 56, {
     boss.say("smash", 2.5, 1.2);
     fx.sector(boss.dimension, "cloud", { ...boss.pos, y: boss.pos.y + 1.1 }, ...arc(boss, 75), 1.5, 4.8, { n: 30, ticks: 8, size: 0.5, grow: 4 });
     pixels(boss.dimension, boss.point(0, 1, 2.5), 30, 1, 4);
-    boss.hit(boss.around(boss.pos, 4.8, 3.4).filter(e => flat(e.location, boss.pos) < 1.2 || boss.angleTo(e.location) < 78), { damage: scaled(boss, 18), push: [1.3, 0.45] });
+    boss.hit(boss.around(boss.pos, 4.8, 3.4).filter(stands(l => flat(l, boss.pos) < 1.2 || boss.angleTo(l) < 78)), { damage: scaled(boss, 18), push: [1.3, 0.45] });
   },
 });
 /** Winkel (Bogenmaß, wie atan2(z, x)) eines Bogens vor ihm. */
@@ -203,7 +203,7 @@ function zone(boss, at, half, damage, life = 150) {
       }
       if (i % 9 === 0) for (const [x, z] of [[h, rand(-h, h)], [rand(-h, h), -h]]) fx.burst(p.dimension, "pixel", { x: c.x + x, y: c.y + 0.2, z: c.z + z }, { n: 2, radius: 0.2, speed: 0.4, lift: 0.8, size: 0.18, color: MAGENTA, glow: true });
       if (i < 12 || (i - 12) % 10) return;
-      boss.hit(boss.foes.all().filter(e => Math.abs(e.location.x - c.x) < h && Math.abs(e.location.z - c.z) < h && e.location.y > c.y - 1 && e.location.y < c.y + 2.5),
+      boss.hit(boss.foes.all().filter(stands(l => Math.abs(l.x - c.x) < h && Math.abs(l.z - c.z) < h && l.y > c.y - 1 && l.y < c.y + 2.5)),
         { damage, cause: "magic", afflict: e => give(e, "slowness", 30, 2) && give(e, "mining_fatigue", 30, 1) });
     },
     end: p => pixels(p.dimension, { ...c, y: c.y + 0.3 }, 24, half * 0.7, 1),

@@ -1,7 +1,7 @@
 // Der Zerbrochene König, der letzte König der Alten: ein schwebender Riese aus Sternenmarmor über dem Thron der Leere. Seine Hände schweben frei neben
 // ihm und führen jeden Angriff aus. Er ruft Splitterwächter, zürnt unter halber Kraft – und lässt, wenn er fällt, die Welt hinter dem Thron aufreißen.
 // (ShatteredKingEntity)
-import { attack, defineBoss, fx, give, groundY, height, middle, spin, toward, wallAt, width } from "../core/index.js";
+import { attack, defineBoss, fx, give, groundY, height, middle, spin, stands, toward, wallAt, width } from "../core/index.js";
 import { pose } from "../../core/body.js";
 import { t } from "../../core/text.js";
 import { flat, rand } from "../../core/vec.js";
@@ -47,7 +47,7 @@ const slam = art("slam", undefined, boss => (angry(boss) ? 70 : 34), {
 
 /** Wischhieb: Beide Hände fegen im Bogen vor ihm über den Platz. */
 const sweep = art("sweep", "sweep", 30, {
-  weight: (boss, target, d) => (d < 9 ? 2 : 0),
+  lands: 16, weight: (boss, target, d) => (d < 9 ? 2 : 0),
   tick(boss, target, i) {
     const l = target.location;
     hover(boss, before(boss, l, i < 16 ? 4 : 6, 2), l, i < 6 || i > 16 ? 0.35 : 0.05, i < 7 ? 9 : 1);        // (sobald der Bogen am Boden liegt, steht er)
@@ -57,7 +57,7 @@ const sweep = art("sweep", "sweep", 30, {
     if (i !== 16) return;
     fx.sector(boss.dimension, "cloud", low, a - 1.35, a + 1.35, 2, 8, { n: 46, ticks: 8, size: 0.6, grow: 6, color: 0xe8dcff });
     fx.sector(boss.dimension, "star", low, a - 1.35, a + 1.35, 3, 8, { n: 24, ticks: 11, size: 0.3 });
-    boss.hit(boss.around(low, 8.5, 5).filter(e => flat(e.location, boss.pos) < 0.5 || boss.angleTo(e.location) < 81), { damage: HAND * 1.15, push: [1.3, 0.45] });
+    boss.hit(boss.around(low, 8.5, 5).filter(stands(l => flat(l, boss.pos) < 0.5 || boss.angleTo(l) < 81)), { damage: HAND * 1.15, push: [1.3, 0.45] });
   },
 });
 

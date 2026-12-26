@@ -12,7 +12,7 @@ import { ItemStack } from "@minecraft/server";
 import { CLIPS, POSES } from "../../data/looks.js";
 import { HITS } from "../../data/voices.js";
 import { t } from "../../core/text.js";
-import { attack, defineBoss, fx } from "../core/index.js";
+import { attack, defineBoss, foreseen, fx, toward } from "../core/index.js";
 import { flat, middle, play, rand, sparks } from "./tools.js";
 
 /** Haltungen, die zeigen, dass er wach ist – je nach Modell eine davon („sit“ hebt beim Zyklopen das Sitzen auf). */
@@ -44,7 +44,9 @@ export const blow = ({ clip = "swing", hit = 5, ticks = 14, damage, push = [0.5,
   tick(boss, target, t, run) {
     boss.chase(target, { stopAt: closeBy(boss), speed: boss.def.stride(boss), turnRate: 14 });
     if (t !== hit) return;
-    if (flat(target.location, boss.pos) > armLength(boss) + 0.35 || Math.abs(target.location.y - boss.pos.y) > boss.body.height || boss.angleTo(target.location) > 80) return;
+    // (er geht ihm nach: Daneben geht der Hieb nur, wenn jener auf seinem eigenen Bild schon außer Reichweite ist – im Kreis laufen hilft nicht)
+    const l = target.location, there = foreseen(target), d = toward(boss.pos, l), gone = Math.max(0, (there.x - l.x) * d.x + (there.z - l.z) * d.z);
+    if (flat(l, boss.pos) + gone > armLength(boss) + 0.35 || Math.abs(l.y - boss.pos.y) > boss.body.height || boss.angleTo(l) > 80) return;
     play(boss, sound);
     boss.hit([target], { damage, push, afflict });
     if (boss.phase > 1) rage?.(target, boss);

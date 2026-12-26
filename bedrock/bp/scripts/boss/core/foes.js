@@ -4,6 +4,7 @@ import { GameMode, system } from "@minecraft/server";
 import { alive } from "../../core/combat.js";
 import { apply, asBoss } from "../../core/effects.js";
 import { everyoneIn } from "../../core/everyone.js";
+import { ahead } from "../../core/lag.js";
 import { dist, flat } from "../../core/vec.js";
 import { DELAY } from "./fx.js";
 import { inBox, toward } from "./space.js";
@@ -36,21 +37,36 @@ export const width = entity => {
     return 0.6;
   }
 };
-export function middle(entity, share = 0.5) {
-  const { x, y, z } = entity.location;
-  return { x, y: y + height(entity) * share, z };
-}
+/** Seine Mitte, stünde es an diesem Ort. */
+export const midst = ({ x, y, z }, entity, share = 0.5) => ({ x, y: y + height(entity) * share, z });
+export const middle = (entity, share) => midst(entity.location, entity, share);
 
 /**
  * Trifft es ihn dort, wo er steht? `inside(ort)` prüft einen Ort. Ein Spieler zählt nur, wenn er auch auf seinem eigenen Bildschirm noch darin steht: Wer
- * gerade hinausläuft, ist dort schon draußen (DELAY, siehe fx.js).
+ * gerade hinausläuft, ist dort schon draußen – um `ticks` Schritte, mindestens DELAY (so viel früher ist ein Warnkreis voll, siehe fx.js).
  */
-export function caught(entity, inside) {
+export function caught(entity, inside, ticks = Math.max(DELAY, ahead(entity))) {
   const l = entity.location;
   if (!inside(l)) return false;
-  if (!isPlayer(entity)) return true;
+  if (!isPlayer(entity) || !ticks) return true;
   const v = entity.getVelocity();
-  return Math.abs(v.x) + Math.abs(v.z) < 0.02 || inside({ x: l.x + v.x * DELAY, y: l.y, z: l.z + v.z * DELAY });
+  return Math.abs(v.x) + Math.abs(v.z) < 0.02 || inside({ x: l.x + v.x * ticks, y: l.y, z: l.z + v.z * ticks });
+}
+/**
+ * Dasselbe für alles, was nur seine Bewegung ankündigt (Biss, Hieb, Stoß, Strahl): `foes.filter(stands((ort, wesen) => …))`. Hier zählt jedem nur sein eigener Weg;
+ * im eigenen Spiel zählt, wo er steht, wie in Java.
+ */
+export const stands = inside => entity => caught(entity, l => inside(l, entity), ahead(entity));
+/**
+ * Wo er auf seinem eigenen Bild gerade ist. Was ihn bis zuletzt verfolgt (ein Strahl, der ihm nachzieht), zielt dorthin und trifft ihn dort: Zählte es, wo er hier
+ * steht, sähe er es immer ein Stück hinter sich und bekäme den Schaden doch – oder liefe ihm mit `stands` immer davon. `less`: so viele Ticks weniger (wo beim Treffer
+ * `caught` prüft: DELAY).
+ */
+export function foreseen(entity, less = 0) {
+  const l = entity.location, ticks = isPlayer(entity) ? ahead(entity) - less : 0;
+  if (ticks <= 0) return l;
+  const v = entity.getVelocity();
+  return { x: l.x + v.x * ticks, y: l.y, z: l.z + v.z * ticks };
 }
 
 /** Die Gegner in der Nähe von `center`, alle zwei Ticks gesucht (Soldaten und Tiere alle zehn). */

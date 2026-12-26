@@ -1,6 +1,6 @@
 // Der Seelenhirte: Hüter der Verlorenen, Wächter des Seelenpferchs in der Schattenwelt. Hirtenstab und Laterne, Irrlichter, eine Glocke, deren Klang man
 // überspringt, und ein Pferch aus Seelenfeuer. Zahlen und Ablauf wie in Java (SoulShepherdEntity).
-import { attack, defineShot, fx, shoot, spin, toward } from "../core/index.js";
+import { attack, defineShot, fx, shoot, spin, stands, toward } from "../core/index.js";
 import { SKY } from "../welten/common.js";
 import { backOf } from "./arts.js";
 import { by, fierce, guardian, pace, ripple } from "./guardian.js";
@@ -69,7 +69,7 @@ guardian("soul_shepherd", {
     }),
     // Laternenschwung: ein weiter Bogen aus Seelenfeuer
     attack({
-      name: "lantern", clip: "attack_4", ticks: 30, cooldown: 35, turn: 7, again: false, weight: by(2, 1, 0),
+      name: "lantern", clip: "attack_4", ticks: 30, lands: 14, cooldown: 35, turn: 7, again: false, weight: by(2, 1, 0),
       tick(boss, target, t) {
         const a = Math.atan2(boss.forward.z, boss.forward.x), at = { ...boss.ground(boss.pos), y: boss.pos.y + 0.2 };
         if (t === 5) {
@@ -78,7 +78,7 @@ guardian("soul_shepherd", {
         }
         if (t !== 14) return;
         fx.sector(boss.dimension, "fire", { ...at, y: at.y + 0.6 }, a - 1.36, a + 1.36, 1.4, 5.8, { n: 60, color: SOUL, glow: true, size: 0.5, ticks: 16, height: 1.2, grow: 2 });
-        boss.hit(boss.around(boss.pos, 5.8, 3).filter(e => flat(e.location, boss.pos) < 1.2 || boss.angleTo(e.location) < 78), { damage: fierce(boss, 10), push: [0.9, 0.3], afflict: burn(5) });
+        boss.hit(boss.around(boss.pos, 5.8, 3).filter(stands(l => flat(l, boss.pos) < 1.2 || boss.angleTo(l) < 78)), { damage: fierce(boss, 10), push: [0.9, 0.3], afflict: burn(5) });
       },
     }),
     // Irrlichter: Sie steigen aus der Laterne und suchen sich ihr Opfer

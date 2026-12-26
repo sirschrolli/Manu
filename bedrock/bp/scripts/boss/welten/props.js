@@ -11,7 +11,8 @@
 import { hurt } from "../../core/combat.js";
 import { onDamage } from "../../core/damage.js";
 import { every, report, soon } from "../../core/time.js";
-import { fx, height, middle, unit, wallAt, width, yawOf } from "../core/index.js";
+import { dist } from "../../core/vec.js";
+import { fx, height, middle, midst, stands, unit, wallAt, width, yawOf } from "../core/index.js";
 
 const props = new Map();
 const RAD = 180 / Math.PI;
@@ -114,7 +115,7 @@ export function dart(boss, name, from, dir, speed, { damage = 5, cause = "magic"
   const d = unit(dir), v = { x: d.x * speed, y: d.y * speed, z: d.z * speed }, struck = new Set();
   const strikeAt = (p, at, foe) => {
     if (hurts) {
-      const foes = radius ? boss.foes.all().filter(e => Math.hypot(...["x", "y", "z"].map(k => middle(e)[k] - at[k])) < radius + 0.5) : foe ? [foe] : [];
+      const near = stands((l, e) => dist(midst(l, e), at) < radius + 0.5), foes = radius ? boss.foes.all().filter(e => e === foe || near(e)) : foe ? [foe] : [];
       boss.hit(foes.filter(e => !struck.has(e.id)), { damage, cause, push, from: radius ? at : { x: at.x - p.v.x * 3, y: at.y, z: at.z - p.v.z * 3 }, afflict, once: struck });
     }
     if (sound) boss.sound(sound[0], sound[1] ?? 1, sound[2] ?? 1, at);

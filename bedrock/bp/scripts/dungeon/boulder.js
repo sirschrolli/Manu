@@ -4,6 +4,7 @@
 import { system, world } from "@minecraft/server";
 import { everyoneIn } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
+import { late } from "../core/lag.js";
 import { guard } from "../core/time.js";
 import { isFirm } from "../world/ground.js";
 import { shake } from "./collapse.js";
@@ -14,6 +15,8 @@ import { trapHurt } from "./traps.js";
 const BOULDER = "kingdomsatwar:rolling_boulder", SIZE = 2.8, RADIUS = 1.4;
 /** Größte Geschwindigkeit auf ebenem Boden (Blöcke je Tick; wer rennt, schafft 0,28), wie schnell sie wächst, was es bergab dazugibt. */
 const FASTEST = 0.265, GAIN = 0.011, STEEP = 0.02, DOWNHILL = 0.09;
+/** So viele Stellen merkt er sich, eine je Tick (weiter weg ist niemand, siehe `late`). */
+const MEMORY = 9;
 const YAW = { south: 0, west: 90, north: 180, east: -90 };
 const rolling = new Map();
 let running;
@@ -50,7 +53,7 @@ export function dropBoulder(dimension, at, facing) {
   const pos = { x: at.x + 0.5, y: at.y - SIZE - 0.02, z: at.z + 0.5 };
   for (const dx of [-1, 0, 1]) for (const dz of [-1, 0, 1]) for (const up of [0.3, 1.4, 2.4]) if (top(dimension, Math.floor(pos.x + dx), Math.floor(pos.y + up), Math.floor(pos.z + dz))) return false;
   const entity = dimension.spawnEntity(BOULDER, pos, { initialRotation: YAW[facing] ?? 0 });
-  rolling.set(entity.id, { entity, dimension, pos, dir: DIRS[facing] ?? DIRS.north, yaw: YAW[facing] ?? 0, speed: 0, fall: 0, age: 0, pace: 0, hits: new Map() });
+  rolling.set(entity.id, { entity, dimension, pos, dir: DIRS[facing] ?? DIRS.north, yaw: YAW[facing] ?? 0, speed: 0, fall: 0, age: 0, pace: 0, hits: new Map(), trail: [{ ...pos }] });
   running ??= system.runInterval(guard("Rollender Felsen", roll), 1);
   sound(dimension, "DEEPSLATE_BREAK", at, { volume: 1.6, pitch: 0.45 });
   particle(dimension, "block", { x: at.x + 0.5, y: at.y - 0.2, z: at.z + 0.5 }, { block: "minecraft:sandstone", count: 50, spread: { x: 0.8, y: 0.1, z: 0.8 }, speed: 0.1 });
@@ -97,6 +100,7 @@ function step(own) {
   const next = floorAt(dimension, x, z, y + 0.6);
   if (grounded && next > y && next - y <= 0.6) y = next;
   Object.assign(pos, { x, y, z });
+  own.trail = [{ x, y, z }, ...own.trail].slice(0, MEMORY);
   entity.teleport(pos, { rotation: { x: 0, y: own.yaw } });
   const pace = Math.round((own.speed / FASTEST) * 8);
   if (pace !== own.pace) entity.setProperty("kingdomsatwar:pace", Math.min(12, (own.pace = pace)));
@@ -113,13 +117,15 @@ function step(own) {
   }
   return undefined;
 }
+/** Wo er für diesen hier gerade ist: Wer vor ihm davonläuft, sieht ihn noch ein Stück weiter hinten (core/lag.js), über einen Realm fast zwei Blöcke. */
+export const looming = (own, victim) => own.trail[Math.min(late(victim), own.trail.length - 1)];
 /** Wen er erfasst: viel Schaden, und er schleudert ihn vor sich her. */
 function crush(own) {
   if (own.speed < 0.04) return;
-  const { dimension, pos, dir, hits, age } = own;
-  for (const victim of dimension.getEntities({ location: { x: pos.x, y: pos.y + RADIUS, z: pos.z }, maxDistance: 3.4, excludeTypes: [BOULDER, "minecraft:item", "minecraft:xp_orb"] })) {
-    const p = victim.location;
-    if (Math.abs(p.x - pos.x) > RADIUS + 0.45 || Math.abs(p.z - pos.z) > RADIUS + 0.45 || p.y > pos.y + SIZE + 0.1 || p.y < pos.y - 1.8 || age - (hits.get(victim.id) ?? -100) < 10 || !springs(victim)) continue;
+  const { dimension, pos, dir, hits, age, trail } = own, back = trail.at(-1), long = Math.hypot(pos.x - back.x, pos.y - back.y, pos.z - back.z);
+  for (const victim of dimension.getEntities({ location: { x: (pos.x + back.x) / 2, y: (pos.y + back.y) / 2 + RADIUS, z: (pos.z + back.z) / 2 }, maxDistance: 3.4 + long / 2, excludeTypes: [BOULDER, "minecraft:item", "minecraft:xp_orb"] })) {
+    const p = victim.location, at = looming(own, victim);
+    if (Math.abs(p.x - at.x) > RADIUS + 0.45 || Math.abs(p.z - at.z) > RADIUS + 0.45 || p.y > at.y + SIZE + 0.1 || p.y < at.y - 1.8 || age - (hits.get(victim.id) ?? -100) < 10 || !springs(victim)) continue;
     hits.set(victim.id, age);
     if (!trapHurt(victim, 4 + 40 * own.speed, "contact", "rolling_boulder")) continue;
     const push = 0.6 + 2.6 * own.speed;

@@ -1,10 +1,10 @@
 // Der Steinhüter: Hüter des alten Mondsteinbruchs im Feenreich, ein Berg aus Mondstein und Kristall. Bei halbem Leben zieht er sich einen Panzer aus Kristall
 // über – bricht man ihn, taumelt er. Zahlen und Ablauf wie in Java (StoneKeeperEntity).
-import { attack, defineShot, fx, leap, shoot, toward, wallAt } from "../core/index.js";
+import { attack, defineShot, foreseen, fx, leap, midst, shoot, toward, wallAt } from "../core/index.js";
 import { SKY } from "../welten/common.js";
 import { by, fan, fierce, guardian, pace, ripple, row, warnRow } from "./guardian.js";
 import { hoist, hurl } from "./stones.js";
-import { both, flat, footing, ill, middle, play, rand, sparks } from "./tools.js";
+import { both, flat, footing, ill, play, rand, sparks } from "./tools.js";
 
 const MOON = 0xa8d4ff;
 const say = (kind, volume = 2.5, pitch = 1) => [`kingdomsatwar:entity.stone_keeper.${kind}`, volume, pitch];
@@ -79,7 +79,7 @@ guardian("stone_keeper", {
   attacks: [
     // Hammerschlag vor sich
     attack({
-      name: "smash", clip: "attack_3", ticks: 36, cooldown: 40, turn: 8, again: false, weight: by(4, 0, 0, 5.6),
+      name: "smash", clip: "attack_3", ticks: 36, lands: 16, cooldown: 40, turn: 8, again: false, weight: by(4, 0, 0, 5.6),
       start(boss, target, run) {
         run.at = undefined;
       },
@@ -194,7 +194,7 @@ guardian("stone_keeper", {
       name: "beam", clip: "attack_7", ticks: 82, cooldown: 260, phase: 2, turn: 0, steady: true, again: false, weight: by(1, 2, 3, 5, 12),
       start: boss => play(boss, say("beam_charge", 3.5)),
       tick(boss, target, t, run) {
-        const from = boss.mouth, m = middle(target);
+        const from = boss.mouth, m = midst(foreseen(target), target);
         const want = Math.atan2(m.z - from.z, m.x - from.x), limit = (t < 30 ? 9 : t < 34 ? 0 : 3.5) * Math.PI / 180;
         run.a ??= want;
         const turn = Math.atan2(Math.sin(want - run.a), Math.cos(want - run.a));
@@ -217,7 +217,7 @@ guardian("stone_keeper", {
         if (t % 4 === 0) {
           fx.burst(boss.dimension, "frost", to, { n: 8, speed: 4, size: 0.35 });
           const near = e => {
-            const p = middle(e), s = Math.max(0, Math.min(far, (p.x - from.x) * dir.x + (p.y - from.y) * dir.y + (p.z - from.z) * dir.z));
+            const p = midst(foreseen(e), e), s = Math.max(0, Math.min(far, (p.x - from.x) * dir.x + (p.y - from.y) * dir.y + (p.z - from.z) * dir.z));
             return Math.hypot(p.x - from.x - dir.x * s, (p.y - from.y - dir.y * s) * 0.6, p.z - from.z - dir.z * s) < 1.05;
           };
           boss.hit(boss.foes.all().filter(near), { damage: 5, push: [0.25, 0.05], from, afflict: both(ill("glowing", 60), ill("slowness", 40)) });

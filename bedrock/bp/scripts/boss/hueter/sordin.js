@@ -5,7 +5,7 @@ import { EquipmentSlot, MolangVariableMap, world } from "@minecraft/server";
 import { alive } from "../../core/combat.js";
 import { guard } from "../../core/time.js";
 import { dist } from "../../core/vec.js";
-import { allBosses, attack, clear, fighter, fx, segmentDistance, spin } from "../core/index.js";
+import { allBosses, attack, clear, fighter, fx, midst, segmentDistance, spin, stands } from "../core/index.js";
 import { SKY } from "../welten/common.js";
 import { backOf } from "./arts.js";
 import { by, guardian, pace, ripple } from "./guardian.js";
@@ -25,7 +25,7 @@ function cleave(boss, half, damage) {
   const f = boss.forward, a = Math.atan2(f.z, f.x), w = half * Math.PI / 180, y = boss.pos.y + 1.4;
   fx.sector(boss.dimension, "glow", { ...boss.pos, y }, a - w, a + w, 2.4, 4.6, { n: 36, color: SCULK, ticks: 9, size: 0.26, grow: 2 });
   fx.flat(boss.dimension, "slash", { ...boss.pos, y }, 3.2, 4.6, 7, { color: SCULK, angle: -boss.yaw });
-  boss.hit(boss.around(boss.pos, 4.9, 3).filter(e => flat(e.location, boss.pos) < 0.8 || boss.angleTo(e.location) <= half), { damage, push: [0.8, 0.35] });
+  boss.hit(boss.around(boss.pos, 4.9, 3).filter(stands(l => flat(l, boss.pos) < 0.8 || boss.angleTo(l) <= half)), { damage, push: [0.8, 0.35] });
 }
 
 /** So weit trägt der Schall: bis ihn Wolle schluckt, höchstens 24 Blöcke. */
@@ -47,7 +47,7 @@ function sonic(boss, dir) {
   fx.line(dimension, "glow", from, end, { n: far * 3.4, color: SCULK, size: 0.5, ticks: 10, spread: 0.25 });
   for (let d = 1.5; d < far; d += 3) fx.burst(dimension, "glow", { x: from.x + dir.x * d, y: from.y + dir.y * d, z: from.z + dir.z * d }, { n: 9, radius: 0.9, speed: 1, color: CRYSTAL, size: 0.3, ticks: 8 });
   if (far < 24) sparks(boss, { sprite: "cloud", color: 0xf0f0f0 }, end, { n: 16, radius: 0.4, speed: 2 });
-  boss.hit(boss.foes.all().filter(e => segmentDistance(middle(e), from, end) < 1.6), { damage: 10, cause: "sonicBoom", afflict: e => boss.fling(e, { x: dir.x * 1.2, y: 0.35, z: dir.z * 1.2 }) });
+  boss.hit(boss.foes.all().filter(stands((l, e) => segmentDistance(midst(l, e), from, end) < 1.6)), { damage: 10, cause: "sonicBoom", afflict: e => boss.fling(e, { x: dir.x * 1.2, y: 0.35, z: dir.z * 1.2 }) });
 }
 
 /** Eine Note: Sie steigt aus der Orgel auf seinem Rücken, dann jagt sie ihrem Opfer nach (nur Bild und Rechnung, kein Wesen). */
@@ -156,7 +156,7 @@ guardian("sordin", {
   },
   attacks: [
     attack({
-      name: "swing", clip: "attack_3", ticks: 30, cooldown: 0, turn: 8, turnRate: 14, again: false, weight: by(2, 0, 0, 5, 12),
+      name: "swing", clip: "attack_3", ticks: 30, lands: 14, cooldown: 0, turn: 8, turnRate: 14, again: false, weight: by(2, 0, 0, 5, 12),
       tick(boss, target, t) {
         if (t === 6) {
           play(boss, say("swing", 1.8, rand(0.95, 1.05)));

@@ -4,6 +4,8 @@
 //
 //   lagOf(player)          sein Weg in Ticks, so genau wir ihn kennen; dazu gehört der eine, bis sein Bild steht
 //   late(entity)           so viele ganze Ticks soll ein Treffer auf ihn warten (im eigenen Spiel und bei allem, was kein Spieler ist: 0)
+//   waiting(n, deal)       führt `deal` aus: Was dabei trifft, hat schon n Ticks gewartet
+//   ahead(entity)          so viele Ticks ist er auf seinem Bild noch weiter, als der Server weiß, wenn ihn dieser Treffer ereilt (late, ohne das schon Gewartete)
 //   learnLag(player, n)    ein Schlag im Minispiel kam n Ticks nach dem schon ausgeglichenen Ziel
 //   measured(player, ms)   so lange war eine Nachricht an sein Gerät und die Antwort unterwegs (core/menu.js misst das nebenbei)
 //
@@ -20,12 +22,13 @@ const SPARE = 0.3;
 /** Am Spieler gemerkt – der Weg zu dieser Welt ist morgen noch derselbe: aus Schlägen gelernt, sonst gemessen. */
 const LEARNED = "kaw:lag", TOLD = "kaw:weg";
 /** Kennung -> { lag, learned: aus Schlägen?, guess: noch der wievielte Schlag ins Blaue?, times: die letzten Messungen (Ticks), saved } */
-const known = new Map();
+const known = new Map(), GONE = { lag: FIRST, learned: false, guess: 0, times: [], saved: 0 };
 
 const isPlayer = entity => entity?.typeId === "minecraft:player";
 function own(player) {
   let found = known.get(player.id);
   if (!found) {
+    if (!player.isValid) return GONE;                              // (eben gegangen: Über ihn lässt sich nichts mehr nachlesen)
     const learned = Number(player.getDynamicProperty(LEARNED)) || 0, saved = learned || Number(player.getDynamicProperty(TOLD)) || 0;
     known.set(player.id, (found = { lag: clamp(saved || FIRST, LEAST, MOST), learned: learned > 0, guess: saved ? GUESSES.length : 0, times: [], saved }));
   }
@@ -34,6 +37,19 @@ function own(player) {
 
 export const lagOf = player => own(player).lag;
 export const late = entity => (isPlayer(entity) ? clamp(Math.round(lagOf(entity) - SHOWN - SPARE), 0, PATIENT) : 0);
+
+/** So lange hat der Treffer, der gerade ausgeteilt wird, schon auf sein Ziel gewartet. */
+let waited = 0;
+export function waiting(ticks, deal) {
+  const before = waited;
+  waited = ticks;
+  try {
+    return deal();
+  } finally {
+    waited = before;
+  }
+}
+export const ahead = entity => Math.max(0, late(entity) - waited);
 
 /** Ein Schlag, der so weit daneben liegt, sagt nichts über den Weg. */
 const ASTRAY = 9;

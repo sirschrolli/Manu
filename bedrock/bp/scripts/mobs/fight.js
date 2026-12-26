@@ -8,7 +8,7 @@ import { play } from "../core/body.js";
 import { alive, health } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { kind } from "../core/kinds.js";
-import { late } from "../core/lag.js";
+import { late, waiting } from "../core/lag.js";
 import { read, write } from "../core/store.js";
 import { every, guard, later, report } from "../core/time.js";
 import { clamp, dist, facing, pick, randInt, yawTo } from "../core/vec.js";
@@ -282,7 +282,7 @@ export class Fight {
       if (this.step("warn", this.t) === "stop") return this.stop(true);
       if (++this.t >= this.windup + this.late) [this.phase, this.t] = ["act", 0];
     } else if (this.phase === "act") {
-      const go = this.step("act", this.t++);
+      const go = waiting(this.late, () => this.step("act", this.t++));
       if (!go || this.t > (art.longest ?? 200)) {
         const rest = typeof art.recover === "function" ? art.recover(this) : art.recover;
         this.rest = Array.isArray(rest) ? rest[this.n ? 1 : 0] : rest;

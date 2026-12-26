@@ -1,5 +1,6 @@
 // Mit dem Körper: Hieb, Rundumschlag, Ansturm, Sprung.
 import { flat } from "../../core/vec.js";
+import { stands } from "../core/foes.js";
 import { circle, fan, lane, line, ring } from "../core/fx.js";
 import { forward, yawOf } from "../core/space.js";
 import { attack, noise, spotOf, when } from "./base.js";
@@ -14,7 +15,7 @@ export const strike = ({ hit = 12, spot = "mouth", radius = 3.6, tall = 4, arc, 
   const hits = [hit].flat();
   const area = boss => (arc ? { ...boss.pos } : spotOf(boss, spot));
   return attack({
-    ticks: Math.max(...hits) + 12, cooldown: 30, turn: Math.max(0, hits[0] - (warn ? warn - 1 : 3)), weight: when(6, { far: radius + 4, angle: arc ?? 50 }),
+    ticks: Math.max(...hits) + 12, lands: hits[0], cooldown: 30, turn: Math.max(0, hits[0] - (warn ? warn - 1 : 3)), weight: when(6, { far: radius + 4, angle: arc ?? 50 }),
     tick(boss, target, t) {
       for (const h of hits) {
         if (warn && t === Math.max(0, h - warn)) {
@@ -27,7 +28,7 @@ export const strike = ({ hit = 12, spot = "mouth", radius = 3.6, tall = 4, arc, 
         const c = area(boss);
         noise(boss, sound, c);
         if (dust) ring(boss.dimension, dust, boss.ground(c), radius * 0.7, { n: 22, grow: 5, size: 0.4 });
-        const foes = who ? who(boss, target) : arc ? boss.around(c, radius, tall).filter(e => boss.angleTo(e.location) <= arc || flat(e.location, c) < boss.body.width * 0.5) : boss.around(c, radius, tall);
+        const foes = who ? who(boss, target) : arc ? boss.around(c, radius, tall).filter(stands(l => boss.angleTo(l) <= arc || flat(l, c) < boss.body.width * 0.5)) : boss.around(c, radius, tall);
         boss.hit(foes, { damage, push, afflict });
       }
     },
@@ -166,13 +167,13 @@ export const leap = ({ aim = 12, air = 18, high = 5, radius = 5, damage = 12, la
  * (`throw`: [Stoß, Höhe]). Wer in der Zeit genug Schaden macht (`free`, Anteil seines Lebens), kommt los.
  */
 export const grab = ({ hit = 14, reach = 4.5, angle = 60, spot = [0, 1.6, 2.2], hold = 40, squeeze = 3, damage = 8, throw: [far, up] = [2, 0.8], free = 0.03, sound, afflict, holding, warn = 9, ...more }) => attack({
-  ticks: hit + hold + 14, cooldown: 260, turn: Math.max(2, hit - warn + 1), steady: true, weight: when(4, { far: reach, angle }),
+  ticks: hit + hold + 14, lands: hit, cooldown: 260, turn: Math.max(2, hit - warn + 1), steady: true, weight: when(4, { far: reach, angle }),
   tick(boss, target, t, run) {
     if (t === Math.max(0, hit - warn)) fan(boss.dimension, boss.ground(boss.pos), boss.forward, angle, reach + 0.5, Math.min(hit, warn) + 1, { color: boss.color, inner: boss.body.width * 0.4 });
     if (t === hit) {
       noise(boss, sound);
       const c = boss.pos;
-      run.victim = boss.around(c, reach + 0.5, 3).filter(e => boss.angleTo(e.location) <= angle).sort((a, b) => flat(a.location, c) - flat(b.location, c))[0];
+      run.victim = boss.around(c, reach + 0.5, 3).filter(stands(l => boss.angleTo(l) <= angle)).sort((a, b) => flat(a.location, c) - flat(b.location, c))[0];
       run.share = boss.share;
       if (!run.victim) boss.t = hit + hold;                 // daneben: Er steht offen da
       return;

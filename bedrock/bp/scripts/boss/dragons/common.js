@@ -3,7 +3,7 @@
 import { BlockPermutation, BlockVolume, ItemStack } from "@minecraft/server";
 import { report } from "../../core/time.js";
 import { flat, rand, randInt } from "../../core/vec.js";
-import { attack, breath, diveBreath, fx, give, hazards, land, leave, nova, segmentDistance, skyOf, stomp, strike, sweep, takeOff, uproar, when } from "../core/index.js";
+import { attack, breath, diveBreath, fx, give, hazards, land, leave, nova, segmentDistance, skyOf, stands, stomp, strike, sweep, takeOff, uproar, when } from "../core/index.js";
 
 /** Sicht, Kampfplatz und Leine um die Mitte des Nests. */
 export const ARENA = 60, LEASH = 84;
@@ -123,7 +123,7 @@ export function openMound(boss, radius, top, { floor = "minecraft:moss_block", s
 /** Der Kopf schnappt von oben nach vorn: Getroffen wird, wer auf der Bahn zwischen Brust und Maul steht. (In Java schwebt der Treffer am Maul über den Köpfen.) */
 const jaws = boss => {
   const m = boss.mouth, a = boss.point(0, 0, 3), low = p => ({ x: p.x, y: 0, z: p.z });
-  return boss.around(boss.pos, 20, 8).filter(e => segmentDistance(low(e.location), low(a), low(m)) < 3.2);
+  return boss.around(boss.pos, 20, 8).filter(stands(l => segmentDistance(low(l), low(a), low(m)) < 3.2));
 };
 const snap = (boss, ticks) => fx.fan(boss.dimension, boss.ground(boss.pos), boss.forward, 20, flat(boss.mouth, boss.pos) + 3.2, ticks, { color: boss.color, inner: boss.body.width * 0.55 });
 export const bite = (damage, reach, more) => strike({
@@ -140,7 +140,7 @@ export const tail = (damage, more) => sweep({
   points: boss => boss.body.zones.filter(z => /^(tail|club|blade|fluke)/.test(z.name)).map(z => z.at), ...more,
 });
 export const buffet = (damage, more) => attack({
-  name: "wing_buffet", clip: "wing_buffet", ticks: 32, cooldown: 120, turn: 7,
+  name: "wing_buffet", clip: "wing_buffet", ticks: 32, lands: 16, cooldown: 120, turn: 7,
   weight: (boss, target, d, a) => (d < 16 && a < 50 ? (boss.around(boss.point(0, 0, 7), 7, 4).length >= 2 ? 6 : 2) : 0),
   at: {
     6: boss => fx.fan(boss.dimension, boss.ground(boss.pos), boss.forward, 50, 19, 12, { color: boss.color, inner: boss.body.width * 0.5 }),

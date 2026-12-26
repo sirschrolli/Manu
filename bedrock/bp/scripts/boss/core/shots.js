@@ -3,12 +3,13 @@
 //
 //   shoot(boss, "fireball", from, dir, 1.4, 9)          Richtung (Länge egal), Blöcke je Tick, Schaden
 //   aim(boss, target, from, 10)                          Richtung mit Vorhalt (Ticks)
-import { world } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { LOOKS } from "../../data/looks.js";
 import { alive, hurt } from "../../core/combat.js";
+import { late } from "../../core/lag.js";
 import { every, guard, report } from "../../core/time.js";
 import { dist } from "../../core/vec.js";
-import { AFFLICT, isPlayer, middle } from "./foes.js";
+import { AFFLICT, isPlayer, middle, midst, stands } from "./foes.js";
 import { blast, burst, flat, sound } from "./fx.js";
 import { groundY, unit } from "./space.js";
 import { placeFor } from "./temp.js";
@@ -98,7 +99,8 @@ export function explode(shot, at, touched) {
     if (kind.brambles) brambles(dimension, at);
   }
   if (kind.sound) sound(dimension, kind.sound[0], at, kind.sound[1], kind.sound[2] + (Math.random() - 0.5) * 0.15);
-  const near = boss.foes.all().map(e => ({ e, d: dist(middle(e), at) })).filter(({ e, d }) => e.id === touched?.id || d <= r + 0.5).sort((a, b) => a.d - b.d);
+  const splashed = stands((l, e) => dist(midst(l, e), at) <= r + 0.5);
+  const near = boss.foes.all().filter(e => e.id === touched?.id || splashed(e)).map(e => ({ e, d: dist(middle(e), at) })).sort((a, b) => a.d - b.d);
   const struck = kind.direct ? near.filter(({ e }) => !touched || e.id === touched.id).slice(0, 1) : near;
   for (const { e, d } of struck) {
     const f = kind.direct || kind.flat || e.id === touched?.id ? 1 : Math.max(kind.least ?? 0.35, 1 - d / (r + 0.5));
@@ -174,8 +176,22 @@ function guide(shot) {
     const inside = dimension.getBlock(next);
     if (inside && !inside.isAir && !inside.isLiquid && groundY(dimension, next, 0.5, 1) !== undefined) return explode(shot, shot.at), false;
   }
+  const touches = e => dist(middle(e), { x: next.x, y: next.y + (kind.rolls ? 1 : 0), z: next.z }) < kind.size * 0.5 + 0.7;
+  if (shot.due) {                                       // es steht vor jemandem, der es noch zurückschlagen kann
+    if (system.currentTick < shot.due.at) return true;
+    const { by } = shot.due;
+    shot.due = undefined;
+    if (by.isValid && touches(by)) return explode(shot, next, by), false;       // (sonst wich er ihm auf seinem Bild aus: Es fliegt weiter)
+  }
   for (const e of shot.returned || shot.waits ? [] : boss.foes.all()) {
-    if (dist(middle(e), { x: next.x, y: next.y + (kind.rolls ? 1 : 0), z: next.z }) < kind.size * 0.5 + 0.7) return explode(shot, next, e), false;
+    if (!touches(e)) continue;
+    // Der Hieb, der es zurückwirft, ist über einen Realm noch unterwegs, wenn es hier schon ankommt: So lange bleibt es vor ihm stehen
+    const far = kind.returns ? late(e) : 0;
+    if (!far) return explode(shot, next, e), false;
+    shot.due = { by: e, at: system.currentTick + far };
+    const d = unit(shot.v);                             // (ganz ohne Richtung wüsste das Spiel nicht, wohin es zeigt)
+    (shot.flight ??= entity.getComponent("minecraft:projectile"))?.shoot({ x: d.x * 0.01, y: d.y * 0.01, z: d.z * 0.01 }, { uncertainty: 0 });
+    return true;
   }
   if (!kind.rolls) {
     (shot.flight ??= entity.getComponent("minecraft:projectile"))?.shoot(shot.v, { uncertainty: 0 });
@@ -205,7 +221,7 @@ world.afterEvents.playerSwingStart.subscribe(guard("Zurückwerfen", ({ player })
     const l = shot.entity.location, d = { x: l.x - eyes.x, y: l.y - eyes.y, z: l.z - eyes.z }, far = Math.hypot(d.x, d.y, d.z);
     if (far > 4.2 || (far > 1.2 && (d.x * look.x + d.y * look.y + d.z * look.z) / far < 0.8)) continue;
     const speed = Math.hypot(shot.v.x, shot.v.y, shot.v.z) * 1.5;
-    Object.assign(shot, { returned: player, waits: false, v: { x: look.x * speed, y: look.y * speed, z: look.z * speed }, life: Math.max(shot.life, shot.age + 60) });
+    Object.assign(shot, { returned: player, waits: false, due: undefined, v: { x: look.x * speed, y: look.y * speed, z: look.z * speed }, life: Math.max(shot.life, shot.age + 60) });
     burst(player.dimension, "star", l, { n: 12, radius: 0.2, speed: 4, color: shot.boss.color });
     sound(player.dimension, "AMETHYST_BLOCK_HIT", l, 1.4, 1.6);
   }

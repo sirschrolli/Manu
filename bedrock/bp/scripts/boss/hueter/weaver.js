@@ -1,7 +1,7 @@
 // Die Sternenweberin: Spinnerin der Leere. Schlafend hängt sie hoch über ihrem Gelege im Netz; erwacht lässt sie sich fallen. Fäden, die einholen, ein
 // Sternbild, dessen Linien aufflammen, Sterne vom Himmel, und im Zorn die Spindel: vier Fäden, die sich drehen – man überspringt sie. Zahlen und Ablauf wie
 // in Java (StarWeaverEntity).
-import { attack, defineShot, free, fx, give, lob, over, placeFor, segmentDistance, shoot, spin, toward } from "../core/index.js";
+import { attack, defineShot, free, fx, give, lob, over, placeFor, segmentDistance, shoot, spin, stands, toward } from "../core/index.js";
 import { SKY } from "../welten/common.js";
 import { by, fierce, guardian, pace } from "./guardian.js";
 import { flat, footing, hold, ill, middle, play, rand, servant, sparks } from "./tools.js";
@@ -92,14 +92,14 @@ guardian("star_weaver", {
   attacks: [
     // Biss
     attack({
-      name: "bite", clip: "attack_3", ticks: 22, cooldown: 25, turn: 6, turnRate: 14, holds: false, again: false, weight: by(3, 0, 0),
+      name: "bite", clip: "attack_3", ticks: 22, lands: 11, cooldown: 25, turn: 6, turnRate: 14, holds: false, again: false, weight: by(3, 0, 0),
       tick(boss, target, t) {
         const d = boss.forward;
         boss.vel = t >= 6 && t < 10 && flat(target.location, boss.pos) > 2.4 ? { x: d.x * 0.45, y: 0, z: d.z * 0.45 } : { x: 0, y: 0, z: 0 };
         if (t === 4) fx.fan(boss.dimension, boss.pos, d, 60, 5.2, 8, { color: STAR });
         if (t !== 11) return;
         play(boss, say("bite", 2.5));
-        boss.hit(boss.around(boss.pos, 4.6, 3).filter(e => boss.angleTo(e.location) < 60), { damage: fierce(boss, 13), push: [0.5, 0.22], afflict: ill("poison", 80, 1) });
+        boss.hit(boss.around(boss.pos, 4.6, 3).filter(stands(l => boss.angleTo(l) < 60)), { damage: fierce(boss, 13), push: [0.5, 0.22], afflict: ill("poison", 80, 1) });
       },
     }),
     // Faden: Er klebt am Ziel, dann holt sie es ein
@@ -172,7 +172,7 @@ guardian("star_weaver", {
         const once = new Set();
         for (let i = 1; i < stars.length; i++) {
           const [a, b] = [stars[i - 1], stars[i]], low = Math.min(a.y, b.y);
-          const hit = boss.foes.all().filter(e => e.location.y - low < 2.4 && e.location.y - low > -1.2 && segmentDistance({ ...e.location, y: 0 }, { ...a, y: 0 }, { ...b, y: 0 }) < 0.95);
+          const hit = boss.foes.all().filter(stands(l => l.y - low < 2.4 && l.y - low > -1.2 && segmentDistance({ ...l, y: 0 }, { ...a, y: 0 }, { ...b, y: 0 }) < 0.95));
           boss.hit(hit, { damage: fierce(boss, 12), cause: "magic", push: [0, 0.5], once, afflict: ill("glowing", 100) });
         }
       },

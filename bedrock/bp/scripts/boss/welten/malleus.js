@@ -1,6 +1,6 @@
 // Malleus, der Glutschmied: ein verkohltes Gerippe, das auf dem Dach der Aschenesse am Glutamboss kniet und an seinem Speer schmiedet. Wer ihm zu nahe
 // kommt, den reißt er in seine Glutesse. Unter halber Kraft facht er die Esse in seiner Brust an und wird weißglühend. (GlutschmiedEntity)
-import { AFFLICT, attack, defineBoss, defineShot, fx, give, lob, middle, nova, RAD, shoot, spin, toward, when } from "../core/index.js";
+import { AFFLICT, attack, defineBoss, defineShot, fx, give, lob, middle, nova, RAD, shoot, spin, stands, toward, when } from "../core/index.js";
 import { dist, flat, rand } from "../../core/vec.js";
 import { crash, drag, shine, SKY } from "./common.js";
 
@@ -21,7 +21,7 @@ const hammer = (boss, far = 2.2, pitch = 0.9) => {
 
 /** Speerstoß: drei schnelle Stöße, gut fünf Blöcke weit – jeder setzt in Brand. */
 const thrust = attack({
-  name: "thrust", clip: "attack_3", ticks: 40, cooldown: 20, again: false, holds: false, steady: true, turn: 40, turnRate: 14, weight: when(2, { far: 6 }),
+  name: "thrust", clip: "attack_3", ticks: 40, lands: 9, cooldown: 20, again: false, holds: false, steady: true, turn: 40, turnRate: 14, weight: when(2, { far: 6 }),
   tick(boss, target, i) {
     boss.stop();
     if (i % 10 === 4 && i < 26) {
@@ -61,7 +61,7 @@ const sparks = attack({
     if (i % 2 === 0) fx.spray(boss.dimension, "spark", from, { x: f.x, y: -0.12, z: f.z }, { n: 8, speed: 13, spread: 5, size: 0.3, ticks: 14, lift: -4, color: 0xffc060 });
     if (i % 4 === 0) fx.spray(boss.dimension, "flame", from, { x: f.x, y: -0.1, z: f.z }, { n: 7, speed: 11, spread: 4.4, size: 0.45, ticks: 14 });
     if (i % 3) return;
-    boss.hit(boss.around(boss.pos, 8.8, 3).filter(e => boss.angleTo(e.location) <= 36 || flat(e.location, boss.pos) < 0.6), { damage: 3, afflict: burn(3) });
+    boss.hit(boss.around(boss.pos, 8.8, 3).filter(stands(l => boss.angleTo(l) <= 36 || flat(l, boss.pos) < 0.6)), { damage: 3, afflict: burn(3) });
   },
 });
 

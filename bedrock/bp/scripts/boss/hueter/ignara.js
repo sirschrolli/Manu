@@ -1,7 +1,7 @@
 // Ignara, die Flammenpriesterin: Hüterin des ewigen Feuers mitten im Lavameer. Sie schwebt betend vor ihrem Altar; geweckt schwingt sie die Flammenpeitsche,
 // holt damit ein, lässt Glut über den Boden rollen, Säulen aufbrechen und Feueropal regnen. Bei halbem Leben steigt sie als Phönix auf: schneller, härter, und
 // wer ihr zu nahe kommt, verbrennt. Zahlen und Ablauf wie in Java (IgnaraEntity).
-import { attack, defineShot, fx, over, shoot, toward } from "../core/index.js";
+import { attack, defineShot, fx, over, shoot, stands, toward } from "../core/index.js";
 import { SKY } from "../welten/common.js";
 import { by, guardian, ripple } from "./guardian.js";
 import { stance } from "./mini.js";
@@ -42,7 +42,7 @@ function lash(boss, side) {
   const f = boss.forward, a = Math.atan2(f.z, f.x);
   fx.sector(boss.dimension, "flame", { ...boss.pos, y: floorOf(boss) + 1.2 }, a - 1.2, a + 1.2, 2, 6.8, { n: 70, size: 0.4, ticks: 12, spin: side * 90 });
   fx.flat(boss.dimension, "slash", { ...boss.pos, y: floorOf(boss) + 1.2 }, 5, 6.8, 7, { color: 0xffb060, angle: -boss.yaw });
-  boss.hit(boss.around(boss.pos, 7.1, 3).filter(e => flat(e.location, boss.pos) < 0.6 || boss.angleTo(e.location) < 73), { damage: more(boss, 12), push: [0.6, 0.25], afflict: burn(5) });
+  boss.hit(boss.around(boss.pos, 7.1, 3).filter(stands(l => flat(l, boss.pos) < 0.6 || boss.angleTo(l) < 73)), { damage: more(boss, 12), push: [0.6, 0.25], afflict: burn(5) });
 }
 /** Drei Kreise unter den Gegnern, zwei daneben; nach 26 Ticks brechen Säulen daraus hervor. */
 function pillars(boss, target) {
@@ -121,7 +121,7 @@ guardian("ignara", {
   attacks: [
     // Peitschenhieb: ein weiter Bogen, als Phönix zwei
     attack({
-      name: "lash", clip: "attack_3", ticks: 32, cooldown: 0, turn: 6, turnRate: 14, again: false, weight: by(2, 1, 0, 6, 12),
+      name: "lash", clip: "attack_3", ticks: 32, lands: 12, cooldown: 0, turn: 6, turnRate: 14, again: false, weight: by(2, 1, 0, 6, 12),
       tick(boss, target, t) {
         if (t === 4) play(boss, say("swing", 1.8, rand(1, 1.1)));
         if (t > 12 && t < 15 && wild(boss)) boss.turnTo(target.location, 40);

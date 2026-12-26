@@ -1,7 +1,7 @@
 // Schrollis Handwerkszeug: Gestalt und Maße, Schweben und Schreiten, Strahlen, Speere, Säulen und Ringe aus Licht – und seine Stimme. Die Künste selbst
 // stehen in schrolli_himmel.js (Luft), schrolli_klinge.js (Boden), schrolli_wahr.js und schrolli_sonne.js (Wahre Gestalt, der Allmächtige).
 // Zeiten in Ticks seit Beginn der Kunst, wie in Java (SchrolliAttacks).
-import { attack, bossCard, fx, middle, over, unit, wrap } from "../core/index.js";
+import { attack, bossCard, fx, middle, midst, over, stands, unit, wrap } from "../core/index.js";
 import { scene } from "../../core/screen.js";
 import { join, t, tell, title } from "../../core/text.js";
 import { dist, flat, lerp, rand, randInt } from "../../core/vec.js";
@@ -203,15 +203,13 @@ export function burst(boss, p, radius, damage, color, { least = 0.4, away = 0.8,
   glare(boss, p, color, radius * 1.3, 7);
   sparks(boss, p, 16 + radius * 7, radius * 0.35, 5, HEX[color]);
   if (sound) snd(boss, sound, radius > 4 ? 4 : 2.2, rand(0.9, 1.2), p);
-  for (const e of boss.foes.all()) {
-    const d = dist(middle(e), p);
-    if (d > radius + 0.6) continue;
-    const f = Math.max(least, 1 - d / (radius + 0.6));
+  for (const e of inBall(boss, p, radius + 0.6)) {
+    const f = Math.max(least, 1 - dist(middle(e), p) / (radius + 0.6));
     boss.hit([e], { damage: damage * f, cause: "magic", push: [away * f, up * f], from: p, afflict });
   }
 }
 /** Alle in einer Kugel um `p`. */
-export const inBall = (boss, p, radius) => boss.foes.all().filter(e => dist(middle(e), p) <= radius);
+export const inBall = (boss, p, radius) => boss.foes.all().filter(stands((l, e) => dist(midst(l, e), p) <= radius));
 /** Wer gerade einen Strahl berührt; `seen` merkt sich je Wesen, ab wann er ihn wieder trifft. */
 export function rake(boss, a, b, width, damage, { rest = 4, seen, burn = 0, up = 0 }) {
   for (const e of boss.foes.all()) {

@@ -1,6 +1,6 @@
 // Aus der Ferne: Odem, Strahl, Salve.
-import { middle } from "../core/foes.js";
-import { beam as light, burst, line, spray } from "../core/fx.js";
+import { foreseen, midst } from "../core/foes.js";
+import { beam as light, burst, DELAY, line, spray } from "../core/fx.js";
 import { fanOut, RAD, segmentDistance, spin, unit, wallAt } from "../core/space.js";
 import { steer } from "../core/sky.js";
 import { aim as aimed, shoot } from "../core/shots.js";
@@ -24,7 +24,7 @@ export const breath = ({ sprite = "fire", mist, damage = 6, range = 20, half = 1
     }
     if (t > to) return;
     if (t === from) noise(boss, sound, mouth);
-    const m = middle(target, 0.4);
+    const m = midst(foreseen(target, DELAY), target, 0.4);
     const straight = unit({ x: m.x - mouth.x, y: m.y - mouth.y, z: m.z - mouth.z }, boss.forward);
     const dir = spin(straight, Math.sin(((t - from) / (to - from) - 0.5) * Math.PI) * swing * RAD * run.side);
     spray(dimension, sprite, mouth, dir, { n: density, speed: range * 1.25, spread: range * 0.16, size, ticks: 18 });
@@ -43,7 +43,7 @@ export const beam = ({ sprite = "glow", color, damage = 5, range = 26, width = 0
     const { dimension } = boss, from = spotOf(boss, spot, target), tone = color ?? boss.color;
     if (t === 0) noise(boss, charging, from);
     if (t > load + last) return;
-    const m = middle(target, 0.5), want = unit({ x: m.x - from.x, y: m.y - from.y, z: m.z - from.z }, boss.forward);
+    const m = midst(foreseen(target), target), want = unit({ x: m.x - from.x, y: m.y - from.y, z: m.z - from.z }, boss.forward);
     run.dir = run.dir ? steer(run.dir, want, (t < load - 6 ? 8 : t < load ? 0 : track) * RAD) : want;
     const far = Math.max(1, wallAt(dimension, from, run.dir, range) ?? range);
     const to = { x: from.x + run.dir.x * far, y: from.y + run.dir.y * far, z: from.z + run.dir.z * far };
@@ -59,7 +59,7 @@ export const beam = ({ sprite = "glow", color, damage = 5, range = 26, width = 0
       if (sprite === "glow") light(dimension, from, to, { wide: thick * 0.28, ticks: 4 });       // heller Kern
     }
     if (t % 4 === 0) burst(dimension, "star", to, { n: 6, speed: 4, color: tone, size: 0.25 });
-    if (single || t % every === 0) boss.hit(boss.foes.all().filter(e => segmentDistance(middle(e), from, to) < width + 0.4), { damage, afflict, push, from, once: single ? (run.once ??= new Set()) : undefined });
+    if (single || t % every === 0) boss.hit(boss.foes.all().filter(e => segmentDistance(midst(foreseen(e), e), from, to) < width + 0.4), { damage, afflict, push, from, once: single ? (run.once ??= new Set()) : undefined });
     if (t === load + last) end?.(boss, to);
   },
 }, more);

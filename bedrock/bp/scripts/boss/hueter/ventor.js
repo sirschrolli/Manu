@@ -3,7 +3,7 @@
 // geduckt hält man stand. Zahlen und Ablauf wie in Java (VentorEntity, WindVortexEntity, GladiatorNetEntity).
 import { alive } from "../../core/combat.js";
 import { snare } from "../../items/shots.js";
-import { attack, clear, defineShot, fx, placeFor, shoot, spin, toward } from "../core/index.js";
+import { attack, clear, defineShot, fx, placeFor, shoot, spin, stands, toward } from "../core/index.js";
 import { SKY } from "../welten/common.js";
 import { guardian, pace } from "./guardian.js";
 import { flat, footing, ill, isPlayer, middle, play, rand, sparks } from "./tools.js";
@@ -202,7 +202,7 @@ guardian("ventor", {
   attacks: [
     // Böe: ein Kegel, der einen gegen die Mauer wirft
     attack({
-      name: "gust", clip: "attack_4", ticks: 30, cooldown: 0, turn: 6, turnRate: 14, again: false, weight: pick(2, 1, 0),
+      name: "gust", clip: "attack_4", ticks: 30, lands: 14, cooldown: 0, turn: 6, turnRate: 14, again: false, weight: pick(2, 1, 0),
       tick(boss, target, t) {
         const f = boss.forward, a = Math.atan2(f.z, f.x), w = 42 * Math.PI / 180;
         if (t === 2) play(boss, say("gather", 2.2));
@@ -210,9 +210,8 @@ guardian("ventor", {
         if (t !== 14) return;
         play(boss, say("gust", 3));
         for (const y of [0.5, 1.4]) fx.sector(boss.dimension, "cloud", { ...boss.pos, y: boss.pos.y + y }, a - w, a + w, 1.2, 3, { n: 40, grow: 13, color: 0xe6ffff, ticks: 10, size: 0.55 });
-        for (const e of boss.around(boss.pos, 9.3, 4)) {
+        for (const e of boss.around(boss.pos, 9.3, 4).filter(stands(l => flat(l, boss.pos) <= 1 || boss.angleTo(l) <= 42))) {
           const d = flat(e.location, boss.pos);
-          if (d > 1 && boss.angleTo(e.location) > 42) continue;
           boss.hit([e], { damage: 6 });
           hurlBack(boss, e, toward(boss.pos, e.location, f), 2.1 * (1 - d / 9 * 0.4), 0.45);
         }
@@ -220,7 +219,7 @@ guardian("ventor", {
     }),
     // Dreizackstoß: ein Satz nach vorn; wer im Netz hängt, bekommt die Hälfte mehr
     attack({
-      name: "thrust", clip: "attack_5", ticks: 26, cooldown: 0, turn: 10, turnRate: 16, holds: false, again: false, weight: pick(2, 0, 0, armed, 1),
+      name: "thrust", clip: "attack_5", ticks: 26, lands: 12, cooldown: 0, turn: 10, turnRate: 16, holds: false, again: false, weight: pick(2, 0, 0, armed, 1),
       start: (boss, target, run) => void (run.once = new Set()),
       tick(boss, target, t, run) {
         const f = boss.forward;
@@ -229,9 +228,12 @@ guardian("ventor", {
         if (t === 11) play(boss, say("thrust", 2.4));
         if (t < 12 || t > 15) return;
         if (t === 12) fx.line(boss.dimension, "star", boss.point(-0.3, 1.8, 1), boss.point(-0.3, 1.6, 4.8), { n: 20, color: BRONZE, size: 0.3, ticks: 7, spread: 0.1 });
+        const speared = stands(l => {
+          const x = l.x - boss.pos.x, z = l.z - boss.pos.z, along = x * f.x + z * f.z;
+          return along >= -0.5 && along <= 4.8 && Math.abs(x * f.z - z * f.x) <= 1.6;
+        });
         for (const e of boss.around(boss.pos, 5.2, 3)) {
-          const x = e.location.x - boss.pos.x, z = e.location.z - boss.pos.z, along = x * f.x + z * f.z;
-          if (run.once.has(e.id) || along < -0.5 || along > 4.8 || Math.abs(x * f.z - z * f.x) > 1.6) continue;
+          if (run.once.has(e.id) || !speared(e)) continue;
           const caught = tangled(e);
           run.once.add(e.id);
           boss.hit([e], { damage: 12 * (caught ? 1.5 : 1) });

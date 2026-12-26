@@ -3,7 +3,7 @@
 // ihre Haut ab und verschwindet; was da liegt, platzt. Zahlen und Ablauf wie in Java (QuetzaraEntity, VenomGlobEntity, ShedSkinEntity).
 import { alive, hurt } from "../../core/combat.js";
 import { clamp, dist } from "../../core/vec.js";
-import { attack, defineShot, fx, groundY, shoot, spin, toward, wallAt } from "../core/index.js";
+import { attack, defineShot, fx, groundY, midst, shoot, spin, stands, toward, wallAt } from "../core/index.js";
 import { SKY } from "../welten/common.js";
 import { guardian } from "./guardian.js";
 import { Limb, limbsOf } from "./limbs.js";
@@ -405,7 +405,7 @@ guardian("quetzara", {
   attacks: [
     // Biss: Der Kopf schnellt vor
     attack({
-      name: "bite", ticks: 34, cooldown: 0, turn: 0, holds: false, again: false, weight: (boss, target) => (boss.data.ambush && flat(target.location, leib(boss).at) < 7 ? 100 : pick(3, 2, 0)(boss, target)),
+      name: "bite", ticks: 34, lands: 12, cooldown: 0, turn: 0, holds: false, again: false, weight: (boss, target) => (boss.data.ambush && flat(target.location, leib(boss).at) < 7 ? 100 : pick(3, 2, 0)(boss, target)),
       start: (boss, target, run) => void (run.once = new Set()),
       tick(boss, target, t, run) {
         const s = leib(boss);
@@ -421,7 +421,7 @@ guardian("quetzara", {
           s.step = { x: d.x * k, z: d.z * k };
         }
         if (t >= 12 && t <= 18) {
-          const m = s.snout, bitten = boss.foes.all().filter(e => !run.once.has(e.id) && dist(middle(e), m) < 2.2);
+          const m = s.snout, bitten = boss.foes.all().filter(stands((l, e) => !run.once.has(e.id) && dist(midst(l, e), m) < 2.2));
           for (const e of bitten) {
             run.once.add(e.id);
             const g = gaze(boss);
@@ -510,7 +510,7 @@ guardian("quetzara", {
     }),
     // Schwanzhieb: Wer hinter ihr steht, den fegt er fort
     attack({
-      name: "whip", ticks: 38, cooldown: 0, turn: 0, holds: false, again: false, weight(boss, target) {
+      name: "whip", ticks: 38, lands: 14, cooldown: 0, turn: 0, holds: false, again: false, weight(boss, target) {
         const d = flat(target.location, leib(boss).at);
         return !(boss.data.ambush && d < 7) && tailed(boss, target, d) ? 100 : 0;
       },
@@ -530,9 +530,9 @@ guardian("quetzara", {
         if (t === 12) play(boss, say("whip"));
         if (t < 12 || t > 20) return;
         const pivot = s.limbs[FORK - 1].at;
+        const swept = stands((l, e) => s.limbs.some((limb, i) => i > FORK && dist(limb.at, midst(l, e)) < 0.75 * limb.girth + 1.6));
         for (const e of boss.foes.all()) {
-          const m = middle(e);
-          if (run.once.has(e.id) || !s.limbs.some((limb, i) => i > FORK && dist(limb.at, m) < 0.75 * limb.girth + 1.6)) continue;
+          if (run.once.has(e.id) || !swept(e)) continue;
           run.once.add(e.id);
           const d = toward(pivot, e.location, boss.forward);
           boss.hit([e], { damage: more(boss, 11) });

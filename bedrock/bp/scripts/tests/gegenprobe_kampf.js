@@ -143,6 +143,7 @@ probe("Gegenprobe Kampf", async ({ ok, equal, player, dimension, at, wait }) => 
     ghast.teleport({ x: at.x + 13.5, y: at.y + 2, z: at.z + 0.5 });
     face2(ghast);
     await wait(2);
+    if (!ghast.isValid) break;                                     // (der letzte zurückgeschlagene Ball traf ihn gerade eben)
     const smoky = fightOf(ghast);
     smoky.start(ARTS.VOLLEY, me);
     for (let t = 0; t < 80 && ghast.isValid && smoky.phase !== "idle" || t < 40 && ghast.isValid; t += 2) {

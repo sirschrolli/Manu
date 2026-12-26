@@ -7,7 +7,7 @@ import { actionbar, t } from "../core/text.js";
 import { later } from "../core/time.js";
 import { beam, crystal, flash, flatOf, lineOf, ringOf, shake, shock } from "../magic/fx.js";
 import { guardFor } from "./guard.js";
-import { attackOf, ahead, aimed, away, body, boss, burn, cone, count, eyes, foe, fx, ground, hostile, inflict, leap, near, pierce, prolong, roll, sees, shove, sight, snd, strike, target, through, under, wet } from "./lib.js";
+import { attackOf, ahead, aimed, away, body, boss, burn, cone, count, eyes, foe, fx, ground, hostile, inflict, leap, lined, near, pierce, prolong, roll, sees, shove, sight, snd, strike, target, through, under, wet } from "./lib.js";
 import { stall } from "./time.js";
 import { shoot } from "./shots.js";
 import { gearItem } from "./use.js";
@@ -158,7 +158,7 @@ gearItem("tuning_fork", {
     for (let d = 1.5; d < reach; d += 1.5) fx(dimension, "SONIC_BOOM", aimed(from, dir, d));
     fx(dimension, "dust", up(aimed(from, dir, 0.8), -0.3), 12, 0.15, 0, { color: 0x9cd8ff, size: 1.1 });
     for (const other of dimension.getEntities({ location: aimed(from, dir, reach / 2), maxDistance: reach / 2 + 2 })) {
-      if (!foe(player, other) || through(other, from, dir, reach + 0.5, 0.9) === undefined) continue;
+      if (!foe(player, other) || lined(player, other, from, dir, reach + 0.5, 0.9) === undefined) continue;
       if (strike(other, 8 + 1.5 * sharp, player, "sonicBoom")) shove(other, dir.x * 0.8, 0.25, dir.z * 0.8);
     }
     wear(2);

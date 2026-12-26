@@ -109,7 +109,7 @@ mit `spawnEntity` an seinen Platz stellt, gibt ihm die Eigenschaft `kaw:place` o
 
 ## Angriffe
 
-`{ name, clip, ticks, cooldown, phase, where, weight, turn, turnRate, holds, steady, again, lunge, start, at: { 12(boss, target, run) {} }, tick(boss, target, t, run), stop(boss, run) }`
+`{ name, clip, ticks, lands, cooldown, phase, where, weight, turn, turnRate, holds, steady, again, lunge, start, at: { 12(boss, target, run) {} }, tick(boss, target, t, run), stop(boss, run) }`
 
 - `clip`: Geste aus `CLIPS` (`data/looks.js`); im Flug nimmt er von selbst `<clip>_air`. Sie läuft im Tempo des Angriffs mit und endet mit ihm.
 - `weight`: Zahl oder `(boss, target, abstand, winkel) => zahl`; `when(6, { near, far, angle })` ist die Kurzform. `where`: `"ground"` (Vorgabe), `"air"`, `"water"`, `"any"`.
@@ -119,8 +119,11 @@ mit `spawnEntity` an seinen Platz stellt, gibt ihm die Eigenschaft `kaw:place` o
 - **Ausweichbar**: Jede Fläche zeigt sich mindestens eine halbe Sekunde vorher am Boden, und von da an dreht er sich nicht mehr mit – `fx.circle(d, ort, radius, ticks, { color })` (voll heißt: jetzt; `fill: false`, solange er noch zielt),
   `fx.fan(d, ort, richtung, halberWinkel, reichweite, ticks)` für Hieb, Biss und Odem, `fx.lane(d, von, bis, halbeBreite, ticks)` für Ansturm und Reihen. `strike` und `sweep` tun es von selbst (`warn`). Diese Zeichen sind gemalt, mit dunklem
   Saum: Auf Schnee und Quarz sieht man sie so gut wie auf Schlacke. Steht jemand in einem Kreis, ragen von dessen Rand Lichtstäbe auf: So sieht ihn auch, wer zu einem fliegenden Boss hinaufschaut. Ringe überspringt man (`jump`), hinter Mauern ist man vor Strahl und Vernichtung sicher.
-- **Gerecht**: Über einen Realm sieht der Spieler alles rund drei Ticks später, und wir erfahren ebenso spät, wohin er läuft (`fx.DELAY`). `boss.around` und `boss.cone` verschonen darum, wer gerade hinausläuft, Warnkreise sind so viel früher voll,
-  und was über den Boden läuft (Welle, Sichel, Strahl), trifft dort, wo man es sieht: Eigene Wellen prüfen ihre Front von vor `DELAY` Ticks. Für eigene Formen: `caught(wesen, ort => …)` in `core/foes.js`.
+- **Gerecht**: Über einen Realm sieht der Spieler alles ein paar Ticks später, und wir erfahren ebenso spät, wohin er läuft (`fx.DELAY` für alle zugleich, `core/lag.js` für jeden einzeln). `boss.around` und `boss.cone` verschonen darum, wer gerade hinausläuft,
+  Warnkreise sind so viel früher voll, und was über den Boden läuft (Welle, Sichel, Strahl), trifft dort, wo man es sieht: Eigene Wellen prüfen ihre Front von vor `DELAY` Ticks. Für eigene Formen (Bogen, Bahn, Kugel):
+  `boss.foes.all().filter(stands((ort, wesen) => …))`, nie `e.location` von Hand – im eigenen Spiel zählt damit genau, wo er steht. Was sein Ziel bis zuletzt verfolgt (ein Strahl), zielt auf `foreseen(target)` und trifft auch dort.
+- **`lands`**: der Tick des ersten Treffers bei allem, was nur die Bewegung ankündigt und dem man ausweichen soll (Biss, Hieb, Stoß; `strike` und `grab` setzen es selbst). Gegen jemanden weit weg holt er dann gerade so viel langsamer aus, dass dieselbe Reaktion reicht wie
+  im eigenen Spiel; dort ändert sich nichts (`slower` in `core/boss.js`, geprüft in `tests/verzug_mehr.js`).
 - **Freie Sicht**: Niemandem füllt seine eigene Niederlage den Bildschirm. `spray` macht seine Funken dort klein, wo jemandes Augen sind, `beam`, `line` und `arc` verblassen eine Armlänge vor
   ihm, `blast` zeigt die Wolke nur denen, die nicht in ihr stehen. Körper bleiben drei Blöcke weg (`tests/bossabstand.js`).
 

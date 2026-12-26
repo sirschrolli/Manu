@@ -3,7 +3,7 @@
 import { ItemStack } from "@minecraft/server";
 import { emit, on } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
-import { attack, blink, bossOf, charge, defineShot, field, free, fx, give, leap, over, placeFor, spin, strike, toward, volley, wallAt, when } from "../core/index.js";
+import { attack, blink, bossOf, charge, defineShot, field, free, fx, give, leap, midst, over, placeFor, spin, stands, strike, toward, volley, wallAt, when } from "../core/index.js";
 import { call, nova, rift } from "./arts.js";
 import { mini, stance } from "./mini.js";
 import { crumble, hoist, hurl, rockfall } from "./stones.js";
@@ -188,10 +188,10 @@ mini("rune_warden", {
         fx.line(dimension, "glow", from, to, { n: far * 2, color: 0xffffff, size: 0.35, ticks: 9, spread: 0.02 });
         fx.burst(dimension, "spark", to, { n: 20, speed: 5 });
         play(boss, [["BEACON_DEACTIVATE", 2.5, 1.6], ["TRIDENT_THUNDER", 0.8, 1.8]]);
-        const near = e => {
-          const m = middle(e), s = Math.min(far, Math.max(0, (m.x - from.x) * dir.x + (m.y - from.y) * dir.y + (m.z - from.z) * dir.z));
+        const near = stands((l, e) => {
+          const m = midst(l, e), s = Math.min(far, Math.max(0, (m.x - from.x) * dir.x + (m.y - from.y) * dir.y + (m.z - from.z) * dir.z));
           return Math.hypot(m.x - from.x - dir.x * s, (m.y - from.y - dir.y * s) * 0.6, m.z - from.z - dir.z * s) < 0.85;
-        };
+        });
         boss.hit(boss.foes.all().filter(near), { damage: 12, push: [0.7, 0.3], from, afflict: ill("slowness", 40, 1) });
       },
     }),
@@ -463,7 +463,7 @@ mini("necromancer", {
     boss.vel = { x: way.x * step * 1.1, y: 0, z: way.z * step * 1.1 };
   },
   attacks: [
-    strike({ name: "stab", clip: "attack", hit: 7, ticks: 17, spot: [0, 1, 1.2], radius: 2.1, tall: 2, damage: 7, push: [0.9, 0.3], cooldown: 0, weight: 0, sound: ["PLAYER_ATTACK_SWEEP", 1.4, 0.8] }),
+    strike({ name: "stab", clip: "attack", hit: 7, lands: 0, ticks: 17, spot: [0, 1, 1.2], radius: 2.1, tall: 2, damage: 7, push: [0.9, 0.3], cooldown: 0, weight: 0, sound: ["PLAYER_ATTACK_SWEEP", 1.4, 0.8] }),
     // Totenruf: An den Gräbern glüht es, dann kriechen sie hervor – jeder dritte ein Gerippe
     attack({
       name: "raise", clip: "raise", ticks: 54, cooldown: 340, turn: 20, weight: boss => (boss.minionCount() <= dead(boss) - 2 ? 4 : 0),
@@ -643,12 +643,12 @@ mini("cyclops", {
     }),
     // Griff: Er hebt die Beute vor sein Auge – ein Hieb hinein, und er lässt los
     attack({
-      name: "grab", clip: "grab", ticks: 70, cooldown: 180, turn: 10, turnRate: 14, steady: true, weight: when(4, { far: 4.2 }),
+      name: "grab", clip: "grab", ticks: 70, lands: 10, cooldown: 180, turn: 10, turnRate: 14, steady: true, weight: when(4, { far: 4.2 }),
       start: boss => play(boss, [giant("ambient"), 2, 1.2]),
       tick(boss, target, t, run) {
         if (t === 10) {
           const reach = boss.point(0, 1, 1.9);
-          const [caught] = boss.around(reach, 2.4, 2.5).filter(e => Math.hypot(e.location.x - reach.x, e.location.z - reach.z) < 2.8).sort((a, b) => flat(a.location, reach) - flat(b.location, reach));
+          const [caught] = boss.around(reach, 2.4, 2.5).sort((a, b) => flat(a.location, reach) - flat(b.location, reach));
           if (!caught) {
             play(boss, ["PLAYER_ATTACK_NODAMAGE", 1.6, 0.5]);
             boss.t = 58;                                          // danebengegriffen: Er steht offen da

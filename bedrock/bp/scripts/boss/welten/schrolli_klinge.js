@@ -1,6 +1,6 @@
 // Schrolli am Boden, mit der Klinge aus Licht: Landung und Aufschwung, Klingenhieb, Lichtsicheln, Sturmlauf, Klingenwirbel, Himmelssturz, Schwingenwehr samt
 // Gegenschlag, die Weltenklinge der Wahren Gestalt und der Sonnenspalter des Allmächtigen. Weiße Hiebe fängt ein Schild ab, goldene nicht.
-import { fx, height, over, segmentDistance, width } from "../core/index.js";
+import { fx, height, over, segmentDistance, stands, width } from "../core/index.js";
 import { flat, lerp, rand, randInt } from "../../core/vec.js";
 import {
   AMBER, COSMIC, EMBER, GOLD, HEX, HOLY, WHITE, almighty, along, art, at, circle, dirOf, dust, fissure, form, gather, glare, grown, hover, inBall, inCourt, lead, mustRise, pillar, plus, raised, ray, ring, sickle,
@@ -29,19 +29,19 @@ export function settle(boss, down) {
 function cut(boss, far, half, damage, { gold, push, yaw = boss.yaw }) {
   const c = boss.pos, near = 1.6 * grown(boss);
   let n = 0;
-  for (const e of boss.around(c, far + 1, boss.body.height + 1)) {
-    const l = e.location, d = flat(l, c), turn = Math.abs(((yawTo(c, l) - yaw) % 360 + 540) % 360 - 180);
-    if (d > far + width(e) * 0.5 || l.y < c.y - 2.5 || (d > near && turn > half)) continue;
+  const reached = stands((l, e) => {
+    const d = flat(l, c), turn = Math.abs(((yawTo(c, l) - yaw) % 360 + 540) % 360 - 180);
+    return d <= far + width(e) * 0.5 && l.y >= c.y - 2.5 && (d <= near || turn <= half);
+  });
+  for (const e of boss.around(c, far + 1, boss.body.height + 1).filter(reached)) {
+    const l = e.location;
     n += boss.hit([e], { damage, cause: gold ? "magic" : "entityAttack", push });
     fx.burst(boss.dimension, "star", { x: l.x, y: l.y + height(e) * 0.6, z: l.z }, { n: 7, radius: 0.3, speed: 4, size: 0.24, ticks: 10 });
   }
   return n;
 }
 /** Alle, die am Boden nah an der Strecke stehen. */
-const onLine = (boss, a, b, wide, tall) => boss.foes.all().filter(e => {
-  const l = e.location;
-  return l.y - a.y < tall && l.y > a.y - 2.5 && segmentDistance({ x: l.x, y: a.y, z: l.z }, a, { ...b, y: a.y }) < wide;
-});
+const onLine = (boss, a, b, wide, tall) => boss.foes.all().filter(stands(l => l.y - a.y < tall && l.y > a.y - 2.5 && segmentDistance({ x: l.x, y: a.y, z: l.z }, a, { ...b, y: a.y }) < wide));
 /** Wirft sie zur Seite der Strecke. */
 function aside(boss, foes, a, b, damage, strength, up, burn = 0) {
   const l = flat(a, b) || 1, side = { x: -(b.z - a.z) / l, z: (b.x - a.x) / l };

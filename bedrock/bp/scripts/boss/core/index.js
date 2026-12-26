@@ -15,7 +15,7 @@ export { free, placeFor, clearPlaced } from "./temp.js";
 export { setBar } from "./bar.js";
 export { bossCard } from "./card.js";
 export { victories, roll } from "./reward.js";
-export { AFFLICT, fighter, give, height, impulse, isPlayer, middle, push, width } from "./foes.js";
+export { AFFLICT, fighter, foreseen, give, height, impulse, isPlayer, middle, midst, push, stands, width } from "./foes.js";
 export { over } from "../../core/body.js";
 export * as fx from "./fx.js";
 export { SPARKS, COLORS } from "./fx.js";

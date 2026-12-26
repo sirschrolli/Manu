@@ -225,7 +225,7 @@ guardian("sea_witch", {
     }),
     // Schwanzhieb
     attack({
-      name: "tail", clip: "attack_10", ticks: 26, cooldown: 30, turn: 6, again: false, weight: by(3, 0, 0, 5),
+      name: "tail", clip: "attack_10", ticks: 26, lands: 12, cooldown: 30, turn: 6, again: false, weight: by(3, 0, 0, 5),
       start: boss => fx.circle(boss.dimension, boss.ground(boss.pos), 4.8, 12, { color: TIDE }),
       tick(boss, target, t) {
         if (t === 8) play(boss, say("tail", 2.5));

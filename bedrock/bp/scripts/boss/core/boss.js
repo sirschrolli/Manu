@@ -6,6 +6,7 @@ import { CLIPS } from "../../data/looks.js";
 import { pose, short } from "../../core/body.js";
 import { emit } from "../../core/bus.js";
 import { alive, heal, hurt } from "../../core/combat.js";
+import { late, waiting } from "../../core/lag.js";
 import { read, write } from "../../core/store.js";
 import { actionbar, join, t, title } from "../../core/text.js";
 import { report } from "../../core/time.js";
@@ -24,6 +25,8 @@ import { SkyWard } from "./sky.js";
 import { bodyPoint, clampBox, clear, forward, onGround, wrap, yawOf } from "./space.js";
 import { unveil } from "./unveil.js";
 
+/** So viele Ticks braucht jemand, bis er auf das reagiert, was er sieht (und einen, bis er läuft); höchstens um diesen Anteil holt ein Boss langsamer aus. */
+const REACT = 7, SLOWEST = 0.65;
 const KEY = "kaw:boss";
 const lerp = (f, a, b) => a + (b - a) * clamp(f, 0, 1);
 const EMPTY = { health: 100, armor: 0, toughness: 0, speed: 0.25, attack: 6, width: 1, height: 2, eye: 1.7, step: 1, follow: 32 };
@@ -72,6 +75,7 @@ export class Boss {
     this.t = 0;
     this.carry = 0;
     this.pace = 1;
+    this.slowed = 0;
     this.ready = new Map();
     this.idle = 40;
     this.modeTicks = this.lonely = this.retarget = this.blocked = this.transition = 0;
@@ -636,6 +640,15 @@ export class Boss {
     this.startAttack(options[options.length - 1][0], target);
   }
 
+  /**
+   * Um so viele Ticks holt er langsamer aus (samt Bewegung und Zeichen am Boden): Was sich nur durch seine Bewegung ankündigt – ein Biss, ein Stoß (`lands`: in diesem Tick
+   * trifft es zum ersten Mal) –, träfe über einen Realm sonst, bevor hier überhaupt eine Taste ankommen kann. Sie braucht den Weg des Ziels und die Zeit, bis es sie drückt.
+   * Wer lange genug vorher sieht, was kommt, und im eigenen Spiel jeder, bekommt es so schnell wie in Java. (Beim Treffer zählt es als gewartet, siehe `ahead` in core/lag.js.)
+   */
+  slower({ lands }, target) {
+    const far = lands ? late(target) : 0;
+    return far && clamp(far + REACT - lands / this.pace, 0, Math.min(far, lands / this.pace * SLOWEST));
+  }
   startAttack(attack, target = this.target) {
     if (this.attack) this.endAttack();
     this.attack = attack;
@@ -644,6 +657,8 @@ export class Boss {
     this.t = 0;
     this.carry = 0;
     this.pace = attack.steady ? 1 : this.tempo;
+    this.slowed = this.slower(attack, target);
+    if (this.slowed) this.pace = attack.lands / (attack.lands / this.pace + this.slowed);
     this.data.lunge = attack.lunge ?? 0;
     if (attack.clip) this.gesture(attack.clip, this.pace);
     try {
@@ -655,8 +670,10 @@ export class Boss {
   }
   stepAttack(attack, target) {
     try {
-      attack.at?.[this.t]?.(this, target, this.run);
-      if (this.attack === attack) attack.tick?.(this, target, this.t, this.run);
+      waiting(this.slowed, () => {
+        attack.at?.[this.t]?.(this, target, this.run);
+        if (this.attack === attack) attack.tick?.(this, target, this.t, this.run);
+      });
     } catch (error) {
       report(`Boss ${this.name}: ${attack.name}, Tick ${this.t}`, error);
       if (this.attack === attack) this.endAttack();

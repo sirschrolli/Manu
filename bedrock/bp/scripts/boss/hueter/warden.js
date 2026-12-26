@@ -2,7 +2,7 @@
 // dann ansieht, erstarrt), hängt ein Pendel über sein Ziel und spult sich zurück, wenn ihn niemand stört. Zahlen und Ablauf wie in Java (HourWardenEntity).
 import { actionbar, t as text } from "../../core/text.js";
 import { full } from "../../gear/armor.js";
-import { attack, clear, fx, groundY, spin, toward, wallAt } from "../core/index.js";
+import { attack, clear, fx, groundY, spin, stands, toward, wallAt } from "../core/index.js";
 import { SKY } from "../welten/common.js";
 import { backOf } from "./arts.js";
 import { by, fierce, guardian, pace, ripple, tell } from "./guardian.js";
@@ -40,8 +40,7 @@ function slash(boss, damage, radius, half, side) {
   const f = boss.forward, a = Math.atan2(f.z, f.x), w = half * Math.PI / 180, right = { x: -f.z, z: f.x };
   fx.flat(boss.dimension, "slash", { ...boss.pos, y: boss.pos.y + 1.3 }, radius * 0.7, radius, 7, { color: GOLD, angle: -boss.yaw });
   fx.sector(boss.dimension, "glow", { ...boss.pos, y: boss.pos.y + 1.2 }, a - w, a + w, radius * 0.6, radius, { n: 44, color: AMBER, ticks: 10, size: 0.24, grow: 2 });
-  for (const e of boss.around(boss.pos, radius + 0.3, 4)) {
-    if (flat(e.location, boss.pos) > 0.5 && boss.angleTo(e.location) > half + 10) continue;
+  for (const e of boss.around(boss.pos, radius + 0.3, 4).filter(stands(l => flat(l, boss.pos) <= 0.5 || boss.angleTo(l) <= half + 10))) {
     boss.hit([e], { damage });
     boss.fling(e, { x: right.x * side * 0.8 + f.x * 0.5, y: 0.35, z: right.z * side * 0.8 + f.z * 0.5 });
   }
@@ -228,7 +227,7 @@ guardian("hour_warden", {
   attacks: [
     // Zeigerhieb; im Zorn schlägt der Stundenzeiger nach
     attack({
-      name: "sweep", clip: "attack_3", ticks: 28, cooldown: 0, turn: 6, turnRate: 12, again: false, weight: by(3, 0, 0, 5.2),
+      name: "sweep", clip: "attack_3", ticks: 28, lands: 12, cooldown: 0, turn: 6, turnRate: 12, again: false, weight: by(3, 0, 0, 5.2),
       tick(boss, target, t) {
         if (t === 4) {
           play(boss, say("step", 1.5, 0.8));
@@ -361,7 +360,7 @@ guardian("hour_warden", {
           fx.circle(boss.dimension, boss.ground(boss.pos), 4.8, 9, { color: GOLD });
         }
         if (t > 6 && t < 15) boss.turnTo(target.location, 40);
-        if (t !== 15 || flat(target.location, boss.pos) > 4.8) return;
+        if (t !== 15 || !stands(l => flat(l, boss.pos) <= 4.8)(target)) return;
         play(boss, say("sweep", 2.6, 1.15));
         fx.flat(boss.dimension, "slash", { ...boss.pos, y: boss.pos.y + 1.3 }, 2, 4.6, 7, { color: GOLD, angle: -boss.yaw });
         boss.hit([target], { damage: wild(boss) ? 14 : 12, push: [0.7, 0.3] });
