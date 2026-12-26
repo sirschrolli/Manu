@@ -69,6 +69,12 @@ function* uneven(place, relief) {
   return low >= 3 || high >= 3;
 }
 
+/** Liegt diese Säule auf dem Grund eines anderen Bauwerks (der Garten eines Dorfs nebenan)? Dort wird nichts angeschüttet. */
+function neighbours(place, floor) {
+  const boxes = placesNear(place.dimension, place, 220, undefined, true).filter(p => p.id !== place.id).map(p => p.box).filter(b => b.y1 > floor - 24);
+  return (x, z) => boxes.some(b => x >= b.x0 - 2 && x <= b.x1 + 2 && z >= b.z0 - 2 && z <= b.z1 + 2);
+}
+
 /** Schreibt den Hang auf die Tafel; gibt zurück, wie viele Säulen er hat. */
 function* bank(place, relief, slate) {
   const { dimension } = place, box = areaOf(place), floor = floorOf(place), x0 = box.x0 - AROUND, z0 = box.z0 - AROUND, wide = box.x1 - box.x0 + 1 + 2 * AROUND, long = box.z1 - box.z0 + 1 + 2 * AROUND;
@@ -144,6 +150,7 @@ function* bank(place, relief, slate) {
     if (at % 200 === 0) yield;
   }
   const main = [...seen].sort((a, b) => b[1] - a[1])[0]?.[0], often = id => (seen.get(id) ?? 0) > all * 0.12;
+  const taken = neighbours(place, floor);
   let columns = 0, n = 0;
   // Wo die Platte in den Berg schneidet, liegt nackter Stein als eckiger Fleck auf ihr: Er bekommt denselben Boden wie der Rest (im Gebirge, wo Stein üblich ist, nicht)
   if (main && bare.length < all * 0.5) for (const [x, y, z] of bare) {
@@ -155,7 +162,7 @@ function* bank(place, relief, slate) {
     if (++n % 40 === 0) yield;
     const x = x0 + (at % wide), z = z0 + Math.floor(at / wide), g = relief.at(x, z);
     // (was höher liegt, bleibt; was schon jemand gebaut hat, auch)
-    if (!g || g.y >= floor - (g.water ? 0 : 1) || !isNatural(g.id)) continue;
+    if (!g || g.y >= floor - (g.water ? 0 : 1) || !isNatural(g.id) || taken(x, z)) continue;
     const e = Math.max(0, far[at] / 2 - 4 * wave(x, z)), top = floor - Math.round(0.85 * e + 0.075 * e * e + 0.8 * (dice(x, z) - 0.5));
     if (top <= g.y) continue;
     const from = nearest[at], edge = relief.at(x0 + (from % wide), z0 + Math.floor(from / wide)), skin = edge && often(edge.id) ? edge.id : main ?? g.id;
@@ -173,11 +180,11 @@ function* bank(place, relief, slate) {
     else if (cover === "minecraft:grass_block" && above?.isAir && dice(z, x) < 0.16) slate.run(x, z, top + 1, top + 1, dice(x + 7, z) < 0.8 ? "minecraft:short_grass" : "minecraft:fern");
     columns++;
   }
-  return columns + (yield* scree(place, relief, slate, { far, open, x0, z0, wide, long, main, within }));
+  return columns + (yield* scree(place, relief, slate, { far, open, x0, z0, wide, main, within, taken }));
 }
 
 /** Geröll am Fuß der Wände, die die Platte in den Berg geschnitten hat: mal höher, mal flacher, mit dem Boden der Umgebung bewachsen */
-function* scree(place, relief, slate, { far, open, x0, z0, wide, long, main, within }) {
+function* scree(place, relief, slate, { far, open, x0, z0, wide, main, within, taken }) {
   const { dimension } = place, floor = floorOf(place), step = new Map(), queue = [];
   const skin = main ?? "minecraft:stone", stony = /grass_block|podzol|dirt|mycelium|stone$/.test(skin);
   let columns = 0, n = 0;
@@ -201,7 +208,7 @@ function* scree(place, relief, slate, { far, open, x0, z0, wide, long, main, wit
     if (++n % 40 === 0) yield;
     const i = at % wide, j = Math.floor(at / wide), x = x0 + i, z = z0 + j, [d, wall] = step.get(at), g = relief.at(x, z);
     // (rings um das Bauwerk bleibt der Weg frei)
-    if (within(i, j, FREE) || !g || g.water || !isNatural(g.id)) continue;
+    if (within(i, j, FREE) || !g || g.water || !isNatural(g.id) || taken(x, z)) continue;
     const w = wave(x * 1.7, z * 1.7), high = Math.min(5, wall * 0.45) * (0.35 + w) * (1 - d / (2.5 + 3.5 * w)) + 0.7 * dice(x, z) - 0.2, top = g.y + Math.min(6, Math.round(high));
     if (top <= g.y || LOG.test(dimension.getBlock({ x, y: g.y + 1, z })?.typeId ?? "")) continue;
     const loose = stony && dice(z, x) < 0.3;

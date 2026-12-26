@@ -33,3 +33,18 @@ Nebenbei gefunden: Einzelne Muster sahen wie ein Kreuz oder ein Sechsstern aus (
 Walgerippen des Wassernests waren die Rippen gepunktet und schwebten. Truhen, die zur Wand hin aufgingen, sind gedreht.
 Alle Dorfhäuser außer den Pfahlbauten standen einen Block zu hoch auf dem Land statt darin, vor den meisten Haustüren lag dadurch eine Stufe. Jetzt richtet sich der Fußboden wie in Java nach
 dem Weg vor der Tür. In denselben drei Dörfern (32 Türen) waren vorher 12 ebenerdig, jetzt sind es 25; die übrigen haben eine Stufe, wie Java sie auch zulässt.
+
+## Zweite Prüfung: Der Weltgenerator in neuem Land
+
+Auf drei Samen (11, 2024, 77) wurden 65 Orte aus 57 Arten in unberührtem Land aufgesucht, samt Umgebung Block für Block aufgenommen und von vier Seiten gezeichnet: Einbettung ins Gelände, Bäume,
+Wasser, Kanten, Bewohner, Keller, Drehung. Gut waren von Anfang an Drehung, Keller, Bewohner und Wächter, die Lichtungen im Wald und die Burggräben. Behoben wurde:
+
+| Befund | Jetzt |
+|---|---|
+| Über einem Wasserstollen war das Land auf 126 × 126 Blöcken eingeebnet, für ein Brunnenhaus von 7 × 7. Von Hügeln blieb ein Dach über einem Schlitz. Bei der Krypta war es ein Drittel zu viel. | Der Generator ebnet um jedes Stück einer Vorlage, auch um leere. Leere Randstücke entfallen (`puzzle.py`: `tiles`, `_visible`); Hügel, Bäche und Seen darüber bleiben. |
+| Am Hang ragte die ebene Platte fünf Blöcke dick frei über das Tal, im See stand sie mit scharfen Ecken im Wasser (Fallentempel, Krypta, Grabungsstätte, Dünenruine). | `world/slopes.js` schüttet dort einen Hang an, mit dem Boden der Umgebung, mal breiter, mal schmaler. |
+| Wo die Platte in einen Berg schneidet, stand eine gerade Wand, und nackter Stein lag als Rechteck davor. | Am Fuß der Wand liegt Geröll, der Stein bekommt den Boden der Umgebung. |
+| Ein Fluss, der in den Grundriss reichte, blieb als schmaler Graben neben den Zelten stehen (Expedition). | Er wird mit aufgefüllt; Burggräben sind ringsum geschlossen und bleiben. |
+| Uferdörfer mit Stegen und Booten standen mitten im Land. | `world/villages.js` nimmt dort ein anderes Dorf derselben Bauweise. |
+| Nach dem Roden lagen Bambus, Schneebälle und Blumen herum, jedes Stück ein eigenes Wesen. | Der Bauhof räumt sie weg (`build.js`: `CHAFF`). |
+

@@ -38,7 +38,8 @@ Was man wissen muss (alles gemessen auf 1.26.71):
 - Bäume und Gras wachsen immer erst nach den Bauwerken, gleich welche Stufe man angibt. Über offener Erde liegt darum ein unsichtbarer Platzhalter (`site_hush`),
   sonst stünden Bäume in Höfen und Gängen.
 - Vorlagen, die breiter als 40 Blöcke sind, zerlegt `puzzle.py` in 3 × 3 Stücke (über 96 Blöcke: 5 × 5). Verbinder in der untersten leeren Lage fügen sie wieder
-  zusammen, in jeder Drehung auf den Block genau. Der Anker steckt nur im mittleren Stück.
+  zusammen, in jeder Drehung auf den Block genau. Der Anker steckt nur im mittleren Stück. Geebnet wird um jedes Stück, auch um ein leeres. Liegt das meiste unter der Erde
+  (Wasserstollen, Krypta), entfallen darum oben die leeren Randstücke (`tiles`, `_visible`); was übrig bleibt, steht in `PUZZLE.top`.
 - Wesen in Vorlagen erscheinen nicht; Bewohner setzt weiter das Script. Truhen füllen sich beim Öffnen aus ihrer Beutetabelle.
 - Im End stellt der Generator Bauwerke auch über die Leere. Nether und End baut darum weiter der Bauhof.
 
@@ -291,6 +292,7 @@ Raum stockfinster?), ein Bild mit `tools/bauwerk_schau.py` und auf dem Server `t
 - `python3 bedrock/tools/pruefe_wege.py ORDNER` prüft auch den Weltgenerator: Jede Vorlage muss von einem Satz aus erreichbar sein, und nichts Genanntes darf fehlen.
 - `TESTS=nestritt` (acht Minuten): ob beim Ritt oder Flug geradewegs zu den Drachennestern alles steht; `TESTS=bauzeit` wie lange Dorf, Burg und Nest brauchen;
   `TESTS=wachturm` die Türme an den Grenzen. `STRECKE=3 SCHWACH=50`: drei Spieler auf einem schwachen Server, mit und ohne Addon (`tools/strecke/`).
+- `TESTS=boeschung` (eine Minute): Hang vor einer freistehenden Platte, Geröll an der Wand, Fluss und Burggraben, und dass auf ebenem Land nichts geschieht.
 - `TESTS=liegt_herum` was nach dem Bauen als Gegenstand herumliegt; `TESTS=last_siedlung` (zwölf Minuten) was eine arbeitende Siedlung, ein Dorf und eine Burg
   den Geräten zumuten: Aufrufe, Würfel, Wesen in Bewegung, Gegenstände am Boden. `TESTS=langsam,rennen` nennt jeden Schritt, der zu lange dauert.
 - `TESTS=leistung` Ticks je Sekunde und die Wesen je Art.
