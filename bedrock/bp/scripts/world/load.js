@@ -56,10 +56,15 @@ function room(manager, options, mine) {
   return manager.hasCapacity(options) && fits(manager.chunkCount);
 }
 
+/** Nur für Proben: Das geschieht vor jedem Laden (ein stockender Realm; wirft es `NotNow`, kommt das Land gar nicht). */
+let before;
+export const beforeLoading = fn => void (before = fn);
+
 /** Verlangt ein Gebiet und wartet, bis es geladen ist: true; kommt sein Land nicht an oder ist kein Platz mehr dafür, ist es wieder weg: false. */
 async function fetch(manager, id, options, line) {
   const count = amount(options);
   let loaded = false;
+  if (before) await before(id);
   try {
     manager.createTickingArea(id, options).then(() => (loaded = true)).catch(error => trace("Ladebereich", error));
   } catch (error) {

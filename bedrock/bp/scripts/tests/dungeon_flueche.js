@@ -266,7 +266,25 @@ probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
   await wait(10);
   const loot = diamonds(thief?.isValid ? thief.location : me.location);
   equal(loot.reduce((n, e) => n + e.getComponent("minecraft:item").itemStack.amount, 0), 3, "Diebesgut");
-  loot.forEach(e => e.remove());
+  // Und nie mehr, als er nahm: Was er sichtbar in der Hand hält, ist nur ein Abbild (zwanzigmal, denn es fiel nur manchmal mit zu Boden)
+  loot.forEach(e => e.isValid && e.remove());
+  let taken = 0, dropped = 0;
+  for (let i = 0; i < 20; i++) {
+    bag.setItem(21, new ItemStack("minecraft:diamond", 3));
+    const again = steal(robbed);
+    if (!again) continue;
+    taken += 3;
+    await wait(3);
+    const spot = again.location;
+    again.applyDamage(100, { cause: "entityAttack", damagingEntity: me });
+    await wait(25);
+    for (const e of diamonds(spot)) {
+      dropped += e.getComponent("minecraft:item").itemStack.amount;
+      e.remove();
+    }
+    for (let slot = 0; slot < bag.size; slot++) if (bag.getItem(slot)?.typeId === "minecraft:diamond") dropped += bag.getItem(slot).amount, bag.setItem(slot, undefined);
+  }
+  equal([taken, dropped], [60, 60], "Diebesgut, zwanzigmal");
 
   // ---- Zeit
   const loop = await curse("TIME_LOOP");

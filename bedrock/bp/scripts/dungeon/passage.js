@@ -90,10 +90,13 @@ export async function enter(player, gate) {
   await travel(player, dungeon, backOf(player, gate));
 }
 
+/** So lange (Ticks) wartet jemand höchstens im Dunkeln darauf, dass der Dungeon steht; dann steht er wieder vor dem Schlund und versucht es gleich noch einmal. */
+const PATIENCE = 1200;
 /** Bringt jemanden in die Ankunft eines Dungeons. `back`: wohin er heimkehrt. */
-export async function travel(player, dungeon, back) {
+export async function travel(player, dungeon, back, { patience = PATIENCE } = {}) {
   if (travelling.has(player.id)) return;
   travelling.add(player.id);
+  let there = false, gaveUp = false;
   // Es bleibt dunkel, bis er dort steht: Auf einem langsamen Realm ist der erste Raum nicht in vier Sekunden fertig
   dark(player, 10);
   let veil = every(40, () => player.isValid && dark(player, 10, 0), "Dunkel im Schlund");
@@ -105,8 +108,9 @@ export async function travel(player, dungeon, back) {
   };
   try {
     sound(player.dimension, "PORTAL_TRIGGER", player.location, { volume: 0.6, pitch: 0.6 });
-    await prepare(dungeon, 0, async () => {
-      if (!player.isValid || !alive(player)) return;
+    const trip = prepare(dungeon, 0, async () => {
+      if (gaveUp || !player.isValid || !alive(player)) return;
+      there = true;
       dungeon.remember(player, back);
       const to = entryOf(dungeon, 0);
       player.teleport(to, { dimension: dungeon.dimension, rotation: { x: 0, y: 0 }, keepVelocity: false });
@@ -117,6 +121,11 @@ export async function travel(player, dungeon, back) {
       lift(0.2);
       arrive(player, dungeon);
     });
+    await Promise.race([trip, wait(patience).then(() => {
+      if (there) return trip;
+      gaveUp = true;                                  // (kommt das Land später doch noch, reißt es ihn nicht mit)
+      throw new NotNow(`Dungeon ${dungeon.index}: nach ${patience} Ticks noch nicht da`);
+    })]);
   } catch (error) {
     // Zu viel ist gerade geladen: Er bleibt, wo er ist, und versucht es gleich noch einmal
     if (!(error instanceof NotNow)) report("Durch den Schlund", error);

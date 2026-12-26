@@ -7,7 +7,7 @@ import { every, later, report } from "../core/time.js";
 import { toughen } from "../mobs/hardness.js";
 import { DungeonBane } from "./generated/bane.js";
 import { NAMES } from "./generated/names.js";
-import { masterOf, yard } from "./construction.js";
+import { masterOf, onEmpty, yard } from "./construction.js";
 import { bind } from "./floors.js";
 import { Ground } from "./ground.js";
 import { ItemStack as Worn, RandomSource } from "./java.js";
@@ -103,7 +103,7 @@ const bedOf = dungeon => {
   if (!found) asleep.set(dungeon.index, (found = new Map()));
   return found;
 };
-export const closeBeds = dungeon => asleep.delete(dungeon.index);
+onEmpty(({ index }) => asleep.delete(index));
 
 /** Wer in diesem Raum lauert (gewürfelt aus dem Samen, immer dieselben). */
 function lurking(dungeon, room) {

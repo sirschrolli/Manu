@@ -43,7 +43,7 @@ export function dungeon(name, skills, { struck, stay, ...more } = {}) {
     sure: true, ...more, arts,
     struck(f, victim, hit) {
       if (f.phase !== "idle") return;
-      play(f.mob, "attack");
+      if (clipTicks(name, "attack")) play(f.mob, "attack");              // (Frostgeist, Funkenteufel, Knochenrufer und Klagegeist holen nicht aus: Sie haben nur ihre Künste)
       struck?.(f, victim, hit);
     },
   });

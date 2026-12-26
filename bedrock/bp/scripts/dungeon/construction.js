@@ -8,21 +8,38 @@ import { VEIL, boxOf, doorsOf, master, raise, roomsInOrder } from "./floors.js";
 import { Ground } from "./ground.js";
 import { fillChest } from "./loot.js";
 import { planning, planned } from "./plans.js";
-import { byIndex } from "./record.js";
+import { byIndex, visited } from "./record.js";
 import { waiting, work } from "./work.js";
 
 /** So viele Räume stehen, bevor jemand eine Ebene betritt. */
 export const START_ROOMS = 8;
 const CELL = DungeonRealm.CELL;
 
-/** Nummer -> { ground, masters: Ebene -> Baumeister, busy: Räume in Arbeit -> wann sie fertig sind } */
+/** Nummer -> { ground, masters: Ebene -> Baumeister, busy: Räume in Arbeit -> wann sie fertig sind, empty: seit wie vielen Blicken niemand mehr da ist } */
 const yards = new Map();
 export function yard(dungeon) {
   let found = yards.get(dungeon.index);
-  if (!found) yards.set(dungeon.index, (found = { ground: new Ground(dungeon.dimension), masters: new Map(), busy: new Map() }));
+  if (!found) yards.set(dungeon.index, (found = { ground: new Ground(dungeon.dimension), masters: new Map(), busy: new Map(), empty: 0 }));
   return found;
 }
-export const closeYard = dungeon => yards.delete(dungeon.index);
+const closers = [];
+/** Was nur gebraucht wird, solange jemand in einem Dungeon ist, und jederzeit neu aus seinem Samen entsteht (wie nach einem Neustart): fn({ index }), sobald er leer ist. */
+export const onEmpty = fn => void closers.push(fn);
+/** So viele Blicke (zu zwei Sekunden) bleibt alles, nachdem der Letzte ging: Wer gleich wiederkommt, soll nicht warten. */
+const LINGER = 15;
+/** Entlässt die Baumeister leerer Dungeons: Zu jedem gehört rund ein halbes MB, und bei 250 schließt der Server die Welt. Gibt zurück, wie viele noch arbeiten. */
+export function retire(linger = LINGER) {
+  const here = new Set(visited().map(({ index }) => index));
+  for (const [index, own] of yards) {
+    own.empty = here.has(index) || own.busy.size || [...held.keys()].some(key => key.startsWith(`${index}_`)) ? 0 : own.empty + 1;
+    if (own.empty <= linger) continue;
+    yards.delete(index);
+    sites.delete(index);
+    for (const fn of closers) fn({ index });
+  }
+  return yards.size;
+}
+every(40, () => void retire(), "Leere Dungeons");
 
 export function masterOf(dungeon, floor) {
   const { ground, masters } = yard(dungeon);
@@ -128,23 +145,40 @@ export function prepareRoom(dungeon, room, then) {
   const next = [...doorsOf(dungeon.plan, dungeon.index, room)].map(door => door.other).filter(other => other);
   return raiseAll(dungeon, [...new Set([room, ...next])], `${dungeon.index}_${room.floor}_${room.id}`, then);
 }
+const inside = (a, b) => a.x0 >= b.x0 && a.z0 >= b.z0 && a.x1 <= b.x1 && a.z1 <= b.z1;
 async function raiseAll(dungeon, rooms, key, then, patient) {
   let list = rooms, area = areaOf(dungeon, list);
-  const finish = async () => {
+  /** Baut, was davon noch fehlt. Steht danach der erste Raum? Dort kommt man an – ging das Land mitten im Bau verloren, darf niemand dorthin. */
+  const raised = async () => {
     await Promise.all(list.filter(room => !dungeon.built(room)).map(room => build(dungeon, room, true)));
-    await then?.();
+    return dungeon.built(list[0]);
   };
-  if (held.has(key) || isLoaded(dungeon, area)) return finish();
+  // Ein anderer hat die Gegend schon bestellt: Gebaut wird erst, wenn sie da ist – sonst stünde dieser im Nichts. Gibt der andere auf, holt er sie sich selbst
+  for (let theirs, pause = 2; (theirs = held.get(key)); await wait(pause)) {
+    if (!isLoaded(dungeon, theirs)) continue;
+    list = rooms.filter(room => inside(areaOf(dungeon, [room]), theirs));
+    if (list[0] === rooms[0] && (await raised())) return then?.();
+    pause = 20;
+  }
+  list = rooms;
+  if (isLoaded(dungeon, area) && (await raised())) return then?.();
   for (let waited = 0; !fits(dungeon, area); waited += 10) {
     if (list.length > 2) area = areaOf(dungeon, (list = list.slice(0, list.length > 4 ? 4 : 2)));
     else if (!patient && waited >= CROWDED) throw new NotNow(`Dungeon ${key}: ${manager().chunkCount} von ${manager().maxChunkCount} Chunks sind vergeben`);
     else await wait(10);
+    if (held.has(key)) break;
   }
+  // (während er wartete, kam ein anderer an die Reihe: mit ihm warten – ein zweites Gebiet derselben Reihe käme erst dran, wenn alle wieder fort sind)
+  if (held.has(key)) return raiseAll(dungeon, rooms, key, then, patient);
   held.set(key, area);
   await new Promise((done, failed) => {
     withLoaded(dungeon.dimension, area, async () => {
       try {
-        await finish();
+        for (let tries = 0; !(await raised()) && tries < 30; tries++) {
+          if (!patient) throw new NotNow(`Dungeon ${key}: Der erste Raum steht nicht`);
+          await wait(20);
+        }
+        await then?.();
         done();
       } catch (error) {
         failed(error);

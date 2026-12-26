@@ -178,13 +178,15 @@ function giveBack(visit, at) {
   }
 }
 world.beforeEvents.entityHurt.subscribe(guard("Fluch: Verfolger", event => {
-  // (Bedrock ließe das Wesen beim Tod eine Abschrift dessen fallen, was es in der Hand hält – darum leert es sie, bevor der letzte Hieb sitzt)
+  // (Bedrock lässt das Wesen beim Tod manchmal eine Abschrift dessen fallen, was es in der Hand hält – darum stirbt es am letzten Hieb gar nicht erst, es verpufft)
   const thief = event.hurtEntity;
   if (thief?.typeId !== "minecraft:allay" || !thief.hasTag(THIEF)) return;
   const life = thief.getComponent("minecraft:health");
   if (life.currentValue > 0) return;
-  const at = thief.location;
-  for (const visit of all()) if (visit.memo.thief?.id === thief.id) system.run(() => giveBack(visit, at));
+  const at = thief.location, visit = all().find(({ memo }) => memo.thief?.id === thief.id);
+  if (!visit) return;
+  event.cancel = true;
+  system.run(() => giveBack(visit, at));
 }));
 const all = () => visited().flatMap(dungeon => dungeon.people.map(visitOf).filter(visit => visit));
 

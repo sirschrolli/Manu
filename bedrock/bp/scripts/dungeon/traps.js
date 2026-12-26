@@ -5,6 +5,7 @@ import { gameTime } from "../core/clock.js";
 import { alive, effect, hurt } from "../core/combat.js";
 import { particle, sound } from "../core/fx.js";
 import { every } from "../core/time.js";
+import { onEmpty } from "./construction.js";
 import { dart } from "./darts.js";
 import { floorMod } from "./java.js";
 import { DungeonBane } from "./generated/bane.js";
@@ -24,7 +25,7 @@ export function layoutOf(dungeon, room) {
   if (!own.has(room.id)) own.set(room.id, DungeonTraps.layout(dungeon.plan, room, dungeon.has(DungeonBane.TRAP_MASTER)));
   return own.get(room.id);
 }
-export const closeTraps = dungeon => void (layouts.delete(dungeon.index), watched.delete(dungeon.index));
+onEmpty(({ index }) => void (layouts.delete(index), watched.delete(index)));
 
 /** Schaden einer Falle; Talente und Schmuck lassen weniger davon durch (oder nichts). */
 export function trapHurt(victim, amount, cause = "contact", death = "dungeon_trap") {
