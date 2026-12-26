@@ -1,5 +1,5 @@
 // Stärke und Schwäche wie in Java (core/window.js), Javas Schlagkraft an Bossen (boss/core/swing.js) und das Leben vor einem ungeheuren Treffer (core/damage.js), kurz gefasst.
-// Alles davon – jeder Boss, jede Stufe, jede Gestalt – prüft tests/lang/staerke.js.
+// Alles davon – jeder Boss, jede Stufe, jede Gestalt – prüft tests/lang/staerke_alle.js.
 import { stage } from "./lib/boss.js";
 import { probe } from "./lib/probe.js";
 import { SWORD, brew, byScript, matrix, rhythm, say, schrolliDue, schrolliForms, trialOf, wield } from "./lib/staerke.js";

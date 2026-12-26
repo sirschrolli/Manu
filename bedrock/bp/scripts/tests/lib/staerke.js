@@ -1,4 +1,4 @@
-// Hiebe mit Stärke und Schwäche, wie Java sie rechnet: gemeinsame Handgriffe der kurzen (../staerke.js) und der langen Proben (../lang/staerke.js).
+// Hiebe mit Stärke und Schwäche, wie Java sie rechnet: gemeinsame Handgriffe der kurzen (../staerke.js) und der langen Proben (../lang/staerke_alle.js).
 import { EnchantmentTypes, ItemStack } from "@minecraft/server";
 import { armored } from "../../boss/core/health.js";
 import { allBosses, summonBoss } from "../../boss/core/index.js";
