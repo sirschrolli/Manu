@@ -45,6 +45,14 @@ probe("Anzeige: Bote", async ({ ok, equal, player, wait }) => {
   }));
   equal(last.map(({ text }) => text), ["kaw:kombo", "kaw:kombo", "kaw:kombo"], "geleert: dreimal, dann Ruhe");
   equal(marked(me, "kaw:kombo"), undefined, "vergessen");
+  // Wer jede Sekunde „nichts“ nennt (so tun es die Zeilen über der Schnellleiste), schickt dadurch nichts
+  const nothing = field(await listen(async () => {
+    for (let i = 0; i < 6; i++) {
+      for (const none of ["", [], "aus"]) mark(me, "kaw:kombo", none);
+      await wait(20);
+    }
+  }));
+  equal(nothing.length, 0, "leer bleibt still");
 
   // Der Zustand: mehrere Themen, eine Nachricht, jedes an seinen Stellen
   const at = name => [...STATE].reduce((sum, [other, room], i, all) => (i < all.findIndex(([n]) => n === name) ? sum + room : sum), 5);

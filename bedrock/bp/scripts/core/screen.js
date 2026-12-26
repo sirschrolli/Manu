@@ -87,7 +87,8 @@ export function mark(player, name, content = "", { first = false } = {}) {
     shown?.(player, name, content);
     return whole(player, own);
   }
-  if ((own.fields.get(name)?.text ?? "") === text) return;
+  const before = own.fields.get(name)?.text ?? "";
+  if (before === text || (empty(before) && empty(text))) return;      // „[]“ ist so leer wie „“: Sonst ginge ein leeres Feld, das jemand jede Sekunde nennt, ewig hinaus
   shown?.(player, name, content);
   put(player, own, name, text, content, first);
 }
