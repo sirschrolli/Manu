@@ -1,0 +1,191 @@
+{
+  "components": {
+    "minecraft:flying_speed": {
+      "value": 0.36
+    },
+    "minecraft:movement": {
+      "value": 0.36
+    }
+  },
+  "component_groups": {
+    "kaw:roams": {
+      "minecraft:behavior.random_hover": {
+        "priority": 3,
+        "xz_dist": 24,
+        "y_dist": 7,
+        "y_offset": 0,
+        "interval": 1,
+        "hover_height": {
+          "min": 1,
+          "max": 60
+        }
+      }
+    },
+    "kaw:wild": {
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "has_equipment",
+                    "subject": "other",
+                    "domain": "hand",
+                    "value": "kingdomsatwar:void_bloom"
+                  }
+                ]
+              },
+              "event": "kaw:touch_feed",
+              "target": "self"
+            },
+            "interact_text": "action.interact.kaw.feed",
+            "swing": true
+          }
+        ]
+      }
+    },
+    "kaw:tame": {
+      "minecraft:is_tamed": {},
+      "minecraft:persistent": {},
+      "minecraft:behavior.player_ride_tamed": {
+        "priority": 0
+      },
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "has_equipment",
+                    "subject": "other",
+                    "domain": "hand",
+                    "value": "kingdomsatwar:void_bloom"
+                  },
+                  {
+                    "test": "actor_health",
+                    "subject": "self",
+                    "operator": "<",
+                    "value": 40
+                  }
+                ]
+              },
+              "event": "kaw:touch_feed",
+              "target": "self"
+            },
+            "interact_text": "action.interact.kaw.feed",
+            "swing": true
+          }
+        ]
+      },
+      "minecraft:rideable": {
+        "seat_count": 1,
+        "family_types": [
+          "player"
+        ],
+        "crouching_skip_interact": true,
+        "interact_text": "action.interact.kaw.ride",
+        "on_rider_enter_event": "kaw:rider_on",
+        "on_rider_exit_event": "kaw:rider_off",
+        "seats": [
+          {
+            "position": [
+              0,
+              0.75,
+              -0.2
+            ],
+            "third_person_camera_radius": 7,
+            "camera_relax_distance_smoothing": 5
+          }
+        ]
+      }
+    },
+    "kaw:ride_air": {
+      "minecraft:flying_speed": {
+        "value": 0.08
+      },
+      "minecraft:free_camera_controlled": {
+        "strafe_speed_modifier": 0.6,
+        "backwards_movement_modifier": 0.4
+      },
+      "minecraft:vertical_movement_action": {
+        "vertical_velocity": 0.4
+      },
+      "minecraft:body_rotation_always_follows_head": {}
+    }
+  },
+  "events": {
+    "minecraft:entity_spawned": {
+      "add": {
+        "component_groups": [
+          "kaw:roams",
+          "kaw:wild"
+        ]
+      }
+    },
+    "kaw:be_tame": {
+      "remove": {
+        "component_groups": [
+          "kaw:wild"
+        ]
+      },
+      "add": {
+        "component_groups": [
+          "kaw:tame"
+        ]
+      }
+    },
+    "kaw:be_free": {
+      "remove": {
+        "component_groups": [
+          "kaw:ride_air"
+        ]
+      },
+      "add": {
+        "component_groups": [
+          "kaw:roams"
+        ]
+      }
+    },
+    "kaw:be_ridden": {
+      "remove": {
+        "component_groups": [
+          "kaw:roams"
+        ]
+      },
+      "add": {
+        "component_groups": [
+          "kaw:ride_air"
+        ]
+      }
+    },
+    "kaw:be_ridden_air": {
+      "remove": {
+        "component_groups": [
+          "kaw:roams"
+        ]
+      },
+      "add": {
+        "component_groups": [
+          "kaw:ride_air"
+        ]
+      }
+    },
+    "kaw:be_ridden_sinking": {
+      "remove": {
+        "component_groups": [
+          "kaw:roams"
+        ]
+      },
+      "add": {
+        "component_groups": [
+          "kaw:ride_air"
+        ]
+      }
+    },
+    "kaw:rider_on": {},
+    "kaw:rider_off": {},
+    "kaw:touch_feed": {}
+  }
+}

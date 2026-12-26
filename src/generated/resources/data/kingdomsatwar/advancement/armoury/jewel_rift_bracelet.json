@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:armoury/bracelets",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.jewel.crafted"
+    },
+    "icon": {
+      "id": "kingdomsatwar:rift_bracelet"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.jewel.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.rift_bracelet"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

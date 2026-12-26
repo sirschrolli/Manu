@@ -1,0 +1,27 @@
+{
+  "parent": "kingdomsatwar:settlement/growth",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.settlement.tier_city.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:gold_block"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.settlement.tier_city.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

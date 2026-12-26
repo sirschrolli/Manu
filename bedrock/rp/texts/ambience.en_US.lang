@@ -1,0 +1,6 @@
+kaw.ambience.menu=Sounds and particles
+kaw.ambience.particles=Particles
+kaw.ambience.particles.many=Many
+kaw.ambience.particles.few=Few
+kaw.ambience.particles.none=None (warnings only)
+kaw.ambience.now=Now playing: %s

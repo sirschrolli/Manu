@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/own_land",
+  "criteria": {
+    "alliance": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.lords_alliance.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:charter"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.lords_alliance.title"
+    }
+  },
+  "requirements": [
+    [
+      "alliance"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

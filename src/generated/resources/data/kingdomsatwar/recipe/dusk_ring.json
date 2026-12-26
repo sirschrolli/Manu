@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "kingdomsatwar:moonsilver_ingot",
+    "G": "kingdomsatwar:night_crystal_shard"
+  },
+  "pattern": [
+    " G ",
+    "B B",
+    " B "
+  ],
+  "result": {
+    "id": "kingdomsatwar:dusk_ring"
+  }
+}

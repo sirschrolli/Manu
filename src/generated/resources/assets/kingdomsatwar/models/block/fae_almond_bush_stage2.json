@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "kingdomsatwar:block/fae_almond_bush_stage2"
+  }
+}

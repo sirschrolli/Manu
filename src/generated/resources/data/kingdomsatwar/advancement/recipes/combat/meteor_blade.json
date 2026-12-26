@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_meteoric_iron_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:meteoric_iron_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "kingdomsatwar:meteor_blade"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_meteoric_iron_ingot"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomsatwar:meteor_blade"
+    ]
+  }
+}

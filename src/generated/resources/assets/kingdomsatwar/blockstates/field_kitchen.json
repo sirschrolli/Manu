@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,stew=false": {
+      "model": "kingdomsatwar:block/field_kitchen",
+      "y": 90
+    },
+    "facing=east,stew=true": {
+      "model": "kingdomsatwar:block/field_kitchen_stew",
+      "y": 90
+    },
+    "facing=north,stew=false": {
+      "model": "kingdomsatwar:block/field_kitchen"
+    },
+    "facing=north,stew=true": {
+      "model": "kingdomsatwar:block/field_kitchen_stew"
+    },
+    "facing=south,stew=false": {
+      "model": "kingdomsatwar:block/field_kitchen",
+      "y": 180
+    },
+    "facing=south,stew=true": {
+      "model": "kingdomsatwar:block/field_kitchen_stew",
+      "y": 180
+    },
+    "facing=west,stew=false": {
+      "model": "kingdomsatwar:block/field_kitchen",
+      "y": 270
+    },
+    "facing=west,stew=true": {
+      "model": "kingdomsatwar:block/field_kitchen_stew",
+      "y": 270
+    }
+  }
+}

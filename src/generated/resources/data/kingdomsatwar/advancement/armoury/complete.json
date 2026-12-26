@@ -1,0 +1,159 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "adorned": {
+      "trigger": "minecraft:impossible"
+    },
+    "amulets": {
+      "trigger": "minecraft:impossible"
+    },
+    "belts": {
+      "trigger": "minecraft:impossible"
+    },
+    "blades": {
+      "trigger": "minecraft:impossible"
+    },
+    "bracelets": {
+      "trigger": "minecraft:impossible"
+    },
+    "crowns": {
+      "trigger": "minecraft:impossible"
+    },
+    "dungeon_arms": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchantments": {
+      "trigger": "minecraft:impossible"
+    },
+    "heavy": {
+      "trigger": "minecraft:impossible"
+    },
+    "instruments": {
+      "trigger": "minecraft:impossible"
+    },
+    "legendary": {
+      "trigger": "minecraft:impossible"
+    },
+    "masterhand": {
+      "trigger": "minecraft:impossible"
+    },
+    "metals": {
+      "trigger": "minecraft:impossible"
+    },
+    "ores": {
+      "trigger": "minecraft:impossible"
+    },
+    "polearms": {
+      "trigger": "minecraft:impossible"
+    },
+    "relics": {
+      "trigger": "minecraft:impossible"
+    },
+    "rings": {
+      "trigger": "minecraft:impossible"
+    },
+    "runes": {
+      "trigger": "minecraft:impossible"
+    },
+    "shields_and_wings": {
+      "trigger": "minecraft:impossible"
+    },
+    "siege": {
+      "trigger": "minecraft:impossible"
+    },
+    "suits": {
+      "trigger": "minecraft:impossible"
+    },
+    "tools": {
+      "trigger": "minecraft:impossible"
+    },
+    "trophies": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.complete.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:smithing_table"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.complete.title"
+    }
+  },
+  "requirements": [
+    [
+      "ores"
+    ],
+    [
+      "metals"
+    ],
+    [
+      "trophies"
+    ],
+    [
+      "blades"
+    ],
+    [
+      "heavy"
+    ],
+    [
+      "polearms"
+    ],
+    [
+      "legendary"
+    ],
+    [
+      "dungeon_arms"
+    ],
+    [
+      "suits"
+    ],
+    [
+      "shields_and_wings"
+    ],
+    [
+      "rings"
+    ],
+    [
+      "amulets"
+    ],
+    [
+      "bracelets"
+    ],
+    [
+      "belts"
+    ],
+    [
+      "adorned"
+    ],
+    [
+      "runes"
+    ],
+    [
+      "enchantments"
+    ],
+    [
+      "relics"
+    ],
+    [
+      "crowns"
+    ],
+    [
+      "instruments"
+    ],
+    [
+      "tools"
+    ],
+    [
+      "siege"
+    ],
+    [
+      "masterhand"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=east,prey=desert_hare": {
+      "model": "kingdomsatwar:block/snare_desert_hare",
+      "y": 90
+    },
+    "facing=east,prey=field_hare": {
+      "model": "kingdomsatwar:block/snare_field_hare",
+      "y": 90
+    },
+    "facing=east,prey=none": {
+      "model": "kingdomsatwar:block/snare",
+      "y": 90
+    },
+    "facing=east,prey=snow_hare": {
+      "model": "kingdomsatwar:block/snare_snow_hare",
+      "y": 90
+    },
+    "facing=north,prey=desert_hare": {
+      "model": "kingdomsatwar:block/snare_desert_hare"
+    },
+    "facing=north,prey=field_hare": {
+      "model": "kingdomsatwar:block/snare_field_hare"
+    },
+    "facing=north,prey=none": {
+      "model": "kingdomsatwar:block/snare"
+    },
+    "facing=north,prey=snow_hare": {
+      "model": "kingdomsatwar:block/snare_snow_hare"
+    },
+    "facing=south,prey=desert_hare": {
+      "model": "kingdomsatwar:block/snare_desert_hare",
+      "y": 180
+    },
+    "facing=south,prey=field_hare": {
+      "model": "kingdomsatwar:block/snare_field_hare",
+      "y": 180
+    },
+    "facing=south,prey=none": {
+      "model": "kingdomsatwar:block/snare",
+      "y": 180
+    },
+    "facing=south,prey=snow_hare": {
+      "model": "kingdomsatwar:block/snare_snow_hare",
+      "y": 180
+    },
+    "facing=west,prey=desert_hare": {
+      "model": "kingdomsatwar:block/snare_desert_hare",
+      "y": 270
+    },
+    "facing=west,prey=field_hare": {
+      "model": "kingdomsatwar:block/snare_field_hare",
+      "y": 270
+    },
+    "facing=west,prey=none": {
+      "model": "kingdomsatwar:block/snare",
+      "y": 270
+    },
+    "facing=west,prey=snow_hare": {
+      "model": "kingdomsatwar:block/snare_snow_hare",
+      "y": 270
+    }
+  }
+}

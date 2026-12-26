@@ -1,0 +1,67 @@
+{
+  "format_version": "1.26.10",
+  "particle_effect": {
+    "description": {
+      "identifier": "kingdomsatwar:vault_abyss",
+      "basic_render_parameters": {
+        "material": "particles_add",
+        "texture": "textures/kaw/particle/vault_abyss"
+      }
+    },
+    "components": {
+      "minecraft:emitter_rate_instant": {
+        "num_particles": 1
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.05
+      },
+      "minecraft:emitter_shape_point": {
+        "direction": [
+          "variable.move.x",
+          "variable.move.y",
+          "variable.move.z"
+        ]
+      },
+      "minecraft:particle_initial_speed": "variable.speed",
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": 1.1
+      },
+      "minecraft:particle_motion_dynamic": {},
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "variable.width",
+          "variable.height"
+        ],
+        "facing_camera_mode": "lookat_direction",
+        "direction": {
+          "mode": "custom",
+          "custom_direction": [
+            "variable.right.x",
+            "variable.right.y",
+            "variable.right.z"
+          ]
+        },
+        "uv": {
+          "texture_width": 2,
+          "texture_height": 2,
+          "uv": [
+            "variable.column + 1.0",
+            "variable.row"
+          ],
+          "uv_size": [
+            -1,
+            1
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          "variable.color.r",
+          "variable.color.g",
+          "variable.color.b",
+          "variable.alpha * (1.0 - math.abs(variable.particle_age - 0.55) / 0.55)"
+        ]
+      }
+    }
+  }
+}

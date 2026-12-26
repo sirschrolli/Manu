@@ -1,0 +1,12 @@
+{
+  "remove": ["minecraft:navigation.walk", "minecraft:navigation.swim", "minecraft:movement.basic", "minecraft:jump.static"],
+  "components": {
+    "minecraft:physics": {"has_gravity": false},
+    "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_water": true, "breathes_air": false},
+    "minecraft:movement": {"value": 0.11},
+    "minecraft:underwater_movement": {"value": 0.11},
+    "minecraft:movement.sway": {"sway_amplitude": 0},
+    "minecraft:navigation.generic": {"is_amphibious": false, "can_swim": true, "can_walk": false, "can_path_over_water": false, "can_breach": false, "can_sink": false, "avoid_damage_blocks": true},
+    "minecraft:behavior.random_swim": {"priority": 6, "speed_multiplier": 0.5, "xz_dist": 10, "y_dist": 4, "interval": 80}
+  }
+}

@@ -1,0 +1,264 @@
+// Karten, die zu einem Ort führen: Schatzkarten, die Seekarte, Sagenkarten, die Karten der Händler. Bedrock kann Orte, die noch niemand gesehen hat,
+// nicht zeichnen – hier merkt sich das Blatt sein Ziel. In der Hand zeigt es Pfeil und Entfernung und einen roten Punkt auf der Ortungsleiste,
+// Antippen öffnet es.
+//
+//   import { chart, mapTo } from "../finds/maps.js";
+//   const map = await chart("dig_site", { dimension, from: trader.location, away: 48 })     // sucht das nächste, das passt; undefined, wenn es keins gibt
+//   const map = mapTo("legend", place, { label: t("item.kingdomsatwar.legend_map", placeName("crypt")) })     // zu einem Ort, der schon feststeht
+//
+// Arten (Gegenstand, was gesucht wird): KINDS. Eine Karte ohne Ziel – aus einer Truhe, aus dem Kreativ-Inventar – sucht es sich selbst, sobald sie
+// jemand in die Hand nimmt.
+import { ItemStack, LocationWaypoint, WaypointTexture, world } from "@minecraft/server";
+import { ask, emit, on } from "../core/bus.js";
+import { hand } from "../core/coins.js";
+import { everyone } from "../core/everyone.js";
+import { sound } from "../core/fx.js";
+import { list } from "../core/menu.js";
+import { read } from "../core/store.js";
+import { actionbar, join, lines, t } from "../core/text.js";
+import { every, guard, report, soon } from "../core/time.js";
+import { flat, yawTo } from "../core/vec.js";
+import { legendsOf } from "../craft/campfire.js";
+import { arrow, PIN } from "../story/icons.js";
+import { placeName } from "../story/places.js";
+import { eagerly } from "../world/climate.js";
+import { SITES, WORLDS, placeById, placesNear, worldOf } from "../world/places.js";
+import { nearest } from "../world/plan.js";
+import { seatsAround } from "../world/realms.js";
+
+const MOD = "kingdomsatwar:", OVERWORLD = "minecraft:overworld", TARGET = "kaw:map";
+const ELEMENTS = ["fire", "ice", "lightning", "nature", "earth", "water"];
+/** So nah am Ziel ist man da. */
+const HERE = 16;
+const VILLAGES = ["village_timber", "village_clay", "village_nordic", "village_stilt"], TOWERS = ELEMENTS.map(e => `${e}_mage_tower`);
+/** Davon handeln Gerüchte und Sagen, wenn niemand sagt, wovon: was es in jeder Gegend gibt (nach etwas Seltenem sucht er in einer neuen Welt eine halbe Minute). */
+const TOLD = [...VILLAGES, ...TOWERS, "dungeon", "tide_shrine"];
+
+/**
+ * Art -> { item, sites: Bauwerke, fresh: jede Karte führt woandershin, away: so weit muss es vom Händler weg sein, label(place): genauer Name }.
+ * `find(from)` sucht selbst (Reiche, Nester).
+ */
+export const KINDS = {
+  dig_site: { item: "map_dig_site", sites: ["dig_site"], fresh: true, away: 48 },
+  dungeon: { item: "map_dungeon", sites: ["dungeon"], fresh: true, away: 48, skip: place => (place.entry.w?.length ?? 0) > 0, label: place => dungeonName(place) },
+  village: { item: "map_village", sites: VILLAGES, away: 150 },
+  mage_tower: { item: "map_mage_tower", sites: TOWERS },
+  nest: { item: "map_nest", find: from => nest(from) },
+  realm: { item: "map_realm", find: from => castle(from) },
+  seal_circle: { item: "map_seal_circle", sites: ["seal_circle"] },
+  // (Gerüchte und Sagen bekommen ihr Ziel sonst von dem, der sie erzählt; aus dem Kreativ-Inventar haben sie keins)
+  rumor: { item: "map_rumor", sites: TOLD, away: 48, label: place => placeName(place.kind) },
+  expedition: { item: "map_expedition", sites: ["expedition"], away: 48 },
+  legend: { item: "legend_map", sites: TOLD, away: 48, label: place => t("item.kingdomsatwar.legend_map", placeName(place.kind)) },
+  pirate_treasure: { item: "pirate_treasure_map", sites: ["treasure_isle"], away: 150 },
+  tide_shrine: { item: "tide_chart", sites: ["tide_shrine"], away: 80 },
+  // Aus den Truhen der Köhlereien und Muschelfelder (craft/borrowed.js): jede führt woandershin, nur die Schatzkarte zum nächsten Schrein
+  charcoal_camp: { item: "map_charcoal_camp", sites: ["charcoal_camp"], fresh: true, away: 48 },
+  trial_arena: { item: "map_trial_arena", sites: ["trial_arena"], fresh: true, away: 48 },
+  serpent_temple: { item: "map_serpent_temple", sites: ["serpent_temple"], fresh: true, away: 48 },
+  robber_castle: { item: "map_robber_castle", sites: ["robber_castle"], fresh: true, away: 48 },
+  aqueduct: { item: "map_aqueduct", sites: ["aqueduct"], fresh: true, away: 48 },
+  silent_cathedral: { item: "map_silent_cathedral", sites: ["silent_cathedral"], fresh: true, away: 48 },
+  caravanserai: { item: "map_caravanserai", sites: ["caravanserai"], fresh: true, away: 48 },
+  clam_field: { item: "map_clam_field", sites: ["clam_field"], fresh: true, away: 48 },
+  treasure: { item: "map_treasure", sites: ["tide_shrine"] },
+};
+const BY_ITEM = new Map(Object.entries(KINDS).map(([kind, { item }]) => [MOD + item, kind]));
+export const isMap = id => BY_ITEM.has(id);
+
+// ------------------------------------------------------------------------------------------------ Suchen
+const THEMES = { clockwork: "clockwork", crypt: "crypt", forge: "forge", fungal: "fungal", ice: "ice", nest: "nest", sunken: "sunken", tomb: "tomb" };
+/** Welches Tor es ist, steht erst fest, wenn es gebaut ist. */
+function dungeonName(place) {
+  if (!place.standing) return undefined;
+  const theme = THEMES[/^dungeon_(\w+)$/.exec(place.info.sample ?? "")?.[1]];
+  return theme && t(`item.kingdomsatwar.map.dungeon.${theme}`);
+}
+
+/** Das nächste Nest, dessen Drache noch lebt. */
+async function nest(from) {
+  const freed = read(world, "kaw:lairs_defeated", {}), dimension = world.getDimension(OVERWORLD);
+  const found = [];
+  for (const element of ELEMENTS) {
+    if (freed[element]) continue;
+    const place = await nearest(`${element}_dragon_lair`, dimension, from);
+    if (place) found.push(place);
+  }
+  return found.sort((a, b) => a.distance(from) - b.distance(from))[0];
+}
+
+/** Die nächste Burg eines Reichs, die noch nicht erobert ist (was erobert ist, weiß der Krieg: `answer("conquered", ({ realm }) => …)`). */
+function castle(from) {
+  const seat = seatsAround(from.x, from.z).filter(s => !ask("conquered", { realm: s.id }, false)).sort((a, b) => Math.hypot(a.x - from.x, a.z - from.z) - Math.hypot(b.x - from.x, b.z - from.z))[0];
+  if (!seat) return undefined;
+  const built = placesNear(world.getDimension(OVERWORLD), seat, 300, "realm_castle", true).find(p => p.entry.r === seat.id);
+  return { x: built?.x ?? seat.x, y: built?.y, z: built?.z ?? seat.z, dimension: OVERWORLD, id: built?.id, label: seat.info.name && t("item.kingdomsatwar.map.realm_castle", seat.info.name) };
+}
+
+/** Das nächste Bauwerk einer dieser Arten: ein bekanntes, das passt, sonst wird eins vorgemerkt, das dort entsteht, sobald jemand hinkommt. */
+export async function search(sites, dimension, from, { fresh = false, away = 0, skip = () => false } = {}) {
+  const fits = place => place.distance(from) > away && !(fresh && place.data.mapped) && !skip(place);
+  const known = sites.flatMap(site => placesNear(dimension, from, 6000, site, true).filter(fits).slice(0, 1)).sort((a, b) => a.distance(from) - b.distance(from))[0];
+  if (known && known.distance(from) < 1500) return known;
+  // die Arten in zufälliger Folge, erst in der Nähe, dann weit
+  const order = sites.filter(site => SITES[site]).map(site => [Math.random(), site]).sort((a, b) => a[0] - b[0]).map(([, site]) => site);
+  for (const reach of [1536, 3200]) {
+    if (known && known.distance(from) < reach) return known;
+    for (const site of order) {
+      const place = await nearest(site, dimension, from, { within: 0, reach });
+      if (place && fits(place)) return place;
+    }
+  }
+  return known;
+}
+
+/**
+ * Zeichnet eine Karte zum nächsten Ort dieser Art. `from`: von wo aus; `away`, `skip(place)` wie in KINDS. Gibt den Stapel zurück oder undefined,
+ * wenn es keinen gibt.
+ */
+export async function chart(kind, { dimension = world.getDimension(OVERWORLD), from, ...more }) {
+  const own = { ...KINDS[kind], ...more };
+  if (!own.item) return void report("Karten", `keine Karte „${kind}“`);
+  const place = await eagerly(own.find ? own.find(from) : own.sites && search(own.sites, dimension, from, own));
+  if (!place) return undefined;
+  if (own.fresh && place.save) {
+    place.data.mapped = true;
+    place.save();
+  }
+  return mapTo(kind, place, { label: place.label ?? own.label?.(place) });
+}
+
+/** Eine Karte zu diesem Ort: { x, y, z, dimension (Kennung oder Dimension), id }. `label`: ein Name, der genauer ist als der des Gegenstands. */
+export function mapTo(kind, place, { label } = {}) {
+  const stack = new ItemStack(MOD + KINDS[kind].item);
+  bind(stack, kind, place, label);
+  return stack;
+}
+
+function bind(target, kind, place, label) {
+  const dimension = typeof place.dimension === "string" ? place.dimension : place.dimension?.id ?? OVERWORLD;
+  target.setDynamicProperty(TARGET, JSON.stringify({ x: Math.round(place.x), y: place.y === undefined ? undefined : Math.round(place.y), z: Math.round(place.z), d: dimension, id: place.id, label }));
+  if (label) target.setLore([{ rawtext: [{ text: "§r§6" }, label] }]);
+  return kind;
+}
+
+/** Wohin eine Karte führt: { x, y, z, d, id, label, place } – steht das Bauwerk schon, ist es der genaue Ort. */
+export function goal(stack) {
+  const text = stack.getDynamicProperty(TARGET);
+  if (typeof text !== "string") return undefined;
+  const found = JSON.parse(text);
+  const place = found.id && placeById(found.id);
+  return place ? { ...found, x: place.x, y: place.standing ? place.y : found.y, z: place.z, place } : found;
+}
+
+// Wer am Lagerfeuer eine Sage hört, bekommt den Ort auf eine Sagenkarte gezeichnet (craft/campfire.js)
+on("saga_heard", ({ player, site }) => {
+  const legend = site && legendsOf(player).find(l => l.site === site);
+  if (legend) hand(player, mapTo("legend", { x: legend.x, z: legend.z, dimension: OVERWORLD }, { label: t("item.kingdomsatwar.legend_map", t(`place.kingdomsatwar.${site}`)) }));
+});
+
+// ------------------------------------------------------------------------------------------------ In der Hand
+const SLOTS = ["Mainhand", "Offhand"];
+/** Der Platz, in dem jemand gerade eine Karte hält. */
+function held(player) {
+  const gear = player.getComponent("minecraft:equippable");
+  for (const slot of SLOTS) {
+    const stack = gear?.getEquipment(slot);
+    if (stack && isMap(stack.typeId)) return { slot, stack, kind: BY_ITEM.get(stack.typeId) };
+  }
+  return undefined;
+}
+
+/** Wer gerade eine Karte ohne Ziel studiert. */
+const reading = new Set();
+async function decipher(player, { slot, stack, kind }) {
+  if (reading.has(player.id)) return;
+  reading.add(player.id);
+  try {
+    const own = KINDS[kind], here = player.dimension;
+    const place = await chart(kind, { dimension: here.id === OVERWORLD || own.find ? undefined : here, from: player.location });
+    const now = player.isValid && player.getComponent("minecraft:equippable").getEquipmentSlot(slot);
+    if (!now || !now.hasItem() || now.typeId !== stack.typeId || now.getDynamicProperty(TARGET)) return;
+    if (!place) {
+      now.setDynamicProperty("kaw:map_blurred", world.getAbsoluteTime() + 1200);
+      return void actionbar(player, "§7", t("kaw.map.blurred"));
+    }
+    now.setItem(place);
+  } finally {
+    reading.delete(player.id);
+  }
+}
+
+const name = (stack, found) => found.label ?? (found.place && KINDS[BY_ITEM.get(stack.typeId)].label?.(found.place)) ?? t(`item.${stack.typeId}`);
+const roundish = blocks => (blocks < 200 ? Math.max(10, Math.round(blocks / 10) * 10) : Math.round(blocks / 50) * 50);
+function pointer(player, stack, found) {
+  if (found.d !== player.dimension.id) return ["§7", t("kaw.map.elsewhere")];
+  const far = flat(player.location, found);
+  if (far < HERE) return [PIN, " §6", name(stack, found), " §7– ", t("kaw.map.here")];
+  const turn = (yawTo(player.location, { x: found.x + 0.5, z: found.z + 0.5 }) - player.getRotation().y) / 45;
+  return [arrow(turn), " §6", name(stack, found), " §7– ", t("kaw.map.blocks", roundish(far))];
+}
+
+/** Der rote Punkt auf der Ortungsleiste, solange man die Karte hält: Spieler -> { key, waypoint } */
+const marks = new Map();
+function mark(player, found) {
+  const key = found ? `${found.x},${found.z},${found.d}` : "", old = marks.get(player.id);
+  if ((old?.key ?? "") === key) return;
+  if (old?.waypoint.isValid && player.locatorBar.hasWaypoint(old.waypoint)) player.locatorBar.removeWaypoint(old.waypoint);
+  marks.delete(player.id);
+  if (!found || found.d !== player.dimension.id || player.locatorBar.count >= player.locatorBar.maxCount) return;
+  const waypoint = new LocationWaypoint({ dimension: player.dimension, x: found.x + 0.5, y: found.y ?? player.location.y, z: found.z + 0.5 }, { textureBoundsList: [{ texture: WaypointTexture.Square, lowerBound: 0 }] }, { red: 0.82, green: 0.16, blue: 0.12 });
+  player.locatorBar.addWaypoint(waypoint);
+  marks.set(player.id, { key, waypoint });
+}
+world.afterEvents.playerLeave.subscribe(({ playerId }) => {
+  marks.delete(playerId);
+  reading.delete(playerId);
+});
+
+every(10, () => {
+  for (const player of everyone()) {
+    const own = held(player);
+    if (!own) {
+      if (marks.has(player.id)) mark(player);
+      continue;
+    }
+    const found = goal(own.stack);
+    if (!found) {
+      if ((own.stack.getDynamicProperty("kaw:map_blurred") ?? 0) < world.getAbsoluteTime()) decipher(player, own).catch(error => report("Karte", error));
+      if (reading.has(player.id)) actionbar(player, "§7", t("kaw.map.reading"));
+      continue;
+    }
+    mark(player, found);
+    actionbar(player, ...pointer(player, own.stack, found));
+  }
+}, "Karten");
+
+// ------------------------------------------------------------------------------------------------ Aufgeschlagen
+const WINDS = ["n", "ne", "e", "se", "s", "sw", "w", "nw"];
+/** „Im Nordosten, etwa 850 Blöcke von hier“ */
+function where(player, found) {
+  if (found.d !== player.dimension.id) return t("kaw.map.world", worldName(found.d));
+  const far = flat(player.location, found);
+  if (far < HERE) return t("kaw.map.here.long");
+  const wind = WINDS[Math.round(((yawTo(player.location, found) + 180 + 360) % 360) / 45) % 8];
+  return t("kaw.map.where", t(`direction.kingdomsatwar.${wind}`), roundish(far));
+}
+const worldName = id => t(`kaw.story.world.${id.split(":")[1]}`);
+
+export async function open(player, stack = held(player)?.stack) {
+  const found = stack && goal(stack);
+  if (!found) return void actionbar(player, "§7", t("kaw.map.reading"));
+  sound(player.dimension, "minecraft:item.book.page_turn", player.location, { volume: 0.8 });
+  const kind = BY_ITEM.get(stack.typeId), id = stack.typeId.slice(MOD.length);
+  emit("map_read", { player, kind, place: found.id });
+  return list(player, {
+    title: name(stack, found), body: lines(join("§7", t(`kaw.map.about.${kind}`)), "", join("§6", where(player, found)), "", join("§8", t("kaw.map.hint"))), picture: `textures/kaw/ui/${id}`,
+    entries: [{ text: t("kaw.map.close"), icon: `textures/kaw/ui/${id}`, run: () => undefined }],
+  });
+}
+world.afterEvents.itemUse.subscribe(guard("Karte", ({ source, itemStack }) => {
+  if (source.typeId === "minecraft:player" && isMap(itemStack.typeId)) soon(() => open(source, itemStack));
+}));
+
+export { WORLDS, worldOf };

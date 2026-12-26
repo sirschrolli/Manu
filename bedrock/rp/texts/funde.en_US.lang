@@ -1,0 +1,49 @@
+# Maps that lead to a place
+kaw.map.reading=You study the sheet …
+kaw.map.blurred=The drawing is too smudged to make out any place.
+kaw.map.blocks=about %s blocks
+kaw.map.here=it must be here
+kaw.map.here.long=You are there: this is the very spot on the map.
+kaw.map.elsewhere=This place lies in another world
+kaw.map.world=This place lies in another world: %s
+kaw.map.where=To the %s, about %s blocks from here
+kaw.map.hint=Hold the map in your hand: the arrow points the way, and a red dot on the bar below shows the direction.
+kaw.map.close=Roll it up
+kaw.map.about.dig_site=Drawn with a steady hand. The red X marks a dig in the remains of the old kingdoms.
+kaw.map.about.dungeon=Drawn in haste, soot on the edges. A dark archway – nobody has gone through this maw yet.
+kaw.map.about.village=Two roofs at the end of a road: people live there.
+kaw.map.about.mage_tower=A tower with a blue roof, beside it a scrawled warning: “He sees you coming.”
+kaw.map.about.nest=Wings above barren peaks. A dragon has its nest there.
+kaw.map.about.realm=Battlements and towers: the seat of a realm. Whoever knocks there should know what they want.
+kaw.map.about.seal_circle=A ring of stones, six colours around it. Here the seal was once closed.
+kaw.map.about.rumor=A traveller has sketched what they talked about at the bar.
+kaw.map.about.expedition=Aldric Whitethorn's handwriting: the way to the expedition's next camp.
+kaw.map.about.legend=The wanderer by the fire has drawn the place their tale speaks of.
+kaw.map.about.pirate_treasure=Salt stains, the ring of a mug – and a red X beneath a palm. Here lies the pirates' treasure.
+kaw.map.about.tide_shrine=A sea chart with soundings drawn by hand. On the coast stands a shrine the sea touches once a day.
+kaw.map.about.charcoal_camp=Sooty fingerprints along the edge. Smoke rises among the trees: a charcoal kiln is smoldering there.
+kaw.map.about.trial_arena=A ring of tiers, deep below ground. Beside it: “Those who prevail are rewarded.”
+kaw.map.about.serpent_temple=A serpent winds around a temple in the jungle. Small arrows are drawn in by the steps.
+kaw.map.about.robber_castle=Red banners above a castle in the woods. Someone noted where the loot lies – and crossed it out again.
+kaw.map.about.aqueduct=Arches that once carried water. The tunnel of the ancients leads far below ground.
+kaw.map.about.silent_cathedral=Two towers and a dark window, drawn with a very quiet quill. The margin says only: “Not a sound.”
+kaw.map.about.caravanserai=Walls, a gate, behind it shade and water: here the caravans rested on their way through the heat.
+kaw.map.about.clam_field=Giant clams on the bottom of the sea. Some stand open, and in a few of them something gleams.
+kaw.map.about.treasure=A red X on the coast, half blurred by salt water. The sea has never reclaimed what lies in that shrine.
+# Trading for coins (core/trade.js)
+kaw.trade.purse=Your purse:
+kaw.trade.sell=Sell:
+kaw.trade.have=you have %s
+kaw.trade.times=How often?
+kaw.trade.buy.do=Buy
+kaw.trade.sell.do=Sell
+kaw.trade.bye=Farewell
+# Digs
+kaw.dig.greeting=“Mind your boots! Beneath you lies the history of the old kings. Have you found something?”
+kaw.dig.no_other=He knows of no other dig.
+kaw.dig.tablets.count=You have read %s of 6 tablets.
+kaw.dig.tablets.all=You now know the whole story of the old kingdoms.
+kaw.dig.tablets.away=Put it away
+kaw.dig.tablets.blank=The writing has weathered away.
+# Totems und Äpfel der Macht
+kaw.relic.saved=Death has to wait

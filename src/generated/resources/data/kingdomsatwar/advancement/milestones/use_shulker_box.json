@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:milestones/workshops",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.milestones.use_shulker_box.description"
+    },
+    "icon": {
+      "id": "minecraft:shulker_box"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.milestones.use_shulker_box.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

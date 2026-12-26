@@ -1,0 +1,105 @@
+{
+  "parent": "kingdomsatwar:hunt/root",
+  "criteria": {
+    "kill_anglerfish": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_breeze": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_cave_spider": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_creeper": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_giant_crab": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_guardian": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_mire_shambler": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_mire_snapper": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_shark": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_silverfish": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_slime": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_spider": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_sulfur_cube": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_witch": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hunt.vermin.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:spider_eye"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hunt.vermin.title"
+    }
+  },
+  "requirements": [
+    [
+      "kill_creeper"
+    ],
+    [
+      "kill_spider"
+    ],
+    [
+      "kill_cave_spider"
+    ],
+    [
+      "kill_silverfish"
+    ],
+    [
+      "kill_slime"
+    ],
+    [
+      "kill_sulfur_cube"
+    ],
+    [
+      "kill_witch"
+    ],
+    [
+      "kill_guardian"
+    ],
+    [
+      "kill_breeze"
+    ],
+    [
+      "kill_mire_shambler"
+    ],
+    [
+      "kill_mire_snapper"
+    ],
+    [
+      "kill_shark"
+    ],
+    [
+      "kill_anglerfish"
+    ],
+    [
+      "kill_giant_crab"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

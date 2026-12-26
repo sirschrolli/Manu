@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:bestiary/great",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.faced.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.end"
+        }
+      ]
+    },
+    "icon": {
+      "id": "minecraft:dragon_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.faced.title",
+      "with": [
+        {
+          "translate": "entity.minecraft.ender_dragon"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

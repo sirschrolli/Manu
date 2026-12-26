@@ -1,0 +1,62 @@
+// Was das Spiel im Trefferfenster eines anderen verschluckt, holen wir nach: den Hieb und den Pfeil des zweiten Spielers, der dasselbe Wesen trifft. Warum
+// das nötig ist und wie es hindurchgeht, steht in core/combat.js (`WINDOW`, `shut`, `pierce`); Schaden aus Scripts (Zauber, Fähigkeiten) geht dort von
+// selbst hindurch. Sonst schlügen Freunde, die gemeinsam gegen einen Boss stehen, einander die Hiebe fort.
+import { system, world } from "@minecraft/server";
+import { DAMAGE } from "../data/shots.js";
+import { ask } from "./bus.js";
+import { alive, learn, pierce, shut } from "./combat.js";
+import { guard } from "./time.js";
+
+const isPlayer = entity => entity?.isValid && entity.typeId === "minecraft:player";
+const held = player => player.getComponent("minecraft:equippable")?.getEquipment("Mainhand");
+const stage = (player, id) => (player.getEffect(id)?.amplifier ?? -1) + 1;
+/** Wer im Fallen zuschlägt, trifft anderthalbfach – wie im Spiel. */
+const falls = player => !player.isOnGround && !player.isInWater && !player.isFlying && !player.isGliding && player.getVelocity().y < -0.05;
+
+/** Bann, Nemesis der Gliederfüßer und Harpune: Das Spiel gibt je Stufe 2,5 dazu, abgerundet – den Rest rechnet craft/gear.js. */
+const SLAYERS = [["smite", "undead"], ["bane_of_arthropods", "arthropod"], ["impaling", "aquatic"]];
+/** Was ein Hieb dieses Spielers jetzt ausrichtete, vor der Rüstung des Ziels und ehe jemand etwas dazutut – so, wie das Spiel ihn rechnet (gemessen). */
+export function rawBlow(player, target) {
+  const strong = 1.3 ** stage(player, "strength"), weak = 0.8 ** stage(player, "weakness"), stack = held(player), magic = stack?.getComponent("minecraft:enchantable");
+  const level = id => magic?.getEnchantment(id)?.level ?? 0;
+  let damage = ask("weapon_damage", { player, stack }, 1);
+  if (magic?.getEnchantments().length) {
+    damage -= (1.25 * level("sharpness")) % 1;                          // auch Schärfe zählt nur in ganzen Punkten
+    for (const [id, family] of SLAYERS) if (level(id) && target.matches({ families: [family] })) damage += Math.floor(2.5 * level(id));
+  }
+  damage = (damage * strong + (strong - 1) / 0.3) * weak + (weak - 1) / 0.4;
+  return Math.max(0, damage) * (falls(player) ? 1.5 : 1);
+}
+world.afterEvents.entityHitEntity.subscribe(guard("Hieb im Fenster eines anderen", ({ damagingEntity: player, hitEntity: target }) => {
+  if (!isPlayer(player) || !alive(target) || isPlayer(target)) return;
+  if (shut(target, player)) pierce(target, rawBlow(player, target), player);
+  else if (!falls(player)) learn(target, player, rawBlow(player, target));
+}));
+
+const ARROW = "minecraft:arrow", TRIDENT = "minecraft:thrown_trident";
+/** Pfeil -> { speed, tick } beim Abschuss: Vom Tempo hängt ab, was er ausrichtet; je Tick verliert er ein Hundertstel. */
+const flights = new Map();
+world.afterEvents.entitySpawn.subscribe(guard("Pfeil", ({ entity }) => {
+  if (!entity.isValid || entity.typeId !== ARROW) return;
+  const { x, y, z } = entity.getVelocity();
+  flights.set(entity.id, { speed: Math.hypot(x, y, z), tick: system.currentTick });
+}));
+world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => flights.delete(removedEntityId));
+/** Wie schnell dieser Pfeil jetzt noch fliegt (`now`, Blöcke je Tick) und ob er vom voll gespannten Bogen kam (`full`: Dann trifft er zufällig bis zur Hälfte härter). */
+export function flight(id) {
+  const { speed, tick } = flights.get(id) ?? { speed: 2.5, tick: system.currentTick };
+  return { now: speed * 0.99 ** (system.currentTick - tick), full: speed > 2.8 };
+}
+/** Was ein Geschoss ausrichtet: ein Pfeil je nach Tempo und Bogen, voll gespannt zufällig bis zur Hälfte mehr; die eigenen wie in Java. */
+function rawShot(player, { id, typeId }) {
+  if (typeId !== ARROW) return typeId === TRIDENT ? 8 : DAMAGE[typeId];
+  const { now, full } = flight(id), power = held(player)?.getComponent("minecraft:enchantable")?.getEnchantment("power")?.level ?? 0;
+  const whole = Math.ceil(now * (2 + (power ? 0.5 * power + 0.5 : 0)));
+  return full ? whole + Math.floor(Math.random() * (whole / 2 + 2)) : whole;
+}
+world.afterEvents.projectileHitEntity.subscribe(guard("Schuss im Fenster eines anderen", event => {
+  const { projectile, source: player } = event, target = event.getEntityHit()?.entity;
+  if (!isPlayer(player) || !alive(target) || !projectile?.isValid || !shut(target, player)) return;
+  const raw = rawShot(player, projectile);
+  if (raw) pierce(target, raw, player, "projectile", projectile);
+}));

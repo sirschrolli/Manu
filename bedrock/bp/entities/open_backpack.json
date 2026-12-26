@@ -1,0 +1,18 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:entity": {
+    "description": {"identifier": "kingdomsatwar:open_backpack", "is_spawnable": false, "is_summonable": true},
+    "components": {
+      "minecraft:type_family": {"family": ["kaw", "backpack", "inanimate"]},
+      "minecraft:collision_box": {"width": 0.9, "height": 1.9},
+      "minecraft:health": {"value": 20, "max": 20},
+      "minecraft:fire_immune": {},
+      "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]},
+      "minecraft:knockback_resistance": {"value": 1},
+      "minecraft:physics": {"has_gravity": false, "has_collision": false},
+      "minecraft:persistent": {},
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:inventory": {"container_type": "container", "inventory_size": 27, "can_be_siphoned_from": false, "private": false}
+    }
+  }
+}

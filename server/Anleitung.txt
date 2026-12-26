@@ -1,0 +1,129 @@
+﻿KINGDOMS AT WAR – DRAGON WARFARE: DEIN EIGENER SERVER
+=====================================================
+Für die Mod 1.0 Beta 17.3, Minecraft 26.3, NeoForge 26.3.0.98
+
+
+WAS DU BRAUCHST
+---------------
+- Java 25. Hast du Minecraft 26.3 auf diesem PC schon einmal
+  gestartet, ist es meist schon da, und start.bat findet es selbst.
+  Sonst gibt es Java 25 kostenlos auf https://adoptium.net
+  (Temurin 25).
+- 4 GB freien Arbeitsspeicher. Spielst du auf demselben PC mit,
+  sollte er insgesamt 16 GB haben.
+- Internet beim ersten Start: Der Server holt sich NeoForge und
+  Minecraft von den offiziellen Seiten.
+
+
+STARTEN IN DREI SCHRITTEN
+-------------------------
+1. Entpacke das ganze ZIP, zum Beispiel auf den Desktop
+   (Rechtsklick auf das ZIP, dann "Alle extrahieren").
+2. Klicke start.bat doppelt an. Meldet sich Windows mit "Der
+   Computer wurde durch Windows geschützt": "Weitere Informationen",
+   dann "Trotzdem ausführen".
+   Mac und Linux: Terminal in diesem Ordner öffnen, sh start.sh
+3. Beantworte die Frage nach der Minecraft-Vereinbarung (EULA) mit
+   ja. Fragt die Windows-Firewall nach Java, erlaube den Zugriff,
+   sonst kommen deine Freunde nicht herein.
+
+Beim ersten Mal dauert das ein paar Minuten. Steht im Fenster
+"Done", ist der Server bereit. Lass das Fenster offen.
+Nimm immer start.bat; run.bat und run.sh legt NeoForge an, die
+brauchst du nicht.
+
+
+FREUNDE EINLADEN
+----------------
+Jeder Mitspieler braucht:
+- NeoForge 26.3.0.98
+- genau dieselbe Datei kingdomsatwar-....jar in seinem Mod-Ordner,
+  die auch hier im Ordner mods liegt
+
+Dann im Spiel: Mehrspieler, Server hinzufügen, Adresse eintragen:
+- Du selbst am Server-PC:  localhost
+- Im selben Heimnetz:      die IPv4-Adresse des Server-PCs
+                           (Eingabeaufforderung öffnen, ipconfig
+                           tippen, zum Beispiel 192.168.178.20)
+- Über das Internet:       deine öffentliche Adresse. Dafür muss im
+                           Router der Port 25565 (TCP) für den
+                           Server-PC freigegeben sein. Manche
+                           Anschlüsse (DS-Lite) können das nicht;
+                           dann hilft ein gemieteter Server.
+
+Nur bestimmte Leute hereinlassen: Tippe in das Server-Fenster
+  whitelist add NAME      (für jeden, auch für dich)
+  whitelist on
+
+
+BEIM ERSTEN MAL
+---------------
+In einer neuen Welt landen alle gleich im Warteraum am Feuer. Dort
+seht ihr, wer da und wer bereit ist. Gastgeber ist, wer zuerst da
+war, oder wer op ist (siehe unten). Er drückt "Gemeinsam starten",
+und es geht für alle zugleich los. Wer erst später dazukommt,
+spielt einfach mit.
+
+
+BEFEHLE IM SERVER-FENSTER
+-------------------------
+  op NAME       gibt einem Spieler alle Rechte (auch dir selbst)
+  deop NAME     nimmt sie ihm wieder
+  stop          speichert und beendet den Server
+Beende den Server immer mit stop, nicht über das X am Fenster.
+
+
+SICHERN UND AKTUALISIEREN
+-------------------------
+Sicherung: Server mit stop beenden, dann den Ordner world kopieren.
+
+Neue Fassung der Mod: Server beenden, Ordner world sichern, im
+Ordner mods die alte JAR löschen und die neue hineinlegen. Alle
+Mitspieler tauschen ihre JAR genauso aus.
+
+
+EINSTELLUNGEN
+-------------
+Ändere sie nur, wenn der Server aus ist.
+
+server.properties: Name (motd), Zahl der Spieler (max-players),
+Schwierigkeit (difficulty). Lass allow-flight=true und
+max-tick-time=-1 so stehen: Sonst wirft der Server Reiter von
+Drachen und Greifen hinaus oder bricht ab, während er eine große
+Burg baut.
+
+user_jvm_args.txt: Arbeitsspeicher, wenn es ruckelt.
+
+config\kingdomsatwar-synced.toml: die Mod selbst. Die Datei
+entsteht beim ersten Start.
+  structureGap = 5                 Abstand der Bauwerke in Chunks,
+                                   0 bis 16, gilt nur für Gegenden,
+                                   in denen noch niemand war
+  askFirstPlayer = true            false: kein Warteraum, jeder legt
+                                   gleich los
+  vampireModeForNewWorlds = false  true: Vampir-Modus, gilt nur für
+                                   neue Welten
+
+Vampir-Modus einschalten: Server einmal starten und mit stop
+beenden, den Wert auf true setzen, den Ordner world löschen
+(die Welt beginnt neu!) und den Server wieder starten.
+
+
+GEMIETETER SERVER
+-----------------
+Der Anbieter muss NeoForge 26.3.0.98 mit Java 25 und eigene Mods
+erlauben. Lade die JAR aus dem Ordner mods dort in den Ordner mods
+hoch und übernimm die Werte aus server.properties. start.bat und
+start.sh brauchst du dort nicht.
+Spielt der Anbieter selbst Mods ein (zum Beispiel Spark), nimm sie
+heraus: Mit fremden Mods startet der Server nicht.
+
+
+WENN ES HAKT
+------------
+- Der Server bricht beim Start ab: Im Ordner mods darf nur die
+  Datei kingdomsatwar-....jar liegen. Sie läuft nur mit
+  freigegebenen Mods.
+- Freunde kommen nicht herein: Haben alle dieselbe JAR und NeoForge
+  26.3.0.98? Ist Java in der Firewall erlaubt? Stimmt die Adresse?
+- Alles andere: Die Datei logs\latest.log sagt, was los war.

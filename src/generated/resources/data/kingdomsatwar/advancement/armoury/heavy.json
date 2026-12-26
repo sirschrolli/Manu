@@ -1,0 +1,75 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "item_abyssite_axe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_bog_club": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_draconium_axe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_draconium_warhammer": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_miner_hammer": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_mithril_axe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_nightsteel_axe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_steel_axe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_steel_double_axe": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.heavy.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:draconium_warhammer"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.heavy.title"
+    }
+  },
+  "requirements": [
+    [
+      "item_steel_axe"
+    ],
+    [
+      "item_steel_double_axe"
+    ],
+    [
+      "item_mithril_axe"
+    ],
+    [
+      "item_abyssite_axe"
+    ],
+    [
+      "item_draconium_axe"
+    ],
+    [
+      "item_nightsteel_axe"
+    ],
+    [
+      "item_draconium_warhammer"
+    ],
+    [
+      "item_bog_club"
+    ],
+    [
+      "item_miner_hammer"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

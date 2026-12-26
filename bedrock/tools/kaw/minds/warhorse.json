@@ -1,0 +1,21 @@
+{
+  "remove": ["minecraft:offspring"],
+  "components": {
+    "minecraft:horse.jump_strength": {"value": 0.75},
+    "minecraft:variable_max_auto_step": {"base_value": 1.0625, "controlled_value": 1.0625, "jump_prevented_value": 1.0625},
+    "minecraft:healable": {
+      "items": [
+        {"item": "minecraft:wheat", "heal_amount": 2},
+        {"item": "minecraft:sugar", "heal_amount": 1},
+        {"item": "minecraft:hay_block", "heal_amount": 20},
+        {"item": "minecraft:apple", "heal_amount": 3},
+        {"item": "minecraft:carrot", "heal_amount": 3},
+        {"item": "minecraft:golden_carrot", "heal_amount": 4},
+        {"item": "minecraft:golden_apple", "heal_amount": 10},
+        {"item": "minecraft:enchanted_golden_apple", "heal_amount": 10}
+      ]
+    },
+    "minecraft:behavior.player_ride_tamed": {"priority": 0}
+  },
+  "component_groups": {"kaw:adult": {"minecraft:breedable": null}, "kaw:saddle": {"minecraft:is_tamed": {}}, "kaw:free": {"minecraft:input_ground_controlled": {}, "minecraft:can_power_jump": {}}}
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:armoury/amulets",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.jewel.crafted"
+    },
+    "icon": {
+      "id": "kingdomsatwar:hourglass_amulet"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.jewel.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.hourglass_amulet"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

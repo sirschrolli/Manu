@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/root",
+  "criteria": {
+    "befriended": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.centaur_friend.description"
+    },
+    "icon": {
+      "id": "minecraft:golden_carrot"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.centaur_friend.title"
+    }
+  },
+  "requirements": [
+    [
+      "befriended"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

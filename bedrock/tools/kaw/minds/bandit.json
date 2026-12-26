@@ -1,0 +1,13 @@
+{
+  "component_groups": {
+    "kaw:yields": {
+      "minecraft:behavior.melee_box_attack": {
+        "priority": 3,
+        "speed_multiplier": 0,
+        "track_target": false,
+        "cooldown_time": 100,
+        "horizontal_reach": 0
+      }
+    }
+  }
+}

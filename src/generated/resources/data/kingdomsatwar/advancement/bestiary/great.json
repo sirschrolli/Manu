@@ -1,0 +1,195 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "seen_anni_troll": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_asteria": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_cyclops": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_elder_guardian": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_ender_dragon": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_glutschmied": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_hour_warden": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_ignara": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_kraken": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_minotaur": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_miss_mystik": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_moth_queen": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_necromancer": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_phasmor": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_quetzara": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_reef_colossus": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_robber_knight": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_schrolli": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_sea_witch": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_shattered_king": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_sordin": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_soul_shepherd": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_star_weaver": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_stone_keeper": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_ventor": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_warden": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_wild_huntsman": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_wither": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_world_eater": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.great.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:netherite_sword"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.great.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen_robber_knight"
+    ],
+    [
+      "seen_quetzara"
+    ],
+    [
+      "seen_minotaur"
+    ],
+    [
+      "seen_cyclops"
+    ],
+    [
+      "seen_necromancer"
+    ],
+    [
+      "seen_wild_huntsman"
+    ],
+    [
+      "seen_ventor"
+    ],
+    [
+      "seen_sordin"
+    ],
+    [
+      "seen_warden"
+    ],
+    [
+      "seen_elder_guardian"
+    ],
+    [
+      "seen_reef_colossus"
+    ],
+    [
+      "seen_anni_troll"
+    ],
+    [
+      "seen_glutschmied"
+    ],
+    [
+      "seen_ignara"
+    ],
+    [
+      "seen_wither"
+    ],
+    [
+      "seen_ender_dragon"
+    ],
+    [
+      "seen_asteria"
+    ],
+    [
+      "seen_phasmor"
+    ],
+    [
+      "seen_moth_queen"
+    ],
+    [
+      "seen_miss_mystik"
+    ],
+    [
+      "seen_stone_keeper"
+    ],
+    [
+      "seen_soul_shepherd"
+    ],
+    [
+      "seen_kraken"
+    ],
+    [
+      "seen_sea_witch"
+    ],
+    [
+      "seen_star_weaver"
+    ],
+    [
+      "seen_shattered_king"
+    ],
+    [
+      "seen_hour_warden"
+    ],
+    [
+      "seen_world_eater"
+    ],
+    [
+      "seen_schrolli"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

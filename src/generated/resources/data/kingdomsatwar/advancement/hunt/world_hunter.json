@@ -1,0 +1,201 @@
+{
+  "parent": "kingdomsatwar:hunt/root",
+  "criteria": {
+    "hunter1_blaze": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_enderman": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_ghast": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_hoglin": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_magma_cube": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_piglin": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_shade_stalker": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_shulker": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_void_maw": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_wither_skeleton": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_blaze": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_enderman": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_ghast": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_hoglin": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_magma_cube": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_piglin": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_shade_stalker": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_shulker": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_void_maw": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_wither_skeleton": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_blaze": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_enderman": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_ghast": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_hoglin": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_magma_cube": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_piglin": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_shade_stalker": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_shulker": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_void_maw": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_wither_skeleton": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hunt.world_hunter.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hunt.world_hunter.title"
+    }
+  },
+  "requirements": [
+    [
+      "hunter1_piglin"
+    ],
+    [
+      "hunter2_piglin"
+    ],
+    [
+      "hunter3_piglin"
+    ],
+    [
+      "hunter1_hoglin"
+    ],
+    [
+      "hunter2_hoglin"
+    ],
+    [
+      "hunter3_hoglin"
+    ],
+    [
+      "hunter1_blaze"
+    ],
+    [
+      "hunter2_blaze"
+    ],
+    [
+      "hunter3_blaze"
+    ],
+    [
+      "hunter1_ghast"
+    ],
+    [
+      "hunter2_ghast"
+    ],
+    [
+      "hunter3_ghast"
+    ],
+    [
+      "hunter1_magma_cube"
+    ],
+    [
+      "hunter2_magma_cube"
+    ],
+    [
+      "hunter3_magma_cube"
+    ],
+    [
+      "hunter1_wither_skeleton"
+    ],
+    [
+      "hunter2_wither_skeleton"
+    ],
+    [
+      "hunter3_wither_skeleton"
+    ],
+    [
+      "hunter1_enderman"
+    ],
+    [
+      "hunter2_enderman"
+    ],
+    [
+      "hunter3_enderman"
+    ],
+    [
+      "hunter1_shulker"
+    ],
+    [
+      "hunter2_shulker"
+    ],
+    [
+      "hunter3_shulker"
+    ],
+    [
+      "hunter1_shade_stalker"
+    ],
+    [
+      "hunter2_shade_stalker"
+    ],
+    [
+      "hunter3_shade_stalker"
+    ],
+    [
+      "hunter1_void_maw"
+    ],
+    [
+      "hunter2_void_maw"
+    ],
+    [
+      "hunter3_void_maw"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

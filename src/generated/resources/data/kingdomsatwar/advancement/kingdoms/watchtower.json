@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/border_stone",
+  "criteria": {
+    "spotted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.watchtower.description"
+    },
+    "icon": {
+      "id": "minecraft:bell"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.watchtower.title"
+    }
+  },
+  "requirements": [
+    [
+      "spotted"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

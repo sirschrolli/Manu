@@ -1,0 +1,267 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "diamonds_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "diamonds_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_abyssite_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_aetherit_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_ancient_debris": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_aquamarine_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_carbon_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_chaos_iron_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_chronit_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_coal_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_copper_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_diamond_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_draconium_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_dusk_quartz_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_echo_crystal_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_emerald_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_fire_opal_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_gemstone_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_gold_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_iron_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_konterit_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_lapis_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_mithril_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_moonsilver_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_moonstone_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_nether_gold_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_nether_quartz_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_nightsteel_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_phasit_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_redstone_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_rock_salt_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_rose_quartz_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_sea_silver_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_sky_iron_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_soul_crystal_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "mine_wyvernit_ore": {
+      "trigger": "minecraft:impossible"
+    },
+    "stone_1000": {
+      "trigger": "minecraft:impossible"
+    },
+    "stone_10000": {
+      "trigger": "minecraft:impossible"
+    },
+    "stone_50000": {
+      "trigger": "minecraft:impossible"
+    },
+    "wood_500": {
+      "trigger": "minecraft:impossible"
+    },
+    "wood_5000": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.ores.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:iron_pickaxe"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.ores.title"
+    }
+  },
+  "requirements": [
+    [
+      "mine_coal_ore"
+    ],
+    [
+      "mine_copper_ore"
+    ],
+    [
+      "mine_iron_ore"
+    ],
+    [
+      "mine_gold_ore"
+    ],
+    [
+      "mine_lapis_ore"
+    ],
+    [
+      "mine_redstone_ore"
+    ],
+    [
+      "mine_emerald_ore"
+    ],
+    [
+      "mine_diamond_ore"
+    ],
+    [
+      "mine_carbon_ore"
+    ],
+    [
+      "mine_rock_salt_ore"
+    ],
+    [
+      "mine_mithril_ore"
+    ],
+    [
+      "mine_gemstone_ore"
+    ],
+    [
+      "mine_aetherit_ore"
+    ],
+    [
+      "mine_konterit_ore"
+    ],
+    [
+      "mine_wyvernit_ore"
+    ],
+    [
+      "mine_draconium_ore"
+    ],
+    [
+      "mine_echo_crystal_ore"
+    ],
+    [
+      "mine_nether_quartz_ore"
+    ],
+    [
+      "mine_nether_gold_ore"
+    ],
+    [
+      "mine_ancient_debris"
+    ],
+    [
+      "mine_fire_opal_ore"
+    ],
+    [
+      "mine_phasit_ore"
+    ],
+    [
+      "mine_abyssite_ore"
+    ],
+    [
+      "mine_nightsteel_ore"
+    ],
+    [
+      "mine_moonsilver_ore"
+    ],
+    [
+      "mine_soul_crystal_ore"
+    ],
+    [
+      "mine_dusk_quartz_ore"
+    ],
+    [
+      "mine_moonstone_ore"
+    ],
+    [
+      "mine_rose_quartz_ore"
+    ],
+    [
+      "mine_aquamarine_ore"
+    ],
+    [
+      "mine_sea_silver_ore"
+    ],
+    [
+      "mine_sky_iron_ore"
+    ],
+    [
+      "mine_chronit_ore"
+    ],
+    [
+      "mine_chaos_iron_ore"
+    ],
+    [
+      "stone_1000"
+    ],
+    [
+      "stone_10000"
+    ],
+    [
+      "stone_50000"
+    ],
+    [
+      "diamonds_10"
+    ],
+    [
+      "diamonds_100"
+    ],
+    [
+      "wood_500"
+    ],
+    [
+      "wood_5000"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

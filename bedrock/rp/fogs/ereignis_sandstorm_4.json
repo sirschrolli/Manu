@@ -1,0 +1,22 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "kingdomsatwar:event_sandstorm_4"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 1.8,
+        "fog_end": 15,
+        "fog_color": "#E0B578",
+        "render_distance_type": "fixed"
+      },
+      "weather": {
+        "fog_start": 1.8,
+        "fog_end": 15,
+        "fog_color": "#E0B578",
+        "render_distance_type": "fixed"
+      }
+    }
+  }
+}

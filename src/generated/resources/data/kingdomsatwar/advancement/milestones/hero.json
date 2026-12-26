@@ -1,0 +1,105 @@
+{
+  "parent": "kingdomsatwar:milestones/root",
+  "criteria": {
+    "hearts_20": {
+      "trigger": "minecraft:impossible"
+    },
+    "hearts_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "hearts_50": {
+      "trigger": "minecraft:impossible"
+    },
+    "level_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "level_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "level_200": {
+      "trigger": "minecraft:impossible"
+    },
+    "level_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "level_350": {
+      "trigger": "minecraft:impossible"
+    },
+    "level_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "level_50": {
+      "trigger": "minecraft:impossible"
+    },
+    "level_500": {
+      "trigger": "minecraft:impossible"
+    },
+    "mana_20": {
+      "trigger": "minecraft:impossible"
+    },
+    "mana_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "mana_50": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.milestones.hero.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:experience_bottle"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.milestones.hero.title"
+    }
+  },
+  "requirements": [
+    [
+      "level_5"
+    ],
+    [
+      "level_10"
+    ],
+    [
+      "level_25"
+    ],
+    [
+      "level_50"
+    ],
+    [
+      "level_100"
+    ],
+    [
+      "level_200"
+    ],
+    [
+      "level_350"
+    ],
+    [
+      "level_500"
+    ],
+    [
+      "hearts_5"
+    ],
+    [
+      "hearts_20"
+    ],
+    [
+      "hearts_50"
+    ],
+    [
+      "mana_5"
+    ],
+    [
+      "mana_20"
+    ],
+    [
+      "mana_50"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,147 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "item_bannhammer": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_creator_scepter": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_flame_whip": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_gladiator_net": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_glut_spear": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_keeper_maul": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_labrys": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_master_die": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_minute_hand": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_morning_star": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_mystic_deck": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_phase_blade": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_sea_witch_staff": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_serpent_fang": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_shepherd_crook": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_star_bow": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_star_lance": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_storm_trident": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_tide_spear": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_tuning_fork": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_world_spear": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.legendary.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:star_lance"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.legendary.title"
+    }
+  },
+  "requirements": [
+    [
+      "item_tide_spear"
+    ],
+    [
+      "item_glut_spear"
+    ],
+    [
+      "item_flame_whip"
+    ],
+    [
+      "item_star_lance"
+    ],
+    [
+      "item_phase_blade"
+    ],
+    [
+      "item_star_bow"
+    ],
+    [
+      "item_minute_hand"
+    ],
+    [
+      "item_world_spear"
+    ],
+    [
+      "item_keeper_maul"
+    ],
+    [
+      "item_mystic_deck"
+    ],
+    [
+      "item_shepherd_crook"
+    ],
+    [
+      "item_sea_witch_staff"
+    ],
+    [
+      "item_storm_trident"
+    ],
+    [
+      "item_gladiator_net"
+    ],
+    [
+      "item_morning_star"
+    ],
+    [
+      "item_labrys"
+    ],
+    [
+      "item_serpent_fang"
+    ],
+    [
+      "item_tuning_fork"
+    ],
+    [
+      "item_bannhammer"
+    ],
+    [
+      "item_master_die"
+    ],
+    [
+      "item_creator_scepter"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

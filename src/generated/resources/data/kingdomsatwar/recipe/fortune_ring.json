@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "minecraft:gold_ingot",
+    "G": "minecraft:emerald"
+  },
+  "pattern": [
+    " G ",
+    "B B",
+    " B "
+  ],
+  "result": {
+    "id": "kingdomsatwar:fortune_ring"
+  }
+}

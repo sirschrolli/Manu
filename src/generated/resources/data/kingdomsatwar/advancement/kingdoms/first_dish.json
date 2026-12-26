@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/root",
+  "criteria": {
+    "cooked": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.first_dish.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:farmhouse_bread"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.first_dish.title"
+    }
+  },
+  "requirements": [
+    [
+      "cooked"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

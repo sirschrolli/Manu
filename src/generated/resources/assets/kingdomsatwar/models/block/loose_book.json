@@ -1,0 +1,108 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#end"
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#side"
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#side"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#side"
+        },
+        "up": {
+          "cullface": "up",
+          "texture": "#end"
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#side"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#book",
+          "uv": [
+            10.0,
+            0.0,
+            12.0,
+            2.5
+          ]
+        },
+        "east": {
+          "texture": "#book",
+          "uv": [
+            4.0,
+            1.0,
+            6.5,
+            6.5
+          ]
+        },
+        "north": {
+          "texture": "#book",
+          "uv": [
+            0.0,
+            1.0,
+            2.0,
+            6.5
+          ]
+        },
+        "up": {
+          "texture": "#book",
+          "uv": [
+            10.0,
+            0.0,
+            12.0,
+            2.5
+          ]
+        },
+        "west": {
+          "texture": "#book",
+          "uv": [
+            4.0,
+            1.0,
+            6.5,
+            6.5
+          ]
+        }
+      },
+      "from": [
+        10,
+        9,
+        -1.5
+      ],
+      "to": [
+        12,
+        14.5,
+        1
+      ]
+    }
+  ],
+  "textures": {
+    "book": "kingdomsatwar:block/secret_book",
+    "end": "minecraft:block/oak_planks",
+    "particle": "minecraft:block/bookshelf",
+    "side": "minecraft:block/bookshelf"
+  }
+}

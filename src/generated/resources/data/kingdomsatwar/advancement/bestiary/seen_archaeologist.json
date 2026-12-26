@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:bestiary/folk",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.met.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.dig"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:archaeologist_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.met.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.archaeologist"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

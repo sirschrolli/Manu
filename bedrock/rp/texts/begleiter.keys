@@ -1,0 +1,17 @@
+# Drachen, Begleiter, Brieftauben: was unverändert aus der Java-Mod kommt
+message.kingdomsatwar.dragon_*
+message.kingdomsatwar.companion.tamed
+message.kingdomsatwar.carrier_pigeon.*
+dragon.kingdomsatwar.stage.*
+gui.kingdomsatwar.pigeon.*
+item.kingdomsatwar.dragon_compass.*
+lair.kingdomsatwar.*
+direction.kingdomsatwar.*
+message.kingdomsatwar.raven.shy
+message.kingdomsatwar.owl.shy
+message.kingdomsatwar.fox.*
+message.kingdomsatwar.griffin.shy
+message.kingdomsatwar.griffin.too_young
+message.kingdomsatwar.bloodhound.*
+message.kingdomsatwar.mimic.tamed
+message.kingdomsatwar.dungeon.mimic

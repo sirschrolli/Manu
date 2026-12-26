@@ -1,0 +1,140 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#top"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "north": {
+          "texture": "#front"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#side"
+        }
+      },
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        10,
+        15
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#top"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "north": {
+          "texture": "#front"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#side"
+        }
+      },
+      "from": [
+        1,
+        10,
+        1
+      ],
+      "to": [
+        15,
+        14,
+        15
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#lock"
+        },
+        "east": {
+          "texture": "#lock"
+        },
+        "north": {
+          "texture": "#lock"
+        },
+        "south": {
+          "texture": "#lock"
+        },
+        "up": {
+          "texture": "#lock"
+        },
+        "west": {
+          "texture": "#lock"
+        }
+      },
+      "from": [
+        6,
+        5,
+        0
+      ],
+      "to": [
+        10,
+        10,
+        1
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#lock"
+        },
+        "east": {
+          "texture": "#lock"
+        },
+        "north": {
+          "texture": "#lock"
+        },
+        "south": {
+          "texture": "#lock"
+        },
+        "up": {
+          "texture": "#lock"
+        },
+        "west": {
+          "texture": "#lock"
+        }
+      },
+      "from": [
+        7,
+        10,
+        0.25
+      ],
+      "to": [
+        9,
+        12,
+        0.75
+      ]
+    }
+  ],
+  "textures": {
+    "front": "kingdomsatwar:block/dungeon_locked_chest_front",
+    "lock": "kingdomsatwar:block/dungeon_locked_chest_lock",
+    "particle": "kingdomsatwar:block/dungeon_locked_chest_side",
+    "side": "kingdomsatwar:block/dungeon_locked_chest_side",
+    "top": "kingdomsatwar:block/dungeon_locked_chest_top"
+  }
+}

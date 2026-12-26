@@ -1,0 +1,232 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.kaw.shot.flat",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 3,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "kamera",
+          "pivot": [0, 3, 0],
+          "cubes": [
+            {
+              "origin": [-8, -5, 0],
+              "size": [16, 16, 0],
+              "uv": {
+                "north": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 16]
+                },
+                "south": {
+                  "uv": [16, 0],
+                  "uv_size": [-16, 16]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.kaw.shot.cube",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 3,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "wirbel",
+          "pivot": [0, 3, 0],
+          "cubes": [
+            {
+              "origin": [-3, 0, -3],
+              "size": [6, 6, 6],
+              "uv": {
+                "north": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 16]
+                },
+                "south": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 16]
+                },
+                "east": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 16]
+                },
+                "west": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 16]
+                },
+                "up": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 16]
+                },
+                "down": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 16]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.kaw.shot.skull",
+        "texture_width": 64,
+        "texture_height": 32,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 3,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "wirbel",
+          "pivot": [0, 4, 0],
+          "cubes": [
+            {
+              "origin": [-4, 0, -4],
+              "size": [8, 8, 8],
+              "uv": [0, 0]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.kaw.shot.spear",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 3,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "richtung",
+          "pivot": [0, 2, 0],
+          "cubes": [
+            {
+              "origin": [-0.5, 1.5, -10],
+              "size": [1, 1, 24],
+              "uv": {
+                "north": {
+                  "uv": [0, 0],
+                  "uv_size": [1, 1]
+                },
+                "south": {
+                  "uv": [0, 0],
+                  "uv_size": [1, 1]
+                },
+                "east": {
+                  "uv": [0, 1],
+                  "uv_size": [16, 1]
+                },
+                "west": {
+                  "uv": [0, 2],
+                  "uv_size": [16, 1]
+                },
+                "up": {
+                  "uv": [0, 3],
+                  "uv_size": [1, 4]
+                },
+                "down": {
+                  "uv": [1, 3],
+                  "uv_size": [1, 4]
+                }
+              }
+            },
+            {
+              "origin": [-1.5, 1.75, -15],
+              "size": [3, 0.5, 5],
+              "uv": {
+                "north": {
+                  "uv": [0, 9],
+                  "uv_size": [3, 5]
+                },
+                "south": {
+                  "uv": [0, 9],
+                  "uv_size": [3, 5]
+                },
+                "east": {
+                  "uv": [0, 9],
+                  "uv_size": [3, 5]
+                },
+                "west": {
+                  "uv": [0, 9],
+                  "uv_size": [3, 5]
+                },
+                "up": {
+                  "uv": [0, 9],
+                  "uv_size": [3, 5]
+                },
+                "down": {
+                  "uv": [0, 9],
+                  "uv_size": [3, 5]
+                }
+              }
+            },
+            {
+              "origin": [-0.25, 0.5, -15],
+              "size": [0.5, 3, 5],
+              "uv": {
+                "north": {
+                  "uv": [4, 9],
+                  "uv_size": [3, 5]
+                },
+                "south": {
+                  "uv": [4, 9],
+                  "uv_size": [3, 5]
+                },
+                "east": {
+                  "uv": [4, 9],
+                  "uv_size": [3, 5]
+                },
+                "west": {
+                  "uv": [4, 9],
+                  "uv_size": [3, 5]
+                },
+                "up": {
+                  "uv": [4, 9],
+                  "uv_size": [3, 5]
+                },
+                "down": {
+                  "uv": [4, 9],
+                  "uv_size": [3, 5]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.kaw.shot.none",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 3,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "leer",
+          "pivot": [0, 0, 0]
+        }
+      ]
+    }
+  ]
+}

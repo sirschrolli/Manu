@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_rose_quartz_ore": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:rose_quartz_ore"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "kingdomsatwar:rose_quartz_from_blasting_rose_quartz_ore"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_rose_quartz_ore"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomsatwar:rose_quartz_from_blasting_rose_quartz_ore"
+    ]
+  }
+}

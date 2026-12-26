@@ -1,0 +1,79 @@
+{
+  "remove": ["minecraft:behavior.panic", "minecraft:behavior.melee_box_attack", "minecraft:behavior.nearest_attackable_target", "minecraft:behavior.hurt_by_target"],
+  "components": {"minecraft:on_target_acquired": {"event": "kaw:foe_seen", "target": "self"}, "minecraft:on_target_escape": {"event": "kaw:foe_lost", "target": "self"}},
+  "component_groups": {
+    "kaw:baby": {"minecraft:behavior.panic": {"priority": 1, "speed_multiplier": 2}},
+    "kaw:adult": {
+      "minecraft:behavior.stomp_attack": {
+        "priority": 1,
+        "speed_multiplier": 1.25,
+        "track_target": true,
+        "require_complete_path": true,
+        "stomp_range_multiplier": 2,
+        "no_damage_range_multiplier": 2,
+        "cooldown_time": 1
+      },
+      "minecraft:behavior.hurt_by_target": {"priority": 1}
+    },
+    "kaw:calm": {
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 3,
+        "must_see": true,
+        "reselect_targets": true,
+        "within_radius": 16,
+        "entity_types": [{"filters": {"test": "is_family", "subject": "other", "value": "fox"}, "max_dist": 16}]
+      }
+    },
+    "kaw:guard": {
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 3,
+        "must_see": false,
+        "reselect_targets": true,
+        "within_radius": 16,
+        "entity_types": [
+          {
+            "filters": {"any_of": [{"all_of": [{"test": "is_family", "subject": "other", "value": "player"}, {"none_of": [{"test": "has_ability", "subject": "other", "value": "instabuild"}]}]}, {"test": "has_tag", "subject": "other", "value": "kaw_raider"}]},
+            "max_dist": 16
+          }
+        ]
+      }
+    }
+  },
+  "events": {
+    "kaw:breed_here": {
+      "sequence": [
+        {
+          "filters": {
+            "any_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_snow_foxes"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "frozen"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}, {"all_of": [{"test": "has_biome_tag", "subject": "self", "value": "cold"}, {"test": "has_biome_tag", "subject": "self", "value": "taiga"}]}]
+          },
+          "randomize": [{"weight": 1, "set_property": {"kingdomsatwar:look": 0}}]
+        },
+        {
+          "filters": {
+            "all_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "taiga"}, {"all_of": [{"test": "has_biome_tag", "subject": "self", "value": "birch"}, {"test": "has_biome_tag", "subject": "self", "value": "mutated"}]}, {"all_of": [{"test": "has_biome_tag", "subject": "self", "value": "extreme_hills"}, {"test": "has_biome_tag", "subject": "self", "value": "forest"}]}]}, {"none_of": [{"any_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_snow_foxes"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "frozen"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}, {"all_of": [{"test": "has_biome_tag", "subject": "self", "value": "cold"}, {"test": "has_biome_tag", "subject": "self", "value": "taiga"}]}]}]}]
+          },
+          "randomize": [{"weight": 75, "set_property": {"kingdomsatwar:look": 1}}, {"weight": 25, "set_property": {"kingdomsatwar:look": 2}}]
+        },
+        {
+          "filters": {
+            "none_of": [{"any_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_snow_foxes"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "frozen"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}, {"all_of": [{"test": "has_biome_tag", "subject": "self", "value": "cold"}, {"test": "has_biome_tag", "subject": "self", "value": "taiga"}]}]}, {"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "taiga"}, {"all_of": [{"test": "has_biome_tag", "subject": "self", "value": "birch"}, {"test": "has_biome_tag", "subject": "self", "value": "mutated"}]}, {"all_of": [{"test": "has_biome_tag", "subject": "self", "value": "extreme_hills"}, {"test": "has_biome_tag", "subject": "self", "value": "forest"}]}]}]
+          },
+          "randomize": [{"weight": 35, "set_property": {"kingdomsatwar:look": 1}}, {"weight": 65, "set_property": {"kingdomsatwar:look": 2}}]
+        }
+      ]
+    },
+    "minecraft:entity_spawned": {
+      "randomize": null,
+      "add": null,
+      "sequence": [
+        {"trigger": "kaw:breed_here"},
+        {"randomize": [{"weight": 90, "add": {"component_groups": ["kaw:adult", "kaw:calm"]}}, {"weight": 10, "add": {"component_groups": ["kaw:baby"]}}]}
+      ]
+    },
+    "minecraft:ageable_grow_up": {"remove": {"component_groups": ["kaw:baby"]}, "add": {"component_groups": ["kaw:adult", "kaw:calm"]}},
+    "kaw:be_guard": {"remove": {"component_groups": ["kaw:calm"]}, "add": {"component_groups": ["kaw:guard"]}},
+    "kaw:be_calm": {"remove": {"component_groups": ["kaw:guard"]}, "add": {"component_groups": ["kaw:calm"]}},
+    "kaw:foe_seen": {"queue_command": {"target": "target", "command": "tag @s add kaw_seen"}},
+    "kaw:foe_lost": {}
+  }
+}

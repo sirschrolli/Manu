@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:bestiary/dragons",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.awaits.description",
+      "with": [
+        {
+          "translate": "place.kingdomsatwar.sturmgipfel"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:lightning_dragon_scale"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.awaits.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.lightning_dragon_boss"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,192 @@
+// Handel gegen Münzen: ein Fenster für alle Händler (Java: economy/citizen/Trading). Preise, Rabatt, Grenze und Pause gelten überall gleich; was
+// jemand führt, steht in data/town_trades.js.
+//
+//   openTrade(player, trader, {
+//     kind: "archaeologist", variant: 0,         welche Zeile von TRADERS – oder `offers`: eine eigene Liste aus `offer(zeile)`
+//     title, about,                              Name des Händlers und eine Zeile darunter (Rohtexte)
+//     woman: false,                              wessen Stimme man hört; keine menschliche: voices: { open, yes, no } (Klänge)
+//     make: async ({ player, trader, offer }) => …      Waren, die erst beim Handel entstehen (`offer.special`: Karten, Rezepte, Söldner): der Stapel,
+//                                                `true` (schon erledigt) oder nichts – dann kostet es auch nichts
+//     alike: id => [id, …],                      Kennungen, die er für dieselbe Ware nimmt      free: true      alles umsonst
+//     extra: () => [{ text, icon, run }],        Zeilen ganz oben (danach geht das Fenster wieder auf, wenn `run` etwas zurückgibt)
+//     stock: (player, offer) => n, take: (player, offer, n) => …       wo die Ware nicht einfach im Inventar liegt (Fische im Beutel)
+//     voices: { ambient (auch: open), yes, no },  eigene Stimmen (Vampire, Meervolk); was fehlt, bleibt still
+//   })
+// `offers` darf auch eine Funktion sein (sie wird vor jedem Fenster gefragt); ein Angebot darf `name` und `icon` selbst nennen.
+//
+// Der Rabatt kommt vom Ansehen (`ask("reputation")`), vom Feilschen (`stat(player, "haggle")`) und von `answer("trade_discount", ({ player, trader }) =>
+// Prozent)`. Nach jedem Handel: `traded { player, trader, kind, offer, times }`, dazu Ansehen und die Strichliste „trade“.
+import { ItemStack, world } from "@minecraft/server";
+import { OFFERS, TRADERS } from "../data/town_trades.js";
+import { ask, emit } from "./bus.js";
+import { canAfford, charge, count, give, hand, pay, price, take, total } from "./coins.js";
+import { sound } from "./fx.js";
+import { iconOf, nameOf } from "./icons.js";
+import { form, list } from "./menu.js";
+import { stat } from "./stats.js";
+import { actionbar, join, lines, t, tell } from "./text.js";
+import { report } from "./time.js";
+import { dist } from "./vec.js";
+
+/** So oft handelt einer, ehe er eine Pause macht, und wie lange sie dauert (echte Zeit). */
+export const LIMIT = 16, PAUSE = 180 * 60000;
+/** Härte: Kaufen teurer, Verkaufen schlechter, Karten noch einmal doppelt. */
+const BUY = 1.5, SELL = 0.7, MAP = 2, REACH = 8, STATE = "kaw:trades";
+const RANKS = [[1000, 30], [650, 20], [350, 15], [150, 10], [50, 5]];
+
+/** Eine Zeile der Tabelle als Angebot: { give, pay, get, earn, special } – `give`/`get`: [Kennung, Anzahl, Besonderes]. */
+export const offer = ([given, coins, got, earned, special]) => ({ give: given ?? undefined, pay: coins, get: got ?? undefined, earn: earned, special });
+export const offersOf = (kind, variant = 0) => {
+  const rows = TRADERS[kind] ?? [];
+  return (rows[variant % rows.length] ?? []).map(i => offer(OFFERS[i]));
+};
+
+// ------------------------------------------------------------------------------------------------ Preise
+export function discount(player, trader) {
+  const points = ask("reputation", { player }, 0);
+  return (RANKS.find(([from]) => points >= from)?.[1] ?? 0) + Math.floor(stat(player, "haggle") * 100 + 1e-6) + ask("trade_discount", { player, trader }, 0);
+}
+export const buyPrice = (base, percent, map = false) => (base <= 0 ? 0 : Math.max(1, Math.round((base * BUY * (map ? MAP : 1) * (100 - percent)) / 100)));
+export const sellPrice = (base, percent) => (base <= 0 ? 0 : Math.max(1, Math.round((base * SELL * (100 + Math.floor(percent / 2))) / 100)));
+const priced = (found, percent, free) => ({ ...found, pay: free ? 0 : buyPrice(found.pay, percent, found.special?.endsWith("_map")), earn: sellPrice(found.earn, percent) });
+
+// ------------------------------------------------------------------------------------------------ Pause
+export function shop(trader) {
+  let state = { n: 0, until: 0 };
+  try {
+    state = JSON.parse(trader.getDynamicProperty(STATE) ?? "null") ?? state;
+  } catch { /* neu anfangen */ }
+  if (state.until && Date.now() >= state.until) state = { n: 0, until: 0 };
+  return { left: state.until ? 0 : LIMIT - state.n, wait: state.until ? state.until - Date.now() : 0, n: state.n };
+}
+function record(trader, times) {
+  const n = shop(trader).n + times;
+  trader.setDynamicProperty(STATE, JSON.stringify({ n, until: n >= LIMIT ? Date.now() + PAUSE : 0 }));
+  return n >= LIMIT;
+}
+const span = ms => {
+  const minutes = Math.max(1, Math.ceil(ms / 60000)), hours = Math.floor(minutes / 60);
+  return hours ? join(t("gui.kingdomsatwar.trade.hours", hours), " ", t("gui.kingdomsatwar.trade.minutes", minutes % 60)) : t("gui.kingdomsatwar.trade.minutes", minutes);
+};
+
+// ------------------------------------------------------------------------------------------------ Waren
+const CURSES = { binding_curse: "binding", vanishing_curse: "vanishing" };
+/** Der Stapel zu einem Eintrag der Tabelle; Besonderes, das nur ein Thema kennt, liefert `answer("trade_goods", ({ id, amount, more }) => Stapel)`. */
+export function goods([id, amount, more]) {
+  const own = more && ask("trade_goods", { id, amount, more });
+  if (own) return own;
+  if (more?.l) {
+    const table = world.getLootTableManager().getLootTable(`kingdomsatwar/trade/${more.l}`);
+    const stack = table && world.getLootTableManager().generateLootFromTable(table)?.[0];
+    if (!stack) return void report("Handel", `keine Beutetabelle ${more.l}`);
+    stack.amount = Math.min(amount, stack.maxAmount);
+    return stack;
+  }
+  const stack = new ItemStack(id, 1);
+  stack.amount = Math.min(amount, stack.maxAmount);
+  for (const [name, level] of Object.entries(more?.e ?? {})) {
+    try {
+      stack.getComponent("minecraft:enchantable")?.addEnchantment({ type: CURSES[name] ?? name, level });
+    } catch (error) {
+      report("Handel", `${id} ${name}: ${error}`);
+    }
+  }
+  if (more?.c !== undefined && stack.hasComponent("minecraft:dyeable")) {
+    stack.getComponent("minecraft:dyeable").color = { red: ((more.c >> 16) & 255) / 255, green: ((more.c >> 8) & 255) / 255, blue: (more.c & 255) / 255 };
+  }
+  return stack;
+}
+/** Besonderes benennt, wer es kennt: `answer("trade_label", ({ id, more }) => Text)` (Verzauberungen, Tränke, Rezepte). */
+export const label = ([id, , more]) => (more && ask("trade_label", { id, more })) ?? (more?.n ? t(more.n) : nameOf(more?.l && !id.startsWith("kingdomsatwar:") ? goods([id, 1, more])?.localizationKey ?? id : id));
+export const picture = ([id, , more]) => (id === "minecraft:filled_map" ? "textures/items/map_filled" : iconOf(more?.i ? `minecraft:${more.i}` : id));
+
+// ------------------------------------------------------------------------------------------------ Fenster
+const voice = (trader, { woman, voices }, word) => {
+  const id = voices ? voices[word] ?? (word === "ambient" ? voices.open : undefined) : `entity.human_${woman ? "female" : "male"}.${word}`;
+  if (id) sound(trader.dimension, id, trader.location, { volume: 0.6, pitch: 0.94 + Math.random() * 0.12 });
+};
+
+/** Öffnet das Handelsfenster; es kommt nach jedem Handel wieder, bis der Spieler es schließt. */
+export async function openTrade(player, trader, options) {
+  const { kind, variant = 0, title, about } = options;
+  voice(trader, options, "ambient");
+  for (;;) {
+    if (!player.isValid || !trader.isValid) return;
+    const offers = typeof options.offers === "function" ? options.offers() : options.offers ?? offersOf(kind, variant);
+    const { left, wait } = shop(trader), free = options.free ?? ask("trade_free", { player, trader }, false), percent = free ? 0 : discount(player, trader);
+    const head = [...(about ? [join("§7", about)] : [])];
+    if (wait) head.push(join("§c", t("gui.kingdomsatwar.trade.closed")), join("§7", t("gui.kingdomsatwar.trade.opens_in", span(wait))));
+    else {
+      head.push(join("§7", t("gui.kingdomsatwar.trade.left", left)));
+      if (free) head.push(join("§6", t("gui.kingdomsatwar.trade.free")));
+      else if (percent) head.push(join("§2", t("gui.kingdomsatwar.trade.discount", percent)));
+      head.push(join("§7", t("kaw.trade.purse"), " ", price(total(player))));
+    }
+    const rows = wait ? [] : offers.flatMap(found => row(player, trader, options, priced(found, percent, free), left));
+    const again = await list(player, { title, body: lines(...head), entries: [...(options.extra?.() ?? []), ...rows, { text: t("kaw.trade.bye"), run: () => false }] });
+    if (!again) return;
+  }
+}
+
+const alike = (options, id) => options.alike?.(id) ?? [id];
+const stock = (player, options, found) => options.stock?.(player, found) ?? alike(options, found.give[0]).reduce((sum, other) => sum + count(player, other), 0);
+
+function row(player, trader, options, found, left) {
+  const selling = !!found.give, thing = found.give ?? found.get, amount = thing[1];
+  // ein Knopf hat Platz für zwei Zeilen: Verzauberungen stehen darunter
+  const magic = !found.name && thing[2] && ask("trade_magic", { more: thing[2] });
+  const name = found.name ?? (magic ? nameOf(thing[0]) : label(thing)), what = amount > 1 ? join(`${amount} × `, name) : name;
+  let info;
+  if (selling) {
+    const have = stock(player, options, found);
+    info = join(have >= amount ? "§2" : "§8", price(found.earn), "§8 · ", t("kaw.trade.have", have));
+  } else info = charge(found.pay, canAfford(player, found.pay) ? undefined : "§4");             // rot: dafür reicht der Beutel nicht
+  return [{ text: selling ? join(t("kaw.trade.sell"), " ", what) : what, info, icon: found.icon ?? picture(thing), run: () => deal(player, trader, options, found, left).then(() => true) }, magic && { text: join("§7", magic) }];
+}
+
+/** Warum es nicht geht – oder nichts, wenn es geht. */
+function refusal(player, trader, options, found, times) {
+  if (!trader.isValid || dist(player.location, trader.location) > REACH) return "too_far";
+  if (shop(trader).wait) return "closed";
+  if (found.give && stock(player, options, found) < found.give[1] * times) return "missing_items";
+  return canAfford(player, found.pay * times) ? undefined : "missing_coins";
+}
+
+async function deal(player, trader, options, found, left) {
+  let times = 1;
+  // mehr davon auf einmal: ein Schieber, statt oft zu tippen
+  const most = found.special ? 1 : Math.min(left, found.give ? Math.floor(stock(player, options, found) / found.give[1]) : found.pay ? Math.floor(total(player) / found.pay) : left);
+  if (most > 1) {
+    const thing = found.give ?? found.get;
+    const answer = await form(player, { title: found.name ?? label(thing), fields: [{ type: "slider", label: join(t("kaw.trade.times"), " (", thing[1] > 1 ? `${thing[1]} × ` : "", price(found.give ? found.earn : found.pay), ")"), min: 1, max: most, value: 1 }], submit: t(found.give ? "kaw.trade.sell.do" : "kaw.trade.buy.do") });
+    if (!answer) return;
+    // (inzwischen kann ein anderer bei ihm gehandelt haben: Mehr, als er bis zur Pause noch gibt, gibt er auch hier nicht)
+    times = Math.min(Math.round(answer[0]), shop(trader).left);
+  }
+  let no = refusal(player, trader, options, found, times), made;
+  if (!no && found.special) {
+    made = await options.make?.({ player, trader, offer: found });
+    if (!made) return void voice(trader, options, "no");
+    no = refusal(player, trader, options, found, times);
+  }
+  if (no) {
+    voice(trader, options, "no");
+    return void actionbar(player, "§c", t(`message.kingdomsatwar.trade.${no}`));
+  }
+  if (found.give) {
+    let rest = found.give[1] * times;
+    if (options.take && options.stock?.(player, found) !== undefined) options.take(player, found, rest);
+    else for (const id of alike(options, found.give[0])) rest -= rest > 0 ? take(player, id, rest) : 0;
+  }
+  pay(player, found.pay * times, "trade");
+  if (made instanceof ItemStack) hand(player, made);
+  else if (!made && found.get) for (let i = 0; i < times; i++) hand(player, goods(found.get));
+  give(player, found.earn * times, "trade");
+  const closing = record(trader, times);
+  voice(trader, options, "yes");
+  sound(trader.dimension, "minecraft:block.chain.hit", player.location, { volume: 0.5, pitch: 1.7 });
+  emit("reputation", { player, amount: times, reason: "trade" });
+  emit("feat", { player, id: "trade", amount: times });
+  emit("traded", { player, trader, kind: options.kind, offer: found, times });
+  if (closing) tell(player, "§6", t("message.kingdomsatwar.trade.closing", options.title, PAUSE / 60000));
+}

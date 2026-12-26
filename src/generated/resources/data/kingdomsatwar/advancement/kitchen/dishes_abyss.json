@@ -1,0 +1,81 @@
+{
+  "parent": "kingdomsatwar:kitchen/root",
+  "criteria": {
+    "dish_abyss_fish_ragout": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_abyss_fish_tangleroot": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_chaos_bean_bake": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_fried_abyss_fish": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_glow_pear_juice": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_pear_helene": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_pears_beans_bacon": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_root_bread": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_tangleroot_cake": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_tangleroot_stew": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kitchen.dishes_abyss.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:tangleroot_stew"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kitchen.dishes_abyss.title"
+    }
+  },
+  "requirements": [
+    [
+      "dish_abyss_fish_ragout"
+    ],
+    [
+      "dish_fried_abyss_fish"
+    ],
+    [
+      "dish_chaos_bean_bake"
+    ],
+    [
+      "dish_tangleroot_stew"
+    ],
+    [
+      "dish_root_bread"
+    ],
+    [
+      "dish_pears_beans_bacon"
+    ],
+    [
+      "dish_abyss_fish_tangleroot"
+    ],
+    [
+      "dish_pear_helene"
+    ],
+    [
+      "dish_glow_pear_juice"
+    ],
+    [
+      "dish_tangleroot_cake"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

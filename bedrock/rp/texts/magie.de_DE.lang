@@ -1,0 +1,20 @@
+## Aetherit-Stab, Zauber, Magietisch
+kaw.magie.staff.mana=Mana: %s · %s kostet %s
+kaw.magie.staff.menu=Ducken und benutzen: Zauber wählen
+kaw.magie.hint=Benutzen: zaubern · halten: aufladen · ducken und benutzen: Zauber wählen
+kaw.magie.no_staff=Du hast keinen Aetherit-Stab bei dir
+kaw.magie.mana=Mana: %s
+kaw.magie.cost=%s Mana
+kaw.magie.next=%s / %s Erfahrung bis %s
+kaw.magie.admin=Aetherit-Stab mit allen Zaubern
+kaw.magie.table.no_staff=Dazu brauchst du einen Aetherit-Stab. Hier schreibst du ihm Zaubertafeln ein.
+kaw.magie.table.staff=Dein Stab: %s
+kaw.magie.table.have=Du hast %s Aetherit und %s Erfahrungsstufen.
+kaw.magie.table.level=%s Stufe
+kaw.magie.table.levels=%s Stufen
+kaw.magie.table.gems=%s Aetherit
+kaw.magie.table.power=Kraft: %s %%
+kaw.magie.table.rest=Ruhezeit: %s s
+kaw.magie.table.no=Noch nicht
+kaw.magie.table.tablets=Für neue Zauber brauchst du Zaubertafeln: Besiege die Erzmagier in ihren Türmen.
+kaw.magie.table.done=Dein Stab beherrscht alle Zauber auf der höchsten Stufe.

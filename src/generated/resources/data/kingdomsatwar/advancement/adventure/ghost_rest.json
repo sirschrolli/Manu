@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:adventure/ghost_stories",
+  "criteria": {
+    "rested": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.ghost_rest.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:bell"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.ghost_rest.title"
+    }
+  },
+  "requirements": [
+    [
+      "rested"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

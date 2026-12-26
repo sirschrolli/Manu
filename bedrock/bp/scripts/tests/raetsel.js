@@ -1,0 +1,80 @@
+// Die Rätselkarte: erwachen, zwei Wahrzeichen und ein Schatz in der wirklichen Welt, jedes am Ziel gelesen; alle Formen stehen fest auf dem Boden.
+import { EquipmentSlot, ItemStack } from "@minecraft/server";
+import { on } from "../core/bus.js";
+import { build, huntOf, MAP, mapOf, MARKS, open, read, sheet, STEPS, STONE, TREASURE } from "../story/riddle.js";
+import { answers, probe } from "./lib/probe.js";
+
+probe("Rätselkarte", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me: anna } = await player({ name: "Annika", mode: "Creative" });
+  const gear = anna.getComponent("minecraft:equippable"), heard = [];
+  on("feat", ({ id }) => heard.push(id));
+  /** Alle Blöcke dieser Art rings um einen Ort. */
+  const near = ({ x, y, z }, id, r = 6) => {
+    const found = [];
+    for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) for (let dy = -4; dy <= 9; dy++) if (dimension.getBlock({ x: x + dx, y: y + dy, z: z + dz })?.typeId === id) found.push({ x: x + dx, y: y + dy, z: z + dz });
+    return found;
+  };
+
+  // --- jede Form einmal auf der Platte
+  for (const mark of [...MARKS, TREASURE]) {
+    build(dimension, { mark, x: at.x, y: at.y, z: at.z });
+    await wait(2);
+    const stones = near(at, STONE);
+    if (mark !== TREASURE) equal(stones.length, 1, `${mark}: ein Rätselstein`);
+    else {
+      const [chest] = near(at, "minecraft:chest"), filled = chest && Array.from({ length: 27 }, (_, i) => dimension.getBlock(chest).getComponent("minecraft:inventory").container.getItem(i)).filter(Boolean).length;
+      ok(chest?.y === at.y - 3 && filled > 0, `die Truhe liegt zwei Spaten tief, ${filled} Dinge darin`);
+      equal(near(at, "minecraft:coarse_dirt").length, 8, "ein Ring aus grober Erde, kein Kreuz");
+    }
+    for (let dy = -4; dy <= 12; dy++) dimension.runCommand(`fill ${at.x - 8} ${at.y + dy} ${at.z - 8} ${at.x + 8} ${at.y + dy} ${at.z + 8} ${dy === -1 ? "stone" : "air"}`);
+    await wait(1);
+  }
+
+  // --- mitten im Meer findet sich kein Weg, die Karte bleibt stumm und unverbraucht
+  gear.setEquipment(EquipmentSlot.Mainhand, new ItemStack(MAP));
+  const sea = /ocean/.test(dimension.getBiome(at)?.id ?? "");
+  if (sea) {
+    await open(anna);
+    ok(!huntOf(mapOf(anna)), "über dem Meer bleibt sie stumm");
+  }
+  // --- an Land erwacht sie
+  const land = ["plains", "forest", "savanna", "taiga"].map(id => dimension.calculateClosestBiomeFromSeed({ x: 0, y: 64, z: 0 }, `minecraft:${id}`, { boundingSize: { x: 4096, y: 128, z: 4096 } })).find(Boolean);
+  if (!ok(land, "irgendwo ist Land")) return;
+  anna.teleport({ x: land.x + 0.5, y: 140, z: land.z + 0.5 });
+  await wait(20);
+  const from = Date.now();
+  answers(anna, []);
+  await open(anna);
+  const { hunt } = { hunt: huntOf(mapOf(anna)) };
+  ok(hunt, `erwacht nach ${Math.round((Date.now() - from) / 100) / 10} s`);
+  if (!hunt) return;
+  console.warn(`[KAW] Rätselkarte: erwacht nach ${Math.round((Date.now() - from) / 100) / 10} s: ${hunt.clues.map(clue => `${clue.mark} ${clue.steps} Richtung ${clue.direction}`).join(", ")}`);
+  equal(hunt.clues.map(clue => clue.mark === TREASURE), [false, false, true], "zwei Wahrzeichen, dann der Schatz");
+  ok(hunt.clues[0].mark !== hunt.clues[1].mark, "zwei verschiedene");
+  ok(hunt.clues.every((clue, i) => clue.steps >= STEPS[i][0] - 9 && clue.steps <= STEPS[i][1]), `Schritte ${hunt.clues.map(clue => clue.steps)}`);
+  ok(hunt.clues[2].direction % 2 === 0, "der Schatz liegt in einer Hauptrichtung");
+  equal((await read(anna)).now, undefined, "am falschen Ort bleibt der nächste Vers verborgen");
+  ok(JSON.stringify(sheet(anna, { hunt })).includes("riddle.kingdomsatwar.hidden"), "die übrigen Verse sind verblasst");
+
+  // --- von Ziel zu Ziel
+  for (const [i, clue] of hunt.clues.entries()) {
+    const spot = { x: clue.x + 0.5, y: clue.y + 6, z: clue.z + 0.5 };
+    anna.teleport(spot);
+    for (let k = 0; k < 60; k++) {
+      await wait(5);
+      try {
+        if (near(clue, clue.mark === TREASURE ? "minecraft:chest" : STONE).length) break;
+      } catch {
+        // lädt noch
+      }
+    }
+    const found = near(clue, clue.mark === TREASURE ? "minecraft:chest" : STONE);
+    ok(found.length === 1, `${clue.mark} steht (${found.length})`);
+    anna.teleport({ x: clue.x + 1.5, y: clue.y + 0.2, z: clue.z + 2.5 });
+    await wait(3);
+    const told = await read(anna);
+    equal([told?.now, huntOf(mapOf(anna)).found], [i, i + 1], `Hinweis ${i + 1} gelöst`);
+  }
+  equal(heard, ["adventure/riddle_treasure"], "des Rätsels Lösung");
+  equal((await read(anna)).now, undefined, "danach schweigt sie");
+}, { seconds: 90 });

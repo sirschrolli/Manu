@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "kingdomsatwar:sky_iron_ingot",
+    "G": "kingdomsatwar:void_shard"
+  },
+  "pattern": [
+    "B B",
+    "BGB"
+  ],
+  "result": {
+    "id": "kingdomsatwar:comet_bracelet"
+  }
+}

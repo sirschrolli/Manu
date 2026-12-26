@@ -1,0 +1,93 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "item_abyssite_greatsword": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_abyssite_sword": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_claw_blade": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_cutlass": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_draconium_sword": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_ember_fang_blade": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_meteor_blade": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_mithril_sword": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_moonsilver_blade": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_nightsteel_dagger": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_nightsteel_sword": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_steel_sword": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.blades.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:abyssite_greatsword"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.blades.title"
+    }
+  },
+  "requirements": [
+    [
+      "item_steel_sword"
+    ],
+    [
+      "item_mithril_sword"
+    ],
+    [
+      "item_abyssite_sword"
+    ],
+    [
+      "item_abyssite_greatsword"
+    ],
+    [
+      "item_draconium_sword"
+    ],
+    [
+      "item_nightsteel_sword"
+    ],
+    [
+      "item_nightsteel_dagger"
+    ],
+    [
+      "item_moonsilver_blade"
+    ],
+    [
+      "item_cutlass"
+    ],
+    [
+      "item_claw_blade"
+    ],
+    [
+      "item_ember_fang_blade"
+    ],
+    [
+      "item_meteor_blade"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

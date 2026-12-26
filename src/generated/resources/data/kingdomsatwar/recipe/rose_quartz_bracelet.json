@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "minecraft:gold_ingot",
+    "G": "kingdomsatwar:rose_quartz"
+  },
+  "pattern": [
+    "BGB",
+    "B B"
+  ],
+  "result": {
+    "id": "kingdomsatwar:rose_quartz_bracelet"
+  }
+}

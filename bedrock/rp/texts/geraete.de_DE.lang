@@ -1,0 +1,26 @@
+# Anweisungen für die Maus, wo die Regeln in tools/kaw/devices.py keinen guten Satz ergeben („….maus“; daraus wird auch „….pad“ für den Controller).
+gui.kingdomsatwar.jail.empty.hint.maus=Schwer verwundet ergibt sich mancher Bandit. Leg ihm Fesseln an und führ ihn an der Kette hierher. Dann: Rechtsklick auf das Pult.
+gui.kingdomsatwar.town.plans.empty.maus=Noch keine eigenen Baupläne. Nimm den Vermessungsstab: Rechtsklick auf zwei gegenüberliegende Ecken eines Gebäudes, danach zeichnet Ducken + Rechtsklick den Plan.
+gui.kingdomsatwar.waystone_compass.hint1.maus=Rechtsklick mit dem Kompass auf einen Wegstein: merken (bis zu 8)
+gui.kingdomsatwar.character.tab.abilities.hint.pad=Du lernst sie im Talentbaum – drücke auf die, die du einsetzen willst
+hero.kingdomsatwar.reward.pat.maus=Du hast das Streicheln gelernt! Ducken + Rechtsklick mit leerer Hand auf ein Wesen – deine eigenen Soldaten und Tiere bekommen dabei ein halbes Herz zurück.
+hero.kingdomsatwar.skill.pat.desc.maus=Tiere, Soldaten und Drachen streicheln: Ducken + Rechtsklick mit leerer Hand – deine eigenen bekommen ein halbes Herz zurück
+kaw.begleiter.carrier_pigeon.hint.maus=Deine Brieftaube trägt Post: Nimm Papier, ein Buch oder eine Karte in die Hand. Nach einem Rechtsklick auf die Taube wählst du, wer es bekommen soll, und legst etwas bei, wenn du magst. Rechtsklick mit leerer Hand: sitzen oder folgen
+kaw.begleiter.dragon.hint.4.maus=Dein Drache ist ausgewachsen und trägt dich: Rechtsklick zum Aufsitzen, Springen lässt ihn steigen, und er fliegt, wohin du schaust. Ducken + Rechtsklick: Befehle. Einen Drachenpanzer legst du ihm mit einem Rechtsklick an.
+kaw.hero.keys.tap_pet.maus=Ducken + Rechtsklick mit leerer Hand auf ein Tier
+kaw.hero.reward.pat.maus=Du hast das Streicheln gelernt! Ducken + Rechtsklick mit leerer Hand auf ein Wesen – deine eigenen Soldaten und Tiere bekommen dabei ein halbes Herz zurück.
+kaw.hero.settings.pat.maus=Streicheln: Ducken + Rechtsklick mit leerer Hand
+kaw.story.remind.maus=Tipp: Nimm die Chronik in die Hand und drücke die rechte Maustaste. Dahinter liegt das ganze Menü – auch, was als Nächstes zu tun ist.
+kaw.story.welcome.maus=Die Chronik des Siegels liegt in deinem Inventar. Nimm sie in die Hand und drücke die rechte Maustaste: Sie erzählt die Geschichte, nennt dein nächstes Ziel und öffnet alles andere.
+kaw.tome.how.maus=Am Amboss oder Schmiedeamboss auftragen: Rechtsklick mit dem Buch
+kaw.town.architect.hint.save.maus=Ducken + Rechtsklick zeichnet den Bauplan
+kaw.town.plan.how.maus=Nimm den Bauplan in die Hand: Der Rahmen steht vor dir. Ein Rechtsklick hält ihn fest.
+kaw.town.plan.pinned.maus=Der Rahmen steht fest. Noch ein Rechtsklick: „Hier bauen“
+kaw.war.discover.hint.maus=Die Burgwachen greifen jeden an, der ihre Mauern betritt. Besiege den Herrscher (%s), dann Rechtsklick auf das Banner hinter dem Thron – und die Burg ist dein.
+message.kingdomsatwar.architect.second.maus=Bereich %s × %s × %s – Ducken + Rechtsklick zeichnet den Bauplan
+message.kingdomsatwar.carrier_pigeon.tamed_hint.maus=Deine Brieftaube trägt Post: Nimm Papier, ein Buch, eine Karte oder ein Bündel in die Hand. Nach einem Rechtsklick auf die Taube wählst du, wer es bekommen soll. Rechtsklick mit leerer Hand: sitzen oder folgen
+message.kingdomsatwar.story.chronicle_key.maus=Nimm die Chronik des Siegels in die Hand und drücke die rechte Maustaste – sie erzählt die Geschichte und nennt deine Ziele.
+message.kingdomsatwar.waystone.info.maus=%s – Rechtsklick mit einem Wegkompass, um ihn zu merken
+realm.kingdomsatwar.discover.hint.maus=%s: Die Burgwachen greifen jeden an, der ihre Mauern betritt. Besiege den Herrscher (%s), dann Rechtsklick auf das Reichsbanner hinter dem Thron – und die Burg ist dein.
+siege.kingdomsatwar.crew.selected.maus=%s wartet auf Befehle – zeige auf ein Ziel (Ducken + Rechtsklick auf die Waffe: Mannschaft abziehen)
+siege.kingdomsatwar.crew.selected.siege_tower.maus=%s wartet auf Befehle – zeige auf die Mauer, die gestürmt wird (Ducken + Rechtsklick auf den Turm: alle sitzen ab)

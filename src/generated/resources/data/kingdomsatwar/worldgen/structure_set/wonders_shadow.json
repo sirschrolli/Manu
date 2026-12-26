@@ -1,0 +1,38 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 5,
+      "other_set": "kingdomsatwar:umbrer_villages"
+    },
+    "salt": 20263351,
+    "separation": 9,
+    "spacing": 19
+  },
+  "structures": [
+    {
+      "structure": "kingdomsatwar:island_monastery",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:night_caravan",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:moon_well",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:herb_hut",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:shadow_library",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:sky_hermitage",
+      "weight": 3
+    }
+  ]
+}

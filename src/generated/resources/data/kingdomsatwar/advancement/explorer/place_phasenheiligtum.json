@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:explorer/end_places",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.place.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.end"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:phasit"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.place.title",
+      "with": [
+        {
+          "translate": "place.kingdomsatwar.phasenheiligtum"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

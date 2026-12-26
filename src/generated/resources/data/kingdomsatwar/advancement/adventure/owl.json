@@ -1,0 +1,34 @@
+{
+  "parent": "kingdomsatwar:adventure/companion",
+  "criteria": {
+    "owl": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:owl"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.owl.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:owl_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.owl.title"
+    }
+  },
+  "requirements": [
+    [
+      "owl"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

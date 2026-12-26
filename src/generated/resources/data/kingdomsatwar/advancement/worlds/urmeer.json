@@ -1,0 +1,28 @@
+{
+  "parent": "kingdomsatwar:worlds/root",
+  "criteria": {
+    "entered": {
+      "conditions": {
+        "to": "kingdomsatwar:urmeer"
+      },
+      "trigger": "minecraft:changed_dimension"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.worlds.urmeer.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:pearl"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.worlds.urmeer.title"
+    }
+  },
+  "requirements": [
+    [
+      "entered"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

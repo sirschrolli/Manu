@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "puffed=false": {
+      "model": "kingdomsatwar:block/puffball"
+    },
+    "puffed=true": {
+      "model": "kingdomsatwar:block/puffball_puffed"
+    }
+  }
+}

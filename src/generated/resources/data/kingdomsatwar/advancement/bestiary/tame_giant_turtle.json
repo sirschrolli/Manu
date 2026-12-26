@@ -1,0 +1,45 @@
+{
+  "parent": "kingdomsatwar:bestiary/tamed",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:giant_turtle"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.tame.description",
+      "with": [
+        {
+          "translate": "block.minecraft.seagrass"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:giant_turtle_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.tame.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.giant_turtle"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

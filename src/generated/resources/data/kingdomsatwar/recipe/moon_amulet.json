@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "kingdomsatwar:moonstone",
+    "K": "minecraft:iron_chain",
+    "S": "kingdomsatwar:moonsilver_ingot"
+  },
+  "pattern": [
+    "K K",
+    " S ",
+    " G "
+  ],
+  "result": {
+    "id": "kingdomsatwar:moon_amulet"
+  }
+}

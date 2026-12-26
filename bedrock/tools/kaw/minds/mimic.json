@@ -1,0 +1,125 @@
+{
+  "remove": [
+    "minecraft:behavior.melee_box_attack",
+    "minecraft:behavior.random_stroll",
+    "minecraft:behavior.look_at_player",
+    "minecraft:behavior.random_look_around",
+    "minecraft:behavior.nearest_attackable_target",
+    "minecraft:behavior.hurt_by_target",
+    "minecraft:despawn",
+    "minecraft:pushable_by_entity"
+  ],
+  "components": {"minecraft:on_target_acquired": {"event": "kaw:foe_seen", "target": "self"}, "minecraft:on_target_escape": {"event": "kaw:foe_lost", "target": "self"}},
+  "component_groups": {
+    "kaw:wild": {
+      "minecraft:despawn": {"despawn_from_distance": {}},
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {"filters": {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:gold_ingot"}, "event": "kaw:touch_feed", "target": "self"},
+            "interact_text": "action.interact.kaw.feed",
+            "swing": true
+          },
+          {
+            "on_interact": {"filters": {"test": "int_property", "subject": "self", "domain": "kingdomsatwar:awake", "operator": "==", "value": 0}, "event": "kaw:touch_open", "target": "self"},
+            "interact_text": "action.interact.kaw.open",
+            "swing": true
+          }
+        ]
+      }
+    },
+    "kaw:kept": {"minecraft:persistent": {}},
+    "kaw:tame": {
+      "minecraft:inventory": {"container_type": "minecart_chest", "inventory_size": 27, "can_be_siphoned_from": false, "restrict_to_owner": true, "private": false},
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:gold_ingot"}, {"test": "actor_health", "subject": "self", "operator": "<", "value": 40}]}, "event": "kaw:touch_feed", "target": "self"},
+            "interact_text": "action.interact.kaw.feed",
+            "swing": true
+          },
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "is_owner", "subject": "other"}, {"any_of": [{"test": "is_sneak_held", "subject": "other"}, {"test": "is_sneaking", "subject": "other"}]}]}, "event": "kaw:touch_command", "target": "self"},
+            "interact_text": "action.interact.kaw.command",
+            "swing": true
+          },
+          {
+            "on_interact": {"filters": {"none_of": [{"test": "is_owner", "subject": "other"}]}, "event": "kaw:touch_stranger", "target": "self"},
+            "interact_text": "action.interact.kaw.stranger",
+            "swing": true
+          }
+        ]
+      }
+    },
+    "kaw:chest": {
+      "minecraft:movement": {"value": 0},
+      "minecraft:is_collidable": {},
+      "minecraft:collision_box": {"width": 0.88, "height": 0.88},
+      "minecraft:knockback_resistance": {"value": 1}
+    },
+    "kaw:awake": {
+      "minecraft:movement": {"value": 0.3},
+      "minecraft:collision_box": {"width": 0.88, "height": 1.05},
+      "minecraft:knockback_resistance": {"value": 0.5},
+      "minecraft:pushable_by_entity": {},
+      "minecraft:behavior.melee_box_attack": {"priority": 2, "speed_multiplier": 1.3, "track_target": true, "cooldown_time": 1, "horizontal_reach": 0.8},
+      "minecraft:behavior.hurt_by_target": {"priority": 3},
+      "minecraft:behavior.look_at_player": {"priority": 7, "look_distance": 8, "probability": 0.02},
+      "minecraft:behavior.random_look_around": {"priority": 8}
+    },
+    "kaw:hunt": {
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 4,
+        "must_see": true,
+        "reselect_targets": true,
+        "within_radius": 20,
+        "entity_types": [{"filters": {"test": "is_family", "subject": "other", "value": "player"}, "max_dist": 20}]
+      }
+    },
+    "kaw:still": null,
+    "kaw:follow": {
+      "minecraft:behavior.follow_owner": {"priority": 4, "speed_multiplier": 1.2, "start_distance": 8, "stop_distance": 2.5},
+      "minecraft:behavior.owner_hurt_by_target": {"priority": 1},
+      "minecraft:behavior.owner_hurt_target": {
+        "priority": 2,
+        "entity_types": [
+          {
+            "filters": {"none_of": [{"test": "is_family", "subject": "other", "value": "creeper"}, {"test": "is_family", "subject": "other", "value": "armor_stand"}, {"test": "is_family", "subject": "other", "value": "inanimate"}, {"test": "is_tamed", "subject": "other"}, {"test": "is_family", "subject": "other", "value": "player"}]},
+            "max_dist": 32
+          }
+        ]
+      },
+      "minecraft:behavior.hurt_by_target": {"priority": 3},
+      "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 0.8}
+    }
+  },
+  "properties": {
+    "kingdomsatwar:awake": {"type": "int", "range": [0, 1], "default": 0, "client_sync": true},
+    "kingdomsatwar:mouth": {"type": "int", "range": [0, 2], "default": 0, "client_sync": true}
+  },
+  "events": {
+    "minecraft:entity_spawned": {"randomize": null, "add": {"component_groups": ["kaw:adult", "kaw:wild", "kaw:chest"]}},
+    "minecraft:on_tame": {"remove": {"component_groups": ["kaw:wild", "kaw:hunt"]}, "add": {"component_groups": ["kaw:tame"]}},
+    "kaw:be_chest": {"remove": {"component_groups": ["kaw:awake", "kaw:hunt", "kaw:follow"]}, "add": {"component_groups": ["kaw:chest"]}, "set_property": {"kingdomsatwar:awake": 0}},
+    "kaw:be_awake": {"remove": {"component_groups": ["kaw:chest", "kaw:follow"]}, "add": {"component_groups": ["kaw:awake", "kaw:hunt"]}, "set_property": {"kingdomsatwar:awake": 1}},
+    "kaw:be_calm": {"remove": {"component_groups": ["kaw:chest", "kaw:hunt", "kaw:follow"]}, "add": {"component_groups": ["kaw:awake"]}, "set_property": {"kingdomsatwar:awake": 1}},
+    "kaw:be_follow": {
+      "remove": {"component_groups": ["kaw:chest", "kaw:hunt"]},
+      "add": {"component_groups": ["kaw:awake", "kaw:follow"]},
+      "set_property": {"kingdomsatwar:mode": 0, "kingdomsatwar:awake": 1}
+    },
+    "kaw:be_sit": {
+      "remove": {"component_groups": ["kaw:awake", "kaw:hunt", "kaw:follow"]},
+      "add": {"component_groups": ["kaw:chest"]},
+      "set_property": {"kingdomsatwar:mode": 1, "kingdomsatwar:awake": 0}
+    },
+    "kaw:be_kept": {"add": {"component_groups": ["kaw:kept"]}},
+    "kaw:halt": null,
+    "kaw:go": null,
+    "kaw:be_busy": null,
+    "kaw:touch_open": {},
+    "kaw:touch_stranger": {},
+    "kaw:foe_seen": {"queue_command": {"target": "target", "command": "tag @s add kaw_seen"}},
+    "kaw:foe_lost": {}
+  }
+}

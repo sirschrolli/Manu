@@ -1,0 +1,93 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "seen_breeze": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_cave_spider": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_creaking": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_creeper": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_guardian": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_mire_shambler": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_mire_snapper": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_silverfish": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_slime": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_spider": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_sulfur_cube": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_witch": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.creeping.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:spider_eye"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.creeping.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen_creeper"
+    ],
+    [
+      "seen_spider"
+    ],
+    [
+      "seen_cave_spider"
+    ],
+    [
+      "seen_silverfish"
+    ],
+    [
+      "seen_slime"
+    ],
+    [
+      "seen_sulfur_cube"
+    ],
+    [
+      "seen_witch"
+    ],
+    [
+      "seen_guardian"
+    ],
+    [
+      "seen_breeze"
+    ],
+    [
+      "seen_creaking"
+    ],
+    [
+      "seen_mire_shambler"
+    ],
+    [
+      "seen_mire_snapper"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "P": "minecraft:paper",
+    "S": "minecraft:stick",
+    "W": "#minecraft:planks"
+  },
+  "pattern": [
+    "SPS",
+    "SWS",
+    "S S"
+  ],
+  "result": {
+    "id": "kingdomsatwar:wanted_board"
+  }
+}

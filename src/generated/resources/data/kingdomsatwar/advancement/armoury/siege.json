@@ -1,0 +1,69 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "item_ballista": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_ballista_bolt": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_battering_ram": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_catapult": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_siege_stone": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_siege_tower": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_trebuchet": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_wagon": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.siege.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:trebuchet"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.siege.title"
+    }
+  },
+  "requirements": [
+    [
+      "item_battering_ram"
+    ],
+    [
+      "item_ballista"
+    ],
+    [
+      "item_ballista_bolt"
+    ],
+    [
+      "item_catapult"
+    ],
+    [
+      "item_trebuchet"
+    ],
+    [
+      "item_siege_stone"
+    ],
+    [
+      "item_siege_tower"
+    ],
+    [
+      "item_wagon"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

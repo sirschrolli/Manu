@@ -1,0 +1,3 @@
+{
+  "components": {"minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_water": true, "breathes_air": true}}
+}

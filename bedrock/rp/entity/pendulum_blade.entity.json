@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "kingdomsatwar:pendulum_blade",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/kaw/entity/pendulum_blade"
+      },
+      "geometry": {
+        "l2": "geometry.kaw.pendulum_blade_2",
+        "l3": "geometry.kaw.pendulum_blade_3",
+        "l4": "geometry.kaw.pendulum_blade_4",
+        "l5": "geometry.kaw.pendulum_blade_5",
+        "l6": "geometry.kaw.pendulum_blade_6",
+        "l7": "geometry.kaw.pendulum_blade_7"
+      },
+      "animations": {
+        "swing": "animation.kaw.pendulum_blade.swing"
+      },
+      "render_controllers": [
+        "controller.render.kaw.pendulum_blade"
+      ]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/lords_alliance",
+  "criteria": {
+    "liege": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.liege.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:gemstone_crown"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.liege.title"
+    }
+  },
+  "requirements": [
+    [
+      "liege"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

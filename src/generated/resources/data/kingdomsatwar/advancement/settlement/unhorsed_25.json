@@ -1,0 +1,27 @@
+{
+  "parent": "kingdomsatwar:settlement/lists",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.settlement.unhorsed_25.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:saddle"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.settlement.unhorsed_25.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

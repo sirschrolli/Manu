@@ -1,0 +1,35 @@
+{
+  "namespace": "hud",
+  "hud_actionbar_text": {
+    "$kaw_zeile": "$actionbar_text",
+    "visible": "(not (('%.9s' * $kaw_zeile) = 'kaw:spiel'))"
+  },
+  "root_panel": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_back",
+        "value": [
+          {
+            "kaw_spiel_feld": {
+              "type": "panel",
+              "size": [
+                "100%",
+                "100%"
+              ],
+              "factory": {
+                "name": "hud_actionbar_text_factory",
+                "control_ids": {
+                  "hud_actionbar_text": "hud_actionbar_text@kaw_handwerk.hud_actionbar_text"
+                }
+              }
+            }
+          },
+          {
+            "kaw_spiel_namen@kaw_handwerk.namen": {}
+          }
+        ]
+      }
+    ]
+  }
+}

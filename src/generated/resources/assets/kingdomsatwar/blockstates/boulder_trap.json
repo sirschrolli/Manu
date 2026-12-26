@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "charge=armed": {
+      "model": "kingdomsatwar:block/boulder_trap"
+    },
+    "charge=empty": {
+      "model": "kingdomsatwar:block/boulder_trap_empty"
+    },
+    "charge=primed": {
+      "model": "kingdomsatwar:block/boulder_trap"
+    }
+  }
+}

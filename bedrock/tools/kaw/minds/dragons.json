@@ -1,0 +1,246 @@
+{
+  "names": ["fire_dragon", "ice_dragon", "lightning_dragon", "nature_dragon", "earth_dragon", "water_dragon"],
+  "remove": [
+    "minecraft:behavior.random_stroll",
+    "minecraft:behavior.look_at_player",
+    "minecraft:behavior.random_look_around",
+    "minecraft:behavior.hurt_by_target",
+    "minecraft:health",
+    "minecraft:attack"
+  ],
+  "properties": {
+    "kingdomsatwar:stage": {"type": "int", "range": [1, 5], "default": 1, "client_sync": true},
+    "kingdomsatwar:mode": {"type": "int", "range": [0, 2], "default": 2, "client_sync": true},
+    "kingdomsatwar:flying": {"type": "bool", "default": false, "client_sync": true},
+    "kingdomsatwar:breath": {"type": "bool", "default": false, "client_sync": true}
+  },
+  "components": {
+    "minecraft:persistent": {},
+    "minecraft:dimension_bound": {},
+    "minecraft:navigation.walk": {"can_path_over_water": true, "avoid_damage_blocks": true, "avoid_water": false},
+    "minecraft:movement.basic": {"max_turn": 20},
+    "minecraft:tameable": {"probability": 0, "tame_items": ["kingdomsatwar:dragon_food"], "tame_event": {"event": "minecraft:on_tame", "target": "self"}}
+  },
+  "component_groups": {
+    "kaw:wild": {
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {"filters": {"all_of": [{"any_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:dragon_food"}, {"test": "has_equipment_tag", "subject": "other", "domain": "hand", "value": "minecraft:is_meat"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:venison"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:cooked_venison"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:raw_sausage"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:sausage"}]}]}, "event": "kaw:touch_feed", "target": "self"},
+            "interact_text": "action.interact.kaw.feed",
+            "swing": true
+          },
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:gemstone"}, {"test": "int_property", "subject": "self", "domain": "kingdomsatwar:stage", "operator": "<=", "value": 2}]}, "event": "kaw:touch_gem", "target": "self"},
+            "interact_text": "action.interact.kaw.gem",
+            "swing": true
+          }
+        ]
+      }
+    },
+    "kaw:tame": {
+      "minecraft:is_tamed": {},
+      "minecraft:behavior.player_ride_tamed": {"priority": 0},
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {"filters": {"all_of": [{"any_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:dragon_food"}, {"test": "has_equipment_tag", "subject": "other", "domain": "hand", "value": "minecraft:is_meat"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:venison"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:cooked_venison"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:raw_sausage"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:sausage"}]}]}, "event": "kaw:touch_feed", "target": "self"},
+            "interact_text": "action.interact.kaw.feed",
+            "swing": true
+          },
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "is_owner", "subject": "other"}, {"any_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:steel_dragon_armor"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:draconium_dragon_armor"}]}]}, "event": "kaw:touch_armor", "target": "self"},
+            "interact_text": "action.interact.kaw.armor",
+            "swing": true
+          },
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "is_owner", "subject": "other"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "shears"}, {"test": "int_property", "subject": "self", "domain": "kingdomsatwar:armor", "operator": ">", "value": 0}, {"test": "rider_count", "subject": "self", "operator": "equals", "value": 0}]}, "event": "kaw:touch_shear", "target": "self"},
+            "interact_text": "action.interact.kaw.shear",
+            "swing": true
+          },
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "is_owner", "subject": "other"}, {"test": "int_property", "subject": "self", "domain": "kingdomsatwar:armor", "operator": ">", "value": 0}, {"any_of": [{"all_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:steel_ingot"}, {"test": "int_property", "subject": "self", "domain": "kingdomsatwar:armor", "operator": "==", "value": 1}]}, {"all_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:draconium"}, {"test": "int_property", "subject": "self", "domain": "kingdomsatwar:armor", "operator": "==", "value": 2}]}]}]}, "event": "kaw:touch_repair", "target": "self"},
+            "interact_text": "action.interact.kaw.repair",
+            "swing": true
+          },
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "is_owner", "subject": "other"}, {"any_of": [{"test": "is_sneak_held", "subject": "other"}, {"test": "is_sneaking", "subject": "other"}]}]}, "event": "kaw:touch_command", "target": "self"},
+            "interact_text": "action.interact.kaw.command",
+            "swing": true
+          },
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "is_owner", "subject": "other"}, {"test": "int_property", "subject": "self", "domain": "kingdomsatwar:stage", "operator": "<", "value": 4}]}, "event": "kaw:touch_command", "target": "self"},
+            "interact_text": "action.interact.kaw.command",
+            "swing": true
+          }
+        ]
+      }
+    },
+    "kaw:stage_1": {"minecraft:scale": {"value": 0.28}, "minecraft:health": {"value": 16, "max": 16}, "minecraft:attack": {"damage": 2}},
+    "kaw:stage_2": {"minecraft:scale": {"value": 0.46}, "minecraft:health": {"value": 36, "max": 36}, "minecraft:attack": {"damage": 4}},
+    "kaw:stage_3": {"minecraft:scale": {"value": 0.7}, "minecraft:health": {"value": 70, "max": 70}, "minecraft:attack": {"damage": 7}},
+    "kaw:stage_4": {
+      "minecraft:scale": {"value": 1.0},
+      "minecraft:health": {"value": 140, "max": 140},
+      "minecraft:attack": {"damage": 12},
+      "minecraft:rideable": {
+        "seat_count": 1,
+        "family_types": ["player"],
+        "crouching_skip_interact": true,
+        "interact_text": "action.interact.kaw.ride",
+        "on_rider_enter_event": "kaw:rider_on",
+        "on_rider_exit_event": "kaw:rider_off",
+        "seats": [{"position": [0, 1.5, -0.48], "min_rider_count": 0, "max_rider_count": 1, "third_person_camera_radius": 9, "camera_relax_distance_smoothing": 6}]
+      }
+    },
+    "kaw:stage_5": {
+      "minecraft:scale": {"value": 1.32},
+      "minecraft:health": {"value": 230, "max": 230},
+      "minecraft:attack": {"damage": 18},
+      "minecraft:rideable": {
+        "seat_count": 2,
+        "family_types": ["player"],
+        "crouching_skip_interact": true,
+        "interact_text": "action.interact.kaw.ride",
+        "on_rider_enter_event": "kaw:rider_on",
+        "on_rider_exit_event": "kaw:rider_off",
+        "seats": [
+          {"position": [0, 1.5, -0.48], "min_rider_count": 0, "max_rider_count": 2, "third_person_camera_radius": 12, "camera_relax_distance_smoothing": 6},
+          {"position": [0, 1.42, -1.25], "min_rider_count": 1, "max_rider_count": 2, "third_person_camera_radius": 12, "camera_relax_distance_smoothing": 6}
+        ]
+      }
+    },
+    "kaw:air": {"minecraft:can_fly": {}, "minecraft:flying_speed": {"value": 0.1}},
+    "kaw:heavy": {"minecraft:physics": {"has_gravity": true}},
+    "kaw:light": {"minecraft:physics": {"has_gravity": false}},
+    "kaw:follow_small": {"minecraft:movement": {"value": 0.28}, "minecraft:behavior.follow_owner": {"priority": 4, "speed_multiplier": 1.1, "start_distance": 6, "stop_distance": 4}},
+    "kaw:follow_big": {
+      "minecraft:movement": {"value": 0.28},
+      "minecraft:behavior.follow_owner": {"priority": 4, "speed_multiplier": 1.1, "start_distance": 10, "stop_distance": 8, "can_teleport": false}
+    },
+    "kaw:roam": {
+      "minecraft:movement": {"value": 0.28},
+      "minecraft:behavior.random_stroll": {"priority": 7, "speed_multiplier": 0.8, "xz_dist": 10, "y_dist": 7, "interval": 120},
+      "minecraft:behavior.hurt_by_target": {"priority": 3}
+    },
+    "kaw:sit": {"minecraft:movement": {"value": 0}},
+    "kaw:guard": {
+      "minecraft:behavior.owner_hurt_by_target": {"priority": 1},
+      "minecraft:behavior.owner_hurt_target": {
+        "priority": 2,
+        "entity_types": [
+          {
+            "filters": {"none_of": [{"test": "is_family", "subject": "other", "value": "creeper"}, {"test": "is_family", "subject": "other", "value": "armor_stand"}, {"test": "is_family", "subject": "other", "value": "inanimate"}, {"test": "is_tamed", "subject": "other"}]},
+            "max_dist": 32
+          }
+        ]
+      },
+      "minecraft:behavior.hurt_by_target": {"priority": 3},
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 4,
+        "within_radius": 32,
+        "reselect_targets": true,
+        "must_see": false,
+        "entity_types": [{"filters": {"test": "has_tag", "subject": "other", "value": "kaw_prey"}, "max_dist": 32}]
+      }
+    },
+    "kaw:fight": {
+      "minecraft:behavior.melee_box_attack": {"priority": 2, "speed_multiplier": 1.2, "track_target": true, "cooldown_time": 1, "horizontal_reach": 1.6},
+      "minecraft:on_target_acquired": {"event": "kaw:foe_seen", "target": "self"},
+      "minecraft:on_target_escape": {"event": "kaw:foe_lost", "target": "self"}
+    },
+    "kaw:calm": {"minecraft:behavior.look_at_player": {"priority": 8, "look_distance": 10, "probability": 0.02}, "minecraft:behavior.random_look_around": {"priority": 9}},
+    "kaw:ride_ground": {"minecraft:movement": {"value": 0.28}, "minecraft:input_ground_controlled": {}, "minecraft:can_power_jump": {}, "minecraft:horse.jump_strength": {"value": 0.7}},
+    "kaw:ride_air": {
+      "minecraft:free_camera_controlled": {"strafe_speed_modifier": 0.6, "backwards_movement_modifier": 0.4},
+      "minecraft:vertical_movement_action": {"vertical_velocity": 0.5},
+      "minecraft:body_rotation_always_follows_head": {}
+    }
+  },
+  "events": {
+    "kaw:stage_1": {
+      "remove": {"component_groups": ["kaw:stage_2", "kaw:stage_3", "kaw:stage_4", "kaw:stage_5"]},
+      "add": {"component_groups": ["kaw:stage_1"]},
+      "set_property": {"kingdomsatwar:stage": 1}
+    },
+    "kaw:stage_2": {
+      "remove": {"component_groups": ["kaw:stage_1", "kaw:stage_3", "kaw:stage_4", "kaw:stage_5"]},
+      "add": {"component_groups": ["kaw:stage_2"]},
+      "set_property": {"kingdomsatwar:stage": 2}
+    },
+    "kaw:stage_3": {
+      "remove": {"component_groups": ["kaw:stage_1", "kaw:stage_2", "kaw:stage_4", "kaw:stage_5"]},
+      "add": {"component_groups": ["kaw:stage_3"]},
+      "set_property": {"kingdomsatwar:stage": 3}
+    },
+    "kaw:stage_4": {
+      "remove": {"component_groups": ["kaw:stage_1", "kaw:stage_2", "kaw:stage_3", "kaw:stage_5"]},
+      "add": {"component_groups": ["kaw:stage_4"]},
+      "set_property": {"kingdomsatwar:stage": 4}
+    },
+    "kaw:stage_5": {
+      "remove": {"component_groups": ["kaw:stage_1", "kaw:stage_2", "kaw:stage_3", "kaw:stage_4"]},
+      "add": {"component_groups": ["kaw:stage_5"]},
+      "set_property": {"kingdomsatwar:stage": 5}
+    },
+    "minecraft:entity_spawned": {"add": {"component_groups": ["kaw:stage_1", "kaw:wild", "kaw:heavy", "kaw:roam", "kaw:calm"]}},
+    "minecraft:on_tame": {"remove": {"component_groups": ["kaw:wild"]}, "add": {"component_groups": ["kaw:tame"]}},
+    "kaw:be_follow_small": {
+      "remove": {"component_groups": ["kaw:air", "kaw:light", "kaw:follow_big", "kaw:roam", "kaw:sit", "kaw:ride_ground", "kaw:ride_air"]},
+      "add": {"component_groups": ["kaw:heavy", "kaw:follow_small", "kaw:guard", "kaw:fight", "kaw:calm"]},
+      "set_property": {"kingdomsatwar:mode": 0, "kingdomsatwar:flying": false}
+    },
+    "kaw:be_follow_big": {
+      "remove": {"component_groups": ["kaw:air", "kaw:light", "kaw:follow_small", "kaw:roam", "kaw:sit", "kaw:ride_ground", "kaw:ride_air"]},
+      "add": {"component_groups": ["kaw:heavy", "kaw:follow_big", "kaw:guard", "kaw:fight", "kaw:calm"]},
+      "set_property": {"kingdomsatwar:mode": 0, "kingdomsatwar:flying": false}
+    },
+    "kaw:be_sit": {
+      "remove": {"component_groups": ["kaw:air", "kaw:light", "kaw:follow_small", "kaw:follow_big", "kaw:roam", "kaw:guard", "kaw:fight", "kaw:ride_ground", "kaw:ride_air"]},
+      "add": {"component_groups": ["kaw:heavy", "kaw:sit", "kaw:calm"]},
+      "set_property": {"kingdomsatwar:mode": 1, "kingdomsatwar:flying": false}
+    },
+    "kaw:be_roam": {
+      "remove": {"component_groups": ["kaw:air", "kaw:light", "kaw:follow_small", "kaw:follow_big", "kaw:sit", "kaw:guard", "kaw:ride_ground", "kaw:ride_air"]},
+      "add": {"component_groups": ["kaw:heavy", "kaw:roam", "kaw:fight", "kaw:calm"]},
+      "set_property": {"kingdomsatwar:mode": 2, "kingdomsatwar:flying": false}
+    },
+    "kaw:be_wild": {
+      "remove": {"component_groups": ["kaw:air", "kaw:light", "kaw:follow_small", "kaw:follow_big", "kaw:sit", "kaw:guard", "kaw:fight", "kaw:ride_ground", "kaw:ride_air"]},
+      "add": {"component_groups": ["kaw:heavy", "kaw:roam", "kaw:calm"]},
+      "set_property": {"kingdomsatwar:mode": 2, "kingdomsatwar:flying": false}
+    },
+    "kaw:be_flying": {
+      "remove": {
+        "component_groups": ["kaw:heavy", "kaw:follow_small", "kaw:follow_big", "kaw:roam", "kaw:sit", "kaw:guard", "kaw:fight", "kaw:calm", "kaw:ride_ground", "kaw:ride_air"]
+      },
+      "add": {"component_groups": ["kaw:air", "kaw:light"]},
+      "set_property": {"kingdomsatwar:flying": true}
+    },
+    "kaw:be_ridden": {
+      "remove": {"component_groups": ["kaw:air", "kaw:light", "kaw:follow_small", "kaw:follow_big", "kaw:roam", "kaw:sit", "kaw:guard", "kaw:fight", "kaw:calm", "kaw:ride_air"]},
+      "add": {"component_groups": ["kaw:heavy", "kaw:ride_ground"]},
+      "set_property": {"kingdomsatwar:mode": 0, "kingdomsatwar:flying": false}
+    },
+    "kaw:be_ridden_air": {
+      "remove": {"component_groups": ["kaw:heavy", "kaw:follow_small", "kaw:follow_big", "kaw:roam", "kaw:sit", "kaw:guard", "kaw:fight", "kaw:calm", "kaw:ride_ground"]},
+      "add": {"component_groups": ["kaw:air", "kaw:light", "kaw:ride_air"]},
+      "set_property": {"kingdomsatwar:mode": 0, "kingdomsatwar:flying": true}
+    },
+    "kaw:be_ridden_sinking": {
+      "remove": {"component_groups": ["kaw:light", "kaw:follow_small", "kaw:follow_big", "kaw:roam", "kaw:sit", "kaw:guard", "kaw:fight", "kaw:calm", "kaw:ride_ground"]},
+      "add": {"component_groups": ["kaw:air", "kaw:heavy", "kaw:ride_air"]},
+      "set_property": {"kingdomsatwar:mode": 0, "kingdomsatwar:flying": true}
+    },
+    "kaw:rider_on": {},
+    "kaw:rider_off": {},
+    "kaw:foe_lost": {},
+    "kaw:foe_seen": {"queue_command": {"target": "target", "command": "tag @s add kaw_seen"}},
+    "kaw:touch_feed": {},
+    "kaw:touch_gem": {},
+    "kaw:touch_armor": {},
+    "kaw:touch_shear": {},
+    "kaw:touch_repair": {},
+    "kaw:touch_command": {}
+  }
+}

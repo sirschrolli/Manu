@@ -1,0 +1,32 @@
+{
+  "values": [
+    "minecraft:wooden_sword",
+    "minecraft:stone_sword",
+    "minecraft:copper_sword",
+    "minecraft:iron_sword",
+    "minecraft:golden_sword",
+    "minecraft:diamond_sword",
+    "minecraft:netherite_sword",
+    "kingdomsatwar:steel_sword",
+    "kingdomsatwar:draconium_sword",
+    "kingdomsatwar:nightsteel_sword",
+    "kingdomsatwar:abyssite_sword",
+    "kingdomsatwar:mithril_sword",
+    "kingdomsatwar:abyssite_greatsword",
+    "kingdomsatwar:moonsilver_blade",
+    "kingdomsatwar:meteor_blade",
+    "kingdomsatwar:claw_blade",
+    "kingdomsatwar:ember_fang_blade",
+    "kingdomsatwar:crypt_blade",
+    "kingdomsatwar:phase_blade",
+    "kingdomsatwar:minute_hand",
+    "kingdomsatwar:cutlass",
+    "kingdomsatwar:khopesh",
+    "kingdomsatwar:nightsteel_dagger",
+    "kingdomsatwar:tide_dagger",
+    "kingdomsatwar:venom_fang",
+    "kingdomsatwar:throwing_knife",
+    "kingdomsatwar:grave_sickle",
+    "kingdomsatwar:soul_scythe"
+  ]
+}

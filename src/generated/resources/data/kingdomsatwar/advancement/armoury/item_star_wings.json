@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:armoury/shields_and_wings",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.trophy.description",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.asteria"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:star_wings"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.trophy.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.star_wings"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

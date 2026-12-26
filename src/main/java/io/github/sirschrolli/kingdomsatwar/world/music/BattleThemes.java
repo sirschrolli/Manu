@@ -1,0 +1,109 @@
+package io.github.sirschrolli.kingdomsatwar.world.music;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Die Musik der Kämpfe (seit 4.0.11): Welcher Boss welches Kampfthema hat. Der Client erkennt den Boss an seiner Bossleiste
+ * ({@code boss.kingdomsatwar.<boss>}, bei den Mini-Bossen {@code boss.kingdomsatwar.<art>.named}, beim Herrscher eines Reichs
+ * {@code entity.kingdomsatwar.realm_warrior.of}). Jedes Thema hat zwei Stufen: Stufe 1, solange der Boss mehr als die Hälfte
+ * seines Lebens hat, Stufe 2 darunter (und dabei bleibt es). Verschwindet die Leiste, nachdem der Boss fast besiegt war, endet die
+ * Musik mit dem Siegesklang. Die Stücke entstehen mit {@code tools/audio/battle_music.py}; Schrolli der Schöpfer behält seine
+ * eigene Musik.
+ */
+public final class BattleThemes {
+    /** Die fünf Themen (Teil des Namens der Stücke: {@code music.battle_<thema>_<stufe>}). */
+    public static final List<String> THEMES = List.of("dragon", "magic", "beast", "dark", "warrior");
+    /** Unter diesem Anteil seines Lebens kämpft der Boss in Stufe 2. */
+    public static final float STAGE_TWO = 0.5f;
+    /** Verschwindet die Leiste unter diesem Anteil, ist der Boss gefallen: der Siegesklang. */
+    public static final float FALLEN = 0.12f;
+    public static final String VICTORY = "music.victory";
+
+    private static final Map<String, String> BOSSES = new HashMap<>();
+    private static final Map<String, String> MINI_BOSSES = new HashMap<>();
+
+    static {
+        put(BOSSES, "dragon", "fire", "ice", "lightning", "nature", "earth", "water", "shadow");
+        put(BOSSES, "magic", "mage_fire", "mage_ice", "mage_lightning", "mage_nature", "mage_earth", "mage_water", "mystic",
+                "sea_witch", "ignara", "star", "dungeon_master");
+        put(BOSSES, "beast", "world_eater", "kraken", "reef", "quetzara", "moth", "star_weaver", "keeper", "anni", "anni2");
+        put(BOSSES, "dark", "phasmor", "sordin", "soul_shepherd", "void");
+        put(BOSSES, "warrior", "forge", "robber_knight", "ventor", "hour_warden");
+        put(MINI_BOSSES, "beast", "brood_mother", "chorus_warden", "cyclops", "fungal_colossus", "jackal_warden", "keeper", "minotaur",
+                "moth", "mycelium_mother", "spider_queen", "star_weaver", "thorn_queen", "troll_father", "anni", "anni2");
+        put(MINI_BOSSES, "dark", "chain_lord", "crypt_king", "ghost_captain", "necromancer", "sand_pharaoh", "shadow_archivist",
+                "soul_shepherd", "void_keeper", "wild_huntsman");
+        put(MINI_BOSSES, "magic", "rune_warden", "sea_witch");
+        put(MINI_BOSSES, "warrior", "brass_sentinel", "clockmaker", "gorrak", "hour_warden", "spider_knight");
+    }
+
+    private BattleThemes() {}
+
+    private static void put(Map<String, String> map, String theme, String... bosses) {
+        for (String boss : bosses) {
+            map.put(boss, theme);
+        }
+    }
+
+    /** Bosse mit eigener Musik (sie bekommen keine Kampfmusik): Schrolli der Schöpfer in allen Gestalten. */
+    public static boolean ownMusic(String boss) {
+        return boss.startsWith("schrolli");
+    }
+
+    /** Das Thema zum Übersetzungsschlüssel einer Bossleiste, sonst {@code null} (fremde Leisten, Wettbewerbe, Überfälle …). */
+    public static @Nullable String themeOf(@Nullable String barKey) {
+        if (barKey == null) {
+            return null;
+        }
+        if (barKey.equals("entity.kingdomsatwar.realm_warrior.of")) {
+            return "warrior";
+        }
+        String prefix = "boss.kingdomsatwar.";
+        if (!barKey.startsWith(prefix)) {
+            return null;
+        }
+        String rest = barKey.substring(prefix.length());
+        if (rest.endsWith(".named")) {
+            return MINI_BOSSES.get(rest.substring(0, rest.length() - ".named".length()));
+        }
+        return BOSSES.get(rest);
+    }
+
+    /** Alle Bosse und Mini-Bosse mit Kampfmusik (für den Test). */
+    public static Map<String, String> bosses() {
+        return Map.copyOf(BOSSES);
+    }
+
+    public static Map<String, String> miniBosses() {
+        return Map.copyOf(MINI_BOSSES);
+    }
+
+    /** Die Stufe nach dem Anteil des Lebens. */
+    public static int stage(float progress) {
+        return progress < STAGE_TWO ? 2 : 1;
+    }
+
+    /** Das Stück (Klangereignis ohne Namensraum). */
+    public static String piece(String theme, int stage) {
+        return "music.battle_" + theme + "_" + stage;
+    }
+
+    /** Alle Stücke der Kämpfe samt Siegesklang. */
+    public static List<String> pieces() {
+        List<String> out = new java.util.ArrayList<>();
+        for (String theme : THEMES) {
+            out.add(piece(theme, 1));
+            out.add(piece(theme, 2));
+        }
+        out.add(VICTORY);
+        return out;
+    }
+
+    /** Ist dieses Klangereignis (Pfad) eines der Stücke der Kämpfe? */
+    public static boolean isPiece(String path) {
+        return path.startsWith("music.battle_") || path.equals(VICTORY);
+    }
+}

@@ -1,0 +1,27 @@
+{
+  "parent": "kingdomsatwar:kingdoms/preserves",
+  "criteria": {
+    "hangover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.hangover.description"
+    },
+    "hidden": true,
+    "icon": {
+      "id": "kingdomsatwar:rollmops"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.hangover.title"
+    }
+  },
+  "requirements": [
+    [
+      "hangover"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

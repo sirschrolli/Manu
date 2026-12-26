@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "minecraft:iron_chain",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "ICI"
+  ],
+  "result": {
+    "id": "kingdomsatwar:shackles"
+  }
+}

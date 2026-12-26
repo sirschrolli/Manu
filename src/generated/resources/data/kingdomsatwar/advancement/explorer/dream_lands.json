@@ -1,0 +1,153 @@
+{
+  "parent": "kingdomsatwar:explorer/root",
+  "criteria": {
+    "land_abyssal_sea": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_crystal_chasms": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_fae_meadows": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_fae_mushroom_grove": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_floating_isles": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_glimmer_meadows": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_glimmerwood": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_moonlit_lakes": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_pale_wastes": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_shadow_depths": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_shadow_forest": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_shadow_peaks": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_soul_marsh": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_thornwild": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_urmeer_coral_garden": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_urmeer_deep": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_urmeer_glow_depths": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_urmeer_isles": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_urmeer_kelp_forest": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_urmeer_pearl_grounds": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_urmeer_reef": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_urmeer_trench": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.dream_lands.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:glow_berries"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.explorer.dream_lands.title"
+    }
+  },
+  "requirements": [
+    [
+      "land_shadow_forest"
+    ],
+    [
+      "land_pale_wastes"
+    ],
+    [
+      "land_crystal_chasms"
+    ],
+    [
+      "land_soul_marsh"
+    ],
+    [
+      "land_shadow_peaks"
+    ],
+    [
+      "land_glimmer_meadows"
+    ],
+    [
+      "land_abyssal_sea"
+    ],
+    [
+      "land_floating_isles"
+    ],
+    [
+      "land_shadow_depths"
+    ],
+    [
+      "land_glimmerwood"
+    ],
+    [
+      "land_fae_meadows"
+    ],
+    [
+      "land_fae_mushroom_grove"
+    ],
+    [
+      "land_moonlit_lakes"
+    ],
+    [
+      "land_thornwild"
+    ],
+    [
+      "land_urmeer_isles"
+    ],
+    [
+      "land_urmeer_reef"
+    ],
+    [
+      "land_urmeer_deep"
+    ],
+    [
+      "land_urmeer_trench"
+    ],
+    [
+      "land_urmeer_kelp_forest"
+    ],
+    [
+      "land_urmeer_glow_depths"
+    ],
+    [
+      "land_urmeer_coral_garden"
+    ],
+    [
+      "land_urmeer_pearl_grounds"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

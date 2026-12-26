@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/fishing",
+  "criteria": {
+    "won": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.fishing_contest.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:gold_angler_trophy"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.fishing_contest.title"
+    }
+  },
+  "requirements": [
+    [
+      "won"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

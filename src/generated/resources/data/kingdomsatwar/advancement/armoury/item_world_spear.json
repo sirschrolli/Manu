@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:armoury/legendary",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.trophy.description",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.world_eater"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:world_spear"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.trophy.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.world_spear"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

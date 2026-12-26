@@ -1,0 +1,12 @@
+{
+  "remove": ["minecraft:navigation.hover", "minecraft:movement.hover"],
+  "components": {
+    "minecraft:navigation.fly": {"can_path_from_air": true},
+    "minecraft:movement.glide": {"start_speed": 0.1, "speed_when_turning": 0.2},
+    "minecraft:movement": {"value": 1.8},
+    "minecraft:damage_sensor": {"triggers": [{"cause": "fall", "deals_damage": "no"}]},
+    "minecraft:behavior.nearest_attackable_target": {"priority": 1, "must_see": true, "must_reach": false, "reselect_targets": true, "within_radius": 48, "scan_interval": 20, "entity_types": [{"filters": {"test": "is_family", "subject": "other", "value": "player"}, "max_dist": 48}]},
+    "minecraft:behavior.swoop_attack": {"priority": 2, "delay_range": {"min": 10, "max": 20}, "damage_reach": 0.2, "speed_multiplier": 1},
+    "minecraft:behavior.circle_around_anchor": {"priority": 3, "radius_change": 1, "radius_adjustment_chance": 0.004, "height_adjustment_chance": 0.002857, "goal_radius": 1, "angle_change": 15, "radius_range": {"min": 5, "max": 15}, "height_offset_range": {"min": -4, "max": 5}, "height_above_target_range": {"min": 12, "max": 24}}
+  }
+}

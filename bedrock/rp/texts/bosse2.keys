@@ -1,0 +1,34 @@
+# Texte der Java-Mod für die Bosse der Welten
+message.kingdomsatwar.reef_colossus.*
+atoll.kingdomsatwar.*
+message.kingdomsatwar.moth_queen.*
+block.kingdomsatwar.moth_cocoon.*
+entity.kingdomsatwar.asteria.*
+entity.kingdomsatwar.miss_mystik.*
+block.kingdomsatwar.stage_hat.*
+entity.kingdomsatwar.anni_troll.*
+block.kingdomsatwar.error_core.*
+message.kingdomsatwar.shattered_king.*
+throne.kingdomsatwar.*
+message.kingdomsatwar.world_eater.*
+hoard.kingdomsatwar.*
+title.kingdomsatwar.world_savior.*
+title.kingdomsatwar.world_savior
+message.kingdomsatwar.world_savior
+title.kingdomsatwar.godslayer.*
+title.kingdomsatwar.godslayer
+message.kingdomsatwar.godslayer
+block.kingdomsatwar.glut_anvil.*
+entity.kingdomsatwar.schrolli.*
+message.kingdomsatwar.schrolli.*
+block.kingdomsatwar.creator_altar.*
+block.kingdomsatwar.starstone.*
+biome.kingdomsatwar.arcane_sphere = dimension.kingdomsatwar.arcane_sphere
+biome.kingdomsatwar.creation = dimension.kingdomsatwar.creation
+biome.kingdomsatwar.ember_forge = dimension.kingdomsatwar.ember_forge
+biome.kingdomsatwar.error_space = dimension.kingdomsatwar.error_space
+biome.kingdomsatwar.moon_stage = dimension.kingdomsatwar.moon_stage
+biome.kingdomsatwar.star_canopy = dimension.kingdomsatwar.star_canopy
+biome.kingdomsatwar.throne_realm = dimension.kingdomsatwar.throne_realm
+biome.kingdomsatwar.world_maw = dimension.kingdomsatwar.world_maw
+kraken.kingdomsatwar.*

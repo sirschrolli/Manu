@@ -1,0 +1,13 @@
+{
+  "ruby_blade": {
+    "minecraft:item": {
+      "components": {
+        "minecraft:cooldown": {
+          "category": "kaw_ruby_blade",
+          "duration": 8,
+          "type": "use"
+        }
+      }
+    }
+  }
+}

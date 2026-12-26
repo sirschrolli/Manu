@@ -1,0 +1,45 @@
+{
+  "parent": "kingdomsatwar:angler/root",
+  "criteria": {
+    "water_deep": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_salt": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_salt_cold": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_salt_warm": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.angler.salt_water.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:cod"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.angler.salt_water.title"
+    }
+  },
+  "requirements": [
+    [
+      "water_salt"
+    ],
+    [
+      "water_salt_warm"
+    ],
+    [
+      "water_salt_cold"
+    ],
+    [
+      "water_deep"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

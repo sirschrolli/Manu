@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:milestones/branches",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.branch.description",
+      "with": [
+        {
+          "translate": "hero.kingdomsatwar.branch.ranger"
+        }
+      ]
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:bow"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.milestones.branch_ranger.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

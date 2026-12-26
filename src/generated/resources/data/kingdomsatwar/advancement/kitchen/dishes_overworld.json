@@ -1,0 +1,267 @@
+{
+  "parent": "kingdomsatwar:kitchen/root",
+  "criteria": {
+    "dish_apple_strudel": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_bratwurst_sauerkraut": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_bread_platter": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_cabbage_rolls": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_cave_fish_pan": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_cheesecake": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_deep_sea_glow_soup": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_farmers_salad": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_farmhouse_bread": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_fish_cakes": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_fish_meuniere": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_fish_pie": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_fried_potatoes": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_fruit_salad": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_goulash": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_herb_quark_potatoes": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_honey_cake": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_kaiserschmarrn": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_mint_tea": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_mussels_in_wine": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_onion_soup": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_onion_tart": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_pancakes": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_pickled_fish": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_potato_soup": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_river_fish_soup": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_roast_chicken": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_roast_lamb_mint": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_roast_pork": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_royal_fish_feast": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_salt_crusted_fish": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_schnitzel": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_seafood_skewer": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_seafood_stew": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_smoked_fish_salad": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_strawberry_cake": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_strawberry_milk": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_sushi_platter": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_tarte_flambee": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_truffle_risotto": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_venison_ragout": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kitchen.dishes_overworld.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:cheese_spaetzle"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kitchen.dishes_overworld.title"
+    }
+  },
+  "requirements": [
+    [
+      "dish_river_fish_soup"
+    ],
+    [
+      "dish_fish_meuniere"
+    ],
+    [
+      "dish_salt_crusted_fish"
+    ],
+    [
+      "dish_seafood_stew"
+    ],
+    [
+      "dish_mussels_in_wine"
+    ],
+    [
+      "dish_seafood_skewer"
+    ],
+    [
+      "dish_sushi_platter"
+    ],
+    [
+      "dish_deep_sea_glow_soup"
+    ],
+    [
+      "dish_cave_fish_pan"
+    ],
+    [
+      "dish_fish_cakes"
+    ],
+    [
+      "dish_smoked_fish_salad"
+    ],
+    [
+      "dish_fish_pie"
+    ],
+    [
+      "dish_pickled_fish"
+    ],
+    [
+      "dish_goulash"
+    ],
+    [
+      "dish_potato_soup"
+    ],
+    [
+      "dish_onion_soup"
+    ],
+    [
+      "dish_fried_potatoes"
+    ],
+    [
+      "dish_schnitzel"
+    ],
+    [
+      "dish_pancakes"
+    ],
+    [
+      "dish_venison_ragout"
+    ],
+    [
+      "dish_truffle_risotto"
+    ],
+    [
+      "dish_cabbage_rolls"
+    ],
+    [
+      "dish_roast_chicken"
+    ],
+    [
+      "dish_roast_pork"
+    ],
+    [
+      "dish_farmhouse_bread"
+    ],
+    [
+      "dish_onion_tart"
+    ],
+    [
+      "dish_apple_strudel"
+    ],
+    [
+      "dish_cheesecake"
+    ],
+    [
+      "dish_honey_cake"
+    ],
+    [
+      "dish_farmers_salad"
+    ],
+    [
+      "dish_bread_platter"
+    ],
+    [
+      "dish_fruit_salad"
+    ],
+    [
+      "dish_roast_lamb_mint"
+    ],
+    [
+      "dish_herb_quark_potatoes"
+    ],
+    [
+      "dish_bratwurst_sauerkraut"
+    ],
+    [
+      "dish_tarte_flambee"
+    ],
+    [
+      "dish_strawberry_cake"
+    ],
+    [
+      "dish_kaiserschmarrn"
+    ],
+    [
+      "dish_mint_tea"
+    ],
+    [
+      "dish_strawberry_milk"
+    ],
+    [
+      "dish_royal_fish_feast"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

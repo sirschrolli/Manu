@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/brewing",
+  "criteria": {
+    "brewmaster": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.brewmaster.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:ale"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.brewmaster.title"
+    }
+  },
+  "requirements": [
+    [
+      "brewmaster"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,25 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "component": "minecraft:dyed_color",
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "kingdomsatwar:item/steel_barding"
+    },
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "kingdomsatwar:item/steel_barding_caparison",
+      "tints": [
+        {
+          "type": "minecraft:constant",
+          "value": -1
+        },
+        {
+          "type": "minecraft:dye",
+          "default": 16777215
+        }
+      ]
+    },
+    "property": "minecraft:has_component"
+  }
+}

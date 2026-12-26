@@ -1,0 +1,65 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "kingdomsatwar:hero_orbit",
+      "basic_render_parameters": {
+        "material": "particles_add",
+        "texture": "textures/kaw/particle/hero_glow"
+      }
+    },
+    "components": {
+      "minecraft:emitter_initialization": {
+        "creation_expression": "variable.count = variable.count ?? 4; variable.span = variable.span ?? 0.2; variable.kinds = variable.kinds ?? 3; variable.turn = variable.turn ?? 0; variable.pace = variable.pace ?? 140; variable.radius = variable.radius ?? 0.8; variable.high = variable.high ?? 0.08; variable.wave = variable.wave ?? 0; variable.size = variable.size ?? 0.08; variable.gold = variable.gold ?? 0; variable.move ?? { variable.move.x = 0; variable.move.y = 0; variable.move.z = 0; }; variable.a ?? { variable.a.r = 1; variable.a.g = 1; variable.a.b = 1; }; variable.b ?? { variable.b.r = 1; variable.b.g = 1; variable.b.b = 1; }; variable.c ?? { variable.c.r = 1; variable.c.g = 1; variable.c.b = 1; }; variable.rate = variable.count / variable.span; variable.kind = 0; variable.golden = 0; variable.tone = 0; variable.wide = variable.size;"
+      },
+      "minecraft:emitter_rate_steady": {
+        "spawn_rate": "variable.rate",
+        "max_particles": 40
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": "variable.span + 0.03"
+      },
+      "minecraft:emitter_shape_point": {
+        "offset": [
+          "(math.mod(math.floor(variable.emitter_age * variable.rate + 0.5), variable.kinds) > 2.5 ? math.cos(variable.particle_random_1 * 360) * (variable.gold * (variable.particle_random_4 < 0.25) ? variable.radius : 0.4 + variable.particle_random_2 * 0.25) : math.cos(variable.turn + variable.emitter_age * variable.pace + math.mod(math.floor(variable.emitter_age * variable.rate + 0.5), variable.kinds) * 120) * variable.radius) + variable.move.x * variable.emitter_age",
+          "(math.mod(math.floor(variable.emitter_age * variable.rate + 0.5), variable.kinds) > 2.5 ? (variable.gold * (variable.particle_random_4 < 0.25) ? 0.1 : 0.2 + variable.particle_random_3 * 1.4) : variable.high + variable.wave * math.sin(variable.turn + variable.emitter_age * variable.pace + math.mod(math.floor(variable.emitter_age * variable.rate + 0.5), variable.kinds) * 114.6)) + variable.move.y * variable.emitter_age",
+          "(math.mod(math.floor(variable.emitter_age * variable.rate + 0.5), variable.kinds) > 2.5 ? math.sin(variable.particle_random_1 * 360) * (variable.gold * (variable.particle_random_4 < 0.25) ? variable.radius : 0.4 + variable.particle_random_2 * 0.25) : math.sin(variable.turn + variable.emitter_age * variable.pace + math.mod(math.floor(variable.emitter_age * variable.rate + 0.5), variable.kinds) * 120) * variable.radius) + variable.move.z * variable.emitter_age"
+        ]
+      },
+      "minecraft:particle_initial_speed": 0,
+      "minecraft:particle_initialization": {
+        "per_render_expression": "variable.kind = math.round((variable.particle_lifetime - 0.55) * 1000); variable.golden = variable.gold * (variable.kind > 2.5) * (variable.particle_random_4 < 0.25); variable.tone = variable.kind > 2.5 ? math.floor(variable.particle_random_3 * 2.99) : variable.kind; variable.wide = variable.golden ? 0.09 : (variable.kind > 2.5 ? 0.05 : variable.size);"
+      },
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "0.55 + 0.001 * math.mod(math.floor(variable.emitter_age * variable.rate + 0.5), variable.kinds)"
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "variable.wide",
+          "variable.wide"
+        ],
+        "facing_camera_mode": "lookat_xyz",
+        "uv": {
+          "texture_width": 1,
+          "texture_height": 1,
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            1,
+            1
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          "variable.golden ? 0.949 : (variable.tone < 0.5 ? variable.a.r : (variable.tone < 1.5 ? variable.b.r : variable.c.r))",
+          "variable.golden ? 0.757 : (variable.tone < 0.5 ? variable.a.g : (variable.tone < 1.5 ? variable.b.g : variable.c.g))",
+          "variable.golden ? 0.306 : (variable.tone < 0.5 ? variable.a.b : (variable.tone < 1.5 ? variable.b.b : variable.c.b))",
+          "1 - variable.particle_age / variable.particle_lifetime"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "item_chain_barding": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_cloak": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_creator_halo": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_creator_rings": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_creator_wings": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_draconium_dragon_armor": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_dragon_shield": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_fae_elytra": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_glitch_wings": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_hood": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_mirror_shield": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_mithril_barding": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_mystic_top_hat": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_shield": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_star_wings": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_steel_barding": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_steel_buckler": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_steel_dragon_armor": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_tabard": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_tower_shield": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_wyvernit_glider": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.shields_and_wings.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:dragon_shield"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.shields_and_wings.title"
+    }
+  },
+  "requirements": [
+    [
+      "item_shield"
+    ],
+    [
+      "item_steel_buckler"
+    ],
+    [
+      "item_tower_shield"
+    ],
+    [
+      "item_dragon_shield"
+    ],
+    [
+      "item_mirror_shield"
+    ],
+    [
+      "item_wyvernit_glider"
+    ],
+    [
+      "item_chain_barding"
+    ],
+    [
+      "item_steel_barding"
+    ],
+    [
+      "item_mithril_barding"
+    ],
+    [
+      "item_steel_dragon_armor"
+    ],
+    [
+      "item_draconium_dragon_armor"
+    ],
+    [
+      "item_hood"
+    ],
+    [
+      "item_tabard"
+    ],
+    [
+      "item_cloak"
+    ],
+    [
+      "item_fae_elytra"
+    ],
+    [
+      "item_star_wings"
+    ],
+    [
+      "item_glitch_wings"
+    ],
+    [
+      "item_creator_wings"
+    ],
+    [
+      "item_creator_halo"
+    ],
+    [
+      "item_creator_rings"
+    ],
+    [
+      "item_mystic_top_hat"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

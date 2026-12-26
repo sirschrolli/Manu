@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:armoury/relics",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.own.relic"
+    },
+    "icon": {
+      "id": "kingdomsatwar:immortal_apple"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.own.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.immortal_apple"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

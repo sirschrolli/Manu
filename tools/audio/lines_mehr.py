@@ -1,0 +1,415 @@
+"""
+Mehr vom Erzähler (seit 1.0 Beta 17): was er außerhalb der Kapitelkarten sagt. Gleiche Form wie in lines.py (das diese Listen mit
+anbietet): "id", "style" (Regieanweisung auf Englisch) und der Text in "de"/"en"; wo die Aussprache es verlangt, "de_tts"/"en_tts".
+
+  * MOMENTS – besondere Augenblicke: neue Welten, die eigene Siedlung, der Blutmond, der erste Flug … und die Schranken der Geschichte
+  * BOSSES  – eine Zeile, wenn ein Boss erwacht (Kennung „boss_“ und der Name seiner Bossleiste, siehe client/story/BossNarration)
+  * PAGES   – die Seiten der Chronik zum Vorlesen; "de"/"en" sind Listen von Absätzen, die einzeln gesprochen und danach zusammengefügt werden
+
+Dateien: sounds/story/<id>_<de|en>.ogg, die Seiten sounds/story/page_<id>_<de|en>.ogg.
+"""
+from __future__ import annotations
+
+MOMENTS = [
+    # --- die Geschichte geht der Reihe nach
+    dict(id="circle_early", style="quiet and mysterious, then kindly guiding",
+         de="Sechs Steine, stumm und kalt. Merk dir diesen Ort. Doch zuerst braucht die Welt dein Königreich.",
+         en="Six stones, silent and cold. Remember this place. But first, the world needs your kingdom."),
+    dict(id="gate_dragons", style="hushed, next to a sleeping giant",
+         de="Dieser Schlaf ist zu tief. Finde zuerst den Ort, an dem er begann: den Kreis der sechs Steine.",
+         en="This sleep runs too deep. First find the place where it began: the ring of six stones."),
+    dict(id="gate_void", style="dark and quiet, in awe of the beating heart",
+         de="Das Herz schlägt, doch es gehorcht dir nicht. Es folgt nur einem gekrönten Haupt.",
+         en="The heart beats, but it will not obey you. It follows only a crowned head."),
+    dict(id="gate_creator", style="solemn and grave, pointing to unfinished work",
+         de="Der Altar schweigt. Noch nagt etwas an den Wurzeln der Welten. Erst wenn es tot ist, wird der Schöpfer dich hören.",
+         en="The altar is silent. Something still gnaws at the roots of the worlds. Only when it is dead will the Creator hear you."),
+    dict(id="first_shard", style="full of wonder, softly brightening",
+         de="Der Stein nimmt den Splitter an. Ein Licht, das Jahrhunderte dunkel war, beginnt zu leuchten.",
+         en="The stone accepts the shard. A light that was dark for centuries begins to glow."),
+    # --- die eigene Siedlung und der Krieg
+    dict(id="town_founded", style="warm and hopeful, by a campfire",
+         de="Ein Banner im Wind, ein Feuer, ein paar Zelte. So haben alle großen Reiche begonnen.",
+         en="A banner in the wind, a fire, a few tents. This is how all great realms began."),
+    dict(id="town_village", style="warm and content, smiling",
+         de="Aus dem Lager ist ein Dorf geworden. Rauch steigt aus den Schornsteinen, und am Abend hört man Lachen.",
+         en="The camp has become a village. Smoke rises from the chimneys, and in the evening there is laughter."),
+    dict(id="town_market", style="pleased, with a knowing smile",
+         de="Händler fragen nach dem Weg zu dir. Dein Dorf ist jetzt ein Marktflecken – und auf Märkten wird geredet.",
+         en="Merchants are asking the way to you. Your village is a market town now – and at markets, people talk."),
+    dict(id="town_city", style="proud and majestic, then a quiet warning",
+         de="Eine Stadt. Dein Name steht jetzt auf Karten, die du nie gesehen hast. Nicht jeder liest ihn gern.",
+         en="A city. Your name now stands on maps you have never seen. Not everyone is glad to read it."),
+    dict(id="castle_taken", style="triumphant and firm",
+         de="Die erste Burg ist gefallen. Von heute an übersieht dich niemand mehr.",
+         en="The first castle has fallen. From this day on, no one will overlook you."),
+    dict(id="raid", style="urgent, rallying the defenders",
+         de="Hörner vor den Mauern. Sie kommen. Zeig ihnen, wem dieses Land gehört.",
+         en="Horns beyond the walls. They are coming. Show them who this land belongs to."),
+    # --- andere Welten
+    dict(id="world_nether", style="low and wary, heat all around",
+         de="Der Nether. Hier brennt die Welt von innen. Achte auf deine Schritte – und trau dem Boden nicht.",
+         en="The Nether. Here the world burns from within. Mind your steps – and do not trust the ground."),
+    dict(id="world_end", style="lonely and slow, full of quiet awe",
+         de="Das Ende der Welt. Weiter führt keine Straße. Und doch wohnt hier etwas, das sehr alt ist … und sehr allein.",
+         en="The end of the world. No road leads any further. And yet something lives here that is very old … and very alone."),
+    dict(id="world_fae", style="enchanted and playful, with a hint of danger",
+         de="Das Feenreich. Hier scheint der Mond auch am Tag, und nichts ist so harmlos, wie es aussieht.",
+         en="The Fae Realm. Here the moon shines even by day, and nothing is as harmless as it looks."),
+    dict(id="world_urmeer", style="deep, slow and vast, like the sea itself",
+         de="Das Urmeer. Älter als jedes Land. Was hier unten schwimmt, hat noch nie einen König gesehen.",
+         en="The Primordial Sea. Older than any land. What swims down here has never seen a king."),
+    dict(id="world_mirror", style="whispering and uneasy, looking over the shoulder",
+         de="Das Spiegelreich. Alles ist, wie du es kennst. Nur dass hier jemand zurückblickt.",
+         en="The Mirror Realm. Everything is as you know it. Only that here, someone is looking back."),
+    # --- was nicht jeden Tag geschieht
+    dict(id="blood_moon", style="low and ominous, then daring",
+         de="Der Mond ist rot. In solchen Nächten bleiben kluge Leute im Haus … und Helden greifen zum Schwert.",
+         en="The moon is red. On nights like this, the wise stay indoors … and heroes reach for their swords."),
+    dict(id="eclipse", style="hushed, astonished",
+         de="Am helllichten Tag wird es Nacht. Selbst die Vögel schweigen.",
+         en="In broad daylight, night falls. Even the birds are silent."),
+    dict(id="wild_hunt", style="whispering with rising dread",
+         de="Hörst du die Hunde? Die Wilde Jagd reitet. Lauf nicht vor ihr davon. Sie liebt es, wenn jemand läuft.",
+         en="Do you hear the hounds? The Wild Hunt rides. Do not run from it. It loves it when someone runs."),
+    dict(id="eruption", style="alarmed and urgent",
+         de="Der Berg hat lange geschwiegen. Jetzt hat er etwas zu sagen. Lauf!",
+         en="The mountain has been silent for a long time. Now it has something to say. Run!"),
+    dict(id="dungeon", style="dry and ominous, with a dark smile",
+         de="Ein Dungeon. Die Tür geht leicht auf. Hinaus kommt man schwerer.",
+         en="A dungeon. The door opens easily. Getting out is harder."),
+    dict(id="first_death", style="gentle and encouraging, helping someone up",
+         de="So endet manche Geschichte. Deine nicht. Steh auf.",
+         en="This is how many a story ends. Not yours. Get up."),
+    dict(id="hatched", style="tender and moved, barely louder than a whisper",
+         de="Die Schale bricht. Zwei Augen sehen dich an – und vergessen dich nie wieder.",
+         en="The shell breaks. Two eyes look up at you – and will never forget you."),
+    dict(id="first_flight", style="exhilarated and free, wind in the hair",
+         de="Und dann trägt dich der Wind. Von hier oben sieht selbst ein Königreich klein aus.",
+         en="And then the wind carries you. From up here, even a kingdom looks small."),
+    dict(id="vampire", style="cold, soft and seductive",
+         de="Dein Herz schlägt langsamer. Dann gar nicht mehr. Willkommen in der Nacht.",
+         en="Your heart beats slower. Then not at all. Welcome to the night."),
+    dict(id="hero_100", style="amused and proud",
+         de="Hundert Stufen. In den Tavernen erzählt man sich schon Geschichten über dich. Die Hälfte davon ist sogar wahr.",
+         en="A hundred levels. In the taverns they already tell stories about you. Half of them are even true."),
+    dict(id="hero_500", style="impressed and warm",
+         de="Fünfhundert Stufen. Inzwischen tragen Kinder deinen Namen.",
+         en="Five hundred levels. By now, children bear your name."),
+    dict(id="hero_1000", style="reverent, slow and final",
+         de="Tausend Stufen. Mehr gibt es nicht zu lernen. Nur noch zu tun.",
+         en="A thousand levels. There is nothing more to learn. Only more to do."),
+]
+
+BOSSES = [
+    # --- die sechs Drachen
+    dict(id="boss_fire", style="hushed at first, then rising to alarm",
+         de="Der Lavasee kocht. Pyrrhon erwacht!", en="The lake of lava boils. Pyrrhon awakens!"),
+    dict(id="boss_ice", style="cold and tense, breath held",
+         de="Das Eis bekommt Risse. Glaciara schlägt die Augen auf.", en="The ice begins to crack. Glaciara opens her eyes."),
+    dict(id="boss_lightning", style="tense, like the air before a storm",
+         de="Die Luft riecht nach Gewitter. Voltarion kommt.", en="The air smells of thunder. Voltarion is coming."),
+    dict(id="boss_nature", style="quiet, awestruck",
+         de="Der Hügel atmet. Verdantis erhebt sich.", en="The hill is breathing. Verdantis rises."),
+    dict(id="boss_earth", style="deep and heavy, urgent",
+         de="Die Erde bebt. Terragon ist wach!", en="The earth trembles. Terragon is awake!"),
+    dict(id="boss_water", style="slow and ominous, like a rising tide",
+         de="Das Wasser zieht sich zurück. Thalassa steigt aus der Tiefe.",
+         en="The water draws back. Thalassa rises from the deep."),
+    # --- die Gegner der Geschichte
+    dict(id="boss_shadow", style="dark, low and defiant",
+         de="Da ist er. Nyxar. Jahrhunderte hat er darauf gewartet, dass jemand dieses Tor öffnet. Lass ihn die Freude bereuen.",
+         en="There he is. Nyxar. For centuries he has waited for someone to open this gate. Make him regret his joy."),
+    dict(id="boss_void", style="sorrowful and respectful, before a sad duel",
+         de="Der Zerbrochene König erhebt sich. Er kämpft nicht aus Zorn. Er kämpft, weil ihm nichts anderes geblieben ist.",
+         en="The Shattered King rises. He does not fight out of anger. He fights because nothing else is left to him."),
+    dict(id="boss_world_eater", style="horrified, slow and heavy",
+         de="Zwölf Glieder, ein Hunger. Der Weltenfresser hat dich gewittert.",
+         en="Twelve segments, one hunger. The World-Eater has caught your scent."),
+    dict(id="boss_schrolli", style="solemn and awestruck, with a hint of humor",
+         de="Schrolli, der Schöpfer. Er hat diese Welt erdacht – und dich gleich mit. Nun will er wissen, ob du ihm gelungen bist.",
+         en="Schrolli, the Creator. He dreamed up this world – and you along with it. Now he wants to know if you turned out well."),
+    dict(id="boss_schrolli_true", style="uneasy, building to awe",
+         de="Du hast ihn zum Lächeln gebracht. Das ist kein gutes Zeichen. Jetzt siehst du sein wahres Gesicht.",
+         en="You made him smile. That is not a good sign. Now you will see his true face."),
+    dict(id="boss_schrolli_almighty", style="breathless, final and grand",
+         de="Keine Worte mehr. Kein Zurück. Nur noch du und der Allmächtige.",
+         en="No more words. No way back. Only you and the Almighty."),
+    # --- die Erzmagier
+    dict(id="boss_mage_fire", style="respectful, with crackling menace",
+         de="Ignatius. Ein Leben lang hat er mit dem Feuer gesprochen. Heute spricht es mit dir.",
+         en="Ignatius. All his life he has spoken with the fire. Today, it speaks to you."),
+    dict(id="boss_mage_ice", style="cold and quiet",
+         de="Isolde. Man sagt, ihr Herz sei aus Eis. Das stimmt nicht. Sie hat keines mehr.",
+         en="Isolde. They say her heart is made of ice. That is not true. She no longer has one."),
+    dict(id="boss_mage_lightning", style="quick and electric",
+         de="Fulgor. Bis du den Donner hörst, hat er dich längst getroffen.",
+         en="Fulgor. By the time you hear the thunder, he has already struck you."),
+    dict(id="boss_mage_nature", style="whispering, among leaves",
+         de="Sylvana. Der Wald hat ihr alles verraten. Auch deinen Namen.",
+         en="Sylvana. The forest has told her everything. Even your name."),
+    dict(id="boss_mage_earth", style="slow and heavy, dry",
+         de="Gorvan. Berge sind geduldig. Er ist es nicht.",
+         en="Gorvan. Mountains are patient. He is not."),
+    dict(id="boss_mage_water", style="soft and dangerous",
+         de="Marena. Sie spielt gern mit ihren Gästen. So wie das Meer mit Schiffen.",
+         en="Marena. She likes to play with her guests. The way the sea plays with ships."),
+    # --- die großen Bosse der Welten
+    dict(id="boss_kraken", style="hushed, dread rising from below",
+         de="Die See wird still. Zu still. Etwas Großes kommt herauf.",
+         en="The sea falls silent. Too silent. Something huge is coming up."),
+    dict(id="boss_reef", style="slow realization, growing awe",
+         de="Was du für eine Insel gehalten hast … steht auf. Karkinos, der Riffkoloss!",
+         en="What you took for an island … is standing up. Karkinos, the Reef Colossus!"),
+    dict(id="boss_sea_witch", style="sly and uneasy",
+         de="Die Meerhexe. Sie lacht, noch bevor du den Witz verstehst.",
+         en="The Sea Witch. She laughs before you understand the joke."),
+    dict(id="boss_forge", style="heavy, like hammer blows",
+         de="Malleus, der Glutschmied. Sein Hammer hat Berge geformt. Und Helden zerbrochen.",
+         en="Malleus, the Ember Smith. His hammer has shaped mountains. And broken heroes."),
+    dict(id="boss_ignara", style="reverent and dangerous",
+         de="Ignara, die Flammenpriesterin. Sie betet nicht zum Feuer. Das Feuer betet zu ihr.",
+         en="Ignara, the Flame Priestess. She does not pray to the fire. The fire prays to her."),
+    dict(id="boss_star", style="cold and beautiful, distant",
+         de="Asteria. Sie hat alle Sterne gezählt. Dich hat sie nicht mitgezählt.",
+         en="Asteria. She has counted all the stars. She did not count you."),
+    dict(id="boss_phasmor", style="whispering, doubting every shadow",
+         de="Phasmor. Glaub nicht, was du siehst. Und erst recht nicht, was du nicht siehst.",
+         en="Phasmor. Do not believe what you see. And even less what you do not."),
+    dict(id="boss_sordin", style="barely above a whisper",
+         de="Sordin, der Kantor der Stille. Sei leise. Er hört alles.",
+         en="Sordin, the Cantor of Silence. Be quiet. He hears everything."),
+    dict(id="boss_robber_knight", style="dry and scornful",
+         de="Der Raubritter. Er nennt es Wegzoll. Die Händler nennen es anders.",
+         en="The Robber Knight. He calls it a toll. The merchants call it something else."),
+    dict(id="boss_ventor", style="like an announcer in an old arena",
+         de="Ventor, der Gladiator der Winde! In dieser Arena hat noch niemand den Sturm besiegt.",
+         en="Ventor, Gladiator of the Winds! In this arena, no one has ever defeated the storm."),
+    dict(id="boss_quetzara", style="reverent and sad",
+         de="Quetzara, die Gefiederte Schlange. Ihr Volk ist längst fort. Sie bewacht es noch immer.",
+         en="Quetzara, the Feathered Serpent. Her people are long gone. She still guards them."),
+    dict(id="boss_moth", style="soft and silvery, slightly dangerous",
+         de="Noctua, die Mottenkönigin. Das Mondlicht gehört ihr. Du stehst mitten darin.",
+         en="Noctua, the Moth Queen. The moonlight belongs to her. You are standing right in it."),
+    dict(id="boss_mystic", style="like a ringmaster, theatrical, then uneasy",
+         de="Meine Damen und Herren … MissMystik! Das Publikum war noch nie so still.",
+         de_tts="Meine Damen und Herren … Miss Mystik! Das Publikum war noch nie so still.",
+         en="Ladies and gentlemen … MissMystik! The audience has never been this quiet.",
+         en_tts="Ladies and gentlemen … Miss Mystik! The audience has never been this quiet."),
+    dict(id="boss_keeper", style="deep, ancient and slow",
+         de="Der Steinhüter. Er war schon alt, als der Mond noch jung war.",
+         en="The Stone Keeper. He was already old when the moon was young."),
+    dict(id="boss_soul_shepherd", style="eerie and quiet",
+         de="Der Seelenhirte zählt seine Herde. Eine Seele fehlt ihm noch.",
+         en="The Soul Shepherd counts his flock. One soul is still missing."),
+    dict(id="boss_star_weaver", style="delicate and ominous",
+         de="Die Sternenweberin. Jeder Faden ist ein Schicksal. Deiner hängt gerade sehr locker.",
+         en="The Star Weaver. Every thread is a fate. Yours is hanging rather loose right now."),
+    dict(id="boss_hour_warden", style="measured, like a ticking clock",
+         de="Der Stundenwächter. Er hat alle Zeit der Welt. Du nicht.",
+         en="The Hour Warden. He has all the time in the world. You do not."),
+    dict(id="boss_anni", style="confused, slightly glitching, uneasy",
+         de="Anni, der Troll. Hier stimmt etwas nicht. Hier stimmt etwas nicht. Hier stimmt … etwas nicht.",
+         en="Anni, the Troll. Something is wrong here. Something is wrong here. Something … is wrong here."),
+    dict(id="boss_dungeon_master", style="amused and dark",
+         de="Manuel, der Herr der Dungeons. Jede Falle hier hat er selbst gebaut. Und er ist stolz auf alle.",
+         en="Manuel, Master of the Dungeons. He built every trap in here himself. And he is proud of them all."),
+    dict(id="boss_ender_dragon", style="cold and grave",
+         de="Der Enderdrache. Er trägt kein Siegel, und er kennt keine Gnade.",
+         en="The Ender Dragon. It carries no seal, and it knows no mercy."),
+    dict(id="boss_wither", style="dark and accusing",
+         de="Du hast ihn selbst gerufen. Der Aschenkönig vergisst so etwas nicht.",
+         en="You summoned him yourself. The Ash King does not forget such things."),
+    dict(id="boss_realm_lord", style="grudging respect, swords drawn",
+         de="Der Herr dieser Burg stellt sich dir selbst. Das muss man ihm lassen.",
+         en="The lord of this castle faces you himself. You have to give him that."),
+    # --- die kleineren Bosse
+    dict(id="boss_minotaur", style="listening into the dark, tense",
+         de="Schritte. Schwer und langsam. Der Minotaurus kennt hier jeden Winkel. Du nicht.",
+         en="Footsteps. Heavy and slow. The Minotaur knows every corner in here. You do not."),
+    dict(id="boss_necromancer", style="cold and grim",
+         de="Malachor, der Nekromant. Auf diesem Acker geht nur eine Saat auf.",
+         en="Malachor, the Necromancer. Only one kind of seed grows in this field."),
+    dict(id="boss_cyclops", style="hushed, trying not to be noticed",
+         de="Ein Auge. Mehr braucht er nicht, um dich zu sehen.",
+         en="One eye. He needs no more than that to see you."),
+    dict(id="boss_wild_huntsman", style="dread, hoofbeats closing in",
+         de="Der Wilde Jäger steigt ab. Das tut er nur, wenn ihm die Beute gefällt.",
+         en="The Wild Huntsman dismounts. He does that only when he likes the prey."),
+    dict(id="boss_crypt_king", style="solemn, in a cold crypt",
+         de="Morvan, der Gruftkönig. Er hat seine Krone mit ins Grab genommen. Und jeden, der sie holen wollte.",
+         en="Morvan, the Crypt King. He took his crown to the grave. And everyone who came to fetch it."),
+    dict(id="boss_brood_mother", style="whispering, skin crawling",
+         de="Es raschelt an den Wänden. Die Brutmutter hat Hunger. Und sehr viele Kinder.",
+         en="Something rustles on the walls. The Brood Mother is hungry. And she has a great many children."),
+    dict(id="boss_rune_warden", style="ancient and slow, stone grinding",
+         de="Die Runen glühen auf. Der Wächter der Zwerge tut, was man ihm vor tausend Jahren befohlen hat.",
+         en="The runes light up. The warden of the dwarves does what he was told a thousand years ago."),
+    dict(id="boss_troll_father", style="dry humor, wary",
+         de="Grumbold, der Trollvater. Er hat noch nie einen Gast wieder gehen lassen. Zumindest nicht am Stück.",
+         en="Grumbold, the Troll Father. He has never let a guest leave. At least not in one piece."),
+    dict(id="boss_ghost_captain", style="like an old sailor's tale",
+         de="Kapitän Schwarzflut. Sein Schiff ist gesunken. Ihm hat es nur keiner gesagt.",
+         en="Captain Blacktide. His ship went down. No one ever told him."),
+    dict(id="boss_sand_pharaoh", style="dusty and reverent",
+         de="Der Sand rieselt aus seinen Binden. Der Pharao fragt nicht, wer ihn geweckt hat. Er weiß es.",
+         en="Sand trickles from his wrappings. The Pharaoh does not ask who woke him. He knows."),
+    dict(id="boss_jackal_warden", style="low, a growl in the dark",
+         de="Der Schakal wägt dein Herz. Er hofft, dass es zu schwer ist.",
+         en="The Jackal weighs your heart. He is hoping it is too heavy."),
+    dict(id="boss_spider_queen", style="whispering, dread overhead",
+         de="Schau nicht nach oben. Die Spinnenkönigin mag es nicht, wenn man starrt.",
+         en="Do not look up. The Spider Queen does not like to be stared at."),
+    dict(id="boss_spider_knight", style="grim and clipped",
+         de="Der Spinnenritter. Er dient der Königin. Geh ihm aus dem Weg oder ins Netz.",
+         en="The Spider Knight. He serves the queen. Get out of his way, or into her web."),
+    dict(id="boss_fungal_colossus", style="slow, with disgust and wonder",
+         de="Der Boden wächst. Nein. Der Boden steht auf.",
+         en="The ground is growing. No. The ground is standing up."),
+    dict(id="boss_mycelium_mother", style="soft and unsettling",
+         de="Die Myzelmutter ist überall. Du stehst schon auf ihr.",
+         en="The Mycelium Mother is everywhere. You are already standing on her."),
+    dict(id="boss_thorn_queen", style="elegant and sharp",
+         de="Die Dornenkönigin empfängt nicht jeden. Und wer empfangen wird, bleibt.",
+         en="The Thorn Queen does not receive just anyone. And those she receives, stay."),
+    dict(id="boss_chorus_warden", style="calm, then stern",
+         de="Der Gartenhüter. Du bist auf seine Beete getreten.",
+         en="The Chorus Warden. You have stepped on his flower beds."),
+    dict(id="boss_chain_lord", style="grim, metal scraping",
+         de="Der Kettenfürst. Jedes Glied an seiner Kette hatte einmal einen Namen.",
+         en="The Chain Lord. Every link of his chain once had a name."),
+    dict(id="boss_shadow_archivist", style="whispering in a library",
+         de="Der Schattenarchivar schlägt eine leere Seite auf. Oben steht schon dein Name.",
+         en="The Shadow Archivist opens a blank page. Your name is already at the top."),
+    dict(id="boss_void_keeper", style="strange and sad",
+         de="Der Verzerrte Wärter. Er weiß nicht mehr, was er bewacht. Nur noch, dass.",
+         en="The Warped Keeper. He no longer knows what he guards. Only that he does."),
+    dict(id="boss_brass_sentinel", style="mechanical precision, tense",
+         de="Zahnräder greifen ineinander. Der Messingwächter hat dich zu Ende gerechnet.",
+         en="Gears lock together. The Brass Sentinel has finished calculating you."),
+    dict(id="boss_clockmaker", style="precise and eccentric",
+         de="Der Uhrmacher. Er baut dir gern etwas ein. Zeit wird es nicht sein.",
+         en="The Clockmaker. He would love to build something into you. It will not be time."),
+    dict(id="boss_gorrak", style="grim and dry",
+         de="Gorrak, der Kerkermeister. Eine Zelle hat er noch frei.",
+         en="Gorrak, the Jailer. He has one cell left."),
+]
+
+PAGE_STYLE = "calm and warm, an old man reading aloud from an ancient book by the fire, unhurried, vivid"
+
+PAGES = [
+    dict(id="prolog", style=PAGE_STYLE,
+         de=["Bevor es Könige gab, brach der Schatten aus der Tiefe hervor, und mit ihm Nyxar, der Schattendrache. Er verschlang "
+             "Wälder, Flüsse und ganze Völker.",
+             "Sechs Drachen stellten sich ihm entgegen: Feuer, Eis, Blitz, Natur, Erde und Wasser. Töten konnten sie ihn nicht. Also "
+             "sperrten sie ihn hinter ein Siegel, und jeder von ihnen trägt seitdem einen Splitter davon im Herzen.",
+             "Doch jahrhundertelang sickerte die Dunkelheit hindurch. Sie machte aus den Hütern Bestien, und nun zerfällt das Siegel. "
+             "Bricht es von selbst, verschlingt die Schattenwelt alles in einer einzigen Nacht."],
+         en=["Before there were kings, shadow burst from the deep, and with it came Nyxar, the Shadow Dragon. He devoured forests, "
+             "rivers and whole peoples.",
+             "Six dragons rose against him: fire, ice, lightning, nature, earth and water. They could not kill him. So they locked him "
+             "away behind a seal, and each of them has carried a shard of it in its heart ever since.",
+             "But for centuries the darkness seeped through. It turned the guardians into beasts, and now the seal is crumbling. If it "
+             "breaks on its own, the Shadow World will swallow everything in a single night."]),
+    dict(id="kingdom", style=PAGE_STYLE,
+         de=["Es gibt nur einen Weg: Jemand muss die Drachen von ihrer Last befreien, das Tor mit eigener Hand öffnen und Nyxar "
+             "besiegen. Allein schafft das niemand.",
+             "Pflanze ein Stadtbanner und gründe deine Siedlung. Mit Münzen heuerst du einen Baumeister, Bauern und Handwerker an. "
+             "Ritter und Söldner findest du in den Dörfern – sie sind der Anfang deines Heeres."],
+         en=["There is only one way: someone must free the dragons from their burden, open the gate by their own hand and defeat Nyxar. "
+             "No one can do that alone.",
+             "Plant a town banner and found your settlement. Coins buy you a builder, farmers and craftsmen. Knights and mercenaries "
+             "can be found in the villages – they are the beginning of your army."]),
+    dict(id="chronicle", style=PAGE_STYLE,
+         de=["Diese Chronik stammt von den letzten Hütern des Siegels. Generation um Generation schrieben sie auf, was sie wussten, "
+             "bis keiner mehr übrig war.",
+             "Sie führt dich zu einem Kreis aus sechs Monolithen, nicht weit vom Herzen der Welt. Dort wurde das Siegel geschmiedet, "
+             "und nur dort lässt sich das Tor mit Absicht öffnen. Die Seiten selbst weisen dir den Weg."],
+         en=["This chronicle comes from the last keepers of the seal. Generation after generation they wrote down what they knew, "
+             "until none of them were left.",
+             "It leads you to a ring of six monoliths, not far from the heart of the world. There the seal was forged, and only there "
+             "can the gate be opened on purpose. The pages themselves show you the way."]),
+    dict(id="dragons", style=PAGE_STYLE,
+         de=["Zu jedem Drachen gehört ein Monolith, und dorthin muss sein Splitter zurückkehren.",
+             "Die Drachen schlafen in ihren Nestern, jeder in seinem eigenen Land. Die Dunkelheit in ihnen lässt sie niemanden mehr "
+             "erkennen, darum kannst du sie nur im Kampf befreien. Nimm dein Heer mit. Der Drachenkompass weist dir den Weg.",
+             "Ist ein Drache von seiner Last erlöst, bleiben sein Splitter und ein Ei zurück. Zieh das Junge groß: In ihm lebt der alte "
+             "Hüter weiter – ohne den Schatten."],
+         en=["Every dragon has its monolith, and that is where its shard must return.",
+             "The dragons sleep in their nests, each in its own land. The darkness inside them no longer lets them recognise anyone, so "
+             "you can only free them in battle. Take your army. The dragon compass shows you the way.",
+             "Once a dragon is released from its burden, its shard and an egg remain. Raise the hatchling: the old guardian lives on in "
+             "it – without the shadow."]),
+    dict(id="seal", style=PAGE_STYLE,
+         de=["Als der letzte Splitter in seinem Monolithen ruhte, zerbrach das Siegel – durch deine Hand, nicht durch Nyxars. Das war "
+             "der Plan: Er ist noch nicht bereit, und du kommst zu ihm, bevor er zu dir kommt.",
+             "Im Herzen des Kreises klafft das Tor in die Schattenwelt. Rüste dich gut und nimm dein Heer mit."],
+         en=["When the last shard came to rest in its monolith, the seal broke – by your hand, not by Nyxar's. That was the plan: he is "
+             "not ready yet, and you will come to him before he comes to you.",
+             "At the heart of the circle yawns the gate to the Shadow World. Arm yourself well and take your army with you."]),
+    dict(id="nyxar", style=PAGE_STYLE,
+         de=["Hinter dem Tor liegt das Land, das zusammen mit Nyxar eingesperrt wurde. Seit Jahrhunderten leben hier die Umbrer im "
+             "Zwielicht. In ihren Dörfern bekommst du für Mondsilber Nachtstahl und guten Rat.",
+             "Nyxar schläft auf dem Thron der Schattenzitadelle. Der Drachenkompass zeigt hier auf nichts anderes mehr. Wer den "
+             "Thronhof betritt, weckt ihn."],
+         en=["Beyond the gate lies the land that was locked away together with Nyxar. The Umbrans have lived here in twilight for "
+             "centuries. In their villages, moonsilver buys you nightsteel and good advice.",
+             "Nyxar sleeps on the throne of the Shadow Citadel. Here the dragon compass points to nothing else. Whoever enters his "
+             "throne court wakes him."]),
+    dict(id="crown", style=PAGE_STYLE,
+         de=["Nyxar ist gefallen, und die Umbrer sind frei. Dein Volk hat einen Helden gefunden – nun braucht es eine Krone.",
+             "Kehr heim. Mach deine Siedlung zur Stadt, baue einen Thronsaal und schmiede die Königskrone. Dann nimm auf dem Thron "
+             "Platz.",
+             "Das Herz der Schatten, das Nyxar zurückließ, schlägt noch immer. Doch es gehorcht nur einem gekrönten Haupt."],
+         en=["Nyxar has fallen, and the Umbrans are free. Your people have found a hero – now they need a crown.",
+             "Return home. Turn your settlement into a city, build a throne hall and forge the royal crown. Then take your seat on the "
+             "throne.",
+             "The Heart of Shadows that Nyxar left behind is still beating. But it obeys only a crowned head."]),
+    dict(id="void", style=PAGE_STYLE,
+         de=["Das Herz der Schatten ruft an einen Ort ohne Sterne. Nimm es in die Hand und benutze es auf festem Boden: Es reißt die "
+             "Welt auf, und dahinter liegt die Leere.",
+             "Dort treiben die Reste einer Welt, die es nicht mehr gibt. Auf einem zerbrochenen Thron wartet ihr letzter König. Er "
+             "konnte sie nicht retten und findet seitdem keine Ruhe. Der Drachenkompass zeigt dir den Weg zu ihm."],
+         en=["The Heart of Shadows calls to a place without stars. Hold it in your hand and use it on solid ground: it tears the world "
+             "open, and beyond lies the Void.",
+             "The remains of a world that no longer exists are drifting there. On a broken throne waits its last king. He could not "
+             "save it, and he has found no rest since. The dragon compass shows you the way to him."]),
+    dict(id="abyss", style=PAGE_STYLE,
+         de=["Der König hat Frieden gefunden. Hinter seinem Thron ist die Welt aufgerissen, und aus den Splittern seiner Krone wurde ein "
+             "Rissschlüssel: Beides führt in den Abgrund.",
+             "Dort starb seine Welt. Der Weltenfresser hat sie verschlungen, und nun nagt er an den Wurzeln der deinen. Er haust im "
+             "Schlund der Welten. Auch dorthin weist dir der Drachenkompass den Weg."],
+         en=["The king has found peace. Behind his throne the world has been torn open, and the shards of his crown became a rift key: "
+             "both lead to the Abyss.",
+             "That is where his world died. The World-Eater devoured it, and now it gnaws at the roots of yours. It lairs in the maw of "
+             "worlds. The dragon compass will guide you there as well."]),
+    dict(id="creator", style=PAGE_STYLE,
+         de=["Im Weltenfresser glomm ein Funke, älter als alle Welten: der Schöpferfunke. Mit einem solchen Funken beginnt jede Welt.",
+             "Baue einen Altar des Schöpfers und lege den Funken hinein. Dann kommt Schrolli, der Schöpfer selbst, und will sehen, wer "
+             "seine Welten gerettet hat. Er schenkt dir nichts: Nur wer vor ihm besteht, darf eigene Geschichten schreiben."],
+         en=["Inside the World-Eater glowed a spark older than all worlds: the Creator's spark. Every world begins with one.",
+             "Build an Altar of the Creator and lay the spark inside. Then Schrolli will come, the Creator himself, to see who has saved "
+             "his worlds. He gives nothing away: only those who can stand against him may write their own stories."]),
+    dict(id="end", style="warm, wise and moved, closing an old book with a smile",
+         de=["Die Drachen sind frei, Nyxar ist gefallen, der letzte König ruht, und der Weltenfresser wird nie wieder eine Welt "
+             "verschlingen. Selbst der Schöpfer hat sich vor dir verneigt.",
+             "Hier endet die Chronik des Siegels. Dein Königreich aber steht noch am Anfang. Andere Reiche blicken auf deine Grenzen, in "
+             "der Tiefe schlafen vergessene Herrscher, und in den Meeren, im Nether und hinter den Sternen wartet, was noch niemand "
+             "aufgeschrieben hat.",
+             "Die nächsten Seiten gehören dir."],
+         en=["The dragons are free, Nyxar has fallen, the last king is at rest, and the World-Eater will never devour another world. "
+             "Even the Creator has bowed to you.",
+             "This is where the Chronicle of the Seal ends. Your kingdom, however, is only just beginning. Other realms are eyeing your "
+             "borders, forgotten rulers sleep in the deep, and in the seas, in the Nether and beyond the stars waits what no one has "
+             "written down yet.",
+             "The next pages are yours."]),
+]
+
+
+def paragraphs() -> list[dict]:
+    """Die Absätze der Chronik als einzelne Zeilen zum Sprechen: page_<seite>_<n>."""
+    out = []
+    for page in PAGES:
+        for n, (de, en) in enumerate(zip(page["de"], page["en"], strict=True), start=1):
+            out.append(dict(id=f"page_{page['id']}_{n}", style=page["style"], de=de, en=en))
+    return out

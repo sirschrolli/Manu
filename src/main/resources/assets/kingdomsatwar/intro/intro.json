@@ -1,0 +1,167 @@
+{
+  "music": "kingdomsatwar:intro.music",
+  "length": 134.334,
+  "title_card_start": 123.334,
+  "fallback_language": "en_us",
+  "sections": [
+    {
+      "name": "intro",
+      "start": 0.0
+    },
+    {
+      "name": "world",
+      "start": 6.667
+    },
+    {
+      "name": "dragons",
+      "start": 26.667
+    },
+    {
+      "name": "wonder",
+      "start": 53.333
+    },
+    {
+      "name": "knights",
+      "start": 76.667
+    },
+    {
+      "name": "finale",
+      "start": 103.333
+    }
+  ],
+  "final_chord": 106.667,
+  "finale": {
+    "start": 110.0,
+    "bar": 3.3333,
+    "scenes": [
+      {
+        "scene": "ride",
+        "bar": 0.0
+      },
+      {
+        "scene": "break",
+        "bar": 1.0,
+        "hit": 1.5
+      },
+      {
+        "scene": "light",
+        "bar": 2.0,
+        "hit": 2.7
+      },
+      {
+        "scene": "morning",
+        "bar": 3.0
+      }
+    ]
+  },
+  "languages": {
+    "de_de": {
+      "lines": [
+        {
+          "key": "intro.kingdomsatwar.line1",
+          "start": 6.667,
+          "duration": 5.27
+        },
+        {
+          "key": "intro.kingdomsatwar.line2",
+          "start": 13.333,
+          "duration": 10.54
+        },
+        {
+          "key": "intro.kingdomsatwar.line3",
+          "start": 26.667,
+          "duration": 12.26
+        },
+        {
+          "key": "intro.kingdomsatwar.line4",
+          "start": 40.0,
+          "duration": 9.3
+        },
+        {
+          "key": "intro.kingdomsatwar.line5",
+          "start": 53.333,
+          "duration": 10.54
+        },
+        {
+          "key": "intro.kingdomsatwar.line6",
+          "start": 67.5,
+          "duration": 7.37
+        },
+        {
+          "key": "intro.kingdomsatwar.line7",
+          "start": 76.667,
+          "duration": 12.81
+        },
+        {
+          "key": "intro.kingdomsatwar.line8",
+          "start": 90.833,
+          "duration": 8.16
+        },
+        {
+          "key": "intro.kingdomsatwar.line9",
+          "start": 103.333,
+          "duration": 2.45
+        },
+        {
+          "key": "intro.kingdomsatwar.line10",
+          "start": 106.667,
+          "duration": 2.17
+        }
+      ]
+    },
+    "en_us": {
+      "lines": [
+        {
+          "key": "intro.kingdomsatwar.line1",
+          "start": 6.667,
+          "duration": 4.6
+        },
+        {
+          "key": "intro.kingdomsatwar.line2",
+          "start": 13.333,
+          "duration": 9.6
+        },
+        {
+          "key": "intro.kingdomsatwar.line3",
+          "start": 26.667,
+          "duration": 9.8
+        },
+        {
+          "key": "intro.kingdomsatwar.line4",
+          "start": 40.0,
+          "duration": 7.51
+        },
+        {
+          "key": "intro.kingdomsatwar.line5",
+          "start": 53.333,
+          "duration": 9.33
+        },
+        {
+          "key": "intro.kingdomsatwar.line6",
+          "start": 67.5,
+          "duration": 7.72
+        },
+        {
+          "key": "intro.kingdomsatwar.line7",
+          "start": 76.667,
+          "duration": 10.86
+        },
+        {
+          "key": "intro.kingdomsatwar.line8",
+          "start": 90.833,
+          "duration": 7.27
+        },
+        {
+          "key": "intro.kingdomsatwar.line9",
+          "start": 103.333,
+          "duration": 1.19
+        },
+        {
+          "key": "intro.kingdomsatwar.line10",
+          "start": 106.667,
+          "duration": 1.65
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:geometry": [
+    {
+      "description": {"identifier": "geometry.kaw.meteorite", "texture_width": 16, "texture_height": 16, "visible_bounds_width": 4, "visible_bounds_height": 4, "visible_bounds_offset": [0, 0.75, 0]},
+      "bones": [
+        {
+          "name": "rock",
+          "pivot": [0, 12, 0],
+          "cubes": [
+            {
+              "origin": [-12, 0, -12],
+              "size": [24, 24, 24],
+              "uv": {
+                "north": {"uv": [0, 0], "uv_size": [16, 16]},
+                "south": {"uv": [0, 0], "uv_size": [16, 16]},
+                "east": {"uv": [0, 0], "uv_size": [16, 16]},
+                "west": {"uv": [0, 0], "uv_size": [16, 16]},
+                "up": {"uv": [0, 0], "uv_size": [16, 16]},
+                "down": {"uv": [0, 0], "uv_size": [16, 16]}
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

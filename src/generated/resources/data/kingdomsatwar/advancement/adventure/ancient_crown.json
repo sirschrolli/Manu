@@ -1,0 +1,33 @@
+{
+  "parent": "kingdomsatwar:adventure/dig_site",
+  "criteria": {
+    "crown": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:ancient_crown"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.ancient_crown.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:ancient_crown"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.ancient_crown.title"
+    }
+  },
+  "requirements": [
+    [
+      "crown"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

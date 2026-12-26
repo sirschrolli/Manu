@@ -1,0 +1,177 @@
+{
+  "parent": "kingdomsatwar:kitchen/root",
+  "criteria": {
+    "taste_apple": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_baked_potato": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_beetroot_soup": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_bread": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_chorus_fruit": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_cooked_beef": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_cooked_chicken": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_cooked_mutton": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_cooked_porkchop": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_cooked_rabbit": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_cooked_venison": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_cookie": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_dried_kelp": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_glow_berries": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_golden_apple": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_golden_carrot": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_honey_bottle": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_melon_slice": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_mushroom_stew": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_poisonous_potato": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_pufferfish": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_pumpkin_pie": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_rabbit_stew": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_rotten_flesh": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_spider_eye": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_sweet_berries": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kitchen.plain_fare.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:bread"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kitchen.plain_fare.title"
+    }
+  },
+  "requirements": [
+    [
+      "taste_bread"
+    ],
+    [
+      "taste_apple"
+    ],
+    [
+      "taste_cooked_beef"
+    ],
+    [
+      "taste_cooked_porkchop"
+    ],
+    [
+      "taste_cooked_mutton"
+    ],
+    [
+      "taste_cooked_chicken"
+    ],
+    [
+      "taste_cooked_rabbit"
+    ],
+    [
+      "taste_cooked_venison"
+    ],
+    [
+      "taste_baked_potato"
+    ],
+    [
+      "taste_mushroom_stew"
+    ],
+    [
+      "taste_rabbit_stew"
+    ],
+    [
+      "taste_beetroot_soup"
+    ],
+    [
+      "taste_pumpkin_pie"
+    ],
+    [
+      "taste_cookie"
+    ],
+    [
+      "taste_melon_slice"
+    ],
+    [
+      "taste_sweet_berries"
+    ],
+    [
+      "taste_glow_berries"
+    ],
+    [
+      "taste_dried_kelp"
+    ],
+    [
+      "taste_honey_bottle"
+    ],
+    [
+      "taste_chorus_fruit"
+    ],
+    [
+      "taste_golden_carrot"
+    ],
+    [
+      "taste_golden_apple"
+    ],
+    [
+      "taste_rotten_flesh"
+    ],
+    [
+      "taste_poisonous_potato"
+    ],
+    [
+      "taste_pufferfish"
+    ],
+    [
+      "taste_spider_eye"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

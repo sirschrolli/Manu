@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "cookingtime": 200,
+  "experience": 1.5,
+  "group": "chaos_iron_ingot",
+  "ingredient": "kingdomsatwar:raw_chaos_iron",
+  "result": {
+    "id": "kingdomsatwar:chaos_iron_ingot"
+  }
+}

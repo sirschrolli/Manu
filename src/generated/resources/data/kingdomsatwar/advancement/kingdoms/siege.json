@@ -1,0 +1,76 @@
+{
+  "parent": "kingdomsatwar:kingdoms/realm_warrior",
+  "criteria": {
+    "ballista": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:ballista"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "catapult": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:catapult"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "ram": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:battering_ram"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "tower": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:siege_tower"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "trebuchet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:trebuchet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.siege.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:catapult"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.siege.title"
+    }
+  },
+  "requirements": [
+    [
+      "catapult",
+      "trebuchet",
+      "ballista",
+      "ram",
+      "tower"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

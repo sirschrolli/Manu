@@ -1,0 +1,7 @@
+{
+  "type": "kingdomsatwar:quicksand",
+  "floor": "minecraft:sandstone",
+  "rim": "minecraft:dead_bush",
+  "sink": "kingdomsatwar:quicksand",
+  "skull_chance": 0.3
+}

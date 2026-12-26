@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "kingdomsatwar:raw_meteoric_iron",
+    "K": "minecraft:iron_chain",
+    "S": "kingdomsatwar:meteoric_iron_ingot"
+  },
+  "pattern": [
+    "K K",
+    " S ",
+    " G "
+  ],
+  "result": {
+    "id": "kingdomsatwar:meteor_amulet"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "start": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "kingdomsatwar:gui/advancements/backgrounds/scales",
+    "description": {
+      "translate": "advancements.kingdomsatwar.dragons.root.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:fire_dragon_egg"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.kingdomsatwar.dragons.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "start"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

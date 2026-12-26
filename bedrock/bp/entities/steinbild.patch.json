@@ -1,0 +1,17 @@
+{
+ "stone_statue": {
+  "minecraft:entity": {
+   "description": {
+    "properties": {
+     "kingdomsatwar:look": { "type": "int", "range": [0, 4], "default": 0, "client_sync": true },
+     "kingdomsatwar:stance": { "type": "int", "range": [0, 4], "default": 0, "client_sync": true }
+    }
+   },
+   "components": {
+    "minecraft:is_collidable": {},
+    "minecraft:ambient_sound_interval": null,
+    "minecraft:leashable": null
+   }
+  }
+ }
+}

@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/realm_castle",
+  "criteria": {
+    "treaty": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.envoy.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:charter"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.envoy.title"
+    }
+  },
+  "requirements": [
+    [
+      "treaty"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

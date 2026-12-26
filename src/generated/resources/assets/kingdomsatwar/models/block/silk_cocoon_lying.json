@@ -1,0 +1,137 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#silk"
+        },
+        "east": {
+          "texture": "#silk"
+        },
+        "north": {
+          "texture": "#silk"
+        },
+        "south": {
+          "texture": "#silk"
+        },
+        "up": {
+          "texture": "#silk"
+        },
+        "west": {
+          "texture": "#silk"
+        }
+      },
+      "from": [
+        3,
+        0,
+        4.5
+      ],
+      "to": [
+        9,
+        7,
+        11.5
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#silk"
+        },
+        "east": {
+          "texture": "#silk"
+        },
+        "north": {
+          "texture": "#silk"
+        },
+        "south": {
+          "texture": "#silk"
+        },
+        "up": {
+          "texture": "#silk"
+        },
+        "west": {
+          "texture": "#silk"
+        }
+      },
+      "from": [
+        9,
+        0,
+        5
+      ],
+      "to": [
+        14,
+        6,
+        11
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#silk"
+        },
+        "east": {
+          "texture": "#silk"
+        },
+        "north": {
+          "texture": "#silk"
+        },
+        "south": {
+          "texture": "#silk"
+        },
+        "up": {
+          "texture": "#silk"
+        },
+        "west": {
+          "texture": "#silk"
+        }
+      },
+      "from": [
+        14,
+        0,
+        6
+      ],
+      "to": [
+        15,
+        4,
+        10
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#silk"
+        },
+        "east": {
+          "texture": "#silk"
+        },
+        "north": {
+          "texture": "#silk"
+        },
+        "south": {
+          "texture": "#silk"
+        },
+        "up": {
+          "texture": "#silk"
+        },
+        "west": {
+          "texture": "#silk"
+        }
+      },
+      "from": [
+        1,
+        0,
+        5.5
+      ],
+      "to": [
+        3,
+        5,
+        10.5
+      ]
+    }
+  ],
+  "textures": {
+    "particle": "kingdomsatwar:block/nest/cocoon",
+    "silk": "kingdomsatwar:block/nest/cocoon_lying"
+  }
+}

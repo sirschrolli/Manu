@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/root",
+  "criteria": {
+    "treasure": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.riddle_treasure.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:riddle_map"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.riddle_treasure.title"
+    }
+  },
+  "requirements": [
+    [
+      "treasure"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

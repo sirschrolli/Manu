@@ -1,0 +1,28 @@
+{
+  "parent": "kingdomsatwar:adventure/root",
+  "criteria": {
+    "entered": {
+      "conditions": {
+        "to": "kingdomsatwar:mirror_realm"
+      },
+      "trigger": "minecraft:changed_dimension"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.mirror_realm.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:ancient_mirror"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.mirror_realm.title"
+    }
+  },
+  "requirements": [
+    [
+      "entered"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,27 @@
+{
+  "parent": "kingdomsatwar:hero/vampire",
+  "criteria": {
+    "flew": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.bat.description"
+    },
+    "hidden": true,
+    "icon": {
+      "id": "minecraft:phantom_membrane"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.bat.title"
+    }
+  },
+  "requirements": [
+    [
+      "flew"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

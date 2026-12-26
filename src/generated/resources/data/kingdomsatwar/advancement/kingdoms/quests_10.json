@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/quest",
+  "criteria": {
+    "quests": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.quests_10.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:chronicle"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.quests_10.title"
+    }
+  },
+  "requirements": [
+    [
+      "quests"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

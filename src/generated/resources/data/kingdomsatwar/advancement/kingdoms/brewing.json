@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/root",
+  "criteria": {
+    "brewing": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.brewing.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:brew_kettle"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.brewing.title"
+    }
+  },
+  "requirements": [
+    [
+      "brewing"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

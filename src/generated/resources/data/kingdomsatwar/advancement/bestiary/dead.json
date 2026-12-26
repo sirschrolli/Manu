@@ -1,0 +1,93 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "seen_bogged": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_camel_husk": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_drowned": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_husk": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_parched": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_phantom": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_skeleton": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_skeleton_horse": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_stray": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_zombie": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_zombie_horse": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_zombie_villager": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.dead.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:bone"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.dead.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen_zombie"
+    ],
+    [
+      "seen_husk"
+    ],
+    [
+      "seen_drowned"
+    ],
+    [
+      "seen_zombie_villager"
+    ],
+    [
+      "seen_skeleton"
+    ],
+    [
+      "seen_stray"
+    ],
+    [
+      "seen_bogged"
+    ],
+    [
+      "seen_parched"
+    ],
+    [
+      "seen_phantom"
+    ],
+    [
+      "seen_skeleton_horse"
+    ],
+    [
+      "seen_zombie_horse"
+    ],
+    [
+      "seen_camel_husk"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:explorer/nowhere",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.place.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.abyss"
+        }
+      ]
+    },
+    "icon": {
+      "id": "minecraft:iron_chain"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.place.title",
+      "with": [
+        {
+          "translate": "place.kingdomsatwar.zerrissene_bruecke"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

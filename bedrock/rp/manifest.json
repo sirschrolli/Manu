@@ -1,0 +1,14 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Kingdoms at War – Bilder und Klänge",
+    "description": "Gehört zum Verhaltenspaket von Kingdoms at War",
+    "uuid": "6d6a4d64-6b1b-4f0c-9f7e-0c5a1e7d2001",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 26, 70],
+    "pack_scope": "world"
+  },
+  "modules": [ { "type": "resources", "uuid": "6d6a4d64-6b1b-4f0c-9f7e-0c5a1e7d2002", "version": [1, 0, 0] } ],
+  "dependencies": [ { "uuid": "6d6a4d64-6b1b-4f0c-9f7e-0c5a1e7d1001", "version": [1, 0, 0] } ],
+  "metadata": { "authors": ["sirschrolli"], "product_type": "addon" }
+}

@@ -1,0 +1,113 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.kaw.monster_shot.schweif": {
+      "initial_state": "still",
+      "states": {
+        "still": {
+          "transitions": [
+            { "farbe_0": "query.property('kingdomsatwar:look') == 1 || query.property('kingdomsatwar:look') == 17" },
+            { "farbe_1": "query.property('kingdomsatwar:look') == 3" },
+            { "farbe_2": "query.property('kingdomsatwar:look') == 7" },
+            { "farbe_3": "query.property('kingdomsatwar:look') == 8" },
+            { "farbe_4": "query.property('kingdomsatwar:look') == 10 || query.property('kingdomsatwar:look') == 18" },
+            { "farbe_5": "query.property('kingdomsatwar:look') == 12" },
+            { "farbe_6": "query.property('kingdomsatwar:look') == 20" },
+            { "farbe_7": "query.property('kingdomsatwar:look') == 21" },
+            { "farbe_8": "query.property('kingdomsatwar:look') == 22" },
+            { "farbe_9": "query.property('kingdomsatwar:look') == 23" },
+            { "farbe_10": "query.property('kingdomsatwar:look') == 24" }
+          ]
+        },
+        "farbe_0": {
+          "particle_effects": [
+            {
+              "effect": "trail",
+              "pre_effect_script": "variable.r = 1; variable.g = 0.55; variable.b = 0.15;"
+            }
+          ]
+        },
+        "farbe_1": {
+          "particle_effects": [
+            {
+              "effect": "trail",
+              "pre_effect_script": "variable.r = 0.75; variable.g = 0.45; variable.b = 1;"
+            }
+          ]
+        },
+        "farbe_2": {
+          "particle_effects": [
+            {
+              "effect": "trail",
+              "pre_effect_script": "variable.r = 1; variable.g = 0.45; variable.b = 0.1;"
+            }
+          ]
+        },
+        "farbe_3": {
+          "particle_effects": [
+            {
+              "effect": "trail",
+              "pre_effect_script": "variable.r = 0.65; variable.g = 0.3; variable.b = 0.95;"
+            }
+          ]
+        },
+        "farbe_4": {
+          "particle_effects": [
+            {
+              "effect": "trail",
+              "pre_effect_script": "variable.r = 0.8; variable.g = 0.93; variable.b = 1;"
+            }
+          ]
+        },
+        "farbe_5": {
+          "particle_effects": [
+            {
+              "effect": "trail",
+              "pre_effect_script": "variable.r = 0.1; variable.g = 0.1; variable.b = 0.16;"
+            }
+          ]
+        },
+        "farbe_6": {
+          "particle_effects": [
+            {
+              "effect": "trail",
+              "pre_effect_script": "variable.r = 0.25; variable.g = 0.85; variable.b = 0.95;"
+            }
+          ]
+        },
+        "farbe_7": {
+          "particle_effects": [
+            {
+              "effect": "trail",
+              "pre_effect_script": "variable.r = 1; variable.g = 0.62; variable.b = 0.2;"
+            }
+          ]
+        },
+        "farbe_8": {
+          "particle_effects": [
+            {
+              "effect": "trail",
+              "pre_effect_script": "variable.r = 0.36; variable.g = 1; variable.b = 0.48;"
+            }
+          ]
+        },
+        "farbe_9": {
+          "particle_effects": [
+            {
+              "effect": "trail",
+              "pre_effect_script": "variable.r = 0.85; variable.g = 0.76; variable.b = 0.54;"
+            }
+          ]
+        },
+        "farbe_10": {
+          "particle_effects": [
+            {
+              "effect": "trail",
+              "pre_effect_script": "variable.r = 1; variable.g = 0.5; variable.b = 0.1;"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

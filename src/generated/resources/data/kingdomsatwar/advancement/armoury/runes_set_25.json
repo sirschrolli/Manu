@@ -1,0 +1,27 @@
+{
+  "parent": "kingdomsatwar:armoury/masterhand",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.runes_set_25.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:blank_rune_stone"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.runes_set_25.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

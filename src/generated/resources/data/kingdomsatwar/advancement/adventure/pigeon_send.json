@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/carrier_pigeon",
+  "criteria": {
+    "sent": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.pigeon_send.description"
+    },
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.pigeon_send.title"
+    }
+  },
+  "requirements": [
+    [
+      "sent"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

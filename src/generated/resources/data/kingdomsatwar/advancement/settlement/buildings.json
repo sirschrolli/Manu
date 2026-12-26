@@ -1,0 +1,147 @@
+{
+  "parent": "kingdomsatwar:settlement/root",
+  "criteria": {
+    "build_barracks": {
+      "trigger": "minecraft:impossible"
+    },
+    "build_castle": {
+      "trigger": "minecraft:impossible"
+    },
+    "build_custom": {
+      "trigger": "minecraft:impossible"
+    },
+    "build_field": {
+      "trigger": "minecraft:impossible"
+    },
+    "build_glassworks": {
+      "trigger": "minecraft:impossible"
+    },
+    "build_hedge_garden": {
+      "trigger": "minecraft:impossible"
+    },
+    "build_herb_garden": {
+      "trigger": "minecraft:impossible"
+    },
+    "build_house": {
+      "trigger": "minecraft:impossible"
+    },
+    "build_inn": {
+      "trigger": "minecraft:impossible"
+    },
+    "build_jail": {
+      "trigger": "minecraft:impossible"
+    },
+    "build_lumber_hut": {
+      "trigger": "minecraft:impossible"
+    },
+    "build_map_house": {
+      "trigger": "minecraft:impossible"
+    },
+    "build_market": {
+      "trigger": "minecraft:impossible"
+    },
+    "build_mine": {
+      "trigger": "minecraft:impossible"
+    },
+    "build_rose_garden": {
+      "trigger": "minecraft:impossible"
+    },
+    "build_smithy": {
+      "trigger": "minecraft:impossible"
+    },
+    "build_storehouse": {
+      "trigger": "minecraft:impossible"
+    },
+    "build_tavern": {
+      "trigger": "minecraft:impossible"
+    },
+    "build_throne_hall": {
+      "trigger": "minecraft:impossible"
+    },
+    "build_townhouse": {
+      "trigger": "minecraft:impossible"
+    },
+    "build_well": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.settlement.buildings.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:surveyors_rod"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.settlement.buildings.title"
+    }
+  },
+  "requirements": [
+    [
+      "build_house"
+    ],
+    [
+      "build_field"
+    ],
+    [
+      "build_lumber_hut"
+    ],
+    [
+      "build_storehouse"
+    ],
+    [
+      "build_well"
+    ],
+    [
+      "build_herb_garden"
+    ],
+    [
+      "build_smithy"
+    ],
+    [
+      "build_mine"
+    ],
+    [
+      "build_market"
+    ],
+    [
+      "build_tavern"
+    ],
+    [
+      "build_inn"
+    ],
+    [
+      "build_jail"
+    ],
+    [
+      "build_glassworks"
+    ],
+    [
+      "build_rose_garden"
+    ],
+    [
+      "build_castle"
+    ],
+    [
+      "build_townhouse"
+    ],
+    [
+      "build_barracks"
+    ],
+    [
+      "build_map_house"
+    ],
+    [
+      "build_hedge_garden"
+    ],
+    [
+      "build_throne_hall"
+    ],
+    [
+      "build_custom"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

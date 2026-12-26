@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "kingdomsatwar:block/ender_mycelium"
+      },
+      {
+        "model": "kingdomsatwar:block/ender_mycelium",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/ender_mycelium",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/ender_mycelium",
+        "y": 270
+      }
+    ]
+  }
+}

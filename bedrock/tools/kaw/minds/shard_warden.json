@@ -1,0 +1,12 @@
+{
+  "move": {
+    "kaw:awake": [
+      "minecraft:behavior.melee_box_attack", "minecraft:behavior.look_at_player", "minecraft:behavior.random_look_around",
+      "minecraft:behavior.nearest_attackable_target", "minecraft:behavior.hurt_by_target", "minecraft:pushable_by_entity"
+    ]
+  },
+  "events": {
+    "kaw:wake": {"add": {"component_groups": ["kaw:awake"]}},
+    "kaw:rest": {"remove": {"component_groups": ["kaw:awake"]}}
+  }
+}

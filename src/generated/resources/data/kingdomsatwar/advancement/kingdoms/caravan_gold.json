@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/caravan",
+  "criteria": {
+    "gold": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.caravan_gold.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:chest"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.caravan_gold.title"
+    }
+  },
+  "requirements": [
+    [
+      "gold"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

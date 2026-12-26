@@ -1,0 +1,159 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "tame_bloodhound": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_carrier_pigeon": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_cat": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_donkey": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_ember_salamander": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_fox": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_giant_turtle": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_griffin": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_horse": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_llama": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_mammoth": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_mimic": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_mule": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_mushroomling": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_nautilus": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_owl": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_parrot": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_primeval_elk": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_raven": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_snow_leopard": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_star_ray": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_truffle_pig": {
+      "trigger": "minecraft:impossible"
+    },
+    "tame_wolf": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.tamed.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:lead"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.tamed.title"
+    }
+  },
+  "requirements": [
+    [
+      "tame_wolf"
+    ],
+    [
+      "tame_cat"
+    ],
+    [
+      "tame_parrot"
+    ],
+    [
+      "tame_horse"
+    ],
+    [
+      "tame_donkey"
+    ],
+    [
+      "tame_mule"
+    ],
+    [
+      "tame_llama"
+    ],
+    [
+      "tame_fox"
+    ],
+    [
+      "tame_raven"
+    ],
+    [
+      "tame_owl"
+    ],
+    [
+      "tame_carrier_pigeon"
+    ],
+    [
+      "tame_griffin"
+    ],
+    [
+      "tame_primeval_elk"
+    ],
+    [
+      "tame_mammoth"
+    ],
+    [
+      "tame_snow_leopard"
+    ],
+    [
+      "tame_ember_salamander"
+    ],
+    [
+      "tame_mushroomling"
+    ],
+    [
+      "tame_bloodhound"
+    ],
+    [
+      "tame_truffle_pig"
+    ],
+    [
+      "tame_nautilus"
+    ],
+    [
+      "tame_giant_turtle"
+    ],
+    [
+      "tame_star_ray"
+    ],
+    [
+      "tame_mimic"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "kingdomsatwar:dragons/egg_earth",
+  "criteria": {
+    "hatched": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:earth_dragon"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.dragons.hatch_earth.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:earth_dragon_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.dragons.hatch_earth.title"
+    }
+  },
+  "requirements": [
+    [
+      "hatched"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,16 @@
+# Aetherit-Stab, Zauber, Magietisch (bp/scripts/magic): Texte der Java-Mod
+spell.kingdomsatwar.*
+staff.kingdomsatwar.*
+tooltip.kingdomsatwar.staff.level
+tooltip.kingdomsatwar.staff.progress
+tooltip.kingdomsatwar.staff.mastered
+tooltip.kingdomsatwar.staff.spells
+gui.kingdomsatwar.spell_wheel
+gui.kingdomsatwar.spell_wheel.cooldown
+gui.kingdomsatwar.spell_wheel.learn
+gui.kingdomsatwar.spell_wheel.locked
+gui.kingdomsatwar.magic_table.inscribe
+gui.kingdomsatwar.magic_table.status.need_aetherit
+gui.kingdomsatwar.magic_table.status.need_experience
+container.kingdomsatwar.magic_table
+message.kingdomsatwar.mana.empty

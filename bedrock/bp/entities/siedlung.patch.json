@@ -1,0 +1,228 @@
+{
+  "citizen villager traveler caravan_leader": {
+    "minecraft:entity": {
+      "components": {
+        "minecraft:variable_max_auto_step": {
+          "base_value": 1.3,
+          "controlled_value": 1.3,
+          "jump_prevented_value": 1.3
+        },
+        "minecraft:behavior.random_stroll": null,
+        "minecraft:behavior.panic": null,
+        "minecraft:behavior.avoid_mob_type": null,
+        "minecraft:behavior.melee_box_attack": null,
+        "minecraft:behavior.nearest_attackable_target": null,
+        "minecraft:behavior.hurt_by_target": null,
+        "minecraft:behavior.open_door": null,
+        "minecraft:behavior.move_towards_home_restriction": null,
+        "minecraft:home": null,
+        "minecraft:annotation.open_door": null
+      },
+      "description": {
+        "properties": {
+          "kingdomsatwar:rest": {
+            "type": "int",
+            "range": [
+              0,
+              2
+            ],
+            "default": 0,
+            "client_sync": true
+          }
+        }
+      }
+    }
+  },
+  "dungeon_trader archaeologist wanderer guild_herald umbrer": {
+    "minecraft:entity": {
+      "description": {
+        "properties": {
+          "kingdomsatwar:rest": {
+            "type": "int",
+            "range": [
+              0,
+              2
+            ],
+            "default": 0,
+            "client_sync": true
+          }
+        }
+      }
+    }
+  },
+  "villager umbrer mermaid": {
+    "minecraft:entity": {
+      "components": {
+        "minecraft:interact": {
+          "interactions": [
+            {
+              "on_interact": {
+                "filters": {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                "event": "kaw:talk",
+                "target": "self"
+              },
+              "swing": true,
+              "interact_text": "action.interact.trade"
+            }
+          ]
+        }
+      },
+      "events": {
+        "kaw:talk": {}
+      }
+    }
+  },
+  "citizen traveler umbrer_guard triton": {
+    "minecraft:entity": {
+      "components": {
+        "minecraft:interact": {
+          "interactions": [
+            {
+              "on_interact": {
+                "filters": {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                "event": "kaw:talk",
+                "target": "self"
+              },
+              "swing": true,
+              "interact_text": "action.kaw.talk"
+            }
+          ]
+        }
+      },
+      "events": {
+        "kaw:talk": {}
+      }
+    }
+  },
+  "dungeon_trader": {
+    "minecraft:entity": {
+      "components": {
+        "minecraft:variable_max_auto_step": {
+          "base_value": 1.3,
+          "controlled_value": 1.3,
+          "jump_prevented_value": 1.3
+        },
+        "minecraft:behavior.random_stroll": null,
+        "minecraft:behavior.panic": null,
+        "minecraft:behavior.avoid_mob_type": null,
+        "minecraft:behavior.open_door": null,
+        "minecraft:behavior.move_towards_home_restriction": null,
+        "minecraft:home": null,
+        "minecraft:annotation.open_door": null,
+        "minecraft:interact": {
+          "interactions": [
+            {
+              "on_interact": {
+                "filters": {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                "event": "kaw:talk",
+                "target": "self"
+              },
+              "swing": true,
+              "interact_text": "action.interact.trade"
+            }
+          ]
+        },
+        "minecraft:pushable_by_entity": null,
+        "minecraft:nameable": {
+          "always_show": true
+        }
+      },
+      "events": {
+        "kaw:talk": {}
+      }
+    }
+  },
+  "guild_herald": {
+    "minecraft:entity": {
+      "components": {
+        "minecraft:variable_max_auto_step": {
+          "base_value": 1.3,
+          "controlled_value": 1.3,
+          "jump_prevented_value": 1.3
+        },
+        "minecraft:behavior.random_stroll": null,
+        "minecraft:behavior.panic": null,
+        "minecraft:behavior.avoid_mob_type": null,
+        "minecraft:behavior.open_door": null,
+        "minecraft:behavior.move_towards_home_restriction": null,
+        "minecraft:home": null,
+        "minecraft:annotation.open_door": null,
+        "minecraft:pushable_by_entity": null,
+        "minecraft:nameable": {
+          "always_show": true
+        }
+      }
+    }
+  },
+  "umbrer": {
+    "minecraft:entity": {
+      "components": {
+        "minecraft:variable_max_auto_step": {
+          "base_value": 1.3,
+          "controlled_value": 1.3,
+          "jump_prevented_value": 1.3
+        },
+        "minecraft:behavior.random_stroll": null,
+        "minecraft:behavior.panic": null,
+        "minecraft:behavior.avoid_mob_type": null,
+        "minecraft:behavior.open_door": null,
+        "minecraft:behavior.move_towards_home_restriction": null,
+        "minecraft:home": null,
+        "minecraft:annotation.open_door": null
+      }
+    }
+  },
+  "traveler": {
+    "minecraft:entity": {
+      "component_groups": {
+        "kaw:mercenary": {
+          "minecraft:health": {
+            "value": 30,
+            "max": 30
+          }
+        },
+        "kaw:hired": {
+          "minecraft:nameable": {
+            "always_show": true,
+            "allow_name_tag_renaming": false
+          }
+        }
+      },
+      "events": {
+        "kaw:mercenary": {
+          "add": {
+            "component_groups": [
+              "kaw:mercenary"
+            ]
+          }
+        },
+        "kaw:hired": {
+          "add": {
+            "component_groups": [
+              "kaw:hired"
+            ]
+          }
+        },
+        "kaw:free": {
+          "remove": {
+            "component_groups": [
+              "kaw:hired"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

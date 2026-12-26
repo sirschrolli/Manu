@@ -1,0 +1,48 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.sirschrolli.kingdomsatwar.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "AdvancementTreeMixin",
+    "BiomeMixin",
+    "BucketItemMixin",
+    "CraftingMenuMixin",
+    "EnchantmentHelperMixin",
+    "EnchantmentMenuMixin",
+    "EntityGroupMixin",
+    "EnvironmentAttributeSystemMixin",
+    "FishingHookMixin",
+    "GameTestInfoMixin",
+    "HolderReferenceAccess",
+    "OreFeatureMixin",
+    "RangedAttributeMixin",
+    "ServerPlayerMixin",
+    "ServerPlayerShoulderAccess",
+    "SpongeBlockMixin",
+    "SpreadingPlacementAccess",
+    "StructureSpacingMixin",
+    "TheEndBiomeSourceMixin",
+    "WebBlockMixin"
+  ],
+  "client": [
+    "client.AdvancementTabMixin",
+    "client.AdvancementToastAccess",
+    "client.AdvancementWidgetAccess",
+    "client.AdvancementWidgetMixin",
+    "client.AdvancementsScreenMixin",
+    "client.CameraAccess",
+    "client.ChannelAccess",
+    "client.EnchantmentScreenMixin",
+    "client.FirstPersonHandsAccess",
+    "client.FishingHookRendererMixin",
+    "client.GameRendererWatchMixin",
+    "client.HudTitleMixin",
+    "client.LevelExtractorWatchMixin",
+    "client.LivingEntityRendererInvoker",
+    "client.SkullBlockRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

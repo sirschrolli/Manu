@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:bestiary/keepers",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.awaits.description",
+      "with": [
+        {
+          "translate": "place.kingdomsatwar.trollhoehle"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:troll_father_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.awaits.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.troll_father"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

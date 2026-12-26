@@ -1,0 +1,225 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "jewel_beacon_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_chaos_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_chorus_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_cinder_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_coral_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_crown_jewel_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_deathwatch_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_dew_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_dusk_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_fortress_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_fortune_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_glimmer_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_hewer_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_jade_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_life_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_meteor_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_miner_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_mirror_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_nebula_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_paradox_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_phasmor_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_raven_signet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_reach_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_shepherd_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_shulker_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_sky_iron_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_star_shard_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_strength_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_swiftness_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_undertow_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_vampire_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_warding_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_weaver_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_wisp_ring": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.rings.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:strength_ring"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.rings.title"
+    }
+  },
+  "requirements": [
+    [
+      "jewel_strength_ring"
+    ],
+    [
+      "jewel_life_ring"
+    ],
+    [
+      "jewel_swiftness_ring"
+    ],
+    [
+      "jewel_warding_ring"
+    ],
+    [
+      "jewel_miner_ring"
+    ],
+    [
+      "jewel_fortune_ring"
+    ],
+    [
+      "jewel_reach_ring"
+    ],
+    [
+      "jewel_vampire_ring"
+    ],
+    [
+      "jewel_chorus_ring"
+    ],
+    [
+      "jewel_beacon_ring"
+    ],
+    [
+      "jewel_mirror_ring"
+    ],
+    [
+      "jewel_deathwatch_ring"
+    ],
+    [
+      "jewel_weaver_ring"
+    ],
+    [
+      "jewel_meteor_ring"
+    ],
+    [
+      "jewel_hewer_ring"
+    ],
+    [
+      "jewel_crown_jewel_ring"
+    ],
+    [
+      "jewel_raven_signet"
+    ],
+    [
+      "jewel_jade_ring"
+    ],
+    [
+      "jewel_cinder_ring"
+    ],
+    [
+      "jewel_fortress_ring"
+    ],
+    [
+      "jewel_shulker_ring"
+    ],
+    [
+      "jewel_star_shard_ring"
+    ],
+    [
+      "jewel_phasmor_ring"
+    ],
+    [
+      "jewel_dew_ring"
+    ],
+    [
+      "jewel_glimmer_ring"
+    ],
+    [
+      "jewel_dusk_ring"
+    ],
+    [
+      "jewel_wisp_ring"
+    ],
+    [
+      "jewel_shepherd_ring"
+    ],
+    [
+      "jewel_sky_iron_ring"
+    ],
+    [
+      "jewel_nebula_ring"
+    ],
+    [
+      "jewel_chaos_ring"
+    ],
+    [
+      "jewel_paradox_ring"
+    ],
+    [
+      "jewel_coral_ring"
+    ],
+    [
+      "jewel_undertow_ring"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

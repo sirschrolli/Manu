@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:hunt/strangers",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kill.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.abyss"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:distortling_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kill.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.distortling"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

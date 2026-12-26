@@ -1,0 +1,15 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "kingdomsatwar:open_large_backpack",
+      "min_engine_version": "1.26.0",
+      "materials": { "default": "entity_alphatest" },
+      "textures": { "default": "textures/kaw/entity/open_large_backpack" },
+      "geometry": { "default": "geometry.kaw.open_large_backpack" },
+      "animations": { "appear": "animation.kaw.open_backpack.appear" },
+      "scripts": { "animate": ["appear"] },
+      "render_controllers": ["controller.render.kaw.open_backpack"]
+    }
+  }
+}

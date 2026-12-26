@@ -1,0 +1,64 @@
+{
+  "format_version": "1.26.10",
+  "particle_effect": {
+    "description": {
+      "identifier": "kingdomsatwar:firework_burst",
+      "basic_render_parameters": {
+        "material": "particles_add",
+        "texture": "textures/kaw/particle/sky"
+      }
+    },
+    "components": {
+      "minecraft:emitter_rate_instant": {
+        "num_particles": "variable.count"
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.05
+      },
+      "minecraft:emitter_shape_sphere": {
+        "radius": 0.15,
+        "surface_only": true,
+        "direction": "outwards"
+      },
+      "minecraft:particle_initial_speed": "variable.speed * (variable.shape > 0.5 ? math.random(0.25, 1.0) : math.random(0.9, 1.05))",
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "math.random(1.1, 1.9)"
+      },
+      "minecraft:particle_motion_dynamic": {
+        "linear_acceleration": [
+          0,
+          -2.6,
+          0
+        ],
+        "linear_drag_coefficient": 1.6
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "0.2 * (1.0 - 0.6 * variable.particle_age / variable.particle_lifetime)",
+          "0.2 * (1.0 - 0.6 * variable.particle_age / variable.particle_lifetime)"
+        ],
+        "facing_camera_mode": "lookat_xyz",
+        "uv": {
+          "texture_width": 8,
+          "texture_height": 6,
+          "uv": [
+            7,
+            5
+          ],
+          "uv_size": [
+            1,
+            1
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          "variable.color.r",
+          "variable.color.g",
+          "variable.color.b",
+          "math.clamp(2.0 * (1.0 - variable.particle_age / variable.particle_lifetime), 0.0, 1.0) * (variable.twinkle > 0.5 && variable.particle_age > 0.6 ? math.clamp(math.sin(variable.particle_age * 2400.0 + variable.particle_random_1 * 360.0) * 2.0, 0.0, 1.0) : 1.0)"
+        ]
+      }
+    }
+  }
+}

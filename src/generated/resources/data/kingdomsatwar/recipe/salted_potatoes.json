@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:baked_potato",
+    "minecraft:baked_potato",
+    "kingdomsatwar:salt",
+    "minecraft:bowl"
+  ],
+  "result": {
+    "id": "kingdomsatwar:salted_potatoes"
+  }
+}

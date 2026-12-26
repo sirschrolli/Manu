@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:bestiary/great",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.awaits.description",
+      "with": [
+        {
+          "translate": "place.kingdomsatwar.thron"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:shattered_king_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.awaits.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.shattered_king"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/tailor",
+  "criteria": {
+    "arms": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.coat_of_arms.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:tabard"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.coat_of_arms.title"
+    }
+  },
+  "requirements": [
+    [
+      "arms"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

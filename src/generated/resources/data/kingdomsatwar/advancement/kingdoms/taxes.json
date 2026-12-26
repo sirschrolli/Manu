@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/own_land",
+  "criteria": {
+    "taxes": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.taxes.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:silver_coin"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.taxes.title"
+    }
+  },
+  "requirements": [
+    [
+      "taxes"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

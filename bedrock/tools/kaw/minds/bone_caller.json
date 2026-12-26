@@ -1,0 +1,26 @@
+{
+  "components": {
+    "minecraft:behavior.avoid_mob_type": {
+      "priority": 3,
+      "entity_types": [
+        {
+          "filters": {
+            "test": "is_family",
+            "subject": "other",
+            "value": "player"
+          },
+          "max_dist": 6,
+          "walk_speed_multiplier": 1.15,
+          "sprint_speed_multiplier": 1.15
+        }
+      ]
+    },
+    "minecraft:behavior.melee_box_attack": {
+      "priority": 4,
+      "speed_multiplier": 1.0,
+      "track_target": true,
+      "cooldown_time": 1,
+      "horizontal_reach": 0.3
+    }
+  }
+}

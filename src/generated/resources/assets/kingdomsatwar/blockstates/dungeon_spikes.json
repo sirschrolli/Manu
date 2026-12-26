@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "extended=false": {
+      "model": "kingdomsatwar:block/dungeon_spikes_down"
+    },
+    "extended=true": {
+      "model": "kingdomsatwar:block/dungeon_spikes"
+    }
+  }
+}

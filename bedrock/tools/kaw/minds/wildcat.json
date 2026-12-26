@@ -1,0 +1,83 @@
+{
+  "remove": ["minecraft:behavior.avoid_mob_type", "minecraft:behavior.leap_at_target", "minecraft:behavior.nearest_attackable_target"],
+  "components": {
+    "minecraft:type_family": {"family": ["kaw", "wildcat", "ocelot", "mob"]},
+    "minecraft:damage_sensor": {"triggers": [{"cause": "fall", "deals_damage": "no"}]},
+    "minecraft:behavior.ocelotattack": {
+      "priority": 2,
+      "cooldown_time": 1,
+      "x_max_rotation": 30,
+      "y_max_head_rotation": 30,
+      "max_distance": 15,
+      "max_sneak_range": 15,
+      "max_sprint_range": 4,
+      "reach_multiplier": 2,
+      "sneak_speed_multiplier": 0.6,
+      "sprint_speed_multiplier": 1.33,
+      "walk_speed_multiplier": 0.8
+    },
+    "minecraft:behavior.nearest_attackable_target": {
+      "priority": 1,
+      "must_see": false,
+      "reselect_targets": true,
+      "within_radius": 16,
+      "entity_types": [
+        {"filters": {"test": "is_family", "subject": "other", "value": "chicken"}, "max_dist": 16},
+        {"filters": {"all_of": [{"test": "is_family", "subject": "other", "value": "turtle"}, {"test": "is_baby", "subject": "other"}]}, "max_dist": 16}
+      ]
+    }
+  },
+  "component_groups": {
+    "kaw:shy": {
+      "minecraft:behavior.avoid_mob_type": {
+        "priority": 4,
+        "max_dist": 16,
+        "max_flee": 20,
+        "sprint_distance": 7,
+        "entity_types": [
+          {
+            "filters": {"all_of": [{"test": "is_family", "subject": "other", "value": "player"}, {"none_of": [{"test": "has_ability", "subject": "other", "value": "instabuild"}]}]},
+            "max_dist": 16,
+            "walk_speed_multiplier": 0.8,
+            "sprint_speed_multiplier": 1.33
+          }
+        ]
+      },
+      "minecraft:trusting": {"probability": 0.33, "trust_items": ["minecraft:cod", "minecraft:salmon"], "trust_event": {"event": "kaw:trust", "target": "self"}}
+    },
+    "kaw:trusts": {
+      "minecraft:persistent": {},
+      "minecraft:breedable": {"require_tame": false, "breed_items": ["minecraft:cod", "minecraft:salmon"], "breeds_with": {"kingdomsatwar:wildcat": {}}, "breed_cooldown": 600}
+    },
+    "kaw:adult": {"minecraft:breedable": null}
+  },
+  "events": {
+    "kaw:breed_here": {
+      "sequence": [
+        {"filters": {"test": "has_biome_tag", "subject": "self", "value": "jungle"}, "randomize": [{"weight": 1, "set_property": {"kingdomsatwar:look": 0}}]},
+        {
+          "filters": {
+            "all_of": [{"any_of": [{"any_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_snow_foxes"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "frozen"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}, {"all_of": [{"test": "has_biome_tag", "subject": "self", "value": "cold"}, {"test": "has_biome_tag", "subject": "self", "value": "taiga"}]}]}, {"test": "has_biome_tag", "subject": "self", "value": "taiga"}]}, {"none_of": [{"test": "has_biome_tag", "subject": "self", "value": "jungle"}]}]
+          },
+          "randomize": [{"weight": 1, "set_property": {"kingdomsatwar:look": 1}}]
+        },
+        {
+          "filters": {
+            "none_of": [{"test": "has_biome_tag", "subject": "self", "value": "jungle"}, {"any_of": [{"any_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_snow_foxes"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "frozen"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}, {"all_of": [{"test": "has_biome_tag", "subject": "self", "value": "cold"}, {"test": "has_biome_tag", "subject": "self", "value": "taiga"}]}]}, {"test": "has_biome_tag", "subject": "self", "value": "taiga"}]}]
+          },
+          "randomize": [{"weight": 1, "set_property": {"kingdomsatwar:look": 2}}]
+        }
+      ]
+    },
+    "minecraft:entity_spawned": {
+      "randomize": null,
+      "add": null,
+      "sequence": [
+        {"trigger": "kaw:breed_here"},
+        {"randomize": [{"weight": 95, "add": {"component_groups": ["kaw:adult", "kaw:shy"]}}, {"weight": 5, "add": {"component_groups": ["kaw:baby", "kaw:shy"]}}]}
+      ]
+    },
+    "minecraft:entity_born": {"add": null, "sequence": [{"randomize": [{"weight": 9}, {"weight": 1, "trigger": "kaw:breed_here"}]}, {"add": {"component_groups": ["kaw:baby", "kaw:shy"]}}]},
+    "kaw:trust": {"remove": {"component_groups": ["kaw:shy"]}, "add": {"component_groups": ["kaw:trusts"]}}
+  }
+}

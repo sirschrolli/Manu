@@ -1,0 +1,84 @@
+{
+  "remove": ["minecraft:behavior.hurt_by_target"],
+  "component_groups": {
+    "kaw:wild": {
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:gold_nugget"}, {"test": "is_baby", "subject": "self", "operator": "!=", "value": true}]}, "event": "kaw:touch_feed", "target": "self"},
+            "interact_text": "action.interact.kaw.feed",
+            "swing": true
+          }
+        ]
+      }
+    },
+    "kaw:tame": {
+      "minecraft:health": {"value": 12, "max": 12},
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:gold_nugget"}, {"test": "actor_health", "subject": "self", "operator": "<", "value": 12}]}, "event": "kaw:touch_feed", "target": "self"},
+            "interact_text": "action.interact.kaw.feed",
+            "swing": true
+          },
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "is_owner", "subject": "other"}, {"none_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:name_tag"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:lead"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:shears"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:saddle"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:chest"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:gold_nugget"}]}]}, "event": "kaw:touch_command", "target": "self"},
+            "interact_text": "action.interact.kaw.command",
+            "swing": true
+          }
+        ]
+      }
+    },
+    "kaw:ground": {
+      "minecraft:movement": {"value": 0.24},
+      "minecraft:behavior.random_stroll": {"priority": 10, "speed_multiplier": 0.8, "xz_dist": 8, "y_dist": 4, "interval": 120},
+      "minecraft:behavior.look_at_player": {"priority": 11, "look_distance": 8, "probability": 0.02},
+      "minecraft:behavior.random_look_around": {"priority": 12}
+    },
+    "kaw:still": {
+      "minecraft:movement": {"value": 0},
+      "minecraft:behavior.look_at_player": {"priority": 11, "look_distance": 8, "probability": 0.02},
+      "minecraft:behavior.random_look_around": {"priority": 12}
+    },
+    "kaw:follow": {"minecraft:behavior.follow_owner": {"priority": 6, "speed_multiplier": 1.0, "start_distance": 5, "stop_distance": 2.5, "can_teleport": false, "max_distance": 48}},
+    "kaw:air": {"minecraft:can_fly": {}, "minecraft:flying_speed": {"value": 0.1}},
+    "kaw:heavy": {"minecraft:physics": {"has_gravity": true}},
+    "kaw:light": {"minecraft:physics": {"has_gravity": false}},
+    "kaw:adult": {"minecraft:breedable": null},
+    "kaw:baby": {"minecraft:ageable": {"duration": 2400, "feed_items": ["minecraft:gold_nugget"], "grow_up": {"event": "minecraft:ageable_grow_up", "target": "self"}}}
+  },
+  "events": {
+    "minecraft:entity_spawned": {
+      "randomize": null,
+      "add": null,
+      "sequence": [
+        {"randomize": [{"weight": 80, "set_property": {"kingdomsatwar:look": 0}}, {"weight": 20, "set_property": {"kingdomsatwar:look": 1}}]},
+        {
+          "randomize": [
+            {"weight": 95, "add": {"component_groups": ["kaw:adult", "kaw:wild", "kaw:ground", "kaw:heavy"]}},
+            {"weight": 5, "add": {"component_groups": ["kaw:baby", "kaw:wild", "kaw:ground", "kaw:heavy"]}}
+          ]
+        }
+      ]
+    },
+    "kaw:be_wild": {
+      "remove": {"component_groups": ["kaw:air", "kaw:light", "kaw:follow", "kaw:still"]},
+      "add": {"component_groups": ["kaw:ground", "kaw:heavy"]},
+      "set_property": {"kingdomsatwar:mode": 2}
+    },
+    "kaw:be_flying": {"remove": {"component_groups": ["kaw:ground", "kaw:heavy", "kaw:follow", "kaw:still"]}, "add": {"component_groups": ["kaw:air", "kaw:light"]}},
+    "kaw:be_follow": {
+      "remove": {"component_groups": ["kaw:air", "kaw:light", "kaw:still"]},
+      "add": {"component_groups": ["kaw:ground", "kaw:heavy", "kaw:follow"]},
+      "set_property": {"kingdomsatwar:mode": 0}
+    },
+    "kaw:be_sit": {
+      "remove": {"component_groups": ["kaw:air", "kaw:light", "kaw:follow", "kaw:ground"]},
+      "add": {"component_groups": ["kaw:heavy", "kaw:still"]},
+      "set_property": {"kingdomsatwar:mode": 1}
+    },
+    "kaw:halt": null,
+    "kaw:go": null,
+    "kaw:be_busy": null
+  }
+}

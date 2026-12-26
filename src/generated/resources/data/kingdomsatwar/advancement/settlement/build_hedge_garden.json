@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:settlement/buildings",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.build.description",
+      "with": [
+        {
+          "translate": "building.kingdomsatwar.hedge_garden"
+        }
+      ]
+    },
+    "icon": {
+      "id": "minecraft:azalea_leaves"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.settlement.build_hedge_garden.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

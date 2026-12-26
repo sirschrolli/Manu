@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "kingdomsatwar:glass_jar",
+    "kingdomsatwar:onion",
+    "kingdomsatwar:onion",
+    "kingdomsatwar:onion",
+    "kingdomsatwar:vinegar"
+  ],
+  "result": {
+    "id": "kingdomsatwar:pickled_onions"
+  }
+}

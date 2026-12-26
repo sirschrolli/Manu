@@ -1,0 +1,29 @@
+{
+  "parent": "kingdomsatwar:worlds/nether",
+  "criteria": {
+    "entered": {
+      "conditions": {
+        "to": "minecraft:the_end"
+      },
+      "trigger": "minecraft:changed_dimension"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.worlds.end.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:end_stone"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.worlds.end.title"
+    }
+  },
+  "requirements": [
+    [
+      "entered"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

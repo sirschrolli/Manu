@@ -1,0 +1,135 @@
+{
+  "parent": "kingdomsatwar:explorer/root",
+  "criteria": {
+    "arenas": {
+      "trigger": "minecraft:impossible"
+    },
+    "dream_lands": {
+      "trigger": "minecraft:impossible"
+    },
+    "end_places": {
+      "trigger": "minecraft:impossible"
+    },
+    "fae_places": {
+      "trigger": "minecraft:impossible"
+    },
+    "far_lands": {
+      "trigger": "minecraft:impossible"
+    },
+    "green_lands": {
+      "trigger": "minecraft:impossible"
+    },
+    "journeys": {
+      "trigger": "minecraft:impossible"
+    },
+    "nether_places": {
+      "trigger": "minecraft:impossible"
+    },
+    "nowhere": {
+      "trigger": "minecraft:impossible"
+    },
+    "own_lands": {
+      "trigger": "minecraft:impossible"
+    },
+    "roadside": {
+      "trigger": "minecraft:impossible"
+    },
+    "rough_lands": {
+      "trigger": "minecraft:impossible"
+    },
+    "seabed": {
+      "trigger": "minecraft:impossible"
+    },
+    "secrets": {
+      "trigger": "minecraft:impossible"
+    },
+    "shadow_places": {
+      "trigger": "minecraft:impossible"
+    },
+    "towers": {
+      "trigger": "minecraft:impossible"
+    },
+    "under_lands": {
+      "trigger": "minecraft:impossible"
+    },
+    "villages": {
+      "trigger": "minecraft:impossible"
+    },
+    "waters": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.complete.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:compass"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.explorer.complete.title"
+    }
+  },
+  "requirements": [
+    [
+      "roadside"
+    ],
+    [
+      "villages"
+    ],
+    [
+      "secrets"
+    ],
+    [
+      "towers"
+    ],
+    [
+      "seabed"
+    ],
+    [
+      "nether_places"
+    ],
+    [
+      "end_places"
+    ],
+    [
+      "shadow_places"
+    ],
+    [
+      "fae_places"
+    ],
+    [
+      "nowhere"
+    ],
+    [
+      "green_lands"
+    ],
+    [
+      "rough_lands"
+    ],
+    [
+      "waters"
+    ],
+    [
+      "own_lands"
+    ],
+    [
+      "under_lands"
+    ],
+    [
+      "far_lands"
+    ],
+    [
+      "dream_lands"
+    ],
+    [
+      "arenas"
+    ],
+    [
+      "journeys"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

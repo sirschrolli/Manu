@@ -1,0 +1,123 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "item_abyssite_ingot": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_aether_core": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_chaos_iron_ingot": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_meteoric_iron_ingot": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_mithril_ingot": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_moonsilver_ingot": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_netherite_ingot": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_night_crystal_shard": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_nightsteel_ingot": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_pearl": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_reinforced_handle": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_reinforced_leather": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_sea_silver_ingot": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_sky_iron_ingot": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_steel_blend": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_steel_ingot": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_void_shard": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.metals.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:steel_ingot"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.metals.title"
+    }
+  },
+  "requirements": [
+    [
+      "item_steel_blend"
+    ],
+    [
+      "item_steel_ingot"
+    ],
+    [
+      "item_mithril_ingot"
+    ],
+    [
+      "item_abyssite_ingot"
+    ],
+    [
+      "item_nightsteel_ingot"
+    ],
+    [
+      "item_moonsilver_ingot"
+    ],
+    [
+      "item_sea_silver_ingot"
+    ],
+    [
+      "item_sky_iron_ingot"
+    ],
+    [
+      "item_chaos_iron_ingot"
+    ],
+    [
+      "item_meteoric_iron_ingot"
+    ],
+    [
+      "item_netherite_ingot"
+    ],
+    [
+      "item_reinforced_leather"
+    ],
+    [
+      "item_reinforced_handle"
+    ],
+    [
+      "item_aether_core"
+    ],
+    [
+      "item_pearl"
+    ],
+    [
+      "item_night_crystal_shard"
+    ],
+    [
+      "item_void_shard"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

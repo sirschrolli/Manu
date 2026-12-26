@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "kingdomsatwar:block/burnt_soil"
+      },
+      {
+        "model": "kingdomsatwar:block/burnt_soil",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/burnt_soil",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/burnt_soil",
+        "y": 270
+      }
+    ]
+  }
+}

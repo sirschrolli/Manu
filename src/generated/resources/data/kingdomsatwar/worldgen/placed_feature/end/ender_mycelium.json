@@ -1,0 +1,8 @@
+{
+  "feature": "kingdomsatwar:end/ender_mycelium",
+  "placement": [
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

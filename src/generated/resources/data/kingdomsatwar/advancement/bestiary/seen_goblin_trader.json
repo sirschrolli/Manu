@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:bestiary/folk",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.met.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.dungeon_rooms"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:gold_coin"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.met.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.goblin_trader"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

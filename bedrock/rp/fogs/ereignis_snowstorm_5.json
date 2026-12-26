@@ -1,0 +1,22 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "kingdomsatwar:event_snowstorm_5"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 1,
+        "fog_end": 11,
+        "fog_color": "#D6E0F0",
+        "render_distance_type": "fixed"
+      },
+      "weather": {
+        "fog_start": 1,
+        "fog_end": 11,
+        "fog_color": "#D6E0F0",
+        "render_distance_type": "fixed"
+      }
+    }
+  }
+}

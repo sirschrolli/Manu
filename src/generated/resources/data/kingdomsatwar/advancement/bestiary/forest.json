@@ -1,0 +1,93 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "seen_bear": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_bloodhound": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_deer": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_fox": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_frog": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_panda": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_primeval_elk": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_tadpole": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_truffle_pig": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_wild_boar": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_wildcat": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_wolf": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.forest.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:oak_sapling"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.forest.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen_wolf"
+    ],
+    [
+      "seen_fox"
+    ],
+    [
+      "seen_bear"
+    ],
+    [
+      "seen_wildcat"
+    ],
+    [
+      "seen_deer"
+    ],
+    [
+      "seen_wild_boar"
+    ],
+    [
+      "seen_truffle_pig"
+    ],
+    [
+      "seen_primeval_elk"
+    ],
+    [
+      "seen_bloodhound"
+    ],
+    [
+      "seen_panda"
+    ],
+    [
+      "seen_frog"
+    ],
+    [
+      "seen_tadpole"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

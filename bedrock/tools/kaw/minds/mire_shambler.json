@@ -1,0 +1,9 @@
+{
+  "move": {
+    "kaw:risen": ["minecraft:pushable_by_entity"]
+  },
+  "events": {
+    "kaw:rise": {"add": {"component_groups": ["kaw:risen"]}},
+    "kaw:sink": {"remove": {"component_groups": ["kaw:risen"]}}
+  }
+}

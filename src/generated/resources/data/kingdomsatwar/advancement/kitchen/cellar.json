@@ -1,0 +1,135 @@
+{
+  "parent": "kingdomsatwar:kitchen/root",
+  "criteria": {
+    "brewmaster_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "brewmaster_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "distiller_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "distiller_50": {
+      "trigger": "minecraft:impossible"
+    },
+    "milk": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_ale": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_berry_wine": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_brandy": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_cane_wine": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_cider": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_dark_beer": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_fruit_spirit": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_grain_spirit": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_honey_spirit": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_mead": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_rum": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_starfruit_juice": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_wheat_beer": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_wine": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kitchen.cellar.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:mead"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kitchen.cellar.title"
+    }
+  },
+  "requirements": [
+    [
+      "taste_ale"
+    ],
+    [
+      "taste_wheat_beer"
+    ],
+    [
+      "taste_dark_beer"
+    ],
+    [
+      "taste_mead"
+    ],
+    [
+      "taste_wine"
+    ],
+    [
+      "taste_cider"
+    ],
+    [
+      "taste_berry_wine"
+    ],
+    [
+      "taste_cane_wine"
+    ],
+    [
+      "taste_brandy"
+    ],
+    [
+      "taste_grain_spirit"
+    ],
+    [
+      "taste_fruit_spirit"
+    ],
+    [
+      "taste_honey_spirit"
+    ],
+    [
+      "taste_rum"
+    ],
+    [
+      "taste_starfruit_juice"
+    ],
+    [
+      "brewmaster_5"
+    ],
+    [
+      "brewmaster_25"
+    ],
+    [
+      "distiller_10"
+    ],
+    [
+      "distiller_50"
+    ],
+    [
+      "milk"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

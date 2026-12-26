@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:bestiary/mages",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.awaits.description",
+      "with": [
+        {
+          "translate": "place.kingdomsatwar.magierturm_wasser"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:water_mage_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.awaits.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.water_mage"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

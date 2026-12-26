@@ -1,0 +1,19 @@
+{
+  "values": [
+    "#minecraft:is_forest",
+    "#minecraft:is_taiga",
+    "#minecraft:is_mountain",
+    "#minecraft:is_hill",
+    "#minecraft:is_badlands",
+    "#minecraft:is_savanna",
+    "#minecraft:is_jungle",
+    "#minecraft:is_beach",
+    "#c:is_plains",
+    "#c:is_swamp",
+    "#c:is_desert",
+    "#c:is_snowy_plains",
+    "minecraft:pale_garden",
+    "kingdomsatwar:primeval_forest",
+    "kingdomsatwar:mist_moor"
+  ]
+}

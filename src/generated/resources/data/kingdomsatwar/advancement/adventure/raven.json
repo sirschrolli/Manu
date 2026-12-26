@@ -1,0 +1,34 @@
+{
+  "parent": "kingdomsatwar:adventure/companion",
+  "criteria": {
+    "raven": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:raven"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.raven.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:raven_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.raven.title"
+    }
+  },
+  "requirements": [
+    [
+      "raven"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

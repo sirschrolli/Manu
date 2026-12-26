@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:armoury/dungeon_arms",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.find.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.dungeons"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:grave_sickle"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.find.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.grave_sickle"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

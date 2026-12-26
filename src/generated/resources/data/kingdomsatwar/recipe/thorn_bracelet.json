@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "kingdomsatwar:moonsilver_ingot",
+    "G": "minecraft:emerald",
+    "X": "minecraft:cactus"
+  },
+  "pattern": [
+    "BGB",
+    "BXB"
+  ],
+  "result": {
+    "id": "kingdomsatwar:thorn_bracelet"
+  }
+}

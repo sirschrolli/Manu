@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:milestones/branches",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.branch.description",
+      "with": [
+        {
+          "translate": "hero.kingdomsatwar.branch.angler"
+        }
+      ]
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:fishing_rod"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.milestones.branch_angler.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

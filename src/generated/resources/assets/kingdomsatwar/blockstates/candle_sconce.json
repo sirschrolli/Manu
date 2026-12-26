@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,pulled=false": {
+      "model": "kingdomsatwar:block/candle_sconce",
+      "y": 90
+    },
+    "facing=east,pulled=true": {
+      "model": "kingdomsatwar:block/candle_sconce_pulled",
+      "y": 90
+    },
+    "facing=north,pulled=false": {
+      "model": "kingdomsatwar:block/candle_sconce"
+    },
+    "facing=north,pulled=true": {
+      "model": "kingdomsatwar:block/candle_sconce_pulled"
+    },
+    "facing=south,pulled=false": {
+      "model": "kingdomsatwar:block/candle_sconce",
+      "y": 180
+    },
+    "facing=south,pulled=true": {
+      "model": "kingdomsatwar:block/candle_sconce_pulled",
+      "y": 180
+    },
+    "facing=west,pulled=false": {
+      "model": "kingdomsatwar:block/candle_sconce",
+      "y": 270
+    },
+    "facing=west,pulled=true": {
+      "model": "kingdomsatwar:block/candle_sconce_pulled",
+      "y": 270
+    }
+  }
+}

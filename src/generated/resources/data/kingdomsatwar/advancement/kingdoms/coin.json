@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:kingdoms/root",
+  "criteria": {
+    "coin": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:bronze_coin"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.coin.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:bronze_coin"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.coin.title"
+    }
+  },
+  "requirements": [
+    [
+      "coin"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
