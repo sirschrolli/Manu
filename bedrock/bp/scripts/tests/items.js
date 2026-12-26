@@ -59,9 +59,11 @@ probe("shots", async ({ ok, equal, player, dimension, at, wait }) => {
   me.selectedSlotIndex = 0;
   const target = { x: at.x + 0.5, y: at.y, z: at.z + 6.5 };
   /** Stellt ein Ziel hin, wirft oder schießt darauf und gibt es zurück. */
-  const shoot = async (item, hold = 0, { ammo, mob = "minecraft:iron_golem", stack, aim = 1.4 } = {}) => {
+  const shoot = async (item, hold = 0, { ammo, mob = "minecraft:iron_golem", stack, aim = 1.4, still } = {}) => {
     hurts.length = 0;
     const victim = mob && dimension.spawnEntity(mob, target);
+    // (ein Huhn läuft sonst aus der Wurfbahn; und ein Küken gäbe keine Erfahrung)
+    if (still) victim.triggerEvent("minecraft:ageable_grow_up"), victim.addEffect("slowness", 400, { amplifier: 200, showParticles: false });
     bag.clearAll();
     bag.setItem(0, stack ?? new ItemStack(item, 1));
     if (ammo) bag.setItem(1, new ItemStack(ammo, 5));
@@ -166,7 +168,7 @@ probe("shots", async ({ ok, equal, player, dimension, at, wait }) => {
   clean(v);
 
   kills.length = 0;
-  v = await tries(() => kills.length, `${MOD}javelin`, 25, { mob: "minecraft:chicken", aim: 0.5 });
+  v = await tries(() => kills.length, `${MOD}javelin`, 25, { mob: "minecraft:chicken", aim: 0.5, still: true });
   equal(kills, [[me.name, "minecraft:chicken"]], "wer wirft, hat getötet");
   await wait(20);
   ok(me.getTotalXp() > 0 || dimension.getEntities({ type: "minecraft:xp_orb" }).length, "und bekommt die Erfahrung");

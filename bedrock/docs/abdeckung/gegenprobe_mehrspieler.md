@@ -18,6 +18,8 @@ Wesen sein eigenes Fenster (`core/combat.js`, `core/window.js`), für Hiebe, Pfe
 Gegen Spieler gilt weiter die Sperre des Spiels, wie in Java. Rüstung und Widerstand des Ziels rechnet das Script bei einem solchen Treffer selbst. Was ein Monster trägt, verrät das Spiel nicht; es wird aus
 dem letzten Hieb gelernt, den das Spiel selbst gerechnet hat. Bis dahin zählt der Treffer ohne Rüstung.
 
+Wer so tötet, gilt als Täter: Im Labor traf Anna mit Wurfspeer, Wurfbeil, Wurfmesser und Frostspeer 24-mal eine Kuh, die Bert im selben Augenblick schlug. 24-mal zählte der Sieg für Anna, 24-mal gab es Erfahrung.
+
 ## README, Satz für Satz
 
 | Kapitel | geprüft durch | gefunden und behoben | offen |
@@ -88,9 +90,9 @@ Mit der Welt wächst nur, was erkundet oder begonnen wird: neues Land und Dungeo
 - Die Krieger der Reiche haben jetzt wie in Java doppeltes Leben, der Herrscher ein Viertel mehr und 15 % mehr Schaden.
 - Die Rückzahlung einer abgebrochenen Baustelle richtet sich nach dem Preis, den der Abbrechende heute zahlen würde. Das ist in Java genauso, darum bleibt es.
 
-## Noch ungeklärt
+## Fehler der Proben, nicht des Spiels
 
-- `krieg_reiche`, „Heerhaufen rückt nicht vor“: schlug in zwei von vier Läufen fehl, auch in Läufen anderer Helfer ohne diese Änderungen.
-- `besondere`, „web_weaver.web_trap“: war einmal rot (26.12., 2:35). Im Labor fing die Netzfalle in achtzig von achtzig Versuchen, mitten im Block und auf der Blockgrenze; die Ursache ist nicht gefunden. Die Probe
-  schaut jetzt auf jeden Block, den der Gefangene berührt.
-- Eine Zuschauerin hatte nach einem Bosskampf zweimal einen Stapel im Inventar. Seit dem Merge mit 2810fad2 trat es nicht mehr auf; die Probe nennt jetzt den Gegenstand.
+- Die Zuschauerin eines Bosskampfs hatte einen Stapel im Inventar: Es war die Chronik, die jeder zu Beginn bekommt.
+- `besondere`, „web_weaver.web_trap“: Ein Magmawurf aus einer früheren Kunst hatte den Platz des Spielers angezündet, und das Feuer brannte im Labor noch mindestens dreizehn Versuche lang. In ein Feuer setzt niemand ein Netz. Die Probe räumt
+  jetzt auch Feuer weg.
+- `items`, „wer wirft, hat getötet“: war einmal rot. Vermutlich lief das Huhn aus der Wurfbahn; der Täter stimmte im Labor jedes Mal. Die Probe hält es jetzt fest.

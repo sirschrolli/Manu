@@ -20,9 +20,9 @@ const m = factor => ({ m: factor }), plus = more => ({ plus: more });
 const on = (...effects) => ({ effects }), self = (...effects) => ({ self: effects }), does = check => ({ check });
 const nearer = (from, to) => does(({ mob, me }) => Math.hypot(mob.location.x - me.location.x, mob.location.z - me.location.z) >= from && Math.hypot(mob.location.x - me.location.x, mob.location.z - me.location.z) <= to);
 
-/** Wesen -> Kunst -> [Abstand, was geschehen muss, wie man ausweicht ({ step, side, when, jump }); ohne: gar nicht] */
 /** Hängt er in einem Netz? Er steht in den Bahnen genau auf einer Blockgrenze: Es zählt jeder Block, den er berührt, nicht nur der unter seinem Mittelpunkt. */
 const webbed = (dimension, { x, y, z }) => [-0.25, 0.25].some(dx => [-0.25, 0.25].some(dz => dimension.getBlock({ x: x + dx, y: y + 0.1, z: z + dz })?.typeId === "minecraft:web"));
+/** Wesen -> Kunst -> [Abstand, was geschehen muss, wie man ausweicht ({ step, side, when, jump }); ohne: gar nicht] */
 const CASES = {
   werewolf: { howl: [8, self("speed", "strength")], pounce: [6, m(9 / 7), LATE] },
   mire_shambler: { throwing: [8, 5, { ...SIDE, when: 1 }], grasp: [2.6, 2.5, { step: 6, when: 2 }] },
@@ -151,7 +151,8 @@ probe("Künste der besonderen Wesen", async ({ ok, player, dimension, at, wait }
         for (const type of ["kingdomsatwar:monster_shot", "minecraft:skeleton"]) for (const e of near(type)) e.remove();
         for (let dx = -2; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) for (let dy = 0; dy < 2; dy++) {
           const block = dimension.getBlock({ x: spot.x + dx, y: spot.y + dy, z: spot.z + dz });
-          if (block?.typeId === "minecraft:web") block.setType("minecraft:air");
+          // (auch Feuer: Ein Magmawurf, dem er auswich, zündet seinen Platz an, und das brennt noch viele Künste lang – in ein Feuer setzt niemand ein Netz)
+          if (/:(web|fire)$/.test(block?.typeId ?? "")) block.setType("minecraft:air");
         }
         await wait(2);
       }
