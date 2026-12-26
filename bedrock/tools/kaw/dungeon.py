@@ -50,6 +50,13 @@ REPLACE = {
     this.b.spawn(this.d.level.trader(this.d, this.b.world(spot[0], y0, spot[1]), -Math.atan2(dx, dz) * 180 / Math.PI, room));
   }""",
 }
+#: Was hier besser ist als in der Vorlage (Klasse, bisher, jetzt). Beides verbraucht keinen Zufall und ändert am Grundriss nichts: Ein Raum, der schon steht, bleibt, wie er ist.
+BETTER = (
+    # Über der viertletzten Stufe der Wendeltreppe lag schon die Plattform: Wer hinaufging, stieß mit dem Kopf an (um einen Zehntelblock) und kam nur geduckt an die Truhe
+    ("DungeonFormBuilder", "for (int k = steps - 3; k < steps; k++)", "for (int k = steps - 4; k < steps; k++)"),
+    # Ebenso an der Treppe des Bergfrieds, über deren sechster Stufe die Galerie begann
+    ("DungeonFormBuilder", "for (int y = y0 + k + 1; y <= y0 + k + 2; y++)", "for (int y = y0 + k + 1; y <= y0 + k + 3; y++)"),
+)
 #: Was zu lange dauert für einen Schritt und darum zwischendurch abgibt
 STEPS = ["DungeonPlan.floor", "DungeonBuilder.box"] + ["DungeonFormBuilder." + name for name in (
     "shell", "cave", "bridge", "court", "atrium", "keep", "gallery", "mezzanine", "tower", "crossVault", "barrelVault", "columns", "arcade", "sunken", "dais", "collapsed", "hallGalleries",
@@ -250,8 +257,15 @@ def translator(ctx) -> javajs.Translator:
     integer = T("int")
     monsters = "entity/dungeon/monster/"
     javajs.REGISTRIES.add("DungeonSpoils")
+    sources = {name: (JAVA / f"dungeon/{name}.java").read_text(encoding="utf-8") for name in SOURCES}
+    for name, old, new in BETTER:
+        if sources[name].count(new) == 1 and old not in sources[name]:
+            continue                            # (steht inzwischen auch in Java so)
+        if sources[name].count(old) != 1:
+            raise ValueError(f"{name}.java: „{old}“ steht dort {sources[name].count(old)}-mal, erwartet einmal (BETTER in kaw/dungeon.py)")
+        sources[name] = sources[name].replace(old, new)
     return javajs.Translator(
-        {name: (JAVA / f"dungeon/{name}.java").read_text(encoding="utf-8") for name in SOURCES}, skip=SKIP, only=ONLY, names=NAMES, replace=REPLACE, entity=vanillastates.entity,
+        sources, skip=SKIP, only=ONLY, names=NAMES, replace=REPLACE, entity=vanillastates.entity,
         steps=STEPS, constants={"Scarab.SWARM": (str(constant(monsters + "Scarab.java", "SWARM")), integer), "Spiderling.SWARM": (str(constant(monsters + "Spiderling.java", "SWARM")), integer)})
 
 

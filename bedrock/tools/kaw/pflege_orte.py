@@ -8,7 +8,7 @@ import re
 import numpy as np
 from scipy import ndimage
 
-from .pflege import AIR, BACK, K, M, SIDES, STEP, Work, _noise_at, cone, is_air, is_full, is_soft, lantern, ring_stair, rule, slab, stairs
+from .pflege import AIR, BACK, K, M, SIDES, STEP, Work, _around, _noise_at, cone, is_air, is_full, is_soft, lantern, ring_stair, rule, slab, stairs, turn
 
 
 # ---------------------------------------------------------------------------------------------------------------- an der Küste
@@ -244,6 +244,91 @@ def signs(sample):
                     if new not in java:
                         java.append(new)
                     cells[x, y, z] = java.index(new)
+    return sample
+
+
+@rule(r"village/stilt/.*")
+def landing(sample):
+    """Auf die Stege des Pfahldorfs führt in Java nirgends etwas hinauf. Hier endet jeder Steg, der ins Freie läuft, in einer Treppe, so breit wie er; hat das Dorf keine zwei davon, auch der Platz
+    in der Mitte, wo kein Steg an ihm beginnt. Die Treppe ersetzt die letzten Planken, der Kasten bleibt gleich. (Am Hang und im Wasser geht sie weiter hinab: `ascent` in world/build.js.)"""
+    java, solid, deck = sample.data["palette"], set(), {}
+    air = np.array([s.startswith(M + "air") for s in java])
+    for i, (_, info, origin, cells) in enumerate(sample.parts):
+        if cells is None:
+            continue
+        for at in np.argwhere(cells >= 0):
+            number = cells[tuple(at)]
+            if air[number]:
+                continue
+            x, y, z = (int(v) + o for v, o in zip(at, origin))
+            solid.add((x, y, z))
+            if y == 1 and info.get("kind") != "building" and java[number].endswith("_planks"):
+                deck[x, z] = i
+    found = {"road": [], "square": []}
+    for i, (_, info, _, _) in enumerate(sample.parts):
+        mine = [at for at, part in deck.items() if part == i]
+        if info.get("kind") not in found or not mine:
+            continue
+        for side, (dx, dz) in STEP.items():
+            far = max(x * dx + z * dz for x, z in mine)
+            row = sorted(at for at in mine if at[0] * dx + at[1] * dz == far)
+            ahead = [(x + dx * k, z + dz * k) for x, z in row for k in (1, 2, 3)]
+            if len(row) == (3 if info["kind"] == "road" else 5) and (info["kind"] == "square" or far > 7) and not any((x, y, z) in solid for x, z in ahead for y in range(5)) \
+                    and not any((x, y, z) in solid for x, z in row for y in (2, 3)) and all((x - dx, z - dz) in deck for x, z in row):
+                found[info["kind"]].append((i, row, BACK[side]))
+    for i, row, uphill in found["road"] + (found["square"] if len(found["road"]) < 2 else []):
+        _, _, origin, cells = sample.parts[i]
+        for x, z in row:
+            at = (x - origin[0], 1 - origin[1], z - origin[2])
+            state = f"{java[cells[at]].replace('_planks', '_stairs')}[facing={uphill},half=bottom,shape=straight,waterlogged=false]"
+            if state not in java:
+                java.append(state)
+            cells[at] = java.index(state)
+    return sample
+
+
+# ---------------------------------------------------------------------------------------------------------------- Türme, in die niemand kommt
+@rule(r"site/chain_keep/\d+")
+def roof_ladder(sample):
+    """Die Leiter auf das Dach der Kettenburg endet in Java unter einem Ecktürmchen, oben kommt niemand heraus. Sie rückt an derselben Wand einen Block weiter, neben das Türmchen."""
+    work = Work(sample)
+    for x, y, z in work.find(r":ladder\["):
+        if work.name(x, y, z) != "ladder" or work.name(x, y + 1, z) == "ladder" or not work.full(x, y + 1, z):
+            continue                            # (nicht die oberste Sprosse, oder oben ist frei)
+        state, low = work.at(x, y, z), y
+        facing = re.search(r"facing=(\w+)", state)[1]
+        while work.name(x, low - 1, z) == "ladder":
+            low -= 1
+        back = STEP[BACK[facing]]
+        for dx, dz in (STEP[side] for side in SIDES if side not in (facing, BACK[facing])):
+            a, c, floor = x + dx, z + dz, low
+            while floor > low - 3 and not work.full(a, floor - 1, c):
+                floor -= 1
+            if not work.full(a, floor - 1, c) or any(work.full(a, k, c) for k in (y + 1, y + 2)) or any(work.full(a, k, c) for k in range(floor, y)) \
+                    or not all(work.full(a + back[0], k, c + back[1]) for k in range(floor, y + 1)):
+                continue
+            lid = work.at(a, y, c)              # die Bohle, durch die die Leiter jetzt geht, schließt das alte Loch
+            for k in range(floor, y + 1):
+                work.put(a, k, c, state, True)
+            for k in range(low, y + 1):
+                work.put(x, k, z, lid if k == y and is_full(lid) else AIR, True)
+            break
+    return work.done()
+
+
+@rule(r"site/robber_castle/\d+")
+def tower_door(sample):
+    """Der nordöstliche Eckturm der Raubritterburg hat eine Tür zum Hof, aber dort steht in Java der Palas: Man käme nur in eine Nische neben dessen Kamin, und in den Turm kommt niemand.
+    Jetzt führt aus dem Saal eine Tür in die Nische."""
+    work = Work(sample)
+    for quarter in range(4):
+        def at(x, y, z):
+            return _around((x, y, z), quarter)
+        if work.name(*at(10, 1, -8)) == "spruce_door" and work.name(*at(9, 1, -7)) == "bricks" and all(work.full(*at(10, y, -5)) for y in (1, 2)) \
+                and not any(work.full(*at(10, y, z)) for y in (1, 2) for z in (-4, -6, -7)):
+            for y, half in ((1, "lower"), (2, "upper")):
+                work.put(*at(10, y, -5), turn(f"{M}spruce_door[facing=north,half={half},hinge=left,open=false,powered=false]", quarter), True)
+            return work.done()
     return sample
 
 

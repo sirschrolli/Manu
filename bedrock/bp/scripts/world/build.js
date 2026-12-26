@@ -306,8 +306,9 @@ function* drape(slate, name, part, { x, z }, height, clean = false, late = slate
 /** Was auf einem Dorfweg gebaut und höchstens so viele Blöcke breit ist, bleibt in einem Stück; so tief reichen seine Pfosten, wo daneben ein Graben ist */
 const WHOLE = 11, DEEPEST = 24;
 /** Wie `drape`, für die Wege eines Dorfs: Der Belag liegt Säule für Säule auf dem Land. Ein Torbogen, eine Laterne mit Arm, ein Wegweiser aber stehen auf EINER Höhe und
- *  bekommen festen Stand (wie VillageGates in Java) – sonst wären sie am Hang in Stufen zerschert. Gibt die Tafeln zurück: [[Schild, Stelle in der Welt] …] */
-function* street(slate, name, part, { x, z }, height, late) {
+ *  bekommen festen Stand (wie VillageGates in Java) – sonst wären sie am Hang in Stufen zerschert. Gibt die Tafeln zurück: [[Schild, Stelle in der Welt] …]
+ *  `rises` (Pfahldorf): Hierher kommen die Treppen vom Land auf die Stege als [x, z, Stufe], sie richten sich nach dem Steg und nicht nach ihrer Säule (`ascent`). */
+function* street(slate, name, part, { x, z }, height, late, rises) {
   const columns = new Map(), built = new Map(), keyOf = (a, c) => (a + 512) * 1024 + c + 512, solid = block => block && block.type.id !== "minecraft:air";
   // Steigt der Weg schon im Muster (Hangdorf), zählt jede Lage ab seinem Belag: Das Land hat hier seinen eigenen Hang
   const [dx, dz, ox, oz, ...rise] = part.slope ?? [], baseOf = (a, c) => (rise.length ? rise[Math.max(0, Math.min(rise.length - 1, (a - ox) * dx + (c - oz) * dz))] + 1 : 0);
@@ -363,6 +364,10 @@ function* street(slate, name, part, { x, z }, height, late) {
     const px = x + a, pz = z + c, top = height(px, pz);
     if (top === undefined) continue;
     const put = (from, to, block) => (HANGS.test(block.type.id) ? late : slate).run(px, pz, from, to, block);
+    if (rises && /_stairs$/.test(blocks.get(1)?.type.id ?? "")) {
+      rises.push([px, pz, blocks.get(1)]);
+      blocks.delete(1);
+    }
     for (const [dy, block] of blocks) if (dy < low) put(top + 1 + dy - base, top + 1 + dy - base, block);
     for (const [dy, block] of blocks) if (dy >= low) put(ground + dy, ground + dy, block);
     if (low === base && ground + low > top + 1) put(Math.max(top + 1, ground + low - DEEPEST), ground + low - 1, blocks.get(low));
@@ -371,6 +376,32 @@ function* street(slate, name, part, { x, z }, height, late) {
     const [a, dy, c] = sign, column = columns.get(keyOf(a, c)), up = column && (dy >= (column.low ?? 99) ? column.ground : (height(x + a, z + c) ?? NaN) + 1 - column.base);
     return Number.isFinite(up) ? [[sign, { x: x + a, y: up + dy, z: z + c }]] : [];
   });
+}
+
+/** Wohin eine Treppe ansteigt (weirdo_direction), und so viele Stufen führen höchstens hinab */
+const UPHILL = [[1, 0], [-1, 0], [0, 1], [0, -1]], FLIGHT = 8;
+/**
+ * Der Aufgang auf den Steg eines Pfahldorfs: Stufe um Stufe hinaus und hinab, bis das Land sie trägt – im Wasser bis unter seinen Spiegel, damit auch ein Schwimmer
+ * hinaufkommt. (px, pz) ist das Ende des Stegs, `step` die Stufe, die das Muster dort hat (tools/kaw/pflege_orte.py: landing). `taken`: Steht an dieser Stelle ein Haus?
+ */
+function* ascent(slate, relief, [px, pz, step], height, taken) {
+  const uphill = step.getState("weirdo_direction"), [dx, dz] = UPHILL[uphill], way = height(px + dx, pz + dz), boards = step.type.id.replace(/_stairs$/, "_planks");
+  if (way === undefined) return;
+  for (let k = 0; k < FLIGHT; k++) {
+    // (die Planken des Stegs liegen zwei über dem Weg)
+    const x = px - dx * k, z = pz - dz * k, y = way + 2 - k, ground = relief.at(x, z);
+    if (!ground || k && taken(x, z)) return;
+    const land = ground.y + ground.water;
+    if (ground.water ? land > y : land >= y) {
+      // liegt das Land gleich hinter dem Steg eine Stufe höher als er, führt die Treppe dorthin hinauf
+      if (!k && land === y + 1) slate.run(x, z, land, land, step.withState("weirdo_direction", uphill ^ 1));
+      return;
+    }
+    slate.run(x, z, y, y, step, land >= y);
+    slate.run(x, z, y + 1, y + 3, "minecraft:air");
+    if (y - 1 > land) slate.run(x, z, land + 1, y - 1, boards);
+    yield;
+  }
 }
 
 /** So viel muss rings um ein Bauwerk geladen sein: so weit wird geebnet, gerodet und gemäht (die Aschenesse reicht mit ihren Brücken weiter als ihr Dom). */
@@ -502,12 +533,14 @@ async function village(site, spec, { dimension, x, y, z, relief, level: flat }) 
       const [x0, z0, x1, z1] = footprint(part.rows, part.box);
       await work(clearTrees(slate, x + x0 - 1, y - 12, z + z0 - 1, x + x1 + 1, y + 26, z + z1 + 1, exists), "Roden");
     }
-    const late = new Slate(dimension), boards = [];
+    const late = new Slate(dimension), boards = [], rises = [];
     for (const [name, part] of roads) {
-      boards.push(...await work(street(slate, name, part, { x, z }, way, late), "Wege"));
+      boards.push(...await work(street(slate, name, part, { x, z }, way, late, piles ? rises : undefined), "Wege"));
       const [x0, z0, x1, z1] = footprint(part.rows, part.box);
       await work(weed(slate, x + x0 - BRANCHES, y - 24, z + z0 - BRANCHES, x + x1 + BRANCHES, y + 30, z + z1 + BRANCHES), "Mähen");
     }
+    const taken = (px, pz) => houses.some(([, { box: [x0, , z0, x1, , z1] }]) => px - x >= x0 && px - x <= x1 && pz - z >= z0 && pz - z <= z1);
+    for (const rise of rises) await work(ascent(slate, relief, rise, way, taken), "Aufgang");
     await work(slate.carve(), "Gelände");
     await work(late.carve(), "Laternen am Weg");
     // (am Dorftor steht der Name des Dorfs)

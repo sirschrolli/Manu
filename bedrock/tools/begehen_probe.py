@@ -32,6 +32,11 @@ WAYS = {
     "site/serpent_temple/0": "Schlangentempel hinauf", "shadow/moon_temple/0": "Mondtempel", "site/shadow_library/0": "Schattenbibliothek", "site/void_beacon/0_0": "Leuchtfeuer der Leere hinauf",
     "site/starwatch/0": "Sternwarte hinauf", "site/buried_abbey/0": "Verschüttetes Kloster, Schacht hinab", "castle/eisenmark": "Burg Eisenmark, höchster Boden", "site/hunting_lodge/0": "Jagdhütte, Dachboden",
 }
+#: Wege zu einem bestimmten Ort: Name -> (was, Beginn, Rechteck des Ziels)
+LEGS = {
+    "site/chain_keep/0": ("Kettenburg, über die Leiter aufs Dach", (-1, 11, 0), (-2, 2, -3, 2)),
+    "site/robber_castle/0": ("Raubritterburg, aus dem Saal in den Eckturm", (8, 1, -3), (9, 11, -11, -9)),
+}
 
 
 def heights(solid) -> list:
@@ -115,6 +120,29 @@ def way(judge: "b.Judge", name: str, what: str) -> dict:
         path = go(tour.starts, max(reached, key=lambda s: abs(s[2] - start)))
         if path[-1][2] < path[0][2] - b.BLOCK:          # hinab: dann auch wieder hinauf
             path += climb(path[-1])[1:]
+    return written(judge, name, what, kind, variant, spec, place, path)
+
+
+def leg(judge: "b.Judge", name: str, what: str, start: tuple, area: tuple) -> dict:
+    """Der Weg von einer Stelle im Bauwerk zur höchsten, die man in dem Rechteck (x0, x1, z0, z1) erreicht."""
+    kind, variant, spec, ground = next(judge.pack.places([name]))
+    _, place, _ = next(judge.tours(spec, ground))
+    walk, (ox, oy, oz) = b.Walk(judge.forms, place, True), place.origin
+    x, y, z = start[0] - ox, start[1] - oy, start[2] - oz
+    starts = np.array([b.spot(2 * x + 1, 2 * z + 1, walk.stand(x, y, z))], np.uint64)
+    spots = walk.explore(starts, 1)
+    f = (spots & np.uint64(0xFFFFFFF)).astype(np.int64) - b.KEY_F
+    ix, iz = (spots >> np.uint64(44)).astype(np.int64), (spots >> np.uint64(28) & np.uint64(0xFFFF)).astype(np.int64)
+    a, c = ix // 2 + ox, iz // 2 + oz
+    inside = np.flatnonzero((ix % 2 == 1) & (iz % 2 == 1) & (a >= area[0]) & (a <= area[1]) & (c >= area[2]) & (c <= area[3]))
+    best = inside[int(f[inside].argmax())]
+    path = walk.route(starts, lambda p, q, h: (p == ix[best]) & (q == iz[best]) & (h == f[best]), 1)
+    return written(judge, name, what, kind, variant, spec, place, path)
+
+
+def written(judge: "b.Judge", name: str, what: str, kind: str, variant: int, spec: dict, place, path: list) -> dict:
+    """Der Weg, wie ihn die Probe braucht: Schritte ab dem Ursprung des Bauwerks, dazu der Boden, den dort die Landschaft gäbe."""
+    origin = place.origin
     local = [[a + 2 * origin[0], c + 2 * origin[2], round(h / 16 + 100 * origin[1])] for a, c, h in path]
     fill = set()
     made = judge.pack.assemble(name, spec["tiles"], spec["box"])
@@ -145,22 +173,23 @@ def village(judge: "b.Judge", name="village/stilt/haufendorf_0", house="tavern")
     here = np.flatnonzero((ix % 2 == 1) & (iz % 2 == 1) & (x > box[0] + 1) & (x < box[3] - 1) & (z > box[2] + 1) & (z < box[5] - 1))
     here = here[over[ix[here] // 2, np.minimum((f[here] + 16) // b.BLOCK + 2, solid.shape[1] - 1), iz[here] // 2] > 0]
     best = here[int(f[here].argmax())]
-    path = tour.walk.route(tour.starts, lambda a, c, h: (a == ix[best]) & (c == iz[best]) & (h == f[best]), 1)
+    path = tour.walk.route(tour.starts, lambda a, c, h: (a == ix[best]) & (c == iz[best]) & (h == f[best]), 0)          # (ohne einen Sprung: über eine der Treppen)
     return {"kind": kind, "variant": variant, "path": [[a + 2 * origin[0], c + 2 * origin[2], round(h / 16 + 100 * origin[1])] for a, c, h in path]}
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("paket", type=Path)
-    parser.add_argument("--wege", default=",".join(WAYS))
+    parser.add_argument("--wege", default=",".join([*WAYS, *LEGS]))
+    parser.add_argument("--ohne-formen", action="store_true", help="nur die Wege (die Formen dauern auf dem Server zwei Minuten)")
     args = parser.parse_args()
     judge = b.Judge(args.paket)
-    shapes = forms(judge)
+    shapes = [] if args.ohne_formen else forms(judge)
     ways = []
     town = village(judge)
     print(f"Pfahldorf: {len(town['path'])} Schritte, Höhe {town['path'][0][2] / 100:.1f} → {town['path'][-1][2] / 100:.1f}")
     for name in args.wege.split(","):
-        found = way(judge, name, WAYS.get(name, name))
+        found = leg(judge, name, *LEGS[name]) if name in LEGS else way(judge, name, WAYS.get(name, name))
         ways.append(found)
         rises = [h for _, _, h in found["path"]]
         up = sum(max(0, q - p) for p, q in zip(rises, rises[1:]))

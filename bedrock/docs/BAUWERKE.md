@@ -320,7 +320,12 @@ ihren Dateien, das Gegenstück zu `WalkAudit.java`) und nennt jede Truhe, jedes 
 daneben, wie es im selben Muster in Java ist. `--was siedlung` nimmt die Entwürfe der Siedlung in vier Drehungen, `--was dungeons` lässt die Baumeister ohne das Spiel Dungeons bauen und geht sie ab,
 `--schlimm` rechnet Minecraft-Blöcke mit unsicherer Form als ganze Würfel. Auf dem Server prüft `tests/begehbar.js` nach (vorher `tools/begehen_probe.py <Probenpaket>`): Ein Probenspieler geht
 Treppen und Leitern wirklich hinauf, ein Lot fällt auf jeden Block, der in einem Bauwerk steht, und misst seine Form nach, und in zwei Pfahldörfern (auf der Wiese, am Ufer) gehen die Bewohner vom Steg an
-die Arbeit, ans Bett und wieder hinaus. Pfahldörfer stehen hier eine Stufe tiefer als in Java: Dort liegen Steg und Häuser zwei Blöcke über dem Land, ohne Aufgang.
+die Arbeit, ans Bett und wieder hinaus.
+
+Vier Stellen, an die in Java niemand (oder nur geduckt) kommt, sind hier begehbar: Stege und Häuser der Pfahldörfer liegen einen statt zwei Blöcke über dem Land, und jeder Steg, der ins Freie läuft,
+endet in einer Treppe (`landing` in `kaw/pflege_orte.py`, `ascent` in `world/build.js`). Die Leiter der Kettenburg führt neben dem Ecktürmchen aufs Dach (`roof_ladder`), und aus dem Saal der
+Raubritterburg kommt man in den Eckturm hinter dem Kamin (`tower_door`). In den Dungeons ist über der Wendeltreppe der Turmkammer und der Treppe des Bergfrieds ein Block mehr frei (`BETTER` in
+`kaw/dungeon.py`); Räume, die schon stehen, bleiben, wie sie sind.
 
 ## Prüfen
 

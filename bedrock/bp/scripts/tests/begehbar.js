@@ -175,7 +175,7 @@ async function follow(me, dimension, base, path, wait) {
       continue;
     }
     const block = [dimension.getBlock(p), dimension.getBlock({ x: p.x, y: p.y - 0.4, z: p.z })].find(b => /ladder$|vines/.test(b?.typeId ?? "")), rung = Boolean(block);
-    if (rung && far < 0.45 && Math.abs(up) >= 0.3) {
+    if (rung && far < 0.75 && Math.abs(up) >= 0.3) {
       // an der Leiter: hinauf drückt er gegen die Wand und hält sich in der Mitte (sonst stößt sein Kopf an den Rand des Lochs in der Decke), hinab lässt er los (steht er
       // noch auf der Kante des Schachts, tritt er ganz in dessen Mitte)
       const side = [undefined, undefined, [0, 1], [0, -1], [1, 0], [-1, 0]][block.permutation.getState("facing_direction") ?? -1] ?? [0, 0];
@@ -282,6 +282,66 @@ for (const { where, variant, base, land } of STILTS) {
       }
       say(`Pfahldorf ${where}, Ticks zur Arbeit, ans Bett, hinaus: ${folk.map(one => `${one.name} ${one.done.join(", ")}`).join(" | ")}`);
       for (const one of folk) if (one.entity.isValid) one.entity.remove();
+      // Die Treppen vom Land auf die Stege: wo ein Steg ins Freie läuft, eine Reihe Stufen, die zum Dorf hin ansteigen
+      const flights = [];
+      for (const { floor, box: [x0, , z0, x1, , z1] } of spec.parts) {
+        if (floor !== undefined) continue;
+        for (const [side, [dx, dz]] of [[1, 0], [-1, 0], [0, 1], [0, -1]].entries()) {                       // (dx, dz): hinein, so zählt auch weirdo_direction
+          const row = [];
+          for (let k = 0; k <= (dx ? z1 - z0 : x1 - x0); k++) {
+            const x = base.x + (dx > 0 ? x0 : dx < 0 ? x1 : x0 + k), z = base.z + (dz > 0 ? z0 : dz < 0 ? z1 : z0 + k);
+            for (let y = base.y + 5; y > base.y - 6; y--) {
+              const block = dimension.getBlock({ x, y, z });
+              if (!/_stairs$/.test(block?.typeId ?? "") || block.permutation.getState("upside_down_bit") || block.permutation.getState("weirdo_direction") !== side) continue;
+              row.push({ x, y, z, dx, dz });
+              break;
+            }
+          }
+          if (row.length) flights.push({ ...row[row.length >> 1], wide: row.length });
+        }
+      }
+      ok(flights.length > 1, `nur ${flights.length} Treppen vom Land auf die Stege`);
+      const { me: guest } = await player({ at: { x: base.x + 0.5, y: base.y + 3, z: base.z + 0.5 } }), climbs = [];
+      for (const { x, y, z, dx, dz, wide: broad } of flights) {
+        guest.teleport({ x: x - dx * 4 + 0.5, y: y + 1.5, z: z - dz * 4 + 0.5 });
+        await wait(25);
+        const wet = guest.isInWater;
+        if (wet && guest.location.y < y - 1.5) {
+          // (in tiefem Wasser kann ein simulierter Spieler nicht auftauchen: Er beginnt auf der untersten Stufe, bis zu der ein Schwimmer von selbst kommt)
+          let k = 0;
+          while (/_stairs$/.test(dimension.getBlock({ x: x - dx * (k + 1), y: y - k - 1, z: z - dz * (k + 1) })?.typeId ?? "")) k++;
+          guest.teleport({ x: x - dx * k + 0.5, y: y - k + 1, z: z - dz * k + 0.5 });
+          await wait(10);
+        }
+        const low = guest.location.y;
+        let t = 0;
+        for (; t < 160 && !((guest.location.x - x - 0.5) * dx + (guest.location.z - z - 0.5) * dz > 2 && guest.isOnGround); t++) {
+          send(guest, "move", dx, dz, 1);
+          if (guest.isInWater) send(guest, "jump");                    // (an Land ohne einen einzigen Sprung)
+          await wait(1);
+        }
+        send(guest, "stop");
+        climbs.push(`${x - base.x} ${z - base.z} (${broad} breit): ${wet ? "aus dem Wasser" : "vom Land"} ${(low - y).toFixed(1)} → ${(guest.location.y - y).toFixed(1)} in ${t} Ticks`);
+        ok(t < 160, `Treppe bei ${x - base.x} ${z - base.z}: Der Spieler kommt nicht hinauf (${climbs.at(-1)})`);
+        // und jemand aus dem Dorf: hinunter aufs Land und wieder herauf
+        const deck = standNear(dimension, { x: x + dx * 4, y: y + 1, z: z + dz * 4 }, { to: 1 }), land = wet ? undefined : standNear(dimension, { x: x - dx * 4, y, z: z - dz * 4 }, { to: 1, down: 6 });
+        if (!deck || !land) continue;
+        const walker = dimension.spawnEntity("kingdomsatwar:citizen", deck);
+        lead(walker);
+        await wait(5);
+        for (const [what, goal] of [["hinunter", land], ["herauf", deck]]) {
+          let state = "going", ticks = 0;
+          for (; state === "going" && ticks < 300; ticks += 2) {
+            state = walkTo(walker, goal, { speed: WALK, reach: 0.8, jump: false, strict: true });
+            await wait(2);
+          }
+          climbs.push(`${what} ${ticks}`);
+          ok(state === "there" && Math.abs(walker.location.y - goal.y) < 0.6, `Treppe bei ${x - base.x} ${z - base.z}: Der Bewohner kommt nicht ${what} (${state}, Höhe ${(walker.location.y - goal.y).toFixed(1)})`);
+          stopWalk(walker);
+        }
+        walker.remove();
+      }
+      say(`Pfahldorf ${where}, Treppen: ${climbs.join(" | ")}`);
       if (DORF?.variant === variant) {
         const { path } = DORF, [a, b, h] = path[0], first = { x: base.x + a / 2, y: base.y + h / 100 + 0.05, z: base.z + b / 2 }, { me } = await player({ at: first });
         me.teleport(first);
