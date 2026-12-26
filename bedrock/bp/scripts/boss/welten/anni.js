@@ -326,6 +326,8 @@ const scanline = art("scanline", 8, 96, {
 });
 /** Eine Zeile: `start` und `speed` in Grad (Winkel wie atan2(z, x)); acht Ticks blass, dann fegt sie einmal ganz herum. */
 function line(boss, low, start, speed) {
+  // Wen eine Zeile eben hochgeworfen hat, der kann weder springen noch sich ducken: Bis er wieder steht, lässt ihn die nächste aus (in Java trifft sie ihn im Flug)
+  const thrown = (boss.data.thrown ??= new Map()), flying = e => !e.isOnGround && boss.age - (thrown.get(e.id) ?? -1e9) < 24;
   const c = boss.ground(boss.pos), up = low ? 0.45 : 1.62, hit = new Set(), sweep = Math.ceil(360 / Math.abs(speed)), damage = scaled(boss, 12);
   const p = prop(boss, "zeile", { ...c, y: c.y + up }, {
     kind: "zeile", life: 8 + sweep, yaw: start - 90,
@@ -336,11 +338,12 @@ function line(boss, low, start, speed) {
       p.face(a1 - 90, 0);
       for (const e of boss.around(c, SCAN + 0.4, 3)) {
         const l = e.location, d = flat(l, c), tall = e.isSneaking ? 1.5 : e.getAABB().extent.y * 2;
-        if (hit.has(e.id) || d < 0.5 || c.y + up < l.y || c.y + up > l.y + tall) continue;
+        if (hit.has(e.id) || d < 0.5 || c.y + up < l.y || c.y + up > l.y + tall || flying(e)) continue;
         const wide = Math.atan2(0.45, d) * 180 / Math.PI, lo = Math.min(a0, a1) - wide, at = Math.atan2(l.z - c.z, l.x - c.x) * 180 / Math.PI;
         if ((((at - lo) % 360) + 360) % 360 > Math.abs(speed) + 2 * wide) continue;
         const s = (at + (speed > 0 ? 90 : -90)) * Math.PI / 180;
         boss.hit([e], { damage, once: hit, cause: "magic", afflict: v => give(v, "slowness", 30, 1) });
+        thrown.set(e.id, boss.age);
         boss.fling(e, { x: Math.cos(s) * 0.5, y: 0.25, z: Math.sin(s) * 0.5 });
       }
     },

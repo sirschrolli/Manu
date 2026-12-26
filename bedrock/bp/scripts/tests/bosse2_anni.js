@@ -73,16 +73,29 @@ probe("anni_frei", async t => {
   await wait(70);
   ok(!propsOf(boss, "klon").length && body.take().length, "die Klone stürzen nicht ab");
   // die blaue Zeile in Kopfhöhe: Wer sich duckt, entgeht ihr
-  await calm();
-  boss.force("scanline", me);
-  await wait(34);
-  body.heal();
-  body.take();
-  await act("sneak", true);
-  await wait(60);
-  const low = body.take();
-  await act("sneak", false);
-  ok(low.length <= 1, `geduckt trifft die blaue Zeile (${low})`);
+  // (Wo die Zeilen losfahren, würfelt er sonst: `red` und `blue` von 0 – gleich da – bis 1 – zuletzt)
+  const lines = async (red, blue, { sneak, jump }) => {
+    await calm();
+    await wait(12);
+    if (sneak) await act("sneak", true);
+    const dice = Math.random;
+    boss.force("scanline", me);
+    Math.random = () => (boss.t < 24 ? red : blue);
+    try {
+      for (let i = 0; i < 90; i++) {
+        if (boss.t === jump) act("jump");
+        await wait(1);
+      }
+    } finally {
+      Math.random = dice;
+    }
+    if (sneak) await act("sneak", false);
+    return body.take().length;
+  };
+  const ways = { "steht: beide": await lines(0, 0.999, {}), "geduckt: nur die rote": await lines(0, 0.999, { sneak: true }), "gesprungen und geduckt: keine": await lines(0, 0.999, { sneak: true, jump: 29 }),
+    "geduckt, von der roten noch in der Luft: nur die rote": await lines(0.999, 0, { sneak: true }) };
+  console.warn(`[KAW] Zeilen: ${JSON.stringify(ways)}`);
+  t.equal(Object.values(ways), [2, 1, 0, 1], `Treffer der roten und blauen Zeile (${Object.keys(ways).join(" | ")})`);
   // hinter einer Mauer läuft er durch die Wand
   await calm();
   const x = Math.floor(at.x) + 5, z = Math.floor(at.z);

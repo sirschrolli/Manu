@@ -7,7 +7,7 @@ Zorntabelle (34 Bosse) und die Phasentabelle der README, die 114 Angriffe der si
 
 | Kapitel | geprüfte Aussagen | gefunden und behoben | offen (bei wem) |
 |---|---|---|---|
-| Die Drachen-Bosse | 17 Sätze, 18 Angaben | Beim Drehen auf der Stelle glitten die Beine, statt zu treten; der Schwanz drehte starr mit, statt nachzuschwingen; bei einem Treffer zuckte der Drache nicht. | Das Glühen pulsiert in Java schneller, je wütender der Drache ist; hier leuchtet es gleichmäßig. Sonnenstrahl 62 statt 68 Ticks, Eiszapfen und Samenregen zwei Ticks länger, Nyxars Schattenklauen 102 statt 84. |
+| Die Drachen-Bosse | 17 Sätze, 18 Angaben | Beim Drehen auf der Stelle glitten die Beine, statt zu treten; der Schwanz drehte starr mit, statt nachzuschwingen; bei einem Treffer zuckte der Drache nicht. Sein Glühen war immer gleich; jetzt pulsiert es wie in Java, heller und schneller, je wütender er ist, flammt vor dem Odem auf und erlischt im Tod (`tools/kaw/glut.py`; nachgerechnet, Werte gleich). | Sonnenstrahl 62 statt 68 Ticks, Eiszapfen und Samenregen zwei Ticks länger, Nyxars Schattenklauen 102 statt 84. |
 | Nyxar und die Schattenzitadelle | 14 Sätze | – | – |
 | Die Nester | 7 Sätze, 12 Angaben | – | – |
 | Neue Angriffe der Bosse | 10 Sätze | – | – |
@@ -29,8 +29,9 @@ Der zweite Film, soweit er den Kampf zeigt:
 | 63–65 s | Die Klone sind flache Farbflächen ohne Gesicht. | Annis eigenes Bild, zur Hälfte gefärbt, leicht durchscheinend, mit Licht und Schatten. |
 | ganzer Film | Leiste „Unbekannt“, Titel mitten im Bild, Randschleier in groben Stufen, Boss zu nah vor der Kamera | bei be_bosse, dort nur gemeldet |
 
-Nebenbei gefunden: Das kalte Feuer von Seelenhirte, Gruftkönig, Nekromant und Sandpharao nahm das orange Flammenbild und färbte es, heraus kam Olivbraun; jetzt sind es blaue und grüne Flammen
+Nebenbei gefunden: Annis Bildzeilen trafen manchmal doppelt, obwohl man sich duckte: Wen die rote hochwarf, den erwischte die blaue noch in der Luft (gemessen 1,39 Blöcke hoch; nach den
+Zahlen auch in Java so). Jetzt verschont sie ihn, bis er wieder steht. Das kalte Feuer von Seelenhirte, Gruftkönig, Nekromant und Sandpharao nahm das orange Flammenbild und färbte es, heraus kam Olivbraun; jetzt sind es blaue und grüne Flammen
 (`boss/core/fx.js`). Und Teilbauten auf ein fertiges Paket (nur Probefassungen) legten Annis zweites Bild verschoben auf das Modell.
 
-Grenzen: Ein simulierter Spieler zeigt kein Bild. Schein, Zucken, Schwanz, Siegel, Lanze, Flammen und Klone sind gerechnet und gezeichnet, aber auf keinem Gerät gesehen. Beim Wither verrät das
+Grenzen: Ein simulierter Spieler zeigt kein Bild. Schein, Zucken, Glühen, Schwanz, Siegel, Lanze, Flammen und Klone sind gerechnet und gezeichnet, aber auf keinem Gerät gesehen. Beim Wither verrät das
 Spiel nicht, wen er jagt; er wacht darum, sobald ein Kämpfer in seiner Reichweite von 40 Blöcken ist.

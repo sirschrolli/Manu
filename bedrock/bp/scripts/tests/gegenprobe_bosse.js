@@ -184,6 +184,37 @@ probe("gegenprobe_bosse", async ({ ok, equal, player, dimension, wait }) => {
   dimension.fillBlocks(wall, "minecraft:air");
   anni.leave();
 
+  // ------------------------------------------------------------------------------------------------ Drachen: Das Glühen weiß, was er tut (1 holt aus, 2 volle Kraft, 3 stirbt, 4 erwacht)
+  const dragon = summonBoss(`${OWN}earth_dragon_boss`, dimension, at, { home: at }), glow = () => dragon.entity.getProperty("kingdomsatwar:glut"), glows = [];
+  me.teleport({ x: at.x + 20, y: at.y, z: at.z });
+  await wait(3);
+  glows.push(glow());
+  for (let i = 0; i < 80 && !dragon.fighting; i++) await wait(5);
+  dragon.idle = 1e6;
+  dragon.fury.hold(1e6);
+  if (dragon.attack) dragon.endAttack();
+  await wait(2);
+  glows.push(glow());
+  ok(dragon.force("breath", me) || dragon.force("sand_breath", me), "Odem lässt sich nicht auslösen");
+  await wait(4);
+  glows.push(glow());
+  dragon.endAttack();
+  dragon.armor(true);
+  await wait(3);
+  glows.push(glow());
+  dragon.armor(false);
+  dragon.idle = 1e6;
+  await wait(3);
+  glows.push(glow());
+  dragon.tough = 1;
+  dragon.lastStand = true;
+  dragon.entity.applyDamage(1e6, { cause: "entityAttack", damagingEntity: me });
+  await wait(4);
+  glows.push(dragon.state === "dying" ? glow() : dragon.state);
+  equal(glows, [4, 0, 1, 2, 0, 3], "Glühen des Drachen: erwacht, ruhig, holt aus, Kristallpanzer, ruhig, stirbt");
+  dragon.leave();
+  body.heal();
+
   // ------------------------------------------------------------------------------------------------ Ein Magier raunt, solange er meditiert
   const mage = summonBoss(`${OWN}fire_mage`, dimension, at, { home: at, awaken: false }), said = [];
   mage.busy = true;                                       // (er zieht heute niemanden in seine Welt)
@@ -236,4 +267,4 @@ probe("gegenprobe_bosse", async ({ ok, equal, player, dimension, wait }) => {
   watchTexts(undefined);
   await wait(2);
   place.clean();
-}, { seconds: 320 });
+}, { seconds: 360 });

@@ -25,6 +25,7 @@ export function dragon(element, { attacks, flies = {}, tick, death = {}, slumber
     flies: flies && { ground: [420, 680], air: [300, 500], height: 18, radius: 26, speed: 0.65, takeOff: takeOff({ sound: [FLAP, 4, 0.45] }), land: land(), ...flies },
     attacks,
     tick(boss) {
+      blaze(boss);
       if (boss.fighting || boss.state === "returning") alive(boss);
       tick?.(boss);
     },
@@ -42,6 +43,19 @@ export function dragon(element, { attacks, flies = {}, tick, death = {}, slumber
       ...slumber,
     },
   };
+}
+
+const BREATHS = new Set(["breath", "air_breath", "ring", "volley"]);
+/**
+ * Sein Glühen (Augen, Risse, Adern) pulsiert am Gerät von selbst mit der Wut (tools/kaw/glut.py). Was er gerade tut, erfährt es von hier: 1 er holt zum Odem aus,
+ * 2 in voller Kraft (Kristallpanzer, Kettenblitz), 3 er stirbt, 4 er erwacht. (glowLevel in Java)
+ */
+function blaze(boss) {
+  const { attack, data } = boss;
+  const now = boss.state === "dying" ? 3 : boss.state === "awakening" ? 4 : boss.armored || (attack?.name === "chain_lightning" && boss.t < 22) ? 2 : BREATHS.has(attack?.clip) ? 1 : 0;
+  if (data.glut === now) return;
+  data.glut = now;
+  boss.entity.setProperty("kingdomsatwar:glut", now);
 }
 
 /** Kleine Regungen: Flügelschläge, Funken der Wut, Launen in ruhigen Momenten (Schnauben, Kopfschütteln, Gähnen …). */

@@ -114,6 +114,8 @@ class Boss:
         properties["kingdomsatwar:act"] = {"type": "int", "range": [0, 63], "default": 0, "client_sync": True}
         properties["kingdomsatwar:tempo"] = {"type": "float", "range": [0.5, 2.0], "default": 1.0, "client_sync": True}
         properties["kingdomsatwar:neck"] = {"type": "float", "range": [-75.0, 75.0], "default": 0.0, "client_sync": True}
+        if self.name.endswith("_dragon_boss"):
+            properties["kingdomsatwar:glut"] = {"type": "int", "range": [0, 4], "default": 0, "client_sync": True}         # (was er gerade tut, für sein Glühen: glut.py)
         if "parts" in self.entry:
             # „parts“: Was das Script verschwinden lassen kann – Bit 0 der ganze Boss, danach je Teil eines (Knochen des Modells)
             properties["kingdomsatwar:off"] = {"type": "int", "range": [0, 2 ** (len(self.entry["parts"]) + 1) - 1], "default": 0, "client_sync": True}
@@ -291,7 +293,7 @@ def blows(ctx, names):
 
 
 def run(ctx):
-    from . import arenas, bossart, bossbars, mages, schrolli, welten
+    from . import arenas, bossart, bossbars, glut, mages, schrolli, welten
     schrolli.prepare(ctx)
     own = entries()
     bodies = {}
@@ -310,3 +312,4 @@ def run(ctx):
     arenas.run(ctx)
     welten.run(ctx)
     blows(ctx, [*own, "weltenglied", "weltenschwanz"])
+    glut.run(ctx, own)
