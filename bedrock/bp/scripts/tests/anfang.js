@@ -2,7 +2,8 @@
 // und es wohnt jemand dort. (Mit mehreren Startwerten laufen lassen: SAMEN=…)
 import { world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
-import { target } from "../story/guide.js";
+import { aim, target } from "../story/guide.js";
+import { own } from "../story/state.js";
 import { choices, firstSteps, firstVillage } from "../story/first.js";
 import { withLoaded } from "../world/load.js";
 import { placeById, placesNear } from "../world/places.js";
@@ -31,6 +32,12 @@ probe("Anfang der Welt", async ({ ok, player, wait }) => {
   }
   const told = Math.round((Date.now() - start) / 1000);
   if (!ok(goal?.own, `Samen ${world.seed}: Kein Dorf in der Nähe des Anfangs, oder der Wegweiser zeigt nicht darauf`)) return;
+  // Schaltet er den Hinweis weg, meint der Stern der ersten Schritte noch immer genau dieses Dorf (story/steps.js)
+  const { guide } = own.of(me);
+  aim(me, null);
+  const star = target(me);
+  ok(star && !star.own && Math.hypot(star.place.x - goal.place.x, star.place.z - goal.place.z) < 2, `Der Stern der ersten Schritte zeigt woandershin: ${JSON.stringify(star)} statt ${JSON.stringify(goal)}`);
+  aim(me, guide);
   const far = Math.round(Math.hypot(goal.place.x - from.x, goal.place.z - from.z));
   let place = placesNear(dimension, goal.place, 60, undefined, true)[0];
   say(`Samen ${world.seed}: ${place?.kind} in ${far} Blöcken, gesagt nach ${told} s, steht ${place?.standing}`);

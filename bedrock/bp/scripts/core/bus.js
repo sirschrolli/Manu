@@ -109,6 +109,7 @@
 //   recall_boss        player, id, at, dimension    ja, wenn er für eine Gabe wiederkommt                               Bosse
 //   locate             id, from, dimension          { x, y, z, dimension, standing, kind } des nächsten Bauwerks – anfangs   Geschichte (story/locate.js)
 //                                                   nichts, denn gesucht wird nebenher: ein paar Ticks später noch einmal fragen („village“: ein Dorf, gleich welches)
+//   first_village      from                         der Ort des Dorfs, zu dem neue Spieler zuerst sollen, „search“, solange es noch gesucht wird – oder nichts   Geschichte (story/first.js)
 //   talents            player                       { free, spent }: freie und vergebene Talentpunkte           Held
 //   menu_key           player                       die Zahl, die das Menü öffnet (nur, wer mit der Tastatur spielt)      Held
 //   companions         player                       wie viele Tiere ihm gehören                                 Begleiter

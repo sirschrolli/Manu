@@ -115,6 +115,8 @@ function herald(player) {
   heralds.set(player.id, { at: now, place: place && { ...place } });
   return place;
 }
+/** Spieler -> Tick, in dem er die Welt zum ersten Mal betrat; so lange danach (Ticks) hat das Spiel sein erstes Dorf noch nicht ausgesucht */
+const arrivals = new Map(), SETTLING = 200;
 /** In Kapitel I: zum nächsten Dorf, darin zum Gildenherold – und wer schon eine Siedlung hat, zu ihr. */
 export function stepTarget(player) {
   if (player.dimension.id !== OVERWORLD) return undefined;
@@ -126,7 +128,10 @@ export function stepTarget(player) {
   if (!AT_VILLAGE.has(next)) return undefined;
   const him = herald(player);
   if (him) return { name: t(`entity.${HERALD}.name`), place: { ...him, dimension: OVERWORLD } };
-  const place = locate("village", player.location, OVERWORLD);
+  // Am Anfang der Welt ist es genau das Dorf, von dem das Spiel ihm erzählt (first.js); bis feststeht, welches, zeigt der Stern lieber nirgendwohin
+  const one = did(player, "village") ? undefined : ask("first_village", { from: player.location });
+  if (one === "search" || !one && system.currentTick - (arrivals.get(player.id) ?? -SETTLING) < SETTLING) return undefined;
+  const place = one ? { x: one.x, y: one.y, z: one.z, dimension: OVERWORLD } : locate("village", player.location, OVERWORLD);
   return place && { name: t("kaw.step.place"), place };
 }
 
@@ -140,6 +145,7 @@ const calm = player => alive(player) && !windowOpen(player) && free(player, "tit
 
 /** Beim ersten Betreten: Ab hier zählt die erste Nacht. */
 export function begin(player) {
+  arrivals.set(player.id, system.currentTick);
   own.of(player).since = day();
   own.touch(player);
 }
@@ -222,7 +228,7 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   own.of(player).step = undefined;
   tidings(player, undefined, system.currentTick + BACK);
 });
-world.afterEvents.playerLeave.subscribe(({ playerId }) => void (news.delete(playerId), heralds.delete(playerId)));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => void (news.delete(playerId), heralds.delete(playerId), arrivals.delete(playerId)));
 
 /** Nur für Proben: als wäre er eben erst angekommen – und ohne auf die nächste ruhige Minute zu warten. */
 export function restart(player) {

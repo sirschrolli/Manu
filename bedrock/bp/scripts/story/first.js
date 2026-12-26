@@ -1,6 +1,7 @@
 // Die ersten Schritte: Wer eine Welt zum ersten Mal betritt, soll nicht lange allein in der Wildnis stehen. Ein gutes Stück vor ihm liegt eines unserer
 // Dörfer: Es wird gleich zu Beginn vorgemerkt und gebaut, noch bevor er es sehen könnte. Der Wegweiser zeigt darauf, und ein Satz sagt, was es dort gibt.
 import { system } from "@minecraft/server";
+import { answer } from "../core/bus.js";
 import { book } from "../core/store.js";
 import { t, tell } from "../core/text.js";
 import { later, report } from "../core/time.js";
@@ -111,6 +112,13 @@ export async function firstVillage(dimension, from) {
   })().finally(() => (searching = undefined));
   return searching;
 }
+
+/** Für den Stern der ersten Schritte (steps.js), damit beide dasselbe Dorf meinen: der Ort, „search“, solange es noch gesucht wird – oder nichts. */
+answer("first_village", ({ from }) => {
+  if (searching) return "search";
+  const known = first.data.village && placeById(first.data.village);
+  return known && known.distance(from) < KNOWN ? known : undefined;
+});
 
 /** Zeigt einem neuen Spieler den Weg ins erste Dorf. */
 export function firstSteps(player) {

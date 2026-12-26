@@ -3,8 +3,10 @@
 import { system, world } from "@minecraft/server";
 import { answer } from "../core/bus.js";
 import { report, soon } from "../core/time.js";
+import { briskly } from "../world/climate.js";
 import { RULES } from "../world/generated/rules.js";
 import { placeById, placesNear, SITES, worldOf } from "../world/places.js";
+import { seek } from "../world/grid.js";
 import { work } from "../world/pace.js";
 import { nearest } from "../world/plan.js";
 
@@ -102,12 +104,29 @@ answer("locate", ({ id, from, dimension }) => {
 export async function nearestVillage(dimension, from) {
   const known = within => placesNear(dimension, from, within, undefined, true).find(place => VILLAGES.includes(place.kind));
   if (known(CLOSE)) return known(CLOSE);
-  // Vorgemerkt wird nur eines – das, dessen Landschaft am nächsten beginnt. (Sonst entstünden nach jeder Frage vier Dörfer in derselben Gegend.)
-  for (const kind of await work(byLand(dimension, from), "Dorfsuche") ?? VILLAGES) {
-    const place = await nearest(kind, dimension, from);
-    if (place) return place;
+  // Setzt der Weltgenerator eines in der Nähe, ist es das (von allen Arten das nächste – sonst führte der Weg an zwei Dörfern vorbei zu einem dritten)
+  const natural = await briskly(work(byGenerator(dimension, from), "Dorfsuche")), near = { within: STROLL, reach: STROLL };
+  if (natural) return await nearest(natural, dimension, from, near) ?? known(WIDE);
+  // Sonst wird nur eines vorgemerkt: dort, wo die Landschaft am nächsten beginnt. (Sonst entstünden nach jeder Frage vier Dörfer in derselben Gegend.)
+  const kinds = await work(byLand(dimension, from), "Dorfsuche") ?? VILLAGES;
+  for (const wanted of [near, undefined]) {
+    for (const kind of kinds) {
+      const place = await nearest(kind, dimension, from, wanted);
+      if (place) return place;
+    }
   }
   return known(WIDE);
+}
+/** Weiter schickt der Wegweiser niemanden, solange es näher geht: drei bis vier Minuten im Laufschritt */
+const STROLL = 1000;
+/** Die Art des nächsten Dorfs, das der Weltgenerator dort setzt: nur aus dem Weltsamen gerechnet, nichts wird vorgemerkt */
+function* byGenerator(dimension, from) {
+  let best;
+  for (const kind of VILLAGES) {
+    const told = yield* seek(dimension, kind, from, best?.d ?? STROLL);
+    if (told && !(best?.d <= told.d)) best = { kind, d: told.d };
+  }
+  return best?.kind;
 }
 /** Die Dorfarten, geordnet danach, wie nah die Landschaft beginnt, in die sie gehören */
 function* byLand(dimension, { x, z }) {
