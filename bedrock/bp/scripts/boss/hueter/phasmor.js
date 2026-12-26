@@ -213,21 +213,21 @@ guardian("phasmor", {
         cleave(boss, 5.2, 66, more(boss, 11));
       },
     }),
-    // Phasensprung in den Rücken: Wo er zerfließt, steht schon fest, wohin (ein Ring zeigt es) – wer sofort losläuft, dem fährt die Klinge ins Leere
+    // Phasensprung: Er zerfließt und steht im Rücken seines Opfers, wohin es auch lief, die Klinge schon erhoben – fünf Ticks später fährt sie herab
     attack({
       name: "blink", clip: "attack_4", ticks: 40, cooldown: 0, turn: 0, steady: true, away: true, again: false, weight: by(1, 2, 1, 5.5, 12),
-      tick(boss, target, t, run) {
+      tick(boss, target, t) {
         if (t === 8) {
           play(boss, say("blink", 2.2));
           phase(boss, boss.center);
           vanish(boss, 8);
-          run.at = backOf(boss, target, 2.6) ?? blinkSpot(boss, target, { near: 2, far: 3.6 });
-          if (run.at) fx.circle(boss.dimension, run.at, 4.4, 11, { color: PHASIT });
         }
         if (t === 14) {
-          if (run.at) shift(boss, run.at);
+          const at = backOf(boss, target, 2.6) ?? blinkSpot(boss, target, { near: 2, far: 3.6 });
+          if (at) shift(boss, at);
           appear(boss);
           boss.turnTo(target.location, 360);
+          fx.fan(boss.dimension, boss.ground(boss.pos), boss.forward, 57, 4.4, 5, { color: PHASIT });
         }
         if (t === 16) play(boss, say("swing", 2, 1.1));
         if (t !== 19) return;
@@ -325,20 +325,15 @@ guardian("phasmor", {
         }
       },
     }),
-    // Phasensturm (gekrönt): fünf Sprünge, jeder mit einem Rundschlag. Wo er gleich steht, glüht der Boden zehn Ticks vorher auf – wer hinausläuft, entgeht ihm
+    // Phasensturm (gekrönt): fünf Sprünge zu einem seiner Gegner, zwei Ticks nach jedem ein Rundschlag
     attack({
       name: "storm", clip: "attack_8", ticks: 84, lands: 10, cooldown: 0, phase: 2, turn: 0, steady: true, away: true, again: false, weight: 2,
-      tick(boss, target, t, run) {
-        const next = t / 14, i = (t - 8) / 14;
-        if (Number.isInteger(next) && next < 5) {
-          const foes = boss.around(boss.pos, 22, 8);
-          run.aim = foes[Math.floor(Math.random() * foes.length)] ?? target;
-          run.at = blinkSpot(boss, run.aim, { near: 1.8, far: 3.2 });
-          fx.circle(boss.dimension, run.at ?? boss.ground(boss.pos), 3.8, 10, { color: PHASIT });
-        }
+      tick(boss, target, t) {
+        const i = (t - 8) / 14;
         if (Number.isInteger(i) && i >= 0 && i < 5) {
-          if (run.at) shift(boss, run.at, say("blink", 2, rand(1.1, 1.4)));
-          if (run.aim?.isValid) boss.turnTo(run.aim.location, 360);
+          const foes = boss.around(boss.pos, 22, 8), aim = foes[Math.floor(Math.random() * foes.length)] ?? target, at = blinkSpot(boss, aim, { near: 1.8, far: 3.2 });
+          if (at) shift(boss, at, say("blink", 2, rand(1.1, 1.4)));
+          boss.turnTo(aim.location, 360);
         }
         if ((t - 10) % 14 || t < 10 || t > 66) return;
         play(boss, say("slash", 2.2, 1.2));

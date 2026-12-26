@@ -92,19 +92,20 @@ const smash = art("smash", 2, 60, {
 const rubber = art("rubberband", 3, 56, {
   weight: near(0, 2), turnRate: 30,
   tick(boss, target, i) {
-    const hops = by(boss, 3, 4, 5), step = 16 / (hops - 1), k = (i - 6) / step, l = target.location;
-    if (i >= 6 && i <= 22 && Math.floor(k) !== Math.floor((i - 7) / step)) {
+    const l = target.location, more = by(boss, 0, 8, 16), k = i - more;        // (jeder Sprung mehr dauert acht Ticks)
+    if (more && !k) boss.gesture("attack_3");                                // die Bewegung endet mit dem Hieb: Hier fängt sie noch einmal an, damit beides zusammenfällt
+    if (i >= 6 && k <= 22 && (i - 6) % 8 === 0) {
       const a = rand(0, Math.PI * 2), r = rand(5, 7.5);
       hop(boss, boss.inside({ x: l.x + Math.cos(a) * r, y: l.y, z: l.z + Math.sin(a) * r }, boss.reach - 3));
     }
-    if (i === 27) {
+    if (k === 27) {
       const d = toward(l, boss.pos, boss.forward);
       hop(boss, { x: l.x + d.x * 2.6, y: l.y, z: l.z + d.z * 2.6 });
       boss.turnTo(l, 360);
       boss.say("windup", 2, 1.3);
       fx.fan(boss.dimension, boss.pos, boss.forward, 78, 5, 9, { color: MAGENTA });
     }
-    if (i !== 35) return;
+    if (k !== 35) return;
     boss.say("smash", 2.5, 1.2);
     fx.sector(boss.dimension, "cloud", { ...boss.pos, y: boss.pos.y + 1.1 }, ...arc(boss, 75), 1.5, 4.8, { n: 30, ticks: 8, size: 0.5, grow: 4 });
     pixels(boss.dimension, boss.point(0, 1, 2.5), 30, 1, 4);
@@ -326,8 +327,6 @@ const scanline = art("scanline", 8, 96, {
 });
 /** Eine Zeile: `start` und `speed` in Grad (Winkel wie atan2(z, x)); acht Ticks blass, dann fegt sie einmal ganz herum. */
 export function line(boss, low, start, speed) {
-  // Wen eine Zeile eben hochgeworfen hat, der kann weder springen noch sich ducken: Bis er wieder steht, lässt ihn die nächste aus (in Java trifft sie ihn im Flug)
-  const thrown = (boss.data.thrown ??= new Map()), flying = e => !e.isOnGround && boss.age - (thrown.get(e.id) ?? -1e9) < 24;
   const c = boss.ground(boss.pos), up = low ? 0.45 : 1.62, hit = new Set(), sweep = Math.ceil(360 / Math.abs(speed)), damage = scaled(boss, 12);
   const p = prop(boss, "zeile", { ...c, y: c.y + up }, {
     kind: "zeile", life: 8 + sweep + fx.DELAY, yaw: start - 90,
@@ -339,12 +338,11 @@ export function line(boss, low, start, speed) {
       const a0 = start + speed * (i - 9 - fx.DELAY), a1 = a0 + speed;            // (sie trifft, wo man sie sieht)
       for (const e of boss.around(c, SCAN + 0.4, 3)) {
         const l = e.location, d = flat(l, c), tall = e.isSneaking ? 1.5 : e.getAABB().extent.y * 2;
-        if (hit.has(e.id) || d < 0.5 || (low ? over(e, c.y, up) : c.y + up < l.y || c.y + up > l.y + tall) || flying(e)) continue;
+        if (hit.has(e.id) || d < 0.5 || (low ? over(e, c.y, up) : c.y + up < l.y || c.y + up > l.y + tall)) continue;
         const wide = Math.atan2(0.45, d) * 180 / Math.PI, lo = Math.min(a0, a1) - wide, at = Math.atan2(l.z - c.z, l.x - c.x) * 180 / Math.PI;
         if ((((at - lo) % 360) + 360) % 360 > Math.abs(speed) + 2 * wide) continue;
         const s = (at + (speed > 0 ? 90 : -90)) * Math.PI / 180;
         boss.hit([e], { damage, once: hit, cause: "magic", afflict: v => give(v, "slowness", 30, 1) });
-        thrown.set(e.id, boss.age);
         boss.fling(e, { x: Math.cos(s) * 0.5, y: 0.25, z: Math.sin(s) * 0.5 });
       }
     },

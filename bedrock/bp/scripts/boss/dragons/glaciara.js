@@ -1,7 +1,7 @@
 // Glaciara, die Frostkönigin: schläft zusammengerollt in einem riesigen Eiskristall und sprengt ihn beim Erwachen. Schneller und wendiger als
 // Pyrrhon, dafür etwas weniger Leben.
 import { BlockVolume } from "@minecraft/server";
-import { AFFLICT, attack, defineBoss, eruption, fx, give, middle, placeFor, RAD, rainfall, segmentDistance, shoot, unit, volley, when } from "../core/index.js";
+import { AFFLICT, attack, defineBoss, eruption, foreseen, fx, give, height, middle, placeFor, RAD, rainfall, segmentDistance, shoot, unit, volley, when } from "../core/index.js";
 import { clamp, flat, rand } from "../../core/vec.js";
 import { bite, breathOf, buffet, claw, diveOf, dragon, fallen, novaOf, roar, tail } from "./common.js";
 
@@ -38,21 +38,17 @@ const blizzard = attack({
   },
 });
 
-/**
- * Eisgefängnis: Frost wirbelt um das Ziel, dann schließt sich eine Hülle aus Eis – wer rechtzeitig weiterläuft, zieht den Frost nur hinter sich her. (In Java
- * hält er mit jedem Schritt mit; hier folgt er langsamer, als man rennt.)
- */
-const FROST = 0.2, SHELL = 1.7;
+/** Eisgefängnis: Frost wirbelt um das Ziel, wohin es auch läuft, dann schließt sich eine Hülle aus Eis um es. Entkommen kann man ihr nicht, nur sich hinausschlagen. */
+const SHELL = 1.7;
 const prison = attack({
   name: "ice_prison", clip: "special_2", ticks: 50, cooldown: 260, turn: 30, where: "any", weight: when(4, { near: 6, far: 30, angle: 60 }),
   start(boss, target, run) {
     run.victim = target;
   },
   tick(boss, target, t, run) {
-    const v = boss.foes.is(run.victim) ? run.victim : target, { dimension } = boss, l = v.location, far = run.at ? flat(run.at, l) : 0;
-    run.at = far > FROST ? { x: run.at.x + (l.x - run.at.x) / far * FROST, y: l.y, z: run.at.z + (l.z - run.at.z) / far * FROST } : { ...l };
-    const { at } = run;
+    const v = boss.foes.is(run.victim) ? run.victim : target, { dimension } = boss, l = v.location;
     if (t < 30) {
+      const at = foreseen(v);
       if (t % 4 === 0) fx.circle(dimension, boss.ground(at, 1, 6), SHELL, 5, { color: boss.color, fill: t >= 24 });
       if (t % 3 === 0) {
         fx.helix(dimension, "frost", at, { height: 2.2, r0: 1.1, r1: 1.3, angle: t * 0.5, n: 14, size: 0.24, ticks: 8 });
@@ -63,17 +59,16 @@ const prison = attack({
       return;
     }
     if (t !== 30) return;
-    const x = Math.floor(at.x), y = Math.floor(at.y + 0.1), z = Math.floor(at.z), put = (a, b, c) => placeFor(dimension, { x: x + a, y: y + b, z: z + c }, ICE, 80);
-    for (const h of [0, 1]) for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put(a, h, c);
-    put(0, 2, 0);
-    if (flat(l, at) <= SHELL) {
-      v.clearVelocity?.();
-      v.teleport({ x: x + 0.5, y: l.y, z: z + 0.5 });
-      boss.hit([v], { damage: 1, afflict: chill(4) });
-    }
-    boss.sound("GLASS_PLACE", 3, 0.5, at);
-    boss.sound("AMETHYST_BLOCK_BREAK", 2, 0.6, at);
-    fx.burst(dimension, "frost", { ...at, y: at.y + 1 }, { n: 30, radius: 0.9, speed: 2 });
+    const x = Math.floor(l.x), y = Math.floor(l.y + 0.1), z = Math.floor(l.z), tall = height(v) > 1 ? 2 : 1, put = (a, b, c) => placeFor(dimension, { x: x + a, y: y + b, z: z + c }, ICE, 80);
+    for (let h = 0; h < tall; h++) for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put(a, h, c);
+    put(0, tall, 0);
+    put(0, -1, 0);
+    v.clearVelocity?.();
+    v.teleport({ x: x + 0.5, y: l.y, z: z + 0.5 });
+    chill(4)(v);
+    boss.sound("GLASS_PLACE", 3, 0.5, l);
+    boss.sound("AMETHYST_BLOCK_BREAK", 2, 0.6, l);
+    fx.burst(dimension, "frost", { ...l, y: l.y + 1 }, { n: 30, radius: 0.9, speed: 2 });
   },
 });
 
@@ -161,12 +156,12 @@ const shards = attack({
 });
 
 /**
- * Eiswirbel: Sie dreht sich einmal (ab der zweiten Phase anderthalbmal) um sich selbst und speit Frost. Wer vor dem Kegel herläuft, entgeht ihm: Er beginnt
- * nicht auf dem Ziel, sondern ein Stück daneben (ASIDE Grad), und solange sie ausholt, zeigen ein Fächer am Boden, wo, und Linien davor, wohin sie sich dreht.
+ * Eiswirbel: Sie dreht sich einmal (ab der zweiten Phase anderthalbmal) um sich selbst und speit Frost. Er beginnt auf dem Ziel; wer ihm schnell aus dem Weg geht, vor dem
+ * Kegel herläuft oder außer Reichweite bleibt, entgeht ihm. Solange sie ausholt, zeigen ein Fächer am Boden, wo er beginnt, und Linien davor, wohin sie sich dreht.
  */
-const WINDUP = 14, SPIN = 56, ASIDE = 55;
+const WINDUP = 14, SPIN = 56, AIM = WINDUP - 6;
 const whirl = attack({
-  name: "frost_spin", clip: "breath", ticks: WINDUP + SPIN + 12, cooldown: 320, turn: 4, weight: when(6, { far: 16, otherwise: 2 }),
+  name: "frost_spin", clip: "breath", ticks: WINDUP + SPIN + 12, cooldown: 320, turn: AIM, weight: when(6, { far: 16, otherwise: 2 }),
   start(boss, target, run) {
     run.turn = (Math.random() < 0.5 ? 1 : -1) * (boss.phase >= 2 ? 540 : 360) / SPIN;
     run.last = new Map();
@@ -174,19 +169,19 @@ const whirl = attack({
   tick(boss, target, t, run) {
     const { dimension } = boss;
     if (t === 0) boss.say("roar", 5, 1.3);
-    if (t === 4) {
+    if (t === AIM) {
       const l = target.location, way = Math.sign(run.turn);
-      run.yaw = Math.atan2(l.z - boss.pos.z, l.x - boss.pos.x) - way * ASIDE * RAD;
+      run.yaw = Math.atan2(l.z - boss.pos.z, l.x - boss.pos.x);
       const at = boss.ground(boss.pos), on = (a, r) => ({ x: at.x + Math.cos(a) * r, y: at.y + 0.13, z: at.z + Math.sin(a) * r }), look = a => ({ x: Math.cos(a), z: Math.sin(a) });
-      fx.fan(dimension, at, look(run.yaw), 16, 15, WINDUP - 2, { color: boss.color, inner: 3 });
+      fx.fan(dimension, at, look(run.yaw), 16, 15, WINDUP - AIM + 2, { color: boss.color, inner: 3 });
       for (const k of [1, 2, 3]) {
         const a = run.yaw + way * (16 + k * 13) * RAD;
-        fx.beam(dimension, on(a, 4), on(a, 14), { wide: 0.1, ticks: WINDUP - 2, color: boss.color, seam: true, alpha: 0.95 - k * 0.2 });
+        fx.beam(dimension, on(a, 4), on(a, 14), { wide: 0.1, ticks: WINDUP - AIM + 2, color: boss.color, seam: true, alpha: 0.95 - k * 0.2 });
       }
     }
     if (t < WINDUP) {
       if (t % 3 === 0) fx.burst(dimension, "frost", boss.mouth, { n: 8, radius: 1, speed: 0.6 });
-      if (t >= 4) boss.turnTo({ x: boss.pos.x + Math.cos(run.yaw) * 9, y: boss.pos.y, z: boss.pos.z + Math.sin(run.yaw) * 9 }, 12);
+      if (t >= AIM) boss.turnTo({ x: boss.pos.x + Math.cos(run.yaw) * 9, y: boss.pos.y, z: boss.pos.z + Math.sin(run.yaw) * 9 }, 24);
       return;
     }
     if (t >= WINDUP + SPIN) return;

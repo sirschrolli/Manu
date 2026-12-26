@@ -106,22 +106,16 @@ guardian("soul_shepherd", {
     // Nebelgang: Er löst sich auf und steht im Rücken des Ziels
     attack({
       name: "fog", clip: "attack_7", ticks: 36, cooldown: 120, turn: 0, away: true, again: false, weight: by(1, 1, 1),
-      tick(boss, target, t, run) {
+      tick(boss, target, t) {
         if (t === 4) {
           play(boss, say("fog", 2.5));
           sparks(boss, FOG, boss.center, { n: 50, radius: 1, speed: 2.4, size: 0.7 });
         }
         if (t === 8) vanish(boss, 14);
         if (t > 8 && t < 20 && t % 3 === 0) sparks(boss, FOG, boss.center, { n: 8, radius: 1, speed: 1, size: 0.6 });
-        if (t === 16) {
-          run.at = backOf(boss, target, 2.4);
-          if (run.at) {
-            fx.circle(boss.dimension, run.at, 1.6, 8, { color: SOUL });
-            sparks(boss, FOG, run.at, { n: 20, radius: 0.7, speed: 1, size: 0.6 });
-          }
-        }
         if (t === 20) {
-          if (run.at) boss.place(run.at);
+          const at = backOf(boss, target, 2.4);
+          if (at) boss.place(at);
           appear(boss);
           boss.turnTo(target.location, 360);
           sparks(boss, FOG, boss.center, { n: 50, radius: 1, speed: 3, size: 0.7 });

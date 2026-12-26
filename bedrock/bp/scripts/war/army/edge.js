@@ -6,12 +6,12 @@ import { onDamage } from "../../core/damage.js";
 import { apply } from "../../core/effects.js";
 import { particle } from "../../core/fx.js";
 import { rand } from "../../core/vec.js";
-import { boss, breachOf, dragon, spark, undead } from "../../craft/gear.js";
+import { boss, breachOf, dragon, thunder, undead } from "../../craft/gear.js";
 import { curseOf, forgeOf, magicOf, runeOf, vanillaAll } from "../../craft/pieces.js";
 import { GRADES } from "../../data/recipes_forge.js";
 import { blade } from "../fight.js";
 import { fighterOf } from "../fighter.js";
-import { gearStack } from "./gear.js";
+import { glimpse } from "./gear.js";
 
 const NONE = { grade: 0, magic: {}, book: {} };
 /** Nachgesehen wird einmal, solange er dasselbe Stück führt. */
@@ -20,8 +20,8 @@ function traits(weapon) {
   if (!weapon) return NONE;
   let found = known.get(weapon);
   if (!found) {
-    const stack = gearStack(weapon);
-    known.set(weapon, (found = stack ? { grade: GRADES[forgeOf(stack)]?.damage ?? 0, rune: runeOf(stack), curse: !!curseOf(stack), magic: magicOf(stack), book: vanillaAll(stack) } : NONE));
+    const piece = glimpse(weapon);
+    known.set(weapon, (found = { grade: GRADES[forgeOf(piece)]?.damage ?? 0, rune: runeOf(piece), curse: !!curseOf(piece), magic: magicOf(piece), book: vanillaAll(piece) }));
   }
   return found;
 }
@@ -49,10 +49,6 @@ blade.sharpen = ({ me }, target, amount) => {
   if (magic.dragonslayer && dragon(target)) more += 3 * magic.dragonslayer;
   if (magic.guardian_bane && boss(target)) more += 2.5 * magic.guardian_bane;
   if (rune === "kenaz" && undead(target)) more += 2;
-  if (magic.thunderstrike && Math.random() < 0.08 + 0.07 * magic.thunderstrike) {
-    more += 1 + 1.5 * magic.thunderstrike;
-    spark(target);
-  }
   return amount + more;
 };
 // Rüstungsbrecher und Durchbruch wirken erst an der Rüstung des Getroffenen
@@ -65,12 +61,13 @@ onDamage("Rüstungsbrecher im Heer", 18, hit => {
 /** Was der Treffer außer dem Schaden tut. */
 blade.bite = ({ me, entity }, target) => {
   if (!me?.w || !target.isValid) return;
-  const { rune, magic, book } = traits(me.w), burn = Math.max(4 * (book.fire_aspect ?? 0), rune === "kenaz" ? 3 : 0), { frostbite, venom, lifesteal } = magic;
+  const { rune, magic, book } = traits(me.w), burn = Math.max(4 * (book.fire_aspect ?? 0), rune === "kenaz" ? 3 : 0), { frostbite, venom, lifesteal, thunderstrike } = magic;
   if (burn) target.setOnFire(burn, true);
   if (book.knockback) push(target, entity.location, 0.5 * book.knockback, 0.2);
   if (rune === "isa") apply(target, "slowness", 40, 1);
   if (frostbite) apply(target, "slowness", Math.round(rand(20 + 20 * frostbite, 30 + 30 * frostbite)), frostbite - 1);
   if (venom) apply(target, "poison", Math.round(rand(20 + 20 * venom, 30 + 30 * venom)), 0);
+  if (thunderstrike) thunder(target, entity, thunderstrike);
   if (lifesteal) {
     heal(entity, 0.5 * lifesteal);
     particle(entity.dimension, "damage_indicator", { ...entity.location, y: entity.location.y + 1.2 }, { count: 1, spread: 0.2 });

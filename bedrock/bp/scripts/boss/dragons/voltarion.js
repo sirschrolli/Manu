@@ -1,7 +1,7 @@
 // Voltarion, der Sturmbringer: ein Wyvern, der hoch im Sturm über seinem Gipfel schläft und beim Erwachen mit einem gewaltigen Blitz herabfährt.
 // Fliegt viel und lange, ist schnell, aber weniger zäh.
 import { world } from "@minecraft/server";
-import { AFFLICT, attack, clear, defineBoss, fx, isPlayer, middle, segmentDistance, shockwave, spin, unit, volley, wallAt, when } from "../core/index.js";
+import { AFFLICT, attack, defineBoss, fx, isPlayer, middle, segmentDistance, shockwave, spin, unit, volley, when } from "../core/index.js";
 import { dist, rand, randInt } from "../../core/vec.js";
 import { bite, breathOf, buffet, diveOf, dragon, fallen, novaOf, tail } from "./common.js";
 
@@ -12,7 +12,7 @@ const storm = (boss, kind, ticks) => {
 };
 const flash = (boss, at) => fx.flat(boss.dimension, "glow", at, 5, 2, 7, { color: PALE, alpha: 1 });
 
-/** Kettenblitz: Ein dünner Faden zeigt, wen er sucht; dann springt er vom Ziel auf bis zu vier weitere Gegner über, jedes Mal etwas schwächer. Hinter Fels schlägt er in den Fels. */
+/** Kettenblitz: Ein dünner Faden zeigt, wen er sucht; dann springt er vom Ziel auf bis zu vier weitere Gegner über, jedes Mal etwas schwächer. Fels hält ihn nicht auf. */
 const chain = attack({
   name: "chain_lightning", clip: "special_1", ticks: 46, cooldown: 160, turn: 22, where: "any", weight: when(6, { far: 34 }),
   tick(boss, target, t) {
@@ -28,12 +28,6 @@ const chain = attack({
     if (t > 22) return void (t < 30 && fx.burst(dimension, "spark", mouth, { n: 4, radius: 0.6, speed: 1 }));
     boss.sound("LIGHTNING_BOLT_THUNDER", 4, 1.3, mouth);
     boss.sound("LIGHTNING_BOLT_IMPACT", 3, 1, mouth);
-    const goal = middle(target, 0.6);
-    if (!clear(dimension, mouth, goal)) {
-      const d = unit({ x: goal.x - mouth.x, y: goal.y - mouth.y, z: goal.z - mouth.z }), far = wallAt(dimension, mouth, d, 40) ?? 40, at = { x: mouth.x + d.x * far, y: mouth.y + d.y * far, z: mouth.z + d.z * far };
-      fx.arc(dimension, mouth, at, { sprite: "spark", color: PALE, size: 0.4, ticks: 7 });
-      return void fx.burst(dimension, "spark", at, { n: 24, radius: 0.4, speed: 6 });
-    }
     const links = [target];
     while (links.length < 5) {
       const last = links.at(-1), next = boss.around(last.location, 12, 6).filter(e => !links.includes(e)).sort((a, b) => dist(a.location, last.location) - dist(b.location, last.location))[0];

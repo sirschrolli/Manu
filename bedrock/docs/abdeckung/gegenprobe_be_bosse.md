@@ -29,8 +29,8 @@ Der zweite Film, soweit er den Kampf zeigt:
 | 63–65 s | Die Klone sind flache Farbflächen ohne Gesicht. | Annis eigenes Bild, zur Hälfte gefärbt, leicht durchscheinend, mit Licht und Schatten. |
 | ganzer Film | Leiste „Unbekannt“, Titel mitten im Bild, Randschleier in groben Stufen, Boss zu nah vor der Kamera | bei be_bosse, dort nur gemeldet |
 
-Nebenbei gefunden: Annis Bildzeilen trafen manchmal doppelt, obwohl man sich duckte: Wen die rote hochwarf, den erwischte die blaue noch in der Luft (gemessen 1,39 Blöcke hoch; nach den
-Zahlen auch in Java so). Jetzt verschont sie ihn, bis er wieder steht. Das kalte Feuer von Seelenhirte, Gruftkönig, Nekromant und Sandpharao nahm das orange Flammenbild und färbte es, heraus kam Olivbraun; jetzt sind es blaue und grüne Flammen
+Nebenbei gefunden: Annis Bildzeilen treffen manchmal doppelt, obwohl man sich duckt: Wen die rote hochwirft, den erwischt die blaue noch in der Luft (gemessen 1,39 Blöcke hoch). In Java ist
+das genauso, darum bleibt es seit dem 26.12. auch hier dabei. Das kalte Feuer von Seelenhirte, Gruftkönig, Nekromant und Sandpharao nahm das orange Flammenbild und färbte es, heraus kam Olivbraun; jetzt sind es blaue und grüne Flammen
 (`boss/core/fx.js`). Und Teilbauten auf ein fertiges Paket (nur Probefassungen) legten Annis zweites Bild verschoben auf das Modell.
 
 Grenzen: Ein simulierter Spieler zeigt kein Bild. Schein, Zucken, Glühen, Schwanz, Siegel, Lanze, Flammen und Klone sind gerechnet und gezeichnet, aber auf keinem Gerät gesehen. Beim Wither verrät das

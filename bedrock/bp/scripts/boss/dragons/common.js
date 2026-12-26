@@ -2,8 +2,8 @@
 // der Java-Mod (DragonBossEntity, CommonAttacks). Ein Drache ist dann `defineBoss("kingdomsatwar:fire_dragon_boss", dragon("fire", { … }))`.
 import { BlockPermutation, BlockVolume, ItemStack } from "@minecraft/server";
 import { report } from "../../core/time.js";
-import { flat, rand, randInt } from "../../core/vec.js";
-import { attack, breath, diveBreath, fx, give, hazards, land, leave, nova, segmentDistance, skyOf, stands, stomp, strike, sweep, takeOff, uproar, when } from "../core/index.js";
+import { rand, randInt } from "../../core/vec.js";
+import { attack, breath, diveBreath, fx, give, hazards, land, leave, nova, skyOf, stomp, strike, sweep, takeOff, uproar, when } from "../core/index.js";
 
 /** Sicht, Kampfplatz und Leine um die Mitte des Nests. */
 export const ARENA = 60, LEASH = 84;
@@ -19,7 +19,7 @@ export function dragon(element, { attacks, flies = {}, tick, death = {}, slumber
   return {
     element, bar: element, name: `boss.kingdomsatwar.${element}`, title: `boss.kingdomsatwar.${element}.title`, music: "dragon",
     voice: `kingdomsatwar:entity.${element}_dragon`, difficulty: { Peaceful: 0.75, Easy: 0.75, Normal: 1, Hard: 1.3 },
-    others: 0.4, party: "awaken", reach: ARENA, leash: LEASH, phases: [0.6, 0.3], lastStand: 0.12, stride, stopAt: boss => 5.5 + boss.body.width * 0.5, turnRate: 4.5, pause: [16, 30], xp: 1200,
+    others: 0.4, everyHit: true, party: "awaken", reach: ARENA, leash: LEASH, phases: [0.6, 0.3], lastStand: 0.12, stride, stopAt: boss => 5.5 + boss.body.width * 0.5, turnRate: 4.5, pause: [16, 30], xp: 1200,
     transition: { ...uproar({ sprite: element, afflict }), text: phase => `boss.kingdomsatwar.${phase >= 4 ? "last_stand" : phase === 3 ? "enraged" : "angered"}` },
     hazards: hazards(element), sky: skyOf(element),
     flies: flies && { ground: [420, 680], air: [300, 500], height: 18, radius: 26, speed: 0.65, takeOff: takeOff({ sound: [FLAP, 4, 0.45] }), land: land(), ...flies },
@@ -120,14 +120,15 @@ export function openMound(boss, radius, top, { floor = "minecraft:moss_block", s
 }
 
 // ------------------------------------------------------------------------------------------------------------ Die gewöhnlichen Angriffe
-/** Der Kopf schnappt von oben nach vorn: Getroffen wird, wer auf der Bahn zwischen Brust und Maul steht. (In Java schwebt der Treffer am Maul über den Köpfen.) */
-const jaws = boss => {
-  const m = boss.mouth, a = boss.point(0, 0, 3), low = p => ({ x: p.x, y: 0, z: p.z });
-  return boss.around(boss.pos, 20, 8).filter(stands(l => segmentDistance(low(l), low(a), low(m)) < 3.2));
+/** So weit um das Maul beißt er zu: waagerecht, und nach oben wie nach unten. */
+const JAWS = { radius: 3.6, tall: 4 };
+/** Der Boden leuchtet nur, wo der Biss bis hinab reicht: bei Terragon und Thalassa. Die anderen tragen den Kopf wie in Java so hoch, dass sie nur den erwischen, der erhöht steht oder springt. */
+const snap = (boss, ticks) => {
+  const { mouth } = boss, floor = boss.ground(mouth);
+  if (mouth.y - JAWS.tall < floor.y + 1.8) fx.circle(boss.dimension, floor, JAWS.radius, ticks, { color: boss.color });
 };
-const snap = (boss, ticks) => fx.fan(boss.dimension, boss.ground(boss.pos), boss.forward, 20, flat(boss.mouth, boss.pos) + 3.2, ticks, { color: boss.color, inner: boss.body.width * 0.55 });
 export const bite = (damage, reach, more) => strike({
-  name: "bite", clip: "bite", ticks: 24, cooldown: 30, turn: 5, hit: 12, warn: 8, mark: snap, who: jaws, damage, push: [0.8, 0.3], lunge: 2.5, sound: [BITE, 3, 0.5],
+  name: "bite", clip: "bite", ticks: 24, cooldown: 30, turn: 5, hit: 12, warn: 8, mark: snap, ...JAWS, damage, push: [0.8, 0.3], lunge: 2.5, sound: [BITE, 3, 0.5],
   weight: when(7, { far: reach, angle: 45 }), at: { 6: boss => boss.say("roar", 1.6, 1.1) }, ...more,
 });
 export const claw = (damage, more) => strike({

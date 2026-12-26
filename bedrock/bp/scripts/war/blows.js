@@ -1,7 +1,7 @@
 // Hiebe und Schüsse der Kämpfer dieses Themas: Reichweite, Sichtlinie, Schusslinie, Flugbahn wie in Java.
 import { system, world } from "@minecraft/server";
-import { armorOf, through } from "../core/attributes.js";
-import { alive, hurt, push } from "../core/combat.js";
+import { gauge } from "../core/armor.js";
+import { alive, hurt, pierce, push, shut } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
 import { sound } from "../core/fx.js";
 import { wallAt } from "../core/ray.js";
@@ -135,7 +135,8 @@ export function rest(f, n) {
 }
 
 // ------------------------------------------------------------------------------------------------ Geschosse
-/** Geschosse in der Luft: Kennung -> { amount, by (Kämpfer), way (Richtung), fire (Sekunden Brand), punch (Rückstoß), pierce (durch so viele dringt es hindurch) } */
+/** Geschosse in der Luft: Kennung -> { amount, by (Kämpfer), way (Richtung), fire (Sekunden Brand), punch (Rückstoß), pierce (durch so viele dringt es hindurch),
+ *  struck (es hat getroffen), due (es traf in ein offenes Fenster und wird gleich nachgerechnet) } */
 const shots = new Map();
 /**
  * Schießt wie `Projectile.shoot` in Java: auf das Ziel, etwas höher (`rise` je Block Entfernung oder `fall` für den Ausgleich des Flugs),
@@ -204,23 +205,26 @@ world.afterEvents.projectileHitBlock.subscribe(guard("Verschossene Pfeile", ({ p
 /** Was ein Geschoss dieses Themas an Schaden trägt. */
 export const shotOf = projectile => (projectile ? shots.get(projectile.id) : undefined);
 
-/**
- * Was Rüstung, Verzauberungen und Widerstand eines Spielers von einem Pfeil durchlassen. Das Spiel hat seinen eigenen Schaden schon so gerechnet; wir setzen ihn
- * neu, also müssen wir das auch.
- */
-function lets(player, damage) {
-  const worn = player.getComponent("minecraft:equippable"), { worn: armor, hard } = armorOf(player), level = (stack, id) => stack?.getComponent("minecraft:enchantable")?.getEnchantment(id)?.level ?? 0;
-  const ward = ["Head", "Chest", "Legs", "Feet"].map(slot => worn?.getEquipment(slot)).reduce((sum, stack) => sum + level(stack, "protection") + 2 * level(stack, "projectile_protection"), 0), resists = player.getEffect("resistance");
-  return through(damage, armor, hard) * (1 - Math.min(0.8, ward * 0.04)) * (resists ? 1 - Math.min(1, 0.2 * (resists.amplifier + 1)) : 1);
-}
 onDamage("Geschosse des Heers", 4, hit => {
   const shot = shotOf(hit.projectile);
   if (!shot) return;
   if (hit.target.id === shot.by.id || allied(shot.by.side, sideOf(hit.target))) return void (hit.cancel = true);
-  if (hit.target.typeId !== "minecraft:player") hit.amount = shot.amount;
-  else {
-    const amount = difficulty(shot.amount);                                // (bei Hieben rechnet das Spiel die Schwierigkeit selbst dazu)
-    hit.amount = amount * lets(hit.target, amount);
+  // (Kurz nach einem anderen Treffer nähme das Spiel ihn nicht richtig an, das holt gleich der nächste Absatz nach. Und ein Pfeil, der schon zählte, prallt nur noch herum)
+  const fresh = hit.over === undefined;
+  if (fresh && (shot.struck || shut(hit.target, hit.attacker, hit.now, true))) {
+    shot.due = !shot.struck;
+    return void (hit.cancel = true);
   }
-  if (shot.fire || shot.punch || shot.pierce) soon(() => follow(hit.target, shot), "Geschosse des Heers");
+  shot.struck = true;
+  gauge(hit, hit.target.typeId === "minecraft:player" ? difficulty(shot.amount) : shot.amount);      // (bei Hieben rechnet das Spiel die Schwierigkeit selbst dazu)
+  if (fresh && (shot.fire || shot.punch || shot.pierce)) soon(() => follow(hit.target, shot), "Geschosse des Heers");
 });
+/** Im Trefferfenster eines anderen zählt ein Geschoss mit seinem Überschuss, am Drachen ganz (core/combat.js). */
+world.afterEvents.projectileHitEntity.subscribe(guard("Geschosse des Heers", event => {
+  const { projectile } = event, shot = projectile?.isValid ? shotOf(projectile) : undefined, target = event.getEntityHit()?.entity;
+  // (das Spiel meldet es erst einen Tick später: Da kann das Fenster schon wieder zu sein)
+  if (!shot || shot.struck || !alive(target) || !shot.due && !shut(target, undefined, system.currentTick - 1, true)) return;
+  if (!pierce(target, shot.amount, shot.by.entity.isValid ? shot.by.entity : undefined, "projectile", projectile)) return;
+  follow(target, shot);
+  sweepUp(projectile);
+}));

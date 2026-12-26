@@ -9,6 +9,7 @@ import { over } from "../../core/body.js";
 import { report } from "../../core/time.js";
 import { alive } from "../../core/combat.js";
 import { flat, randInt } from "../../core/vec.js";
+import { chill } from "../../mobs/frost.js";
 import { AFFLICT, caught, fighter, give, impulse, isPlayer, middle, width } from "./foes.js";
 import { blast, bolt, burst, castCircle, circle, COLORS, DELAY, fan, flat as lying, lane, line, pillar, ring, sector, sound, stand, wave } from "./fx.js";
 import { clear, groundY, toward } from "./space.js";
@@ -28,7 +29,7 @@ const HIT = {
 export function afflict(element, victim) {
   switch (element) {
     case "fire": return AFFLICT.burn(victim, 4);
-    case "ice": return give(victim, "slowness", 60, 1);
+    case "ice": return chill(victim, 100, 80), give(victim, "slowness", 60, 1);
     case "lightning": return give(victim, "slowness", 20, 3);
     case "nature": return give(victim, "poison", 80, 0);
     case "poison": return give(victim, "poison", 80, 1);

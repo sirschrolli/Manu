@@ -1,6 +1,7 @@
 // Bosse anmelden und die laufenden kennen. defineBoss(id, { … }) – alle Felder stehen in boss/README.md.
 import { world } from "@minecraft/server";
 import { emit } from "../../core/bus.js";
+import { everyHit } from "../../core/combat.js";
 import { kind } from "../../core/kinds.js";
 import { report, soon } from "../../core/time.js";
 import { showBar } from "./bar.js";
@@ -48,6 +49,7 @@ export function defineBoss(id, def) {
   def.name ??= `entity.${id}.name`;
   def.attacks ??= [];
   definitions.set(id, def);
+  if (def.everyHit) everyHit(id);
   kind(id, {
     every: 1,
     spawn: entity => take(entity, true),

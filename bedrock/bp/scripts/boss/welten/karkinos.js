@@ -75,7 +75,7 @@ const claw = attack({
 
 /** Zangengriff: Er stürmt vor, packt zu, kneift zweimal und schleudert die Beute weit fort. */
 const pinch = grab({
-  name: "grab", clip: "grab", hit: 12, reach: 7.4, angle: 38, spot: [-1.1, 1.1, 4.5], hold: 20, squeeze: 0, damage: 1, throw: [1.1, 0.95], ticks: 44, cooldown: 60, again: false, holds: false, free: 0.05,
+  name: "grab", clip: "grab", hit: 12, reach: 7.4, angle: 38, spot: [-1.1, 1.1, 4.5], hold: 20, squeeze: 0, damage: 1, throw: [1.1, 0.95], ticks: 44, cooldown: 60, again: false, holds: false,
   sound: ["kingdomsatwar:entity.giant_crab.pinch", 3, 0.5], weight: when(4, { far: 9, angle: 70, otherwise: 1 }),
   tick(boss, target, i, run) {
     if (i >= 4 && i <= 12 && flat(target.location, boss.pos) > 4) boss.walk(0.42);

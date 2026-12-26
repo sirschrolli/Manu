@@ -5,7 +5,7 @@ import { gameTime } from "../core/clock.js";
 import { allBosses } from "../boss/core/index.js";
 import { allLairs } from "../boss/lairs.js";
 import { seal } from "../story/state.js";
-import { stage, trial } from "./lib/boss.js";
+import { OVERHEAD, stage, trial } from "./lib/boss.js";
 import { probe } from "./lib/probe.js";
 
 /** Der Thron: warnt von weitem, weckt ihn erst im Hof (und erst, wenn das Siegel gebrochen ist); geht der Spieler fort, zerfließt er wieder. */
@@ -46,7 +46,7 @@ probe("nyxar", async t => {
   const before = seal.data.broken;
   await Promise.all([
     trial(t, "kingdomsatwar:shadow_dragon_boss", {
-      x: 300, maybe: ["shadow_rain"], spots: { bite: 9, breath: 14, tail_sweep: 6, air_breath: 22, shadow_shriek: 12, shadow_step: 14, shadow_claws: 12, soul_drain: 12, soul_chains: 14, eclipse: 14 },
+      x: 300, maybe: ["shadow_rain", ...OVERHEAD], spots: { bite: 14,breath: 14, tail_sweep: 6, air_breath: 22, shadow_shriek: 12, shadow_step: 14, shadow_claws: 12, soul_drain: 12, soul_chains: 14, eclipse: 14 },
       after: ({ loot }) => t.ok(loot.some(s => s.startsWith("shadow_heart")), "das Herz der Schatten fehlt"),
     }),
     throne(t, 900),

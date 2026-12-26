@@ -45,10 +45,10 @@ function eat(player) {
 /** Trankkunde und Ewiger Trank: Was er trinkt, wirkt länger – und die Härte der Welt kürzt es (`ask("potion_time")`). */
 function drink(player, potion, stack) {
   const full = potion.potionEffectType.durationTicks;
-  const factor = (1 + stat(player, "potion_time")) * ask("potion_time", { player }, 1);
-  if (full > 0 && factor !== 1) {
+  if (full > 0) {
     for (const { typeId, duration, amplifier } of player.getEffects()) {
-      if (Math.abs(duration - full) > 30 || HARMFUL.includes(typeId.replace("minecraft:", ""))) continue;
+      const bonus = HARMFUL.includes(typeId.replace("minecraft:", "")) ? 0 : stat(player, "potion_time"), factor = ask("potion_time", { player, bonus }, 1 + bonus);
+      if (Math.abs(duration - full) > 30 || factor === 1) continue;
       player.removeEffect(typeId);
       player.addEffect(typeId, Math.round(full * factor), { amplifier });
     }

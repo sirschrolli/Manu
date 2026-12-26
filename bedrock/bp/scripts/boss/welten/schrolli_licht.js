@@ -1,12 +1,12 @@
 // Schrollis Handwerkszeug: Gestalt und Maße, Schweben und Schreiten, Strahlen, Speere, Säulen und Ringe aus Licht – und seine Stimme. Die Künste selbst
 // stehen in schrolli_himmel.js (Luft), schrolli_klinge.js (Boden), schrolli_wahr.js und schrolli_sonne.js (Wahre Gestalt, der Allmächtige).
 // Zeiten in Ticks seit Beginn der Kunst, wie in Java (SchrolliAttacks).
-import { attack, bossCard, fx, middle, midst, over, stands, unit, wrap } from "../core/index.js";
+import { attack, bossCard, fx, height, middle, midst, over, segmentDistance, stands, unit, wrap } from "../core/index.js";
 import { scene } from "../../core/screen.js";
 import { join, t, tell, title } from "../../core/text.js";
 import { dist, flat, lerp, rand, randInt } from "../../core/vec.js";
 import { conceal, flash, groundWave } from "./common.js";
-import { dart, prop, propsOf, touches } from "./props.js";
+import { dart, prop, propsOf } from "./props.js";
 
 export const VOICE = "kingdomsatwar:entity.schrolli";
 /** Farben des Lichts: Nummer der Gestalt (tools/kaw/schrolli.py, LIGHT) und Farbwert für die Funken. */
@@ -210,10 +210,12 @@ export function burst(boss, p, radius, damage, color, { least = 0.4, away = 0.8,
 }
 /** Alle in einer Kugel um `p`. */
 export const inBall = (boss, p, radius) => boss.foes.all().filter(stands((l, e) => dist(midst(l, e), p) <= radius));
+/** Kommt der Strahl von `a` nach `b` seinen Füßen, seiner Mitte oder seinem Kopf näher als `width`? */
+const grazes = (e, a, b, width) => [0.3, height(e) * 0.5, height(e) - 0.2].some(tall => segmentDistance(raised(e.location, tall), a, b) <= width);
 /** Wer gerade einen Strahl berührt; `seen` merkt sich je Wesen, ab wann er ihn wieder trifft. */
 export function rake(boss, a, b, width, damage, { rest = 4, seen, burn = 0, up = 0 }) {
   for (const e of boss.foes.all()) {
-    if ((seen.get(e.id) ?? 0) > boss.age || !touches(e, a, b, width)) continue;
+    if ((seen.get(e.id) ?? 0) > boss.age || !grazes(e, a, b, width)) continue;
     seen.set(e.id, boss.age + rest);
     boss.hit([e], { damage, cause: "magic" });
     if (burn) e.setOnFire(burn, true);

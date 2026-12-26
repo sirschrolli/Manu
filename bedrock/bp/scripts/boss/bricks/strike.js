@@ -9,9 +9,9 @@ import { shockwave } from "./ground.js";
 /**
  * Hieb: trifft in den Ticks `hit` alle im Umkreis `radius` um einen Punkt am Körper (`spot`: "mouth" oder [x, y, z]) – oder, mit `arc`, alle im Bogen vor
  * sich (halber Winkel in Grad, `radius` ist dann die Reichweite). `warn`: so viele Ticks vorher leuchtet die Fläche am Boden, und von da an dreht er sich
- * nicht mehr mit. `who(boss, target)`: wen er trifft, wenn beides nicht passt; dann zeichnet `mark(boss, ticks)` die Fläche.
+ * nicht mehr mit; `mark(boss, ticks)` zeichnet sie selbst.
  */
-export const strike = ({ hit = 12, spot = "mouth", radius = 3.6, tall = 4, arc, damage = 10, push = [0.8, 0.3], afflict, sound, dust, warn = 0, who, mark, ...more }) => {
+export const strike = ({ hit = 12, spot = "mouth", radius = 3.6, tall = 4, arc, damage = 10, push = [0.8, 0.3], afflict, sound, dust, warn = 0, mark, ...more }) => {
   const hits = [hit].flat();
   const area = boss => (arc ? { ...boss.pos } : spotOf(boss, spot));
   return attack({
@@ -28,8 +28,8 @@ export const strike = ({ hit = 12, spot = "mouth", radius = 3.6, tall = 4, arc, 
         const c = area(boss);
         noise(boss, sound, c);
         if (dust) ring(boss.dimension, dust, boss.ground(c), radius * 0.7, { n: 22, grow: 5, size: 0.4 });
-        const foes = who ? who(boss, target) : arc ? boss.around(c, radius, tall).filter(stands(l => boss.angleTo(l) <= arc || flat(l, c) < boss.body.width * 0.5)) : boss.around(c, radius, tall);
-        boss.hit(foes, { damage, push, afflict });
+        const foes = boss.around(c, radius, tall);
+        boss.hit(arc ? foes.filter(stands(l => boss.angleTo(l) <= arc || flat(l, c) < boss.body.width * 0.5)) : foes, { damage, push, afflict });
       }
     },
   }, more);
@@ -168,9 +168,9 @@ export const leap = ({ aim = 12, air = 18, high = 5, radius = 5, damage = 12, la
 
 /**
  * Griff: Ein Fächer zeigt `warn` Ticks vorher, wie weit er langt; dann packt er das Ziel (Reichweite `reach` bei Tick `hit`), hält es `hold` Ticks fest (alle zehn Ticks `squeeze` Schaden) und schleudert es fort
- * (`throw`: [Stoß, Höhe]). Wer in der Zeit genug Schaden macht (`free`, Anteil seines Lebens), kommt los.
+ * (`throw`: [Stoß, Höhe]).
  */
-export const grab = ({ hit = 14, reach = 4.5, angle = 60, spot = [0, 1.6, 2.2], hold = 40, squeeze = 3, damage = 8, throw: [far, up] = [2, 0.8], free = 0.03, sound, afflict, holding, warn = 9, ...more }) => attack({
+export const grab = ({ hit = 14, reach = 4.5, angle = 60, spot = [0, 1.6, 2.2], hold = 40, squeeze = 3, damage = 8, throw: [far, up] = [2, 0.8], sound, afflict, holding, warn = 9, ...more }) => attack({
   ticks: hit + hold + 14, lands: hit, cooldown: 260, turn: Math.max(2, hit - warn + 1), steady: true, weight: when(4, { far: reach, angle }),
   tick(boss, target, t, run) {
     if (t === Math.max(0, hit - warn)) fan(boss.dimension, boss.ground(boss.pos), boss.forward, angle, reach + 0.5, Math.min(hit, warn) + 1, { color: boss.color, inner: boss.body.width * 0.4 });
@@ -178,13 +178,12 @@ export const grab = ({ hit = 14, reach = 4.5, angle = 60, spot = [0, 1.6, 2.2], 
       noise(boss, sound);
       const c = boss.pos;
       run.victim = boss.around(c, reach + 0.5, 3).filter(stands(l => boss.angleTo(l) <= angle)).sort((a, b) => flat(a.location, c) - flat(b.location, c))[0];
-      run.share = boss.share;
       if (!run.victim) boss.t = hit + hold;                 // daneben: Er steht offen da
       return;
     }
     const { victim } = run;
     if (!victim) return;
-    if (!victim.isValid || !boss.foes.is(victim) || run.share - boss.share > free) return void (run.victim = undefined);
+    if (!victim.isValid || !boss.foes.is(victim)) return void (run.victim = undefined);
     if (t < hit + hold) {
       const p = spotOf(boss, spot, victim), l = victim.location;
       const v = victim.getVelocity();

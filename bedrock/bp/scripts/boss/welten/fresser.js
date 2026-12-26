@@ -1,7 +1,7 @@
 // Der Weltenfresser, das stärkste Wesen der Mod: eine kolossale Schlange aus Chaosgestein, versiegelt unter dem Schlund der Welten. Er umkreist den Ring,
 // taucht unter ihm hindurch und stößt herab. Sein Kopf ist die verwundbarste Stelle, am meisten bei offenem Rachen; die Glieder sind gepanzert.
 // (WorldEaterEntity)
-import { AFFLICT, attack, defineBoss, fx, give, middle, onGround, segmentDistance, toward, unit } from "../core/index.js";
+import { AFFLICT, attack, defineBoss, freeze, fx, give, middle, onGround, segmentDistance, toward, unit } from "../core/index.js";
 import { emit } from "../../core/bus.js";
 import { t } from "../../core/text.js";
 import { clamp, dist, flat, rand, randInt } from "../../core/vec.js";
@@ -135,7 +135,7 @@ const devour = art("devour", 104, {
 
 /** Weltenspucke: Brocken verschlungener Welten – Glut setzt in Brand, Frost lähmt, End lässt schweben, Schatten blendet. */
 const WORLDS = [
-  { color: 0xff6a1a, trail: "flame", pitch: 0.9, act: e => AFFLICT.burn(e, 5) }, { color: 0x9adcff, trail: "frost", pitch: 1.25, act: e => give(e, "slowness", 80, 2) },
+  { color: 0xff6a1a, trail: "flame", pitch: 0.9, act: e => AFFLICT.burn(e, 5) }, { color: 0x9adcff, trail: "frost", pitch: 1.25, act: e => (freeze(e, 20), give(e, "slowness", 80, 2)) },
   { color: 0xc08cff, trail: "void", pitch: 1.1, act: e => give(e, "levitation", 40, 1) }, { color: 0x5ae0e8, trail: "shadow", pitch: 0.9, act: e => give(e, "blindness", 80, 0) },
 ];
 const spit = art("spit", 62, {
@@ -208,12 +208,11 @@ const sweep = art("sweep", 118, {
   },
 });
 
-/** Rissatem (unter drei Vierteln): Hoch über dem Schlund fegt ein Strahl aus Glut in Kreisen über den Ring. */
+/** Rissatem (unter drei Vierteln): Hoch über dem Schlund fegt ein Strahl aus Glut in Kreisen über den Ring, mal enger, mal weiter – nicht hinter jemandem her. */
 const breath = art("breath", 124, {
   weight: boss => (boss.share < 0.75 ? 2 : 0),
   start(boss, target, run) {
     run.angle = Math.atan2(target.location.z - center(boss).z, target.location.x - center(boss).x);
-    run.burnt = new Map();
   },
   tick(boss, target, i, run) {
     const c = center(boss), { dimension } = boss;
@@ -227,17 +226,15 @@ const breath = art("breath", 124, {
       return;
     }
     if (i < 104) {
-      const k = (i - 34) / 70, a = run.angle + k * Math.PI * 2.9, r = clamp(flat(target.location, c) + 3.5 * Math.sin(k * Math.PI * 5), 8, OUT - 1), at = { x: c.x + Math.cos(a) * r, y: c.y + 0.1, z: c.z + Math.sin(a) * r };
+      const k = (i - 34) / 70, a = run.angle + k * Math.PI * 2.9, r = 13 + 5 * Math.sin(k * Math.PI * 3), at = { x: c.x + Math.cos(a) * r, y: c.y + 0.1, z: c.z + Math.sin(a) * r };
       face(boss, at, 16);
       maw(boss, 1);
       if (i % 2) return;
       const m = mouth(boss);
       fx.line(dimension, "glow", m, at, { n: 46, size: 1.1, ticks: 4, spread: 0.12, color: 0xff6a20 });
       fx.line(dimension, "flame", m, at, { n: 40, size: 0.8, ticks: 6, spread: 0.45 });
-      const struck = near(boss, OUT + 8).filter(e => i - (run.burnt.get(e.id) ?? -9) >= 8 && segmentDistance(middle(e), m, at) < 1.9);
-      struck.forEach(e => run.burnt.set(e.id, i));
-      boss.hit(struck, { damage: wrath(boss) ? 8 : 7, afflict: e => AFFLICT.burn(e, 3) });
       if (i % 4) return;
+      boss.hit(near(boss, OUT + 8).filter(e => segmentDistance(middle(e), m, at) < 1.9), { damage: wrath(boss) ? 8 : 7, afflict: e => AFFLICT.burn(e, 3) });
       fx.burst(dimension, "flame", { ...at, y: at.y + 0.3 }, { n: 12, radius: 0.8, speed: 4, lift: 3, size: 0.5 });
       fx.flat(dimension, "glow", at, 2.2, 1.2, 14, { color: GLOW });
       return;

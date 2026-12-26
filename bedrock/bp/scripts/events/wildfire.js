@@ -115,12 +115,14 @@ export function scorch(dimension, at) {
   if (isAir(above) || above === FIRE || isPlant(above)) put(dimension, at, SOIL);
 }
 
+/** Fällt der Regen hierher oder gleich daneben? */
+const nearRain = (dimension, { x, y, z }) => raining() && [[0, 1.5, 0], [-1, 0.5, 0], [1, 0.5, 0], [0, 0.5, -1], [0, 0.5, 1]].some(([dx, dy, dz]) => openSky(dimension, { x: x + dx + 0.5, y: y + dy, z: z + dz + 0.5 }));
 /** Ein Schritt des Feuers: Es altert, die Nachbarn brennen, es greift weiter – oder erlischt. */
 export function step(dimension, at, b) {
   active.set(keyOf(at), at);
   const age = b.permutation.getState("kaw:age");
   if (!shapeAt(dimension, at, age)) return out(dimension, at);
-  if (raining() && chance(0.3 + age * 0.03) && openSky(dimension, { x: at.x + 0.5, y: at.y + 1.5, z: at.z + 0.5 })) return out(dimension, at);
+  if (chance(0.3 + age * 0.03) && nearRain(dimension, at)) return out(dimension, at);
   const older = Math.min(15, age + (chance(1 / 3) ? 1 : 0));
   // die Nachbarn brennen
   let any = false;

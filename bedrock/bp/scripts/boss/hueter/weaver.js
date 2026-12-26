@@ -294,7 +294,7 @@ guardian("star_weaver", {
           const l = e.location, x = l.x - c.x, z = l.z - c.z, d = Math.hypot(x, z);
           if (d < 1.6 || over(e, run.at.y, 0.85) || t - (run.hits.get(e.id) ?? -99) < 12) continue;
           const turn = Math.atan2(z, x) - seen, off = Math.abs(Math.atan2(Math.sin(turn * 4), Math.cos(turn * 4))) / 4 * d;
-          if (off > 0.45 + 0.3) continue;                  // (in Java 1,05: Näher als neun Blöcke liefe der Faden länger unter einem durch, als ein Sprung dauert)
+          if (off > 0.75 + 0.3) continue;                  // (so breit, dass er näher als fünf Blöcke länger unter einem durchläuft, als ein Sprung dauert: Abstand hilft)
           run.hits.set(e.id, t);
           boss.hit([e], { damage: 8, cause: "magic" });
           boss.fling(e, { x: -z / d * 0.7, y: 0.42, z: x / d * 0.7 });

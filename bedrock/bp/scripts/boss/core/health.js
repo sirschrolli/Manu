@@ -1,7 +1,7 @@
 // Was dem Boss schadet: Zustand, Trefferzonen, Rüstung wie in Java, Obergrenze je Treffer, Zähigkeit nach Härte und Mitstreitern – und der letzte Treffer,
 // nach dem er noch seinen Tod ausspielt. Und wie hart er selbst trifft. Läuft im einen Weg für allen Schaden (core/damage.js). Dort darf die Welt noch nicht
 // verändert werden, darum geschieht alles Sichtbare einen Augenblick später (`soon`).
-import { harder, through } from "../../core/armor.js";
+import { ARMORED, through } from "../../core/armor.js";
 import { effect } from "../../core/combat.js";
 import { afterDamage, impactOf, measure, onDamage } from "../../core/damage.js";
 import { soon } from "../../core/time.js";
@@ -57,7 +57,7 @@ export const armored = (amount, armor, toughness, breach) => amount * through(am
 /** Was ein Boss verursacht – Hiebe, Geschosse, Zauber, alles in seinem Namen –, trifft jeden härter, der selbst kein Monster ist (das Anderthalbfache von „Schwer“ rechnet das Spiel). */
 onDamage("Härte der Bosse", 30, hit => {
   const boss = bossOf(hit.attacker);
-  if (boss && !isMonster(hit.target)) harder(hit, mettle(boss).blow);
+  if (boss && !isMonster(hit.target)) hit.amount *= mettle(boss).blow;
 });
 
 measure((target, amount) => {
@@ -117,9 +117,7 @@ onDamage("Boss", 210, hit => {
   if (hit.amount <= 0) return void (hit.cancel = true);
   if (attacker) boss.threat.set(attacker.id, (boss.threat.get(attacker.id) ?? 0) + hit.amount);
   if (player && !boss.members.has(player.id)) soon(() => boss.valid && boss.join(player), "Mitstreiter");
-  if (cause === "entityAttack" || cause === "projectile" || cause === "entityExplosion" || cause === "blockExplosion") {
-    hit.amount = armored(hit.amount, boss.body.armor, boss.body.toughness, hit.breach);
-  }
+  if (ARMORED.has(cause)) hit.amount = armored(hit.amount, boss.body.armor, boss.body.toughness, hit.breach);
   const max = boss.health.effectiveMax;
   hit.amount /= boss.tough;
   hit.amount = Math.min(hit.amount, max);

@@ -1,13 +1,15 @@
-// Was das Spiel im Trefferfenster eines anderen verschluckt, holen wir nach: den Hieb und den Pfeil des zweiten Spielers, der dasselbe Wesen trifft. Warum
-// das nötig ist und wie es hindurchgeht, steht in core/combat.js (`WINDOW`, `shut`, `pierce`); Schaden aus Scripts (Zauber, Fähigkeiten) geht dort von
-// selbst hindurch. Sonst schlügen Freunde, die gemeinsam gegen einen Boss stehen, einander die Hiebe fort.
+// Was das Spiel im Trefferfenster eines anderen verschluckt, holen wir nach: den Hieb und den Pfeil eines Spielers, wenn dasselbe Wesen eben erst getroffen wurde. Unter
+// Freunden und an den Drachen zählt er ganz, neben Soldaten, Begleitern und Flammen mit seinem Überschuss. Warum das nötig ist und wie es hindurchgeht, steht in
+// core/combat.js (`WINDOW`, `shut`, `pierce`); Schaden aus Scripts (Zauber, Fähigkeiten) rechnet sich dort von selbst.
 import { system, world } from "@minecraft/server";
 import { DAMAGE } from "../data/shots.js";
 import { ask } from "./bus.js";
-import { alive, learn, pierce, shut } from "./combat.js";
+import { alive, learn, owes, pierce, shut } from "./combat.js";
 import { guard } from "./time.js";
 
 const isPlayer = entity => entity?.isValid && entity.typeId === "minecraft:player";
+/** Hat das Spiel diesen Hieb oder Schuss verschluckt? (Es meldet ihn erst einen Tick später: Da kann das Fenster schon zu sein.) */
+const swallowed = (target, player) => owes(target, player) || shut(target, player, system.currentTick - 1);
 const held = player => player.getComponent("minecraft:equippable")?.getEquipment("Mainhand");
 const stage = (player, id) => (player.getEffect(id)?.amplifier ?? -1) + 1;
 /** Wer im Fallen zuschlägt, trifft anderthalbfach – wie im Spiel. */
@@ -29,7 +31,7 @@ export function rawBlow(player, target) {
 }
 world.afterEvents.entityHitEntity.subscribe(guard("Hieb im Fenster eines anderen", ({ damagingEntity: player, hitEntity: target }) => {
   if (!isPlayer(player) || !alive(target) || isPlayer(target)) return;
-  if (shut(target, player)) pierce(target, rawBlow(player, target), player);
+  if (swallowed(target, player)) pierce(target, rawBlow(player, target), player);
   else if (!falls(player)) learn(target, player, rawBlow(player, target));
 }));
 
@@ -56,7 +58,7 @@ function rawShot(player, { id, typeId }) {
 }
 world.afterEvents.projectileHitEntity.subscribe(guard("Schuss im Fenster eines anderen", event => {
   const { projectile, source: player } = event, target = event.getEntityHit()?.entity;
-  if (!isPlayer(player) || !alive(target) || !projectile?.isValid || !shut(target, player)) return;
+  if (!isPlayer(player) || !alive(target) || !projectile?.isValid || !swallowed(target, player)) return;
   const raw = rawShot(player, projectile);
   if (raw) pierce(target, raw, player, "projectile", projectile);
 }));

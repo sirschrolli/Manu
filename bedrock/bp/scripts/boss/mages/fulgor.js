@@ -1,10 +1,10 @@
 // Fulgor, Erzmagier der Stürme: Er blinzelt doppelt so oft wie die anderen, und wer ihn mit der Klinge trifft, bekommt einen Schlag zurück.
 import { soon } from "../../core/time.js";
 import { dist, rand } from "../../core/vec.js";
-import { AFFLICT, clear, defineBoss, fx, middle } from "../core/index.js";
+import { AFFLICT, clear, defineBoss, foreseen, fx, middle, unit, wallAt } from "../core/index.js";
 import { mage } from "./common.js";
 import { orb } from "./missiles.js";
-import { anyone, CLIP, gather, lead, mark, nearest, plain, rank, TAU, tip, twice, victims } from "./tools.js";
+import { anyone, CLIP, down, eyes, follow, gather, lead, mark, nearest, plain, rank, TAU, tip, twice, victims } from "./tools.js";
 
 const YELLOW = 0xfff06a;
 const stun = e => AFFLICT.stun(e, 1);
@@ -13,20 +13,17 @@ const sparks = (boss, at, n = 10) => fx.burst(boss.dimension, "spark", at, { n, 
 
 defineBoss("kingdomsatwar:lightning_mage", mage("lightning", {
   fury: ["beams", "rain"], immune: /lightning/, blinkRest: 60,
-  sign(boss, target, ticks) {
-    boss.data.strike = lead(boss, target, 4);
-    fx.circle(boss.dimension, boss.data.strike, 3, ticks, { color: boss.color });
-  },
-  /** Ein Blitz dorthin, wo das Ziel eben noch hinlief, und von dort (ab der zweiten Phase) weiter. */
+  sign: (boss, target, ticks) => follow(boss, target, ticks, n => fx.circle(boss.dimension, boss.ground(foreseen(target), 1.5, 8), 3, n, { color: boss.color, fill: false })),
+  /** Ein Blitz auf das Ziel und von dort (ab der zweiten Phase) weiter. Weglaufen hilft nicht, nur eine Wand: Dann schlägt er dort ein. */
   spell(boss, target) {
-    const at = boss.data.strike ?? boss.ground(target.location, 1.5, 8), power = rank(boss);
-    boss.data.strike = undefined;
+    const eye = eyes(boss), d = unit(down(eye, middle(target))), wall = clear(boss.dimension, eye, middle(target)) ? undefined : wallAt(boss.dimension, eye, d, 60), power = rank(boss);
+    const at = wall === undefined ? boss.ground(target.location, 1.5, 8) : { x: eye.x + d.x * wall, y: eye.y + d.y * wall, z: eye.z + d.z * wall };
     fx.bolt(boss.dimension, at);
     bolt(boss, tip(boss), { ...at, y: at.y + 0.4 });
     boss.sound("LIGHTNING_BOLT_THUNDER", 6, 1, at);
     boss.hit(boss.around(at, 3, 4), { damage: plain(boss, 5), afflict: e => AFFLICT.burn(e, 5) });
     let from = { ...at, y: at.y + 1 };
-    for (const e of boss.phase < 2 ? [] : nearest(boss.around(at, boss.phase >= 3 ? 7 : 5, 5).filter(e => e.id !== target.id), at).slice(0, boss.phase >= 3 ? 4 : 2)) {
+    for (const e of boss.phase < 2 ? [] : nearest(boss.around(at, boss.phase >= 3 ? 7 : 5, 5).filter(e => wall !== undefined || e.id !== target.id), at).slice(0, boss.phase >= 3 ? 4 : 2)) {
       const to = middle(e);
       bolt(boss, from, to, 0.22);
       boss.hit([e], { damage: plain(boss, 5 * power), afflict: stun });

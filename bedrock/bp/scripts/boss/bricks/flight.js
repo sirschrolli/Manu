@@ -50,10 +50,10 @@ export const land = ({ away = 10, radius = 8, damage = 8, launch = 0.6, sound = 
 }, more);
 
 /**
- * Odem im Sturzflug: Er stößt herab, fliegt in `low` Blöcken Höhe über das Ziel und speit schräg nach unten. (In Java reicht der Odem 15 Blöcke weit und
- * endet damit über den Köpfen – hier so weit, dass er den Boden trifft.)
+ * Odem im Sturzflug: Er stößt herab, fliegt in `low` Blöcken Höhe über das Ziel und speit schräg nach unten. Der Odem reicht `range` Blöcke weit und verweht damit wie in Java meist über
+ * den Köpfen derer am Boden: Wer hoch steht, bekommt ihn ab.
  */
-export const diveBreath = ({ sprite = "fire", damage = 7, range = 24, half = 22, low = 7, away = 24, every = 3, afflict, sound, push, ...more }) => attack({
+export const diveBreath = ({ sprite = "fire", damage = 7, range = 15, half = 22, low = 8, away = 14, every = 3, afflict, sound, push, ...more }) => attack({
   name: "air_breath", clip: "air_breath", ticks: 95, cooldown: 160, where: "air", holds: false, steady: true, weight: when(6, { near: 12, otherwise: 2 }),
   start(boss, target, run) {
     run.dir = toward(boss.pos, target.location, boss.forward);
@@ -63,14 +63,14 @@ export const diveBreath = ({ sprite = "fire", damage = 7, range = 24, half = 22,
   tick(boss, target, t, run) {
     const { dir, over, floor } = run, { pos } = boss;
     if (t < 30) {
-      boss.flyTo({ x: over.x - dir.x * away, y: floor + low + 1, z: over.z - dir.z * away }, 0.9, 0.14, { turnRate: 0 });
+      boss.flyTo({ x: over.x - dir.x * away, y: floor + low + 1, z: over.z - dir.z * away }, 0.8, 0.12, { turnRate: 0 });
       return boss.turnTo(over, 6);
     }
     if (t >= 70) return boss.flyTo({ x: pos.x + dir.x * 6, y: floor + 18, z: pos.z + dir.z * 6 }, 0.7, 0.08);
     boss.flyTo({ x: pos.x + dir.x * 4, y: floor + low, z: pos.z + dir.z * 4 }, 0.85, 0.15);
-    const mouth = boss.mouth, down = unit({ x: dir.x, y: -0.9, z: dir.z });
+    const mouth = boss.mouth, down = unit({ x: dir.x, y: -0.75, z: dir.z });
     if (t === 30) noise(boss, sound, mouth);
-    spray(boss.dimension, sprite, mouth, down, { n: 7, speed: 24, spread: 3.4, size: 0.6, ticks: 20 });
+    spray(boss.dimension, sprite, mouth, down, { n: 7, speed: 24, spread: 3.4, size: 0.6, ticks: Math.round(range / 24 * 20) });
     if (t % every === 0) boss.hit(boss.cone(mouth, down, range, half), { damage, afflict, push, from: mouth });
   },
 }, more);

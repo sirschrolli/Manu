@@ -176,7 +176,7 @@ const sunbeam = art("sunbeam", 8, 128, {
       run.sweep += run.dir * 110 / 82;
       for (const [k, from, to] of spots) {
         run.rays[k]?.span(from, raised(to, 0.1));
-        if (t % 4 === 0) rake(boss, from, to, 1.2, 7, { rest: 4, seen: run.seen, burn: 3 });
+        if (t % 4 === 0) rake(boss, from, to, 1.6, 7, { rest: 4, seen: run.seen, burn: 3 });
         if (t % 2 === 0) fx.burst(boss.dimension, k ? "glow" : "flame", raised(to, 0.3), { n: 5, radius: 0.5, speed: 2, lift: 1, size: 0.36, ticks: 12, color: k ? HEX[COSMIC] : undefined });
       }
       boss.turnTo(plus(boss.pos, dirOf(run.sweep)), 30);
@@ -294,8 +294,8 @@ const seraphs = art("seraphs", 12, 64, {
   },
 });
 
-/** Lichtsprung: Er zerfällt in Licht, erscheint hinter seinem Ziel, ein Fächer zeigt den Hieb, dann fegt er mit dem Zepter. (In Java steht er nur vier Ticks da, ehe er trifft.) */
-const REAPPEAR = 10;
+/** Lichtsprung: Er zerfällt in Licht, erscheint hinter seinem Ziel und fegt vier Ticks später mit dem Zepter; ein Fächer zeigt, wohin. */
+const REAPPEAR = 16;
 const blink = art("blink", 13, 48, {
   weight: 2,
   tick(boss, target, t) {
@@ -316,7 +316,7 @@ const blink = art("blink", 13, 48, {
       conceal(boss, "all", false);
       glare(boss, raised(p, 3), WHITE, 7);
       snd(boss, "blink", 3, 1.4, p);
-      fx.fan(boss.dimension, p, boss.forward, 82, 6 * grown(boss), 11, { color: HEX[GOLD], inner: 1 });
+      fx.fan(boss.dimension, p, boss.forward, 82, 6 * grown(boss), 4, { color: HEX[GOLD], inner: 1 });
     }
     if (t === 20) {
       trail(boss, { tilt: 8, up: 1.4 });

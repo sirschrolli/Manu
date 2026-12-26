@@ -17,7 +17,7 @@ jetzt `tests/gegenprobe_bosse3.js`; dazu liefen `bosse3_schreine`, `bosse3_tempe
 | Ventor, der Gladiator der Winde (seit 1.9) | rund 45 | Pfeile flogen durch Böe und Zyklon hindurch; jetzt prallen sie ab. Über dem Arenasiegel fehlten die Windsiegel, je Käfig eines. | – |
 | Quetzara, die Gefiederte Schlange (seit 1.10) | rund 45 | Ihre Tarnung nach der Häutung hielt höchstens eine Sekunde statt sieben. | – |
 | Ignara, die Flammenpriesterin, und das Flammenheiligtum (seit 1.2) | rund 30 | – | – |
-| Phasmor, der Leerwandlerkönig, und das Phasenheiligtum (seit 1.5) | rund 35 | Dem Sprung und dem Phasensturm konnte man nicht ausweichen: Wo er landet, stand erst fest, wenn er schon zuschlug. Jetzt glüht der Boden dort rund zehn Ticks vorher. | – |
+| Phasmor, der Leerwandlerkönig, und das Phasenheiligtum (seit 1.5) | rund 35 | – (Wo er nach dem Sprung und im Phasensturm steht, entscheidet sich wie in Java erst im letzten Augenblick; der Boden leuchtet nur noch kurz auf.) | – |
 | Die Meerhexe und die Hexengrotte (seit 0.97) | rund 40 | Im Zorn fehlten die zweite Blase, die Tintenspur und der höhere Schaden, ihr Bannpfeil brachte die falsche Wirkung. | – |
 | Der Steinhüter und der alte Mondsteinbruch (seit 0.96) | rund 35 | Der Mondsteinkäfig bestand aus Fäusten statt aus Kristallen, sein Strahl brachte weder Leuchten noch Langsamkeit. Im Zorn schlug er nicht härter zu, sein Bannpfeil brachte die falsche Wirkung. | – |
 

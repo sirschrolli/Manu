@@ -8,7 +8,7 @@
 //               Ticks nach dem Schuss: Bogen, Armbrust), quick (so viele Ticks spannt er die Armbrust schneller), more (was sein Geschoss sonst noch tut,
 //               siehe `shoot`) }; fehlt etwas, gilt das Übliche
 //   f.haste   so viel schneller geht er auf sein Ziel los (der Zorn des Herrschers, realm/lordfury.js)
-import { push } from "../core/combat.js";
+import { hurt, push } from "../core/combat.js";
 import { particle, sound } from "../core/fx.js";
 import { chance, randInt } from "../core/vec.js";
 import { blow, friendInLine, gap, gesture, hands, sees, shoot, vantage, within } from "./blows.js";
@@ -89,7 +89,7 @@ function cleave(f, target) {
   sound(dimension, "mace.smash_ground", at, { volume: 0.55, pitch: 0.9 + Math.random() * 0.2 });
   if (any) sound(dimension, "SoundEvents.PLAYER_ATTACK_SWEEP", f.entity.location, { volume: 0.9, pitch: 0.8 });
 }
-const blowAside = (f, target) => target.isValid && target.applyDamage(stats(f).attack * 0.5, { cause: "entityAttack", damagingEntity: f.entity });
+const blowAside = (f, target) => hurt(target, stats(f).attack * 0.5, f.entity);
 
 // ------------------------------------------------------------------------------------------------ Schild
 /** Ritter heben ihn, wenn Pfeile fliegen oder ein Gegner heranrückt; Schildträger halten ihn fast immer oben und senken ihn nur für den eigenen Hieb. */

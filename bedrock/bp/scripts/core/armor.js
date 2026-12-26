@@ -1,5 +1,6 @@
 // Wie viel von einem Treffer durch eine Rüstung kommt. Bedrock rechnet seit 1.26 wie Java, samt Härte (gemessen auf 1.26.71): Harte Treffer gehen weiter
-// hindurch als sanfte. Der Schaden in `onDamage` ist schon mit der getragenen Rüstung gerechnet – was dazukommt, muss auch hindurch (`reinforced`).
+// hindurch als sanfte. Darum zählt, in welcher Reihenfolge gerechnet wird: erst alles, was den Hieb härter oder milder macht, dann die Rüstung. Bei Spielern nimmt
+// core/attributes.js sie dafür als Erstes ab und legt sie zuletzt wieder an.
 //
 // Nur Spieler verraten den Scripts, was sie tragen; bei allen anderen Wesen gilt hier: keine Rüstung.
 
@@ -40,27 +41,14 @@ export function warded(target, cause) {
   }
   return (1 - 0.04 * Math.min(20, points)) * (firm ? Math.max(0, 1 - 0.2 * (firm.amplifier + 1)) : 1);
 }
-/** Rechnet dort weiter, wo der Treffer noch durch nichts gegangen war: `change(roher Schaden)`, danach durch Rüstung, Schutzzauber und Widerstandskraft. */
-function anew(target, amount, cause, change) {
-  const [armor, hard] = wornBy(target), kept = warded(target, cause);
-  if (kept <= 0) return amount;                                           // hier kommt ohnehin nichts an
-  const full = Math.max(0, change(unarmored(amount / kept, armor, hard)));
-  return full * through(full, armor, hard) * kept;
+/** Was das Spiel an diesem Treffer schon abgezogen hat, ohne dass wir es zurücknahmen: bei Spielern nichts (`hit.plate`, core/attributes.js), bei anderen Wesen ihre Widerstandskraft. */
+const taken = hit => (hit.plate ? 1 : warded(hit.target, hit.cause));
+/** Legt dem Treffer `more` zu (oder nimmt es ihm), als hätte er es schon mitgebracht: Auch das muss noch durch alles hindurch, was das Ziel schützt. */
+export function reinforce(hit, more) {
+  if (more) hit.amount = Math.max(0, hit.amount + more * taken(hit));
 }
-/** Was von `raw` ankommt, wenn wir in `onDamage` einen Treffer selbst bemessen, den das Spiel schon gerechnet hat: Auch unserer muss durch alles hindurch. */
-export const borne = (target, raw, cause = "entityAttack") => anew(target, 0, cause, () => raw);
-/**
- * Macht einen Treffer `times`-mal so hart, ehe ihn die Rüstung mindert – so rechnet Java. Der Schaden in `onDamage` ist hier schon durch Rüstung und Schutzzauber gegangen: Nähme man ihn
- * dort nur mal, käme bei einem gut Gerüsteten bis zu einem Fünftel zu wenig an, denn harte Treffer gehen weiter hindurch als sanfte.
- */
-export function harder(hit, times) {
-  const { target, cause } = hit;
-  if (times !== 1 && target.typeId === "minecraft:player" && ARMORED.has(cause) && wornBy(target)[0] > 0) hit.amount = anew(target, hit.amount, cause, full => full * times);
-  else hit.amount *= times;
-}
-
-/** Der Treffer mit einem Zuschlag (oder Abzug) `more`, der wie er selbst durch die Rüstung des Ziels muss. */
-export const reinforced = (target, amount, more, cause = "entityAttack") => (more ? anew(target, amount, cause, full => full + more) : amount);
+/** Bemisst den Treffer selbst: `raw` ist, womit er ankommt, ehe ihn irgendetwas mindert. */
+export const gauge = (hit, raw) => void (hit.amount = raw * taken(hit));
 
 /** Der Treffer durch eine Rüstung, die wir selbst rechnen (Wesen, Kämpfer). */
 export function clad({ target, amount, cause, breach }, armor, hard) {

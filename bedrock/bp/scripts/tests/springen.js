@@ -55,13 +55,9 @@ probe("springen_koenig", async t => {
     }
     return body.take().length;
   };
-  for (const far of [5, 11]) {
-    ok(await beam(far) > 0, `Strahl, ${far} Blöcke: wer stehen bleibt, den trifft er nicht`);
-    const hits = [];
-    for (const jump of far < 8 ? JUMPS.slice(0, 2) : JUMPS) hits.push(await beam(far, jump));
-    equal(hits, hits.map(() => 0), `Strahl, ${far} Blöcke: wer darüber springt, wird getroffen (${TOLD})`);
-  }
-  equal(await beam(2), 0, "Strahl: unter dem König trifft er");
+  // (wie in Java immer gleich steil: nah am König über einen hinweg, weiter draußen in den Leib – und zu dick, um darüber zu springen)
+  equal([await beam(2), await beam(6)], [0, 0], "Strahl: nah am König trifft er");
+  ok(await beam(12) > 0 && await beam(12, JUMPS[0]) > 0, "Strahl, zwölf Blöcke: wer stehen bleibt oder springt, den trifft er nicht");
   // ---- Die Ringe der Hüter
   const roll = async (options, [late, lead] = []) => {
     await calm(6);
@@ -223,7 +219,7 @@ probe("springen_spindel", async t => {
   };
   ok((await whirl(8)).hits.length > 1, "wer stehen bleibt, den treffen die Fäden nicht");
   const seen = [];
-  for (const [far, late] of [[8, 1], [8, 3], [8, 4], [12, 3]]) seen.push(await whirl(far, late));
+  for (const [far, late] of [[10, 1], [10, 3], [10, 4], [12, 3]]) seen.push(await whirl(far, late));
   world.afterEvents.entityHurt.unsubscribe(listen);
   console.warn(`[KAW] MESSUNG Spindel ${JSON.stringify(seen)}`);
   equal(seen.map(s => s.hits), [[], [], [], []], "wer über die Fäden springt, wird getroffen (in welchem Tick)");

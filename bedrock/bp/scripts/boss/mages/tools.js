@@ -60,16 +60,19 @@ export function above(boss, at, up, sway = 0) {
 }
 export const down = (from, to) => ({ x: to.x - from.x, y: to.y - from.y, z: to.z - from.z });
 
-const eyes = boss => ({ ...boss.pos, y: boss.pos.y + boss.body.eye });
-/** Kündigt einen Kegel an: Die Richtung steht jetzt fest, der Fächer am Boden zeigt sie. */
+export const eyes = boss => ({ ...boss.pos, y: boss.pos.y + boss.body.eye });
+/** Ein Zeichen am Boden, das dem Ziel `ticks` lang folgt: Gezielt wird (wie in Java) erst im Augenblick des Zaubers. `draw(n)` zeichnet es für die nächsten n Ticks. */
+export const follow = (boss, target, ticks, draw) => boss.during(ticks, i => void (i % 3 === 0 && boss.fighting && target.isValid && draw(Math.min(4, ticks - i))));
+/** Zeigt den Kegel, in den sein Zauber gleich fährt. */
 export function announce(boss, target, reach, cos, ticks) {
-  const d = (boss.data.aim = unit(down(eyes(boss), middle(target)), boss.forward));
-  fx.fan(boss.dimension, boss.ground(boss.pos, 1, 5), unit({ x: d.x, y: 0, z: d.z }, boss.forward), Math.acos(cos) * 180 / Math.PI, reach, ticks, { color: boss.color });
+  follow(boss, target, ticks, n => {
+    const d = down(eyes(boss), middle(target));
+    fx.fan(boss.dimension, boss.ground(boss.pos, 1, 5), unit({ x: d.x, y: 0, z: d.z }, boss.forward), Math.acos(cos) * 180 / Math.PI, reach, n, { color: boss.color });
+  });
 }
-/** Alle in einem Kegel vor ihm auf das Ziel zu (oder in die angekündigte Richtung); `cos`: wie eng. */
+/** Alle in einem Kegel vor ihm auf das Ziel zu; `cos`: wie eng. */
 export function ahead(boss, target, reach, cos) {
-  const from = eyes(boss), d = boss.data.aim ?? unit(down(from, middle(target)), boss.forward);
-  boss.data.aim = undefined;
+  const from = eyes(boss), d = unit(down(from, middle(target)), boss.forward);
   return { from, dir: d, foes: boss.cone(from, d, reach, Math.acos(cos) * 180 / Math.PI) };
 }
 export const nearest = (list, at) => [...list].sort((a, b) => flat(a.location, at) - flat(b.location, at));

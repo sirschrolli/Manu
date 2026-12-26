@@ -137,7 +137,7 @@ probe("Held: Tisch und Stall", async ({ ok, equal, player, dimension, at, wait }
   ok(life(me) >= 12.5, `Feinschmecker heilt: ${life(me)}`);
   ok(me.getEffects().some(e => e.duration > 1100), `Festmahl stärkt: ${JSON.stringify(me.getEffects().map(e => e.typeId))}`);
   for (const effect of me.getEffects()) me.removeEffect(effect.typeId);
-  // Trankkunde: anderthalbmal so lange – und die Härte der Welt halbiert alles
+  // Trankkunde: anderthalbmal so lange wie bei Minecraft (die Härte der Welt halbiert nur, was andere trinken)
   teach(me, { potion_time: 10 });
   bag(me).clearAll();
   me.runCommand("give @s potion 1 14");
@@ -147,7 +147,7 @@ probe("Held: Tisch und Stall", async ({ ok, equal, player, dimension, at, wait }
   bag(me).clearAll();
   await consume(potion);
   const lasting = me.getEffect("speed")?.duration ?? 0;
-  ok(lasting > 2600 && lasting <= 2700, `Trankkunde: ${lasting} statt 1800 Ticks`);
+  ok(lasting > 5300 && lasting <= 5400, `Trankkunde: ${lasting} statt 1800 Ticks`);
   // Belesenheit und Weisheit der Alten
   teach(me, { orb_bonus: 10, ancient_wisdom: 1 });
   await wait(6);

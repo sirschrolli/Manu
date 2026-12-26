@@ -14,7 +14,7 @@
 import { world } from "@minecraft/server";
 import { answer, ask, on } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
-import { onJoin, setStats, stat } from "../core/stats.js";
+import { onJoin, setStats, share, stat } from "../core/stats.js";
 import { isNight } from "../core/sky.js";
 import { every } from "../core/time.js";
 import { LEVEL, NODES, PER, SITUATIONS, STATS, TALENTS } from "../data/hero.js";
@@ -148,5 +148,5 @@ answer("weapon_damage", ({ stack }) => weaponDamage(stack));
  *  auf Faust und Waffe. */
 export function strikeDamage(player) {
   const own = weaponDamage(player.getComponent("minecraft:equippable")?.getEquipment("Mainhand")) * (1 + ask("phase_damage", { player }, 0));
-  return Math.max(0, own + stat(player, "attack")) * (1 + stat(player, "melee")) * (1 + stat(player, "damage"));
+  return Math.max(0, own + stat(player, "attack")) * (1 + stat(player, "melee")) * share(player, "blow_share") * share(player, "pace_share") * (1 + stat(player, "damage"));
 }

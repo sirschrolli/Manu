@@ -262,13 +262,19 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
   return { boss, me, act, body, values, loot, said };
 }
 
+/** Was wie in Java über die Köpfe derer am Boden hinweggeht: der Biss und der Odem im Flug aller Drachen, die den Kopf hoch tragen (nicht Terragon und Thalassa). */
+export const OVERHEAD = ["bite", "air_breath"];
 /** Ein Drache auf dem Prüfstand: Nach dem Sieg liegt sein Ei auf dem Nest, darüber der Siegelsplitter. */
-export const dragon = (t, element, more) => trial(t, `kingdomsatwar:${element}_dragon_boss`, {
-  after({ at, loot }) {
-    // über Wasser liegt es auf einem Sockel, auf Terragon auf dem Hügel, zu dem er wurde
-    const column = Array.from({ length: 10 }, (_, i) => t.dimension.getBlock({ ...at, y: at.y - 1 + i })?.typeId);
-    t.equal(column.filter(id => id === `kingdomsatwar:${element}_dragon_egg`).length, 1, `${element}: Drachenei auf dem Nest (${column.slice(0, 6)})`);
-    t.ok(loot.some(s => s.startsWith(`${element}_seal_shard`)), `${element}: Siegelsplitter fehlt`);
-  },
-  ...more,
-});
+export async function dragon(t, element, { maybe = [], ...more }) {
+  const low = element === "earth" || element === "water", { values = {} } = await trial(t, `kingdomsatwar:${element}_dragon_boss`, {
+    after({ at, loot }) {
+      // über Wasser liegt es auf einem Sockel, auf Terragon auf dem Hügel, zu dem er wurde
+      const column = Array.from({ length: 10 }, (_, i) => t.dimension.getBlock({ ...at, y: at.y - 1 + i })?.typeId);
+      t.equal(column.filter(id => id === `kingdomsatwar:${element}_dragon_egg`).length, 1, `${element}: Drachenei auf dem Nest (${column.slice(0, 6)})`);
+      t.ok(loot.some(s => s.startsWith(`${element}_seal_shard`)), `${element}: Siegelsplitter fehlt`);
+    },
+    maybe: low ? maybe : [...maybe, ...OVERHEAD],
+    ...more,
+  });
+  if (!low) t.equal(OVERHEAD.map(name => values[name]?.hits), [0, 0], `${element}: Biss und Odem im Flug gehen über die Köpfe`);
+}

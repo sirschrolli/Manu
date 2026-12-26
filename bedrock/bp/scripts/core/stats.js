@@ -7,9 +7,11 @@
 //
 // Nichts davon wird gespeichert: Jede Quelle meldet sich neu, wenn ein Spieler die Welt betritt (`onJoin` unten) oder sich etwas ändert.
 //
-//   health      Lebenspunkte über 20 (auch einzelne halbe Herzen, auch negativ)      health_share  Anteil auf alle zusammen (0.1 = +10 %)
+//   health      Lebenspunkte über 20 (auch einzelne halbe Herzen, auch negativ)      health_share  Anteil auf alle zusammen (0.1 = +10 %; malgenommen)
 //   melee, bow, magic, damage      Zuschlag auf Nahkampf-, Fern-, Zauber- und allen Schaden (0.1 = +10 %)
 //   attack      feste Punkte auf jeden Nahkampftreffer
+//   blow_share, pace_share     Anteil auf die ganze Kraft eines Hiebs (auch in Fähigkeiten) und auf sein Tempo (wer langsamer schlüge, trifft hier schwächer): Beides wird
+//               nicht zusammengezählt, sondern malgenommen (`share`; in Java ADD_MULTIPLIED_TOTAL)
 //   protection, protection_melee, _projectile, _magic, _explosion     weniger Schaden (0.1 = −10 %, zusammen höchstens −80 %)
 //   protection_fire, protection_fall     dasselbe gegen Feuer und Stürze, für sich gerechnet und ohne Obergrenze: Ab 1 tut es gar nicht mehr weh (wie in Java)
 //   speed       Lauftempo (0.1 = +10 %), sneak dazu beim Schleichen     mining  Abbautempo (0.2 = eine Stufe Eile)     jump  Stufen Sprungkraft
@@ -18,7 +20,7 @@
 //   dragon      Zuschlag auf jeden Schaden an Drachen (gear/gems.js)
 //   Rüstung, Härte, Rückstoß, Reichweite, Rundschlag, Brenndauer, Atem, Schwimmen, Magnet …   siehe core/attributes.js
 import { EntityDamageCause, world } from "@minecraft/server";
-import { reinforced } from "./armor.js";
+import { reinforce } from "./armor.js";
 import { afterDamage, onDamage } from "./damage.js";
 import { alive, heal } from "./combat.js";
 import { everyone } from "./everyone.js";
@@ -36,6 +38,9 @@ const sheet = player => {
 };
 
 export const stat = (player, name) => sheets.get(player.id)?.sum[name] ?? 0;
+
+/** Alle Quellen miteinander malgenommen (−0.3 in der einen und −0.5 in der anderen: 0.7 × 0.5). */
+export const share = (player, name) => [...(sheets.get(player.id)?.sources.values() ?? [])].reduce((all, part) => all * Math.max(0, 1 + (part[name] ?? 0)), 1);
 
 /** Was eine einzelne Quelle gibt (für Anzeigen). */
 export const statsFrom = (player, source) => sheets.get(player.id)?.sources.get(source) ?? {};
@@ -74,7 +79,7 @@ function keep(player, id, level) {
 
 // Herzen gibt es im Spiel nur paarweise (die Wirkung „Extraenergie“ schenkt je Stufe vier Punkte). Was dazwischen liegt, rechnen wir als
 // etwas kleineren oder größeren Schaden: Wer 23 Punkte haben soll und 20 sieht, nimmt 20/23 des Schadens.
-const wanted = player => Math.max(2, (20 + stat(player, "health")) * (1 + stat(player, "health_share")));
+const wanted = player => Math.max(2, (20 + stat(player, "health")) * share(player, "health_share"));
 const shown = player => player.getComponent("minecraft:health").effectiveMax;
 
 function apply(player) {
@@ -155,8 +160,8 @@ onDamage("Werte des Angreifers", 20, hit => {
   if (hit.projectile || hit.cause === EntityDamageCause.projectile) {
     if (!hit.projectile || /arrow/.test(hit.projectile.typeId)) hit.amount *= 1 + s("bow");              // Bogenschießen: Pfeile, kein Dreizack, kein Wurfmesser
   } else if ((hit.melee || smash) && !hit.scripted) {
-    // Der Schaden hier ist schon mit der Rüstung des Ziels gerechnet: Was dazukommt, muss auch hindurch
-    hit.amount = reinforced(hit.target, hit.amount, s("attack")) * (1 + s("melee"));
+    reinforce(hit, s("attack"));
+    hit.amount *= (1 + s("melee")) * share(hit.attacker, "blow_share") * share(hit.attacker, "pace_share");
     swings.set(hit.attacker.id, hit.amount);
     if (Math.random() < s("crit")) hit.amount *= 2;
   } else if (MAGIC.has(hit.cause)) hit.amount *= 1 + s("magic");

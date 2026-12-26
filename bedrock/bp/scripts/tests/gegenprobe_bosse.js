@@ -8,6 +8,7 @@ import { flat } from "../core/vec.js";
 import { Boss, definitionOf, summonBoss } from "../boss/core/index.js";
 import { guestOf } from "../boss/welten/gaeste.js";
 import { FIRST_KILLS } from "../data/loot.js";
+import { coldness } from "../mobs/frost.js";
 import { stage, steel } from "./lib/boss.js";
 import { probe } from "./lib/probe.js";
 
@@ -68,8 +69,11 @@ probe("gegenprobe_bosse", async ({ ok, equal, player, dimension, wait }) => {
     boss.sky.bolt = { target: me, dir: { x: 0, y: -1, z: 0 } };
     boss.sky.strike(me);
     await wait(2);
-    const got = ills.map(([ill]) => strength(me, ill) - 1);
-    equal(got, ills.map(([, wanted]) => wanted), `Bannpfeil von ${id}: ${ills.map(([ill]) => ill)}`);
+    const got = ills.map(([ill]) => strength(me, ill) - 1), frozen = coldness(me) > 1;
+    equal(frozen, id === "ice_dragon_boss", `Bannpfeil von ${id}: durchgefroren`);
+    // (Kälte bremst noch dazu: Dann steht hier vielleicht schon die Stufe, die beides zusammen ausmacht)
+    if (frozen) ok(got[0] >= ills[0][1], `Bannpfeil von ${id}: ${ills[0][0]} ${got[0]}`);
+    else equal(got, ills.map(([, wanted]) => wanted), `Bannpfeil von ${id}: ${ills.map(([ill]) => ill)}`);
     ok(level(me, "flight_ban") > 0, `Bannpfeil von ${id}: kein Flugbann`);
     if (pulls !== undefined) ok(drawn > 0, `Bannpfeil von ${id}: reißt nicht zu ihm hin`);
     if (id === "anni_troll") {
@@ -81,6 +85,7 @@ probe("gegenprobe_bosse", async ({ ok, equal, player, dimension, wait }) => {
     boss.leave();
     body.heal();
     await wait(1);
+    while (coldness(me) > 0) await wait(10);
   }
   console.warn(`[KAW] Bannpfeile: ${rows.join(" | ")}`);
 

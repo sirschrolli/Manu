@@ -45,29 +45,31 @@ probe("gear_schutz", async ({ ok, player, dimension, at, wait }) => {
     if (name === "dragon_shield") ok(burns(foe) > 20, "Drachenschild brennt nicht");
     await s.reset();
   }
-  // Spiegelschild: ein Pfeil kommt zurück
+  // Spiegelschild: Jeder Pfeil kommt zurück, dorthin, wohin man schaut. (Er sinkt dabei wie jeder Pfeil: Wer auf die Mitte einer Kuh neun Blöcke weiter schaut, trifft den Boden
+  // eine Handbreit vor ihr – darum geht der Blick hier geradeaus)
   const archer = await s.dummy(9);
   await s.hold("mirror_shield");
-  await s.face(archer);
+  await s.face(s.spot(9, 0, 1.6));
   await plain();
   await act("sneak", true);
   await wait(12);
-  // (abfangen muss er jeden; auf dem Rückweg darf einer auch einmal vorbeifliegen)
-  const had = life(archer), mine = life(me), ways = [];
-  for (let i = 0; i < 3 && life(archer) >= had; i++) {
-    const arrow = dimension.spawnEntity("minecraft:arrow", s.spot(6, 0, 1.4));
-    arrow.getComponent("minecraft:projectile").owner = archer;
-    arrow.getComponent("minecraft:projectile").shoot({ x: 0, y: 0, z: -1.6 });
+  const mine = life(me), back = [];
+  for (let i = 0; i < 5; i++) {
+    archer.teleport(s.spot(9));                                             // (jeder Treffer stößt ihn zwei Blöcke weiter)
+    const had = life(archer), arrow = dimension.spawnEntity("minecraft:arrow", s.spot(6, 0, 1.4)), flight = arrow.getComponent("minecraft:projectile"), ways = [];
+    flight.owner = archer;
+    flight.shoot({ x: 0, y: 0, z: -1.6 });
     for (let t = 0; t < 20; t++) {
       await wait(1);
       const seen = dimension.getEntities({ type: "minecraft:arrow", location: me.location, maxDistance: 24 })[0];
-      if (seen) ways.push([i, t, round(seen.location.z - s.home.z), round(seen.location.y - s.home.y), round(seen.getVelocity().z)]);
+      if (seen && t % 2 === 0) ways.push([t, round(seen.location.z - s.home.z), round(seen.location.y - s.home.y), round(seen.getVelocity().z)]);
     }
+    back.push(round(had - life(archer)));
+    say("Spiegelschild: Schütze verlor", back.at(-1), "er steht bei", round(archer.location.z - s.home.z), "und ist", round(archer.getAABB().extent.y * 2), "hoch, Flug [Tick, z, y, Tempo]", ways);
     for (const lost of dimension.getEntities({ type: "minecraft:arrow", location: me.location, maxDistance: 24 })) lost.remove();
   }
-  say("Spiegelschild: Schütze verlor", round(had - life(archer)), "er selbst", round(mine - life(me)), "Flug [Pfeil, Tick, z, y, Tempo]", ways.filter((way, i) => i % 3 === 0));
   ok(life(me) >= mine, `Spiegelschild fängt den Pfeil nicht ab (${round(mine - life(me))})`);
-  ok(life(archer) < had, "Spiegelschild wirft nicht zurück");
+  ok(back.every(lost => lost > 0), `Spiegelschild wirft nicht jeden Pfeil zurück: ${back}`);
   await s.reset();
 
   // ---- Sätze: Werte und Zustände

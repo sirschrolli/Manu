@@ -17,7 +17,7 @@
 | Neu in 2.4.3: Dorffeste | fertig | Die Leckerei gibt es auch an jedem Mast. |
 | Neu in 2.4.2: Sternschnuppen und Meteoriten | fertig |  |
 | Neu in 2.4.1: Jahreszeiten | fertig | Die Farbe von Gras und Laub kann ein Addon zur Laufzeit nicht ändern: Dafür fallen im Herbst rote, orange und goldene Blätter, im Frühling Blüten. Im Winter schneit eigener Schnee, im Herbst in der Taiga Schneeregen. |
-| Neu in 2.4.0: Blutmond | fertig | Dass die Monster die Hälfte weiter wittern, lässt sich nicht einstellen. |
+| Neu in 2.4.0: Blutmond | fertig | Dass die Monster die Hälfte weiter wittern, regelt ein Script (`mobs/scent.js`). |
 | Neu in 2.3.3: Vampire im Sarg | fertig | Ein schlafender wilder Vampir ist solange kein Wesen, sondern im Sarg vermerkt (er kann nicht verschwinden). |
 | Neu in 2.3.0: Marktstand und Blutpfad | teils | Der Blutpfad ist fertig (in der Chronik unter „Vampir“). Der Marktstand gehört zur Siedlung. |
 | Neu in 2.2.4: Vampire behalten ihre Heldenkraft | fertig | Was Tag, Nacht und Blut gerade ausmachen, steht in der Chronik unter „Vampir“. Die Aufträge der Gildenherolde gehören zur Geschichte. |

@@ -8,7 +8,7 @@
 //   clear(wesen, "petrified") / clear(wesen) eine oder alle
 //   define("meine", { … })                   ein Thema meldet eine weitere an (Felder siehe unten)
 import { InputPermissionCategory, system, world } from "@minecraft/server";
-import { reinforced } from "./armor.js";
+import { reinforce } from "./armor.js";
 import { alive } from "./combat.js";
 import { afterDamage, onDamage } from "./damage.js";
 import { epitaph } from "./epitaph.js";
@@ -310,7 +310,7 @@ define("petrified", { harmful: true, milk: false, vanilla: [["slowness", () => 9
 onDamage("Wirkungen: Angreifer", 20, hit => {
   if (!hit.attacker) return;
   if (level(hit.attacker, "petrified")) hit.cancel = true;
-  else if (hit.melee) hit.amount = reinforced(hit.target, hit.amount, 1.5 * level(hit.attacker, "chaos_frenzy"));
+  else if (hit.melee) reinforce(hit, 1.5 * level(hit.attacker, "chaos_frenzy"));
 });
 
 onDamage("Wirkungen: Ziel", 120, hit => {

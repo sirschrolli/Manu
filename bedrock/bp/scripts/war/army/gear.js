@@ -33,6 +33,15 @@ export function gearStack(gear) {
     return undefined;
   }
 }
+/**
+ * Dasselbe Stück nur zum Nachsehen: so weit, wie craft/pieces.js in einen Gegenstand hineinsieht. Einen echten darf ein Script nicht herstellen, während ein Treffer fällt – und gerade
+ * da wird manchmal zum ersten Mal gefragt, was an der Waffe hängt.
+ */
+export const glimpse = ({ id, all, ench = {} }) => ({
+  typeId: id,
+  getDynamicProperty: key => all?.own?.[key],
+  getComponent: name => (name === "minecraft:enchantable" ? { getEnchantments: () => Object.entries(ench).map(([type, level]) => ({ type: { id: type }, level })) } : undefined),
+});
 /** In welche Hand gehört dieses Stück bei dieser Art? "w" (Waffe), "s" (Schild) oder nichts. */
 export function handFor(type, stack) {
   const id = stack.typeId, { ranged, crossbow, shielded } = TYPES[type];

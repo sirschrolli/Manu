@@ -1,13 +1,13 @@
 // Die Rüstung zuletzt, wie in Java: Was ein Fluch, ein Ring oder ein Talent an einem Hieb ändert, muss danach noch durch die Rüstung (harte Hiebe gehen weiter hindurch als sanfte).
 // Bei Spielern mit getragener und dazugegebener Rüstung, Schutzzaubern, Widerstandskraft und verbeultem Blech; bei Wesen mit angewachsener und dazugelegter.
 import { EnchantmentTypes, ItemStack, world } from "@minecraft/server";
-import { borne, through } from "../core/armor.js";
+import { gauge, through } from "../core/armor.js";
 import { hurt } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
 import { clear, give } from "../core/effects.js";
 import { setStats } from "../core/stats.js";
 import { enchant } from "../craft/enchant.js";
-import { refit } from "../craft/gear.js";
+import { refit, thunder } from "../craft/gear.js";
 import { image } from "../dungeon/mirror/fight.js";
 import { fightOf } from "../mobs/fight.js";
 import { difficulty } from "../mobs/strike.js";
@@ -19,7 +19,7 @@ const round = v => Math.round(v * 1000) / 1000, SLOTS = [["Head", "helmet"], ["C
 probe("ruestung_spieler", async ({ ok, player, wait }) => {
   const { me } = await player(), life = me.getComponent("minecraft:health"), worn = me.getComponent("minecraft:equippable");
   let raw = 0, factor = 1;
-  onDamage("Probe: was das Spiel meldet", 0, hit => void (hit.target.id === me.id && (raw = hit.amount)));
+  onDamage("Probe: was das Spiel meldet", 1, hit => void (hit.target.id === me.id && (raw = hit.plate?.was ?? hit.amount)));
   onDamage("Probe: eine Regel des Getroffenen", 140, hit => void (hit.target.id === me.id && (hit.amount *= factor)));
   const dress = (metal, level) => SLOTS.forEach(([slot, piece]) => {
     const stack = metal && new ItemStack(`minecraft:${metal}_${piece}`);
@@ -64,6 +64,39 @@ probe("ruestung_spieler", async ({ ok, player, wait }) => {
   setStats(me, "probe");
 }, { seconds: 60 });
 
+/** Spieler gegen Spieler: Was den Hieb härter macht, ob fest oder als Anteil, zählt vor der Rüstung des anderen. Und ein Donnerschlag trifft für sich, gleich nach dem Hieb. */
+probe("ruestung_duell", async ({ ok, player, dimension, at, wait }) => {
+  const { me } = await player(), { me: other } = await player({ at: { x: at.x + 4.5, y: at.y, z: at.z + 0.5 } }), life = other.getComponent("minecraft:health");
+  SLOTS.forEach(([slot, piece]) => other.getComponent("minecraft:equippable").setEquipment(slot, new ItemStack(`minecraft:diamond_${piece}`)));
+  refit(other);
+  for (const [name, stats, change] of [["ohne Zuschlag", undefined, v => v], ["ein halber Zuschlag", { damage: 0.5 }, v => v * 1.5], ["drei Punkte Angriff, dann doppelt", { attack: 3, melee: 1 }, v => (v + 3) * 2]]) {
+    setStats(me, "probe", stats);
+    for (const base of [4, 10]) {
+      await wait(14);
+      life.resetToMaxValue();
+      const before = life.currentValue, full = change(base), due = full * through(full, 20, 8);
+      other.applyDamage(base, { cause: "entityAttack", damagingEntity: me });
+      const lost = before - life.currentValue;
+      say("Spieler gegen Diamant,", name, base, "kostet", round(lost), "Java", round(due));
+      ok(Math.abs(lost - due) <= 0.03 * due + 0.02, `Spieler gegen Diamant, ${name}, ${base} Schaden: ${round(lost)} statt ${round(due)}`);
+    }
+  }
+  setStats(me, "probe");
+  const cow = dimension.spawnEntity("minecraft:cow", { x: at.x + 4.5, y: at.y, z: at.z - 4.5 });
+  for (const [name, target, armor, hard] of [["ein Spieler in Diamant", other, 20, 8], ["eine Kuh", cow, 0, 0]]) {
+    await wait(14);
+    const heart = target.getComponent("minecraft:health");
+    heart.resetToMaxValue();
+    target.applyDamage(3, { cause: "entityAttack", damagingEntity: me });
+    const before = heart.currentValue;
+    for (let i = 0; i < 300 && heart.currentValue === before; i++) thunder(target, me, 2);
+    const lost = before - heart.currentValue, due = 4 * through(4, armor, hard);
+    say("Donnerschlag zwei,", name, "kostet", round(lost), "Java", round(due));
+    ok(Math.abs(lost - due) <= 0.03 * due + 0.02, `Donnerschlag gegen ${name}: ${round(lost)} statt ${round(due)}`);
+  }
+  cow.remove();
+}, { seconds: 40 });
+
 /**
  * Rüstungsbrecher: Je Stufe hält die Rüstung zwölf von hundert des Schadens weniger ab – die angewachsene eines Wesens ebenso wie die getragene eines Spielers. Und ein Spiegelbild trifft
  * so hart wie sein Gegenstand, nach Schwierigkeit und Härte, aber durch die Rüstung hindurch.
@@ -72,7 +105,7 @@ probe("ruestung_brecher", async ({ ok, player, dimension, at, wait }) => {
   const { me } = await player(), { me: other } = await player({ at: { x: at.x + 4.5, y: at.y, z: at.z + 0.5 } }), hand = me.getComponent("minecraft:equippable");
   let fixed;
   world.setTimeOfDay(18000);                                                // (in der Sonne versteinert der Höhlentroll und verliert jede Sekunde drei Punkte: In das Fenster danach dringt kein Hieb)
-  onDamage("Probe: genau zwölf", 99, hit => void (hit.target.id === fixed && !hit.plate && (hit.amount = borne(hit.target, 12))));
+  onDamage("Probe: genau zwölf", 99, hit => void (hit.target.id === fixed && gauge(hit, 12)));
   const troll = dimension.spawnEntity("kingdomsatwar:cave_troll", { x: at.x + 6.5, y: at.y, z: at.z + 6.5 });
   troll.setDynamicProperty("kaw:dungeon", JSON.stringify({ room: 0, armor: 10 }));
   troll.addEffect("slowness", 600, { amplifier: 200, showParticles: false });
@@ -117,6 +150,7 @@ probe("ruestung_brecher", async ({ ok, player, dimension, at, wait }) => {
 probe("ruestung_wesen", async ({ ok, player, dimension, at, wait }) => {
   const { me } = await player();
   me.addEffect("resistance", 2400, { amplifier: 9, showParticles: false });
+  world.setTimeOfDay(18000);                                                // (in der Sonne verliert der Troll jede Sekunde drei Punkte: So viel fehlte dem Hieb gleich danach)
   // Höhlentroll: sechs Punkte; als Champion eines Dungeons vier dazu, unter „Gepanzerte Feinde“ zehn, verbeult vier weniger
   for (const [name, more, dents, armor, kept = 1] of [["Höhlentroll", 0, undefined, 6], ["… als Champion", 4, undefined, 10], ["… gepanzert", 10, undefined, 16], ["… gepanzert und verbeult", 10, 0, 12],
     ["… gepanzert, mit Widerstandskraft", 10, undefined, 16, 0.6]]) {
@@ -139,4 +173,5 @@ probe("ruestung_wesen", async ({ ok, player, dimension, at, wait }) => {
     foe.remove();
     await wait(2);
   }
+  world.setTimeOfDay(6000);
 }, { seconds: 30 });

@@ -4,7 +4,7 @@ import { t as text } from "../../core/text.js";
 import { cage } from "../../core/shapes.js";
 import { soon } from "../../core/time.js";
 import { flat, rand } from "../../core/vec.js";
-import { AFFLICT, barOf, defineBoss, fanOut, fx, give, middle, shoot, unit } from "../core/index.js";
+import { AFFLICT, barOf, cool, defineBoss, fanOut, freeze, fx, give, middle, shoot, unit } from "../core/index.js";
 import { mage, shatter } from "./common.js";
 import { above, ahead, announce, anyone, CLIP, down, gather, lead, mark, plain, rank, TAU, tip, twice, victims, wide } from "./tools.js";
 
@@ -34,6 +34,7 @@ function encase(boss, victim) {
   boss.during(64, i => {
     if (!boss.foes.is(victim)) return false;
     if (i % 5 === 0) {
+      freeze(victim, 40);
       give(victim, "slowness", 8, 7);
       give(victim, "mining_fatigue", 8, 2);
     }
@@ -49,12 +50,12 @@ function encase(boss, victim) {
 }
 
 /** Die Frostwelle, mit der Kokon oder Eis zerspringt. */
-function frostwave(boss, damage, radius, freeze) {
+function frostwave(boss, damage, radius, seconds) {
   boss.sound("GLASS_BREAK", 2.2, 0.5);
   boss.sound("AMETHYST_CLUSTER_BREAK", 2, 0.6);
   splinters(boss, boss.center, 80, 9);
   fx.wave(boss.dimension, boss.ground(boss.pos, 1, 5), 0.8, radius, 9, { color: PALE, sprite: "frost" });
-  boss.hit(boss.around(boss.pos, radius, 3.5), { damage: twice(boss, damage), push: [0.8, 0.3], afflict: e => (freeze && AFFLICT.freeze(e, freeze), chill(e)) });
+  boss.hit(boss.around(boss.pos, radius, 3.5), { damage: twice(boss, damage), push: [0.8, 0.3], afflict: e => (seconds && AFFLICT.freeze(e, seconds), chill(e)) });
 }
 const cocoon = {
   ticks: 100, clip: CLIP.shield,
@@ -73,7 +74,7 @@ const cocoon = {
       fx.burst(dimension, "snow", boss.center, { n: 12, radius: 1, speed: 0.5 });
       boss.sound("AMETHYST_BLOCK_CHIME", 1.4, 1.2 + t * 0.006);
     }
-    if (t % 20 === 0) for (const e of boss.around(boss.pos, 4, 3)) chill(e, 30);
+    if (t % 20 === 0) for (const e of boss.around(boss.pos, 4, 3)) cool(e, 30, 40), chill(e, 30);
   },
   /** Das Eis fängt jeden Schlag ab, bis es genug hat. */
   hurt(boss, hit) {
@@ -110,7 +111,11 @@ defineBoss("kingdomsatwar:ice_mage", mage("ice", {
     fx.spray(dimension, "snow", from, dir, { n: 40, speed: reach * 1.7, spread: reach * 0.42, size: 0.24, ticks: 14, drag: 0.8 });
     fx.spray(dimension, "frost", from, dir, { n: 20, speed: reach * 1.5, spread: reach * 0.36, size: 0.42, ticks: 13, drag: 0.8 });
     fx.spray(dimension, "cloud", from, dir, { n: 10, speed: reach * 1.3, spread: reach * 0.3, size: 0.9, ticks: 12, drag: 0.8, color: PALE });
-    boss.hit(foes, { damage: plain(boss, 4 * rank(boss)), cause: "freezing", afflict: e => (AFFLICT.freeze(e, 2), give(e, "slowness", 60 + 40 * boss.phase, boss.phase >= 3 ? 3 : 2), boss.phase >= 3 && give(e, "slowness", 30, 6)) });
+    boss.hit(foes, { damage: plain(boss, 4 * rank(boss)), cause: "freezing", afflict(e) {
+      freeze(e, 60 + 60 * boss.phase);
+      give(e, "slowness", 60 + 40 * boss.phase, boss.phase >= 3 ? 3 : 2);
+      if (boss.phase >= 3) give(e, "slowness", 30, 6), give(e, "mining_fatigue", 30, 2);
+    } });
     boss.sound("POWDER_SNOW_BREAK", 1.2, 0.7);
     boss.sound("PLAYER_HURT_FREEZE", 0.6, 1.4);
   },

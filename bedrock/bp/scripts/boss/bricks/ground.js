@@ -7,38 +7,24 @@ import { shoot } from "../core/shots.js";
 import { RAD, spin, unit } from "../core/space.js";
 import { amount, attack, noise, when } from "./base.js";
 
-/** So hoch muss man sein, wenn die Front einer Stoßwelle kommt. */
-const LEAP = 0.5;
 /**
- * Stoßwelle: Sie läuft vom Aufprall nach außen, und jeden am Boden trifft sie, wenn ihre Front bei ihm ist – außen schwächer. Wer weit genug weg steht, springt
- * darüber. (In Java trifft sie alle auf einmal, während man die Welle noch kommen sieht.) `core`: So weit um die Mitte trifft der Aufprall selbst, da hilft kein
- * Sprung; `speed`: Blöcke je Tick.
+ * Stoßwelle: Im Augenblick des Aufpralls trifft sie alle im Umkreis, außen schwächer. Ein Sprung hilft nicht (so hoch springt niemand), nur Abstand – wie in Java
+ * (BossFx.shockwave). Die Welle, die man dabei hinauslaufen sieht, ist nur noch das Bild dazu.
  */
-export function shockwave(boss, center, radius, damage, { launch = 0.6, push = 1.2, dust = "dust", color = 0xffffff, afflict, core = Math.min(radius, 5), speed = 1 } = {}) {
-  const ticks = Math.max(6, Math.round((radius - 1) / speed)), once = new Set();
-  wave(boss.dimension, center, 1, radius, ticks, { color, sprite: dust });
+export function shockwave(boss, center, radius, damage, { launch = 0.6, push = 1.2, dust = "dust", color = 0xffffff, afflict } = {}) {
+  wave(boss.dimension, center, 1, radius, 6, { color, sprite: dust });
   ring(boss.dimension, dust, center, radius * 0.4, { n: 40, grow: 7, up: 2, size: 0.5, ticks: 18 });
-  const strike = (near, far, high) => {
-    for (const e of boss.around(center, far, 4)) {
-      const l = e.location, d = flat(l, center);
-      if (d < near || once.has(e.id) || (!e.isOnGround && l.y - center.y >= high)) continue;
-      const f = 1 - d / radius * 0.5;
-      boss.hit([e], { damage: damage * f, push: [push * f, launch * f], from: center, afflict, once });
-    }
-  };
-  strike(0, core, 1.5);
-  if (radius <= core) return;
-  boss.during(ticks + DELAY + 1, i => {
-    const far = 1 + (i - DELAY) * (radius - 1) / ticks;
-    if (far > core) strike(Math.max(core, far - 1.6), Math.min(radius, far), LEAP);
-  });
+  for (const e of boss.around(center, radius, 4)) {
+    const l = e.location, f = 1 - flat(l, center) / radius * 0.5;
+    if (e.isOnGround || l.y - center.y < 1.5) boss.hit([e], { damage: damage * f, push: [push * f, launch * f], from: center, afflict });
+  }
 }
 
-/** Stampfen: bei Tick `hit` eine Stoßwelle um `spot` (Punkt am Körper); vorher zeigt ein Kreis, wo der Aufprall selbst trifft – dahinter hilft ein Sprung. */
+/** Stampfen: bei Tick `hit` eine Stoßwelle um `spot` (Punkt am Körper); vorher zeigt ein Kreis, wie weit sie reicht. */
 export const stomp = ({ hit = 20, spot = [0, 0, 3], radius = 10, damage = 10, launch = 0.9, sound = ["GENERIC_EXPLODE", 3, 0.5], dust, afflict, color, ...more }) => attack({
   clip: "stomp", ticks: hit + 20, cooldown: 140, weight: (boss, target, d) => (boss.around(boss.pos, radius, 4).length >= 2 ? 6 : d < radius - 2 ? 2 : 0),
   tick(boss, target, t) {
-    if (t === Math.max(0, hit - 13)) circle(boss.dimension, boss.ground(boss.point(...spot)), Math.min(radius, 5), Math.min(hit, 13), { color: color ?? boss.color });
+    if (t === Math.max(0, hit - 13)) circle(boss.dimension, boss.ground(boss.point(...spot)), radius, Math.min(hit, 13), { color: color ?? boss.color });
     if (t !== hit) return;
     const c = { ...boss.point(...spot), y: boss.pos.y };
     noise(boss, sound, c);

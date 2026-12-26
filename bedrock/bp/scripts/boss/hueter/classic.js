@@ -5,7 +5,7 @@ import { emit, on } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
 import { onDamage } from "../../core/damage.js";
 import { guard } from "../../core/time.js";
-import { attack, blink, bossOf, charge, defineShot, field, free, fx, give, leap, midst, over, placeFor, spin, stands, strike, toward, volley, wallAt, when } from "../core/index.js";
+import { attack, blink, bossOf, charge, cool, defineShot, field, free, fx, give, leap, midst, over, placeFor, spin, stands, strike, toward, volley, wallAt, when } from "../core/index.js";
 import { call, nova, rift } from "./arts.js";
 import { mini, stance } from "./mini.js";
 import { crumble, hoist, hurl, rockfall } from "./stones.js";
@@ -133,7 +133,7 @@ mini("crypt_king", {
       } },
     }),
     // Grabeskälte: Ein Kreis um ihn füllt sich, dann kriecht der Frost in die Glieder
-    nova("chill", GHOST, { clip: "chill", radius: 5.5, windup: 20, damage: 7, knock: 0.2, up: 0.1, rest: [120, 40], hit: both(ill("slowness", 70, 1), ill("mining_fatigue", 70)) }),
+    nova("chill", GHOST, { clip: "chill", radius: 5.5, windup: 20, damage: 7, knock: 0.2, up: 0.1, rest: [120, 40], hit: both(ill("slowness", 70, 1), e => cool(e, 140, 60)) }),
     // Pfad der Knochen (Rage)
     rift("bones", { ...GHOST, charge: ["WARDEN_DIG", 1.6, 0.9], strike: [king("hurt"), 1.4, 0.9] }, { clip: "bones", shape: "bone", segments: 8, damage: 8, up: 0.6, rest: [160, 40], rage: true }),
   ],

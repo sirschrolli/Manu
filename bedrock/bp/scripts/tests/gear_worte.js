@@ -44,7 +44,8 @@ probe("gear_worte_waffen", async ({ ok, player, dimension, at, wait }) => {
     cow.teleport(s.spot(2.4), { keepVelocity: false });
     const second = await hit(cow);
     say(name, first, second, sick);
-    ok(sick && second > first + 0.5, `${name}: vergiftet ${sick}, ${first} dann ${second}`);          // ein Gifttick kurz davor zählt vom Hieb ab
+    // (Ein Gifttick kurz davor zählt wie in Java vom Hieb ab. Das Gift des Schlangenzahns tickt so schnell, dass fast jeder Hieb danach fällt: 7 × 1,25 − 1)
+    ok(sick && second > (name === "serpent_fang" ? 7.7 : first + 0.5), `${name}: vergiftet ${sick}, ${first} dann ${second}`);
     await s.reset();
   }
   let cow = await s.dummy(2.4);

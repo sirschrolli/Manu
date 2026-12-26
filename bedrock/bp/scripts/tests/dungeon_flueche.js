@@ -70,7 +70,7 @@ probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
   await curse("CAT_EYES");
   const base = name => bases[name] ?? 0, bases = Object.fromEntries(["health_share", "speed", "melee", "luck", "night_vision", "natural_heal", "heal"].map(name => [name, stat(me, name)]));
   bases.night_vision -= 1;
-  for (const [name, key, value] of [["HALF_HEART", "health_share", -0.5], ["LEADEN_LIMBS", "speed", -0.15], ["WEASEL_SPEED", "speed", 0.2], ["FEEBLE", "melee", -0.33], ["BEAR_STRENGTH", "melee", 0.3], ["LAME_ARMS", "melee", -0.4], ["LUCKY", "luck", 3], ["CAT_EYES", "night_vision", 1], ["BLOOD_THIN", "natural_heal", -1], ["PALE_BLOOD", "cure", -0.5]]) {
+  for (const [name, key, value] of [["HALF_HEART", "health_share", -0.5], ["LEADEN_LIMBS", "speed", -0.15], ["WEASEL_SPEED", "speed", 0.2], ["FEEBLE", "blow_share", -0.33], ["BEAR_STRENGTH", "blow_share", 0.3], ["LAME_ARMS", "pace_share", -0.5], ["LUCKY", "luck", 3], ["CAT_EYES", "night_vision", 1], ["BLOOD_THIN", "natural_heal", -1], ["PALE_BLOOD", "cure", -0.5]]) {
     await curse(name);
     equal(+(stat(me, key) - base(key)).toFixed(3), value, name);
   }
@@ -363,7 +363,7 @@ probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
   sendHome(me, dungeon);
   await until(() => me.dimension.id === "minecraft:overworld", 200);
   await wait(25);
-  equal([under(me, DungeonBane.TIME_LOOP), stat(me, "speed"), stat(me, "melee"), life.effectiveMax, ask("enchant_power", { player: me }, 1)], [false, base("speed"), base("melee"), 20, 1], "danach");
+  equal([under(me, DungeonBane.TIME_LOOP), stat(me, "speed"), stat(me, "melee") + stat(me, "blow_share") + stat(me, "pace_share"), life.effectiveMax, ask("enchant_power", { player: me }, 1)], [false, base("speed"), base("melee"), 20, 1], "danach");
   ok(typeof matches === "function" && Kind.HALL && system && world, "Bausteine");
   forget(dungeon);
 }, { seconds: 170 });

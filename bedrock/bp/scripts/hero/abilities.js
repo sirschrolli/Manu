@@ -7,7 +7,7 @@ import { gameTime } from "../core/clock.js";
 import { alive, heal, health, hurt } from "../core/combat.js";
 import { apply, clear, HARMFUL, might } from "../core/effects.js";
 import { everyone } from "../core/everyone.js";
-import { stat } from "../core/stats.js";
+import { share, stat } from "../core/stats.js";
 import { actionbar, t } from "../core/text.js";
 import { every, guard, later } from "../core/time.js";
 import { norm, sub } from "../core/vec.js";
@@ -46,7 +46,7 @@ showAbility(player => {
 /** Ein Hieb mit der Waffe in der Hand samt der Stärke des Helden, mal `factor`, plus `more`. */
 function blow(player, foe, factor, more = 0) {
   const hand = player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
-  return hurt(foe, Math.max(0.5, (weaponDamage(hand) + might(player)) * factor + more), player);
+  return hurt(foe, Math.max(0.5, (weaponDamage(hand) + might(player)) * share(player, "blow_share") * factor + more), player);
 }
 const away = (foe, player) => norm({ ...sub(foe.location, player.location), y: 0 });
 const enemies = (player, radius) => foes(player, player.location, radius, system.currentTick);

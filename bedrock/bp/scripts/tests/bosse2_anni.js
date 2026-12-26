@@ -93,9 +93,9 @@ probe("anni_frei", async t => {
     return body.take().length;
   };
   const ways = { "steht: beide": await lines(0, 0.999, {}), "geduckt: nur die rote": await lines(0, 0.999, { sneak: true }), "gesprungen und geduckt: keine": await lines(0, 0.999, { sneak: true, jump: 29 }),
-    "geduckt, von der roten noch in der Luft: nur die rote": await lines(0.999, 0, { sneak: true }) };
+    "geduckt, von der roten noch in der Luft: beide": await lines(0.999, 0, { sneak: true }) };
   console.warn(`[KAW] Zeilen: ${JSON.stringify(ways)}`);
-  t.equal(Object.values(ways), [2, 1, 0, 1], `Treffer der roten und blauen Zeile (${Object.keys(ways).join(" | ")})`);
+  t.equal(Object.values(ways), [2, 1, 0, 2],`Treffer der roten und blauen Zeile (${Object.keys(ways).join(" | ")})`);
   // hinter einer Mauer läuft er durch die Wand
   await calm();
   const x = Math.floor(at.x) + 5, z = Math.floor(at.z);

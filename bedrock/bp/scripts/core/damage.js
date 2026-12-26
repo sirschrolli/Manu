@@ -6,12 +6,15 @@
 // `hit`: { target, attacker, projectile, cause, amount, cancel, weapon (Gegenstand in der Haupthand des Angreifers), melee, now (Tick),
 //          scripted (kam über `hurt` in core/combat.js: eine Fähigkeit oder ein Talent, kein Hieb des Spielers),
 //          quiet (über `hurt(…, { quiet: true })`: ein Funke, ein Dorn, ein Rundschlag – der löst selbst nichts mehr aus),
-//          handed (ein Glied reichte ihn an seinen Boss weiter, die Fledermaus an den Vampir: `relay` in core/combat.js) }.
+//          handed (ein Glied reichte ihn an seinen Boss weiter, die Fledermaus an den Vampir: `relay` in core/combat.js),
+//          fresh (selbst setzen: Das Trefferfenster beginnt mit ihm von vorn, er zählt also ganz), over (so viel verschluckt es sonst davon) }.
 // `hit.health`: das Leben des Ziels VOR dem Treffer. Nie selbst nachsehen: In `onDamage` hat das Spiel den Schaden dort schon abgezogen (bei hundert
 // Leben und zehn Schaden steht da neunzig, bei tödlichem sogar weniger als null). Tödlich ist ein Treffer also mit `hit.amount >= hit.health`.
-// Schlagen mehrere Spieler zugleich zu, hat jeder sein eigenes Trefferfenster (`shut` in core/combat.js); `cause` nennt dann, wofür der Treffer steht.
-// Reihenfolge: kleine Zahl zuerst. 0–99 Zuschläge des Angreifers (bis 16 sein Gegenstand: In Java steckt das schon im Hieb, ehe er irgendwo ankommt); 101–159 Regeln des Ziels, die in Java vor seiner Rüstung greifen (`hit.amount` ist dort der Hieb, wie er kam);
-// 160 die Rüstung (core/attributes.js, mobs/armor.js, war/fighter.js); 161–199 was danach kommt (Schutzzauber); 200–299 Obergrenzen, Unverwundbarkeit, Trefferfenster.
+// Kurz nach einem Treffer zählt vom nächsten nur, was darüber hinausgeht (Regel „Trefferfenster“, 159.5; core/combat.js) – außer unter Freunden und an den Drachen. `cause`
+// nennt auch dann, wofür der Treffer steht.
+// Reihenfolge: kleine Zahl zuerst. 0 nimmt einem Spieler ab, was seine Rüstung schon abhielt: Bis 159 ist `hit.amount` der Hieb, wie er kam. 1–99 Zuschläge des Angreifers (bis 16 sein Gegenstand:
+// In Java steckt das schon im Hieb, ehe er irgendwo ankommt); 101–159 Regeln des Ziels, die in Java vor seiner Rüstung greifen; 160 die Rüstung (core/attributes.js, mobs/armor.js, war/fighter.js);
+// 161–199 was danach kommt (Schutzzauber); 200–299 Obergrenzen, Unverwundbarkeit, Trefferfenster.
 import { system, world } from "@minecraft/server";
 import { DAMAGE } from "../data/shots.js";
 import { unarmored, warded, wornBy } from "./armor.js";
@@ -84,10 +87,16 @@ function weigh(hit) {
   }
   return true;
 }
-/** Ein Treffer, der durch das Fenster eines anderen soll, wird durchgerechnet, ehe er fällt: Änderte ihn erst das Ereignis, gälte er dem Spiel nicht mehr (gemessen). */
-reckoning(({ target, attacker, projectile, cause, amount }) => {
-  const hit = describe(target, attacker, projectile, cause, amount, 0);
-  return weigh(hit) ? hit.amount : 0;
+/** Ein Treffer, der durch ein offenes Fenster soll, wird durchgerechnet, ehe er fällt: Änderte ihn erst das Ereignis, gälte er dem Spiel nicht mehr (gemessen). */
+reckoning(({ target, attacker, projectile, cause, amount, over }) => {
+  const hit = Object.assign(describe(target, attacker, projectile, cause, amount, 0), { over });
+  return weigh(hit) ? hit : undefined;
+});
+// Was das Fenster davon schon verschluckt hat (`hit.over`, core/combat.js), zählt nicht noch einmal. Verglichen wird wie in Java nach allen Zuschlägen und vor der Rüstung
+onDamage("Trefferfenster", 159.5, hit => {
+  hit.force = hit.amount;
+  if (hit.fresh) hit.over = 0;
+  if (hit.over > 0 && (hit.amount -= hit.over) <= 0) hit.cancel = true;
 });
 
 /** Geschoss -> { at, way }: wo und mit welchem Schwung es traf. Im nächsten Tick, wenn sein Schaden fällt, ist es schon abgeprallt. */
@@ -119,7 +128,7 @@ world.beforeEvents.entityHurt.subscribe(event => {
   if (!target?.isValid || event.damageSource.cause === "selfDestruct" || inHisName(event) || !before.length) return;
   const now = system.currentTick;
   if (stands) {
-    landed(target, culprit(event.damageSource), now);
+    landed(target, culprit(event.damageSource), now, stands);
     marks.push({ key: markOf(event), tick: now, scripted: isScripted(), quiet: isQuiet(), stands });
     return;
   }
@@ -133,7 +142,7 @@ world.beforeEvents.entityHurt.subscribe(event => {
   // Nur Geändertes zurückschreiben: Kurz nach einem Treffer zählt nur, was darüber hinausgeht, und wer da den Wert auch nur bestätigt, verliert ihn ganz
   const amount = Math.max(0, hit.amount);
   if (amount !== event.damage) event.damage = amount;
-  if (!guarded(target, now)) landed(target, hit.attacker, now, player && hit.melee && !hit.scripted && !handed ? raw : undefined);
+  if (!guarded(target, now)) landed(target, hit.attacker, now, { raw: player && hit.melee && !hit.scripted && !handed ? raw : undefined, force: hit.force });
   if (hit.scripted || handed) marks.push({ key: markOf(event), tick: now, scripted: hit.scripted, quiet: hit.quiet, stands: handed });
 });
 

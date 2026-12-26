@@ -44,6 +44,7 @@ onDamage("Kombo", 90, hit => {
   chain.at = now;
   chain.count++;
   chain.fighters.add(player.id);
+  hit.fresh = true;                                                         // (er zählt ganz, auch neben Soldaten, die eben erst trafen)
   const burst = chain.count >= BURST, base = hit.amount, { count: hits } = chain;
   hit.amount = base * (burst ? 1 + BONUS : 1 + (hits - 1) * SHARE);
   if (burst) chains.delete(victim.id);

@@ -11,7 +11,6 @@ import { looting, roll } from "../../boss/core/reward.js";
 import { emit } from "../../core/bus.js";
 import { gameTime } from "../../core/clock.js";
 import { hand } from "../../core/coins.js";
-import { harder } from "../../core/armor.js";
 import { alive } from "../../core/combat.js";
 import { afterDamage, onDamage } from "../../core/damage.js";
 import { everyone } from "../../core/everyone.js";
@@ -45,7 +44,7 @@ export function join(f, player) {
 /** Er trifft härter als seine Zahlen (die Härte für Bosse, Java: rules/Hardness) – nur Ungeheuer nicht. */
 const HARDER = 1.15;
 onDamage("Härte des Herrschers", 30, hit => {
-  if (hit.attacker && isLord(fighterOf(hit.attacker)) && !kindOf(hit.target).monster) harder(hit, HARDER);
+  if (hit.attacker && isLord(fighterOf(hit.attacker)) && !kindOf(hit.target).monster) hit.amount *= HARDER;
 });
 
 afterDamage("Mitstreiter gegen den Herrscher", hit => {

@@ -177,9 +177,13 @@ function wait(cast) {
   const { player, dimension } = cast, rod = rodOf(player), spot = spotOf(dimension, cast.at, cast.medium, cast.deep), bait = baitSlot(player);
   const lure = vanilla(rod?.stack, "lure"), own = rodPower(cast.rod, placeOf(cast, spot)), rain = wetAt(cast);
   const short = haste(bait ? BAITS[bait.typeId].haste : 0, own.haste, 0.06 * lure, clamp(stat(player, "fishing_haste"), 0, 0.75));
-  let ticks = Math.max(20, (randInt(100, 600) - 100 * lure) * (1 - short));
-  if (cast.medium === "W" && !cast.deep) ticks *= (rain ? 0.8 : 1) * (spot.sky ? 1 : 1.5);
-  Object.assign(cast, { state: "wait", spot, left: Math.max(20, Math.round(ticks)), angle: rand(0, Math.PI * 2) });
+  // („Köder“ kürzt die gewürfelte Zeit; bleibt nichts übrig, würfelt das Spiel neu)
+  let ticks = 0;
+  for (let i = 0; i < 40 && ticks <= 0; i++) ticks = randInt(100, 600) - 100 * lure;
+  ticks = Math.max(20, ticks * (1 - short));
+  // im Regen kommt er ein Viertel schneller, unter einem Dach nur halb so schnell (auch das letzte Stück heran)
+  const pace = cast.medium !== "W" || cast.deep ? 1 : (rain ? 0.8 : 1) * (spot.sky ? 1 : 2);
+  Object.assign(cast, { state: "wait", spot, pace, left: Math.max(20, Math.round(ticks * pace)), angle: rand(0, Math.PI * 2) });
   cast.hook.setProperty("kingdomsatwar:state", 1);
 }
 const dayTime = () => {
@@ -231,13 +235,13 @@ function step(cast) {
     const { aside } = cast, left = cast.state === "fly" ? 0.8 ** cast.ticks : 0;
     hook.teleport({ x: cast.at.x + aside.x * left, y: cast.at.y + aside.y * left, z: cast.at.z + aside.z * left }, { rotation: { x: 0, y: 0 } });
   } else if (cast.state === "wait") {
-    if (--cast.left <= 0) Object.assign(cast, { state: "near", left: randInt(20, 80) });
+    if (--cast.left <= 0) Object.assign(cast, { state: "near", left: Math.round(randInt(20, 80) * cast.pace) });
     else stir(cast);
   } else if (cast.state === "near") {
     // eine Spur zieht auf den Schwimmer zu
     if (cast.ticks % 2 === 0) {
       cast.angle += rand(-0.15, 0.15);
-      const far = cast.left * 0.1, at = { x: cast.at.x + Math.sin(cast.angle) * far, y: cast.at.y + (cast.medium === "W" ? 0.05 : 0.12), z: cast.at.z + Math.cos(cast.angle) * far };
+      const far = cast.left / cast.pace * 0.1, at = { x: cast.at.x + Math.sin(cast.angle) * far, y: cast.at.y + (cast.medium === "W" ? 0.05 : 0.12), z: cast.at.z + Math.cos(cast.angle) * far };
       clouds(cast.dimension, at, TRAIL[mediumOf(cast)]);
       if (cast.medium !== "W" && Math.random() < 0.3) particle(cast.dimension, cast.medium === "L" ? "lava" : "end_rod", at);
     }
@@ -253,7 +257,7 @@ function step(cast) {
 
 function bite(cast) {
   cast.state = "bite";
-  cast.left = 45;                                                     // etwas länger als in Java: Das Handy ist nicht die Maus
+  cast.left = randInt(20, 40) + Math.round(lagOf(cast.player));       // so lange wie bei Minecraft, dazu der Weg zum Gerät und zurück
   cast.hook.setProperty("kingdomsatwar:state", 2);
   splash(cast, 14);
   sound(cast.dimension, "mob.fishing_bobber.splash", cast.at, { volume: 0.7, pitch: rand(0.8, 1.2) });

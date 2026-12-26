@@ -11,6 +11,7 @@ import { everyone, everyoneIn } from "../../core/everyone.js";
 import { actionbar, t, tell } from "../../core/text.js";
 import { every } from "../../core/time.js";
 import { clamp } from "../../core/vec.js";
+import { freeze } from "../../mobs/frost.js";
 import { AFFLICT, fighter, give } from "./foes.js";
 import { burst, chatColor, flat, lance, line, sound } from "./fx.js";
 import { aimed, clearSight, hunted } from "./sight.js";
@@ -21,7 +22,7 @@ const RANGE = 64, HEIGHT = 96;
 const WINGS = { "kingdomsatwar:creator_wings": 0.4, "kingdomsatwar:glitch_wings": 0.6, "kingdomsatwar:star_wings": 0.7, "kingdomsatwar:fae_elytra": 0.85 };
 /** Zugaben des Treffers für die Elemente. */
 export const RIDERS = {
-  fire: e => AFFLICT.burn(e, 5), ice: e => give(e, "slowness", 100, 1) && give(e, "mining_fatigue", 60, 0), lightning: e => give(e, "weakness", 120, 0) && give(e, "glowing", 120, 0), nature: e => give(e, "poison", 100, 1),
+  fire: e => AFFLICT.burn(e, 5), ice: e => (freeze(e, 100), give(e, "slowness", 100, 1)), lightning: e => give(e, "weakness", 120, 0) && give(e, "glowing", 120, 0), nature: e => give(e, "poison", 100, 1),
   earth: e => give(e, "slowness", 80, 2), water: e => (e.extinguishFire(false), give(e, "slowness", 120, 0)), shadow: e => give(e, "darkness", 100, 0),
 };
 /** Die Himmelswacht eines Elements (Drachen und Erzmagier). */

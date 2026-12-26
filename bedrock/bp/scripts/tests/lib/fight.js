@@ -34,6 +34,11 @@ export function stage({ me, act, dimension, at, wait }) {
       // (ein Husk trägt manchmal Rüstung, dann zählte jeder Treffer weniger)
       if (type !== "minecraft:cow") for (const slot of ["head", "chest", "legs", "feet"]) e.runCommand(`replaceitem entity @s slot.armor.${slot} 0 air`);
       await wait(2);
+      // (manches kommt als Junges zur Welt, nur halb so hoch: Über ein Kalb flog der Pfeil hinweg, den der Spiegelschild zurückwarf)
+      if (e.hasComponent("minecraft:is_baby")) {
+        e.remove();
+        return self.dummy(ahead, side, type);
+      }
       const h = e.getComponent("minecraft:health");
       h.setCurrentValue(h.effectiveMax);
       e.getComponent("minecraft:movement")?.setCurrentValue(0);

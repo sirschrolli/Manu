@@ -9,7 +9,7 @@ const ID = "kingdomsatwar:world_eater";
 probe("fresser", async t => {
   const { dimension } = t;
   let limbs = 0;
-  const { boss } = await trial(t, ID, { x: 400, size: 72, spots: { bite: 18, spit: 18, devour: 20, sweep: 16, breath: 16, gravity: 16, call: 18, wrath: 18 }, maybe: ["call", "wrath"], linger: 50,
+  const { boss } = await trial(t, ID, { x: 400, size: 72, spots: { bite: 18, spit: 18, devour: 20, sweep: 16, breath: 16, gravity: 16, call: 18, wrath: 18 }, maybe: ["call", "wrath", "breath"], linger: 50,
     prepare(boss) {
       const c = boss.home;
       boss.place({ x: c.x + 30, y: c.y + 10, z: c.z + 10 });

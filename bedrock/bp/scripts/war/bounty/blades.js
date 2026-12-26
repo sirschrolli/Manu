@@ -1,6 +1,5 @@
 // Ein Drittel der Räuber trägt ein altes Steinschwert statt der Eisenaxt (Java: BanditEntity.populateDefaultEquipmentSlots) – und trifft damit schwächer.
 import { EntityInitializationCause, world } from "@minecraft/server";
-import { harder } from "../../core/armor.js";
 import { onDamage } from "../../core/damage.js";
 import { guard } from "../../core/time.js";
 import { chance } from "../../core/vec.js";
@@ -20,5 +19,5 @@ world.afterEvents.entitySpawn.subscribe(guard("Steinschwert der Räuber", ({ ent
   if (entity.isValid && entity.typeId === BANDIT && cause !== EntityInitializationCause.Loaded && !entity.hasTag(SWORD) && chance(1 / 3)) stoneSword(entity);
 }));
 onDamage("Steinschwert der Räuber", 4, hit => {
-  if (hit.melee && hit.attacker.typeId === BANDIT && hit.attacker.hasTag(SWORD)) harder(hit, WEAKER);
+  if (hit.melee && hit.attacker.typeId === BANDIT && hit.attacker.hasTag(SWORD)) hit.amount *= WEAKER;
 });

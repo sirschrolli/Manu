@@ -179,7 +179,7 @@ for (const role of ["KEY_BEARER", "PACK_MULE"]) together(role, (dungeon, party) 
 together("UNEQUAL_POWERS", (dungeon, party) => {
   for (const player of party) {
     const floor = Math.max(0, dungeon.floorOf(player.location)), roles = unequal(dungeon, floor);
-    setStats(player, "dungeon_gruppe", player.id === roles?.[0].id ? { melee: 0.3 } : player.id === roles?.[1].id ? { melee: -0.3 } : undefined);
+    setStats(player, "dungeon_gruppe", player.id === roles?.[0].id ? { blow_share: 0.3 } : player.id === roles?.[1].id ? { blow_share: -0.3 } : undefined);
     if (roles) once(player, `kräfte ${floor} ${roles.map(r => r.id)}`, () => say(player, "§6", "unequal_powers", roles[0].name, roles[1].name));
   }
 }, (dungeon, party) => party.forEach(player => setStats(player, "dungeon_gruppe")));

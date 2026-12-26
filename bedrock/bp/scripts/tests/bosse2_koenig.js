@@ -6,7 +6,7 @@ import { propsOf } from "../boss/welten/props.js";
 
 const ID = "kingdomsatwar:shattered_king";
 probe("koenig", async t => {
-  await trial(t, ID, { x: 400, spots: { slam: 5, sweep: 5, volley: 9, gravity: 6, summon: 7, beam: 9, rift: 9, quake: 8, crash: 6 }, maybe: ["summon"], linger: 40,
+  await trial(t, ID, { x: 400, spots: { slam: 5, sweep: 5, volley: 9, gravity: 6, summon: 7, beam: 12, rift: 9, quake: 8, crash: 6 }, maybe: ["summon"], linger: 40,
     prepare: (boss, me, name) => boss.place({ ...boss.pos, y: boss.home.y + 2.5 }) });
 }, { seconds: 160 });
 

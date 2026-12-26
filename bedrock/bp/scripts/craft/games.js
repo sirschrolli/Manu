@@ -120,8 +120,7 @@ export function stir({ ease = 1, dish, step: which } = {}) {
 // ------------------------------------------------------------------------------------------- Hitze halten
 /** Halten facht das Feuer an, Loslassen lässt es sinken; das grüne Feld wandert, und Windstöße rütteln daran. */
 export function heat({ ease = 1, dish, step: which } = {}) {
-  // acht Sekunden statt der zehn in Java: Danach kommt nichts Neues mehr
-  const TICKS = 160, meal = plate(dish), TUBE = 104;                                       // so viele Bildpunkte ist das Thermometer hoch
+  const TICKS = 200, meal = plate(dish), TUBE = 104;                                     // so viele Bildpunkte ist das Thermometer hoch
   const phase = rand(0, TWO_PI);
   let level = 0.25, speed = 0, gust = rand(1, 2), credit = 0, half = 0.11 * ease;
   let marks = "", held = false, right = false, rang = -99;

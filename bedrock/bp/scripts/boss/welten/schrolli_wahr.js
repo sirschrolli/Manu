@@ -1,6 +1,6 @@
 // Die Künste der Wahren Gestalt: Weltenwurf, Supernova (hinter eine Säule!), Urknall, Sternbild, Doppelklinge, Jüngstes Gericht, Augenstrahlen,
 // Kometensturz, Weltenriss, Neuschöpfung (durch Schaden unterbrechen!) und das Schwarze Loch.
-import { clear, fx, give, middle, wallAt } from "../core/index.js";
+import { clear, freeze, fx, give, middle, wallAt } from "../core/index.js";
 import { actionbar, t as text } from "../../core/text.js";
 import { dist, flat, lerp, rand, randInt } from "../../core/vec.js";
 import { conceal } from "./common.js";
@@ -86,7 +86,7 @@ function crashing(boss, look, p) {
   fx.wave(boss.dimension, boss.ground(p, 3, 12), 2, 15, 24, { color: HEX[color], sprite: "star" });
   burst(boss, raised(p, 0.6), 5.5, 24, color, {
     least: 0.35, away: kind === 2 ? 2 : 0.8, up: kind === 2 ? 0.9 : 0.4, sound: undefined,
-    afflict: [e => e.setOnFire(6, true), e => give(e, "slowness", 80, 2), undefined, e => give(e, "levitation", 30, 1)][kind],
+    afflict: [e => e.setOnFire(6, true), e => (freeze(e, 60), give(e, "slowness", 80, 2)), undefined, e => give(e, "levitation", 30, 1)][kind],
   });
   if (kind === 0) scorch(boss, boss.ground(p, 3, 12), 4, 80);
 }
@@ -184,9 +184,8 @@ const constellation = art("constellation", 22, 128, {
   tick(boss, target, t, run) {
     keepNear(boss, target, 15, 11);
     if (t === 8) {
-      // die erste Linie geht nah an ihm vorbei: Stehenbleiben hilft nicht
-      const l = target.location, a = rand(0, 360), first = [a, a + rand(165, 195)].map(turn => raised(boss.ground(plus(l, dirOf(turn), rand(4, 8)), 4, 24), rand(0.7, 1.5)));
-      run.stars = [...first, ...Array.from({ length: 7 }, () => raised(around(boss, l, 14, 2), rand(0.7, 2.6)))];
+      const l = target.location;
+      run.stars = Array.from({ length: 9 }, () => raised(boss.ground(plus(l, dirOf(rand(0, 360)), rand(2, 14)), 6, 48), rand(0.7, 2.6)));
       for (const p of run.stars) light(boss, STAR, p, { size: 1, kind: "stern", life: 104 });
       snd(boss, "star", 3, 1.2);
     }
@@ -195,7 +194,7 @@ const constellation = art("constellation", 22, 128, {
       run.rays = pairs.map(([a, b], i) => ray(boss, i % 2 ? CYAN : COSMIC, a, b, { width: warn ? 0.12 : 0.75, life: warn ? 16 : 54 }));
       snd(boss, warn ? "charge" : "beam", 3, warn ? 1.4 : 1.2);
     }
-    if (t > 56 && t < 110) for (const p of run.rays) if (p?.valid) rake(boss, p.from, p.till, 0.45, 14, { rest: 12, seen: run.seen });
+    if (t > 56 && t < 110) for (const p of run.rays) if (p?.valid) rake(boss, p.from, p.till, 0.75, 14, { rest: 12, seen: run.seen });
     if (t === 110) for (const p of run.stars) {
       glare(boss, p, CYAN, 2.4);
       sparks(boss, p, 8, 0.3, 3, HEX[CYAN]);
@@ -265,15 +264,16 @@ const eyeBeams = art("eye_beams", 25, 138, {
     if (t === 1) {
       snd(boss, "charge", 4, 1);
       run.aim = target.location;
+      run.sweep = yawTo(boss.pos, run.aim);
     }
     boss.turnTo(run.aim, t < 30 ? 10 : 4);
     if (t < 30) {
       if (t % 4 === 0) glare(boss, eyes(boss), t % 8 ? COSMIC : CYAN, 1.2 + t * 0.04, 5);
       return;
     }
-    // sie fegen von beiden Seiten herüber, wandern dabei vor und zurück – und kreuzen sich dort, wo sein Ziel stand
-    const k = (t - 30) / 88, far = Math.max(6, Math.min(30, flat(boss.pos, run.aim)) + 7 * Math.sin((t - 74) * 0.09)), from = eyes(boss), g = { ...boss.pos, y: boss.arena.y }, base = yawTo(boss.pos, run.aim);
-    const ends = [base - 70 + 140 * k, base + 70 - 140 * k].map(a => boss.ground(plus(g, dirOf(a), far), 6, 48));
+    // sie fegen von beiden Seiten herüber und wandern dabei vor und zurück, zwischen zehn und vierundzwanzig Blöcken weit
+    const k = (t - 30) / 88, far = 17 + 7 * Math.sin(t * 0.09), from = eyes(boss), g = { ...boss.pos, y: boss.arena.y };
+    const ends = [run.sweep - 70 + 140 * k, run.sweep + 70 - 140 * k].map(a => boss.ground(plus(g, dirOf(a), far), 6, 48));
     if (t === 30) {
       snd(boss, "beam", 5, 1.3);
       run.rays = ends.map((b, i) => ray(boss, i ? CYAN : COSMIC, from, b, { width: 1, life: 90 }));

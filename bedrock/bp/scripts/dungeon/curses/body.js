@@ -21,10 +21,10 @@ const at = (entity, up = 1) => ({ x: entity.location.x, y: entity.location.y + u
 bane("HALF_HEART", { stats: { health_share: -0.5 } });
 bane("LEADEN_LIMBS", { stats: { speed: -0.15 } });
 bane("WEASEL_SPEED", { stats: { speed: 0.2 } });
-bane("FEEBLE", { stats: { melee: -0.33 } });
-bane("BEAR_STRENGTH", { stats: { melee: 0.3 } });
+bane("FEEBLE", { stats: { blow_share: -0.33 } });
+bane("BEAR_STRENGTH", { stats: { blow_share: 0.3 } });
 // (Bedrock kennt kein Angriffstempo: Wer langsamer schlüge, trifft schwächer – wie überall in der Mod)
-bane("LAME_ARMS", { stats: { melee: -0.4 } });
+bane("LAME_ARMS", { stats: { pace_share: -0.5 } });
 bane("LUCKY", { stats: { luck: 3 } });
 bane("CAT_EYES", { stats: { night_vision: 1 } });
 bane("BLOOD_THIN", { stats: { natural_heal: -1 } });

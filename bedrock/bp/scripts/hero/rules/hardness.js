@@ -87,7 +87,8 @@ world.afterEvents.projectileHitBlock.subscribe(guard("Härte: Pfeil", ({ project
 
 // ------------------------------------------------------------------------------------------------ Tränke
 // Getrunkene kürzt der Tisch des Helden (table.js: Dort zählen auch die Talente mit); hier alles, was aus einer geworfenen Flasche kommt.
-answer("potion_time", () => RULES.POTION);
+// (Wer Trankkunde gelernt hat, dem hält ein getrunkener wie in Java die volle Zeit und seinen Zuschlag dazu: `bonus`)
+answer("potion_time", ({ bonus = 0 }) => (bonus > 0 ? 1 + bonus : RULES.POTION));
 /** Fliegende Flaschen und die Wolken, die sie hinterlassen: Kennung -> { entity, at, dimension, reach, gone: Ticks, seit sie zersprang }. Wenn sie wirkt,
  *  ist die Flasche schon fort – darum merken wir uns, wo sie zuletzt war. */
 const bottles = new Map();

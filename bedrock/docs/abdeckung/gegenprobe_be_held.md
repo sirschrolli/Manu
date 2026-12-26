@@ -24,7 +24,7 @@ Werte, Quelle im Paket) unabhängig aus dem Java-Quelltext gelesen, dazu alle de
 
 Bewusst so geblieben, weil es in Java genauso ist oder Bedrock es nicht anders hergibt:
 
-- Trankkunde und Ewiger Trank rechnen mit der halbierten Dauer. In Java hebt der erste Punkt die Halbierung auf – ein Versehen dort, das hier niemand vermissen wird.
+- Trankkunde und Ewiger Trank rechnen mit der vollen Dauer: Wie in Java hebt der erste Punkt die Halbierung für alles auf, was man trinkt (seit dem Abgleich vom 26.12.).
 - Grüner Daumen lässt Felder, Ranken und Sträucher wachsen, keine Setzlinge.
 - Goldregen verdoppelt nicht die eine Münze, die jedes zehnte Monster von Minecraft bei sich trägt.
 - Belesenheit zählt jede Erfahrung, die man bekommt, nicht nur Kugeln.

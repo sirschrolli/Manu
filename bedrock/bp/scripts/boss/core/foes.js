@@ -6,6 +6,7 @@ import { apply, asBoss } from "../../core/effects.js";
 import { everyoneIn } from "../../core/everyone.js";
 import { ahead } from "../../core/lag.js";
 import { dist, flat } from "../../core/vec.js";
+import { freeze } from "../../mobs/frost.js";
 import { DELAY } from "./fx.js";
 import { inBox, toward } from "./space.js";
 
@@ -155,7 +156,7 @@ const give = (target, id, ticks, level = 0) => asBoss(() => apply(target, id, ti
 /** Was ein Treffer der Elemente mitbringt (BossEffects in Java); Sekunden. */
 export const AFFLICT = {
   burn: (e, s) => alive(e) && e.setOnFire(s, true),
-  freeze: (e, s) => give(e, "slowness", s * 20, 2) && give(e, "mining_fatigue", s * 20, 0),
+  freeze: (e, s) => (freeze(e, s * 40), give(e, "slowness", s * 20, 2)),                  // durchgefroren: Das bremst und zehrt noch dazu (mobs/frost.js)
   poison: (e, s) => give(e, "poison", s * 20, 1) && give(e, "nausea", Math.min(s, 4) * 20, 0),
   stun: (e, s) => give(e, "slowness", s * 20, 5) && give(e, "mining_fatigue", s * 20, 2) && give(e, "weakness", s * 20, 1),
   wither: (e, s) => give(e, "wither", s * 20, 0) && give(e, "darkness", s * 20 + 40, 0),

@@ -1,5 +1,6 @@
 // Schaden, Stöße, Wirkungen.
 import { EntityDamageCause, system, world } from "@minecraft/server";
+import { ARMORED, through, warded, wornBy } from "./armor.js";
 import { epitaph } from "./epitaph.js";
 import { dist, norm, sub } from "./vec.js";
 
@@ -29,22 +30,46 @@ export const isQuiet = () => hushed > 0;
 
 // ------------------------------------------------------------------------------------------------ Das Trefferfenster
 /**
- * Nach jedem Treffer nimmt das Spiel zehn Ticks lang keinen weiteren an – ganz gleich, von wem er kommt. Gemessen: Vier Spieler, die zusammen auf dasselbe
- * Wesen einschlugen, richteten genau so viel aus wie einer. In der Java-Mod zählen die Hiebe verschiedener Spieler darum immer (group/Combos). So auch hier:
- * Jeder Spieler hat gegen jedes Wesen sein eigenes Fenster; schlägt er zu, während nur das eines anderen offen ist (eines Freundes, eines Soldaten, der
- * Flammen, in denen es brennt), geht sein Treffer hindurch. Die Hiebe, die das Spiel deshalb verschluckt, holt core/window.js nach.
+ * Nach einem Treffer zählt zehn Ticks lang vom nächsten nur, um wie viel er härter ist – ganz gleich, von wem er kommt (in Java `damageCooldownTime` und `lastHurt`).
+ * Bedrock hält es ebenso, verliert diesen Überschuss aber, sobald eine Regel den Schaden ändert, und kennt Javas beide Ausnahmen nicht:
+ * - Die Hiebe von Freunden zählen immer (group/Combos). Gemessen: Vier Spieler, die zusammen auf dasselbe Wesen einschlugen, richteten sonst genau so viel aus wie einer.
+ * - An den Drachen zählt jeder Treffer, auch die eines ganzen Heeres auf einmal (`everyHit`).
+ * Darum rechnen wir selbst: was Scripts austeilen, in `hurt`; die Hiebe und Pfeile der Spieler, die das Spiel verschluckt, holt core/window.js nach, die der Soldaten
+ * war/blows.js. Nur was ein Spieler binnen zehn Ticks ein zweites Mal selbst schlägt, bleibt beim Spiel: In Java hält ihn seine Waffe zurück, die erst ausholen muss.
  */
 export const WINDOW = 10;
-/** Wesen -> { by: Kennung dessen, der es zuletzt traf (oder nichts), at: Tick, own: Map(Spieler -> Tick seines letzten Treffers), meant: wofür ein Treffer
- *  stand, der hindurchging, raw: was das Spiel für einen Hieb rechnete, lets: wie viel davon durch seine Rüstung kommt } */
+/**
+ * Wesen -> { at: Tick, in dem das Fenster aufging, by: Kennung dessen, der es öffnete (oder nichts), last: der härteste Treffer darin, ehe die Rüstung etwas abhielt,
+ * others: der härteste, den kein Spieler tat, own: Map(Spieler -> { at, force: sein eigenes Fenster, hit: Tick, in dem er zuletzt selbst schlug }), seal: Tick des
+ * letzten Treffers (so lange nimmt das Spiel vielleicht keinen an), meant: wofür ein Treffer stand, der hindurchging, raw: was das Spiel für einen Hieb rechnete,
+ * lets: wie viel davon durch seine Rüstung kommt }
+ */
 const windows = new Map();
 const isPlayer = entity => entity?.typeId === "minecraft:player";
-/** Ein Treffer hat gezählt (core/damage.js sagt es, ehe er abgezogen wird): Das Spiel nimmt jetzt zehn Ticks lang keinen anderen an. `raw`: sein Hieb, wie ihn das Spiel rechnete. */
-export function landed(target, attacker, now = system.currentTick, raw = undefined) {
+/** Arten, an denen jeder Treffer zählt (Java: `DragonBossEntity.damageBoss`; boss/core/define.js meldet sie an). */
+const windowless = new Set();
+export const everyHit = id => void windowless.add(id);
+/**
+ * Ein Treffer hat gezählt (core/damage.js sagt es, ehe er abgezogen wird). `raw`: sein Hieb, wie ihn das Spiel rechnete; `force`: wie hart er war, ehe die Rüstung etwas
+ * abhielt; `rest`: Er zählte nur mit seinem Überschuss, das Fenster läuft weiter.
+ */
+export function landed(target, attacker, now = system.currentTick, { raw, force = 0, rest = false } = {}) {
   let found = windows.get(target.id);
   if (!found) windows.set(target.id, (found = { own: new Map() }));
-  Object.assign(found, { by: attacker?.id, at: now, meant: standing?.cause, raw });
-  if (isPlayer(attacker)) found.own.set(attacker.id, now);
+  if (!rest) Object.assign(found, { at: now, by: attacker?.id, raw, last: 0, others: 0 });
+  Object.assign(found, { seal: now, meant: standing?.cause, last: Math.max(found.last, force) });
+  if (!isPlayer(attacker)) return void (found.others = Math.max(found.others, force));
+  const own = found.own.get(attacker.id);
+  found.own.set(attacker.id, { at: found.at, force: rest && own?.at === found.at ? Math.max(own.force, force) : force, hit: scripted ? own?.hit : now });
+}
+/** So viel verschluckt das Fenster von einem Treffer. Was ein Freund austeilte, zählt dabei nicht. */
+function swallowed(target, attacker, now = system.currentTick) {
+  const found = windows.get(target.id);
+  if (!found || windowless.has(target.typeId)) return 0;
+  const open = now - found.at < WINDOW;
+  if (!isPlayer(attacker)) return open ? found.last : 0;
+  const own = found.own.get(attacker.id);
+  return Math.max(open ? found.others : 0, own && now - own.at < WINDOW ? own.force : 0);
 }
 /**
  * Was ein Wesen trägt, verrät das Spiel den Scripts nicht. Wie viel von einem Hieb hindurchkommt, lernen wir darum aus dem, den es gerade selbst rechnete:
@@ -58,58 +83,74 @@ export function learn(target, player, full, now = system.currentTick) {
 export const meant = (target, cause) => (cause === EntityDamageCause.override && windows.get(target.id)?.meant) || cause;
 /** Läuft gerade das Fenster eines Treffers? */
 export const guarded = (target, now = system.currentTick) => now - (windows.get(target.id)?.at ?? -WINDOW) < WINDOW;
-/** Verschluckt das Spiel gerade die Treffer dieses Spielers, nur weil ein anderer schneller war? */
-export function shut(target, player, now = system.currentTick) {
+/** Nähme das Spiel diesen Treffer gerade nicht oder nicht richtig an? Dann rechnen wir ihn selbst (`pierce`). `ours`: Ein Script teilt ihn aus, es ist kein eigener Hieb eines Spielers. */
+export function shut(target, attacker, now = system.currentTick, ours = false) {
   const found = windows.get(target.id);
-  return !!found && now - found.at < WINDOW && found.by !== player.id && now - (found.own.get(player.id) ?? -WINDOW) >= WINDOW && !isPlayer(target);
+  if (!found || now - found.seal >= WINDOW || isPlayer(target)) return false;
+  return ours || (isPlayer(attacker) && now - (found.own.get(attacker.id)?.hit ?? -WINDOW) >= WINDOW);
 }
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => windows.delete(removedEntityId));
 
 /** Wofür der Treffer steht, der gerade durch das Fenster eines anderen geht: { cause, projectile } – oder nichts. */
 let standing;
 export const standsFor = () => standing;
-/** Dagegen hilft Rüstung; für die anderen Ursachen (Zauber, Feuer …) nicht. */
-const PLATED = new Set(["entityAttack", "projectile", "entityExplosion", "blockExplosion", "thorns", "ramAttack", "maceSmash"]);
+/** Was von einem Treffer übrig bleibt, den das Spiel selbst nicht mindert. Nur Spieler verraten, was sie tragen; bei allen anderen gilt, was ihr letzter Hieb lehrte (`learn`). */
+const kept = (target, amount, cause) => (isPlayer(target) ? (ARMORED.has(cause) ? through(amount, ...wornBy(target)) : 1) * warded(target, cause)
+  : (ARMORED.has(cause) ? windows.get(target.id)?.lets : undefined) ?? warded(target, cause));
 /** Wie viel ein Treffer nach allen Zuschlägen und Abzügen ausrichtet (`onDamage`); core/damage.js trägt sich hier ein. */
-let reckon = ({ amount }) => amount;
+let reckon = hit => hit;
 export const reckoning = fn => void (reckon = fn);
 /** Spieler und Ziel -> ein Treffer, von dem das Spiel nur den Rest gelten ließe (`owe`). */
 const owed = new Map();
 const pair = (target, player) => `${target.id}|${player.id}`;
 /**
- * Im Fenster eines anderen ließe das Spiel nur gelten, um wie viel dieser Treffer härter ist als der letzte. Den Hieb und den Pfeil schlägt core/window.js noch
- * im selben Tick ganz nach; was ein Script an `hurt` vorbei selbst austeilte, kommt gleich danach wenigstens mit diesem Rest.
+ * Im Fenster eines anderen ließe das Spiel nur gelten, um wie viel dieser Treffer härter ist als der letzte. Den Hieb und den Pfeil rechnet core/window.js gleich
+ * richtig nach; was ein Script an `hurt` vorbei selbst austeilte, kommt danach wenigstens mit diesem Rest. (Zwei Ticks: Dass jemand zuschlug, meldet das Spiel erst nach
+ * dem nächsten `system.run` – gemessen, sonst zählte vom Hieb eines Freundes nur der Rest.)
  */
 export function owe(target, player, rest, cause, projectile) {
   const key = pair(target, player);
   owed.set(key, rest);
-  system.run(() => {
-    if (owed.delete(key) && alive(target) && player.isValid) pierce(target, rest, player, cause, projectile, false);
-  });
+  system.runTimeout(() => {
+    if (owed.delete(key) && alive(target) && player.isValid) pierce(target, rest, player, cause, projectile, { left: true });
+  }, 2);
 }
+/** Wartet ein Treffer dieses Spielers darauf, dass core/window.js ihn nachrechnet? */
+export const owes = (target, player) => owed.has(pair(target, player));
 /**
- * Ein Treffer, der auch durch ein offenes Fenster geht. Das kann nur die Ursache „override“ – und nur, wenn an ihrem Schaden niemand mehr etwas ändert (beides
- * gemessen). Darum wird er vorher ganz durchgerechnet; wer in core/damage.js zuhört, erfährt nur, wofür er steht (`cause`). Rüstung und Widerstandskraft, die das
- * Spiel dabei übergeht, rechnen wir selbst.
+ * Ein Treffer, der auch durch ein offenes Fenster geht – ganz oder mit dem, was er über den letzten hinaus wert ist (`swallowed`). Das kann nur die Ursache „override“, und
+ * nur, wenn an ihrem Schaden niemand mehr etwas ändert (beides gemessen). Darum wird er vorher ganz durchgerechnet; wer in core/damage.js zuhört, erfährt nur, wofür er
+ * steht (`cause`). Rüstung und Widerstandskraft, die das Spiel dabei übergeht, rechnen wir selbst. `whole`: Er zählt auf jeden Fall ganz; `left`: `amount` ist schon der Rest,
+ * den das Spiel gelten ließe.
  */
-export function pierce(target, amount, source, cause = EntityDamageCause.entityAttack, projectile, worn = true) {
-  if (owed.size) owed.delete(pair(target, source));
-  const firm = target.getEffect("resistance"), known = PLATED.has(cause) ? windows.get(target.id)?.lets : undefined;
-  const lets = worn ? known ?? (firm ? Math.max(0, 0.8 - 0.2 * firm.amplifier) : 1) : 1;            // (`worn` falsch: `amount` ist schon damit gerechnet)
-  const due = reckon({ target, attacker: source, projectile, cause, amount: amount * lets });
-  if (!(due > 0)) return false;
+export function pierce(target, amount, source, cause = EntityDamageCause.entityAttack, projectile, { whole = false, left = false } = {}) {
+  if (source && owed.size) owed.delete(pair(target, source));
+  const hit = reckon({ target, attacker: source, projectile, cause, amount: left ? amount : amount * kept(target, amount, cause), over: whole || left ? 0 : swallowed(target, source) });
+  if (!(hit?.amount > 0)) return false;
   const before = standing;
-  standing = { cause, projectile };
+  standing = { cause, projectile, force: hit.force, rest: left || hit.over > 0 };
   try {
-    return target.applyDamage(due, { cause: EntityDamageCause.override, damagingEntity: source });
+    return target.applyDamage(hit.amount, source?.isValid ? { cause: EntityDamageCause.override, damagingEntity: source } : { cause: EntityDamageCause.override });
   } finally {
     standing = before;
   }
 }
-/** Ein Hieb oder Schuss dieses Spielers: gewöhnlich – oder, ist gerade das Fenster eines anderen offen, hindurch. */
-export function blow(target, amount, player, cause = EntityDamageCause.entityAttack, projectile) {
-  if (isPlayer(player) && shut(target, player)) return pierce(target, amount, player, cause, projectile);
-  return target.applyDamage(amount, projectile?.isValid ? { damagingEntity: player, damagingProjectile: projectile } : { cause: cause === "projectile" ? EntityDamageCause.entityAttack : cause, damagingEntity: player });
+/** Ein Treffer für sich, gleich nach einem anderen und an dessen Fenster vorbei (Java: `damageCooldownTime = 0`). Wie bei `hurt` ist `amount` schon alles, was der Angreifer kann. */
+export function besides(target, amount, source, cause) {
+  if (!alive(target)) return false;
+  scripted++;
+  try {
+    return pierce(target, amount, source, cause, undefined, { whole: true });
+  } finally {
+    scripted--;
+  }
+}
+/** Das prüft das Spiel selbst (feuerfest, kältefest, `damage_sensor`): Solche Treffer bleiben ihm ganz. */
+const SENSED = new Set(["fire", "fireTick", "lava", "magma", "campfire", "soulCampfire", "freezing", "fall", "suffocation", "drowning", "flyIntoWall", "starve", "void", "override", "selfDestruct"]);
+/** Ein Hieb oder Schuss: gewöhnlich – oder, ist gerade ein Fenster offen, hindurch. */
+export function blow(target, amount, by, cause = EntityDamageCause.entityAttack, projectile) {
+  if (!SENSED.has(cause) && shut(target, by, undefined, !isPlayer(by))) return pierce(target, amount, by, cause, projectile);
+  return target.applyDamage(amount, projectile?.isValid ? { damagingEntity: by, damagingProjectile: projectile } : { cause: cause === "projectile" ? EntityDamageCause.entityAttack : cause, damagingEntity: by });
 }
 
 /**
@@ -136,9 +177,10 @@ export function hurt(target, amount, source, cause = EntityDamageCause.entityAtt
   scripted++;
   if (quiet) hushed++;
   try {
-    // (durch das Fenster eines anderen oder gewöhnlich: Was alle lesen, hängt nur daran, ob er danach noch lebt)
-    const strike = () => (isPlayer(source) && source.isValid && shut(target, source) ? pierce(target, amount, source, cause)
-      : target.applyDamage(amount, source?.isValid ? { cause, damagingEntity: source } : { cause }));
+    // (durch ein offenes Fenster oder gewöhnlich: Was alle lesen, hängt nur daran, ob er danach noch lebt)
+    const by = source?.isValid ? source : undefined;
+    const strike = () => (!SENSED.has(cause) && shut(target, by, undefined, true) ? pierce(target, amount, by, cause)
+      : target.applyDamage(amount, by ? { cause, damagingEntity: by } : { cause }));
     if (!death) return strike();
     const done = dooms(death, strike);
     epitaph(target, death, source);

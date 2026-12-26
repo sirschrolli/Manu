@@ -20,8 +20,8 @@ const colorOf = ({ effect }) => {
   return { color: { red, green, blue } };
 };
 
-/** Wie lange ein Trank bei diesem Wesen wirkt: Die Härte der Welt kürzt alle, getrunkene verlängert die Trankkunde. */
-const lasting = (entity, ticks) => Math.round(ticks * ask("potion_time", { player: entity }, 1));
+/** Wie lange ein Trank bei diesem Wesen wirkt: Die Härte der Welt kürzt alle, getrunkene verlängert die Trankkunde (`bonus`). */
+const lasting = (entity, ticks, bonus = 0) => Math.round(ticks * ask("potion_time", { player: entity, bonus }, 1 + bonus));
 
 /** Abstand eines Orts von einem Körper (nicht von seinen Füßen), wie Java ihn misst. */
 function gap(entity, at) {
@@ -76,7 +76,7 @@ every(5, () => {
 item("kingdomsatwar:potion", {
   onConsume({ source }, { params }) {
     if (source?.typeId !== "minecraft:player") return;
-    apply(source, params.effect, lasting(source, params.ticks * (1 + stat(source, "potion_time"))), params.level);      // Trankkunde (Talent)
+    apply(source, params.effect, lasting(source, params.ticks, stat(source, "potion_time")), params.level);      // Trankkunde (Talent)
     emit("potion_drunk", { player: source, effect: params.effect });
   },
 });

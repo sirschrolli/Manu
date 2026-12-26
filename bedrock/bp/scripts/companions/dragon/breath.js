@@ -131,7 +131,7 @@ function strike(state, mouth, aim, range, left) {
     if (element === "lightning" && !struck && left % 12 === 0) {
       struck = true;
       bolt(dimension, target);
-      target.applyDamage(damage * 2.5, { cause: "lightning", damagingEntity: dragon });
+      hurt(target, damage * 2.5, dragon, "lightning");
     }
   }
 }

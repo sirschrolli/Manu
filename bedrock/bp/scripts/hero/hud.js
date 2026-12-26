@@ -23,7 +23,7 @@ import { everyone } from "../core/everyone.js";
 import { manaSeen } from "../core/mana.js";
 import { digits, gone, mark } from "../core/screen.js";
 import { mountBelow } from "../core/riding.js";
-import { onStats, stat } from "../core/stats.js";
+import { onStats, share, stat } from "../core/stats.js";
 import { actionbar, join, t } from "../core/text.js";
 import { every, guard } from "../core/time.js";
 import { SIGNS } from "../data/effect_signs.js";
@@ -85,7 +85,7 @@ const MANA_NODES = ["mana_strike", "mana_shield", "rune_guard", "arcane_blade", 
 /** Leben und Rüstung, wie sie wirklich sind (das Spiel zeigt nur ganze Herzenpaare und die getragene Rüstung). */
 export function body(player) {
   const health = player.getComponent("minecraft:health");
-  const max = Math.max(2, (20 + stat(player, "health")) * (1 + stat(player, "health_share")));
+  const max = Math.max(2, (20 + stat(player, "health")) * share(player, "health_share"));
   const { armor, toughness } = armorOf(player);
   return { now: (health.currentValue / Math.max(1, health.effectiveMax)) * max, max, armor, toughness };
 }

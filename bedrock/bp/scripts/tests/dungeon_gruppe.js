@@ -105,7 +105,7 @@ probe("Dungeon zu zweit", async ({ ok, equal, player, wait, dimension: over, at:
     ok(await until(() => b.getEffect("poison"), 60), "Geteiltes Leid");
     await curse("UNEQUAL_POWERS"), await calm(2);
     await wait(12);
-    equal([a, b].map(p => Math.sign(Math.round(100 * (stat(p, "melee"))))).sort(), [-1, 1], `Ungleiche Kräfte: ${stat(a, "melee")} ${stat(b, "melee")}`);
+    equal([a, b].map(p => stat(p, "blow_share")).sort((x, y) => x - y), [-0.3, 0.3], "Ungleiche Kräfte");
     await curse("CHAINED"), await calm(0);
     b.teleport({ ...here, x: here.x + 5, z: here.z });
     a.teleport({ ...here, x: here.x - 4, z: here.z });

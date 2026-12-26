@@ -215,21 +215,26 @@ function finish(player, chain) {
 }
 
 // ------------------------------------------------------------------------------------------------------------------ Draußen
+/** Einer aus der Bande: Er bleibt am Lager und verschwindet nicht, wenn man sich entfernt (tools/kaw/bounty.py, wie `joinGang` in Java). */
+function member(dimension, kind, at) {
+  const entity = dimension.spawnEntity(`kingdomsatwar:${kind}`, at, { initialRotation: Math.random() * 360 });
+  entity.addTag("kaw_quest_gang");
+  entity.triggerEvent("kaw:gang");
+  return entity;
+}
 /** Der Hauptmann der Bande an ihrem Feuer. */
 function chief(dimension, center, gang) {
-  const captain = dimension.spawnEntity("kingdomsatwar:bandit_captain", { x: center.x + CHIEF[0], y: center.y, z: center.z + CHIEF[1] });
+  const captain = member(dimension, "bandit_captain", { x: center.x + CHIEF[0], y: center.y, z: center.z + CHIEF[1] });
   captain.nameTag = nameTagOf(gang ?? { first: FIRST[0], epithet: 0 });
-  captain.addTag("kaw_quest_gang");
   return captain;
 }
-/** Das Lager: dasselbe Versteck wie das jeder gesuchten Bande (war/bounty/hideout.js) – Feuer, zwei Zelte, die Kiste mit ihrer Beute –, darin der Hauptmann und `men` seiner
- *  Leute. Gibt { center, captain } zurück; nichts, wenn dort kein Platz ist. */
-const CREW = ["bandit_archer", "bandit", "bandit", "bandit_archer"];
-export function buildCamp(dimension, x, z, gang, men = CREW.length) {
+/** Das Lager: dasselbe Versteck wie das jeder gesuchten Bande (war/bounty/hideout.js) – Feuer, zwei Zelte, die Kiste mit ihrer Beute –, darin der Hauptmann und wie bei jeder
+ *  Bande zwei bis vier seiner Leute, jeder zweite ein Schütze. Gibt { center, captain } zurück; nichts, wenn dort kein Platz ist. */
+export function buildCamp(dimension, x, z, gang) {
   const center = build(dimension, { x, z }, randInt(0, 1e6));
   if (!center) return undefined;
   const captain = chief(dimension, center, gang);
-  CREW.slice(0, men).forEach((kind, i) => dimension.spawnEntity(`kingdomsatwar:${kind}`, { x: center.x + SPOTS[i][0] + 0.5, y: center.y, z: center.z + SPOTS[i][1] + 0.5 }).addTag("kaw_quest_gang"));
+  SPOTS.slice(0, randInt(2, 4)).forEach(([dx, dz], i) => member(dimension, i % 2 ? "bandit_archer" : "bandit", { x: center.x + dx + 0.5, y: center.y, z: center.z + dz + 0.5 }));
   return { center, captain };
 }
 function lead(player, captain) {
@@ -243,20 +248,12 @@ const waited = player => {
   patience.set(player.id, n);
   return n;
 };
-/**
- * Wie viele Leute der Hauptmann um sich hat. Diese Reihe steht jedem vom ersten Tag an offen, und alle vier auf einmal sind für einen allein zu viel: Ein simulierter
- * Spieler mit Eisenrüstung und Schild, der nur draufschlägt, fällt gegen sie in wenigen Sekunden; gegen den Hauptmann und seinen Schützen hält er elf bis achtzehn
- * durch (und hat ihn dann fast), gegen den Hauptmann allein gewinnt er drei von vier Kämpfen. Wer einzeln und unerfahren kommt, trifft darum nur auf den Schützen;
- * mit der Heldenstufe und mit jedem Gefährten neben ihm werden es mehr.
- */
-const SEASONED = 8;
-export const crew = player => Math.min(CREW.length, Math.floor(heroLevel(player) / SEASONED) + hunters(player, player).length);
 /** Baut den Ort des Kapitels am Ziel. Geht das nicht, lädt das Land noch – oder dort ist nur Wasser: Dann liegt er eben auf dem Trockenen zwischen dort und dem Spieler. */
 function raise(player, step, { x, z }) {
   const { dimension, location: here } = player, n = waited(player);
   for (const share of n % 5 ? [0] : [0, 0.3, 0.6, 0.9]) {
     const to = [x + (here.x - x) * share, z + (here.z - z) * share];
-    const made = step.kind === "site" ? buildWagon(dimension, ...to) : buildCamp(dimension, ...to, log(player).gang, crew(player));
+    const made = step.kind === "site" ? buildWagon(dimension, ...to) : buildCamp(dimension, ...to, log(player).gang);
     if (made) return made;
   }
   return undefined;

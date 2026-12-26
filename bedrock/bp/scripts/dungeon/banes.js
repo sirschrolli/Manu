@@ -53,9 +53,14 @@ const run = (visit, key, name, ...args) => {
     report(`Fluch ${key.id()} (${name})`, error);
   }
 };
+/** Diese Werte werden malgenommen statt zusammengezählt (`share`, core/stats.js) – auch, wenn mehrere Flüche desselben Dungeons sie ändern. */
+const WHOLE = new Set(["blow_share", "pace_share", "health_share"]);
 function values({ banes, weak }) {
   const sum = {};
-  for (const key of banes) for (const [name, value] of Object.entries(known.get(key)?.stats ?? {})) sum[name] = (sum[name] ?? 0) + value * (weak && key.curse() ? 0.5 : 1);
+  for (const key of banes) for (const [name, value] of Object.entries(known.get(key)?.stats ?? {})) {
+    const part = value * (weak && key.curse() ? 0.5 : 1), so = sum[name] ?? 0;
+    sum[name] = WHOLE.has(name) ? (1 + so) * (1 + part) - 1 : so + part;
+  }
   return sum;
 }
 function begin(player, dungeon) {

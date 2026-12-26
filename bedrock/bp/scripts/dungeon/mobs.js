@@ -1,7 +1,6 @@
 // Die Gegner erwachen erst, wenn jemand in die Nähe kommt (bis zu zwei Felder), und legen sich wieder schlafen, wenn alle weit fort sind – so stehen
 // auch in einem riesigen Dungeon nie mehr Wesen herum als nötig. Was Flüche, Manuels Stufe und die Ebene an ihnen ändern, tragen sie bei sich.
 import { world } from "@minecraft/server";
-import { harder } from "../core/armor.js";
 import { onDamage } from "../core/damage.js";
 import { every, later, report } from "../core/time.js";
 import { moreArmor } from "../mobs/armor.js";
@@ -53,7 +52,7 @@ world.afterEvents.entityRemove.subscribe(event => notes.delete(event.removedEnti
 
 onDamage("Dungeongegner", 35, hit => {
   const theirs = hit.attacker && noteOf(hit.attacker);
-  if (theirs) harder(hit, theirs.damage ?? 1);
+  if (theirs) hit.amount *= theirs.damage ?? 1;
 });
 // Champions und Gepanzerte Feinde: Ihre Punkte zählen mit der angewachsenen Rüstung zusammen
 moreArmor(entity => noteOf(entity)?.armor);

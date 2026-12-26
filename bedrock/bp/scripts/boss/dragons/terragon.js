@@ -41,6 +41,7 @@ const quake = attack({
   name: "quake", clip: "stomp", ticks: 60, cooldown: 190, weight: (boss, target, d) => (boss.around(boss.pos, 14, 5).length >= 2 ? 7 : d < 12 ? 4 : 0),
   tick(boss, target, t, run) {
     const { dimension } = boss;
+    if (t === 7) fx.circle(dimension, boss.ground(boss.pos), 14, 13, { color: boss.color });
     if (t === 20) {
       run.c = { ...boss.pos };
       boss.sound("GENERIC_EXPLODE", 5, 0.4);

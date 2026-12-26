@@ -1,11 +1,11 @@
 // Was Schmiedegüte, Runen, eigene Verzauberungen und Flüche an einem Stück bewirken. Waffen rechnen beim Treffer, Rüstungen und alles, was der
 // Spieler an sich trägt, laufen über die Werte (core/stats.js): Nachgesehen wird, sobald das Spiel eine Änderung im Inventar oder in der Hand meldet.
-import { system, world } from "@minecraft/server";
+import { world } from "@minecraft/server";
 import { WEAPONS } from "../data/magic.js";
 import { GRADES } from "../data/recipes_forge.js";
-import { reinforced } from "../core/armor.js";
+import { reinforce } from "../core/armor.js";
 import { answer, ask, emit } from "../core/bus.js";
-import { alive, heal, hurt } from "../core/combat.js";
+import { alive, besides, heal, hurt } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { flight } from "../core/window.js";
 import { apply } from "../core/effects.js";
@@ -69,18 +69,12 @@ onDamage("Waffen des Handwerks", 15, hit => {
     const book = kindOf(hit.weapon) === "bow" ? vanillaAll(hit.weapon) : {};
     if (book.power && hit.projectile.typeId === "minecraft:arrow") {      // je Stufe 0,15 Grundschaden mehr, mal Tempo des Pfeils (Java EnchantPower; Pfeile der Mod kennen keine Stärke)
       const { now, full } = flight(hit.projectile.id);
-      hit.amount = reinforced(hit.target, hit.amount, 0.15 * book.power * now * (full ? 1 + Math.random() / 2 : 1), hit.cause);
+      reinforce(hit, 0.15 * book.power * now * (full ? 1 + Math.random() / 2 : 1));
     }
     return;
   }
   if (!hit.melee || hit.scripted) return;                               // eine Fähigkeit ist kein Hieb mit der Klinge
-  const power = powerFor(hit.attacker), bonus = strikeBonus(hit.weapon, hit.target, power), magic = active(hit.weapon, power);
-  hit.amount = reinforced(hit.target, hit.amount, bonus);                 // auch der Zuschlag geht durch die Rüstung
-  if (magic.thunderstrike && Math.random() < 0.08 + 0.07 * magic.thunderstrike) {
-    hit.amount += 1 + 1.5 * magic.thunderstrike;
-    const { target } = hit;
-    system.run(() => spark(target));
-  }
+  reinforce(hit, strikeBonus(hit.weapon, hit.target, powerFor(hit.attacker)));
 });
 
 /**
@@ -95,9 +89,14 @@ onDamage("Rüstungsbrecher", 18, hit => {
   if (breach) hit.breach = breach;
 });
 
-/** Ein Funkenschlag im Getroffenen (Donnerschlag). */
-export function spark(target) {
-  if (!target.isValid) return;
+/** Donnerschlag: Mit etwas Glück fährt gleich nach dem Hieb ein Blitz in den Getroffenen. Er zählt für sich; was den Hieb härter machte, gilt für ihn nicht. */
+export function thunder(target, by, level) {
+  if (!alive(target) || Math.random() >= 0.08 + 0.07 * level) return;
+  spark(target);
+  besides(target, 1 + 1.5 * level, by, "lightning");
+}
+/** Der Funkenschlag, den man dabei sieht. */
+function spark(target) {
   const at = target.location;
   const { dimension } = target, { extent } = target.getAABB(), wide = extent.x * 2, high = extent.y * 2, heart = { x: at.x, y: at.y + high * 0.55, z: at.z };
   sound(dimension, "ambient.weather.lightning.impact", heart, { volume: 0.5, pitch: rand(1.45, 1.75) });
@@ -130,6 +129,7 @@ afterDamage("Waffen des Handwerks", hit => {
     }
     if (magic.venom) apply(target, "poison", Math.round(rand(20 + 20 * magic.venom, 30 + 30 * magic.venom)), 0);
     if (magic.mirror_strike && Math.random() < 0.1 * magic.mirror_strike) mirror(attacker, target, hit.amount / 2);
+    if (magic.thunderstrike) thunder(target, attacker, magic.thunderstrike);
   }
   if (magic.lifesteal) {
     const health = attacker.getComponent("minecraft:health");

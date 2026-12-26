@@ -47,13 +47,13 @@ export function armorOf(player) {
   return { worn, hard, armor: clamp((worn + stat(player, "armor")) * (1 + stat(player, "armor_share")), 0, 60), toughness: clamp(hard + stat(player, "toughness"), 0, 20) };
 }
 
-// Was ein Treffer kostet, rechnet Java so: erst alle Regeln der Mod (LivingIncomingDamageEvent), dann die Rüstung, dann Schutzzauber und Widerstandskraft. Das Spiel hat die getragene
-// Rüstung schon gerechnet, ehe wir gefragt werden. Darum nehmen wir sie hier ab, und die Regeln des Getroffenen (101 bis 159: Flüche, Ringe, Talente, Schilde) sehen den Hieb, wie er kam;
-// danach legen wir sie wieder an, mit allem, was von uns dazukommt.
-onDamage("Rüstung ab", 100, hit => {
-  if (!isPlayer(hit.target) || hit.amount <= 0 || !ARMORED.has(hit.cause)) return;
+// Was ein Treffer kostet, rechnet Java so: erst alle Regeln der Mod (LivingIncomingDamageEvent), dann die Rüstung, dann Schutzzauber und Widerstandskraft. Das Spiel hat das alles schon
+// gerechnet, ehe wir gefragt werden. Darum nehmen wir es als Allererstes wieder zurück: Die Regeln des Angreifers wie des Getroffenen (bis 159) sehen den Hieb, wie er kam. Danach legen
+// wir die Rüstung wieder an, mit allem, was von uns dazukommt. (Nicht vor der Null: Was die Fledermaus an ihren Vampir weiterreicht, zählt erst ab dort – `hit.handed`.)
+onDamage("Rüstung ab", 0, hit => {
+  if (!isPlayer(hit.target) || !ARMORED.has(hit.cause)) return;
   const own = armorOf(hit.target), kept = warded(hit.target, hit.cause);
-  if (own.worn <= 0 && own.armor <= 0 || kept <= 0) return;
+  if (own.worn <= 0 && own.armor <= 0 && kept >= 1 || kept <= 0) return;
   const full = unarmored(hit.amount / kept, own.worn, own.hard);
   hit.plate = { ...own, kept, was: hit.amount, full };
   hit.amount = full;

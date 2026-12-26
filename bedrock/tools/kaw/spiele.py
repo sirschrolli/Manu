@@ -518,7 +518,7 @@ class Kitchen:
     # ---------------------------------------------------------------- Hitze halten
     def heat(self) -> tuple:
         """a#_A#_ b#_B#_ die Hitze steigt oder sinkt von hier nach dort (0 bis 104 Bildpunkte) · c#_C#_ d#_D#_ die Mitte des grünen Felds ebenso · w##_ seine halbe Höhe · e0_…e4_ wie groß die
-        Flammen sind · h1_ es wird angefacht · u0_ zu kalt, u1_ richtig, u2_ zu heiß · y#_Y#_ das Gericht · t00_…t16_ die Zeit · n0_…n7_ Takt der Schleifen (looped)"""
+        Flammen sind · h1_ es wird angefacht · u0_ zu kalt, u1_ richtig, u2_ zu heiß · y#_Y#_ das Gericht · t00_…t20_ die Zeit · n0_…n7_ Takt der Schleifen (looped)"""
         ctx, cut, mx, my, tx, ty, span = self.ctx, self.oven.cut, 118, 98, 214, 9, 104
         cut("ofen", 0, 0, 284, 150)
         cut("ofenglut", 368, 48, 96, 40)
@@ -561,7 +561,7 @@ class Kitchen:
                  {"roehre": panel(tx + 9, ty, 4, 118, 5, [{"steigt": slide(0, 112, 1, "ab", span, [{"saeule": picture("saeule", 0, 0, 4, 128, 1)}], sign=-1)}], clips_children=True)},
                  {"thermometer": picture("thermometer", tx, ty, 22, 132, 8)},
                  *({f"lage_{i}": only(f"u{i}_", words(f"kitchen.{MOD}.heat.{key}", mx, 13, 9, color, 1.2, 150))} for i, (key, color) in enumerate((("cold", (0.55, 0.78, 1)), ("right", (0.55, 0.91, 0.55)), ("hot", (1, 0.55, 0.42))))),
-                 *self.clock(6, 150, 16, mx)]
+                 *self.clock(6, 150, 20, mx)]
         return self.scene("H", 1, "heat", parts, "halten", **loop, **PIECE, **{"$flamme|default": [28, 27], "$glut|default": 0.5}), burning
 
     # ---------------------------------------------------------------- Wenden

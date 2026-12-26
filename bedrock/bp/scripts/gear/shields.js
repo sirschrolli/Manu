@@ -107,7 +107,7 @@ function block(player, shield, { attacker, shot, look, amount, weapon, melee }) 
   if (amount >= 3) wear(player, 1 + Math.floor(amount * shield.wear), shield.slot);
   emit("blocked", { player, attacker, amount, shield: shield.name });
   if (shot) {
-    sendBack(player, shot, look, 1);
+    sendBack(player, shot, look, 1.1);
     wear(player, 1, shield.slot);
     fx(dimension, "END_ROD", front, 10, 0.15, 0.08);
     fx(dimension, "REVERSE_PORTAL", front, 12, 0.2, 0.05);

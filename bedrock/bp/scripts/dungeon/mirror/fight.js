@@ -1,7 +1,7 @@
 // Wie Spiegelbilder kämpfen: Jedes schlägt, schießt oder wirft mit dem, was es führt – und verwunden kann es nur, wer mit demselben Gegenstand zuschlägt
 // (mit leeren Händen nur leere Hände). Ein Schatten („Doppelgänger“, „Gefallene Schatten“) ist verwundbar wie jeder andere.
 import { system, world } from "@minecraft/server";
-import { borne } from "../../core/armor.js";
+import { gauge } from "../../core/armor.js";
 import { onDamage } from "../../core/damage.js";
 import { particle, sound } from "../../core/fx.js";
 import { t, actionbar } from "../../core/text.js";
@@ -59,10 +59,10 @@ onDamage("Spiegelbild", 201, hit => {
 const nameOf = id => (id.startsWith("minecraft:") ? { translate: `item.${id.slice(10)}.name` } : { translate: `item.${id}` });
 // Es trifft so hart wie der Gegenstand, den es führt – und wie jeder Feind je nach Schwierigkeit und durch die Rüstung hindurch
 onDamage("Hieb eines Spiegelbilds", 12, hit => {
-  const { attacker, target, cause } = hit;
+  const { attacker, target } = hit;
   if (!isImage(attacker) || attacker.getDynamicProperty("kaw:owner")) return;
   const raw = attacker.getDynamicProperty("kaw:schaden");
-  if (raw) hit.amount = borne(target, target.typeId === "minecraft:player" ? difficulty(raw) : raw, cause);
+  if (raw) gauge(hit, target.typeId === "minecraft:player" ? difficulty(raw) : raw);
 });
 world.afterEvents.entityDie.subscribe(guard("Spiegelbild zerspringt", ({ deadEntity: foe }) => {
   if (foe.typeId !== IMAGE || !foe.isValid) return;

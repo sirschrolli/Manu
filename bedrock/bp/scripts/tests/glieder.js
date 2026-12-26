@@ -80,4 +80,4 @@ probe("glieder", async ({ ok, equal, player, dimension, wait }) => {
   }
   body.heal();
   place.clean();
-}, { seconds: 120 });
+}, { seconds: 240 });                                                          // (bis der große Platz geladen ist, vergehen im Gesamtlauf bis zu zwei Minuten)
