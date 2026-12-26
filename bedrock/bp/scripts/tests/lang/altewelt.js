@@ -1,22 +1,26 @@
 // Eine Welt, in der erst jemand mit 1.0.3 gespielt hat (tools/bds.sh: Ordner „vorher“, tools/strecke/pionier), und nun kommt diese Fassung: Gebautes bleibt
 // stehen, längst Versprochenes entsteht noch, in Land von früher baut der Bauhof, was der Weltgenerator dort nicht setzen konnte – und neues Land hat seine
 // Bauwerke von selbst.      AKTE=1.0.3 TESTS=altewelt
+import { world } from "@minecraft/server";
 import { probe } from "../lib/probe.js";
 import { byGenerator, foretell } from "../../world/grid.js";
 import { watchBuilding, withLoaded } from "../../world/load.js";
 import { work } from "../../world/pace.js";
-import { CELL, isOldLand, isSettled, placesNear } from "../../world/places.js";
+import { CELL, isOldLand, isSettled, placeById, placesNear } from "../../world/places.js";
 import { nearest, realize } from "../../world/plan.js";
 import { hasOldLand } from "../../world/yard.js";
 
 const say = text => console.warn(`[KAW] MESS ${text}`), cell = v => Math.floor(v / CELL);
 const LANDS = [[3072, 3072], [3584, 3072], [3072, 3584], [3584, 3584]];
 const list = places => places.map(p => `${p.kind} ${p.x},${p.z}`).join("; ");
+/** Was beim Laden der Welt schon im Verzeichnis stand: [Kennung, steht es?] – später kann, während andere Proben laufen, schon Neues entstanden sein */
+let before = [];
+world.afterEvents.worldLoad.subscribe(() => (before = placesNear(world.getDimension("overworld"), { x: 0, z: 0 }, 9000, undefined, true).map(p => [p.id, p.standing])));
 
 probe("Alte Welt", async ({ ok, dimension, wait }) => {
   const steps = [];
   watchBuilding(text => steps.push(text));
-  const all = placesNear(dimension, { x: 0, z: 0 }, 9000, undefined, true), standing = all.filter(p => p.standing), planned = all.filter(p => !p.standing);
+  const [standing, planned] = [true, false].map(up => before.filter(([, stood]) => stood === up).map(([id]) => placeById(id)).filter(Boolean));
   say(`aus 1.0.3: ${standing.length} stehen (${list(standing)}); ${planned.length} vorgemerkt (${list(planned)})`);
   if (!ok(standing.length >= 3, "in der alten Welt steht schon etwas")) return;
   ok(planned.filter(p => p.kind.endsWith("_dragon_lair")).length >= 4, "die Drachennester sind noch vorgemerkt");
