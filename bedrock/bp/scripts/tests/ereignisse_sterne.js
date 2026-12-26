@@ -38,9 +38,9 @@ probe("Sternbilder", async ({ ok, equal, player, wait }) => {
     await act("use", 0);
     await wait(18);
     const [head, code] = marked(me, "kaw:blick") ?? [];
-    ok(/^k10x0[1-9]/.test(head) && code?.startsWith("§"), `${id}: Tafel im Fernrohr, der Faden füllt sich (${head})`);
+    ok(/^k[12]0x0[1-9]/.test(head) && code?.startsWith("§"), `${id}: Tafel im Fernrohr, der Faden füllt sich (${head})`);
     await wait(37);
-    equal(marked(me, "kaw:blick")?.[0], "k10x0000", `${id}: der Faden ist voll`);
+    equal(marked(me, "kaw:blick")?.[0], "k20x0000", `${id}: der Faden ist voll, nun kennt er es`);
     await act("stopUse");
     await wait(2);
     equal(marked(me, "kaw:blick"), undefined, `${id}: abgesetzt`);

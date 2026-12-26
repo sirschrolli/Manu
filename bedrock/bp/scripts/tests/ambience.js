@@ -17,8 +17,9 @@ import { PARTICLES } from "../data/particles.js";
 import { OWN, VANILLA } from "../data/sounds.js";
 import { HITS, VOICES } from "../data/voices.js";
 import { orbit } from "../hero/light.js";
-import { enter, PEOPLED, strike } from "../world/places.js";
+import { CELL, enter, PEOPLED, strike } from "../world/places.js";
 import { arrivals } from "./lib/ankunft.js";
+import { stage } from "./lib/boss.js";
 import { answers, probe } from "./lib/probe.js";
 
 /** Reicht Aufrufe an die Welt weiter und merkt sich, was ankam und was scheiterte (fx.js schluckt Fehler, damit nichts anhält). */
@@ -241,7 +242,34 @@ probe("Musik der Kämpfe", async ({ ok, equal, player, dimension, at, wait }) =>
   dimension.getEntities({ families: ["kaw_boss"] }).forEach(e => e.remove());
   for (let i = 0; i < 12 && playing(me); i++) await wait(10);
   equal(playing(me), "", "ist er fort, endet sie");
-}, { seconds: 60 });
+  // zwei wirkliche Bosse: Es bleibt beim Stück des ersten, auch wenn der zweite näher steht und während der erste seinen Tod ausspielt. Gewonnen ist erst,
+  // wenn beide liegen. (Der Drache fällt aus vollem Leben: Im Sterben beginnt die zweite Stufe nicht mehr.)
+  // (Wer dabei selbst fällt, hört keinen Sieg: Er hält alles aus.)
+  me.addEffect("resistance", 6000, { amplifier: 255, showParticles: false });
+  const heard = [];
+  const follow = async (until, ticks) => {
+    for (let i = 0; i < ticks; i++) {
+      if (playing(me) !== heard.at(-1)) heard.push(playing(me));
+      if (until()) return true;
+      await wait(1);
+    }
+    return false;
+  };
+  const first = summonBoss("kingdomsatwar:fire_dragon_boss", dimension, { ...at, x: at.x + 14 });
+  ok(await follow(() => first.fighting && playing(me), 400), `der Drache erwacht nicht (${first.state})`);
+  heard.length = 0;
+  const second = summonBoss("kingdomsatwar:gorrak", dimension, { ...at, x: at.x + 6 });
+  ok(await follow(() => second.fighting, 400), `Gorrak erwacht nicht (${second.state})`);
+  first.idle = second.idle = 1e6;
+  await follow(() => false, 45);
+  first.collapse(me);
+  ok(await follow(() => !first.valid, 600), "der Drache stirbt nicht");
+  await follow(() => false, 45);
+  second.collapse(me);
+  ok(await follow(() => !second.valid, 600), "Gorrak stirbt nicht");
+  await follow(() => false, 5);
+  equal(heard, ["music.battle_dragon_1", "music.battle_warrior_1", "music.victory"], "zwei Bosse nacheinander besiegt");
+}, { seconds: 120 });
 
 // ------------------------------------------------------------------------------------------------------------------ Umgebung
 /** Ein Spieler auf dem Papier in der wirklichen Welt: Er merkt sich, was er hört. */
@@ -438,20 +466,22 @@ probe("Gemalter Himmel", async ({ ok, equal, wait }) => {
   equal(count(heaven), calm, "danach wie zuvor");
 }, { seconds: 30 });
 
-probe("Am Drachennest", async ({ ok, equal, player, dimension, at, wait }) => {
-  const { me } = await player();
+probe("Am Drachennest", async ({ ok, equal, player, dimension, wait }) => {
+  // weit weg von den anderen Proben und als einer, den kein Boss beachtet: Das Nest im Verzeichnis weckt sonst seinen Drachen
+  const { at } = await stage(dimension, { x: 600, size: 8 }), cell = [Math.floor(at.x / CELL), Math.floor(at.z / CELL)];
+  const { me } = await player({ at, mode: "Creative" });
   await wait(45);
   const before = surroundings(me).biome;
   equal([before, me.fogSettings.getTags().includes("kaw_nest")], [dimension.getBiome(me.location).id, false], "zuerst das Biom der Welt, kein eigener Dunst");
   // ein Nest im Verzeichnis der Orte, ohne es zu bauen: Bewohner gelten als schon da
-  enter("overworld", 0, 0, { k: "fire_dragon_lair", v: 0, p: [0, at.y - 2, 0], s: PEOPLED }, "t");
+  enter("overworld", ...cell, { k: "fire_dragon_lair", v: 0, p: [Math.floor(at.x), at.y - 2, Math.floor(at.z)], s: PEOPLED }, "t");
   try {
     for (let i = 0; i < 12 && surroundings(me).haze !== "kingdomsatwar:ashlands"; i++) await wait(20);
     equal(surroundings(me).biome, "kingdomsatwar:ashlands", "im Nest klingt es nach Aschlanden");
     equal([me.fogSettings.getTags().includes("kaw_nest"), JSON.stringify(me.fogSettings.getStack()).includes("fog_ashlands")], [true, true], "und ihr Dunst liegt darüber");
     ok([...surroundings(me).beds.keys()].some(bed => ["lava", "embers", "wind_dry"].includes(bed)), `Glut und Lava: ${[...surroundings(me).beds.keys()]}`);
   } finally {
-    strike("overworld", 0, 0, "t");
+    strike("overworld", ...cell, "t");
   }
   for (let i = 0; i < 12 && surroundings(me).haze; i++) await wait(20);
   equal([surroundings(me).biome, me.fogSettings.getTags().includes("kaw_nest")], [before, false], "draußen ist beides wieder fort");

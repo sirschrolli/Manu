@@ -33,7 +33,7 @@ Trophäen der Dungeons. Alle fünf baut jetzt `tools/kaw/zierrat.py`.
 Ebenfalls nebenbei: Unter den leuchtenden Runen des Runenwächters, des Windgeists und des Nekromanten war ein Zeichen, das wie ein Kreuz aussieht (21-mal). `tools/kaw/dazu_zeichen.py` malt es
 um, bevor irgendein Schritt des Baus die Bilder liest.
 
-Offen (gemeldet): Schlafende und betende Hüter geben hier ihre Ruhelaute von sich, in Java schweigen sie (be_bosse, be_klaenge).
+Schlafende und betende Hüter gaben hier ihre Ruhelaute von sich, in Java schweigen sie: behoben (`tools/kaw/voices.py`, moods). Zyklop, Minotaurus und Trollvater schnarchen, aber nicht mehr doppelt.
 
 Nur ein echtes Gerät kann zeigen, wie das Banner weht, ob die Windsiegel richtig zu ihren Käfigen blicken, und wie Lid, Runen und Risse wirken. Geprüft sind dort die erzeugten Dateien,
 Vorschaubilder und dass der Server sie annimmt.

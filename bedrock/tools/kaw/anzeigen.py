@@ -156,12 +156,14 @@ def fallen() -> dict:
 
 def gaze() -> dict:
     """Was einer gerade ansieht (k10x0450, dahinter drei Zeilen). Erste Ziffer: ein Sternbild im Fernrohr (events/stars.js) – Name, Segen, ein Faden, der sich
-    füllt, Rat. Zweite Ziffer: der Gefährte, dem ein Gefallener zusieht (dungeon/watch.js) – Name, seine zehn Herzen, die Tasten. Die Zahl sagt, was noch fehlt."""
+    füllt, Rat; bei einer 2 kennt er es schon, dann stehen Sterne am Faden. Zweite Ziffer: der Gefährte, dem ein Gefallener zusieht (dungeon/watch.js) – Name, seine zehn Herzen, die Tasten. Die Zahl sagt, was noch fehlt."""
     kind = lambda first, **more: {"type": "panel", "visible": False, "bindings": [read("blick", some(first, first + 1), "#visible")], **more}  # noqa: E731
     text = lambda number, scale, **more: line("blick", number, scale, 2, rest(8), **more)  # noqa: E731
     left_out = lambda texture, size, layer, **more: picture(texture, size, layer, clip_direction="left", clip_pixelperfect=False,  # noqa: E731
                                                             bindings=[read("blick", f"(.001 * {cut(4, 8)})", "#clip_ratio")], **more)
-    thread = {"type": "panel", "size": ["100%", 5], "controls": [{"faden": {"type": "panel", "visible": False, "size": [92, 5], "bindings": [read("blick", f"(1000 > {cut(4, 8)})", "#visible")], "controls": [
+    known = lambda x: picture("textures/kaw/gui/szene/funke", [13, 13], 1, visible=False, color=[1, 0.86, 0.45], **at("center", x, 0), bindings=[  # noqa: E731
+        read("blick", cut(1, 2), "#n"), own("(#n = 2)", "#visible")])
+    thread = {"type": "panel", "size": ["100%", 5], "controls": [{"stern_links": known(-56)}, {"stern_rechts": known(56)}, {"faden": {"type": "panel", "visible": False, "size": [92, 5], "bindings": [read("blick", f"(1000 > {cut(4, 8)})", "#visible")], "controls": [
         {"rahmen": picture("textures/ui/Black", ["100%", "100%"], 1, alpha=0.55)}, {"fuellung": left_out("textures/kaw/gui/szene/weiss", ["100% - 2px", 3], 2, color=[0.82, 0.88, 1])}]}}]}
     stars = kind(1, size=["100%", "100%c"], **at("top_middle", 0, 22), controls=[{"zeilen": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "controls": [
         {"name": {"type": "panel", "size": ["100%", 18], "controls": [

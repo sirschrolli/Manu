@@ -67,8 +67,8 @@ probe("Gegenprobe Klänge: Jäger und Herrscher", async ({ ok, equal, player, di
   equal(await last(), "warrior 1", "Herrscher eines Reichs");
   told.length = 0;
   lord.entity.kill();
-  await wait(10);
-  equal(told.at(-1), `${me.name}: Sieg`, "der Herrscher ist gefallen");
+  await wait(45);
+  equal(told.filter(line => line.startsWith(me.name)), [`${me.name}: Sieg`], "der Herrscher ist gefallen, und nichts spielt hinterher");
   if (lord.entity.isValid && alive(lord.entity)) vanish(lord);
 });
 

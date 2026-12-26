@@ -385,10 +385,21 @@ def in_json(bp, rp, names):
     return out
 
 
+def restless(bp):
+    """Bosse, die im Schlaf rufen: Ohne Bedingung spielt das Spiel immer „ambient“ (voices.py, moods). Nur die Magier raunen schon, ehe sie erwachen."""
+    out = []
+    for f, data in all_json(bp / "entities"):
+        entity = data.get("minecraft:entity", {})
+        voice = entity.get("components", {}).get("minecraft:ambient_sound_interval")
+        if voice and "minecraft:mark_variant" in entity.get("component_groups", {}).get("kaw:leiste", {}) and not f.stem.endswith("_mage") and not voice.get("event_names"):
+            out.append(f"{f.relative_to(bp).as_posix()}: Boss ruft auch im Schlaf")
+    return out
+
+
 def faults(bp, rp):
-    """Alle Stellen, die einen Klang oder ein Teilchen nennen, das es nicht gibt."""
+    """Alle Stellen, die einen Klang oder ein Teilchen nennen, das es nicht gibt, und Bosse, die im Schlaf reden."""
     names = Names(bp, rp)
-    return in_scripts(bp, names) + in_json(bp, rp, names) if names.ready else []
+    return restless(bp) + (in_scripts(bp, names) + in_json(bp, rp, names) if names.ready else [])
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------ Weiteres

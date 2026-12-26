@@ -300,9 +300,10 @@ def evaluate(text: str, get):
 # ------------------------------------------------------------------------------------------------------------ Schrift
 #: Zeilenhöhe; so weit unter dem oberen Rand der Zeile beginnen Großbuchstaben, so hoch sind sie (am Foto gemessen: Ihre Mitte ist die der Zeile, auf 0,2 Punkte)
 LINE, TOP, CAPS = 10, 1.5, 7
-WIDTHS = {**dict.fromkeys("!',.:;i|", 2), **dict.fromkeys("`l", 3), **dict.fromkeys(' "()*I[]t{}', 4), **dict.fromkeys("<>fk", 5), **dict.fromkeys("@~", 7)}
-#: Zeichen, die die Grundschrift sicher hat. Alles andere (auch „–“, „·“, „…“, „★“) zeichnet das Spiel mit der Ersatzschrift – und zwar den ganzen Text
-SAFE = {chr(i) for i in range(32, 127)} | set("ÄÖÜäöüßéèêëàâçîïôùûÉ½–") | {"\n"}
+WIDTHS = {**dict.fromkeys("!',.:;i|", 2), **dict.fromkeys("`l", 3), **dict.fromkeys(' "()*I[]t{}', 4), **dict.fromkeys("<>fk", 5), **dict.fromkeys("@~", 7), **dict.fromkeys("—■", 9)}
+#: Zeichen, die die Grundschrift sicher hat. Alles andere (auch „·“, „★“, „✦“) zeichnet das Spiel mit der Ersatzschrift – und zwar den ganzen Text. „…“, „—“ und „■“ standen
+#: im Film vom 24.12. auf der PS5 in der Grundschrift (12 s und 62 s: Die Zeilen sind auf den Punkt so breit, wie sie es darin sein müssen)
+SAFE = {chr(i) for i in range(32, 127)} | set("ÄÖÜäöüßéèêëàâçîïôùûÉ½–…—■") | {"\n"}
 OWN = re.compile("[\ue000-\uf8ff]")
 #: Unsere eigenen Zeichen (font/glyph_E?.png): Zeichen -> (Bild, erste sichtbare Spalte, Zahl der sichtbaren Spalten). Ein Bildpunkt ist ein Punkt (NB-541, Foto)
 signs: dict = {}
@@ -1344,7 +1345,7 @@ def proof() -> int:
             bad += 1
             print(f"!! {text}: {got!r} statt {want!r}")
     trouble.clear()
-    texts = [("AAAA", 1, 24), ("iiii", 1, 8), ("WWWW", 1, 24), ("Hello", 1, 24), ("AAAA", 1.5, 36), ("§lAAAA", 1, 28), ("70", 0.6, 8)]
+    texts = [("Rückruck! Die Welt hat dich zurückgerissen.", 1, 218), ("Anni der Troll nimmt dich ins Visier — lande!", 1, 218), ("AAAA", 1, 24), ("iiii", 1, 8), ("WWWW", 1, 24), ("Hello", 1, 24), ("AAAA", 1.5, 36), ("§lAAAA", 1, 28), ("70", 0.6, 8)]
     bad += sum(width(t, s) != w for t, s, w in texts)
     bad += wrap("AAAA AAAA", 1, 30) != ["AAAA", "AAAA"] or drawn(80, 5, (0, 0, 16, 16))[2:4] != (5, 5) or calc("($x = 'xyz')", lambda _: Engine("xyz")) is not False
     bad += [bool(misread(t)) for t in ("(not (($t - 'a') = $t))", "((#a + (#b * #c)) * 10)", "((not (#v = 'a')) or (#v = 'b'))", "(($t - 'a' - 'b') = $t)", "(('%.9s' * $t) = 'x')", "(#p > 0.7)",

@@ -17,7 +17,13 @@ Die Herzen des Spiels treten nur ab, solange in dieser Nachricht wirklich Herzen
 
 ETAGEN über der Schnellleiste (Punkte über dem unteren Rand), damit nie etwas aufeinander liegt: bis 31 Schnellleiste und Erfahrung, 31–61 die Reihen (Herzen,
 goldene, Rüstung; rechts Hunger, Luft, Reittier), 63–75 der Name des Gegenstands (nur seine erste Zeile), 77–94 zwei Zeilen anderer Themen (`hud_line`), ab 96
-aufwärts der Text der Aktionsleiste (Erzähler, Meldungen)."""
+aufwärts der Text der Aktionsleiste (Erzähler, Meldungen).
+
+DER NAME DES GEGENSTANDS steht zwei Sekunden (hud_screen.held.part.json, `kaw_name_da`). Das Spiel ließe ihn 0,04 Sekunden je Zeichen stehen und zählt dabei die ganze
+Beschreibung mit: fünfzehn Sekunden beim Speer des Schöpfers. Solange er stand, kostete er – im Film vom 24.12., dreimal verglichen bei gleicher Waffe im selben Kampf –
+sechs bis zwölf Millisekunden je Bild (tools/film_takt.py). Mit leerer Hand kostete derselbe Text nichts: Teuer ist wohl, dass das Spiel die Beschreibung des Gehaltenen
+für die Bindung in jedem Bild neu zusammensetzt. Darum fragt der Name nur noch einmal (`once`). Bliebe er auf einem Gerät damit leer, stünde er wenigstens ein Drittel einer
+Sekunde lang da: So lange liegt der gewöhnlich gebundene darüber (`kaw_kurz`)."""
 from PIL import Image, ImageDraw
 
 from .common import MOD

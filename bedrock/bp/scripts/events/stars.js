@@ -124,16 +124,16 @@ every(STEP, () => {
 }, "Fernrohr");
 
 /** Oben im Bild: drei Zeilen, dazwischen der Faden (tools/kaw/anzeigen.py, `gaze`); wer unsere Anzeigen nicht hat, liest es über der Schnellleiste. */
-function see(player, share, words) {
-  if (!ask("plain_screen", { player }, false)) mark(player, "kaw:blick", words ? [`k10x${gone(share)}`, ...words] : "");
+function see(player, share, words, known = false) {
+  if (!ask("plain_screen", { player }, false)) mark(player, "kaw:blick", words ? [`k${known ? 2 : 1}0x${gone(share)}`, ...words] : "");
   else if (words) actionbar(player, ...words);
 }
 
 function show(player, index, share) {
   const { id, color, blessing } = CONSTELLATIONS[index], own = book.of(player), code = tint(color), known = own.found.includes(id);
   const hint = own.night === day() ? (own.blessing === id ? "tonight" : "blessed") : known ? "known" : "watch";
-  see(player, share, [code, known ? "✦ " : "", t(`constellation.kingdomsatwar.${id}`), known ? " ✦" : "", "\n§7", t("gui.kingdomsatwar.constellation.blessing", effectName(blessing)),
-    ...(share < 1 ? ["\n§7", t(`gui.kingdomsatwar.constellation.${hint}`)] : ["\n§r"])]);
+  see(player, share, [code, t(`constellation.kingdomsatwar.${id}`), "\n§7", t("gui.kingdomsatwar.constellation.blessing", effectName(blessing)),
+    ...(share < 1 ? ["\n§7", t(hint === "watch" ? "kaw.events.stars.watch" : `gui.kingdomsatwar.constellation.${hint}`)] : ["\n§r"])], known);
 }
 
 /** Gefunden: Es kommt auf die Sternkarte, und das erste dieser Nacht segnet bis zum Morgen. Wahr, wenn es ihn gesegnet hat. */

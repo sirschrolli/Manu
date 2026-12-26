@@ -16,8 +16,8 @@ PITCH = (0.86, 1.14)
 
 #: Was der Export nicht wissen konnte, weil es vom Zustand abhängt (ein schlafender Boss schweigt oder schnarcht, ein Schlüpfling zirpt)
 FIXED = {
-    "cyclops": {"ambient": "entity.cyclops.ambient", "sleep": "entity.cyclops.snore"}, "minotaur": {"ambient": "entity.minotaur.ambient", "sleep": "entity.minotaur.snore"},
-    "troll_father": {"ambient": "entity.cave_troll.ambient", "sleep": "entity.cave_troll.snore"}, "clockmaker": {"ambient": "entity.hour_warden.ambient"},
+    "cyclops": {"ambient": "entity.cyclops.ambient"}, "minotaur": {"ambient": "entity.minotaur.ambient"},
+    "troll_father": {"ambient": "entity.cave_troll.ambient"}, "clockmaker": {"ambient": "entity.hour_warden.ambient"},
     "shard_warden": {"ambient": "entity.shard_warden.ambient"}, "mimic": {"ambient": "entity.mimic.ambient"}, "village_ghost": {"ambient": "entity.village_ghost.ambient"},
     "griffin": {"ambient": "entity.griffin.growl", "ambient.in.air": "entity.griffin.screech"}, "goose": {"ambient": "entity.goose.ambient", "ambient.aggressive": "entity.goose.hiss"},
     "wild_boar": {"ambient": "entity.wild_boar.ambient", "ambient.aggressive": "entity.wild_boar.angry"},
@@ -73,12 +73,17 @@ NO_HIT = {"chorus_maw", "ember_wyrm", "void_maw", "swordsman", "knight", "captai
 
 
 #: Wann ein Wesen anders ruft als sonst: [(Bedingung, Ereignis)], die erste gilt. „@name“ steht für seine Haltung dieses Namens – dieselbe, nach der sich sein
-#: Aussehen richtet. Hat es zu dem Ereignis keinen Laut, schweigt es. Wer eine Haltung „awake“ oder „wake“ hat, schläft ohne sie: Das ergänzt moods().
+#: Aussehen richtet. Hat es zu dem Ereignis keinen Laut, schweigt es. Wer eine Haltung „awake“ oder „wake“ hat, schläft ohne sie: Das ergänzt moods(), ebenso
+#: die Ruhe der Bosse – wer schläft, betet oder schmiedet, schweigt, bis seine Leiste steht (Gruppe „kaw:leiste“, bosses.py),
+#: und wer sich unsichtbar macht, verrät sich nicht. Nur die Magier raunen auch vorher. Die Bedingungen rechnet der Server; eine Abfrage, die er hier nicht
+#: kennt, meldet er beim Start (gemessen: `query.mark_variant` und alle in dieser Tabelle kennt er hier, in `set_property` dagegen nicht).
 MOODS = {
     "goose": [("query.has_target", "ambient.aggressive")], "wild_boar": [("query.has_target", "ambient.aggressive")], "rime_wolf": [("query.has_target", "ambient.aggressive")],
     "griffin": [("!query.is_on_ground && !query.is_in_water", "ambient.in.air")], "snow_leopard": [("query.is_tamed && @lie", "sleep"), ("query.has_target", "ambient.aggressive")],
-    "bloodhound": [("query.is_tamed && query.health < query.max_health * 0.4", "ambient.worried")], "cyclops": [("@sit", "sleep")], "mimic": [("!@legs", "sleep")],
+    "bloodhound": [("@trail", "sleep"), ("query.is_tamed && query.health < query.max_health * 0.4", "ambient.worried")], "mimic": [("!@legs", "sleep")],
     "shard_warden": [("!@open", "sleep")], "kobold": [("@prowl", "sleep")], "mushroomling": [("@hide", "sleep")], "mire_shambler": [("@sunk", "sleep")], "giant_turtle": [("query.is_baby", "sleep")],
+    "basilisk": [("@spread", "sleep")], "robber_knight": [("!@mounted", "sleep")], "ash_wraith": [("query.is_invisible", "sleep")],
+    **{name: [(f"query.property('{MOD}:rest') == 1", "sleep")] for name in ("villager", "citizen")},                 # (im Bett redet keiner)
 }
 #: Nach der Pause (getAmbientSoundInterval) kommt der Ruf in Java mit jedem Tick wahrscheinlicher: im Mittel nach zwei Sekunden, höchstens vier
 AFTER = 4.0
@@ -178,11 +183,16 @@ class Voices:
                 other = json.loads(json.dumps(entry).replace("entity.human_male.", "entity.human_female.").replace("entity.soldier.hurt", "entity.human_female.hurt")
                                    .replace("entity.soldier.death", "entity.human_female.death"))
                 entry = {**entry, "variants": {"key": f"{women} ? 'woman' : 'man'", "map": {"woman": other, "man": {k: v for k, v in entry.items()}}}}
+            if name == "villager" and women:
+                # Ein Dorfbewohner, der zum Vampir geworden ist, faucht und klagt wie einer
+                bitten = self.entry(name, {**value, "sounds": {k: v for k, v in self.ctx.entities[f"{MOD}:vampire"]["sounds"].items() if k in value["sounds"]}})
+                entry["variants"] = {"key": f"query.property('{MOD}:vampire') == 1 ? 'vampire' : ({entry['variants']['key']})", "map": {**entry["variants"]["map"], "vampire": bitten}}
             out[VANILLA_IDS.get(name, f"{MOD}:{name}").removeprefix("minecraft:")] = entry
         return out
 
     def moods(self) -> int:
-        """Rufabstand und Stimmung in den Wesen selbst (minecraft:ambient_sound_interval)."""
+        """Rufabstand und Stimmung in den Wesen selbst (minecraft:ambient_sound_interval). Trifft keine Bedingung zu, spielt das Spiel `event_name` –
+        und ohne eigene Angabe immer noch „ambient“."""
         looks = self.ctx.bp / "scripts/data/looks.js"
         found = re.search(r"export const POSES = (\{.*?\});\n", looks.read_text(encoding="utf-8"), re.S) if looks.exists() else None
         poses, count = json.loads(found.group(1)) if found else {}, 0
@@ -190,11 +200,17 @@ class Voices:
             data = json.loads(file.read_text(encoding="utf-8"))
             parts = data["minecraft:entity"].get("components", {})
             name = data["minecraft:entity"]["description"]["identifier"].split(":")[1]
-            interval = (self.ctx.entities.get(f"{MOD}:{name}") or {}).get("ambient_interval")
+            boss = "minecraft:mark_variant" in data["minecraft:entity"].get("component_groups", {}).get("kaw:leiste", {})     # (beim Wilden Jäger ist die Gruppe leer)
+            interval = (self.ctx.entities.get(f"{MOD}:{name}") or {}).get("ambient_interval") or (80 if boss else 0)
             if "minecraft:ambient_sound_interval" not in parts or not interval:
                 continue
             own = poses.get(name, {})
-            rules = MOODS.get(name) or [(f"!@{p}", "sleep") for p in ("awake", "wake") if p in own][:1]
+            rules = MOODS.get(name)
+            if not rules and boss and not name.endswith("_mage"):
+                hidden = f" || math.mod(query.property('{MOD}:off'), 2) == 1" if f"{MOD}:off" in data["minecraft:entity"]["description"].get("properties", {}) else ""
+                rules = [(f"query.mark_variant != 1 || query.is_invisible{hidden}", "sleep")]
+            elif not rules:
+                rules = [(f"!@{p}", "sleep") for p in ("awake", "wake") if p in own][:1]
             missing = [p for condition, _ in rules for p in re.findall(r"@(\w+)", condition) if p not in own]
             if missing:
                 self.ctx.warn(f"Stimme: {name} hat keine Haltung {', '.join(missing)}")
