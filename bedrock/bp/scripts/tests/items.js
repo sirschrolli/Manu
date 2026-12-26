@@ -58,12 +58,14 @@ probe("shots", async ({ ok, equal, player, dimension, at, wait }) => {
   on("enemy_killed", ({ player: killer, id }) => void kills.push([killer.name, id]));
   me.selectedSlotIndex = 0;
   const target = { x: at.x + 0.5, y: at.y, z: at.z + 6.5 };
+  const fix = victim => victim.addEffect("slowness", 400, { amplifier: 200, showParticles: false });
   /** Stellt ein Ziel hin, wirft oder schießt darauf und gibt es zurück. */
-  const shoot = async (item, hold = 0, { ammo, mob = "minecraft:iron_golem", stack, aim = 1.4, still } = {}) => {
+  const shoot = async (item, hold = 0, { ammo, mob = "minecraft:iron_golem", stack, aim = 1.4, grown } = {}) => {
     hurts.length = 0;
     const victim = mob && dimension.spawnEntity(mob, target);
-    // (ein Huhn läuft sonst aus der Wurfbahn; und ein Küken gäbe keine Erfahrung)
-    if (still) victim.triggerEvent("minecraft:ageable_grow_up"), victim.addEffect("slowness", 400, { amplifier: 200, showParticles: false });
+    // Wer ausholt oder spannt, braucht eine gute Sekunde: So lange bleibt sein Ziel stehen (gemessen: Sonst ist einer von vierzig Golems aus der Wurfbahn gelaufen)
+    if (victim && hold) fix(victim);
+    if (grown) victim.triggerEvent("minecraft:ageable_grow_up");                       // (ein Küken gäbe keine Erfahrung)
     bag.clearAll();
     bag.setItem(0, stack ?? new ItemStack(item, 1));
     if (ammo) bag.setItem(1, new ItemStack(ammo, 5));
@@ -132,6 +134,7 @@ probe("shots", async ({ ok, equal, player, dimension, at, wait }) => {
   const plainBow = async (one, two) => {
     hurts.length = 0;
     const victim = dimension.spawnEntity("minecraft:iron_golem", target);
+    fix(victim);
     bag.clearAll();
     bag.setItem(0, new ItemStack("minecraft:bow"));
     bag.setItem(1, new ItemStack(one, 5));
@@ -168,7 +171,7 @@ probe("shots", async ({ ok, equal, player, dimension, at, wait }) => {
   clean(v);
 
   kills.length = 0;
-  v = await tries(() => kills.length, `${MOD}javelin`, 25, { mob: "minecraft:chicken", aim: 0.5, still: true });
+  v = await tries(() => kills.length, `${MOD}javelin`, 25, { mob: "minecraft:chicken", aim: 0.5, grown: true });
   equal(kills, [[me.name, "minecraft:chicken"]], "wer wirft, hat getötet");
   await wait(20);
   ok(me.getTotalXp() > 0 || dimension.getEntities({ type: "minecraft:xp_orb" }).length, "und bekommt die Erfahrung");
