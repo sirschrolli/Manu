@@ -12,7 +12,8 @@ from .common import MOD, ROOT
 
 STEP = 78
 JAVA = ROOT / "src/main/java/io/github/sirschrolli/kingdomsatwar"
-CELL = 128
+#: Bildpunkte je Feld: Durch das Fernrohr füllt ein Sternbild den ganzen Bildschirm (events/stars.js), da wären 128 grobe Klötze
+CELL = 256
 COLUMNS, ROWS = 8, 6
 #: Bildausschnitt eines Sternbilds: so viele Grad von der Mitte bis zum Rand (auch in events/stars.js)
 REACH = 13.0
@@ -123,7 +124,7 @@ def sky_atlas(ctx, stars):
     tones = {".": (0.93, 0.22, 0.13), "o": (0.80, 0.14, 0.09), "x": (0.62, 0.08, 0.06), "#": (0.47, 0.05, 0.05), "+": (1.0, 0.36, 0.22)}
     moon = np.array([[tones[c] for c in row] for row in MOON])
     moon *= (1.04 - 0.16 * np.hypot(*np.meshgrid(np.linspace(-1, 1, 16), np.linspace(-1, 1, 16))) ** 2)[..., None]
-    put(1, picture(moon.repeat(8, 0).repeat(8, 1), (np.maximum(np.abs(x), np.abs(y)) < 0.98) * 1.0))
+    put(1, picture(moon.repeat(CELL // 16, 0).repeat(CELL // 16, 1), (np.maximum(np.abs(x), np.abs(y)) < 0.98) * 1.0))
     # 2: Korona um die schwarze Sonne (auch sie ist eckig) – ein scharfer Rand und lange, ungleiche Strahlen (Scheibe bis 0,34)
     square = (np.abs(x) ** 8 + np.abs(y) ** 8) ** (1 / 8)
     rng = np.random.default_rng(5)

@@ -67,16 +67,19 @@ const brightness = () => (raining() ? 0 : Math.max(0, Math.min(1, (time() - 1270
 
 // ------------------------------------------------------------------------------------------- Am Himmel
 const WIDTH = FAR * Math.tan(REACH * Math.PI / 180);
+/** Durch das Fernrohr sieht man nur noch ein Zehntel. Java weitet diesen Blick zum Nachthimmel hin auf das 4,4fache (ConstellationSky, WIDEN), damit ein ganzes Sternbild hineinpasst.
+ *  Das Blickfeld darf ein Addon dabei nicht ändern: Also rücken die Sterne so weit zusammen, solange er hindurchschaut – im Fernrohr sieht es genauso aus. */
+const NARROW = 1 / 4.4;
 onSky("Sternbilder", (player, tick) => {
   const shine = brightness();
   if (shine <= 0.02) return undefined;
-  const aimed = watching.get(player.id)?.index, known = book.of(player).found;
+  const { index: aimed, up = 0 } = watching.get(player.id) ?? {}, known = book.of(player).found, size = WIDTH * (up > 0 ? NARROW : 1);
   return tonight().flatMap(index => {
     const { color, id } = CONSTELLATIONS[index], dir = starDirection(index), own = rgb(color), lit = index === aimed;
     const twinkle = shine * (0.88 + 0.12 * Math.sin(tick * 0.085 + index * 2.1));
     return [
-      { image: 8 + index, dir, size: WIDTH, alpha: (lit ? 1 : 0.85) * twinkle },
-      { image: 26 + index, dir, size: WIDTH, color: lit ? own : { red: 0.75, green: 0.82, blue: 0.95 }, alpha: shine * (lit ? 0.9 : known.includes(id) ? 0.3 : 0.18) },
+      { image: 8 + index, dir, size, alpha: (lit ? 1 : 0.85) * twinkle },
+      { image: 26 + index, dir, size, color: lit ? own : { red: 0.75, green: 0.82, blue: 0.95 }, alpha: shine * (lit ? 0.9 : known.includes(id) ? 0.3 : 0.18) },
     ];
   });
 });

@@ -10,7 +10,7 @@ from PIL import Image
 
 from .common import BEDROCK
 
-CELL, COLUMNS = 256, 4
+CELL, COLUMNS = 512, 4
 SUN, GLOW, MOON, STARS, FEW, BAND, MIST = 0, 1, 2, (3, 4, 5), 6, (8, 9), (10, 11)
 
 
@@ -78,13 +78,13 @@ def _sheet() -> Image.Image:
     put(GLOW, _cell((1, 0.5, 0.3), np.exp(-(x / 0.5) ** 2 - (y / 0.36) ** 2) * 0.62))
     put(MOON, _disc("moon"))
     for i, cell in enumerate(STARS):
-        put(cell, _stars(20 + i, 70))
-    put(FEW, _stars(31, 26))
+        put(cell, _stars(20 + i, 160))
+    put(FEW, _stars(31, 58))
     edge = np.clip(1.25 - np.abs(x) * 1.25, 0, 1)
     for i, cell in enumerate(BAND):
         haze = np.exp(-(y / 0.26) ** 2) * _noise(40 + i) ** 1.6 * edge
         dust = 1 - 0.75 * np.exp(-((y - 0.05 + 0.07 * np.sin(x * 5 + i)) / 0.07) ** 2) * _noise(50 + i)
-        put(cell, _cell((0.62, 0.5, 1), haze * dust * 0.72) + _stars(60 + i, 330, band=True) * edge[..., None])
+        put(cell, _cell((0.62, 0.5, 1), haze * dust * 0.72) + _stars(60 + i, 620, band=True) * edge[..., None])
     for i, cell in enumerate(MIST):
         soft = np.clip(1 - np.hypot(x, y), 0, 1) ** 1.4 * _noise(70 + i) ** 1.3
         put(cell, _cell((0.55, 0.32, 0.95) if i else (0.2, 0.5, 0.9), soft * 0.5))
@@ -92,7 +92,7 @@ def _sheet() -> Image.Image:
 
 
 def _strewn(seed: int, many: int, size, light, cells, tone=(1, 1, 1), low: int = 82) -> list:
-    """Sternfelder gleichmäßig über den Himmel: [Gier, Winkel vom Zenit, Drehung, halbe Breite, halbe Höhe, Feld, Helligkeit, Funkeln, Takt, Phase, r, g, b]"""
+    """Sternfelder gleichmäßig über den Himmel (wenige große statt vieler kleiner: Jedes ist viermal je Sekunde eine Nachricht an das Gerät): [Gier, Winkel vom Zenit, Drehung, halbe Breite, halbe Höhe, Feld, Helligkeit, Funkeln, Takt, Phase, r, g, b]"""
     dice, rows = np.random.default_rng(seed), []
     for i in range(many):
         zenith = np.degrees(np.arccos(1 - (i + 0.5) / many * (1 - np.cos(np.radians(low)))))
@@ -108,9 +108,9 @@ def _still(yaw, zenith, roll, wide, high, cell, light, tone=(1, 1, 1), breath=0.
 #: Welt -> Bilder am Himmel (Westen ist Gier 90, Osten 270)
 SKIES = {
     "fae": [_still(90, 88, 0, 120, 44, GLOW, 0.9), _still(48, 89, 0, 80, 26, GLOW, 0.5, (1, 0.8, 0.95)), _still(132, 89, 0, 80, 26, GLOW, 0.5, (1, 0.8, 0.95)), _still(90, 83, 0, 34, 34, SUN, 1.0),
-            _still(270, 55, 0, 26, 26, MOON, 0.8, (1, 0.92, 0.95)), *_strewn(1, 7, 44, 0.45, (FEW,), (1, 0.92, 0.96), 60)],
-    "shadow": [_still(270, 60, 0, 34, 34, MOON, 1.0, (0.86, 0.84, 1)), *_strewn(2, 12, 40, 0.95, STARS, (0.9, 0.88, 1), 76), _still(20, 58, 24, 90, 46, MIST[1], 0.6)],
-    "void": [*_strewn(3, 14, 42, 1.0, STARS, low=80), *[_still(yaw, zenith, roll, 78, 46, BAND[i % 2], 1.0, breath=0.1) for i, (yaw, zenith, roll) in
+            _still(270, 55, 0, 26, 26, MOON, 0.8, (1, 0.92, 0.95)), *_strewn(1, 4, 62, 0.45, (FEW,), (1, 0.92, 0.96), 52)],
+    "shadow": [_still(270, 60, 0, 34, 34, MOON, 1.0, (0.86, 0.84, 1)), *_strewn(2, 6, 62, 0.95, STARS, (0.9, 0.88, 1), 70), _still(20, 58, 24, 90, 46, MIST[1], 0.6)],
+    "void": [*_strewn(3, 7, 64, 1.0, STARS, low=74), *[_still(yaw, zenith, roll, 78, 46, BAND[i % 2], 1.0, breath=0.1) for i, (yaw, zenith, roll) in
                                                        enumerate(((300, 74, -34), (322, 40, -44), (90, 14, -60), (112, 52, 40), (130, 80, 32)))],
              _still(200, 50, 0, 60, 60, MIST[0], 0.7, breath=0.2), _still(20, 62, 0, 70, 60, MIST[1], 0.7, breath=0.2)],
 }

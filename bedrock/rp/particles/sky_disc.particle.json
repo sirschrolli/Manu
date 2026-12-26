@@ -45,12 +45,12 @@
           "texture_width": 8,
           "texture_height": 6,
           "uv": [
-            "variable.column",
-            "variable.row"
+            "variable.column + 0.002",
+            "variable.row + 0.002"
           ],
           "uv_size": [
-            1,
-            1
+            0.996,
+            0.996
           ]
         }
       },

@@ -1,12 +1,14 @@
 // Gemalte Himmel. Über Feenreich, Schattenwelt und Leere stehen Abendsonne, Mond und Sterne still, wie in Java (tools/kaw/vaultart.py). Und wie AbyssSkyRenderer und
 // CreationSkyRenderer der Java-Mod: Über dem Abgrund (und dem Weltenschlund) klaffen glühende Risse, über der Schöpfung stehen
 // Sonnenrad, Nebel, eine Galaxie und ferne Welten. Den Himmel selbst lässt Bedrock nicht bemalen – darum hängen hier große Leuchtbilder rund um jeden Spieler,
-// zweimal je Sekunde erneuert (die alten blenden aus, während die neuen kommen) und nur die, die er sehen kann. Wer keine Teilchen will, sieht auch keine Risse.
+// viermal je Sekunde erneuert (die alten blenden aus, während die neuen kommen) und nur die, die er sehen kann; sie wandern mit ihm (core/drift.js). Wer keine Teilchen will, sieht
+// auch keine Risse.
 //
 //   emit("sky_mood", { dimension, flare: 1 })                       alles flammt auf und verlischt in vier Sekunden (Zorn des Weltenfressers, Jüngstes Gericht)
 //   emit("sky_mood", { dimension, reveal: 1, sunrise: 0, eclipse: 0 })   Schöpfung: die Wahre Gestalt, die Sonne des Allmächtigen, das Schwarze Loch (je 0 bis 1)
 import { MolangVariableMap, system } from "@minecraft/server";
 import { ask, on } from "../core/bus.js";
+import { eye } from "../core/drift.js";
 import { everyone } from "../core/everyone.js";
 import { struck } from "../core/ray.js";
 import { every } from "../core/time.js";
@@ -15,8 +17,13 @@ import { setting } from "./settings.js";
 
 const SKIES = { "kingdomsatwar:the_abyss": "abyss", "kingdomsatwar:world_maw": "abyss", "kingdomsatwar:creation": "creation",
   "kingdomsatwar:fae_realm": "fae", "kingdomsatwar:shadow_world": "shadow", "kingdomsatwar:the_void": "void" };
-/** So weit weg hängen die Bilder (Blöcke), so oft werden sie erneuert (Ticks). */
-const FAR = 60, STEP = 10, RAD = Math.PI / 180;
+/**
+ * So weit weg hängen die Bilder (Blöcke), so oft werden sie erneuert (Ticks) und so lange stehen sie (Sekunden). Jedes schwillt an und ab wie sin², und alle zusammen sind immer gleich
+ * hell (siehe events/sky.js). Über der Schöpfung hängen die meisten, dort wird ohnehin gekämpft, und Nebel verzeihen es: halb so oft.
+ */
+const FAR = 60, STEP = 5, RAD = Math.PI / 180;
+const LASTS = 0.65, SELDOM = { creation: { every: 2, lasts: 1 } };
+const often = name => SELDOM[name]?.every ?? 1, lasts = name => SELDOM[name]?.lasts ?? LASTS;
 const WHITE = { red: 1, green: 1, blue: 1 };
 const clamp = value => Math.max(0, Math.min(1, value));
 
@@ -25,10 +32,11 @@ function hang(name, columns, [yaw, zenith, roll, width, height, cell, ...rest]) 
   const sinY = Math.sin(yaw * RAD), cosY = Math.cos(yaw * RAD), sinZ = Math.sin(zenith * RAD), cosZ = Math.cos(zenith * RAD), map = new MolangVariableMap();
   map.setFloat("variable.width", width * FAR / 100);
   map.setFloat("variable.height", height * FAR / 100);
+  map.setFloat("variable.life", lasts(name));
   map.setFloat("variable.column", cell % columns);
   map.setFloat("variable.row", Math.floor(cell / columns));
   return {
-    id: `kingdomsatwar:vault_${VAULTS[name].sheet ?? name}`, map, roll: roll * RAD, cell, rest,
+    id: `kingdomsatwar:vault_${VAULTS[name].sheet ?? name}`, map, roll: roll * RAD, cell, rest, even: often(name) * STEP / 10 / lasts(name),
     dir: { x: -sinZ * sinY, y: cosZ, z: sinZ * cosY }, across: { x: cosY, y: 0, z: sinY }, along: { x: -cosZ * sinY, y: -sinZ, z: cosZ * cosY },
     // zu sehen, solange der Blick höchstens so weit daneben geht: halber Bildschirm, halbes Bild und was man bis zum nächsten Mal weiterdreht
     edge: Math.cos(Math.min(180, 70 + Math.atan(Math.max(width, height) / 100) / RAD) * RAD),
@@ -54,7 +62,7 @@ on("sky_mood", ({ dimension, flare, ...goal }) => {
 /** Ein Schritt weiter: Das Aufflammen klingt ab wie in Java, die Gestalten blenden in etwa zwei Sekunden über. */
 function pass(m) {
   m.flare = m.flare < 0.02 ? 0 : m.flare * Math.exp(-1.1 * STEP / 20);
-  for (const [name, value] of Object.entries(m.goal)) m[name] += Math.max(-0.25, Math.min(0.25, clamp(value) - m[name]));
+  for (const [name, value] of Object.entries(m.goal)) m[name] += Math.max(-STEP / 40, Math.min(STEP / 40, clamp(value) - m[name]));
 }
 
 // ------------------------------------------------------------------------------------------------------------------ Abgrund
@@ -101,7 +109,7 @@ function show(player, head, view, move, speed, picture, glow, color = WHITE, tur
   map.setVector3("variable.right", rightOf(picture, turn));
   map.setVector3("variable.move", move);
   map.setFloat("variable.speed", speed);
-  map.setFloat("variable.alpha", glow);
+  map.setFloat("variable.alpha", glow * picture.even);
   map.setColorRGB("variable.color", color);
   try {
     player.spawnParticle(picture.id, { x: head.x + dir.x * FAR, y: head.y + dir.y * FAR, z: head.z + dir.z * FAR }, map);
@@ -115,7 +123,7 @@ function show(player, head, view, move, speed, picture, glow, color = WHITE, tur
 export function paint(player, now = system.currentTick) {
   const id = player.dimension.id, name = SKIES[id], wish = name && setting(player, "particles");
   if (!name || wish === "none") return 0;
-  const head = player.getHeadLocation(), view = player.getViewDirection(), own = player.getVelocity(), pace = Math.hypot(own.x, own.y, own.z);
+  const { at: head, move: own } = eye(player), view = player.getViewDirection(), pace = Math.hypot(own.x, own.y, own.z);
   // die Bilder wandern mit ihm mit, sonst blieben sie beim Laufen zurück
   const move = pace < 0.0005 ? { x: 0, y: 1, z: 0 } : { x: own.x / pace, y: own.y / pace, z: own.z / pace }, speed = pace < 0.0005 ? 0 : pace * 20;
   const seconds = (now % 1728000) / 20, m = mood(id), clear = name === "creation" ? 1 : clearness(player);
@@ -139,7 +147,12 @@ export function paint(player, now = system.currentTick) {
   return shown;
 }
 
+let beat = 0;
 every(STEP, () => {
+  beat++;
   for (const m of moods.values()) pass(m);
-  for (const player of everyone()) if (SKIES[player.dimension.id]) paint(player);
+  for (const player of everyone()) {
+    const name = SKIES[player.dimension.id];
+    if (name && beat % often(name) === 0) paint(player);
+  }
 }, "Gemalter Himmel");

@@ -444,8 +444,8 @@ probe("Lichter in einem Auftrag", async ({ equal, player, wait }) => {
 probe("Gemalter Himmel", async ({ ok, equal, wait }) => {
   const drawn = [], gaze = { x: 0, y: 1, z: 0 };
   const watcher = (id, settings = {}) => ({
-    id: `himmel ${JSON.stringify(settings)}`, isValid: true, typeId: "minecraft:player", dimension: { id }, getHeadLocation: () => ({ x: 0, y: 100, z: 0 }), getViewDirection: () => gaze,
-    getVelocity: () => ({ x: 0, y: 0, z: 0 }), getDynamicProperty: key => (key === "kaw:sounds" ? JSON.stringify(settings) : undefined), setDynamicProperty() {}, spawnParticle: (name, at) => drawn.push([name, at]),
+    id: `himmel ${JSON.stringify(settings)}`, isValid: true, typeId: "minecraft:player", dimension: { id }, location: { x: 0, y: 98.4, z: 0 }, getHeadLocation: () => ({ x: 0, y: 100, z: 0 }),
+    getViewDirection: () => gaze, getDynamicProperty: key => (key === "kaw:sounds" ? JSON.stringify(settings) : undefined), setDynamicProperty() {}, spawnParticle: (name, at) => drawn.push([name, at]),
   });
   const count = (player, now = 0) => {
     drawn.length = 0;

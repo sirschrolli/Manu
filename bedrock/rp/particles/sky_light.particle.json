@@ -45,12 +45,12 @@
           "texture_width": 8,
           "texture_height": 6,
           "uv": [
-            "variable.column",
-            "variable.row"
+            "variable.column + 0.002",
+            "variable.row + 0.002"
           ],
           "uv_size": [
-            1,
-            1
+            0.996,
+            0.996
           ]
         }
       },
@@ -59,7 +59,7 @@
           "variable.color.r",
           "variable.color.g",
           "variable.color.b",
-          "variable.alpha * (1.0 - math.abs(variable.particle_age - (variable.particle_lifetime * 0.5)) / (variable.particle_lifetime * 0.5))"
+          "math.pow(math.sin(180.0 * variable.particle_age / variable.particle_lifetime), 2.0) * variable.alpha"
         ]
       }
     }
