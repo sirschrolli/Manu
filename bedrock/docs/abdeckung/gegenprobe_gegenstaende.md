@@ -1,0 +1,40 @@
+# Gegenprobe: Gegenstände (gegenstaende)
+
+Geprüft von be_dungeon am 26.12.: jeder Gegenstand der Java-Mod und die Kapitel von `gegenstaende.md`, gegen README, Java-Quelltext und Addon gehalten. Werte, Rezepte, Beute, Bilder und
+Kreativmenü sind Stück für Stück mit eigenen kleinen Programmen verglichen, die Künste der Waffen, Rüstungen, Totems und Werkzeuge Klasse für Klasse gelesen. Was gefehlt hat, prüft jetzt
+`tests/gegenprobe_gegenstaende.js`; dazu liefen die Proben der Waffen, Rüstungen, Totems, Golems, Zauber, der Küche und des Helden noch einmal.
+
+**Alle Gegenstände**
+
+| Kapitel | geprüfte Aussagen | gefunden und behoben | offen (bei wem) |
+|---|---|---|---|
+| Gibt es ihn, und stimmen seine Werte? | 1.581 Gegenstände und 8.365 Fische: Stapel, Haltbarkeit, Seltenheit, Rüstung, Verzauberbarkeit, Reparatur, Brennwert, Kompost, Nährwert, Wirkungen von 153 Speisen und Getränken | Acht Gerichte und 662 Fischarten versprechen die „Gunst des Delfins“ und gaben Meereskraft, die nicht schneller schwimmen lässt. Jetzt ist sie eine eigene Wirkung. | – |
+| Rezepte | 1.168 aus Java, 1.399 hier: Zutaten, Ergebnis, Freischaltung im Rezeptbuch | Zwei Gersten nebeneinander passten auf Brötchen und auf Mehl. Jetzt hat das Brötchen dort den Vorrang, jede andere Anordnung gibt Mehl. | – |
+| Fundorte | 247 Truhentabellen, 202 von Wesen, Grabungen und Angeln, 44 Orte aus Beschreibungen („nur in den Grüften“, „Seltene Beute: Noctua“ …) | In den Truhen lag im Schnitt nur 80 Prozent des Wertvollen, das Java hineinlegt, in 62 von 175 Tabellen nicht einmal die Hälfte: Der sichere Griff gegen leere Truhen verdrängte es. Jetzt stimmt jede Tabelle (gerechnet, größte Abweichung 0,3 Prozent; an sechs Schatzkammern auf dem Server nachgezählt, von 900 Truhen war keine leer). | – |
+| Bilder und Kreativmenü | jedes Bild, 48 Gruppen mit 1.894 Einträgen | – | – |
+| Beschreibungen, deutsch und englisch | alle Zahlen beider Sprachen gegeneinander, dazu Herkunft und Versprechen | Leuchtgelee versprach Nachtsicht und braut Tiefenatem. Die Münzen sagten „Schleichen“, wo sonst überall „Ducken“ steht. Dezimalzahlen standen deutsch mit Punkt („12.8“) und englisch mit Komma („×1,25“). | – |
+| Waffen, Werkzeuge, Schilde, Bögen | rund 45 Klassen: Schaden, Reichweite, Ruhe, Wirkung | Hellebarde, Großschwert, Chepesch und Schlangenstoß trafen Nebenziele nur mit dem Grundschaden; jetzt zählen Talente, Schmuck, Stärke und Schwäche mit. Bei Wirbelschlag und Himmelssturz fehlten nur die beiden Tränke. Der Bergmannshammer nahm neben Stein auch Monsterspawner, Endertruhen und Wegsteine mit. | – |
+| Rüstungssätze | 14 Klassen | Wer mit dem Zylinder der Mystik verschwand, den verfolgten seine Jäger weiter. | – |
+
+**Kapitel**
+
+| Kapitel | geprüfte Aussagen | gefunden und behoben | offen (bei wem) |
+|---|---|---|---|
+| Neu in 1.0 Beta 12: Richtig in der Hand | nicht geprüft | – | Haltung, Schwingen und Klänge der Schläge (gegenstaende arbeitet daran) |
+| Neu in 1.0 Beta 2: Spinnen wie echte (Arachnophobie-Modus) | rund 15 | – | – |
+| Neu in 3.3.9: Archäologie | rund 25 | – | – |
+| Golems und Wichtel | rund 15 | – | – |
+| Das Nether-Volk (Schreinlinge, Sternenfresser) | rund 5 | – | Aussehen nur an den Dateien geprüft |
+| Köpfe und Schädel | rund 12 | – | – |
+| Totems und Äpfel der Macht (seit 0.80) | rund 60 | Dem Totem der Gezeiten fehlte nach der Rettung die Gunst des Delfins. | – |
+| Rüstungen in 3D (seit 0.95) | rund 50 (jedes genannte Teil ist da) | – | Aussehen nur an den Dateien geprüft |
+
+Bewusst anders als in Java: Der Rucksack hat Haltbarkeit (für den Schmiedetisch), die Parole liegt nicht im Stapel, das Kartendeck der Mystik lässt sich nicht verzaubern (Bedrock hat
+dafür keinen Platz), und die Rüstung von Frost- und Felsentotem kommt aus den Werten des Spielers.
+
+Von be_bauwerke gemeldet: Acht Trophäen der Dungeons mischten deckende und durchbrochene Flächen in einem Block. Der Server meldete das bei jedem Start mit sechzehn Zeilen; jetzt mit keiner.
+`tools/check.py` findet solche Blöcke künftig selbst.
+
+Nur ein echtes Gerät kann zeigen, wie schnell man mit der Gunst des Delfins schwimmt, ob Minecrafts eigene Monster den Verschwundenen loslassen und ob die Werkbank bei der Gerste dem Vorrang
+folgt. Gemessen sind dort der Wert am Spieler und dass die Monster der Mod ihn vergessen; vom Vorrang ist nur geprüft, dass er
+im Rezept steht (die kleinere Zahl gewinnt, sagt Mojangs Dokumentation).

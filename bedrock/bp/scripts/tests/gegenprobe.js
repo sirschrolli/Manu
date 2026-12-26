@@ -63,7 +63,7 @@ probe("gegenprobe handwerk", async ({ ok, equal, player, dimension, at, wait }) 
   // … und die Beschreibung sagt es
   const said = stack => edgeLines(stack).map(line => JSON.stringify(line)).join(" ");
   const lines = said(spelled("kingdomsatwar:bannhammer", "sharpness", 5));
-  ok(/enchant\.sharpness.*8,5.*enchant\.ability.*61/.test(lines), `Zeilen am Bannhammer: ${lines}`);
+  ok(/enchant\.sharpness.*"8".*kaw\.decimal.*"5".*enchant\.ability.*61/.test(lines), `Zeilen am Bannhammer: ${lines}`);          // (8,5 – das Komma setzt jede Sprache selbst)
   equal([edgeLines(spelled("kingdomsatwar:steel_sword", "sharpness", 5)).length, edgeLines(spelled("minecraft:diamond_sword", "sharpness", 5)).length, edgeLines(spelled("minecraft:enchanted_book", "protection", 1)).length,
     edgeLines(spelled("minecraft:enchanted_book", "mending", 1)).length], [1, 0, 1, 0], "Zeilen an Waffen und Büchern");
   // Das Buch vom Schreiber ist eins, das sich auftragen lässt

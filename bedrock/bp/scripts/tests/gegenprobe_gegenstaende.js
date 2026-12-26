@@ -79,6 +79,8 @@ probe("gegenprobe_dinge", async ({ ok, equal, player, dimension, at, wait }) => 
   dimension.runCommand(`fill ${at.x - 2} ${at.y} ${at.z + 3} ${at.x + 2} ${at.y + 3} ${at.z + 3} stone`);
   const whole = { "minecraft:mob_spawner": [1, 1], "minecraft:ender_chest": [-1, 1], [`${OWN}still`]: [0, 2] };
   for (const [id, [x, y]] of Object.entries(whole)) block(x, y, 3).setType(id);
+  // (nur was eine Spitzhacke abbaut, käme überhaupt in Frage)
+  equal(Object.values(whole).map(([x, y]) => block(x, y, 3).permutation.hasTag("minecraft:is_pickaxe_item_destructible")), [true, true, true], "Spitzhackenblöcke");
   await s.hold("miner_hammer");
   await s.face({ x: at.x + 0.5, y: at.y + 1.5, z: at.z + 3.5 });
   await act("breakBlock", { x: at.x, y: at.y + 1, z: at.z + 3 }, "South");

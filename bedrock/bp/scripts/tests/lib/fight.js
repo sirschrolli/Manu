@@ -28,8 +28,11 @@ export function stage({ me, act, dimension, at, wait }) {
     /** Ein Wesen, das hundert Leben mehr hat als sonst, nicht wegläuft und sich nicht wehrt. */
     async dummy(ahead, side = 0, type = "minecraft:cow") {
       const e = dimension.spawnEntity(type, self.spot(ahead, side));
+      e.setDynamicProperty("kaw:style", JSON.stringify({ temper: null, move: null, tempo: 1 }));          // (sonst springt ein Husk den Spieler manchmal an)
       e.addEffect("slowness", 9999, { amplifier: 9, showParticles: false });
       e.addEffect("health_boost", 9999, { amplifier: 24, showParticles: false });
+      // (ein Husk trägt manchmal Rüstung, dann zählte jeder Treffer weniger)
+      if (type !== "minecraft:cow") for (const slot of ["head", "chest", "legs", "feet"]) e.runCommand(`replaceitem entity @s slot.armor.${slot} 0 air`);
       await wait(2);
       const h = e.getComponent("minecraft:health");
       h.setCurrentValue(h.effectiveMax);

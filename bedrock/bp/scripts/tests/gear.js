@@ -15,7 +15,6 @@ probe("gear_hiebe", async ({ ok, player, dimension, at, wait }) => {
   const strike = async (name, { ahead = 2.4, type, others = [], hits = 1, fall = false, back = false } = {}) => {
     const target = await s.dummy(ahead, 0, type), rest = [], pause = Math.ceil(WEAPONS[name]?.[1] ?? 12) + 2;
     for (const [far, side] of others) rest.push(await s.dummy(far, side, type));
-    if (back) target.setRotation({ x: 0, y: 0 });
     await s.hold(name);
     const had = rest.map(life);
     let lost = 0;
@@ -26,6 +25,7 @@ probe("gear_hiebe", async ({ ok, player, dimension, at, wait }) => {
         me.teleport({ ...s.home, y: s.home.y + 2.2 });
         await wait(3);
       }
+      if (back) target.setRotation({ x: 0, y: 0 });          // (gleich davor: Eine Kuh sieht sich sonst noch um)
       const before = life(target);
       await act("attack", target.id);
       await wait(1);

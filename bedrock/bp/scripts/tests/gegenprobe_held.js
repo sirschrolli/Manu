@@ -327,6 +327,7 @@ probe("Gegenprobe Held: Zubehör", async ({ ok, equal, player, dimension, at, wa
     await wait(1);
     const from = foe.location.x;
     foe.removeEffect("slowness");
+    foe.getComponent("minecraft:movement")?.setCurrentValue(0);          // (er soll nur fliegen, nicht auch noch auf den Spieler zulaufen)
     strike(foe, me);
     await wait(12);
     return { healed: round(life(me) - 10), flown: foe.location.x - from };
@@ -344,7 +345,7 @@ probe("Gegenprobe Held: Zubehör", async ({ ok, equal, player, dimension, at, wa
     meter.clear();
     strike(me, foe, 4);
     await wait(2);
-    return [meter.of(me)[0], meter.of(foe)[0]];
+    return [meter.seen.find(hit => hit.id === me.id && hit.cause === "entityAttack")?.amount, meter.of(foe)[0]];          // (nur der Hieb, nicht etwa ein Sturz davor)
   };
   const [took, gave] = await spikes("thorn_bracelet");
   ok(gave >= 1 && Math.abs(gave - Math.max(1, took * 0.25)) < 0.02, `Dornenreif: ${gave} für ${took}`);
@@ -367,7 +368,7 @@ probe("Gegenprobe Held: Zubehör", async ({ ok, equal, player, dimension, at, wa
   me.getComponent("minecraft:player.hunger").setCurrentValue(10);
   await wait(8);
   me.getComponent("minecraft:health").setCurrentValue(8);
-  await wait(165);
+  await wait(160);          // (es heilt im festen Takt: genau so lange, dann schlägt er einmal)
   equal(life(me), 10, "Ältestenamulett: ein Herz in acht Sekunden");
   dimension.runCommand(`fill ${at.x + 4} ${at.y} ${at.z + 4} ${at.x + 6} ${at.y + 3} ${at.z + 6} water`);
   don(me, "sea_witch_bracelet", "coral_ring");
