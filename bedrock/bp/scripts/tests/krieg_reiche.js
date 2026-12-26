@@ -92,6 +92,9 @@ probe("Reiche: Burg", async ({ ok, equal, player, dimension, wait }) => {
   // gleich mit der weißen Fahne: Über dem Hof schössen die Wachen sonst auf ihn wie auf jeden, der ungebeten kommt
   me.runCommand("replaceitem entity @s slot.weapon.mainhand 0 banner 1 15");
   lookForFlag(me);
+  // (schon vor dem Weg dorthin: Steht die Burg schnell, liest er den Hinweis, bevor die Suche nach ihr zu Ende ist)
+  const read = [];
+  watchTexts((who, kind, text) => who.id === me.id && read.push(JSON.stringify(text)));
   // das nächste kleine Reich, dessen Sitz nicht im Meer liegt
   let realm, place;
   const passed = new Set();
@@ -110,8 +113,6 @@ probe("Reiche: Burg", async ({ ok, equal, player, dimension, wait }) => {
   // ein simulierter Spieler hält keine Gegend geladen: Das macht eine Tickfläche – auch noch für die nächste Probe
   await world.tickingAreaManager.createTickingArea("kaw_burg", { dimension: place.dimension, from: { x: place.x - 40, y: 0, z: place.z - 40 }, to: { x: place.x + 40, y: 0, z: place.z + 40 } });
   say("Burg", realm.id, realm.design, [place.x, place.y, place.z], `nach ${Math.round((Date.now() - over) / 1000)} s`);
-  const read = [];
-  watchTexts((who, kind, text) => who.id === me.id && read.push(JSON.stringify(text)));
   // über dem Hof warten, bis alle da sind
   for (let i = 0; i < 40 && place.entry.s < 3; i++) {
     me.teleport({ x: place.x, y: place.y + 60, z: place.z });
