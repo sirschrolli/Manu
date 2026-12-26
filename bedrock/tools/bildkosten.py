@@ -9,6 +9,7 @@ und nennt die teuersten. Formeln ohne Abfrage (reine Zahlen) kosten nichts. Dazu
 „bedrock-samples“) neben ebenso vielen Wesen aus Minecraft, mit demselben Maß gerechnet: Alle Zahlen sind Obergrenzen (jeder Zweig, jede Haltung zählt)."""
 import json
 import os
+import re
 import sys
 from collections import Counter
 from functools import lru_cache
@@ -108,7 +109,10 @@ class Pack:
         moving = sum(self.entry(entry, table) for entry in scripts.get("animate", []))
         renders = [next(iter(r)) if isinstance(r, dict) else r for r in d.get("render_controllers", [])]
         drawing = sum(sum(map(price, formulas(self.renders.get(r, {})))) for r in renders) + sum(price(next(iter(r.values()))) for r in d.get("render_controllers", []) if isinstance(r, dict))
-        models = list(d.get("geometry", {}).values())
+        # nur was auch gezeichnet wird: Seit jede Gestalt ihr eigenes Modell hat (kaw/weld.py), liegt das volle nur noch als Vorlage daneben
+        shapes = {k.lower(): v for k, v in d.get("geometry", {}).items()}
+        used = {n.lower() for r in renders for n in re.findall(r"(?i)geometry\.(\w+)", json.dumps(self.renders.get(r, {})))}
+        models = [v for k, v in shapes.items() if k in used] or list(shapes.values())
         biggest = max(models, key=self.faces, default=None)
         return {"schritte": before + moving + drawing, "vorher": before, "bewegt": moving, "gezeichnet": drawing, "lagen": len(renders), "knochen": len(self.models.get(biggest, {}).get("bones", [])),
                 "flaechen": self.faces(biggest), "bilder": sum(self.memory(p) for p in set(d.get("textures", {}).values()))}
@@ -126,8 +130,8 @@ def groups(bills):
     for title, members in GROUPS.items():
         known = [(bills.get(("entity", name)) or theirs.get(name), n) for name, n in members.items()]
         if all(b for b, _ in known):
-            steps, layers, faces = (sum(count(b) * n for b, n in known) for count in (lambda b: b["schritte"], lambda b: b["lagen"], lambda b: b["flaechen"]))
-            print(f"== {title}: höchstens {steps} Schritte je Bild, {layers} Zeichenaufträge, {faces} Flächen im größten Modell")
+            steps, layers, faces, bones = (sum(b[key] * n for b, n in known) for key in ("schritte", "lagen", "flaechen", "knochen"))
+            print(f"== {title}: höchstens {steps} Schritte je Bild, {bones} Knochen, {layers} Zeichenaufträge, {faces} Flächen im größten Modell")
 
 
 def main():

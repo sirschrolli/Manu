@@ -134,11 +134,11 @@ OWN = {
     "sand_grain": fx("own", between(18, 36), f"0.034 + {R3} * 0.03", 0.004, 0.99, material=BLEND, spin=f"{R2} * 360", turn=f"({R4} - 0.5) * 340", color=shade(0.92, 1.0, 1.0, 0.88, 0.66),
                      alpha=f"math.min(1, {AGE} / 0.15) * math.min(1, (1 - {AGE}) / 0.3)", most=24),
     "sand_cloud": fx("own", between(50, 90), f"(1 + {R3} * 1.2) * (1 + 0.9 * {AGE})", 0.0, 0.995, material=BLEND, spin=f"{R2} * 360", turn=f"({R4} - 0.5) * 23",
-                     color=(f"math.min(1, 0.88 * SHADE)", "0.70 * SHADE", "0.47 * SHADE"), alpha=f"(0.35 + {R3} * 0.25) * math.min(1, {AGE} / 0.15) * math.min(1, (1 - {AGE}) / 0.3)", most=12),
+                     color=(f"math.min(1, 0.88 * SHADE)", "0.70 * SHADE", "0.47 * SHADE"), alpha=f"(0.55 + {R3} * 0.25) * math.min(1, {AGE} / 0.15) * math.min(1, (1 - {AGE}) / 0.3)", most=12),
     "snow_flurry": fx("own", between(20, 40), f"0.045 + {R3} * 0.045", 0.006, 0.99, material=BLEND, spin=f"{R2} * 360", turn=f"({R4} - 0.5) * 460", color=(0.93, 0.96, 1.0),
                       alpha=f"math.min(1, {AGE} / 0.15) * math.min(1, (1 - {AGE}) / 0.3)", most=24),
     "snow_drift": fx("own", between(50, 90), f"(1 + {R3} * 1.3) * (1 + 0.9 * {AGE})", 0.0, 0.995, material=BLEND, spin=f"{R2} * 360", turn=f"({R4} - 0.5) * 23", color=(0.93, 0.96, 1.0),
-                     alpha=f"(0.2 + {R3} * 0.16) * math.min(1, {AGE} / 0.15) * math.min(1, (1 - {AGE}) / 0.3)", most=12),
+                     alpha=f"(0.34 + {R3} * 0.2) * math.min(1, {AGE} / 0.15) * math.min(1, (1 - {AGE}) / 0.3)", most=12),
     # Die Hand beim Streicheln: fünf Bilder in 240 Millisekunden, die Finger auf dem Kopf
     "pat_hand": fx("own", 0.3, 0.425, friction=1.0, material=BLEND, offset=(0, 0.29, 0), most=1),
 }

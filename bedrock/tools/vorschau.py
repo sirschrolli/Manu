@@ -181,16 +181,16 @@ def render(geometry, texture, pose=None, yaw=35, pitch=18, size=(220, 220), hidd
     return Image.fromarray(np.clip(image, 0, 255).astype(np.uint8), "RGBA")
 
 
-def truth(text, look, poses):
-    """Rechnet eine Bedingung der Zeichensteuerung aus: Gestalt und Haltungen gelten, alles andere ist 0."""
+def truth(text, look, poses, kind=bool):
+    """Rechnet eine Bedingung der Zeichensteuerung aus (oder mit `kind` eine Zahl): Gestalt und Haltungen gelten, alles andere ist 0."""
     text = str(text).lower().replace("query.property('kingdomsatwar:look')", str(look)).replace("query.property('kingdomsatwar:poses')", str(poses))
     text = text.replace("query.any(", "ANY(").replace("math.mod(", "MOD(").replace("math.floor(", "INT(")
     text = re.sub(r"(query|variable|q|v)\.[a-z_]+(\([^()]*\))?", "0", text)
     text = text.replace("&&", " and ").replace("||", " or ").replace("!=", "≠").replace("!", " not ").replace("≠", "!=").replace("true", "1").replace("false", "0")
     try:
-        return bool(eval(text.strip(), {"__builtins__": {}}, {"MOD": lambda n, m: n % m, "INT": int, "ANY": lambda x, *rest: x in rest}))
+        return kind(eval(text.strip(), {"__builtins__": {}}, {"MOD": lambda n, m: n % m, "INT": int, "ANY": lambda x, *rest: x in rest}))
     except Exception:
-        return True
+        return kind(1)
 
 
 def load(paket, name, look=0, poses=0):
@@ -207,6 +207,12 @@ def load(paket, name, look=0, poses=0):
     file = rp / f"render_controllers/{name}.render_controllers.json"
     if file.exists():
         first = next(iter(json.loads(file.read_text())["render_controllers"].values()))
+        # je Gestalt ein eigenes Modell (kaw/weld.py): Eine Zahl wählt es aus
+        if chosen := re.fullmatch(r"(?i)(array\.\w+)\[(.*)\]", str(first.get("geometry", ""))):
+            shapes = next((v for k, v in first.get("arrays", {}).get("geometries", {}).items() if k.lower() == chosen[1].lower()), [])
+            name_ = shapes[int(truth(chosen[2], look, poses, float)) % len(shapes)].split(".")[-1] if shapes else ""
+            shape = d["geometry"].get(name_)
+            geo["minecraft:geometry"].sort(key=lambda g: g["description"]["identifier"] != shape)
         rules = [(k, v) for part in first.get("part_visibility", []) for k, v in part.items()]
         for bone in (b["name"] for b in geo["minecraft:geometry"][0]["bones"]):
             shown = True
