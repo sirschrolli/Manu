@@ -23,7 +23,15 @@ probe("totems", async ({ ok, equal, player, dimension, at, wait }) => {
     gear.setEquipment("Offhand", new ItemStack(`${MOD}totem_${name}`));
     await wait(24);
     for (const [key, value] of Object.entries(kind.stats ?? {})) ok(Math.abs(stat(me, key) - value) < 1e-6, `${name}: ${key} ${stat(me, key)} statt ${value}`);
-    if (kind.aura) ok(me.getEffect(kind.aura), `${name}: ${kind.aura} in der zweiten Hand`);
+    // (Nachtsicht nur, wo es dunkel ist, siehe core/dark.js: am hellen Tag bliche sie den Himmel aus)
+    const sight = kind.aura === "night_vision", hour = world.getTimeOfDay();
+    for (const [time, seen] of sight ? [[6000, false], [18000, true], [6000, false]] : []) {
+      world.setTimeOfDay(time);
+      await wait(60);
+      ok(!!me.getEffect("night_vision") === seen, `${name}: ${seen ? "nachts keine Nachtsicht" : "Nachtsicht am hellen Tag"}`);
+    }
+    if (sight) world.setTimeOfDay(hour);
+    else if (kind.aura) ok(me.getEffect(kind.aura), `${name}: ${kind.aura} in der zweiten Hand`);
     ok(me.hasTag("kaw_dim_52") === !!kind.unseen, `${name}: ${kind.unseen ? "Feinde bemerken ihn zu früh" : "verbirgt, was es nicht soll"}`);
     // ein Feind daneben, dann der tödliche Treffer
     const foe = dimension.spawnEntity("minecraft:husk", { x: at.x + 3.5, y: at.y, z: at.z + 0.5 });
