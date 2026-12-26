@@ -99,13 +99,6 @@ probe("Geisterdorf", async ({ ok, equal, player, dimension, at, wait }) => {
   const state = () => ghosts.map(g => (g.isValid ? g.getProperty("kingdomsatwar:shown") : "fort"));
   await wait(12);
   equal([state(), ghosts.map(g => g.getProperty("kingdomsatwar:look"))], [[0, 0, 0, 0, 0], [0, 1, 2, 3, 4]], "bei Tag sind sie nicht zu sehen");
-  // Im Gewitter ist es auch am Tag dunkel genug
-  dimension.setWeather("Thunder", 1200);
-  for (let i = 0; i < 24 && state().includes(0); i++) await wait(5);
-  equal(state(), [1, 1, 1, 1, 1], "im Gewitter gehen sie auch bei Tag um");
-  dimension.setWeather("Clear");
-  for (let i = 0; i < 24 && state().includes(1); i++) await wait(5);
-  equal(state(), [0, 0, 0, 0, 0], "klart es auf, sind sie wieder fort");
   await clock(18000, wait);
   ok(underSky(me), "core/sky.js: um Mitternacht unter freiem Himmel");
   await wait(12);

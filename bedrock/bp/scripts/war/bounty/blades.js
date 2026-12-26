@@ -15,7 +15,8 @@ export function stoneSword(bandit) {
   arm(bandit, "main", "minecraft:stone_sword");
 }
 world.afterEvents.entitySpawn.subscribe(guard("Steinschwert der Räuber", ({ entity, cause }) => {
-  if (entity.typeId === BANDIT && cause !== EntityInitializationCause.Loaded && !entity.hasTag(SWORD) && chance(1 / 3)) stoneSword(entity);
+  // (mancher ist im selben Augenblick schon wieder fort)
+  if (entity.isValid && entity.typeId === BANDIT && cause !== EntityInitializationCause.Loaded && !entity.hasTag(SWORD) && chance(1 / 3)) stoneSword(entity);
 }));
 onDamage("Steinschwert der Räuber", 4, hit => {
   if (hit.melee && hit.attacker.typeId === BANDIT && hit.attacker.hasTag(SWORD)) hit.amount *= WEAKER;
