@@ -8,6 +8,7 @@ import { play } from "../core/body.js";
 import { alive, health } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { kind } from "../core/kinds.js";
+import { late } from "../core/lag.js";
 import { read, write } from "../core/store.js";
 import { every, guard, later, report } from "../core/time.js";
 import { clamp, dist, facing, pick, randInt, yawTo } from "../core/vec.js";
@@ -236,6 +237,10 @@ export class Fight {
     this.was = undefined;
     const at = this.mob.location;
     this.windup = Math.max(1, typeof art.windup === "function" ? art.windup(this) : per(art.windup, this.familyName));
+    // Der Schlag gilt erst, wenn sein Ziel ihn bei sich sieht: Über einen Realm träfe er sonst auch den, der auf seinem Bild rechtzeitig fort war. Im eigenen Spiel ist
+    // das sofort. (Was wie der Fluchkreis eine Sekunde lang am Boden glüht und das Monster nicht festhält, wartet nicht; und was ohne Ausholen beginnt – kreisen, reiten,
+    // zupacken –, kündigt nichts an: Dort stünde es nur jedes Mal kurz still.)
+    this.late = this.windup > 1 && (art.control || art.own) ? late(target) : 0;
     this.yaw = target?.isValid ? yawTo(at, target.location) : this.mob.getRotation().y;
     if (this.controlled && art.root) {
       pace(this.mob, "Kunst", 0);
@@ -275,7 +280,7 @@ export class Fight {
       if (target && !valid(target)) return this.stop(true);
       this.face(art.lock === undefined || this.t < this.windup - art.lock);
       if (this.step("warn", this.t) === "stop") return this.stop(true);
-      if (++this.t >= this.windup) [this.phase, this.t] = ["act", 0];
+      if (++this.t >= this.windup + this.late) [this.phase, this.t] = ["act", 0];
     } else if (this.phase === "act") {
       const go = this.step("act", this.t++);
       if (!go || this.t > (art.longest ?? 200)) {

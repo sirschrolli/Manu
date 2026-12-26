@@ -16,6 +16,7 @@ import { onDamage } from "../../core/damage.js";
 import { everyone } from "../../core/everyone.js";
 import { particle, sound } from "../../core/fx.js";
 import { kind } from "../../core/kinds.js";
+import { late } from "../../core/lag.js";
 import { tappable } from "../../core/tap.js";
 import { guard, later, report } from "../../core/time.js";
 import { pick, randInt } from "../../core/vec.js";
@@ -34,7 +35,9 @@ export const KNIGHT = "kingdomsatwar:tourney_knight", TIED = "kaw:tourney";
 /** Unter diesem Tempo (Blöcke je Sekunde) zählt ein Treffer nicht; ab dem zweiten bricht die Lanze. */
 export const MIN_SPEED = 4, GALLOP = 8;
 /** So nah muss die Blicklinie an seinem Helm vorbeigehen (Helm), so weit daneben darf der Stoß treffen (Leib) und so weit darunter. */
-const HELM = 0.42, BODY = 0.55, BODY_LOW = 1.15, REACH = [2.5, 5.5], TRAIL = 5, COUCH = 11;
+const HELM = 0.42, BODY = 0.55, BODY_LOW = 1.15, REACH = [2.5, 5.5], COUCH = 11;
+/** So viele Stellen, an denen sein Helm eben war, gelten; so viele merken wir uns (für den, der am weitesten vom Server weg ist). */
+const TRAIL = 5, MEMORY = 13;
 export const PASSES = 3, MAX_PASSES = 6, ROUNDS = 3;
 const COUNTDOWN = 60, COUCH_AT = 4, RAISE_AFTER = 14, RESULT = 120, AWAY_LIMIT = 300, AWAY_RANGE = 64, ENTER_FROM = 12;
 const TROT = 0.2, ENTER = 0.25, CHARGE_MIN = 0.4, CHARGE_SKILL = 0.1, ACCELERATION = 0.06;
@@ -267,7 +270,7 @@ function charge(t, own, dimension, player) {
   if (seated) {
     // wo sein Helm war: Beim Spieler kommt das Bild ein paar Ticks später an – gezielt wird auf das, was er sieht
     own.trail.unshift(helmet(knight));
-    if (own.trail.length > TRAIL) own.trail.pop();
+    if (own.trail.length > MEMORY) own.trail.pop();
     if (t.timer === COUCH_AT) hands({ entity: knight }, 5);
     if (player && t.pp < 0) aimed(t, own, dimension, player);
   }
@@ -286,20 +289,24 @@ const helmet = knight => {
   return { x: p.x, y: p.y + 1.62 - 0.4, z: p.z };                          // der Reiter sitzt vier Zehntel tiefer, als er steht (rp/animations/krieg: ride)
 };
 
+/** Wo sein Helm war, als der Spieler ihn dort sah: Je weiter er vom Server weg ist (core/lag.js), desto weiter zurück – beide reiten, da sind es schnell drei Blöcke. */
+export const sighted = (trail, player) => trail.slice(late(player), late(player) + TRAIL);
+
 /** Zeigt die eingelegte Lanze auf ihn – vom Helm bis zum Sattel, in Reichweite? Am Handy zielt man gröber: Dort gilt etwas mehr. */
 function aimed(t, own, dimension, player) {
+  const heads = sighted(own.trail, player);
   if (own.struck && system.currentTick - own.struck < 4) {                 // das Spiel selbst hat den Stoß gemeldet
     own.struck = undefined;
     if (!mountOf(player)) return void ((t.pp = 0), hit(player, "§c", "on_foot"));
-    return score(t, own, dimension, player, helmHit(player, own.trail, 1.15));
+    return score(t, own, dimension, player, helmHit(player, heads, 1.15));
   }
   if (couched(player) < COUCH || !mountOf(player)) return undefined;
   const eye = player.getHeadLocation(), look = player.getViewDirection(), ease = player.inputInfo?.lastInputModeUsed === "Touch" ? 1.4 : 1;
-  for (const head of own.trail) {
+  for (const head of heads) {
     const reach = (head.x - eye.x) * look.x + (head.y - eye.y) * look.y + (head.z - eye.z) * look.z;
     if (reach < REACH[0] || reach > REACH[1]) continue;
     const q = { x: eye.x + look.x * reach, y: eye.y + look.y * reach, z: eye.z + look.z * reach }, below = head.y - q.y;
-    if (Math.hypot(q.x - head.x, q.z - head.z) <= BODY * ease && below >= -0.35 * ease && below <= BODY_LOW) return score(t, own, dimension, player, helmHit(player, own.trail, ease));
+    if (Math.hypot(q.x - head.x, q.z - head.z) <= BODY * ease && below >= -0.35 * ease && below <= BODY_LOW) return score(t, own, dimension, player, helmHit(player, heads, ease));
   }
   return undefined;
 }

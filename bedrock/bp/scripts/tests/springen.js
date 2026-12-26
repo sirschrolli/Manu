@@ -1,9 +1,12 @@
 // Was man überspringen soll, lässt sich überspringen – auch über einen Realm. Der Spieler springt so, dass die Welle auf SEINEM Bildschirm genau unter seinem höchsten Punkt durchläuft,
 // oder erst, wenn sie fast bei ihm ist; der Server erfährt davon `late` Ticks später (allein etwa einer, über einen Realm drei bis fünf). Wer stehen bleibt, wird getroffen.
-import { BlockVolume, system } from "@minecraft/server";
+import { BlockVolume, system, world } from "@minecraft/server";
 import { nova } from "../boss/core/index.js";
 import { ripple } from "../boss/hueter/guardian.js";
+import { line } from "../boss/welten/anni.js";
 import { crescent } from "../boss/welten/common.js";
+import { surf } from "../boss/welten/karkinos.js";
+import { highRing, sickle } from "../boss/welten/schrolli_licht.js";
 import { ARTS, fightOf } from "../mobs/fight.js";
 import { MOVES } from "../data/combat.js";
 import { field } from "./lib/welten.js";
@@ -110,9 +113,80 @@ probe("springen_koenig", async t => {
   place.clean();
 }, { seconds: 260 });
 
+// Was seine eigene Rechnung hat: Schrollis Sichel und sein Ring in Kopfhöhe, die Brandungswelle des Karkinos, die Zeilen der Anni (der König leiht ihnen seinen Platz)
+probe("springen_rest", async t => {
+  const { ok, equal, wait } = t, { boss, me, act, body, place, at } = await field(t, "kingdomsatwar:shattered_king", { x: 4000, away: 6 });
+  /** `run()` lässt es los und sagt, nach wie vielen Ticks man es bei sich sieht. */
+  const dodge = async ({ run, duck }, [late, lead] = []) => {
+    if (boss.attack) boss.endAttack();
+    boss.idle = 1e6;
+    boss.fury?.hold(1e6);
+    boss.jobs = [];
+    boss.place({ x: at.x, y: at.y + 2.5, z: at.z }, -90);
+    me.clearVelocity();
+    me.teleport({ x: at.x + 6, y: at.y, z: at.z });
+    for (let i = 0; i < 40 && !(me.isOnGround && i > 5); i++) await wait(1);
+    body.heal();
+    body.take();
+    const there = system.currentTick + run();
+    if (late !== undefined) await until(wait, there + late - lead), act(...(duck ? ["sneak", true] : ["jump"]));
+    await until(wait, there + 14);
+    if (duck) await act("sneak", false);
+    return body.take().length;
+  };
+  for (const [name, art] of Object.entries({
+    "Sichel aus Licht": { run: () => (sickle(boss, { ...at }, -90, { life: 24 }), (6 - 1.1) / 0.85) },
+    Brandungswelle: { run: () => (surf(boss, { ...at }), (6 - 2) / 0.45) },
+    "rote Zeile": { run: () => (line(boss, true, -90, 8), 8 + 90 / 8) },
+    "blaue Zeile": { duck: true, run: () => (line(boss, false, 90, -8), 8 + 90 / 8) },
+    "Ring in Kopfhöhe": { duck: true, run: () => (highRing(boss, { ...at }, { life: 24, damage: 6 }), (6 - 2) / 0.6) },
+  })) {
+    ok(await dodge(art) > 0, `${name}: wer stehen bleibt, den trifft sie nicht`);
+    const hits = [];
+    for (const jump of JUMPS) hits.push(await dodge(art, jump));
+    equal(hits, JUMPS.map(() => 0), `${name}: wer ${art.duck ? "sich duckt" : "springt"}, wird getroffen (${TOLD})`);
+  }
+  boss.leave();
+  await wait(3);
+  place.clean();
+}, { seconds: 150 });
+
+// Der Hufschlag des Minotaurus: Ein Kreis füllt sich, dann bebt der Boden
+probe("springen_hufschlag", async t => {
+  const { ok, equal, wait } = t, { boss, me, act, body, place, at } = await field(t, "kingdomsatwar:minotaur", { x: 4400, away: 5 });
+  const stomp = async ([late, lead] = []) => {
+    if (boss.attack) boss.endAttack();
+    boss.idle = 1e6;
+    boss.data.next = 1e9;                                          // (kein Hieb im Gehen dazwischen)
+    boss.place({ x: at.x, y: at.y, z: at.z }, -90);
+    me.clearVelocity();
+    me.teleport({ x: at.x + 5, y: at.y, z: at.z });
+    for (let i = 0; i < 40 && !(me.isOnGround && i > 5); i++) await wait(1);
+    body.heal();
+    body.take();
+    boss.force("stomp", me);
+    let leapt = late === undefined;
+    for (let i = 0; i < 40 && boss.attack && boss.t < 34; i++) {
+      await wait(1);
+      if (!leapt && boss.t >= 20 + late - lead) leapt = true, act("jump");
+    }
+    return body.take().length;
+  };
+  equal(await stomp(), 1, "wer stehen bleibt, wird nicht genau einmal getroffen");
+  const hits = [];
+  for (const jump of JUMPS) hits.push(await stomp(jump));
+  equal(hits, JUMPS.map(() => 0), `wer springt, wird getroffen (${TOLD})`);
+  ok(boss.valid, "der Minotaurus ist fort");
+  boss.leave();
+  await wait(3);
+  place.clean();
+}, { seconds: 60 });
+
 // Die Spindel der Sternenweberin: Alle 37 Ticks läuft einer ihrer vier Fäden durch, sechsmal muss man springen
 probe("springen_spindel", async t => {
   const { ok, equal, wait } = t, { boss, me, act, body, place, at } = await field(t, "kingdomsatwar:star_weaver", { x: 3400, away: 8 });
+  // Nur die Fäden zählen: Im Dunkeln beißt auch einmal ein Tier, das dort herumläuft
+  const struck = [], listen = world.afterEvents.entityHurt.subscribe(({ hurtEntity, damageSource }) => void (hurtEntity.id === me.id && struck.push(damageSource.cause)));
   const whirl = async (far, late) => {
     if (boss.attack) boss.endAttack();
     boss.idle = 1e6;
@@ -132,21 +206,23 @@ probe("springen_spindel", async t => {
     let next = COME, there = false;
     /** So viele Ticks, bis der nächste Faden (wie gezeichnet) bei diesem Ort ist */
     const coming = l => (((Math.atan2(l.z - c.z, l.x - c.x) - boss.run.angle) % quarter) + quarter) % quarter / turn;
-    const jumps = [], hits = [];
+    const jumps = [], hits = [], others = [];
+    struck.length = 0;
     for (let i = 0; i < 150 && boss.attack && boss.t < 140; i++) {
       await wait(1);
-      if (body.take().length) hits.push(boss.t);
+      for (const cause of struck.splice(0)) cause === "magic" ? hits.push(boss.t) : others.push(`${cause} ${boss.t}`);
       if (!there && boss.t >= COME && coming(spot) > 16 && coming(spot) < 32) there = true, me.teleport(spot);
       if (!there || late === undefined || boss.t < next || Math.abs(coming(me.location) + late - UP) > 0.6) continue;
       next = boss.t + 14;
       jumps.push(boss.t);
       act("jump");
     }
-    return { hits, jumps };
+    return { hits, jumps, ...(others.length ? { others } : {}) };
   };
   ok((await whirl(8)).hits.length > 1, "wer stehen bleibt, den treffen die Fäden nicht");
   const seen = [];
   for (const [far, late] of [[8, 1], [8, 3], [8, 4], [12, 3]]) seen.push(await whirl(far, late));
+  world.afterEvents.entityHurt.unsubscribe(listen);
   console.warn(`[KAW] MESSUNG Spindel ${JSON.stringify(seen)}`);
   equal(seen.map(s => s.hits), [[], [], [], []], "wer über die Fäden springt, wird getroffen (in welchem Tick)");
   ok(seen.every(s => s.jumps.length >= 2), `er springt nicht oft genug (${JSON.stringify(seen.map(s => s.jumps))})`);

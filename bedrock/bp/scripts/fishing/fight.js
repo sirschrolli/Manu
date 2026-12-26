@@ -12,13 +12,14 @@ import { ITEMS } from "./species.js";
 const STEP = 1 / 120, START = 0.3, LIFT = 2.5, GRAVITY = 2.1, MAX = 1.5, KICK = 0.45, GRACE = 0.6, EDGE = 0.012, CHEST = 1.7, TIMEOUT = 20 * 150;
 /**
  * So schnell läuft die Zeit im Wasser (`pace`), so viel breiter ist die Zone (`soft`), so viel langsamer reißt sich der Fisch los (`patient`); in Java alles 1.
- * Als Bild gilt dasselbe – das Gerät zeigt, was gerade ist –, nur wer weit weg spielt (`lag`: Ticks, craft/play.js), bekommt etwas Luft: So hat es niemand schwerer
- * als in Java. Die Textzeile hinkt nach und springt; dort schwimmt er in Zeitlupe.
+ * Als Bild gilt dasselbe – das Gerät zeigt, was gerade ist –, nur gehorcht die Zone dem, der weit weg spielt (`lag`: Ticks, core/lag.js), um so viel später; dafür
+ * schwimmt sein Fisch langsamer, und die Zone ist breiter. Durchgespielt (tests/verzug.js): So gelingen einem, der seine eigenen Tasten mitrechnet, bei sechs Ticks Weg
+ * dieselben Fänge wie im eigenen Spiel; vorher war es bei den seltenen weniger als die Hälfte. Die Textzeile hinkt nach und springt; dort schwimmt er in Zeitlupe.
  */
 export function manners(shown = "picture", lag = 1) {
   if (shown === "line") return { pace: 0.6, soft: 1.16, patient: 1.15 };
-  const far = clamp((lag - 1) / 3, 0, 1);
-  return { pace: 1 - 0.1 * far, soft: 1 + 0.03 * far, patient: 1 + 0.03 * far };
+  const far = clamp(lag - 1.5, 0, 8.5);
+  return { pace: 1 - 0.05 * far, soft: 1 + 0.025 * far, patient: 1 + 0.025 * far };
 }
 const AGILITY = [0, 0.3, 0.55, 0.8, 1];
 export const catchSeconds = d => 3.4 + 3.2 * d;

@@ -1,4 +1,5 @@
 // Die Nahkampf-Künste der Monster (Java: entity/combat/moves/MeleeMoves). Fristen, Reichweiten, Stärken und Halbmesser kommen aus data/combat.js.
+import { over } from "../../core/body.js";
 import { effect, heal, health } from "../../core/combat.js";
 import { apply } from "../../core/effects.js";
 import { clamp, dist, flat, lerp, norm, rand, sub, yawTo } from "../../core/vec.js";
@@ -62,8 +63,10 @@ arts({
     },
     warn(f, t) {
       if (t === f.windup - f.art.lock) {
+        // voll ist der Kreis, wenn es gilt; sein Rand bleibt, bis es einschlägt (`late`)
         f.a = impact(f);
         warnRing(f.dimension, f.a, f.art.num.RADIUS, f.art.lock + 1, f.color);
+        if (f.late) warnRing(f.dimension, f.a, f.art.num.RADIUS, f.art.lock + 1 + f.late, f.color, false);
       } else if (t < f.windup - f.art.lock && t % 3 === 0) dust(f.dimension, chest(f.mob, 1.1), f.color, { count: 3, wide: 0.25 });
     },
     act(f) {
@@ -85,7 +88,7 @@ arts({
   SWEEP: {
     begin(f) {
       voice(f.mob);
-      warnRing(f.dimension, f.mob.location, f.art.num.RADIUS, f.windup + 2, f.color, false);
+      warnRing(f.dimension, f.mob.location, f.art.num.RADIUS, f.windup + 2 + f.late, f.color, false);
     },
     act(f, t) {
       if (t === 0) {
@@ -335,8 +338,7 @@ arts({
       if (t === 1) {
         const at = f.mob.location, r = f.art.num.RADIUS;
         for (const victim of f.victims(at, r + 0.6)) {
-          const low = victim.isOnGround || victim.location.y - at.y < 0.45;
-          if (!low || Math.abs(victim.location.y - at.y) > 2.4 || flat(victim.location, at) > r + halfWidth(victim) || !f.inFront(victim, 85)) continue;
+          if (over(victim, at.y, Infinity) || Math.abs(victim.location.y - at.y) > 2.4 || flat(victim.location, at) > r + halfWidth(victim) || !f.inFront(victim, 85)) continue;
           f.strike(victim);
           effect(victim, "slowness", f.art.num.STUMBLE, 3);
           groundDust(f.dimension, victim.location, 14, 0.3, 1.6);

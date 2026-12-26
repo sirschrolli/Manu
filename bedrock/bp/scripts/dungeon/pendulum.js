@@ -1,9 +1,10 @@
 // Das Pendelbeil: Unter dem Deckenstein mit seinem Bronzelager hängt eine eiserne Stange mit einer sichelförmigen Klinge und schwingt unablässig quer über den
 // Gang. Wen sie streift, den verletzt sie und stößt ihn zur Seite. Mit Redstone steht sie still. Die Klinge ist ein eigenes Wesen; jeden Schwung (56 Ticks)
-// stößt der Block selbst an (bp/blocks/dungeon.patch.json), auf den Bildschirmen und hier im selben Augenblick – so trifft sie, wo man sie sieht.
+// stößt der Block selbst an (bp/blocks/dungeon.patch.json), auf den Bildschirmen und hier im selben Augenblick; getroffen wird, wo man sie sieht (`apart`).
 import { system, world } from "@minecraft/server";
 import { block } from "../core/components.js";
 import { particle, sound } from "../core/fx.js";
+import { late } from "../core/lag.js";
 import { guard } from "../core/time.js";
 import { isFirm } from "../world/ground.js";
 import { floorMod } from "./java.js";
@@ -51,6 +52,14 @@ export function bladeAt({ at, axis, reach, start }, now = system.currentTick) {
   const turn = ((now - start) / PERIOD) * Math.PI * 2, angle = AMPLITUDE * Math.sin(turn), along = Math.sin(angle) * reach;
   return { x: at.x + 0.5 + (axis === "x" ? along : 0), y: at.y - DROP - Math.cos(angle) * reach, z: at.z + 0.5 + (axis === "z" ? along : 0), sign: Math.cos(turn) >= 0 ? 1 : -1, angle };
 }
+/** Wie weit jemand von der Klinge weg ist: entlang ihres Schwungs, quer dazu, und so hoch stehen seine Füße über ihr. Ein Spieler weicht der Klinge aus, die er SIEHT – das ist
+ *  die von eben (core/lag.js): Unten ist sie bis zu einem halben Block je Tick schnell, über einen Realm also längst woanders. */
+export function apart(own, victim, now = system.currentTick) {
+  const blade = bladeAt(own, now - late(victim)), p = victim.location, x = p.x - blade.x, z = p.z - blade.z;
+  return { along: Math.abs(own.axis === "x" ? x : z), across: Math.abs(own.axis === "x" ? z : x), high: p.y - blade.y, sign: blade.sign };
+}
+/** So weit (Anteil der Stange) kommt die Klinge von ihrem tiefsten Punkt fort. */
+const WIDE = 0.75;
 function cut() {
   for (const [id, own] of swings) {
     const now = system.currentTick, { dimension, axis, at } = own;
@@ -63,10 +72,11 @@ function cut() {
     // tief unten rauscht sie vorbei, oben am Wendepunkt knarrt die Kette
     if (Math.sign(blade.angle) !== Math.sign(before.angle)) sound(dimension, "PLAYER_ATTACK_SWEEP", blade, { volume: 0.55, pitch: 0.55 });
     else if (blade.sign !== before.sign) sound(dimension, "CHAIN_STEP", { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { volume: 0.25, pitch: 0.6 });
-    for (const victim of dimension.getEntities({ location: { x: blade.x, y: blade.y - 0.6, z: blade.z }, maxDistance: 2.6, excludeTypes: [BLADE, "minecraft:item", "minecraft:xp_orb", "minecraft:arrow"] })) {
-      const p = victim.location, along = Math.abs((axis === "x" ? p.x - blade.x : p.z - blade.z)), across = Math.abs(axis === "x" ? p.z - blade.z : p.x - blade.x);
-      if (along > 1.25 || across > 0.55 || p.y > blade.y + 0.35 || p.y + 1.8 < blade.y - 0.45 || !springs(victim) || !trapHurt(victim, DAMAGE)) continue;
-      const push = 1.1 * blade.sign;
+    const lowest = { x: at.x + 0.5, y: at.y - DROP - own.reach - 0.6, z: at.z + 0.5 };
+    for (const victim of dimension.getEntities({ location: lowest, maxDistance: 2.6 + WIDE * own.reach, excludeTypes: [BLADE, "minecraft:item", "minecraft:xp_orb", "minecraft:arrow"] })) {
+      const { along, across, high, sign } = apart(own, victim, now);
+      if (along > 1.25 || across > 0.55 || high > 0.35 || high + 1.8 < -0.45 || !springs(victim) || !trapHurt(victim, DAMAGE)) continue;
+      const p = victim.location, push = 1.1 * sign;
       if (victim.typeId === "minecraft:player") victim.applyKnockback({ x: axis === "x" ? push : 0, z: axis === "z" ? push : 0 }, 0.32);
       else victim.applyImpulse({ x: axis === "x" ? push : 0, y: 0.32, z: axis === "z" ? push : 0 });
       particle(dimension, "crit", { ...p, y: p.y + 1.1 }, { count: 10, spread: { x: 0.3, y: 0.4, z: 0.3 }, speed: 0.3 });

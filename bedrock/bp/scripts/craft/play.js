@@ -15,6 +15,7 @@
 import { ButtonState, InputButton, InputPermissionCategory, system, world } from "@minecraft/server";
 import { G } from "../data/craft_glyphs.js";
 import { alive } from "../core/combat.js";
+import { keepLag, lagOf, learnLag } from "../core/lag.js";
 import { engage } from "../core/menu.js";
 import { mark } from "../core/screen.js";
 import { actionbar, hold, join, t } from "../core/text.js";
@@ -39,27 +40,15 @@ const same = (a, b) => a && b && a.x === b.x && a.y === b.y && a.z === b.z;
 export const busy = (dimension, at) => [...sessions.values()].some(s => s.block && s.dimension.id === dimension.id && same(s.at, at));
 
 // ------------------------------------------------------------------------------------------- wie weit das Bild nachhinkt
-/** Jeder Spieler sieht die Anzeige ein paar Ticks später und sein Tippen kommt später an. Wie viel, lernen wir aus seinen Schlägen – und merken es uns: Der Weg zu
- *  dieser Welt ist morgen noch derselbe. */
-const lags = new Map();
-const LAG = 2, LEARNED = "kaw:lag";
-export function lagOf(player) {
-  if (!lags.has(player.id)) lags.set(player.id, clamp(Number(player.getDynamicProperty?.(LEARNED)) || LAG, 0.5, 7));
-  return lags.get(player.id);
-}
-function remember(player) {
-  const lag = Math.round(lagOf(player) * 10) / 10;
-  if (Math.abs(lag - (player.getDynamicProperty(LEARNED) ?? LAG)) > 0.25) player.setDynamicProperty(LEARNED, lag);
-}
+/** Jeder Spieler sieht die Anzeige ein paar Ticks später und sein Tippen kommt später an. Wie viel, lernen wir aus seinen Schlägen (core/lag.js); im Kampf hilft es
+ *  ihm dann auch. */
+export { lagOf, learnLag };
+const NEAR = 2;                      // bis hierhin (Ticks) bleiben die Felder so schmal, wie sie sind
 /** Je weiter der Weg, desto ungenauer kommt auch an, wann er drückte: Dafür werden die Felder breiter – zu sehen wie gewertet –, bis zu zwei Fünftel. */
-const room = lag => 1 + clamp((lag - LAG) * 0.2, 0, 0.4);
+const room = lag => 1 + clamp((lag - NEAR) * 0.2, 0, 0.4);
 /** Zu welchem Augenblick (Millisekunden) passte das, was der Spieler sah, als er drückte? Genauer als ein Tick lässt es sich nicht sagen: drei Stellen darin, die mittlere
  *  in der Mitte. Gewertet wird die beste. */
 export const moments = (input, me) => [0.15, 0.5, 0.85].map(f => me.now - input.lag * 50 - input.since * f);
-/** `error`: so viele Ticks nach dem (schon ausgeglichenen) Ziel kam der Schlag. */
-export function learnLag(player, error) {
-  if (Math.abs(error) < 6) lags.set(player.id, clamp(lagOf(player) + error * 0.25, 0.5, 7));
-}
 
 /** Volltreffer in Folge klettern die Tonleiter hinauf (`run`: der wievielte), der erste danebene fängt sie von vorn an. */
 const SCALE = [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2];
@@ -183,7 +172,7 @@ export function play(player, game, { at = player.location, block, reach = 6, kee
         const next = keep && result !== undefined;                     // gleich das nächste Bild: Bis dahin schreibt niemand dazwischen
         hold(player, next ? 3 : 0);                                    // sonst gehört die Zeile wieder allen
         if (player.isValid) {
-          remember(player);
+          keepLag(player);
           if (s.painted && !next) wipe(player);
         }
         if (!sessions.size) stopLoop();
@@ -335,6 +324,5 @@ function stopLoop() {
 }
 world.beforeEvents.playerLeave.subscribe(guard("Minispiel: gegangen", ({ player }) => {
   const s = sessions.get(player.id);
-  lags.delete(player.id);
   if (s) soon(() => s.finish(undefined));
 }));

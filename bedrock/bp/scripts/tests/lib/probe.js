@@ -11,6 +11,7 @@
 // Schreibt je Probe „[KAW] PROBE name: n gut, m schlecht“ und am Ende „[KAW] PROBEN ENDE“.
 import { system, world } from "@minecraft/server";
 import { emit } from "../../core/bus.js";
+import { pretendLag } from "../../core/lag.js";
 import { clearAnswers } from "../../core/menu.js";
 import { weatherNow } from "../../core/sky.js";
 import { watchKeys } from "../../core/text.js";
@@ -78,6 +79,7 @@ async function player({ name = `Probe${++spawned}`, at = { x: HOME.x + 0.5, y: H
   }
   if (!me) throw new Error("Kein Probenspieler (läuft die Probe ohne BETA=1?)");
   await system.waitTicks(10);
+  pretendLag(me, 1);                                             // er sitzt auf dem Server selbst: wie im eigenen Spiel (andere Wege: tests/verzug.js)
   me.teleport(at);
   await system.waitTicks(5);
   const act = async (action, ...args) => {

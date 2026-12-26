@@ -1,7 +1,7 @@
 // Schrollis Handwerkszeug: Gestalt und Maße, Schweben und Schreiten, Strahlen, Speere, Säulen und Ringe aus Licht – und seine Stimme. Die Künste selbst
 // stehen in schrolli_himmel.js (Luft), schrolli_klinge.js (Boden), schrolli_wahr.js und schrolli_sonne.js (Wahre Gestalt, der Allmächtige).
 // Zeiten in Ticks seit Beginn der Kunst, wie in Java (SchrolliAttacks).
-import { attack, bossCard, fx, middle, unit, wrap } from "../core/index.js";
+import { attack, bossCard, fx, middle, over, unit, wrap } from "../core/index.js";
 import { scene } from "../../core/screen.js";
 import { join, t, tell, title } from "../../core/text.js";
 import { dist, flat, lerp, rand, randInt } from "../../core/vec.js";
@@ -189,9 +189,9 @@ export const ring = (boss, p, { size = 2, speed = 0.6, life = 30, damage, color 
 /** Ein Ring in Kopfhöhe (ducken!). */
 export function highRing(boss, p, { size = 2, speed = 0.6, life = 30, damage, color = CYAN, hit = new Set() }) {
   fx.wave(boss.dimension, raised(p, 1.5), size, size + speed * life, life, { color: HEX[color], sprite: "glow", height: 0.3 });
-  boss.during(life, i => {
-    const r = size + speed * (i + 1);
-    for (const e of boss.around(p, r + 1.2, 4)) {
+  boss.during(life + fx.DELAY, i => {
+    const r = size + speed * (i + 1 - fx.DELAY);           // (er trifft, wenn man ihn bei sich sieht)
+    if (r > size) for (const e of boss.around(p, r + 1.2, 4)) {
       const d = flat(e.location, p), tall = e.isSneaking || e.isSwimming ? 1.5 : 1.8;
       if (hit.has(e.id) || Math.abs(d - r) > 0.9 || e.location.y + tall < p.y + 1.62 || e.location.y > p.y + 2.4) continue;
       boss.hit([e], { damage, cause: "magic", push: [0.7, 0.35], from: p, once: hit });
@@ -330,9 +330,11 @@ export function sickle(boss, from, yaw, { span = 8, speed = 0.85, life = 34, dam
         const x = rand(-0.9, 0.9), s = BULGE * (1 - x * x) - 0.2;
         fx.burst(q.dimension, "star", { x: c.x + side.x * x * half + f.x * s, y: c.y + 0.8, z: c.z + side.z * x * half + f.z * s }, { n: 2, radius: 0.2, speed: 0.5, size: 0.24, ticks: 14, color: HEX[color] });
       }
-      for (const e of boss.around(c, half + 1.6, 2.2)) {
-        const l = e.location, rx = l.x - c.x, rz = l.z - c.z, across = rx * side.x + rz * side.z, up = l.y - c.y;
-        if (struck.has(e.id) || Math.abs(across) > half + 0.3 || up < -1 || up > 1.1) continue;
+      if (i < fx.DELAY) return;
+      const seen = { x: c.x - f.x * speed * fx.DELAY, y: c.y, z: c.z - f.z * speed * fx.DELAY };           // (sie trifft, wo man sie sieht)
+      for (const e of boss.around(seen, half + 1.6, 2.2)) {
+        const l = e.location, rx = l.x - seen.x, rz = l.z - seen.z, across = rx * side.x + rz * side.z, up = l.y - c.y;
+        if (struck.has(e.id) || Math.abs(across) > half + 0.3 || up < -1 || over(e, c.y, 1.1)) continue;
         const x = Math.max(-1, Math.min(1, across / half)), ahead = rx * f.x + rz * f.z - BULGE * (1 - x * x);
         if (ahead < -1.2 || ahead > 0.8) continue;
         boss.hit([e], { damage, cause: "magic", once: struck });

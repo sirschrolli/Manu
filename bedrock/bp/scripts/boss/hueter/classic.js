@@ -3,7 +3,7 @@
 import { ItemStack } from "@minecraft/server";
 import { emit, on } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
-import { attack, blink, bossOf, charge, defineShot, field, free, fx, give, leap, placeFor, spin, strike, toward, volley, wallAt, when } from "../core/index.js";
+import { attack, blink, bossOf, charge, defineShot, field, free, fx, give, leap, over, placeFor, spin, strike, toward, volley, wallAt, when } from "../core/index.js";
 import { call, nova, rift } from "./arts.js";
 import { mini, stance } from "./mini.js";
 import { crumble, hoist, hurl, rockfall } from "./stones.js";
@@ -380,12 +380,13 @@ mini("minotaur", {
         play(boss, [bull("ambient"), 2, 0.9]);
       },
       tick(boss, target, t, run) {
+        // (er trifft, wenn man ihn bei sich sieht)
+        if (t === 20 + fx.DELAY) boss.hit(boss.around(run.at, 7, 1).filter(e => !over(e, run.at.y, Infinity)), { damage: 9, push: [0.6, 0.6], from: run.at, afflict: ill("slowness", 40, 1) });
         if (t !== 20) return;
         play(boss, [["GENERIC_EXPLODE", 1.6, 0.5], [bull("step"), 2.5, 0.75]]);
         boss.shake(24, 0.6, 14);
         fx.wave(boss.dimension, run.at, 0.8, 7.2, 10, { color: BLOOD, sprite: "dust" });
         fx.flat(boss.dimension, "cracks", run.at, 2.5, 5, 40, { color: 0x6a3020, glow: false });
-        boss.hit(boss.around(run.at, 7, 1).filter(e => e.isOnGround), { damage: 9, push: [0.6, 0.6], from: run.at, afflict: ill("slowness", 40, 1) });
       },
     }),
     attack({

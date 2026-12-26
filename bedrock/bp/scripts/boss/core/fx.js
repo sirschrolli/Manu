@@ -45,10 +45,13 @@ export const SPARKS = {
 export const signs = { heard: undefined, drawn: undefined };
 
 /**
- * So viele Ticks hinkt, was wir vom Spieler wissen, hinter dem her, was er sieht und tut (Weg zum Gerät und zurück, über einen Realm eine Zehntelsekunde und
- * mehr). Warnkreise sind darum so viel früher voll, Wellen treffen so viel später, und wer gerade hinausläuft, ist schon draußen (foes.js).
+ * So viele Ticks hinkt, was wir vom Spieler wissen, hinter dem her, was er sieht und tut (Weg zum Gerät und zurück, über einen Realm zwei Zehntelsekunden und
+ * mehr). Warnkreise sind darum so viel früher voll, Wellen treffen so viel später, und wer gerade hinausläuft, ist schon draußen (foes.js). Eine Welle läuft für
+ * alle zugleich, darum eine feste Zahl; wie weit jemand wirklich weg ist, weiß core/lag.js. Auf dem Server geprobt (tests/springen.js): Mit 4 lässt sich jede Welle
+ * überspringen, ob einer im eigenen Spiel steht (Weg 1) oder fünf Ticks weit weg. Nach der Rechnung träfe ab 5 der Drachenring den, der im eigenen Spiel früh springt;
+ * der Sternenstrahl des Königs täte es schon ab 4 und bleibt darum bei 3 (boss/welten/koenig.js).
  */
-export const DELAY = 3;
+export const DELAY = 4;
 
 const rgb = new Map();
 function tint(color) {

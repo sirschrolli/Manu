@@ -161,7 +161,8 @@ const beam = art("beam", "beam", 110, {
     const yaw = run.from + (i - LOAD) / (110 - LOAD) * 200;
     boss.yaw = boss.head = yaw;
     if (i % 2) {
-      // Er trifft, wenn man ihn bei sich sieht: Gezeichnet wird er an den geraden Ticks, dieser hier ist drei Ticks alt (DELAY)
+      // Er trifft, wenn man ihn bei sich sieht: Gezeichnet wird er an den geraden Ticks, dieser hier ist drei Ticks alt (einen weniger als DELAY: Er braucht länger, um an einem
+      // vorbeizulaufen, als eine Welle; mit vier käme im eigenen Spiel wieder herunter, wer rechtzeitig sprang – tests/springen.js)
       const [seen] = run.past;
       if (run.past.length > 1) boss.hit(boss.foes.all().filter(e => sears(e, seen)), { damage: HAND * 0.9, cause: "magic", afflict: e => give(e, "slowness", 30, 1) });
       return;

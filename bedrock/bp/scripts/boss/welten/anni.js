@@ -1,7 +1,7 @@
 // Anni der Troll: riesig, bucklig und kaputt – er haust in einer Fehlerzone und glitcht wie ein Spielfehler. Er hängt mitten im Hieb fest, springt durch
 // den Raum, läuft durch Wände, und manche Treffer werden „nicht registriert“. Unter halber Kraft stürzt er ab und startet im Fehlermodus neu; statt zu
 // sterben, lädt er seine Sicherung und kommt als Anni 2.0 wieder. (AnniTrollEntity)
-import { attack, bossCard, defineBoss, fx, give, groundY, setBar, toward } from "../core/index.js";
+import { attack, bossCard, defineBoss, fx, give, groundY, over, setBar, toward } from "../core/index.js";
 import { CLIPS } from "../../data/looks.js";
 import { join, t, title } from "../../core/text.js";
 import { flat, rand, randInt } from "../../core/vec.js";
@@ -325,20 +325,21 @@ const scanline = art("scanline", 8, 96, {
   },
 });
 /** Eine Zeile: `start` und `speed` in Grad (Winkel wie atan2(z, x)); acht Ticks blass, dann fegt sie einmal ganz herum. */
-function line(boss, low, start, speed) {
+export function line(boss, low, start, speed) {
   // Wen eine Zeile eben hochgeworfen hat, der kann weder springen noch sich ducken: Bis er wieder steht, lässt ihn die nächste aus (in Java trifft sie ihn im Flug)
   const thrown = (boss.data.thrown ??= new Map()), flying = e => !e.isOnGround && boss.age - (thrown.get(e.id) ?? -1e9) < 24;
   const c = boss.ground(boss.pos), up = low ? 0.45 : 1.62, hit = new Set(), sweep = Math.ceil(360 / Math.abs(speed)), damage = scaled(boss, 12);
   const p = prop(boss, "zeile", { ...c, y: c.y + up }, {
-    kind: "zeile", life: 8 + sweep, yaw: start - 90,
+    kind: "zeile", life: 8 + sweep + fx.DELAY, yaw: start - 90,
     tick(p, i) {
       if (i <= 8) return;
       if (i === 9) p.stage(speed > 0 ? 1 : 2);
-      const a0 = start + speed * (i - 9), a1 = a0 + speed;
-      p.face(a1 - 90, 0);
+      p.face(start + speed * Math.min(i - 8, sweep) - 90, 0);
+      if (i < 9 + fx.DELAY) return;
+      const a0 = start + speed * (i - 9 - fx.DELAY), a1 = a0 + speed;            // (sie trifft, wo man sie sieht)
       for (const e of boss.around(c, SCAN + 0.4, 3)) {
         const l = e.location, d = flat(l, c), tall = e.isSneaking ? 1.5 : e.getAABB().extent.y * 2;
-        if (hit.has(e.id) || d < 0.5 || c.y + up < l.y || c.y + up > l.y + tall || flying(e)) continue;
+        if (hit.has(e.id) || d < 0.5 || (low ? over(e, c.y, up) : c.y + up < l.y || c.y + up > l.y + tall) || flying(e)) continue;
         const wide = Math.atan2(0.45, d) * 180 / Math.PI, lo = Math.min(a0, a1) - wide, at = Math.atan2(l.z - c.z, l.x - c.x) * 180 / Math.PI;
         if ((((at - lo) % 360) + 360) % 360 > Math.abs(speed) + 2 * wide) continue;
         const s = (at + (speed > 0 ? 90 : -90)) * Math.PI / 180;

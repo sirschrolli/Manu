@@ -94,7 +94,7 @@ probe("angeln", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(playing(me), "Drill läuft");
   const pace = await bot(me, wait);
   console.warn(`[KAW] SPIEL Drill: ${pace.toFixed(2)} Nachrichten je Sekunde`);
-  equal([manners("picture", 1).pace, manners("picture", 9).pace, manners("line", 1).pace], [1, 0.9, 0.6], "nah am Server gelten Javas Werte, weit weg gibt es etwas Luft");
+  equal([manners("picture", 1).pace, manners("picture", 9.5).pace, manners("line", 1).pace], [1, 0.6, 0.6], "nah am Server gelten Javas Werte, weit weg gibt es etwas Luft");
   ok(pace < 9, `Drill: ${pace.toFixed(1)} Nachrichten je Sekunde`);
   await wait(6);
   equal([logOf(me).fish.river_perch?.[0], bagOf(me)?.total, castOf(me) ?? null], [1, 1, null], "Barsch im Buch und im Beutel, Haken eingeholt");

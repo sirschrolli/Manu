@@ -22,12 +22,12 @@ const slam = (boss, at, radius, damage, away, up) => {
 };
 
 /** Im Gezeitenzorn schickt jeder Scherenschlag eine Brandungswelle über die Lagune: darüber springen. */
-function surf(boss, at) {
+export function surf(boss, at) {
   const hit = new Set(), ticks = 24;
   fx.wave(boss.dimension, at, 2.4, 13, ticks, { color: 0x7ae8ff, sprite: "water" });
-  boss.during(ticks, i => {
-    const r = 2 + (i + 1) * 0.45;
-    for (const e of boss.around(at, 14, 1.5)) {
+  boss.during(ticks + fx.DELAY, i => {
+    const r = 2 + (i + 1 - fx.DELAY) * 0.45;               // (sie trifft, wenn man sie bei sich sieht)
+    if (r > 2) for (const e of boss.around(at, 14, 1.5)) {
       if (Math.abs(flat(e.location, at) - r) > 0.8 || !e.isOnGround) continue;
       boss.hit([e], { damage: 4.8, push: [0.9, 0.35], from: at, once: hit });
     }

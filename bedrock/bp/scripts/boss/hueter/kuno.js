@@ -5,7 +5,7 @@ import { onDamage } from "../../core/damage.js";
 import { guard } from "../../core/time.js";
 import { wear } from "../../gear/lib.js";
 import { blocking, breakShield, disableShield } from "../../mobs/shield.js";
-import { attack, fx, toward } from "../core/index.js";
+import { attack, fx, over, toward } from "../core/index.js";
 import { SKY } from "../welten/common.js";
 import { guardian, pace } from "./guardian.js";
 import { flat, footing, ill, isPlayer, places, play, rand, servant, sparks } from "./tools.js";
@@ -256,12 +256,13 @@ guardian("robber_knight", {
       tick(boss, target, t) {
         if (t === 5) play(boss, horse("ANGRY", 2.4, 0.8));
         if (t === 6) fx.circle(boss.dimension, boss.ground(boss.pos), 5.5, 16, { color: GOLD, sprite: "dust" });
+        // (er trifft, wenn man ihn bei sich sieht)
+        if (t === 22 + fx.DELAY) boss.hit(boss.around(boss.pos, 5.6, 1.3).filter(e => !over(e, boss.pos.y, 1.2)), { damage: 8, push: [0.9, 0.55] });
         if (t !== 22) return;
         play(boss, say("stomp", 2.6, 0.9));
         boss.shake(24, 0.7, 12);
         cloud(boss, boss.point(0, 0, 1.2), 44, 1.6);
         fx.wave(boss.dimension, boss.ground(boss.pos), 1, 5.8, 10, { color: GOLD, sprite: "dust" });
-        boss.hit(boss.around(boss.pos, 5.6, 1.3).filter(e => e.location.y - boss.pos.y < 1.2 && (e.isOnGround || e.location.y - boss.pos.y < 0.3)), { damage: 8, push: [0.9, 0.55] });
       },
     }),
     // Hornruf: Seine Leute kommen gelaufen

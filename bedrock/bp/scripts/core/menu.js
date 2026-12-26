@@ -4,6 +4,7 @@ import { ActionFormData, FormCancelationReason, MessageFormData, ModalFormData }
 import { BAR, FEET, FIRST_ICON, ICONS, PAGES, PAPER, PLACES, SIZE, VEIL, STONES } from "../data/windows.js";
 import { onGamepad, onTouch } from "./device.js";
 import { ink } from "./ink.js";
+import { measured } from "./lag.js";
 import { refresh } from "./screen.js";
 import { report } from "./time.js";
 import { join, raw, suited, t } from "./text.js";
@@ -85,6 +86,7 @@ async function show(form, player) {
 async function waitFor(form, player) {
   for (let i = 0; i < 80; i++) {
     if (!player.isValid) return undefined;
+    const asked = Date.now();
     let response;
     try {
       response = await form.show(player);
@@ -93,6 +95,7 @@ async function waitFor(form, player) {
       throw error;
     }
     if (response.canceled && response.cancelationReason === FormCancelationReason.UserBusy) {
+      if (player.isValid) measured(player, Date.now() - asked);                      // das sagt sein Gerät sofort, ohne ihn zu fragen: genau der Weg hin und zurück
       await system.waitTicks(i < 20 ? 1 : 5);                                        // gleich nach einem Klick ist er oft nur einen Augenblick beschäftigt
       continue;
     }
