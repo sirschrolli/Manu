@@ -37,7 +37,7 @@ export function openBoard(player, dimension, at, feedback) {
   const now = running(dimension, at), riding = now?.player === player.id, no = riding ? undefined : refusal(dimension, at, player), all = sorted(), rank = rankOf(player.id);
   const body = [
     feedback && join(feedback.good ? "§a" : "§c", feedback.text), status(dimension, at), "",
-    join("§6", G("rules")), ...[0, 1, 2, 3].map(n => join("§7", TILES.lance, " ", G(`rule.${n}`))), "",
+    join("§6", G("rules")), ...[0, 1, 2, 3].map(n => join("§n", TILES.lance, " §7", G(`rule.${n}`))), "",
     join("§6", G("fee"), "§r: ", money(FEE), "   §6", G("prize"), "§r: ", money(PRIZE)), join("§7", G("runner_up"), " · ", G("daily")), "",
     join("§6", G("ranking")), ...all.slice(0, SHOWN).map((entry, i) => row(entry, i, player)), rank > SHOWN && join("§8…\n", row(all[rank - 1], rank - 1, player)), "",
     rank ? G("own_rank", rank, all.length, riderOf(player.id).m) : join("§7", G("unranked")), no && !now ? join("§c", no.text) : undefined, join("§7", t("gui.kingdomsatwar.town.purse"), " ", money(total(player))),

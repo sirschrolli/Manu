@@ -196,7 +196,6 @@ kaw.a.kingdoms/command.d=Besorge dir einen Kommandostab
 kaw.a.kingdoms/quest.d=Erfülle einen Auftrag
 kaw.a.worlds/the_void.d=Betritt die Leere
 kaw.a.worlds/the_abyss.d=Betritt den Abgrund
-kaw.progress.tile=Fortschritte
 dungeon.kingdomsatwar.bane.lame_arms.desc=Deine Arme sind schwer: zwei Fünftel weniger Nahkampfschaden.
 reign.kingdomsatwar.decree.market.pro=Steuern bringen ein Viertel mehr, und die Händler in deinem Land geben 5 %% mehr Rabatt.
 action.interact.kaw.mail=Post mitgeben

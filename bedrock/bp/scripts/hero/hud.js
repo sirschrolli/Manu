@@ -180,8 +180,8 @@ function draw(player, own) {
   if (other) mark(player, "kaw:held", `l1000a2x${gone(other.share)}t${digits(other.count, 4)}`);
   else mark(player, "kaw:held", bar ? `l${Math.min(4, String(level).length)}${digits(level % 1000, 3)}a1x${gone(progress(data.xp))}t${digits(data.deaths, 4)}` : "");
   mark(player, "kaw:satz", bar ? other?.text ?? hint(player, data, level, own) : "");
-  // zwei Zeilen haben Platz, was mehr ist, rückt in die zweite
-  mark(player, "kaw:hudT", [...own.lines.values()].sort((a, b) => a.order - b.order).flatMap(({ content }, i) => [["§r", "\n§r"][i] ?? "§r   ", content]));
+  // zwei Zeilen haben Platz, ein Drittes rückt in die zweite; mit einem Vierten bräche sie um und schöbe die erste an das, was der Erzähler sagt
+  mark(player, "kaw:hudT", [...own.lines.values()].sort((a, b) => a.order - b.order).slice(0, 3).flatMap(({ content }, i) => [["§r", "\n§r"][i] ?? "§r   ", content]));
   own.wanted = false;
   if (!bar) return mark(player, "kaw:magie", "");
   const ability = abilityView(player);

@@ -384,7 +384,7 @@ function openPerson(player, town, me) {
   if (JOBS[me.job].place) info.push(work ? G("residents.work", nameOf(work)) : G("residents.no_work", buildingName(JOBS[me.job].place)));
   info.push("");
   return list(player, {
-    title: join(me.name, ", ", jobName(me.job)),
+    title: join(me.name, ", ", jobName(me.job)), picture: JOBS[me.job].icon,
     body: lines(...info),
     entries: [
       mine && { text: G("dismiss", me.name), icon: `${UI}trash_default`, run: async () => {

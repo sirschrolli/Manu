@@ -101,14 +101,18 @@ class Painter:
         return canvas.convert("RGB"), root, [n for n, _ in jsonui.walk(root)]
 
     def tight(self, form: dict) -> list:
-        """Texte, die länger sind als ihre Fläche – in jedem Zustand, auch wenn die Maus auf irgendeinem Knopf steht. Was sich rollen lässt, darf länger sein."""
+        """Texte, die länger sind als ihre Fläche – in jedem Zustand, auch wenn die Maus auf irgendeinem Knopf steht. Was sich rollen lässt, darf länger sein. Dazu Wörter,
+        die breiter sind als ihre Zeile: Das Spiel bricht sie mitten durch („Advancement/s“ auf einer Kachel, ein langer Spielername im Knopf)."""
         root, out = self.build(form), []
         jsonui.measure(root, (0, 0, 960, 540), self.words)
         for node, _ in jsonui.walk(root):
             if node.get("type") == "label" and jsonui.said(node) and node.parent and not node.name.startswith("name_"):
                 x, y, w, h = node.box
                 px, py, pw, ph = node.parent.box
-                text = jsonui.said(node)
+                text, scale = jsonui.said(node), node.get("font_scale_factor", 1) or 1
+                for word in re.split(r"[ \n]", str(text)) if w > 0 else ():
+                    if len(jsonui.plain(word)) > 1 and not jsonui.OWN.search(word) and (wide := jsonui.width(word, scale)) > w + 1:
+                        out.append((wide - w, f"bricht im Wort {node.path.rsplit('/', 2)[-2]}", jsonui.plain(word)))
                 if node.get("max_size"):                                          # mehr Zeilen, als hier stehen dürfen: Das Spiel kürzt mit „…“
                     _, tall = self.words(text, w, node.get("font_scale_factor", 1) or 1)
                     if tall > h + 1:
@@ -166,7 +170,7 @@ def main() -> None:
             tight = painter.tight(form)
             print(number, title, len(form["buttons"]), "Knöpfe,", f"{len(tight)} Texte zu lang" if tight else "alles passt")
             for more, where, text in tight[:4]:
-                print(f"     {more:4.0f} Punkte zu hoch: {where}: {text[:230]}")
+                print(f"     {more:4.0f} Punkte zu viel: {where}: {text[:230]}")
             continue
         for screen in a.bilder.split(","):
             image, *_ = painter.paint(form, screen, mouse)

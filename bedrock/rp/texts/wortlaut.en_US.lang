@@ -204,7 +204,6 @@ kaw.a.kingdoms/command.d=Get a command baton
 kaw.a.kingdoms/quest.d=Complete a quest
 kaw.a.worlds/the_void.d=Enter the Void
 kaw.a.worlds/the_abyss.d=Enter the Abyss
-kaw.progress.tile=Advancements
 dungeon.kingdomsatwar.bane.lame_arms.desc=Your arms are heavy: two fifths less melee damage.
 reign.kingdomsatwar.decree.market.pro=Taxes bring a quarter more, and the traders in your land give you an extra 5%% off.
 action.interact.kaw.mail=Give mail

@@ -29,7 +29,8 @@ export function openBoard(player, dimension, at) {
 function openOffer(player, dimension, at, offer) {
   const [stamp, color] = STAMP[offer.state] ?? [], back = () => openBoard(player, dimension, at);
   return list(player, {
-    title: join("§c§l", W("title")), body: lines(join("§l", gangName(offer), "§r"), join("§7", W("alive"), "§r"), "", join("§6", W("reward"), "§r: ", money(offer.reward)), W("camp", wayTo(at, offer)), stamp && "", stamp && join(color, W(`stamp.${stamp}`), " §7– ", W(`stamp.${stamp}.hint`))),
+    title: join("§c§l", W("title")), picture: portrait(offer.face),
+    body: lines(join("§l", gangName(offer), "§r"), join("§7", W("alive"), "§r"), "", join("§6", W("reward"), "§r: ", money(offer.reward)), W("camp", wayTo(at, offer)), stamp && "", stamp && join(color, W(`stamp.${stamp}`), " §7– ", W(`stamp.${stamp}.hint`))),
     entries: [!stamp && { text: B("take"), icon: "textures/kaw/item/wanted_poster", run: () => void take(player, at, offer) }, { text: t("kaw.war.back"), run: back }],
   });
 }

@@ -1,7 +1,7 @@
 // Die Karte der Reiche als Menü: oben ein Bild des Landes ringsum (ein Zeichen je 80 Blöcke, in den Farben der Wappen), darunter die Reiche mit Richtung,
 // Entfernung und wie man zu ihnen steht. Antippen zeigt alles über ein Reich – und erklärt ihm, wenn es sein muss, den Krieg.
 import { menuEntry } from "../../core/hub.js";
-import { confirm, list } from "../../core/menu.js";
+import { confirm, drawn, list } from "../../core/menu.js";
 import { join, lines, t } from "../../core/text.js";
 import { TILES } from "../../data/war.js";
 import { allTowns, townOf } from "../links.js";
@@ -57,13 +57,13 @@ export function openMap(player) {
 export function openRealm(player, realm) {
   const state = standing(realm, player.id), all = garrisonOf(realm).length, back = () => openMap(player), dx = seatOf(realm).x - player.location.x, dz = seatOf(realm).z - player.location.z;
   const body = [
-    join(realm.sign, " ", colored(realm)), isLordless(realm.id) ? join("§7", t(isConquered(realm.id) ? "realm.kingdomsatwar.discover.conquered" : "realm.kingdomsatwar.discover.leaderless"), "§r") : t("realm.kingdomsatwar.discover.ruler", ruler(realm)),
+    drawn(player) ? undefined : join(realm.sign, " ", colored(realm)), isLordless(realm.id) ? join("§7", t(isConquered(realm.id) ? "realm.kingdomsatwar.discover.conquered" : "realm.kingdomsatwar.discover.leaderless"), "§r") : t("realm.kingdomsatwar.discover.ruler", ruler(realm)),
     traits(realm), join("  §a+ §7", t(`realm.kingdomsatwar.trait.${realm.strength}.desc`), "§r"), join("  §c- §7", t(`realm.kingdomsatwar.trait.${realm.weakness}.desc`), "§r"), "",
     t(`kaw.war.seat.${realm.seat}`, all), player.dimension.id === "minecraft:overworld" ? t("kaw.war.map.seat_at", rough(dx, dz), direction(dx, dz)) : undefined, losses(realm) ? join("§c", t("kaw.war.map.losses", Math.round(losses(realm) * 100)), "§r") : undefined, "", ...summary(player, realm),
     conqueror(realm.id) === player.id ? join("§6", t("kaw.war.map.tribute", money(tributePerDay(realm) * 2)), "§r") : undefined,
   ].filter(line => line !== undefined);
   return list(player, {
-    title: fullName(realm), body: lines(...body),
+    title: fullName(realm), picture: realm.icon, body: lines(...body),                  // (neben dem Text hängt sein Wappen)
     entries: [
       !["war", "conquered"].includes(state) && {
         text: join("§4", t("kaw.war.declare")), icon: "textures/items/iron_sword",

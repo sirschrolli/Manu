@@ -37,12 +37,15 @@ const bad = (player, key, ...args) => actionbar(player, "§c", t(key, ...args));
 const bar = (part, color) => `${cells(part, 10, color)}§r`;
 
 // ------------------------------------------------------------------------------------------------ Ein Soldat
+/** Neben vielen Knöpfen bleibt dem Text nur eine schmale Spalte (core/menu.js `pageFor`): Dann stehen die Balken unter ihren Worten statt davor. */
+const slim = (player, entries) => drawn(player) && entries.filter(Boolean).length > 3;
 /** Wer er ist und wie es ihm geht, als Zeilen. */
-export function portrait(f) {
+export function portrait(f, narrow = false) {
+  const gauge = (share, color, words) => (narrow ? [words, bar(share, color)] : [join(bar(share, color), " ", words)]);
   const { me } = f, level = levelOf(me), s = stats(f), out = [
     join("§6", rankName(me.r), "§r · ", t("soldier.kingdomsatwar.level", level), " · §7", t(`soldier.kingdomsatwar.${me.t}.role`)),
-    join(bar(life(f) / fullLife(f), "red"), " ", t("kaw.war.life", Math.ceil(life(f)), Math.ceil(fullLife(f)))),
-    level >= MAX_LEVEL ? join("§e", t("gui.kingdomsatwar.soldier.experience.max", me.x)) : join(bar(progress(me.x), "gold"), " ", t("gui.kingdomsatwar.soldier.experience", me.x - total(level), total(level + 1) - total(level))),
+    ...gauge(life(f) / fullLife(f), "red", t("kaw.war.life", Math.ceil(life(f)), Math.ceil(fullLife(f)))),
+    ...(level >= MAX_LEVEL ? [join("§e", t("gui.kingdomsatwar.soldier.experience.max", me.x), "§r")] : gauge(progress(me.x), "gold", t("gui.kingdomsatwar.soldier.experience", me.x - total(level), total(level + 1) - total(level)))),
     join("§7", t("kaw.war.values", decimal(s.attack, 1), decimal(s.armor, 1)), "§r"),
   ];
   if (me.n) {
@@ -66,24 +69,24 @@ export function openSoldier(player, f, back) {
       actionbar(player, "§6", t(`message.kingdomsatwar.soldier_order.${mode}`, nameOf(me)));
     },
   });
-  return list(player, {
-    title: nameOf(me), body: lines(...portrait(f), "", join("§o§7", t(`soldier.kingdomsatwar.${me.t}.description`), "§r")),
-    entries: [
-      me.m !== FOLLOW && command(FOLLOW, "follow"), me.m !== HOLD && command(HOLD, "hold"), me.m !== PATROL && command(PATROL, "patrol"),
-      me.ca && townOf(player.id) && { text: t("kaw.war.order.home"), icon: `${V}bed_red`, run: () => station(f) },
-      (me.w || me.s) && !me.lent && { text: t("kaw.war.order.gear"), icon: `${V}iron_sword`, run: () => giveBack(player, f) },
-      ...soldierExtras.map(fn => fn(player, f)).filter(Boolean),
-      !me.lent && {
-        text: join("§4", t("kaw.war.order.dismiss")), icon: "textures/blocks/barrier",
-        run: async () => {
-          if (!await confirm(player, { title: nameOf(me), body: t("kaw.war.order.dismiss.ask", nameOf(me)), yes: t("kaw.war.order.dismiss"), no: t("kaw.war.back") })) return;
-          if (me.w || me.s) giveBack(player, f);
-          actionbar(player, "§7", t("message.kingdomsatwar.command.dismissed", nameOf(me)));
-          dismiss(me);
-        },
+  const orders = [
+    me.m !== FOLLOW && command(FOLLOW, "follow"), me.m !== HOLD && command(HOLD, "hold"), me.m !== PATROL && command(PATROL, "patrol"),
+    me.ca && townOf(player.id) && { text: t("kaw.war.order.home"), icon: `${V}bed_red`, run: () => station(f) },
+    (me.w || me.s) && !me.lent && { text: t("kaw.war.order.gear"), icon: `${V}iron_sword`, run: () => giveBack(player, f) },
+    ...soldierExtras.map(fn => fn(player, f)),
+    !me.lent && {
+      text: join("§4", t("kaw.war.order.dismiss")), icon: "textures/blocks/barrier",
+      run: async () => {
+        if (!await confirm(player, { title: nameOf(me), body: t("kaw.war.order.dismiss.ask", nameOf(me)), yes: t("kaw.war.order.dismiss"), no: t("kaw.war.back") })) return;
+        if (me.w || me.s) giveBack(player, f);
+        actionbar(player, "§7", t("message.kingdomsatwar.command.dismissed", nameOf(me)));
+        dismiss(me);
       },
-      back && { text: t("kaw.war.back"), run: back },
-    ],
+    },
+  ];
+  return list(player, {
+    title: nameOf(me), body: lines(...portrait(f, slim(player, orders)), "", join("§o§7", t(`soldier.kingdomsatwar.${me.t}.description`), "§r")),
+    entries: [...orders, back && { text: t("kaw.war.back"), run: back }],
   });
 }
 /** Weitere Knöpfe im Fenster eines Soldaten (verleihen …): `fn(player, soldat)` gibt einen Eintrag oder nichts. */
@@ -275,23 +278,23 @@ export function openTraining(player, at, f) {
     about.push(join("§a", t("gui.kingdomsatwar.recruitment.rank_up.hint", rankName(next)), "§r"));
     if (next >= 3) about.push(join("§6", t(`gui.kingdomsatwar.recruitment.rank_up.perk.${next}`), "§r"));
   }
+  const ways = [
+    cost && ready(f) && { text: join(t("gui.kingdomsatwar.recruitment.rank_up"), " → ", rankName(next)), info: costText(player, cost), icon: `${K}gold_coin`, run: () => done(rankUp(player, f)) },
+    ...promotions(me.t).map(type => ({
+      text: t("kaw.war.train", typeName(type)), info: costText(player, PROMOTIONS[me.t][type]), icon: typeIcon[type],
+      run: async () => {
+        const yes = await confirm(player, {
+          title: t("kaw.war.train", typeName(type)), yes: t("gui.kingdomsatwar.recruitment.promote"), no: t("kaw.war.back"),
+          body: lines(join("§6", t(`soldier.kingdomsatwar.${type}.role`), "§r"), t(`soldier.kingdomsatwar.${type}.description`), "", t("gui.kingdomsatwar.recruitment.promote.hint", typeName(type)), costText(player, PROMOTIONS[me.t][type])),
+        });
+        return yes ? done(promote(player, f, type)) : openTraining(player, at, f);
+      },
+    })),
+    { text: t("kaw.war.order.more"), icon: `${K}command_baton`, run: () => openSoldier(player, f, back) },
+  ];
   return list(player, {
-    title: nameOf(me), body: lines(...portrait(f), "", ...about),
-    entries: [
-      cost && ready(f) && { text: join(t("gui.kingdomsatwar.recruitment.rank_up"), " → ", rankName(next)), info: costText(player, cost), icon: `${K}gold_coin`, run: () => done(rankUp(player, f)) },
-      ...promotions(me.t).map(type => ({
-        text: t("kaw.war.train", typeName(type)), info: costText(player, PROMOTIONS[me.t][type]), icon: typeIcon[type],
-        run: async () => {
-          const yes = await confirm(player, {
-            title: t("kaw.war.train", typeName(type)), yes: t("gui.kingdomsatwar.recruitment.promote"), no: t("kaw.war.back"),
-            body: lines(join("§6", t(`soldier.kingdomsatwar.${type}.role`), "§r"), t(`soldier.kingdomsatwar.${type}.description`), "", t("gui.kingdomsatwar.recruitment.promote.hint", typeName(type)), costText(player, PROMOTIONS[me.t][type])),
-          });
-          return yes ? done(promote(player, f, type)) : openTraining(player, at, f);
-        },
-      })),
-      { text: t("kaw.war.order.more"), icon: `${K}command_baton`, run: () => openSoldier(player, f, back) },
-      { text: t("kaw.war.back"), run: back },
-    ],
+    title: nameOf(me), picture: typeIcon[me.t], body: lines(...portrait(f, slim(player, ways)), "", ...about),
+    entries: [...ways, { text: t("kaw.war.back"), run: back }],
   });
 }
 block("kingdomsatwar:recruitment_table", { onPlayerInteract: ({ player, block: b }) => void (player && openTable(player, b.location)) });
