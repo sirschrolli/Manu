@@ -5,7 +5,7 @@ import { hurt } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
 import { sound } from "../core/fx.js";
 import { wallAt } from "../core/ray.js";
-import { report } from "../core/time.js";
+import { guard, later, report } from "../core/time.js";
 import { difficulty } from "../mobs/strike.js";
 import { isFirm } from "../world/ground.js";
 import { stats } from "./fighter.js";
@@ -167,6 +167,26 @@ export function shoot(f, target, { type = "minecraft:arrow", amount, speed, spre
   return arrow;
 }
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => void (shots.size && system.runTimeout(() => shots.delete(removedEntityId), 5)));
+/**
+ * Pfeile von Kriegern und Monstern sind bald wieder fort, wenn sie im Boden stecken: Aufheben kann sie auch in Java niemand, aber jeder ist ein Wesen. Das
+ * Spiel lässt sie eine Minute liegen – vor einer Burg wären das über zweihundert zugleich, mehr als alle Kämpfer zusammen. Die Pfeile von Spielern bleiben.
+ */
+const LITTER = { most: 32, ticks: 160 }, litter = [];
+const sweepUp = arrow => {
+  if (arrow?.isValid) arrow.remove();
+};
+world.afterEvents.projectileHitBlock.subscribe(guard("Verschossene Pfeile", ({ projectile, source }) => {
+  if (!projectile?.isValid || projectile.typeId !== "minecraft:arrow") return;
+  if (source?.isValid ? source.typeId === "minecraft:player" : !shots.has(projectile.id)) return;
+  litter.push(projectile);
+  while (litter.length > LITTER.most) sweepUp(litter.shift());
+  later(LITTER.ticks, () => {
+    const i = litter.indexOf(projectile);
+    if (i < 0) return;
+    litter.splice(i, 1);
+    sweepUp(projectile);
+  }, "Verschossene Pfeile");
+}));
 /** Was ein Geschoss dieses Themas an Schaden trägt. */
 export const shotOf = projectile => (projectile ? shots.get(projectile.id) : undefined);
 

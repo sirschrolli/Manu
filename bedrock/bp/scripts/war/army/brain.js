@@ -11,7 +11,7 @@ import { go, halt, pace, place, turn, turnTo } from "../march.js";
 import { foesOf } from "../scene.js";
 import { allied, foeByRule, kindOf, lordsAllied, outOfPlay, sideOf } from "../sides.js";
 import { fight } from "../fight.js";
-import { slotOf, towed } from "./follow.js";
+import { slotOf, towed, tracksOf } from "./follow.js";
 import { lordOf, note } from "./men.js";
 import { mealtime } from "./provisions.js";
 import { tend } from "./steed.js";
@@ -298,6 +298,7 @@ function follow(f, now) {
   }
   // wer zurückliegt, beeilt sich
   const speed = Math.min(0.34, pace(type.speed, 1.1) * (off > 6 ? 1.35 : off > 3 ? 1.12 : 1));
-  if (go(f, slot, { speed, reach: 0.7, live }) === "stuck" && far > 12) towed(f, lord);
-  return FIGHT;
+  const state = go(f, slot, { speed, reach: 0.7, live, tracks: tracksOf(lord) });
+  if (state === "stuck" && far > 12) towed(f, lord);
+  return state === "there" && slot.still ? undefined : FIGHT;
 }

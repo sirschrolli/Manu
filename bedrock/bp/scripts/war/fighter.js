@@ -139,28 +139,48 @@ export function hunters(id, now = system.currentTick) {
 }
 
 // ------------------------------------------------------------------------------------------------ Kein Weg dorthin
-/** Seite|Wesen|Gegend des Suchenden -> { until, at }: Wer keinen Weg fand, sagt es den Seinen. Eine Suche ohne Ergebnis ist die teuerste, und vor einer Burg mit
- *  geschlossenem Tor suchte sonst jeder für sich den Weg zu jedem Schützen auf der Mauer. */
+/** Seite|Gegend des Suchenden|Wesen (oder der Teil der Burg, in dem es steht) -> { until, at }: Wer keinen Weg fand, sagt es den Seinen. Eine Suche ohne Ergebnis ist
+ *  die teuerste, und vor einer Burg mit geschlossenem Tor suchte sonst jeder für sich den Weg zu jedem Verteidiger. */
 const barred = new Map();
-/** Andere Einteilungen der Gegend: `fn(kämpfer)` -> Name oder nichts (rings um eine Burg zählt nur „draußen“ und „drinnen“, siehe realm/storm.js). */
+/** Andere Einteilungen der Gegend: `fn(dimension, ort)` -> Name oder nichts (rings um eine Burg zählt nur „draußen“, „drinnen“ und „oben“, siehe realm/storm.js). */
 export const regions = [];
+function zoneAt(dimension, at) {
+  for (const fn of regions) {
+    const name = fn(dimension, at);
+    if (name) return name;
+  }
+  return undefined;
+}
 function regionOf(f, now = system.currentTick) {
-  if (f.region?.until > now) return f.region.name;
-  const { x, y, z } = f.entity.location;
-  let name;
-  for (const fn of regions) name ??= fn(f);
-  f.region = { name: `${keyOf(f.side)}|${name ?? `${Math.floor(x / 16)},${Math.floor(y / 8)},${Math.floor(z / 16)}`}`, until: now + 20 };
-  return f.region.name;
+  if (f.region?.until > now) return f.region;
+  const at = f.entity.location, zone = zoneAt(f.entity.dimension, at);
+  return (f.region = { zone, name: `${keyOf(f.side)}|${zone ?? `${Math.floor(at.x / 16)},${Math.floor(at.y / 8)},${Math.floor(at.z / 16)}`}`, until: now + 20 });
+}
+/** Wesen -> { zone, until }: in welchem Teil einer Burg es steht (gefragt wird je Denken nach allen Feinden in Sicht) */
+const whereabouts = new Map();
+function zoneOf(id, dimension, at, now) {
+  const known = whereabouts.get(id);
+  if (known?.until > now) return known.zone;
+  if (whereabouts.size > 300) whereabouts.clear();
+  const zone = zoneAt(dimension, at);
+  whereabouts.set(id, { zone, until: now + 40 });
+  return zone;
 }
 export function bar(f, target, ticks = 400) {
-  const now = system.currentTick;
+  const now = system.currentTick, region = regionOf(f, now), zone = zoneOf(target.id, target.dimension, target.location, now);
   if (barred.size > 240) for (const [key, b] of barred) if (b.until < now) barred.delete(key);
-  barred.set(`${regionOf(f)}|${target.id}`, { until: now + ticks, at: target.location });
+  barred.set(`${region.name}|${target.id}`, { until: now + ticks, at: target.location });
+  if (zone && zone !== region.zone) barred.set(`${region.name}|${zone}`, { until: now + ticks });       // von draußen kommt keiner zu keinem dort
 }
-/** Weiß einer der Seinen hier, dass zu diesem Wesen gerade kein Weg führt? (Nicht mehr, sobald es sich drei Blöcke bewegt hat.) */
+/** Weiß einer der Seinen hier, dass zu diesem Wesen gerade kein Weg führt? (Nicht mehr, sobald es sich drei Blöcke bewegt hat – außer es steht in einem Teil der
+ *  Burg, in den niemand kommt.) */
 export function isBarred(f, id, p) {
-  const b = barred.size ? barred.get(`${regionOf(f)}|${id}`) : undefined;
-  return !!b && b.until > system.currentTick && Math.hypot(b.at.x - p.x, b.at.y - p.y, b.at.z - p.z) < 3;
+  if (!barred.size) return false;
+  const now = system.currentTick, region = regionOf(f, now), b = barred.get(`${region.name}|${id}`);
+  if (b?.until > now && Math.hypot(b.at.x - p.x, b.at.y - p.y, b.at.z - p.z) < 3) return true;
+  if (!region.zone) return false;
+  const zone = zoneOf(id, f.entity.dimension, p, now);
+  return !!zone && zone !== region.zone && barred.get(`${region.name}|${zone}`)?.until > now;
 }
 /** Ein neuer Weg ist offen (eine Bresche): Alles wird wieder versucht. */
 export const unbar = () => barred.clear();

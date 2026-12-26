@@ -1,10 +1,13 @@
 // Im Gefolge: Wer dem Herrn folgt, hat seinen Platz in der Ordnung hinter ihm – die Schweren vorn, die Schützen dahinter, die Reiter an den Flanken.
 // Wer zu weit zurückbleibt, ist wieder da; wer mit seiner Gegend entladen wurde, bekommt beim Herrn einen neuen Körper.
+import { world } from "@minecraft/server";
 import { alive } from "../../core/combat.js";
 import { everyone } from "../../core/everyone.js";
+import { struck } from "../../core/ray.js";
 import { mountBelow } from "../../core/riding.js";
 import { every } from "../../core/time.js";
 import { standNear } from "../../core/walk.js";
+import { isNatural, isSoft } from "../../world/ground.js";
 import { place } from "../march.js";
 import { bodyOfMan, embody, troops } from "./men.js";
 import { menOf } from "./roster.js";
@@ -28,6 +31,7 @@ function columnOf(lord, now) {
   if (column.tick !== now) {
     column.tick = now;
     column.here = lord.location;                                          // einmal je Tick für alle, die ihm folgen
+    tread(lord, column.here);
   }
   if (now >= column.looked) {
     column.looked = now + 8;
@@ -42,6 +46,28 @@ function columnOf(lord, now) {
   return column;
 }
 
+/**
+ * Herr -> seine Spur { in, marks: [{ x, y, z, wet, n }], n }: alle anderthalb Blöcke ein Abdruck, die letzten sechzig Blöcke. Wo er gegangen ist, kommt auch sein
+ * Gefolge durch. Sonst suchte in Wald, Fels und Stadt jeder Mann für sich einen Weg zu seinem Platz – das war am Marsch das Teuerste, und im Dickicht blieben
+ * manche zurück. Fliegt der Herr, springt er durch ein Portal oder klettert er eine Leiter hinauf, beginnt die Spur neu.
+ */
+const tracks = new Map(), APART = 1.5, MARKS = 40;
+function tread(lord, p) {
+  let own = tracks.get(lord.id);
+  const last = own?.marks[own.marks.length - 1], away = last ? Math.hypot(p.x - last.x, p.z - last.z) : Infinity, rise = last ? p.y - last.y : 0;
+  if (last && own.in === lord.dimension.id && away < APART && Math.abs(rise) < 1) return;
+  const body = mountBelow(lord) ?? lord, wet = body.isInWater;
+  if (!wet && !grounded(lord)) return;                                    // im Sprung, im Flug: erst, wo er wieder steht
+  if (!own || own.in !== lord.dimension.id || away > 7 || !wet && !last?.wet && (rise > Math.max(1.3, away * 1.35 + 0.6) || rise < -3.6)) tracks.set(lord.id, (own = { in: lord.dimension.id, marks: [], n: own?.n ?? 0 }));
+  own.marks.push({ x: p.x, y: p.y, z: p.z, wet, n: own.n++ });
+  if (own.marks.length > MARKS) own.marks.shift();
+}
+export const tracksOf = lord => tracks.get(lord.id);
+world.afterEvents.playerLeave.subscribe(({ playerId }) => {
+  tracks.delete(playerId);
+  columns.delete(playerId);
+});
+
 /** Wo er im Gefolge steht: { x, y, z, still }. */
 export function slotOf(f, lord, now) {
   const column = columnOf(lord, now), slot = column.order.get(f.id) ?? { foot: 0 }, a = column.yaw * Math.PI / 180, p = column.here;
@@ -54,8 +80,20 @@ export function slotOf(f, lord, now) {
     side = (i % 2 ? -1 : 1) * (Math.floor(i / 2) + 0.5) * SPACE;
     back = BEHIND + row * SPACE;
   }
-  const sin = Math.sin(a), cos = Math.cos(a);
-  return { x: p.x + sin * back + cos * side, y: p.y, z: p.z - cos * back + sin * side, still: column.still };
+  const sin = Math.sin(a), cos = Math.cos(a), spot = { x: p.x + sin * back + cos * side, y: p.y, z: p.z - cos * back + sin * side, still: column.still };
+  // In einer Gasse, einem Gang, einem Torweg läge sein Platz hinter der Mauer: Dann gehen sie zu zweit in der Spur des Herrn, statt draußen nebenher zu laufen
+  if (now >= (f.squeezed?.until ?? 0)) f.squeezed = { until: now + 10, on: walled(lord.dimension, p, spot) };
+  const marks = f.squeezed.on && tracks.get(lord.id)?.marks, mark = marks?.[Math.max(0, marks.length - 2 - Math.floor((slot.foot ?? slot.horse * 2) / 2))];
+  return mark ? { x: mark.x, y: mark.y, z: mark.z, still: column.still } : spot;
+}
+/** Steht zwischen den beiden etwas Gebautes? */
+function walled(dimension, from, to) {
+  try {
+    const way = { x: to.x - from.x, y: 0, z: to.z - from.z }, hit = struck(dimension, { ...from, y: from.y + 1.25 }, way, Math.hypot(way.x, way.z));
+    return !!hit && !isNatural(hit.block.typeId) && !isSoft(hit.block.typeId);
+  } catch {
+    return false;                                                         // nicht geladen
+  }
 }
 
 /** Steht er auf festem Boden – oder sein Reittier? (Wer reitet, gilt dem Spiel selbst nie als am Boden.) */

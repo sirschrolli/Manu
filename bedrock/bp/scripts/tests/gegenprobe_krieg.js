@@ -4,9 +4,11 @@ import { probe } from "./lib/probe.js";
 import { alive } from "../core/combat.js";
 import { tally } from "../core/walk.js";
 import { raise, dismiss } from "../war/army/men.js";
+import { tows, tracksOf } from "../war/army/follow.js";
 import { attack, follow } from "../war/army/orders.js";
 import { menOf } from "../war/army/roster.js";
 import { vantage } from "../war/blows.js";
+import { steps, trace } from "../war/march.js";
 import { bannersOf, castlePlace } from "../war/realm/castle.js";
 import { declareWar } from "../war/realm/diplomacy.js";
 import { realmOf } from "../war/realm/realms.js";
@@ -30,6 +32,7 @@ const castles = (dimension, id) => placesNear(dimension, { x: 0, z: 0 }, 6000, "
 
 probe("Gegenprobe Krieg: Stammburgen", async ({ ok, equal, player, dimension, wait }) => {
   const { me } = await player(), seats = greatSeats(), count = () => seats.map(seat => castles(dimension, seat.id).length);
+  me.addEffect("resistance", 20000, { amplifier: 255, showParticles: false });      // (er fällt hier aus großer Höhe, und ein Toter hält keine Gegend geladen)
   await prepareUnique();
   equal(count(), [1, 1, 1, 1], "jede Stammburg ist genau einmal vorgemerkt");
   await prepareUnique();
@@ -84,6 +87,8 @@ probe("Gegenprobe Krieg: Gefolge", async ({ ok, player, dimension, at, wait }) =
   me.teleport({ x: at.x - 14.5, y: at.y, z: at.z + 0.5 });
   const horse = dimension.spawnEntity("minecraft:horse", { x: at.x - 13.5, y: at.y, z: at.z + 0.5 });
   await wait(10);
+  if (!horse.getComponent("minecraft:rideable")) horse.triggerEvent("minecraft:ageable_grow_up");      // (manchmal kommt ein Fohlen)
+  await wait(5);
   horse.getComponent("minecraft:rideable").addRider(me);
   await wait(10);
   back();
@@ -91,6 +96,83 @@ probe("Gegenprobe Krieg: Gefolge", async ({ ok, player, dimension, at, wait }) =
   say("im Sattel", { "Herr am Boden": me.isOnGround, "Pferd am Boden": horse.isOnGround, weit: far() });
   ok(far() < 12, `sie holen den Reiter nicht ein: ${far().toFixed(1)} Blöcke`);
   horse.remove();
+  for (const m of menOf(me.id)) dismiss(m);
+});
+
+probe("Gegenprobe Krieg: In der Spur", async ({ ok, player, dimension, at, wait }) => {
+  const { me } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 11.5 } }), men = [];
+  me.addEffect("resistance", 20000, { amplifier: 255, showParticles: false });
+  const block = (x0, z0, x1, z1, high, type) => dimension.runCommand(`fill ${at.x + x0} ${at.y} ${at.z + z0} ${at.x + x1} ${at.y + high} ${at.z + z1} ${type}`);
+  // (Schritt für Schritt gesetzt, in der Geschwindigkeit eines gehenden Spielers: Von selbst sucht der Probenspieler nur kurze Wege)
+  const here = { x: at.x + 0.5, z: at.z - 11.5 }, walk = async (x, z) => {
+    const goal = { x: at.x + x + 0.5, z: at.z + z + 0.5 };
+    for (let left; (left = Math.hypot(goal.x - here.x, goal.z - here.z)) > 0.05;) {
+      const step = Math.min(0.22, left);
+      here.x += (goal.x - here.x) / left * step;
+      here.z += (goal.z - here.z) / left * step;
+      let y = at.y + 6;
+      while (y > at.y && dimension.getBlock({ x: here.x, y: y - 1, z: here.z })?.isAir) y--;
+      me.teleport({ x: here.x, y, z: here.z });
+      await wait(1);
+    }
+  };
+  const start = () => ({ searches: tally.searches, tows: tows.n, ...steps }), since = a => Object.fromEntries(Object.entries(start()).map(([k, v]) => [k, v - a[k]]));
+  const far = () => men.map(f => (f.entity.isValid ? Math.round(flat(f.entity.location, me.location) * 10) / 10 : 99));
+  for (let i = 0; i < 8; i++) men.push(raise(me, i % 2 ? "swordsman" : "archer", dimension, { x: at.x - 3 + (i % 4) * 2, y: at.y, z: at.z - 14.5 + Math.floor(i / 4) }));
+  // Drei Mauern, die Lücke abwechselnd rechts und links: Geradeaus geht es nie, aber der Herr ist ja vorausgegangen
+  for (const [z, x] of [[-7, 14], [-2, -15], [3, 14]]) {
+    block(-16, z, 16, z, 3, "stone_bricks");
+    block(x, z, x + 1, z, 3, "air");
+  }
+  follow(me, men);
+  await wait(20);
+  // (wer trotzdem sucht oder zurückbleibt, steht im Protokoll)
+  const where = p => [p.x - at.x, p.y - at.y, p.z - at.z].map(v => Math.round(v * 10) / 10), tellWay = (f, what) => men.includes(f) && say("sucht", f.me.t, what, where(f.entity.location), "Herr", where(me.location), "Spur", tracksOf(me)?.marks.length);
+  Object.assign(trace, { path: tellWay, lost: f => tellWay(f, "ohne Weg") });
+  const late = () => men.filter(f => f.entity.isValid && flat(f.entity.location, me.location) > 9).forEach(f => say("zurück", f.me.t, where(f.entity.location), f.move ? { weg: !!f.move.path, spur: !!f.move.mark, ruht: f.move.rest, verloren: f.move.lost, seitlich: f.move.felt } : "steht"));
+  let before = start();
+  for (const [x, z] of [[14, -9], [14, -5], [-14, -5], [-14, 0], [14, 0], [14, 6], [0, 11]]) await walk(x, z);
+  await wait(60);
+  let made = since(before);
+  late();
+  say("Irrweg", { ...made, "weit weg": far(), Spur: tracksOf(me)?.n });
+  ok(Math.max(...far()) < 10, `Irrweg: zurückgeblieben ${far()}`);
+  ok(made.searches <= 4 && made.tows === 0, `Irrweg: ${made.searches} Suchen, ${made.tows} nachgeholt`);
+  // Ein steiler Hang, jeder Schritt eine Stufe: den gehen sie einfach hinauf
+  men.forEach((f, i) => f.entity.teleport({ x: at.x - 3 + (i % 4) * 2, y: at.y, z: at.z + 13 + Math.floor(i / 4) }));
+  block(-16, -7, 16, 3, 3, "air");
+  for (let i = 0; i < 5; i++) block(-16, -6 + i, 16, 6 - i, i, "grass_block");
+  before = start();
+  await walk(0, -10);
+  await wait(60);
+  made = since(before);
+  late();
+  say("Hang", { ...made, "weit weg": far() });
+  ok(Math.max(...far()) < 10, `Hang: zurückgeblieben ${far()}`);
+  ok(made.searches <= 4 && made.tows === 0, `Hang: ${made.searches} Suchen, ${made.tows} nachgeholt`);
+  Object.assign(trace, { path: undefined, lost: undefined });
+  for (const m of menOf(me.id)) dismiss(m);
+  block(-16, -6, 16, 6, 5, "air");
+}, { seconds: 150 });
+
+probe("Gegenprobe Krieg: Verschossene Pfeile", async ({ equal, ok, player, dimension, at, wait }) => {
+  // Was Krieger verschießen, liegt nicht minutenlang herum: Jeder Pfeil ist ein Wesen
+  const { me } = await player(), archer = raise(me, "archer", dimension, { x: at.x + 6.5, y: at.y, z: at.z + 0.5 }), arrows = () => dimension.getEntities({ type: "minecraft:arrow", location: at, maxDistance: 24 });
+  const loose = (owner, x, z) => {
+    const arrow = dimension.spawnEntity("minecraft:arrow", { x: at.x + x, y: at.y + 3, z: at.z + z }), flight = arrow.getComponent("minecraft:projectile");
+    flight.owner = owner;
+    flight.shoot({ x: 0, y: -1, z: 0 });
+    return arrow;
+  };
+  for (const old of arrows()) old.remove();
+  const own = Array.from({ length: 12 }, (_, i) => loose(me, -8.5 + i, 7.5).id);      // (jeder zweite zersplittert ohnehin, siehe hero/rules/hardness.js)
+  for (let i = 0; i < 40; i++) loose(archer.entity, -10 + (i % 10) * 1.5, -10 + Math.floor(i / 10) * 1.5);
+  await wait(30);
+  const spent = () => arrows().filter(a => !own.includes(a.id)).length, kept = () => arrows().length - spent(), left = kept();
+  ok(spent() <= 32 && spent() > 20, `gleich nach dem Einschlag stecken ${spent()}`);
+  await wait(170);
+  equal([spent(), kept()], [0, left], "verschossene Pfeile sind fort, die des Spielers bleiben");
+  for (const last of arrows()) last.remove();
   for (const m of menOf(me.id)) dismiss(m);
 });
 
@@ -173,7 +255,7 @@ probe("Gegenprobe Krieg: Sturm auf die Burg", async ({ ok, player, dimension, wa
     let shut = 0, most = 0, met = 0;
     for (let i = 0; i < 60 && !breachesOf(place).length; i++) {
       await wait(20);
-      shut = Math.max(shut, men.filter(f => f.entity.isValid && inside(f.entity.location)).length);
+      if (!breachesOf(place).length) shut = Math.max(shut, men.filter(f => f.entity.isValid && inside(f.entity.location)).length);
     }
     const opened = Math.round((system.currentTick - begin) / 20);
     ok(breachesOf(place).length === 1, `nach ${opened} s ist das Tor noch zu, der Rammbock steht bei ${Math.round((ram.isValid ? ram.location.z : 0) - place.z)}`);

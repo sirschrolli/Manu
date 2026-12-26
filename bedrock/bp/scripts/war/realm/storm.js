@@ -97,8 +97,8 @@ world.beforeEvents.playerBreakBlock.subscribe(guard("Fallgitter", ({ player, blo
 }));
 
 // Ob ein Weg zu jemandem führt, hängt rings um eine Burg nur davon ab, ob man drinnen oder draußen steht: Sucht ihn draußen einer vergeblich, wissen es alle
-regions.push(f => {
-  const p = f.entity.location, place = f.entity.dimension.id === "minecraft:overworld" ? placeAt(f.entity.dimension, p, 28) : undefined;
+regions.push((dimension, p) => {
+  const place = dimension.id === "minecraft:overworld" ? placeAt(dimension, p, 28) : undefined;
   return place?.kind === "realm_castle" ? `${place.id}|${!within(place, p) ? "draußen" : p.y > place.y + 6 ? "oben" : "drinnen"}` : undefined;
 });
 
