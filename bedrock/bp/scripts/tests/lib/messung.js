@@ -9,6 +9,8 @@ import { entryAt, settle } from "../../world/places.js";
 import { arrivals } from "./ankunft.js";
 
 let last = 0, gaps = [], clouds;
+/** Schritte, die begonnen haben und noch nicht fertig sind: [Name, Beginn] */
+const open = [];
 /** Räumt der Skript-Rechner auf (die große Runde, die auch Kreise findet)? Ein Kreis, den niemand mehr hält, verschwindet nur dabei: [Länge des Ticks, …] */
 let sweeps = [], bait;
 const lay = () => {
@@ -19,6 +21,7 @@ const lay = () => {
 if (typeof WeakRef === "function") lay();
 system.runInterval(() => {
   const now = Date.now();
+  open.length = 0;                                          // (warf ein Schritt, fehlt sein Ende)
   if (last) gaps.push(now - last);
   if (bait && !bait.deref()) {
     sweeps.push(now - last);
@@ -32,7 +35,6 @@ system.runInterval(() => {
 let steps = new Map();
 /** Tick -> wie viele Millisekunden darin alle Schritte zusammen brauchten */
 let beats = new Map();
-const open = [];
 const begin = name => void open.push([name, Date.now()]);
 const finish = name => {
   while (open.length) {

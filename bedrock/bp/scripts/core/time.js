@@ -64,8 +64,8 @@ export const wait = ticks => system.waitTicks(ticks);
 
 // Ein Auftrag des Spiels (`system.runJob`) nimmt sich bis zu 25 Millisekunden je Tick (gemessen: tests/lang/zeitscheibe.js). Auf einem Realm, der sich seine
 // Maschine teilt, ist das schon alles, was er hat. Darum teilen sich unsere Aufträge ein eigenes, kleines Maß: Es wächst, solange die Ticks pünktlich kommen, und
-// schrumpft sofort, wenn einer zu spät ist.
-const LEAST = 1.5, MOST = 5, jobs = [];
+// schrumpft sofort, wenn einer zu spät ist. Wartet jemand im Dunkeln darauf (`hurry`), geht das vor und darf so viel wie das Bauen in Eile (world/pace.js).
+const LEAST = 1.5, MOST = 5, HURRY = 22, jobs = [];
 let budget = MOST, clock, last = 0;
 function toil() {
   const start = Date.now(), gap = start - last;
@@ -73,7 +73,7 @@ function toil() {
   // (nach einer Pause sagt der Abstand nichts)
   if (gap < 1000) budget = gap > 58 ? Math.max(LEAST, budget * 0.7) : Math.min(MOST, budget + 0.1);
   while (jobs.length) {
-    const own = jobs.shift();
+    const [own] = jobs.splice(Math.max(0, jobs.findIndex(one => one.hurry)), 1);
     let done = true;
     trail.say?.(own.name);
     try {
@@ -83,13 +83,14 @@ function toil() {
     }
     trail.done?.(own.name);
     if (!done) jobs.push(own);
-    if (Date.now() - start >= budget) return;
+    if (Date.now() - start >= (own.hurry ? HURRY : budget)) return;
   }
   system.clearRun(clock);
   clock = undefined;
 }
-/** Lässt einen Generator laufen, so viel je Tick, wie das Spiel verträgt; bis zum nächsten `yield` sollte er höchstens eine Millisekunde brauchen. */
-export function job(generator, name = "job") {
-  jobs.push({ generator, name });
+/** Lässt einen Generator laufen, so viel je Tick, wie das Spiel verträgt; bis zum nächsten `yield` sollte er höchstens eine Millisekunde brauchen.
+ *  `hurry`: Ein Spieler sieht so lange nichts. */
+export function job(generator, name = "job", { hurry = false } = {}) {
+  jobs.push({ generator, name, hurry });
   clock ??= system.runInterval(toil, 1);
 }

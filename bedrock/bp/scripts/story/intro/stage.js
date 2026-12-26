@@ -32,7 +32,7 @@ export function survey(dimension, home) {
     } finally {
       resolve(map);
     }
-  })(), "Schauplatz"));
+  })(), "Schauplatz", { hurry: true }));
 }
 
 const YAWS = [-90, -45, 45, 90, 0];       // am liebsten der aufgehenden Sonne entgegen; nie genau nach Norden (dort springt der Winkel der Kamera)

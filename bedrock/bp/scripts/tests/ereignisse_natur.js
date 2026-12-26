@@ -25,6 +25,8 @@ async function summer(wait) {
   const before = world.getAbsoluteTime();
   world.setAbsoluteTime((nextStart("summer") + 3) * 24000 + before % 24000);
   await wait(45);
+  world.getDimension("overworld").setWeather("Clear");                      // (kam er aus dem Winter, machte das Tauwetter aus dem Schnee eben Regen – der löschte jeden Brand)
+  await wait(10);
   return () => world.setAbsoluteTime(before);
 }
 
