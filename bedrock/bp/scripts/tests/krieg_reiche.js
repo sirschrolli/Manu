@@ -180,9 +180,12 @@ probe("Reiche: Eroberung", async ({ ok, equal, player, wait }) => {
   await wait(200);
   say("im Thronsaal", { eigene: men.filter(f => f && f.entity.isValid && alive(f.entity)).length, wachen: defenders(place, realm).map(f => `${f.role.id} ${share(f).toFixed(2)}`), herr: lord.entity.isValid ? share(lord).toFixed(2) : "tot" });
   // Rest abkürzen
-  if (lord.entity.isValid && alive(lord.entity)) lord.entity.applyDamage(2000, { cause: "entityAttack", damagingEntity: me });
+  const mine = lord.entity.isValid && alive(lord.entity);
+  if (mine) lord.entity.applyDamage(2000, { cause: "entityAttack", damagingEntity: me });
   await wait(10);
   equal(isLordless(realm.id), true, "das Reich ist ohne Kopf");
+  const blades = me.dimension.getEntities({ type: "minecraft:item", location: t, maxDistance: 40 }).filter(e => e.getComponent("minecraft:item").itemStack.typeId === "kingdomsatwar:steel_sword").length;
+  ok(!mine || !realm.great || blades > 0, `der Herrscher eines großen Reichs lässt sein Schwert fallen (${blades})`);
   for (const f of defenders(place, realm)) f.entity.applyDamage(2000, { cause: "entityAttack", damagingEntity: me });
   await wait(30);
   for (const f of defenders(place, realm)) vanish(f);

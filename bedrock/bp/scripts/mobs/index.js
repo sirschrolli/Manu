@@ -1,5 +1,6 @@
 // Monster: Kampfstile und Künste aller Arten, besondere Wesen, Härte. Beim Laden meldet sich alles selbst an.
 import "./hardness.js";
+import "./undead.js";
 import "./arrival.js";
 import "./realms.js";
 import "./haunts.js";

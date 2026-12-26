@@ -138,8 +138,10 @@ probe("Gegenprobe Held: Schutz und Leben", async ({ ok, equal, player, dimension
   don(me, "weaver_ring");
   apply(me, "poison", 100);
   const plain = !!me.getEffect("poison");
+  apply(me, "poison", 100, 1);                    // (das Spiel nennt die Stufe im Namen der Wirkung: „Poison II“)
+  const strong = !!me.getEffect("poison");
   asBoss(() => apply(me, "poison", 100));
-  equal([plain, !!me.getEffect("poison")], [false, true], "Ring der Weberin: Nur ein Boss kann ihn vergiften");
+  equal([plain, strong, !!me.getEffect("poison")], [false, false, true], "Ring der Weberin: Nur ein Boss kann ihn vergiften");
   me.removeEffect("poison");
   don(me);
   teach(me, { immortal: 1 });

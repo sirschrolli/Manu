@@ -68,7 +68,7 @@ export const turned = (v, degrees) => {
   return { x: v.x * c - v.z * s, y: v.y, z: v.z * c + v.x * s };
 };
 
-/** Schießt: `more` überschreibt Schaden und Wirkung ({ hit, land, damage, magic }). */
+/** Schießt: `more` überschreibt Schaden und Wirkung ({ hit, land, damage, magic, returns }). */
 export function shoot(mob, kind, from, velocity, damage, more = {}) {
   const form = SHOTS[kind];
   let shot;
@@ -85,7 +85,7 @@ export function shoot(mob, kind, from, velocity, damage, more = {}) {
   flight.airInertia = more.inertia ?? form.inertia ?? 0.99;
   flight.shoot(velocity);
   flying.set(shot.id, { shot, mob, kind, damage, form, born: system.currentTick, ...more });
-  if (form.returns) loose.add(shot.id);
+  if (form.returns || more.returns) loose.add(shot.id);
   return shot;
 }
 
@@ -104,7 +104,9 @@ export function fan(mob, kind, from, velocity, angles, damage, more = {}, gap = 
 const burst = (dimension, at, form) => (form.glow ? sparks : dust)(dimension, at, form.color, { count: 18, wide: 0.2, high: 0.2, speed: 2, rise: -2, size: 1.3 });
 
 function finish(entry, at, dimension, victim) {
-  const { shot, mob, form, damage } = entry;
+  const { shot, mob, form } = entry;
+  // Sein eigener Feuerball ist wie bei Minecraft das Ende einer Rauchqualle
+  const damage = entry.returned && victim?.isValid && victim.typeId === "minecraft:ghast" ? 1000 : entry.damage;
   flying.delete(entry.id);
   loose.delete(entry.id);
   burst(dimension, at, form);

@@ -48,7 +48,8 @@ export function arts(entries) {
  * Eigene Künste haben dieselben Felder wie die der Familien (windup, recover, cooldown, reach, ground, sight …), dazu `clip` (Geste) und
  * `first` (Wartezeit nach dem Erscheinen). Sie warten nur auf ihre eigene Abklingzeit. `foe(f)` sucht sein Ziel selbst aus (für Wesen, die nicht
  * auf Spieler losgehen), `might` ist sein Hieb (für Friedliche, die nicht in der Liste der Feinde stehen), `flies`: Es schwebt und muss bei Künsten,
- * die es festhalten, auch in der Luft stehen bleiben.
+ * die es festhalten, auch in der Luft stehen bleiben. `instead(f, victim)`: Gibt es wahr zurück, unterbleibt der gewöhnliche Hieb (noch vor dem Schaden:
+ * hier nichts verändern, nur mit `soon` etwas beginnen).
  */
 export function beast(ids, definition) {
   for (const id of [ids].flat()) {
@@ -208,6 +209,12 @@ export class Fight {
     return this.start(art, foe);
   }
 
+  /** Wartet eine andere seiner eigenen Künste darauf, dass diese (ein Umkreisen, ein Treiben) endet? */
+  get waiting() {
+    const far = this.distance, now = system.currentTick;
+    return Object.values(this.beast.arts ?? {}).some(art => art !== this.art && now >= this.next[art.name] && this.able(art, far));
+  }
+
   /** Passt die Kunst jetzt (Abstand, Boden, Sicht, Höhe)? */
   able(art, far) {
     const { mob, target } = this;
@@ -236,7 +243,7 @@ export class Fight {
     }
     active.add(this);
     this.step("begin");
-    if (art.clip) play(this.mob, art.clip);
+    if (art.clip) play(this.mob, art.clip, { quiet: true });              // (ihren Laut spielt die Kunst selbst, wenn es so weit ist)
     else if (art.pose && art.pose !== "NONE") this.pose(art.name.toLowerCase());
     return this;
   }
@@ -449,9 +456,11 @@ world.afterEvents.entityRemove.subscribe(guard("Kampf Ende", event => {
 
 // ------------------------------------------------------------------------------------------- Treffer
 const TOUGH = 0.888;      // vier Punkte Rüstung mehr
-/** Solange eine Kunst läuft, ruht der gewöhnliche Hieb. */
+/** Solange eine Kunst läuft, ruht der gewöhnliche Hieb – und manche tun statt seiner etwas anderes (`instead`). */
 onDamage("Kampfstile: Ruhe", 3, hit => {
-  if (hit.melee && !dealing() && fights.get(hit.attacker.id)?.busy) hit.cancel = true;
+  if (!hit.melee || dealing()) return;
+  const fight = fights.get(hit.attacker.id);
+  if (fight?.busy || fight?.beast.instead?.(fight, hit.target)) hit.cancel = true;
 });
 onDamage("Kampfstile: Angreifer", 25, hit => {
   const fight = fights.get(hit.attacker?.id);

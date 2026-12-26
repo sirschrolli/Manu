@@ -1,10 +1,11 @@
 // Was die besonderen Wesen gemeinsam brauchen: schweben und schwimmen, hinter jemandem auftauchen, Tag und Nacht am eigenen Leib spüren.
 import { system } from "@minecraft/server";
 import { effect } from "../../core/combat.js";
-import { isDay, openSky } from "../../core/sky.js";
+import { isDay, openSky, weatherNow } from "../../core/sky.js";
 import { clear } from "../../core/ray.js";
 import { guard } from "../../core/time.js";
 import { chance, dist, facing, lerp, norm, sub, yawTo } from "../../core/vec.js";
+import { players } from "../foes.js";
 import { ground } from "../fx.js";
 import { halfWidth, height, propel } from "../strike.js";
 
@@ -45,8 +46,12 @@ export function hop(mob, to, look) {
     return false;
   }
 }
-/** Im hellen Tageslicht unter freiem Himmel? */
-export const sunlit = mob => isDay(mob) && openSky(mob.dimension, mob.getHeadLocation());
+/** Im hellen Tageslicht unter freiem Himmel? (Regen und Wasser schützen.) */
+export const sunlit = mob => isDay(mob) && !mob.isInWater && weatherNow() === "Clear" && openSky(mob.dimension, mob.getHeadLocation());
+/** Java würfelt mit der Aussicht `p` jeden Tick (oder alle `every`), gedacht wird hier nur alle sechs: Ohne das kämen solche Künste sechsmal so selten. */
+export const often = (p, every = 1) => chance(1 - (1 - p) ** (6 / every));
+/** Ist ein Spieler, der mitspielt, so nah – auch wenn er noch nicht zu sehen ist? */
+export const intruder = (mob, reach) => players().find(p => p.fair && p.dimension === mob.dimension.id && p.player.isValid && dist(p.player.location, mob.location) <= reach)?.player;
 export const wet = mob => mob.isInWater;
 /** Höchstens alle `ticks` Ticks einmal wahr (je Wesen und Name). */
 export function due(f, name, ticks) {

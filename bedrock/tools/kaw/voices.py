@@ -67,8 +67,9 @@ GESTURES = {
     **{f"{e}_dragon_boss": {"roar": f"entity.{e}_dragon.roar 6 0.92 1.05"} for e in ("fire", "ice", "lightning", "nature", "earth", "water", "shadow")},
 }
 #: Klang beim Treffer (doHurtTarget), wo ihn schon eine Geste mitbringt oder ein Boss ihn selbst spielt
-NO_HIT = {"chorus_maw", "ember_wyrm", "void_maw", *(f"{e}_dragon" for e in ("fire", "ice", "lightning", "nature", "earth", "water"))}
-ARMED = ("swordsman", "knight", "captain", "spearman", "shieldbearer", "man_at_arms", "lancer")
+#: (bei den Soldaten spielt ihn schon der Hieb selbst: war/blows.js, blow)
+NO_HIT = {"chorus_maw", "ember_wyrm", "void_maw", "swordsman", "knight", "captain", "spearman", "shieldbearer", "man_at_arms", "lancer",
+          *(f"{e}_dragon" for e in ("fire", "ice", "lightning", "nature", "earth", "water"))}
 
 
 #: Wann ein Wesen anders ruft als sonst: [(Bedingung, Ereignis)], die erste gilt. „@name“ steht für seine Haltung dieses Namens – dieselbe, nach der sich sein
@@ -240,9 +241,6 @@ class Voices:
         for key, value in self.ctx.entities.items():
             name = key.split(":")[1]
             if name in NO_HIT or "sounds" not in value:
-                continue
-            if name in ARMED:
-                out[name] = ["minecraft:entity.player.attack.strong", 0.7, 0.9, 1.1]
                 continue
             body = self.java.method(value["class"], "doHurtTarget")
             played = self.java.played(body) if body else []

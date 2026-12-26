@@ -23,7 +23,7 @@ export function toughen(mob, more = 1) {
   const steps = Math.round((base * HEALTH * more - base) / 4);
   if (steps < 1 || base >= 400) return;
   mob.addEffect("health_boost", FOREVER, { amplifier: Math.min(255, steps - 1), showParticles: false });
-  later(1, () => mob.isValid && health(mob)?.resetToMaxValue(), "Leben der Monster");
+  later(1, () => mob.isValid && alive(mob) && health(mob)?.resetToMaxValue(), "Leben der Monster");      // (wer in diesem Tick schon fiel, bleibt tot)
 }
 
 /** Wo der gewöhnliche Hieb in Bedrock schwächer oder stärker ausfällt als in der Java-Fassung (Waffen zählen dort anders). Gemessen. */

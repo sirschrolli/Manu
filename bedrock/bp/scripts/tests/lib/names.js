@@ -62,9 +62,25 @@ function count(where, id, at, map) {
   dying.set(end, (dying.get(end) ?? 0) + born);
   if (alive > peak.alive) peak.alive = alive;
 }
+// ------------------------------------------------------------------------------------------------------------------ Doppelte Klänge
+/** Derselbe Klang zweimal im selben Augenblick am selben Ort klingt hohl und zu laut: Meist spielt ihn schon die Geste (core/body.js: play) und das Script noch einmal. */
+const lately = new Map(), doubled = new Map();
+const caller = () => new Error().stack.split("\n").map(line => /([\w/]+\.js):(\d+)/.exec(line)).filter(m => m && !/names\.js|core\/fx\.js|core\/time\.js/.test(m[1])).slice(0, 2).map(m => `${m[1]}:${m[2]}`).join(" < ");
+function twice(where, id, at) {
+  if (!(where instanceof Dimension) || typeof at !== "object") return;
+  const now = system.currentTick, last = lately.get(id), by = caller();
+  if (last && now - last.now < 2 && last.world === where.id && Math.hypot(last.at.x - at.x, last.at.y - at.y, last.at.z - at.z) < 0.6) {
+    const what = `${id.replace("kingdomsatwar:", "")} (${[last.by, by].sort().join(" und ")})`;
+    doubled.set(what, (doubled.get(what) ?? 0) + 1);
+  }
+  lately.set(id, { now, world: where.id, at: { x: at.x, y: at.y, z: at.z }, by });
+}
+
 /** Schreibt, was seit dem letzten Mal zu zeichnen war, und beginnt von vorn. */
 export function tally(name) {
   advance();
+  for (const [what, times] of doubled) console.warn(`[KAW] DOPPELT ${name}: ${what}${times > 1 ? ` ${times}-mal` : ""}`);
+  doubled.clear();
   if (peak.sum > 40) {
     const top = Object.entries(peak.by).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([id, n]) => `${id.replace("kingdomsatwar:", "")} ${Math.round(n)}`), seconds = Math.max(1, (system.currentTick - peak.since) / 20);
     console.warn(`[KAW] LAST ${name}: je Sekunde höchstens ${Math.round(peak.born)} neue Teilchen (${peak.calls} Aufrufe), im Mittel ${Math.round(peak.sum / seconds)}, zugleich höchstens ${Math.round(peak.alive)}; vor allem ${top.join(", ")}`);
@@ -73,7 +89,7 @@ export function tally(name) {
 }
 
 for (const kind of [Dimension, Player]) {
-  watch(kind, "playSound", SOUNDS, "KLANG");
+  watch(kind, "playSound", SOUNDS, "KLANG", twice);
   watch(kind, "spawnParticle", PARTICLES, "TEILCHEN", count);
 }
 for (const method of ["playMusic", "queueMusic"]) watch(Player, method, SOUNDS, "KLANG");

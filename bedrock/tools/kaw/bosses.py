@@ -93,7 +93,8 @@ class Boss:
         c["minecraft:knockback_resistance"] = {"value": 1}
         c["minecraft:body_rotation_always_follows_head"] = {}
         # Rüstung, Zonen und Obergrenzen rechnet boss/core/health.js; hier nur, was einem Boss nie schadet
-        c["minecraft:damage_sensor"] = {"triggers": [{"cause": cause, "deals_damage": "no"} for cause in ("fall", "suffocation", "drowning", "fly_into_wall")]}
+        hardy = [t["cause"] for t in c.get("minecraft:damage_sensor", {}).get("triggers", []) if t.get("deals_damage") == "no"]
+        c["minecraft:damage_sensor"] = {"triggers": [{"cause": cause, "deals_damage": "no"} for cause in dict.fromkeys(["fall", "suffocation", "drowning", "fly_into_wall", *hardy])]}
         still = {"has_gravity": False} if not c.get("minecraft:physics", {}).get("has_gravity", True) else {}
         c["minecraft:physics"] = still
         # „ghostly“: Im Flug gleitet er durch Laub, Äste und Wände (Bosse, die immer schweben)

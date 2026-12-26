@@ -76,7 +76,6 @@ export function land({ cast, fish, junk, perfect, chest, luck }) {
   if (chest) treasure(player);
   title(player, join(rarityColor(fish.rarity), fishName(fish.id)), join("§f", `${cm} cm`, "§7 · ", t(`fishing.kingdomsatwar.rarity.${RARITIES[fish.rarity]}`), ...(news ? ["§6 · ", t(news === 2 ? "kaw.fish.new" : "kaw.fish.record")] : []), perfect ? ` ${G.star}` : "", chest ? ` ${G.chest_open}` : ""),
     { fadeIn: 4, stay: 50, fadeOut: 14 });
-  sound(cast.dimension, "entity.generic.splash", cast.at, { volume: 0.5 });
   player.playSound(fish.rarity >= 3 || news === 2 ? "random.levelup" : "random.orb", { volume: 0.5, pitch: 1.2 });
   const caught = { player, id: fish.id, rarity: fish.rarity, length: cm, first: news === 2, perfect: !!perfect, chest: !!chest, at: cast.at, dimension: cast.dimension, luck };
   emit("fish_caught", caught);

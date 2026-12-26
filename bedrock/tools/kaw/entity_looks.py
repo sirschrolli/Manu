@@ -314,7 +314,14 @@ class Look:
             self.reef()
         self.extras()
         self.movements()
+        self.curl()
         return True
+
+    def curl(self):
+        """Eine Spinne krümmt im Tod die Beine unter den Leib (Java: SpiderRig.curl; rp/animations/spinne.animation.json). Umfallen lässt sie das Spiel."""
+        if any({"right_front_shin", "right_front_foot", "left_back_foot"} <= {b["name"] for b in g["bones"]} for g in self.files["geo"].values()):
+            self.animations["tot"] = "animation.kaw.spinne.tot"
+            self.animate.append({"tot": "math.min(query.death_ticks / 10, 1)"})
 
     # ---- Modell
 
@@ -410,7 +417,9 @@ class Look:
         fleece, look = self.table.get("fleece"), self.look
         states = self.table.get("states")          # weitere Bilder je Gestalt (zornig, schlafend, mit Pollen): {"names": [Endung …], "index": Ausdruck}
         any_glow = any(len(ns) > 1 and self.is_glow(ns[0], n) for ns in drawn for n in ns[1:])
-        glass = any(n[0]["type"] != "entity_cutout" and self.pictures.glassy(n[0]["tex"]) for n in drawn)
+        # `fade`: So durchscheinend ist es (Molang, 0 bis 1). Was leuchtet, liegt dann als eigene Schicht darüber und bleibt hell
+        fade = self.table.get("fade")
+        glass = bool(fade) or any(n[0]["type"] != "entity_cutout" and self.pictures.glassy(n[0]["tex"]) for n in drawn)
         for i, nodes in enumerate(drawn):
             main, others = nodes[0], nodes[1:]
             glow = next((n for n in others if self.is_glow(main, n)), None)
@@ -449,7 +458,8 @@ class Look:
         for j, model in enumerate(shapes[1:], 2):
             self.geometries[f"form{j}"] = self.geometry_of(model, f"_{j}")
         self.materials["default"] = material
-        controller = {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"]}
+        controller = {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"],
+                      **({"color": {"r": 1.0, "g": 1.0, "b": 1.0, "a": fade}} if fade else {})}
         if len(set(mains)) > 1:
             names = []
             for i, path in enumerate(mains):

@@ -17,6 +17,9 @@ import { read, write } from "./store.js";
 import { actionbar, t } from "./text.js";
 import { every, guard, report } from "./time.js";
 
+/** Kennung einer Wirkung aus dem Namen, den `beforeEvents.effectAdd` nennt. Das ist nämlich der angezeigte, samt Stufe: „Fatal Poison“, „Instant Health II“ (gemessen auf 1.26.71). */
+export const effectId = shown => shown.replace("minecraft:", "").replace(/ [IVXLC]+$/, "").toLowerCase().replaceAll(" ", "_");
+
 /** Name -> { harmful, milk (false: Milch hilft nicht), vanilla: [[Zustand, Stufe => Stufe]], every, tick(wesen, stufe), start, end } */
 const kinds = new Map();
 /** Kennung des Wesens -> { entity, effects: Map(Name -> { until, amplifier, next }) } */
@@ -223,7 +226,8 @@ export const might = player => stat(player, "attack") + 3 * steps(player, "stren
 
 // ------------------------------------------------------------------------------------------- Die Wirkungen der Mod
 const BLOODLESS = new Set(["skeleton", "stray", "bogged", "parched", "wither_skeleton", "wither", "iron_golem", "snow_golem", "copper_golem", "blaze", "slime", "magma_cube", "sulfur_cube", "vex", "ghast",
-  "happy_ghast", "breeze", "creaking", "phantom", "skeleton_horse", "zombie_horse", "armor_stand", "shulker"].map(id => `minecraft:${id}`));
+  "happy_ghast", "breeze", "creaking", "phantom", "skeleton_horse", "zombie_horse", "armor_stand", "shulker", "allay"].map(id => `minecraft:${id}`)
+  .concat(["slag_golem", "coral_golem", "brass_sentinel"].map(id => `kingdomsatwar:${id}`)));
 
 /** Blutet dieses Wesen? Untote und Wesen ohne Blut nicht. */
 export const bleeds = entity => !BLOODLESS.has(entity.typeId) && !["undead", "kaw_bloodless", "construct"].some(family => entity.getComponent("minecraft:type_family")?.hasTypeFamily(family));

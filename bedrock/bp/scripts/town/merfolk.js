@@ -1,13 +1,14 @@
 // Das Meervolk des Urmeers: Meerjungfrauen gehen im Wasser ihrem Beruf nach und handeln gegen Münzen wie alle anderen; die Korallengärtnerin kennt die
 // Rezepte des Meeres. Wer eine von ihnen angreift, bekommt es mit den Tritonwachen zu tun: Sie schwimmen heran und stoßen mit dem Dreizack zu,
-// aus der Ferne werfen sie ihn. Sonst grüßen sie nur.
-import { system } from "@minecraft/server";
+// aus der Ferne werfen sie ihn. Haie, Anglerfische, Ertrunkene und Wächter halten sie von selbst fern; Spieler grüßen sie nur.
+import { system, world } from "@minecraft/server";
 import { look, play } from "../core/body.js";
 import { ask, on } from "../core/bus.js";
 import { alive, culprit, hurt } from "../core/combat.js";
 import { sound } from "../core/fx.js";
 import { all, kind } from "../core/kinds.js";
 import { face } from "../core/mind.js";
+import { clear } from "../core/ray.js";
 import { actionbar, t } from "../core/text.js";
 import { dist, pick } from "../core/vec.js";
 import { talk } from "../craft/talk.js";
@@ -77,11 +78,22 @@ export function alert(victim, foe) {
   for (const guard of all(TRITON)) if (guard.dimension.id === victim.dimension.id && dist(guard.location, victim.location) < HELP) angry.set(guard.id, { foe, until: system.currentTick + ANGER, stab: 0, toss: system.currentTick + 40 });
 }
 kind(KIN, { hurt: (entity, event) => alert(entity, culprit(event.damageSource)) });
+/** Wen sie vom Dorf fernhalten, auch wenn er noch niemandem etwas getan hat (Java: Merkmal „merfolk_threats“): Etwa alle zwei Sekunden sieht sich jede Wache um. */
+const THREATS = ["kingdomsatwar:shark", "kingdomsatwar:anglerfish", "minecraft:drowned", "minecraft:guardian", "minecraft:elder_guardian"], SIGHT = 28, rounds = new Map();
+function keepWatch(guard, now) {
+  if (now < (rounds.get(guard.id) ?? 0)) return;
+  rounds.set(guard.id, now + 30 + Math.floor(Math.random() * 20));
+  const { dimension, location } = guard, { home } = known(guard), eyes = guard.getHeadLocation();
+  const seen = THREATS.flatMap(type => dimension.getEntities({ type, location, maxDistance: SIGHT })).filter(foe => foe.isInWater && dist(foe.location, home) < LEASH && clear(dimension, eyes, foe.getHeadLocation()));
+  const foe = seen.sort((a, b) => dist(a.location, location) - dist(b.location, location))[0];
+  if (foe) angry.set(guard.id, { foe, until: now + ANGER, stab: 0, toss: now + 20 });
+}
+world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => (rounds.delete(removedEntityId), angry.delete(removedEntityId)), { entityTypes: [TRITON] });
 kind(TRITON, {
   every: 2,
   tick(entity) {
     const own = angry.get(entity.id), now = system.currentTick;
-    if (!own) return;
+    if (!own) return void keepWatch(entity, now);
     const { foe } = own, home = known(entity).home;
     if (own.until < now || !alive(foe) || foe.dimension.id !== entity.dimension.id || dist(foe.location, home) > LEASH) return void angry.delete(entity.id);
     const p = entity.location, q = foe.location, d = Math.hypot(q.x - p.x, q.y + 0.6 - p.y, q.z - p.z) || 1;
@@ -94,8 +106,7 @@ kind(TRITON, {
     if (d < 2.6 && now >= own.stab) {
       own.stab = now + 22;
       play(entity, "thrust");
-      hurt(foe, 8, entity);
-      sound(entity.dimension, "item.trident.hit", p, { volume: 1, pitch: 0.9 + Math.random() * 0.2 });
+      hurt(foe, 8, entity);                                             // (den Klang dazu spielt ambience/voices.js)
     } else if (d > 6 && d < 18 && now >= own.toss && entity.getEntitiesFromViewDirection({ maxDistance: 20 })[0]?.entity.id === foe.id) {
       own.toss = now + 60 + Math.floor(Math.random() * 40);
       play(entity, "toss");

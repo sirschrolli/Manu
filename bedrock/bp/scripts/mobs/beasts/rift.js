@@ -1,45 +1,50 @@
 // Wesen des Ends und der Leere: Rissjäger (Phasensprung, Geheul), Chorusschlund (Ranken, Speien, wurzelt um), Zerrling (blinzelt), Splitterwächter
 // (ruht, bis jemand kommt, und kehrt danach an seinen Platz zurück) und Leerenschlund (saugt ein und beißt).
-import { system, world } from "@minecraft/server";
+import { system } from "@minecraft/server";
 import { play, pose } from "../../core/body.js";
 import { read, write } from "../../core/store.js";
-import { guard, later } from "../../core/time.js";
-import { chance, dist, facing, norm, rand, sub } from "../../core/vec.js";
+import { sound } from "../../core/fx.js";
+import { later } from "../../core/time.js";
+import { chance, clamp, dist, facing, norm, rand, randInt, sub } from "../../core/vec.js";
 import { stopWalk, walkTo } from "../../core/walk.js";
-import { beast, fights } from "../fight.js";
+import { beast } from "../fight.js";
 import { ground, dust, own, shock, slash, sparks } from "../fx.js";
+import { sees } from "../foes.js";
 import { pace } from "../pace.js";
 import { lead, lob, shoot } from "../shots.js";
 import { knock, middle } from "../strike.js";
-import { behind, drag, due, effect, glide, hop, slow } from "./lib.js";
+import { behind, drag, due, effect, glide, hop, often, slow } from "./lib.js";
 
 const rift = (mob, count = 24) => dust(mob.dimension, middle(mob), 0x9a5af0, { count, wide: 0.5, high: 0.7, speed: 1.2 });
 
 beast("kingdomsatwar:rift_hound", {
   arts: {
     howl: {
-      clip: "howl", windup: 8, recover: 24, cooldown: [500, 300], first: 60, reach: [5, 24],
-      begin: f => own(f.mob, "howl", 1.8),
+      clip: "howl", windup: 8, recover: 24, cooldown: [468, 300], first: 60, reach: [5, 24],
+      begin: f => own(f.mob, "howl", 3, rand(0.9, 1.05)),
       act(f) {
-        for (const player of f.dimension.getPlayers({ location: f.mob.location, maxDistance: 16 })) effect(player, "darkness", 70);
-        for (const mate of f.dimension.getEntities({ type: f.mob.typeId, location: f.mob.location, maxDistance: 24 })) effect(mate, "speed", 200);
+        for (const player of f.dimension.getPlayers({ location: f.mob.location, maxDistance: 16, excludeGameModes: ["Creative", "Spectator"] })) effect(player, "darkness", 70);
+        for (const mate of f.dimension.getEntities({ type: f.mob.typeId, location: f.mob.location, maxDistance: 16 })) effect(mate, "speed", 200);
+        rift(f.mob, 30);
         return false;
       },
     },
     phase: {
-      windup: 10, recover: 4, cooldown: [110, 50], reach: [6, 20], ready: () => chance(1 / 8), untouchable: true,
+      windup: 10, recover: 4, cooldown: [96, 50], reach: [6, 20], ready: () => often(1 / 8), untouchable: true,
       begin(f) {
-        own(f.mob, "phase", 1.3);
-        rift(f.mob);
+        own(f.mob, "phase", 1.6, 1);
+        rift(f.mob, 40);
         effect(f.mob, "invisibility", 12, 0, false);
       },
       act(f) {
         const { mob, target } = f, to = target?.isValid && behind(target, 2.2, { clear: 1 });
         mob.removeEffect("invisibility");
-        if (to && hop(mob, to, target.location)) {
-          rift(mob);
-          own(mob, "phase", 1.2, 1.2);
+        const moved = to && hop(mob, to, target.location);
+        own(mob, "phase", 1.6, 0.7);
+        rift(mob, 40);
+        if (moved) {
           if (f.distance < 3.2) {
+            own(mob, "bite", 1.3, rand(0.9, 1.1));
             play(mob, "bite");
             if (f.strike(target)) slow(target, 40);
           }
@@ -49,37 +54,28 @@ beast("kingdomsatwar:rift_hound", {
       end: f => f.mob.removeEffect("invisibility"),
     },
   },
-  guard: (f, hit) => void (f.art?.untouchable && f.phase === "windup" && (hit.cancel = true)),
+  // Zwischen den Welten trifft ihn nichts – und jedem zweiten Geschoss weicht er durch die Leere aus: Gleich darauf steht er hinter dem Schützen
+  guard(f, hit) {
+    if (f.art?.untouchable && f.phase === "windup") return void (hit.cancel = true);
+    const { target: mob, projectile } = hit, { lastFoe, foe } = f;
+    if (!projectile || !lastFoe || !foe?.isValid || f.phase !== "idle" || f.next.phase > system.currentTick + 60 || !chance(0.5)) return undefined;
+    hit.cancel = true;
+    f.next.phase = system.currentTick + 100;
+    later(1, () => mob.isValid && foe.isValid && f.phase === "idle" && f.start(f.beast.arts.phase, foe), "Rissjäger");
+    return undefined;
+  },
   struck(f, victim) {
     slow(victim, 40);
-    if (f.phase === "idle") play(f.mob, "bite"), own(f.mob, "bite", 1);
+    if (f.phase === "idle") play(f.mob, "bite");
   },
 });
-// Rissjäger weichen jedem zweiten Geschoss durch die Leere aus
-world.afterEvents.entitySpawn.subscribe(guard("Rissjäger", ({ entity }) => {
-  if (!entity.isValid || !entity.hasComponent("minecraft:projectile")) return;
-  const hounds = [...fights.values()].filter(f => f.mob.typeId === "kingdomsatwar:rift_hound" && f.lastFoe && (f.data.slips ?? 0) < system.currentTick);
-  if (!hounds.length) return;
-  later(1, () => {
-    if (!entity.isValid) return;
-    const from = entity.location, v = entity.getVelocity(), speed = Math.hypot(v.x, v.y, v.z);
-    for (const f of hounds) {
-      if (!f.mob.isValid || speed < 0.4 || f.mob.dimension.id !== entity.dimension.id) continue;
-      const rel = sub(middle(f.mob), from), along = (rel.x * v.x + rel.y * v.y + rel.z * v.z) / speed;
-      if (along < 0 || along > 40 || Math.hypot(rel.x - v.x * along / speed, rel.y - v.y * along / speed, rel.z - v.z * along / speed) > 1.3 || !chance(0.5)) continue;
-      f.data.slips = system.currentTick + 60;
-      const side = facing(f.mob.getRotation().y + (chance(0.5) ? 90 : -90)), at = f.mob.location, spot = ground(f.dimension, { x: at.x + side.x * 3, y: at.y + 1, z: at.z + side.z * 3 }, 4);
-      rift(f.mob, 14);
-      if (spot) hop(f.mob, spot);
-    }
-  }, "Rissjäger");
-}));
-
+/** Abwechselnd links und rechts; beide teilen sich eine Wartezeit. */
 const lash = side => ({
-  clip: `lash_${side}`, windup: 6, recover: 6, cooldown: [24, 12], reach: [0, 4.8], ready: () => chance(0.5),
-  begin: f => own(f.mob, "lash", 1),
+  clip: `lash_${side}`, windup: 6, recover: 8, cooldown: [10, 12], reach: [0, 4.8], ready: f => f.now >= (f.data.lashAt ?? 0) && f.data.lashed !== side,
+  begin: f => void Object.assign(f.data, { lashed: side, lashAt: f.now + randInt(24, 36) }),
   act(f) {
-    if (f.distance < 5.4 && f.inFront(f.target, 75) && f.strike(f.target)) drag(f.target, f.mob.location, 0.45, 0.12);
+    own(f.mob, "lash", 1.4, rand(0.9, 1.1));
+    if (f.distance < 5.4 && f.inFront(f.target, 75) && f.strike(f.target)) drag(f.target, f.mob.location, 0.9, 0.22), rift(f.target, 12);
     slash(f.dimension, f.beside(side === "left" ? -30 : 30, 1.6, 0.5), 0xb070ff, 1.4);
     return false;
   },
@@ -88,20 +84,20 @@ beast("kingdomsatwar:chorus_maw", {
   sure: true, range: 18,
   arts: {
     bite: {
-      clip: "bite", windup: 5, recover: 5, cooldown: [22, 10], reach: [0, 2.6],
-      begin: f => own(f.mob, "bite", 1.2),
-      act: f => (f.distance < 3.2 && f.strike(f.target, [8 / 6]), false),
+      clip: "bite", windup: 5, recover: 7, cooldown: [10, 10], reach: [0, 2.6],
+      act: f => (own(f.mob, "bite", 1.4, rand(0.9, 1.1)), f.distance < 3.2 && f.strike(f.target, [8 / 6]), false),
     },
     lash_left: lash("left"), lash_right: lash("right"),
     spit: {
-      clip: "spit", windup: 8, recover: 8, cooldown: [70, 40], reach: [4.5, 16], sight: true,
-      begin: f => own(f.mob, "spit", 1),
+      clip: "spit", windup: 8, recover: 8, cooldown: [54, 40], reach: [4.5, 16], sight: true,
       act(f) {
-        const from = f.beside(0, 0.2, 0.9), to = middle(f.target), ticks = Math.max(6, Math.round(dist(from, to) / 0.8));
+        const from = f.beside(0, 0.2, 0.9), to = lead(f.target, 6), ticks = clamp(Math.round(dist(from, to) * 1.6), 8, 26);
+        own(f.mob, "spit", 1.4, rand(0.9, 1.1));
         shoot(f.mob, "CHORUS", from, lob(from, to, ticks), 3, {
           hit(victim) {
             // eine Chorusfrucht im Gesicht: irgendwohin im Umkreis von fünf Blöcken
             effect(victim, "nausea", 80);
+            sound(victim.dimension, "minecraft:item.chorus_fruit.teleport", victim.location);
             for (let i = 0; i < 8; i++) {
               const at = victim.location, spot = ground(victim.dimension, { x: at.x + rand(-5, 5), y: at.y + 3, z: at.z + rand(-5, 5) }, 8);
               if (spot && hop(victim, spot)) break;
@@ -117,7 +113,7 @@ beast("kingdomsatwar:chorus_maw", {
     if (open !== !!f.data.open) {
       f.data.open = open;
       pose(f.mob, "open", open);
-      if (open) own(f.mob, "open", 1.2);
+      own(f.mob, "open", 1.4, open ? 1 : 0.7);
     }
     return open ? undefined : false;
   },
@@ -131,7 +127,7 @@ beast("kingdomsatwar:chorus_maw", {
       rift(f.mob);
       if (!hop(f.mob, spot)) continue;
       f.data.moves = now + 300;
-      own(f.mob, "teleport", 1.2);
+      own(f.mob, "teleport", 1.6, 1);
       rift(f.mob);
       return;
     }
@@ -142,7 +138,7 @@ beast("kingdomsatwar:chorus_maw", {
 function blink(mob, spot, look) {
   rift(mob, 16);
   if (!hop(mob, spot, look)) return false;
-  own(mob, "blink", 1);
+  own(mob, "blink", 1, rand(0.85, 1.15));
   rift(mob, 16);
   pose(mob, "since_blink", true);
   later(8, () => mob.isValid && pose(mob, "since_blink", false), "Zerrling");
@@ -151,7 +147,7 @@ function blink(mob, spot, look) {
 beast("kingdomsatwar:distortling", {
   arts: {
     blink: {
-      windup: 4, recover: 3, cooldown: [60, 50], reach: [4.5, 24], ready: () => chance(1 / 8), root: false,
+      windup: 4, recover: 3, cooldown: [57, 50], reach: [4.5, 24], ready: () => often(1 / 8), root: false,
       act(f) {
         const spot = behind(f.target, 1.8);
         if (spot) blink(f.mob, spot, f.target.location);
@@ -261,33 +257,40 @@ beast("kingdomsatwar:shard_warden", {
   struck(f, victim) {
     if (f.phase !== "idle") return;
     play(f.mob, "attack");
-    own(f.mob, "slam", 0.8, 1.3);
     if (victim.isValid) victim.applyImpulse({ x: 0, y: 0.35, z: 0 });
   },
 });
 
+// Leerenschlund: kreist über seiner Beute, kommt heran, reißt das Maul auf und saugt; ist sie am Maul, schnappt er zu. Danach hält er wieder Abstand.
 beast("kingdomsatwar:void_maw", {
   sure: true, range: 28,
   arts: {
+    // (für sich allein nur in Proben: Er beißt am Ende des Sogs)
     bite: {
-      clip: "attack", windup: 4, recover: 8, cooldown: [24, 10], reach: [0, 2.4],
-      begin: f => own(f.mob, "bite", 1.4),
-      act(f) {
-        if (f.distance < 3 && f.strike(f.target)) effect(f.target, "hunger", 120, 1), slow(f.target, 30, 1);
-        return false;
-      },
+      clip: "attack", windup: 4, recover: 8, cooldown: [24, 10], reach: [0, 2.4], ready: () => false,
+      act: f => (f.distance < 3 && snap(f, f.target), false),
     },
     inhale: {
-      windup: 10, recover: 16, cooldown: [90, 60], reach: [2.5, 11], sight: true, longest: 51,
+      windup: 1, recover: 1, cooldown: [0, 0], reach: [0, 7.5], sight: true, longest: 52, root: false, ready: f => f.now >= (f.data.rest ??= f.now + 20),
       begin(f) {
         pose(f.mob, "open", true);
-        own(f.mob, "inhale", 1.6);
+        own(f.mob, "inhale", 1.6, rand(0.95, 1.05));
+        f.data.rest = f.now + 50 + randInt(50, 80);
       },
       act(f, t) {
-        const victim = f.target, mouth = middle(f.mob, 0.52);
-        if (!victim?.isValid || f.taken >= 6) return false;                     // wer zuschlägt, unterbricht den Sog
+        const { mob, target: victim } = f, mouth = middle(mob, 0.52);
+        if (!victim?.isValid) return false;
+        if (f.taken >= 6) {                                                       // wer zuschlägt, unterbricht den Sog
+          own(mob, "hurt", 1, 1.3);
+          f.data.rest = f.now + randInt(60, 90);
+          return false;
+        }
+        // er bleibt über seiner Beute schweben, das Maul nach unten
+        const at = mob.location, over = { x: victim.location.x - at.x, y: victim.location.y + 1.6 - at.y, z: victim.location.z - at.z }, away = Math.hypot(over.x, over.y, over.z) || 1, step = Math.min(0.09, away * 0.1);
+        glide(mob, { x: over.x / away * step, y: over.y / away * step, z: over.z / away * step });
         const d = sub(mouth, middle(victim)), far = Math.hypot(d.x, d.y, d.z);
-        if (far > 0.5 && far <= 11) {
+        if (t % 5 === 0) f.data.sees = sees(mob, victim);
+        if (far > 0.5 && far <= 11 && f.data.sees !== false) {
           const pull = 0.075 * (1.15 - far / 11) * (victim.isSneaking ? 0.3 : 1);
           victim.applyImpulse({ x: d.x * pull / far, y: d.y * pull / far * 0.8 + 0.006, z: d.z * pull / far });
         }
@@ -296,23 +299,32 @@ beast("kingdomsatwar:void_maw", {
           sparks(f.dimension, { x: mouth.x + way.x, y: mouth.y + way.y, z: mouth.z + way.z }, 0x9a5af0, { count: 3, wide: 0.3 });
         }
         if (far < 2.2) {
-          play(f.mob, "attack");
-          if (f.strike(victim)) effect(victim, "hunger", 120, 1), slow(victim, 30, 1);
+          play(mob, "attack", { quiet: true });
+          snap(f, victim);
+          f.data.rest = f.now + randInt(70, 100);
           return false;
         }
-        return t < 50;
+        return t < 50 && !(f.data.sees === false && t % 10 === 0 && far > 7.7);
       },
       end: f => pose(f.mob, "open", false),
     },
-    // treibt pumpend auf sein Opfer zu
+    // treibt pumpend: über seine Beute, solange er saugen will, sonst im weiten Kreis um sie herum
     drift: {
-      windup: 1, cooldown: [0, 0], reach: [2, 28], longest: 22,
+      windup: 1, cooldown: [0, 0], reach: [0, 28], longest: 22,
       act(f, t) {
-        if (!f.target?.isValid) return false;
-        const to = sub(middle(f.target), middle(f.mob, 0.52)), far = Math.hypot(to.x, to.y, to.z) || 1, beat = 0.05 + 0.13 * Math.max(0, Math.sin(system.currentTick * 0.16));
-        glide(f.mob, { x: to.x / far * beat, y: to.y / far * beat, z: to.z / far * beat });
-        return t < 18;
+        const { mob, target } = f;
+        if (!target?.isValid) return false;
+        const at = target.location, waits = f.now < (f.data.rest ?? 0), a = f.now * 0.04 + (f.data.turn ??= rand(0, 6.28));
+        const to = waits ? { x: at.x + Math.cos(a) * 6, y: at.y + 3.5, z: at.z + Math.sin(a) * 6 } : { x: at.x, y: at.y + 2.6, z: at.z };
+        const way = sub(to, mob.location), far = Math.hypot(way.x, way.y, way.z) || 1, beat = Math.min(far * 0.2, 0.05 + 0.13 * Math.max(0, Math.sin(f.now * 0.16)));
+        glide(mob, { x: way.x / far * beat, y: way.y / far * beat, z: way.z / far * beat });
+        return t < 18 && !(t % 6 === 5 && f.waiting);
       },
     },
   },
 });
+function snap(f, victim) {
+  own(f.mob, "bite", 1.4, rand(0.9, 1.1));
+  if (f.strike(victim)) effect(victim, "hunger", 120, 1), slow(victim, 30, 1);
+  rift(victim, 10);
+}

@@ -102,12 +102,9 @@ every(1, () => {
     else if (++own.gone > 3) bottles.delete(id);
   }
 }, "Flaschen");
+const splashed = entity => [...bottles.values()].some(({ at, dimension, reach }) => dimension === entity.dimension.id && dist(at, entity.location) <= reach);
+/** Kommt, was dieses Wesen gerade trifft, wohl aus einer Flasche? (mobs/undead.js) */
+answer("splashed", ({ entity }) => bottles.size > 0 && splashed(entity));
 world.beforeEvents.effectAdd.subscribe(event => {
-  if (!bottles.size || !(event.duration > 1)) return;
-  const { entity } = event;
-  for (const { at, dimension, reach } of bottles.values()) {
-    if (dimension !== entity.dimension.id || dist(at, entity.location) > reach) continue;
-    event.duration = Math.max(1, Math.round(event.duration * RULES.POTION));
-    return;
-  }
+  if (bottles.size && event.duration > 1 && splashed(event.entity)) event.duration = Math.max(1, Math.round(event.duration * RULES.POTION));
 });

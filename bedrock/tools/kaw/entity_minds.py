@@ -113,6 +113,11 @@ class Mind:
                 return found[1].strip() in ("return false;", "")
         return False
 
+    def tagged(self, tag: str) -> bool:
+        """Führt die Java-Mod dieses Wesen in einem Etikett von Minecraft (tags/entity_type)?"""
+        file = self.ctx.source(f"data/minecraft/tags/entity_type/{tag}.json")
+        return bool(file) and f"kingdomsatwar:{self.name}" in json.loads(file.read_text(encoding="utf-8"))["values"]
+
     # ------------------------------------------------------------------ Grundwerte
 
     def basics(self):
@@ -169,11 +174,12 @@ class Mind:
         armor = a.get("armor", 0)
         triggers = []
         if self.isa("SoaringBird") or self.isa("DragonEntity") or self.boss or self.v.get("navigation") == "FlyingPathNavigation" or self.name in ("goat", "chicken") \
-                or self.never("causeFallDamage") or self.never("checkFallDamage"):
+                or self.never("causeFallDamage") or self.never("checkFallDamage") or self.tagged("fall_damage_immune"):
             triggers.append({"cause": "fall", "deals_damage": "no"})
-        frost = self.ctx.source("data/minecraft/tags/entity_type/freeze_immune_entity_types.json")
-        if self.never("canFreeze") or frost and f"kingdomsatwar:{self.name}" in json.loads(frost.read_text(encoding="utf-8"))["values"]:
+        if self.never("canFreeze") or self.tagged("freeze_immune_entity_types"):
             triggers.append({"cause": "freezing", "deals_damage": "no"})
+        if self.tagged("powder_snow_walkable_mobs"):
+            c["minecraft:can_stand_on_powder_snow"] = {}
         if armor:
             triggers.append({"cause": "entity_attack", "damage_multiplier": rnd(1 - min(0.8, armor * 0.028), 2)})
             triggers.append({"cause": "projectile", "damage_multiplier": rnd(1 - min(0.8, armor * 0.028), 2)})
@@ -239,8 +245,19 @@ class Mind:
             return
         path = f"loot_tables/equipment/{self.name}.json"
         self.ctx.write("bp", path, {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": item(x), "weight": 1}]} for x in gear.values()]})
-        self.c["minecraft:equipment"] = {"table": path, "slot_drop_chance": [{"slot": s, "drop_chance": 0} for s in
-                                         ("slot.weapon.mainhand", "slot.weapon.offhand", "slot.armor.head", "slot.armor.chest", "slot.armor.legs", "slot.armor.feet")]}
+        self.c["minecraft:equipment"] = {"table": path, "slot_drop_chance": [{"slot": f"slot.{s}", "drop_chance": self.falls(j)} for j, s in
+                                         (("MAINHAND", "weapon.mainhand"), ("OFFHAND", "weapon.offhand"), ("HEAD", "armor.head"), ("CHEST", "armor.chest"), ("LEGS", "armor.legs"),
+                                          ("FEET", "armor.feet"))]}
+
+    def falls(self, slot: str) -> float:
+        """Wie oft ein Stück seiner Ausrüstung liegen bleibt: die Zahl der nächsten Klasse, die davon spricht (`setDropChance`), sonst die 8,5 % von Minecraft. Drei Waffen fallen
+        per Script: die der Mini-Bosse (boss/hueter/mini.js, `weapon`) und das Schwert der Herrscher (war/realm/castle.js)."""
+        if self.name in ("crypt_king", "gorrak", "realm_lord"):
+            return 0
+        for name in self.chain:
+            if found := re.search(rf"setDropChance\((?:slot|EquipmentSlot\.{slot}), ([\d.]+)f\)", java(name)):
+                return float(found[1])
+        return 0.085
 
     # ------------------------------------------------------------------ Ziele
 

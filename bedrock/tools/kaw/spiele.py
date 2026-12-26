@@ -24,8 +24,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from . import jsonui
+from .anzeigen import read, some
 from .common import MOD
-from .events import VEILS
 
 STEP = 74
 SPACE, FOLDER, TEXT = "kaw_handwerk", "textures/kaw/gui/spiel", "$t"
@@ -187,7 +187,7 @@ def store(names: list, **more) -> list:
 
 def stock_up(game: dict, without=(), extra=(), **more) -> dict:
     """Lässt das Gerät schon während der Anleitung laden, was erst später im Bild ist: Beim ersten Gebrauch fehlt ein Bild sonst elf Bilder lang (gemessen im Film von
-    der PS5: 183 ms) – der Hammer verschwände gerade beim ersten Schlag. Eigentlich ist da schon alles geladen (`run`, „vorrat“); das hier ist die Reserve."""
+    der PS5: 183 ms) – der Hammer verschwände gerade beim ersten Schlag. Eigentlich ist da schon alles geladen (`run`, „sammlung“); das hier ist die Reserve."""
     names = sorted(name for name in pictures(game) if not name.split("/")[-1].startswith(tuple(without) or "?")) + list(extra)
     return {"vorrat": panel(24, 40, 50, 4, 0, store(names, **more))}
 
@@ -843,8 +843,6 @@ def liquid(color) -> Image.Image:
 #: Buchstabe, Bauplan und Feld jedes Spiels: (breit, hoch) samt Rand, an welcher Ecke darin es sitzt. Die Ränder rücken es aus der Mitte des Bildschirms
 FIELDS = {"schmiede": ("F", 208, 192, "top_middle"), "ruehren": ("R", 316, 234, "top_middle"), "hitze": ("H", 316, 234, "top_middle"), "wenden": ("W", 316, 234, "top_middle"),
           "schneiden": ("S", 316, 234, "top_middle"), "gericht": ("E", 316, 234, "top_middle"), "drill": ("A", 414, 206, "top_left")}
-#: Damit beginnt eine Nachricht, die nur Bilder lädt: kurz nach dem Betreten alle, die es hier gibt (craft/play.js, `warm`)
-EARLY = "V"
 
 
 def games(ctx) -> dict:
@@ -952,17 +950,16 @@ def run(ctx) -> None:
         moves |= own
         screen[name] = fluid(game, moves, width, height, corner, ignored=f"(not {begins(letter)})")
         parts.append({f"{name}@{SPACE}.{name}": {}})
-    # Kein Bild soll beim ersten Gebrauch fehlen: Einmal je Besuch wird jedes gezeigt (einen Punkt groß, fast durchsichtig), und solange die Anzeige steht, hält eine
-    # unsichtbare Sammlung sie alle fest. Dazu die Schleier über dem ganzen Bild: Auch sie wechseln ihren Namen
-    every = [*dict.fromkeys(CUT), *(f"textures/kaw/gui/veil/{name}" for name in VEILS), *(f"textures/items/{name}" for name in ("fish_raw", "fish_salmon_raw", "fish_clownfish_raw", "fish_pufferfish_raw"))]
-    screen["vorrat"] = {"type": "panel", "size": [50, len(every) // 50 + 1], "ignored": f"(not {begins(EARLY)})", "controls": store(every, alpha=0.01)}
-    keep = {"type": "panel", "size": [50, len(every) // 50 + 1], "visible": False, "controls": store(every)}
-    parts.append({f"vorrat@{SPACE}.vorrat": {}})
+    # Kein Bild soll beim ersten Gebrauch fehlen (die PS5 zeigt es dann 183 ms lang gar nicht). Geladen wird ein Bild, wenn es zum ersten Mal gezeichnet wird, und sein eigenes
+    # Steuerelement hält es fest: Darum steht nach jedem Neuaufbau der Anzeige jedes ein paar Sekunden lang als fast durchsichtiger Punkt da, zusammen mit dem Vorrat der übrigen
+    # Anzeigen (anzeigen.py, „kaw:vorrat“). Danach sind dieselben Punkte unsichtbar, kosten nichts mehr und halten die Bilder.
+    every = [*dict.fromkeys(CUT), *(f"textures/items/{name}" for name in ("fish_raw", "fish_salmon_raw", "fish_clownfish_raw", "fish_pufferfish_raw"))]
+    keep = {"type": "panel", "size": [50, len(every) // 50 + 1], "visible": False, "bindings": [read("vorrat", some(1, 2), "#visible")], "controls": store(every, alpha=0.01)}
     # Verglichen wird nur mit einer Kopie ($t): Mit der eingebauten Variablen selbst rechnet die Oberfläche nicht
     root = {"type": "panel", "size": ["100%", "100%"], "layer": 40, TEXT: "$actionbar_text", "visible": begins(""), "controls": [
         {"ende": {"type": "image", "size": [1, 1], "texture": f"{FOLDER}/dunkel", "alpha": ref("ende"), "ignored": f"(not {begins('')})"}},
         {"dunkel": {"type": "panel", "size": ["100%", "100%"], "ignored": f"(not {begins('')})", "controls": [
-            {"bild": {"type": "image", "size": ["100%", "100%"], "keep_ratio": False, "texture": f"{FOLDER}/dunkel", "ignored": f"((('%.{len(MARK) + 1}s' * {TEXT}) - '{MARK}_' - '{MARK}{EARLY}') = '')"}}]}}, *parts]}
+            {"bild": {"type": "image", "size": ["100%", "100%"], "keep_ratio": False, "texture": f"{FOLDER}/dunkel", "ignored": f"((('%.{len(MARK) + 1}s' * {TEXT}) - '{MARK}_') = '')"}}]}}, *parts]}
     # die Namen bleiben stehen, während das Bild darunter mehrmals je Sekunde neu entsteht: gleiches Feld, gleicher Platz
     title = named("K", PANEL[0] / 2, 12, 276, PALE)
     card = named("A", 49, 60 + 14, 66, [round(c / 255, 2) for c in (0x3A, 0x24, 0x14)], 0.8, centered=False)

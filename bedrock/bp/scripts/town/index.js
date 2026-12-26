@@ -13,7 +13,7 @@
 //   reputation, person_placed (Dorfbewohner), survey (Vermessungsstab). Fragen: town, crown, reputation, owner, may_break, meter, village_name, trade_…;
 //   fragt selbst: robbed_caravan, trail (Steckbriefe), festival, sleepless, vampire_offers.
 //
-// Wer liegt wo: Bürger citizens.js (Beruf für Beruf in jobs/), Dorfleute villagers.js, ihr Laden shop.js/traders.js, Umbrer umbrer.js, Meervolk merfolk.js;
+// Wer liegt wo: Bürger citizens.js (Beruf für Beruf in jobs/), Dorfleute villagers.js (angesteckt und geheilt: infection.js), ihr Laden shop.js/traders.js, Umbrer umbrer.js, Meervolk merfolk.js;
 // Herberge inn.js/travelers.js/news.js, Marktstand stall.js, Kartentisch maptable.js/caravan.js, eigene Baupläne architect.js; Fenster windows.js.
 import "./api.js";
 import "./founding.js";
@@ -32,6 +32,7 @@ import "./admin.js";
 import "./tick.js";
 import "./wares.js";
 import "./villagers.js";
+import "./infection.js";
 import "./keepers.js";
 import "./traders.js";
 import "./umbrer.js";

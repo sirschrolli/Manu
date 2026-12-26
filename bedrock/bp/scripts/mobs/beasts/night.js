@@ -1,18 +1,18 @@
 // Werwolf: heult, wenn er nachts ein Opfer erblickt, und ist danach schneller und stärker; jagt auf allen vieren und springt an. Bei Tag wird er matt.
 import { play, pose } from "../../core/body.js";
 import { isNight } from "../../core/sky.js";
-import { chance, flat } from "../../core/vec.js";
+import { flat, rand } from "../../core/vec.js";
 import { beast } from "../fight.js";
 import { groundDust, own } from "../fx.js";
 import { pace } from "../pace.js";
-import { due, effect, slow, sunlit } from "./lib.js";
+import { due, effect, often, slow, sunlit } from "./lib.js";
 
 beast("kingdomsatwar:werewolf", {
   arts: {
     howl: {
-      clip: "howl", windup: 34, recover: 3, cooldown: [600, 400], first: 100, reach: [6, 24], sight: true,
+      clip: "howl", windup: 34, recover: 3, cooldown: [566, 400], first: 100, reach: [6, 24], sight: true,
       ready: f => isNight(f.mob),
-      begin: f => own(f.mob, "howl", 2),
+      warn: (f, t) => void (t === 6 && own(f.mob, "howl", 3, rand(0.9, 1.05))),
       act(f) {
         effect(f.mob, "speed", 240);
         effect(f.mob, "strength", 240);
@@ -20,12 +20,12 @@ beast("kingdomsatwar:werewolf", {
       },
     },
     pounce: {
-      clip: "pounce", windup: 6, recover: 8, cooldown: [70, 40], first: 40, reach: [4, 9], level: 3, ground: true, sight: true,
-      ready: () => chance(0.25),
-      begin: f => own(f.mob, "snarl", 1.2),
+      clip: "pounce", windup: 6, recover: 8, cooldown: [52, 40], first: 40, reach: [4, 9], level: 3, ground: true, sight: true,
+      ready: () => often(0.25, 2),
       act(f, t) {
         if (t === 0) {
-          f.leapTo(Math.min(1.25, 0.35 + 0.13 * flat(f.mob.location, f.target.location)), 0.48);
+          own(f.mob, "snarl", 1.6, 1.1);
+          f.leapTo(Math.min(1.25, 0.35 + 0.13 * flat(f.mob.location, f.target.location)), 0.48 + Math.max(0, f.target.location.y - f.mob.location.y) * 0.08);
           groundDust(f.dimension, f.mob.location, 10, 0.3, 1);
           return true;
         }

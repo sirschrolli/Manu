@@ -5,7 +5,7 @@ import { alive } from "../core/combat.js";
 import { gameTime } from "../core/clock.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { dim } from "../core/dark.js";
-import { cleanse, clear } from "../core/effects.js";
+import { cleanse, clear, effectId } from "../core/effects.js";
 import { struck } from "../core/ray.js";
 import { actionbar, t } from "../core/text.js";
 import { unseen } from "../core/unseen.js";
@@ -104,7 +104,7 @@ const bossNear = player => near(player.dimension, player.location, 48, 32, e => 
  * weder Blindheit noch Dunkelheit.
  */
 world.beforeEvents.effectAdd.subscribe(guard("Blindheit abhalten", event => {
-  const id = event.effectType.replace("minecraft:", "").toLowerCase(), dark = id === "darkness";
+  const id = effectId(event.effectType), dark = id === "darkness";
   if (!dark && id !== "blindness" || !isPlayer(event.entity)) return;
   const { head } = worn(event.entity);
   if (head === "creator_halo" || dark && head === "listener_helmet" && !bossNear(event.entity)) event.cancel = true;

@@ -12,7 +12,8 @@ import { particle, sound } from "../../core/fx.js";
 import { write } from "../../core/store.js";
 import { actionbar, join, t, tell, title } from "../../core/text.js";
 import { every, guard, job, later } from "../../core/time.js";
-import { rand, randInt } from "../../core/vec.js";
+import { chance, rand, randInt } from "../../core/vec.js";
+import { unpack } from "../../items/stack.js";
 import { placesNear } from "../../world/places.js";
 import { everyFighter } from "../fighter.js";
 import { MAX_TRIBUTE_DAYS, DAY, garrisonOf } from "./diplomacy.js";
@@ -114,10 +115,15 @@ every(100, () => {
 }, "Burgen");
 
 // Fällt der Herrscher, ist das Reich ohne Kopf
-deaths.push(f => {
+deaths.push((f, by) => {
   if (f.role.id !== "lord") return;
   entry(f.realm.id).lordless = true;
   save();
+  // Sein Schwert bleibt liegen, abgenutzt vom Kampf; bei den kleineren Reichen nur manchmal, denn es gibt viele von ihnen
+  if (by && chance(f.realm.great ? 1 : 0.25)) {
+    const whole = new ItemStack("kingdomsatwar:steel_sword").getComponent("minecraft:durability").maxDurability;
+    f.entity.dimension.spawnItem(unpack({ id: "kingdomsatwar:steel_sword", damage: whole - 1 - randInt(0, randInt(0, whole - 4)), magic: [["sharpness", 2], ["unbreaking", 2]] }), f.entity.location);
+  }
   for (const player of everyone()) {
     if (!f.entity.isValid || player.dimension.id !== f.entity.dimension.id || Math.hypot(player.location.x - f.entity.location.x, player.location.z - f.entity.location.z) > 96) continue;
     tell(player, "§6", t("realm.kingdomsatwar.lord_fallen", ruler(f.realm), shortName(f.realm)));

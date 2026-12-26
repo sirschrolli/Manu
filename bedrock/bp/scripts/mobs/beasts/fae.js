@@ -22,10 +22,11 @@ beast("kingdomsatwar:thorn_wight", {
   color: 0x5a7a2a,
   arts: {
     volley: {
-      clip: "volley", windup: 14, recover: 7, cooldown: [56, 50], first: 40, reach: [6, 20], sight: true,
+      clip: "volley", windup: 14, recover: 7, cooldown: [140, 100], first: 80, reach: [6, 20], sight: true,
       act(f) {
         const { mob, target } = f;
         if (!target?.isValid) return false;
+        own(mob, "volley", 1, rand(0.9, 1.1));
         const from = f.beside(0, 0.4, 0.8), at = target.location, dx = at.x - from.x, dz = at.z - from.z, flat = Math.hypot(dx, dz) || 1;
         const dy = at.y + 1.2 - from.y + flat * 0.12, len = Math.hypot(dx, dy, dz), side = Math.atan(0.014 * 10) * 180 / Math.PI;
         fan(mob, "THORN", from, { x: dx / len * 1.5, y: dy / len * 1.5, z: dz / len * 1.5 }, [-side, 0, side], 4, { hit: victim => effect(victim, "poison", 50) }, 0.35);

@@ -1,0 +1,36 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.kaw.spinne.tot": {
+      "loop": true,
+      "bones": {
+        "right_front_leg": {"rotation": [57.3, 14.32, 0]},
+        "right_front_shin": {"rotation": [51.57, 0, 0]},
+        "right_front_foot": {"rotation": [45.84, 0, 0]},
+        "right_mid_front_leg": {"rotation": [57.3, 14.32, 0]},
+        "right_mid_front_shin": {"rotation": [51.57, 0, 0]},
+        "right_mid_front_foot": {"rotation": [45.84, 0, 0]},
+        "right_mid_back_leg": {"rotation": [57.3, -14.32, 0]},
+        "right_mid_back_shin": {"rotation": [51.57, 0, 0]},
+        "right_mid_back_foot": {"rotation": [45.84, 0, 0]},
+        "right_back_leg": {"rotation": [57.3, -14.32, 0]},
+        "right_back_shin": {"rotation": [51.57, 0, 0]},
+        "right_back_foot": {"rotation": [45.84, 0, 0]},
+        "right_palp": {"rotation": [34.38, 0, 0]},
+        "left_front_leg": {"rotation": [57.3, -14.32, 0]},
+        "left_front_shin": {"rotation": [51.57, 0, 0]},
+        "left_front_foot": {"rotation": [45.84, 0, 0]},
+        "left_mid_front_leg": {"rotation": [57.3, -14.32, 0]},
+        "left_mid_front_shin": {"rotation": [51.57, 0, 0]},
+        "left_mid_front_foot": {"rotation": [45.84, 0, 0]},
+        "left_mid_back_leg": {"rotation": [57.3, 14.32, 0]},
+        "left_mid_back_shin": {"rotation": [51.57, 0, 0]},
+        "left_mid_back_foot": {"rotation": [45.84, 0, 0]},
+        "left_back_leg": {"rotation": [57.3, 14.32, 0]},
+        "left_back_shin": {"rotation": [51.57, 0, 0]},
+        "left_back_foot": {"rotation": [45.84, 0, 0]},
+        "left_palp": {"rotation": [34.38, 0, 0]}
+      }
+    }
+  }
+}

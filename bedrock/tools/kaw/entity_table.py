@@ -182,7 +182,9 @@ TABLE = {
     "zombie": {**chosen(pick(60, 25, 15)), "poses": WALKER, "skip": HUMANOID_SKIP},
     "husk": {**chosen(pick(60, 40)), "poses": WALKER, "skip": HUMANOID_SKIP},
     "drowned": {**chosen(f"variable.look = t.r < ({RIVER} ? 30 : 65) ? 0 : 1;"), "poses": WALKER, "skip": HUMANOID_SKIP},
-    "zombie_villager": {"look_variable": "math.mod(query.variant * 4 + query.mark_variant, 51)",
+    # Die ersten vierzehn Berufe haben Dorfbewohner von Minecraft auch (variant); was dort „Nichtsnutz“ ist, trägt hier Bäcker, Wirt oder Händler (town/infection.js)
+    "zombie_villager": {"look_variable": "variable.look", "initialize": ["variable.look = 0;"], "pre_animation": [
+                            "variable.look = query.variant < 14 ? query.variant * 3 + math.mod(query.skin_id, 3) : 42 + math.mod(query.skin_id + query.mark_variant, 9);"],
                         "poses": {**WALKER, "folded": "", "rebel": "", "yielded": "", "blessing": ""}, "skip": HUMANOID_SKIP},
     "skeleton": {**chosen(pick(60, 20, 20)), "poses": {**WALKER, "holding_bow": f"{TARGET}"}, "skip": HUMANOID_SKIP},
     "stray": {"poses": {**WALKER, "holding_bow": f"{TARGET}"}, "skip": HUMANOID_SKIP},
@@ -195,6 +197,11 @@ TABLE = {
                 "scripts": {"scaleX": "(1 + variable.schwellen * 0.4) * variable.beben", "scaleZ": "(1 + variable.schwellen * 0.4) * variable.beben",
                             "scaleY": "(1 + variable.schwellen * 0.1) / variable.beben"},
                 "overlay": {"r": 1, "g": 1, "b": 1, "a": "math.mod(math.round(query.swell_amount * 10), 2) * 0.6"}},
+    # Angesehen steht er deutlich da, auf der Jagd ist er fast unsichtbar (nur die Augen glimmen), sonst durchscheinend; er geht weich ineinander über wie in Java
+    "shade_stalker": {"fade": "variable.sicht", "initialize": ["variable.sicht = 0.55;"], "pre_animation": [
+        "t.soll = query.property('kingdomsatwar:sight') == 2 ? 1 : (query.property('kingdomsatwar:sight') == 1 ? 0.16 : 0.55); "
+        "variable.sicht = variable.sicht + (t.soll - variable.sicht) * math.min(1, query.delta_time * (t.soll > variable.sicht ? 5.75 : 1.67));"]},
+    "phasmor_illusion": {"fade": "0.69"},
     "spider": {**chosen(case((SNOWY, 3), (DRY, 1), (f"{JUNGLE} || {WET}", 2), 0)),
                "poses": {"climb": "query.is_wall_climbing", "threat": TARGET, "bite": "variable.attack_time > 0", "airborne": "!query.is_on_ground"}, "seconds": {"bite": 0.12, "airborne": 0.12}},
     "cave_spider": {"poses": {"climb": "query.is_wall_climbing", "threat": TARGET, "bite": "variable.attack_time > 0", "airborne": "!query.is_on_ground"}, "seconds": {"bite": 0.12, "airborne": 0.12}},

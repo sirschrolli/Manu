@@ -16,3 +16,19 @@
 | Verzauberungen | fertig | Die eigenen Verzauberungen stehen als Zeilen am Gegenstand (Bedrock kennt keine eigenen); Bücher trägt man am Amboss oder Schmiedeamboss über ein Fenster auf. |
 | Angeln (seit 0.79) | fertig | Eigener Schwimmer für alle Ruten (auch die von Minecraft), weil ein Script den echten nicht lenken kann; 8.369 Arten in 400 Gestalten, die Art steht in der Beschreibung. Der Biss dauert etwas länger (Handy). Die Schnur endet an der gezeichneten Rutenspitze: in der Ich-Sicht rechnet das Gerät sie in jedem Bild nach (dafür stellt der Auswurf das Sichtfeld sanft auf 60, oder man trägt in den Einstellungen sein eigenes ein), von außen aus Körperdrehung und Haltung. Dass an der ausgeworfenen Rute kein Haken mehr hängt, sieht nur der Angler selbst. Der Drill als Bild wie in Java, links neben der Schnur, und mit Javas Werten; wer weit weg vom Server spielt, bekommt etwas Luft (bis ein Zehntel langsamer). Wie es geht, steht die ersten dreieinhalb Sekunden auf der Karte (in Java nur einen Augenblick). |
 | Landwirtschaft und Nahrung | fertig | – |
+
+## Damit die Spiele auf der PS5 über einen Realm flüssig laufen (24./25.12.)
+
+Gemessen am Film vom Gerät: Wechselt eine Anzeige zu einem Bild, das es noch nicht geladen hat, ist sie elf Bilder lang ganz weg. Darum gilt für alle Minispiele (`tools/kaw/spiele.py`,
+`craft/play.js`, `craft/games.js`):
+
+- Die 187 Bilder der sechs Spiele stehen nach jedem Neuaufbau der Anzeige ein paar Sekunden lang als fast durchsichtige Punkte da, zusammen mit dem Vorrat der übrigen Anzeigen
+  (`kaw:vorrat`, `tools/kaw/anzeigen.py`), und bleiben danach unsichtbar geladen. Kein Spiel wechselt mehr zu einem unbekannten Bild; was sich bewegt, sind feste Bilder, die verschoben
+  oder beschnitten werden.
+- Zeiger, Messer und Fisch bewegt das Gerät selbst. Der Server schickt nur Wendepunkte und Ergebnisse, je Sekunde eine bis neun Nachrichten: Schneiden 1,3, Wenden 0,8, Schmieden 1,6,
+  Rühren 5,8, Drill 6,0, Hitze halten höchstens 8,5.
+- Kommt eine Nachricht spät, gleitet der Zeiger in höchstens drei Bildpunkten je Bild (Realm: sechs) an seinen Platz, statt zu springen.
+- Wie lange ein Druck bis zum Server braucht, lernt das Spiel aus den ersten Schlägen jedes Spielers und merkt es sich. Geübte treffen meisterhaft: eigene Welt 71 bis 73 %, Realm 76 bis 77 %
+  (vorher 67 %); beim Schneiden erreichen auf dem Realm 72 bis 96 % mindestens neunzig Punkte (vorher 47 %).
+
+Brauen, Knacken und Melken sind in Java keine Geschicklichkeitsspiele und hier auch nicht.

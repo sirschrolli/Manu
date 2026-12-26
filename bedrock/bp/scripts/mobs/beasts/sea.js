@@ -44,7 +44,8 @@ beast("kingdomsatwar:shark", {
         f.a = Math.atan2(f.mob.location.z - at.z, f.mob.location.x - at.x);
         f.b = chance(0.5) ? 1 : -1;
         f.d = rand(4.5, 7);
-        f.n = f.data.met ? 40 + Math.random() * 50 : 60 + Math.random() * 60;
+        // um einen Fisch macht er nicht viel Aufhebens
+        f.n = f.target.typeId !== "minecraft:player" ? (f.data.met ? 15 : 20) : f.data.met ? 40 + Math.random() * 50 : 60 + Math.random() * 60;
         f.data.met = true;
       },
       act(f, t) {

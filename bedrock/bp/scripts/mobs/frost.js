@@ -1,5 +1,5 @@
 // Kälte: Java zählt mit, wie durchgefroren jemand ist. Bedrock verrät diesen Zähler nicht, darum läuft hier ein eigener – wer genug davon
-// abbekommt, friert: alle zwei Sekunden ein Herz weniger, bis er sich aufgewärmt hat. Lederrüstung hält warm.
+// abbekommt, friert: alle zwei Sekunden ein Herz weniger, bis er sich aufgewärmt hat. Leder, Werwolfspelz und Eisschuppen halten warm.
 import { system } from "@minecraft/server";
 import { effect } from "../core/combat.js";
 import { every } from "../core/time.js";
@@ -9,7 +9,7 @@ const LIMIT = 140;
 /** Kennung -> { entity, cold, at } */
 const cold = new Map();
 
-const warm = entity => ["Head", "Chest", "Legs", "Feet"].some(slot => /leather_|werewolf/.test(entity.getComponent("minecraft:equippable")?.getEquipment(slot)?.typeId ?? ""));
+const warm = entity => ["Head", "Chest", "Legs", "Feet"].some(slot => /leather_|werewolf|ice_dragon_scale/.test(entity.getComponent("minecraft:equippable")?.getEquipment(slot)?.typeId ?? ""));
 
 /** Wem Kälte nichts anhaben kann (Java: canFreeze; gegen Pulverschnee feit sie der Generator, tools/kaw/entity_minds.py). */
 const HARDY = /:(?:yeti|snow_leopard|mammoth|ice_spider|frost_tortoise|frost_spirit|rime_wolf|glaciara|nyxar|shattered_king|crypt_king|bear|polar_bear|stray|snow_golem|wither)$/;

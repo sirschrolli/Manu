@@ -17,7 +17,7 @@ import { G } from "../data/craft_glyphs.js";
 import { alive } from "../core/combat.js";
 import { engage } from "../core/menu.js";
 import { mark } from "../core/screen.js";
-import { actionbar, free as ours, hold, join, t } from "../core/text.js";
+import { actionbar, hold, join, t } from "../core/text.js";
 import { guard, report, soon } from "../core/time.js";
 import { clamp, dist } from "../core/vec.js";
 import { DEFAULTS, OPTIONS, set, setting } from "../hero/settings.js";
@@ -214,25 +214,6 @@ function paint(s, marks) {
   Object.assign(s, { painted: marks, paintedAt: s.me.now, sent: s.sent + 1 });
   s.player.onScreenDisplay.setActionBar(PICTURE + marks);
 }
-/** Lässt das Gerät alle Bilder der Spiele laden, bevor sie gebraucht werden (einmal je Besuch, zu sehen ist davon nichts): Ein Bild, das es noch nicht hat, fehlt sonst
- *  beim ersten Gebrauch elf Bilder lang (gemessen im Film von der PS5). */
-const loadedOnce = new Set(), WARM = 100;
-export function warm(player) {
-  if (loadedOnce.has(player.id) || playing(player) || !ours(player) || setting(player, "games") !== "picture") return;
-  loadedOnce.add(player.id);
-  player.onScreenDisplay.setActionBar(`${PICTURE}V`);
-}
-/** Fünf Sekunden nach dem Betreten; gehört die Zeile gerade jemand anderem, immer wieder. Wer trotzdem vorher angelt, bekommt sie beim ersten Schatten am Haken. */
-function warmSoon(player, tries = 24) {
-  system.runTimeout(guard("Minispiel: Bilder laden", () => {
-    if (!player.isValid || loadedOnce.has(player.id)) return;
-    warm(player);
-    if (tries) warmSoon(player, tries - 1);
-  }), WARM);
-}
-world.afterEvents.playerSpawn.subscribe(guard("Minispiel: Bilder laden", ({ player, initialSpawn }) => {
-  if (initialSpawn) warmSoon(player);
-}));
 /** Räumt das Bild weg. */
 export function wipe(player) {
   player.onScreenDisplay.setActionBar(`${PICTURE}_`);
@@ -355,6 +336,5 @@ function stopLoop() {
 world.beforeEvents.playerLeave.subscribe(guard("Minispiel: gegangen", ({ player }) => {
   const s = sessions.get(player.id);
   lags.delete(player.id);
-  loadedOnce.delete(player.id);
   if (s) soon(() => s.finish(undefined));
 }));

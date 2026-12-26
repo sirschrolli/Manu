@@ -6,22 +6,22 @@ Aussehen und Bewegungen am Bildschirm prüft der Server nicht: Das zeigt erst ei
 
 | Kapitel | Stand | was fehlt oder anders ist als in Java |
 |---|---|---|
-| Kampfstile der Monster (seit 1.14) | fertig | Alle 43 Künste, sechs Temperamente. Wen ein Wesen gerade jagt, verrät Bedrock nicht: Das Script nimmt den, den es sieht und dem es sich zuwendet, oder wer es schlug. Ein Zäher hat statt Rüstung und Standfestigkeit einen Abschlag auf den Schaden. Feuerbälle aus dem Ghast-Fächer lassen sich nicht zurückschlagen (die gewöhnlichen schon). |
+| Kampfstile der Monster (seit 1.14) | fertig | Alle 43 Künste, sechs Temperamente. Wen ein Wesen gerade jagt, verrät Bedrock nicht: Das Script nimmt den, den es sieht und dem es sich zuwendet, oder wer es schlug. Ein Zäher hat statt Rüstung und Standfestigkeit einen Abschlag auf den Schaden. Auch die Feuerbälle aus dem Ghast-Fächer lassen sich zurückschlagen, wie die gewöhnlichen. |
 | Neu in 1.0 Beta 8: Ein Angriff, viele Arten | fertig | Das Wurfnetz liegt als Spinnweben um einen herum (drei Sekunden). |
 | Neu in 1.0 Beta 5: Wünsche aus dem Test | fertig | Nichts davon ist von mir: Spawner, Klingen und Wölfe bauen und prüfen Held, Ausrüstung und Begleiter. |
 | Neu in 1.0 Beta 2: Spinnen wie echte | fertig | Nur das Aussehen (nicht von mir geprüft). „Mooslinge“ gilt für alle, die mitspielen, statt für jeden einzeln. |
-| Monster | fertig | Untote und Nachtwesen behalten ihre Kennung von Minecraft (Eier, Befehle und Spawner bleiben gültig) und tragen die Gestalten der Mod. Leben der Verstärkten in Viererschritten. |
+| Monster | fertig | Untote und Nachtwesen behalten ihre Kennung von Minecraft (Eier, Befehle und Spawner bleiben gültig) und tragen die Gestalten der Mod. Leben der Verstärkten in Viererschritten. Ansteckung und Heilung der Dorfbewohner: `town/infection.js`, Probe `tests/ansteckung.js`. |
 | Das Nether-Volk | fertig | Kampfstile und Härte; das Aussehen von Schreinling und Sternenfresser steht bei den Gegenständen. |
-| Seltene Wesen und der fahrende Händler | fertig | Nur das Aussehen (nicht von mir geprüft); der Handel gegen Münzen steht bei der Siedlung. |
+| Seltene Wesen und der fahrende Händler | fertig | Nur das Aussehen (nicht von mir geprüft); der Handel gegen Münzen steht bei der Siedlung. In den Dörfern von Minecraft, die sich in Bedrock nicht abschalten lassen, bleiben dessen Dorfbewohner, wie sie sind; nur wer geheilt wird, wird einer von unseren. |
 | Wilde Kreaturen | fertig |  |
-| Neu in 3.4.6: Die Zentauren | fertig | Der Trupp bleibt beisammen und zieht gemeinsam umher; einen festen Anführer, der weit vorausreitet, gibt es nicht. |
+| Neu in 3.4.6: Die Zentauren | fertig | Ein Anführer reitet hin und wieder weit hinaus, die anderen galoppieren ihm nach. Wer führt, steht nicht am Wesen: Es ist der Älteste des Trupps. |
 | Neu in 3.4.3: Der Yeti | fertig | Der Schneesturm steht bei den Ereignissen. |
 | Neu in 3.4.2: Die Kobolde | fertig | Risse im Block zeigt Bedrock nur beim eigenen Graben: Es stiebt und klopft stattdessen. |
 | Neu in 3.4.1: Die Mimik | fertig | Gebaut und geprüft von den Begleitern. |
-| Neu in 3.4.0: Der Basilisk | fertig | Statt der Steinkruste am Bildrand wird es beim Versteinern kurz grau vor Augen; seine Haut wechselt im Stein nicht die Farbe (Staub rieselt). |
+| Neu in 3.4.0: Der Basilisk | fertig |  |
 | Neu in 3.2.11: Dungeon-Monster | fertig | Alle 24 Monster mit 47 Künsten. Gerufene Gebeine zerfallen, statt zu sterben. |
 | Das lebendige Meer (nur die Wesen) | fertig | Hai, Anglerfisch, Quallen, Mantarochen, Riesenkrabbe. Delfingunst gibt es in Bedrock nicht: Neben einem Mantarochen schwimmt man schneller. |
-| Das Feenreich, Die Leere, Schattenwelt, Abgrund (nur die Wesen) | fertig | Eigene Welten bevölkert ein Script (Bedrock kennt dort keine Biome) nach denselben Listen und Obergrenzen. Das Feen-Irrlicht führt zum nächsten Bauwerk, solange es keine kleinen Ruinen gibt. Der Sternenrochen gleitet ohne „vorwärts“ nicht von selbst weiter. Im End erscheinen die Wesen der eigenen Biome auf allen äußeren Inseln. |
+| Das Feenreich, Die Leere, Schattenwelt, Abgrund (nur die Wesen) | fertig | Eigene Welten bevölkert ein Script (Bedrock kennt dort keine Biome) nach denselben Listen und Obergrenzen. Das Feen-Irrlicht führt zur nächsten Ruinentruhe, die noch niemand geöffnet hat; steht keine in der Nähe, zum nächsten Bauwerk. Der Sternenrochen gleitet ohne „vorwärts“ nicht von selbst weiter. Im End erscheinen die Wesen der eigenen Biome auf allen äußeren Inseln. |
 
 ## Nur in Bedrock: Bronze, Titan, Rubin, Saphir (24./25.12.)
 

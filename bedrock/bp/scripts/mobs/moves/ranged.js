@@ -89,6 +89,7 @@ arts({
       if (f.familyName === "QUALLE") {
         const at = middle(mob), look = mob.getViewDirection(), from = { x: at.x + look.x * 3, y: at.y + 0.5, z: at.z + look.z * 3 }, way = norm(sub(middle(target), from));
         fan(mob, "FIRE", from, { x: way.x * 0.95, y: way.y * 0.95, z: way.z * 0.95 }, [-14, 0, 14], 6, {
+          returns: true,
           look: 17, inertia: 1, ground: () => {},
           end: spot => {
             if (mob.isValid) mob.dimension.createExplosion(spot, 1, { source: mob, breaksBlocks: world.gameRules.mobGriefing, causesFire: world.gameRules.mobGriefing });

@@ -209,8 +209,11 @@ probe("Eigenheiten der besonderen Wesen", async ({ ok, equal, player, dimension,
   fight.start(fight.beast.arts.shell_up, me);
   await wait(12);
   log = [];
-  mob.applyDamage(8, { damagingEntity: me, cause: "entityAttack" });
-  await until(() => log.some(h => h.to === me.id && h.cause === "thorns"), 16);
+  // (hat ihn eben etwas anderes verletzt, prallt der Dorn an seiner Schonfrist ab: dann noch einmal)
+  for (let i = 0; i < 3 && !log.some(h => h.to === me.id && h.cause === "thorns"); i++) {
+    mob.applyDamage(8, { damagingEntity: me, cause: "entityAttack" });
+    await until(() => log.some(h => h.to === me.id && h.cause === "thorns"), 12);
+  }
   ok(log.some(h => h.to === mob.id && h.amount < 3) && log.some(h => h.to === me.id && h.cause === "thorns"), `Frostpanzer: ${log.map(h => `${round(h.amount)} ${h.cause}`).join(", ")}`);
   mob.remove();
   for (const [name, art] of [["grave_warden"], ["shell_warrior", "shell_guard"]]) {

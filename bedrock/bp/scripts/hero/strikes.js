@@ -6,7 +6,7 @@ import { armorLets, armorPoints } from "../core/armor.js";
 import { on } from "../core/bus.js";
 import { alive, heal, health } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
-import { clear, level as effectLevel, ward } from "../core/effects.js";
+import { clear, effectId, level as effectLevel, ward } from "../core/effects.js";
 import { addMana, mana, manaShare, maxMana, setMana } from "../core/mana.js";
 import { soon } from "../core/time.js";
 import { CROWN, LEVEL, PER } from "../data/hero.js";
@@ -204,5 +204,5 @@ const resists = (entity, id) => isPlayer(entity) && has(entity, "poison_ward") &
   && Math.random() < PER.POISON_WARD_CHANCE * rank(entity, "poison_ward");
 ward(resists);
 world.beforeEvents.effectAdd.subscribe(event => {
-  if (resists(event.entity, event.effectType.replace("minecraft:", "").toLowerCase())) event.cancel = true;
+  if (resists(event.entity, effectId(event.effectType))) event.cancel = true;
 });

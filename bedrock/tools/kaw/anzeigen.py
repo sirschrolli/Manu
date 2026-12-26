@@ -361,9 +361,9 @@ def walk_through(rp, vanilla) -> list[str]:
 
     # In Ruhe: Was niemand sieht, darf sich nicht bewegen, und der Vorrat steht nur kurz da (tools/anzeige_kosten.py)
     one.send(schirm.state(vorrat="v1"))
-    want("beim Laden", seen={"kaw_vorrat/alle": True})
+    want("beim Laden", seen={"kaw_vorrat/alle": True, "kaw_spiel_namen/sammlung": True})
     one.send(schirm.state())
-    want("in Ruhe", seen={"kaw_vorrat/alle": False})
+    want("in Ruhe", seen={"kaw_vorrat/alle": False, "kaw_spiel_namen/sammlung": False})
     for node in one.root.walk():
         if "/kaw_" in node.path and not jsonui.seen(node) and (moves := jsonui.endless(node)):
             out.append(f"Bildschirm, in Ruhe: {node.path} bewegt sich endlos ({', '.join(moves)}), obwohl es niemand sieht: Das kostet jedes Bild. In eine Fabrik damit")
