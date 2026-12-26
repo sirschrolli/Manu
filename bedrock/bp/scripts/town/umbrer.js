@@ -12,7 +12,7 @@ import { kind } from "../core/kinds.js";
 import { list } from "../core/menu.js";
 import { bodyOf, everyBody, face, go, mind, nudge, rethink, stroll } from "../core/mind.js";
 import { actionbar, join, t } from "../core/text.js";
-import { goods, label, offersOf, picture } from "../core/trade.js";
+import { goods, label, offersOf, picture, present, refuse } from "../core/trade.js";
 import { pick } from "../core/vec.js";
 import { WALK, standNear } from "../core/walk.js";
 import { talk } from "../craft/talk.js";
@@ -124,7 +124,7 @@ async function open(player, body) {
           info: gone ? join("§8", t("kaw.town.trade.sold_out")) : join(poor ? "§4" : "§2", ...cost.flatMap(([id, n], j) => [j ? " + " : "", `${n} × `, nameOf(id)])),
           run() {
             const result = barter(player, body, i);
-            if (result !== "done") voice(entity, "no"), actionbar(player, "§c", t(result));
+            if (result !== "done") voice(entity, "no"), refuse(entity), actionbar(player, "§c", t(result));
             return true;
           },
         };
@@ -137,7 +137,8 @@ talk(UMBRER, (entity, player) => {
   const body = bodyOf(entity);
   if (!body || busy(player)) return;
   voice(entity, "ambient");
-  open(player, body);
+  present(entity, true);
+  open(player, body).finally(() => present(entity, false));
 });
 
 // ------------------------------------------------------------------------------------------------ Wächter

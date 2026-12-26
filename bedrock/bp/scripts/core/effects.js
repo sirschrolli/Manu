@@ -143,6 +143,8 @@ export const level = (entity, id) => {
 };
 
 export const left = (entity, id) => Math.max(0, (holders.get(entity?.id)?.effects.get(plain(id))?.until ?? 0) - system.currentTick);
+/** Alle eigenen Wirkungen eines Wesens und wie viele Ticks sie noch halten: [["bleeding", 90], …] (für die Zeichen am Bildschirm, hero/hud.js). */
+export const lasting = entity => [...(holders.get(entity?.id)?.effects ?? [])].map(([kind, { until }]) => [kind, until - system.currentTick]);
 
 function run(step, kind, entity, amplifier) {
   try {

@@ -43,10 +43,10 @@ const ECHO = 20, BEAT = 60, FRESH = 240, GONE = [20, 60];
 const STOCK = 100;
 
 /** Die Zustandsnachricht: Feld -> Stellen (was kürzer ist, füllen Punkte auf). Dieselbe Tabelle steht in tools/kaw/leiste.py; check.py vergleicht beide. */
-export const STATE = new Map([["kaw:held", 17], ["kaw:leben", 17], ["kaw:gold", 17], ["kaw:panzer", 17], ["kaw:magie", 56], ["kaw:zauber", 18], ["kaw:ritt", 13], ["kaw:evS", 8], ["kaw:evT", 12], ["kaw:dunV", 4], ["kaw:dunU", 6], ["kaw:dunZ", 10], ["kaw:szene", 4], ["kaw:tor", 2], ["kaw:stein", 5], ["kaw:vorrat", 2]]);
+export const STATE = new Map([["kaw:held", 17], ["kaw:leben", 17], ["kaw:gold", 17], ["kaw:panzer", 17], ["kaw:magie", 56], ["kaw:zauber", 18], ["kaw:ritt", 13], ["kaw:evS", 8], ["kaw:evT", 12], ["kaw:dunV", 4], ["kaw:dunU", 6], ["kaw:dunZ", 10], ["kaw:szene", 4], ["kaw:tor", 2], ["kaw:stein", 5], ["kaw:vorrat", 2], ["kaw:wirk", 16]]);
 const WHOLE = "kaw:z", TAIL = "kaw:satz";
 /** Steht in diesen nichts, reist trotzdem etwas mit: lauter Nullen. */
-export const ZERO = { "kaw:held": "l1000a0x1000t0000", "kaw:leben": "r0xx1000", "kaw:gold": "r0xx1000", "kaw:panzer": "r0xx1000", "kaw:magie": "a0x1000s0000mana", "kaw:zauber": "z0s1000fire", "kaw:ritt": "m00x1000n0000", "kaw:szene": "a0b0", "kaw:tor": "t0", "kaw:stein": "s0000", "kaw:vorrat": "v0" };
+export const ZERO = { "kaw:held": "l1000a0x1000t0000", "kaw:leben": "r0xx1000", "kaw:gold": "r0xx1000", "kaw:panzer": "r0xx1000", "kaw:magie": "a0x1000s0000mana", "kaw:zauber": "z0s1000fire", "kaw:ritt": "m00x1000n0000", "kaw:szene": "a0b0", "kaw:tor": "t0", "kaw:stein": "s0000", "kaw:vorrat": "v0", "kaw:wirk": `w${"0".repeat(15)}` };
 const width = text => {
   let n = 0;
   for (const c of text) n += c < "\u0080" ? 1 : c < "\u0800" ? 2 : c < "\u{10000}" ? 3 : 4;       // geschnitten wird nach Bytes

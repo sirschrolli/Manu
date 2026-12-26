@@ -180,8 +180,9 @@ class Bedrock:
     def arms(self, name: str, side: str, state: dict) -> dict:
         """Wie die Armhaltung (rp/animations/arme, abgespielt von gear/arms.js) die Arme stellt: Seite -> Winkel. Blick geradeaus."""
         art, held = kind_of(name), state.get("held", -1)
-        clip = {"bow": "bow", "crossbow": "crossbow", "shield": f"guard_{side}"}.get(art) or ("cast" if name == "aetherit_staff" else "raise" if name in RAISED else "")
-        if not clip or side == "left" and art != "shield":
+        clip = {"bow": "bow", "crossbow": "crossbow", "shield": f"guard_{side}"}.get(art) or (
+            "cast" if name == "aetherit_staff" else "spear" if name in attach.LIKE_SPEARS - attach.STABS else "raise" if name in RAISED else "")
+        if not clip or side == "left" and art != "shield" or art != "shield" and held < 0 and not state.get("loaded"):          # in Ruhe lassen sie den Arm, wo er ist
             return {}
         out = {}
         # (die Arme heben sich in den ersten Ticks; verglichen wird die fertige Haltung)

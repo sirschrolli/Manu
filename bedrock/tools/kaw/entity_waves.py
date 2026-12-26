@@ -257,6 +257,9 @@ def _cape(share=1.0, most=60):
 _HEAD_X, _HEAD_Y = "query.target_x_rotation", "query.target_y_rotation"
 CROSSBOW = "query.is_item_name_any('slot.weapon.mainhand', 'minecraft:crossbow')"
 BOW = "query.is_item_name_any('slot.weapon.mainhand', 'minecraft:bow')"
+POTION = "query.is_item_name_any('slot.weapon.mainhand', 'minecraft:potion')"
+#: Der Zentaur spannt: So sagt es sein Script (Haltung „aim“, sein erstes Bit)
+DRAWS = "math.mod(query.property('kingdomsatwar:poses'), 2)"
 
 
 def _arms(right, left):
@@ -267,6 +270,10 @@ def _arms(right, left):
 _AIMED = _arms((f"-84.27 + {_HEAD_X}", f"-17.19 + {_HEAD_Y}", "0"), (f"-85.94 + {_HEAD_X}", f"34.38 + {_HEAD_Y}", "0"))
 #: Der Bogen im Anschlag: die linke Hand hält ihn, die rechte liegt an der Sehne
 _DRAWN = _arms((f"-90 + {_HEAD_X}", f"-5.73 + {_HEAD_Y}", "0"), (f"-90 + {_HEAD_X}", f"28.65 + {_HEAD_Y}", "0"))
+#: Spannt er sie gerade? Das sagt das Spiel selbst (variable.attack_state: 0 nichts, 1 im Anschlag, 2 spannt; es gibt sie nur bei Plünderern und Piglins)
+_LOADING = f"({CROSSBOW} && ((variable.attack_state ?? 0) == 2 || query.is_using_item))"
+#: Dabei hält die rechte Hand die Armbrust tief vor dem Leib, die linke zieht die Sehne zurück (Java: 25 Ticks lang)
+_LOADS = _arms(("-55.62", "-45.84", "0"), ("-55.62 - 34.38 * variable.gespannt", "22.92 + 25.78 * variable.gespannt", "0"))
 _WAVING = "math.cos(query.life_time * 763.41)"
 _CHEER = {"jubel": ("query.is_celebrating", _arms((f"{_WAVING} * 2.86", "0", "153"), (f"{_WAVING} * 2.86", "0", "-135")))}
 
@@ -296,17 +303,33 @@ def _axe():
         (f"28.65 * math.cos(query.life_time * 217.72) - {bob} + {blow} * 68.75 - {back} * 22.9", "-9", f"-{sway}"))), **_CHEER})
 
 
+def _crossbow(ready):
+    """Armbrustschützen: erst spannen, dann anlegen. `ready`: wann sie im Anschlag liegt, wenn sie nicht gespannt wird."""
+    return {"begin": ["variable.spannt = 0;", "variable.gespannt = 0;"],
+            "also": [f"variable.spannt = {_LOADING}; variable.gespannt = variable.spannt ? math.min(1, variable.gespannt + query.delta_time * 0.8) : 0;"],
+            "clips": {"spannt": ("variable.spannt", _LOADS), "armbrust": (f"!variable.spannt && {ready}", _AIMED)}}
+
+
 def _piglin():
     dance = "query.life_time * 763.94"
-    return {"clips": {
+    return _all(_crossbow(f"query.has_target && {CROSSBOW}"), clips={
         "waffe": (f"query.has_target && query.is_item_equipped && !{CROSSBOW} && variable.attack_time <= 0", {"rightArm": {"rotation": ["-103.13 - this", 0, 0]}}),
-        "armbrust": (f"query.has_target && {CROSSBOW}", _AIMED),
         "staunt": ("query.is_admiring", {"head": {"rotation": ["28.65 - this", "0 - this", 0]}, "leftArm": {"rotation": ["-51.57 - this", "28.65 - this", 0]}}),
         "tanz": ("query.is_celebrating", {
             "head": {"position": ["math.sin(query.life_time * 190.99)", f"-0.4 - math.sin({dance})", 0]}, "body": {"position": [0, f"-0.35 * math.sin({dance})", 0]},
             "right_ear": {"rotation": [0, 0, "30 + 10 * math.sin(query.life_time * 572.96) - this"]}, "left_ear": {"rotation": [0, 0, "-30 - 10 * math.cos(query.life_time * 572.96) - this"]},
             "rightArm": {"rotation": [0, 0, f"70 + 10 * math.cos({dance}) - this"], "position": [0, f"0.5 - 0.5 * math.sin({dance})", 0]},
-            "leftArm": {"rotation": [0, 0, f"-70 - 10 * math.cos({dance}) - this"], "position": [0, f"-0.5 - 0.5 * math.sin({dance})", 0]}})}}
+            "leftArm": {"rotation": [0, 0, f"-70 - 10 * math.cos({dance}) - this"], "position": [0, f"-0.5 - 0.5 * math.sin({dance})", 0]}})})
+
+
+def _sleeves():
+    """Die Umbrer mit einem Beruf: im Stehen gefaltete Hände, beim Gehen schwingende Ärmel, beim Handeln die vorgezeigte Ware. (Aufgezeichnet ist bei ihnen der Arm eines Wächters,
+    der einen Speer hält; die Haltung „show“ hebt den rechten Arm hier noch einmal fest.)"""
+    swing = f"31.51 * math.cos(query.modified_distance_moved * 38.17) * {STEP}"
+    return {"also": ["variable.falt = math.clamp(1 - query.modified_move_speed * 2.5, 0, 1);"], "clips": {"haende": (None, _arms(
+        (f"(1 - variable.p_show) * ((1 - variable.falt) * {swing} - 35.52 * variable.falt) - 60.16 * variable.p_show", "11.46 * variable.p_show",
+         "(variable.p_show - 1) * 19.48 * variable.falt - 6.88 * variable.p_show"),
+        (f"(variable.falt - 1) * {swing} - 35.52 * variable.falt", 0, "19.48 * variable.falt")))}}
 
 
 # ---- Schnellere Gänge: je Teil die Drehung um die Querachse (Bogenmaß) und der Weg nach oben (Bildpunkte) an der Stelle g des Laufs
@@ -357,7 +380,10 @@ WHOLE = {
     "brood_mother": _all(_wall(8, 3.52), clips={"baeumt": (None, {ALL: {"rotation": ["-34 * variable.p_threat", 0, 0], "position": [
         0, "8.8 * math.sin(34 * variable.p_threat)", "8.8 - 8.8 * math.cos(34 * variable.p_threat)"]}})}),
     "iron_golem": _sway(), "rune_warden": _sway(),
-    "centaur": _faster(_gallop, 0.45, "query.modified_move_speed > 0.5 ? 1 : 0", 4),
+    # (im Kampf hält der Zentaur den Bogen im Anschlag; spannt er, zieht der linke Arm weiter herum)
+    "centaur": _all(_faster(_gallop, 0.45, "query.modified_move_speed > 0.5 ? 1 : 0", 4), {
+        "begin": ["variable.zug = 0;"], "also": [f"variable.zug = {DRAWS} ? math.min(1, variable.zug + query.delta_time) : 0;"]},
+        clips={"zug": ("variable.zug", {"leftArm": {"rotation": [0, 14.32, 0]}})}),
     "snow_leopard": _faster(_bound, 0.42, "query.ground_speed > 3.8 && !query.is_riding ? 1 : 0", 4),
     # (der Urelch hebt im Trab nur die Läufe höher)
     "primeval_elk": _all(_ease("galopp", "query.ground_speed > 3.2 ? 1 : 0", 3), walk=f"{STEP} * (1 + 0.5 * variable.galopp)"),
@@ -406,8 +432,17 @@ WHOLE = {
     # ---- Umhänge und Arme
     **{name: _cape() for name in ("captain", "knight", "lancer", "bandit_captain", "pirate_captain", "realm_knight", "realm_captain", "realm_lord", "realm_envoy")},
     "tourney_knight": _cape(1.3, 70),
-    "pillager": {"clips": {"armbrust": (CROSSBOW, _AIMED), **_CHEER}},
+    # (Plünderer jubeln nicht mit den Armen: Wer eine Armbrust hat, hält sie im Anschlag)
+    "pillager": _crossbow(CROSSBOW),
     "vindicator": _axe(),
+    # Die Hexe hat nur dann einen Trank in der Hand, wenn sie ihn trinkt: die Flasche zum Mund, den Kopf in den Nacken, die Nase zuckt
+    "witch": _all(_ease("trinkt", f"query.is_using_item || {POTION} ? 1 : 0", 7), clips={
+        "trinkt": ("variable.trinkt", {"rightArm": {"rotation": ["-106 + 2.86 * math.sin(query.life_time * 1031.32) - this", "-31.51 - this", "0 - this"]}, "head": {"rotation": ["-25.78 - this", 0, 0]}}),
+        "nase": (POTION, {"nose": {"rotation": ["3.44 * math.sin(query.life_time * 687.55)", 0, 0], "position": [0, "-0.25 * math.sin(query.life_time * 916.73)", 0]}})}),
+    "umbrer": _sleeves(),
+    # Der Priester faltet im Stehen die Hände (so ist seine Ruhe aufgezeichnet; „folded“ löst sie); beim Gehen schwingen die Arme
+    "priest": {"clips": {"arme": ("variable.p_folded", {side: {"rotation": [f"{sign}57.3 * math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed", 0, 0]}
+                                                         for side, sign in (("rightArm", "-"), ("leftArm", ""))})}},
     "evoker": _all(_ease("hieb", "query.is_casting", 10), clips={"zauber": ("variable.hieb", _arms((f"{_WAVING} * 14.32", "0", "135"), (f"{_WAVING} * 14.32", "0", "-135"))), **_CHEER}),
     "illusioner": _all(_ease("hieb", "query.has_target", 10), clips={"bogen": ("variable.hieb", _arms(
         (f"-90 + {_HEAD_X}", f"-5.73 + {_HEAD_Y}", "0"), (f"-54 + {_HEAD_X}", f"-22.92 + {_HEAD_Y}", "90")))}),

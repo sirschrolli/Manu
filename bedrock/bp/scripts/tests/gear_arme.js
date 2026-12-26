@@ -7,7 +7,7 @@ import { poseOf } from "../gear/arms.js";
 probe("gear_arme", async ({ ok, player, dimension, at, wait }) => {
   const { me, act } = await player(), s = stage({ me, act, dimension, at, wait });
   await s.reset();
-  for (const [name, clip] of [["star_bow", "bow"], ["rime_bow", "bow"], ["meteor_crossbow", "crossbow"], ["javelin", "raise"], ["storm_trident", "raise"], ["aetherit_staff", "cast"], ["tower_shield", "guard_right"]]) {
+  for (const [name, clip] of [["star_bow", "bow"], ["rime_bow", "bow"], ["meteor_crossbow", "crossbow"], ["javelin", "spear"], ["storm_trident", "raise"], ["aetherit_staff", "cast"], ["tower_shield", "guard_right"]]) {
     s.put("Mainhand", name);
     await wait(70);
     ok(poseOf(me).right === clip, `${name}: ${poseOf(me).right} statt ${clip}`);

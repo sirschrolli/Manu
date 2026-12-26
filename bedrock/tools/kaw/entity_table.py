@@ -336,6 +336,10 @@ MOVED = [
     ("flap_speed", "1 - query.is_on_ground", ("goose",)),
     ("stance", "query.has_target", ("umbrer_guard", "triton")),
     ("hunt", "query.has_target", ("vampire",)),
+    # Der Priester löst beim Gehen die gefalteten Hände
+    ("folded", "math.clamp(query.modified_move_speed * 2.5, 0, 1)", ("priest",)),
+    # (der Bogen bleibt den ganzen Kampf über im Anschlag, nicht nur beim Spannen)
+    ("aim", "query.has_target", ("centaur",)),
     # Mantel und Haar wehen mit dem Tempo
     ("speed", "math.clamp(query.ground_speed * 0.14, 0, 1)", ("dungeon_master",)),
     ("speed", "math.clamp(query.ground_speed * 0.15, 0, 1)", ("miss_mystik", "mystik_image")),

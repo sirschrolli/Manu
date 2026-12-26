@@ -18,6 +18,7 @@
 // Prozent)`. Nach jedem Handel: `traded { player, trader, kind, offer, times }`, dazu Ansehen und die Strichliste „trade“.
 import { ItemStack, world } from "@minecraft/server";
 import { OFFERS, TRADERS } from "../data/town_trades.js";
+import { canPose, pose } from "./body.js";
 import { ask, emit } from "./bus.js";
 import { canAfford, charge, count, give, hand, pay, price, take, total } from "./coins.js";
 import { sound } from "./fx.js";
@@ -25,7 +26,7 @@ import { iconOf, nameOf } from "./icons.js";
 import { form, list } from "./menu.js";
 import { stat } from "./stats.js";
 import { actionbar, join, lines, t, tell } from "./text.js";
-import { report } from "./time.js";
+import { later, report } from "./time.js";
 import { dist } from "./vec.js";
 
 /** So oft handelt einer, ehe er eine Pause macht, und wie lange sie dauert (echte Zeit). */
@@ -106,10 +107,27 @@ const voice = (trader, { woman, voices }, word) => {
   if (id) sound(trader.dimension, id, trader.location, { volume: 0.6, pitch: 0.94 + Math.random() * 0.12 });
 };
 
+/** Wer die Haltungen dafür hat (Umbrer, Meerjungfrauen), hält seine Ware hin, solange das Fenster offen ist, und schüttelt zwei Sekunden lang den Kopf, wenn nichts daraus wird. */
+export const present = (trader, on) => void (trader.isValid && canPose(trader, "show") && pose(trader, "show", on));
+export function refuse(trader) {
+  if (!trader.isValid || !canPose(trader, "sulk")) return;
+  pose(trader, "sulk", true);
+  later(40, () => trader.isValid && pose(trader, "sulk", false), "Kopfschütteln");
+}
+
 /** Öffnet das Handelsfenster; es kommt nach jedem Handel wieder, bis der Spieler es schließt. */
 export async function openTrade(player, trader, options) {
-  const { kind, variant = 0, title, about } = options;
   voice(trader, options, "ambient");
+  present(trader, true);
+  if (shop(trader).wait) refuse(trader);
+  try {
+    return await windows(player, trader, options);
+  } finally {
+    present(trader, false);
+  }
+}
+async function windows(player, trader, options) {
+  const { kind, variant = 0, title, about } = options;
   for (;;) {
     if (!player.isValid || !trader.isValid) return;
     const offers = typeof options.offers === "function" ? options.offers() : options.offers ?? offersOf(kind, variant);
@@ -166,11 +184,12 @@ async function deal(player, trader, options, found, left) {
   let no = refusal(player, trader, options, found, times), made;
   if (!no && found.special) {
     made = await options.make?.({ player, trader, offer: found });
-    if (!made) return void voice(trader, options, "no");
+    if (!made) return void (voice(trader, options, "no"), refuse(trader));
     no = refusal(player, trader, options, found, times);
   }
   if (no) {
     voice(trader, options, "no");
+    refuse(trader);
     return void actionbar(player, "§c", t(`message.kingdomsatwar.trade.${no}`));
   }
   if (found.give) {

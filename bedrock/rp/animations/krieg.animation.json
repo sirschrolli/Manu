@@ -44,7 +44,7 @@
     "animation.kaw.war.hold_bow": {"loop": true, "override_previous_animation": true, "bones": {
       "rightArm": {"rotation": ["query.target_x_rotation - 90", "query.target_y_rotation - 5.7", 0]}, "leftArm": {"rotation": ["query.target_x_rotation - 90", "query.target_y_rotation + 28.6", 0]}
     }},
-    "animation.kaw.war.hold_charge": {"loop": true, "animation_length": 1.25, "override_previous_animation": true, "bones": {
+    "animation.kaw.war.hold_charge": {"loop": "hold_on_last_frame", "animation_length": 1.25, "override_previous_animation": true, "bones": {
       "rightArm": {"rotation": [-55.6, -45.8, 0]}, "leftArm": {"rotation": {"0.0": [-55.6, 22.9, 0], "1.25": [-90, 48.7, 0]}}
     }},
     "animation.kaw.war.hold_aim": {"loop": true, "override_previous_animation": true, "bones": {

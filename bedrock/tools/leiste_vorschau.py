@@ -38,6 +38,8 @@ SCENES = {
                     "kaw:hudT§r§6Turnier §f2 : 1\n§r§6Erdstoß III§r §b31", "kaw:kombo§e5er-Kombo"], TALE, ITEM),
     "Zwanzig Herzen und Rüstung": ([schirm.state("§e+40", held=schirm.hero(9, 154, 1))], TALE, ITEM),
     "Vampir": ([schirm.state("§9Nacht – gestärkt §6+2", held="l1000a2x0350t0013", magie=MANA, **rows(47, 0, 23))], "", ""),
+    "Eigene Wirkungen": ([schirm.state("§a1 Punkt frei", held=HERO, **rows(20), magie=MANA, wirk="w200000120000002")], "", ""),
+    "Alle Wirkungen und eine Meldung": ([f"kaw:toast{ICON}§6Bestiarium\n§fAuge in Auge: Kuno von Rabenfels, der Raubritter", schirm.state("§e+40", held=HERO, dunU="sand5", dunZ="§e4:50", wirk="w" + "2" * 15)], "", ""),
     "Vergiftet": ([schirm.state("§a1 Punkt frei", held=schirm.hero(70, 654, 3), **rows(47, 12, 23, "v"), magie=MANA)], "", ITEM),
     "Verdorrt": ([schirm.state("§a1 Punkt frei", held=schirm.hero(112, 654, 11), **rows(61, 0, 34, "w"), magie=MANA)], "", ""),
     "Durchgefroren": ([schirm.state("§a1 Punkt frei", held=schirm.hero(70, 654, 3), **rows(47, 0, 23, "y"), evS="schnee")], "", ""),

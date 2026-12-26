@@ -9,7 +9,8 @@ import { whileWorn } from "./armor.js";
 import { short } from "./lib.js";
 
 const MAIN = {
-  star_bow: "bow", rime_bow: "bow", meteor_crossbow: "crossbow", javelin: "raise", frost_spear: "raise", storm_trident: "raise", draconium_warhammer: "raise",
+  // (Wurf- und Frostspeer trägt man wie einen Speer: Der Arm schwingt beim Gehen nicht mit und folgt dem Blick)
+  star_bow: "bow", rime_bow: "bow", meteor_crossbow: "crossbow", javelin: "spear", frost_spear: "spear", storm_trident: "raise", draconium_warhammer: "raise",
   steel_buckler: "guard_right", dragon_shield: "guard_right", tower_shield: "guard_right", mirror_shield: "guard_right",
 };
 const main = name => MAIN[name] ?? (name?.startsWith("aetherit_staff") ? "cast" : undefined);

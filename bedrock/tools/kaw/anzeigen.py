@@ -15,7 +15,7 @@ Größe (`line`): Das Schriftfeld zeigt den ganzen Text, ein Rahmen schneidet al
 from PIL import Image
 
 STEP = 79          # nach Geschichte und Ereignissen: Der Vorrat kennt deren Bilder
-STATE = [("kaw:held", 17), ("kaw:leben", 17), ("kaw:gold", 17), ("kaw:panzer", 17), ("kaw:magie", 56), ("kaw:zauber", 18), ("kaw:ritt", 13), ("kaw:evS", 8), ("kaw:evT", 12), ("kaw:dunV", 4), ("kaw:dunU", 6), ("kaw:dunZ", 10), ("kaw:szene", 4), ("kaw:tor", 2), ("kaw:stein", 5), ("kaw:vorrat", 2)]
+STATE = [("kaw:held", 17), ("kaw:leben", 17), ("kaw:gold", 17), ("kaw:panzer", 17), ("kaw:magie", 56), ("kaw:zauber", 18), ("kaw:ritt", 13), ("kaw:evS", 8), ("kaw:evT", 12), ("kaw:dunV", 4), ("kaw:dunU", 6), ("kaw:dunZ", 10), ("kaw:szene", 4), ("kaw:tor", 2), ("kaw:stein", 5), ("kaw:vorrat", 2), ("kaw:wirk", 16)]
 #: Fächer mit eigener Nachricht
 BOXES = ["hudT", "karte", "titel", "toast", "intro", "boden", "gruppe", "hilfe", "kombo", "blick", "bald", "spielN"]
 #: Stellen des Bildpfads vor dem Text einer Meldung (scripts/progress/toast.js)
@@ -99,7 +99,7 @@ def post() -> dict:
     controls = [{"kaw_post_z@kaw_post.fach": {"$mark": "kaw:z"}}]
     for name, room in STATE:
         first = START[name]
-        whole = first < START["kaw:evS"] or name in ("kaw:szene", "kaw:tor", "kaw:stein", "kaw:vorrat")        # haben selbst feste Stellen: Die Punkte bleiben stehen
+        whole = first < START["kaw:evS"] or name in ("kaw:szene", "kaw:tor", "kaw:stein", "kaw:vorrat", "kaw:wirk")        # haben selbst feste Stellen: Die Punkte bleiben stehen
         controls.append({f"kaw_post_{name[4:]}": {"type": "panel", "size": [1, 1], "property_bag": {"#roh": "", "#p": ""}, "bindings": [
             read("z", cut(first, first + room), "#p" if whole else "#roh"), *([] if whole else [own("(#roh - '.')", "#p")])]}})
     controls += [{f"kaw_post_{name}@kaw_post.fach": {"$mark": f"kaw:{name}"}} for name in BOXES]
@@ -238,7 +238,7 @@ def stock(ctx) -> dict:
     nach dem Aufbau ein paar Sekunden lang jedes als fast durchsichtiger Punkt und verschwindet dann („kaw:vorrat“): Dauernd dazustehen kostete je Bild hundert Zeichenaufträge."""
     gui = ctx.rp / "textures/kaw/gui"
     names = [f"hero/{folder}/{f.stem}" for folder in ("hud", "ability") for f in sorted((gui / f"hero/{folder}").glob("*.png")) if not f.stem.endswith("_rest")]
-    names += [f"{folder}/{f.stem}" for folder in ("szene", "veil", "tarot", "dungeon") for f in sorted((gui / folder).glob("*.png")) if folder != "dungeon" or f.stem.startswith(("uhr_", "grau_"))]
+    names += [f"{folder}/{f.stem}" for folder in ("szene", "veil", "tarot", "dungeon", "wirk") for f in sorted((gui / folder).glob("*.png")) if folder != "dungeon" or f.stem.startswith(("uhr_", "grau_"))]
     names += [f"magic/{name}" for name in ("aether_bolt", "earth", "fire", "ice", "lightning", "nature", "water")]
     names += ["story_band", "story_line", "story_toast", "story_downed", "title_band"]
     from .window_ui import EVERYWHERE                                                  # was jedes gezeichnete Fenster braucht (Talentbaum und Zubehör lädt das Hauptmenü nach)
@@ -291,6 +291,7 @@ def pictures(bp, rp) -> list[str]:
     need += [f"gui/dungeon/uhr_{kind}{n}" for kind in ("sand", "won", "fall") for n in range(9)]
     need += [f"gui/magic/{name}" for name in ("aether_bolt", "earth", "fire", "ice", "lightning", "nature", "water")]
     need += ["gui/dungeon/grau_halb", "gui/dungeon/grau_ganz", "gui/tarot/back", f"{hero}/ability/mana"]
+    need += [f"gui/wirk/{name}" for name in re.findall(r'"(\w+)"', said("data/effect_signs.js"))]
     need += [f"{hero}/ability/{name}" for name in re.findall(r'^"(\w+)": *\{', skills[1], re.M)] if skills else []
     need += [f"gui/tarot/{name}" for name in re.findall(r'"id": "(\w+)"', cards[1])] if cards else []
     for script in (bp / "scripts/events").rglob("*.js"):
@@ -452,6 +453,10 @@ def walk_through(rp, vanilla) -> list[str]:
     want("halb versteinert", seen={"kaw_tiefe/stein": True, "kaw_tiefe/stein/grau": False}, bag={"kaw_tiefe/stein/schicht": ("#size_binding_x", 1.38), "kaw_tiefe/stein/schicht ": ("#alpha", 0.72)})
     one.send(schirm.state(stein="s1000"))
     want("ganz versteinert", seen={"kaw_tiefe/stein": True, "kaw_tiefe/stein/grau": True}, bag={"kaw_tiefe/stein/schicht": ("#size_binding_y", 1.0)})
+    # Eigene Wirkungen: die erste ist da, die letzte läuft aus
+    one.send(schirm.state(wirk="w2" + "0" * 13 + "1"))
+    want("ausgeruht und am Bluten", seen={f"{keys}wirkungen/well_rested": True, f"{keys}wirkungen/bleeding": True, f"{keys}wirkungen/stone_skin": False}, bag={
+        f"{keys}wirkungen/well_rested": ("#alpha", 1.0), f"{keys}wirkungen/bleeding": ("#alpha", 0.5)})
     one.send("kaw:karte")
     one.send("kaw:toast")
     one.send(schirm.state())

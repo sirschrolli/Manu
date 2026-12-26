@@ -7,6 +7,7 @@ Zustandsnachricht (scripts/core/screen.js, Bausteine und Rechenregeln in anzeige
     kaw:magie   a1 x0383 s0400 whirlwind....... …     Tafel zu sehen? · was dem Mana fehlt · was dem Schatten fehlt · Fähigkeit (16) · Text (28, mit Leerzeichen aufgefüllt)
     kaw:zauber  z1 s0400 fire            Zauber des Stabs: zu sehen? · was dem Schatten fehlt · sein Bild
     kaw:ritt    m10 x0340 n0240    großes Reittier: zu sehen (10: über dem Hunger, 01: über der Luft)? · was ihm fehlt · Lebenspunkte
+    kaw:wirk    w200000000000010   oben rechts unsere eigenen Wirkungen (wirkzeichen.py)
     kaw:satz    der eine übersetzte Text ganz hinten: der Hinweis über der Erfahrung
 
 KEIN BILDWECHSEL IM SPIEL. Ein Bild, das die PS5 noch nicht geladen hat, fehlt 183 ms lang ganz (Film vom 24.12., Bild für Bild) – früher gab es je Punktzahl ein
@@ -28,6 +29,7 @@ from PIL import Image, ImageDraw
 
 from .common import MOD
 from .anzeigen import HEAD, at, cut, label, own, picture, read, rest, some
+from .wirkzeichen import signs
 
 POST = "textures/kaw/gui/hero"
 #: Breite der beiden Tafeln, Höhe wie die Schnellleiste
@@ -235,18 +237,18 @@ def layouts() -> dict:
         {"links": half("held", "left", "50% - 95px", -1.5)}, {"rechts": half("magie", "right", "50% - 95px", -1.5)},
         {"reihen": stack(down, anchor_from="bottom_middle", anchor_to="bottom_left", offset=[-118, -31])},
         {"ritt": mount(-41, -51, anchor_from="bottom_middle", anchor_to="bottom_right", offset=[91, 0])},
-        {"zeilen@kaw_held.zeilen": at("bottom_middle", 0, -77)}]}
+        {"zeilen@kaw_held.zeilen": at("bottom_middle", 0, -77)}, {"wirkungen@kaw_held.wirkungen": at("top_right", -3, 3)}]}
     # Tippen in der Mitte: Neben der breiteren Schnellleiste ist kein Platz, die Tafeln stehen über den Reihen – unseren oder denen des Spiels
     touch = {**screen, "bindings": seen("#hud_visible_centered_touch"), "controls": [
         {"links": half("held", "left", "50% - 1px", -62)}, {"rechts": half("magie", "right", "50% - 1px", -62)},
         {"reihen": stack(down, anchor_from="bottom_middle", anchor_to="bottom_left", offset=[-128, -31])},
         {"ritt": mount(-41, -51, anchor_from="bottom_middle", anchor_to="bottom_right", offset=[101, 0])},
-        {"zeilen@kaw_held.zeilen": at("bottom_middle", 0, -101)}]}
-    # Handy: Reihen oben links, wo auch das Spiel seine Herzen zeigt
+        {"zeilen@kaw_held.zeilen": at("bottom_middle", 0, -101)}, {"wirkungen@kaw_held.wirkungen": at("top_right", -3, 3)}]}
+    # Handy: Reihen oben links, wo auch das Spiel seine Herzen zeigt (rechts steht dort das Reittier: die Wirkungen darunter)
     phone = {**screen, "bindings": seen("#hud_visible_not_centered"), "controls": [
         {"links": half("held", "left", "50% - 1px", -34)}, {"rechts": half("magie", "right", "50% - 1px", -34)},
         {"reihen": stack([row(*r) for r in reversed(ROWS)], **at("top_left", 2, 2))}, {"ritt": mount(12, 22, **at("top_right", -2, 0))},
-        {"zeilen@kaw_held.zeilen": at("bottom_middle", 0, -77)}]}
+        {"zeilen@kaw_held.zeilen": at("bottom_middle", 0, -77)}, {"wirkungen@kaw_held.wirkungen": at("top_right", -3, 34)}]}
     return {"tastatur": keys, "tippen": touch, "handy": phone}
 
 
@@ -269,4 +271,4 @@ def run(ctx) -> None:
     for size, shapes in (("gross", BIG), ("mittel", MIDDLE)):
         for name, rows in shapes.items():
             save(f"{size}{name}", digit(rows.split()))
-    ctx.write("rp", "ui/kaw_held.json", {"namespace": "kaw_held", "held": left(), "magie": right(), "zeilen": lines(), **ready(), **layouts()})
+    ctx.write("rp", "ui/kaw_held.json", {"namespace": "kaw_held", "held": left(), "magie": right(), "zeilen": lines(), "wirkungen": signs(), **ready(), **layouts()})

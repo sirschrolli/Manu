@@ -20,6 +20,8 @@ RIGHT, LEFT = "right", "left"
 SPOTS = {"first": ("c.is_first_person && c.item_slot == 'main_hand'", RIGHT), "first_off": ("c.is_first_person && c.item_slot == 'off_hand'", LEFT),
          "third": ("!c.is_first_person && c.item_slot == 'main_hand'", RIGHT), "third_off": ("!c.is_first_person && c.item_slot == 'off_hand'", LEFT)}
 RAISED = ("javelin", "frost_spear", "storm_trident")        # holt man zum Wurf aus wie einen Dreizack
+#: Was die Hände eines Kämpfers gerade tun (scripts/war/blows.js); Spieler und andere haben diese Eigenschaft nicht
+HANDS = "(q.has_property('kingdomsatwar:hands') ? q.property('kingdomsatwar:hands') : 0.0)"
 SPEARS = {"glut_spear", "tide_spear", "star_lance", "world_spear", "bronze_spear", "sapphire_spear"} | attach.LIKE_SPEARS        # in Java mit vorgestrecktem Arm (Merkmal minecraft:spears, HeldLikeSpear)
 
 
@@ -199,9 +201,16 @@ class Equipment:
             "materials": [{"*": "variable.is_enchanted ? Material.enchanted : Material.default"}], "textures": [f"Array.textures[{index}]", "Texture.enchanted"]}
         d["render_controllers"] = [controller]
 
+    def drawn(self, d: dict, busy: int) -> str:
+        """`variable.held`: seit wie vielen Ticks gespannt wird, -1: gar nicht. Beim Spieler sagt es das Spiel; ein Soldat, dem sein Herr diese Waffe gab, schießt per Script:
+        Bei ihm zählt mit, wer seine Hände fragt (`busy`: ihr Wert beim Spannen)."""
+        d["scripts"]["initialize"] = ["variable.held = -1.0;"]
+        return ("variable.held = q.main_hand_item_use_duration > 0.0 ? q.main_hand_item_max_duration - (q.main_hand_item_use_duration - q.frame_alpha + 1.0) : "
+                f"({HANDS} == {busy} ? math.max(variable.held, 0.0) + q.delta_time * 20.0 : -1.0);")
+
     def bow(self, name: str, d: dict) -> None:
         d["scripts"]["pre_animation"] = [
-            "variable.held = q.main_hand_item_use_duration > 0.0 ? q.main_hand_item_max_duration - (q.main_hand_item_use_duration - q.frame_alpha + 1.0) : -1.0;",
+            self.drawn(d, 2),
             "variable.power = math.clamp((math.pow(math.max(variable.held, 0.0) / 20.0, 2.0) + math.max(variable.held, 0.0) / 10.0) / 3.0, 0.0, 1.0);",
             "variable.stage = c.item_slot != 'main_hand' || variable.held < 0.0 ? 0.0 : (variable.held >= 18.0 ? 3.0 : (variable.held >= 13.0 ? 2.0 : 1.0));"]
         self.frames(name, d, [{"using": True, "stage": s} for s in (0.0, 0.7, 1.0)], "variable.stage")
@@ -216,9 +225,9 @@ class Equipment:
 
     def crossbow(self, name: str, d: dict) -> None:
         d["scripts"]["pre_animation"] = [
-            "variable.held = q.main_hand_item_use_duration > 0.0 ? q.main_hand_item_max_duration - (q.main_hand_item_use_duration - q.frame_alpha + 1.0) : -1.0;",
+            self.drawn(d, 3),
             "variable.power = math.clamp(variable.held / 25.0, 0.0, 1.0);",
-            "variable.loaded = q.item_is_charged(c.item_slot);",
+            f"variable.loaded = q.item_is_charged(c.item_slot) || {HANDS} == 4;",
             "variable.stage = variable.loaded ? 4.0 : (c.item_slot != 'main_hand' || variable.held < 0.0 ? 0.0 : (variable.power >= 1.0 ? 3.0 : (variable.power >= 0.58 ? 2.0 : 1.0)));"]
         self.frames(name, d, [*({"using": True, "stage": s} for s in (0.0, 0.6, 1.0)), {"charged": "arrow"}], "variable.stage")
         _, model, _ = self.variant(name, context="firstperson_righthand")

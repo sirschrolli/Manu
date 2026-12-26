@@ -5,6 +5,7 @@
 //   kaw:leben  r1 a b 0350 §l23½                     Reihe zu sehen? · volle Schicht darunter · ihre Farbe · was ihr fehlt · die Zahl; ebenso kaw:gold, kaw:panzer
 //   kaw:magie  a1 x0383 s0400 whirlwind....... …     Tafel zu sehen? · was dem Mana fehlt · was dem Schatten fehlt · Fähigkeit · Text
 //   kaw:ritt   m10 x0340 n0240                       großes Reittier: zu sehen (10; unter Wasser eine Etage höher: 01)? · was ihm fehlt · Lebenspunkte
+//   kaw:wirk   w200000000000010                      oben rechts unsere eigenen Wirkungen: 2 zu sehen, 1 halb durchsichtig (blinkt kurz vor dem Ende), 0 nicht da
 //   kaw:satz   der Hinweis über der Erfahrung, übersetzt vom Gerät
 // Die Herzen des Spiels blendet nicht das Script aus, sondern der Bildschirm – genau dann, wenn in der Nachricht, die er hat, unsere stehen. So sind immer welche
 // da. Dazu höchstens zwei Zeilen anderer Themen über der Schnellleiste (kaw:hudT):
@@ -17,6 +18,7 @@ import { armorOf } from "../core/attributes.js";
 import { answer, ask, on } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { afterDamage } from "../core/damage.js";
+import { lasting } from "../core/effects.js";
 import { everyone } from "../core/everyone.js";
 import { manaSeen } from "../core/mana.js";
 import { digits, gone, mark } from "../core/screen.js";
@@ -24,6 +26,7 @@ import { mountBelow } from "../core/riding.js";
 import { onStats, stat } from "../core/stats.js";
 import { actionbar, join, t } from "../core/text.js";
 import { every, guard } from "../core/time.js";
+import { SIGNS } from "../data/effect_signs.js";
 import { NODES } from "../data/hero.js";
 import { number } from "./format.js";
 import { G, glyphBar } from "./glyphs.js";
@@ -145,6 +148,14 @@ function ride(player) {
   const life = mountBelow(player)?.getComponent("minecraft:health"), most = life?.effectiveMax ?? 0;
   mark(player, "kaw:ritt", most > BEAST && player.getGameMode() !== GameMode.Spectator ? `m${player.isInWater ? "01" : "10"}x${gone(life.currentValue / most)}n${digits(Math.ceil(life.currentValue), 4)}` : "");
 }
+/** So viele Ticks vor dem Ende fängt ein Zeichen an zu blinken. */
+const FADING = 100;
+/** Unsere eigenen Wirkungen, jede mit ihrem Bild (tools/kaw/wirkzeichen.py) – die Zustände von Minecraft zeigt das Spiel selbst. */
+function signs(player) {
+  const flags = SIGNS.map(() => 0);
+  for (const [kind, left] of lasting(player)) if (SIGNS.includes(kind)) flags[SIGNS.indexOf(kind)] = left > FADING || beat % 4 < 2 ? 2 : 1;
+  mark(player, "kaw:wirk", flags.some(Boolean) ? `w${flags.join("")}` : "");
+}
 /** Der kleine Text über der Erfahrungsleiste: was gerade dazukam, freie Punkte, ein nahes Ziel oder wie viel noch fehlt. */
 function hint(player, data, level, own) {
   if (system.currentTick < own.until) return ["§e", t("hud.kingdomsatwar.hero.plus", number(own.gained))];
@@ -194,6 +205,7 @@ const paint = guard("Heldenleiste", (player, all) => {
   const own = view(player);
   ride(player);
   hearts(player, own);
+  signs(player);
   if (own.stale || all) return void (alive(player) && draw(player, own));
   if (own.wanted) power(player, own, abilityView(player));
   else if (setting(player, "hud") === "bar" && power(player, own)) draw(player, own);          // er hat gerade Mana ausgegeben: Leiste zeigen

@@ -63,6 +63,8 @@ export const hasPose = (entity, name) => {
   const bit = POSES[short(entity)]?.[name];
   return bit !== undefined && (posesOf(entity) >> bit) % 2 === 1;
 };
+/** Kennt es diese Haltung überhaupt? */
+export const canPose = (entity, name) => POSES[short(entity)]?.[name] !== undefined;
 
 /** Wählt die Gestalt: Nummer oder Schlüssel aus LOOKS („smith/1“, „fleckvieh“). */
 export function look(entity, key) {
