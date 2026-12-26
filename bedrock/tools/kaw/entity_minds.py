@@ -17,9 +17,11 @@ FOLDER = Path(__file__).parent / "minds"
 #: Vanilla-Wesen, deren Verhalten wir selbst schreiben, weil ihre Rasse gespeichert werden soll
 OWN_MIND = {"cattle", "pig", "sheep", "chicken", "goat", "donkey", "mule", "fox"}
 
-#: Familie nach Klasse (Teil des Klassennamens)
+#: Familie nach Klasse (Teil des Klassennamens). „villager“ und „wandering_trader“ sind Beute: Wer dazugehört, den jagen Zombies und Plünderer des Spiels, auch durch Wände
+#: hindurch, und unsere Räuber. In Java trifft das nur, wer von `AbstractVillager` abstammt (Umbrer, Meervolk, Koboldhändler), und die Bürger der eigenen Siedlung
+#: (economy/town/TownEvents.java) – nicht die Bewohner der Dörfer: Sonst stürbe jedes Dorf in ein paar Nächten aus (tests/lang/dorf_nacht.js).
 FAMILIES = [("entity.soldier.SoldierEntity", ["kaw_soldier", "mob"]), ("RealmWarriorEntity", ["kaw_realm", "mob"]), ("BanditEntity", ["kaw_bandit", "monster", "mob"]),
-            ("CitizenEntity", ["kaw_citizen", "kaw_people", "villager", "mob"]), ("villager.VillagerEntity", ["kaw_villager", "kaw_people", "villager", "peasant", "mob"]),
+            ("CitizenEntity", ["kaw_citizen", "kaw_people", "villager", "mob"]), ("villager.VillagerEntity", ["kaw_villager", "kaw_people", "peasant", "mob"]),
             ("DragonBossEntity", ["kaw_dragon_boss", "kaw_boss", "monster", "mob"]), ("dragon.DragonEntity", ["kaw_dragon", "mob"]),
             ("MageBossEntity", ["kaw_mage", "kaw_boss", "monster", "mob"]), ("RealmBossEntity", ["kaw_boss", "monster", "mob"]), ("AbstractVillager", ["kaw_people", "wandering_trader", "mob"]),
             ("DungeonMonster", ["kaw_dungeon", "monster", "mob"])]
@@ -162,7 +164,9 @@ class Mind:
         if self.boss and "kaw_boss" not in families:
             families.append("kaw_boss")
         if self.name in PEOPLE:
-            families += ["kaw_people", "villager"]
+            families += ["kaw_people", "villager"] if self.isa("AbstractVillager") else ["kaw_people"]
+        if self.isa("villager.VillagerEntity"):
+            families.remove("villager")                                    # (so heißt auch das Wesen selbst)
         for key in ("undead", "arthropod", "aquatic"):
             if v.get(key):
                 families.append(key)
@@ -301,7 +305,7 @@ class Mind:
         if whom.endswith("dragon.DragonEntity"):
             return family("kaw_dragon")
         if whom.endswith("AbstractVillager"):
-            return {"any_of": [family("villager"), family("wandering_trader"), family("kaw_people")]}
+            return {"any_of": [family("villager"), family("wandering_trader")]}
         if whom.endswith("villager.VillagerEntity"):
             return family("kaw_people")
         if whom.endswith("BanditEntity"):

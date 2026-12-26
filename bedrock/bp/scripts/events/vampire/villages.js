@@ -95,7 +95,7 @@ every(20, () => {
   for (const player of everyone()) {
     // Vampirdörfer gibt es nur im Vampir-Modus
     if (!isVampire(player) && !vampireMode() || !fighter(player)) continue;
-    const here = { location: player.location, maxDistance: SIGHT, families: ["villager"] };
+    const here = { location: player.location, maxDistance: SIGHT, families: ["kaw_villager"] };
     const villager = player.dimension.getEntities(isVampire(player) ? here : { ...here, tags: [TAG] })
       .find(v => FOLK.has(v.typeId) && !cried.has(v.id) && unwanted(v, player) && !v.isSleeping && sees(v, player));
     if (!villager) continue;

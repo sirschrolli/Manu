@@ -144,7 +144,7 @@ export function toll(player) {
 }
 
 /** Wie viel Erfahrung (für Verzauberungen) ein Wesen gibt: eigene aus dem Paket, von Minecraft Ungeheuer fünf und Tiere zwei. */
-export const xpOf = entity => XP[entity.typeId] ?? (family(entity, "monster") ? 5 : family(entity, "mob") && !family(entity, "villager") ? 2 : 0);
+export const xpOf = entity => XP[entity.typeId] ?? (family(entity, "monster") ? 5 : family(entity, "mob") && !family(entity, "villager") && !family(entity, "kaw_people") ? 2 : 0);
 // Rune der Weisheit: anderthalbmal so viel Erfahrung – die halbe Menge legen wir dazu
 const wise = killer => isPlayer(killer) && killer.isValid && runeOf(killer.getComponent("minecraft:equippable").getEquipment("Mainhand")) === "ansuz";
 world.afterEvents.entityDie.subscribe(guard("Ansuz", ({ deadEntity, damageSource }) => {

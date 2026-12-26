@@ -17,7 +17,7 @@ const REACH = 40;
 const HELP = 16, TALL = 8;
 const FOLK = new Set(["kingdomsatwar:villager", "minecraft:villager_v2"]);
 /** Mit wem er sich nie anlegt: Bewohner, seinesgleichen und die Soldaten (die ahnden es selbst). */
-const PEACE = ["villager", "kaw_soldier", "irongolem"];
+const PEACE = ["villager", "kaw_people", "kaw_soldier", "irongolem"];
 const AIR = /(:|_)(air|short_grass|tall_grass|fern|large_fern|poppy|dandelion|\w+_tulip|cornflower|allium|azure_bluet|oxeye_daisy|\w+_carpet|pink_petals|wildflowers|leaf_litter|snow_layer|bush)$/;
 
 /** Drei mal drei mal drei Blöcke frei und trocken: So viel Platz braucht er. */
@@ -77,7 +77,7 @@ function give(golem, villager) {
 /** Reicht dem nächsten Bewohner eine Blume, wenn einer nah genug steht. */
 export function offerFlower(golem) {
   if (giving.has(golem.id)) return false;
-  const villager = golem.dimension.getEntities({ location: golem.location, maxDistance: 6, families: ["villager"], closest: 1 })[0];
+  const villager = golem.dimension.getEntities({ location: golem.location, maxDistance: 6, families: ["kaw_villager"], closest: 1 })[0];
   if (villager) give(golem, villager);
   return !!villager;
 }
