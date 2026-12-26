@@ -1,11 +1,12 @@
 // Gegenprobe der Kapitel von be_bosse (docs/abdeckung/gegenprobe_be_bosse.md): die Tabellen der README – Zorn, Phasen, Himmelswacht – gegen die Bosse, wie sie
 // angemeldet sind, und was dabei gefehlt hatte: die Zugaben des Bannpfeils, Annis „Fliegen ist nicht erlaubt“, das Siegel unter einer Decke, der Zorn nach dem
-// Laden, die Anzeige der Deckung, das Raunen der Magier, der Abstand beim Rückruck, die Beute des ersten Siegs.
-import { BlockVolume } from "@minecraft/server";
+// Laden, die Anzeige der Deckung, das Raunen der Magier, der Abstand beim Rückruck, die Beute des ersten Siegs, die Himmelswacht von Wither und Enderdrache.
+import { BlockVolume, EffectTypes, ItemStack, world } from "@minecraft/server";
 import { level } from "../core/effects.js";
 import { hold, watchTexts } from "../core/text.js";
 import { flat } from "../core/vec.js";
 import { Boss, definitionOf, summonBoss } from "../boss/core/index.js";
+import { guestOf } from "../boss/welten/gaeste.js";
 import { FIRST_KILLS } from "../data/loot.js";
 import { stage, steel } from "./lib/boss.js";
 import { probe } from "./lib/probe.js";
@@ -30,7 +31,7 @@ const SKY = {
 };
 const read = [];
 /** Stufe eines Zustands ab 1 (eigene und die von Minecraft), 0: keiner. */
-const strength = (e, id) => level(e, id) || (e.getEffect(id)?.amplifier ?? -1) + 1;
+const strength = (e, id) => level(e, id) || (EffectTypes.get(id) ? (e.getEffect(id)?.amplifier ?? -1) + 1 : 0);
 
 probe("gegenprobe_bosse", async ({ ok, equal, player, dimension, wait }) => {
   // ------------------------------------------------------------------------------------------------ Tabellen
@@ -46,7 +47,7 @@ probe("gegenprobe_bosse", async ({ ok, equal, player, dimension, wait }) => {
 
   // ------------------------------------------------------------------------------------------------ Der Bannpfeil trifft
   const place = await stage(dimension, { x: 300, size: 40 }), { at } = place;
-  const { me } = await player({ at: { x: at.x + 14, y: at.y, z: at.z } });
+  const { me, act } = await player({ at: { x: at.x + 14, y: at.y, z: at.z } });
   const body = steel(me);
   watchTexts((who, kind, text) => who.id === me.id && read.push(`${kind} ${JSON.stringify(text)}`));
   const heard = key => read.some(line => line.includes(key));
@@ -139,7 +140,10 @@ probe("gegenprobe_bosse", async ({ ok, equal, player, dimension, wait }) => {
     read.length = 0;
     anni.fury.stop();
     anni.fury.start("nova_");
-    for (let i = 0; i < 90 && anni.fury.current; i++) await wait(1);
+    for (let i = 0; i < 90 && anni.fury.current; i++) {
+      hold(me, 0);                                          // (der Erzähler des Spielbeginns spricht, wann er will)
+      await wait(1);
+    }
     await wait(5);
     return { hurt: body.take().length, covered: heard("kaw.fury.covered"), open: heard("kaw.fury.open") };
   };
@@ -158,7 +162,48 @@ probe("gegenprobe_bosse", async ({ ok, equal, player, dimension, wait }) => {
   await wait(230);
   ok(said.filter(kind => kind === "ambient").length === 1 && mage.state === "sleep", `der meditierende Magier raunt nicht einmal in zehn Sekunden (${said}, ${mage.state})`);
   mage.leave();
+
+  // ------------------------------------------------------------------------------------------------ Aschenkönig und Sternenfresser wachen über den Himmel: ein Gleitflug
+  const griefing = world.gameRules.mobGriefing, worn = me.getComponent("minecraft:equippable");
+  world.gameRules.mobGriefing = false;                    // (sonst sprengt der eine den Platz und der andere frisst ihn)
+  for (const [type, tier, ill] of [["wither", 1, "wither"], ["ender_dragon", 2, "glowing"]]) {
+    const beast = dimension.spawnEntity(`minecraft:${type}`, { x: at.x, y: at.y + 2, z: at.z }), guest = guestOf(beast);
+    me.teleport({ x: at.x + 14, y: at.y, z: at.z });
+    let since = 0;
+    for (; since < 400 && !guest.fighting; since += 10) {
+      await wait(10);
+      body.heal();
+    }
+    ok(guest.fighting, `${type} wacht nach ${since} Ticks nicht`);
+    worn.setEquipment("Chest", new ItemStack("minecraft:elytra"));
+    me.teleport({ x: at.x - 38, y: at.y + 60, z: at.z }, { rotation: { x: 0, y: -90 } });      // (er lädt keine Chunks: der Flug muss über dem Platz bleiben)
+    await wait(4);
+    body.heal();
+    read.length = 0;
+    hold(me, 0);
+    await act("glide", true);
+    const glides = me.isGliding, from = me.location;
+    let t = 0, marked, hit;
+    for (; t < 220 && !hit; t++) {
+      hold(me, 0);
+      if (type === "ender_dragon") beast.teleport({ x: at.x, y: at.y + 20, z: at.z });      // (er zöge sonst um die Mitte der Welt)
+      await wait(1);
+      if (!marked && heard("sky_ward.marked")) marked = t;
+      if (level(me, "flight_ban")) hit = t;
+    }
+    ok(glides && marked >= 38, `${type}: kein Siegel (gleitet ${glides}, nach ${marked} Ticks)`);
+    ok(hit > marked && strength(me, ill) === 1 && guest.sky.theme.tier === tier && heard("sky_ward.banned"), `${type}: Bannpfeil trifft nicht (nach ${hit} Ticks, ${ill} ${strength(me, ill)})`);
+    const to = me.location;
+    console.warn(`[KAW] ${type} wacht nach ${since} Ticks, Siegel nach ${marked}, Treffer nach ${hit}, geflogen ${flat(from, to).toFixed(0)} weit, ${(from.y - to.y).toFixed(0)} tief`);
+    beast.remove();
+    worn.setEquipment("Chest", undefined);
+    me.teleport({ x: at.x + 14, y: at.y, z: at.z });
+    for (let i = 0; i < 30 && level(me, "flight_ban"); i++) await wait(10);
+    ok(!level(me, "flight_ban"), "der Flugbann endet nicht");
+    body.heal();
+  }
+  world.gameRules.mobGriefing = griefing;
   watchTexts(undefined);
   await wait(2);
   place.clean();
-}, { seconds: 200 });
+}, { seconds: 280 });

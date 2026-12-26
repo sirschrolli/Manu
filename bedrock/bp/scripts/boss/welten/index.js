@@ -9,6 +9,7 @@ import "./koenig.js";
 import "./fresser.js";
 import "./schrolli.js";
 import "./kraken.js";
+import "./gaeste.js";
 import "./titles.js";
 import "./lairs.js";
 import "./schrolli_altar.js";

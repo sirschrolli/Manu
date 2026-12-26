@@ -2,6 +2,7 @@
 // ihn herunter – Schaden, Ende des Gleitens, Flugbann. Zahlen wie in Java (SkyWard, SkyBoltEntity, SkyTheme).
 //
 //   sky: { tier: 1, color: 0xff7a2a, sprite: "flame", rider(victim, boss) { … }, says: "message.…" }       says: was der Getroffene liest (sonst, wie lange er gebannt ist)
+//   tint: Farbe der Funken, wenn sie nicht die eigene des Bildes haben (Seelenfeuer)
 import { system } from "@minecraft/server";
 import { ask } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
@@ -108,7 +109,7 @@ export class SkyWard {
         line(dimension, "glow", from, at, { n: 30, color: theme.color, size: 0.12, ticks: 6 });
         const f = (bolt.t % 15) / 15, pulse = { x: from.x + (at.x - from.x) * f, y: from.y + (at.y - from.y) * f, z: from.z + (at.z - from.z) * f };
         burst(dimension, "glow", pulse, { n: 2, radius: 0.05, speed: 0, size: 0.5, ticks: 6, color: 0xffffff });
-        burst(dimension, theme.sprite, from, { n: 5, radius: 1.5, speed: -3, ticks: 8 });
+        burst(dimension, theme.sprite, from, { n: 5, radius: 1.5, speed: -3, ticks: 8, color: theme.tint });
         aimed(target, chatColor(theme.color), bolt.t / bolt.charge);
       }
       if (bolt.t < bolt.charge) return;
@@ -137,7 +138,7 @@ export class SkyWard {
     lance(dimension, bolt.at, bolt.dir, bolt.speed, { color: 0xffffff, rim: theme.color, size: 1.5 });
     burst(dimension, "glow", next, { n: 1, radius: 0, speed: 0, size: 0.8, ticks: 3, color: theme.color });
     line(dimension, "glow", bolt.at, next, { n: 7, color: theme.color, size: 0.3, ticks: 9, spread: 0.05 });
-    if (bolt.t % 3 === 0) burst(dimension, theme.sprite, next, { n: 2, radius: 0.1, speed: 0.5 });
+    if (bolt.t % 3 === 0) burst(dimension, theme.sprite, next, { n: 2, radius: 0.1, speed: 0.5, color: theme.tint });
     if (bolt.state === "hunt" && bolt.t % 4 === 1) hunted(target, chatColor(theme.color), next);
     if (bolt.t % Math.max(2, Math.round(Math.hypot(at.x - next.x, at.y - next.y, at.z - next.z) / 6)) === 0) sound(dimension, "kingdomsatwar:boss.sky_ward.ping", at, 0.7, 1);
     const near = Math.hypot(at.x - next.x, at.y + 0.6 - next.y, at.z - next.z);
@@ -148,7 +149,7 @@ export class SkyWard {
   }
 
   end(at) {
-    burst(this.boss.dimension, this.theme.sprite, at, { n: 10, speed: 2 });
+    burst(this.boss.dimension, this.theme.sprite, at, { n: 10, speed: 2, color: this.theme.tint });
     sound(this.boss.dimension, "kingdomsatwar:boss.sky_ward.fizzle", at, 1.5, 1);
     this.drop();
   }
@@ -170,7 +171,7 @@ export class SkyWard {
     }
     theme.rider?.(victim, boss);
     sound(boss.dimension, "kingdomsatwar:boss.sky_ward.hit", victim.location, 2.5, 1);
-    burst(boss.dimension, theme.sprite, victim.location, { n: 22, speed: 5 });
+    burst(boss.dimension, theme.sprite, victim.location, { n: 22, speed: 5, color: theme.tint });
     burst(boss.dimension, "star", victim.location, { n: 14, speed: 6, color: theme.color });
     actionbar(victim, ...(theme.says ? ["§c", t(theme.says)] : [chatColor(theme.color), t("message.kingdomsatwar.sky_ward.banned", seconds)]));
     this.drop();

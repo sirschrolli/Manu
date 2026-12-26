@@ -132,9 +132,12 @@ function spawn(dimension, effect, at, color, values, dir, set = "boss") {
 
 /** Bilder, die grau gemalt sind und ohne eigene Farbe weiß wären: Laub ist grün. */
 const PLAIN = { leaf: 0x7fbf4a };
-/** Ein Funkenbild: Name („flame“) oder Element („fire“) -> [Reihe, Farbe, Endung]. */
+/** Überwiegt Blau oder Grün das Rot, ist es Seelen- oder Leichenfeuer. */
+const cold = color => Math.max((color >> 8) & 255, color & 255) > ((color >> 16) & 255);
+
+/** Ein Funkenbild: Name („flame“) oder Element („fire“) -> [Reihe, Farbe, Endung]. Kaltes Feuer nimmt das farblose Bild: Das orange der Elementfunken würde mit Blau braun. */
 function look(sprite, color, glow, dimension, at) {
-  const own = SPARKS[sprite];
+  const own = sprite === "fire" && color !== undefined && cold(color) ? ["fire", color, true] : SPARKS[sprite];
   const row = SPRITES.indexOf(own ? own[0] : sprite);
   return [row < 0 ? 9 : row, color ?? own?.[1] ?? PLAIN[sprite] ?? 0xffffff, (glow ?? (own ? own[2] : sprite === "glow" || sprite === "spark" || sprite === "star")) && gloom(dimension, at) ? "_glow" : ""];
 }

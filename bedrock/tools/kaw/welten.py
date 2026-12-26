@@ -21,6 +21,8 @@ ENGINE = "1.26.0"
 
 #: Name -> Abschnitte (stages), Maßstab (scale), Bewegungen {Name: (Bedingung, Knochen)}, Größe des Trefferkastens (size). `of`: ein Zwilling dieses
 #: Wesens – das Vorbild bleibt, wie es ist (etwa weil Spieler es als Geschoss werfen). `bounds`: Breite, Höhe und Mitte dessen, was zu sehen sein kann. `tint`: Farben, je Gestalt (kingdomsatwar:look) eine.
+#: `ghost`: ein durchscheinendes Abbild – mit diesem Bild der Java-Mod statt dem, das die Umwandlung in der ersten Farbe eingefärbt hat, und mit Licht und Schatten.
+#: (Im Film vom 24.12. sind Annis Klone flache Farbflächen, an denen man kein Gesicht erkennt.)
 #: `fly`: Drehung, mit der die Spitze des Modells nach vorn (−z) zeigt; es neigt sich dann um seine Mitte und rollt mit `roll` Grad je Sekunde
 PUPPETS = {
     # MissMystik
@@ -39,7 +41,7 @@ PUPPETS = {
     "sternenlanze": {"of": "comet_lance", "fly": [-90, 0, 0], "root": [0, 0, 0], "roll": 700},
     "weltenbrocken": {"of": "world_chunk", "fly": [0, 0, 0], "roll": 160},
     # Anni: Fehler-Klone in fünf Farben; Nachbilder, die zusammenfallen
-    "glitch_clone": {"tint": [0xFF3040, 0x40FF70, 0x4080FF, 0xF040C8, 0x30E0F0]},
+    "glitch_clone": {"tint": [0xFF3040, 0x40FF70, 0x4080FF, 0xF040C8, 0x30E0F0], "ghost": "assets/kingdomsatwar/textures/entity/anni_troll/anni_troll.png"},
     "anni_nachbild": {"of": "glitch_clone", "look": 5, "scale": "1.15", "moves": {
         "weg": ("1", {"root": {"scale": ["math.max(0.02, 1 - query.life_time * 1.7)", "1 + query.life_time * 0.35", "math.max(0.02, 1 - query.life_time * 1.7)"],
                                "position": ["math.sin(query.life_time * 2400) * 1.5", 0, 0]}})}},
@@ -346,6 +348,12 @@ SERPENTS = {
 }
 
 
+def sheet(ctx, model, picture):
+    """Ein Bild der Java-Mod, so hoch, wie das Modell sein Blatt kennt: Beim Bau auf ein fertiges Paket ist dessen leeres Ende schon abgeschnitten (sheets.py)."""
+    shape = json.loads((ctx.rp / f"models/entity/{model}.geo.json").read_text(encoding="utf-8"))["minecraft:geometry"][0]["description"]
+    return picture[:round(picture.shape[1] * shape["texture_height"] / shape["texture_width"])]
+
+
 def pivoted(model, center, bone="richtung") -> None:
     """Setzt einen Knochen um alles: Um ihn neigt sich das Modell."""
     for b in model["bones"]:
@@ -525,7 +533,7 @@ def anni(ctx):
     if not shape.is_file():
         return
     folder, picture = "assets/kingdomsatwar/textures/entity/anni_troll/anni_troll", "textures/kaw/entity/anni_troll"
-    load = lambda name: np.asarray(Image.open(ctx.source(f"{folder}{name}.png")).convert("RGBA"), float)
+    load = lambda name: sheet(ctx, "anni_troll", np.asarray(Image.open(ctx.source(f"{folder}{name}.png")).convert("RGBA"), float))
     image = lambda values: Image.fromarray(np.clip(values, 0, 255).round().astype(np.uint8), "RGBA")
     # je heller es leuchtet, desto durchsichtiger die Bildstelle (Stoff „entity_emissive_alpha“, wie in entity_looks.py)
     base, glow = load("_v2"), load("_v2_glow")
@@ -697,6 +705,8 @@ def run(ctx):
             scripts = description.setdefault("scripts", {})
             if "scale" in spec:
                 scripts["scale"] = spec["scale"]
+            if "ghost" in spec:
+                description["materials"] = {key: "entity_alphablend" for key in description["materials"]}
             for key, field in (("first", "initialize"), ("before", "pre_animation")):
                 if key in spec:
                     scripts[field] = spec[key]
@@ -712,8 +722,14 @@ def run(ctx):
             def color(data, colors=spec["tint"]):
                 part = lambda shift: _choose([round((c >> shift & 255) / 255, 3) for c in colors])
                 for controller in data["render_controllers"].values():
-                    controller["overlay_color"] = {"r": part(16), "g": part(8), "b": part(0), "a": "0.6"}
+                    controller["overlay_color"] = {"r": part(16), "g": part(8), "b": part(0), "a": "0.5" if "ghost" in spec else "0.6"}
+                    if "ghost" in spec:
+                        controller.pop("ignore_lighting", None)
             change("rp", *[f"render_controllers/{name}.render_controllers.json"] * 2, color)
+        if "ghost" in spec:
+            picture = sheet(ctx, name, np.array(Image.open(ctx.source(spec["ghost"])).convert("RGBA")))
+            picture[..., 3] = np.where(picture[..., 3] > 0, 217, 0)
+            schrolli.save(ctx, f"textures/kaw/entity/{name}.png", Image.fromarray(picture, "RGBA"))
     things = {**THINGS, **schrolli.THINGS}
     schrolli.shots(ctx)
     for name, spec in things.items():

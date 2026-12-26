@@ -31,7 +31,7 @@ export const SKY = {
   wind: { tier: 2, color: 0x62dbe8, sprite: "wind", rider: all(curse("nausea", 120), curse("slowness", 80), reel(1)) },
   serpent: { tier: 2, color: 0x3fd98a, sprite: "spore", rider: all(curse("poison", 120, 1), curse("slowness", 80, 1), reel(0.9)) },
   keeper: { tier: 1, color: 0x9ed0ff, sprite: "frost", rider: all(curse("slowness", 80, 2), curse("mining_fatigue", 100, 1)) },
-  ash: { tier: 1, color: 0x6fd8e8, sprite: "fire", rider: curse("wither", 120) },
+  ash: { tier: 1, color: 0x6fd8e8, sprite: "fire", tint: 0x6fd8e8, rider: curse("wither", 120) },
   raven: { tier: 2, color: 0xe4c254, sprite: "star", rider: all(curse("slowness", 120, 1), curse("mining_fatigue", 120), reel(0.8)) },
   time: { tier: 2, color: 0xffb347, sprite: "glow", rider: all(curse("slowness", 60, 3), curse("mining_fatigue", 80, 1), reel(0.8)) },
 };
