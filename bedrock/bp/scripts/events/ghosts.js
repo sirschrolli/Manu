@@ -2,7 +2,7 @@
 // Schultheiß, die Bäckerin, der Schmied, das Kind und der Pfarrer. Bei Tag sind sie nicht zu sehen; nachts schwebt jeder um seinen Platz und erzählt,
 // wer ihm nahe kommt oder ihn anspricht, seine Geschichte in drei Sätzen. Läutet jemand nachts die Glocke des Dorfs, und einer ringsum kennt alle fünf
 // Geschichten, finden sie Ruhe: Jeder sagt Lebewohl, steigt auf und vergeht. (Wie er aussieht, bestimmt tools/kaw/events.py: village_ghosts.)
-import { system, world } from "@minecraft/server";
+import { BlockVolume, system, world } from "@minecraft/server";
 import { on } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";
 import { alive } from "../core/combat.js";
@@ -199,3 +199,40 @@ world.afterEvents.projectileHitBlock.subscribe(guard("Glocke", event => {
   const block = event.getBlockHit()?.block;
   if (block?.typeId === "minecraft:bell") rung(event.dimension, block.location);
 }));
+/**
+ * Läutet Redstone eine Glocke, meldet das Spiel nichts. Wohl aber sagt es, wenn jemand einen Hebel umlegt, einen Knopf drückt, auf eine Platte tritt, über einen
+ * Draht läuft oder ein Ziel trifft. Dann – und nur, wenn Geister in der Nähe sind – gilt eine Sekunde lang ein Auge den Glocken ringsum, so weit ein Draht ohne
+ * Verstärker reicht: Bei jedem Läuten kippt ihr `toggle_bit` um (gemessen drei bis vier Ticks nach dem Hebel; ob Strom anliegt, sagt es nicht).
+ */
+const WIRE = 16, RISE = 12, WATCH = 20;
+/** Ort -> { dimension, at, side: wohin sie zuletzt gekippt war, until } */
+const eyed = new Map();
+let looked = 0, eye;
+function side(dimension, at) {
+  const block = dimension.getBlock(at);
+  return block?.typeId === "minecraft:bell" ? block.permutation.getState("toggle_bit") : undefined;
+}
+export function wired({ block, dimension = block.dimension }) {
+  const { x, y, z } = block.location, tick = system.currentTick;
+  if (tick - looked < WATCH / 2 || !all(GHOST).some(entity => entity.dimension.id === dimension.id && dist(entity.location, { x, y, z }) < BELL + WIRE)) return;
+  looked = tick;
+  const { min, max } = dimension.heightRange;
+  const box = new BlockVolume({ x: x - WIRE, y: Math.max(min, y - RISE), z: z - WIRE }, { x: x + WIRE, y: Math.min(max - 1, y + RISE), z: z + WIRE });
+  for (const at of dimension.getBlocks(box, { includeTypes: ["minecraft:bell"] }, true).getBlockLocationIterator()) {
+    const key = `${dimension.id} ${at.x} ${at.y} ${at.z}`;
+    eyed.set(key, { dimension, at, side: eyed.get(key)?.side ?? side(dimension, at), until: tick + WATCH });
+  }
+  if (eyed.size) eye ??= every(2, look, "Glocke am Draht");
+}
+function look() {
+  for (const [key, own] of eyed) {
+    const now = side(own.dimension, own.at), swung = now !== undefined && now !== own.side;
+    own.side = now;
+    if (swung) rung(own.dimension, own.at);
+    if (now === undefined || system.currentTick >= own.until) eyed.delete(key);
+  }
+  if (eyed.size) return;
+  stop(eye);
+  eye = undefined;
+}
+for (const event of ["leverAction", "buttonPush", "pressurePlatePush", "tripWireTrip", "targetBlockHit"]) world.afterEvents[event].subscribe(guard("Glocke am Draht", wired));

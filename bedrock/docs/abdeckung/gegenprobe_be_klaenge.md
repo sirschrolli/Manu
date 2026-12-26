@@ -16,3 +16,11 @@ abspielt, einzeln auf ihre Stelle im Addon; alle Kampfthemen; Dunst über und un
 Nebenbei gefunden, weil es dieselbe Prüfung war: Unsere 25 Speere, Lanzen und Stoßwaffen nannten für Hieb, Fehlschlag und Anlauf Ereignisse aus Minecrafts `sounds.json`. Im
 Gegenstandsformat ab 1.26.50 gelten nur Klänge aus `sound_definitions.json` – sie nennen jetzt welche, die in beiden Listen stehen. Unsere Prüfer (`klangnamen.py`, `pruefe_geraet.py`)
 kannten noch die alte Regel und verlangten das Falsche; beide sind umgestellt. Neu, das gab es in Java nicht: Hämmer, Sensen und Dolche klingen nach ihrer Art (`tools/kaw/blows.py`).
+
+Nachtrag vom selben Tag, aus einem zweiten Abgleich mit Java (`tests/klangabgleich.js`, `tests/abgleich_rest.js`):
+
+- Der Steinhüter brüllt jetzt, ehe er mit dem Hammer zuschlägt, Kristalle aus dem Boden treibt oder den Käfig schließt, und der Käfig bricht mit einem dumpfen Schlag hervor. Er, der
+  Stundenwächter, der Seelenhirte, die Meerhexe und Quetzara schlafen mit ihrem eigenen Laut wieder ein.
+- Wirft ein Spieler Speer, Beil, Messer, Bola, Netz oder Eisbrocken, hört man den Wurf, je Waffe einen anderen.
+- Taube, Eule und Rabe rufen leise, wenn sie aus der Hand fressen. Der Bluthund hechelt zwischen dem Bellen und winselt schwer verletzt; Mammut und Urelch haben einen Laut im Zorn und
+  einen beim Fressen; die Riesenschildkröte klingt im Panzer anders. Diese vier spielt das Gerät selbst (`rp/sounds.json`), ein Server kann sie nicht prüfen.

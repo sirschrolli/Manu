@@ -12,7 +12,7 @@ behoben ist, deckt die Probe `tests/gegenprobe.js` ab.
 | Neu in 3.6.4: Sternbilder | 7 | – | – |
 | Neu in 3.6.1: Die Wahrsagerin | 16 | – | – |
 | Neu in 3.5.2: Die Wilde Jagd | 8 | – | – |
-| Neu in 3.3.11: Das Geisterdorf | 6 | – | – |
+| Neu in 3.3.11: Das Geisterdorf | 6 | Eine Glocke, die über Hebel und Draht läutet, hörten die Geister nicht (26.12., `tests/abgleich_rest.js`) | – |
 | Neu in 3.3.10: Die verschollene Expedition | 5 | – | – |
 | Neu in 3.3.8: Sandstürme und wandernde Dünen | 5 | – | – |
 | Neu in 2.4.3: Dorffeste | 12 | – | Ob auch die Siedlung des Spielers feiert, fragt das Fest nach, aber niemand antwortet (`festival_places`, be_siedlung) – in Java feiern nur Dörfer, darum ist es kein Fehler |

@@ -3,6 +3,7 @@ Turniere und die Stechpuppe, deren Balken nach einem Stoß kreist (knight/Quinta
 
   items/lance_<farbe>, attachables          Lanzen für Ritter und Lanzenreiter (nicht im Kreativmenü)
   items/<harnisch>_barding_<farbe>          gefärbte Rossharnische (und knight_lance_<farbe>: Lanzen mit Wimpel), wie in Java aus der Werkbank
+  items/hood|tabard|cloak_<farbe>           Zwischenstücke beim Färben von Kleidung in der Werkbank (craft/tailor.js)
   textures/kaw/entity/schabracke/<nr>       das Tuch: 1–11 die Reiche (Reihenfolge wie die Waffenröcke in war.py), 12 das eigene Heer, 13–28 die Farbstoffe"""
 import json
 
@@ -25,6 +26,8 @@ ADJECTIVES = {"white": ("weißer", "White"), "orange": ("orangefarbener", "Orang
               "purple": ("violetter", "Purple"), "blue": ("blauer", "Blue"), "brown": ("brauner", "Brown"), "green": ("grüner", "Green"), "red": ("roter", "Red"), "black": ("schwarzer", "Black")}
 DATIVE = {"white": "weißem", "orange": "orangefarbenem", "magenta": "magentafarbenem", "light_blue": "hellblauem", "yellow": "gelbem", "lime": "hellgrünem", "pink": "rosafarbenem", "gray": "grauem",
           "light_gray": "hellgrauem", "cyan": "türkisfarbenem", "purple": "violettem", "blue": "blauem", "brown": "braunem", "green": "grünem", "red": "rotem", "black": "schwarzem"}
+#: Kleidung, die man in der Werkbank färbt: Name mit dem Stamm der Farbe
+GARMENTS = {"hood": ("{}e Kapuze", "{} Hood"), "tabard": ("{}er Wappenrock", "{} Tabard"), "cloak": ("{}er Umhang", "{} Cloak")}
 
 
 def colors() -> list:
@@ -179,10 +182,28 @@ def dyed(ctx) -> None:
         variants(ctx, barding, icon, overlay, lambda dye, b=barding: (f"{NAMES[b][0]} mit {ADJECTIVES[dye][0]} Schabracke", f"{NAMES[b][1]} with {ADJECTIVES[dye][1]} Caparison"))
 
 
+def garments(ctx) -> None:
+    """Kapuze, Wappenrock und Umhang aus der Werkbank (Java: hood_dyed, tabard_dyed, cloak_dyed). Ein Rezept kann in Bedrock keinem Gegenstand eine Farbe geben: Heraus kommt
+    je Farbstoff ein Zwischenstück, und im Gepäck macht das Script daraus sofort das gefärbte Kleidungsstück (craft/tailor.js)."""
+    load = lambda name: Image.open(ctx.source(f"assets/kingdomsatwar/textures/item/{name}.png")).convert("RGBA")      # noqa: E731
+    for base, (german, english) in GARMENTS.items():
+        cloth, trim = load(base), np.asarray(load(f"{base}_overlay")).astype(float)
+        for dye, color in DYES.items():
+            name, (de, en) = f"{base}_{dye}", ADJECTIVES[dye]
+            picture = save(ctx, f"textures/kaw/item/{name}", over(tinted(cloth, color), trim))
+            ctx.text(f"item.kingdomsatwar:{name}", german.format(de[:-2].capitalize()), english.format(en))
+            ctx.write("bp", f"items/{name}.json", {"format_version": "1.26.70", "minecraft:item": {
+                "description": {"identifier": f"kingdomsatwar:{name}", "menu_category": {"category": "equipment"}}, "components": {
+                    "minecraft:display_name": {"value": f"item.kingdomsatwar:{name}"}, "minecraft:icon": {"textures": {"default": ctx.item_texture(name, picture)}}, "minecraft:max_stack_size": 1}}})
+            ctx.write("bp", f"recipes/{name}.json", {"format_version": "1.26.70", "minecraft:recipe_shapeless": {
+                "description": {"identifier": f"kingdomsatwar:{name}"}, "tags": ["crafting_table"], "ingredients": [f"kingdomsatwar:{base}", f"minecraft:{dye}_dye"],
+                "unlock": [{"item": f"kingdomsatwar:{base}"}], "result": f"kingdomsatwar:{name}"}})
+
+
 def shelve(ctx) -> None:
     """Im Kreativmenü stehen die gefärbten bei den schlichten. (Die Datei selbst schreibt erst der Abschluss des Baus aus `ctx.catalog`: Was man vorher in ihr ändert, ist
     danach wieder fort.)"""
-    bases = (*BARDINGS, "knight_lance")
+    bases = (*BARDINGS, "knight_lance", *GARMENTS)
     for category in ctx.catalog:
         for group in category["groups"]:
             items = [i for i in group["items"] if not (isinstance(i, str) and any(i.startswith(f"kingdomsatwar:{b}_") for b in bases))]
@@ -217,6 +238,7 @@ def run(ctx) -> None:
     cloth(ctx)
     dyed(ctx)
     dyed_lances(ctx)
+    garments(ctx)
     shelve(ctx)
     quintain(ctx)
-    ctx.report(f"{len(LIVERIES) + 1} Lanzen, {len(colors())} Tücher, {len(BARDINGS) * len(DYES)} gefärbte Rossharnische, {len(DYES)} gefärbte Lanzen")
+    ctx.report(f"{len(LIVERIES) + 1} Lanzen, {len(colors())} Tücher, {len(BARDINGS) * len(DYES)} gefärbte Rossharnische, {len(DYES)} gefärbte Lanzen, {len(GARMENTS) * len(DYES)} gefärbte Kleider")

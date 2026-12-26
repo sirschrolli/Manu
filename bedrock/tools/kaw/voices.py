@@ -98,6 +98,8 @@ MOODS = {
     "basilisk": [("@spread", "sleep")], "robber_knight": [("!@mounted", "sleep")], "ash_wraith": [("query.is_invisible", "sleep")],
     **{name: [(f"query.property('{MOD}:rest') == 1", "sleep")] for name in ("villager", "citizen")},                 # (im Bett redet keiner)
 }
+#: Reittiere, die aus der Hand fressen, kauen in Java mit ihrem eigenen Laut (getEatingSound); „eat“ spielt das Spiel, wenn es sie füttern lässt
+EATS = {"mammoth": "entity.mammoth.eat", "primeval_elk": "entity.primeval_elk.eat"}
 #: Nach der Pause (getAmbientSoundInterval) kommt der Ruf in Java mit jedem Tick wahrscheinlicher: im Mittel nach zwei Sekunden, höchstens vier
 AFTER = 4.0
 
@@ -235,6 +237,8 @@ class Voices:
                 # Ein Dorfbewohner, der zum Vampir geworden ist, faucht und klagt wie einer
                 bitten = self.entry(name, {**value, "sounds": {k: v for k, v in self.ctx.entities[f"{MOD}:vampire"]["sounds"].items() if k in value["sounds"]}})
                 entry["variants"] = {"key": f"query.property('{MOD}:vampire') == 1 ? 'vampire' : ({entry['variants']['key']})", "map": {**entry["variants"]["map"], "vampire": bitten}}
+            if name in EATS:
+                entry["events"]["eat"] = {"sound": self.name(EATS[name]), "volume": 1.0, "pitch": [0.9, 1.1]}      # (AbstractHorse.eating: so laut wie jedes Pferd)
             out[VANILLA_IDS.get(name, f"{MOD}:{name}").removeprefix("minecraft:")] = entry
         return out
 

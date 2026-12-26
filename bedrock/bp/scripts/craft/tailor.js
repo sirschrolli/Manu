@@ -1,12 +1,16 @@
 // Schneidertisch: gibt Kapuze, Wappenrock und Umhang ihre Farbe. Ein Banner ist nur die Vorlage und bleibt; ohne Banner kostet es einen Farbstoff.
 // Das Muster eines Banners kann Bedrock auf Kleidung nicht zeigen (Java: das ganze Wappen). Wie die Kleider am Körper aussehen: items/outfit.js.
+import { ItemStack, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { sound } from "../core/fx.js";
 import { iconOf } from "../core/icons.js";
 import { loreLines, relore } from "../core/lore.js";
 import { list } from "../core/menu.js";
 import { actionbar, join, lines, t } from "../core/text.js";
-import { soon } from "../core/time.js";
+import { guard, soon } from "../core/time.js";
+import { dist } from "../core/vec.js";
+import { shade } from "../items/outfit.js";
+import { pack } from "../items/stack.js";
 import { greatRealms, realmsAround, shortName } from "../war/realm/realms.js";
 import { consume, countOf, creative, nameOf, plan } from "./bag.js";
 import { BANNERS, colorName, dyeItem, DYES, rgb } from "./dyes.js";
@@ -81,3 +85,71 @@ function choose(player, block, slot) {
   });
 }
 station("tailor_table", { use: ({ player, block }) => soon(() => open(player, block), "Schneider") });
+
+// ------------------------------------------------------------------------------------------- Werkbank und Kessel
+// Auch in der Werkbank färbt man Kleidung mit einem Farbstoff (Java: hood_dyed, tabard_dyed, cloak_dyed). Ein Rezept kann in Bedrock aber weder eine Farbe vergeben
+// noch behalten, was an dem Stück hing: Heraus kommt ein Zwischenstück („Roter Umhang“, tools/kaw/tourney.py), und sobald es im Gepäck liegt, wird daraus das
+// gefärbte Kleidungsstück – mit allem, was das hineingelegte an sich hatte.
+const HALF = new RegExp(`^(${GARMENTS.join("|")})_(${Object.keys(DYES).join("|")})$`), KEPT = 9;
+/** Spieler-Kennung -> { out: Kleider, die sein Gepäck verließen und nicht zurückkamen (das jüngste zuletzt), made: Arten, die er eben färbte,
+ *  used: was in seinen Zwischenstücken steckt } */
+const benches = new Map();
+const bench = player => benches.get(player.id) ?? benches.set(player.id, { out: [], made: [], used: [] }).get(player.id);
+world.afterEvents.playerLeave.subscribe(({ playerId }) => benches.delete(playerId));
+/** Nimmt das jüngste heraus, das passt. */
+function take(from, fits) {
+  const i = from.findLastIndex(fits);
+  return i < 0 ? undefined : from.splice(i, 1)[0];
+}
+const keep = (to, piece) => void (to.push(piece) > KEPT && to.shift());
+const spot = player => ({ ...player.location, look: player.getRotation().y });
+/** In einem Fach liegt etwas anderes. Was zurückkommt, steckt nicht mehr in der Werkbank; ist es dasselbe Stück, nur verändert, ging auch keines fort. */
+export function moved(player, was, now) {
+  const { out } = bench(player), back = GARMENTS.includes(now?.typeId) && take(out, ({ stack }) => JSON.stringify(pack(stack)) === JSON.stringify(pack(now)));
+  if (GARMENTS.includes(was?.typeId) && (back || was.typeId !== now?.typeId)) keep(out, { stack: was, ...spot(player) });
+}
+/** Rechnet ab, wenn alles gemeldet ist, was zu einem Handgriff gehört (in welcher Reihenfolge das Spiel es meldet, ist offen). */
+export function settle(player) {
+  const { out, made, used } = bench(player), { container } = player.getComponent("minecraft:inventory"), here = spot(player);
+  for (const id of made.splice(0)) {
+    const piece = take(out, ({ stack }) => stack.typeId === id);
+    if (piece) keep(used, piece);
+  }
+  for (let slot = 0; slot < container.size; slot++) {
+    const [, id, color] = HALF.exec(container.getItem(slot)?.typeId ?? "") ?? [];
+    if (!id) continue;
+    // Bliebe das Werken ungemeldet, gälte das letzte Stück, das er am selben Fleck herausnahm: Sobald er sich rührt, ist jedes Fenster zu
+    const piece = take(used, ({ stack }) => stack.typeId === id) ?? take(out, own => own.stack.typeId === id && dist(own, here) < 0.05 && Math.abs(own.look - here.look) < 1);
+    container.setItem(slot, dye(piece?.stack ?? new ItemStack(id), color));
+  }
+}
+const settleSoon = player => soon(() => player.isValid && settle(player), "Kleidung aus der Werkbank");
+/** Er hat gefärbt: Das Stück, das er zuletzt hineinlegte, steckt jetzt im Zwischenstück. */
+export function dyed(player, made) {
+  const [, id] = HALF.exec(made?.typeId ?? "") ?? [];
+  if (id) bench(player).made.push(id), settleSoon(player);
+}
+world.afterEvents.playerCraftRecipe.subscribe(guard("Kleidung aus der Werkbank", ({ player, itemStack }) => player.isValid && dyed(player, itemStack)));
+world.afterEvents.playerInventoryItemChange.subscribe(guard("Kleidung aus der Werkbank", ({ player, itemStack: now, beforeItemStack: was }) => {
+  const half = HALF.test(now?.typeId ?? "");
+  if (!half && !GARMENTS.includes(was?.typeId) && !GARMENTS.includes(now?.typeId) || !player.isValid) return;
+  moved(player, was, now);
+  if (half) settleSoon(player);
+}));
+
+/** Im Kessel färbt (und wäscht) das Spiel selbst. Danach steht die Farbe, die man sieht, auch in der Zeile; das Wappen eines Banners ist mit der alten fort. */
+export function soaked(stack) {
+  const color = Object.keys(DYES)[shade(stack) - 2];
+  if (color === stack.getDynamicProperty("kaw:color")) return undefined;
+  stack.setDynamicProperty("kaw:color", color);
+  stack.setDynamicProperty("kaw:arms", undefined);
+  return relore(stack);
+}
+world.afterEvents.playerInteractWithBlock.subscribe(guard("Kleidung im Kessel", ({ player, block, itemStack, beforeItemStack }) => {
+  if (block.typeId !== "minecraft:cauldron" || !GARMENTS.includes(beforeItemStack?.typeId ?? itemStack?.typeId)) return;
+  soon(() => {
+    const hand = player.isValid && player.getComponent("minecraft:equippable").getEquipmentSlot("Mainhand"), stack = hand && hand.hasItem() && hand.getItem();
+    const changed = stack && GARMENTS.includes(stack.typeId) && soaked(stack);
+    if (changed) hand.setItem(changed);
+  }, "Kleidung im Kessel");
+}));

@@ -11,7 +11,7 @@
 | Neu in 3.6.4: Sternbilder | fertig | Die Sternkarte ist eine bebilderte Liste statt eines gezeichneten Himmels. Das Fernrohr vergrößert wie gewohnt. |
 | Neu in 3.6.1: Die Wahrsagerin | fertig | Die drei Karten liegen als Knöpfe im Fenster, die gezogene dreht sich groß auf dem Bildschirm um. Das Buch der Karten liest man, indem man das Pult antippt. |
 | Neu in 3.5.2: Die Wilde Jagd | fertig |  |
-| Neu in 3.3.11: Das Geisterdorf | fertig |  |
+| Neu in 3.3.11: Das Geisterdorf | fertig | Läutet Redstone die Glocke, verrät Bedrock das nicht. Die Geister hören sie trotzdem, wenn ein Hebel, ein Knopf, eine Druckplatte, ein Stolperdraht oder ein Zielblock im Umkreis von 16 Blöcken sie auslöst – nicht aber, wenn eine Schaltung ganz von selbst läutet. |
 | Neu in 3.3.10: Die verschollene Expedition | fertig | Ein Addon kann keine Karte mit einem Kreuz zeichnen: Das entzifferte Blatt zeigt, solange man es hält, einen Stern auf der Ortungsleiste und Richtung und Entfernung. In den Lagern liegen Decken statt Feldbetten. |
 | Neu in 3.3.8: Sandstürme und wandernde Dünen | fertig | Wen ein Monster jagt, verrät Bedrock nicht: Verirrt ist, wer weiter als acht Blöcke vom nächsten Spieler weg ist. (Im Schneesturm verirrt sich wie in Java niemand; nur der Yeti ist dort schneller.) |
 | Neu in 2.4.3: Dorffeste | fertig | Die Leckerei gibt es auch an jedem Mast. |

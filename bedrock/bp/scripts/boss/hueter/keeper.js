@@ -153,6 +153,7 @@ guardian("stone_keeper", {
           play(boss, [say("dig", 2.5, 1.1), say("roar", 2, 1.25)]);
         }
         if (t === 14) {
+          play(boss, say("smash", 2.4, 1.3));
           play(boss, say("crystal", 3, 0.7), run.at);
           for (let i = 0; i < run.n; i++) {
             if (i === run.gap) continue;
