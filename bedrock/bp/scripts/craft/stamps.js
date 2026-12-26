@@ -67,8 +67,12 @@ export function chestLoot(path, dimension, power = 0) {
   }
   return found.length ? found : spares.slice(0, 1);
 }
+/** Ein Buch aus dem Kreativ-Inventar („book_dragonslayer_3“, tools/kaw/tomes.py). */
+const SHELF = /^kingdomsatwar:book_(\w+)_(\d)$/;
 /** Leer, weil es aus dem Kreativ-Inventar (oder von „/give“) kommt: Es schreibt sich selbst – ein Buch mit irgendeiner Verzauberung, eine Karte mit irgendeinem Rezept. */
 export function filled(stack) {
+  const [, id, level] = SHELF.exec(stack.typeId) ?? [];
+  if (MAGIC[id]) return tome(id, Number(level));
   if (stack.typeId === TOME && !Object.keys(magicOf(stack)).length) {
     const id = pick(Object.keys(MAGIC));
     return tome(id, randInt(1, MAGIC[id].max));

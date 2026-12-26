@@ -209,7 +209,8 @@ def names(bp: Path, texts: dict, known: set):
 
 
 #: Eine Reihe in vielen Farben oder Größen: dieselbe Sache (und Brustplatte und Rossharnisch aus Stahl, die in der Java-Mod beide „Stahlharnisch“ heißen)
-SAME_NAME = re.compile(r"\bfish_|\baetherit_staff|\bstained_window|\bwindow_|\blance_|\bshield_|\bsugar_cap|^steel_barding steel_chestplate$")
+#: Zauberbücher heißen wie bei Minecraft alle gleich; welche Verzauberung darin steckt, steht in der zweiten Zeile (tools/kaw/tomes.py)
+SAME_NAME = re.compile(r"\bfish_|\bbook_\w+_\d\b|\baetherit_staff|\bstained_window|\bwindow_|\blance_|\bshield_|\bsugar_cap|^steel_barding steel_chestplate$")
 
 
 def check(bp: Path, rp: Path) -> list:
