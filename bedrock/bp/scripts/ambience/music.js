@@ -45,6 +45,12 @@ function underwater(player) {
   }
 }
 
+/** Lebt im End der Enderdrache, gehört die Musik ihm (wie in Java). */
+function dragon(player) {
+  if (player.dimension.id !== "minecraft:the_end") return false;
+  return player.dimension.getEntities({ type: "minecraft:ender_dragon", location: player.location, maxDistance: 192, closest: 1 }).length > 0;
+}
+
 function start(player, name, { fade = 1, loop = false, gentle = false } = {}) {
   const options = { fade, loop, volume: 1 };
   // queueMusic wartet, bis das laufende Stück zu Ende ist; playMusic löst es ab
@@ -79,6 +85,10 @@ function worlds(player, s, now) {
   }
   // Welten ohne eigenes Stück (Kampfwelten, Dungeons) und wer „Musik der Welten“ abschaltet, behalten die von Minecraft
   if (!theme || !setting(player, "world")) return silence(player, s, now);
+  if (dragon(player)) {
+    s.next = Math.max(s.next, now + 200);
+    return silence(player, s, now);
+  }
   if (now < s.until || now < s.next) return;
   if (s.piece) {                                                     // eines ist zu Ende
     s.piece = "";

@@ -16,9 +16,13 @@ beast("kingdomsatwar:night_ram", {
       windup: 30, recover: 10, cooldown: [110, 60], first: 40, reach: [5, 16], level: 3, ground: true, sight: true, lock: 6, longest: 90,
       begin(f) {
         pose(f.mob, "lowered", true);
-        own(f.mob, "scrape", 1.3);
+        own(f.mob, "bleat", 2.2, 0.85);
       },
-      warn: (f, t) => t % 5 === 0 && groundDust(f.dimension, f.beside(0, 0.2, 0.05), 6, 0.2, 1.4),
+      // er blökt, dann scharrt er zweimal
+      warn(f, t) {
+        if (t === 9 || t === 21) own(f.mob, "scrape", 1.4);
+        if (t % 5 === 0) groundDust(f.dimension, f.beside(0, 0.2, 0.05), 6, 0.2, 1.4);
+      },
       act(f, t) {
         if (t === 0) own(f.mob, "charge", 1.4), (f.a = f.mob.location);
         if (f.n) return t < f.n;                                    // benommen: steht und taumelt
@@ -43,7 +47,10 @@ beast("kingdomsatwar:night_ram", {
     },
     stomp: {
       clip: "stomp", windup: 13, recover: 4, cooldown: [120, 60], reach: [0, 3.4], ground: true, ready: () => chance(0.25), longest: 20,
-      begin: f => warnRing(f.dimension, f.mob.location, 3.6, 14, 0xa070ff),
+      begin(f) {
+        own(f.mob, "bleat", 1.8, 1.1);
+        warnRing(f.dimension, f.mob.location, 3.6, 14, 0xa070ff);
+      },
       act(f, t) {
         if (t !== 0 && t !== 10) return t < 11;
         own(f.mob, "stomp", 1.4);

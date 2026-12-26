@@ -108,7 +108,7 @@ const mounted = (near, middle, far) => (boss, target, d) => (riding(boss) ? (d <
 const afoot = (near, middle, far) => (boss, target, d) => (riding(boss) ? 0 : d < 4.2 ? near : d < 10 ? middle : far);
 
 guardian("robber_knight", {
-  color: GOLD, element: "steel", music: "beast", xp: 450, arena: 30, leash: 40, wakeAt: 14, wakeTall: 12, dust: DUST, sound: { away: horse("GALLOP", 2, 0.8) }, stride: pace(1.15, 1), stopAt: boss => (riding(boss) ? 4.4 : 2.4), pause: [16, 32],
+  color: GOLD, element: "steel", music: "warrior", xp: 450, arena: 30, leash: 40, wakeAt: 14, wakeTall: 12, dust: DUST, sound: { away: horse("GALLOP", 2, 0.8) }, stride: pace(1.15, 1), stopAt: boss => (riding(boss) ? 4.4 : 2.4), pause: [16, 32],
   fury: { element: "steel", attacks: ["rain", "lines"], voice: "horn" }, sky: SKY.raven,
   onSpawn: boss => dismount(boss, false),
   onReset: boss => dismount(boss, false),

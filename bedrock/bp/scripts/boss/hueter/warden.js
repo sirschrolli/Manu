@@ -177,7 +177,7 @@ function hourglass(boss, at) {
 }
 
 guardian("hour_warden", {
-  color: AMBER, element: "steel", music: "beast", xp: 700, arena: 18, leash: 30, wakeAt: 13, dust: DUST, sound: { away: say("blink", 2.5, 0.9) }, stride: pace(1, 1.2), stopAt: 3.6, pause: [16, 32],
+  color: AMBER, element: "steel", music: "warrior", xp: 700, arena: 18, leash: 30, wakeAt: 13, dust: DUST, sound: { away: say("blink", 2.5, 0.9) }, stride: pace(1, 1.2), stopAt: 3.6, pause: [16, 32],
   fury: { element: "steel", attacks: ["beams", "sectors"], voice: "fury" }, sky: SKY.time,
   tick: boss => boss.state !== "sleep" && boss.age % 16 === 0 && sparks(boss, DUST, boss.center, { n: 3, radius: 1.1, speed: 0.4, lift: 0.5, ticks: 24, size: 0.16 }),
   onReset: boss => Object.assign(boss.data, { rewinds: 0, taken: 0, frozen: undefined, stopped: undefined, hung: undefined, rewound: undefined }),

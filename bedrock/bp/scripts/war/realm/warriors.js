@@ -17,6 +17,7 @@ import { chance } from "../../core/vec.js";
 import { STROLL, seen as watchedBy, standNear } from "../../core/walk.js";
 import { placeById } from "../../world/places.js";
 import { ATTACK } from "../../data/war.js";
+import { accompany, finale } from "../../boss/core/music.js";
 import { arm, hands, sees } from "../blows.js";
 import { bears } from "../army/brain.js";
 import { fight } from "../fight.js";
@@ -375,6 +376,7 @@ function die(f, event) {
   sound(entity.dimension, "kingdomsatwar:entity.soldier.death", at);
   const by = playerBehind(event.damageSource.damagingEntity);
   for (const fn of deaths) fn(f, by);
+  if (role.id === "lord") finale(entity);
   fell(f);
   if (by) announceWar(by, realm, declareWar(realm, by.id));
 }
@@ -386,6 +388,8 @@ fighters(WARRIORS, {
   start(f) {
     dress(f);
     hands(f, 0);
+    // Wer den Herrscher eines Reichs stellt, hört „Schwert und Schild“ (in Java hängt das an seiner Leiste: 28 Blöcke weit, solange er kämpft)
+    if (f.role.id === "lord") accompany(f.entity, { theme: "warrior", range: 28, share: () => share(f), active: () => !!f.target && !f.yields });
   },
   blocked(f) {
     sound(f.entity.dimension, "item.shield.block", f.entity.location, { volume: 1, pitch: 0.8 + Math.random() * 0.4 });

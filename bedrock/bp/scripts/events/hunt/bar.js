@@ -1,5 +1,6 @@
 // Die Leiste des Wilden Jägers: Sie steht mit denen der Bosse oben am Bildschirm (boss/core/gauge.js, tools/kaw/bossbars.json).
 import { openGauge } from "../../boss/core/gauge.js";
+import { accompany } from "../../boss/core/music.js";
 
 /** Wesen -> { gauge, enraged } */
 const shown = new Map();
@@ -19,4 +20,5 @@ export function bar(entity, name, { on = true, enraged = false } = {}) {
     state: () => ({ rage: entry.enraged }),
   });
   shown.set(entity.id, entry);
+  accompany(entity, { theme: "dark", share: () => life.currentValue / life.effectiveMax, active: () => shown.get(entity.id) === entry });
 }

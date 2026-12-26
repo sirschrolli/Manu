@@ -609,13 +609,14 @@ class Checker:
     def check_held(self) -> None:
         """Attachables für Gegenstände, die es nicht gibt, und Klänge, die Gegenstände nennen."""
         ids = set()
-        events = {e for pack in (self.ours, self.theirs) for e in pack.noises.get("individual_event_sounds", {}).get("events", {})}
+        sounds = {*self.ours.sounds, *self.theirs.sounds}
         for file in (self.bp / "items").rglob("*.json"):
             item = load(file)["minecraft:item"]
             ids.add(item["description"]["identifier"])
             for path, text in texts(item.get("components", {})):
-                if "sound" in str(path[-1]) or "minecraft:swing_sounds" in path:          # hier stehen Ereignisse aus sounds.json, nicht Klänge
-                    if text not in events:
+                # Seit Format 1.26.50 stehen hier Klänge aus sound_definitions.json. Ein Ereignis aus sounds.json (item.iron_spear.use) bliebe stumm
+                if "sound" in str(path[-1]) or "minecraft:swing_sounds" in path:
+                    if text not in sounds:
                         self.fail("Klang fehlt", f"Gegenstand {item['description']['identifier']}: {text}")
         for name in self.ours.worn:
             if name.startswith("kingdomsatwar:") and name.removesuffix(".player") not in ids:

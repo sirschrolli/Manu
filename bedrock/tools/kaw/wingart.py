@@ -69,7 +69,7 @@ class Canvas:
         for back in (0, 1):
             color, solid, light = draw(w - x if back else x, y, w, h, back)
             place = np.s_[int(v * K):int(v * K) + y.shape[0], int((u + w * back) * K):int((u + w * back) * K) + y.shape[1]]
-            self.color[place], self.solid[place], self.light[place] = color * (.9 if back else 1), solid, np.broadcast_to(light, y.shape)
+            self.color[place], self.solid[place], self.light[place] = color * (1 if back else .9), solid, np.broadcast_to(light, y.shape)          # innen etwas dunkler
 
     def arms(self, low, high, light=0.0) -> None:
         """Die Arme: weich gemustert, unter den Bahnen kaum zu sehen."""
@@ -179,10 +179,21 @@ def feathers(name: str, java: np.ndarray, kinds: list) -> tuple:
     return canvas.images()
 
 
+def twin(image: np.ndarray, kinds: list) -> np.ndarray:
+    """Jede Bahn innen wie außen. Schimmert etwas Verzaubertes, zeichnet das Spiel beide Seiten, und die liegen genau aufeinander: Verschiedene Bilder flimmerten."""
+    out = image.copy()
+    for w, h, u, v in kinds:
+        rows = np.s_[int(v * K):int((v + h) * K)]
+        out[rows, int(u * K):int((u + w) * K)] = out[rows, int((u + w) * K):int((u + 2 * w) * K)][:, ::-1]
+    return out
+
+
 def paint(name: str, java: np.ndarray, kinds: list) -> tuple:
     """(Bild mit Leuchten, Bild ohne); `java`: der Bogen des Schöpfers."""
     if name in ("star_wings", "glitch_wings"):
-        return feathers(name, java, kinds)
-    canvas = Canvas()
-    (skin if name == "wyvernit_glider" else petals)(canvas)
-    return canvas.images()
+        lit, plain = feathers(name, java, kinds)
+    else:
+        canvas = Canvas()
+        (skin if name == "wyvernit_glider" else petals)(canvas)
+        lit, plain = canvas.images()
+    return lit, twin(plain, kinds)

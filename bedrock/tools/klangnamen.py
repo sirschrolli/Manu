@@ -322,11 +322,15 @@ def in_json(bp, rp, names):
 
     def report(file, pack, message):
         out.append(f"{file.relative_to(pack).as_posix()}: {message}")
-    # Verhalten: An diesen Stellen erwartet das Spiel ein Klang-Ereignis (wie sounds.json sie nennt), keinen Klang – „random.glass“ bliebe dort stumm
+    # Verhalten: An diesen Stellen erwartet das Spiel ein Klang-Ereignis (wie sounds.json sie nennt), keinen Klang – „random.glass“ bliebe dort stumm.
+    # Gegenstände nennen seit Format 1.26.50 umgekehrt den Klang selbst, auch eigene (Mojangs Schema: SoundEventName statt LevelSoundEvent)
     for area in ("entities", "items", "blocks"):
         for f, data in all_json(bp / area):
             for key, name in dict.fromkeys(pairs(data)):
-                if (re.search(r"(^|_)sounds?($|_)", key) or key in ("attack_hit", "attack_miss")) and not names.blind and name not in names.events:
+                if area == "items" and key in ("attack_hit", "attack_miss", "attack_critical_hit", "start_sound", "sound_event"):
+                    if not names.blind and name not in names.known:
+                        report(f, bp, f"{key}: Klang {name} gibt es nicht" + (" (das ist ein Ereignis; hier gehört ein Klang aus sound_definitions.json hin)" if name in names.events else ""))
+                elif re.search(r"(^|_)sounds?($|_)", key) and not names.blind and name not in names.events:
                     report(f, bp, f"{key}: Ereignis {name} gibt es nicht" + (" (das ist ein Klang; hier gehört ein Ereignis aus sounds.json hin)" if name in names.known else ""))
                 elif re.search(r"(^|_)particle(_|$)", key) and ":" in name and not names.mote(name):
                     report(f, bp, f"{key}: Teilchen {name} gibt es nicht")

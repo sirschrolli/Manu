@@ -4,7 +4,7 @@ import { ask, emit } from "../core/bus.js";
 import { apply } from "../core/effects.js";
 import { actionbar, t } from "../core/text.js";
 import { flatOf, ringOf } from "../magic/fx.js";
-import { consume, foe, fx, gear, hostile, near, snd } from "./lib.js";
+import { consume, creative, foe, fx, gear, hostile, near, snd } from "./lib.js";
 import { markEntity } from "./reveal.js";
 import { gearItem } from "./use.js";
 
@@ -72,6 +72,12 @@ gearItem("master_die", {
 // ------------------------------------------------------------------------------------------- Gezeitenhorn
 const WINDS = ["south", "southwest", "west", "northwest", "north", "northeast", "east", "southeast"];
 const HEART = "minecraft:heart_of_the_sea";
+/** Sein Herz des Meeres. In Java liegt es in der anderen Hand; Bedrock lässt es dort nicht hinein, darum zählt das ganze Gepäck. */
+function heartOf(player) {
+  const bag = player.getComponent("minecraft:inventory").container;
+  for (let i = 0; i < bag.size; i++) if (bag.getItem(i)?.typeId === HEART) return bag.getSlot(i);
+  return undefined;
+}
 gearItem("tide_horn", {
   use({ player, dimension }) {
     snd(dimension, "minecraft:item.goat_horn.sound.3", player.location, 3, 0.55);
@@ -81,12 +87,12 @@ gearItem("tide_horn", {
     const maw = find("kraken_maw"), goal = maw ?? find("sunken_atoll"), boss = maw ? "kraken" : "reef_colossus";
     if (!goal) return void actionbar(player, t("item.kingdomsatwar.tide_horn.none")) ?? 60;
     const dx = goal.x + 0.5 - from.x, dz = goal.z + 0.5 - from.z, far = Math.hypot(dx, dz);
-    // Am Ort selbst ruft es den Besiegten zurück – für ein Herz des Meeres in der anderen Hand
+    // Am Ort selbst ruft es den Besiegten zurück – für ein Herz des Meeres
     if (far < (maw ? 40 : 20) && ask("defeated_here", { id: boss, at: goal, dimension }, false)) {
-      const place = gear(player), heart = place.getEquipment("Offhand");
-      if (heart?.typeId !== HEART) actionbar(player, t("item.kingdomsatwar.tide_horn.offering"));
+      const heart = heartOf(player);
+      if (!heart) actionbar(player, t("item.kingdomsatwar.tide_horn.offering"));
       else if (ask("recall_boss", { player, id: boss, at: goal, dimension }, false)) {
-        consume(player, "Offhand");
+        if (!creative(player)) heart.amount > 1 ? (heart.amount -= 1) : heart.setItem(undefined);
         actionbar(player, "§b", t(`item.kingdomsatwar.tide_horn.${maw ? "kraken_recalled" : "recalled"}`));
       }
       return 60;

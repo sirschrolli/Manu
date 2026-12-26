@@ -638,8 +638,9 @@ class Armor:
         return names, always
 
     def creator(self) -> None:
-        lit, plain, _ = self.sheet("equipment_parts", "creator_gear")
-        pictures, size = {"default": lit, "plain": plain}, (128, 64)
+        lit, _, _ = self.sheet("equipment_parts", "creator_gear")
+        even = wingart.twin(np.asarray(self.pictures.load(f"{MOD}:textures/entity/equipment_parts/creator_gear.png").convert("RGBA")), java_numbers("KINDS"))
+        pictures, size = {"default": lit, "plain": self.pictures.put("creator_gear_plain", Image.fromarray(even, "RGBA"))}, (128, 64)
         hair = "variable.helmet_layer_visible = 1.0;"
         only = lambda *names: {"ground": [], **{k: [k] for k in names}}  # noqa: E731
         for name, (part, moves), where, scale, material, setup, states in (

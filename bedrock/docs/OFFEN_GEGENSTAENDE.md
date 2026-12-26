@@ -68,6 +68,7 @@ Wer danach drankommt, fragt nicht mehr, ob jemand gerettet wurde. Nachricht: `sa
 - Glück verbessert Truhen und Beute nur dort, wo ein Script die Tabelle zieht (`luck(player)` aus `core/effects.js`).
 - Kleidung färbt man im Kessel, nicht an der Werkbank.
 - Das Netz hält über starke Langsamkeit fest; ein eigener Block kann in Bedrock niemanden festhalten.
+- Das Gezeitenhorn nimmt das Herz des Meeres aus dem Gepäck statt aus der anderen Hand (dorthin lässt Bedrock nur, was `minecraft:allow_off_hand` trägt).
 - Kometenarmband, Messlatte und Ziffernblatt haben ein eigenes Muster an der Werkbank, weil sie in Java mit anderen Rezepten zusammenfallen.
 
 ## Nachprüfen

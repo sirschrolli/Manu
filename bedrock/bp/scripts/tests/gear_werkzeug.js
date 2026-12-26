@@ -1,7 +1,7 @@
 import { BlockPermutation, BlockVolume, ItemStack, world } from "@minecraft/server";
 import { answers, probe } from "./lib/probe.js";
 import { life, round, stage } from "./lib/fight.js";
-import { ask, on } from "../core/bus.js";
+import { answer, ask, on } from "../core/bus.js";
 import { give } from "../core/effects.js";
 import { boost, flightOf, wingsOf } from "../gear/wings.js";
 import { markCount } from "../gear/reveal.js";
@@ -164,6 +164,22 @@ probe("gear_werkzeug", async ({ ok, player, dimension, at, wait }) => {
   await act("use", 0);
   await act("stopUse");
   ok(s.cooldown("tide_horn") > 40, `Horn: Rest ${s.cooldown("tide_horn")}`);
+  // Am Ort eines Besiegten nimmt es ein Herz des Meeres aus dem Gepäck (in die andere Hand lässt Bedrock es nicht). Den Krakenschlund gibt es in der
+  // Oberwelt nicht, darum darf ihn die Probe hierher legen
+  let maw = { ...at }, calls = 0;
+  answer("locate", ({ id }) => (id === "kraken_maw" ? maw : undefined));
+  answer("defeated_here", () => maw && true);
+  answer("recall_boss", () => maw && !!++calls);
+  const bag = me.getComponent("minecraft:inventory").container, hearts = () => (bag.getItem(20)?.typeId === "minecraft:heart_of_the_sea" ? bag.getItem(20).amount : 0);
+  const blow = async () => (await wait(70), await s.hold("tide_horn"), await act("use", 0), await act("stopUse"));
+  await blow();
+  ok(calls === 0, "ohne Gabe kommt niemand");
+  bag.setItem(20, new ItemStack("minecraft:heart_of_the_sea", 2));
+  await blow();
+  ok(calls === 1 && hearts() === 1, `mit einem Herz: ${calls} Rufe, noch ${hearts()} Herzen`);
+  await blow();
+  ok(calls === 2 && hearts() === 0, `das letzte Herz: ${calls} Rufe, noch ${hearts()} Herzen`);
+  maw = undefined;
   // Vermessungsstab: zwei Ecken, dann der Plan
   const tap = async (x, z) => {
     await act("lookAt", { x: at.x + x + 0.5, y: at.y, z: at.z + z + 0.5 });
@@ -235,5 +251,5 @@ probe("gear_werkzeug", async ({ ok, player, dimension, at, wait }) => {
   foot("minecraft:air", 0);
   await s.reset();
   ok(life(me) > 0);
-}, { seconds: 130 });
+}, { seconds: 150 });
 world.afterEvents.playerLeave.subscribe(() => {});

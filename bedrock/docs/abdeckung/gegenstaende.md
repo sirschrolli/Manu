@@ -11,4 +11,16 @@
 | Totems und Äpfel der Macht (seit 0.80) | fertig | Beim Tod ein Titel mit Teilchen und Klang statt des großen Bilds. „Angriffstempo“ wird zu Schaden. Den Träger des Schattentotems bemerken die Monster der Mod erst aus halber Entfernung; die von Minecraft lassen sich darin nicht ändern. |
 | Rüstungen in 3D (seit 0.95) | fertig | Die Kupferrüstung hat ein eigenes Bild: Wo Bedrock das seine hat, steht nirgends. |
 
+Anders als in Java, weil es so schöner ist:
+
+- **Schwingen** falten sich im Stehen und Gehen, öffnen sich beim Springen, schlagen in der Luft und legen sich im Sturz an (`tools/kaw/wings.py`). Sternen-, Fehler-, Feen- und
+  Wyvernschwingen sind in Java gefärbte Elytren; hier hat jedes Paar seine eigene Gestalt (`tools/kaw/wingart.py`), im Flug dieselbe wie am Rücken.
+- **Umhang, Wappenrock, Schweife, Federbüsche** fallen und wehen in mehreren Gliedern, in Java sind sie starr. Die Räder des Schöpfers schweben um die Beine statt durch die Schwingen.
+- **Eigene Sicht:** Nichts verdeckt mehr als 9 % des Bildes, nichts kommt dem Fadenkreuz nahe (`tools/kaw/sight.py`); in Java füllte ein Turmschild fast ein Viertel. Hämmer holen
+  weit aus, Sensen mähen, Speere stechen.
+- **Von außen** heben sich die Arme beim Spannen, Laden, Ausholen, Zaubern und Decken (`gear/arms.js`).
+- **Klang der Schläge:** Hämmer, Sensen und Dolche klingen nach ihrer Art (`tools/kaw/blows.py`), in Java klingt jede Waffe gleich.
+
+Das Gezeitenhorn nimmt das Herz des Meeres aus dem Gepäck: In die andere Hand lässt Bedrock es nicht.
+
 Von mir außerdem: getränkte Pfeile der eigenen Tränke, die Leuchtqualle im Eimer, Schatz-, See- und Sagenkarten, das gemeinsame Handelsfenster.
