@@ -13,7 +13,7 @@ ausgelöst und traf, beide Hälften des Kampfes, Sieg, Beute und Rückruf sind g
 | Die Hallen der Tiefe und ihre Mini-Bosse (seit 1.15) | fertig | Wer von einer schwebenden Insel stürzt, steht wieder an seinem Platz, statt im Leeren zu verschwinden |
 | Sordin, der Kantor der Stille (seit 1.7) | fertig | Er hört Schritte, Sprünge, Blöcke, die brechen oder gesetzt werden, Truhen, Türen und Notenblöcke; was sonst noch ein Sculk-Sensor hört (Würfe, Essen), meldet Bedrock nicht mit Ort |
 | Kuno von Rabenfels, der Raubritter (seit 1.8) | fertig | |
-| Ventor, der Gladiator der Winde (seit 1.9) | fertig | Was aus den Käfigen der Arena kommt, bestimmt das Siegel mit den Gruppen und Zahlen aus Java, weil sich Bedrocks Prüfungskäfige beim Bauen nicht füllen lassen |
+| Ventor, der Gladiator der Winde (seit 1.9) | fertig | |
 | Quetzara, die Gefiederte Schlange (seit 1.10) | fertig | Getarnt ist sie ganz unsichtbar (in Java ein Schimmer); zum Schlafen rollt sie sich in einer Wolke aus Blättern um den Altar |
 | Ignara, die Flammenpriesterin, und das Flammenheiligtum (seit 1.2) | fertig | |
 | Phasmor, der Leerwandlerkönig, und das Phasenheiligtum (seit 1.5) | fertig | Wasser heißt: ein Wurftrank trifft ihn, oder er steht darin |

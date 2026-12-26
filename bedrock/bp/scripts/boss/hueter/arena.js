@@ -1,118 +1,52 @@
-// Das Siegel der Arena der Prüfungen: Ringsum stehen sechs Käfige. Wer einem nahe kommt, weckt, was darin sitzt; ist es bezwungen, fließt ein Licht zum
-// Siegel. Sind alle bezwungen, steigt Ventor aus dem Sand, sobald jemand hineintritt. Nach seinem Fall ruhen die Käfige eine halbe Stunde, dann kann man ihn
-// noch einmal fordern. (Bedrocks Prüfungskäfige lassen sich beim Bauen nicht füllen – was herauskommt, bestimmt darum das Siegel, mit den Gruppen und Zahlen
-// der Prüfungskammern: ArenaSealBlockEntity und TrialArena in Java.)
+// Das Siegel der Arena der Prüfungen: Ringsum stehen sechs Käfige, in jedem ein Prüfungsspawner. Das Siegel sieht ihnen nur zu: Rückt einer seine
+// Belohnung heraus, ist er bezwungen, und ein Licht fließt zum Siegel. Sind es alle, steigt Ventor aus dem Sand, sobald jemand hineintritt. Nach seinem Fall
+// zählt ein Käfig erst wieder, wenn seine Prüfung neu begonnen hat (er ruht eine halbe Stunde) und noch einmal bezwungen ist. (ArenaSealBlockEntity in Java;
+// wer in den Käfigen sitzt, steht wie dort in den Blockdaten der Vorlage. Von hier aus rührt ihre Zustände niemand an: Ein Spawner, den man von Hand auf
+// „kämpft“ stellt, hält sich für fertig und zahlt ohne Kampf aus.)
 import { BlockVolume, Difficulty, GameMode, world } from "@minecraft/server";
-import { gameTime } from "../../core/clock.js";
 import { block } from "../../core/components.js";
 import { everyone } from "../../core/everyone.js";
 import { on } from "../../core/bus.js";
 import { book } from "../../core/store.js";
 import { actionbar, t } from "../../core/text.js";
 import { dist, flat } from "../../core/vec.js";
-import { allBosses, clear, fighter, fx, groundY, summonBoss } from "../core/index.js";
+import { allBosses, fighter, fx, groundY, summonBoss } from "../core/index.js";
 import { hang } from "../welten/common.js";
-import { rand } from "./tools.js";
 
 const CAGE = "minecraft:trial_spawner", WIND = 0x62dbe8, BRONZE = 0xd7b25e, STATE = "kaw:phase";
-const NEAR = 14, REST = 36000, FAR = 18, MOST = 8, SAND = 13.5;
-/** Was in den Käfigen sitzt (je Käfig eine Gruppe, reihum wie in Java): wie viele insgesamt, wie viele zugleich – je Mitstreiter mehr. */
-const GROUPS = [
-  { kinds: ["minecraft:zombie", "minecraft:husk", "minecraft:spider"], total: 6, plus: 2, crowd: 3 },
-  { kinds: ["minecraft:zombie", "minecraft:cave_spider", "minecraft:silverfish", "minecraft:slime"], total: 6, plus: 2, crowd: 3, small: true },
-  { kinds: ["minecraft:skeleton", "minecraft:stray", "minecraft:bogged"], total: 6, plus: 2, crowd: 3 },
-];
-const ORDER = [0, 1, 2, 0, 2, 1], BREEZE = { kinds: ["minecraft:breeze"], total: 2, plus: 1, crowd: 1 };
+const FAR = 18, MOST = 8, SAND = 13.5;
+/** `trial_spawner_state`: Er hält die Belohnung bereit, wirft sie aus, ruht. */
+const HOLDS = 3, PAYS = 4, RESTS = 5;
 
-/** Je Siegel: { cages: [[x, y, z] …], won: [Zeit, ab der er wieder erwacht, oder 0], heart: [x, y, z] } – `won` negativ: bezwungen für diese Runde. */
+/**
+ * Je Siegel: { cages: [[x, y, z] …], won: […], fought } – `won` je Käfig: 0 offen, −1 bezwungen, mehr als 0: sein Sieg hat schon für einen Kampf gezählt;
+ * `fought`: Ventor ist hier schon einmal gefallen.
+ */
 const arenas = book("kaw:arenen", () => ({}));
-/** Laufende Kämpfe an den Käfigen (nur im Gedächtnis): Käfig -> { left, crowd, next, mobs: Set } */
-const running = new Map(), missing = new Map();
+const missing = new Map();
 const keyOf = core => `${core.dimension.id}|${core.location.x},${core.location.y},${core.location.z}`;
 const phaseOf = core => core.permutation.getState(STATE);
 const setPhase = (core, phase) => void (phaseOf(core) !== phase && core.setPermutation(core.permutation.withState(STATE, phase)));
 const middle = ([x, y, z]) => ({ x: x + 0.5, y: y + 0.5, z: z + 0.5 });
 const bossAt = id => allBosses().find(b => b.lair === id);
 
-/** Die Käfige ringsum, nach dem Winkel geordnet; der auf dem Siegel selbst zählt nicht mit. */
-function scan(core) {
-  const { x, y, z } = core.location, found = [];
-  let heart;
-  for (const at of core.dimension.getBlocks(new BlockVolume({ x: x - FAR, y: y - 3, z: z - FAR }, { x: x + FAR, y: y + 1, z: z + FAR }), { includeTypes: [CAGE] }, true).getBlockLocationIterator()) {
-    if (at.x === x && at.y === y + 1 && at.z === z) heart = [at.x, at.y, at.z];
-    else found.push([at.x, at.y, at.z]);
-  }
-  found.sort((a, b) => Math.atan2(a[2] - z, a[0] - x) - Math.atan2(b[2] - z, b[0] - x));
-  const cages = found.slice(0, MOST);
-  return { cages, won: cages.map(() => 0), heart, rest: 0 };
-}
-function show(dimension, [x, y, z], state) {
-  const at = dimension.getBlock({ x, y, z });
-  if (at?.typeId === CAGE && at.permutation.getState("trial_spawner_state") !== state) at.setPermutation(at.permutation.withState("trial_spawner_state", state));
+/** Die Käfige ringsum, nach dem Winkel geordnet; der Spawner der Böen auf dem Siegel selbst zählt nicht mit. */
+function scan({ dimension, location: { x, y, z } }) {
+  const around = new BlockVolume({ x: x - FAR, y: y - 3, z: z - FAR }, { x: x + FAR, y: y + 1, z: z + FAR });
+  const cages = [...dimension.getBlocks(around, { includeTypes: [CAGE] }, true).getBlockLocationIterator()].filter(p => p.x !== x || p.y !== y + 1 || p.z !== z)
+    .map(p => [p.x, p.y, p.z]).sort((a, b) => Math.atan2(a[2] - z, a[0] - x) - Math.atan2(b[2] - z, b[0] - x)).slice(0, MOST);
+  return { cages, won: cages.map(() => 0), fought: false };
 }
 
-/** Eine Stelle neben dem Käfig, an der jemand stehen kann. */
-function spot(dimension, cage) {
-  const c = middle(cage);
-  for (let i = 0; i < 12; i++) {
-    const a = rand(0, Math.PI * 2), r = rand(1.4, 4), p = { x: c.x + Math.cos(a) * r, y: c.y, z: c.z + Math.sin(a) * r }, y = groundY(dimension, p, 1.5, 4);
-    if (y !== undefined && clear(dimension, { ...p, y: y + 0.2 }, { ...p, y: y + 1.9 }) && clear(dimension, { ...p, y: y + 1 }, { x: c.x + Math.cos(a) * 0.8, y: c.y + 0.4, z: c.z + Math.sin(a) * 0.8 })) return { ...p, y };
-  }
-  return undefined;
-}
-/** Jeder Mitstreiter bekommt etwas aus dem Käfig geworfen: einen Schlüssel oder eine Stärkung. */
-function reward(dimension, cage, guests) {
-  const { x, y, z } = middle(cage);
-  for (let i = 0; i < Math.max(1, guests); i++) {
-    try {
-      dimension.runCommand(`loot spawn ${x} ${y + 0.8} ${z} loot "spawners/trial_chamber/${Math.random() < 0.5 ? "key" : "consumables"}"`);
-    } catch {
-      // Die Tabelle gibt es in dieser Fassung nicht: Dann bleibt es beim Licht
-    }
-  }
-}
-
-/** Ein Käfig: erwacht, wenn jemand nah ist, schickt nach und nach alle heraus; `true`, sobald er bezwungen ist. */
-function cage(core, at, group, guests) {
-  const { dimension } = core, id = `${keyOf(core)}|${at}`, c = middle(at), now = gameTime();
-  const near = guests.filter(p => dist(p.location, c) < NEAR);
-  let fight = running.get(id);
-  if (!fight) {
-    if (!near.length) return void show(dimension, at, 1);
-    fight = { left: group.total + group.plus * (near.length - 1), crowd: group.crowd + near.length - 1, next: now + 30, mobs: new Set(), guests: new Set(), kind: group.kinds[Math.abs(at[0] * 7 + at[2] * 13) % group.kinds.length] };
-    running.set(id, fight);
-    show(dimension, at, 2);
-    fx.sound(dimension, "block.trial_spawner.detect_player", c, 1.4, 1);
-    fx.burst(dimension, "flame", c, { n: 30, radius: 0.7, speed: 2 });
-  }
-  for (const p of near) fight.guests.add(p.id);
-  for (const mob of fight.mobs) if (!mob.isValid) fight.mobs.delete(mob);
-  if (!guests.some(p => dist(p.location, c) < 40)) {                     // niemand mehr da: Es war nichts
-    for (const mob of fight.mobs) mob.remove();
-    running.delete(id);
-    return undefined;
-  }
-  if (fight.left > 0 && fight.mobs.size < fight.crowd && now >= fight.next) {
-    const p = spot(dimension, at);
-    if (p) {
-      try {
-        const mob = dimension.spawnEntity(fight.kind, p);
-        if (group.small && fight.kind === "minecraft:zombie") mob.triggerEvent("minecraft:as_baby");
-        fight.mobs.add(mob);
-        fight.left--;
-        fx.burst(dimension, "flame", { ...p, y: p.y + 0.8 }, { n: 20, radius: 0.5, speed: 2 });
-        fx.sound(dimension, "block.trial_spawner.spawn_mob", p, 1.2, 1);
-      } catch {
-        // gerade nicht geladen
-      }
-    }
-    fight.next = now + 30;
-  }
-  if (fight.left > 0 || fight.mobs.size) return undefined;
-  running.delete(id);
-  show(dimension, at, 5);
-  reward(dimension, at, fight.guests.size);
-  return true;
+/** Ist Käfig `i` eben bezwungen worden? Vor dem ersten Kampf zählt auch einer, der schon ruht; hat sein Sieg schon gezählt, muss er erst wieder erwachen. */
+function beaten(dimension, arena, i) {
+  const [x, y, z] = arena.cages[i], state = dimension.getBlock({ x, y, z })?.permutation.getState("trial_spawner_state");
+  if (state === undefined || arena.won[i] < 0) return false;
+  const pays = state === HOLDS || state === PAYS;
+  if (!arena.won[i]) return pays || state === RESTS && !arena.fought;
+  arena.fought = true;                                                     // (ältere Stände kennen nur die Zeit, bis zu der er ruhen sollte)
+  if (!pays && state !== RESTS) arena.won[i] = 0, arenas.touch();
+  return false;
 }
 
 const announce = (core, color, text) => everyone().filter(p => p.dimension.id === core.dimension.id && dist(p.location, core.location) < 40).forEach(p => actionbar(p, color, text));
@@ -135,7 +69,7 @@ function hover({ dimension, location: { x, y, z } }, arena, ready) {
 /** Zweimal in der Sekunde. */
 export function watchArena(core) {
   const id = keyOf(core), { dimension, location: l } = core, seal = { x: l.x + 0.5, y: l.y + 1, z: l.z + 0.5 };
-  const here = everyone().filter(p => p.isValid && p.dimension.id === dimension.id && dist(p.location, seal) < 48), guests = here.filter(fighter);
+  const here = everyone().filter(p => p.isValid && p.dimension.id === dimension.id && dist(p.location, seal) < 48);
   if (!here.some(p => p.getGameMode() !== GameMode.Spectator)) return;
   let arena = arenas.data[id];
   if (!arena?.cages.length) {
@@ -146,9 +80,7 @@ export function watchArena(core) {
     arenas.touch();
     if (!arena.cages.length) return;
   }
-  const phase = phaseOf(core), now = gameTime();
-  if (phase !== "awake") hover(core, arena, phase === "ready");
-  if (world.getDifficulty() === Difficulty.Peaceful) return;
+  const phase = phaseOf(core);
   if (phase === "awake") {
     if (bossAt(id)) return void missing.delete(id);
     const times = (missing.get(id) ?? 0) + 1;
@@ -156,14 +88,13 @@ export function watchArena(core) {
     if (times >= 6) missing.delete(id), setPhase(core, "ready");
     return;
   }
+  hover(core, arena, phase === "ready");
   if (phase === "ready") {
-    if (guests.some(p => flat(p.location, seal) < SAND && p.location.y > seal.y - 5 && p.location.y < seal.y + 7)) rise(core);
+    if (world.getDifficulty() !== Difficulty.Peaceful && here.some(p => fighter(p) && flat(p.location, seal) < SAND && p.location.y > seal.y - 5 && p.location.y < seal.y + 6)) rise(core);
     return;
   }
   arena.cages.forEach((at, i) => {
-    if (arena.won[i] < 0) return;
-    if (arena.won[i] > now) return void show(dimension, at, 5);
-    if (!cage(core, at, GROUPS[ORDER[i % ORDER.length]], guests)) return;
+    if (!beaten(dimension, arena, i)) return;
     arena.won[i] = -1;
     arenas.touch();
     const from = middle(at), to = { ...seal, y: seal.y + 0.8 };
@@ -172,11 +103,6 @@ export function watchArena(core) {
     fx.sound(dimension, "kingdomsatwar:block.arena_seal.cage", seal, 2.5, 0.9 + arena.won.filter(w => w < 0).length * 0.05);
     announce(core, fx.chatColor(BRONZE), progress(arena));
   });
-  // der Käfig in der Mitte gehört nicht zur Prüfung, aber leer ist er nicht
-  if (arena.heart && !(arena.rest > now) && cage(core, arena.heart, BREEZE, guests)) {
-    arena.rest = now + REST;
-    arenas.touch();
-  }
   if (!arena.won.every(w => w < 0)) return;
   setPhase(core, "ready");
   fx.sound(dimension, "kingdomsatwar:block.arena_seal.ready", seal, 4, 1);
@@ -199,7 +125,8 @@ block("kingdomsatwar:arena", {
 on("boss_defeated", ({ lair, id }) => {
   if (id !== "kingdomsatwar:ventor" || typeof lair !== "string" || !arenas.data[lair]) return;
   const arena = arenas.data[lair], [dimension, spotText] = lair.split("|"), [x, y, z] = spotText.split(",").map(Number);
-  arena.won = arena.cages.map(() => gameTime() + REST);
+  arena.won = arena.cages.map(() => 1);
+  arena.fought = true;
   arenas.touch();
   try {
     const core = world.getDimension(dimension).getBlock({ x, y, z });

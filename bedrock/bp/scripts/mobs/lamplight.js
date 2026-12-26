@@ -6,7 +6,7 @@
 //   Sie wachsen mit der Zeit und mit jedem Schritt in neues Land; wer erscheint, zehrt davon. Ist eines leer oder gehen dort schon genug um, geht er wieder, ehe ihn
 //   jemand sieht.
 //   (Gemessen: docs/abdeckung/be_kampf.md, „Wie viele Ungeheuer in einer Nacht“)
-import { system, world } from "@minecraft/server";
+import { BlockVolume, system, world } from "@minecraft/server";
 import { isDay, openSky } from "../core/sky.js";
 import { guard } from "../core/time.js";
 import { placeAt } from "../world/places.js";
@@ -104,13 +104,24 @@ export function turnedAway({ id, typeId, dimension, location }) {
   return false;
 }
 
+/**
+ * Hat ihn ein Prüfungsspawner gerufen? Der kämpft weiter, auch wenn der Spieler ans andere Ende der Halle ausweicht, und wer verschwindet, gilt dort als bezwungen.
+ * Wen er ruft, der steht höchstens vier Blöcke neben ihm. (Ein gewöhnlicher Spawner ruft nur, solange jemand nah ist.)
+ */
+const TRIAL = "minecraft:trial_spawner", FIGHTS = 2;
+function onTrial({ dimension, location }) {
+  const [x, y, z] = [location.x, location.y, location.z].map(Math.floor), { min, max } = dimension.heightRange;
+  const around = new BlockVolume({ x: x - 5, y: Math.max(min, y - 2), z: z - 5 }, { x: x + 5, y: Math.min(max - 1, y + 2), z: z + 5 });
+  return [...dimension.getBlocks(around, { includeTypes: [TRIAL] }, true).getBlockLocationIterator()].some(at => dimension.getBlock(at)?.permutation.getState("trial_spawner_state") === FIGHTS);
+}
+
 /** Erscheint gerade überhaupt jemand von selbst? Und wie viele mussten schon wieder gehen? (Proben sehen auch nach, wo es abgeschaltet ist, und zählen mit.) */
 export const nature = { on: () => world.gameRules.doMobSpawning, gone: 0 };
 /** (Unsere eigenen Arten melden sich bei der Ankunft, arrival.js. Was ein Script setzt, erscheint nah bei einem Spieler oder trägt einen Vermerk.) */
 world.afterEvents.entitySpawn.subscribe(guard("Menge der Ungeheuer", ({ entity, cause }) => {
   if (cause !== "Spawned" || !CROWD.has(entity.typeId) || !entity.isValid || !entity.typeId.startsWith("minecraft:") || !nature.on()) return;
   if (entity.nameTag || entity.getTags().length || entity.getDynamicPropertyIds().some(id => id !== STYLE)) return;
-  if (entity.dimension.getPlayers({ location: entity.location, maxDistance: CLOSE }).length) return;
+  if (entity.dimension.getPlayers({ location: entity.location, maxDistance: CLOSE }).length || onTrial(entity)) return;
   if (!turnedAway(entity)) return;
   entity.remove();
   nature.gone++;

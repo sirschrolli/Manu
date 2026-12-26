@@ -1,6 +1,7 @@
 // Priesterin, König, Schlange, Kantor und Gladiator: Ignara, Phasmor, Quetzara, Sordin und Ventor auf dem Prüfstand – und die Arena, deren Käfige man erst bezwingen muss.
-import { BlockVolume } from "@minecraft/server";
+import { BlockPermutation, BlockVolume } from "@minecraft/server";
 import { allBosses } from "../boss/core/index.js";
+import { shelves } from "../core/store.js";
 import { probe } from "./lib/probe.js";
 import { stage, steel } from "./lib/boss.js";
 import { trials } from "./lib/bosse3.js";
@@ -22,28 +23,25 @@ probe("bosse3_tempel_b", t => trials(t, {
   sordin: { size, spots: { swing: 3.4, sonic: 10, chord: 6, notes: 9, silence: 8, echo: 9 }, linger: { chord: 40, notes: 70, echo: 30 }, maybe: ["stagger"] },
 }), { seconds: 150 });
 
+// Zählt das Siegel richtig mit? Die Käfige hier sind leer, die Probe stellt ihre Zustände von Hand (gefüllte: tests/pruefungen.js und bosse3_ort_arena).
 probe("bosse3_arena", async ({ ok, equal, player, dimension, wait }) => {
-  const place = await stage(dimension, { x: 0, y: 230, z: 1200, size: 26 }), { at } = place, seal = { x: 0, y: 229, z: 1200 }, cages = [[10, 0], [0, 10], [-10, 0]];
+  const place = await stage(dimension, { x: 0, y: 230, z: 1200, size: 26 }), { at } = place, seal = { x: 0, y: 229, z: 1200 };
+  const cages = [[10, 0], [0, 10], [-10, 0]].map(([x, z]) => ({ x: seal.x + x, y: 230, z: seal.z + z })), aside = { x: at.x + 18, y: at.y, z: at.z };
   dimension.fillBlocks(new BlockVolume({ x: seal.x - 1, y: 228, z: seal.z - 1 }, { x: seal.x + 1, y: 228, z: seal.z + 1 }), "minecraft:stone");
   dimension.getBlock(seal).setType("kingdomsatwar:arena_seal");
-  for (const [x, z] of cages) dimension.getBlock({ x: seal.x + x, y: 230, z: seal.z + z }).setType("minecraft:trial_spawner");
-  const phase = () => dimension.getBlock(seal)?.permutation.getState("kaw:phase"), mobs = () => dimension.getEntities({ location: at, maxDistance: 26, families: ["monster"] });
-  const { me } = await player({ at: { x: at.x + 6, y: at.y, z: at.z } }), body = steel(me);
+  const phase = () => dimension.getBlock(seal)?.permutation.getState("kaw:phase");
+  /** Stellt diese Käfige auf einen Zustand (1 wartet auf Spieler, 3 und 4 zahlt aus, 5 ruht) und sagt, was das Siegel danach meint. */
+  const show = async (state, ...list) => {
+    for (const cage of list) dimension.setBlockPermutation(cage, BlockPermutation.resolve("minecraft:trial_spawner", { trial_spawner_state: state }));
+    await wait(12);
+    return phase();
+  };
+  const { me } = await player({ at: aside }), body = steel(me);
   body.heal();
-  equal(phase(), "dormant", "das Siegel schläft anfangs");
-  let most = 0, beaten = 0;
-  for (let i = 0; i < 160 && phase() === "dormant"; i++) {
-    await wait(10);
-    const now = mobs();
-    most = Math.max(most, now.length);
-    // einen nach dem anderen erlegen; der Spieler geht von Käfig zu Käfig
-    for (const mob of now.slice(0, 2)) mob.kill(), beaten++;
-    if (i % 12 === 0) me.teleport({ x: at.x + cages[Math.floor(i / 12) % 3][0] * 0.6, y: at.y, z: at.z + cages[Math.floor(i / 12) % 3][1] * 0.6 });
-    body.heal();
-  }
-  console.warn(`[KAW] Arena: höchstens ${most} zugleich, ${beaten} erlegt`);
-  ok(most > 0, "aus den Käfigen kommt nichts");
-  equal(phase(), "ready", "alle Käfige bezwungen, aber das Siegel ist nicht bereit");
+  equal(await show(1, ...cages), "dormant", "das Siegel schläft anfangs");
+  equal(await show(3, cages[0]), "dormant", "ein Käfig von dreien genügt");
+  equal(await show(5, cages[1]), "dormant", "zwei Käfige von dreien genügen");
+  equal(await show(4, cages[2]), "ready", "alle Käfige bezwungen, aber das Siegel ist nicht bereit");
   me.teleport({ x: at.x + 5, y: at.y, z: at.z });
   const find = () => allBosses().find(b => b.name === "ventor");
   for (let i = 0; i < 20 && !find(); i++) await wait(5);
@@ -57,8 +55,16 @@ probe("bosse3_arena", async ({ ok, equal, player, dimension, wait }) => {
     for (let i = 0; i < 40 && boss.valid; i++) await wait(5);
     await wait(20);
     equal(phase(), "conquered", "nach dem Sieg");
-    await wait(60);
-    equal(mobs().length, 0, "die Käfige ruhen nicht");
+    // Noch einmal fordern – aus einem Stand, wie ihn die Fassungen bis 1.0.5 schrieben: je Käfig die Zeit, bis zu der er ruhen sollte
+    me.teleport(aside);
+    const arena = shelves.books.find(b => b.key === "kaw:arenen").data[`${dimension.id}|${seal.x},${seal.y},${seal.z}`];
+    ok(arena.fought && arena.won.every(w => w > 0), `nach dem Sieg zählt kein Käfig mehr: ${JSON.stringify(arena)}`);
+    arena.won = arena.won.map(() => 36000);
+    delete arena.fought;
+    equal(await show(3, ...cages), "conquered", "ein Sieg zählt für zwei Kämpfe");
+    equal(await show(1, ...cages), "conquered", "wer nur wieder erwacht, gilt schon als bezwungen");
+    equal(await show(5, ...cages), "conquered", "nach dem ersten Kampf zählt, wer nur ruht");
+    equal(await show(3, ...cages), "ready", "noch einmal bezwungen, aber das Siegel ist nicht bereit");
   }
   place.clean();
-}, { seconds: 200 });
+}, { seconds: 120 });

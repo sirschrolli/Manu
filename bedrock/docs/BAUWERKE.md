@@ -377,8 +377,12 @@ Was dabei herauskam und nun gilt:
   aus demselben Stoff ist. Was abweicht, steht in `corners` und wird danach zurechtgesetzt – ebenso Kürbisstiele, die das Spiel aufrichtet, solange der Kürbis noch nicht liegt.
 - Zwei Ecken von Hand unmittelbar nebeneinander halten nicht: Die eine rechnet das Spiel um, sobald die andere gesetzt ist. Jede Ecke hat aber zwei Namen, die gleich aussehen, und unter dem
   passenden kommt das Spiel von selbst darauf (`settled`). Nur wo zwei gerade Treppen nebeneinander von Hand zu setzen wären (zwölf in sechs Bauwerken, 48 unter den Sphären der Magier), bleibt eine Ecke.
+- Räumt man einen Block unter Wasser ab (auch Seegras; mit `fillBlocks`, `fill` oder `setType`), bleibt eine Wasserquelle zurück; erst das zweite Mal wird die Stelle leer. Die Tafel (`world/slate.js`)
+  geht darum in zwei Schritten vor, `lib/verify.js` auch.
+- Prüfungsspawner lesen ihre Einstellung aus den Blockdaten der Kachel und rufen genau Javas Wesen. Ihren Zustand stellt kein Script: Auf „kämpft“ gesetzt, halten sie sich für fertig und werfen die
+  Belohnung ohne Kampf aus. Sie bemerken nur, wen sie sehen, und rufen weiter, wenn der Spieler ausweicht (`onTrial` in `mobs/lamplight.js`).
 - Nicht wie in Java, weil Bedrock es nicht kann: Wappentiere auf Bannern (eine Raute), die Lage eines Knopfs auf dem Boden, das Zauntor zwischen unseren eigenen Mauern (es sitzt drei Pixel höher:
-  Bedrock erkennt nur seine). Achtzehn Pulte mit Text sind leer; man liest sie durch Antippen.
+  Bedrock erkennt nur seine, und `in_wall_bit` springt auch von Hand gestellt im selben Tick zurück). Achtzehn Pulte mit Text sind leer; man liest sie durch Antippen.
 
 ## Prüfen
 

@@ -15,7 +15,8 @@ const HOMESICK = {
   rock: /hanging_roots|dripstone|glow_lichen|sculk_vein|hanging_moss|grass|seeds|fern|bush|stick|eyeblossom|cluster|shard/,
   land: /chorus|cactus|ash_|soul_reeds|glimmer_vines|dry_grass|ladder|glow_lichen|sugar_cane|reeds/,
 };
-const homesick = (site, id) => HOMESICK[/^(seabed|water|coast)$/.test(site.ground) ? "sea" : site.ground === "rock" ? "rock" : "land"].test(id);
+const wet = site => /^(seabed|water|coast)$/.test(site.ground);
+const homesick = (site, id) => HOMESICK[wet(site) ? "sea" : site.ground === "rock" ? "rock" : "land"].test(id);
 const short = id => String(id).replace(/^\w+:/, "");
 /** Zustände, die das Spiel nach den Nachbarn richtet (am Rand liegt hier eine Wiese daneben und nicht das eigene Gelände), die von selbst weiterwachsen oder gerade etwas spüren */
 const LIVING = /^(?:minecraft:connection_|wall_|pale_moss_carpet_side_|bamboo_|(?:moisturized_amount|tip|attached_bit|powered_bit|sculk_sensor_phase|trial_spawner_state|kaw:(?:north|east|south|west|post|tall|moisture))$)|age$/;
@@ -87,8 +88,15 @@ export async function verify(list, { ok, dimension, wait }, reach = 56) {
         console.warn(`[KAW] MESS ${kind}/${variant} ${spec.name}: ${sum} anders – ${most(lost)}; ${askew} anders gedreht – ${most(turned)}; ${items.length} Gegenstände: ${fell}`);
       }
       ok(sum <= 12 && askew <= 8 && items.length <= (spec.parts ? 12 : 6), `${kind}/${variant} (${spec.name}): ${sum} Blöcke anders, ${askew} anders gedreht (${most(turned)}), ${items.length} Gegenstände am Boden`);
-      // ganz abräumen: Der Nächste ist vielleicht kleiner, und was hier noch abfällt, zählt nicht für ihn
-      await empty(dimension, { x: X + x0 - 1, y: Y + y0, z: Z + z0 - 1 }, { x: X + x1 + 1, y: high, z: Z + z1 + 1 });
+      // Ganz abräumen: Der Nächste ist vielleicht kleiner, und was hier noch abfällt, zählt nicht für ihn. Aus einem Bauwerk vom Meer läuft das Wasser ringsum hinab und weit über
+      // die Wiese; stünde es noch da, spülte es dem Nächsten die Blumen fort. (Wo ein Block unter Wasser stand, bleibt beim ersten Mal das Wasser zurück.)
+      const rim = wet(SITES[kind]) ? 9 : 1, near = v => Math.max(-reach, Math.min(reach, v)), clear = () =>
+        empty(dimension, { x: X + near(x0 - rim), y: Y + y0, z: Z + near(z0 - rim) }, { x: X + near(x1 + rim), y: high, z: Z + near(z1 + rim) });
+      await clear();
+      if (rim > 1) {
+        await clear();
+        for (const [a, b] of [[-lawn, 0], [1, lawn]]) dimension.runCommand(`fill ${X + a} ${Y} ${Z - lawn} ${X + b} ${Y + 1} ${Z + lawn} air`);
+      }
       await wait(10);
       for (const e of dimension.getEntities({ location: { x: X, y: Y, z: Z }, maxDistance: 120 })) if (e.typeId !== "minecraft:player") e.remove();
     }

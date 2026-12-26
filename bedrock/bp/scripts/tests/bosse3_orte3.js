@@ -24,6 +24,7 @@ probe("bosse3_ort_arena", async t => {
   me.setGameMode("Survival");
   body.heal();
   const kinds = new Map(), mobs = () => dimension.getEntities({ location: c, maxDistance: 30, families: ["monster"] }).filter(e => !e.typeId.startsWith("kingdomsatwar:"));
+  dimension.runCommand("gamerule domobspawning true");                                   // (sonst warten auch die Prüfungsspawner)
   for (let i = 0; i < 240 && phase() === "dormant"; i++) {
     if (i % 16 === 0) {
       const at = cages[i / 16 % cages.length], k = 0.75, p = { x: c.x + (at.x + 0.5 - c.x) * k, y: c.y + 1.5, z: c.z + (at.z + 0.5 - c.z) * k };
@@ -33,6 +34,7 @@ probe("bosse3_ort_arena", async t => {
     for (const mob of mobs()) kinds.set(mob.typeId.slice(10), (kinds.get(mob.typeId.slice(10)) ?? 0) + 1), mob.kill();
     body.heal();
   }
+  dimension.runCommand("gamerule domobspawning false");
   console.warn(`[KAW] Arena: ${cages.length} Käfige, erlegt ${[...kinds].map(([n, k]) => `${n}×${k}`).join(" ")}`);
   if (!ok(phase() !== "dormant", `Arena: das Siegel erwacht nicht (${phase()})`)) return;
   me.teleport({ x: c.x + 6, y: groundY(dimension, { ...c, x: c.x + 6, y: c.y + 1 }, 2, 6) ?? c.y, z: c.z });
