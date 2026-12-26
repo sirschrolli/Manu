@@ -1,6 +1,6 @@
 // Pfeilfallen im Schlangentempel und im Tiefen Kerker: Wer in den Stolperdraht läuft, auf den schießen die Spender neben den beiden Haken (in Java dieselbe Schaltung: Der Haken gibt dem
 // Stein, an dem er hängt, Strom, und der Spender darüber löst aus).
-import { BlockVolume } from "@minecraft/server";
+import { BlockVolume, world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { empty, raise } from "../world/build.js";
 import { SITES } from "../world/generated/sites.js";
@@ -23,15 +23,18 @@ probe("Pfeilfallen", async ({ ok, player, dimension, at: home, wait }) => {
         const near = { location: { x: at.x + 0.5, y: at.y + 1, z: at.z + 0.5 }, maxDistance: 5 }, along = dimension.getBlock(at).permutation.getState("minecraft:connection_east") ? "x" : "z";
         const hooks = [-1, 1].map(side => dimension.getBlock({ ...at, [along]: at[along] + side }));
         for (const e of dimension.getEntities({ ...near, type: "minecraft:arrow" })) e.remove();
+        // (er trifft oft schon im nächsten Tick und ist fort: Gezählt wird, wenn er losfliegt, nicht, ob er gerade zu sehen ist)
+        let shots = 0, seen = 0, pulled = false;
+        const watcher = world.afterEvents.entitySpawn.subscribe(({ entity }) => entity.typeId === "minecraft:arrow" && (!entity.isValid || Math.hypot(entity.location.x - at.x - 0.5, entity.location.y - at.y - 1, entity.location.z - at.z - 0.5) < 5) && shots++);
         me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
-        let shots = 0, pulled = false;
         for (let i = 0; i < 20 && !shots; i++) {
           await wait(2);
           pulled ||= hooks.some(hook => hook.permutation.getState("powered_bit"));
-          shots = dimension.getEntities({ ...near, type: "minecraft:arrow" }).length;
+          seen = Math.max(seen, dimension.getEntities({ ...near, type: "minecraft:arrow" }).length);
         }
+        world.afterEvents.entitySpawn.unsubscribe(watcher);
         const spot = [at.x - place.x, at.y - place.y, at.z - place.z], health = me.getComponent("minecraft:health").currentValue;
-        console.warn(`[KAW] MESS ${kind} Draht bei ${spot}: Haken ${hooks.map(h => h.typeId.replace("minecraft:", ""))}, gezogen ${pulled}, ${shots} Pfeile, Leben ${health}`);
+        console.warn(`[KAW] MESS ${kind} Draht bei ${spot}: Haken ${hooks.map(h => h.typeId.replace("minecraft:", ""))}, gezogen ${pulled}, ${shots} Pfeile (zu sehen ${seen}), Leben ${health}`);
         ok(pulled && shots, `${kind}: Falle bei ${spot} löst nicht aus (gezogen ${pulled}, ${shots} Pfeile)`);
         me.teleport({ x: home.x + 0.5, y: home.y, z: home.z + 0.5 });
         await wait(15);

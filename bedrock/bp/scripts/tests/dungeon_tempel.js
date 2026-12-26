@@ -36,13 +36,15 @@ probe("Fallentempel", async ({ ok, equal, player, wait, dimension, at }) => {
     ok(await until(() => state(plate, "pressed") === false, 80), "Die Platte bleibt unten");
 
     // ---- Bröckelplatte über einer Grube
-    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) put(-5 + dx, -5, dz, "minecraft:stone");
+    // (was unter der Probenplatte liegt, ist je nach Weltsamen Luft oder Berg, oder eine frühere Probe ließ dort etwas liegen)
+    const under = [-2, -3, -4].map(dy => dimension.getBlock({ x: x0 - 5, y: y + dy, z: z0 })?.typeId);
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) for (let dy = -5; dy <= -2; dy++) put(-5 + dx, dy, dz, dy === -5 ? "minecraft:stone" : "minecraft:air");
     const tile = put(-5, -1, 0, "brittle_tile", { "kaw:stage": "intact" });
     await calm(-3, 0);
     await act("goto", { x: x0 - 4.5, y, z: z0 + 0.5 }, 1);
     ok(await until(() => state(tile, "stage") === "fallen", 100), `Die Bröckelplatte hält: ${state(tile, "stage")}`);
     me.teleport({ x: x0 - 4.5, y, z: z0 + 0.5 }, { keepVelocity: false });      // (er blieb am Rand stehen)
-    ok(await until(() => me.location.y < y - 2, 60), `Er fällt nicht: ${me.location.y}`);
+    ok(await until(() => me.location.y < y - 2, 60), `Er fällt nicht: ${me.location.y} (darunter lag ${under}, jetzt ${dimension.getBlock({ ...tile, y: tile.y - 1 })?.typeId}, die Platte ${state(tile, "stage")})`);
     await calm(0, 4);
     ok(await until(() => state(tile, "stage") === "intact", 320), `Die Bröckelplatte kommt nicht wieder: ${state(tile, "stage")}`);
 
@@ -70,7 +72,18 @@ probe("Fallentempel", async ({ ok, equal, player, wait, dimension, at }) => {
     ok(me.getComponent("minecraft:inventory").container.find(new ItemStack(`${OWN}golden_idol`)) !== undefined && dimension.getBlock(idol)?.isAir, "Das Idol ist nicht im Gepäck");
     ok(await until(() => boulders().length === 1, 80), `Kein Felsen: ${state(trap, "charge")}`);
     const [boulder] = boulders(), start = boulder?.pos.x ?? 0;
-    ok(await until(() => wounds.some(w => w.startsWith("contact")), 200), `Der Felsen erfasst niemanden: ${wounds}, ${JSON.stringify(boulder?.pos)}, ${boulder?.speed}, Spieler ${JSON.stringify(me.location)}`);
+    // (steht ihm etwas im Weg, das die Probe nicht gesetzt hat, zerschellt er daran: Dann steht hier, was es ist)
+    const own = new Set(touched.map(([spot]) => `${spot.x} ${spot.y} ${spot.z}`)), odd = () => {
+      const out = [];
+      for (let dx = -10; dx <= 10; dx++) for (let dy = 0; dy < 4; dy++) for (let dz = -11; dz <= -7; dz++) {
+        const spot = { x: x0 + dx, y: y + dy, z: z0 + dz }, block = dimension.getBlock(spot);
+        if (block && !block.isAir && !own.has(`${spot.x} ${spot.y} ${spot.z}`)) out.push(`${block.typeId} ${dx} ${dy} ${dz}`);
+      }
+      return out;
+    };
+    let strange = [];
+    ok(await until(() => (strange = strange.length ? strange : odd(), wounds.some(w => w.startsWith("contact"))), 200), `Der Felsen erfasst niemanden: ${wounds}, ${JSON.stringify(boulder?.pos)}, ${boulder?.speed}, rollt noch ${boulders().length}, im Weg ${JSON.stringify(strange)}, Spieler ${JSON.stringify(me.location)}`);
+    if (strange.length) console.warn(`[KAW] Fallentempel: im Weg des Felsens lag ${JSON.stringify(strange)}`);
     ok(boulder?.pos.x > start + 5, `Der Felsen rollt nicht: ${boulder?.pos.x} statt ${start}`);
     await calm(0, 8);
     ok(await until(() => boulders().length === 0, 200), `Er zerschellt nicht: ${JSON.stringify(boulder?.pos)}`);

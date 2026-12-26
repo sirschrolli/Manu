@@ -24,15 +24,22 @@ probe("Arena der Prüfungen", async ({ ok, equal, player, dimension, at, wait })
     }
     equal([spawners.map(local).sort(), vaults.length], [Object.keys(CAGES).sort(), 3], "Spawner und Tresore");
     // Wer in Reichweite eines Käfigs (vier Blöcke) erscheint, muss zu ihm gehören. (Was die Natur ruft, kommt nie so nah beim Spieler zur Welt; auf einer Spinne sitzt manchmal ein Skelett.)
-    const called = new Map(spawners.map(s => [local(s), []])), strange = [];
+    const called = new Map(spawners.map(s => [local(s), []])), strange = [], far = new Map(), counted = new Set();
     const watch = world.afterEvents.entitySpawn.subscribe(({ entity }) => {
-      if (!entity.isValid || entity.dimension.id !== dimension.id || !entity.matches({ families: ["monster"] }) || entity.getComponent("minecraft:riding")) return;
+      if (!entity.isValid || entity.dimension.id !== dimension.id || !entity.matches({ families: ["monster"] })) return;
+      counted.add(entity);
+      if (entity.getComponent("minecraft:riding")) return;
       const { x, z } = entity.location, close = spawners.filter(s => Math.abs(s.x + 0.5 - x) < 5.2 && Math.abs(s.z + 0.5 - z) < 5.2).map(local);
-      const kind = `${entity.getComponent("minecraft:is_baby") ? "kleiner " : ""}${entity.typeId.replace("minecraft:", "")}`, from = close.find(s => CAGES[s] === kind);
-      if (from) called.get(from).push(entity);
+      const kind = `${entity.getComponent("minecraft:is_baby") ? "kleiner " : ""}${entity.typeId.replace("minecraft:", "")}`, from = close.find(s => CAGES[s] === kind || `kleiner ${CAGES[s]}` === kind);      // (fünf von hundert Zombies und Wüstenzombies kommen klein zur Welt, wie in Java)
+      if (from) called.get(from).push(entity), far.set(entity.id, dist(entity.location, me.location));
       else if (close.length && dist(entity.location, me.location) < 20) strange.push(`${kind} am Käfig ${close.join(" oder ")}`);
     });
-    const clear = () => dimension.getEntities({ location: { x: place.x, y: place.y, z: place.z }, maxDistance: 50, families: ["monster"] }).forEach(e => e.remove());
+    // (nur wen sie schon gezählt hat: Verschwindet einer in dem Augenblick, in dem ihn sein Käfig ruft, wird er nie gemeldet – der in der Mitte hat seine beiden Windgeister dann
+    // verbraucht, ehe der Spieler vor ihm steht)
+    const clear = () => {
+      for (const one of counted) if (one.isValid) one.remove();
+      counted.clear();
+    };
     // (die Proben schalten das Erscheinen von Monstern ab; dann warten auch Prüfungsspawner)
     dimension.runCommand("gamerule domobspawning true");
     for (const s of spawners) {
@@ -47,16 +54,23 @@ probe("Arena der Prüfungen", async ({ ok, equal, player, dimension, at, wait })
       ok(called.get(local(s)).length && state >= 2, `Spawner bei ${local(s)} ruft niemanden (${CAGES[local(s)]}), Zustand ${state}`);
     }
     // Der Spieler steht jetzt am anderen Ende. Der langsame Käfig vom Anfang ruft weiter, und die Regeln für Ungeheuer im Lampenlicht (mobs/lamplight.js) lassen ihn
-    const slow = called.get("-13 1 -8"), before = slow.length;
+    const slow = called.get("-13 1 -8"), before = slow.length, fates = [];
     clear();
-    for (let i = 0; i < 40 && slow.length === before; i++) await wait(10);
-    await wait(5);
-    ok(slow.length > before && slow.at(-1).isValid && dist(slow.at(-1).location, me.location) > 23, `Ein Käfig hört auf, wenn der Spieler ausweicht (${before}, dann ${slow.length} gerufen)`);
+    // (wer an der nahen Ecke des Käfigs erscheint, steht näher als 23 Blöcke, für den gelten die Regeln ohnehin nicht: dann auf den nächsten warten)
+    for (let i = 0; i < 60 && !fates.some(([away, stays]) => away > 23 && stays); i++) {
+      await wait(10);
+      for (const one of slow.slice(before + fates.length)) {
+        await wait(5);
+        fates.push([Math.round(far.get(one.id) * 10) / 10, one.isValid]);
+        if (one.isValid) one.remove();
+      }
+    }
+    ok(fates.length && fates.every(([away, stays]) => away <= 23 || stays) && fates.some(([away]) => away > 23), `Ein Käfig hört auf, wenn der Spieler ausweicht (${before}, dann ${fates.length} gerufen: Abstand, noch da ${JSON.stringify(fates)})`);
     dimension.runCommand("gamerule domobspawning false");
     world.afterEvents.entitySpawn.unsubscribe(watch);
-    console.warn(`[KAW] MESS Käfige: ${[...called].map(([s, list]) => `${s} ${list.length}× ${CAGES[s]}`).join(", ")}`);
+    console.warn(`[KAW] MESS Käfige: ${[...called].map(([s, list]) => `${s} ${list.length}× ${CAGES[s]}`).join(", ")}; der langsame danach (Abstand, noch da) ${JSON.stringify(fates)}`);
     equal(strange, [], "Wesen, die in keinem Käfig sitzen");
-    clear();
+    dimension.getEntities({ location: { x: place.x, y: place.y, z: place.z }, maxDistance: 50, families: ["monster"] }).forEach(e => e.remove());
     const bag = me.getComponent("minecraft:inventory").container;
     for (const v of vaults) {
       const dark = v.permutation.getState("ominous"), key = dark ? "minecraft:ominous_trial_key" : "minecraft:trial_key", face = v.permutation.getState("minecraft:cardinal_direction");
