@@ -59,7 +59,8 @@ probe("town_market", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(25);
   const buyer = visitorOf(key);
   ok(buyer?.doing === "besorgung" || buyer?.errand, `Es kommt niemand: ${folk.map(e => bodyOf(e)?.doing)}`);
-  for (let i = 0; i < 30 && !own.sold; i++) await wait(20);
+  // (gleich nachsehen: Hat er gekauft, geht er wieder an die Arbeit und ist nach einer Sekunde schon vier Blöcke weiter)
+  for (let i = 0; i < 300 && !own.sold; i++) await wait(2);
   ok(own.sold === 1 && own.till > 0, `Verkauft: ${own.sold}, Kasse ${own.till}`);
   ok(buyer && dist(buyer.entity.location, spot) < 2.6, "Der Kunde stand nicht am Stand");
   await wait(25);
@@ -174,8 +175,8 @@ probe("town_market", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(3);
   equal(drops().filter(s => s.typeId === `${K}wanted_poster`).length, 1, "Steckbriefe am Tisch");
   const camp = ask("camps", { from: spot, radius: 4000 }, [])[0], wanted = ask("wanted", { from: spot, radius: 4000 });
-  // (liegt es dicht am Tisch, verdeckt dessen Zeichen auf der Karte das Lager)
-  const hidden = camp && [camp.x - spot.x, camp.z - spot.z].every(d => Math.round(d / 480) === 0);
+  // (liegt es dicht am Tisch oder an einem Dorf, verdeckt deren Zeichen auf der Karte das Lager)
+  const cell = p => `${Math.round((p.x - spot.x) / 480)},${Math.round((p.z - spot.z) / 480)}`, hidden = camp && ["0,0", ...all.map(cell)].includes(cell(camp));
   ok(camp?.name && wanted?.x === camp.x && (hidden || drawing(spot, all, far[0].id).join("").includes("§c")), `Lager: ${JSON.stringify(camp)}, gesucht ${JSON.stringify(wanted)}`);
   // aufräumen
   dimension.runCommand(`fill ${at.x + 17} ${at.y - 1} ${at.z - 28} ${at.x + 44} ${at.y - 1} ${at.z + 6} air`);

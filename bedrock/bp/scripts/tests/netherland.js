@@ -4,6 +4,7 @@ import { world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { count } from "./lib/gelaende.js";
 import { written } from "../core/lands.js";
+import { haunt } from "../mobs/haunts.js";
 import { RULES } from "../world/generated/rules.js";
 import { SITES } from "../world/generated/sites.js";
 import { withLoaded } from "../world/load.js";
@@ -43,6 +44,15 @@ probe("Nether", async ({ ok, equal }) => {
       const near = homes.some(home => nether.calculateClosestBiomeFromSeed({ x: place.x, y: 64, z: place.z }, home, { boundingSize: { x: 256, y: 128, z: 256 } }));
       ok(!homes.length || near, `${place.kind} steht in ${land}, weit weg von ${homes.join(", ")}`);
       for (const id of wanted) ok(many[id] > 0, `${place.kind} hat kein ${id}`);
+      if (kind !== "ash_forge") return;
+      // In der Festung erschienen Lohen und Witherskelette immer wieder (Ruten, Schädel): So muss es in der Aschenesse auch sein
+      const came = {};
+      for (let i = 0; i < 160 && !(came["minecraft:blaze"] && came["minecraft:wither_skeleton"]); i++) for (const entity of haunt(place)) {
+        came[entity.typeId] = (came[entity.typeId] ?? 0) + 1;
+        entity.remove();
+      }
+      say(`Aschenesse: es erscheinen ${JSON.stringify(came)}`);
+      ok(came["minecraft:blaze"] && came["minecraft:wither_skeleton"], `In der Aschenesse erscheinen keine Lohen oder Witherskelette: ${JSON.stringify(came)}`);
     }, "probe");
   }
 }, { seconds: 260 });

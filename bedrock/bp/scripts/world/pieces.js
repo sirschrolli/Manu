@@ -42,6 +42,11 @@ const plain = what => {
 
 /** Ein Ort als Zahl (für Höhen von -64 bis 447 und die ganze Welt) */
 export const place = (x, y, z) => ((x + 2097152) * 4194304 + (z + 2097152)) * 512 + (y + 64);
+/** … und zurück: [x, y, z] */
+export const whence = at => {
+  const column = Math.floor(at / 512);
+  return [Math.floor(column / 4194304) - 2097152, (at % 512) - 64, (column % 4194304) - 2097152];
+};
 
 // ------------------------------------------------------------------------------------------------ Lernen
 const learned = new Map();
@@ -130,7 +135,7 @@ export function* recognise(blocks, pieces, rest) {
   for (const [at, what] of blocks) {
     const number = numbers.get(what);
     if (!number) continue;
-    const y = (at % 512) - 64, column = Math.floor(at / 512), z = (column % 4194304) - 2097152, x = Math.floor(column / 4194304) - 2097152;
+    const [x, y, z] = whence(at);
     spots.push(x, y, z, number);
     for (const [i, v] of [x, y, z].entries()) {
       if (v < from[i]) from[i] = v;

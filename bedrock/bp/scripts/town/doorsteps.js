@@ -5,7 +5,7 @@ import { BlockPermutation, BlockTypes, system } from "@minecraft/server";
 import { sound } from "../core/fx.js";
 import { go } from "../core/mind.js";
 import { report } from "../core/time.js";
-import { changed, passable, standable } from "../core/walk.js";
+import { changed, passable, standNear, standable } from "../core/walk.js";
 import { bounds, inside as within, planOf, spot } from "./plans.js";
 import { isGrowth } from "./sites.js";
 
@@ -326,5 +326,7 @@ export function* reach(body, goal, options) {
       if (!/Unloaded/.test(error?.constructor?.name ?? "")) report("Pfad zum Haus", error);
     }
   }
+  // (Liegt das Ziel unter dem Hang begraben, gibt es dort auch zur Not keinen Platz: Darauf zu warten, hieße, den ganzen Tag davorzustehen)
+  if (!standNear(dimension, goal, { to: 3 })) return false;
   return yield* go(body, goal, { ...options, wait: 40 });
 }

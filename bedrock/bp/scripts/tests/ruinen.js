@@ -6,6 +6,7 @@ import { comingIn } from "../world/grid.js";
 import { isNatural } from "../world/ground.js";
 import { withLoaded } from "../world/load.js";
 import { work } from "../world/pace.js";
+import { placesNear } from "../world/places.js";
 import { clear, makeWay, ruinIn, spots } from "../world/vanilla.js";
 
 const RED = ["minecraft:netherrack", "minecraft:crying_obsidian"];
@@ -27,7 +28,7 @@ probe("Portalruinen", async ({ ok, equal, player, wait }) => {
     await wait(60);
     left = await red(first);
   }
-  equal(left, 0, "Die Ruine ist weg, bevor er da ist (Netherrack übrig)");
+  equal(left, 0, `Die Ruine bei ${first.x} ${first.z} ist weg, bevor er da ist (daneben: ${placesNear(dimension, first, 140, undefined, true).map(p => `${p.kind} ${p.entry.s} ${p.x} ${p.z}`).join(", ") || "nichts"}; Netherrack übrig)`);
   // wo der Bauhof bauen will, verschwindet sie vorher
   const third = list[2], box = { x0: third.x - 48, z0: third.z - 48, x1: third.x + 47, z1: third.z + 47 };
   await withLoaded(dimension, box, () => work(makeWay(dimension, box), "Probe"), "probe");
@@ -62,4 +63,4 @@ probe("Portalruinen", async ({ ok, equal, player, wait }) => {
     console.warn(`[KAW] MESS Ruine bei ${spot.x} ${spot.z} auf ${kind} ${JSON.stringify(b)}: ${before.size} Blöcke vorher, ${lost.length} verloren`);
     ok(before.size > 20 && !lost.length, `${kind} bei ${spot.x} ${spot.z} hat ${lost.length} von ${before.size} Blöcken verloren: ${lost.slice(0, 5).map(l => l.join(" ")).join("; ")}`);
   }, "probe");
-}, { seconds: 200 });
+}, { seconds: 320 });

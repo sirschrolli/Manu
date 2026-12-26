@@ -13,7 +13,7 @@ import { groundAt, isFirm } from "./ground.js";
 import { BASE, breath, LEVEL, UPON, Wound } from "./heal.js";
 import { withLoaded } from "./load.js";
 import { work } from "./pace.js";
-import { kin, learn, place, recognise } from "./pieces.js";
+import { kin, learn, place, recognise, whence } from "./pieces.js";
 import { placesNear } from "./places.js";
 import { Slate } from "./slate.js";
 import { around, clearRuin, findRuin, spots } from "./vanilla.js";
@@ -148,8 +148,8 @@ export async function search(dimension, { x, z }, radius, tell = () => {}) {
 const BUILT = new RegExp("planks|_log$|_wood$|brick|stairs|slab|glass|door$|wool$|carpet$|^bed$|chest$|furnace$|torch|lantern$|fence|_wall$|terracotta|hardened_clay|_table|(?:hay|melon|iron|gold|diamond|emerald|lapis|coal|copper|netherite|quartz|slime|honey|honeycomb|bone|mushroom)_block$|cobblestone$|bell$|lectern|loom|smoker|barrel|composter|cauldron|grindstone|"
   + "stonecutter|bookshelf|brewing|ladder|flower_pot|farmland|grass_path|wheat|carrots|potatoes|beetroot|(?:melon|pumpkin)_stem$|pumpkin$|cut_|smooth_|chiseled|polished|campfire|^lava$|banner|sign$|button|pressure_plate|rail$|piston|hopper|redstone|lever|_ice$|"
   + "concrete|anvil|frame$|candle|bars$|chain$|shulker|beacon|potted_|web$|snow$|sea_pickle|dispenser|dropper|observer|scaffolding|tnt");
-/** … und was davon auch von selbst entsteht (Findlinge, Baumstämme, Pilze, Eis): zählt nicht als „fremd“ */
-const WILD = /_log$|_wood$|^mossy_cobblestone$|^cobblestone$|mushroom_block|moss_|^snow$|_ice$|^pumpkin$|^melon_block$|^lava$|^clay_block$|^hay_block$|^grass_path$|^farmland$|coral|raw_|^bone_block$|^web$|^sea_pickle$|terracotta$|^hardened_clay$/;
+/** … und was davon auch von selbst entsteht (Findlinge, Baumstämme, Pilze, Eis, in der Wüste Felsnadeln mit glattem Sandstein): zählt nicht als „fremd“ */
+const WILD = /^smooth_sandstone$|_log$|_wood$|^mossy_cobblestone$|^cobblestone$|mushroom_block|moss_|^snow$|_ice$|^pumpkin$|^melon_block$|^lava$|^clay_block$|^hay_block$|^grass_path$|^farmland$|coral|raw_|^bone_block$|^web$|^sea_pickle$|terracotta$|^hardened_clay$/;
 /** Heuballen, Kürbisse, Melonen und Eis liegen in Dörfern als Haufen am Weg (Heu und Melonen auch weiter draußen: Von selbst wachsen sie dort nirgends) */
 const HEAP = /^(?:hay_block|melon_block|pumpkin|blue_ice|packed_ice)$/, BALE = /^(?:hay_block|melon_block)$/;
 const CAIRN = /^(?:(?:mossy_)?cobblestone(?:_wall|_stairs|_slab)?|stone_stairs|campfire)$/;
@@ -165,7 +165,8 @@ export function* someoneBuilt(dimension, { x0, y0, z0, x1, y1, z1 }, rest) {
     yield* rest();
     if (!dimension.containsBlock(volume, { includeTypes }, true)) continue;
     for (const at of dimension.getBlocks(volume, { includeTypes }, true).getBlockLocationIterator()) {
-      if (!PIT.test(short(dimension.getBlock(at)?.typeId ?? "rail")) || at.y >= (groundAt(dimension, at.x, at.z)?.y ?? -99) - 2) return box;
+      const id = short(dimension.getBlock(at)?.typeId ?? "rail");
+      if (!PIT.test(id) || at.y >= (groundAt(dimension, at.x, at.z)?.y ?? -99) - 2) return box;
       yield* rest();
     }
   }
@@ -250,15 +251,49 @@ function dwells({ typeId, location: { x, y, z } }, folk, boxes) {
   return BEASTS.has(typeId) && boxes.some(b => b.pen && x >= b.x0 - 1 && x <= b.x1 + 2 && y >= b.y0 - 1 && y <= b.y1 + 1 && z >= b.z0 - 1 && z <= b.z1 + 2);
 }
 
+/** Was es am Rand eines Dorfs zu Hunderttausenden geben kann, ohne dass jemand gebaut hat: Tafelberge aus gebranntem Ton, Wälder, Eisberge. In einem Haus steckt es auch –
+ *  gelesen wird es darum nur, wo sonst noch etwas Gebautes steht, und je Viertel höchstens so oft: im selben Würfel, in den Würfeln daneben. (Ein Block braucht gut
+ *  400 Byte, und mehr als 250 MB darf der Speicher aller Skripte nicht brauchen: Dann schließt der Server die Welt.) */
+const MASS = /_log$|_wood$|terracotta$|^hardened_clay$|^snow$|_ice$|mushroom_block|coral|moss_|^lava$|^clay_block$/, MOST = [15000, 8000], CUBE = 8;
 /** Liest alles, was in diesem Viertel gebaut ist, und welche Truhen nicht leer sind. */
 function* collect(dimension, area, { blocks, odd, many, full }, rest) {
-  yield* each(dimension, { ...area, y0: 40, y1: 160 }, yield* typesLike(BUILT, rest), rest, (at, id) => {
+  const types = yield* typesLike(BUILT, rest), mass = types.filter(id => MASS.test(short(id))), built = types.filter(id => !MASS.test(short(id)));
+  const keep = (at, id) => {
     const key = place(at.x, at.y, at.z);
     blocks.set(key, kin(`minecraft:${id}`));
     odd.set(key, [at.x, at.y, at.z, id]);
     many[id] = (many[id] ?? 0) + 1;
     if (HOLDS.test(id) && filled(dimension, at)) full.add(key);
+  };
+  // Zuerst das Seltene, auch ein Stück in die anderen Viertel hinein (manches Haus steht auf der Grenze), dann das Massenhafte ringsum
+  const low = 40, high = 160, near = new Set(), cubes = new Set(), wide = { x0: area.x0 - CUBE, z0: area.z0 - CUBE, x1: area.x1 + CUBE, z1: area.z1 + CUBE, y0: low, y1: high };
+  yield* each(dimension, wide, built, rest, (at, id) => {
+    near.add(place(Math.floor(at.x / CUBE), Math.floor(at.y / CUBE), Math.floor(at.z / CUBE)));
+    if (at.x >= area.x0 && at.x <= area.x1 && at.z >= area.z0 && at.z <= area.z1) keep(at, id);
   });
+  for (const cube of near) {
+    const [cx, cy, cz] = whence(cube);
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+      const beside = place(cx + dx, cy + dy, cz + dz);
+      if (!near.has(beside)) cubes.add(beside);
+    }
+    yield* rest();
+  }
+  for (const [i, set] of [near, cubes].entries()) {
+    let n = 0;
+    for (const cube of set) {
+      yield* rest();
+      const [cx, cy, cz] = whence(cube).map(v => v * CUBE), x0 = Math.max(cx, area.x0), z0 = Math.max(cz, area.z0), x1 = Math.min(cx + CUBE - 1, area.x1), z1 = Math.min(cz + CUBE - 1, area.z1);
+      if (n >= MOST[i]) break;
+      if (x0 > x1 || z0 > z1) continue;
+      const box = new BlockVolume({ x: x0, y: Math.max(low, cy), z: z0 }, { x: x1, y: Math.min(high, cy + CUBE - 1), z: z1 });
+      for (const at of dimension.getBlocks(box, { includeTypes: mass }, true).getBlockLocationIterator()) {
+        const block = dimension.getBlock(at);
+        if (block) keep(at, short(block.typeId));
+        if (++n % 60 === 0) yield* rest();
+      }
+    }
+  }
 }
 
 /** Erkennt das Dorf Haus für Haus. */

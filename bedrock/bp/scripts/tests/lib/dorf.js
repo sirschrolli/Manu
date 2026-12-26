@@ -14,16 +14,22 @@ import { odds } from "../../town/villageinn.js";
 import { TRAVELER } from "../../town/travelers.js";
 import { VILLAGER } from "../../town/villagers.js";
 import { withLoaded } from "../../world/load.js";
-import { nearest, realize } from "../../world/plan.js";
+import { nearest, realize, reserve } from "../../world/plan.js";
 import { PEOPLED } from "../../world/places.js";
 
 const FAST = 6, DAY = 24000, say = text => console.warn(`[KAW] ${text}`);
 const round = p => `${p.x.toFixed(1)} ${p.y.toFixed(1)} ${p.z.toFixed(1)}`;
 
 /** Reist hin und wartet, bis es steht und bewohnt ist. */
-export async function visit(kind, me, wait, look) {
+export async function visit(kind, me, wait, look, wish) {
   let place;
-  for (let go = 0; go < 3 && !place; go++) {
+  // (ein bestimmtes Muster an einer bestimmten Stelle: { v, x, z })
+  if (wish) {
+    place = await realize(reserve("overworld", kind, wish.x, wish.z, { v: wish.v }));
+    if (!place?.standing) place = undefined;
+    else me.teleport({ x: place.x + 0.5, y: 220, z: place.z + 0.5 });
+  }
+  for (let go = 0; go < 3 && !place && !wish; go++) {
     const goal = await nearest(kind, me.dimension, { x: me.location.x + go * 900, y: 0, z: me.location.z }, { within: go ? 700 : 6000 });
     if (!goal) continue;
     // (gleich bauen, statt zu warten, bis der Bauhof an der Reihe ist: Vor den Augen dessen, der schon dort steht, fängt er nicht an)
@@ -45,7 +51,7 @@ export async function visit(kind, me, wait, look) {
   }, "town_probe");
 }
 
-export const village = kind => probe(`Tag im Dorf: ${kind}`, async ({ ok, player, dimension, wait }) => {
+export const village = (kind, wish) => probe(`Tag im Dorf: ${kind}${wish ? ` ${wish.v}` : ""}`, async ({ ok, player, dimension, wait }) => {
   const { me } = await player({ mode: "Creative" }), rule = world.gameRules.doMobSpawning;
   {
     world.setAbsoluteTime(DAY * 30 + 23800);
@@ -67,6 +73,8 @@ export const village = kind => probe(`Tag im Dorf: ${kind}`, async ({ ok, player
       try {
         while (world.getAbsoluteTime() < from + DAY + 2600 && system.currentTick - start < 7000) {
           await wait(10);
+          // (Räuber halten sich heraus: Hier geht es um den Alltag, und ein Überfall kostete einen Weiler das halbe Dorf)
+          for (const foe of dimension.getEntities({ families: ["monster"], location: { x: place.x, y: place.y, z: place.z }, maxDistance: 130 })) foe.remove();
           const time = world.getAbsoluteTime() % DAY, now = folk();
           for (const body of now) {
             const p = { ...body.entity.location }, w = seen.get(body.id) ?? { at: p, still: 0 };
@@ -100,7 +108,7 @@ export const village = kind => probe(`Tag im Dorf: ${kind}`, async ({ ok, player
       ok(mark.work >= works * 0.85, `${kind}: um 5000 arbeiten nur ${mark.work} von ${works}`);
       ok(mark.bed === beds, `${kind}: nachts liegen nur ${mark.bed} von ${beds} im Bett: ${mark.late.slice(0, 4).join("; ")}`);
       ok(folk().length >= all - 1, `${kind}: ${all - folk().length} Leute sind verschwunden`);
-    });
+    }, wish);
     ok(found, `${kind} fehlt`);
   }
   for (const { entity } of everyBody(TRAVELER)) entity.remove();

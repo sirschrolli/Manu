@@ -4,7 +4,7 @@ import { BlockPermutation, BlockVolume, ItemStack, world } from "@minecraft/serv
 import { answers, probe } from "./lib/probe.js";
 import { count } from "../core/coins.js";
 import { endTown, newTown, storage } from "./lib/siedlung.js";
-import { copy, forget, frontOf, groundLine, plansOf, survey } from "../town/architect.js";
+import { copy, forget, frontOf, groundLine, limits, plansOf, survey } from "../town/architect.js";
 import { lackText } from "../town/jobs/builder.js";
 import { bounds, plan, planOf, spot, stands } from "../town/plans.js";
 import { startSite } from "../town/sites.js";
@@ -58,6 +58,14 @@ probe("town_architect", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(own.door?.[2], own.box[2], "Die Tür ist vorn");
   ok(info.precious.length === 2 && info.precious.every(([, n]) => n === 1), `Kostbar: ${JSON.stringify(info.precious)}`);
   equal([...Array(bag.size).keys()].map(i => bag.getItem(i)).filter(item => item?.typeId === "kingdomsatwar:blueprint").length, 1, "Bauplan im Inventar");
+
+  // Zu viele Blöcke (jemand vermisst den ganzen Berg mit): kein Plan, das Papier bleibt, und nichts Halbes liegt in der Welt herum
+  const kept = () => world.structureManager.getWorldStructureIds().filter(one => one.startsWith("kaw:plan_")).length, most = limits.blocks, before = [kept(), plansOf(me.id).length, count(me, "minecraft:paper")];
+  limits.blocks = 60;
+  answers(me, [["Mein Berg", 2, 3]]);
+  const heavy = await survey(me, dimension, { x: at.x - 15, y: at.y - 3, z: at.z - 15 }, { x: at.x + 15, y: at.y + 8, z: at.z + 15 });
+  limits.blocks = most;
+  equal([heavy, kept(), plansOf(me.id).length, count(me, "minecraft:paper")], [undefined, ...before], "Zu viele Blöcke: Plan, beiseitegelegte Stücke, Pläne, Papier");
 
   // Das Vorbild selbst passt zum Plan (Vorderseite Süden: zwei Vierteldrehungen)
   const here = { type: "custom", d: 0, plan: id, r: 2, at: [x0 + 3, at.y, z0 + 2] };

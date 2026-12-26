@@ -11,10 +11,10 @@ import { isNewLand } from "../core/lands.js";
 import { book } from "../core/store.js";
 import { every, job, report } from "../core/time.js";
 import { BASE, breath, LEVEL, UPON, Wound } from "./heal.js";
-import { builtUp } from "./grid.js";
+import { comingIn } from "./grid.js";
 import { NotNow, trace, withLoaded } from "./load.js";
 import { work } from "./pace.js";
-import { CELL, isSettled } from "./places.js";
+import { BUILDING, CELL, isSettled, placesNear } from "./places.js";
 import { Slate } from "./slate.js";
 
 // ------------------------------------------------------------------------------------------------ Wo Minecraft baut
@@ -200,9 +200,12 @@ function there(dimension, { x, z }) {
   return true;
 }
 
-/** Was von uns hier steht, bleibt unberührt – auch, was der Weltgenerator gerade erst gesetzt hat und noch in keinem Verzeichnis steht: spared(x, z) */
+/** Was von uns hier steht, bleibt unberührt – auch, was der Weltgenerator gerade erst gesetzt hat und noch in keinem Verzeichnis steht: spared(x, z). Nur
+ *  Vorgemerktes zählt nicht (da steht noch nichts, die Ruine darf ganz verschwinden), und auch nicht, was tief unter ihr oder hoch darüber liegt. */
 function* ours(dimension, ruin, except) {
-  const own = yield* builtUp(dimension, around(ruin), { except, villages: false });
+  const near = placesNear(dimension, ruin, 260, undefined, true).filter(place => place.entry.s >= BUILDING && place.id !== except).map(place => place.box);
+  const own = near.filter(b => b.y1 >= ruin.y0 - 6 && b.y0 <= ruin.y1 + 20);
+  for (const { natural, box } of yield* comingIn(dimension, around(ruin))) if (natural) own.push(box);
   return (px, pz) => own.some(b => px >= b.x0 - 2 && px <= b.x1 + 2 && pz >= b.z0 - 2 && pz <= b.z1 + 2);
 }
 /** Bevor der Bauhof in diesem Kasten baut (alles darin ist geladen): Eine Portalruine verschwindet zuerst, sonst stünde sie nachher mitten im Dorf.

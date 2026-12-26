@@ -26,6 +26,9 @@ import { materialName } from "./types.js";
 
 export const WIDE = 320, HIGH = 128;
 const MOST = 64, NAME = 32, GROUND = 12, PAPER = "minecraft:paper";
+/** So viele Blöcke hat ein Plan höchstens (die Königsburg: 230.000). Wer einen ganzen Berg mitvermisst, brächte es auf Millionen, und mehr als 250 MB darf der
+ *  Speicher aller Skripte nicht brauchen: Dann schließt der Server die Welt. */
+export const limits = { blocks: 600000 };
 /** Verzeichnis: { next, plans: { id: { name, author, authorName, size: [x, y, z], ground, n, cost, precious, price, hidden } } } */
 const index = book("kaw:plans", () => ({ next: 1, plans: {} }));
 const keyOf = id => `kaw:plan:${id}`;
@@ -174,6 +177,11 @@ export function* measure(id, dimension, min, max, ground, front, progress = () =
     }
     return n;
   };
+  /** Es wird nichts daraus: Was schon beiseitegelegt ist (Schilder, Betten), braucht niemand mehr. */
+  const drop = why => {
+    for (const [, , , structure] of palette) if (structure) world.structureManager.delete(structure);
+    throw new Error(why);
+  };
   for (let y = 0; y < ry; y++) {
     const below = y < ground;
     for (let z = 0; z < rz; z++) {
@@ -181,9 +189,10 @@ export function* measure(id, dimension, min, max, ground, front, progress = () =
         if (++seen % 700 === 0) {
           progress(seen / (rx * ry * rz));
           yield;
+          if (cells.length > limits.blocks) drop("too_much");
         }
         const at = { x: min.x + x, y: min.y + y, z: min.z + z }, block = dimension.getBlock(at);
-        if (!block) throw new Error("not_loaded");
+        if (!block) drop("not_loaded");
         if (block.isAir && !below) continue;
         const [px, pz] = laid(front, x, z, rx, rz);
         if (block.isAir || skipped(block.permutation, block)) {
@@ -356,8 +365,9 @@ function* scanning(player, done, measuring) {
   try {
     done(yield* measuring);
   } catch (error) {
-    if (!["empty", "not_loaded"].includes(error.message)) report("Architekt", error);
-    if (player.isValid) say(player, ["empty", "not_loaded"].includes(error.message) ? error.message : "failed");
+    const known = ["empty", "not_loaded", "too_much"].includes(error.message);
+    if (!known) report("Architekt", error);
+    if (player.isValid) say(player, known ? error.message : "failed");
     done(undefined);
   }
 }

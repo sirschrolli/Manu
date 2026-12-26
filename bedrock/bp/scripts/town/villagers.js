@@ -272,14 +272,20 @@ function* standAt(body, at, speed) {
       }
     }
     found.sort((a, b) => a.far - b.far);
-    for (const { x, y, z } of found.slice(0, 7)) {
-      if (!(yield* go(body, { x, y, z }, { speed, reach: 0.7, jump: false, strict: true, patience: 1600 }))) continue;
+    // (drei Fragen genügen: genau dorthin, gleich daneben, in der Nähe. Zu jedem Platz einzeln einen Weg zu suchen, den es nicht gibt, dauerte zehn Sekunden,
+    // und so lange stand er da und überlegte)
+    for (const [to, close, up] of found.length ? [[found[0], 0.7, 1.6], [middle, 1.7, 1.6], [middle, 2.7, 2.2]] : []) {
+      if (!(yield* go(body, to, { speed, reach: close, up, jump: false, strict: true, patience: 1600 }))) continue;
+      const { x, y, z } = close < 1 ? to : body.entity.location;
       body.stand = { x, y, z };
       return;
     }
     again = found.length > 0 && (yield* doorsteps(dimension, found[0]));
   }
-  yield* reach(body, body.stand ?? middle, { speed, reach: 0.9 });
+  if (yield* reach(body, body.stand ?? middle, { speed, reach: 0.9 })) return;
+  // (nicht einmal zur Not: Dann arbeitet er heute, so nah es ging, und morgen versucht er es noch einmal)
+  body.stand = { ...body.entity.location };
+  body.makeshift = true;
 }
 function* work(body) {
   const { entity, folk, woman } = body, { dimension } = entity, craft = CRAFTS[folk.job], at = P(folk.work);
@@ -300,6 +306,7 @@ function* work(body) {
     spot = nextRow(dimension, at) ?? spot;
   }
   hold(body, undefined);
+  if (body.makeshift) body.stand = body.makeshift = undefined;
   if (Math.random() < 0.1) say({ ...body, woman }, "ambient", 0.4);
   body.restUntil = now() + 600 + rand(900);
 }
