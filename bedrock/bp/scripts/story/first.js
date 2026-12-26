@@ -3,7 +3,7 @@
 //
 //   scout(player)         sucht und baut es, sobald der erste Neue da ist (index.js: noch vor der Frage, wie er spielen will)
 //   firstSteps(player)    sagt es ihm, sobald er spielt
-import { system } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { answer } from "../core/bus.js";
 import { book } from "../core/store.js";
 import { t, tell } from "../core/text.js";
@@ -118,12 +118,14 @@ export function* foreseen(dimension, from, spots) {
   return [...[...tried.values()].sort((a, b) => a.score - b.score), ...spots];
 }
 
+/** Ein Dorf, das schon jemand kennt und das nah genug liegt */
+const beside = (dimension, from) => placesNear(dimension, from, REACH, undefined, true).find(place => VILLAGES.includes(place.kind) && place.distance(from) > 90);
 /** Das Dorf, zu dem ein neuer Spieler zuerst geschickt wird. Beim allerersten entsteht es dabei: Gibt es zurück, sobald es steht. */
 let searching;
 export async function firstVillage(dimension, from) {
   const known = first.data.village && placeById(first.data.village);
   if (known && known.distance(from) < KNOWN) return known;
-  const near = placesNear(dimension, from, REACH, undefined, true).find(place => VILLAGES.includes(place.kind) && place.distance(from) > 90);
+  const near = beside(dimension, from);
   if (near) return near;
   searching ??= (async () => {
     const good = await work(choices(dimension, from), "Erstes Dorf") ?? [], spots = await eagerly(work(foreseen(dimension, from, good), "Erstes Dorf")) ?? good;
@@ -155,7 +157,7 @@ keepFree((name, cx, cz) => {
   if (!start || name !== "overworld") return 0;
   const d = Math.hypot((cx + 0.5) * CELL - start.x, (cz + 0.5) * CELL - start.z);
   return d < NEAR + CELL / 2 ? 2 : d < REACH ? 1 : 0;
-});
+}, () => start !== undefined);
 /**
  * Sucht das erste Dorf einer neuen Welt, sobald jemand da ist: noch während er gefragt wird, wie er spielen will, und das Intro sieht. Wer damit wartet, bis er laufen
  * darf, kommt zu spät: Bis dahin hat der Bauhof über alle Felder ringsum entschieden, und die Suche fände erst dahinter wieder freie.
@@ -171,11 +173,18 @@ export async function scout({ dimension, location: { x, y, z } }) {
   }
 }
 
+/** Nur für Proben: Als käme eben der Erste in eine neue Welt */
+export function anew() {
+  scouted = false;
+  delete first.data.village;
+}
+
 /** Für den Stern der ersten Schritte (steps.js), damit beide dasselbe Dorf meinen: der Ort, „search“, solange es noch gesucht wird – oder nichts. */
 answer("first_village", ({ from }) => {
   if (searching) return "search";
   const known = first.data.village && placeById(first.data.village);
-  return known && known.distance(from) < KNOWN ? known : undefined;
+  // (stand schon eines in der Nähe, etwa auf einer Welt von Freunden, wurde keins gesucht: Dann ist es das, zu dem auch `firstVillage` ihn schickt)
+  return known && known.distance(from) < KNOWN ? known : beside(world.getDimension(OVERWORLD), from);
 });
 
 /** Zeigt einem neuen Spieler den Weg ins erste Dorf. */

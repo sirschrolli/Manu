@@ -31,6 +31,8 @@ Was man wissen muss (alles gemessen auf 1.26.71):
   ein. **Nie selbst `place.x + stelle` rechnen.**
 - `beard_box` ebnet das Land rings um den Kasten, nach der untersten Lage der Vorlage. Darum ist ein Bauwerk zweigeteilt: Alles ab der Bodenlage liegt im Satz
   `land`, was darunter ist, im Satz `land_below` mit demselben Salz, denselben Gewichten und derselben Reihenfolge – beide würfeln dasselbe.
+- Nach dem Biom fragt das Spiel in der Höhe, in der der Drehpunkt (`mitte`) sitzt. Beim Keller liegt er darum dicht unter der Oberfläche (`puzzle.py`: `_hinge`). Bis 1.0.4 saß er ganz
+  unten: Lag dort eine Üppige oder eine Tropfsteinhöhle, blieb der Keller weg. Das traf vor allem den Tiefen Kerker (3 von 15). Probe: `TESTS=keller`.
 - Wo das Land abfällt oder Wasser steht, endet die Platte als senkrechte Kante, fünf Blöcke dick. `slopes.js` sieht nach, sobald ein Bauwerk eingetroffen ist (`entry.b`),
   und schüttet dort einen Hang an: mit dem Boden, der am Rand der Platte üblich ist, mal breiter, mal schmaler, Bäume bleiben stehen. Auf ebenem Land geschieht nichts.
   Gräben und Gruben gehören zum Grundriss (`sites.js`: `rows`) und bleiben.
@@ -120,7 +122,8 @@ Wo eine Burg, ein Turm oder etwas Einmaliges hinkommt, sucht `plot.js` vorher au
 Nester, Siegelkreis, Atoll, Zitadelle und Schlund liegen, wo die Java-Mod sie hinlegt (`rings.js`): Ring um Ring um den Ursprung, von innen nach außen, abwechselnd links und rechts einer
 Grundrichtung, und der erste Platz, der ganz in der richtigen Landschaft liegt, gilt. Die Grundrichtung kommt aus Javas Zufallszahlen. Gemessen mit denselben Startwerten 1 und 2: Wasser-,
 Sturm- und Feuernest und Atoll liegen 8 bis 61 Blöcke neben der Stelle in Java (`TESTS=einmalig SAMEN=1`); wo eigene Landschaften mitspielen, die in Bedrock anders verteilt sind, auch weit
-daneben. Die Suche rechnet 8 bis 17 Sekunden, verteilt auf die ersten Minuten einer neuen Welt. Was eine bestehende Welt schon festgelegt hat, bleibt.
+daneben. Die Suche rechnet 8 bis 17 Sekunden, verteilt auf die ersten Minuten einer neuen Welt. Sie ruht, solange das erste Dorf gesucht und gebaut wird (`keepFree`, zweiter Wert), und
+tritt hinter jede andere zurück, auf die jemand wartet (`humble`). Was eine bestehende Welt schon festgelegt hat, bleibt.
 
 ## Ein Bauwerk oder einen Raum per Script setzen
 

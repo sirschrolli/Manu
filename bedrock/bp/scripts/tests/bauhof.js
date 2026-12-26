@@ -60,7 +60,8 @@ probe("Bauhof", async ({ ok, player, dimension, at, wait }) => {
     areas.length = 0;
     me.teleport({ x: box.x0 - 100, y: 200, z });
     let ticks = 0;
-    for (; ticks < 2400 && !standing(); ticks += 10) await wait(10);
+    // (ist das Feld erledigt und nichts steht, passte es nicht)
+    for (; ticks < 2400 && !standing() && (done || !isSettled("overworld", cx, cz)); ticks += 10) await wait(10);
     const place = standing();
     const chunks = areas.map(([x0, z0, x1, z1]) => ((x1 >> 4) - (x0 >> 4) + 1) * ((z1 >> 4) - (z0 >> 4) + 1));
     say(`${kind}: ${place ? `steht nach ${(ticks / 20).toFixed(0)} s bei ${place.x},${place.y},${place.z}, vorhergesagt ${wx},${told?.y + 1},${wz} (${told?.biome.split(":")[1]})` : `kam nicht (Feld erledigt: ${isSettled("overworld", cx, cz)})`}; geladen: ${chunks.join(" + ") || "nichts"} Chunks${place ? "" : `; vorher ${done ? "schon erledigt" : "offen"}; ${steps.slice(-8).join(" / ")}`}`);

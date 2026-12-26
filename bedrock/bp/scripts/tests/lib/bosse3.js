@@ -52,7 +52,7 @@ export async function journey({ ok, player, wait }, { realm, kind, core, guest, 
   for (let i = 0; i < 120 && !here(); i++) await wait(20);
   const built = here();
   watchBuilding(undefined);
-  if (!ok(built, `${kind}: steht nach zwei Minuten nicht (${JSON.stringify(place.entry)}: ${steps.filter(s => /später|lädt nicht/.test(s) || s.includes(kind)).slice(-12).join(" / ")})`)) return undefined;
+  if (!ok(built, `${kind}: steht nach zwei Minuten nicht (${JSON.stringify(place.entry)}: ${steps.filter(s => /später|lädt nicht/.test(s) || s.includes(kind)).slice(-12).join(" / ")}; zuletzt: ${steps.slice(-6).join(" / ")})`)) return undefined;
   const { dimension } = me, area = `kaw_ort_${kind}`, spot = core ? built.marks(core)[0] : built.people().find(p => p.id === `kingdomsatwar:${guest}`);
   if (!ok(spot, `${kind}: ${core ?? guest} fehlt im Muster`)) return undefined;
   const mark = { x: Math.floor(spot.x), y: Math.floor(spot.y), z: Math.floor(spot.z) };

@@ -84,7 +84,8 @@ probe("Meer, Beute und Boden", async ({ ok, player, dimension, at, wait }) => {
   const seen = [];
   const led = await until(() => {
     if (wisp.isValid) seen.push([wisp.location.x - x, wisp.location.y - y, wisp.location.z - z].map(Math.round).join("/"));
-    if (wisp.isValid && Math.hypot(wisp.location.x - me.location.x, wisp.location.z - me.location.z) > 6) me.teleport({ x: Math.min(x + 12, wisp.location.x - 4), y, z: z + 0.5 });
+    // (solange es noch sucht, schwebt es umher: Der Spieler folgt ihm auch zur Seite, sonst wartet es zu weit weg auf ihn)
+    if (wisp.isValid && Math.hypot(wisp.location.x - me.location.x, wisp.location.z - me.location.z) > 6) me.teleport({ x: Math.max(x - 14, Math.min(x + 12, wisp.location.x - 4)), y, z: Math.max(z - 14, Math.min(z + 14, wisp.location.z)) });
     return !wisp.isValid;
   }, 900, 10);
   ok(led && me.location.x > x, `das Irrlicht führt zum Bauwerk (${led} T; Irrlicht ${seen.filter((s, i) => i % 9 === 0)}, Spieler ${Math.round(me.location.x - x)}; nah: ${placesNear(dimension, { x: x - 9, y: y + 2, z }, 112).slice(0, 4).map(q => `${q.kind} ${q.x},${q.y},${q.z}`)})`);

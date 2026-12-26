@@ -428,8 +428,9 @@ function track(player) {
 }
 /** Felder, die sich jemand freihält: `keepFree((name, cx, cz) => …)` antwortet 0 (nein), 1 (dort entscheidet der Bauhof vorerst nichts) oder 2 (und verlegt auch nichts
  *  dorthin). Sonst hätte er die besten Plätze fürs erste Dorf schon als leer abgehakt, bis die Suche danach (story/first.js) sie sich ausgesucht hat. */
-let kept = () => 0;
-export const keepFree = fn => void (kept = fn);
+let kept = () => 0, scouting = () => false;
+/** `active()`: Wird gerade gesucht? So lange ruht die Suche nach dem Einmaligen (unten) */
+export const keepFree = (fn, active = scouting) => void ([kept, scouting] = [fn, active]);
 
 /** Sieht nach, wer wo ist und wohin er will, und denkt über die Felder dort nach (das kostet fast nichts). */
 function look() {
@@ -612,11 +613,13 @@ export async function realize(place) {
   return now;
 }
 /** Die Suche nach dem Einmaligen kostet in einer neuen Welt viele Sekunden Rechenzeit. Sie läuft nebenher und lässt jedem Feld den Vortritt, über das der Bauhof gerade
- *  nachdenkt – außer jemand wartet auf das Ergebnis. */
-const POLITE = 8;
+ *  nachdenkt, und jeder anderen Suche, auf die jemand wartet – außer jemand wartet auf ihr eigenes Ergebnis (`asking`). Solange das erste Dorf der Welt gesucht wird, ruht sie. */
+const POLITE = 8, REST = 20;
+let asking = 0;
 function* humble(search) {
   for (;;) {
-    if (!awaited() && (pondering.size || backlog.length)) yield POLITE;
+    while (!asking && scouting()) yield REST;
+    if (!asking && (awaited() || pondering.size || backlog.length)) yield POLITE;
     const { done, value } = search.next();
     if (done) return value;
     yield value;
@@ -625,8 +628,17 @@ function* humble(search) {
 /** Sucht die einmaligen Orte – läuft die Suche schon, wartet es auf diese: Zwei zugleich merkten alles doppelt vor. */
 let seeking;
 const seekUnique = () => (seeking ??= work(humble(findUnique()), "Einmaliges").finally(() => (seeking = undefined)));
+/** Darauf wartet jemand (`pace`: climate.js) */
+async function awaitUnique(pace) {
+  asking++;
+  try {
+    return await pace(seekUnique());
+  } finally {
+    asking--;
+  }
+}
 /** Dasselbe sofort, ohne Rücksicht auf die Ticks (für Proben und Befehle) */
-export const prepareUnique = () => eagerly(seekUnique());
+export const prepareUnique = () => awaitUnique(eagerly);
 
 // ------------------------------------------------------------------------------------------------ Von Anfang an
 let ready = false;
@@ -637,7 +649,7 @@ world.afterEvents.worldLoad.subscribe(() => {
     if (!ready) {
       ready = true;
       // (der Bauhof wartet nicht darauf: Sonst stünde in einer neuen Welt minutenlang nichts, auch nichts Versprochenes)
-      unique.find = () => briskly(seekUnique());
+      unique.find = () => awaitUnique(briskly);
       seekUnique().finally(() => (unique.find = undefined));
       every(40, look, "Bauhof");
     }

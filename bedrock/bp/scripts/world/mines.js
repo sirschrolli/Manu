@@ -48,6 +48,8 @@ function footOf(dimension, { x0, z0, x1, z1 }) {
   return all.includes(undefined) ? 40 : Math.min(...all) - 4;
 }
 
+/** Gruft, Aquädukt und Abtei beginnen dreißig Blöcke unter der Oberfläche, und der Meeresgrund liegt auch so tief */
+const SUNK = 36;
 /** Was von uns in diesem Chunk steht (auch, was der Weltgenerator eben erst gesetzt hat und noch in keinem Verzeichnis steht): Kästen [x0, y0, z0, x1, y1, z1].
  *  `close`: unter einem Bauwerk an der Oberfläche nur so tief, wie es wirklich reicht */
 function* ours(dimension, x, z, close = false) {
@@ -59,8 +61,9 @@ function* ours(dimension, x, z, close = false) {
       const found = yield* foretell(dimension, layer, cx, cz, { old: true });
       if (!found || known.some(place => place.standing && place.kind === found.kind && Math.abs(place.x - found.x) < 12 && Math.abs(place.z - found.z) < 12)) continue;
       const spec = SITES[found.kind].variants[found.variant], parts = spec.parts ?? [spec], low = Math.min(...parts.map(p => p.box[1])), high = Math.max(...parts.map(p => p.box[4]));
+      const { ground } = SITES[found.kind], sunk = ground === "rock" || (ground === "seabed" && !close) ? SUNK : 0;
       // (an der Oberfläche weiß die Vorhersage die Höhe nicht: lieber etwas mehr verschonen)
-      if (found.y === undefined) near(found.box, (close ? footOf(dimension, found.box) : 40) + low, 320);
+      if (found.y === undefined) near(found.box, (close ? footOf(dimension, found.box) : 40) + low - sunk, 320);
       else near(found.box, found.y + low, found.y + high);
     }
   }

@@ -441,13 +441,13 @@ class Puzzle:
             if ground == "rock":
                 self._visible(kind, v, top)
             if low < base:
-                # (hier ganz unten, tief im Boden: Nach ihm bleibt Stein)
                 under = Piece(mason, origin, cells, low - 1, base - 1, rim)
-                under.put((mx, 0, mz), JIGSAW, jigsaw("minecraft:stone"))
                 self._crossways(kind, v, under)
                 pieces.append(under)
             if ground in ("land", "rock"):
                 self._hush(kind, v, mason, origin, cells, [top, *pieces], rim, base + 1)
+            for under in pieces:
+                self._hinge(kind, v, under)
             above.append(self._save(f"{kind}_{v}", top.structure, top.size[1] - 1, "minecraft:water" if ground == "seabed" else "minecraft:air") if v in wanted else None)
             below += [self._save(f"{kind}_{v}_below", p.structure) if v in wanted else None for p in pieces]
         projection = {"seabed": "ocean_floor", "water": None}.get(ground, "world_surface")
@@ -460,6 +460,19 @@ class Puzzle:
             else:
                 self._json(f"{name}_below", MARK + name, ["kaw/gen/leer"] * len(variants), _at(280), None, "none")
         return structure
+
+    def _hinge(self, kind: str, v: int, under: Piece) -> None:
+        """Setzt den Drehpunkt eines Kellers so weit oben ein, wie es geht: In seiner Höhe fragt das Spiel nach dem Biom, und tiefer im Fels liegen Üppige Höhlen und Tropfsteinhöhlen.
+        Dort fände der Keller sein Biom nicht, und das Haus darüber stünde ohne ihn da. Nach dem Drehpunkt ist dort wieder, was hingehört: Luft oder ein Block ohne Zustände."""
+        s, (mx, mz) = under.structure, under.middle
+        for y in range(under.size[1] - 1, -1, -1):
+            at, cell = (mx, y, mz), int(s.blocks[mx, y, mz])
+            name, states = s.palette[cell] if cell >= 0 else ("minecraft:stone", ())
+            if not states and at not in s.block_entities and (s.water is None or not s.water[at]) and name.startswith("minecraft:"):
+                under.put(at, JIGSAW, jigsaw(name))
+                if y < under.size[1] - 12:
+                    self.ctx.warn(f"{kind}/{v}: Drehpunkt des Kellers {under.size[1] - 1 - y} Blöcke unter der Erde")
+                return
 
     def _visible(self, kind: str, v: int, top: Piece) -> None:
         """Von einem Stollen sieht man oben nur das Brunnenhaus, von der Gruft nur die Kapelle: Bloß dort (und zwei Blöcke ringsum) braucht es ein Stück und ebenes Land."""

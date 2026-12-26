@@ -4,8 +4,10 @@ import { world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { aim, target } from "../story/guide.js";
 import { own } from "../story/state.js";
-import { firstSteps, firstVillage, scout } from "../story/first.js";
+import { anew, firstSteps, firstVillage, scout } from "../story/first.js";
+import { landAt, SEAS } from "../world/climate.js";
 import { watchBuilding, withLoaded } from "../world/load.js";
+import { work } from "../world/pace.js";
 import { placeById, placesNear } from "../world/places.js";
 import { groundAt } from "../world/ground.js";
 
@@ -14,12 +16,22 @@ const say = text => console.warn(`[KAW] MESS ${text}`);
 const LEAST = 250, MOST = 350, WET = 2;
 probe("Anfang der Welt", async ({ ok, player, wait }) => {
   // (dort, wo ein neuer Spieler wirklich steht, nicht bei der Platte der Proben)
-  const spawn = world.getDefaultSpawnLocation(), dimension = world.getDimension("overworld"), start = Date.now(), from = { x: spawn.x, y: 64, z: spawn.z };
+  const spawn = world.getDefaultSpawnLocation(), dimension = world.getDimension("overworld"), from = { x: spawn.x, y: 64, z: spawn.z };
   say(`Samen ${world.seed}: Anfang der Welt bei ${spawn.x} ${spawn.y} ${spawn.z}`);
+  // (liefen im selben Lauf vorher andere Proben, steht in der Nähe vielleicht längst ein Dorf: Dann beginnt diese Welt an einem Ort, an dem noch niemand war)
+  const visited = at => placesNear(dimension, at, 700, undefined, true).some(place => place.kind.startsWith("village"));
+  for (let i = 1; i < 20 && visited(from); i++) {
+    const x = spawn.x + 4096 * i, land = await work(landAt(dimension, x, spawn.z), "Höhe");
+    if (land && !SEAS.includes(land.biome) && !/river|swamp|beach/.test(land.biome)) Object.assign(from, { x });
+  }
+  const elsewhere = from.x !== spawn.x;
+  if (elsewhere) say(`Dort steht schon ein Dorf; die Probe beginnt bei ${from.x} ${from.z}`);
+  anew();
+  const start = Date.now();
   // (so beginnt es im Spiel: Die Suche läuft, sobald er da ist – noch vor der Frage, wie er spielen will, und ehe ihm ein Stern den Weg zu irgendeinem Dorf zeigt)
   watchBuilding(text => /^(Erstes Dorf|Feld|baue|village|versprochen)/.test(text) && say(text));
   const scouting = scout({ dimension, location: from }), { me } = await player();
-  me.teleport({ x: spawn.x + 0.5, y: 150, z: spawn.z + 0.5 });
+  me.teleport({ x: from.x + 0.5, y: 150, z: from.z + 0.5 });
   me.addEffect("slow_falling", 20000, { showParticles: false });
   const planned = await scouting;
   watchBuilding(undefined);
@@ -42,7 +54,8 @@ probe("Anfang der Welt", async ({ ok, player, wait }) => {
   const far = Math.round(Math.hypot(goal.place.x - from.x, goal.place.z - from.z));
   let place = placesNear(dimension, goal.place, 60, undefined, true)[0];
   say(`Samen ${world.seed}: ${place?.kind} in ${far} Blöcken, gesagt nach ${told} s, steht ${place?.standing}`);
-  ok(far >= LEAST && far <= MOST, `Samen ${world.seed}: Das erste Dorf liegt ${far} Blöcke weit weg statt ${LEAST} bis ${MOST}`);
+  // (den Anfang der Welt sucht das Spiel aus; an einem beliebigen Ort ist das Land ringsum manchmal schlechter)
+  ok(far >= (elsewhere ? 200 : LEAST) && far <= (elsewhere ? 450 : MOST), `Samen ${world.seed}: Das erste Dorf liegt ${far} Blöcke weit weg statt ${LEAST} bis ${MOST}`);
   for (let i = 0; i < 60 && !place?.standing; i++) {
     await wait(20);
     place = placesNear(dimension, goal.place, 60, undefined, true)[0];
