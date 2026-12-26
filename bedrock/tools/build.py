@@ -61,13 +61,13 @@ def link_scripts(scripts: Path) -> None:
         print(f"Probe {name} lädt nicht: {why}")
 
 
-def turn(most: int = 2):
-    """Ein Bau füllt einen Rechenkern ganz: Mehr als zwei zugleich (mehrere Arbeitsbäume auf einem Rechner) bremsen sich nur aus. Wartet, bis einer der Plätze frei ist, und
-    hält ihn bis zum Ende des Programms."""
+def turn(whole: bool):
+    """Ein Bau füllt einen Rechenkern ganz: Viele zugleich (mehrere Arbeitsbäume auf einem Rechner) bremsen sich nur aus. Wartet, bis ein Platz frei ist, und hält ihn
+    bis zum Ende des Programms. Ganze Bauten haben ihren eigenen Platz, damit die kurzen auf einem Grundpaket nicht hinter ihnen warten."""
     told = False
     while True:
-        for i in range(most):
-            f = open(Path(tempfile.gettempdir()) / f"kaw-bau-{i}.lock", "w")
+        for name in ("ganz",) if whole else ("0", "1"):
+            f = open(Path(tempfile.gettempdir()) / f"kaw-bau-{name}.lock", "w")
             try:
                 fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except OSError:
@@ -94,7 +94,9 @@ def main():
     p.add_argument("--grund")
     p.add_argument("--schau", action="store_true", help="mit Schaukasten (nur für eine Probefassung zum Anschauen)")
     a = p.parse_args()
-    place = turn()  # noqa: F841 – offen halten, sonst ist der Platz wieder frei
+    place = turn(not a.grund)  # noqa: F841 – offen halten, sonst ist der Platz wieder frei
+    if a.packen:
+        os.environ["KAW_OHNE_VORRAT"] = "1"                                               # Was hinausgeht, wird von Grund auf gezeichnet
     out = Path(a.ziel).resolve()
     for name in ("bp", "rp"):
         if (out / name).exists():

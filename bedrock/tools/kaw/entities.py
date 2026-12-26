@@ -1,11 +1,21 @@
 """Alle Wesen: Aussehen (entity_looks) und Verhalten (entity_minds)."""
+import ast
+import copy
+import hashlib
 import json
 import multiprocessing
 import os
+import pickle
 import re
+import shutil
+import subprocess
+import tempfile
+import time
+from collections import Counter
 from pathlib import Path
 
 from . import entity_minds
+from .common import BEDROCK, MOD, ROOT
 from .entity_looks import Look, Pictures
 from .entity_meshes import MeshLook
 from .entity_table import entry
@@ -39,15 +49,95 @@ def draw(ctx, pictures, name):
             "items": {k: v for k, v in ctx.item_textures.items() if k not in before[1]}}
 
 
+# ---------------------------------------------------------------------------------------------- Vorrat an fertig Gezeichnetem
+
+
+def _sources() -> dict:
+    """Diese Umwandler und alle, die sie beim Zeichnen benutzen: Name -> Text."""
+    here, seen, todo = Path(__file__).parent, {}, ["entities", "common", "entity_looks", "entity_meshes", "entity_table"]
+    while todo:
+        name = todo.pop()
+        file = here / f"{name}.py"
+        if name in seen or not file.exists():
+            continue
+        seen[name] = file.read_text(encoding="utf-8")
+        if name in ("entities", "common"):                       # (deren übrige Helfer haben mit dem Zeichnen nichts zu tun)
+            continue
+        for node in ast.walk(ast.parse(seen[name])):
+            if isinstance(node, ast.ImportFrom) and node.level == 1:
+                todo += [node.module.split(".")[0]] if node.module else [a.name for a in node.names]
+    return seen
+
+
+def _shelf(ctx):
+    """Alle Wesen zu zeichnen ist der längste Schritt eines Baus. Was schon einmal gezeichnet wurde, liegt darum bereit – in einem Ordner, dessen Name alles
+    enthält, wovon das Bild abhängt: diese Umwandler, die aufgezeichneten Modelle, die Bilder. None: ohne Vorrat zeichnen (Auslieferung, kein Git)."""
+    if os.environ.get("KAW_OHNE_VORRAT"):
+        return None
+    mark = hashlib.sha1()
+    for name, text in sorted(_sources().items()):
+        mark.update(f"{name}\n{text}".encode())
+    for archive in ("bilder", "modelle"):
+        mark.update((BEDROCK / f"export/{archive}.tar.xz").read_bytes())
+    mark.update(str(ctx.bases[2]).encode())
+    pictures = f"src/main/resources/assets/{MOD}/textures"
+    git = lambda *call: subprocess.run(["git", "-c", "core.quotepath=off", *call], cwd=ROOT, capture_output=True, check=True).stdout  # noqa: E731
+    try:
+        mark.update(git("rev-parse", f"HEAD:{pictures}"))
+        changed = git("status", "--porcelain", "-uall", "--", pictures)
+        for line in changed.decode().splitlines():
+            file = ROOT / line[3:].split(" -> ")[-1].strip('"')
+            mark.update(line.encode() + (file.read_bytes() if file.is_file() else b""))
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    store = Path(os.environ.get("KAW_CACHE") or Path(tempfile.gettempdir()) / "kaw_cache")
+    shelf = store / f"wesen_{mark.hexdigest()[:12]}"
+    shelf.mkdir(parents=True, exist_ok=True)
+    os.utime(shelf)
+    for old in sorted(store.glob("wesen_*"), key=lambda f: -f.stat().st_mtime)[5:]:
+        if time.time() - old.stat().st_mtime > 3600:
+            shutil.rmtree(old, ignore_errors=True)
+    return shelf
+
+
+def _aside(ctx, name, stage):
+    """Zeichnet ein Wesen in einen eigenen Ordner statt ins Paket."""
+    shutil.rmtree(stage, ignore_errors=True)
+    own = copy.copy(ctx)
+    own.out, own.bp, own.rp = stage, stage / "bp", stage / "rp"
+    own.from_base, own._author, own.amended, own.warnings, own.item_textures = set(), {}, Counter(), [], {}
+    own.bp.mkdir(parents=True)
+    own.rp.mkdir()
+    (stage / "ergebnis").write_bytes(pickle.dumps(draw(own, Pictures(own), name)))
+
+
 _worker = {}
 
 
-def _start(ctx):
-    _worker["ctx"], _worker["pictures"] = ctx, Pictures(ctx)
+def _start(ctx, shelf):
+    _worker["ctx"], _worker["pictures"], _worker["shelf"] = ctx, Pictures(ctx), shelf
 
 
 def _draw(name):
-    return draw(_worker["ctx"], _worker["pictures"], name)
+    ctx, shelf = _worker["ctx"], _worker["shelf"]
+    if shelf is None:
+        return draw(ctx, _worker["pictures"], name)
+    place = shelf / name
+    if not (place / "ergebnis").is_file():
+        stage = shelf / f".{name}-{os.getpid()}"
+        _aside(ctx, name, stage)
+        try:
+            stage.rename(place)
+        except OSError:                                          # ein anderer Bau war schneller
+            shutil.rmtree(stage, ignore_errors=True)
+    for pack, target in (("bp", ctx.bp), ("rp", ctx.rp)):
+        for file in (place / pack).rglob("*"):
+            if file.is_file():
+                goal = target / file.relative_to(place / pack)
+                goal.parent.mkdir(parents=True, exist_ok=True)
+                goal.unlink(missing_ok=True)
+                shutil.copyfile(file, goal)
+    return pickle.loads((place / "ergebnis").read_bytes())
 
 
 def known(ctx):
@@ -62,12 +152,14 @@ def run(ctx):
     only = set(filter(None, os.environ.get("KAW_WESEN", "").split(",")))
     names = [n for n in ctx.drawings if n not in ELSEWHERE and n not in EFFECTS and (not only or n in only)]
     ctx.models            # einmal auspacken, bevor sich die Arbeit teilt
+    shelf = _shelf(ctx)
+    ready = sum((shelf / n / "ergebnis").is_file() for n in names) if shelf else 0
     workers = int(os.environ.get("KAW_WORKERS", "2"))
-    if workers > 1:
-        with multiprocessing.get_context("fork").Pool(workers, _start, (ctx,), maxtasksperchild=60) as pool:
+    if workers > 1 and ready < len(names):
+        with multiprocessing.get_context("fork").Pool(workers, _start, (ctx, shelf), maxtasksperchild=60) as pool:
             results = list(pool.imap(_draw, names, 4))
     else:
-        _start(ctx)
+        _start(ctx, shelf)
         results = [_draw(n) for n in names]
     looks, clips, poses = known(ctx) if only else ({}, {}, {})
     done, without = 0, []
@@ -97,4 +189,4 @@ def run(ctx):
     entity_minds.run(ctx, VANILLA, drawn, ELSEWHERE | EFFECTS | ({n.split(":")[1] for n in ctx.entities} - only if only else set()))
     kinds = sorted(json.loads(f.read_text(encoding="utf-8"))["minecraft:entity"]["description"]["identifier"] for f in (ctx.bp / "entities").glob("*.json"))
     ctx.write("bp", "scripts/data/kinds.js", f"// Erzeugt: Kennungen aller Wesen, deren Verhalten im Paket steht.\nexport const KINDS = {json.dumps(kinds, separators=(',', ':'))};\n")
-    ctx.report(f"{done} Wesen gezeichnet, {len(without)} ohne Modell")
+    ctx.report(f"{done} Wesen gezeichnet ({ready} lagen bereit), {len(without)} ohne Modell")

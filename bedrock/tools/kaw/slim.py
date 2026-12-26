@@ -464,6 +464,7 @@ def particles(ctx):
 def lives(ctx):
     """Wie lange die Teilchen leben (fest, je `life`), damit core/fx.js mitzählen kann, wie viele gerade fliegen."""
     from klangnamen import weights
+    random.seed(20)                                                                       # (manche Dauer ist gewürfelt: gleiche Quellen, gleiche Datei)
     table = {id_: [w[2], w[3]] for id_, w in sorted(weights(ctx.rp / "particles").items())}
     ctx.write("bp", "scripts/data/lives.js", "// Erzeugt von tools/kaw/slim.py: eigenes Teilchen -> [Sekunden, dazu je `life`] (geschätzt aus seiner Datei).\n"
               f"export const LIVES = {json.dumps(table, separators=(',', ':'))};\n")
