@@ -5,7 +5,8 @@ import { probe } from "../lib/probe.js";
 import { withLoaded } from "../../world/load.js";
 
 const BIOMES = ["minecraft:beach", "minecraft:ocean", "minecraft:deep_ocean", "minecraft:lukewarm_ocean", "minecraft:cold_ocean", "minecraft:river", "minecraft:plains", "minecraft:forest", "minecraft:swampland",
-  "minecraft:taiga", "minecraft:jungle", "minecraft:savanna", "kingdomsatwar:coral_coast", "kingdomsatwar:storm_coast", "kingdomsatwar:royal_meadows", "kingdomsatwar:mist_moor", "kingdomsatwar:dragon_graveyard", "kingdomsatwar:wisteria_vale"];
+  "minecraft:taiga", "minecraft:jungle", "minecraft:savanna", "kingdomsatwar:coral_coast", "kingdomsatwar:storm_coast", "kingdomsatwar:royal_meadows", "kingdomsatwar:mist_moor", "kingdomsatwar:primeval_forest", "kingdomsatwar:rock_gorges",
+  "kingdomsatwar:ash_fields", "kingdomsatwar:frost_peaks", "kingdomsatwar:dragon_graveyard", "kingdomsatwar:wisteria_vale", "minecraft:roofed_forest", "minecraft:meadow", "minecraft:mesa"];
 const short = id => id.replace(/^\w+:/, "");
 probe("liegt in der Natur", async ({ ok, dimension, wait }) => {
   dimension.runCommand("gamerule domobspawning false");
@@ -43,4 +44,4 @@ probe("liegt in der Natur", async ({ ok, dimension, wait }) => {
     world.afterEvents.entitySpawn.unsubscribe(heard);
   }
   ok(most < 30, `bis zu ${most} Gegenstände auf 36 Chunks`);
-}, { seconds: 280 });
+}, { seconds: 460 });

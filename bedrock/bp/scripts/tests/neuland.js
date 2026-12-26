@@ -51,6 +51,7 @@ probe("Neues Land: abbauen", async ({ equal, ok, player, dimension: d, at, wait 
     sweep(d); d.runCommand(`fill ${at.x - 1} ${at.y} ${at.z} ${at.x + 1} ${at.y + 2} ${at.z + 1} air`);
     if (name.endsWith("vines")) put(d, spot(at, 0, 1), "minecraft:stone");
     put(d, at, name); hold(me, tool); await wait(12);
+    if (id(d, at) === "air") { put(d, at, name); await wait(4); }              // (der Schlag von eben war noch nicht zu Ende und hat gleich den nächsten Block mitgenommen)
     await act("breakBlock", at, "North");
     for (let i = 0; i < 400 && id(d, at) !== "air"; i++) await wait(1);
     await act("stop"); await wait(8);
