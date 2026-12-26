@@ -9,9 +9,12 @@ import { openHero } from "../../hero/menu_window.js";
 import { total } from "../../hero/state.js";
 import { setChapter } from "../../story/admin.js";
 import { openBoard } from "../../story/board.js";
+import { openChronicle } from "../../story/chronicle.js";
 import { introAt, introOf, watching } from "../../story/intro/index.js";
 import { arrive, resetStart, skipStart } from "../../story/start.js";
+import { openPrimer } from "../../story/primer.js";
 import { own } from "../../story/state.js";
+import { openSteps } from "../../story/steps.js";
 import { note, open, scene } from "../lib/augen.js";
 import { probe } from "../lib/probe.js";
 
@@ -48,6 +51,7 @@ async function crawl(player, start, name, wait, { wide = WIDE, most = 400 } = {}
 }
 
 probe("Neuling: Ankunft", async ({ ok, player, wait }) => {
+  open();                                            // (eine Probe davor könnte das Mithören abgestellt haben)
   scene("Welt betreten");
   const { me, act } = await player({ name: "Neuling" });
   // (in einer frischen Welt kommt erst die Frage nach der Art der Welt, dann „allein oder gemeinsam“)
@@ -76,10 +80,14 @@ probe("Neuling: Ankunft", async ({ ok, player, wait }) => {
   scene("Die erste Minute");
   answers(me, []);
   await wait(1300);
+  await crawl(me, () => openChronicle(me), "Geschichte", wait, { wide: [1] });
+  await crawl(me, () => openSteps(me, openChronicle), "Erste Schritte", wait, { wide: [9] });
+  await crawl(me, () => openPrimer(me), "Was hier anders ist", wait, { wide: [8] });
   await crawl(me, () => openHub(me), "Menü", wait);
 }, { seconds: 420 });
 
 probe("Neuling: Aufstieg", async ({ ok, player, wait }) => {
+  open();
   const { me } = await player({ name: "Neuling2" });
   answers(me, []);
   scene("Heldenstufen");

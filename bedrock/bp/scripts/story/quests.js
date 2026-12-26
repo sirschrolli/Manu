@@ -34,16 +34,19 @@ export const untilTomorrow = () => DAY - (gameTime() % DAY);
 /** Welche Stufen die drei Angebote haben: anfangs nur die erste, später die höheren. */
 export const tiers = level => (level >= LEVELS[3] ? [2, 3, 3] : level >= LEVELS[2] ? [1, 2, 2] : [1, 1, 1]);
 
-/** Würfelt Menge und Lohn (wer mehr bringen muss, bekommt mehr); Münzen immer in ganzen Silberstücken. */
-export function roll(chosen) {
+/** Würfelt Menge und Lohn (wer mehr bringen muss, bekommt mehr); Münzen immer in ganzen Silberstücken. `part`: nur ein Teil davon. */
+export function roll(chosen, part = 1) {
   const { tier, min, max } = chosen;
-  const amount = randInt(min, max);
-  const scale = 0.85 + 0.3 * (max === min ? 0.5 : (amount - min) / (max - min));
-  const quest = { id: chosen.id, amount, progress: 0, coins: Math.max(9, Math.round(DATA.coins[tier] * scale * (0.9 + 0.2 * Math.random()) / 9) * 9), xp: Math.round(DATA.xp[tier] * scale), reputation: DATA.reputation[tier] };
+  const whole = randInt(min, max), amount = Math.ceil(whole * part);
+  const scale = (0.85 + 0.3 * (max === min ? 0.5 : (whole - min) / (max - min))) * part;
+  const quest = { id: chosen.id, amount, progress: 0, coins: Math.max(9, Math.round(DATA.coins[tier] * scale * (0.9 + 0.2 * Math.random()) / 9) * 9), xp: Math.round(DATA.xp[tier] * scale),
+    reputation: Math.ceil(DATA.reputation[tier] * part) };
   if (Math.random() < DATA.bonus[tier] && STORY.jewels?.length) quest.bonus = pick(STORY.jewels);
   return quest;
 }
 
+/** Wer noch keinen Auftrag erfüllt hat, bekommt kleine: halb so viel zu tun für halb so viel Lohn. So sieht er bald, wie es geht. */
+const FIRST = 0.5;
 /** Ist ein neuer Tag, gibt es neue Angebote: verschiedene Vorlagen, keine, die der Spieler gerade schon hat. */
 export function refresh(player) {
   const mine = log(player);
@@ -55,7 +58,7 @@ export function refresh(player) {
     if (!open.length) continue;
     const chosen = pick(open);
     taken.add(chosen.id);
-    mine.offers.push(roll(chosen));
+    mine.offers.push(roll(chosen, mine.done || mine.active.length ? 1 : FIRST));
   }
   mine.day = today();
   save(player);

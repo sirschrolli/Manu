@@ -9,7 +9,9 @@ action.interact.kaw.ride=Aufsitzen
 # Gefährten
 kaw.begleiter.menu=Gefährten
 kaw.begleiter.body=Deine Drachen und zahmen Tiere
-kaw.begleiter.none=Noch gehört kein Tier zu dir. Drachen schlüpfen aus Eiern, die besiegte Drachen hinterlassen: Leg das Ei dorthin, wo es ihm gefällt (das steht auf dem Ei), und bleib in der Nähe. Viele andere Tiere gewinnst du mit ihrem Lieblingsfutter.
+kaw.begleiter.none=Noch gehört kein Tier zu dir. Viele gewinnst du mit ihrem Lieblingsfutter: Wölfe mit Knochen, Katzen mit rohem Fisch, Füchse mit rohem Hühnchen, Raben mit Goldklumpen, Eulen mit rohem Kaninchen, Brieftauben mit Körnern. Drachen schlüpfen aus Eiern, die besiegte Drachen hinterlassen: Leg das Ei dorthin, wo es ihm gefällt (das steht auf dem Ei), und bleib in der Nähe.
+kaw.begleiter.wolf.more=Er frisst dir aus der Hand, aber er traut dir noch nicht: mehr Knochen!
+kaw.begleiter.wolf.soon=Er wedelt schon mit dem Schwanz – bald gehört er zu dir.
 kaw.begleiter.back=Zurück
 kaw.begleiter.call=Zu mir rufen
 kaw.begleiter.call.wait=Noch %s Sekunden bis zum nächsten Ruf

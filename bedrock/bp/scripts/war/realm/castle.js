@@ -9,7 +9,7 @@ import { gameTime } from "../../core/clock.js";
 import { hand } from "../../core/coins.js";
 import { everyone } from "../../core/everyone.js";
 import { particle, sound } from "../../core/fx.js";
-import { write } from "../../core/store.js";
+import { playerBook, write } from "../../core/store.js";
 import { actionbar, join, t, tell, title } from "../../core/text.js";
 import { every, guard, job, later } from "../../core/time.js";
 import { chance, rand, randInt } from "../../core/vec.js";
@@ -18,7 +18,7 @@ import { placesNear } from "../../world/places.js";
 import { everyFighter } from "../fighter.js";
 import { MAX_TRIBUTE_DAYS, DAY, garrisonOf } from "./diplomacy.js";
 import { ensureEnvoy, envoysOf } from "./envoy.js";
-import { colored, realmOf, reinforcementFactor, ruler, shortName, tributeScale } from "./realms.js";
+import { colored, realmOf, reinforcementFactor, ruler, shortName, traits, tributeScale } from "./realms.js";
 import { castleOf, deaths, muster, vanish, warriorsOf } from "./warriors.js";
 import { conquer, conqueror, entry, isConquered, isLordless, losses, peek, sabotaged, save } from "./state.js";
 
@@ -101,8 +101,27 @@ export function relieve(place, realm, now = gameTime(), force = false) {
   return came;
 }
 
+/** Was man über eine Burg wissen muss, liest jeder, wenn er zum ersten Mal auf sie zugeht – nicht schon an der Grenze, wo er damit noch nichts anfangen kann. */
+const IN_SIGHT = 60, briefed = playerBook("kaw:castles_told", () => []);
+function brief(place, realm) {
+  if (isConquered(realm.id)) return;
+  const { x0, z0, x1, z1 } = place.box;
+  for (const player of everyone()) {
+    const { x, z } = player.location;
+    if (player.dimension.id !== "minecraft:overworld" || player.getGameMode() === "Spectator" || Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1)) > IN_SIGHT) continue;
+    const known = briefed.of(player);
+    if (known.includes(realm.id)) continue;
+    known.push(realm.id);
+    briefed.touch(player);
+    tell(player, realm.sign, " ", colored(realm), "§7: ", t("kaw.war.discover.hint", ruler(realm)));
+    tell(player, traits(realm));
+    tell(player, "§8", t("kaw.war.discover.envoy"));
+  }
+}
+
 every(100, () => {
   for (const { place, realm } of castlesNear()) {
+    brief(place, realm);
     const e = entry(realm.id);
     if (e.castle !== place.id) {
       e.castle = place.id;

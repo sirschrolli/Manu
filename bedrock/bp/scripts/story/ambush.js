@@ -187,8 +187,9 @@ export function chief(dimension, center, name) {
   return captain;
 }
 
-/** Das Lager der Bande: Feuer, zwei Zelte aus Stoff, Kisten – und die Bande selbst. Gibt { center, captain } zurück. */
-export function buildCamp(dimension, x, z, name) {
+/** Das Lager der Bande: Feuer, zwei Zelte aus Stoff, Kisten – und die Bande selbst: der Hauptmann und `crew` seiner Leute. Gibt { center, captain } zurück. */
+export const CREW = [["bandit_archer", -2, -2], ["bandit", 2, 1], ["bandit", -2, 1], ["bandit", 1, -3]];
+export function buildCamp(dimension, x, z, name, crew = CREW.length) {
   const center = clearing(dimension, x, z, 6, 40, true);
   if (!center) return undefined;
   level(dimension, center, 7);
@@ -213,7 +214,7 @@ export function buildCamp(dimension, x, z, name) {
   set(0, 0, 3, block("minecraft:spruce_log", { pillar_axis: "x" }));
   const spot = (dx, dz) => ({ x: center.x + dx + 0.5, y: center.y, z: center.z + dz + 0.5 });
   const captain = chief(dimension, center, name);
-  for (const [id, dx, dz] of [["bandit", 2, 1], ["bandit", -2, 1], ["bandit", 1, -3], ["bandit_archer", -2, -2]]) {
+  for (const [id, dx, dz] of CREW.slice(0, crew)) {
     const helper = dimension.spawnEntity(`kingdomsatwar:${id}`, spot(dx + rand(-0.3, 0.3), dz));
     helper.addTag("kaw_quest_gang");
   }

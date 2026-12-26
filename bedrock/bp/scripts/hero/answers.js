@@ -2,7 +2,7 @@
 import { answer } from "../core/bus.js";
 import { BRANCHES } from "../data/hero.js";
 import { has, hero } from "./state.js";
-import { branchFull } from "./tree.js";
+import { branchFull, spent, unspent } from "./tree.js";
 import { jewelsWorn } from "./worn.js";
 
 const OUTER = Object.keys(BRANCHES).filter(name => !name.startsWith("trunk"));
@@ -19,3 +19,4 @@ answer("meter", ({ player, id }) => {
 });
 // Wer unsterblich ist, behält in einer Kampfwelt sein Hab und Gut (das regelt das Thema der Bosse)
 answer("immortal", ({ player }) => has(player, "immortal") || undefined);
+answer("talents", ({ player }) => ({ free: unspent(hero(player)), spent: spent(hero(player)) }));

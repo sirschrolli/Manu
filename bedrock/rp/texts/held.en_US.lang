@@ -77,6 +77,7 @@ kaw.hero.abilities.how=One ability is chosen (★). This is how you use it:
 kaw.hero.abilities.use=Use now
 kaw.hero.abilities.choose=Choose
 kaw.hero.abilities.node=Show in the talent tree
+kaw.hero.goal.first=%s more hero experience to your first talent point
 kaw.hero.how=You earn hero experience for almost everything: monsters, ores, new lands, advancements and quests. Every level brings a talent point.
 kaw.hero.tree.all=All %s
 kaw.hero.tree.click=Click: learn one point

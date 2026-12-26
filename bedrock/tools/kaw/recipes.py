@@ -21,6 +21,8 @@ PATTERNS = {"surveyors_rod": ["S", "C", "S"], "clock_face": [" K ", "K K", " K "
 #: Passen zwei Rezepte zugleich, gewinnt die kleinere Zahl (sonst 0): Zwei Gersten nebeneinander sind Brötchen, in jeder anderen Lage Mehl – wie in Java,
 #: das der Kennung nach sucht
 LATER = {"flour_from_barley": 1}
+#: Was von Anfang an im Rezeptbuch steht: Das erste Ziel der Geschichte ist eine Siedlung, und niemand soll raten, was er dafür sammeln muss
+ALWAYS = {"town_banner"}
 #: Rezepte von Minecraft, die es in der Java-Mod nicht gibt (dort `data/minecraft/recipe` mit „never“), und welches von uns unter ihrer Kennung an ihre Stelle
 #: tritt: Den Kompass ersetzt der Wegkompass.
 INSTEAD = {"compass": "waystone_compass", "recovery_compass": "recovery_compass_from_waystone_compass", "map": "map_from_paper"}
@@ -89,7 +91,8 @@ class Recipes:
         keys = list(java["key"])
         for i, picked in enumerate(self.variants([java["key"][k] for k in keys])):
             table = dict(zip(keys, picked))
-            self.shape(self.number(name, i), PATTERNS.get(name, java["pattern"]), table, java["result"], self.unlock(picked, wanted))
+            unlock = {"context": "AlwaysUnlocked"} if name in ALWAYS else self.unlock(picked, wanted)
+            self.shape(self.number(name, i), PATTERNS.get(name, java["pattern"]), table, java["result"], unlock)
 
     def shape(self, name, pattern, table, result, unlock) -> None:
         used = Counter("".join(pattern))

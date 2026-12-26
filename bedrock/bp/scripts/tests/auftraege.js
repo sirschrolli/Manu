@@ -4,7 +4,7 @@ import { answer, ask, emit, on } from "../core/bus.js";
 import { total } from "../core/coins.js";
 import { openBoard } from "../story/board.js";
 import * as chains from "../story/chains.js";
-import { accept, canTake, log, MAX_ACTIVE, matches, ready, refresh, resetQuests, roll, take, template, TEMPLATES, tiers, turnIn } from "../story/quests.js";
+import { accept, canTake, heroLevel, log, MAX_ACTIVE, matches, ready, refresh, resetQuests, roll, take, template, TEMPLATES, tiers, turnIn } from "../story/quests.js";
 import { summonBoss } from "../boss/core/index.js";
 import { reset } from "../progress/store.js";
 import { CELL, enter, PEOPLED, placeById, strike } from "../world/places.js";
@@ -29,6 +29,8 @@ probe("Aufträge", async ({ ok, equal, player, dimension, at, wait }) => {
     const quest = roll(entry);
     ok(quest.amount >= entry.min && quest.amount <= entry.max && quest.coins >= 9 && quest.coins % 9 === 0 && quest.coins <= 190, `${entry.id}: ${JSON.stringify(quest)}`);
   }
+  const small = TEMPLATES.filter(entry => entry.tier === 1).map(entry => [entry, roll(entry, 0.5)]);
+  ok(small.every(([{ min, max }, quest]) => quest.amount >= min / 2 && quest.amount <= max / 2 + 1 && quest.coins === 9 && quest.xp <= 60 && quest.reputation === 2), `der allererste ist halb so groß: ${JSON.stringify(small.map(([, quest]) => quest))}`);
   const paid = { hero_xp: 0, reputation: 0 }, done = [], feats = [];
   for (const name of ["hero_xp", "reputation"]) on(name, ({ player, amount }) => player.name === "Auftrag" && (paid[name] += amount));
   on("quest_done", ({ player, id }) => player.name === "Auftrag" && done.push(id));
@@ -118,7 +120,7 @@ probe("Aufträge", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(camp.built && dimension.getBlock(camp)?.typeId === "minecraft:campfire", "das Lager steht");
   const captain = chains.log(me).gang.captain && world.getEntity(chains.log(me).gang.captain);
   ok(captain?.isValid && captain.typeId === "kingdomsatwar:bandit_captain", "der Hauptmann ist da");
-  equal(dimension.getEntities({ tags: ["kaw_quest_gang"], location: camp, maxDistance: 40 }).length, 5, "fünf Banditen");
+  equal([dimension.getEntities({ tags: ["kaw_quest_gang"], location: camp, maxDistance: 40 }).length, chains.crew(me)], [1 + chains.crew(me), 1 + Math.floor(heroLevel(me) / 8)], "der Hauptmann und, solange man allein und unerfahren ist, nur einer seiner Leute");
   captain?.kill();
   await wait(10);
   equal(chains.stepOf(me).kind, "bring", "Hauptmann gefallen");

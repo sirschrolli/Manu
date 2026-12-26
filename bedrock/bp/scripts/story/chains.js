@@ -12,7 +12,7 @@ import { STORY } from "../data/story.js";
 import { eagerly } from "../world/climate.js";
 import { PEOPLED, placeAt, placeById } from "../world/places.js";
 import { nearest } from "../world/plan.js";
-import { buildCamp, buildWagon, chief, wet } from "./ambush.js";
+import { buildCamp, buildWagon, chief, CREW, wet } from "./ambush.js";
 import { bearing, roundish } from "./chapters.js";
 import { creatureName, thingName } from "./names.js";
 import { have, hand_over, heroLevel, hunters, LEVELS, matches, reward } from "./quests.js";
@@ -226,12 +226,20 @@ const waited = player => {
   patience.set(player.id, n);
   return n;
 };
+/**
+ * Wie viele Leute der Hauptmann um sich hat. Diese Reihe steht jedem vom ersten Tag an offen, und alle vier auf einmal sind für einen allein zu viel: Ein simulierter
+ * Spieler mit Eisenrüstung und Schild, der nur draufschlägt, fällt gegen sie in wenigen Sekunden; gegen den Hauptmann und seinen Schützen hält er elf bis achtzehn
+ * durch (und hat ihn dann fast), gegen den Hauptmann allein gewinnt er drei von vier Kämpfen. Wer einzeln und unerfahren kommt, trifft darum nur auf den Schützen;
+ * mit der Heldenstufe und mit jedem Gefährten neben ihm werden es mehr.
+ */
+const SEASONED = 8;
+export const crew = player => Math.min(CREW.length, Math.floor(heroLevel(player) / SEASONED) + hunters(player, player).length);
 /** Baut den Ort des Kapitels am Ziel. Geht das nicht, lädt das Land noch – oder dort ist nur Wasser: Dann liegt er eben auf dem Trockenen zwischen dort und dem Spieler. */
 function raise(player, step, { x, z }) {
   const { dimension, location: here } = player, n = waited(player);
   for (const share of n % 5 ? [0] : [0, 0.3, 0.6, 0.9]) {
     const to = [x + (here.x - x) * share, z + (here.z - z) * share];
-    const made = step.kind === "site" ? buildWagon(dimension, ...to) : buildCamp(dimension, ...to, captainName(log(player)));
+    const made = step.kind === "site" ? buildWagon(dimension, ...to) : buildCamp(dimension, ...to, captainName(log(player)), crew(player));
     if (made) return made;
   }
   return undefined;

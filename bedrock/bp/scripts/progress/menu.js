@@ -47,7 +47,12 @@ export function almost(player, limit = 20) {
     if (!state || state.of < 2 || state.now <= 0) continue;
     found.push({ entry, share: state.now / state.of });
   }
-  return found.sort((a, b) => b.share - a.share).slice(0, limit).map(({ entry }) => entry);
+  // (von einer Reihe wie „10, 50, 100 Fortschritte“ nur das Nächste)
+  const rows = new Set(), next = ({ entry: { id, kind, list, meter } }) => {
+    const row = meter ?? (list.length ? `${kind} ${list}` : id);
+    return !rows.has(row) && rows.add(row);
+  };
+  return found.sort((a, b) => b.share - a.share).filter(next).slice(0, limit).map(({ entry }) => entry);
 }
 
 export function openProgress(player) {

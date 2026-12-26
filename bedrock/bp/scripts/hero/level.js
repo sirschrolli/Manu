@@ -84,10 +84,10 @@ export function celebrate(player, before, level) {
       // ohne Kamera (Probenspieler) geht es auch
     }
   }
-  // was sich mit der Stufe im Baum öffnet – nur, was der Held schon sieht
+  // was sich mit der Stufe im Baum öffnet – nur, was der Held schon sieht (beim ersten Mal alle acht Wege auf einmal: Da genügt der Hinweis auf den Baum selbst)
   const data = hero(player);
   const opened = NAMES.filter(name => NODES[name].l > before && NODES[name].l <= level && reached(data, name));
-  if (opened.length) {
+  if (opened.length && before > 0) {
     const names = opened.slice(0, 8).flatMap((name, i) => [i ? "§7, §r" : "", tone(BRANCHES[NODES[name].b].color), t(`hero.kingdomsatwar.skill.${name}`)]);
     tell(player, "§6", t("hero.kingdomsatwar.tree_opened", join(...names, opened.length > 8 ? "§7 …" : "")));
   }

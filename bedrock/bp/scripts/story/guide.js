@@ -1,15 +1,18 @@
-// Der Wegweiser: Er zeigt immer zum nächsten Ziel der Geschichte – oder zu einem Ort, den der Spieler in der Chronik wählt. Zu sehen ist er
-// als Stern auf der Ortungsleiste; wer die Chronik in der Hand hält, liest darüber Pfeil, Entfernung und Namen.
+// Der Wegweiser: Er zeigt immer zum nächsten Ziel der Geschichte (am Anfang: zum nächsten Dorf) – oder zu einem Ort, den der Spieler in der Chronik wählt. Wer
+// stirbt, den führt er zurück zu seinen Sachen. Zu sehen ist er als Stern auf der Ortungsleiste; wer die Chronik in der Hand hält, liest darüber Pfeil,
+// Entfernung und Namen – oder, wo es keinen Ort dazu gibt, was als Nächstes zu tun ist.
 import { LocationWaypoint, WaypointTexture, world } from "@minecraft/server";
-import { ask } from "../core/bus.js";
+import { ask, on } from "../core/bus.js";
+import { gameTime } from "../core/clock.js";
 import { everyone } from "../core/everyone.js";
 import { actionbar, join, t, tell } from "../core/text.js";
-import { every } from "../core/time.js";
+import { every, guard, later } from "../core/time.js";
 import { bearing, ELEMENTS, roundish } from "./chapters.js";
 import * as icons from "./icons.js";
 import { nearestVillage } from "./locate.js";
 import { locate, placeName } from "./places.js";
 import { current, defeated, lair, DEFEATED, own, seal } from "./state.js";
+import { nextLine, stepTarget } from "./steps.js";
 import { TARGETS } from "./track.js";
 
 const OVERWORLD = "minecraft:overworld";
@@ -40,6 +43,7 @@ export function storyTarget(player) {
   const { id, dragon } = current(player);
   const here = player.dimension.id;
   const circle = () => ({ name: placeName("seal_circle"), place: here === OVERWORLD ? locate("seal_circle", player.location, here) : undefined });
+  if (id === "kingdom") return stepTarget(player);
   if (id === "chronicle" || id === "seal") return circle();
   if (dragon) {
     if (shardWaits()) return circle();
@@ -87,8 +91,32 @@ export async function toVillage(player) {
 const THERE = 40;
 function arrived(player) {
   const { guide } = own.of(player);
-  if (guide?.once && player.dimension.id === full(guide.dimension) && bearing(player.location, guide).distance < THERE) aim(player, null);
+  if (guide?.once && player.dimension.id === full(guide.dimension) && bearing(player.location, guide).distance < (guide.near ?? THERE) || guide?.until < gameTime()) aim(player, guide.after ?? null);
 }
+
+// ------------------------------------------------------------------------------------------------------------------ Zurück zu den eigenen Sachen
+/** Spieler -> wo er gerade gefallen ist */
+const fallen = new Map();
+/** So nah (Blöcke) muss er kommen; so lange (Ticks) zeigt der Stern dorthin, danach wieder zum vorigen Ziel. Aus einer Kampfwelt oder einem Dungeon führt kein Weg zurück. */
+const PICK_UP = 6, FADES = 12000, OPEN = /^minecraft:|:(shadow_world|fae_realm|the_void|the_abyss|urmeer)$/;
+on("player_died", ({ player }) => {
+  const { x, y, z } = player.location, { id: dimension, heightRange } = player.dimension;
+  // (wer in die Leere stürzt, hat alles verloren)
+  if (!world.gameRules.keepInventory && OPEN.test(dimension) && y > heightRange.min) fallen.set(player.id, { x: Math.floor(x), y: Math.floor(y), z: Math.floor(z), dimension });
+});
+world.afterEvents.playerSpawn.subscribe(guard("Zurück zu den Sachen", ({ player, initialSpawn }) => {
+  const at = fallen.get(player.id);
+  if (!at || initialSpawn || !fallen.delete(player.id)) return;
+  // (erst sagt das Spiel, dass er noch schwach ist)
+  later(60, () => {
+    if (!player.isValid || !["Survival", "Adventure"].includes(player.getGameMode())) return;
+    const { guide } = own.of(player), found = bearing(player.location, at), here = player.dimension.id === at.dimension, dropped = { name: t("kaw.story.guide.fallen"), ...at };
+    if (here && found.distance < PICK_UP) return;
+    if (guide !== "off") aim(player, { ...dropped, once: true, near: PICK_UP, until: gameTime() + FADES, after: guide?.near ? guide.after : guide });
+    tell(player, "§e", !here ? t("kaw.story.guide.fallen.elsewhere") : found.here ? t("kaw.story.guide.fallen.near")
+      : t("kaw.story.guide.fallen.far", roundish(found.distance), t(`direction.kingdomsatwar.${found.direction}`)), guide === "off" || !here ? "" : join(" ", t("kaw.story.guide.fallen.star")));
+  }, "Zurück zu den Sachen");
+}));
 
 /** „Siegelkreis · 340 Blöcke“ mit einem Pfeil, der sich mit dem Blick dreht. */
 export function pointer(player, found = target(player)) {
@@ -138,8 +166,9 @@ const BOOK = "kingdomsatwar:chronicle";
 every(8, () => {
   for (const player of everyone()) {
     if (player.getComponent("minecraft:equippable")?.getEquipment("Mainhand")?.typeId !== BOOK) continue;
-    const text = pointer(player);
+    const text = pointer(player), next = text ? undefined : nextLine(player);
     if (text) actionbar(player, text);
+    else if (next) actionbar(player, "§e", next);
   }
 }, "Wegweiser in der Hand");
-world.afterEvents.playerLeave.subscribe(({ playerId }) => stars.delete(playerId));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => void (stars.delete(playerId), fallen.delete(playerId)));

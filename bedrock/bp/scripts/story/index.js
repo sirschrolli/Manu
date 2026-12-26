@@ -17,6 +17,7 @@ import "./guide.js";
 import "./locate.js";
 import "./moments.js";
 import "./narrator.js";
+import "./primer.js";
 import "./seal.js";
 import "./riddle.js";
 import "./start.js";

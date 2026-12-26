@@ -32,3 +32,21 @@ Gemessen am Film vom Gerät: Wechselt eine Anzeige zu einem Bild, das es noch ni
   (vorher 67 %); beim Schneiden erreichen auf dem Realm 72 bis 96 % mindestens neunzig Punkte (vorher 47 %).
 
 Brauen, Knacken und Melken sind in Java keine Geschicklichkeitsspiele und hier auch nicht.
+
+## Die ersten zwei Stunden für jemanden, der die Mod nicht kennt (26.12.)
+
+Mitgelesen mit `tests/lang/neuling.js` und `tools/augen.py`, geprüft mit `tests/erste_schritte.js`. Die Geschichte ist dieselbe; in Java gibt es diese Hilfen nicht.
+
+| Wo man hängen blieb | Was jetzt geschieht |
+|---|---|
+| Das erste Ziel (eine Siedlung gründen) liegt ein bis zwei Stunden entfernt, dazwischen führte nichts | Kleine Schritte (`story/steps.js`): erste Nacht, Dorf, Auftrag, Lohn, Siedlung, erster Getreuer, nebenbei Talent, Gefährte, Räuberhauptmann. Der nächste steht im Hauptmenü und in der Chronik samt „so geht es“, alle neun auf einer eigenen Seite. Verlangt wird keiner, und wer schon weiter ist, bekommt sie still abgehakt. |
+| Den Weg zum ersten Dorf zeigte nur ein versteckter Knopf | Der goldene Stern zeigt in Kapitel I von selbst zum nächsten Dorf, dort zum Gildenherold, später zur eigenen Siedlung. Gemessen an acht Startorten einer Welt, in der schon der Weltgenerator die Dörfer setzt: 96 bis 1247 Blöcke, die Mitte bei 700, also zwei bis drei Minuten im Laufschritt. |
+| In der ersten Minute sechs Nachrichten im Chat, vier davon über Burgen und Tasten | Drei Nachrichten, nacheinander. Wie man eine Burg erobert, steht erst da, wenn man auf eine zugeht; die Begrüßung nennt mit der Tastatur gleich die Zahl fürs Menü; die Taste der Fähigkeit nennt das Spiel, wenn man die erste lernt. |
+| Niemand warnte vor der ersten Nacht (Monster halten doppelt so viel aus) | Ein Hinweis am ersten Abend, solange es noch hell ist. |
+| Nach dem Tod war unklar, wo die eigenen Sachen liegen | Der Stern führt zehn Minuten lang dorthin, danach wieder zum alten Ziel (nicht aus Kampfwelten, Dungeons und der Leere). |
+| Das Rezept des Stadtbanners erschien erst, wenn man ein Banner besaß | Es steht von Anfang an im Rezeptbuch. |
+| „Nächstes Ziel: 18 neue Talente – Heldenstufe 20“ schon auf Stufe 0; beim ersten Aufstieg acht Namen, manche doppelt | „Noch 170 Heldenerfahrung bis zu deinem ersten Talentpunkt“, und beim ersten Aufstieg nur der Hinweis auf den Baum. |
+| Ein Wolf nahm Knochen um Knochen, ohne dass man sah, ob es hilft | Eine Zeile sagt, dass er zutraulicher wird. Steht zum ersten Mal ein zähmbares Tier in der Nähe, nennt das Spiel sein Lieblingsfutter (zwei Arten, dann nicht mehr). |
+| Aufträge verlangten Salz oder Rosenquarz, ohne zu sagen, wo es das gibt | Bei Waren der Mod steht der Fundort dabei. Der allererste Auftrag ist halb so groß und bringt halb so viel. |
+| Der erste Hauptmann stand mit vier Leuten im Lager; ein einzelner Neuling in Eisen fiel in wenigen Sekunden | Kommt man allein und unter Heldenstufe 8, steht nur sein Schütze bei ihm, danach je acht Stufen und je Gefährten einer mehr, höchstens vier wie in Java. Gemessen mit einem simulierten Spieler, der nur draufschlägt (Eisen, Schild): gegen Hauptmann und Schützen 0 von 5, hält aber bis zu 18 Sekunden durch und bringt ihn auf 6 bis 39 von 80; gegen den Hauptmann allein 3 von 4. |
+| Was hier anders ist als in Minecraft, musste jeder selbst herausfinden | Acht kurze Seiten „Was hier anders ist“ bei den Büchern und in der Chronik (`story/primer.js`). |

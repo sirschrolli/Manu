@@ -107,8 +107,12 @@
 //   use_gate           player, key, block, face     ja, wenn sich dort ein Tor öffnete (Feenstaub, Herz der Schatten, Rissschlüssel)   Bauwerke
 //   defeated_here      id, at, dimension            liegt der Boss dieses Horts besiegt am Boden?                       Bosse
 //   recall_boss        player, id, at, dimension    ja, wenn er für eine Gabe wiederkommt                               Bosse
-//   locate             id, from, dimension          { x, y, z, dimension, standing } des nächsten Bauwerks – anfangs   Geschichte (story/locate.js)
-//                                                   nichts, denn gesucht wird nebenher: ein paar Ticks später noch einmal fragen
+//   locate             id, from, dimension          { x, y, z, dimension, standing, kind } des nächsten Bauwerks – anfangs   Geschichte (story/locate.js)
+//                                                   nichts, denn gesucht wird nebenher: ein paar Ticks später noch einmal fragen („village“: ein Dorf, gleich welches)
+//   talents            player                       { free, spent }: freie und vergebene Talentpunkte           Held
+//   menu_key           player                       die Zahl, die das Menü öffnet (nur, wer mit der Tastatur spielt)      Held
+//   companions         player                       wie viele Tiere ihm gehören                                 Begleiter
+//   tames              id                           womit man ein solches Tier zähmt (Kennung des Futters)      Begleiter
 //   quest_target       player                       { name, x, y, z }, wohin ihn seine Questreihe gerade führt (Oberwelt)      Geschichte (story/chains.js)
 //   town               player                       { tier 1–5, residents, beds, buildings, crowned, center … }  Siedlung
 //   crown              player                       [Nyxar, Stadt, Ansehen, Thronsaal, Krone] – was zur Krönung schon da ist  Siedlung

@@ -137,6 +137,7 @@ siege.kingdomsatwar.crew.selected.siege_tower=%s wartet auf Befehle – zeige au
 siege.kingdomsatwar.no_ammo=Keine Munition – antippen mit %s lädt nach
 siege.kingdomsatwar.placed=%s aufgestellt – antippen zum Bedienen
 siege.kingdomsatwar.ready=Bereit – springen!
+tooltip.kingdomsatwar.brew_kettle.shift=Dort stehen auch alle Rezepte
 vampire.kingdomsatwar.bat_hint=Du kannst jetzt die Gestalt einer Fledermaus annehmen – das kostet Blut, und die Sonne holt dich herunter. Du findest sie in der Chronik unter „Vampir“.
 vampire.kingdomsatwar.path.level_up.hint=Ein Punkt ist frei – in der Chronik unter „Vampir“, dann „Blutpfad“.
 ## Kurze Texte, die in Java neben einem Bild stehen und hier allein

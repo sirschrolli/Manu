@@ -85,6 +85,7 @@ export function forget(owner, id) {
 }
 /** Alle Gefährten eines Spielers: [[Kennung, Eintrag]]. */
 export const companionsOf = player => Object.entries(companions.data[player.id] ?? {});
+answer("companions", ({ player }) => companionsOf(player).length);
 
 /** Dieses Wesen gehört ab jetzt `player`. */
 export function bond(entity, player, mode = 0) {

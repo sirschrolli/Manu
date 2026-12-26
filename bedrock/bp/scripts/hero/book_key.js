@@ -4,7 +4,7 @@
 // Gemeldet wird nur „von Platz a nach Platz b“, nicht, ob es eine Zahl oder das Mausrad war. Ein Sprung über mehrere Plätze ist eine Zahl und gilt sofort.
 // Ein Schritt zum Nachbarn (auch 1 und 9 sind Nachbarn) gilt erst, wenn er dort kurz stehen bleibt – und gar nicht, wenn er gerade am Rad dreht.
 import { system, world } from "@minecraft/server";
-import { ask } from "../core/bus.js";
+import { answer, ask, on } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { onKeyboard } from "../core/device.js";
 import { everyone } from "../core/everyone.js";
@@ -64,7 +64,10 @@ export function keysText(player) {
   return menu && ability ? t("kaw.hero.keys.both", key, key) : t(menu ? "kaw.hero.keys.menu" : "kaw.hero.keys.ability", key);
 }
 
-// Einmal erfährt es jeder, der mit der Tastatur spielt: sobald er seine Chronik hat und gerade nichts anderes ansteht
+// Einmal erfährt es jeder, der mit der Tastatur spielt: sobald er seine Chronik hat und gerade nichts anderes ansteht. Wer neu ist, hat die Zahl fürs Menü schon
+// bei der Begrüßung gelesen (story/chronicle.js), und die der Fähigkeit nennt ihm das Spiel, wenn er seine erste lernt (learn.js).
+answer("menu_key", ({ player }) => (onKeyboard(player) && setting(player, "book_key") ? bookKey(player) : undefined));
+on("welcomed", ({ player, key }) => key && set(player, "keys_told", true));
 const since = new Map(), SETTLED = 300;
 every(60, () => {
   for (const player of everyone()) {

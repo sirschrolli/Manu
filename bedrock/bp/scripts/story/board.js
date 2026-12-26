@@ -32,6 +32,11 @@ export function questGoal(quest) {
   if (target) return t("gui.kingdomsatwar.quests.hunt", quest.amount, t(`quest.kingdomsatwar.target.${target}`));
   return t("gui.kingdomsatwar.quests.collect", quest.amount, tag ? t(`quest.kingdomsatwar.group.${tag === "minecraft:logs" ? "timber" : "wool"}`) : thingName(item));
 }
+/** Wo es eine Ware der Mod gibt – nach denen von Minecraft muss niemand fragen. */
+const whereabouts = quest => {
+  const { item } = template(quest);
+  return item?.startsWith("kingdomsatwar:") ? join("§b", t(`kaw.quest.find.${item.slice(14)}`), "§r") : undefined;
+};
 /** Ein laufender Auftrag, kurz genug für einen Knopf: „12/12 Eisenbarren“. */
 function standOf(player, quest) {
   const { item, tag, target } = template(quest);
@@ -74,7 +79,7 @@ function openOffer(player, herald, quest) {
   const full = log(player).active.length >= MAX_ACTIVE;
   return list(player, {
     title: questName(quest), picture: icon(quest),
-    body: lines(questGoal(quest), "", join("§7", t("gui.kingdomsatwar.quests.tier", template(quest).tier), "§r"), join("§6", t("gui.kingdomsatwar.quests.reward"), "§r"), rewardLine(quest), ...(full ? ["", join("§c", t("gui.kingdomsatwar.quests.full"), "§r")] : [])),
+    body: lines(questGoal(quest), whereabouts(quest), "", join("§7", t("gui.kingdomsatwar.quests.tier", template(quest).tier), "§r"), join("§6", t("gui.kingdomsatwar.quests.reward"), "§r"), rewardLine(quest), ...(full ? ["", join("§c", t("gui.kingdomsatwar.quests.full"), "§r")] : [])),
     entries: [
       !full && { text: t("gui.kingdomsatwar.quests.accept"), icon: ITEM("silver_coin"), run: p => {
         if (!near(p, herald) || !accept(p, quest)) return tell(p, "§7", t("kaw.quest.gone"));
@@ -89,7 +94,7 @@ function openQuest(player, herald, quest) {
   const can = ready(player, quest);
   return list(player, {
     title: questName(quest), picture: icon(quest),
-    body: lines(questGoal(quest), join("§e", t("gui.kingdomsatwar.quests.count", progressOf(player, quest), quest.amount), "§r"), "", join("§6", t("gui.kingdomsatwar.quests.reward"), "§r"), rewardLine(quest), "",
+    body: lines(questGoal(quest), whereabouts(quest), join("§e", t("gui.kingdomsatwar.quests.count", progressOf(player, quest), quest.amount), "§r"), "", join("§6", t("gui.kingdomsatwar.quests.reward"), "§r"), rewardLine(quest), "",
       join("§7", t(can ? (herald ? "kaw.quest.ready.here" : "kaw.quest.ready") : "gui.kingdomsatwar.quests.not_ready"), "§r")),
     entries: [
       can && herald && { text: t("gui.kingdomsatwar.quests.turn_in"), icon: ITEM("gold_coin"), run: p => {
@@ -123,6 +128,7 @@ function openChain(player, herald, chain) {
     else if (step.kind === "slay") body.push(join("§d", t("gui.kingdomsatwar.chains.where_unknown"), "§r"));
     if (!chains.atHerald(step)) body.push(join("§7", t("gui.kingdomsatwar.chains.outside"), "§r"));
   }
+  if (state === "open" && !herald) body.push("", join("§e", t("kaw.quest.chain.begin"), "§r"));
   if (state === "locked") body.push("", join("§c", t("gui.kingdomsatwar.chains.locked", [0, 0, 30, 80][chain.tier]), "§r"));
   if (state === "busy") body.push("", join("§c", t("gui.kingdomsatwar.chains.busy"), "§r"));
   if (state !== "done") body.push("", join("§6", t("gui.kingdomsatwar.chains.reward"), "§r"), rewardLine({ ...chain, bonus: undefined }), ...(chain.bonus ? [join("§d", t("gui.kingdomsatwar.chains.reward_bonus"), "§r")] : []));

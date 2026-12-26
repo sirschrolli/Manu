@@ -5,7 +5,7 @@
 // Gezeichnet liegen sie als Kacheln in Reihen: der Held, sein Abenteuer, sein Reich und der Rest (`ROWS`; auf der Kachel steht `tile`, wenn es das gibt, sonst
 // `text`). Jede Kachel hat ihren festen Platz, denn die Tasten 1 bis 9 drücken sie: Wo `show` noch nein sagt, `faint(player)` aber ja, liegt sie blass da und
 // erklärt sich; `filler: true` füllt nur eine Lücke. Wer die einfachen Fenster hat, bekommt eine Liste: Auf ein Handy passen etwa acht Knöpfe, am PC rollt das
-// Mausrad – dort dürfen es ein paar mehr sein. Die Bücher (order 60 bis 69) liegen zusammen hinter einem Knopf, und was dann noch zu viel ist, hinter „Mehr …“.
+// Mausrad – dort dürfen es ein paar mehr sein. Die Bücher (order 59.5 bis 69) liegen zusammen hinter einem Knopf, und was dann noch zu viel ist, hinter „Mehr …“.
 import { world } from "@minecraft/server";
 import { COLUMNS, FIRST_TILE, PAGES, ROWS as LEVELS } from "../data/windows.js";
 import { onKeyboard } from "./device.js";
@@ -35,7 +35,7 @@ const body = (player, all) => heads.filter(({ tiles }) => all || !tiles).map(({ 
   }
 }).filter(part => part.length);
 
-const MOST = { keyboard: 11, other: 8 }, BOOK = [60, 69], BOOKS_ICON = "textures/kaw/item/loose_book_icon", MORE_ICON = "textures/ui/permissions_custom_dots";
+const MOST = { keyboard: 11, other: 8 }, BOOK = [59.5, 69], BOOKS_ICON = "textures/kaw/item/loose_book_icon", MORE_ICON = "textures/ui/permissions_custom_dots";
 const isBook = ({ order = 100 }) => order >= BOOK[0] && order <= BOOK[1];
 const asked = (question, player) => {
   try {

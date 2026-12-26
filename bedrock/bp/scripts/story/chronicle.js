@@ -1,7 +1,7 @@
 // Die Chronik des Siegels: der erste Eintrag des Hauptmenüs. Vorn stehen das Kapitel, seine Ziele und wohin es geht; dahinter die ganze
 // Geschichte, die gefundenen Orte, die Bosse und der Wegweiser (wie `ChronicleScreen` in Java, für kleine Bildschirme geordnet).
 import { CommandPermissionLevel, CustomCommandStatus, ItemLockMode, ItemStack, world } from "@minecraft/server";
-import { ask } from "../core/bus.js";
+import { ask, emit } from "../core/bus.js";
 import { command } from "../core/components.js";
 import { everyone } from "../core/everyone.js";
 import { hubBody, menuEntry, openHub } from "../core/hub.js";
@@ -17,7 +17,9 @@ import { lostEntries } from "./keepsakes.js";
 import { chapterGoal, chapterLabel, chapterName } from "./narrator.js";
 import { creatureName, worldName } from "./names.js";
 import { locate, placeName } from "./places.js";
+import { openPrimer } from "./primer.js";
 import { AWAKE, current, defeated, DEFEATED, has, lair, own, reach, seal } from "./state.js";
+import { begin, newcomer, nextHow, nextLine, stepsEntry } from "./steps.js";
 import { COLORS, TARGETS, update } from "./track.js";
 
 export const BOOK = "kingdomsatwar:chronicle";
@@ -51,7 +53,10 @@ export function goals(player, part) {
   const past = part.last.index < now.index;
   const reached = flag => past || has(player, flag);
   switch (part.id) {
-    case "kingdom": return [goal(said("goal.town"), reached("town_founded")), goal(said("goal.recruit"), reached("recruited")), ...(past ? [] : [hint(t(has(player, "town_founded") ? "kaw.story.hint.recruit" : "kaw.story.hint.town"))])];
+    case "kingdom": {
+      const next = past ? undefined : nextLine(player);
+      return [goal(said("goal.town"), reached("town_founded")), goal(said("goal.recruit"), reached("recruited")), ...(next ? ["", join("§e", next, "§r"), hint(nextHow(player))] : [])];
+    }
     case "chronicle": return [goal(said("goal.read"), true), goal(said("goal.find_circle"), reached("found_circle")), hint(placeHint(player, "circle", circle(player)))];
     case "dragons": return [
       goal(said("goal.defeat", defeated()), defeated() >= 6),
@@ -127,7 +132,9 @@ export function openChronicle(player) {
     body,
     entries: [
       ...lostEntries(player),
+      stepsEntry(player, openChronicle),
       { text: t("kaw.story.read"), icon: ICON("chronicle"), run: p => openChapter(p, part) },
+      ...(part.id === "kingdom" ? [{ text: t("kaw.help.title"), icon: "textures/items/spyglass", run: p => openPrimer(p, openChronicle) }] : []),
       { text: t("kaw.story.guide"), info: found ? brief(player, found) : t(own.of(player).guide === "off" ? "kaw.story.guide.off" : "kaw.story.guide.free"), icon: ICON("dragon_compass_icon"), run: openGuide },
       { text: t("kaw.story.chapters"), icon: ICON("fire_seal_shard"), run: openChapters },
       { text: t("kaw.story.places"), icon: ICON("waystone_compass_16"), run: openPlaces },
@@ -282,11 +289,14 @@ export function giveChronicle(player) {
   return true;
 }
 
-/** Beim ersten Betreten: Die Chronik liegt im Inventar, und der Spieler erfährt, wozu sie da ist. */
+/** Beim ersten Betreten: Die Chronik liegt im Inventar, und der Spieler erfährt, wozu sie da ist – mit der Tastatur auch gleich, welche Zahl sie öffnet. */
 export function welcome(player) {
   giveChronicle(player);
   if (!reach(player, "chronicle_given")) return;
-  tell(player, "§e", t("kaw.story.welcome"));
+  begin(player);
+  const key = ask("menu_key", { player });
+  tell(player, "§e", key ? t("kaw.story.welcome.key", key) : t("kaw.story.welcome"));
+  emit("welcomed", { player, key });
 }
 
 /** Alle paar Sekunden: Jeder hat genau eine, und sie ist gebunden (Bücher aus älteren Fassungen sind es noch nicht). */
@@ -338,8 +348,8 @@ const OPENED = "menu_opened";
 hubBody(player => {
   reach(player, OPENED);
   const now = current(player);
-  const next = chapterGoal(now);
-  return next ? [heading(now), join("§e", t("chapter.kingdomsatwar.goal", next), "§r")] : [heading(now)];
+  const next = chapterGoal(now), step = nextLine(player);
+  return [heading(now), next && join("§e", t("chapter.kingdomsatwar.goal", next), "§r"), step && join("§f", step, "§r"), step && newcomer(player) && join("§7", t("kaw.step.where"), "§r")].filter(Boolean);
 }, { order: 10 });
 
 // Wer das Menü nach ein paar Minuten noch nie geöffnet hat, erfährt es noch einmal
@@ -349,7 +359,9 @@ every(1200, () => {
   for (const player of everyone()) {
     if (has(player, OPENED) || has(player, "chronicle_read") || !has(player, "chronicle_given") || ask("waiting", { player })) continue;
     minutes.set(player.id, (minutes.get(player.id) ?? 0) + 1);
-    if (REMIND.includes(minutes.get(player.id)) && (holds(player) || giveChronicle(player))) tell(player, "§e", t("kaw.story.remind"));
+    if (!REMIND.includes(minutes.get(player.id)) || !holds(player) && !giveChronicle(player)) continue;
+    const key = ask("menu_key", { player });
+    tell(player, "§e", key ? t("kaw.story.remind.key", key) : t("kaw.story.remind"));
   }
 }, "Erinnerung ans Menü");
 world.afterEvents.playerLeave.subscribe(({ playerId }) => void minutes.delete(playerId));

@@ -18,6 +18,7 @@
 //     rules: [ … ]                                     weitere Regeln fürs Antippen (companions/touch.js), vor „Befehl“
 //   });
 import { ItemStack } from "@minecraft/server";
+import { answer } from "../core/bus.js";
 import { pose } from "../core/body.js";
 import { heal, health } from "../core/combat.js";
 import { particle, sound } from "../core/fx.js";
@@ -112,9 +113,16 @@ const hurtNow = entity => {
   return !!h && h.currentValue < h.effectiveMax;
 };
 
+/** Kennung -> womit man es zähmt; die drei von Minecraft, die mit Futter zahm werden, stehen gleich da. Was sich erst einen Kampf liefert, steht nicht dabei. */
+const FOODS = new Map([["minecraft:wolf", "minecraft:bone"], ["minecraft:cat", "minecraft:cod"], ["minecraft:parrot", "minecraft:wheat_seeds"]]);
+answer("tames", ({ id }) => FOODS.get(id));
+
 export function pet(ids, k) {
   const list = [ids].flat();
-  for (const id of list) pets.add(id);
+  for (const id of list) {
+    pets.add(id);
+    if (k.food && !k.refuses) FOODS.set(id, k.food[0]);
+  }
   const foods = new Set(k.food);
   touch(list, [
     {

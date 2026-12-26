@@ -7,7 +7,7 @@ import { ARMS, BRANCHES, NODES } from "../data/hero.js";
 import { G } from "./glyphs.js";
 import { learn, reset } from "./learn.js";
 import { tone } from "./level.js";
-import { hero, levelFor } from "./state.js";
+import { hero, levelFor, total } from "./state.js";
 import { branchName, branchTone, effectOf, hint, nodeLines, sign, skillName } from "./texts.js";
 import { blocked, branchFull, CROWNS, crownOf, earned, IN_BRANCH, inArm, inBranch, isCrown, JEWELS, jewelOf, LEGEND, nextGoal, points, resetCost, revealed, spent, suggest, unspent } from "./tree.js";
 
@@ -35,8 +35,9 @@ function nodeButton(data, name, run) {
   };
 }
 
-/** „Nächstes Ziel: … ab Stufe …“ – oder `undefined`, wenn er alles erreicht hat. */
+/** „Nächstes Ziel: … ab Stufe …“ – oder `undefined`, wenn er alles erreicht hat. Vor der ersten Stufe: wie weit es bis zum ersten Talent ist. */
 export function goalLine(data) {
+  if (!levelFor(data.xp)) return ["§7", t("kaw.hero.goal.first", total(1) - Math.floor(data.xp))];
   const goal = nextGoal(data);
   if (!goal) return undefined;
   const what = goal.known.length ? skillName(goal.known[0]) : t(goal.count === 1 ? "hero.kingdomsatwar.goal.talent" : "hero.kingdomsatwar.goal.talents", goal.count);

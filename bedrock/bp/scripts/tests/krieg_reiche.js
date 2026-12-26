@@ -6,6 +6,7 @@ import { fools } from "../war/realm/disguise.js";
 import { announceVillage, hoist, villagePrice } from "../war/realm/villages.js";
 import { alert, eyesOn, intruder } from "../war/realm/watch.js";
 import { gameTime } from "../core/clock.js";
+import { watchTexts } from "../core/text.js";
 import { windowOpen } from "../core/menu.js";
 import { standNear } from "../core/walk.js";
 import { count, give, total as purse } from "../core/coins.js";
@@ -109,6 +110,8 @@ probe("Reiche: Burg", async ({ ok, equal, player, dimension, wait }) => {
   // ein simulierter Spieler hält keine Gegend geladen: Das macht eine Tickfläche – auch noch für die nächste Probe
   await world.tickingAreaManager.createTickingArea("kaw_burg", { dimension: place.dimension, from: { x: place.x - 40, y: 0, z: place.z - 40 }, to: { x: place.x + 40, y: 0, z: place.z + 40 } });
   say("Burg", realm.id, realm.design, [place.x, place.y, place.z], `nach ${Math.round((Date.now() - over) / 1000)} s`);
+  const read = [];
+  watchTexts((who, kind, text) => who.id === me.id && read.push(JSON.stringify(text)));
   // über dem Hof warten, bis alle da sind
   for (let i = 0; i < 40 && place.entry.s < 3; i++) {
     me.teleport({ x: place.x, y: place.y + 60, z: place.z });
@@ -121,6 +124,8 @@ probe("Reiche: Burg", async ({ ok, equal, player, dimension, wait }) => {
   ok(men.every(f => f.w.c === place.id && f.w.p), "ohne Posten");
   equal(envoysOf(realm.id).length, 1, "der Gesandte");
   await wait(100);
+  equal(["hint", "envoy"].map(id => read.filter(line => line.includes(`kaw.war.discover.${id}`)).length), [1, 1], "wer auf eine Burg zugeht, liest einmal, was man über sie wissen muss");
+  watchTexts(undefined);
   // wer im Hof umhergeht, entfernt sich ein Stück von seinem Platz; die anderen stehen
   ok(men.every(f => f.entity.isValid && far(f.entity.location, { x: f.w.p[0] + 0.5, z: f.w.p[2] + 0.5 }) < (f.role.walks ? 16 : 2.5)), `nicht am Posten: ${men.map(f => (f.entity.isValid ? far(f.entity.location, { x: f.w.p[0] + 0.5, z: f.w.p[2] + 0.5 }).toFixed(1) : "fort"))}`);
   // mit der weißen Fahne an den Hof

@@ -131,6 +131,7 @@ siege.kingdomsatwar.crew.selected.siege_tower=%s awaits orders – point at the 
 siege.kingdomsatwar.no_ammo=No ammunition – tap it with %s to reload
 siege.kingdomsatwar.placed=%s set up – tap to man it
 siege.kingdomsatwar.ready=Ready – jump!
+tooltip.kingdomsatwar.brew_kettle.shift=All recipes are listed there too
 vampire.kingdomsatwar.bat_hint=You can now take the shape of a bat – it costs blood, and the sun brings you down. Find it in the chronicle under “Vampire”.
 vampire.kingdomsatwar.path.level_up.hint=A point is free – in the chronicle under “Vampire”, then “Blood path”.
 ## Short texts that stand next to a picture in Java and alone here

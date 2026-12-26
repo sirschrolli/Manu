@@ -77,6 +77,7 @@ kaw.hero.abilities.how=Eine Fähigkeit ist gewählt (★). So setzt du sie ein:
 kaw.hero.abilities.use=Jetzt einsetzen
 kaw.hero.abilities.choose=Auswählen
 kaw.hero.abilities.node=Im Talentbaum zeigen
+kaw.hero.goal.first=Noch %s Heldenerfahrung bis zu deinem ersten Talentpunkt
 kaw.hero.how=Heldenerfahrung bekommst du für fast alles: Monster, Erze, neue Gegenden, Erfolge und Aufträge. Jede Stufe bringt einen Talentpunkt.
 kaw.hero.tree.all=Alle %s
 kaw.hero.tree.click=Klick: einen Punkt lernen

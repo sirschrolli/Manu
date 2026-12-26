@@ -42,9 +42,13 @@ const AREA = 512, AGAIN = 200, PATIENCE = 6000, LIMIT = 200;
 /** „Welt|Art|Gegend“ -> { place: Kennung des Orts, next: Tick der nächsten Suche, tries, busy } */
 const areas = new Map();
 
+/** Diese Art gibt es nicht als Bauwerk: das nächste Dorf, gleich in welchem Stil. */
+const VILLAGE = "village", VILLAGES = ["village_clay", "village_nordic", "village_stilt", "village_timber"], CLOSE = 800, WIDE = 3000;
+const fits = (place, kind) => (kind === VILLAGE ? VILLAGES.includes(place.kind) : place.kind === kind);
+
 async function look(entry, kind, dimension, from) {
   try {
-    const place = await nearest(kind, dimension, from);
+    const place = await (kind === VILLAGE ? nearestVillage(dimension, from) : nearest(kind, dimension, from));
     if (place) entry.place = place.id;
     entry.tries = place ? 0 : entry.tries + 1;
   } catch (error) {
@@ -63,7 +67,7 @@ function around(kind, name, dimension, from) {
     areas.set(key, (entry = { place: undefined, next: 0, tries: 0, busy: false }));
   }
   let place = entry.place && placeById(entry.place);
-  if (place && place.kind !== kind) {
+  if (place && !fits(place, kind)) {
     place = entry.place = undefined;
     entry.next = 0;
   }
@@ -78,19 +82,19 @@ function around(kind, name, dimension, from) {
 /** Der Ort selbst (ein `Place` aus world/places.js) oder nichts – solange noch gesucht wird. */
 export function whereabouts(kind, from, dimension) {
   const name = worldOf(dimension);
-  if (!name || !SITES[kind]) return undefined;
+  if (!name || !SITES[kind] && kind !== VILLAGE) return undefined;
   const there = typeof dimension === "string" ? world.getDimension(dimension) : dimension;
   return RULES.alone[kind] ? fixed(kind, name, there, from) : around(kind, name, there, from);
 }
 
 answer("locate", ({ id, from, dimension }) => {
   const place = whereabouts(String(id).replace(/^.*:/, ""), from, dimension);
-  return place && { x: place.x, y: place.y, z: place.z, dimension: place.dimension.id, standing: place.standing };
+  return place && { x: place.x, y: place.y, z: place.z, dimension: place.dimension.id, standing: place.standing, kind: place.kind };
 });
 
 // ------------------------------------------------------------------------------------------------ Das nächste Dorf
-const VILLAGES = ["village_clay", "village_nordic", "village_stilt", "village_timber"], CLOSE = 800, WIDE = 3000;
-/** Eines, das in der Nähe schon steht oder vorgemerkt ist – sonst wird im nächsten passenden Land eines vorgemerkt. (Dauert einen Augenblick.) */
+/** Eines, das in der Nähe schon steht oder vorgemerkt ist – sonst wird im nächsten passenden Land eines vorgemerkt. (Dauert einen Augenblick; wer nicht warten
+ *  will, fragt `ask("locate", { id: "village", from, dimension })`.) */
 export async function nearestVillage(dimension, from) {
   const known = within => placesNear(dimension, from, within, undefined, true).find(place => VILLAGES.includes(place.kind));
   if (known(CLOSE)) return known(CLOSE);

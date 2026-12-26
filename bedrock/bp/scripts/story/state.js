@@ -78,7 +78,7 @@ export function tellOnce(player, moment) {
 /** Zurück auf Anfang (Befehl und Proben). */
 export function resetPlayer(player) {
   const given = has(player, "chronicle_given");
-  Object.assign(own.of(player), { flags: given ? ["chronicle_given"] : [], found: [], places: [], card: -1, told: [], quiet: 0, guide: null });
+  Object.assign(own.of(player), { flags: given ? ["chronicle_given"] : [], found: [], places: [], card: -1, told: [], quiet: 0, guide: null, step: undefined });
   own.touch(player);
 }
 export function resetWorld() {

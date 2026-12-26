@@ -21,7 +21,9 @@ export function giveBone(wolf, player) {
   consume(player);
   sound(wolf.dimension, "random.eat", wolf.location, { volume: 0.7, pitch: 1.1 });
   if (got < need) {
+    // (nach ein paar Knochen gäben die meisten auf: Dass jeder zählt, muss man lesen können)
     feelings(wolf, false);
+    actionbar(player, "§e", t(got * 2 < need ? "kaw.begleiter.wolf.more" : "kaw.begleiter.wolf.soon"));
     return;
   }
   taming.tame(player);                                                       // das Spiel meldet es, das Buch der Gefährten trägt ihn ein

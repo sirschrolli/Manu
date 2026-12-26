@@ -14,7 +14,7 @@ import { castleOf, announceWar } from "./warriors.js";
 import { castlePlace } from "./castle.js";
 import { declareWar } from "./diplomacy.js";
 import { MAX_STONES, MIN_STONES, MORGEN, area, hullOf, inHull, reachOf } from "./hull.js";
-import { colored, fullName, realmAt, realmOf, ruler, shortName, traits } from "./realms.js";
+import { colored, fullName, realmAt, realmOf, ruler, shortName } from "./realms.js";
 import { atWar, conqueror, isConquered, isLordless } from "./state.js";
 import { standingBetween } from "./lords.js";
 import { STONE_ARMS } from "../../data/war.js";
@@ -250,16 +250,11 @@ const seenBook = playerBook("kaw:realms_seen", () => []);
 export const realmsSeen = player => seenBook.of(player);
 const where = new Map();
 export const watchers = [];
-/** Der große Titel beim ersten Betreten eines Reichs. */
+/** Der große Titel beim ersten Betreten eines Reichs. (Wie man eine Burg erobert, steht erst da, wenn er auf sie zugeht: castle.js) */
 export function announceRealm(player, realm) {
   const owned = isConquered(realm.id);
   title(player, colored(realm), owned ? join("§6", t("realm.kingdomsatwar.discover.conquered")) : isLordless(realm.id) ? join("§7", t("realm.kingdomsatwar.discover.leaderless")) : join("§7", t("realm.kingdomsatwar.discover.ruler", ruler(realm))),
     { fadeIn: 15, stay: 80, fadeOut: 25 });
-  if (!owned) {
-    tell(player, realm.sign, " ", colored(realm), "§7: ", t("kaw.war.discover.hint", ruler(realm)));
-    tell(player, traits(realm));
-    tell(player, "§8", t("kaw.war.discover.envoy"));
-  }
   sound(player.dimension, "event.raid.horn", player.location, { volume: 0.6, pitch: 1.15 });
 }
 function look(player) {
