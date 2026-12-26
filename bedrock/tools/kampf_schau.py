@@ -142,11 +142,11 @@ def frame(cast, effects, sheets, film, tick, ground, size, behind):
     return Image.fromarray(np.clip(image, 0, 255).astype(np.uint8))
 
 
-def crowd(cast, film):
+def crowd(cast, film, step=4):
     """Wie viel vom Bild der Körper aus nächster Nähe (unter zwei Blöcken) einnimmt: (längste Zeit am Stück über einem Drittel in Ticks, größter Anteil)."""
     longest = run = 0
     most = 0.0
-    for tick in range(0, film["b"][-1][0] + 1 if film["b"] else 1, 2):
+    for tick in range(0, film["b"][-1][0] + 1 if film["b"] else 1, step):
         boss, me = at_time(film["b"], tick), at_time(film["m"], tick)
         eye = np.array([me[0], me[1] + 1.62, me[2]])
         d = np.array([boss[0], boss[1] + film["h"] * 0.42, boss[2]]) - eye
@@ -157,7 +157,7 @@ def crowd(cast, film):
         clips = [("idle", tick / 20)] + ([(gesture[1], (tick - gesture[0]) / 20 * gesture[2])] if gesture and gesture[1] else [])
         cast.draw(view, image, depth, film["e"], film["l"], film["s"], (boss[:3], boss[3], 1), clips)
         share = float((depth < 2).mean())
-        most, run = max(most, share), run + 2 if share > 1 / 3 else 0
+        most, run = max(most, share), run + step if share > 1 / 3 else 0
         longest = max(longest, run)
     return longest, most
 
@@ -177,7 +177,7 @@ def main():
     if a.bild == "nah":
         for name, film in reel.items():
             ticks, share = crowd(cast, film)
-            print(f"{name:44s}{ticks:4d} Ticks, höchstens {share:4.0%}{'   <<<' if ticks >= 8 else ''}")
+            print(f"{name:44s}{ticks:4d} Ticks, höchstens {share:4.0%}{'   <<<' if ticks >= 8 else ''}", flush=True)
         return
     out = Image.new("RGB", (size[0] * a.zeit, (size[1] + 12) * len(reel)), (24, 24, 30))
     pen = ImageDraw.Draw(out)

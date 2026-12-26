@@ -54,14 +54,15 @@ probe("kampfwelt", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(4);
   equal(sphere.getBlock(floor)?.typeId, kind, "Explosionen lassen die Bühne heil");
 
-  // Sturz in die Tiefe
+  // Sturz in die Tiefe (solange der Boss zum ersten Mal erwacht, tut den Zuschauern nichts weh: boss/core/unveil.js)
+  for (let i = 0; i < 80 && a.me.getEffect("resistance"); i++) await wait(5);
   const h = a.me.getComponent("minecraft:health");
   h.resetToMaxValue();
   await wait(12);
   a.me.teleport({ x: fight.center.x + 40, y: fight.center.y - 20, z: fight.center.z });
   await wait(12);
   ok(a.me.location.y > fight.center.y - 6, `nach dem Sturz nicht zurückgeworfen (${a.me.location.y})`);
-  ok(h.currentValue < h.effectiveMax, "der Sturz tut nicht weh");
+  ok(h.currentValue < h.effectiveMax, `der Sturz tut nicht weh (${h.currentValue} von ${h.effectiveMax}, ${a.me.getEffects().map(e => e.typeId)})`);
   // auch ein Soldat, der mitkam, geht nicht verloren
   const own = fight.fighters.find(f => !f.player), soldier = own && world.getEntity(own.id);
   if (ok(soldier?.isValid && soldier.dimension.id === sphere.id, `der Soldat kam nicht mit (${JSON.stringify(own)})`)) {

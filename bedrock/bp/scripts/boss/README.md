@@ -114,6 +114,8 @@ für dieses Wesen) und `room: { min, max }` – sein Raum: Er verlässt ihn nich
   Saum: Auf Schnee und Quarz sieht man sie so gut wie auf Schlacke. Ringe überspringt man (`jump`), hinter Mauern ist man vor Strahl und Vernichtung sicher.
 - **Gerecht**: Über einen Realm sieht der Spieler alles rund drei Ticks später, und wir erfahren ebenso spät, wohin er läuft (`fx.DELAY`). `boss.around` und `boss.cone` verschonen darum, wer gerade hinausläuft, Warnkreise sind so viel früher voll,
   und was über den Boden läuft (Welle, Sichel, Strahl), trifft dort, wo man es sieht: Eigene Wellen prüfen ihre Front von vor `DELAY` Ticks. Für eigene Formen: `caught(wesen, ort => …)` in `core/foes.js`.
+- **Freie Sicht**: Niemandem füllt seine eigene Niederlage den Bildschirm. `spray` macht seine Funken dort klein, wo jemandes Augen sind, `beam`, `line` und `arc` verblassen eine Armlänge vor
+  ihm, `blast` zeigt die Wolke nur denen, die nicht in ihr stehen. Körper bleiben drei Blöcke weg (`tests/bossabstand.js`).
 
 Der Boss kann: `boss.hit(liste, { damage, push: [weg, hoch], from, afflict, once })`, `boss.around(ort, radius, höhe)`, `boss.cone(…)`, `boss.foes.all()`, `boss.hurt`, `boss.push`, `boss.fling`,
 `boss.mouth`, `boss.point(x, y, z)`, `boss.center`, `boss.forward`, `boss.angleTo(ort)`, `boss.sees(wesen)`, `boss.ground(ort)`, `boss.inside(ort, radius)`, `boss.arena`, `boss.gesture`, `boss.pose`,

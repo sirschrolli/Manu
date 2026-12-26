@@ -3,7 +3,7 @@ import { probe } from "./lib/probe.js";
 import { trials } from "./lib/bosse3.js";
 
 probe("bosse3_alte_a", t => trials(t, {
-  brood_mother: { spots: { web: 8, pounce: 8 } }, crypt_king: { spots: { cleave: 3 } },
+  brood_mother: { spots: { web: 8, pounce: 8, venom: 2.4 } }, crypt_king: { spots: { cleave: 3 } },
   rune_warden: { spots: { beam: 10, ward: 3 } }, troll_father: { spots: { boulder: 12, spin: 4, roar: 6 } },
 }), { seconds: 150 });
 probe("bosse3_alte_b", t => trials(t, {

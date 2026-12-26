@@ -35,8 +35,9 @@ export function film(boss, me, at) {
         let thing = now.o.get(e.id);
         if (!thing) {
           if (now.o.size > 60) continue;
-          now.o.set(e.id, (thing = [e.typeId.replace("kingdomsatwar:", ""), property(e, "look") ?? 0, []]));
+          now.o.set(e.id, (thing = [e.typeId.replace("kingdomsatwar:", ""), 0, []]));
         }
+        thing[1] = property(e, "look") || thing[1];                  // (im selben Tick, in dem sie gesetzt wird, nennt das Spiel noch die alte)
         const turn = e.getRotation();
         thing[2].push([t, ...spot(e.location), r(turn.y, 1), r(turn.x, 1), property(e, "stage") ?? 0]);
       }

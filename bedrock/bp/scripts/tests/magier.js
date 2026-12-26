@@ -7,7 +7,11 @@ import { probe } from "./lib/probe.js";
 const QUIET = ["blink", "images", "shield", "renew"];
 const mage = (t, element, x, z, more) => trial(t, `kingdomsatwar:${element}_mage`, { x, z, size: 26, maybe: QUIET, linger: 45, ...more, after: ({ loot }) => t.ok(loot.length >= 3, `${element}: Beute ${loot.join(", ")}`) });
 /** Der Spieler tritt dicht vor ihn (er weicht sonst aus). */
-const close = ({ boss, me }) => me.teleport({ x: boss.pos.x + 1.9, y: 120, z: boss.pos.z }, { facingLocation: boss.center });
+const close = ({ boss, me }) => {
+  if (boss.attack) boss.endAttack();                       // (er steht still: Mitten in einem Zauber blinzelte er fort)
+  boss.idle = 1e6;
+  me.teleport({ x: boss.pos.x + 1.9, y: 120, z: boss.pos.z }, { facingLocation: boss.center });
+};
 
 probe("magier_1", async t => {
   const { ok, wait } = t;

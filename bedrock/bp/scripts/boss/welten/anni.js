@@ -288,12 +288,12 @@ const rollback = art("rollback", 7, 76, {
     if (i === 52) boss.say("windup", 2, 1.2);
     if (i > 50 && i < 60) {
       boss.turnTo(run.lunge, 30);
-      if (flat(run.lunge, boss.pos) > 3.4) boss.walk(0.75);
+      if (flat(run.lunge, boss.pos) > 5) boss.walk(0.75);                    // (näher hinge sein Schopf beim Schlag in fremden Augen)
       else boss.stop();
       if (i % 3 === 0) ghost(boss, 8);
     } else boss.stop();
     if (i !== 62) return;
-    const at = boss.ground(boss.point(0, 1, 2.4));
+    const at = boss.ground(boss.point(0, 1, 3.8));
     boss.say("smash", 3, 1);
     boss.shake(26, 0.6, 10);
     fx.blast(dimension, { ...at, y: at.y + 0.5 });

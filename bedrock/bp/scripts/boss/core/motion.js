@@ -57,8 +57,8 @@ export const MOTION = {
     if (this.def.berth !== undefined) return this.def.berth;
     const { width, height: tall } = this.body;
     if (tall < 2.9 && width < 1.6) return 0;
-    // so weit, dass er noch zuschlagen kann (Reichweite eines Wesens in Java) – und der Spieler auch
-    return Math.min(width * 0.5 + Math.min(2, tall * 0.5, 0.8 + width * 0.55), Math.sqrt(4 * width * width + 0.6) - 0.4);
+    // so weit, dass man ihm ins Gesicht sieht – und doch so nah, dass er noch zuschlagen kann (Reichweite eines Wesens in Java) und der Spieler auch (drei Blöcke)
+    return Math.min(width * 0.5 + Math.min(2.6, tall * 0.65, 1.2 + width * 0.6), Math.sqrt(4 * width * width + 0.6) - 0.4);
   },
   /** Schiebt sanft hinaus, wer in seiner Figur steht: am Rand kaum, in der Mitte fest. */
   makeRoom() {

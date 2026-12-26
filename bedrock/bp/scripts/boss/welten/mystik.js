@@ -111,7 +111,8 @@ function dove(boss, target, at, v, hunt) {
   });
 }
 
-/** Verschwindetrick: eine Rauchwolke, und sie ist fort. Funken zeigen, wo sie wiederkommt – hinter ihrem Ziel, den Zauberstab voran. */
+/** Verschwindetrick: eine Rauchwolke, und sie ist fort. Funken zeigen, wo sie wiederkommt – hinter ihrem Ziel, den Zauberstab voran. Zehn Ticks vor dem Stich steht
+ *  der Ort fest und trägt einen Ring: Wer dann losläuft, ist weg. */
 const vanish = art("vanish", 4, 46, {
   turn: 0, weight: (boss, target, d) => (d > 7 || Math.random() < 0.5 ? 1 : 0),
   tick(boss, target, i, run) {
@@ -128,10 +129,11 @@ const vanish = art("vanish", 4, 46, {
       conceal(boss);
       boss.vel = { x: 0, y: 0, z: 0 };
     }
+    if (i === 21 && run.at) fx.circle(dimension, boss.ground(run.at, 2, 6), 3.4, 10, { color: MAGIC });
     if (i < 27) {
       const look = target.getViewDirection(), back = toward({ x: 0, z: 0 }, { x: -look.x, z: -look.z }, boss.forward), l = target.location;
       const at = { x: l.x + back.x * 2.4, y: l.y + 1, z: l.z + back.z * 2.4 };
-      run.at = { ...at, y: (groundY(dimension, at, 2, 6) ?? l.y) + 0.6 };
+      if (i < 21 || !run.at) run.at = { ...at, y: (groundY(dimension, at, 2, 6) ?? l.y) + 0.6 };
       if (i >= 17 && i % 2 === 1) {
         fx.column(dimension, "star", run.at, 0.35, 1.8, { n: 8, up: 0.6, size: 0.22, color: GOLD, ticks: 8 });
         fx.burst(dimension, "star", { ...run.at, y: run.at.y + 1.2 }, { n: 4, radius: 0.4, speed: 0.3, color: MAGIC });

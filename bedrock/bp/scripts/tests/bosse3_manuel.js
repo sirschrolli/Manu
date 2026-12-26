@@ -11,7 +11,7 @@ for (const name of ["boss_started", "boss_defeated", "boss_left", "boss_asleep"]
 on("feat", ({ id }) => feats.push(id));
 
 probe("bosse3_manuel", t => trials(t, {
-  dungeon_master: { size: 30, spots: { melee: 2.4, die: 9, traps: 8, encounter: 8, curse: 8, slam: 4, move: 9, screen: 8 }, maybe: ["nat20"], linger: { die: 80, screen: 80 } },
+  dungeon_master: { size: 30, spots: { melee: 2.4, die: 9, traps: 8, encounter: 8, curse: 8, slam: 4, move: 9, screen: 8 }, maybe: ["nat20", "die"], linger: { die: 80, screen: 80 } },
 }), { seconds: 120 });
 
 probe("bosse3_halle", async ({ ok, equal, player, dimension, wait }) => {

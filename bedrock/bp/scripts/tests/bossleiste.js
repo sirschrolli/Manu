@@ -9,7 +9,7 @@ import { FIELDS, LETTERS, MARKS } from "../data/bars.js";
 const ID = "kingdomsatwar:fire_dragon_boss";
 
 probe("bossleiste", async ({ ok, equal, player, dimension, wait }) => {
-  const { at } = await stage(dimension, { x: 300, size: 40 });
+  const place = await stage(dimension, { x: 300, size: 40 }), { at } = place;
   const { me } = await player({ at: { x: at.x + 8, y: at.y, z: at.z } });
   const body = steel(me);
   equal(message(me), "", "ohne Boss gibt es keine Nachricht");
@@ -102,4 +102,7 @@ probe("bossleiste", async ({ ok, equal, player, dimension, wait }) => {
   ok(end.some(p => p.steht === "o" && p.jetzt < 60) && end.at(-1).steht === "x", `Tod: ${end.map(p => p.steht + p.jetzt).join(" ")}`);
   await wait(20);
   equal(message(me), "", "danach steht nichts mehr da");
+  // Er stirbt zu Ende, ehe die nächste Probe denselben Platz nimmt (sonst zählte sie seine Beute und sein Ei mit)
+  for (let i = 0; i < 80 && boss.valid; i++) await wait(5);
+  place.clean();
 });

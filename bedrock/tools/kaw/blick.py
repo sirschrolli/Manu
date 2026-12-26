@@ -193,7 +193,7 @@ def particles(call, effect, second, eye):
     age, c = second - tick / 20, effect["components"]
     if age < 0:
         return
-    shared = {**values, "emitter_age": age}
+    shared = {"eyes": 99, "near": 1, **values, "emitter_age": age}          # (ältere Aufnahmen kennen die freie Sicht noch nicht)
     # Zähler, die bei 0 beginnen; die Vorgaben, die der Bau davorsetzt („… ?? 1“), braucht hier keiner: Das Script gibt alles mit
     for name, value in re.findall(r"variable\.(\w+) = ([\d.]+)(?=;)", c.get("minecraft:emitter_initialization", {}).get("creation_expression", "")):
         shared[name] = float(value)

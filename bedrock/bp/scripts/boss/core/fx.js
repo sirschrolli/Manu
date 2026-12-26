@@ -203,13 +203,30 @@ function strip(dimension, from, to, tile, { wide = 0.12, ticks = 6, color = 0xff
   const dir = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z }, far = Math.hypot(dir.x, dir.y, dir.z);
   if (far >= 0.05) spawn(dimension, "beam", from, tile === SEAMED ? lit(color) : color, { tile, n: Math.min(12, Math.ceil(far / 5)), far, size: wide, life: ticks / 20, alpha }, dir);
 }
-/** Eine klare Linie: Laser, Faden, Blitz. `wide`: halbe Breite; `seam`: mit dunklem Saum, für den Boden. Vor den Augen dessen, den sie trifft, verblasst sie. */
+/** Dieselbe, an einem Ende (`fadeA`, `fadeB`) verblassend. */
+function fading(dimension, a, b, fadeA, fadeB, look) {
+  const far = dist(a, b), k = Math.min(0.45, 1.6 / far), over = Math.min(0.1, 0.6 / far);
+  if (far < 0.2) return;
+  if (fadeA) strip(dimension, a, along(a, b, k + over), FADING, look);
+  if (fadeB) strip(dimension, along(a, b, 1 - k - over), b, FADING, look);
+  strip(dimension, fadeA ? along(a, b, k) : a, fadeB ? along(a, b, 1 - k) : b, SOFT, look);
+}
+/** Führt diese Strecke dicht an jemandes Augen vorbei? Dann, bei welchem Anteil. */
+function brushes(dimension, a, b, far) {
+  const d = { x: (b.x - a.x) / far, y: (b.y - a.y) / far, z: (b.z - a.z) / far };
+  for (const { location: l } of everyoneIn(dimension.id)) {
+    const x = l.x - a.x, y = l.y + 1.6 - a.y, z = l.z - a.z, s = x * d.x + y * d.y + z * d.z;
+    if (s > 3 && s < far - 3 && x * x + y * y + z * z - s * s < 2.2) return s / far;
+  }
+}
+/** Eine klare Linie: Laser, Faden, Blitz. `wide`: halbe Breite; `seam`: mit dunklem Saum, für den Boden. Vor den Augen dessen, den sie trifft oder streift, verblasst sie. */
 export function beam(dimension, from, to, { seam = false, ...look } = {}) {
   if (seam) return strip(dimension, from, to, SEAMED, look);
-  const [a, b] = atArmsLength(dimension, from, to), far = dist(a, b), k = Math.min(0.45, 1.6 / far), over = Math.min(0.1, 0.6 / far);
-  if (a !== from) strip(dimension, a, along(a, b, k + over), FADING, look);
-  if (b !== to) strip(dimension, along(a, b, 1 - k - over), b, FADING, look);
-  strip(dimension, a === from ? a : along(a, b, k), b === to ? b : along(a, b, 1 - k), SOFT, look);
+  signs.heard?.("linie", from, dist(from, to), look.ticks ?? 6);
+  const [a, b] = atArmsLength(dimension, from, to), far = dist(a, b), at = (look.wide ?? 0.12) >= 0.1 && far > 6 ? brushes(dimension, a, b, far) : undefined;
+  if (at === undefined) return fading(dimension, a, b, a !== from, b !== to, look);
+  fading(dimension, a, along(a, b, at - 1.4 / far), a !== from, true, look);
+  fading(dimension, along(a, b, at + 1.4 / far), b, true, b !== to, look);
 }
 
 /** Ein Punkt der Bahn am Boden: So folgt die Linie Stufen und Hängen. */
@@ -242,10 +259,7 @@ export function lane(dimension, from, to, half, ticks, { color = 0xff5030 } = {}
 
 /** Funken entlang der Strecke. Lichtlinien („glow“) sind gemalt statt gepunktet, wenn sie nicht streuen sollen. */
 export function line(dimension, sprite, from, to, { n, spread = 0.15, size = 0.25, ticks = 8, up = 0, color, glow } = {}) {
-  if (sprite === "glow" && spread < 0.4 && !up) {
-    signs.heard?.("linie", from, dist(from, to), ticks);
-    return beam(dimension, from, to, { wide: size * 0.75, ticks: ticks + 1, color });
-  }
+  if (sprite === "glow" && spread < 0.4 && !up) return beam(dimension, from, to, { wide: size * 0.75, ticks: ticks + 1, color });
   const [row, tone, end] = look(sprite, color, glow, dimension, from);
   const dir = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z };
   signs.heard?.("linie", from, dist(from, to), ticks);
@@ -266,12 +280,22 @@ export function flat(dimension, shape, at, r0, r1, ticks, { color = 0xffffff, al
   spawn(dimension, glow && gloom(dimension, at) ? "flat_glow" : "flat", { x: at.x, y: at.y + 0.07, z: at.z }, color, { tile, r0, r1, life: ticks / 20, alpha, spin, a0: angle, sink }, undefined, set);
 }
 
-/** Warnkreis, auf Schnee so gut zu sehen wie auf Schlacke: Der Rand steht fest, die Füllung wächst – ist sie voll, schlägt es ein. `fill: false`: nur der Rand (er zielt noch). */
+/** Steht jemand in diesem Kreis? */
+const stoodIn = (dimension, at, radius) => everyoneIn(dimension.id).some(({ location: l }) => Math.abs(l.y - at.y) < 3 && Math.hypot(l.x - at.x, l.z - at.z) < radius + 0.4);
+
+/**
+ * Warnkreis, auf Schnee so gut zu sehen wie auf Schlacke: Der Rand steht fest, die Füllung wächst – ist sie voll, schlägt es ein. `fill: false`: nur der Rand (er zielt noch).
+ * Steht jemand darin, ragen vom Rand Lichtstäbe bis über seine Augen: Wer zu einem fliegenden Boss hinaufschaut, sähe sonst nicht, was unter seinen Füßen glüht.
+ */
 export function circle(dimension, at, radius, ticks, { color = 0xff5030, sprite, fill = true } = {}) {
   signs.heard?.("kreis", at, radius, ticks);
   if (fill) sign(dimension, "fill", at, 0.1, radius, ticks + 2, { color, grow: ticks - DELAY, alpha: 0.95 });
   sign(dimension, "ring", at, radius / 0.95, radius / 0.95, ticks + 2, { color, spin: 40, up: 0.1 });
   if (sprite) ring(dimension, sprite, at, radius, { n: radius * 5 + 5, up: 0.8, ticks, size: 0.16 });
+  if (fill && radius <= 12 && stoodIn(dimension, at, radius)) for (let k = 0; k < 8; k++) {
+    const x = at.x + Math.cos(k * Math.PI / 4) * radius, z = at.z + Math.sin(k * Math.PI / 4) * radius;
+    strip(dimension, { x, y: at.y - 0.6, z }, { x, y: at.y + 3.4, z }, FADING, { wide: 0.075, ticks, color: lit(color), alpha: 0.85 });
+  }
 }
 
 /** Zauberkreis unter einem Boss, der ausholt. */

@@ -98,7 +98,7 @@ export const eruption = ({ element, waves = 2, first = 12, warn = 16, gap = 22, 
       const { pos } = boss;
       run.spots = boss.around(pos, range, 10).slice(0, most).map(e => {
         const l = e.location, v = lead ? e.getVelocity() : { x: 0, z: 0 };
-        return boss.ground({ x: l.x + v.x * lead, y: l.y, z: l.z + v.z * lead }, 3, 12);
+        return boss.ground({ x: l.x + v.x * lead, y: l.y, z: l.z + v.z * lead }, lead ? 3 : 1, 12);        // (unter seinen Füßen, nicht oben auf der Säule der ersten Welle)
       });
       for (let k = 0; k < amount(extra, boss); k++) {
         const a = Math.random() * Math.PI * 2, r = 5 + Math.random() * 18;
