@@ -16,7 +16,7 @@ import { work } from "./pace.js";
 import { kin, learn, place, recognise, whence } from "./pieces.js";
 import { placesNear } from "./places.js";
 import { Slate } from "./slate.js";
-import { clear, ruinGrid, spots, whereIs } from "./vanilla.js";
+import { clear, isLit, ruinGrid, spots, whereIs } from "./vanilla.js";
 
 const LINE = "ruine", MS = 2, ICE = "minecraft:ice";
 const mc = names => names.split(" ").map(name => `minecraft:${name}`);
@@ -100,8 +100,8 @@ const exists = names => mc(names).filter(id => BlockTypes.get(id));
 function* inspect(dimension, grid, { x, z }, rest) {
   if (grid === ruinGrid(dimension)) {
     // (brennt ihr Tor, benutzt es jemand: Dann steht sie nicht zur Wahl)
-    const ruin = yield* whereIs(dimension, { x, z }), lit = ruin && new BlockVolume({ x: ruin.x0 - 4, y: Math.max(dimension.heightRange.min, ruin.y0 - 4), z: ruin.z0 - 4 }, { x: ruin.x1 + 4, y: ruin.y1 + 16, z: ruin.z1 + 4 });
-    return ruin && !dimension.containsBlock(lit, { includeTypes: ["minecraft:portal"] }, true) ? "portal" : undefined;
+    const ruin = yield* whereIs(dimension, { x, z });
+    return ruin && !isLit(dimension, ruin) ? "portal" : undefined;
   }
   for (const [kind, { signs, box }] of Object.entries(KINDS).filter(([, k]) => k.grid === grid)) {
     let all = true;

@@ -123,12 +123,14 @@ function pieces(dimension, cx, cz, at) {
 }
 
 /** Nimmt aus einem Chunk heraus, was darin von einer Mine steckt. `gone()`: Der Chunk gehört inzwischen jemandem, sofort aufhören.
- *  Gibt zurück: { found, filled } – so viele Blöcke, so viele geschlossene Gangstücke. */
+ *  Gibt zurück: { found, filled } – so viele Blöcke, so viele geschlossene Gangstücke; `later`: Es ist noch nicht klar, was hier verschwinden soll. */
 export function* sweep(dimension, cx, cz, gone = () => false) {
   const x = cx * 16, z = cz * 16, { signs, mine, keep } = names(), done = { found: 0, filled: 0 };
   const mesa = MESA.test(dimension.getBiome({ x: x + 8, y: 70, z: z + 8 })?.id ?? "");
   // Reicht eine Festung hierher, verschwindet sie zuerst (fort.js)
-  if (yield* fortHere(dimension, cx, cz)) {
+  const fort = fortHere(dimension, cx, cz, waits);
+  if (fort === undefined) return { ...done, later: true };
+  if (fort) {
     const own = yield* ours(dimension, x, z, true), spared = p => own.some(b => p.x >= b[0] && p.x <= b[3] && p.y >= b[1] && p.y <= b[4] && p.z >= b[2] && p.z <= b[5]);
     done.fort = yield* raze(dimension, cx, cz, spared, gone);
     if (gone()) return done;
@@ -197,7 +199,13 @@ function* clear() {
   while (queue.size) {
     const [key, one] = queue.entries().next().value, { dimension, cx, cz } = one;
     try {
-      const { found, filled, fort = 0 } = AWAY && waits(dimension, cx, cz) ? yield* sweep(dimension, cx, cz, () => one.gone) : { found: 0, filled: 0 };
+      const { found, filled, fort = 0, later } = AWAY && waits(dimension, cx, cz) ? yield* sweep(dimension, cx, cz, () => one.gone) : { found: 0, filled: 0 };
+      if (later) {
+        // (der Merkstein bleibt und meldet sich in zwei, drei Sekunden wieder)
+        queue.delete(key);
+        yield;
+        continue;
+      }
       if (waits(dimension, cx, cz)) dimension.setBlockType(markOf(cx, cz), BEDROCK);
       tally.chunks++;
       tally.mines += found ? 1 : 0;

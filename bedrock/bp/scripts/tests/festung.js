@@ -64,7 +64,7 @@ probe("Festung mit dem Endportal", async ({ ok, equal, wait }) => {
   settle("overworld", Math.floor((x + 130) / CELL), Math.floor(z / CELL));
   await wait(200);
   await work(oldLand(), "Probe");
-  equal([await work(fortHere(d, second.cx, second.cz), "Probe"), await work(fortHere(d, first.cx, first.cz), "Probe")], [false, true], "fortHere: erkundet bleibt, neu verschwindet");
+  equal([fortHere(d, second.cx, second.cz), fortHere(d, first.cx, first.cz)], [false, true], "fortHere: erkundet bleibt, neu verschwindet");
   await load("festung", second, 2);
   await wait(400);
   const kept = await census(d, x - 32, z - 32, x + 47, z + 47, wait);
