@@ -178,6 +178,60 @@ probe("Lager: Zelt und Feldküche", async ({ ok, equal, player, dimension, at, w
   clearMen(me);
 }, { seconds: 80 });
 
+probe("Lager: Leinen brennt", async ({ ok, dimension, at, wait }) => {
+  const { doFireTick, randomTickSpeed } = world.gameRules, seen = (places, id) => places.filter(p => dimension.getBlock(p)?.typeId === id).length;
+  world.gameRules.doFireTick = true;
+  // drei Zelte, neben jedem Feuer auf Netherstein (das geht nicht aus): Leinen brennt wie Wolle, und mit der einen Hälfte fällt die andere
+  const tents = [0, 5, 10].map(i => ({ x: at.x + i, y: at.y, z: at.z - 6 })), halves = tents.flatMap(p => [p, { ...p, z: p.z - 1 }]);
+  for (const p of tents) {
+    for (const i of [0, 1]) dimension.setBlockPermutation({ ...p, z: p.z - i }, BlockPermutation.resolve("kingdomsatwar:tent", { "minecraft:cardinal_direction": "north", "minecraft:multi_block_part": i }));
+    for (const side of [-1, 1]) {
+      dimension.setBlockType({ x: p.x + side, y: p.y - 1, z: p.z }, "minecraft:netherrack");
+      dimension.setBlockType({ x: p.x + side, y: p.y, z: p.z }, "minecraft:fire");
+    }
+  }
+  // (zum Vergleich Wolle an genauso einem Feuer)
+  const wool = [0, 5, 10].map(i => ({ x: at.x + i, y: at.y, z: at.z - 11 }));
+  for (const p of wool) {
+    dimension.setBlockType(p, "minecraft:white_wool");
+    for (const side of [-1, 1]) {
+      dimension.setBlockType({ x: p.x + side, y: p.y - 1, z: p.z }, "minecraft:netherrack");
+      dimension.setBlockType({ x: p.x + side, y: p.y, z: p.z }, "minecraft:fire");
+    }
+  }
+  let ticks = 0;
+  const after = [];
+  while (seen(halves, "kingdomsatwar:tent") === 6 && ticks < 1200) {
+    await wait(20);
+    ticks += 20;
+    after.push([seen(halves, "kingdomsatwar:tent"), seen(wool, "minecraft:white_wool")]);
+  }
+  await wait(5);
+  const left = seen(halves, "kingdomsatwar:tent");
+  say("Zelte am Feuer", { Ticks: ticks, Hälften: left, Verlauf: after });
+  ok(left < 6, "kein Zelt brennt ab");
+  ok(left % 2 === 0, "ein halbes Zelt steht noch");
+  // Lava steckt auch an, was selbst nicht verbrennt (Seide) – das Laub der Meeresbäume lässt sie in Ruhe
+  world.gameRules.randomTickSpeed = 300;
+  const pools = Object.fromEntries(["silk_block", "coralwood_leaves", "medieval_stone"].map((name, i) => {
+    const lava = { x: at.x - 10 + i * 8, y: at.y - 1, z: at.z + 8 }, above = [];
+    for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) {
+      if (x || z) dimension.setBlockType({ x: lava.x + x, y: lava.y, z: lava.z + z }, `kingdomsatwar:${name}`);
+      for (const y of [1, 2]) above.push({ x: lava.x + x, y: lava.y + y, z: lava.z + z });
+    }
+    dimension.setBlockType(lava, "minecraft:lava");
+    return [name, { above, lit: 0 }];
+  }));
+  for (let i = 0; i < 300; i++) {
+    await wait(1);
+    for (const pool of Object.values(pools)) pool.lit += seen(pool.above, "minecraft:fire") > 0;
+  }
+  Object.assign(world.gameRules, { doFireTick, randomTickSpeed });
+  say("Lava daneben", Object.fromEntries(Object.entries(pools).map(([name, pool]) => [name, pool.lit])));
+  ok(pools.silk_block.lit > 0, "Lava steckt Seide nicht an");
+  ok(!pools.coralwood_leaves.lit && !pools.medieval_stone.lit, "Lava steckt an, was sie in Ruhe lassen soll");
+}, { seconds: 100 });
+
 probe("Lager: selbst im Zelt", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player(), base = { x: at.x + 5, y: at.y, z: at.z }, moves = () => me.inputPermissions.isPermissionCategoryEnabled(InputPermissionCategory.Movement);
   for (const [i, z] of [0, 1].entries()) dimension.setBlockPermutation({ x: base.x, y: base.y, z: base.z - z }, BlockPermutation.resolve("kingdomsatwar:tent", { "minecraft:cardinal_direction": "north", "minecraft:multi_block_part": i }));

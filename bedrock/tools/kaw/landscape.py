@@ -474,7 +474,7 @@ class Landscape:
         lily = self.world.block("moor_lily_block", "minecraft:waterlily", WATER, ["minecraft:air"])
         self.world.rule("moor_lily_rule", self.world.patch("moor_lily", lily, 10, 7, 0), where("kaw:mist_moor"), "final_pass",
                         {"iterations": 4, "coordinate_eval_order": "xzy", "x": _uniform(0, 16), "z": _uniform(0, 16), "y": SURFACE})
-        for name, biome, tries in (("moor_seagrass", "mist_moor", 24), ("coral_coast_seagrass", "coral_coast", 34)):
+        for name, biome, tries in (("moor_seagrass", "mist_moor", 24), ("coral_coast_seagrass", "coral_coast", 40)):
             self.world.rule(name + "_rule", self.scattered(name, [("minecraft:seagrass", 1)], tries, 8, SEABED + [K + "peat"], wet=True), where("kaw:" + biome), "final_pass",
                             {"iterations": 1, "coordinate_eval_order": "xzy", "x": _uniform(0, 16), "z": _uniform(0, 16), "y": SEA_FLOOR})
         # Bäume: junge Eichen als Haine und Birken auf den Königsauen, junge Eichen im Urhain

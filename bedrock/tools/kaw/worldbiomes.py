@@ -118,7 +118,7 @@ def _rust() -> list:
 #: Name -> alles über das Biom. `replaces`: [(Biom in Java, Anteil)]; Farben: Himmel, Dunst, Wasser, Unterwasserdunst, Gras, Laub
 BIOMES = {
     "ash_fields": {
-        "climate": (2.0, 0.0), "replaces": [("desert", 0.38)], "scale": 0.6, "tags": ["kaw_wasteland"],
+        "climate": (2.0, 0.0), "replaces": [("desert", 0.34)], "scale": 0.6, "tags": ["kaw_wasteland"],
         "surface": {"top": _own("ash_block"), "mid": _own("cinder_soil"), "foundation": "minecraft:stone", "sea_floor": _own("cinder_soil")},
         "patches": [_patch(0.28, 1.0, 0.0625, top=_own("volcanic_rock"), mid=_own("volcanic_rock")), _patch(-0.06, 0.02, 0.0625, top=_own("cinder_soil")),
                     _patch(0.18, 0.28, 0.04, top=_own("cinder_soil"))],
