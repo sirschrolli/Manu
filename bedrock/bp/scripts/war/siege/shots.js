@@ -15,11 +15,11 @@ export const inFlight = () => flying.size;
 
 export function launch(dimension, shot, from, v) {
   // Das Spiel macht erst den Schritt und bremst dann, die Java-Mod bremst zuerst: Mit dem gebremsten Tempo losgeschickt, decken sich die Bahnen
-  const entity = dimension.spawnEntity(SHOT, { x: from.x, y: from.y - 0.3, z: from.z }), projectile = entity.getComponent("minecraft:projectile");
+  const { fall } = shot.type, entity = dimension.spawnEntity(SHOT, { x: from.x, y: from.y - 0.3, z: from.z }, shot.type.lobs ? {} : { spawnEvent: "kaw:bolt" }), projectile = entity.getComponent("minecraft:projectile");
   entity.setProperty("kingdomsatwar:look", shot.type.shot);
   if (shot.by?.isValid) projectile.owner = shot.by;
-  projectile.shoot(slow(v), { uncertainty: 0 });
-  const own = { ...shot, entity, dimension, born: system.currentTick, p: { ...from, y: from.y - 0.3 }, v: slow(v), pierced: shot.pierced ?? new Set() };
+  projectile.shoot(slow(v, fall), { uncertainty: 0 });
+  const own = { ...shot, entity, dimension, born: system.currentTick, p: { ...from, y: from.y - 0.3 }, v: slow(v, fall), pierced: shot.pierced ?? new Set() };
   flying.set(entity.id, own);
   if (!shot.pierced) {
     effects(shot.type.id, dimension, from);

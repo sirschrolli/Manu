@@ -10,18 +10,18 @@ import { emit } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
 import { gameTime } from "../../core/clock.js";
 import { particle, sound } from "../../core/fx.js";
-import { wallAt } from "../../core/ray.js";
 import { read, write } from "../../core/store.js";
 import { actionbar, t, tell } from "../../core/text.js";
 import { chance } from "../../core/vec.js";
 import { STROLL, seen as watchedBy, standNear } from "../../core/walk.js";
+import { isFirm, isNatural } from "../../world/ground.js";
 import { placeById } from "../../world/places.js";
 import { ATTACK } from "../../data/war.js";
 import { accompany, finale } from "../../boss/core/music.js";
-import { arm, hands, sees } from "../blows.js";
+import { arm, hands, sees, vantage } from "../blows.js";
 import { bears } from "../army/brain.js";
 import { fight } from "../fight.js";
-import { FIGHT, everyFighter, fighterOf, fighters, hunters, mend, rethink, share, wake } from "../fighter.js";
+import { FIGHT, bar, everyFighter, fighterOf, fighters, hunters, isBarred, mend, rethink, share, wake } from "../fighter.js";
 import { go, halt, pace, place, turn, yawOf } from "../march.js";
 import { foesOf } from "../scene.js";
 import { allied, foeRule, kindOf, outOfPlay } from "../sides.js";
@@ -49,6 +49,8 @@ export const LIVERY = ["eisenmark", "rabenstein", "dornfels", "silberau", "black
 export const liveryOf = realm => Math.max(0, LIVERY.indexOf(realm.great ? realm.id : realm.dye));
 
 const CASTLE = 44, LEASH = 70, SHOTS = 26, WATCH = 48;
+/** Wie die Schützen der Reiche schießen: so weit, wie sie sehen, mit Bogen etwas ungenauer als ein Soldat, und mit den Pausen aus Java (20 bis 34, 25 bis 44 Ticks). */
+const BOWMEN = { bow: 4, bolt: 6, range: SHOTS, spread: 4, rest: [20, 14], relax: [25, 19] };
 
 // ------------------------------------------------------------------------------------------------ Körper
 const castles = new Map();
@@ -76,7 +78,7 @@ function adopt(entity) {
   }
   const realm = realmOf(w.r);
   if (!realm) return undefined;
-  return { w, role, realm, side: sideFor(w), mind, hands: -1, shot: { bow: 4, bolt: 6, aim: aimFactor(realm), pause: pauseFactor(realm) }, type: role };
+  return { w, role, realm, side: sideFor(w), mind, hands: -1, shot: { ...BOWMEN, aim: aimFactor(realm), pause: pauseFactor(realm) }, type: role };
 }
 /** Merkt sich am Wesen, was sich an seinem Auftrag geändert hat. */
 export function keep(f) {
@@ -144,18 +146,12 @@ function wants(f, seen, at) {
   if (seen.kind.monster || seen.kind.bandit) return off <= 14;
   return role.ranged ? far <= SHOTS : off <= role.engage + 4;
 }
-/** Von der Brüstung sieht die Turmwache alles rings um den Turm: der Blick beginnt am Rand der Plattform. */
-function views(f, target) {
-  if (!f.w.tower) return sees(f.entity, target);
-  const a = f.entity.getHeadLocation(), b = target.getAABB().center, dx = b.x - a.x, dz = b.z - a.z, flat = Math.hypot(dx, dz);
-  if (flat < 6) return sees(f.entity, target);
-  const from = { x: a.x + dx / flat * 4.4, y: a.y, z: a.z + dz / flat * 4.4 }, d = { x: b.x - from.x, y: b.y - from.y, z: b.z - from.z }, long = Math.hypot(d.x, d.y, d.z);
-  return wallAt(f.entity.dimension, from, { x: d.x / long, y: d.y / long, z: d.z / long }, long - 0.3) === undefined;
-}
+/** Von Wehrgang und Turm sieht er alles, was vor der Mauer steht: Er tritt an die Brüstung (blows.js: vantage). */
+const views = (f, target) => (f.w.tower || mind.holds(f) ? !!vantage(f, target) : sees(f.entity, target));
 function pick(f, now) {
   const { entity } = f, at = entity.location, list = [];
   for (const seen of foesOf(f.side, entity.dimension, at, hostile)) {
-    if (!seen.e.isValid || f.ignore?.id === seen.id && f.ignore.until > now || !wants(f, seen, at)) continue;
+    if (!seen.e.isValid || f.ignore?.id === seen.id && f.ignore.until > now || !wants(f, seen, at) || !f.role.ranged && isBarred(f, seen.id, seen.p)) continue;
     list.push([Math.hypot(seen.p.x - at.x, seen.p.y - at.y, seen.p.z - at.z) + Math.min(4, hunters(seen.id, now)) * (f.role.ranged ? 1 : 3), seen]);
   }
   list.sort((a, b) => a[0] - b[0]);
@@ -163,8 +159,9 @@ function pick(f, now) {
   return undefined;
 }
 const near = (f, at, radius) => foesOf(f.side, f.entity.dimension, at, hostile).filter(seen => seen.e.isValid && Math.hypot(seen.p.x - at.x, seen.p.y - at.y, seen.p.z - at.z) <= radius && alive(seen.e));
-function giveUp(f, ticks = 160) {
-  if (f.target) f.ignore = { id: f.target.id, until: system.currentTick + ticks };
+function giveUp(f, shut = false) {
+  if (f.target) f.ignore = { id: f.target.id, until: system.currentTick + 160 };
+  if (f.target?.isValid && shut) bar(f, f.target);
   f.target = undefined;
   halt(f);
   hands(f, 0);
@@ -244,8 +241,23 @@ function strays(f, target) {
   return Math.hypot(p.x - q.x, p.z - q.z) > (w.tower ? WATCH + 6 : 44);
 }
 
+/** Steht auf den nächsten sechs Blöcken etwas Gebautes im Weg? */
+function built(dimension, p, way) {
+  for (let s = 0.7; s <= 6; s += 0.8) {
+    for (const h of [0.5, 1.5]) {
+      const block = dimension.getBlock({ x: p.x + way.x * s, y: p.y + h, z: p.z + way.z * s });
+      if (block && isFirm(block) && !isNatural(block.typeId) && !/_log$|_wood$|leaves|mushroom|_stem$/.test(block.typeId)) return true;
+    }
+  }
+  return false;
+}
 function idle(f, now) {
   const { w, entity, role } = f, p = entity.location;
+  if (f.rally) {
+    // eine Bresche: Dort stellen sie sich dem Sturm entgegen (realm/storm.js)
+    if (now < f.rally.until) return go(f, f.rally.at, { speed: pace(role.speed, 1.15), reach: 3.5, up: 3 }) === "stuck" ? void (f.rally = undefined) : FIGHT;
+    f.rally = undefined;
+  }
   if (w.lord) {
     const lord = world.getEntity(w.lord);
     if (!lord?.isValid || lord.dimension.id !== entity.dimension.id) return halt(f);
@@ -258,12 +270,18 @@ function idle(f, now) {
     return FIGHT;
   }
   if (w.goal) {
-    const goal = { x: w.goal[0] + 0.5, y: w.goal[1], z: w.goal[2] + 0.5 };
-    if (go(f, goal, { speed: pace(role.speed, 1.05), reach: 3.5, up: 6 }) === "stuck" && now - (f.jam ??= now) > 200) {
-      // eingekeilt: ein Stück weiter in seine Richtung setzen, damit der Haufen nicht hängen bleibt
+    const goal = { x: w.goal[0] + 0.5, y: w.goal[1], z: w.goal[2] + 0.5 }, along = f.detour?.until > now ? f.detour.at : undefined;
+    const state = go(f, along ?? goal, { speed: pace(role.speed, 1.05), reach: along ? 2 : 3.5, up: 6 });
+    if (along && state !== "going") f.detour = undefined;
+    else if (state === "stuck" && now - (f.jam ??= now) > 200) {
       f.jam = undefined;
-      const d = Math.hypot(goal.x - p.x, goal.z - p.z) || 1, spot = standNear(entity.dimension, { x: p.x + (goal.x - p.x) / d * 6, y: p.y, z: p.z + (goal.z - p.z) / d * 6 }, { to: 4, up: 6, down: 6 });
-      if (spot) place(f, spot);
+      const d = Math.hypot(goal.x - p.x, goal.z - p.z) || 1, way = { x: (goal.x - p.x) / d, z: (goal.z - p.z) / d };
+      const spot = standNear(entity.dimension, { x: p.x + way.x * 6, y: p.y, z: p.z + way.z * 6 }, { to: 4, up: 6, down: 6 });
+      if (built(entity.dimension, p, way)) {
+        // Vor einer Mauer, die jemand gebaut hat, gehen sie entlang und suchen das Tor – erst nach einer Seite, dann ein Stück weiter nach der anderen
+        const turn = (f.turns = (f.turns ?? (f.id.length + Number(f.id.slice(-1)) || 0) % 2) + 1), far = (turn % 2 ? 1 : -1) * (10 + turn * 4);
+        f.detour = { at: { x: p.x - way.z * far, y: p.y, z: p.z + way.x * far }, until: now + 100 + Math.abs(far) * 8 };
+      } else if (spot) place(f, spot);                                    // Baum, Fels, Graben: ein Stück weiter, damit der Haufen nicht hängen bleibt
     }
     return FIGHT;
   }

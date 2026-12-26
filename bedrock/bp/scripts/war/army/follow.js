@@ -2,6 +2,7 @@
 // Wer zu weit zurückbleibt, ist wieder da; wer mit seiner Gegend entladen wurde, bekommt beim Herrn einen neuen Körper.
 import { alive } from "../../core/combat.js";
 import { everyone } from "../../core/everyone.js";
+import { mountBelow } from "../../core/riding.js";
 import { every } from "../../core/time.js";
 import { standNear } from "../../core/walk.js";
 import { place } from "../march.js";
@@ -57,12 +58,17 @@ export function slotOf(f, lord, now) {
   return { x: p.x + sin * back + cos * side, y: p.y, z: p.z - cos * back + sin * side, still: column.still };
 }
 
-/** Er ist zu weit zurück: Er steht wieder hinter seinem Herrn (nicht, solange der fliegt, schwimmt oder fällt). */
+/** Steht er auf festem Boden – oder sein Reittier? (Wer reitet, gilt dem Spiel selbst nie als am Boden.) */
+export const grounded = lord => (mountBelow(lord) ?? lord).isOnGround && !lord.isGliding && !lord.isFlying;
+/** Er ist zu weit zurück: Er steht wieder hinter seinem Herrn (nicht, solange der fliegt, schwimmt oder fällt). Wahr, wenn es ging. */
 export function towed(f, lord) {
-  if (!lord.isOnGround || lord.isGliding || lord.isFlying) return;
-  const spot = behind(lord);
-  if (spot) place(f, spot);
+  const spot = grounded(lord) && behind(lord);
+  if (!spot || !place(f, spot)) return false;
+  tows.n++;
+  return true;
 }
+/** Zählwerk für Proben: wie oft jemand nachgeholt werden musste. */
+export const tows = { n: 0 };
 function behind(lord) {
   const p = lord.location, back = lord.getViewDirection(), a = Math.random() * 2 - 1;
   return standNear(lord.dimension, { x: p.x - back.x * 3 - back.z * a * 2, y: p.y, z: p.z - back.z * 3 + back.x * a * 2 }, { to: 3, up: 2, down: 3 });
@@ -71,7 +77,7 @@ function behind(lord) {
 // Wer auf dem Schlachtzug mit seiner Gegend entladen wurde, holt den Herrn ein (höchstens zwei alle zwei Sekunden)
 every(40, () => {
   for (const lord of everyone()) {
-    if (!alive(lord) || !lord.isOnGround || lord.isGliding) continue;
+    if (!alive(lord) || !grounded(lord)) continue;
     let left = 2;
     for (const me of menOf(lord.id)) {
       if (me.m !== FOLLOW || !me.ca || me.d && me.d !== lord.dimension.id || bodyOfMan(me)) continue;

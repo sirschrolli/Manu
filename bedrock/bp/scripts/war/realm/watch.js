@@ -95,7 +95,8 @@ export function intruder(town, entity) {
   const lord = kind.player ? entity.id : f?.side.lord;
   return !!lord && enemies(town.owner, lord);
 }
-function bell(dimension, { x, y, z }) {
+/** Eine Glocke bei der Wache: sechs Blöcke ringsum, drei darunter bis vier darüber. */
+export function bellNear(dimension, { x, y, z }) {
   const from = { x: Math.floor(x) - BELL, y: Math.floor(y) - 3, z: Math.floor(z) - BELL }, to = { x: from.x + 2 * BELL, y: from.y + 7, z: from.z + 2 * BELL };
   try {
     return [...dimension.getBlocks(new BlockVolume(from, to), { includeTypes: ["minecraft:bell"] }, true).getBlockLocationIterator()][0];
@@ -121,7 +122,7 @@ onSpot((f, foe) => {
   if (!f.me?.n || f.me.m === FOLLOW || !f.side.lord || !foe.isValid) return;
   const town = townOf(f.side.lord), { dimension, location } = f.entity;
   if (!town?.up || !intruder(town, foe) || !landContains(town, dimension.id, location) || !alert(town, dimension, foe)) return;
-  const at = bell(dimension, location);
+  const at = bellNear(dimension, location);
   if (at) for (const wait of [1, 14, 28]) later(wait, () => sound(dimension, "block.bell.use", { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 }, { volume: 3 }), "Sturmglocke");
 });
 // Betritt ein Feind das Land, melden es die Wachen auch, ohne ihn anzugreifen

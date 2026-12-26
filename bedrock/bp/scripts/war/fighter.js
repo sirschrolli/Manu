@@ -15,7 +15,7 @@ import { health } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { guard, report } from "../core/time.js";
 import { halt } from "./march.js";
-import { known } from "./sides.js";
+import { keyOf, known } from "./sides.js";
 
 /** So oft denkt ein Kämpfer im Kampf und in Ruhe. */
 export const FIGHT = 10, REST = 20;
@@ -137,6 +137,33 @@ export function hunters(id, now = system.currentTick) {
   }
   return hunts.get(id) ?? 0;
 }
+
+// ------------------------------------------------------------------------------------------------ Kein Weg dorthin
+/** Seite|Wesen|Gegend des Suchenden -> { until, at }: Wer keinen Weg fand, sagt es den Seinen. Eine Suche ohne Ergebnis ist die teuerste, und vor einer Burg mit
+ *  geschlossenem Tor suchte sonst jeder für sich den Weg zu jedem Schützen auf der Mauer. */
+const barred = new Map();
+/** Andere Einteilungen der Gegend: `fn(kämpfer)` -> Name oder nichts (rings um eine Burg zählt nur „draußen“ und „drinnen“, siehe realm/storm.js). */
+export const regions = [];
+function regionOf(f, now = system.currentTick) {
+  if (f.region?.until > now) return f.region.name;
+  const { x, y, z } = f.entity.location;
+  let name;
+  for (const fn of regions) name ??= fn(f);
+  f.region = { name: `${keyOf(f.side)}|${name ?? `${Math.floor(x / 16)},${Math.floor(y / 8)},${Math.floor(z / 16)}`}`, until: now + 20 };
+  return f.region.name;
+}
+export function bar(f, target, ticks = 400) {
+  const now = system.currentTick;
+  if (barred.size > 240) for (const [key, b] of barred) if (b.until < now) barred.delete(key);
+  barred.set(`${regionOf(f)}|${target.id}`, { until: now + ticks, at: target.location });
+}
+/** Weiß einer der Seinen hier, dass zu diesem Wesen gerade kein Weg führt? (Nicht mehr, sobald es sich drei Blöcke bewegt hat.) */
+export function isBarred(f, id, p) {
+  const b = barred.size ? barred.get(`${regionOf(f)}|${id}`) : undefined;
+  return !!b && b.until > system.currentTick && Math.hypot(b.at.x - p.x, b.at.y - p.y, b.at.z - p.z) < 3;
+}
+/** Ein neuer Weg ist offen (eine Bresche): Alles wird wieder versucht. */
+export const unbar = () => barred.clear();
 
 // ------------------------------------------------------------------------------------------------ Werte und Leben
 export const stats = f => (f.fresh ? f.values : (f.fresh = true, f.values = f.handler.stats(f)));

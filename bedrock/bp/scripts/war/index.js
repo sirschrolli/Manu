@@ -26,6 +26,7 @@ import "./realm/reign.js";
 import "./realm/towers.js";
 import "./realm/raids.js";
 import "./realm/watch.js";
+import "./realm/storm.js";
 import "./realm/villages.js";
 import "./realm/captives.js";
 import "./realm/map.js";

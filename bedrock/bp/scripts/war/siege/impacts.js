@@ -3,6 +3,7 @@
 //
 // Heil bleibt: die Siedlungen der Spieler, der Siegelkreis, das Reichsbanner hinter dem Thron einer Burg, Kampfwelten und Blöcke, die fester sind als der Stein.
 // Es gibt keine Kettenreaktionen (TNT zerspringt nur), und Spielleiter können den Schaden an Blöcken ganz abstellen (`rules().blocks`).
+import { emit } from "../../core/bus.js";
 import { alive, hurt, players, push } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
 import { book } from "../../core/store.js";
@@ -93,6 +94,7 @@ export function stone(dimension, shot, at, dir, direct) {
   particle(dimension, "campfire_cosy_smoke", { ...at, y: at.y + 0.3 }, { count: heavy ? 8 : 4, spread: { x: 0.8, y: 0.3, z: 0.8 }, speed: 0.01 });
   if (heavy || broken.n) particle(dimension, "explosion", at, { count: heavy ? 2 : 1, spread: 0.3 });
   quake(dimension, at, heavy ? 0.9 : 0.45, heavy ? 14 : 8, heavy ? 28 : 16);
+  if (broken.n) emit("wall_struck", { dimension, at, dir, side: shot.side, gate: false });
   return broken.n;
 }
 /** Mauerwerk um den Einschlag zerspringt: { n, struck } */
@@ -191,5 +193,6 @@ export function ram(dimension, shot, head, dir, blow) {
   particle(dimension, "block", hit, { block: struck, count: 24, spread: { x: 0.5, y: 0.6, z: 0.5 }, speed: 0.15 });
   particle(dimension, "poof", hit, { count: 6, spread: 0.4, speed: 0.02 });
   quake(dimension, hit, 0.35, 6, 10);
+  if (broke) emit("wall_struck", { dimension, at: hit, dir, side: shot.side, gate: true });
   return { broke, struck };
 }

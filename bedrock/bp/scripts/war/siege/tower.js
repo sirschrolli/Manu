@@ -11,7 +11,7 @@ import { order } from "../army/men.js";
 import { HOLD } from "../army/types.js";
 import { forward } from "./aim.js";
 import { soldiersOn } from "./crew.js";
-import { K, S, arrivals, chores, healthLine, mayDismantle, nameOf, pages, riders, saveEngine, stir, turnToward, uses, vehicles } from "./engine.js";
+import { K, S, arrivals, chores, healthLine, mayDismantle, nameOf, pages, riders, saveEngine, steer, stir, turnToward, uses, vehicles } from "./engine.js";
 
 export const BASE = 7, STOREY = 3, MOST = 2, LADDERS = 3, HINGE = 23 / 16, BRIDGE = 3;
 const HALF = 0.8, FLATTEST = 50, STEEPEST = 140, SWEEP = 1.5, RAD = Math.PI / 180;
@@ -189,7 +189,7 @@ vehicles.storm = (g, f, now) => {
   const { orders: o, entity } = g;
   if (!o.at || !bridgeUp(g)) return 0;
   g.active = true;
-  const p = entity.location, far = Math.hypot(o.at.x - p.x, o.at.z - p.z), left = turnToward(g, Math.atan2(p.x - o.at.x, o.at.z - p.z) / RAD, g.type.turn), stands = g.barrier === "wall" || far < HINGE + 1;
+  const p = entity.location, far = Math.hypot(o.at.x - p.x, o.at.z - p.z), straight = Math.atan2(p.x - o.at.x, o.at.z - p.z) / RAD, left = turnToward(g, far > 7 ? steer(g, o.at, now) ?? straight : straight, g.type.turn), stands = g.barrier === "wall" || far < HINGE + 1;
   if (left < 12 && now % 10 === 0 && (stands || (o.idle ?? 0) > 40) && !survey(g).problem) {
     lower(g, f.entity);
     o.at = undefined;

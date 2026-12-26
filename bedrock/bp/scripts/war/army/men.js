@@ -213,7 +213,7 @@ export function order(f, mode, post) {
     const p = post ?? f.entity.location;
     me.p = [Math.floor(p.x), Math.floor(p.y), Math.floor(p.z)];
   }
-  f.target = undefined;
+  f.target = f.wish = undefined;
   wake(f);
   if (me.n) save();
   else write(f.entity, OWN, me);

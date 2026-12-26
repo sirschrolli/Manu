@@ -10,7 +10,7 @@ import { system, world } from "@minecraft/server";
 import { alive } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
 import { lookedAt } from "../../core/ray.js";
-import { actionbar } from "../../core/text.js";
+import { actionbar, tell } from "../../core/text.js";
 import { mountBelow } from "../../core/riding.js";
 import { duty, isFoe } from "../army/brain.js";
 import { nameOf as manOf, order, salute, troops } from "../army/men.js";
@@ -23,8 +23,7 @@ import { scene } from "../scene.js";
 import { forward, reach as throwReach, strikes } from "./aim.js";
 import { ahead, breakable, ramHits } from "./impacts.js";
 import { touches } from "../../companions/inputs.js";
-import { K, S, aimAt, chores, crew, engineOf, everyEngine, fire, loaded, mendEngine, muzzle, nameOf, ownerOf, pages, pull, ready, riders, setOwner, share, since, stir, turnToward, vehicles } from "./engine.js";
-import { GRAVITY } from "./types.js";
+import { K, S, aimAt, chores, crew, engineOf, everyEngine, fire, loaded, mendEngine, muzzle, nameOf, ownerOf, pages, pull, ready, riders, setOwner, share, since, steer, stir, turnToward, vehicles } from "./engine.js";
 
 const SELECT = 600, RANGE = 160, SHOTS = 12, WALK = 600, SIGHT = 64;
 /** Spieler -> { g, until }: die gewählte Waffe */
@@ -155,7 +154,7 @@ const inRange = (g, at) => {
 function lead(g, target) {
   const p = target.location, v = target.getVelocity(), at = { x: p.x, y: p.y + target.getAABB().extent.y * 0.8, z: p.z }, far = flat(at, muzzle(g)), speed = g.type.lobs ? Math.max(0.5, g.power * Math.cos(g.type.angle * Math.PI / 180)) : g.type.max, ticks = far / speed;
   // ein Bolzen sinkt unterwegs ein wenig: Die Mannschaft hält etwas höher
-  return { x: at.x + v.x * ticks * 0.8, y: at.y + (g.type.lobs ? 0 : GRAVITY / 2 * ticks * (ticks + 1)), z: at.z + v.z * ticks * 0.8 };
+  return { x: at.x + v.x * ticks * 0.8, y: at.y + (g.type.lobs ? 0 : g.type.fall / 2 * ticks * (ticks + 1)), z: at.z + v.z * ticks * 0.8 };
 }
 function enemyFor(g, f) {
   const p = g.entity.location, most = g.type.lobs ? throwReach(g.type, g.type.max) : SIGHT;
@@ -206,15 +205,34 @@ function aid(g, f, now) {
   }
 }
 /** Steht vor dem Widderkopf etwas, das er brechen kann? */
-const gateAhead = g => ahead(g.entity.dimension, muzzle(g), forward(g.yaw), 0).some(([block]) => ramHits(block) > 0 && breakable(block, 1199));
+const gateAhead = (g, wide = 0) => ahead(g.entity.dimension, muzzle(g), forward(g.yaw), wide).some(([block]) => ramHits(block) > 0 && breakable(block, 1199));
+/** Die Rammböcke der Mannschaften ringsum rollen vom offenen Tor zurück (realm/storm.js). */
+export function makeWay(dimension, at) {
+  for (const g of everyEngine()) {
+    if (g.type.id !== "battering_ram" || !g.entity.isValid || g.entity.dimension.id !== dimension.id || flat(g.entity.location, at) > 8 || !soldiersOn(g).length) continue;
+    g.orders = { retreat: system.currentTick + 110 };
+    stir(g);
+  }
+}
+/** Es geht nicht weiter: Nach fünf Sekunden erfährt es der Herr. */
+function stalled(g, now) {
+  const { orders: o } = g, lord = now - (o.stalled ??= now) > 100 && !o.told && ownerOf(g) && world.getEntity(ownerOf(g));
+  if (!lord?.isValid) return;
+  o.told = true;
+  tell(lord, "§e", K("stuck", nameOf(g)));
+}
 function ramming(g, now) {
+  // das Tor ist gefallen: ein paar Blöcke zurück, damit das Heer hindurchkommt
+  if (g.orders.retreat) return now < g.orders.retreat ? -1 : (g.orders = {}, 0);
   const { orders: o, entity } = g, gate = now % 5 === 0 || g.releaseAt ? (g.gate = gateAhead(g)) : g.gate;
   if (!o.at) {
     if (gate && ready(g)) fire(g, riders(g)[0]);
     return 0;
   }
   g.active = true;
-  const far = flat(o.at, entity.location), left = turnToward(g, yawTo(entity.location, o.at), g.type.turn), head = muzzle(g);
+  const far = flat(o.at, entity.location), head = muzzle(g);
+  // kommt er voran, zählen die Stöße neu: Ein Baum auf dem Weg soll ihn nicht den Befehl kosten
+  if (!o.from || flat(o.from, entity.location) > 1) Object.assign(o, { from: { ...entity.location }, shots: 0, stalled: undefined, told: false });
   if (gate || Math.hypot(head.x - o.at.x, head.y - o.at.y, head.z - o.at.z) < 0.6) {
     if (ready(g)) fire(g, riders(g)[0]);
     if (!gate && (o.idle = (o.idle ?? 0) + 1) > 80) g.orders = {}, g.active = false;       // das Tor ist offen
@@ -222,7 +240,14 @@ function ramming(g, now) {
   }
   o.idle = 0;
   if ((o.shots ?? 0) >= SHOTS * 2) return g.orders = {}, g.active = false, 0;
-  return left < 20 && far > 1 ? 1 : 0;
+  // ein Stamm oder Zaun neben der Mitte: Auch den stößt er um
+  if (g.barrier === "wall" && !g.speed && (now % 5 ? g.beside : (g.beside = gateAhead(g, 1)))) {
+    if (ready(g)) fire(g, riders(g)[0]);
+    return 0;
+  }
+  const yaw = steer(g, o.at, now);
+  if (yaw === undefined) return stalled(g, now), 0;
+  return turnToward(g, yaw, g.type.turn) < 20 && far > 1 ? 1 : 0;
 }
 
 // ------------------------------------------------------------------------------------------------ Kommandostab

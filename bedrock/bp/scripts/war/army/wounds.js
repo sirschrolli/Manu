@@ -7,7 +7,7 @@ import { emit } from "../../core/bus.js";
 import { hand } from "../../core/coins.js";
 import { t } from "../../core/text.js";
 import { chance, dist } from "../../core/vec.js";
-import { everyFighter, fighterOf, setShare, share } from "../fighter.js";
+import { everyFighter, isBarred, fighterOf, setShare, share } from "../fighter.js";
 import { allied, alliedEntities, kindOf, sideOf } from "../sides.js";
 import { grudge, setTarget } from "./brain.js";
 import { cheer, keep, levelOf, lordOf, nameOf, report } from "./men.js";
@@ -41,13 +41,16 @@ export function hurt(f, hit) {
   if (hit.projectile && type.shielded && !(f.shield > hit.now) && hit.now >= (f.unshield ?? 0)) raise(f, hit.now, 30);
   if (!foe?.isValid || foe.id === f.id || alliedEntities(foe, entity)) return;
   if (f.side.lord) grudge(f.side.lord, foe, 300);
-  if (!f.target || foe.id !== f.target.id && chance(0.35) && f.ordered !== f.target.id) setTarget(f, foe);
+  // Wer einem Befehl folgt, wehrt sich nur gegen den, der neben ihm steht – und führt den Befehl dann weiter aus (brain.js: resume). Und kein Schwertkämpfer
+  // nimmt sich einen Schützen vor, zu dem gerade kein Weg führt
+  const from = foe.location, near = dist(from, entity.location) < 4.5, vain = mate => !mate.type.ranged && isBarred(mate, foe.id, from);
+  if (!vain(f) && (!f.target || foe.id !== f.target.id && (f.ordered === f.target.id ? near && chance(0.5) : chance(0.35)))) setTarget(f, foe);
   // die Kameraden daneben stehen ihm bei (zu demselben Angreifer höchstens zweimal in der Sekunde gerufen)
   if ((alarms.get(foe.id) ?? -100) > hit.now - 10) return;
   if (alarms.size > 100) alarms.clear();
   alarms.set(foe.id, hit.now);
   for (const mate of everyFighter()) {
-    if (!mate.me || mate === f || mate.target || !mate.entity.isValid || !allied(f.side, mate.side) || dist(mate.entity.location, entity.location) > 16) continue;
+    if (!mate.me || mate === f || mate.target || !mate.entity.isValid || !allied(f.side, mate.side) || dist(mate.entity.location, entity.location) > 16 || vain(mate)) continue;
     setTarget(mate, foe);
   }
 }

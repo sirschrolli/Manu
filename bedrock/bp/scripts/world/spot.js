@@ -1,6 +1,6 @@
 // Sucht in einem geladenen Gebiet den besten Platz für ein Bauwerk: eben genug, trocken oder tief genug, nicht auf fremden Bauten.
 import { ask } from "../core/bus.js";
-import { footprint } from "./build.js";
+import { footprint, gateOf } from "./build.js";
 import { SITES } from "./generated/sites.js";
 import { isNatural, isSoft, isWater, Relief } from "./ground.js";
 
@@ -100,7 +100,26 @@ function* land({ kind, site, spec, size, relief, x, z, must }) {
     if (s.none > s.n * (must ? 0.5 : 0.05) || s.water > (must ? 0.35 : 0.12) || s.built > (must ? 0.25 : 0.03) || s.spread > limit(kind, size, must)) return undefined;
   }
   const floor = Math.max(s.middle, SEA[site.world] ?? -64);
-  return { y: floor + 1 - (site.ground === "rock" ? 31 : 0), cost: s.spread + s.water * (must ? 60 : 12) + s.built * (must ? 150 : 60), spread: s.spread };
+  let cost = s.spread + s.water * (must ? 60 : 12) + s.built * (must ? 150 : 60);
+  if (kind === "realm_castle") {
+    const way = yield* approach(relief, x, z, spec, floor);
+    if (must < 2 && way > PASSABLE && spec.info?.great) return undefined;  // (ein kleineres Reich ginge sonst unter, statt umzuziehen: Dort zählen nur die Kosten)
+    cost += way;
+  }
+  return { y: floor + 1 - (site.ground === "rock" ? 31 : 0), cost, spread: s.spread };
+}
+/** Die Zufahrt einer Burg: Vor ihrem Tor sollen Rammbock, Turm und Heer heranfahren können. 0 ist eine Wiese auf Höhe des Hofs; See, Schlucht und Steilhang vor dem
+ *  Tor kosten so viel, dass die Burg lieber ein Stück weiter steht. Der Übergang ins Gelände (sieben bis sechzehn Blöcke) gleicht etwas aus. */
+const PASSABLE = 16;
+function* approach(relief, x, z, spec, floor) {
+  const g = gateOf(spec), strip = (from, to) => {
+    const a = [x + g.x * (g.out + from), z + g.z * (g.out + from)], b = [x + g.x * (g.out + to), z + g.z * (g.out + to)], w = g.x ? [0, 8] : [8, 0];
+    return relief.scan(Math.min(a[0], b[0]) - w[0], Math.min(a[1], b[1]) - w[1], Math.max(a[0], b[0]) + w[0], Math.max(a[1], b[1]) + w[1], 4);
+  };
+  const near = yield* strip(3, 15), far = yield* strip(16, 28);
+  if (!near.n) return 0;                                                  // nicht geladen: Darüber weiß man nichts
+  const steep = part => (part.n ? Math.max(0, Math.abs(part.middle - floor) - 4) * 2 : 0);
+  return Math.max(near.water, far.n ? far.water * 0.7 : 0) * 40 + Math.max(steep(near), steep(far) * 0.7);
 }
 
 function* seabed({ kind, site, spec, size, relief, x, z, must }) {

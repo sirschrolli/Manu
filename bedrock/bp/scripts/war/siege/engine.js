@@ -23,7 +23,7 @@ import { fighterOf } from "../fighter.js";
 import { handOf, consume, touch } from "../touch.js";
 import { sideOf } from "../sides.js";
 import { forward, range, solve, trace, velocity } from "./aim.js";
-import { friendly, ram, wreck } from "./impacts.js";
+import { friendly, protection, ram, wreck } from "./impacts.js";
 import { launch } from "./shots.js";
 import { ENGINES, SALVAGE, typeOf } from "./types.js";
 
@@ -174,6 +174,45 @@ function barrier(g, dir, front) {
   }
   return step ? "step" : "";
 }
+/** Laub, Ranken und Gestrüpp hielten in Java jedes Gerät auf. So ein Ungetüm walzt sie nieder – nur in Siedlungen, und wo nichts zu Bruch gehen darf, bleibt alles heil. */
+const BRUSH = /leaves|vine|bamboo|cactus|azalea|mangrove_roots|reeds|berry_bush|hanging_moss|cocoa/;
+function flatten(g, dir, front) {
+  const { dimension, location: p } = g.entity, half = g.type.wide / 2, found = new Map();
+  for (const w of [-half, -half / 2, 0, half / 2, half]) {
+    for (const h of [0.1, 1.1, 2.05]) {
+      const at = { x: Math.floor(p.x + dir.x * front - dir.z * w), y: Math.floor(p.y + h), z: Math.floor(p.z + dir.z * front + dir.x * w) }, block = dimension.getBlock(at);
+      if (block && BRUSH.test(block.typeId)) found.set(`${at.x},${at.y},${at.z}`, block);
+    }
+  }
+  const spared = found.size && protection(dimension, p);
+  if (!spared) return;
+  let heard = false;
+  for (const block of found.values()) {
+    if (spared(block.location)) continue;
+    const { typeId, location: { x, y, z } } = block;
+    block.setType("minecraft:air");
+    particle(dimension, "block", { x: x + 0.5, y: y + 0.5, z: z + 0.5 }, { block: typeId, count: 5, spread: 0.3, speed: 0.05 });
+    if (!heard) sound(dimension, "dig.grass", block.location, { volume: 0.8, pitch: 0.7 });
+    heard = true;
+  }
+}
+/** So weit (Grad) sieht ein Soldat links und rechts, ob er an einem Hindernis vorbeikommt. */
+const FEELERS = [30, -30, 60, -60, 90, -90, 120, -120];
+/** Wohin ein Soldat das Gerät lenkt, um nach `goal` zu kommen: geradeaus – oder ein Stück an dem vorbei, was im Weg steht. In Grad; undefined: eingekeilt. */
+export function steer(g, goal, now) {
+  const p = g.entity.location, straight = Math.atan2(p.x - goal.x, goal.z - p.z) * 180 / Math.PI, fresh = g.detour && now - g.detour.since < 30;
+  if (g.detour && now < g.detour.until && (fresh || g.barrier !== "wall")) return g.detour.yaw;
+  g.detour = undefined;
+  if (g.barrier !== "wall" || g.speed) return straight;
+  for (const off of FEELERS) {
+    const yaw = wrap(straight + off), way = forward(yaw), half = g.type.wide / 2;
+    if (![0.2, 1.2, 2.2, 3.2].every(d => barrier(g, way, half + d) !== "wall")) continue;
+    g.detour = { yaw, since: now, until: now + 40 + Math.round(3 / g.type.speed) };
+    g.barrier = "";
+    return yaw;
+  }
+  return undefined;
+}
 /** Rollt mit `want` Blöcken je Tick in Fahrtrichtung (negativ: zurück); am Boden bremst es von selbst. */
 function roll(g, want) {
   const { entity, type } = g, now = system.currentTick;
@@ -183,6 +222,8 @@ function roll(g, want) {
   const f = forward(g.yaw), way = Math.sign(g.speed), dir = { x: f.x * way, z: f.z * way };
   if (now % 4 === 0 || g.way !== way) {
     g.way = way;
+    flatten(g, dir, type.wide / 2 + 0.4);
+    if (type.id === "battering_ram" && way > 0) flatten(g, dir, 2.6);
     g.barrier = barrier(g, dir, type.wide / 2 + 0.12);
     // der Widderkopf ragt vorn hinaus: Er legt sich ans Tor an
     if (!g.barrier && type.id === "battering_ram" && way > 0) for (const h of [0.7, 1.15, 1.6]) if (solid(entity.dimension.getBlock({ x: entity.location.x + f.x * 2.5, y: entity.location.y + h, z: entity.location.z + f.z * 2.5 }))) g.barrier = "wall";
@@ -248,7 +289,7 @@ const dot = (player, at, color, size) => {
   }
 };
 function preview(g, player) {
-  const { at, points } = trace(g.entity.dimension, muzzle(g), muzzleVelocity(g), g.type.lobs ? 7 : 3);
+  const { at, points } = trace(g.entity.dimension, muzzle(g), muzzleVelocity(g), g.type.lobs ? 7 : 3, g.type.fall);
   points.forEach((p, i) => i > 1 && i % (g.type.lobs ? 4 : 2) === 0 && i < 90 && dot(player, p, g.type.lobs ? 0xffb05a : 0xffd27a, 1.1));
   if (!at) return;
   const r = Math.max(1, (g.type.blast ?? 0) * 0.6);

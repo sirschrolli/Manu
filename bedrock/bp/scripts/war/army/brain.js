@@ -5,8 +5,8 @@ import { particle } from "../../core/fx.js";
 import { afterDamage } from "../../core/damage.js";
 import { chance, rand } from "../../core/vec.js";
 import { STROLL, standNear } from "../../core/walk.js";
-import { hands, sees } from "../blows.js";
-import { FIGHT, everyFighter, fullLife, hunters, life, mend, wake } from "../fighter.js";
+import { hands, sees, vantage } from "../blows.js";
+import { FIGHT, bar, everyFighter, fullLife, hunters, isBarred, life, mend, wake } from "../fighter.js";
 import { go, halt, pace, place, turn, turnTo } from "../march.js";
 import { foesOf } from "../scene.js";
 import { allied, foeByRule, kindOf, lordsAllied, outOfPlay, sideOf } from "../sides.js";
@@ -19,6 +19,9 @@ import { FOLLOW, HOLD } from "./types.js";
 import { LEGEND_RANGE } from "./veterancy.js";
 
 const SIGHT = 32, LEASH = 20;
+/** Einen Befehl führt er aus, bis der Gegner so weit fort ist oder er ihn so lange (Sekunden) nicht mehr gesehen hat: Wer eine Burg stürmt, sieht ihren Herrn erst im
+ *  Thronsaal. */
+const ORDERED = { far: 110, unseen: 90 };
 
 // ------------------------------------------------------------------------------------------------ Feinde
 /** Herr -> (Wesen -> bis wann): Wer den Herrn oder einen der Seinen angriff, und wen der Herr angriff. */
@@ -66,16 +69,18 @@ const leashed = (f, seen) => {
 export const isFoe = (f, seen) => hostile(f.side, seen) && !leashed(f, seen);
 /** Seine Feinde im Umkreis. */
 const foesNear = (f, at, radius) => foesOf(f.side, f.entity.dimension, at, hostile).filter(seen => seen.e.isValid && Math.hypot(seen.p.x - at.x, seen.p.y - at.y, seen.p.z - at.z) <= radius && alive(seen.e));
+/** Sieht er ihn? Ein Schütze, der Stellung hält, auch über die Brüstung seiner Mauer hinweg. */
+const spots = (f, target) => (f.type.ranged && f.me.m === HOLD ? !!vantage(f, target) : sees(f.entity, target));
 /** Der günstigste Gegner in Sicht: nah, und nicht schon von vielen angegangen. */
 function pick(f, now) {
   const { entity } = f, at = entity.location, list = [];
   for (const seen of foesOf(f.side, entity.dimension, at, hostile)) {
     const far = Math.hypot(seen.p.x - at.x, seen.p.y - at.y, seen.p.z - at.z);
-    if (far > SIGHT || !seen.e.isValid || f.ignore?.id === seen.id && f.ignore.until > now || leashed(f, seen)) continue;
+    if (far > SIGHT || !seen.e.isValid || f.ignore?.id === seen.id && f.ignore.until > now || leashed(f, seen) || (!f.type.ranged || far > 17) && isBarred(f, seen.id, seen.p)) continue;
     list.push([far + Math.min(4, hunters(seen.id, now)) * (f.type.ranged ? 1 : 3), seen.e]);
   }
   list.sort((a, b) => a[0] - b[0]);
-  for (let i = 0; i < list.length && i < 4; i++) if (alive(list[i][1]) && sees(entity, list[i][1])) return list[i][1];
+  for (let i = 0; i < list.length && i < 4; i++) if (alive(list[i][1]) && spots(f, list[i][1])) return list[i][1];
   return undefined;
 }
 
@@ -100,8 +105,8 @@ function aim(f, now) {
     else if (now >= (f.check ?? 0)) {
       f.check = now + 20;
       const p = target.location, q = entity.location, far = Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z), post = f.me.m !== FOLLOW && f.me.p;
-      f.unseen = sees(entity, target) ? 0 : (f.unseen ?? 0) + 1;
-      if (far > (ordered ? 64 : SIGHT * 1.3) || f.unseen > (ordered ? 20 : 4) || post && !ordered && Math.hypot(p.x - post[0], p.z - post[2]) > LEASH + 14 || !mayAttack(f, target)) f.target = undefined;
+      f.unseen = spots(f, target) ? 0 : (f.unseen ?? 0) + 1;
+      if (far > (ordered ? ORDERED.far : SIGHT * 1.3) || f.unseen > (ordered ? ORDERED.unseen : 4) || post && !ordered && Math.hypot(p.x - post[0], p.z - post[2]) > LEASH + 14 || !mayAttack(f, target)) f.target = undefined;
     }
     if (f.target) {
       // kommt er nicht heran, weil andere davorstehen, nimmt er den Nächsten, der sich bietet
@@ -113,20 +118,67 @@ function aim(f, now) {
     }
     hands(f, 0);
   }
-  const found = pick(f, now);
+  // erst, wer ihm im Weg steht, dann der Befehl, dann alle anderen
+  const found = pick(f, now), p = entity.location, q = found?.location, close = !!q && Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) < 5;
+  if (!close && f.wish && resume(f, now)) return;
   if (found) setTarget(f, found);
 }
 
-/** Dorthin kommt er nicht: eine Weile andere Gegner suchen. */
-export function giveUp(f, ticks = 160) {
-  if (f.target) f.ignore = { id: f.target.id, until: system.currentTick + ticks };
+/** So lange (Ticks) erinnert er sich an einen Befehl anzugreifen. */
+const WISH = 6000;
+/** Der Herr befiehlt: Greif diesen an. Der Befehl bleibt bestehen, auch wenn ihn unterwegs einer stellt oder gerade kein Weg hinführt – bis der Gegner fällt oder ein
+ *  anderer Befehl kommt (men.js: order). */
+export function command(f, target) {
+  f.wish = { id: target.id, until: system.currentTick + WISH, again: 0 };
+  setTarget(f, target, { ordered: true });
+}
+function resume(f, now) {
+  const { wish } = f;
+  if (now >= wish.until) return f.wish = undefined, false;
+  if (now < wish.again) return false;
+  wish.again = now + 40;
+  const target = world.getEntity(wish.id);
+  if (!target?.isValid) return false;
+  if (!alive(target) || !mayAttack(f, target)) return f.wish = undefined, false;
+  const p = target.location, q = f.entity.location;
+  if (target.dimension.id !== f.entity.dimension.id || Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) > ORDERED.far || isBarred(f, target.id, p)) return false;
+  setTarget(f, target, { ordered: true });
+  return true;
+}
+
+/** Der Weg zu einem Ziel durch eine Bresche: `fn(soldat, ziel, jetzt)` -> Ort oder nichts (realm/storm.js). */
+export const ways = [];
+/** Ein Soldat findet keinen Weg zu dem, den er angreifen soll: `fn(soldat, ziel)`. */
+export const thwarted = [];
+/** Dorthin kommt er nicht: eine Weile andere Gegner suchen. `shut`: Es führt kein Weg hin – das wissen dann auch seine Kameraden. */
+export function giveUp(f, shut = false) {
+  const { target } = f;
+  if (target) f.ignore = { id: target.id, until: system.currentTick + 160 };
+  if (target?.isValid && shut) {
+    // Steht eine Bresche offen, liegt es nur an ihm (er steckt im Graben oder im Gedränge): Er versucht es gleich noch einmal, die anderen laufen weiter
+    if (mind.via(f, target, system.currentTick)) {
+      if (f.wish) f.wish.again = system.currentTick + 60;
+    } else {
+      if (!isBarred(f, target.id, target.location)) bar(f, target);
+      if (f.ordered === target.id) for (const fn of thwarted) fn(f, target);
+    }
+  }
   f.target = undefined;
   halt(f);
   hands(f, 0);
 }
 
 /** Was fight.js von einem Soldaten wissen will. */
-export const mind = { near: foesNear, giveUp, holds: f => f.me.m === HOLD };
+export const mind = {
+  near: foesNear, giveUp, holds: f => f.me.m === HOLD,
+  via(f, target, now) {
+    for (const fn of ways) {
+      const at = fn(f, target, now);
+      if (at) return at;
+    }
+    return undefined;
+  },
+};
 
 // Wer dem Herrn etwas tut, bekommt es mit seinem Heer zu tun – und wen er selbst angreift, ebenso
 afterDamage("Heer verteidigt den Herrn", ({ target, attacker }) => {
@@ -232,7 +284,11 @@ function follow(f, now) {
   const lord = lordOf(f.me), { entity, type } = f;
   if (!lord || !alive(lord) || lord.dimension.id !== entity.dimension.id || lord.getGameMode() === "Spectator") return halt(f);
   const p = entity.location, q = lord.location, far = Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
-  if (far > 24) return towed(f, lord);
+  // zu weit zurück: Er holt ihn ein, sobald der Herr festen Boden unter den Füßen (oder Hufen) hat. Schwimmt oder klettert der, läuft er ihm nach wie immer
+  if (far > 24) {
+    if (towed(f, lord)) return FIGHT;
+    if (far > 60) return halt(f);
+  }
   const slot = slotOf(f, lord, now), off = Math.hypot(p.x - slot.x, p.z - slot.z), live = () => slotOf(f, lord, system.currentTick);
   // steht der Herr still, rückt niemand mehr nach, der nah genug ist
   if (slot.still && far < 9 && off < 4 || off < 0.8) {

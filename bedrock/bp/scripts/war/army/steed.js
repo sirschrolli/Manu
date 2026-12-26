@@ -117,7 +117,7 @@ export function charge(f, now) {
     hands(f, far < 20 ? 5 : 0);
     if (far <= NEAR && far > 4) Object.assign(r, { phase: "charge", until: now + 60, goal: beyond(f, q, dx / far, dz / far), struck: false });
     else if (far <= 4) flee(f, r, p, q, now);
-    else if (go(f, target, { speed: CANTER, reach: NEAR - 1 }) === "stuck") giveUp(f);
+    else if (go(f, target, { speed: CANTER, reach: NEAR - 1 }) === "stuck") giveUp(f, true);
     return far > NEAR + 6 ? 8 : 3;
   }
   if (r.phase === "charge") {

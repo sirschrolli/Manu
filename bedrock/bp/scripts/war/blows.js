@@ -7,6 +7,7 @@ import { sound } from "../core/fx.js";
 import { wallAt } from "../core/ray.js";
 import { report } from "../core/time.js";
 import { difficulty } from "../mobs/strike.js";
+import { isFirm } from "../world/ground.js";
 import { stats } from "./fighter.js";
 import { turnTo } from "./march.js";
 import { scene } from "./scene.js";
@@ -24,15 +25,62 @@ export function within(f, target, reach) {
   return gap(f.entity, target) <= reach && dy < 2.4 && dy > -tall - 0.6;
 }
 
+const free = (dimension, a, b) => {
+  const d = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z }, far = Math.hypot(d.x, d.y, d.z);
+  return far < 1 || wallAt(dimension, a, { x: d.x / far, y: d.y / far, z: d.z / far }, far - 0.3) === undefined;
+};
 /** Liegt nichts Festes zwischen Auge und Ziel? */
-export function sees(from, target) {
-  const a = eyes(from), b = middle(target), d = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z }, far = Math.hypot(d.x, d.y, d.z);
-  return far < 1 || wallAt(from.dimension, a, { x: d.x / far, y: d.y / far, z: d.z / far }, far - 0.3) === undefined;
+export const sees = (from, target) => free(from.dimension, eyes(from), middle(target));
+
+// ------------------------------------------------------------------------------------------------ Über die Brüstung
+/** So weit ist es höchstens von einem Posten zur Außenkante des Wehrgangs (Torhaus: sechs Blöcke), in so viele Richtungen sieht er, so weit geht er zur Seite. */
+const WIDEST = 7, SECTORS = 16, ASIDE = [0, 14, -14, 28, -28], DEEP = 3;
+/**
+ * Die Kante, von der aus ein Schütze in diese Richtung schießt: { x, y, z } oder null. Von der Mitte des Wehrgangs verdecken ihm Zinnen und Mauerkrone alles, was
+ * vor der Mauer steht (gemessen an einer Stammburg: zwei von 88 Stellen im Vorfeld lagen frei) – darum lehnt er sich hinaus: über eine Zinne, wenn darüber Luft
+ * ist, oder durch die Fensteröffnung eines Turms. Ein richtiger Mauerzug hält ihn auf.
+ */
+function edge(dimension, p, eye, sector) {
+  const foot = Math.floor(p.y + 0.01), head = Math.floor(eye.y), open = (x, y, z) => {
+    const block = dimension.getBlock({ x, y, z });
+    if (!block) throw new Error("nicht geladen");
+    return !isFirm(block);
+  };
+  for (const off of ASIDE) {
+    const a = (sector / SECTORS) * Math.PI * 2 + off * Math.PI / 180, dx = Math.cos(a), dz = Math.sin(a);
+    for (let d = 1; d <= WIDEST; d++) {
+      const x = Math.floor(p.x + dx * d), z = Math.floor(p.z + dz * d);
+      if (!open(x, head, z) && !open(x, head + 1, z)) break;
+      let drop = 0;
+      while (drop < DEEP && open(x, foot - drop, z)) drop++;
+      if (drop === DEEP && open(x, foot - drop, z)) return { x: p.x + dx * (d + 0.35), y: eye.y, z: p.z + dz * (d + 0.35) };
+    }
+  }
+  return null;
+}
+/** Von wo aus einer, der seinen Platz hält, das Ziel trifft: {} vom Auge aus, { from } von der Kante seiner Brüstung; undefined: gar nicht. */
+export function vantage(f, target) {
+  const { entity } = f, { dimension } = entity, p = entity.location, eye = eyes(entity), goal = middle(target);
+  if (Math.hypot(goal.x - eye.x, goal.z - eye.z) > 5) {
+    if (!f.rims || Math.hypot(p.x - f.rims.at.x, p.y - f.rims.at.y, p.z - f.rims.at.z) > 0.7) f.rims = { at: p, all: new Map() };
+    const sector = Math.round((Math.atan2(goal.z - eye.z, goal.x - eye.x) / (Math.PI * 2) + 1) * SECTORS) % SECTORS;
+    let rim = f.rims.all.get(sector);
+    if (rim === undefined) {
+      try {
+        f.rims.all.set(sector, (rim = edge(dimension, p, eye, sector)));
+      } catch {
+        rim = null;                                                        // am Rand des Geladenen: beim nächsten Mal noch einmal
+      }
+    }
+    f.perch = !!rim;
+    if (rim && free(dimension, rim, goal)) return { from: rim };
+  }
+  return sees(entity, target) ? {} : undefined;
 }
 
-/** Steht einer der Seinen in der Schusslinie? */
-export function friendInLine(f, target) {
-  const a = eyes(f.entity), b = middle(target), d = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z }, far = Math.hypot(d.x, d.y, d.z) || 1;
+/** Steht einer der Seinen in der Schusslinie? `from`: Von dort schießt er (sonst vom Auge). */
+export function friendInLine(f, target, from) {
+  const a = from ?? eyes(f.entity), b = middle(target), d = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z }, far = Math.hypot(d.x, d.y, d.z) || 1;
   for (const seen of scene(f.entity.dimension, a)) {
     if (seen.id === f.id || seen.id === target.id || seen.id === f.mount?.id || !seen.e.isValid || !allied(f.side, seen.side)) continue;
     const p = seen.e.location, w = { x: p.x - a.x, y: p.y + seen.kind.tall / 2 - a.y, z: p.z - a.z }, along = (w.x * d.x + w.y * d.y + w.z * d.z) / far;
@@ -91,11 +139,20 @@ export function rest(f, n) {
 const shots = new Map();
 /**
  * Schießt wie `Projectile.shoot` in Java: auf das Ziel, etwas höher (`rise` je Block Entfernung oder `fall` für den Ausgleich des Flugs),
- * mit `speed` Blöcken je Tick und `spread` Streuung. `amount`: Schaden des Treffers.
+ * mit `speed` Blöcken je Tick und `spread` Streuung. `amount`: Schaden des Treffers. Von einer Mauer herab stimmt Javas Faustregel nicht (der Pfeil fiele vor
+ * dem Ziel zu Boden): Dann wird ausgerechnet, wie weit er unterwegs sinkt.
  */
 export function shoot(f, target, { type = "minecraft:arrow", amount, speed, spread = 1, rise = 0, fall = 0, height = 1 / 3, from } = {}) {
   const e = f.entity, eye = eyes(e), start = from ?? { x: eye.x, y: eye.y - 0.1, z: eye.z }, goal = { ...target.location, y: target.location.y + kindOf(target).tall * height };
-  const dx = goal.x - start.x, dz = goal.z - start.z, flat = Math.hypot(dx, dz), dy = goal.y - start.y + flat * rise + fall * (flat / speed) ** 2;
+  const dx = goal.x - start.x, dz = goal.z - start.z, flat = Math.hypot(dx, dz), down = goal.y - start.y;
+  let dy = down + flat * rise + fall * (flat / speed) ** 2;
+  if (down < -4) {
+    for (let i = 0; i < 3; i++) {
+      // (beide Zahlen an der nachgerechneten Flugbahn abgeglichen: höchstens ein Zehntelblock daneben)
+      const straight = Math.hypot(flat, dy) / speed, ticks = straight * (1 + straight * 0.006);
+      dy = down + 0.0215 * ticks * ticks;
+    }
+  }
   const far = Math.hypot(dx, dy, dz) || 1, way = { x: dx / far, y: dy / far, z: dz / far };
   let arrow;
   try {

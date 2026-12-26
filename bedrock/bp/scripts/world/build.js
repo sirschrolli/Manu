@@ -10,7 +10,7 @@
 import { BlockTypes, system, world } from "@minecraft/server";
 import { report } from "../core/time.js";
 import { SITES } from "./generated/sites.js";
-import { clearTrees, fill, isNatural, isSoft, isWater, level, Relief, sift, steady, weed } from "./ground.js";
+import { clearTrees, fill, groundAt, isFirm, isNatural, isSoft, isWater, level, Relief, sift, steady, weed } from "./ground.js";
 import { trace } from "./load.js";
 import { cubes, turn, work } from "./pace.js";
 import { Slate } from "./slate.js";
@@ -182,6 +182,38 @@ function* dome(slate, x, y, z, [radius, high]) {
   yield* sift(slate, x - wide, y - 1, z - wide, x + wide, y - 1, z + wide, "minecraft:lava", { excludeTypes: ["minecraft:air", "minecraft:lava", "minecraft:flowing_lava", "minecraft:bedrock"] }, inside);
 }
 
+/**
+ * Wohin das Tor einer Burg zeigt: { x, z, out } – die Richtung und wie weit das Bauwerk dorthin reicht. Die kleineren strecken ihr Torhaus vor, bei den Stammburgen
+ * liegt der Thron dem Tor gegenüber. (An allen zwanzig Entwürfen nachgesehen: Das Fallgitter liegt immer auf der Mittelachse.)
+ */
+export function gateOf(spec) {
+  const [x0, , z0, x1, , z1] = spec.box, sides = [[1, 0, x1], [-1, 0, -x0], [0, 1, z1], [0, -1, -z0]].sort((a, b) => b[2] - a[2]), throne = spec.anchors?.throne;
+  const [x, z, out] = sides[0][2] > sides[1][2] + 2 || !throne ? sides[0] : sides.sort((a, b) => a[0] * throne[0] + a[1] * throne[2] - b[0] * throne[0] - b[1] * throne[2])[0];
+  return { x, z, out };
+}
+/** Vor ihrem Tor hält jede Burg den Wald klein (so breit nach beiden Seiten, so weit hinaus): Angreifer sollen dort keine Deckung finden – und Rammbock, Turm und
+ *  Planwagen kommen ans Tor. In der Mitte führt ein ausgefahrener Weg hinaus. */
+const AVENUE = { wide: 7, long: 18 }, WAY = ["minecraft:gravel", "minecraft:coarse_dirt", "minecraft:grass_path"];
+const glade = (x, z, { x: gx, z: gz, out }) => {
+  const ends = [x + gx * (out + 1), x + gx * (out + AVENUE.long)], along = [z + gz * (out + 1), z + gz * (out + AVENUE.long)], a = gz ? AVENUE.wide : 0, b = gx ? AVENUE.wide : 0;
+  return [Math.min(...ends) - a, Math.min(...along) - b, Math.max(...ends) + a, Math.max(...along) + b];
+};
+function* pave(dimension, x, z, gate) {
+  for (let d = 0; d <= AVENUE.long; d++) {
+    for (let w = -2; w <= 2; w++) {
+      const at = { x: x + gate.x * (gate.out + d) + gate.z * w, z: z + gate.z * (gate.out + d) + gate.x * w }, dice = Math.random();
+      // an den Rändern und zum Ende hin franst er aus
+      if (dice > (Math.abs(w) === 2 ? 0.5 : 1.2 - 0.7 * d / AVENUE.long)) continue;
+      const g = groundAt(dimension, at.x, at.z);
+      if (!g || g.water || !isNatural(g.id) || !isFirm(dimension.getBlock({ ...at, y: g.y - 1 }))) continue;
+      const above = dimension.getBlock({ ...at, y: g.y + 1 });
+      if (above && !above.isAir && isSoft(above.typeId)) above.setType("minecraft:air");
+      dimension.setBlockType({ ...at, y: g.y }, WAY[Math.floor(Math.random() * WAY.length)]);
+    }
+    yield;
+  }
+}
+
 /** Ein Bauwerk aus einem Stück. */
 async function single(site, spec, { dimension, x, y, z, relief, level: flat, spread }) {
   // je schräger das Land, desto weiter der Übergang
@@ -195,9 +227,15 @@ async function single(site, spec, { dimension, x, y, z, relief, level: flat, spr
   if (cave) await work(dome(slate, x, y, z, cave), "Glutdom");
   // unter der Erde: erst den Kies ringsum festigen, sonst rutscht er in die Räume
   if (site.ground === "rock" || y + y1 < 40) await work(steady(slate, x + x0 - 1, Math.max(y + y0, dimension.heightRange.min), z + z0 - 1, x + x1 + 1, y + (site.ground === "rock" ? Math.min(y1, 28) : y1 + 2), z + z1 + 1), "Festigen");
+  const gate = flat && site === SITES.realm_castle && gateOf(spec);
+  if (gate) {
+    const [gx0, gz0, gx1, gz1] = glade(x, z, gate);
+    await work(clearTrees(slate, gx0, y - 14, gz0, gx1, Math.min(y + 34, dimension.heightRange.max - 1), gz1, exists), "Vorfeld");
+  }
   trace("forme");
   await work(slate.carve(), "Gelände");
   await tiles(spec.name, spec.tiles, dimension, x, y, z, spec.corners);
+  if (gate) await work(pave(dimension, x, z, gate), "Weg zum Tor");
   label(spec.signs, dimension, x, y, z);
   return undefined;
 }

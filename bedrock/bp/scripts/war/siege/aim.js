@@ -6,7 +6,7 @@ import { DRAG, GRAVITY } from "./types.js";
 const MOST = 400, RAD = Math.PI / 180;
 export const forward = yaw => ({ x: -Math.sin(yaw * RAD), z: Math.cos(yaw * RAD) });
 /** Der nächste Schritt eines Geschosses: neue Geschwindigkeit. */
-export const slow = v => ({ x: v.x * DRAG, y: (v.y - GRAVITY) * DRAG, z: v.z * DRAG });
+export const slow = (v, fall = GRAVITY) => ({ x: v.x * DRAG, y: (v.y - fall) * DRAG, z: v.z * DRAG });
 
 /** Waagerechte Weite eines Wurfs mit Tempo `v`, bis er wieder auf Höhe `dy` fällt. */
 export function reach(type, v, dy = 0) {
@@ -42,11 +42,11 @@ export function velocity(type, yaw, { power = type.max, pitch = 0 }) {
   return { x: x * Math.cos(up) * v, y: Math.sin(up) * v, z: z * Math.cos(up) * v };
 }
 /** Die Bahn: [{ x, y, z, v }] je Tick, ohne auf Hindernisse zu achten. */
-export function path(from, v, most = MOST, low = -80) {
+export function path(from, v, most = MOST, low = -80, fall = GRAVITY) {
   const out = [];
   let p = from;
   for (let i = 0; i < most && p.y > low; i++) {
-    v = slow(v);
+    v = slow(v, fall);
     p = { x: p.x + v.x, y: p.y + v.y, z: p.z + v.z };
     out.push({ ...p, v });
   }
@@ -65,8 +65,8 @@ export function strikes(dimension, a, b) {
   }
 }
 /** Wo schlägt ein Schuss ein? Sieht nur jeden `step`-ten Tick nach. { at, ticks, points } – `at` fehlt, wenn er im Unbekannten verschwindet. */
-export function trace(dimension, from, v, step = 6) {
-  const points = path(from, v, MOST, dimension.heightRange?.min ?? -64);
+export function trace(dimension, from, v, step = 6, fall = GRAVITY) {
+  const points = path(from, v, MOST, dimension.heightRange?.min ?? -64, fall);
   let a = from;
   for (let i = step - 1; i < points.length + step; i += step) {
     const b = points[Math.min(i, points.length - 1)], hit = strikes(dimension, a, b);

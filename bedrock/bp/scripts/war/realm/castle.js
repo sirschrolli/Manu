@@ -209,30 +209,35 @@ export function trophy(realm) {
 
 // ------------------------------------------------------------------------------------------------ Neue Banner
 const WALL = "minecraft:wall_banner", POLE = "minecraft:standing_banner";
-/** Alle Banner der Burg tragen nun das Wappen der Spieler: blau mit goldenem Rand (ein Muster lässt sich nur als Bauteil setzen). */
+/** Alle Banner der Burg, Würfel für Würfel gesucht (`yield` ohne Ort: Luft holen). */
+export function* bannersOf({ dimension, box }) {
+  for (let x = box.x0; x <= box.x1; x += 16) {
+    for (let z = box.z0; z <= box.z1; z += 16) {
+      for (let y = box.y0; y <= box.y1; y += 16) {
+        let found;
+        try {
+          found = dimension.getBlocks(new BlockVolume({ x, y, z }, { x: Math.min(box.x1, x + 15), y: Math.min(box.y1, y + 15), z: Math.min(box.z1, z + 15) }), { includeTypes: [WALL, POLE] }, true);
+        } catch {
+          continue;                                                        // dort ist nichts geladen
+        }
+        for (const at of found.getBlockLocationIterator()) yield at;        // (`yield*` reicht `next` ein Argument weiter, daran scheitert der Zeiger des Spiels)
+        yield;
+      }
+    }
+  }
+}
+/** Sie tragen nun das Wappen der Spieler: blau mit goldenem Rand (ein Muster lässt sich nur als Bauteil setzen). */
 export function repaint(place) {
-  const { dimension, box } = place, structures = world.structureManager;
+  const { dimension } = place, structures = world.structureManager;
   if (!structures.get("kaw:war/banner_wall_2")) return;
   job((function* () {
-    for (let x = box.x0; x <= box.x1; x += 16) {
-      for (let z = box.z0; z <= box.z1; z += 16) {
-        for (let y = box.y0; y <= box.y1; y += 16) {
-          let found;
-          try {
-            found = dimension.getBlocks(new BlockVolume({ x, y, z }, { x: Math.min(box.x1, x + 15), y: Math.min(box.y1, y + 15), z: Math.min(box.z1, z + 15) }), { includeTypes: [WALL, POLE] }, true);
-          } catch {
-            continue;
-          }
-          for (const at of found.getBlockLocationIterator()) {
-            const block = dimension.getBlock(at), wall = block?.typeId === WALL, turn = block?.permutation.getState(wall ? "facing_direction" : "ground_sign_direction");
-            if (turn === undefined) continue;
-            structures.place(`kaw:war/banner_${wall ? "wall" : "pole"}_${turn}`, dimension, at);
-            particle(dimension, "happy_villager", { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 }, { count: 4, spread: 0.3 });
-            yield;
-          }
-          yield;
-        }
+    for (const at of bannersOf(place)) {
+      const block = at && dimension.getBlock(at), wall = block?.typeId === WALL, turn = block?.permutation.getState(wall ? "facing_direction" : "ground_sign_direction");
+      if (turn !== undefined) {
+        structures.place(`kaw:war/banner_${wall ? "wall" : "pole"}_${turn}`, dimension, at);
+        particle(dimension, "happy_villager", { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 }, { count: 4, spread: 0.3 });
       }
+      yield;
     }
   })(), "Neue Banner");
 }

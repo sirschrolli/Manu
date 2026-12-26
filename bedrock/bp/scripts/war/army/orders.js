@@ -13,7 +13,7 @@ import { guard, soon } from "../../core/time.js";
 import { eyes } from "../blows.js";
 import { scene } from "../scene.js";
 import { allied, kindOf } from "../sides.js";
-import { grudge, mayAttack, setTarget } from "./brain.js";
+import { command, grudge, mayAttack } from "./brain.js";
 import { arrange } from "./formation.js";
 import { sendHome } from "./garrison.js";
 import { order, salute, troops } from "./men.js";
@@ -73,7 +73,7 @@ export function attack(player, target, men = listeners(player)) {
   if (!men.length) return nobody(player);
   grudge(player.id, target, 1200);
   const list = men.filter(f => mayAttack(f, target));
-  for (const f of list) setTarget(f, target, { ordered: true });
+  for (const f of list) command(f, target);
   const p = target.location;
   particle(target.dimension, "angry_villager", { x: p.x, y: p.y + kindOf(target).tall + 0.4, z: p.z }, { count: 3, spread: 0.3 });
   say(player, t("message.kingdomsatwar.command.attack", list.length, target.nameTag || { translate: target.localizationKey }), 1.4);
