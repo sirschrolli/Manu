@@ -152,8 +152,9 @@ function look(sprite, color, glow, dimension, at) {
 const few = (n, dimension, at, ticks, sign = false) => particleRoom(dimension, at, Math.min(90, n), ticks / 20, sign);
 
 export function burst(dimension, sprite, at, { n = 16, radius = 0.6, speed = 2, size = 0.3, ticks = 16, lift = 0, drag = 1.2, color, glow } = {}) {
-  const [row, tone, end] = look(sprite, color, glow, dimension, at);
-  spawn(dimension, "burst" + end, at, tone, { row, n: few(n, dimension, at, ticks), radius, speed, size, life: ticks / 20, lift, drag });
+  const [row, tone, end] = look(sprite, color, glow, dimension, at), big = sprite === "glow" && size >= 2;          // (ein großes Licht bekommt das feine Bild)
+  const picture = big ? { tile: SHAPES.indexOf("glow") } : { row };
+  spawn(dimension, (big ? "licht" : "burst") + end, at, tone, { ...picture, n: few(n, dimension, at, ticks), radius, speed, size, life: ticks / 20, lift, drag });
 }
 
 /**

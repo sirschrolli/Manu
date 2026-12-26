@@ -326,6 +326,13 @@ EFFECTS = {
         "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, f"{V}lift", 0], "linear_drag_coefficient": f"{V}drag"},
         "minecraft:particle_lifetime_expression": {"max_lifetime": f"{V}life * (0.6 + {RND[0]} * 0.7)"},
         "minecraft:particle_appearance_billboard": _small(f"{SIZE} * {NEAR}"), "minecraft:particle_appearance_tinting": _tint(FADE)}),
+    # dasselbe als großes Licht (fx.burst nimmt es ab zwei Blöcken): Das Funkenbild hat nur 16 Punkte, über vierzehn Blöcke gezogen standen auf der PS5 Treppen darin
+    "licht": ("boss_shapes", {
+        **CLEAR, "minecraft:emitter_shape_sphere": {"radius": f"math.max({V}radius, {V}nah < 0.6 ? 1.4 : 0)", "direction": "outwards"},
+        "minecraft:particle_initial_speed": f"{V}speed * (0.35 + {RND[1]} * 0.9)",
+        "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, f"{V}lift", 0], "linear_drag_coefficient": f"{V}drag"},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": f"{V}life * (0.6 + {RND[0]} * 0.7)"},
+        "minecraft:particle_appearance_billboard": _large([f"{SIZE} * {NEAR} * (1 - 0.35 * {PART})"] * 2, "lookat_xyz"), "minecraft:particle_appearance_tinting": _tint(FADE)}),
     # Strahl aus einem Maul: in Richtung dir (samt Tempo), gestreut um spread, wächst unterwegs
     "spray": ("boss_small", {
         **CLEAR, "minecraft:emitter_shape_point": {},

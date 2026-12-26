@@ -459,8 +459,9 @@ def textures(ctx, model: dict) -> None:
     for i, form in enumerate(FORMS):
         base, glow = load(f"schrolli{form}"), load(f"schrolli{form}_glow")
         shine = (0.88, 0.7, 0.62)[i]
-        light = glow[..., :3] * glow[..., 3:] / 255 * (1 - 0.4 * (1 - light_of))          # auch was leuchtet, behält einen Hauch Schatten: Sonst wäre der Stern ein Fleck
-        dim = base[..., :3] * (1 - 0.62 * (1 - light_of))
+        # (warme Schatten: Rot verliert am wenigsten, sonst wird das Gold oliv) Auch was leuchtet, behält einen Hauch davon: Sonst wäre der Stern ein Fleck
+        light = glow[..., :3] * glow[..., 3:] / 255 * (1 - np.array([0.3, 0.38, 0.46]) * (1 - light_of))
+        dim = base[..., :3] * (1 - np.array([0.48, 0.6, 0.72]) * (1 - light_of))
         # Licht addieren, ohne die hellen Stellen auszubrennen
         out = 255 - (255 - dim) * (1 - light * shine / 255)
         picture = np.concatenate([out, np.where(glow[..., 3:] > 0, np.maximum(base[..., 3:], 254), base[..., 3:])], -1)
