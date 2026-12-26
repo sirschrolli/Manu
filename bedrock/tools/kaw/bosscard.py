@@ -4,6 +4,7 @@ boss/core/card.js). Auftritt und Abgang sind Bewegungen, die eine Fabrik neu erz
 from PIL import Image, ImageDraw
 
 from . import lettering
+from .anzeigen import awake
 
 FOLDER = "textures/kaw/gui/boss"
 #: Stellen: Nummer der Karte, und ob das Gerät ihr Bild erst laden soll (v), ob sie kommt (i), steht (s) oder geht (x)
@@ -92,7 +93,8 @@ def controls() -> dict:
     top = NAME + LINE + SUB
     share = lambda part: f"{100 * part / top:.6f}%"  # noqa: E731
     image = lambda texture, uv, box, layer, **more: {"type": "image", "texture": "#texture", "keep_ratio": False, "uv": list(uv[:2]), "uv_size": list(uv[2:]), "layer": layer,  # noqa: E731
-                                                     "size": [box[0], share(box[2])], "offset": [0, share(box[1])], "anchor_from": "top_middle", "anchor_to": "top_middle", "bindings": [desk(texture, "#texture")], **more}
+                                                     "size": [box[0], share(box[2])], "offset": [0, share(box[1])], "anchor_from": "top_middle", "anchor_to": "top_middle", "bindings": [desk(texture, "#texture")],
+                                                     "property_bag": {"#texture": f"{FOLDER}/{'karte_db00' if texture == '#bild' else 'b00'}"}, **more}      # (beide leer)
     move = lambda name, kind, a, b, t, easing="linear", **more: ui.__setitem__(name, {"anim_type": kind, "easing": easing, "duration": t, "from": a, "to": b, **more}) or f"@kaw_bosse.{name}"  # noqa: E731
 
     def parts(mode: str) -> list:
@@ -105,10 +107,11 @@ def controls() -> dict:
         return [{"grund": ground_}, {"strich": image("#bogen", ORNAMENT, ("44%", NAME, LINE), 1, **open_, **({} if mode == "auf" else fade))},
                 {"name": {**image("#bild", (0, 0, WIDE, NAME), ("100%", 0, NAME), 2), **fade, **rise}}, {"beiname": {**image("#bild", (0, NAME, WIDE, SUB), ("100%", NAME + LINE, SUB), 3), **late}}]
 
-    ui["karte_kommt"] = {**full, "controls": parts("auf")}
-    ui["karte_geht"] = {**full, "controls": parts("ab")}
+    # (kommend und gehend entsteht sie neu: Ihre Bindungen rechnen darum jedes Bild, und bis zum ersten Mal steht ein leeres Bild da)
+    ui["karte_kommt"] = {**full, "controls": awake(parts("auf"))}
+    ui["karte_geht"] = {**full, "controls": awake(parts("ab"))}
     once = lambda control, flag: {"type": "stack_panel", "size": ["100%", "100%"], "collection_name": "kaw_bosse_karte", "factory": {"name": "kaw_bosse_karte", "control_name": f"kaw_bosse.{control}"},  # noqa: E731
-                                  "bindings": [desk(f"({flag} * 1)", "#collection_length")]}
+                                  "bindings": [{**desk(f"({flag} * 1)", "#collection_length"), "binding_condition": "always"}]}
     # Sie steht unter der Leiste, wie breit oder hoch der Bildschirm auch ist (Höhe nach der Breite)
     ui["karte"] = {"type": "panel", "size": ["100%", f"{SHARE * top / WIDE:.6f}%x"], "layer": 13, "controls": [{"mitte": {"type": "panel", "size": [f"{SHARE:.6f}%", "100%"], "controls": [
         {"kommt": once("karte_kommt", "#kommt")}, {"geht": once("karte_geht", "#geht")},

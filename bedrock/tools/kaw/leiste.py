@@ -197,8 +197,9 @@ def right() -> dict:
             {"schatten": picture(f"{POST}/hud/schatten", [16, 16], 2, **at("top_left", 3, 1), clip_direction="down", clip_pixelperfect=False, bindings=[
                 read(box, f"(.001 * {cut(first, last)})", "#clip_ratio")])}]
         if box == "magie":                                          # (beim Zauber wäre das nach jedem Wurf)
+            # („none“: Es blitzt nur, wenn sie bereit WIRD, während er hinsieht – nicht jedes Mal, wenn die Anzeige wiederkommt)
             parts.append({"blitz": {"type": "collection_panel", "size": [18, 18], "layer": 3, **at("top_left", 2, 0), "property_bag": {"#collection_length": 0}, "factory": {
-                "name": "kaw_kunst_bereit", "control_name": "kaw_held.bereit"}, "bindings": [read(box, f"(999 < {cut(first, last)})", "#da"), own("(1 * #da)", "#collection_length")]}})
+                "name": "kaw_kunst_bereit", "control_name": "kaw_held.bereit"}, "bindings": [read(box, f"(999 < {cut(first, last)})", "#da"), {**own("(1 * #da)", "#collection_length"), "binding_condition": "none"}]}})
         return {"type": "panel", "size": [20, 18], "controls": parts}
     spells = "textures/kaw/gui/magic"
     spell = framed("zauber", (7, 18), spells, 3, 7)

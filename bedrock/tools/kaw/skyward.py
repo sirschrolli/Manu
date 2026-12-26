@@ -5,6 +5,7 @@ boss/core/sight.js: So kommt es mit derselben Nachricht an, alles auf einmal."""
 from PIL import Image, ImageDraw
 
 from . import lettering
+from .anzeigen import awake
 
 FOLDER = "textures/kaw/gui/boss"
 #: Farben der Meldungen (CODES in boss/core/fx.js)
@@ -155,14 +156,14 @@ def controls(sizes: dict, letters: str, built) -> dict:
     return {
         "glimmt": breath(0.65, 1.0, 0.6, "glimmt_ab"), "glimmt_ab": breath(1.0, 0.65, 0.6, "glimmt"), "warnt": breath(0.45, 1.0, 0.22, "warnt_ab"), "warnt_ab": breath(1.0, 0.45, 0.22, "warnt"),
         "visier": {**full, "controls": [{"bau": built("visier_bild", "kaw_bosse_visier")}]},
-        "visier_bild": {**full, "controls": [
+        "visier_bild": awake({**full, "controls": [
             {"rand": veil}, {"winkel": {**full, "layer": 34, "controls": around(0, "winkel", 1)}},
             {"zielt": {**full, "visible": False, "layer": 36, "bindings": [view("#zielt", "#visible")], "controls": [sign("zielt", lang, 50) for lang in "de"]}},
-            {"jagt": {**full, "layer": 36, "controls": [{"bau": built("visier_jagt", "kaw_bosse_visier", "#jagt")}]}}]},
-        "visier_jagt": {**full, "controls": [
+            {"jagt": {**full, "layer": 36, "controls": [{"bau": built("visier_jagt", "kaw_bosse_visier", "#jagt")}]}}]}),
+        "visier_jagt": awake({**full, "controls": [
             *around(1, "pfeil", 1, alpha="@kaw_bosse.warnt"), *[sign("jagt", lang, 50) for lang in "de"],
             {"weite": {"type": "label", "text": "#text", "localize": False, "shadow": True, "color": [1, 1, 1], "layer": 3, "size": ["default", "default"], "offset": [0, f"{72 * unit:.6f}%"],
-                       "bindings": [view("#weite", "#weite"), view("('§f' + #weite + ' m')", "#text", None)]}}]},
+                       "bindings": [view("#weite", "#weite"), view("('§f' + #weite + ' m')", "#text", None)]}}]}),
     }
 
 

@@ -19,7 +19,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from . import barlife, bosscard, lettering, lordbars, skyward
-from .anzeigen import read, some
+from .anzeigen import awake, read, some
 from .common import MOD
 
 BARS = {k: v for k, v in json.loads((Path(__file__).parent / "bossbars.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
@@ -279,7 +279,9 @@ def cover(region: tuple, layer: int, name: str) -> dict:
 #: Balken, Rahmen und Bildnis auf der Leiste
 INNER, BODY, HEAD_AT = (BAR[0], BAR[1] + TOP, BAR[2], BAR[3]), (0, TOP, W, H), (5, 6 + TOP, 32, 32)
 #: Schichten von unten nach oben
-SHADE, FLOW, RUSH, GLASS, GLOWING, RIM, TRACE, FLASH, HOLLOW, HALO, BODY_Z, GLEAM, FACE_Z, SIGNS, STONES, NAME_Z, MOTES, SHARDS = 0, 1, 3, 4, 5, 6, 8, 10, 11, 13, 16, 17, 21, 23, 24, 26, 27, 35
+SHADE, FILL, FLOW, RUSH, GLASS, GLOWING, RIM, TRACE, FLASH, HOLLOW, HALO, BODY_Z, GLEAM, FACE_Z, SIGNS, STONES, NAME_Z, MOTES, SHARDS = 0, 1, 2, 4, 5, 6, 7, 9, 11, 12, 14, 17, 18, 22, 24, 25, 27, 28, 36
+#: Ein leeres Bild, so groß wie jeder Bogen
+BLANK_SHEET = f"{FOLDER}/b00"
 
 
 #: Bilder, die sich alle teilen: Beim Laden zeigt sie der gemeinsame Vorrat ein paar Sekunden lang als Punkte (`stock` in anzeigen.py), dann behält das Gerät sie
@@ -313,11 +315,37 @@ def reader(k: int) -> dict:
         is_("steht", "i", "#kommt"), is_("steht", "o", "#steht"), is_("steht", "x", "#geht")]}
 
 
-def body(ui: dict) -> dict:
-    """Eine Leiste, wie sie dasteht. Der Auftritt und der Abgang zeigen dieselbe noch einmal, in Bewegung."""
-    # Das Band auf dem Bogen ist um eine Musterlänge (256) breiter als der Balken. Zu sehen ist immer nur ein Fenster so breit wie der Balken (`seen`); es wandert genau
-    # eine Musterlänge weit und beginnt dann unmerklich von vorn. Zeigte es das ganze Band, schöbe es sich hinaus ins Leere, und die volle Leiste liefe scheinbar leer.
-    seen = lambda strip: (*strip[:2], BAR[2], BAR[3])  # noqa: E731
+#: Das Band auf dem Bogen ist um eine Musterlänge (256) breiter als der Balken. Zu sehen ist immer nur ein Fenster so breit wie der Balken; es wandert genau eine
+#: Musterlänge weit und beginnt dann unmerklich von vorn. Zeigte es das ganze Band, schöbe es sich hinaus ins Leere, und die volle Leiste liefe scheinbar leer.
+seen = lambda strip: (*strip[:2], BAR[2], BAR[3])  # noqa: E731
+GEMS_AT = [(BAR[0] - 4, BAR[1] - 10 + TOP, 190, 9)] * 3
+
+
+def body() -> dict:
+    """Eine Leiste, wie sie dasteht – ohne eine einzige Bewegung, denn sie ist immer da, auch wenn niemand kämpft: Was erst entsteht, wenn es gebraucht wird, kann am Gerät
+    ausbleiben (so fehlte bis zum 26.12.2026 jede Leiste). Der Auftritt und der Abgang zeigen dieselbe noch einmal, in Bewegung; was an ihr lebt, liegt darüber (`lively`)."""
+    return {"type": "panel", "size": FULL, "controls": [
+        {"schatten": common("schatten", (96, 32), SHADE, (-14, 2, 268, HIGH + 6), bilinear=True, alpha=0.62)},
+        {"fuellung": picture(seen(STRIP), FILL, INNER)},
+        {"glas": picture(seen(ICY), GLASS, INNER, shown("#schild"), visible=False, alpha=0.68)},
+        {"kante": {"type": "panel", "size": FULL, "bindings": [shown("#offen")], "controls": [{"licht": cover(EDGE, RIM, "#kante")}]}},
+        {"spur": cover(TRAIL, TRACE, "#deckt")},
+        {"leer": cover(EMPTY, HOLLOW, "#spur")},
+        {"hof": picture(AURA, HALO, BODY, shown("#erwacht"), visible=False, alpha=0.22)},
+        {"rahmen": picture(FRAME, BODY_Z, BODY)},
+        {"bildnis": picture(FACE, FACE_Z, HEAD_AT, bilinear=True)},
+        {"schildzeichen": common("zeichen", ICON_SHIELD[2:], SIGNS, (33, 28 + TOP, 13, 14), shown("#schild"), uv=ICON_SHIELD[:2], visible=False)},
+        {"zornzeichen": common("zeichen", ICON_RAGE[2:], SIGNS, (-3, 28 + TOP, 13, 14), shown("#zorn"), uv=ICON_RAGE[:2], visible=False)},
+        *[{f"stein_{i + 1}": picture(GEMS[i], STONES, GEMS_AT[i], shown(f"#stein{i + 1}"), visible=False)} for i in range(3)],
+        *[{f"name_{lang}": picture(NAMES[lang], NAME_Z, (MIDDLE - NAMES[lang][2] // 2, 0, *NAMES[lang][2:]), shown(name), visible=False)} for lang, name in (("de", "#deutsch"), ("en", "#englisch"))],
+        {"name_frei": {"type": "panel", "visible": False, **place(MIDDLE - FREE_WIDE // 2, 1, FREE_WIDE, 15), "layer": NAME_Z, "bindings": [shown("#frei")], "controls": [{"text": {
+            "type": "label", "text": "#text", "property_bag": {"#text": ""}, "localize": False, "shadow": True, "color": [1.0, 0.87, 0.55], "font_scale_factor": "$schrift", "layer": 1, "size": ["default", "default"],
+            "bindings": [{"binding_type": "view", "source_control_name": "kaw_bosse_fach", "source_property_name": f"(#p - ('%.{len(BLANK)}s' * #p))", "target_property_name": "#text"}]}}]}},
+    ]}
+
+
+def lively(ui: dict) -> list:
+    """Was an der stehenden Leiste lebt: das Strömen der Füllung, Glanz, Glimmen. Endlose Bewegungen, darum entsteht es erst mit dem Boss (`built`)."""
     flow = lambda name, y, t: {"uv": chain(ui, name, "uv", ([0, y], [128, y], t), ([128, y], [256, y], t))}  # noqa: E731
     pulse, soft, wave = (chain(ui, name, "alpha", (a, b, t), (b, a, t), easing="in_out_sine") for name, a, b, t in (("puls", 0.25, 1.0, 0.55), ("schimmer", 0.5, 0.85, 0.9), ("woge", 0.1, 0.34, 0.55)))
     # Glanz: Schmale Fenster ziehen alle paar Sekunden über die Leiste; darin sieht man den hellen Rahmen, der dabei an seinem Platz bleibt.
@@ -329,36 +357,25 @@ def body(ui: dict) -> dict:
         behind = chain(ui, f"glanz_{i}_steht", "offset", ([share(-begin, wide), 0], [share(-end, wide), 0], 1.4), ([share(-begin, wide), 0], [share(-begin, wide), 0], 3.8))
         glints.append({f"glanz_{i}": {"type": "panel", "size": [share(wide, W), share(H, HIGH)], "offset": window, "layer": GLEAM + 1 + i, "clips_children": True, "anchor_from": "bottom_left", "anchor_to": "bottom_left", "controls": [
             {"hell": {**picture(LIGHT, 0, BODY), "size": [share(W, wide), "100%"], "offset": behind, "alpha": bright}}]}})
-    gems = [(BAR[0] - 4, BAR[1] - 10 + TOP, 190, 9)] * 3
-    return {"type": "panel", "size": FULL, "controls": [
-        {"schatten": common("schatten", (96, 32), SHADE, (-14, 2, 268, HIGH + 6), bilinear=True, alpha=0.62)},
-        {"stroemt": picture(seen(STRIP), FLOW, INNER, shown("#ruhig"), **flow("stroemt", STRIP[1], 5.76))},
+    return [
+        {"stroemt": picture(seen(STRIP), FLOW, INNER, shown("#ruhig"), visible=False, **flow("stroemt", STRIP[1], 5.76))},
         {"rauscht": picture(seen(STRIP), FLOW + 1, INNER, shown("#letzte"), visible=False, **flow("rauscht", STRIP[1], 2.56))},
         {"glueht": picture(seen(SHINE), RUSH, INNER, shown("#letzte"), visible=False, alpha=wave, **flow("glueht", SHINE[1], 2.56))},
-        {"glas": picture(seen(ICY), GLASS, INNER, shown("#schild"), visible=False, alpha=soft)},
-        {"kante": {"type": "panel", "size": FULL, "bindings": [shown("#offen")], "controls": [{"licht": cover(EDGE, RIM, "#kante")}]}},
-        {"spur": cover(TRAIL, TRACE, "#deckt")},
-        {"leer": cover(EMPTY, HOLLOW, "#spur")},
-        {"hof": picture(AURA, HALO, BODY, shown("#erwacht"), visible=False, alpha=0.22)},
+        {"glanzeis": picture(seen(ICY), GLASS, INNER, shown("#schild"), visible=False, alpha=soft)},
         {"aura": picture(AURA, HALO + 1, BODY, shown("#letzte"), visible=False, alpha=pulse)},
-        {"rahmen": picture(FRAME, BODY_Z, BODY)},
         *glints,
-        {"bildnis": picture(FACE, FACE_Z, HEAD_AT, bilinear=True)},
-        {"schildzeichen": common("zeichen", ICON_SHIELD[2:], SIGNS, (33, 28 + TOP, 13, 14), shown("#schild"), uv=ICON_SHIELD[:2], visible=False)},
-        {"zornzeichen": common("zeichen", ICON_RAGE[2:], SIGNS, (-3, 28 + TOP, 13, 14), shown("#zorn"), uv=ICON_RAGE[:2], visible=False)},
-        *[{f"stein_{i + 1}": picture(GEMS[i], STONES, gems[i], shown(f"#stein{i + 1}"), visible=False)} for i in range(3)],
-        *[{f"nah_{i + 1}": picture(GLOWS[i], STONES + 1, gems[i], shown(f"#nah{i + 1}"), visible=False, alpha=pulse)} for i in range(3)],
-        *[{f"name_{lang}": picture(NAMES[lang], NAME_Z, (MIDDLE - NAMES[lang][2] // 2, 0, *NAMES[lang][2:]), shown(name), visible=False)} for lang, name in (("de", "#deutsch"), ("en", "#englisch"))],
-        {"name_frei": {"type": "panel", "visible": False, **place(MIDDLE - FREE_WIDE // 2, 1, FREE_WIDE, 15), "layer": NAME_Z, "bindings": [shown("#frei")], "controls": [{"text": {
-            "type": "label", "text": "#text", "property_bag": {"#text": ""}, "localize": False, "shadow": True, "color": [1.0, 0.87, 0.55], "font_scale_factor": "$schrift", "layer": 1, "size": ["default", "default"],
-            "bindings": [{"binding_type": "view", "source_control_name": "kaw_bosse_fach", "source_property_name": f"(#p - ('%.{len(BLANK)}s' * #p))", "target_property_name": "#text"}]}}]}},
-    ]}
+        *[{f"nah_{i + 1}": picture(GLOWS[i], STONES + 1, GEMS_AT[i], shown(f"#nah{i + 1}"), visible=False, alpha=pulse)} for i in range(3)]]
 
 
-def once(control: str, flag: str) -> dict:
+#: Wann eine Fabrik nach ihrer Länge sieht. Ein ZUSTAND (Auftritt, Teilchen, Glanz) gilt auch, wenn sie erst danach zu sehen ist: Sie sieht in jedem Bild nach. Ein EREIGNIS
+#: (Treffer, Heilung, Phase) zählt nur in dem Augenblick, in dem es geschieht: Wer die Leiste erst danach sieht, soll keinen alten Blitz sehen.
+STATE, EVENT = {"binding_condition": "always"}, {"binding_condition": "none"}
+
+
+def once(control: str, flag: str, when: dict) -> dict:
     """Eine Fabrik, die `control` neu erzeugt, sobald `flag` wahr wird: Seine Bewegung beginnt dann von vorn."""
     return {"type": "stack_panel", "size": FULL, "collection_name": "kaw_bosse_einmal", "factory": {"name": "kaw_bosse_einmal", "control_name": f"kaw_bosse.{control}"},
-            "bindings": [desk(f"({flag} * 1)", "#collection_length")]}
+            "bindings": [{**desk(f"({flag} * 1)", "#collection_length"), **when}]}
 
 
 def built(control: str, pult: str, flag: str = "#da") -> dict:
@@ -366,16 +383,16 @@ def built(control: str, pult: str, flag: str = "#da") -> dict:
     unsichtbaren Teilen weiter, und jede, die etwas verschiebt, lässt es jedes Bild alle Plätze neu ausrechnen: Ohne Boss soll keine einzige da sein."""
     name = f"kaw_bosse_bau_{control}"
     return {"type": "stack_panel", "size": FULL, "collection_name": name, "factory": {"name": name, "control_name": f"kaw_bosse.{control}"},
-            "bindings": [{"binding_type": "view", "source_control_name": pult, "source_property_name": f"({flag} * 1)", "target_property_name": "#collection_length"}]}
+            "bindings": [{"binding_type": "view", "source_control_name": pult, "source_property_name": f"({flag} * 1)", "target_property_name": "#collection_length", **STATE}]}
 
 
-def chosen(key: str, none: str, roles: dict, **given) -> dict:
+def chosen(key: str, none: str, roles: dict, when: dict, **given) -> dict:
     """Eine Fabrik, die nachschlägt, was sie erzeugt: `roles` sagt zu jedem Schlüssel, welche Bausteine; bei `none` keine."""
     known = sorted({role for names in roles.values() for role in names})
     return {"type": "stack_panel", "size": FULL, "collection_name": "kaw_bosse_wahl", **given,
             "factory": {"name": "kaw_bosse_wahl", "control_ids": {role: f"@kaw_bosse.{role}" for role in known}, "factory_variables": ["$pult", *given]},
             "property_bag": {"#wahl": none, f"#{none}": [], **{f"#{k}": names for k, names in roles.items()}},
-            "bindings": [desk(key, "#wahl"), {"binding_type": "view", "source_property_name": "('#' + #wahl)", "target_property_name": "#collection_length"}]}
+            "bindings": [{**desk(key, "#wahl"), **STATE}, {"binding_type": "view", "source_property_name": "('#' + #wahl)", "target_property_name": "#collection_length", **when}]}
 
 
 def effects(ui: dict, motes: dict) -> list:
@@ -401,16 +418,16 @@ def effects(ui: dict, motes: dict) -> list:
     # Auftritt: Die Leiste senkt sich herab und wird sichtbar. Abgang: Sie leuchtet auf und vergeht
     ui["senkt_sich"] = {"anim_type": "offset", "easing": "out_cubic", "duration": 0.45, "from": [0, "-24%"], "to": [0, 0]}
     ui["steigt"] = {"anim_type": "offset", "easing": "in_quad", "duration": 1.1, "from": [0, 0], "to": [0, "-10%"]}
-    ui["auftritt"] = {"type": "panel", "size": FULL, "controls": [{"ganz@kaw_bosse.leiste": {"offset": "@kaw_bosse.senkt_sich", "alpha": fade("erscheint", 0.0, 1.0, 0.35), "propagate_alpha": True}}]}
+    ui["auftritt"] = {"type": "panel", "size": FULL, "controls": [{"ganz@kaw_bosse.leiste_neu": {"offset": "@kaw_bosse.senkt_sich", "alpha": fade("erscheint", 0.0, 1.0, 0.35), "propagate_alpha": True}}]}
     ui["abgang"] = {"type": "panel", "size": FULL, "controls": [
-        {"ganz@kaw_bosse.leiste": {"offset": "@kaw_bosse.steigt", "alpha": fade("vergeht", 1.0, 0.0, 1.1, "in_quad"), "propagate_alpha": True}},
+        {"ganz@kaw_bosse.leiste_neu": {"offset": "@kaw_bosse.steigt", "alpha": fade("vergeht", 1.0, 0.0, 1.1, "in_quad"), "propagate_alpha": True}},
         {"licht": picture(LIGHT, GLEAM, BODY, alpha=fade("verglueht", 1.0, 0.0, 0.7))}]}
     swarm = lambda which, name, start: {f"schwebt_{name}": {"type": "panel", "size": FULL, "layer": MOTES + 2 * list(barlife.FIELDS).index(name), "controls": [{"fabrik": chosen(  # noqa: E731
         which, f"{start}00", {f"{start}{n:02}": ([f"schwebt_{kinds[k][0].lower()}"] if (k := 1 if name == "auch" else 0) < len(kinds) else []) for n, kinds in numbered(motes)},
-        **{"$feld": [barlife.AT[0] + barlife.FIELDS[name][0], barlife.AT[1] + barlife.FIELDS[name][1]]})}]}}
+        STATE, **{"$feld": [barlife.AT[0] + barlife.FIELDS[name][0], barlife.AT[1] + barlife.FIELDS[name][1]]})}]}}
     return [
-        *[{f"{name}_{sign}": once(name, f"#{name}_{sign}")} for name in ("treffer", "heilt", "phase") for sign in "ab"],
-        {"bricht": chosen("#bricht", "o", burst)}, {"kommt": once("auftritt", "#kommt")}, {"geht": once("abgang", "#geht")},
+        *[{f"{name}_{sign}": once(name, f"#{name}_{sign}", EVENT)} for name in ("treffer", "heilt", "phase") for sign in "ab"],
+        {"bricht": chosen("#bricht", "o", burst, EVENT)}, {"kommt": once("auftritt", "#kommt", STATE)}, {"geht": once("abgang", "#geht", STATE)},
         swarm("#id", "grund", "b"), swarm("#id", "auch", "b"), swarm("#mehr", "mehr", "c"), swarm("#sturm", "sturm", "d")]
 
 
@@ -450,13 +467,17 @@ def screen(motes: dict, sight: dict) -> dict:
         {"binding_name": text, "binding_name_override": "#p", "binding_type": "global", "binding_condition": "always_when_visible"},
         {"binding_type": "view", "source_property_name": f"(not ((#x - '{HEAD}') = #x))", "target_property_name": "#visible"}]}
     ui.update(barlife.controls(TOP, HIGH))
-    ui["leiste"] = body(ui)
+    ui["leiste"], ui["leiste_neu"] = body(), body()
+    ui["leben"] = {"type": "panel", "size": FULL, "bindings": [shown("#steht")], "visible": False, "controls": lively(ui)}
     ui["wirkungen"] = {"type": "panel", "size": FULL, "controls": effects(ui, motes)}
+    # Alles, was erst im Spiel entsteht, rechnet seine Bindungen in jedem Bild
+    for name in ["leiste_neu", "leben", "wirkungen", "treffer", "heilt", "phase", "auftritt", "abgang", *(key for key in ui if key.startswith(("schwebt_", "bricht_")))]:
+        ui[name] = awake(ui[name], BLANK_SHEET)
     for k in range(PLACES):
         pult = {"$pult": f"kaw_bosse_pult_{k + 1}", "$schrift": FREE_TEXT[min(k, 1)]}
-        ui[f"inhalt_{k + 1}"] = {"type": "panel", "size": FULL, **pult, "controls": [
-            {"da": {"type": "panel", "size": FULL, "bindings": [shown("#steht")], "controls": [{"ganz@kaw_bosse.leiste": {}}]}}, {"wirkung@kaw_bosse.wirkungen": {}}]}
+        ui[f"inhalt_{k + 1}"] = {"type": "panel", "size": FULL, **pult, "controls": [{"leben@kaw_bosse.leben": {}}, {"wirkung@kaw_bosse.wirkungen": {}}]}
         ui[f"platz_{k + 1}"] = {"type": "panel", "size": FULL, **pult, "controls": [
+            {"da": {"type": "panel", "size": FULL, "visible": False, "bindings": [shown("#steht")], "controls": [{"ganz@kaw_bosse.leiste": {}}]}},
             {"bau": built(f"inhalt_{k + 1}", pult["$pult"])},
             {"gleitet": {"type": "panel", "size": FULL, "bindings": [shown("#steht")], "factory": {"name": "hud_title_text_factory", "control_ids": {"hud_title_text": f"gleiten@{gliding(ui, k)}"}}}}]}
     # Ein Boss: groß in der Mitte. Kommen weitere dazu, stehen sie kleiner nebeneinander darunter. Die Höhe folgt immer der Breite

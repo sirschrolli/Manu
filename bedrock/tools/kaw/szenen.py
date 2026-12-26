@@ -12,7 +12,7 @@ import math
 
 from PIL import Image
 
-from .anzeigen import at, cut, label, own, picture, read, some
+from .anzeigen import at, awake, cut, label, own, picture, read, some
 from .common import MOD
 
 GUI = "textures/kaw/gui/szene"
@@ -190,13 +190,13 @@ def screen() -> dict:
         for n, name in enumerate([*SCENES, *STAGES], 1):
             factories.append({f"{name}_{turn}": {
                 "type": "collection_panel", "size": ["100%", "100%"], "factory": {"name": f"kaw_{name}_{turn}", "control_name": f"kaw_szenen.{name}"},
-                "property_bag": {"#collection_length": 0}, "bindings": [read("szene", cut(first, first + 1), "#n"), own(f"(1 * (#n = {n}))", "#collection_length")]}})
+                "property_bag": {"#collection_length": 0}, "bindings": [read("szene", cut(first, first + 1), "#n"), {**own(f"(1 * (#n = {n}))", "#collection_length"), "binding_condition": "none"}]}})
     below = [{"stein": stone()}]
     for n, name in enumerate(GATES, 1):
         scenes[f"tor_{name}"] = gate(name, moves)
         below.append({f"tor_{name}_da": {"type": "collection_panel", "size": ["100%", "100%"], "factory": {"name": f"kaw_tor_{name}", "control_name": f"kaw_szenen.tor_{name}"},
-                                         "property_bag": {"#collection_length": 0}, "bindings": [read("tor", cut(1, 2), "#n"), own(f"(1 * (#n = {n}))", "#collection_length")]}})
-    return {"namespace": "kaw_szenen", **moves, **scenes, "buehne": {"type": "panel", "size": ["100%", "100%"], "layer": 20, "offset": [0, "-25%"], "controls": factories},
+                                         "property_bag": {"#collection_length": 0}, "bindings": [read("tor", cut(1, 2), "#n"), {**own(f"(1 * (#n = {n}))", "#collection_length"), "binding_condition": "always"}]}})
+    return {"namespace": "kaw_szenen", **moves, **{name: awake(one) for name, one in scenes.items()}, "buehne": {"type": "panel", "size": ["100%", "100%"], "layer": 20, "offset": [0, "-25%"], "controls": factories},
             "tiefe": {"type": "panel", "size": ["100%", "100%"], "layer": -22, "controls": below}}
 
 

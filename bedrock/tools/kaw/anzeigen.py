@@ -67,6 +67,23 @@ def picture(texture: str, size: list, layer: int, **more) -> dict:
     return {"type": "image", "texture": texture, "keep_ratio": False, "size": size, "layer": layer, **more}
 
 
+def awake(part, blank: str = ""):
+    """Für alles, was eine Fabrik erst im Spiel erzeugt: Seine Bindungen rechnen in jedem Bild. Sonst bekommt es seine Werte am Gerät erst mit der nächsten Nachricht, und bis
+    dahin steht statt jedes Bildes ein magentafarbener Kasten da (Film des Nutzers vom 26.12.2026). `blank`: das leere Bild, das vor dem ersten Rechnen dasteht; ein Bild kann
+    in seinem `property_bag` ein eigenes nennen."""
+    if isinstance(part, list):
+        return [awake(one, blank) for one in part]
+    if not isinstance(part, dict):
+        return part
+    out = {key: one if key == "property_bag" else awake(one, blank) for key, one in part.items()}
+    if "bindings" in out:
+        out["bindings"] = [{"binding_condition": "always", **one} for one in out["bindings"]]
+    if out.get("texture") == "#texture" and (empty := out.get("property_bag", {}).get("#texture", blank)):
+        out["texture"] = empty
+        out["property_bag"] = {**out.get("property_bag", {}), "#texture": empty}
+    return out
+
+
 def label(box: str, expression: str = "#p", scale: float = 1, **more) -> dict:
     return {"type": "label", "text": "#text", "localize": False, "shadow": True, "color": [1, 1, 1], "font_scale_factor": scale, "text_alignment": "center",
             "bindings": [read(box, expression, "#text")], **more}
@@ -207,7 +224,7 @@ def story() -> dict:
     combo = label("kombo", scale=1.5, layer=13, size=["100%", "default"], **at("center", 0, 18))
     # (eine Bewegung läuft auch auf dem, was niemand sieht: Der pulsende Rand entsteht erst, wenn einer am Boden liegt)
     edge = {"type": "collection_panel", "size": ["100%", "100%"], "layer": -15, "property_bag": {"#collection_length": 0}, "factory": {"name": "kaw_rand", "control_name": "kaw_geschichte.rand_bild"},
-            "bindings": [filled("boden", "#da"), own("(1 * #da)", "#collection_length")]}
+            "bindings": [filled("boden", "#da"), {**own("(1 * #da)", "#collection_length"), "binding_condition": "always"}]}
     parts = {"rand": edge, "karte": chapter(), "titel": headline(), "meldung": message(), "boden": fallen(), "intro": intro(), "kombo": combo, "blick": gaze(),
              "gruppe": plate("gruppe", 0.75, 12, **at("left_middle", 8, "-13%")), "hilfe": plate("hilfe", 1, 13, **at("center", 0, "-10%"))}
     return {"namespace": "kaw_geschichte", "puls_an": pulse(0.6, 1.0, "puls_ab"), "puls_ab": pulse(1.0, 0.6, "puls_an"),

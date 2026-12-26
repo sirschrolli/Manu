@@ -17,6 +17,10 @@ vom Gerät des Nutzers (24.12.2026). Fast nichts davon ist so, wie man es erwart
 - Bilderfolgen (`flip_frame`): Ein Rahmen ist das ganze Bild geteilt durch `frame_count` breit; `initial_uv` wählt keinen Startrahmen (ANI-09, NB-610).
 - Fabriken (`make`): `#collection_length` als Zahl erzeugt so viele Kinder aus `control_name`, als Liste von Rollen je eines aus `control_ids` (COL-22, COL-27); die
   aus `control_ids` sehen nur ihre eigenen Variablen und die in `factory_variables` (COL-29). `destroy_at_end` meint bei ihnen den Schlüssel in `control_ids` (ANI-14).
+  Eine Länge gilt in dem Augenblick, in dem ihre Bindung rechnet; ist die Fabrik da noch nicht wirklich zu sehen, zählt sie als null (COL-27). Verborgen sind auch
+  Fabriken unter etwas, das erst in diesem Bild erscheint, und alles, was eine andere Fabrik eben erst erzeugt hat. Ohne `"binding_condition": "always"` rechnet die
+  Bindung danach nie wieder (COL-48): So fehlte auf der PlayStation des Nutzers bis zum 26.12.2026 jede Bossleiste. Und was eine Fabrik erzeugt hat, bekommt seine
+  Werte ohne „always“ erst mit der nächsten Nachricht (COL-47, BND-07; im selben Film elf Bilder lang magentafarbene Kästen statt der Titelkarte). `sleepers` sucht beides.
 - Schrift (`width`, LINE, TOP): feste Breiten (TXT-32), Zeilen zehn Punkte hoch, Breiten aufgerundet; ein einziges fremdes Zeichen kippt den ganzen Text in eine
   andere Schrift (TXT-30). `localize` ist von Haus aus an.
 
@@ -484,6 +488,8 @@ class Node:
         self.children, self.bag, self.index, self.box, self.z, self.clock = [], {}, None, None, 0, 0.0
         self.path = f"{parent.path}/{name}" if parent else name
         self.visible, self.made, self.fresh, self.key, self.shade = True, None, False, name, 1.0
+        self.lit, self.length = None, None                                          # wirklich zu sehen (nach dem letzten Bild); die Länge, die für seine Fabrik gilt
+        self.asleep = False                                                         # eben erst von einer Fabrik erzeugt: Seine Bindungen warten auf die nächste Nachricht
 
     def get(self, key, fallback=None):
         return value(self.own.get(key, fallback), self.env)
@@ -586,7 +592,7 @@ def make(node: Node, wanted) -> bool:
     if not isinstance(factory, dict):
         return False
     roles = wanted if isinstance(wanted, list) else [""] * wanted if isinstance(wanted, int) and not isinstance(wanted, bool) and wanted >= 0 else [""]
-    roles = tuple(roles) if node.visible else ()
+    roles = tuple(roles)
     if node.made == roles:
         return False
     node.children = [c for c in node.children if not c.fresh]
@@ -601,6 +607,7 @@ def make(node: Node, wanted) -> bool:
         if child is not None:
             for part in child.walk():
                 part.index = i if part.own.get("collection_index") is None and part.index == node.index else part.index
+                part.lit, part.asleep = False, True
             child.fresh = True
             node.children.append(child)
     node.made = roles
@@ -616,6 +623,8 @@ def announce(root: Node, factory: str, role: str, given: dict) -> list:
             node.children = [c for c in node.children if not c.fresh]
             child = grow(node.screens, f"{role}@{ref.split('@')[-1]}", {}, given, node.space, node, 1)
             if child is not None:
+                for part in child.walk():
+                    part.lit, part.asleep = False, True
                 child.fresh = True
                 node.children.append(child)
                 out.append(child)
@@ -629,7 +638,8 @@ def bind(root: Node, form: dict, index=None) -> None:
     world = {"#form_button_contents": [b.get("kind", "button") for b in buttons], "#form_button_length": len(buttons), **{k: v for k, v in form.items() if k.startswith("#")}}
     for node in root.walk():
         node.bag = {k: value(v, node.env) for k, v in (node.own.get("property_bag") or {}).items()}
-        node.visible = visible(node)
+        node.visible, node.length = visible(node), None
+    root.lit = None
     settle(root, world, buttons=buttons)
 
 
@@ -659,9 +669,20 @@ def seen(node: Node) -> bool:
     return True
 
 
+def show(node: Node, above=True) -> bool:
+    """Das Spiel geht durch, was wirklich zu sehen ist: selbst sichtbar und alles darüber auch. Wahr, wenn sich etwas änderte."""
+    now = above and node.visible
+    changed, node.lit = node.lit is not now, now
+    for child in node.children:
+        changed |= show(child, now)
+    return changed
+
+
 def frame(root: Node, world: dict, buttons=()) -> bool:
     """Ein Bild: alle Bindungen einmal, von oben nach unten. `world`: was das Spiel global liefert, `buttons`: die Knöpfe eines Formulars. Wahr, solange sich noch etwas
     ändert."""
+    if root.lit is None:                                                           # der Bildschirm geht eben auf
+        show(root)
     changed, row = False, [root]
     while row:
         node = row.pop()
@@ -670,6 +691,8 @@ def frame(root: Node, world: dict, buttons=()) -> bool:
         for b in bindings:
             kind, name = b.get("binding_type", "global"), b.get("binding_name")
             if b.get("binding_condition") == "visible" and not seen(node):          # erst, wenn man es sieht (BND-32)
+                continue
+            if node.asleep and b.get("binding_condition", "none") == "none":
                 continue
             if kind == "view":
                 source = seek(node, b["source_control_name"], b.get("resolve_sibling_scope")) if b.get("source_control_name") else node
@@ -694,8 +717,10 @@ def frame(root: Node, world: dict, buttons=()) -> bool:
             if into == "#visible":
                 node.visible = got if isinstance(got, bool) else True                # was kein Ja oder Nein ist, zählt als Ja (BND-27)
                 node.bag[into] = node.visible
-            elif into not in node.bag or type(node.bag[into]) is not type(got) or node.bag[into] != got:
-                node.bag[into], changed = got, True
+            elif (new := into not in node.bag or type(node.bag[into]) is not type(got) or node.bag[into] != got) or into == "#collection_length":
+                if into == "#collection_length" and (new or node.length is None or b.get("binding_condition") == "always"):
+                    node.length = got if node.lit else 0                            # (COL-27)
+                node.bag[into], changed = got, changed or new
         # „visible“ und „always_when_visible“ gelten nur, solange das Element zu sehen ist; „visibility_changed“ in dem Augenblick, in dem es erscheint UND in dem es
         # verschwindet: Dann übernimmt es schon, was ihm nicht mehr gehört (BND-18, gemessen in design/json-ui-claims.mdx 6.11)
         for b in bindings:
@@ -704,15 +729,19 @@ def frame(root: Node, world: dict, buttons=()) -> bool:
                 into, got = b.get("binding_name_override", b["binding_name"]), world.get(b["binding_name"], "")
                 if into not in node.bag or node.bag[into] != got:
                     node.bag[into], changed = got, True
+                if into == "#collection_length":
+                    node.length = got if node.lit else 0
         changed |= node.visible != was
-        if "factory" in node.own and "#collection_length" in node.bag:
-            changed |= make(node, node.bag["#collection_length"])
+        if "factory" in node.own and node.length is not None:
+            changed |= make(node, node.length)
         row.extend(reversed(node.children))
-    return changed
+    return show(root) or changed
 
 
 def settle(root: Node, world: dict, frames=8, buttons=()) -> None:
-    """So viele Bilder zeichnet das Spiel mindestens, bis die nächste Nachricht kommt."""
+    """Eine Nachricht, und so viele Bilder zeichnet das Spiel mindestens, bis die nächste kommt."""
+    for node in root.walk():
+        node.asleep = False
     for _ in range(frames):
         if not frame(root, world, buttons):
             break
@@ -1323,6 +1352,46 @@ def check(rp: Path, vanilla=None, pictures=frozenset()) -> list[str]:
     return sorted(set(out))
 
 
+def sleepers(rp: Path) -> list[str]:
+    """Was am Gerät zu spät oder gar nicht erscheint: eine Fabrik, bei der nicht dasteht, wann ihre Länge gilt („always“: ein Zustand, der auch gilt, wenn sie erst später
+    zu sehen ist; „none“: ein Ereignis, das nur zählt, wer es sieht), und Bindungen ohne „always“ in dem, was eine Fabrik erzeugt."""
+    screens, out = Screens(rp / "ui"), []
+
+    def look(own, path, space):
+        if isinstance(own, list):
+            for i, one in enumerate(own):
+                look(one, path, space)
+            return
+        if not isinstance(own, dict):
+            return
+        for b in own.get("bindings") or []:
+            if isinstance(b, dict) and "#collection_length" in (b.get("target_property_name"), b.get("binding_name_override")) and "binding_condition" not in b:
+                out.append(f"{path}: Bei der Länge steht nicht, wann sie gilt (always oder none)")
+        factory = own.get("factory")
+        if isinstance(factory, dict):
+            made = [factory.get("control_name"), *(factory.get("control_ids") or {}).values()] if isinstance(factory.get("control_ids") or {}, dict) else [factory.get("control_name")]
+            for ref in {one.split("@")[-1] for one in made if isinstance(one, str) and not one.startswith("$")}:
+                try:
+                    root = grow(screens, f"{ref.split('.')[-1]}@{ref}", {}, {}, space)
+                except KeyError:
+                    continue
+                for node in root.walk() if root else ():
+                    late = [b for b in node.own.get("bindings") or [] if isinstance(b, dict) and value(b.get("binding_condition", "none"), node.env) != "always"
+                            and "#collection_length" not in (b.get("target_property_name"), b.get("binding_name_override"))]
+                    if late:
+                        out.append(f"{path} erzeugt {node.path}: {len(late)} Bindungen ohne „always“, zum Beispiel {late[0].get('target_property_name') or late[0].get('binding_name_override') or late[0].get('binding_name')}")
+        for key, one in own.items():
+            if key not in ("bindings", "factory", "property_bag"):
+                look(one, f"{path}/{key.partition('@')[0]}" if isinstance(one, dict) else path, space)
+
+    for file in sorted((rp / "ui").glob("kaw_*.json")):
+        content = read(file)
+        for key, own in content.items():
+            look(own, f"{file.name}: {key.partition('@')[0]}", content.get("namespace", file.stem))
+    trouble.clear()
+    return sorted(set(out))
+
+
 def regions(rp: Path) -> list[str]:
     """Liegt jeder Ausschnitt in seinem Bild – auch unterwegs? Wo eine Bewegung ihn hinausschiebt, malt das Gerät nichts: So lief bis zum 26.12.2026 jede volle Bossleiste
     scheinbar leer, und gesehen hat es keiner, weil am Anfang alles stimmte. Geprüft werden alle unsere Dateien, von jeder Bewegung Anfang, Mitte und Ende jedes
@@ -1461,7 +1530,27 @@ def proof() -> int:
         seen.append(round(at + x + thin / 2, 1))
         at += w
     bad += seen != [8, 20, 25, 26.5]
-    print(f"{len(cases) + len(texts) + 8} gemessene Fälle, {bad} Fehler")
+    # Fabriken unter etwas, das erst mit der Nachricht erscheint, und in dem, was eine Fabrik erzeugt hat (COL-27, COL-47, COL-48; der Film des Nutzers vom 26.12.2026)
+    flag = lambda target, when, source="post": {"binding_type": "view", "source_control_name": source, "source_property_name": "(#w * 1)" if target == "#collection_length" else "#w",  # noqa: E731
+                                                "target_property_name": target, **({"binding_condition": when} if when else {})}
+    maker = lambda what, when: {"type": "stack_panel", "factory": {"name": "f", "control_name": f"x.{what}"}, "bindings": [flag("#collection_length", when)]}  # noqa: E731
+    for open_, outer_when, inner_when, want in ((True, None, None, (1, 0, False)), (False, None, "always", (0, 0, False)), (False, "always", None, (1, 0, False)), (False, "always", "always", (1, 1, True))):
+        test = Screens()
+        test.add("x", "innen", {"type": "panel", "size": [1, 1]})
+        test.add("x", "zelle", {"type": "panel", "property_bag": {"#visible": False}, "bindings": [flag("#wert", inner_when)], "controls": [{"zweite": maker("innen", inner_when)}]})
+        test.add("x", "schau", {"type": "panel", "controls": [
+            {"post": {"type": "panel", "size": [1, 1], "bindings": [{"binding_name": "#w", "binding_type": "global"}]}},
+            {"feld": {"type": "panel", "visible": open_, "bindings": [flag("#visible", None)] if not open_ else [], "controls": [{"erste": maker("zelle", outer_when)}]}}]})
+        root = grow(test, "schau@x.schau", {}, {}, "x")
+        settle(root, {"#w": False}, frames=2)
+        settle(root, {"#w": True}, frames=6)
+        cells = [node for node in root.walk() if node.name == "zelle"]
+        got = len(cells), sum(node.name == "innen" for node in root.walk()), any(node.bag.get("#wert") is True for node in cells)
+        if got != want:
+            bad += 1
+            print(f"!! Fabrik, sichtbar={open_}, {outer_when}/{inner_when}: {got} statt {want}")
+    trouble.clear()
+    print(f"{len(cases) + len(texts) + 12} gemessene Fälle, {bad} Fehler")
     return bad
 
 
