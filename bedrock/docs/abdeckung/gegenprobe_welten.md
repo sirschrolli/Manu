@@ -17,8 +17,12 @@ Zeit vom Schritt in den Schleier, bis man drüben auf festem Boden steht (gedros
 | Abgrund | 12,2 s | 3,5 s | – | 0,9 s | 1,3 s |
 | Schattenwelt | 19,3 s | 8,7 s | 1,4 s | 1,4 s | 9,4 s (der Siegelkreis lag 583 Blöcke weit) |
 
-Im Urmeer ginge es in fünf Sekunden, dann aber holte ein Boot, das eine halbe Minute später losfährt, das Land ein (16 Blöcke voraus statt 96). Darum entsteht dort mehr
-schon im Dunkeln.
+Auf einem gewöhnlichen Server (`TESTS=welten`): Feenreich 2,5 statt 7,4, Schattenwelt 3,0 statt 15,2, Leere 2,3 statt 6,9, Abgrund 2,3 statt 7,1, Urmeer 13,1 statt 16,2 Sekunden.
+Im Urmeer ginge es in fünf bis sechs, dann aber holte ein Boot, das eine halbe Minute später losfährt, das Land fast ein (16 Blöcke voraus). Darum entsteht dort mehr schon
+im Dunkeln.
+
+Unterwegs, 50 Sekunden geradeaus, blieb in keinem Lauf des Endstands jemand ohne Land. Am knappsten war es im Urmeer mit 48 Blöcken voraus (im Boot; vorher 24 bis 72), im
+Feenreich mit 88 (vorher 48 bis 88) und in der Schattenwelt mit 24. Dort waren es vorher 88 bis 96: Das ist schlechter geworden, denn wer früher ankommt, hat mehr Land noch vor sich.
 
 Beide stehen an derselben Stelle (0,0 Blöcke auseinander), ohne Schaden und ohne Wasser unter den Füßen; drüben entsteht genau ein Tor.
 
