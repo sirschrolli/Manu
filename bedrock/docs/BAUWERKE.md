@@ -227,7 +227,8 @@ Seit dem 23. Dezember 2026 gibt es Welten mit diesem Addon. Darum bleibt ab jetz
 
 ## Was Minecraft selbst gebaut hat
 
-In neuem Land entsteht fast nichts mehr davon (`tools/kaw/lands.py`: Jede Landschaft trägt einen eigenen Namen, nach dem kein Dorf fragt). Zwei Dinge bleiben:
+In neuem Land entsteht fast nichts mehr davon (`tools/kaw/lands.py`: Jede Landschaft trägt einen eigenen Namen, nach dem kein Dorf fragt). Das gilt auch im Nether: Statt
+Festung und Bastion stehen dort die Aschenesse und die Hortfeste (`TESTS=netherland`). Es bleiben Minen und Festungen mit Endportal, die Endstädte und:
 
 - **Portalruinen** stehen überall, gut eine je 640 × 640 Blöcke. `world/vanilla.js` rechnet nach, wo (Minecrafts Zufall hängt nur am Startwert der Welt; `/locate`
   nennt dieselben Stellen), und räumt jede, sobald ihr Land geladen ist oder jemand auf 130 Blöcke herankommt. Nie in altem Land, nie, wo schon ein Spieler war.

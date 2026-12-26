@@ -1,11 +1,15 @@
-"""Die Landschaften der Oberwelt unter eigenem Namen – damit Minecraft dort keine Standard-Bauwerke hinsetzt.
+"""Die Landschaften der Oberwelt und des Nethers unter eigenem Namen – damit Minecraft dort keine Standard-Bauwerke hinsetzt.
 
 In der Java-Mod sind Minecrafts eigene Bauwerke abgeschaltet (leere Biom-Merkmale): Dörfer, Außenposten, Tempel, Villen, Monumente, Wracks, Ruinen, Kammern, Lager …
 Bedrock kennt keinen Schalter dafür. Der Erzeuger fragt aber bei fast allen nach dem NAMEN des Bioms (gemessen auf dem Server 1.26.71 mit `/locate`): Steht an der
 Stelle ein Biom mit anderem Namen, entsteht dort keins. Also bekommt jede Landschaft hier einen Zwilling „kingdomsatwar:mc_…“, der sie ganz ersetzt
 (minecraft:replace_biomes, ohne Experiment) und sonst genau gleich ist: dasselbe Klima, derselbe Boden, dieselben Merkmale, nach denen Pflanzen, Erze und
-Tiere fragen. Nachgemessen an 48 Gegenden: gleiche Höhen, gleiche Böden, gleich viele Bäume, gleiche Zeit. Es bleiben Minen, Festungen mit Endportal, Portalruinen, das
-Nether und das End; Portalruinen räumt world/vanilla.js weg.
+Tiere fragen. Nachgemessen an 48 Gegenden: gleiche Höhen, gleiche Böden, gleich viele Bäume, gleiche Zeit. Es bleiben Minen, Festungen mit Endportal, Portalruinen und
+das End; Portalruinen räumt world/vanilla.js weg (nur in der Oberwelt).
+
+Im Nether geht es genauso (die Ersetzung dort gibt es seit Format 1.26.0): Statt Minecrafts Festung ragt die Aschenesse aus der Lava, statt der Bastion steht die
+Hortfeste, wie in der Java-Mod. Nachgemessen auf Samen 7 an zehn Gegenden von 128 × 128 Blöcken: `/locate` findet keine Festung und keine Bastion mehr, alles andere
+liegt Block für Block, wie es war.
 
 Alte Chunks behalten ihr Biom von Minecraft. Damit niemand zwei Namen kennen muss, übersetzt core/lands.js: Für jedes Script heißt die Ebene „minecraft:plains“.
 
@@ -147,6 +151,22 @@ LANDS = {
 }
 
 
+#: Der Nether. Name: (Merkmale, Boden – oben, darunter, Seegrund, Tiefe, oder Boden und Decke „capped“ mit Strand –, Flecken wie oben, dazu ob nur am Ufer, was in der
+#: Luft schwebt, Wasserfarbe, Musik)
+SHORE = ["variable.sea_level - 3", "variable.sea_level + 2"]
+NETHER = {
+    "hell": ("nether_wastes spawn_endermen spawn_few_piglins spawn_ghast spawn_magma_cubes spawns_nether_mobs spawn_zombified_piglin", ("netherrack", "netherrack", "netherrack", 7),
+             [(-1.0, -0.4, 0.03125, True, "top sea_floor", "gravel"), (0.4, 1.0, 0.03125, True, "top mid sea_floor", "soul_sand")], {}, 0x905957, "hell"),
+    "soulsand_valley": ("soulsand_valley spawn_ghast spawn_endermen", (("soul_sand", "soul_soil"), ("soul_sand", "soul_soil"), "gravel"), [], {"ash": 0.05}, 0x905957, "soulsand_valley"),
+    "crimson_forest": ("netherwart_forest crimson_forest spawn_few_zombified_piglins spawn_piglin", ("crimson_nylium", "netherrack", "crimson_nylium", 1),
+                       [(0.4, 1.0, 0.1, False, "top sea_floor", "netherrack"), (-0.75, -0.5, None, False, "top sea_floor", "nether_wart_block")],
+                       {"red_spores": 0.25}, 0x905957, "crimson_forest"),
+    "warped_forest": ("netherwart_forest warped_forest spawn_endermen", ("warped_nylium", "netherrack", "warped_nylium", 1), [(0.4, 1.0, 0.1, False, "top sea_floor", "netherrack")],
+                      {"blue_spores": 0.25}, 0x905957, ""),
+    "basalt_deltas": ("basalt_deltas spawn_many_magma_cubes spawn_ghast", (("basalt", "blackstone"), ("basalt",), None), [], {"white_ash": 2.0}, 0x3F76E4, "basalt_deltas"),
+}
+
+
 def block(name: str):
     return {"name": "minecraft:dirt", "states": {"dirt_type": "coarse"}} if name == "coarse_dirt" else f"minecraft:{name}"
 
@@ -230,10 +250,49 @@ def look(name: str) -> dict:
     return out
 
 
+def below(name: str) -> dict:
+    """Der Zwilling einer Landschaft des Nethers, für den Server."""
+    tags, ground, patches, *_ = NETHER[name]
+    if isinstance(ground[0], tuple):
+        floor, ceiling, shore = ground
+        builder = {"type": "minecraft:capped", "floor_materials": [block(b) for b in floor], "ceiling_materials": [block(b) for b in ceiling], "sea_material": "minecraft:lava",
+                   "foundation_material": "minecraft:netherrack", **({"beach_material": block(shore)} if shore else {})}
+    else:
+        top, mid, bed, depth = ground
+        builder = {"type": "minecraft:overworld", "sea_floor_depth": depth, "sea_floor_material": block(bed), "foundation_material": "minecraft:netherrack", "mid_material": block(mid),
+                   "top_material": block(top), "sea_material": "minecraft:lava"}
+    out = {
+        "minecraft:climate": {"downfall": 0.0, "temperature": 2.0, "snow_accumulation": [0.0, 0.125]},
+        "minecraft:replace_biomes": {"replacements": [{"dimension": "minecraft:nether", "targets": [f"minecraft:{name}"], "amount": 1.0, "noise_frequency_scale": 1.0}]},
+        "minecraft:surface_builder": {"builder": builder},
+        "minecraft:tags": {"tags": ["nether", *tags.split(), "spawns_warm_variant_farm_animals"]},
+    }
+    if patches:
+        out["minecraft:surface_material_adjustments"] = {"adjustments": [
+            {"materials": {f"{layer}_material": block(what) for layer in layers.split()}, "noise_range": [low, high],
+             **({"noise_frequency_scale": scale} if scale else {}), **({"height_range": SHORE} if ashore else {})}
+            for low, high, scale, ashore, layers, what in patches]}
+    return out
+
+
+def glow(name: str) -> dict:
+    """… und für den Client."""
+    *_, air, water, music = NETHER[name]
+    sound = "ambient." + ("nether_wastes" if name == "hell" else name)
+    return {"minecraft:fog_appearance": {"fog_identifier": f"minecraft:fog_{name}"}, "minecraft:water_appearance": {"surface_color": _hex(water)},
+            "minecraft:ambient_sounds": {"addition": {"asset": f"{sound}.additions", "chance": 0.0111}, "loop": f"{sound}.loop", "mood": f"{sound}.mood",
+                                         "underwater_loop": "ambient.underwater.loop", "underwater_addition": {"asset": "ambient.underwater.additions", "chance": 0.01}},
+            "minecraft:atmosphere_identifier": {"atmosphere_identifier": f"minecraft:{name}_atmospherics"},
+            "minecraft:color_grading_identifier": {"color_grading_identifier": "minecraft:default_color_grading"},
+            "minecraft:lighting_identifier": {"lighting_identifier": "minecraft:nether_lighting"}, "minecraft:water_identifier": {"water_identifier": "minecraft:default_water"},
+            "minecraft:biome_music": {"music_definition": music}, **({"minecraft:precipitation": air} if air else {})}
+
+
 def run(ctx) -> None:
-    for name in LANDS:
+    twins = {name: (components(name), look(name)) for name in LANDS} | {name: (below(name), glow(name)) for name in NETHER}
+    for name, (server, client) in twins.items():
         full = f"{MOD}:{PREFIX}{name}"
-        ctx.write("bp", f"biomes/{PREFIX}{name}.json", {"format_version": "1.26.30", "minecraft:biome": {"description": {"identifier": full}, "components": components(name)}})
+        ctx.write("bp", f"biomes/{PREFIX}{name}.json", {"format_version": "1.26.30", "minecraft:biome": {"description": {"identifier": full}, "components": server}})
         ctx.write("rp", f"biomes/{PREFIX}{name}.client_biome.json", {"format_version": "1.21.120", "minecraft:client_biome": {
-            "description": {"identifier": full}, "components": look(name)}})
-    ctx.report(f"{len(LANDS)} Landschaften ohne Standard-Bauwerke")
+            "description": {"identifier": full}, "components": client}})
+    ctx.report(f"{len(LANDS)} Landschaften der Oberwelt und {len(NETHER)} des Nethers ohne Standard-Bauwerke")

@@ -14,8 +14,8 @@ import { odds } from "../../town/villageinn.js";
 import { TRAVELER } from "../../town/travelers.js";
 import { VILLAGER } from "../../town/villagers.js";
 import { withLoaded } from "../../world/load.js";
-import { nearest } from "../../world/plan.js";
-import { PEOPLED, placesNear } from "../../world/places.js";
+import { nearest, realize } from "../../world/plan.js";
+import { PEOPLED } from "../../world/places.js";
 
 const FAST = 6, DAY = 24000, say = text => console.warn(`[KAW] ${text}`);
 const round = p => `${p.x.toFixed(1)} ${p.y.toFixed(1)} ${p.z.toFixed(1)}`;
@@ -26,11 +26,10 @@ export async function visit(kind, me, wait, look) {
   for (let go = 0; go < 3 && !place; go++) {
     const goal = await nearest(kind, me.dimension, { x: me.location.x + go * 900, y: 0, z: me.location.z }, { within: go ? 700 : 6000 });
     if (!goal) continue;
+    // (gleich bauen, statt zu warten, bis der Bauhof an der Reihe ist: Vor den Augen dessen, der schon dort steht, fängt er nicht an)
+    const built = await realize(goal);
+    if (built?.standing && built.kind === kind) place = built;
     me.teleport({ x: goal.x + 0.5, y: 220, z: goal.z + 0.5 });
-    for (let i = 0; i < 90 && !place; i++) {
-      await wait(10);
-      place = placesNear(me.dimension, { x: goal.x, y: 0, z: goal.z }, 400, kind)[0];
-    }
   }
   return place && withLoaded(me.dimension, place.box, async () => {
     // (erst weit oben: Die Herberge entsteht nur, wo niemand zusieht)
