@@ -1,5 +1,5 @@
 // Eine Welt von früher endet mitten in einem Bauwerk, das der Weltgenerator dieser Fassung setzt: Es fehlt ein Stück, einmal ohne, einmal mit dem Anker. Der Bauhof
-// baut es nach, sobald niemand hinsieht, gedreht wie der Rest.      VORHER=v103 AKTE=1.0.3 TESTS=angeschnitten … 700
+// baut es nach, sobald niemand hinsieht, gedreht wie der Rest. (Hat dort schon jemand gebaut: bewohnt.js)      VORHER=v103 AKTE=1.0.3 TESTS=angeschnitten … 700
 import { world } from "@minecraft/server";
 import { probe } from "../lib/probe.js";
 import { foretell } from "../../world/grid.js";

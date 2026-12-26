@@ -89,7 +89,11 @@ Am Rand des alten Landes schneidet der Generator durch: Schon erzeugte Chunks fa
 (`era.js`: `hasOldLand`) vergleicht `anchors.js` darum jeden Chunk eines neuen Bauwerks mit seinen Kacheln (`torn.js`: `marksOf`, `stands`). Was fehlt, steht in
 `entry.c`; der Bauhof baut es nach (`patch.js`), gedreht wie der Rest und erst, wenn niemand hinsieht. Bis dahin ziehen keine Bewohner ein. Liegt der Anker selbst im
 alten Land, meldet er sich nie: Dann sucht der Bauhof an der vorhergesagten Stelle nach dem Rest (`observe`). Hat dort schon jemand gebaut, bleibt alles, wie es ist.
-Probe: `VORHER=… AKTE=1.0.3 TESTS=angeschnitten`.
+Proben: `VORHER=… AKTE=1.0.3 TESTS=angeschnitten`, und in einer neuen Welt `TESTS=bewohnt`.
+
+Altes Land hat keinen glatten Rand. War ein Chunk früher nur Sekunden geladen und änderte sich nichts darin, behielt Bedrock ihn oft nicht: Er entsteht neu, nach den heutigen Regeln
+(gemessen mit `tests/lang/netheralt.js`: 31 von 64 nach fünfzehn Sekunden). Einem Bauwerk können darum auch Chunks mittendrin fehlen. Und gerade der alte Chunk kann der sein, in dem
+jemand gebaut hat. Vor dem Nachbauen sucht `lived` (`torn.js`) dort nach Truhen, Betten, Werkbänken, Türen, Fackeln, Brettern … Findet es etwas, bleibt das Bauwerk angeschnitten.
 
 ## Der Bauhof
 

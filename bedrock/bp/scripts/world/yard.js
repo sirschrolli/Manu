@@ -30,7 +30,7 @@ import { Dice } from "./random.js";
 import { drowned, ownerAt, plots, seatIn } from "./realms.js";
 import { hollow, PRIVATE, unique } from "./search.js";
 import { findSpot, reach, SEAWARD, shapes, span } from "./spot.js";
-import { glimpse, marksOf } from "./torn.js";
+import { glimpse, lived, marksOf } from "./torn.js";
 import { findUnique, reserve } from "./unique.js";
 import { makeWay } from "./vanilla.js";
 import { suit } from "./villages.js";
@@ -336,18 +336,24 @@ async function observe(plan) {
   if (!present(told, cx, cz)?.standing) register(name, { kind, variant, q, cx, cz, origin: { x, y: plan.shape.y + lift, z } });
   return true;
 }
-/** Baut nach, was einem Bauwerk am Rand des alten Landes fehlt. */
+/** So weit neben dem Bauwerk ebnet und rodet `patch` noch (in der Tiefe setzt es nur Kacheln) */
+const BESIDE = 9;
+/** Baut nach, was einem Bauwerk am Rand des alten Landes fehlt. Aber nie über etwas, das dort schon jemand gebaut hat: Dann bleibt es angeschnitten. */
 async function repair({ mend: place }) {
-  const { entry, dimension, box: own } = place, gone = new Set(entry.c), deep = place.kind in RULES.depths, parts = [];
+  const { entry, dimension, box: own } = place, gone = new Set(entry.c), deep = place.kind in RULES.depths, parts = [], reach = [];
   for (const key of gone) {
     const [cx, cz] = key.split(",").map(Number);
     parts.push({ x0: Math.max(own.x0, cx * 16), z0: Math.max(own.z0, cz * 16), x1: Math.min(own.x1, cx * 16 + 15), z1: Math.min(own.z1, cz * 16 + 15) });
+    const by = deep ? 1 : BESIDE;
+    reach.push({ x0: Math.max(own.x0 - by, cx * 16), z0: Math.max(own.z0 - by, cz * 16), x1: Math.min(own.x1 + by, cx * 16 + 15), z1: Math.min(own.z1 + by, cz * 16 + 15), y0: own.y0 - 2, y1: own.y1 + by });
   }
   const all = { x0: Math.min(...parts.map(b => b.x0)), z0: Math.min(...parts.map(b => b.z0)), x1: Math.max(...parts.map(b => b.x1)), z1: Math.max(...parts.map(b => b.z1)) };
   const others = placesNear(dimension, { x: all.x0, z: all.z0 }, 320, undefined, true).filter(p => p.id !== place.id && p.kind in RULES.depths === deep && parts.some(b => meets(b, p.box)));
   let touched;
   if (!others.length) await withLoaded(dimension, grow(all, RIM), async () => {
     // (hat dort inzwischen jemand gebaut, bleibt sein Haus stehen – und das Bauwerk, wie es ist)
+    const sign = await work(lived(dimension, reach), "Nachsehen");
+    if (sign) return void trace("hier war schon jemand", place.kind, sign);
     const relief = new Relief(dimension);
     let built = 0, n = 0;
     for (const b of deep ? [] : parts) {

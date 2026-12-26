@@ -4,6 +4,7 @@
 //   const marks = yield* marksOf(place);                 // Chunk („cx,cz“) -> Stellen, an denen man das Bauwerk erkennt
 //   stands(dimension, marks.get(key))                    // 0 … 1: so viel davon steht; undefined: dort ist nichts geladen, oder es gibt dort nichts zu erkennen
 //   glimpse(place, marks, seen)                          // ohne Anker: in welcher Höhe steht ein Stück davon?
+//   yield* lived(dimension, kästen)                      // hat dort schon jemand gebaut?
 import { world } from "@minecraft/server";
 import { isNatural, isSoft } from "./ground.js";
 
@@ -70,6 +71,38 @@ export function* glimpse(place, marks, seen, [under, over] = [-18, 6]) {
       if (i % 12 === 11) yield;
     }
     yield;
+  }
+  return undefined;
+}
+
+/** Daran sieht man, dass hier jemand wohnt oder gebaut hat: Davon genügt ein Stück */
+const HOME = new RegExp(":(?:.*_)?(?:chest|barrel|shulker_box|bed|furnace|smoker|crafting_table|enchanting_table|cartography_table|smithing_table|fletching_table|stonecutter_block|grindstone|"
+  + "loom|anvil|brewing_stand|lectern|bookshelf|hopper|dispenser|dropper|crafter|beacon|respawn_anchor|lodestone|sign|frame|jukebox|noteblock|composter|campfire|flower_pot|door|ladder|"
+  + "scaffolding|wheat|carrots|potatoes|beetroot|redstone_wire|repeater|comparator|piston|observer|target|conduit|portal|cauldron|cake|lit_pumpkin|beehive|daylight_detector|"
+  + "glazed_terracotta|(?:netherite|diamond|emerald|lapis|redstone|coal)_block)$");
+/** Und davon müssen es ein paar sein, denn eine Fackel lässt man auch unterwegs zurück */
+const CRAFTED = new RegExp(":(?:.*_)?(?:planks|fence|fence_gate|slab|stairs|wall|glass|glass_pane|wool|torch|lantern|candle|concrete|bricks|brick_block|trapdoor|button|pressure_plate|rail|"
+  + "iron_bars|farmland|hay_block|tnt|iron_block|gold_block|quartz_block|lamp|lever|banner)$|:(?:stripped_|polished_|cut_|chiseled_)|(?<!moss)_carpet$"), SOME = 8;
+const sorts = new Map();
+function sortOf(id) {
+  let sort = sorts.get(id);
+  if (sort === undefined) sorts.set(id, (sort = HOME.test(id) ? 2 : CRAFTED.test(id) ? 1 : 0));
+  return sort;
+}
+/** Hat in einem dieser Kästen ({ x0, y0, z0, x1, y1, z1 }, geladen) schon jemand gebaut? Dort steht im alten Land vielleicht sein Haus oder seine Mine. */
+export function* lived(dimension, boxes) {
+  const { min, max } = dimension.heightRange;
+  let n = 0;
+  for (const { x0, y0, z0, x1, y1, z1 } of boxes) {
+    let few = 0;
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
+      const top = Math.min(y1, max - 1, dimension.getTopmostBlock({ x, z })?.y ?? y1);
+      for (let y = Math.max(min, y0); y <= top; y++) {
+        if (++n % 300 === 0) yield;
+        const id = dimension.getBlock({ x, y, z })?.typeId, sort = id ? sortOf(id) : 0;
+        if (sort === 2 || (sort && ++few >= SOME)) return id;
+      }
+    }
   }
   return undefined;
 }
