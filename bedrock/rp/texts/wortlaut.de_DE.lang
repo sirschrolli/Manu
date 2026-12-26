@@ -205,3 +205,7 @@ action.interact.kaw.scent=Steckbrief zeigen
 message.kingdomsatwar.architect.first=Ecke 1 gesetzt – jetzt die gegenüberliegende Ecke
 block.kingdomsatwar.bed.mirror_realm=Im Spiegelreich findet niemand Schlaf.
 gui.kingdomsatwar.town.pause.next.help=Oder lass sie diese zuerst fertig machen.
+lore.kingdomsatwar.fortress_ring.1=Aus den Kasernen einer alten Festung im Nether.
+lore.kingdomsatwar.purpur_amulet.1=Aus dem Schatz einer Purpurwarte – es zieht sanft nach oben.
+kingdomsatwar.options.biomeAmbience.tooltip=Wind, Laub, Vögel, Brandung und die Klänge der fremden Welten.
+advice.kingdomsatwar.damaged=„%1$s“ ist beschädigt (%2$s Blöcke fehlen): Lass es unter „Gebäude“ ausbessern.

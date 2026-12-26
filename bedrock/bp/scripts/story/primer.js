@@ -9,7 +9,7 @@ const KAW = name => `textures/kaw/item/${name}`, OWN = name => `textures/items/$
 /** Seite -> [Bild, Absätze (Schlüssel)]; wo ein anderes Fenster dasselbe schon sagt, gilt dessen Text. */
 const PAGES = {
   fight: [OWN("iron_sword"), ["kaw.help.fight.1", "kaw.help.fight.2", "kaw.help.fight.3", "kaw.help.fight.4"]],
-  hero: ["textures/kaw/gui/hero/badge", ["kaw.hero.how", "kaw.help.hero.1", "kaw.help.hero.2"]],
+  hero: ["textures/kaw/gui/hero/badge", ["gui.kingdomsatwar.character.sources", "kaw.help.hero.1", "kaw.help.hero.2"]],
   village: [KAW("gold_coin"), ["kaw.help.village.1", "kaw.help.village.2", "kaw.help.village.3"]],
   realms: [KAW("steel_sword"), ["kaw.help.realms.1", "kaw.war.discover.envoy", "kaw.help.realms.2"]],
   animals: [OWN("bone"), ["kaw.help.animals.1", "kaw.help.animals.2"]],

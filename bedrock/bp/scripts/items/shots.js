@@ -6,6 +6,7 @@
 // Sturmdreizack: `throwTrident(player, geschwindigkeit)`. Er kehrt von selbst zurück und sagt es an: emit("trident_back", { owner, trident }).
 import { system, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
+import { stash } from "../core/coins.js";
 import { alive, around, effect, hurt, push } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
 import { give } from "../core/effects.js";
@@ -254,7 +255,7 @@ function lie(shot, item) {
   if (!near) return;
   if (!shot.getDynamicProperty("kaw:free")) {
     const note = shot.getDynamicProperty(NOTE);
-    if (near.getComponent("minecraft:inventory").container.addItem(unpack(note ? JSON.parse(note) : { id: item }))) return;          // kein Platz
+    if (stash(near.getComponent("minecraft:inventory").container, unpack(note ? JSON.parse(note) : { id: item }))) return;          // kein Platz
   }
   sound(shot.dimension, "random.pop", near.location, { volume: 0.3, pitch: 1.4 });
   shot.remove();

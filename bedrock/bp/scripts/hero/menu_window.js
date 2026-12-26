@@ -116,7 +116,8 @@ function openAbility(player, id) {
     { text: join("§8", t("kaw.hero.back")), icon: `${ICONS}lock`, run: openAbilities },
   ];
   return list(player, { title: t(`hero.kingdomsatwar.ability.${id}`), entries, picture: `${ICONS}ability/${id}`,
-    body: lines(join("§f", t(`hero.kingdomsatwar.ability.${id}.desc`)), "", join("§7", t("gui.kingdomsatwar.character.ability.cooldown", decimal(restTicks(id, rank(player, id)) / 20)))) });
+    body: lines(join("§f", t(`hero.kingdomsatwar.ability.${id}.desc`)), "", join("§7", t("gui.kingdomsatwar.character.ability.cooldown", decimal(restTicks(id, rank(player, id)) / 20))),
+      join("§7", t("gui.kingdomsatwar.character.ability.rank", rank(player, id), NODES[id].m))) });
 }
 
 // ------------------------------------------------------------------------------------------------ Werte

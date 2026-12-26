@@ -2,6 +2,7 @@
 // erscheint, bevor der Schuss gemeldet wird, und kennt schon seinen Schützen – daran erkennen wir, aus welcher Waffe er kam.
 import { ItemStack, system, world } from "@minecraft/server";
 import { answer } from "../core/bus.js";
+import { stash } from "../core/coins.js";
 import { onDamage } from "../core/damage.js";
 import { guard, later } from "../core/time.js";
 import { chill } from "../items/shots.js";
@@ -103,7 +104,7 @@ function ownArrow(player, bow, arrow, v) {
       if (!enchantment(bow, "infinity")) {
         const back = all.find(([, s]) => s.typeId === PLAIN)?.[1].clone() ?? new ItemStack(PLAIN);
         back.amount = 1;
-        const left = bag.addItem(back);
+        const left = stash(bag, back);
         if (left) dimension.spawnItem(left, player.location);
       }
     }

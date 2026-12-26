@@ -68,6 +68,7 @@ optionNote("sound", player => {
   const title = titleOf(player);
   return title && join("§7", t("kaw.ambience.now", t(title)));
 });
+optionNote("sound", () => ["biomeAmbience", "worldMusic", "battleMusic"].map(name => join("§6", t(`kingdomsatwar.options.${name}`), "§r: ", t(`kingdomsatwar.options.${name}.tooltip`))));
 
 world.afterEvents.playerSpawn.subscribe(guard("Teilchen", ({ player, initialSpawn }) => {
   if (initialSpawn) apply(player);

@@ -1,6 +1,7 @@
 // Was der Spieler antippt: Fenster der Siedlung, Bauplan nehmen, Rahmen festhalten, drehen, verschieben, bauen.
 import { ItemStack, world } from "@minecraft/server";
 import { answers, probe } from "./lib/probe.js";
+import { clearAnswers, decides } from "../core/menu.js";
 import { give, total } from "../core/coins.js";
 import { citizensOf } from "../town/citizens.js";
 import { viewOf } from "../town/blueprint.js";
@@ -54,6 +55,19 @@ probe("town_windows", async ({ ok, equal, player, dimension, at, wait }) => {
   if (!ok(slot >= 0, "kein Bauplan im Inventar")) return;
   const paper = bag.getItem(slot);
   equal([paper.getDynamicProperty("kaw:type"), paper.getDynamicProperty("kaw:design")], ["house", 8], "Bauplan");
+  const told = JSON.stringify(paper.getRawLore());
+  ok(["blueprint.design", "blueprint.price", "blueprint.size", "blueprint.beds", "blueprint.materials", "blueprint.turn"].every(key => told.includes(`item.kingdomsatwar.${key}`)), `Am Bauplan steht zu wenig: ${told}`);
+  // die Fenster sagen, was in Java unter der Maus steht
+  const pages = [];
+  decides(me, window => {
+    pages.push(JSON.stringify([window.title, window.body]));
+    const next = window.buttons.findIndex(({ text }) => JSON.stringify(text).includes("kaw.town.next"));
+    return next < 0 ? undefined : next;
+  });
+  await act("interactBlock", banner, "South");
+  await wait(20);
+  clearAnswers();
+  ok(pages.length > 1 && ["tier.next", "tier.next.radius", "tier.next.builds", "tier.next.how"].every(key => pages[1].includes(`${G}${key}"`)), `Was die nächste Stufe bringt: ${pages[1]}`);
   const old = bag.getItem(0);                                           // (dort lagen Münzen)
   bag.setItem(slot, undefined), bag.setItem(0, paper);
   if (old && slot) bag.addItem(old);

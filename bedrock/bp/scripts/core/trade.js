@@ -66,7 +66,7 @@ function record(trader, times) {
 }
 const span = ms => {
   const minutes = Math.max(1, Math.ceil(ms / 60000)), hours = Math.floor(minutes / 60);
-  return hours ? join(t("gui.kingdomsatwar.trade.hours", hours), " ", t("gui.kingdomsatwar.trade.minutes", minutes % 60)) : t("gui.kingdomsatwar.trade.minutes", minutes);
+  return hours ? join(t("gui.kingdomsatwar.trade.hours", hours), minutes % 60 ? join(" ", t("gui.kingdomsatwar.trade.minutes", minutes % 60)) : "") : t("gui.kingdomsatwar.trade.minutes", minutes);
 };
 
 // ------------------------------------------------------------------------------------------------ Waren
@@ -117,7 +117,7 @@ export async function openTrade(player, trader, options) {
     const head = [...(about ? [join("§7", about)] : [])];
     if (wait) head.push(join("§c", t("gui.kingdomsatwar.trade.closed")), join("§7", t("gui.kingdomsatwar.trade.opens_in", span(wait))));
     else {
-      head.push(join("§7", t("gui.kingdomsatwar.trade.left", left)));
+      head.push(join("§7", t("gui.kingdomsatwar.trade.left", left)), join("§8", t("gui.kingdomsatwar.trade.pause_hint", span(PAUSE))));
       if (free) head.push(join("§6", t("gui.kingdomsatwar.trade.free")));
       else if (percent) head.push(join("§2", t("gui.kingdomsatwar.trade.discount", percent)));
       head.push(join("§7", t("kaw.trade.purse"), " ", price(total(player))));
@@ -134,14 +134,14 @@ const stock = (player, options, found) => options.stock?.(player, found) ?? alik
 function row(player, trader, options, found, left) {
   const selling = !!found.give, thing = found.give ?? found.get, amount = thing[1];
   // ein Knopf hat Platz für zwei Zeilen: Verzauberungen stehen darunter
-  const magic = !found.name && thing[2] && ask("trade_magic", { more: thing[2] });
+  const magic = !found.name && thing[2] && ask("trade_magic", { more: thing[2] }), under = magic || found.note;
   const name = found.name ?? (magic ? nameOf(thing[0]) : label(thing)), what = amount > 1 ? join(`${amount} × `, name) : name;
   let info;
   if (selling) {
     const have = stock(player, options, found);
     info = join(have >= amount ? "§2" : "§8", price(found.earn), "§8 · ", t("kaw.trade.have", have));
   } else info = charge(found.pay, canAfford(player, found.pay) ? undefined : "§4");             // rot: dafür reicht der Beutel nicht
-  return [{ text: selling ? join(t("kaw.trade.sell"), " ", what) : what, info, icon: found.icon ?? picture(thing), run: () => deal(player, trader, options, found, left).then(() => true) }, magic && { text: join("§7", magic) }];
+  return [{ text: selling ? join(t("kaw.trade.sell"), " ", what) : what, info, icon: found.icon ?? picture(thing), run: () => deal(player, trader, options, found, left).then(() => true) }, under && { text: join("§7", under) }];
 }
 
 /** Warum es nicht geht – oder nichts, wenn es geht. */

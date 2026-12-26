@@ -138,7 +138,7 @@ const notice = (player, { ok, text }) => actionbar(player, ok ? "§a" : "§c", t
 export function openLevy(player, town) {
   const wait = levyWait(town), fiefs = town.rule?.fiefs ?? 0;
   return list(player, {
-    title: G("levy"), body: lines(join("§6", G("fiefs", fiefs), "§r"), G("fiefs.hint", money(4)), "", G("levy.hint", COOLDOWN - (drafted(town) ? 1 : 0))),
+    title: G("levy"), body: lines(join("§6", fiefs ? G("fiefs", fiefs) : G("no_fiefs"), "§r"), ...(fiefs ? [] : [G("no_fiefs.hint")]), G("fiefs.hint", money(4)), "", G("levy.hint", COOLDOWN - (drafted(town) ? 1 : 0))),
     entries: [
       fiefs && !wait && { text: G("levy.call"), info: G("levy.men", levySize(town)), icon: "textures/items/goat_horn", run: () => notice(player, levy(player, town)) },
       wait && { text: join("§8", wait === 1 ? G("levy.tomorrow") : G("levy.days", wait)) },
@@ -170,5 +170,5 @@ const openMission = (player, town, realm) => list(player, {
     { text: t("kaw.war.back"), run: () => openSpies(player, town) },
   ],
 });
-reignButtons((player, town) => ({ text: G("levy"), info: levyWait(town) ? G("levy.days", levyWait(town)) : G("fiefs", town.rule?.fiefs ?? 0), icon: "textures/items/goat_horn", run: () => openLevy(player, town) }));
+reignButtons((player, town) => ({ text: G("levy"), info: levyWait(town) === 1 ? G("levy.tomorrow") : levyWait(town) ? G("levy.days", levyWait(town)) : town.rule?.fiefs ? G("fiefs", town.rule.fiefs) : G("no_fiefs"), icon: "textures/items/goat_horn", run: () => openLevy(player, town) }));
 reignButtons((player, town) => ({ text: G("spies"), info: ruleOf(town).spy ? G("spies.away", G(`mission.${ruleOf(town).spy.mission}`), Math.max(1, Math.ceil((ruleOf(town).spy.back - gameTime()) / 1200))) : undefined, icon: "textures/items/spyglass", run: () => openSpies(player, town) }));

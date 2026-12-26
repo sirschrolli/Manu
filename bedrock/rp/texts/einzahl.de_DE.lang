@@ -1,5 +1,5 @@
 # Sätze für genau eins, wo ein Tätigkeitswort an der Anzahl hängt („….one“; einfache wie „1 Punkt“ leitet tools/kaw/wording.py selbst ab).
-advice.kingdomsatwar.damaged.one=„%1$s“ ist beschädigt (%2$s Block fehlt): Lass es unter „Bauen“ auf der Seite „Gebäude“ ausbessern.
+advice.kingdomsatwar.damaged.one=„%1$s“ ist beschädigt (%2$s Block fehlt): Lass es unter „Gebäude“ ausbessern.
 advice.kingdomsatwar.next_hire.one=Noch %1$s Bewohner bis zur Stufe „%2$s“: Ein Bett ist frei – heuere an: %3$s.
 advice.kingdomsatwar.next_homes.one=Noch %1$s Bewohner bis zur Stufe „%2$s“: Bau „%3$s“ für ihn.
 advice.kingdomsatwar.next_wait.one=Noch %1$s Bewohner bis zur Stufe „%2$s“. Die Baumeister sind schon dabei.
@@ -18,6 +18,7 @@ gui.kingdomsatwar.town.beds.hint.one=%s Bett in den Häusern. Dazu können %s am
 gui.kingdomsatwar.town.build.designs.one=%s Entwurf
 gui.kingdomsatwar.town.buildings.damage.one=%s von %s Blöcken fehlt
 gui.kingdomsatwar.town.food.yesterday.one=Gestern brachten die Bauern %s Mahlzeit ins Lager, %s wurden gegessen.
+gui.kingdomsatwar.town.free_beds.only_camp.one=Alle Betten sind belegt. Du kannst zwar noch %s Bürger anheuern, aber er müsste am Banner lagern – und murrt. Bau lieber erst ein Haus.
 gui.kingdomsatwar.town.next_tier.one=%1$s Bewohner · %3$s ab %2$s
 gui.kingdomsatwar.town.realms.status.truce.one=Waffenruhe (noch %s T.)
 item.kingdomsatwar.blueprint.custom.more_precious.one=… und %s weiterer kostbarer Block

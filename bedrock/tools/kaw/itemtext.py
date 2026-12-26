@@ -52,7 +52,7 @@ WORDS = {
 WORDING = {code: dict(line.split("=", 1) for line in (Path(__file__).resolve().parents[2] / f"rp/texts/wortlaut.{code}.lang").read_text(encoding="utf-8").splitlines()
                       if "=" in line and not line.startswith("#")) for code in ("de_DE", "en_US")}
 #: Zeilen, die nur den Zustand eines frischen Stücks zeigen (0 von 27 Plätzen …) – den zeigen später die Scripts
-STATE = re.compile(r"^\s*(\d+ / \d+|Stufe \d|Level \d|Seelen: \d|Souls: \d|Wegsteine: \d|Waystones: \d|Kein Ziel|No target|Mana: |▶|Zauber:$|Spells:$|Ohne Wappen"
+STATE = re.compile(r"^\s*(\d+ / \d+|Stufe \d|Level \d|Seelen: \d|Souls: \d|Wegsteine: \d|Waystones: \d|Ladungen: \d|Charges: \d|Kein Ziel|No target|Mana: |▶|Zauber:$|Spells:$|Ohne Wappen"
                    r"|No crest|Without a coat of arms|Umschalt halten|Hold Shift|Ein leerer Steckbrief|A blank|Einfach$|Simple$)")
 
 

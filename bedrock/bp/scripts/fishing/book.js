@@ -11,18 +11,17 @@ import { commas, effectText } from "../craft/names.js";
 import { whenNext } from "./contest.js";
 import { logOf, sumsOf } from "./log.js";
 import { waterAt } from "./places.js";
-import { fishName, rarityColor } from "./stack.js";
+import { biomeName, fishName, rarityColor } from "./stack.js";
 
 const notes = typeof NOTES === "string" ? NOTES.split("\n") : [];
 /** Was das Buch über eine Art erzählt. */
 export const note = number => (notes[number] ?? "").split(".").filter(Boolean).flatMap((n, i) => (i ? [" ", t(`angeln.note.${parseInt(n, 36)}`)] : [t(`angeln.note.${parseInt(n, 36)}`)]));
-export const biomeName = biome => t(biome.startsWith("kingdomsatwar:") ? `biome.kingdomsatwar.${biome.slice(14)}` : `kaw.biome.${biome.replace("minecraft:", "")}`);
 
 /** Die Arten eines Kapitels nach Gewässern: [{ key, name, fish: [Nummern] }], zuerst die, die überall leben. */
 const groups = new Map();
 export function waters(name) {
   if (!groups.has(name)) {
-    const all = watersOf(name).map(([biome, fish]) => ({ key: biome ?? "wide", name: biome ? biomeName(biome) : t("fishing.kingdomsatwar.book.everywhere"), fish }));
+    const all = watersOf(name).map(([biome, fish]) => ({ key: biome ?? "wide", name: biome ? biomeName(biome) : t(name === "legends" ? "fishing.kingdomsatwar.book.all_worlds" : "fishing.kingdomsatwar.book.everywhere"), fish }));
     groups.set(name, all.sort((a, b) => (b.key === "wide") - (a.key === "wide") || (a.key < b.key ? -1 : 1)));
   }
   return groups.get(name);

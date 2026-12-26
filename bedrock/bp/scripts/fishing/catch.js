@@ -12,7 +12,7 @@ import { deposit } from "./bag.js";
 import { record, treasure } from "./log.js";
 import { RARITIES } from "./kinds.js";
 import { rollSize } from "./pick.js";
-import { fishName, fishStack, rarityColor } from "./stack.js";
+import { fishName, fishStack, rarityColor, refresh } from "./stack.js";
 
 const TREASURE = { W: "gameplay/fishing/treasure", L: "gameplay/fishing/treasure_lava", V: "gameplay/fishing/treasure_void" };
 /** Würfelt eine Beutetabelle aus. */
@@ -68,7 +68,10 @@ export function land({ cast, fish, junk, perfect, chest, luck }) {
   }
   const cm = rollSize(fish, perfect), news = record(player, fish.id, cm);
   const put = deposit(player, fish.id);
-  if (!put) deliver(cast, fishStack(fish.id));
+  if (!put) {
+    refresh(player.getComponent("minecraft:inventory").container);
+    deliver(cast, fishStack(fish.id));
+  }
   if (put === 0) actionbar(player, "§6", t("message.kingdomsatwar.fish_bag.full"));
   else if (put) actionbar(player, "§7", t("kaw.fish.bagged", fishName(fish.id)));
   const items = chest ? loot(TREASURE[cast.medium], rod) : [];

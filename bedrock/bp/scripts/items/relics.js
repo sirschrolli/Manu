@@ -17,6 +17,7 @@ import { apply, clear, give, HARMFUL, level } from "../core/effects.js";
 import { dim } from "../core/dark.js";
 import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
+import { loreLines, relore } from "../core/lore.js";
 import { belongs } from "../core/owner.js";
 import { setStats } from "../core/stats.js";
 import { join, t, tell, title } from "../core/text.js";
@@ -163,6 +164,12 @@ onDamage("Zweites Leben", 295.6, hit => {
   soon(() => player.isValid && secondLife(player), "Zweites Leben");
 });
 
+/** „Ladungen: 2 / 3“ steht am Totem des Schöpfers, sobald es einmal gehalten hat (dass es dreimal hält, sagt seine Beschreibung). */
+loreLines("Totem", 10, stack => {
+  const wear = TOTEMS[totemOf(stack)]?.charges && stack.getComponent("minecraft:durability");
+  return wear?.damage ? [join("§r§6", t("totem.kingdomsatwar.charges", wear.maxDurability - wear.damage, wear.maxDurability))] : [];
+});
+
 /** Nimmt das Totem aus der Hand; das des Schöpfers bleibt mit einer Ladung weniger dort, bis es dreimal gehalten hat. */
 function spend(player, { name, slot }) {
   const place = gear(player).getEquipmentSlot(slot), stack = place.getItem();
@@ -178,7 +185,7 @@ function spend(player, { name, slot }) {
     return void sound(player.dimension, "random.break", player.location, { volume: 0.9, pitch: 0.8 });
   }
   wear.damage += 1;
-  place.setItem(stack);
+  place.setItem(relore(stack));
 }
 
 /** Alle Zustände fallen ab – nur das Zweite Leben nicht. */

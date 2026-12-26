@@ -8,6 +8,7 @@ import { countOf, give } from "../craft/bag.js";
 import { bagOf, BAG, contents, takeFish, upgrade } from "../fishing/bag.js";
 import { describe, note, picture, starsOf, waters } from "../fishing/book.js";
 import { castOf, next, reelIn, useRod } from "../fishing/cast.js";
+import { stash } from "../core/coins.js";
 import { clearAnswers } from "../core/menu.js";
 import { openOptionGroup } from "../core/options.js";
 import { set as choose, setting } from "../hero/settings.js";
@@ -21,7 +22,8 @@ import { candidates, haste, pickFish, rodPower, rollSize, weight, zoneBonus } fr
 import { habitatsOf, spotOf, waterAt } from "../fishing/places.js";
 import { LAIRS } from "../ambience/land.js";
 import { CELL, enter as register, PEOPLED, strike } from "../world/places.js";
-import { fishStack } from "../fishing/stack.js";
+import { fishStack, refresh } from "../fishing/stack.js";
+import { offersFor } from "../town/shop.js";
 import { JAVA_BIOMES } from "../data/craft_biomes.js";
 import { REALMS } from "../worlds/realms.js";
 
@@ -39,6 +41,8 @@ probe("angeln", async ({ ok, equal, player, dimension, at, wait }) => {
   ok([...Array(50)].every(() => rollSize(find("pike"), false) >= 45 && rollSize(find("pike"), true) <= 120), "Größe");
   equal([rodPower("kingdomsatwar:kraken_fishing_rod", { medium: "W", sea: true }), rodPower("minecraft:fishing_rod", {}).luck, Math.round(haste(0.25, 0.5) * 1000), zoneBonus(9, 3, 0.3, 1)], [{ haste: 0.5, zone: 0.3, luck: 3 }, 0, 625, 0.6], "Ruten");
   equal(speciesOf(fishStack("pike")).id, "pike", "Art steht am Fisch");
+  const words = JSON.stringify(fishStack("pike").getRawLore());
+  ok(["fish.kingdomsatwar.pike", "fishing.kingdomsatwar.size", "fishing.kingdomsatwar.eaten"].every(key => words.includes(key)), `Größe und Wirkung stehen am Fisch: ${words}`);
   ok(note(species(0).number).length && waters("rivers").length > 10, "Fischbuch");
   // Jedes Gewässer im Buch gibt es auch: in der Oberwelt eine Landschaft des Erzeugers oder das Land um ein Drachennest, in den eigenen Welten eine ihrer Gegenden
   const elsewhere = /^(nether_wastes|crimson_forest|warped_forest|soul_sand_valley|basalt_deltas|the_end|end_\w+|small_end_islands)$/, regions = new Set([...REALMS.flatMap(realm => realm.lands), ...Object.values(LAIRS)]);
@@ -162,6 +166,23 @@ probe("angeln", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(upgrade(me) && bagOf(me).capacity === 96 && bagOf(me).price === 14, "Beutel erweitert");
   ok(takeFish(me, 1, 2) && !takeFish(me, 1, 2), "zwei ungewöhnliche verkauft, ein dritter reicht nicht");
   equal(contents(bag.getItem(1)).level, 1, "Stufe bleibt");
+  // ein Hecht aus einer früheren Fassung, mit kürzerer Beschreibung: Er bekommt die heutige, damit der nächste dazupasst
+  const old = fishStack("pike", 2);
+  old.setLore(old.getRawLore().slice(0, 1));
+  const without = id => [...Array(bag.size).keys()].forEach(i => speciesOf(bag.getItem(i))?.id === id && bag.setItem(i, undefined));
+  without("pike");      // (der dritte von vorhin)
+  bag.setItem(5, old);
+  refresh(bag);
+  equal([stash(bag, fishStack("pike")), bag.getItem(5).amount, speciesOf(bag.getItem(5)).id], [undefined, 3, "pike"], "alte und neue Fische einer Art stapeln, auch hinter einem freien Platz");
+  const many = fishStack("pike", 63);
+  equal([stash(bag, many), many.amount, bag.getItem(5).amount], [undefined, 63, 64], "der Stapel läuft voll, der übergebene bleibt, wie er war");
+  equal([...Array(bag.size).keys()].reduce((n, i) => n + (speciesOf(bag.getItem(i))?.id === "pike" ? bag.getItem(i).amount : 0), 0), 66, "und der Rest liegt daneben");
+  without("pike");
+  // Der Fischer verkauft die nächste Stufe, auch wer noch keinen Beutel hat, sieht das Angebot
+  const stand = dimension.spawnEntity("minecraft:armor_stand", { x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
+  const upgrades = offersFor(me, stand, { kind: "villager/fisher" }).filter(({ special }) => special === "fish_bag_upgrade").map(({ pay, name }) => [pay, name.with?.rawtext?.map(part => part.text) ?? name.with]);
+  equal(upgrades, [[14, ["3", "128"]]], "Beutel-Erweiterung: Aus Stufe 2 wird Stufe 3");
+  stand.remove();
   eatFish(me, find("pike"));
   ok(me.getEffect("strength") && logOf(me).eaten.pike, "Hecht macht stark");
   const before = { ...me.location };

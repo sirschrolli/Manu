@@ -2,6 +2,7 @@
 // Ducken + Antippen dreht ihn (beim Burgplan: nächster Baustein). Alles geht am Handy mit einem Finger.
 import { ItemStack, MolangVariableMap, system, world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
+import { nameOf as blockName } from "../core/icons.js";
 import { drawn, form, list, turnsOf } from "../core/menu.js";
 import { lookedAt } from "../core/ray.js";
 import { actionbar, join, lines, t, tell } from "../core/text.js";
@@ -15,17 +16,39 @@ import { BUILDINGS, materialName } from "./types.js";
 export const BLUEPRINT = "kingdomsatwar:blueprint";
 const PINNED = 1200;                                                      // so lange bleibt ein festgehaltener Rahmen (Ticks)
 
+const PRECIOUS = 4;
+/** Was an einem Bauplan steht (BlueprintItem.appendHoverText): der wievielte Entwurf es ist, Preis, Größe, Betten, Baustoffe – und wie man ihn gebraucht. Was der
+ *  Bau taugt, erzählt das Fenster „Bauen“; für die Beschreibung eines Gegenstands ist es zu lang. */
+function words(type, d, custom) {
+  const b = { type, d, plan: custom }, plan = planOf(b), [x0, y0, z0, x1, y1, z1] = plan.box, all = custom ? [] : designs(type), castle = type === "castle", needs = costs(b), out = [join("§r§6", nameOf(b))];
+  const B = (id, ...args) => t(`item.kingdomsatwar.blueprint.${id}`, ...args), beds = custom ? plan.beds?.length : BUILDINGS[type].beds;
+  if (custom && plan.by) out.push(join("§e", B("custom.by", plan.by)));
+  else if (!custom && all.length > 1) out.push(join("§e", B(castle ? "castle.design" : "design", t(`building.kingdomsatwar.${type}.design.${d}`), all.indexOf(d) + 1, all.length)));
+  out.push(join("§7", custom ? B("custom.size", x1 - x0 + 1, y1 - Math.max(0, y0) + 1, z1 - z0 + 1, plan.blocks ?? plan.n ?? 0) : B("size", x1 - x0 + 1, z1 - z0 + 1)));
+  out.push(join("§7", costLine(custom ? plan.price : BUILDINGS[type].price)));
+  if (beds) out.push(join("§7", B("beds", beds)));
+  if (needs.some(Boolean)) out.push(join("§7", B("materials", ...needs)));
+  const goods = [...(custom && plan.precious || [])].sort((p, q) => q[1] - p[1]);
+  for (const [id, n] of goods.slice(0, PRECIOUS)) out.push(join("§3", B("custom.precious", n, blockName(id))));
+  if (goods.length > PRECIOUS) out.push(join("§3", B("custom.more_precious", goods.length - PRECIOUS)));
+  out.push(join("§8", t("kaw.town.plan.use")));
+  if (castle) out.push(join("§8", B("castle.grid")));
+  out.push(join("§8", B(castle ? "castle.next" : "turn")));
+  return out;
+}
 /** Ein Bauplan als Gegenstand. */
 export function blueprint(type, d, custom) {
   const stack = new ItemStack(BLUEPRINT);
   stack.setDynamicProperty("kaw:type", type);
   stack.setDynamicProperty("kaw:design", d);
   if (custom) stack.setDynamicProperty("kaw:plan", custom);
-  const p = planOf({ type, d, plan: custom }), [x0, , z0, x1, , z1] = p.box, name = nameOf({ type, d, plan: custom });
-  const more = [];
-  if (!custom && type !== "castle" && designs(type).length > 1) more.push(join("§7", t(`building.kingdomsatwar.${type}.design.${d}`)));
-  stack.setLore([join("§r§6", name), ...more, join("§7", t("item.kingdomsatwar.blueprint.size", x1 - x0 + 1, z1 - z0 + 1)), join("§8", t("kaw.town.plan.use")), join("§8", t(type === "castle" ? "kaw.town.plan.next" : "kaw.town.plan.turn"))]);
+  stack.setLore(words(type, d, custom));
   return stack;
+}
+/** Der nächste Baustein, ein anderer Entwurf: Auch die Beschreibung ist dann eine andere. */
+function redraw(slot, type, d) {
+  slot.setDynamicProperty("kaw:design", d);
+  slot.setLore(words(type, d));
 }
 
 /** Was in einem Bauplan steht: { type, d, r, plan } (r: vom Spieler gedreht). */
@@ -193,7 +216,7 @@ function turn(player, slot, paper, view) {
   player.playSound("item.book.page_turn");
   if (paper.type === "castle") {
     const d = nextDesign("castle", paper.d);
-    slot.setDynamicProperty("kaw:design", d);
+    redraw(slot, "castle", d);
     view.pinned = false;
     return actionbar(player, "§6", t("item.kingdomsatwar.blueprint.castle.piece", nameOf({ type: "castle", d })));
   }
@@ -243,7 +266,8 @@ async function ask(player, view) {
 /** Ein anderer Entwurf an derselben Stelle. */
 function swap(player, view, d) {
   view.b = clearOf(player, { ...view.b, d });
-  held(player)?.setDynamicProperty("kaw:design", d);
+  const slot = held(player);
+  if (slot) redraw(slot, view.b.type, d);
 }
 /** Blättert zum nächsten Entwurf: Der Rahmen in der Welt geht mit, das Fenster bleibt offen. */
 function leaf(player, view, d) {

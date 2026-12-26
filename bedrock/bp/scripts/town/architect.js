@@ -325,7 +325,7 @@ function find(id) {
   const pieces = data.palette.map(entry => new Own(entry)), air = new Own(AIR);
   const plan = {
     type: "custom", d: 0, id, name: info.name, box: data.box, cost: info.cost, price: info.price, base: BlockPermutation.resolve("minecraft:cobblestone"), baseMaterial: FOUNDATION, beds: data.beds, door: data.door,
-    marks: [], at: {}, precious: info.precious,
+    marks: [], at: {}, precious: info.precious, by: info.authorName, blocks: info.n,
   };
   if (data.parts) {
     Object.assign(plan, {

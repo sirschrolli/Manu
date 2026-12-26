@@ -35,7 +35,7 @@ export const marketFee = town => MARKET_FEE * employed(town, "merchant");
 export const fiefs = town => (town.rule.fiefs ?? 0) * FIEF;
 export const income = town => (town.rule.rebels.length ? 0 : taxes(town) + marketFee(town) + fiefs(town));
 export const capacity = town => Math.max(81, WEEK * (taxes(town) + marketFee(town) + fiefs(town)));
-export const trend = town => TAXES[town.rule.tax][1] + DECREES[town.rule.decree] + comfort(town);
+export const trend = town => TAXES[town.rule.tax][1] + DECREES[town.rule.decree] + comfort(town) + (starving(town) ? HUNGER : 0);
 export const moodName = mood => t(`gui.kingdomsatwar.town.reign.mood.${mood >= MERRY ? "jubilant" : mood >= START_MOOD ? "content" : mood >= GLUM ? "calm" : mood >= UNREST ? "grumbling" : "angry"}`);
 
 export function uprisingChance(town) {
@@ -44,7 +44,9 @@ export function uprisingChance(town) {
   return Math.min(100, Math.round((UNREST - rule.mood) * 4));
 }
 
-const starving = town => {
+/** Hungert ein Drittel der Bürger, sinkt die Stimmung jeden Tag um so viel mehr. */
+export const HUNGER = -5;
+export const starving = town => {
   const n = town.people.filter(p => p.hungry).length;
   return n > 0 && n * 3 >= town.people.length;
 };
@@ -57,7 +59,7 @@ export function newDay(town) {
     save();
   }
   if (day <= rule.day) return;
-  const days = Math.min(WEEK, day - rule.day), more = comfort(town), hunger = starving(town) ? -5 : 0;
+  const days = Math.min(WEEK, day - rule.day), more = comfort(town), hunger = starving(town) ? HUNGER : 0;
   rule.day = day;
   for (let i = 0; i < days; i++) {
     const room = capacity(town);

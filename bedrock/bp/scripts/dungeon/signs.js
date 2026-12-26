@@ -51,7 +51,8 @@ function reveal(player, dungeon) {
   told.set(player.id, key);
   if (!banes.length) return void tell(player, "§d", says("none"));
   for (const bane of banes) {
-    tell(player, "§d", says("reveal", t(`dungeon.kingdomsatwar.bane.${bane.id()}`)));
+    const kind = bane.curse() ? join("§c", t("dungeon.kingdomsatwar.curse")) : join("§a", t("dungeon.kingdomsatwar.blessing"));
+    tell(player, "§d", says("reveal", join(kind, ": ", t(`dungeon.kingdomsatwar.bane.${bane.id()}`), "§r")));
     tell(player, join("§7§o", t(`dungeon.kingdomsatwar.bane.${bane.id()}.desc`)));
   }
   if (banes.some(bane => bane.curse())) tell(player, "§3", says("weakened"));

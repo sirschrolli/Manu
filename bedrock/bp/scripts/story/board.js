@@ -77,6 +77,7 @@ export function openBoard(player, herald) {
   const body = [];
   if (herald) body.push(join("§7", t("gui.kingdomsatwar.quests.fresh", minutes(untilTomorrow())), "§r"));
   else body.push(join("§7", t("kaw.quest.where"), "§r"));
+  body.push(join("§8", t("gui.kingdomsatwar.quests.done", mine.done), " · ", t("gui.kingdomsatwar.chains.finished", chains.log(player).done.length, chains.CHAINS.length), "§r"));
   if (chain) body.push("", join("§6", chains.stepName(chain, step), "§r"), chains.goalOf(player, chain, step));
   if (!herald && player.dimension.id === "minecraft:overworld") entries.unshift({ text: t("kaw.quest.way"), icon: ITEM("map_village"), run: toVillage });
   return list(player, { title: herald ? t("gui.kingdomsatwar.quests.title") : t("kaw.quest.book"), body: lines(...body), entries });
@@ -119,7 +120,7 @@ function openQuest(player, herald, quest) {
 
 function openChain(player, herald, chain) {
   const state = chains.stateOf(player, chain), mine = chains.log(player);
-  const step = state === "active" ? chain.steps[mine.chapter] : undefined;
+  const step = state === "active" ? chain.steps[mine.chapter] : undefined, enough = step && (step.kind !== "bring" || chains.progressOf(player, step) >= step.amount);
   const chapters = chain.steps.map((entry, i) => {
     const past = state === "done" || (step && i < mine.chapter);
     const text = past || entry === step ? chains.stepName(chain, entry) : t("gui.kingdomsatwar.chains.future");
@@ -134,12 +135,13 @@ function openChain(player, herald, chain) {
     if (mine.target) body.push(join("§d", where ? t("gui.kingdomsatwar.chains.where", where) : t("chronicle.kingdomsatwar.where.unknown"), "§r"));
     else if (step.kind === "slay") body.push(join("§d", t("gui.kingdomsatwar.chains.where_unknown"), "§r"));
     if (!chains.atHerald(step)) body.push(join("§7", t("gui.kingdomsatwar.chains.outside"), "§r"));
+    else if (herald) body.push(join(enough ? "§a" : "§7", t(enough ? "gui.kingdomsatwar.chains.report_here" : "gui.kingdomsatwar.chains.missing"), "§r"));
   }
   if (state === "open" && !herald) body.push("", join("§e", t("kaw.quest.chain.begin"), "§r"));
   if (state === "locked") body.push("", join("§c", t("gui.kingdomsatwar.chains.locked", [0, 0, 30, 80][chain.tier]), "§r"));
   if (state === "busy") body.push("", join("§c", t("gui.kingdomsatwar.chains.busy"), "§r"));
-  if (state !== "done") body.push("", join("§6", t("gui.kingdomsatwar.chains.reward"), "§r"), rewardLine({ ...chain, bonus: undefined }), ...(chain.bonus ? [join("§d", t("gui.kingdomsatwar.chains.reward_bonus"), "§r")] : []));
-  const enough = step && (step.kind !== "bring" || chains.progressOf(player, step) >= step.amount);
+  if (state !== "done") body.push("", join("§6", t("gui.kingdomsatwar.chains.reward"), "§r"), rewardLine({ ...chain, bonus: undefined }), ...(chain.bonus ? [join("§d", t("gui.kingdomsatwar.chains.reward_bonus"), "§r")] : []),
+    join("§7", t("gui.kingdomsatwar.chains.reward_chapters"), "§r"));
   return list(player, {
     title: chains.chainName(chain),
     body: lines(...body),

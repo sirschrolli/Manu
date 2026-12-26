@@ -23,7 +23,7 @@ import { feed, missing, supply } from "./provisions.js";
 import { armyLimit, armySize, menOf, room, save } from "./roster.js";
 import { needsSteed, provideSteed } from "./steed.js";
 import { bandage, hearts } from "./surgeon.js";
-import { BANDAGE, CAMP, FOLLOW, HOLD, MAX_RANK, PATROL, PROMOTIONS, SOLDIERS, TABLE, TYPES, TYPE_IDS, faceFor, healCost, hirePrice, promotions, rankCost, rankName, typeName } from "./types.js";
+import { BANDAGE, CAMP, FOLLOW, HOLD, LIFE_PER_COIN, MAX_RANK, MAX_RATIONS, PATROL, PROMOTIONS, SOLDIERS, TABLE, TYPES, TYPE_IDS, faceFor, healCost, hirePrice, promotions, rankCost, rankName, typeName } from "./types.js";
 import { MAX_LEVEL, minLevel, progress, total } from "./veterancy.js";
 
 const K = "textures/kaw/item/", V = "textures/items/";
@@ -248,6 +248,10 @@ export function openTable(player, at) {
   if (info.meals >= 0) head.push(join("§7", t("gui.kingdomsatwar.recruitment.camp.kitchen", info.meals), "§r"));
   if (surgeon) head.push(join("§7", t("gui.kingdomsatwar.recruitment.camp.surgeon", men.filter(f => f.me.t === "field_surgeon").length), "§r"));
   if (!men.length) head.push("", t("gui.kingdomsatwar.recruitment.no_soldiers", CAMP), join("§7", t("gui.kingdomsatwar.recruitment.villages_hint"), "§r"));
+  // was die Knöpfe tun (in Java steht es daran, wenn man mit der Maus darüberfährt)
+  const told = [wounded.length && t("gui.kingdomsatwar.recruitment.heal.hint", CAMP, LIFE_PER_COIN), rations && t("gui.kingdomsatwar.recruitment.provisions.hint", MAX_RATIONS), home && t("gui.kingdomsatwar.recruitment.march.hint"),
+    away && t(`gui.kingdomsatwar.recruitment.return.${townOf(player.id) ? "hint" : "no_town"}`)];
+  head.push(...told.filter(Boolean).flatMap(tip => ["", join("§7", tip, "§r")]));
   return list(player, {
     title: t("gui.kingdomsatwar.recruitment.title"), body: lines(...head),
     entries: [
@@ -273,7 +277,10 @@ export function openTraining(player, at, f) {
   };
   const about = [];
   if (!cost) about.push(join("§6", t("gui.kingdomsatwar.recruitment.max_rank"), "§r"));
-  else if (!ready(f)) about.push(join("§7", t("gui.kingdomsatwar.recruitment.rank_up.needs", rankName(next), minLevel(next), Math.max(0, total(minLevel(next)) - me.x)), "§r"));
+  else if (!ready(f)) {
+    about.push(join("§7", t("gui.kingdomsatwar.recruitment.rank_up.needs", rankName(next), minLevel(next), Math.max(0, total(minLevel(next)) - me.x)), "§r"),
+      "", join("§8", t("gui.kingdomsatwar.soldier.experience.hint"), "§r"));
+  }
   else {
     about.push(join("§a", t("gui.kingdomsatwar.recruitment.rank_up.hint", rankName(next)), "§r"));
     if (next >= 3) about.push(join("§6", t(`gui.kingdomsatwar.recruitment.rank_up.perk.${next}`), "§r"));

@@ -4,6 +4,7 @@
 import { ItemStack, system, world } from "@minecraft/server";
 import { ask, on } from "../core/bus.js";
 import { hurt } from "../core/combat.js";
+import { epitaph } from "../core/epitaph.js";
 import { summonBoss } from "../boss/core/index.js";
 import { count } from "../core/coins.js";
 import { marked } from "../core/screen.js";
@@ -256,10 +257,11 @@ probe("Mehrspieler: Gefallene finden", async ({ ok, equal, player, at, wait }) =
 
 probe("Mehrspieler: Todesmeldungen", async ({ ok, equal, player, dimension, at, wait }) => {
   resetGroups();
-  const said = [], spot = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
+  const said = [], full = [], spot = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
   const { me: anna } = await player({ name: "Anna", at: spot });
   const { me: bert } = await player({ name: "Bert", at: { ...spot, x: spot.x + 2 } });
-  watchTexts((who, kind, text) => kind === "chat" && JSON.stringify(text).includes("death.attack.kingdomsatwar") && said.push(`${who.name}: ${/kingdomsatwar\.(\w+)/.exec(JSON.stringify(text))[1]}`));
+  watchTexts((who, kind, text) => kind === "chat" && JSON.stringify(text).includes("death.attack.kingdomsatwar") && full.push(JSON.stringify(text))
+    && said.push(`${who.name}: ${/kingdomsatwar\.(\w+)/.exec(JSON.stringify(text))[1]}`));
   const news = () => said.splice(0).sort(), all = death => [`Anna: ${death}`, `Bert: ${death}`], dead = [];
   const grave = world.afterEvents.entityDie.subscribe(({ deadEntity }) => deadEntity.isValid && deadEntity.typeId === "minecraft:player" && dead.push(deadEntity.name)), buried = () => dead.splice(0).join();
   const again = async (me, name) => {
@@ -299,8 +301,35 @@ probe("Mehrspieler: Todesmeldungen", async ({ ok, equal, player, dimension, at, 
     equal([buried(), news()], ["Anna", all("siege_stone")], "Ein Geschoss mit Schützen: Auch der Täter steht dabei");
     foe.remove();
     await again(anna, "Anna");
+    // Wer sie eben noch traf, steht dabei, auch wenn der Treibsand sie holt – nach fünf Sekunden nicht mehr
+    const hunter = dimension.spawnEntity("minecraft:ravager", { ...spot, z: spot.z + 3 });
+    hunter.nameTag = "Grimm";
+    hunter.addEffect("slowness", 2000, { amplifier: 20, showParticles: false });
+    await wait(12);
+    hurt(anna, 1, hunter);
+    await wait(12);
+    full.length = 0;
+    hurt(anna, 1000, undefined, "contact", { death: "quicksand" });
+    await wait(6);
+    ok(full.length === 2 && full.every(text => text.includes("quicksand.player") && text.includes("Grimm")), `Auf der Flucht: ${full[0]}`);
+    // … und eine Waffe mit Namen
+    const blade = new ItemStack("minecraft:iron_sword");
+    blade.nameTag = "Zahn";
+    bert.getComponent("minecraft:equippable").setEquipment("Mainhand", blade);
+    full.length = 0;
+    epitaph(anna, "ballista_bolt", bert);
+    ok(full.length === 2 && full.every(text => text.includes("ballista_bolt.item") && text.includes("[Zahn]")), `Mit benannter Waffe: ${full[0]}`);
+    hunter.remove();
+    await again(anna, "Anna");
+    await wait(110);
+    full.length = 0;
+    hurt(anna, 1000, undefined, "contact", { death: "quicksand" });
+    await wait(6);
+    ok(full.length === 2 && full.every(text => !text.includes("quicksand.player")), `Später war es nur der Sand: ${full[0]}`);
+    news(), buried();
+    await again(anna, "Anna");
   } finally {
     world.afterEvents.entityDie.unsubscribe(grave);
     watchTexts(undefined);
   }
-}, { seconds: 90 });
+}, { seconds: 130 });

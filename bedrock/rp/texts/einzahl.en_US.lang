@@ -1,5 +1,5 @@
 # Sentences for exactly one, where a verb depends on the number (“….one”; simple ones such as “1 point” are made by tools/kaw/wording.py).
-advice.kingdomsatwar.damaged.one=“%1$s” is damaged (%2$s block is missing): have it repaired under “Build”, page “Buildings”.
+advice.kingdomsatwar.damaged.one=“%1$s” is damaged (%2$s block is missing): have it repaired under “Buildings”.
 advice.kingdomsatwar.next_hire.one=%1$s more resident and this is a %2$s: there is a free bed – hire: %3$s.
 advice.kingdomsatwar.next_homes.one=%1$s more resident and this is a %2$s: build “%3$s” for them.
 advice.kingdomsatwar.next_wait.one=%1$s more resident and this is a %2$s. The builders are already at it.
@@ -18,6 +18,7 @@ gui.kingdomsatwar.town.beds.hint.one=%s bed in the houses. %s more can camp at t
 gui.kingdomsatwar.town.build.designs.one=%s design
 gui.kingdomsatwar.town.buildings.damage.one=%s of %s blocks is missing
 gui.kingdomsatwar.town.food.yesterday.one=Yesterday the farmers brought %s meal to the storage, %s were eaten.
+gui.kingdomsatwar.town.free_beds.only_camp.one=All beds are taken. You can still hire %s more, but that one will have to camp at the banner – and grumble. Better build a house first.
 gui.kingdomsatwar.town.next_tier.one=%1$s resident · %3$s from %2$s
 gui.kingdomsatwar.town.realms.status.truce.one=Truce (%s more day)
 item.kingdomsatwar.blueprint.custom.more_precious.one=… and %s more precious block

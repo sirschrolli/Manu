@@ -273,7 +273,7 @@ export async function openTable(player, key) {
       body.push(join("§6", t(`${G}${phase}`), "§r ", t(`${G}${phase}.place`, trip.to)), phase === "arriving" ? join("§7", t(`${G}arriving.soon`)) : join("§7", t(`${G}left`, clockOf(trip.back - now)), " · ", t(`${G}${trip.escort ? "with" : "without"}_escort`)));
     } else if (to) {
       const wanted = demand(to), income = Math.floor(revenue(own.g, far, wanted));
-      body.push(join("§6", villageName(to), "§r §7", toward(at, to), " · ", trek(at, to)), join("§7", t(`${G}wants.tip`, join("§a", wants(to), "§7"))), join("§7", t(`${G}risk`, percent(risk(far, own.escort))), " · ", t(`${G}cost`), " ", price(cost(own, far))),
+      body.push(join("§6", villageName(to), "§r §7", toward(at, to), " · ", trek(at, to)), join("§7", t(`${G}wants.tip`, join("§a", wants(to), "§7"))), join("§2", t(`${G}wants.bonus`, Math.round(WANTED * 100))), join("§7", t(`${G}risk`, percent(risk(far, own.escort))), " · ", t(`${G}cost`), " ", price(cost(own, far))),
         own.g.length ? join("§7", t(`${G}estimate`), " ", price(income)) : join("§c", t(`${G}blocked.cargo`)));
     } else body.push(join("§7", t(`${G}blocked.target`)));
     for (const camp of camps(at).slice(0, 3)) body.push(join("§c", t(`${G}camp`, camp.name), " §f", arrow(at, camp), " §7", rough(camp.x - at.x, camp.z - at.z), " · ", t(`${G}camp.${camp.state}`), " · ", price(camp.reward)));

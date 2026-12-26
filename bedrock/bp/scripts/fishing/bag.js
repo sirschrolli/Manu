@@ -3,12 +3,14 @@
 // Für die Siedlung (Fischer): bagOf(player) -> { level, capacity, total } oder undefined, upgradePrice(level) in Bronze, upgrade(player) -> wahr/falsch,
 // takeFish(player, rarity, count) -> wahr, wenn so viele Fische dieser Seltenheit aus Beutel und Inventar genommen wurden.
 import { world } from "@minecraft/server";
-import { fishName, fishStack } from "./stack.js";
+import { fishName, fishStack, refresh } from "./stack.js";
+import { price, stash } from "../core/coins.js";
 import { loreLines, relore } from "../core/lore.js";
 import { sound } from "../core/fx.js";
 import { list } from "../core/menu.js";
 import { actionbar, join, lines, t } from "../core/text.js";
 import { guard, soon } from "../core/time.js";
+import { buyPrice, discount } from "../core/trade.js";
 import { slots } from "../craft/bag.js";
 import { find, isFish, numberOf, RARITIES, speciesOf } from "./kinds.js";
 import { bookMenu, picture } from "./book.js";
@@ -58,8 +60,9 @@ export function deposit(player, id, count = 1) {
 function withdraw(player, slot, id, count) {
   const bag = contents(slot.getItem()), want = Math.min(count, bag.fish[id] ?? 0), bagOfPlayer = player.getComponent("minecraft:inventory").container;
   let moved = 0;
+  refresh(bagOfPlayer);
   while (moved < want) {
-    const stack = fishStack(id, Math.min(want - moved, 64)), rest = bagOfPlayer.addItem(stack);
+    const stack = fishStack(id, Math.min(want - moved, 64)), rest = stash(bagOfPlayer, stack);
     moved += stack.amount - (rest?.amount ?? 0);
     if (rest) break;
   }
@@ -110,7 +113,7 @@ function open(player) {
   return list(player, {
     icons: true, title: t("gui.kingdomsatwar.fish_bag.title"),
     body: lines(join(t("gui.kingdomsatwar.fish_bag.level", bag.level + 1), "  ", t("gui.kingdomsatwar.fish_bag.fill", totalOf(bag), capacity(bag.level))),
-      join("§7", t(all.length ? "kaw.bag.hint" : "gui.kingdomsatwar.fish_bag.empty")), join("§8", t("item.kingdomsatwar.fish_bag.hint.upgrade"))),
+      join("§7", t(all.length ? "kaw.bag.hint" : "gui.kingdomsatwar.fish_bag.empty")), join("§8", t("gui.kingdomsatwar.fish_bag.next", capacity(bag.level + 1)), " ", price(buyPrice(upgradePrice(bag.level), discount(player, player))))),       // (ohne Händler: Ansehen und Feilschen)
     entries: [
       { text: t("gui.kingdomsatwar.fish_bag.book"), icon: "textures/kaw/item/chronicle", run: () => bookMenu(player) },
       all.length > 0 && { text: t("gui.kingdomsatwar.fish_bag.take_all"), run: () => {

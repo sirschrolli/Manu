@@ -46,7 +46,10 @@ probe("totems", async ({ ok, equal, player, dimension, at, wait }) => {
     ok(Math.abs(life.currentValue - wanted) <= 2.1, `${name}: ${life.currentValue} Leben statt ${wanted}`);
     ok(effects().includes(NEEDS[name]), `${name}: ${NEEDS[name]} (${effects()})`);
     const left = gear.getEquipment("Offhand");
-    if (kind.charges) equal(left?.getComponent("minecraft:durability").damage, 1, `${name}: kehrt mit einer Ladung weniger zurück`);
+    if (kind.charges) {
+      equal(left?.getComponent("minecraft:durability").damage, 1, `${name}: kehrt mit einer Ladung weniger zurück`);
+      ok(JSON.stringify(left?.getRawLore() ?? []).match(/totem\.kingdomsatwar\.charges/) && /"2".*"3"/.test(JSON.stringify(left.getRawLore())), `${name}: 2 von 3 Ladungen stehen daran (${JSON.stringify(left?.getRawLore())})`);
+    }
     else ok(!left, `${name}: verbraucht`);
     if (!["grove", "void", "shadow"].includes(name)) ok(!foe.isValid || foe.getComponent("minecraft:health").currentValue < before, `${name}: die Nova trifft (${foe.isValid ? foe.getComponent("minecraft:health").currentValue : 0}/${before})`);
     if (name === "shadow") ok(foe.getEffect("weakness"), "shadow: Feinde erlahmen");

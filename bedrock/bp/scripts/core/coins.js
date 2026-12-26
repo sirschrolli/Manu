@@ -45,9 +45,26 @@ function apart(player) {
   const { x, y, z } = player.location, look = player.getViewDirection(), flat = Math.hypot(look.x, look.z) || 1;
   return { x: x + look.x / flat * 2.5, y: y + 0.5, z: z + look.z / flat * 2.5 };
 }
+/**
+ * Räumt ein wie Java: erst angefangene Stapel auffüllen, dann der erste freie Platz. (`container.addItem` nimmt, was zuerst kommt – vor einem
+ * Stapel weiter hinten also den leeren Platz davor.) Gibt zurück, was nicht hineinpasst; `stack` bleibt, wie er war.
+ */
+export function stash(container, stack) {
+  let rest = stack;
+  if (stack.maxAmount > 1) for (let i = 0; i < container.size; i++) {
+    const slot = container.getSlot(i), room = slot.hasItem() && slot.typeId === stack.typeId ? stack.maxAmount - slot.amount : 0;
+    if (room <= 0 || !slot.isStackableWith(stack)) continue;
+    const some = Math.min(room, rest.amount), left = rest.amount - some;
+    slot.amount += some;
+    if (!left) return undefined;
+    rest = stack.clone();
+    rest.amount = left;
+  }
+  return container.addItem(rest);
+}
 /** Legt Gegenstände ins Inventar; was nicht passt, fällt vor die Füße. */
 export function hand(player, stack) {
-  const rest = player.getComponent("minecraft:inventory").container.addItem(stack);
+  const rest = stash(player.getComponent("minecraft:inventory").container, stack);
   if (rest) player.dimension.spawnItem(rest, free(player) ? apart(player) : player.location);
 }
 

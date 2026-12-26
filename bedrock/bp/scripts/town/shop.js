@@ -9,11 +9,11 @@
 
 import { answer, on } from "../core/bus.js";
 import { bodyOf } from "../core/mind.js";
-import { join, t, actionbar } from "../core/text.js";
+import { join, lines, t, actionbar } from "../core/text.js";
 import { offer, openTrade, shop } from "../core/trade.js";
 import { recipeCard } from "../craft/kitchen.js";
 import { chart } from "../finds/maps.js";
-import { bagOf, fishCount, takeFish, upgrade } from "../fishing/bag.js";
+import { bagOf, capacity, fishCount, takeFish, upgrade, upgradePrice } from "../fishing/bag.js";
 import { freshStock } from "./fresh.js";
 import { welcome } from "./people.js";
 
@@ -51,8 +51,8 @@ export function offersFor(player, entity, trader = describe(entity)) {
   const { v } = variantOf(entity), all = [...(trader.first?.(player) ?? []), ...freshStock(trader.kind, v), ...(trader.offers ?? []).map(offer)];
   return all.map(found => {
     if (found.special === "fish_bag_upgrade") {
-      const bag = bagOf(player);
-      return bag && { ...found, pay: bag.price, name: t("trade.kingdomsatwar.fish_bag_upgrade", bag.level + 1, bag.capacity + 32), icon: "textures/kaw/item/fish_bag" };
+      const level = bagOf(player)?.level ?? 0;                              // (die Stufen zählen ab eins: Aus dem neuen Beutel wird Stufe 2)
+      return { ...found, pay: upgradePrice(level), name: t("trade.kingdomsatwar.fish_bag_upgrade", level + 2, capacity(level + 1)), note: t("item.kingdomsatwar.fish_bag.upgrade_hint"), icon: "textures/kaw/item/fish_bag" };
     }
     const rarity = fishOf(found.special);
     return rarity < 0 ? found : { ...found, rarity, special: undefined, name: t(`trade.kingdomsatwar.fish.${RARITY[rarity]}`) };
@@ -69,7 +69,7 @@ async function make({ player, trader: entity, offer: found }, own) {
     if (!map && player.isValid) actionbar(player, "§7", t(`message.kingdomsatwar.trade.${special === "dungeon_map" ? "no_dungeon" : "no_target"}`));
     return map;
   }
-  if (special === "fish_bag_upgrade") return bagOf(player) && upgrade(player) !== false;
+  if (special === "fish_bag_upgrade") return bagOf(player) ? upgrade(player) !== false : void actionbar(player, "§c", t("gui.kingdomsatwar.trade.missing_bag"));
   if (special.startsWith("recipe:")) return recipeCard(special.slice(7));
   return own?.({ player, entity, offer: found });
 }
@@ -77,8 +77,9 @@ async function make({ player, trader: entity, offer: found }, own) {
 export function openShop(player, entity) {
   const trader = describe(entity);
   if (!trader) return undefined;
+  const fishy = freshStock(trader.kind, variantOf(entity).v).some(({ special }) => fishOf(special) >= 0);
   return openTrade(player, entity, {
-    kind: trader.kind, woman: trader.woman, voices: trader.voices, about: trader.about, title: trader.sort ? join(trader.name, " – ", trader.sort) : trader.name,
+    kind: trader.kind, woman: trader.woman, voices: trader.voices, about: trader.about ?? (fishy ? lines(t("trade.kingdomsatwar.fish.any"), join("§8", t("trade.kingdomsatwar.fish.from"))) : undefined), title: trader.sort ? join(trader.name, " – ", trader.sort) : trader.name,
     offers() {
       const body = bodyOf(entity);
       if (body) welcome(body, player);                                     // solange er bedient, geht er nicht weg

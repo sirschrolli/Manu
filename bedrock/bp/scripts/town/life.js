@@ -40,10 +40,9 @@ export const tooled = town => town.life.toolsDay === today();
 export const toolIron = town => Math.floor((town.people.filter(p => usesTools(p.job)).length + 3) / 4);
 
 /** Wie schnell jemand heute arbeitet (1 = wie immer). */
-export function pace(town, me) {
-  const mood = town.rule.mood, spirit = mood >= MERRY ? 1.1 : mood < UNREST ? 0.8 : mood < GLUM ? 0.9 : 1;
-  return (usesTools(me.job) && tooled(town) ? TOOLS : 1) * spirit * (me.hungry && me.job === "builder" ? 0.5 : 1);
-}
+export const pace = (town, me) => (usesTools(me.job) && tooled(town) ? TOOLS : 1) * spirit(town) * (me.hungry && me.job === "builder" ? 0.5 : 1);
+/** … und wie viel davon die Stimmung macht. */
+export const spirit = ({ rule: { mood } }) => (mood >= MERRY ? 1.1 : mood < UNREST ? 0.8 : mood < GLUM ? 0.9 : 1);
 
 export const cooks = town => employed(town, "innkeeper") > 0;
 /** So viel isst einer am Tag; kocht der Wirt für alle, reicht das Essen länger. */

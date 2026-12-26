@@ -83,6 +83,8 @@ function about(mine, other) {
   if (incoming) out.push(join("§6", R(`incoming.${incoming.what}`), "§r"));
   if (offerFrom(mine.id, other.id)) out.push(join("§7", R("outgoing"), "§r"));
   if (owed) out.push(join("§c", R("owed", money(owed)), "§r"));
+  // steht einer von beiden unter einem Lehnsherrn, gilt, was der mit den anderen ausgemacht hat
+  if (["alliance", "war", "truce"].includes(state) && (top(mine.id) !== mine.id || top(other.id) !== other.id)) out.push(join("§7", R("derived"), "§r"));
   return out;
 }
 export function openLords(player, back) {
@@ -99,13 +101,16 @@ export function openLords(player, back) {
 }
 function openLord(player, mine, other, back) {
   const again = () => openLords(player, back), args = { fealty: [money(tributeOf(townTier(mine)))] };
+  // (wer dem Feind den Lehnseid leistet, ergibt sich ihm)
+  const called = action => (action === "fealty" && standing(mine.id, other.id) === "war" ? "surrender" : action);
+  const told = action => join(R(`hint.${called(action)}`, other.name, ...(args[action] ?? [])), ...(action === "accept" ? ["\n§7", L(`accept_hint.${offerFrom(other.id, mine.id)?.what ?? "peace"}`), "§r"] : []));
   return list(player, {
     title: other.name, body: lines(L("lord_of", other.ownerName ?? "?"), ...about(mine, other), "", ...(mine.owner === player.id ? [] : [R("co_ruler", mine.ownerName ?? "?")])),
     entries: [
       ...possible(player, mine, other).map(action => ({
-        text: R(`do.${action}`), info: undefined, icon: ICONS[action],
+        text: R(`do.${called(action)}`), info: undefined, icon: ICONS[action],
         run: async () => {
-          if (!await confirm(player, { title: R(`do.${action}`), body: R(`hint.${action}`, other.name, ...(args[action] ?? [])), yes: R(`do.${action}`), no: t("kaw.war.back") })) return again();
+          if (!await confirm(player, { title: R(`do.${called(action)}`), body: told(action), yes: R(`do.${called(action)}`), no: t("kaw.war.back") })) return again();
           const { ok, text } = deal(player, mine, other, action);
           tell(player, ok ? "§a" : "§c", text);
           return again();

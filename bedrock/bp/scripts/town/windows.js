@@ -14,15 +14,15 @@ import { bodyOfPerson, dismiss, idleReason, say, spawnCitizen } from "./citizens
 import { crown } from "./coronation.js";
 import { window as banner } from "./founding.js";
 import { lackText } from "./jobs/builder.js";
-import { COOKED_MEAL, MEAL, WELCOMING, alarm, comforts, cooks, direction, eaters, food, meal, outlook, paces, tooled } from "./life.js";
+import { COOKED_MEAL, MEAL, WELCOMING, alarm, comforts, cooks, direction, eaters, food, meal, outlook, paces, spirit, tooled } from "./life.js";
 import { designs, drawingOf, planOf, sketchOf, spot } from "./plans.js";
-import { capacity as treasuryRoom, collect, decreed, fiefs, income, moodName, setDecree, setTax, taxes, trend, uprisingChance } from "./reign.js";
+import { HUNGER, capacity as treasuryRoom, collect, decreed, fiefs, income, moodName, setDecree, setTax, starving, taxes, trend, uprisingChance } from "./reign.js";
 import { addReputation, discount, discounted, points, rank, rankName } from "./reputation.js";
 import { begun, buildPrice, buildingName, cancelSite, costLine, costs, nameOf, prefer, siteName } from "./sites.js";
-import { P, awake, beds, capacity, count, freeBeds, hasWork, having, homelessCount, jobs, now, radius, ruled, rules, save, tier, town as townById, workers, workplaceOf } from "./state.js";
+import { CAMP_BEDS, P, awake, beds, capacity, count, freeBeds, hasWork, having, homeless, homelessCount, jobs, now, radius, ruled, rules, save, tier, town as townById, workers, workplaceOf } from "./state.js";
 import { hasStorage, pantry, stock, sum, yesterday } from "./storage.js";
-import { DAY, BUILDINGS, BUILDING_IDS, CITY, DECREES, GAIN, JOBS, JOB_IDS, RANKS, TAXES, TIERS, jobName, materialIcon, materialName, tierName } from "./types.js";
-import { demolish, isDamaged, repair, stateOf } from "./upkeep.js";
+import { CAMP, DAY, BUILDINGS, BUILDING_IDS, CITY, DECREES, GAIN, JOBS, JOB_IDS, RANKS, TAXES, TIERS, VILLAGE, jobName, materialIcon, materialName, tierName } from "./types.js";
+import { demolish, isDamaged, large, outlying, repair, stateOf } from "./upkeep.js";
 import { lack, workOf } from "./work.js";
 import { DECREE_LINES } from "./reigntexts.js";
 
@@ -50,7 +50,7 @@ export async function openTown(player, town, note) {
     body.push(food(town) || eaters(town) ? (food(town) === 1 ? G("food.day", 1) : G("food.days", food(town))) : G("food.none_needed"));
     body.push(hasStorage(town) ? join(G("storage"), " ", ...stock(town).flatMap((n, m) => [m ? ", " : "", `${n} `, materialName(m)])) : G("storage.none"));
   }
-  body.push(join(G("free_beds", freeBeds(town)), homelessCount(town) ? join(" · ", G("beds.without", homelessCount(town), people)) : ""));
+  body.push(stage === CAMP ? G("beds.places", people, capacity(town)) : homelessCount(town) ? G("beds.without", homelessCount(town), people) : G("beds", people, beds(town).length));
   if (tooled(town)) body.push(G("tools"));
   const tips = mine && awake(town) ? advice(town) : [];
   if (tips.length) body.push("", join("§l", G("advice"), "§r"), ...tips.map(tip => join("• ", tip)));
@@ -65,6 +65,7 @@ export async function openTown(player, town, note) {
       town.sites.length > 0 && { text: join(G("projects"), ` (${town.sites.length})`), info: join(siteName(site), ` · ${percent(workOf(town, site).fraction)}`), icon: "textures/items/iron_shovel", run: () => openSites(player, town) },
       town.buildings.length > 0 && { text: join(G("build.page.buildings"), ` (${town.buildings.length})`), icon: "textures/items/door_wood", run: () => openBuildings(player, town) },
       people > 0 && { text: join(G("tab.residents"), ` (${people})`), icon: `${UI}icon_steve`, run: () => openPeople(player, town) },
+      stage < CITY && { text: t("kaw.town.next", tierName(stage + 1)), icon: `${UI}up_arrow`, run: () => openNext(player, town) },
       mine && { text: G("tab.reign"), info: town.rule.treasury ? join(G("reign.treasury"), ": ", price(town.rule.treasury)) : undefined, icon: "textures/kaw/item/gold_coin", run: () => openReign(player, town) },
       { text: G("storage.title"), icon: "textures/blocks/chest_front", run: () => openStorage(player, town) },
       { text: G("tab.council"), icon: `${UI}permissions_op_crown`, run: () => openCouncil(player, town, near) },
@@ -74,6 +75,22 @@ export async function openTown(player, town, note) {
   });
 }
 banner.open = openTown;
+/** Was die nächste Stufe bringt (in Java ein Hinweis an der Stufe): mehr Land, neue Bauten, ein zweiter Baumeister. */
+function openNext(player, town) {
+  const next = tier(town) + 1, types = BUILDING_IDS.filter(type => BUILDINGS[type].tier === next);
+  if (next > CITY) return openTown(player, town);
+  return list(player, {
+    title: t("kaw.town.next", tierName(next)),
+    body: lines(G("tier.next", TIERS[next].people, tierName(next)), "", join("• ", G("tier.next.radius", TIERS[next].radius)), ...(next === VILLAGE ? [join("• ", G("tier.next.builder"))] : []),
+      ...(types.length ? [join("• ", G("tier.next.builds", join(...types.flatMap((type, i) => [i ? ", " : "", buildingName(type)]))))] : []), "", join("§7", G("tier.next.how"), "§r")),
+    entries: [back(() => openTown(player, town))],
+  });
+}
+/** Betten in den Häusern, Plätze am Banner – und wer ohne Bett auskommen muss. */
+const bedTip = town => {
+  const without = homeless(town), camp = tier(town) === CAMP;
+  return [join("§7", G("beds.hint", beds(town).length, CAMP_BEDS), "§r"), ...(without ? [join(camp ? "§7" : "§6", G(camp ? "beds.camp" : "beds.homeless", without), "§r")] : [])];
+};
 /** Wer noch keine Siedlung hat, liest hier, wie man eine gründet. */
 const openStart = player => list(player, {
   title: t("kaw.town.menu"),
@@ -179,9 +196,12 @@ export function hire(player, town, job) {
 }
 
 function openHire(player, town) {
-  const body = [join(G("purse"), " ", price(total(player))), join(G("free_places", freeBeds(town)), " · ", G("beds", capacity(town) - freeBeds(town), capacity(town)))];
+  // Am Anfang kommt jeder am Feuer unter; danach zählen richtige Betten, auch wenn zwei noch am Banner lagern könnten
+  const camp = tier(town) === CAMP, places = freeBeds(town), free = camp ? places : Math.max(0, beds(town).length - (town.people.length - homeless(town)));
+  const body = [join(G("purse"), " ", price(total(player))), G(camp ? "free_places" : "free_beds", free), ...bedTip(town)];
+  if (free <= 0) body.push(join("§4", places ? G("free_beds.only_camp", places) : G("hire.no_bed"), "§r"));
+  if (awake(town) && eaters(town) && food(town) < 2) body.push(join("§4", food(town) === 1 ? G("food.day", 1) : G("food.days", food(town)), "§r"));
   if (discount(player)) body.push(G("discount", discount(player)));
-  if (freeBeds(town) <= 0) body.push(join("§4", G("hire.no_bed"), "§r"));
   return list(player, {
     title: G("tab.hire"),
     body: lines(...body, ""),
@@ -274,6 +294,7 @@ async function openSite(player, town, site) {
   body.push(join("§l", percent(work.fraction), "§r · ", siteName(site)));
   if (why && why !== "next.later") body.push(G(`pause.${why}.full`), G(`pause.${why}.help`));
   if (site.kind === "repair" || site.kind === "demolish") body.push(G(`kind.${site.kind}.hint`));
+  if (site.kind === "build") body.push(join("§7", G(site.fast ? "mode.fast" : "mode.slow"), ": ", G(site.fast ? "mode.fast.hint" : "mode.slow.hint"), "§r"));
   if (work.parts) body.push("", ...progress(town, work));
   const facts = [];                                                                // was noch fehlt, muss man sehen, ohne zu rollen
   if (!work.down) {
@@ -356,7 +377,7 @@ function openBuilding(player, town, b) {
     entries: [
       mine && { text: G("buildings.repair"), info: t("kaw.town.repair.cost"), icon: "textures/items/iron_shovel", run: async () => report(await repair(player, town, b)) },
       mine && { text: G("buildings.demolish"), icon: "textures/items/iron_pickaxe", run: async () => {
-        const sure = await confirm(player, { title: G("buildings.demolish"), body: lines(G("kind.demolish.hint"), G("buildings.demolish.people")), yes: t("kaw.town.yes"), no: t("kaw.town.no") });
+        const sure = await confirm(player, { title: G("buildings.demolish"), body: lines(G(large(b) ? "buildings.release" : outlying(town, b) ? "buildings.release.far" : "kind.demolish.hint"), G("buildings.demolish.people")), yes: t("kaw.town.yes"), no: t("kaw.town.no") });
         if (sure) report(demolish(player, town, b));
         else return openBuilding(player, town, b);
       } },
@@ -377,7 +398,7 @@ function stateText(town, me) {
 }
 function openPeople(player, town) {
   return list(player, {
-    title: join(G("tab.residents"), ` (${town.people.length})`),
+    title: join(G("tab.residents"), ` (${town.people.length})`), body: join("§7", G(tooled(town) ? "tools" : "no_tools")),
     entries: [
       ...town.people.map(me => ({ text: join(me.hungry ? "§4" : "", me.name, ", ", jobName(me.job)), info: stateText(town, me), icon: JOBS[me.job].icon, run: () => openPerson(player, town, me) })),
       back(() => openTown(player, town)),
@@ -421,7 +442,7 @@ function openStorage(player, town) {
     all.stock.forEach((n, m) => body.push(G("storage.line", n, materialName(m))));
     body.push("", G("food.hint", Math.floor(all.food / one)), food(town) === 1 ? G("food.day", 1) : G("food.days", food(town)));
     if (came || gone) body.push(G("food.yesterday", Math.floor(came / one), Math.floor(gone / one)));
-    body.push(G(cooks(town) ? "food.cook" : "food.no_cook"), "", t("kaw.town.storage.slots", all.slots - all.free, all.slots));
+    body.push(G(cooks(town) ? "food.cook" : "food.no_cook"), join("§7", G("food.garrison"), "§r"), "", t("kaw.town.storage.slots", all.slots - all.free, all.slots));
   }
   body.push("", G("storage.hint"), "");
   return list(player, { title: G("storage.title"), body: lines(...body), entries: [back(() => openTown(player, town))] });
@@ -434,13 +455,16 @@ function openReign(player, town) {
   const signed = n => (n > 0 ? `+${n}` : `${n}`);
   if (TAXES[rule.tax][1]) body.push(join("  ", G("reign.mood.hint.tax", t(`reign.kingdomsatwar.tax.${rule.tax}`), signed(TAXES[rule.tax][1]))));
   if (rule.decree !== "none") body.push(join("  ", G("reign.mood.hint.decree", t(`reign.kingdomsatwar.decree.${rule.decree}`), signed(DECREES[rule.decree]))));
+  if (starving(town)) body.push(join("  ", G("reign.mood.hint.hunger", signed(HUNGER))));
   for (const [reason, n] of comforts(town)) body.push(join("  ", G("reign.mood.hint.reason", t(`reign.kingdomsatwar.reason.${reason}`), signed(n))));
+  const faster = Math.round((spirit(town) - 1) * 100);
+  if (faster) body.push(join(faster > 0 ? "§2" : "§4", G(faster > 0 ? "mood.faster" : "mood.slower", Math.abs(faster)), "§r"));
   if (rule.rebels.length) body.push(join("§4", G("reign.rising", rule.rebels.length, rule.risen), "§r"));
   else if (uprisingChance(town)) body.push(join("§4", G("reign.unrest", uprisingChance(town)), "§r"));
   body.push("", join(G("reign.treasury"), ": ", price(rule.treasury), " / ", price(treasuryRoom(town))));
   body.push(rule.rebels.length ? G("reign.income.rising") : G("reign.income.hint", price(taxes(town)), price(fiefs(town))));
   if (income(town) !== taxes(town) + fiefs(town) && !rule.rebels.length) body.push(t("reign.kingdomsatwar.market_fee", price(income(town) - taxes(town) - fiefs(town))));
-  body.push("");
+  body.push(join("§7", G("reign.collect.hint", price(treasuryRoom(town))), "§r"), "");
   return list(player, {
     title: G("tab.reign"),
     body: lines(...body),
@@ -465,7 +489,7 @@ function openTaxes(player, town) {
   const { rule } = town;
   return list(player, {
     title: G("reign.taxes"),
-    body: lines(t("kaw.town.tax.body"), "", G("reign.mood.hint.rule")),
+    body: lines(t("kaw.town.tax.body"), "", G("reign.mood.hint.rule"), ...(rule.rebels.length ? ["", join("§6", t("reign.kingdomsatwar.tax.none"), ": ", G("reign.tax.appease"), "§r")] : [])),
     entries: [
       ...Object.entries(TAXES).map(([tax, [head, mood]]) => ({
         text: join(tax === rule.tax ? "§l" : "", t(`reign.kingdomsatwar.tax.${tax}`)),
@@ -509,11 +533,12 @@ const MAX_RULERS = 7;
 function openCouncil(player, town, near) {
   const lord = town.owner === player.id, body = [join("§l", G("council.rulers"), "§r"), join(town.ownerName, " – ", G("council.lord"))];
   for (const r of town.rulers) body.push(join(r.name, " – ", G("council.co_ruler")));
-  if (!town.rulers.length) body.push(G("council.alone"));
+  if (!town.rulers.length) body.push(G(lord ? "council.alone" : "council.none"));
   else if (!lord && rules(town, player.id)) body.push("", G("council.your_rights", town.ownerName));
   body.push("", G("council.rules"), "");
   const at = P(town.banner), guests = lord && town.up ? everyone().filter(p => p.isValid && p.id !== player.id && !town.rulers.some(r => r.id === p.id) && p.dimension.id === world.getDimension(town.dim).id
     && Math.hypot(p.location.x - at.x, p.location.z - at.z) < 16) : [];
+  if (lord && !guests.length) body.push(join("§7", G(town.rulers.length >= MAX_RULERS ? "council.full_hint" : "council.nobody"), "§r"), "");
   return list(player, {
     title: G("tab.council"), rows: true,                       // (ein langer Name hat nur in einer Reihe Platz, nicht im Knopf unten)
     body: lines(...body),

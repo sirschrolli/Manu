@@ -1,6 +1,7 @@
 // Flüche und Segen, die an den Truhen hängen: Truhenmonster und Schatztruhen, hungrige Truhen, Blutpreis, mageres Erbe, Gier, neidische Truhen, wer sie
 // überhaupt öffnen darf – dazu Fässer, die beißen, vertauschte Hebel, verfluchtes Gold und Katzengold.
 import { ItemStack, system, world } from "@minecraft/server";
+import { stash } from "../../core/coins.js";
 import { culprit, hurt } from "../../core/combat.js";
 import { luck } from "../../core/effects.js";
 import { particle, sound } from "../../core/fx.js";
@@ -232,7 +233,7 @@ onClaim((player, dungeon) => {
     else slot.amount -= fake;
   }
   if (!copper) return;
-  const rest = player.getComponent("minecraft:inventory").container.addItem(new ItemStack("minecraft:copper_ingot", Math.min(64, copper)));
+  const rest = stash(player.getComponent("minecraft:inventory").container, new ItemStack("minecraft:copper_ingot", Math.min(64, copper)));
   if (rest) player.dimension.spawnItem(rest, player.location);
   say(player, "§6", "fools_gold", copper);
 });

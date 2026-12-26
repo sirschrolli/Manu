@@ -7,6 +7,7 @@ import { gameTime } from "../../core/clock.js";
 import { alive, heal } from "../../core/combat.js";
 import { afterDamage, onDamage } from "../../core/damage.js";
 import { level as effectLevel, clear as clearEffect } from "../../core/effects.js";
+import { epitaph } from "../../core/epitaph.js";
 import { everyone } from "../../core/everyone.js";
 import { particle, sound } from "../../core/fx.js";
 import { onJoin, setStats } from "../../core/stats.js";
@@ -130,7 +131,7 @@ world.afterEvents.entityDie.subscribe(guard("Vampir: Tod", ({ deadEntity: victim
   if (victim.typeId !== "minecraft:player") return;
   // wen ein Vampir tötet, der wird selbst einer (nur im Vampir-Modus)
   if (killer && vampireMode() && !isVampire(victim) && (killer.typeId === "kingdomsatwar:vampire" || isVampire(killer))) turn(victim, true);
-  if (burned.get(victim.id) > gameTime() - 30) for (const player of everyone()) tell(player, "§7", t("death.attack.kingdomsatwar.sunlight", victim.name));
+  if (burned.get(victim.id) > gameTime() - 30) epitaph(victim, "sunlight");
 }));
 onJoin(player => {
   if (!isVampire(player)) return void player.removeTag(TAG);

@@ -232,7 +232,7 @@ export async function showDish(player, block, d, choice = []) {
       ...(block ? [] : [join("§e", t("item.kingdomsatwar.recipe_card.where", t(`kitchen.kingdomsatwar.station.${d.station}`), t(`kitchen.kingdomsatwar.world.${d.world}`)))]),
       join("§7", t(`kitchen.kingdomsatwar.world.${d.world}`), " · ", commas(d.games.map(game => t(`kitchen.kingdomsatwar.game.${game}`)))),
       "", ...needs, "",
-      ...(d.effects?.length ? [join("§b", commas(d.effects.map(effectText)))] : []),
+      d.effects?.length ? join("§b", commas(d.effects.map(effectText))) : join("§2", t("kitchen.kingdomsatwar.filling")),
       join("§2", t("kitchen.kingdomsatwar.tooltip.food", d.nutrition, decimal(d.nutrition * d.saturation * 2, 1))),
       join("§7", t("kitchen.kingdomsatwar.portions", d.portions)),
       ...(ready ? [] : ["", join("§c", t(maker(player, d) ? "kitchen.kingdomsatwar.missing" : "kitchen.kingdomsatwar.recipe_missing"))]),

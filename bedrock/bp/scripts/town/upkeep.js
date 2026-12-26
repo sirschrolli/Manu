@@ -21,7 +21,7 @@ export const isDamaged = s => s.missing >= 4 && s.missing / s.total >= 0.04;
 const busy = (town, b) => town.sites.some(site => same(site.at, b.at));
 export const damaged = (town, b) => isDamaged(stateOf(town, b)) && !busy(town, b);
 /** Zu groß, um ihn nachzuzählen, auszubessern oder abzureißen: eine Burg. */
-const large = b => !!b.plan && (!planOf(b) || isGreat(planOf(b)) || planOf(b).n > LARGE);
+export const large = b => !!b.plan && (!planOf(b) || isGreat(planOf(b)) || planOf(b).n > LARGE);
 export const forget = (town, b) => {
   states.delete(id(town, b));
   suspects.delete(id(town, b));
@@ -106,11 +106,12 @@ export async function repair(player, town, b) {
   startSite(town, b, "repair");
   return "repair";
 }
+/** So weit draußen, dass kein Baumeister hinkommt: Abreißen heißt dann nur, dass es nicht mehr zur Siedlung gehört. */
+export const outlying = (town, b) => !contains(town, town.dim, middle(bounds(b))) && (b.at[0] - town.banner[0]) ** 2 + (b.at[2] - town.banner[2]) ** 2 > 128 ** 2;
 export function demolish(player, town, b) {
   if (!fair(player, town, b)) return "unknown";
   if (busy(town, b)) return "busy";
-  const outlying = !contains(town, town.dim, middle(bounds(b))) && (b.at[0] - town.banner[0]) ** 2 + (b.at[2] - town.banner[2]) ** 2 > 128 ** 2;
-  if (large(b) || outlying) {
+  if (large(b) || outlying(town, b)) {
     release(town, b);
     return "released";
   }
