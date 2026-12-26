@@ -5,6 +5,7 @@ import { alive, nearestPlayer } from "../../core/combat.js";
 import { everyone } from "../../core/everyone.js";
 import { all, kind } from "../../core/kinds.js";
 import { clear } from "../../core/ray.js";
+import { book } from "../../core/store.js";
 import { t, tell } from "../../core/text.js";
 import { guard } from "../../core/time.js";
 import { pick } from "../../core/vec.js";
@@ -44,8 +45,16 @@ export function rally(captain, player) {
     mate.applyDamage(0.01, { cause: "entityAttack", damagingEntity: player });
   }
 }
-// Der vergrabene Schatz
-world.afterEvents.playerInteractWithBlock.subscribe(guard("Piratenschatz", ({ player, block }) => {
-  if (!/chest|barrel/.test(block.typeId) || placeAt(player.dimension, block.location)?.kind !== "treasure_isle") return;
+// Der vergrabene Schatz: Den Fortschritt bekommt wie in Java, wer ihn als Erster öffnet – die Truhe gibt es nur einmal, gleich wer die Karte hatte
+const plundered = book("kaw:treasure_isles", () => ({}));
+/** `place`: die Insel. Gibt zurück, ob er der Erste war. */
+export function plunder(player, place) {
+  if (place?.kind !== "treasure_isle" || plundered.data[place.id] || player.getGameMode() === "Spectator") return false;
+  plundered.data[place.id] = 1;
+  plundered.touch();
   emit("feat", { player, id: "adventure/pirate_treasure" });
+  return true;
+}
+world.afterEvents.playerInteractWithBlock.subscribe(guard("Piratenschatz", ({ player, block }) => {
+  if (/chest|barrel/.test(block.typeId)) plunder(player, placeAt(player.dimension, block.location));
 }));

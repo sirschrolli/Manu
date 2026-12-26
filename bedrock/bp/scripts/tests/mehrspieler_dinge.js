@@ -1,8 +1,9 @@
 // Zwei Spieler greifen im selben Augenblick nach demselben: Händler, Baustelle, Söldner, Steckbrief, Bosshort, Dungeonschlund. Nichts gibt es doppelt, niemand
 // zahlt für nichts, und wer zu spät kommt, behält, was er in der Hand hält. Dazu, wer in einer Siedlung was darf – auch in einem Fenster, das noch offen steht.
-import { BlockPermutation, ItemStack, world } from "@minecraft/server";
+import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
 import { allBosses } from "../boss/core/index.js";
 import { touch } from "../boss/welten/lairs.js";
+import { on } from "../core/bus.js";
 import { count, give, total } from "../core/coins.js";
 import { decides } from "../core/menu.js";
 import { mayAdmin } from "../core/admin.js";
@@ -14,6 +15,7 @@ import { cancelSite, startSite } from "../town/sites.js";
 import { rules, save } from "../town/state.js";
 import { hire as hireCitizen, openTown } from "../town/windows.js";
 import { gangs, offers, store as bounties, take } from "../war/bounty/gangs.js";
+import { plunder } from "../war/bounty/pirates.js";
 import { spawnMercenary } from "../war/army/mercenaries.js";
 import { hire } from "../war/army/windows.js";
 import { menOf, strike } from "../war/army/roster.js";
@@ -127,6 +129,15 @@ probe("Mehrspieler: am selben Ding", async ({ ok, equal, player, dimension, at, 
   dimension.setBlockType(cocoon, "minecraft:air");
   for (const me of [anna, bert]) me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
 }, { seconds: 90 });
+
+probe("Mehrspieler: der Schatz der Piraten", async ({ equal, player, at, wait }) => {
+  const { me: anna } = await player({ name: "Anna", at: { x: at.x + 0.5, y: at.y, z: at.z + 0.5 } }), { me: bert } = await player({ name: "Bert", at: { x: at.x + 2.5, y: at.y, z: at.z + 0.5 } });
+  const won = [], isle = { id: `probe ${system.currentTick}`, kind: "treasure_isle" };
+  on("feat", ({ player: who, id }) => id === "adventure/pirate_treasure" && won.push(who.name));
+  equal([plunder(bert, isle), plunder(anna, isle), plunder(bert, isle), plunder(anna, { id: "Bucht", kind: "pirate_cove" })], [true, false, false, false], "Nur wer die Truhe als Erster öffnet");
+  await wait(2);
+  equal(won, ["Bert"], "bekommt den Fortschritt");
+});
 
 probe("Mehrspieler: zugleich durch den Schlund", async ({ ok, equal, player, dimension: over, at, wait }) => {
   resetGroups();
