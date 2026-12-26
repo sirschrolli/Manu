@@ -78,8 +78,9 @@ probe("Java: Härte der Hauptleute", async ({ ok, equal, player, dimension, at, 
 }, { seconds: 40 });
 
 probe("Java: Rüstung der Wesen", async ({ ok, equal, player, dimension, at, wait }) => {
-  const { me } = await player(), seen = [];
+  const { me } = await player(), seen = [], time = world.getTimeOfDay();
   me.addEffect("health_boost", 24000, { amplifier: 60, showParticles: false });
+  world.setTimeOfDay(18000);                                                // (in der Sonne verliert der Troll jede Sekunde drei Punkte, und ein Hieb gleich danach zählt wie in Java nur mit dem, was darüber hinausgeht)
   let foe;
   afterDamage("Probe Rüstung", hit => hit.target.id === foe?.id && hit.attacker?.id === me.id && seen.push(Math.round(hit.amount * 100) / 100));
   // Höhlentroll: sechs Punkte. Schwache Hiebe hält sie besser ab als starke. Ein Zäher hat vier mehr
@@ -97,6 +98,7 @@ probe("Java: Rüstung der Wesen", async ({ ok, equal, player, dimension, at, wai
     foe.remove();
     await wait(2);
   }
+  world.setTimeOfDay(time);
 }, { seconds: 20 });
 
 probe("Java: Dorfbewohner aus dem Ei", async ({ ok, equal, player, dimension, at, wait }) => {

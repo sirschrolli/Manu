@@ -88,7 +88,8 @@ probe("bosse_wie_java_drachen", async t => {
       // Der Biss eines Drachen, der den Kopf hoch trägt: über den am Boden hinweg, nicht über den, der vier Blöcke höher steht
       const f = await field(t, "kingdomsatwar:fire_dragon_boss", { x: 5200, y: 200, z: 900, size: 30, away: 12 }), { boss, me, body } = f, bitten = [];
       for (const high of [0, 4]) {
-        await calm(t, f, 13);                                                // (genau unter dem vorgereckten Maul)
+        // (Anderthalb Blöcke vor dem Maul, das im Biss dreizehn weit reicht. Genau darunter fände der Kopf keine Richtung: Er zielt wie in Java vom Maul aus und dreht sich dann weg)
+        await calm(t, f, 14);
         const l = me.location, [x, y, z] = [l.x, l.y, l.z].map(Math.floor);
         if (high) {
           dimension.runCommand(`fill ${x} ${y} ${z} ${x} ${y + high - 1} ${z} stone`);

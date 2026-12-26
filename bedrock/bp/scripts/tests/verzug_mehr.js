@@ -1,7 +1,7 @@
 // Fortsetzung von verzug.js: Parieren, Hiebe der Bosse, Zauberziele, zurückgeschlagene Geschosse und der Rollfelsen – mit einem Weg von 0, 3 und 5 Ticks (bei den Bossen auch 8).
 // Der Spieler steht auf dem Server; was er nach seinem Bild täte, geschieht hier darum so viele Ticks später. Was er sieht, ist so alt.
 import { system, world } from "@minecraft/server";
-import { shoot as cast, shotsOf, stands, strike } from "../boss/core/index.js";
+import { shoot as cast, shotsOf, stands } from "../boss/core/index.js";
 import { pretendLag, waiting } from "../core/lag.js";
 import { boulders, dropBoulder } from "../dungeon/boulder.js";
 import { target } from "../gear/lib.js";
@@ -121,7 +121,8 @@ probe("verzug_bosshieb", async t => {
   const { ok, equal, wait } = t, { boss, me, act, body, place, at } = await field(t, "kingdomsatwar:shattered_king", { x: 4800, away: 6 });
   const FAR = [...WAYS, 8], REACT = [2, 4, 6, 9, 13], lines = [];
   // ein Stoß, den nur die Bewegung ankündigt: eine Gasse, knapp zwei Blöcke breit, Treffer im zwölften Tick
-  const thrust = strike({ name: "stoss", hit: 12, ticks: 22, damage: 5, push: [0, 0], who: b => b.foes.all().filter(stands(l => Math.abs(l.z - at.z) < 0.95 && Math.abs(l.x - at.x) < 14)) });
+  const LANDS = 12, alley = stands(l => Math.abs(l.z - at.z) < 0.95 && Math.abs(l.x - at.x) < 14);
+  const thrust = { name: "stoss", ticks: 22, lands: LANDS, turn: LANDS - 3, cooldown: 30, weight: 1, tick: (b, target, i) => i === LANDS && b.hit(b.foes.all().filter(alley), { damage: 5, push: [0, 0] }) };
   let tempo = 1;
   Object.defineProperty(boss, "tempo", { configurable: true, get: () => tempo });
   /** Er läuft `react` Ticks, nachdem er den Boss ausholen sah, zur Seite. Wird er getroffen? */

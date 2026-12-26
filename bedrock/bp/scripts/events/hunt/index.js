@@ -53,9 +53,9 @@ export function startHunt(player) {
   const { dimension, location } = player, a = rand(0, Math.PI * 2), dir = { x: Math.cos(a), z: Math.sin(a) }, aside = rand(-5, 5);
   const over = { x: location.x - dir.z * aside, z: location.z + dir.x * aside };
   const y = Math.min(Math.max(location.y, ground(dimension, over.x, over.z)) + HEIGHT, dimension.heightRange.max - 8);
-  // so weit weg, wie die Welt noch läuft (dahinter braucht das Gefolge Platz)
+  // so weit weg, wie die Welt noch läuft (dahinter braucht das Gefolge Platz) – auch dort, wo der Ritt endet: Sonst bliebe die Jagd am Rand hängen und zöge nie vorüber
   for (const reach of [REACH, 44, 32, 20]) {
-    if (!isLoaded(dimension, over.x - dir.x * (reach + 18), over.z - dir.z * (reach + 18))) continue;
+    if (!isLoaded(dimension, over.x - dir.x * (reach + 18), over.z - dir.z * (reach + 18)) || !isLoaded(dimension, over.x + dir.x * (reach + 6), over.z + dir.z * (reach + 6))) continue;
     const from = { x: over.x - dir.x * reach, y, z: over.z - dir.z * reach }, to = { x: over.x + dir.x * reach, y, z: over.z + dir.z * reach };
     let lord;
     try {
