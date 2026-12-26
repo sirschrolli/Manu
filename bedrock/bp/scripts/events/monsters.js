@@ -2,6 +2,7 @@
 // nicht zu nah und nie zu viele.
 import { Difficulty, world } from "@minecraft/server";
 import { rand } from "../core/vec.js";
+import { lamplit } from "../mobs/spots.js";
 import { biomeAt, blockAt, isAir, isGround, isPlant, sandy, surface } from "./land.js";
 
 /** Wer nachts umgeht: [Kennung, Gewicht], nach der Landschaft. */
@@ -45,7 +46,7 @@ export function summonAround(player, { count = 2, near = 18, far = 36, crowd = 1
     if (!land || !isGround(land.ground) || Math.abs(land.y - location.y) > up) continue;
     if (!(isAir(land.on) || isPlant(land.on) || land.on === "minecraft:snow_layer") || !isAir(blockAt(dimension, { x, y: land.y + 1, z })?.typeId ?? "")) continue;
     if (dimension.getPlayers({ location: { x, y: land.y, z }, maxDistance: near - 4 }).length) continue;
-    if (dark && blockLight(dimension, { x, y: land.y, z }) > 0) continue;
+    if (dark && lamplit(dimension, { x, y: land.y, z })) continue;
     try {
       const mob = dimension.spawnEntity(nightMonster(biomeAt(dimension, { x, y: land.y, z })), { x: x + 0.5, y: land.y, z: z + 0.5 }, { initialRotation: rand(-180, 180) });
       found.push(mob);
@@ -54,14 +55,4 @@ export function summonAround(player, { count = 2, near = 18, far = 36, crowd = 1
     }
   }
   return found;
-}
-
-/** Licht von Fackeln und Laternen; 0, wo nur der Himmel leuchtet. */
-export function blockLight(dimension, at) {
-  try {
-    const light = dimension.getLightLevel(at);
-    return light > dimension.getSkyLightLevel(at) ? light : 0;
-  } catch {
-    return 15;
-  }
 }

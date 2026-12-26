@@ -11,6 +11,7 @@ import { ask } from "../core/bus.js";
 import { kind } from "../core/kinds.js";
 import { fullMoon } from "../core/sky.js";
 import { guard, later } from "../core/time.js";
+import { dazzled } from "./lamplight.js";
 
 const NATURAL = "kingdomsatwar:natural";
 const WIDE = 256;
@@ -53,7 +54,7 @@ world.afterEvents.dataDrivenEntityTrigger.subscribe(guard("Ankunft", ({ entity }
   if (!entity.isValid) return;
   later(1, () => {
     if (!entity.isValid) return;
-    if (!fits(entity)) return void entity.remove();
+    if (!fits(entity) || dazzled(entity)) return void entity.remove();
     arrived(entity);
   }, "Ankunft");
 }), { eventTypes: [NATURAL] });

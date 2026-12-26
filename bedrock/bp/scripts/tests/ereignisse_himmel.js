@@ -8,7 +8,8 @@ import { coverage, isEclipse } from "../events/eclipse.js";
 import { findSite, isSite, meteorNight, strike } from "../events/meteors.js";
 import { launch } from "../events/flight.js";
 import { checkNow, once, pretendReload, running } from "../events/frame.js";
-import { blockLight, summonAround } from "../events/monsters.js";
+import { summonAround } from "../events/monsters.js";
+import { lamplit } from "../mobs/spots.js";
 import { fogOf, veilOf } from "../events/veil.js";
 import { fresh, jump, life, listen, rewind } from "./lib/ereignisse.js";
 import { probe } from "./lib/probe.js";
@@ -64,9 +65,9 @@ probe("Blutmond", async ({ ok, equal, player, dimension, at, wait }) => {
   world.gameRules.doMobSpawning = true;
   dimension.setBlockType({ x: at.x - 8, y: at.y, z: at.z - 8 }, "minecraft:torch");
   // (wie hell es ist, weiß die Welt erst ein paar Ticks nach dem Sprung der Uhr und dem Setzen der Fackel)
-  const light = () => [blockLight(dimension, { x: at.x + 10, y: at.y, z: at.z + 10 }), blockLight(dimension, { x: at.x - 9, y: at.y, z: at.z - 8 }) > 5];
+  const light = () => [lamplit(dimension, { x: at.x + 10, y: at.y, z: at.z + 10 }), lamplit(dimension, { x: at.x - 9, y: at.y, z: at.z - 8 })];
   for (let i = 0; i < 16 && (light()[0] || !light()[1]); i++) await wait(5);
-  equal(light(), [0, true], "Licht der Fackel");
+  equal(light(), [false, true], "Licht der Fackel");
   const crowd = summonAround(me, { count: 3, near: 6, far: 14, tries: 60 });
   world.gameRules.doMobSpawning = false;
   equal(crowd.length, 3, "Monster erscheinen");
