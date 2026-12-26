@@ -9,11 +9,12 @@ import { BlockVolume, world } from "@minecraft/server";
 import { everyoneIn } from "../core/everyone.js";
 import { isNewLand } from "../core/lands.js";
 import { book } from "../core/store.js";
-import { every, report } from "../core/time.js";
+import { every, job, report } from "../core/time.js";
 import { BASE, breath, LEVEL, UPON, Wound } from "./heal.js";
+import { builtUp } from "./grid.js";
 import { NotNow, trace, withLoaded } from "./load.js";
 import { work } from "./pace.js";
-import { CELL, isSettled, placesNear } from "./places.js";
+import { CELL, isSettled } from "./places.js";
 import { Slate } from "./slate.js";
 
 // ------------------------------------------------------------------------------------------------ Wo Minecraft baut
@@ -199,8 +200,28 @@ function there(dimension, { x, z }) {
   return true;
 }
 
-/** Räumt eine Ruine: Erst wird nachgesehen, wo sie genau steht, dann ist nur noch das geladen, was sie berührt. */
-async function clear(dimension, spot) {
+/** Was von uns hier steht, bleibt unberührt – auch, was der Weltgenerator gerade erst gesetzt hat und noch in keinem Verzeichnis steht: spared(x, z) */
+function* ours(dimension, ruin, except) {
+  const own = yield* builtUp(dimension, around(ruin), { except, villages: false });
+  return (px, pz) => own.some(b => px >= b.x0 - 2 && px <= b.x1 + 2 && pz >= b.z0 - 2 && pz <= b.z1 + 2);
+}
+/** Bevor der Bauhof in diesem Kasten baut (alles darin ist geladen): Eine Portalruine verschwindet zuerst, sonst stünde sie nachher mitten im Dorf.
+ *  `except`: Kennung des Orts, der hier entstehen soll */
+export function* makeWay(dimension, box, except) {
+  if (dimension.id !== OVERWORLD || !ruins.data.since) return;
+  for (const spot of spots("portal", box)) {
+    if (ruins.data[spot.key] || busy === spot.key || nearest(spot) < THERE || !isNewLand(dimension, { x: spot.x, y: 64, z: spot.z })) continue;
+    const ruin = yield* findRuin(dimension, spot), land = ruin && around(ruin);
+    // (ragt sie über den Kasten hinaus, kommt sie später an die Reihe)
+    if (ruin && (land.x0 < box.x0 || land.z0 < box.z0 || land.x1 > box.x1 || land.z1 > box.z1)) continue;
+    if (ruin) yield* clearRuin(dimension, ruin, { spared: yield* ours(dimension, ruin, except) });
+    mark(spot.key, GONE);
+    trace("Ruine vor dem Bau", spot.key, spot.x, spot.z);
+  }
+}
+
+/** Räumt eine Ruine ({ x, z, key } aus `spots`): Erst wird nachgesehen, wo sie genau steht, dann ist nur noch das geladen, was sie berührt. */
+export async function clear(dimension, spot) {
   const { x, z, key } = spot;
   let how = GONE;
   await withLoaded(dimension, { x0: x - 16, z0: z - 16, x1: x + 15, z1: z + 15 }, async narrow => {
@@ -209,20 +230,19 @@ async function clear(dimension, spot) {
     if (!ruin) return;
     await narrow(around(ruin));
     if (nearest(spot) < THERE) return void (how = KEPT);
-    // (was von uns schon steht, bleibt unberührt)
-    const own = placesNear(dimension, spot, 260).map(place => place.box), spared = (px, pz) => own.some(b => px >= b.x0 - 2 && px <= b.x1 + 2 && pz >= b.z0 - 2 && pz <= b.z1 + 2);
-    const done = await work(clearRuin(dimension, ruin, { spared }), "Ruine räumen");
+    const done = await work(clearRuin(dimension, ruin, { spared: await work(ours(dimension, ruin), "Nachbarn") }), "Ruine räumen");
     trace("Ruine", key, ruin.x, ruin.y0, ruin.z, done?.healed, done?.buried ? "im Fels" : "");
   }, "ruine");
   mark(key, how);
 }
 
 /** Was vor dieser Fassung schon erkundet war, bleibt, wie es ist (seitdem merkt sich `look`, wo jemand war). */
-function old() {
+function* old() {
   for (const id of world.getDynamicPropertyIds()) {
     const [, lx, lz] = /^kaw:orte\/overworld\/(-?\d+),(-?\d+)$/.exec(id) ?? [];
     if (lx === undefined) continue;
     for (let i = 0; i < 256; i++) {
+      if (i % 32 === 0) yield;
       const cx = Number(lx) * 16 + (i >> 4), cz = Number(lz) * 16 + (i & 15);
       if (!isSettled("overworld", cx, cz)) continue;
       for (const { key } of spots("portal", { x0: cx * CELL - REACH, z0: cz * CELL - REACH, x1: (cx + 1) * CELL + REACH, z1: (cz + 1) * CELL + REACH })) ruins.data[key] = KEPT;
@@ -238,7 +258,7 @@ export const hold = { on: false };
 /** Alle anderthalb Sekunden: Wer war wo, und welche Ruine ist als Nächste dran? */
 function look() {
   const players = everyoneIn(OVERWORLD);
-  if (!players.length || hold.on) return;
+  if (!players.length || hold.on || !ruins.data.since) return;
   const dimension = players[0].dimension, { data } = ruins;
   let best, low = Infinity;
   for (const { location } of players) {
@@ -260,6 +280,6 @@ function look() {
   }).finally(() => (busy = false));
 }
 world.afterEvents.worldLoad.subscribe(() => {
-  if (!ruins.data.since) old();
+  if (!ruins.data.since) job(old(), "Altes Land merken");
   every(30, look, "Portalruinen");
 });

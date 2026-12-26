@@ -47,7 +47,8 @@ probe("town_jobs", async ({ ok, player, dimension, at, wait }) => {
   const farmed = chestOf(crew.farmer, field), cut = chestOf(crew.lumberjack, hut), dug = chestOf(crew.miner, mine);
   console.warn(`[KAW] nach 45 s: Bauer ${farmed}, Holz ${cut} (Baum ${dimension.getBlock(tree).typeId}), Bergmann ${dug} bei y ${bodyOfPerson(crew.miner)?.entity.location.y - at.y}, Eisen ${countItem(town, "minecraft:iron_ingot")}, Werkzeug ${town.life.toolsDay}`);
   ok(farmed >= 12, `Der Bauer hat in 45 s nur ${farmed} Stück geerntet`);
-  ok(cut >= 4 && dimension.getBlock(tree).typeId !== "minecraft:oak_log", `Der Holzfäller hat nur ${cut} Stämme`);
+  // (manche Eiche wächst mit einem Dutzend Stämmen: Die braucht länger)
+  ok(cut >= 4 && (cut >= 8 || dimension.getBlock(tree).typeId !== "minecraft:oak_log"), `Der Holzfäller hat nur ${cut} Stämme`);
   ok(dug >= 3 && deepest < at.y - 5, `Der Bergmann hat nur ${dug} Funde und war nicht tiefer als ${(deepest - at.y).toFixed(1)}`);
   ok(town.life.toolsDay === today(), "Der Schmied hat kein Werkzeug gemacht");
   let trampled = 0;

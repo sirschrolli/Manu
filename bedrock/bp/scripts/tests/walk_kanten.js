@@ -3,7 +3,7 @@
 import { system } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { lead } from "../core/mind.js";
-import { WALK, course, standNear, standable, stopWalk, tally, trouble, walkTo, walking } from "../core/walk.js";
+import { WALK, changed, course, standNear, standable, stopWalk, tally, trouble, walkTo, walking } from "../core/walk.js";
 
 const CITIZEN = "kingdomsatwar:citizen", R = 14;
 /** Immer dieselbe Landschaft (ein kleiner Zufall mit festem Anfang). */
@@ -34,6 +34,8 @@ probe("walk_kanten", async ({ ok, player, dimension, at, wait }) => {
   // ein Zaun quer durch, darin ein Tor
   for (let x = -R; x <= R; x++) dimension.runCommand(`setblock ${at.x + x} ${at.y + height(x, 11)} ${at.z + 11} ${x === 4 ? "fence_gate" : "oak_fence"}`);
   await wait(10);
+  // (die Wegsuche merkt sich Blöcke ein paar Sekunden lang: Von der Probe davor weiß sie noch, dass hier alles leer war, und stellte sonst jemanden mitten in den Boden)
+  for (let x = -R; x <= R; x++) for (let z = -R; z <= R; z++) for (let y = -1; y < 8; y++) changed(dimension, { x: at.x + x, y: at.y + y, z: at.z + z });
   const spot = () => {
     for (let i = 0; i < 60; i++) {
       const x = Math.floor(Math.random() * (2 * R - 1)) - R + 1, z = Math.floor(Math.random() * (2 * R - 1)) - R + 1, found = standNear(dimension, { x: at.x + x, y: at.y + height(x, z), z: at.z + z }, { to: 1, up: 2, down: 2 });
@@ -68,3 +70,36 @@ probe("walk_kanten", async ({ ok, player, dimension, at, wait }) => {
   dimension.runCommand(`fill ${at.x - 16} ${at.y} ${at.z - 16} ${at.x + 16} ${at.y + 6} ${at.z + 16} air`);
   me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
 }, { seconds: 80 });
+
+// Auf Schnee steht man ein wenig höher: Unter Ästen, die zwei Blöcke über dem Boden hängen, passt dann keiner mehr hindurch. Sechs Leute müssen darum herum gehen.
+probe("walk_schnee", async ({ ok, equal, player, dimension, at, wait }) => {
+  await player({ mode: "Creative", at: { x: at.x + 0.5, y: at.y + 12, z: at.z + 0.5 } });
+  for (let x = -10; x <= 10; x++) {
+    for (let z = -10; z <= 10; z++) {
+      dimension.runCommand(`setblock ${at.x + x} ${at.y} ${at.z + z} snow_layer ["height"=${(x * x + z) & 1}]`);
+      if (Math.abs(x) < 2 && z < 7) dimension.runCommand(`setblock ${at.x + x} ${at.y + 2} ${at.z + z} spruce_leaves ["persistent_bit"=true]`);
+    }
+  }
+  for (let x = -10; x <= 10; x++) for (let z = -10; z <= 10; z++) for (let y = -1; y < 4; y++) changed(dimension, { x: at.x + x, y: at.y + y, z: at.z + z });
+  await wait(110);
+  const runs = [-8, -5, -2, 1, 4, 6].map(z => ({ entity: dimension.spawnEntity(CITIZEN, { x: at.x - 7.5, y: at.y + 0.3, z: at.z + z + 0.5 }), to: { x: at.x + 7, y: at.y, z: at.z + z }, still: 0, stuck: 0, there: false }));
+  for (const { entity } of runs) lead(entity);
+  const begun = system.currentTick;
+  while (system.currentTick - begun < 500 && runs.some(run => !run.there)) {
+    for (const run of runs) {
+      if (run.there) continue;
+      const result = walkTo(run.entity, run.to, { speed: WALK, reach: 1.2, jump: false }), p = run.entity.location;
+      if (result === "there") run.there = true;
+      else if (!run.at || !walking(run.entity) || course(run.entity)?.pending || Math.hypot(p.x - run.at.x, p.z - run.at.z) > 0.2) [run.at, run.still] = [p, 0];
+      else if (++run.still === 20) run.stuck++;
+    }
+    await wait(2);
+  }
+  equal(runs.filter(run => run.there).length, 6, "Kommen auf Schnee um die Äste herum an");
+  equal(runs.reduce((n, run) => n + run.stuck, 0), 0, "Bleiben unter den Ästen hängen");
+  ok(system.currentTick - begun < 400, `Der Umweg dauerte ${system.currentTick - begun} Ticks`);
+  for (const { entity } of runs) {
+    stopWalk(entity);
+    entity.remove();
+  }
+}, { seconds: 45 });

@@ -1,9 +1,12 @@
 // Der Räumer im Hintergrund: Kommt ein Spieler in die Nähe einer Portalruine, ist sie weg, bevor er da ist. Wo schon einer war, bleibt sie stehen.
-import { world } from "@minecraft/server";
+import { BlockVolume, world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { count } from "./lib/gelaende.js";
+import { comingIn } from "../world/grid.js";
+import { isNatural } from "../world/ground.js";
 import { withLoaded } from "../world/load.js";
-import { ruinIn, spots } from "../world/vanilla.js";
+import { work } from "../world/pace.js";
+import { clear, makeWay, ruinIn, spots } from "../world/vanilla.js";
 
 const RED = ["minecraft:netherrack", "minecraft:crying_obsidian"];
 probe("Portalruinen", async ({ ok, equal, player, wait }) => {
@@ -25,4 +28,38 @@ probe("Portalruinen", async ({ ok, equal, player, wait }) => {
     left = await red(first);
   }
   equal(left, 0, "Die Ruine ist weg, bevor er da ist (Netherrack übrig)");
-}, { seconds: 90 });
+  // wo der Bauhof bauen will, verschwindet sie vorher
+  const third = list[2], box = { x0: third.x - 48, z0: third.z - 48, x1: third.x + 47, z1: third.z + 47 };
+  await withLoaded(dimension, box, () => work(makeWay(dimension, box), "Probe"), "probe");
+  equal(await red(third), 0, "Die Ruine ist weg, bevor der Bauhof baut (Netherrack übrig)");
+  // hat der Weltgenerator an derselben Stelle etwas von uns gebaut, verliert es keinen Block
+  const shared = await work((function* () {
+    for (const spot of [...spots("portal", { x0: -9000, z0: -9000, x1: 9000, z1: 9000 })].sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z)).slice(20)) {
+      const one = (yield* comingIn(dimension, { x0: spot.x - 10, z0: spot.z - 10, x1: spot.x + 10, z1: spot.z + 10 })).find(found => found.natural);
+      if (one) return { spot, one };
+      yield;
+    }
+    return undefined;
+  })(), "Probe");
+  if (!ok(shared, "Keine Ruine, auf der ein Bauwerk steht")) return;
+  const { spot, one: { kind, box: b } } = shared, both = { x0: Math.max(b.x0, spot.x - 24), z0: Math.max(b.z0, spot.z - 24), x1: Math.min(b.x1, spot.x + 24), z1: Math.min(b.z1, spot.z + 24) };
+  const own = () => work((function* () {
+    const out = new Map();
+    for (let x = both.x0; x <= both.x1; x++) {
+      for (const at of dimension.getBlocks(new BlockVolume({ x, y: -60, z: both.z0 }, { x, y: 200, z: both.z1 }), { excludeTypes: ["minecraft:air"] }, true).getBlockLocationIterator()) {
+        const id = dimension.getBlock(at)?.typeId;
+        if (id && !isNatural(id) && !/water|lava|magma/.test(id)) out.set(`${at.x} ${at.y} ${at.z}`, id);
+      }
+      yield;
+    }
+    return out;
+  })(), "Probe");
+  let before;
+  await withLoaded(dimension, { x0: Math.min(b.x0, spot.x - 40), z0: Math.min(b.z0, spot.z - 40), x1: Math.max(b.x1, spot.x + 40), z1: Math.max(b.z1, spot.z + 40) }, async () => void (await wait(60), before = await own()), "probe");
+  await clear(dimension, spot);
+  await withLoaded(dimension, both, async () => {
+    const now = await own(), lost = [...before].filter(([at, id]) => now.get(at) !== id);
+    console.warn(`[KAW] MESS Ruine bei ${spot.x} ${spot.z} auf ${kind} ${JSON.stringify(b)}: ${before.size} Blöcke vorher, ${lost.length} verloren`);
+    ok(before.size > 20 && !lost.length, `${kind} bei ${spot.x} ${spot.z} hat ${lost.length} von ${before.size} Blöcken verloren: ${lost.slice(0, 5).map(l => l.join(" ")).join("; ")}`);
+  }, "probe");
+}, { seconds: 200 });

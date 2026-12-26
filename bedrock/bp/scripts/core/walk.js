@@ -26,7 +26,9 @@ export const STROLL = 0.09, WALK = 0.12, HURRY = 0.16, RUN = 0.21;
 
 // ------------------------------------------------------------------------------------------- Was ein Block für einen Fußgänger ist
 // (die ersten zehn Nummern stehen auch in tools/kaw/town.py)
-const FREE = 0, FULL = 1, WALL = 2, DOOR = 3, GATE = 4, BAD = 5, WATER = 6, SLAB = 7, LOW = 8, CLIMB = 9, LAYER = 10, FIELD = 11, ROAD = 12, FLAP = 13, THIN = 14, PERCH = 15;
+const FREE = 0, FULL = 1, WALL = 2, DOOR = 3, GATE = 4, BAD = 5, WATER = 6, SLAB = 7, LOW = 8, CLIMB = 9, LAYER = 10, FIELD = 11, ROAD = 12, FLAP = 13, THIN = 14, PERCH = 15, SNOW = 16;
+/** Hier geht man ungehindert, auch schräg: leer, oder nur eine dünne Lage Schnee */
+const clear = kind => kind === FREE || kind === SNOW;
 
 const list = text => text.split(" ");
 const KINDS = new Map();
@@ -96,7 +98,8 @@ function look(dimension, x, y, z) {
   }
   if (kind === LAYER) {
     const height = block.permutation.getState("height") ?? 0;
-    return height >= 6 ? FULL : height >= 3 ? LOW : FREE;
+    // (auch auf einer dünnen Lage Schnee steht er höher: Unter einem Ast zwei Blöcke darüber passt sein Kopf nicht mehr hindurch)
+    return height >= 6 ? FULL : height >= 3 ? LOW : SNOW;
   }
   if (kind === FLAP) {
     const p = block.permutation;
@@ -123,7 +126,7 @@ class Ground {
   /** Kommt man mit Kopf oder Beinen hindurch? */
   open(x, y, z) {
     const kind = this.kind(x, y, z);
-    return kind === FREE || kind === DOOR || kind === GATE || kind === CLIMB || kind === WATER || kind === THIN;
+    return kind === FREE || kind === DOOR || kind === GATE || kind === CLIMB || kind === WATER || kind === THIN || kind === SNOW;
   }
 
   /** Was es kostet, hier zu stehen (Füße in dieser Zelle); 0: Hier kann man nicht stehen. */
@@ -134,10 +137,11 @@ class Ground {
     if (here === WATER) return this.kind(x, y + 1, z) === WATER ? 9 : 5;
     if (here === CLIMB) return 2;
     if (here === THIN) return 1.2;
-    if (here !== FREE && here !== DOOR && here !== GATE) return 0;
-    const below = this.kind(x, y - 1, z);
-    if (below === ROAD) return 0.8 + (here === FREE ? 0 : 2);
-    if (below === FULL) return 1 + (here === FREE ? 0 : 2);
+    if (!clear(here) && here !== DOOR && here !== GATE) return 0;
+    // (auf Schnee unter einem niedrigen Dach oder Ast stieße er sich den Kopf: lieber außen herum, sonst muss er erst fegen)
+    const below = this.kind(x, y - 1, z), more = !clear(here) ? 2 : here === SNOW && !this.open(x, y + 2, z) ? 5 : 0;
+    if (below === ROAD) return 0.8 + more;
+    if (below === FULL) return 1 + more;
     if (below === PERCH) return 6;
     if (below === FIELD) return this.field;
     return 0;
@@ -334,7 +338,7 @@ export function* search(dimension, from, to, { reach = 1, up = 1.6, limit = LIMI
       const flat = ground.cost(nx, y, nz);
       if (flat > 0) {
         if (ground.lift(nx, y, nz) - lift <= 0.6) visit(nx, y, nz, cost + flat, node);
-        if (flat < 2.9 && ground.kind(nx, y, nz) === FREE) sides |= 1 << i;
+        if (flat < 2.9 && clear(ground.kind(nx, y, nz))) sides |= 1 << i;
         continue;
       }
       if (roof) {
@@ -358,15 +362,17 @@ export function* search(dimension, from, to, { reach = 1, up = 1.6, limit = LIMI
     for (const [dx, dz] of CORNERS) {
       if (!(sides & (dx > 0 ? 1 : 2)) || !(sides & (dz > 0 ? 4 : 8)) || here !== FREE) continue;
       const flat = ground.cost(x + dx, y, z + dz);
-      if (flat > 0 && ground.kind(x + dx, y, z + dz) === FREE) visit(x + dx, y, z + dz, cost + flat * 1.414, node);
+      if (flat > 0 && clear(ground.kind(x + dx, y, z + dz))) visit(x + dx, y, z + dz, cost + flat * 1.414, node);
     }
   }
   const points = [];
   for (let node = best; node; node = node.parent) {
     const kind = ground.kind(node.x, node.y, node.z);
     points.unshift({ x: node.x + 0.5, y: node.y + ground.lift(node.x, node.y, node.z), z: node.z + 0.5, climb: kind === CLIMB, gate: kind === DOOR || kind === GATE,
-      plain: kind === FREE && ground.kind(node.x, node.y - 1, node.z) !== FIELD });
+      plain: clear(kind) && ground.kind(node.x, node.y - 1, node.z) !== FIELD, snow: kind === SNOW, low: !ground.open(node.x, node.y + 2, node.z) });
   }
+  // Unter ein niedriges Dach oder darunter hervor, und es liegt Schnee: Dort wird gefegt
+  for (let i = 1; i < points.length; i++) points[i].sweep = (points[i].snow || points[i - 1].snow) && (points[i].low || points[i - 1].low);
   if (reached && best.x === gx && best.z === gz) {                         // die letzten Zentimeter genau
     const end = points[points.length - 1];
     if (!end.gate && !end.climb) [end.x, end.z] = [gx + Math.max(0.3, Math.min(0.7, to.x - gx)), gz + Math.max(0.3, Math.min(0.7, to.z - gz))];
@@ -668,7 +674,10 @@ function step(walk, now) {
     trouble.tell?.(walk, `über eine Stelle gehoben, nächster Punkt ${next.x} ${next.y} ${next.z}`);
     return void put(walk, { x: next.x, y: next.y + 0.05, z: next.z });    // einen Schritt weiter
   }
-  if (walk.stuck === 6) sweep(entity.dimension, p, next);
+  if (walk.stuck === 6 || next.sweep && flat < 1.5) {
+    next.sweep = false;
+    sweep(entity.dimension, p, next);
+  }
   if (now - walk.since > 2400 && walk.jump && leap(walk)) return;
   // anschieben: Was er noch an Schwung hat, wird verrechnet (am Boden bleiben 54,6 % je Tick)
   const last = walk.last, vx = last ? (p.x - last.x) * 0.546 : 0, vz = last ? (p.z - last.z) * 0.546 : 0;
@@ -698,6 +707,7 @@ function sweep(dimension, ...spots) {
     const block = dimension.getBlock(at);
     if (block?.typeId !== "minecraft:snow_layer") continue;
     block.setType("minecraft:air");
+    changed(dimension, at);
     dimension.playSound("dig.snow", block.center(), { volume: 0.5 });
   }
 }

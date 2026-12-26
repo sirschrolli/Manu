@@ -4,7 +4,7 @@
 import { BlockVolume } from "@minecraft/server";
 
 /** Je Blockart ein Zeichen (ohne Ziffern, Leerzeichen und das, was im Protokoll stört) */
-const SIGNS = [..."abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!#$%&()*+,-./:;<=>?@^_`{|}~äöüÄÖÜßéèêáàâóòôúùûñçøåæœÉÈÊÁÀÂÓÒÔÚÙÛÑÇØÅÆŒ"];
+const SIGNS = [..."abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!#$%&()*+,-./:;<=>?@^_`{|}~äöüÄÖÜßéèêáàâóòôúùûñçøåæœÉÈÊÁÀÂÓÒÔÚÙÛÑÇØÅÆŒ", ...Array.from({ length: 400 }, (_, i) => String.fromCharCode(0x100 + i))];
 const short = id => id.replace("minecraft:", "").replace("kingdomsatwar:", "kaw:");
 
 /** Die unterste und die oberste Schicht, in der etwas anderes liegt als Luft (für einen Kasten, der nicht höher ist als nötig) */
@@ -48,12 +48,13 @@ export function* record(dimension, name, { x0, y0, z0, x1, y1, z1 }) {
   console.warn("[KAW] GELAENDE AUS");
 }
 
-/** Wie oft kommen diese Blöcke in dem Kasten vor? { Kennung: Anzahl } */
-export function count(dimension, { x0, y0, z0, x1, y1, z1 }, types) {
+/** Wie oft kommen diese Blöcke in dem Kasten vor? { Kennung: Anzahl }; `keep(ort)`: nur diese */
+export function count(dimension, { x0, y0, z0, x1, y1, z1 }, types, keep = () => true) {
   const out = {};
-  for (let y = y0; y <= y1; y += 32) {
-    const box = new BlockVolume({ x: x0, y, z: z0 }, { x: x1, y: Math.min(y + 31, y1), z: z1 });
+  for (let y = y0; y <= y1; y += 32) for (let x = x0; x <= x1; x += 16) for (let z = z0; z <= z1; z += 16) {
+    const box = new BlockVolume({ x, y, z }, { x: Math.min(x + 15, x1), y: Math.min(y + 31, y1), z: Math.min(z + 15, z1) });
     for (const at of dimension.getBlocks(box, { includeTypes: types }, true).getBlockLocationIterator()) {
+      if (!keep(at)) continue;
       const id = short(dimension.getBlock(at).typeId);
       out[id] = (out[id] ?? 0) + 1;
     }

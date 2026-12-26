@@ -36,6 +36,7 @@ let room;             // { host, players: Map(Kennung -> bereit), intro, countdo
 /** In den Proben fragt niemand (tests/lib/probe.js schaltet es ab). */
 let asks = true;
 export const skipStart = (skip = true) => void (asks = !skip);
+export const startSkipped = () => !asks;
 
 export const waits = player => waiting.has(player?.id);
 /** Wer die Welt wirklich betreten hat. Solange jemand noch lädt, steht er vielleicht schon in der Liste der Spieler, sieht aber nichts: Bekäme er da schon

@@ -1,0 +1,72 @@
+// Der Anfang der Welt: Ein neuer Spieler erfährt in der ersten Minute, wo unser nächstes Dorf liegt, der Wegweiser zeigt darauf, und wenn er ankommt, steht es
+// und es wohnt jemand dort. (Mit mehreren Startwerten laufen lassen: SAMEN=…)
+import { world } from "@minecraft/server";
+import { probe } from "./lib/probe.js";
+import { target } from "../story/guide.js";
+import { choices, firstSteps, firstVillage } from "../story/first.js";
+import { withLoaded } from "../world/load.js";
+import { placeById, placesNear } from "../world/places.js";
+import { groundAt } from "../world/ground.js";
+import { work } from "../world/pace.js";
+
+const say = text => console.warn(`[KAW] MESS ${text}`);
+probe("Anfang der Welt", async ({ ok, player, wait }) => {
+  // (dort, wo ein neuer Spieler wirklich steht, nicht bei der Platte der Proben)
+  const spawn = world.getDefaultSpawnLocation(), dimension = world.getDimension("overworld"), { me } = await player();
+  say(`Samen ${world.seed}: Anfang der Welt bei ${spawn.x} ${spawn.y} ${spawn.z}`);
+  me.teleport({ x: spawn.x + 0.5, y: 150, z: spawn.z + 0.5 });
+  me.addEffect("slow_falling", 20000, { showParticles: false });
+  await wait(5);
+  const start = Date.now(), from = { x: spawn.x, y: 64, z: spawn.z };
+  const all = await work(choices(dimension, from), "Probe");
+  say(`Samen ${world.seed}: ${all.length} Plätze zur Auswahl nach ${Date.now() - start} ms`);
+  for (const { kind, x, z, d, spread, low, wet } of all.slice(0, 6)) say(`Auswahl: ${kind} bei ${Math.round(x)} ${Math.round(z)}, ${Math.round(d)} Blöcke, Höhen um ${spread}, nass ${low.toFixed(2)}, Weg nass ${wet.toFixed(2)}`);
+  const planned = await firstVillage(dimension, from);
+  say(`Samen ${world.seed}: vorgemerkt ${planned?.kind} bei ${planned?.x} ${planned?.z} nach ${Date.now() - start} ms`);
+  firstSteps(me);
+  let goal;
+  for (let i = 0; i < 80 && !goal?.own; i++) {
+    await wait(20);
+    goal = target(me);
+  }
+  const told = Math.round((Date.now() - start) / 1000);
+  if (!ok(goal?.own, `Samen ${world.seed}: Kein Dorf in der Nähe des Anfangs, oder der Wegweiser zeigt nicht darauf`)) return;
+  const far = Math.round(Math.hypot(goal.place.x - from.x, goal.place.z - from.z));
+  let place = placesNear(dimension, goal.place, 60, undefined, true)[0];
+  say(`Samen ${world.seed}: ${place?.kind} in ${far} Blöcken, gesagt nach ${told} s, steht ${place?.standing}`);
+  ok(far >= 90 && far <= 900, `Das erste Dorf liegt ${far} Blöcke weit weg`);
+  for (let i = 0; i < 60 && !place?.standing; i++) {
+    await wait(20);
+    place = placesNear(dimension, goal.place, 60, undefined, true)[0];
+  }
+  ok(place?.standing, `Das Dorf steht nach ${Math.round((Date.now() - start) / 1000)} s noch nicht`);
+  // Kommt man trocken hin? (Wie viel des geraden Wegs ist Wasser?)
+  let water = 0, n = 0;
+  const line = [];
+  for (let k = 0; k < 12; k++) {
+    const x = Math.round(from.x + ((goal.place.x - from.x) * k) / 12), z = Math.round(from.z + ((goal.place.z - from.z) * k) / 12);
+    await withLoaded(dimension, { x0: x, z0: z, x1: x, z1: z }, () => {
+      const ground = groundAt(dimension, x, z);
+      n++;
+      if (ground?.water) water++;
+      line.push(`${dimension.getBiome({ x, y: 64, z }).id.replace("minecraft:", "")}${ground?.water ? " (nass)" : ""}`);
+    }, "probe");
+  }
+  say(`Samen ${world.seed}: ${water} von ${n} Wegpunkten im Wasser, Kasten ${JSON.stringify(place?.box)}`);
+  say(`Weg: ${line.join(", ")}`);
+  // … und wer hinkommt, trifft Leute
+  await withLoaded(dimension, { x0: place.box.x0, z0: place.box.z0, x1: place.box.x1, z1: place.box.z1 }, async () => {
+    me.teleport({ x: goal.place.x + 0.5, y: place.y + 3, z: goal.place.z + 0.5 });
+    await wait(120);
+    const folk = dimension.getEntities({ type: "kingdomsatwar:villager", location: { x: goal.place.x, y: place.y, z: goal.place.z }, maxDistance: 90 }).length;
+    say(`Samen ${world.seed}: ${folk} Leute im Dorf`);
+    ok(folk >= 5, `Nur ${folk} Leute im ersten Dorf`);
+    ok(!target(me)?.own, "Er ist da, aber der Wegweiser zeigt noch immer aufs Dorf");
+    // … und ein Bett für die Nacht (die Herberge entsteht, solange niemand davorsteht)
+    me.teleport({ x: goal.place.x + 0.5, y: place.y + 60, z: goal.place.z + 0.5 });
+    for (let i = 0; i < 40 && placeById(place.id)?.data.inn === undefined; i++) await wait(20);
+    const inn = placeById(place.id)?.data.inn;
+    say(`Samen ${world.seed}: ${place.info.layout}, Herberge ${JSON.stringify(inn)}`);
+    ok(inn, `Im ersten Dorf (${place.info.layout}) steht keine Herberge`);
+  }, "probe");
+}, { seconds: 300 });

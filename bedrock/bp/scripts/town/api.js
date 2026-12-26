@@ -6,7 +6,7 @@ export { garrison, raiseAlarm, alarm, callAlarm } from "./life.js";
 export { bounds, planOf, spot } from "./plans.js";
 export { addReputation, discount, discounted, points as reputation, rank } from "./reputation.js";
 export const people = town => town.people;
-import { planOf, spot } from "./plans.js";
+import { bounds, planOf, spot } from "./plans.js";
 import { having } from "./state.js";
 /** Fertige Gebäude einer Art. */
 export const buildings = (town, type) => (type ? having(town, type) : town.buildings);
@@ -19,6 +19,7 @@ export function spotIn(b, name) {
 
 // Fragen anderer Themen (Liste: core/bus.js)
 import { answer } from "../core/bus.js";
+import { spare } from "../world/oldworld.js";
 import { crown } from "./coronation.js";
 import { points } from "./reputation.js";
 import { beds, capacity, contains, dimensionOf, ownTown, person, ruled, tier, town as townById, towns } from "./state.js";
@@ -28,6 +29,13 @@ answer("town", ({ player }) => {
   return town && { id: town.id, name: town.name, tier: tier(town) + 1, residents: town.people.length, beds: beds(town).length, capacity: capacity(town), buildings: town.buildings.length, crowned: town.crowned,
     coRulers: town.rulers.length, center: { x: town.banner[0], y: town.banner[1], z: town.banner[2] }, dimension: town.dim, lord: town.owner === player.id, mood: town.rule.mood };
 });
+// An Festtagen schmückt sich auch die eigene Siedlung, rings um ihr Banner – ab fünf Bewohnern (in Java feiern nur die Dörfer)
+answer("festival_places", ({ dimension, at, radius: far }) => {
+  const found = towns().filter(town => town.up && town.people.length >= 5 && dimensionOf(town).id === dimension.id && Math.hypot(town.banner[0] - at.x, town.banner[2] - at.z) <= far);
+  return found.length ? found.map(town => ({ x: town.banner[0] + 0.5, y: town.banner[1], z: town.banner[2] + 0.5, name: town.name })) : undefined;
+});
+// Trägt ein Spielleiter ein altes Standard-Dorf ab, bleibt stehen, was die Siedlung dazwischen gebaut hat oder gerade baut
+spare(dimension => towns().filter(town => dimensionOf(town).id === dimension.id).flatMap(town => [...town.buildings, ...town.sites].map(bounds)));
 answer("crown", ({ player }) => {
   const town = ownTown(player.id);
   return town && crown(player, town);

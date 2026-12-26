@@ -11,6 +11,7 @@ import { placeName } from "../story/places.js";
 import { nearest, realize } from "../world/plan.js";
 import { SITES, WORLDS } from "../world/places.js";
 import { bring } from "./landing.js";
+import "./oldworld.js";
 
 const back = { text: t("kaw.admin.back"), run: openAdmin };
 

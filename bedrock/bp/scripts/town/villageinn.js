@@ -67,7 +67,8 @@ function* spotFor(place, d, style) {
 
 function* settle(place) {
   const { info, data, dimension } = place, { designs: all, plan: style } = dressOf(place.kind, designs("inn")), d = all[Math.floor(Math.random() * all.length)];
-  const wanted = !info.vampire && info.layout !== "weiler" && (info.layout === "marktflecken" || Math.random() < odds.inn);
+  // (das erste Dorf der Welt verspricht ein Bett für die Nacht: story/first.js)
+  const wanted = !info.vampire && (data.first || info.layout !== "weiler" && (info.layout === "marktflecken" || Math.random() < odds.inn));
   const b = wanted ? yield* spotFor(place, d, style) : undefined;
   if (b) {
     const middle = { x: b.at[0], y: b.at[1] + 2, z: b.at[2] };

@@ -206,6 +206,31 @@ Seit dem 23. Dezember 2026 gibt es Welten mit diesem Addon. Darum bleibt ab jetz
 - **Die Namen der Schlüssel**: `kaw:orte/<welt>/…` (Orte; je Feld ein Zeichen: 0 unbekannt, 1 vor Fassung 1.1 erledigt, 2 erledigt), `kaw:boden/<welt>/…`
   (fertiges Land, je Scholle eine Ziffer), `kaw:tore`, `kaw:spiegel`, `kaw:zeitalter` (gibt es Land von früher?).
 
+## Was Minecraft selbst gebaut hat
+
+In neuem Land entsteht fast nichts mehr davon (`tools/kaw/lands.py`: Jede Landschaft trägt einen eigenen Namen, nach dem kein Dorf fragt). Zwei Dinge bleiben:
+
+- **Portalruinen** stehen überall, gut eine je 640 × 640 Blöcke. `world/vanilla.js` rechnet nach, wo (Minecrafts Zufall hängt nur am Startwert der Welt; `/locate`
+  nennt dieselben Stellen), und räumt jede, sobald ihr Land geladen ist oder jemand auf 130 Blöcke herankommt. Nie in altem Land, nie, wo schon ein Spieler war.
+  `ruinIn("overworld", x0, z0, x1, z1)` sagt, ob in einem Kasten eine liegt.
+- **Alte Welten** haben noch Dörfer, Tempel, Außenposten, Wracks. Im Spielleiter-Menü (nur Kreativmodus) zeigt „Standard-Bauwerke in der Nähe“, was davon steht, was
+  beim Abtragen verschwände und was bleibt (`admin/oldworld.js`, `world/oldworld.js`). Dörfer erkennt `world/pieces.js` Haus für Haus: Das Spiel stellt jedes Haus der
+  Bauart einmal weit draußen in der Leere auf (`placeJigsaw`), danach wird im Dorf nach genau diesen gesucht. Was nicht passt, hat jemand gebaut und bleibt stehen.
+  Dazu kommen die Wege und die wilden Beete zwischen den Häusern samt Wasserlöchern und Kleinkram am Rand (`judge` in `world/oldworld.js`).
+  Danach fragt das Menü, ob dort eines unserer Dörfer entstehen soll (`world/instead.js`): Von selbst baut der Bauhof in altem Land nichts mehr. Hat dort jemand
+  gebaut, bleibt es bei der Wiese.
+
+Das Land heilt `world/heal.js`: `wound.take(x, y, z, BASE | LEVEL | UPON)` für alles Fremde, dann `yield* wound.heal(slate)`. Vorlage für Höhe, Schichten, Pflanzen und
+Wasser ist das gesunde Land nebenan – die Datei kennt keine einzige Landschaft. Wasser braucht Sorgfalt, denn auf dem Server fließt es: Ein vergessenes Wasserloch
+läuft den Hang hinunter. Darum verschwinden kleine Gewässer in den Beeten mit, Tümpel daneben behalten ihren Rand, und Seen bleiben Seen.
+
+**Das erste Dorf** (`story/first.js`): Betritt jemand eine neue Welt, entsteht meist 260 bis 440 Blöcke entfernt eines unserer Dörfer, und der Wegweiser zeigt darauf. Den Platz
+sucht `world/foresee.js`, ohne etwas zu laden: Landschaft und Bodenhöhe stehen im Weltsamen (gemessen an 160 Stellen auf zwei Samen, 158-mal auf höchstens einen Block
+genau; daneben lagen nur Felsnadeln der Tafelberge). `TESTS=anfang SAMEN=…` prüft es, `TESTS=ahnung` die Vorhersage.
+
+Prüfen: `TESTS=ruinen`; mit Bildern vorher und nachher (`tools/gelaende.py PROTOKOLL ORDNER`) `TESTS=ruinen_bilder SAMEN=…` und `TESTS=altland` – dafür nach dem Bauen
+`bp/biomes/mc_*.json` löschen, dann entsteht das Land wie in den ersten Fassungen.
+
 ## Was die Muster nach dem Export noch lernen (`tools/kaw/pflege*.py`)
 Die Muster kommen aus der Java-Mod (`export/bauwerke.tar.xz`, `export/gewaechse.tar.xz`). Beim Bau geht jedes durch `pflege.improve`, für die Kacheln wie für die ganzen Vorlagen des
 Weltgenerators. Nichts davon wird von Hand in Dateien gezeichnet; jede Spielart entsteht aus ihrer Nummer, also immer gleich.

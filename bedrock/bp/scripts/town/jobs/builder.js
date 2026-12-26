@@ -88,9 +88,13 @@ function* build(body) {
 }
 jobTasks.builder = build;
 
+/** Was er sich vorgenommen hat, darf jetzt ein anderer tun. */
+const release = (body, work) => {
+  for (const [i, who] of work.taken) if (who === body.id) work.taken.delete(i);
+};
 /** Bricht er ab (Feierabend, Alarm), gibt er seinen Schritt frei und klettert vom Gerüst. */
 function letGo(body, work) {
-  for (const [i, who] of work.taken) if (who === body.id) work.taken.delete(i);
+  release(body, work);
   if (!body.entity.isValid) return;
   unsign(`lack ${body.id}`);
   const down = aloft(body, work) && landing(body, work);
@@ -522,6 +526,15 @@ function* fetch(body, work, m) {
   body.phase = "holt Baustoffe";
   if (!hasStorage(town) || stock(town)[m] <= 0) {
     if (aloft(body, work)) yield* comeDown(body, work);
+    if (yield* share(body, work, m)) return;
+    // (es fehlt nichts: Was noch gebraucht wird, hat ein anderer in der Tasche und setzt es gerade)
+    const need = lack(town, work.site);
+    if (hasStorage(town) && need.every(n => n <= 0) && !need.items.length) {
+      release(body, work);
+      body.phase = "wartet auf den anderen";
+      yield 40;
+      return;
+    }
     yield* wait(body, work, m);
     return;
   }
@@ -541,6 +554,27 @@ function* fetch(body, work, m) {
   save();
   sound(dimension, "random.chestclosed", chest, { volume: 0.5 });
   if (me.mat[m] > 0) unsign(`lack ${town.id}`);
+}
+
+/** Ist das Lager leer, hat vielleicht ein anderer Baumeister noch reichlich davon in der Tasche: Dann holt er sich die Hälfte bei ihm (oder alles, wenn der
+ *  gerade nicht baut). */
+function* share(body, work, m) {
+  const { town, me, entity } = body, has = mate => mate.me.mat?.[m] ?? 0, least = mate => (mate.doing?.startsWith("arbeit") ? 4 : 1);
+  const mate = citizensOf(town).filter(b => b !== body && b.me.job === "builder" && b.entity?.isValid && has(b) >= least(b)).sort((a, b) => has(b) - has(a))[0];
+  if (!mate) return false;
+  const at = mate.entity.location, stand = standNear(entity.dimension, { x: at.x, y: entity.location.y, z: at.z }, { from: 1, to: 4, up: 4, down: 6 });
+  if (stand && Math.hypot(entity.location.x - at.x, entity.location.z - at.z) > 5) yield* go(body, stand, { reach: 1.5, speed: HURRY, jump: false, patience: 200 });
+  if (!mate.entity?.isValid || has(mate) < least(mate)) return true;       // (inzwischen selbst verbaut: noch einmal nachsehen)
+  const half = least(mate) > 1 ? Math.floor(has(mate) / 2) : has(mate);
+  mate.me.mat[m] -= half;
+  me.mat ??= [0, 0, 0];
+  me.mat[m] += half;
+  lookAt(body, mate.entity.location);
+  for (const one of [entity, mate.entity]) gesture(one, "work");
+  sound(entity.dimension, "random.pop", entity.location, { volume: 0.4 });
+  save();
+  yield 12;
+  return true;
 }
 
 /** Vom Bau ans Lager: über die Treppe, wenn es schon eine gibt – sonst außen am Gerüst hinab. */

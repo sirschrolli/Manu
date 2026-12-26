@@ -11,6 +11,7 @@ import "./admin.js";
 import "./board.js";
 import "./combos.js";
 import "./downed.js";
+import { firstSteps } from "./first.js";
 import "./gate.js";
 import "./group.js";
 import "./guide.js";
@@ -20,12 +21,16 @@ import "./narrator.js";
 import "./primer.js";
 import "./seal.js";
 import "./riddle.js";
-import "./start.js";
+import { startSkipped } from "./start.js";
 import "./waystones.js";
 import "./track.js";
 import { has } from "./state.js";
 
 // Wer die Welt zum ersten Mal betritt, wird begrüßt, sobald er nicht mehr im Warteraum steht und das Intro vorbei ist
 every(20, () => {
-  for (const player of everyone()) if (!has(player, "chronicle_given") && !ask("waiting", { player })) welcome(player);
+  for (const player of everyone()) {
+    if (has(player, "chronicle_given") || ask("waiting", { player })) continue;
+    welcome(player);
+    if (!startSkipped()) firstSteps(player);
+  }
 }, "Begrüßung");

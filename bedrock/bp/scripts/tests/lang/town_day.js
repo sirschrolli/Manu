@@ -3,6 +3,8 @@
 // Läuft nur, wenn man sie nennt: --proben town_day
 import { system, world } from "@minecraft/server";
 import { probe } from "../lib/probe.js";
+import { bloodMoonDay, eclipseDay } from "../../events/clock.js";
+import { isFeastDay } from "../../events/festival.js";
 import { around } from "../lib/umgebung.js";
 import { endTown, newTown, raise, storage } from "../lib/siedlung.js";
 import { course, tally, trouble, walking } from "../../core/walk.js";
@@ -10,6 +12,7 @@ import { bodyOf } from "../../core/mind.js";
 import { dist } from "../../core/vec.js";
 import { citizensOf, idleReason, spawnCitizen, workHours } from "../../town/citizens.js";
 import { rescues } from "../../town/catchup.js";
+import { tally as builders } from "../../town/jobs/builder.js";
 import { cropsOf, withAge } from "../../town/jobs/farmer.js";
 import { grow } from "../../town/jobs/lumberjack.js";
 import { startSite } from "../../town/sites.js";
@@ -28,12 +31,15 @@ const say = text => console.warn(`[KAW] ${text}`);
 probe("town_day", async ({ ok, player, dimension, at, wait }) => {
   const errors = [], shout = console.error;
   console.error = (...words) => void (errors.push(words.join(" ").slice(0, 300)), shout(...words));
-  world.setAbsoluteTime(DAY * 10 + 23400);
+  // (zwei gewöhnliche Tage: Eine Sonnenfinsternis stellt die Uhr auf Mitternacht, an Festtagen ruht die Arbeit)
+  let eve = 10;
+  while ([1, 2].some(n => isFeastDay(eve + n) || bloodMoonDay(eve + n) || eclipseDay(eve + n))) eve++;
+  world.setAbsoluteTime(DAY * eve + 23400);
   const { me } = await player({ mode: "Creative", at: { x: at.x + 0.5, y: at.y + 12, z: at.z + 0.5 } });
   await wait(100);
   for (let y = at.y - 6; y < at.y; y++) dimension.runCommand(`fill ${at.x - 40} ${y} ${at.z - 40} ${at.x + 40} ${y} ${at.z + 40} ${y === at.y - 1 ? "grass_block" : "stone"}`);
   const town = newTown(me, dimension, { x: at.x, y: at.y, z: at.z }, "Tagwerk");
-  storage(town, dimension, { x: at.x, y: at.y, z: at.z + 2 }, [...Array(8).fill(["oak_planks", 64]), ...Array(6).fill(["cobblestone", 64]), ["raw_iron", 4], ["coal", 32], ["bread", 64], ["bread", 64], ["bread", 64]]);
+  storage(town, dimension, { x: at.x, y: at.y, z: at.z + 2 }, [...Array(6).fill(["oak_planks", 64]), ["oak_planks", 40], ...Array(6).fill(["cobblestone", 64]), ["raw_iron", 4], ["coal", 32], ["bread", 64], ["bread", 64], ["bread", 64]]);
   storage(town, dimension, { x: at.x + 1, y: at.y, z: at.z + 2 }, []);
   const place = [-27, -9, 9, 27];
   for (let i = 0; i < HOUSES.length; i++) {
@@ -69,6 +75,7 @@ probe("town_day", async ({ ok, player, dimension, at, wait }) => {
   const seen = new Map(), hung = [], idle = {}, busy = {}, start = system.currentTick, from = today();
   const mark = { bed: 0, late: 0, up: 0, awake: [] };
   let lacked = false, finished = 0, tick = 0;
+  const phases = {}, steps = workOf(town, first).total, built = { ...builders };
   // was dazukommt, zählt – auch wenn der Baumeister es gleich verbaut
   const WATCHED = { logs: "minecraft:oak_log", coal: "minecraft:coal", stone: "minecraft:cobblestone" }, last = {}, brought = { logs: 0, coal: 0, stone: 0 };
   const tallyUp = () => {
@@ -96,13 +103,15 @@ probe("town_day", async ({ ok, player, dimension, at, wait }) => {
         hung.push(`${body.me.name} (${body.me.job}, ${body.doing}) um ${clock()} bei ${round(p)} auf ${dimension.getBlock({ ...p, y: p.y - 0.2 })?.typeId}, Ziel ${c && round(c.to)}, Punkt ${c?.index}/${c?.points?.length} (${c?.points?.[c.index] && round(c.points[c.index])}), sucht ${!!c?.pending}, ${around(body.entity)}`);
       }
       if (!workHours(body.me)) continue;
+      if (body.me.job === "builder" && !finished) phases[body.phase ?? body.doing] = (phases[body.phase ?? body.doing] ?? 0) + 1;
       const why = idleReason(town, body.me, body), job = body.me.job;
       if (why) (idle[job] ??= {})[why] = (idle[job][why] ?? 0) + 1;
       busy[job] = (busy[job] ?? 0) + 1;
     }
   };
   try {
-    while (world.getAbsoluteTime() < DAY * (from + 2) + 3000 && system.currentTick - start < 9000) {
+    // (wird das erste Haus erst abends fertig, zeigt sich am zweiten erst am Vormittag darauf, was fehlt)
+    while (world.getAbsoluteTime() < DAY * (from + 2) + (lacked ? 3000 : 8000) && system.currentTick - start < 9000) {
       await wait(10);
       tick++;
       check();
@@ -138,12 +147,15 @@ probe("town_day", async ({ ok, player, dimension, at, wait }) => {
   const after = { logs: countItem(town, "minecraft:oak_log"), food: pantry(town), coal: countItem(town, "minecraft:coal"), iron: countItem(town, "minecraft:iron_ingot") };
   say(`im Bett um 13500: ${mark.bed}, um 15500: ${mark.late}; am nächsten Vormittag arbeiten ${working}; Lager vorher ${JSON.stringify(before)}, nachher ${JSON.stringify(after)}`);
   say(`Müßig (halbe Sekunden): ${JSON.stringify(idle)} von ${JSON.stringify(busy)}`);
+  say(`Baumeister am ersten Haus (${steps} Schritte, halbe Sekunden je Tätigkeit): ${JSON.stringify(phases)}, ${JSON.stringify(Object.fromEntries(Object.entries(builders).map(([k, n]) => [k, n - built[k]])))}`);
   say(`Gehen: ${JSON.stringify(tally)}, Baustelle angeschoben ${rescues.count}-mal, Gebäude ${town.buildings.length}, Baustellen ${town.sites.length}`);
   for (const line of hung.slice(0, 20)) say(`hängt: ${line}`);
   ok(!hung.length, `${hung.length}-mal blieb jemand acht Sekunden lang hängen`);
   ok(mark.late === 16, `Um 15500 liegen nur ${mark.late} von 16 im Bett: ${mark.awake.slice(0, 5).join("; ")}`);
   ok(working >= 15, `Am nächsten Morgen arbeiten nur ${working}`);
   ok(finished > 0, `Das Haus wurde nicht fertig (${workOf(town, first).fraction})`);
+  // (für das erste Haus reicht das Lager: Trägt der eine Baumeister alles bei sich, teilen sie, statt zu behaupten, es fehle etwas)
+  ok(!phases["wartet auf Baustoffe"], `Ein Baumeister wartete ${(phases["wartet auf Baustoffe"] ?? 0) / 2} s auf Baustoffe, obwohl genug da war`);
   ok(lacked, "Der Baumeister hat beim zweiten Haus nichts vermisst");
   ok(town.people.length === 16, `${16 - town.people.length} Leute sind verschwunden`);
   say(`Dazugekommen: ${JSON.stringify(brought)}`);

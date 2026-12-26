@@ -5,6 +5,7 @@ import { answer } from "../core/bus.js";
 import { report, soon } from "../core/time.js";
 import { RULES } from "../world/generated/rules.js";
 import { placeById, placesNear, SITES, worldOf } from "../world/places.js";
+import { work } from "../world/pace.js";
 import { nearest } from "../world/plan.js";
 
 // ------------------------------------------------------------------------------------------------ Was seinen festen Platz hat
@@ -43,7 +44,8 @@ const AREA = 512, AGAIN = 200, PATIENCE = 6000, LIMIT = 200;
 const areas = new Map();
 
 /** Diese Art gibt es nicht als Bauwerk: das nächste Dorf, gleich in welchem Stil. */
-const VILLAGE = "village", VILLAGES = ["village_clay", "village_nordic", "village_stilt", "village_timber"], CLOSE = 800, WIDE = 3000;
+export const VILLAGES = ["village_clay", "village_nordic", "village_stilt", "village_timber"];
+const VILLAGE = "village", CLOSE = 800, WIDE = 3000;
 const fits = (place, kind) => (kind === VILLAGE ? VILLAGES.includes(place.kind) : place.kind === kind);
 
 async function look(entry, kind, dimension, from) {
@@ -98,7 +100,26 @@ answer("locate", ({ id, from, dimension }) => {
 export async function nearestVillage(dimension, from) {
   const known = within => placesNear(dimension, from, within, undefined, true).find(place => VILLAGES.includes(place.kind));
   if (known(CLOSE)) return known(CLOSE);
-  const found = [];
-  for (const kind of VILLAGES) found.push(await nearest(kind, dimension, from));
-  return found.filter(Boolean).sort((a, b) => a.distance(from) - b.distance(from))[0] ?? known(WIDE);
+  // Vorgemerkt wird nur eines – das, dessen Landschaft am nächsten beginnt. (Sonst entstünden nach jeder Frage vier Dörfer in derselben Gegend.)
+  for (const kind of await work(byLand(dimension, from), "Dorfsuche") ?? VILLAGES) {
+    const place = await nearest(kind, dimension, from);
+    if (place) return place;
+  }
+  return known(WIDE);
+}
+/** Die Dorfarten, geordnet danach, wie nah die Landschaft beginnt, in die sie gehören */
+function* byLand(dimension, { x, z }) {
+  const far = new Map(VILLAGES.map(kind => [kind, Infinity]));
+  for (const kind of VILLAGES) {
+    for (const biome of RULES.homes[kind] ?? []) {
+      try {
+        const at = dimension.calculateClosestBiomeFromSeed({ x, y: 64, z }, biome, { boundingSize: { x: 1536, y: 128, z: 1536 } });
+        if (at) far.set(kind, Math.min(far.get(kind), Math.hypot(at.x - x, at.z - z)));
+      } catch {
+        // diese Landschaft gibt es hier nicht
+      }
+      yield;
+    }
+  }
+  return [...far].sort((a, b) => a[1] - b[1]).map(([kind]) => kind);
 }

@@ -29,6 +29,7 @@ import { drowned, ownerAt, plots, seatIn } from "./realms.js";
 import { hollow, PRIVATE } from "./search.js";
 import { findSpot, reach, SEAWARD, shapes, span } from "./spot.js";
 import { findUnique, reserve } from "./unique.js";
+import { makeWay } from "./vanilla.js";
 
 /** So nah an einem Spieler entsteht nichts (er sähe es), und so weit weg von ihm fängt niemand an (das Land dort lädt das Spiel sonst nicht) */
 const SEEN = 80, NEAR = 176;
@@ -224,6 +225,8 @@ async function carryOut(plan) {
   const taken = await work(obstacles(dimension, name, box, plan.place), "Nachbarn");
   let place;
   await load(box, async narrow => {
+    // (steht hier eine von Minecrafts Portalruinen, verschwindet sie zuerst)
+    await work(makeWay(dimension, box, plan.place?.id), "Ruine räumen");
     let relief = new Relief(dimension);
     for (const [i, kind] of kinds.entries()) {
       const spot = plan.again ?? (await work(findSpot(kind, { dimension, relief, area, x, z, dice, must, list: lists[i], taken, origin: within(cx, cz) }), "Platzsuche"));
