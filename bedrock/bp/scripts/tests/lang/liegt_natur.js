@@ -5,7 +5,7 @@ import { probe } from "../lib/probe.js";
 import { withLoaded } from "../../world/load.js";
 
 const BIOMES = ["minecraft:beach", "minecraft:ocean", "minecraft:deep_ocean", "minecraft:lukewarm_ocean", "minecraft:cold_ocean", "minecraft:river", "minecraft:plains", "minecraft:forest", "minecraft:swampland",
-  "minecraft:taiga", "minecraft:jungle", "minecraft:savanna", "kingdomsatwar:coral_coast", "kingdomsatwar:storm_coast", "kingdomsatwar:royal_meadows", "kingdomsatwar:mist_moor"];
+  "minecraft:taiga", "minecraft:jungle", "minecraft:savanna", "kingdomsatwar:coral_coast", "kingdomsatwar:storm_coast", "kingdomsatwar:royal_meadows", "kingdomsatwar:mist_moor", "kingdomsatwar:dragon_graveyard", "kingdomsatwar:wisteria_vale"];
 const short = id => id.replace(/^\w+:/, "");
 probe("liegt in der Natur", async ({ ok, dimension, wait }) => {
   dimension.runCommand("gamerule domobspawning false");

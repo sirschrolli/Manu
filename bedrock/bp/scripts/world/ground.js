@@ -14,12 +14,14 @@ const SOFT = new RegExp("^[a-z]+:(?:.*(?:_leaves|leaves_flowered|_log|_wood|_ste
   + "air|vine|web|leaf_litter|kelp|seagrass|reeds|bamboo|cactus|fern|large_fern|tallgrass|deadbush|waterlily|dandelion|poppy|cornflower|allium|lilac|peony|"
   + "wildflowers|bush|firefly_bush|short_grass|tall_grass|sunflower|rose_bush|snow_layer|sea_pickle|shroomlight|mangrove_propagule|cocoa|bee_nest|bubble_column|"
   + "ghostcap|moonbell|starlace|star_blossom|moon_fern|pale_grass|reed|fire|soul_fire|pointed_dripstone|big_dripleaf|small_dripleaf_block|pumpkin|melon_block|"
-  + "sweet_berry_bush|torchflower|pitcher_plant|open_eyeblossom|closed_eyeblossom|cactus_flower|creaking_heart|resin_clump|glow_lichen|red_mushroom|brown_mushroom)$");
+  + "sweet_berry_bush|torchflower|pitcher_plant|open_eyeblossom|closed_eyeblossom|cactus_flower|creaking_heart|resin_clump|glow_lichen|red_mushroom|brown_mushroom|"
+  + "vale_iris|bone_bloom|dragon_thorn|dragon_fang|dragon_bone_block|dragon_bone_slab|petrified_horn|withered_fence)$");
 /** Gewachsener Boden – steht dort etwas anderes, hat schon jemand gebaut (auch Minecraft selbst) */
 const NATURAL = new RegExp("^[a-z]+:(?:.*(?:_grass|grass_block|dirt|_soil|_sand|sandstone|_stone|stone|_ice|ice|_clay|terracotta|_ore|_moss|moss_block|_gravel|"
   + "_nylium|_marble|stardust|_rock|_shale|_mycelium)|dirt_with_roots|coarse_dirt|podzol|mycelium|mud|sand|red_sand|gravel|granite|diorite|andesite|tuff|calcite|"
   + "deepslate|snow|powder_snow|clay|netherrack|soul_sand|soul_soil|basalt|blackstone|magma|end_stone|dripstone_block|smooth_basalt|farmland|grass_path|obsidian|"
-  + "ash_block|peat|rubble|shale|glacier_ice|lava|water|flowing_water|flowing_lava|bedrock|nacre_block|cinder_soil|amethyst_block)$");
+  + "ash_block|peat|rubble|shale|glacier_ice|lava|water|flowing_water|flowing_lava|bedrock|nacre_block|cinder_soil|amethyst_block|(?:cracked_)?red_earth|"
+  + "(?:rust_)?dragon_fossil)$");
 const NOT_NATURAL = /(?:cobblestone|cut_|chiseled|smooth_(?:stone|sandstone|red)|polished|brick|planks|slab|stairs|wall|glass|wool|concrete)/;
 
 const soft = new Map(), natural = new Map();
@@ -40,7 +42,7 @@ const TOUGH = new RegExp("^minecraft:icicle$|:(?:.*(?:leaves|leaves_flowered|_lo
 const OPEN = new RegExp(":(?:.*(?:_portal|_rift|_torch|_torch_\\w+|_banner|_web|_sign|_button|_pressure_plate|rail|_door|_shelf|_sconce|_crop|_shells|_statue|_anemone|_mirror|bell|_patch|_cluster)|"
   + "(?:light_block|topiary|colored_torch)_\\w+|torch|tide_gate|dungeon_gate|dungeon_exit|redstone_wire|trip_wire|tripwire_hook|lever|ladder|frame|glow_frame|scaffolding|chalkboard|"
   + "wheat|carrots|potatoes|beetroot|nether_wart|melon_stem|pumpkin_stem|frog_spawn|sculk_vein|spore_blossom|pale_hanging_moss|wither_rose|golden_dandelion|lily_of_the_valley|"
-  + "red_shrub|thornbriar|bramble|soul_reeds|lantern_mushroom|void_bloom|fireweed|glowcap|glow_algae|gladiator_net|life_blossom|rice|ender_fern|barley|market_stall|fae_rose|"
+  + "red_shrub|thornbriar|bramble|\\w+_petals|\\w+_wisteria_vines(?:_plant)?|vale_iris|dragon_thorn|bone_bloom|dragon_fang|soul_reeds|lantern_mushroom|void_bloom|fireweed|glowcap|glow_algae|gladiator_net|life_blossom|rice|ender_fern|barley|market_stall|fae_rose|"
   + "garden_rose|rose_arch|ember_peppers|quicksand|quagmire|onions|shadow_tubers|storm_crystal|duskgrain|hops|lavender|snare|silk_strands|tube_worms|moonflower|grapes|tomatoes|"
   + "cabbages|giant_kelp|ender_shroom|ash_snow|wildfire|chandelier|fire_lily|icicle|invisible_bedrock)$");
 const firm = new Map(), open = new Map();
@@ -154,7 +156,9 @@ const TREES = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "cherry
   "minecraft:brown_mushroom_block", "minecraft:red_mushroom_block", "minecraft:mushroom_stem", "minecraft:bamboo", "minecraft:pale_hanging_moss", "minecraft:cocoa",
   "minecraft:crimson_stem", "minecraft:warped_stem", "minecraft:nether_wart_block", "minecraft:warped_wart_block", "minecraft:shroomlight", "minecraft:weeping_vines",
   "minecraft:chorus_plant", "minecraft:chorus_flower", "minecraft:cactus"],
-  ["ancient", "charred", "glimmer", "shadow", "bleached", "ender"].flatMap(w => [`kingdomsatwar:${w}_log`, `kingdomsatwar:${w}_leaves`]));
+  ["ancient", "charred", "glimmer", "shadow", "bleached", "ender", "wisteria", "withered"].flatMap(w => [`kingdomsatwar:${w}_log`, `kingdomsatwar:${w}_leaves`]),
+  // … und was auf dem Drachenfriedhof herumsteht: Wer dort baut, räumt die Gerippe fort
+  ["wisteria_wood", "withered_fence", "dragon_bone_block", "dragon_bone_slab", "petrified_horn", "dragon_fang"].map(n => `kingdomsatwar:${n}`), ["violet", "white", "pink"].flatMap(c => ["leaves", "vines", "vines_plant"].map(part => `kingdomsatwar:${c}_wisteria_${part}`)));
 let felling, woods, leaves;
 
 /** Wie `fillBlocks` mit einem Filter, nur auf der Tafel: Was in dem Kasten zu `filter` passt, wird `what`. Was schon auf der Tafel steht, bleibt. */

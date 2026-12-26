@@ -7,11 +7,12 @@ import { biomeAt, blockAt, isAir, isGround, isPlant, sandy, surface } from "./la
 /** Wer nachts umgeht: [Kennung, Gewicht], nach der Landschaft. */
 const COMMON = [["zombie", 95], ["zombie_villager_v2", 5], ["skeleton", 100], ["spider", 100], ["creeper", 100], ["enderman", 10], ["witch", 5]];
 const AT = [
+  [biome => /^dragon_graveyard/.test(biome), [["skeleton", 90], ["husk", 60], ["parched", 40], ["spider", 60], ["creeper", 60], ["enderman", 10], ["kingdomsatwar:bone_caller", 14], ["kingdomsatwar:scarab", 24]]],
   [biome => sandy(biome), [["husk", 80], ["zombie", 15], ["skeleton", 60], ["parched", 40], ["spider", 100], ["creeper", 80], ["enderman", 10]]],
   [biome => /^(ice_|cold_taiga|frozen_|jagged|snowy|grove|frost_peaks|cold_beach)/.test(biome), [["zombie", 80], ["stray", 80], ["skeleton", 20], ["spider", 70], ["creeper", 80], ["enderman", 10]]],
   [biome => /^(swampland|mangrove_swamp|mist_moor)/.test(biome), [["zombie", 70], ["bogged", 50], ["skeleton", 40], ["spider", 80], ["creeper", 80], ["witch", 20], ["slime", 60], ["kingdomsatwar:mire_shambler", 14]]],
   [biome => /^(roofed_forest|primeval_forest|pale_garden)/.test(biome), [...COMMON, ["kingdomsatwar:werewolf", 6]]],
-  [biome => /^(plains|sunflower|forest|taiga|mega_taiga|savanna|meadow|birch|royal_meadows)/.test(biome), [...COMMON, ["kingdomsatwar:bandit", 8], ["kingdomsatwar:bandit_archer", 5]]],
+  [biome => /^(plains|sunflower|forest|taiga|mega_taiga|savanna|meadow|birch|royal_meadows|wisteria_vale)/.test(biome), [...COMMON, ["kingdomsatwar:bandit", 8], ["kingdomsatwar:bandit_archer", 5]]],
 ];
 
 export function nightMonster(biome) {

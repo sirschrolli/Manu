@@ -4,11 +4,14 @@ Höhe und Häufigkeit stehen in VEINS, im Format der Java-Mod (worldgen/feature,
 ores.py halbiert sie danach wie alle anderen. Die Ausrüstung daraus steht in dazu_kampf.py, die Bilder malt dazu_art.py."""
 from __future__ import annotations
 
+import json
+
 from . import dazu_art
 from .common import MOD
 
 EVERYWHERE = "#minecraft:is_overworld"
 BADLANDS, SEAS = "#minecraft:is_badlands", "#minecraft:is_ocean"
+GRAVEYARD, VALE = f"{MOD}:dragon_graveyard", f"{MOD}:wisteria_vale"
 STONE, DEEP = "minecraft:stone_ore_replaceables", "minecraft:deepslate_ore_replaceables"
 #: Ader -> (Erz, Größe, Anteil, der nicht an Höhlenwänden liegt, Versuche je Chunk, tiefster und höchster Punkt, Verteilung, wo)
 VEINS = {
@@ -16,16 +19,21 @@ VEINS = {
     "ore_titanium": ("titanium_ore", 8, 0, 4, -48, 24, "trapezoid", [EVERYWHERE]),
     "ore_ruby": ("ruby_ore", 5, 0.5, 5, -64, 16, "trapezoid", [EVERYWHERE]),
     "ore_sapphire": ("sapphire_ore", 5, 0.5, 5, -64, 16, "trapezoid", [EVERYWHERE]),
-    "ore_ruby_rich": ("ruby_ore", 5, 0, 4, -48, 48, "uniform", [BADLANDS]),
-    "ore_sapphire_rich": ("sapphire_ore", 5, 0, 4, -64, 24, "uniform", [SEAS]),
+    "ore_ruby_rich": ("ruby_ore", 5, 0, 4, -48, 48, "uniform", [BADLANDS, GRAVEYARD]),
+    "ore_sapphire_rich": ("sapphire_ore", 5, 0, 4, -64, 24, "uniform", [SEAS, VALE]),
+    # in den beiden neuen Landschaften etwas mehr, und was es nur dort gibt
+    "ore_tin_lands": ("tin_ore", 8, 0, 4, -16, 80, "uniform", [GRAVEYARD, VALE]),
+    "ore_titanium_lands": ("titanium_ore", 8, 0, 2, -48, 24, "uniform", [GRAVEYARD, VALE]),
+    "ore_rune": ("rune_ore", 5, 0, 9, 0, 80, "uniform", [VALE]),
+    "ore_fossil": ("dragon_fossil", 6, 0, 9, 20, 90, "uniform", [GRAVEYARD]),
 }
-#: Erze ohne Fassung im Tiefenschiefer: So tief liegen sie nie
-ONLY_STONE = {"dragon_fossil"}
+#: Fossilien liegen nie so tief wie Tiefenschiefer, dafür auch im Rostfels
+OTHER_ROCK = {"dragon_fossil": ("rust_dragon_fossil", "rust_rock")}
 #: Heldenerfahrung wie bei den Edelsteinen (hero.py) und Erfahrungskugeln je Erz (magic.py)
 #: Wo etwas zu finden ist, für die Texte der Erfolge
 WHERE = [("wisteria", "im Blauregental", "in the Wisteria Vale"), ("graveyard", "auf dem Drachenfriedhof", "in the Dragon Graveyard")]
 PRECIOUS = ("ruby", "sapphire", "rune")
-ORBS = {"tin_ore": (0, 1), "titanium_ore": (1, 3), "ruby_ore": (3, 7), "sapphire_ore": (3, 7), "rune_ore": (2, 5), "dragon_fossil": (2, 5)}
+ORBS = {"tin_ore": (0, 1), "titanium_ore": (1, 3), "ruby_ore": (3, 7), "sapphire_ore": (3, 7), "rune_ore": (2, 5), "dragon_fossil": (2, 5), "rust_dragon_fossil": (2, 5)}
 
 
 def fill(d) -> None:
@@ -53,7 +61,10 @@ class Row:
 
 def place(d, name: str, ore: str, size: int, hidden: float, count: int, low: int, high: int, spread: str, biomes: list) -> None:
     targets = [{"state": f"{MOD}:{ore}", "target": {"predicate_type": "minecraft:tag_match", "tag": STONE}}]
-    if ore not in ONLY_STONE:
+    if ore in OTHER_ROCK:
+        there, rock = OTHER_ROCK[ore]
+        targets.append({"state": f"{MOD}:{there}", "target": {"predicate_type": "minecraft:block_match", "block": f"{MOD}:{rock}"}})
+    else:
         targets.append({"state": f"{MOD}:deepslate_{ore}", "target": {"predicate_type": "minecraft:tag_match", "tag": DEEP}})
     d.json(f"data/{MOD}/worldgen/feature/{name}.json", {"type": "minecraft:ore", "discard_chance_on_air_exposure": hidden, "size": size, "targets": targets})
     d.json(f"data/{MOD}/worldgen/placed_feature/{name}.json", {"feature": f"{MOD}:{name}", "placement": [
@@ -168,9 +179,16 @@ def fossils(d) -> None:
         "textures": {"base": "minecraft:block/stone", "particle": "minecraft:block/stone", **{k: f"{MOD}:block/dragon_fossil_{k}" for k in ("side", "top", "jaw")}}})
     d.copy("aetherit_ore", "dragon_fossil", "Drachenfossil", "Dragon Fossil", after="deepslate_aetherit_ore", swap={"aetherit": "dragon_fossil"}, block={"looks": [{
         "light": 0, "occludes": True, "shape": [[0, 0, 0, 16, 16, 16]], "collision": [[0, 0, 0, 16, 16, 16]]}]})
-    bones, tooth = silky("dragon_fossil", "fossil_bone", 1, 2), {"type": "minecraft:item", "name": f"{MOD}:fossil_tooth", "condition": {
+    # … und im Rostfels des Drachenfriedhofs (dazu_land.py)
+    rusty = json.loads(d.read(f"assets/{MOD}/models/block/dragon_fossil.json"))
+    rusty["textures"].update({"base": f"{MOD}:block/rust_rock", "particle": f"{MOD}:block/rust_rock"})
+    d.shape("rust_dragon_fossil", rusty)
+    d.copy("aetherit_ore", "rust_dragon_fossil", "Drachenfossil im Rostfels", "Rust Rock Dragon Fossil", after="dragon_fossil", swap={"aetherit": "dragon_fossil"}, deeds=False,
+           block={"map_color": "#8d4734", "looks": [{"light": 0, "occludes": True, "shape": [[0, 0, 0, 16, 16, 16]], "collision": [[0, 0, 0, 16, 16, 16]]}]})
+    tooth = {"type": "minecraft:item", "name": f"{MOD}:fossil_tooth", "condition": {
         "type": "minecraft:all_of", "terms": [{"type": "minecraft:inverted", "term": "minecraft:tool/can_silk_touch"}, {"type": "minecraft:random_chance", "chance": 0.08}]}}
-    d.loot("dragon_fossil", [*bones, {"rolls": 1, "entries": [tooth]}])
+    for ore in ("dragon_fossil", "rust_dragon_fossil"):
+        d.loot(ore, [*silky(ore, "fossil_bone", 1, 2), {"rolls": 1, "entries": [tooth]}])
     deed(d, "mine_dragon_fossil", f"block.{MOD}.dragon_fossil", "graveyard")
     things = Row(d, "draconium")
     for name, de, en, lore in (("fossil_bone", "Fossiler Knochen", "Fossil Bone", ("Älter als jedes Königreich", "Older than any kingdom")),

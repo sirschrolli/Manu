@@ -13,6 +13,18 @@ DRY = ("desert", "savanna", "savanna_plateau", "windswept_savanna", "badlands", 
        "dripstone_caves", "lush_caves")
 #: Nur Namen dieser Aufrufe gehören zur Kette
 CALLS = ("wind", "outside", "day", "night", "everywhere", "bed", "spot", "sky", "close", "far")
+#: Klangwelten der beiden Landschaften, die es nur in Bedrock gibt – so aufgebaut, wie run() sie ausgibt
+_near, _far, _high = (3, 9, -2, 3, 0, 0.8, 1), (10, 30, -2, 8, 1, 1, 1), (15, 40, 12, 32, 1, 1, 1)
+ONLY_HERE = {
+    # trockener Wind, Sand und Kiesel; nachts flüstert es, und ganz fern ruft noch einmal ein Drache
+    "dragon_graveyard": {"beds": [["wind_dry", 0.42, 0, 0.08, 1.2, 0.9], ["whispers", 0.05, 2, 0, 0.85, 0]],
+                         "spots": [["sand_wind", 1.5, 0, *_far], ["pebbles", 0.9, 0, *_far], ["desert_brush", 0.8, 0, *_near], ["bird_crow", 0.7, 1, *_far], ["bird_buzzard", 0.5, 1, *_high],
+                                   ["wood_creak", 0.4, 0, *_far], ["rock_grind", 0.25, 0, *_far], ["wolf_howl", 0.2, 2, *_far], ["dragon_far", 0.16, 3, 30, 60, 4, 30, 1, 0.7, 0.9]]},
+    # ein leiser Hauch, Blätter, Bienen und Singvögel; nachts Nachtigall, Frösche, Glühwürmchen und ein feines Klingen
+    "wisteria_vale": {"beds": [["wind_breeze", 0.18, 0, 0.08, 1.2, 0.9], ["magic_grove", 0.06, 2, 0, 0.85, 0]],
+                      "spots": [["leaves_rustle", 2.0, 0, *_far], ["bees", 1.3, 1, *_near], ["bird_finch", 0.45, 1, *_far], ["bird_blackbird", 0.4, 1, *_far], ["bird_nightingale", 0.7, 2, *_far],
+                                ["water_flow", 0.5, 0, *_near], ["frog", 0.5, 2, *_far], ["fireflies", 1.4, 2, *_near], ["crystal_chime", 0.3, 2, *_far], ["sparkle", 0.3, 2, *_near]]},
+}
 TIMES = {"ALWAYS": 0, "DAY": 1, "NIGHT": 2, "DUSK": 3}
 
 
@@ -164,6 +176,10 @@ def run(ctx):
         name = java_id.split(":")[1]
         if name in DRY if java_id.startswith("minecraft:") else not java_biomes.get(name, {}).get("has_precipitation", True):
             dry.add(own)
+    for name, profile in ONLY_HERE.items():
+        biomes[f"{MOD}:{name}"] = number(profile)
+        if not java_biomes[name].get("has_precipitation", True):
+            dry.add(f"{MOD}:{name}")
     fallbacks = {k: number(v) for k, v in reader.fallbacks.items()}
     # Welten ohne Tageslauf: so hell ist es dort immer (0 Nacht, 1 Tag), wie BiomeAmbience es rechnet
     light = {}

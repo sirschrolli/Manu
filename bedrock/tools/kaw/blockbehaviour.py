@@ -17,7 +17,8 @@ from .common import MOD
 HOLDS = {
     **dict.fromkeys(("GlowcapBlock", "CrystalClusterBlock", "GlowCoralBlock", "SeashellBlock", "PuffballBlock", "SpiderEggsBlock", "SpringPlateBlock", "AnimalTrapBlock",
                      "CrystalFormationBlock", "TownBannerBlock"), {"side": "down"}),
-    "SeaAnemoneBlock": {"side": "down", "water": True}, "RelicBlock": {"side": "center"}, "FeastBlock": {"side": "center"}, "CheeseWheelBlock": {"side": "center"}, "PeltRugBlock": {"side": "any"}, "AshLayerBlock": {"side": "layer"},
+    "FlowerBedBlock": {"side": "down", "afloat": True}, "SeaAnemoneBlock": {"side": "down", "water": True}, "RelicBlock": {"side": "center"}, "FeastBlock": {"side": "center"},
+    "CheeseWheelBlock": {"side": "center"}, "PeltRugBlock": {"side": "any"}, "AshLayerBlock": {"side": "layer"},
     **dict.fromkeys(("GardenDecorBlock", "TallDecorBlock", "RoseArchBlock"), {"side": "body"}),
     **dict.fromkeys(("GiantKelpBlock", "GiantKelpPlantBlock"), {"side": "kelp", "water": True}),
     "IcicleBlock": {"side": "up", "same": True}, "ChandelierBlock": {"side": "upcenter"}, "StarCocoonBlock": {"side": "upany"},
@@ -31,17 +32,19 @@ SEATS = {"oak_chair": 9, "oak_bench": 9, "throne": 8.5, "prison_bunk": 9}
 SAPLINGS = {
     "shadow_sapling": {"trees": ["shadow_tree"], "four": ["shadow_giant"]}, "glimmerwood_sapling": {"trees": ["glimmer_tree"], "four": ["glimmer_giant"]},
     "enderwood_sapling": {"trees": ["ender_tree"] * 3 + ["young_ender_tree"] * 2, "dark": True},
+    "wisteria_sapling": {"trees": [f"{c}_wisteria_tree" for c in ("violet", "violet", "white", "pink")]},
     **{f"{w}_sapling": {"trees": [f"{w}_tree"], "dark": True} for w in ("kelpwood", "coralwood", "pearlwood", "abysswood")},
 }
 GROUND = {"shadow_grass": {"kind": "grass", "soil": "shadow_soil"}, "fae_grass": {"kind": "grass", "soil": "fae_soil"},
           **dict.fromkeys(("ender_moss", "chorus_moss", "ender_mycelium"), {"kind": "moss", "soil": "minecraft:end_stone"}), "void_moss": {"kind": "moss"},
           "shadow_farmland": {"kind": "soil", "soil": "shadow_soil"}}
 VINES = {"glow_vines": {"side": "Down", "rate": 0.08}, "glimmer_vines": {"side": "Down", "rate": 0.08}, "star_vines": {"side": "Down", "rate": 0.06},
+         **{f"{c}_wisteria_vines": {"side": "Down", "rate": 0.05} for c in ("violet", "white", "pink")},
          "giant_kelp": {"side": "Up", "rate": 0.14, "water": True}}
 FALLS = {"ash_block", "rubble", "abyssal_sand", "shadow_sand", "drift_sand"}
 #: Was man einfach überbaut (in Java „replaceable“). Riesentang und Leuchtalgen fehlen: Das Wasser um sie herum spülte sie sonst fort (beobachtet).
 #: Auch der Mondfarn fehlt: Räumt das Spiel einen zweiteiligen Block beiseite, verschwindet der neue gleich mit.
-REPLACED = {"shadow_sprouts", "pale_grass", "fae_sprouts", "ender_fern", "fresh_ash"}
+REPLACED = {"shadow_sprouts", "pale_grass", "fae_sprouts", "ender_fern", "fresh_ash", *(f"{c}_wisteria_petals" for c in ("violet", "white", "pink"))}
 #: Was Strom spürt
 CONSUMER = {"minecraft:redstone_consumer": {"min_power": 0}}
 

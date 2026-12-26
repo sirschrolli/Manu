@@ -37,6 +37,7 @@ LIGHTS = {"torch": 14, "lantern": 15, "glowstone": 15, "sea_lantern": 15, "shroo
 class Painter:
     def __init__(self, ctx):
         self.ctx, self.assets, self.lib = ctx, plan_preview.Assets(plan_preview.JAR), plan_preview.library()
+        self.assets.folders.insert(0, ctx.bases[2])       # auch, was es nur in Bedrock gibt (kaw/dazu.py)
 
     @lru_cache(maxsize=None)
     def solid(self, state: str) -> bool:

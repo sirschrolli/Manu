@@ -178,6 +178,13 @@ immer so. Aber es muss zueinander passen:
   Antiken Stadt nach dem Namen des Bioms. Darum ersetzt `tools/kaw/lands.py` jedes Biom der Oberwelt durch einen gleichen Zwilling `kingdomsatwar:mc_…`. In Scripts heißt es
   trotzdem immer `minecraft:…`: `core/lands.js` übersetzt `getBiome` und `calculateClosestBiomeFromSeed`. Kommt mit einem Update ein neues Biom dazu, meldet es die Probe
   „Kein Land für Standard-Bauwerke“ (`tests/worldgen.js`), dann gehört es in die Tabelle.
+- **Was es nur in Bedrock gibt** (Zinn, Bronze, Titan, Rubin, Saphir, Runenerz, Fossilien, Drachenfriedhof, Blauregental, ihre Ausrüstung), steht in `tools/kaw/dazu_*.py`, je
+  Thema eine Datei mit `fill(d)`. `dazu.py` macht daraus dieselben Dateien, die sonst die Java-Mod liefert, und hängt sie als dritte Quelle an: Alle Umwandler laufen unverändert
+  darüber. Wie man etwas Neues anmeldet, erklärt der Kopf von `dazu.py`; fehlt ein Bild, bricht der Bau ab und nennt es.
+- **Neue Landschaft**: Boden, Klima, Farben und welchem Biom sie wie viel Platz wegnimmt, in `worldbiomes.py` (`BIOMES`, `OWN`); Tiere, Orte und Truhen in `dazu_land.py`; was dort
+  steht, in `newlands.py`, die Formen dazu rechnen `blauregen.py` und `gerippe.py`. Klang in `ambience.py` (`ONLY_HERE`), Musik in `tools/musik_neuland.py`.
+- **Besteht der Boden aus eigenen Blöcken, stimmt `q.heightmap` nicht**: Es zählt sie nicht mit und liegt bis zu 17 Blöcke zu tief (gemessen auf 1.26.71). Solche Landschaften gehören in
+  `OWN_GROUND` (`worldgen.py`), dann fragen ihre Regeln auch nach `q.above_top_solid`. Dieses wiederum stimmt nicht mehr, sobald etwas gesetzt ist – deshalb nur dort.
 - **Wer rodet**, ruft `clearTrees` (`world/ground.js`): Es nimmt auch die Äste mit, die sonst neben dem Bauplatz in der Luft hingen (`world/boughs.js`).
 - **Behutsamkeit** lässt in Bedrock jeden eigenen Block als er selbst fallen. Was trotzdem seine gewohnte Beute gibt (Felder, Kristalle), steht in `block_rules.js` (`UNSILKY`).
 

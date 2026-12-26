@@ -5,6 +5,7 @@ jeder mit Bild, Form, Namen, Klang, Abbauzeit und Beute wie in Java (auf dem Ser
 
 | Kapitel | Stand | was fehlt oder anders ist als in Java |
 |---|---|---|
+| Nur in Bedrock: sechs Erze, Drachenfriedhof, Blauregental | fertig | Steht nicht in der README der Java-Mod. Erze, Barren, Blöcke, Laternen, Ziegel, zwei Landschaften mit eigenem Boden, Bewuchs, Gerippen, Bäumen, Holzart, Tieren, Klang, Musik und Erfolgen (`tests/neuland.js`, `tests/worldgen.js`). |
 | Neu in 3.3.9: Archäologie (Teil „Blöcke“) | fertig | Statuette, Krone, Sieb und die übrigen Blöcke; Fundstellen und Handel stehen bei den Gegenständen. |
 | Neu in 3.3.7: Treibsand in freier Natur | fertig | Auch Liegengebliebenes und Pfeile sinken ein. Monster meiden ihn nicht: Bedrock lässt den Wegen der Wesen keinen eigenen Block verbieten. |
 | Neu in 3.2.1: Gärten und Statuen (Teil „Statuen, Rosenbogen, Formschnitt“) | fertig | |

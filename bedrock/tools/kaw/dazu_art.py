@@ -179,8 +179,8 @@ def fossil(art: list) -> Image.Image:
         for x, c in enumerate(row):
             if c != ".":
                 px[x, y] = BONE[int(c)]
-                if y + 1 < N and art[y + 1][x] == ".":       # der Schatten, den der Knochen auf den Stein wirft
-                    px[x, y + 1] = (38, 32, 30, 120)
+                if y + 1 < N and art[y + 1][x] == ".":       # der Schatten, den der Knochen wirft (deckend: halb durchsichtig müsste das Gerät den ganzen Block mischen)
+                    px[x, y + 1] = (64, 54, 48, 255)
     return img
 
 

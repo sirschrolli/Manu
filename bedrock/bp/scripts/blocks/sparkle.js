@@ -65,6 +65,7 @@ const SPARKS = {
   mana_crystal_formation: [["dust", 3, box(0.25, 0.3, 0.25, 0.5, 0.6, 0.5), dust([0x4fa8ff, 0xb8e4ff], 0.6)], ["enchant", 6, box(0.2, 1.2, 0.2, 0.6, 0.3, 0.6)]],
   lava_crust: [["small_flame", 6, top, rise(0.01)]], float_crystal: [["dust", 1, box(-2, -1, -2, 5, 3, 5), dust(0x9ad4ff, 0.8)]], lift_crystal: [["dust", 1, box(-1.5, 0, -1.5, 4, 8, 4), () => ({ color: 0xff7aa0, size: 0.8, motion: { x: 0, y: 0.12, z: 0 } })]],
   ancient_leaves: [["tinted_leaves", 50, bottom, { color: 0x2f6a32 }, air("Down")]], rose_glimmer_leaves: [["cherry_leaves", 17, bottom, undefined, air("Down")]],
+  bone_bloom: [["small_flame", 40, box(0.3, 0.75, 0.3, 0.4, 0.2, 0.4), rise(0.02)]],
   azure_glimmer_leaves: [["end_rod", 250, bottom, rise(-0.02), air("Down")]], enderwood_leaves: [["reverse_portal", 100, bottom, rise(-0.02), air("Down")]],
   // Tore, Altäre und Siegel
   void_rift: [["reverse_portal", 0.8, veil, rise(0.01), always], ["end_rod", 5, all]], abyss_rift: [["smoke", 1, veil, rise(0.02), always], ["flame", 3, veil, rise(0.02), always], ["lava", 9, all]],
@@ -138,10 +139,37 @@ function scan(player) {
   }
 }
 
+/** Blütenregen unter Blauregen: Statt Tausende Blätter zu zählen, geht der Blick ein paarmal je Sekunde irgendwo um den Spieler nach oben. */
+const PETALS = new Map([["violet", 0xb79af2], ["white", 0xf4f8ff], ["pink", 0xf7a8cd]].flatMap(([c, color]) =>
+  ["leaves", "vines", "vines_plant"].map(part => [`kingdomsatwar:${c}_wisteria_${part}`, color])));
+function petals(player) {
+  const { dimension, location: { x, y, z } } = player;
+  let seen = 0;
+  for (let i = 0; i < 10; i++) {
+    if (i === 3 && !seen) return;                                         // hier steht kein Blauregen
+    const turn = Math.random() * Math.PI * 2, far = 1.5 + Math.random() * 11;
+    let hit;
+    try {
+      hit = dimension.getBlockFromRay({ x: x + Math.cos(turn) * far, y: y + 1, z: z + Math.sin(turn) * far }, { x: 0, y: 1, z: 0 }, { maxDistance: 14, includePassableBlocks: true })?.block;
+    } catch {
+      continue;                                                           // dort ist noch nichts geladen
+    }
+    const color = PETALS.get(hit?.typeId);
+    if (color === undefined) continue;
+    seen++;
+    const at = { x: hit.x + Math.random(), y: hit.y - 0.05, z: hit.z + Math.random() };
+    after(1 + Math.floor(Math.random() * 19), () => particle(dimension, "tinted_leaves", at, { color }), "Blüten");
+  }
+}
+
 every(20, () => {
   const here = everyone();
   here.forEach((player, i) => {
-    if (player.isValid) after(i % 20, () => player.isValid && scan(player), "Funken");
+    if (player.isValid) after(i % 20, () => {
+      if (!player.isValid) return;
+      scan(player);
+      petals(player);
+    }, "Funken");
   });
   if (found.size > here.length) for (const id of found.keys()) if (!here.some(p => p.id === id)) found.delete(id);
 }, "Funken");

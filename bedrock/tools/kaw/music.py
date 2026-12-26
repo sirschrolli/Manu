@@ -6,6 +6,7 @@ import re
 
 from .audio import native_rate
 from .common import MOD
+from .worldbiomes import OWN
 
 #: Name eines Bosses in BattleThemes.java -> sein Wesen, wo beide verschieden heißen
 BOSSES = {**{e: f"{e}_dragon_boss" for e in ("fire", "ice", "lightning", "nature", "earth", "water", "shadow")}, **{f"mage_{e}": f"{e}_mage" for e in ("fire", "ice", "lightning", "nature", "earth", "water")},
@@ -57,10 +58,11 @@ def run(ctx, java, ranges):
     needed = {w[k] for w in worlds.values() for k in ("day", "night") if k in w} | {f"music.battle_{t}_{n}" for t in bosses.values() for n in (1, 2)} | {"music.victory"}
     for piece in sorted(needed - set(lengths)):
         ctx.warn(f"Musik: Stück {piece} fehlt")
+    lands = {f"{MOD}:{land}": f"music.{land}" for land in OWN if f"music.{land}" in lengths}
     line = lambda d: json.dumps(d, separators=(",", ":"))      # noqa: E731
     ctx.write("bp", "scripts/data/music.js", "// Erzeugt von tools/kaw/music.py. PIECES: eigene Stücke und ihre Dauer in Sekunden; WORLDS: Stück jeder Welt (every: jedes wievielte ist ein\n"
-              "// eigenes, dry: nicht unter Wasser); BOSSES: Kampfthema je Wesen.\n"
-              f"export const PIECES = {line(lengths)};\nexport const WORLDS = {line(worlds)};\nexport const BOSSES = {line(bosses)};\n")
+              "// eigenes, dry: nicht unter Wasser); LANDS: Landschaften mit eigenem Stück; BOSSES: Kampfthema je Wesen.\n"
+              f"export const PIECES = {line(lengths)};\nexport const WORLDS = {line(worlds)};\nexport const LANDS = {line(lands)};\nexport const BOSSES = {line(bosses)};\n")
     # In der Schöpfung (Kampf gegen Schrolli) spielt ihre stille Musik fast ohne Pause
     ctx.write("rp", "sounds/music_definitions.json", {"kaw_creation": {"event_name": "kaw.music.creation", "min_delay": 10, "max_delay": 30}})
     ctx.report(f"{len(lengths)} Musikstücke")

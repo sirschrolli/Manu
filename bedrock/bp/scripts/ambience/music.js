@@ -2,6 +2,7 @@
 //
 // – Jede Welt hat ihr eigenes Stück (die Oberwelt eines für den Tag, eines für die Nacht). Kurz nach dem Betreten erklingt es, danach im Wechsel mit
 //   Stücken von Minecraft, die das Spiel selbst auflegt: in den Welten der Mod ist jedes zweite ein eigenes, in Oberwelt, Nether und End etwa jedes dritte.
+// – Drachenfriedhof und Blauregental haben eigene Stücke (LANDS).
 // – Kämpft in der Nähe ein Boss, spielt sein Kampfthema. Wer wann welches hört (Nähe, Stufe 2 unter der Hälfte des Lebens, Sieg), sagen die Bosse mit
 //   „fight_music“ an (boss/core/music.js); hier wird nur aufgelegt, übergeblendet und am Ende der Siegesklang gespielt.
 //
@@ -10,7 +11,7 @@
 //   stopBossMusic(players, { victory: true })      … sie endet (mit oder ohne Siegesklang)
 //   playPiece(player, "intro.music")               ein Stück außer der Reihe (Intro); alles andere schweigt, bis es zu Ende ist oder stopPiece(player)
 import { system, world } from "@minecraft/server";
-import { BOSSES, PIECES, WORLDS } from "../data/music.js";
+import { BOSSES, LANDS, PIECES, WORLDS } from "../data/music.js";
 import { ask, on } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
 import { soundId } from "../core/sounds.js";
@@ -28,7 +29,7 @@ const FRESH = 12000;
 const states = new Map();
 const state = player => {
   let found = states.get(player.id);
-  if (!found) states.set(player.id, (found = { world: undefined, next: 0, until: 0, late: 0, piece: "", heard: {}, fight: undefined, battle: "", won: false, extra: undefined }));
+  if (!found) states.set(player.id, (found = { world: undefined, land: "", next: 0, until: 0, late: 0, piece: "", heard: {}, fight: undefined, battle: "", won: false, extra: undefined }));
   return found;
 };
 const between = ([low, high]) => low + Math.floor(Math.random() * (high - low));
@@ -83,6 +84,12 @@ function worlds(player, s, now) {
     s.world = id;
     s.next = Math.max(now, s.until) + (now - (s.heard[id] ?? -FRESH) < FRESH ? gap(theme) : 100 + between([0, 100]));
   }
+  // Manche Landschaft hat ihr eigenes Stück: Wer sie betritt, hört es bald – auch wenn das Spiel gerade etwas anderes aufgelegt hat
+  const land = LANDS[ask("biome", { player }, "")] ?? "", fresh = land && now - (s.heard[land] ?? -FRESH) >= FRESH;
+  if (land !== s.land) {
+    s.land = land;
+    if (fresh && now >= s.until) s.next = now + between([60, 140]);
+  }
   // Welten ohne eigenes Stück (Kampfwelten, Dungeons) und wer „Musik der Welten“ abschaltet, behalten die von Minecraft
   if (!theme || !setting(player, "world")) return silence(player, s, now);
   if (dragon(player)) {
@@ -99,10 +106,12 @@ function worlds(player, s, now) {
     s.next = now + 200;
     return;
   }
-  s.piece = theme.night && night() ? theme.night : theme.day;
+  s.piece = land || (theme.night && night() ? theme.night : theme.day);
   s.until = s.heard[id] = now + length(s.piece);
-  s.late = s.until + FOREIGN;                                        // es beginnt erst, wenn das laufende Stück des Spiels zu Ende ist
-  start(player, s.piece, { fade: 2, gentle: true });
+  if (land) s.heard[land] = s.until;
+  // Ein Stück seiner Landschaft löst beim ersten Mal ab, was gerade läuft; sonst beginnt es erst, wenn das laufende Stück des Spiels zu Ende ist
+  s.late = fresh ? s.until : s.until + FOREIGN;
+  start(player, s.piece, { fade: 2, gentle: !fresh });
 }
 
 // ------------------------------------------------------------------------------------------------------------------ Kämpfe

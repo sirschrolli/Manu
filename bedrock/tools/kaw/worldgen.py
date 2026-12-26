@@ -4,6 +4,8 @@ Quelle sind die Dateien der Java-Mod (worldgen/feature, worldgen/placed_feature,
 sagt, was gesetzt wird, eine „feature_rule“, in welchem Biom, wie oft und wo im Chunk. Die Zahlen sind dieselben wie in Java."""
 from __future__ import annotations
 
+import re
+
 from . import blockbehaviour, dazu_erze, worldbiomes
 from .blockstates import bedrock_state
 from .common import MOD
@@ -46,11 +48,20 @@ class World:
         return full
 
     def rule(self, name: str, places: str, biomes: list, step: str, distribution: dict) -> None:
-        full = f"{MOD}:{name}"
-        self.ctx.write("bp", f"feature_rules/{name}.json", {"format_version": FORMAT, "minecraft:feature_rules": {
-            "description": {"identifier": full, "places_feature": places},
-            "conditions": {"placement_pass": step, "minecraft:biome_filter": biomes}, "distribution": distribution}})
-        self.rules += 1
+        """Eine Regel. Kommt in ihren Biomen auch eines mit eigenem Boden vor (OWN_GROUND), bekommt dieses eine eigene Fassung, die nach der Höhe anders fragt."""
+        ours, rest = [], biomes
+        if "q.heightmap(" in str(distribution):
+            choices = biomes[0]["any_of"] if len(biomes) == 1 and "any_of" in biomes[0] else biomes
+            ours = [c for c in choices if str(c.get("value", "")).removeprefix("kaw_") in OWN_GROUND]
+            rest = [c for c in choices if c not in ours]
+        for part, end, spots in ((rest, "", distribution), (ours, "_own" if rest else "", own_ground(distribution))):
+            if not part:
+                continue
+            full = name + end
+            self.ctx.write("bp", f"feature_rules/{full}.json", {"format_version": FORMAT, "minecraft:feature_rules": {
+                "description": {"identifier": f"{MOD}:{full}", "places_feature": places},
+                "conditions": {"placement_pass": step, "minecraft:biome_filter": part if len(part) == 1 or part is biomes else [{"any_of": part}]}, "distribution": spots}})
+            self.rules += 1
 
     def block(self, name: str, blocks, on=None, replaces=None, above=None, **more) -> str:
         """Ein einzelner Block, der auf einem bestimmten Boden steht. `blocks`: Kennung oder [(Block, Gewicht) …]."""
@@ -172,6 +183,20 @@ class World:
 
 #: Der erste freie Block über dem Gelände (über dem Wasser) – und über dem Grund (unter dem Wasser)
 SURFACE = "q.heightmap(v.worldx, v.worldz)"
+#: Landschaften, deren Boden aus unseren Blöcken besteht. „q.heightmap“ zählt eigene Blöcke nicht mit und liegt dort bis zu siebzehn Blöcke zu tief (gemessen auf 1.26.71);
+#: „q.above_top_solid“ zählt sie. Nur stimmt diese, sobald etwas gesetzt ist, an der gespiegelten Stelle des Chunks nicht mehr – darum gilt sie nur hier.
+OWN_GROUND = {"ash_fields", "frost_peaks", "storm_coast", "dragon_graveyard"}
+
+
+def own_ground(value):
+    """Alle Fragen nach der Höhe in einer Angabe so stellen, dass auch unser Boden zählt."""
+    if isinstance(value, dict):
+        return {k: own_ground(v) for k, v in value.items()}
+    if isinstance(value, str) and "q.heightmap(" in value and "above_top_solid(" not in value:
+        return re.sub(r"q\.heightmap\(([^()]*)\)", r"math.max(q.heightmap(\1), q.above_top_solid(\1))", value)
+    return value
+
+
 SEA_FLOOR = "q.above_top_solid(v.worldx, v.worldz)"
 
 

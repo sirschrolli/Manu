@@ -4,7 +4,7 @@
 //   "kingdomsatwar:holds": { "side": "down" }        volle Fläche darunter        "center"  Mitte darunter      "body"  etwas mit Körper darunter
 //                          "up", "upcenter", "upany"  darüber                    "behind"  Wand im Rücken      "face"  die Fläche, an die er gesetzt ist
 //                          "hang"                     steht oder hängt (kaw:hanging)         "layer"  Asche und Schnee       "kelp"  Tang
-//   dazu  "same": true   auch an seinesgleichen (Ranken, Eiszapfen)    "leaves": true  auch an Laub    "water": true  nur im Wasser
+//   dazu  "same": true   auch an seinesgleichen (Ranken, Eiszapfen)    "leaves": true  auch an Laub    "water": true  nur im Wasser    "afloat": true  auch auf dem Wasser (Blüten)
 import { brick } from "./careful.js";
 import { bodied, carries, drop, firm, heading, isLeaves, left, lower, next, OPPOSITE, right, short, upper } from "./ground.js";
 
@@ -44,9 +44,10 @@ const RULES = {
 };
 
 /** Hält ein Block mit diesem Zustand an dieser Stelle? */
-export function holds(block_, permutation, { side, same, leaves, water }) {
+export function holds(block_, permutation, { side, same, leaves, water, afloat }) {
   if (water && !(block_.isWaterlogged || block_.typeId === "minecraft:water")) return false;
   if (RULES[side](block_, permutation)) return true;
+  if (afloat && /^minecraft:(flowing_)?water$/.test(next(block_, "Down")?.typeId)) return true;
   if (!same && !leaves) return false;
   const at = next(block_, side.startsWith("up") ? "Up" : "Down");
   return !!at && (same && kin(at, permutation.type.id) || !!leaves && isLeaves(at.typeId));

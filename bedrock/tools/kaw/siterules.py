@@ -31,7 +31,7 @@ VANILLA = {
     "is_forest": ["kaw:primeval_forest", *_FOREST], "is_jungle": _JUNGLE, "is_taiga": _TAIGA, "is_savanna": ["kaw:rock_gorges", *_SAVANNA],
     "is_nether": _NETHER,
     "is_overworld": [*(f"kaw:{n}" for n in ("ash_fields", "frost_peaks", "storm_coast", "primeval_forest", "rock_gorges", "coral_coast", "royal_meadows",
-                                            "mist_moor")),
+                                            "mist_moor", "dragon_graveyard", "wisteria_vale")),
                      "mushroom_fields", *_OCEAN, *_DEEP, "stony_shore", "swamp", "mangrove_swamp", "snowy_slopes", "snowy_plains", "snowy_beach",
                      "windswept_gravelly_hills", "windswept_hills", "windswept_forest", *_TAIGA, "plains", "meadow", "beach", *_FOREST, *_SAVANNA, *_JUNGLE,
                      *_BADLANDS, "desert", "jagged_peaks", "stony_peaks", "frozen_river", "river", "ice_spikes", "sunflower_plains", "cherry_grove",

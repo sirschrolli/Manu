@@ -60,7 +60,8 @@ SOIL_OF = {
     "fire_fig_bush": _MC("netherrack", "crimson_nylium", "warped_nylium"), "ash_leek_bush": _MC("soul_soil", "soul_sand", "netherrack", "basalt", "blackstone"),
     "moon_squash_vine": EARTH + _OWN("shadow_sand"), "shadow_plum_bush": EARTH + _OWN("shadow_sand"),
     "sea_asparagus_bush": [_TAGS("sand", "gravel")] + _OWN("drift_sand", "abyssal_sand"), "snare": EARTH + [_TAGS("sand", "snow")] + _MC("snow"),
-    "moon_lily": _MC("water", "flowing_water"),
+    "moon_lily": _MC("water", "flowing_water"), "dragon_thorn": EARTH + STONES + [_TAGS("sand")] + _OWN("bone_sand", "rust_rock"),
+    "bone_bloom": EARTH + [_TAGS("sand")] + _OWN("bone_sand", "rust_rock", "dragon_bone_block"),
 }
 #: Pflanzen und Tiere, die nur unter Wasser stehen
 UNDER_WATER = {"SeaAnemoneBlock", "GiantKelpBlock", "GiantKelpPlantBlock", "SeaGrapeBlock", "RiceBlock"}
@@ -69,7 +70,8 @@ OWN_SHAPES = {"oak_table", "ender_mushroom_cap", "ender_mushroom_stem"}
 #: Pflanzen und Kristalle, die nicht genau in der Mitte stehen (Java: OffsetType.XZ und XYZ); die zweiten sinken auch verschieden tief ein
 OFFSET_XZ = set("""void_crystal_cluster void_bloom moonbell fae_rose starlace lantern_mushroom thornbriar tube_worms purple_sea_anemone red_sea_anemone
     green_sea_anemone orange_sea_anemone ender_bell ender_shroom night_crystal_cluster ghostcap moon_fern star_blossom soul_reeds life_blossom glowcap
-    bramble amber_cluster storm_crystal reeds lavender garden_rose fire_lily frost_flower moonflower grove_bell fireweed""".split())
+    bramble amber_cluster storm_crystal reeds lavender garden_rose fire_lily frost_flower moonflower grove_bell fireweed vale_iris dragon_thorn
+    bone_bloom""".split())
 OFFSET_XYZ = {"fae_sprouts", "ender_fern", "shadow_sprouts", "pale_grass"}
 
 #: Darin versinkt man (blocks/touch.js): kein Körper

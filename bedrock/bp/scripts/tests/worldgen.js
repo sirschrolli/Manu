@@ -5,13 +5,15 @@ import { clearTrees } from "../world/ground.js";
 import { probe } from "./lib/probe.js";
 
 const MOD = "kingdomsatwar:";
-const BIOMES = ["ash_fields", "frost_peaks", "storm_coast", "primeval_forest", "rock_gorges", "coral_coast", "royal_meadows", "mist_moor"].map(n => MOD + n);
+const BIOMES = ["ash_fields", "frost_peaks", "storm_coast", "primeval_forest", "rock_gorges", "coral_coast", "royal_meadows", "mist_moor", "dragon_graveyard", "wisteria_vale"].map(n => MOD + n);
 /** Was die Landschaft eines Biomes ausmacht: Mindestens eines davon muss in der gezählten Fläche stehen. */
 const SIGNS = {
   ash_fields: ["charred_log", "ash_layer", "ember_vent", "glowing_volcanic_rock"], frost_peaks: ["frost_crystal", "glacier_ice", "frost_flower", "icicle"],
   storm_coast: ["storm_crystal", "fulgurite", "charged_stormstone"], primeval_forest: ["ancient_log", "ancient_leaves", "gnarled_roots", "glowcap"],
   rock_gorges: ["amber_cluster", "amber_crystal", "rubble"], coral_coast: ["nacre_block", "cockle_shells", "scallop_shells", "glow_coral", "minecraft:brain_coral_block", "minecraft:tube_coral_block", "minecraft:jungle_log"],
   royal_meadows: ["lavender", "garden_rose"], mist_moor: ["reeds", "peat", "moonflower", "quagmire"],
+  dragon_graveyard: ["dragon_bone_block", "petrified_horn", "withered_log", "rust_dragon_fossil", "dragon_fossil", "dragon_thorn"],
+  wisteria_vale: ["violet_wisteria_leaves", "white_wisteria_leaves", "pink_wisteria_leaves", "violet_wisteria_vines", "vale_iris", "rune_ore"],
 };
 const SIZE = 80; // Kantenlänge der gezählten Fläche: fünf Chunks
 const short = id => id.replace("minecraft:", "").replace(MOD, "");

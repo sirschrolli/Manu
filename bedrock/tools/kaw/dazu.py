@@ -15,6 +15,7 @@ Die Tabellen stehen je Thema in einer Datei dazu_<thema>.py mit einer Funktion `
     d.recipes({"mithril_ingot": "tin_ingot", …}, swap)      alle Rezepte der Java-Mod, in denen nur diese Dinge vorkommen, noch einmal für die neuen
     d.recipe(name, {…}, unlock=[Kennungen])                 ein Rezept im Format von Java
     d.loot("rune_ore", […])     d.tag("c:ingots/bronze", "bronze_ingot")     d.text(schlüssel, deutsch, englisch)
+    d.shape("bone_sand", {Modell}, item="flat")             eigene Gestalt; vor d.copy aufrufen, dann übernimmt die Kopie sie
     d.image("block/tin_ore_overlay", bild)                  ein PIL-Bild; d.json(pfad, wert) für alles Übrige (assets/…, data/…)
 
 Fehlt ein Bild, das ein kopiertes Modell braucht, bricht der Bau ab und nennt es."""
@@ -41,7 +42,7 @@ REF = re.compile(rf'"{MOD}:((?:block|item)/[\w/]+)"')
 def folder(values, main: Path, generated: Path) -> Path:
     """Der fertige Ordner; gebaut wird er nur, wenn sich an den Tabellen etwas geändert hat."""
     mark = hashlib.sha256()
-    for file in sorted(HERE.glob("dazu*.py")):
+    for file in [*sorted(HERE.glob("dazu*.py")), *sorted((HERE.parents[1] / "export/musik").glob("*.ogg"))]:
         mark.update(file.read_bytes())
     # … oder an der Java-Mod: der Stand ihres Ordners src laut git
     state = subprocess.run(["git", "-C", str(main), "rev-parse", "HEAD:src"], capture_output=True, text=True).stdout
@@ -79,7 +80,7 @@ class Dazu:
         self.java, self.bases, self.out, self.theme = values, (main, generated), out, ""
         self.items, self.blocks, self.tabs = {}, {}, {}
         self.lang = {"de_de": {}, "en_us": {}}
-        self.tags, self.files, self.pictures, self.wanted = {}, {}, {}, {}
+        self.tags, self.files, self.pictures, self.wanted, self.raw = {}, {}, {}, {}, {}
 
     # ------------------------------------------------------------------------------------------------ Lesen
     def read(self, path: str) -> str | None:
@@ -132,6 +133,10 @@ class Dazu:
         self.pictures[name] = picture
         if frames:
             self.json(f"assets/{MOD}/textures/{name}.png.mcmeta", {"animation": frames})
+
+    def file(self, path: str, data: bytes) -> None:
+        """Eine Datei, wie sie ist (Klänge)."""
+        self.raw[path] = data
 
     def text(self, key: str, de: str, en: str) -> None:
         self.lang["de_de"][key], self.lang["en_us"][key] = de, en
@@ -193,6 +198,16 @@ class Dazu:
             else:
                 lines.append({"translate": "neoforge.modifier." + ("plus" if amount > 0 else "take"), "with": [shown, name], "extra": [""], "color": "blue" if amount > 0 else "red"})
         return lines
+
+    def shape(self, name: str, model: dict, *, item=None, states: dict | None = None) -> None:
+        """Eigene Gestalt eines Blocks: das Modell, dazu die Zustände (sonst immer dieselbe) und der Gegenstand (sonst der Block selbst; „flat“: sein Bild)."""
+        ours = f"{MOD}:block/{name}"
+        self.json(f"assets/{MOD}/models/block/{name}.json", model)
+        self.json(f"assets/{MOD}/blockstates/{name}.json", {"variants": {k: {"model": ours, **v} for k, v in (states or {"": {}}).items()}})
+        if item == "flat":
+            self.json(f"assets/{MOD}/models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": ours}})
+        self.json(f"assets/{MOD}/items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{MOD}:item/{name}" if item == "flat" else ours}})
+        self.wanted.update({ref: name for ref in REF.findall(json.dumps(model.get("textures", {})))})
 
     # ------------------------------------------------------------------------------------------------ Wie ein altes
     @staticmethod
@@ -292,8 +307,8 @@ class Dazu:
         """Alle Rezepte, in denen nur diese (und Dinge von Minecraft) vorkommen und deren Ergebnis dazugehört."""
         move = self.mover({**swap, **names})
         for path, text in self.java_recipes.items():
-            ours = set(re.findall(rf"{MOD}:([\w/]+)", text))
-            if not ours or not ours <= set(names) or f"#{MOD}:" in text:
+            ours, tags = set(re.findall(rf"(?<!#){MOD}:([\w/]+)", text)), set(re.findall(rf"#{MOD}:([\w/]+)", text))
+            if not ours or not ours <= set(names) or any(move(t) == t for t in tags):
                 continue
             name = Path(path).stem
             self.json(move(path), move(text))
@@ -327,6 +342,10 @@ class Dazu:
             file = self.out / path
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text(text, encoding="utf-8")
+        for path, data in self.raw.items():
+            file = self.out / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(data)
         for name, picture in self.pictures.items():
             file = self.out / f"assets/{MOD}/textures/{name}.png"
             file.parent.mkdir(parents=True, exist_ok=True)

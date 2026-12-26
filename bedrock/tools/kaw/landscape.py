@@ -21,6 +21,7 @@ from . import trees
 from .blockstates import bedrock_state
 from .common import MOD
 from .mcstructure import Structure
+from .newlands import NewLands
 from .structures import GROWTH, Mason, Source
 from .vanillastates import translate
 from .worldbiomes import OWN, where
@@ -89,7 +90,7 @@ _STONE = ["stone", "granite", "diorite", "andesite", "tuff", "calcite", "gravel"
 #: Fester, natürlicher Boden (Java: Kit.ground)
 GROUND = [f"minecraft:{n}" for n in _EARTH + _STONE + ["sand", "red_sand", "orange_terracotta", "white_terracotta", "yellow_terracotta", "brown_terracotta", "red_terracotta",
                                                      "light_gray_terracotta", "pale_moss_block"]] + [
-    K + n for n in "ash_block cinder_soil volcanic_rock rime_stone frozen_soil glacier_ice stormstone shale rubble peat glowing_moss burnt_soil".split()]
+    K + n for n in "ash_block cinder_soil volcanic_rock rime_stone frozen_soil glacier_ice stormstone shale rubble peat glowing_moss burnt_soil red_earth cracked_red_earth bone_sand rust_rock".split()]
 _WOODS = ("oak", "birch", "spruce", "jungle", "acacia", "dark_oak", "cherry", "mangrove", "pale_oak")
 #: Was ein Baum von Minecraft durchdringen darf: Luft, Laub, Pflanzen, Holz und gewachsener Boden – nie, was jemand gebaut hat
 WILD = ["minecraft:air", *(f"minecraft:{w}_leaves" for w in _WOODS), "minecraft:azalea_leaves", "minecraft:azalea_leaves_flowered", "minecraft:vine", *(f"minecraft:{n}" for n in (
@@ -308,7 +309,7 @@ class Landscape:
             "feature_to_snap": both, "vertical_search_range": 3, "surface": "floor", "allow_air_placement": True, "allow_underwater_placement": True, "allowed_surface_blocks": soils}),
             "distribution": {"iterations": java["tries"], "coordinate_eval_order": "xzy", "x": _uniform(-7, 7), "z": _uniform(-7, 7),
                              "y": f"math.abs({SEA_FLOOR} - {SEA}) <= 1 ? {SEA_FLOOR} - v.originy : -999"}})
-        spots["y"] = f"math.abs({SEA_FLOOR} - {SEA}) <= 1 ? {SEA_FLOOR} : -999"
+        spots["y"] = SEA        # die Mitte darf überall liegen, auch auf dem tiefen Grund eines Flusses: Ob es passt, prüft jeder Halm für sich
         self.world.rule(name + "_rule", shore, biomes, "after_surface_pass", spots)
 
     def _icicles(self, name, java, placement, biomes, spots) -> None:
@@ -391,11 +392,22 @@ class Landscape:
             "moor_grass": ("mist_moor", [("minecraft:short_grass", 4), ("minecraft:fern", 1)], 5, 32, 7), "moor_bush": ("mist_moor", [tall("minecraft:deadbush")], 1, 4, 6),
             "moor_mushrooms": ("mist_moor", [("minecraft:brown_mushroom", 1), ("minecraft:red_mushroom", 1)], "math.random(0, 1) < 0.3 ? 1 : 0", 20, 7),
             "moor_orchids": ("mist_moor", [tall("minecraft:blue_orchid")], "math.random(0, 1) < 0.1 ? 1 : 0", 30, 6),
+            "meadow_wildflowers": ("royal_meadows", [({"name": "minecraft:wildflowers", "states": {"growth": n}}, 1) for n in range(4)], 1, 48, 7),
+            "primeval_bushes": ("primeval_forest", [tall("minecraft:bush")], "math.random(0, 1) < 0.25 ? 1 : 0", 24, 5),
+            "primeval_fireflies": ("primeval_forest", [tall("minecraft:firefly_bush")], "math.random(0, 1) < 0.4 ? 1 : 0", 8, 5),
+            "ash_dry_grass": ("ash_fields", [("minecraft:short_dry_grass", 1), ("minecraft:tall_dry_grass", 1)], "math.random(0, 1) < 0.33 ? 1 : 0", 64, 6),
         }
         for name, (biome, blocks, count, tries, reach) in green.items():
             one = self.world.block(f"{name}_block", blocks if len(blocks) > 1 else blocks[0][0], GROUND, ["minecraft:air"])
             self.world.rule(name + "_rule", self.world.patch(name, one, tries, reach), where("kaw:" + biome), "final_pass",
                             {"iterations": count, "coordinate_eval_order": "xzy", "x": _uniform(0, 16), "z": _uniform(0, 16), "y": SURFACE})
+        # hohes Gras auf den Königsauen (mit seiner oberen Hälfte)
+        self.world.rule("meadow_tall_grass_rule", self.world.patch("meadow_tall_grass", self.standing("meadow_tall_grass", [("minecraft:short_grass", 1), (self.block("minecraft:tall_grass"), 2)], GROUND),
+                                                                   24, 7), where("kaw:royal_meadows"), "final_pass",
+                        {"iterations": 3, "coordinate_eval_order": "xzy", "x": _uniform(0, 16), "z": _uniform(0, 16), "y": SURFACE})
+        # Seegurken in den Lagunen
+        self.world.rule("coral_coast_pickles_rule", self.scattered("coral_coast_pickles", [(_pickles(n), 5 - n) for n in (1, 2, 3, 4)], 16, 7, SEABED, wet=True, high=2), where("kaw:coral_coast"),
+                        "final_pass", {"iterations": 1, "scatter_chance": _one_in(6), "coordinate_eval_order": "xzy", "x": _uniform(0, 16), "z": _uniform(0, 16), "y": SEA_FLOOR})
         # Seerosen und Seegras im Moor, Seegras in den Lagunen
         lily = self.world.block("moor_lily_block", "minecraft:waterlily", WATER, ["minecraft:air"])
         self.world.rule("moor_lily_rule", self.world.patch("moor_lily", lily, 10, 7, 0), where("kaw:mist_moor"), "final_pass",
@@ -453,12 +465,15 @@ class Landscape:
         ersetzen: So stehen unsere in allen Wäldern, wo sonst die von Minecraft stünden. (Setzlinge pflegt blocks/saplings.js: Dort achtet das Script auf Häuser.)"""
         for name in [*trees.KINDS, *(n for n in trees.DRESSED if n not in trees.KINDS)]:
             self.templates(name, [(t, *t.merged()) for t in (trees.grow(name, n) for n in range(6))])
-        for name in dict.fromkeys(VANILLA.values()):
+        for name in dict.fromkeys([*VANILLA.values(), "pale_oak_giant"]):
             some = self.world.feature(f"{name}_any", "weighted_random_feature", {"features": [[self.world.feature(f"{name}_{n}", "structure_template_feature", {
                 "structure_name": f"kaw:feature/{name}_{n}", "adjustment_radius": 0, "facing_direction": "south",
                 "constraints": {"block_intersection": {"block_allowlist": WILD}}}), 1] for n in range(6)]})
             self.world.feature(f"{name}_at", "scatter_feature", {"places_feature": some, "distribution": {
                 "iterations": 1, "coordinate_eval_order": "xzy", **dict(zip("xyz", self.trees[name]["at"]))}})
+        # im Nebelmoor stehen einzelne Blasseichen (Java: mist_moor/pale_oaks, jeder dritte Chunk); die Akazien der Felsschluchten bringt das Merkmal „savanna“ mit
+        self.world.rule("mist_moor_pale_oaks_rule", self.grounded("mist_moor_pale_oaks", f"{K}pale_oak_giant_at", GROUND), where("kaw:mist_moor"), "surface_pass", {
+            "iterations": 1, "scatter_chance": _one_in(3), "coordinate_eval_order": "xzy", "x": _uniform(0, 16), "z": _uniform(0, 16), "y": _only(SURFACE, _level(LEVEL["tree"]))})
         # unter den Riesenfichten liegt Podsol
         soil = [f"minecraft:{n}" for n in _EARTH] + ["minecraft:farmland"]
         podzol = self.world.block("giant_podzol_block", "minecraft:podzol", replaces=["minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt"])
@@ -484,6 +499,7 @@ class Landscape:
         for path, biomes in STANDARD.items():
             self.add(_ + path, where(*biomes.split()))
         self.plants()
+        NewLands(self).run()
         self.end()
         for path, name in SAPLINGS.items():
             self.ready.append(self.shape(path, name, 6))

@@ -16,7 +16,7 @@ import { lack } from "../work.js";
 import { bagCount, carry, closing, deliver, haul, jobless, ticks } from "./goods.js";
 
 const RANGE = 24, LOAD = 32, MOST = 96, NURSERY = 5;
-const WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak"], OWN = ["abysswood", "coralwood", "enderwood", "glimmerwood", "kelpwood", "pearlwood", "shadow"];
+const WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak"], OWN = ["abysswood", "coralwood", "enderwood", "glimmerwood", "kelpwood", "pearlwood", "shadow", "wisteria"];
 const LOGS = [...WOODS.map(w => `minecraft:${w}_log`), ...OWN.map(w => `kingdomsatwar:${w}_log`)];
 const saplingOf = log => (log === "minecraft:mangrove_log" ? "minecraft:mangrove_propagule" : log.replace(/_log$/, "_sapling"));
 const SAPLINGS = LOGS.map(saplingOf);

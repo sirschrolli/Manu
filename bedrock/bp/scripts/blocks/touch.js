@@ -48,7 +48,7 @@ const INSIDE = {
   },
   quicksand: sink,
 };
-INSIDE.thornbriar = INSIDE.bramble;
+INSIDE.thornbriar = INSIDE.dragon_thorn = INSIDE.bramble;
 INSIDE.quagmire = INSIDE.quicksand;
 
 /** Was alle lesen, wenn es jemanden verschluckt hat */

@@ -90,4 +90,4 @@ export function set(block, states) {
 /** Pflanzen und Schichten, die etwas anderes verdrängen darf. */
 export const yields = block => !!block && (block.isAir || block.isLiquid
   || /^minecraft:(short_grass|tall_grass|fern|large_fern|deadbush|bush|vine|snow_layer|leaf_litter|seagrass|short_dry_grass|tall_dry_grass|glow_lichen|crimson_roots|warped_roots|nether_sprouts|firefly_bush|red_shrub|light_block.*|structure_void|fire|soul_fire)$/.test(block.typeId)
-  || /^kingdomsatwar:(shadow_sprouts|pale_grass|fae_sprouts|ender_fern|ash_layer|ash_snow|reeds|soul_reeds|moon_fern|bramble|glow_algae|fresh_ash)$/.test(block.typeId));
+  || /^kingdomsatwar:(shadow_sprouts|pale_grass|fae_sprouts|ender_fern|ash_layer|ash_snow|reeds|soul_reeds|moon_fern|bramble|glow_algae|fresh_ash|\w+_petals|dragon_thorn)$/.test(block.typeId));

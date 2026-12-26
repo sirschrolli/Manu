@@ -1,4 +1,4 @@
-"""Biome: die Namen von Java und Bedrock, die Biom-Merkmale, nach denen Erze und Pflanzen fragen, und die acht eigenen Biome der Oberwelt.
+"""Biome: die Namen von Java und Bedrock, die Biom-Merkmale, nach denen Erze und Pflanzen fragen, und die zehn eigenen Biome der Oberwelt.
 
 Bedrock setzt eigene Biome an die Stelle eines Teils der vorhandenen (minecraft:replace_biomes, ohne Experiment). Java tut dasselbe über das Klima
 (OverworldRegions): Der Anteil hier ist der Anteil dort. Was auf den Biomen wächst, steht in worldgen.py."""
@@ -16,7 +16,7 @@ NAMES = {
     "nether_wastes": "hell", "soul_sand_valley": "soulsand_valley", "end_highlands": "the_end", "end_midlands": "the_end", "end_barrens": "the_end",
     "small_end_islands": "the_end",
 }
-OWN = ("ash_fields", "frost_peaks", "storm_coast", "primeval_forest", "rock_gorges", "coral_coast", "royal_meadows", "mist_moor")
+OWN = ("ash_fields", "frost_peaks", "storm_coast", "primeval_forest", "rock_gorges", "coral_coast", "royal_meadows", "mist_moor", "dragon_graveyard", "wisteria_vale")
 _SNOWY = ["snowy_beach", "snowy_plains", "ice_spikes", "snowy_taiga", "grove", "snowy_slopes", "jagged_peaks", "frozen_peaks", "kaw:frost_peaks"]
 _SWAMP = ["swamp", "mangrove_swamp", "kaw:mist_moor"]
 #: Biom-Merkmale der Java-Mod -> Biome („kaw:“ = eigenes; „*ocean“ = alles, was in Bedrock dieses Merkmal trägt) oder eine ganze Welt
@@ -106,6 +106,15 @@ def _strata() -> list:
     return out
 
 
+def _rust() -> list:
+    """Unter dem Drachenfriedhof liegt ab Höhe 48 Rostfels, von Bändern aus Tropfstein, Granit und braunem Ton durchzogen."""
+    out = [_patch(-1.0, 1.0, 0.05, (48, 320), foundation=_own("rust_rock"))]
+    for y, thick, block in ((52, 1, "brown_terracotta"), (57, 2, "dripstone_block"), (65, 1, "granite"), (70, 2, "dripstone_block"), (78, 1, "brown_terracotta"), (84, 2, "granite"),
+                            (93, 1, "dripstone_block"), (100, 2, "granite"), (110, 1, "brown_terracotta"), (119, 3, "dripstone_block")):
+        out.append(_patch(-1.0, 1.0, 0.05, (y, y + thick), foundation=f"minecraft:{block}"))
+    return out
+
+
 #: Name -> alles über das Biom. `replaces`: [(Biom in Java, Anteil)]; Farben: Himmel, Dunst, Wasser, Unterwasserdunst, Gras, Laub
 BIOMES = {
     "ash_fields": {
@@ -156,6 +165,21 @@ BIOMES = {
         "patches": [_patch(0.2, 1.0, 0.04, top=_own("peat"), mid=_own("peat")), _patch(0.3, 1.0, 0.0625, top="minecraft:mud"),
                     _patch(0.55, 1.0, 0.3, top="minecraft:moss_block"), _patch(-0.1, 0.2, 0.05, sea_floor=_own("peat"))],
         "colors": (0x707E86, 0x8C9A96, 0x4C5A3C, 0x1E2818, 0x6E7E4A, 0x5C6C3C), "fog": (6, 76), "murky": True, "music": "swampland"},
+    # Die beiden nur in Bedrock (dazu_land.py, newlands.py)
+    "dragon_graveyard": {
+        "climate": (1.6, 0.0), "replaces": [("savanna", 0.2), ("desert", 0.18), ("badlands", 0.3), ("wooded_badlands", 0.3), ("eroded_badlands", 0.25)], "scale": 0.6,
+        "tags": ["kaw_wasteland"],
+        "surface": {"top": _own("red_earth"), "mid": _own("red_earth"), "foundation": "minecraft:stone", "sea_floor": _own("bone_sand")},
+        "patches": [*_rust(), _patch(0.14, 0.42, 0.05, top=_own("cracked_red_earth")), _patch(-0.62, -0.36, 0.05, top=_own("bone_sand"), mid=_own("bone_sand")),
+                    _patch(0.6, 1.0, 0.0625, top=_own("rust_rock"), mid=_own("rust_rock"))],
+        "steep": _own("rust_rock"),
+        "colors": (0xC29A86, 0xE3BC96, 0x6E5A4E, 0x3A2A24, 0xA8763F, 0x8F6238), "fog": (30, 176), "air": {"white_ash": 0.22, "red_spores": 0.03}, "music": "dripstone_caves"},
+    "wisteria_vale": {
+        "climate": (0.6, 0.7), "replaces": [("birch_forest", 0.25), ("flower_forest", 0.35), ("cherry_grove", 0.3), ("old_growth_birch_forest", 0.3)], "scale": 0.6,
+        "tags": ["animal", "bee_habitat", "kaw_woodland"],
+        "surface": {"top": "minecraft:grass_block", "mid": "minecraft:dirt", "foundation": "minecraft:stone", "sea_floor": "minecraft:clay"},
+        "patches": [_patch(0.38, 0.62, 0.06, top="minecraft:moss_block")],
+        "colors": (0xA6B6F6, 0xE4DAF8, 0x4FA8D8, 0x1E4A78, 0x7CC668, 0x6AB452), "haze": 0.62, "music": "cherry_grove"},
 }
 
 
@@ -229,7 +253,7 @@ def write(ctx) -> None:
         ctx.write("rp", f"biomes/{name}.client_biome.json", {"format_version": "1.21.120", "minecraft:client_biome": {
             "description": {"identifier": full}, "components": look}})
         near, far = b.get("fog", (None, None))
-        air = {"fog_start": near, "fog_end": far, "render_distance_type": "fixed"} if far else {"fog_start": 0.92, "fog_end": 1.0, "render_distance_type": "render"}
+        air = {"fog_start": near, "fog_end": far, "render_distance_type": "fixed"} if far else {"fog_start": b.get("haze", 0.92), "fog_end": 1.0, "render_distance_type": "render"}
         ctx.write("rp", f"fogs/{name}.json", {"format_version": "1.21.90", "minecraft:fog_settings": {"description": {"identifier": f"{MOD}:fog_{name}"}, "distance": {
             "air": {**air, "fog_color": _hex(haze)}, "weather": {"fog_start": near or 0.23, "fog_end": far or 0.7, "render_distance_type": air["render_distance_type"],
                                                                 "fog_color": _hex(haze)},

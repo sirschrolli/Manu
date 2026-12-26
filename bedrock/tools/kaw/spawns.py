@@ -53,10 +53,10 @@ def _blocks(space, names):
 
 GRASS = _blocks(_M, "grass_block") + _blocks(_K, "shadow_grass glimmer_moss fae_grass fae_moss")
 DIRT = GRASS + _blocks(_M, "dirt coarse_dirt podzol mycelium dirt_with_roots moss_block pale_moss_block mud muddy_mangrove_roots") \
-    + _blocks(_K, "burnt_soil cinder_soil frozen_soil peat shadow_soil fae_soil")
-SAND = _blocks(_M, "sand red_sand") + _blocks(_K, "shadow_sand abyssal_sand")
+    + _blocks(_K, "burnt_soil cinder_soil frozen_soil peat shadow_soil fae_soil red_earth cracked_red_earth")
+SAND = _blocks(_M, "sand red_sand") + _blocks(_K, "shadow_sand abyssal_sand bone_sand")
 SNOW = _blocks(_M, "snow snow_layer powder_snow")
-STONE = _blocks(_M, "stone granite diorite andesite tuff deepslate gravel") + _blocks(_K, "volcanic_rock rime_stone shale stormstone shadow_stone deep_shadow_stone faestone")
+STONE = _blocks(_M, "stone granite diorite andesite tuff deepslate gravel") + _blocks(_K, "volcanic_rock rime_stone shale stormstone shadow_stone deep_shadow_stone faestone rust_rock")
 ICE = _blocks(_M, "ice packed_ice blue_ice frosted_ice") + _blocks(_K, "glacier_ice")
 CLAY = [_M + "hardened_clay", *(f"{_M}{c}_terracotta" for c in ("white", "orange", "yellow", "brown", "red", "light_gray"))]
 ASH = _blocks(_K, "ash_block") + _blocks(_M, "magma basalt smooth_basalt blackstone")
@@ -82,6 +82,8 @@ SPECIES = {
     "kobold": {**_MONSTER, "where": UNDER, "high": (-64, 40), "limit": 3, "chance": 1 / 2},
     "mimic": {**_MONSTER, "where": UNDER, "high": (-64, 50), "limit": 1, "chance": 1 / 5, "check": {"alone": 48}},
     "basilisk": {**_MONSTER, "where": UNDER, "high": (-64, 39), "limit": 1, "chance": 1 / 4, "check": {"alone": 64}},
+    # Nur in Bedrock: Auf dem Drachenfriedhof gehen nachts die um, die in Java in Gruft und Sandgrab hausen (dazu_land.py)
+    "bone_caller": {**_MONSTER, "limit": 1, "chance": 1 / 2}, "scarab": {**_MONSTER, "limit": 4},
     # Oberwelt: Tiere
     "deer": {**_ANIMAL, "limit": 5}, "wild_boar": {**_ANIMAL, "limit": 5}, "bear": {**_ANIMAL, "on": GRASS + ICE, "limit": 2},
     "wildcat": {**_ANIMAL, "limit": 2}, "goose": {**_ANIMAL, "limit": 6}, "truffle_pig": {**_ANIMAL, "limit": 2}, "centaur": {**_ANIMAL, "limit": 5},

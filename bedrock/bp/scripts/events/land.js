@@ -14,7 +14,7 @@ const WARMTH = {
   cold_beach: 0.05, frozen_river: 0, ice_plains: 0, ice_plains_spikes: 0, ice_mountains: 0, grove: -0.2, snowy_slopes: -0.3, cold_taiga: -0.5, cold_taiga_hills: -0.5,
   cold_taiga_mutated: -0.5, frozen_peaks: -0.7, jagged_peaks: -0.7,
   // die eigenen Landschaften
-  frost_peaks: -0.7, storm_coast: 0.4, primeval_forest: 0.7, royal_meadows: 0.8, mist_moor: 0.6,
+  frost_peaks: -0.7, storm_coast: 0.4, primeval_forest: 0.7, royal_meadows: 0.8, mist_moor: 0.6, wisteria_vale: 0.6,
 };
 const SAND = new Set(["desert", "desert_hills", "desert_mutated"]);
 const RED_SAND = new Set(["mesa", "mesa_bryce", "mesa_plateau", "mesa_plateau_mutated", "mesa_plateau_stone", "mesa_plateau_stone_mutated"]);
