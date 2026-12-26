@@ -96,8 +96,9 @@ def offer(wants: tuple, gives: tuple, learns: int) -> dict:
     return {"wants": [side(*wants)], "gives": [side(*gives)], "trader_exp": learns, "max_uses": 8, "reward_exp": True}
 
 
-#: Was die Kartografen von Minecraft führen, Stufe für Stufe: (nötige Erfahrung, Angebote). Es gibt sie nur noch in Dörfern aus der Zeit vor dem Addon und aus dem Ei.
-#: Sie kaufen, was man zum Zeichnen braucht, und ihre Karten führen zu unseren Bauwerken.
+#: Was die Kartografen von Minecraft führen, Stufe für Stufe: (nötige Erfahrung, Angebote). Es gibt sie nur noch in Dörfern aus der Zeit vor dem Addon – und zwei Ticks
+#: lang, wenn einer aus dem Ei schlüpft oder geheilt wird: Dann verwandelt ihn town/infection.js, doch ausgewürfelt hat das Spiel seine Waren da schon. Ohne diese
+#: Tabellen stünde es trotz der Verwandlung (gemessen 19 bis 22 Sekunden, tests/karten.js). Sie kaufen, was man zum Zeichnen braucht; ihre Karten führen zu uns.
 CARTOGRAPHER = [
     (0, [offer(("paper", 20), ("emerald", 1), 2), offer(("emerald", 6), ("empty_map", 1), 2)]),
     (10, [offer(("ink_sac", 8), ("emerald", 1), 8), offer(("emerald", 9), (f"{CHART}village", 1), 8)]),

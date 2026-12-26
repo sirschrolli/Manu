@@ -2,10 +2,12 @@
 // Spiel so lange, dass der Server steht: in 1.0.4 gemessen 16 bis 21 Sekunden, wenn jemand die geheime Truhe einer Köhlerei öffnete, und 10 bis 16, sobald ein
 // Dorfbewohner von Minecraft Kartograf wurde. Darum gelten eigene Tabellen auch unter Minecrafts Namen (tools/kaw/strewn.py), und hier füllt das Spiel einmal jede
 // Truhentabelle des Addons; gemessen wird, wie lange es dafür höchstens braucht.
-import { BlockVolume, system, world } from "@minecraft/server";
+import { BlockVolume, ItemStack, StructureSaveMode, system, world } from "@minecraft/server";
+import { lookKeys } from "../core/body.js";
 import { noteOn } from "../craft/stamps.js";
 import { opened } from "../craft/treasure.js";
 import { CHESTS } from "../data/names.js";
+import { CRAFTS, VILLAGER } from "../town/villagers.js";
 import { probe } from "./lib/probe.js";
 
 const short = id => id.replace(/^\w+:/, ""), OLD = /^minecraft:(?:filled_map|map|compass)$/;
@@ -46,29 +48,71 @@ probe("karten_truhen", async ({ ok, equal, dimension, wait }) => {
   }
 }, { seconds: 90 });
 
-probe("karten_haendler", async ({ ok, player, dimension, at, wait }) => {
-  // Minecrafts Kartograf (in alten Dörfern, aus dem Ei): Er führt unsere Karten, und niemand wartet, während er nachsieht, was er hat
-  const { me, act } = await player();
-  let worst = 0;
-  for (let i = 0; i < 6; i++) {
+const PLAIN = "minecraft:villager_v2", MAPPER = 6, jobOf = mob => mob.getComponent("minecraft:variant")?.value ?? 0;
+probe("karten_haendler", async ({ ok, equal, player, dimension, at, wait }) => {
+  // Kartografen von Minecraft: Sobald einer den Beruf hat, würfelt das Spiel alles aus, was er je verkauft – in 1.0.4 stand es dabei still. Davor schützt allein sein
+  // eigener Handel (tools/kaw/strewn.py), nicht die Verwandlung in einen von uns (town/infection.js): Die kommt zwei Ticks zu spät, und in alten Welten kommt sie nie.
+  const { me, act } = await player({ mode: "Creative" });
+  const spot = { x: at.x + 3.5, y: at.y, z: at.z + 0.5 }, cell = { x: Math.floor(spot.x), y: Math.floor(spot.y), z: Math.floor(spot.z) }, ALT = "probe:alter_dorfbewohner";
+  const near = type => dimension.getEntities({ type, location: spot, maxDistance: 10 }), causes = [];
+  const watch = world.afterEvents.entitySpawn.subscribe(({ entity, cause }) => entity.isValid && entity.typeId === PLAIN && causes.push(`${cause} ${jobOf(entity)}`));
+  // Wer schon in einer alten Welt wohnt: Er kommt aus dem Speicher (hier aus einer Vorlage), bleibt, wer er ist, und ergreift irgendwann den Beruf
+  const gustav = dimension.spawnEntity(PLAIN, spot, { spawnEvent: "minecraft:become_unskilled" });
+  gustav.nameTag = "Alter Gustav";
+  world.structureManager.delete(ALT);
+  world.structureManager.createFromWorld(ALT, dimension, cell, { ...cell, y: cell.y + 2 }, { includeBlocks: false, includeEntities: true, saveMode: StructureSaveMode.Memory });
+  gustav.remove();
+  await wait(4);
+  causes.length = 0;
+  const stayed = [], still = [];
+  for (let i = 0; i < 4; i++) {
+    world.structureManager.place(ALT, dimension, cell);
+    await wait(12);
+    const [old] = near(PLAIN);
+    if (!old) break;
     gap = 0;
-    const seller = dimension.spawnEntity("minecraft:villager_v2", { x: at.x + 2.5, y: at.y, z: at.z + 0.5 });
-    await wait(3);
-    seller.triggerEvent("minecraft:become_cartographer");
-    await wait(8);
-    const chosen = gap;
+    old.triggerEvent("minecraft:become_cartographer");
+    await wait(10);
+    stayed.push([old.isValid && old.nameTag, old.isValid && jobOf(old), near(VILLAGER).length]);
+    still.push(gap);
+    if (old.isValid) old.remove();
+    await wait(2);
+  }
+  console.warn(`[KAW] KARTEN alte Kartografen: ${still.join(", ")} ms`);
+  equal([stayed, causes], [Array.from({ length: 4 }, () => ["Alter Gustav", MAPPER, 0]), []], "wer schon in der Welt war, erscheint nicht neu, bleibt Minecrafts Dorfbewohner und wird Kartograf");
+  ok(still.length && Math.max(...still) < STILL, `dabei steht das Spiel höchstens ${Math.max(0, ...still)} ms still`);
+  // Wer neu erscheint: Der Beruf steht im selben Augenblick fest, zwei Ticks später tritt einer von uns an seine Stelle
+  const hatched = [], pauses = [], craftOf = folk => lookKeys(folk)[0]?.split("/")[0];
+  for (let i = 0; i < 3; i++) {
     gap = 0;
-    await act("lookAtEntity", seller.id);
-    await act("interactEntity", seller.id);
-    await wait(6);
-    worst = Math.max(worst, chosen, gap);
-    console.warn(`[KAW] KARTEN Kartograf ${i + 1}: Beruf ${chosen} ms, Handel ${gap} ms`);
-    if (seller.isValid) seller.remove();
-    me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
+    const plain = dimension.spawnEntity(PLAIN, spot, { spawnEvent: "minecraft:become_cartographer" }), early = jobOf(plain);
+    await wait(10);
+    const [own] = near(VILLAGER);
+    hatched.push([early, plain.isValid, own && craftOf(own)]);
+    pauses.push(gap);
+    for (const mob of [plain, ...near(VILLAGER)]) if (mob.isValid) mob.remove();
+    await wait(2);
+  }
+  equal(hatched, Array.from({ length: 3 }, () => [MAPPER, false, "cartographer"]), "erst Minecrafts Kartograf, dann unserer");
+  // Und wirklich mit dem Ei in der Hand, zwanzigmal: Den Beruf würfelt das Spiel
+  me.getComponent("minecraft:inventory").container.setItem(0, new ItemStack("minecraft:villager_spawn_egg", 20));
+  me.selectedSlotIndex = 0;
+  await act("lookAt", { x: spot.x, y: at.y, z: spot.z });
+  causes.length = gap = 0;
+  for (let i = 0; i < 60 && causes.length < 20; i++) {          // (vom Probenspieler nimmt das Spiel nur jedes zweite Ei an)
+    await act("useOnBlock", 0, { ...cell, y: cell.y - 1 }, "Up");
     await wait(3);
   }
-  ok(worst < STILL, `längste Pause ${worst} ms`);
-}, { seconds: 200 });
+  await wait(6);
+  world.afterEvents.entitySpawn.unsubscribe(watch);
+  pauses.push(gap);
+  const jobs = causes.map(text => Number(text.split(" ")[1])), names = Object.keys(CRAFTS), folk = near(VILLAGER);
+  console.warn(`[KAW] KARTEN Dorfbewohner aus dem Ei: ${causes.join(", ")}; Pausen ${pauses.join(", ")} ms`);
+  equal([causes.length, near(PLAIN).length], [20, 0], "zwanzig schlüpfen, und keiner bleibt Minecrafts");
+  equal(folk.map(craftOf).sort(), jobs.map(job => names[job < 14 ? job : 0]).sort(), `jeder behält den Beruf, den er schon hatte (${jobs.filter(Boolean).length} von ${jobs.length} hatten einen)`);
+  ok(Math.max(...pauses) < STILL, `dabei steht das Spiel höchstens ${Math.max(...pauses)} ms still`);
+  for (const mob of folk) mob.remove();
+}, { seconds: 60 });
 
 probe("truhen_alle", async ({ ok, equal, player, dimension, at, wait }) => {
   // Jede Truhentabelle einmal so, wie das Spiel eine Truhe füllt, samt dem ersten Griff (dann wird ausgewürfelt, was sie sich borgt)

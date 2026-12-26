@@ -1,8 +1,8 @@
 // Ansteckung und Heilung der Dorfbewohner (town/infection.js): Ein Untoter macht aus der Bäckerin eine untote Bäckerin; geheilt ist sie wieder genau, wer sie war.
-import { world } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { lookKeys } from "../core/body.js";
 import { bodyOf } from "../core/mind.js";
-import { pictureOf } from "../town/infection.js";
+import { infect, pictureOf } from "../town/infection.js";
 import { CRAFTS, VILLAGER, setup } from "../town/villagers.js";
 import { probe } from "./lib/probe.js";
 
@@ -69,12 +69,33 @@ probe("Ansteckung", async ({ ok, equal, player, dimension, at, wait }) => {
   const other = dimension.spawnEntity(UNDEAD, { x: at.x - 6.5, y: at.y, z: at.z + 4.5 });
   await wait(4);
   const picture = pictureOf(other);
+  // Ein Kartograf: Geheilt ist er einen Augenblick lang Minecrafts Dorfbewohner und hat seinen Beruf schon, ehe einer von uns an seine Stelle tritt. Das Spiel würfelt
+  // dann sofort aus, was er verkauft; vor dem Stillstand der Fassung 1.0.4 schützt allein sein eigener Handel (tools/kaw/strewn.py, tests/karten.js)
+  const karl = dimension.spawnEntity(VILLAGER, { x: at.x - 5.5, y: at.y, z: at.z + 4.5 });
+  await wait(3);
+  setup(karl, { job: "cartographer", variant: 1, name: "Karl Probe" });
+  await wait(2);
+  infect(karl);
+  ok(await until(() => all(UNDEAD).some(e => e.nameTag === "Karl Probe"), 40, 2), "auch ein Kartograf steckt sich an");
   biter.remove();
-  for (const mob of [undead, other]) mob?.isValid && (mob.addEffect("weakness", 200), mob.triggerEvent("villager_converted"));
-  const healed = await until(() => all(VILLAGER).length === 2, 6600, 20);
+  const early = [], heal = world.afterEvents.entitySpawn.subscribe(({ entity, cause }) => cause === "Transformed" && entity.isValid && entity.typeId === "minecraft:villager_v2"
+    && early.push(entity.getComponent("minecraft:variant")?.value ?? 0));
+  let last = Date.now(), gap = 0;
+  const clock = system.runInterval(() => {
+    gap = Math.max(gap, Date.now() - last);
+    last = Date.now();
+  }, 1);
+  for (const mob of all(UNDEAD)) mob.addEffect("weakness", 200), mob.triggerEvent("villager_converted");
+  const healed = await until(() => all(VILLAGER).length === 3, 6600, 20);
+  system.clearRun(clock);
+  world.afterEvents.entitySpawn.unsubscribe(heal);
   ok(healed && !all(UNDEAD).length && !all("minecraft:villager_v2").length, `geheilt (${all(VILLAGER).length} Bewohner, ${all(UNDEAD).length} Untote, ${all("minecraft:villager_v2").length} von Minecraft)`);
   await wait(4);
-  const again = all(VILLAGER).find(e => e.nameTag === "Brigitte Probe"), fresh = all(VILLAGER).find(e => e.nameTag !== "Brigitte Probe");
+  const mapper = all(VILLAGER).find(e => e.nameTag === "Karl Probe");
+  console.warn(`[KAW] HEILUNG Berufe im Augenblick der Heilung: ${early.join(", ")}; längste Pause des Spiels ${gap} ms`);
+  equal([early.length, early.includes(6), mapper && lookKeys(mapper)[0]], [3, true, "cartographer/1"], "der Kartograf hat seinen Beruf vor der Verwandlung und behält ihn");
+  ok(gap < 1500, `beim Heilen steht das Spiel höchstens ${gap} ms still`);
+  const again = all(VILLAGER).find(e => e.nameTag === "Brigitte Probe"), fresh = all(VILLAGER).find(e => !/^(?:Brigitte|Karl) Probe$/.test(e.nameTag));
   equal([again?.getDynamicProperty("kaw:folk"), again && lookKeys(again)[0], again?.hasTag("kaw_probe_tag")], [before, clothes, true], "sie ist wieder genau, wer sie war: Beruf, Gesicht, Bett, Arbeitsplatz");
   equal(again && bodyOf(again)?.folk.job, "baker", "und lebt wieder als Bäckerin");
   equal(fresh && lookKeys(fresh)[0], `${jobs[Math.floor(picture / 3)]}/${picture % 3}`, "wer schon als Untoter erschien, wird ein Bewohner in seiner Tracht");
