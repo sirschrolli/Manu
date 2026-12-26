@@ -61,6 +61,19 @@ def places(text: str) -> int:
     return max(numbers, default=0) or sum(holes(text).values())
 
 
+#: „zwölf Sekunden“ und “12 seconds” sagen dasselbe
+COUNTS = {word: n for n, words in {1: "ein eine einen einem einer one a an", 2: "zwei zweite two second", 3: "drei three", 4: "vier four", 5: "fünf five", 6: "sechs six", 7: "sieben seven", 8: "acht eight",
+                                   9: "neun nine", 10: "zehn ten", 12: "zwölf twelve", 15: "fünfzehn fifteen", 20: "zwanzig twenty", 30: "dreißig thirty", 40: "vierzig forty", 60: "sechzig sixty",
+                                   100: "hundert hundred"}.items() for word in words.split()}
+
+
+def figures(text: str, code: str) -> tuple:
+    """Die Zahlen eines Textes: in Ziffern und in Worten."""
+    text = re.sub(r"(?<=\d)\.(?=\d{3}\b)", "", text).replace(",", ".") if code == "de_DE" else re.sub(r"(?<=\d),(?=\d{3}\b)", "", text)
+    text = HOLE.sub("", plain(text)).replace(":00", "")
+    return {float(n) for n in re.findall(r"(?<![\w.])\d+(?:\.\d+)?", text)}, {COUNTS[word] for word in re.findall(r"\w+", text.lower()) if word in COUNTS}
+
+
 def arguments(code: str, i: int) -> list:
     """Was zwischen der Klammer an Stelle `i` und ihrer schließenden steht, an den Kommas geteilt."""
     out, depth, start, quote = [], 0, i + 1, None
@@ -207,6 +220,9 @@ def check(bp: Path, rp: Path) -> list:
     for key in sorted(set(de) & set(en)):
         if holes(de[key]) != holes(en[key]):
             bad.append(f"Text {key}: Platzhalter verschieden: {plain(de[key])[:70]!r} / {plain(en[key])[:70]!r}")
+        (a, said), (b, told) = figures(de[key], "de_DE"), figures(en[key], "en_US")
+        if (off := a - b - told | b - a - said) and not key.startswith(("fish.", "credits.")):
+            bad.append(f"Text {key}: deutsch und englisch nennen verschiedene Zahlen ({', '.join(f'{n:g}' for n in sorted(off))}): {plain(de[key])[:70]!r} / {plain(en[key])[:70]!r}")
     for code, own in texts.items():
         for key, text in own.items():
             told = plain(text)

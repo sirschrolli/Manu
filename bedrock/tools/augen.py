@@ -119,6 +119,11 @@ def collect(files) -> list:
     return out
 
 
+def touched(view: dict) -> dict:
+    """Dasselbe Fenster am Handy: Wer mitliest, hat eine Maus und bekommt die Texte dafür („….maus“, tools/kaw/devices.py) – Tasten stören nur im Text für alle."""
+    return json.loads(re.sub(r'\.(?:maus|pad)(?=")', "", json.dumps(view, ensure_ascii=False)))
+
+
 def judge(view: dict, reader: Reader, code: str) -> tuple:
     """(Zeilen zum Zeigen, Beanstandungen)"""
     bad, show, read = [], [], reader.read
@@ -203,6 +208,8 @@ def main() -> None:
         told = set()
         for view in views:
             show, bad = judge(view, reader, code)
+            if (touch := touched(view)) != view:
+                bad = [b for b in bad if not b.startswith("Taste ")] + [b for b in judge(touch, reader, code)[1] if b.startswith("Taste ")]
             bad = [b for b in dict.fromkeys(bad) if b not in told]
             told.update(bad)
             total += len(bad)
