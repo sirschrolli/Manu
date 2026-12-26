@@ -145,14 +145,8 @@ world.beforeEvents.entityRemove.subscribe(guard("Gefährte außer Sicht", ({ rem
   }
 }));
 
-world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
-  if (!deadEntity.isValid) return;
-  const owner = ownerId(deadEntity);
-  if (owner === undefined) return;
-  const player = ownerOf(deadEntity);
-  if (player) tell(player, "§c", t("kaw.begleiter.died", nameOf(deadEntity)));
-  forget(owner, deadEntity.id);
-});
+// (was sein Herr dazu liest: farewell.js)
+world.afterEvents.entityDie.subscribe(({ deadEntity }) => void (deadEntity.isValid && forget(ownerId(deadEntity), deadEntity.id)));
 
 // ------------------------------------------------------------------------------------------- Rufen
 const SOFT = /short_grass|tall_grass|fern|flower|tulip|dandelion|poppy|orchid|allium|bluet|daisy|carpet|snow_layer|sapling|torch|rail$|roots|bush|petals|leaf_litter/;

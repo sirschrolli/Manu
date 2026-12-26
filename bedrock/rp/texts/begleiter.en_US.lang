@@ -16,7 +16,6 @@ kaw.begleiter.call.wait=%s seconds until you can call again
 kaw.begleiter.call.search=You call – far away someone raises their head …
 kaw.begleiter.call.came=%s is here
 kaw.begleiter.call.lost=%s is nowhere to be found
-kaw.begleiter.died=%s has died
 kaw.begleiter.not_yours=%s belongs to %s
 kaw.begleiter.health=Health: %s of %s
 kaw.begleiter.distance=%s blocks away

@@ -18,7 +18,7 @@ const BY = ["ballista_bolt", "battering_ram", "kobold_pinch", "siege_stone"];
 /** Spieler -> { by: Name, at: Tick } – wer ihn zuletzt traf, zählt fünf Sekunden */
 const foes = new Map(), FRESH = 100;
 /** Wie er heißt: sein Name, sonst seine Art (unter manchem Namen steht noch ein Balken). */
-const titled = entity => (entity.typeId === "minecraft:player" ? entity.name : entity.nameTag?.split("\n")[0].replace(/§./g, "").trim() || entityName(entity.typeId));
+export const titled = entity => (entity.typeId === "minecraft:player" ? entity.name : entity.nameTag?.split("\n")[0].replace(/§./g, "").trim() || entityName(entity.typeId));
 world.afterEvents.entityHurt.subscribe(guard("Zuletzt getroffen", ({ hurtEntity: player, damageSource }) => {
   const foe = culprit(damageSource);                                        // (wer das Messer warf, nicht das Messer selbst)
   if (foe?.isValid && foe.id !== player.id) foes.set(player.id, { by: titled(foe), at: system.currentTick });

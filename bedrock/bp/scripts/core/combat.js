@@ -135,6 +135,16 @@ export function pierce(target, amount, source, cause = EntityDamageCause.entityA
     standing = before;
   }
 }
+/** Der letzte Treffer eines Wesens, schon ganz durchgerechnet (companions/farewell.js): Keine Regel, keine Rüstung und kein Fenster hält ihn mehr auf. */
+export function finish(target, amount, source, cause = EntityDamageCause.entityAttack, projectile) {
+  const before = standing;
+  standing = { cause, projectile, force: amount };
+  try {
+    return target.applyDamage(amount, source?.isValid ? { cause: EntityDamageCause.override, damagingEntity: source } : { cause: EntityDamageCause.override });
+  } finally {
+    standing = before;
+  }
+}
 /** Ein Treffer für sich, gleich nach einem anderen und an dessen Fenster vorbei (Java: `damageCooldownTime = 0`). Wie bei `hurt` ist `amount` schon alles, was der Angreifer kann. */
 export function besides(target, amount, source, cause) {
   if (!alive(target)) return false;

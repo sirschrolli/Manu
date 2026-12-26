@@ -74,14 +74,15 @@ export async function byScript({ ok, dimension, wait }, { me }, at, levels) {
     wield(me, undefined);
     const golem = dimension.spawnEntity("minecraft:iron_golem", { x: at.x, y: at.y, z: at.z }), life = golem.getComponent("minecraft:health"), lost = [];
     await wait(3);
-    for (const amount of [0.01, 5, 1e5]) {
+    const amounts = level < 0 ? [0.01, 5, 1e5] : [0.01, 1e5];                      // (mit Stärke könnte die Fünf auch ein Hieb sein)
+    for (const amount of amounts) {
       const before = life.currentValue;
       golem.applyDamage(amount, { cause: "entityAttack", damagingEntity: me });
       lost.push(golem.isValid ? round(before - life.currentValue) : 1e5);
       await wait(12);
       if (!golem.isValid) break;
     }
-    ok(lost[0] > 0 && Math.abs(lost[1] - 5) < 0.02 && lost[2] >= 90, `Schaden eines Scripts mit Wirkung ${level}: ${lost} statt 0.01, 5 und allem`);
+    ok(lost[0] > 0 && (level > 0 || Math.abs(lost[1] - 5) < 0.02) && lost.at(-1) >= 90, `Schaden eines Scripts mit Wirkung ${level}: ${lost} statt ${amounts}`);
     if (golem.isValid) golem.remove();
   }
 }

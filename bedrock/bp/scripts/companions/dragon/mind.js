@@ -360,10 +360,15 @@ function stalks(foe, victim) {
   const way = sub(victim.getHeadLocation(), foe.getHeadLocation());
   return dot(foe.getViewDirection(), norm(way)) > 0.94 && clear(foe.dimension, foe.getHeadLocation(), victim.getHeadLocation());
 }
-/** Wache: Ungeheuer, die seinem Herrn oder ihm zu nahe kommen, stellt er, bevor sie zuschlagen – auch Schützen, die von fern auf einen von beiden zielen. */
+/** Im Kreativmodus hat es niemand auf ihn abgesehen (in Java wacht der Drache nur gegen Ungeheuer, die einen von beiden schon jagen). */
+const hunted = owner => !["Creative", "Spectator"].includes(owner.getGameMode());
+/**
+ * Wache: Ungeheuer, die seinem Herrn oder ihm zu nahe kommen, stellt er, bevor sie zuschlagen – auch Schützen, die von fern auf einen von beiden zielen. Nur, wenn es etwas zu
+ * bewachen gibt: Sonst ginge ein eben geschlüpfter Drache auf jedes Ungeheuer los, das bloß in der Nähe steht, und wäre nach zwei Hieben tot (so geschah es im Film des Nutzers).
+ */
 function guard(state, owner) {
   const { dragon } = state;
-  if (dist(owner.location, dragon.location) >= 24) return;
+  if (!hunted(owner) || dist(owner.location, dragon.location) >= 24) return;
   const threat = owner.dimension.getEntities({ location: owner.location, maxDistance: WATCH, families: ["monster"], closest: 8 })
     .find(e => isFoe(e) && !isAlly(dragon, e) && alive(e) && (dist(e.location, owner.location) < CLOSE ? sees(state, e) : stalks(e, owner) || stalks(e, dragon)));
   if (threat) prey(state, threat);

@@ -18,7 +18,6 @@ kaw.begleiter.call.wait=Noch %s Sekunden bis zum nächsten Ruf
 kaw.begleiter.call.search=Du rufst – weit fort hebt jemand den Kopf …
 kaw.begleiter.call.came=%s ist da
 kaw.begleiter.call.lost=%s ist nirgends zu finden
-kaw.begleiter.died=%s ist gestorben
 kaw.begleiter.not_yours=%s gehört %s
 kaw.begleiter.health=Leben: %s von %s
 kaw.begleiter.distance=%s Blöcke entfernt

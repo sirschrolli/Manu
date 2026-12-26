@@ -1,4 +1,5 @@
 // Drachen, Begleiter, Reittiere, Nutz- und Wildtiere, Brieftauben.
+import "./farewell.js";
 import "./dragon/index.js";
 // Zahme Begleiter und ihre Gaben
 import "./beasts/raven.js";
