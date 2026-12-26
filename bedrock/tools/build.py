@@ -8,6 +8,7 @@ import fcntl
 import importlib
 import re
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -69,9 +70,14 @@ def turn(most: int = 2):
             f = open(Path(tempfile.gettempdir()) / f"kaw-bau-{i}.lock", "w")
             try:
                 fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                return f
             except OSError:
                 f.close()
+                continue
+            try:                                                                          # Wer dran ist, soll schnell fertig werden (mit „nice“ gestartet, verhungerte er)
+                os.setpriority(os.PRIO_PROCESS, 0, -5)
+            except OSError:
+                pass
+            return f
         if not told:
             print("wartet, bis ein anderer Bau fertig ist …", flush=True)
             told = True
