@@ -454,7 +454,7 @@ class Loot:
                 {"conditions": chance(0.124), "rolls": 1, "entries": [card(KITCHENS.get(world, world)) | {"weight": 30}, card("legend")]}]
 
     def anchored(self, table: Table) -> list:
-        """Die Griffe einer Truhe. Ganz leer bleibt in Java keine: Der größte Griff gibt dann beim ersten Mal sicher etwas Bescheidenes."""
+        """Die Griffe einer Truhe. Ganz leer bleibt in Java keine: Der größte Griff gibt beim ersten Mal sicher etwas."""
         pools = table.pools()
         if not table.lean or nothing(pools) < 0.03:
             return pools
@@ -468,22 +468,31 @@ class Loot:
             return pools
         many = lambda n: n if isinstance(n, int) else (n["min"] + n["max"]) / 2  # noqa: E731
         main = max(free, key=lambda p: math.prod(drawn(p)) * many(p["rolls"]))
-        sure = {"rolls": 1, "entries": modest(main)}
+        low, high = (main["rolls"], main["rolls"]) if isinstance(main["rolls"], int) else (main["rolls"]["min"], main["rolls"]["max"])
+        total, chance = sum(e.get("weight", 1) for e in main["entries"]), drawn(main)[0]
+        plain = modest(main)
+        better = [e for e in main["entries"] if e["type"] != "empty" and e not in plain]
+        share = lambda entries: chance * sum(e.get("weight", 1) for e in entries) / total  # noqa: E731
+
+        def grab(of_better: float, of_plain: float) -> list:
+            """Einträge eines Griffs, der mit diesen Wahrscheinlichkeiten etwas Kostbares oder etwas Bescheidenes gibt (sonst nichts)."""
+            found = []
+            for entries, odds in ((better, of_better), (plain, of_plain)):
+                whole = sum(e.get("weight", 1) for e in entries)
+                found += [{**e, "weight": max(1, round(10000 * odds * e.get("weight", 1) / whole))} for e in entries if odds > 0.001]
+            left = 10000 - sum(e["weight"] for e in found)
+            return found + ([{"type": "empty", "weight": left}] if left > 100 else [])
+
+        # Der sichere Griff ist einer von ihnen: Kostbares gibt er so oft wie in Java, sonst etwas Bescheidenes. Die übrigen Griffe gleichen aus, was er an
+        # Bescheidenem zu viel gibt; so liegt im Schnitt genau so viel in der Truhe wie in Java.
+        sure = {"rolls": 1, "entries": grab(share(better), 1 - share(better))}
         rest = [p for p in pools if p is not main]
-        if main["rolls"] != 1:
-            low, high = (main["rolls"], main["rolls"]) if isinstance(main["rolls"], int) else (main["rolls"]["min"], main["rolls"]["max"])
-            # der sichere Griff ist einer von ihnen; die übrigen geben entsprechend seltener etwas
-            chance, share = drawn(main)
-            left = max(0.0, chance * share * many(main["rolls"]) + nothing(pools) - 1) / max(0.5, many(main["rolls"]) - 1)
-            if left > 0.02:
-                things = [dict(e) for e in main["entries"] if e["type"] != "empty"]
-                total = sum(e.get("weight", 1) for e in things)
-                for e in things:
-                    e["weight"] = max(1, round(e.get("weight", 1) * 1000 / total))
-                again = {**{k: v for k, v in main.items() if k != "conditions"}, "rolls": number({"min": max(0, low - 1), "max": high - 1}), "entries": things}
-                if left < 0.98:
-                    things.append({"type": "empty", "weight": round(1000 * (1 - left) / left)})
-                rest.append(again)
+        again = {"min": max(0, low - 1), "max": high - 1}
+        if (more := many(again)) > 0:
+            as_plain = (many(main["rolls"]) * share(plain) + nothing(pools) - 1 + share(better)) / more
+            entries = grab(share(better) * (many(main["rolls"]) - 1) / more, min(1.0, max(0.0, as_plain)))
+            if any(e["type"] != "empty" for e in entries):
+                rest.append({**{k: v for k, v in main.items() if k != "conditions"}, "rolls": number(again), "entries": entries})
         return [sure, *rest]
 
     def write(self, path: str, pools: list) -> None:

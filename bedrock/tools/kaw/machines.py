@@ -9,7 +9,7 @@ from .common import MOD, ROOT
 
 JAVA = ROOT / "src/main/java/io/github/sirschrolli/kingdomsatwar"
 #: Wirkungen von Java, die es in Bedrock nicht gibt -> das Nächste (Glück: eigene Wirkung aus core/effects.js)
-EFFECTS = {"dolphins_grace": "conduit_power", "luck": "kingdomsatwar:luck", "glowing": "kingdomsatwar:glowing"}
+EFFECTS = {"dolphins_grace": "kingdomsatwar:dolphins_grace", "luck": "kingdomsatwar:luck", "glowing": "kingdomsatwar:glowing"}
 #: Fenstermuster, die wir nicht nachbauen (keine religiösen Zeichen)
 NO_WINDOW = {"cross"}
 

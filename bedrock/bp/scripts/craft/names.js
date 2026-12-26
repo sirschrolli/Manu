@@ -6,7 +6,7 @@ const VANILLA = {
   fire_resistance: "fireResistance", instant_health: "heal", health_boost: "healthBoost", hunger: "hunger", infested: "infested", invisibility: "invisibility", jump_boost: "jump",
   levitation: "levitation", slowness: "moveSlowdown", slow_falling: "slowFalling", speed: "moveSpeed", night_vision: "nightVision", oozing: "oozing", poison: "poison",
   regeneration: "regeneration", resistance: "resistance", saturation: "saturation", water_breathing: "waterBreathing", weakness: "weakness", weaving: "weaving",
-  wind_charged: "windCharged", wither: "wither", dolphins_grace: "conduitPower",
+  wind_charged: "windCharged", wither: "wither",
 };
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 export const roman = n => ROMAN[n] ?? String(n);

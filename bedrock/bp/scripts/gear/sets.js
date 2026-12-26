@@ -11,6 +11,7 @@ import { actionbar, t } from "../core/text.js";
 import { unseen } from "../core/unseen.js";
 import { every, guard, later, soon } from "../core/time.js";
 import { echo as echoRings, ringOf } from "../magic/fx.js";
+import { loseSight } from "../mobs/foes.js";
 import { isFirm } from "../world/ground.js";
 import { aura, full, whileWorn, worn } from "./armor.js";
 import { phaseMark } from "./arts.js";
@@ -307,12 +308,15 @@ afterDamage("Rüstungssätze", hit => {
   const life = player.getComponent("minecraft:health");
   if (own.head === "mystic_top_hat" && life.currentValue <= life.effectiveMax * 0.3 && (player.getDynamicProperty(HAT) ?? 0) <= gameTime()) vanish(player);
 });
-/** Der Verschwindetrick des Zylinders: vier Sekunden unsichtbar und schnell, alle anderthalb Minuten. */
+/** Der Verschwindetrick des Zylinders: vier Sekunden unsichtbar und schnell, und wer ihn jagt, verliert ihn aus den Augen – alle anderthalb Minuten. */
 export function vanish(player) {
   const { dimension } = player, at = { ...player.location };
   player.setDynamicProperty(HAT, gameTime() + 1800);
   player.addEffect("invisibility", 80);
   player.addEffect("speed", 80, { amplifier: 1 });
+  loseSight(player);
+  unseen(player, "zylinder", 0.21);
+  later(80, () => player.isValid && unseen(player, "zylinder"), "Zylinder");
   fx(dimension, "dust", up(at, 1.4), 40, { x: 0.5, y: 0.8, z: 0.5 }, 0.02, { color: 0x6a4a9a, size: 2.4 });
   fx(dimension, "POOF", up(at, 1.1), 16, { x: 0.4, y: 0.6, z: 0.4 }, 0.04);
   fx(dimension, "kingdomsatwar:confetti", up(at, 1.8), 30, { x: 0.4, y: 0.3, z: 0.4 }, 0.2);

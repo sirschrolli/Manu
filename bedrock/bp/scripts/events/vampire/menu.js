@@ -1,7 +1,7 @@
 // Der Eintrag des Vampirs in der Chronik: wie es um ihn steht, der Blutpfad, die Fledermausgestalt.
 import { menuEntry } from "../../core/hub.js";
 import { list } from "../../core/menu.js";
-import { join, lines, t } from "../../core/text.js";
+import { decimal, join, lines, t } from "../../core/text.js";
 import { toggle } from "./bat.js";
 import { bloodDamage, bloodSpeed } from "./blood.js";
 import { openPath, pathLine } from "./path.js";
@@ -16,7 +16,7 @@ export function openVampire(player) {
     title: join("§4", hud("title")),
     body: lines(
       join("§4", hud("blood", points, MAX_BLOOD)),
-      points ? hud("bonus", bloodDamage(points).toFixed(1), (bloodSpeed(points) * 100).toFixed(1), 2 * points + 3 * rank(player, "life_drain")) : hud("hungry"),
+      points ? hud("bonus", decimal(bloodDamage(points), 1), decimal(bloodSpeed(points) * 100, 1), 2 * points + 3 * rank(player, "life_drain")) : hud("hungry"),
       ...(points ? [hud("fades", minutes(nextExpiry(player)))] : []),
       join(now === "day" ? "§6" : "§9", hud(now === "none" ? "timeless" : now)),
       join("§4", pathLine(player)), "",

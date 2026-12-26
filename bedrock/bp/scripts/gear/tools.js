@@ -86,14 +86,16 @@ function axis(player, at) {
   }
   return best;
 }
-/** Die acht Nachbarn quer zur Blickseite, soweit der Hammer sie schafft (kein Behälter, nichts viel Härteres als die Mitte). */
+/** Was mehr ist als ein Stein (in Java ein Blockobjekt), bleibt neben dem Schlag stehen: Wer es mitnehmen will, schlägt darauf. */
+const WHOLE = /:(mob_spawner|trial_spawner|vault|bell|enchanting_table|ender_chest|beacon|conduit|\w*copper_golem_statue|waystone|magic_table|float_crystal|lift_crystal|brew_kettle|still|pendulum|border_stone|world_eater_trophy)$/;
+/** Die acht Nachbarn quer zur Blickseite, soweit der Hammer sie schafft (kein Behälter, kein Wegstein, nichts viel Härteres als die Mitte). */
 export function plane(player, at, middle) {
   const tool = inHand(player), side = axis(player, at), found = [], hard = NEEDS.find(([tag]) => middle.hasTag(tag))?.[1] ?? 0;
   for (let a = -1; a <= 1; a++) {
     for (let b = -1; b <= 1; b++) {
       if (!a && !b) continue;
       const block = player.dimension.getBlock(side === "x" ? { x: at.x, y: at.y + a, z: at.z + b } : side === "y" ? { x: at.x + a, y: at.y, z: at.z + b } : { x: at.x + a, y: at.y + b, z: at.z });
-      if (!block || block.isAir || block.isLiquid || block.getComponent("minecraft:inventory") || !fits(tool, block.permutation)) continue;
+      if (!block || block.isAir || block.isLiquid || block.getComponent("minecraft:inventory") || WHOLE.test(block.typeId) || !fits(tool, block.permutation)) continue;
       if ((NEEDS.find(([tag]) => block.permutation.hasTag(tag))?.[1] ?? 0) > Math.max(hard, 2)) continue;          // kein Obsidian neben Stein
       found.push(block);
     }

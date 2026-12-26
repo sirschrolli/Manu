@@ -5,11 +5,10 @@
 //   coolingTime("fire", 2)                   Ruhezeit in Ticks vor dem Rang des Stabs
 //
 // Auch Wesen dürfen zaubern (Hofmagier, Boss): Dann sagt `castSpell(…, { foe, ally })`, wen es trifft und wem es hilft.
-import { BlockVolume, system } from "@minecraft/server";
+import { BlockVolume } from "@minecraft/server";
 import { heal } from "../core/combat.js";
-import { setStats } from "../core/stats.js";
+import { give } from "../core/effects.js";
 import { placeForAWhile } from "../core/temporary.js";
-import { later } from "../core/time.js";
 import { growOne } from "../hero/plants.js";
 import { ally, aimed, away, body, burn, cone, eyes, fireproof, foe, fx, ground, inflict, isPlayer, near, roll, shove, sight, size, snd, strike, target, under } from "../gear/lib.js";
 import { shoot } from "../gear/shots.js";
@@ -227,7 +226,7 @@ const cast = {
     putOutFire(dimension, from, look, reach);
     caster.extinguishFire(true);
     inflict(caster, "water_breathing", 600);
-    if (isPlayer(caster)) glide(caster, 200);
+    if (isPlayer(caster)) give(caster, "dolphins_grace", 200, 0, { quiet: true });
     if (level >= 2) heal(caster, (level >= 3 ? 5 : 3) * scale);
     if (level >= 3) {
       inflict(caster, "resistance", 120);
@@ -379,17 +378,4 @@ function sprout(dimension, at) {
   } else for (let i = 0; i < 2 + Math.floor(Math.random() * 3); i++) grown = growOne(block) || grown;
   if (grown) fx(dimension, "minecraft:crop_growth_emitter", { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 });
   return grown;
-}
-
-/** Gunst des Delfins: Bedrock kennt den Zustand nicht, darum schwimmt er einfach schneller. */
-const swimmers = new Map();
-function glide(player, ticks) {
-  const until = system.currentTick + ticks;
-  swimmers.set(player.id, until);
-  setStats(player, "woge", { swim: 1 });
-  later(ticks, () => {
-    if (swimmers.get(player.id) !== until) return;
-    swimmers.delete(player.id);
-    if (player.isValid) setStats(player, "woge");
-  }, "Woge");
 }

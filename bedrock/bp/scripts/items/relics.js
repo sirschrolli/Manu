@@ -43,7 +43,7 @@ export const TOTEMS = {
   storm: { color: "§e", health: 16, stats: { speed: 0.15, melee: 0.1 }, effects: [["regeneration", 20, 1], ["speed", 30, 1], ["haste", 30, 1]] },
   stone: { color: "§7", health: 20, stats: { armor: 3, toughness: 2, knockback: 0.4 }, effects: [["regeneration", 20, 1], ["absorption", 60, 4], ["resistance", 8, 2]] },
   grove: { color: "§a", health: 24, effects: [["regeneration", 30, 2], ["saturation", 1, 3]] },
-  tide: { color: "§3", health: 16, aura: "conduit_power", stats: { swim: 0.5 }, effects: [["regeneration", 20, 1], ["conduit_power", 180, 0], ["water_breathing", 180, 0]] },
+  tide: { color: "§3", health: 16, aura: "conduit_power", stats: { swim: 0.5 }, effects: [["regeneration", 20, 1], ["conduit_power", 180, 0], ["dolphins_grace", 60, 0], ["water_breathing", 180, 0]] },
   shadow: { color: "§5", health: 16, aura: "night_vision", unseen: 0.5, effects: [["regeneration", 20, 1], ["invisibility", 20, 0], ["speed", 20, 1]] },
   void: { color: "§9", health: 16, stats: { safe_fall: 10000 }, effects: [["regeneration", 20, 1], ["slow_falling", 30, 0]] },
   creator: { color: "§e", health: -1, stats: { health: 10 }, charges: 3, effects: [["regeneration", 30, 2], ["absorption", 120, 4], ["resistance", 30, 1], ["fire_resistance", 120, 0]] },

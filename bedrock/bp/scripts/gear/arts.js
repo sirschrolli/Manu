@@ -7,7 +7,7 @@ import { actionbar, t } from "../core/text.js";
 import { later } from "../core/time.js";
 import { beam, burstOf, crystal, flatOf, lineOf, ringOf, shake, shock } from "../magic/fx.js";
 import { guardFor } from "./guard.js";
-import { baseDamage, ahead, aimed, away, body, boss, burn, cone, count, eyes, foe, fx, ground, hostile, inflict, leap, near, pierce, prolong, roll, sees, shove, sight, snd, strike, target, through, under, wet } from "./lib.js";
+import { attackOf, ahead, aimed, away, body, boss, burn, cone, count, eyes, foe, fx, ground, hostile, inflict, leap, near, pierce, prolong, roll, sees, shove, sight, snd, strike, target, through, under, wet } from "./lib.js";
 import { stall } from "./time.js";
 import { shoot } from "./shots.js";
 import { gearItem } from "./use.js";
@@ -40,7 +40,7 @@ gearItem("serpent_fang", {
       if (d > 5.7 || d >= least || flat > 0.2 && (x * look.x + z * look.z) / flat < Math.cos(Math.PI / 6) || !sees(player, other)) continue;
       [victim, least] = [other, d];
     }
-    if (victim && strike(victim, baseDamage(stack) * 1.5, player)) {
+    if (victim && strike(victim, attackOf(player, stack) * 1.5, player)) {
       venom(victim, 2);
       shove(victim, look.x * 0.4, 0.15, look.z * 0.4);
       fx(dimension, "CRIT", body(victim, 0.6), 12, 0.3, 0.3);

@@ -323,6 +323,22 @@ def check_looks(rp, ids):
             notes.append(f"{i}: hat Verhalten, aber kein Aussehen")
 
 
+def check_materials(bp):
+    """Ein Block hat nur eine Darstellungsart: Mischt er deckend und durchbrochen, meldet der Server es bei jedem Start."""
+    def sets(node):
+        for key, value in node.items() if isinstance(node, dict) else enumerate(node) if isinstance(node, list) else ():
+            if key == "minecraft:material_instances" and isinstance(value, dict):
+                yield value
+            else:
+                yield from sets(value)
+
+    for file, data in load_all(bp / "blocks", "*.json"):
+        for looks in sets(data):
+            used = {look.get("render_method", "opaque") for look in looks.values() if isinstance(look, dict)}
+            if len(used) > 1:
+                problems.append(f"Block {file.stem}: mehrere Darstellungsarten in einem Block ({', '.join(sorted(used))})")
+
+
 def check_textures(rp):
     file = rp / "textures/item_texture.json"
     if file.exists():
@@ -478,6 +494,7 @@ def main():
     bp, rp = out / "bp", out / "rp"
     ids = check_entities(bp, rp) if SCHEMAS.exists() else set()
     check_looks(rp, ids)
+    check_materials(bp)
     check_textures(rp)
     check_languages(rp)
     check_windows(rp)

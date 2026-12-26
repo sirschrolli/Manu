@@ -6,7 +6,7 @@ import { stat } from "../core/stats.js";
 import { actionbar, t } from "../core/text.js";
 import { BREAKS } from "../data/magic.js";
 import { burstOf, flatOf, ringOf, shake } from "../magic/fx.js";
-import { baseDamage, body, boss, burn, burning, away, ahead, fireproof, foe, fx, hostile, inHand, inflict, isPlayer, near, night, note, place, ready, roll, short, shove, snd, strike, undead, under, wet } from "./lib.js";
+import { attackOf, body, boss, burn, burning, away, ahead, fireproof, foe, fx, hostile, inHand, inflict, isPlayer, near, night, note, place, ready, roll, short, shove, snd, strike, undead, under, wet } from "./lib.js";
 import { whileWorn } from "./armor.js";
 import { gearItem } from "./use.js";
 
@@ -190,7 +190,7 @@ gearItem("khopesh", {
     const ids = near(dimension, target.location, 1.4, 1, e => e.id !== target.id && foe(player, e));
     for (const other of ids) {
       if (Math.hypot(other.location.x - player.location.x, other.location.z - player.location.z) > 3.5) continue;
-      strike(other, power(other, 1 + baseDamage(stack) * (0.5 + stat(player, "sweep"))), player);
+      strike(other, power(other, 1 + attackOf(player, stack) * (0.5 + stat(player, "sweep"))), player);
       const dir = ahead(player);
       shove(other, dir.x * 0.4, 0.1, dir.z * 0.4);
     }
@@ -261,7 +261,7 @@ gearItem("steel_halberd", {
     }).filter(({ d, cos }) => d >= 0.5 && d <= 5.5 && cos >= Math.cos(22 * Math.PI / 180)).sort((a, b) => a.d - b.d).slice(0, 2);
     let last = body(target);
     for (const { other, c } of others) {
-      strike(other, baseDamage(stack) * 0.6, player);
+      strike(other, attackOf(player, stack) * 0.6, player);
       shove(other, look.x * 0.35, 0.1, look.z * 0.35);
       fx(dimension, "CRIT", { x: (last.x + c.x) / 2, y: (last.y + c.y) / 2, z: (last.z + c.z) / 2 }, 12, { x: 0.35, y: 0.1, z: 0.35 }, 0.05);
       last = c;
@@ -279,7 +279,7 @@ gearItem("abyssite_greatsword", {
     for (const other of near(dimension, from, 3.5, 2, e => e.id !== target.id && foe(player, e))) {
       const x = other.location.x - from.x, z = other.location.z - from.z, long = Math.hypot(x, z);
       if (long > 0.2 && (x * dir.x + z * dir.z) / long < Math.cos(70 * Math.PI / 180)) continue;
-      if (!strike(other, baseDamage(stack) * 0.75, player)) continue;
+      if (!strike(other, attackOf(player, stack) * 0.75, player)) continue;
       away(other, from, 0.5, 0.2, dir);
       hit++;
     }

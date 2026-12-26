@@ -33,6 +33,12 @@ export function para(key, ...args) {
   return lines(...Array.from({ length: n }, (_, i) => t(`${key}.${i + 1}`, ...args)));
 }
 
+/** Eine Kommazahl in der Sprache dessen, der sie liest: „1,25“ und „1.25“; ganze Zahlen ohne Nachkommastellen. */
+export function decimal(value, digits = 2) {
+  const [whole, rest] = String(+value.toFixed(digits)).split(".");
+  return rest ? join(whole, t("kaw.decimal"), rest) : whole;
+}
+
 export const lines = (...parts) => join(...parts.filter(there).flatMap((part, i) => (i ? ["\n", part] : [part])));
 
 // Im Warteraum und beim Intro redet niemand dazwischen: Große Titel und die Zeile über der Schnellleiste entfallen, Nachrichten im Chat warten.

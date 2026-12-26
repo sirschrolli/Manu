@@ -18,6 +18,9 @@ REST = {"minecraft:milk_bucket": "minecraft:bucket", "minecraft:water_bucket": "
         "minecraft:honey_bottle": "minecraft:glass_bottle", "minecraft:dragon_breath": "minecraft:glass_bottle", "kingdomsatwar:vinegar": "minecraft:glass_bottle"}
 #: Muster, die es schon gibt (Vermessungsstab = Kupferspeer, Zifferblatt = Polierter Kalzit, Kometenarmreif = Sternenwanderer-Helm): eigene Anordnung
 PATTERNS = {"surveyors_rod": ["S", "C", "S"], "clock_face": [" K ", "K K", " K "], "comet_bracelet": ["B B", "BGB"]}
+#: Passen zwei Rezepte zugleich, gewinnt die kleinere Zahl (sonst 0): Zwei Gersten nebeneinander sind Brötchen, in jeder anderen Lage Mehl – wie in Java,
+#: das der Kennung nach sucht
+LATER = {"flour_from_barley": 1}
 #: Rezepte von Minecraft, die es in der Java-Mod nicht gibt (dort `data/minecraft/recipe` mit „never“), und welches von uns unter ihrer Kennung an ihre Stelle
 #: tritt: Den Kompass ersetzt der Wegkompass.
 INSTEAD = {"compass": "waystone_compass", "recovery_compass": "recovery_compass_from_waystone_compass", "map": "map_from_paper"}
@@ -110,7 +113,8 @@ class Recipes:
                 table = {keys[json.dumps(p)]: p for p in picked}
                 self.shape(self.number(name, i), [text[n:n + wide] for n in range(0, len(text), wide)], table, java["result"], unlock)
             else:
-                self.put(self.number(name, i), "recipe_shapeless", ["crafting_table"], {"ingredients": picked, "unlock": unlock, "result": self.result(java["result"])})
+                order = {"priority": LATER[name]} if name in LATER else {}
+                self.put(self.number(name, i), "recipe_shapeless", ["crafting_table"], {**order, "ingredients": picked, "unlock": unlock, "result": self.result(java["result"])})
 
     def sawn(self, name, java, wanted) -> None:
         for i, picked in enumerate(self.choices(java["ingredient"])):

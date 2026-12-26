@@ -8,7 +8,7 @@ import { on } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
 import { confirm, drawn, list } from "../core/menu.js";
-import { join, lines, t, tell } from "../core/text.js";
+import { decimal, join, lines, t, tell } from "../core/text.js";
 import { every, guard, later, report } from "../core/time.js";
 import { placeOf } from "../world/places.js";
 import { DungeonPlan_Kind as Kind } from "./generated/plan.js";
@@ -138,7 +138,7 @@ onEnter((player, gate, dungeon) => {
 });
 
 // ------------------------------------------------------------------------------------------------ Sein Spieltisch
-const percent = share => String(Math.round(share * 100)), factor = value => String(+value.toFixed(2)).replace(".", ",");
+const percent = share => String(Math.round(share * 100)), factor = decimal;
 /** Was eine Stufe bedeutet, Zeile für Zeile. */
 function effects(stage) {
   if (!stage) return [["§7", window_("effect.none")], ["§7", window_("reward.none")]];

@@ -8,7 +8,7 @@ import { menuEntry } from "../core/hub.js";
 import { list } from "../core/menu.js";
 import { stat } from "../core/stats.js";
 import { book } from "../core/store.js";
-import { actionbar, join, lines, t } from "../core/text.js";
+import { actionbar, decimal, join, lines, t } from "../core/text.js";
 import { every, guard, soon } from "../core/time.js";
 import { pick, rand } from "../core/vec.js";
 import { fits, isFish, speciesOf, RARITIES } from "../fishing/kinds.js";
@@ -231,7 +231,7 @@ export async function showDish(player, block, d, choice = []) {
       join("§7", t(`kitchen.kingdomsatwar.world.${d.world}`), " · ", commas(d.games.map(game => t(`kitchen.kingdomsatwar.game.${game}`)))),
       "", ...needs, "",
       ...(d.effects?.length ? [join("§b", commas(d.effects.map(effectText)))] : []),
-      join("§2", t("kitchen.kingdomsatwar.tooltip.food", d.nutrition, (d.nutrition * d.saturation * 2).toFixed(1).replace(".", ","))),
+      join("§2", t("kitchen.kingdomsatwar.tooltip.food", d.nutrition, decimal(d.nutrition * d.saturation * 2, 1))),
       join("§7", t("kitchen.kingdomsatwar.portions", d.portions)),
       ...(ready ? [] : ["", join("§c", t(maker(player, d) ? "kitchen.kingdomsatwar.missing" : "kitchen.kingdomsatwar.recipe_missing"))]),
     ),

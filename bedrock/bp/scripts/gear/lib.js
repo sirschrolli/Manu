@@ -3,7 +3,7 @@
 import { EquipmentSlot, GameMode, system, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
 import { alive, hurt } from "../core/combat.js";
-import { apply, define } from "../core/effects.js";
+import { apply, define, might } from "../core/effects.js";
 import { particle, sound } from "../core/fx.js";
 import { struck } from "../core/ray.js";
 import { soundId } from "../core/sounds.js";
@@ -229,6 +229,8 @@ export function enchantment(stack, id) {
 
 /** Der Schlag mit dieser Waffe, wie Java ihn rechnet (mit der Faust); 0, wenn es keine Waffe der Mod ist. */
 export const baseDamage = stack => (WEAPONS[short(stack?.typeId)]?.[0] ?? 0);
+/** Der ganze Angriff eines Spielers mit dieser Waffe: Davon bekommt ein Nebentreffer seinen Anteil (ArmoryCombat.share). */
+export const attackOf = (player, stack) => Math.max(0, baseDamage(stack) + might(player));
 
 /**
  * Was Verzauberungen einer Fähigkeit der Waffe dazugeben (WeaponPower.ability): denselben Anteil, den ein Diamantschwert durch sie gewinnt –

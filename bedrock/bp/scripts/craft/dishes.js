@@ -9,7 +9,7 @@ import { emit } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";
 import { item } from "../core/components.js";
 import { playerBook } from "../core/store.js";
-import { actionbar, join, t } from "../core/text.js";
+import { actionbar, decimal, join, t } from "../core/text.js";
 import { guard, later } from "../core/time.js";
 import { pick } from "../core/vec.js";
 import { mark } from "./marks.js";
@@ -51,7 +51,7 @@ export function dishStack(id, quality, count = 1) {
   if (quality) {
     const lines = [join(QUALITY[quality].color, G.star.repeat(quality), " ", qualityName(quality))];
     const longer = dishEffects(dish.get(id)?.effects ?? [], quality);
-    if (longer.length) lines.push(join("§9", t("kaw.dish.better", `×${String(QUALITY[quality].duration).replace(".", ",")}`)));
+    if (longer.length) lines.push(join("§9", t("kaw.dish.better", join("×", decimal(QUALITY[quality].duration)))));
     stack.setLore(lines);
   }
   return stack;

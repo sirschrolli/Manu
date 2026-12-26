@@ -6,7 +6,7 @@ import { particle, sound } from "../core/fx.js";
 import { loreLines, relore, single } from "../core/lore.js";
 import { list } from "../core/menu.js";
 import { emit } from "../core/bus.js";
-import { actionbar, join, lines, t } from "../core/text.js";
+import { actionbar, decimal, join, lines, t } from "../core/text.js";
 import { guard, soon } from "../core/time.js";
 import { pick, randInt } from "../core/vec.js";
 import { WEAPONS } from "../data/magic.js";
@@ -151,7 +151,6 @@ const BOOSTED = new Set([...SHARP.slice(0, 3), "impaling", "power", "protection"
 const EDGE = [["sharpness", "sharpness", n => 0.75 * n + 0.5], ["smite", "smite", n => 3 * n], ["bane_of_arthropods", "bane", n => 3 * n]];
 /** Eine Waffe der Mod, die man auch zum Zuschlagen nimmt. */
 const ours = stack => stack.typeId.startsWith("kingdomsatwar:") && (WEAPONS[stack.typeId.slice(14)]?.[0] ?? 0) >= 2;
-const figure = value => String(Math.round(value * 100) / 100).replace(".", ",");
 /** Zeilen über Schärfe, Bann und Nemesis an einer Waffe der Mod: der Betrag auf dieser Waffe, und um wie viel ihre Fähigkeit härter trifft. */
 export function edgeLines(stack) {
   if (stack.typeId === "minecraft:enchanted_book") return Object.keys(vanillaAll(stack)).some(id => BOOSTED.has(id)) ? [join("§2", t("tooltip.kingdomsatwar.enchant.boost"))] : [];
@@ -160,7 +159,7 @@ export function edgeLines(stack) {
   const book = vanillaAll(stack);
   return EDGE.filter(([id]) => book[id]).flatMap(([id, name, points]) => {
     const flat = points(book[id]);
-    return [join("§2", t(`tooltip.kingdomsatwar.enchant.${name}`, figure(flat * force))), ...(ABLE.has(stack.typeId) ? [join("§2", t("tooltip.kingdomsatwar.enchant.ability", Math.round(flat / 7 * 100)))] : [])];
+    return [join("§2", t(`tooltip.kingdomsatwar.enchant.${name}`, decimal(flat * force))), ...(ABLE.has(stack.typeId) ? [join("§2", t("tooltip.kingdomsatwar.enchant.ability", Math.round(flat / 7 * 100)))] : [])];
   });
 }
 loreLines("Kraft der Verzauberungen", 35, edgeLines);

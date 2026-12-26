@@ -12,7 +12,7 @@ import { armorLets, armorPoints } from "./armor.js";
 import { alive } from "./combat.js";
 import { afterDamage, onDamage } from "./damage.js";
 import { particle } from "./fx.js";
-import { stat } from "./stats.js";
+import { setStats, stat } from "./stats.js";
 import { read, write } from "./store.js";
 import { actionbar, t } from "./text.js";
 import { every, guard, report } from "./time.js";
@@ -27,7 +27,7 @@ export const COLORS = {
   second_life: [1.0, 0.82, 0.29], flight_ban: [0.56, 0.63, 0.78], garlic_breath: [0.91, 0.88, 0.75], deep_breath: [0.25, 0.72, 0.84],
   stone_skin: [0.56, 0.54, 0.5], chaos_frenzy: [0.76, 0.21, 0.56], star_stride: [0.84, 0.8, 1.0], fae_fortune: [0.95, 0.63, 0.91],
   ember_skin: [0.89, 0.35, 0.12], purification: [1.0, 0.71, 0.81], well_rested: [0.95, 0.77, 0.42], petrifying: [0.64, 0.64, 0.59],
-  petrified: [0.55, 0.55, 0.5], bleeding: [0.6, 0.08, 0.08], dented_armor: [0.55, 0.48, 0.38],
+  petrified: [0.55, 0.55, 0.5], bleeding: [0.6, 0.08, 0.08], dented_armor: [0.55, 0.48, 0.38], dolphins_grace: [0.53, 0.64, 0.75],
 };
 const FOREVER = 1e9;
 
@@ -39,7 +39,7 @@ export function define(name, definition = {}) {
 }
 
 /** Zustände, die in Bedrock anders heißen oder fehlen. */
-const JAVA = { hero_of_the_village: "village_hero", dolphins_grace: "conduit_power" };
+const JAVA = { hero_of_the_village: "village_hero" };
 /** Was Läuterung und Verbandszeug vertreiben. */
 export const HARMFUL = ["poison", "fatal_poison", "wither", "weakness", "slowness", "mining_fatigue", "nausea", "blindness", "darkness", "hunger", "infested", "oozing", "weaving", "wind_charged"];
 
@@ -215,6 +215,12 @@ export const addLuck = fn => sources.push(fn);
 /** Das Glück eines Spielers wie das Attribut in Java: Wirkung Glück 1 je Stufe, Feenglück anderthalb, dazu `luck` aus core/stats.js und die Themen. */
 export const luck = player => level(player, "luck") + 1.5 * level(player, "fae_fortune") + stat(player, "luck") + sources.reduce((sum, fn) => sum + (fn(player) || 0), 0);
 
+// ------------------------------------------------------------------------------------------- Angriff
+const steps = (entity, id) => (entity.getEffect(id)?.amplifier ?? -1) + 1;
+/** Was ein Spieler zum Schaden seiner Waffe dazugibt, wie das Attribut in Java: `attack` aus core/stats.js, Stärke 3 je Stufe, Schwäche −4.
+ *  Für Hiebe, die ein Script austeilt (Nebentreffer, Fähigkeiten) – beim echten Hieb rechnet das Spiel die Tränke selbst dazu. */
+export const might = player => stat(player, "attack") + 3 * steps(player, "strength") - 4 * steps(player, "weakness");
+
 // ------------------------------------------------------------------------------------------- Die Wirkungen der Mod
 const BLOODLESS = new Set(["skeleton", "stray", "bogged", "parched", "wither_skeleton", "wither", "iron_golem", "snow_golem", "copper_golem", "blaze", "slime", "magma_cube", "sulfur_cube", "vex", "ghast",
   "happy_ghast", "breeze", "creaking", "phantom", "skeleton_horse", "zombie_horse", "armor_stand", "shulker"].map(id => `minecraft:${id}`));
@@ -232,6 +238,8 @@ define("glowing", {
   tick: entity => particle(entity.dimension, "kingdomsatwar:effect", { ...entity.location, y: entity.location.y + 2.1 }, { "variable.color": { red: 0.9, green: 0.95, blue: 1 } }),
 });
 define("flight_ban", { harmful: true, milk: false });
+// Gunst des Delfins: Den Zustand gibt es in Bedrock nicht – hier schwimmt er damit genauso schnell wie mit den Schuppen des Wasserdrachen
+define("dolphins_grace", { start: entity => isPlayer(entity) && setStats(entity, "delfin", { swim: 1 }), end: entity => isPlayer(entity) && setStats(entity, "delfin") });
 define("deep_breath", { vanilla: [["conduit_power", () => 0]] });
 define("stone_skin", { vanilla: [["resistance"]] });
 define("chaos_frenzy", {

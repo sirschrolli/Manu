@@ -53,6 +53,10 @@ export function remember(mob, foe, ticks = LONG) {
   if (mob?.isValid && foe?.isValid && mob.id !== foe.id) memory.set(mob.id, { foe, until: system.currentTick + ticks });
 }
 export const forget = id => memory.delete(id);
+/** Niemand hat diesen Spieler mehr im Sinn (Verschwindetrick des Zylinders). */
+export function loseSight(player) {
+  for (const [id, { foe }] of memory) if (foe.id === player.id) memory.delete(id);
+}
 
 /** Wer hier zusammenhält: Wird einer geschlagen, kommen alle seiner Art. */
 const TOGETHER = new Set(["minecraft:zombie_pigman", "minecraft:piglin", "minecraft:piglin_brute", "minecraft:hoglin", "kingdomsatwar:bandit", "kingdomsatwar:bandit_archer", "kingdomsatwar:pirate"]);

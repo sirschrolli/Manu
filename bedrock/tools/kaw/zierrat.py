@@ -254,7 +254,11 @@ def trophies(ctx):
             b = data["minecraft:block"]
             now = b["components"]["minecraft:geometry"]
             b["components"]["minecraft:geometry"] = {**now, "identifier": identifier} if isinstance(now, dict) else identifier
-            b["components"]["minecraft:material_instances"]["figur"] = {"ambient_occlusion": 0.0, "render_method": "alpha_test_single_sided", "texture": texture}
+            looks = b["components"]["minecraft:material_instances"]
+            looks["figur"] = {"ambient_occlusion": 0.0, "texture": texture}
+            # Eine Darstellungsart für den ganzen Block: Deckend und durchbrochen mischt das Spiel nicht. Der Sockel hat keine Löcher, er sieht so aus wie zuvor
+            for part in looks.values():
+                part["render_method"] = "alpha_test_single_sided"
             b["permutations"] = [{"condition": f"q.block_state('minecraft:cardinal_direction') == '{way}'", "components": {"minecraft:transformation": {"rotation": [0, turn, 0]}}}
                                  for way, turn in (("south", 180), ("west", 90), ("east", 270))]
         change(ctx, "bp", f"blocks/{trophy}.json", block)

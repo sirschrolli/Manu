@@ -5,7 +5,7 @@
 import { Block, Dimension, Player, ScreenDisplay, StructureManager, system } from "@minecraft/server";
 import { list } from "../core/menu.js";
 import { refresh } from "../core/screen.js";
-import { join, lines, t, tell } from "../core/text.js";
+import { decimal, join, lines, t, tell } from "../core/text.js";
 import { report, soon } from "../core/time.js";
 import { setting } from "../story/chronicle.js";
 
@@ -106,7 +106,7 @@ export async function measure(player, { part = PART, order = ORDER } = {}) {
   return { parts, world, lazy, causes: suspects(test.events, stops, from, system.currentTick) };
 }
 
-const seconds = ticks => (ticks / 20).toFixed(1).replace(".", ",");
+const seconds = ticks => decimal(ticks / 20, 1);
 async function show(player) {
   tell(player, "§a", t("kaw.helfer.ruckel.run"));
   const found = await measure(player);
@@ -117,7 +117,7 @@ async function show(player) {
   return list(player, {
     title: t("kaw.helfer.ruckel"),
     body: lines(...rows, join(t("kaw.helfer.ruckel.world"), " §e", world, "§r"), "", ...(lazy > 100 ? [join("§c", t("kaw.helfer.ruckel.lazy"), "§r")] : []), t("kaw.helfer.ruckel.cause"),
-      ...(causes.length ? causes.map(([id, hits, luck]) => join("§6", id, "§r ", hits, " / ", luck.toFixed(1).replace(".", ","))) : [t("kaw.helfer.ruckel.none")]), "", join("§a", t("kaw.helfer.ruckel.photo"), "§r")),
+      ...(causes.length ? causes.map(([id, hits, luck]) => join("§6", id, "§r ", hits, " / ", decimal(luck, 1))) : [t("kaw.helfer.ruckel.none")]), "", join("§a", t("kaw.helfer.ruckel.photo"), "§r")),
     entries: [{ text: t("gui.done"), run: () => undefined }],
   });
 }

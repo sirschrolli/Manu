@@ -39,10 +39,12 @@ EFFECTS = {
 }
 OTHER = {"item.minecraft.smithing_template.applies_to": ("Passt zu:", "Applies to:"), "item.minecraft.smithing_template.ingredients": ("Material:", "Ingredient:")}
 ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
-#: Auf Handy und Konsole gibt es keinen Rechtsklick – und geduckt wird hier überall, geschlichen nirgends
+#: Auf Handy und Konsole gibt es keinen Rechtsklick – und geduckt wird hier überall, geschlichen nirgends. Ein Wort kann auch gleich hinter einem Farbcode
+#: beginnen („§8Schleichen“: Zwischen der 8 und dem S liegt für `\b` keine Wortgrenze).
+WORD = r"(?:(?<=§.)|\b)"
 WORDS = {
-    "de_DE": [(r"Rechtsklick", "Benutzen"), (r"Linksklick", "Schlagen"), (r"\b(?:[Bb]eim|[Ii]m) Schleichen\b", "geduckt"), (r"\bSchleichen\b", "Ducken"),
-              (r"\bSchleichend\b", "Geduckt"), (r"\bschleichend\b", "geduckt"), (r"\bschleichen:", "ducken:")],
+    "de_DE": [(r"Rechtsklick", "Benutzen"), (r"Linksklick", "Schlagen"), (WORD + r"(?:[Bb]eim|[Ii]m) Schleichen\b", "geduckt"), (WORD + r"Schleichen\b", "Ducken"),
+              (WORD + r"Schleichend\b", "Geduckt"), (WORD + r"schleichend\b", "geduckt"), (WORD + r"schleichen:", "ducken:")],
     "en_US": [(r"Right[- ][Cc]lick(ing)?", "Use"), (r"right[- ]click(ing)?", "use"), (r"Left[- ][Cc]lick", "Hit"), (r"left[- ]click", "hit")],
 }
 WORDING = {code: dict(line.split("=", 1) for line in (Path(__file__).resolve().parents[2] / f"rp/texts/wortlaut.{code}.lang").read_text(encoding="utf-8").splitlines()
@@ -136,6 +138,9 @@ class Texts:
             text = self.resolve(part, code)
             for pattern, word in WORDS[code]:
                 text = re.sub(pattern, word, text)
+            text = re.sub(r"\(0(\d:\d\d)\)", r"(\1)", text)            # „(1:30)“ wie an den Tränken, nicht „(01:30)“
+            if code == "de_DE":
+                text = re.sub(r"(\d)\.(\d\d?)(?!\d)", r"\1,\2", text)    # „Sättigung 12,8“; „1.000“ bleibt
             # „Benutzen: anlegen · [Taste]: Zubehör“ -> nur, was es hier gibt
             text = " · ".join(p for p in text.split(" · ") if "\0" not in p)
             text = re.sub(r"[\u16a0-\u16ff]+ ?", "", text)       # Runenzeichen hat die Schrift nicht
