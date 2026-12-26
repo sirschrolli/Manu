@@ -22,27 +22,43 @@ export function targetOf(entity) {
 }
 export const forgetTarget = entity => foes.delete(entity.id);
 
-// Das Zeichen kommt erst nach dem Ereignis an, und oft nehmen sich mehrere kurz nacheinander dasselbe Ziel: Es bleibt darum ein paar Ticks stehen.
-// Jedes Tier bekommt das nächste, das es trägt.
-const SEEN = "kaw_seen", STAYS = 4;
+// Das Zeichen kommt erst nach dem Ereignis an (meist im nächsten Tick, unter Last später: Dann sieht das Tier noch einmal nach), und oft nehmen sich mehrere kurz
+// nacheinander dasselbe Ziel: Es bleibt darum ein paar Ticks stehen. Nimmt sich eines sein Ziel genau in dem Augenblick, in dem wir das Zeichen wegwischen, fände es
+// keines mehr – darum zählt auch, wer es eben noch trug. Jedes Tier bekommt das nächste von ihnen.
+const SEEN = "kaw_seen", STAYS = 4, PATIENCE = 10;
 const marks = new Map();                                                     // wer das Zeichen gerade trägt
+const lately = new Map();                                                    // … und wer es eben noch trug: Kennung -> { foe, until }
+/** Wer gerade wissen will, wen er sieht: [{ entity, tries, lost }] */
 let seekers, washed = 0;
+function seek(one) {
+  if (!seekers) {
+    seekers = [];
+    later(1, assign, "Ziel eines Tiers");
+  }
+  seekers.push(one);
+}
 function assign() {
   const list = seekers, marked = new Map();
   seekers = undefined;
-  for (const entity of list) {
-    if (!entity.isValid) continue;
+  for (const one of list) {
+    const { entity } = one;
+    if (one.lost || !entity.isValid) continue;
     const { dimension } = entity, at = entity.location;
     if (!marked.has(dimension.id)) {
-      marked.set(dimension.id, dimension.getEntities({ tags: [SEEN] }));
-      for (const foe of marked.get(dimension.id)) marks.set(foe.id, foe);
+      const bearers = dimension.getEntities({ tags: [SEEN] });
+      for (const foe of bearers) marks.set(foe.id, foe);
+      for (const { foe, until } of lately.values()) if (now() <= until && foe.isValid && foe.dimension.id === dimension.id && !marks.has(foe.id)) bearers.push(foe);
+      marked.set(dimension.id, bearers);
     }
     let foe, best = 48;
     for (const other of marked.get(dimension.id)) {
       const far = other.id === entity.id ? Infinity : dist(other.location, at);
       if (far < best) [foe, best] = [other, far];
     }
-    if (!foe) continue;
+    if (!foe) {
+      if (++one.tries < PATIENCE) seek(one);
+      continue;
+    }
     foes.set(entity.id, foe);
     try {
       listeners.get(entity.typeId)(entity, foe);
@@ -53,18 +69,20 @@ function assign() {
   washed = now() + STAYS;
   later(STAYS, () => {
     if (now() < washed) return;                                              // inzwischen kam noch jemand dazu, der räumt auf
-    for (const foe of marks.values()) if (foe.isValid) foe.removeTag(SEEN);
+    lately.clear();
+    for (const [id, foe] of marks) {
+      if (!foe.isValid) continue;
+      foe.removeTag(SEEN);
+      lately.set(id, { foe, until: now() + PATIENCE });
+    }
     marks.clear();
   }, "Ziel eines Tiers");
 }
 world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
   if (eventId !== "kaw:foe_seen" && eventId !== "kaw:foe_lost" || !entity.isValid || !listeners.has(entity.typeId)) return;
-  if (eventId === "kaw:foe_lost") return void foes.delete(entity.id);
-  if (!seekers) {
-    seekers = [];
-    later(1, assign, "Ziel eines Tiers");
-  }
-  seekers.push(entity);
+  if (eventId === "kaw:foe_seen") return void seek({ entity, tries: 0 });
+  foes.delete(entity.id);
+  for (const one of seekers ?? []) if (one.entity.isValid && one.entity.id === entity.id) one.lost = true;
 });
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => foes.delete(removedEntityId));
 

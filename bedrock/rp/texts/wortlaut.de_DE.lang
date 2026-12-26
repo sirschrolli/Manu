@@ -178,7 +178,6 @@ accessory.kingdomsatwar.stat.safe_fall.one=%s Block Fallhöhe
 lore.kingdomsatwar.creator_scepter.5=Mit Heiligenschein, Schwingen und Rädern: Ebenbild des Schöpfers
 message.kingdomsatwar.grave_rest.kept=Grabesruhe hat dir %s deiner Gegenstände bewahrt.
 hero.kingdomsatwar.skill.c_full.effect=+%s %% Schaden mit vollem Magen
-kaw.help.craft.2=Beim Angeln ziehst du, solange du gedrückt hältst, und gibst nach, wenn du loslässt. Bleibt der Fisch im Feld, gehört er dir.
 lore.kingdomsatwar.voidwalker_armor.1=Jedes Teil: mit etwas Glück entgleitest du einem Hieb
 ## Fortschritte: jeder Titel nur einmal
 kaw.a.adventure/mirror_realm=Hinter den Spiegeln
@@ -205,6 +204,3 @@ action.interact.kaw.stranger=Hineingreifen
 action.interact.kaw.scent=Steckbrief zeigen
 message.kingdomsatwar.architect.first=Ecke 1 gesetzt – jetzt die gegenüberliegende Ecke
 block.kingdomsatwar.bed.mirror_realm=Im Spiegelreich findet niemand Schlaf.
-kaw.help.fight.1=Monster halten doppelt so viel aus wie sonst und schlagen anderthalbmal so hart zu. Deine Wunden heilen von selbst nur halb so schnell, Stürze tun mehr weh, und Tränke wirken halb so lange (auf denen von Minecraft steht noch die volle Zeit).
-tooltip.kingdomsatwar.brew_kettle.shift=Dort stehen auch alle Rezepte
-kaw.quest.find.phasit=Zu finden weit draußen im End.

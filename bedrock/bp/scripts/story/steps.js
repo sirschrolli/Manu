@@ -98,7 +98,7 @@ const openStep = (player, id, from) => list(player, { title: name(id), picture: 
 /** Der Knopf dorthin (Chronik), solange noch etwas offen ist: „3 von 9“. */
 export function stepsEntry(player, from) {
   const ids = listed(player), over = ids.filter(id => did(player, id)).length;
-  return young(player) && over < ids.length ? { text: t("kaw.step.title"), info: t("kaw.progress.of", over, ids.length), icon: "textures/kaw/item/waystone_compass_16", run: p => openSteps(p, from) } : undefined;
+  return young(player) && over < ids.length ? { text: t("kaw.step.title"), info: t("kaw.progress.of", over, ids.length), icon: "textures/items/leather_boots", run: p => openSteps(p, from) } : undefined;
 }
 
 // ------------------------------------------------------------------------------------------------------------------ Wohin der Wegweiser zeigt

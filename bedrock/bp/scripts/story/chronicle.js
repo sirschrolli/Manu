@@ -55,7 +55,7 @@ export function goals(player, part) {
   switch (part.id) {
     case "kingdom": {
       const next = past ? undefined : nextLine(player);
-      return [goal(said("goal.town"), reached("town_founded")), goal(said("goal.recruit"), reached("recruited")), ...(next ? ["", join("§e", next, "§r"), hint(nextHow(player))] : [])];
+      return [goal(said("goal.town"), reached("town_founded")), goal(said("goal.recruit"), reached("recruited")), ...(next ? ["", join("§e", next, "§r"), nextHow(player)] : [])];
     }
     case "chronicle": return [goal(said("goal.read"), true), goal(said("goal.find_circle"), reached("found_circle")), hint(placeHint(player, "circle", circle(player)))];
     case "dragons": return [

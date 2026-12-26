@@ -58,7 +58,6 @@ kaw.story.guide.fallen.near=Deine Sachen liegen ganz in der Nähe, dort, wo du g
 kaw.story.guide.fallen.elsewhere=Deine Sachen liegen dort, wo du gefallen bist – in einer anderen Welt.
 kaw.story.guide.fallen.star=Der goldene Stern zeigt hin. Lass sie nicht zu lange liegen.
 kaw.story.world.shadow_world=Die Schattenwelt
-kaw.story.world.mirror_realm=Die Spiegelwelt
 ## Die ersten Schritte (steps.js)
 kaw.step.title=Erste Schritte
 kaw.step.body=Nichts davon musst du tun, aber alles davon hilft dir weiter. Tippe an, was du wissen möchtest.
@@ -100,7 +99,7 @@ kaw.step.friend.done=Dein erster Gefährte. Im Menü unter „Gefährten“ rufs
 kaw.help.title=Was hier anders ist
 kaw.help.body=Kurz erklärt: was du aus Minecraft so nicht kennst.
 kaw.help.fight=Kämpfen und überleben
-kaw.help.fight.1=Monster halten doppelt so viel aus wie sonst und schlagen anderthalbmal so hart zu. Deine Wunden heilen von selbst nur halb so schnell, und Stürze tun mehr weh.
+kaw.help.fight.1=Monster halten doppelt so viel aus wie sonst und schlagen anderthalbmal so hart zu. Deine Wunden heilen von selbst nur halb so schnell, Stürze tun mehr weh, und Tränke wirken halb so lange (auf denen von Minecraft steht noch die volle Zeit).
 kaw.help.fight.2=Vor einem schweren Hieb holen Gegner sichtbar aus: Weich zur Seite oder heb den Schild.
 kaw.help.fight.3=Wer stirbt, schlägt zwei Minuten lang schwächer zu. Seine Sachen bleiben dort liegen, wo er fiel; der goldene Stern unten auf der Leiste zeigt hin.
 kaw.help.fight.4=Liegt ein Freund am Boden, ducke dich neben ihm: So hilfst du ihm auf.
@@ -155,7 +154,7 @@ kaw.quest.find.dusk_quartz=Zu finden in der Schattenwelt.
 kaw.quest.find.sky_iron_ingot=Zu finden in der Leere.
 kaw.quest.find.chaos_iron_ingot=Zu finden im Abgrund.
 kaw.quest.find.chronit=Zu finden im Abgrund, wo zwei Welten aneinanderstoßen.
-kaw.quest.find.phasit=Zu finden weit draußen im Ende.
+kaw.quest.find.phasit=Zu finden weit draußen im End.
 ## Für Spielleiter
 kaw.story.admin.chapter=Kapitel setzen
 kaw.story.admin.chapter.body=Du bist gerade hier: %s. Welches Kapitel soll beginnen?

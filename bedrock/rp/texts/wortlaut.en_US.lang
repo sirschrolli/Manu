@@ -186,7 +186,6 @@ kaw.hero.backpack.how.large=With a backpack extension it becomes a large one wit
 message.kingdomsatwar.dungeon.thief=A kobold snatched your %s – catch it!
 message.kingdomsatwar.dungeon.thief_gone=The kobold got away with your %s.
 lore.kingdomsatwar.truffle_risotto.1=Creamy rice with cheese and shaved truffle
-kaw.help.craft.2=When fishing, hold to pull and let go to give way. Keep the fish inside the zone and it is yours.
 lore.kingdomsatwar.voidwalker_armor.1=Each piece: a chance to slip away from a blow
 ## Advancements: every title only once
 kaw.a.adventure/mirror_realm=Through the Looking-Glass
@@ -213,6 +212,3 @@ action.interact.kaw.stranger=Reach in
 action.interact.kaw.scent=Show wanted poster
 message.kingdomsatwar.architect.first=Corner 1 set – now the opposite corner
 block.kingdomsatwar.bed.mirror_realm=No one finds sleep in the Mirror Realm.
-kaw.help.fight.1=Monsters endure twice as much as usual and hit one and a half times as hard. Your wounds heal only half as fast on their own, falls hurt more, and potions last half as long (Minecraft's own still show the full time).
-tooltip.kingdomsatwar.brew_kettle.shift=All recipes are listed there too
-kaw.quest.find.phasit=Found far out in the End.
