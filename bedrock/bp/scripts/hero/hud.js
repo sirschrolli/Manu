@@ -96,10 +96,11 @@ afterDamage("Goldene Herzen", ({ target, amount }) => {
   if (gold.has(target?.id)) gold.set(target.id, gold.get(target.id) - amount);
 });
 function golden(player) {
-  if (!gold.has(player.id)) return 0;
-  if (player.getEffect("absorption")) return Math.max(1, gold.get(player.id));
-  gold.delete(player.id);
-  return 0;
+  const effect = player.getEffect("absorption");
+  if (!effect) return gold.delete(player.id), 0;
+  // (wer mit laufender Wirkung geht und wiederkommt, dem meldet das Spiel sie nicht noch einmal: Dann zählt, was sie höchstens gibt)
+  if (!gold.has(player.id)) gold.set(player.id, 4 * (effect.amplifier + 1));
+  return Math.max(1, gold.get(player.id));
 }
 
 /** Farben der Schichten, von unten nach oben (tools/kaw/hero_art.py): gesunde Herzen, Rüstung. Kranke und goldene haben je eine. */

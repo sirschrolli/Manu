@@ -8,6 +8,8 @@ import json
 import numpy as np
 from PIL import Image
 
+from .common import BEDROCK
+
 CELL, COLUMNS = 256, 4
 SUN, GLOW, MOON, STARS, FEW, BAND, MIST = 0, 1, 2, (3, 4, 5), 6, (8, 9), (10, 11)
 
@@ -121,7 +123,7 @@ def run(ctx) -> dict:
     ctx._make_room(target)
     target.unlink(missing_ok=True)
     _sheet().save(target, optimize=True)
-    like = json.loads((ctx.rp / "particles/vault_abyss.particle.json").read_text(encoding="utf-8"))
+    like = json.loads((BEDROCK / "rp/particles/vault_abyss.particle.json").read_text(encoding="utf-8"))      # (von Hand geschrieben: Ins Paket kommt es erst ganz zuletzt)
     effect = like["particle_effect"]
     effect["description"]["identifier"] = "kingdomsatwar:vault_lands"
     effect["description"]["basic_render_parameters"]["texture"] = "textures/kaw/particle/vault_lands"

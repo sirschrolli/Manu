@@ -26,7 +26,7 @@ windowLook({
   of: player => (setting(player, "windows") === "plain" ? undefined : setting(player, "windows")),
   async first(player) {
     const { windows, plain, asked: before } = hero(player).settings;
-    if (windows || before || plain !== undefined || asked.has(player.id) || onTouch(player)) return;
+    if (windows || before || plain || asked.has(player.id) || onTouch(player)) return;      // (plain: false schrieb bis 1.0.2 schon das bloße Speichern)
     asked.add(player.id);
     await chooseLook(player);
   },
