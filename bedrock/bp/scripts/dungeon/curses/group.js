@@ -213,6 +213,8 @@ function handOver(dungeon, party, to, from) {
   sound(dungeon.dimension, "SOUL_ESCAPE", to.location, { volume: 1.2, pitch: 0.8 });
   all(party, "§5", "peter", to.name);
 }
+/** Wer den Schwarzen Peter gerade hat (Kennung). */
+export const carrierOf = dungeon => memos.get(dungeon.index)?.peter;
 together("BLACK_PETER", (dungeon, party) => {
   const memo = memoOf(dungeon), carrier = findMate(party, memo.peter);
   if (!carrier) return handOver(dungeon, party, pick(party));
@@ -242,19 +244,30 @@ onDamage("Gefährten", 38, hit => {
   if (!party?.some(player => player.id === target.id)) return;
   if (under(attacker, DungeonBane.STRIFE)) hit.amount *= 2;
 });
-world.afterEvents.entityHitEntity.subscribe(guard("Gefährten", ({ damagingEntity: attacker, hitEntity: target }) => {
-  if (attacker?.typeId !== "minecraft:player" || target?.typeId !== "minecraft:player") return;
+/** Wer eben zuschlug (Kennung -> Tick): Ein Hieb zählt nur einmal, gleich, wie das Spiel ihn meldet. */
+const struck = new Map();
+/** Er schlägt nach einem Gefährten, ob der Hieb ihm nun etwas tut oder nicht. */
+function meet(attacker, target) {
+  if (attacker?.typeId !== "minecraft:player" || target?.typeId !== "minecraft:player" || struck.get(attacker.id) === now()) return;
   const visit = visitOf(attacker), { dungeon } = visit ?? {}, party = dungeon?.party ?? [];
-  if (!party.some(player => player.id === target.id)) return;
+  if (!party.some(player => player.id === target.id) || !party.some(player => player.id === attacker.id)) return;
+  struck.set(attacker.id, now());
   const memo = memoOf(dungeon), strife = under(attacker, DungeonBane.STRIFE), forced = strife || betrays(dungeon, attacker);
   if (under(attacker, DungeonBane.BLACK_PETER) && memo.peter === attacker.id && memo.from !== target.id) handOver(dungeon, party, target, attacker);
   // (wo Spieler einander sonst nichts tun können, zählt der Schlag als Wucht)
   if (!forced || world.gameRules.pvp) return;
-  const blow = (ask("weapon_damage", { stack: attacker.getComponent("minecraft:equippable").getEquipment("Mainhand") }, 1) + might(attacker)) * (strife ? 2 : 1);
+  const blow = (ask("weapon_damage", { player: attacker, stack: attacker.getComponent("minecraft:equippable").getEquipment("Mainhand") }, 1) + might(attacker)) * (strife ? 2 : 1);
   if (blow < 0.5 || !hurt(target, blow, undefined, "contact")) return;
   push(target, attacker.location, 0.4, 0.2);
   if (under(attacker, DungeonBane.TRAITOR)) heal(attacker, blow);
+}
+world.afterEvents.entityHitEntity.subscribe(guard("Gefährten", ({ damagingEntity, hitEntity }) => meet(damagingEntity, hitEntity)));
+// (Ist „Friendly Fire“ aus, meldet das Spiel den Hieb nicht, nur dass er ausholt: Dann trifft er, wen er dabei vor sich sieht)
+world.afterEvents.playerSwingStart.subscribe(guard("Gefährten", ({ player, swingSource }) => {
+  if (swingSource !== "Attack" || world.gameRules.pvp || !visitOf(player)) return;
+  meet(player, player.getEntitiesFromViewDirection({ maxDistance: 3.5 })[0]?.entity);
 }));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => struck.delete(playerId));
 
 // ------------------------------------------------------------------------------------------------ Tausch, Zeichen, Heerschar, Spiegelbande
 const SWAP = 3600, MARK = 2400;

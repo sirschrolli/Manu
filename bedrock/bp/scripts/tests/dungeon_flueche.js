@@ -1,5 +1,5 @@
 // Die Flüche und Segen der Dungeons, einer nach dem anderen am selben Spieler: Tut jeder, was er soll – und ist danach alles wieder wie vorher?
-import { ItemStack, system, world } from "@minecraft/server";
+import { BlockVolume, EnchantmentType, ItemStack, system, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
 import { stat } from "../core/stats.js";
 import { release, under, visitOf } from "../dungeon/banes.js";
@@ -21,6 +21,7 @@ import { DungeonTheme } from "../dungeon/theme.js";
 import { until } from "./lib/dungeon.js";
 import { dummy } from "./lib/hero.js";
 import { probe } from "./lib/probe.js";
+import { away } from "./lib/wieder.js";
 
 const OWN = "kingdomsatwar:";
 probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
@@ -345,6 +346,104 @@ probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
   ok(typeof matches === "function" && Kind.HALL && system && world, "Bausteine");
   forget(dungeon);
 }, { seconds: 170 });
+probe("Dungeonflüche: Stumpfe Klingen, falsche Türen", async ({ ok, equal, player, wait }) => {
+  const { me, act } = await player(), home = { ...me.location }, dungeon = create({ theme: DungeonTheme.CRYPT, seed: 477, banes: [DungeonBane.FALSE_DOORS], stage: 0 }), { dimension, plan } = dungeon;
+  await travel(me, dungeon, { d: me.dimension.id, ...home, yaw: 0 });
+  if (!ok(dungeon.contains(me), "nicht angekommen")) return forget(dungeon);
+  const sweeper = system.runInterval(() => dimension.getEntities({ tags: ["kaw_dungeon_mob"] }).forEach(mob => mob.remove()), 5), here = { ...me.location };
+  const life = me.getComponent("minecraft:health"), worn = me.getComponent("minecraft:equippable"), bag = me.getComponent("minecraft:inventory").container;
+
+  // ---- Hinter einer falschen Tür: Die Stacheln fahren aus, stechen, solange sie draußen sind, und fahren wieder ein
+  const { corner } = dungeon, y = DungeonRealm.floorY(0), out = at => dimension.getBlock(at)?.permutation.getState("kaw:extended"), traps = () => [...dimension.getBlocks(new BlockVolume({ x: here.x - 48, y, z: Math.max(corner.z, here.z - 48) },
+    { x: here.x + 48, y, z: here.z + 48 }), { includeTypes: [`${OWN}dungeon_spikes`] }, true).getBlockLocationIterator()].filter(at => !dungeon.roomAt({ x: at.x + 0.5, y, z: at.z + 0.5 }));
+  await until(() => traps().length > 5, 600);
+  const cells = traps(), [first] = cells;
+  if (ok(first, `keine falsche Tür (${plan.rooms().filter(room => dungeon.built(room)).length} Räume)`)) {
+    const spot = cells.filter(at => Math.abs(at.x - first.x) < 4 && Math.abs(at.z - first.z) < 4).sort((a, b) => a.x - b.x || a.z - b.z)[3] ?? first, stings = [];
+    const watcher = world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage }) => hurtEntity.isValid && hurtEntity.id === me.id && stings.push([system.currentTick, damage]));
+    equal(out(spot), false, "die Stacheln sind eingefahren");
+    me.teleport({ x: spot.x + 0.5, y: spot.y + 0.05, z: spot.z + 0.5 });
+    ok(await until(() => out(spot), 40), "die Stacheln fahren nicht aus");
+    const from = system.currentTick;
+    let slowed = false, most = 0;
+    for (; out(spot) && system.currentTick - from < 100; await wait(1)) slowed ||= !!me.getEffect("slowness"), most = system.currentTick - from;
+    ok(stings.length >= 3 && slowed && life.currentValue < 14, `nur ${stings.length} Stiche in ${most} Ticks, gebremst ${slowed}, Leben ${life.currentValue}`);
+    ok(most >= 40 && most <= 70, `sie bleiben ${most} Ticks draußen`);
+    world.afterEvents.entityHurt.unsubscribe(watcher);
+    console.warn(`[KAW] Falsche Tür: ${stings.length} Stiche in ${most} Ticks, Leben ${life.currentValue}`);
+  }
+  for (const { typeId } of me.getEffects()) me.removeEffect(typeId);
+  life.resetToMaxValue();
+  me.teleport(here);
+  await wait(10);
+
+  // ---- Stumpfe Klingen: das Schwert mit jedem Hieb, der trifft, der Bogen mit jedem Schuss
+  const curse = async name => (dungeon.own = [DungeonBane[name]], await until(() => visitOf(me)?.banes === dungeon.own, 60)), spent = () => {
+    // (das Stück erst festhalten: Von einem, das niemand mehr hält, lässt sich nichts ablesen)
+    const stack = worn.getEquipment("Mainhand");
+    return stack?.getComponent("minecraft:durability")?.damage ?? -1;
+  };
+  const shots = async () => {
+    me.selectedSlotIndex = 0;
+    bag.setItem(0, new ItemStack("minecraft:bow"));
+    bag.setItem(9, new ItemStack("minecraft:arrow", 16));
+    await wait(5);
+    for (let i = 0; i < 2; i++) {
+      await act("use", 0);
+      await wait(24);
+      await act("stopUse");
+      await wait(8);
+    }
+    return spent();
+  }, blows = async () => {
+    const foe = dummy(dimension, "minecraft:zombie", { x: here.x + 1.6, y: here.y, z: here.z });
+    bag.setItem(0, new ItemStack("minecraft:iron_sword"));
+    me.teleport(here);
+    await wait(5);
+    for (let i = 0; i < 2; i++) {
+      foe.teleport({ x: me.location.x + 1.6, y: here.y, z: me.location.z });
+      await act("lookAtEntity", foe.id);
+      await act("attack", foe.id);
+      await wait(14);
+    }
+    foe.remove();
+    return spent();
+  };
+  me.addEffect("resistance", 2000, { amplifier: 255, showParticles: false });
+  await curse("CAT_EYES");
+  const usual = [await shots(), await blows()];
+  await curse("DULL_BLADES");
+  const dull = [await shots(), await blows()];
+  equal(usual, [2, 2], "ohne Fluch: zwei Schüsse, zwei Hiebe");
+  equal(dull, [6, 6], "Stumpfe Klingen: dreimal so viel");
+
+  // ---- Der Kobold flieht mit einem Schwert, und der Bestohlene verlässt die Welt (oder sie schließt): Beim Wiederkommen hat er es genau so wieder, einmal
+  await curse("LIGHT_FINGERS");
+  bag.clearAll();
+  const blade = new ItemStack("minecraft:diamond_sword");
+  blade.nameTag = "Morgenrot";
+  blade.getComponent("minecraft:enchantable").addEnchantment({ type: new EnchantmentType("sharpness"), level: 4 });
+  blade.getComponent("minecraft:durability").damage = 77;
+  blade.setDynamicProperty("kaw:probe", "eigen");
+  bag.setItem(15, blade);
+  const thief = steal(visitOf(me)), id = thief?.id;
+  ok(thief?.isValid && !bag.getItem(15), "Der Kobold greift nicht zu");
+  await wait(10);
+  const back = await away(me, () => wait(20)), pack = back.getComponent("minecraft:inventory").container, blades = () => Array.from({ length: pack.size }, (_, i) => pack.getItem(i)).filter(stack => stack?.typeId === "minecraft:diamond_sword");
+  ok(await until(() => blades().length, 200), "Das Diebesgut ist nach dem Wiederkommen fort");
+  await wait(40);
+  const describe = stack => [stack.nameTag, stack.getComponent("minecraft:enchantable")?.getEnchantment("sharpness")?.level, stack.getComponent("minecraft:durability").damage, stack.getDynamicProperty("kaw:probe")];
+  equal(blades().map(describe), [["Morgenrot", 4, 77, "eigen"]], "genau ein Schwert, genau so wie vorher");
+  equal([world.getEntity(id)?.isValid ?? false, back.getDynamicProperty("kaw:diebesgut") ?? null], [false, null], "Kobold und Vermerk sind fort");
+  equal(dimension.getEntities({ location: back.location, maxDistance: 24, type: "minecraft:item" }).filter(e => e.getComponent("minecraft:item").itemStack.typeId === "minecraft:diamond_sword").length, 0, "keins liegt am Boden");
+
+  system.clearRun(sweeper);
+  sendHome(back, dungeon);
+  await until(() => back.dimension.id === "minecraft:overworld", 200);
+  equal(dungeon.returnOf(back) ?? null, null, "Der Rückweg ist vergessen, sobald er draußen ist");
+  forget(dungeon);
+}, { seconds: 120 });
+
 /** Wie viele Bögen der obersten Ebene gerade offen sind. */
 async function count(dungeon, plan) {
   let open_ = 0;

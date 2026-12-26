@@ -1,12 +1,12 @@
 // Zu zweit im Dungeon: die Flüche der Gruppe, der Tod und die Abrechnung, Zusehen und der Wiederbelebungsschrein, wer nicht wieder hinein darf – und
 // Manuel vor dem Schlund.
-import { BlockPermutation, ItemStack, system } from "@minecraft/server";
+import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
 import { drawn } from "../core/menu.js";
 import { marked as shown } from "../core/screen.js";
 import { stat } from "../core/stats.js";
 import { visitOf } from "../dungeon/banes.js";
-import { homecoming, reward } from "../dungeon/curses/group.js";
+import { carrierOf, homecoming, reward } from "../dungeon/curses/group.js";
 import { DungeonBane } from "../dungeon/generated/bane.js";
 import { mark, marked } from "../dungeon/loot.js";
 import { attend, rootOf, table } from "../dungeon/master.js";
@@ -21,7 +21,7 @@ import { answers, probe } from "./lib/probe.js";
 
 const OWN = "kingdomsatwar:";
 probe("Dungeon zu zweit", async ({ ok, equal, player, wait, dimension: over, at: middle }) => {
-  const { me: a, act: actA } = await player({ name: "Probe_A" }), { me: b } = await player({ name: "Probe_B", at: { x: middle.x + 2.5, y: middle.y, z: middle.z - 4.5 } });
+  const { me: a, act: actA } = await player({ name: "Probe_A" }), { me: b, act: actB } = await player({ name: "Probe_B", at: { x: middle.x + 2.5, y: middle.y, z: middle.z - 4.5 } });
   const x = Math.floor(middle.x) - 6, y = Math.floor(middle.y), z = Math.floor(middle.z), door = BlockPermutation.resolve(`${OWN}dungeon_gate`, { "kaw:axis": "x", "kaw:theme": "nest" });
   for (let dx = -1; dx <= 1; dx++) for (let dy = 0; dy < 4; dy++) over.setBlockPermutation({ x: x + dx, y: y + dy, z }, door);
 
@@ -118,6 +118,48 @@ probe("Dungeon zu zweit", async ({ ok, equal, player, wait, dimension: over, at:
     await wait(2);
     const lost = life(victim).effectiveMax - life(victim).currentValue, healed = life(traitor).currentValue - 8;
     ok(lost > 0 && Math.abs(healed - lost) < 1.1, `Verräter: Er heilt ${healed} für ${lost} Schaden`);
+    // Wo Spieler einander sonst nichts tun können (kein PvP), zählt der Schlag als Wucht: so viel wie die Waffe, im Bruderzwist doppelt; der Verräter heilt sich darum
+    const pvp = world.gameRules.pvp, sword = ask("weapon_damage", { player: traitor, stack: new ItemStack("minecraft:iron_sword") }, 1), act = traitor === a ? actA : actB;
+    const blow = async () => {
+      await calm(1.8);
+      traitor.getComponent("minecraft:equippable").setEquipment("Mainhand", new ItemStack("minecraft:iron_sword"));
+      life(traitor).setCurrentValue(6);
+      await wait(4);
+      await act("lookAtEntity", victim.id);
+      await act("attack", victim.id);
+      if (!world.gameRules.pvp) await act("attack");                       // (den mit Ziel führt das Spiel dann vielleicht gar nicht aus)
+      await wait(3);
+      return [life(victim).effectiveMax - life(victim).currentValue, life(traitor).currentValue - 6].map(n => Math.round(n * 10) / 10);
+    };
+    const heard = [], ears = [world.afterEvents.entityHitEntity.subscribe(e => e.damagingEntity?.typeId === "minecraft:player" && heard.push(`Hieb ${e.damagingEntity.name}`)), world.afterEvents.playerSwingStart.subscribe(e => heard.push(`Schwung ${e.player.name} ${e.swingSource}`))];
+    const openly = await blow();
+    console.warn(`[KAW] Verräter mit PvP (Schaden, geheilt): ${openly}; gemeldet: ${heard.splice(0).join(", ")}`);
+    world.gameRules.pvp = false;
+    try {
+      const betrayed = await blow();
+      console.warn(`[KAW] ohne PvP gemeldet: ${heard.splice(0).join(", ")}`);
+      await curse("CAT_EYES");
+      const peace = await blow();
+      await curse("STRIFE");
+      const strife = await blow();
+      ok(sword > 4 && Math.abs(betrayed[0] - sword) < 1.1 && Math.abs(betrayed[1] - betrayed[0]) < 1.1, `Verräter ohne PvP: ${betrayed} bei Waffe ${sword}`);
+      equal(peace, [0, 0], "ohne Fluch bleibt es friedlich");
+      ok(Math.abs(strife[0] - 2 * sword) < 1.1 && strife[1] === 0, `Bruderzwist ohne PvP: ${strife} bei Waffe ${sword}`);
+      // Und der Schwarze Peter springt auch dort auf den, den man schlägt
+      await curse("BLACK_PETER"), await wait(12);
+      const first = carrierOf(dungeon), [from, to] = first === a.id ? [a, b] : [b, a];
+      await calm(1.8);
+      const strikes = from === a ? actA : actB;
+      await strikes("lookAtEntity", to.id);
+      await strikes("attack");
+      await wait(3);
+      equal([[a.id, b.id].includes(first), carrierOf(dungeon) === to.id], [true, true], "Schwarzer Peter ohne PvP: Er springt über");
+      console.warn(`[KAW] Schläge ohne PvP (Schaden, geheilt): Verräter ${betrayed}, ohne Fluch ${peace}, Bruderzwist ${strife}; Waffe ${sword}`);
+    } finally {
+      world.gameRules.pvp = pvp;
+      world.afterEvents.entityHitEntity.unsubscribe(ears[0]), world.afterEvents.playerSwingStart.unsubscribe(ears[1]);
+      traitor.getComponent("minecraft:equippable").setEquipment("Mainhand");
+    }
     // Geteilte Erfahrung: jeder bekommt anderthalbmal so viel (die Kugeln selbst legt das Spiel dem hin, der den Gegner erschlug)
     await curse("SHARED_EXPERIENCE");
     const before = [a.getTotalXp(), b.getTotalXp()];

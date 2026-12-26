@@ -12,14 +12,16 @@ import { stat } from "../core/stats.js";
 import { actionbar, t, title } from "../core/text.js";
 import { every, guard, later, report, soon, stop, wait } from "../core/time.js";
 import { DungeonBane } from "./generated/bane.js";
+import { DungeonRealm } from "./generated/plan.js";
 import { NotNow } from "../world/load.js";
+import { homeward as toBed } from "../worlds/arrive.js";
 import { lost, own, purge } from "./belongings.js";
 import { prepare } from "./construction.js";
 import { hash } from "./java.js";
 import { marked, unmark } from "./loot.js";
 import { planOf } from "./plans.js";
 import { entryOf, onStray } from "./realm.js";
-import { byGate, create, dungeonOf, plays } from "./record.js";
+import { byGate, byIndex, create, dungeonOf, plays } from "./record.js";
 import { DungeonTheme } from "./theme.js";
 import { say, word } from "./words.js";
 
@@ -159,13 +161,24 @@ export function sendHome(player, dungeon) {
   cool(player);
   if (back) {
     player.teleport({ x: back.x, y: back.y, z: back.z }, { dimension: world.getDimension(back.d), rotation: { x: 0, y: back.yaw }, keepVelocity: false });
-    dungeon.forget(player);
+    // (steht er noch darin, vergisst der Dungeon den Rückweg erst, wenn er draußen ist, siehe unten: Der Wechsel der Welt dauert ein paar Ticks, und versetzt ihn
+    // darin noch etwas anderes, bleibt er hier – dann soll ihn das Tor beim nächsten Mal doch wieder vor seinen Schlund bringen)
+    if (!dungeon.contains(player)) dungeon.forget(player);
     return;
   }
-  const bed = player.getSpawnPoint(), start = world.getDefaultSpawnLocation(), over = world.getDimension("overworld");
-  if (bed) player.teleport({ x: bed.x + 0.5, y: bed.y, z: bed.z + 0.5 }, { dimension: bed.dimension });
-  else player.teleport({ x: start.x + 0.5, y: start.y > 319 ? (over.getTopmostBlock({ x: start.x, z: start.z })?.y ?? 80) + 1 : start.y, z: start.z + 0.5 }, { dimension: over });
+  // (dort ist vielleicht gerade niemand: Das Land wird erst geladen, damit er auf festem Grund ankommt)
+  const { id } = player;
+  travelling.add(id);
+  toBed(player).catch(error => {
+    if (!(error instanceof NotNow)) report("Heimweg", error);
+    if (player.isValid && dungeonOf(player)) refuse(player, t("kaw.dungeon.crowded"));
+  }).finally(() => travelling.delete(id));
 }
+// Draußen, auf welchem Weg auch immer: Jetzt braucht er ihn nicht mehr (ein eingestürzter Dungeon verlässt das Buch erst, wenn niemand mehr heimzukehren hat)
+world.afterEvents.playerDimensionChange.subscribe(guard("Heimgekehrt", ({ player, fromDimension, fromLocation }) => {
+  const theme = DungeonTheme.of(fromDimension.id), dungeon = theme && byIndex(DungeonRealm.index(fromLocation.x));
+  if (dungeon?.theme === theme && dungeon.returnOf(player) && !dungeon.contains(player)) dungeon.forget(player);
+}));
 const claiming = [];
 /** Er kehrt mit seiner Beute heim, gleich gehört sie ihm: fn(player, dungeon) */
 export const onClaim = fn => claiming.push(fn);
@@ -198,7 +211,7 @@ export function escape(player) {
   return true;
 }
 onStray(player => {
-  if (cooling(player)) return;
+  if (cooling(player) || travelling.has(player.id)) return;
   actionbar(player, "§6", word("renewed"));
   exit(player, undefined);
 });

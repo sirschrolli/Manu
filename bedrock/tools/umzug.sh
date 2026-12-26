@@ -15,6 +15,8 @@
 # läuft dieselbe Welt mit der neuen weiter (bds.sh: Ordner „vorher“), und bp/scripts/tests/lang/umzug.js sieht Stück für Stück nach.
 # In den Akten der Welt steht dabei noch die alte Nummer, und die neue Fassung trägt ihre eigene: So zeigt der Server selbst, ob eine bestehende Welt sie überhaupt
 # findet (nur die letzte Zahl darf steigen, README). Trägt NEU noch keine (ohne --packen gebaut), wird geprüft, als wäre sie die nächste nach ALT.
+# NACHLASS=dungeon davor: Statt des ganzen Hausstands stecken vier Leute mitten in ihren Dungeons, und ein Schlund steht offen (strecke/nachlass/dungeon.js, danach
+# sieht tests/lang/umzug_dungeon.js nach). Nötig, wenn sich an den Dungeons etwas geändert hat.
 # Andere Wolke als die übliche: WOLKE=/pfad/bds_cloud.sh. Kommt in der neuen Fassung etwas dazu, das man sammeln kann, gehört es in hinterlassen.js und umzug.js.
 set -uo pipefail
 export PYTHONDONTWRITEBYTECODE=1
@@ -22,6 +24,8 @@ nichts() { echo "NICHTS GEPRÜFT: $*" >&2; exit 2; }
 [ $# -ge 2 ] || { sed -n '2,/^# Rückgabe 2/p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 HIER=$(cd "$(dirname "$0")" && pwd); ALT=$(realpath -m "$1"); NEU=$(realpath -m "$2"); shift 2; SAMEN=("${@:-}"); [ -n "${SAMEN[0]}" ] || SAMEN=(7 4711)
 WOLKE=${WOLKE:-/home/claude/werk/tools/bds_cloud.sh}
+ALTES=${NACHLASS:-hinterlassen}; PROBE=umzug${NACHLASS:+_$NACHLASS}; [ -n "${NACHLASS:-}" ] && WENIGSTENS=50 || WENIGSTENS=100
+[ -f "$HIER/strecke/nachlass/$ALTES.js" ] || nichts "strecke/nachlass/$ALTES.js gibt es nicht (NACHLASS=…)"
 [ -f "$ALT" ] || nichts "$ALT gibt es nicht"
 [ -f "$NEU/bp/manifest.json" ] && [ -f "$NEU/rp/manifest.json" ] || nichts "in $NEU liegt keine gebaute Fassung (bp/manifest.json und rp/manifest.json)"
 [ -f "$WOLKE" ] || nichts "$WOLKE gibt es nicht (WOLKE=…)"
@@ -62,8 +66,8 @@ PY
 ) || { echo "UPDATE NICHT IN ORDNUNG"; exit 1; }
 
 echo "baue die Probe über $NEU …"
-python3 "$HIER/build.py" "$ORT" --grund "$NEU" --ohne-ton --nur keiner --proben umzug > "$ORT/bau.txt" 2>&1 || { tail -n 5 "$ORT/bau.txt"; nichts "die Probe lässt sich nicht bauen"; }
-grep -q 'tests/lang/umzug.js' "$ORT/bp/scripts/main.js" || nichts "die Probe ist nicht im Paket"
+python3 "$HIER/build.py" "$ORT" --grund "$NEU" --ohne-ton --nur keiner --proben "$PROBE" > "$ORT/bau.txt" 2>&1 || { tail -n 5 "$ORT/bau.txt"; nichts "die Probe lässt sich nicht bauen"; }
+grep -q "tests/lang/$PROBE.js" "$ORT/bp/scripts/main.js" || nichts "die Probe ist nicht im Paket"
 rm -f "$ORT/bp/contents.json" "$ORT/rp/contents.json"                                    # (das Verzeichnis des fertigen Pakets kennt die Proben nicht)
 # (der Probenbau heißt immer 1.0.0: Er bekommt die Nummer, mit der die neue Fassung hinausgeht)
 python3 -I - "$NUMMER" "$ORT/bp/manifest.json" "$ORT/rp/manifest.json" <<'PY' || nichts "die Nummer lässt sich nicht eintragen"
@@ -80,14 +84,14 @@ for name in sys.argv[2:]:
 PY
 
 mkdir "$VORHER/bp/scripts/hinterlassen"
-cp "$HIER/strecke/nachlass/hinterlassen.js" "$HIER/../bp/scripts/tests/lib/siedlung.js" "$VORHER/bp/scripts/hinterlassen/"
-sed -i 's#"\.\./\.\./#"../#' "$VORHER/bp/scripts/hinterlassen/siedlung.js"
-printf '\nimport "./hinterlassen/hinterlassen.js";\n' >> "$VORHER/bp/scripts/main.js"
+cp "$HIER/strecke/nachlass/$ALTES.js" "$HIER/../bp/scripts/tests/lib/siedlung.js" "$HIER/../bp/scripts/tests/lib/abdruck.js" "$VORHER/bp/scripts/hinterlassen/"
+sed -i 's#"\.\./\.\./#"../#' "$VORHER/bp/scripts/hinterlassen/siedlung.js" "$VORHER/bp/scripts/hinterlassen/abdruck.js"
+printf '\nimport "./hinterlassen/%s.js";\n' "$ALTES" >> "$VORHER/bp/scripts/main.js"
 printf '%s\n%s\n' '\[KAW\] NACHLASS ENDE' 480 > "$VORHER/muster"
 
 echo "von $FASSUNG auf $NUMMER, Weltsamen ${SAMEN[*]}: läuft in der Cloud, etwa sechs Minuten und die Wartezeit dort …"
 for samen in "${SAMEN[@]}"; do
-  BETA=1 AKTE=$FASSUNG SAMEN=$samen bash "$WOLKE" "umzug_$samen" "$ORT" 540 > "$ORT/lauf_$samen.txt" 2>&1 &
+  BETA=1 AKTE=$FASSUNG SAMEN=$samen bash "$WOLKE" "${PROBE}_$samen" "$ORT" 540 > "$ORT/lauf_$samen.txt" 2>&1 &
 done
 wait
 
@@ -95,11 +99,11 @@ wait
 # der neuen nichts zu bemängeln hatte
 SCHLECHT=0; OHNE=0
 for samen in "${SAMEN[@]}"; do
-  python3 -I - "$samen" "$ORT/lauf_$samen.txt" "$NUMMER" <<'PY'
+  python3 -I - "$samen" "$ORT/lauf_$samen.txt" "$NUMMER" "$WENIGSTENS" <<'PY'
 import re, sys
-seed, text, number = sys.argv[1], open(sys.argv[2], encoding="utf-8", errors="replace").read(), sys.argv[3]
+seed, text, number, least = sys.argv[1], open(sys.argv[2], encoding="utf-8", errors="replace").read(), sys.argv[3], int(sys.argv[4])
 old, _, new = text.partition("[KAW] NACHHER")
-found = re.search(r"PROBE Umzug von der alten Fassung: (\d+) gut, (\d+) schlecht", new)
+found = re.search(r"PROBE Umzug [^:]*: (\d+) gut, (\d+) schlecht", new)
 if not new:
     print(f"Samen {seed}: kein Protokoll")
     sys.exit(2)
@@ -111,8 +115,8 @@ if "NACHLASS ENDE" not in old:
 bad += [line for line in new.splitlines() if " ERROR] [" in line and "UMZUG SCHLECHT" not in line]
 if not found:
     bad.append("Die Probe kam nicht zu Ende")
-elif int(found[1]) < 100:
-    bad.append(f"nur {found[1]} Prüfungen, es müssen über hundert sein")
+elif int(found[1]) < least:
+    bad.append(f"nur {found[1]} Prüfungen, es müssen wenigstens {least} sein")
 bad = list(dict.fromkeys(re.sub(r"^\[[^\]]*\] (\[Scripting\] )?", "", line)[:400] for line in bad))
 print(f"Samen {seed}: {found[1] if found else 0} gut, {found[2] if found else '?'} schlecht, geladen {', '.join(packs) or 'nichts'}" + "".join(f"\n    {line}" for line in bad[:30]))
 sys.exit(1 if bad or int(found[2]) else 0)

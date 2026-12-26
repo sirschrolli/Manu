@@ -1,10 +1,12 @@
 // Was einem im Dungeon folgt: Trugbilder, die bei Berührung zerstieben, der Verfolger, der eigene Schatten, der diebische Kobold, das Irrlicht und
 // die Schatten im Rücken.
 import { system, world } from "@minecraft/server";
+import { hand } from "../../core/coins.js";
 import { alive } from "../../core/combat.js";
 import { onDamage } from "../../core/damage.js";
 import { particle, sound } from "../../core/fx.js";
-import { guard } from "../../core/time.js";
+import { guard, later, report } from "../../core/time.js";
+import { lock, unlock } from "../../core/vault.js";
 import { standNear } from "../../core/walk.js";
 import { bane, visitOf } from "../banes.js";
 import { DungeonPlan_Kind as Kind } from "../generated/plan.js";
@@ -123,6 +125,54 @@ function flee(dungeon, thief, player) {
   }
   return waypoints(dungeon, floor, cellsBetween(dungeon, floor, from, best), 1.6);
 }
+/**
+ * Was er gerade hat, liegt zugleich als kleines Bauwerk in der Welt, und beim Bestohlenen steht, unter welchem Namen: Schließt die Welt mitten in der Flucht (ein
+ * Update, ein Neustart) oder geht er selbst, bekommt er es beim Wiederkommen genau so zurück. (Java speichert den Kobold mit der Sache in der Hand.)
+ */
+const STOLEN = "kaw:diebesgut", KEEP = 3600;
+const shelfOf = player => `${STOLEN}_${player.id.replace("-", "m")}_`;
+function deposit(player, loot, at) {
+  const name = shelfOf(player) + Date.now().toString(36), parcel = player.dimension.spawnItem(loot, at);
+  try {
+    lock(name, parcel);
+    player.setDynamicProperty(STOLEN, name);
+  } catch (error) {
+    report("Diebesgut", error);
+  } finally {
+    if (parcel.isValid) parcel.remove();
+  }
+}
+/** Er hat es wieder, oder es ist endgültig fort. (Das Bauwerk bleibt noch drei Minuten liegen: Nach einem Absturz ist sein Gepäck älter als alles, was hier steht.) */
+function settled(player) {
+  const name = player.isValid && player.getDynamicProperty(STOLEN);
+  if (!name) return;
+  player.setDynamicProperty(STOLEN, undefined);
+  later(KEEP, () => world.structureManager.delete(name), "Diebesgut vergessen");
+}
+/** Gibt ihm zurück, was noch für ihn aufgehoben ist (ist die Gegend noch nicht geladen, gleich noch einmal). */
+export function reclaim(player, tries = 20) {
+  const name = player.isValid && player.getDynamicProperty(STOLEN);
+  if (!name || visitOf(player)?.memo.loot) return undefined;
+  let parcel;
+  try {
+    parcel = unlock(name, player.dimension, player.location, found => found.typeId === "minecraft:item");
+  } catch (error) {
+    return void (tries > 0 ? later(20, () => reclaim(player, tries - 1), "Diebesgut") : report("Diebesgut", error));
+  }
+  settled(player);
+  const stack = parcel?.getComponent("minecraft:item")?.itemStack;
+  parcel?.remove();
+  if (stack) hand(player, stack);
+  return stack;
+}
+world.afterEvents.playerSpawn.subscribe(guard("Diebesgut", ({ player, initialSpawn }) => {
+  if (!initialSpawn) return;
+  // (schloss die Welt in den drei Minuten danach, liegt noch etwas da, das niemand mehr braucht)
+  const name = player.getDynamicProperty(STOLEN), shelf = shelfOf(player);
+  for (const id of world.structureManager.getWorldStructureIds()) if (id.startsWith(shelf) && id !== name) world.structureManager.delete(id);
+  if (name) later(20, () => reclaim(player), "Diebesgut");
+}));
+
 /** Der Kobold greift zu; gibt ihn zurück (oder undefined: Es war nichts zu holen). */
 export function steal(visit) {
   const { player, dungeon, memo } = visit, slot = pocket(player), now = system.currentTick;
@@ -132,6 +182,7 @@ export function steal(visit) {
   const at = { x: head.x - look.x * 1.2, y: head.y, z: head.z - look.z * 1.2 }, thief = summoned(dungeon, "minecraft:allay", at, THIEF);
   thief.getComponent("minecraft:health").setCurrentValue(FRAIL);
   thief.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${loot.typeId}`);
+  deposit(player, loot, at);
   Object.assign(memo, { thief, loot, gone: now + ESCAPE, path: flee(dungeon, thief, player), step: 0 });
   particle(dungeon.dimension, "poof", at, { count: 10, spread: 0.2 });
   sound(dungeon.dimension, "ALLAY_ITEM_TAKEN", at, { pitch: 1.3 });
@@ -150,6 +201,7 @@ bane("LIGHT_FINGERS", {
         hint(player, "§4", "thief_gone", memo.loot.nameTag ?? { translate: memo.loot.localizationKey });
         sound(dungeon.dimension, "WITCH_CELEBRATE", thief.location, { volume: 0.8, pitch: 1.6 });
         memo.loot = undefined;
+        settled(player);
         thief.runCommand("replaceitem entity @s slot.weapon.mainhand 0 air");
         puff(thief);
         memo.thiefNext = now + AGAIN;
@@ -174,6 +226,8 @@ function giveBack(visit, at, player = visit.player) {
     puff(thief);
   }
   if (!loot) return;
+  // (ist der Bestohlene selbst gegangen, wartet es auf ihn: `reclaim`)
+  settled(visit.player);
   if (at) dungeon.dimension.spawnItem(loot, at);
   else if (player.isValid) {
     const rest = player.getComponent("minecraft:inventory").container.addItem(loot);
