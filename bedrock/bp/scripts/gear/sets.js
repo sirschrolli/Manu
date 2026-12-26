@@ -72,9 +72,9 @@ function dressed(player) {
   unseen(player, "daemmer", own.sets.dusk ? 0.85 ** own.sets.dusk * (hidden ? 0.4 : 1) : undefined);
   aura(player, "night_vision", 0, "shadow_helmet", (own.head === "nightsteel_helmet" || own.head === "abyssite_helmet") && realm(dimension) === "shadow_world");
   aura(player, "night_vision", 0, "creator_halo", own.head === "creator_halo" && dim(player));
-  // Die Splitterkrone lässt sanft fallen (Schleichen: normal)
+  // Die Splitterkrone lässt sanft fallen, sobald er zweieinhalb Blöcke gefallen ist: So schnell ist er dann (Schleichen: normal)
   const v = player.getVelocity();
-  const sinking = own.head === "shattered_crown" && !sneaking && inAir(player) && (v.y < -0.35 || !!player.getEffect("slow_falling"));
+  const sinking = own.head === "shattered_crown" && !sneaking && inAir(player) && (v.y < -0.57 || !!player.getEffect("slow_falling"));
   aura(player, "slow_falling", 0, "shattered_crown", sinking);
   if (own.head === "listener_helmet" && player.getEffect("darkness") && !bossNear(player)) player.removeEffect("darkness");
   if (own.sets.ice_dragon_scale) clear(player, "chilled");

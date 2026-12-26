@@ -140,7 +140,7 @@ BIOMES = {
         "steep": _own("stormstone"),
         "colors": (0x7A8AA4, 0x9AA8BC, 0x3A5A7A, 0x1E3448, 0x6E8A70, 0x5E7A62), "music": "stony_peaks"},
     "primeval_forest": {
-        "climate": (0.7, 0.9), "replaces": [("forest", 0.25)], "scale": 0.6, "tags": ["animal", "kaw_woodland"],
+        "climate": (0.7, 0.9), "replaces": [("forest", 0.15)], "scale": 0.6, "tags": ["animal", "kaw_woodland"],
         "surface": {"top": "minecraft:grass_block", "mid": "minecraft:dirt", "foundation": "minecraft:stone", "sea_floor": "minecraft:mud"},
         "patches": [_patch(0.22, 1.0, 0.0625, top="minecraft:podzol", mid="minecraft:dirt_with_roots"), _patch(0.3, 1.0, 0.04, top="minecraft:moss_block"),
                     _patch(-0.31, -0.27, 0.0625, top="minecraft:coarse_dirt"), _patch(0.62, 1.0, 0.5, top=_own("glowing_moss"))],
@@ -157,7 +157,7 @@ BIOMES = {
         "surface": {"top": "minecraft:sand", "mid": "minecraft:sand", "foundation": "minecraft:stone", "sea_floor": "minecraft:sand"},
         "patches": [], "colors": (0x7ACCF0, 0xC4ECF4, 0x2FD4C8, 0x0B5C66, 0x7ACC5A, 0x5ABC4A)},
     "royal_meadows": {
-        "climate": (0.8, 0.5), "replaces": [("plains", 0.3)], "scale": 0.6, "tags": ["animal", "plains", "bee_habitat"],
+        "climate": (0.8, 0.5), "replaces": [("plains", 0.23)], "scale": 0.6, "tags": ["animal", "plains", "bee_habitat"],
         "surface": {"top": "minecraft:grass_block", "mid": "minecraft:dirt", "foundation": "minecraft:stone", "sea_floor": "minecraft:gravel"},
         "patches": [], "colors": (0x82B4FA, 0xC4DAFF, 0x3F76E4, 0x050533, 0x79C85A, 0x5FB848), "music": "meadow"},
     "mist_moor": {

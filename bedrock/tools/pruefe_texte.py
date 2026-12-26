@@ -208,8 +208,8 @@ def names(bp: Path, texts: dict, known: set):
                 yield f"{code}: „{name}“ heißen verschiedene Dinge: {', '.join(sorted(things)[:5])}"
 
 
-#: Eine Reihe in vielen Farben oder Größen: dieselbe Sache
-SAME_NAME = re.compile(r"\bfish_|\baetherit_staff|\bstained_window|\bwindow_|\blance_|\bshield_|\bsugar_cap")
+#: Eine Reihe in vielen Farben oder Größen: dieselbe Sache (und Brustplatte und Rossharnisch aus Stahl, die in der Java-Mod beide „Stahlharnisch“ heißen)
+SAME_NAME = re.compile(r"\bfish_|\baetherit_staff|\bstained_window|\bwindow_|\blance_|\bshield_|\bsugar_cap|^steel_barding steel_chestplate$")
 
 
 def check(bp: Path, rp: Path) -> list:
@@ -258,9 +258,10 @@ def check(bp: Path, rp: Path) -> list:
             other = (GERMAN if code == "en_US" else ENGLISH).findall(told)
             if len(set(other)) > 1 and not FOREIGN.match(key) or code == "en_US" and re.search("[äöüÄÖÜß]", told) and not UMLAUTS.search(told):
                 bad.append(f"{code}: Text {key} ist in der falschen Sprache ({', '.join(sorted(set(other))) or 'Umlaut'}): {told[:90]}")
-            if "/kingdomsatwar:" not in text and (better := wording.polish(text, code)) != text:
+            if "/kingdomsatwar:" not in text and (better := wording.finish(key, text, code)) != text:
                 bad.append(f"{code}: {key} hat den Schliff verpasst (tools/kaw/wording.py): {told[:80]!r} -> {plain(better)[:80]!r}")
-            if code == "en_US" and (m := BRITISH.search(told)) and not AMERICAN.search(m[0]):
+            prose = plain(text.partition("\\n")[2]) if wording.NAMES.match(key) else told      # (Namen heißen wie in der Java-Mod)
+            if code == "en_US" and (m := BRITISH.search(prose)) and not AMERICAN.search(m[0]):
                 bad.append(f"en_US: Text {key} ist britisch („{m[0]}“, tools/kaw/wording.py): {told[:90]}")
             if key.startswith("tip."):
                 for line in text.split("\\n")[1:]:

@@ -73,6 +73,18 @@ def polish(text: str, code: str) -> str:
     return quotes(text.replace("...", "…"), code)
 
 
+#: Gegenstände, Blöcke und Wesen heißen genau wie in der Java-Mod, auch wo sie selbst nicht einheitlich ist („Phasit Ore“, aber „Phasite Bracelet“): In diesen Texten ist die erste Zeile ein Name
+NAMES = re.compile(r"^(?:tip|item|tile|block|entity)\.(?:kingdomsatwar[:.]\w+|spawn_egg\.entity\.[\w:]+|[\w:]+)(?:\.name)?$")
+
+
+def finish(key: str, text: str, code: str) -> str:
+    """Der Schliff an dem Text `key`; ein Name behält dabei seinen Wortlaut."""
+    if not NAMES.match(key):
+        return polish(text, code)
+    name, line, rest = text.partition("\\n")
+    return quotes(name.replace("...", "…"), code) + line + polish(rest, code)
+
+
 # ------------------------------------------------------------------------------------------------ „1 Punkt“, nicht „1 Punkte“
 #: Mehrzahl -> Einzahl, wo sie gleich hinter der Zahl steht. Ganze Sätze („%s Soldaten folgen dir“) stehen von Hand in rp/texts/einzahl.*.lang
 NOUNS = {
@@ -116,4 +128,4 @@ def run(ctx) -> None:
         for key in [key for key in texts if key.startswith("lore.")]:
             for pattern, word in WORDS[code]:
                 texts[key] = re.sub(pattern, word, texts[key])
-        texts.update({key: better for key, text in texts.items() if (better := polish(text, code)) != text})
+        texts.update({key: better for key, text in texts.items() if (better := finish(key, text, code)) != text})

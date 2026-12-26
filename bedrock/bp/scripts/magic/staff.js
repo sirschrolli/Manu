@@ -7,10 +7,12 @@
 //
 // Für andere: isStaff(stack), known(stack) -> { fire: 2, … }, learn(stack, "fire", 3), bestStaff(player), staffLevel(player), withSpells({ … }, xp)
 import { ItemStack, system, world } from "@minecraft/server";
+import { bossOf } from "../boss/core/define.js";
 import { adminEntry } from "../core/admin.js";
 import { answer, emit, on } from "../core/bus.js";
 import { hand as give } from "../core/coins.js";
 import { alive } from "../core/combat.js";
+import { onDamage } from "../core/damage.js";
 import { onTouch } from "../core/device.js";
 import { everyone } from "../core/everyone.js";
 import { menuEntry } from "../core/hub.js";
@@ -23,11 +25,12 @@ import { actionbar, join, t, tell } from "../core/text.js";
 import { every, guard, later, soon } from "../core/time.js";
 import { GLYPHS } from "../data/magic.js";
 import { PAGES } from "../data/windows.js";
+import { isBoss } from "../hero/foes.js";
 import { number } from "../hero/format.js";
 import { plainly } from "../hero/look.js";
 import { pack, unpack } from "../items/stack.js";
 import { whileWorn, worn } from "../gear/armor.js";
-import { eyes, family, fx, snd } from "../gear/lib.js";
+import { eyes, fx, snd } from "../gear/lib.js";
 import { gearItem, holdingSince } from "../gear/use.js";
 import { AETHER, charging, echo, helixOf } from "./fx.js";
 import { castSpell, coolingTime, manaCost, MOST, numeral, ORDER, SPELLS } from "./spells.js";
@@ -254,10 +257,20 @@ gearItem([...FORMS.keys()].map(id => id.slice(MOD.length)), {
   },
 });
 
-/** Meisterschaft für jeden, den ein Zauber fällt: drei, für einen Boss vierzig. */
-on("enemy_killed", ({ player, entity, cause, boss }) => {
-  if (cause !== "magic" && !boss || !isStaff(bagOf(player).getItem(player.selectedSlotIndex))) return;
-  award(player, boss || entity.isValid && family(entity, "kaw_boss") ? 40 : 3);
+/** Wer einen Boss zuletzt traf und ob mit einem Zauber: Sein Gerüst (boss/core) lässt ihn erst später fallen und meldet den Sieg jedem, der mitkämpfte. */
+const blows = new Map();
+onDamage("Stab: letzter Treffer", 205, hit => {
+  const state = bossOf(hit.target)?.state;
+  if (state && state !== "dying") blows.set(hit.target.id, { by: hit.attacker?.id, spell: hit.cause === "magic" });
+});
+world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => blows.delete(removedEntityId));
+/** Drachen und Erzmagier (Java: ElementalBoss) – König, Herrscher, Wither und Enderdrache nicht. */
+const elemental = entity => isBoss(entity) && /_(dragon_boss|mage)$/.test(entity.typeId);
+/** Meisterschaft für jeden, den ein Zauber fällt (Java StaffMastery): drei, für einen Drachen oder Erzmagier vierzig. */
+on("enemy_killed", ({ player, entity, cause }) => {
+  const last = blows.get(entity.id);
+  if (last ? !last.spell || last.by !== player.id : cause !== "magic") return;
+  if (isStaff(bagOf(player).getItem(player.selectedSlotIndex))) award(player, elemental(entity) ? 40 : 3);
 });
 
 // ------------------------------------------------------------------------------------------- Zauber wählen

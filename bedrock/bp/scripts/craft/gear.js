@@ -10,6 +10,7 @@ import { pared, reinforced } from "../core/armor.js";
 import { answer, ask, emit, on } from "../core/bus.js";
 import { alive, culprit, heal, hurt } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
+import { flight } from "../core/window.js";
 import { apply } from "../core/effects.js";
 import { everyone } from "../core/everyone.js";
 import { line, particle, sound } from "../core/fx.js";
@@ -68,7 +69,10 @@ onDamage("Waffen des Handwerks", 15, hit => {
   if (!isPlayer(hit.attacker) || !hit.weapon) return;
   if (hit.projectile) {
     const book = kindOf(hit.weapon) === "bow" ? vanillaAll(hit.weapon) : {};
-    if (book.power) hit.amount += 0.15 * book.power * 2;               // je Stufe ein wenig mehr Grundschaden (mal Tempo des Pfeils)
+    if (book.power && hit.projectile.typeId === "minecraft:arrow") {      // je Stufe 0,15 Grundschaden mehr, mal Tempo des Pfeils (Java EnchantPower; Pfeile der Mod kennen keine Stärke)
+      const { now, full } = flight(hit.projectile.id);
+      hit.amount = reinforced(hit.target, hit.amount, 0.15 * book.power * now * (full ? 1 + Math.random() / 2 : 1));
+    }
     return;
   }
   if (!hit.melee || hit.scripted) return;                               // eine Fähigkeit ist kein Hieb mit der Klinge
