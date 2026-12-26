@@ -3,7 +3,8 @@ import { CommandPermissionLevel, InputPermissionCategory as Input, system, world
 import { ask } from "../core/bus.js";
 import { hurt } from "../core/combat.js";
 import { partyOf, resetGroups } from "../story/group.js";
-import { arrive, ask as ask_, resetStart, skipStart, startState, waits } from "../story/start.js";
+import { read } from "../core/store.js";
+import { arrive, ask as ask_, forgetRoom, resetStart, skipStart, startState, waits } from "../story/start.js";
 import { introOf, watching } from "../story/intro/index.js";
 import { own, reach, resetPlayer } from "../story/state.js";
 import { answers, probe } from "./lib/probe.js";
@@ -91,6 +92,30 @@ probe("Start", async ({ ok, equal, player, dimension, at, wait }) => {
     equal(partyOf(anna)?.members.map(member => member.name), ["Annika", "Bertram"], "jetzt eine Gruppe");
     ok(dimension.getBlock(fire)?.typeId === "minecraft:air", "das Feuer ist wieder weg");
     ok(world.gameRules.doDayLightCycle && !startState().held, "die Uhr läuft");
+
+    // --- die Welt geht zu, während alle am Feuer sitzen: Beim nächsten Mal kommen Feuer und Stämme weg, und was dort stand, steht wieder da
+    resetGroups();
+    fresh(anna);
+    resetStart();
+    // (Schnee: Er bleibt auch auf dem blanken Stein der Probe liegen; Gras fiele ab)
+    const white = [anna.location.x, anna.location.z].map(Math.floor), snow = (id, more = "") => dimension.runCommand(`fill ${white[0] - 14} ${fire.y} ${white[1] - 14} ${white[0] + 14} ${fire.y} ${white[1] + 14} ${id} ${more}`);
+    snow("snow_layer", "replace air");
+    answers(anna, ["gui.kingdomsatwar.start.together"]);
+    alone(anna);
+    for (let i = 0; i < 16 && !startState().room; i++) await wait(5);
+    const camp = startState().camp ?? [], kinds = () => [...new Set(camp.map(([x, y, z]) => dimension.getBlock({ x, y, z })?.typeId))].sort();
+    equal([startState().room?.fire && dimension.getBlock(startState().room.fire).typeId, kinds()], ["minecraft:campfire", ["minecraft:campfire", "minecraft:spruce_log"]], "Feuer und Stämme stehen");
+    answers(anna, []);
+    await wait(50);
+    equal(read(world, "kaw:start")?.camp?.length, camp.length, "was dort stand, liegt im Spielstand");
+    forgetRoom();
+    await wait(30);
+    equal(camp.filter(([x, y, z, id]) => dimension.getBlock({ x, y, z })?.typeId !== id), [], "nach dem Neustart steht wieder, was vorher dort stand");
+    ok(camp.some(([, , , id]) => id === "minecraft:snow_layer"), `auch der Schnee (vorher ${[...new Set(camp.map(one => one[3]))]})`);
+    equal(startState().camp, undefined, "der Eintrag ist fort");
+    ok(!waits(anna) && free(anna), "und niemand sitzt fest");
+    ok(world.gameRules.doDayLightCycle && !startState().held, "auch die Uhr läuft weiter");
+    snow("air", "replace snow_layer");
 
     // --- Bertram verwaltet die Welt: Er führt den Warteraum, auch wenn Annika zuerst da war
     resetGroups();

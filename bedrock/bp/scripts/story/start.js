@@ -4,7 +4,7 @@
 // selben Augenblick los. Solange jemand wartet, geschieht ihm nichts; wartet die ganze Welt, stehen auch die Uhr und die Monster still.
 //
 //   ask("waiting", { player })      steht er vor der Frage, im Warteraum oder sieht er das Intro? Wer dann etwas sagen will, wartet damit.
-import { CommandPermissionLevel, InputPermissionCategory as Input, system, world } from "@minecraft/server";
+import { BlockPermutation, CommandPermissionLevel, InputPermissionCategory as Input, system, world } from "@minecraft/server";
 import { uiManager } from "@minecraft/server-ui";
 import { answer, on } from "../core/bus.js";
 import { onDamage } from "../core/damage.js";
@@ -23,7 +23,8 @@ import { play, seen, watching } from "./intro/index.js";
 import { has } from "./state.js";
 
 export const COUNTDOWN = 3;
-/** stage: 0 neu, 1 gefragt, 2 begonnen; held: was wir an der Welt angehalten haben (endet das Spiel mittendrin, läuft sie beim nächsten Mal weiter) */
+/** stage: 0 neu, 1 gefragt, 2 begonnen; held: was wir an der Welt angehalten haben (endet das Spiel mittendrin, läuft sie beim nächsten Mal weiter);
+ *  camp: was dort stand, wo jetzt Feuer und Stämme des Warteraums sind: [[x, y, z, Kennung, Zustände] …] (auch das kommt beim nächsten Mal in Ordnung) */
 const start = book("kaw:start", () => ({ v: 1, stage: 0, held: null }));
 const NEW = 0, ASKED = 1, BEGUN = 2;
 const lobby = (key, ...args) => t(`gui.kingdomsatwar.lobby.${key}`, ...args);
@@ -180,7 +181,7 @@ const FIRE = "minecraft:campfire", LOG = "minecraft:spruce_log", CIRCLE = 3.4;
 
 function open(host) {
   question = undefined;
-  room = { host: host.id, players: new Map(), intro: undefined, countdown: -1, fire: undefined, blocks: [], version: 0, angle: Math.random() * 360 };
+  room = { host: host.id, players: new Map(), intro: undefined, countdown: -1, fire: undefined, version: 0, angle: Math.random() * 360 };
   pause();
   light(host);
   enter(host);
@@ -192,10 +193,11 @@ function light(host) {
   const place = dimension.id === "minecraft:overworld" ? clearing(dimension, at.x, at.z, 4, 24) : undefined;
   if (!place) return;
   room.fire = { ...place, dimension };
+  const camp = (start.data.camp ??= []);
   const put = (x, y, z, id, states) => {
     const block = dimension.getBlock({ x, y, z });
     if (!block || !(block.isAir || /grass|fern|flower|poppy|dandelion|snow_layer|tulip|daisy|orchid|bluet|allium/.test(block.typeId) && !/block/.test(block.typeId))) return;
-    room.blocks.push([{ x, y, z }, block.permutation]);
+    camp.push([x, y, z, block.typeId, block.permutation.getAllStates()]);
     block.setType(id);
     if (states) {
       let { permutation } = block;
@@ -210,18 +212,25 @@ function light(host) {
       if (floor && Math.abs(floor.y - place.y) <= 1) put(x, floor.y, z, LOG, { pillar_axis: axis });
     }
   }
+  start.touch();
+}
+/** Feuer und Stämme weg, und was vorher dort stand, wieder hin. Was gerade nicht geladen ist, kommt an die Reihe, sobald wieder jemand dort ist – auch nach einem Neustart. */
+function tidy() {
+  const { camp } = start.data;
+  if (!camp || room) return;
+  const dimension = world.getDimension("overworld"), left = camp.filter(([x, y, z, id, states]) => {
+    const block = dimension.isChunkLoaded({ x, y, z }) ? dimension.getBlock({ x, y, z }) : undefined;
+    if (!block) return true;
+    if ([FIRE, LOG].includes(block.typeId)) block.setPermutation(BlockPermutation.resolve(id, states));
+    return false;
+  });
+  if (left.length === camp.length) return;
+  if (left.length) start.data.camp = left;
+  else delete start.data.camp;
+  start.touch();
 }
 function close() {
   if (!room) return;
-  const { fire, blocks } = room;
-  for (const [at, before] of blocks) {
-    try {
-      const block = fire.dimension.getBlock(at);
-      if (block && [FIRE, LOG].includes(block.typeId)) block.setPermutation(before);
-    } catch {
-      // nicht mehr geladen
-    }
-  }
   for (const id of room.players.keys()) {
     const player = online(id);
     if (!player) continue;
@@ -230,6 +239,7 @@ function close() {
     player.camera.clear();
   }
   room = undefined;
+  tidy();
 }
 
 const members = () => [...room.players.keys()].map(online).filter(Boolean);
@@ -402,6 +412,7 @@ every(10, () => {
     if (player && question?.id !== id && !room?.players.has(id) && !watching(player)) release(player);
   }
   if (start.data.held && !waiting.size && !everyone().some(watching)) resume();
+  tidy();
 }, "Warteraum");
 
 /** Jemand geht. Ging der Gastgeber, übernimmt, wer als Nächster gekommen war. */
@@ -430,7 +441,13 @@ world.afterEvents.playerSpawn.subscribe(guard("Start", ({ player, initialSpawn }
 }));
 
 /** Nur für Proben. */
-export const startState = () => ({ stage: start.data.stage, held: start.data.held, question: question?.id, room: room && { host: room.host, players: [...room.players], countdown: room.countdown, fire: room.fire }, waiting: [...waiting] });
+export const startState = () => ({ stage: start.data.stage, held: start.data.held, question: question?.id, room: room && { host: room.host, players: [...room.players], countdown: room.countdown, fire: room.fire }, waiting: [...waiting], camp: start.data.camp });
+/** Wie nach einem Neustart: Vom Warteraum weiß niemand mehr etwas – außer dem Spielstand. */
+export function forgetRoom() {
+  start.save();
+  start.loaded = false;
+  room = question = undefined;
+}
 export function resetStart() {
   Object.assign(start.data, { stage: NEW });
   start.touch();

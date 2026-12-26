@@ -431,34 +431,37 @@ function upNext() {
   return best;
 }
 function* work() {
-  while (asked.length) {
-    const i = upNext(), one = asked[i], { walk, token } = one;
-    let found;
-    if (walks.get(walk.id) === walk && walk.token === token && walk.entity.isValid) {
-      try {
-        one.steps ??= search(walk.entity.dimension, walk.entity.location, walk.to, walk);
-        const { done, value } = one.steps.next();
-        one.spent++;
-        if (!done) {
-          yield;
-          continue;
+  try {
+    while (asked.length) {
+      const i = upNext(), one = asked[i], { walk, token } = one;
+      let found;
+      if (walks.get(walk.id) === walk && walk.token === token && walk.entity.isValid) {
+        try {
+          one.steps ??= search(walk.entity.dimension, walk.entity.location, walk.to, walk);
+          const { done, value } = one.steps.next();
+          one.spent++;
+          if (!done) {
+            yield;
+            continue;
+          }
+          found = value;
+        } catch (error) {
+          report("Wegsuche", error);
+          found = { points: [], reached: false };
         }
-        found = value;
-      } catch (error) {
-        report("Wegsuche", error);
-        found = { points: [], reached: false };
       }
+      asked.splice(i, 1);
+      if (found) {
+        const waited = system.currentTick - one.since;
+        tally.waited += waited;
+        take(walk, found);
+        trouble.found?.(walk, { waited, steps: found.steps ?? 0, reached: found.reached, keep: one.keep });
+      }
+      yield;
     }
-    asked.splice(i, 1);
-    if (found) {
-      const waited = system.currentTick - one.since;
-      tally.waited += waited;
-      take(walk, found);
-      trouble.found?.(walk, { waited, steps: found.steps ?? 0, reached: found.reached, keep: one.keep });
-    }
-    yield;
+  } finally {
+    busy = false;                                                         // auch nach einem Fehler: Sonst fände von da an niemand mehr einen Weg. Der Nächste, der fragt, fängt wieder an
   }
-  busy = false;
 }
 
 /** Wer die Suchen antreibt (Proben messen damit andere Arten). */

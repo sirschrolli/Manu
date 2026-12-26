@@ -33,9 +33,11 @@ export const seen = player => has(player, "intro_seen");
 
 // Wer mittendrin geht, gehört nicht mehr dazu – sonst wäre er unverwundbar und hörte niemanden mehr, wenn er zurückkommt …
 world.afterEvents.playerLeave.subscribe(({ playerId }) => void (audience.delete(playerId), words.delete(playerId)));
-/** … und auf seinem Spielstand lägen noch die Unsichtbarkeit, die Nachtsicht und der Dunst des Intros. So lange (Ticks) wirken sie nur von hier. */
+/** … und auf seinem Spielstand lägen noch die Unsichtbarkeit, die Nachtsicht und der Dunst des Intros. So lange (Ticks) wirken sie nur von hier. (Ob sich das Spiel
+ *  auch die ausgeblendeten Leisten merkt, ist nicht belegt; sie wieder zu zeigen kostet nichts, und wer sie im Verlies verlor, dem nimmt der Fluch sie gleich wieder.) */
 const OURS = 15000;
 export function leftovers(player) {
+  player.onScreenDisplay.resetHudElementsVisibility();
   player.fogSettings.remove(FOG);
   for (const effect of VEILS) if ((player.getEffect(effect)?.duration ?? 0) > OURS) player.removeEffect(effect);
 }

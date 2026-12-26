@@ -1,6 +1,6 @@
 // Gegenprobe der Geschichte: Niemand bleibt hängen – weder wer mitten im Intro geht oder stirbt, noch wessen Questreihe ins Meer oder zu einem
 // verschwundenen Hauptmann führt.
-import { BlockPermutation, InputPermissionCategory as Input, system, world } from "@minecraft/server";
+import { BlockPermutation, HudElement, InputPermissionCategory as Input, system, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
 import { hurt } from "../core/combat.js";
 import { watchWindows } from "../core/menu.js";
@@ -75,7 +75,10 @@ probe("Gegenprobe Geschichte: Intro", async ({ ok, equal, player, at, wait }) =>
     anna.addEffect("invisibility", 18000, { showParticles: false });
     anna.addEffect("night_vision", 3600);
     anna.fogSettings.push("kingdomsatwar:intro_dusk", "kaw_intro");
+    anna.onScreenDisplay.hideAllExcept([HudElement.TouchControls]);
+    const bars = anna.onScreenDisplay.getHiddenHudElements().length;
     leftovers(anna);
+    ok(bars > 5 && !anna.onScreenDisplay.getHiddenHudElements().length, `ausgeblendet waren ${bars} Leisten, jetzt ${anna.onScreenDisplay.getHiddenHudElements()}`);
     equal([seconds(anna, "invisibility"), seconds(anna, "night_vision") > 170, anna.fogSettings.getTags().includes("kaw_intro")], [0, true, false], "Reste fort, der Trank wirkt");
     anna.removeEffect("night_vision");
   } finally {

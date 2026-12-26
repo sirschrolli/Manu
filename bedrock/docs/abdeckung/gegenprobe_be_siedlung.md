@@ -23,13 +23,13 @@ Texte, Abläufe), nicht das Aussehen. Was gefehlt hat, prüft jetzt `tests/gegen
 
 Drei Spieltage mit fünfzehn Leuten in dreizehn Häusern auf hügeligem Land, vierfach gerafft (`tests/lang/siedlung_tage.js`), dazu jeder Entwurf einmal zwei Blöcke über
 dem Boden und einmal zwei Blöcke tief im Hang (`tests/lang/haus_am_hang.js`, 162 Wege zu Bett, Werkbank und Truhe, alle zu Fuß). Die drei Tage liefen seit den
-ersten Behebungen achtmal; kein Lauf gleicht dem andern, darum stehen hier alle.
+ersten Behebungen zehnmal; kein Lauf gleicht dem andern, darum stehen hier alle.
 
 | Beschwerde aus der Java-Zeit | gemessen |
 |---|---|
 | Arbeiter arbeiten zuverlässig | an jedem Vormittag arbeitet jeder, der eine Werkstatt oder eine Baustelle hat (Holzfäller ohne Bäume in der Nähe sagen das und warten, bis einer nachgewachsen ist) |
-| Niemand hängt an Kanten | in sechs Läufen kein einziges Mal acht Sekunden Stillstand, in zweien je einmal ein Baumeister auf seinem Gerüst. Der Grund dafür, dass ihm so spät geholfen wurde: Nach jeder neuen Wegsuche fing das Zählen von vorn an, bis zu 17 Sekunden lang; jetzt steht er nach etwa fünf wieder frei. Auf holprigem Land (`tests/lang/kanten_oft.js`) 913 Wege mit der eigenen Warteschlange, keiner hängt |
-| Nachts ins Bett, notfalls versetzen | jede Nacht alle im eigenen Bett. Zu Fuß ging es dabei in vier Läufen immer, in den anderen vier musste ein-, zwei-, drei- und zwölfmal jemand versetzt werden (vor der Gegenprobe 8 bis 22-mal). Beim dreimaligen hingen Äste über den neuen Stufen vor der Haustür, daran stößt sich jeder den Kopf: Sie kommen jetzt weg (`tests/town_steps.js`). Wo Stufen nicht reichen, treten die Leute einen Pfad; Mauern, Hecken und Gräben bleiben dabei stehen (`tests/town_trail.js`) |
+| Niemand hängt an Kanten | in sieben Läufen kein einziges Mal acht Sekunden Stillstand, in dreien je einmal der Baumeister: zweimal auf seinem Gerüst, einmal beim Räumen auf einem Baumstamm mitten im Laub. Auf dem Gerüst wurde ihm so spät geholfen, weil nach jeder neuen Wegsuche das Zählen von vorn anfing, bis zu 17 Sekunden lang; jetzt steht er nach etwa fünf wieder frei. Auf Stämme stellt er sich nicht mehr. Auf holprigem Land (`tests/lang/kanten_oft.js`) 913 Wege mit der eigenen Warteschlange, keiner hängt |
+| Nachts ins Bett, notfalls versetzen | jede Nacht alle im eigenen Bett. In vier Läufen musste drei Tage lang niemand versetzt werden, in den anderen sechs ein- bis zwölfmal, zusammen 22-mal (vor der Gegenprobe 8 bis 22-mal je Lauf). In einem davon hingen Äste über den neuen Stufen vor der Haustür, daran stößt sich jeder den Kopf: Sie kommen jetzt weg (`tests/town_steps.js`). Wo Stufen nicht reichen, treten die Leute einen Pfad; Mauern, Hecken und Gräben bleiben dabei stehen (`tests/town_trail.js`). Der Baumeister baut sich noch immer gelegentlich im Rohbau ein und wird dann hinausgesetzt |
 | Felder werden nicht zertrampelt | Ackerboden 228 Blöcke vorher und nachher, alle vier Entwürfe eigens geprüft |
 | Türen und Zauntore gehen auf | jeder kommt durch; nachts steht kein Tor offen |
 | Ein Bauprojekt nach dem andern, der Baumeister sagt, was fehlt | zwei Häuser nacheinander fertig; Lager und Hinweise prüft `tests/gegenprobe_siedlung.js` |

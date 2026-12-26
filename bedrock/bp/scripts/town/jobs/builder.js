@@ -119,6 +119,8 @@ function* wander(body) {
 }
 
 // ------------------------------------------------------------------------------------------------ Räumen
+/** Er stellt sich nicht auf einen Baumstamm und nicht ins Laub: Solange ringsum Zweige sind, käme er von dort nicht wieder herunter. */
+const firm = dimension => (x, y, z) => !/_(log|wood|stem|hyphae|leaves|leaves_flowered)$/.test(dimension.getBlock({ x, y: y - 1, z })?.typeId ?? "");
 function* clearing(body, work) {
   const { entity } = body, { dimension } = work;
   hold(body, "minecraft:iron_shovel");
@@ -130,8 +132,8 @@ function* clearing(body, work) {
     const at = work.clear[0], feet = feetOf(entity);
     // geräumt wird Lage für Lage von oben, aus der Nähe; Baumkronen holt er vom Boden aus herunter
     if (Math.hypot(at.x - feet.x, at.z - feet.z) > 7) {
-      const stand = standNear(dimension, { x: at.x, y: work.site.at[1], z: at.z }, { from: 1, to: 6, up: 5, down: 4 });
-      if (stand) yield* go(body, stand, { reach: 2, patience: 300 });
+      const stand = standNear(dimension, { x: at.x, y: work.site.at[1], z: at.z }, { from: 1, to: 6, up: 5, down: 4, ok: firm(dimension) });
+      if (stand) yield* go(body, stand, { reach: 2, wait: 60, patience: 300 });
     }
     lookAt(body, at);
     gesture(entity, "work");
@@ -676,8 +678,8 @@ function* tearDown(body, work) {
     }
     const at = work.at(i), feet = feetOf(entity);
     if (Math.hypot(at.x - feet.x, at.z - feet.z) > 7) {
-      const stand = standNear(dimension, { x: at.x, y: site.at[1], z: at.z }, { from: 1, to: 6, up: 3, down: 4 });
-      if (stand) yield* go(body, stand, { reach: 2, patience: 300 });
+      const stand = standNear(dimension, { x: at.x, y: site.at[1], z: at.z }, { from: 1, to: 6, up: 3, down: 4, ok: firm(dimension) });
+      if (stand) yield* go(body, stand, { reach: 2, wait: 60, patience: 300 });
     }
     lookAt(body, at);
     gesture(entity, "work");

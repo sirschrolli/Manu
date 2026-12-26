@@ -1,7 +1,7 @@
 // Bleibt jemand an Kanten hängen? Zwölf Leute laufen kreuz und quer über holpriges Land (tests/lib/kanten.js). Und: Kommen sie im Schnee unter Ästen zurecht?
 import { system } from "@minecraft/server";
 import { lead } from "../core/mind.js";
-import { WALK, changed, course, stopWalk, walkTo, walking } from "../core/walk.js";
+import { WALK, changed, course, engine, stopWalk, tally, walkTo, walking } from "../core/walk.js";
 import { probe } from "./lib/probe.js";
 import { crowd, rough } from "./lib/kanten.js";
 
@@ -49,3 +49,50 @@ probe("walk_schnee", async ({ ok, equal, player, dimension, at, wait }) => {
     entity.remove();
   }
 }, { seconds: 45 });
+
+// Kommt jemand nicht vom Fleck, sucht er zweimal neu; hilft das nicht, wird er nach etwa fünf Sekunden einen Schritt weitergehoben. (Früher fing das Zählen nach
+// jeder Suche von vorn an, und es dauerte bis zu siebzehn.)
+probe("walk_fest", async ({ ok, player, dimension, at, wait }) => {
+  await player({ mode: "Creative", at: { x: at.x + 0.5, y: at.y + 8, z: at.z + 0.5 } });
+  await wait(20);
+  const entity = dimension.spawnEntity(CITIZEN, { x: at.x - 6.5, y: at.y, z: at.z + 0.5 }), to = { x: at.x + 7.5, y: at.y, z: at.z + 0.5 }, before = { ...tally };
+  lead(entity);
+  let held, since, free;
+  for (let i = 0; i < 600 && free === undefined; i++) {
+    walkTo(entity, to, { speed: WALK, reach: 0.9, jump: false });
+    await wait(1);
+    if (!held && entity.location.x > at.x - 4) held = entity.location, since = system.currentTick;
+    if (held && tally.hops > before.hops) free = system.currentTick - since;
+    else if (held) entity.teleport(held);                                   // jemand hält ihn fest
+  }
+  console.warn(`[KAW] Festgehalten: nach ${free} Ticks weitergehoben, ${tally.searches - before.searches} Suchen`);
+  ok(free >= 80 && free <= 140, `Weitergehoben nach ${free} Ticks`);
+  let there = false;
+  for (let i = 0; i < 300 && !there; i++) {
+    there = walkTo(entity, to, { speed: WALK, reach: 0.9, jump: false }) === "there";
+    await wait(1);
+  }
+  ok(there && tally.hops - before.hops === 1, `Danach: angekommen ${there}, ${tally.hops - before.hops}-mal gehoben`);
+
+  // Bricht die Arbeit an den Wegen einmal mit einem Fehler ab, findet der Nächste trotzdem wieder einen
+  const { run } = engine, home = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
+  let work, error;
+  engine.run = generator => void (work = generator);
+  walkTo(entity, home, { speed: WALK, reach: 0.9, jump: false });
+  engine.run = run;
+  try {
+    work?.next();                                                           // (der erste Weg ist gefunden …)
+    work?.throw(new Error("Probe"));                                        // (… und dann geht etwas schief)
+  } catch (thrown) {
+    error = thrown;
+  }
+  stopWalk(entity);
+  there = false;
+  for (let i = 0; i < 200 && !there; i++) {
+    there = walkTo(entity, home, { speed: WALK, reach: 0.9, jump: false }) === "there";
+    await wait(1);
+  }
+  ok(error?.message === "Probe" && there, `Nach einem Fehler (${error?.message}): angekommen ${there}`);
+  stopWalk(entity);
+  entity.remove();
+}, { seconds: 60 });
