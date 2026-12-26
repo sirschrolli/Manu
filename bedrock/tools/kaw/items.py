@@ -9,6 +9,7 @@ from PIL import Image
 
 from . import blows, maps, potions, tabs, vanilla
 from .attach import STABS
+from .blockitems import FOOD
 from .common import BEDROCK, MOD
 from .fish import RARITIES, VANILLA as VANILLA_FISH, Fish
 from .itemmodel import ItemModels
@@ -482,7 +483,7 @@ def catalog(ctx, kinds: dict, fish: Fish, brews: list, after: dict) -> dict:
         if tab == "fishing":
             names = [n for n in names if n in kinds] + [full.split(":")[1] for full in fish.groups]
         for name in names:
-            if name in placed or name not in kinds and tab not in ("fishing", "potions"):
+            if name in placed or name not in kinds and name not in FOOD and tab not in ("fishing", "potions"):
                 continue
             row = next((r for r in GROUPS if r[1] == tab and re.fullmatch(r[4], kinds.get(name, "fish"))), None)
             if row:

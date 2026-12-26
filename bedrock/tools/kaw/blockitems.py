@@ -25,8 +25,11 @@ except ImportError:
     tabs = None
 
 FORMAT = "1.26.70"
+#: Was man setzt und isst: Es liegt im Kreativ-Inventar nicht bei Blumen und Werkstätten, sondern unter „Nahrung“, an seinem Platz im Reiter der Java-Mod (items.py: catalog)
+FOOD = ("hops", "grapes", "rice", "cheese_wheel", "feast")
 #: Gruppen im Kreativ-Inventar: Kategorie, Schlüssel, Bild, Muster (der Name muss ganz passen), deutsch, englisch – die erste passende zählt
 GROUPS = [
+    ("items", "farming", "tomato", "|".join(FOOD), "Nahrung", "Food"),
     ("nature", "ores", "draconium_ore", r".*_ore|(rust_)?dragon_fossil", "Erze", "Ores"),
     ("construction", "stairs", "medieval_stone_stairs", r".*_stairs", "Treppen", "Stairs"),
     ("construction", "slabs", "medieval_stone_slab", r".*_slab", "Stufen", "Slabs"),
@@ -46,7 +49,7 @@ GROUPS = [
     ("nature", "sea", "purple_sea_anemone", r".*(anemone|_shells|_coral|_kelp|_algae)|tube_worms|hydrothermal_vent|vent_rock|sulfur_crust", "Leben im Meer", "Sea Life"),
     ("nature", "crystals", "amber_cluster", r".*(_crystal|_cluster)|star_quartz|glacier_ice|icicle|starstone", "Kristalle und Eis", "Crystals and Ice"),
     ("nature", "plants", "garden_rose", r".*(_vines|_reeds|_sprouts|_fern|_bell|_grass|_blossom|_rose|_flower|_lily|_bloom|_shroom|_mushroom)(?<!soul_bell)(?<!shadow_grass)(?<!fae_grass)"
-     r"|lavender|moonflower|fireweed|glowcap|ghostcap|bramble|reeds|starlace|moonbell|thornbriar|hops|grapes|rice|puffball|.*_petals|vale_iris|dragon_thorn", "Blumen und Kräuter", "Flowers and Herbs"),
+     r"|lavender|moonflower|fireweed|glowcap|ghostcap|bramble|reeds|starlace|moonbell|thornbriar|puffball|.*_petals|vale_iris|dragon_thorn", "Blumen und Kräuter", "Flowers and Herbs"),
     ("nature", "ground", "shadow_grass", r".*(_soil|_moss|_mycelium|_sand|_grass|_farmland|_path)|ash_\w+|cinder_soil|peat|rubble|quicksand|quagmire|stardust|ember_vent|meteorite"
      r"|(glowing_)?volcanic_rock|shale|rime_stone|stormstone|charged_stormstone|rift_stone|fulgurite|abyssal_stone|(deep_)?shadow_stone|void_stone|chaos_stone|tide_stone"
      r"|faestone|world_seam|(cracked_)?red_earth|rust_rock|dragon_bone_block|petrified_horn|dragon_fang", "Böden und Gestein", "Soils and Rocks"),
@@ -55,7 +58,7 @@ GROUPS = [
     ("construction", "treasures", "jeweled_crown", r".*_(trophy|crown|chalice|idol|casket)|statuette|clock_heart|crystal_ball", "Trophäen und Schätze", "Trophies and Treasures"),
     ("construction", "kingdom", "town_banner", r"town_banner|border_stone|waystone|(wanted|tourney)_board|(recruitment|map)_table|jail_ledger|prison_bunk|inn_register|tilt"
      r"|market_stall", "Königreich", "Kingdom"),
-    ("construction", "workshops", "smithing_anvil", r".*(_anvil|_table|_bench|_kettle|_barrel|_stove|_oven|_board|_cauldron|_forge|_kitchen)|still|smokehouse|cheese_wheel|feast", "Werkstätten und Küche", "Workshops and Kitchen"),
+    ("construction", "workshops", "smithing_anvil", r".*(_anvil|_table|_bench|_kettle|_barrel|_stove|_oven|_board|_cauldron|_forge|_kitchen)|still|smokehouse", "Werkstätten und Küche", "Workshops and Kitchen"),
     ("construction", "traps", "dungeon_spikes", r"trap_plate|dart_wall|brittle_tile|boulder_trap|pendulum|symbol_stone|riddle_stone|secret_\w+|step_stone|spring_plate|snare|animal_trap"
      r"|dungeon_\w+|sacrifice_altar|revive_shrine|wishing_well", "Fallen und Verliese", "Traps and Dungeons"),
     ("construction", "legends", "serpent_altar", r".*_(altar|mirror|seal|throne|desk)|raven_banner|stage_hat|error_core|missing_block|static_block|keeper_stone|soul_bell",
