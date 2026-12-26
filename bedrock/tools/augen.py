@@ -28,9 +28,9 @@ KEYS = {
     "en_US": re.compile(r"\b[Rr]ight[- ]?[Cc]lick\w*|\b[Ll]eft[- ]?[Cc]lick\w*|\b[Cc]lick(?:ing)?\b|\bCtrl\b|\bShift(?:-| ?\+|:)|\b[Mm]ouse\b|\b[Ss]pace ?bar\b|\bSpace(?:\)| or|:)|\bEsc\b|\bW/S\b|\b[Pp]ress [A-Z%]\w?\b|\b[\w-]+ key\b(?= opens)|\b(?:Inventory|chronicle|pat|ability) key\b|(?<![\w/])/(?:kaw|g|tell|gamemode)\b"),
 }
 #: … und was nur so ähnlich aussieht
-#: (die Tasten des Helden stehen nur dort, wo jemand Tastatur und Maus hat: hero/book_key.js, hero/tree_view.js, seine Einstellungen; die Minispiele haben je Gerät eine eigene Zeile)
+#: (die Tasten des Helden stehen nur dort, wo jemand Tastatur und Maus hat: hero/book_key.js, hero/tree_view.js, core/hub.js, seine Einstellungen; die Minispiele haben je Gerät eine eigene Zeile)
 FINE = re.compile(r"^(subtitles\.|sound\.|dungeon\.kingdomsatwar\.bane\.whispering_walls|instrument\.|credits"
-                  r"|kaw\.hero\.(keys\.|trigger\.book|settings\.(book_key|emote)|tree\.click|worn\.click)|handwerk\.spiel\.\w+\.[0-3]$)")
+                  r"|kaw\.hub\.tip\.keys|kaw\.hero\.(keys\.|trigger\.book|settings\.(book_key|emote)|tree\.click|worn\.click)|handwerk\.spiel\.\w+\.[0-3]$)")
 
 
 def texts(paket: Path, code: str) -> dict:
@@ -180,6 +180,8 @@ def judge(view: dict, reader: Reader, code: str) -> tuple:
             if any(pixels(line) > SMALL for line in more.split("\n")):
                 bad.append(f"Untertitel zu lang: {plain(more)}")
     for text in everything:
+        for m in re.finditer(r"\bundefined\b|\bNaN\b|\[object", plain(text)):
+            bad.append(f"kein Text: {plain(text)[max(0, m.start() - 40):m.end() + 10]!r}")
         for m in KEYS[code].finditer(plain(text)):
             bad.append(f"Taste „{m[0]}“: {plain(text)[max(0, m.start() - 40):m.end() + 40]!r}")
     return show, bad

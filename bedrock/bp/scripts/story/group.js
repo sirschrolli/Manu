@@ -36,6 +36,8 @@ const SHARE = 0.5;
 const isPlayer = entity => entity?.typeId === "minecraft:player";
 const ICON = name => `textures/kaw/gui/story_${name}`;
 const said = (key, ...args) => t(`group.kingdomsatwar.${key}`, ...args);
+/** Bilder vor den Namen: der Anführer, ein Mitglied – und wer geht. */
+const CROWN = "textures/kaw/gui/hero/crown", HEAD = "textures/ui/icon_steve", AWAY = "textures/kaw/gui/fenster/schluss";
 const window = (key, ...args) => t(`gui.kingdomsatwar.group.${key}`, ...args);
 const yes = (key, ...args) => ({ ok: true, text: said(key, ...args) });
 const no = (key, ...args) => ({ ok: false, text: said(`refused.${key}`, ...args) });
@@ -299,11 +301,11 @@ export function openGroup(player) {
     entries: [
       ...invitesFor(player).map(found => ({ text: join("§6", window("invites_you", online(found.from).name)), icon: ICON("letter"), run: p => askInvite(p, found) })),
       ...offersFor(player).map(entry => ({ text: join("§6", t("kaw.group.join")), info: questName(entry.quest), icon: "textures/kaw/item/wanted_poster", run: p => askQuest(p, entry) })),
-      ...members.map(member => ({ text: join(member.id === party.leader ? `${icons.CROWN} ` : "", member.name), info: state(player, online(member.id)), run: p => openMember(p, member.id) })),
+      ...members.map(member => ({ text: member.name, info: state(player, online(member.id)), icon: member.id === party.leader ? CROWN : HEAD, run: p => openMember(p, member.id) })),
       ...(!party || members.length < MAX ? [{ text: window("invite"), info: others.length ? undefined : t("kaw.group.nobody"), icon: ICON("letter"), run: openInvite }] : []),
       ...(party ? [{ text: t("kaw.group.chat"), icon: ICON("speech"), run: openChat }] : []),
       ...extras(groupEntries, player),
-      ...(party ? [{ text: join("§4", window("leave")), run: async p => {
+      ...(party ? [{ text: join("§4", window("leave")), icon: AWAY, run: async p => {
         if (await confirm(p, { title: window("title"), body: t(leads ? "kaw.group.leave.leader" : "kaw.group.leave.sure"), yes: window("leave"), no: window("back") })) report(p, leave(p));
         else openGroup(p);
       } }] : []),
@@ -318,7 +320,7 @@ function openInvite(player) {
     title: window("invite"),
     body: others.length ? undefined : window("nobody"),
     entries: [
-      ...others.map(other => ({ text: other.name, info: waits(other) ? window("waiting") : join("§8", window("level", level(other))), run: p => report(p, other.isValid ? invite(p, other) : no("gone")) })),
+      ...others.map(other => ({ text: other.name, icon: HEAD, info: waits(other) ? window("waiting") : join("§8", window("level", level(other))), run: p => report(p, other.isValid ? invite(p, other) : no("gone")) })),
       { text: window("back"), run: openGroup },
     ],
   });
@@ -334,8 +336,8 @@ function openMember(player, id) {
     entries: [
       ...(mate && id !== player.id ? extras(memberEntries, player, mate) : []),
       ...(leads ? [
-        { text: t("kaw.group.make_leader"), run: p => report(p, lead(p, id)) },
-        { text: join("§4", window("kick")), run: async p => {
+        { text: t("kaw.group.make_leader"), icon: CROWN, run: p => report(p, lead(p, id)) },
+        { text: join("§4", window("kick")), icon: AWAY, run: async p => {
           if (await confirm(p, { title: member.name, body: t("kaw.group.kick.sure", member.name), yes: window("kick"), no: window("back") })) report(p, kick(p, id));
           else openMember(p, id);
         } },

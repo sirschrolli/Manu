@@ -60,7 +60,7 @@ export function openBoard(player, dimension, at, feedback) {
 function openRanking(player, dimension, at) {
   const rows = sorted();
   return list(player, {
-    title: G("ranking"), body: lines(...rows.flatMap((entry, i) => [row(entry, i, player), entry[1].b ? join("   §8", G("row.bouts", entry[1].b, entry[1].w), "§r") : undefined].filter(Boolean))),
+    title: G("ranking"), body: lines(...rows.flatMap((entry, i) => [row(entry, i, player), entry[1].b ? join("§8   ", G("row.bouts", entry[1].b, entry[1].w), "§r") : undefined].filter(Boolean))),
     entries: [{ text: t("kaw.war.back"), run: () => openBoard(player, dimension, at) }],
   });
 }

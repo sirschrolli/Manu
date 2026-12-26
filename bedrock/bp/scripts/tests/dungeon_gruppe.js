@@ -2,6 +2,7 @@
 // Manuel vor dem Schlund.
 import { BlockPermutation, ItemStack, system } from "@minecraft/server";
 import { ask } from "../core/bus.js";
+import { drawn } from "../core/menu.js";
 import { marked as shown } from "../core/screen.js";
 import { stat } from "../core/stats.js";
 import { visitOf } from "../dungeon/banes.js";
@@ -37,7 +38,7 @@ probe("Dungeon zu zweit", async ({ ok, equal, player, wait, dimension: over, at:
   if (manuel) {
     a.teleport({ x: manuel.location.x + 1.5, y, z: manuel.location.z });
     await wait(2);
-    answers(a, ["kaw.dungeon.master.choose"]);
+    answers(a, [drawn(a) ? 1 : "kaw.dungeon.master.choose"]);
     await table(manuel, a);
     equal(choice(gate), 1, "Manuel: Stufe 1");
     answers(a, [3, true]);

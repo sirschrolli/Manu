@@ -5,13 +5,15 @@
 //   openPack(player)       den vom Rücken (oder, wenn dort keiner hängt, den ersten im Gepäck)
 //   Benutzen: hinstellen · Schleichen + Benutzen: auf den Rücken (worn.js)
 import { CommandPermissionLevel, CustomCommandStatus, system, world } from "@minecraft/server";
+import { ask } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { command } from "../core/components.js";
 import { sound } from "../core/fx.js";
 import { menuEntry } from "../core/hub.js";
 import { loreLines, relore } from "../core/lore.js";
+import { list } from "../core/menu.js";
 import { struck } from "../core/ray.js";
-import { actionbar, join, t } from "../core/text.js";
+import { actionbar, join, lines, t } from "../core/text.js";
 import { every, guard, later, report, soon } from "../core/time.js";
 import { dist } from "../core/vec.js";
 import { cloud } from "./light.js";
@@ -285,12 +287,23 @@ world.afterEvents.itemUse.subscribe(guard("Rucksack", ({ source: player, itemSta
 }));
 const hasOne = player => !!worn(player)[0] || slotOf(player, isPack) !== undefined;
 const words = join("§l", t("kaw.hero.backpack.open"));
-heroEntry({ order: 40, text: words, icon: ICON, run: openPack, show: hasOne, info: player => {
+const tileText = player => {
+  const piece = worn(player)[0];
+  return piece ? lines(t("item.kingdomsatwar:backpack"), `§7${piece.own?.[USED] ?? 0}/${KINDS[piece.id].size}`) : t("item.kingdomsatwar:backpack");
+};
+heroEntry({ order: 40, text: words, icon: ICON, run: openPack, show: hasOne, tile: tileText, info: player => {
   const piece = worn(player)[0];
   return join("§8", piece ? t("item.kingdomsatwar.backpack.slots", piece.own?.[USED] ?? 0, KINDS[piece.id].size) : t("kaw.hero.backpack.in_bag"));
 } });
 packAction(player => ({ text: join("§2§l", t("kaw.hero.backpack.open")), icon: ICON, run: () => place(player) }));
-menuEntry({ order: 12, text: words, icon: ICON, run: openPack, show: hasOne });
+/** Wer noch keinen hat, liest hier, wie man einen macht. */
+const openHow = player => list(player, { title: t("item.kingdomsatwar:backpack"), entries: [],
+  body: lines(t("kaw.hero.backpack.how"), "", join("§7", t("kaw.hero.backpack.how.wear"), "§r"), "", join("§7", t("kaw.hero.backpack.how.large", KINDS["kingdomsatwar:large_backpack"].size))) });
+menuEntry({
+  order: 12, text: words, icon: ICON, show: hasOne, faint: player => !ask("waiting", { player }, false), run: player => (hasOne(player) ? openPack(player) : openHow(player)),
+  tile: tileText,
+  pale: lines(join("§8", t("item.kingdomsatwar:backpack")), join("§8", t("kaw.hero.backpack.none"))),
+});
 command({ name: "kingdomsatwar:rucksack", description: "Rucksack öffnen / Open backpack", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false }, origin => {
   const player = origin.sourceEntity;
   if (player?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure };

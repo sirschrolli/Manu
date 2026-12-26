@@ -38,7 +38,7 @@ world.afterEvents.worldLoad.subscribe(guard("Art der Welt", () => worldMode() &&
 async function choose(player) {
   const mode = await list(player, {
     title: t("kaw.mode.title"), body: lines(t("kaw.mode.body"), "", join("§7", t("kaw.mode.fixed"))),
-    entries: Object.entries(MODES).map(([name, icon]) => ({ text: join("§l", t(`kaw.mode.${name}`)), info: join("§8", t(`kaw.mode.${name}.short`)), icon, run: () => name })),
+    cards: true, entries: Object.entries(MODES).map(([name, icon]) => ({ text: join("§l", t(`kaw.mode.${name}`), "§r"), info: join("§8", t(`kaw.mode.${name}.short`)), icon, card: `textures/kaw/gui/karten/art_${name}`, run: () => name })),
   });
   if (!mode) return undefined;
   const sure = await confirm(player, { title: t(`kaw.mode.${mode}`), body: lines(t(`kaw.mode.${mode}.long`), "", join("§7", t("kaw.mode.fixed"))), yes: t("kaw.mode.yes"), no: t("kaw.mode.no") });

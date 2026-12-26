@@ -1,6 +1,7 @@
 // Was Spielleiter brauchen (core/admin.js): die Welt wechseln, Bauwerke finden, Bosse herbeirufen, Heldenerfahrung geben.
 import { EntityTypes, world } from "@minecraft/server";
 import { adminEntry, openAdmin } from "../core/admin.js";
+import { creatureIcon } from "../core/icons.js";
 import { emit } from "../core/bus.js";
 import { form, list } from "../core/menu.js";
 import { entityName, t, tell } from "../core/text.js";
@@ -60,7 +61,7 @@ function summon(player, id) {
   }
 }
 adminEntry({ order: 30, text: t("kaw.admin.bosses"), icon: "textures/kaw/item/fire_seal_shard", run: player => list(player, {
-  title: t("kaw.admin.bosses"), body: t("kaw.admin.bosses.body"), entries: [...Object.values(STORY.bosses).flat().filter(id => EntityTypes.get(id)).map(id => ({ text: entityName(id), run: () => summon(player, id) })), back],
+  title: t("kaw.admin.bosses"), body: t("kaw.admin.bosses.body"), entries: [...Object.values(STORY.bosses).flat().filter(id => EntityTypes.get(id)).map(id => ({ text: entityName(id), icon: creatureIcon(id), run: () => summon(player, id) })), back],
 }) });
 
 // ---- Held

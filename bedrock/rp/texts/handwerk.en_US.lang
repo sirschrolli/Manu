@@ -156,5 +156,6 @@ handwerk.spiel.drill.makellos=Flawless, keep it up!
 handwerk.spiel.drill.weg=It got away!
 handwerk.wahl.einfach=Minigames as a line of text instead of a picture (simple display)
 handwerk.wahl.blick=Fishing line: field of view (see Video in the Minecraft settings). “Automatic” sets it to 60 while the line is out, so the line ends exactly at the rod.
+handwerk.wahl.blick.kurz=Field of view when fishing
 handwerk.wahl.blick.auto=Automatic
 handwerk.wahl.blick.grad=My field of view is %s

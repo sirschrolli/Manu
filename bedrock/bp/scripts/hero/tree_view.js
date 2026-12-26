@@ -144,14 +144,14 @@ export function showTree(player, { arm, name, back } = {}) {
   });
 }
 
-/** „3 Punkte frei“, wenn welche da sind. */
-function spare(player, lead) {
+/** „3 Punkte frei“, wenn welche da sind – auf der Kachel nur „3 Punkte“. */
+function spare(player, lead, short) {
   const free = unspent(hero(player));
-  return free ? [lead, t(free === 1 ? "kaw.hero.hud.point" : "hud.kingdomsatwar.hero.points", free)] : [];
+  return free ? [lead, short ? t(free === 1 ? "kaw.hero.tree.tile.one" : "kaw.hero.tree.tile", free) : t(free === 1 ? "kaw.hero.hud.point" : "hud.kingdomsatwar.hero.points", free)] : [];
 }
 // Vom Hauptmenü mit einem Klick hierher; „Zurück“ führt dann auch wieder dorthin
 menuEntry({
   order: 11, icon: "textures/kaw/gui/hero/emblem", show: player => !ask("waiting", { player }, false), run: player => showTree(player, { back: openHub }),
   text: player => join("§l", t("gui.kingdomsatwar.tree.title"), "§r", ...spare(player, " §2")),
-  tile: player => join(t("gui.kingdomsatwar.tree.title"), ...spare(player, "\n§a")),
+  tile: player => join(t("gui.kingdomsatwar.tree.title"), ...spare(player, "\n§a", true)),
 });

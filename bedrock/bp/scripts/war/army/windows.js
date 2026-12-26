@@ -347,4 +347,7 @@ export function openArmy(player, back) {
   });
 }
 extras.push({ text: t("kaw.war.army"), icon: `${V}book_writable`, run: player => openArmy(player, () => openBaton(player)) });
-menuEntry({ order: 40, text: t("kaw.war.army"), icon: `${K}command_baton`, show: player => menOf(player.id).length > 0, run: player => openArmy(player) });
+menuEntry({
+  order: 40, text: t("kaw.war.army"), icon: `${K}command_baton`, show: player => menOf(player.id).length > 0, faint: () => true, run: player => openArmy(player),
+  tile: player => lines(t("kaw.war.army.tile"), `§7${armySize(player.id)}/${armyLimit(player.id)}`), pale: lines(join("§8", t("kaw.war.army.tile")), join("§8", t("kaw.war.army.none"))),
+});

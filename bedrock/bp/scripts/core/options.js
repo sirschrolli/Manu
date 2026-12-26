@@ -64,7 +64,7 @@ export function openOptionGroup(player, group, last) {
   const more = notes.filter(note => note.group === group).flatMap(note => note.fn(player) ?? []);
   return list(player, {
     title: t(`kaw.options.${group}`), body: lines(t(`kaw.options.${group}.body`), ...more.flatMap(note => ["", note])),
-    entries: [...rows(player, group, entry => openOptionGroup(player, group, entry), last), back(openOptions)],
+    rows: true, entries: [...rows(player, group, entry => openOptionGroup(player, group, entry), last), back(openOptions)],
   });
 }
 

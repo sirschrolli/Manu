@@ -58,6 +58,23 @@ unten). Vor jeder Auslieferung `tools/ausliefern.sh`, danach `tools/ids.py ORDNE
 - **Oberfläche** (JSON-UI): Jedes Thema schreibt seine Fenster in eine eigene Datei `rp/ui/kaw_<thema>.json` (Namensraum `kaw_<thema>`; der Bau trägt sie in
   `_ui_defs.json` ein) und hängt sie über `rp/ui/<bildschirm>.<thema>.part.json` in den Bildschirm von Minecraft ein (nur `modifications` und eigene
   Steuerelemente, nie ein ganzer Bildschirm) – der Bau mischt alle Stücke zu einer Datei.
+- **Gezeichnete Fenster:** gewöhnliche Formulare, die das Ressourcenpaket selbst malt. Wer `list`, `confirm` oder `grid` aus `core/menu.js` benutzt, bekommt sie von
+  selbst; Mojangs graue Listen bleiben für alle, die sie wählen (und am Handy der Standard). Ein unsichtbares Kennzeichen im Titel (`§b§a§u` + Größe + Seite) sagt
+  dem Verteiler (`rp/ui/kaw_fenster.json`), welche EINE Seite entsteht – fremde Formulare tragen nur vier leere Bausteine mehr.
+  - Seiten von `list`: Reihen links und Text rechts; viel Text über die ganze Breite; ein Text mit höchstens zwei Antworten als Brief. Auf Wunsch `icons: true`
+    (Fächer wie in einer Truhe), `cards: true` (bis zu vier große Karten), `wheel: true` (Rad mit sieben oder acht Fassungen), `sheet: true` (Heldenblatt), `chart: …` (Karte aus Bildzeichen neben den
+    Knöpfen). Feste
+    Zeichnungen mit eigenen Plätzen (Talentbaum, Zubehör, Hauptmenü) gehen über `grid`.
+  - Zwei Häute: Pergament wie in Java, dunkel mit goldenem Rand für Held, Zauberei, Sterne, Dungeon, Einstellungen und Spielleiter (`DARK` in `core/menu.js` nennt die
+    Schlüssel der Titel). „Zurück“ (Schlüssel endet auf `back`) steht immer unten links, sonst dort „Schließen“; daneben wird geblättert.
+  - Drei Größen („Fenster und Anzeige“ in den Einstellungen, `hero/look.js` fragt einmal). Tasten: 1–9 Kacheln, Wege und Fassungen, Q zurück, E und Esc schließen; Schultertasten blättern. Die Bilder der Seiten lädt der gemeinsame Vorrat beim
+    Betreten der Welt (`stock` in `tools/kaw/anzeigen.py`), die von Talentbaum, Zubehör, Rädern und Karten das erste Hauptmenü.
+  - Gebaut werden sie in `tools/kaw/window_ui.py` (dazu `paper_ui`, `cards_ui`, `wheel_ui`, `sheet_ui`, `hero_ui`, `worn_ui`) aus den Bausteinen von `rp/ui/kaw_gitter.json`.
+    Ein Fehler darin wäre beim Spieler ein leeres Fenster: `tools/check.py` rechnet alles nach (`tools/kaw/jsonui.py`), und `tools/fenster.py PAKET PROTOKOLL ZIEL`
+    zeichnet jedes Fenster einer Probe (`--pruefen`: welcher Text nicht passt, `--zaehlen`: aus wie vielen Bausteinen es besteht, `--bilder fernseher,pc,handy`,
+    `--groesse big`, `--maus X,Y`).
+- **Einstellungen** stehen alle an einem Ort (Hauptmenü → Einstellungen): `option({ group, field, set })` aus `core/options.js`, nie in einem eigenen Fenster.
+- **Eigene Zeichen** (`rp/font/glyph_XX.png`): E0 und E1 gehören Minecraft. Frei: E2 Handwerk, E3 Held, E4 Bosse, E5 Geschichte, E6 Siedlung, E7 Krieg, E8 Magie,
 - **Gezeichnete Fenster** (Talentbaum, Zubehör): ein gewöhnliches Formular, bei dem jeder Knopf seinen festen Platz hat – `grid()` in `core/menu.js`, Bausteine in
   `rp/ui/kaw_gitter.json`; ein unsichtbares Kennzeichen im Titel (`§b§a§u…`) schaltet die Zeichnung ein und das graue Fenster aus. Immer gibt es daneben die Liste
   („einfache Fenster“). Ein Fehler darin wäre beim Spieler ein leeres Fenster: `tools/check.py` rechnet es nach (`tools/kaw/jsonui.py`), und
@@ -83,8 +100,9 @@ unten). Vor jeder Auslieferung `tools/ausliefern.sh`, danach `tools/ids.py ORDNE
 | `core/text.js` | `t(key, ...args)`, `tell(player, …)`, `actionbar`, `title` |
 | `core/screen.js` | der eine Kanal zu eigenen Anzeigen am Bildschirm (JSON-UI liest den Titel mit): `mark(player, "kaw:hudP", …)`; Kennzeichen „kaw:hud…“ Held, „kaw:toast…“ Meldungen; die Bosse (Leisten, Visier, Karte) reisen als Untertitel mit (`carry`, boss/core/gauge.js). Jede Nachricht ist Arbeit für das Gerät: nur bei Änderungen, und was sich zusammen ändert, in EIN Feld. Ein neues Feld braucht ein Fach in `rp/ui/kaw_post.json` (`check.py` meldet, wenn es fehlt); gelesen wird es dort mit `@kaw_post.text` oder `@kaw_post.bild` |
 | `core/clock.js`, `core/mana.js` | `gameTime()`: Spielzeit, die das Speichern überlebt; Mana: `mana`, `maxMana`, `addMana`, `spendMana` |
-| `core/hub.js` | das Hauptmenü (Gegenstand „Chronik“); jedes Thema meldet seine Einträge mit `menuEntry` an (`order` 60–69: Bücher, hinter einem Knopf; mehr als acht: hinter „Mehr …“) |
-| `core/menu.js` | Fenster (`list`, `form`, `confirm`), die warten, bis der Spieler frei ist; Listen mit mehr als 24 Knöpfen bekommen von selbst Seiten |
+| `core/hub.js` | das Hauptmenü (Gegenstand „Chronik“); jedes Thema meldet seine Einträge mit `menuEntry` an (`order` 60–69: Bücher, hinter einem Knopf). Gezeichnet sind es Kacheln an festen Plätzen (`tile`: kurzer Text; `faint`: liegt blass da, solange es noch nicht geht), in den grauen Listen steht, was über acht hinausgeht, hinter „Mehr …“ |
+| `core/menu.js` | Fenster (`list`, `grid`, `form`, `confirm`), die warten, bis der Spieler frei ist; Listen mit mehr als 24 Knöpfen bekommen von selbst Seiten |
+| `core/options.js` | alle Einstellungen an einem Ort: `option({ group: "view", "controls", "sound", "games" oder "story", field, set })`, `optionNote` |
 | `core/ink.js` | Farben, die man auf ihrem Grund lesen kann (Knöpfe sind hell, Fenster dunkel) – `list`, `form`, `confirm`, `tell` und `title` benutzen es von selbst |
 | `core/stats.js` | was einen Spieler stärker macht: jede Quelle (Talente, Zubehör, Rüstung, Speisen …) meldet ihre Werte mit `setStats`, hier werden sie zusammengezählt und angewendet |
 | `core/coins.js` | Münzen: `pay`, `give`, `total`, `price` (als Text) – dazu `count`, `take`, `hand` für jeden Gegenstand |

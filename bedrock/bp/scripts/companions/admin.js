@@ -1,6 +1,7 @@
 // Für Spielleiter (core/admin.js): ein zahmer Drache jeder Art und jedes Alters, dazu Begleiter und Reittiere zum Ausprobieren.
 import { EntityTypes, ItemStack } from "@minecraft/server";
 import { adminEntry, openAdmin } from "../core/admin.js";
+import { creatureIcon } from "../core/icons.js";
 import { list } from "../core/menu.js";
 import { entityName, t } from "../core/text.js";
 import { later } from "../core/time.js";
@@ -45,13 +46,13 @@ export function giveBeast(player, name) {
 
 adminEntry({ order: 50, text: t("kaw.begleiter.admin.dragon"), icon: "textures/kaw/item/fire_dragon_egg_icon", run: player => list(player, {
   title: t("kaw.begleiter.admin.dragon"),
-  entries: [...Object.keys(TYPES).map(element => ({ text: entityName(`kingdomsatwar:${element}_dragon`), run: () => list(player, {
+  entries: [...Object.keys(TYPES).map(element => ({ text: entityName(`kingdomsatwar:${element}_dragon`), icon: creatureIcon(`${element}_dragon`), run: () => list(player, {
     title: entityName(`kingdomsatwar:${element}_dragon`),
     entries: [...STAGES.slice(1).map((_, i) => ({ text: t(`dragon.kingdomsatwar.stage.${i + 1}`), run: () => void giveDragon(player, element, i + 1) })).reverse(), back],
   }) })), back],
 }) });
 adminEntry({ order: 51, text: t("kaw.begleiter.admin.beasts"), icon: "textures/kaw/item/dragon_food", run: player => list(player, {
   title: t("kaw.begleiter.admin.beasts"),
-  entries: [{ header: t("kaw.begleiter.admin.mounts") }, ...Object.keys(MOUNTS).map(name => ({ text: entityName(idOf(name)), run: () => void giveBeast(player, name) })),
-    { header: t("kaw.begleiter.admin.pets") }, ...PETS.map(name => ({ text: entityName(idOf(name)), run: () => void giveBeast(player, name) })), back],
+  entries: [{ header: t("kaw.begleiter.admin.mounts") }, ...Object.keys(MOUNTS).map(name => ({ text: entityName(idOf(name)), icon: creatureIcon(name), run: () => void giveBeast(player, name) })),
+    { header: t("kaw.begleiter.admin.pets") }, ...PETS.map(name => ({ text: entityName(idOf(name)), icon: creatureIcon(name), run: () => void giveBeast(player, name) })), back],
 }) });

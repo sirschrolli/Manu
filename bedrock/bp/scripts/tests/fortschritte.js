@@ -158,8 +158,8 @@ probe("Fortschritte", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(new Set(got).size, got.length, "nichts wird zweimal gemeldet");
 
   // --- das Fenster, Seite für Seite
-  for (const way of [["kaw.progress.almost", "kaw.story.back", 0], ["kaw.progress.last"], ["kaw.a.hunt/root", "kaw.a.hunt/undead", "kaw.story.back", "kaw.story.back"], ["kaw.a.adventure/root", "kaw.progress.next", "kaw.progress.previous"],
-    ["kaw.a.armoury/root", "kaw.a.armoury/rings", "kaw.progress.next"]]) {
+  for (const way of [["kaw.progress.almost", "kaw.story.back", 0], ["kaw.progress.last"], ["kaw.a.hunt/root", "kaw.a.hunt/undead", "kaw.story.back", "kaw.story.back"], ["kaw.a.adventure/root", "kaw.menu.next", "kaw.menu.previous"],
+    ["kaw.a.armoury/root", "kaw.a.armoury/rings", "kaw.menu.next"]]) {
     answers(me, way);
     await openProgress(me);
   }

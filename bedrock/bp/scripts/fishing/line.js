@@ -11,7 +11,7 @@ import { DEFAULTS, OPTIONS, set, setting } from "../hero/settings.js";
 DEFAULTS.rod_view = "auto";
 const VIEWS = ["auto", 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110];
 OPTIONS.push({
-  field: player => ({ type: "choice", label: t("handwerk.wahl.blick"), options: VIEWS.map(view => (view === "auto" ? t("handwerk.wahl.blick.auto") : t("handwerk.wahl.blick.grad", view))), value: Math.max(0, VIEWS.indexOf(setting(player, "rod_view"))) }),
+  field: player => ({ type: "choice", label: t("handwerk.wahl.blick"), short: t("handwerk.wahl.blick.kurz"), options: VIEWS.map(view => (view === "auto" ? t("handwerk.wahl.blick.auto") : t("handwerk.wahl.blick.grad", view))), value: Math.max(0, VIEWS.indexOf(setting(player, "rod_view"))) }),
   set: (player, choice) => set(player, "rod_view", VIEWS[choice]),
 });
 const VIEW = 60;                                                      // so ist Minecraft für Bedrock voreingestellt: Wer nichts verstellt hat, merkt nichts davon

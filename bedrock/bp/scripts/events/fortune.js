@@ -93,7 +93,7 @@ export function openTarot(player, teller) {
   voice(teller, "yes");
   return list(player, {
     title: t("gui.kingdomsatwar.tarot.title", nameOf(teller)), body: lines(t("gui.kingdomsatwar.tarot.price", price(PRICE)), "", t("gui.kingdomsatwar.tarot.choose")),
-    entries: ROMAN.map(number => ({ text: join("§5§l", number), icon: "textures/kaw/gui/tarot/back_icon", run: () => draw(player, teller) })),
+    cards: true, entries: ROMAN.map(number => ({ text: join("§5§l", number), icon: "textures/kaw/gui/tarot/back_icon", card: "textures/kaw/gui/karten/tarot", bare: true, run: () => draw(player, teller) })),
   });
 }
 

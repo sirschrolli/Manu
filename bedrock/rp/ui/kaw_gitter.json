@@ -86,6 +86,13 @@
  "taste@common.button": {
   "size": ["100%", "100%"],
   "$pressed_button_name": "button.form_button_click",
+  "$kuerzel|default": "button.slot1",
+  "$ohne_kuerzel|default": true,
+  "button_mappings": [
+   { "from_button_id": "button.menu_select", "to_button_id": "button.form_button_click", "mapping_type": "pressed" },
+   { "from_button_id": "button.menu_ok", "to_button_id": "button.form_button_click", "mapping_type": "focused" },
+   { "from_button_id": "$kuerzel", "to_button_id": "button.form_button_click", "mapping_type": "global", "ignored": "$ohne_kuerzel" }
+  ],
   "default_control": "",
   "hover_control": "hover",
   "pressed_control": "hover",
@@ -107,6 +114,11 @@
    { "binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons", "binding_condition": "always" },
    { "binding_type": "view", "binding_condition": "always", "source_property_name": "(('%.3s' * #form_button_text) = '§c')", "target_property_name": "#visible" },
    { "binding_type": "view", "binding_condition": "always", "source_property_name": "((('%.6s' * #form_button_text) = '§c§1') * 120)", "target_property_name": "#default_focus_precedence" }
+  ]
+ },
+ "leistentaste@kaw_gitter.taste": {
+  "bindings": [
+   { "binding_type": "collection_details", "binding_collection_name": "form_buttons", "binding_condition": "always" }
   ]
  },
  "ruhe@common.button": { "size": [2, 2], "button_mappings": [], "sound_volume": 0.0, "default_control": "", "hover_control": "", "pressed_control": "", "default_focus_precedence": 100 },
@@ -139,26 +151,35 @@
    { "binding_type": "view", "binding_condition": "always", "source_control_name": "quelle", "source_property_name": "#form_text", "target_property_name": "#text" }
   ]
  },
- "kopf": {
+ "titel": {
   "type": "panel",
-  "size": ["100%", "100%"],
+  "anchor_from": "top_left",
+  "anchor_to": "top_left",
   "controls": [
    {
-    "titel": {
+    "wort": {
      "type": "label",
      "layer": 1,
      "text": "#title_text",
      "localize": false,
      "color": [1, 0.87, 0.55],
      "shadow": true,
-     "size": [126, "default"],
-     "anchor_from": "top_left",
-     "anchor_to": "top_left",
-     "offset": [247, 7],
+     "size": ["100%", "default"],
+     "anchor_from": "left_middle",
+     "anchor_to": "left_middle",
      "bindings": [
       { "binding_name": "#title_text", "binding_condition": "always" }
      ]
     }
+   }
+  ]
+ },
+ "kopf": {
+  "type": "panel",
+  "size": ["100%", "100%"],
+  "controls": [
+   {
+    "titel@kaw_gitter.titel": { "size": [126, 24], "offset": [247, 4] }
    },
    {
     "schliessen@kaw_gitter.schliessen": {}
@@ -200,6 +221,33 @@
    },
    {
     "kreuz@common.close_button": { "$close_button_offset": [7.5, -3.5], "anchor_from": "right_middle", "anchor_to": "right_middle", "anims": ["@kaw_gitter.gleich_weg"] }
+   }
+  ]
+ },
+ "formgrund": {
+  "type": "panel",
+  "size": ["100%", "100%"],
+  "controls": [
+   {
+    "grau@common.dialog_background_hollow_3": {
+     "bindings": [
+      { "binding_name": "#title_text", "binding_condition": "always" },
+      { "binding_type": "view", "binding_condition": "always", "source_property_name": "(not (('%.9s' * #title_text) = '§b§a§u'))", "target_property_name": "#visible" }
+     ]
+    }
+   },
+   {
+    "eigen": {
+     "type": "image",
+     "keep_ratio": false,
+     "texture": "textures/kaw/gui/fenster/formular",
+     "size": ["100%", "100%"],
+     "layer": 1,
+     "bindings": [
+      { "binding_name": "#title_text", "binding_condition": "always" },
+      { "binding_type": "view", "binding_condition": "always", "source_property_name": "(('%.9s' * #title_text) = '§b§a§u')", "target_property_name": "#visible" }
+     ]
+    }
    }
   ]
  },
@@ -316,7 +364,7 @@
     "hover": { "type": "image", "keep_ratio": false, "texture": "$knopf_an", "size": ["100%", "100%"], "layer": 1 }
    },
    {
-    "wort@kaw_gitter.knopftext": { "shadow": true, "layer": 2, "text_alignment": "center" }
+    "wort@kaw_gitter.knopftext": { "color": [1, 1, 1], "shadow": true, "layer": 2, "text_alignment": "center" }
    }
   ]
  },
@@ -377,6 +425,8 @@
      "controls": [
       {
        "zurueck@kaw_gitter.zeichenknopf": {
+        "$kuerzel": "button.menu_inventory_drop",
+        "$ohne_kuerzel": false,
         "collection_index": 16,
         "offset": [6, 220],
         "$t": [20, 20],
@@ -556,6 +606,29 @@
    }
   ]
  },
+ "rasterfach": {
+  "type": "panel",
+  "size": "$t",
+  "anchor_from": "top_left",
+  "anchor_to": "top_left",
+  "$drauf": "textures/kaw/gui/fenster/reiter_drauf",
+  "$drauf_mass": ["100%", "100%"],
+  "controls": [
+   {
+    "bild@kaw_gitter.knopfbild": { "size": ["100%", "100%"], "layer": 1 }
+   },
+   {
+    "an@kaw_gitter.taste": {
+     "layer": 2,
+     "controls": [
+      {
+       "hover@kaw_gitter.drauf": {}
+      }
+     ]
+    }
+   }
+  ]
+ },
  "liste": {
   "type": "panel",
   "size": [400, 246],
@@ -578,11 +651,14 @@
      "$scroll_bar_right_padding_size": [0, 0],
      "anchor_from": "top_left",
      "anchor_to": "top_left",
-     "size": [234, 236],
+     "size": [234, 208],
      "offset": [6, 5],
      "layer": 2,
      "$scrolling_content": "kaw_gitter.reihen"
     }
+   },
+   {
+    "leiste@kaw_menue.leiste": { "layer": 3 }
    },
    {
     "seitentext@common.scrolling_panel": {
@@ -606,24 +682,10 @@
   "size": [400, 246],
   "controls": [
    {
-    "grund@kaw_gitter.bild": { "size": ["100%", "100%"], "texture": "textures/kaw/gui/fenster/lesen", "layer": 0 }
+    "grund@kaw_gitter.bild": { "size": ["100%", "100%"], "texture": "textures/kaw/gui/fenster/brief", "layer": 0 }
    },
    {
-    "titel": {
-     "type": "label",
-     "layer": 3,
-     "text": "#title_text",
-     "localize": false,
-     "color": [1, 0.87, 0.55],
-     "shadow": true,
-     "size": [350, "default"],
-     "anchor_from": "top_left",
-     "anchor_to": "top_left",
-     "offset": [12, 8],
-     "bindings": [
-      { "binding_name": "#title_text", "binding_condition": "always" }
-     ]
-    }
+    "titel@kaw_gitter.titel": { "size": [350, 20], "offset": [12, 4], "layer": 3 }
    },
    {
     "schliessen@kaw_gitter.schliessen": { "layer": 4 }
@@ -640,11 +702,14 @@
      "$scroll_bar_right_padding_size": [0, 0],
      "anchor_from": "top_left",
      "anchor_to": "top_left",
-     "size": [386, 214],
+     "size": [386, 186],
      "offset": [7, 26],
      "layer": 2,
      "$scrolling_content": "kaw_gitter.textundreihen"
     }
+   },
+   {
+    "leiste@kaw_menue.leiste": { "layer": 3 }
    }
   ]
  },
@@ -691,16 +756,37 @@
  },
  "reihe": {
   "type": "panel",
-  "size": ["100%", 27],
+  "size": ["100%", "100%cm + 1px"],
+  "bindings": [
+   { "binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons", "binding_condition": "always" },
+   { "binding_type": "view", "binding_condition": "always", "source_property_name": "(not (('%.3s' * #form_button_text) = '§0'))", "target_property_name": "#visible" }
+  ],
   "controls": [
    {
+    "mass": {
+     "type": "panel",
+     "size": ["100%", "100%c + 6px"],
+     "min_size": ["100%", 26],
+     "layer": 3,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "controls": [
+      {
+       "wort@kaw_gitter.knopftext": { "size": ["100% - 35px", "default"], "max_size": ["100% - 35px", 40], "anchor_from": "left_middle", "anchor_to": "left_middle", "offset": [32, 0] }
+      }
+     ]
+    }
+   },
+   {
     "taste@common.button": {
-     "size": ["100%", 26],
+     "size": ["100%", "100%sm"],
      "anchor_from": "top_left",
      "anchor_to": "top_left",
      "$pressed_button_name": "button.form_button_click",
      "bindings": [
-      { "binding_type": "collection_details", "binding_collection_name": "form_buttons", "binding_condition": "always" }
+      { "binding_type": "collection_details", "binding_collection_name": "form_buttons", "binding_condition": "always" },
+      { "binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons", "binding_condition": "always" },
+      { "binding_type": "view", "binding_condition": "always", "source_property_name": "((('%.6s' * #form_button_text) = '§a§1') * 120)", "target_property_name": "#default_focus_precedence" }
      ],
      "controls": [
       {
@@ -713,10 +799,7 @@
        "pressed": { "type": "image", "keep_ratio": false, "texture": "textures/kaw/gui/fenster/reihe_an", "size": ["100%", "100%"], "layer": 1 }
       },
       {
-       "bild@kaw_gitter.knopfbild": { "size": [18, 18], "layer": 2, "anchor_from": "left_middle", "anchor_to": "left_middle", "offset": [5, 0] }
-      },
-      {
-       "wort@kaw_gitter.knopftext": { "size": ["100% - 32px", "default"], "layer": 2, "anchor_from": "left_middle", "anchor_to": "left_middle", "offset": [28, 0], "max_size": ["100% - 32px", 20] }
+       "bild@kaw_gitter.knopfbild": { "size": [24, 24], "layer": 2, "anchor_from": "left_middle", "anchor_to": "left_middle", "offset": [4, 0] }
       }
      ]
     }
@@ -765,7 +848,21 @@
     "grund": { "type": "image", "keep_ratio": false, "texture": "textures/kaw/gui/fenster/kachel", "size": ["100%", "100%"], "layer": 1 }
    },
    {
-    "bild@kaw_gitter.knopfbild": { "size": [20, 20], "layer": 3, "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, 5] }
+    "bild@kaw_gitter.knopfbild": { "size": [24, 24], "layer": 3, "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, 3] }
+   },
+   {
+    "ziffer": {
+     "type": "label",
+     "$ziffer|default": "",
+     "text": "$ziffer",
+     "localize": false,
+     "color": [1, 1, 1],
+     "font_scale_factor": 0.7,
+     "layer": 3,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [4, 3]
+    }
    },
    {
     "wort@kaw_gitter.knopftext": {

@@ -37,7 +37,7 @@ ENGINE = {f"${name}": name in ("desktop_screen", "mouse", "win10_edition", "is_d
 KEYS = {"type", "size", "offset", "layer", "anchor_from", "anchor_to", "controls", "bindings", "texture", "uv", "uv_size", "color", "alpha", "text", "shadow",
         "text_alignment", "font_scale_factor", "line_padding", "bilinear", "keep_ratio", "orientation", "collection_name", "collection_index", "default_control",
         "hover_control", "pressed_control", "locked_control", "button_mappings", "focus_enabled", "visible", "ignored", "factory", "modifications", "max_size",
-        "renderer", "property_bag", "localize", "sound_name", "sound_volume", "sound_pitch", "clips_children", "default_focus_precedence", "anims"}
+        "renderer", "property_bag", "localize", "sound_name", "sound_volume", "sound_pitch", "clips_children", "default_focus_precedence", "anims", "min_size"}
 BOUND = {"#title_text", "#form_text", "#form_button_contents", "#form_button_text", "#form_button_texture", "#form_button_texture_file_system"}
 PICTURED = {"#texture", "#texture_file_system", "#visible", "#text", "#collection_length", "#default_focus_precedence", "#default_focus_precedence_gamepad", "#enabled", "#alpha", "#clip_ratio"}
 

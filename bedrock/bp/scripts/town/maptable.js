@@ -231,7 +231,7 @@ export function drawing(at, all, chosen, gangs = camps(at)) {
     let row = "", last = "";
     for (let i = -WIDE; i <= WIDE; i++) {
       const here = p => Math.round((p.x - at.x) / STEP) === i && Math.round((p.z - at.z) / STEP) === j, there = all.filter(here), mine = there.some(p => p.id === chosen), camp = !there.length && gangs.some(here);
-      const color = !i && !j ? "§f" : mine ? "§6" : there.length ? "§e" : camp ? "§c" : "§2", tile = !i && !j ? TILES.you : there.length ? TILES.town : camp ? TILES.castle : TILES.land;
+      const color = !i && !j ? "§f" : mine ? "§6" : there.length ? "§e" : camp ? "§c" : "§q", tile = !i && !j ? TILES.you : there.length ? TILES.town : camp ? TILES.castle : TILES.land;
       if (color !== last) row += (last = color);
       row += tile;
     }
@@ -245,7 +245,7 @@ const trek = (at, place) => t(`${G}distance`, Math.round(place.distance(at)), Ma
 async function choose(player, own, at, dimension) {
   const all = villages(dimension, at).slice(0, 24);
   await list(player, {
-    title: t(`${G}hint.1`), body: all.length ? lines(...drawing(at, all, own.goal)) : lines(join("§c", t(`${G}no_villages.1`)), join("§7", t(`${G}no_villages.2`))),
+    title: t(`${G}hint.1`), chart: all.length ? lines(...drawing(at, all, own.goal)) : undefined, body: all.length ? join("§8", t("kaw.town.table.scale", STEP)) : lines(join("§c", t(`${G}no_villages.1`)), join("§7", t(`${G}no_villages.2`))),
     entries: [...all.map(place => ({
       text: join(place.id === own.goal ? "§2" : "", villageName(place), " §8", arrow(at, place), ` ${Math.round(place.distance(at))}`), info: join("§8", t("kaw.town.table.wants", wants(place))), icon: `textures/items/${place.standing ? "map_filled" : "map_empty"}`,
       run: () => (own.goal = place.id, tables.touch()),
@@ -268,7 +268,6 @@ export async function openTable(player, key) {
     const own = tables.data[key];
     if (!own || !player.isValid) return;
     const now = gameTime(), { trip } = own, to = target(own), far = to?.distance(at), body = [], all = villages(dimension, at);
-    body.push(...drawing(at, all, own.goal), join("§8", t("kaw.town.table.scale", STEP)), "");
     if (trip) {
       const phase = ["outbound", "market", "homebound", "arriving"][own.by ? 3 : leg(trip, now)];
       body.push(join("§6", t(`${G}${phase}`), "§r ", t(`${G}${phase}.place`, trip.to)), phase === "arriving" ? join("§7", t(`${G}arriving.soon`)) : join("§7", t(`${G}left`, clockOf(trip.back - now)), " · ", t(`${G}${trip.escort ? "with" : "without"}_escort`)));
@@ -280,7 +279,7 @@ export async function openTable(player, key) {
     for (const camp of camps(at).slice(0, 3)) body.push(join("§c", t(`${G}camp`, camp.name), " §7", arrow(at, camp), " ", rough(camp.x - at.x, camp.z - at.z), " · ", t(`${G}camp.${camp.state}`), " · ", price(camp.reward)));
     if (own.last) body.push(join(own.last.robbed ? "§c" : "§7", t(`${G}${own.last.robbed ? "last.robbed" : "last"}`), " ", price(own.last.pay)));
     const again = await list(player, {
-      title: nameOf(TABLE), body: lines(...body),
+      title: nameOf(TABLE), chart: lines(...drawing(at, all, own.goal)), body: lines(...body, "", join("§8", t("kaw.town.table.scale", STEP))),
       entries: [
         !trip && { text: t(`${G}hint.1`), info: to ? join("§2", villageName(to)) : undefined, icon: "textures/items/map_filled", run: () => choose(player, own, at, dimension).then(() => true) },
         { text: t("kaw.town.table.load"), info: join("§8", t("kaw.town.stall.room", SHELVES - own.g.length)), icon: "textures/ui/color_plus", run: () => putOut(player, own.g, SHELVES).then(() => (tables.touch(), true)) },

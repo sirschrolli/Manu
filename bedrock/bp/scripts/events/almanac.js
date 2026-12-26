@@ -45,4 +45,7 @@ hubBody(() => {
   const until = daysUntil();
   return [join(SEASON_COLOR[season()], todayLine()), join("§7", key("next", feastName(festivalOf(day() + until).id), inDays(until)))];
 }, { order: 40, tiles: true });
-menuEntry({ order: 64, text: () => join(key("menu"), "§r §8", seasonName(season())), get icon() { return `textures/kaw/gui/season/${season()}`; }, run: openAlmanac });
+menuEntry({
+  order: 64, get icon() { return `textures/kaw/gui/season/${season()}`; }, run: openAlmanac,
+  text: () => join(key("menu"), "§r §8", seasonName(season())), tile: () => lines(key("menu"), join("§7", seasonName(season()))),
+});

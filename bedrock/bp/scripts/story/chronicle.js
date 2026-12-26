@@ -5,7 +5,7 @@ import { ask } from "../core/bus.js";
 import { command } from "../core/components.js";
 import { everyone } from "../core/everyone.js";
 import { hubBody, menuEntry, openHub } from "../core/hub.js";
-import { list } from "../core/menu.js";
+import { list, STATE } from "../core/menu.js";
 import { option } from "../core/options.js";
 import { actionbar, join, lines, para, t, tell } from "../core/text.js";
 import { every, guard, later, soon } from "../core/time.js";
@@ -95,7 +95,7 @@ function dragons(player) {
     else if (phase === DEFEATED) state = join("§6", said("dragon.defeated"));
     else if (phase === AWAKE) state = join("§c", said("dragon.awake"));
     else state = join("§7", said(known ? "dragon.sleeps" : "dragon.rumor", t(`lair.kingdomsatwar.${element}.${known ? "name" : "hint"}`), where(player, place, known)));
-    return [name, join("   ", state, "§r")];
+    return [name, join("§r    ", state, "§r")];
   });
 }
 
@@ -157,8 +157,7 @@ export function openChapters(player) {
       ...PARTS.map(part => {
         const label = part.id === "dragons" ? part.numeral : part.first.numeral;
         if (part.first.index > now.index) return { text: join(`§8${icons.LOCK} ${label}  · · ·`) };
-        const mark = part.last.index < now.index ? icons.CHECK : icons.HERE;
-        return { text: join(`${mark} ${label}  `, t(`chapter.kingdomsatwar.${part.id}.short`)), run: p => openChapter(p, part) };
+        return { text: join(`${label}  `, t(`chapter.kingdomsatwar.${part.id}.short`)), icon: STATE[part.last.index < now.index ? "done" : "active"], run: p => openChapter(p, part) };
       }),
       { text: t("kaw.story.back"), run: openChronicle },
     ],
@@ -213,6 +212,7 @@ export function openPlaces(player) {
   return list(player, { title: t("kaw.story.places"), body: lines(...body), entries: [{ text: t("kaw.story.guide"), icon: ICON("dragon_compass_icon"), run: openGuide }, { text: t("kaw.story.back"), run: openChronicle }] });
 }
 
+const BOSS_PICTURE = { dragons: "fire_dragon_scale", mages: "aetherit_staff_icon", great: "jeweled_crown", keepers: "master_die" };
 export function openBosses(player) {
   const groups = STORY.bosses ?? {};
   const won = id => seal.data.bosses[id] ?? 0;
@@ -221,12 +221,12 @@ export function openBosses(player) {
     body: t("kaw.story.bosses.body", Object.values(groups).flat().filter(id => won(id)).length, Object.values(groups).flat().length),
     entries: [
       ...Object.entries(groups).map(([group, ids]) => ({
-        text: t(`kaw.story.bosses.${group}`), info: t("kaw.story.bosses.count", ids.filter(id => won(id)).length, ids.length),
+        text: t(`kaw.story.bosses.${group}`), info: t("kaw.story.bosses.count", ids.filter(id => won(id)).length, ids.length), icon: ICON(BOSS_PICTURE[group] ?? "shattered_crown"),
         run: p => list(p, {
           title: t(`kaw.story.bosses.${group}`),
           body: lines(...ids.flatMap(id => [
             join(won(id) ? `${icons.SKULL} §6` : "§f", creatureName(id), won(id) > 1 ? ` §7×${won(id)}` : "", "§r"),
-            join("   §7", t("kaw.story.bosses.where", t(`kaw.boss.${id.replace(/^.*:/, "")}.where`)), "§r")])),
+            join("§7    ", t("kaw.story.bosses.where", t(`kaw.boss.${id.replace(/^.*:/, "")}.where`)), "§r")])),
           entries: [{ text: t("kaw.story.back"), run: openBosses }],
         }),
       })),

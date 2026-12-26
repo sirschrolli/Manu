@@ -9,8 +9,10 @@ import { ItemStack } from "@minecraft/server";
 import { ACCESSORIES } from "../data/accessories.js";
 import { ARMS, NODES } from "../data/hero.js";
 import { FIRST_NODE, ORDER } from "../data/tree_order.js";
-import { COLUMNS, FIRST_TILE, PAGES, ROWS } from "../data/windows.js";
+import { COLUMNS, FIRST_TILE, ICONS, PAGES, ROWS } from "../data/windows.js";
+import { chosen } from "../hero/abilities.js";
 import { forgetLook } from "../hero/look.js";
+import { openAbilities, openHero } from "../hero/menu_window.js";
 import { set, setting } from "../hero/settings.js";
 import { hero } from "../hero/state.js";
 import { unequip, worn } from "../hero/worn.js";
@@ -236,9 +238,11 @@ probe("Held: Hauptmenü, Einstellungen, Größe der Fenster", async ({ ok, equal
   // Kacheln: der Held vorn, die Bücher und die Einstellungen in der letzten Reihe, daneben das Kapitel
   scene("Hauptmenü");
   const [hub] = await click(openHub), at = key => hub.buttons.findIndex(b => b.run && text(b).includes(key));
-  equal([hub.page, hub.buttons.length <= FIRST_TILE + COLUMNS * ROWS + 2], [PAGES.hub, true], "das Hauptmenü ist gezeichnet");
-  equal([at("kaw.hero.menu"), at("tree.title"), at("accessories.title")], [1, 2, 3], "die erste Reihe gehört dem Helden");
+  equal([[PAGES.hub, PAGES.hub_first].includes(hub.page), hub.buttons.length <= FIRST_TILE + COLUMNS * ROWS + 2], [true, true], "das Hauptmenü ist gezeichnet");
+  equal(["kaw.hero.menu", "tree.title", "accessories.title", "kingdomsatwar:backpack"].map(at), [1, 2, 3, 4], "die erste Reihe gehört dem Helden, der Rucksack liegt blass da");
+  equal(["kaw.story.menu", "kaw.quest.book", "lobby.title", "kaw.progress.title", "kaw.town.menu", "kaw.war.realms", "kaw.begleiter.menu", "kaw.war.army.tile"].map(at).filter((spot, i) => spot >= 0 && spot !== 5 + i), [], "jede Kachel hat ihren festen Platz");
   ok(at("kaw.options.title") > FIRST_TILE + COLUMNS * (ROWS - 1), `die Einstellungen liegen in der letzten Reihe: ${at("kaw.options.title")}`);
+  equal([at("kaw.hero.keys.tile") > at("kaw.hub.books"), (await click(openHub, "kaw.hero.keys.tile"))[1]?.page, (await click(openHub, 4))[1]?.page], [true, PAGES.note, PAGES.note], "Tasten und der Weg zum Rucksack: je ein Brief");
   equal(hub.buttons.filter(b => b.run && !b.icon).length, 0, "jede Kachel hat ein Bild");
   // Einstellungen: ein Klick stellt um, dieselbe Seite steht wieder da
   scene("Einstellungen");
@@ -257,10 +261,45 @@ probe("Held: Hauptmenü, Einstellungen, Größe der Fenster", async ({ ok, equal
   await click(openHub, "kaw.options.title");
   set(me, "windows", "normal");
   // Ja oder nein, ein langer Text: das Lesefenster
+  seen.length = 0;
   const asked = confirm(me, { title: t("kaw.intro.watch"), body: t("kaw.hero.windows.how"), yes: t("gui.yes"), no: t("gui.no") });
   await asked;
   await list(me, { title: "Lang", body: lines(...Array.from({ length: 12 }, () => t("kaw.options.view.body"))), entries: [{ text: t("gui.back"), run: () => 1 }, { header: "Mehr" }, { text: "Nur Text" }, { divider: true }, { text: "Noch einer", info: "§8mit zweiter Zeile", run: () => 1 }] });
-  equal(seen.at(-1).page, PAGES.read, "viel Text: das Lesefenster");
+  equal(seen.map(window => window.page), [PAGES.note, PAGES.read], "Ja oder nein: ein Brief; viel Text mit mehr darunter: das Lesefenster");
+  // Fächer mit Bildern: blättern, ein Ding anklicken, zurück auf dieselbe Seite
+  scene("Fächer");
+  const picks = [], show = () => list(me, { icons: true, title: "Fächer", body: "Hundert Äpfel", entries: [
+    ...Array.from({ length: 100 }, (_, i) => ({ text: `Apfel ${i}`, info: "§7rot", icon: "textures/items/apple", run: () => (picks.push(i), show()) })),
+    { text: "Alle nehmen", run: () => picks.push("alle") }, { text: t("gui.back"), run: () => picks.push("zurück") }] });
+  await click(show, "kaw.menu.next", "Apfel 90", "Alle nehmen");
+  equal([picks, seen.map(window => window.page).filter(page => page !== PAGES.icons)], [[90, "alle"], []], "Raster: blättern, wählen, eine Aktion");
+  const apples = window => window.buttons.filter(b => b.icon?.endsWith("apple")).length;
+  equal(seen.slice(0, 3).map(apples), [ICONS, 100 - ICONS, 100 - ICONS], "nach der Wahl dieselbe Seite");
+  // „Zurück“ steht immer im ersten Knopf, mit seinem eigenen Bild; gibt es keins, schließt er. Lange Listen blättern in der Leiste.
+  scene("Leiste");
+  const windows = [];
+  watchWindows((_, window) => void windows.push(window));
+  const rows = n => Array.from({ length: n }, (_, i) => ({ text: `Nr. ${i}`, info: "§7x", run: () => undefined })), signs = ({ entries }) => entries.slice(0, 5).map(e => [JSON.stringify(e.text).match(/§0(§.)?/)?.[1] ?? "", e.icon?.split("/").pop() ?? ""].join(":"));
+  await click(() => list(me, { title: "Kurz", entries: [{ text: join("§8", t("kaw.admin.back")), icon: "textures/items/apple", run: () => 1 }, ...rows(4)] }));
+  await click(() => list(me, { title: "Rücken", entries: [{ text: t("accessory.kingdomsatwar.slot.back"), run: () => 1 }, ...rows(4)] }));
+  await click(() => list(me, { title: "Ende", entries: [...rows(4), { text: t("kaw.trade.bye"), run: () => 1 }] }));
+  await click(() => list(me, { title: "Lang", entries: [...rows(40), { text: t("gui.back"), run: () => 1 }] }));
+  watchWindows(undefined);
+  equal(windows.map(signs), [["§a:zurueck", ":punkt", ":punkt", ":punkt", ":punkt"], ["§a:schluss", ":punkt", ":punkt", ":punkt", ":punkt"], ["§a:schluss", ":punkt", ":punkt", ":punkt", ":punkt"], ["§a:zurueck", "§r:", "§c:", "§d:", ":punkt"]], "die Leiste unten");
+  // Rad und Karten wie in Java: feste Plätze; passt es nicht darauf, ist es eine Liste
+  scene("Rad und Karten");
+  teach(me, { sprint: 1, war_cry: 1 }, 60);
+  watchWindows((_, window) => void windows.push(window));
+  windows.length = 0;
+  const ability = await click(openAbilities, "ability.war_cry", "ability.war_cry");
+  equal([ability.map(({ page }) => page), chosen(me), windows[1].entries.length, windows[1].entries.filter(e => /§a§1/.test(JSON.stringify(e.text))).length], [[PAGES.wheel_wide, PAGES.wheel_wide, PAGES.note], "war_cry", 10, 1], "Rad der Fähigkeiten: wählen, dann mehr darüber");
+  const [sheet] = await click(openHero);
+  equal([sheet.page, sheet.buttons.length >= 4, sheet.buttons.every(b => b.icon)], [PAGES.sheet, true, true], "das Heldenblatt: lauter Kacheln mit Bild");
+  const laid = n => list(me, { title: "Karten", body: t("kaw.mode.body"), cards: true, entries: rows(n) });
+  await click(() => laid(3));
+  await click(() => laid(5));
+  watchWindows(undefined);
+  equal(windows.slice(-2).map(({ grid, entries }) => [grid, entries.length]), [[PAGES.cards, 5], [PAGES.list, 6]], "drei Karten liegen aus, fünf sind eine Liste");
   // Listen von Minecraft: wie früher
   set(me, "windows", "plain");
   const [gray] = await click(openHub);

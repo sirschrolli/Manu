@@ -108,7 +108,7 @@ function open(player) {
   if (!slot) return undefined;
   const bag = contents(slot.getItem()), all = sorted(bag), loose = slots(player).filter(s => s.hasItem() && isFish(s.typeId)).reduce((sum, s) => sum + s.amount, 0);
   return list(player, {
-    title: t("gui.kingdomsatwar.fish_bag.title"),
+    icons: true, title: t("gui.kingdomsatwar.fish_bag.title"),
     body: lines(join(t("gui.kingdomsatwar.fish_bag.level", bag.level + 1), "  ", t("gui.kingdomsatwar.fish_bag.fill", totalOf(bag), capacity(bag.level))),
       join("§7", t(all.length ? "kaw.bag.hint" : "gui.kingdomsatwar.fish_bag.empty")), join("§8", t("item.kingdomsatwar.fish_bag.hint.upgrade"))),
     entries: [

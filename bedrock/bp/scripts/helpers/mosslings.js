@@ -56,7 +56,7 @@ kind(GAME, {
 const may = player => leads(player) || everyone().length < 2;
 export const openMossy = player => list(player, {
   title: t("kingdomsatwar.configuration.spiderLook"), body: t(may(player) ? "kaw.helfer.moos.body" : "kaw.helfer.moos.no"),
-  entries: may(player) ? [false, true].map(value => ({
+  cards: true, entries: may(player) ? [false, true].map(value => ({
     text: t(`kingdomsatwar.configuration.spiderLook.${value ? "moosling" : "detailed"}`), icon: value ? "textures/blocks/moss_block" : "textures/items/spider_eye",
     run() {
       setMossy(value);

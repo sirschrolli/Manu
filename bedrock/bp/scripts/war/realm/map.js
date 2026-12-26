@@ -42,10 +42,10 @@ const far = (player, realm) => {
 export function openMap(player) {
   const over = player.dimension.id === "minecraft:overworld", seen = realmsSeen(player), { x, z } = player.location, here = over && realmAt(x, z), mine = townOf(player.id);
   const near = over ? realmsAround(x, z, 2200) : [], known = realm => realm.great || seen.includes(realm.id), all = [...near.filter(known), ...greatRealms().filter(r => !near.includes(r))];
-  const body = over ? [...drawing(player), "", here ? join(t("kaw.war.map.here"), " ", known(here) ? colored(here) : t("kaw.war.map.unknown")) : undefined, t("kaw.war.map.scale", STEP)].filter(Boolean) : [t("kaw.war.map.elsewhere")];
+  const body = over ? [here ? join(t("kaw.war.map.here"), " ", known(here) ? colored(here) : t("kaw.war.map.unknown")) : undefined, t("kaw.war.map.scale", STEP)].filter(Boolean) : [t("kaw.war.map.elsewhere")];
   if (mine && stonesOf(mine).length) body.push(join("§b", t("kaw.war.map.land", mine.name, morgen(mine)), "§r"));
   return list(player, {
-    title: t("kaw.war.realms"), body: lines(...body),
+    title: t("kaw.war.realms"), chart: over ? lines(...drawing(player)) : undefined, body: lines(...body),
     entries: [
       ...all.map(realm => ({ text: fullName(realm), info: join(over ? `${far(player, realm)} · ` : "", standingName(standing(realm, player.id))), icon: realm.icon, run: () => openRealm(player, realm) })),
       allTowns().length > 1 && { text: t("gui.kingdomsatwar.town.realms.title"), icon: "textures/kaw/item/command_baton", run: () => openLords(player, () => openMap(player)) },

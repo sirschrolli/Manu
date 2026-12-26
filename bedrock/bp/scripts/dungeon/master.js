@@ -7,7 +7,7 @@ import { manuelAtGate, placeManuel, roomBoss, startBossRoom } from "../boss/huet
 import { on } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
-import { confirm, list } from "../core/menu.js";
+import { confirm, drawn, list } from "../core/menu.js";
 import { join, lines, t, tell } from "../core/text.js";
 import { every, guard, later, report } from "../core/time.js";
 import { placeOf } from "../world/places.js";
@@ -156,12 +156,11 @@ export async function table(entity, player) {
   sound(entity.dimension, "BOOK_PAGE_TURN", entity.location, { pitch: 0.9 });
   clatter(entity.dimension, entity.location, 0.5);
   const chosen = choice(gate), theme = DungeonTheme.byId(gate.theme) ?? DungeonTheme.CRYPT;
-  const entries = [0, 1, 2, 3].flatMap(stage => [
-    { header: join(window_("stage", stage), ": ", window_(`stage.${stage}`)) },
-    { text: lines(...effects(stage).map(parts => join(...parts))) },
-    { text: stage === chosen ? join("§l", window_("chosen")) : t("kaw.dungeon.master.choose"), run: () => stage },
-  ]);
-  const stage = await list(player, { title: window_("title"), body: lines(window_("greeting"), "", window_("beyond", t(`dungeon.kingdomsatwar.theme.${theme}`)), window_("hint")), entries });
+  const told = stage => lines(...effects(stage).map(parts => join(...parts))), name = stage => join(window_("stage", stage), ": ", window_(`stage.${stage}`));
+  // gezeichnet liegen vier Karten auf dem Tisch, sonst ist es eine Liste
+  const entries = drawn(player) ? [0, 1, 2, 3].map(stage => ({ text: join(stage === chosen ? "§a" : "§6", name(stage), "§r"), info: told(stage), card: `textures/kaw/gui/karten/stufe_${stage}`, focus: stage === chosen, run: () => stage }))
+    : [0, 1, 2, 3].flatMap(stage => [{ header: name(stage) }, { text: told(stage) }, { text: stage === chosen ? join("§l", window_("chosen")) : t("kaw.dungeon.master.choose"), run: () => stage }]);
+  const stage = await list(player, { title: join(window_("title"), " – ", t(`dungeon.kingdomsatwar.theme.${theme}`)), body: lines(window_("greeting"), join("§7", window_("hint"))), entries, cards: true });
   if (stage === undefined) return;
   if (stage >= MAX && !(await confirm(player, { title: window_(`stage.${stage}`), body: window_("hint_max"), yes: t("kaw.dungeon.master.sure"), no: t("kaw.dungeon.admin.back") }))) return;
   if (!entity.isValid || !player.isValid || Math.hypot(entity.location.x - player.location.x, entity.location.y - player.location.y, entity.location.z - player.location.z) > TALK) return;

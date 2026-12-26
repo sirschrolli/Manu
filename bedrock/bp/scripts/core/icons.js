@@ -1,4 +1,4 @@
-// Bild und Name eines Gegenstands für Fenster: `{ text: nameOf(id), icon: iconOf(id) }`. Blöcke haben nur ein Bild, wenn ein Händler sie führt
+// Bild und Name eines Gegenstands für Fenster: `{ text: nameOf(id), icon: iconOf(id) }`; das Bild eines Wesens: `creatureIcon(art)`. Blöcke haben nur ein Bild, wenn ein Händler sie führt
 // (tools/kaw/icons.py), Dinge von Minecraft, wenn sie in den Waren stehen (data/town_goods.js) – sonst gibt es `undefined`, und der Knopf bleibt ohne.
 import { ItemStack } from "@minecraft/server";
 import { ICONS } from "../data/icons.js";
@@ -14,6 +14,14 @@ export function iconOf(id) {
   }
   const name = id.slice(MOD.length), other = ICONS[name];
   return other === undefined ? `textures/kaw/item/${name}` : other[0] === "/" ? other.slice(1) : `textures/kaw/item/${other}`;
+}
+
+/** Wer kein Spawn-Ei mit eigenem Bild hat – oder ein besseres. */
+const EGGS = { ocelot: undefined, rabbit: undefined, shadow_dragon: undefined, ender_dragon: undefined, dungeon_master: "textures/kaw/item/master_die" };
+/** Das Bild eines Wesens für Listen: sein Spawn-Ei. */
+export function creatureIcon(type) {
+  const name = type.replace(/^.*:/, "").replace(/_boss$/, "");
+  return name in EGGS ? EGGS[name] : `textures/kaw/item/${name}_spawn_egg`;
 }
 
 const names = new Map();

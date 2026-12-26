@@ -45,7 +45,7 @@ export function bookMenu(player) {
   return list(player, {
     title: t("gui.kingdomsatwar.fish_book.title"),
     body: lines(t("fishing.kingdomsatwar.book.treasures", log.total, log.treasures), join("§7", t("kaw.book.kinds", kinds, COUNT)), "", join("§b", whenNext())),
-    entries: CHAPTERS.map(name => ({ text: t(`fishing.kingdomsatwar.chapter.${name}`), info: tally(caught(player, name), total(name)), run: () => chapterMenu(player, name) })),
+    entries: CHAPTERS.map(name => ({ text: t(`fishing.kingdomsatwar.chapter.${name}`), info: tally(caught(player, name), total(name)), icon: `textures/kaw/gui/fenster/wasser_${name}`, run: () => chapterMenu(player, name) })),
   });
 }
 const back = run => ({ text: t("kaw.menu.back"), run });
@@ -59,7 +59,7 @@ function nearFirst(player, all) {
 function chapterMenu(player, name) {
   return list(player, {
     title: t(`fishing.kingdomsatwar.chapter.${name}`), body: t(`fishing.kingdomsatwar.chapter.${name}.tip`),
-    entries: [...nearFirst(player, waters(name)).map(group => ({ text: group.name, info: tally(caught(player, name, group), group.fish.length), run: () => waterMenu(player, name, group) })), back(() => bookMenu(player))],
+    entries: [...nearFirst(player, waters(name)).map(group => ({ text: group.name, info: tally(caught(player, name, group), group.fish.length), icon: `textures/kaw/gui/fenster/wasser_${name}`, run: () => waterMenu(player, name, group) })), back(() => bookMenu(player))],
   });
 }
 
@@ -72,13 +72,13 @@ const order = (log, fish) => {
 function waterMenu(player, name, group) {
   const log = logOf(player);
   return list(player, {
-    title: group.name, body: t(`fishing.kingdomsatwar.chapter.${name}`),
+    icons: true, title: group.name, body: lines(t(`fishing.kingdomsatwar.chapter.${name}`), join("§7", tally(caught(player, name, group), group.fish.length))),
     entries: [
       ...order(log, group.fish).map(number => {
         const fish = species(number), known = log.fish[fish.id];
         return {
           text: known ? fishName(fish.id) : "???", icon: picture(fish, known), info: join(t(`fishing.kingdomsatwar.rarity.${RARITIES[fish.rarity]}`), known ? ` · ${known[1]} cm · ×${known[0]}` : ""),
-          run: () => fishPage(player, name, group, fish),
+          about: known && (() => lines(join("§l", fishName(fish.id), "§r"), describe(log, fish))), run: () => fishPage(player, name, group, fish),
         };
       }), back(() => chapterMenu(player, name)),
     ],

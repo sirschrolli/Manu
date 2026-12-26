@@ -4,7 +4,7 @@ import { ask, on } from "../core/bus.js";
 import { price } from "../core/coins.js";
 import { hubBody, menuEntry } from "../core/hub.js";
 import { tappable } from "../core/tap.js";
-import { confirm, list } from "../core/menu.js";
+import { confirm, list, STATE } from "../core/menu.js";
 import { book } from "../core/store.js";
 import { join, lines, t, tell } from "../core/text.js";
 import { later } from "../core/time.js";
@@ -60,7 +60,7 @@ export function openBoard(player, herald) {
     const state = chains.stateOf(player, entry);
     const info = state === "active" ? t("gui.kingdomsatwar.chains.chapter_of", chains.log(player).chapter + 1, entry.steps.length) : state === "locked" ? t("gui.kingdomsatwar.chains.locked", [0, 0, 30, 80][entry.tier])
       : state === "done" ? t("gui.kingdomsatwar.chains.done") : t("gui.kingdomsatwar.chains.chapters", entry.steps.length);
-    entries.push({ text: join(state === "locked" ? `${icons.LOCK} ` : state === "done" ? `${icons.CHECK} ` : state === "active" ? `${icons.HERE} ` : "", chains.chainName(entry)), info, run: p => openChain(p, herald, entry) });
+    entries.push({ text: chains.chainName(entry), info, icon: STATE[state], run: p => openChain(p, herald, entry) });
   }
   const body = [];
   if (herald) body.push(join("§7", t("gui.kingdomsatwar.quests.fresh", minutes(untilTomorrow())), "§r"));

@@ -1,8 +1,8 @@
 // Fenster. Alle warten, bis der Spieler frei ist (sonst ginge das Fenster verloren, wenn gerade der Chat offen ist).
 import { system } from "@minecraft/server";
 import { ActionFormData, FormCancelationReason, MessageFormData, ModalFormData } from "@minecraft/server-ui";
-import { PAGES, SIZE, VEIL } from "../data/windows.js";
-import { onGamepad } from "./device.js";
+import { BAR, FEET, FIRST_ICON, ICONS, PAGES, PAPER, PLACES, SIZE, VEIL } from "../data/windows.js";
+import { onGamepad, onTouch } from "./device.js";
 import { ink } from "./ink.js";
 import { refresh } from "./screen.js";
 import { report } from "./time.js";
@@ -38,15 +38,26 @@ export const windowLook = how => void (look = { ...look, ...how });
 /** "normal", "big" oder "huge", wenn er die gezeichneten Fenster hat. */
 export const drawn = player => look.of(player);
 /** Ein Text mit unsichtbaren Zeichen davor – so flach wie möglich, denn ein Fenster hat bis zu sechzig davon. */
-const led = (signs, text) => ({ rawtext: [{ text: signs }, ...ink(text).rawtext] });
+const led = (signs, text, ground) => ({ rawtext: [{ text: signs }, ...ink(text, ground).rawtext] });
 const veil = (player, page) => `${VEIL}${SIZE[page === PAGES.size ? "normal" : look.of(player) ?? "normal"]}${page}§r`;
 
+// Zwei Häute, dieselben Seiten: Siedlung, Aufträge, Handel, Heer, Geschichte und Bücher liegen wie in Java auf Pergament; der Held, seine Zauber und Sterne,
+// Dungeon, Einstellungen und alles für den Spielleiter bleiben dunkel mit goldenem Rand. Es zählt der erste Schlüssel im Titel (ein bloßer Name: Pergament).
+const DARK = new RegExp(["^(accessory|constellation|hero|rune|spell|vampire|enchantment)\\.kingdomsatwar", "^kaw\\.(hero|options|admin|mode|magie|dungeon|helfer|hub\\.(admin|more|title)|events\\.(admin|vampire)|\\w+\\.admin)\\b",
+  "^gui\\.kingdomsatwar\\.(accessories|blood_path|character|spell_wheel|star_chart|tarot|tree)\\b", "^container\\.(beacon$|kingdomsatwar\\.(magic_table|rune_forge))", "^screen\\.kingdomsatwar\\.dungeon_master",
+  "^kingdomsatwar\\.configuration", "^entity\\.kingdomsatwar:vampire"].join("|"));
+const firstKey = text => text?.translate ?? text?.rawtext?.map(firstKey).find(Boolean);
+const onPaper = title => !DARK.test(firstKey(title) ?? "");
+
 /** So kurz nach dem Aufgehen (Ticks) gilt ein Klick noch als zweiter eines Doppelklicks: Er galt dem Fenster davor. Wie weit der Server weg ist, spielt keine
- *  Rolle – beide Klicks sind gleich lange unterwegs. */
+ *  Rolle – beide Klicks sind gleich lange unterwegs. Kam das Fenster nicht aus einem anderen (die Buch-Taste, ein Händler), zählt auch der schnellste. */
 const HASTY = 5;
+/** Spieler -> Tick, in dem er zuletzt etwas gewählt hat */
+const chose = new Map();
 /** Zeigt ein Formular, bis er wirklich etwas gewählt hat, und gibt die Nummer zurück. `quick`: ein Knopf, der auch gleich noch einmal gedrückt werden darf. */
 async function pick(form, player, { quick, takes = () => true } = {}) {
   const inOurs = !!look.of(player);
+  let follows = system.currentTick - (chose.get(player.id) ?? -100) < 2 * HASTY;
   for (;;) {
     let since;
     const selection = (await show({ show: to => ((since = system.currentTick), form.show(to)) }, player))?.selection;
@@ -55,7 +66,9 @@ async function pick(form, player, { quick, takes = () => true } = {}) {
       return undefined;
     }
     if (inOurs) look.used?.(player);
-    if (takes(selection) && (selection === quick || system.currentTick - since >= HASTY)) return selection;
+    chose.set(player.id, system.currentTick);
+    if (takes(selection) && (selection === quick || !follows || system.currentTick - since >= HASTY)) return selection;
+    follows = true;
   }
 }
 
@@ -89,10 +102,25 @@ async function waitFor(form, player) {
 }
 
 // Ein Handy zeigt etwa acht Knöpfe auf einmal, und durch fünfhundert Fische rollt niemand: Was mehr als MOST Knöpfe hat, liegt auf Seiten zu je PAGE.
-// Unten steht „Weiter“, auf den hinteren Seiten oben „Seite zurück“, bei sehr vielen auch „Seite wählen“. „Zurück“ bleibt auf jeder Seite, die Überschrift
-// über den Knöpfen wiederholt sich, und wer von einem Eintrag zurückkommt, landet wieder auf derselben Seite.
+// Gezeichnet blättern dann zwei Pfeile in der Leiste unten; in Mojangs Listen steht unten „Weiter“, auf den hinteren Seiten oben „Seite zurück“, bei sehr vielen
+// auch „Seite wählen“. Die Überschrift über den Knöpfen wiederholt sich, und wer von einem Eintrag zurückkommt, landet wieder auf derselben Seite.
+// „Zurück“ steht immer an derselben Stelle: gezeichnet unten links in der Leiste (gibt es kein Zurück, steht dort „Schließen“), sonst als letzter Knopf.
 const MOST = 24, PAGE = 16, MANY = 5;
-const isBack = entry => !!entry.run && (/(^|\.)back$/.test(entry.text?.translate ?? "") || !!entry.text?.rawtext?.some(part => /^(gui|kaw\.hero)\.back$/.test(part.translate ?? "")));
+/** Der Schlüssel eines Textes, der sonst höchstens Farbzeichen enthält. */
+const keyOf = text => {
+  if (text?.translate) return text.with ? "" : text.translate;
+  const told = text?.rawtext?.filter(part => part.text === undefined || part.text.replace(/§./g, "") !== "");
+  return told?.length === 1 ? keyOf(told[0]) : "";
+};
+const ENDS = new Set(["gui.close", "gui.done", "kaw.war.close", "kaw.town.stall.close", "kaw.trade.bye", "kaw.riddle.close", "kaw.map.close", "kaw.dig.tablets.away"]);
+/** Führt der Knopf eine Seite zurück (der Platz „Rücken“ heißt auch „back“)? Und schließt er nur? */
+const isBack = ({ text, run }) => !!run && /(^|(?<!\.slot)\.)back$/.test(keyOf(text)), isEnd = ({ text, run }) => !!run && ENDS.has(keyOf(text));
+const SIGNS = "textures/kaw/gui/fenster/";
+/** „Zurück“ und „Schließen“ tragen überall dasselbe Zeichen; eine Reihe ohne Bild bekommt in unseren Fenstern einen Punkt. */
+const signOf = entry => (isBack(entry) ? `${SIGNS}zurueck` : `${SIGNS}schluss`), DOT = `${SIGNS}punkt`;
+const shut = { text: t("gui.close"), run: () => undefined };
+/** Bilder für Reihen, die sagen, wie weit etwas ist: gesperrt, geschafft, hier geht es weiter. */
+export const STATE = { locked: "textures/kaw/gui/hero/lock", done: `${SIGNS}gewaehlt`, active: `${SIGNS}weiter` };
 
 function pagesOf(entries) {
   if (entries.filter(entry => entry.run && !isBack(entry)).length <= MOST) return [entries];
@@ -117,6 +145,16 @@ function pagesOf(entries) {
 
 /** Spieler -> { deep: wie viele Listen ineinander offen sind, at: Map(Titel -> Seite) } */
 const places = new Map();
+/** Blättern: eine Seite zurück, eine weiter, zu einer beliebigen (für `list(…, { turns })`, wenn ein Fenster selbst Seiten hat). `turn(to)` gibt zurück, was der
+ *  Knopf zur Seite `to` tut. */
+export function turnsOf(player, now, count, turn) {
+  if (count < 2) return undefined;
+  const before = now > 0 ? turn(now - 1) : undefined, after = now < count - 1 ? turn(now + 1) : undefined;
+  return { before, after, at: [now + 1, count], jump: count === 2 ? before ?? after : async () => {
+    const wanted = await form(player, { title: t("kaw.menu.choose_page"), fields: [{ type: "slider", label: t("kaw.menu.page.slider"), min: 1, max: count, value: now + 1 }] });
+    return turn(wanted ? Math.round(wanted[0]) - 1 : now)(player);
+  } };
+}
 
 /** Spieler -> { home, title }: Was das Hauptmenü öffnet, bekommt unten „Zurück“ dorthin, wenn es selbst keins hat – nur sein erstes Fenster, nicht die dahinter. */
 const homes = new Map();
@@ -141,10 +179,19 @@ function withHome(player, title, entries) {
 /**
  * Eine Liste zum Antippen. `entries`: { text, icon, run, info, focus } – `icon` ist ein Bildpfad, `run` läuft beim Antippen, `focus`: Hier beginnt man mit dem
  * Controller; ein Eintrag ohne `run` ist nur Text, { header } eine Überschrift, { divider: true } eine Trennlinie. Gibt zurück, was `run` zurückgibt.
+ * `icons`: Es sind viele Dinge mit eigenem Bild (Fische, Waren, Gerichte) – gezeichnet liegen sie in Fächern nebeneinander wie in einer Truhe, und was es ist,
+ * zeigt sich unter der Maus (`about()`: mehr als Text und Zusatz). `rows`: immer Reihen, auch wenn es nur zwei Knöpfe sind. `cards`: bis zu
+ * vier große Karten nebeneinander, darauf das Bild `card` (sonst `icon`) und die Schrift; mit `bare` nur das Bild.
+ * `wheel`: bis zu acht Dinge im Kreis, `focus` leuchtet, `closed` hat eine silberne Fassung, was kein `run` hat, ist nur Auskunft; `middle`: was in der Mitte steht (wheel_ui.py).
+ * `sheet`: bis zu acht Kacheln neben der Figur des Spielers, `middle` steht unter ihr (sheet_ui.py). `chart`: eine Karte aus Bildzeichen (17 mal 11), sie bekommt
+ * ihren eigenen Platz neben den Knöpfen; in Mojangs Listen steht sie über dem Text. `turns`: Das Fenster hat selbst
+ * mehrere Seiten (siehe turnsOf).
  */
-export async function list(player, { title, body, entries }) {
+export async function list(player, { title, body, entries, icons, rows, cards, wheel, sheet, middle, chart, turns: own }) {
+  if (chart && !look.of(player)) body = body === undefined ? chart : join(chart, "\n\n", body);
+  if (icons && look.of(player) && !onTouch(player)) return showcase(player, { title, body, entries: withHome(player, title, entries.filter(Boolean)) });
   const every = withHome(player, title, entries.filter(Boolean)), pages = Array.isArray(prepared.get(player.id)) ? [every] : pagesOf(every);
-  if (pages.length === 1) return choose(player, { title, body, entries: every });
+  if (pages.length === 1) return choose(player, { title, body, entries: every, rows, cards, wheel, sheet, middle, chart, turns: own });
   const name = JSON.stringify(title), place = places.get(player.id) ?? { deep: 0, at: new Map() };
   places.set(player.id, place);
   place.deep++;
@@ -157,17 +204,15 @@ export async function list(player, { title, body, entries }) {
         place.at.set(name, to);
         go = true;
       };
-      result = await choose(player, {
+      const turns = turnsOf(player, now, pages.length, turn), ways = every.filter(isBack);
+      result = await choose(player, look.of(player) ? { title, body, entries: [...pages[now], ...ways], turns, chart } : {
         title, body: now ? t("kaw.menu.page", now + 1, pages.length) : body,
         entries: [
-          now > 0 && { text: t("kaw.menu.previous"), run: turn(now - 1) },
+          turns.before && { text: t("kaw.menu.previous"), run: turns.before },
           ...pages[now],
-          now < pages.length - 1 && { text: t("kaw.menu.next"), info: t("kaw.menu.page", now + 2, pages.length), run: turn(now + 1) },
-          pages.length > MANY && { text: t("kaw.menu.choose_page"), run: async () => {
-            const wanted = await form(player, { title: t("kaw.menu.choose_page"), fields: [{ type: "slider", label: t("kaw.menu.page.slider"), min: 1, max: pages.length, value: now + 1 }] });
-            turn(wanted ? Math.round(wanted[0]) - 1 : now)();
-          } },
-          ...every.filter(isBack),
+          turns.after && { text: t("kaw.menu.next"), info: t("kaw.menu.page", now + 2, pages.length), run: turns.after },
+          pages.length > MANY && { text: t("kaw.menu.choose_page"), run: turns.jump },
+          ...ways,
         ].filter(Boolean),
       });
     }
@@ -177,52 +222,119 @@ export async function list(player, { title, body, entries }) {
   }
 }
 
-/** Viel zu lesen und wenig zu wählen: Dann liegt der Text groß über den Knöpfen statt daneben. */
-const wordy = body => JSON.stringify(raw(body ?? "")).split('"translate"').length > 9;
+/** Welche Seite ein Fenster bekommt: Ein Text mit höchstens zwei Antworten (neben „Zurück“) ist ein Brief, die Knöpfe stehen dann unten. Viel Text mit wenigen
+ *  Knöpfen bekommt die ganze Breite; sonst stehen die Knöpfe links und der Text daneben, damit man beides sieht. */
+function pageFor(body, entries, rows) {
+  const told = body === undefined || body === "" ? "" : JSON.stringify(raw(body)), words = told.split('"translate"').length - 1;
+  if (!entries.length || !rows && told && entries.length <= FEET && entries.every(({ run, info }) => run && info === undefined)) return PAGES.note;
+  return PAGES[words > 8 && entries.filter(({ run }) => run).length < 4 ? "read" : "list"];
+}
 
-async function choose(player, { title, body, entries, page }) {
-  if (look.of(player) && !prepared.has(player.id)) await look.first?.(player);
-  // auf unseren dunklen Knöpfen helle Schrift, auf Mojangs hellen dunkle
-  const own = look.of(player), ground = own ? "dark" : "light", drawing = own && (page ?? PAGES[wordy(body) ? "read" : "list"]);
-  const shown = { grid: drawing, title: own ? led(veil(player, drawing), title) : { rawtext: [{ text: "§r" }, ...ink(title, "light").rawtext] }, body: body === undefined ? undefined : led("§r", body), entries: [] };
-  const form = new ActionFormData().title(shown.title);
+/** Die Leiste unten in unseren Fenstern: Zurück oder Schließen und, wenn es mehrere Seiten sind, das Blättern. Jeder Platz: [Text, Bild, was er tut]. */
+function barOf(way, turns) {
+  const cells = [[led(`${BAR.back}§r`, way.text), signOf(way), way]];
+  if (!turns) return cells;
+  const { before, after, jump, at } = turns, turn = (sign, key, run) => (run ? [`${sign}§r `, undefined, { text: t(key), run }] : ["§0§r"]);
+  return [...cells, turn(BAR.before, "kaw.menu.previous", before), turn(BAR.after, "kaw.menu.next", after), [`${BAR.where}§r§7${at.join(" / ")}`, undefined, { text: t("kaw.menu.choose_page"), run: jump }]];
+}
+
+/** Das Formular dazu: { form, shown: was darin steht (für Proben), buttons: Nummer -> Eintrag, drawing: welche Seite }. `way`: was „Zurück“ tut, wenn es nicht
+ *  unter den Einträgen steht; `turns`: das Blättern. */
+function frame(player, { title, body, entries, turns, way, rows, cards, wheel, sheet, middle, chart }) {
+  // auf Pergament und auf Mojangs hellen Knöpfen dunkle Schrift, sonst helle
+  const own = look.of(player), paper = own && onPaper(title), ground = own && !paper ? "dark" : "light", plain = paper ? "light" : "dark";
+  way ??= entries.find(isBack) ?? (own && (entries.find(isEnd) ?? shut));
+  const rest = entries.filter(entry => entry !== way), wanted = [wheel && PAGES.wheel, wheel && PAGES.wheel_wide, sheet && PAGES.sheet, cards && PAGES.cards].filter(Boolean);
+  // Karten, Rad, Blatt und Brief haben feste Plätze; passt es nicht darauf, wird es doch eine Liste
+  const drawing = own && (chart ? PAGES.chart : wanted.find(page => rest.length && rest.length <= PLACES[page] && (wheel || rest.every(({ run }) => run))) ?? pageFor(body, rest, rows));
+  const places = PLACES[drawing] ?? 0, round = !!drawing && (wheel || sheet) && wanted.includes(drawing);
+  const shown = { grid: drawing, title: own ? led(veil(player, (paper && PAPER[drawing]) || drawing), title) : { rawtext: [{ text: "§r" }, ...ink(title, "light").rawtext] }, body: body === undefined ? undefined : led("§r", body, plain), entries: [] };
+  const form = new ActionFormData().title(shown.title), buttons = [];
   if (shown.body) form.body(shown.body);
-  const buttons = [];
-  for (const { text, info, icon: picture, header, divider, run, focus } of entries) {
-    if (run) {
-      const icon = picture ?? (own && isBack({ text, run }) ? "textures/kaw/gui/fenster/zurueck" : undefined);
-      const words = ink(info === undefined ? text : join(text, "\n", info), ground);
-      const label = focus && own && onGamepad(player) ? join("§a§1§r", words) : words;   // hier steht mit dem Controller die Auswahl
-      form.button(label, icon);
-      buttons.push({ text, info, icon, run });
-      shown.entries.push({ text: label, icon, tap: true });
+  const add = (label, icon, entry) => {
+    form.button(label, icon);
+    buttons.push(entry);
+    shown.entries.push({ text: label, icon, tap: true });
+  };
+  const lower = own ? barOf(way, turns) : [];
+  while (own && chart && lower.length < 4) lower.push(["§0§r"]);
+  if (own && chart) lower.push([{ rawtext: [{ text: "§0§m§r" }, ...ink(chart).rawtext] }]);
+  lower.forEach(cell => add(...cell));
+  for (const entry of own || !way ? rest : [...rest, way]) {
+    const { text, info, header, divider, run, focus } = entry;
+    if (run || round) {
+      const start = focus && own && (wheel || onGamepad(player)), fixed = places && `${run ? "§a" : "§c"}${start ? "§1" : entry.closed ? "§2" : "§0"}§r`;     // hier steht mit dem Controller die Auswahl
+      const words = entry.bare && places ? { rawtext: [{ text: " " }] } : ink(info === undefined ? text : join(text, "\n", info), places ? "dark" : ground);
+      const icon = (drawing === PAGES.cards && entry.card) || (isBack(entry) ? signOf(entry) : entry.icon ?? (own && !places ? DOT : undefined));
+      add(start || places ? { rawtext: [{ text: fixed || "§a§1§r" }, ...words.rawtext] } : words, icon, run && entry);
     } else if (header !== undefined) {
-      form.header(ink(header));
-      shown.entries.push({ header: ink(header) });
+      form.header(ink(header, plain));
+      shown.entries.push({ header: ink(header, plain) });
     } else if (divider) {
       form.divider();
       shown.entries.push({ divider });
     } else {
-      form.label(ink(text));
-      shown.entries.push({ text: ink(text) });
+      form.label(ink(text, plain));
+      shown.entries.push({ text: ink(text, plain) });
     }
   }
+  for (let i = rest.length; i < places; i++) add("");                                 // leere Plätze bleiben unsichtbar
+  if (round) add(led("§c§0§r", middle ?? ""));
+  return { form, shown, buttons, drawing };
+}
+
+async function choose(player, content) {
+  if (look.of(player) && !prepared.has(player.id)) await look.first?.(player);
+  const { title, body, entries } = content, { form, shown, buttons, drawing } = frame(player, content);
   seen?.(player, shown);
-  let selection;
+  let chosen;
   if (prepared.has(player.id)) {
-    const wanted = answer(player, { title, body, buttons, page: drawing });
+    const given = [...new Set([...entries, ...buttons])].filter(entry => entry?.run && entry !== shut), wanted = answer(player, { title, body, buttons: given.map(entry => ({ ...entry, icon: isBack(entry) ? signOf(entry) : entry.icon })), page: drawing });
     if (wanted === undefined) return undefined;
-    selection = typeof wanted === "number" ? wanted : buttons.findIndex(b => JSON.stringify([raw(b.text), b.info]).includes(wanted));
-    if (!buttons[selection]) return report("Fenster", `kein Knopf „${wanted}“, nur ${buttons.map(b => JSON.stringify(raw(b.text))).join(" ")}`);
+    chosen = typeof wanted === "number" ? given[wanted] : given.find(({ text, info }) => JSON.stringify([raw(text), info]).includes(wanted));
+    if (!chosen) return report("Fenster", `kein Knopf „${wanted}“, nur ${given.map(({ text }) => JSON.stringify(raw(text))).join(" ")}`);
   } else {
-    selection = await pick(form, player);
+    const selection = await pick(form, player, { takes: i => !!buttons[i]?.run });
     if (selection === undefined) return undefined;
+    chosen = buttons[selection];
   }
   try {
-    return await buttons[selection].run(player);
+    return await chosen.run(player);
   } catch (error) {
     report("Fenster", error);
     return undefined;
+  }
+}
+
+/** Lauter Bilder: ICONS Fächer auf einer Seite, darunter dieselbe Leiste. Was kein Bild hat, wird der Knopf unten rechts (höchstens einer) – sonst bleibt es bei
+ *  der Liste. Überschriften und bloßer Text stehen dann rechts unter dem Text des Fensters. */
+async function showcase(player, { title, body, entries }) {
+  const way = entries.find(isBack) ?? entries.find(isEnd) ?? shut, things = entries.filter(entry => entry.run && entry.icon && entry !== way);
+  const rest = entries.filter(entry => entry.run && !entry.icon && entry !== way);
+  if (rest.length > 1) return choose(player, { title, body, entries });
+  const count = Math.max(1, Math.ceil(things.length / ICONS)), name = JSON.stringify(title), place = places.get(player.id) ?? { deep: 0, at: new Map() };
+  const words = entries.flatMap(({ run, header, text }) => (run ? [] : [header ?? text])).filter(Boolean);
+  places.set(player.id, place);
+  place.deep++;
+  try {
+    let go = true, result;
+    while (go) {
+      go = false;
+      const now = Math.min(place.at.get(name) ?? 0, count - 1);
+      const turn = to => () => {
+        place.at.set(name, to);
+        go = true;
+      };
+      const cells = barOf(way, turnsOf(player, now, count, turn)).map(([ready, icon, entry]) => ({ ready, icon, text: entry?.text, run: entry?.run }));
+      cells[FIRST_ICON - 1] = rest.length ? { text: rest[0].text, run: rest[0].run } : undefined;
+      things.slice(now * ICONS, (now + 1) * ICONS).forEach(({ text, info, about, icon, run }, i) => void (cells[FIRST_ICON + i] = { text: about?.() ?? (info === undefined ? text : join(text, "\n", info)), icon, run }));
+      cells.length = FIRST_ICON + ICONS;
+      const told = [body, ...words].filter(part => part !== undefined && part !== "").flatMap(part => [part, "\n\n"]);
+      result = await grid(player, { page: PAGES.icons, title, body: join(...told, "§7", t("kaw.menu.icons.hint")), cells, focus: FIRST_ICON });
+    }
+    return result;
+  } finally {
+    if (--place.deep <= 0) places.delete(player.id);
   }
 }
 
@@ -232,11 +344,13 @@ async function choose(player, { title, body, entries, page }) {
  * aufgeht (der zuletzt gewählte), `quick`: Diesen Platz darf man auch gleich noch einmal drücken.
  */
 export async function grid(player, { page, title, body, cells, focus, quick }) {
+  const paper = PAPER[page] && onPaper(title), ground = paper ? "light" : "dark";
   if (!prepared.has(player.id) && page !== PAGES.size) await look.first?.(player);
   if (!onGamepad(player)) focus = undefined;                                          // eine Maus steht schon irgendwo: Zwei leuchtende Plätze wären einer zu viel
-  const list = Array.from(cells, cell => cell ?? {}), head = led(veil(player, page), title), text = led("§r", body ?? "");
+  const list = Array.from(cells, cell => cell ?? {}), head = led(veil(player, paper ? PAPER[page] : page), title), text = led("§r", body ?? "", ground);
   const form = new ActionFormData().title(head).body(text);
-  const texts = list.map(({ text: own, run }, i) => (own === undefined || own === "" ? "" : led(`${run ? "§a" : "§c"}${i === focus ? "§1" : "§0"}§r`, own)));
+  // `ready`: Der Text ist schon fertig (die Leiste unter dem Raster hat eigene Zeichen)
+  const texts = list.map(({ text: own, run, ready }, i) => ready ?? (own === undefined || own === "" ? "" : led(`${run ? "§a" : "§c"}${i === focus ? "§1" : "§0"}§r`, own, i < FIRST_ICON ? "dark" : ground)));
   list.forEach(({ icon }, i) => form.button(texts[i], icon));
   seen?.(player, { grid: page, title: head, body: text, entries: list.map(({ icon, run }, i) => ({ text: texts[i], icon, tap: !!run })) });
   let cell;
@@ -264,7 +378,8 @@ export async function grid(player, { page, title, body, cells, focus, quick }) {
  */
 export async function form(player, { title, fields, submit }) {
   seen?.(player, { title: ink(title, "light"), fields: fields.map(({ type, label, options, hint }) => ({ type, label: ink(label), options, hint })), submit });
-  const modal = new ModalFormData().title(ink(title, "light"));
+  // Unser Kennzeichen vorn: Dann liegt es auf dunklem Grund mit goldenem Rand statt auf Mojangs grauem (rp/ui/kaw_gitter.json, formgrund)
+  const modal = new ModalFormData().title(look.of(player) ? led(`${VEIL}§r§6`, title) : ink(title, "light"));
   for (const f of fields) {
     if (f.type === "text") modal.textField(ink(f.label), raw(f.hint ?? ""), { defaultValue: f.value ?? "" });
     else if (f.type === "toggle") modal.toggle(ink(f.label), { defaultValue: !!f.value });
@@ -278,9 +393,15 @@ export async function form(player, { title, fields, submit }) {
 
 /** Ja oder nein. */
 export async function confirm(player, { title, body, yes, no }) {
+  if (look.of(player)) {
+    const content = { title, body, entries: [{ text: yes, run: () => true }], way: { text: no, run: () => false } };
+    if (!prepared.has(player.id)) return !!(await choose(player, content));
+    const { shown, drawing } = frame(player, content);
+    seen?.(player, shown);
+    return !!answer(player, { title, body, yes, page: drawing });
+  }
   seen?.(player, { title: ink(title, "light"), body: ink(body), yes, no });
   if (prepared.has(player.id)) return !!answer(player, { title, body, yes });
-  if (look.of(player)) return !!(await choose(player, { title, body, page: PAGES.read, entries: [{ text: yes, run: () => true }, { text: no, run: () => false }] }));
   const message = new MessageFormData().title(ink(title, "light")).body(ink(body)).button1(ink(no, "light")).button2(ink(yes, "light"));
   return (await show(message, player))?.selection === 1;
 }

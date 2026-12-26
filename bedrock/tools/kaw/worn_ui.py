@@ -7,7 +7,7 @@ import random
 
 from PIL import Image, ImageDraw, ImageFilter
 
-from .hero_ui import FLAT, SIDE, WINDOW, box, buttons, corners, golden, mix, save, side_column
+from .hero_ui import FLAT, QUIT, SIDE, WINDOW, box, buttons, corners, golden, mix, save, side_column
 
 HOME = "textures/kaw/gui/fenster"
 #: Das Feld des Helden (x, y, Breite, Höhe) und die Kante der Fläche, in die das Spiel ihn zeichnet. Am Gerät gemessen (PS5, Schwingen aus dem Ankleideraum, Stab in
@@ -176,7 +176,7 @@ def screen(ctx, slots: dict) -> list[str]:
                                                                   "$drauf": f"{HOME}/reiter_drauf", "$drauf_mass": ["100%", "100%"],
                                                                   "$ziel": f"{HOME}/ziel_{goal}", "$ziel_mass": list(AREA[2:]), "$ziel_ort": [AREA[0] - x, AREA[1] - y]}})
     single = [
-        {"zurueck@kaw_gitter.zeichenknopf": {"collection_index": SINGLE + 5, "offset": [6, 220], **ICON, "$zeichen": f"{HOME}/zurueck", "$weg": [SIDE[0] - 6, SIDE[1] - 220]}},
+        {"zurueck@kaw_gitter.zeichenknopf": {"collection_index": SINGLE + 5, "offset": [6, 220], **ICON, **QUIT, "$zeichen": f"{HOME}/zurueck", "$weg": [SIDE[0] - 6, SIDE[1] - 220]}},
         {"stand@kaw_gitter.zeile": {"collection_index": SINGLE, "offset": [247, 29], "size": [145, 22]}},
         {"gepaeck@kaw_gitter.zeile": {"collection_index": SINGLE + 1, "offset": [158, 8], "size": [82, 12]}},
         {"tun@kaw_gitter.druckknopf": {"collection_index": SINGLE + 2, "offset": [296, 218]}},

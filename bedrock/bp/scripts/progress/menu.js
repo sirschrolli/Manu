@@ -1,6 +1,6 @@
 // Das Fenster der Fortschritte: vorn der ganze Stand, „fast geschafft“ und die Reiter; darin die Gruppen, darin die Einträge.
 import { menuEntry } from "../core/hub.js";
-import { list } from "../core/menu.js";
+import { drawn, list, turnsOf } from "../core/menu.js";
 import { join, lines, t } from "../core/text.js";
 import * as icons from "../story/icons.js";
 import { catalogue, description, title } from "./catalogue.js";
@@ -20,7 +20,7 @@ function card(player, entry, where) {
   const share = state && state.of > 1 ? ` §e${state.now}/${state.of}` : "";
   return [
     join(mine ? `${icons.CHECK} ` : `${icons.OPEN} `, mine ? "§a" : FRAME[entry.frame] ?? "§f", title(entry), share, "§r"),
-    join("    §7", ...(where ? [title(where.root), " – "] : []), description(entry), "§r"),
+    join("§7    ", ...(where ? [title(where.root), " – "] : []), description(entry), "§r"),
   ];
 }
 
@@ -28,12 +28,13 @@ function card(player, entry, where) {
 function pages(player, { name, head = [], entries, from, page = 0, where = false }) {
   const count = Math.max(1, Math.ceil(entries.length / PAGE));
   const shown = entries.slice(page * PAGE, (page + 1) * PAGE);
-  const turn = to => ({ text: t(to > page ? "kaw.progress.next" : "kaw.progress.previous", to + 1, count), run: p => pages(p, { name, head, entries, from, page: to, where }) });
+  const go = to => p => pages(p, { name, head, entries, from, page: to, where }), own = drawn(player);
+  const turn = to => ({ text: t(to > page ? "kaw.progress.next" : "kaw.progress.previous", to + 1, count), run: go(to) });
   const { tabs } = catalogue();
   return list(player, {
     title: name,
     body: lines(...head, ...(head.length ? [""] : []), ...shown.flatMap(entry => card(player, entry, where && tabs.find(tab => tab.id === entry.tab)))),
-    entries: [page + 1 < count && turn(page + 1), page > 0 && turn(page - 1), back(from)],
+    turns: own && turnsOf(player, page, count, go), entries: [!own && page + 1 < count && turn(page + 1), !own && page > 0 && turn(page - 1), back(from)],
   });
 }
 
@@ -95,4 +96,4 @@ export function openTab(player, tab) {
 const openGroup = (player, tab, group) =>
   pages(player, { name: title(group.head), head: [join("§7", description(group.head), "§r")], entries: group.entries, from: p => openTab(p, tab) });
 
-menuEntry({ order: 60, text: t("kaw.progress.title"), icon: "textures/items/spyglass", run: openProgress });
+menuEntry({ order: 63, text: t("kaw.progress.title"), icon: "textures/items/spyglass", run: openProgress });

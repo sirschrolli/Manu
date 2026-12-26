@@ -205,7 +205,7 @@ probe("Held: Rucksack in Not", async ({ ok, equal, player, dimension, at, wait }
   // auf dem Rücken: aus dem Fenster des Helden; solange er vor ihm steht, hängt er nicht am Rücken
   equip(heir, 0);
   equal(wearing(heir).pack, 2, "am Rücken zu sehen");
-  answers(heir, ["kaw.hero.backpack.open"]);
+  answers(heir, ["backpack"]);
   await openHero(heir);
   own = sessionOf(heir);
   equal([own && list(inside(own.entity)).length, wearing(heir).pack], [4, 0], "vom Rücken genommen und offen");

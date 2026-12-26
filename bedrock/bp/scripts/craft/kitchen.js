@@ -21,6 +21,8 @@ import { busy, finale, play, tag, wipe } from "./play.js";
 import { front, loaded, setState, station } from "./station.js";
 
 export const WORLDS = ["overworld", "nether", "end", "shadow", "fae", "sea", "abyss", "legend"];
+/** Ihr Bild: dieselben Lesezeichen wie im Fischbuch. */
+const worldIcon = realm => `textures/kaw/gui/fenster/wasser_${{ overworld: "rivers", legend: "legends" }[realm] ?? realm}`;
 const STATIONS = { kitchen_stove: "stove", bake_oven: "oven", cutting_board: "board" };
 const dishName = id => t(`item.kingdomsatwar:${id}`);
 const icon = id => `textures/kaw/item/${id}`;
@@ -249,7 +251,7 @@ function showWorld(player, block, realm) {
   const mine = DISHES.filter(d => d.station === STATIONS[block.typeId.slice(14)] && d.world === realm);
   const open_ = mine.filter(d => maker(player, d)), hidden = mine.length - open_.length;
   return list(player, {
-    title: t(`kitchen.kingdomsatwar.world.${realm}`), body: hidden ? join("§7", t("kaw.cook.hidden", hidden)) : "",
+    icons: true, title: t(`kitchen.kingdomsatwar.world.${realm}`), body: hidden ? join("§7", t("kaw.cook.hidden", hidden)) : "",
     entries: [...open_.map(d => entry(player, block, d, gamesOf(d))), { text: t("kaw.menu.back"), run: () => open(player, block) }],
   });
 }
@@ -265,7 +267,7 @@ export function open(player, block) {
       ...now.slice(0, 40).map(d => entry(player, block, d, gamesOf(d))),
       ...WORLDS.map(realm => {
         const all = mine.filter(d => d.world === realm);
-        return all.length && { text: t("kaw.cook.world", t(`kitchen.kingdomsatwar.world.${realm}`), all.filter(d => maker(player, d)).length, all.length), run: () => showWorld(player, block, realm) };
+        return all.length && { text: t("kaw.cook.world", t(`kitchen.kingdomsatwar.world.${realm}`), all.filter(d => maker(player, d)).length, all.length), icon: worldIcon(realm), run: () => showWorld(player, block, realm) };
       }),
     ],
   });
@@ -276,7 +278,7 @@ export function cookbook(player, realm) {
   const known = DISHES.filter(d => maker(player, d) && (!realm || d.world === realm));
   if (realm) {
     return list(player, {
-      title: t(`kitchen.kingdomsatwar.world.${realm}`), body: "",
+      icons: true, title: t(`kitchen.kingdomsatwar.world.${realm}`), body: "",
       entries: [...known.map(d => entry(player, undefined, d, t(`kitchen.kingdomsatwar.station.${d.station}`))), { text: t("kaw.menu.back"), run: () => cookbook(player) }],
     });
   }
@@ -284,7 +286,7 @@ export function cookbook(player, realm) {
     title: t("kaw.cook.book"), body: t("kaw.cook.book.body", known.length, DISHES.length),
     entries: WORLDS.map(name => {
       const mine = known.filter(d => d.world === name).length;
-      return mine > 0 && { text: t("kaw.cook.world", t(`kitchen.kingdomsatwar.world.${name}`), mine, DISHES.filter(d => d.world === name).length), run: () => cookbook(player, name) };
+      return mine > 0 && { text: t("kaw.cook.world", t(`kitchen.kingdomsatwar.world.${name}`), mine, DISHES.filter(d => d.world === name).length), icon: worldIcon(name), run: () => cookbook(player, name) };
     }),
   });
 }

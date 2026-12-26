@@ -108,6 +108,10 @@ class Painter:
                 x, y, w, h = node.box
                 px, py, pw, ph = node.parent.box
                 text = jsonui.said(node)
+                if node.get("max_size"):                                          # mehr Zeilen, als hier stehen dürfen: Das Spiel kürzt mit „…“
+                    _, tall = self.words(text, w, node.get("font_scale_factor", 1) or 1)
+                    if tall > h + 1:
+                        out.append((tall - h, f"gekürzt {node.path.rsplit('/', 2)[-2]}", re.sub("§.", "", text).replace("\n", " / ")))
                 if y + h > py + ph + 1 or x + w > px + pw + 1 or y < py - 1 or x < px - 1:
                     out.append((y + h - py - ph, node.path.split("/", 2)[-1], re.sub("§.", "", text).replace("\n", " / ")))
         return sorted(out, reverse=True)

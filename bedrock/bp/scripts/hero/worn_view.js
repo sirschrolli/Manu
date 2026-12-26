@@ -94,12 +94,13 @@ export function showWorn(player, { back = openHero, place, slot: picked, cell, s
   return grid(player, { page: PAGES.worn, title: join("§6§l", t("gui.kingdomsatwar.accessories.title"), "§r"), body, cells, focus });
 }
 
+const tileText = player => lines(t("gui.kingdomsatwar.accessories.title"), `§7${Object.keys(worn(player)).length}/${PLACES.length}`);
 heroEntry({
   order: 30, text: join("§l", t("gui.kingdomsatwar.accessories.title")), icon: `${ICONS}slot/ring`, run: p => showWorn(p),
-  info: player => join("§8", t("kaw.hero.worn.count", Object.keys(worn(player)).length, PLACES.length)),
+  info: player => join("§8", t("kaw.hero.worn.count", Object.keys(worn(player)).length, PLACES.length)), tile: tileText,
 });
 menuEntry({
   order: 11.5, text: join("§l", t("gui.kingdomsatwar.accessories.title")),
-  tile: player => lines(t("gui.kingdomsatwar.accessories.title"), `§7${Object.keys(worn(player)).length}/${PLACES.length}`), icon: `${ICONS}slot/ring`, show: player => !ask("waiting", { player }, false),
+  tile: tileText, icon: `${ICONS}slot/ring`, show: player => !ask("waiting", { player }, false),
   run: player => showWorn(player, { back: openHub }),
 });

@@ -6,6 +6,7 @@ import { answer, ask, emit, on } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { everyone } from "../core/everyone.js";
 import { menuEntry, openHub } from "../core/hub.js";
+import { creatureIcon } from "../core/icons.js";
 import { list } from "../core/menu.js";
 import { ownerId } from "../core/owner.js";
 import { book } from "../core/store.js";
@@ -261,7 +262,7 @@ export async function openCompanions(player) {
     title: t("kaw.begleiter.menu"),
     body: t(mine.length || away.length ? "kaw.begleiter.body" : "kaw.begleiter.none"),
     entries: [
-      ...mine.map(([id, entry]) => ({ text: entryName(entry), info: join("§8", t(MODES[entry.m]), " · ", where(player, entry)), run: () => openCompanion(player, id) })),
+      ...mine.map(([id, entry]) => ({ text: entryName(entry), info: join("§8", t(MODES[entry.m]), " · ", where(player, entry)), icon: creatureIcon(entry.t), run: () => openCompanion(player, id) })),
       ...away.map(({ text, info }) => ({ text: join(text, " – ", info) })),
       { text: t("kaw.begleiter.back"), run: openHub },
     ],

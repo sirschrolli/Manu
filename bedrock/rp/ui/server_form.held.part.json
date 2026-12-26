@@ -33,7 +33,7 @@
     "$custom_title_label": "kaw_gitter.grautitel",
     "$show_close_button": false
   },
-  "custom_form": { "size": ["100% - 16px", "85%"], "max_size": [320, 300], "$use_custom_title_control": true, "$custom_title_label": "kaw_gitter.grautitel", "$show_close_button": false },
+  "custom_form": { "size": ["100% - 16px", "85%"], "max_size": [320, 300], "$use_custom_title_control": true, "$custom_title_label": "kaw_gitter.grautitel", "$custom_background": "kaw_gitter.formgrund", "$show_close_button": false },
   "long_form_scrolling_content": {
     "modifications": [
       {

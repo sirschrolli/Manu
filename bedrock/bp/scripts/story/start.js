@@ -134,10 +134,10 @@ async function asking(player, mine) {
     if (tries++ > 5) return void alone(player);         // sechsmal weggetippt: Dann eben gleich los
     await list(player, {
       title: first("title"),
-      body: t("kaw.start.body"),
+      body: t("kaw.start.body"), cards: true,
       entries: [
-        { text: join("§l", first("alone")), info: t("kaw.start.alone"), icon: "textures/kaw/gui/story_alone", run: () => question === mine && alone(player) },
-        { text: join("§l", first("together")), info: t("kaw.start.together"), icon: "textures/kaw/gui/story_group", run: () => question === mine && open(player) },
+        { text: join("§l", first("alone")), info: t("kaw.start.alone"), icon: "textures/kaw/gui/story_alone", card: "textures/kaw/gui/karten/allein", run: () => question === mine && alone(player) },
+        { text: join("§l", first("together")), info: t("kaw.start.together"), icon: "textures/kaw/gui/story_group", card: "textures/kaw/gui/karten/gemeinsam", run: () => question === mine && open(player) },
       ],
     });
     await wait(10);

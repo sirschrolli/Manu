@@ -368,7 +368,7 @@ class Context:
                     for line in file.read_text(encoding="utf-8").splitlines():
                         if "=" in line and not line.startswith("#"):
                             key, value = line.split("=", 1)
-                            self.lang[file.stem.split(".")[-1]][key.strip()] = value
+                            self.lang[file.stem.split(".")[-1]][key.strip()] = value.replace("\\n", "\n")          # split_lines teilt sie auf
                     continue
                 if file.suffix == ".keys":
                     self.borrow_texts(file)

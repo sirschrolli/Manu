@@ -10,14 +10,15 @@ import { ItemStack, system, world } from "@minecraft/server";
 import { adminEntry } from "../core/admin.js";
 import { answer, emit, on } from "../core/bus.js";
 import { alive } from "../core/combat.js";
+import { onTouch } from "../core/device.js";
 import { everyone } from "../core/everyone.js";
 import { menuEntry } from "../core/hub.js";
 import { loreLines, relore } from "../core/lore.js";
 import { hasMana, mana, spendMana } from "../core/mana.js";
-import { list } from "../core/menu.js";
+import { drawn, list } from "../core/menu.js";
 import { gone, mark } from "../core/screen.js";
 import { onJoin, stat } from "../core/stats.js";
-import { actionbar, join, t, tell } from "../core/text.js";
+import { actionbar, join, lines, t, tell } from "../core/text.js";
 import { every, guard, later, soon } from "../core/time.js";
 import { GLYPHS } from "../data/magic.js";
 import { pack, unpack } from "../items/stack.js";
@@ -277,6 +278,19 @@ export function openSpells(player) {
   const levels = known(stack), own = chosen(stack), rank = rankOf(stack), xp = staffXp(stack), next = RANKS[rank + 1];
   const head = join(t("tooltip.kingdomsatwar.staff.level", rank, rankName(rank), Math.round(RANKS[rank].power * 100)), "\n",
     next ? t("tooltip.kingdomsatwar.staff.progress", xp, next.xp, rank + 1, rankName(rank + 1)) : t("tooltip.kingdomsatwar.staff.mastered", xp), "\n§9", t("kaw.magie.mana", Math.floor(mana(player))), "§r");
+  if (drawn(player) && !onTouch(player)) {
+    // gezeichnet: der Kreis aus Java, jeder Zauber immer an seiner Stelle (was er kann, steht unter der Maus – ein Finger bekommt die Liste)
+    const spokes = ORDER.map(name => {
+      const level = levels[name], rest = level ? restOf(player, name) : 0;
+      return {
+        text: join(level ? COLOR[name] : "§7", "§l", spellName(name), level ? ` ${numeral(level)}` : "", "§r"), icon: level ? `textures/kaw/gui/magic/${name}` : `textures/kaw/gui/fenster/zu_${name}`,
+        info: lines("", t(`spell.kingdomsatwar.${name}.short`), "", level ? join("§9", t("kaw.magie.cost", manaCost(name, level))) : join("§c", t("gui.kingdomsatwar.spell_wheel.locked")), ...(rest ? [join("§c", t("gui.kingdomsatwar.spell_wheel.cooldown", Math.ceil(rest / 20)))] : [])),
+        focus: name === own, closed: !level, run: level ? () => choose(player, name, slot) : undefined,
+      };
+    });
+    const more = spokes.some(({ closed }) => closed) ? ["", join("§7", t("gui.kingdomsatwar.spell_wheel.learn"))] : [];
+    return list(player, { title: t("gui.kingdomsatwar.spell_wheel"), wheel: true, middle: join(COLOR[own], spellName(own), ` ${numeral(levels[own])}`), body: lines(head, ...more), entries: spokes });
+  }
   const entries = ORDER.filter(name => levels[name]).map(name => {
     const level = levels[name], rest = restOf(player, name);
     return {

@@ -165,6 +165,7 @@ probe("Held: Wirkung des Schmucks", async ({ ok, equal, player, dimension, at, w
   me.addEffect("poison", 100);
   ok(!me.getEffect("poison"), "Ring der Weberin: kein Gift");
   // Meteorring: aus fünf Blöcken neben den Feind
+  dimension.runCommand(`fill ${Math.floor(at.x) - 1} ${Math.floor(at.y)} ${Math.floor(at.z) - 1} ${Math.floor(at.x) + 2} ${Math.floor(at.y) + 9} ${Math.floor(at.z) + 1} air`);     // (ein Baum fing ihn sonst auf)
   don(me, "meteor_ring");
   fill(foe);
   fill(me);

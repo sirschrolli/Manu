@@ -31,6 +31,15 @@ STATES = ["x", "z", *(f"o{i}" for i in range(8)), *(f"f{i}" for i in range(8)), 
 GOLD, SILVER, NIGHT = (242, 193, 78), (206, 206, 226), (16, 13, 28)
 
 
+#: Q bringt zurück
+QUIT = {"$kuerzel": "button.menu_inventory_drop", "$ohne_kuerzel": False}
+
+
+def shortcut(number: int) -> dict:
+    """Die Zahlentasten 1 bis 9 drücken auch in unseren Fenstern: neun Knöpfe haben so ihr Kürzel (auf den Kacheln des Hauptmenüs steht es klein in der Ecke)."""
+    return {"$kuerzel": f"button.slot{number}", "$ohne_kuerzel": False, "$ziffer": f"§7{number}"} if number <= 9 else {}
+
+
 # ------------------------------------------------------------------------------------------------------------ Wo was sitzt
 def shape(node: dict, ability: bool) -> str:
     tier = node.get("tier")
@@ -567,8 +576,16 @@ def star(ctx, arms: dict, branches: dict, nodes: dict) -> tuple[dict, list[str]]
 
 
 # ------------------------------------------------------------------------------------------------------------ JSON-UI
+#: Die Schultertasten eines Controllers (auf der Tastatur die eckigen Klammern) blättern
+SHOULDER = {"left": {"$kuerzel": "button.menu_tab_left", "$ohne_kuerzel": False}, "right": {"$kuerzel": "button.menu_tab_right", "$ohne_kuerzel": False}}
+#: So viele Reiter: acht Wege und der Stern
+TABS = 9
+
+
 def page(number: int, wood_: str, name: str) -> dict:
+    turn = lambda side, step: {f"{side}@kaw_gitter.taste": {"size": [1, 1], "focus_enabled": False, "collection_index": 1 + (number + step) % TABS, **SHOULDER[side]}}
     return {"type": "panel", "size": list(WINDOW), "controls": [
+        {"schultern": {"type": "collection_panel", "size": [1, 1], "layer": 1, "collection_name": "form_buttons", "controls": [turn("left", -1), turn("right", 1)]}},
         {"rahmen@kaw_gitter.baumrahmen": {"$reiter_ort": [4, 3 + 20 * number]}},
         {"flaeche@kaw_gitter.baumflaeche": {"$holz": wood_, "$felder": f"kaw_baum.felder_{name}", "$namen": f"kaw_baum.namen_{name}"}}]}
 
@@ -610,7 +627,7 @@ def tree_screen(ctx, arms: dict, branches: dict, nodes: dict, stats: dict, situa
     screen["seite_stern"] = page(len(arms), f"{HOME}/stern", "stern")
     icons = [*(about["icon"] for about in arms.values()), "textures/kaw/gui/fenster/stern"]
     tabs = [{f"weg{i}@kaw_gitter.reiter": {"collection_index": 1 + i, "offset": [0, 20 * i], "$t": [22, 20], "$zeichen": icon, "$weg": [SIDE[0] - 5, SIDE[1] - 4 - 20 * i],
-                                                 "$drauf": "textures/kaw/gui/fenster/reiter_drauf", "$drauf_mass": ["100%", "100%"]}} for i, icon in enumerate(icons)]
+                                                 "$drauf": "textures/kaw/gui/fenster/reiter_drauf", "$drauf_mass": ["100%", "100%"], **shortcut(i + 1)}} for i, icon in enumerate(icons)]
     screen["reiter"] = {"type": "collection_panel", "size": ["100%", "100%"], "collection_name": "form_buttons", "controls": tabs}
     ctx.write("rp", "ui/kaw_baum.json", screen)
     return order, segments

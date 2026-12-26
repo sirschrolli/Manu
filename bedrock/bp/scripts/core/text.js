@@ -22,8 +22,9 @@ export function raw(value) {
   return value !== null && typeof value === "object" ? value : { text: String(value) };
 }
 
-/** Mehrere Stücke hintereinander. */
-export const join = (...parts) => ({ rawtext: parts.map(raw) });
+/** Mehrere Stücke hintereinander. Was es nicht gibt (`bedingung && …`), entfällt. */
+const there = part => part !== undefined && part !== null && part !== false;
+export const join = (...parts) => ({ rawtext: parts.filter(there).map(raw) });
 
 /** Ein mehrzeiliger Text der Sprachdatei (dort in Zeilen zerlegt, siehe data/lines.js); Argumente gelten für jede Zeile. */
 export function para(key, ...args) {
@@ -32,7 +33,7 @@ export function para(key, ...args) {
   return lines(...Array.from({ length: n }, (_, i) => t(`${key}.${i + 1}`, ...args)));
 }
 
-export const lines = (...parts) => join(...parts.flatMap((part, i) => (i ? ["\n", part] : [part])));
+export const lines = (...parts) => join(...parts.filter(there).flatMap((part, i) => (i ? ["\n", part] : [part])));
 
 // Im Warteraum und beim Intro redet niemand dazwischen: Große Titel und die Zeile über der Schnellleiste entfallen, Nachrichten im Chat warten.
 const muted = new Map();

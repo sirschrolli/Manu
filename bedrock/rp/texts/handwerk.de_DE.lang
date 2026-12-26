@@ -156,5 +156,6 @@ handwerk.spiel.drill.makellos=Makellos, weiter so!
 handwerk.spiel.drill.weg=Entkommen!
 handwerk.wahl.einfach=Minispiele als Textzeile statt als Bild (einfache Anzeige)
 handwerk.wahl.blick=Angelschnur: Sichtfeld (steht in Minecraft unter Video). „Von selbst“ stellt es beim Auswerfen auf 60, dann endet die Schnur genau an der Rute.
+handwerk.wahl.blick.kurz=Sichtfeld beim Angeln
 handwerk.wahl.blick.auto=Von selbst
 handwerk.wahl.blick.grad=Mein Sichtfeld ist %s

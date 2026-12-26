@@ -76,10 +76,10 @@ probe("Kern", async ({ ok, equal, player, wait }) => {
   ok(sizes[0] <= 8 && sizes[1] >= sizes[0], `Hauptmenü mit ${sizes[0]} Knöpfen am Handy, ${sizes[1]} Plätzen am PC`);
   let picked;
   const long = () => list(me, { title: "Lange Liste", entries: [...Array.from({ length: 40 }, (_, i) => ({ text: `Nr. ${i}`, run: () => (picked === undefined ? (picked = i, long()) : undefined) })), { text: t("gui.back"), run: () => {} }] });
-  const steps = [b => find(b, "kaw.menu.next"), () => 1, b => find(b, "kaw.menu.previous"), b => find(b, "gui.back")];
+  const steps = [b => find(b, "kaw.menu.next"), b => b.findIndex(one => one.text === "Nr. 16"), b => find(b, "kaw.menu.previous"), b => find(b, "gui.back")];
   sizes.length = 0;
   decides(me, ({ buttons }) => (sizes.push(buttons.length), steps.shift()(buttons)));
   await long();
-  equal([sizes, picked, steps.length], [[18, 19, 19, 18], 16, 0], "vierzig Einträge: blättern, auswählen, auf derselben Seite weiter");
+  equal([sizes, picked, steps.length], [[19, 20, 20, 19], 16, 0], "vierzig Einträge: blättern, auswählen, auf derselben Seite weiter");
   answers(me, []);
 });

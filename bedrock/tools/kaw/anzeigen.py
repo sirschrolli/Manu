@@ -235,6 +235,8 @@ def stock(ctx) -> dict:
     names += [f"{folder}/{f.stem}" for folder in ("szene", "veil", "tarot", "dungeon") for f in sorted((gui / folder).glob("*.png")) if folder != "dungeon" or f.stem.startswith(("uhr_", "grau_"))]
     names += [f"magic/{name}" for name in ("aether_bolt", "earth", "fire", "ice", "lightning", "nature", "water")]
     names += ["story_band", "story_line", "story_toast", "story_downed", "title_band"]
+    from .window_ui import EVERYWHERE                                                  # was jedes gezeichnete Fenster braucht (Talentbaum und Zubehör lädt das Hauptmenü nach)
+    names += [f"fenster/{name}" for name in EVERYWHERE]
     dots = [{f"bild_{i}": picture(f"textures/kaw/gui/{name}", [1, 1], 0, alpha=0.01, **at("bottom_left", i % 200, -(i // 200)))} for i, name in enumerate(names)]
     return {"namespace": "kaw_vorrat", "alles": {"type": "panel", "size": ["100%", "100%"], "layer": -30, "controls": [
         {"alle": {"type": "panel", "visible": False, "size": ["100%", "100%"], "bindings": [read("vorrat", some(1, 2), "#visible")], "controls": dots}},
