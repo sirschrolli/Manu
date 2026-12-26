@@ -22,17 +22,17 @@ const free = (x, z) => !isSettled("overworld", cell(x), cell(z)) && !entryAt("ov
 /** Der beste Platz im Umkreis: eben, trocken (außer im Meer), in einem freien Feld und nicht dort, wo der Weltgenerator etwas setzt: { x, z } oder undefined */
 export function* aside(dimension, kind, { x, z }, variant = 0) {
   const far = 192, around = { x0: x - far - 80, z0: z - far - 80, x1: x + far + 80, z1: z + far + 80 };
-  const taken = (yield* builtUp(dimension, around)).map(b => ({ x0: b.x0 - 12, z0: b.z0 - 12, x1: b.x1 + 12, z1: b.z1 + 12 }));
+  const taken = yield* builtUp(dimension, around);
   if (["land", "rock"].includes(SITES[kind].ground)) {
     const found = yield* plot(dimension, kind, { x, z, variant, far, allowed: free, taken, biomes: RULES.homes[kind], most: 80 });
-    return found && found.wet < 0.3 && found.cost < 40 ? found : undefined;
+    return found && found.wet < 0.3 && found.cost - found.crowded < 40 ? found : undefined;
   }
   // (auf dem Meer und an seinem Grund sagt die Höhe nichts: Dort zählt nur, dass nichts im Weg ist)
   const size = span(SITES[kind].variants[variant]);
   for (const out of [0, 48, 96, 144, 192]) {
     for (let k = 0; k < (out ? 8 : 1); k++) {
       const px = Math.round(x + Math.cos((k * Math.PI) / 4) * out), pz = Math.round(z + Math.sin((k * Math.PI) / 4) * out);
-      if (free(px, pz) && !taken.some(b => px + size[0] <= b.x1 && px + size[2] >= b.x0 && pz + size[1] <= b.z1 && pz + size[3] >= b.z0)) return { x: px, z: pz };
+      if (free(px, pz) && !taken.some(b => px + size[0] <= b.x1 + 12 && px + size[2] >= b.x0 - 12 && pz + size[1] <= b.z1 + 12 && pz + size[3] >= b.z0 - 12)) return { x: px, z: pz };
     }
   }
   return undefined;

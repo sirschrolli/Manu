@@ -15,7 +15,7 @@ import { RULES } from "./generated/rules.js";
 import { worldOf } from "./places.js";
 
 /** Kästen für „was ist hier?“ und für die Suche */
-const TIGHT = { boundingSize: { x: 128, y: 128, z: 128 } }, STEP = 256, WIDE = { boundingSize: { x: STEP, y: 128, z: STEP } };
+const TIGHT = { boundingSize: { x: 128, y: 128, z: 128 } }, TALL = { boundingSize: { x: 128, y: 256, z: 128 } }, CORNER = 64, STEP = 256, WIDE = { boundingSize: { x: STEP, y: 128, z: STEP } };
 /** Landschaften, in denen nichts von uns steht: Auch sie muss die Antwort kennen */
 const EXTRA = ["minecraft:birch_forest_mutated", "minecraft:mushroom_island", "minecraft:mushroom_island_shore", "minecraft:frozen_river", "minecraft:river"];
 let waiting = 0, base = 1;
@@ -74,14 +74,23 @@ function* patience() {
     yield Math.min(20, Math.ceil(spent / share));
   }
 }
+// Wie das Spiel antwortet (geeicht an erzeugtem Land: tests/lang/dunkel.js, tests/lang/kathedrale.js): Es prüft zuerst die Mitte des Kastens, dann ein Netz von der untersten Ecke
+// an, Schicht für Schicht, und gibt den ersten Treffer zurück – mit der Höhe des Bodens darüber, nicht mit seiner eigenen. Der Kasten ist wenigstens 128 Blöcke groß, und was unter
+// die Welt reicht, schneidet es ab: Dann verrutscht seine Mitte. An der Oberfläche liegt die gefragte Stelle darum in der Mitte (`here`), tief im Fels in der untersten Ecke (`deep`).
+
 /** Fragt nach einem Biom genau hier: die Höhe des Bodens, oder undefined */
 function here(dimension, biome, x, z, y) {
   const at = ask(dimension, biome, x, z, TIGHT, y);
   return at && at.x === x && at.z === z ? at.y : undefined;
 }
+/** Liegt dieses Biom hier tief im Fels? (Ein hoher Kasten: Seine Mitte liegt über dem Land, von dort antwortet keine Höhle. Ein „Ja“ kann von weiter oben in derselben Säule kommen.) */
+function deep(dimension, biome, x, z, y, box = TALL) {
+  const at = ask(dimension, biome, x + CORNER, z + CORNER, box, y + box.boundingSize.y / 2);
+  return Boolean(at && at.x === x && at.z === z);
+}
 
 /** Liegen in Höhlen: Gefragt wird in Höhe 64, und unter einem Berg antwortet dort vielleicht so eine statt der Landschaft darüber */
-const CAVES = new Set(["lush_caves", "dripstone_caves", "deep_dark", "sulfur_caves"].map(id => `minecraft:${id}`));
+const DARK = "minecraft:deep_dark", CAVES = new Set([DARK, "minecraft:lush_caves", "minecraft:dripstone_caves", "minecraft:sulfur_caves"]);
 const known = new Map(), lists = new Map();
 /** Nach so vielen Fragen (oder einem Treffer) gibt eine Suche für den Tick ab */
 const STEPS = 16;
@@ -99,13 +108,32 @@ function list(name) {
   return found;
 }
 
-/** Landschaft und Höhe an einer Stelle: { biome, y }. `depth`: in dieser Höhe im Fels, dort liegen eigene (Tropfsteinhöhlen, das Tiefe Dunkel) */
-export function* landAt(dimension, x, z, depth) {
+/** Welches Biom liegt tief im Fels? Eine Höhle, das Tiefe Dunkel – oder dasselbe wie oben */
+function* below(dimension, x, z, y) {
+  let perhaps;
+  for (const cave of CAVES) {
+    if (!deep(dimension, cave, x, z, y)) continue;
+    // (das Tiefe Dunkel reicht immer bis ganz hinunter; eine andere Höhle liegt vielleicht erst vierundsechzig Blöcke höher)
+    if (cave === DARK || here(dimension, cave, x, z, y + CORNER) === undefined) return cave;
+    perhaps = cave;
+  }
+  yield tempo.rest;
+  const above = (yield* landAt(dimension, x, z))?.biome;
+  return above && (!perhaps || deep(dimension, above, x, z, y, TIGHT)) ? above : perhaps;
+}
+
+/** Landschaft und Höhe an einer Stelle: { biome, y }. `depth`: in dieser Höhe im Fels, dort liegen eigene (Tropfsteinhöhlen, das Tiefe Dunkel); `top`: Es ist die Höhe des Bodens */
+export function* landAt(dimension, x, z, depth, top = false) {
   const name = worldOf(dimension);
   [x, z] = [Math.floor(x), Math.floor(z)];
-  const key = `${name}${x},${z},${depth ?? ""}`, before = known.get(key);
+  const key = `${name}${x},${z},${depth ?? ""}${top ? "o" : ""}`, before = known.get(key);
   if (before) return before;
   yield* patience();
+  if (depth !== undefined && !top) {
+    const biome = yield* below(dimension, x, z, depth), found = biome && { biome, y: depth };
+    if (found) known.set(key, found);
+    return found;
+  }
   // (eine Abschrift: Zwischen zwei Schritten ordnet vielleicht eine andere Suche die Liste um, dann ginge eins verloren)
   const order = list(name), biomes = order.slice();
   let found;
@@ -114,7 +142,7 @@ export function* landAt(dimension, x, z, depth) {
     const biome = biomes[i], y = here(dimension, biome, x, z, depth);
     if (y !== undefined) {
       if (depth === undefined && CAVES.has(biome)) {
-        const above = yield* landAt(dimension, x, z, y);
+        const above = yield* landAt(dimension, x, z, y, true);
         found = { biome: above?.biome ?? biome, y: y - 1 };
         break;
       }
@@ -132,8 +160,11 @@ export function* landAt(dimension, x, z, depth) {
 export function* biomeOf(dimension, x, z, depth) {
   return (yield* landAt(dimension, x, z, depth))?.biome;
 }
-/** Ist hier eins dieser Biome? (Billiger als `biomeOf`, wenn es nur um wenige geht) */
-export const among = (dimension, biomes, x, z, depth) => biomes.some(biome => here(dimension, biome, Math.floor(x), Math.floor(z), depth) !== undefined);
+/** Ist hier eins dieser Biome? (Billiger als `biomeOf`, wenn es nur um wenige geht. Tief im Fels heißt „ja“ nur: Es ist möglich.) */
+export const among = (dimension, biomes, x, z, depth) => {
+  [x, z] = [Math.floor(x), Math.floor(z)];
+  return biomes.some(biome => (depth === undefined ? here(dimension, biome, x, z) !== undefined : !CAVES.has(biome) || deep(dimension, biome, x, z, depth)));
+};
 
 /** Die Kästen eines Rings um die Mitte: [i, j] */
 export function* ring(r) {

@@ -23,7 +23,7 @@ import { Relief } from "./ground.js";
 import { NotNow, trace, withLoaded } from "./load.js";
 import { hurrying } from "./pace.js";
 import { patch } from "./patch.js";
-import { plot } from "./plot.js";
+import { plot, ROOMY } from "./plot.js";
 import { BUILDING, CELL, cellPlaces, closeRim, enter, entryAt, forward, hasOpenRim, isSettled, placeById, PLANNED, placesNear, Place, settle, spin, STANDING, strike, worldOf, WORLDS } from "./places.js";
 import { calm, strain, stutter } from "./pulse.js";
 import { Dice } from "./random.js";
@@ -70,14 +70,14 @@ const crowded = (name, kind, at, far) => placesNear(WORLDS[name], at, far, kind,
 
 /** Der beste Platz für etwas an Land in seinem Feld (plot.js); undefined: Hier ist nur Wasser oder Steilhang. */
 function* settleOn(dimension, cx, cz, kind, variant, { x, z }, far, except) {
-  const size = span(variants(kind)[variant]), origin = within(cx, cz), around = { x0: x - far + size[0] - 16, z0: z - far + size[1] - 16, x1: x + far + size[2] + 16, z1: z + far + size[3] + 16 };
-  const taken = (yield* builtUp(dimension, around, { except, villages: false })).map(b => grow(b, 8));
+  const size = span(variants(kind)[variant]), origin = within(cx, cz), around = grow({ x0: x - far + size[0], z0: z - far + size[1], x1: x + far + size[2], z1: z + far + size[3] }, ROOMY);
+  const taken = yield* builtUp(dimension, around, { except, villages: false });
   return yield* plot(dimension, kind, { x, z, variant, far, origin, taken, biomes: RULES.homes[kind] });
 }
 /** Wohin der Bauhof etwas Vorgemerktes in seinem Feld rückt. (So erfährt auch, wer es vormerken will, vorher, wo es stehen wird: story/first.js) */
 export const shifted = (dimension, cx, cz, kind, variant, wish, except) => settleOn(dimension, cx, cz, kind, variant, wish, 112, except);
 /** Steiler oder nasser baut niemand, der nicht muss */
-const fit = (at, most) => at && at.wet <= 0.2 && at.cost <= most;
+const fit = (at, most) => at && at.wet <= 0.2 && at.cost - at.crowded <= most;
 
 /** Was schon vorgemerkt ist: von einer Karte, einem Auftrag, der Geschichte – auch aus älteren Fassungen */
 function* pledged(dimension, name, cx, cz) {
@@ -180,7 +180,8 @@ export function* chores(name, cx, cz) {
   const cove = !told && !out.some(j => !j.told && !j.mend) && !entryAt(name, cx, cz) && Math.hypot(middle.x, middle.z) > CALM && (yield* shore(dimension, name, cx, cz, dice));
   if (cove) out.push(cove);
   const tower = watchtower(name, cx, cz), at = tower && (yield* settleOn(dimension, cx, cz, "realm_tower", tower.v, tower, 8));
-  if (fit(at, 7) && clear(tower.box)) out.push(job(name, cx, cz, { ...tower, x: at.x, z: at.z }));
+  // (dicht neben einem anderen Bauwerk steht kein Grenzturm)
+  if (fit(at, 7) && !at.crowded && clear(tower.box)) out.push(job(name, cx, cz, { ...tower, x: at.x, z: at.z }));
   return out;
 }
 

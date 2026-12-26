@@ -84,7 +84,8 @@ export function* compare(dimension, name, origin, q) {
           continue;
         }
         // (Adern und Linsen aus Kies, Granit und Erz ziehen sich auch durch unseren Fels: So soll es sein)
-        if (ROCK.test(want.type.id) && VEIN.test(is.typeId)) {
+        // (und im Tiefen Dunkel überwächst der Sculk auch Ziegel, wie in Java)
+        if ((ROCK.test(want.type.id) && VEIN.test(is.typeId)) || /:sculk(?:_vein)?$/.test(is.typeId)) {
           veins++;
           continue;
         }

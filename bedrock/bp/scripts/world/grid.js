@@ -49,7 +49,7 @@ export function startOf(layer, cx, cz) {
   return [cx * spacing + x, cz * spacing + z];
 }
 /** Die Zufallszahlen eines Chunks: Mit ihnen beginnen die Auswahl und dann noch einmal jedes Bauwerk */
-function chunkRandom(x, z) {
+export function chunkRandom(x, z) {
   const r = new Random(seeded()), a = r.long(), b = r.long();
   return new Random(signed((BigInt(x) * a) ^ (BigInt(z) * b) ^ seeded()));
 }
@@ -71,7 +71,7 @@ export function looks(kind, biome) {
 
 /** Was der Generator hier der Reihe nach versuchte, bis er sich für nichts entscheidet: Es entsteht das Erste, dessen Landschaft passt. Lose:
  *  [Art, Gewicht, Spielarten, Biome, in der Tiefe auch die Höhe von – bis] */
-function draws(layer, x, z) {
+export function draws(layer, x, z) {
   const out = [], pick = chunkRandom(x, z), left = PUZZLE.layers[layer].order.slice();
   for (let total = left.reduce((sum, e) => sum + e[1], 0); left.length;) {
     let roll = pick.int(total), i = 0;

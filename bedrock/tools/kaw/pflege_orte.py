@@ -609,3 +609,74 @@ def world_falls(sample):
     work.put(x, y, z, f"{M}{FALLS[sample.name.split('shards_')[1]]}[level=0]", True)
     work.put(x, y + 1, z, AIR, True)
     return work.done()
+
+
+# ---------------------------------------------------------------------------------------------------------------- Dächer und Lampen
+@rule(r"site/(bell_tower|star_raft)/\d+")
+def hut_roof(sample):
+    """Das Wärterhaus am Glockenturm und die Kajüte des Sternenfloßes sind in Java Kisten mit flachem Deckel. Hier tragen sie ein Satteldach: der First längs, vorn und hinten steht
+    es einen Block über. (Der Kasten des Musters bleibt, wie er ist: Nach ihm richtet sich, wo es steht. Wo er zu eng ist, fehlt der Überstand.)"""
+    (left_end, _, near_end), cells = sample.merged()
+    right_end, far_end = left_end + cells.shape[0] - 1, near_end + cells.shape[2] - 1
+    work = Work(sample)
+    lid = [(x, y, z) for x, y, z in work.find(r"minecraft:(spruce|dark_oak)_slab\[type=bottom") if y == 3 and (work.full(x, 2, z) or work.name(x, 2, z) in ("air", "lantern", ""))]
+    if not lid:
+        return sample
+    wood = work.name(*lid[0]).replace("_slab", "")
+    x0, x1, z0, z1 = min(x for x, _, _ in lid), max(x for x, _, _ in lid), min(z for _, _, z in lid), max(z for _, _, z in lid)
+    if len(lid) != (x1 - x0 + 1) * (z1 - z0 + 1):          # kein geschlossener Deckel: lieber nichts anfassen
+        return sample
+    along_z = z1 - z0 >= x1 - x0                           # der First läuft über die lange Seite
+    a0, a1, b0, b1 = (x0, x1, z0, z1) if along_z else (z0, z1, x0, x1)
+    low, high = ("east", "west") if along_z else ("south", "north")
+
+    def put(a, y, b, state):
+        x, z = (a, b) if along_z else (b, a)
+        if left_end <= x <= right_end and near_end <= z <= far_end:
+            work.put(x, y, z, state, True)
+
+    for k in range((a1 - a0) // 2 + 2):
+        left, right, y = a0 - 1 + k, a1 + 1 - k, 3 + k
+        for b in range(b0 - 1, b1 + 2):
+            if left == right:
+                put(left, y, b, slab(f"{M}{wood}_slab"))
+                continue
+            put(left, y, b, stairs(f"{M}{wood}_stairs", low))
+            put(right, y, b, stairs(f"{M}{wood}_stairs", high))
+            if b0 <= b <= b1:
+                for a in range(left + 1, right):           # Decke und Giebel
+                    if k == 0 or b in (b0, b1):
+                        put(a, y, b, f"{M}{wood}_planks")
+        if right - left <= 1:
+            break
+    return work.done()
+
+
+@rule(r"site/caravanserai/\d+")
+def roof_patches(sample):
+    """Auf dem Flachdach der Karawanserei fehlen einzelne Platten, gleichmäßig verstreut: Das sieht nach Baufehler aus, nicht nach Verfall, und man fällt hinein. Einzelne Löcher werden
+    zu Fliesen, die größeren Breschen bleiben."""
+    work = Work(sample)
+    wide, _, long = work.cells.shape
+    flat = lambda x, z: work.name(x, 4, z) in ("smooth_sandstone", "cut_sandstone", "sandstone", "chiseled_sandstone")
+    for x in range(work.o[0] + 1, work.o[0] + wide - 1):
+        for z in range(work.o[2] + 1, work.o[2] + long - 1):
+            if work.name(x, 4, z) in ("air", "") and work.name(x, 5, z) in ("air", "") and work.name(x, 3, z) not in ("ladder", "iron_chain") and all(flat(x + a, z + c) for a, c in STEP.values()):
+                work.put(x, 4, z, f"{M}cut_sandstone" if (x * 7 + z * 13) % 3 == 0 else f"{M}smooth_sandstone", True)
+    return work.done()
+
+
+@rule(r"arena/arcane_sphere/\w+")
+def lamp_bowls(sample):
+    """Die Säulen der Arkansphären (Schaft, breites Kapitell, eine Lampe obenauf) sahen von fern aus wie Kreuze. Um jede Lampe liegt darum ein Rand aus Stufen: eine Lampenschale
+    statt eines Balkens mit Kopf."""
+    work = Work(sample)
+    for x, y, z in work.find(r"shroomlight|sea_lantern|glowstone|froglight|copper_bulb|_lamp|_crystal"):
+        sides = [(x + a, z + c) for a, c in STEP.values()]
+        capital = [work.at(a, y - 1, c) for a, c in sides]
+        if y < 3 or not all("_stairs[" in s for s in capital) or not all(work.free(a, y, c) for a, c in sides):
+            continue
+        rim = slab(capital[0].partition("[")[0].replace("_stairs", "_slab"))
+        for a, c in sides + [(x + a, z + c) for a in (-1, 1) for c in (-1, 1)]:
+            work.put(a, y, c, rim)
+    return work.done()

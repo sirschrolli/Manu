@@ -13,7 +13,13 @@ export function awake(me, chunks = 4) {
   async function go(to) {
     me.teleport(to);
     const before = id, cx = Math.floor(to.x / 16), cz = Math.floor(to.z / 16), next = `kaw_wach_${me.id.replace(/\W/g, "")}_${n++}`;
-    await manager.createTickingArea(next, { dimension: me.dimension, from: { x: (cx - chunks) * 16, y: 0, z: (cz - chunks) * 16 }, to: { x: (cx + chunks) * 16 + 15, y: 0, z: (cz + chunks) * 16 + 15 } });
+    const area = { dimension: me.dimension, from: { x: (cx - chunks) * 16, y: 0, z: (cz - chunks) * 16 }, to: { x: (cx + chunks) * 16 + 15, y: 0, z: (cz + chunks) * 16 + 15 } };
+    // (alles zusammen darf ein Paket nur 300 Chunks geladen halten: Baut der Bauhof gerade etwas Großes, wird das alte Gebiet zuerst frei, und dann heißt es warten)
+    for (let left = 90; !manager.hasCapacity(area) && left; left--) {
+      drop();
+      await system.waitTicks(20);
+    }
+    await manager.createTickingArea(next, area);
     if (before && manager.hasTickingArea(before)) manager.removeTickingArea(before);
     id = next;
     await system.waitTicks(4);

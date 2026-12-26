@@ -45,7 +45,8 @@ Was man wissen muss (alles gemessen auf 1.26.71):
 
 **Der Anker.** In jeder Vorlage steckt ein unsichtbarer Block `site_anchor`. Kommt jemand auf vier Chunks heran, tickt er: `anchors.js` liest Art, Spielart und
 Drehung ab, trägt den Ort ein, nimmt den Block fort, meldet `place_built` und holt Chunk für Chunk nach, was der Generator nicht kann (Texte auf Schildern,
-handgelegte Treppenecken, quer stehende Gitter, Platzhalter fort). Seine Nummer steht in `tools/kaw/anker.json` und **darf sich nie ändern**: In echten Welten
+handgelegte Treppenecken, quer stehende Gitter, Platzhalter fort). Er darf nie `minecraft:replaceable` sein: Im Tiefen Dunkel überwuchs ihn sonst der Sculk, und
+niemand erfuhr, dass dort eine Stille Kathedrale steht. Seine Nummer steht in `tools/kaw/anker.json` und **darf sich nie ändern**: In echten Welten
 stehen Anker, die noch niemand gesehen hat. Neue Spielarten kommen ans Ende.
 
 **Die Vorhersage.** Das Spiel würfelt mit Javas Zufallszahlen aus dem Weltsamen. `grid.js` rechnet nach, was in einem Feld steht, `climate.js` fragt den Weltsamen
@@ -63,6 +64,9 @@ if (await work(vacant(dimension, kasten), "Umgebung")) { … }                  
 zurück, stimmt die Landschaft, und die Höhe in der Antwort ist die erste freie Schicht über dem Boden. Das lädt nichts, kostet aber 2 bis 4 ms, wenn die Landschaft stimmt
 (das Spiel rechnet dafür das Gelände), und fast nichts, wenn nicht. Es gilt nur für Land, das es noch nicht gibt: Danach zählen die Baumkronen mit.
 
+Das Spiel prüft zuerst die Mitte des Kastens, dann ein Netz von der untersten Ecke an, und was unter die Welt reicht, schneidet es ab. Tief im Fels
+(`biomeOf(dimension, x, z, y)`) liegt die gefragte Stelle darum in der untersten Ecke statt in der Mitte. Gemessen: 476 von 520 Stellen stimmen, vorher 310 (`TESTS=dunkel`).
+
 Diese Fragen sind das Teuerste, was die Scripts der Welt tun. Darum teilen sich alle Suchen im Hintergrund ein Maß von einer Millisekunde je Tick (`patience`), und der Bauhof denkt
 immer nur über ein Feld zur Zeit nach, über das nächste zuerst. Sucht ein Auftrag sein Ziel, gilt das Dreifache (`nearest` macht das von selbst). Steht jemand davor und wartet, etwa
 beim Kartenhändler, legt man `eagerly(…)` darum: Dann entfallen die Pausen. `TESTS=samenkosten` misst nach.
@@ -73,6 +77,9 @@ import { plot } from "../world/plot.js";
 const land = await work(landAt(dimension, x, z), "Höhe");                         // { biome, y }: y ist der oberste Block des Bodens; Wasser steht bis 62
 const best = await work(plot(dimension, "realm_castle", { x, z, variant, far: 128 }), "Bauplatz");   // der ebenste trockene Platz ringsum, ohne einen Chunk zu laden
 ```
+
+Bekommt `plot` die Kästen der Nachbarn (`taken`), hält es wenigstens 8 Blöcke Abstand und, wo es geht, 48. Ein Grenzturm entsteht so dicht neben etwas anderem gar nicht.
+`TESTS=abstand` misst die Abstände, `TESTS=kathedrale` die Vorhersage im Tiefen Dunkel.
 
 **Welten von früher.** Land, das vor dieser Fassung entstand, hat keine Bauwerke des Generators. Felder, in denen 1.0.x schon nachgesehen hat, tragen im
 Verzeichnis eine 1 (`isOldLand`), dort sagt `grid.js` nichts voraus. Weist eine Karte in Land, das es schon gab, ohne dass ein Feld eingetragen war, sieht der

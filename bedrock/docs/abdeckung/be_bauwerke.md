@@ -32,7 +32,9 @@ Spielarten und gedreht, wie es der Weltsamen will. Geprüft ist jede Art Block f
 baut weiter ein Script, der Bauhof: Dörfer, Burgen, Wachtürme, Buchten, Einmaliges, Nether und End – eine Stelle zur Zeit, nie näher als 80 Blöcke an einem Spieler.
 
 - Karten und Aufträge finden Bauwerke in Land, das es noch nicht gibt: Das Script rechnet aus dem Weltsamen, was der Generator dort setzen wird. An der Oberfläche stimmte
-  das in 74 von 75 zufälligen Feldern. In der Tiefe irrte es sich an Grenzen von Landschaften in zwei von rund achtzig; Karten meiden solche Stellen.
+  das in 74 von 75 zufälligen Feldern, im Tiefen Dunkel in 29 von 30 (`TESTS=kathedrale`). Karten meiden Stellen, an denen die Landschaft gleich nebenan wechselt.
+- Bauwerke halten Abstand: Der Generator setzt je Feld von 256 Blöcken höchstens eins. Burgen, Dörfer und Einmaliges, die der Bauhof dazustellt, lassen 48 Blöcke frei, wo es
+  geht. Von 77 Burgen stehen drei näher als 32 Blöcke an etwas anderem (`TESTS=abstand`).
 - Welten aus älteren Fassungen laufen weiter (`TESTS=altewelt`). Schneidet der Generator am Rand des schon erkundeten Landes ein Bauwerk durch, baut der Bauhof den Rest nach
   (`TESTS=angeschnitten`).
 

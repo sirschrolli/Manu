@@ -23,7 +23,12 @@ probe("Versprochen und vom Generator gesetzt", async ({ ok, equal, player, wait 
     const near = placesNear(dimension, place, 300, kind);
     equal(near.length, 1, `${kind}: genau eins (${near.map(p => `${p.x},${p.z}`)})`);
     equal(near[0]?.id, place.id, `${kind}: das versprochene`);
-    ok(!steps.some(step => /nicht vom Generator|^baue |^setze /.test(step)), `${kind}: der Bauhof hält still (${steps.slice(0, 4).join("; ")})`);
+    // (ein Grenzturm ein Feld weiter darf in dieser Zeit entstehen)
+    const beside = step => {
+      const [, what, x, z] = /^(?:baue|setze) (\S+) \S+ (-?\d+) -?\d+ (-?\d+)/.exec(step) ?? [];
+      return what && (what === kind || Math.hypot(x - place.x, z - place.z) < 60);
+    };
+    ok(!steps.some(step => /nicht vom Generator/.test(step) || beside(step)), `${kind}: der Bauhof hält still (${steps.slice(0, 4).join("; ")})`);
   }
   go.end();
   watchBuilding(undefined);

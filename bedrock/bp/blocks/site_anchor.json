@@ -16,8 +16,7 @@
       "minecraft:selection_box": false,
       "minecraft:light_dampening": 0,
       "minecraft:destructible_by_mining": false,
-      "minecraft:destructible_by_explosion": false,
-      "minecraft:replaceable": {}
+      "minecraft:destructible_by_explosion": false
     }
   }
 }
