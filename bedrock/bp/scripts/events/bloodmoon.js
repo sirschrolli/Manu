@@ -3,6 +3,7 @@
 // des Blutmonds besiegt, findet selten einen Splitter.
 import { ItemStack, system, world } from "@minecraft/server";
 import { answer, ask } from "../core/bus.js";
+import { harder } from "../core/armor.js";
 import { alive } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
 import { apply } from "../core/effects.js";
@@ -123,7 +124,7 @@ world.afterEvents.entitySpawn.subscribe(guard("Blutmond", ({ entity, cause }) =>
 }));
 
 onDamage("Blutmond", 30, hit => {
-  if (hit.attacker?.hasTag(TAG)) hit.amount *= 1.25;
+  if (hit.attacker?.hasTag(TAG)) harder(hit, 1.25);
 });
 
 /** Ging beim letzten Nachsehen noch einer um? (Auch nach der Nacht dampfen sie weiter; nach dem Neuladen einmal nachsehen.) */

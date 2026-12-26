@@ -14,7 +14,7 @@
 //
 // Rüstung rechnet Bedrock seit 1.26 wie Java, samt Härte (core/armor.js); darum lässt sich genau ausrechnen, was mehr davon ausmacht.
 import { EntityDamageCause as Cause, EntityHealCause, EquipmentSlot, GameMode, system, world } from "@minecraft/server";
-import { through, unarmored, wornBy } from "./armor.js";
+import { ARMORED, through, unarmored, wornBy } from "./armor.js";
 import { ask } from "./bus.js";
 import { alive, blow, healFactor, hurt } from "./combat.js";
 import { afterDamage, onDamage } from "./damage.js";
@@ -27,7 +27,7 @@ import { jumpSteps, setStats, stat, swingOf } from "./stats.js";
 import { every, guard, later } from "./time.js";
 import { clamp, norm, sub } from "./vec.js";
 
-export { through, unarmored };
+export { ARMORED, through, unarmored };
 const isPlayer = entity => entity?.typeId === "minecraft:player";
 const plays = player => alive(player) && player.getGameMode() !== GameMode.Spectator;
 
@@ -41,10 +41,6 @@ const state = player => {
 world.afterEvents.playerLeave.subscribe(event => states.delete(event.playerId));
 
 // ------------------------------------------------------------------------------------------------ Rüstung und Härte
-/** Dagegen hilft Rüstung (wie in Java; Sturz, Zauber, Ertrinken, Hunger, Brennen am Leib nicht). */
-export const ARMORED = new Set([Cause.entityAttack, Cause.projectile, Cause.entityExplosion, Cause.blockExplosion, Cause.contact, Cause.lava, Cause.fire, Cause.magma, Cause.campfire, Cause.soulCampfire,
-  Cause.thorns, Cause.lightning, Cause.anvil, Cause.fallingBlock, Cause.stalactite, Cause.ramAttack, Cause.maceSmash, Cause.fireworks]);
-
 /** Rüstung und Härte, wie sie wirklich zählen: { armor, toughness } mit allem, { worn, hard } nur vom Getragenen. Höchstens 60 und 20: Die Java-Mod hebt Minecrafts Grenze von 30 (RangedAttributeMixin). */
 export function armorOf(player) {
   const [worn, hard] = wornBy(player);

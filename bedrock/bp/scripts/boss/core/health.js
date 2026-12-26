@@ -1,6 +1,7 @@
 // Was dem Boss schadet: Zustand, Trefferzonen, Rüstung wie in Java, Obergrenze je Treffer, Zähigkeit nach Härte und Mitstreitern – und der letzte Treffer,
 // nach dem er noch seinen Tod ausspielt. Und wie hart er selbst trifft. Läuft im einen Weg für allen Schaden (core/damage.js). Dort darf die Welt noch nicht
 // verändert werden, darum geschieht alles Sichtbare einen Augenblick später (`soon`).
+import { harder } from "../../core/armor.js";
 import { effect } from "../../core/combat.js";
 import { afterDamage, impactOf, measure, onDamage } from "../../core/damage.js";
 import { soon } from "../../core/time.js";
@@ -56,7 +57,7 @@ export const armored = (amount, armor, toughness) => amount * (1 - clamp(armor -
 /** Was ein Boss verursacht – Hiebe, Geschosse, Zauber, alles in seinem Namen –, trifft jeden härter, der selbst kein Monster ist (das Anderthalbfache von „Schwer“ rechnet das Spiel). */
 onDamage("Härte der Bosse", 30, hit => {
   const boss = bossOf(hit.attacker);
-  if (boss && !isMonster(hit.target)) hit.amount *= mettle(boss).blow;
+  if (boss && !isMonster(hit.target)) harder(hit, mettle(boss).blow);
 });
 
 measure((target, amount) => {

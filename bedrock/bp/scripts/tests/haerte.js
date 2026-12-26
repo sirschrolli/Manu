@@ -1,14 +1,16 @@
 // Die Härte der Bosse gegen die Zahlen der Java-Mod (rules/Hardness, rules/HardCombat): das gedachte Leben jedes Bosses allein und zu zweit, wie hart er trifft, was Heer und Golems
 // ihm tun, wie er heilt, seine giftigen Hiebe, ein Kampf aus der Zeit davor – und was daran hängt: Kristallpanzer, Bahn des Minotaurus, das Auge des Zyklopen, die Künste der Erzmagier.
-import { ItemStack, world } from "@minecraft/server";
+import { EnchantmentTypes, ItemStack, world } from "@minecraft/server";
 import { armored } from "../boss/core/health.js";
 import { shoot, summonBoss } from "../boss/core/index.js";
 import { harshly } from "../boss/core/mettle.js";
 import { rescale } from "../boss/core/party.js";
+import { through } from "../core/armor.js";
 import { hurt } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { read, write } from "../core/store.js";
 import { hero } from "../hero/state.js";
+import { fights } from "../mobs/fight.js";
 import { stage, steel } from "./lib/boss.js";
 import { probe } from "./lib/probe.js";
 
@@ -62,7 +64,7 @@ probe("haerte_leben", async ({ ok, equal, dimension, wait }) => {
   const boss = [...Object.keys(DRAGONS).map(n => `${n}_dragon_boss`), "ice_mage", ...Object.keys(MINI), "shattered_king", "wild_huntsman", "realm_lord"], foe = [...Object.keys(FOES), "schrolli", "werewolf"];
   equal([boss, foe].map(list => list.filter(name => harshly({ typeId: OWN + name })).length), [boss.length, 0], "wer für die Härte als Boss zählt");
   place.clean();
-}, { seconds: 90 });
+}, { seconds: 180 });
 
 /** Ein Boss auf einem leeren Platz, wach und ruhig; `hold()` hält ihn davon ab, von selbst anzugreifen. */
 async function calm(t, name, { x, more = {} }) {
@@ -122,7 +124,7 @@ probe("haerte_schlag", async t => {
   equal(factor, { stone_keeper: [1.5, 1.5, 1], crypt_king: [1.15, 1.15, 1], earth_mage: [1.15, 1.15, 1], fire_dragon_boss: [1.15, 1.15, 1] }, "Schaden an Spieler, Golem, Monster");
   // (Gorvans Steinhaut lässt drei Viertel durch)
   equal(others, { stone_keeper: [20, 20], crypt_king: [20, 20], earth_mage: [6, 15], fire_dragon_boss: [8, 20] }, "Schaden von Golem und Spieler");
-}, { seconds: 200 });
+}, { seconds: 420 });
 
 probe("haerte_heilung", async t => {
   const { ok, wait } = t, set = await calm(t, "stone_keeper", { x: 800 });
@@ -167,7 +169,7 @@ probe("haerte_heilung", async t => {
   got = await share(100, 300, far);
   ok(got > 7.5 && got < 12.5, `Mini-Boss: allein ${got.toFixed(2)} % statt 10 in fünf Sekunden`);
   mini.place.clean();
-}, { seconds: 160 });
+}, { seconds: 280 });
 
 probe("haerte_laden", async t => {
   const { ok, equal, wait } = t, set = await calm(t, "crypt_king", { x: 1000, more: { strength: { health: 2, damage: 1 } } });
@@ -190,7 +192,7 @@ probe("haerte_laden", async t => {
   ok(boss.fighting, "kämpft nach dem Laden nicht weiter");
   await wait(2);
   place.clean();
-}, { seconds: 60 });
+}, { seconds: 150 });
 
 probe("haerte_gift", async t => {
   const { ok, equal, dimension, wait } = t, random = Math.random, given = {};
@@ -213,7 +215,7 @@ probe("haerte_gift", async t => {
     await wait(4);
   }
   equal(given, { "stone_keeper 0.14": ["weakness 4"], "stone_keeper 0.16": [], "star_weaver 0.29": ["poison 5"], "star_weaver 0.31": [], "crypt_king 0.01": [] }, "giftige Hiebe");
-}, { seconds: 120 });
+}, { seconds: 240 });
 
 probe("haerte_panzer", async t => {
   const { ok, equal, wait } = t, set = await calm(t, "stone_keeper", { x: 1400 });
@@ -235,7 +237,7 @@ probe("haerte_panzer", async t => {
   await wait(4);
   equal([boss.data.armor, boss.attack?.name], [0, "stagger"], "nach siebzig zerspringt er, der Hüter taumelt");
   place.clean();
-}, { seconds: 60 });
+}, { seconds: 150 });
 
 probe("haerte_stier", async t => {
   const { ok, equal, dimension, wait } = t, set = await calm(t, "minotaur", { x: 1500 });
@@ -258,7 +260,7 @@ probe("haerte_stier", async t => {
   }
   ok(far > 20, `Ansturm nur ${far.toFixed(1)} Blöcke statt dreißig Ticks zu 0,82`);
   place.clean();
-}, { seconds: 60 });
+}, { seconds: 150 });
 
 /** Er bleibt stehen, wo er steht. */
 const still = boss => {
@@ -288,7 +290,7 @@ probe("haerte_zonen", async t => {
   const right = ["head", "keine", "tail"];
   equal(seen, { Pfeil: right, Stahlpfeil: right, "Stahlpfeil, matt": right }, "Trefferzonen am Drachen");
   place.clean();
-}, { seconds: 90 });
+}, { seconds: 180 });
 
 // Heldenerfahrung: die Hälfte des Lebens, das er wirklich hatte (Dungeonstufe, Härte), Drachen und Magier doppelt, höchstens 500. Fällte ihn ein Soldat oder ein Wolf, ein Viertel davon; fiel er dem Feuer zum Opfer, nichts.
 probe("haerte_lohn", async t => {
@@ -310,6 +312,33 @@ probe("haerte_lohn", async t => {
   }
   // (für den Fortschritt dazu bekommt jeder 120 oder 50)
   equal(got, { Steinhüter: 440 + 120, Dungeonwächter: 213 + 50, "Steinhüter, Wolf": 110 + 120, "Steinhüter, Feuer": 120 }, "Heldenerfahrung wie in Java");
+}, { seconds: 360 });
+
+// Was die Feinde härter macht, greift in Java vor der Rüstung: Ein gut Gerüsteter bekommt mehr ab, als wenn man den gedämpften Treffer nur malnähme.
+probe("haerte_ruestung", async ({ ok, player, dimension, wait }) => {
+  const place = await stage(dimension, { x: 2500, size: 24 }), { at } = place, { me } = await player({ name: "Pruefer2500", at: { x: at.x + 9, y: at.y, z: at.z } }), body = steel(me);
+  const husk = dimension.spawnEntity("minecraft:husk", { x: at.x, y: at.y, z: at.z });
+  await wait(20);
+  husk.addEffect("slowness", 20000, { amplifier: 200, showParticles: false });
+  fights.get(husk.id)?.setStyle({ temper: null, move: null, tempo: 1 });                // (sonst schlüge er selbst dazwischen, und manches Temperament härter)
+  for (const [metal, armor, hard, level] of [["iron", 15, 0, 0], ["diamond", 20, 8, 0], ["netherite", 20, 12, 4]]) {
+    for (const [slot, piece] of [["Head", "helmet"], ["Chest", "chestplate"], ["Legs", "leggings"], ["Feet", "boots"]]) {
+      const stack = new ItemStack(`minecraft:${metal}_${piece}`);
+      if (level) stack.getComponent("minecraft:enchantable").addEnchantment({ type: EnchantmentTypes.get("protection"), level });
+      me.getComponent("minecraft:equippable").setEquipment(slot, stack);
+    }
+    await wait(110);                                                         // (was ein Script anlegt, meldet das Spiel nicht: craft/gear.js sieht alle fünf Sekunden nach)
+    for (const base of [4, 14]) {
+      body.heal();
+      body.take();
+      hurt(me, base, husk);
+      await wait(12);
+      const got = body.take()[0] ?? 0, raw = base * 1.5 * 1.5, due = raw * through(raw, armor, hard) * (1 - 0.04 * Math.min(20, 4 * level * 1.15));
+      ok(close(got, due, 0.03), `Wüstenzombie, ${base} Schaden gegen ${metal}${level ? ` mit Schutz ${level}` : ""}: ${got.toFixed(2)} statt ${due.toFixed(2)}`);
+    }
+  }
+  husk.remove();
+  place.clean();
 }, { seconds: 150 });
 
 probe("haerte_jaeger", async ({ ok, equal, player, dimension, wait }) => {
@@ -329,7 +358,7 @@ probe("haerte_jaeger", async ({ ok, equal, player, dimension, wait }) => {
   equal(Math.round(last / first * 100), 115, "er trifft 15 % härter");
   hunter.remove();
   place.clean();
-}, { seconds: 60 });
+}, { seconds: 150 });
 
 probe("haerte_magier", async t => {
   const { ok, equal, wait } = t, set = await calm(t, "earth_mage", { x: 1700 });
@@ -369,4 +398,4 @@ probe("haerte_magier", async t => {
   const worn = await struck(bolt("boulder"));
   ok(worn > 0.5 && worn < plain * 0.6, `Felsbrocken gegen Diamant: ${worn.toFixed(2)} von ${plain.toFixed(2)}`);
   place.clean();
-}, { seconds: 60 });
+}, { seconds: 150 });

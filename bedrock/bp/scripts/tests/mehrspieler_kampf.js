@@ -182,6 +182,7 @@ probe("Mehrspieler: Mini-Boss", async ({ ok, equal, player, dimension, wait }) =
   }
   equal([boss.members.size, Math.round(boss.tough * 100)], [2, 125], "Mini-Boss: zwei kämpfen, er wird nicht zäher");
   heard.length = 0;
+  bert.teleport({ x: at.x - 18, y: at.y, z: at.z + 18 });                      // (was am Boden liegt, darf jeder aufheben – hier zählt, was ihm gegeben wird)
   for (let i = 0; i < 40 && boss.valid && boss.state !== "dying"; i++) {
     boss.health.setCurrentValue(1);
     hurt(boss.entity, 1e5, anna);

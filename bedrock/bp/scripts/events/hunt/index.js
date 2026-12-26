@@ -3,6 +3,7 @@
 // kündigt sie an: Wer sich duckt oder unter ein Dach geht, den übersieht sie.
 import { Difficulty, system, world } from "@minecraft/server";
 import { emit } from "../../core/bus.js";
+import { harder } from "../../core/armor.js";
 import { afterDamage, measure, onDamage } from "../../core/damage.js";
 import { sound } from "../../core/fx.js";
 import { kind } from "../../core/kinds.js";
@@ -115,7 +116,7 @@ kind([RIDER, HOUND], {
 });
 // Die Härte wie in Java (rules/Hardness; der Jäger zählt dort als Mini-Boss): Er hält ein Viertel mehr aus und trifft jeden, der kein Monster ist, um 15 % härter
 onDamage("Härte des Wilden Jägers", 30, hit => {
-  if (hit.attacker?.typeId === LORD && !isMonster(hit.target)) hit.amount *= 1.15;
+  if (hit.attacker?.typeId === LORD && !isMonster(hit.target)) harder(hit, 1.15);
 });
 onDamage("Zähigkeit des Wilden Jägers", 210, hit => {
   if (hit.target.typeId === LORD) hit.amount /= TOUGH;

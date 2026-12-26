@@ -26,12 +26,20 @@ probe("Java: Härte der Hauptleute", async ({ ok, equal, player, dimension, at, 
     ok(!!fight?.family && fight.familyName === "BANDIT", `${id}: Kampfstil ${fight?.familyName}`);
     ok(!traits(mob).includes("B") && !mob.getComponent("minecraft:type_family").hasTypeFamily("kaw_boss"), `${id} zählt nicht zu den Bossen (${traits(mob)})`);
   }
-  equal(health(hunter).effectiveMax, 276, "Wilder Jäger: 275 Leben (in Schritten von vier)");
+  // Der Wilde Jäger hält 275 aus: Er behält seine 220 Leben, und jeder Treffer kostet ihn nur vier Fünftel (events/hunt, wie bei den Bossen am Gerüst)
+  const lost = async (mob, amount, cause) => {
+    const before = health(mob).currentValue;
+    hurt(mob, amount, me, cause);
+    await wait(2);
+    return Math.round((before - health(mob).currentValue) * 100) / 100;
+  };
+  equal([health(hunter).effectiveMax, await lost(hunter, 50, "magic")], [220, 40], "Wilder Jäger: sein Leben, und was ihn fünfzig Schaden davon kosten");
   // Was ihre Hand austeilt
   const seen = [];
   afterDamage("Probe Hauptleute", hit => hit.target.id === me.id && seen.push(Math.round(hit.amount * 100) / 100));
   // (anderthalbmal so viel macht „Schwer“ daraus, das rechnet das Spiel)
   for (const [mob, factor] of [[chiefs[0].mob, 2.25], [chiefs[1].mob, 2.25], [hunter, 1.725]]) {
+    fightOf(mob)?.setStyle({ temper: null, move: null, tempo: 1 });          // (sein Temperament ist gewürfelt, und manches schlägt härter zu)
     health(me).resetToMaxValue();
     await wait(12);
     seen.length = 0;
@@ -40,18 +48,19 @@ probe("Java: Härte der Hauptleute", async ({ ok, equal, player, dimension, at, 
     ok(Math.abs(seen[0] - 10 * factor) < 0.06, `Hieb von zehn: ${seen[0]} (mal ${factor})`);
   }
   for (const { mob } of chiefs) mob.remove();
-  // Der Enderdrache: ein Viertel zäher (er nimmt vier Fünftel), 15 % härter
+  // Der Enderdrache: ein Viertel zäher, 15 % härter. Auch er behält sein Leben; `hit.amount` nennt danach, was der Treffer in Java gekostet hätte (measure in core/damage.js),
+  // darum zählt hier, was ihm wirklich fehlt. (Den Aschenkönig prüft tests/abgleich1.js.)
   const dragon = dimension.spawnEntity("minecraft:ender_dragon", { x: at.x, y: at.y + 70, z: at.z }), scales = [];
   afterDamage("Probe Drache", hit => hit.target.id === dragon.id && scales.push(Math.round(hit.amount * 100) / 100));
   await wait(12);
   if (dragon.isValid) {
     health(me).resetToMaxValue();
     seen.length = 0;
-    hurt(dragon, 50, me);
+    const gone = await lost(dragon, 50);
     hurt(me, 10, dragon);
     await wait(2);
     // (vom Rumpf nimmt der Drache nur ein Viertel und einen Punkt dazu, auch das rechnet das Spiel: 13,5 von fünfzig)
-    equal([scales[0], seen[0]], [10.8, 17.25], "Enderdrache: vier Fünftel des Schadens kommen an, seine Hiebe treffen 15 % härter");
+    equal([gone, scales[0], seen[0]], [10.8, 13.5, 17.25], "Enderdrache: vier Fünftel des Schadens kosten ihn Leben, gemeldet wird er ganz, seine Hiebe treffen 15 % härter");
     dragon.remove();
   }
   // In Ruhe gelassen heilt der Jäger wie ein Boss: nach zehn Sekunden zwei Hundertstel seines Lebens je Sekunde – solange niemand näher als 32 Blöcke ist

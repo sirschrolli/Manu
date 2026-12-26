@@ -1,7 +1,7 @@
 // Die Gegner erwachen erst, wenn jemand in die Nähe kommt (bis zu zwei Felder), und legen sich wieder schlafen, wenn alle weit fort sind – so stehen
 // auch in einem riesigen Dungeon nie mehr Wesen herum als nötig. Was Flüche, Manuels Stufe und die Ebene an ihnen ändern, tragen sie bei sich.
 import { world } from "@minecraft/server";
-import { through } from "../core/attributes.js";
+import { harder, through } from "../core/armor.js";
 import { onDamage } from "../core/damage.js";
 import { every, later, report } from "../core/time.js";
 import { fortify } from "../mobs/hardness.js";
@@ -52,7 +52,7 @@ world.afterEvents.entityRemove.subscribe(event => notes.delete(event.removedEnti
 
 onDamage("Dungeongegner", 35, hit => {
   const theirs = hit.attacker && noteOf(hit.attacker), own = noteOf(hit.target);
-  if (theirs) hit.amount *= theirs.damage ?? 1;
+  if (theirs) harder(hit, theirs.damage ?? 1);
   if (own?.armor) hit.amount *= through(hit.amount, own.armor, 0);
 });
 

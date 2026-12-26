@@ -27,16 +27,19 @@ export async function stage(dimension, { x = 300, y = 120, z = 0, size = 40, flo
   // sonst hält der Bauhof den Kampfplatz für einen schönen ebenen Bauplatz und stellt ein Haus darauf
   const near = v => [...new Set([v - size - 64, v, v + size + 64].map(a => Math.floor(a / CELL)))];
   if (worldOf(dimension)) for (const cx of near(x)) for (const cz of near(z)) settle(worldOf(dimension), cx, cz);
-  dimension.runCommand(`tickingarea add ${x - size} 0 ${z - size} ${x + size} 0 ${z + size} ${name} true`);
-  // jeder Chunk muss da sein: Fehlt am Rand einer, bricht fillBlocks ab
+  const claim = () => dimension.runCommand(`tickingarea add ${x - size} 0 ${z - size} ${x + size} 0 ${z + size} ${name} true`);
+  claim();
+  // jeder Chunk muss da sein: Fehlt am Rand einer, bricht fillBlocks ab. Im Gesamtlauf baut nebenan der Bauhof, da dauert es bis zu zwei Minuten – und waren gerade alle zehn
+  // Gebiete des Spiels vergeben, gilt die Bitte erst beim nächsten Mal
   const rows = v => [...Array.from({ length: Math.ceil(size / 8) }, (_, i) => v - size + i * 16), v + size], spots = rows(x).flatMap(a => rows(z).map(b => ({ x: a, y, z: b })));
-  for (let i = 0; i < 240; i++) {
+  for (let i = 0; i < 480; i++) {
     try {
       if (spots.every(p => dimension.getBlock(p))) break;
     } catch {
       // noch nicht
     }
     await system.waitTicks(5);
+    if (i % 40 === 39) claim();
   }
   const fill = (y0, y1, block) => dimension.fillBlocks(new BlockVolume({ x: x - size, y: y0, z: z - size }, { x: x + size, y: y1, z: z + size }), block);
   if (floor) {

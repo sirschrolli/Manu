@@ -2,6 +2,7 @@
 // lässt, muss von vorn anfangen. Bosse haben ihre eigenen Zahlen (boss/, der Wilde Jäger in events/hunt) – nur die beiden, die das Spiel selbst führt, haben
 // sie hier: der Enderdrache und der Aschenkönig. Wie weit Feinde wittern, steht in tools/kaw/combat.py und scent.js.
 import { Difficulty, system, world } from "@minecraft/server";
+import { harder } from "../core/armor.js";
 import { alive, effect, heal, health } from "../core/combat.js";
 import { answer, ask } from "../core/bus.js";
 import { afterDamage, measure, onDamage } from "../core/damage.js";
@@ -58,7 +59,7 @@ const WITHER = "minecraft:wither", BORN = { "minecraft:ender_dragon": 200, [WITH
 /** So viel von seinem Leben hier ist einer seiner Lebenspunkte in Java. */
 const worth = boss => (health(boss)?.effectiveMax ?? BORN[boss.typeId]) / (BORN[boss.typeId] * CHIEF.health);
 onDamage("Härte: Bosse des Spiels", 30, hit => {
-  if (BORN[hit.attacker?.typeId] && !isMonster(hit.target)) hit.amount *= CHIEF.damage;
+  if (BORN[hit.attacker?.typeId] && !isMonster(hit.target)) harder(hit, CHIEF.damage);
 });
 onDamage("Zähigkeit: Bosse des Spiels", 210, hit => {
   if (BORN[hit.target.typeId]) hit.amount *= worth(hit.target);
@@ -70,10 +71,10 @@ answer("regeneration", asked => (BORN[asked.entity.typeId] ? bossRest(asked) + (
 /** Wo der gewöhnliche Hieb in Bedrock schwächer oder stärker ausfällt als in der Java-Fassung (Waffen zählen dort anders). Gemessen. */
 const HITS = { "minecraft:piglin_brute": 13 / 10, "minecraft:wither_skeleton": 8 / 9, "minecraft:zombie_pigman": 8 / 9 };
 onDamage("Härte: gewöhnlicher Hieb", 24, hit => {
-  if (hit.melee && HITS[hit.attacker.typeId] && !dealing()) hit.amount *= HITS[hit.attacker.typeId];
+  if (hit.melee && HITS[hit.attacker.typeId] && !dealing()) harder(hit, HITS[hit.attacker.typeId]);
 });
 onDamage("Härte", 30, hit => {
-  if (hit.attacker && isEnemy(hit.attacker) && !isMonster(hit.target)) hit.amount *= DAMAGE;
+  if (hit.attacker && isEnemy(hit.attacker) && !isMonster(hit.target)) harder(hit, DAMAGE);
 });
 
 /** Fangzähne beißen für den Beschwörer: Andere Monster verschonen sie, alle übrigen trifft es wie jeden Zauber eines Feindes. */

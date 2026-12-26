@@ -5,6 +5,7 @@
 import { system, world } from "@minecraft/server";
 import { ARCHERS, ARMED, FAMILIES, MEMBERS, MOVES, ODD, RULES, STEADY, TEMPERS } from "../data/combat.js";
 import { play } from "../core/body.js";
+import { harder } from "../core/armor.js";
 import { alive, health } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { kind } from "../core/kinds.js";
@@ -468,7 +469,7 @@ onDamage("Kampfstile: Ruhe", 3, hit => {
 });
 onDamage("Kampfstile: Angreifer", 25, hit => {
   const fight = fights.get(hit.attacker?.id);
-  if (fight && hit.melee && !fight.flat && !dealing()?.shot) hit.amount *= fight.power;
+  if (fight && hit.melee && !fight.flat && !dealing()?.shot) harder(hit, fight.power);
 });
 onDamage("Kampfstile: Ziel", 110, hit => {
   const fight = fights.get(hit.target.id);
