@@ -3,6 +3,7 @@
 // vier Chunks. Ein simulierter Spieler lädt nicht einmal die – der Bauhof muss mit seinem eigenen Ladegebiet auskommen.)
 import { ItemStack } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
+import { every, stop } from "../core/time.js";
 import { landAt, tempo } from "../world/climate.js";
 import { foretell } from "../world/grid.js";
 import { watchBuilding, withLoaded } from "../world/load.js";
@@ -44,6 +45,8 @@ probe("Bauhof", async ({ ok, player, dimension, at, wait }) => {
   const jobs = await work(survey(dimension), "Umschau");
   say(`Vorhaben: ${jobs.map(j => `${j.kinds[0]} ${j.cx},${j.cz}`).join("; ")}`);
   ok(jobs.length >= 6, "Dörfer, Burgen, Buchten und Türme in erreichbarer Nähe");
+  // was während der Probe jemand verspricht (Wegweiser der Geschichte): Kennungen
+  const asked = new Set(), heed = every(5, () => { for (const place of placesNear(dimension, me.location, 1200, undefined, true)) if (place.entry.s === 0) asked.add(place.id); }, "Versprochenes");
   for (const { cx, cz, box, x: wx, z: wz, kinds: [kind] } of jobs) {
     const told = await work(landAt(dimension, wx, wz), "Höhe");
     const standing = () => [...cellPlaces("overworld", cx, cz)].find(place => place.kind === kind && place.standing), z = (box.z0 + box.z1) / 2;
@@ -63,7 +66,8 @@ probe("Bauhof", async ({ ok, player, dimension, at, wait }) => {
     say(`${kind}: ${place ? `steht nach ${(ticks / 20).toFixed(0)} s bei ${place.x},${place.y},${place.z}, vorhergesagt ${wx},${told?.y + 1},${wz} (${told?.biome.split(":")[1]})` : `kam nicht (Feld erledigt: ${isSettled("overworld", cx, cz)})`}; geladen: ${chunks.join(" + ") || "nichts"} Chunks${place ? "" : `; vorher ${done ? "schon erledigt" : "offen"}; ${steps.slice(-8).join(" / ")}`}`);
     // (Buchten und Wachtürme dürfen ausfallen, wenn das Land nicht passt)
     if (/village|castle/.test(kind)) ok(place, `${kind} steht`);
-    if (place) ok(away(place.box, box.x0 - 100, z) >= 72, `${kind}: ${away(place.box, box.x0 - 100, z).toFixed(0)} Blöcke von ihm entfernt`);
+    // (hat die Geschichte ihm genau dieses Dorf als Ziel genannt, ist es versprochen und darf näher bei ihm entstehen)
+    if (place && !asked.has(place.id)) ok(away(place.box, box.x0 - 100, z) >= 72, `${kind}: ${away(place.box, box.x0 - 100, z).toFixed(0)} Blöcke von ihm entfernt`);
   }
   // Wo jemand gebaut hat, baut niemand
   const village = await work((function* () {
@@ -90,8 +94,9 @@ probe("Bauhof", async ({ ok, player, dimension, at, wait }) => {
     me.setGameMode("Creative");
     me.teleport({ x: box.x0 - 100, y: 200, z });
     await wait(400);
-    ok(![...cellPlaces("overworld", cx, cz)].some(place => place.kind === kind), `${kind}: Dort baut niemand mehr`);
+    ok(![...cellPlaces("overworld", cx, cz)].some(place => place.kind === kind && !asked.has(place.id)), `${kind}: Dort baut niemand mehr`);
   }
+  stop(heed);
   watchBuilding(undefined);
   me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
 }, { seconds: 640 });

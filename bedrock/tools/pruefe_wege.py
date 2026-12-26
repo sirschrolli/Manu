@@ -156,8 +156,10 @@ class Ways(Pack):
             while name not in variants and name.rpartition("/")[0] in variants:       # die Häuser eines Dorfs: <dorf>/<teil>_<n>
                 name = name.rpartition("/")[0]
             files[name].append(file)
-        self.idle = []
+        self.idle, self.gone = [], getattr(self, "gone", [])
+        whole = [file for name in [n for n in files if n.startswith("gen/")] for file in files.pop(name)]
         used = set()
+        self.generated(whole, sites)
         for name, site in sites.items():
             how = f"Bauwerk {name}"
             if name in planned or self.said(name):
@@ -200,6 +202,50 @@ class Ways(Pack):
                     self.placed(file, [], f"{name} ({where})")
             else:
                 self.idle.append(name)
+
+    def generated(self, templates, sites):
+        """Die ganzen Vorlagen setzt der Weltgenerator: vom Satz (structure_sets) über das Bauwerk und seine Auswahl bis zu jedem Stück, das ein Verbinder in einer Vorlage nennt.
+        Was so nicht erreicht wird, steht nirgends; was genannt wird und fehlt, lässt das Spiel stillschweigend weg."""
+        def parts(folder, kind):
+            found = [load(f)["minecraft:" + kind] for f in sorted((self.bp / "worldgen" / folder).glob("*.json"))]
+            return {data["description"]["identifier"]: data for data in found}
+        sets, structures, pools = parts("structure_sets", "structure_set"), parts("structures", "jigsaw"), parts("template_pools", "template_pool")
+        tags = {tag for f in (self.bp / "biomes").rglob("*.json") for tag in load(f)["minecraft:biome"]["components"].get("minecraft:tags", {}).get("tags", [])}
+        there, reached, queue, seen = {"kaw/" + f.relative_to(self.bp / "structures/kaw").as_posix()[:-12]: f for f in templates}, set(), [], set()
+        for name, data in sets.items():
+            for lot in data["structures"]:
+                if lot["structure"] not in structures:
+                    self.gone.append(f"Satz {name}: Bauwerk {lot['structure']}")
+                    continue
+                body = structures[lot["structure"]]
+                queue.append((body["start_pool"], f"Bauwerk {lot['structure']}"))
+                for test in re.findall(r'"value": "(\w+)"', json.dumps(body.get("biome_filters", []))):
+                    if test.startswith("kaw_") and test not in tags:
+                        self.gone.append(f"Bauwerk {lot['structure']}: Merkmal {test} trägt keine Landschaft")
+        while queue:
+            pool, whence = queue.pop()
+            if pool in seen or pool == "minecraft:empty":
+                continue
+            seen.add(pool)
+            if pool not in pools:
+                self.gone.append(f"{whence}: Auswahl {pool}")
+                continue
+            for element in pools[pool]["elements"]:
+                place = element["element"].get("location")
+                if not place:
+                    continue
+                if place not in there:
+                    self.gone.append(f"Auswahl {pool}: Vorlage {place}")
+                    continue
+                reached.add(place)
+                queue += [(target.decode(), f"Vorlage {place}") for target in re.findall(rb"target_pool..(kingdomsatwar:[a-z0-9_]+)", there[place].read_bytes(), re.S)]
+        for place, file in there.items():
+            kind = re.sub(r"_\d+(_below)?(_t\d+)?$", "", file.stem)
+            if place in reached:
+                self.placed(file, [["@ort/" + kind]] if kind in sites else [], f"Bauwerk {kind} (Weltgenerator)")
+            else:
+                self.idle.append(place.removeprefix("kaw/"))
+        self.idle += [name.split(":")[1] + " (Bauwerk in keinem Satz)" for name in structures if not any(lot["structure"] == name for data in sets.values() for lot in data["structures"])]
 
     def lands(self):
         """Das Land der eigenen Welten: Jeder Block, den eines ihrer Scripts nennt."""

@@ -24,7 +24,7 @@ export function* aside(dimension, kind, { x, z }, variant = 0) {
   const far = 192, around = { x0: x - far - 80, z0: z - far - 80, x1: x + far + 80, z1: z + far + 80 };
   const taken = (yield* builtUp(dimension, around)).map(b => ({ x0: b.x0 - 12, z0: b.z0 - 12, x1: b.x1 + 12, z1: b.z1 + 12 }));
   if (["land", "rock"].includes(SITES[kind].ground)) {
-    const found = yield* plot(dimension, kind, { x, z, variant, far, allowed: free, taken, biomes: RULES.homes[kind] });
+    const found = yield* plot(dimension, kind, { x, z, variant, far, allowed: free, taken, biomes: RULES.homes[kind], most: 80 });
     return found && found.wet < 0.3 && found.cost < 40 ? found : undefined;
   }
   // (auf dem Meer und an seinem Grund sagt die Höhe nichts: Dort zählt nur, dass nichts im Weg ist)

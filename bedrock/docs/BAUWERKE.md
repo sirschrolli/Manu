@@ -9,7 +9,7 @@ Script (der **Bauhof**).
 | Aufzeichnen | `gametest/BedrockStructures.java` (Java) | erzeugt jede Art in zwei bis sechs Spielarten und schreibt Blöcke, Wesen, Schilder, Bücher und Anker nach `bedrock/export/bauwerke.tar.xz`; Gewächse und Felsen nach `gewaechse.tar.xz` |
 | Umwandeln | `tools/kaw/structures.py`, `siterules.py` | Kacheln `bp/structures/kaw/…`, dazu `world/generated/sites.js` (was jede Spielart enthält) und `rules.js` (wo was steht, aus den Regeln der Java-Mod) |
 | Weltgenerator | `tools/kaw/puzzle.py`, `looks.py` | ganze Vorlagen `bp/structures/kaw/gen/…` und die Dateien in `bp/worldgen/`, dazu `world/generated/puzzle.js` |
-| Eintragen, Vorhersagen | `bp/scripts/world/anchors.js`, `grid.js`, `climate.js` | der Anker im Bauwerk meldet sich; wo eins steht, rechnet das Script aus dem Weltsamen |
+| Eintragen, Vorhersagen | `bp/scripts/world/anchors.js`, `grid.js`, `climate.js`, für alte Welten `torn.js`, `patch.js` | der Anker im Bauwerk meldet sich; wo eins steht, rechnet das Script aus dem Weltsamen |
 | Bauhof | `bp/scripts/world/yard.js`, `unique.js`, `spot.js`, `build.js` | Dörfer, Burgen, Buchten, Einmaliges, Nether, End: Platz suchen, ebnen, bauen, eintragen |
 | Suchen | `bp/scripts/world/search.js` (Einstieg für alle: `plan.js`) | das nächste Bauwerk einer Art, für Karten und Aufträge |
 | Eigene Welten | `bp/scripts/worlds/`, `tools/kaw/worlds.py` | Land, Tore, Ankunft, Erze, Bauwerke dort |
@@ -59,6 +59,10 @@ if (await work(vacant(dimension, kasten), "Umgebung")) { … }                  
 zurück, stimmt die Landschaft, und die Höhe in der Antwort ist die erste freie Schicht über dem Boden. Das lädt nichts, kostet aber 2 bis 4 ms, wenn die Landschaft stimmt
 (das Spiel rechnet dafür das Gelände), und fast nichts, wenn nicht. Es gilt nur für Land, das es noch nicht gibt: Danach zählen die Baumkronen mit.
 
+Diese Fragen sind das Teuerste, was die Scripts der Welt tun. Darum teilen sich alle Suchen im Hintergrund ein Maß von einer Millisekunde je Tick (`patience`), und der Bauhof denkt
+immer nur über ein Feld zur Zeit nach, über das nächste zuerst. Sucht ein Auftrag sein Ziel, gilt das Dreifache (`nearest` macht das von selbst). Steht jemand davor und wartet, etwa
+beim Kartenhändler, legt man `eagerly(…)` darum: Dann entfallen die Pausen. `TESTS=samenkosten` misst nach.
+
 ```js
 import { landAt } from "../world/climate.js";
 import { plot } from "../world/plot.js";
@@ -69,6 +73,12 @@ const best = await work(plot(dimension, "realm_castle", { x, z, variant, far: 12
 **Welten von früher.** Land, das vor dieser Fassung entstand, hat keine Bauwerke des Generators. Felder, in denen 1.0.x schon nachgesehen hat, tragen im
 Verzeichnis eine 1 (`isOldLand`), dort sagt `grid.js` nichts voraus. Weist eine Karte in Land, das es schon gab, ohne dass ein Feld eingetragen war, sieht der
 Bauhof vorher nach dem Anker und baut es sonst selbst.
+
+Am Rand des alten Landes schneidet der Generator durch: Schon erzeugte Chunks fasst er nicht mehr an, dort fehlt einem Bauwerk ein Stück. In solchen Welten
+(`era.js`: `hasOldLand`) vergleicht `anchors.js` darum jeden Chunk eines neuen Bauwerks mit seinen Kacheln (`torn.js`: `marksOf`, `stands`). Was fehlt, steht in
+`entry.c`; der Bauhof baut es nach (`patch.js`), gedreht wie der Rest und erst, wenn niemand hinsieht. Bis dahin ziehen keine Bewohner ein. Liegt der Anker selbst im
+alten Land, meldet er sich nie: Dann sucht der Bauhof an der vorhergesagten Stelle nach dem Rest (`observe`). Hat dort schon jemand gebaut, bleibt alles, wie es ist.
+Probe: `VORHER=… AKTE=1.0.3 TESTS=angeschnitten`.
 
 ## Der Bauhof
 
@@ -203,7 +213,8 @@ Seit dem 23. Dezember 2026 gibt es Welten mit diesem Addon. Darum bleibt ab jetz
 - **Alles, woraus der Weltgenerator würfelt**: Raster, Salz, Gewichte, Reihenfolge und Biome der Lose (`tools/kaw/puzzle.py`, `siterules.py`, `looks.py`). Ändert sich
   etwas daran, steht in schon erzeugtem Land anderes, als `grid.js` vorhersagt. Und die Nummern der Anker (`tools/kaw/anker.json`).
 - **Die Landformeln** in `worlds/*.js` (Rauschen, Höhen, Gegenden): Eine Änderung gäbe Kanten zwischen altem und neuem Land.
-- **Die Namen der Schlüssel**: `kaw:orte/<welt>/…` (Orte; je Feld ein Zeichen: 0 unbekannt, 1 vor Fassung 1.1 erledigt, 2 erledigt), `kaw:boden/<welt>/…`
+- **Die Namen der Schlüssel**: `kaw:orte/<welt>/…` (Orte; je Feld ein Zeichen: 0 unbekannt, 1 vor Fassung 1.1 erledigt, 2 erledigt,
+  3 wie 1 und auch sein Rand ist geprüft), `kaw:boden/<welt>/…`
   (fertiges Land, je Scholle eine Ziffer), `kaw:tore`, `kaw:spiegel`, `kaw:zeitalter` (gibt es Land von früher?).
 
 ## Was Minecraft selbst gebaut hat
@@ -257,6 +268,9 @@ Raum stockfinster?), ein Bild mit `tools/bauwerk_schau.py` und auf dem Server `t
 - `TESTS=generator_1`, `generator_2`, `generator_tief` (je rund acht Minuten): jede Art und Bauart, die der Weltgenerator setzt – kam sie, wie vorhergesagt, stimmt
   jeder Block, sitzt der Boden auf der Höhe des Landes, liegt etwas in der Truhe? `TESTS=bauhof`: Dorf, Burg, Bucht und Turm entstehen, aber nie vor den Augen.
 - `AKTE=1.0.3 TESTS=altewelt` mit einem Ordner `vorher/bp` neben dem Paket: Erst spielt jemand mit der alten Fassung, dann kommt diese (`tools/bds.sh`).
+- `TESTS=versprochen`: Wer mit einer Karte hingeht, findet genau ein Bauwerk. Ein Probenspieler lädt kein Land; `awake` aus `tests/lib/wach.js` hält um ihn so viel wach, wie auf
+  einem Realm tickt.
+- `python3 bedrock/tools/pruefe_wege.py ORDNER` prüft auch den Weltgenerator: Jede Vorlage muss von einem Satz aus erreichbar sein, und nichts Genanntes darf fehlen.
 - `TESTS=nestritt` (acht Minuten): ob beim Ritt oder Flug geradewegs zu den Drachennestern alles steht; `TESTS=bauzeit` wie lange Dorf, Burg und Nest brauchen;
   `TESTS=wachturm` die Türme an den Grenzen. `STRECKE=3 SCHWACH=50`: drei Spieler auf einem schwachen Server, mit und ohne Addon (`tools/strecke/`).
 - `TESTS=liegt_herum` was nach dem Bauen als Gegenstand herumliegt; `TESTS=last_siedlung` (zwölf Minuten) was eine arbeitende Siedlung, ein Dorf und eine Burg

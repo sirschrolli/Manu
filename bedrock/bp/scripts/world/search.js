@@ -1,6 +1,6 @@
 // Das nächste Bauwerk einer Art – für Karten, Aufträge, Kompasse und Rätsel: eins, das schon steht oder vorgemerkt ist, sonst das nächste, das der
 // Weltgenerator dort setzt (grid.js rechnet es aus dem Weltsamen), sonst eins, das der Bauhof in das nächste freie Feld im passenden Biom stellt (yard.js).
-import { closest, ring } from "./climate.js";
+import { briskly, closest, ring } from "./climate.js";
 import { RULES } from "./generated/rules.js";
 import { SITES } from "./generated/sites.js";
 import { comingIn, layerOf, seek } from "./grid.js";
@@ -14,6 +14,9 @@ import { reserve } from "./unique.js";
 const FARTHEST = 3200, WALK = 2200;
 /** Welten, die ihr Gelände selbst erzeugen, bauen ihre Bauwerke gleich mit (worlds/sites.js): Name -> Suche nach dem nächsten Bauwerk einer Art */
 export const PRIVATE = new Map();
+
+/** Was es nur einmal gibt, sucht der Bauhof nebenher (yard.js). Solange das dauert, steht hier, wie man es beschleunigt. */
+export const unique = { find: undefined };
 
 /** Zwischen der Hauptinsel und den äußeren Inseln des Ends ist tausend Blöcke weit nichts als Leere. */
 export const hollow = (name, cx, cz) => name === "end" && Math.hypot((cx + 0.5) * CELL, (cz + 0.5) * CELL) < 1060;
@@ -55,8 +58,10 @@ export async function nearest(kind, dimension, location, { within = 1500, reach:
   const name = worldOf(dimension), first = reach => placesNear(dimension, location, reach, kind, true).find(place => !skip(place));
   if (PRIVATE.has(name)) return PRIVATE.get(name)(kind, location, within, skip);
   const known = first(within);
-  if (known || !name || !SITES[kind] || RULES.alone[kind]) return known ?? first(20000);
-  return work((function* () {
+  if (known || !name || !SITES[kind]) return known ?? first(20000);
+  // (in einer neuen Welt steht vielleicht noch nicht fest, wo es liegt: Dann geht die Suche jetzt vor)
+  if (RULES.alone[kind]) return first(20000) ?? (name === "overworld" && unique.find ? (await unique.find(), first(20000)) : undefined);
+  return briskly(work((function* () {
     // (steht im Feld schon eins, zählt es nur, wenn auch ein bekanntes genügt – und wenn `skip` es nicht ablehnt)
     const layer = name === "overworld" && layerOf(kind), unseen = ({ cx, cz }) => ![...cellPlaces(name, cx, cz)].some(place => place.kind === kind && (within <= 0 || skip(place)));
     const told = layer && (yield* seek(dimension, kind, location, Math.min(far, WALK), unseen));
@@ -65,5 +70,5 @@ export async function nearest(kind, dimension, location, { within = 1500, reach:
     if (own) return own;
     const distant = layer && far > WALK && (yield* seek(dimension, kind, location, Math.min(far, 8192), unseen));
     return distant ? promise(distant) : yield* elsewhere(name, dimension, kind, location, Math.min(far, 8192));
-  })(), "Suche");
+  })(), "Suche"));
 }

@@ -25,6 +25,17 @@ wird, fällt an keinem der sechs Drachennester mehr etwas (nachgemessen, auch f�
 | Das Feenreich | fertig | Die Sonne steht dort nicht still: Die Tageszeit gilt auf Bedrock für alle Welten. |
 | Bauwerke in der Welt | fertig | Burgruinen in Ebenen, Wäldern und Taiga, manche mit Banditen. |
 
+## Wer was baut
+
+Seit dem 26. Dezember 2026 setzt der Weltgenerator von Bedrock die meisten Bauwerke selbst, zusammen mit dem Land: 46 Arten an der Oberfläche und sieben in der Tiefe, jede in ihren
+Spielarten und gedreht, wie es der Weltsamen will. Geprüft ist jede Art Block für Block gegen ihre Vorlage (`TESTS=generator_1`, `generator_2`, `generator_tief`). Was er nicht kann,
+baut weiter ein Script, der Bauhof: Dörfer, Burgen, Wachtürme, Buchten, Einmaliges, Nether und End – eine Stelle zur Zeit, nie näher als 80 Blöcke an einem Spieler.
+
+- Karten und Aufträge finden Bauwerke in Land, das es noch nicht gibt: Das Script rechnet aus dem Weltsamen, was der Generator dort setzen wird. An der Oberfläche stimmte
+  das in 74 von 75 zufälligen Feldern. In der Tiefe irrte es sich an Grenzen von Landschaften in zwei von rund achtzig; Karten meiden solche Stellen.
+- Welten aus älteren Fassungen laufen weiter (`TESTS=altewelt`). Schneidet der Generator am Rand des schon erkundeten Landes ein Bauwerk durch, baut der Bauhof den Rest nach
+  (`TESTS=angeschnitten`).
+
 ## Was für alle eigenen Welten gilt
 
 - Das Land entsteht vor den Spielern her, auch vor einem Boot (acht Blöcke je Sekunde). Wer viel schneller fliegt, kommt an seinen Rand; dort hält ihn ein
@@ -50,6 +61,19 @@ Und trotzdem steht alles, bevor jemand ankommt (vier Spieler zugleich, Anteil de
 |---|---|---|
 | Rennen durch neues Land | 0,0 % | 0,0 % |
 | Reiten mit elf Blöcken je Sekunde | 10,0 % | 1,1 % |
+
+Auf einem schwachen Server (ein Kern, davon die Hälfte, drei Spieler; Mojangs Server 1.26.71, 26. Dezember 2026, je eine Messung). Anteil der Ticks über 55 ms:
+
+| Lage | ohne Addon | mit Addon |
+|---|---|---|
+| stehen in neuem Land | 0,0 % | 1,0 % |
+| rennen in neues Land | 18,7 % | 19,1 % |
+| reiten in neues Land | 35,2 % | 31,3 % |
+| stehen danach, während der Bauhof baut | 2,1 % | 11,7 % |
+| kämpfen, je zwölf Monster | 0,0 % | 6,4 % |
+
+Land mit Addon zu erzeugen kostet rund 15 % mehr Rechenzeit als ohne: Bauwerke 4,5 %, Erze und Bewuchs 3,5 %, der Rest sind die Landschaften. Nachgemessen wird mit `STRECKE=3 SCHWACH=50`
+(`tools/bds.sh`); was am meisten kostete und wie es behoben ist, steht im Kopf von `world/climate.js`, `world/yard.js` und `core/time.js`.
 
 ## Was nur ein echtes Gerät zeigen kann
 

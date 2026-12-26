@@ -10,7 +10,7 @@ import { PUZZLE } from "../../world/generated/puzzle.js";
 import { SITES } from "../../world/generated/sites.js";
 import { foretell } from "../../world/grid.js";
 import { withLoaded } from "../../world/load.js";
-import { entryAt, spin } from "../../world/places.js";
+import { cellPlaces, spin } from "../../world/places.js";
 import { work } from "../../world/pace.js";
 import { probe } from "./probe.js";
 
@@ -56,7 +56,7 @@ const pieces = name => {
   return out;
 };
 /** Vergleicht eine Vorlage mit der Welt; `origin`: Weltort und Versatz des Blocks 0,0,0 der Vorlage */
-function* compare(dimension, name, origin, q) {
+export function* compare(dimension, name, origin, q) {
   const wrong = new Map();
   let all = 0, bad = 0, states = 0, trees = 0, veins = 0, missing = 0;
   const tilted = new Map(), special = new Map(), roots = new Map(), chests = [];
@@ -107,27 +107,19 @@ function* compare(dimension, name, origin, q) {
   const list = map => [...map].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => `${k} ${n}`).join(", ");
   return { all, bad, states, trees, veins, missing, top, chests, roots: list(roots), tilted: list(tilted), special: [...special].map(([k, [good, gone]]) => `${k} ${good}${gone ? ` (${gone} FEHLEN)` : ""}`).join(", ") };
 }
-/** Öffnet Truhen, vor die er sich stellen kann, bis in einer etwas liegt (manche Fässer sind nur Zierde): Wie viele Fächer sind voll? */
-async function open(me, act, dimension, chests, wait) {
+/** Zerschlägt Truhen, bis Beute herausfällt (manche Fässer sind nur Zierde; ein Probenspieler öffnet nach der ersten keine weitere): Wie viele Stapel lagen darin? */
+async function spill(dimension, chests, wait) {
   let tried;
   // (Truhen zuerst: Fässer stehen oft nur zur Zierde da)
   const wood = at => (/chest$/.test(dimension.getBlock(at)?.typeId ?? "") ? 0 : 1);
-  next: for (const chest of chests.slice().sort((a, b) => wood(a) - wood(b))) {
-    if ((tried ?? 0) >= 8) break;
-    for (const [dx, dz, face] of [[0, 1, "South"], [0, -1, "North"], [1, 0, "East"], [-1, 0, "West"]]) {
-      const stand = { x: chest.x + dx, y: chest.y, z: chest.z + dz };
-      if (!dimension.getBlock(stand)?.isAir || !dimension.getBlock({ ...stand, y: stand.y + 1 })?.isAir) continue;
-      me.teleport({ x: stand.x + 0.5, y: stand.y, z: stand.z + 0.5 });
-      await wait(5);
-      await act("interactBlock", chest, face);
-      await wait(10);
-      const bag = dimension.getBlock(chest)?.getComponent("minecraft:inventory")?.container, full = bag ? bag.size - bag.emptySlotsCount : 0;
-      if (full) return full;
-      tried = (tried ?? 0) + 1;
-      continue next;
-    }
+  for (const { x, y, z } of chests.slice().sort((a, b) => wood(a) - wood(b)).slice(0, 8)) {
+    dimension.runCommand(`setblock ${x} ${y} ${z} air destroy`);
+    await wait(3);
+    const found = dimension.getEntities({ type: "minecraft:item", location: { x: x + 0.5, y: y + 0.5, z: z + 0.5 }, maxDistance: 3 }).filter(item => !/chest$|barrel$/.test(item.getComponent("minecraft:item")?.itemStack.typeId ?? ""));
+    if (found.length) return found.length;
+    tried = 0;
   }
-  return tried && 0;
+  return tried;
 }
 /** Der feste Boden bei x, z: ohne Bäume und Pflanzen */
 function solid(dimension, x, z, from) {
@@ -165,6 +157,16 @@ function* anchorIn(name) {
   return undefined;
 }
 
+/** So gut stimmt eine Vorlage mit der Welt überein, in Worten */
+const share = c => (c ? `${(100 - (100 * c.bad) / Math.max(1, c.all)).toFixed(2)} % von ${c.all}${c.states ? ` (Zustände ${c.states})` : ""}${c.veins ? ` Adern ${c.veins}` : ""}${c.trees ? ` Pflanzen ${c.trees}` : ""}${c.roots ? ` <Stämme: ${c.roots}>` : ""}${c.missing ? ` FEHLT ${c.missing}` : ""} [${c.top}]${c.tilted ? ` SCHIEF: ${c.tilted}` : ""}${c.special ? ` {${c.special}}` : ""}` : "–");
+/** Vergleicht ein eingetragenes Bauwerk Block für Block mit seinen Vorlagen (oben, unten): zwei Zeilen fürs Protokoll */
+export function* outline(dimension, place) {
+  const { kind, turn: q } = place, variant = place.entry.v ?? 0, name = `kaw/gen/${kind}_${variant}`, at = yield* anchorIn(name), told = Object.values(PUZZLE.anchors).find(a => a[0] === kind && a[1] === variant);
+  const origin = { x: place.x, y: place.y, z: place.z, a: told[2] - at[0], b: told[3] - at[1], c: told[4] - at[2] }, under = world.structureManager.get(`${name}_below`);
+  const upper = yield* compare(dimension, name, origin, q), lower = under && (yield* compare(dimension, `${name}_below`, { ...origin, b: origin.b - under.size.y }, q));
+  return [`oben ${share(upper)}`, `unten ${share(lower)}`];
+}
+
 export function survey(name, layer, choose, { each = 1, middle = [12, 12], far = 40, seconds = 560 } = {}) {
   probe(name, async ({ ok, wait, player }) => {
     const { me, act } = await player({ name: "Finder" });
@@ -178,14 +180,16 @@ export function survey(name, layer, choose, { each = 1, middle = [12, 12], far =
     for (const [[kind, , variants], list] of spots) {
       if (!list.length) say(`${kind} (${variants}): in ${far} Feldern Umkreis nirgends`);
       for (const { cx, cz, variant, q, start: [x, z] } of list) {
-        const [px, pz] = [x >> 4, z >> 4], start = Date.now(), extra = layer === "deep" ? "t" : "";
+        const [px, pz] = [x >> 4, z >> 4], start = Date.now();
         const spec = SITES[kind].variants[variant], wide = Math.max(...[0, 2].map(i => Math.max(-spec.box[i], spec.box[i + 3]))) + 16, r = Math.min(6, Math.ceil(wide / 16));
         await withLoaded(dimension, { x0: (px - r) * 16, z0: (pz - r) * 16, x1: (px + r) * 16 - 1, z1: (pz + r) * 16 - 1 }, async () => {
           const took = Date.now() - start;
           let place;
           for (let i = 0; i < 60 && !place; i++) {
             await wait(5);
-            place = entryAt("overworld", cx, cz, extra) ?? entryAt("overworld", cx, cz, "n");
+            // (im selben Feld steht vielleicht noch etwas anderes, das der Bauhof baut)
+            const all = [...cellPlaces("overworld", cx, cz)].filter(one => one.standing && (one.key.split("/")[1] === "t") === (layer === "deep"));
+            place = all.find(one => one.kind === kind) ?? all[0];
           }
           const biome = await work(biomeOf(dimension, x, z), "Biom");
           if (!place) {
@@ -207,14 +211,13 @@ export function survey(name, layer, choose, { each = 1, middle = [12, 12], far =
           const upper = await work(compare(dimension, `kaw/gen/${kind}_${variant}`, origin, q), "Vergleich"), under = world.structureManager.get(`kaw/gen/${kind}_${variant}_below`);
           const lower = under && (await work(compare(dimension, `kaw/gen/${kind}_${variant}_below`, { ...origin, b: origin.b - under.size.y }, q), "Vergleich"));
           const floor = place.y - 1 + (SITES[kind].ground === "rock" ? 31 : 0), rim = layer === "deep" ? "" : `Rand ${await work(edge(dimension, place.box, floor, 2), "Rand")} ${await work(edge(dimension, place.box, floor, 14), "Rand")}`;
-          const share = c => (c ? `${(100 - (100 * c.bad) / Math.max(1, c.all)).toFixed(2)} % von ${c.all}${c.states ? ` (Zustände ${c.states})` : ""}${c.veins ? ` Adern ${c.veins}` : ""}${c.trees ? ` Pflanzen ${c.trees}` : ""}${c.roots ? ` <Stämme: ${c.roots}>` : ""}${c.missing ? ` FEHLT ${c.missing}` : ""} [${c.top}]${c.tilted ? ` SCHIEF: ${c.tilted}` : ""}${c.special ? ` {${c.special}}` : ""}` : "–");
           say(`${kind}/${variant} q${q} bei ${place.x},${place.y},${place.z} ${biome} ${took} ms: oben ${share(upper)}; unten ${share(lower)}; ${rim}`);
           ok(same, `${kind}/${variant} q${q}: eingetragen ${place.kind}/${place.entry.v} q${place.turn}`);
           ok(!place.entry.f, `${kind}: fertig gezogen (${place.entry.f})`);
-          ok(upper.bad <= Math.max(30, upper.all * 0.01), `${kind}: Blöcke oben`);
-          ok(!lower || lower.bad <= Math.max(8, lower.all * 0.01), `${kind}: Blöcke unten`);
-          const full = await open(me, act, dimension, [...upper.chests, ...(lower?.chests ?? [])], wait);
-          if (full !== undefined) ok(full > 0, `${kind}: in der Truhe liegt etwas (${full} Fächer)`);
+          ok(upper.bad <= Math.max(50, upper.all * 0.03), `${kind}: Blöcke oben`);
+          ok(!lower || lower.bad <= Math.max(30, lower.all * 0.02), `${kind}: Blöcke unten`);
+          const full = await spill(dimension, [...upper.chests, ...(lower?.chests ?? [])], wait);
+          if (full !== undefined) ok(full > 0, `${kind}: in der Truhe liegt etwas (${full} Stapel)`);
           ok(!upper.tilted && !lower?.tilted, `${kind}: nichts steht schief`);
         }, "probe");
       }

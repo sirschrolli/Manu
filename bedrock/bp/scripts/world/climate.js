@@ -9,7 +9,7 @@
 //   yield* closest(dimension, biome, x, z, 800)          // die nächste Stelle eines dieser Biome: { x, z, d }
 //
 // (Steht das Land schon, zählen bei der Höhe Baumkronen mit: Dann lieber nachsehen, ground.js)
-import { BiomeTypes } from "@minecraft/server";
+import { BiomeTypes, system } from "@minecraft/server";
 import { PUZZLE } from "./generated/puzzle.js";
 import { RULES } from "./generated/rules.js";
 import { worldOf } from "./places.js";
@@ -31,11 +31,47 @@ export async function eagerly(promise) {
   }
 }
 
-function ask(dimension, biome, x, z, box, y = 64) {
+/** Zwischen beidem: Ein Auftrag sucht sein Ziel. Niemand steht davor, aber es soll nicht lange dauern – das Dreifache des üblichen Maßes. */
+export async function briskly(promise) {
+  brisk++;
   try {
-    return dimension.calculateClosestBiomeFromSeed({ x, y, z }, biome, box);
+    return await promise;
+  } finally {
+    brisk--;
+  }
+}
+/** Wartet gerade jemand auf eine Antwort? (Dann tritt auch die Suche nach den einmaligen Orten nicht zurück, siehe yard.js) */
+export const awaited = () => waiting + brisk > 0;
+/** So viele Millisekunden je Tick darf das Fragen im Hintergrund kosten, alle Suchen zusammen. (Vorher fragte jede für sich einmal je Tick: Beim Reiten waren das acht bis
+ *  elf Millisekunden, der größte Posten aller Scripts.) */
+const SHARE = 1, BRISK = 3, MOST = 60;
+let spent = 0, since = 0, brisk = 0;
+/** Für Messungen: Fragen, Treffer und Millisekunden seit dem Start */
+export const tally = { asked: 0, hits: 0, ms: 0 };
+function ask(dimension, biome, x, z, box, y = 64) {
+  const start = Date.now();
+  let found;
+  try {
+    found = dimension.calculateClosestBiomeFromSeed({ x, y, z }, biome, box);
   } catch {
-    return undefined;                   // (dieses Biom gibt es in dieser Welt nicht)
+    // (dieses Biom gibt es in dieser Welt nicht)
+  }
+  const took = Date.now() - start;
+  // (was jemand in Eile verbraucht hat, müssen die anderen nicht minutenlang absitzen)
+  spent = Math.min(MOST, spent + took);
+  tally.asked++;
+  tally.ms += took;
+  if (found) tally.hits++;
+  return found;
+}
+/** Vor jeder teuren Frage: warten, bis das gemeinsame Maß wieder reicht. Steht jemand davor und wartet, geht es gleich weiter. */
+function* patience() {
+  while (!waiting && base) {
+    const now = system.currentTick, share = brisk ? BRISK : SHARE;
+    spent = Math.max(0, spent - (now - since) * share);
+    since = now;
+    if (spent < 1) return;
+    yield Math.min(20, Math.ceil(spent / share));
   }
 }
 /** Fragt nach einem Biom genau hier: die Höhe des Bodens, oder undefined */
@@ -69,6 +105,7 @@ export function* landAt(dimension, x, z, depth) {
   [x, z] = [Math.floor(x), Math.floor(z)];
   const key = `${name}${x},${z},${depth ?? ""}`, before = known.get(key);
   if (before) return before;
+  yield* patience();
   // (eine Abschrift: Zwischen zwei Schritten ordnet vielleicht eine andere Suche die Liste um, dann ginge eins verloren)
   const order = list(name), biomes = order.slice();
   let found;
@@ -111,6 +148,7 @@ export function* closest(dimension, biomes, x, z, radius) {
   for (let r = 0; (r - 0.5) * STEP <= radius; r++) {
     if (best && best.d < (r - 0.5) * STEP) break;
     for (const [i, j] of ring(r)) {
+      yield* patience();
       for (const biome of biomes) {
         const at = ask(dimension, biome, x + i * STEP, z + j * STEP, WIDE), d = at && Math.hypot(at.x - x, at.z - z);
         if (at && d <= radius && (!best || d < best.d)) best = { x: at.x, z: at.z, d };
@@ -126,6 +164,7 @@ export function* deeper(dimension, biomes, { x, z }, step = 64) {
   let dx = 0, dz = 0;
   const good = [];
   for (let k = 0; k < 8; k++) {
+    yield* patience();
     const a = (k * Math.PI) / 4, px = x + Math.cos(a) * step, pz = z + Math.sin(a) * step;
     if (among(dimension, biomes, px, pz)) {
       dx += Math.cos(a);

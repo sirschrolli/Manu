@@ -32,7 +32,7 @@ function leaf(worldName, cx, cz) {
   const key = `kaw:orte/${worldName}/${Math.floor(cx / LEAF)},${Math.floor(cz / LEAF)}`;
   let found = leaves.get(key);
   if (!found) {
-    // seen: je Feld ein Zeichen (0 = noch nie angesehen, 1 = erledigt); places: die Bauwerke darin
+    // seen: je Feld ein Zeichen (0 = noch nie angesehen, 1 = vor Fassung 1.1 erledigt, 2 = erledigt, 3 = wie 1, und auch sein Rand ist geprüft); places: die Bauwerke darin
     found = read(world, key, undefined) ?? { seen: "0".repeat(LEAF * LEAF), places: {} };
     found.key = key;
     found.x = Math.floor(cx / LEAF) * LEAF * CELL;
@@ -58,8 +58,22 @@ const slot = (cx, cz) => (((cx % LEAF) + LEAF) % LEAF) * LEAF + (((cz % LEAF) + 
 
 /** Je Feld ein Zeichen: 0 = noch nie angesehen, 1 = vor Fassung 1.1 erledigt (dieses Land kennt die Bauwerke des Weltgenerators nicht), 2 = erledigt */
 export const isSettled = (worldName, cx, cz) => leaf(worldName, cx, cz).seen[slot(cx, cz)] !== "0";
-export const isOldLand = (worldName, cx, cz) => leaf(worldName, cx, cz).seen[slot(cx, cz)] === "1";
+/** Hier hat schon eine Fassung vor 1.1 nachgesehen: Das Land stammt von damals – jedenfalls dort, wo damals jemand war */
+export const isOldLand = (worldName, cx, cz) => "13".includes(leaf(worldName, cx, cz).seen[slot(cx, cz)]);
+/** Ob der Weltgenerator im neuen Teil so eines Felds ein angeschnittenes Bauwerk hinterlassen hat, ist noch offen (yard.js). `closeRim`: nachgesehen. */
+export const hasOpenRim = (worldName, cx, cz) => leaf(worldName, cx, cz).seen[slot(cx, cz)] === "1";
+export function closeRim(worldName, cx, cz) {
+  const l = leaf(worldName, cx, cz), i = slot(cx, cz);
+  if (l.seen[i] !== "1") return;
+  l.seen = l.seen.slice(0, i) + "3" + l.seen.slice(i + 1);
+  dirty.add(l);
+}
 
+/** Nur für Proben: So sieht ein Feld aus, in dem eine ältere Fassung schon war */
+export function pretend(worldName, cx, cz, state) {
+  const l = leaf(worldName, cx, cz), i = slot(cx, cz);
+  l.seen = l.seen.slice(0, i) + state + l.seen.slice(i + 1);
+}
 export function settle(worldName, cx, cz) {
   const l = leaf(worldName, cx, cz), i = slot(cx, cz);
   if (l.seen[i] !== "0") return;
@@ -259,9 +273,12 @@ const inside = new Map();
 
 /** Setzt die Bewohner eines Bauwerks (einmal; was in ungeladenen Chunks steht, kommt beim nächsten Mal). */
 function populate(place) {
+  // (fehlt ihm noch ein Stück, zieht vorerst niemand ein – anchors.js; und nirgends, wo noch nicht nachgesehen ist)
+  const raw = place.entry.f, bare = ({ x, z }) => raw && (raw === 1 || raw.includes(`${Math.floor(x) >> 4},${Math.floor(z) >> 4}`));
+  if (place.entry.c?.length) return;
   const people = place.people(), done = place.entry.n ?? 0;
   let i = done;
-  for (; i < people.length; i++) {
+  for (; i < people.length && !bare(people[i]); i++) {
     const { id, x, y, z, occasion, details } = people[i];
     try {
       const entity = place.dimension.spawnEntity(id, { x, y: y + 0.05, z }, { initialPersistence: true, initialRotation: details.yaw ?? 0 });

@@ -27,6 +27,8 @@ function fixed(kind, name, dimension, from) {
   // unbekannt – oder dort war kein Platz, und der Bauhof hat es ein Feld weiter verlegt
   if (!best && system.currentTick >= mine.next) {
     mine.next = system.currentTick + (++mine.tries > EAGER ? LATER : SOON);
+    // (in einer neuen Welt sucht der Bauhof diese Orte erst nebenher; wer jetzt danach fragt, dem geht es schneller)
+    if (mine.tries === 2) nearest(kind, dimension, from).catch(error => report("Ortssuche", error));
     soon(() => {
       mine.found.clear();
       for (const place of placesNear(dimension, { x: 0, z: 0 }, REACH, undefined, true)) {

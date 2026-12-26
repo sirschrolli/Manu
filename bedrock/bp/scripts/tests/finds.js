@@ -19,7 +19,12 @@ probe("maps", async ({ ok, equal, player, dimension, at, wait }) => {
   const legend = mapTo("legend", { x: at.x + 300, y: 64, z: at.z - 300, dimension }, { label: { text: "Sagenkarte: Probe" } });
   equal([goal(legend).x, goal(legend).z, goal(legend).d], [at.x + 300, at.z - 300, "minecraft:overworld"], "Ziel gemerkt");
   equal(legend.getLore().length, 1, "der genaue Name steht daran");
-  const before = me.locatorBar.count;
+  // (der Wegweiser der Geschichte setzt vielleicht gerade selbst einen Punkt: erst, wenn sich drei Sekunden nichts mehr ändert)
+  let before = -1;
+  for (let i = 0; i < 10 && before !== me.locatorBar.count; i++) {
+    before = me.locatorBar.count;
+    await wait(60);
+  }
   bag.setItem(0, legend);
   await wait(25);
   equal(me.locatorBar.count, before + 1, "roter Punkt, solange man sie hält");

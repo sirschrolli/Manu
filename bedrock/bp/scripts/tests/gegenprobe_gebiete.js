@@ -29,9 +29,12 @@ probe("Gegenprobe Gebiete: viele Siedlungen", async ({ ok, equal, player, dimens
       me.teleport(home);
       for (const [dx, dz] of [[48, 0], [-48, 0], [0, 48], [0, -48]]) towns.push(addTown({ owner: me.id, ownerName: me.name, name: `Ort ${towns.length}`, dim: dimension.id, banner: [home.x + dx, 220, home.z + dz] }));
     }
-    towns.forEach(cover);
-    await wait(20);
-    plant();
+    // (baut der Bauhof gerade in der Nähe, müssen sie einen Augenblick warten; im Spiel fragen Siedlungen laufend nach)
+    for (let i = 0; i < 60 && held() < 6; i++) {
+      towns.forEach(cover);
+      await wait(20);
+      plant();
+    }
     const first = held(), free = manager.maxChunkCount - manager.chunkCount;
     console.warn(`[KAW] Gebiete: ${first} von 12 Siedlungen geladen, ${free} von ${manager.maxChunkCount} Chunks frei`);
     ok(first >= 6 && first < 12, `${first} von zwölf sind geladen`);
@@ -46,10 +49,16 @@ probe("Gegenprobe Gebiete: viele Siedlungen", async ({ ok, equal, player, dimens
     lords.slice(1).forEach((me, k) => me.teleport({ x: at.x + 1100 + k * 400, y: 250, z: at.z + 700 }));
     await wait(3);
     for (let i = 0; i < 2; i++) towns.forEach(cover);
+    for (let i = 0; i < 60 && towns.filter(town => town.owner !== lords[0].id && manager.hasTickingArea(areaOf(town))).length < 8; i++) {
+      await wait(20);
+      towns.forEach(cover);
+    }
     const mine = town => town.owner === lords[0].id && manager.hasTickingArea(areaOf(town)), others = town => town.owner !== lords[0].id && manager.hasTickingArea(areaOf(town));
     await wait(5);
     equal([towns.filter(mine).length, towns.filter(others).length], [0, 8], "seine ruhen, die acht der anderen sind geladen");
-    ok(manager.maxChunkCount - manager.chunkCount >= RESERVE, `frei bleiben danach ${manager.maxChunkCount - manager.chunkCount}`);
+    // (baut der Bauhof gerade etwas, weil die Herren in neuem Land stehen, zählt das nicht: Er lässt immer 48 Chunks frei und ist in Sekunden fertig)
+    const site = manager.getAllTickingAreas().filter(area => /^kaw_(?:bau|ruine|vor)/.test(area.identifier)).reduce((sum, area) => sum + area.chunkCount, 0), left = manager.maxChunkCount - manager.chunkCount;
+    ok(left >= 48 && left + site >= RESERVE, `frei bleiben danach ${left}, eine Baustelle hält ${site}`);
   } finally {
     const names = towns.map(areaOf);
     for (const town of towns) {

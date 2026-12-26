@@ -269,6 +269,10 @@ class Puzzle:
     def write(self) -> dict:
         lots, table = self.lots(), {}
         tags: dict = {}
+        # (beide Ordner gehören allein diesem Schritt: Bei einem Teilbau liegen dort noch die Verweise auf den letzten ganzen Bau)
+        for own in ("worldgen", "structures/kaw/gen"):
+            for file in (self.ctx.bp / own).rglob("*.*"):
+                self.ctx._make_room(file)
         blocks = np.zeros((1, 2, 1), np.int32)
         blocks[0, 1, 0] = 1
         self._save("leer", Structure(blocks, [("minecraft:air", ()), JIGSAW], None, {(0, 1, 0): jigsaw("minecraft:air")}))
@@ -276,9 +280,12 @@ class Puzzle:
             order, names, below = [], [], []
             for kind, (each, biomes) in kinds.items():
                 weight = max(1, min(177, round(each * LOT)))
-                shapes = None if kind.startswith(BY_SCRIPT) else self._deep(kind) if layer == "deep" else self._land(kind)
+                groups = self.looks(kind, biomes)
+                # (eine Bauart, deren Landschaft diese Art nie besucht, braucht keine Vorlage – Köhler im Kirschhain, Banditen in den Badlands gibt es auch in Java nicht)
+                wanted = {v for variants, _ in groups for v in variants}
+                shapes = None if kind.startswith(BY_SCRIPT) else self._deep(kind, wanted) if layer == "deep" else self._land(kind, wanted)
                 # jede Bauart ist ein eigenes Bauwerk mit demselben Gewicht: Ihre Landschaften schließen sich aus
-                for i, (variants, here) in enumerate(self.looks(kind, biomes)):
+                for i, (variants, here) in enumerate(groups):
                     name = kind if i == 0 else f"{kind}_{i}"
                     for biome in here:
                         tags.setdefault(biome, set()).add(MARK + name)
@@ -399,7 +406,7 @@ class Puzzle:
         if layers:
             self.hushed[self.numbers.of(kind, v)] = [min(layers), max(layers)]
 
-    def _land(self, kind: str):
+    def _land(self, kind: str, wanted: set):
         """Schreibt alle Vorlagen einer Art. Gibt zurück, was daraus ein Bauwerk macht: `f(Name, Spielarten)`."""
         ground = self.sites[kind]["ground"]
         sea, base = ground == "water", ground_layer(ground)
@@ -425,8 +432,8 @@ class Puzzle:
                 pieces.append(under)
             if ground in ("land", "rock"):
                 self._hush(kind, v, mason, origin, cells, [top, *pieces], rim, base + 1)
-            above.append(self._save(f"{kind}_{v}", top.structure, top.size[1] - 1, "minecraft:water" if ground == "seabed" else "minecraft:air"))
-            below += [self._save(f"{kind}_{v}_below", p.structure) for p in pieces]
+            above.append(self._save(f"{kind}_{v}", top.structure, top.size[1] - 1, "minecraft:water" if ground == "seabed" else "minecraft:air") if v in wanted else None)
+            below += [self._save(f"{kind}_{v}_below", p.structure) if v in wanted else None for p in pieces]
         projection = {"seabed": "ocean_floor", "water": None}.get(ground, "world_surface")
 
         def structure(name: str, variants) -> None:
@@ -438,7 +445,7 @@ class Puzzle:
                 self._json(f"{name}_below", MARK + name, ["kaw/gen/leer"] * len(variants), _at(280), None, "none")
         return structure
 
-    def _deep(self, kind: str):
+    def _deep(self, kind: str, wanted: set):
         from .siterules import DEEP
         found = list(self._samples(kind))
         low = min(o[1] for _, _, o, _, _, _ in found)
@@ -450,7 +457,7 @@ class Puzzle:
             self._anchored(kind, v, piece, air, 1 - low)
             piece.put((mx, 0, mz), JIGSAW, jigsaw("minecraft:stone"))
             self._crossways(kind, v, piece)
-            files.append(self._save(f"{kind}_{v}", piece.structure))
+            files.append(self._save(f"{kind}_{v}", piece.structure) if v in wanted else None)
         a, b = DEEP[kind]
         lowest, highest = self.depths[kind] = [a + low, min(b, 8) + low]
         return lambda name, variants: self._json(name, MARK + name, [files[v] for v in variants], {"type": "uniform", "min": {"absolute": lowest}, "max": {"absolute": highest}}, None, "none")

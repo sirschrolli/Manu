@@ -98,11 +98,24 @@ function lie(layer, lot, x, z) {
     box: { x0: at.x + Math.min(ax, bx), z0: at.z + Math.min(az, bz), x1: at.x + Math.max(ax, bx), z1: at.z + Math.max(az, bz) } };
 }
 
+/** Welches Los hier gewinnt, wenn der Generator die Landschaft bei x, z (Blöcke) abliest; `up`: in der Tiefe so viel höher */
+function* winner(dimension, order, x, z, y, up = 0) {
+  for (const lot of order) if (homes.get(lot).has(yield* biomeOf(dimension, x, z, y(lot) === undefined ? undefined : y(lot) + up))) return lot;
+  return undefined;
+}
+/** Steht es auch dann fest, wenn die Grenze einer Landschaft gleich nebenan verläuft? (Das Spiel liest sie auf vier Blöcke genau ab, einen Block neben der Ecke:
+ *  Dort irrt sich die Vorhersage in einem von achtzig Feldern. Eine Karte weist nur dorthin, wo kein Zweifel ist.) */
+function* certain(dimension, { layer, lot, start: [x, z] }) {
+  const order = draws(layer, x >> 4, z >> 4), y = one => depth(one, chunkRandom(x >> 4, z >> 4));
+  return (yield* winner(dimension, order, x - 1, z - 1, y, 1)) === lot && (!lot[4] || (yield* winner(dimension, order, x, z, y, -1)) === lot);
+}
+
 /** Schon Vorhergesagtes: Es ändert sich nie („Schicht/Feld“ -> wie `foretell`, oder null) */
 const told = new Map();
-/** Was der Generator in diesem Feld der Oberwelt setzt (in Land, das er noch erzeugen wird oder in dieser Fassung erzeugt hat) */
-export function* foretell(dimension, layer, cx, cz) {
-  if (isOldLand("overworld", cx, cz)) return undefined;
+/** Was der Generator in diesem Feld der Oberwelt setzt (in Land, das er noch erzeugen wird oder in dieser Fassung erzeugt hat). `old`: auch in Feldern, die eine ältere
+ *  Fassung schon erledigt hat – dort gilt es nur für den Teil, den damals niemand erkundet hat. */
+export function* foretell(dimension, layer, cx, cz, { old = false } = {}) {
+  if (!old && isOldLand("overworld", cx, cz)) return undefined;
   const key = `${layer}/${cx},${cz}`, before = told.get(key);
   if (before !== undefined) return before ?? undefined;
   const [x, z] = startOf(layer, cx, cz);
@@ -123,7 +136,8 @@ export function* comingIn(dimension, { x0, z0, x1, z1 }) {
   // (es sitzt höchstens 144 Blöcke von der Ecke seines Felds und reicht höchstens 80 weiter)
   for (let cx = Math.floor((x0 - 224) / CELL); cx <= Math.floor((x1 + 80) / CELL); cx++) {
     for (let cz = Math.floor((z0 - 224) / CELL); cz <= Math.floor((z1 + 80) / CELL); cz++) {
-      const found = yield* foretell(dimension, "land", cx, cz), b = found?.box;
+      const found = yield* foretell(dimension, "land", cx, cz, { old: true }), b = found?.box;
+      if (!found?.natural && isOldLand("overworld", cx, cz)) continue;
       if (b && b.x0 <= x1 && b.x1 >= x0 && b.z0 <= z1 && b.z1 >= z0) out.push(found);
     }
   }
@@ -165,7 +179,7 @@ export function* seek(dimension, kind, { x, z }, radius, wanted = () => true) {
         if (!fits.length || !among(dimension, fits, sx * 16, sz * 16, depth(lot, chunkRandom(sx, sz)))) continue;
         // (genau weiß es erst die Vorhersage: In Höhe 64 kann unter einem Berg eine Höhlenlandschaft geantwortet haben)
         const real = yield* foretell(dimension, layer, cx, cz);
-        if (real?.lot === lot && wanted({ ...real, cx, cz, d })) best = { ...real, cx, cz, d };
+        if (real?.lot === lot && wanted({ ...real, cx, cz, d }) && (yield* certain(dimension, real))) best = { ...real, cx, cz, d };
         break;
       }
     }

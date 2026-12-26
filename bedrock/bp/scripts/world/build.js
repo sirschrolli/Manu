@@ -69,7 +69,7 @@ function tiles(name, corners, dimension, x, y, z, bends) {
 const CHAFF = /(?:berries|_sapling|_propagule|cocoa_beans|_seeds|moss_carpet|leaf_litter|_petals|:(?:stick|apple|kelp|bamboo|sugar_cane|snowball|vine|brown_mushroom|red_mushroom))$/;
 /** Räumt auf, was beim Bauen ins Rutschen kam und irgendwo hängen blieb (am Rand des geladenen Gebiets fällt nichts zu Ende) – und was beim Roden abfiel: Im Hof einer
  *  neuen Burg lagen sonst siebzig Leuchtbeeren, jede ein eigenes Wesen. */
-async function sweep(dimension, [x0, y0, z0, x1, y1, z1], x, y, z) {
+export async function sweep(dimension, [x0, y0, z0, x1, y1, z1], x, y, z) {
   const area = { location: { x: x + x0 - 8, y: y + y0 - 24, z: z + z0 - 8 }, volume: { x: x1 - x0 + 16, y: y1 - y0 + 48, z: z1 - z0 + 16 } };
   const falling = () => dimension.getEntities({ ...area, type: "minecraft:falling_block" });
   const chaff = () => {
