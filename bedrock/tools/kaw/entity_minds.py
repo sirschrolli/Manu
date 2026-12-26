@@ -58,6 +58,29 @@ def has_egg(ctx, name) -> bool:
     return bool(ctx.source(f"assets/kingdomsatwar/textures/item/{name}_spawn_egg.png"))
 
 
+#: Bis Fassung 1.0.3 lag auch von diesen Wesen ein Ei im Kreativmenü, obwohl sie in Java keins haben – ohne Namen und Bild. Dort steht es nicht mehr; wer eins in
+#: einer Truhe hat, soll es aber behalten: Einen Gegenstand, den es nicht mehr gibt, wirft das Spiel beim Laden wortlos weg. Rechts steht, wessen Bild es trägt.
+OLD_EGGS = {
+    "shadow_dragon_boss": "ender_dragon", "fire_dragon_boss": "fire_dragon", "ice_dragon_boss": "ice_dragon", "lightning_dragon_boss": "lightning_dragon",
+    "nature_dragon_boss": "nature_dragon", "earth_dragon_boss": "earth_dragon", "water_dragon_boss": "water_dragon", "realm_lord": "captain", "realm_captain": "captain",
+    "realm_knight": "knight", "realm_footman": "man_at_arms", "realm_archer": "archer", "realm_crossbowman": "crossbowman", "realm_envoy": "traveler", "tourney_knight": "knight",
+    "bandit_captain": "bandit", "caravan_leader": "wandering_trader", "goblin_trader": "kobold", "dungeon_master": "dungeon_trader", "wanderer": "traveler", "citizen": "villager",
+    "warhorse": "horse", "moon_moth": "glimmer_moth", "star_spiderling": "spiderling", "vineling": "thorn_wight", "stone_statue": "stone_keeper", "mage_image": "mirror_image",
+    "phasmor_illusion": "phasmor"}
+
+
+def old_eggs(ctx):
+    """Die alten Eier: Sie tun, was sie immer taten, stehen aber in keinem Menü."""
+    for name, look in OLD_EGGS.items():
+        full, key = f"kingdomsatwar:{name}", f"item.kingdomsatwar:{name}_spawn_egg"
+        title = ctx.entities[full]["name"]
+        ctx.text(key, f"{ctx.name(title)}-Spawn-Ei", f"{ctx.name(title, 'en_US')} Spawn Egg")
+        picture = ctx.item_texture(f"{look}_spawn_egg", ctx.copy_texture(f"item/{look}_spawn_egg", f"item/{look}_spawn_egg"))
+        ctx.write("bp", f"items/{name}_spawn_egg.json", {"format_version": "1.26.70", "minecraft:item": {
+            "description": {"identifier": f"{full}_spawn_egg", "menu_category": {"category": "none"}},
+            "components": {"minecraft:display_name": {"value": key}, "minecraft:icon": {"textures": {"default": picture}}, "minecraft:entity_placer": {"entity": full}}}})
+
+
 def merge(base, more):
     """Mischt `more` in `base`; null löscht."""
     for key, value in more.items():
@@ -520,4 +543,5 @@ def run(ctx, vanilla, looks, skip):
     for name, identifier in vanilla.items():
         ctx.text_from(f"entity.{identifier.split(':')[1]}.name", f"entity.kingdomsatwar.{name}")
         ctx.text_from(f"item.spawn_egg.entity.{identifier.split(':')[1]}.name", f"item.kingdomsatwar.{name}_spawn_egg")
+    old_eggs(ctx)
     ctx.report(f"{count} mit Verhalten")

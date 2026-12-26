@@ -16,7 +16,7 @@ import * as icons from "./icons.js";
 import { lostEntries } from "./keepsakes.js";
 import { chapterGoal, chapterLabel, chapterName } from "./narrator.js";
 import { creatureName, worldName } from "./names.js";
-import { locate, placeName } from "./places.js";
+import { locate, placeName, placesOf } from "./places.js";
 import { openPrimer } from "./primer.js";
 import { AWAKE, current, defeated, DEFEATED, has, lair, own, reach, seal } from "./state.js";
 import { begin, newcomer, nextHow, nextLine, stepsEntry } from "./steps.js";
@@ -199,12 +199,12 @@ export function openGuide(player) {
   });
 }
 
-const nearPlaces = (player, here) => own.of(player).places.filter(([, , , dimension]) => dimension === here)
+const nearPlaces = (player, here) => placesOf(player).filter(([, , , dimension]) => dimension === here)
   .map(([place, x, z]) => ({ place, x, z, found: bearing(player.location, { x, z }) })).sort((a, b) => a.found.distance - b.found.distance);
 
 /** Alle Bauwerke, die der Spieler schon betreten hat, nach Welten geordnet. */
 export function openPlaces(player) {
-  const { places } = own.of(player);
+  const places = placesOf(player);
   const here = player.dimension.id.replace("minecraft:", "").replace("kingdomsatwar:", "");
   const worlds = [here, ...new Set(places.map(entry => entry[3]).filter(world => world !== here))];
   const total = Object.keys(STORY.places ?? {}).length;

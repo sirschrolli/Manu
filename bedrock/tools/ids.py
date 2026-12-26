@@ -37,6 +37,9 @@ def collect(bp: Path) -> dict:
                                                 **{f"trait:{name}": sorted(trait.get("enabled_states", [])) for name, trait in about.get("traits", {}).items()}}
     for file in sorted((bp / "entities").rglob("*.json")):
         about = load(file)["minecraft:entity"]["description"]
+        # (das Ei macht das Spiel von selbst, es steht in keiner Gegenstandsdatei – und verschwindet samt allen in Truhen, wenn das Wesen kein Ei mehr hat)
+        if about.get("is_spawnable") and about["identifier"].startswith("kingdomsatwar:"):
+            found["items"].append(f"{about['identifier']}_spawn_egg")
         found["entities"][about["identifier"]] = {name: p.get("values") if p.get("type") == "enum" else p.get("range") if p.get("type") in ("int", "float") else p.get("type")
                                                   for name, p in about.get("properties", {}).items()}
     for folder, key in (("dimensions", "minecraft:dimension"), ("biomes", "minecraft:biome")):

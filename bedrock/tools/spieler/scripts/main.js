@@ -1,11 +1,30 @@
 // Simulierte Spieler für die Proben (gehört nicht zum Addon). Das Addon selbst benutzt nur stabile Schnittstellen; simulierte Spieler gibt es
 // nur in den Beta-Schnittstellen, darum liegt das hier in einem eigenen Paket. Aufträge kommen als Script-Nachricht:
-//   kawprobe:spawn  { name, at, mode }            kawprobe:do  { name, action, args }
+//   kawprobe:spawn  { name, at, mode, id }        kawprobe:do  { name, action, args }
+// `id`: Er kommt mit genau dieser Kennung. Ein echter Spieler behält seine ein Leben lang, ein simulierter bekäme nach jedem Start der Welt eine andere.
 import { system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 
 const players = new Map();
 const entity = id => world.getEntity(id);
+
+/** Kennungen zählen hoch: Diese hier verbraucht so viele, bis die gewünschte an der Reihe ist – ein paar hundert je Tick, das letzte Stück mit dem Spieler zusammen. */
+function countUpTo(goal, { x, y, z, dimension }, then) {
+  const land = world.getDimension(dimension ?? "overworld");
+  const next = () => {
+    const spent = land.spawnEntity("minecraft:snowball", { x, y: y + 3, z }), id = Number(spent.id);
+    spent.remove();
+    return id;
+  };
+  const step = () => {
+    let last = next();
+    for (let i = 0; i < 400 && last < goal - 1; i++) last = next();
+    if (last < goal - 1) return void system.runTimeout(step, 1);
+    console.warn(`[KAW] Kennung ${goal}: gezählt bis ${last}`);
+    then();
+  };
+  step();
+}
 
 const actions = {
   attack: (p, id) => (id ? p.attackEntity(entity(id)) : p.attack()),
@@ -38,8 +57,10 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, message }) => {
   const data = JSON.parse(message);
   try {
     if (id === "kawprobe:spawn") {
-      const { name, at, mode } = data;
-      players.set(name, spawnSimulatedPlayer({ dimension: world.getDimension(at.dimension ?? "overworld"), x: at.x, y: at.y, z: at.z }, name, mode ?? "Survival"));
+      const { name, at, mode, id: wanted } = data;
+      const come = () => players.set(name, spawnSimulatedPlayer({ dimension: world.getDimension(at.dimension ?? "overworld"), x: at.x, y: at.y, z: at.z }, name, mode ?? "Survival"));
+      if (wanted) countUpTo(Number(wanted), at, come);
+      else come();
     } else if (id === "kawprobe:do") {
       actions[data.action](players.get(data.name), ...(data.args ?? []));
     }

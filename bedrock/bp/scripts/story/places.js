@@ -25,8 +25,14 @@ export const visited = fn => visits.push(fn);
 /** Mitte eines Bauwerks, wie es `place_entered` nennt. */
 export const middle = ({ place, center }) => center ?? (place && { x: place.x, y: place.y, z: place.z });
 
+/** Was unter die Orte der Chronik gehört: was Java dort führt. Die Burgruinen der Oberwelt und die Spiegelhalle haben in keiner Liste einen Namen. */
+const listed = id => !STORY.places || id in STORY.places;
+/** Die Orte, die er entdeckt hat: [Art, x, z, Welt] … (bis Fassung 1.0.3 kam auch Namenloses in seine Liste) */
+export const placesOf = player => own.of(player).places.filter(([id]) => listed(id));
+
 /** Trägt ein Bauwerk in die Chronik eines Spielers ein (jede Art einmal); wahr, wenn es neu ist. */
 export function enlist(player, place, { x, z }) {
+  if (!listed(place)) return false;
   const mine = own.of(player);
   if (mine.places.some(entry => entry[0] === place)) return false;
   mine.places.push([place, Math.round(x), Math.round(z), player.dimension.id.replace("minecraft:", "").replace("kingdomsatwar:", "")]);

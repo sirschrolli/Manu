@@ -41,6 +41,7 @@ unten). Vor jeder Auslieferung `tools/ausliefern.sh`, danach `tools/ids.py ORDNE
 | `tools/teilchen.py` | Zeichnet unsere Teilchen ohne Spiel und rechnet dabei jede Formel wirklich aus. |
 | `tools/kunst_schau.py`, `tools/kampf_schau.py` | Was die Künste der Bosse zeigen, aus den Augen eines Spielers: einzelne Aufrufe auf jedem Boden, oder ein ganzer Kampf aus dem Protokoll einer Probe (Wesen, Gesten, Teilchen, Geschosse). Der Zeichner steht in `tools/kaw/blick.py`. |
 | `tools/bds.sh` | Startet den Bedrock-Server von Mojang mit den Paketen und meldet, was im Protokoll steht (läuft nur in der Cloud). |
+| `tools/umzug.sh` | Prüft ein Update (vor jeder Auslieferung): In der wirklich ausgelieferten früheren Fassung leben erst Anna, Bert und Carl und hinterlassen alles, was man in Wochen sammelt (`tools/strecke/nachlass/`), dann läuft dieselbe Welt mit der neuen weiter, und `tests/lang/umzug.js` sieht Stück für Stück nach, ob etwas fehlt oder nicht mehr tut, was es soll. |
 
     python3 bedrock/tools/build.py ZIEL [--ohne-ton] [--nur items,blocks]   # -> ZIEL/bp, ZIEL/rp (und mit --packen das .mcaddon)
     python3 bedrock/tools/check.py ZIEL
