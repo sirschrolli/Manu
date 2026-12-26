@@ -217,7 +217,7 @@ def veil(box: str, path: str) -> dict:
 
 
 def dungeon() -> dict:
-    clock = shown("dunU", size=[36, 62], layer=20, **at("right_middle", -4, -8), controls=[
+    clock = shown("dunU", size=[36, 62], layer=20, **at("right_middle", -34, -8), controls=[      # (links neben Minecrafts Zeichen der Zustände: Ab acht reichen sie bis hierher)
         {"glas@kaw_post.bild": {"size": [26, 46], "layer": 1, **at("top_middle"), "$fach": "kaw_post_dunU", "$path": "textures/kaw/gui/dungeon/uhr_"}},
         {"zeit": label("dunZ", layer=2, size=["100%", "default"], **at("bottom_middle"))}])
     return {"namespace": "kaw_dungeon", "schleier": veil("dunV", "textures/kaw/gui/dungeon/grau_"), "uhr": clock}

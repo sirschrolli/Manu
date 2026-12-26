@@ -14,6 +14,7 @@ import { hand } from "../core/coins.js";
 import { heal, health, hurt } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { apply, clear, give, HARMFUL, level } from "../core/effects.js";
+import { dim } from "../core/dark.js";
 import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
 import { belongs } from "../core/owner.js";
@@ -65,7 +66,7 @@ function ready(player) {
 // ------------------------------------------------------------------------------------------------ In der zweiten Hand
 /** Spieler -> { dimension, x, y, z }: der feste Boden, auf dem er zuletzt stand (für das Totem der Leere) */
 const ground = new Map();
-const held = new Map();
+const held = new Map(), lit = new Set();
 let turn = 0;
 every(20, () => {
   turn++;
@@ -77,8 +78,12 @@ every(20, () => {
       setStats(player, "totem", kind?.stats);
       unseen(player, "totem", kind?.unseen);
     }
+    // Nachtsicht nur im Dunkeln: Bei Tag hellte sie auch den Himmel bis ins Weiße auf (core/dark.js)
+    const sight = kind?.aura === "night_vision" && dim(player);
+    if (!sight && lit.delete(player.id) && player.getEffect("night_vision")?.duration <= 320) player.removeEffect("night_vision");
     if (!kind) continue;
-    if (kind.aura) {
+    if (sight) lit.add(player.id);
+    if (kind.aura && (sight || kind.aura !== "night_vision")) {
       // wie ein Leuchtfeuer: ohne Funken – und so lang, dass Nachtsicht nie flackert
       const found = player.getEffect(kind.aura);
       if (!found || found.duration < 260) player.addEffect(kind.aura, 320, { showParticles: false });
@@ -96,6 +101,7 @@ every(10, () => {
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   ground.delete(playerId);
   held.delete(playerId);
+  lit.delete(playerId);
   saved.delete(playerId);
 });
 
