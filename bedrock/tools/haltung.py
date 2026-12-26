@@ -5,7 +5,8 @@ gebaute Paket zeichnet (Attachable, Geometrie, Bewegung). Beide müssen gleich a
     haltung.py PAKET --pruefen                                                              alle Gegenstände nur rechnen, größte Abweichung nennen
     haltung.py PAKET BILD.png steel_sword,steel_axe --schlag [--links] [--ohne-aussen]      Bilderreihe: sechs Augenblicke eines Schlags
 
-Hinter @ steht ein Zustand: block (Schild erhoben), pull=0…1 (Bogen, Armbrust, Wurfspeer gespannt), loaded (Armbrust geladen), charge (Speer im Anlauf)."""
+Hinter @ steht ein Zustand: block (Schild erhoben), pull=0…1 (Bogen, Armbrust, Wurfspeer gespannt), loaded (Armbrust geladen), charge (Speer im Anlauf),
+eat=32…0 (so viele Ticks isst man noch)."""
 import argparse
 import json
 import math
@@ -147,6 +148,10 @@ class Bedrock:
     def pose(self, d: dict, env: dict) -> dict:
         """Was die laufenden Bewegungen mit den Knochen machen: Name -> Kanäle (mehrere Bewegungen zählen zusammen)."""
         bones, playing = {}, 0
+        if env.get("main_hand_item_use_duration"):          # was sich das Anbauteil dafür selbst ausrechnet
+            for line in d["scripts"].get("pre_animation", []):
+                key, _, text = line.removeprefix("variable.").rstrip(";").partition(" = ")
+                env[key] = molang(text, env)
         for entry in d["scripts"]["animate"]:
             for key, when in entry.items() if isinstance(entry, dict) else ():
                 if d["animations"][key] not in self.animations or not molang(when, env):          # (Mojangs eigene bewegen nur, was man am Leib trägt)
@@ -286,6 +291,10 @@ def java_faces(name: str, first: bool, side: str, state: dict, t=0.0) -> list:
             extra = attach.charged_crossbow() if state.get("loaded") else attach.use_crossbow(power)
         elif using and name in RAISED:
             extra = magic.cast(power) if name == "aetherit_staff" else attach.use_trident(power)
+        elif left := state.get("main_hand_item_use_duration"):          # ItemInHandRenderer.applyEatTransform
+            done = 1 - (left / 32) ** 27
+            extra = attach.eating(done, abs(math.cos(math.radians(left * 45))) * .1 if left / 32 < .8 else 0)
+            down = None if down is None else down * (1 - done) + np.eye(4) * done
         s = 1 if side == "right" else -1
         if t:
             extra = swing.stab(t, side) if stabs(name) else swing.whack(t, side)
@@ -404,6 +413,10 @@ def paint(faces, size, project) -> Image.Image:
     return tile
 
 
+#: Essen: so viele Ticks bleiben noch (Anfang, Weg zum Mund, wippend, letzter Bissen)
+BITES = (32, 31.5, 31, 30, 29, 26, 25, 24, 21.5, 14, 3.3, 1)
+
+
 def states(text: str) -> tuple:
     name, _, rest = text.partition("@")
     state = {}
@@ -423,6 +436,8 @@ def states(text: str) -> tuple:
         state = {"loaded": 1.0, "stage": 4, "held": -1.0}
     elif rest == "charge":
         state = {"charge": 1.0}
+    elif rest.startswith("eat"):
+        state = {"main_hand_item_use_duration": float(rest.partition("=")[2] or 14), "main_hand_item_max_duration": 32.0, "frame_alpha": 1.0}
     if "held" not in state:
         state["held"] = -1.0
     return name, state
@@ -544,7 +559,8 @@ def main() -> None:
             distance, wrong = check_swing(bedrock, name)
             swings += [(round(distance, 2), name)] if distance is not None else []
             bad += [f"{name}: {w}" for w in wrong]
-            for state in ("", *(["@block"] if art == "shield" else ["@pull=0", "@pull=1"] if art in ("bow", "crossbow") or name in RAISED else []), *(["@loaded"] if art == "crossbow" else [])):
+            for state in ("", *(["@block"] if art == "shield" else ["@pull=0", "@pull=1"] if art in ("bow", "crossbow") or name in RAISED else []), *(["@loaded"] if art == "crossbow" else []),
+                          *([f"@eat={left}" for left in BITES] if "minecraft:consumable" in CTX.items[f"{MOD}:{name}"]["components"] else [])):
                 for side in ("right", "left") if state in ("", "@block") else ("right",):
                     one, two, three, four = compare(bedrock, name + state, side)
                     near, colors = far(one, two, 16)

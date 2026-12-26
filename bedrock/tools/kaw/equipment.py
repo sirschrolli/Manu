@@ -64,6 +64,24 @@ def pulled(start: dict, end: dict, power: str) -> dict:
     return out
 
 
+def along(lays: list, way: str) -> dict:
+    """Ein Weg durch mehrere gleichmäßig verteilte Lagen, gesteuert von einem Ausdruck zwischen 0 und 1: die erste und die letzte genau, dazwischen so
+    gebogen, wie die übrigen es verlangen."""
+    at, out = np.linspace(0, 1, len(lays)), {}
+    for channel in ("position", "rotation", "scale"):
+        rows = [np.array(lays[0][channel], float)]
+        for lay in lays[1:]:
+            rows.append(attach.nearest_angles(lay[channel], rows[-1]) if channel == "rotation" else np.array(lay[channel], float))
+        whole = rows[-1] - rows[0]
+        bend = np.array(rows) - rows[0] - at[:, None] * whole
+        inner = (at * (1 - at))[1:-1]
+        one, two = np.linalg.lstsq(np.column_stack([inner, inner * at[1:-1]]), bend[1:-1], rcond=None)[0]
+        out[channel] = [attach.number(a) if max(abs(w), abs(b), abs(c)) < 2e-3 else
+                        f"{attach.number(a)} + {way} * ({attach.number(w)} + (1.0 - {way}) * ({attach.number(b)} + {attach.number(c)} * {way}))".replace("+ -", "- ")
+                        for a, w, b, c in zip(rows[0], whole, one, two)]
+    return out
+
+
 class Equipment:
     def __init__(self, ctx):
         self.ctx, self.models, self.holds = ctx, ItemModels(ctx), Holds()
@@ -140,6 +158,8 @@ class Equipment:
             self.thrown(name, model, d)
         elif art == "spear":
             swing.charge(d, SPOTS, self.ctx.items[f"{MOD}:{name}"]["components"]["minecraft:kinetic_weapon"], self.holds.animations)
+        elif "minecraft:consumable" in self.ctx.items[f"{MOD}:{name}"]["components"]:
+            self.eaten(name, model, d, label)
         self.ctx.write("rp", f"attachables/{name}.json", {"format_version": FORMAT, "minecraft:attachable": {"description": d}})
         self.done.append(name)
         return True
@@ -221,6 +241,26 @@ class Equipment:
         _, model, _ = self.variant(name, using=True)
         self.replace(d, "third", "variable.held >= 0.0", "third_raise", self.holds.add(attach.as_bone(attach.third(display(model, False, RIGHT))), f"{name}_raise.third"))
         swing.calm(d, "variable.held >= 0.0")
+
+    def eaten(self, name: str, model: dict, d: dict, label: str) -> None:
+        """Was man isst (die Äpfel der Macht): Mit eigenen Augen führt man es vor den Mund, und es wippt beim Kauen. Was das Spiel selbst zeichnet, bewegt
+        es dabei auch selbst; ein Attachable bliebe reglos in der Hand. (Von außen hebt das Spiel den Arm.)"""
+        d["scripts"]["pre_animation"] = [
+            "variable.left = q.main_hand_item_use_duration > 0.0 ? q.main_hand_item_use_duration - q.frame_alpha + 1.0 : -1.0;",
+            "variable.rest = math.clamp(variable.left / math.max(q.main_hand_item_max_duration, 1.0), 0.0, 1.0);",
+            "variable.eaten = 1.0 - math.pow(variable.rest, 27.0);",
+            "variable.bite = variable.rest < 0.8 ? math.abs(math.cos(variable.left * 45.0)) : 0.0;"]
+        shown, fit = display(model, True, RIGHT), self.fit(name)
+        down = self.down(model, shown, RIGHT, "")          # in Ruhe rückt der Apfel zum Rand; auf dem Weg zum Mund verliert sich das
+
+        def lay(done, bite=0.0):
+            return attach.as_bone(attach.first(shown, extra=attach.eating(done, bite), fit=fit, down=None if down is None else down * (1 - done) + np.eye(4) * done))
+
+        moves = along([lay(done) for done in np.linspace(0, 1, 9)], "variable.eaten")
+        bite = lay(1.0, 0.1)["position"] - lay(1.0)["position"]
+        moves["position"] = [f"{text} + variable.bite * {attach.number(b)}".replace("+ variable.bite * -", "- variable.bite * ") for text, b in zip(moves["position"], bite)]
+        self.replace(d, "first", "variable.left > 0.0", "first_eat", self.holds.add(moves, f"{label}_eat.first"))
+        swing.calm(d, "variable.left > 0.0")
 
     def finish(self) -> None:
         self.controllers["controller.render.kaw.item"] = {

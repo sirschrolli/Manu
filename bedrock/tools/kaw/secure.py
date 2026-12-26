@@ -9,15 +9,17 @@
 4. Ein Block darf in seinen Zuständen nicht zwischen deckendem und durchsichtigem Stoff wechseln (der Server meldet es als Fehler, am Gerät drohen
    Darstellungsfehler). Türen, Statuen und Altäre, die das taten, bekommen überall den durchsichtigen – mit einem Bild ohne Löcher sieht er gleich aus.
 5. Flügel, Häute und Blätter sind Quader ohne Dicke: Ihre zwei Seiten liegen genau aufeinander. Zeichnet der Stoff beide und tragen sie verschiedene Bilder,
-   gewinnt je Bildpunkt mal die eine, mal die andere – es flimmert, sobald sich etwas bewegt. Solche bekommen einen Hauch Dicke (THIN)."""
+   gewinnt je Bildpunkt mal die eine, mal die andere – es flimmert, sobald sich etwas bewegt. Solche bekommen einen Hauch Dicke (THIN).
+6. Dasselbe geschieht, wo sich zwei Quader eines Modells in einer Ebene überdecken: gekreuzte Balken, Platten, Flughäute. layers.py staffelt sie."""
 import json
-import re
 from collections import defaultdict
 
 import numpy as np
 from PIL import Image
 
 from formeln import particle_needs
+
+from . import layers
 
 #: was ohne Angabe 1 ist (alles andere 0): Maße, Zahl und Dauer
 ONE = {"alpha", "size", "n", "count", "life", "radius", "height", "width", "range", "len", "span", "turns", "s0", "s1", "r1"}
@@ -116,7 +118,6 @@ def stuffs(ctx) -> int:
 
 #: So weit rücken die zwei Seiten einer flachen Haut auseinander (je Seite, Bildpunkte): nicht zu sehen, aber bis in fünfzig Blöcke Entfernung genug
 THIN = .03
-FLAT = re.compile(r'"size": ?\[(?:0(?:\.0)?,|[^\]]*, ?0(?:\.0)?[,\]])')
 
 
 def sample(image, uv, size, scale):
@@ -144,38 +145,88 @@ def differs(cube: dict, image, scale) -> bool:
     return bool(both.any()) and float(np.abs(one[..., :3].astype(int) - two[..., :3]).max(-1)[both].mean()) > 10
 
 
-def planes(ctx) -> int:
-    pictures, single, changed = {}, set(), 0
+def drawn(ctx) -> tuple:
+    """(Modell -> Bild, mit dem es gezeichnet wird; Modelle, deren Stoff von jeder Fläche nur die Vorderseite zeigt)"""
+    pictures, single = {}, set()
     for folder, key in (("entity", "minecraft:client_entity"), ("attachables", "minecraft:attachable")):
         for file in sorted((ctx.rp / folder).rglob("*.json")) if (ctx.rp / folder).is_dir() else ():
             d = json.loads(file.read_text(encoding="utf-8"))[key]["description"]
-            drawn = d.get("textures") or {}
-            if "one_sided" in next(iter(d.get("materials", {}).values()), ""):          # der Stoff zeigt von jeder Fläche nur die Vorderseite: Dort flimmert nichts
+            sheets = d.get("textures") or {}
+            if "one_sided" in next(iter(d.get("materials", {}).values()), ""):
                 single.update(d.get("geometry", {}).values())
-            if not drawn:
-                continue
-            for name, shape in d.get("geometry", {}).items():
-                pictures.setdefault(shape, drawn.get(name) or drawn.get("default") or next(iter(drawn.values())))
-    for file in sorted((ctx.rp / "models").rglob("*.json")):
-        text = file.read_text(encoding="utf-8")
-        if not FLAT.search(text):
-            continue
-        data, before = json.loads(text), changed
+            for name, shape in d.get("geometry", {}).items() if sheets else ():
+                pictures.setdefault(shape, sheets.get(name) or sheets.get("default") or next(iter(sheets.values())))
+    return pictures, single
+
+
+def planes(ctx) -> tuple:
+    """Gibt zurück, wie viele Häute Dicke bekamen und wie viele Quader gestaffelt wurden."""
+    (pictures, single), memory, thin, lifted = drawn(ctx), layers.Memory(), 0, 0
+    for file in sorted((ctx.rp / "models/entity").rglob("*.json")):
+        data, changed = json.loads(file.read_text(encoding="utf-8")), False
         for g in data.get("minecraft:geometry", []):
             shape = g["description"]["identifier"]
             picture = ctx.rp / (pictures.get(shape, "-") + ".png")
-            if shape in single or not picture.is_file():
+            if not picture.is_file():
                 continue
             image = np.asarray(Image.open(picture).convert("RGBA"))
-            for cube in (c for b in g.get("bones", []) for c in b.get("cubes", [])):
-                if differs(cube, image, image.shape[1] / g["description"]["texture_width"]):
+            for cube in (c for b in g.get("bones", []) for c in b.get("cubes", [])) if shape not in single else ():
+                if min(cube["size"]) < 1e-3 and differs(cube, image, image.shape[1] / g["description"]["texture_width"]):
                     cube["inflate"] = THIN
-                    changed += 1
-        if changed > before:
+                    thin, changed = thin + 1, True
+            if levels := memory.ask(g, image):
+                layers.spread(g, levels)
+                lifted, changed = lifted + len(levels), True
+        if changed:
             ctx.write("rp", file.relative_to(ctx.rp).as_posix(), data)
-    return changed
+    lifted += blocks(ctx, memory)
+    memory.save()
+    return thin, lifted
+
+
+def blocks(ctx, memory) -> int:
+    """Staffelt die Quader der Blockmodelle. Blendet ein Block Knochen je Zustand aus, zählen nur Quader desselben Knochens: Die anderen sieht man nie zugleich."""
+    terrain, sheets, used, lifted = ctx.terrain_textures, {}, {}, 0
+
+    def sheet(name):
+        if name not in sheets:
+            path = (terrain.get(name) or {}).get("textures")
+            while isinstance(path, list):
+                path = path[0]
+            file = ctx.rp / f"{path.get('path') if isinstance(path, dict) else path}.png"
+            sheets[name] = np.asarray(Image.open(file).convert("RGBA")) if file.is_file() else None
+        return sheets[name]
+    for file in sorted((ctx.bp / "blocks").rglob("*.json")):
+        block = json.loads(file.read_text(encoding="utf-8"))["minecraft:block"]
+        base = block.get("components", {})
+        for part in (base, *(p.get("components", {}) for p in block.get("permutations", []))):
+            shape = part.get("minecraft:geometry")
+            shape = shape if isinstance(shape, dict) else {"identifier": shape}
+            if shape.get("identifier"):
+                stuff, whole = used.setdefault(shape["identifier"], (part.get("minecraft:material_instances") or base.get("minecraft:material_instances") or {}, True))
+                used[shape["identifier"]] = stuff, whole and "bone_visibility" not in shape
+    for file in sorted((ctx.rp / "models/blocks").rglob("*.json")):
+        data, changed = json.loads(file.read_text(encoding="utf-8")), False
+        for g in data.get("minecraft:geometry", []):
+            stuff, whole = used.get(g["description"]["identifier"], (None, True))
+            if stuff is None:
+                continue
+
+            def sheet_of(name, stuff=stuff):
+                face = stuff.get(name, stuff.get("*"))
+                while isinstance(face, str):
+                    face = stuff.get(face)
+                return sheet(face["texture"]) if isinstance(face, dict) and "texture" in face else None
+            work, image = layers.one_sheet(g, sheet_of)
+            if work and (levels := memory.ask(work, image, whole)):
+                layers.spread(g, levels)
+                lifted, changed = lifted + len(levels), True
+        if changed:
+            ctx.write("rp", file.relative_to(ctx.rp).as_posix(), data)
+    return lifted
 
 
 def run(ctx) -> None:
+    thin, lifted = planes(ctx)
     ctx.report(f"{particles(ctx)} Teilchen mit Grundwerten, {bones(ctx)} Kanäle an fehlenden Knochen entfernt, {bearers(ctx)} Wesen antworten Speer und Dreizack, "
-               f"{stuffs(ctx)} Blöcke mit einheitlichem Stoff, {planes(ctx)} flache Häute mit einem Hauch Dicke")
+               f"{stuffs(ctx)} Blöcke mit einheitlichem Stoff, {thin} flache Häute mit einem Hauch Dicke, {lifted} Quader gestaffelt")

@@ -154,6 +154,11 @@ def use_trident(power: float) -> np.ndarray:
     return (move(0.56 - 0.5, -0.52 + 0.7, -0.72 + 0.1) @ turn("x", -55) @ turn("y", 35.3) @ turn("z", -9.785) @ move(0, 0, power * 0.2) @ scaled(1, 1, 1 + power * 0.2) @ turn("y", -45))
 
 
+def eating(done: float, bite=0.0) -> np.ndarray:
+    """Java: so wandert vor den Mund, was man isst (done 0 bis 1), und wippt dabei auf und ab (bite, Blöcke)."""
+    return move(0.6 * done, bite - 0.5 * done, 0) @ turn("y", 90 * done) @ turn("x", 10 * done) @ turn("z", 30 * done) @ move(0.56, -0.52, -0.72)
+
+
 # ------------------------------------------------------------------------------------------------ Geometrie
 def number(v, digits=3):
     v = round(float(v), digits)
