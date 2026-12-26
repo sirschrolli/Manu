@@ -31,7 +31,7 @@ const clearMen = me => {
 };
 
 probe("Herrschen: Land, Heerbann, Spione", async ({ ok, equal, player, dimension, at, wait }) => {
-  const { me, act } = await player(), town = newTown(me, dimension, { x: at.x, y: at.y, z: at.z + 2 }), bag = me.getComponent("minecraft:inventory").container, realm = realmAt(at.x, at.z);
+  const { me, act } = await player(), town = newTown(me, dimension, { x: at.x, y: at.y, z: at.z + 2 }), bag = me.getComponent("minecraft:inventory").container, realm = realmAt(at.x - 13, at.z - 13);   // (wo der erste Stein steht: Mancher Weltsame hat die Grenze zweier Reiche mitten auf der Probenplatte)
   const has = id => feats.includes(`${me.name} ${id}`);
   if (realm) reset(realm.id);
   me.selectedSlotIndex = 0;
@@ -48,8 +48,10 @@ probe("Herrschen: Land, Heerbann, Spione", async ({ ok, equal, player, dimension
   if (realm) equal([first, second, standing(realm, me.id), bag.getItem(0)?.amount], [false, true, "war", 7], "Landnahme");
   else ok(second || first, "kein Stein");
   const arms = dimension.getBlock({ x: at.x - 13, y: at.y, z: at.z - 13 }).permutation, sides = ["minecraft:cardinal_direction", "kaw:front", "kaw:front_more", "kaw:back", "kaw:back_more"].map(name => arms.getState(name));
-  equal([["south", "east"].includes(sides[0]), sides[1], sides[2], STONE_ARMS[sides[3] + 16 * sides[4] - 1] ?? null], [true, 1, 0, realm?.design ?? null], "Wappen auf dem Stein");
-  ok(await put(at.x + 13, at.z - 13) && await put(at.x, at.z + 13), "die anderen Steine stehen nicht");
+  const outside = sides[0] === "south" ? realmAt(at.x - 13, at.z - 21) : realmAt(at.x - 21, at.z - 13);
+  equal([["south", "east"].includes(sides[0]), sides[1], sides[2], STONE_ARMS[sides[3] + 16 * sides[4] - 1] ?? null], [true, 1, 0, outside?.design ?? null], "Wappen auf dem Stein");
+  const insist = async (x, z) => await put(x, z) || await put(x, z);          // (liegt der Platz schon in einem anderen Reich, warnt es erst)
+  ok(await insist(at.x + 13, at.z - 13) && await insist(at.x, at.z + 13), "die anderen Steine stehen nicht");
   equal([stonesOf(town).length, landAt(dimension.id, { x: at.x, y: at.y, z: at.z - 11 })?.id, morgen(town) > 0, has("kingdoms/own_land")], [3, town.id, true, true], "eigenes Land");
   // Heerbann aus zwei Lehensdörfern
   town.rule.fiefs = 2;

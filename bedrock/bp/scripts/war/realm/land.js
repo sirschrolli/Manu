@@ -217,31 +217,39 @@ export function crossings(at, vertical, line, segment) {
   return out;
 }
 const NATURAL = /grass_block|^minecraft:dirt$|coarse_dirt|dirt_with_roots|podzol|mycelium|moss_block|^minecraft:mud$|muddy_mangrove_roots|^minecraft:sand$|red_sand$|gravel|clay$|^minecraft:(stone|deepslate|tuff|andesite|diorite|granite|calcite|packed_ice)$|snow$|terracotta/;
-const WILD = /short_grass|tall_grass|fern|dandelion|poppy|bush|snow_layer|flower|bluet|allium|orchid|tulip|daisy|leaf_litter|petals/, open = block => block.isAir || WILD.test(block.typeId);
-/** Setzt einen Stein, wenn das Gelände es erlaubt: "placed", "skipped" oder "later" (nicht geladen – ein Block am Rand hat manchmal Nachbarn, die es nicht sind). */
-function plant(dimension, mark) {
+/** Was wild wächst (RealmBorders.wild; ein Blumentopf nicht) – und was davon zwei Blöcke hoch ist: Dem weicht der Stein aus. */
+const WILD = /short_grass|tall_grass|dry_grass|fern|dandelion|poppy|bush|snow_layer|flower(?!_pot)|bluet|allium|orchid|tulip|daisy|lily_of|eyeblossom|lilac|peony|rose$|leaf_litter|petals|sapling|propagule|azalea$|mushroom$|vine|lichen/;
+const TALL = /tall_grass|large_fern|sunflower|lilac|peony|rose_bush/, GROWN = /leaves|_log$|_wood$/, open = block => block.isAir || WILD.test(block.typeId);
+/** Ringsum nichts Gebautes und kein Wasser, wie in Java – also auch kein zweiter Grenzstein gleich daneben. */
+function untouched(spot) {
+  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) for (let dy = -1; dy <= 1; dy++) {
+    const near = spot.offset({ x: dx, y: dy, z: dz });
+    if (near && !open(near) && !NATURAL.test(near.typeId) && !GROWN.test(near.typeId)) return false;
+  }
+  return true;
+}
+const standsIn = (player, dimension, { x, y, z }, p = player.location) => player.dimension.id === dimension.id && Math.abs(p.x - x - 0.5) < 0.85 && Math.abs(p.z - z - 0.5) < 0.85 && p.y < y + 1 && p.y > y - 1.9;
+/** Der Platz für den Stein einer Marke: der Block, nichts (das Gelände erlaubt keinen) oder "later" (nicht geladen – ein Block am Rand hat manchmal Nachbarn, die es nicht sind –, oder es steht gerade ein Spieler dort: Der Stein schöbe ihn beiseite). */
+export function placeFor(dimension, { x, z }) {
   try {
-    return dig(dimension, mark);
+    for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+      const top = dimension.getTopmostBlock({ x: x + dx, z: z + dz });
+      if (!top) return "later";
+      let ground = top;                                                   // unter Kräutern und Baumkronen
+      for (let i = 0; i < 28 && ground && (open(ground) || /leaves/.test(ground.typeId)); i++) ground = ground.below();
+      const spot = ground?.above();
+      if (!ground || !spot || !NATURAL.test(ground.typeId) || !open(spot) || TALL.test(spot.typeId) || !untouched(spot) || landAt(OVER, spot.location)) continue;
+      return everyone().some(player => standsIn(player, dimension, spot.location)) ? "later" : spot;
+    }
   } catch (error) {
     if (!/[Uu]nloaded/.test(`${error?.name}${error}`)) throw error;
     return "later";
   }
 }
-function dig(dimension, { x, z, a, b, facing }) {
-  for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
-    const top = dimension.getTopmostBlock({ x: x + dx, z: z + dz });
-    if (!top) return "later";
-    let ground = top;                                                     // unter Kräutern und Baumkronen
-    for (let i = 0; i < 28 && ground && (open(ground) || /leaves/.test(ground.typeId)); i++) ground = ground.below();
-    const spot = ground?.above();
-    if (!ground || !spot || !NATURAL.test(ground.typeId) || !open(spot) || landAt(OVER, spot.location)) continue;
-    spot.setType(STONE);
-    paint(spot, facing, a, b);
-    store.data.marks[key(spot.location)] = [a, b];
-    store.touch();
-    return "placed";
-  }
-  return "skipped";
+function plant(spot, { a, b, facing }) {
+  spot.setType(STONE);
+  paint(spot, facing, a, b);
+  store.data.marks[key(spot.location)] = [a, b];
 }
 let turnAt = 0;
 every(40, () => {
@@ -256,7 +264,9 @@ every(40, () => {
         if (done[id]) continue;
         const found = crossings(at, vertical, line, segment);
         if (!found.length) continue;
-        if (found.map(mark => plant(player.dimension, mark)).includes("later")) continue;
+        const spots = found.map(mark => placeFor(player.dimension, mark));
+        if (spots.includes("later")) continue;                            // erst wenn alle Plätze zu haben sind: Sonst stünde beim nächsten Mal ein zweiter Stein daneben
+        found.forEach((mark, i) => spots[i] && untouched(spots[i]) && plant(spots[i], mark));
         done[id] = 1;
         store.touch();
         return;                                                           // einer je Durchgang genügt

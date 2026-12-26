@@ -65,6 +65,16 @@ probe("Fallentempel", async ({ ok, equal, player, wait, dimension, at }) => {
     equal([turn(dimension.getBlock(stones[0])), turn(dimension.getBlock(stones[2])), state(stones[2], "glyph")], [false, false, "sun"], "Symbolsteine");
     equal(turn(dimension.getBlock(stones[0])), true, "Das Rätsel ist gelöst");
     ok(await until(() => door.every(spot => state(spot, "stage") === 4), 80), `Die Rätseltür: ${door.map(spot => state(spot, "stage"))}`);
+    // (steht ihm etwas im Weg, das die Probe nicht gesetzt hat – wie ein Grenzstein zweier Reiche –, zerschellt er daran: weg damit, das Protokoll nennt es)
+    const own = new Set(touched.map(([spot]) => `${spot.x} ${spot.y} ${spot.z}`)), strange = [], clearWay = () => {
+      for (let dx = -10; dx <= 10; dx++) for (let dy = 0; dy < 4; dy++) for (let dz = -11; dz <= -7; dz++) {
+        const spot = { x: x0 + dx, y: y + dy, z: z0 + dz }, block = dimension.getBlock(spot);
+        if (!block || block.isAir || own.has(`${spot.x} ${spot.y} ${spot.z}`)) continue;
+        strange.push(`${block.typeId} ${dx} ${dy} ${dz}`);
+        block.setType("minecraft:air");
+      }
+    };
+    clearWay();
     // das Idol: Tür zu, Fluchttor auf, der Felsen bricht los
     await calm(0, -9);
     me.addEffect("resistance", 400, { amplifier: 1, showParticles: false });
@@ -72,17 +82,7 @@ probe("Fallentempel", async ({ ok, equal, player, wait, dimension, at }) => {
     ok(me.getComponent("minecraft:inventory").container.find(new ItemStack(`${OWN}golden_idol`)) !== undefined && dimension.getBlock(idol)?.isAir, "Das Idol ist nicht im Gepäck");
     ok(await until(() => boulders().length === 1, 80), `Kein Felsen: ${state(trap, "charge")}`);
     const [boulder] = boulders(), start = boulder?.pos.x ?? 0;
-    // (steht ihm etwas im Weg, das die Probe nicht gesetzt hat, zerschellt er daran: Dann steht hier, was es ist)
-    const own = new Set(touched.map(([spot]) => `${spot.x} ${spot.y} ${spot.z}`)), odd = () => {
-      const out = [];
-      for (let dx = -10; dx <= 10; dx++) for (let dy = 0; dy < 4; dy++) for (let dz = -11; dz <= -7; dz++) {
-        const spot = { x: x0 + dx, y: y + dy, z: z0 + dz }, block = dimension.getBlock(spot);
-        if (block && !block.isAir && !own.has(`${spot.x} ${spot.y} ${spot.z}`)) out.push(`${block.typeId} ${dx} ${dy} ${dz}`);
-      }
-      return out;
-    };
-    let strange = [];
-    ok(await until(() => (strange = strange.length ? strange : odd(), wounds.some(w => w.startsWith("contact"))), 200), `Der Felsen erfasst niemanden: ${wounds}, ${JSON.stringify(boulder?.pos)}, ${boulder?.speed}, rollt noch ${boulders().length}, im Weg ${JSON.stringify(strange)}, Spieler ${JSON.stringify(me.location)}`);
+    ok(await until(() => (clearWay(), wounds.some(w => w.startsWith("contact"))), 200), `Der Felsen erfasst niemanden: ${wounds}, ${JSON.stringify(boulder?.pos)}, ${boulder?.speed}, rollt noch ${boulders().length}, im Weg ${JSON.stringify(strange)}, Spieler ${JSON.stringify(me.location)}`);
     if (strange.length) console.warn(`[KAW] Fallentempel: im Weg des Felsens lag ${JSON.stringify(strange)}`);
     ok(boulder?.pos.x > start + 5, `Der Felsen rollt nicht: ${boulder?.pos.x} statt ${start}`);
     await calm(0, 8);
