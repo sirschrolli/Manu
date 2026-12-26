@@ -69,14 +69,47 @@ function sink(e, b, moving) {
     if (chance(0.3)) sound(b.dimension, "step.sand", e.location, { volume: 0.5, pitch: 0.7 });
   }
 }
+/** An diesen Ranken klettert man in Java wie an einer Leiter (Merkmal „climbable“). Den Baustein minecraft:climbable gibt es in 1.26.70 nur in Welten mit Versuchen
+ *  (upcoming_creator_features); sobald er ohne geht, ersetzt er `climb`. */
+const VINES = /^(?:star|glimmer|glow|\w+_wisteria)_vines(?:_plant)?$/;
+const hangs = (player, b) => b && !b.isAir && VINES.test(short(b.typeId)) && !player.isFlying && !player.isGliding && !player.getComponent("minecraft:riding") && !spectator(player);
 /** Wer fällt, wird sofort aufgefangen: Bis zum nächsten Rundgang wäre er schon einen Block tief. */
 every(1, () => {
   for (const player of everyone()) {
     if (player.isOnGround || stuck.has(player.id)) continue;
     const b = look(player.dimension, player.location);
     if (b && INSIDE[short(b.typeId)] === sink) sink(player, b, false);
+    else if (hangs(player, b)) {
+      stuck.set(player.id, { player, until: Infinity, vine: { soft: 0, hold: undefined } });
+      tug ??= system.runInterval(guard("Treibsand", pull), 1);
+    }
   }
 }, "Treibsand: auffangen");
+
+/** Klettern wie in Java: springen (oder gegen die Wand dahinter laufen) hinauf, 0,13 Blöcke je Tick; geduckt hält man sich fest; sonst höchstens 0,15 hinab. */
+const RISE = 0.13, SLIDE = -0.14;
+/** Für die Proben: Diese halten die Sprungtaste (ein simulierter Spieler hat keine Tasten). */
+export const jumping = new Set();
+/** Läuft jeden Tick, aber nur für den, der gerade in einer Ranke hängt. `vine`: { soft: bis wann er langsam fällt, hold: auf welcher Höhe er sich geduckt festhält } */
+function climb(player, vine) {
+  // (langsamer Fall: Wer sich an einer Ranke fängt, nimmt unten keinen Schaden)
+  if (system.currentTick >= vine.soft) {
+    effect(player, "slow_falling", 10, 0, false);
+    vine.soft = system.currentTick + 5;
+  }
+  const { x, y } = player.inputInfo.getMovementVector(), v = player.getVelocity();
+  let push = v.y < -0.15 ? SLIDE : undefined;
+  if (player.isJumping || player.inputInfo.getButtonState("Jump") === "Pressed" || jumping.has(player.id) || (x || y) && v.x * v.x + v.z * v.z < 1e-4) {
+    push = RISE;
+    vine.hold = undefined;
+  } else if (player.isSneaking) {
+    // (ein kleiner fester Zug hält ihn nicht: Bis 0,01 verschluckt ihn das Spiel, gemessen sank er 0,01 je Tick. Darum bis zu der Höhe hinauf, auf der er zugriff.)
+    vine.hold ??= player.location.y;
+    const low = vine.hold - player.location.y;
+    push = low > 0.01 ? Math.min(0.12, 0.03 + low / 2) : undefined;
+  } else vine.hold = undefined;
+  if (push !== undefined) player.applyKnockback({ x: 0, z: 0 }, push);
+}
 
 /** Wer gerade versinkt: jeden Tick ein kleiner Zug, damit es gleichmäßig geht (gemessen: 0,017 Blöcke je Tick, in Bewegung 0,005, beim Springen hinauf 0,04). */
 const stuck = new Map(), STILL = -0.003, MOVING = 0.002, STRUGGLE = 0.058;
@@ -84,9 +117,13 @@ const stuck = new Map(), STILL = -0.003, MOVING = 0.002, STRUGGLE = 0.058;
 const COLUMN = 0.17;
 let tug;
 function pull() {
-  for (const [id, { player, until, vent }] of stuck) {
-    if (!player.isValid || system.currentTick > until) {
+  for (const [id, { player, until, vent, vine }] of stuck) {
+    if (!player.isValid || system.currentTick > until || vine && (player.isOnGround || !hangs(player, look(player.dimension, player.location)))) {
       stuck.delete(id);
+      continue;
+    }
+    if (vine) {
+      climb(player, vine);
       continue;
     }
     if (vent) {

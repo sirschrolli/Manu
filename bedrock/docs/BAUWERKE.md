@@ -315,6 +315,13 @@ Weltgenerators. Nichts davon wird von Hand in Dateien gezeichnet; jede Spielart 
 Nach jeder Änderung: `python3 tools/pruefe_bauwerke.py --paket <Paket> 'site/castle*'` (schwebt etwas, hängt etwas ohne Halt, ist eine Tür zugemauert, eine Truhe unerreichbar oder leer, ein
 Raum stockfinster?), ein Bild mit `tools/bauwerk_schau.py` und auf dem Server `tests/pflege.js`, für alle Spielarten `tests/lang/pflege_alle.js`.
 
+Kommt man überall hin? `KAW_JAVA=<Java-Mod> python3 tools/begehen.py <Paket> 'site/castle*' --java` geht die fertigen Kacheln wie ein Spieler ab (Körper 0,6 × 1,8, Kollision der eigenen Blöcke aus
+ihren Dateien, das Gegenstück zu `WalkAudit.java`) und nennt jede Truhe, jedes Bett, jeden Arbeitsplatz, jede Tür, Treppe, Leiter und jeden Raum, die er nicht oder nur mit einem Sprung erreicht –
+daneben, wie es im selben Muster in Java ist. `--was siedlung` nimmt die Entwürfe der Siedlung in vier Drehungen, `--was dungeons` lässt die Baumeister ohne das Spiel Dungeons bauen und geht sie ab,
+`--schlimm` rechnet Minecraft-Blöcke mit unsicherer Form als ganze Würfel. Auf dem Server prüft `tests/begehbar.js` nach (vorher `tools/begehen_probe.py <Probenpaket>`): Ein Probenspieler geht
+Treppen und Leitern wirklich hinauf, ein Lot fällt auf jeden Block, der in einem Bauwerk steht, und misst seine Form nach, und in zwei Pfahldörfern (auf der Wiese, am Ufer) gehen die Bewohner vom Steg an
+die Arbeit, ans Bett und wieder hinaus. Pfahldörfer stehen hier eine Stufe tiefer als in Java: Dort liegen Steg und Häuser zwei Blöcke über dem Land, ohne Aufgang.
+
 ## Prüfen
 
 - `TESTS=tore` jedes Tor für sich hin und zurück, gebrochener Rahmen, Ankunft im Gedränge; `TESTS=welten` Ankunft, Land im Umkreis, Sturz in allen fünf Welten.

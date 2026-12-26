@@ -446,6 +446,12 @@ async function village(site, spec, { dimension, x, y, z, relief, level: flat }) 
     known.set(key, own);
     return own;
   };
+  // Im Pfahldorf liegen die Stege im Muster zwei Blöcke über dem Land, die Häuser stehen hier nur eine Stufe darüber (sonst käme niemand ohne eigene Blöcke hinauf: tools/begehen.py).
+  // Die Stege kommen auf dieselbe Höhe – sonst läge vor jeder Haustür eine Stufe.
+  const piles = spec.info?.style === "stilt" ? 1 : 0, way = (px, pz) => {
+    const h = over(px, pz);
+    return h === undefined ? h : h - piles;
+  };
   // Der Platz ist eben wie in Java (VillageSquare): Brunnenhaus und Marktstände stehen gerade. Danach richten sich Häuser und Wege ringsum. (Im Pfahldorf trägt ihn das Wasser.)
   for (const [i, part] of spec.parts.entries()) {
     if (!flat || part.kind !== "square" || spec.info?.style === "stilt") continue;
@@ -461,7 +467,7 @@ async function village(site, spec, { dimension, x, y, z, relief, level: flat }) 
     if (lifts[i] !== undefined) continue;
     if (part.floor === undefined) {
       // (Wege, Plätze und Mauern liegen Säule für Säule auf dem Land. Wer dort steht, richtet sich nach dem Land an seinem Platz: der Händler am Marktstand, die Wachen.)
-      const lift = ([a, , c]) => (smooth(x + Math.floor(a), z + Math.floor(c)) ?? y - 1) - (y - 1), spots = (part.people ?? []).map(p => p[5]?.work ?? p.slice(1, 4));
+      const lift = ([a, , c]) => (smooth(x + Math.floor(a), z + Math.floor(c)) ?? y - 1) - (y - 1) - piles, spots =(part.people ?? []).map(p => p[5]?.work ?? p.slice(1, 4));
       lifts[i] = !flat ? 0 : spots.length ? spots.map(lift) : lift([(part.box[0] + part.box[3]) / 2, 0, (part.box[2] + part.box[5]) / 2]);
       continue;
     }
@@ -472,11 +478,17 @@ async function village(site, spec, { dimension, x, y, z, relief, level: flat }) 
       continue;
     }
     // Wie in Java (VillagePlanner.floor): Der Fußboden liegt im Land, nicht darauf – so hoch wie der Weg vor der Haustür oder eine Stufe darüber. Weicht das Land unter
-    // dem Haus weiter davon ab, folgt es dem Weg höchstens drei Blöcke hinauf oder hinab. Pfahlbauten stehen eine Stufe über Land und Wasser.
-    const stilt = part.floor > 0, wet = lie.water > 0.3, ahead = !stilt && part.front ? smooth(x + part.front[0], z + part.front[1]) : undefined;
+    // dem Haus weiter davon ab, folgt es dem Weg höchstens drei Blöcke hinauf oder hinab. Pfahlbauten stehen eine Stufe über Land und Wasser, genau so hoch wie der Steg vor ihrer
+    // Tür (seine Planken liegen zwei über `way`).
+    const stilt = part.floor > 0, wet = lie.water > 0.3, ahead = part.front ? (stilt ? way : smooth)(x + part.front[0], z + part.front[1]) : undefined;
     let floor = lie.middle;
-    if (ahead !== undefined) floor = Math.max(lie.middle - 3, Math.min(lie.middle + 3, Math.max(ahead, Math.min(ahead + 1, floor))));
-    floor = stilt ? Math.max(wet ? 62 : -60, floor) + 1 : Math.max(wet ? 63 : -60, floor);
+    if (stilt) {
+      const land = Math.max(wet ? 62 : -60, floor);
+      floor = ahead === undefined ? land + 1 : Math.max(land - 2, Math.min(land + 4, ahead + 2));
+    } else {
+      if (ahead !== undefined) floor = Math.max(lie.middle - 3, Math.min(lie.middle + 3, Math.max(ahead, Math.min(ahead + 1, floor))));
+      floor = Math.max(wet ? 63 : -60, floor);
+    }
     lifts[i] = floor - y - part.floor;
     houses.push([i, part, stilt ? floor - 1 : floor]);
   }
@@ -492,7 +504,7 @@ async function village(site, spec, { dimension, x, y, z, relief, level: flat }) 
     }
     const late = new Slate(dimension), boards = [];
     for (const [name, part] of roads) {
-      boards.push(...await work(street(slate, name, part, { x, z }, over, late), "Wege"));
+      boards.push(...await work(street(slate, name, part, { x, z }, way, late), "Wege"));
       const [x0, z0, x1, z1] = footprint(part.rows, part.box);
       await work(weed(slate, x + x0 - BRANCHES, y - 24, z + z0 - BRANCHES, x + x1 + BRANCHES, y + 30, z + z1 + BRANCHES), "Mähen");
     }
