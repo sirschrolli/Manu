@@ -87,11 +87,14 @@ const ARMOR = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, Equi
 /** Nutzt sich seine Ausrüstung gerade gar nicht ab? */
 const spared = player => under(player, DungeonBane.UNBREAKABLE);
 bane("DULL_BLADES", { landed({ player, weak }, hit) {
-  if (hit.scripted || hit.target.typeId === "minecraft:player" || spared(player)) return;
-  if (hit.melee || hit.projectile) wear(worn(player).getEquipmentSlot(EquipmentSlot.Mainhand), weak ? 1 : 2, player);
+  if (hit.melee && !hit.scripted && hit.target.typeId !== "minecraft:player" && !spared(player)) wear(worn(player).getEquipmentSlot(EquipmentSlot.Mainhand), weak ? 1 : 2, player);
 } });
+// … und ein Bogen mit jedem Schuss, ob er trifft oder nicht
+world.afterEvents.itemReleaseUse.subscribe(guard("Stumpfe Klingen", ({ source: player, itemStack }) => {
+  if (/[:_]bow$/.test(itemStack?.typeId ?? "") && under(player, DungeonBane.DULL_BLADES) && !spared(player)) wear(worn(player).getEquipmentSlot(EquipmentSlot.Mainhand), visitOf(player).weak ? 1 : 2, player);
+}));
 bane("RUSTY_ARMOR", { suffered({ player, weak }, { amount, cause }) {
-  if (amount <= 0 || spared(player) || ["fall", "void", "starve", "drowning", "magic", "wither", "suffocation", "fireTick", "override"].includes(cause)) return;
+  if (amount <= 0 || spared(player) || ["fall", "void", "starve", "drowning", "magic", "wither", "suffocation", "fireTick", "freezing", "sonicBoom", "flyIntoWall", "override"].includes(cause)) return;
   for (const slot of ARMOR) wear(worn(player).getEquipmentSlot(slot), Math.max(1, Math.floor(amount / 4)) * (weak ? 1 : 2), player);
 } });
 bane("UNBREAKABLE", { tick({ player }) {

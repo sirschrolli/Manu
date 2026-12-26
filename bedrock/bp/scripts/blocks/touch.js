@@ -1,12 +1,14 @@
 // Was ein Block dem antut, der darin steckt oder darauf steht: Dornen stechen, Schlote verbrennen, Treibsand zieht hinab, Boviste stauben,
-// Schwebe- und Hubkristalle heben. Spieler werden alle vier Ticks geprüft, Tiere und Monster in ihrer Nähe einmal je Sekunde.
+// Schwebe- und Hubkristalle heben, die Sprungfeder schleudert hinauf. Spieler werden alle vier Ticks geprüft, Tiere und Monster in ihrer Nähe einmal je Sekunde.
 import { system, world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
 import { alive, effect, hurt } from "../core/combat.js";
+import { onDamage } from "../core/damage.js";
 import { particle, sound } from "../core/fx.js";
 import { every, guard } from "../core/time.js";
-import { chance } from "../core/vec.js";
+import { chance, facing } from "../core/vec.js";
 import { creative, family, fireproof, isPlayer, spectator } from "../gear/lib.js";
+import { fling } from "../mobs/strike.js";
 import { brick, look, quietly } from "./careful.js";
 import { hatch } from "./nest.js";
 import { around } from "./sparkle.js";
@@ -117,6 +119,7 @@ const UNDER = {
     sound(e.dimension, "LIGHTNING_BOLT_IMPACT", e.location, { volume: 0.4, pitch: 1.8 });
   },
   puffball: (e, b) => puff(b),
+  spring_plate: (e, b) => spring(b, e),
 };
 
 const check = quietly((e, wide) => {
@@ -183,6 +186,33 @@ function lift(player) {
     }
   }
 }
+
+// ------------------------------------------------------------------------------------------- Sprungfeder
+const SPRING = "kingdomsatwar:spring_plate", LAUNCH = 0.92, FORWARD = 0.55, RELOAD = 12;
+/** Wer darauf tritt und nicht schleicht, fliegt rund fünf Blöcke hinauf und ein Stück voran; dann steht sie hoch, bis sie wieder gespannt ist. Die Herren der Dungeons wirft sie nicht. */
+export function spring(b, e) {
+  if (!alive(e) || !e.getComponent("minecraft:health") || e.isSneaking || family(e, "kaw_boss") || (isPlayer(e) && (spectator(e) || e.isFlying)) || b.permutation.getState("kaw:sprung") !== false) return false;
+  set(b, { "kaw:sprung": true });
+  b.scheduleNamedTick("kaw_reload", RELOAD);
+  const v = e.getVelocity(), flat = Math.hypot(v.x, v.z), way = flat > 0.01 ? { x: v.x / flat, z: v.z / flat } : facing(e.getRotation().y), at = b.center(), { dimension } = b;
+  fling(e, way.x * FORWARD, LAUNCH, way.z * FORWARD);
+  sound(dimension, "PISTON_EXTEND", at, { volume: 0.8, pitch: 1.5 });
+  sound(dimension, "CROSSBOW_SHOOT", at, { volume: 0.6, pitch: 0.6 });
+  particle(dimension, "crit", at, { count: 8, spread: { x: 0.3, y: 0.1, z: 0.3 }, speed: 0.1 });
+  return true;
+}
+brick("kingdomsatwar:spring", {
+  onStepOn: ({ block: b, entity }) => entity?.isValid && void spring(b, entity),
+  onNamedTick({ block: b, name }) {
+    if (name === "kaw_reload" && set(b, { "kaw:sprung": false })) sound(b.dimension, "CROSSBOW_LOADING_END", b.center(), { volume: 0.5, pitch: 0.8 });
+  },
+});
+// Wer auf sie fällt, den fängt sie ab
+onDamage("Sprungfeder", 110.5, hit => {
+  if (hit.cause !== "fall" || !hit.target.isValid) return;
+  const { dimension, location: { x, y, z } } = hit.target;
+  if ([0.1, -0.4].some(dy => look(dimension, { x, y: y + dy, z })?.typeId === SPRING)) hit.cancel = true;
+});
 
 // ------------------------------------------------------------------------------------------- Bovist
 const CLOUD = 3, REGROW = 240;

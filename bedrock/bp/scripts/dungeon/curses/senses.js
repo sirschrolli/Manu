@@ -155,13 +155,13 @@ bane("LIGHT_BEARER", {
 });
 /** So lange brennt eine Fackel, nachdem man sie zum ersten Mal sah. */
 const TORCH_LIFE = 1200;
-const TORCHES = ["minecraft:torch", "minecraft:soul_torch", "minecraft:copper_torch", "minecraft:redstone_torch"];
+const TORCHES = ["minecraft:torch", "minecraft:soul_torch", "minecraft:copper_torch"];
 bane("DYING_TORCHES", { tick({ player, dungeon }) {
   // (alle drei Sekunden ein Blick ringsum)
   if (Math.floor(system.currentTick / 10) % 6) return;
   const seen = (torches.get(dungeon.index) ?? torches.set(dungeon.index, new Map()).get(dungeon.index)), now = system.currentTick, { dimension } = dungeon;
   const [x, y, z] = [player.location.x, player.location.y, player.location.z].map(Math.floor);
-  for (const at of dimension.getBlocks(new BlockVolume({ x: x - 6, y: y - 2, z: z - 6 }, { x: x + 6, y: y + 4, z: z + 6 }), { includeTypes: TORCHES }, true).getBlockLocationIterator()) {
+  for (const at of dimension.getBlocks(new BlockVolume({ x: x - 6, y: y - 3, z: z - 6 }, { x: x + 6, y: y + 4, z: z + 6 }), { includeTypes: TORCHES }, true).getBlockLocationIterator()) {
     const key = `${at.x} ${at.y} ${at.z}`, first = seen.get(key);
     if (first === undefined) seen.set(key, now);
     else if (now - first >= TORCH_LIFE) {

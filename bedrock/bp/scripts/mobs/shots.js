@@ -37,7 +37,7 @@ export const SHOTS = {
   VOID: { look: 8, color: 0xa050f0, glow: true, sound: ["mob.endermen.portal", 0.7, 0.8], hit: v => (effect(v, "nausea", 100), slow(v, 40)) },
   BONE: { look: 9, gravity: 0.012, color: 0xede6d2, sound: ["dig.bone_block", 1, 1.1] },
   SPARK: { look: 21, gravity: 0.012, color: 0xffa030, glow: true, sound: ["random.fizz", 0.7, 1.3], hit: v => v.setOnFire(3, true) },
-  FROST: { look: 10, gravity: 0, color: 0xcfeeff, glow: true, sound: ["random.glass", 0.8, 1.4], hit: v => (slow(v, 60, 1), chill(v, 90)) },
+  FROST: { look: 10, gravity: 0, color: 0xcfeeff, glow: true, sound: ["random.glass", 0.8, 1.4], hit: v => (slow(v, 60, 1), chill(v, 90, 60)) },
   CORAL: { look: 11, color: 0xe04a4a, sound: ["dig.coral", 1.2, 0.9], hit: v => slow(v, 30) },
   INK: { look: 12, color: 0x20202c, sound: ["mob.squid.ink_squirt", 0.8, 0.8], hit: v => (effect(v, "blindness", 50), slow(v, 30)) },
   NECRO: { look: 22, gravity: 0, color: 0x5cff7a, glow: true, sound: ["particle.soul_escape", 1.2, 1.1], hit: v => (effect(v, "wither", 60), effect(v, "weakness", 60)) },

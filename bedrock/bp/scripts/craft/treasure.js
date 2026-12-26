@@ -51,6 +51,14 @@ function again(block, here) {
   return some.length ? some : own.slice(0, 1);
 }
 
+/** Sagt dem Finder, dass ihm das Glück hold war: ein Hinweis, ein Funkeln und ein heller Klang bei `at`. */
+export function announce(player, dimension, at, second, found) {
+  if (!second && !found) return;
+  actionbar(player, "§6", t(`loot.kingdomsatwar.luck.${second && found ? "both" : second ? "second" : "find"}`));
+  particle(dimension, "happy_villager", at, { count: found ? 16 : 9, spread: { x: 0.4, y: 0.3, z: 0.4 } });
+  sound(dimension, "AMETHYST_BLOCK_CHIME", at, { pitch: found ? 1.6 : 1.2 });
+  if (found) sound(dimension, "EXPERIENCE_ORB_PICKUP", at, { volume: 0.6, pitch: 1.3 });
+}
 /** Der erste Griff in eine Truhe voll Beute: Was das Glück dazugibt. Nennt, was geschah: { second, found }. */
 export function bless(player, block, random = Math.random) {
   const box = boxOf(block), power = player.isValid ? luck(player) : 0;
@@ -66,13 +74,7 @@ export function bless(player, block, random = Math.random) {
     box.setItem(i, stack);
   }
   const second = random() < secondRoll(power) && add(box, again(block, here)), found = random() < luckyFind(power) && add(box, draw("gameplay/lucky_find"));
-  if (second || found) {
-    const { dimension } = block, at = { ...block.center(), y: block.y + 1.2 };
-    actionbar(player, "§6", t(`loot.kingdomsatwar.luck.${second && found ? "both" : second ? "second" : "find"}`));
-    particle(dimension, "happy_villager", at, { count: found ? 16 : 9, spread: { x: 0.4, y: 0.3, z: 0.4 } });
-    sound(dimension, "AMETHYST_BLOCK_CHIME", at, { pitch: found ? 1.6 : 1.2 });
-    if (found) sound(dimension, "EXPERIENCE_ORB_PICKUP", at, { volume: 0.6, pitch: 1.3 });
-  }
+  announce(player, block.dimension, { ...block.center(), y: block.y + 1.2 }, second, found);
   return { second, found };
 }
 

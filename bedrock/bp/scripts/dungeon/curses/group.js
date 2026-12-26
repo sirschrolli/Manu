@@ -1,12 +1,14 @@
 // Flüche und Segen für Gruppen: Sie wirken nur, solange mindestens zwei im Dungeon mitspielen.
 import { system, world } from "@minecraft/server";
-import { alive, heal, hurt, push } from "../../core/combat.js";
+import { ask, on } from "../../core/bus.js";
+import { alive, culprit, heal, hurt, push } from "../../core/combat.js";
 import { afterDamage, onDamage } from "../../core/damage.js";
-import { give, left } from "../../core/effects.js";
+import { give, left, might } from "../../core/effects.js";
 import { line, particle, sound } from "../../core/fx.js";
 import { setStats } from "../../core/stats.js";
 import { t, title } from "../../core/text.js";
 import { guard, later } from "../../core/time.js";
+import { xpOf, xpOfBoss } from "../../craft/gear.js";
 import { bane, together, under, visitOf } from "../banes.js";
 import { publish } from "../../hero/names.js";
 import { DungeonBane } from "../generated/bane.js";
@@ -14,7 +16,7 @@ import { onFallen } from "../lairs.js";
 import { DungeonPlan_Kind as Kind } from "../generated/plan.js";
 import { marked } from "../loot.js";
 import { shade } from "../mirror/fight.js";
-import { noteOf, summon } from "../mobs.js";
+import { noteOf, plain, summon } from "../mobs.js";
 import { forfeit, onArrive, onDying, onGone, onLeave, slotsOf } from "../passage.js";
 import { dungeonOf } from "../record.js";
 import { creature, spotIn } from "../spots.js";
@@ -29,6 +31,8 @@ const up = (entity, y = 1) => ({ ...entity.location, y: entity.location.y + y })
 const matesOf = (dungeon, player) => dungeon.party.filter(other => other.id !== player.id);
 const pick = list => list[Math.floor(Math.random() * list.length)];
 const all = (party, color, key, ...args) => party.forEach(player => say(player, color, key, ...args));
+/** Gerufene Gebeine geben keine Erfahrung (mobs/beasts/dungeon/crypt.js). */
+const SUMMONED = "kaw_bone_summon";
 /** Was sich ein Gruppenfluch je Dungeon merkt (bis alle fort sind). */
 const memos = new Map();
 const memoOf = dungeon => memos.get(dungeon.index) ?? memos.set(dungeon.index, {}).get(dungeon.index);
@@ -138,16 +142,24 @@ together("SHARED_LOOP", (dungeon, party) => {
   memo.leaps = now() + 2400;
   for (const player of party) if (visitOf(player)) rewind(player, visitOf(player).memo, "shared_loop");
 });
-/** Geteilte Erfahrung: alle bekommen sie, und die Hälfte mehr. */
-world.afterEvents.entityDie.subscribe(guard("Geteilte Erfahrung", ({ deadEntity: dead, damageSource }) => {
-  const killer = damageSource.damagingEntity;
-  if (killer?.typeId !== "minecraft:player" || !under(killer, DungeonBane.SHARED_EXPERIENCE) || !dead.isValid) return;
-  const mates = matesOf(visitOf(killer).dungeon, killer);
-  if (!mates.length) return;
-  const xp = 5 + Math.round(Math.min(60, dead.getComponent("minecraft:health")?.effectiveMax ?? 20) / 10);
-  killer.addExperience(Math.round(xp / 2));
-  for (const mate of mates) mate.addExperience(Math.round(xp * 1.5));
+/**
+ * Die Erfahrungskugeln eines Gegners (`xp` legt das Spiel selbst hin): Ein Champion gibt dreimal so viel, unter dem Segen der Weisheit gibt jeder doppelt so
+ * viel, und geteilte Erfahrung bekommen alle – und die Hälfte mehr.
+ */
+export function reward(killer, xp, dimension, at, champion = false) {
+  if (!(xp > 0) || killer?.typeId !== "minecraft:player" || !killer.isValid || !(champion || visitOf(killer))) return;
+  const all = xp * (champion ? 3 : 1) * (under(killer, DungeonBane.WISDOM) ? 2 : 1), mates = under(killer, DungeonBane.SHARED_EXPERIENCE) ? matesOf(visitOf(killer).dungeon, killer) : [];
+  if (mates.length) {
+    const each = Math.round(all * 1.5);
+    killer.addExperience(each - xp);
+    for (const mate of mates) mate.addExperience(each);
+  } else if (all > xp) dimension.spawnXp({ x: at.x, y: at.y + 0.5, z: at.z }, all - xp);
+}
+world.afterEvents.entityDie.subscribe(guard("Erfahrung im Dungeon", ({ deadEntity: dead, damageSource }) => {
+  // (Wächter und Endgegner zählen unten: Ihre Erfahrung legt das Gerüst der Bosse hin)
+  if (dead.isValid && !dead.hasTag(SUMMONED) && !dead.hasTag(TAG.boss)) reward(culprit(damageSource), xpOf(dead), dead.dimension, dead.location, dead.hasTag(TAG.champion));
 }));
+on("boss_defeated", ({ id, killer, dimension, at }) => at && reward(killer, xpOfBoss(id), dimension, at));
 
 // ------------------------------------------------------------------------------------------------ Rollen
 const told = new Set();
@@ -215,7 +227,14 @@ together("BLACK_PETER", (dungeon, party) => {
   if (held % 200 < 10 && held > 0) hint(carrier, "§5", "peter_left", Math.round((PETER - held) / 20));
   return undefined;
 });
-/** Einer schlägt einen Gefährten: Der Schwarze Peter springt über, der Verräter heilt sich, im Bruderzwist tut es doppelt weh. */
+const betrays = (dungeon, attacker) => under(attacker, DungeonBane.TRAITOR) && dungeon.data.traitor === attacker.id;
+// Der Verräter heilt sich um das, was er den Gefährten antut
+afterDamage("Verräter", ({ target, attacker, amount }) => {
+  if (sharing || !(amount > 0) || target.typeId !== "minecraft:player" || attacker?.typeId !== "minecraft:player" || attacker.id === target.id) return;
+  const dungeon = visitOf(attacker)?.dungeon;
+  if (dungeon?.party.some(player => player.id === target.id) && betrays(dungeon, attacker)) heal(attacker, amount);
+});
+/** Einer schlägt einen Gefährten: Der Schwarze Peter springt über, im Bruderzwist tut es doppelt weh. */
 onDamage("Gefährten", 38, hit => {
   const { attacker, target } = hit;
   if (target.typeId !== "minecraft:player" || attacker?.typeId !== "minecraft:player" || attacker.id === target.id) return;
@@ -227,14 +246,14 @@ world.afterEvents.entityHitEntity.subscribe(guard("Gefährten", ({ damagingEntit
   if (attacker?.typeId !== "minecraft:player" || target?.typeId !== "minecraft:player") return;
   const visit = visitOf(attacker), { dungeon } = visit ?? {}, party = dungeon?.party ?? [];
   if (!party.some(player => player.id === target.id)) return;
-  const memo = memoOf(dungeon), betrays = under(attacker, DungeonBane.TRAITOR) && dungeon.data.traitor === attacker.id;
+  const memo = memoOf(dungeon), strife = under(attacker, DungeonBane.STRIFE), forced = strife || betrays(dungeon, attacker);
   if (under(attacker, DungeonBane.BLACK_PETER) && memo.peter === attacker.id && memo.from !== target.id) handOver(dungeon, party, target, attacker);
-  if (betrays) heal(attacker, 3);
   // (wo Spieler einander sonst nichts tun können, zählt der Schlag als Wucht)
-  if ((under(attacker, DungeonBane.STRIFE) || betrays) && !world.gameRules.pvp) {
-    hurt(target, under(attacker, DungeonBane.STRIFE) ? 8 : 4, undefined, "contact");
-    push(target, attacker.location, 0.4, 0.2);
-  }
+  if (!forced || world.gameRules.pvp) return;
+  const blow = (ask("weapon_damage", { stack: attacker.getComponent("minecraft:equippable").getEquipment("Mainhand") }, 1) + might(attacker)) * (strife ? 2 : 1);
+  if (blow < 0.5 || !hurt(target, blow, undefined, "contact")) return;
+  push(target, attacker.location, 0.4, 0.2);
+  if (under(attacker, DungeonBane.TRAITOR)) heal(attacker, blow);
 }));
 
 // ------------------------------------------------------------------------------------------------ Tausch, Zeichen, Heerschar, Spiegelbande
@@ -279,7 +298,7 @@ world.afterEvents.entityDie.subscribe(guard("Heerschar", ({ deadEntity: dead }) 
   const dungeon = dungeonOf(dead), note = noteOf(dead), size = dungeon?.party.length ?? 0;
   if (size < 2 || !note?.spec || !dungeon.has(DungeonBane.HOST_PER_HEAD)) return;
   const chance = 0.5 * (size - 1), count = Math.floor(chance) + (Math.random() < chance % 1 ? 1 : 0), at = dead.location, room = dungeon.plan.rooms()[note.room];
-  for (let k = 0; k < count; k++) later(20 + k * 10, () => summon(dungeon, room, { ...note.spec, at, yaw: Math.random() * 360, data: {} }, { extra: true }), "Nachschub");
+  for (let k = 0; k < count; k++) later(20 + k * 10, () => summon(dungeon, room, { ...plain(note.spec), at, yaw: Math.random() * 360 }, { extra: true }), "Nachschub");
   if (count) particle(dead.dimension, "large_smoke", up(dead), { count: 12, spread: { x: 0.3, y: 0.5, z: 0.3 }, speed: 0.02 });
 }));
 bane("HOST_PER_HEAD", { strike({ dungeon }, hit) {

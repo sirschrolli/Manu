@@ -1,13 +1,14 @@
-// Champions leuchten in der Farbe ihrer Art, lassen Beute wie aus einer Truhe fallen, Gold und dreimal so viel Erfahrung.
+// Champions leuchten in der Farbe ihrer Art, lassen Beute wie aus einer Truhe fallen und Gold (dreimal so viel Erfahrung: curses/group.js).
 import { ItemStack, world } from "@minecraft/server";
 import { steady } from "../core/attributes.js";
 import { culprit } from "../core/combat.js";
 import { afterDamage } from "../core/damage.js";
+import { luck } from "../core/effects.js";
 import { particle, sound } from "../core/fx.js";
 import { actionbar } from "../core/text.js";
 import { every, guard } from "../core/time.js";
 import { THEMES } from "./theme.js";
-import { draw, mark } from "./loot.js";
+import { contents, mark } from "./loot.js";
 import { noteOf } from "./mobs.js";
 import { dungeonOf, visited } from "./record.js";
 import { TAG } from "./tags.js";
@@ -44,9 +45,8 @@ world.afterEvents.entityDie.subscribe(guard("Champion fällt", ({ deadEntity, da
   particle(dimension, "totem_of_undying", middle, { count: 30, spread: { x: 0.4, y: 0.6, z: 0.4 }, speed: 0.3 });
   const killer = culprit(damageSource);
   if (killer?.typeId !== "minecraft:player") return;
-  const { theme, floor } = note?.champion ?? { theme: dungeonOf(deadEntity)?.theme.id() ?? THEMES[0].id(), floor: 0 };
-  for (const stack of draw(floor >= TREASURE ? "dungeon_treasure" : "dungeon_room", theme, floor)) dimension.spawnItem(mark(stack), middle);
+  const dungeon = dungeonOf(deadEntity), { theme, floor } = note?.champion ?? { theme: dungeon?.theme.id() ?? THEMES[0].id(), floor: 0 };
+  for (const stack of contents({ theme, mastery: dungeon?.mastery ?? 0 }, floor >= TREASURE ? "dungeon_treasure" : "dungeon_room", floor, luck(killer))) dimension.spawnItem(stack, middle);
   dimension.spawnItem(mark(new ItemStack("kingdomsatwar:gold_coin", 2 + Math.floor(Math.random() * 4))), middle);
-  dimension.spawnXp?.(middle, 20);
   actionbar(killer, "§6", word("champion_slain", { translate: deadEntity.localizationKey }));
 }));

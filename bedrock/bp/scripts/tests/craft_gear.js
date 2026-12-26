@@ -136,6 +136,7 @@ probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
   worn.setEquipment("Feet", enchant(s("minecraft:iron_boots"), "trap_sense", 2));
   worn.setEquipment("Legs", s("kingdomsatwar:dungeon_warden_leggings"));
   refit(me);
+  await wait(21);                                                      // (was ein Script anlegt, sieht gear/armor.js erst bei seinem Blick je Sekunde)
   equal(ask("trap_factor", { player: me }, 1), 0.25, "Fallengespür und ein Teil der Wächterrüstung: ein Viertel kommt an");
   worn.setEquipment("Legs", undefined);
   worn.setEquipment("Feet", undefined);

@@ -56,6 +56,8 @@ onDamage("Dungeongegner", 35, hit => {
   if (own?.armor) hit.amount *= through(hit.amount, own.armor, 0);
 });
 
+/** Dieselbe Art noch einmal, aber ohne das, was Stufe, Ebene und Flüche ihr mitgaben: So kommen Auferstandene und der Nachschub der Heerschar (wie in Java). */
+export const plain = ({ type, worn }) => ({ type, tags: [TAG.mob], worn: worn.mainhand ? { mainhand: worn.mainhand } : {}, factor: { max_health: 1, attack_damage: 1, movement_speed: 1 }, armor: 0, data: {} });
 /** Stellt einen Gegner nach seiner Beschreibung in die Welt. */
 export function summon(dungeon, room, mob, { extra = false } = {}) {
   let entity;

@@ -9,7 +9,7 @@ import { EquipmentSlot, world } from "@minecraft/server";
 import { answer } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { everyone } from "../core/everyone.js";
-import { onJoin, setStats } from "../core/stats.js";
+import { onJoin, setStats, stat } from "../core/stats.js";
 import { every, guard } from "../core/time.js";
 import { GEAR } from "../data/gear.js";
 import { baseDamage, enchantment, gear, short } from "./lib.js";
@@ -178,8 +178,8 @@ answer("weapon_damage", ({ stack }) => {
   const base = baseDamage(stack);
   return base ? base + 1.25 * enchantment(stack, "sharpness") : undefined;
 });
-/** Fallen im Dungeon: Die Rüstung der Dungeonwächter hält je Teil ein Viertel davon ab. */
+/** Fallen im Dungeon: Die Rüstung der Dungeonwächter hält je Teil ein Viertel davon ab, das Fallengespür auf den Stiefeln je Stufe ebenso viel – ab vier kommt nichts mehr an. */
 answer("trap_factor", ({ player }) => {
-  const n = alive(player) ? pieces(player, "dungeon_warden") : 0;
-  return n ? 1 - 0.25 * n : undefined;
+  const n = alive(player) ? pieces(player, "dungeon_warden") + stat(player, "ench_trap_sense") : 0;
+  return n ? Math.max(0, 1 - 0.25 * n) : undefined;
 });

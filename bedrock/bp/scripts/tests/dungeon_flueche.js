@@ -5,7 +5,7 @@ import { stat } from "../core/stats.js";
 import { release, under, visitOf } from "../dungeon/banes.js";
 import { crumble, tire } from "../dungeon/curses/body.js";
 import { burn, halve, mimic, open, tapBarrel } from "../dungeon/curses/chests.js";
-import { lurk, steal } from "../dungeon/curses/haunts.js";
+import { lurk, snatch, steal } from "../dungeon/curses/haunts.js";
 import { drank, rewind } from "../dungeon/curses/magic.js";
 import { drop, floodRoom, hexed, nicheDoor, plate, pull, shift } from "../dungeon/curses/place.js";
 import { blackout } from "../dungeon/curses/senses.js";
@@ -142,7 +142,9 @@ probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
   foe.applyDamage(1e5, { cause: "entityAttack", damagingEntity: me });
   ok(await until(() => dimension.getEntities({ location: here, maxDistance: 12, tags: ["kaw_risen"] }).length === 1, 120), "Auferstehung: Er bleibt liegen");
   const [again] = dimension.getEntities({ location: here, maxDistance: 12, tags: ["kaw_risen"] });
-  await wait(5);
+  await wait(10);
+  const risen = again?.getComponent("minecraft:health");
+  ok(risen && Math.abs(risen.currentValue / risen.effectiveMax - 0.5) < 0.06, `Er steht mit halbem Leben auf: ${risen?.currentValue} von ${risen?.effectiveMax}`);
   again?.applyDamage(1e5, { cause: "entityAttack", damagingEntity: me });
   await wait(70);
   equal(dimension.getEntities({ location: here, maxDistance: 12, tags: ["kaw_risen"] }).filter(e => e.getComponent("minecraft:health")?.currentValue > 0).length, 0, "Er steht ein zweites Mal auf");
@@ -167,8 +169,9 @@ probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
   equal(ask("jewels_silent", { player: me }, false), true, "Verfluchte Ringe");
   await curse("DRIED_MANA");
   equal(ask("no_mana_regen", { player: me }, false), true, "Versiegtes Mana");
+  // (Weisheit verdoppelt die Kugeln, nicht die Heldenerfahrung – wie in Java; geprüft in dungeon_beute.js)
   await curse("WISDOM");
-  equal(ask("hero_xp_factor", { player: me, reason: "kill" }, 1), 2, "Weisheit");
+  equal(ask("hero_xp_factor", { player: me, reason: "kill" }, 1), 1, "Weisheit");
   await curse("SPOILED_POTIONS");
   me.addEffect("speed", 1000, { amplifier: 1 });
   drank(me, new Map());
@@ -285,6 +288,14 @@ probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
     for (let slot = 0; slot < bag.size; slot++) if (bag.getItem(slot)?.typeId === "minecraft:diamond") dropped += bag.getItem(slot).amount, bag.setItem(slot, undefined);
   }
   equal([taken, dropped], [60, 60], "Diebesgut, zwanzigmal");
+  // Mit leerer Hand nimmt man es ihm wieder ab: genau das Seine, und der Kobold ist fort
+  bag.setItem(21, Object.assign(new ItemStack("minecraft:diamond_sword"), { nameTag: "Meins" }));
+  const last = steal(robbed);
+  equal(last?.getComponent("minecraft:health").currentValue, 6, "Der Kobold hat drei Herzen");
+  equal([snatch(me, last), snatch(me, last)], [true, false], "abgenommen, und nur einmal");
+  await wait(3);
+  equal([Array.from({ length: bag.size }, (_, i) => bag.getItem(i)).filter(s => s?.nameTag === "Meins").length, last.isValid], [1, false], "Das Schwert ist zurück, der Kobold fort");
+  for (let slot = 0; slot < bag.size; slot++) if (bag.getItem(slot)?.nameTag === "Meins") bag.setItem(slot, undefined);
 
   // ---- Zeit
   const loop = await curse("TIME_LOOP");

@@ -67,8 +67,11 @@ async function construct(dungeon, room, urgent) {
     // (alles in einem Zug: Der nächste Raum muss schon wissen, dass dieser steht – sonst hängt er einen Schleier davor)
     await work(`${room.kind}/${room.form}`, (function* () {
       const site = yield* raise(ground, masterOf(dungeon, room.floor), room, again, other => dungeon.built(other));
-      for (const chest of site.chests) fillChest(dungeon, room, chest);
-      yield "Truhen";
+      // (eine Truhe je Schritt: Der Endschatz hat drei, und auf Manuels Stufen zieht jede bis zu viermal)
+      for (const chest of site.chests) {
+        fillChest(dungeon, room, chest);
+        yield "Truhen";
+      }
       for (const guard of site.mobs) dungeon.data.guards[room.floor] = { type: guard.type, at: guard.at, yaw: guard.yaw, health: guard.factor.max_health, damage: guard.factor.attack_damage };
       begun.splice(begun.indexOf(room.id), 1);
       dungeon.setBuilt(room);

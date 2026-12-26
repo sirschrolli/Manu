@@ -1,6 +1,7 @@
 // Sandgrab (Skarabäus, Sandgespenst), Spinnennest (Spinnling, Netzweberin), Pilzhöhle (Sporenbovist, Pilzwandler) und Uhrwerk (Aufziehsoldat,
 // Zahnradroller).
 import { play, pose } from "../../../core/body.js";
+import { heal } from "../../../core/combat.js";
 import { all } from "../../../core/kinds.js";
 import { placeForAWhile } from "../../../core/temporary.js";
 import { chance, dist, yawTo } from "../../../core/vec.js";
@@ -9,8 +10,12 @@ import { crit, dust, groundDust, own, shock, snd, sparks, spinSlash } from "../.
 import { gravity, lead, lob, shoot } from "../../shots.js";
 import { middle } from "../../strike.js";
 import { zone } from "../../zones.js";
-import { behind, effect, hop, leapAt, slow, touching } from "../lib.js";
+import { behind, due, effect, hop, leapAt, slow, touching } from "../lib.js";
 import { dungeon, num } from "./lib.js";
+
+/** Was ihnen nichts anhaben kann, vergeht sofort (Java: canBeAffected): Spinnen und ein Uhrwerk kennen kein Gift, den Pilzen schaden ihre Sporen nicht. */
+const proof = (...ids) => f => ids.forEach(id => f.mob.getEffect(id) && f.mob.removeEffect(id));
+const venomous = proof("poison"), fungal = proof("poison", "nausea");
 
 // ------------------------------------------------------------------------------------------- Schwärme
 const kin = (f, reach) => all(f.mob.typeId).filter(e => e.id !== f.id && e.dimension.id === f.dimension.id && dist(e.location, f.mob.location) <= reach);
@@ -38,7 +43,7 @@ dungeon("scarab", {
 dungeon("spiderling", {
   pounce: leapAt({ speed: d => Math.min(1.1, 0.3 + d * 0.12), up: 0.38, start: f => own(f.mob, "ambient", 0.6, 1.15) }),
   brood: rally(14, 0xe8e8e4),
-}, { struck: (f, victim) => chance(1 / 3) && effect(victim, "poison", 40), hurt: avenge });
+}, { struck: (f, victim) => chance(1 / 3) && effect(victim, "poison", 40), hurt: avenge, think: f => void venomous(f) });
 
 // ------------------------------------------------------------------------------------------- Sandgespenst
 const SAND = 0xd8c38a;
@@ -89,7 +94,7 @@ dungeon("web_weaver", {
     if (placed) snd(target, "place.cloth", 1, 0.8);
     return false;
   },
-}, { stay: [4, 10] });
+}, { stay: [4, 10], think: venomous });
 
 // ------------------------------------------------------------------------------------------- Pilzhöhle
 const SPORES = 0x9a7a4a;
@@ -120,6 +125,7 @@ dungeon("spore_puffer", {
     return false;
   },
 }, {
+  think: f => void fungal(f),
   // platzt im Tod und hinterlässt noch eine kleine Wolke
   hurt(f, hit) {
     const life = f.mob.isValid && f.mob.getComponent("minecraft:health");
@@ -131,6 +137,7 @@ dungeon("spore_puffer", {
   },
 });
 
+const SOIL = /:(?:mycelium|moss_block|podzol|dirt_with_roots|coarse_dirt)$/;
 dungeon("shroom_walker", {
   cap_slam(f) {
     const { mob, dimension } = f, reach = num("shroom_walker", "SLAM_RADIUS"), at = f.beside(0, 0.6, 0.15);
@@ -165,12 +172,16 @@ dungeon("shroom_walker", {
       return false;
     },
   },
-});
+}, { think(f) {
+  fungal(f);
+  if (!due(f, "Erde", 40)) return;
+  // auf Myzel, Moos oder Erde wächst er langsam nach
+  const { mob } = f, life = mob.getComponent("minecraft:health"), { x, y, z } = mob.location;
+  if (life.currentValue < life.effectiveMax && SOIL.test(f.dimension.getBlock({ x, y: Math.floor(y + 0.1) - 1, z })?.typeId ?? "")) heal(mob, 1);
+} });
 
 // ------------------------------------------------------------------------------------------- Uhrwerk
 const gears = (mob, what, volume, pitch) => own(mob, what, volume, pitch, "hour_warden");
-/** Ein Uhrwerk kennt kein Gift. */
-const immune = f => f.mob.getEffect("poison") && f.mob.removeEffect("poison");
 
 dungeon("clockwork_soldier", {
   spring_lunge: leapAt({
@@ -203,7 +214,7 @@ dungeon("clockwork_soldier", {
     guard: (f, hit) => void (f.phase === "act" && (hit.amount *= num("clockwork_soldier", "RUN_DOWN_DAMAGE"))),
     end: f => pose(f.mob, "flag_blend", false),
   },
-}, { think: f => void immune(f) });
+}, { think: f => void venomous(f) });
 
 dungeon("gear_roller", {
   roll_charge: {
@@ -245,4 +256,4 @@ dungeon("gear_roller", {
     for (const victim of f.within(mob.location, reach + 0.4)) if (f.burn(victim, 4, { cause: "lightning" })) slow(victim, 40, 2);
     return false;
   },
-}, { think: f => void immune(f) });
+}, { think: f => void venomous(f) });

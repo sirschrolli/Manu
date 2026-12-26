@@ -8,7 +8,7 @@ import { actionbar, t } from "../core/text.js";
 import { every, guard } from "../core/time.js";
 import { consume } from "../gear/lib.js";
 import { DungeonPlan_Kind as Kind, DungeonRealm } from "./generated/plan.js";
-import { contents, scatter } from "./loot.js";
+import { contents, fill } from "./loot.js";
 import { onRoom } from "./realm.js";
 import { dungeonOf, visitors } from "./record.js";
 import { creature } from "./spots.js";
@@ -142,7 +142,7 @@ export function unlock(player, block, stack) {
   const chest = dimension.getBlock(block.location);
   chest.setPermutation(chest.permutation.withState("minecraft:cardinal_direction", facing));
   const container = chest.getComponent("minecraft:inventory").container;
-  if (dungeon) scatter(container, contents(dungeon, "dungeon_locked", Math.max(0, room?.floor ?? 0)));
+  if (dungeon) fill(container, contents(dungeon, "dungeon_locked", Math.max(0, room?.floor ?? 0)));
   sound(dimension, "IRON_DOOR_OPEN", over(block), { pitch: 1.3 });
   particle(dimension, "wax_on", over(block), { count: 16, spread: 0.4 });
   return true;

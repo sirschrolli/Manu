@@ -4,7 +4,9 @@ import { ask } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";
 import { alive, effect, hurt } from "../core/combat.js";
 import { particle, sound } from "../core/fx.js";
+import { stat } from "../core/stats.js";
 import { every } from "../core/time.js";
+import { chill } from "../mobs/frost.js";
 import { onEmpty } from "./construction.js";
 import { dart } from "./darts.js";
 import { floorMod } from "./java.js";
@@ -99,7 +101,7 @@ const lift = (e, up) => (e.typeId === "minecraft:player" ? e.applyKnockback({ x:
 const VENT = {
   crypt: { look: ["dust", { color: 0x6fa83a, size: 1.6 }], sound: "SOUL_ESCAPE", hit: e => { effect(e, "poison", 80, 1); trapHurt(e, 1); } },
   forge: { look: ["flame"], sound: "BLAZE_SHOOT", hit: e => { e.setOnFire(4, true); trapHurt(e, 2); } },
-  ice: { look: ["snowflake"], sound: "POWDER_SNOW_BREAK", hit: e => { effect(e, "slowness", 60, 2); trapHurt(e, 2); } },
+  ice: { look: ["snowflake"], sound: "POWDER_SNOW_BREAK", hit: e => { chill(e, 40, 60); effect(e, "slowness", 60, 2); trapHurt(e, 2); } },
   sunken: { look: ["cloud"], sound: "FIRE_EXTINGUISH", hit: e => { if (trapHurt(e, 2)) lift(e, 0.9); } },
   tomb: { look: ["block", { block: "minecraft:sand" }], sound: "SAND_BREAK", hit: e => { effect(e, "blindness", 50); trapHurt(e, 2); } },
   nest: { look: ["item_cobweb"], sound: "kingdomsatwar:entity.spiderling.ambient", hit: e => { effect(e, "slowness", 60, 3); effect(e, "poison", 40); trapHurt(e, 1); } },
@@ -119,8 +121,9 @@ function vent(dungeon, at, warn, silent, now, bodies) {
 // ------------------------------------------------------------------------------------------------ Der Takt
 /** Zustände der Stacheln (Zustand aus, Zustand draußen). */
 let spikes;
-function impale(victim) {
-  if (!immune(victim) && trapHurt(victim, 3)) effect(victim, "slowness", 25, 1);
+/** Wer auf ausgefahrenen Stacheln steht: verletzt und gebremst (mit Fallengespür an den Stiefeln bremsen sie nicht). */
+export function impale(victim) {
+  if (!immune(victim) && trapHurt(victim, 3) && !(victim.typeId === "minecraft:player" && stat(victim, "ench_trap_sense"))) effect(victim, "slowness", 25, 1);
 }
 /** Fährt diese Stacheln aus oder ein; gibt die Orte zurück, an denen wirklich welche stehen. */
 function raise({ dimension, corner }, list, out) {

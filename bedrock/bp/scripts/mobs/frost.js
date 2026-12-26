@@ -13,11 +13,11 @@ const warm = entity => ["Head", "Chest", "Legs", "Feet"].some(slot => /leather_|
 
 /** Wem Kälte nichts anhaben kann (Java: canFreeze; gegen Pulverschnee feit sie der Generator, tools/kaw/entity_minds.py). */
 const HARDY = /:(?:yeti|snow_leopard|mammoth|ice_spider|frost_tortoise|frost_spirit|rime_wolf|glaciara|nyxar|shattered_king|crypt_king|bear|polar_bear|stray|snow_golem|wither)$/;
-/** Kühlt jemanden um so viele Ticks aus. */
-export function chill(entity, ticks) {
+/** Kühlt jemanden um so viele Ticks aus; `over`: So weit über das Durchgefrorene hinaus geht es höchstens. */
+export function chill(entity, ticks, over = 100) {
   if (!entity?.isValid || HARDY.test(entity.typeId) || (entity.typeId === "minecraft:player" && warm(entity))) return;
   const entry = cold.get(entity.id) ?? { entity, cold: 0 };
-  entry.cold = Math.min(LIMIT + 100, entry.cold + ticks);
+  entry.cold = Math.max(entry.cold, Math.min(LIMIT + over, entry.cold + ticks));
   cold.set(entity.id, entry);
 }
 export const coldness = entity => (cold.get(entity?.id)?.cold ?? 0) / LIMIT;

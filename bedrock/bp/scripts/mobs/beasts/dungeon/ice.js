@@ -44,7 +44,7 @@ dungeon("frost_spirit", {
       for (const victim of f.within(mob.location, reach + 0.5)) {
         if (!f.inFront(victim, 32) || !f.burn(victim, 1.5, { cause: "freezing" })) continue;
         slow(victim, 40, 1);
-        chill(victim, 14);
+        chill(victim, 14, 80);
       }
       return t < 28;
     },
@@ -60,7 +60,7 @@ dungeon("frost_spirit", {
 
 const freeze = (f, victim) => {
   slow(victim, 60);
-  chill(victim, 50);
+  chill(victim, 50, 40);
   sparks(f.dimension, middle(victim, 0.6), ICE, { count: 8, wide: 0.25, high: 0.25, speed: 0.4 });
 };
 dungeon("ice_spider", {
@@ -78,7 +78,7 @@ dungeon("ice_spider", {
 
 const near = (f, reach) => all("kingdomsatwar:rime_wolf").filter(wolf => wolf.dimension.id === f.dimension.id && dist(wolf.location, f.mob.location) <= reach);
 const bitten = (f, victim) => {
-  chill(victim, 45);
+  chill(victim, 45, 40);
   sparks(f.dimension, middle(victim, 0.6), ICE, { count: 6, wide: 0.25, high: 0.25, speed: 0.4 });
 };
 dungeon("rime_wolf", {
@@ -139,7 +139,7 @@ dungeon("frost_tortoise", {
       for (const victim of f.within(mob.location, reach + 0.6)) {
         if (!f.burn(victim, 5, { cause: "freezing" })) continue;
         slow(victim, 60, 1);
-        chill(victim, 80);
+        chill(victim, 80, 60);
         f.knock(victim, 0.6, 0.03);
       }
       return false;

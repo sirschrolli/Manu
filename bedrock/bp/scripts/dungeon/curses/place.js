@@ -2,7 +2,7 @@
 // führen anderswohin. Alles kommt wieder in Ordnung – auch nach einem Neustart, denn was gerade anders steht, merkt sich der Dungeon.
 import { BlockVolume, system } from "@minecraft/server";
 import { gameTime } from "../../core/clock.js";
-import { alive, heal, hurt } from "../../core/combat.js";
+import { alive, heal } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
 import { every } from "../../core/time.js";
 import { bane, visitOf } from "../banes.js";
@@ -17,7 +17,7 @@ import { visited } from "../record.js";
 import { ceilingOver, dropRock } from "../rocks.js";
 import { spotIn } from "../spots.js";
 import { TAG } from "../tags.js";
-import { crumble } from "../traps.js";
+import { crumble, impale } from "../traps.js";
 import { hint } from "../words.js";
 import { whisper } from "./senses.js";
 
@@ -77,12 +77,19 @@ bane("FALSE_DOORS", { tick({ player, dungeon }) {
   }
   sound(dimension, "IRON_TRAPDOOR_OPEN", feet, { pitch: 0.6 });
   sprung.push({ dungeon, cells, until: system.currentTick + 50 });
-  hurt(player, 4, undefined, "contact");
-  player.addEffect("slowness", 25, { amplifier: 1 });
+  impale(player);
 } });
 every(10, () => {
   for (let i = sprung.length - 1; i >= 0; i--) {
-    if (system.currentTick < sprung[i].until) continue;
+    if (system.currentTick < sprung[i].until) {
+      // (solange sie draußen sind, stechen sie, wie jedes Stachelfeld)
+      const { dungeon, cells } = sprung[i];
+      for (const player of dungeon.party) {
+        const { x, y, z } = player.location;
+        if (cells.some(at => at.x === Math.floor(x) && at.z === Math.floor(z) && Math.abs(y - at.y) < 0.6)) impale(player);
+      }
+      continue;
+    }
     const { dungeon, cells } = sprung.splice(i, 1)[0];
     for (const at of cells) extend(dungeon.dimension.getBlock(at), false);
   }

@@ -408,7 +408,7 @@ arts({
           const angle = Math.acos(Math.min(1, Math.max(-1, (to.x * way.x + to.y * way.y + to.z * way.z) / (far || 1)))) * 180 / Math.PI;
           if (far > 0.6 && angle > ANGLE + Math.atan2(half, Math.max(0.5, far)) * 180 / Math.PI) continue;
           effect(victim, "slowness", ...f.art.effects.slowness);
-          chill(victim, 45);
+          chill(victim, 45, 40);
           f.burn(victim, 2);
           sparks(f.dimension, middle(victim, 0.6), 0xe6f6ff, { count: 6, wide: 0.3, high: 0.4 });
         }

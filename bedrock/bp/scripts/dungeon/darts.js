@@ -1,6 +1,8 @@
 // Pfeile aus der Wand: Sie treffen wie eine Falle, nicht wie ein Schütze, und lassen sich nicht aufheben.
 import { system, world } from "@minecraft/server";
+import { ask } from "../core/bus.js";
 import { alive } from "../core/combat.js";
+import { onDamage } from "../core/damage.js";
 import { guard } from "../core/time.js";
 import { plays } from "./record.js";
 
@@ -22,11 +24,19 @@ export function dart(dimension, from, { x, z }, { speed = 1.8, spread = 1.5, ris
   }, 60);
   return arrow;
 }
+/** Wie bei jeder Falle halten die Wächterrüstung und das Fallengespür je Teil und je Stufe ein Viertel ab; wer alles trägt, dem tun sie nichts. */
+const share = victim => (victim.typeId === "minecraft:player" ? ask("trap_factor", { player: victim }, 1) : 1);
+onDamage("Pfeil aus der Wand", 105, hit => {
+  if (!hit.projectile?.hasTag(TAG)) return;
+  const factor = share(hit.target);
+  if (factor > 0) hit.amount *= factor;
+  else hit.cancel = true;
+});
 world.afterEvents.projectileHitEntity.subscribe(guard("Pfeil aus der Wand", event => {
   const { projectile } = event, poison = flying.get(projectile?.id);
   if (poison === undefined) return;
   flying.delete(projectile.id);
   const victim = event.getEntityHit()?.entity;
-  if (poison && alive(victim) && (victim.typeId !== "minecraft:player" || plays(victim))) victim.addEffect("poison", 112);
+  if (poison && alive(victim) && (victim.typeId !== "minecraft:player" || plays(victim)) && share(victim) > 0) victim.addEffect("poison", 112);
   if (projectile.isValid) projectile.remove();
 }));

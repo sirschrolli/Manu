@@ -1,16 +1,16 @@
 // Flüche und Segen, die an den Truhen hängen: Truhenmonster und Schatztruhen, hungrige Truhen, Blutpreis, mageres Erbe, Gier, neidische Truhen, wer sie
 // überhaupt öffnen darf – dazu Fässer, die beißen, vertauschte Hebel, verfluchtes Gold und Katzengold.
 import { ItemStack, system, world } from "@minecraft/server";
-import { hurt } from "../../core/combat.js";
+import { culprit, hurt } from "../../core/combat.js";
+import { luck } from "../../core/effects.js";
 import { particle, sound } from "../../core/fx.js";
 import { guard } from "../../core/time.js";
 import { rise as wake } from "../../companions/beasts/mimic.js";
 import { consume } from "../../gear/lib.js";
 import { bane, visitOf } from "../banes.js";
 import { DungeonBane } from "../generated/bane.js";
-import { DungeonPlan_Kind as Kind } from "../generated/plan.js";
 import { floorMod } from "../java.js";
-import { contents, marked, scatter } from "../loot.js";
+import { add, bless, contents, fill, lucky, marked, tableAt } from "../loot.js";
 import { onClaim, slotsOf } from "../passage.js";
 import { dungeonOf, plays } from "../record.js";
 import { TAG } from "../tags.js";
@@ -31,7 +31,6 @@ function note(dungeon, at, bit) {
 }
 /** Jede dritte Truhe (nach ihrem Ort) ist ein Truhenmonster – oder, beim Truhenjäger, eine Schatztruhe. */
 export const mimic = ({ x, y, z }) => floorMod(x * 7 + y * 13 + z * 31, 3) === 0;
-const lootOf = room => (room?.kind === Kind.TREASURE ? "dungeon_treasure" : room?.kind === Kind.VAULT ? "dungeon_vault" : room?.kind === Kind.SECRET ? "dungeon_secret" : "dungeon_room");
 const over = at => ({ x: at.x + 0.5, y: at.y + 0.9, z: at.z + 0.5 });
 
 /** Ein Biss: Schaden und ein Stoß zurück. */
@@ -44,7 +43,7 @@ function bite(player, at, message, weak) {
   hint(player, "§4", message);
 }
 
-/** Mimiken, die einmal Truhen waren: Ihre Beute würfeln sie, wenn sie fallen (companions/beasts/mimic.js weckt sie). */
+/** Mimiken, die einmal Truhen waren: Ihre Beute würfeln sie, wenn sie fallen – mit dem Glück dessen, der sie besiegt (companions/beasts/mimic.js weckt sie). */
 const BELLY = "kaw:dungeon_truhe";
 function rise(dungeon, block, player, room) {
   const at = block.location, facing = { south: 0, west: 90, north: 180, east: -90 }[block.permutation.getState("minecraft:cardinal_direction")] ?? 0;
@@ -52,14 +51,15 @@ function rise(dungeon, block, player, room) {
   block.setType("minecraft:air");
   particle(dungeon.dimension, "crit", over(at), { count: 12, spread: 0.3, speed: 0.2 });
   const beast = wake(dungeon.dimension, at, { yaw: facing, victim: player });
-  beast.setDynamicProperty(BELLY, JSON.stringify({ kind: lootOf(room), floor: room?.floor ?? 0 }));
+  beast.setDynamicProperty(BELLY, JSON.stringify({ kind: tableAt(dungeon, room, at), floor: room?.floor ?? 0 }));
 }
-world.afterEvents.entityDie.subscribe(guard("Truhenmonster fällt", ({ deadEntity: dead }) => {
+world.afterEvents.entityDie.subscribe(guard("Truhenmonster fällt", ({ deadEntity: dead, damageSource }) => {
   if (dead.typeId !== "kingdomsatwar:mimic" || !dead.isValid) return;
   const text = dead.getDynamicProperty(BELLY), dungeon = text && dungeonOf(dead);
   if (!dungeon) return;
-  const { kind, floor } = JSON.parse(text);
-  for (const stack of contents(dungeon, kind, floor)) dead.dimension.spawnItem(stack, dead.location);
+  const { kind, floor } = JSON.parse(text), { dimension, location: at } = dead, killer = culprit(damageSource), one = killer?.typeId === "minecraft:player" && killer.isValid ? killer : undefined;
+  const { x, y, z } = at, tell = one && lucky(one, dimension, { x: x - 0.5, y, z: z - 0.5 });
+  for (const stack of contents(dungeon, kind, floor, one ? luck(one) : 0, tell)) dimension.spawnItem(stack, at);
 }));
 
 /**
@@ -111,8 +111,10 @@ export function open(player, block, stack, act = fn => system.run(fn)) {
   act(() => {
     const container = dimension.getBlock(at)?.getComponent("minecraft:inventory")?.container;
     if (!container) return;
+    const kind = tableAt(dungeon, room, at), floor = room?.floor ?? 0, power = luck(player), tell = lucky(player, dimension, at);
+    bless(dungeon, kind, floor, container, power, tell);
     if (has("MIMIC_HUNTER") && mimic(at)) {
-      scatter(container, contents(dungeon, lootOf(room), room?.floor ?? 0));
+      fill(container, contents(dungeon, kind, floor, power, tell));
       particle(dimension, "end_rod", over(at), { count: 16, spread: 0.3, speed: 0.05 });
       sound(dimension, "AMETHYST_BLOCK_CHIME", over(at), { volume: 1.2, pitch: 1.2 });
       hint(player, "§6", "treasure_chest");
@@ -135,7 +137,8 @@ function share(dungeon, block, player, room) {
   if (!container) return;
   ((dungeon.data.shares ??= {})[key(block.location)] ??= []).push(player.id);
   dungeon.save();
-  scatter(container, contents(dungeon, lootOf(room), room?.floor ?? 0));
+  // (was der Vorige liegen ließ, bleibt; der Anteil rückt dazu, damit nichts davon verloren geht)
+  add(container, contents(dungeon, tableAt(dungeon, room, block.location), room?.floor ?? 0, luck(player), lucky(player, dungeon.dimension, block.location)));
 }
 /** Gier: Mit jeder Truhe werden die Gegner stärker, ab der zweiten auch schneller. */
 function greed(dungeon, player) {

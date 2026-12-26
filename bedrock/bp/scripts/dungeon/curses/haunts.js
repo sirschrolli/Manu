@@ -102,6 +102,8 @@ bane("DOPPELGANGER", { tick({ player, dungeon, memo }) {
 
 // ------------------------------------------------------------------------------------------------ Langfinger
 const FIRST = 1200, ESCAPE = 3000, AGAIN = 3600, THIEF_SPEED = 0.26, WISP_SPEED = 0.32;
+/** So viel Leben hat der Kobold. */
+const FRAIL = 6;
 /** Ein Platz im Gepäck (nicht die Schnellleiste, nichts am Leib), aus dem er greift. */
 function pocket(player) {
   const { container } = player.getComponent("minecraft:inventory"), full = [];
@@ -128,6 +130,7 @@ export function steal(visit) {
   const { container } = player.getComponent("minecraft:inventory"), loot = container.getItem(slot), look = player.getViewDirection(), head = player.getHeadLocation();
   container.setItem(slot, undefined);
   const at = { x: head.x - look.x * 1.2, y: head.y, z: head.z - look.z * 1.2 }, thief = summoned(dungeon, "minecraft:allay", at, THIEF);
+  thief.getComponent("minecraft:health").setCurrentValue(FRAIL);
   thief.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${loot.typeId}`);
   Object.assign(memo, { thief, loot, gone: now + ESCAPE, path: flee(dungeon, thief, player), step: 0 });
   particle(dungeon.dimension, "poof", at, { count: 10, spread: 0.2 });
@@ -162,8 +165,8 @@ bane("LIGHT_FINGERS", {
   },
   leave: visit => giveBack(visit),
 });
-function giveBack(visit, at) {
-  const { player, dungeon, memo } = visit, { loot, thief } = memo;
+function giveBack(visit, at, player = visit.player) {
+  const { dungeon, memo } = visit, { loot, thief } = memo;
   memo.loot = undefined;
   memo.thiefNext = system.currentTick + AGAIN;
   if (thief?.isValid) {
@@ -187,6 +190,20 @@ world.beforeEvents.entityHurt.subscribe(guard("Fluch: Verfolger", event => {
   if (!visit) return;
   event.cancel = true;
   system.run(() => giveBack(visit, at));
+}));
+/** Mit leerer Hand nimmt man ihm die Sache wieder ab. (Das Spiel gäbe nur eine Abschrift davon her – und dem Kobold das, was man selbst in der Hand hält.) */
+export function snatch(player, thief) {
+  const visit = all().find(({ memo }) => memo.thief?.id === thief.id);
+  if (!visit?.memo.loot) return false;
+  sound(player.dimension, "ALLAY_ITEM_TAKEN", player.location, { pitch: 1.1 });
+  giveBack(visit, undefined, player);
+  return true;
+}
+world.beforeEvents.playerInteractWithEntity.subscribe(guard("Kobold", event => {
+  const { player, target, itemStack } = event;
+  if (target.typeId !== "minecraft:allay" || !target.hasTag(THIEF)) return;
+  event.cancel = true;
+  if (!itemStack) system.run(() => player.isValid && target.isValid && snatch(player, target));
 }));
 const all = () => visited().flatMap(dungeon => dungeon.people.map(visitOf).filter(visit => visit));
 

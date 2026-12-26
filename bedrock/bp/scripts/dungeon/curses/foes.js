@@ -8,7 +8,7 @@ import { every, guard, later } from "../../core/time.js";
 import { bossOf } from "../../boss/core/index.js";
 import { bane, over } from "../banes.js";
 import { DungeonBane } from "../generated/bane.js";
-import { noteOf, summon } from "../mobs.js";
+import { noteOf, plain, summon } from "../mobs.js";
 import { dungeonOf, visited } from "../record.js";
 import { TAG } from "../tags.js";
 import { hint } from "../words.js";
@@ -38,8 +38,13 @@ function rise(dungeon, dead) {
   const note = noteOf(dead), at = dead.location, room = dungeon.plan.rooms()[note?.room];
   if (!note?.spec || dead.hasTag(RISEN) || dead.hasTag(TAG.boss) || dead.typeId === "kingdomsatwar:mirror_image") return;
   later(50, () => {
-    const { spec } = note, mob = { ...spec, at, yaw: 0, tags: [...spec.tags, RISEN], factor: { ...spec.factor, max_health: spec.factor.max_health * 0.5 }, data: {} };
-    if (!summon(dungeon, room, mob, { extra: true })) return;
+    const base = plain(note.spec), risen = summon(dungeon, room, { ...base, at, yaw: 0, tags: [...base.tags, RISEN] }, { extra: true });
+    if (!risen) return;
+    // (halbes Leben, sobald das ganze feststeht: Die Härte der Monster kommt erst mit seinem Erscheinen)
+    later(6, () => {
+      const life = risen.isValid && alive(risen) ? risen.getComponent("minecraft:health") : undefined;
+      life?.setCurrentValue(Math.min(life.currentValue, life.effectiveMax * 0.5));
+    }, "Halbes Leben");
     particle(dungeon.dimension, "soul", { ...at, y: at.y + 0.8 }, { count: 16, spread: { x: 0.3, y: 0.5, z: 0.3 }, speed: 0.02 });
     sound(dungeon.dimension, "ZOMBIE_VILLAGER_CURE", at, { volume: 0.7, pitch: 0.6 });
   }, "Auferstehung");

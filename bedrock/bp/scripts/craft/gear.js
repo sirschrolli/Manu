@@ -155,8 +155,9 @@ world.afterEvents.entityDie.subscribe(guard("Ansuz", ({ deadEntity, damageSource
   if (more > 0) deadEntity.dimension.spawnXp(deadEntity.location, more);
 }));
 // … auch bei Bossen: Deren Erfahrung legt ihr Gerüst hin (boss/core/reward.js), am Wesen selbst steht keine
+export const xpOfBoss = id => definitionOf(id)?.xp ?? BODIES[id.replace(/^\w+:/, "")]?.xp ?? 0;
 export function bossWisdom({ id, killer, at, dimension }) {
-  const xp = definitionOf(id)?.xp ?? BODIES[id.replace(/^\w+:/, "")]?.xp ?? 0;
+  const xp = xpOfBoss(id);
   if (xp && at && wise(killer)) dimension.spawnXp({ x: at.x, y: at.y + 1, z: at.z }, Math.round(xp / 2));
 }
 on("boss_defeated", bossWisdom);
@@ -274,14 +275,6 @@ onDamage("Drachenschuppe", 125, hit => {
   if (!isPlayer(hit.target) || !hit.attacker || !dragon(hit.attacker)) return;
   const level = wornMagic(hit.target, "dragonscale");
   if (level) hit.amount *= 1 - Math.min(0.8, 0.1 * level);
-});
-
-// Fallengespür: Von Fallen im Dungeon kommt je Stufe ein Viertel weniger an, dazu je Teil der Wächterrüstung (die allein rechnet gear/armor.js)
-answer("trap_factor", ({ player }) => {
-  const sense = wornMagic(player, "trap_sense");
-  if (!sense) return undefined;
-  const warden = outfit(player).pieces.filter(stack => /^kingdomsatwar:dungeon_warden_/.test(stack?.typeId ?? "")).length;
-  return Math.max(0, 1 - 0.25 * (sense + warden));
 });
 
 // Andere Themen fragen nach den eigenen Verzauberungen eines Gegenstands (Fortschritte)

@@ -21,10 +21,10 @@ answer("enchant_power", ({ player }) => {
 answer("jewels_silent", ({ player }) => (under(player, DungeonBane.CURSED_RINGS) ? true : undefined));
 /** Versiegtes Mana kehrt nicht von selbst zurück (mit dem Talisman nur halb so schnell). */
 answer("no_mana_regen", ({ player }) => (under(player, DungeonBane.DRIED_MANA) && !(visitOf(player).weak && Math.floor(system.currentTick / 20) % 2) ? true : undefined));
-/** Je Stufe Manuels mehr Heldenerfahrung; Weisheit verdoppelt sie. */
+/** Je Stufe Manuels mehr Heldenerfahrung (Weisheit verdoppelt nur die Kugeln: group.js). */
 answer("hero_xp_factor", ({ player }) => {
   const dungeon = player?.isValid && plays(player) ? dungeonOf(player) : undefined;
-  return dungeon ? MASTERY.xp[dungeon.mastery] * (dungeon.has(DungeonBane.WISDOM) ? 2 : 1) : undefined;
+  return dungeon ? MASTERY.xp[dungeon.mastery] : undefined;
 });
 /** Kameradenhilfe: doppelte Zeit am Boden, und ein Gefährte hilft dreimal so schnell auf. */
 answer("helping_hand", ({ player }) => (under(player, DungeonBane.COMRADES_AID) ? true : undefined));

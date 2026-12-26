@@ -3,7 +3,8 @@
 Was Bedrock nicht kann, steht hier schon ausgerechnet darin:
 - Karge Truhen und Monster (loot/Lean…LootModifier): Ein Teil jedes Gewichts fällt auf „nichts“, die Stapel schrumpfen.
 - Rezeptkarten und Funde der Welten (…LootModifier) als eigene Griffe in jede Truhe, Münzen als Griff bei jedem Monster.
-- Dungeontruhen: je Art und Ebene eine eigene Tabelle, chests/site/dungeon_room/<art>_<ebene>.json (Ebene 0 ist die oberste).
+- Dungeontruhen: je Art und Ebene eine eigene Tabelle, chests/site/dungeon_room/<art>_<ebene>.json (Ebene 0 ist die oberste). Sie sind noch nicht
+  ausgedünnt: Wie karg eine Truhe dort ist, hängt auch an Manuels Stufe und am Glück – das rechnet bp/scripts/dungeon/loot.js wie Java beim Öffnen.
 - Blockzustände (reif, doppelt, untere Hälfte): je Zustand eine eigene Tabelle, blocks/<name>.<zustand>.<wert>.json – welche, sagt block_tables().
 - Glück (Verzauberung), Behutsamkeit, Schere und das richtige Werkzeug als match_tool.
 Was erst am Gegenstand geschieht (Flüche, eigene Verzauberungen, Rezeptkarten), hinterlässt einen unsichtbaren Stempel, den
@@ -30,8 +31,12 @@ VALUABLE = re.compile(r"minecraft:(diamond|emerald|gold_ingot|gold_block|filled_
                       r"|\w+_(sword|pickaxe|axe|shovel|hoe|helmet|chestplate|leggings|boots|spear)|bow|crossbow|shield|trident|mace|elytra|fishing_rod|flint_and_steel|shears|brush"
                       r"|music_disc_\w+|\w+_(template|skull|head|pattern|sherd)|totem_of_undying|heart_of_the_sea|nautilus_shell|echo_shard|recovery_compass|goat_horn|name_tag|beacon|conduit"
                       r"|dragon_breath|end_crystal|nether_star|ominous_\w+|trial_key|disc_fragment_5|carrot_on_a_stick|warped_fungus_on_a_stick)$")
+#: Die füllt das Script und dünnt sie dabei selbst aus (scripts/dungeon/loot.js)
+SCRIPTED = "chests/site/dungeon_"
 NEEDED = {"minecraft:heart_of_the_sea", "minecraft:netherite_upgrade_smithing_template", "minecraft:trial_key", "minecraft:ominous_trial_key", "minecraft:buried_treasure_map",
           *(f"{MOD}:{n}" for n in ("dragon_compass", "abyssite_upgrade_smithing_template", "heart_crystal", "mana_crystal", "riddle_map"))}
+#: Stempel der Bücher mit den Verzauberungen der Dungeons (DungeonEnchantments.ALL)
+DEPTH_BOOKS = ("ench:dungeon_common", "ench:grave_rest")
 #: Was Monster immer behalten (LeanDropsLootModifier.spared)
 SPARED = {f"minecraft:{n}" for n in ("blaze_rod", "ender_pearl", "ghast_tear", "shulker_shell", "wither_skeleton_skull", "nether_star", "totem_of_undying", "breeze_rod", "echo_shard")}
 THEMES = ("crypt", "forge", "ice", "sunken", "tomb", "nest", "fungal", "clockwork")
@@ -91,9 +96,9 @@ class Table:
         self.decay = any(m["type"].endswith("explosion_decay") for m in self.modifiers(java))
         self.chest = name.startswith("chests/")
         self.fields = {}
-        mild = 0.1 * floor if name.startswith("chests/site/dungeon_") else 0
-        if self.chest and name not in EARNED:
-            self.lean = (0.45 * (1 - mild), 0.7 * (1 - mild), 0.5 + 0.5 * mild)
+        self.scripted = name.startswith(SCRIPTED)
+        if self.chest and name not in EARNED and not self.scripted:
+            self.lean = tuple(loot.lean[k] for k in ("drop", "drop_valuable", "keep"))
         elif name.startswith("entities/") and f"{MOD}:{name.split('/')[1]}" in loot.monsters:
             self.lean = (0.35, 0.0, 1.0)
         else:
@@ -225,11 +230,15 @@ class Table:
         if name not in self.loot.known and name.startswith(MOD):
             self.ctx.warn(f"Beute {self.name}: {name} gibt es nicht")
         share, scale = 1.0, 1.0
+        # (was man für den Fortgang braucht, und die Schätze der Dungeons samt den Büchern der Tiefe: LeanLootModifier.needed)
+        needed = java["name"] in self.loot.needed or name in self.loot.needed or any(s.startswith(DEPTH_BOOKS) for s in stamps)
+        precious = enchanted or bool(VALUABLE.match(java["name"])) or name in self.loot.precious
+        if self.scripted and (needed or precious):
+            self.loot.kinds["NEEDED" if needed else "PRECIOUS"].add("minecraft:enchanted_book" if name == "minecraft:book" else name)
         if self.lean:
             drop, drop_valuable, keep = self.lean
             if self.chest:
-                precious = enchanted or bool(VALUABLE.match(java["name"])) or name in self.loot.precious
-                share = 1.0 if java["name"] in self.loot.needed or name in self.loot.needed else 1 - (drop_valuable if precious else drop)
+                share = 1.0 if needed else 1 - (drop_valuable if precious else drop)
                 scale = 1.0 if share == 1.0 else keep
             elif name not in self.loot.spared and not enchanted:
                 share = 1 - drop
@@ -414,10 +423,16 @@ class Loot:
         self.ctx = ctx
         self.tables = ctx.data("loot_table")
         items = ctx.items
+        #: Karge Truhen (Java: loot/LeanLootModifier): so oft fällt ein Stapel weg, so oft ein kostbarer, so viel bleibt von den übrigen
+        self.lean = json.loads((ctx.generated / f"data/{MOD}/loot_modifiers/lean_chests.json").read_text(encoding="utf-8"))
+        #: Was in den Dungeontruhen kostbar ist und was ihnen niemand nimmt (für das Script)
+        self.kinds = {"PRECIOUS": set(), "NEEDED": set()}
         self.known = set(items) | {f"{MOD}:{n}" for n in ("enchanted_tome", *(f"clay_tablet_{i}" for i in range(1, 7)), *KINDS)}
         rare = lambda c: c.get("minecraft:rarity", "common") != "common" or "minecraft:max_damage" in c  # noqa: E731
         self.precious = {i for i, item in items.items() if rare(item["components"])} | {f"{MOD}:gemstone"}
-        spoils = re.findall(r'(?:weapon|armor|item|trophy)\(\s*"(\w+)"', (JAVA / "registry/DungeonSpoils.java").read_text(encoding="utf-8")) + ["dungeon_locked_chest"]
+        spoils = re.findall(r'(?:weapon|armor|item|trophy|treasure)\(\s*"(\w+)"', (JAVA / "registry/DungeonSpoils.java").read_text(encoding="utf-8")) + ["dungeon_locked_chest"]
+        accessories = (JAVA / "accessory/Accessory.java").read_text(encoding="utf-8")
+        spoils += re.findall(r"\w+", re.search(r"case ([\w,\s]+?) -> AccessoryOrigin\.DUNGEON;", accessories)[1].lower())
         self.needed = NEEDED | {f"{MOD}:{n}" for n in spoils} | {i for i in items if i.endswith("_spell_tablet")}
         parts = re.findall(r'= part\("(\w+)"', (JAVA / "registry/MonsterGear.java").read_text(encoding="utf-8"))
         self.spared = self.needed | SPARED | {f"{MOD}:{p}" for p in parts} | {i for i in items if i.endswith("_coin")} | self.precious
@@ -433,7 +448,7 @@ class Loot:
             self.realms[name.lower()] = world.lower()
         self.realms |= WORLDS
         self.jewels = {}
-        for name, rest in re.findall(r'^\s{4}[A-Z_]+\("(\w+)", (AccessorySlot\.\w+, Rarity\.\w+, FOUND, \w+)', (JAVA / "accessory/Accessory.java").read_text(encoding="utf-8"), re.M):
+        for name, rest in re.findall(r'^\s{4}[A-Z_]+\("(\w+)", (AccessorySlot\.\w+, Rarity\.\w+, FOUND, \w+)', accessories, re.M):
             self.jewels.setdefault(rest.split(", ")[-1].lower(), []).append(f"{MOD}:{name}")
 
     # ---------------------------------------------------------------- Zusätze
@@ -609,5 +624,9 @@ def run(ctx) -> None:
     for name, pools in firsts.items():
         loot.write(f"entities/{name}.first", Table(loot, f"entities/{name}", {"pools": pools}).pools())
     ctx.write("bp", "scripts/data/loot.js", "// Erzeugt von tools/kaw/loot.py: Wesen, deren erster Tod von Spielerhand sicher etwas gibt (loot_tables/entities/<name>.first.json).\n"
-              f"export const FIRST_KILLS = {json.dumps(sorted(firsts))};\n")
+              f"export const FIRST_KILLS = {json.dumps(sorted(firsts))};\n"
+              "/** Karge Truhen (Java: loot/LeanLootModifier): so oft fällt ein Stapel weg, so oft ein kostbarer, so viel bleibt von den übrigen. */\n"
+              f"export const LEAN = {json.dumps({'drop': loot.lean['drop'], 'precious': loot.lean['drop_valuable'], 'keep': loot.lean['keep']})};\n"
+              "/** In den Dungeontruhen: was kostbar ist – und was ihnen niemand nimmt, weil man es braucht oder weil es ihr eigener Schatz ist. */\n"
+              + "".join(f"export const {name} = new Set({json.dumps(sorted(kinds))});\n" for name, kinds in loot.kinds.items()))
     ctx.report(", ".join(f"{n} {k}" for k, n in done.items()) + " mit Beutetabelle")

@@ -24,7 +24,9 @@ export function dungeon(name, skills, { struck, stay, ...more } = {}) {
   const arts = {};
   if (stay) {
     SHY.add(`kingdomsatwar:${name}`);
+    const { think } = more;
     more.think = (f, foe) => {
+      think?.(f, foe);
       const far = foe ? f.distanceTo(foe) : Infinity;
       pace(f.mob, "Abstand", far >= stay[0] && far <= stay[1] && sees(f.mob, foe) ? 0 : 1);
     };

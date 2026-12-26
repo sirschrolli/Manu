@@ -104,7 +104,7 @@ dungeon("soot_wing", {
       const { mob, target } = f;
       if (!target?.isValid) return false;
       if (t === 0) {
-        const to = sub({ ...target.location, y: target.location.y + 1.3 }, mob.location), far = Math.hypot(to.x, to.y, to.z) || 1, speed = Math.min(1.1, 0.6 + far * 0.08);
+        const to = sub({ ...target.location, y: target.location.y + 1.3 }, mob.location), far = Math.hypot(to.x, to.y, to.z) || 1, speed = Math.min(1.4, 0.6 + far * 0.08);
         halt(mob);
         f.a = { x: to.x / far * speed, y: to.y / far * speed, z: to.z / far * speed };
         snd(mob, "mob.phantom.swoop", 1.2, 1.4);

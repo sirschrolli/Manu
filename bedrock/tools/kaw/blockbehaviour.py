@@ -143,6 +143,8 @@ def components(ctx, name: str, block: dict, classes: set) -> dict:
         put("pot")
     if name == "puffball":
         put("puffs")
+    if name == "spring_plate":
+        put("spring")
     if name == "spider_eggs":
         put("eggs")
     if name == "silk_cocoon":

@@ -6,7 +6,7 @@ import { drawn } from "../core/menu.js";
 import { marked as shown } from "../core/screen.js";
 import { stat } from "../core/stats.js";
 import { visitOf } from "../dungeon/banes.js";
-import { homecoming } from "../dungeon/curses/group.js";
+import { homecoming, reward } from "../dungeon/curses/group.js";
 import { DungeonBane } from "../dungeon/generated/bane.js";
 import { mark, marked } from "../dungeon/loot.js";
 import { attend, rootOf, table } from "../dungeon/master.js";
@@ -111,6 +111,18 @@ probe("Dungeon zu zweit", async ({ ok, equal, player, wait, dimension: over, at:
     ok(await until(() => Math.hypot(a.location.x - b.location.x, a.location.z - b.location.z) < 7.5, 80), `Aneinandergekettet: ${Math.hypot(a.location.x - b.location.x, a.location.z - b.location.z)}`);
     await curse("TRAITOR"), await calm(2);
     ok(await until(() => [a.id, b.id].includes(dungeon.data.traitor), 30), "Kein Verräter");
+    // Er heilt sich um das, was er den Gefährten antut
+    const [traitor, victim] = dungeon.data.traitor === a.id ? [a, b] : [b, a];
+    life(traitor).setCurrentValue(8);
+    victim.applyDamage(5, { cause: "entityAttack", damagingEntity: traitor });
+    await wait(2);
+    const lost = life(victim).effectiveMax - life(victim).currentValue, healed = life(traitor).currentValue - 8;
+    ok(lost > 0 && Math.abs(healed - lost) < 1.1, `Verräter: Er heilt ${healed} für ${lost} Schaden`);
+    // Geteilte Erfahrung: jeder bekommt anderthalbmal so viel (die Kugeln selbst legt das Spiel dem hin, der den Gegner erschlug)
+    await curse("SHARED_EXPERIENCE");
+    const before = [a.getTotalXp(), b.getTotalXp()];
+    reward(a, 20, dimension, a.location);
+    equal([a.getTotalXp() - before[0], b.getTotalXp() - before[1]], [10, 30], "Geteilte Erfahrung");
     await curse("THE_MARK"), await calm(2);
     await wait(12);
     await curse("BLACK_PETER"), await wait(12);
