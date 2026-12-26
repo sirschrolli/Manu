@@ -2,6 +2,7 @@
 // Raum – Gänge schmal, Fallenräume orange, Schatzkammern golden, die Halle des Wächters rot mit einem Kreuz. Verborgene Kammern zeigt auch sie nicht. Sie
 // gehört zum Dungeon: Beim Hinausgehen bleibt sie zurück. (Die Karten von Minecraft kann ein Script nicht bemalen, darum ist sie ein Fenster.)
 import { ItemStack, world } from "@minecraft/server";
+import { hand } from "../core/coins.js";
 import { sound } from "../core/fx.js";
 import { list } from "../core/menu.js";
 import { join, lines, t } from "../core/text.js";
@@ -80,8 +81,7 @@ bane("CARTOGRAPHER", {
     dungeon.save();
     const stack = new ItemStack(CHART);
     stack.setDynamicProperty?.(NOTE, dungeon.index);
-    const rest = player.getComponent("minecraft:inventory").container.addItem(stack);
-    if (rest) player.dimension.spawnItem(rest, player.location);
+    hand(player, stack);
   },
   leave({ player, dungeon }) {
     dungeon.data.charts = (dungeon.data.charts ?? []).filter(id => id !== player.id);

@@ -2,6 +2,7 @@
 // Spielers, damit er weder beim Ausloggen noch beim Tod verloren geht. Flug, Böe und Rückkehr: items/shots.js. Der Frostspeer wird vom Spiel selbst geworfen.
 import { GameMode } from "@minecraft/server";
 import { on } from "../core/bus.js";
+import { hand as give } from "../core/coins.js";
 import { alive } from "../core/combat.js";
 import { onJoin } from "../core/stats.js";
 import { read, write } from "../core/store.js";
@@ -17,10 +18,7 @@ const KEY = "kaw:thrown";
 function giveBack(player, stack) {
   const hand = gear(player)?.getEquipmentSlot("Mainhand");
   if (hand && !hand.hasItem()) hand.setItem(stack);
-  else {
-    const left = player.getComponent("minecraft:inventory").container.addItem(stack);
-    if (left) player.dimension.spawnItem(left, player.location);
-  }
+  else give(player, stack);
   snd(player.dimension, "ITEM_PICKUP", player.location, 0.3, 1.2);
 }
 function recall(player) {

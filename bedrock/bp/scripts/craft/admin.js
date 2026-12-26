@@ -2,7 +2,7 @@
 // Angelwettbewerb gleich hier – zum Ausprobieren und Aushelfen.
 import { ItemStack } from "@minecraft/server";
 import { DISHES } from "../data/recipes_kitchen.js";
-import { adminEntry } from "../core/admin.js";
+import { adminEntry, openAdmin } from "../core/admin.js";
 import { list } from "../core/menu.js";
 import { actionbar, t, tell } from "../core/text.js";
 import { contests, endNow, holdNow } from "../fishing/contest.js";
@@ -44,7 +44,7 @@ adminEntry({
   order: 61, text: t("kaw.craft.admin.workshop"), icon: "textures/kaw/item/brew_must_ale",
   run: player => list(player, {
     title: t("kaw.craft.admin.workshop"), body: t("kaw.craft.admin.workshop.body"),
-    entries: Object.keys(KITS).map(kit => ({ text: t(`kaw.craft.admin.kit.${kit}`), icon: `textures/kaw/item/${ICONS[kit]}`, run: () => hand(player, kit) })),
+    entries: [...Object.keys(KITS).map(kit => ({ text: t(`kaw.craft.admin.kit.${kit}`), icon: `textures/kaw/item/${ICONS[kit]}`, run: () => hand(player, kit) })), { text: t("kaw.admin.back"), run: openAdmin }],
   }),
 });
 adminEntry({

@@ -9,6 +9,8 @@ import { rescale } from "./party.js";
 
 const definitions = new Map();
 const running = new Map();
+/** Hier steht am Wesen, zu welchem Bauwerk es gehört (world/places.js, `populate`). */
+const PLACE = "kaw:place";
 
 /** Der Boss zu einem Wesen (oder undefined). */
 export const bossOf = entity => (entity?.isValid ? running.get(entity.id) : undefined);
@@ -24,9 +26,12 @@ function take(entity, fresh) {
   if (!boss.load()) {
     boss.home = { ...entity.location };
     if (fresh) def.onSpawn?.(boss);
-    // aus dem Ei, per Befehl oder vom Bauwerk gesetzt: Drachen erwachen sofort, wer schlafen kann, schläft
+    // Einen Augenblick später steht fest, woher er kommt. Weder von einem Script gerufen (`held`) noch von einem Bauwerk gesetzt: Dann war es ein Ei, das
+    // Spielleiter-Menü oder ein Befehl – er ist gerufen, erwacht sofort und bleibt (home.js, `appear`). Wen ein Bauwerk setzt, der hält sich an seine Regeln.
     soon(() => {
-      if (boss.valid && boss.state === "sleep" && !boss.held && def.start !== "sleep") boss.awaken();
+      if (!boss.valid || boss.held) return;
+      if (fresh && entity.getDynamicProperty(PLACE) === undefined && !def.placed?.(boss)) boss.appear();
+      else if (boss.state === "sleep" && def.start !== "sleep") boss.awaken();
     });
     boss.save();
   } else if (boss.lair) {
@@ -104,6 +109,7 @@ export function transform(boss, id, { at = boss.pos, share = 1, awaken = false }
   next.data.keep = boss.data.keep;
   next.strength = boss.strength;
   next.room = boss.room;
+  next.called = boss.called;
   next.killer = boss.killer;
   emit("boss_transformed", { from: boss.entity, to: next.entity, id });
   boss.leave();

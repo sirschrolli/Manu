@@ -253,6 +253,7 @@ kaw.admin.points=Give talent points
 kaw.admin.points.gift=Gifted points (on top of those from levels)
 kaw.admin.points.free=Free talent points: %s
 kaw.admin.tree=Reset talent tree
+kaw.admin.tree.sure=You will unlearn all your talents. You get the %s points back and can spend them again.
 kaw.admin.tree.done=The tree is empty, points returned: %s
 kaw.admin.worn=Give accessories
 kaw.admin.worn.give=Give it to me

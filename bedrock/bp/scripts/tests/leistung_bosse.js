@@ -25,6 +25,7 @@ probe("Leistung Bosse", async ({ ok, player, dimension, wait }) => {
     console.warn(`[KAW] LEISTUNG ${name}: ${rate.toFixed(1)} Ticks je Sekunde`);
   };
   const sitting = Array.from({ length: 6 }, (_, i) => dimension.spawnEntity("kingdomsatwar:fire_mage", { x: at.x - 30 + i, y: at.y, z: at.z + 30 }));
+  sitting.forEach(e => e.setDynamicProperty("kaw:place", "probe"));               // (wie von einem Bauwerk gesetzt: Gerufene erwachten sofort)
   await wait(20);
   await measure("sechs schlafende Magier", 6);
   sitting.forEach(e => allBosses().find(b => b.entity.id === e.id)?.leave());

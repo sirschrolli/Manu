@@ -205,6 +205,7 @@ defineBoss(ID, {
     boss.setState("slumber");
   },
   slumber: { ticks: 2 },
+  placed: atGate,                                          // (vor einem Schlund kämpft er nicht, auch wenn ihn dort kein Bauwerk gesetzt hat)
   onSpawn: boss => waits(boss, true, atGate(boss)),
   onReset(boss) {
     Object.assign(boss.data, { lucky: 0, fumble: 0 });

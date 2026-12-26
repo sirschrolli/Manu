@@ -1,15 +1,53 @@
-// Wenn niemand mehr kämpft: Heimkehr, Einschlafen, Heilen, seine Diener. Teil der Klasse Boss (boss.js).
+// Wer einen Boss ruft, behält ihn; und wenn niemand mehr kämpft: Heimkehr, Einschlafen, Heilen, seine Diener. Teil der Klasse Boss (boss.js).
 import { emit } from "../../core/bus.js";
 import { report } from "../../core/time.js";
 import { flat } from "../../core/vec.js";
 import { hideBar } from "./bar.js";
 import { fighter, middle } from "./foes.js";
 import { burst } from "./fx.js";
+import { groundY } from "./space.js";
 
 /** Was keinem Boss anhaftet: Sein Script führt ihn, da darf ihn nichts heben oder verbergen. */
 const NEVER = ["levitation", "slow_falling", "jump_boost", "invisibility"];
+/** Ein gerufener Boss bleibt, solange so nah bei ihm oder seinem Platz ein Spieler ist (Blöcke; mindestens anderthalb Kampfplätze). Erst wenn so lange (Ticks) keiner
+ *  mehr da war, kehrt er heim und schläft ein oder verschwindet, wie es seine Art ist. */
+const COMPANY = 64;
+export const ALONE = 3600;
 
 export const HOMING = {
+  /**
+   * Jemand hat ihn gerufen – mit dem Ei, über das Spielleiter-Menü, mit einem Befehl (define.js): Er steht auf festem Boden, erwacht sofort, auch wer sonst erst
+   * schläft, zeigt seine Leiste und bleibt. Wer dabeisteht, darf im Kreativmodus sein: Sobald einer ins Überleben wechselt, hat er einen Gegner.
+   */
+  appear() {
+    this.called = true;
+    const { x, y, z } = this.home, floor = this.entity.isInWater ? undefined : groundY(this.dimension, { x, y: y + 0.6, z }, 1, 40);
+    if (floor !== undefined && Math.abs(floor - y) > 0.6) {                    // über einem Abhang oder im Fels gerufen
+      this.home = { x, y: floor, z };
+      this.place({ ...this.pos, y: this.pos.y + floor - y });
+    }
+    if (this.state === "sleep") this.awaken();
+    this.save();
+  },
+  /** Gerufen, und irgendein Spieler ist noch in der Nähe, gleich in welchem Spielmodus? (Einmal je Sekunde nachgesehen.) */
+  get awaited() {
+    if (!this.called) return false;
+    if (this.age >= (this.askAt ?? 0)) {
+      this.askAt = this.age + 20;
+      const maxDistance = Math.max(COMPANY, this.reach * 1.5), near = location => this.dimension.getPlayers({ location, maxDistance }).length > 0;
+      this.watched = near(this.pos) || !!this.home && near(this.home);
+    }
+    return this.watched;
+  },
+  /** Ohne Gegner behält er im Auge, wer ihn gerufen hat. */
+  regard() {
+    if (this.age % 10 === 0) this.guest = this.dimension.getPlayers({ location: this.pos, maxDistance: COMPANY, closest: 1 })[0];
+    const { guest } = this;
+    if (!guest?.isValid) return;
+    this.lookAt(guest);
+    if (this.angleTo(guest.location) > 40) this.turnTo(guest.location, 3);
+  },
+
   giveUp() {
     if (this.attack) this.endAttack();
     this.target = undefined;
@@ -60,6 +98,7 @@ export const HOMING = {
     this.rest();
     this.setMode(this.still);
     this.setState("sleep");
+    this.called = false;                                   // (lange allein: Wer jetzt noch da ist, schläft und erwacht wie jeder andere)
     this.phase = 1;
     this.stage = 0;
     this.lastStand = false;

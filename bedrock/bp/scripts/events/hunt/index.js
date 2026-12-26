@@ -12,14 +12,14 @@ import { chance, dist, rand } from "../../core/vec.js";
 import { day } from "../clock.js";
 import { fighters, memory, narrate, overworldPlayers, remember } from "../frame.js";
 import { isLoaded, underSky } from "../land.js";
-import { ground, Spirit, vanish } from "../spirit.js";
-import { HOUND, Hunt, LORD, RIDER, storm, stormNight } from "./hunt.js";
+import { ground, Spirit } from "../spirit.js";
+import { HOUND, Hunt, LORD, RIDER, storm, stormNight, Stray } from "./hunt.js";
 
 const REACH = 56, HEIGHT = 20, CHANCE = 0.12;
 /** Kennung des Jägers -> Jagd */
 const hunts = new Map();
 export const allHunts = () => [...hunts.values()];
-export const huntNear = (at, radius) => allHunts().some(hunt => hunt.lord.valid && dist(hunt.lord.at, at) < radius);
+export const huntNear = (at, radius) => allHunts().some(hunt => !(hunt instanceof Stray) && hunt.lord.valid && dist(hunt.lord.at, at) < radius);
 /** Spieler -> Nacht, in der sie ihn zuletzt gejagt hat */
 const hunted = () => memory("wild_hunt", { nights: {} }).nights;
 
@@ -85,21 +85,30 @@ every(200, () => {
   }
 }, "Wilde Jagd");
 
+/** Steht an jedem, der aus dem Ei gerufen wurde: sein Platz. Damit ist er auch nach einem Neustart noch da; eine Jagd, die mit dem Sturm kam, ist dann vorbei. */
+const HOME = "kaw:heim";
+/** Aus dem Ei: Der Jäger schwebt an seinem Platz, bis ihm jemand nahe kommt. Reiter und Hunde schließen sich ihm an, wenn er in der Nähe ist – sonst jagen sie auf eigene Faust. */
+function call(entity) {
+  const { dimension, location: at, typeId } = entity, home = entity.getDynamicProperty(HOME) ?? { x: at.x, y: at.y, z: at.z }, spirit = new Spirit(entity);
+  entity.setDynamicProperty(HOME, home);
+  const lord = typeId !== LORD && allHunts().find(one => !(one instanceof Stray) && one.lord.valid && one.phase !== "leave" && one.dimension.id === dimension.id && dist(one.lord.at, at) < 48);
+  if (lord) lord.adopt(spirit);
+  else add(Object.assign(typeId === LORD ? new Hunt(dimension, spirit) : new Stray(dimension, spirit), { home }));
+}
 kind(LORD, {
-  // aus dem Ei: Er schwebt an seinem Platz, bis ihm jemand nahe kommt
-  spawn(entity) {
-    if (!hunts.has(entity.id)) add(new Hunt(entity.dimension, new Spirit(entity)));
-  },
-  // die Jagd von damals ist vorbei
-  load: entity => hunts.has(entity.id) || entity.remove(),
+  spawn: entity => hunts.has(entity.id) || call(entity),
+  load: entity => hunts.has(entity.id) || (entity.getDynamicProperty(HOME) ? call(entity) : entity.remove()),
   die(entity, { damageSource }) {
     hunts.get(entity.id)?.fallen({ ...entity.location }, damageSource.damagingEntity);
   },
 });
-// Reiter und Hunde ohne Jäger verwehen
 const owned = id => allHunts().some(hunt => [...hunt.riders, ...hunt.hounds].some(spirit => spirit.entity.id === id));
 kind([RIDER, HOUND], {
-  load: entity => owned(entity.id) || entity.remove(),
-  spawn: entity => later(20, () => owned(entity.id) || vanish(entity), "Geist ohne Jäger"),
+  spawn: entity => owned(entity.id) || call(entity),
+  load(entity) {
+    if (owned(entity.id)) return;
+    if (!entity.getDynamicProperty(HOME)) entity.remove();
+    else later(20, () => entity.isValid && (owned(entity.id) || call(entity)), "Geist aus dem Ei");      // (sein Jäger wird vielleicht erst nach ihm geladen)
+  },
 });
 afterDamage("Wilde Jagd", hit => hunts.get(hit.target.id)?.struck(hit.attacker));

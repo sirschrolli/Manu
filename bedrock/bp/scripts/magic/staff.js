@@ -9,6 +9,7 @@
 import { ItemStack, system, world } from "@minecraft/server";
 import { adminEntry } from "../core/admin.js";
 import { answer, emit, on } from "../core/bus.js";
+import { hand as give } from "../core/coins.js";
 import { alive } from "../core/combat.js";
 import { onTouch } from "../core/device.js";
 import { everyone } from "../core/everyone.js";
@@ -381,4 +382,4 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   for (const map of [seen, resting, pending, loading, returning, moved, told]) map.delete(playerId);
 });
 
-adminEntry({ order: 60, text: t("kaw.magie.admin"), icon: "textures/kaw/item/aetherit_staff_icon", run: player => void bagOf(player).addItem(withSpells(Object.fromEntries(ORDER.map(name => [name, MOST])), RANKS.at(-1).xp)) });
+adminEntry({ order: 60, text: t("kaw.magie.admin"), icon: "textures/kaw/item/aetherit_staff_icon", run: player => give(player, withSpells(Object.fromEntries(ORDER.map(name => [name, MOST])), RANKS.at(-1).xp)) });

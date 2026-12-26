@@ -253,6 +253,7 @@ kaw.admin.points=Talentpunkte geben
 kaw.admin.points.gift=Geschenkte Punkte (zusätzlich zu denen der Stufe)
 kaw.admin.points.free=Freie Talentpunkte: %s
 kaw.admin.tree=Talentbaum zurücksetzen
+kaw.admin.tree.sure=Alle deine Talente werden verlernt. Die %s Punkte bekommst du zurück und kannst sie neu verteilen.
 kaw.admin.tree.done=Der Baum ist leer, zurückgegeben: %s Punkte
 kaw.admin.worn=Zubehör geben
 kaw.admin.worn.give=Ins Gepäck legen

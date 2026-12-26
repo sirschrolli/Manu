@@ -16,7 +16,8 @@ const hold = (boss, holes) => holes.filter(at => placeFor(boss.dimension, at, SE
 
 /** Er erwacht in seinem Turm: Jede Öffnung im Boden um ihn her (das Treppenloch) wird zum Siegel. */
 export function seal(boss) {
-  if (arenaWorld(boss.dimension) || halls.has(boss)) return;
+  // (wen jemand auf einer Wiese ruft, der hat keinen Turm: Dort füllte es Mulden, und ringsum ließe sich nichts mehr bauen)
+  if (arenaWorld(boss.dimension) || halls.has(boss) || boss.called) return;
   const { dimension } = boss, [x, y, z] = [boss.home.x, boss.home.y, boss.home.z].map(Math.floor), open = [];
   const block = (a, down, b) => dimension.getBlock({ x: x + a, y: y - 1 - down, z: z + b });
   for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) {

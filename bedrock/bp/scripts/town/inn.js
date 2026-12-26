@@ -3,7 +3,7 @@
 // und bekommt ein Viertel mehr Erfahrung. Danach ist das Zimmer wieder frei, der Schlüssel bleibt beim Wirt. Die Reisenden: travelers.js.
 import { BlockVolume, ItemStack, world } from "@minecraft/server";
 import { emit, on } from "../core/bus.js";
-import { pay, price } from "../core/coins.js";
+import { hand, pay, price } from "../core/coins.js";
 import { block } from "../core/components.js";
 import { give, level } from "../core/effects.js";
 import { everyone } from "../core/everyone.js";
@@ -93,8 +93,7 @@ export function sign(player, register) {
   rooms.of(player).room = { d: dimension.id, at: bed, until, n };
   rooms.now(player);
   takeKeys(player);
-  const left = player.getComponent("minecraft:inventory").container.addItem(keyFor(n, until));
-  if (left) dimension.spawnItem(left, player.location);
+  hand(player, keyFor(n, until));
   show(player, bed);
   sound(dimension, "note.bell", at, { volume: 0.7, pitch: 1.6 });
   tell(player, "§a", t("inn.kingdomsatwar.rented", n, price(PRICE)));

@@ -4,9 +4,11 @@
 import { world } from "@minecraft/server";
 import { single } from "../core/lore.js";
 import { report } from "../core/time.js";
+import { pick, randInt } from "../core/vec.js";
 import { curse } from "./curses.js";
-import { firstSight, randomTome } from "./enchant.js";
-import { pickRecipe, recipeCard } from "./kitchen.js";
+import { firstSight, MAGIC, randomTome, TOME, tome } from "./enchant.js";
+import { dishOnCard, pickRecipe, recipeCard } from "./kitchen.js";
+import { magicOf } from "./pieces.js";
 
 const HEX = /^(?:§[0-9a-f])+$/;
 /** Der Text eines Stempels oder `undefined`. */
@@ -33,13 +35,22 @@ export function redeem(stack) {
 }
 
 const CARD = "kingdomsatwar:recipe_card";
+/** Leer, weil es aus dem Kreativ-Inventar (oder von „/give“) kommt: Es schreibt sich selbst – ein Buch mit irgendeiner Verzauberung, eine Karte mit irgendeinem Rezept. */
+export function filled(stack) {
+  if (stack.typeId === TOME && !Object.keys(magicOf(stack)).length) {
+    const id = pick(Object.keys(MAGIC));
+    return tome(id, randInt(1, MAGIC[id].max));
+  }
+  if (stack.typeId === CARD && !dishOnCard(stack)) return recipeCard(pickRecipe(pick(["overworld", "nether", "end", "fae"])), stack.amount);
+  return undefined;
+}
 world.afterEvents.playerInventoryItemChange.subscribe(({ player, itemStack, beforeItemStack, slot }) => {
   // Stempel und Verzaubertes gibt es nur an Einzelstücken und Rezeptkarten; wechselt nur die Abnutzung, war das Stück schon dran
   if (!itemStack || (itemStack.typeId !== CARD && (!single(itemStack) || beforeItemStack?.typeId === itemStack.typeId)) || !player.isValid) return;
   try {
     const place = player.getComponent("minecraft:inventory").container.getSlot(slot);
     if (!place.hasItem() || place.typeId !== itemStack.typeId) return;
-    const stack = place.getItem(), made = redeem(stack);
+    const stack = place.getItem(), made = redeem(stack) ?? filled(stack);
     if (made) place.setItem(made);
     else if (single(stack) || stack.typeId === "minecraft:enchanted_book") firstSight(player, place, stack);
   } catch (error) {

@@ -16,7 +16,8 @@ probe("turm", async ({ ok, equal, player, dimension, wait }) => {
     await raise(`${ELEMENT}_mage_tower`, { dimension, x: X, y: Y, z: Z, level: false });
     const [[id, a, b, c, occasion, details]] = SITES[`${ELEMENT}_mage_tower`].variants[0].people, home = { x: X + a, y: Y + b + 0.05, z: Z + c };
     equal([id, occasion], [ID, "boss"], "Bewohner des Turms");
-    dimension.spawnEntity(id, home, { initialPersistence: true, initialRotation: details.yaw ?? 0 });
+    // (so wie `populate` ihn hineinsetzt: Ohne den Ort am Wesen gälte er als gerufen und erwachte sofort)
+    dimension.spawnEntity(id, home, { initialPersistence: true, initialRotation: details.yaw ?? 0 }).setDynamicProperty("kaw:place", "probe");
     await wait(10);
     const own = () => allBosses().find(boss => boss.id === ID && boss.dimension.id === dimension.id), mage = own();
     if (!ok(mage?.state === "sleep", `er meditiert nicht (${mage?.state})`)) return;

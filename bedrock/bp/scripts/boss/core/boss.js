@@ -15,7 +15,7 @@ import { bossCard } from "./card.js";
 import { Foes, fighter, impulse, isPlayer, middle, push } from "./foes.js";
 import { Fury } from "./fury.js";
 import { blast, burst, chatColor, COLORS, ring, shake, sound } from "./fx.js";
-import { HOMING } from "./home.js";
+import { ALONE, HOMING } from "./home.js";
 import { MOTION } from "./motion.js";
 import { near, owner as ownerOf, rescale } from "./party.js";
 import { reward } from "./reward.js";
@@ -64,6 +64,8 @@ export class Boss {
     this.tough = 1;
     /** Nur dieses Wesen: Faktor für Leben und Schaden ({ health, damage }), und der Raum, den er nicht verlässt ({ min, max }); siehe summonBoss. */
     this.strength = this.room = undefined;
+    /** Aus dem Ei, über das Spielleiter-Menü oder mit einem Befehl gerufen: Er bleibt wach, solange irgendein Spieler in der Nähe ist (home.js, `appear`). */
+    this.called = false;
     this.foes = new Foes(this);
     this.attack = undefined;
     this.run = {};
@@ -332,6 +334,8 @@ export class Boss {
 
   // ------------------------------------------------------------------------------------------------------------ Zustände
   setState(state) {
+    // gerufen, und es ist noch jemand da: Er legt sich nicht schlafen, sondern wartet wach an seinem Platz
+    if (state === "slumber" && this.awaited) state = "fight";
     this.state = state;
     this.stateTicks = 0;
     this.dirty = true;
@@ -343,8 +347,9 @@ export class Boss {
     this.setState("awakening");
     const near = this.players(this.reach * 1.4).filter(fighter);
     this.tough = this.hardness();
-    // Drachen, Erzmagier und Schrolli zählen beim Erwachen, wie viele sich ihnen stellen; alle anderen wachsen mit jedem, der wirklich mitkämpft (`join`)
-    rescale(this, true, this.def.party === "awaken" ? near.length : this.members.size);
+    // Drachen, Erzmagier und Schrolli zählen beim Erwachen, wie viele sich ihnen stellen; alle anderen wachsen mit jedem, der wirklich mitkämpft (`join`) –
+    // ebenso jeder gerufene: Da steht oft nur einer im Kreativmodus dabei, und die Gegner kommen erst danach
+    rescale(this, true, this.counts ? near.length : this.members.size);
     this.health.resetToMaxValue();
     const code = chatColor(this.color);
     for (const player of this.players(110)) {
@@ -355,6 +360,10 @@ export class Boss {
     this.call("awaken", "start");
     if (!this.def.awaken?.ticks) this.begin();
     else unveil(this, near);
+  }
+  /** Zählt er seine Gegner nur einmal, beim Erwachen? */
+  get counts() {
+    return this.def.party === "awaken" && !this.called;
   }
   hardness() {
     const byDifficulty = this.def.difficulty;
@@ -476,10 +485,14 @@ export class Boss {
     const target = this.target;
     if (!target) {
       if (this.attack) this.endAttack();
-      if (++this.lonely > (this.def.patience ?? 200)) return this.giveUp();
+      this.lonely = this.awaited ? 0 : this.lonely + 1;
+      if (this.lonely > (this.called ? ALONE : this.def.patience ?? 200)) return this.giveUp();
       if (this.def.linger) this.def.linger(this);
       else if (this.flying && this.home) this.circle(this.home, 22, this.def.flies?.height ?? 18, 0.5);
-      else this.stop();
+      else {
+        this.stop();
+        if (this.called) this.regard();
+      }
       return;
     }
     this.lonely = 0;
@@ -687,7 +700,7 @@ export class Boss {
     if (this.members.has(player.id) || !isPlayer(player) || !fighter(player)) return;           // (auch Drachen und Soldaten werden gefangen)
     this.members.set(player.id, player.name);
     this.dirty = true;
-    if (this.def.party !== "awaken" && this.state !== "dying") rescale(this, quiet);
+    if (!this.counts && this.state !== "dying") rescale(this, quiet);
   }
 
   // ------------------------------------------------------------------------------------------------------------ Tod
@@ -741,7 +754,8 @@ export class Boss {
     if (!this.valid) return;
     this.dirty = false;
     write(this.entity, KEY, { state: this.state, ticks: this.state === "dying" ? this.stateTicks : 0, mode: this.mode, phase: this.phase, last: this.lastStand, home: this.home, lair: this.lair,
-      tough: Math.round(this.tough * 1e4) / 1e4, members: [...this.members], keep: this.data.keep, strength: this.strength, room: this.room, minions: this.minions.size ? [...this.minions] : undefined });
+      tough: Math.round(this.tough * 1e4) / 1e4, members: [...this.members], keep: this.data.keep, strength: this.strength, room: this.room, called: this.called || undefined,
+      minions: this.minions.size ? [...this.minions] : undefined });
   }
   /** Nach dem Laden geht ein unterbrochenes Erwachen oder Einschlafen als Kampf weiter. */
   load() {
@@ -757,6 +771,7 @@ export class Boss {
     this.data.keep = saved.keep;
     this.strength = saved.strength;
     this.room = saved.room;
+    this.called = !!saved.called;
     this.minions = new Set(saved.minions ?? []);
     const awake = saved.state !== "sleep";
     this.setState(saved.state === "dying" ? "dying" : awake ? (saved.state === "returning" ? "returning" : "fight") : "sleep");

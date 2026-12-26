@@ -77,6 +77,11 @@ defineBoss("kingdomsatwar:stone_keeper", {
 irgendetwas Speicherbares, woran du ihn wiedererkennst; es kommt in allen Ansagen zurück. Dazu, wenn nötig: `yaw`, `target`, `strength: { health, damage }` (Faktoren nur
 für dieses Wesen) und `room: { min, max }` – sein Raum: Er verlässt ihn nicht, und nur wer darin steht, ist sein Gegner.
 
+**Gerufen** (`boss.called`) ist, wer weder über `summonBoss` noch mit einem Bauwerk kam: aus dem Ei, über das Spielleiter-Menü, mit einem Befehl. Er erwacht sofort, auch wer sonst schläft, zeigt
+seine Leiste und bleibt wach an seinem Platz, solange irgendein Spieler in der Nähe ist, auch im Kreativmodus; wechselt einer ins Überleben, greift er an. Erst wenn drei Minuten lang keiner mehr
+da war, kehrt er heim und schläft ein oder verschwindet, wie es seine Art ist. Das alles macht das Gerüst (`core/home.js`: `appear`, `awaited`; Probe `tests/bosse_gerufen.js`). Wer ein Wesen selbst
+mit `spawnEntity` an seinen Platz stellt, gibt ihm die Eigenschaft `kaw:place` oder meldet es mit `placed(boss)`.
+
 ## Felder der Beschreibung
 
 | Feld | Bedeutung |
@@ -98,6 +103,7 @@ für dieses Wesen) und `room: { min, max }` – sein Raum: Er verlässt ihn nich
 | `refuseDeath(boss, killer)`, `onFall`, `onSpawn`, `onLoad`, `onReset`, `tick`, `linger`, `goHome` | wahr: stirbt nicht (zweite Gestalt: `transform`); Einhängepunkte |
 | `party: "awaken"`, `immune: false`, `start: "sleep"` | Leben richtet sich nur danach, wie viele ihn wecken (Drachen, Erzmagier, Schrolli) – alle anderen wachsen auch mit jedem, der später einsteigt; Tränke wirken; nach dem Setzen nicht sofort wach |
 | `party: "join"`, `immune: false`, `start: "sleep"` | Leben wächst mit jedem, der einsteigt (Bosse in der offenen Welt); Tränke wirken (`immune: ["wither"]`: nur diese nicht); nach dem Setzen nicht sofort wach |
+| `placed(boss)` | wahr: Er steht hier, weil er hierher gehört, niemand hat ihn gerufen (Manuel vor einem Schlund) |
 | `scene: false` | keine Kamerafahrt beim ersten Erwachen (sonst bekommt sie, wer mindestens vier Sekunden lang erwacht: `core/unveil.js`) |
 | `clips`, `cause` | leiht sich die Gesten eines anderen Wesens (gleiche Knochennamen); Art seines Schadens (Vorgabe `entityAttack`; `magic` geht durch die Rüstung) |
 

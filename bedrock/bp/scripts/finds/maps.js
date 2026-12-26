@@ -20,6 +20,7 @@ import { every, guard, report, soon } from "../core/time.js";
 import { flat, yawTo } from "../core/vec.js";
 import { legendsOf } from "../craft/campfire.js";
 import { arrow, PIN } from "../story/icons.js";
+import { placeName } from "../story/places.js";
 import { eagerly } from "../world/climate.js";
 import { SITES, WORLDS, placeById, placesNear, worldOf } from "../world/places.js";
 import { nearest } from "../world/plan.js";
@@ -29,6 +30,9 @@ const MOD = "kingdomsatwar:", OVERWORLD = "minecraft:overworld", TARGET = "kaw:m
 const ELEMENTS = ["fire", "ice", "lightning", "nature", "earth", "water"];
 /** So nah am Ziel ist man da. */
 const HERE = 16;
+const VILLAGES = ["village_timber", "village_clay", "village_nordic", "village_stilt"], TOWERS = ELEMENTS.map(e => `${e}_mage_tower`);
+/** Davon handeln Gerüchte und Sagen, wenn niemand sagt, wovon: was es in jeder Gegend gibt (nach etwas Seltenem sucht er in einer neuen Welt eine halbe Minute). */
+const TOLD = [...VILLAGES, ...TOWERS, "dungeon", "tide_shrine"];
 
 /**
  * Art -> { item, sites: Bauwerke, fresh: jede Karte führt woandershin, away: so weit muss es vom Händler weg sein, label(place): genauer Name }.
@@ -37,14 +41,15 @@ const HERE = 16;
 export const KINDS = {
   dig_site: { item: "map_dig_site", sites: ["dig_site"], fresh: true, away: 48 },
   dungeon: { item: "map_dungeon", sites: ["dungeon"], fresh: true, away: 48, skip: place => (place.entry.w?.length ?? 0) > 0, label: place => dungeonName(place) },
-  village: { item: "map_village", sites: ["village_timber", "village_clay", "village_nordic", "village_stilt"], away: 150 },
-  mage_tower: { item: "map_mage_tower", sites: ELEMENTS.map(e => `${e}_mage_tower`) },
+  village: { item: "map_village", sites: VILLAGES, away: 150 },
+  mage_tower: { item: "map_mage_tower", sites: TOWERS },
   nest: { item: "map_nest", find: from => nest(from) },
   realm: { item: "map_realm", find: from => castle(from) },
   seal_circle: { item: "map_seal_circle", sites: ["seal_circle"] },
-  rumor: { item: "map_rumor" },
-  expedition: { item: "map_expedition" },
-  legend: { item: "legend_map" },
+  // (Gerüchte und Sagen bekommen ihr Ziel sonst von dem, der sie erzählt; aus dem Kreativ-Inventar haben sie keins)
+  rumor: { item: "map_rumor", sites: TOLD, away: 48, label: place => placeName(place.kind) },
+  expedition: { item: "map_expedition", sites: ["expedition"], away: 48 },
+  legend: { item: "legend_map", sites: TOLD, away: 48, label: place => t("item.kingdomsatwar.legend_map", placeName(place.kind)) },
   pirate_treasure: { item: "pirate_treasure_map", sites: ["treasure_isle"], away: 150 },
   tide_shrine: { item: "tide_chart", sites: ["tide_shrine"], away: 80 },
 };
@@ -161,7 +166,7 @@ async function decipher(player, { slot, stack, kind }) {
   reading.add(player.id);
   try {
     const own = KINDS[kind], here = player.dimension;
-    const place = own.sites || own.find ? await chart(kind, { dimension: here.id === OVERWORLD || own.find ? undefined : here, from: player.location }) : undefined;
+    const place = await chart(kind, { dimension: here.id === OVERWORLD || own.find ? undefined : here, from: player.location });
     const now = player.isValid && player.getComponent("minecraft:equippable").getEquipmentSlot(slot);
     if (!now || !now.hasItem() || now.typeId !== stack.typeId || now.getDynamicProperty(TARGET)) return;
     if (!place) {
@@ -211,6 +216,7 @@ every(10, () => {
     const found = goal(own.stack);
     if (!found) {
       if ((own.stack.getDynamicProperty("kaw:map_blurred") ?? 0) < world.getAbsoluteTime()) decipher(player, own).catch(error => report("Karte", error));
+      if (reading.has(player.id)) actionbar(player, "§7", t("kaw.map.reading"));
       continue;
     }
     mark(player, found);

@@ -6,6 +6,7 @@ import { emit } from "../core/bus.js";
 import { form, list } from "../core/menu.js";
 import { entityName, t, tell } from "../core/text.js";
 import { report } from "../core/time.js";
+import { standNear } from "../core/walk.js";
 import { STORY } from "../data/story.js";
 import { placeName } from "../story/places.js";
 import { nearest, realize } from "../world/plan.js";
@@ -34,10 +35,14 @@ adminEntry({ order: 10, text: t("kaw.admin.worlds"), icon: "textures/kaw/item/ri
 }) });
 
 // ---- Bauwerke
-const siteName = kind => (STORY.places[kind] ? placeName(kind) : kind.replaceAll("_", " "));
+/** Die Chronik führt sie nicht (story/places.js), einen Namen brauchen sie hier trotzdem. */
+const UNLISTED = { castle_ruin: "burgruine", mirror_hall: "spiegelhalle" };
+const siteName = kind => (STORY.places[kind] ? placeName(kind) : t(`kaw.admin.site.${UNLISTED[kind]}`));
+/** Danach sind sie geordnet: Bei über sechzig sucht man nach dem Namen, der da steht, nicht nach der Kennung. */
+const sorted = kind => STORY.places[kind] ?? UNLISTED[kind] ?? kind;
 function places(player) {
   const here = Object.entries(WORLDS).find(([, id]) => id === player.dimension.id)?.[0];
-  const kinds = Object.keys(SITES).filter(kind => (SITES[kind].world ?? "overworld") === here).sort();
+  const kinds = Object.keys(SITES).filter(kind => (SITES[kind].world ?? "overworld") === here).sort((a, b) => (sorted(a) < sorted(b) ? -1 : 1));
   if (!kinds.length) return tell(player, t("kaw.admin.no_places"));
   return list(player, { title: t("kaw.admin.places"), body: t("kaw.admin.places.body"), entries: [...kinds.map(kind => ({ text: siteName(kind), run: () => find(player, kind) })), back] });
 }
@@ -54,10 +59,11 @@ adminEntry({ order: 20, text: t("kaw.admin.places"), icon: "textures/kaw/item/dr
 
 // ---- Bosse
 function summon(player, id) {
-  const look = player.getViewDirection(), flat = Math.hypot(look.x, look.z) || 1;
-  const at = { x: player.location.x + look.x / flat * 12, y: player.location.y + 1, z: player.location.z + look.z / flat * 12 };
+  const look = player.getViewDirection(), flat = Math.hypot(look.x, look.z) || 1, { x, y, z } = player.location;
+  const ahead = { x: x + look.x / flat * 12, y, z: z + look.z / flat * 12 };
   try {
-    player.dimension.spawnEntity(id, at);
+    // auf dem Boden dort, nicht im Berg und nicht über dem Abhang; was dann geschieht, weiß das Gerüst der Bosse (boss/core/home.js, `appear`)
+    player.dimension.spawnEntity(id, standNear(player.dimension, ahead, { to: 4, up: 10, down: 24 }) ?? { ...ahead, y: y + 1 });
   } catch (error) {
     report(`Spielleiter ${id}`, error);
     tell(player, t("kaw.admin.no_boss"));

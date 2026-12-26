@@ -2,7 +2,7 @@
 import { ItemStack } from "@minecraft/server";
 import { adminEntry, openAdmin } from "../core/admin.js";
 import { hand } from "../core/coins.js";
-import { form, list } from "../core/menu.js";
+import { confirm, form, list } from "../core/menu.js";
 import { itemName, join, lines, t, tell } from "../core/text.js";
 import { ACCESSORIES, GARMENTS, SLOTS } from "../data/accessories.js";
 import { clearTree } from "./learn.js";
@@ -22,8 +22,9 @@ adminEntry({ order: 41, text: t("kaw.admin.points"), icon: "textures/kaw/gui/her
   tell(player, "§a", t("kaw.admin.points.free", unspent(data)));
 } });
 
-adminEntry({ order: 42, text: t("kaw.admin.tree"), icon: "textures/kaw/gui/hero/rose", run: player => {
+adminEntry({ order: 42, text: t("kaw.admin.tree"), icon: "textures/kaw/gui/hero/rose", run: async player => {
   const had = spent(hero(player));
+  if (had && !(await confirm(player, { title: t("kaw.admin.tree"), body: t("kaw.admin.tree.sure", had), yes: t("kaw.hero.tree.reset_yes"), no: t("kaw.admin.back") }))) return void openAdmin(player);
   clearTree(player);
   tell(player, "§a", t("kaw.admin.tree.done", had));
 } });

@@ -61,6 +61,7 @@ kaw.town.admin.supply=Supply with materials and food
 kaw.town.admin.supplied=The storage is full.
 kaw.town.admin.finish=Finish at once: %1$s
 kaw.town.admin.tier=Set the stage
+kaw.town.admin.tier.sure=There are too many residents for this stage: %s must leave the settlement for good. Their houses stay.
 kaw.town.admin.citizen=Bring a citizen
 kaw.town.admin.reputation=250 reputation
 kaw.town.admin.crown=Crown

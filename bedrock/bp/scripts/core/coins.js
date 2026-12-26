@@ -40,10 +40,15 @@ export function take(player, id, n) {
   return n - rest;
 }
 
+/** Im Kreativmodus hebt man auch mit vollen Taschen alles auf, was vor den Füßen liegt, und dann ist es fort: Dort liegt es zwei Schritte weiter. */
+function apart(player) {
+  const { x, y, z } = player.location, look = player.getViewDirection(), flat = Math.hypot(look.x, look.z) || 1;
+  return { x: x + look.x / flat * 2.5, y: y + 0.5, z: z + look.z / flat * 2.5 };
+}
 /** Legt Gegenstände ins Inventar; was nicht passt, fällt vor die Füße. */
 export function hand(player, stack) {
   const rest = player.getComponent("minecraft:inventory").container.addItem(stack);
-  if (rest) player.dimension.spawnItem(rest, player.location);
+  if (rest) player.dimension.spawnItem(rest, free(player) ? apart(player) : player.location);
 }
 
 export const total = player => COINS.reduce((sum, coin) => sum + count(player, coin.item) * coin.value, 0);

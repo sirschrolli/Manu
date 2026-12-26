@@ -62,14 +62,19 @@ export class Hunt {
     this.lord.yaw = Math.atan2(-(to.x - from.x), to.z - from.z) * 180 / Math.PI;
     for (let i = 0; i < riders; i++) {
       const rider = spawn(this.dimension, RIDER, [this.formation(i, false), this.lord.at], this.lord.yaw);
-      if (rider) this.riders.push(Object.assign(rider, { slot: i, dive: undefined, next: 70 }));
+      if (rider) this.adopt(rider);
     }
     for (let i = 0; i < hounds; i++) this.addHound(this.formation(i, true));
   }
   addHound(at) {
     const hound = spawn(this.dimension, HOUND, [at, this.lord.at], this.lord.yaw);
-    if (hound) this.hounds.push(Object.assign(hound, { slot: this.slot++, bite: 20 }));
+    if (hound) this.adopt(hound);
     return hound;
+  }
+  /** Ein Reiter oder Hund reiht sich ein. */
+  adopt(spirit) {
+    if (spirit.entity.typeId === HOUND) this.hounds.push(Object.assign(spirit, { slot: this.slot++, bite: 20 }));
+    else this.riders.push(Object.assign(spirit, { slot: this.riders.length, dive: undefined, next: 70 }));
   }
   /** Wo einer im Zug reitet: die Reiter hinter dem Jäger, die Hunde voraus und etwas tiefer. */
   formation(slot, hound) {
@@ -357,5 +362,27 @@ export class Hunt {
   remove() {
     this.release();
     for (const spirit of [this.lord, ...this.riders, ...this.hounds]) if (spirit.valid) spirit.entity.remove();
+  }
+}
+
+/** Ein Reiter oder Hund ohne Herrn, aus dem Ei gerufen: Er schwebt an seinem Platz und jagt auf eigene Faust, wer ihm nahe kommt. */
+export class Stray extends Hunt {
+  constructor(dimension, spirit) {
+    super(dimension, spirit);
+    this.adopt(spirit);
+  }
+  formation() {
+    return { ...this.home, y: this.home.y + 0.5 + Math.sin(this.lord.age * 0.05) * 0.4 };
+  }
+  tick() {
+    const { lord } = this;
+    if (!lord.valid) return false;
+    if (this.prey && (!isPrey(this.prey) || dist(this.prey.location, lord.at) > 40)) this.prey = undefined;
+    if (!this.prey && lord.age % 10 === 0) this.prey = fighters().find(player => dist(player.location, lord.at) < 14 && sees(lord, player));
+    if (lord.age % 5 === 0) pose(lord.entity, "gallop", Math.hypot(lord.v.x, lord.v.z) > 0.12);
+    return this.hounds.length ? this.tickHound(lord, this.prey) : this.tickRider(lord, this.prey);
+  }
+  struck(attacker) {
+    if (attacker && isPrey(attacker)) this.prey = attacker;
   }
 }

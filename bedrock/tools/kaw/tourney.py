@@ -180,12 +180,10 @@ def dyed(ctx) -> None:
 
 
 def shelve(ctx) -> None:
-    """Im Kreativmenü stehen die gefärbten bei den schlichten."""
-    path, bases = "item_catalog/crafting_item_catalog.json", (*BARDINGS, "knight_lance")
-    if not (ctx.bp / path).exists():
-        return
-    catalog = json.loads((ctx.bp / path).read_text(encoding="utf-8"))
-    for category in catalog["minecraft:crafting_items_catalog"]["categories"]:
+    """Im Kreativmenü stehen die gefärbten bei den schlichten. (Die Datei selbst schreibt erst der Abschluss des Baus aus `ctx.catalog`: Was man vorher in ihr ändert, ist
+    danach wieder fort.)"""
+    bases = (*BARDINGS, "knight_lance")
+    for category in ctx.catalog:
         for group in category["groups"]:
             items = [i for i in group["items"] if not (isinstance(i, str) and any(i.startswith(f"kingdomsatwar:{b}_") for b in bases))]
             for b in bases:
@@ -193,7 +191,6 @@ def shelve(ctx) -> None:
                     n = items.index(f"kingdomsatwar:{b}") + 1
                     items[n:n] = [f"kingdomsatwar:{b}_{dye}" for dye in DYES]
             group["items"] = items
-    ctx.rewrite("bp", path, catalog)
 
 
 # ------------------------------------------------------------------------------------------------ Turnierritter und Stechpuppe

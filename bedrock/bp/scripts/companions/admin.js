@@ -1,6 +1,7 @@
 // Für Spielleiter (core/admin.js): ein zahmer Drache jeder Art und jedes Alters, dazu Begleiter und Reittiere zum Ausprobieren.
 import { EntityTypes, ItemStack } from "@minecraft/server";
 import { adminEntry, openAdmin } from "../core/admin.js";
+import { hand } from "../core/coins.js";
 import { creatureIcon } from "../core/icons.js";
 import { list } from "../core/menu.js";
 import { entityName, t } from "../core/text.js";
@@ -41,8 +42,7 @@ export function giveBeast(player, name) {
       bond(beast, player);
     }, "Tier vom Spielleiter");
   }, "Tier vom Spielleiter");
-  const bag = player.getComponent("minecraft:inventory").container;
-  for (const id of MOUNTS[name] ?? []) bag.addItem(new ItemStack(id.includes(":") ? id : `minecraft:${id}`));
+  for (const id of MOUNTS[name] ?? []) hand(player, new ItemStack(id.includes(":") ? id : `minecraft:${id}`));      // (mit vollen Taschen: vor die Füße)
   return beast;
 }
 

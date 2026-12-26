@@ -1,14 +1,15 @@
 // Werkzeuge für Spielleiter: alles, was man zum Ausprobieren des Kriegs braucht – Truppen schenken, ein feindliches Heer rufen, zu einer Burg stehen, wie man
 // will, Belagerungswaffen, ein fertiger Turnierplatz samt Ross und Lanze, ein Räuberlager.
-import { BlockPermutation, ItemStack } from "@minecraft/server";
+import { BlockPermutation, BlockTypes, BlockVolume, ItemStack } from "@minecraft/server";
 import { adminEntry, openAdmin } from "../core/admin.js";
 import { hand } from "../core/coins.js";
 import { sound } from "../core/fx.js";
-import { list } from "../core/menu.js";
+import { confirm, list } from "../core/menu.js";
 import { actionbar, entityName, itemName, join, t, tell } from "../core/text.js";
 import { later } from "../core/time.js";
 import { pick, rand } from "../core/vec.js";
 import { standNear } from "../core/walk.js";
+import { isNatural, isSoft } from "../world/ground.js";
 import { raise } from "./army/men.js";
 import { TYPES } from "./army/types.js";
 import { saddleUp } from "./army/steed.js";
@@ -105,11 +106,27 @@ const siege = player => list(player, {
 });
 
 const NAMES = { 0: ["south", 0, 1], 1: ["west", -1, 0], 2: ["north", 0, -1], 3: ["east", 1, 0] }, OPPOSITE = { south: "north", north: "south", east: "west", west: "east" };
-/** Baut einen Turnierplatz vor dem Spieler: zwanzig Schranken quer zu seinem Blick, die Tafel davor; dazu ein gesatteltes Ross und eine Lanze. */
-export function buildYard(player, long = 20) {
+/** Der Turnierplatz vor dem Spieler, quer zu seinem Blick (`a`, `b`: seine Ecken) – oder nichts, wenn er zu hoch oder zu tief steht. */
+export function yardOf(player, long = 20) {
   const { dimension } = player, p = player.location, [look, dx, dz] = NAMES[Math.round((((player.getRotation().y % 360) + 360) % 360) / 90) % 4], y = Math.floor(p.y), c = { x: Math.floor(p.x) + dx * 6, z: Math.floor(p.z) + dz * 6 }, axis = dx ? "z" : "x";
-  if (y < dimension.heightRange.min + 2 || y > dimension.heightRange.max - 8) return void actionbar(player, "§c", A("tourney.no"));
-  const spot = (a, s) => (axis === "x" ? { x: c.x + a, z: c.z + s } : { x: c.x + s, z: c.z + a }), half = Math.floor(long / 2), a = spot(-half - 8, -3), b = spot(half + 8, 3);
+  if (y < dimension.heightRange.min + 2 || y > dimension.heightRange.max - 8) return undefined;
+  const spot = (a, s) => (axis === "x" ? { x: c.x + a, z: c.z + s } : { x: c.x + s, z: c.z + a }), half = Math.floor(long / 2);
+  return { look, dx, dz, y, c, axis, long, spot, half, a: spot(-half - 8, -3), b: spot(half + 8, 3) };
+}
+let made;
+/** Steht dort etwas, das nicht gewachsen ist? Der Platz macht alles eben, auch ein Haus samt Truhen: Dann wird vorher gefragt. */
+export function builtOn(dimension, { a, b, y }) {
+  made ??= BlockTypes.getAll().map(type => type.id).filter(id => !isNatural(id) && !isSoft(id));
+  try {
+    return dimension.containsBlock(new BlockVolume({ ...a, y: y - 1 }, { ...b, y: y + 4 }), { includeTypes: made }, true);
+  } catch {
+    return true;                                                             // dort ist nicht alles geladen: lieber fragen
+  }
+}
+/** Baut ihn: zwanzig Schranken, die Tafel davor; dazu ein gesatteltes Ross und eine Lanze. */
+export function buildYard(player, yard = yardOf(player)) {
+  if (!yard) return void actionbar(player, "§c", A("tourney.no"));
+  const { dimension } = player, p = player.location, { look, dx, dz, y, c, axis, long, spot, half, a, b } = yard;
   for (const [from, to, id] of [[y - 1, y - 1, "grass_block"], [y, y + 4, "air"]]) dimension.runCommand(`fill ${a.x} ${from} ${a.z} ${b.x} ${to} ${b.z} ${id}`);
   const tilt = BlockPermutation.resolve("kingdomsatwar:tilt", { "kaw:axis": axis });
   for (let i = -half; i < long - half; i++) dimension.setBlockPermutation({ ...spot(i, 0), y }, tilt);
@@ -146,8 +163,10 @@ function openWar(player) {
       { text: A("army"), icon: "textures/kaw/gui/arms/rabenstein", run: () => army(player) },
       { text: A("castle"), icon: "textures/kaw/gui/arms/eisenmark", run: () => castles(player) },
       { text: A("siege"), icon: `${K}catapult`, run: () => siege(player) },
-      { text: A("tourney"), icon: `${K}knight_lance`, run: () => {
-        const yard = buildYard(player);
+      { text: A("tourney"), icon: `${K}knight_lance`, run: async () => {
+        const place = yardOf(player);
+        if (place && builtOn(player.dimension, place) && !(await confirm(player, { title: A("tourney"), body: A("tourney.sure"), yes: A("tourney.yes"), no: t("kaw.war.back") }))) return void openWar(player);
+        const yard = player.isValid && buildYard(player, place);
         if (!yard) return;
         actionbar(player, "§a", A("tourney.done"));
         later(15, () => player.isValid && openBoard(player, player.dimension, yard.board), "Turnierplatz");

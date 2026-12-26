@@ -61,6 +61,7 @@ kaw.town.admin.supply=Baustoffe und Essen geben
 kaw.town.admin.supplied=Das Lager ist gefüllt.
 kaw.town.admin.finish=Sofort fertigstellen: %1$s
 kaw.town.admin.tier=Stufe setzen
+kaw.town.admin.tier.sure=Für diese Stufe sind es zu viele Bewohner: %s müssen die Siedlung für immer verlassen. Ihre Häuser bleiben stehen.
 kaw.town.admin.citizen=Einen Bürger holen
 kaw.town.admin.reputation=250 Ansehen
 kaw.town.admin.crown=Krönen

@@ -1,10 +1,10 @@
 // Für Spielleiter (Chronik → Spielleiter → Siedlung): Baustoffe schenken, einen Bau sofort fertigstellen, eine Stufe setzen, Leute holen, krönen.
 import { ItemStack } from "@minecraft/server";
-import { adminEntry } from "../core/admin.js";
-import { list } from "../core/menu.js";
+import { adminEntry, openAdmin } from "../core/admin.js";
+import { confirm, list } from "../core/menu.js";
 import { t, tell } from "../core/text.js";
 import { job } from "../core/time.js";
-import { spawnCitizen } from "./citizens.js";
+import { dismiss, spawnCitizen } from "./citizens.js";
 import { addReputation } from "./reputation.js";
 import { nameOf } from "./sites.js";
 import { P, dimensionOf, freeWorkplace, having, managedAt, save, tier } from "./state.js";
@@ -55,16 +55,23 @@ export function setTier(town, wanted) {
     const free = JOB_IDS.filter(id => JOBS[id].place && freeWorkplace(town, id));
     if (!spawnCitizen(town, free[0] ?? JOB_IDS[i % JOB_IDS.length])) break;
   }
-  if (town.people.length > to) town.people.splice(to);
+  while (town.people.length > to) dismiss(town, town.people[town.people.length - 1]);          // (was sie bei sich tragen, kommt ins Lager)
   settle(town);
   save();
   return tier(town) === wanted;
+}
+/** Eine kleinere Stufe heißt: Leute gehen, und zwar für immer. Das fragt er vorher. */
+async function chooseTier(player, town, wanted) {
+  const leave = town.people.length - (TIERS[wanted + 1]?.people ?? Infinity) + 1;
+  if (leave > 0 && !(await confirm(player, { title: tierName(wanted), body: t("kaw.town.admin.tier.sure", leave), yes: t("kaw.town.yes"), no: t("kaw.town.no") }))) return void menu(player);
+  setTier(town, wanted);
+  tell(player, "§a", t("kaw.town.admin.done"));
 }
 
 async function menu(player) {
   const town = townOf(player);
   if (!town) return tell(player, "§c", t("message.kingdomsatwar.town.place.no_town"));
-  const done = key => tell(player, "§a", t(key));
+  const done = key => tell(player, "§a", t(key)), back = { text: t("kaw.admin.back"), run: () => menu(player) };
   return list(player, {
     title: t("kaw.town.admin"),
     body: t("kaw.town.admin.body", town.name, tierName(tier(town)), town.people.length),
@@ -73,11 +80,11 @@ async function menu(player) {
       ...town.sites.map(site => ({ text: t("kaw.town.admin.finish", nameOf(site)), icon: "textures/items/iron_shovel", run: () => void job(finishNow(town, site), "Bau fertigstellen") })),
       { text: t("kaw.town.admin.tier"), icon: "textures/ui/FriendsDiversity", run: () => list(player, {
         title: t("kaw.town.admin.tier"),
-        entries: TIERS.map((_, i) => ({ text: tierName(i), run: () => (setTier(town, i), done("kaw.town.admin.done")) })),
+        entries: [...TIERS.map((_, i) => ({ text: tierName(i), run: () => chooseTier(player, town, i) })), back],
       }) },
       { text: t("kaw.town.admin.citizen"), icon: "textures/ui/icon_steve", run: () => list(player, {
         title: t("kaw.town.admin.citizen"),
-        entries: JOB_IDS.map(id => ({ text: jobName(id), icon: JOBS[id].icon, run: () => (spawnCitizen(town, id), done("kaw.town.admin.done")) })),
+        entries: [...JOB_IDS.map(id => ({ text: jobName(id), icon: JOBS[id].icon, run: () => (spawnCitizen(town, id), done("kaw.town.admin.done")) })), back],
       }) },
       { text: t("kaw.town.admin.reputation"), icon: "textures/ui/permissions_member_star", run: () => (addReputation(player, 250), done("kaw.town.admin.done")) },
       { text: t(town.crowned ? "kaw.town.admin.uncrown" : "kaw.town.admin.crown"), icon: "textures/kaw/item/gemstone_crown", run: () => {
@@ -86,6 +93,7 @@ async function menu(player) {
         done("kaw.town.admin.done");
       } },
       { text: t("kaw.town.admin.rise"), icon: "textures/items/iron_sword", run: () => void rise(town) },
+      { text: t("kaw.admin.back"), run: openAdmin },
     ],
   });
 }
