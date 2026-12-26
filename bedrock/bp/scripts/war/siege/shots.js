@@ -43,8 +43,8 @@ function reveal(own, dimension, from, v) {
   const name = `kaw_wurf_${own.born % 1000}_${areas}`, corner = d => ({ x: goal.x + d, y: 0, z: goal.z + d });
   try {
     if (!world.tickingAreaManager.hasCapacity({ dimension, from: corner(-16), to: corner(16) })) return;
-    areas++;
     world.tickingAreaManager.createTickingArea(name, { dimension, from: corner(-16), to: corner(16) }).catch(() => undefined);
+    areas++;                                                              // (erst jetzt: Wirft das Spiel, zählte sonst einer mit, den es nie gab)
     system.runTimeout(() => {
       areas--;
       try {

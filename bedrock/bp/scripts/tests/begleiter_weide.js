@@ -92,7 +92,8 @@ probe("Hoftiere", async t => {
   equal([woolOf(sheep), sheep.getComponent("minecraft:color").value, bag.getItem(0)?.amount], [14, 14, 2], "Schaf rot gefärbt");
   hold("minecraft:shears");
   await tap(sheep);
-  const wool = drops();
+  // (Siegelsplitter eines Drachen aus einer früheren Probe erscheinen immer wieder: Kostbares lässt boss/core/keep.js nicht verlorengehen)
+  const wool = drops().filter(id => !/_seal_shard$/.test(id));
   ok(sheep.hasComponent("minecraft:is_sheared") && wool.length > 0 && wool.every(id => id === "minecraft:red_wool"), `Scheren: ${wool}`);
   ok(inHand() === "minecraft:shears", "Schere weg");
   sheep.triggerEvent("kaw:grazed");

@@ -1,6 +1,7 @@
 // Gegenprobe der Kriegskapitel mit frischen Augen (docs/abdeckung/gegenprobe_be_krieg.md): was dort gefunden und behoben wurde, bleibt behoben.
 import { system, world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
+import { gameTime } from "../core/clock.js";
 import { alive } from "../core/combat.js";
 import { tally } from "../core/walk.js";
 import { raise, dismiss } from "../war/army/men.js";
@@ -114,14 +115,49 @@ probe("Gegenprobe Krieg: Gefolge", async ({ ok, player, dimension, at, wait }) =
     await wait(1);
   }
   await wait(40);
-  // (`recall`: Er ließ von selbst ab – der Gegner war nicht etwa gefallen)
-  const broke = men.filter(f => f.recall).length;
+  // (`letGo`: Er ließ von selbst ab – der Gegner war nicht etwa gefallen)
+  const broke = men.filter(f => f.letGo).length;
   say("Gefecht und Weitermarsch", { "im Kampf": busy, "ließen ab": broke, weit: far(), "Gegner lebt": foe.isValid && alive(foe) });
   ok(busy >= 2 && broke >= 2 && far() < 14, `der Herr zieht weiter: ${busy} waren im Kampf, ${broke} ließen ab, der letzte ist ${far().toFixed(1)} Blöcke zurück`);
   if (foe.isValid) foe.remove();
   strip("air");
   for (const m of menOf(me.id)) dismiss(m);
 }, { seconds: 90 });
+
+probe("Gegenprobe Krieg: Heerbann, Ross und Verwaiste", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player({ at: { x: at.x - 10.5, y: at.y, z: at.z + 0.5 } });
+  me.addEffect("resistance", 20000, { amplifier: 255, showParticles: false });
+  // Aufgebotene Bauern stellen sich einem Gegner von selbst (ein Merkfeld hieß doppelt, und sie sahen zu)
+  const farmer = raise(me, "spearman", dimension, { x: at.x - 8, y: at.y, z: at.z }, { more: { lv: gameTime() + 24000 } }), foe = dimension.spawnEntity("minecraft:husk", { x: at.x - 3, y: at.y, z: at.z });
+  for (const effect of ["resistance", "weakness"]) foe.addEffect(effect, 20000, { amplifier: 255, showParticles: false });
+  let fought = false;
+  for (let i = 0; i < 20 && !fought; i++) {
+    await wait(5);
+    fought = farmer.target?.id === foe.id;
+  }
+  ok(fought, "der Heerbann greift niemanden an");
+  foe.remove();
+  dismiss(farmer.me);
+  // Wer entlassen wird, lässt ein Pferd zurück, das sich wieder reiten lässt
+  const rider = raise(me, "lancer", dimension, { x: at.x + 8, y: at.y, z: at.z });
+  rider.me.sw = true;
+  for (let i = 0; i < 20 && !rider.mount?.isValid; i++) await wait(5);
+  const horse = rider.mount;
+  if (ok(!!horse?.isValid, "der Lanzenreiter bekam kein Ross")) {
+    const ridden = horse.hasComponent("minecraft:can_power_jump");
+    dismiss(rider.me);
+    await wait(5);
+    equal([ridden, horse.isValid && horse.hasComponent("minecraft:can_power_jump"), horse.isValid && horse.getDynamicProperty("kaw:rider") === undefined], [false, true, true], "Ross: erst geritten, dann frei");
+    if (horse.isValid) horse.remove();
+  }
+  // Ein Heerhaufen ist vorbei, seine Leute lagen im Ungeladenen: Sie ziehen ab. Eine Turmwache bleibt
+  const realm = realmOf("dornfels"), post = [at.x, at.y, at.z], lost = [0, 1, 2].map(i => muster(dimension, "footman", realm, { x: at.x + i * 2, y: at.y, z: at.z + 8 }, { raid: "raid987654", goal: post }));
+  const guard = muster(dimension, "footman", realm, { x: at.x, y: at.y, z: at.z - 10 }, { raid: "patrol", goal: post });
+  await wait(60);
+  equal([lost.filter(f => f.entity.isValid).length, guard.entity.isValid], [0, true], "verwaiste Krieger, Turmwache");
+  if (guard.entity.isValid) vanish(guard);
+  for (const m of menOf(me.id)) dismiss(m);
+}, { seconds: 60 });
 
 probe("Gegenprobe Krieg: In der Spur", async ({ ok, player, dimension, at, wait }) => {
   const { me } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 11.5 } }), men = [];

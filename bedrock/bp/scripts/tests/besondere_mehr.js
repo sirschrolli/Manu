@@ -5,7 +5,7 @@ import { afterDamage } from "../core/damage.js";
 import { stat } from "../core/stats.js";
 import { job } from "../core/time.js";
 import { emerge } from "../mobs/beasts/burrows.js";
-import { enter, strike } from "../world/places.js";
+import { enter, placesNear, strike } from "../world/places.js";
 import { probe } from "./lib/probe.js";
 
 let log = [];
@@ -80,11 +80,14 @@ probe("Meer, Beute und Boden", async ({ ok, player, dimension, at, wait }) => {
   enter("overworld", 0, 0, { k: "fae_market", v: 0, p: [x + 12, y, z], s: 3 });
   me.teleport({ x: x - 13, y, z: z + 0.5 });
   const wisp = dimension.spawnEntity("kingdomsatwar:fae_wisp", { x: x - 9, y: y + 2, z: z + 0.5 });
+  // (erst sieht es sich vierzehn Sekunden lang nach Ruinentruhen um, dann nimmt es das nächste Bauwerk)
+  const seen = [];
   const led = await until(() => {
+    if (wisp.isValid) seen.push([wisp.location.x - x, wisp.location.y - y, wisp.location.z - z].map(Math.round).join("/"));
     if (wisp.isValid && Math.hypot(wisp.location.x - me.location.x, wisp.location.z - me.location.z) > 6) me.teleport({ x: Math.min(x + 12, wisp.location.x - 4), y, z: z + 0.5 });
     return !wisp.isValid;
-  }, 600, 10);
-  ok(led && me.location.x > x, `das Irrlicht führt zum Bauwerk (${led} T)`);
+  }, 900, 10);
+  ok(led && me.location.x > x, `das Irrlicht führt zum Bauwerk (${led} T; Irrlicht ${seen.filter((s, i) => i % 9 === 0)}, Spieler ${Math.round(me.location.x - x)}; nah: ${placesNear(dimension, { x: x - 9, y: y + 2, z }, 112).slice(0, 4).map(q => `${q.kind} ${q.x},${q.y},${q.z}`)})`);
   if (wisp.isValid) wisp.remove();
   strike("overworld", 0, 0);
 
@@ -107,6 +110,6 @@ probe("Meer, Beute und Boden", async ({ ok, player, dimension, at, wait }) => {
   world.setDifficulty(Difficulty.Peaceful);
   await wait(50);
   world.setDifficulty(before);
-  ok(!wolf.isValid && !ghoul.isValid && cow.isValid, "friedlich: Monster fort, Tiere noch da");
+  ok(!wolf.isValid && !ghoul.isValid && cow.isValid, `friedlich: Monster fort, Tiere noch da (Werwolf ${wolf.isValid}, Grabwächter ${ghoul.isValid}, Kuh ${cow.isValid})`);
   world.setTimeOfDay(time);
 }, { seconds: 150 });

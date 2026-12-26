@@ -18,7 +18,7 @@ import { everyFighter, fighterOf, roomFor } from "../fighter.js";
 import { enemies } from "./lords.js";
 import { has, raidFactor, realmOf, seatOf, shortName } from "./realms.js";
 import { atWar, isConquered, wars } from "./state.js";
-import { falls, keep, muster, vanish, warriorsOf } from "./warriors.js";
+import { chores, falls, keep, muster, vanish, warriorsOf } from "./warriors.js";
 import { rules } from "../siege/impacts.js";
 
 const DAY = 24000, INTERVAL = 3 * DAY, PRESENT = 96, MUSTER = 44, PLUNDER = 10, DEFEND = 18, QUIET = 300, GIVE_UP = 14400, RETREAT = 1000, SIGHT = 160;
@@ -208,6 +208,16 @@ every(20, () => {
 
 /** Siedlung -> wann wieder nach einem Sammelplatz gesucht wird (rings nur Wasser oder Dächer: Das ändert sich nicht alle fünf Sekunden) */
 const seekAgain = new Map();
+/**
+ * Sein Heerhaufen ist längst vorbei: Die Siedlung lag verlassen da, oder er stand beim Abzug im Ungeladenen. Dann zieht auch er ab, sobald er wieder geladen ist –
+ * sonst stünden die Leute jedes solchen Zugs für immer kämpfend in der Siedlung. (`raid` heißt bei einer Turmwache „patrol“, nur ein Heerhaufen trägt eine Nummer.)
+ */
+chores.push(f => {
+  if (!/^raid\d/.test(f.w.raid ?? "") || raids().some(raid => raid.id === f.w.raid)) return false;
+  vanish(f);
+  return true;
+});
+
 // Ist es Zeit? Für jeden, der in seiner Siedlung ist und mit einem Reich im Krieg liegt
 every(100, () => {
   if (rules().raids === false) return;

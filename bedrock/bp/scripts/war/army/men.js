@@ -198,7 +198,10 @@ export function dismiss(me) {
     const { entity } = f, p = entity.location;
     particle(entity.dimension, "poof", { ...p, y: p.y + 1 }, { count: 12, spread: { x: 0.3, y: 0.6, z: 0.3 }, speed: 0.02 });
     f.dead = true;
-    if (f.mount?.isValid) f.mount.getComponent("minecraft:rideable")?.ejectRiders();
+    if (f.mount?.isValid) {
+      f.mount.getComponent("minecraft:rideable")?.ejectRiders();
+      emit("riderless", { horse: f.mount, lord: me.o });                   // (steed.js macht wieder ein Pferd daraus)
+    }
     entity.remove();
   }
   strike(me);

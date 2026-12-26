@@ -117,7 +117,7 @@ function aim(f, now) {
       f.unseen = spots(f, target) ? 0 : (f.unseen ?? 0) + 1;
       if (!ordered && !f.wish && f.me.m === FOLLOW && leftBehind(f, q, now)) {
         f.target = undefined;
-        f.recall = now + 100;
+        f.letGo = now + 100;
       } else if (far > (ordered ? ORDERED.far : SIGHT * 1.3) || f.unseen > (ordered ? ORDERED.unseen : 4) || post && !ordered && Math.hypot(p.x - post[0], p.z - post[2]) > LEASH + 14 || !mayAttack(f, target)) f.target = undefined;
     }
     if (f.target) {
@@ -130,7 +130,7 @@ function aim(f, now) {
     }
     hands(f, 0);
   }
-  if (now < (f.recall ?? 0)) return;
+  if (now < (f.letGo ?? 0)) return;
   // erst, wer ihm im Weg steht, dann der Befehl, dann alle anderen
   const found = pick(f, now), p = entity.location, q = found?.location, close = !!q && Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) < 5;
   if (!close && f.wish && resume(f, now)) return;

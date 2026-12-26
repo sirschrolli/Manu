@@ -2,6 +2,7 @@
 // Ross, desto härter der Stoß. Fällt der Reiter, bleibt das Ross seinem Herrn.
 import { world } from "@minecraft/server";
 import { look } from "../../core/body.js";
+import { on } from "../../core/bus.js";
 import { alive, push } from "../../core/combat.js";
 import { onDamage } from "../../core/damage.js";
 import { particle, sound } from "../../core/fx.js";
@@ -181,3 +182,5 @@ world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
   const f = fighterOf(deadEntity);
   if (f?.mount?.isValid && f.me?.o) release(f.mount, f.me.o);
 });
+// Auch wenn er entlassen wird – sonst bliebe es für immer „geritten“: Es graste nicht, flöhe nicht und ließe sich nicht lenken
+on("riderless", ({ horse, lord }) => release(horse, lord));

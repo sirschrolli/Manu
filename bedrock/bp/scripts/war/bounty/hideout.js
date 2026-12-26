@@ -96,6 +96,8 @@ export function settleCamp(dimension, gang) {
 }
 
 const missing = new Map();
+/** Bande -> wo ihr Hauptmann zuletzt gesehen wurde */
+const stood = new Map();
 /** Bande -> wann sie wieder nach einem Platz sucht (nur Wasser oder Gebautes ringsum: Das ändert sich nicht jeden Augenblick) */
 const seekAgain = new Map();
 every(40, () => {
@@ -123,13 +125,17 @@ every(40, () => {
         continue;
       }
       // Ist der Hauptmann fort, ohne dass ihn jemand besiegt hat (friedlich, Befehl), führt bald ein neuer die Bande
-      if (far > 48 || !dimension.isChunkLoaded(gang) || gang.captain && world.getEntity(gang.captain)?.isValid && alive(world.getEntity(gang.captain))) {
+      // (Stand er zuletzt, wo jetzt nichts geladen ist, ist er nicht fort, sondern nur nicht zu sehen: Sonst käme ein zweiter)
+      const chief = gang.captain && world.getEntity(gang.captain), here = chief?.isValid && alive(chief);
+      if (here) stood.set(gang.id, chief.location);
+      const last = stood.get(gang.id);
+      if (far > 48 || !dimension.isChunkLoaded(gang) || here || last && !dimension.isChunkLoaded(last)) {
         missing.delete(gang.id);
         continue;
       }
       const n = (missing.get(gang.id) ?? 0) + 1;
       missing.set(gang.id, n);
-      if (n >= 4 && world.getDifficulty() !== "Peaceful") {
+      if (n >= (last ? 4 : 30) && world.getDifficulty() !== "Peaceful") {      // (nach einem Neustart weiß niemand, wo er stand: dann eine Minute warten)
         missing.delete(gang.id);
         captain(dimension, gang, gang);
       }
