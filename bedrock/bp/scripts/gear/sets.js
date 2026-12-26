@@ -49,7 +49,7 @@ const SCALES = {
 export const HIDDEN = "kaw_hidden";
 
 /** Hüte und Helme, die schon allein etwas können. */
-const HEADS = new Set(["dusk_hood", "nightsteel_helmet", "abyssite_helmet", "creator_halo", "shattered_crown", "listener_helmet", "emberwalker_helmet"]);
+const HEADS = new Set(["dusk_hood", "nightsteel_helmet", "abyssite_helmet", "creator_halo", "listener_helmet", "emberwalker_helmet"]);
 // beim Ablegen noch einmal: Dann enden die Zustände
 whileWorn("Rüstungssätze", 10, own => HEADS.has(own.head) || !!own.sets.ice_dragon_scale || !!own.sets.dusk || Object.values(own.sets).includes(4), player => plays(player) && dressed(player), dressed);
 
@@ -72,15 +72,19 @@ function dressed(player) {
   unseen(player, "daemmer", own.sets.dusk ? 0.85 ** own.sets.dusk * (hidden ? 0.4 : 1) : undefined);
   aura(player, "night_vision", 0, "shadow_helmet", (own.head === "nightsteel_helmet" || own.head === "abyssite_helmet") && realm(dimension) === "shadow_world");
   aura(player, "night_vision", 0, "creator_halo", own.head === "creator_halo" && dim(player));
-  // Die Splitterkrone lässt sanft fallen (Schleichen: normal)
-  const v = player.getVelocity();
-  const sinking = own.head === "shattered_crown" && !sneaking && inAir(player) && (v.y < -0.35 || !!player.getEffect("slow_falling"));
-  aura(player, "slow_falling", 0, "shattered_crown", sinking);
   if (own.head === "listener_helmet" && player.getEffect("darkness") && !bossNear(player)) player.removeEffect("darkness");
   if (own.sets.ice_dragon_scale) clear(player, "chilled");
   lavaSight(player, own.head === "emberwalker_helmet" && inLava(player));
   if (own.sets.listener === 4 && sneaking && ready(player, "listener", 40)) listen(player);
 }
+
+/** Die Splitterkrone lässt sanft fallen, sobald er zweieinhalb Blöcke gefallen ist: So schnell ist er dann (Schleichen: normal). */
+function sink(player) {
+  const falling = worn(player).head === "shattered_crown" && !player.isSneaking && inAir(player) && (player.getVelocity().y < -0.57 || !!player.getEffect("slow_falling"));
+  aura(player, "slow_falling", 0, "shattered_crown", falling);
+}
+// (jeden Tick wie in Java: Ein Sturz aus fünf Blöcken dauert ab da nur noch vier)
+whileWorn("Splitterkrone", 1, own => own.head === "shattered_crown", player => plays(player) && sink(player), sink);
 
 // ------------------------------------------------------------------------------------------- Glutwandler
 const FOG = "kaw_lava";

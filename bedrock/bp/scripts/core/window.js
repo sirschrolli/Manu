@@ -42,12 +42,17 @@ world.afterEvents.entitySpawn.subscribe(guard("Pfeil", ({ entity }) => {
   flights.set(entity.id, { speed: Math.hypot(x, y, z), tick: system.currentTick });
 }));
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => flights.delete(removedEntityId));
+/** Wie schnell dieser Pfeil jetzt noch fliegt (`now`, Blöcke je Tick) und ob er vom voll gespannten Bogen kam (`full`: Dann trifft er zufällig bis zur Hälfte härter). */
+export function flight(id) {
+  const { speed, tick } = flights.get(id) ?? { speed: 2.5, tick: system.currentTick };
+  return { now: speed * 0.99 ** (system.currentTick - tick), full: speed > 2.8 };
+}
 /** Was ein Geschoss ausrichtet: ein Pfeil je nach Tempo und Bogen, voll gespannt zufällig bis zur Hälfte mehr; die eigenen wie in Java. */
 function rawShot(player, { id, typeId }) {
   if (typeId !== ARROW) return typeId === TRIDENT ? 8 : DAMAGE[typeId];
-  const { speed, tick } = flights.get(id) ?? { speed: 2.5, tick: system.currentTick }, power = held(player)?.getComponent("minecraft:enchantable")?.getEnchantment("power")?.level ?? 0;
-  const full = Math.ceil(speed * 0.99 ** (system.currentTick - tick) * (2 + (power ? 0.5 * power + 0.5 : 0)));
-  return speed > 2.8 ? full + Math.floor(Math.random() * (full / 2 + 2)) : full;
+  const { now, full } = flight(id), power = held(player)?.getComponent("minecraft:enchantable")?.getEnchantment("power")?.level ?? 0;
+  const whole = Math.ceil(now * (2 + (power ? 0.5 * power + 0.5 : 0)));
+  return full ? whole + Math.floor(Math.random() * (whole / 2 + 2)) : whole;
 }
 world.afterEvents.projectileHitEntity.subscribe(guard("Schuss im Fenster eines anderen", event => {
   const { projectile, source: player } = event, target = event.getEntityHit()?.entity;

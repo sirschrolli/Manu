@@ -247,6 +247,8 @@ export function homeward(player) {
 let anchorAt = () => undefined;
 export const anchors = fn => void (anchorAt = fn);
 const TEXTS = { void: "message.kingdomsatwar.void.spat_out", abyss: "message.kingdomsatwar.abyss.spat_out" };
+/** So unsanft spuckt eine Welt aus: der Abgrund (Java AbyssGate) ein wenig härter als die Leere (VoidGate). */
+const spat = realm => realm.name === "abyss" ? { harm: 10, dizzy: 140, pitch: 0.4, color: "§c" } : { harm: 8, dizzy: 120, pitch: 0.5, color: "§5" };
 const safe = new Map();
 
 /** Die Welt spuckt ihn wieder aus: am nächsten Anker, sonst am letzten festen Grund. Verwundet und geblendet – außer im Kreativmodus. */
@@ -266,13 +268,14 @@ async function spitOut(player, realm) {
       player.teleport(spot, spot.yaw === undefined ? {} : { rotation: { x: 0, y: spot.yaw } });
     }
     if (!player.isValid) return;
+    const { harm, dizzy, pitch, color } = spat(realm);
     if (player.getGameMode() !== "Creative") {
       effect(player, "blindness", 60);
-      effect(player, "nausea", 120);
-      hurt(player, 8, undefined, "void");
+      effect(player, "nausea", dizzy);
+      hurt(player, harm, undefined, "void");
     }
-    soundTo(player, "mob.endermen.portal", { pitch: 0.5 });
-    if (TEXTS[realm.name]) actionbar(player, "§5", t(TEXTS[realm.name]));
+    soundTo(player, "mob.endermen.portal", { pitch });
+    if (TEXTS[realm.name]) actionbar(player, color, t(TEXTS[realm.name]));
   } finally {
     under.delete(player.id);
   }

@@ -1,10 +1,10 @@
 // Härte der Monster (Java: rules/Hardness, rules/HardCombat): doppelt so viel Leben, 50 % härtere Treffer, giftige Hiebe, und wer sie in Ruhe
-// lässt, muss von vorn anfangen. Bosse haben ihre eigenen Zahlen (boss/) – nur die drei, die außerhalb ihres Gerüsts kämpfen, haben sie hier: der
-// Wilde Jäger (events/hunt), der Enderdrache und der Aschenkönig. Wie weit Feinde wittern, steht in tools/kaw/combat.py und scent.js.
+// lässt, muss von vorn anfangen. Bosse haben ihre eigenen Zahlen (boss/, der Wilde Jäger in events/hunt) – nur die beiden, die das Spiel selbst führt, haben
+// sie hier: der Enderdrache und der Aschenkönig. Wie weit Feinde wittern, steht in tools/kaw/combat.py und scent.js.
 import { Difficulty, system, world } from "@minecraft/server";
 import { alive, effect, heal, health } from "../core/combat.js";
 import { answer, ask } from "../core/bus.js";
-import { afterDamage, onDamage } from "../core/damage.js";
+import { afterDamage, measure, onDamage } from "../core/damage.js";
 import { all, kind } from "../core/kinds.js";
 import { ENEMIES, MEMBERS } from "../data/combat.js";
 import { every, later } from "../core/time.js";
@@ -46,21 +46,26 @@ export function fortify(mob, factor) {
  * auch die, die schon vor dieser Regel in der Welt waren. Eigene Zahlen haben die Krieger der Reiche (war/realm/warriors.js) und die Spiegelbilder
  * (dungeon/mirror/image.js).
  */
-const harden = (mob, more) => later(2, () => mob.isValid && alive(mob) && !mob.getEffect("health_boost") && toughen(mob, more), "Härte");
-kind(Object.keys(ENEMIES).filter(id => !MEMBERS[id] && !/:(realm_|mirror_image)/.test(id)), { spawn: mob => harden(mob), load: mob => harden(mob) });
+const harden = mob => later(2, () => mob.isValid && alive(mob) && !mob.getEffect("health_boost") && toughen(mob), "Härte");
+kind(Object.keys(ENEMIES).filter(id => !MEMBERS[id] && !/:(realm_|mirror_image)/.test(id)), { spawn: harden, load: harden });
 
 /**
- * Bosse in Java, die hier außerhalb des Bossgerüsts kämpfen: ein Viertel mehr Leben, 15 % härtere Treffer, und in Ruhe gelassen heilen sie sich wie jeder Boss. Beim
- * Enderdrachen steckt das Viertel in seinen Schuppen (er nimmt vier Fünftel des Schadens): Seine Leiste und seine Kristalle rechnen mit den zweihundert Leben, die das
- * Spiel ihm gibt. Der Aschenkönig hat in Bedrock ohnehin sechshundert (in Java 375).
+ * Die beiden Bosse des Spiels: ein Viertel mehr Leben, 15 % härtere Treffer, und in Ruhe gelassen heilen sie sich wie jeder Boss. Sie behalten das Leben, das das Spiel
+ * ihnen gibt (der Drache zweihundert wie in Java, der Aschenkönig sechshundert statt dreihundert), denn mit dem rechnen ihre Leisten, Kristalle und Gestalten. Dafür kommt
+ * von jedem Treffer so viel an, dass sie genau so viel aushalten wie dort: 250 und 375.
  */
-const HUNTSMAN = "kingdomsatwar:wild_huntsman", DRAGON = "minecraft:ender_dragon", CHIEFS = new Set([HUNTSMAN, DRAGON, "minecraft:wither"]), CHIEF = { health: 1.25, damage: 1.15 };
-kind(HUNTSMAN, { spawn: mob => harden(mob, CHIEF.health / HEALTH), load: mob => harden(mob, CHIEF.health / HEALTH) });
-onDamage("Härte: Bosse ohne Gerüst", 30, hit => {
-  if (hit.target.typeId === DRAGON) hit.amount /= CHIEF.health;
-  if (CHIEFS.has(hit.attacker?.typeId) && !isMonster(hit.target)) hit.amount *= CHIEF.damage;
+const WITHER = "minecraft:wither", BORN = { "minecraft:ender_dragon": 200, [WITHER]: 300 }, CHIEF = { health: 1.25, damage: 1.15 };
+/** So viel von seinem Leben hier ist einer seiner Lebenspunkte in Java. */
+const worth = boss => (health(boss)?.effectiveMax ?? BORN[boss.typeId]) / (BORN[boss.typeId] * CHIEF.health);
+onDamage("Härte: Bosse des Spiels", 30, hit => {
+  if (BORN[hit.attacker?.typeId] && !isMonster(hit.target)) hit.amount *= CHIEF.damage;
 });
-answer("regeneration", asked => (CHIEFS.has(asked.entity.typeId) ? bossRest(asked) : undefined));
+onDamage("Zähigkeit: Bosse des Spiels", 210, hit => {
+  if (BORN[hit.target.typeId]) hit.amount *= worth(hit.target);
+});
+measure((target, amount) => (BORN[target.typeId] ? amount / worth(target) : amount));
+// Der Aschenkönig heilt in Java außerdem jede Sekunde einen Punkt, auch mitten im Kampf (WitherBoss.customServerAiStep); in Bedrock tut er es nicht (gemessen)
+answer("regeneration", asked => (BORN[asked.entity.typeId] ? bossRest(asked) + (asked.entity.typeId === WITHER ? worth(asked.entity) : 0) : undefined));
 
 /** Wo der gewöhnliche Hieb in Bedrock schwächer oder stärker ausfällt als in der Java-Fassung (Waffen zählen dort anders). Gemessen. */
 const HITS = { "minecraft:piglin_brute": 13 / 10, "minecraft:wither_skeleton": 8 / 9, "minecraft:zombie_pigman": 8 / 9 };
@@ -102,7 +107,7 @@ afterDamage("Giftige Treffer", hit => {
  * der letzten Wunde) mit den Leben je Sekunde – Bosse etwa mit `answer("regeneration", bossRest)`.
  */
 const wounded = new Map();
-const isBoss = entity => CHIEFS.has(entity.typeId) || (entity.getComponent("minecraft:type_family")?.hasTypeFamily("kaw_boss") ?? false);
+const isBoss = entity => !!BORN[entity.typeId] || (entity.getComponent("minecraft:type_family")?.hasTypeFamily("kaw_boss") ?? false);
 afterDamage("Wunden", hit => {
   if (isEnemy(hit.target) || isBoss(hit.target)) wounded.set(hit.target.id, { mob: hit.target, last: system.currentTick });
 });
