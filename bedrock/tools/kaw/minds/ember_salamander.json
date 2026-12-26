@@ -53,7 +53,7 @@
     },
     "kaw:walk": {"minecraft:movement": {"value": 0.24}, "minecraft:behavior.random_stroll": {"priority": 10, "speed_multiplier": 0.85, "xz_dist": 10, "y_dist": 7, "interval": 100}},
     "kaw:follow": {
-      "minecraft:behavior.follow_owner": {"priority": 4, "speed_multiplier": 1.2, "start_distance": 10, "stop_distance": 2.5},
+      "minecraft:behavior.follow_owner": {"priority": 4, "speed_multiplier": 1.2, "start_distance": 6, "stop_distance": 2.5},
       "minecraft:behavior.owner_hurt_by_target": {"priority": 1},
       "minecraft:behavior.owner_hurt_target": {
         "priority": 2,

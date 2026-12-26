@@ -32,12 +32,14 @@ export function giveBeast(player, name) {
   const beast = player.dimension.spawnEntity(idOf(name), before(player, 4));
   later(2, () => {
     if (!beast.isValid) return;
-    if (isPet(beast)) tame(petOf(beast), player);
-    else {
-      beast.triggerEvent("minecraft:ageable_grow_up");
+    // Manches kommt als Junges: erst groß werden, dann zähmen – was dazu gehört, ist einen Augenblick später da
+    if (beast.hasComponent("minecraft:is_baby")) beast.triggerEvent("minecraft:ageable_grow_up");
+    later(2, () => {
+      if (!beast.isValid || !player.isValid) return;
+      if (isPet(beast)) return void tame(petOf(beast), player);
       beast.getComponent("minecraft:tamemount")?.tameToPlayer(true, player);
       bond(beast, player);
-    }
+    }, "Tier vom Spielleiter");
   }, "Tier vom Spielleiter");
   const bag = player.getComponent("minecraft:inventory").container;
   for (const id of MOUNTS[name] ?? []) bag.addItem(new ItemStack(id.includes(":") ? id : `minecraft:${id}`));

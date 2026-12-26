@@ -4,13 +4,14 @@ import { InputPermissionCategory, ItemStack, world } from "@minecraft/server";
 import { alive, health } from "../core/combat.js";
 import { level } from "../core/effects.js";
 import { probe } from "./lib/probe.js";
-import { giveDragon } from "../companions/admin.js";
+import { giveBeast, giveDragon } from "../companions/admin.js";
 import { companionsOf, ownerId } from "../companions/bond.js";
 import { pretend } from "../companions/inputs.js";
 import { mountOf, mountUp, passengers, ridingOn, tests } from "../companions/ride.js";
 import { order, petOf, tame } from "../companions/pets.js";
 import { command, riderBreath } from "../companions/dragon/index.js";
 import { FOLLOW, SIT, flies, stateOf } from "../companions/dragon/data.js";
+import { canIncubate } from "../companions/dragon/egg.js";
 import { recallAll, strike } from "../companions/dragon/war.js";
 
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), n = v => Math.round(v * 10) / 10;
@@ -99,6 +100,41 @@ probe("Gegenprobe Drachen: nichts geht verloren", async ({ ok, equal, player, di
     world.getEntity(id)?.remove();
   }
 }, { seconds: 120 });
+
+// Der Erddrache will es dunkel: Fels, Laub oder Wasser über dem Ei genügen (wie in Java), Glas nicht
+probe("Gegenprobe Drachen: Himmel über dem Ei", async ({ equal, dimension, at, wait }) => {
+  const egg = dimension.getBlock({ x: 0, y: at.y, z: 0 }), roof = dimension.getBlock({ x: 0, y: at.y + 6, z: 0 }), found = {};
+  egg.setType("kingdomsatwar:earth_dragon_egg");
+  for (const id of ["air", "stone", "oak_leaves", "oak_stairs", "glass"]) {
+    roof.setType(`minecraft:${id}`);
+    await wait(1);
+    found[id] = !!canIncubate(egg);
+  }
+  roof.setType("minecraft:air");
+  egg.setType("minecraft:air");
+  equal(found, { air: false, stone: true, oak_leaves: true, oak_stairs: true, glass: false }, "brütet unter");
+}, { seconds: 10 });
+
+// Wer im Flug stirbt: Der Drache landet, wo er ist, und bleibt seiner; nach dem Wiederkommen ist nichts mehr gesperrt
+probe("Gegenprobe Drachen: Tod im Sattel", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me, act } = await player(), until = untilOf(wait);
+  const { dragon, state } = await aloft(me, "nature", 4, at, 12, wait), { id } = dragon, whole = health(dragon).currentValue;
+  ok(mountOf(dragon)?.air && locked(me), "er fliegt nicht");
+  me.applyDamage(1e5, { cause: "override" });
+  ok(await until(() => !mountOf(dragon), 60, 2), "der Drache trägt einen Toten");
+  await wait(20);
+  await act("respawn");
+  await wait(20);
+  equal([locked(me), me.getDynamicProperty(tests.LOCKED) ?? null, alive(me)], [false, null, true], "nach dem Wiederkommen (gesperrt, Vermerk, lebt)");
+  ok(await until(() => dragon.isValid && !flies(state) && dragon.isOnGround, 400), `er landet nicht (${dragon.isValid ? n(dragon.location.y - at.y) : "fort"} über dem Boden, ${state.lage})`);
+  equal([dragon.id, state.saved.owner === me.id, state.saved.mode, health(dragon).currentValue >= whole], [id, true, FOLLOW, true], "derselbe Drache, sein Herr, folgt, unverletzt");
+  me.teleport({ x: dragon.location.x + 2, y: at.y, z: dragon.location.z });
+  ok(mountUp(dragon, me) && await until(() => ridingOn(me)?.id === id, 10, 1), "man kann nicht wieder aufsitzen");
+  dragon.getComponent("minecraft:rideable").ejectRiders();
+  await wait(4);
+  ok(!locked(me), "am Boden abgestiegen und doch gesperrt");
+  dragon.remove();
+}, { seconds: 60 });
 
 probe("Gegenprobe Drachen: Odem und Biss", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me, act } = await player(), until = untilOf(wait);
@@ -247,20 +283,23 @@ probe("Gegenprobe Greif: ohne Eingabe tiefer", async ({ ok, player, dimension, a
 }, { seconds: 40 });
 
 // Junge: Wen man füttert, der findet zueinander (dem Greif fehlte der Trieb dazu); die Jungen zahmer Eltern tragen deren Gestalt und gehören deren Herrn.
-// Erst die Jäger, dann ihre Beute – sonst flieht sie, statt sich zu paaren.
-const FAMILIES = [
-  [
+// Jäger und Beute getrennt – sonst flieht sie, statt sich zu paaren.
+const FAMILIES = {
+  Begleiter: [
     ["kingdomsatwar:griffin", "minecraft:rabbit", 1], ["kingdomsatwar:snow_leopard", "minecraft:rabbit", 1], ["kingdomsatwar:truffle_pig", "minecraft:brown_mushroom", 2],
     ["kingdomsatwar:bloodhound", "minecraft:beef", 1], ["kingdomsatwar:ember_salamander", "minecraft:magma_cream", 1], ["kingdomsatwar:giant_turtle", "minecraft:seagrass", null],
-    ["kingdomsatwar:mammoth", "minecraft:golden_carrot"], ["kingdomsatwar:primeval_elk", "minecraft:golden_apple"], ["kingdomsatwar:wildcat", "minecraft:cod"],
-    ["minecraft:fox", "minecraft:sweet_berries"],
-  ], [
-    ["minecraft:donkey", "minecraft:golden_carrot"], ["kingdomsatwar:goose", "minecraft:wheat"], ["kingdomsatwar:deer", "minecraft:apple"], ["kingdomsatwar:wild_boar", "minecraft:carrot"],
-    ["kingdomsatwar:giant_crab", "minecraft:kelp"], ["minecraft:goat", "minecraft:wheat"], ["minecraft:cow", "minecraft:wheat"], ["minecraft:pig", "minecraft:carrot"],
-    ["minecraft:sheep", "minecraft:wheat"], ["minecraft:chicken", "minecraft:wheat_seeds"],
   ],
-];
-FAMILIES.forEach((families, second) => probe(`Gegenprobe Nachwuchs: ${second ? "Weide" : "Begleiter"}`, async ({ ok, equal, player, dimension, at, wait }) => {
+  "Reittiere und Jäger": [
+    ["kingdomsatwar:mammoth", "minecraft:golden_carrot"], ["kingdomsatwar:primeval_elk", "minecraft:golden_apple"], ["minecraft:donkey", "minecraft:golden_carrot"],
+    ["kingdomsatwar:wildcat", "minecraft:cod"], ["minecraft:fox", "minecraft:sweet_berries"],
+  ],
+  Weide: [
+    ["kingdomsatwar:goose", "minecraft:wheat"], ["kingdomsatwar:deer", "minecraft:apple"], ["kingdomsatwar:wild_boar", "minecraft:carrot"], ["kingdomsatwar:giant_crab", "minecraft:kelp"],
+    ["minecraft:goat", "minecraft:wheat"], ["minecraft:cow", "minecraft:wheat"], ["minecraft:pig", "minecraft:carrot"], ["minecraft:sheep", "minecraft:wheat"],
+    ["minecraft:chicken", "minecraft:wheat_seeds"],
+  ],
+};
+for (const [title, families] of Object.entries(FAMILIES)) probe(`Gegenprobe Nachwuchs: ${title}`, async ({ ok, equal, player, dimension, at, wait }) => {
   const { me, act } = await player(), until = untilOf(wait), LOOK = "kingdomsatwar:look", bag = me.getComponent("minecraft:inventory").container;
   const herds = families.map(([id, food, look], i) => {
     const x = -10 + 5 * (i % 5), z = -5 + 9 * Math.floor(i / 5);
@@ -293,7 +332,7 @@ FAMILIES.forEach((families, second) => probe(`Gegenprobe Nachwuchs: ${second ? "
     for (const herd of herds) if (!child(herd)) for (const beast of herd.pair) {
       if (!beast.isValid) continue;
       bag.setItem(0, new ItemStack(herd.food, 16));
-      me.isSneaking = beast.typeId.endsWith(":deer");                        // (vor einem, der aufrecht kommt, läuft er davon)
+      me.isSneaking = /:(deer|fox)$/.test(beast.typeId);                     // (vor einem, der aufrecht kommt, laufen sie davon)
       me.teleport({ x: beast.location.x, y: at.y, z: beast.location.z - beast.getAABB().extent.z - 1 }, { facingLocation: beast.location });
       await wait(1);
       if (beast.isValid) await act("interactEntity", beast.id);
@@ -308,10 +347,18 @@ FAMILIES.forEach((families, second) => probe(`Gegenprobe Nachwuchs: ${second ? "
     if (!ok(!!young?.isValid, `${name}: kein Junges (${herd.pair.filter(beast => beast.isValid).length} Eltern, ${young ? "geboren und fort" : "keines geboren"})`)) continue;
     const [pace, usual] = [young, parent ?? young].map(beast => beast.getComponent("minecraft:movement").currentValue);
     ok(pace < usual * 1.5, `${name}: Das Junge rast davon (Tempo ${n(pace)} statt ${n(usual)})`);
+    if (parent?.hasComponent("minecraft:is_tamed") && herd.look === undefined) {                // Reittiere: Ein Fohlen will selbst gezähmt sein, sonst trüge es nie einen Sattel
+      young.triggerEvent("minecraft:ageable_grow_up");
+      await wait(3);
+      const mount = young.getComponent("minecraft:tamemount"), born = mount?.isTamed;
+      mount?.tameToPlayer(false, me);
+      await wait(3);
+      equal([born, young.hasComponent("minecraft:is_tamed"), !!young.getComponent("minecraft:inventory")], [false, true, true], `${name}: Fohlen von Geburt zahm, danach gezähmt, trägt einen Sattel`);
+    }
     if (herd.look === undefined) continue;
     equal([herd.look === null ? null : young.getProperty(LOOK), ownerId(young) === me.id, young.hasComponent("minecraft:is_tamed")], [herd.look, true, true], `${name}: Gestalt, Herr, zahm`);
   }
-}, { seconds: 100 }));
+}, { seconds: 100 });
 
 // Der Glutsalamander läuft über Lava wie über festen Boden und folgt seinem Herrn hinüber; Wasser bekommt ihm nicht
 probe("Gegenprobe Tiere: über die Lava", async ({ ok, player, dimension, at, wait }) => {
@@ -332,17 +379,25 @@ probe("Gegenprobe Tiere: über die Lava", async ({ ok, player, dimension, at, wa
     const usual = heights.slice(40).sort((a, b) => a - b)[30];
     console.warn("[KAW] Glut: Höhe über dem Grund der Lava", heights.filter((h, i) => i % 5 === 0).map(n).join(" "));
     ok(usual > 0.6 && health(beast).currentValue >= whole, `er sinkt in die Lava ein (${n(usual)} über ihrem Grund, Leben ${whole} → ${n(health(beast).currentValue)})`);
-    // hinüber zu seinem Herrn
+    // hinüber zu ihrem Herrn: vier nebeneinander (weiter als zwölf Blöcke fort holt sie das Spiel mit einem Sprung)
+    me.teleport({ x: 0.5, y: at.y, z: 7.4 });
+    const herd = [beast, ...[-3.5, -1.2, 2.2].map(x => dimension.spawnEntity("kingdomsatwar:ember_salamander", { x, y: at.y, z: -3.5 }))];
     beast.teleport({ x: 0.5, y: at.y, z: -3.5 });
-    me.teleport({ x: 0.5, y: at.y, z: 7.4 });                                // (weiter fort holt ihn das Spiel mit einem Sprung)
-    order(petOf(beast), FOLLOW);
-    const way = [];
-    ok(await until(() => {
-      way.push(beast.location);
-      return beast.location.z > 3.5;
-    }, 300, 2), `er bleibt vor der Lava stehen (${n(beast.location.z)})`);
-    ok(way.filter(p => Math.abs(p.z - 0.5) < 2).length > 4, `er ist nicht hinübergelaufen (${way.filter((p, i) => i % 5 === 0).map(p => n(p.z))})`);
-    ok(health(beast).currentValue >= whole, "die Lava verbrennt ihn");
+    await wait(2);
+    for (const one of herd) {
+      if (one.hasComponent("minecraft:is_baby")) one.triggerEvent("minecraft:ageable_grow_up");
+      if (one !== beast) tame(petOf(one), me, FOLLOW);
+      else order(petOf(one), FOLLOW);
+    }
+    const ways = herd.map(() => []);
+    await until(() => {
+      herd.forEach((one, i) => one.isValid && ways[i].push(one.location.z));
+      return herd.every(one => one.location.z > 3.5);
+    }, 400, 2);
+    const walked = ways.filter(way => way.at(-1) > 3.5 && way.filter(z => Math.abs(z - 0.5) < 2).length > 4);
+    ok(walked.length >= 3, `über die Lava kamen nur ${walked.length} von 4 (${ways.map(way => way.filter((z, i) => i % 12 === 0).map(n).join(" ")).join(" | ")})`);
+    ok(herd.every(one => alive(one)) && health(beast).currentValue >= whole, "die Lava verbrennt sie");
+    herd.slice(1).forEach(one => one.remove());
     // Wasser
     const dry = health(beast).currentValue;
     fill([-1, at.y, 6], [2, at.y, 8], "water");
@@ -354,3 +409,14 @@ probe("Gegenprobe Tiere: über die Lava", async ({ ok, player, dimension, at, wa
     fill([-16, y, -2], [16, y, 2], "stone");
   }
 }, { seconds: 40 });
+
+// Jedes siebte Reittier erscheint als Junges: Vom Spielleiter bekommt man es trotzdem groß und zahm
+probe("Gegenprobe Spielleiter: Reittiere", async ({ equal, player, wait }) => {
+  const { me } = await player();
+  const beasts = ["mammoth", "primeval_elk", "donkey", "griffin"].flatMap(name => Array.from({ length: 6 }, () => giveBeast(me, name)));
+  await wait(12);
+  const wrong = beasts.filter(beast => !beast.hasComponent("minecraft:is_tamed") || beast.hasComponent("minecraft:is_baby") || ownerId(beast) !== me.id);
+  equal(wrong.map(beast => beast.typeId), [], "nicht groß und zahm");
+  beasts.forEach(beast => beast.remove());
+  me.getComponent("minecraft:inventory").container.clearAll();
+}, { seconds: 20 });

@@ -4,6 +4,7 @@
 //   Natur: hell, auf Erde, Pflanzen in der Nähe · Erde: ohne Himmel auf Stein · Wasser: unter Wasser
 import { world } from "@minecraft/server";
 import { particle, sound } from "../../core/fx.js";
+import { openSky } from "../../core/sky.js";
 import { book } from "../../core/store.js";
 import { actionbar, t } from "../../core/text.js";
 import { every, guard, later, soon } from "../../core/time.js";
@@ -42,14 +43,15 @@ function nearby(block, radius, test) {
   }
   return false;
 }
-const openSky = block => (block.dimension.getTopmostBlock({ x: block.x, z: block.z })?.y ?? 0) <= block.y;
+/** (wie `canSeeSky` in Java: Auch Laub, Wasser und Eis verdecken den Himmel) */
+const underSky = block => openSky(block.dimension, { x: block.x + 0.5, y: block.y + 1, z: block.z + 0.5 });
 
 const PLACE = {
   fire: block => nearby(block, 2, b => HOT(b) || lit(b)),
   ice: block => nearby(block, 1, COLD),
-  lightning: block => (weather.data.thunder && openSky(block)) || nearby(block, 3, ROD),
+  lightning: block => (weather.data.thunder && underSky(block)) || nearby(block, 3, ROD),
   nature: block => (block.above()?.getLightLevel() ?? 0) >= 9 && SOIL(block.below()) && nearby(block, 2, GREEN),
-  earth: block => !openSky(block) && STONE(block.below()),
+  earth: block => !underSky(block) && STONE(block.below()),
   water: block => block.isWaterlogged || block.above()?.isLiquid,
 };
 /** Liegt das Ei an einem Ort, an dem es brüten kann? */

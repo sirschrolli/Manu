@@ -15,6 +15,7 @@ import { stopWalk, walkTo } from "../../core/walk.js";
 import { isTame, nameOf, owns, presentOwner } from "../bond.js";
 import { SIT, busy, isYoung, modeOf, order, pet, petOf, resume } from "../pets.js";
 import { forgetTarget, onTarget, targetOf } from "../targets.js";
+import { groundAt } from "../../world/ground.js";
 
 const HOUND = "kingdomsatwar:bloodhound";
 /** So nah am Lager ist die Fährte zu Ende; so weit läuft er voraus; weiter weg vom Herrn sucht er nicht; so weit läuft er auf einmal. */
@@ -104,8 +105,9 @@ function track(state) {
   if (!state.leg) {
     const heading = Math.atan2(trail.z - at.z, trail.x - at.x) + (state.detour ?? 0) * Math.PI / 180, step = Math.min(STRIDE, flat(at, trail));
     const x = Math.floor(at.x + Math.cos(heading) * step), z = Math.floor(at.z + Math.sin(heading) * step);
-    const top = hound.dimension.getTopmostBlock({ x, z });
-    state.leg = { x: x + 0.5, y: (top?.y ?? at.y) + 1, z: z + 0.5, left: 160 };
+    // (unter den Bäumen hindurch, aber über das Wasser: Auf den Grund eines Sees fände er keinen Weg)
+    const ground = groundAt(hound.dimension, x, z);
+    state.leg = { x: x + 0.5, y: (ground ? ground.y + ground.water : at.y) + 1, z: z + 0.5, left: 160 };
   }
   const { leg } = state, way = walkTo(hound, leg, { speed: PACE, reach: 2, jump: false });
   if (way === "there") Object.assign(state, { leg: undefined, detour: 0 });

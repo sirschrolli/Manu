@@ -21,8 +21,11 @@ TAIGA = "query.entity_biome_has_any_tags('taiga')"
 SNOWY = f"(query.entity_biome_has_any_tags('frozen', 'ice', 'ice_plains', 'spawns_snow_foxes') || (query.entity_biome_has_any_tags('cold') && {TAIGA}))"
 DRY = "query.entity_biome_has_any_tags('desert', 'mesa', 'savanna')"
 JUNGLE = "query.entity_biome_has_any_tags('jungle')"
-WET = "query.entity_biome_has_any_tags('swamp', 'mangrove_swamp')"
-DARK = "query.entity_biome_has_any_identifier('minecraft:roofed_forest', 'minecraft:pale_garden')"
+WET = "query.entity_biome_has_any_tags('swamp', 'mangrove_swamp', 'kaw_mist_moor')"
+# (nach Marken, nicht nach Kennungen: Die Oberwelt besteht aus unseren Nachbauten, kingdomsatwar:mc_roofed_forest …)
+DARK = "query.entity_biome_has_any_tags('roofed', 'pale_garden')"
+WOOD = f"(query.entity_biome_has_any_tags('forest', 'flower_forest', 'grove', 'kaw_primeval_forest') && !{TAIGA})"
+COLD = "query.entity_biome_has_any_tags('spawns_cold_variant_farm_animals', 'spawns_white_rabbits', 'kaw_frost_peaks')"
 RIVER = "query.entity_biome_has_any_tags('river')"
 SOUL = "query.entity_biome_has_any_identifier('minecraft:soulsand_valley')"
 BASALT = "query.entity_biome_has_any_identifier('minecraft:basalt_deltas')"
@@ -162,7 +165,7 @@ TABLE = {
             "poses": {"fluffy": "", "lying_on_top_of_sleeping_player": "", "sprinting": "query.is_sprinting", "sitting": "query.is_sitting", "lie_down": "query.is_laying_down",
                       "lie_down_amount_tail": "", "relax_state_one": ""}},
     "parrot": {"look_variable": "query.variant", "poses": {"flap_angle": "!query.is_on_ground"}},
-    "bee": {**chosen(f"variable.look = t.r < ({SNOWY} || {TAIGA} ? 30 : 75) ? 0 : 1;"),
+    "bee": {**chosen(f"variable.look = t.r < ({SNOWY} || {TAIGA} || query.entity_biome_has_any_tags('meadow', 'extreme_hills') ? 30 : 75) ? 0 : 1;"),
             "states": {"names": ["", "_nectar", "_angry", "_angry_nectar"], "index": "query.property('minecraft:has_nectar') + query.is_angry * 2"},
             "poses": {"roll": "", "has_stinger": "", "angry": "query.is_angry", "has_nectar": ""}},
     "bat": {**chosen(f"variable.look = ({JUNGLE} || {WET}) ? (t.r < 20 ? 0 : (t.r < 40 ? 1 : 2)) : (t.r < 50 ? 0 : (t.r < 97 ? 1 : 2));"),
@@ -171,7 +174,7 @@ TABLE = {
                   "parts": {"cube": "variable.rolled", "body": "!variable.rolled", "head": "!variable.rolled", "tail": "!variable.rolled"},
                   "extra_pre": ["variable.rolled = query.property('minecraft:armadillo_state') != 'unrolled';"],
                   "poses": {"hiding_in_shell": ""}, "skip": ["roll_out", "roll_up", "peek"]},
-    "camel": {**chosen(f"variable.look = {DRY} && !query.entity_biome_has_any_tags('desert') ? 1 : 0;"),
+    "camel": {**chosen(f"variable.look = {SNOWY} || ({DRY} && !query.entity_biome_has_any_tags('desert')) ? 1 : 0;"),
               "poses": {"ridden": "", "jump_cooldown": ""}, "triggers": {"sit_pose": "query.is_sitting", "dash": "query.has_dash_cooldown && !query.is_on_ground"}, "held": ["sit_pose"],
               "skip": ["sit", "sit_up", "idle"]},
     "camel_husk": {**chosen(pick(60, 40)), "poses": {"ridden": "", "jump_cooldown": ""},
@@ -243,7 +246,7 @@ TABLE = {
     "squid": {"poses": {"tentacle_angle": "query.is_moving"}, "seconds": {"tentacle_angle": 0.6}},
     "glow_squid": {"poses": {"tentacle_angle": "query.is_moving"}, "seconds": {"tentacle_angle": 0.6}},
     "dolphin": {**chosen("variable.look = t.r < (query.entity_biome_has_any_tags('cold', 'frozen') ? 55 : 85) ? 0 : 1;"), "poses": {"moving": "query.is_moving"}},
-    "turtle": {**chosen("variable.look = t.r < (query.entity_biome_has_any_tags('warm') ? 55 : 80) ? 0 : 1;"),
+    "turtle": {**chosen("variable.look = t.r < (query.entity_biome_has_any_tags('warm', 'lukewarm') ? 55 : 80) ? 0 : 1;"),
                "poses": {"on_land": "!query.is_in_water", "laying_egg": "query.is_laying_egg", "has_egg": "query.is_pregnant"}},
     # Bedrock: 0 rosa, 1 cyan, 2 gold, 3 wild, 4 blau – wie in Java
     "axolotl": {"look_variable": "query.variant", "rest_as": None, "poses": {"playing_dead": "query.is_playing_dead", "in_water": "query.is_in_water", "on_ground": "query.is_on_ground"},
@@ -253,7 +256,8 @@ TABLE = {
              "triggers": {"jump": "query.is_jump_goal_jumping", "croak": "query.is_croaking", "tongue": "query.is_eating_mob"}, "skip": ["swim_idle"],
              "parts": {"croaking_body": "query.is_croaking"}},
     # ------------------------------------------------------------------ Golems, Wichtel, Seltenes
-    "iron_golem": {**chosen(case((SNOWY, 2), (f"{JUNGLE} || {WET} || {DARK}", 1), ("query.entity_biome_has_any_tags('beach', 'ocean', 'river')", 3), 0)),
+    "iron_golem": {**chosen(case((SNOWY, 2), (f"{JUNGLE} || {WET} || {DARK} || query.entity_biome_has_any_tags('lush_caves', 'mega', 'kaw_primeval_forest')", 1),
+                                 ("query.entity_biome_has_any_tags('beach', 'ocean', 'river')", 3), 0)),
                    "poses": {"attack_ticks_remaining": "variable.attack_animation_tick > 0"}, "seconds": {"attack_ticks_remaining": 0.15}, "no_layers": True},
     # Möhrennase und Mütze sieht man erst, wenn ihm jemand den Kürbis abschert (den Kürbis setzt golems.py auf)
     "snow_golem": {**chosen("variable.look = math.floor(t.r / 25.01);"), "parts": when("query.is_sheared", "nose", "cap")},
@@ -262,10 +266,12 @@ TABLE = {
                                        "variable.truhe = query.property('minecraft:chest_interaction');"],
                      "triggers": {"interaction_get_item": "variable.truhe == 'take'", "interaction_get_no_item": "variable.truhe == 'take_fail'",
                                   "interaction_drop_item": "variable.truhe == 'put'", "interaction_drop_no_item": "variable.truhe == 'put_fail'"}, "skip": ["idle"]},
-    "allay": {**chosen(pick(30, 25, 25, 20)), "poses": {"dancing": "query.is_dancing", "spinning": "", "spinning_progress": "", "holding": "query.is_item_equipped", "holding_animation_progress": "query.is_item_equipped"}},
-    "sniffer": {**chosen(case((SNOWY, 2), (DRY, 1), 0)),
+    # Im dunklen Wald eher Pilzwichtel, in Wäldern Moos- und Laubwichtel, sonst alle vier
+    "allay": {**chosen(f"variable.look = {DARK} ? (t.r < 20 ? 0 : (t.r < 70 ? 1 : (t.r < 85 ? 2 : 3))) : ({WOOD} ? (t.r < 35 ? 0 : (t.r < 55 ? 1 : (t.r < 90 ? 2 : 3)))"
+                       " : (t.r < 30 ? 0 : (t.r < 55 ? 1 : (t.r < 80 ? 2 : 3))));"), "poses": {"dancing": "query.is_dancing", "spinning": "", "spinning_progress": "", "holding": "query.is_item_equipped", "holding_animation_progress": "query.is_item_equipped"}},
+    "sniffer": {**chosen(case((COLD, 2), (DRY, 1), 0)),
                 "triggers": {"digging": "query.is_digging", "sniffing": "query.timer_flag_1", "rising": "query.timer_flag_2", "feeling_happy": "query.timer_flag_3", "scenting": "query.is_searching"}},
-    "happy_ghast": {**chosen(f"variable.look = {DRY} ? (t.r < 45 ? 0 : (t.r < 90 ? 1 : 2)) : (t.r < 55 ? 0 : (t.r < 80 ? 1 : 2));"),
+    "happy_ghast": {**chosen(f"variable.look = {DRY} ? (t.r < 45 ? 0 : (t.r < 90 ? 1 : 2)) : ({WET} || {COLD} ? (t.r < 40 ? 0 : (t.r < 55 ? 1 : 2)) : (t.r < 55 ? 0 : (t.r < 80 ? 1 : 2)));"),
                     "armor": "query.armor_texture_slot(4)", "poses": {"ridden": "query.has_rider", "leash_holder": ""}},
     "wandering_trader": {**chosen("variable.look = math.floor(t.r / 33.4);"), "poses": {"feminine": "", "working": "", "ready": "", "rebel": "", "yielded": "", "fade": "", "bob": "", "folded": "", "blessing": ""},
                          "skip": HUMANOID_SKIP},

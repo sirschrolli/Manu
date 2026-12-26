@@ -1,6 +1,7 @@
 {
   "remove": ["minecraft:behavior.panic", "minecraft:behavior.hurt_by_target", "minecraft:rideable"],
   "components": {
+    "minecraft:offspring": {"inherit_tamed": false},
     "minecraft:health": {"value": {"range_min": 64, "range_max": 76}, "max": null},
     "minecraft:movement": {"value": {"range_min": 0.18, "range_max": 0.22}, "max": null},
     "minecraft:healable": {

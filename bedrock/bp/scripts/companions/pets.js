@@ -149,20 +149,20 @@ export function pet(ids, k) {
   });
 }
 
-/** Ein Junges zahmer Eltern gehört ihrem Herrn. */
+/** Ein Junges zahmer Eltern gehört ihrem Herrn. Meist weiß das Spiel schon, wem; sonst sagen es die Eltern daneben (sie laufen ihrem Herrn bald nach, darum gleich fragen). */
 function inherit(state) {
   const { pet: young } = state;
-  const parents = young.dimension.getEntities({ location: young.location, maxDistance: 5, type: young.typeId }).filter(e => e.id !== young.id && isTame(e));
-  if (!parents.length) return;
-  const parent = parents[0], owner = ownerOf(parent);
+  const parent = young.dimension.getEntities({ location: young.location, maxDistance: 5, type: young.typeId }).find(e => e.id !== young.id && isTame(e));
+  const id = ownerId(young) ?? (parent && ownerId(parent)), owner = ownerOf(young) ?? (parent && ownerOf(parent));
+  if (id === undefined) return;
   if (owner) {
     bond(young, owner, FOLLOW);
     young.getComponent("minecraft:tameable")?.tame(owner);
   } else {                                                                   // der Herr ist gerade nicht im Spiel
-    young.setDynamicProperty("kaw:owner", ownerId(parent));
-    young.setDynamicProperty("kaw:owner_name", ownerName(parent));
+    young.setDynamicProperty("kaw:owner", id);
+    young.setDynamicProperty("kaw:owner_name", parent && ownerName(parent));
   }
-  // Manchmal hält das Spiel das Junge zahmer Eltern schon für zahm und schweigt dann: Was Zahme ausmacht, bekommt es auf jeden Fall
+  // Hält das Spiel es schon für zahm, schweigt es dazu: Was Zahme ausmacht, bekommt es darum auf jeden Fall
   young.triggerEvent("minecraft:on_tame");
   order(state, FOLLOW);
 }
