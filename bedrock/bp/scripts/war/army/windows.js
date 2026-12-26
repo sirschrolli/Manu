@@ -3,7 +3,7 @@ import { ItemStack } from "@minecraft/server";
 import { block } from "../../core/components.js";
 import { canAfford, count, hand, pay, price, take, total as purse } from "../../core/coins.js";
 import { menuEntry } from "../../core/hub.js";
-import { confirm, list } from "../../core/menu.js";
+import { confirm, drawn, list } from "../../core/menu.js";
 import { emit } from "../../core/bus.js";
 import { particle, sound } from "../../core/fx.js";
 import { actionbar, itemName, join, lines, t, tell } from "../../core/text.js";
@@ -320,8 +320,8 @@ export function openBoard(player, at) {
   const men = mercenariesAt(player.dimension, at), village = men.find(f => f.me.guardName)?.me.guardName;
   return list(player, {
     title: village ? t("gui.kingdomsatwar.mercenaries.title.village", village) : t("gui.kingdomsatwar.mercenaries.title"),
-    body: lines(t("gui.kingdomsatwar.recruitment.army", armySize(player.id), armyLimit(player.id)), join("§7", men.length ? t("gui.kingdomsatwar.mercenaries.hint") : t("gui.kingdomsatwar.mercenaries.none"), "§r")),
-    entries: men.map(f => ({ text: nameOf(f.me), info: join(t(`soldier.kingdomsatwar.${f.me.t}.role`), " – ", price(hirePrice(f.me.t, f.me.r, levelOf(f.me)))), icon: typeIcon[f.me.t], run: () => openMercenary(player, f, () => openBoard(player, at)) })),
+    body: lines(t("gui.kingdomsatwar.recruitment.army", armySize(player.id), armyLimit(player.id)), join("§7", men.length ? t("gui.kingdomsatwar.mercenaries.hint") : t("gui.kingdomsatwar.mercenaries.none"), "§r")), cards: true,
+    entries: men.map(f => ({ text: nameOf(f.me), info: join(t(`soldier.kingdomsatwar.${f.me.t}.role`), drawn(player) ? "\n" : " – ", price(hirePrice(f.me.t, f.me.r, levelOf(f.me)))), icon: typeIcon[f.me.t], run: () => openMercenary(player, f, () => openBoard(player, at)) })),
   });
 }
 block("kingdomsatwar:mercenary_board", { onPlayerInteract: ({ player, block: b }) => void (player && openBoard(player, b.location)) });

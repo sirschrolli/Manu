@@ -1,7 +1,7 @@
 // Fenster. Alle warten, bis der Spieler frei ist (sonst ginge das Fenster verloren, wenn gerade der Chat offen ist).
 import { system } from "@minecraft/server";
 import { ActionFormData, FormCancelationReason, MessageFormData, ModalFormData } from "@minecraft/server-ui";
-import { BAR, FEET, FIRST_ICON, ICONS, PAGES, PAPER, PLACES, SIZE, VEIL } from "../data/windows.js";
+import { BAR, FEET, FIRST_ICON, ICONS, PAGES, PAPER, PLACES, SIZE, VEIL, STONES } from "../data/windows.js";
 import { onGamepad, onTouch } from "./device.js";
 import { ink } from "./ink.js";
 import { refresh } from "./screen.js";
@@ -184,14 +184,14 @@ function withHome(player, title, entries) {
  * vier große Karten nebeneinander, darauf das Bild `card` (sonst `icon`) und die Schrift; mit `bare` nur das Bild.
  * `wheel`: bis zu acht Dinge im Kreis, `focus` leuchtet, `closed` hat eine silberne Fassung, was kein `run` hat, ist nur Auskunft; `middle`: was in der Mitte steht (wheel_ui.py).
  * `sheet`: bis zu acht Kacheln neben der Figur des Spielers, `middle` steht unter ihr (sheet_ui.py). `chart`: eine Karte aus Bildzeichen (17 mal 11), sie bekommt
- * ihren eigenen Platz neben den Knöpfen; in Mojangs Listen steht sie über dem Text. `turns`: Das Fenster hat selbst
- * mehrere Seiten (siehe turnsOf).
+ * ihren eigenen Platz neben den Knöpfen; in Mojangs Listen steht sie über dem Text. `page`: ein Fenster, das es nur einmal gibt – "compass" (compass_ui.py) oder
+ * "sky" (sky_ui.py). `turns`: Das Fenster hat selbst mehrere Seiten (siehe turnsOf).
  */
-export async function list(player, { title, body, entries, icons, rows, cards, wheel, sheet, middle, chart, turns: own }) {
+export async function list(player, { title, body, entries, icons, rows, cards, wheel, sheet, page, middle, chart, turns: own }) {
   if (chart && !look.of(player)) body = body === undefined ? chart : join(chart, "\n\n", body);
   if (icons && look.of(player) && !onTouch(player)) return showcase(player, { title, body, entries: withHome(player, title, entries.filter(Boolean)) });
   const every = withHome(player, title, entries.filter(Boolean)), pages = Array.isArray(prepared.get(player.id)) ? [every] : pagesOf(every);
-  if (pages.length === 1) return choose(player, { title, body, entries: every, rows, cards, wheel, sheet, middle, chart, turns: own });
+  if (pages.length === 1) return choose(player, { title, body, entries: every, rows, cards, wheel, sheet, page, middle, chart, turns: own });
   const name = JSON.stringify(title), place = places.get(player.id) ?? { deep: 0, at: new Map() };
   places.set(player.id, place);
   place.deep++;
@@ -240,14 +240,14 @@ function barOf(way, turns) {
 
 /** Das Formular dazu: { form, shown: was darin steht (für Proben), buttons: Nummer -> Eintrag, drawing: welche Seite }. `way`: was „Zurück“ tut, wenn es nicht
  *  unter den Einträgen steht; `turns`: das Blättern. */
-function frame(player, { title, body, entries, turns, way, rows, cards, wheel, sheet, middle, chart }) {
+function frame(player, { title, body, entries, turns, way, rows, cards, wheel, sheet, page, middle, chart }) {
   // auf Pergament und auf Mojangs hellen Knöpfen dunkle Schrift, sonst helle
   const own = look.of(player), paper = own && onPaper(title), ground = own && !paper ? "dark" : "light", plain = paper ? "light" : "dark";
   way ??= entries.find(isBack) ?? (own && (entries.find(isEnd) ?? shut));
-  const rest = entries.filter(entry => entry !== way), wanted = [wheel && PAGES.wheel, wheel && PAGES.wheel_wide, sheet && PAGES.sheet, cards && PAGES.cards].filter(Boolean);
+  const rest = entries.filter(entry => entry !== way), wanted = [page && PAGES[page], wheel && PAGES.wheel, wheel && PAGES.wheel_wide, sheet && PAGES.sheet, cards && PAGES.cards].filter(Boolean);
   // Karten, Rad, Blatt und Brief haben feste Plätze; passt es nicht darauf, wird es doch eine Liste
-  const drawing = own && (chart ? PAGES.chart : wanted.find(page => rest.length && rest.length <= PLACES[page] && (wheel || rest.every(({ run }) => run))) ?? pageFor(body, rest, rows));
-  const places = PLACES[drawing] ?? 0, round = !!drawing && (wheel || sheet) && wanted.includes(drawing);
+  const drawing = own && (chart ? PAGES.chart : wanted.find(mark => rest.length && rest.length <= PLACES[mark] && (wheel || page || rest.every(({ run }) => run))) ?? pageFor(body, rest, rows));
+  const places = PLACES[drawing] ?? 0, round = !!drawing && (wheel || sheet || page) && wanted.includes(drawing);
   const shown = { grid: drawing, title: own ? led(veil(player, (paper && PAPER[drawing]) || drawing), title) : { rawtext: [{ text: "§r" }, ...ink(title, "light").rawtext] }, body: body === undefined ? undefined : led("§r", body, plain), entries: [] };
   const form = new ActionFormData().title(shown.title), buttons = [];
   if (shown.body) form.body(shown.body);
@@ -260,11 +260,11 @@ function frame(player, { title, body, entries, turns, way, rows, cards, wheel, s
   while (own && chart && lower.length < 4) lower.push(["§0§r"]);
   if (own && chart) lower.push([{ rawtext: [{ text: "§0§m§r" }, ...ink(chart).rawtext] }]);
   lower.forEach(cell => add(...cell));
-  for (const entry of own || !way ? rest : [...rest, way]) {
+  for (const [at, entry] of (own || !way ? rest : [...rest, way]).entries()) {
     const { text, info, header, divider, run, focus } = entry;
     if (run || round) {
-      const start = focus && own && (wheel || onGamepad(player)), fixed = places && `${run ? "§a" : "§c"}${start ? "§1" : entry.closed ? "§2" : "§0"}§r`;     // hier steht mit dem Controller die Auswahl
-      const words = entry.bare && places ? { rawtext: [{ text: " " }] } : ink(info === undefined ? text : join(text, "\n", info), places ? "dark" : ground);
+      const start = focus && own && (wheel || page || onGamepad(player)), fixed = places && `${run ? "§a" : "§c"}${start ? "§1" : entry.closed ? "§2" : "§0"}§r`;     // hier steht mit dem Controller die Auswahl
+      const words = entry.bare && places ? { rawtext: [{ text: " " }] } : ink(info === undefined ? text : join(text, "\n", info), places && (drawing !== PAGES.compass || at >= STONES) ? "dark" : ground);
       const icon = (drawing === PAGES.cards && entry.card) || (isBack(entry) ? signOf(entry) : entry.icon ?? (own && !places ? DOT : undefined));
       add(start || places ? { rawtext: [{ text: fixed || "§a§1§r" }, ...words.rawtext] } : words, icon, run && entry);
     } else if (header !== undefined) {

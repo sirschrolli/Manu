@@ -33,6 +33,7 @@ class Painter:
         self.rp, self.book = pack / "rp", augen.texts(pack, code)
         self.screens = jsonui.Screens(SAMPLES / "ui", self.rp / "ui")
         self.pictures = {}
+        jsonui.load_signs(self.rp)                                                # schon zum Messen, nicht erst zum Malen
 
     words = staticmethod(jsonui.spoken)
 
@@ -112,6 +113,8 @@ class Painter:
                     _, tall = self.words(text, w, node.get("font_scale_factor", 1) or 1)
                     if tall > h + 1:
                         out.append((tall - h, f"gekürzt {node.path.rsplit('/', 2)[-2]}", re.sub("§.", "", text).replace("\n", " / ")))
+                if node.parent.get("clips_children"):                             # nur die erste Zeile soll zu sehen sein
+                    continue
                 if y + h > py + ph + 1 or x + w > px + pw + 1 or y < py - 1 or x < px - 1:
                     out.append((y + h - py - ph, node.path.split("/", 2)[-1], re.sub("§.", "", text).replace("\n", " / ")))
         return sorted(out, reverse=True)

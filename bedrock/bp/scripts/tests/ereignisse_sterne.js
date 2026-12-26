@@ -10,6 +10,9 @@ import { allHunts, startHunt } from "../events/hunt/index.js";
 import { storm } from "../events/hunt/hunt.js";
 import { forceStars, openChart, schedule, starDirection, starsOf, tonight } from "../events/stars.js";
 import { jump, life, listen, rewind } from "./lib/ereignisse.js";
+import { pretendDevice } from "../core/device.js";
+import { decides } from "../core/menu.js";
+import { PAGES } from "../data/windows.js";
 import { answers, probe } from "./lib/probe.js";
 
 probe("Sternbilder", async ({ ok, equal, player, wait }) => {
@@ -48,8 +51,17 @@ probe("Sternbilder", async ({ ok, equal, player, wait }) => {
   await look("ship");
   ok(!me.getEffect("water_breathing"), "zweiter Segen in derselben Nacht");
   equal(heard, ["adventure/constellation", "adventure/all_constellations/dragon", "adventure/constellation", "adventure/all_constellations/ship", "adventure/star_hour"], "Fortschritte");
-  answers(me, [0, 0, 0]);
+  // die Sternkarte: gezeichnet der Himmel mit allen achtzehn, am Handy die Liste
+  const pages = [];
+  decides(me, window => void pages.push([window.page, window.buttons.length]));
   await openChart(me);
+  pretendDevice(me, "Touch");
+  answers(me, [0, 0]);
+  await openChart(me);
+  decides(me, window => void pages.push([window.page, window.buttons.length]));
+  await openChart(me);
+  pretendDevice(me);
+  equal([pages[0], pages[1][0] !== PAGES.sky, pages[1][1] > 3], [[PAGES.sky, 0], true, true], "Sternkarte: am Bildschirm der Himmel (nur zum Ansehen), am Handy eine Liste");
   forceStars();
   await rewind(before, wait);
 }, { seconds: 25 });

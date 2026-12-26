@@ -3,7 +3,7 @@
 import { block } from "../../core/components.js";
 import { price as money } from "../../core/coins.js";
 import { sound } from "../../core/fx.js";
-import { list } from "../../core/menu.js";
+import { drawn, list } from "../../core/menu.js";
 import { join, lines, t } from "../../core/text.js";
 import { guard, soon } from "../../core/time.js";
 import { world } from "@minecraft/server";
@@ -19,10 +19,10 @@ export function openBoard(player, dimension, at) {
   if (dimension.id !== OVER) return list(player, { title: B("title"), body: B("none"), entries: [] });
   const found = offers(dimension, at);
   return list(player, {
-    title: B("title"), body: found.length ? t("kaw.bounty.board") : B("none"),
+    title: B("title"), body: found.length ? t("kaw.bounty.board") : B("none"), cards: true,
     entries: found.map(offer => {
-      const [stamp, color] = STAMP[offer.state] ?? [];
-      return { text: gangName(offer), info: stamp ? join(color, W(`stamp.${stamp}`)) : money(offer.reward), icon: portrait(offer.face), run: () => openOffer(player, dimension, at, offer) };
+      const [stamp, color] = STAMP[offer.state] ?? [], worth = stamp ? join(color, W(`stamp.${stamp}`)) : money(offer.reward);
+      return { text: gangName(offer), info: drawn(player) ? lines(worth, join("§8", W("camp", wayTo(at, offer)))) : worth, icon: portrait(offer.face), run: () => openOffer(player, dimension, at, offer) };
     }),
   });
 }
@@ -38,9 +38,17 @@ export function openPoster(player, stack) {
   const wanted = wantedOn(stack);
   if (!wanted) return list(player, { title: W("title"), body: t("item.kingdomsatwar.wanted_poster.blank"), entries: [] });
   const over = player.dimension.id === OVER, [stamp, color] = wanted.state >= BROKEN ? STAMP[wanted.state] : [];
+  const state = join(wanted.state === CLOSED ? "§a" : "§c", W(`state.${STATE[wanted.state] ?? "unknown"}`)), camp = over && wanted.state < BROKEN && W("camp", wayTo(player.location, wanted));
+  if (drawn(player)) {
+    // gezeichnet hängt er da wie in Java: sein Bild, der Name, das Kopfgeld – und quer darüber der Stempel
+    return list(player, {
+      title: join("§c§l", W("title")), body: lines(join("§7", W("alive"), "§r"), camp, state), cards: true,
+      entries: [{ text: join("§l", gangName(wanted), "§r"), info: lines(join("§6", W("reward"), "§r:"), money(wanted.reward), wanted.loot > 0 && join("§6", W("loot"), "§r: ", money(wanted.loot)), stamp && lines("", join(color, "§l", W(`stamp.${stamp}`), "§r"))), icon: portrait(wanted.face), run: () => undefined }],
+    });
+  }
   return list(player, {
     title: join("§c§l", W("title")), body: lines(join("§l", gangName(wanted), "§r"), join("§7", W("alive"), "§r"), "", join("§6", W("reward"), "§r: ", money(wanted.reward)), wanted.loot > 0 && join("§6", W("loot"), "§r: ", money(wanted.loot)),
-      over && wanted.state < BROKEN && W("camp", wayTo(player.location, wanted)), "", stamp && join(color, "§l", W(`stamp.${stamp}`), "§r"), join(wanted.state === CLOSED ? "§a" : "§c", W(`state.${STATE[wanted.state] ?? "unknown"}`))),
+      camp, "", stamp && join(color, "§l", W(`stamp.${stamp}`), "§r"), state),
     entries: [{ text: t("kaw.war.close"), icon: portrait(wanted.face), run: () => undefined }],
   });
 }

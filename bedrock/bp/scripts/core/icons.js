@@ -5,11 +5,11 @@ import { ICONS } from "../data/icons.js";
 import { ICONS as VANILLA } from "../data/town_goods.js";
 import { t } from "./text.js";
 
-const MOD = "kingdomsatwar:";
+const MOD = "kingdomsatwar:", BOTTLES = { potion: "items/potion_bottle_drinkable", splash_potion: "items/potion_bottle_splash", lingering_potion: "items/potion_bottle_lingering" };
 
 export function iconOf(id) {
   if (!id.startsWith(MOD)) {
-    const found = VANILLA[id.slice(id.indexOf(":") + 1)];
+    const plain = id.slice(id.indexOf(":") + 1), found = VANILLA[plain] ?? BOTTLES[plain] ?? (plain.endsWith("_candle") ? `blocks/candles/${plain}` : undefined);
     return found && `textures/${found}`;
   }
   const name = id.slice(MOD.length), other = ICONS[name];

@@ -1,6 +1,7 @@
 // Wegsteine: Name nach der Landschaft und vom Namensschild, merken, wählen, vergessen, voll, verschwunden, Richtung in der Hand; abgebaut behält er seinen Namen.
 import { EquipmentSlot, ItemStack } from "@minecraft/server";
-import { compassOf, compassWith, COMPASS, known, MAX, nameAt, openCompass, STONE } from "../story/waystones.js";
+import { FACE } from "../data/windows.js";
+import { compassOf, compassWith, COMPASS, dial, known, MAX, nameAt, openCompass, STONE } from "../story/waystones.js";
 import { answers, probe } from "./lib/probe.js";
 
 probe("Wegsteine", async ({ ok, equal, player, dimension, at, wait }) => {
@@ -36,16 +37,24 @@ probe("Wegsteine", async ({ ok, equal, player, dimension, at, wait }) => {
   await tap(first);
   equal(known(compassOf(anna)).list[0].n, "Heimat", "der Kompass kennt den neuen Namen");
 
-  // --- das Fenster: wählen, aufheben, vergessen
-  answers(anna, [1, "kaw.waystone.select"]);
-  await openCompass(anna);
-  await wait(3);
-  equal(known(compassOf(anna)).goal, 1, "im Fenster gewählt");
-  answers(anna, ["gui.kingdomsatwar.waystone_compass.clear"]);
-  await openCompass(anna);
-  await wait(3);
-  equal(known(compassOf(anna)).goal, -1, "Ziel aufgehoben");
-  answers(anna, [0, "kaw.waystone.forget", true]);
+  // --- das Fenster: Ein Klick auf einen Stein macht ihn zum Ziel, noch einer hebt es auf (der Knopf unten auch); vergessen
+  const goals = [];
+  for (const choice of [1, 1, 0, "gui.kingdomsatwar.waystone_compass.clear"]) {
+    answers(anna, [choice]);
+    await openCompass(anna);
+    await wait(3);
+    goals.push(known(compassOf(anna)).goal);
+  }
+  equal(goals, [1, -1, 0, -1], "im Fenster gewählt und aufgehoben");
+  // das Zifferblatt: Oben ist vorne (sie sieht nach Süden, Osten liegt also links); erst die Nadel, dann Buchstaben, dann Edelsteine, jedes Feld gleich lang
+  anna.setRotation({ x: 0, y: 0 });
+  await wait(2);
+  const stones = known(compassOf(anna)).list, plain = part => part.rawtext?.map(plain).join("") ?? part.text ?? "?", parts = (goal, face = plain(dial(anna, stones, goal))) => [face[0], face.slice(1, 49), face.slice(49)];
+  const [needle, letters, jewels] = parts(stones[0]), field = (row, i) => row.slice(3 * i, 3 * i + 3);
+  equal([needle, [0, 4, 8, 12].map(i => field(letters, i)), field(letters, 1)], [FACE.needles[12], ["§7?", "§7?", "§c?", "§7?"], "§7 "], "die Nadel zeigt nach links, Norden (rot) ist hinten");
+  equal([field(jewels, 12), field(jewels, 4), field(jewels, 0), jewels.length], [`${FACE.tones[0]}${FACE.jewel}`, `${FACE.tones[1]}${FACE.jewel}`, `§r${FACE.none}`, 48], "jeder Edelstein in seiner Richtung");
+  ok(FACE.needles.indexOf(parts(undefined)[0]) >= 16 || parts(undefined)[0] === "-", "ohne Ziel zum Spawn");
+  answers(anna, ["kaw.waystone.forget", 0, true]);
   await openCompass(anna);
   await wait(3);
   equal(known(compassOf(anna)).list.map(stone => stone.x), [second.location.x], "vergessen");

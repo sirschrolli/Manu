@@ -16,6 +16,8 @@ const back = { text: t("kaw.admin.back"), run: openAdmin };
 
 // ---- Welten
 const NAMES = { overworld: "oberwelt", nether: "nether", end: "end", shadow: "schattenwelt", void: "leere", abyss: "abgrund", urmeer: "urmeer", fae: "feenreich" };
+/** Die kleinen Bilder der Welten aus dem Fischbuch; die Leere hat dort keins. */
+const LOOKS = { overworld: "rivers", urmeer: "sea" }, lookOf = name => (name === "void" ? "textures/items/ender_eye" : `textures/kaw/gui/fenster/wasser_${LOOKS[name] ?? name}`);
 async function travel(player, id, at) {
   let dimension;
   try {
@@ -27,7 +29,7 @@ async function travel(player, id, at) {
   await bring(player, dimension, at);
 }
 adminEntry({ order: 10, text: t("kaw.admin.worlds"), icon: "textures/kaw/item/rift_key", run: player => list(player, {
-  title: t("kaw.admin.worlds"), entries: [...Object.entries(WORLDS).map(([name, id]) => ({ text: t(`kaw.admin.world.${NAMES[name] ?? name}`), run: () => travel(player, id) })), back],
+  title: t("kaw.admin.worlds"), entries: [...Object.entries(WORLDS).map(([name, id]) => ({ text: t(`kaw.admin.world.${NAMES[name] ?? name}`), icon: lookOf(name), run: () => travel(player, id) })), back],
 }) });
 
 // ---- Bauwerke
@@ -45,7 +47,7 @@ async function find(player, kind) {
   // (was erst vorgemerkt ist, entsteht gleich – sonst stünde er vor einer leeren Wiese)
   const at = (await realize(place)) ?? place;
   tell(player, t("kaw.admin.found", siteName(kind), Math.round(at.x), Math.round(at.z)));
-  return list(player, { title: siteName(kind), entries: [{ text: t("kaw.admin.go"), run: () => travel(player, player.dimension.id, { x: at.x, y: at.y ?? 80, z: at.z - 40 }) }, back] });
+  return list(player, { title: siteName(kind), entries: [{ text: t("kaw.admin.go"), icon: "textures/kaw/item/dragon_compass_icon", run: () => travel(player, player.dimension.id, { x: at.x, y: at.y ?? 80, z: at.z - 40 }) }, back] });
 }
 adminEntry({ order: 20, text: t("kaw.admin.places"), icon: "textures/kaw/item/dragon_compass_icon", run: places });
 

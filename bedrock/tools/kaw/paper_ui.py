@@ -8,8 +8,9 @@ import json
 
 from PIL import Image, ImageDraw
 
+from .cards_ui import CARD, WORDS
 from .common import MOD
-from .hero_ui import SIDE, WINDOW, save
+from .hero_ui import FLAT, SIDE, WINDOW, save
 
 HOME = "textures/kaw/gui/fenster"
 #: Schrift auf Pergament, Überschriften darauf, Schrift auf Holz
@@ -19,10 +20,10 @@ EDGE, CLOTH = 5, 22
 WOOD = {"dark": (28, 18, 10), "deep": (46, 29, 16), "plain": (116, 73, 42), "light": (164, 116, 74), "hover": (142, 96, 56), "shine": (192, 144, 96), "gold": (224, 176, 74)}
 #: dunkles Bild -> das auf Pergament
 PICTURES = {"liste": "papier_liste", "brief": "papier_text", "raster": "papier_raster", "tafel": "papier_tafel", "reihe": "papier_reihe", "reihe_an": "papier_reihe_an", "strich": "papier_strich",
-            "leiste": "holz_leiste", "leiste_an": "holz_leiste_an", "fuss": "holz_fuss", "fuss_an": "holz_fuss_an", "knopf_breit": "holz_breit", "knopf_breit_an": "holz_breit_an", "reiter_drauf": "papier_drauf"}
+            "leiste": "holz_leiste", "leiste_an": "holz_leiste_an", "fuss": "holz_fuss", "fuss_an": "holz_fuss_an", "knopf_breit": "holz_breit", "knopf_breit_an": "holz_breit_an", "reiter_drauf": "papier_drauf", "karte": "holz_karte"}
 #: Was es noch einmal in dieser Haut gibt; alles andere (Tasten, Kreuz, Knopfbilder) teilen sich beide
 OWN = {"kaw_gitter": ["liste", "lesen", "reihen", "reihe", "reihentext", "reihenkopf", "strich", "textundreihen", "langtext", "auskunft", "knopftext", "tafel", "drauf", "rasterfach", "druckknopf"],
-       "kaw_menue": ["brief", "fussknopf", "raster", "leiste", "karten", "landkarte"]}
+       "kaw_menue": ["brief", "fussknopf", "raster", "leiste", "karten", "karte", "landkarte", "kompass"]}
 
 
 def stretched(image: Image.Image, size: tuple, margin: int) -> Image.Image:
@@ -133,6 +134,17 @@ def art(ctx, spots: list, pitch: int, bar: int, knob: tuple, foot: tuple, row: t
             pen.line((1, size[1] - 2, size[0] - 2, size[1] - 2), fill=(74, 46, 24))
             save(ctx, f"{name}{tail}", image, HOME)
     save(ctx, PICTURES["strich"], Image.new("RGB", (8, 2), (182, 152, 104)), HOME)
+    # Karten hängen hier an Brettern: Holz mit goldenem Rand, das Feld für die Schrift dunkel
+    across, tall, top = CARD[0] * FLAT, CARD[1] * FLAT, WORDS * FLAT - 12
+    board = Image.new("RGBA", (across, tall))
+    pen = ImageDraw.Draw(board)
+    pen.rounded_rectangle((0, 0, across - 1, tall - 1), radius=8, fill=(*WOOD["dark"], 255))
+    pen.rounded_rectangle((2, 2, across - 3, tall - 3), radius=7, fill=(*WOOD["plain"], 255), outline=(150, 104, 36, 255), width=3)
+    for y in range(12, tall - 8, 9):
+        pen.line((7, y, across - 8, y), fill=(*(c - 9 for c in WOOD["plain"]), 255))
+        pen.line((7 + y * 37 % 90, y + 4, 40 + y * 37 % 110, y + 4), fill=(*(c + 8 for c in WOOD["plain"]), 255))
+    pen.rectangle((8, top, across - 9, tall - 9), fill=(34, 21, 12, 255), outline=(*WOOD["dark"], 255))
+    save(ctx, PICTURES["karte"], board, HOME)
     ring = Image.new("RGBA", (24, 24))
     ImageDraw.Draw(ring).rectangle((0, 0, 23, 23), fill=(255, 240, 200, 70), outline=(200, 138, 42, 255), width=2)
     save(ctx, PICTURES["reiter_drauf"], ring, HOME)
@@ -158,7 +170,7 @@ def screen(screens: dict) -> dict:
     for space, own in OWN.items():
         for name in own:
             key, spec = next((k, v) for k, v in screens[space].items() if k.partition("@")[0] == name)
-            out[dressed(key, False)] = dressed(json.loads(json.dumps(spec)), name in ("leiste", "fussknopf", "druckknopf"))
+            out[dressed(key, False)] = dressed(json.loads(json.dumps(spec)), name in ("leiste", "fussknopf", "druckknopf", "karte"))
     for name in ("knopftext", "auskunft"):
         out[name]["color"] = INK
     head = out["reihenkopf"]["controls"][0]

@@ -7,12 +7,14 @@ import { landOf } from "../ambience/land.js";
 import { block as blockPart } from "../core/components.js";
 import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
-import { confirm, list, windowOpen } from "../core/menu.js";
+import { onTouch } from "../core/device.js";
+import { confirm, drawn, list, windowOpen } from "../core/menu.js";
 import { struck } from "../core/ray.js";
 import { book } from "../core/store.js";
 import { actionbar, join, lines, t } from "../core/text.js";
 import { every, guard, later } from "../core/time.js";
 import { dist, flat, yawTo } from "../core/vec.js";
+import { FACE, STONES } from "../data/windows.js";
 import { biomeName } from "../hero/level.js";
 import { bearing, roundish } from "./chapters.js";
 import * as icons from "./icons.js";
@@ -201,18 +203,52 @@ function where(player, stone) {
 }
 const ICON = "textures/kaw/item/waystone_compass_16";
 
+/** Das Zifferblatt für unser Fenster (Aufbau: tools/kaw/compass_ui.py). Oben ist vorne: Wer es öffnet, steht still und sieht, wohin er gehen muss. */
+export function dial(player, stones, target) {
+  const yaw = player.getRotation().y, field = degrees => ((Math.round((degrees - yaw) / 22.5) % 16) + 16) % 16;
+  const near = (from, at) => Math.abs(at.x + 0.5 - from.x) < 1.5 && Math.abs(at.z + 0.5 - from.z) < 1.5;
+  const toward = at => (near(player.location, at) ? undefined : field(yawTo(player.location, { x: at.x + 0.5, z: at.z + 0.5 })));
+  const here = stone => stone.d === player.dimension.id, spot = target ? here(target) && target : player.dimension.id === "minecraft:overworld" && world.getDefaultSpawnLocation();
+  const way = spot ? toward(spot) : undefined;
+  const letters = Array(16).fill("§7 "), jewels = Array(16).fill(`§r${FACE.none}`);
+  for (const [name, degrees] of [["south", 0], ["west", 90], ["north", 180], ["east", 270]]) letters[field(degrees)] = join(name === "north" ? "§c" : "§7", window(name));
+  // zwei in derselben Richtung: Der spätere rückt ein Feld weiter; das Ziel kommt zuerst
+  const order = stones.map((stone, i) => i).filter(i => here(stones[i])).sort((a, b) => (stones[b] === target) - (stones[a] === target));
+  for (const i of order) {
+    const at = toward(stones[i]), free = at === undefined ? undefined : [0, 1, -1, 2, -2].map(k => (at + k + 16) % 16).find(k => jewels[k].endsWith(FACE.none));
+    if (free !== undefined) jewels[free] = `${FACE.tones[i]}${FACE.jewel}`;
+  }
+  return join(way === undefined ? "-" : FACE.needles[way + (target ? 0 : 16)], ...letters, ...jewels);
+}
+
+/** Ein Klick auf einen Stein macht ihn zum Ziel, noch einer hebt es auf – wie in Java; vergessen lässt sich einer über den Knopf unten. */
 export async function openCompass(player) {
   const slot = compassOf(player);
   if (!slot || windowOpen(player)) return undefined;
-  const { list: entries, goal } = known(slot), target = entries[goal];
+  const { list: stones, goal } = known(slot), target = stones[goal], painted = drawn(player) && !onTouch(player);
+  const short = stone => (stone.d === player.dimension.id && bearing(player.location, stone).distance >= HERE ? window("distance_short", roundish(bearing(player.location, stone).distance), wind(bearing(player.location, stone))) : where(player, stone));
+  const places = stones.map((stone, i) => ({
+    text: join(i === goal ? (painted ? "§l" : `${icons.PIN} §l`) : "", spoken(stone.n), "§r"), info: painted ? join("§8", short(stone)) : where(player, stone), icon: painted ? undefined : ICON,
+    focus: i === goal, run: () => aim(player, i === goal ? undefined : stone),
+  }));
+  while (painted && places.length < STONES) places.push({ text: join("§8", window("free")), closed: true });
   return list(player, {
-    title: window("title"),
-    body: lines(join(target ? "§6" : "§7", target ? said("target", spoken(target.n)) : window(player.dimension.id === "minecraft:overworld" ? "to_spawn" : "no_target"), "§r"),
-      join("§8", window("count", entries.length, MAX), "§r"), ...(entries.length ? [] : ["", join("§7", window("free_hint"), "§r")])),
+    title: window("title"), page: "compass", middle: painted ? dial(player, stones, target) : undefined,
+    body: lines(join(target ? "§6" : "§7", target ? said("target", spoken(target.n)) : window(player.dimension.id === "minecraft:overworld" ? "to_spawn" : "spinning"), "§r"),
+      target && painted && where(player, target), join("§8", window("count", stones.length, MAX), "§r"), !stones.length && lines("", join("§7", window("free_hint"), "§r"))),
     entries: [
-      ...entries.map((stone, i) => ({ text: join(i === goal ? `${icons.PIN} §l` : "", spoken(stone.n)), info: where(player, stone), icon: ICON, run: () => choose(player, stone) })),
-      ...(target ? [{ text: window("clear"), info: window("clear_hint"), run: () => aim(player, undefined) }] : []),
+      ...places,
+      target && { text: window("clear"), info: painted ? undefined : window("clear_hint"), run: () => aim(player, undefined) },
+      stones.length && { text: t("kaw.waystone.forget"), run: () => openForget(player) },
     ],
+  });
+}
+/** Welchen soll er vergessen? */
+function openForget(player) {
+  const slot = compassOf(player);
+  return slot && list(player, {
+    title: t("kaw.waystone.forget"), body: join("§7", window("count", known(slot).list.length, MAX)), rows: true,
+    entries: [...known(slot).list.map(stone => ({ text: spoken(stone.n), info: where(player, stone), icon: ICON, run: () => drop(player, stone) })), { text: t("kaw.story.back"), run: () => openCompass(player) }],
   });
 }
 const same = (a, b) => a.d === b.d && a.x === b.x && a.y === b.y && a.z === b.z;
@@ -221,20 +257,6 @@ const find = (player, stone) => {
   const slot = compassOf(player), index = slot ? known(slot).list.findIndex(other => same(other, stone)) : -1;
   return index < 0 ? undefined : { slot, index };
 };
-function choose(player, stone) {
-  const found = find(player, stone);
-  if (!found) return undefined;
-  const chosen = known(found.slot).goal === found.index;
-  return list(player, {
-    title: spoken(stone.n),
-    body: join("§7", where(player, stone), "§r"),
-    entries: [
-      { text: join("§l", chosen ? window("clear") : t("kaw.waystone.select")), info: chosen ? window("clear_hint") : undefined, icon: ICON, run: () => aim(player, chosen ? undefined : stone) },
-      { text: join("§4", t("kaw.waystone.forget")), run: () => drop(player, stone) },
-      { text: t("kaw.story.back"), run: () => openCompass(player) },
-    ],
-  });
-}
 function aim(player, stone) {
   const slot = compassOf(player);
   if (!slot) return;
@@ -252,7 +274,7 @@ function aim(player, stone) {
   actionbar(player, stone ? "§6" : "§7", stone ? said("target", spoken(stone.n)) : said("spawn"));
 }
 async function drop(player, stone) {
-  if (!await confirm(player, { title: t("kaw.waystone.forget"), body: spoken(stone.n), yes: t("kaw.waystone.forget"), no: t("kaw.story.back") })) return openCompass(player);
+  if (!await confirm(player, { title: t("kaw.waystone.forget"), body: spoken(stone.n), yes: t("kaw.waystone.forget"), no: t("kaw.story.back") })) return openForget(player);
   const found = find(player, stone);
   if (!found) return undefined;
   forget(found.slot, found.index);

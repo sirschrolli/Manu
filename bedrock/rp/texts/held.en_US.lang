@@ -246,6 +246,7 @@ kaw.mode.fallen.text=In this world everyone has only one life. You can keep watc
 kaw.admin.mode=Kind of world
 kaw.admin.mode.now=This world is now: %s
 kaw.hero.deaths=Death counter
+kaw.hero.deaths.tile=Deaths
 kaw.hero.deaths.own=your deaths: %s
 kaw.admin.points=Give talent points
 kaw.admin.points.gift=Gifted points (on top of those from levels)

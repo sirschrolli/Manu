@@ -246,6 +246,7 @@ kaw.mode.fallen.text=In dieser Welt hat jeder nur ein Leben. Du kannst den ander
 kaw.admin.mode=Art der Welt
 kaw.admin.mode.now=Diese Welt ist jetzt: %s
 kaw.hero.deaths=Todeszähler
+kaw.hero.deaths.tile=Todeszähler
 kaw.hero.deaths.own=deine Tode: %s
 kaw.admin.points=Talentpunkte geben
 kaw.admin.points.gift=Geschenkte Punkte (zusätzlich zu denen der Stufe)

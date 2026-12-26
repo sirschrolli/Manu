@@ -243,7 +243,7 @@ function openKettle(player, block) {
         };
       }),
       level > 0 && {
-        text: join("§c", t("kaw.brew.pour_out")), run: () => {
+        text: join("§c", t("kaw.brew.pour_out")), icon: "textures/items/bucket_empty", run: () => {
           if (gone()) return;
           empty(block);
           sound(block.dimension, "random.splash", block.center(), { volume: 0.8, pitch: 0.8 });

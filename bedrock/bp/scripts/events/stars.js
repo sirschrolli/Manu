@@ -3,10 +3,12 @@
 // schaut, hat es gefunden; das erste jeder Nacht segnet ihn bis zum Morgen.
 import { world } from "@minecraft/server";
 import { CONSTELLATIONS, REACH } from "../data/events.js";
+import { STAR } from "../data/windows.js";
 import { ask } from "../core/bus.js";
 import { apply } from "../core/effects.js";
 import { sound } from "../core/fx.js";
-import { list } from "../core/menu.js";
+import { onTouch } from "../core/device.js";
+import { drawn, list } from "../core/menu.js";
 import { gone, mark } from "../core/screen.js";
 import { playerBook } from "../core/store.js";
 import { actionbar, join, lines, t } from "../core/text.js";
@@ -176,21 +178,32 @@ export function skyLine(player) {
 export function openChart(player) {
   const own = book.of(player), up = tonight();
   const blessed = own.night === day() ? CONSTELLATIONS.find(c => c.id === own.blessing) : undefined;
-  const best = c => key("best", (((12 + Math.round(c.hour / 15)) % 24) + 24) % 24);
+  const best = c => key("best", (((12 + Math.round(c.hour / 15)) % 24) + 24) % 24), said = c => t("gui.kingdomsatwar.constellation.blessing", effectName(c.blessing));
+  const count = key("count", own.found.length, NIGHTS), now = join("§e", skyLine(player));
+  const tip = join("§7", blessed ? key("tonight", t(`constellation.kingdomsatwar.${blessed.id}`), effectName(blessed.blessing)) : key("hint"));
+  // gezeichnet: der Nachthimmel aus Java, jedes Sternbild an seiner Stelle; was man über eines weiß, steht unter der Maus (ein Finger bekommt die Liste)
+  if (drawn(player) && !onTouch(player)) {
+    return list(player, {
+      title: key("title"), page: "sky", body: lines(now, tip), middle: join(own.found.length === NIGHTS ? "§6" : "§7", count),
+      entries: CONSTELLATIONS.map((c, index) => {
+        const known = own.found.includes(c.id), high = up.includes(index);
+        return {
+          text: join(known && high && `§f${STAR} `, known ? tint(c.color) : "§7", known ? t(`constellation.kingdomsatwar.${c.id}`) : key("unknown"), "§r"), icon: known ? `textures/kaw/gui/himmel/${c.id}` : undefined, focus: high,
+          info: lines(known && join("§b", said(c)), join("§7", best(c)), join(high ? "§6" : "§8", key(high ? "up" : "down")), !known && join("§7", key("find"))),
+        };
+      }),
+    });
+  }
   return list(player, {
-    title: key("title"),
-    body: lines(key("count", own.found.length, NIGHTS), join("§e", skyLine(player)),
-      join("§7", blessed ? key("tonight", t(`constellation.kingdomsatwar.${blessed.id}`), effectName(blessed.blessing)) : key("hint"))),
+    title: key("title"), body: lines(count, now, tip),
     entries: CONSTELLATIONS.map((c, index) => {
-      const known = own.found.includes(c.id), star = up.includes(index) ? "§6✦ " : "";
+      const known = own.found.includes(c.id), star = up.includes(index) ? "§6* " : "", icon = `textures/kaw/gui/stars/${c.id}${known ? "" : "_dim"}`;
       return {
-        text: join(star, known ? "§0" : "§8", known ? t(`constellation.kingdomsatwar.${c.id}`) : key("unknown")),
-        info: known ? join(t("gui.kingdomsatwar.constellation.blessing", effectName(c.blessing))) : best(c),
-        icon: `textures/kaw/gui/stars/${c.id}${known ? "" : "_dim"}`,
+        text: join(star, known ? "§0" : "§8", known ? t(`constellation.kingdomsatwar.${c.id}`) : key("unknown")), info: known ? said(c) : best(c), icon,
         run: () => list(player, {
           title: known ? t(`constellation.kingdomsatwar.${c.id}`) : key("unknown"),
-          body: lines(...(known ? [t("gui.kingdomsatwar.constellation.blessing", effectName(c.blessing))] : [key("find")]), best(c), key(up.includes(index) ? "up" : "down")),
-          entries: [{ text: t("gui.back"), icon: `textures/kaw/gui/stars/${c.id}${known ? "" : "_dim"}`, run: () => openChart(player) }],
+          body: lines(known ? said(c) : key("find"), best(c), key(up.includes(index) ? "up" : "down")),
+          entries: [{ text: t("gui.back"), icon, run: () => openChart(player) }],
         }),
       };
     }),
