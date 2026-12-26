@@ -4,26 +4,27 @@ import { world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { aim, target } from "../story/guide.js";
 import { own } from "../story/state.js";
-import { choices, firstSteps, firstVillage } from "../story/first.js";
-import { withLoaded } from "../world/load.js";
+import { firstSteps, firstVillage, scout } from "../story/first.js";
+import { watchBuilding, withLoaded } from "../world/load.js";
 import { placeById, placesNear } from "../world/places.js";
 import { groundAt } from "../world/ground.js";
-import { work } from "../world/pace.js";
 
 const say = text => console.warn(`[KAW] MESS ${text}`);
+/** Was wir neuen Spielern versprechen: so weit weg (Blöcke), und höchstens so viele der zwölf Wegpunkte dorthin im Wasser */
+const LEAST = 250, MOST = 350, WET = 2;
 probe("Anfang der Welt", async ({ ok, player, wait }) => {
   // (dort, wo ein neuer Spieler wirklich steht, nicht bei der Platte der Proben)
-  const spawn = world.getDefaultSpawnLocation(), dimension = world.getDimension("overworld"), { me } = await player();
+  const spawn = world.getDefaultSpawnLocation(), dimension = world.getDimension("overworld"), start = Date.now(), from = { x: spawn.x, y: 64, z: spawn.z };
   say(`Samen ${world.seed}: Anfang der Welt bei ${spawn.x} ${spawn.y} ${spawn.z}`);
+  // (so beginnt es im Spiel: Die Suche läuft, sobald er da ist – noch vor der Frage, wie er spielen will, und ehe ihm ein Stern den Weg zu irgendeinem Dorf zeigt)
+  watchBuilding(text => /^(Erstes Dorf|Feld|baue|village|versprochen)/.test(text) && say(text));
+  const scouting = scout({ dimension, location: from }), { me } = await player();
   me.teleport({ x: spawn.x + 0.5, y: 150, z: spawn.z + 0.5 });
   me.addEffect("slow_falling", 20000, { showParticles: false });
-  await wait(5);
-  const start = Date.now(), from = { x: spawn.x, y: 64, z: spawn.z };
-  const all = await work(choices(dimension, from), "Probe");
-  say(`Samen ${world.seed}: ${all.length} Plätze zur Auswahl nach ${Date.now() - start} ms`);
-  for (const { kind, x, z, d, spread, low, wet } of all.slice(0, 6)) say(`Auswahl: ${kind} bei ${Math.round(x)} ${Math.round(z)}, ${Math.round(d)} Blöcke, Höhen um ${spread}, nass ${low.toFixed(2)}, Weg nass ${wet.toFixed(2)}`);
-  const planned = await firstVillage(dimension, from);
-  say(`Samen ${world.seed}: vorgemerkt ${planned?.kind} bei ${planned?.x} ${planned?.z} nach ${Date.now() - start} ms`);
+  const planned = await scouting;
+  watchBuilding(undefined);
+  say(`Samen ${world.seed}: ${planned?.kind} steht bei ${planned?.x} ${planned?.z} nach ${Date.now() - start} ms`);
+  ok(planned && (await firstVillage(dimension, from))?.id === planned.id, "Wer später fragt, bekommt ein anderes erstes Dorf genannt");
   firstSteps(me);
   let goal;
   for (let i = 0; i < 80 && !goal?.own; i++) {
@@ -41,7 +42,7 @@ probe("Anfang der Welt", async ({ ok, player, wait }) => {
   const far = Math.round(Math.hypot(goal.place.x - from.x, goal.place.z - from.z));
   let place = placesNear(dimension, goal.place, 60, undefined, true)[0];
   say(`Samen ${world.seed}: ${place?.kind} in ${far} Blöcken, gesagt nach ${told} s, steht ${place?.standing}`);
-  ok(far >= 90 && far <= 900, `Das erste Dorf liegt ${far} Blöcke weit weg`);
+  ok(far >= LEAST && far <= MOST, `Samen ${world.seed}: Das erste Dorf liegt ${far} Blöcke weit weg statt ${LEAST} bis ${MOST}`);
   for (let i = 0; i < 60 && !place?.standing; i++) {
     await wait(20);
     place = placesNear(dimension, goal.place, 60, undefined, true)[0];
@@ -61,6 +62,7 @@ probe("Anfang der Welt", async ({ ok, player, wait }) => {
   }
   say(`Samen ${world.seed}: ${water} von ${n} Wegpunkten im Wasser, Kasten ${JSON.stringify(place?.box)}`);
   say(`Weg: ${line.join(", ")}`);
+  ok(water <= WET, `Samen ${world.seed}: ${water} von ${n} Wegpunkten zum ersten Dorf liegen im Wasser`);
   // … und wer hinkommt, trifft Leute
   await withLoaded(dimension, { x0: place.box.x0, z0: place.box.z0, x1: place.box.x1, z1: place.box.z1 }, async () => {
     me.teleport({ x: goal.place.x + 0.5, y: place.y + 3, z: goal.place.z + 0.5 });

@@ -5,13 +5,13 @@
 // und zuhören: on("story", ({ player, chapter }) => …), on("seal_broken", ({ center }) => …).
 import { ask } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
-import { every } from "../core/time.js";
+import { every, report } from "../core/time.js";
 import { welcome } from "./chronicle.js";
 import "./admin.js";
 import "./board.js";
 import "./combos.js";
 import "./downed.js";
-import { firstSteps } from "./first.js";
+import { firstSteps, scout } from "./first.js";
 import "./gate.js";
 import "./group.js";
 import "./guide.js";
@@ -29,7 +29,10 @@ import { has } from "./state.js";
 // Wer die Welt zum ersten Mal betritt, wird begrüßt, sobald er nicht mehr im Warteraum steht und das Intro vorbei ist
 every(20, () => {
   for (const player of everyone()) {
-    if (has(player, "chronicle_given") || ask("waiting", { player })) continue;
+    if (has(player, "chronicle_given")) continue;
+    // (noch vor der Frage, wie er spielen will: Bis das Intro vorbei ist, steht sein erstes Dorf dann schon)
+    if (!startSkipped()) scout(player).catch(error => report("Erstes Dorf", error));
+    if (ask("waiting", { player })) continue;
     welcome(player);
     if (!startSkipped()) firstSteps(player);
   }

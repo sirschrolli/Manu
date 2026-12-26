@@ -74,6 +74,8 @@ function* settleOn(dimension, cx, cz, kind, variant, { x, z }, far, except) {
   const taken = (yield* builtUp(dimension, around, { except, villages: false })).map(b => grow(b, 8));
   return yield* plot(dimension, kind, { x, z, variant, far, origin, taken, biomes: RULES.homes[kind] });
 }
+/** Wohin der Bauhof etwas Vorgemerktes in seinem Feld rückt. (So erfährt auch, wer es vormerken will, vorher, wo es stehen wird: story/first.js) */
+export const shifted = (dimension, cx, cz, kind, variant, wish, except) => settleOn(dimension, cx, cz, kind, variant, wish, 112, except);
 /** Steiler oder nasser baut niemand, der nicht muss */
 const fit = (at, most) => at && at.wet <= 0.2 && at.cost <= most;
 
@@ -89,7 +91,7 @@ function* pledged(dimension, name, cx, cz) {
     if (s === BUILDING) Object.assign(more, { slack: 0, again: { variant: v ?? 0, x, y, z, spread: 0 } });
     else if (g) more.slack = 0;
     else if (name === "overworld" && ["land", "rock"].includes(SITES[k].ground)) {
-      const at = yield* settleOn(dimension, cx, cz, k, v ?? 0, { x, z }, 112, place.id);
+      const at = yield* shifted(dimension, cx, cz, k, v ?? 0, { x, z }, place.id);
       if (at) Object.assign(more, { x: at.x, z: at.z, slack: 10 });
     }
     // (auch eine Stammburg sucht sich erst nebenan etwas Besseres: Vor ihrem Tor muss man anrücken können)
@@ -388,7 +390,7 @@ function* move(name, dimension, entry, cx, cz) {
     for (let i = -ring; i <= ring; i++) for (let j = -ring; j <= ring; j++) if (Math.max(Math.abs(i), Math.abs(j)) === ring) cells.push([cx + i, cz + j]);
     const far = ([a, b]) => Math.hypot((a + 0.5) * CELL - x, (b + 0.5) * CELL - z);
     for (const [a, b] of cells.sort((m, n) => far(m) - far(n))) {
-      if (hollow(name, a, b) || isSettled(name, a, b) || entryAt(name, a, b) || (name === "overworld" && seatIn(a, b))) continue;
+      if (hollow(name, a, b) || isSettled(name, a, b) || entryAt(name, a, b) || (name === "overworld" && seatIn(a, b)) || kept(name, a, b) > 1) continue;
       const middle = { x: (a + 0.5) * CELL, z: (b + 0.5) * CELL }, clear = function* (at) {
         return name !== "overworld" || !(yield* comingIn(dimension, { x0: at.x - r, z0: at.z - r, x1: at.x + r, z1: at.z + r })).length;
       };
@@ -413,6 +415,11 @@ function track(player) {
   trail.set(player.id, found);
   return found;
 }
+/** Felder, die sich jemand freihält: `keepFree((name, cx, cz) => …)` antwortet 0 (nein), 1 (dort entscheidet der Bauhof vorerst nichts) oder 2 (und verlegt auch nichts
+ *  dorthin). Sonst hätte er die besten Plätze fürs erste Dorf schon als leer abgehakt, bis die Suche danach (story/first.js) sie sich ausgesucht hat. */
+let kept = () => 0;
+export const keepFree = fn => void (kept = fn);
+
 /** Sieht nach, wer wo ist und wohin er will, und denkt über die Felder dort nach (das kostet fast nichts). */
 function look() {
   const players = everyone(), wanted = new Map();
@@ -423,7 +430,7 @@ function look() {
     const { x, z } = player.location, { dx, dz } = track(player), far = NEAR + 60, ahead = Math.hypot(dx, dz) > PACE ? [0, AHEAD] : [0];
     const want = (cx, cz) => {
       const open = !isSettled(name, cx, cz), key = keyOf(name, cx, cz);
-      if ((!open && !(name === "overworld" && hasOpenRim(name, cx, cz))) || fields.has(key)) return;
+      if ((!open && !(name === "overworld" && hasOpenRim(name, cx, cz))) || fields.has(key) || (open && kept(name, cx, cz))) return;
       // (gemessen von dort, wo er in ein paar Sekunden ist; der Rand des alten Landes hat Zeit)
       add(key, name, cx, cz, away(within(cx, cz), x + dx * AHEAD / 2, z + dz * AHEAD / 2) + (open ? 0 : 400));
     };
