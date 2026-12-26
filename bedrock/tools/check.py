@@ -20,6 +20,8 @@ from functools import lru_cache
 from pathlib import Path
 from urllib.parse import unquote
 
+from PIL import Image
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import klangnamen  # noqa: E402
 import pruefe_geraet  # noqa: E402
@@ -325,6 +327,29 @@ def check_looks(rp, ids):
             notes.append(f"{i}: hat Verhalten, aber kein Aussehen")
 
 
+def check_proportions(rp):
+    """Ein Modell gibt seine Ausschnitte in Bildpunkten an und nennt dazu, wie groß das Bild ist. Hat das Bild andere Verhältnisse, sitzt jeder Ausschnitt falsch: Das Wesen
+    trägt Fetzen seines Bildes am ganzen Leib. (So geschehen mit Bildern aus einem fertigen Paket, denen unten schon die leere Fläche fehlte: kaw/sheets.py.)"""
+    shapes, empty = {}, set()
+    for _, data in load_all(rp, "models/**/*.json"):
+        for g in data.get("minecraft:geometry", []):
+            if not any(b.get("cubes") or b.get("poly_mesh") for b in g.get("bones", [])):
+                empty.add(g["description"]["identifier"])
+            shapes[g["description"]["identifier"]] = g["description"].get("texture_width", 0), g["description"].get("texture_height", 0)
+    for folder, key in (("entity", "minecraft:client_entity"), ("attachables", "minecraft:attachable")):
+        for _, data in load_all(rp, f"{folder}/**/*.json"):
+            d = data[key]["description"]
+            models = set(d.get("geometry", {}).values()) - empty
+            if not models or not models <= set(shapes):                    # (ein Modell des Spiels: Dessen Maße kennen wir hier nicht)
+                continue
+            for path in sorted({t for t in d.get("textures", {}).values() if t.startswith("textures/kaw/")}):
+                if (rp / f"{path}.png").is_file():
+                    with Image.open(rp / f"{path}.png") as image:
+                        wide, high = image.size
+                    if not any(wide * h == high * w for w, h in map(shapes.get, models)):
+                        problems.append(f"{d['identifier']}: {path} hat {wide} × {high} Punkte, das Modell rechnet mit {' oder '.join(f'{w} × {h}' for w, h in sorted(set(map(shapes.get, models))))}")
+
+
 def check_materials(bp):
     """Ein Block hat nur eine Darstellungsart: Mischt er deckend und durchbrochen, meldet der Server es bei jedem Start."""
     def sets(node):
@@ -499,6 +524,7 @@ def main():
     bp, rp = out / "bp", out / "rp"
     ids = check_entities(bp, rp) if SCHEMAS.exists() else set()
     check_looks(rp, ids)
+    check_proportions(rp)
     check_materials(bp)
     check_textures(rp)
     check_languages(bp, rp)

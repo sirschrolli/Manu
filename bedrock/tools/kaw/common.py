@@ -13,6 +13,8 @@ from collections.abc import Mapping
 from functools import cached_property, lru_cache
 from pathlib import Path
 
+from PIL import Image
+
 from . import funkeln
 
 BEDROCK = Path(__file__).resolve().parents[2]
@@ -386,9 +388,15 @@ class Context:
                 if file.name.endswith(".part.json"):       # „ui/hud_screen.held.part.json“: mehrere Themen bauen an derselben Oberfläche
                     screens.setdefault(relative.parent / (file.name.split(".")[0] + ".json"), []).append(json.loads(file.read_text(encoding="utf-8")))
                     continue
+                height = self.picture_height(file, target / relative)
                 self._make_room(target / relative)
                 (target / relative).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(file, target / relative)
+                if height:
+                    with Image.open(file) as image:
+                        full = Image.new("RGBA", (image.width, height))
+                        full.paste(image.convert("RGBA"), (0, 0))
+                    full.save(target / relative)
         for folder, file in patches:
             self.patch(folder, file)
         # Alles Aussehen steht: Formeln der Wesen vereinfachen, die der Client je Bild rechnet, leere Fläche von ihren Bildern schneiden, nichts ungesetzt lassen
@@ -469,6 +477,14 @@ class Context:
         # Verzeichnis aller Bilder: So muss das Spiel sie beim Laden nicht durch alle Pakete suchen
         self.rewrite("rp", "textures/textures_list.json", sorted({str(f.relative_to(rp).with_suffix("")) for f in (rp / "textures").rglob("*") if f.suffix in (".png", ".tga")}))
         (self.out / "hinweise.txt").write_text("\n".join(self.warnings) + "\n", encoding="utf-8")
+
+    def picture_height(self, file: Path, there: Path) -> int:
+        """Ersetzt ein von Hand gemaltes Bild ein umgewandeltes, stammt es meist aus einem fertigen Paket – dort ist unten schon abgeschnitten, was leer ist (sheets.py).
+        Das Modell rechnet aber noch mit der ganzen Höhe, und seine Ausschnitte säßen alle falsch. Gibt die Höhe, auf die es aufzufüllen ist (0: es passt)."""
+        if file.suffix != ".png" or not there.is_file():
+            return 0
+        with Image.open(file) as own, Image.open(there) as old:
+            return old.height if own.width == old.width and own.height < old.height else 0
 
     def patch(self, folder: Path, file: Path) -> None:
         """Ergänzt umgewandelte Dateien, ohne sie zu ersetzen: „bp/blocks/handwerk.patch.json“ enthält {"smokehouse still": {…}} – je Eintrag die
