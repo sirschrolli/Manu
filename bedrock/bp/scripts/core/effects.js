@@ -249,7 +249,7 @@ export const addLuck = fn => sources.push(fn);
 export const luck = player => level(player, "luck") + 1.5 * level(player, "fae_fortune") + stat(player, "luck") + sources.reduce((sum, fn) => sum + (fn(player) || 0), 0);
 
 // ------------------------------------------------------------------------------------------- Angriff
-const steps = (entity, id) => (entity.getEffect(id)?.amplifier ?? -1) + 1;
+export const steps = (entity, id) => (entity.getEffect(id)?.amplifier ?? -1) + 1;
 /** Was ein Spieler zum Schaden seiner Waffe dazugibt, wie das Attribut in Java: `attack` aus core/stats.js, Stärke 3 je Stufe, Schwäche −4.
  *  Für Hiebe, die ein Script austeilt (Nebentreffer, Fähigkeiten) – beim echten Hieb rechnet das Spiel die Tränke selbst dazu. */
 export const might = player => stat(player, "attack") + 3 * steps(player, "strength") - 4 * steps(player, "weakness");

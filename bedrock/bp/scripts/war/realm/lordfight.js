@@ -8,7 +8,7 @@
 // Die Mitstreiter stehen in seinen Angaben (`f.w.m`: Kennungen, `f.w.mt`: wann zuletzt gekämpft wurde) und überstehen so auch einen Neustart des Realms.
 import { REWARD_RANGE, owner } from "../../boss/core/party.js";
 import { looting, roll } from "../../boss/core/reward.js";
-import { emit } from "../../core/bus.js";
+import { answer, emit } from "../../core/bus.js";
 import { gameTime } from "../../core/clock.js";
 import { hand } from "../../core/coins.js";
 import { alive } from "../../core/combat.js";
@@ -23,6 +23,8 @@ import { deaths, keep } from "./warriors.js";
 /** So lange (Ticks) darf der Kampf ruhen; so lange nach seinem letzten Treffer gehört einem die Beute am Boden. */
 const FORGET = 6000, RECENT = 100;
 const isLord = f => f?.role?.id === "lord" && !!f.w;
+// (ein Hieb zählt an ihm, was er in Java zählte, wie an jedem Boss: boss/core/swing.js)
+answer("like_boss", ({ target }) => isLord(fighterOf(target)) || undefined);
 
 /** Die Mitstreiter, die noch leben und in der Nähe sind. */
 export const partners = f => everyone().filter(p => p.isValid && f.w.m?.includes(p.id) && alive(p) && !outOfPlay(p) && p.dimension.id === f.entity.dimension.id && dist(p.location, f.entity.location) <= REWARD_RANGE);

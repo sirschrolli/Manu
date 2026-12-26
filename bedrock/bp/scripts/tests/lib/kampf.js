@@ -26,8 +26,6 @@ export const CASES = [
 /** Ein Hieb in Java: Klinge und Schärfe (mit dem Zuschlag der Mod) gegen die Rüstung des Bosses. */
 const blade = ({ metal, sharp }) => BLADE[metal] + (sharp ? 0.75 * sharp + 0.5 : 0);
 const blow = (it, body) => armored(blade(it), body.armor, body.toughness);
-/** Derselbe Hieb hier: Schwerter schlagen einen Punkt härter zu, Schärfe zählt ein Viertel mehr je Stufe, in ganzen Punkten. */
-const here = ({ metal, sharp }) => BLADE[metal] + 1 + Math.floor(1.25 * sharp);
 /** Ein Treffer des Bosses in Java: Schwer (anderthalbfach) und Härte, dann die Rüstung, dann der Schutzzauber (die Mod rechnet jeden Punkt 1,15-fach). */
 const wound = ({ metal, guard }, base, hard, cause) => {
   const [armor, tough] = ARMOR[metal], raw = base * 1.5 * hard;
@@ -64,14 +62,16 @@ export async function numbers(t) {
     still();
     await t.wait(30);
     // sein Hieb: dreimal im Stand, mit dem wirklichen Schwert
-    const from = boss.health.currentValue;
+    const each = [];
     for (let k = 0; k < 3; k++) {
+      const from = boss.health.currentValue;
       await act("lookAt", { x: at.x, y: at.y + 1.5, z: at.z });
       await act("attack", boss.entity.id);
-      await t.wait(12);
+      await t.wait(14);
+      each.push((from - boss.health.currentValue) * boss.tough);
     }
-    const mine = (from - boss.health.currentValue) * boss.tough / 3, java = blow(it, boss.body), want = armored(here(it), boss.body.armor, boss.body.toughness);
-    t.ok(Math.abs(mine - want) < 0.35, `${it.id}: ein Hieb nimmt ${mine.toFixed(2)} statt ${want.toFixed(2)}`);
+    const mine = each.reduce((a, b) => a + b) / 3, java = blow(it, boss.body);
+    t.ok(each.every(n => Math.abs(n - java) < 0.1), `${it.id}: Hiebe nehmen ${each.map(n => n.toFixed(2)).join(", ")} statt ${java.toFixed(2)}`);
     // … und was er dafür bekommt
     const lines = [];
     for (const [name, base, cause] of it.blows) {
@@ -106,7 +106,6 @@ onDamage("Kampfdauer: Takt", 1, hit => {
   else if (chain.last !== attacker.id && now - chain.at >= 4) fight.chain = { last: attacker.id, at: now };
   else if (now - fight.hurtAt < 10) return void (hit.cancel = true);
   fight.hurtAt = now;
-  hit.amount *= blade(fight.it) / here(fight.it);
 });
 afterDamage("Kampfdauer: Zähler", hit => {
   const fight = fights.get(hit.target.id);

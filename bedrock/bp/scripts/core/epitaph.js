@@ -5,6 +5,7 @@
 //   hurt(player, 4, undefined, "contact", { death: "dungeon_trap" })      // meldet von selbst, wenn es der letzte Treffer war (combat.js)
 //   epitaph(player, "bleeding")                                           // nach eigenem applyDamage
 import { system, world } from "@minecraft/server";
+import { culprit } from "./combat.js";
 import { everyone } from "./everyone.js";
 import { entityName, t, tell } from "./text.js";
 import { guard } from "./time.js";
@@ -18,7 +19,8 @@ const BY = ["ballista_bolt", "battering_ram", "kobold_pinch", "siege_stone"];
 const foes = new Map(), FRESH = 100;
 /** Wie er heißt: sein Name, sonst seine Art (unter manchem Namen steht noch ein Balken). */
 const titled = entity => (entity.typeId === "minecraft:player" ? entity.name : entity.nameTag?.split("\n")[0].replace(/§./g, "").trim() || entityName(entity.typeId));
-world.afterEvents.entityHurt.subscribe(guard("Zuletzt getroffen", ({ hurtEntity: player, damageSource: { damagingEntity: foe } }) => {
+world.afterEvents.entityHurt.subscribe(guard("Zuletzt getroffen", ({ hurtEntity: player, damageSource }) => {
+  const foe = culprit(damageSource);                                        // (wer das Messer warf, nicht das Messer selbst)
   if (foe?.isValid && foe.id !== player.id) foes.set(player.id, { by: titled(foe), at: system.currentTick });
 }), { entityTypes: ["minecraft:player"] });
 world.afterEvents.playerLeave.subscribe(({ playerId }) => foes.delete(playerId));

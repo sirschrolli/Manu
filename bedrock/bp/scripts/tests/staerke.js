@@ -7,16 +7,24 @@ import { lifeOf } from "../boss/core/mettle.js";
 import { on } from "../core/bus.js";
 import { onDamage } from "../core/damage.js";
 import { BODIES } from "../data/bosses.js";
+import { realmOf } from "../war/realm/realms.js";
+import { muster } from "../war/realm/warriors.js";
 import { stage } from "./lib/boss.js";
 import { probe } from "./lib/probe.js";
 
-const OWN = "kingdomsatwar:", SWORD = 8;
+/** Ein Diamantschwert schlägt in Bedrock mit 8 zu, an einem Boss zählt es wie in Java 7 (boss/core/swing.js). */
+const OWN = "kingdomsatwar:", SWORD = 8, BLADE = 7;
 const round = (n, k = 2) => Math.round(n * 10 ** k) / 10 ** k;
 const say = (...parts) => console.warn(`[KAW] STAERKE ${parts.map(p => (typeof p === "string" ? p : JSON.stringify(p))).join(" ")}`);
 
 /** Der letzte Hieb, wie er zählt (nach allen Zuschlägen des Angreifers, vor der Rüstung), und wer ihn einsteckte. */
 let struck;
 onDamage("Probe Stärke", 159.4, hit => void (hit.attacker?.typeId === "minecraft:player" && (struck = { id: hit.target.id, amount: hit.amount, health: hit.health })));
+
+/** Derselbe Hieb vor und nach der Rechnung mit Javas Schlagkraft */
+let scale;
+onDamage("Probe Schlagkraft davor", 209.55, hit => void (hit.attacker?.typeId === "minecraft:player" && (scale = { id: hit.target.id, before: hit.amount })));
+onDamage("Probe Schlagkraft danach", 209.65, hit => void (scale?.id === hit.target.id && (scale.after = hit.amount)));
 
 /** Stärke (über null) oder Schwäche (darunter) dieser Stufe; keine andere Wirkung bleibt. */
 function brew(me, level) {
@@ -91,7 +99,7 @@ probe("staerke_hiebe", async ({ equal, ok, player, dimension, wait }) => {
 /** Wer in Java mehr als ein Leben hat: Anteile der weiteren (Annis zweite Gestalt, Ignatius' Wiedergeburt). Schrolli hat seine eigene Probe. */
 const AGAIN = { anni_troll: [0.6], fire_mage: [0.3] };
 /** Was sein eigener Schutz von jedem Hieb übrig lässt, wie in Java: Gorvans Steinhaut, und der Kopf des Weltenfressers ist weich. */
-const SHARE = { earth_mage: 0.75, world_eater: 1.5 };
+const SHARE = { earth_mage: 0.75, world_eater: 1.5 }, LOOSE = { world_eater: 2, anni_troll: 2 };
 const NAMES = Object.keys(BODIES).filter(name => name !== "schrolli");
 
 /** Er steht und tut nichts, bis die Probe mit ihm fertig ist; Trefferzonen zählen hier nicht. (Anni zerspringt bei halber Kraft: Das muss sie zu Ende bringen.) */
@@ -99,7 +107,7 @@ function quiet(boss) {
   if (boss.attack && !(boss.name === "anni_troll" && boss.phase > 1)) boss.endAttack();
   boss.idle = boss.data.hazard = boss.data.next = 1e6;
   boss.fury?.hold(1e6);
-  boss.body = { ...boss.body, zones: boss.body.zones && [] };
+  boss.body = { ...boss.body, zones: boss.body.zones?.map(zone => ({ ...zone, factor: 1 })) };
   if (!boss.scene) boss.def = { ...boss.def, move: b => b.stop() };
 }
 
@@ -119,7 +127,7 @@ async function trialOf(t, name, lane, wrong, lines) {
     if (!boss.valid) return undefined;
     const before = boss.health.currentValue;
     await act("attack", boss.entity.id);
-    await t.wait(9);
+    await t.wait(13);                                                               // (voll ausgeholt: Wer eher zuschlägt, trifft an einem Boss schwächer, siehe staerke_takt)
     return boss.valid && !boss.scene && boss.state !== "dying" ? (before - boss.health.currentValue) * boss.tough : undefined;
   };
   const marks = [];
@@ -127,7 +135,7 @@ async function trialOf(t, name, lane, wrong, lines) {
     brew(me, level);
     boss.health.resetToMaxValue();
     let got;
-    const due = lands(SWORD + 3 * level);
+    const due = lands(BLADE + 3 * level);
     for (let i = 0; i < 6 && !(got > due * 0.9); i++) got = await strike();          // (im Aufbäumen, am Schild und in Isoldes Eis prallt ein Hieb ab)
     marks.push(`${round(got ?? -1, 1)} (${round(due, 1)})`);
     if (!(Math.abs((got ?? -1) - due) < Math.max(0.12, due * 0.03))) wrong.push(`${name}, Stärke ${level}: ein Hieb nimmt ${round(got ?? -1)} statt ${round(due)}`);
@@ -141,13 +149,14 @@ async function trialOf(t, name, lane, wrong, lines) {
       await t.wait(5);
       continue;
     }
-    await strike();
-    hits++;
+    const got = await strike();
+    if (got === undefined || got > 0.05) hits++;                                    // (was abprallt, zählt nicht: Anni steht siebzig Ticks lang als Fehlermeldung da)
     if (boss.phase !== phases.at(-1)) phases.push(boss.phase);
   }
-  const due = [1, ...(AGAIN[name] ?? [])].reduce((sum, share) => sum + Math.ceil(share * life / lands(SWORD + 768) - 1e-6), 0);
+  const due = [1, ...(AGAIN[name] ?? [])].reduce((sum, share) => sum + Math.ceil(share * life / lands(BLADE + 768) - 1e-6), 0);
   lines.push(`${name} ${marks.join(" ")} ${hits}/${due}${phases.length > 1 ? ` Phasen ${phases.join(">")}` : ""}`);
-  if (hits !== due) wrong.push(`${name}, Stärke 256: ${hits} Schläge statt ${due}`);
+  // (der Rachen des Weltenfressers ist nur weich, solange er offen steht, und Annis zweite Fassung nimmt 85 von hundert)
+  if (Math.abs(hits - due) > (LOOSE[name] ?? 0)) wrong.push(`${name}, Stärke 256: ${hits} Schläge statt ${due}`);
   for (let i = 0; i < 80 && boss.valid && !boss.gone; i++) await t.wait(5);
   if (boss.valid && !boss.gone) {
     wrong.push(`${name}: stirbt nicht zu Ende (${boss.state})`);
@@ -183,6 +192,60 @@ const lanes = async (t, mode, from) => {
 };
 probe("staerke_bosse", async t => t.equal(await lanes(t, "Survival", 1000), [], "alle Bosse im Überleben"), { seconds: 900 });
 
+// Der Takt: Wer alle zehn Ticks zuschlägt, trifft an einem Boss wie in Java schwächer, als wer sein Schwert ausholen lässt – gemessen an den Treffern, nicht an den Klicks
+probe("staerke_takt", async t => {
+  const place = await stage(t.dimension, { x: 700, size: 24 }), { at } = place, { me, act } = await t.player({ at: { x: at.x + 3, y: at.y, z: at.z } }), { armor, toughness } = BODIES.gorrak;
+  me.addEffect("health_boost", 24000, { amplifier: 199, showParticles: false });
+  const boss = summonBoss(`${OWN}gorrak`, t.dimension, at, { home: at, awaken: true }), got = {}, want = {};
+  for (let i = 0; i < 100 && !boss.fighting; i++) await t.wait(4);
+  for (const [item, java, here, ticks] of [["minecraft:diamond_sword", 7, 8, 12.5], ["minecraft:diamond_axe", 9, 7, 20], ["kingdomsatwar:creator_scepter", 22, 23, 12.5]]) {
+    wield(me, item);
+    for (const gap of [10, 12, 15, 25]) {
+      let last = 0;
+      for (let k = 0; k < 3; k++) {
+        quiet(boss);
+        boss.health.resetToMaxValue();
+        me.teleport({ x: boss.pos.x + 2.5, y: boss.pos.y, z: boss.pos.z }, { facingLocation: boss.center });
+        const before = boss.health.currentValue;
+        act("attack", boss.entity.id);
+        await t.wait(4);
+        last = (before - boss.health.currentValue) * boss.tough;
+        await t.wait(gap - 4);
+      }
+      got[`${item} ${gap}`] = round(last);
+      want[`${item} ${gap}`] = round(armored(here * Math.min(1, java / here) * Math.max(0.55, Math.min(1, 0.2 + 0.8 * ((gap + 0.5) / ticks) ** 2)), armor, toughness));
+      await t.wait(20);
+    }
+  }
+  say("Takt", got, want);
+  t.equal(Object.keys(want).filter(key => Math.abs(got[key] - want[key]) > want[key] * 0.12).map(key => `${key}: ${got[key]} statt ${want[key]}`), [], "Hiebe je nach Takt");
+  boss.leave();
+  // … auch am Wilden Jäger und am Herrscher eines Reichs, die nicht über das Bossgerüst laufen – aber nicht an gewöhnlichen Gegnern
+  wield(me, "minecraft:diamond_sword");
+  const shares = {};
+  for (const [name, spawn, due] of [
+    ["Jäger", () => t.dimension.spawnEntity(`${OWN}wild_huntsman`, { x: at.x, y: at.y, z: at.z }), 7 / 8],
+    ["Herrscher", () => muster(t.dimension, "lord", realmOf("eisenmark"), { x: at.x, y: at.y, z: at.z })?.entity, 7 / 8],
+    ["Eisengolem", () => t.dimension.spawnEntity("minecraft:iron_golem", at), 1],
+  ]) {
+    const foe = spawn();
+    if (!t.ok(foe?.isValid, `${name} erscheint nicht`)) continue;
+    foe.addEffect("slowness", 2000, { amplifier: 200, showParticles: false });
+    await t.wait(20);
+    for (let i = 0; i < 5 && !(name in shares) && foe.isValid; i++) {
+      me.teleport({ x: foe.location.x + 1.8, y: foe.location.y, z: foe.location.z }, { facingLocation: foe.getHeadLocation() });
+      scale = undefined;
+      await act("lookAtEntity", foe.id);
+      await act("attack", foe.id);
+      await t.wait(14);
+      if (scale?.id === foe.id) shares[name] = round(scale.after / scale.before, 3);
+    }
+    t.equal(shares[name], round(due, 3), `${name}: Anteil eines vollen Hiebs`);
+    if (foe.isValid) foe.remove();
+  }
+  place.clean();
+}, { seconds: 120 });
+
 // ------------------------------------------------------------------------------------------------------------ Schrolli
 const fallen = [];
 on("boss_defeated", ({ id }) => fallen.push(id));
@@ -214,8 +277,9 @@ probe("staerke_schrolli", async t => {
     }
     forms.push(hits);
     say(`Schrolli, ${mode}, Stärke ${level}: Schläge je Gestalt`, forms, `(Java ${due})`);
-    // (dabei holt er sich nichts zurück; auf einen Schlag genau, denn einer kann an der Parade abprallen)
-    t.ok(forms.length === 3 && forms.every(n => Math.abs(n - due) <= 1), `Schrolli, ${mode}, Stärke ${level}: ${forms} Schläge je Gestalt statt ${due}`);
+    // (auf einen Schlag genau, denn einer kann an der Parade abprallen. Wer im Kreativmodus zuschlägt, ist wie in Java kein Gegner: Er erholt sich dabei und hält noch länger aus)
+    if (mode === "Survival") t.ok(forms.length === 3 && forms.every(n => Math.abs(n - due) <= 1), `Schrolli, ${mode}, Stärke ${level}: ${forms} Schläge je Gestalt statt ${due}`);
+    else t.ok(forms[0] >= due - 1 && forms.length > 1, `Schrolli, ${mode}, Stärke ${level}: ${forms} Schläge je Gestalt, mindestens ${due}`);
     if (boss.valid) boss.leave();
     place.clean();
   }));
