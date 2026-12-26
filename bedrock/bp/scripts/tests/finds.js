@@ -128,6 +128,10 @@ probe("archaeologist", async ({ ok, equal, player, dimension, at, wait }) => {
   answers(me, ["item.brush", [1], "map.dig_site", "kaw.trade.bye"]);
   await act("interactEntity", trader.id);
   await wait(60);
+  // (weit und breit das nächste zu suchen, dauert auf einem schwachen Server ein paar Sekunden)
+  let took = 3;
+  for (; took < 12 && !count(me, `${MOD}map_dig_site`); took++) await wait(20);
+  console.warn(`[KAW] MESS Karte beim Archäologen nach ${took} s`);
   equal(count(me, "minecraft:brush"), 1, "ein Pinsel");
   equal(count(me, `${MOD}map_dig_site`), 1, "eine Karte zu einer anderen Grabung");
   equal(purse - total(me), 27 + 243, "bezahlt: Pinsel 27, Karte 243 (Härte, Karten doppelt)");

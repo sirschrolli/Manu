@@ -8,7 +8,7 @@ import { join, t } from "../../core/text.js";
 import { ARMS } from "../../data/war.js";
 import { placesNear } from "../../world/places.js";
 import { Dice } from "../../world/random.js";
-import { REALM_CELL, drowned, greatSeats, lesserSeat, ownerAt, seatsAround } from "../../world/realms.js";
+import { REALM_CELL, drowned, greatSeats, lesserSeat, ownerAt, plots, seatsAround } from "../../world/realms.js";
 import { generate } from "./names.js";
 
 const GREAT = { eisenmark: ["stalwart", "slow"], rabenstein: ["host", "poor"], dornfels: ["rich", "undermanned"], silberau: ["marksmen", "quarrelsome"] };
@@ -40,10 +40,11 @@ export function realmOf(id) {
 /** Wo sein Sitz wirklich steht oder stehen wird: Eine Stammburg sucht sich in der Nähe ihr passendes Biom (world/plan.js). */
 const moved = new Map();
 export function seatOf(realm) {
-  if (!realm.great) return realm;
   if (!moved.has(realm.id)) {
-    const all = placesNear(world.getDimension("overworld"), realm, 2400, "realm_castle", true).filter(place => place.entry.r === realm.id), found = all.find(place => place.standing) ?? all[0];
-    if (!found) return realm;
+    const all = placesNear(world.getDimension("overworld"), realm, realm.great ? 2400 : 300, "realm_castle", true).filter(place => place.entry.r === realm.id);
+    const found = all.find(place => place.standing) ?? all[0];
+    // (die Burg eines kleineren Reichs rückt in ihrem Feld auf den besten Platz: world/yard.js weiß ihn, sobald jemand in die Nähe kommt)
+    if (!found) return plots.get(realm.id) ?? realm;
     const at = { x: found.x, z: found.z };
     if (!found.standing) return at;                                       // vorgemerkt: Sie kann noch in ein Nachbarfeld ausweichen
     moved.set(realm.id, at);

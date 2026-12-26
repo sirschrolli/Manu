@@ -20,6 +20,7 @@ import { every, guard, report, soon } from "../core/time.js";
 import { flat, yawTo } from "../core/vec.js";
 import { legendsOf } from "../craft/campfire.js";
 import { arrow, PIN } from "../story/icons.js";
+import { eagerly } from "../world/climate.js";
 import { SITES, WORLDS, placeById, placesNear, worldOf } from "../world/places.js";
 import { nearest } from "../world/plan.js";
 import { seatsAround } from "../world/realms.js";
@@ -103,7 +104,7 @@ export async function search(sites, dimension, from, { fresh = false, away = 0, 
 export async function chart(kind, { dimension = world.getDimension(OVERWORLD), from, ...more }) {
   const own = { ...KINDS[kind], ...more };
   if (!own.item) return void report("Karten", `keine Karte „${kind}“`);
-  const place = own.find ? await own.find(from) : own.sites && (await search(own.sites, dimension, from, own));
+  const place = await eagerly(own.find ? own.find(from) : own.sites && search(own.sites, dimension, from, own));
   if (!place) return undefined;
   if (own.fresh && place.save) {
     place.data.mapped = true;

@@ -6,10 +6,12 @@
 #            benutzt weiter nur stabile Schnittstellen)
 #   SAMEN=7  Weltsamen
 #   AKTE=1.0.0  in den Akten der Welt steht diese Fassung, eingerichtet ist die neue – so ist es nach einem Update
+#   Liegt neben BP ein Ordner „vorher“ mit einer früheren Fassung (vorher/bp), lebt erst ein Spieler damit in der Welt (tools/strecke/pionier), dann kommt BP über
+#   dieselbe Welt – mit AKTE=1.0.3 ist das genau ein Update (BETA=1).
 #   LAST=1   schreibt mit, wie viel Rechenzeit die Fäden des Servers brauchen (tools/auslastung.py)
 #   SCHWACH=50  der Server bekommt einen einzigen Kern und davon höchstens 50 % – ungefähr wie ein Realm, der sich seine Maschine teilt
 #   STRECKE=3   statt Proben: drei simulierte Spieler stehen, rennen und reiten durch neues Land, und gemessen werden die Ticks (tools/strecke/, mit BETA=1).
-#               Zum Vergleich ohne Addon: das Paket tools/strecke/nackt
+#               Zum Vergleich ohne Addon: das Paket tools/strecke/nackt. PROFIL=1 schreibt dabei das Skript-Profil jeder Lage mit (tools/profil.py)
 #   Liegt neben BP ein Ordner „reihe“ mit mehreren Paketen (reihe/NAME/bp), laufen sie nacheinander auf demselben Rechner: Die von GitHub sind verschieden
 #   schnell, nur so lassen sich Fassungen vergleichen.
 #   Eine Probe kann prüfen, was einen Absturz übersteht: Schreibt sie „[KAW] ABSTURZ“, stirbt der Server auf der Stelle (kill -9), bei
@@ -93,13 +95,13 @@ if [ -n "${STRECKE:-}" ]; then
     cp -r "$HIER/strecke/auge" "development_behavior_packs/auge$n"; sed -i "s/NUMMER/$n/g" "development_behavior_packs/auge$n/manifest.json" "development_behavior_packs/auge$n/scripts/main.js"
     DAZU+=("development_behavior_packs/auge$n")
   done
-  cp -r "$HIER/strecke/messer" development_behavior_packs/messer; sed -i "s/\"SICHTWEITE\"/\"${SICHT:-8}\"/; s/\"SPIELER\"/\"$STRECKE\"/" development_behavior_packs/messer/scripts/main.js
+  cp -r "$HIER/strecke/messer" development_behavior_packs/messer; sed -i "s/\"SICHTWEITE\"/\"${SICHT:-8}\"/; s/\"SPIELER\"/\"$STRECKE\"/; s/\"PROFILIEREN\"/\"${PROFIL:-0}\"/" development_behavior_packs/messer/scripts/main.js
   DAZU+=(development_behavior_packs/messer)
   if [ -f development_behavior_packs/kaw/scripts/story/start.js ]; then
     cp "$HIER/strecke/zaehler.js" development_behavior_packs/kaw/scripts/; printf '\nimport "./zaehler.js";\n' >> development_behavior_packs/kaw/scripts/main.js
   fi
 fi
-python3 - "worlds/$WELT/world_behavior_packs.json" "$BP" ${BETA:+"$HIER/spieler"} "${DAZU[@]}" <<'PY'
+akten() { python3 - "worlds/$WELT/world_behavior_packs.json" "$@" <<'PY'
 import json, os, sys
 def pack(p):
     h = json.load(open(p + '/manifest.json'))['header']
@@ -107,6 +109,15 @@ def pack(p):
     return {"pack_id": h['uuid'], "version": [int(n) for n in old.split(".")] if old and "spieler" not in p else h['version']}
 json.dump([pack(p) for p in sys.argv[2:]], open(sys.argv[1], 'w'))
 PY
+}
+VORHER="$(dirname "$BP")/vorher"
+if [ -d "$VORHER/bp" ]; then
+  mv development_behavior_packs/kaw kaw.neu; cp -r "$VORHER/bp" development_behavior_packs/kaw; cp -r "$HIER/strecke/pionier" development_behavior_packs/pionier
+  AKTE='' akten "$VORHER/bp" "$HIER/spieler" "$HIER/strecke/pionier"
+  lauf "${VORHER_ZEIT:-420}" "\[KAW\] PIONIER ENDE"; echo "[KAW] VORHER"; grep -a "KAW\]\|ERROR" ausgabe.txt | tail -n 40; echo "[KAW] NACHHER"
+  rm -rf development_behavior_packs/kaw development_behavior_packs/pionier; mv kaw.neu development_behavior_packs/kaw
+fi
+akten "$BP" ${BETA:+"$HIER/spieler"} "${DAZU[@]}"
 [ -n "$RP" ] && python3 -c 'import json,os,sys; h=json.load(open(sys.argv[1]+"/manifest.json"))["header"]; json.dump([{"pack_id":h["uuid"],"version":[int(n) for n in os.environ["AKTE"].split(".")] if os.environ.get("AKTE") else h["version"]}], open(sys.argv[2],"w"))' "$RP" "worlds/$WELT/world_resource_packs.json"
 MUSTER="\[KAW\] FERTIG"; [ -d "$BP/scripts/tests" ] || [ -n "${STRECKE:-}" ] && MUSTER="\[KAW\] PROBEN ENDE"
 [ -n "${SCHWACH:-}" ] && gedrosselt

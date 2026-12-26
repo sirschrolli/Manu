@@ -1,0 +1,37 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "KaW Pionier",
+    "description": "Lebt eine Weile in einer Welt mit einer früheren Fassung (tools/bds.sh, Ordner „vorher“)",
+    "uuid": "ba9e7d3b-d70c-425a-9282-449c4d2af58e",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "194e5f06-39b5-4c72-9f41-71a9f6b1eac3",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.12.0"
+    }
+  ]
+}

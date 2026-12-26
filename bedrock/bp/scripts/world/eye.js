@@ -1,49 +1,26 @@
-// Enderaugen weisen den Weg zum nächsten Sternensturz: Er trägt das Portal ins Ende und tritt in Java an die Stelle der Festung. Wie die Festungen liegen
-// die ersten drei in einem Ring um den Ursprung; steht ein anderer näher, zeigt das Auge dorthin.
+// Enderaugen weisen den Weg zum nächsten Sternensturz: Er trägt das Portal ins Ende und tritt in Java an die Stelle der Festung. Der Weltgenerator streut ihn
+// etwa so dicht wie dort: Im Umkreis von 2.700 Blöcken liegen meist drei.
 import { ItemStack, system, world } from "@minecraft/server";
 import { particle, sound } from "../core/fx.js";
 import { struck } from "../core/ray.js";
 import { guard, report } from "../core/time.js";
-import { reserve } from "./plan.js";
-import { CELL, entryAt, isSettled, placesNear } from "./places.js";
+import { nearest } from "./plan.js";
+import { placesNear } from "./places.js";
 
 const EYE = "minecraft:ender_eye", STAR = "fallen_star", OVERWORLD = "minecraft:overworld";
-/** Wie die Festungen in Java: drei im ersten Ring, so weit vom Ursprung */
-const COUNT = 3, NEAR = 1300, FAR = 2700;
+/** Liegt ein bekannter so nah, führt es dorthin und sucht keinen neuen */
+const FAR = 2700;
 /** So lange fliegt ein Auge (Ticks), so weit und so hoch; so oft übersteht es den Flug */
 const FLIGHT = 80, REACH = 12, RISE = 8, SURVIVES = 0.8;
 /** So viel sinkt ein Gegenstand je Tick */
 const FALLS = 0.04;
 
-/** Merkt die drei im Ring vor (jede Welt hat ihre eigenen: Der Winkel hängt am Weltsamen). */
-function ring(dimension) {
-  let seed = 0;
-  for (const c of String(world.seed ?? "")) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
-  const start = ((seed % 3600) / 3600) * Math.PI * 2;
-  for (let i = 0; i < COUNT; i++) {
-    const far = NEAR + ((seed >>> (i * 5)) % 1000) * ((FAR - NEAR) / 1000);
-    if (placesNear(dimension, { x: Math.cos(start + (i * Math.PI * 2) / COUNT) * far, z: Math.sin(start + (i * Math.PI * 2) / COUNT) * far }, 900, STAR, true).length) continue;
-    for (let turn = 0; turn < 24; turn++) {
-      const a = start + (i * Math.PI * 2) / COUNT + (turn % 2 ? 1 : -1) * Math.ceil(turn / 2) * 0.08, cx = Math.floor((Math.cos(a) * far) / CELL), cz = Math.floor((Math.sin(a) * far) / CELL);
-      if (isSettled("overworld", cx, cz) || entryAt("overworld", cx, cz)) continue;
-      reserve("overworld", STAR, (cx + 0.5) * CELL, (cz + 0.5) * CELL);
-      break;
-    }
-  }
-}
-/** Der nächste Sternensturz (auch wenn er noch nicht gebaut ist) */
-export function nearestStar(dimension, location) {
-  const far = 30000;
-  if (!world.getDynamicProperty("kaw:sterne")) {
-    ring(dimension);
-    world.setDynamicProperty("kaw:sterne", true);
-  }
-  return placesNear(dimension, location, far, STAR, true)[0];
-}
+/** Der nächste Sternensturz, auch wenn ihn noch niemand gesehen hat */
+export const nearestStar = async (dimension, location) => placesNear(dimension, location, FAR, STAR, true)[0] ?? (await nearest(STAR, dimension, location));
 
 async function fly(player) {
-  const { dimension } = player, from = player.getHeadLocation(), star = nearestStar(dimension, from);
-  if (!star) return;
+  const { dimension } = player, from = player.getHeadLocation(), star = await nearestStar(dimension, from);
+  if (!star || !player.isValid) return;
   if (player.getGameMode() !== "Creative") spend(player);
   const dx = star.x + 0.5 - from.x, dz = star.z + 0.5 - from.z, far = Math.max(0.1, Math.hypot(dx, dz)), way = { x: dx / far, z: dz / far };
   const goal = far <= REACH ? { x: star.x + 0.5, y: star.y, z: star.z + 0.5 } : { x: from.x + way.x * REACH, y: from.y + RISE, z: from.z + way.z * REACH };

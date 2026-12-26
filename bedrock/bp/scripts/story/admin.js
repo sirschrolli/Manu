@@ -5,6 +5,7 @@ import { adminEntry, openAdmin } from "../core/admin.js";
 import { everyone } from "../core/everyone.js";
 import { confirm, list } from "../core/menu.js";
 import { join, t, tell } from "../core/text.js";
+import { eagerly } from "../world/climate.js";
 import { SITES, worldOf } from "../world/places.js";
 import { nearest } from "../world/plan.js";
 import { CHAPTERS, chapter, ELEMENTS } from "./chapters.js";
@@ -68,7 +69,7 @@ export async function revealPlaces(player) {
     tell(player, "§7", t("kaw.story.admin.places.search"));
     for (const kind of Object.keys(SITES).filter(name => (SITES[name].world ?? "overworld") === here)) {
       if (!player.isValid || player.dimension.id !== dimension.id) break;
-      const place = whereabouts(kind, player.location, dimension) ?? await nearest(kind, dimension, player.location);
+      const place = whereabouts(kind, player.location, dimension) ?? await eagerly(nearest(kind, dimension, player.location));
       if (place && enlist(player, kind, place)) count++;
       await system.waitTicks(1);
     }

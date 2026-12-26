@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from .common import BEDROCK, MOD
-from . import siterules
+from . import puzzle, siterules
 from .mcstructure import BLOCK_VERSION, Structure, byte, short
 from .vanillastates import Block, entity, parse, translate
 
@@ -94,7 +94,7 @@ class Source:
         return sorted([n[:-5] for n in self.files if n.endswith(".json")] + (pflege.extra(self) if pflege else []), key=lambda n: ("/hof_" in n, n))
 
     def __contains__(self, name):
-        return name + ".json" in self.files
+        return name + ".json" in self.files or bool(pflege) and name in pflege.EXTRA and pflege.EXTRA[name] in self
 
     def sample(self, name) -> "Sample":
         if pflege and name in pflege.EXTRA:
@@ -692,7 +692,9 @@ class Builder:
         """Schreibt die Kacheln eines Bauwerks und gibt ihre Ecken zurück (die Dateien heißen `name_0`, `name_1` …)."""
         corners = []
         for i, (corner, tile) in enumerate(tiles(structure)):
-            self.bytes += tile.write(self.ctx.bp / "structures/kaw" / f"{name}_{i}.mcstructure")
+            file = self.ctx.bp / "structures/kaw" / f"{name}_{i}.mcstructure"
+            self.ctx._make_room(file)       # (sonst änderte sich das Grundpaket mit, siehe common.start_from)
+            self.bytes += tile.write(file)
             self.files += 1
             corners.append([c + o for c, o in zip(corner, origin)])
         return corners
@@ -750,6 +752,19 @@ class Builder:
             parts.append(entry)
         first = sample.parts[0][1]
         return {"name": name, "layout": sample.info["layout"], "village": first.get("village"), "trade": first.get("trade"), "parts": parts}
+
+
+class Both:
+    """Bauwerke und Gewächse zusammen: ein Muster nach seinem Namen."""
+
+    def __init__(self, *sources):
+        self.sources = sources
+
+    def sample(self, name):
+        sample = next(s for s in self.sources if name in s).sample(name)
+        if name.startswith("tower/"):
+            blossom(sample)
+        return sample
 
 
 #: Im Export Wesen, auf Bedrock Blöcke (Rahmen setzt Sample.frames)
@@ -842,6 +857,9 @@ def run(ctx) -> None:
         return
     builder = Builder(ctx)
     sites, zones, hall = {}, {}, None
+    grown = Source(GROWTH)
+    #: (Art, Nummer der Spielart) -> (Quelle, Name des Musters)
+    origins = {}
 
     def add(sites, kind, sample, built=None):
         entry = sites.setdefault(kind, {"world": sample.world, "ground": sample.ground, "variants": []})
@@ -856,6 +874,7 @@ def run(ctx) -> None:
             built = [builder.single(name, sample)]
         for b in built:
             b["info"] = {k: v for k, v in sample.info.items() if k not in ("kind", "anchors", "posts", "tag", "feature")}
+            origins[kind, len(entry["variants"]) + built.index(b)] = sample.name
         entry["variants"] += built
 
     for name in source.names():
@@ -873,13 +892,13 @@ def run(ctx) -> None:
             zones[kind] = builder.zone(slug(name), sample)
             continue
         add(sites, kind, sample, builder.village(slug(name), sample) if group == "village" and "umbrer" not in name else None)
-    grown = Source(GROWTH)
     for name in grown.names():
         if name.rpartition("_")[0] in GROWN:
             add(sites, GROWN[name.rpartition("_")[0]], grown.sample(name))
     for kind, zone in zones.items():
         sites[kind]["zone"] = zone
-    siterules.write(ctx, sites)
+    rules = siterules.write(ctx, sites)
+    puzzle.write(ctx, Both(source, grown), Mason, sites, origins, rules, translate)
     if hall:        # die Insel hinter den alten Spiegeln: hat kein Los, worlds/mirror.js setzt sie
         sites["mirror_hall"] = {"world": "mirror", "ground": "air", "variants": [hall]}
     text = json.dumps(sites, ensure_ascii=False, separators=(",", ":"))

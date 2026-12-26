@@ -14,6 +14,7 @@ import { every, guard, report, soon } from "../../core/time.js";
 import { rand, randInt } from "../../core/vec.js";
 import { work } from "../../world/build.js";
 import { clearTrees, level, Relief } from "../../world/ground.js";
+import { vacant } from "../../world/grid.js";
 import { withLoaded } from "../../world/load.js";
 import { CELL } from "../../world/places.js";
 import { feat, overworldPlayers } from "../frame.js";
@@ -82,8 +83,8 @@ on("place_entered", ({ place }) => place && stock(place));
 
 // ------------------------------------------------------------------------------------------- Wo das nächste Lager liegt
 /**
- * Stellen in der richtigen Entfernung, die nächstliegende Richtung zuerst. Die Bauwerke stehen je in einem Feld von 256 Blöcken und lassen dessen Rand
- * frei (world/plan.js) – auf diesen Streifen kommt ein Lager nie einem anderen Bauwerk in die Quere, auch keinem, das erst noch entsteht.
+ * Stellen in der richtigen Entfernung, die nächstliegende Richtung zuerst, auf den Rändern der Felder von 256 Blöcken: Dort stehen am seltensten Bauwerke
+ * (ob dort eins steht oder noch entsteht, weiß world/grid.js: `vacant`).
  */
 export function spots(from, heading) {
   const found = [];
@@ -147,6 +148,7 @@ async function search(key, trail, leg) {
   for (const strict of [true, false]) {
     for (const spot of strict ? all : all.slice(0, 5)) {
       const box = { x0: spot.x - 16, z0: spot.z - 16, x1: spot.x + 16, z1: spot.z + 16 };
+      if (!(await work(vacant(dimension, box), "Expedition: Umgebung"))) continue;
       const at = await withLoaded(dimension, box, () => pitch(dimension, spot, n, key, { strict }), "expedition");
       if (!at) continue;
       trail.camps[leg] = at;

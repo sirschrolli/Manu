@@ -87,6 +87,12 @@ function bend(list, [x0, y0, z0, x1, y1, z1], dimension, x, y, z) {
     if (a >= x0 && a < x1 && b >= y0 && b < y1 && c >= z0 && c < z1) turnCorner(dimension, { x: x + a, y: y + b, z: z + c }, CORNERS[list[i + 3]]);
   }
 }
+/** Setzt eine handgelegte Treppenecke (Nummer in CORNERS); false, wenn dort noch nichts geladen ist. */
+export function cornerAt(dimension, at, number) {
+  if (!dimension.getBlock(at)) return false;
+  turnCorner(dimension, at, CORNERS[number]);
+  return true;
+}
 function turnCorner(dimension, at, corner) {
   const block = dimension.getBlock(at)?.permutation, now = block?.getState("minecraft:corner");
   if (now === undefined || now === corner) return false;
@@ -106,14 +112,20 @@ function* mend(list, dimension, x, y, z) {
 /** Ein Text aus der Java-Mod: Wort oder Schlüssel. */
 const words = lines => ({ rawtext: lines.flatMap((line, i) => [...(i ? [{ text: "\n" }] : []), typeof line === "string" ? { text: line } : line]) });
 
-/** Schreibt die Schilder (Zeilen je Seite). */
-function label(signs, dimension, x, y, z) {
-  for (const [a, b, c, front, back] of signs ?? []) {
+/** Beschriftet ein Schild ([a, b, c, Vorderseite, Rückseite]) an seinem Ort in der Welt; false, wenn dort noch nichts geladen ist. */
+export function label([, , , front, back], dimension, at) {
+  const found = dimension.getBlock(at);
+  if (!found) return false;
+  const sign = found.getComponent("minecraft:sign");
+  if (!sign) return true;
+  sign.setText(words(front), "Front");
+  if (back) sign.setText(words(back), "Back");
+  return true;
+}
+function labels(signs, dimension, x, y, z) {
+  for (const sign of signs ?? []) {
     try {
-      const sign = dimension.getBlock({ x: x + a, y: y + b, z: z + c })?.getComponent("minecraft:sign");
-      if (!sign) continue;
-      sign.setText(words(front), "Front");
-      if (back) sign.setText(words(back), "Back");
+      label(sign, dimension, { x: x + sign[0], y: y + sign[1], z: z + sign[2] });
     } catch (error) {
       report("Schild", error);
     }
@@ -245,7 +257,7 @@ async function single(site, spec, { dimension, x, y, z, relief, level: flat, spr
   await work(slate.carve(), "Gelände");
   await tiles(spec.name, spec.tiles, dimension, x, y, z, spec.corners);
   if (gate) await work(pave(dimension, x, z, gate), "Weg zum Tor");
-  label(spec.signs, dimension, x, y, z);
+  labels(spec.signs, dimension, x, y, z);
   return undefined;
 }
 
@@ -284,10 +296,11 @@ function* drape(slate, name, part, { x, z }, height, clean = false, late = slate
 }
 
 /** So viel muss rings um ein Bauwerk geladen sein: so weit wird geebnet, gerodet und gemäht (die Aschenesse reicht mit ihren Brücken weiter als ihr Dom). */
-const RIM = 20, RIM_DOME = 4;
+export const RIM = 18;
+const RIM_DOME = 4;
 /** Der Kasten in der Welt, der für ein Bauwerk geladen sein muss: { x0, z0, x1, z1 } */
 export function grounds(kind, { x, z, variant = 0 }) {
-  const spec = SITES[kind].variants[variant], rim = DOMES[spec.info?.sample] ? RIM_DOME : RIM, boxes = (spec.parts ?? [spec]).map(part => part.box);
+  const spec = SITES[kind].variants[variant], rim = DOMES[spec.info?.sample] ? RIM_DOME : spec.parts ? RIM - 2 : RIM, boxes = (spec.parts ?? [spec]).map(part => part.box);
   const low = i => Math.min(...boxes.map(b => b[i])), high = i => Math.max(...boxes.map(b => b[i]));
   return { x0: x + low(0) - rim, z0: z + low(2) - rim, x1: x + high(3) + rim, z1: z + high(5) + rim };
 }
@@ -385,7 +398,7 @@ async function village(site, spec, { dimension, x, y, z, relief, level: flat }) 
   } else for (const [name, part] of roads) await tiles(name, part.tiles, dimension, x, y, z);
   for (const [i, part] of houses) {
     await tiles(`${spec.name}/${part.n ?? i}`, part.tiles, dimension, x, y + lifts[i], z, part.corners);
-    label(part.signs, dimension, x, y + lifts[i], z);
+    labels(part.signs, dimension, x, y + lifts[i], z);
   }
   return lifts.some(l => l) ? lifts : undefined;
 }

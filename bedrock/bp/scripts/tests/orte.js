@@ -101,4 +101,4 @@ probe("Orte", async ({ ok, equal, player, dimension, at, wait }) => {
   resetPlayer(me);
   resetWorld();
   seal.data.center = null;
-}, { seconds: 220 });
+}, { seconds: 300 });

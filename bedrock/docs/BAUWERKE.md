@@ -1,17 +1,88 @@
 # Bauwerke und eigene Welten
 
 Alle Bauwerke der Java-Mod stehen auch in Bedrock. Sie werden nicht nachgebaut: Die Java-Mod erzeugt sie wirklich, ein Exporter liest die Blöcke aus, ein
-Umwandler macht daraus Kacheln, und ein Script setzt sie in die Welt.
+Umwandler macht daraus Vorlagen. Die meisten Bauwerke der Oberwelt setzt der **Weltgenerator** selbst, zusammen mit dem Land; nur was er nicht kann, baut ein
+Script (der **Bauhof**).
 
 | Schritt | Wo | Was |
 |---|---|---|
 | Aufzeichnen | `gametest/BedrockStructures.java` (Java) | erzeugt jede Art in zwei bis sechs Spielarten und schreibt Blöcke, Wesen, Schilder, Bücher und Anker nach `bedrock/export/bauwerke.tar.xz`; Gewächse und Felsen nach `gewaechse.tar.xz` |
 | Umwandeln | `tools/kaw/structures.py`, `siterules.py` | Kacheln `bp/structures/kaw/…`, dazu `world/generated/sites.js` (was jede Spielart enthält) und `rules.js` (wo was steht, aus den Regeln der Java-Mod) |
-| Setzen | `bp/scripts/world/` | Platz suchen, ebnen, bauen, eintragen |
+| Weltgenerator | `tools/kaw/puzzle.py`, `looks.py` | ganze Vorlagen `bp/structures/kaw/gen/…` und die Dateien in `bp/worldgen/`, dazu `world/generated/puzzle.js` |
+| Eintragen, Vorhersagen | `bp/scripts/world/anchors.js`, `grid.js`, `climate.js` | der Anker im Bauwerk meldet sich; wo eins steht, rechnet das Script aus dem Weltsamen |
+| Bauhof | `bp/scripts/world/yard.js`, `unique.js`, `spot.js`, `build.js` | Dörfer, Burgen, Buchten, Einmaliges, Nether, End: Platz suchen, ebnen, bauen, eintragen |
+| Suchen | `bp/scripts/world/search.js` (Einstieg für alle: `plan.js`) | das nächste Bauwerk einer Art, für Karten und Aufträge |
 | Eigene Welten | `bp/scripts/worlds/`, `tools/kaw/worlds.py` | Land, Tore, Ankunft, Erze, Bauwerke dort |
 
 Neu aufzeichnen: `EXTRA_JVM="-Dkingdomsatwar.bauwerke=ORDNER" … --tests "kingdomsatwar:bedrock_structures"`, mit `-Dkingdomsatwar.bauten=feature/` nur
 die Gewächse. Vorschaubilder ohne Spiel: `python3 bedrock/tools/bauwerk_schau.py BILD.jpg --muster bedrock/export/bauwerke.tar.xz site/crypt/0`.
+
+## Was der Weltgenerator setzt
+
+Bedrock erzeugt eigene „Jigsaw“-Bauwerke ohne Experiment. Vorteil: Sie entstehen in den Fäden des Weltgenerators, ohne dass ein Script dafür Land vorausladen
+muss – genau das hat früher Server und Spieler aufgehalten. `puzzle.py` schreibt dafür je Art eine Vorlage pro Spielart, ein Bauwerk und ein Los in einem
+gemeinsamen Satz: Raster 16 Chunks (ein Feld des Verzeichnisses, 256 Blöcke), je Feld höchstens eins an der Oberfläche und eins in der Tiefe. So stehen nie
+zwei ineinander. Wie oft was kommt, folgt den Rastern der Java-Mod (`siterules.py`), welche Bauart in welche Landschaft gehört, sagt `looks.py`.
+
+Was man wissen muss (alles gemessen auf 1.26.71):
+
+- Eine Vorlage darf 128 × 128 Blöcke groß sein. Der Generator dreht sie um 0, 90, 180 oder 270 Grad. Richtungen von Minecraft und `minecraft:cardinal_direction`
+  drehen mit, eigene Zustände wie `kaw:axis` nicht. Der Ort weiß seine Drehung (`place.turn`), `place.at()`, `spot()`, `marks()`, `people()` und `box` rechnen sie
+  ein. **Nie selbst `place.x + stelle` rechnen.**
+- `beard_box` ebnet das Land rings um den Kasten, nach der untersten Lage der Vorlage. Darum ist ein Bauwerk zweigeteilt: Alles ab der Bodenlage liegt im Satz
+  `land`, was darunter ist, im Satz `land_below` mit demselben Salz, denselben Gewichten und derselben Reihenfolge – beide würfeln dasselbe.
+- `separation` muss kleiner sein als die Hälfte von `spacing`, und Gewichte über ein paar Hundert lehnt das Spiel ab (529): Beides lässt den ganzen Satz wegfallen.
+- Bäume und Gras wachsen immer erst nach den Bauwerken, gleich welche Stufe man angibt. Über offener Erde liegt darum ein unsichtbarer Platzhalter (`site_hush`),
+  sonst stünden Bäume in Höfen und Gängen.
+- Vorlagen, die breiter als 40 Blöcke sind, zerlegt `puzzle.py` in 3 × 3 Stücke (über 96 Blöcke: 5 × 5). Verbinder in der untersten leeren Lage fügen sie wieder
+  zusammen, in jeder Drehung auf den Block genau. Der Anker steckt nur im mittleren Stück.
+- Wesen in Vorlagen erscheinen nicht; Bewohner setzt weiter das Script. Truhen füllen sich beim Öffnen aus ihrer Beutetabelle.
+- Im End stellt der Generator Bauwerke auch über die Leere. Nether und End baut darum weiter der Bauhof.
+
+**Der Anker.** In jeder Vorlage steckt ein unsichtbarer Block `site_anchor`. Kommt jemand auf vier Chunks heran, tickt er: `anchors.js` liest Art, Spielart und
+Drehung ab, trägt den Ort ein, nimmt den Block fort, meldet `place_built` und holt Chunk für Chunk nach, was der Generator nicht kann (Texte auf Schildern,
+handgelegte Treppenecken, quer stehende Gitter, Platzhalter fort). Seine Nummer steht in `tools/kaw/anker.json` und **darf sich nie ändern**: In echten Welten
+stehen Anker, die noch niemand gesehen hat. Neue Spielarten kommen ans Ende.
+
+**Die Vorhersage.** Das Spiel würfelt mit Javas Zufallszahlen aus dem Weltsamen. `grid.js` rechnet nach, was in einem Feld steht, `climate.js` fragt den Weltsamen
+nach der Landschaft. Beides lädt keinen Chunk:
+
+```js
+import { nearest } from "../world/plan.js";
+import { foretell, vacant } from "../world/grid.js";
+const crypt = await nearest("crypt", dimension, player.location);                 // Place, auch wenn sie noch niemand gesehen hat (crypt.standing: Ist sie schon da?)
+const told = await work(foretell(dimension, "land", cx, cz), "Vorhersage");       // { kind, variant, q, x, z, box, natural } oder undefined
+if (await work(vacant(dimension, kasten), "Umgebung")) { … }                      // steht dort nichts, und kommt auch nichts mehr?
+```
+
+**Höhen und Landschaft aus dem Samen.** `climate.js` fragt das Spiel nach der nächsten Stelle einer Landschaft in einem kleinen Kasten. Kommt genau die gefragte Stelle
+zurück, stimmt die Landschaft, und die Höhe in der Antwort ist die erste freie Schicht über dem Boden. Das lädt nichts, kostet aber 2 bis 4 ms, wenn die Landschaft stimmt
+(das Spiel rechnet dafür das Gelände), und fast nichts, wenn nicht. Es gilt nur für Land, das es noch nicht gibt: Danach zählen die Baumkronen mit.
+
+```js
+import { landAt } from "../world/climate.js";
+import { plot } from "../world/plot.js";
+const land = await work(landAt(dimension, x, z), "Höhe");                         // { biome, y }: y ist der oberste Block des Bodens; Wasser steht bis 62
+const best = await work(plot(dimension, "realm_castle", { x, z, variant, far: 128 }), "Bauplatz");   // der ebenste trockene Platz ringsum, ohne einen Chunk zu laden
+```
+
+**Welten von früher.** Land, das vor dieser Fassung entstand, hat keine Bauwerke des Generators. Felder, in denen 1.0.x schon nachgesehen hat, tragen im
+Verzeichnis eine 1 (`isOldLand`), dort sagt `grid.js` nichts voraus. Weist eine Karte in Land, das es schon gab, ohne dass ein Feld eingetragen war, sieht der
+Bauhof vorher nach dem Anker und baut es sonst selbst.
+
+## Der Bauhof
+
+`yard.js` baut Dörfer (jedes Haus steht auf seiner eigenen Höhe; wo eins hingehört, sagt das Los des Generators), Buchten (die Seeseite muss zum Wasser zeigen),
+Burgen und Wachtürme der Reiche, alles Einmalige, Nether und End. Regeln, die bleiben müssen, weil sonst die Welt stockt:
+
+1. Nachgesehen wird nie, indem etwas geladen wird. Ein Ladegebiet kostet nicht nur seine eigenen Chunks, sondern auch vier ringsum: (Breite + 8)² Chunks.
+2. Eine Baustelle zur Zeit, danach eine Pause, die sich nach ihrer Dauer richtet; und nur, wenn der Server mitkommt (`pulse.js`: `calm()`).
+3. Wenigstens 80 Blöcke weg von jedem Spieler, höchstens 176. Wer lange in der Nähe bleibt, etwa weil er dort wohnt, muss ihm nur den Rücken zukehren (ab 48).
+   Versprochenes (Karte, Auftrag, Drachennest) entsteht schon 400 bis 520 Blöcke voraus und zur Not vor aller Augen.
+4. Wo ein Spieler einen Block gesetzt hat, baut niemand mehr.
+
+Wo eine Burg, ein Turm oder etwas Einmaliges hinkommt, sucht `plot.js` vorher aus dem Weltsamen aus. Geladen wird nur noch die Stelle, an der wirklich gebaut wird; dort sieht
+`spot.js` noch einmal genau hin. Die Buchten liegen am Wasser: Ihre Kandidaten wandern vom Ufer aus landein- und seewärts (`SEAWARD`).
 
 ## Ein Bauwerk oder einen Raum per Script setzen
 
@@ -32,11 +103,7 @@ await withLoaded(dimension, { x0: 60, z0: -100, x1: 140, z1: -20 }, async () => 
   nacheinander. Alle zusammen dürfen 300 Chunks geladen halten. Nie `withLoaded` in einem `withLoaded` derselben Reihe rufen, das wartet auf sich selbst.
   Wer nach dem Suchen nur noch ein Stück davon braucht, ruft `await narrow(kasten)` (kommt als Argument in die Arbeit): Der Rest wird frei, ohne dass das Stück
   dazwischen entladen wird.
-- Der Bauhof (`world/plan.js`) hält Schritt mit einem Reiter: Drei Späher sehen voraus nach, was in ein Feld gehört (die Hälfte bleibt leer und ist damit
-  erledigt), zwei Trupps bauen. Zuerst kommt das Feld dran, in dem ein Spieler auf seinem Weg als Nächstes ankommt. Ein dritter Trupp baut nur Drachennester:
-  Ihr Platz steht seit dem ersten Tag der Welt fest, darum entstehen sie auf Vorrat, sobald jemand auf 700 Blöcke herankommt. Am längsten dauert es, neues Land
-  zu erzeugen (auf dem Prüfserver rund vierzig Chunks je Sekunde): Darum lädt jedes Bauwerk nur so viel, wie seine Platzsuche braucht.
-- Wachtürme stehen an den Grenzen der Reiche, auf den Ecken der Felder. Ihr Platz bleibt so nah an der Ecke, dass auch das Ebnen niemandem in die Quere kommt.
+- Wachtürme stehen an den Grenzen der Reiche, auf den Ecken der Felder.
 - Eigene große Arbeit gehört in `work(generator)` aus `world/pace.js`: nach jedem kleinen Schritt (höchstens 2 bis 3 ms auf dem Server) `yield`. Der Takt
   richtet sich nach dem Gerät.
 - Wer viele Blöcke ändert, schreibt sie auf eine **Schiefertafel** (`world/slate.js`) und lässt am Ende `slate.carve()` laufen: Dann kommt jede Chunk-Säule auf
@@ -70,10 +137,11 @@ place.data.besiegt = true; place.save();              // was ein Thema sich zu d
 
 Nachrichten: `place_built { place }`, `place_entered { player, id, first, place }`, `person_placed { entity, place, occasion, details }`.
 
-Die Oberwelt, der Nether und das End sind in Felder von 256 Blöcken geteilt. Kommt jemand einem Feld nahe, würfelt `plan.js` nach den Häufigkeiten der
-Java-Mod, was dort steht, sucht den besten Platz, ebnet ihn und baut. Einmaliges (Drachennester, Siegelkreis, Atoll) ist vom ersten Tag an vorgemerkt.
-Passt etwas Vorgemerktes in seinem Feld nirgends hin (Meer, steiler Hang), zieht es höchstens zweimal in ein Nachbarfeld mit dem richtigen Biom; danach
-entsteht es, und das Gelände fügt sich. Enderaugen (`world/eye.js`) fliegen zum nächsten Sternensturz; die ersten drei liegen im Ring wie die Festungen.
+Die Oberwelt, der Nether und das End sind in Felder von 256 Blöcken geteilt. In einem Feld können mehrere Orte stehen: Der Schlüssel ist „cx,cz“, dazu ein Fach
+(`/t` tief im Fels, `/w` Wachturm, `/n` vom Generator neben einem anderen, `/b` vom Bauhof neben einem anderen); wer alles will, nimmt `cellPlaces`. Einmaliges
+(Drachennester, Siegelkreis, Atoll, Stammburgen) ist vom ersten Tag an vorgemerkt (`unique.js`). Passt etwas Vorgemerktes in seinem Feld nirgends hin (Meer,
+steiler Hang), zieht es höchstens zweimal in ein Nachbarfeld mit dem richtigen Biom; danach entsteht es, und das Gelände fügt sich. Enderaugen
+(`world/eye.js`) fliegen zum nächsten Sternensturz; im Umkreis von 2.700 Blöcken liegen meist drei.
 
 ## Die eigenen Welten
 
@@ -132,8 +200,11 @@ Seit dem 23. Dezember 2026 gibt es Welten mit diesem Addon. Darum bleibt ab jetz
 
 - **Die Nummern der Spielarten**: Ein Ort merkt sich nur Art und Nummer (`entry.v`). Neue Spielarten kommen ans Ende, keine fällt weg, keine tauscht den Platz
   (so kamen am 24.12.2026 die Dörfer mit Außenhöfen dazu, `hof_…`: `Source.names` in `tools/kaw/structures.py` reiht sie hinter alle anderen).
+- **Alles, woraus der Weltgenerator würfelt**: Raster, Salz, Gewichte, Reihenfolge und Biome der Lose (`tools/kaw/puzzle.py`, `siterules.py`, `looks.py`). Ändert sich
+  etwas daran, steht in schon erzeugtem Land anderes, als `grid.js` vorhersagt. Und die Nummern der Anker (`tools/kaw/anker.json`).
 - **Die Landformeln** in `worlds/*.js` (Rauschen, Höhen, Gegenden): Eine Änderung gäbe Kanten zwischen altem und neuem Land.
-- **Die Namen der Schlüssel**: `kaw:orte/<welt>/…` (Orte), `kaw:boden/<welt>/…` (fertiges Land, je Scholle eine Ziffer), `kaw:tore`, `kaw:spiegel`, `kaw:sterne`.
+- **Die Namen der Schlüssel**: `kaw:orte/<welt>/…` (Orte; je Feld ein Zeichen: 0 unbekannt, 1 vor Fassung 1.1 erledigt, 2 erledigt), `kaw:boden/<welt>/…`
+  (fertiges Land, je Scholle eine Ziffer), `kaw:tore`, `kaw:spiegel`, `kaw:zeitalter` (gibt es Land von früher?).
 
 ## Was die Muster nach dem Export noch lernen (`tools/kaw/pflege*.py`)
 Die Muster kommen aus der Java-Mod (`export/bauwerke.tar.xz`, `export/gewaechse.tar.xz`). Beim Bau geht jedes durch `pflege.improve`, für die Kacheln wie für die ganzen Vorlagen des
@@ -158,8 +229,11 @@ Raum stockfinster?), ein Bild mit `tools/bauwerk_schau.py` und auf dem Server `t
 - `SAMEN=4711 TESTS=samen` (15 Minuten): alle Arten der Oberwelt, des Nethers und des Ends auf einem fremden Weltsamen – zu finden, gebaut, auf festem Grund.
 - `TESTS=rennen` und `TESTS=rennen_welten` (je sieben Minuten): was das Bauen den Geräten zumutet, während jemand rennt – Aufrufe und neu zu zeichnende Würfel je
   Sekunde, Ticks über 75 ms, und ob das Land der eigenen Welten schnell genug kommt.
-- `TESTS=rechtzeitig` (sieben Minuten): ob jemand zu Fuß oder im Galopp ein Feld betritt, das noch nicht bebaut ist; `TESTS=nestritt` (acht Minuten) dasselbe für
-  Ritt und Flug geradewegs zu den Drachennestern; `TESTS=bauzeit` wie lange Dorf, Burg und Nest brauchen; `TESTS=wachturm` die Türme an den Grenzen.
+- `TESTS=generator_1`, `generator_2`, `generator_tief` (je rund acht Minuten): jede Art und Bauart, die der Weltgenerator setzt – kam sie, wie vorhergesagt, stimmt
+  jeder Block, sitzt der Boden auf der Höhe des Landes, liegt etwas in der Truhe? `TESTS=bauhof`: Dorf, Burg, Bucht und Turm entstehen, aber nie vor den Augen.
+- `AKTE=1.0.3 TESTS=altewelt` mit einem Ordner `vorher/bp` neben dem Paket: Erst spielt jemand mit der alten Fassung, dann kommt diese (`tools/bds.sh`).
+- `TESTS=nestritt` (acht Minuten): ob beim Ritt oder Flug geradewegs zu den Drachennestern alles steht; `TESTS=bauzeit` wie lange Dorf, Burg und Nest brauchen;
+  `TESTS=wachturm` die Türme an den Grenzen. `STRECKE=3 SCHWACH=50`: drei Spieler auf einem schwachen Server, mit und ohne Addon (`tools/strecke/`).
 - `TESTS=liegt_herum` was nach dem Bauen als Gegenstand herumliegt; `TESTS=last_siedlung` (zwölf Minuten) was eine arbeitende Siedlung, ein Dorf und eine Burg
   den Geräten zumuten: Aufrufe, Würfel, Wesen in Bewegung, Gegenstände am Boden. `TESTS=langsam,rennen` nennt jeden Schritt, der zu lange dauert.
 - `TESTS=leistung` Ticks je Sekunde und die Wesen je Art.

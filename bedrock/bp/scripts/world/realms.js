@@ -1,7 +1,7 @@
 // Die Reiche auf der Landkarte: wo ihre Burgen stehen und wem ein Ort gehört. Vier große Reiche liegen rings um den Ursprung (900 bis 2.400 Blöcke,
 // jedes in seinem Viertel), dazu in jedem Feld von 1.024 Blöcken ein kleineres. Alles folgt allein aus dem Startwert der Welt.
 import { SITES } from "./generated/sites.js";
-import { CELL, entryAt, isSettled } from "./places.js";
+import { CELL, cellPlaces, isSettled } from "./places.js";
 import { Dice } from "./random.js";
 
 export const REALM_CELL = 1024;
@@ -11,6 +11,8 @@ const REACH = { keep: 0.8, castle: 1, fortress: 1.25, stronghold: 1.6 };
 const seats = new Map();
 /** Sitze, die im Meer lägen oder keinen Platz fanden: gemerkt bis zum Neustart, danach sagt es das Verzeichnis (`sunken`) */
 export const drowned = new Set();
+/** Wo die Burg eines kleineren Reichs entstehen wird: Kennung -> { x, z } (yard.js trägt es ein) */
+export const plots = new Map();
 let great;
 
 const castles = () => SITES.realm_castle.variants;
@@ -50,9 +52,15 @@ function sunken(seat) {
   if (drowned.has(seat.id)) return true;
   const cx = Math.floor(seat.x / CELL), cz = Math.floor(seat.z / CELL);
   if (seat.safe || !isSettled("overworld", cx, cz)) return false;
-  seat.safe = entryAt("overworld", cx, cz)?.entry.r === seat.id;
+  seat.safe = [...cellPlaces("overworld", cx, cz)].some(place => place.kind === "realm_castle" && place.entry.r === seat.id);
   if (!seat.safe) drowned.add(seat.id);
   return !seat.safe;
+}
+
+/** Der Sitz eines kleineren Reichs, der in diesem Feld des Verzeichnisses (places.js) liegt */
+export function seatIn(cx, cz) {
+  const seat = lesserSeat(Math.floor((cx * CELL) / REALM_CELL), Math.floor((cz * CELL) / REALM_CELL));
+  return seat && Math.floor(seat.x / CELL) === cx && Math.floor(seat.z / CELL) === cz ? seat : undefined;
 }
 
 /** Alle Sitze, die für einen Ort in Frage kommen. */

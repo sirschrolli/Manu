@@ -56,16 +56,22 @@ function* leavesOf(worldName) {
 }
 const slot = (cx, cz) => (((cx % LEAF) + LEAF) % LEAF) * LEAF + (((cz % LEAF) + LEAF) % LEAF);
 
-export const isSettled = (worldName, cx, cz) => leaf(worldName, cx, cz).seen[slot(cx, cz)] === "1";
+/** Je Feld ein Zeichen: 0 = noch nie angesehen, 1 = vor Fassung 1.1 erledigt (dieses Land kennt die Bauwerke des Weltgenerators nicht), 2 = erledigt */
+export const isSettled = (worldName, cx, cz) => leaf(worldName, cx, cz).seen[slot(cx, cz)] !== "0";
+export const isOldLand = (worldName, cx, cz) => leaf(worldName, cx, cz).seen[slot(cx, cz)] === "1";
 
 export function settle(worldName, cx, cz) {
   const l = leaf(worldName, cx, cz), i = slot(cx, cz);
-  l.seen = l.seen.slice(0, i) + "1" + l.seen.slice(i + 1);
+  if (l.seen[i] !== "0") return;
+  l.seen = l.seen.slice(0, i) + "2" + l.seen.slice(i + 1);
   dirty.add(l);
 }
 
 /** Zustände eines Eintrags: 0 = vorgemerkt (steht noch nicht), 1 = wird gebaut, 2 = steht, 3 = die Bewohner sind da */
 export const PLANNED = 0, BUILDING = 1, STANDING = 2, PEOPLED = 3;
+
+/** Dreht eine Stelle des Musters um den Ursprung, q Vierteldrehungen im Uhrzeigersinn */
+export const spin = (x, z, q) => (q === 1 ? [-z, x] : q === 2 ? [-x, -z] : q === 3 ? [z, -x] : [x, z]);
 
 /** Ein Bauwerk der Welt. */
 export class Place {
@@ -110,15 +116,27 @@ export class Place {
     const [cx, cz] = this.key.split("/")[0].split(",").map(Number);
     dirty.add(leaf(this.world, cx, cz));
   }
+  /** Um wie viele Vierteldrehungen (im Uhrzeigersinn, um den Ursprung) das Bauwerk gegen sein Muster gedreht ist: Der Weltgenerator dreht, das Script nie. */
+  get turn() {
+    return this.entry.q ?? 0;
+  }
   /** Der ganze Kasten in Weltkoordinaten: { x0, y0, z0, x1, y1, z1 } */
   get box() {
     const parts = this.spec.parts ?? [this.spec], lifts = this.entry.h ?? [];
     const low = i => Math.min(...parts.map((p, n) => p.box[i] + (i === 1 ? lifts[n] ?? 0 : 0)));
     const high = i => Math.max(...parts.map((p, n) => p.box[i] + (i === 4 ? lifts[n] ?? 0 : 0)));
-    return { x0: this.x + low(0), y0: this.y + low(1), z0: this.z + low(2), x1: this.x + high(3), y1: this.y + high(4), z1: this.z + high(5) };
+    const [ax, az] = spin(low(0), low(2), this.turn), [bx, bz] = spin(high(3), high(5), this.turn);
+    return { x0: this.x + Math.min(ax, bx), y0: this.y + low(1), z0: this.z + Math.min(az, bz), x1: this.x + Math.max(ax, bx), y1: this.y + high(4), z1: this.z + Math.max(az, bz) };
   }
+  /** Wo ein Block des Musters in der Welt steht */
   at([a, b, c], lift = 0) {
-    return { x: this.x + a, y: this.y + b + lift, z: this.z + c };
+    const [x, z] = spin(a, c, this.turn);
+    return { x: this.x + x, y: this.y + b + lift, z: this.z + z };
+  }
+  /** Dasselbe für eine Stelle auf Bruchteilen von Blöcken (Bewohner): Gedreht wird um die Mitte des Ursprungsblocks. */
+  spot([a, b, c], lift = 0) {
+    const [x, z] = spin(a - 0.5, c - 0.5, this.turn);
+    return { x: this.x + x + 0.5, y: this.y + b + lift, z: this.z + z + 0.5 };
   }
   /** Ein benannter Anker aus Java („throne“, „treasury“ …). */
   anchor(name) {
@@ -148,7 +166,8 @@ export class Place {
       for (const [id, a, b, c, occasion, details] of part.people ?? []) {
         const moved = {};
         for (const [k, v] of Object.entries(details ?? {})) moved[k] = Array.isArray(v) && v.length === 3 && v.every(n => typeof n === "number") ? this.at(v, this.lift(v)) : v;
-        out.push({ id, ...this.at([a, b, c], lift), occasion, details: moved });
+        if (this.turn && moved.yaw !== undefined) moved.yaw = (moved.yaw + 90 * this.turn) % 360;
+        out.push({ id, ...this.spot([a, b, c], lift), occasion, details: moved });
       }
     });
     return out;
@@ -160,7 +179,7 @@ export class Place {
 
 const cellOf = v => Math.floor(v / CELL);
 
-/** Trägt ein Bauwerk ein; `extra`: ein zweites im selben Feld („t“ = tief im Fels, „w“ = Wachturm). */
+/** Trägt ein Bauwerk ein; `extra`: ein zweites im selben Feld („t“ = tief im Fels, „w“ = Wachturm, „n“ = vom Weltgenerator, „b“ = vom Bauhof neben einem anderen). */
 export function enter(worldName, cx, cz, entry, extra = "") {
   const l = leaf(worldName, cx, cz), key = `${cx},${cz}${extra && "/" + extra}`;
   l.places[key] = entry;
@@ -176,8 +195,9 @@ export function entryAt(worldName, cx, cz, extra = "") {
   const key = `${cx},${cz}${extra && "/" + extra}`, entry = leaf(worldName, cx, cz).places[key];
   return entry && new Place(worldName, key, entry);
 }
-function* cellPlaces(worldName, cx, cz) {
-  for (const extra of ["", "t", "w"]) {
+/** Alles, was in einem Feld steht oder vorgemerkt ist */
+export function* cellPlaces(worldName, cx, cz) {
+  for (const extra of ["", "t", "w", "n", "b"]) {
     const found = entryAt(worldName, cx, cz, extra);
     if (found) yield found;
   }
@@ -187,9 +207,9 @@ function* cellPlaces(worldName, cx, cz) {
 export function placeAt(dimension, { x, y, z }, margin = 4) {
   const name = worldOf(dimension);
   if (!name) return undefined;
-  // Wachtürme stehen auf den Ecken der Felder, darum auch die Nachbarn
-  for (const cx of new Set([cellOf(x - 24), cellOf(x + 24)])) {
-    for (const cz of new Set([cellOf(z - 24), cellOf(z + 24)])) {
+  // Was der Weltgenerator setzt, sitzt nah an der Ecke seines Feldes und reicht bis zu 78 Blöcke darüber hinaus; Wachtürme stehen genau darauf
+  for (const cx of new Set([cellOf(x - 80), cellOf(x + 80)])) {
+    for (const cz of new Set([cellOf(z - 80), cellOf(z + 80)])) {
       for (const place of cellPlaces(name, cx, cz)) {
         if (!place.standing) continue;
         const b = place.box;
@@ -266,9 +286,10 @@ export function watch() {
     const name = worldOf(player.dimension);
     if (!name) continue;
     const { x, y, z } = player.location;
-    for (let cx = cellOf(x - 72); cx <= cellOf(x + 72); cx++) {
-      for (let cz = cellOf(z - 72); cz <= cellOf(z + 72); cz++) {
+    for (let cx = cellOf(x - 128); cx <= cellOf(x + 128); cx++) {
+      for (let cz = cellOf(z - 128); cz <= cellOf(z + 128); cz++) {
         for (const place of cellPlaces(name, cx, cz)) {
+          if (place.entry.f) emit("place_unfinished", { place });      // (anchors.js zieht nach, was beim Eintragen noch nicht geladen war)
           if (place.entry.s !== STANDING) continue;
           const b = place.box;
           if (Math.max(b.x0 - x, x - b.x1, b.z0 - z, z - b.z1) < 48) populate(place);

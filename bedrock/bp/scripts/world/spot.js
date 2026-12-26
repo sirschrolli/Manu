@@ -30,9 +30,10 @@ export function reach(kind, list) {
   return r;
 }
 
-/** Die Stellen, die in Frage kommen: erst die gewünschte, dann Ringe darum. */
-function* around(x, z, area, size) {
+/** Die Stellen, die in Frage kommen: erst die gewünschte, dann Ringe darum. `sea`: Am Ufer geht es vor allem vor und zurück, bis die Wasserkante passt. */
+function* around(x, z, area, size, sea) {
   yield [x, z];
+  if (sea) for (const along of [0, 10, -10, 20, -20]) for (const out of [0, 4, -4, 8, -8, 12, -12, 16, -16, 20, -20]) yield [x + sea[0] * out - sea[1] * along, z + sea[1] * out + sea[0] * along];
   for (const r of [12, 24, 40, 60]) {
     for (let k = 0; k < 8; k++) yield [x + Math.round(Math.cos((k * Math.PI) / 4) * r), z + Math.round(Math.sin((k * Math.PI) / 4) * r)];
   }
@@ -49,31 +50,35 @@ export function align(v, corner, low, high) {
 const LOOSE = new Set(["land", "rock", "seabed", "water", "air"]);
 
 /** Himmelsrichtungen der vier Drehungen: wohin zeigt die Seeseite (im Muster nach Süden)? */
-const SEAWARD = [[0, 1], [-1, 0], [0, -1], [1, 0]];
+export const SEAWARD = [[0, 1], [-1, 0], [0, -1], [1, 0]];
 
-/** Welche Spielarten einer Art probiert werden, in dieser Reihenfolge. An Ufern und Kanten jede (es sind Drehungen), sonst reichen zwei. */
-export function shapes(kind, dice, variant) {
+/** Welche Spielarten einer Art probiert werden, in dieser Reihenfolge. An Ufern und Kanten jede (es sind Drehungen), sonst reichen zwei. `fitting`: Nur diese
+ *  gehören in die Landschaft (grid.js: `looks`). */
+export function shapes(kind, dice, variant, fitting) {
   if (variant !== undefined) return [variant];
-  const { ground, variants } = SITES[kind], order = variants.map((_, i) => [i, dice.next()]).sort((a, b) => a[1] - b[1]).map(e => e[0]);
+  const { ground, variants } = SITES[kind], order = (fitting ?? [...variants.keys()]).map(i => [i, dice.next()]).sort((a, b) => a[1] - b[1]).map(e => e[0]);
   return ground === "coast" || ground === "edge" ? order : order.slice(0, 2);
 }
 
 /**
  * Der beste Platz: { x, y, z, variant, cost } oder undefined. `area`: worin das ganze Bauwerk liegen muss; `x`, `z`: Wunsch; `must`: Das Bauwerk ist
  * versprochen (Burg, Nest, vorgemerkt) – dann zählt das beste, was es gibt (Stufen: `land`). `list`: welche Spielarten in Frage kommen (`shapes`).
+ * `origin`: worin der Ursprung liegen muss; `taken`: Kästen, in die nichts hineinragen darf.
  */
-export function* findSpot(kind, { dimension, relief, area, x, z, dice, must = 0, variant, list = shapes(kind, dice, variant) }) {
+export function* findSpot(kind, { dimension, relief, area, x, z, dice, must = 0, variant, list = shapes(kind, dice, variant), origin, taken = [] }) {
   const site = SITES[kind], test = TESTS[site.ground] ?? land;
   let best;
   for (const v of list) {
     const spec = site.variants[v], size = span(spec);
     if (area.x1 - area.x0 < size[2] - size[0] || area.z1 - area.z0 < size[3] - size[1]) continue;
-    for (const [cx, cz] of around(x, z, area, size)) {
+    for (const [cx, cz] of around(x, z, area, size, site.ground === "coast" && SEAWARD[spec.turn ?? 0])) {
       let px = Math.max(area.x0 - size[0], Math.min(area.x1 - size[2], cx)), pz = Math.max(area.z0 - size[1], Math.min(area.z1 - size[3], cz));
       if (spec.tiles && LOOSE.has(site.ground) && site.world !== "nether") {
         px = align(px, spec.tiles[0][0], area.x0 - size[0], area.x1 - size[2]);
         pz = align(pz, spec.tiles[0][2], area.z0 - size[1], area.z1 - size[3]);
       }
+      if (origin && (px < origin.x0 || px > origin.x1 || pz < origin.z0 || pz > origin.z1)) continue;
+      if (taken.some(b => px + size[0] <= b.x1 && px + size[2] >= b.x0 && pz + size[1] <= b.z1 && pz + size[3] >= b.z0)) continue;
       // (Wo jemand siedelt, baut die Welt nichts – auch nichts Versprochenes: Seine Felder und Wege sehen aus wie gewachsenes Land.)
       if (ask("claimed", { dimension, x0: px + size[0], z0: pz + size[1], x1: px + size[2], z1: pz + size[3] })) continue;
       const found = yield* test({ kind, site, spec, size, dimension, relief, x: px, z: pz, must });

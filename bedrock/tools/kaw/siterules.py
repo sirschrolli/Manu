@@ -37,13 +37,15 @@ VANILLA = {
                      *_BADLANDS, "desert", "jagged_peaks", "stony_peaks", "frozen_river", "river", "ice_spikes", "sunflower_plains", "cherry_grove",
                      "frozen_peaks", "dripstone_caves", "lush_caves", "sulfur_caves", "deep_dark"],
 }
-#: Welche Biome in Bedrock ein Bauwerk am Ufer suchen (dort steht es an der Wasserkante, nicht auf der Mitte des Feldes)
-SHORE = ("tide_shrine", "pirate_bay", "smuggler_cove")
+#: Was mit der Seeseite zum Wasser zeigen muss: Das kann der Weltgenerator nicht, der Bauhof stellt es an die Wasserkante – an Stränden und Küsten
+SHORE, STRAND = ("pirate_bay", "smuggler_cove"), ("beach", "coast")
+#: So oft bekommt ein Feld mit Strand eine Bucht
+COVES = 0.2
 #: Tief im Fels: Sie stören niemanden an der Oberfläche und haben ihr eigenes Los; dazu die Höhe ihres Bodens (von, bis), wie in Java
 DEEP = {"brood_grotto": (-48, -9), "dwarf_hall": (-52, -15), "troll_den": (-36, -3), "trial_arena": (-40, -20), "silent_cathedral": (-43, -34),
         "crystal_grotto": (-30, 10), "forgotten_vault": (-30, 10)}
 #: Nur an wenigen Stellen passt das Gelände (Wasserstollen laufen in Java unter Hügeln entlang); am Strand steht nicht nur ein Schrein am anderen
-RARE = {"aqueduct": 0.3, "tide_shrine": 0.03}
+RARE = {"aqueduct": 0.3, "tide_shrine": 0.045}
 #: Was es nur einmal gibt oder nach eigenen Regeln steht, würfelt nicht mit
 ALONE = {"dragon_lairs", "realm_castles", "realm_towers", "seal_circle", "sunken_atoll", "kraken_maw", "shadow_citadel", "void_throne", "world_eater_hoard",
          *(f"{e}_dragon_lair" for e in ("fire", "ice", "lightning", "nature", "earth", "water"))}
@@ -118,13 +120,15 @@ class Rules:
         found: dict = {}
         for kind, biome, each in self.lots():
             layer = "deep" if kind in DEEP else "shore" if kind in SHORE else "biomes"
+            if layer == "shore" and not biome.endswith(STRAND):
+                continue
             found.setdefault(self.sites[kind]["world"], {}).setdefault(layer, {}).setdefault(biome, []).append((kind, each))
         out: dict = {}
         for world, layers in found.items():
             for layer, biomes in layers.items():
                 for biome, list_ in biomes.items():
                     total = sum(e for _, e in list_) * FITS
-                    chance = min(0.8, (1 - math.exp(-total * CROWD)) / CROWD if layer != "shore" else 0.5)
+                    chance = min(0.8, (1 - math.exp(-total * CROWD)) / CROWD if layer != "shore" else COVES)
                     row = [round(chance, 3), []]
                     for kind, each in sorted(list_, key=lambda e: -e[1]):
                         row[1] += [kind, max(1, round(each * 1000))]
@@ -148,11 +152,12 @@ class Rules:
                 for n in sorted(ALONE - {"dragon_lairs", "realm_towers"})}
 
 
-def write(ctx, sites: dict) -> None:
+def write(ctx, sites: dict) -> Rules:
     rules = Rules(ctx, sites)
     out = {"worlds": rules.table(), "homes": rules.homes(), "alone": rules.alone(), "depths": DEEP}
     ctx.write("bp", "scripts/world/generated/rules.js", "// Umgewandelt aus der Java-Mod (tools/kaw/siterules.py) – nicht von Hand ändern.\n"
               f"export const RULES = {json.dumps(out, separators=(',', ':'))};\n")
+    return rules
 
 
 def _name(java: str) -> str:

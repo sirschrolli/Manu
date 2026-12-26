@@ -280,6 +280,8 @@ function ahead(player) {
 const URGENT = -1000, LATER = 70;
 /** So nah darf jemand dem unfertigen Land kommen, bevor es eilt; auf dem Meer weiter, denn ein Boot ist schneller und Wasser kostet mehr als Stein */
 const BRINK = 56, BRINK_SEA = 104;
+/** Ab hier (so zählt `wanted`) ist vor einem, der unterwegs ist, das Land knapp: noch rund sechzig Blöcke, im Boot keine acht Sekunden */
+const SCARCE = -40;
 /** Alle Schollen, die jetzt gebraucht werden, die dringendste zuerst. */
 function wanted() {
   const found = new Map();
@@ -355,13 +357,17 @@ async function batch(list) {
 }
 
 let busy = false;
+/** Die Schollen, an denen gerade gearbeitet wird */
+let current = new Set();
+const name = ({ realm, sx, sz }) => `${realm.name}/${sx},${sz}`;
 async function pump() {
   if (busy) return;
   busy = true;
   try {
     for (let failures = 0; failures < 3;) {
       const list = wanted();
-      if (builds.size && !calls.size) {
+      // (ein Bauwerk braucht etliche Sekunden: Wird jemandem das Land vor den Füßen knapp, geht das vor)
+      if (builds.size && !calls.size && !(list[0]?.d < SCARCE)) {
         const [id, [realm, site]] = builds.entries().next().value;
         await build(realm, site).catch(error => {
           if (error instanceof NotNow) return;
@@ -375,6 +381,7 @@ async function pump() {
       try {
         restless = false;
         const { realm, items, area, urgent } = await batch(list);
+        current = new Set(items.map(name));
         // jemand steht fast schon am Rand des Landes: jetzt darf es etwas mehr kosten
         const pressing = list[0].d < (realm.hasty ? BRINK_SEA : BRINK) ? promise => hurry(promise, !urgent) : promise => promise;
         await pressing(withLoaded(world.getDimension(realm.id), area, async () => {
@@ -396,7 +403,12 @@ async function pump() {
 }
 
 every(20, () => {
-  if (!busy && (calls.size || everyone().some(p => p.isValid && realmOf(p.dimension)))) pump();
+  if (!calls.size && !everyone().some(p => p.isValid && realmOf(p.dimension))) return;
+  if (!busy) return void pump();
+  // Fährt jemand los, während noch die ganze Umgebung an der Reihe ist: Was begonnen ist, wird fertig, dann kommt das Land vor ihm
+  if (restless) return;
+  const [first] = wanted();
+  if (first?.d < SCARCE && !current.has(name(first))) restless = true;
 }, "Land der eigenen Welten");
 world.afterEvents.playerLeave.subscribe(({ playerId }) => trail.delete(playerId));
 takeOver(rawOf);
