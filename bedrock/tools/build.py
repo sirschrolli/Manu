@@ -94,6 +94,10 @@ def main():
     p.add_argument("--grund")
     p.add_argument("--schau", action="store_true", help="mit Schaukasten (nur für eine Probefassung zum Anschauen)")
     a = p.parse_args()
+    if a.packen and not a.packen.startswith("1.0."):
+        # Gemessen am 26.12.2026: Steht in den Akten einer Welt 1.0.3, nimmt das Spiel 1.0.4 von selbst – 1.1.0 aber gilt als ein anderes Paket. Die Welt startet dann
+        # ohne Addon, und alles Eigene darin (Wesen, Gegenstände) wäre verloren.
+        sys.exit(f"{a.packen}: Nur die letzte Zahl darf steigen (1.0.x), sonst finden bestehende Welten das Addon nicht mehr.")
     place = turn(not a.grund)  # noqa: F841 – offen halten, sonst ist der Platz wieder frei
     if a.packen:
         os.environ["KAW_OHNE_VORRAT"] = "1"                                               # Was hinausgeht, wird von Grund auf gezeichnet

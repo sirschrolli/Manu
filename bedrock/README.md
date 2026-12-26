@@ -10,6 +10,10 @@ importieren – erst dort abschalten, Minecraft ganz schließen, dann die Datei 
 in einer Welt wählbar. In eine neue Welt kommt das Addon über „Verhaltenspakete“; auf einen Realm, indem man eine solche Welt hochlädt (Realms → Einstellungen → Welt bearbeiten → ganz
 unten). Vor jeder Auslieferung `tools/ausliefern.sh`, danach `tools/ids.py ORDNER --festhalten VERSION`.
 
+**Nur die letzte Zahl der Fassung darf steigen (1.0.x).** Steht in den Akten einer Welt 1.0.3 und eingerichtet ist 1.0.4, nimmt das Spiel die neue von selbst; bei 1.1.0 meldet es „pack was not found
+and was ignored“ und startet die Welt OHNE Addon – dann wären alle eigenen Wesen und Gegenstände darin verloren (gemessen am 26.12.2026). `build.py --packen` lässt darum nichts anderes zu. Vor
+jeder Auslieferung `AKTE=<letzte Fassung> tools/bds.sh` und im Protokoll nach „Pack Stack“ sehen.
+
 ## Wie es entsteht
 
 | Ordner | Inhalt |
