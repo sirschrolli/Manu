@@ -10,9 +10,12 @@ probe("Hiebe: Rundschlag", async ({ ok, player, dimension, at, wait }) => {
   const { me, act } = await player(), s = stage({ me, act, dimension, at, wait });
   await s.reset();
   world.setTimeOfDay(6000);
-  /** Ein Hieb auf einen Husk; daneben stehen noch ein Husk und eine Kuh. Gibt zurück, was die drei verloren. */
+  /**
+   * Ein Hieb auf einen Husk; daneben stehen noch ein Husk und eine Kuh. Gibt zurück, was die drei verloren. (Der andere Husk steht gut dreißig Grad neben der
+   * Blickrichtung: Die Hellebarde durchbohrt wie in Java, was in einem Kegel von 22 Grad hinter dem Ziel steht – bei 24 Grad genügte ihm ein Schubs dafür.)
+   */
   const blow = async weapon => {
-    const all = [await s.dummy(2.2, 0, "minecraft:husk"), await s.dummy(2.4, 1.1, "minecraft:husk"), await s.dummy(2.4, -1.2)];
+    const all = [await s.dummy(2.2, 0, "minecraft:husk"), await s.dummy(2.2, 1.5, "minecraft:husk"), await s.dummy(2.4, -1.2)];
     await s.hold(weapon);
     await s.face(all[0]);
     const before = all.map(life);

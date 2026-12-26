@@ -261,6 +261,8 @@ probe("Gegenprobe Kampf", async ({ ok, equal, player, dimension, at, wait }) => 
   mud.addEffect("slowness", 1200, { amplifier: 200, showParticles: false });
   await wait(6);
   const mire = fightOf(mud);
+  // (ohne eigenen Kampfstil: Sonst stampft er manchmal auf, statt zu greifen – das kostet achtzehn von zwanzig Leben, einen Starken mehr –, und nach einem Toten greift niemand)
+  mire.setStyle({ temper: null, move: null, tempo: 1 });
   let gripped = false, blows = 0, lost = 0;
   for (let i = 0; i < 40 && !gripped; i++) {
     if (mire.phase !== "idle") {
@@ -275,6 +277,8 @@ probe("Gegenprobe Kampf", async ({ ok, equal, player, dimension, at, wait }) => 
     me.applyDamage(3, { cause: "entityAttack", damagingEntity: mud });
     await wait(2);
     lost = body.effectiveMax - body.currentValue;
+    // (blieb der Hieb aus, darf sich der Griff einen Augenblick Zeit lassen)
+    for (let t = 0; t < 10 && lost === 0 && mire.art?.name !== "grasp"; t++) await wait(1);
     gripped = mire.art?.name === "grasp";
     if (!gripped) blows++;
     await wait(gripped ? 0 : 10);
