@@ -9,6 +9,7 @@ import { luck } from "../core/effects.js";
 import { single } from "../core/lore.js";
 import { report } from "../core/time.js";
 import { pick, randInt } from "../core/vec.js";
+import { blueprint } from "../town/blueprint.js";
 import { borrow, draw } from "./borrowed.js";
 import { curse } from "./curses.js";
 import { firstSight, MAGIC, randomTome, TOME, tome } from "./enchant.js";
@@ -78,7 +79,13 @@ export function filled(stack) {
     return tome(id, randInt(1, MAGIC[id].max));
   }
   if (stack.typeId === CARD && !dishOnCard(stack)) return recipeCard(pickRecipe(pick(["overworld", "nether", "end", "fae"])), stack.amount);
-  return undefined;
+  return chosen(stack);
+}
+/** Stellvertreter im Kreativ-Inventar (tools/kaw/auswahl.py): „menu_card_goulash“ steht für die Karte mit diesem Rezept, „menu_plan_house_4“ für diesen Bauplan. */
+const CHOSEN = /^kingdomsatwar:menu_(?:card_(\w+)|plan_(\w+)_(\d+))$/;
+function chosen(stack) {
+  const [found, dish, type, design] = CHOSEN.exec(stack.typeId) ?? [];
+  return found && (dish ? recipeCard(dish) : blueprint(type, Number(design)));
 }
 world.afterEvents.playerInventoryItemChange.subscribe(({ player, itemStack, beforeItemStack, slot }) => {
   // Stempel und Verzaubertes gibt es nur an Einzelstücken und Rezeptkarten; wechselt nur die Abnutzung, war das Stück schon dran
