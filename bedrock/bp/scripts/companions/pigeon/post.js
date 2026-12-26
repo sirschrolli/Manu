@@ -23,7 +23,7 @@ import { DELIVERING, HOMECOMING, HOMEWARD, OUTBOUND, close, enter, fetch, flight
 
 const OVER = "minecraft:overworld";
 /** Blöcke je Tick; kürzester und längster Weg; so lange steigt sie auf, so lange sucht sie im Anflug; Geduld; so oft sieht sie nach (Ticks). */
-const PACE = 1.1, TRAVEL = [100, 6000], DEPART = 50, ARRIVE = 400, PATIENCE = 24000, RETRY = 200;
+const PACE = 1.1, TRAVEL = [100, 6000], DEPART = 50, ARRIVE = 400, LATE = ARRIVE + 200, PATIENCE = 24000, RETRY = 200;
 /** Aus dieser Entfernung fliegt sie an; Reisetempo in der Luft; so weit um einen Ort sucht sie eine Truhe. */
 const APPROACH = 16, CRUISE = 0.5, CHEST = 8;
 export const travel = distance => clamp(Math.round(distance / PACE), ...TRAVEL);
@@ -163,6 +163,7 @@ function arrive(flight, target, stage) {
   const pigeon = fetch(flight, target.dimension, approachSpot(target, stage === DELIVERING ? flight.from : flight.back ?? flight.from));
   if (!pigeon) return false;
   flight.stage = stage;
+  flight.due = gameTime();                                                   // (seit wann sie im Anflug ist: checkPost holt sie zurück, wenn es zu lange dauert)
   flight.e = pigeon.id;
   keep();
   ready(pigeon, { goal: target.id }, 0);
@@ -208,10 +209,14 @@ export function checkPost() {
       if (lord && arrive(flight, lord, HOMECOMING)) continue;
       flight.due = time + RETRY;
       keep();
-    } else if (!world.getEntity(flight.e)?.isValid) {
-      // Die Taube im Anflug ist mit ihrer Gegend entladen: Im Buch liegt ihre letzte Fassung, und die taucht jetzt anderswo auf
-      Object.assign(flight, { stage: flight.stage === DELIVERING ? OUTBOUND : HOMEWARD, due: time + TRAVEL[0] });
-      keep();
+    } else {
+      const pigeon = world.getEntity(flight.e);
+      if (!pigeon?.isValid) {
+        // Die Taube im Anflug ist mit ihrer Gegend entladen: Im Buch liegt ihre letzte Fassung, und die taucht jetzt anderswo auf
+        Object.assign(flight, { stage: flight.stage === DELIVERING ? OUTBOUND : HOMEWARD, due: time + TRAVEL[0] });
+        keep();
+        // Längst müsste sie da sein: Sie hängt irgendwo im Anflug fest. Zurück ins Buch, gleich kommt sie noch einmal
+      } else if (time > flight.due + LATE) retreat(pigeon, flight);
     }
   }
 }

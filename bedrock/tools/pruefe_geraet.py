@@ -532,7 +532,7 @@ class Checker:
                     self.fail("Nebel fehlt", f"{file.name}: {text}")
                 if "ambient_sounds" in str(path) and path[-1] in ("addition", "loop", "mood", "sound", "asset") and text not in self.ours.sounds and text not in self.theirs.sounds:
                     self.fail("Klang fehlt", f"{file.name}: {text}")
-                if path[-1] == "music_definition" and text not in self.ours.music and text not in self.theirs.music:
+                if path[-1] == "music_definition" and text and text not in self.ours.music and text not in self.theirs.music:      # (leer: keine Musik)
                     self.fail("Klang fehlt", f"{file.name}: {text}")
         for name, entry in self.ours.music.items():
             event = entry.get("event_name") if isinstance(entry, dict) else None

@@ -121,10 +121,13 @@ probe("Taubenpost", async ({ ok, equal, player, dimension, at, wait }) => {
     creatureOf(pigeon).ready = false;
     ok(await until(() => !pigeon.isValid && !!cut.s, 60), "eine verwaiste Taube bleibt stehen");
     cut.due = 0;
-    ok(await until(() => has(other.getComponent("minecraft:inventory").container, "minecraft:paper"), 300, 2), "danach kommt die Post nicht mehr an");
+    // Bleibt sie dann im Anflug hängen, holt das Buch sie nach einer halben Minute zurück, und sie kommt noch einmal
+    if (ok(await until(() => cut.stage === 1 && pigeons().length === 1, 60, 1), "kommt nicht in Sicht")) creatureOf(pigeons()[0]).errand = undefined;
+    ok(await until(() => cut.stage === 0, 700), `eine hängende Taube wird nicht zurückgeholt (Abschnitt ${cut.stage})`);
+    ok(await until(() => has(other.getComponent("minecraft:inventory").container, "minecraft:paper"), 500, 2), "danach kommt die Post nicht mehr an");
     await until(() => !pigeons().length, 90);
     cut.due = 0;
     await until(() => !flightsOf(me).length, 260, 2);
   }
   equal([flights().length, pigeons().length], [0, 1], "am Ende: keine Reise offen, eine Taube");
-}, { seconds: 150 });
+}, { seconds: 210 });

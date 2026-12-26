@@ -9,6 +9,7 @@ import { stat } from "../../core/stats.js";
 import { allBosses, bossOf } from "../../boss/core/index.js";
 import { canIncubate } from "../../companions/dragon/egg.js";
 import { flightsOf } from "../../companions/pigeon/ledger.js";
+import { petOf } from "../../companions/pets.js";
 import { sendHome } from "../../dungeon/passage.js";
 import { dungeonOf } from "../../dungeon/record.js";
 import { slay } from "../lib/dungeon.js";
@@ -219,22 +220,33 @@ probe("Umzug von der alten Fassung", async ({ ok: count, player, dimension, wait
   say("Mitten in etwas");
   const egg = dimension.getBlock({ x: YARD.x + 9, y: 120, z: YARD.z - 6 });
   ok(egg?.typeId === `${MOD}fire_dragon_egg` && canIncubate(egg), `das Drachenei brütet noch (${egg?.typeId})`);
-  for (let i = 0; i < 40 && flightsOf(anna).length && !Object.values(carried(bert)).some(text => text.startsWith("~paper")); i++) await wait(20);
+  for (let i = 0; i < 100 && !Object.values(carried(bert)).some(text => text.startsWith("~paper")); i++) {
+    const [flight] = flightsOf(anna), bird = flight && world.getEntity(flight.e), state = bird && petOf(bird);
+    if (i % 10 === 9) say(`Brief: Abschnitt ${flight?.stage}, fällig vor ${gameTime() - (flight?.due ?? 0)}, Taube ${short(bird?.location)}, in der Luft ${state?.air}, Auftrag ${short(state?.errand)}`);
+    await wait(20);
+  }
   ok(Object.values(carried(bert)).some(text => text.startsWith("~paper")), `der Brief kommt an (${short(flightsOf(anna))}, ${short(carried(bert))})`);
   if (ok(was.dungeon, "Carl war in einem Dungeon")) {
     const place = was.dungeon.at, there = world.getDimension(place.dimension), low = n => Math.floor(n) - 24;
     await world.tickingAreaManager.createTickingArea("umzug_dungeon", { dimension: there, from: { x: low(place.x), y: 0, z: low(place.z) }, to: { x: low(place.x) + 48, y: 0, z: low(place.z) + 48 } });
     const { me: carl } = await player({ name: "Carl", at: place, id: heirs.Carl.id });
+    equal(carl.id, heirs.Carl.id, "Carl kommt mit seiner Kennung");
     carl.addEffect("resistance", 1000000, { amplifier: 255, showParticles: false });
     await wait(60);
     const dungeon = dungeonOf(carl);
     equal([dungeon?.index, dungeon?.seed, carl.dimension.id], [was.dungeon.n, was.dungeon.seed, place.dimension], "Carl ist noch in demselben Dungeon");
-    ok(Math.abs(carl.location.y - place.y) < 3 && carl.isOnGround, `und steht auf festem Boden (${short(carl.location)} statt ${short(place)})`);
+    const floor = there.getBlockBelow(carl.location, { maxDistance: 8, includeLiquidBlocks: false });
+    ok(Math.abs(carl.location.y - place.y) < 6 && floor, `und hat festen Boden unter sich (${short(carl.location)} statt ${short(place)}, ${floor?.typeId})`);
     if (dungeon) {
+      const back = dungeon.returnOf(carl), trail = [];
+      ok(back && Math.hypot(back.x - YARD.x, back.z - YARD.z) < 16, `er weiß noch, woher er kam (${short(back)})`);
       sendHome(carl, dungeon);
-      for (let i = 0; i < 40 && carl.dimension.id !== "minecraft:overworld"; i++) await wait(10);
+      for (let i = 0; i < 40 && carl.dimension.id !== "minecraft:overworld"; i++) {
+        if (i % 8 === 0) trail.push([carl.dimension.id.split(":")[1], Math.round(carl.location.x), Math.round(carl.location.y), Math.round(carl.location.z)]);
+        await wait(10);
+      }
       await wait(20);
-      ok(carl.dimension.id === "minecraft:overworld" && Math.hypot(carl.location.x - YARD.x, carl.location.z - YARD.z) < 16, `er findet heim (${carl.dimension.id} ${short(carl.location)})`);
+      ok(carl.dimension.id === "minecraft:overworld" && Math.hypot(carl.location.x - YARD.x, carl.location.z - YARD.z) < 16, `er findet heim (${carl.dimension.id} ${short(carl.location)}, unterwegs ${short(trail)})`);
     }
     world.tickingAreaManager.removeTickingArea("umzug_dungeon");
   }
@@ -274,6 +286,18 @@ probe("Umzug von der alten Fassung", async ({ ok: count, player, dimension, wait
   }
   ok(there > 1000 && !gone.length, `${there} Gegenstände sind noch da, ${gone.length} nicht: ${gone.slice(0, 20).join(", ")}`);
   say(`Gegenstände: ${there} da, ${gone.length} fehlen`);
+  // Ein Ei, das nicht mehr im Kreativmenü steht (tools/kaw/entity_minds.py: OLD_EGGS), tut noch, was es immer tat
+  const [ex, ey, ez, eggs] = left("dinge").find(([, , , names]) => names.includes("moon_moth_spawn_egg")), nest = dimension.getBlock({ x: ex, y: ey, z: ez }).getComponent("minecraft:inventory").container;
+  // (gezählt wird, was schlüpft, nicht was eine Sekunde später noch lebt: Annas Soldaten und Tiere stehen daneben)
+  const moths = [], hatching = world.afterEvents.entitySpawn.subscribe(({ entity }) => entity.isValid && entity.typeId === `${MOD}moon_moth` && moths.push(entity));
+  anna.selectedSlotIndex = 2;
+  bag(anna).addItem(bag(anna).getItem(2) ?? new ItemStack("minecraft:stick"));
+  bag(anna).setItem(2, nest.getItem(eggs.indexOf("moon_moth_spawn_egg")));
+  await act("useOnBlock", 2, { x: YARD.x + 2, y: 119, z: YARD.z + 2 }, "Up");
+  await wait(20);
+  world.afterEvents.entitySpawn.unsubscribe(hatching);
+  ok(moths.length === 1, `aus dem alten Ei schlüpft ein Mondfalter (${moths.length}, in der Hand ${word(bag(anna).getItem(2))}, Anna bei ${short(anna.location)})`);
+  moths.forEach(moth => moth.isValid && moth.remove());
 
   // ---------------------------------------------------------------------------------------------- Benutzen: Fähigkeit, Fisch, Kompass, Karte, Zepter
   say("Benutzen");

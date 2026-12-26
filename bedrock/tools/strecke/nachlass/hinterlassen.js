@@ -30,6 +30,7 @@ import { stateOf } from "../companions/dragon/data.js";
 import { enchant } from "../craft/enchant.js";
 import { inscribe } from "../craft/runes.js";
 import { start as startDungeon } from "../dungeon/admin.js";
+import { allDungeons } from "../dungeon/record.js";
 import { THEMES } from "../dungeon/theme.js";
 import { turn } from "../events/vampire/blood.js";
 import { chart, goal, isMap, KINDS } from "../finds/maps.js";
@@ -249,14 +250,6 @@ async function main() {
   await step("chronik", () => void giveChronicle(anna));
 
   // ---------------------------------------------------------------------------------------------- Mitten in etwas: ein Boss, ein Dungeon, ein Ei, ein Brief
-  const carl = await person("Carl", { ...at, x: at.x + 3 });
-  await step("dungeon", async () => {
-    const dungeon = startDungeon(carl, THEMES[0], 1);
-    for (let i = 0; i < 240 && !dungeon.contains(carl); i++) await wait(10);
-    if (!dungeon.contains(carl)) throw new Error("Carl kommt nicht hinein");
-    const { x, y, z } = carl.location;
-    return { n: dungeon.index, seed: dungeon.seed, at: { x, y, z, dimension: carl.dimension.id }, built: dungeon.data.built.length };
-  });
   await step("ei", () => {
     const egg = dimension.getBlock({ x: YARD.x + 9, y: 120, z: YARD.z - 6 });
     egg.south().setType("minecraft:lit_pumpkin");
@@ -313,6 +306,14 @@ async function main() {
     await wait(160);
     return [boss.entity.id, boss.entity.typeId, boss.state];
   });
+  const carl = await person("Carl", { ...at, x: at.x + 3 });
+  await step("dungeon", async () => {
+    const dungeon = startDungeon(carl, THEMES[0], 1);
+    for (let i = 0; i < 240 && !dungeon.contains(carl); i++) await wait(10);
+    if (!dungeon.contains(carl)) throw new Error("Carl kommt nicht hinein");
+    const { x, y, z } = carl.location;
+    return { n: dungeon.index, seed: dungeon.seed, at: { x, y, z, dimension: carl.dimension.id }, built: dungeon.data.built.length };
+  });
   await step("brief", async () => {
     const pigeon = giveBeast(anna, "carrier_pigeon"), compass = gear(anna).getEquipment("Mainhand");
     await wait(20);
@@ -329,7 +330,7 @@ async function main() {
     const to = goal(stack);
     return [stack.typeId.slice(MOD.length), [to.x, to.z, to.id ?? null, !!to.place?.standing]];
   })));
-  if (facts.dungeon) carl.teleport(facts.dungeon.at);                     // (dort, wo er ankam: Die Ungeheuer schieben ihn sonst in das Tor hinaus)
+  say(`Carl: ${carl.dimension.id}, sein Rückweg ist ${allDungeons()[0]?.returnOf(carl) ? "gemerkt" : "FORT"}`);
   await step("gepaeck", () => {
     [anna, bert, carl].forEach((me, i) => {
       const one = barrel(dimension, { x: YARD.x - 2 + 3 * i, y: 120, z: YARD.z + 20 }), two = barrel(dimension, { x: YARD.x - 1 + 3 * i, y: 120, z: YARD.z + 20 }), box = bag(me), words = {};

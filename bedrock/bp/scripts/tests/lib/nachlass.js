@@ -16,12 +16,13 @@ export function bare(key) {
 export const left = name => JSON.parse(bare(`${OWN}_${name}`) ?? "null");
 
 let heirs;
-/** Wer schon hier gespielt hat: Name -> { old: Kennung damals, id: Kennung jetzt, props, words, tags, barrels } */
+/** (Bis der Nächste kommt, verbraucht die Welt selbst Kennungen – für jedes Wesen eine: Darum liegen die der Spieler weit auseinander.)
+ *  Wer schon hier gespielt hat: Name -> { old: Kennung damals, id: Kennung jetzt, props, words, tags, barrels } */
 export function people() {
   if (heirs) return heirs;
   heirs = {};
   Object.entries(left("spieler") ?? {}).forEach(([name, p], i) => {
-    heirs[name] = { ...p, old: p.id, id: String((Math.floor(Number(p.id) / SESSION) - 1) * SESSION + GAP + 20 * i) };
+    heirs[name] = { ...p, old: p.id, id: String((Math.floor(Number(p.id) / SESSION) - 1) * SESSION + GAP * (i + 1)) };
   });
   return heirs;
 }

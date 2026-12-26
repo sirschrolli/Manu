@@ -357,7 +357,8 @@ def in_json(bp, rp, names):
                         report(f, rp, f"{id_} nennt „{name}“, das in {part} fehlt")
     for f, data in all_json(rp / "biomes"):
         for key, name in pairs(data):
-            if key == "music_definition" and name not in names.music and not (names.blind and not name.startswith("kaw_")):
+            # (ein leerer Name heißt: hier soll keine Musik spielen – so steht es auch im Wirrwald des Spiels)
+            if key == "music_definition" and name and name not in names.music and not (names.blind and not name.startswith("kaw_")):
                 report(f, rp, f"Musik {name} gibt es nicht")
     for id_, tune in names.tunes.items():
         if not names.sound(tune.get("event_name", "")):
