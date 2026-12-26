@@ -41,8 +41,8 @@ probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(choices(s("minecraft:iron_sword")), ["blood", "hunger", "restless", "darkness"], "Flüche einer Waffe");
   equal([liftPrice(s("minecraft:iron_sword")), liftPrice(s("minecraft:diamond_sword")), liftPrice(s("minecraft:netherite_axe"))], [81, 162, 243], "Preis des Priesters");
   let gifts = 0;
-  for (let i = 0; i < 2000; i++) if (tableGift("chest", { protection: 3 }, 0.8)) gifts++;
-  ok(gifts > 240 && gifts < 520, `Zaubertisch: ${gifts} von 2000`);
+  for (let i = 0; i < 2000; i++) if (tableGift("chest", 9, { seat: 2, shelves: 15 }, { protection: 3 })) gifts++;
+  ok(gifts > 930 && gifts < 1170, `Zaubertisch, Brustplatte, volle Regale: ${gifts} von 2000 (Java 1050)`);
 
   const { me, act } = await player();
   const bag = me.getComponent("minecraft:inventory").container, worn = me.getComponent("minecraft:equippable");

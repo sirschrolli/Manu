@@ -46,6 +46,7 @@ answer("trade_goods", ({ id, amount, more }) => {
       else if (TEXTS[plain]) {
         const able = stack.getComponent("minecraft:enchantable"), wish = { type: new EnchantmentType(plain), level };
         if (able?.canAddEnchantment(wish) || id === "minecraft:enchanted_book") able?.addEnchantment(wish);
+        if (able?.getEnchantments().length) stack.setDynamicProperty("kaw:seen", true);          // was gekauft ist, hat schon alles: Niemand legt noch etwas dazu (craft/enchant.js)
       }
     }
     return stack;

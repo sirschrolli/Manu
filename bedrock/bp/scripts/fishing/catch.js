@@ -7,6 +7,7 @@ import { actionbar, join, t, title } from "../core/text.js";
 import { later, report } from "../core/time.js";
 import { creative } from "../craft/bag.js";
 import { hand } from "../core/coins.js";
+import { fished } from "../craft/enchant.js";
 import { vanilla } from "../craft/pieces.js";
 import { deposit } from "./bag.js";
 import { record, treasure } from "./log.js";
@@ -74,7 +75,7 @@ export function land({ cast, fish, junk, perfect, chest, luck }) {
   }
   if (put === 0) actionbar(player, "§6", t("message.kingdomsatwar.fish_bag.full"));
   else if (put) actionbar(player, "§7", t("kaw.fish.bagged", fishName(fish.id)));
-  const items = chest ? loot(TREASURE[cast.medium], rod) : [];
+  const items = chest ? loot(TREASURE[cast.medium], rod).flatMap(stack => fished(stack)) : [];
   for (const stack of items) deliver(cast, stack);
   if (chest) treasure(player);
   title(player, join(rarityColor(fish.rarity), fishName(fish.id)), join("§f", `${cm} cm`, "§7 · ", t(`fishing.kingdomsatwar.rarity.${RARITIES[fish.rarity]}`), ...(news ? ["§6 · ", t(news === 2 ? "kaw.fish.new" : "kaw.fish.record")] : []), perfect ? ` ${G.star}` : "", chest ? ` ${G.chest_open}` : ""),

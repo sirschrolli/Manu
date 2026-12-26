@@ -5,7 +5,7 @@ import { guard } from "./time.js";
 
 const items = new Map();
 const blocks = new Map();
-const commands = [];
+const commands = [], choices = [];
 let done = false;
 
 const wrap = (id, handler, around = fn => fn) => Object.fromEntries(Object.entries(handler).map(([name, fn]) => [name, guard(`${id}.${name}`, around(fn))]));
@@ -43,10 +43,13 @@ export function block(id, handler) {
 export function command(definition, run) {
   commands.push([definition, run]);
 }
+/** Eine Auswahl für Befehle: Wer tippt, bekommt sie vorgeschlagen. Benutzt wird sie von einem Wert `{ name, type: CustomCommandParamType.Enum }` mit demselben Namen. */
+export const choice = (name, values) => void choices.push([name, values]);
 
 system.beforeEvents.startup.subscribe(event => {
   done = true;
   for (const [id, handler] of items) event.itemComponentRegistry.registerCustomComponent(id, handler);
   for (const [id, handler] of blocks) event.blockComponentRegistry.registerCustomComponent(id, handler);
+  for (const [name, values] of choices) event.customCommandRegistry.registerEnum(name, values);
   for (const [definition, run] of commands) event.customCommandRegistry.registerCommand(definition, guard(definition.name, run));
 });

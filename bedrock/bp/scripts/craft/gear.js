@@ -3,11 +3,11 @@
 import { world } from "@minecraft/server";
 import { WEAPONS } from "../data/magic.js";
 import { GRADES } from "../data/recipes_forge.js";
-import { reinforce } from "../core/armor.js";
+import { reinforce, warded } from "../core/armor.js";
 import { answer, ask, emit } from "../core/bus.js";
 import { alive, besides, heal, hurt } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
-import { flight } from "../core/window.js";
+import { flight, rawBlow } from "../core/window.js";
 import { apply } from "../core/effects.js";
 import { everyone } from "../core/everyone.js";
 import { line, particle, sound } from "../core/fx.js";
@@ -87,6 +87,16 @@ onDamage("Rüstungsbrecher", 18, hit => {
   if (!isPlayer(hit.attacker) || hit.projectile || hit.scripted || !hit.weapon || !(hit.melee || hit.cause === "maceSmash")) return;
   const breach = breachOf(active(hit.weapon, powerFor(hit.attacker)), vanillaAll(hit.weapon), hit.target);
   if (breach) hit.breach = breach;
+});
+// Was ein Wesen von Minecraft angezogen hat, zog das Spiel schon ab, ehe es uns fragt, und verrät es nicht. Wie viel es war, zeigt der bloße Hieb (`rawBlow`): Davon kommt zurück, was
+// durchschlägt. Als Erstes, solange `hit.amount` noch genau der Wert des Spiels ist (Stärke und Schwäche, 0.5, gelten dann für alles zusammen).
+onDamage("Rüstungsbrecher an Getragenem", 0.3, hit => {
+  const { attacker, target } = hit;
+  if (!hit.melee || hit.scripted || !hit.weapon || !isPlayer(attacker) || isPlayer(target) || !target.typeId.startsWith("minecraft:")) return;
+  const level = active(hit.weapon, powerFor(attacker)).armor_breaker;
+  if (!level) return;
+  const bare = rawBlow(attacker, target) * warded(target, hit.cause), held = bare > 0 ? 1 - hit.amount / bare : 0;
+  if (held > 0.02) hit.amount += bare * Math.min(held, 0.12 * level);
 });
 
 /** Donnerschlag: Mit etwas Glück fährt gleich nach dem Hieb ein Blitz in den Getroffenen. Er zählt für sich; was den Hieb härter machte, gilt für ihn nicht. */

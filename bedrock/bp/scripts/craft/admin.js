@@ -1,15 +1,18 @@
 // Für Spielleiter (core/admin.js): alle Kochrezepte auf einmal, jede Werkstatt samt Zutaten in die Hand, ein Lager mit Wanderer und ein
 // Angelwettbewerb gleich hier – zum Ausprobieren und Aushelfen.
-import { ItemStack } from "@minecraft/server";
+import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, ItemStack } from "@minecraft/server";
 import { DISHES } from "../data/recipes_kitchen.js";
 import { adminEntry, openAdmin } from "../core/admin.js";
+import { choice, command } from "../core/components.js";
 import { list } from "../core/menu.js";
 import { actionbar, t, tell } from "../core/text.js";
+import { soon } from "../core/time.js";
 import { contests, endNow, holdNow } from "../fishing/contest.js";
-import { give } from "./bag.js";
+import { give, nameOf } from "./bag.js";
 import { camp, spot } from "./campfire.js";
 import { curse } from "./curses.js";
-import { tome } from "./enchant.js";
+import { enchant, MAGIC, magicName, refused, tome } from "./enchant.js";
+import { refit } from "./gear.js";
 import { learn, pickRecipe, recipeCard } from "./kitchen.js";
 
 const kaw = (names, count = 1) => names.split(" ").map(name => [`kingdomsatwar:${name}`, count]);
@@ -46,6 +49,67 @@ adminEntry({
     title: t("kaw.craft.admin.workshop"), body: t("kaw.craft.admin.workshop.body"),
     entries: [...Object.keys(KITS).map(kit => ({ text: t(`kaw.craft.admin.kit.${kit}`), icon: `textures/kaw/item/${ICONS[kit]}`, run: () => hand(player, kit) })), { text: t("kaw.admin.back"), run: openAdmin }],
   }),
+});
+// ------------------------------------------------------------------------------------------- Verzaubern (in Java: /enchant)
+const inHand = player => player.getComponent("minecraft:equippable").getEquipmentSlot("Mainhand"), BOOK = "textures/kaw/item/enchanted_tome";
+/** Legt sie auf das Stück in seiner Hand, in genau dieser Stufe. Passt sie nicht darauf, bekommt er ein Buch. Nennt, was geschah: „piece“, „book“, „exclusive“. */
+export function bestow(player, id, level) {
+  const slot = inHand(player), stack = slot.hasItem() ? slot.getItem() : undefined, why = stack ? refused(stack, id, MAGIC[id].max) : "kind";
+  if (why === "exclusive") {
+    actionbar(player, "§c", t("kaw.tome.exclusive"));
+    return why;
+  }
+  if (why === "kind") give(player, tome(id, level));
+  else slot.setItem(enchant(stack, id, level));
+  refit(player);
+  player.playSound("block.enchanting_table.use");
+  actionbar(player, "§d", why === "kind" ? t("kaw.craft.admin.magic.book", magicName(id, level)) : magicName(id, level));
+  return why === "kind" ? "book" : "piece";
+}
+/** Alles, was auf das Stück in seiner Hand passt und sich verträgt, in der höchsten Stufe (Flüche nicht). */
+export function bestowAll(player) {
+  const slot = inHand(player), done = [];
+  if (!slot.hasItem()) return done;
+  const stack = slot.getItem();
+  for (const [id, { max, curse: cursed }] of Object.entries(MAGIC)) {
+    if (cursed || refused(stack, id, max)) continue;
+    enchant(stack, id, max);
+    done.push(id);
+  }
+  slot.setItem(stack);
+  refit(player);
+  return done;
+}
+const levels = (player, id) => list(player, {
+  title: t(`enchantment.kingdomsatwar.${id}`), body: t(`enchantment.kingdomsatwar.${id}.desc`),
+  entries: [...Array.from({ length: MAGIC[id].max }, (_, i) => ({ text: magicName(id, i + 1), icon: BOOK, run: () => (bestow(player, id, i + 1), magicMenu(player)) })), { text: t("kaw.admin.back"), run: () => magicMenu(player) }],
+});
+function magicMenu(player) {
+  const slot = inHand(player), stack = slot.hasItem() ? slot.getItem() : undefined, fits = id => !!stack && refused(stack, id, MAGIC[id].max) !== "kind";
+  const names = Object.keys(MAGIC), able = names.filter(fits);
+  return list(player, {
+    title: t("kaw.craft.admin.magic"), body: t("kaw.craft.admin.magic.body"),
+    entries: [
+      able.length && { text: t("kaw.craft.admin.magic.all"), info: nameOf(stack.typeId), icon: "textures/kaw/gui/hero/badge", run: () => (bestowAll(player), magicMenu(player)) },
+      ...[...able, ...names.filter(id => !able.includes(id))].map(id => ({
+        text: magicName(id, MAGIC[id].max), info: t(able.includes(id) ? "kaw.craft.admin.magic.fits" : "kaw.craft.admin.magic.tome"), icon: BOOK,
+        run: () => (MAGIC[id].max > 1 ? levels(player, id) : (bestow(player, id, 1), magicMenu(player))),
+      })),
+      { text: t("kaw.admin.back"), run: openAdmin }].filter(Boolean),
+  });
+}
+adminEntry({ order: 61.5, text: t("kaw.craft.admin.magic"), icon: BOOK, run: magicMenu });
+// Der Befehl schlägt die Namen beim Tippen vor: /kingdomsatwar:verzaubern dragonslayer 3
+const CHOICE = "kingdomsatwar:verzauberung";
+choice(CHOICE, Object.keys(MAGIC));
+command({
+  name: "kingdomsatwar:verzaubern", description: "Verzaubert das Stück in der Hand (Kingdoms at War) / Enchants the item in your hand", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false,
+  mandatoryParameters: [{ name: CHOICE, type: CustomCommandParamType.Enum }], optionalParameters: [{ name: "stufe", type: CustomCommandParamType.Integer }, { name: "spieler", type: CustomCommandParamType.PlayerSelector }],
+}, ({ sourceEntity }, id, level, players) => {
+  const targets = players?.length ? players : sourceEntity?.typeId === "minecraft:player" ? [sourceEntity] : [];
+  if (!MAGIC[id] || !targets.length || level < 1 || level > MAGIC[id].max) return { status: CustomCommandStatus.Failure };
+  soon(() => targets.forEach(player => player.isValid && bestow(player, id, level ?? MAGIC[id].max)), "Verzaubern");
+  return { status: CustomCommandStatus.Success };
 });
 adminEntry({
   order: 62, text: t("kaw.craft.admin.wanderer"), icon: "textures/kaw/item/chronicle", show: player => player.dimension.id === "minecraft:overworld",
