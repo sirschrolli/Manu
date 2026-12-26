@@ -11,7 +11,6 @@ import { every, later } from "../../core/time.js";
 import { DAY, setAhead, clockAhead } from "../clock.js";
 import { feat, overworldPlayers } from "../frame.js";
 import { blockAt } from "../land.js";
-import { noSleep } from "../sleep.js";
 import { blink } from "../veil.js";
 import { isBat, revert } from "./bat.js";
 import { isVampire, of, phase, vampires } from "./state.js";
@@ -131,5 +130,3 @@ block(COFFIN, {
     if (player) later(1, () => player.isValid && lieDown(player, blockAt(target.dimension, target.location)), "Sarg");
   },
 });
-// Ein Vampir schläft nie im Bett
-noSleep(player => (isVampire(player) ? ["§4", t("kaw.events.vampire.no_bed")] : undefined));

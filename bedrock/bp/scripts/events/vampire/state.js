@@ -57,13 +57,15 @@ export const unspent = player => Math.max(0, levelOf(player) - spent(player));
 // ------------------------------------------------------------------------------------------- Tag und Nacht
 /** „day“, „night“ – oder „none“ in Welten ohne Tag und Nacht. Im Gewitter und in der Sonnenfinsternis ist für ihn Nacht. */
 export function phase(player) {
+  // Das Urmeer hat in Java weder eine feste Zeit noch einen Sonnenlauf (UrmeerDimension: keine Zeitleiste): Dort ist immer Tag, aber keine Sonne brennt
+  if (player.dimension.id === "kingdomsatwar:urmeer") return "day";
   if (player.dimension.id !== overworld().id) return "none";
   const t = ((world.getTimeOfDay() % 24000) + 24000) % 24000;
   return t < 12542 || t > 23460 ? (realWeather() === "Thunder" ? "night" : "day") : "night";
 }
 /** Steht er in der Sonne? Schatten, Regen und Wasser schützen (Schnee nicht). */
 export function inSun(player) {
-  if (phase(player) !== "day" || player.isInWater) return false;
+  if (player.dimension.id !== overworld().id || phase(player) !== "day" || player.isInWater) return false;
   const head = player.getHeadLocation();
   if (!openSky(player.dimension, head)) return false;
   return realWeather() === "Clear" || sandy(biomeAt(player.dimension, head));

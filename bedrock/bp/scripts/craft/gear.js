@@ -16,6 +16,7 @@ import { line, particle, sound } from "../core/fx.js";
 import { setStats } from "../core/stats.js";
 import { every, guard, later } from "../core/time.js";
 import { rand } from "../core/vec.js";
+import { guardian } from "../dungeon/tags.js";
 import { armorSlot, curseOf, forgeOf, isArmor, isCursed, isTool, isWeapon, kindOf, magicOf, runeOf, vanillaAll, WORN } from "./pieces.js";
 
 const isPlayer = entity => entity?.typeId === "minecraft:player";
@@ -24,8 +25,9 @@ const UNDEAD = new Set(["skeleton", "stray", "bogged", "parched", "wither_skelet
   "skeleton_horse", "zombie_horse", "zombie_nautilus", "camel_husk"].map(id => `minecraft:${id}`));
 export const undead = entity => UNDEAD.has(entity.typeId) || family(entity, "undead");
 export const dragon = entity => entity.typeId === "minecraft:ender_dragon" || family(entity, "kaw_dragon", "dragon", "lindworm");
-export const boss = entity => ["minecraft:ender_dragon", "minecraft:wither", "minecraft:elder_guardian", "minecraft:warden"].includes(entity.typeId) || family(entity, "kaw_boss");
 const arthropod = entity => family(entity, "arthropod");
+/** Gegen wen der Wächterbann hilft: König, Herrscher, Wither, Enderdrache und die Wächter der Dungeons (auch an den Waffen der Soldaten: war/army/edge.js). */
+export { guardian as boss };
 const aquatic = entity => family(entity, "aquatic", "fish", "squid", "guardian");
 
 /** Wie stark Verzauberungen bei diesem Spieler gerade wirken: 1 ganz, 0 gar nicht („Tote Magie“ in einem Dungeon). */
@@ -52,7 +54,7 @@ export function strikeBonus(weapon, target, power = 1) {
   if (rune === "kenaz" && undead(target)) bonus += 2;
   if (melee && curseOf(weapon)) bonus += 3;                          // auch geläutert behält es seine Kraft
   if (magic.dragonslayer && dragon(target)) bonus += 3 * magic.dragonslayer * force;
-  if (magic.guardian_bane && boss(target)) bonus += 2.5 * magic.guardian_bane * force;
+  if (magic.guardian_bane && guardian(target)) bonus += 2.5 * magic.guardian_bane * force;
   // Schärfe gibt in der Mod 0,75 je Stufe und 0,5 dazu, Bann, Nemesis und Harpune 3 je Stufe – mal der Stärke der Waffe. Das Spiel selbst rechnet schon
   // 1,25 und 2,5 je Stufe, abgerundet auf ganze Punkte (gemessen): Hier kommt dazu, was noch fehlt (bei Schärfe also erst auf starken Waffen etwas)
   const sharp = book.sharpness ?? 0, edge = Math.floor(1.25 * sharp), more = sharp ? Math.max(0, (0.75 * sharp + 0.5) * force - edge) : 0;

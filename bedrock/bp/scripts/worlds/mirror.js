@@ -10,7 +10,8 @@ import { book } from "../core/store.js";
 import { actionbar, t } from "../core/text.js";
 import { every, guard, soon } from "../core/time.js";
 import { cutsWeb } from "../core/webs.js";
-import { dress, enliven, mirrorWriting } from "../dungeon/mirror/image.js";
+import { dress, enliven, heldBy, mirrorWriting } from "../dungeon/mirror/image.js";
+import { WEAPONS } from "../data/weapons.js";
 import { raiseInStrips } from "../world/build.js";
 import { isFirm } from "../world/ground.js";
 import { withLoaded } from "../world/load.js";
@@ -130,19 +131,18 @@ world.beforeEvents.playerInteractWithBlock.subscribe(guard("Spiegel", event => {
 
 // ------------------------------------------------------------------------------------------------------------ Kammern und Spiegelbilder
 const RANGED = /(?:^|[:_])(?:cross)?bow$|trident$/;
-/** Wie gefährlich ein Gegenstand in der Hand eines Spiegelbilds wäre */
-function threat(stack) {
-  if (RANGED.test(stack.typeId)) return 16.5;
-  if (/sword|dagger|blade|axe|spear|lance|mace|hammer|scythe|katana|khopesh|glaive|halberd|flail/.test(stack.typeId)) return 15 + (/nether|legend|dragon|shadow|night|abyss|chaos/.test(stack.typeId) ? 4 : /diamond|steel|silver/.test(stack.typeId) ? 2 : 0);
-  return stack.getComponent("minecraft:durability") ? 2 : 1;
+/** Wie gefährlich ein Gegenstand in der Hand eines Spiegelbilds wäre (Java: MirrorImages.threat): Waffen und Werkzeuge nach ihrem Schaden, Bogen und Armbrust mindestens
+ *  sechseinhalb; Hacken schaden dort nicht und zählen wie alles, was sich abnutzt. */
+export function threat(stack) {
+  const { typeId: id } = stack, hit = /hoe$/.test(id) ? 0 : (WEAPONS[id] ?? 1) - 1, most = /bow$/.test(id) ? Math.max(hit, 6.5) : hit;
+  return most > 0 ? 10 + most : stack.getComponent("minecraft:durability") ? 2 : 1;
 }
-/** Womit die Spiegelbilder kämpfen: die gefährlichsten Gegenstände des Spielers, jedes ein anderer. */
-function arms(player, count, ranged, used) {
+/** Womit die Spiegelbilder kämpfen: die gefährlichsten Gegenstände des Spielers, jedes ein anderer – und keiner, den ein noch stehendes schon führt (`used`). */
+export function arms(player, count, ranged, used) {
   const bag = player.getComponent("minecraft:inventory").container, seen = new Set(used), found = [];
-  for (let i = 0; i < bag.size; i++) {
-    const stack = bag.getItem(i);
-    if (stack && !seen.has(stack.typeId)) seen.add(stack.typeId), found.push(stack);
-  }
+  // (erst die Hand, dann das Gepäck, zuletzt die Zweithand: Bei gleicher Gefahr gilt diese Reihe)
+  const stacks = [player.selectedSlotIndex, ...Array(bag.size).keys()].map(i => bag.getItem(i));
+  for (const stack of [...stacks, player.getComponent("minecraft:equippable")?.getEquipment("Offhand")]) if (stack && !seen.has(stack.typeId)) seen.add(stack.typeId), found.push(stack);
   found.sort((a, b) => threat(b) - threat(a));
   const first = ranged ? found.find(s => RANGED.test(s.typeId)) : undefined;
   return [...(first ? [first] : []), ...found.filter(s => s !== first)].slice(0, count);
@@ -151,14 +151,13 @@ function awaken(realm, hall, room, bit, player) {
   // (eben erst hingelangt, und die Kammer ist noch nicht geladen: gleich noch einmal)
   if (!room.spots.every(place => realm.getBlock(from(hall, place)))) return;
   hall.rooms |= bit;
-  const items = arms(player, room.spots.length, room.ranged, (hall.used ??= []));
+  const standing = hall.images.map(id => world.getEntity(id)).filter(image => image?.isValid), items = arms(player, room.spots.length, room.ranged, standing.map(heldBy).filter(Boolean));
   room.spots.forEach((place, i) => {
     const at = from(hall, place, 0.5), image = realm.spawnEntity(IMAGE, { ...at, y: FLOOR }, { initialPersistence: true, initialRotation: (Math.atan2(at.x - player.location.x, player.location.z - at.z) * 180) / Math.PI });
     image.addTag("kaw_spiegel");
     image.nameTag = mirrorWriting(player.name);
     dress(image, player, items[i]);
     enliven(image, player);
-    if (items[i]) hall.used.push(items[i].typeId);
     hall.images.push(image.id);
     particle(realm, "block", { ...at, y: FLOOR + 1 }, { block: "minecraft:glass", count: 40, spread: { x: 0.4, y: 0.8, z: 0.4 }, speed: 0.1 });
     particle(realm, "end_rod", { ...at, y: FLOOR + 1 }, { count: 12, spread: { x: 0.3, y: 0.7, z: 0.3 }, speed: 0.04 });

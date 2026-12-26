@@ -12,9 +12,9 @@
 //   Tiere         herder (Aussicht auf Zwillinge), herd_fast (Junge wachsen doppelt so schnell)
 //   Glück         luck (Truhen, Beute; nachts mehr)      xp  Heldenerfahrung
 import { world } from "@minecraft/server";
-import { answer, on } from "../core/bus.js";
+import { answer, ask, on } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
-import { onJoin, setStats } from "../core/stats.js";
+import { onJoin, setStats, stat } from "../core/stats.js";
 import { isNight } from "../core/sky.js";
 import { every } from "../core/time.js";
 import { LEVEL, NODES, PER, SITUATIONS, STATS, TALENTS } from "../data/hero.js";
@@ -144,3 +144,9 @@ answer("tool_speed", asked => {
 /** Schaden eines Hiebs mit dieser Waffe samt Schärfe – die Zuschläge des Helden kommen beim Treffen dazu (core/stats.js). */
 export const weaponDamage = stack => (WEAPONS[stack?.typeId] ?? 1) + 1.25 * enchantment(stack, "sharpness");
 answer("weapon_damage", ({ stack }) => weaponDamage(stack));
+/** Der wahre Schaden (Java: CharacterScreen.damage): was ein Hieb mit dem ausrichtet, was er in der Hand hält, ohne Glück und Lage. Beim Vampir wirken Tag und Nacht nur
+ *  auf Faust und Waffe. */
+export function strikeDamage(player) {
+  const own = weaponDamage(player.getComponent("minecraft:equippable")?.getEquipment("Mainhand")) * (1 + ask("phase_damage", { player }, 0));
+  return Math.max(0, own + stat(player, "attack")) * (1 + stat(player, "melee")) * (1 + stat(player, "damage"));
+}

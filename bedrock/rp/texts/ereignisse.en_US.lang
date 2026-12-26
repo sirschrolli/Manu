@@ -17,7 +17,6 @@ kaw.events.vampire.bat_on=Become a bat
 kaw.events.vampire.bat_off=Turn back
 kaw.events.vampire.bat_info=Costs one point of blood
 kaw.events.vampire.resting=You rest until night falls … Sneak to get up.
-kaw.events.vampire.no_bed=A vampire finds no rest in a bed – only in a coffin.
 kaw.events.vampire.trade=What he carries with him – and what he would like to have
 entity.kingdomsatwar:vampire_bat.name=Bat
 action.kaw.tarot=Have your cards read

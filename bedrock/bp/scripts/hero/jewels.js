@@ -128,13 +128,16 @@ function storm(player, target) {
   }
 }
 
-/** Hinrichtung: Ein Hieb, der einen Feind unter 15 % brächte, fällt ihn (nie Spieler, Bosse, Drachen). */
+/** Hinrichtung: Ein Hieb, der einen Feind unter 15 % brächte, fällt ihn (nie Spieler, Drachen, Erzmagier, Könige). Läuft nach allem, was den Hieb noch mindert. */
 export function execute(player, hit) {
   const { target, melee } = hit;
   if (!melee || isPlayer(target) || !has(player, "execution") || isMighty(target)) return;
   const after = hit.health - hit.amount;
   if (after <= 0 || after > (health(target)?.effectiveMax ?? 0) * JEWEL.EXECUTE_SHARE) return;
-  hit.amount = hit.health + 1;
+  // Weltenbosse, Hüter und Mini-Bosse spielen ihren Tod aus (boss/core/health.js, `hit.fell`): Einfach sterben dürfen sie nie, sonst gäbe es weder Szene noch Beute
+  if (hit.fell) hit.fell();
+  else if (target.matches({ families: ["kaw_boss"] })) return;
+  else hit.amount = hit.health + 1;
   const { dimension } = target;
   soon(() => {
     const at = body(target);

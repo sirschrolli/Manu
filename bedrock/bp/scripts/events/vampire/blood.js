@@ -2,10 +2,10 @@
 // die Sonne; nachts ist er stark (+25 %, 12 % schneller) und sieht im Dunkeln. Jedes getötete Wesen gibt Blut: Jeder Punkt hält zwei Minuten und
 // stärkt mehr als der vorige.
 import { world } from "@minecraft/server";
-import { emit } from "../../core/bus.js";
+import { answer, emit } from "../../core/bus.js";
 import { gameTime } from "../../core/clock.js";
 import { alive, heal } from "../../core/combat.js";
-import { onDamage } from "../../core/damage.js";
+import { afterDamage, onDamage } from "../../core/damage.js";
 import { level as effectLevel, clear as clearEffect } from "../../core/effects.js";
 import { everyone } from "../../core/everyone.js";
 import { particle, sound } from "../../core/fx.js";
@@ -33,12 +33,22 @@ export function update(player) {
   const now = phase(player), points = bloodOf(player);
   setStats(player, "vampir", {
     speed: (now === "day" ? DAY.speed : now === "night" ? NIGHT.speed : 0) + bloodSpeed(points),
-    attack: bloodDamage(points), lifesteal: 0.02 * points + 0.03 * rank(player, "life_drain"),
+    attack: bloodDamage(points),
   });
 }
 // Tag und Nacht wirken nur auf Faust und Waffe, nicht auf die Heldenkraft: darum als Allererstes auf den rohen Treffer
 onDamage("Vampir: Tageszeit", 1, hit => {
   if (hit.melee && isVampire(hit.attacker)) hit.amount *= 1 + phaseDamage(hit.attacker);
+});
+answer("phase_damage", ({ player }) => (isVampire(player) ? phaseDamage(player) : undefined));
+
+/** Welchen Teil des Schadens ein Treffer als Leben stillt: 2 % je Blutpunkt, dazu der Blutpfad (auch ohne Blut). */
+export const drainShare = player => 0.02 * bloodOf(player) + 0.03 * rank(player, "life_drain");
+// Bei jedem Treffer, auch mit Pfeil und Zauber, mit der Heilkraft und ohne Obergrenze (Java: Vampirism.onDamage) – die von einem Herz gilt nur für Zubehör (core/stats.js)
+afterDamage("Vampir: Lebensraub", ({ attacker, target, amount }) => {
+  if (!isVampire(attacker) || amount <= 0 || target.id === attacker.id || !alive(attacker)) return;
+  const share = drainShare(attacker);
+  if (share > 0) heal(attacker, amount * share);
 });
 
 // ------------------------------------------------------------------------------------------- Verwandlung

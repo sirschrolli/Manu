@@ -40,7 +40,7 @@ probe("effects", async ({ ok, equal, player, dimension, at, wait }) => {
   clear(me, "stone_skin");
   equal(gives("chaos_frenzy", 1), [0, 0, 0.25, 0], "Chaosrausch: ein Viertel mehr Hiebe, also Schaden");
   clear(me, "chaos_frenzy");
-  equal(gives("star_stride", 1), [0, 0, 0, 0.5], "Sternenschritt: ganze Blöcke hinauf");
+  equal(gives("star_stride", 1), [0, 0.12, 0, 0.5], "Sternenschritt: schneller und ganze Blöcke hinauf");
   clear(me, "star_stride");
   equal(gives("petrifying", 3), [0, 0, -0.36, 0], "Versteinerung III: schwerfällige Hiebe");
   clear(me);

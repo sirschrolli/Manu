@@ -1,18 +1,21 @@
 // Werkzeuge für Spielleiter: alles, was man zum Ausprobieren des Kriegs braucht – Truppen schenken, ein feindliches Heer rufen, zu einer Burg stehen, wie man
-// will, Belagerungswaffen, ein fertiger Turnierplatz samt Ross und Lanze, ein Räuberlager.
-import { BlockPermutation, BlockTypes, BlockVolume, ItemStack } from "@minecraft/server";
+// will, Belagerungswaffen, ein fertiger Turnierplatz samt Ross und Lanze, ein Räuberlager. Dazu der Befehl `/kingdomsatwar:heer_xp <Menge>` (in Java: /kaw army xp).
+import { BlockPermutation, BlockTypes, BlockVolume, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, ItemStack } from "@minecraft/server";
 import { adminEntry, openAdmin } from "../core/admin.js";
 import { hand } from "../core/coins.js";
+import { command } from "../core/components.js";
 import { sound } from "../core/fx.js";
-import { confirm, list } from "../core/menu.js";
+import { confirm, form, list } from "../core/menu.js";
 import { actionbar, entityName, itemName, join, t, tell } from "../core/text.js";
-import { later } from "../core/time.js";
+import { later, soon } from "../core/time.js";
 import { pick, rand } from "../core/vec.js";
 import { standNear } from "../core/walk.js";
 import { isNatural, isSoft } from "../world/ground.js";
-import { raise } from "./army/men.js";
+import { raise, troops as troopsOf } from "./army/men.js";
 import { TYPES } from "./army/types.js";
 import { saddleUp } from "./army/steed.js";
+import { MAX_LEVEL, total } from "./army/veterancy.js";
+import { award } from "./army/wounds.js";
 import { settleCamp } from "./bounty/hideout.js";
 import { CLOSED, robbed, setState } from "./bounty/gangs.js";
 import { direction, rough } from "./compass.js";
@@ -43,9 +46,30 @@ export function giveTroops(player, types, rank = 0) {
   actionbar(player, "§a", A("troops.done", men.length));
   return men;
 }
+/** Kampferfahrung für jeden eigenen Soldaten im Umkreis von 128 Blöcken. Gibt zurück, wie viele es waren. */
+export function teachTroops(player, amount) {
+  const men = troopsOf(player.id, player.dimension, player.location, 128);
+  men.forEach(f => award(f, amount));
+  tell(player, "§a", A("troops.xp.done", amount, men.length));
+  return men.length;
+}
+command({
+  name: "kingdomsatwar:heer_xp", description: "Kampferfahrung für deine Soldaten in der Nähe / Combat experience for your soldiers nearby", permissionLevel: CommandPermissionLevel.GameDirectors,
+  cheatsRequired: false, mandatoryParameters: [{ name: "menge", type: CustomCommandParamType.Integer }],
+}, ({ sourceEntity: player }, amount) => {
+  if (player?.typeId !== "minecraft:player" || amount < 1) return { status: CustomCommandStatus.Failure };
+  soon(() => player.isValid && teachTroops(player, Math.min(total(MAX_LEVEL), amount)), "Kampferfahrung");
+  return { status: CustomCommandStatus.Success };
+});
+const lesson = async player => {
+  const values = await form(player, { title: A("troops.xp"), fields: [{ type: "slider", label: A("troops.xp.amount"), min: 50, max: Math.ceil(total(MAX_LEVEL) / 50) * 50, step: 50, value: 500 }] });
+  if (values) teachTroops(player, Math.round(values[0]));
+  return troops(player);
+};
 const troops = player => list(player, {
   title: A("troops"), body: A("troops.body"),
   entries: [
+    { text: A("troops.xp"), icon: "textures/kaw/gui/hero/badge", run: lesson },
     { text: A("troops.mixed"), icon: `${K}command_baton`, run: () => giveTroops(player, ["captain", "knight", "swordsman", "swordsman", "shieldbearer", "spearman", "archer", "archer", "crossbowman", "field_surgeon"]) },
     { text: A("troops.riders"), icon: `${K}knight_lance`, run: () => giveTroops(player, ["lancer", "lancer", "lancer", "lancer"]) },
     ...Object.keys(TYPES).map(type => ({ text: entityName(`kingdomsatwar:${type}`), run: () => (giveTroops(player, [type], 1), troops(player)) })), back,

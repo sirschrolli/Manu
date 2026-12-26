@@ -145,7 +145,7 @@ world.afterEvents.playerBreakBlock.subscribe(guard("Erz", ({ player, brokenBlock
 /** Name eines Bioms: die der Mod wie in Java, die von Minecraft aus unseren Texten. */
 export const biomeName = id => t(`biome.${id.replace(":", ".")}`);
 
-every(60, () => {
+every(40, () => {
   for (const player of everyone()) {
     if (player.getGameMode() === GameMode.Spectator) continue;
     const id = ask("biome", { player }, undefined), data = hero(player);

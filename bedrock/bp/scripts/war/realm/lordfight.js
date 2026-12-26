@@ -7,7 +7,7 @@
 //
 // Die Mitstreiter stehen in seinen Angaben (`f.w.m`: Kennungen, `f.w.mt`: wann zuletzt gekämpft wurde) und überstehen so auch einen Neustart des Realms.
 import { REWARD_RANGE, owner } from "../../boss/core/party.js";
-import { roll } from "../../boss/core/reward.js";
+import { looting, roll } from "../../boss/core/reward.js";
 import { emit } from "../../core/bus.js";
 import { gameTime } from "../../core/clock.js";
 import { hand } from "../../core/coins.js";
@@ -69,7 +69,7 @@ deaths.push((f, by) => {
     // (dem, der ihn selbst erschlug, schreibt core/bus.js den Sieg gut)
     if (player.id !== by?.id) emit("enemy_killed", { player, entity, id: entity.typeId, weapon: player.getComponent("minecraft:equippable")?.getEquipment("Mainhand"), boss: true });
     if (player.id === looter) continue;
-    const stacks = roll("entities/realm_lord");
+    const stacks = roll("entities/realm_lord", looting(player));
     stacks.forEach(stack => hand(player, stack));
     tell(player, "§6", t(stacks.length ? "message.kingdomsatwar.party.loot" : "message.kingdomsatwar.party.victory", name));
   }

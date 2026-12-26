@@ -190,7 +190,7 @@ world.afterEvents.playerButtonInput.subscribe(guard("Fledermaus: Sprung", ({ pla
   presses.set(player.id, now);
   if (now - last > 12 || player.isOnGround || player.isInWater || player.isGliding || player.isFlying || player.isClimbing || riding(player)) return;
   const chest = player.getComponent("minecraft:equippable")?.getEquipment("Chest");
-  if (chest && /elytra|wings|schwing/.test(chest.typeId)) return;
+  if (chest && /elytra|wings|glider/.test(chest.typeId)) return;
   transform(player);
 }));
 

@@ -17,7 +17,6 @@ kaw.events.vampire.bat_on=Fledermaus werden
 kaw.events.vampire.bat_off=Zurückverwandeln
 kaw.events.vampire.bat_info=Kostet einen Blutpunkt
 kaw.events.vampire.resting=Du ruhst, bis die Nacht kommt … Duck dich, um aufzustehen.
-kaw.events.vampire.no_bed=In einem Bett findet ein Vampir keine Ruhe – nur im Sarg.
 kaw.events.vampire.trade=Was er bei sich trägt – und was er gern hätte
 entity.kingdomsatwar:vampire_bat.name=Fledermaus
 action.kaw.tarot=Karten legen lassen

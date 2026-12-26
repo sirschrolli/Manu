@@ -3,11 +3,13 @@ Quelltext der Java-Mod (nichts ist abgetippt) und schreibt Tabellen für die Scr
 
   scripts/data/hero.js          Wege, Äste, Knoten, Werte je Punkt, Formeln der Wirkungen
   scripts/data/foes.js          was ein Wesen ist (Monster, Boss, Drache, untot …) und wie viel Heldenerfahrung es bringt; Erze
+  scripts/data/looting.js       was bei Bossen mit Plünderung öfter fällt
   scripts/data/accessories.js   alles Zubehör mit Platz, Seltenheit, Herkunft und Werten
   textures/kaw/gui/hero/…       Bilder der Fenster und der Heldenleiste (gezeichnet aus den Bildern der Mod, siehe hero_art.py)
 """
 import json
 import re
+from collections import Counter
 
 from . import dazu_kampf, hero_art, hero_pack, hero_ui, window_ui, worn_ui
 from .common import BEDROCK, MOD
@@ -453,8 +455,32 @@ def weapons(ctx) -> str:
             + "export const WEAPONS = " + json.dumps(out, separators=(",", ":")) + ";\n")
 
 
+def looting(ctx) -> str:
+    """Was bei den Bossen mit Plünderung öfter fällt. Ihre Beute würfelt ein Script (boss/core/reward.js), und die gebauten Tabellen kennen dafür nur noch eine einfache
+    Wahrscheinlichkeit (tools/kaw/bosses.py, `loot`): Der Zuschlag steht allein in Javas Tabellen."""
+    out, java = {}, ctx.data("loot_table")
+    for file in sorted((ctx.bp / "entities").rglob("*.json")):
+        text = file.read_text(encoding="utf-8")
+        if '"kaw_boss"' not in text:
+            continue
+        name = json.loads(text)["minecraft:entity"]["description"]["identifier"].split(":")[1]
+        pools = java.get(f"entities/{name}", {}).get("pools", [])
+        given = Counter(entry.get("name") for pool in pools for entry in pool["entries"])
+        for pool in pools:
+            condition = pool.get("condition") or {}
+            for c in condition.get("terms", [condition]):
+                if c.get("type") == "minecraft:random_chance_with_enchanted_bonus":
+                    (entry,), base, more = pool["entries"], c["unenchanted_chance"], c["enchanted_chance"]["per_level_above_first"]
+                    if abs(base + more - c["enchanted_chance"]["base"]) > 1e-4:
+                        raise ValueError(f"Plünderung bei {name}: wächst nicht gleichmäßig, das kann boss/core/reward.js noch nicht")
+                    out.setdefault(name, []).append([entry["name"], round(base, 4) if given[entry["name"]] == 1 else 0, round(more, 4)])
+    return ("// Erzeugt von tools/kaw/hero.py: Was bei Bossen mit Plünderung öfter fällt – [Gegenstand, Wahrscheinlichkeit ohne (0: Er kommt auch aus einem anderen Wurf), so viel mehr je Stufe]\n"
+            + "export const LUCKY = " + json.dumps(out, separators=(",", ":")) + ";\n")
+
+
 def run(ctx) -> None:
     ctx.write("bp", "scripts/data/weapons.js", weapons(ctx))
+    ctx.write("bp", "scripts/data/looting.js", looting(ctx))
     ctx.write("bp", "scripts/data/hero.js", tree(ctx))
     ctx.write("bp", "scripts/data/foes.js", foes(ctx))
     ctx.write("bp", "scripts/data/accessories.js", accessories(ctx))

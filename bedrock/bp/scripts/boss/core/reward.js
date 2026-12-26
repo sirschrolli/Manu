@@ -1,7 +1,8 @@
 // Der Lohn: Beute, Erfahrung und der Sieg in der Zählung jedes Mitstreiters. Wer den Boss zuletzt traf, findet seine Beute am Boden; jeder andere
 // würfelt seine eigene und bekommt sie gleich ins Inventar. Beim ersten eigenen Sieg kommt die sichere Zugabe dazu (loot_tables/entities/<name>.first).
-import { world } from "@minecraft/server";
+import { ItemStack, LootingEnchantFunction, world } from "@minecraft/server";
 import { FIRST_KILLS } from "../../data/loot.js";
+import { LUCKY } from "../../data/looting.js";
 import { emit } from "../../core/bus.js";
 import { hand } from "../../core/coins.js";
 import { alive } from "../../core/combat.js";
@@ -18,16 +19,35 @@ const wins = playerBook("kaw:boss_wins", () => ({}));
 /** Wie oft dieser Spieler diesen Boss schon besiegt hat. */
 export const victories = (player, id) => wins.of(player)[id] ?? 0;
 
-/** Würfelt eine Beutetabelle („entities/fire_mage“). */
-export function roll(path) {
+/** Die Plünderung an der Waffe, die er gerade führt. */
+export const looting = player => player.getComponent("minecraft:equippable")?.getEquipment("Mainhand")?.getComponent("minecraft:enchantable")?.getEnchantment("looting")?.level ?? 0;
+/** Würfelt eine Beutetabelle („entities/fire_mage“); `level`: die Plünderung dessen, der sie bekommt. Das Spiel lässt sie aus, wenn ein Script würfelt, auch mit der Waffe als
+ *  zweitem Wert (gemessen). Darum kommt sie hier dazu wie in Java: Je Stufe gibt es bis zu so viele mehr, und Seltenes fällt öfter. */
+export function roll(path, level = 0) {
   try {
-    const manager = world.getLootTableManager();
-    const table = manager.getLootTable(path);
-    return (table && manager.generateLootFromTable(table)) ?? [];
+    const manager = world.getLootTableManager(), table = manager.getLootTable(path);
+    const loot = (table && manager.generateLootFromTable(table)) ?? [];
+    return level && table ? plunder(loot, table, path.replace("entities/", ""), level) : loot;
   } catch (error) {
     report(`Beute ${path}`, error);
     return [];
   }
+}
+function plunder(loot, table, name, level) {
+  // Fiel Seltenes noch nicht, bekommt es eine zweite Gelegenheit – zusammen so wahrscheinlich wie in Java (Anteil 0: Es kommt auch aus einem anderen Wurf, dann einfach dazu)
+  for (const [id, chance, more] of LUCKY[name] ?? []) {
+    if (!(chance && loot.some(one => one.typeId === id)) && Math.random() < more * level / (1 - chance)) loot.push(new ItemStack(id));
+  }
+  for (const { entries, conditions } of table.pools) {
+    for (const { name: item, functions, conditions: own } of entries) {
+      const range = functions?.find(one => one instanceof LootingEnchantFunction)?.count;
+      if (!range || !item) continue;
+      const more = Math.round(level * (range.min + Math.random() * (range.max - range.min))), stack = loot.find(one => one.typeId === item.id);
+      if (stack) stack.amount = Math.min(stack.maxAmount, stack.amount + more);
+      else if (more && entries.length === 1 && !conditions?.length && !own?.length) loot.push(new ItemStack(item.id, more));     // null gewürfelt: Auch dann kommt in Java welche dazu
+    }
+  }
+  return loot;
 }
 
 /** Liegt es dort sicher? Fester Boden, keine Lava und kein Abgrund – auch nicht einen Schritt daneben, denn die Beute streut. */
@@ -65,7 +85,7 @@ export function reward(boss) {
     const book = wins.of(player);
     const count = (book[boss.id] = (book[boss.id] ?? 0) + 1);
     wins.touch(player);
-    const stacks = path ? roll(path) : [];
+    const stacks = path ? roll(path, looting(player)) : [];
     if (count === 1 && FIRST.has(name)) stacks.push(...roll(`entities/${name}.first`));
     if (def.extra) stacks.push(...(def.extra(boss, player, count) ?? []));
     if (player.id === victor?.id || !alive(player)) stacks.forEach(stack => drop(dimension, stack, at));

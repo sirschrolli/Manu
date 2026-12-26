@@ -6,6 +6,7 @@ import { alive, blow, hurt } from "../core/combat.js";
 import { apply, define, might } from "../core/effects.js";
 import { particle, sound } from "../core/fx.js";
 import { late } from "../core/lag.js";
+import { ownerId } from "../core/owner.js";
 import { struck } from "../core/ray.js";
 import { soundId } from "../core/sounds.js";
 import { guard } from "../core/time.js";
@@ -13,6 +14,7 @@ import { dot, norm } from "../core/vec.js";
 import { ARENAS } from "../data/arenas.js";
 import { WEAPONS } from "../data/magic.js";
 import { magicOf } from "../craft/pieces.js";
+import { guardian } from "../dungeon/tags.js";
 
 export const PLAYER = "minecraft:player";
 export const isPlayer = entity => entity?.typeId === PLAYER;
@@ -52,17 +54,11 @@ export function ahead(entity) {
 // ------------------------------------------------------------------------------------------- Wen es trifft
 const LIFELESS = ["minecraft:item", "minecraft:xp_orb", "minecraft:arrow", "minecraft:armor_stand", "minecraft:painting", "minecraft:lightning_bolt", "minecraft:falling_block", "kingdomsatwar:spell_fx", "kingdomsatwar:table_fx"];
 
-const owns = (player, entity) => {
-  const tame = entity.getComponent("minecraft:tameable");
-  if (tame?.isTamed && tame.tamedToPlayerId === player.id) return true;
-  return ask("owner", { entity }) === player.id;
-};
-
-/** Gehört dieses Wesen zu ihm: er selbst, seine Tiere, Drachen, Soldaten, seine Gruppe? */
+/** Gehört dieses Wesen zu ihm: er selbst, seine Tiere, Drachen und Soldaten, seine Gruppe samt deren Gefolge (Java: EntityGroupMixin)? */
 export function ally(player, entity) {
   if (entity.id === player.id) return true;
-  if (isPlayer(entity)) return !!ask("friends", { player, other: entity }, false);
-  return isPlayer(player) && owns(player, entity);
+  const lord = isPlayer(player) && (isPlayer(entity) ? entity.id : ownerId(entity));
+  return !!lord && (lord === player.id || !!ask("friends", { player, other: { id: lord } }, false));
 }
 
 /** Darf die Fähigkeit eines Spielers dieses Wesen treffen? */
@@ -256,7 +252,7 @@ export function ability(stack, entity, amount) {
   if (undead(entity)) bonus += 3 * enchantment(stack, "smite");
   if (family(entity, "arthropod")) bonus += 3 * enchantment(stack, "bane_of_arthropods");
   if (own.dragonslayer && (entity.typeId === "minecraft:ender_dragon" || family(entity, "kaw_dragon", "dragon", "lindworm"))) bonus += 3 * own.dragonslayer;
-  if (own.guardian_bane && family(entity, "kaw_boss", "wither", "warden", "guardian_elder")) bonus += 2.5 * own.guardian_bane;
+  if (own.guardian_bane && guardian(entity)) bonus += 2.5 * own.guardian_bane;
   return amount * (1 + bonus / 7);
 }
 

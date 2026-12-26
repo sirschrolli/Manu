@@ -7,7 +7,7 @@ import { give } from "../core/effects.js";
 import { stat } from "../core/stats.js";
 import { goods } from "../core/trade.js";
 import { isBat, revert, transform } from "../events/vampire/bat.js";
-import { bloodDamage, cure, feed, garlicSick, turn } from "../events/vampire/blood.js";
+import { bloodDamage, cure, drainShare, feed, garlicSick, turn } from "../events/vampire/blood.js";
 import { keyOf, lieDown, occupiedBy, partsOf, resting } from "../events/vampire/coffin.js";
 import { behind, lay, shadowStep, VAMPIRE, wake } from "../events/vampire/mob.js";
 import { canLearn, learn, openPath } from "../events/vampire/path.js";
@@ -52,7 +52,7 @@ probe("Vampir: Blut", async ({ ok, equal, player, dimension, at, wait }) => {
   const plain = stat(me, "attack");
   await slay("minecraft:cow");
   await slay("kingdomsatwar:villager", 2);
-  equal([Math.round((stat(me, "attack") - plain) * 1000), Math.round(stat(me, "lifesteal") * 100)], [Math.round(bloodDamage(3) * 1000), 6], "drei Punkte Blut");
+  equal([Math.round((stat(me, "attack") - plain) * 1000), Math.round(drainShare(me) * 100)], [Math.round(bloodDamage(3) * 1000), 6], "drei Punkte Blut");
   // Tag: schwach, und die Sonne brennt – im Schatten nicht
   const target = dimension.spawnEntity("minecraft:iron_golem", { x: at.x - 6.5, y: at.y, z: at.z - 6.5 });
   const hit = async () => {

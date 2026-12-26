@@ -56,6 +56,16 @@ function jewel(player, name) {
   dust(dimension, body(player, 0.7), tint, 30, { x: 0.6, y: 0.9, z: 0.6 }, 1.2);
   cloud(dimension, "end_rod", body(player, 0.7), 16, { x: 0.3, y: 0.6, z: 0.3 }, 0.04);
 }
+/** Der erste Punkt in der Legende (ab Heldenstufe 800): gefeiert wie eine Krone. */
+function legendary(player, name) {
+  const { dimension, location: at } = player;
+  tell(player, "§6§l", t("gui.kingdomsatwar.tree.legend_won"));
+  tell(player, "§7", t(`hero.kingdomsatwar.skill.${name}.desc`));
+  sound(dimension, "ui.toast.challenge_complete", at, { volume: 0.9 });
+  sound(dimension, "block.beacon.power_select", at, { volume: 1, pitch: 1.2 });
+  sound(dimension, "block.amethyst_block.resonate", at, { volume: 1, pitch: 0.7 });
+  shine(player, GOLD, true);
+}
 /** Ein Ast ist ganz voll. */
 function completed(player, branch) {
   tell(player, "§e", t("hero.kingdomsatwar.crown.full", join("§6§l", branchName(branch), "§r§e")));
@@ -109,6 +119,7 @@ export function learn(player, name, count = 1) {
     else if (name === "immortal") tell(player, "§6", t("hero.kingdomsatwar.reward.immortal", immortalMinutes(player)));
     else if (isCrown(name)) crowned(player, name);
     else if (isJewel(name)) jewel(player, name);
+    else if (name === LEGEND) legendary(player, name);
     else if (ABILITIES[name]) tell(player, "§b", t("hero.kingdomsatwar.ability_up", join("§l", t(`hero.kingdomsatwar.ability.${name}`), "§r§b"), join("§e", triggerText(player), "§b")));
   }
   if (!branch.startsWith("trunk") && !wasFull && branchFull(data, branch)) completed(player, branch);

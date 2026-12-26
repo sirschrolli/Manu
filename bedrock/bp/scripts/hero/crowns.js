@@ -101,11 +101,12 @@ export function dropAgain(entity, weapon) {
   }
 }
 
-/** Goldregen: Ein erschlagenes Monster (kein Boss, kein Drache) lässt mitunter alles noch einmal fallen, dazu regnen Münzen. */
-export function goldenRain(player, dead, weapon) {
+/** Goldregen: Ein erschlagenes Monster (kein Drache, Erzmagier, König) lässt mitunter alles noch einmal fallen, dazu regnen Münzen. `drops`: was ein Boss diesem Spieler schon gab. */
+export function goldenRain(player, dead, weapon, drops) {
   if (!has(player, "golden_rain") || isMighty(dead) || !roll(player, CROWN.GOLDEN_CHANCE)) return;
   const { dimension } = dead, at = body(dead, 0.8);
-  dropAgain(dead, weapon);
+  if (drops) drops.forEach(stack => stack.isStackable && dimension.spawnItem(stack, dead.location));
+  else dropAgain(dead, weapon);
   for (let i = 2 + Math.floor(Math.random() * 4); i > 0; i--) {
     const coin = dimension.spawnItem(new ItemStack(Math.random() < 0.2 ? "kingdomsatwar:silver_coin" : "kingdomsatwar:bronze_coin"), at);
     coin.applyImpulse({ x: (Math.random() - 0.5) * 0.25, y: 0.3 + Math.random() * 0.2, z: (Math.random() - 0.5) * 0.25 });
@@ -181,4 +182,4 @@ every(600, () => {
 world.afterEvents.playerLeave.subscribe(({ playerId }) => loosed.delete(playerId));
 
 /** Ein Monster ist gefallen: Blutrausch und Schatzsucher rechnet strikes.js, hier der Goldregen. */
-export const monsterFell = (player, dead, weapon) => is(dead, "E") && goldenRain(player, dead, weapon);
+export const monsterFell = (player, dead, weapon, drops) => is(dead, "E") && goldenRain(player, dead, weapon, drops);

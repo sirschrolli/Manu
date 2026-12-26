@@ -1,4 +1,4 @@
-// Wann niemand schläft: unter dem Blutmond, in der Sonnenfinsternis, und wer selbst Vampir ist, nie im Bett. Ein Thema meldet seinen Grund an:
+// Wann niemand schläft: unter dem Blutmond, in der Sonnenfinsternis, mit dem Fluch „Ruhelos“ … Ein Thema meldet seinen Grund an:
 //   noSleep(player => text oder nichts)
 // Wer eigene Lager baut (Zelte des Heers), fragt mit ask("no_sleep", { player }) danach.
 import { world } from "@minecraft/server";

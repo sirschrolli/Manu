@@ -115,8 +115,8 @@ export function give(entity, id, ticks, amplifier = 0, { quiet = false } = {}) {
   const until = ticks < 0 ? now + FOREVER : now + ticks;
   if (old && old.amplifier >= amplifier && old.until >= until) return false;
   holder.effects.set(kind, { until, amplifier, next: now + (definition.every ?? 20) });
-  for (const [vanilla, stage] of definition.vanilla ?? []) {
-    entity.addEffect(vanilla, Math.min(until - now, 1e7), { amplifier: stage ? stage(amplifier) : amplifier, showParticles: false });
+  for (const [vanilla, stage, suits] of definition.vanilla ?? []) {
+    if (!suits || suits(entity)) entity.addEffect(vanilla, Math.min(until - now, 1e7), { amplifier: stage ? stage(amplifier) : amplifier, showParticles: false });
   }
   if (definition.stats && isPlayer(entity)) setStats(entity, `wirkung_${kind}`, Object.fromEntries(Object.entries(definition.stats).map(([name, each]) => [name, each * (amplifier + 1)])));
   if (!old) run("start", kind, entity, amplifier);
@@ -272,9 +272,11 @@ define("glowing", {
 define("flight_ban", { harmful: true, milk: false });
 // Gunst des Delfins: Den Zustand gibt es in Bedrock nicht – hier schwimmt er damit genauso schnell wie mit den Schuppen des Wasserdrachen
 define("dolphins_grace", { start: entity => isPlayer(entity) && setStats(entity, "delfin", { swim: 1 }), end: entity => isPlayer(entity) && setStats(entity, "delfin") });
-define("deep_breath", { vanilla: [["conduit_power", () => 0]] });
-// (Resistenz steht für die Rüstung aus Fels; fester Stand und schwerer Schritt sind die Werte aus Java)
-define("stone_skin", { vanilla: [["resistance"]], stats: { knockback: 0.25, speed: -0.08 } });
+// Diese drei sind in Java Attribute: Spieler bekommen genau deren Werte (core/attributes.js). Andere Wesen haben hier keine – ihnen gibt es, was dem am nächsten kommt.
+const beast = entity => !isPlayer(entity);
+// (dreifacher Atem, unter Wasser abbauen wie an Land; im Wasser ein Drittel wie Wasserläufer und alles noch ein Viertel schneller: zusammen gut die Hälfte)
+define("deep_breath", { vanilla: [["water_breathing", () => 0, beast]], stats: { oxygen: 2, submerged: 0.8, swim: 0.54 } });
+define("stone_skin", { vanilla: [["resistance", undefined, beast]], stats: { armor: 4, toughness: 2, knockback: 0.25, speed: -0.08 } });
 // (Angriffstempo ist hier überall Schaden, siehe hero/powers.js; Eile lässt den Arm sichtbar schneller schwingen)
 define("chaos_frenzy", {
   vanilla: [["haste"]], stats: { melee: 0.25 },
@@ -283,7 +285,7 @@ define("chaos_frenzy", {
     if (tired) tired.setCurrentValue(Math.min(tired.effectiveMax, tired.currentValue + 0.6 * stage));
   },
 });
-define("star_stride", { vanilla: [["speed", () => 0], ["jump_boost"]], stats: { step: 0.5 } });
+define("star_stride", { vanilla: [["speed", () => 0, beast]], stats: { speed: 0.12, step: 0.5, safe_fall: 3 } });
 define("ember_skin", { vanilla: [["fire_resistance", () => 0]], start: entity => entity.extinguishFire(false) });
 define("purification", { tick: (entity, stage) => (stage > 1 || system.currentTick % 40 < 20) && cleanse(entity) });
 define("bleeding", {
@@ -312,7 +314,7 @@ onDamage("Wirkungen: Angreifer", 20, hit => {
 onDamage("Wirkungen: Ziel", 120, hit => {
   if (!holders.has(hit.target.id)) return;
   if (hit.cause === "fall") {
-    hit.amount -= 3 * level(hit.target, "star_stride");
+    if (beast(hit.target)) hit.amount -= 3 * level(hit.target, "star_stride");       // (bei Spielern: `safe_fall`)
     if (level(hit.target, "flight_ban")) hit.amount *= 0.4;
     if (hit.amount <= 0) hit.cancel = true;
   }

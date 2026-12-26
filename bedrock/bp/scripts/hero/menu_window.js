@@ -14,6 +14,7 @@ import { G, glyphBar } from "./glyphs.js";
 import { body as vitals } from "./hud.js";
 import { triggerText } from "./learn.js";
 import { tone } from "./level.js";
+import { strikeDamage } from "./powers.js";
 import { has, hero, levelFor, progress, rank, total } from "./state.js";
 import { immortalRest } from "./strikes.js";
 import { showTree, treeHome } from "./tree_view.js";
@@ -133,7 +134,7 @@ function statLines(player) {
   const row = (key, value) => join("§7", t(`kaw.hero.stat.${key}`), ": §f", value);
   const main = [
     row("health", join(decimal(now / 2), " / ", decimal(max / 2))), row("armor", decimal(armor)), ...(toughness ? [row("toughness", decimal(toughness, 2))] : []),
-    row("mana", String(Math.round(maxMana(player)))), "",
+    row("mana", String(Math.round(maxMana(player)))), join("§7", t("gui.kingdomsatwar.character.stat.damage"), ": §f", decimal(strikeDamage(player))), "",
   ];
   const rest = Object.entries(SHOWN).filter(([key]) => Math.abs(sum[key] ?? 0) > 1e-4)
     .map(([key, kind]) => row(key, join(sum[key] > 0 ? "+" : "", decimal(kind === "p" ? sum[key] * 100 : sum[key], kind === "p" ? 1 : 2), kind === "p" ? " %" : "")));

@@ -6,7 +6,7 @@ import { FOES, HARD } from "../data/foes.js";
 import { LEVEL } from "../data/hero.js";
 
 const guessed = new Map();
-/** Merkmale als Buchstaben: E Feind, B Boss, M Mini-Boss, D Drache, U untot, A Gliederfüßer, W Wasserwesen, I Illager, T Tier. */
+/** Merkmale als Buchstaben: E Feind, B Boss (siehe unten), M Mini-Boss, D Drache, U untot, A Gliederfüßer, W Wasserwesen, I Illager, T Tier. */
 export function traits(entity) {
   const type = entity.typeId;
   let flags = guessed.get(type);
@@ -18,7 +18,10 @@ export function traits(entity) {
       if (!flags.includes(letter) && names.some(name => family.hasTypeFamily(name))) flags += letter;
     };
     add("E", "monster");
-    add("B", "kaw_boss", "wither", "dragon");
+    // „Boss“ meint hier Javas `HeroSkills.mighty`: Drachen, Erzmagier, König, Herrscher, Aschenkönig, Enderdrache. Die stehen so in FOES – Hüter, Weltenbosse und
+    // Mini-Bosse gehören nicht dazu, auch wenn sie dasselbe Gerüst haben (kaw_boss). Hinrichtung und Goldregen wirken auf sie
+    // (und „wither“ heißt bei Minecraft auch die Familie des gewöhnlichen Witherskeletts)
+    if (!FOES[type]) add("B", "kaw_boss", "wither", "dragon");
     add("U", "undead");
     add("A", "arthropod");
     add("W", "aquatic");

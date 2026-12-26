@@ -45,10 +45,10 @@ world.afterEvents.playerLeave.subscribe(event => states.delete(event.playerId));
 const ARMORED = new Set([Cause.entityAttack, Cause.projectile, Cause.entityExplosion, Cause.blockExplosion, Cause.contact, Cause.lava, Cause.fire, Cause.magma, Cause.campfire, Cause.soulCampfire,
   Cause.thorns, Cause.lightning, Cause.anvil, Cause.fallingBlock, Cause.stalactite, Cause.ramAttack, Cause.maceSmash, Cause.fireworks]);
 
-/** Rüstung und Härte, wie sie wirklich zählen: { armor, toughness } mit allem, { worn, hard } nur vom Getragenen. Höchstens 30 und 20, wie in Java. */
+/** Rüstung und Härte, wie sie wirklich zählen: { armor, toughness } mit allem, { worn, hard } nur vom Getragenen. Höchstens 60 und 20: Die Java-Mod hebt Minecrafts Grenze von 30 (RangedAttributeMixin). */
 export function armorOf(player) {
   const [worn, hard] = wornBy(player);
-  return { worn, hard, armor: clamp((worn + stat(player, "armor")) * (1 + stat(player, "armor_share")), 0, 30), toughness: clamp(hard + stat(player, "toughness"), 0, 20) };
+  return { worn, hard, armor: clamp((worn + stat(player, "armor")) * (1 + stat(player, "armor_share")), 0, 60), toughness: clamp(hard + stat(player, "toughness"), 0, 20) };
 }
 
 onDamage("Rüstung dazu", 100, hit => {

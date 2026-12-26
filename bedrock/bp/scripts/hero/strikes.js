@@ -66,7 +66,7 @@ onDamage("Held: Angriff", 40, hit => {
     sound(player.dimension, "item.mace.smash_ground", at, { volume: 0.35, pitch: 1.4 });
   }, "Wuchtschlag");
 });
-onDamage("Held: Hinrichtung", 210, hit => {
+onDamage("Held: Hinrichtung", 211, hit => {
   if (isPlayer(hit.attacker) && !hit.quiet && hit.target.id !== hit.attacker.id) execute(hit.attacker, hit);
 });
 
@@ -88,7 +88,7 @@ onDamage("Held: Abwehr", 118, hit => {
   if (cause === SPELL) less += PER.SPELL_WARD_SHARE * rank(target, "spell_ward");
   if (cause === "lightning") less += PER.LIGHTNING_ROD_WARD * rank(target, "lightning_rod");
   hit.amount *= Math.max(0, 1 - less);
-  if (cause === "fall" && lasts(target, "skyfall")) hit.cancel = true;
+  if (cause === "fall" && (lasts(target, "skyfall") || lasts(target, "landed"))) hit.cancel = true;            // auch wenn der Fall erst nach der Landung zählt
 });
 // Manaschild: Einen Teil jedes Treffers zahlt das Mana – vier je Lebenspunkt, solange es reicht
 onDamage("Held: Manaschild", 130, hit => {
@@ -179,7 +179,7 @@ afterDamage("Held", hit => {
   }
 });
 
-on("enemy_killed", ({ player, entity, weapon }) => {
+on("enemy_killed", ({ player, entity, weapon, drops }) => {
   if (isPlayer(entity) || !alive(player)) return;
   const enemy = is(entity, "E");
   const thirst = rank(player, "bloodlust"), h = health(player);
@@ -194,7 +194,7 @@ on("enemy_killed", ({ player, entity, weapon }) => {
   }
   // Ertrag des Viehs
   if (is(entity, "T") && !owner(entity) && has(player, "animal_yield") && roll(player, PER.ANIMAL_YIELD_CHANCE * rank(player, "animal_yield"))) dropAgain(entity, weapon);
-  monsterFell(player, entity, weapon);
+  monsterFell(player, entity, weapon, drops);
   jewelsKill(player, entity);
 });
 

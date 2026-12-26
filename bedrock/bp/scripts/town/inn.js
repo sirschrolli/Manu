@@ -4,6 +4,7 @@
 import { BlockVolume, ItemStack, world } from "@minecraft/server";
 import { emit, on } from "../core/bus.js";
 import { hand, pay, price } from "../core/coins.js";
+import { culprit } from "../core/combat.js";
 import { block } from "../core/components.js";
 import { give, level } from "../core/effects.js";
 import { everyone } from "../core/everyone.js";
@@ -13,6 +14,7 @@ import { playerBook } from "../core/store.js";
 import { actionbar, t, tell } from "../core/text.js";
 import { every, guard, soon } from "../core/time.js";
 import { dist } from "../core/vec.js";
+import { xpOf, xpOfBoss } from "../craft/gear.js";
 import { bedAt } from "./people.js";
 import { A, clock, key, now, P, same } from "./state.js";
 import { DAY } from "./types.js";
@@ -165,7 +167,13 @@ every(10, () => {
   }
 }, "Herberge");
 
-/** Ausgeruht: ein Viertel mehr Erfahrung von besiegten Gegnern (fünf Punkte lässt ein gewöhnlicher fallen). */
-on("enemy_killed", ({ player, entity }) => {
-  if (level(player, "well_rested") && entity.matches({ families: ["monster"] })) player.addExperience(1 + Math.round(Math.random()));
-});
+/** Ausgeruht: ein Viertel mehr Erfahrung von jedem, den man besiegt, aufgerundet – auch von Tieren (Java: Inn.onExperience). Das Mehr legen wir dazu. */
+const MORE_XP = 1.25;
+function restedXp(killer, xp, at, dimension) {
+  if (xp > 0 && killer?.typeId === "minecraft:player" && killer.isValid && level(killer, "well_rested")) dimension.spawnXp(at, Math.ceil(xp * MORE_XP) - xp);
+}
+world.afterEvents.entityDie.subscribe(guard("Ausgeruht", ({ deadEntity, damageSource }) => {
+  if (deadEntity.isValid) restedXp(culprit(damageSource), xpOf(deadEntity), deadEntity.location, deadEntity.dimension);
+}));
+// … und von Bossen: Deren Erfahrung legt ihr Gerüst hin (boss/core/reward.js), am Wesen selbst steht keine
+on("boss_defeated", ({ id, killer, at, dimension }) => at && restedXp(culprit({ damagingEntity: killer }), xpOfBoss(id), { x: at.x, y: at.y + 1, z: at.z }, dimension));
