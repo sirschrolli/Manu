@@ -6,3 +6,4 @@ import "./eye.js";
 import "./dolphin.js";
 import "./slopes.js";
 import "./vanilla.js";
+import "./mines.js";

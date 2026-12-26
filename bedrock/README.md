@@ -196,6 +196,9 @@ immer so. Aber es muss zueinander passen:
   Antiken Stadt nach dem Namen des Bioms. Darum ersetzt `tools/kaw/lands.py` jedes Biom der Oberwelt durch einen gleichen Zwilling `kingdomsatwar:mc_…`. In Scripts heißt es
   trotzdem immer `minecraft:…`: `core/lands.js` übersetzt `getBiome` und `calculateClosestBiomeFromSeed`. Kommt mit einem Update ein neues Biom dazu, meldet es die Probe
   „Kein Land für Standard-Bauwerke“ (`tests/worldgen.js`), dann gehört es in die Tabelle.
+- **Minen** hält kein Biom ab, weder sein Name noch ein Merkmal. In jedem neuen Chunk steckt darum ein Merkstein im Grundgestein (`tools/kaw/mines.py`); tickt er zum ersten Mal, nimmt
+  `world/mines.js` heraus, was dort von einer Mine liegt, und schließt ihre Gänge mit dem Fels ringsum. Altes Land hat keinen Merkstein, und wo ein Spieler etwas setzt, ist er sofort erledigt.
+  Unsere Bauten (`foretell`, `placesNear`) und Festungen bleiben. Abschalten: `AWAY` in `world/mines.js`. Probe: `tests/minen.js`.
 - **Was es nur in Bedrock gibt** (Zinn, Bronze, Titan, Rubin, Saphir, Runenerz, Fossilien, Drachenfriedhof, Blauregental, ihre Ausrüstung), steht in `tools/kaw/dazu_*.py`, je
   Thema eine Datei mit `fill(d)`. `dazu.py` macht daraus dieselben Dateien, die sonst die Java-Mod liefert, und hängt sie als dritte Quelle an: Alle Umwandler laufen unverändert
   darüber. Wie man etwas Neues anmeldet, erklärt der Kopf von `dazu.py`; fehlt ein Bild, bricht der Bau ab und nennt es.

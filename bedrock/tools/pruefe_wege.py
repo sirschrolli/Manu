@@ -76,6 +76,7 @@ NIE = {
     r"charter": "hält nur der Gesandte in der Hand, auch in Java",
     r"lance_(?:army|black|blue|green|purple|red|white|yellow|eisenmark|rabenstein|dornfels|silberau)": "tragen nur Ritter; der Spieler hat knight_lance",
     r"shield_army": "tragen nur die eigenen Soldaten",
+    r"\w+_spawn_egg": "gibt es nur im Kreativmodus, auch in Java",
     r"(?:fire|ice|lightning|nature|earth|water)_rune": "Runen früherer Fassungen, auch in Java nirgends mehr zu finden",
 }
 #: Beutetabellen von Minecraft, die Bauwerke und Scripts nennen (auf dem Server nachgesehen)
