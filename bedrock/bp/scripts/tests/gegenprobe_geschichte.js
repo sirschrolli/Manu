@@ -131,7 +131,9 @@ probe("Gegenprobe Geschichte: Questreihe", async ({ ok, equal, player, dimension
   first.remove();
   await wait(110);
   const second = mine.gang?.captain && world.getEntity(mine.gang.captain);
-  ok(second?.isValid && second.id !== first.id && second.nameTag === "§cUlf", "nach vier Sekunden steht ein anderer da");
+  ok(second?.isValid && second.id !== first.id, "nach vier Sekunden steht ein anderer da");
+  // (mit Beinamen, wie in Java und im Questbuch)
+  equal(second?.isValid && second.nameTag, "§cUlf der Rote", "und er heißt wie im Questbuch");
   second?.kill();
   await wait(10);
   equal(chains.stepOf(me)?.kind, "bring", "er fällt, das Kapitel ist geschafft");
