@@ -407,6 +407,7 @@ export class Boss {
     this.stateTicks++;
     this.pos = this.entity.location;
     this.here = this.entity.dimension;
+    if (this.state !== "sleep") this.life = this.health?.currentValue;      // (so viel hatte er zuletzt: Bei ungeheuren Treffern weiß es das Spiel selbst nicht mehr, core/damage.js)
     this.works();
     switch (this.state) {
       case "sleep": this.sleeps(); break;

@@ -3,7 +3,7 @@
 // verändert werden, darum geschieht alles Sichtbare einen Augenblick später (`soon`).
 import { ARMORED, through } from "../../core/armor.js";
 import { effect } from "../../core/combat.js";
-import { afterDamage, impactOf, measure, onDamage } from "../../core/damage.js";
+import { afterDamage, impactOf, lastLife, measure, onDamage } from "../../core/damage.js";
 import { soon } from "../../core/time.js";
 import { clamp } from "../../core/vec.js";
 import { isMonster } from "../../mobs/foes.js";
@@ -60,6 +60,8 @@ onDamage("Härte der Bosse", 30, hit => {
   if (boss && !isMonster(hit.target)) hit.amount *= mettle(boss).blow;
 });
 
+// (bei ungeheuren Treffern gilt, was der Boss zuletzt hatte: `hit.health` in core/damage.js)
+lastLife(target => bossOf(target)?.life);
 measure((target, amount) => {
   const boss = bossOf(target);
   return boss ? amount * barOf(boss) / boss.health.effectiveMax : amount;
@@ -135,4 +137,5 @@ onDamage("Boss", 210, hit => {
     boss.after(1, () => boss.collapse(attacker));
   };
   if (hit.amount >= hit.health - 0.01) hit.fell();
+  else if (boss.life !== undefined) boss.life -= hit.amount;                // (für den nächsten Treffer in diesem Tick)
 });

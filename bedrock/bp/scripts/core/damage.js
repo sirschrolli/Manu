@@ -10,6 +10,7 @@
 //          fresh (selbst setzen: Das Trefferfenster beginnt mit ihm von vorn, er zählt also ganz), over (so viel verschluckt es sonst davon) }.
 // `hit.health`: das Leben des Ziels VOR dem Treffer. Nie selbst nachsehen: In `onDamage` hat das Spiel den Schaden dort schon abgezogen (bei hundert
 // Leben und zehn Schaden steht da neunzig, bei tödlichem sogar weniger als null). Tödlich ist ein Treffer also mit `hit.amount >= hit.health`.
+// Stärke und Schwäche rechnen wie in Java (0.5: core/window.js); was `hit.amount` nennt, ist damit nie ungeheuer groß.
 // Kurz nach einem Treffer zählt vom nächsten nur, was darüber hinausgeht (Regel „Trefferfenster“, 159.5; core/combat.js) – außer unter Freunden und an den Drachen. `cause`
 // nennt auch dann, wofür der Treffer steht.
 // Reihenfolge: kleine Zahl zuerst. 0 nimmt einem Spieler ab, was seine Rüstung schon abhielt: Bis 159 ist `hit.amount` der Hieb, wie er kam. 1–99 Zuschläge des Angreifers (bis 16 sein Gegenstand:
@@ -44,6 +45,12 @@ const measures = [];
  *  rechnet das zurück. `fn(target, amount)` gibt den Schaden zurück, wie er sein sollte (boss/core/health.js, events/hunt). */
 export const measure = fn => void measures.push(fn);
 
+const lives = [];
+/** Wie viel Leben hatte es zuletzt? `fn(target)` antwortet, wer es Tick für Tick mitliest (die Bosse, boss/core/health.js). Siehe `hit.health`. */
+export const lastLife = fn => void lives.push(fn);
+/** Bis hierher rechnet das Spiel das Leben auf ein Tausendstel genau (es hält nur sieben Stellen): Darüber wäre „was übrig ist und was es abzog“ Unsinn. */
+const EXACT = 4096;
+
 /** Beschreibt einen Treffer. `gone`: So viel davon hat das Spiel vom Leben des Ziels schon abgezogen. */
 function describe(target, attacker, projectile, cause, amount, gone = amount) {
   let weapon;
@@ -60,7 +67,14 @@ function describe(target, attacker, projectile, cause, amount, gone = amount) {
     now: system.currentTick,
     get health() {
       const life = target.getComponent("minecraft:health");
-      return life ? life.currentValue + gone : 0;
+      if (!life) return 0;
+      if (Math.abs(gone) < EXACT) return life.currentValue + gone;
+      // Mit Stärke 255 zieht das Spiel 10^30 ab: tausend weniger so viel und wieder so viel dazu ist null, und jeder Boss fiele auf der Stelle. (Auch bei „unendlich“ und „keine Zahl“.)
+      for (const fn of lives) {
+        const known = fn(target);
+        if (known !== undefined) return known;
+      }
+      return life.effectiveMax;
     },
     get weapon() {
       weapon ??= attacker?.getComponent("minecraft:equippable")?.getEquipment("Mainhand") ?? null;

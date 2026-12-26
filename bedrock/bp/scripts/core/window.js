@@ -5,6 +5,7 @@ import { system, world } from "@minecraft/server";
 import { DAMAGE } from "../data/shots.js";
 import { ask } from "./bus.js";
 import { alive, learn, owes, pierce, shut } from "./combat.js";
+import { onDamage } from "./damage.js";
 import { guard } from "./time.js";
 
 const isPlayer = entity => entity?.isValid && entity.typeId === "minecraft:player";
@@ -17,18 +18,38 @@ const falls = player => !player.isOnGround && !player.isInWater && !player.isFly
 
 /** Bann, Nemesis der Gliederfüßer und Harpune: Das Spiel gibt je Stufe 2,5 dazu, abgerundet – den Rest rechnet craft/gear.js. */
 const SLAYERS = [["smite", "undead"], ["bane_of_arthropods", "arthropod"], ["impaling", "aquatic"]];
-/** Was ein Hieb dieses Spielers jetzt ausrichtete, vor der Rüstung des Ziels und ehe jemand etwas dazutut – so, wie das Spiel ihn rechnet (gemessen). */
-export function rawBlow(player, target) {
-  const strong = 1.3 ** stage(player, "strength"), weak = 0.8 ** stage(player, "weakness"), stack = held(player), magic = stack?.getComponent("minecraft:enchantable");
+/** Ein Hieb mit dem, was er in der Hand hält, ohne Stärke und Schwäche. */
+function plainBlow(player, target) {
+  const stack = held(player), magic = stack?.getComponent("minecraft:enchantable");
   const level = id => magic?.getEnchantment(id)?.level ?? 0;
   let damage = ask("weapon_damage", { player, stack }, 1);
   if (magic?.getEnchantments().length) {
     damage -= (1.25 * level("sharpness")) % 1;                          // auch Schärfe zählt nur in ganzen Punkten
     for (const [id, family] of SLAYERS) if (level(id) && target.matches({ families: [family] })) damage += Math.floor(2.5 * level(id));
   }
-  damage = (damage * strong + (strong - 1) / 0.3) * weak + (weak - 1) / 0.4;
-  return Math.max(0, damage) * (falls(player) ? 1.5 : 1);
+  return damage;
 }
+/** Was das Spiel aus ihm macht: Stärke ist hier mal 1,3 je Stufe und etwas dazu, Schwäche mal 0,8 und etwas weniger (gemessen bis Stufe 256, tests/staerke.js). */
+function swollen(damage, player) {
+  const strong = 1.3 ** stage(player, "strength"), weak = 0.8 ** stage(player, "weakness");
+  return Math.max(0, (damage * strong + (strong - 1) / 0.3) * weak + (weak - 1) / 0.4);
+}
+/** Was ein Hieb dieses Spielers jetzt ausrichtete, vor der Rüstung des Ziels und ehe jemand etwas dazutut – so, wie das Spiel ihn rechnet (gemessen). */
+export const rawBlow = (player, target) => swollen(plainBlow(player, target), player) * (falls(player) ? 1.5 : 1);
+/**
+ * Stärke und Schwäche wie in Java: drei Punkte je Stufe mehr, vier weniger. Bedrock nimmt mal: Mit Stärke II träfe ein Schwert anderthalbmal so hart wie dort, mit Stärke 10 viermal,
+ * mit Stärke 255 mit 10^30 – da fiel jeder Boss auf einen Schlag. Gerechnet wird mit dem Verhältnis beider Hiebe: So bleibt im Treffer, was ihn sonst härter oder milder machte (der
+ * Sprung, die Rüstung eines Zombies). Was Scripts austeilen, rechnet selbst (`might` in core/effects.js), und was ein Glied weiterreicht, zählte schon dort.
+ */
+onDamage("Stärke und Schwäche", 0.5, hit => {
+  const { attacker: player, target } = hit;
+  if (!hit.melee || hit.scripted || !isPlayer(player)) return;
+  const strong = stage(player, "strength"), weak = stage(player, "weakness");
+  if (!strong && !weak) return;
+  const plain = plainBlow(player, target), java = Math.max(0, plain + 3 * strong - 4 * weak), share = java / swollen(plain, player);
+  hit.amount = Number.isFinite(hit.amount) && Number.isFinite(share) ? hit.amount * share : java;
+  if (!(hit.amount > 0)) hit.cancel = true;
+});
 world.afterEvents.entityHitEntity.subscribe(guard("Hieb im Fenster eines anderen", ({ damagingEntity: player, hitEntity: target }) => {
   if (!isPlayer(player) || !alive(target) || isPlayer(target)) return;
   if (swallowed(target, player)) pierce(target, rawBlow(player, target), player);
