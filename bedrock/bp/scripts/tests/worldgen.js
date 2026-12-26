@@ -2,6 +2,9 @@
 import { BlockPermutation, BlockTypes, BlockVolume, system, world } from "@minecraft/server";
 import { written } from "../core/lands.js";
 import { clearTrees } from "../world/ground.js";
+import { withLoaded } from "../world/load.js";
+import { work } from "../world/pace.js";
+import { Slate } from "../world/slate.js";
 import { probe } from "./lib/probe.js";
 
 const MOD = "kingdomsatwar:";
@@ -172,6 +175,19 @@ async function island() {
   }
   return undefined;
 }
+
+// Das Nether hört bei 0 und 128 auf: Was dort hinausragt (Fundamente, Dächer), fällt weg, und der Rest des Abschnitts wird trotzdem gesetzt
+probe("Tafel am Rand der Welt", async ({ equal }) => {
+  const nether = world.getDimension("nether"), x = 4007, z = 4009;
+  await withLoaded(nether, { x0: x, z0: z, x1: x + 2, z1: z + 2 }, async () => {
+    const slate = new Slate(nether);
+    slate.run(x, z, -9, 6, "minecraft:gold_block");
+    slate.slab(x + 1, 120, z, x + 2, 140, z + 1, "minecraft:gold_block");
+    slate.pluck(x, 131, z + 1, "minecraft:air");
+    await work(slate.carve(), "Setzen");
+    equal([[x, 0, z], [x, 6, z], [x + 1, 121, z], [x + 2, 127, z + 1]].map(([a, y, b]) => nether.getBlock({ x: a, y, z: b })?.typeId), Array(4).fill("minecraft:gold_block"), "bis an den Rand gesetzt");
+  });
+});
 
 probe("Unterwelt und Ende", async ({ ok }) => {
   const land = await island();

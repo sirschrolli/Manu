@@ -282,12 +282,15 @@ world.afterEvents.playerLeave.subscribe(event => {
   screens.delete(event.playerId);
   stages.delete(event.playerId);
 });
+// (Wer im selben Augenblick die Welt verlässt, ist hier schon fort)
 world.afterEvents.playerSpawn.subscribe(guard("Anzeige", ({ player, initialSpawn }) => {
+  if (!player.isValid) return;
   if (initialSpawn) leave(player);
   refresh(player);
 }));
 world.afterEvents.playerDimensionChange.subscribe(guard("Anzeige", ({ player }) => {
+  if (!player.isValid) return;
   leave(player);
   refresh(player, 2 * FRESH);
 }));
-world.afterEvents.playerInputModeChange?.subscribe(guard("Anzeige", ({ player }) => refresh(player)));      // von Tasten zum Tippen: Die Leisten liegen anders
+world.afterEvents.playerInputModeChange?.subscribe(guard("Anzeige", ({ player }) => player.isValid && refresh(player)));      // von Tasten zum Tippen: Die Leisten liegen anders

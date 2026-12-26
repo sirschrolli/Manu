@@ -79,7 +79,8 @@ probe("wildnis", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(25);
   equal([wanderer.getProperty("kingdomsatwar:rest"), !!wanderer.nameTag], [2, true], "er sitzt und hat einen Namen");
   equal([[0, 0], [-1, 2], [-2, 0]].map(([dx, dz]) => dimension.getBlock({ x: -8 + dx, y: 120, z: -8 + dz }).typeId), ["minecraft:campfire", "minecraft:stripped_spruce_log", "minecraft:brown_carpet"], "Feuer, Stämme, Decke");
-  answer("locate", ({ id, from, dimension: where }) => (from && where === "minecraft:overworld" && /^[a-z_]+$/.test(id) ? { x: 600, y: 64, z: -800, dimension: where } : undefined));
+  let telling = true;                                 // (nur solange diese Probe läuft: Sonst fände jede spätere hier alles, etwa das Gezeitenhorn den Krakenschlund)
+  answer("locate", ({ id, from, dimension: where }) => (telling && from && where === "minecraft:overworld" && /^[a-z_]+$/.test(id) ? { x: 600, y: 64, z: -800, dimension: where } : undefined));
   me.teleport({ x: -6.5, y: 120, z: -9.5 });
   await act("lookAtEntity", wanderer.id);
   await act("interactEntity", wanderer.id);
@@ -105,6 +106,7 @@ probe("wildnis", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(wanderer.getProperty("kingdomsatwar:rest"), 0, "erschrocken steht er auf");
   await wait(185);
   equal([wanderer.getProperty("kingdomsatwar:rest"), Math.hypot(wanderer.location.x + 7.5, wanderer.location.z + 9.1) < 0.9], [2, true], "und setzt sich wieder an seinen Platz");
+  telling = false;
   packUp(wanderer);
   equal(dimension.getBlock({ x: -8, y: 120, z: -8 }).typeId, "minecraft:air", "zusammengepackt");
   world.setTimeOfDay(1000);

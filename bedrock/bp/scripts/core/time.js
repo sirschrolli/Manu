@@ -11,9 +11,13 @@ export function report(name, error) {
   if (count <= 3) console.error(`[KAW] Fehler in ${name}: ${error}\n${error?.stack ?? ""}`);
 }
 
-/** Ein Ereignis an einem Block, dessen Gegend im selben Augenblick entladen wurde (jemand tippt ihn an und wird fortgetragen): Da gibt es nichts mehr zu tun. */
+/**
+ * Ein Ereignis an einem Block, dessen Gegend im selben Augenblick entladen wurde (jemand tippt ihn an und wird fortgetragen), oder von einem Spieler, der im selben
+ * Augenblick die Welt verließ: Da gibt es nichts mehr zu tun.
+ */
 const gone = args => args.some(arg => {
   try {
+    if (arg?.player?.isValid === false) return true;
     const block = arg instanceof Block ? arg : arg?.block ?? arg?.hitBlock ?? arg?.getBlockHit?.()?.block;      // (auch der Block, in den ein Geschoss schlug)
     return block instanceof Block && !block.typeId;        // (`isValid` bleibt wahr, wenn die Gegend noch geladen ist, aber nicht mehr tickt)
   } catch {

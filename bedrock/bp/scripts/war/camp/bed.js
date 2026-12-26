@@ -5,7 +5,7 @@ import { ask } from "../../core/bus.js";
 import { everyone } from "../../core/everyone.js";
 import { isNight, thundering } from "../../core/sky.js";
 import { actionbar, t } from "../../core/text.js";
-import { every } from "../../core/time.js";
+import { every, guard } from "../../core/time.js";
 import { kindOf } from "../sides.js";
 
 const DAY = 24000, LONG = 100, LYING = "kaw_in_tent", MOVES = [InputPermissionCategory.Movement, InputPermissionCategory.Jump];
@@ -69,10 +69,10 @@ world.beforeEvents.playerLeave.subscribe(({ player }) => {
   sleepers.delete(player.id);
 });
 // Wer im Zelt lag, als die Welt zuging (oder dort starb), käme sonst nie mehr vom Fleck: Das Spiel merkt sich die Sperre
-world.afterEvents.playerSpawn.subscribe(({ player }) => {
+world.afterEvents.playerSpawn.subscribe(guard("Zelt beim Betreten", ({ player }) => {
   if (!player.hasTag(LYING)) return;
   const own = sleepers.get(player.id);
   if (own) own.tent.player = undefined;
   sleepers.delete(player.id);
   free(player);
-});
+}));

@@ -5,6 +5,7 @@ import { emit, on } from "../core/bus.js";
 import { pay } from "../core/coins.js";
 import { everyone } from "../core/everyone.js";
 import { join, t, tell } from "../core/text.js";
+import { guard } from "../core/time.js";
 import { ABILITIES, BRANCHES, NODES } from "../data/hero.js";
 import { burst, cloud, dust, body, ripple, sound, sparks, spiral } from "./light.js";
 import { tone } from "./level.js";
@@ -141,4 +142,4 @@ export function settle(player) {
   return true;
 }
 on("level_down", ({ player }) => settle(player));
-world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => initialSpawn && settle(player));
+world.afterEvents.playerSpawn.subscribe(guard("Fertigkeiten beim Betreten", ({ player, initialSpawn }) => initialSpawn && settle(player)));

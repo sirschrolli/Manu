@@ -196,31 +196,38 @@ export async function list(player, { title, body, facts, entries, icons, rows, c
   if (icons && look.of(player) && !onTouch(player)) return showcase(player, { title, body, entries: withHome(player, title, entries.filter(Boolean)) });
   const every = withHome(player, title, entries.filter(Boolean)), pages = Array.isArray(prepared.get(player.id)) ? [every] : pagesOf(every);
   if (pages.length === 1) return choose(player, { title, body, entries: every, rows, cards, wheel, sheet, page, middle, chart, picture, turns: own });
+  const ways = every.filter(isBack);
+  return leaf(player, title, pages.length, (now, turns) => choice(player, look.of(player) ? { title, body, entries: [...pages[now], ...ways], turns, chart } : {
+    title, body: now ? t("kaw.menu.page", now + 1, pages.length) : body,
+    entries: [
+      turns.before && { text: t("kaw.menu.previous"), run: turns.before },
+      ...pages[now],
+      turns.after && { text: t("kaw.menu.next"), info: t("kaw.menu.page", now + 2, pages.length), run: turns.after },
+      pages.length > MANY && { text: t("kaw.menu.choose_page"), run: turns.jump },
+      ...ways,
+    ].filter(Boolean),
+  }));
+}
+
+/** Blättert, bis er etwas anderes wählt, und tut das. `show(Seite, turns)` zeigt eine Seite und gibt zurück, was er wählte. */
+async function leaf(player, title, count, show) {
   const name = JSON.stringify(title), place = places.get(player.id) ?? { deep: 0, at: new Map() };
   places.set(player.id, place);
   place.deep++;
   try {
-    let go = true, result;
-    while (go) {
-      go = false;
-      const now = Math.min(place.at.get(name) ?? 0, pages.length - 1);
-      const turn = to => () => {
-        place.at.set(name, to);
-        go = true;
-      };
-      const turns = turnsOf(player, now, pages.length, turn), ways = every.filter(isBack);
-      result = await choose(player, look.of(player) ? { title, body, entries: [...pages[now], ...ways], turns, chart } : {
-        title, body: now ? t("kaw.menu.page", now + 1, pages.length) : body,
-        entries: [
-          turns.before && { text: t("kaw.menu.previous"), run: turns.before },
-          ...pages[now],
-          turns.after && { text: t("kaw.menu.next"), info: t("kaw.menu.page", now + 2, pages.length), run: turns.after },
-          pages.length > MANY && { text: t("kaw.menu.choose_page"), run: turns.jump },
-          ...ways,
-        ].filter(Boolean),
-      });
+    for (;;) {
+      let to;
+      const now = Math.min(place.at.get(name) ?? 0, count - 1), turns = turnsOf(player, now, count, page => () => void (to = page));
+      let chosen = show(now, turns);
+      if (chosen instanceof Promise) chosen = await chosen;
+      if (!turns || !chosen || ![turns.before, turns.after, turns.jump].includes(chosen.run)) {
+        show = undefined;                                                              // (siehe follow)
+        return await follow(player, chosen);
+      }
+      await follow(player, chosen);
+      if (to === undefined) return undefined;
+      place.at.set(name, to);
     }
-    return result;
   } finally {
     if (--place.deep <= 0) places.delete(player.id);
   }
@@ -292,28 +299,47 @@ function frame(player, { title, body, entries, turns, way, rows, cards, wheel, s
   return { form, shown, buttons, drawing };
 }
 
-async function choose(player, content) {
-  if (look.of(player) && !prepared.has(player.id)) await look.first?.(player);
-  const { title, body, entries } = content, { form, shown, buttons, drawing } = frame(player, content);
-  seen?.(player, shown);
-  let chosen;
-  if (prepared.has(player.id)) {
-    const given = [...new Set([...entries, ...buttons])].filter(entry => entry?.run && entry !== shut), wanted = answer(player, { title, body, buttons: given.map(entry => ({ ...entry, icon: isBack(entry) ? signOf(entry) : entry.icon })), page: drawing, picture: content.picture, notes: entries.filter(entry => !entry?.run && entry?.text !== undefined).map(({ text }) => text) });
-    if (wanted === undefined) return undefined;
-    chosen = typeof wanted === "number" ? given[wanted] : given.find(({ text, info }) => JSON.stringify([raw(text), info]).includes(wanted));
-    if (!chosen) return report("Fenster", `kein Knopf „${wanted}“, nur ${given.map(({ text }) => JSON.stringify(raw(text))).join(" ")}`);
-  } else {
-    const selection = await pick(form, player, { takes: i => !!buttons[i]?.run });
-    if (selection === undefined) return undefined;
-    chosen = buttons[selection];
-  }
+/**
+ * Tut, was er wählte. Das nächste Fenster läuft darin weiter: Wer eine halbe Stunde blättert, ohne einmal zu schließen, steht am Ende in Hunderten Fenstern ineinander.
+ * Darum darf hier niemand mehr festhalten, was im Fenster stand – das Formular, seine Texte und alle anderen Einträge (gemessen: 140 KB je Fenster, und bei 250 MB
+ * schließt der Server die Welt). Wer ein Fenster zeigt, tut das in einer eigenen Funktion, die nur das Gewählte zurückgibt, und vergisst vorher seinen Inhalt.
+ */
+async function follow(player, chosen) {
   try {
-    return await chosen.run(player);
+    return await chosen?.run(player);
   } catch (error) {
     report("Fenster", error);
     return undefined;
   }
 }
+async function choose(player, content) {
+  let chosen = choice(player, content);
+  if (chosen instanceof Promise) chosen = await chosen;
+  content = undefined;
+  return follow(player, chosen);
+}
+
+/** Zeigt ein Fenster und verspricht den gewählten Eintrag (nichts: geschlossen). Eine Probe antwortet sofort, dann steht er gleich da. */
+const choice = (player, content) => (prepared.has(player.id) ? choiceNow : choiceOf)(player, content);
+async function choiceOf(player, content) {
+  if (look.of(player)) await look.first?.(player);
+  const { form, shown, buttons } = frame(player, content);
+  seen?.(player, shown);
+  const selection = await pick(form, player, { takes: i => !!buttons[i]?.run });
+  return selection === undefined ? undefined : buttons[selection];
+}
+function choiceNow(player, content) {
+  const { title, body, entries } = content, { shown, buttons, drawing } = frame(player, content);
+  seen?.(player, shown);
+  const given = [...new Set([...entries, ...buttons])].filter(entry => entry?.run && entry !== shut);
+  return answered(answer(player, { title, body, buttons: given.map(entry => ({ ...entry, icon: isBack(entry) ? signOf(entry) : entry.icon })), page: drawing, picture: content.picture, notes: entries.filter(entry => !entry?.run && entry?.text !== undefined).map(({ text }) => text) }), wanted => {
+    const chosen = typeof wanted === "number" ? given[wanted] : given.find(({ text, info }) => JSON.stringify([raw(text), info]).includes(wanted));
+    if (!chosen) report("Fenster", `kein Knopf „${wanted}“, nur ${given.map(({ text }) => JSON.stringify(raw(text))).join(" ")}`);
+    return chosen;
+  });
+}
+/** Die Antwort einer Probe – sie darf sich auch Zeit lassen wie ein Spieler (ein Versprechen). */
+const answered = (wanted, find) => (wanted instanceof Promise ? wanted.then(late => answered(late, find)) : wanted === undefined ? undefined : find(wanted));
 
 /** Lauter Bilder: ICONS Fächer auf einer Seite, darunter dieselbe Leiste. Was kein Bild hat, wird der Knopf unten rechts (höchstens einer) – sonst bleibt es bei
  *  der Liste. Überschriften und bloßer Text stehen dann rechts unter dem Text des Fensters. */
@@ -321,30 +347,15 @@ async function showcase(player, { title, body, entries }) {
   const way = entries.find(isBack) ?? entries.find(isEnd) ?? shut, things = entries.filter(entry => entry.run && entry.icon && entry !== way);
   const rest = entries.filter(entry => entry.run && !entry.icon && entry !== way);
   if (rest.length > 1) return choose(player, { title, body, entries });
-  const count = Math.max(1, Math.ceil(things.length / ICONS)), name = JSON.stringify(title), place = places.get(player.id) ?? { deep: 0, at: new Map() };
-  const words = entries.flatMap(({ run, header, text }) => (run ? [] : [header ?? text])).filter(Boolean);
-  places.set(player.id, place);
-  place.deep++;
-  try {
-    let go = true, result;
-    while (go) {
-      go = false;
-      const now = Math.min(place.at.get(name) ?? 0, count - 1);
-      const turn = to => () => {
-        place.at.set(name, to);
-        go = true;
-      };
-      const cells = barOf(way, turnsOf(player, now, count, turn)).map(([ready, icon, entry]) => ({ ready, icon, text: entry?.text, run: entry?.run }));
-      cells[FIRST_ICON - 1] = rest.length ? { text: rest[0].text, run: rest[0].run } : undefined;
-      things.slice(now * ICONS, (now + 1) * ICONS).forEach(({ text, info, about, icon, run }, i) => void (cells[FIRST_ICON + i] = { text: about?.() ?? (info === undefined ? text : join(text, "\n", info)), icon, run }));
-      cells.length = FIRST_ICON + ICONS;
-      const told = [body, ...words].filter(part => part !== undefined && part !== "").flatMap(part => [part, "\n\n"]);
-      result = await grid(player, { page: PAGES.icons, title, body: join(...told, "§7", t("kaw.menu.icons.hint")), cells, focus: FIRST_ICON });
-    }
-    return result;
-  } finally {
-    if (--place.deep <= 0) places.delete(player.id);
-  }
+  const count = Math.max(1, Math.ceil(things.length / ICONS)), words = entries.flatMap(({ run, header, text }) => (run ? [] : [header ?? text])).filter(Boolean);
+  return leaf(player, title, count, (now, turns) => {
+    const cells = barOf(way, turns).map(([ready, icon, entry]) => ({ ready, icon, text: entry?.text, run: entry?.run }));
+    cells[FIRST_ICON - 1] = rest.length ? { text: rest[0].text, run: rest[0].run } : undefined;
+    things.slice(now * ICONS, (now + 1) * ICONS).forEach(({ text, info, about, icon, run }, i) => void (cells[FIRST_ICON + i] = { text: about?.() ?? (info === undefined ? text : join(text, "\n", info)), icon, run }));
+    cells.length = FIRST_ICON + ICONS;
+    const told = [body, ...words].filter(part => part !== undefined && part !== "").flatMap(part => [part, "\n\n"]);
+    return tap(player, { page: PAGES.icons, title, body: join(...told, "§7", t("kaw.menu.icons.hint")), cells, focus: FIRST_ICON });
+  });
 }
 
 /**
@@ -352,10 +363,33 @@ async function showcase(player, { title, body, entries }) {
  * Maus zeigt sich der Text, ein Klick tut nichts) oder leer. `page`: welche Seite, `focus`: Auf diesem Platz steht mit dem Controller die Auswahl, wenn es
  * aufgeht (der zuletzt gewählte), `quick`: Diesen Platz darf man auch gleich noch einmal drücken.
  */
-export async function grid(player, { page, title, body, cells, focus, quick }) {
+export async function grid(player, content) {
   if (!player.isValid) return undefined;
+  let cell = tap(player, content);
+  if (cell instanceof Promise) cell = await cell;
+  content = undefined;                                                                 // (siehe follow)
+  return follow(player, cell);
+}
+
+/** Zeigt das Raster und verspricht das gewählte Fach; eine Probe antwortet sofort. */
+const tap = (player, content) => (prepared.has(player.id) ? tapNow : tapOf)(player, content);
+async function tapOf(player, content) {
+  if (content.page !== PAGES.size) await look.first?.(player);
+  const { form, list } = board(player, content), selection = await pick(form, player, { quick: content.quick, takes: i => !!list[i]?.run });
+  return selection === undefined ? undefined : list[selection];
+}
+function tapNow(player, content) {
+  const { list } = board(player, content), { title, body, page } = content;
+  return answered(answer(player, { title, body, buttons: list, page }), wanted => {
+    const cell = typeof wanted === "number" ? list[wanted] : list.find(({ text: own, run }) => run && JSON.stringify(raw(own ?? "")).includes(wanted));
+    if (cell?.run) return cell;
+    report("Fenster", `kein Knopf „${wanted}“ im gezeichneten Fenster`);
+    return undefined;
+  });
+}
+/** Das Formular des Rasters und seine Fächer. */
+function board(player, { page, title, body, cells, focus }) {
   const paper = PAPER[page] && onPaper(title), ground = paper ? "light" : "dark";
-  if (!prepared.has(player.id) && page !== PAGES.size) await look.first?.(player);
   if (!onGamepad(player)) focus = undefined;                                          // eine Maus steht schon irgendwo: Zwei leuchtende Plätze wären einer zu viel
   const list = Array.from(cells, cell => cell ?? {}), head = led(veil(player, paper ? PAPER[page] : page), title), text = led("§r", suited(player, body ?? ""), ground);
   const form = new ActionFormData().title(head).body(text);
@@ -363,23 +397,7 @@ export async function grid(player, { page, title, body, cells, focus, quick }) {
   const texts = list.map(({ text: own, run, ready }, i) => ready ?? (own === undefined || own === "" ? "" : led(`${run ? "§a" : "§c"}${i === focus ? "§1" : "§0"}§r`, suited(player, own), i < FIRST_ICON ? "dark" : ground)));
   list.forEach(({ icon }, i) => form.button(texts[i], icon));
   seen?.(player, { grid: page, title: head, body: text, entries: list.map(({ icon, run }, i) => ({ text: texts[i], icon, tap: !!run })) });
-  let cell;
-  if (prepared.has(player.id)) {
-    const wanted = answer(player, { title, body, buttons: list, page });
-    if (wanted === undefined) return undefined;
-    cell = typeof wanted === "number" ? list[wanted] : list.find(({ text: own, run }) => run && JSON.stringify(raw(own ?? "")).includes(wanted));
-    if (!cell?.run) return report("Fenster", `kein Knopf „${wanted}“ im gezeichneten Fenster`);
-  } else {
-    const selection = await pick(form, player, { quick, takes: i => !!list[i]?.run });
-    if (selection === undefined) return undefined;
-    cell = list[selection];
-  }
-  try {
-    return await cell.run(player);
-  } catch (error) {
-    report("Fenster", error);
-    return undefined;
-  }
+  return { form, list };
 }
 
 /**

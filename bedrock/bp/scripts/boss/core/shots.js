@@ -60,7 +60,7 @@ function launch(shot, from) {
     flying.set(shot.id, shot);
     return true;
   } catch (error) {
-    report(`Geschoss ${name}`, error);
+    if (!/LocationInUnloaded|OutOfWorldBoundar/.test(String(error))) report(`Geschoss ${name}`, error);      // (am Rand des geladenen Landes fliegt nichts weiter)
     return false;
   }
 }

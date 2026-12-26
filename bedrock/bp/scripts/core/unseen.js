@@ -8,6 +8,7 @@
 // Die eigenen Monster suchen ihr Ziel im JSON: Dort hat jede Stufe ein Merkmal am Spieler und einen kleineren Umkreis (tools/kaw/magic.py). Die Monster
 // von Minecraft lassen sich so nicht ändern; bei ihnen hilft nur Unsichtbarkeit.
 import { world } from "@minecraft/server";
+import { guard } from "./time.js";
 
 /** Merkmal -> Anteil (dieselbe Tabelle steht in tools/kaw/magic.py) */
 const STEPS = [["kaw_dim_85", 0.85], ["kaw_dim_72", 0.72], ["kaw_dim_61", 0.61], ["kaw_dim_52", 0.52], ["kaw_dim_21", 0.21]];
@@ -35,9 +36,9 @@ export function unseen(player, source, share) {
 }
 
 // Merkmale bleiben gespeichert: Beim Betreten der Welt weg damit, wer sich verbirgt, meldet sich neu
-world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+world.afterEvents.playerSpawn.subscribe(guard("Verborgen beim Betreten", ({ player, initialSpawn }) => {
   if (!initialSpawn) return;
   dimmed.delete(player.id);
   for (const name of ["kaw_dim", ...STEPS.map(([tag]) => tag)]) if (player.hasTag(name)) player.removeTag(name);
-});
+}));
 world.afterEvents.playerLeave.subscribe(({ playerId }) => dimmed.delete(playerId));

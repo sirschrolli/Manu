@@ -78,6 +78,7 @@ export class Slate {
 
   /** Diese Pflanze verschwindet, bevor irgendetwas anderes gesetzt wird (ground.js: weed). Was dort sonst auf der Tafel steht, kommt danach trotzdem. */
   pluck(x, y, z, fluid) {
+    if (y < this.low || y > this.high) return;
     const column = this.column(x >> 4, z >> 4, true);
     (column.weeds ??= new Map()).get(fluid)?.push({ x, y, z }) ?? column.weeds.set(fluid, [{ x, y, z }]);
   }

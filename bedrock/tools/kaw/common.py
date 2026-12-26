@@ -435,6 +435,14 @@ class Context:
             text = 'import "./tests/lib/wieder.js";\n' + main.read_text(encoding="utf-8") + "".join(f'import "./tests/{n}";\n' for n in names)
             main.unlink()
             main.write_text(text, encoding="utf-8")
+            # Braucht eine genannte Probe eine Beta-Schnittstelle (Zeile „// braucht: @minecraft/debug-utilities 1.0.0-beta“), kommt sie ins Manifest – nur in diesen Bau
+            needs = {m[1]: m[2] for n in names for m in re.finditer(r"^// braucht: (\S+) (\S+)$", (BEDROCK / "bp/scripts/tests" / n).read_text(encoding="utf-8"), re.M)}
+            if needs:
+                file = self.bp / "manifest.json"
+                manifest = json.loads(file.read_text(encoding="utf-8"))
+                manifest["dependencies"] += [{"module_name": name, "version": version} for name, version in needs.items()]
+                file.unlink()
+                file.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         self.borrow_used_texts()
         self.fill_gaps()
         self.split_lines()

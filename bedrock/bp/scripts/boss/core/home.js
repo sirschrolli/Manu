@@ -108,7 +108,7 @@ export const HOMING = {
       setup?.(e);
       return e;
     } catch (error) {
-      report(`Boss ${this.name}: Diener ${id}`, error);
+      if (!/LocationInUnloaded|OutOfWorldBoundar/.test(String(error))) report(`Boss ${this.name}: Diener ${id}`, error);      // (dort ist das Land gerade nicht geladen)
       return undefined;
     }
   },
