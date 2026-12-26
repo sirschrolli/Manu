@@ -3,6 +3,7 @@
 import { sound } from "../../core/fx.js";
 import { face, go } from "../../core/mind.js";
 import { gesture, hold, jobTasks } from "../citizens.js";
+import { reach } from "../doorsteps.js";
 import { planOf, spot } from "../plans.js";
 import { dimensionOf, workplaceOf } from "../state.js";
 import { material } from "../storage.js";
@@ -52,7 +53,7 @@ jobTasks.miner = function* (body) {
         continue;
       }
       hold(body, undefined);
-      yield* go(body, middle(entry), { reach: 1.1, wait: 60, patience: 900 });
+      yield* reach(body, middle(entry), { reach: 1.1, patience: 900 });
       yield* climb(body, top, bottom);
     }
     yield* go(body, middle(place), { reach: 0.9, wait: 40, patience: 400 });

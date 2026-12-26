@@ -22,7 +22,7 @@ import { endTown, newTown, raise, storage } from "../lib/siedlung.js";
 
 const FAST = 4, DAY = 24000, DAYS = 3, REACH = 62;
 const PEOPLE = ["builder", "builder", "farmer", "farmer", "farmer", "lumberjack", "lumberjack", "miner", "miner", "miner", "smith", "merchant", "innkeeper", "glassblower"];
-const HOUSES = [["field", 0], ["field", 1], ["lumber_hut", 1], ["townhouse", 0], ["mine", 1], ["townhouse", 1], ["smithy", 1], ["market", 1], ["tavern", 1], ["lumber_hut", 3], ["field", 3], ["house", 8]];
+const HOUSES = [["field", 0], ["field", 1], ["lumber_hut", 1], ["townhouse", 0], ["mine", 1], ["townhouse", 1], ["smithy", 1], ["market", 1], ["tavern", 1], ["lumber_hut", 3], ["field", 3], ["house", 8], ["glassworks", 1]];
 const say = text => console.warn(`[KAW] ${text}`), round = p => `${p.x.toFixed(1)} ${p.y.toFixed(1)} ${p.z.toFixed(1)}`;
 
 probe("siedlung_tage", async ({ ok, player, dimension, wait }) => {
@@ -121,7 +121,7 @@ probe("siedlung_tage", async ({ ok, player, dimension, wait }) => {
     say(`${all} Leute, ${town.people.filter(p => p.bed).length} mit Bett, ${town.people.filter(p => p.work).length} mit Werkstatt, ${town.sites.length} Baustellen, ${trees} Bäume, ${acre} Ackerboden, ${gates.length} Tore`);
 
     // --- drei Tage, jede halbe Sekunde nachgesehen
-    const seen = new Map(), hung = [], pushed = [], from = today(), first = { ...tally }, days = Array.from({ length: DAYS }, () => ({ bed: 0, late: undefined, work: 0, awake: [], open: 0 }));
+    const seen = new Map(), hung = [], pushed = [], from = today(), first = { ...tally }, days = Array.from({ length: DAYS }, () => ({ bed: 0, late: undefined, work: 0, idle: [], all, awake: [], open: 0 }));
     trouble.tell = (walk, what) => {
       const body = bodyOf(walk.entity), p = walk.from ?? walk.entity.location, way = (walk.points ?? []).slice(Math.max(0, walk.index - 1), walk.index + 2).map(q => `${round(q)} [${pile(q)}]${q.gate ? " Tür" : ""}`);
       pushed.push(`${body?.me?.job} (${body?.doing}) um ${clock()} ${what}; stand bei ${round(p)} [${pile(p)}], Weg ${way.join(" -> ")}, Ziel ${round(walk.to)} [${pile(walk.to)}]`);
@@ -129,7 +129,7 @@ probe("siedlung_tage", async ({ ok, player, dimension, wait }) => {
     // Wer stört den Frieden? (Ungeheuer erscheinen nicht, aber das Land ringsum hat seine eigenen Bewohner.)
     const blows = new Map(), alarms = [], note = key => blows.set(key, (blows.get(key) ?? 0) + 1);
     const hurts = world.afterEvents.entityHurt.subscribe(({ hurtEntity, damageSource: { cause, damagingEntity, damagingProjectile } }) => {
-      if (hurtEntity.isValid && hurtEntity.typeId === "kingdomsatwar:citizen") note(`${cause} durch ${damagingEntity?.isValid ? damagingEntity.typeId : damagingProjectile?.isValid ? damagingProjectile.typeId : "nichts"}`);
+      if (hurtEntity.isValid && hurtEntity.typeId === "kingdomsatwar:citizen") note(`${cause} durch ${damagingEntity?.isValid ? damagingEntity.typeId : damagingProjectile?.isValid ? damagingProjectile.typeId : "nichts"}: ${bodyOf(hurtEntity)?.me?.job} (${bodyOf(hurtEntity)?.doing}) um ${clock()} bei ${round(hurtEntity.location)} auf ${id({ ...hurtEntity.location, y: hurtEntity.location.y - 0.5 })}`);
     });
     const bangs = world.afterEvents.explosion.subscribe(({ source }) => note(`Explosion von ${source?.isValid ? source.typeId : "nichts"}`));
     let rang = false;
@@ -168,10 +168,14 @@ probe("siedlung_tage", async ({ ok, player, dimension, wait }) => {
         if (time > 13400 && time < 13600) mark.bed = Math.max(mark.bed, lying.length);
         if (time > 15500 && time < 22000 && mark.late === undefined) {
           mark.late = lying.length;
+          mark.all = crew().length;                                       // (über Nacht zieht auch einmal jemand Neues ein)
           mark.awake = crew().filter(b => b.resting !== 1 || dist(b.entity.location, P(b.me.bed ?? town.banner)) > 2.5).map(b => `${b.me.job} (${b.doing}, ruht ${b.resting}) bei ${round(b.entity.location)}, Bett ${b.me.bed}`);
           mark.open = gates.filter(g => dimension.getBlock(g)?.permutation.getState("open_bit")).length;
         }
-        if (time > 1200 && time < 1400) mark.work = Math.max(mark.work, crew().filter(b => workHours(b.me) && b.doing?.startsWith("arbeit") && !idleReason(town, b.me, b)).length);
+        if (time > 1200 && time < 1500) {
+          const idle = crew().filter(b => !(workHours(b.me) && b.doing?.startsWith("arbeit") && !idleReason(town, b.me, b)));
+          if (crew().length - idle.length > mark.work) mark.work = crew().length - idle.length, mark.idle = idle.map(b => `${b.me.job}: ${idleReason(town, b.me, b) ?? b.doing}`);
+        }
       }
     } finally {
       system.clearRun(timer);
@@ -180,7 +184,7 @@ probe("siedlung_tage", async ({ ok, player, dimension, wait }) => {
       trouble.tell = undefined;
     }
     const moved = Object.fromEntries(Object.entries(tally).map(([key, n]) => [key, n - (first[key] ?? 0)]));
-    days.forEach((mark, i) => say(`Tag ${i}: vormittags arbeiten ${mark.work} von ${all}, um 13500 im Bett ${mark.bed}, um 15500 ${mark.late}, Tore offen ${mark.open}${mark.awake.length ? `; nicht im Bett: ${mark.awake.slice(0, 4).join("; ")}` : ""}`));
+    days.forEach((mark, i) => say(`Tag ${i}: vormittags arbeiten ${mark.work} von ${mark.all}${mark.idle.length ? ` (nicht: ${mark.idle.join(", ")})` : ""}, um 13500 im Bett ${mark.bed}, um 15500 ${mark.late}, Tore offen ${mark.open}${mark.awake.length ? `; nicht im Bett: ${mark.awake.slice(0, 4).join("; ")}` : ""}`));
     say(`Gehen in ${DAYS} Tagen: ${JSON.stringify(moved)}, Baustelle angeschoben ${rescues.count}-mal; Ackerboden ${acre} -> ${soil()}; Gebäude ${town.buildings.length}, Baustellen ${town.sites.length}, Leute ${town.people.length}`);
     say(`Stillstand beim Gehen (Sekunden): ${[...seen.values()].map(w => Math.round(w.total / 2)).sort((a, b) => b - a).join(" ")}`);
     say(`Stufen vor Türen: ${laid.join("; ") || "keine nötig"}`);
@@ -192,11 +196,12 @@ probe("siedlung_tage", async ({ ok, player, dimension, wait }) => {
     for (const line of pushed.slice(0, 24)) say(`Mühe: ${line}`);
     ok(!hung.length, `${hung.length}-mal blieb jemand acht Sekunden lang hängen`);
     ok(pushed.length <= DAYS, `${pushed.length}-mal wurde jemand versetzt`);
-    for (const [i, mark] of days.entries()) ok(mark.late === all, `Tag ${i}: um 15500 liegen nur ${mark.late} von ${all} im Bett`);
-    ok(days.slice(1).every(mark => mark.work >= all - 2), `vormittags arbeiten zu wenige: ${days.map(mark => mark.work)}`);
+    for (const [i, mark] of days.entries()) ok(mark.late === mark.all, `Tag ${i}: um 15500 liegen nur ${mark.late} von ${mark.all} im Bett`);
+    // wer am Vormittag nichts tut, hat wirklich nichts zu tun: der Baumeister ohne Baustelle, jemand ohne Werkstatt
+    ok(days.every(mark => mark.idle.every(text => /no_project|no_workplace/.test(text))), `vormittags ohne Grund untätig: ${days.map(mark => mark.idle.filter(text => !/no_project|no_workplace/.test(text)).join(", ") || "niemand").join(" / ")}`);
     ok(soil() >= acre, `Ackerboden zertrampelt: ${acre} -> ${soil()}`);
     ok(days.every(mark => !mark.open), "nachts stehen Tore offen");
-    ok(town.people.length === all, `${all - town.people.length} Leute sind verschwunden`);
+    ok(town.people.length >= all, `${all - town.people.length} Leute sind verschwunden`);
     endTown(town);
   }
 }, { seconds: 1600 });

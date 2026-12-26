@@ -76,6 +76,7 @@ export function unload(town, me, at) {
     for (let left = n; left > 0;) {
       const stack = new ItemStack(id);
       stack.amount = Math.min(left, stack.maxAmount);
+      if (!(stack.amount > 0)) break;                                     // Luft: siehe storeAll
       left -= stack.amount;
       dimensionOf(town).spawnItem(stack, { x: at.x, y: at.y + 0.5, z: at.z });
     }

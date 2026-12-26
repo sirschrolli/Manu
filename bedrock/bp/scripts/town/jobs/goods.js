@@ -2,11 +2,12 @@
 // zwischendurch, was dort dringend fehlt oder nicht mehr in die Truhe passt. Die Tasche steht im Eintrag des Bürgers (`me.bag`) und geht nie verloren.
 import { system } from "@minecraft/server";
 import { sound } from "../../core/fx.js";
-import { face, go, stroll } from "../../core/mind.js";
+import { face, stroll } from "../../core/mind.js";
 import { standNear } from "../../core/walk.js";
 import { gesture, hold, workUntil } from "../citizens.js";
+import { reach } from "../doorsteps.js";
 import { P, clock, save, today, workplaceOf } from "../state.js";
-import { brought, chests, containerAt, hasRoom, houseChest, nearestChest, nutrition, storeAll } from "../storage.js";
+import { MANY, brought, chests, containerAt, hasRoom, houseChest, nearestChest, nutrition, storeAll } from "../storage.js";
 
 const EVENING = 900;
 
@@ -16,7 +17,7 @@ export const ticks = (body, n) => Math.max(1, Math.round(n / (body.pace ?? 1)));
 export const bagCount = me => Object.values(me.bag ?? {}).reduce((sum, n) => sum + n, 0);
 export const has = (me, id) => me.bag?.[id] ?? 0;
 export function carry(me, id, n = 1) {
-  if (n <= 0) return;
+  if (n <= 0 || id === "minecraft:air") return;
   (me.bag ??= {})[id] = has(me, id) + n;
   save();
 }
@@ -32,7 +33,7 @@ export const gatherAll = (me, stacks) => (stacks ?? []).forEach(stack => carry(m
 /** Geht an eine Truhe und greift hinein. */
 export function* toChest(body, at) {
   const { entity } = body, { dimension } = entity, stand = standNear(dimension, at, { from: 1, to: 2, up: 1, down: 2 });
-  yield* go(body, stand ?? { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { reach: stand ? 1 : 2.4, wait: 60, patience: 1200 });
+  yield* reach(body, stand ?? { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { reach: stand ? 1 : 2.4, patience: 1200 });
   face(entity, { x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
   gesture(entity, "work");
   sound(dimension, "random.chestopen", at, { volume: 0.4 });
@@ -53,8 +54,8 @@ export function* deliver(body) {
 import { ItemStack } from "@minecraft/server";
 /** Legt `n` Stück in einen Behälter und gibt zurück, wie viele nicht hineinpassen. */
 export function put(box, id, n) {
-  let left = n;
-  while (left > 0) {
+  let left = n, turns = 0;
+  while (left > 0 && ++turns <= MANY) {
     let stack;
     try {
       stack = new ItemStack(id);
@@ -62,6 +63,7 @@ export function put(box, id, n) {
       return 0;
     }
     stack.amount = Math.min(left, stack.maxAmount);
+    if (!(stack.amount > 0)) return 0;                                    // Luft
     const wanted = stack.amount, rest = box.addItem(stack);
     left -= wanted - (rest?.amount ?? 0);
     if (rest) return left;

@@ -1,12 +1,12 @@
 // Das Lager der Siedlung: alle Truhen und Fässer bis vier Blöcke neben dem Banner und in jedem Lagerhaus. Baustoffe zählen in Einheiten (ein
 // Brett ist eine Einheit Holz, ein Stamm vier), Essen nach seinem Nährwert. Gezählt wird höchstens alle paar Sekunden, außer es hat sich etwas geändert.
 import { BlockVolume, ItemStack, system, world } from "@minecraft/server";
-import { guard, job } from "../core/time.js";
+import { guard, job, report } from "../core/time.js";
 import { FOOD, MATERIAL } from "../data/town_goods.js";
 import { bounds, inside, spot, planOf } from "./plans.js";
 import { A, P, dimensionOf, greatSite, having, key, radius, save, today } from "./state.js";
 
-export const REACH = 4, DEPTH = 5;
+export const REACH = 4, DEPTH = 5, MANY = 2000;
 const CHESTS = ["minecraft:chest", "minecraft:trapped_chest", "minecraft:barrel"];
 const UNFIT = new Set(["rotten_flesh", "spider_eye", "poisonous_potato", "pufferfish", "suspicious_stew", "chorus_fruit", "golden_apple", "enchanted_golden_apple", "golden_carrot"]
   .map(n => `minecraft:${n}`));
@@ -222,8 +222,13 @@ export function store(town, stack, near = P(town.banner), except) {
 export function storeAll(town, goods, near, except) {
   const left = [];
   for (const [id, count] of goods) {
-    let n = count;
+    let n = count, turns = 0;
     while (n > 0) {
+      // (So viele Stapel fasst kein Lager: Hinge es hier, risse der Wächter des Spiels die ganze Welt mit. Dann lieber ein Eintrag im Protokoll.)
+      if (++turns > MANY) {
+        report("Lager", new Error(`${count} Stück ${id} wollen nicht ins Lager: noch ${n} nach ${turns} Stapeln (${goods.length} Sorten, ${chests(town).length} Truhen)`));
+        break;
+      }
       let stack;
       try {
         stack = new ItemStack(id);
@@ -231,6 +236,8 @@ export function storeAll(town, goods, near, except) {
         break;
       }
       stack.amount = Math.min(n, stack.maxAmount);
+      // (Gemessen: Ein Stapel Luft hat danach die Menge 0 – es ginge ewig so weiter, und nach zehn Sekunden risse der Wächter des Spiels den Server mit.)
+      if (!(stack.amount > 0)) break;
       n -= stack.amount;
       const rest = store(town, stack, near, except);
       if (rest) {

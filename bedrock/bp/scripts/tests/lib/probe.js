@@ -12,6 +12,7 @@
 import { system, world } from "@minecraft/server";
 import { emit } from "../../core/bus.js";
 import { clearAnswers } from "../../core/menu.js";
+import { weatherNow } from "../../core/sky.js";
 import { watchKeys } from "../../core/text.js";
 import { KEYS } from "../../data/keys.js";
 import { LINES } from "../../data/lines.js";
@@ -101,8 +102,16 @@ async function runAll() {
   dimension.runCommand(`tickingarea add circle ${HOME.x} 0 ${HOME.z} 3 kaw_probe true`);
   for (const [dx, dz] of [[0, 0], [-17, -17], [17, -17], [-17, 17], [17, 17]]) await loaded(dimension, { x: HOME.x + dx, y: HOME.y, z: HOME.z + dz });   // die ganze Platte, sonst scheitert „fill“
   const totals = [0, 0];
+  let last = "dem Start";
   for (const { name, run, seconds } of probes) {
     await floor(dimension);
+    // (Das Wetter wechselt hier nie von selbst: Regen oder Gewitter einer früheren Probe bliebe – dann stellen sich die Leute unter, und am Tag darf man schlafen)
+    if (weatherNow() !== "Clear") {
+      console.warn(`[KAW] WETTER: nach ${last} noch ${weatherNow()}, jetzt wieder klar`);
+      dimension.setWeather("Clear");
+      await system.waitTicks(5);
+    }
+    last = name;
     scene(name);
     let good = 0;
     const bad = [];

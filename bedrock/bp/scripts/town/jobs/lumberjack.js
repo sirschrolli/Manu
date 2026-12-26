@@ -114,8 +114,9 @@ jobTasks.lumberjack = function* (body) {
       yield 10;
       continue;
     }
-    const block = dimension.getBlock(top);
-    if (!block || !LOGS.includes(block.typeId)) {
+    // (Ein Block lebt mit der Welt: `block.typeId` nach einem yield ist, was dann dort steht. Fällte derweil ein anderer den Stamm, trüge er Luft nach Hause.)
+    const block = dimension.getBlock(top), kind = block?.typeId;
+    if (!block || !LOGS.includes(kind)) {
       tree.logs.pop();
       continue;
     }
@@ -131,8 +132,8 @@ jobTasks.lumberjack = function* (body) {
       sound(dimension, "hit.wood", top, { volume: 0.7 });
       yield ticks(body, 6);
     }
-    if (dimension.getBlock(top)?.typeId !== block.typeId) continue;
-    carry(me, block.typeId);
+    if (dimension.getBlock(top)?.typeId !== kind) continue;
+    carry(me, kind);
     block.setType("minecraft:air");
     changed(dimension, top);
     sound(dimension, "dig.wood", top);

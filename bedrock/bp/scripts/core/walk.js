@@ -26,7 +26,7 @@ export const STROLL = 0.09, WALK = 0.12, HURRY = 0.16, RUN = 0.21;
 
 // ------------------------------------------------------------------------------------------- Was ein Block für einen Fußgänger ist
 // (die ersten zehn Nummern stehen auch in tools/kaw/town.py)
-const FREE = 0, FULL = 1, WALL = 2, DOOR = 3, GATE = 4, BAD = 5, WATER = 6, SLAB = 7, LOW = 8, CLIMB = 9, LAYER = 10, FIELD = 11, ROAD = 12, FLAP = 13, THIN = 14;
+const FREE = 0, FULL = 1, WALL = 2, DOOR = 3, GATE = 4, BAD = 5, WATER = 6, SLAB = 7, LOW = 8, CLIMB = 9, LAYER = 10, FIELD = 11, ROAD = 12, FLAP = 13, THIN = 14, PERCH = 15;
 
 const list = text => text.split(" ");
 const KINDS = new Map();
@@ -44,6 +44,9 @@ for (const [kind, names] of [
     + " dried_ghast candle piston_arm_collision sticky_piston_arm_collision border_block barrier"],
   [LOW, "bed straw_bed daylight_detector daylight_detector_inverted"], [CLIMB, "ladder"], [LAYER, "snow_layer"], [FIELD, "farmland"], [ROAD, "grass_path"], [DOOR, "wooden_door"], [GATE, "fence_gate"],
   [FLAP, "trapdoor"],
+  // (Oben eben, aber kein Boden: Darauf stellt sich niemand, der auch daneben stehen kann, und kein Weg führt darüber, wenn es einen anderen gibt.)
+  [PERCH, "barrel crafting_table furnace lit_furnace smoker lit_smoker blast_furnace lit_blast_furnace bookshelf chiseled_bookshelf loom cartography_table fletching_table smithing_table jukebox"
+    + " noteblock beehive bee_nest hay_block melon_block pumpkin carved_pumpkin lit_pumpkin dispenser dropper"],
 ]) for (const name of list(names)) KINDS.set(`minecraft:${name}`, kind);
 for (const [name, kind] of Object.entries(GROUND)) KINDS.set(`kingdomsatwar:${name}`, kind);
 
@@ -135,6 +138,7 @@ class Ground {
     const below = this.kind(x, y - 1, z);
     if (below === ROAD) return 0.8 + (here === FREE ? 0 : 2);
     if (below === FULL) return 1 + (here === FREE ? 0 : 2);
+    if (below === PERCH) return 6;
     if (below === FIELD) return this.field;
     return 0;
   }

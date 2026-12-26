@@ -20,7 +20,8 @@ import { menace } from "../town/people.js";
 import { bounds, designs, inside, planOf, spot } from "../town/plans.js";
 import { check, prefer, startSite } from "../town/sites.js";
 import { P, clock, today } from "../town/state.js";
-import { containerAt, countItem, houseChest, seek, stirred, stray } from "../town/storage.js";
+import { carry, put } from "../town/jobs/goods.js";
+import { containerAt, countItem, houseChest, seek, stirred, storeAll, stray } from "../town/storage.js";
 import { BUILDING_IDS } from "../town/types.js";
 import { demolish, repair } from "../town/upkeep.js";
 import { erect, finishNow, lack, workOf } from "../town/work.js";
@@ -264,6 +265,15 @@ probe("gegenprobe_siedlung2", async ({ ok, equal, player, dimension, at, wait })
   fill(0, 0, 0, "stone");
   equal(check(town, b, dimension), "placed", "in einer Pfütze");
   fill(1, 0, 1, "air");
+
+  // --- Luft im Beutel: Fällt ein anderer denselben Stamm, während der Holzfäller schlägt, trug er „minecraft:air“ heim – und beim Einlagern hing der ganze Server
+  const lager = { x: at.x + 2, y: at.y, z: at.z + 2 };
+  storage(town, dimension, lager, []);
+  equal(storeAll(town, [["minecraft:air", 3], ["minecraft:oak_log", 70]], lager), [], "Luft bleibt nicht liegen, das Holz kommt an");
+  equal([countItem(town, "minecraft:oak_log"), put(containerAt(dimension, lager), "minecraft:air", 5)], [70, 0], "Stämme im Lager, Luft in der Truhe");
+  const pocket = { bag: {} };
+  carry(pocket, "minecraft:air", 2), carry(pocket, "minecraft:oak_log", 2);
+  equal(pocket.bag, { "minecraft:oak_log": 2 }, "in den Beutel kommt keine Luft");
 
   // --- Eine Sonnenfinsternis: Die Uhr der Welt steht auf Mitternacht, aber niemand geht zu Bett (und kein Tag vergeht)
   const farmer = spawnCitizen(town, "farmer");

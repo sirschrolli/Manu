@@ -1,6 +1,7 @@
 // Proben für die Monster: Jede Kunst wird einmal ausgelöst – sie muss treffen, wenn man stehen bleibt, und danebengehen, wenn man ausweicht.
 import { world } from "@minecraft/server";
 import { afterDamage, onDamage } from "../core/damage.js";
+import { bloodMoonDay, day } from "../events/clock.js";
 import { ARTS, fightOf } from "../mobs/fight.js";
 import { isArtArrow } from "../mobs/shots.js";
 import { dealing, might } from "../mobs/strike.js";
@@ -40,6 +41,7 @@ probe("Kampfstile", async ({ ok, player, dimension, at, wait }) => {
   for (let i = 1; i < LANES; i++) dimension.runCommand(`fill ${at.x - 16} ${at.y} ${at.z - 17 + i * 7} ${at.x + 16} ${at.y + 6} ${at.z - 17 + i * 7} glass`);
   calm = true;
   const time = world.getTimeOfDay();
+  while (bloodMoonDay(day())) world.setAbsoluteTime(world.getAbsoluteTime() + 24000);      // (unter dem Blutmond träfe jeder ein Viertel härter)
   world.setTimeOfDay(18000);          // sonst brennen die Untoten und stecken einen an
   dimension.setWeather("Clear");      // Regen vertreibt Endermänner
   async function lane(i) {

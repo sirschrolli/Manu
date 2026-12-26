@@ -1,10 +1,11 @@
 // Stufen vor der Haustür: In einem Dorf (oder einer eigenen Siedlung) am Hang hängt manche Tür über dem Boden oder liegt hinter einer Böschung. Findet ein
 // Bewohner keinen Weg hinein, legt er dort Stufen an – hinab bis zum Boden oder durch die Böschung hinauf. Angerührt wird nur gewachsener Boden, nie Gebautes.
-import { BlockPermutation, BlockTypes } from "@minecraft/server";
+import { BlockPermutation, BlockTypes, system } from "@minecraft/server";
 import { sound } from "../core/fx.js";
 import { go } from "../core/mind.js";
 import { report } from "../core/time.js";
 import { changed, passable, standable } from "../core/walk.js";
+import { bounds, inside as within, planOf, spot } from "./plans.js";
 import { isGrowth } from "./sites.js";
 
 const INDOORS = 420, HOUSE = 14, FAR = 9, MOST = 60;
@@ -14,8 +15,9 @@ const natural = block => block.isAir || isGrowth(block.typeId) || SOIL.test(bloc
 /** Aufsteigend nach Osten, Westen, Süden, Norden: weirdo_direction */
 const UPWARD = (dx, dz) => (dx > 0 ? 0 : dx < 0 ? 1 : dz > 0 ? 2 : 3);
 const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-/** Türen, um die sich schon jemand gekümmert hat. */
-const seen = new Set();
+/** Türen, um die sich schon jemand gekümmert hat -> wann. Nach fünf Minuten darf es noch einmal jemand versuchen: Vielleicht steht dort längst ein anderes Haus. */
+const AGAIN = 6000;
+export const seen = new Map();
 /** Für Proben: wo Stufen angelegt wurden: [„Tür bei x y z: 5 Blöcke“ …]; `tell` erfährt, warum es nicht ging. */
 export const laid = [];
 export const doubts = { tell: undefined };
@@ -52,20 +54,45 @@ function* indoors(dimension, from, out) {
   return found;
 }
 
-/** Legt Stufen vor die Tür, durch die niemand nach `inside` hineinkommt (`out`: von dort hinaus); `true`: Es hat sich etwas geändert. Generator. */
-export function* doorsteps(dimension, inside, out = false) {
+/**
+ * Der Eingang eines Baus der eigenen Siedlung, soweit man von drinnen kommt: die äußerste Schwelle und woher man sie betritt. Sein Plan kennt ihn – auch Felder,
+ * Minen und Schuppen haben einen, nur keine Tür.
+ */
+function entrance(found, b) {
+  const door = planOf(b)?.door;
+  if (!door) return undefined;
+  const out = spot(b, door), back = spot(b, [door[0], door[1], door[2] + 1]), dx = out.x - back.x, dz = out.z - back.z;
+  for (let k = 1; k <= 3; k++) for (const y of [b.at[1] + 1, b.at[1]]) {
+    const x = out.x - dx * k, z = out.z - dz * k;
+    if (found.has(`${x},${y},${z}`)) return { x, y, z, from: { x: x - dx, y, z: z - dz } };
+  }
+  return undefined;
+}
+
+/** Offene Seiten eines Baus (der Schuppen des Holzfällers hat keine Tür, nur eine Schwelle): Plätze am Rand, von denen es geradewegs hinausgeht. */
+function openings(found, b) {
+  const { x0, x1, z0, z1 } = bounds(b), indoors = (x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1, out = [];
+  for (const { x, y, z } of found.values()) for (const [dx, dz] of SIDES) if (indoors(x, z) && !indoors(x + dx, z + dz)) out.push({ x, y, z, from: { x: x - dx, y, z: z - dz } });
+  return out;
+}
+
+/** Legt Stufen vor die Tür, durch die niemand nach `inside` hineinkommt (`out`: von dort hinaus; `b`: der Bau, wenn wir ihn kennen); `true`: Es hat sich etwas
+ *  geändert. Generator. */
+export function* doorsteps(dimension, inside, out = false, b) {
   let found;
   try {
     found = yield* indoors(dimension, inside, out);
     doubts.tell?.(`${Math.floor(inside.x)} ${Math.floor(inside.y)} ${Math.floor(inside.z)}${out ? " hinaus" : ""}: ${found.size} Plätze, Türen ${[...found.values()].filter(cell => isDoor(dimension.getBlock(cell)?.typeId ?? "")).map(d => `${d.x} ${d.y} ${d.z}`)}`);
     // (die Türen dieses Hauses, nicht die der Nachbarn)
     const doors = [...found.values()].filter(cell => cell.from && Math.hypot(cell.x - inside.x, cell.z - inside.z) < HOUSE && isDoor(dimension.getBlock(cell)?.typeId ?? ""));
-    for (const door of doors) {
+    // (Eine andere offene Seite nur, wenn man von drinnen wirklich nirgends hinkommt.)
+    for (const door of [b && entrance(found, b), ...doors, ...(b && found.size < INDOORS ? openings(found, b) : [])]) {
+      if (!door) continue;
       const key = `${dimension.id} ${door.x},${door.y},${door.z}`;
-      if (seen.has(key)) continue;
+      if (system.currentTick - (seen.get(key) ?? -AGAIN) < AGAIN) continue;
       const plan = lay(dimension, door, Math.sign(door.x - door.from.x), Math.sign(door.z - door.from.z), found);
       if (!plan) continue;
-      seen.add(key);
+      seen.set(key, system.currentTick);
       for (const [at, what] of plan) {
         if (typeof what === "string") dimension.getBlock(at).setType(what);
         else dimension.getBlock(at).setPermutation(what);
@@ -134,8 +161,8 @@ function lay(dimension, door, dx, dz, found) {
  * einmal; zur Not steht er gleich darauf dort – niemand drückt sich lange an einer Wand herum, auch kein Baumeister, der sich im Rohbau eingebaut hat.
  */
 export function* reach(body, goal, options) {
-  const { entity } = body, { dimension } = entity;
+  const { entity, town } = body, { dimension } = entity, building = at => town?.buildings.find(b => within(bounds(b), { x: Math.floor(at.x), y: Math.floor(at.y), z: Math.floor(at.z) }, 1));
   if (yield* go(body, goal, { ...options, jump: false })) return true;
-  if ((yield* doorsteps(dimension, goal)) || (yield* doorsteps(dimension, entity.location, true))) if (yield* go(body, goal, { ...options, jump: false })) return true;
+  if ((yield* doorsteps(dimension, goal, false, building(goal))) || (yield* doorsteps(dimension, entity.location, true, building(entity.location)))) if (yield* go(body, goal, { ...options, jump: false })) return true;
   return yield* go(body, goal, { ...options, wait: 40 });
 }

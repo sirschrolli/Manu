@@ -1,6 +1,6 @@
 # Gegenprobe: Siedlung, Dörfer, Handel (be_siedlung)
 
-Geprüft von be_geschichte am 25.12.: alle Kapitel von `be_siedlung.md`, Satz für Satz gegen README, Java-Quelltext und Addon gehalten. Gezählt sind nachprüfbare Aussagen (Zahlen, Regeln,
+Geprüft von be_geschichte am 25. und 26.12.: alle Kapitel von `be_siedlung.md`, Satz für Satz gegen README, Java-Quelltext und Addon gehalten. Gezählt sind nachprüfbare Aussagen (Zahlen, Regeln,
 Texte, Abläufe), nicht das Aussehen. Was gefehlt hat, prüft jetzt `tests/gegenprobe_siedlung.js`; Trichter prüft `tests/town_market.js`.
 
 | Kapitel | geprüfte Aussagen | gefunden und behoben | offen (bei wem) |
@@ -9,7 +9,7 @@ Texte, Abläufe), nicht das Aussehen. Was gefehlt hat, prüft jetzt `tests/gegen
 | Neu in 1.0 Beta 16 (Teil Siedlung) | rund 5 | – | – |
 | Neu in 1.0 Beta 15: Die Siedlung arbeitet weiter | rund 15 | **Wer da war, als die Zeit sprang, bekam trotzdem Arbeit geschenkt** (Schlafen bei Gewitter am Tag, Zeitbefehl); jetzt zählt nur echte Abwesenheit. Der Holzfäller holte immer Eiche nach statt der Art, die bei seiner Hütte wächst. Wurde in der Abwesenheit abgerissen, lag der Inhalt der Truhen am Boden statt im Lager. | – |
 | Neu in 1.0 Beta 14: Die Arbeit läuft wieder | rund 10 | – | – |
-| Neu in 1.0 Beta 13: Bauen ohne Rätsel, Bewohner ohne Hänger | rund 30 | **Zwei Baustellen zählten dasselbe Lager doppelt**: Die zweite galt als versorgt, obwohl die erste alles braucht. In der Liste der Baustellen stand nicht, was fehlt, erst nach dem Antippen; jetzt gleich darunter, rot, wenn er schon wartet, sonst golden. Was schon richtig dasteht, zählte mit. **Der festgehaltene Rahmen konnte den Spieler beim Drehen oder beim Wechsel des Entwurfs umschließen**; jetzt rückt er vor ihn (alle Entwürfe, Richtungen, Drehungen und Abstände geprüft). Unter dem Blutmond schliefen die Bürger. | – |
+| Neu in 1.0 Beta 13: Bauen ohne Rätsel, Bewohner ohne Hänger | rund 30 | **Zwei Baustellen zählten dasselbe Lager doppelt**: Die zweite galt als versorgt, obwohl die erste alles braucht. In der Liste der Baustellen stand nicht, was fehlt, erst nach dem Antippen; jetzt gleich darunter, rot, wenn er schon wartet, sonst golden. Was schon richtig dasteht, zählte mit. **Der festgehaltene Rahmen konnte den Spieler beim Drehen oder beim Wechsel des Entwurfs umschließen**; jetzt rückt er vor ihn (alle Entwürfe, Richtungen, Drehungen und Abstände geprüft). Unter dem Blutmond schliefen die Bürger. **Am Hang kam mancher nie zu Fuß in sein Haus** und wurde jeden Abend versetzt; jetzt legt er Stufen vor die Tür, wie es die Dörfer schon konnten – auch vor Felder, Minen und Werkstätten. Möbel (Fass, Werkbank, Ofen) galten als Stehplatz. | – |
 | Neu in 3.2.12: Herberge | rund 30 | **Lehm- und Pfahldörfer hatten nie eine Herberge**, und im Norden stand ein Fachwerkhaus; jetzt in jeder Bauweise in ihren Baustoffen (`town/dress.js`). | – |
 | Neu in 2.3.1: Kartentisch und Handelskarawane | rund 40 | Trichter: einer von der Seite legt Ladung nach, einer darunter leert die Kasse. | – |
 | Neu in 2.3.0: Marktstand | rund 30 | Trichter, wie oben. | – |
@@ -18,3 +18,19 @@ Texte, Abläufe), nicht das Aussehen. Was gefehlt hat, prüft jetzt `tests/gegen
 | Münzen, Siedlung und Krönung | rund 50 | **Im Wasser ließ sich bauen**: „Hier ist zu viel Wasser“ kam nie, die Häuser standen auf dem Seegrund, und ihre Leute hingen fest; jetzt wird es abgelehnt wie in Java (mehr als ein Sechstel der Fläche unter zwei Lagen Wasser). **Der Bauhof der Welt konnte ein Räuberlager auf die Felder stellen**, denn für ihn ist Ackerboden gewachsenes Land; jetzt bleibt eine Siedlung samt 16 Blöcken Rand frei. Nach dem Abriss einer Mine blieb der Schacht offen; jetzt wird er zugeschüttet, und in der Wüste liegt Sand statt Gras darüber. | – |
 | Dragon Architect | rund 40 | Beim Aufstellen nannte der Chat die kostbaren Blöcke nicht. | – |
 | Das Meervolk (Teil Bewohner) | rund 25 | – | – |
+
+## Die alten Beschwerden, nachgemessen
+
+Drei Spieltage mit fünfzehn Leuten in dreizehn Häusern auf hügeligem Land, vierfach gerafft (`tests/lang/siedlung_tage.js`), dazu jeder Entwurf einmal zwei Blöcke über
+dem Boden und einmal zwei Blöcke tief im Hang (`tests/lang/haus_am_hang.js`, 194 Wege zu Bett, Werkbank und Truhe).
+
+| Beschwerde aus der Java-Zeit | gemessen |
+|---|---|
+| Arbeiter arbeiten zuverlässig | an allen drei Vormittagen arbeitet jeder, der eine Werkstatt oder eine Baustelle hat |
+| Niemand hängt an Kanten | kein einziges Mal acht Sekunden Stillstand |
+| Nachts ins Bett, notfalls versetzen | jede Nacht 15 von 15 im eigenen Bett, **niemand musste versetzt werden** (vor der Gegenprobe 8 bis 22-mal) |
+| Felder werden nicht zertrampelt | Ackerboden 228 Blöcke vorher und nachher, alle vier Entwürfe eigens geprüft |
+| Türen und Zauntore gehen auf | jeder kommt durch; nachts steht kein Tor offen |
+| Ein Bauprojekt nach dem andern, der Baumeister sagt, was fehlt | zwei Häuser nacheinander fertig; Lager und Hinweise prüft `tests/gegenprobe_siedlung.js` |
+| Bei Abwesenheit wird nachgeholt | `tests/town_catchup.js` |
+| Der Rahmen steht vor dem Spieler | alle Entwürfe, Richtungen, Drehungen und Abstände |
