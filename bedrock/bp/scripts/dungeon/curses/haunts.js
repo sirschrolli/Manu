@@ -235,10 +235,7 @@ function giveBack(visit, at, player = visit.player) {
   // (ist der Bestohlene selbst gegangen, wartet es auf ihn: `reclaim`)
   settled(visit.player);
   if (at) dungeon.dimension.spawnItem(loot, at);
-  else if (player.isValid) {
-    const rest = player.getComponent("minecraft:inventory").container.addItem(loot);
-    if (rest) player.dimension.spawnItem(rest, player.location);
-  }
+  else if (player.isValid) hand(player, loot);
 }
 world.beforeEvents.entityHurt.subscribe(guard("Fluch: Verfolger", event => {
   // (Bedrock lässt das Wesen beim Tod manchmal eine Abschrift dessen fallen, was es in der Hand hält – darum stirbt es am letzten Hieb gar nicht erst, es verpufft)

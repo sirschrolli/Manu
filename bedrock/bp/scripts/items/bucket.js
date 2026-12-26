@@ -1,6 +1,7 @@
 // Eine Leuchtqualle im Eimer (Bucketable und MobBucketItem der Java-Mod): mit dem Wassereimer antippen fängt sie, ausgegossen schwimmt sie wieder. Gestalt,
 // Name und Leben reisen im Eimer mit.
 import { ItemStack } from "@minecraft/server";
+import { hand as handTo } from "../core/coins.js";
 import { health } from "../core/combat.js";
 import { item } from "../core/components.js";
 import { sound } from "../core/fx.js";
@@ -20,7 +21,7 @@ export function scoop(player, jelly) {
   const full = new ItemStack(FULL), { currentValue } = health(jelly);
   full.setDynamicProperty(KEY, JSON.stringify({ look: jelly.getProperty(LOOK), name: jelly.nameTag, life: currentValue }));
   if (jelly.nameTag) full.nameTag = jelly.nameTag;
-  if (free(player)) player.getComponent("minecraft:inventory").container.addItem(full);
+  if (free(player)) handTo(player, full);
   else slot.setItem(full);
   sound(jelly.dimension, "bucket.fill_fish", jelly.location);
   jelly.remove();

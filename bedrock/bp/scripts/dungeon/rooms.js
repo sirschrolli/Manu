@@ -1,7 +1,7 @@
 // Besondere Räume: die Dunkelkammer, der Opferaltar, der Wunschbrunnen, der Wiederbelebungsschrein und die verschlossene Schatztruhe. (Die Bibliothek
 // der Tiefe öffnet ihr Drehregal mit dem lockeren Buch: blocks/secrets.js.)
 import { ItemStack, system, world } from "@minecraft/server";
-import { stash } from "../core/coins.js";
+import { hand as give } from "../core/coins.js";
 import { alive, hurt } from "../core/combat.js";
 import { apply } from "../core/effects.js";
 import { particle, sound } from "../core/fx.js";
@@ -62,10 +62,6 @@ export function offer(player, block, stack) {
 const COINS = { [`${OWN}bronze_coin`]: 0, [`${OWN}silver_coin`]: 1, [`${OWN}gold_coin`]: 2 };
 const CURSES = [["weakness", 1200], ["slowness", 900, 1], ["poison", 160], ["hunger", 600, 1], ["darkness", 400]];
 const BLESSINGS = [["regeneration", 600], ["speed", 2400], ["luck", 6000], ["night_vision", 3600, 0, true], ["absorption", 2400, 1], ["strength", 1800]];
-const give = (player, stack) => {
-  const rest = stash(player.getComponent("minecraft:inventory").container, stack);
-  if (rest) player.dimension.spawnItem(rest, player.location);
-};
 /** Eine Münze hinein: halb Segen (Trank, Heilung, Geschenk), halb Fluch (ein böser Trank, selten sein Zorn). `wish`: was geschehen soll (Proben). */
 export function wish(player, block, stack, wanted) {
   const left = block.permutation.getState("kaw:wishes"), { dimension } = block, worth = COINS[stack?.typeId];

@@ -3,6 +3,7 @@
 // oder Redstone. Die Pendelbeile stehen in pendulum.js, der rollende Felsen in boulder.js.
 import { BlockVolume, ItemStack, system } from "@minecraft/server";
 import { emit, on } from "../core/bus.js";
+import { hand } from "../core/coins.js";
 import { alive } from "../core/combat.js";
 import { block } from "../core/components.js";
 import { everyoneIn } from "../core/everyone.js";
@@ -306,8 +307,7 @@ export function awaken(dimension, at) {
 export function take(b, player) {
   const { dimension } = b, at = place(b), armed = state(b, "armed");
   b.setType("minecraft:air");
-  const rest = player.getComponent("minecraft:inventory").container.addItem(new ItemStack(IDOL));
-  if (rest) dimension.spawnItem(rest, over(at));
+  hand(player, new ItemStack(IDOL));
   sound(dimension, "ARMOR_EQUIP_GOLD", over(at), { volume: 0.8, pitch: 0.8 });
   if (!armed) return;
   emit("feat", { player, id: "adventure/golden_idol" });

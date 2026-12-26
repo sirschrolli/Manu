@@ -2,6 +2,7 @@
 // Stücke aus dem Kreativ-Inventar, die sonst erst jemand beschreibt, und die Geister der Wilden Jagd aus dem Ei.
 import { ItemStack, ItemTypes } from "@minecraft/server";
 import { openAdmin } from "../core/admin.js";
+import { hand } from "../core/coins.js";
 import { all } from "../core/kinds.js";
 import { giveBeast } from "../companions/admin.js";
 import { DISHES } from "../craft/dishes.js";
@@ -94,18 +95,35 @@ probe("kreativ_inventar", async ({ ok, equal, player, dimension, at, wait }) => 
     ok(found, `${map} führt nirgendwohin`);
     if (found) console.warn(`[KAW] ${map}: ${found.id ?? "-"} ${found.x} ${found.z} ${JSON.stringify(found.label ?? "")}`);
   }
-  // volle Taschen: Was der Spielleiter gibt, liegt vor ihm und bleibt dort, bis er es holt (zu seinen Füßen wäre es im Kreativmodus nach einem Tick fort)
+  // volle Taschen: Für das, was der Spielleiter gibt, macht ein Stapel Platz, den man sich jederzeit neu holt – nicht der in der Hand und nicht, was eben erst kam
+  // (zu seinen Füßen wäre es im Kreativmodus nach einem Tick fort)
+  const holds = test => [...Array(bag.size).keys()].some(i => bag.getItem(i) && test(bag.getItem(i))), saddle = stack => stack.typeId === "minecraft:saddle";
   for (let i = 0; i < bag.size; i++) bag.setItem(i, new ItemStack("minecraft:cobblestone", 64));
-  const lying = test => dimension.getEntities({ type: "minecraft:item", location: me.location, maxDistance: 6 }).some(entity => test(entity.getComponent("minecraft:item").itemStack));
   const feet = dimension.spawnItem(new ItemStack("minecraft:bow"), me.location), beast = giveBeast(me, "griffin");
   await wait(2);
   if (feet.isValid) console.warn("[KAW] kreativ_inventar: Mit vollen Taschen bleibt es im Kreativmodus jetzt doch zu den Füßen liegen (`apart` in core/coins.js wäre unnötig)");
   answers(me, ["kaw.magie.admin"]);
   await openAdmin(me);
   await wait(40);
-  ok(lying(stack => stack.typeId === "minecraft:saddle"), "der Sattel ist verschwunden");
-  ok(lying(isStaff), "der Stab ist verschwunden");
+  ok(holds(saddle), "der Sattel ist verschwunden");
+  ok(holds(isStaff), "der Stab ist verschwunden");
+  equal([bag.getItem(0)?.typeId, [...Array(bag.size).keys()].filter(i => bag.getItem(i)?.typeId === "minecraft:cobblestone").length], ["minecraft:cobblestone", bag.size - 2], "nur zwei Stapel wichen, der in der Hand nicht");
   beast.remove();
+  // Trägt jeder Platz etwas Eigenes, muss nichts weichen: Dann liegt das Neue drei Schritte vor ihm, auch wenn dort eine Wand steht, und bleibt liegen
+  const own = new ItemStack("minecraft:cobblestone", 64);
+  own.nameTag = "Eigenes";
+  for (const item of dimension.getEntities({ type: "minecraft:item" })) item.remove();
+  for (const wall of [false, true]) {
+    for (let i = 0; i < bag.size; i++) bag.setItem(i, own);
+    const look = me.getViewDirection(), to = { x: Math.floor(me.location.x + Math.sign(look.x) * (Math.abs(look.x) > Math.abs(look.z) ? 2 : 0)), y: Math.floor(me.location.y), z: Math.floor(me.location.z + Math.sign(look.z) * (Math.abs(look.z) >= Math.abs(look.x) ? 2 : 0)) };
+    if (wall) for (const y of [0, 1]) dimension.setBlockType({ ...to, y: to.y + y }, "minecraft:stone");
+    for (let i = 0; i < 6; i++) hand(me, new ItemStack("minecraft:saddle"));
+    await wait(120);
+    const n = dimension.getEntities({ type: "minecraft:item", location: me.location, maxDistance: 6 }).filter(entity => saddle(entity.getComponent("minecraft:item").itemStack)).length;
+    equal([n, holds(stack => stack.nameTag !== "Eigenes")], [6, false], wall ? "vor der Wand: alle sechs Sättel liegen noch da" : "alle sechs Sättel liegen noch da");
+    for (const item of dimension.getEntities({ type: "minecraft:item" })) item.remove();
+    if (wall) for (const y of [0, 1]) dimension.setBlockType({ ...to, y: to.y + y }, "minecraft:air");
+  }
 }, { seconds: 90 });
 
 probe("kreativ_geister", async ({ ok, equal, player, dimension, at, wait }) => {

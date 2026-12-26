@@ -1,6 +1,7 @@
 // Pferde und ihre Harnische (Java: Bardings). Zähmen, Satteln und Reiten macht das Spiel selbst; unsere Rossharnische nimmt es aber nicht von allein an:
 // Wer einem zahmen Pferd einen hinhält, legt ihn ihm an. Er liegt dann im Rüstungsplatz des Pferdes – sein Schutz zählt, und im Fenster des Pferdes
 // (geduckt antippen) kann man ihn wieder herausnehmen. Zu sehen ist er über dem Fell (tools/kaw/entity_table.py: own_armor).
+import { hand as handTo } from "../../core/coins.js";
 import { sound } from "../../core/fx.js";
 import { touch } from "../touch.js";
 import { isYoung } from "../pets.js";
@@ -16,7 +17,7 @@ export function harness(horse, player) {
   const old = pack.getItem(SLOT);
   pack.setItem(SLOT, item);
   if (player.getGameMode() !== "Creative") hand.setItem(old);
-  else if (old) player.getComponent("minecraft:inventory").container.addItem(old);
+  else if (old) handTo(player, old);
   sound(horse.dimension, BARDINGS[item.typeId], horse.location, { volume: 1 });
   return true;
 }

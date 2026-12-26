@@ -156,10 +156,10 @@ class World:
             group = self.patch(name, one, tries, spread, 1 if shallow else 2)
             spots = {"scatter_chance": _one_in(kinds["rarity_filter"]["chance"]), "coordinate_eval_order": "xzy",
                      "x": _uniform(0, 16), "z": _uniform(0, 16)}
-            if nether:      # auf jeder Ebene der Unterwelt: von mehreren Höhen aus nach dem Boden suchen
+            if nether:      # auf jeder Ebene der Unterwelt: von mehreren Höhen aus nach dem Boden suchen (jede vierte findet einen; mit fünf Versuchen so viele wie in Java)
                 snap = self.feature(name + "_floor", "snap_to_surface_feature", {
                     "feature_to_snap": group, "vertical_search_range": 20, "surface": "floor", "allow_air_placement": True, "allow_underwater_placement": False})
-                self.rule(name + "_rule", snap, where(*biomes), "after_surface_pass", {"iterations": 3, **spots, "y": _uniform(34, 118)})
+                self.rule(name + "_rule", snap, where(*biomes), "after_surface_pass", {"iterations": 5, **spots, "y": _uniform(34, 118)})
                 continue
             if "the_end" in {worldbiomes.bedrock_biome(b).split(":")[1] for b in biomes}:
                 self.rule(name + "_rule", group, where("the_end"), "after_surface_pass", {"iterations": f"{OUTER_END} ? 1 : 0", **spots, "y": SURFACE})

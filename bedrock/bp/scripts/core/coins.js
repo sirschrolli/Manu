@@ -2,6 +2,7 @@
 // Silber, zuletzt Gold; reicht es nicht genau, wird gewechselt. Wer im Kreativmodus spielt, bezahlt nichts.
 import { GameMode, ItemStack } from "@minecraft/server";
 import { emit } from "./bus.js";
+import { clear } from "./ray.js";
 import { join, t } from "./text.js";
 
 export const COINS = [
@@ -40,10 +41,30 @@ export function take(player, id, n) {
   return n - rest;
 }
 
-/** Im Kreativmodus hebt man auch mit vollen Taschen alles auf, was vor den Füßen liegt, und dann ist es fort: Dort liegt es zwei Schritte weiter. */
+/** Im Kreativmodus hebt man auch mit vollen Taschen alles auf, was in Reichweite liegt, und dann ist es fort. Darum macht dort zuerst ein Stapel Platz, den man sich
+ *  jederzeit neu aus dem Kreativ-Inventar holt (unverändert, erst aus dem Rucksack, dann aus der Leiste, nie aus der Hand); reihum, damit nicht gleich wieder
+ *  geht, was eben erst kam. Gibt zurück, was dafür weichen musste, oder `undefined`, wenn alle Plätze Eigenes tragen. */
+const turns = new Map();
+function makeRoom(player, bag, stack) {
+  const start = turns.get(player.id) ?? bag.size;
+  for (let k = 1; k <= bag.size; k++) {
+    const i = (start - k + bag.size) % bag.size, old = i === player.selectedSlotIndex ? undefined : bag.getItem(i);
+    if (!old?.isStackable || old.typeId === stack.typeId || !old.isStackableWith(new ItemStack(old.typeId))) continue;
+    bag.setItem(i, stack);
+    turns.set(player.id, i);
+    return old;
+  }
+  return undefined;
+}
+/** Drei Schritte vor ihm, wo er nicht gleich hinreicht (in der Enge zwei); steht dort eine Wand, in der nächsten freien Richtung. */
+const WAYS = Array.from({ length: 24 }, (_, i) => (i % 2 ? -1 : 1) * Math.ceil(i / 2) * Math.PI / 12);
 function apart(player) {
-  const { x, y, z } = player.location, look = player.getViewDirection(), flat = Math.hypot(look.x, look.z) || 1;
-  return { x: x + look.x / flat * 2.5, y: y + 0.5, z: z + look.z / flat * 2.5 };
+  const { x, y, z } = player.location, look = player.getViewDirection(), ahead = Math.atan2(look.z, look.x), at = { x, y: y + 0.5, z };
+  for (const far of [3, 2]) for (const turn of WAYS) {
+    const way = { x: Math.cos(ahead + turn), z: Math.sin(ahead + turn) }, spot = d => ({ x: x + way.x * d, y: at.y, z: z + way.z * d });
+    if (clear(player.dimension, at, spot(far + 0.4))) return spot(far);
+  }
+  return at;
 }
 /**
  * Räumt ein wie Java: erst angefangene Stapel auffüllen, dann der erste freie Platz. (`container.addItem` nimmt, was zuerst kommt – vor einem
@@ -62,10 +83,12 @@ export function stash(container, stack) {
   }
   return container.addItem(rest);
 }
-/** Legt Gegenstände ins Inventar; was nicht passt, fällt vor die Füße. */
+/** Legt Gegenstände ins Inventar; was nicht passt, fällt vor die Füße (im Kreativmodus: siehe `makeRoom`). */
 export function hand(player, stack) {
-  const rest = stash(player.getComponent("minecraft:inventory").container, stack);
-  if (rest) player.dimension.spawnItem(rest, free(player) ? apart(player) : player.location);
+  const bag = player.getComponent("minecraft:inventory").container, rest = stash(bag, stack);
+  if (!rest) return;
+  if (!free(player)) player.dimension.spawnItem(rest, player.location);
+  else player.dimension.spawnItem(makeRoom(player, bag, rest) ?? rest, apart(player)).clearVelocity();
 }
 
 export const total = player => COINS.reduce((sum, coin) => sum + count(player, coin.item) * coin.value, 0);

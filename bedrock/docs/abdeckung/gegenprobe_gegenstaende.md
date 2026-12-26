@@ -51,3 +51,17 @@ dem Server der richtige Gegenstand mit dem richtigen Namen, Nährwerte und Sätt
   44 Zauberbücher von be_handwerk machen es ebenso: `tools/kaw/tomes.py`.)
 - Nicht einzeln zu finden sind die 8.365 Fischarten (400 Fische stehen für alle; die Art steht am Fisch). Das Kreuzfenster gibt es hier mit Absicht nicht. Die 167 Spawn-Eier reiht das Spiel
   selbst bei seinen eigenen ein.
+- Wer mit vollen Taschen etwas bekommt, verliert es im Kreativmodus nicht mehr: Ein unveränderter Stapel, den man sich jederzeit neu holt, macht Platz (nie der in der Hand). Trägt jeder
+  Platz etwas Eigenes, liegt das Neue drei Schritte weiter still (`core/coins.js`). In 40 Runden mit Wänden, Gängen und wechselnder Blickrichtung verschwand von 200 Sätteln keiner.
+
+**Früchte in der Welt** (be_kampf, 26.12.)
+
+Alle 22 wilden Pflanzen aus Javas `worldgen/WildCrops` wachsen in ihren Gegenden, halb oder ganz reif, und lassen sich pflücken. Gezählt ist auf dem Server in frisch erzeugtem Land und
+daneben auf demselben Land gerechnet, was Javas Regel dort setzen würde.
+
+| Gegend | gezählt statt gerechnet |
+|---|---|
+| Oberwelt | Erdbeeren 111 statt 84, Minze 54 statt 46, Reis 60 statt 35 |
+| Nether (1.344 Chunks) | Glutschoten 881 statt 912, Feuerfeigen 401 statt 463, Aschenlauch 749 statt 920. Vorher war es nur die Hälfte, im Wirrwald fast nichts: Jetzt sucht die Regel von fünf Höhen aus nach dem Boden statt von dreien. |
+| End | Schwebebeeren 10 statt 13, Perlzwiebeln 6 statt 13 (67 Chunks, also ungenau) |
+| Eigene Welten | je nach Pflanze zwei- bis sechsmal so viele wie in Java (mit Absicht so gelassen). Im Urmeer kommen Meertrauben, Meersalat und Meerspargel, sobald jemand dort bleibt, gemessen nach 5 bis 25 Sekunden. |
