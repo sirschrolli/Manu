@@ -58,7 +58,7 @@ export const signed = v => BigInt.asIntN(64, v);
 /** Javas Zufallszahlen (java.util.Random): Der Weltgenerator würfelt damit, und wo etwas genau so liegen soll wie in der Java-Mod, das Script auch */
 export class JavaRandom {
   constructor(seed) {
-    this.seed = (BigInt.asUintN(64, seed) ^ FACTOR) & MASK;
+    this.seed = (seed ^ FACTOR) & MASK;                                    // (es zählen nur die unteren 48 Bit, auch bei einem Samen unter null: tests/grosse_zahlen.js)
   }
   next(bits) {
     this.seed = (this.seed * FACTOR + 0xBn) & MASK;
