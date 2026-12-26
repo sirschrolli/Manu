@@ -5,7 +5,7 @@ import { all } from "../../../core/kinds.js";
 import { soon } from "../../../core/time.js";
 import { dist, facing, norm, rand, sub } from "../../../core/vec.js";
 import { chill } from "../../frost.js";
-import { dust, own, shock, snd, sparks } from "../../fx.js";
+import { CALL, dust, own, shock, snd, sparks } from "../../fx.js";
 import { fan, gravity, lead, lob, shoot } from "../../shots.js";
 import { deal, middle } from "../../strike.js";
 import { circle, effect, halt, leapAt, slow } from "../lib.js";
@@ -90,7 +90,7 @@ dungeon("rime_wolf", {
         effect(wolf, "strength", 160);
         sparks(f.dimension, middle(wolf, 0.8), ICE, { count: 10, wide: 0.4, high: 0.3 });
       }
-      shock(f.dimension, middle(f.mob, 0.9), ICE, { radius: 0.6, growth: 0.3, ticks: 8 });
+      shock(f.dimension, middle(f.mob, 0.9), ICE, { radius: 0.6, growth: 0.3, ticks: 8, high: CALL });
       snd(f.mob, "mob.wolf.whine", 3, 0.45);
       snd(f.mob, "mob.wolf.growl", 2, 0.6);
       return false;

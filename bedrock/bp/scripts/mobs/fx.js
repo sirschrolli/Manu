@@ -3,6 +3,7 @@
 import { particle, rgb, sound } from "../core/fx.js";
 import { short } from "../core/body.js";
 import { groundY } from "../core/ray.js";
+import { hoop, shapesShown } from "../core/shapes.js";
 import { JAVA } from "../data/combat.js";
 
 const vars = (color, values) => {
@@ -25,9 +26,16 @@ export function warnRing(dimension, at, radius, ticks, color, fill = true) {
   if (fill) particle(dimension, "kingdomsatwar:combat_warn_fill", at, vars(color, { radius, life: ticks / 20 }));
 }
 
-/** Druckwelle: vom Halbmesser `radius` aus wächst sie `growth` Blöcke je Tick. */
-export const shock = (dimension, at, color, { radius = 0.5, growth = 0.3, ticks = 9 } = {}) =>
-  particle(dimension, "kingdomsatwar:combat_shock_ring", at, vars(color, { radius, growth: growth * 20, life: ticks / 20 }));
+/** So viele der Gestalten (höchstens zweiunddreißig zugleich) bleiben für Zauber und Bosse frei. */
+const SPARE = 12;
+/** Wie hoch die Wand einer Welle ist (SpellFxEntity in Java): eine Druckwelle, und halb so hoch ein Ruf, der niemanden trifft. */
+export const CALL = 0.31;
+/** Druckwelle: vom Halbmesser `radius` aus wächst sie `growth` Blöcke je Tick – ein Ring am Boden und darauf eine niedrige, leuchtende Wand (`high`: so hoch; 0: nur der Ring). */
+export function shock(dimension, at, color, { radius = 0.5, growth = 0.3, ticks = 9, high = 0.9 } = {}) {
+  // (im Bild liegt die helle Linie bei neun Zehnteln: So steht sie genau unter der Wand, und da trifft die Welle)
+  particle(dimension, "kingdomsatwar:combat_shock_ring", at, vars(color, { radius: radius / 0.9, growth: growth * 20 / 0.9, life: ticks / 20 }));
+  if (high && shapesShown() < 32 - SPARE) hoop(dimension, at, radius, Math.max(0, radius + growth * ticks), { ticks, tint: color, height: high });
+}
 export const slash = (dimension, at, color = 0xf4f4f4, radius = 0.8) => particle(dimension, "kingdomsatwar:combat_slash", at, vars(color, { radius }));
 export const spinSlash = (dimension, at, color = 0xf4f4f4, radius = 2) => particle(dimension, "kingdomsatwar:combat_spin_slash", at, vars(color, { radius }));
 export const crack = (dimension, at, color, radius = 0.8, ticks = 24) => particle(dimension, "kingdomsatwar:combat_crack", at, vars(color, { radius, life: ticks / 20 }));

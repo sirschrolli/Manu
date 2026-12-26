@@ -6,7 +6,7 @@ import { read, write } from "../../../core/store.js";
 import { soon } from "../../../core/time.js";
 import { dist, facing, norm, rand, sub, yawTo } from "../../../core/vec.js";
 import { remember } from "../../foes.js";
-import { dust, ground, own, shock, snd, sparks } from "../../fx.js";
+import { CALL, dust, ground, own, shock, snd, sparks } from "../../fx.js";
 import { fan, lead } from "../../shots.js";
 import { middle } from "../../strike.js";
 import { circle, effect, halt, hop, leapAt, slow } from "../lib.js";
@@ -135,7 +135,7 @@ dungeon("wailing_spirit", {
     const { mob, dimension } = f, reach = num("wailing_spirit", "WAIL_RADIUS");
     own(mob, "wail", 2.2);
     snd(mob, "particle.soul_escape", 1.6, 0.6);
-    shock(dimension, middle(mob, 0.6), 0x7ae0e8, { radius: 0.6, growth: 0.7, ticks: 13 });
+    shock(dimension, middle(mob, 0.6), 0x7ae0e8, { radius: 0.6, growth: 0.7, ticks: 13, high: CALL });
     sparks(dimension, middle(mob, 0.8), 0x7ae0e8, { count: 30, wide: 1.2, high: 0.5, speed: 1.6 });
     for (const victim of f.within(mob.location, reach)) {
       effect(victim, "darkness", 120);

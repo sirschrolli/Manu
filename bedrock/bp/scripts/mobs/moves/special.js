@@ -6,7 +6,7 @@ import { later } from "../../core/time.js";
 import { dist, facing, flat, norm, rand, sub, yawTo } from "../../core/vec.js";
 import { arts } from "../fight.js";
 import { isEnemy, remember, sees } from "../foes.js";
-import { bolt, cloud, crack, dust, ground, groundDust, groundOr, javaName, shock, slash, snd, sparks, spike, voice, warnRing } from "../fx.js";
+import { bolt, CALL, cloud, crack, dust, ground, groundDust, groundOr, javaName, shock, slash, snd, sparks, spike, voice, warnRing } from "../fx.js";
 import { chill } from "../frost.js";
 import { fling, halfWidth, leap, middle, propel } from "../strike.js";
 import { zone } from "../zones.js";
@@ -41,7 +41,7 @@ arts({
     warn: (f, t) => t % 3 === 0 && dust(f.dimension, f.mob.getHeadLocation(), f.color, { count: 4, wide: 0.3, high: 0.2, size: 1.2 }),
     act(f) {
       const { resistance, speed, strength } = f.art.effects;
-      shock(f.dimension, f.mob.location, f.color, { radius: 0.6, growth: 0.55, ticks: 18 });
+      shock(f.dimension, f.mob.location, f.color, { radius: 0.6, growth: 0.55, ticks: 18, high: CALL });
       dust(f.dimension, middle(f.mob), f.color, { count: 24, wide: 0.6, high: 0.4, speed: 1.6, size: 1.5 });
       effect(f.mob, "resistance", ...resistance);
       for (const ally of allies(f)) {
@@ -277,7 +277,7 @@ arts({
       if (t % 4 === 0 && t < DELAY) sparks(f.dimension, { ...f.a, y: f.a.y + 0.1 }, 0xff9a2a, { count: 6, wide: RADIUS * 0.7, rise: 2, size: 1.4 });
       if (t < DELAY) return true;
       for (let y = 0; y < 5; y++) sparks(f.dimension, { ...f.a, y: f.a.y + 0.5 + y }, y > 2 ? 0xffd05a : 0xff8a2a, { count: 22, wide: RADIUS * (0.75 - y * 0.08), high: 0.5, rise: 5, speed: 0.6, size: 2.6, life: 1 });
-      shock(f.dimension, f.a, 0xff7a1a, { radius: 0.4, growth: 0.25, ticks: 9 });
+      shock(f.dimension, f.a, 0xff7a1a, { radius: 0.4, growth: 0.25, ticks: 9, high: 0 });
       for (const victim of circle(f, f.a, RADIUS, 5)) {
         f.burn(victim, 5);
         victim.setOnFire(4, true);
@@ -295,11 +295,11 @@ arts({
     warn: (f, t) => t % 2 === 0 && dust(f.dimension, f.mob.location, 0x6a5acd, { count: 4, wide: 0.6, high: 0.3, size: 1.2 }),
     act(f) {
       const { RANGE } = f.art.num;
-      for (let i = 0; i < 3; i++) shock(f.dimension, { ...f.mob.location, y: f.mob.location.y + 0.3 - i * 0.3 }, 0x8a7aff, { radius: 0.5, growth: 0.45 + i * 0.12, ticks: 14 });
+      for (let i = 0; i < 3; i++) shock(f.dimension, { ...f.mob.location, y: f.mob.location.y + 0.3 - i * 0.3 }, 0x8a7aff, { radius: 0.5, growth: 0.45 + i * 0.12, ticks: 14, high: 0 });
       for (const victim of f.victims(f.mob.location, RANGE)) {
         if (dist(victim.location, f.mob.location) > RANGE) continue;
         for (const [id, value] of Object.entries(f.art.effects)) effect(victim, id, ...value);
-        shock(f.dimension, victim.location, 0x6a5acd, { radius: 1.6, growth: -0.1, ticks: 14 });
+        shock(f.dimension, victim.location, 0x6a5acd, { radius: 0.4, growth: 0.25, ticks: 14, high: CALL });
       }
       snd(f.mob, "mob.phantom.swoop", 2, 0.5);
       return false;
