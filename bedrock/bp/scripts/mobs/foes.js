@@ -16,8 +16,8 @@ const LONG = 400;
 
 /** Feinde sind alle Monster außer Bossen und gezähmten Wesen. */
 export const isEnemy = entity => !!ENEMIES[entity?.typeId] && !entity.hasComponent("minecraft:is_tamed");
-/** Bosse zählen für Flächentreffer auch zu den Monstern. */
-export const isMonster = entity => !!ENEMIES[entity?.typeId] || (entity?.getComponent("minecraft:type_family")?.hasTypeFamily("monster") ?? false);
+/** Bosse zählen für Flächentreffer auch zu den Monstern. (Javas `Enemy`: Hoglin und Enderdrache tragen das Merkmal „monster“ nicht.) */
+export const isMonster = entity => !!ENEMIES[entity?.typeId] || entity?.typeId === "minecraft:ender_dragon" || (entity?.getComponent("minecraft:type_family")?.hasTypeFamily("monster") ?? false);
 
 /** Ein brauchbares Ziel: lebt, ist da, spielt mit. */
 export function valid(target) {

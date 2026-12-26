@@ -81,7 +81,8 @@ gearItem("sapphire_spear", {
 /** Was auch durch Wasser geht (Gift trägt man schon in sich, ein Zauber kommt von außen). */
 const PIERCES = new Set(["void", "selfDestruct", "override", "starve", "wither"]);
 const pierces = hit => PIERCES.has(hit.cause) || hit.cause === "magic" && !hit.attacker;
-onDamage("Wasserschild", 118, hit => {
+// (nach der Rüstung: Er zählt, was wirklich ankäme)
+onDamage("Wasserschild", 164, hit => {
   if (!shields.size) return;
   const own = shields.get(hit.target.id);
   if (!own || own.until <= hit.now || pierces(hit) || hit.amount <= 0 || hit.cancel) return;

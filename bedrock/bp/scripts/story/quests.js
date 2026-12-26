@@ -9,6 +9,7 @@ import { playerBook } from "../core/store.js";
 import { actionbar, t, tell } from "../core/text.js";
 import { pick, randInt } from "../core/vec.js";
 import { STORY } from "../data/story.js";
+import { isMonster } from "../mobs/foes.js";
 
 export const MAX_ACTIVE = 3;
 export const DAY = 24000;
@@ -165,7 +166,7 @@ export function matches(target, victim) {
   if (target === "undead") return family(victim, "undead");
   if (target === "miniboss") return (DATA.minibosses ?? []).includes(victim.typeId);
   const [world] = DATA.targets?.[target] ?? [];
-  return !!world && victim.dimension.id === world && family(victim, "monster");
+  return !!world && victim.dimension.id === world && isMonster(victim);
 }
 
 /** Ein Wesen ist erlegt: Jagdaufträge, zu denen es passt, zählen eins weiter. */

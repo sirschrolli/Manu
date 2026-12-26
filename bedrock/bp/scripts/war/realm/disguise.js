@@ -37,6 +37,8 @@ export function fooled(player, realm, now = gameTime()) {
   actionbar(player, "§6", t("message.kingdomsatwar.disguise.fooled", shortName(realm)));
 }
 const meter = n => join(n >= LIMIT * 0.75 ? "§c" : n >= LIMIT / 2 ? "§6" : "§e", "■".repeat(n), "§8", "□".repeat(Math.max(0, LIMIT - n)), "§r");
+/** Schöpft gerade noch jemand Verdacht? */
+export const suspected = player => suspicion.has(player.id);
 /** Einmal je Sekunde: `eye` – wie genau die nächste Wache hinsieht (0: niemand in der Nähe). Wahr, wenn er jetzt enttarnt ist. */
 export function watched(player, realm, eye) {
   const before = suspicion.get(player.id) ?? 0;

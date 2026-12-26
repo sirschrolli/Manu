@@ -52,11 +52,21 @@ probe("gear_schutz", async ({ ok, player, dimension, at, wait }) => {
   await plain();
   await act("sneak", true);
   await wait(12);
-  const had = life(archer), arrow = dimension.spawnEntity("minecraft:arrow", s.spot(6, 0, 1.4));
-  arrow.getComponent("minecraft:projectile").owner = archer;
-  arrow.getComponent("minecraft:projectile").shoot({ x: 0, y: 0, z: -1.6 });
-  await wait(20);
-  say("Spiegelschild: Schütze verlor", round(had - life(archer)));
+  // (abfangen muss er jeden; auf dem Rückweg darf einer auch einmal vorbeifliegen)
+  const had = life(archer), mine = life(me), ways = [];
+  for (let i = 0; i < 3 && life(archer) >= had; i++) {
+    const arrow = dimension.spawnEntity("minecraft:arrow", s.spot(6, 0, 1.4));
+    arrow.getComponent("minecraft:projectile").owner = archer;
+    arrow.getComponent("minecraft:projectile").shoot({ x: 0, y: 0, z: -1.6 });
+    for (let t = 0; t < 20; t++) {
+      await wait(1);
+      const seen = dimension.getEntities({ type: "minecraft:arrow", location: me.location, maxDistance: 24 })[0];
+      if (seen) ways.push([i, t, round(seen.location.z - s.home.z), round(seen.location.y - s.home.y), round(seen.getVelocity().z)]);
+    }
+    for (const lost of dimension.getEntities({ type: "minecraft:arrow", location: me.location, maxDistance: 24 })) lost.remove();
+  }
+  say("Spiegelschild: Schütze verlor", round(had - life(archer)), "er selbst", round(mine - life(me)), "Flug [Pfeil, Tick, z, y, Tempo]", ways.filter((way, i) => i % 3 === 0));
+  ok(life(me) >= mine, `Spiegelschild fängt den Pfeil nicht ab (${round(mine - life(me))})`);
   ok(life(archer) < had, "Spiegelschild wirft nicht zurück");
   await s.reset();
 

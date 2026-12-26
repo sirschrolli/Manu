@@ -1,7 +1,8 @@
 // Quetzara, die Gefiederte Schlange: Sie schläft um den Altar in der Grube des Schlangentempels gerollt. Der Boss selbst ist ihr Kopf; dreizehn Glieder folgen
 // seiner Bahn, vorn richtet sich der Hals auf. Biss, Gift, Federn, der Hieb mit dem Schwanz – und sie schlingt sich um ihr Opfer. Bei halbem Leben streift sie
 // ihre Haut ab und verschwindet; was da liegt, platzt. Zahlen und Ablauf wie in Java (QuetzaraEntity, VenomGlobEntity, ShedSkinEntity).
-import { alive, hurt } from "../../core/combat.js";
+import { alive, relay } from "../../core/combat.js";
+import { CAUGHT } from "../../core/damage.js";
 import { clamp, dist } from "../../core/vec.js";
 import { attack, defineShot, fx, groundY, midst, shoot, spin, stands, toward, wallAt } from "../core/index.js";
 import { SKY } from "../welten/common.js";
@@ -170,13 +171,11 @@ class Serpent {
     limb.body.go(foot, { x: ahead.x - p.x, y: ahead.y - p.y, z: ahead.z - p.z });
   }
   /** Ein Treffer am Leib zählt halb. */
-  struck({ attacker, amount, cause }, share) {
-    const { boss } = this;
+  struck(hit, share) {
+    const { boss } = this, { attacker } = hit;
     if (!attacker.isValid) return;
     if (boss.state === "sleep") return void boss.wake(attacker);
-    this.body = true;
-    hurt(boss.entity, amount * share, attacker, cause, { quiet: true });
-    this.body = false;
+    relay(boss.entity, hit, hit.amount * share, CAUGHT);
   }
   /** Aussehen der Glieder: getarnt nicht zu sehen, nach der Häutung im neuen Schuppenkleid. */
   get skin() {
@@ -318,7 +317,7 @@ guardian("quetzara", {
   // betäubt nach dem Würgen: Am Kopf zählt jeder Treffer anderthalbfach; umschlungen spürt sie jeden Hieb
   guard(boss, hit) {
     if (boss.data.holding) boss.data.sore = (boss.data.sore ?? 0) + hit.amount;
-    return boss.attack?.name === "stun" && !leib(boss).body ? hit.amount * 1.5 : undefined;
+    return boss.attack?.name === "stun" && !hit.handed ? hit.amount * 1.5 : undefined;
   },
   onReset(boss) {
     Object.assign(boss.data, { camo: 0, ambush: false, holding: false, coiled: undefined, curled: false, goal: undefined, molted: false });

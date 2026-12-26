@@ -112,7 +112,8 @@ function announce(raid, realm) {
 
 const present = raid => warriorsOf(raid.realm, f => f.w.raid === raid.id && !f.yields);
 const near = raid => everyone().filter(p => p.dimension.id === raid.dim && Math.hypot(p.location.x - raid.banner[0], p.location.z - raid.banner[2]) < SIGHT);
-const say = (raid, ...parts) => near(raid).forEach(p => tell(p, ...parts));
+/** … und wem er gilt, der erfährt davon auch in der Ferne. */
+const say = (raid, ...parts) => everyone().filter(p => p.dimension.id === raid.dim && (p.id === raid.player || near(raid).some(other => other.id === p.id))).forEach(p => tell(p, ...parts));
 falls.push(f => {
   const raid = f.w.raid && raids().find(r => r.id === f.w.raid);
   if (!raid) return;
@@ -178,7 +179,7 @@ every(20, () => {
     bar(raid, left);
     if (!raid.home) {
       if (raid.waiting.length && here.length < Math.max(3, WAVE / 2)) wave(raid);
-      if (now - raid.started > GIVE_UP || town && !town.up) retreat(raid);
+      if (now - raid.started > GIVE_UP || !town?.up) retreat(raid);         // (auch wenn es die Siedlung nicht mehr gibt)
       else if (here.some(f => Math.hypot(f.entity.location.x - x, f.entity.location.z - z) < PLUNDER) && !defended(raid)) {
         raid.quiet += 20;
         if (raid.quiet >= QUIET) {

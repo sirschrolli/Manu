@@ -7,7 +7,7 @@
 import { world } from "@minecraft/server";
 import { answer } from "../../core/bus.js";
 import { gameTime } from "../../core/clock.js";
-import { alive } from "../../core/combat.js";
+import { alive, relay } from "../../core/combat.js";
 import { afterDamage, onDamage } from "../../core/damage.js";
 import { particle, sound } from "../../core/fx.js";
 import { kind } from "../../core/kinds.js";
@@ -150,14 +150,14 @@ every(5, () => {
 }, "Fledermaus");
 
 // ------------------------------------------------------------------------------------------- Treffer: doppelt, und die Gestalt zerbricht
+// Den Schlag auf das Wesen spürt der Vampir – so, wie er kam: Was der Angreifer dazutut (Härte, Kampfstil, Waffe), zählt erst an ihm, sonst zählte es zweimal
+onDamage("Fledermaus: an ihrer Stelle", 0, hit => {
+  if (hit.target.typeId !== BAT) return;
+  const form = [...forms.values()].find(one => one.bat.id === hit.target.id);
+  hit.cancel = true;
+  if (form && hit.cause !== "fall") later(1, () => relay(form.player, hit, hit.amount, 0), "Fledermaus getroffen");
+});
 onDamage("Fledermaus", 205, hit => {
-  if (hit.target.typeId === BAT) {
-    // den Schlag auf das Wesen spürt der Vampir
-    const form = [...forms.values()].find(one => one.bat.id === hit.target.id), { amount, attacker, cause } = hit;
-    hit.cancel = true;
-    if (form && amount > 0 && cause !== "fall") later(1, () => form.player.isValid && form.player.applyDamage(amount, attacker?.isValid ? { cause, damagingEntity: attacker } : { cause }), "Fledermaus getroffen");
-    return;
-  }
   if (hit.attacker && isBat(hit.attacker)) hit.cancel = true;
   if (!isBat(hit.target)) return;
   if (hit.cause === "suffocation" || hit.cause === "fall" || hit.cause === "flyIntoWall") hit.cancel = true;

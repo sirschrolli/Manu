@@ -4,7 +4,7 @@
 //
 //   const limb = new Limb(boss, "schlangenglied", at, { struck(limb, hit) { … } });
 //   limb.go(at, dir);  limb.look(2);  limb.remove();  limb.gone
-import { onDamage } from "../../core/damage.js";
+import { CAUGHT, onDamage } from "../../core/damage.js";
 import { every, report, soon } from "../../core/time.js";
 import { yawOf } from "../core/index.js";
 
@@ -69,10 +69,9 @@ every(10, () => {
 }, "Glieder");
 
 // Kein Treffer verletzt ein Glied selbst; was er bewirkt, entscheidet es einen Augenblick später (hier darf sich die Welt noch nicht ändern)
-onDamage("Glieder", 205, hit => {
+onDamage("Glieder", CAUGHT, hit => {
   const limb = limbs.get(hit.target.id);
   if (!limb) return;
   hit.cancel = true;
-  const { attacker, amount, cause } = hit;
-  if (attacker && attacker.id !== limb.boss.entity.id) soon(() => !limb.gone && limb.boss.valid && limb.struck?.(limb, { attacker, amount, cause }), "Glied getroffen");
+  if (hit.attacker && hit.attacker.id !== limb.boss.entity.id) soon(() => !limb.gone && limb.boss.valid && limb.struck?.(limb, hit), "Glied getroffen");
 });

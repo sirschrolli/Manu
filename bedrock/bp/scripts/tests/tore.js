@@ -131,7 +131,19 @@ probe("Tor: Gezeitentor", async context => {
   await act("useOnBlock", 0, { x: q.x + 1, y: q.y - 1, z: q.z }, 1);
   await wait(10);
   if (!equal(dimension.getBlock({ x: q.x + 1, y: q.y, z: q.z })?.typeId, `${OWN}tide_gate`, "geweckt")) return;
-  if ((await enter({ x: q.x + 1, y: q.y, z: q.z }, `${OWN}urmeer`, "Gezeitentor", 90)) && (await back(`${OWN}tide_gate`, "Gezeitentor"))) ok(near(q, 6), `zurück am alten Tor (${here()})`);
+  // Davor und dahinter steht das Wasser zwei Blöcke hoch, wie im Versunkenen Tempel: Auch dort kommt man vor dem Schleier an, nicht darin
+  const box = (z0, z1, y0, y1, grow, block) => dimension.runCommand(`fill ${q.x - 1 - grow} ${y0} ${z0} ${q.x + 3 + grow} ${y1} ${z1} ${block}`);
+  for (const [z0, z1] of [[q.z + 1, q.z + 4], [q.z - 4, q.z - 1]]) {
+    box(z0, z1, at.y, at.y, 1, "stone");
+    box(z0, z1, q.y, q.y + 1, 1, "glass");
+    box(Math.max(z0, q.z - 3), Math.min(z1, q.z + 3), q.y, q.y + 1, 0, "water");
+  }
+  if ((await enter({ x: q.x + 1, y: q.y, z: q.z }, `${OWN}urmeer`, "Gezeitentor", 90)) && (await back(`${OWN}tide_gate`, "Gezeitentor"))) {
+    ok(near(q, 6), `zurück am alten Tor (${here()})`);
+    ok(Math.abs(Math.abs(me.location.z - q.z - 0.5) - 2) < 0.9, `zwei Blöcke vor dem Schleier (${here()}, Schleier bei z ${q.z + 0.5})`);
+  }
+  box(q.z - 4, q.z - 1, at.y, q.y + 1, 1, "air");
+  box(q.z + 1, q.z + 4, at.y, q.y + 1, 1, "air");
 }, LONG);
 
 probe("Tor: gebrochener Rahmen", async context => {

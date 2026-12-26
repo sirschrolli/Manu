@@ -1,12 +1,14 @@
 // Kunststücke (wie `Feats` in Java): nicht dass, sondern wie jemand ein Ungeheuer besiegt – und die Enden der Welt.
 import { EntityDamageCause, EquipmentSlot, MoonPhase, system, world } from "@minecraft/server";
-import { on } from "../core/bus.js";
+import { emit, on } from "../core/bus.js";
+import { culprit } from "../core/combat.js";
 import { afterDamage } from "../core/damage.js";
 import { everyone } from "../core/everyone.js";
 import { owner } from "../core/owner.js";
 import { every, guard, later } from "../core/time.js";
 import { dist, flat } from "../core/vec.js";
 import { mountBelow } from "../core/riding.js";
+import { isMonster } from "../mobs/foes.js";
 import { hasShield } from "../mobs/shield.js";
 import { STORY } from "../data/story.js";
 import { grant } from "./engine.js";
@@ -17,7 +19,7 @@ const isPlayer = entity => entity?.isValid && entity.typeId === "minecraft:playe
 const family = (entity, name) => !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(name);
 let bosses;
 const boss = entity => (bosses ??= new Set(Object.values(STORY.bosses ?? {}).flat())).has(entity.typeId) || family(entity, "kaw_boss");
-const monster = entity => family(entity, "monster") || boss(entity);
+const monster = entity => isMonster(entity) || boss(entity);
 const mountOf = player => mountBelow(player);
 const under = entity => {
   try {
@@ -68,14 +70,13 @@ function felled(killer, victim, source) {
   return lord && give(lord, family(killer, "kaw_soldier") ? "hunt/soldier" : "hunt/companion");
 }
 world.afterEvents.entityDie.subscribe(guard("Kunststücke", ({ deadEntity: victim, damageSource: source }) => {
-  if (!victim.isValid || victim.typeId === "minecraft:player" || !monster(victim)) return;
-  const killer = source.damagingEntity;
+  if (!victim.isValid || victim.typeId === "minecraft:player") return;
+  const killer = source.damagingEntity, last = struck.get(victim.id), foe = monster(victim), hunter = last?.player.isValid && system.currentTick - last.at <= 100 ? last.player : undefined;
+  // Verbrennt, stürzt oder ertrinkt es kurz nach seinem Hieb, oder kommt ihm ein Gefolgsmann zuvor, hat doch er es erlegt (Java: `getKillCredit`)
+  if (hunter && culprit(source)?.id !== hunter.id) emit("credited", { player: hunter, id: victim.typeId, foe });
   // (ging der letzte Hieb durch das Trefferfenster eines anderen, weiß nur `struck`, womit er fiel: core/combat.js)
-  if (killer?.isValid) felled(killer, victim, source.cause === EntityDamageCause.override ? struck.get(victim.id) ?? source : source);
-  else if (source.cause === EntityDamageCause.fall) {
-    const last = struck.get(victim.id);
-    if (last?.player.isValid && system.currentTick - last.at <= 100) give(last.player, "hunt/fall");
-  }
+  if (foe && killer?.isValid) felled(killer, victim, source.cause === EntityDamageCause.override ? last ?? source : source);
+  else if (foe && hunter && source.cause === EntityDamageCause.fall) give(hunter, "hunt/fall");
   struck.delete(victim.id);
   duels.delete(victim.id);
 }));

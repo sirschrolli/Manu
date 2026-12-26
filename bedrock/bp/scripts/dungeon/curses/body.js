@@ -1,7 +1,6 @@
 // Flüche und Segen für Leib, Kampf und Hunger. Zahlen wie in Java (DungeonBane, DungeonBaneEvents, DungeonCurses). Wer den Talisman der Wahrheit trägt,
 // den trifft jeder Fluch nur halb.
 import { EquipmentSlot, InputPermissionCategory, ItemComponentTypes, system, world } from "@minecraft/server";
-import { ARMORED, armorOf, unarmored } from "../../core/attributes.js";
 import { alive, heal, hurt } from "../../core/combat.js";
 import { onDamage } from "../../core/damage.js";
 import { clear } from "../../core/effects.js";
@@ -43,14 +42,9 @@ bane("BURNING_BLOOD", {
   struck: (visit, hit) => void (FIRE.has(hit.cause) && (hit.amount *= burning(visit))),
   tick: ({ player }) => player.getEffect("fire_resistance") && player.removeEffect("fire_resistance"),
 });
-/** Was ein Treffer wog, bevor die Rüstung ihn minderte: So viel zählt in Java, wenn sich ein Gegner daran labt. */
-function weight(player, { amount, cause }) {
-  if (!ARMORED.has(cause)) return amount;
-  const { armor, toughness } = armorOf(player);
-  return unarmored(amount, armor, toughness);
-}
+// (er labt sich an dem Hieb, wie er kam, nicht an dem, was die Rüstung davon durchlässt)
 bane("BLOODSUCKERS", {
-  struck: ({ player, memo }, hit) => void (memo.bite = weight(player, hit)),
+  struck: ({ memo }, hit) => void (memo.bite = hit.amount),
   suffered: ({ weak, memo }, { attacker }) => attacker?.isValid && attacker.typeId !== "minecraft:player" && alive(attacker) && heal(attacker, (memo.bite ?? 0) * (weak ? 0.5 : 1)),
 });
 bane("BLOOD_THIRST", { landed: ({ player }, { amount }) => amount > 0 && heal(player, amount * 0.15) });

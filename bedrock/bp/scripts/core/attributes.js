@@ -14,7 +14,7 @@
 //
 // Rüstung rechnet Bedrock seit 1.26 wie Java, samt Härte (core/armor.js); darum lässt sich genau ausrechnen, was mehr davon ausmacht.
 import { EntityDamageCause as Cause, EntityHealCause, EquipmentSlot, GameMode, system, world } from "@minecraft/server";
-import { ARMORED, through, unarmored, wornBy } from "./armor.js";
+import { ARMORED, dented, through, unarmored, warded, wornBy } from "./armor.js";
 import { ask } from "./bus.js";
 import { alive, blow, healFactor, hurt } from "./combat.js";
 import { afterDamage, onDamage } from "./damage.js";
@@ -47,12 +47,24 @@ export function armorOf(player) {
   return { worn, hard, armor: clamp((worn + stat(player, "armor")) * (1 + stat(player, "armor_share")), 0, 60), toughness: clamp(hard + stat(player, "toughness"), 0, 20) };
 }
 
-onDamage("Rüstung dazu", 100, hit => {
+// Was ein Treffer kostet, rechnet Java so: erst alle Regeln der Mod (LivingIncomingDamageEvent), dann die Rüstung, dann Schutzzauber und Widerstandskraft. Das Spiel hat die getragene
+// Rüstung schon gerechnet, ehe wir gefragt werden. Darum nehmen wir sie hier ab, und die Regeln des Getroffenen (101 bis 159: Flüche, Ringe, Talente, Schilde) sehen den Hieb, wie er kam;
+// danach legen wir sie wieder an, mit allem, was von uns dazukommt.
+onDamage("Rüstung ab", 100, hit => {
   if (!isPlayer(hit.target) || hit.amount <= 0 || !ARMORED.has(hit.cause)) return;
-  const own = armorOf(hit.target);
-  if (own.armor === own.worn && own.toughness === own.hard) return;
-  const full = unarmored(hit.amount, own.worn, own.hard);
-  hit.amount = full * through(full, own.armor, own.toughness);
+  const own = armorOf(hit.target), kept = warded(hit.target, hit.cause);
+  if (own.worn <= 0 && own.armor <= 0 || kept <= 0) return;
+  const full = unarmored(hit.amount / kept, own.worn, own.hard);
+  hit.plate = { ...own, kept, was: hit.amount, full };
+  hit.amount = full;
+});
+onDamage("Rüstung an", 160, hit => {
+  const { plate } = hit;
+  if (!plate) return;
+  const [armor, hard] = dented(hit, plate.armor, plate.toughness);
+  // (hat niemand etwas geändert, bleibt es genau der Wert des Spiels: core/damage.js schreibt nur Geändertes zurück)
+  if (hit.amount === plate.full && armor === plate.worn && hard === plate.hard && !hit.breach) hit.amount = plate.was;
+  else hit.amount *= through(hit.amount, armor, hard, hit.breach) * plate.kept;
 });
 
 onDamage("Sicherer Fall", 110, hit => {

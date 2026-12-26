@@ -8,7 +8,7 @@
 //   clear(wesen, "petrified") / clear(wesen) eine oder alle
 //   define("meine", { … })                   ein Thema meldet eine weitere an (Felder siehe unten)
 import { InputPermissionCategory, system, world } from "@minecraft/server";
-import { pared } from "./armor.js";
+import { reinforced } from "./armor.js";
 import { alive } from "./combat.js";
 import { afterDamage, onDamage } from "./damage.js";
 import { epitaph } from "./epitaph.js";
@@ -308,7 +308,7 @@ define("petrified", { harmful: true, milk: false, vanilla: [["slowness", () => 9
 onDamage("Wirkungen: Angreifer", 20, hit => {
   if (!hit.attacker) return;
   if (level(hit.attacker, "petrified")) hit.cancel = true;
-  else if (hit.melee) hit.amount += 1.5 * level(hit.attacker, "chaos_frenzy");
+  else if (hit.melee) hit.amount = reinforced(hit.target, hit.amount, 1.5 * level(hit.attacker, "chaos_frenzy"));
 });
 
 onDamage("Wirkungen: Ziel", 120, hit => {
@@ -320,7 +320,7 @@ onDamage("Wirkungen: Ziel", 120, hit => {
   }
   if (level(hit.target, "petrified")) hit.amount *= 0.75;
   const dents = level(hit.target, "dented_armor");
-  if (dents && (hit.melee || hit.projectile)) hit.amount = pared(hit.target, hit.amount, armor => armor - 4 * dents);       // je Stufe vier Punkte Rüstung weniger
+  if (dents) hit.dents = dents;                                             // je Stufe vier Punkte Rüstung und einer Härte weniger (`dented` in core/armor.js: wer die Rüstung rechnet)
 });
 afterDamage("Gluthaut", hit => {
   const stage = level(hit.target, "ember_skin");

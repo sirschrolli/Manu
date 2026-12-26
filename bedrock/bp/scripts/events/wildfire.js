@@ -162,7 +162,8 @@ function spread(dimension, at, age) {
     }
     if (!weight) continue;
     const share = Math.min(0.5, 0.07 * weight) * (target.y - at.y > 1 ? 0.45 : 1) * (1 - age / 30) * 3;
-    if (chance(share) && covered(target) && !sheltered(dimension, target)) light(dimension, target, age + (chance(0.2) ? 1 : 0));
+    // (wohin der Regen fällt, dorthin greift es nicht)
+    if (chance(share) && covered(target) && !sheltered(dimension, target) && !(raining() && openSky(dimension, { x: target.x + 0.5, y: target.y + 0.5, z: target.z + 0.5 }))) light(dimension, target, age + (chance(0.2) ? 1 : 0));
   }
 }
 
@@ -328,7 +329,7 @@ every(10, () => {
       seen.add(entity.id);
       if (entity.getComponent("minecraft:fire_immune") || entity.getEffect?.("fire_resistance")) continue;
       hurt(entity, 1, undefined, "fire");
-      entity.setOnFire(4, true);
+      entity.setOnFire(8, true);
     }
   }
 }, "Waldbrand: Verbrennungen");

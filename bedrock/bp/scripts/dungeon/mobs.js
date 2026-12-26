@@ -1,9 +1,10 @@
 // Die Gegner erwachen erst, wenn jemand in die Nähe kommt (bis zu zwei Felder), und legen sich wieder schlafen, wenn alle weit fort sind – so stehen
 // auch in einem riesigen Dungeon nie mehr Wesen herum als nötig. Was Flüche, Manuels Stufe und die Ebene an ihnen ändern, tragen sie bei sich.
 import { world } from "@minecraft/server";
-import { harder, through } from "../core/armor.js";
+import { harder } from "../core/armor.js";
 import { onDamage } from "../core/damage.js";
 import { every, later, report } from "../core/time.js";
+import { moreArmor } from "../mobs/armor.js";
 import { fortify } from "../mobs/hardness.js";
 import { DungeonBane } from "./generated/bane.js";
 import { NAMES } from "./generated/names.js";
@@ -51,10 +52,11 @@ export function noteOf(entity) {
 world.afterEvents.entityRemove.subscribe(event => notes.delete(event.removedEntityId));
 
 onDamage("Dungeongegner", 35, hit => {
-  const theirs = hit.attacker && noteOf(hit.attacker), own = noteOf(hit.target);
+  const theirs = hit.attacker && noteOf(hit.attacker);
   if (theirs) harder(hit, theirs.damage ?? 1);
-  if (own?.armor) hit.amount *= through(hit.amount, own.armor, 0);
 });
+// Champions und Gepanzerte Feinde: Ihre Punkte zählen mit der angewachsenen Rüstung zusammen
+moreArmor(entity => noteOf(entity)?.armor);
 
 /** Dieselbe Art noch einmal, aber ohne das, was Stufe, Ebene und Flüche ihr mitgaben: So kommen Auferstandene und der Nachschub der Heerschar (wie in Java). */
 export const plain = ({ type, worn }) => ({ type, tags: [TAG.mob], worn: worn.mainhand ? { mainhand: worn.mainhand } : {}, factor: { max_health: 1, attack_damage: 1, movement_speed: 1 }, armor: 0, data: {} });

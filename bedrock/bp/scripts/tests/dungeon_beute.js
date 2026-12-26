@@ -7,7 +7,8 @@ import { refit } from "../craft/gear.js";
 import { NEEDED } from "../data/loot.js";
 import { visitOf } from "../dungeon/banes.js";
 import { mimic, open } from "../dungeon/curses/chests.js";
-import { reward } from "../dungeon/curses/group.js";
+import { addXp } from "../craft/wisdom.js";
+import { TAG } from "../dungeon/tags.js";
 import { dart } from "../dungeon/darts.js";
 import { DungeonBane } from "../dungeon/generated/bane.js";
 import { DungeonTraps_Type as Type } from "../dungeon/generated/rooms.js";
@@ -118,7 +119,7 @@ probe("Dungeon: Glück, Erfahrung, Fallengespür", async ({ ok, equal, player, w
     dimension.setBlockType(chest, "minecraft:air");
 
     // ---- Erfahrung: Champions dreifach, Weisheit doppelt
-    const orbs = [], floor = { spawnXp: (_, n) => orbs.push(n) }, xp = (...args) => (orbs.length = 0, reward(me, 14, floor, me.location, ...args), orbs[0] ?? 0);
+    const orbs = [], floor = { spawnXp: (_, n) => orbs.push(n) }, xp = champion => (orbs.length = 0, addXp(me, 14, floor, me.location, { hasTag: tag => champion && tag === TAG.champion }), orbs[0] ?? 0);
     equal([xp(false), xp(true)], [0, 28], "Erfahrung obendrauf: gewöhnlich, Champion");
     await curse("WISDOM");
     equal([xp(false), xp(true)], [14, 70], "Erfahrung unter Weisheit");

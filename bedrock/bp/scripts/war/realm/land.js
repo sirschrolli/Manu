@@ -145,16 +145,21 @@ function desecrate(player, mark, at) {
   }
   sound(player.dimension, "event.raid.horn", at, { volume: 1.2, pitch: 1.3 });
 }
-/** Was auf dem Stein steht. */
+const BEHIND = { north: "south", south: "north", east: "west", west: "east" };
+const realmName = realm => (realm ? colored(realm, undefined, "§7") : t("border.kingdomsatwar.unknown")), landName = town => join("§6", t("border.kingdomsatwar.town", town.name, town.ownerName ?? "?"), "§7");
+/** Was auf dem Stein steht: „Grenzstein – Norden: Grafschaft Eschenau · Süden: Herzogtum Hohenrode“. */
 function describe(player, stone) {
-  const mark = store.data.marks[key(stone.location)], land = !mark && landAt(stone.dimension.id, stone.location);
+  const { dimension, location: at } = stone, mark = store.data.marks[key(at)], land = !mark && landAt(dimension.id, at), facing = stone.permutation.getState("minecraft:cardinal_direction") ?? "north";
+  const show = (front, back) => tell(player, "§7", t("border.kingdomsatwar.describe", ...[[facing, front], [BEHIND[facing], back]].map(([way, who]) => t("border.kingdomsatwar.side", t(`direction.kingdomsatwar.${way}`), who))));
   if (mark) {
-    if (!stone.permutation.getState("kaw:front")) paint(stone, stone.permutation.getState("minecraft:cardinal_direction"), ...mark);       // (aus einer Welt vor den gemalten Wappen)
-    actionbar(player, "§7", t("border.kingdomsatwar.describe", ...mark.map(id => (realmOf(id) ? colored(realmOf(id), undefined, "§7") : t("border.kingdomsatwar.unknown")))));
+    if (!stone.permutation.getState("kaw:front")) paint(stone, facing, ...mark);                 // (aus einer Welt vor den gemalten Wappen)
+    show(...mark.map(id => realmName(realmOf(id))));
     emit("feat", { player, id: "kingdoms/border_stone" });
-  } else if (land) actionbar(player, "§6", t("border.kingdomsatwar.town", land.name, land.ownerName ?? "?"));
-  else actionbar(player, "§7", t("border.kingdomsatwar.blank"));
-  sound(stone.dimension, "hit.stone", stone.location, { volume: 0.6, pitch: 0.8 });
+  } else if (land) {
+    const [ox, oz] = OUTWARD[facing], out = { x: at.x + ox * 8, y: at.y, z: at.z + oz * 8 }, next = landAt(dimension.id, out);
+    show(landName(land), next && next.id !== land.id ? landName(next) : realmName(dimension.id === OVER ? realmAt(out.x, out.z) : undefined));
+  } else actionbar(player, "§7", t("border.kingdomsatwar.blank"));
+  sound(dimension, "hit.stone", at, { volume: 0.6, pitch: 0.8 });
 }
 world.afterEvents.playerPlaceBlock.subscribe(guard("Grenzstein", ({ player, block: b }) => {
   if (b?.isValid && b.typeId === STONE) later(1, () => player.isValid && b.isValid && b.typeId === STONE && placed(player, b), "Grenzstein");
@@ -177,7 +182,22 @@ on("town_disbanded", ({ town }) => {
 
 // ------------------------------------------------------------------------------------------------ Steine an den Grenzen der Reiche
 const GRID = 64, NEAR = 80, STEP = 16;
-/** Wo eine Linie des Rasters die Grenze zweier Reiche kreuzt: [{ x, z, a, b }] – `at(x, z)` sagt, wem ein Ort gehört. */
+/** Wohin die Vorderseite blickt: zu `before`, möglichst quer zur Grenze. Dazu wird die Grenze auf einer Linie acht Blöcke daneben noch einmal gesucht. */
+function facingOf(at, vertical, fixed, s, before) {
+  const own = k => (vertical ? at(fixed + 8, k) : at(k, fixed + 8));
+  let last = own(s - 16), slope = 0;
+  for (let k = s - 14; k <= s + 16; k += 2) {
+    const here = own(k);
+    if (last === before && here !== before) {
+      slope = k - 1 - s;
+      break;
+    }
+    last = here;
+  }
+  if (Math.abs(slope) <= 8) return vertical ? "north" : "west";
+  return vertical ? (slope > 0 ? "east" : "west") : slope > 0 ? "south" : "north";
+}
+/** Wo eine Linie des Rasters die Grenze zweier Reiche kreuzt: [{ x, z, a, b, facing }] – `at(x, z)` sagt, wem ein Ort gehört. */
 export function crossings(at, vertical, line, segment) {
   const fixed = line * GRID, start = segment * GRID, own = s => (vertical ? at(fixed, s) : at(s, fixed)), out = [];
   let before = own(start);
@@ -190,13 +210,13 @@ export function crossings(at, vertical, line, segment) {
         if (own(mid) === before) lo = mid;
         else hi = mid;
       }
-      out.push({ x: vertical ? fixed : lo, z: vertical ? lo : fixed, a: before, b: own(hi), vertical });
+      out.push({ x: vertical ? fixed : lo, z: vertical ? lo : fixed, a: before, b: own(hi), facing: facingOf(at, vertical, fixed, lo, before) });
     }
     before = next;
   }
   return out;
 }
-const NATURAL = /grass_block|^minecraft:dirt$|coarse_dirt|podzol|mycelium|^minecraft:sand$|red_sand|gravel|^minecraft:stone$|snow$|andesite|diorite|granite|terracotta/;
+const NATURAL = /grass_block|^minecraft:dirt$|coarse_dirt|dirt_with_roots|podzol|mycelium|moss_block|^minecraft:mud$|muddy_mangrove_roots|^minecraft:sand$|red_sand$|gravel|clay$|^minecraft:(stone|deepslate|tuff|andesite|diorite|granite|calcite|packed_ice)$|snow$|terracotta/;
 const WILD = /short_grass|tall_grass|fern|dandelion|poppy|bush|snow_layer|flower|bluet|allium|orchid|tulip|daisy|leaf_litter|petals/, open = block => block.isAir || WILD.test(block.typeId);
 /** Setzt einen Stein, wenn das Gelände es erlaubt: "placed", "skipped" oder "later" (nicht geladen – ein Block am Rand hat manchmal Nachbarn, die es nicht sind). */
 function plant(dimension, mark) {
@@ -207,8 +227,8 @@ function plant(dimension, mark) {
     return "later";
   }
 }
-function dig(dimension, { x, z, a, b, vertical }) {
-  for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+function dig(dimension, { x, z, a, b, facing }) {
+  for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
     const top = dimension.getTopmostBlock({ x: x + dx, z: z + dz });
     if (!top) return "later";
     let ground = top;                                                     // unter Kräutern und Baumkronen
@@ -216,7 +236,7 @@ function dig(dimension, { x, z, a, b, vertical }) {
     const spot = ground?.above();
     if (!ground || !spot || !NATURAL.test(ground.typeId) || !open(spot) || landAt(OVER, spot.location)) continue;
     spot.setType(STONE);
-    paint(spot, vertical ? "north" : "west", a, b);
+    paint(spot, facing, a, b);
     store.data.marks[key(spot.location)] = [a, b];
     store.touch();
     return "placed";

@@ -108,7 +108,7 @@ export function pierce(target, amount, source, cause = EntityDamageCause.entityA
 }
 /** Ein Hieb oder Schuss dieses Spielers: gewöhnlich – oder, ist gerade das Fenster eines anderen offen, hindurch. */
 export function blow(target, amount, player, cause = EntityDamageCause.entityAttack, projectile) {
-  if (shut(target, player)) return pierce(target, amount, player, cause, projectile);
+  if (isPlayer(player) && shut(target, player)) return pierce(target, amount, player, cause, projectile);
   return target.applyDamage(amount, projectile?.isValid ? { damagingEntity: player, damagingProjectile: projectile } : { cause: cause === "projectile" ? EntityDamageCause.entityAttack : cause, damagingEntity: player });
 }
 
@@ -146,6 +146,26 @@ export function hurt(target, amount, source, cause = EntityDamageCause.entityAtt
   } finally {
     scripted--;
     if (quiet) hushed--;
+  }
+}
+
+/** Der Treffer, der gerade weitergereicht wird: { to, from, at (Tick, in dem er fiel), cause, projectile } – oder nichts. Siehe `hit.handed`. */
+let passing;
+export const passed = target => (passing?.to === target.id ? passing : undefined);
+/**
+ * Reicht einen Treffer an den weiter, dem er gilt: vom Glied an seinen Boss, von der Fledermaus an den Vampir. In Java ist beides ein Leib und jeder Treffer nur einer;
+ * hier fing ihn einen Augenblick früher eine Regel der Reihenfolge `from` ab (core/damage.js, `hit.cancel`). Was davor kam, zählt darum kein zweites Mal, alles danach
+ * erst hier – im Übrigen ist er ein Hieb oder Schuss wie jeder andere.
+ */
+export function relay(target, { attacker, cause, projectile, scripted: ours, quiet, now }, amount, from) {
+  if (!alive(target) || !(amount > 0)) return false;
+  const before = passing, by = attacker?.isValid ? attacker : undefined;
+  passing = { to: target.id, from, at: now, cause, projectile };
+  try {
+    if (ours) return hurt(target, amount, by, cause, { quiet });
+    return by ? blow(target, amount, by, cause, projectile) : target.applyDamage(amount, { cause });
+  } finally {
+    passing = before;
   }
 }
 

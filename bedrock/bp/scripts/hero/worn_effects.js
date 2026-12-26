@@ -15,7 +15,6 @@ import { roll } from "./crowns.js";
 import { fling, foes, is, isPlayer } from "./foes.js";
 import { body, burst, cloud, dust, ripple, sound } from "./light.js";
 import { natural } from "./plants.js";
-import { weaponDamage } from "./powers.js";
 import { ready, rest } from "./rest.js";
 import { pieces, refreshWorn, silent, wears } from "./worn.js";
 import { guardian } from "../dungeon/tags.js";
@@ -100,8 +99,6 @@ export function stopTime(player) {
 /** Spiegelbild -> { image, player, damage, until } – Laufen, Zielen und Zuschlagen kann es selbst (bp/entities/held.patch.json). */
 const images = new Map();
 const EVENTS = { [WEAPON.BOW]: "kaw:ally_bow", [WEAPON.CROSSBOW]: "kaw:ally_bow", [WEAPON.TRIDENT]: "kaw:ally_trident" };
-/** Pfeile und Dreizack treffen mindestens so hart (Bogen und Armbrust haben keinen Hiebschaden). */
-const SHOT = 6;
 /** Manchmal springt dem Getroffenen sein Spiegelbild zur Seite und kämpft fünfzehn Sekunden lang für ihn. */
 export function mirrorAlly(player) {
   if (!ready(player, "mirror") || !roll(player, WORN.MIRROR_RING_CHANCE)) return undefined;
@@ -113,7 +110,7 @@ export function mirrorAlly(player) {
   image.nameTag = mirrorWriting(player.name);
   dress(image, player, held);
   enliven(image, player);
-  images.set(image.id, { image, player, damage: Math.max(weaponDamage(held), kind === WEAPON.MELEE ? 1 : SHOT), until: now() + WORN.MIRROR_ALLY_TICKS });
+  images.set(image.id, { image, player, damage: image.getDynamicProperty("kaw:schaden"), until: now() + WORN.MIRROR_ALLY_TICKS });
   cloud(dimension, "block", body(image, 0.5), 24, { x: 0.3, y: 0.6, z: 0.3 }, 0.05, { block: "minecraft:glass" });
   cloud(dimension, "end_rod", body(image, 0.5), 10, { x: 0.3, y: 0.6, z: 0.3 }, 0.03);
   sound(dimension, "block.amethyst_block.resonate", spot, { volume: 1.2, pitch: 1.2 });

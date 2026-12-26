@@ -6,7 +6,8 @@ import { drawn } from "../core/menu.js";
 import { marked as shown } from "../core/screen.js";
 import { stat } from "../core/stats.js";
 import { visitOf } from "../dungeon/banes.js";
-import { carrierOf, homecoming, reward } from "../dungeon/curses/group.js";
+import { addXp } from "../craft/wisdom.js";
+import { carrierOf, homecoming } from "../dungeon/curses/group.js";
 import { DungeonBane } from "../dungeon/generated/bane.js";
 import { mark, marked } from "../dungeon/loot.js";
 import { attend, rootOf, table } from "../dungeon/master.js";
@@ -163,7 +164,7 @@ probe("Dungeon zu zweit", async ({ ok, equal, player, wait, dimension: over, at:
     // Geteilte Erfahrung: jeder bekommt anderthalbmal so viel (die Kugeln selbst legt das Spiel dem hin, der den Gegner erschlug)
     await curse("SHARED_EXPERIENCE");
     const before = [a.getTotalXp(), b.getTotalXp()];
-    reward(a, 20, dimension, a.location);
+    addXp(a, 20, dimension, a.location);
     equal([a.getTotalXp() - before[0], b.getTotalXp() - before[1]], [10, 30], "Geteilte Erfahrung");
     await curse("THE_MARK"), await calm(2);
     await wait(12);

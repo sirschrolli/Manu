@@ -27,8 +27,8 @@ onDamage("Heer: Freund und Feind", 5, hit => {
   else if (by?.me?.hu) hit.amount *= HUNGRY_DAMAGE;
 });
 
-/** Vor dem Treffer (nach Schild und Rüstung): Am Plattenpanzer gleiten viele Pfeile ab. */
-export function guard(f, hit) {
+/** Vor dem Treffer (nach dem Schild, vor der Rüstung): Am Plattenpanzer gleiten viele Pfeile ab. */
+export function glance(f, hit) {
   if (f.type.id === "man_at_arms" && (hit.projectile || hit.cause === "projectile")) hit.amount *= 0.7;
 }
 export function blocked(f) {

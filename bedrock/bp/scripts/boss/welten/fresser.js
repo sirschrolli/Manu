@@ -373,7 +373,7 @@ defineBoss("kingdomsatwar:world_eater", {
     if (!did(boss, `phase${phase}`)) once(boss, `phase${phase}`, () => boss.after(2, () => boss.force(name)));
   },
   fury: { element: "void", attacks: ["pull", "waves"], voice: "roar" }, sky: SKY.maw,
-  guard: (boss, hit) => hit.amount * (!hit.quiet && boss.data.maw > 0.6 ? 1.5 : 1),       // der offene Rachen (Treffer der Glieder kommen leise weiter)
+  guard: (boss, hit) => hit.amount * (!hit.handed && boss.data.maw > 0.6 ? 1.5 : 1),      // der offene Rachen (nicht, was die Glieder weiterreichen)
   linger: circle,
   onLoad(boss) {
     boss.data.maw = undefined;

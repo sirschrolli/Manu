@@ -5,7 +5,7 @@ import { ItemStack, system, world } from "@minecraft/server";
 import { t, tell } from "../core/text.js";
 import { turn, work as paced } from "../world/pace.js";
 import { bodyOfPerson, citizensOf } from "./citizens.js";
-import { cropsOf } from "./jobs/farmer.js";
+import { SEEDS, cropsOf } from "./jobs/farmer.js";
 import { put } from "./jobs/goods.js";
 import { woodAround } from "./jobs/lumberjack.js";
 import { find } from "./jobs/miner.js";
@@ -163,7 +163,13 @@ function farm(town, me, ticks) {
   const harvests = Math.round(crops.length * HARVESTS * ticks / (DAY.end - DAY.work)), tools = world.getLootTableManager(), hoe = new ItemStack("minecraft:iron_hoe"), found = [];
   for (let i = 0; i < harvests; i++) {
     const c = crops[Math.floor(Math.random() * crops.length)], state = c.piece.permutation(0), name = state.getState("growth") === undefined ? "kaw:age" : "growth";
-    for (const stack of tools.generateLootFromBlockPermutation(state.withState(name, 7), hoe) ?? []) found.push([stack.typeId, stack.amount]);
+    let seed = SEEDS[c.piece.id];
+    for (const stack of tools.generateLootFromBlockPermutation(state.withState(name, 7), hoe) ?? []) {
+      // ein Samen je Ernte geht ins Nachsäen
+      const sown = stack.typeId === seed ? 1 : 0;
+      if (sown) seed = undefined;
+      if (stack.amount > sown) found.push([stack.typeId, stack.amount - sown]);
+    }
   }
   const hungry = pantry(town) < meal(town) * eaters(town);
   return deliver(town, field, pile(found), id => hungry && nutrition(id) > 0);

@@ -166,7 +166,7 @@ onDamage("Werte des Angreifers", 20, hit => {
 /** Was übrig bleibt, wenn jede Quelle ihren Teil von dem nimmt, was die vorige durchließ. */
 const remains = (player, name) => [...(sheets.get(player.id)?.sources.values() ?? [])].reduce((rest, part) => rest * Math.max(0, 1 - (part[name] ?? 0)), 1);
 
-onDamage("Werte des Ziels", 120, hit => {
+onDamage("Werte des Ziels", 162, hit => {
   if (!isPlayer(hit.target)) return;
   const s = name => stat(hit.target, name);
   let less = s("protection"), rest = 1;

@@ -1,14 +1,11 @@
 // Was Schmiedegüte, Runen, eigene Verzauberungen und Flüche an einem Stück bewirken. Waffen rechnen beim Treffer, Rüstungen und alles, was der
 // Spieler an sich trägt, laufen über die Werte (core/stats.js): Nachgesehen wird, sobald das Spiel eine Änderung im Inventar oder in der Hand meldet.
 import { system, world } from "@minecraft/server";
-import { definitionOf } from "../boss/core/define.js";
-import { BODIES } from "../data/bosses.js";
-import { XP } from "../data/craft_nature.js";
 import { WEAPONS } from "../data/magic.js";
 import { GRADES } from "../data/recipes_forge.js";
-import { pared, reinforced } from "../core/armor.js";
-import { answer, ask, emit, on } from "../core/bus.js";
-import { alive, culprit, heal, hurt } from "../core/combat.js";
+import { reinforced } from "../core/armor.js";
+import { answer, ask, emit } from "../core/bus.js";
+import { alive, heal, hurt } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { flight } from "../core/window.js";
 import { apply } from "../core/effects.js";
@@ -19,6 +16,7 @@ import { every, guard, later } from "../core/time.js";
 import { rand } from "../core/vec.js";
 import { guardian } from "../dungeon/tags.js";
 import { armorSlot, curseOf, forgeOf, isArmor, isCursed, isTool, isWeapon, kindOf, magicOf, runeOf, vanillaAll, WORN } from "./pieces.js";
+import { moreXp } from "./wisdom.js";
 
 const isPlayer = entity => entity?.typeId === "minecraft:player";
 const family = (entity, ...names) => names.some(name => entity.getComponent("minecraft:type_family")?.hasTypeFamily(name));
@@ -71,19 +69,30 @@ onDamage("Waffen des Handwerks", 15, hit => {
     const book = kindOf(hit.weapon) === "bow" ? vanillaAll(hit.weapon) : {};
     if (book.power && hit.projectile.typeId === "minecraft:arrow") {      // je Stufe 0,15 Grundschaden mehr, mal Tempo des Pfeils (Java EnchantPower; Pfeile der Mod kennen keine Stärke)
       const { now, full } = flight(hit.projectile.id);
-      hit.amount = reinforced(hit.target, hit.amount, 0.15 * book.power * now * (full ? 1 + Math.random() / 2 : 1));
+      hit.amount = reinforced(hit.target, hit.amount, 0.15 * book.power * now * (full ? 1 + Math.random() / 2 : 1), hit.cause);
     }
     return;
   }
   if (!hit.melee || hit.scripted) return;                               // eine Fähigkeit ist kein Hieb mit der Klinge
   const power = powerFor(hit.attacker), bonus = strikeBonus(hit.weapon, hit.target, power), magic = active(hit.weapon, power);
   hit.amount = reinforced(hit.target, hit.amount, bonus);                 // auch der Zuschlag geht durch die Rüstung
-  if (magic.armor_breaker) hit.amount = pared(hit.target, hit.amount, armor => armor * (1 - 0.12 * magic.armor_breaker));
   if (magic.thunderstrike && Math.random() < 0.08 + 0.07 * magic.thunderstrike) {
     hit.amount += 1 + 1.5 * magic.thunderstrike;
     const { target } = hit;
     system.run(() => spark(target));
   }
+});
+
+/**
+ * Wie viel weniger Rüstung gegen dieses Stück abhält (`hit.breach`, ein Teil des ganzen Schadens; Java: armor_effectiveness): Rüstungsbrecher zwölf von hundert je Stufe. Durchbruch, den
+ * Zauber des Streitkolbens, rechnet das Spiel selbst, aber nur gegen Getragenes; gegen angewachsene Panzer sind es hier die fünfzehn von hundert je Stufe.
+ */
+export const breachOf = (magic, book, target) => 0.12 * (magic.armor_breaker ?? 0) + (isPlayer(target) ? 0 : 0.15 * (book.breach ?? 0));
+// (nach dem Weiterreichen von einem Glied an seinen Boss – CAUGHT in core/damage.js –, denn erst dort steht eine Rüstung im Weg)
+onDamage("Rüstungsbrecher", 18, hit => {
+  if (!isPlayer(hit.attacker) || hit.projectile || hit.scripted || !hit.weapon || !(hit.melee || hit.cause === "maceSmash")) return;
+  const breach = breachOf(active(hit.weapon, powerFor(hit.attacker)), vanillaAll(hit.weapon), hit.target);
+  if (breach) hit.breach = breach;
 });
 
 /** Ein Funkenschlag im Getroffenen (Donnerschlag). */
@@ -150,23 +159,8 @@ export function toll(player) {
   particle(player.dimension, "dust", { ...player.location, y: player.location.y + 0.9 }, { color: 0x8a1010, size: 0.9, count: 6, spread: { x: 0.22, y: 0.3, z: 0.22 } });
 }
 
-/** Wie viel Erfahrung (für Verzauberungen) ein Wesen gibt: eigene aus dem Paket, von Minecraft Ungeheuer fünf und Tiere zwei. */
-export const xpOf = entity => XP[entity.typeId] ?? (family(entity, "monster") ? 5 : family(entity, "mob") && !family(entity, "villager") && !family(entity, "kaw_people") ? 2 : 0);
-// Rune der Weisheit: anderthalbmal so viel Erfahrung – die halbe Menge legen wir dazu
-const wise = killer => isPlayer(killer) && killer.isValid && runeOf(killer.getComponent("minecraft:equippable").getEquipment("Mainhand")) === "ansuz";
-world.afterEvents.entityDie.subscribe(guard("Ansuz", ({ deadEntity, damageSource }) => {
-  const killer = culprit(damageSource);
-  if (!isPlayer(killer) || !deadEntity.isValid || !wise(killer)) return;
-  const xp = xpOf(deadEntity), more = Math.round(xp * 1.5) - xp;
-  if (more > 0) deadEntity.dimension.spawnXp(deadEntity.location, more);
-}));
-// … auch bei Bossen: Deren Erfahrung legt ihr Gerüst hin (boss/core/reward.js), am Wesen selbst steht keine
-export const xpOfBoss = id => definitionOf(id)?.xp ?? BODIES[id.replace(/^\w+:/, "")]?.xp ?? 0;
-export function bossWisdom({ id, killer, at, dimension }) {
-  const xp = xpOfBoss(id);
-  if (xp && at && wise(killer)) dimension.spawnXp({ x: at.x, y: at.y + 1, z: at.z }, Math.round(xp / 2));
-}
-on("boss_defeated", bossWisdom);
+// Rune der Weisheit: anderthalbmal so viel Erfahrung von jedem, den man mit dieser Waffe in der Hand besiegt
+moreXp(50, (xp, { killer }) => (runeOf(killer.getComponent("minecraft:equippable").getEquipment("Mainhand")) === "ansuz" ? Math.round(xp * 1.5) : xp));
 
 // ------------------------------------------------------------------------------------------- Haltbarkeit
 /** Geschmiedetes hält länger: Von 1 + x abgenutzten Punkten kommt x zurück. */
@@ -277,7 +271,7 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
 export const refit = check;
 
 // Drachenschuppe schützt vor allem, was von Drachen kommt (je Stufe zweieinhalb Schutzpunkte)
-onDamage("Drachenschuppe", 125, hit => {
+onDamage("Drachenschuppe", 163, hit => {
   if (!isPlayer(hit.target) || !hit.attacker || !dragon(hit.attacker)) return;
   const level = wornMagic(hit.target, "dragonscale");
   if (level) hit.amount *= 1 - Math.min(0.8, 0.1 * level);

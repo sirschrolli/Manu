@@ -3,13 +3,14 @@
 import { EnchantmentType, ItemStack, world } from "@minecraft/server";
 import { look } from "../core/body.js";
 import { emit } from "../core/bus.js";
+import { apply, clear } from "../core/effects.js";
 import { all } from "../core/kinds.js";
 import { countOf, give } from "../craft/bag.js";
 import { night, packUp } from "../craft/campfire.js";
 import { enchant } from "../craft/enchant.js";
-import { bossWisdom } from "../craft/gear.js";
 import { inscribe } from "../craft/runes.js";
 import { quiet } from "../craft/traps.js";
+import { addXp, xpOfBoss } from "../craft/wisdom.js";
 import { bagOf, BAG, deposit } from "../fishing/bag.js";
 import { contests, force } from "../fishing/contest.js";
 import { record } from "../fishing/log.js";
@@ -99,9 +100,16 @@ probe("Handwerk: nebenbei", async ({ ok, equal, player, dimension, at, wait }) =
   await wisdom(new ItemStack("minecraft:iron_sword"));                  // der erste Sieg kann eine Belohnung bringen: Er zählt nicht
   equal([await wisdom(new ItemStack("minecraft:iron_sword")), await wisdom(inscribe(new ItemStack("minecraft:iron_sword"), "ansuz"))], [5, 8], "Erfahrung ohne und mit Ansuz");
   const before = me.getTotalXp();
-  bossWisdom({ id: "kingdomsatwar:asteria", killer: me, at: me.location, dimension });
+  addXp(me, xpOfBoss("kingdomsatwar:asteria"), dimension, me.location);
   await collect();
   equal(me.getTotalXp() - before, 250, "Ansuz bei einem Boss: die Hälfte von 500 dazu");
+  // Mehrere Zuschläge rechnen aufeinander, nicht nebeneinander: 20 × 1,5 = 30, × 1,25 = 38 (aufgerundet)
+  const orbs = [], floor = { spawnXp: (_, amount) => orbs.push(amount) };
+  addXp(me, 20, floor, me.location);
+  apply(me, "well_rested", 400);
+  addXp(me, 20, floor, me.location);
+  clear(me, "well_rested");
+  equal(orbs, [10, 18], "zu zwanzig dazu: mit Ansuz, mit Ansuz und ausgeruht");
   bag.clearAll();
 
   // Beutel und Buch als Fenster

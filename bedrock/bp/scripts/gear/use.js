@@ -17,7 +17,7 @@
 import { EquipmentSlot, InputMode, system, world } from "@minecraft/server";
 import { wave } from "../core/arm.js";
 import { on } from "../core/bus.js";
-import { alive } from "../core/combat.js";
+import { alive, passed } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { every, guard, later, report } from "../core/time.js";
 import { GEAR } from "../data/gear.js";
@@ -157,20 +157,22 @@ every(1, () => {
 }, "Halten");
 
 // ------------------------------------------------------------------------------------------- Zuschlagen
-/** Wann jeder zuletzt ausgeholt hat, und womit. */
+/** Wann jeder zuletzt ausgeholt hat, und wann davor. */
 const swings = new Map();
 world.afterEvents.playerSwingStart.subscribe(guard("Ausholen", ({ player, swingSource }) => {
-  if (swingSource === "Attack" || swingSource === "Mine") swings.set(player.id, system.currentTick);
+  if (swingSource === "Attack" || swingSource === "Mine") swings.set(player.id, [system.currentTick, swings.get(player.id)?.[0]]);
 }));
 
-/** Wie weit er ausgeholt hat, 0 bis 1 (Java: getAttackStrengthScale). Nur schwere Waffen mit einer Fähigkeit brauchen das; allen anderen gibt ihr JSON eine Pause. */
-export function strength(player, stack) {
+/** Wie weit er ausgeholt hat, 0 bis 1 (Java: getAttackStrengthScale). Nur schwere Waffen mit einer Fähigkeit brauchen das; allen anderen gibt ihr JSON eine Pause.
+ *  `at`: Der Hieb fiel schon in diesem Tick und wird jetzt erst weitergereicht – dann ist der Schwung, der ihn führte, schon gemeldet und zählt nicht. */
+export function strength(player, stack, at) {
   const interval = SLOW[short(stack?.typeId)];
   if (!interval) return 1;
-  return Math.min(1, (system.currentTick - (swings.get(player.id) ?? -100) + 0.5) / interval);
+  const [last = -100, before = -100] = swings.get(player.id) ?? [], since = at === undefined ? system.currentTick - last : at - (last >= at ? before : last);
+  return Math.min(1, (since + 0.5) / interval);
 }
 
-/** Treffer dieses Ticks: Was vor dem Schaden galt (Sprungschlag, Wucht), braucht man danach noch. */
+/** Der letzte Hieb jedes Spielers: Was vor dem Schaden galt (Sprungschlag, Wucht), braucht man danach noch. */
 const struck = new Map();
 
 onDamage("Waffen", 10, hit => {
@@ -183,22 +185,20 @@ onDamage("Waffen", 10, hit => {
   const extra = points => void (hit.amount += points * share);
   const fix = GEAR[name]?.fix;
   if (fix) extra(fix);
-  const full = strength(player, stack);
-  const now = { falling: falling(player), full, tick: hit.now, player };
-  struck.set(hit.target.id, now);
+  const now = { falling: falling(player), full: strength(player, stack, passed(hit.target)?.at), tick: hit.now };
+  struck.set(player.id, now);
   if (definition?.bonus) run(name, "bonus", definition.bonus, hit, context(player, stack, { target: hit.target, amount: hit.amount, falling: now.falling, extra, share }));
 });
 // Wer nicht ganz ausgeholt hat, trifft schwächer – auch mit dem, was Verzauberungen, Runen und Schmiedegüte dazugeben (craft/gear.js, Reihenfolge 15)
 onDamage("Waffen: nicht ausgeholt", 16, hit => {
-  const now = struck.get(hit.target.id);
-  if (hit.melee && !hit.scripted && now?.tick === hit.now && now.player.id === hit.attacker?.id && now.full < 1) hit.amount *= 0.2 + now.full * now.full * 0.8;
+  const now = hit.melee && !hit.scripted ? struck.get(hit.attacker.id) : undefined;
+  if (now?.tick === hit.now && now.full < 1) hit.amount *= 0.2 + now.full * now.full * 0.8;
 });
 
 afterDamage("Waffen", hit => {
   if (!hit.melee || hit.scripted || !isPlayer(hit.attacker)) return;
   const stack = hit.weapon, definition = definitionOf(stack);
-  const before = struck.get(hit.target.id);
-  struck.delete(hit.target.id);
+  const note = struck.get(hit.attacker.id), before = note && hit.now - note.tick <= 3 ? note : undefined;       // (ein weitergereichter Hieb kommt einen Tick später an)
   const blow = GEAR[short(stack?.typeId)]?.knockback;
   if (blow && hit.target.isValid) knock(hit.attacker, hit.target, blow);
   if (!definition?.hit) return;

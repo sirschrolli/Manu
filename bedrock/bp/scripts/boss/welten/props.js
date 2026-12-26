@@ -3,13 +3,13 @@
 //
 //   const hat = prop(boss, "magic_hat", from, { life: 120, yaw: 90,
 //     tick(p, i) { p.go(punkt); p.face(yaw, pitch); if (i === 40) p.stage(1); },      // gleitet in diesem Tick genau dorthin
-//     hit(p, hit) { … },                                                              // getroffen: { attacker, amount, cause, projectile }
+//     hit(p, hit) { … },                                                              // getroffen (`hit` wie in core/damage.js)
 //     end(p) { … } });                                                                // seine Zeit ist um (nicht, wenn der Boss vergeht)
 //   hat.remove();
 //
 //   dart(boss, "magic_card", from, dir, 1.15, { damage: 5, size: 0.4, look: 2, … })   Geschoss, das das Script führt (siehe unten)
-import { hurt } from "../../core/combat.js";
-import { onDamage } from "../../core/damage.js";
+import { hurt, relay } from "../../core/combat.js";
+import { CAUGHT, onDamage } from "../../core/damage.js";
 import { every, report, soon } from "../../core/time.js";
 import { dist } from "../../core/vec.js";
 import { fx, height, middle, midst, stands, unit, wallAt, width, yawOf } from "../core/index.js";
@@ -177,7 +177,7 @@ export const propsOf = (boss, kind) => [...props.values()].filter(p => p.boss ==
 export const clearProps = (boss, kind) => propsOf(boss, kind).forEach(p => p.remove());
 
 /** Gibt einen Treffer an den Boss weiter (Glied, Arm): `share` davon kommt an. */
-export const passOn = (p, hit, share = 1) => p.boss.valid && hurt(p.boss.entity, hit.amount * share, hit.attacker?.isValid ? hit.attacker : undefined, hit.cause, { quiet: true });
+export const passOn = (p, hit, share = 1) => p.boss.valid && relay(p.boss.entity, hit, hit.amount * share, CAUGHT);
 
 every(1, () => {
   let owner, there;                                           // ob es seinen Boss noch gibt, wird für alle seine Requisiten nur einmal gefragt
@@ -220,11 +220,10 @@ every(1, () => {
 }, "Requisiten der Bosse");
 
 // Kein Treffer verletzt sie selbst: Wer sie trifft, dem antwortet ihr `hit` – einen Augenblick später, denn hier darf die Welt noch nicht verändert werden
-onDamage("Requisiten der Bosse", 205, hit => {
+onDamage("Requisiten der Bosse", CAUGHT, hit => {
   const p = props.get(hit.target.id);
   if (!p) return;
   hit.cancel = true;
   if (!p.hit || !hit.attacker || hit.attacker.id === p.boss.entity.id) return;
-  const { attacker, amount, cause } = hit, projectile = !!hit.projectile;
-  soon(() => p.valid && p.boss.valid && p.hit(p, { attacker, amount, cause, projectile }), "Requisite getroffen");
+  soon(() => p.valid && p.boss.valid && p.hit(p, hit), "Requisite getroffen");
 });

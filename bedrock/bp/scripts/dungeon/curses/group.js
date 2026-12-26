@@ -1,14 +1,14 @@
 // Flüche und Segen für Gruppen: Sie wirken nur, solange mindestens zwei im Dungeon mitspielen.
 import { system, world } from "@minecraft/server";
-import { ask, emit, on } from "../../core/bus.js";
-import { alive, culprit, heal, hurt, push } from "../../core/combat.js";
+import { ask, emit } from "../../core/bus.js";
+import { alive, heal, hurt, push } from "../../core/combat.js";
 import { afterDamage, onDamage } from "../../core/damage.js";
 import { give, left, might } from "../../core/effects.js";
 import { line, particle, sound } from "../../core/fx.js";
 import { setStats } from "../../core/stats.js";
 import { t, title } from "../../core/text.js";
 import { guard, later } from "../../core/time.js";
-import { xpOf, xpOfBoss } from "../../craft/gear.js";
+import { moreXp } from "../../craft/wisdom.js";
 import { bane, together, under, visitOf } from "../banes.js";
 import { publish } from "../../hero/names.js";
 import { DungeonBane } from "../generated/bane.js";
@@ -31,8 +31,6 @@ const up = (entity, y = 1) => ({ ...entity.location, y: entity.location.y + y })
 const matesOf = (dungeon, player) => dungeon.party.filter(other => other.id !== player.id);
 const pick = list => list[Math.floor(Math.random() * list.length)];
 const all = (party, color, key, ...args) => party.forEach(player => say(player, color, key, ...args));
-/** Gerufene Gebeine geben keine Erfahrung (mobs/beasts/dungeon/crypt.js). */
-const SUMMONED = "kaw_bone_summon";
 /** Was sich ein Gruppenfluch je Dungeon merkt (bis alle fort sind). */
 const memos = new Map();
 const memoOf = dungeon => memos.get(dungeon.index) ?? memos.set(dungeon.index, {}).get(dungeon.index);
@@ -142,27 +140,19 @@ together("SHARED_LOOP", (dungeon, party) => {
   memo.leaps = now() + 2400;
   for (const player of party) if (visitOf(player)) rewind(player, visitOf(player).memo, "shared_loop");
 });
-/**
- * Die Erfahrungskugeln eines Gegners (`xp` legt das Spiel selbst hin): Ein Champion gibt dreimal so viel, unter dem Segen der Weisheit gibt jeder doppelt so
- * viel, und geteilte Erfahrung bekommen alle – und die Hälfte mehr.
- */
-export function reward(killer, xp, dimension, at, champion = false) {
-  if (!(xp > 0) || killer?.typeId !== "minecraft:player" || !killer.isValid || !(champion || visitOf(killer))) return;
-  const all = xp * (champion ? 3 : 1) * (under(killer, DungeonBane.WISDOM) ? 2 : 1), mates = under(killer, DungeonBane.SHARED_EXPERIENCE) ? matesOf(visitOf(killer).dungeon, killer) : [];
-  if (mates.length) {
-    const each = Math.round(all * 1.5);
-    for (const player of [killer, ...mates]) {
-      const amount = player === killer ? each - xp : each;
-      player.addExperience(amount);
-      emit("xp_given", { player, amount });
-    }
-  } else if (all > xp) dimension.spawnXp({ x: at.x, y: at.y + 0.5, z: at.z }, all - xp);
-}
-world.afterEvents.entityDie.subscribe(guard("Erfahrung im Dungeon", ({ deadEntity: dead, damageSource }) => {
-  // (Wächter und Endgegner zählen unten: Ihre Erfahrung legt das Gerüst der Bosse hin)
-  if (dead.isValid && !dead.hasTag(SUMMONED) && !dead.hasTag(TAG.boss)) reward(culprit(damageSource), xpOf(dead), dead.dimension, dead.location, dead.hasTag(TAG.champion));
-}));
-on("boss_defeated", ({ id, killer, dimension, at }) => at && reward(killer, xpOfBoss(id), dimension, at));
+// Die Erfahrungskugeln eines Gegners (craft/wisdom.js): Unter dem Segen der Weisheit gibt jeder doppelt so viel …
+moreXp(52, (xp, { killer }) => (under(killer, DungeonBane.WISDOM) ? xp * 2 : xp));
+/** … und geteilte Erfahrung bekommen zuletzt alle, und die Hälfte mehr. (Die Kugeln, die das Spiel selbst hinlegt, hebt der Sieger auf: Er bekommt den Rest.) */
+moreXp(90, (xp, { killer, base }) => {
+  const mates = under(killer, DungeonBane.SHARED_EXPERIENCE) ? matesOf(visitOf(killer).dungeon, killer) : [], each = Math.round(xp * 1.5);
+  if (!mates.length) return xp;
+  for (const player of [killer, ...mates]) {
+    const amount = player === killer ? each - base : each;
+    player.addExperience(amount);
+    emit("xp_given", { player, amount });
+  }
+  return base;
+});
 
 // ------------------------------------------------------------------------------------------------ Rollen
 const told = new Set();

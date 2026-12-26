@@ -166,6 +166,21 @@ function awaken(realm, hall, room, bit, player) {
   say(player, room.spots.length > 1 ? "awaken_two" : "awaken");
   mirrors.touch();
 }
+/** Spiegelbild -> wie oft es schon nicht zu finden war */
+const missing = new Map();
+/** Ist eines fort, ohne zu zerspringen (friedlich, ein Befehl), obwohl der ganze Saal geladen ist, gilt es nach zehn Sekunden als zersprungen – sonst bliebe das Tor für immer zu. */
+function recount(realm, hall) {
+  if (hall.open || !hall.images.length || (hall.rooms & ALL) !== ALL || !ROOMS.every(({ spots }) => realm.isChunkLoaded(from(hall, spots[0])))) return;
+  const left = hall.images.filter(id => {
+    const times = world.getEntity(id)?.isValid ? 0 : (missing.get(id) ?? 0) + 1;
+    if (times && times < 20) missing.set(id, times);
+    else missing.delete(id);
+    return times < 20;
+  });
+  if (left.length === hall.images.length) return;
+  hall.images = left;
+  mirrors.touch();
+}
 /** Das Spiegeltor zerspringt: Der Weg zum Schatz ist frei. */
 function openGate(realm, hall) {
   if (hall.open || hall.images.length || (hall.rooms & ALL) !== ALL) return;
@@ -194,6 +209,7 @@ every(10, () => {
       awaken(player.dimension, hall, room, 1 << i, player);
     });
     // (nach einem Neustart mitten im letzten Zerspringen)
+    recount(player.dimension, hall);
     if (!hall.open && !hall.images.length) openGate(player.dimension, hall);
   }
 }, "Spiegelreich");

@@ -19,10 +19,10 @@ export function placeFor(dimension, at, id, ticks, states, force = false) {
     if (!block || (!force && !free(dimension, spot))) return false;
     const { list } = placed.data;
     const known = list.find(e => e[0] === dimension.id && e[1] === spot.x && e[2] === spot.y && e[3] === spot.z);
-    const until = system.currentTick + ticks;
-    if (known) known[5] = until;
-    else list.push([dimension.id, spot.x, spot.y, spot.z, block.typeId, until, block.permutation.getAllStates()]);
-    block.setPermutation(BlockPermutation.resolve(id, states));
+    const until = system.currentTick + ticks, laid = BlockPermutation.resolve(id, states);
+    if (known) [known[5], known[7]] = [until, laid.type.id];
+    else list.push([dimension.id, spot.x, spot.y, spot.z, block.typeId, until, block.permutation.getAllStates(), laid.type.id]);
+    block.setPermutation(laid);
     placed.touch();
     return true;
   } catch {
@@ -30,11 +30,12 @@ export function placeFor(dimension, at, id, ticks, states, force = false) {
   }
 }
 
-function restore([dimension, x, y, z, id, , states]) {
+/** Stellt wieder hin, was vorher dort stand – außer jemand hat inzwischen selbst etwas dorthin gesetzt. */
+function restore([dimension, x, y, z, id, , states, laid]) {
   try {
     const block = world.getDimension(dimension).getBlock({ x, y, z });
     if (!block) return false;
-    block.setPermutation(BlockPermutation.resolve(id, states));
+    if (!laid || block.typeId === laid || block.isAir || block.isLiquid) block.setPermutation(BlockPermutation.resolve(id, states));
     return true;
   } catch {
     return false;

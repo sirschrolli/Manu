@@ -16,7 +16,7 @@ import { reside } from "../scene.js";
 import { randomName } from "./names.js";
 import { enlist, manOf, save, strike, today } from "./roster.js";
 import { mind, think } from "./brain.js";
-import { fallen, hurt, guard as shielding, blocked } from "./wounds.js";
+import { blocked, fallen, glance, hurt } from "./wounds.js";
 import { FOLLOW, SOLDIERS, START_RATIONS, TYPES, isWoman, typeName } from "./types.js";
 import { levelFor, minLevel, strength, total } from "./veterancy.js";
 import { standNear } from "../../core/walk.js";
@@ -116,7 +116,7 @@ export function person(type, rank = 0) {
 }
 
 fighters(SOLDIERS, {
-  adopt, stats, think, hurt, guard: shielding, blocked, die: fallen,
+  adopt, stats, think, hurt, glance, blocked, die: fallen,
   start(f) {
     dress(f);
     hands(f, 0);

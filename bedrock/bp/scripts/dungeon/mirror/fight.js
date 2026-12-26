@@ -1,19 +1,18 @@
 // Wie Spiegelbilder kämpfen: Jedes schlägt, schießt oder wirft mit dem, was es führt – und verwunden kann es nur, wer mit demselben Gegenstand zuschlägt
 // (mit leeren Händen nur leere Hände). Ein Schatten („Doppelgänger“, „Gefallene Schatten“) ist verwundbar wie jeder andere.
 import { system, world } from "@minecraft/server";
-
+import { borne } from "../../core/armor.js";
 import { onDamage } from "../../core/damage.js";
 import { particle, sound } from "../../core/fx.js";
 import { t, actionbar } from "../../core/text.js";
 import { guard } from "../../core/time.js";
+import { difficulty } from "../../mobs/strike.js";
 import { TAG } from "../tags.js";
 import { inGerman } from "../words.js";
 import { dress, enliven, heldBy, mirrorWriting } from "./image.js";
 
 const IMAGE = "kingdomsatwar:mirror_image", SHADE = "kaw_schatten";
 const isImage = entity => entity?.isValid && entity.typeId === IMAGE;
-/** Pfeile und Dreizack treffen mindestens so hart (Bogen und Armbrust haben keinen Hiebschaden). */
-const SHOT = 6, FIST = 2;
 
 /**
  * Ein Spiegelbild dieses Spielers mit diesem Gegenstand; `shade`: sein Schatten (verwundbar). Leben hat es doppelt so viel wie der Spieler, mindestens vierzig.
@@ -58,11 +57,12 @@ onDamage("Spiegelbild", 201, hit => {
 });
 /** Der Name eines Gegenstands nach seiner Kennung. */
 const nameOf = id => (id.startsWith("minecraft:") ? { translate: `item.${id.slice(10)}.name` } : { translate: `item.${id}` });
-// Es trifft so hart wie der Gegenstand, den es führt
+// Es trifft so hart wie der Gegenstand, den es führt – und wie jeder Feind je nach Schwierigkeit und durch die Rüstung hindurch
 onDamage("Hieb eines Spiegelbilds", 12, hit => {
-  if (!isImage(hit.attacker) || hit.attacker.getDynamicProperty("kaw:owner")) return;
-  const damage = hit.attacker.getDynamicProperty("kaw:schaden");
-  if (damage) hit.amount = Math.max(damage, hit.projectile ? SHOT : FIST);
+  const { attacker, target, cause } = hit;
+  if (!isImage(attacker) || attacker.getDynamicProperty("kaw:owner")) return;
+  const raw = attacker.getDynamicProperty("kaw:schaden");
+  if (raw) hit.amount = borne(target, target.typeId === "minecraft:player" ? difficulty(raw) : raw, cause);
 });
 world.afterEvents.entityDie.subscribe(guard("Spiegelbild zerspringt", ({ deadEntity: foe }) => {
   if (foe.typeId !== IMAGE || !foe.isValid) return;

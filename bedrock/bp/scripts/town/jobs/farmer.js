@@ -15,7 +15,7 @@ import { JOBS } from "../types.js";
 import { bagCount, carry, closing, deliver, gatherAll, has, haul, jobless, spend, ticks } from "./goods.js";
 
 const RIPE = 7, LOAD = 24;
-const SEEDS = { "minecraft:wheat": "minecraft:wheat_seeds", "minecraft:carrots": "minecraft:carrot", "minecraft:potatoes": "minecraft:potato", "minecraft:beetroot": "minecraft:beetroot_seeds",
+export const SEEDS = { "minecraft:wheat": "minecraft:wheat_seeds", "minecraft:carrots": "minecraft:carrot", "minecraft:potatoes": "minecraft:potato", "minecraft:beetroot": "minecraft:beetroot_seeds",
   "kingdomsatwar:barley": "kingdomsatwar:barley_seeds", "kingdomsatwar:cabbages": "kingdomsatwar:cabbage_seeds", "kingdomsatwar:onions": "kingdomsatwar:onion", "kingdomsatwar:tomatoes": "kingdomsatwar:tomato_seeds",
   "kingdomsatwar:garlic_crop": "kingdomsatwar:garlic" };
 const TILLABLE = new Set(["minecraft:dirt", "minecraft:grass_block", "minecraft:coarse_dirt"]);

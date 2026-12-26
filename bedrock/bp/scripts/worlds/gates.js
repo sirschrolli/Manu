@@ -39,9 +39,9 @@ const say = (player, color, key) => actionbar(player, color, t(key));
 async function cross(player, to, at, prepare) {
   return realmOf(to) ? travel(player, to, at, { prepare }) : crossing(player, world.getDimension(to), at, prepare);
 }
-/** Zwei Blöcke vor der Unterkante, mit dem Rücken zum Tor; ist es dort zu eng, auf der anderen Seite. */
+/** Zwei Blöcke vor der Unterkante, mit dem Rücken zum Tor; ist es dort zu eng, auf der anderen Seite. Auch unter Wasser (Versunkener Tempel), nur nicht in Lava. */
 function before(dimension, foot, axis) {
-  const out = outward(axis), free = at => [0, 1].every(up => { const found = see(dimension, { ...at, y: at.y + up }); return found && !isFirm(found) && !found.isLiquid; });
+  const out = outward(axis), free = at => [0, 1].every(up => { const found = see(dimension, { ...at, y: at.y + up }); return found && !isFirm(found) && !(found.isLiquid && found.typeId.endsWith("lava")); });
   for (const way of [1, -1]) {
     const at = shift(foot, axis, 0, 0, 2 * way);
     if (free(at) && isFirm(see(dimension, { ...at, y: at.y - 1 }))) return { x: at.x + 0.5, y: at.y, z: at.z + 0.5, yaw: yawOf({ x: out.x * way, z: out.z * way }) };

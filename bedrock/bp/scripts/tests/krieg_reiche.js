@@ -2,7 +2,7 @@
 import { ItemStack, world } from "@minecraft/server";
 import { dye } from "../craft/tailor.js";
 import { equip, placesOf, unequip } from "../hero/worn.js";
-import { fools } from "../war/realm/disguise.js";
+import { fools, suspected } from "../war/realm/disguise.js";
 import { announceVillage, hoist, villagePrice } from "../war/realm/villages.js";
 import { alert, eyesOn, intruder } from "../war/realm/watch.js";
 import { gameTime } from "../core/clock.js";
@@ -12,6 +12,7 @@ import { standNear } from "../core/walk.js";
 import { count, give, total as purse } from "../core/coins.js";
 import { alive } from "../core/combat.js";
 import { answers, probe } from "./lib/probe.js";
+import { endTown, newTown } from "./lib/siedlung.js";
 import { settleCell } from "../world/plan.js";
 import { share } from "../war/fighter.js";
 import { raise } from "../war/army/men.js";
@@ -235,6 +236,12 @@ probe("Reiche: Farben, Gefangene, Dörfer", async ({ ok, equal, player, dimensio
   await wait(30);
   ok(!knight.target, "greift einen der Seinen an");
   equal(eyesOn(me).eye, 2, "der Ritter sieht genau hin");
+  // geht er ihm aus den Augen, verfliegt der Verdacht nach und nach, bis nichts davon bleibt
+  const doubted = suspected(me), spot = me.location;
+  me.teleport({ x: at.x - 11.5, y: at.y, z: at.z + 0.5 });
+  await wait(140);
+  equal([doubted, suspected(me)], [true, false], "Verdacht: aus der Nähe, sieben Sekunden später in der Ferne");
+  me.teleport(spot);
   await wait(150);
   equal(fools(me, realm), false, "nach sieben Sekunden nicht enttarnt");
   await wait(20);
@@ -279,9 +286,10 @@ probe("Reiche: Karte und Heerhaufen", async ({ ok, equal, player, dimension, at,
   ok(rows.length === 11 && rows.every(row => row.length > 17), `Karte ${rows.map(r => r.length)}`);
   answers(me, [1, "kaw.war.back"]);
   await openMap(me);
-  // ein Heerhaufen zieht zum Banner (eine gedachte Siedlung auf der Platte)
+  // ein Heerhaufen zieht zum Banner (eine Siedlung auf der Platte: Ohne sie zöge er gleich wieder ab)
   declareWar(realm, me.id);
-  const town = { id: "probe", owner: me.id, rulers: [], name: "Probstadt", dim: "minecraft:overworld", banner: [0, 120, 0], up: true, tier: 0, buildings: {}, people: [] };
+  me.teleport({ x: 2.5, y: 120, z: 2.5 });
+  const town = newTown(me, dimension, { x: 0, y: 120, z: 0 }, "Probstadt");
   // Ein ebenes Feld bis zum Sammelplatz (die Welt der Proben ist hier Meer) – und genau dort, wo sie sich am liebsten sammeln, stehen zwei Türme: Von oben führt
   // kein Weg fort, und früher stand dann der ganze Haufen still. (Ohne das Feld war es eine Spitze bei 33, 78, -8, fünfzehn Blöcke über dem Meer.)
   const field = block => {
@@ -294,7 +302,7 @@ probe("Reiche: Karte und Heerhaufen", async ({ ok, equal, player, dimension, at,
   me.addEffect("resistance", 20000, { amplifier: 255, showParticles: false });      // (auf ebenem Feld sind sie schnell bei ihm)
   for (let i = 0; i < 6; i++) await wait(10);
   const raid = march(realm, me, town, { roles: ["captain", "footman", "footman", "archer", "crossbowman"] });
-  if (!ok(!!raid, "kein Sammelplatz")) return;
+  if (!ok(!!raid, "kein Sammelplatz")) return endTown(town);
   equal(raid.muster[1], 120, "gesammelt wird auf dem Feld, nicht auf dem Turm");
   // Wer doch einmal oben steht, kommt herunter
   const lone = muster(dimension, "footman", realm, { x: towers[1][0] + 0.5, y: 133, z: towers[1][1] + 0.5 }, { raid: "probe", goal: town.banner });
@@ -316,7 +324,14 @@ probe("Reiche: Karte und Heerhaufen", async ({ ok, equal, player, dimension, at,
   equal(raids().some(r => r.id === raid.id), false, `der Heerhaufen ist geschlagen (${raid.dead} von ${raid.total}, ${men.filter(f => f.entity.isValid).map(f => `${f.role.id} ${f.yields ? "ergibt sich" : share(f).toFixed(2)}`)})`);
   const loot = dimension.getEntities({ type: "minecraft:item", location: { x: 0.5, y: 121, z: 0.5 }, maxDistance: 4 }).map(e => e.getComponent("minecraft:item").itemStack.typeId);
   ok(loot.includes("kingdomsatwar:silver_coin") || count(me, "kingdomsatwar:silver_coin") >= 4, `Kriegskasse ${loot}`);
+  // gibt es die Siedlung nicht mehr, zieht der nächste gleich wieder ab
+  makePeace(realm.id, me.id);
+  const next = march(realm, me, town, { roles: ["captain", "footman"] });
+  endTown(town);
+  await wait(50);
+  ok(next && (next.home !== undefined || !raids().includes(next)), "der Heerhaufen belagert eine Siedlung, die es nicht mehr gibt");
   reset(realm.id);
+  dimension.runCommand("setblock 0 120 0 air");
   build("air");
   field("air");
 }, { seconds: 120 });

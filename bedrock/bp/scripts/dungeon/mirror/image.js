@@ -9,6 +9,8 @@ const WORN = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, Equip
 const SLOTS = { Head: "slot.armor.head", Chest: "slot.armor.chest", Legs: "slot.armor.legs", Feet: "slot.armor.feet", Mainhand: "slot.weapon.mainhand" };
 /** Womit es kämpft: Davon hängt ab, wie es die Arme hält (Eigenschaft kingdomsatwar:weapon) und ob es schießt. */
 export const WEAPON = { MELEE: 0, BOW: 1, CROSSBOW: 2, TRIDENT: 3 };
+/** So hart trifft sein Pfeil (Grundschaden zwei, mal dem Tempo von 1,6, aufgerundet) und sein geworfener Dreizack. */
+const ARROW = 4, TRIDENT = 8;
 
 export const weaponOf = item => (/crossbow$/.test(item?.typeId) ? WEAPON.CROSSBOW : /(^|[:_])bow$/.test(item?.typeId) ? WEAPON.BOW : /trident$/.test(item?.typeId) ? WEAPON.TRIDENT : WEAPON.MELEE);
 
@@ -33,7 +35,7 @@ export function dress(image, player, item) {
   const kind = weaponOf(held);
   image.setProperty("kingdomsatwar:weapon", kind);
   image.setDynamicProperty(HELD, held?.typeId);
-  image.setDynamicProperty("kaw:schaden", weaponDamage(held));
+  image.setDynamicProperty("kaw:schaden", kind === WEAPON.MELEE ? weaponDamage(held) : kind === WEAPON.TRIDENT ? TRIDENT : ARROW);
   // (ein Verbündeter vom Ring der Spiegelbilder weiß schon, wie er kämpft: hero/worn_effects.js)
   if (!image.getDynamicProperty("kaw:owner")) image.triggerEvent(FIGHTS[kind]);
 }

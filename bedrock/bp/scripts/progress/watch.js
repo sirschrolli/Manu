@@ -2,6 +2,7 @@
 // Ereignisse; nur Umsehen (alle drei Sekunden) und Wege (jede Sekunde) muss man selbst nachmessen.
 import { EntityInitializationCause, EquipmentSlot, InputButton, ButtonState, world } from "@minecraft/server";
 import { ask, on } from "../core/bus.js";
+import { culprit } from "../core/combat.js";
 import { afterDamage } from "../core/damage.js";
 import { everyone } from "../core/everyone.js";
 import { wallAt } from "../core/ray.js";
@@ -15,7 +16,7 @@ import { muster } from "./links.js";
 import { add, has, set } from "./store.js";
 
 const isPlayer = entity => entity?.typeId === "minecraft:player";
-const SIGHT = 16, SEARCH = 26, ANGLE = 0.35, LOOKS = 8;
+const SIGHT = 16, SEARCH = 26, ANGLE = 0.35, LOOKS = 8, MIMIC = "kingdomsatwar:mimic";
 /** Landschaften: eigene ohne Namensraum, die von Minecraft mit. */
 export const inLand = (player, id) => happened(player, "l", id.replace(/^kingdomsatwar:/, ""));
 /** Welten stehen im Verzeichnis alle ohne Namensraum und heißen wie in Java. */
@@ -42,7 +43,8 @@ export function look(player) {
   const eye = player.getHeadLocation(), ahead = player.getViewDirection();
   const found = [];
   for (const entity of player.dimension.getEntities({ location: player.location, maxDistance: SEARCH, excludeTypes: ["minecraft:player", "minecraft:item", "minecraft:xp_orb", "minecraft:arrow"] })) {
-    if (!waiting("s", entity.typeId).some(entry => !has(player, entry)) || entity.getEffect("invisibility")) continue;
+    // (eine Mimik, die gerade als Truhe dasteht, verrät sich nicht)
+    if (!waiting("s", entity.typeId).some(entry => !has(player, entry)) || entity.getEffect("invisibility") || entity.typeId === MIMIC && entity.getProperty("kingdomsatwar:awake") !== 1) continue;
     const { center: middle, extent } = entity.getAABB();
     if (dist(middle, eye) <= SIGHT + 4 * extent.x && dot(norm(sub(middle, eye)), ahead) >= ANGLE) found.push([entity, middle]);
   }
@@ -258,18 +260,26 @@ watch("entitySpawn", "Zucht", ({ entity, cause }) => {
     if (last?.id === entity.typeId && Math.abs(world.getAbsoluteTime() - last.at) < 1200) return raised(player, entity.typeId);
   }
 });
-watch("entityDie", "Tod", ({ deadEntity }) => {
+watch("entityDie", "Tod", ({ deadEntity, damageSource }) => {
   if (!isPlayer(deadEntity)) return;
   add(deadEntity, "deaths");
   set(deadEntity, "alive", 0);
+  // wer ihn umbrachte, den kennt er jetzt, auch wenn er ihn nie sah
+  const foe = culprit(damageSource);
+  if (foe && !isPlayer(foe)) happened(deadEntity, "s", foe.typeId);
 });
 
 // ------------------------------------------------------------------------------------------------------------------ Was andere ansagen
-on("enemy_killed", ({ player, id }) => {
-  happened(player, "s", id);
-  counted(player, "k", id);
+/** Er hat es erlegt – oder es starb kurz nach seinem Hieb an etwas anderem (feats.js; `foe`: ein Ungeheuer, nur sie zählen dann auch für ihre Art). */
+const slew = ({ player, id, foe = true }) => {
+  if (foe) {
+    happened(player, "s", id);
+    counted(player, "k", id);
+  }
   add(player, "mob_kills");
-});
+};
+on("enemy_killed", slew);
+on("credited", slew);
 on("tamed", ({ player, id }) => {
   happened(player, "s", id);
   happened(player, "t", id);

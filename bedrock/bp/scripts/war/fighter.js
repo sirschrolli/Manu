@@ -11,6 +11,7 @@
 // Leben: Das Spiel kennt je Wesensart nur eine feste Zahl. Wer mehr aushält (Rang, Stufe, wehrhaftes Reich), nimmt entsprechend weniger Schaden;
 // `life(f)`, `fullLife(f)` und `mend(f, n)` rechnen in seinen wirklichen Lebenspunkten.
 import { system, world } from "@minecraft/server";
+import { ARMORED, clad, dented } from "../core/armor.js";
 import { health } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { guard, report } from "../core/time.js";
@@ -203,18 +204,13 @@ export function mend(f, amount) {
 }
 
 // ------------------------------------------------------------------------------------------------ Rüstung und Schild
-/** Dagegen hilft Rüstung (wie in Java; Sturz, Zauber, Ertrinken nicht). */
-const ARMORED = new Set(["entityAttack", "projectile", "entityExplosion", "blockExplosion", "contact", "lava", "fire", "magma", "campfire", "soulCampfire", "thorns", "lightning", "anvil", "fallingBlock",
-  "stalactite", "ramAttack", "maceSmash", "fireworks"]);
-export const through = (damage, armor, tough) => 1 - Math.min(20, Math.max(armor / 5, armor - 4 * damage / (tough + 8))) / 25;
-
 /** Steht der Angreifer vor ihm (im Schutz des Schilds)? */
 export function inFront(entity, from) {
   const look = entity.getViewDirection(), p = entity.location;
   return look.x * (from.x - p.x) + look.z * (from.z - p.z) > 0;
 }
 
-onDamage("Kämpfer: Rüstung", 100, hit => {
+onDamage("Kämpfer: Rüstung", 160, hit => {
   const f = all.get(hit.target.id);
   if (!f) return;
   const from = hit.projectile?.location ?? hit.attacker?.location;
@@ -224,8 +220,9 @@ onDamage("Kämpfer: Rüstung", 100, hit => {
     system.run(() => f.entity.isValid && f.handler.blocked?.(f, hit));
     return;
   }
+  f.handler.glance?.(f, hit);                                            // (was schon vor der Rüstung abgleitet)
   const { armor, tough, health: full } = stats(f);
-  if (ARMORED.has(hit.cause)) hit.amount *= through(hit.amount, armor, tough);
+  if (ARMORED.has(hit.cause)) hit.amount = clad(hit, ...dented(hit, armor, tough));
   if (f.brave > hit.now) hit.amount *= 0.8;                              // der Hauptmann steht dabei
   f.handler.guard?.(f, hit);
   hit.amount *= native(f) / full;

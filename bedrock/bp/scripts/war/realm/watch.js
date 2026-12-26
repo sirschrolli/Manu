@@ -18,13 +18,13 @@ import { FOLLOW } from "../army/types.js";
 import { captiveOf } from "../bounty/captive.js";
 import { allTowns, townOf } from "../links.js";
 import { scene } from "../scene.js";
-import { kindOf } from "../sides.js";
-import { NEAR, THRONE, burnt, fools, unmask, watched, wears } from "./disguise.js";
+import { kindOf, sideOf } from "../sides.js";
+import { NEAR, THRONE, burnt, fools, suspected, unmask, watched, wears } from "./disguise.js";
 import { landContains, watchers } from "./land.js";
 import { enemies, fealty } from "./lords.js";
 import { shortName } from "./realms.js";
 import { atWar } from "./state.js";
-import { deaths, engage } from "./warriors.js";
+import { deaths, engage, intrudes } from "./warriors.js";
 
 // ------------------------------------------------------------------------------------------------ Verkleidet unter Wachen
 const EYES = { knight: 2, captain: 2, lord: 3 }, ALARM = 24;
@@ -46,24 +46,25 @@ export function eyesOn(player) {
   }
   return { f: best, eye, throne };
 }
-/** Enttarnt: Wer in der Nähe ist, geht auf ihn los. */
+/** Enttarnt: Wer in der Nähe ist und ihn nun für einen Eindringling hält, geht auf ihn los (nicht, wer mit ihm einen Vertrag hat). */
 export function expose(player, realm) {
   unmask(player, realm);
+  const { dimension, location } = player, seen = { e: player, id: player.id, p: location, kind: kindOf(player), side: sideOf(player) };
   for (const f of everyFighter()) {
-    if (f.w?.r === realm.id && !f.target && !f.yields && !f.w.lord && f.entity.isValid && f.entity.dimension.id === player.dimension.id && far(f.entity.location, player.location) <= ALARM && sees(f.entity, player)) engage(f, player, true);
+    if (f.w?.r === realm.id && !f.target && !f.yields && !f.w.lord && f.entity.isValid && f.entity.dimension.id === dimension.id && far(f.entity.location, location) <= ALARM && intrudes(f, seen)) engage(f, player, true);
   }
 }
 const masked = new Map();
-/** Ein Blick auf einen Verkleideten (einmal je Sekunde). */
+/** Ein Blick auf einen Verkleideten (einmal je Sekunde). Sieht ihn niemand mehr an, verfliegt der Verdacht nach und nach. */
 export function inspect(player) {
   const { f, eye, throne } = eyesOn(player), realm = f?.realm ?? masked.get(player.id);
   if (!realm) return;
-  masked.set(player.id, realm);
   if (watched(player, realm, eye)) {
     masked.delete(player.id);
     return void expose(player, realm);
   }
-  if (!eye && !watched(player, realm, 0)) masked.delete(player.id);
+  if (suspected(player)) masked.set(player.id, realm);
+  else masked.delete(player.id);
   if (throne) emit("feat", { player, id: "kingdoms/throne_spy" });
 }
 every(20, () => {

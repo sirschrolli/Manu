@@ -144,6 +144,8 @@ function hostile(side, seen) {
   const dx = Math.abs(seen.p.x - c.x), dz = Math.abs(seen.p.z - c.z), dy = seen.p.y - c.y;
   return dx < c.half && dz < c.half && dy > -12 && dy < 48 || war && Math.hypot(dx, dz) < 64;
 }
+/** Hält dieser Krieger ihn für einen Eindringling? `seen`: { e, id, p, kind, side } wie in scene.js. */
+export const intrudes = (f, seen) => hostile(f.side, seen);
 const flies = seen => seen.kind.dragon && !seen.e.isOnGround;
 function wants(f, seen, at) {
   const { w, role } = f, far = Math.hypot(seen.p.x - at.x, seen.p.y - at.y, seen.p.z - at.z);

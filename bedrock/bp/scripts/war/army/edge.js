@@ -1,15 +1,16 @@
 // Was an der Waffe hängt, die ein Spieler seinem Soldaten gegeben hat: Schmiedegüte, Rune, Fluch und alle Verzauberungen. In Java kämpft der Soldat mit genau diesem
 // Stück, und dort rechnet Minecraft das alles für jedes Wesen (EnchantmentHelper, EnchantPower, ForgeQuality, RuneEffects); hier rechnen wir es ihm an. Zwei Dinge gelten
 // auch in Java nur für Spieler: dass Verzauberungen auf starken Waffen stärker wirken, und der Blutzoll.
-import { pared } from "../../core/armor.js";
 import { heal, push } from "../../core/combat.js";
+import { onDamage } from "../../core/damage.js";
 import { apply } from "../../core/effects.js";
 import { particle } from "../../core/fx.js";
 import { rand } from "../../core/vec.js";
-import { boss, dragon, spark, undead } from "../../craft/gear.js";
+import { boss, breachOf, dragon, spark, undead } from "../../craft/gear.js";
 import { curseOf, forgeOf, magicOf, runeOf, vanillaAll } from "../../craft/pieces.js";
 import { GRADES } from "../../data/recipes_forge.js";
 import { blade } from "../fight.js";
+import { fighterOf } from "../fighter.js";
 import { gearStack } from "./gear.js";
 
 const NONE = { grade: 0, magic: {}, book: {} };
@@ -52,8 +53,15 @@ blade.sharpen = ({ me }, target, amount) => {
     more += 1 + 1.5 * magic.thunderstrike;
     spark(target);
   }
-  return magic.armor_breaker ? pared(target, amount + more, armor => armor * (1 - 0.12 * magic.armor_breaker)) : amount + more;
+  return amount + more;
 };
+// Rüstungsbrecher und Durchbruch wirken erst an der Rüstung des Getroffenen
+onDamage("Rüstungsbrecher im Heer", 18, hit => {
+  const f = hit.projectile ? undefined : fighterOf(hit.attacker);
+  if (!f?.me?.w) return;
+  const { magic, book } = traits(f.me.w), breach = breachOf(magic, book, hit.target);
+  if (breach) hit.breach = breach;
+});
 /** Was der Treffer außer dem Schaden tut. */
 blade.bite = ({ me, entity }, target) => {
   if (!me?.w || !target.isValid) return;
