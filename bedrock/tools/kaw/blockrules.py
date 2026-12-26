@@ -238,7 +238,9 @@ class Spec:
             out["minecraft:movable"] = {"movement_type": "immovable"}
         elif d["piston"] == "POPPED" or PART in self.plan.values:
             out["minecraft:movable"] = {"movement_type": "popped"}
-        fire = _flammable(self.ctx).get(f"{MOD}:{self.name}", {"ignite_odds": 0, "burn_odds": 0})
+        # (was es nur in Bedrock gibt, das Holz des Blauregentals etwa, brennt wie sein Vorbild: dazu.py)
+        fires = _flammable(self.ctx)
+        fire = fires.get(f"{MOD}:{self.name}") or d["burns"] and fires.get(d.get("like")) or {"ignite_odds": 0, "burn_odds": 0}
         if d["burns"] or fire["ignite_odds"]:
             # (zweierlei: Lava steckt auch an, was selbst nicht verbrennt – Türen, Teppiche, Pilzhüte –, und Laub der Meeresbäume lässt sie in Ruhe)
             out["minecraft:flammable"] = {"catch_chance_modifier": fire["ignite_odds"], "destroy_chance_modifier": fire["burn_odds"], "lava_flammable": "always" if d["burns"] else "never"}

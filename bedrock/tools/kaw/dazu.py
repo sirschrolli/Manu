@@ -233,6 +233,7 @@ class Dazu:
         if is_block:
             value = json.loads(move(json.dumps(self.java["blocks"][full])))
             value["name"] = f"block.{MOD}.{new}"
+            value["like"] = full          # (sein Vorbild: Was dort nur in den Daten der Java-Mod steht, etwa wie gut es brennt, gilt auch hier)
             merge(value, copy.deepcopy(block or {}))
             self.blocks[fresh] = value
         if full in self.java["items"]:
