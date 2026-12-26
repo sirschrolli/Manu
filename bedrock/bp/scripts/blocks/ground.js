@@ -39,6 +39,8 @@ const SOFT = new RegExp([
   "(tripwire_hook|trip_wire|egg|frame|wheat|carrots|potatoes|beetroot|_stem|nether_wart|cocoa|scaffolding|conduit|farmland|grass_path|leaves|_leaves_flowered|_crop|lichen|vein|sea_pickle|decorated_pot|heavy_core)$",
   "^(reeds|tallgrass|deadbush|light_block.*|structure_void|moving_block|bubble_column|spore_blossom|honey_block|slime|mud_brick_wall|mangrove_roots|barrier|border_block)$",
 ].join("|"));
+/** … und was nur so klingt: volle Blöcke */
+const WHOLE = /^(sea_lantern|dirt_with_roots|muddy_mangrove_roots)$/;
 
 export function firm(block, face) {
   if (!block) return true;
@@ -55,7 +57,7 @@ export function firm(block, face) {
     return lower(face) === permutation.getState("minecraft:cardinal_direction");
   }
   if (typeId.startsWith("kingdomsatwar:")) return ((FIRM[name] ?? 63) & BIT[face]) !== 0;
-  return !SOFT.test(name);
+  return WHOLE.test(name) || !SOFT.test(name);
 }
 
 /** Trägt die Mitte dieser Seite etwas Schmales (Kette, Kronleuchter, Krone)? Dann genügt auch ein Zaun oder eine Mauer. */

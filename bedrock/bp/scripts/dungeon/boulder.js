@@ -121,7 +121,7 @@ function crush(own) {
     const p = victim.location;
     if (Math.abs(p.x - pos.x) > RADIUS + 0.45 || Math.abs(p.z - pos.z) > RADIUS + 0.45 || p.y > pos.y + SIZE + 0.1 || p.y < pos.y - 1.8 || age - (hits.get(victim.id) ?? -100) < 10 || !springs(victim)) continue;
     hits.set(victim.id, age);
-    if (!trapHurt(victim, 4 + 40 * own.speed)) continue;
+    if (!trapHurt(victim, 4 + 40 * own.speed, "contact", "rolling_boulder")) continue;
     const push = 0.6 + 2.6 * own.speed;
     if (victim.typeId === "minecraft:player") victim.applyKnockback({ x: dir.x * push, z: dir.z * push }, 0.45);
     else victim.applyImpulse({ x: dir.x * push, y: 0.45, z: dir.z * push });

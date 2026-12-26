@@ -190,8 +190,10 @@ function* air({ size, relief, x, z }) {
   return { y: Math.min(200, s.high + 30), cost: s.none / 4 };
 }
 
-/** Lavameer der Unterwelt: die Oberfläche muss offen sein */
-function* lava({ spec, size, dimension, x, z, must }) {
+/** Lavameer der Unterwelt: die Oberfläche muss offen sein – wo Brücken bis in den Fels reichen (tools/kaw/pflege_esse.py), nur in der Mitte (`info.core`: wie weit).
+ *  `info.lift`: So hoch über dem Boden des Musters liegt sein eigener Lavasee. */
+function* lava({ spec, size: whole, dimension, x, z, must }) {
+  const { core, lift = 0 } = spec.info ?? {}, size = core ? [-core, -core, core, core] : whole;
   let good = 0, n = 0;
   for (let i = 0; i < 4; i++) {
     yield;
@@ -207,7 +209,7 @@ function* lava({ spec, size, dimension, x, z, must }) {
     }
   }
   if (good < n * (must ? 0.35 : 0.7)) return undefined;
-  return { y: LAVA + 1, cost: n - good + Math.max(0, spec.box[4] - 40) / 10 };
+  return { y: LAVA + 1 - lift, cost: n - good + Math.max(0, spec.box[4] - 40) / 10 };
 }
 
 /** Der Boden einer Höhle in der Unterwelt: fester Fels, darüber Luft. */

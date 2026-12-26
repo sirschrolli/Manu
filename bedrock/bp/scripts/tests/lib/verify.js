@@ -9,9 +9,16 @@ import { work } from "../../world/pace.js";
 const X = 2400, Y = 130, Z = 2400;
 /** Was sich von selbst ändert: Gras wird unter Steinen zu Erde, Wasser fließt. */
 const SAME = [/grass_block|dirt|podzol|mycelium/, /water|kelp/, /lava/, /cauldron/, /(sand|gravel|andesite|sandstone)$/];
+/** Was nur in seinem eigenen Gelände hält – im Meer, an Höhlendecken, auf Endstein oder Wüstensand –, darf auf der Wiese der Probe abfallen. */
+const HOMESICK = {
+  sea: /anemone|tube_worms|glow_algae|sea_grape|seagrass|kelp|coral|moon_lily|reeds|sugar_cane|pickle|skull|cocoa|glow_lichen/,
+  rock: /hanging_roots|dripstone|glow_lichen|sculk_vein|hanging_moss|grass|seeds|fern|bush|stick|eyeblossom|cluster|shard/,
+  land: /chorus|cactus|ash_|soul_reeds|glimmer_vines|dry_grass|ladder|glow_lichen|sugar_cane|reeds/,
+};
+const homesick = (site, id) => HOMESICK[/^(seabed|water|coast)$/.test(site.ground) ? "sea" : site.ground === "rock" ? "rock" : "land"].test(id);
 const short = id => String(id).replace(/^\w+:/, "");
 
-function* compare(spec, dimension, lost) {
+function* compare(site, spec, dimension, lost) {
   let n = 0;
   for (const [i, [a, b, c]] of spec.tiles.entries()) {
     const tile = world.structureManager.get(`kaw:${spec.name}_${i}`), { x: sx, y: sy, z: sz } = tile.size;
@@ -21,7 +28,7 @@ function* compare(spec, dimension, lost) {
           const want = tile.getBlockPermutation({ x, y, z })?.type.id;
           if (!want || want === "minecraft:air") continue;
           const now = dimension.getBlock({ x: X + a + x, y: Y + b + y, z: Z + c + z })?.typeId;
-          if (now !== want && !SAME.some(kind => kind.test(want) && (kind.test(now) || short(want).includes("kelp")))) {
+          if (now !== want && !homesick(site, short(want)) && !SAME.some(kind => kind.test(want) && (kind.test(now) || short(want).includes("kelp")))) {
             const key = `${short(want)}→${short(now)}`;
             if (!lost.has(key)) lost.set(key, [0, [a + x, b + y, c + z]]);
             lost.get(key)[0]++;
@@ -34,20 +41,23 @@ function* compare(spec, dimension, lost) {
   return n;
 }
 
-/** Setzt die Bauwerke [Art, Spielart] nacheinander, vergleicht sie mit ihren Kacheln und räumt sie ganz ab. */
-export async function verify(list, { ok, dimension, wait }) {
+/** Ein Dorf steht aus Häusern zusammen (sie kommen nach den Wegen, darum zählen nur sie): [{ name, tiles }, …], bei allen anderen das Bauwerk selbst */
+const pieces = spec => (spec.parts ? spec.parts.map((part, i) => ({ name: `${spec.name}/${part.n ?? i}`, tiles: part.tiles, floor: part.floor })).filter(part => part.floor !== undefined) : [spec]);
+const boxOf = spec => (spec.parts ? [0, 1, 2, 3, 4, 5].map(i => Math[i < 3 ? "min" : "max"](...spec.parts.map(part => part.box[i]))) : spec.box);
+
+/** Setzt die Bauwerke [Art, Spielart] nacheinander, vergleicht sie mit ihren Kacheln und räumt sie ganz ab. `reach`: So weit reichen sie von der Mitte aus. */
+export async function verify(list, { ok, dimension, wait }, reach = 56) {
   let built = 0;
-  await withLoaded(dimension, { x0: X - 50, z0: Z - 50, x1: X + 50, z1: Z + 50 }, async () => {
+  await withLoaded(dimension, { x0: X - reach, z0: Z - reach, x1: X + reach, z1: Z + reach }, async () => {
     for (const [kind, variant] of list) {
-      const spec = SITES[kind].variants[variant], [x0, y0, z0, x1, y1, z1] = spec.box, high = Math.min(300, Y + y1 + 2);
+      const spec = SITES[kind].variants[variant], [x0, y0, z0, x1, y1, z1] = boxOf(spec), high = Math.min(300, Y + y1 + 2), lawn = Math.min(90, reach - 11);
       await empty(dimension, { x: X + x0 - 3, y: Math.max(Y + y0, 60), z: Z + z0 - 3 }, { x: X + x1 + 3, y: high, z: Z + z1 + 3 });
-      dimension.runCommand(`fill ${X - 45} ${Y - 1} ${Z - 45} ${X + 45} ${Y - 1} ${Z + 45} grass_block`);
+      for (const [a, b] of [[-lawn, 0], [1, lawn]]) dimension.runCommand(`fill ${X + a} ${Y - 1} ${Z - lawn} ${X + b} ${Y - 1} ${Z + lawn} grass_block`);
       await raise(kind, { dimension, x: X, y: Y, z: Z, variant, level: false });
       await wait(15);
       const lost = new Map(), area = { location: { x: X + x0, y: Y + y0 - 3, z: Z + z0 }, volume: { x: x1 - x0 + 1, y: y1 - y0 + 6, z: z1 - z0 + 1 } };
-      await work(compare(spec, dimension, lost), "Vergleich");
-      // (Tang wächst nur im Wasser: Auf der Wiese fällt er ab)
-      const items = dimension.getEntities({ ...area, type: "minecraft:item" }).filter(e => !/kelp|seagrass/.test(e.getComponent("minecraft:item")?.itemStack.typeId ?? ""));
+      for (const piece of pieces(spec)) await work(compare(SITES[kind], piece, dimension, lost), "Vergleich");
+      const items = dimension.getEntities({ ...area, type: "minecraft:item" }).filter(e => !homesick(SITES[kind], short(e.getComponent("minecraft:item")?.itemStack.typeId ?? "")));
       built++;
       const sum = [...lost.values()].reduce((s, [n]) => s + n, 0);
       if (sum || items.length) {
@@ -55,7 +65,7 @@ export async function verify(list, { ok, dimension, wait }) {
         const fell = [...new Set(items.map(e => short(e.getComponent("minecraft:item")?.itemStack.typeId)))].slice(0, 8).join(" ");
         console.warn(`[KAW] MESS ${kind}/${variant} ${spec.name}: ${sum} anders – ${what}; ${items.length} Gegenstände: ${fell}`);
       }
-      ok(sum <= 12 && items.length <= 6, `${kind}/${variant} (${spec.name}): ${sum} Blöcke anders, ${items.length} Gegenstände am Boden`);
+      ok(sum <= 12 && items.length <= (spec.parts ? 12 : 6), `${kind}/${variant} (${spec.name}): ${sum} Blöcke anders, ${items.length} Gegenstände am Boden`);
       // ganz abräumen: Der Nächste ist vielleicht kleiner, und was hier noch abfällt, zählt nicht für ihn
       await empty(dimension, { x: X + x0 - 1, y: Y + y0, z: Z + z0 - 1 }, { x: X + x1 + 1, y: high, z: Z + z1 + 1 });
       await wait(10);
@@ -66,5 +76,7 @@ export async function verify(list, { ok, dimension, wait }) {
   return built;
 }
 
-/** Alle Spielarten der Arten, die aus Kacheln bestehen (Dörfer stehen aus einzelnen Häusern zusammen) */
+/** Alle Spielarten der Arten, die aus einem Stück bestehen */
 export const everything = (kinds = Object.keys(SITES)) => kinds.filter(k => SITES[k]).flatMap(k => SITES[k].variants.map((spec, i) => [spec.tiles ? k : null, i])).filter(([k]) => k);
+/** Alle Dörfer */
+export const villages = () => Object.entries(SITES).flatMap(([kind, site]) => site.variants.map((spec, i) => [spec.parts ? kind : null, i])).filter(([kind]) => kind);

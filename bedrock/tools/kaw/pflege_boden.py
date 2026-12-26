@@ -81,11 +81,6 @@ EXTRA = {f"site/{kind}_{ground}/{n}": (f"site/{kind}/{n}", kind, ground)
          for ground in grounds for n in range(3)}
 
 
-def extra(source) -> list:
-    """Die Namen der abgeleiteten Muster, deren Vorbild es in dieser Quelle gibt."""
-    return [name for name, (base, _, _) in EXTRA.items() if base in source]
-
-
 def derive(name: str, sample):
     """Zieht dem Wiesenmuster den Boden seiner neuen Gegend an."""
     from .structures import bedded

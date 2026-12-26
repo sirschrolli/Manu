@@ -11,6 +11,7 @@ import { InputPermissionCategory, system, world } from "@minecraft/server";
 import { armorLets, armorPoints } from "./armor.js";
 import { alive } from "./combat.js";
 import { afterDamage, onDamage } from "./damage.js";
+import { epitaph } from "./epitaph.js";
 import { particle } from "./fx.js";
 import { setStats, stat } from "./stats.js";
 import { read, write } from "./store.js";
@@ -260,6 +261,7 @@ define("bleeding", {
   harmful: true,
   tick(entity, stage) {
     entity.applyDamage(stage, { cause: "magic" });
+    epitaph(entity, "bleeding");
     for (let i = 0; i < 5; i++) {
       particle(entity.dimension, "kingdomsatwar:effect", { x: entity.location.x + Math.random() * 0.6 - 0.3, y: entity.location.y + 0.7 + Math.random() * 0.4, z: entity.location.z + Math.random() * 0.6 - 0.3 },
         { "variable.color": { red: 0.5, green: 0.02, blue: 0.02 } });

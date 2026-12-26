@@ -6,6 +6,7 @@ import math
 import re
 
 import numpy as np
+from scipy import ndimage
 
 from .pflege import AIR, BACK, K, M, SIDES, STEP, Work, _noise_at, cone, is_air, is_full, is_soft, lantern, ring_stair, rule, slab, stairs
 
@@ -533,4 +534,78 @@ def relics(sample):
     x, y, z = max(spots, key=lambda p: _noise_at(p[0], 77, p[2]))
     work.put(x, y, z, work.at(*taken[0]), True)
     work.data(x, y, z, {k: v for k, v in finds[0]["nbt"].items() if k not in ("x", "y", "z")})
+    return work.done()
+
+
+@rule(r"shadow/crystal_mine/\d+")
+def crystal_mine(sample):
+    """Die Halle und die Stollen liegen 26 Blöcke tief. In Java ist dort überall Fels; auf Bedrock ist das Land der Schattenwelt nur vierzehn Schichten dick, darunter
+    ist nichts: Man stünde in offenen Stollen über dem Abgrund, und die Kristalle fielen von den Wänden. Darum bringt die Mine ihren Fels mit."""
+    work = Work(sample)
+    ours = work.cells >= 0
+    lying = np.array([work.o[1] + k < -2 for k in range(ours.shape[1])])[None, :, None]
+    hull = ndimage.binary_dilation(ours & lying, np.ones((3, 3, 3), bool), iterations=2) & ~ours & lying
+    for cell in np.argwhere(hull):
+        x, y, z = (int(v) + o for v, o in zip(cell, work.o))
+        work.put(x, y, z, K + ("deep_shadow_stone[axis=y]" if y < -10 else "shadow_stone"), True)
+    return work.done()
+
+
+@rule(r"(site|tower|lair)/.*(ice|frost).*")
+def icicles(sample):
+    """Eiszapfen unter umgedrehten Treppen: In Java bleiben sie hängen, bis jemand sie anstößt, auf Bedrock fallen sie sofort."""
+    work, loose = Work(sample), []
+    for x, y, z in sorted(work.find(r"^kingdomsatwar:icicle"), key=lambda p: -p[1]):
+        above = work.at(x, y + 1, z)
+        if above and not is_full(above) and "icicle" not in above:
+            loose.append((x, y, z))
+            work.put(x, y, z, AIR, True)
+    return work.done() if loose else sample
+
+
+@rule(r"site/(ember|lost)_gate/\d+")
+def gateway(sample):
+    """Im Rahmen der Pforten ist wirklich Platz: Steht dort Gras oder ein Hang, ließe sich das Tor sonst nicht entzünden."""
+    work = Work(sample)
+    frame = work.find(r"^minecraft:(crying_)?obsidian")
+    axis = min((0, 2), key=lambda a: len({p[a] for p in frame if p[1] > 1}))
+    plane = max({p[axis] for p in frame}, key=lambda v: sum(p[axis] == v for p in frame))
+    upright = [p for p in frame if p[axis] == plane]
+    along = 2 - axis
+    low, high = min(p[along] for p in upright), max(p[along] for p in upright)
+    bottom, top = min(p[1] for p in upright), max(p[1] for p in upright)
+    for a in range(low + 1, high):
+        for y in range(bottom + 1, top):
+            at = (a, y, plane) if axis == 2 else (plane, y, a)
+            if not work.at(*at):
+                work.put(*at, AIR, True)
+    return work.done()
+
+
+#: Bruchstücke des Abgrunds, von deren Rand etwas ins Nichts stürzt (WorldShardFeature: jedes dritte aufrechte; der Export hat keins davon getroffen)
+FALLS = {"lands_7": "water", "ember_2": "lava", "shadow_7": "water", "seam_6": "water", "great_3": "water", "great_7": "water"}
+
+
+@rule(r"feature/abyss/shards_(lands_7|ember_2|shadow_7|seam_6|great_3|great_7)")
+def world_falls(sample):
+    """Eine Quelle in der Oberfläche, am äußersten Rand: Dort ist bis ganz nach unten nichts mehr im Weg."""
+    work = Work(sample)
+    solid = work.table(is_full)
+    X, Y, Z = solid.shape
+    middle = np.argwhere(solid).mean(axis=0)
+    best = None
+    for x, y, z in np.argwhere(solid & ~np.concatenate([solid[:, 1:], np.zeros_like(solid[:, :1])], axis=1)):
+        if y < middle[1] - 1:
+            continue
+        ways = [(a, c) for a, c in STEP.values() if not (0 <= x + a < X and 0 <= z + c < Z) or not (work.cells[x + a, :y + 1, z + c] >= 0).any()]
+        beside = sum(0 <= x + a < X and 0 <= z + c < Z and solid[x + a, y, z + c] for a, c in STEP.values())
+        if len(ways) == 1 and beside == 3 and solid[x, y - 1, z]:
+            far = float(np.hypot(x - middle[0], z - middle[2]))
+            best = max(best or (-1.0, 0, 0, 0), (far, int(x), int(y), int(z)))
+    if best is None:
+        return sample
+    _, x, y, z = best
+    x, y, z = x + work.o[0], y + work.o[1], z + work.o[2]
+    work.put(x, y, z, f"{M}{FALLS[sample.name.split('shards_')[1]]}[level=0]", True)
+    work.put(x, y + 1, z, AIR, True)
     return work.done()

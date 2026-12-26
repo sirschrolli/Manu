@@ -182,6 +182,14 @@ function* dome(slate, x, y, z, [radius, high]) {
   yield* sift(slate, x - wide, y - 1, z - wide, x + wide, y - 1, z + wide, "minecraft:lava", { excludeTypes: ["minecraft:air", "minecraft:lava", "minecraft:flowing_lava", "minecraft:bedrock"] }, inside);
 }
 
+/** Auch um die Wachtürme am Ende der Brücken (spec.info.towers, tools/kaw/pflege_esse.py) ist der Fels geschmolzen: [Halbmesser, Scheitelhöhe] */
+const NICHE = [9, 17];
+function* niche(slate, x, y, z, [radius, high]) {
+  const inside = (px, py, pz) => ((px - x) ** 2 + (pz - z) ** 2) / radius ** 2 + (Math.max(0, py - y) / high) ** 2 < 1;
+  yield* sift(slate, x - radius, y, z - radius, x + radius, y + high - 1, z + radius, "minecraft:air", { excludeTypes: ["minecraft:air", "minecraft:bedrock"] }, inside);
+  yield* sift(slate, x - radius, y - 1, z - radius, x + radius, y - 1, z + radius, "minecraft:lava", { excludeTypes: ["minecraft:air", "minecraft:lava", "minecraft:flowing_lava", "minecraft:bedrock"] }, inside);
+}
+
 /**
  * Wohin das Tor einer Burg zeigt: { x, z, out } – die Richtung und wie weit das Bauwerk dorthin reicht. Die kleineren strecken ihr Torhaus vor, bei den Stammburgen
  * liegt der Thron dem Tor gegenüber. (An allen zwanzig Entwürfen nachgesehen: Das Fallgitter liegt immer auf der Mittelachse.)
@@ -225,6 +233,7 @@ async function single(site, spec, { dimension, x, y, z, relief, level: flat, spr
   }
   const [x0, y0, z0, x1, y1, z1] = spec.box, cave = DOMES[spec.info?.sample];
   if (cave) await work(dome(slate, x, y, z, cave), "Glutdom");
+  for (const [tx, tz] of spec.info?.towers ?? []) await work(niche(slate, x + tx, y, z + tz, NICHE), "Glutdom");
   // unter der Erde: erst den Kies ringsum festigen, sonst rutscht er in die Räume
   if (site.ground === "rock" || y + y1 < 40) await work(steady(slate, x + x0 - 1, Math.max(y + y0, dimension.heightRange.min), z + z0 - 1, x + x1 + 1, y + (site.ground === "rock" ? Math.min(y1, 28) : y1 + 2), z + z1 + 1), "Festigen");
   const gate = flat && site === SITES.realm_castle && gateOf(spec);
@@ -274,8 +283,8 @@ function* drape(slate, name, part, { x, z }, height, clean = false, late = slate
   }
 }
 
-/** So viel muss rings um ein Bauwerk geladen sein: so weit wird geebnet, gerodet und gemäht (um die Aschenesse: ihr Dom). */
-const RIM = 20, RIM_DOME = 34;
+/** So viel muss rings um ein Bauwerk geladen sein: so weit wird geebnet, gerodet und gemäht (die Aschenesse reicht mit ihren Brücken weiter als ihr Dom). */
+const RIM = 20, RIM_DOME = 4;
 /** Der Kasten in der Welt, der für ein Bauwerk geladen sein muss: { x0, z0, x1, z1 } */
 export function grounds(kind, { x, z, variant = 0 }) {
   const spec = SITES[kind].variants[variant], rim = DOMES[spec.info?.sample] ? RIM_DOME : RIM, boxes = (spec.parts ?? [spec]).map(part => part.box);

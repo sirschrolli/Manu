@@ -4,7 +4,6 @@ import { system, world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
 import { alive, effect, hurt } from "../core/combat.js";
 import { particle, sound } from "../core/fx.js";
-import { t, tell } from "../core/text.js";
 import { every, guard } from "../core/time.js";
 import { chance } from "../core/vec.js";
 import { creative, family, fireproof, isPlayer, spectator } from "../gear/lib.js";
@@ -19,10 +18,10 @@ const cool = e => !fireproof(e) && !e.getEffect("minecraft:fire_resistance");
 
 /** Kennung -> wann er zuletzt Schaden nahm: Mehr als einmal je halber Sekunde tut nichts weh. */
 const last = new Map();
-function harm(entity, amount, cause) {
+function harm(entity, amount, cause, death) {
   if (isPlayer(entity) && (creative(entity) || spectator(entity)) || system.currentTick - (last.get(entity.id) ?? -20) < 10) return false;
   last.set(entity.id, system.currentTick);
-  return hurt(entity, amount, undefined, cause);
+  return hurt(entity, amount, undefined, cause, { death });
 }
 const slow = (e, amplifier, ticks = 10) => effect(e, "slowness", ticks, amplifier, false);
 const moves = e => {
@@ -51,15 +50,11 @@ const INSIDE = {
 INSIDE.thornbriar = INSIDE.dragon_thorn = INSIDE.bramble;
 INSIDE.quagmire = INSIDE.quicksand;
 
-/** Was alle lesen, wenn es jemanden verschluckt hat */
-const SWALLOWED = { quicksand: "death.attack.kingdomsatwar.quicksand", quagmire: "death.attack.kingdomsatwar.quagmire" };
 /** Treibsand: langsam hinab – schneller, wer stillhält –, mit Springen mühsam wieder hinauf; wer bis über die Augen darin steckt, erstickt. */
 function sink(e, b, moving) {
   slow(e, 4);
   const deep = look(b.dimension, e.getHeadLocation());
-  if (deep && INSIDE[short(deep.typeId)] === sink && harm(e, 1, "suffocation") && isPlayer(e) && !alive(e)) {
-    for (const player of everyone()) tell(player, "§7", t(SWALLOWED[short(deep.typeId)], e.name));
-  }
+  if (deep && INSIDE[short(deep.typeId)] === sink) harm(e, 1, "suffocation", short(deep.typeId));
   if (!isPlayer(e) || e.isFlying) return;
   effect(e, "slow_falling", 10, 0, false);
   const struggling = e.inputInfo.getButtonState("Jump") === "Pressed";

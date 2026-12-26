@@ -1,5 +1,6 @@
 // Schaden, Stöße, Wirkungen.
 import { EntityDamageCause } from "@minecraft/server";
+import { epitaph } from "./epitaph.js";
 import { dist, norm, sub } from "./vec.js";
 
 export const alive = entity => {
@@ -26,13 +27,16 @@ export const isScripted = () => scripted > 0;
 let hushed = 0;
 export const isQuiet = () => hushed > 0;
 
-export function hurt(target, amount, source, cause = EntityDamageCause.entityAttack, { quiet = false } = {}) {
+/** `death`: Was alle lesen, wenn dieser Schaden einen Spieler das Leben kostet (epitaph.js) */
+export function hurt(target, amount, source, cause = EntityDamageCause.entityAttack, { quiet = false, death } = {}) {
   if (!alive(target)) return false;
   if (cause === "projectile") cause = EntityDamageCause.entityAttack;       // „projectile“ nimmt das Spiel nur mit dem Geschoss selbst an, sonst wirft es
   scripted++;
   if (quiet) hushed++;
   try {
-    return target.applyDamage(amount, source?.isValid ? { cause, damagingEntity: source } : { cause });
+    const done = target.applyDamage(amount, source?.isValid ? { cause, damagingEntity: source } : { cause });
+    if (death) epitaph(target, death, source);
+    return done;
   } finally {
     scripted--;
     if (quiet) hushed--;

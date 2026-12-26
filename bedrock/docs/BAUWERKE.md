@@ -135,6 +135,21 @@ Seit dem 23. Dezember 2026 gibt es Welten mit diesem Addon. Darum bleibt ab jetz
 - **Die Landformeln** in `worlds/*.js` (Rauschen, Höhen, Gegenden): Eine Änderung gäbe Kanten zwischen altem und neuem Land.
 - **Die Namen der Schlüssel**: `kaw:orte/<welt>/…` (Orte), `kaw:boden/<welt>/…` (fertiges Land, je Scholle eine Ziffer), `kaw:tore`, `kaw:spiegel`, `kaw:sterne`.
 
+## Was die Muster nach dem Export noch lernen (`tools/kaw/pflege*.py`)
+Die Muster kommen aus der Java-Mod (`export/bauwerke.tar.xz`, `export/gewaechse.tar.xz`). Beim Bau geht jedes durch `pflege.improve`, für die Kacheln wie für die ganzen Vorlagen des
+Weltgenerators. Nichts davon wird von Hand in Dateien gezeichnet; jede Spielart entsteht aus ihrer Nummer, also immer gleich.
+
+| Datei | Aufgabe |
+|---|---|
+| `pflege.py` | `Work`: ein Muster zum Umbauen (lesen, setzen, Treppenecken, Zäune); `@rule("Name…")` meldet eine Regel an; `EXTRA`/`derive`: Muster, die es im Export nicht gibt |
+| `pflege_burgen.py` | Burgen und Wachtürme der Reiche: Sockel, Gesims, Bogenfries, Portal, Hof, Säle |
+| `pflege_ruinen.py`, `pflege_lehm.py` | Burgruinen mit Ringmauer und Bergfried; Lehmdörfer mit Erkern, Sonnensegeln und Kuppeln |
+| `pflege_netze.py`, `pflege_esse.py` | ganze Wasserstollen; Aschenesse mit Brücken und Türmen, Flammenheiligtum mit Stegen (im Export stehen diese drei verkürzt) |
+| `pflege_orte.py`, `pflege_boden.py` | einzelne Orte; Spielarten für andere Böden (roter Sand, Schnee …), dazu `looks.py`: welche Spielart zu welchem Biom passt |
+
+Nach jeder Änderung: `python3 tools/pruefe_bauwerke.py --paket <Paket> 'site/castle*'` (schwebt etwas, hängt etwas ohne Halt, ist eine Tür zugemauert, eine Truhe unerreichbar oder leer, ein
+Raum stockfinster?), ein Bild mit `tools/bauwerk_schau.py` und auf dem Server `tests/pflege.js`, für alle Spielarten `tests/lang/pflege_alle.js`.
+
 ## Prüfen
 
 - `TESTS=tore` jedes Tor für sich hin und zurück, gebrochener Rahmen, Ankunft im Gedränge; `TESTS=welten` Ankunft, Land im Umkreis, Sturz in allen fünf Welten.

@@ -149,7 +149,7 @@ function caught(dungeon, player) {
   }
   say(player, "§4", "collapse_now");
   // („override“: Davor bewahrt kein Totem und kein Schutzengel)
-  hurt(player, 1e6, undefined, "override");
+  hurt(player, 1e6, undefined, "override", { death: "dungeon_collapse" });
   soon(() => {
     // (was ihn auch gerettet hat – im verschütteten Dungeon bleibt er nicht)
     if (player.isValid && alive(player) && dungeon.contains(player)) exit(player, dungeon);

@@ -27,9 +27,9 @@ export function layoutOf(dungeon, room) {
 export const closeTraps = dungeon => void (layouts.delete(dungeon.index), watched.delete(dungeon.index));
 
 /** Schaden einer Falle; Talente und Schmuck lassen weniger davon durch (oder nichts). */
-export function trapHurt(victim, amount, cause = "contact") {
+export function trapHurt(victim, amount, cause = "contact", death = "dungeon_trap") {
   const factor = victim.typeId === "minecraft:player" ? ask("trap_factor", { player: victim }, 1) : 1;
-  return factor > 0 && hurt(victim, amount * factor, undefined, cause);
+  return factor > 0 && hurt(victim, amount * factor, undefined, cause, { death });
 }
 
 // ------------------------------------------------------------------------------------------------ Bröckelplatten

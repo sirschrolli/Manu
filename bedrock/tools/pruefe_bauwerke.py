@@ -292,6 +292,10 @@ class Survey:
                     break
             if all(0 <= a < s for a, s in zip(anchor, shape)) and stand[tuple(anchor)]:
                 starts[tuple(anchor)] = True
+        if self.ground == "lava":                 # über die Lava kommt man an jeden Rand, der höchstens zwei Blöcke hoch liegt
+            open_side = ndimage.binary_dilation(self.cells < 0, np.array([[[0, 0, 0], [0, 1, 0], [0, 0, 0]], [[0, 1, 0], [1, 1, 1], [0, 1, 0]], [[0, 0, 0], [0, 1, 0], [0, 0, 0]]], bool))
+            low = np.array([0 <= y - self.sample.info.get("lift", 0) <= 2 for y in self.y])[None, :, None]
+            starts |= stand & open_side & low
         for cell in np.argwhere(starts):
             seen[tuple(cell)] = True
             queue.append(tuple(int(c) for c in cell))

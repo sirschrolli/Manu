@@ -111,8 +111,9 @@ class Work:
     """Ein Muster zum Umbauen: ein Feld mit Rand, dazu die Fragen, die ein Baumeister stellt."""
     TOP = 14
 
-    def __init__(self, sample, quarters: int = 0):
-        """`quarters`: Das Muster wird für die Arbeit um so viele Vierteldrehungen gedreht (Burgen: das Tor nach Süden) und am Ende zurück."""
+    def __init__(self, sample, quarters: int = 0, grow: int | None = None, depth: int = 0):
+        """`quarters`: Das Muster wird für die Arbeit um so viele Vierteldrehungen gedreht (Burgen: das Tor nach Süden) und am Ende zurück.
+        `grow`: so weit darf der Kasten nach jeder Seite wachsen, wenn es mehr sein muss als sonst; `depth`: ebenso nach unten."""
         self.sample, self.quarters = sample, quarters % 4
         origin, cells = sample.merged()
         self.java = sample.data["palette"] = [turn(state, quarters) for state in sample.data["palette"]]
@@ -122,10 +123,10 @@ class Work:
         self._turn_data(self.quarters)
         # so weit darf der Kasten wachsen
         self.reach = [min(GROW, (WIDEST - n) // 2) if n <= WIDEST else GROW for n in (cells.shape[0], cells.shape[2])]
-        px, pz = self.reach
-        self.o = (origin[0] - px, origin[1], origin[2] - pz)
-        self.cells = np.full((cells.shape[0] + 2 * px, cells.shape[1] + self.TOP, cells.shape[2] + 2 * pz), -1, np.int32)
-        self.cells[px:px + cells.shape[0], :cells.shape[1], pz:pz + cells.shape[2]] = cells
+        px, pz = self.reach = self.reach if grow is None else [grow, grow]
+        self.o = (origin[0] - px, origin[1] - depth, origin[2] - pz)
+        self.cells = np.full((cells.shape[0] + 2 * px, cells.shape[1] + depth + self.TOP, cells.shape[2] + 2 * pz), -1, np.int32)
+        self.cells[px:px + cells.shape[0], depth:depth + cells.shape[1], pz:pz + cells.shape[2]] = cells
         self.random = random.Random(f"pflege:{sample.name}")
         self.fresh, self.busy = [], set()
         for e in sample.data["entities"]:
@@ -332,5 +333,17 @@ def improve(sample):
     return sample
 
 
-from . import pflege_burgen, pflege_orte  # noqa: E402,F401  (melden ihre Regeln an)
-from .pflege_boden import EXTRA, derive, extra  # noqa: E402,F401
+from . import pflege_burgen, pflege_esse, pflege_lehm, pflege_netze, pflege_orte, pflege_ruinen  # noqa: E402,F401  (melden ihre Regeln an)
+from . import pflege_boden  # noqa: E402
+
+#: Muster, die nicht im Export stehen, sondern aus einem anderen entstehen: Name -> das Muster, aus dem es entsteht
+EXTRA = {**{name: base for name, (base, _, _) in pflege_boden.EXTRA.items()}, **pflege_netze.EXTRA}
+
+
+def extra(source) -> list:
+    """Die Namen der abgeleiteten Muster, deren Vorbild es in dieser Quelle gibt."""
+    return [name for name, base in EXTRA.items() if base in source]
+
+
+def derive(name: str, sample):
+    return (pflege_netze if name in pflege_netze.EXTRA else pflege_boden).derive(name, sample)

@@ -98,7 +98,7 @@ class Source:
 
     def sample(self, name) -> "Sample":
         if pflege and name in pflege.EXTRA:
-            return pflege.derive(name, self.sample(pflege.EXTRA[name][0]))
+            return pflege.derive(name, self.sample(pflege.EXTRA[name]))
         sample = Sample(name, json.load(io.TextIOWrapper(io.BytesIO(self.files[name + ".json"]()), "utf-8")), self.files[name + ".bin"]())
         # Verschönerungen (tools/kaw/pflege.py): Hier kommen alle vorbei, Kacheln wie ganze Vorlagen
         return pflege.improve(sample) if pflege else sample

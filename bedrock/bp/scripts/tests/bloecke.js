@@ -66,6 +66,8 @@ probe("Blöcke: verbinden und stützen", async ({ ok, equal, player, dimension: 
   equal([id(d, spot(at, 0, 2, 3)), state(d, spot(at, 0, 2, 3), "kaw:hanging")], ["steel_lantern", true], "Laterne hängt");
   sweep(d); d.setBlockType(spot(at, 0, 3, 3), "minecraft:air"); await wait(6);
   equal([id(d, spot(at, 0, 2, 3)), items(d, spot(at, 0, 1, 3), 5)], ["air", ["steel_lantern 1"]], "ohne Decke fällt sie herunter");
+  put(d, spot(at, -2, 3, 3), "minecraft:sea_lantern"); put(d, spot(at, -2, 2, 3), "chandelier"); put(d, spot(at, -3, 2, 3), "minecraft:stone"); await wait(6);
+  equal(id(d, spot(at, -2, 2, 3)), "chandelier", "unter einer Seelaterne hält der Kronleuchter");
   put(d, spot(at, 3, 1, 3), "minecraft:stone"); hold(me, K + "candle_sconce", 1);
   await act("useOnBlock", 0, spot(at, 3, 1, 3), "North"); await wait(4);
   equal([id(d, spot(at, 3, 1, 2)), state(d, spot(at, 3, 1, 2), "minecraft:cardinal_direction")], ["candle_sconce", "north"], "Leuchter an der Wand");

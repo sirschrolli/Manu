@@ -81,7 +81,7 @@ export function stone(dimension, shot, at, dir, direct) {
       continue;
     }
     if (!e.getComponent("minecraft:health") || !alive(e) || kindOf(e).inanimate) continue;
-    hurt(e, damage, shot.by, "blockExplosion");
+    hurt(e, damage, shot.by, "blockExplosion", { death: "siege_stone" });
     push(e, at, (heavy ? 2.4 : 1.7) * near, (heavy ? 0.5 : 0.35) * near);
   }
   const broken = breach(dimension, shot, at, dir);
@@ -134,7 +134,7 @@ export function bolt(shot, target, v) {
   if (friendly(shot, target)) return false;
   const speed = Math.hypot(v.x, v.y, v.z) || 1, damage = SIEGE.ballista.damage * Math.max(0.5, Math.min(1.2, speed / SIEGE.ballista.max)), at = target.getAABB().center, { dimension } = target;
   if (typeOf(target)) wreck.hurt(target, damage * 1.5);
-  else if (hurt(target, damage, shot.by, "projectile") && alive(target)) push(target, { x: at.x - v.x, y: at.y, z: at.z - v.z }, 2, 0.25);
+  else if (hurt(target, damage, shot.by, "projectile", { death: "ballista_bolt" }) && alive(target)) push(target, { x: at.x - v.x, y: at.y, z: at.z - v.z }, 2, 0.25);
   sound(dimension, "item.trident.hit", at, { volume: 1.4, pitch: 0.7 });
   particle(dimension, "crit", at, { count: 12, spread: 0.3, speed: 0.3 });
   return true;
@@ -170,7 +170,7 @@ export function ram(dimension, shot, head, dir, blow) {
   for (const e of dimension.getEntities({ location: { x: head.x + dir.x * 0.6, y: head.y - 0.8, z: head.z + dir.z * 0.6 }, maxDistance: 1.9 })) {
     if (!e.isValid || friendly(shot, e)) continue;
     if (typeOf(e)) wreck.hurt(e, 14);
-    else if (e.getComponent("minecraft:health") && alive(e) && hurt(e, SIEGE.battering_ram.damage, shot.by)) push(e, { x: e.location.x - dir.x, y: 0, z: e.location.z - dir.z }, 2.6, 0.35);
+    else if (e.getComponent("minecraft:health") && alive(e) && hurt(e, SIEGE.battering_ram.damage, shot.by, undefined, { death: "battering_ram" })) push(e, { x: e.location.x - dir.x, y: 0, z: e.location.z - dir.z }, 2.6, 0.35);
   }
   const hit = { x: head.x + dir.x * 0.5, y: head.y, z: head.z + dir.z * 0.5 }, spared = protection(dimension, head);
   let struck, thud, broke = 0;

@@ -61,6 +61,8 @@ FOOT = {"shard_spire": 1, "great_shard_spire": 3, "hanging_shard_spire": 1, "cor
 DROWNED = re.compile(r"^(coralwood|pearlwood)_tree$|^sea_(kelp|abyss)wood$|^coral$|vent_fields")
 #: Schwebt frei: Luft im Muster ist Luft, und Sand braucht auch am unteren Rand festen Stein
 LOOSE = ("shard_", "great_shard", "void_debris")
+#: Welche Spielarten des Exports es sein sollen (die Bruchlande sind Wiesen und Wälder „dazwischen Eis- und Wüstenstücke“, darunter auch kopfüber hängende)
+PICKS = {"shard_lands": (7, 5, 9, 4, 8), "great_shard": (7, 3, 1, 4, 0)}
 _TREE = {"tags": ["dirt", "grass"], "names": [K + n for n in ("ender_moss", "shadow_sand", "fae_moss", "glimmer_moss")] + ["minecraft:sand"]}
 _GREEN = {"names": ["minecraft:grass_block", "minecraft:dirt"]}
 #: Form -> worauf sie nur steht
@@ -154,6 +156,9 @@ class Flora:
             found.sort(key=lambda f: _loose(f[2], f[0], f[1]) if f[0][1] < 1 else 0)
         if name.startswith(("shard_", "great_shard")):      # die mittleren: weder Krümel noch Berge, die eine Scholle lahmlegen
             found.sort(key=lambda f: abs(int((f[1] >= 0).sum()) - (2100 if name.startswith("great") else 640)))
+        if name in PICKS:                                    # wo sonst nur Wüste herauskäme: von jeder Landschaft etwas
+            order = [f"feature/{paths[0]}_{n}" for n in PICKS[name]]
+            found.sort(key=lambda f: order.index(f[2].name) if f[2].name in order else len(order))
         return found
 
     # ------------------------------------------------------------------------------------------------ Böden und Blöcke

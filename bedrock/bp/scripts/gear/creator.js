@@ -2,6 +2,7 @@
 // und item/creator der Java-Mod.
 import { system } from "@minecraft/server";
 import { alive, heal } from "../core/combat.js";
+import { epitaph } from "../core/epitaph.js";
 import { later } from "../core/time.js";
 import { burstOf, circle, pillar, shake, shock } from "../magic/fx.js";
 import { aimed, away, ahead, body, burn, eyes, foe, fx, gear, hostile, inflict, near, pierce, roll, short, shove, sight, snd, strike, undead } from "./lib.js";
@@ -52,7 +53,9 @@ function lightSpear({ player, dimension, power }, from, look) {
       sparks(dimension, at, 1, 0.05, 0);
     },
     strike(victim, shot, at) {
-      if (pierce(victim, power(victim, 18), player, shot)) shove(victim, look.x * 0.5, 0.15, look.z * 0.5);
+      const hit = pierce(victim, power(victim, 18), player, shot);
+      epitaph(victim, "divine");
+      if (hit) shove(victim, look.x * 0.5, 0.15, look.z * 0.5);
       land(at);
     },
     ground: at => land(at),
