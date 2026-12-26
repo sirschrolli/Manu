@@ -15,20 +15,20 @@ import { placeFor } from "./temp.js";
 
 /**
  * Größe, Wirkungskreis, Dauer der Wirkung in Sekunden, fällt es (Blöcke je Tick²), Funken der Spur, Klang, Stoß. `direct`: trifft nur den, den es berührt;
- * `least`: so viel des Schadens bleibt am Rand (Anteil). `guided`: `guide(shot)` lenkt es (`shot.v`), `returns`: Ein Schlag wirft es zurück auf den Boss.
+ * `look`: Nummer der Gestalt (KINDS in tools/kaw/bossshots.py); `least`: so viel des Schadens bleibt am Rand (Anteil). `guided`: `guide(shot)` lenkt es (`shot.v`), `returns`: Ein Schlag wirft es zurück auf den Boss.
  */
 export const KINDS = {
-  fireball: { size: 1, radius: 3, seconds: 4, trail: "flame", hit: AFFLICT.burn, sound: ["GENERIC_EXPLODE", 1.6, 0.8], big: false },
-  meteor: { size: 2.2, radius: 4.2, seconds: 5, falls: 0.04, trail: "flame", hit: AFFLICT.burn, sound: ["GENERIC_EXPLODE", 3, 0.8], big: true },
-  ice_spear: { size: 1, radius: 2.6, seconds: 4, trail: "frost", hit: AFFLICT.freeze, sound: ["GLASS_BREAK", 1.6, 0.7] },
-  icicle: { size: 1.3, radius: 3, seconds: 4, falls: 0.04, trail: "frost", hit: AFFLICT.freeze, sound: ["GLASS_BREAK", 1.6, 0.7] },
-  thorn: { size: 0.8, radius: 2.4, seconds: 5, trail: "spore", hit: AFFLICT.poison, sound: ["SWEET_BERRY_BUSH_BREAK", 1.6, 0.8] },
-  seed: { size: 1, radius: 2.8, seconds: 4, falls: 0.04, trail: "spore", hit: AFFLICT.poison, sound: ["ROOTED_DIRT_BREAK", 1.6, 0.6], brambles: true },
-  boulder: { size: 2.2, radius: 4, seconds: 0, falls: 0.05, trail: "dust", sound: ["GENERIC_EXPLODE", 3, 0.5], push: 1.4, big: true },
-  rolling: { size: 2, radius: 3, seconds: 0, rolls: true, life: 90, trail: "dust", sound: ["GENERIC_EXPLODE", 3, 0.5], push: 1.4 },
-  spark: { size: 1.1, radius: 3.2, seconds: 2, trail: "spark", hit: AFFLICT.stun, sound: ["LIGHTNING_BOLT_IMPACT", 1.6, 1.2] },
-  bubble: { size: 1.5, radius: 3.2, seconds: 4, trail: "water", hit: AFFLICT.soak, sound: ["GENERIC_SPLASH", 1.6, 0.6], push: 1 },
-  soul_bolt: { size: 1.1, radius: 3, seconds: 3, trail: "shadow", hit: AFFLICT.wither, sound: ["SCULK_SHRIEKER_SHRIEK", 1.2, 1.4] },
+  fireball: { look: 2, size: 1, radius: 3, seconds: 4, trail: "flame", hit: AFFLICT.burn, sound: ["GENERIC_EXPLODE", 1.6, 0.8], big: false },
+  meteor: { look: 3, size: 2.2, radius: 4.2, seconds: 5, falls: 0.04, trail: "flame", hit: AFFLICT.burn, sound: ["GENERIC_EXPLODE", 3, 0.8], big: true },
+  ice_spear: { look: 0, size: 1, radius: 2.6, seconds: 4, trail: "frost", hit: AFFLICT.freeze, sound: ["GLASS_BREAK", 1.6, 0.7] },
+  icicle: { look: 1, size: 1.3, radius: 3, seconds: 4, falls: 0.04, trail: "frost", hit: AFFLICT.freeze, sound: ["GLASS_BREAK", 1.6, 0.7] },
+  thorn: { look: 4, size: 0.8, radius: 2.4, seconds: 5, trail: "spore", hit: AFFLICT.poison, sound: ["SWEET_BERRY_BUSH_BREAK", 1.6, 0.8] },
+  seed: { look: 5, size: 1, radius: 2.8, seconds: 4, falls: 0.04, trail: "spore", hit: AFFLICT.poison, sound: ["ROOTED_DIRT_BREAK", 1.6, 0.6], brambles: true },
+  boulder: { look: 6, size: 2.2, radius: 4, seconds: 0, falls: 0.05, trail: "dust", sound: ["GENERIC_EXPLODE", 3, 0.5], push: 1.4, big: true },
+  rolling: { look: 7, size: 2, radius: 3, seconds: 0, rolls: true, life: 90, trail: "dust", sound: ["GENERIC_EXPLODE", 3, 0.5], push: 1.4 },
+  spark: { look: 8, size: 1.1, radius: 3.2, seconds: 2, trail: "spark", hit: AFFLICT.stun, sound: ["LIGHTNING_BOLT_IMPACT", 1.6, 1.2] },
+  bubble: { look: 9, size: 1.5, radius: 3.2, seconds: 4, trail: "water", hit: AFFLICT.soak, sound: ["GENERIC_SPLASH", 1.6, 0.6], push: 1 },
+  soul_bolt: { look: 10, size: 1.1, radius: 3, seconds: 3, trail: "shadow", hit: AFFLICT.wither, sound: ["SCULK_SHRIEKER_SHRIEK", 1.2, 1.4] },
 };
 /**
  * Weitere Arten anmelden (eigenes Wesen über `entity`, seine Gestalt als Nummer oder Name über `look`, eigene Folgen über `burst(shot, ort)`; `flat`: voller Schaden

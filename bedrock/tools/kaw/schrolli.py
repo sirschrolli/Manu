@@ -764,7 +764,8 @@ def shots(ctx) -> None:
                                                      "textures": [f"Array.schein[{LOOK}]"], "ignore_lighting": True}
     old = [c if isinstance(c, dict) else {c: "1"} for c in d["render_controllers"]]
     d["render_controllers"] = [{name.replace("divine_shot", SHOT): f"({when}) && {LOOK} < 12" for c in old for name, when in c.items() if name == n} for n in [k for c in old for k in c]] + [{f"controller.render.kaw.{SHOT}.schein": f"{LOOK} > 2"}]
-    moves = {"flug": ("1", {"richtung": {"rotation": [PITCH, f"{LOOK} == 3 ? query.life_time * 700 : ({LOOK} > 3 ? query.life_time * 50 : 0)", f"{LOOK} < 3 ? query.life_time * {360 if True else 0} : 0"], "position": [0, -y, -z]}}),
+    moves = {"flug": ("1", {"richtung": {"rotation": [PITCH, 0, 0], "position": [0, -y, -z]},
+                            "rolle": {"rotation": [0, f"{LOOK} == 3 ? query.life_time * 700 : ({LOOK} > 3 ? query.life_time * 50 : 0)", f"{LOOK} < 3 ? query.life_time * 360 : 0"]}}),
              "schein": ("1", {"schein": {"scale": "variable.schein"}, **{f"stern{i}": {"rotation": [0, 0, "query.life_time * 40"]} for i in range(3)}})}
     ctx.write("rp", f"models/entity/{SHOT}.geo.json", models)
     ctx.write("rp", f"entity/{SHOT}.entity.json", client)

@@ -1,4 +1,5 @@
 // Sylvana, Erzmagierin der Wildnis: Ihre Haut sticht, wer sie mit der Klinge trifft; lässt man sie eine Weile in Ruhe, schließen sich ihre Wunden.
+import { roots } from "../../core/shapes.js";
 import { soon } from "../../core/time.js";
 import { dist, rand } from "../../core/vec.js";
 import { AFFLICT, defineBoss, fx, give, impact, placeFor } from "../core/index.js";
@@ -11,8 +12,8 @@ const mended = (boss, at, n = 8) => fx.burst(boss.dimension, "leaf", at, { n, ra
 
 /** Drei Ranken brechen rings um eine Stelle hervor und peitschen nach innen. */
 function vines(boss, at, ticks = 44) {
-  const turn = rand(0, TAU);
-  for (let k = 0; k < 3; k++) {
+  const turn = rand(0, TAU), whole = roots(boss.dimension, at, { size: 1.2, far: 1, ticks });
+  for (let k = 0; k < 3 && !whole; k++) {
     const a = turn + k * TAU / 3;
     fx.stand(boss.dimension, "vine", { x: at.x + Math.cos(a), y: at.y, z: at.z + Math.sin(a) }, { width: 2.4, height: rand(3, 3.8), ticks: ticks - k * 4, rise: 0.12 });
   }

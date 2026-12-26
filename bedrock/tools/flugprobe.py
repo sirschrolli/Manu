@@ -24,6 +24,11 @@ turn, move, scaled = render.turn, render.move, render.scaled
 STATES = [(0, 0, 0, {}), (35, 20, 7.3, {}), (-120, -40, 13, {}), (60, -25, 40, {"stuck": 1.0}), (10, 30, 25, {"look": 1.0, "wrapped": .9, "returning": 1.0})]
 
 
+#: So weit (Grad) hat das Spiel ein eigenes Geschoss schon mit der Gier seines Leibs gedreht, bevor unsere Bewegung drankommt: Heraus muss dasselbe kommen, wie viel es auch
+#: ist. Bola und Eisbrocken wirbeln ohnehin um die Hochachse, dort sieht es niemand.
+BODY, WHIRLS = 57, ("thrown_bola", "ice_chunk")
+
+
 def item_faces(item: str, m) -> list:
     models = haltung.MODELS
     model = dict(models.model(models.pick(models.definition(item), "none")[0][0]))
@@ -105,7 +110,8 @@ class Flight:
 
     def faces(self, name: str, yaw, pitch, age, state) -> list:
         d = json.loads((self.rp / f"entity/{name}.entity.json").read_text(encoding="utf-8"))["minecraft:client_entity"]["description"]
-        env = {"target_y_rotation": yaw, "target_x_rotation": pitch, "life_time": age / 20, "position_delta": 0.0 if state.get("stuck") else 1.0, **{f"property({k})": v for k, v in state.items()}}
+        body = 0 if name in WHIRLS else BODY
+        env = {"head_y_rotation": yaw, "body_y_rotation": body, "target_y_rotation": yaw - body, "target_x_rotation": pitch, "life_time": age / 20, "position_delta": 0.0 if state.get("stuck") else 1.0, **{f"property({k})": v for k, v in state.items()}}
         for line in d["scripts"].get("pre_animation", []):
             variable, _, value = line.rstrip(";").partition(" = ")
             env[variable.removeprefix("variable.")] = haltung.molang(value, env)
@@ -113,6 +119,10 @@ class Flight:
         pose = {bone: tuple(np.array([haltung.molang(v, env) for v in each(c.get(k, rest))]) for k, rest in (("rotation", 0), ("position", 0), ("scale", 1)))
                 for bone, c in self.animations[d["animations"]["fly"]]["bones"].items()}
         g = json.loads((self.rp / f"models/entity/shots/{name}.geo.json").read_text(encoding="utf-8"))["minecraft:geometry"][0]
+        for bone in g["bones"]:
+            if "parent" not in bone:
+                rest = pose.get(bone["name"], (np.zeros(3), np.zeros(3), np.ones(3)))
+                pose[bone["name"]] = (rest[0] + [0, body, 0], *rest[1:])
         size = g["description"]["texture_width"], g["description"]["texture_height"]
         picture = self.rp / (d["textures"].get("default", next(iter(d["textures"].values()))) + ".png")
         image = Image.open(picture).convert("RGBA") if picture.exists() else Image.new("RGBA", size, (150, 190, 240, 255))

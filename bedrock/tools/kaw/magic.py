@@ -50,8 +50,15 @@ VANILLA_SMELT = {
 VANILLA_XP = {"coal_ore": (0, 2), "diamond_ore": (3, 7), "emerald_ore": (3, 7), "lapis_ore": (2, 5), "redstone_ore": (1, 5), "quartz_ore": (2, 5), "nether_gold_ore": (0, 1)}
 
 
-#: Die Zeichenseite der Magie (glyph_E8.png): die sieben Zauber, dann die Zeichen, die durch Wände leuchten (weiß, das Script färbt sie)
-GLYPHS = [*SPELLS, "foe", "ore", "echo", "trap", "tablet", "rune", "mana", "lock"]
+#: Kleine Zeichen für eine Zeile Text (ein Bildpunkt ist ein Punkt der Oberfläche, höher als neun passt nicht in eine Zeile): Tafel, Kraft, Mana, Ruhezeit
+SMALL = {
+    "slate": ({"o": 0x2E2440, "s": 0x7D6E96, "h": 0xA596BE, "d": 0x4A3C64, "g": 0xFFD27A}, ".ooooooo.|ohhhhhhso|ohdgggdso|ohdgdddso|ohdgdgdso|ohdgggdso|ohdddddso|ossssssso|.ooooooo."),
+    "might": ({"o": 0x40200C, "a": 0xFF7A1E, "b": 0xFFC24A, "c": 0xFFF0B0}, "....o....|...oao...|..oaaao..|.oaabaao.|oaabbbaao|oaabcbaao|oaabcbaao|.oaaaaao.|..ooooo.."),
+    "drop": ({"o": 0x14284E, "a": 0x3E7CE0, "b": 0x7FB6FF, "c": 0xE4F2FF}, "....o....|...oao...|...oao...|..oaaao..|.oabaaao.|oabcaaaao|oabbaaaao|.oaaaaao.|..ooooo.."),
+    "clock": ({"o": 0x3A2A10, "g": 0xE6B24C, "w": 0xF6EEDC, "k": 0x4A3A2A}, "..ooooo..|.oggwggo.|ogwwkwwgo|ogwwkwwgo|owwwkkkwo|ogwwwwwgo|ogwwwwwgo|.oggwggo.|..ooooo.."),
+}
+#: Die Zeichenseite der Magie (glyph_E8.png): die sieben Zauber, die Zeichen, die durch Wände leuchten (weiß, das Script färbt sie), dann die kleinen
+GLYPHS = [*SPELLS, "foe", "ore", "echo", "trap", "tablet", "rune", "mana", "lock", "gem", "xp", *SMALL]
 CELL = 32
 
 
@@ -100,14 +107,21 @@ def glyphs(ctx) -> dict:
         pen.rounded_rectangle([7 * k, 15 * k, 25 * k, 27 * k], radius=2 * k, fill=white)
         pen.ellipse([14.2 * k, 18.6 * k, 17.8 * k, 22.2 * k], fill=(60, 60, 70, 255))
 
-    def icon(path) -> Image.Image:
+    def icon(path, k=0) -> Image.Image:
         image = Image.open(ctx.source(f"assets/{MOD}/textures/{path}.png")).convert("RGBA")
         image = image.crop((0, 0, image.width, image.width))
-        k = max(1, CELL // image.width)
+        k = k or max(1, CELL // image.width)
         return image.resize((image.width * k, image.height * k), Image.NEAREST)
 
+    def small(colors, rows) -> Image.Image:
+        rows = rows.split("|")
+        image = Image.new("RGBA", (len(rows[0]), len(rows)))
+        image.putdata([(*(colors[c] >> shift & 255 for shift in (16, 8, 0)), 255) if c in colors else (0, 0, 0, 0) for row in rows for c in row])
+        return image
+
     pictures = {**{spell: icon(f"gui/sprites/spell/{spell}") for spell in SPELLS}, "foe": drawn(foe), "ore": drawn(ore), "echo": drawn(echo), "trap": drawn(trap), "lock": drawn(lock),
-                "tablet": icon("item/fire_spell_tablet"), "rune": icon("item/fire_rune"), "mana": icon("item/mana_crystal")}
+                "tablet": icon("item/fire_spell_tablet"), "rune": icon("item/fire_rune"), "mana": icon("item/mana_crystal"), "gem": icon("gui/sprites/magic_table/aetherit", 1),
+                "xp": icon("gui/sprites/magic_table/experience", 1), **{name: small(*art) for name, art in SMALL.items()}}
     for i, name in enumerate(GLYPHS):
         image = pictures[name]
         sheet.alpha_composite(image, (i % 16 * CELL + (CELL - image.width) // 2, i // 16 * CELL + (CELL - image.height) // 2))

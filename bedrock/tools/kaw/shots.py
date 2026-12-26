@@ -1,8 +1,9 @@
 """Geschosse: geworfene Waffen, die Pfeile des Pfeilmachers, Sternenpfeil, Sturmdreizack, Wurfnetz, Eisbrocken, Sternennetz und Tränke – je Spielart ein
 eigenes Wesen, weil Werfen und Schießen in Bedrock nur die Kennung kennt. Was ein Treffer außer Schaden bewirkt, steht in bp/scripts/items/shots.js.
 
-Flug: Das Spiel dreht ein Geschoss nicht von selbst; der Knochen „body“ tut es wie beim Pfeil von Minecraft mit [-Neigung, -Gier, 0], und die Spitze
-zeigt in der Datei nach -z. Java rechnet dort mit vorn = +x, oben = +y, rechts = +z (FLIGHT) oder in Weltachsen (WORLD)."""
+Flug: Der Knochen „body“ richtet ein Geschoss mit AIM auf seine Bahn aus, und die Spitze zeigt in der Datei nach -z. Ein eigenes Geschoss dreht das Spiel dabei
+schon mit der Gier seines Leibs mit (anders als den Pfeil von Minecraft, der eine eigene Klasse hat); darum gehört sie wieder abgezogen, wie in Microsofts Anleitung für
+eigene Geschosse. Mit der bloßen „target_y_rotation“ des Pfeils von Minecraft flöge alles schräg, außer nach Norden und Süden (MCPE-224245). Java rechnet dort mit vorn = +x, oben = +y, rechts = +z (FLIGHT) oder in Weltachsen (WORLD)."""
 import json
 import math
 
@@ -20,7 +21,10 @@ WORLD = np.diag([16.0, 16, -16, 1])
 CENTER = move(-.5, -.5, -.5) @ scaled(1 / 16)
 #: steckt es? Der Server sagt es (Eigenschaft), und im selben Augenblick bleibt es stehen
 STUCK = "variable.stuck = query.property('kingdomsatwar:stuck') || (query.life_time > 0.15 && math.abs(query.position_delta(0)) + math.abs(query.position_delta(1)) + math.abs(query.position_delta(2)) < 0.005);"
-AIM = {"rotation": ["variable.shake - query.target_x_rotation", "-query.target_y_rotation", 0]}
+YAW = "-query.head_y_rotation(0) - query.body_y_rotation"
+AIM = {"rotation": ["variable.shake - query.target_x_rotation", YAW, 0]}
+#: Schaut immer zur Kamera
+FACE = {"rotation": ["query.camera_rotation(0)", "query.camera_rotation(1) - query.body_y_rotation", 0]}
 SHAKE = "variable.shake = query.shake_time > 0.0 ? -math.sin((query.shake_time - query.frame_alpha) * 200.0) * (query.shake_time - query.frame_alpha) : 0.0;"
 
 #: Wurfwaffe: Gegenstand, Schaden, Tempo, Streuung, Schwere, Überschlag (Grad je Tick), Größe (Java: ThrowingWeaponItem.Kind), Klang-Ereignisse
@@ -207,7 +211,7 @@ class Shots:
         """Ein Bild, das immer zum Betrachter schaut."""
         s = size * 16
         cube = {"origin": attach.vec([-s / 2, 4 - s / 2, 0]), "size": attach.vec([s, s, 0]), "uv": {"north": {"uv": [0, 0], "uv_size": [16, 16]}, "south": {"uv": [16, 0], "uv_size": [-16, 16]}}}
-        self.look(name, [{"name": "body", "pivot": [0, 4, 0], "cubes": [cube]}], picture, (16, 16), {"body": {"rotation": ["query.camera_rotation(0)", "query.camera_rotation(1)", 0]}}, textures=textures, bright=bright)
+        self.look(name, [{"name": "body", "pivot": [0, 4, 0], "cubes": [cube]}], picture, (16, 16), {"body": FACE}, textures=textures, bright=bright)
 
     def web(self, name="star_web_shot") -> None:
         self.entity(name, {"on_hit": {"remove_on_hit": {}}, "power": 1.2, "gravity": .05, "uncertainty_base": 1}, .3)

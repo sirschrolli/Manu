@@ -19,6 +19,7 @@ from .bossart import _grid, _image, _painted, _shade, _soft, _tint, _white, EFFE
 from .common import MOD
 from .golems import FLICKER, Figure, RISSE, put
 from .rig import rnd
+from .shots import YAW
 from .welten import ENGINE, LOOK, PITCH, aligned, movements, puppet
 
 STEP = 44
@@ -502,7 +503,7 @@ def serpent(ctx, name="quetzara", scale=1.5, head=(1.4, 1.3), far=1.15):
         model = json.loads((ctx.rp / path).read_text(encoding="utf-8"))
         _, y, z = aligned(model, shot, shot, {"fly": [0, 0, -180]})
         put("rp", path, model)
-        put("rp", f"animations/{shot}.flug.animation.json", movements(shot, {"flug": ("1", {"richtung": {"rotation": ["query.target_x_rotation", 0, roll], "position": [0, -y, -z]}})}))
+        put("rp", f"animations/{shot}.flug.animation.json", movements(shot, {"flug": ("1", {"richtung": {"rotation": ["-query.target_x_rotation", YAW, 0], "position": [0, -y, -z]}, **({"rolle": {"rotation": [0, 0, roll]}} if roll else {})})}))
         look = json.loads((ctx.rp / f"entity/{shot}.entity.json").read_text(encoding="utf-8"))
         spec = look["minecraft:client_entity"]["description"]
         spec.setdefault("animations", {})["flug"] = f"animation.kaw.{shot}.flug"

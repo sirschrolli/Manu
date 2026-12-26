@@ -1,10 +1,12 @@
-// Die sichtbaren Zauberwirkungen der Java-Mod (SpellFxEntity): Runenkreise, Strahlen, Blitzbögen, Säulen, Felsspitzen, Kristalle, Wellen. Gezeichnet
-// werden sie mit den Teilchen der Bosse (boss/core/fx.js, Bilder aus tools/kaw/bossart.py) – ein Aufruf je Form, das hält auch ein Handy aus.
-// Fehlt jenes Thema in einem Teilbau, sieht man nichts, aber es läuft alles.
+// Die sichtbaren Zauberwirkungen der Java-Mod (SpellFxEntity). Plastisch, aus denselben Modellen: Felsspitzen, Eiskristalle, Kerker, Ranken und Flutwelle
+// (core/shapes.js). Aus Licht: Runenkreise, Strahlen, Blitzbögen, Säulen, Wasserblase – mit den Teilchen der Bosse (boss/core/fx.js). Fehlt jenes Thema in
+// einem Teilbau, sieht man nichts, aber es läuft alles.
 //
 // Größen in Blöcken, Zeiten in Ticks, Farben als 0xRRGGBB wie in Java.
-import { arc as drawArc, bolt, burst, circle as drawCircle, column, disc, flat, helix, line, pillar as drawPillar, ring, shake as drawShake, spray, stand, wave as drawWave } from "../boss/core/fx.js";
-import { report } from "../core/time.js";
+import { MolangVariableMap } from "@minecraft/server";
+import { bolt, burst, circle as drawCircle, column, disc, flat, helix, line, pillar as drawPillar, ray, ring, shake as drawShake, spray, stand, streak, wave as drawWave } from "../boss/core/fx.js";
+import * as shapes from "../core/shapes.js";
+import { later, report } from "../core/time.js";
 
 const draw = (fn, ...args) => {
   if (typeof fn !== "function") return;
@@ -26,14 +28,13 @@ export function charging(dimension, at, charge, angle, color, ticks = 5) {
   draw(flat, dimension, "circle", at, radius, radius + 0.03, ticks, { color, angle, spin: 60 + 180 * charge, alpha: 0.35 + 0.5 * charge, sink: 0.35 });
   if (charge >= 1) draw(flat, dimension, "ring", at, radius * 1.3, radius * 1.34, ticks, { color, angle: -angle, spin: -80, alpha: 0.7, sink: 0.35 });
 }
-/** Gerader Lichtstrahl. */
+/** Gerader Lichtstrahl; `width` wie die Breite in Java. */
 export function beam(dimension, from, to, color, width = 0.16, ticks = 8) {
-  draw(line, dimension, "glow", from, to, { color, size: width * 1.7, ticks, spread: 0.01, n: Math.min(85, 6 + Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) * 3.4) });
-  draw(line, dimension, "glow", from, to, { color: 0xffffff, size: width * 0.6, ticks: Math.max(3, ticks - 2), spread: 0.01, n: Math.min(60, 4 + Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) * 2.2) });
-  draw(burst, dimension, "glow", to, { n: 5, radius: 0.1, speed: 1, size: width * 2.2, ticks, color });
+  draw(ray, dimension, from, to, { color, width: width * 4.8, ticks });
+  for (const [at, size] of [[from, 2], [to, 3]]) draw(burst, dimension, "glow", at, { n: 2, radius: 0.04, speed: 0.1, size: width * size, ticks, color, drag: 0 });
 }
-/** Gezackter Blitzbogen. */
-export const arc = (dimension, from, to, color = 0xfff06a, width = 0.2, ticks = 7) => draw(drawArc, dimension, from, to, { color, size: width, ticks });
+/** Zackiger Blitz. */
+export const arc = (dimension, from, to, color = 0xfff06a, width = 0.2, ticks = 7) => draw(streak, dimension, from, to, { color, size: width, ticks });
 /** Säule aus Licht, Feuer oder Wasser. */
 export const pillar = (dimension, at, radius, height, ticks, color) => draw(drawPillar, dimension, at, radius, height, ticks, color);
 /** Ring aus Energie, der sich am Boden ausbreitet: von `r0` um `grow` Blöcke je Tick. */
@@ -43,32 +44,56 @@ export function echo(dimension, at, radius, ticks, color) {
   draw(flat, dimension, "wave", at, 0.6, radius, ticks, { color, alpha: 0.5, sink: 0.5 });
   draw(ring, dimension, "glow", up(at, 0.1), 0.6, { n: 40, grow: (radius / ticks) * 20, ticks, size: 0.14, color });
 }
-/** Felsspitze, Mondkristall, Koralle, Ranke, Faust – sie brechen aus dem Boden und versinken wieder. Größe wie der Maßstab in Java. */
-export const spike = (dimension, at, scale, ticks) => draw(stand, dimension, "spike", at, { width: scale * 2.2, height: scale * 3.4, ticks });
-export const crystal = (dimension, at, scale, ticks, color = 0xbfe4ff) => draw(stand, dimension, "crystal", at, { width: scale * 2.4, height: scale * 3.2, ticks, color });
-export const vine = (dimension, at, scale, ticks) => draw(stand, dimension, "vine", at, { width: scale * 2.6, height: scale * 3.6, ticks });
-/** Kerker aus Eiskristallen um ein Wesen. */
-export function prison(dimension, at, scale, ticks) {
-  for (let i = 0; i < 5; i++) {
-    const a = (i * Math.PI * 2) / 5;
-    crystal(dimension, { x: at.x + Math.cos(a) * 0.55 * scale, y: at.y, z: at.z + Math.sin(a) * 0.55 * scale }, scale * (0.55 + (i % 2) * 0.15), ticks);
-  }
-  draw(burst, dimension, "snow", up(at, 0.9), { n: 14, radius: 0.8 * scale, speed: 0.6, ticks: 24, lift: -0.6 });
+/** Wohin jemand schaut, als Drehung eines Wesens (Grad). */
+const yawOf = dir => (Math.atan2(-dir.x, dir.z) * 180) / Math.PI;
+/** Felsspitzen im Kreis (`count` 1, `far` 0: eine einzelne). Sind schon zu viele Gestalten zu sehen, genügt ein Bild. `ground(punkt)`: Höhe des Bodens dort. */
+export function spikes(dimension, at, { count = 1, far = 0, size = 0.55, ticks = 20, ground } = {}) {
+  if (!shapes.ring(dimension, at, { count, far, size, ticks, ground }) && !far) draw(stand, dimension, "spike", at, { width: size * 2.2, height: size * 3.4, ticks });
 }
-/** Flutwelle, die `ticks` lang in eine Richtung rollt. */
+/** Mondkristalle (Hammer des Steinhüters). */
+export function crystal(dimension, at, size, ticks) {
+  if (!shapes.single(dimension, at, "moon", { size, ticks })) draw(stand, dimension, "crystal", at, { width: size * 2.4, height: size * 3.2, ticks, color: 0x9fd0ff });
+}
+/** Eiskristalle, die in Blickrichtung davonlaufen. */
+export const crystals = (dimension, at, dir, options) => void shapes.path(dimension, at, yawOf(dir), options);
+/** Kerker aus Eis um ein Wesen; am Ende zerspringt er. `broken(punkt)`: die Splitter. */
+export function prison(dimension, at, size, ticks, broken) {
+  if (!shapes.cage(dimension, at, { size, ticks })) for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2;
+    draw(stand, dimension, "crystal", { x: at.x + Math.cos(a) * 0.55 * size, y: at.y, z: at.z + Math.sin(a) * 0.55 * size }, { width: size * 1.4, height: size * 2, ticks });
+  }
+  draw(burst, dimension, "snow", up(at, 0.9 * size), { n: 14, radius: 0.8 * size, speed: 0.6, ticks: 24, lift: -0.6 });
+  if (broken) later(ticks - 1, () => broken(up(at, size)), "Eiskerker");
+}
+/** Ranken, die sich um ein Wesen schließen. */
+export function vines(dimension, at, { size = 0.7, far = 0.6, ticks = 36 } = {}) {
+  if (!shapes.roots(dimension, at, { size, far, ticks })) draw(stand, dimension, "vine", at, { width: size * 2.6, height: size * 3.6, ticks });
+}
+/** Flutwelle, die `ticks` lang in eine Richtung rollt; über dem Kamm sprüht die Gischt. */
 export function flood(dimension, at, dir, width, speed, ticks) {
-  const side = { x: -dir.z, z: dir.x };
+  const solid = shapes.wave(dimension, at, yawOf(dir), { width, far: speed * ticks, ticks }), side = { x: -dir.z, z: dir.x };
   for (let i = -2; i <= 2; i++) {
     const from = { x: at.x + side.x * width * 0.22 * i, y: at.y + 0.5, z: at.z + side.z * width * 0.22 * i };
-    draw(spray, dimension, "water", from, dir, { n: 9, speed: speed * 20, spread: 0.7, size: 0.6, ticks, drag: 0 });
-    draw(spray, dimension, "cloud", up(from, 0.7), dir, { n: 4, speed: speed * 20, spread: 0.5, size: 0.45, ticks, drag: 0, color: 0xe8f8ff });
+    draw(spray, dimension, "drop", up(from, solid ? 1.9 : 0.3), dir, { n: 5, speed: speed * 20, spread: 0.9, size: 0.2, ticks, drag: 0, lift: solid ? -3 : 0 });
+    draw(spray, dimension, "cloud", up(from, solid ? 2 : 0.7), dir, { n: 3, speed: speed * 20, spread: 0.5, size: 0.4, ticks, drag: 0, color: 0xe8f8ff });
+    if (!solid) draw(spray, dimension, "water", from, dir, { n: 9, speed: speed * 20, spread: 0.7, size: 0.6, ticks, drag: 0 });
   }
 }
-/** Wasserhülle um ein Wesen. */
-export const bubble = (dimension, at, color = 0x7fe0ff) => {
-  for (const y of [0.3, 1, 1.7]) draw(ring, dimension, "drop", up(at, y), y === 1 ? 1.1 : 0.8, { n: 14, spin: 160, ticks: 14, size: 0.16, color });
-};
-export const thunder = (dimension, at) => draw(bolt, dimension, at);
+/** Wasserblase um ein Wesen: Sie schwebt mit ihm (`velocity`, Blöcke je Tick) und platzt. */
+export function bubble(dimension, at, velocity = { x: 0, y: 0, z: 0 }, size = 2.6, ticks = 12, color = 0xbff0ff) {
+  const map = new MolangVariableMap();
+  map.setColorRGB("variable.color", { red: (color >> 16) / 255, green: ((color >> 8) & 255) / 255, blue: (color & 255) / 255 });
+  for (const [name, value] of Object.entries({ size, alpha: 1, life: ticks / 20 })) map.setFloat(`variable.${name}`, value);
+  map.setVector3("variable.dir", { x: velocity.x * 20, y: velocity.y * 20, z: velocity.z * 20 });
+  draw(() => dimension.spawnParticle("kingdomsatwar:spell_bubble", up(at, 0.95), map));
+  for (const y of [0.3, 1, 1.7]) draw(ring, dimension, "drop", up(at, y), y === 1 ? 1.1 : 0.8, { n: 8, spin: 160, ticks: 14, size: 0.14, color });
+}
+/** Ein Blitz vom Himmel, der noch einmal nachzuckt; wo er einschlug, glühen Risse. */
+export function thunder(dimension, at) {
+  draw(bolt, dimension, at, 0xd0e8ff, { height: 26, quiet: true });
+  draw(flat, dimension, "cracks", at, 1.7, 1.9, 26, { color: 0xfff0a0, sink: 0.6 });
+  later(4, () => draw(streak, dimension, { x: at.x + 2, y: at.y + 24, z: at.z - 1.5 }, at, { color: 0xd0e8ff, size: 0.5, ticks: 5, piece: 9 }), "Blitz");
+}
 export const burstOf = (dimension, sprite, at, options) => draw(burst, dimension, sprite, at, options);
 /** Formen aus Funken mit einem Aufruf: Ring, Scheibe, Säule, Schraube, Strecke, Strahl (Bilder: flame, frost, spark, dust, water, shadow, smoke, glow, star …). */
 export const ringOf = (dimension, sprite, at, radius, options) => draw(ring, dimension, sprite, at, radius, options);

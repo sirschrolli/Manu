@@ -38,7 +38,8 @@ probe("Gegenprobe Held: Schaden", async ({ ok, equal, player, dimension, at, wai
   const { me } = await player();
   const meter = watch(), home = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
   const foe = dummy(dimension, "minecraft:ravager", { ...home, x: home.x + 2.5 }), near = dummy(dimension, "minecraft:ravager", { ...home, x: home.x + 2.5, z: home.z + 1.4 });
-  const back = () => (me.teleport(home), foe.teleport({ ...home, x: home.x + 2.5 }), near.teleport({ ...home, x: home.x + 2.5, z: home.z + 1.4 }), [me, foe, near].forEach(fill));
+  // (zwei Verwüster so dicht beieinander schieben sich auseinander: ohne Schwung und etwas näher, sonst steht der zweite beim ersten Hieb schon außer Reichweite)
+  const back = () => (me.teleport(home), foe.teleport({ ...home, x: home.x + 2.5 }), near.teleport({ ...home, x: home.x + 2.5, z: home.z + 1 }), [foe, near].forEach(e => e.clearVelocity()), [me, foe, near].forEach(fill));
   hold(me, new ItemStack("minecraft:iron_sword"));
   await wait(4);
   /** Lernt, stellt alle auf, tut etwas und liest, was beide abbekamen. */
@@ -502,6 +503,7 @@ probe("Gegenprobe Held: jede Lage", async ({ ok, equal, player, dimension, at, w
   lie("full_mana", here(cow), false);
   // im Sattel
   const horse = dimension.spawnEntity("minecraft:horse", { ...home, x: home.x - 2 });
+  horse.triggerEvent("minecraft:ageable_grow_up");                                    // jedes fünfte kommt als Fohlen zur Welt, darauf sitzt niemand
   await wait(2);
   lie("mounted", here(cow), false);
   horse.getComponent("minecraft:tameable")?.tame(me);

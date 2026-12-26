@@ -1,5 +1,6 @@
 // Licht und Klang des Helden: Ringe, Spiralen, Säulen. Alles aus wenigen Teilchen – die Ringe sind ein einziges, das wächst.
 import { system, world } from "@minecraft/server";
+import { ray, streak } from "../boss/core/fx.js";
 import { particle, sound } from "../core/fx.js";
 
 export const color = value => ({ red: (value >> 16 & 255) / 255, green: (value >> 8 & 255) / 255, blue: (value & 255) / 255 });
@@ -60,19 +61,9 @@ export function body(entity, share = 0.6) {
   }
   return up(entity.location, height * share);
 }
-/** Ein gezackter Blitz aus Funken. */
-export function arc(dimension, a, b) {
-  const steps = Math.max(4, Math.min(24, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) * 2)));
-  const off = () => (Math.random() - 0.5) * 0.3;
-  for (let i = 0; i <= steps; i++) {
-    const f = i / steps, still = i === 0 || i === steps;
-    cloud(dimension, "electric_spark", { x: a.x + (b.x - a.x) * f + (still ? 0 : off()), y: a.y + (b.y - a.y) * f + (still ? 0 : off()), z: a.z + (b.z - a.z) * f + (still ? 0 : off()) });
-  }
-}
+/** Ein zackiger, verästelter Blitz (gemalt und bewegt statt gepunktet, wie der Blitzschlag des Stabs). */
+export const arc = (dimension, a, b) => streak(dimension, a, b, { color: 0xfff06a, size: 0.18, ticks: 7 });
 /** Ein Strahl aus Licht von a nach b. */
-export function beam(dimension, a, b, value) {
-  const steps = Math.max(4, Math.min(20, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) * 1.6)));
-  for (let i = 0; i <= steps; i++) dot(dimension, { x: a.x + (b.x - a.x) * i / steps, y: a.y + (b.y - a.y) * i / steps, z: a.z + (b.z - a.z) * i / steps }, value, 0.12);
-}
+export const beam = (dimension, a, b, value) => ray(dimension, a, b, { color: value, width: 0.9, ticks: 8 });
 
 export { particle, sound, up };

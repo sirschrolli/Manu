@@ -136,10 +136,12 @@ def middle(model) -> list:
 
 
 def aligned(data, source, name, spec) -> list:
-    """Kopie eines Modells, deren Spitze nach vorn zeigt: außen ein Knochen „richtung“ in der Mitte des Modells. Gibt die Mitte zurück."""
-    center = None
+    """Kopie eines Modells, deren Spitze nach vorn zeigt: außen ein Knochen „richtung“ in der Mitte des Modells, der zielt, darin „rolle“, die es um seine Achse dreht (beides
+    an einem Knochen drehte es um die Achse der Welt: Ein steil fallender Speer taumelte im Kreis). Gibt die Mitte zurück."""
+    center, outer = None, ("richtung", "rolle")
     for model in data["minecraft:geometry"]:
         model["description"]["identifier"] = model["description"]["identifier"].replace(source, name)
+        model["bones"] = [{k: v for k, v in b.items() if k != "parent" or v not in outer} for b in model["bones"] if b["name"] not in outer]          # schon einmal begradigt
         for b in model["bones"]:
             if b["name"] == "lage":
                 b["rotation"] = spec["fly"]
@@ -151,8 +153,8 @@ def aligned(data, source, name, spec) -> list:
                 b.setdefault("parent", "lage")
         center = center or middle(model)
         for b in model["bones"]:
-            b.setdefault("parent", "richtung")
-        model["bones"].insert(0, {"name": "richtung", "pivot": center})
+            b.setdefault("parent", "rolle")
+        model["bones"][:0] = [{"name": "richtung", "pivot": center}, {"name": "rolle", "parent": "richtung", "pivot": center}]
         d = model["description"]
         d["visible_bounds_width"], d["visible_bounds_height"], d["visible_bounds_offset"] = max(4, d.get("visible_bounds_width", 0)), max(4, d.get("visible_bounds_height", 0)), [0, 0, 0]
     return center
@@ -680,7 +682,7 @@ def run(ctx):
         if "fly" in spec:
             def shape(data, spec=spec, name=name, source=source, moves=moves):
                 x, y, z = aligned(data, source, name, spec)
-                moves["richtung"] = ("1", {"richtung": {"rotation": ["query.target_x_rotation", 0, f"query.life_time * {spec['roll']}" if spec.get("roll") else 0], "position": [0, -y, -z]}})
+                moves["richtung"] = ("1", {"richtung": {"rotation": ["query.target_x_rotation", 0, 0], "position": [0, -y, -z]}, **({"rolle": {"rotation": [0, 0, f"query.life_time * {spec['roll']}"]}} if spec.get("roll") else {})})
             change("rp", f"models/entity/{source}.geo.json", f"models/entity/{name}.geo.json", shape)
 
         if "bounds" in spec:

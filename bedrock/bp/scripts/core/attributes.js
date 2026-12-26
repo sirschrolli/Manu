@@ -113,7 +113,8 @@ afterDamage("Dornen", ({ target, attacker, melee, amount, quiet }) => {
 });
 
 /** Darf ein Rundschlag dieses Wesen treffen? Nie Spieler, nie die Eigenen, keine Rüstungsständer. */
-const near = (player, entity) => alive(entity) && !isPlayer(entity) && entity.getComponent("minecraft:health") && entity.typeId !== "minecraft:armor_stand" && !belongs(entity, player);
+const LIFELESS = new Set(["minecraft:armor_stand", "kingdomsatwar:spell_fx", "kingdomsatwar:table_fx"]);
+const near = (player, entity) => alive(entity) && !isPlayer(entity) && !LIFELESS.has(entity.typeId) && entity.getComponent("minecraft:health") && !belongs(entity, player);
 /** Diese schwingen auch in Java nicht zur Seite: Hellebarde, Kriegshammer, Großschwert und Dolche können dafür etwas anderes. (Den Khopesch schwingt gear/blades.js.) */
 const STRAIGHT = /:(steel_halberd|draconium_warhammer|abyssite_greatsword|khopesh|\w+_dagger)$/;
 /** Friedlich, solange ihnen niemand etwas tut: Ein Bogen, der einem anderen gilt, reizt sie nicht. */

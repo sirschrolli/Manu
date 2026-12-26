@@ -57,7 +57,7 @@ export function raise(player) {
   const { dimension } = player, turn = {};
   shields.set(player.id, { left: SHIELD.holds, until: system.currentTick + SHIELD.lasts, turn });
   ringOf(dimension, "water", up(player.location, 0.2), 0.95, { n: 18, up: 2.4, ticks: 16, size: 0.26, color: 0x7fd0ff });
-  bubble(dimension, body(player), 0x5fb8ff);
+  bubble(dimension, player.location, player.getVelocity(), 2.6, 14, 0x9fd8ff);
   snd(dimension, "PLAYER_SPLASH", player.location, 0.7, 1.4);
   snd(dimension, "AMETHYST_BLOCK_RESONATE", player.location, 0.8, 1.2);
   actionbar(player, "§9", t("message.kingdomsatwar.sapphire_spear.shield", SHIELD.holds / 2));

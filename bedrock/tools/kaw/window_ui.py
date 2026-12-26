@@ -11,7 +11,7 @@ import re
 from PIL import Image, ImageDraw, ImageOps
 
 from .common import BEDROCK, MOD
-from . import cards_ui, compass_ui, paper_ui, sheet_ui, sky_ui, wheel_ui
+from . import cards_ui, compass_ui, paper_ui, sheet_ui, sky_ui, spell_ui, wheel_ui
 from .hero_ui import FLAT, QUIT, SHOULDER, SIDE, WINDOW, corners, golden, mix, save, shortcut, side_column
 from .worn_ui import WIDE, slot
 
@@ -343,11 +343,19 @@ EVERYWHERE = ["menue", "liste", "brief", "raster", "zubehoer", "baum", "tafel", 
               *paper_ui.PICTURES.values()]
 
 
+def joined(ours: dict, theirs: dict) -> dict:
+    """Beide zusammen. Wäre ein Kennzeichen (oder der Name einer Seite) doppelt vergeben, ginge bei dem einen das Fenster des anderen auf: Dann hält der Bau an."""
+    both = [key for key in theirs if key in ours] + [value for value in theirs.values() if value in ours.values()]
+    if both:
+        raise ValueError(f"Fenster: doppelt vergeben: {', '.join(both)}")
+    return {**ours, **theirs}
+
+
 def pages(ways: list) -> dict:
     """Kennzeichen (ohne Größe) -> Baustein der Seite"""
     out = {f"§m§{i}": f"kaw_baum.seite_{name}" for i, name in enumerate(ways)}
     out.update({"§g§0": "kaw_zubehoer.seite", "§h§0": "kaw_menue.seite", "§h§1": "kaw_menue.seite_erst", "§n§0": "kaw_gitter.liste", "§n§1": "kaw_gitter.lesen", "§n§2": "kaw_menue.brief", "§n§3": "kaw_menue.raster", "§n§4": "kaw_menue.karten", "§n§5": "kaw_menue.landkarte", "§n§6": "kaw_menue.kompass", "§q§0": "kaw_menue.rad7", "§q§1": "kaw_menue.rad8", "§q§2": "kaw_menue.heldenblatt", "§q§3": "kaw_menue.himmel"})
-    return {**out, **{mark.replace("§n", "§p"): f"kaw_papier.{page.split('.')[1]}" for mark, page in out.items() if mark.startswith("§n")}}
+    return joined({**out, **{mark.replace("§n", "§p"): f"kaw_papier.{page.split('.')[1]}" for mark, page in out.items() if mark.startswith("§n")}}, spell_ui.PAGES)
 
 
 def root(ways) -> dict:
@@ -359,6 +367,8 @@ def root(ways) -> dict:
         for mark, page in [*pages(ways).items(), *([("§s§0", "kaw_menue.groesse")] if name == "normal" else [])]:
             space, part = page.split(".")
             role = {"kaw_menue": part.replace("seite", "menue"), "kaw_zubehoer": "zubehoer", "kaw_papier": f"papier_{part}"}.get(space, part) + tail
+            if role in roles:
+                raise ValueError(f"Fenster: Zwei Seiten heißen „{role}“ ({roles[role]} und @{space}{tail}.{part})")
             book[f"#{VEIL}{sign}{mark}"], roles[role] = [role], f"@{space}{tail}.{part}"
     return {"namespace": "kaw_fenster", "fenster": {"type": "panel", "size": [0, 0], "layer": 2, "controls": [
         {"quelle": {"type": "panel", "size": [0, 0], "bindings": [{"binding_name": "#form_text", "binding_condition": "always"}]}},
@@ -420,13 +430,15 @@ def build(ctx) -> str:
     later = [f"{TREE}/{f.stem}" for f in sorted((ctx.rp / TREE).glob("*.png"))] + [f"{TREE}/{f.parent.name}/{f.stem}" for f in sorted((ctx.rp / TREE).glob("*/*.png"))]
     later += [f"{HOME}/{f.stem}" for f in sorted((ctx.rp / HOME).glob("*.png")) if f.stem not in EVERYWHERE and not f.stem.startswith(("rahmen_", "wahl_"))]
     later += [f"{cards_ui.HOME}/{f.stem}" for f in sorted((ctx.rp / cards_ui.HOME).glob("*.png"))]
+    spell_ui.build(ctx)
+    later += [f"{spell_ui.HOME}/{f.stem}" for f in sorted((ctx.rp / spell_ui.HOME).glob("*.png"))]
     later += [f"{sky_ui.SIGNS}/{entry['id']}" for entry in stars]
     menu = menu_screen(stars)
     menu["seite_erst"] = {"type": "panel", "size": list(WINDOW), "controls": [{"seite@kaw_menue.seite": {}}, {"vorrat": stock(later)}]}
     ctx.write("rp", "ui/kaw_menue.json", menu)
     ctx.write("rp", "ui/kaw_fenster.json", root(ways))
     screens = {"kaw_gitter": json.loads((BEDROCK / "rp/ui/kaw_gitter.json").read_text(encoding="utf-8"))}
-    screens.update({name: json.loads((ctx.rp / f"ui/{name}.json").read_text(encoding="utf-8")) for name in ("kaw_baum", "kaw_zubehoer", "kaw_menue")})
+    screens.update({name: json.loads((ctx.rp / f"ui/{name}.json").read_text(encoding="utf-8")) for name in ("kaw_baum", "kaw_zubehoer", "kaw_menue", "kaw_zauber")})
     screens["kaw_papier"] = paper_ui.screen(screens)
     ctx.write("rp", "ui/kaw_papier.json", screens["kaw_papier"])
     for tail, _, times in SIZES.values():
@@ -436,6 +448,9 @@ def build(ctx) -> str:
             ctx.write("rp", f"ui/{name}{tail}.json", big)
     ctx.report(f"{len(pages(ways))} gezeichnete Seiten in {len(SIZES)} Größen")
     marks = {"tree": "§m", "worn": "§g§0", "hub": "§h§0", "hub_first": "§h§1", "list": "§n§0", "read": "§n§1", "note": "§n§2", "icons": "§n§3", "cards": "§n§4", "chart": "§n§5", "compass": "§n§6", "wheel": "§q§0", "wheel_wide": "§q§1", "sheet": "§q§2", "sky": "§q§3", "size": "§s§0"}
+    marks = joined(marks, spell_ui.MARKS)
+    if len(set(marks.values())) < len(marks):
+        raise ValueError(f"Fenster: Kennzeichen doppelt vergeben in {marks}")
     fixed = {"note": FEET, "cards": cards_ui.MOST, **{key: count for key, (count, _) in zip(("wheel", "wheel_wide"), wheel_ui.WHEELS.values())}, "sheet": sheet_ui.TILES, "compass": compass_ui.STONES + compass_ui.FEET, "sky": len(stars)}
     return ("// Kennzeichen und Plätze der gezeichneten Fenster (rp/ui/kaw_fenster.json) – erzeugt von tools/kaw/window_ui.py, nicht von Hand ändern.\n"
             f'export const VEIL = "{VEIL}", SIZE = {json.dumps({name: sign for name, (_, sign, _) in SIZES.items()}, ensure_ascii=False)};\n'
@@ -449,4 +464,4 @@ def build(ctx) -> str:
             f"/** Unter einem Brief stehen höchstens FEET Knöpfe; ein Raster hat ICONS Fächer ab Platz FIRST_ICON, davor die Leiste und eine Aktion. */\n"
             f"/** Seiten mit festen Plätzen: so viele. In Rädern und auf dem Heldenblatt kommt dahinter noch, was in der Mitte (unter der Figur) steht. */\n"
             f"export const PLACES = {json.dumps({marks[key]: count for key, count in fixed.items()}, ensure_ascii=False)};\n"
-            f"export const FEET = {FEET}, ICONS = {ICONS[0] * ICONS[1]}, FIRST_ICON = {FIRST_ICON};\n" + compass_ui.table())
+            f"export const FEET = {FEET}, ICONS = {ICONS[0] * ICONS[1]}, FIRST_ICON = {FIRST_ICON};\n" + compass_ui.table() + spell_ui.SPOTS)

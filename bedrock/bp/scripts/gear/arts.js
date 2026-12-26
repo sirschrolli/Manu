@@ -116,7 +116,7 @@ gearItem("keeper_maul", {
     const erupt = step => {
       const floor = player.isValid && ground(dimension, at, 1.6, 3);
       if (!floor) return;
-      crystal(dimension, floor, 0.62 * roll(0.85, 0.3), 24, 0x9fd0ff);
+      crystal(dimension, floor, 0.62 * roll(0.85, 0.3), 24);
       const block = under(dimension, floor);
       if (block && !block.isAir) fx(dimension, "BLOCK", up(floor, 0.2), 14, { x: 0.5, y: 0.15, z: 0.5 }, 0.12, { block });
       fx(dimension, "BLOCK", up(floor, 0.8), 6, { x: 0.3, y: 0.5, z: 0.3 }, 0.1, { block: "kingdomsatwar:moonstone_block" });

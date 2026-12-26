@@ -8,6 +8,7 @@ import json
 import math
 
 from .armor import Part, bones, read_geometry
+from .shots import YAW
 
 STEP = 54
 P = "query.property('kingdomsatwar:{}')".format
@@ -272,7 +273,7 @@ def looks(ctx) -> None:
                                                        "geometry": f"Array.shape[{look}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.skin[{look}]"]}
     ctx.rewrite("rp", "render_controllers/kaw_siege.render_controllers.json", {"format_version": "1.8.0", "render_controllers": controllers})
     size = f"{look} == 1 ? 0.76 : ({look} == 0 ? 0.6 : 1.0)"
-    fly = {"loop": True, "bones": {"body": {"position": [0, 4.8, 0], "rotation": ["-query.target_x_rotation", "-query.target_y_rotation", 0], "scale": size},
+    fly = {"loop": True, "bones": {"body": {"position": [0, 4.8, 0], "rotation": ["-query.target_x_rotation", YAW, 0], "scale": size},
                                    "stein0": {"rotation": ["query.life_time * -460.0", 0, 35]}, "bolzen0": {"rotation": [0, 0, "query.is_on_ground ? 0.0 : query.life_time * 180.0"]}}}
     ctx.rewrite("rp", "animations/kaw_siege.animation.json", {"format_version": "1.8.0", "animations": {**ready(), **shots(), "animation.kaw.siege.flug": fly}})
 

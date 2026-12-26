@@ -74,4 +74,5 @@ defineShot("ice_lance", {
   entity: "kingdomsatwar:spell_projectile", look: "ice_lance", size: 0.8, radius: 0.9, direct: true, life: 60, trail: "snow", push: 0, seconds: 2,
   hit: (e, s) => AFFLICT.freeze(e, s) && give(e, "slowness", 60, 2), sound: ["GLASS_BREAK", 0.8, 1.4],
 });
-defineShot("firebolt", { look: "fireball", size: 0.7, radius: 1, direct: true, life: 70, trail: "flame", push: 0, seconds: 5, hit: AFFLICT.burn, sound: ["GENERIC_EXPLODE", 0.7, 1.5] });
+// der Feuerblitz des Stabs
+defineShot("firebolt", { entity: "kingdomsatwar:spell_projectile", look: 2, size: 0.7, radius: 1, direct: true, life: 70, trail: "flame", push: 0, seconds: 5, hit: AFFLICT.burn, sound: ["GENERIC_EXPLODE", 0.7, 1.5] });

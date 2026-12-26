@@ -1,6 +1,7 @@
 // Isolde, Erzmagierin des Frosts: Ein Panzer aus Eisklingen fängt ab, was sie trifft, und wächst nach; wer zuschlägt, erstarrt. Fast besiegt, hüllt sie sich
 // in einen Kokon und heilt darin – wer ihn rechtzeitig zerschlägt, trifft sie schutzlos.
 import { t as text } from "../../core/text.js";
+import { cage } from "../../core/shapes.js";
 import { soon } from "../../core/time.js";
 import { flat, rand } from "../../core/vec.js";
 import { AFFLICT, defineBoss, fanOut, fx, give, middle, shoot, unit } from "../core/index.js";
@@ -13,6 +14,7 @@ const chill = (e, ticks = 60) => give(e, "slowness", ticks, 1);
 
 /** Kristalle rings um einen Ort. */
 function crystals(boss, at, size, ticks) {
+  if (cage(boss.dimension, at, { size, ticks })) return;
   for (let i = 0; i < 5; i++) {
     const a = i * TAU / 5;
     fx.stand(boss.dimension, "crystal", { x: at.x + Math.cos(a) * 0.62 * size, y: at.y, z: at.z + Math.sin(a) * 0.62 * size }, { width: size * 1.5, height: size * (1.9 + (i % 2) * 0.5), ticks, rise: 0.12 });

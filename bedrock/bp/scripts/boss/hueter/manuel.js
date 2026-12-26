@@ -6,6 +6,7 @@
 // ihn anspricht, kommt bei `manuelAtGate((entity, player) => …)` an.
 import { emit } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
+import { row } from "../../core/shapes.js";
 import { actionbar, t as text, tell } from "../../core/text.js";
 import { clamp } from "../../core/vec.js";
 import { talk } from "../../craft/talk.js";
@@ -267,6 +268,8 @@ defineBoss(ID, {
         if (t !== 38 || !run.lines) return;
         play(boss, [["TRIDENT_RIPTIDE_1", 2, 0.6], ["ANVIL_LAND", 0.7, 1.6]], run.c);
         for (const [a, b] of run.lines) {
+          const w = toward(a, b), ground = p => footing(boss, { ...p, y: a.y + 0.5 }, 1, 3)?.y;
+          if (row(dimension, a, Math.atan2(-w.x, w.z) * 180 / Math.PI, { count: 12, step: flat(a, b) / 11, size: 0.65, ticks: 16, tint: 0xc8ccd8, ground })) continue;
           for (let s = 0; s <= 12; s++) {
             const p = { x: a.x + (b.x - a.x) * s / 12, y: a.y + 0.5, z: a.z + (b.z - a.z) * s / 12 }, at = footing(boss, p, 1, 3);
             if (at) fx.stand(dimension, "spike", at, { width: 1.3, height: 1.7, ticks: 16, rise: 0.04, color: 0xc8ccd8 });

@@ -10,7 +10,8 @@
 //   fan(dim, at, dir, half, radius, ticks, { color })                 Fächer am Boden: So weit reicht der Hieb
 //   lane(dim, from, to, half, ticks, { color })                       Bahn am Boden: Hier stürmt er entlang
 //   wave(dim, at, r0, r1, ticks, { color, sprite })                   Ring, der über den Boden läuft
-//   stand(dim, "spike", at, { width, height, ticks })                 Säule, Felsspitze, Eiskristall, Ranke, Faust
+//   stand(dim, "spike", at, { width, height, ticks })                 Felsspitze, Eiskristall, Ranke, Faust (plastisch), Kokon, Hand … (ein Bild)
+//   ray(dim, from, to, { color, width })   streak(…)   pillar(…)      Strahl, zackiger Blitz, Säule aus Flammenzungen: gemalt und bewegt (tools/kaw/spells.py)
 //   bolt(dim, at, color)                                              Blitz vom Himmel (nur zu sehen)
 //   lance(dim, at, dir, speed, { color, size })                       Lanze aus Licht, die in dieser Richtung fliegt
 //
@@ -19,6 +20,7 @@
 import { CameraShakeType, MolangVariableMap, system } from "@minecraft/server";
 import { everyoneIn } from "../../core/everyone.js";
 import { particleRoom, sound as playSound } from "../../core/fx.js";
+import { single } from "../../core/shapes.js";
 import { dist } from "../../core/vec.js";
 
 /** Reihen und Felder der Bilder (wie in tools/kaw/bossart.py). */
@@ -307,21 +309,53 @@ export function wave(dimension, at, r0, r1, ticks, { color = 0xffffff, sprite = 
   ring(dimension, sprite, at, r0, { n: 70, grow: (r1 - r0) / ticks * 20, ticks, height, size: 0.4, up: 0.2 });
 }
 
-/** Etwas, das aus dem Boden bricht und wieder versinkt (SHAPES: spike, crystal, vine, fist, coral, pillar, bolt). */
+/** Was kürzer steht (und dafür alle paar Ticks neu kommt), ist als Bild besser dran: Ein Wesen müsste jedes Mal erst herauswachsen. */
+const BRIEF = 12;
+/** Was es plastisch gibt: Bild -> [Gestalt in core/shapes.js, ihre Höhe in Blöcken beim Maßstab 1]. */
+const SOLID = { spike: ["spike", 2.7], crystal: ["moon", 1.9], vine: ["vine", 3.4], fist: ["fist", 2], coral: ["coral", 1.9], bloom: ["flower", 2.5] };
+/** Etwas, das aus dem Boden bricht und wieder versinkt (SHAPES: spike, crystal, vine, fist, coral, bolt). Felsspitzen, Ranken, Fäuste … kommen plastisch, solange nicht
+ *  schon zu viele stehen; sonst, und alles andere, als ein Bild, das zur Kamera schaut. */
 export function stand(dimension, shape, at, { width = 2, height = 3, ticks = 20, rise = 0.12, sink = 0.25, color = 0xffffff, alpha = 1, glow = false } = {}) {
+  const solid = !glow && ticks >= BRIEF && SOLID[shape];
+  if (solid && single(dimension, at, solid[0], { size: height / solid[1], ticks, tint: color === 0xffffff ? undefined : color })) return;
   const [set, tile] = shapeOf(shape);
   spawn(dimension, glow && gloom(dimension, at) ? "stand_glow" : "stand", at, color, { tile, width, height, life: ticks / 20, rise, sink, alpha }, undefined, set);
 }
 
-/** Säule aus Licht, Feuer oder Wasser (`bare`: ohne den Schein am Boden, für viele zugleich). */
+/** Dieselbe Farbe, um den Anteil `f` zu Weiß hin aufgehellt. */
+const pale = (color, f) => [16, 8, 0].reduce((sum, s) => sum | (Math.round(((color >> s) & 255) + (255 - ((color >> s) & 255)) * f) << s), 0);
+/** Was aus zwei Schichten besteht – der Schein in seiner Farbe, darüber ein Kern, der überstrahlt –, je ein einziges bewegtes Bild (tools/kaw/spells.py). */
+function shine(dimension, effect, at, color, glow, core, dir) {
+  spawn(dimension, effect, at, color, glow, dir, "spell");
+  spawn(dimension, `${effect}_core`, at, pale(color, 0.7), { ...glow, ...core }, dir, "spell");
+}
+
+/** Säule aus aufsteigenden Flammenzungen: Feuer, Wasser, Licht (`bare`: ohne den Schein am Boden, für viele zugleich). */
 export const pillar = (dimension, at, radius, height, ticks, color, bare = false) => {
-  stand(dimension, "pillar", at, { width: radius * 2.4, height, ticks, color, glow: true, alpha: 0.95 });
+  shine(dimension, "pillar", at, color, { width: radius * 2.3, height, life: ticks / 20, alpha: 0.9 }, { width: radius * 1.3, height: height * 1.04 });
   if (!bare) flat(dimension, "glow", at, radius * 2, radius * 1.4, ticks, { color, alpha: 0.8 });
 };
 
+/** Ein Strahl aus Magie von `from` nach `to`, in dem Funken laufen; beide Enden laufen spitz aus. */
+export function ray(dimension, from, to, { color = 0xffffff, width = 0.8, ticks = 9, alpha = 1 } = {}) {
+  const dir = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z };
+  shine(dimension, "beam", from, color, { width, len: dist(from, to), life: ticks / 20, alpha }, { width: width * 0.42 }, dir);
+}
+
+/** Ein zackiger, verästelter Blitz, alle zwei Ticks in neuer Gestalt; `size`: wie dick er ist, `jag`: wie weit er ausschlägt. An den Enden wird er schlank –
+ *  sonst füllte er dem, der ihn schickt, den Bildschirm. */
+export function streak(dimension, from, to, { color = 0xfff0a0, size = 0.22, ticks = 5, jag = 1.2, piece = 6 } = {}) {
+  const long = dist(from, to), n = Math.max(1, Math.min(8, Math.round(long / piece))), most = Math.min((0.35 + size * 3) * (0.4 + jag * 0.8), long * 0.3);
+  const dir = { x: (to.x - from.x) / n, y: (to.y - from.y) / n, z: (to.z - from.z) / n };
+  for (let i = 0; i < n; i++) {
+    const width = most * (n > 1 ? Math.max(0.32, Math.sin((Math.PI * (i + 0.35)) / n)) : 1);
+    shine(dimension, "arc", { x: from.x + dir.x * i, y: from.y + dir.y * i, z: from.z + dir.z * i }, color, { width, len: long / n, life: ticks / 20, alpha: 1, tile: Math.floor(Math.random() * 4) }, {}, dir);
+  }
+}
+
 /** Ein Blitz vom Himmel, nur zu sehen und zu hören. */
 export function bolt(dimension, at, color = 0xe8f4ff, { height = 18, quiet = false } = {}) {
-  stand(dimension, Math.random() < 0.5 ? "bolt" : "bolt2", at, { width: height * 0.45, height, ticks: 6, rise: 0.01, sink: 0.12, color, glow: true });
+  streak(dimension, { x: at.x + (Math.random() - 0.5) * height * 0.3, y: at.y + height, z: at.z + (Math.random() - 0.5) * height * 0.3 }, at, { color, size: 0.75, ticks: 7, piece: 9 });
   flat(dimension, "glow", at, 3.2, 1.6, 7, { color, alpha: 1 });
   burst(dimension, "spark", { x: at.x, y: at.y + 0.4, z: at.z }, { n: 12, speed: 6, radius: 0.3, size: 0.3, ticks: 9 });
   if (!quiet) sound(dimension, "LIGHTNING_BOLT_IMPACT", at, 1.6, 0.9 + Math.random() * 0.3);

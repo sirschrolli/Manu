@@ -11,7 +11,9 @@ sieht man davon nichts, gespielt kostet es Zeit. Dieses Programm rechnet nach, w
    Zugabe.
 3. Dateien mit Bewegungen, die das Spiel als Ganzes verwirft, weil es eine Stelle darin nicht lesen kann (tools/formelprobe.py lässt es zusätzlich
    Mojangs Server selbst versuchen).
-4. Verweise: Knochen, Modelle, Bewegungen, Steuerungen, Zeichner, Stoffe, Bilder, Klänge, Teilchen, Nebel, Bilder der Gegenstände und Blöcke.
+4. Geschosse, die nicht mit der Spitze voran flögen.
+5. Fenster: jedes mit eigenem Kennzeichen, zu jedem eine Seite.
+6. Verweise: Knochen, Modelle, Bewegungen, Steuerungen, Zeichner, Stoffe, Bilder, Klänge, Teilchen, Nebel, Bilder der Gegenstände und Blöcke.
 
 Braucht Mojangs „bedrock-samples“ (Umgebungsvariable BEDROCK_SAMPLES)."""
 import json
@@ -34,6 +36,9 @@ STUFFS = {"entity", "entity_alphablend", "entity_emissive_alpha", "entity_emissi
 PICTURES = {"textures/entity/chest/normal"}
 #: Mojangs Listen nennen sie nicht, das Spiel kennt sie aber: eingebaute Modelle für Blöcke
 BUILT_IN = {"minecraft:geometry.full_block", "minecraft:geometry.cross", "minecraft:geometry.full_block_v1"}
+
+#: Geschosse, die keine Spitze haben und auch in Java stillhalten; die Kometenlanze fliegt als „sternenlanze“
+STILL = {"kingdomsatwar:world_chunk", "kingdomsatwar:comet_lance"}
 
 #: ein Merkmal (trait), das mehrere Zustände auf einmal gibt
 TOGETHER = {"minecraft:corner_and_cardinal_direction": {"minecraft:corner", "minecraft:cardinal_direction"},
@@ -558,6 +563,30 @@ class Checker:
             if own:
                 look(file, data.get("namespace") or file.stem.removesuffix("_screen"), data)
 
+    def check_pages(self) -> None:
+        """Jedes gezeichnete Fenster hat sein eigenes Kennzeichen, und zu jedem gibt es in jeder Größe genau eine Seite. Teilten sich zwei eines, ginge bei dem einen das
+        Fenster des anderen auf; fehlte die Seite, sähe man Mojangs grauen Kasten mit den Zeichen im Titel."""
+        script, file = self.bp / "scripts/data/windows.js", self.rp / "ui/kaw_fenster.json"
+        if not script.is_file() or not file.is_file():
+            return
+        text = script.read_text(encoding="utf-8")
+        table = lambda name: json.loads(found[1]) if (found := re.search(rf"\b{name} = (\{{.*?\}})", text)) else {}          # noqa: E731
+        veil, sizes, marks = re.search(r'\bVEIL = "(.*?)"', text)[1], table("SIZE"), table("PAGES")
+        spreader = next(c["verteiler"] for c in load(file)["fenster"]["controls"] if "verteiler" in c)
+        book, roles, owners, users = spreader["property_bag"], spreader["factory"]["control_ids"], defaultdict(list), defaultdict(list)
+        for name, mark in [*marks.items(), *((f"{dark} auf Pergament", mark) for dark, mark in table("PAPER").items())]:
+            owners[mark].append(name)
+            for size, sign in sizes.items():
+                key = f"#{veil}{sign}{mark}"
+                if not (key in book or any(k.startswith(key) for k in book)) and (name != "size" or size == "normal"):
+                    self.fail("Seite fehlt", f"{name} ({mark}) in Größe {size}")
+        for key, (role, *_) in book.items():
+            users[roles.get(role)].append(key[1:])
+        for what, found in (("Kennzeichen doppelt vergeben", owners), ("Zwei Kennzeichen, eine Seite", users)):
+            for one, several in found.items():
+                if len(several) > 1 or one is None:
+                    self.fail(what, f"{one}: {', '.join(several)}")
+
     def check_culling(self) -> None:
         """Verdeckte Flächen: Jede Regel nennt Knochen, Quader und Seite eines Modells, das der Block wirklich zeigt."""
         rules, users = {}, defaultdict(set)
@@ -622,7 +651,24 @@ class Checker:
             if name.startswith("kingdomsatwar:") and name.removesuffix(".player") not in ids:
                 self.fail("Attachable ohne Gegenstand", name)
 
+    def check_shots(self) -> None:
+        """Ein eigenes Geschoss dreht das Spiel schon mit der Gier seines Leibs, den Pfeil von Minecraft nicht (eine eigene Klasse): Was mit dessen Formel zielt oder zur
+        Kamera schaut, flöge schräg, außer nach Norden und Süden (tools/kaw/shots.py: AIM, FACE). Und ohne jede Bewegung zeigte es immer in dieselbe Richtung."""
+        for file in (self.bp / "entities").rglob("*.json"):
+            entity = load(file)["minecraft:entity"]
+            name = entity["description"]["identifier"]
+            if "minecraft:projectile" not in entity.get("components", {}) or "runtime_identifier" in entity["description"] or name not in self.ours.looks:
+                continue
+            moves = self.ours.looks[name].get("animations", {})
+            if not moves and name not in STILL:
+                self.fail("Geschoss ohne Richtung", name)
+            for key, long in moves.items():
+                for _, text in texts(self.ours.animations.get(long.lower(), {})):
+                    if "query.target_y_rotation" in text or "query.camera_rotation(1)" in text and "query.body_y_rotation" not in text:
+                        self.fail("Geschoss fliegt schräg", f"{name} {key}: {text}")
+
     def run(self) -> dict:
+        self.check_shots()
         self.check_moves()
         self.check_noises()
         self.check_looks()
@@ -631,6 +677,7 @@ class Checker:
         self.check_items()
         self.check_tables()
         self.check_screens()
+        self.check_pages()
         self.check_culling()
         self.check_scripts()
         self.check_played()

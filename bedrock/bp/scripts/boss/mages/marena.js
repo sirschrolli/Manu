@@ -1,4 +1,5 @@
 // Marena, Erzmagierin der Gezeiten: An ihrer Wasserhülle gleiten viele Geschosse ab, und wer sie bedrängt, den spült eine Welle fort.
+import { wave as surge } from "../../core/shapes.js";
 import { soon } from "../../core/time.js";
 import { dist, flat, rand } from "../../core/vec.js";
 import { AFFLICT, defineBoss, fx, give, middle, shoot, spin, unit } from "../core/index.js";
@@ -18,7 +19,9 @@ const bubble = (boss, e, size = 2.8) => fx.stand(boss.dimension, "sphere", { ...
 const WIDTH = 8, PACE = 0.5;
 function wave(boss, from, dir) {
   const { dimension } = boss, side = { x: -dir.z, z: dir.x }, hit = new Set();
-  for (let i = -3; i <= 3; i++) {
+  // als Ganzes, mit Gischt auf dem Kamm; ist dafür kein Platz mehr, aus lauter Tropfen
+  const whole = surge(dimension, from, Math.atan2(-dir.x, dir.z) / RAD, { width: WIDTH, far: PACE * 44, ticks: 44 });
+  for (let i = -3; i <= 3 && !whole; i++) {
     const at = { x: from.x + side.x * i * WIDTH / 7, y: from.y + 0.4, z: from.z + side.z * i * WIDTH / 7 };
     fx.spray(dimension, "water", at, dir, { n: 9, speed: PACE * 20, spread: 0.6, size: 0.7, ticks: 44, drag: 0 });
     fx.spray(dimension, "cloud", { ...at, y: at.y + 0.9 }, dir, { n: 4, speed: PACE * 20, spread: 0.5, size: 0.5, ticks: 44, drag: 0, color: FOAM });
@@ -26,7 +29,10 @@ function wave(boss, from, dir) {
   boss.during(44, i => {
     if (!boss.fighting) return false;
     const c = { x: from.x + dir.x * PACE * i, y: from.y, z: from.z + dir.z * PACE * i };
-    if (i % 4 === 0) fx.line(dimension, "water", { x: c.x - side.x * WIDTH / 2, y: c.y + 0.5, z: c.z - side.z * WIDTH / 2 }, { x: c.x + side.x * WIDTH / 2, y: c.y + 0.5, z: c.z + side.z * WIDTH / 2 }, { n: 22, up: 1.6, size: 0.55, ticks: 9, spread: 0.5 });
+    if (i % 4 === 0) {
+      const high = whole ? 2.2 : 0.5, edge = k => ({ x: c.x + side.x * WIDTH / 2 * k, y: c.y + high, z: c.z + side.z * WIDTH / 2 * k });
+      fx.line(dimension, whole ? "cloud" : "water", edge(-1), edge(1), { n: whole ? 12 : 22, up: whole ? 0.5 : 1.6, size: whole ? 0.4 : 0.55, ticks: 9, spread: 0.5, ...(whole ? { color: FOAM } : {}) });
+    }
     if (i < fx.DELAY) return true;
     const seen = { x: c.x - dir.x * PACE * fx.DELAY, y: c.y, z: c.z - dir.z * PACE * fx.DELAY };            // (sie trifft, wo man sie sieht)
     for (const e of boss.around(seen, WIDTH * 0.6, 3)) {

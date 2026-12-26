@@ -192,7 +192,7 @@ class MeshLook:
         ctx.write("rp", f"models/entity/{name}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": list(self.files.values())})
         controllers = {f"controller.render.kaw.{name}{suffix}": body for suffix, body, _ in self.controllers}
         ctx.write("rp", f"render_controllers/{name}.render_controllers.json", {"format_version": "1.8.0", "render_controllers": controllers})
-        animation = {"loop": True, "bones": {"kamera": {"rotation": ["query.camera_rotation(0)", "query.camera_rotation(1)", 0]}}}
+        animation = {"loop": True, "bones": {"kamera": {"rotation": ["query.camera_rotation(0)", "query.camera_rotation(1) - query.body_y_rotation", 0]}}}
         ctx.write("rp", f"animations/{name}.animation.json", {"format_version": "1.8.0", "animations": {f"animation.kaw.{name}.kamera": animation}})
         description = {"identifier": self.identifier, "min_engine_version": "1.26.0", "materials": self.materials, "textures": self.textures, "geometry": self.geometries,
                        "animations": {"kamera": f"animation.kaw.{name}.kamera"}, "scripts": {"animate": ["kamera"]},

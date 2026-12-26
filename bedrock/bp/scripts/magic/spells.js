@@ -12,7 +12,7 @@ import { placeForAWhile } from "../core/temporary.js";
 import { growOne } from "../hero/plants.js";
 import { ally, aimed, away, body, burn, cone, eyes, fireproof, foe, fx, ground, inflict, isPlayer, near, roll, shove, sight, size, snd, strike, target, under } from "../gear/lib.js";
 import { shoot } from "../gear/shots.js";
-import { AETHER, arc, beam, bubble, burstOf, circle, crystal, discOf, flood, lineOf, pillar, prison, ringOf, shock, sigil, spike, sprayOf, thunder, vine } from "./fx.js";
+import { AETHER, arc, beam, bubble, burstOf, circle, crystals, discOf, flatOf, flood, lineOf, pillar, prison, ringOf, shock, sigil, spikes, sprayOf, thunder, vines } from "./fx.js";
 
 /** Farbe, Mana, Ruhezeit (Ticks) */
 export const SPELLS = {
@@ -27,12 +27,20 @@ const POWER = [1, 1.35, 1.7], REST = [1, 0.85, 0.7];
 const at3 = (list, level) => list[Math.max(1, Math.min(MOST, level)) - 1];
 export const manaCost = (name, level, charge = 0) => Math.round(SPELLS[name].mana * (1 + 0.2 * (level - 1)) * (1 + 0.5 * Math.max(0, Math.min(1, charge))));
 export const coolingTime = (name, level) => SPELLS[name].rest * at3(REST, level);
+export const strengthOf = level => at3(POWER, level);
 /** Jede Stufe reicht 15 Prozent weiter. */
 const range = level => 1 + 0.15 * (level - 1);
 
 const up = (at, y) => ({ x: at.x, y: at.y + y, z: at.z });
 const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 const hand = caster => up(aimed(eyes(caster), caster.getViewDirection(), 1.2), -0.25);
+/** Der Kristall des Stabs, rechts vor ihm: Von dort gehen Strahl und Blitz aus. */
+function tip(caster) {
+  const look = caster.getViewDirection(), long = Math.hypot(look.x, look.z) || 1, at = aimed(eyes(caster), look, 1.1);
+  return { x: at.x - (look.z / long) * 0.36, y: at.y - 0.2, z: at.z + (look.x / long) * 0.36 };
+}
+/** Höhe des Bodens an einer Stelle oder nichts (für die Gestalten, die aus ihm brechen). */
+const floorOf = dimension => spot => ground(dimension, spot)?.y;
 const flat = look => {
   const long = Math.hypot(look.x, look.z);
   return long > 1e-2 ? { x: look.x / long, y: 0, z: look.z / long } : undefined;
@@ -53,9 +61,9 @@ function aim({ caster, dimension, enemy }, reach) {
 
 const cast = {
   aether_bolt(ctx) {
-    const { caster, dimension, level, power, enemy } = ctx, from = hand(caster), { entity, at } = aim(ctx, 24 * range(level));
+    const { caster, dimension, level, power, enemy } = ctx, from = tip(caster), { entity, at } = aim(ctx, 24 * range(level));
     beam(dimension, from, at, AETHER, 0.14 + 0.05 * level, 9 + level);
-    lineOf(dimension, "star", from, at, { n: Math.min(24, gap(from, at)), size: 0.16, ticks: 16, spread: 0.05, color: 0xffffff, glow: true });
+    lineOf(dimension, "star", from, at, { n: Math.min(24, gap(from, at)), size: 0.16, ticks: 16, spread: 0.12, color: 0xf0e0ff, glow: true });
     snd(dimension, "AMETHYST_BLOCK_RESONATE", caster.location, 1.2, 1.4);
     snd(dimension, "EVOKER_CAST_SPELL", caster.location, 0.6, 1.6);
     if (!entity) return true;
@@ -91,14 +99,8 @@ const cast = {
     sprayOf(dimension, "snow", up(from, -0.3), look, { n: 44, speed: reach * 1.7, spread: reach * 0.42, size: 0.22, ticks: 14, drag: 0.8, lift: -0.4 });
     sprayOf(dimension, "frost", up(from, -0.3), look, { n: 20, speed: reach * 1.5, spread: reach * 0.36, size: 0.42, ticks: 13, drag: 0.8 });
     sprayOf(dimension, "cloud", up(from, -0.3), look, { n: 12, speed: reach * 1.3, spread: reach * 0.3, size: 0.9, ticks: 12, drag: 0.8, color: 0xd8f2ff });
-    if (dir) {
-      const crystals = 3 + 2 * level;
-      for (let i = 0; i < crystals; i++) {
-        const d = 2 + (reach - 2.5) * i / Math.max(1, crystals - 1), side = (Math.random() - 0.5) * 0.5 * d;
-        const floor = ground(dimension, { x: caster.location.x + dir.x * d - dir.z * side, y: caster.location.y, z: caster.location.z + dir.z * d + dir.x * side });
-        if (floor) crystal(dimension, floor, 0.28 + 0.05 * level + Math.random() * 0.08, 16 + i * 2);
-      }
-    }
+    // Aus dem Boden schießen Kristalle, einer nach dem anderen vom Zaubernden fort
+    if (dir) crystals(dimension, { ...caster.location }, dir, { count: 3 + 2 * level, far: reach, size: 0.4 + 0.07 * level, ticks: 16, ground: floorOf(dimension) });
     for (const e of cone(caster, reach, 0.8, enemy)) {
       strike(e, 4 * power, caster, "magic");
       inflict(e, "slowness", 100 + 40 * (level - 1), level >= 3 ? 3 : 2);
@@ -107,7 +109,7 @@ const cast = {
       inflict(e, "slowness", 30, 6);
       inflict(e, "mining_fatigue", 30, 2);
       const { h, w } = size(e);
-      prison(dimension, e.location, Math.max(0.7, h / 1.9), 30);
+      prison(dimension, e.location, Math.max(0.7, h / 1.9), 30, middle => fx(dimension, "BLOCK", middle, 40, { x: w * 0.7, y: h * 0.45, z: w * 0.7 }, 0.1, { block: "minecraft:packed_ice" }));
       fx(dimension, "BLOCK", body(e), 24, { x: w * 0.4, y: h * 0.4, z: w * 0.4 }, 0.05, { block: "minecraft:packed_ice" });
     }
     freezeWater(caster, dimension, from, look, reach);
@@ -128,7 +130,7 @@ const cast = {
     thunder(dimension, foot);
     snd(dimension, "LIGHTNING_BOLT_THUNDER", at, 6, roll(0.9, 0.2));
     snd(dimension, "LIGHTNING_BOLT_IMPACT", at, 2, roll(0.6, 0.2));
-    arc(dimension, hand(caster), up(at, 0.4), YELLOW, 0.16 + 0.04 * level, 8);
+    arc(dimension, tip(caster), up(at, 0.4), YELLOW, 0.16 + 0.04 * level, 8);
     circle(dimension, up(foot, 0.03), 1.2 + 0.4 * level, 16, YELLOW);
     const struck = near(dimension, foot, 3, 4, enemy);
     if (entity?.isValid && !struck.some(e => e.id === entity.id)) struck.push(entity);
@@ -172,9 +174,11 @@ const cast = {
     discOf(dimension, "leaf", up(at, 0.3), 3, { n: 24, up: 1, ticks: 34, size: 0.24 });
     if (level >= 3) {
       for (const e of near(dimension, at, 6 * range(level), 3, enemy)) {
+        const { h, w } = size(e);
         inflict(e, "slowness", 60, 4);
         fx(dimension, "BLOCK", up(e.location, 0.2), 20, { x: 0.4, y: 0.1, z: 0.4 }, 0.05, { block: "minecraft:dirt_with_roots" });
-        vine(dimension, e.location, 0.55, 36);
+        // Drei Ranken greifen nach ihm und halten, solange er festsitzt
+        vines(dimension, e.location, { size: Math.max(0.45, Math.min(1.6, h * 0.36)), far: w * 0.5 + 0.35, ticks: 60 });
       }
       snd(dimension, "ROOTED_DIRT_BREAK", at, 1.2, 0.6);
     }
@@ -192,11 +196,8 @@ const cast = {
     if (block) fx(dimension, "BLOCK", up(at, 0.15), 40, { x: radius * 0.5, y: 0.1, z: radius * 0.5 }, 0.1, { block });
     shock(dimension, up(at, 0.05), 0.6, radius / 10, 10, SPELLS.earth.color, "dust");
     circle(dimension, up(at, 0.02), radius, 10, SPELLS.earth.color);
-    const spikes = 6 + 2 * level, r = Math.min(radius - 0.5, 2.2 + 0.4 * level);
-    for (let k = 0; k < spikes; k++) {
-      const a = k * Math.PI * 2 / spikes + Math.random() * 0.2, foot = ground(dimension, { x: at.x + Math.cos(a) * r, y: at.y, z: at.z + Math.sin(a) * r });
-      if (foot) spike(dimension, foot, 0.42 + 0.09 * level + Math.random() * 0.1, 14 + Math.floor(Math.random() * 6));
-    }
+    flatOf(dimension, "cracks", at, radius * 0.7, radius * 0.8, 34, { color: 0xffc860, alpha: 0.75, sink: 0.9 });          // der Boden reißt auf und glüht nach
+    spikes(dimension, at, { count: 6 + 2 * level, far: Math.min(radius - 0.5, 2.2 + 0.4 * level), size: 0.47 + 0.09 * level, ticks: 20, ground: floorOf(dimension) });
     const knock = 1.4 * (1 + 0.15 * (level - 1)) * Math.max(0.7, scale);
     for (const e of near(dimension, at, radius, 2, enemy)) {
       if (!strike(e, 6 * power, caster, "magic")) continue;
@@ -204,7 +205,7 @@ const cast = {
       if (level < 3) continue;
       inflict(e, "slowness", 60, 1);
       inflict(e, "nausea", 60);
-      spike(dimension, e.location, 0.55, 22);
+      spikes(dimension, e.location, { size: 0.6, ticks: 22 });
       fx(dimension, "BLOCK", up(e.location, 0.8), 24, { x: 0.15, y: 0.6, z: 0.15 }, 0.1, { block: "minecraft:pointed_dripstone" });
     }
     snd(dimension, "GENERIC_EXPLODE", at, 0.7, 0.55);
@@ -230,7 +231,7 @@ const cast = {
     if (level >= 2) heal(caster, (level >= 3 ? 5 : 3) * scale);
     if (level >= 3) {
       inflict(caster, "resistance", 120);
-      bubble(dimension, at);
+      bubble(dimension, at, caster.getVelocity());
       snd(dimension, "BUBBLE_COLUMN_UPWARDS_INSIDE", at, 1, 1.2);
     }
     snd(dimension, "GENERIC_SPLASH", at, 1.2, 0.8);
@@ -249,7 +250,8 @@ export function castSpell(caster, name, level = 1, scale = 1, { foe: enemy = e =
 }
 
 // ------------------------------------------------------------------------------------------- Feuerblitz und Phönix
-const SHOT = "kingdomsatwar:spell_projectile";
+/** Seine Gestalten (tools/kaw/spells.py): 0 Phönix, 1 Frostlanze, 2 Feuerblitz. */
+const SHOT = "kingdomsatwar:spell_projectile", PHOENIX = 0, FIREBOLT = 2;
 const flame = (dimension, at, n, spread, speed) => fx(dimension, "kingdomsatwar:boss_flame", at, n, spread, speed);
 const scorch = (victim, damage, caster) => !fireproof(victim) && strike(victim, damage, caster, "magic");
 
@@ -269,7 +271,7 @@ function firebolt({ caster, dimension, level, enemy }, from, dir, damage) {
     }
   };
   shoot(SHOT, caster, from, { x: dir.x * 1.35, y: dir.y * 1.35, z: dir.z * 1.35 }, {
-    life: 70, gravity: 0, inertia: 1, look: 0, canHit: enemy,
+    life: 70, gravity: 0, inertia: 1, look: FIREBOLT, canHit: enemy,
     trail: at => (flame(dimension, up(at, 0.1), 1, 0.05, 0), Math.random() < 0.5 && fx(dimension, "SMOKE", up(at, 0.1))),
     strike(victim, shot, at) {
       burn(victim, 5);
@@ -299,7 +301,7 @@ function phoenix({ caster, dimension, enemy }, from, dir, damage, goal) {
     }
   };
   shoot(SHOT, caster, from, { x: dir.x * 0.72, y: dir.y * 0.72, z: dir.z * 0.72 }, {
-    life: 130, gravity: 0, inertia: 1, look: 1, canHit: enemy,
+    life: 130, gravity: 0, inertia: 1, look: PHOENIX, canHit: enemy,
     trail(at) {
       flame(dimension, at, 2, { x: 0.4, y: 0.25, z: 0.4 }, 0.02);
       if (Math.random() < 0.33) fx(dimension, "LAVA", at);

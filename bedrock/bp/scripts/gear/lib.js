@@ -49,7 +49,7 @@ export function ahead(entity) {
 }
 
 // ------------------------------------------------------------------------------------------- Wen es trifft
-const LIFELESS = ["minecraft:item", "minecraft:xp_orb", "minecraft:arrow", "minecraft:armor_stand", "minecraft:painting", "minecraft:lightning_bolt", "minecraft:falling_block"];
+const LIFELESS = ["minecraft:item", "minecraft:xp_orb", "minecraft:arrow", "minecraft:armor_stand", "minecraft:painting", "minecraft:lightning_bolt", "minecraft:falling_block", "kingdomsatwar:spell_fx", "kingdomsatwar:table_fx"];
 
 const owns = (player, entity) => {
   const tame = entity.getComponent("minecraft:tameable");

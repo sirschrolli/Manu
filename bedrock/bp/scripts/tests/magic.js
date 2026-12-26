@@ -3,11 +3,15 @@
 import { ItemStack, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
 import { mana, maxMana, setMana } from "../core/mana.js";
+import { open } from "./lib/augen.js";
 import { answers, probe } from "./lib/probe.js";
 import { burns, life, round, stage } from "./lib/fight.js";
 import { chosen, choose, known, openSpells, RANKS, restOf, staffXp, withSpells } from "../magic/staff.js";
 import { inscriptions, openTable } from "../magic/table.js";
-import { manaCost, ORDER } from "../magic/spells.js";
+import { castSpell, manaCost, ORDER } from "../magic/spells.js";
+import { set } from "../hero/settings.js";
+import { row, shapesShown, single } from "../core/shapes.js";
+import { foe } from "../gear/lib.js";
 
 const say = (...parts) => console.warn(`[KAW] MESSUNG ${parts.map(p => (typeof p === "string" ? p : JSON.stringify(p))).join(" ")}`);
 const ALL = level => Object.fromEntries(ORDER.map(name => [name, level]));
@@ -123,6 +127,84 @@ probe("magie_zauber", async ({ ok, player, dimension, at, wait }) => {
   await s.reset();
 }, { seconds: 150 });
 
+probe("magie_gestalten", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player(), s = stage({ me, act: async () => {}, dimension, at, wait });
+  await s.reset();
+  world.setTimeOfDay(6000);
+  const prop = (e, name) => e.getProperty(`kingdomsatwar:${name}`), shapes = () => dimension.getEntities({ type: "kingdomsatwar:spell_fx" });
+  const flying = () => dimension.getEntities({ type: "kingdomsatwar:spell_projectile" }).map(e => prop(e, "look")).sort();
+  const codes = e => [0, 1].flatMap(half => Array.from({ length: 6 }, (_, i) => Math.floor(prop(e, `h${half}`) / 8 ** i) % 8)).slice(0, prop(e, "count"));
+  me.teleport(s.home, { rotation: { x: 0, y: 0 } });
+  const cow = await s.dummy(4);
+  await wait(4);
+  // Erdstoß III: ein Wesen für alle zwölf Spitzen, dazu eine einzelne unter dem Getroffenen; wo ein Block im Weg liegt, steht die Spitze höher
+  dimension.runCommand(`fill ${at.x - 5} ${at.y} ${at.z + 2} ${at.x + 5} ${at.y} ${at.z + 5} stone`);
+  castSpell(me, "earth", 3);
+  await wait(2);
+  const [ring] = shapes().filter(e => prop(e, "count") === 12);
+  ok(ring && prop(ring, "form") === 0 && Math.abs(prop(ring, "far") - 3.4) < 0.01 && Math.abs(prop(ring, "size") - 0.74) < 0.01 && prop(ring, "life") === 20, "Erdstoß III: zwölf Spitzen im Kreis");
+  const heights = ring ? codes(ring) : [];
+  say("Höhen der Spitzen", heights);
+  ok(heights.filter(n => n === 6).length >= 3 && heights.filter(n => n === 4).length >= 5, `auf dem Stein einen Block höher: ${heights}`);
+  ok(ring && !foe(me, ring), "niemand hält es für einen Gegner");
+  await wait(14);
+  ok(ring?.isValid, "nach sechzehn Ticks steht es noch");
+  await wait(10);
+  equal([shapes().length, shapesShown()], [0, 0], "danach ist alles fort");
+  dimension.runCommand(`fill ${at.x - 5} ${at.y} ${at.z + 2} ${at.x + 5} ${at.y} ${at.z + 5} air`);
+  await s.reset();
+  const other = await s.dummy(4);
+  me.teleport(s.home, { rotation: { x: 0, y: 0 } });
+  await wait(4);
+  // Je Zauber die richtige Gestalt: Kristalle und Kerker, Ranken, Welle
+  const cast = async (name, level) => {
+    castSpell(me, name, level);
+    await wait(2);
+    const found = shapes().map(e => [prop(e, "form"), prop(e, "count")]).sort((a, b) => a[0] - b[0]);
+    await wait(66);
+    return found;
+  };
+  equal(await cast("ice", 1), [[1, 5]], "Frosthauch I: fünf Kristalle hintereinander");
+  equal(await cast("ice", 3), [[1, 9], [2, 0]], "Frosthauch III: neun, dazu der Kerker");
+  equal(await cast("nature", 3), [[3, 3]], "Heilende Blüte III: Ranken um den Gegner");
+  other.teleport(s.spot(4, 0, 0));
+  equal(await cast("water", 2), [[4, 0]], "Woge: eine Flutwelle");
+  equal(shapes().length, 0, "alles fort");
+  // Der Fächer: außen Feuerblitze, in der Mitte ein Phönix – jeder in seiner eigenen Gestalt
+  other.teleport({ x: at.x, y: at.y, z: at.z - 12 });
+  await wait(2);
+  castSpell(me, "fire", 3);
+  await wait(2);
+  equal(flying(), [0, 2, 2], "Feuerblitz III: ein Phönix, zwei Feuerblitze");
+  dimension.getEntities({ type: "kingdomsatwar:spell_projectile" }).forEach(e => e.remove());
+  await wait(6);
+  castSpell(me, "fire", 1);
+  await wait(2);
+  equal(flying(), [2], "Feuerblitz I");
+  dimension.getEntities({ type: "kingdomsatwar:spell_projectile" }).forEach(e => e.remove());
+  // Was die Bosse brauchen: jede Gestalt entsteht und vergeht
+  const kinds = ["spike", "vine", "moon", "coral", "fist", "flower"];
+  equal(kinds.map((kind, i) => single(dimension, { ...s.home, x: s.home.x + i - 3 }, kind, { size: 0.8, ticks: 10, tint: 0xd8c890 })), kinds.map(() => true), "einzelne Stücke");
+  await wait(2);
+  equal(shapes().map(e => [prop(e, "form"), prop(e, "tint")]).sort((a, b) => a[0] - b[0]), [5, 6, 7, 8, 9, 10].map(form => [form, 0xd8c890]), "sechs Gestalten, getönt");
+  await wait(12);
+  // Sechzehn Spitzen in einer Reihe: zwei Wesen, das zweite kommt, wenn das erste seine zwölf gesetzt hat
+  ok(row(dimension, s.home, 0, { count: 16, step: 0.5, pace: 1, ticks: 8 }), "Reihe");
+  await wait(2);
+  equal(shapes().map(e => prop(e, "count")), [12], "die ersten zwölf");
+  await wait(12);
+  equal(shapes().map(e => prop(e, "count")).sort((a, b) => b - a), [12, 4], "dann die übrigen vier");
+  await wait(18);
+  equal(shapes().length, 0, "und alle vergehen");
+  // Zu viele auf einmal: Der Rest wird mit Teilchen gezeichnet
+  const all = Array.from({ length: 40 }, (_, i) => single(dimension, { ...s.home, x: s.home.x + (i % 10) - 5, z: s.home.z + Math.floor(i / 10) }, "spike", { ticks: 8 }));
+  equal([all.filter(Boolean).length, shapesShown()], [32, 32], "höchstens zweiunddreißig zugleich");
+  await wait(12);
+  equal([shapes().length, shapesShown()], [0, 0], "wieder leer");
+  if (cow.isValid) cow.remove();
+  await s.reset();
+}, { seconds: 60 });
+
 probe("magie_stab", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me, act } = await player(), s = stage({ me, act, dimension, at, wait });
   await s.reset();
@@ -201,6 +283,14 @@ probe("magie_stab", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(8);
   equal(chosen(staff()), "fire", "im Zauberkreis gewählt");
   await act("sneak", false);
+  set(me, "windows", "plain");
+  answers(me, ["spell.kingdomsatwar.aether_bolt"]);
+  await openSpells(me);
+  equal(chosen(staff()), "aether_bolt", "und in der Liste");
+  set(me, "windows", "normal");
+  answers(me, ["spell.kingdomsatwar.fire"]);
+  await openSpells(me);
+  equal(chosen(staff()), "fire", "und zurück auf der Scheibe");
 
   // Jeder Zauber ruht für sich
   me.startItemCooldown("kaw_aetherit_staff", 0);
@@ -227,13 +317,18 @@ probe("magie_stab", async ({ ok, equal, player, dimension, at, wait }) => {
   s.bag.setItem(3, new ItemStack("kingdomsatwar:aetherit", 10));
   s.bag.setItem(4, new ItemStack("kingdomsatwar:ice_spell_tablet", 2));
   s.bag.setItem(5, new ItemStack("kingdomsatwar:fire_rune", 1));
-  answers(me, ["spell.kingdomsatwar.ice", true, "spell.kingdomsatwar.ice", true, "spell.kingdomsatwar.fire", true, "spell.kingdomsatwar.aether_bolt", true]);
+  const WRITE = "gui.kingdomsatwar.magic_table.inscribe";
+  set(me, "windows", "normal");
+  answers(me, ["spell.kingdomsatwar.ice", WRITE, "spell.kingdomsatwar.ice", WRITE]);
   await act("lookAt", { x: table.x + 0.5, y: table.y + 0.5, z: table.z + 0.5 });
   await act("interactBlock", table, "North");
   await wait(6);
   equal([known(staff()), me.level, s.bag.getItem(3)?.amount, s.bag.getItem(4)?.amount], [{ aether_bolt: 1, ice: 1 }, 17, 9, 1], "Frosthauch eingeschrieben");
   await openTable(me, table);
   equal([known(staff()).ice, me.level, s.bag.getItem(3)?.amount, s.bag.getItem(4)], [2, 11, 7, undefined], "Frosthauch II");
+  // Dasselbe mit den einfachen Fenstern: Liste und Nachfrage
+  set(me, "windows", "plain");
+  answers(me, ["spell.kingdomsatwar.fire", true, "spell.kingdomsatwar.aether_bolt", true]);
   await openTable(me, table);
   equal([known(staff()).fire, me.level, s.bag.getItem(5)], [1, 8, undefined], "die alte Rune gilt als Tafel");
   await openTable(me, table);
@@ -243,3 +338,75 @@ probe("magie_stab", async ({ ok, equal, player, dimension, at, wait }) => {
   s.bag.clearAll();
   await s.reset();
 }, { seconds: 90 });
+
+// Was über dem Magietisch schwebt: da, solange jemand in der Nähe ist; es zeigt, was der Stab kann, und beim Einschreiben wirbelt er hoch
+probe("magie_tisch", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me, act } = await player(), s = stage({ me, act, dimension, at, wait }), table = { x: at.x + 2, y: at.y, z: at.z + 2 };
+  await s.reset();
+  const floating = () => dimension.getEntities({ type: "kingdomsatwar:table_fx", location: table, maxDistance: 3 });
+  const says = (...names) => names.map(name => floating()[0]?.getProperty(`kingdomsatwar:${name}`));
+  const appears = async (want, most = 12) => {
+    for (let i = 0; i < most && !!floating().length !== want; i++) await wait(10);
+    return floating().length;
+  };
+  dimension.setBlockType(table, "kingdomsatwar:magic_table");
+  set(me, "windows", "normal");
+  s.bag.clearAll();
+  s.bag.setItem(0, withSpells({ aether_bolt: 1, ice: 1 }, 1000));
+  s.bag.setItem(3, new ItemStack("kingdomsatwar:aetherit", 10));
+  s.bag.setItem(4, new ItemStack("kingdomsatwar:fire_spell_tablet", 1));
+  me.resetLevel();
+  me.addLevels(20);
+  equal(await appears(true), 1, "über dem Tisch schwebt etwas");
+  await wait(15);
+  equal(says("lit", "near", "staff", "ritual"), [0b101, true, 0, 0], "es zeigt Aether-Blitz und Frosthauch");
+  ok(!foe(me, floating()[0]), "niemand hält es für einen Gegner");
+  answers(me, ["spell.kingdomsatwar.fire", "gui.kingdomsatwar.magic_table.inscribe"]);
+  await openTable(me, table);
+  await wait(3);
+  equal(says("ritual", "staff"), [2, 1 + 7 + 2], "der Stab des Adepten wirbelt, noch in der Farbe des Frosthauchs");
+  await wait(26);
+  equal(says("ritual", "staff", "lit"), [2, 1 + 7 + 1, 0b111], "sein Kristall nimmt die Farbe des Feuers an, das Zeichen leuchtet");
+  await wait(26);
+  equal(says("ritual", "staff"), [0, 0], "danach ist er wieder in der Hand");
+  dimension.setBlockType(table, "minecraft:air");
+  equal(await appears(false, 3), 0, "ohne Tisch schwebt nichts");
+  dimension.setBlockType(table, "kingdomsatwar:magic_table");
+  equal(await appears(true), 1, "neuer Tisch");
+  me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 20.5 });
+  equal(await appears(false, 14), 0, "wer geht, lässt nichts zurück");
+  dimension.setBlockType(table, "minecraft:air");
+  s.bag.clearAll();
+  await s.reset();
+}, { seconds: 60 });
+
+// Was Zauberkreis und Magietisch zeigen, in allen Lagen, fürs Protokoll: tools/fenster.py zeichnet daraus die Fenster
+probe("magie_fenster", async ({ ok, player, dimension, at, wait }) => {
+  const { me, act } = await player(), s = stage({ me, act, dimension, at, wait }), table = { x: at.x + 2, y: at.y, z: at.z + 2 };
+  await s.reset();
+  open();
+  dimension.setBlockType(table, "kingdomsatwar:magic_table");
+  set(me, "windows", "normal");
+  const look = async (levels, xp, spell, things = [], levelsOfMe = 0) => {
+    s.bag.clearAll();
+    s.bag.setItem(0, withSpells(levels, xp));
+    things.forEach(([id, n], i) => s.bag.setItem(2 + i, new ItemStack(`kingdomsatwar:${id}`, n)));
+    me.resetLevel();
+    me.addLevels(levelsOfMe);
+    await wait(4);
+    choose(me, spell);
+    for (const show of [() => openSpells(me), () => openTable(me, table)]) {
+      answers(me, []);
+      await show();
+      await wait(2);
+    }
+  };
+  await look({ aether_bolt: 1 }, 0, "aether_bolt");
+  await look({ aether_bolt: 2, fire: 2, ice: 1 }, 2400, "fire", [["aetherit", 12], ["ice_spell_tablet", 1], ["nature_spell_tablet", 1]], 23);
+  await look({ aether_bolt: 1, lightning: 3, nature: 2, earth: 1 }, 12000, "nature", [["aetherit", 1], ["water_spell_tablet", 1]], 2);
+  await look(ALL(3), 100000, "lightning", [["aetherit", 30]], 40);
+  ok(true);
+  dimension.setBlockType(table, "minecraft:air");
+  s.bag.clearAll();
+  await s.reset();
+}, { seconds: 40 });
