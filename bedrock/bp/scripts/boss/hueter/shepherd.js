@@ -198,7 +198,6 @@ guardian("soul_shepherd", {
   death: {
     ticks: 70,
     tick(boss, i) {
-      if (i === 1) boss.pose("dormant");
       if (i % 4 === 0) {
         sparks(boss, FIRE, boss.center, { n: 12, radius: 1, speed: 1.6, lift: 2 });
         sparks(boss, FOG, boss.pos, { n: 8, radius: 1.2, speed: 1, size: 0.6 });

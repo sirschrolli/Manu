@@ -13,7 +13,10 @@ Felder je Wesen:
   layers          Schichten, die der Export nicht kennt: Name -> { texture, when, cubes } (siehe Look.own_layer)
   skip            Haltungen und Gesten, die Bedrock nicht braucht
   upright         die aufgezeichnete Lage (umgekippt, zitternd, versunken) nicht übernehmen
-  rest_as         eine andere Aufzeichnung als Grundhaltung nehmen (etwa: Fische schwimmen)"""
+  rest_as         eine andere Aufzeichnung als Grundhaltung nehmen (etwa: Fische schwimmen)
+  moved           Haltung -> Stärke (0 bis 1), mit der das Gerät sie selbst zeigt; ein Script darf sie daneben einschalten (siehe MOVED)
+  halt            Regler -> wie weit die Fahrt schon da ist: Bei diesen ist die Ruhe in voller Fahrt aufgezeichnet (siehe Look.halted)
+Flügelschläge und Schwanzschläge, die in Java eine Uhr im Wesen antreibt, stehen in entity_waves.py."""
 
 # ---- Biome: Marken von Bedrock und eigene Biome
 TAIGA = "query.entity_biome_has_any_tags('taiga')"
@@ -212,16 +215,17 @@ TABLE = {
     "cave_spider": {"poses": {"climb": "query.is_wall_climbing", "threat": TARGET, "bite": "variable.attack_time > 0", "airborne": "!query.is_on_ground"}, "seconds": {"bite": 0.12, "airborne": 0.12}},
     "slime": {**chosen(f"variable.look = {WET} && query.position(1) > 50 ? 0 : 1;"), "squish": True},
     "magma_cube": {**chosen(f"variable.look = {BASALT} ? 1 : 0;"), "squish": True, "poses": {"squish": ""}},
-    "sulfur_cube": {"squish": True, "upright": True},
+    # (ihr Würfel ist doppelt so fein gebaut wie der des Schleims)
+    "sulfur_cube": {"squish": 0.5},
     "witch": {**chosen(f"variable.look = {WET} ? 0 : ({DARK} ? 1 : (t.r < 30 ? 0 : (t.r < 65 ? 1 : 2)));"),
               "poses": {"holding_potion": "", "drinking": "query.is_using_item", "drink": ""}, "skip": HUMANOID_SKIP},
-    "phantom": {**chosen(pick(70, 30)), "rest_as": "phase:flapTime", "poses": {"flap_time": ""}, "no_walk": True},
+    "phantom": {**chosen(pick(70, 30)), "poses": {"flap_time": ""}, "no_walk": True},
     "silverfish": chosen("variable.look = query.position(1) < 0 ? 1 : 0;"),
     "pillager": {**chosen(case((f"{SNOWY} || {TAIGA}", 2), (DRY, 1), 0)), "poses": {"riding": "query.is_riding", "aggressive": TARGET}, "skip": HUMANOID_SKIP},
     "vindicator": {**chosen(f"variable.look = t.r < ({SNOWY} || {TAIGA} ? 30 : 65) ? 0 : 1;"), "poses": {"riding": "query.is_riding", "aggressive": TARGET}, "skip": HUMANOID_SKIP,
-                   "parts": {"arms": f"!{TARGET}", "right_arm": TARGET, "left_arm": TARGET}},
+                   "parts": {"arms": f"!{TARGET} && !query.is_celebrating", **when(f"{TARGET} || query.is_celebrating", "right_arm", "left_arm")}},
     "evoker": {**chosen(f"variable.look = {DARK} || t.r < 55 ? 0 : 1;"), "poses": {"casting_spell": "query.is_casting", "riding": "query.is_riding", "aggressive": ""}, "skip": HUMANOID_SKIP,
-               "parts": {"arms": "!query.is_casting", "right_arm": "query.is_casting", "left_arm": "query.is_casting"}},
+               "parts": {"arms": "!query.is_casting && !query.is_celebrating", **when("query.is_casting || query.is_celebrating", "right_arm", "left_arm")}},
     "illusioner": {"poses": {"casting_spell": "", "riding": "query.is_riding", "aggressive": TARGET}, "skip": HUMANOID_SKIP,
                    "parts": {"arms": f"!{TARGET}", "right_arm": TARGET, "left_arm": TARGET}},
     "vex": {**chosen(pick(50, 50)), "poses": {"charging": "query.is_charging"}},
@@ -281,10 +285,14 @@ TABLE = {
     "zombified_piglin": {**chosen(f"variable.look = {CRIMSON} ? 0 : 1;"), "poses": {"aggressive": "query.is_angry"}, "skip": HUMANOID_SKIP},
     "hoglin": {**chosen(f"variable.look = t.r < 8 ? 2 : ({CRIMSON} ? 0 : 1);"), "upright": True},
     "zoglin": {**chosen(f"variable.look = {CRIMSON} ? 0 : 1;"), "upright": True},
-    "strider": {**chosen(f"variable.look = {SOUL} || t.r < 5 ? 1 : 0;"), "poses": {"suffocating": "!query.is_in_lava", "ridden": ""}},
-    "ghast": {**chosen(f"variable.look = {SOUL} ? 2 : ({BASALT} || t.r < 25 ? 1 : 0);"), "poses": {"charging": "query.is_charging"}},
+    # Außerhalb der Lava friert er und wird blass; der Ghast reißt Augen und Maul auf, bevor er feuert (wann, sagt das Spiel je nach Fassung an zwei Stellen)
+    "strider": {**chosen(f"variable.look = {SOUL} || t.r < 5 ? 1 : 0;"), "poses": {"suffocating": "!query.is_in_lava", "ridden": ""}, "states": {"names": ["", "_kalt"], "index": "query.is_shaking"}},
+    "ghast": {**chosen(f"variable.look = {SOUL} ? 2 : ({BASALT} || t.r < 25 ? 1 : 0);"), "poses": {"charging": "query.is_charging"},
+              "states": {"names": ["", "_feuer"], "index": "(query.is_charging || (variable.ischarging ?? 0))"}},
     "blaze": chosen(f"variable.look = {SOUL} ? 1 : 0;"),
-    "wither": {"poses": {"invulnerable_ticks": "", "powered": ""}, "extra_pre": []},
+    # Beim Erwachen wächst er von anderthalb auf zwei und glüht, zuletzt flackernd
+    "wither": {"poses": {"invulnerable_ticks": "", "powered": ""}, "extra_pre": [], "scale": "2 - math.clamp(query.invulnerable_ticks, 0, 220) / 440",
+               "states": {"names": ["", "_erwachen"], "index": "(query.invulnerable_ticks > 80 || (query.invulnerable_ticks > 0 && math.mod(math.floor(query.invulnerable_ticks / 5), 2) == 0))"}},
     "enderman": {**chosen(f"variable.look = {NETHER} ? 1 : 0;"), "poses": {"creepy": "query.is_angry"}, "skip": HUMANOID_SKIP},
     # Klammern, Deckel und die Namen des Spiels ergänzt golems.py
     "shulker": {"look_variable": "query.variant", "poses": {"peek": "", "peekAmount": "", "y_head_rot": "", "y_body_rot": ""}},
@@ -316,15 +324,40 @@ for _name in ("nautilus", "zombie_nautilus"):
                     "armor_paths": [f"textures/entity/nautilus/armor/nautilus_armor_{n}" for n in ("copper", "iron", "gold", "diamond", "netherite")]}
 
 
+#: Haltungen, die das Gerät selbst erkennt: Haltung -> (Stärke von 0 bis 1, wer sie zeigt). Steht eine nirgends, schaltet sie nur ein Script (Eigenschaft kingdomsatwar:poses) –
+#: bei diesen tat es nie eines: Haie schwammen auf der Seite, Meerleute lagen auf dem Bauch (so zeichnet die Java-Mod Gestrandete, und so ist die Ruhe aufgezeichnet).
+MOVED = [
+    ("in_water", ("query.is_in_water", 1), ("shark", "anglerfish", "manta_ray", "mermaid", "triton")),
+    ("climb", "query.is_wall_climbing", ("web_weaver", "spiderling", "ice_spider", "brood_mother", "crystal_crawler")),
+    ("climbing", "query.is_wall_climbing", ("crypt_crawler",)),
+    # Wer schwebt, neigt sich in Fahrt vor (Java: Tempo je Tick mal sechs)
+    ("drift", "math.clamp(query.ground_speed * 0.3, 0, 1)", ("ash_wraith", "wailing_spirit", "frost_spirit", "soot_wing", "deep_eel", "silt_kraken")),
+    ("swim", "math.clamp(query.ground_speed / 4.4, 0, 1) * 0.75", ("sea_witch",)),
+    ("flap_speed", "1 - query.is_on_ground", ("goose",)),
+    ("stance", "query.has_target", ("umbrer_guard", "triton")),
+    ("hunt", "query.has_target", ("vampire",)),
+    # Mantel und Haar wehen mit dem Tempo
+    ("speed", "math.clamp(query.ground_speed * 0.14, 0, 1)", ("dungeon_master",)),
+    ("speed", "math.clamp(query.ground_speed * 0.15, 0, 1)", ("miss_mystik", "mystik_image")),
+]
+for _pose, _strength, _names in MOVED:
+    for _name in _names:
+        TABLE.setdefault(_name, {}).setdefault("moved", {})[_pose] = _strength
+#: Ab welchem Tempo (Blöcke je Sekunde) der Mantel ganz weht: der Kehrwert steht hier
+for _name, _share in {"ignara": 0.31, "ventor": 0.125, "sordin": 0.33, "phasmor": 0.31, "phasmor_illusion": 0.31, "robber_knight": 0.11}.items():
+    TABLE.setdefault(_name, {})["halt"] = {"drift": f"query.ground_speed * {_share}"}
+
+
 def entry(name):
     """Eintrag eines Wesens mit den Vorgaben, die für alle gelten."""
     found = dict(TABLE.get(name, {}))
     found["pre_animation"] = list(found.get("pre_animation", [])) + list(found.pop("extra_pre", []))
-    if found.pop("squish", False):
+    if squish := found.pop("squish", False):
         found["pre_animation"] += [
             "variable.druck = query.previous_squish_value + (query.current_squish_value - query.previous_squish_value) * query.frame_alpha;",
             "variable.sprung = 1 / (variable.druck / (query.variant * 0.5 + 1) + 1);"]
-        found["scripts"] = {"scaleX": "variable.sprung * query.variant", "scaleY": "query.variant / variable.sprung", "scaleZ": "variable.sprung * query.variant"}
+        size = "query.variant" if squish is True else f"query.variant * {squish}"
+        found["scripts"] = {"scaleX": f"variable.sprung * {size}", "scaleY": f"{size} / variable.sprung", "scaleZ": f"variable.sprung * {size}"}
         found["scale"] = "1"
     if not found["pre_animation"]:
         del found["pre_animation"]

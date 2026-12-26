@@ -10,7 +10,7 @@ import re
 import numpy as np
 from PIL import Image
 
-from . import faces, javageo, rig
+from . import entity_deaths, entity_waves, faces, javageo, rig
 from .rig import rnd
 
 #: Teile, die in Bedrock so heißen müssen, damit Rüstung und Gegenstände daran hängen
@@ -364,6 +364,10 @@ class Look:
         self.anchor_hands(g, parts, pivots)
         self.anchor_mouth(g)
         self.place(g)
+        if self.name in entity_deaths.MOVED_WHOLE:
+            for b in g["bones"]:
+                b.setdefault("parent", entity_waves.ALL)
+            g["bones"].insert(0, {"name": entity_waves.ALL, "pivot": [0, 0, 0]})
         self.files.setdefault("geo", {})[identifier] = g
         return identifier
 
@@ -431,8 +435,13 @@ class Look:
             if glow is not None and not glass:
                 others = [n for n in others if n is not glow and not (n["tex"] == glow["tex"] and n["m"] == glow["m"])]
                 mains.append(self.pictures.glowing(label, main["tex"], glow["tex"], main.get("tint"), self.calm_tint(glow)))
-                # nur im gewöhnlichen Bild leuchtet etwas (der Basilisk als Stein hat keine glühenden Augen)
-                mains += [self.pictures.plain(label + ending, main["tex"][:-4] + ending + ".png", self.solid_tint(main)) for ending in (states or {"names": [""]})["names"][1:]]
+                # In den anderen Bildern leuchtet nur, was sein eigenes Leuchtbild hat (der feuernde Ghast); der Basilisk als Stein hat keine glühenden Augen
+                for ending in (states or {"names": [""]})["names"][1:]:
+                    other = main["tex"][:-4] + ending
+                    if self.pictures.ctx.source(f"assets/{other.replace(':', '/')}_glow.png"):
+                        mains.append(self.pictures.glowing(label + ending, other + ".png", other + "_glow.png", main.get("tint"), self.calm_tint(glow)))
+                    else:
+                        mains.append(self.pictures.plain(label + ending, other + ".png", self.solid_tint(main)))
             elif states:
                 mains += [self.pictures.plain(label + ending, main["tex"][:-4] + ending + ".png", self.solid_tint(main)) for ending in states["names"]]
             else:
@@ -806,6 +815,52 @@ class Look:
         self.pre.append(f"{variable} = math.clamp({variable} + (({condition}) ? query.delta_time : -query.delta_time) * {rnd(1 / seconds, 2)}, 0, 1);")
         return variable
 
+    def follow(self, name, moved, switch):
+        """Eine Haltung, die das Gerät selbst erkennt (im Wasser, an der Wand, in Fahrt): `moved` ist ihre Stärke von 0 bis 1 oder (Stärke, Anfang).
+        Ein Script darf sie weiterhin einschalten (`switch`)."""
+        strength, begin = moved if isinstance(moved, tuple) else (moved, 0)
+        variable = f"variable.p_{name}"
+        self.initialize.append(f"{variable} = {begin};")
+        self.pre.append(f"{variable} = {variable} + (math.max({strength}, {switch}) - {variable}) * math.min(1, query.delta_time * 5);")
+        return variable
+
+    def halted(self):
+        """`halt`: Bei diesen wurde die Ruhe in voller Fahrt aufgezeichnet (geneigt, der Mantel weht waagerecht). Im Stand richtet sie der Unterschied zum Wert 0 wieder auf;
+        die Formel sagt, wie weit die Fahrt schon da ist (1 = ganz wie aufgezeichnet)."""
+        for field, share in self.table.get("halt", {}).items():
+            series = self.moves[f"value:{field}"]
+            count = max(len(v) for part in series.values() if isinstance(part, dict) for v in part.values() if isinstance(v, list))
+            full = {part: {k: v[-1] if isinstance(v, list) else v for k, v in channels.items()} for part, channels in series.items() if isinstance(channels, dict)}
+            if self.add_animation("halt", rig.pose(series, full, 0, count), loop=True):
+                self.initialize.append("variable.halt = 1;")
+                self.pre.append(f"variable.halt = variable.halt + (math.clamp(1 - {share}, 0, 1) - variable.halt) * math.min(1, query.delta_time * 5);")
+                self.play("halt", "variable.halt")
+
+    def beating(self):
+        """Flügel- und Schwanzschläge: Kurven über eine Phase, die mit dem Tempo schneller läuft (entity_waves.py)."""
+        spec = entity_waves.WAVES.get(self.name)
+        if not spec:
+            return
+        self.initialize.append("variable.takt = math.random(0, 360);")
+        # (nach zehn Runden von vorn: Dort beginnen auch die Kurven neu, die halb oder um ein Zehntel schneller laufen)
+        self.pre.append(f"variable.takt = math.mod(variable.takt + query.delta_time * ({spec['speed']}), 3600);")
+        if self.add_animation("takt", entity_waves.bones(self.name), loop=True):
+            self.play("takt", spec.get("weight"))
+
+    def whole(self):
+        """Was Java erst beim Zeichnen am ganzen Leib dreht oder nur im Zusammenspiel zeigt (entity_waves.py, WHOLE)."""
+        spec = entity_waves.WHOLE.get(self.name, {})
+        self.initialize += spec.get("begin", [])
+        self.pre += spec.get("also", [])
+        if "gait" in spec:
+            weight, gait, length = spec["gait"]
+            times, moves = entity_waves.sampled(gait, length)
+            if self.add_animation("galopp", rig.clip(moves, times), loop=True, animation_length=rnd(length, 4), anim_time_update="query.modified_distance_moved"):
+                self.play("galopp", weight)
+        for name, (weight, bones) in spec.get("clips", {}).items():
+            if self.add_animation(name, bones, loop=True):
+                self.play(name, weight)
+
     def movements(self):
         m = self.moves
         if "fly" in self.clips:
@@ -834,6 +889,9 @@ class Look:
             if self.add_animation("swing", bones, loop=True, animation_length=1, anim_time_update="variable.attack_time"):
                 self.play("swing", "variable.attack_time > 0")
         self.holding_poses(rest)
+        self.halted()
+        self.beating()
+        self.whole()
         self.gesture_clips(rest)
         self.baby()
 
@@ -846,7 +904,10 @@ class Look:
             return
         # Stärke: Vergleich mit dem langsamen Gang – meist wächst der Ausschlag mit dem Tempo
         if self.add_animation("walk", bones, loop=True, animation_length=cycle, anim_time_update=table.get("walk_time", "query.modified_distance_moved")):
-            self.play("walk", table.get("walk_weight", "math.min(query.modified_move_speed, 1)"))
+            self.play("walk", table.get("walk_weight", entity_waves.WHOLE.get(self.name, {}).get("walk", entity_waves.STEP)))
+        # (gleich nach dem Gang: „this“ ist hier der schwingende Arm, noch ohne Hieb und Blick)
+        if self.name in entity_waves.HOLDS and self.add_animation("haelt", entity_waves.HELD, loop=True):
+            self.play("haelt", entity_waves.HOLDS[self.name])
 
     def holding_poses(self, rest):
         """Dauernde Haltungen (sitzt, wütend, geduckt …): je Haltung eine Bewegung, deren Stärke weich auf- und abgeht."""
@@ -868,9 +929,11 @@ class Look:
             else:
                 count = max((len(v) for part in series.values() if isinstance(part, dict) for v in part.values() if isinstance(v, list)), default=1)
                 bones, extra = rig.pose(series, rest, count - 1, count), {}
+                if not bones and rules.get(name):      # am Ende der Reihe ist alles wieder wie in Ruhe (ein Sprung, der aufkommt): Es gilt ihre Mitte
+                    bones = rig.pose(series, rest, count // 2, count)
             if not bones or name in self.poses:
                 continue
-            condition = rules.get(name)
+            condition, moved = rules.get(name), self.table.get("moved", {}).get(name)
             if condition is None:
                 condition = f"{pose_on(bit)}"
                 self.poses[name] = bit
@@ -880,9 +943,11 @@ class Look:
                     break
             elif condition == "":
                 continue
+            if name in entity_waves.WHOLE.get(self.name, {}).get("replaces", ()):      # der erste Augenblick einer Uhr oder ein fester Neigungswinkel: dort läuft er
+                continue
             if self.add_animation(name, bones, loop=True, **extra):
                 seconds = self.table.get("seconds", {}).get(name, 0.3)
-                self.play(name, self.eased(name, condition, seconds))
+                self.play(name, self.follow(name, moved, condition) if moved else self.eased(name, condition, seconds))
 
     @staticmethod
     def grown(bones):
@@ -1103,13 +1168,16 @@ class Look:
                     continue
                 bones, seconds = rig.gesture(series, still)
                 found[f"{kind}_{key.split(':')[1]}"] = (bones, seconds)
+        dying = entity_deaths.clip(self.name, self.shot["models"][self.main]["geometry"], rest)
+        if dying and "death" not in found:
+            found["death"] = dying
         triggers = self.table.get("triggers", {})
         for name, (bones, seconds) in found.items():
             if name in self.table.get("skip", ()):
                 continue
             label = name if name not in self.animations else f"{name}_2"
-            held = name in self.table.get("held", ())
-            if not self.add_animation(label, bones, **({"loop": "hold_on_last_frame"} if held else {}), animation_length=seconds):
+            held = name in self.table.get("held", ()) or bool(dying) and name == "death"
+            if not self.add_animation(label, entity_deaths.sized(self.name, name, bones), **({"loop": "hold_on_last_frame"} if held else {}), animation_length=seconds):
                 continue
             self.gestures[label] = rnd(seconds * 20, 0)
             condition = triggers.get(name)

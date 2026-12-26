@@ -247,41 +247,52 @@ TURNING = 45
 
 def _fit(values, dt, tolerance, most=3):
     """Zerlegt eine Reihe in Mittelwert und bis zu drei Sinuskurven: (mittel, [(kreisfrequenz, a, b)…], tempo) oder None. Was sich ohne Ende dreht
-    (Räder, Kronen, kreisende Splitter), bekommt dazu ein Tempo – als Schleife schnellte es sonst alle zwölf Sekunden zurück."""
+    (Räder, Kronen, kreisende Splitter), bekommt dazu ein Tempo – als Schleife schnellte es sonst alle zwölf Sekunden zurück. Die Frequenzen werden
+    gemeinsam nachgezogen (Gauß-Newton), bis sie genau stimmen: Schon ein Promille daneben gäbe es eine zweite, fast gleiche Welle, die den Fehler nur
+    in den 24 aufgezeichneten Sekunden aufhebt – nach Minuten schlägt der Falter dann doppelt so weit oder gar nicht mehr."""
     t = np.arange(len(values)) * dt
-    still = [np.ones_like(t)]
+    bin_ = 2 * math.pi / (len(t) * dt)
     speed = float(np.polyfit(t, values, 1)[0]) if len(t) > 2 else 0.0
-    if tolerance < 0.5 or abs(speed) * t[-1] < TURNING:
-        speed = 0.0
-    base = still + ([t] if speed else [])
-    c, *_ = np.linalg.lstsq(np.column_stack(base), values, rcond=None)
-    mean, waves = float(c[0]) if speed else float(values.mean()), []
-    speed = float(c[1]) if speed else 0.0
-    rest = values - mean - speed * t
+    turns = tolerance >= 0.5 and abs(speed) * t[-1] >= TURNING
+    base = [np.ones_like(t)] + ([t] if turns else [])
+    k, freq = len(base), []
+
+    def solve(freq):
+        m = np.column_stack(base + [f(q * t) for q in freq for f in (np.sin, np.cos)])
+        c, *_ = np.linalg.lstsq(m, values, rcond=None)
+        return m, c, values - m @ c
+
+    m, c, rest = solve(freq)
+    if not turns:
+        c, rest = np.array([values.mean()]), values - values.mean()
     for _ in range(most):
         if np.abs(rest).max() < tolerance:
             break
         n = len(rest) * 8
         power = np.abs(np.fft.rfft(rest * np.hanning(len(rest)), n))
         power[:3] = 0
-        w = 2 * math.pi * np.argmax(power) / (n * dt)
-        best = None
-        for step in (0.02, 0.004, 0.0008):
-            for ww in np.linspace(w * (1 - step * 5), w * (1 + step * 5), 21):
-                freq = [x[0] for x in waves] + [ww]
-                m = np.column_stack(base + [f(q * t) for q in freq for f in (np.sin, np.cos)])
-                c, *_ = np.linalg.lstsq(m, values, rcond=None)
-                e = np.abs(values - m @ c).max()
-                if best is None or e < best[0]:
-                    best = (e, ww, freq, c)
-            w = best[1]
-        _, _, freq, c = best
-        k = len(base)
-        mean, speed = float(c[0]), float(c[1]) if k > 1 else 0.0
-        waves = [(freq[i], float(c[k + 2 * i]), float(c[k + 1 + 2 * i])) for i in range(len(freq))]
-        m = np.column_stack(base + [f(q * t) for q in freq for f in (np.sin, np.cos)])
-        rest = values - m @ c
-    return (mean, waves, speed) if np.abs(rest).max() < tolerance else None
+        freq = freq + [2 * math.pi * int(np.argmax(power)) / (n * dt)]
+        m, c, rest = solve(freq)
+        for _ in range(20):
+            slopes = [t * (c[k + 2 * i] * np.cos(q * t) - c[k + 1 + 2 * i] * np.sin(q * t)) for i, q in enumerate(freq)]
+            move = np.linalg.lstsq(np.column_stack([m] + slopes), values, rcond=None)[0][-len(freq):]
+            move = np.clip(move, -bin_ / 4, bin_ / 4)
+            for _ in range(6):
+                near = [max(q + float(x), bin_ * 3 / 8) for q, x in zip(freq, move)]
+                better = solve(near)
+                if better[2] @ better[2] <= rest @ rest:
+                    break
+                move = move / 2
+            else:
+                break
+            freq, (m, c, rest) = near, better
+            if np.abs(move).max() < 1e-7:
+                break
+    waves = [(q, float(c[k + 2 * i]), float(c[k + 1 + 2 * i])) for i, q in enumerate(freq)]
+    # Wellen, die viel größer sind als das Aufgezeichnete, heben sich nur in diesem Stück auf (einmaliges Hinlegen, kein Schwingen)
+    if np.abs(rest).max() >= tolerance * 1.05 or sum(math.hypot(a, b) for _, a, b in waves) > 1.5 * np.ptp(values):
+        return None
+    return float(c[0]), waves, float(c[1]) if turns else 0.0
 
 
 def _formula(mean, waves, speed, digits):
@@ -289,7 +300,8 @@ def _formula(mean, waves, speed, digits):
     parts += [f"{rnd(mean, digits)}"] if abs(mean) > 10 ** -digits / 2 or not waves and not parts else []
     for w, a, b in waves:
         amplitude, phase = math.hypot(a, b), math.degrees(math.atan2(b, a))
-        parts.append(f"{rnd(amplitude, digits)}*math.sin(query.life_time*{rnd(math.degrees(w), 2)}+{rnd(phase % 360, 1)})")
+        # (zweimal gerundet: Zwei Reihen mit derselben Frequenz sollen dieselbe Zahl bekommen, auch wenn sie genau zwischen zwei Hundertsteln liegt)
+        parts.append(f"{rnd(amplitude, digits)}*math.sin(query.life_time*{rnd(round(math.degrees(w), 4), 2)}+{rnd(phase % 360, 1)})")
     return "+".join(parts)
 
 

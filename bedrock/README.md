@@ -249,7 +249,11 @@ immer so. Aber es muss zueinander passen:
 - **Gestalt** (Rasse, Beruf, Rang, Spielart): Eigenschaft `kingdomsatwar:look`; die Nummern stehen in `scripts/data/looks.js` (`LOOKS`).
 - **Haltungen** (sitzt, wütend, kniet, betet …): Bits der Eigenschaft `kingdomsatwar:poses` (`POSES`). **Gesten** (Biss, Brüllen, `attack_7` …): `CLIPS` mit ihrer
   Dauer in Ticks. Scripts benutzen dafür `core/body.js`: `play(wesen, "attack_7")`, `pose(wesen, "sit", true)`, `look(wesen, "smith/1")`.
-- **Welche Abfrage des Spiels welche Haltung auslöst**, steht in `tools/kaw/entity_table.py` – dort nachbessern, nicht im Ergebnis.
+- **Welche Abfrage des Spiels welche Haltung auslöst**, steht in `tools/kaw/entity_table.py` – dort nachbessern, nicht im Ergebnis. Eine Haltung ohne Abfrage zeigt sich nur,
+  wenn ein Script sie einschaltet; was das Gerät selbst merkt (im Wasser, an der Wand, in Fahrt), steht dort in `MOVED`.
+- **Was der Export nicht aufzeichnet**: Uhren im Wesen (Flügelschlag, Schwanzschlag), Drehungen des ganzen Leibs (`setupRotations`: Kurvenlage, Klettern, Liegen), Armhaltungen aus
+  Aufzählungen und Gangarten stehen in `entity_waves.py`, das Sterben der Bosse in `entity_deaths.py` – beides aus den Modellen der Java-Mod abgeschrieben. Ändert sich dort eine
+  Formel, muss sie hier nachgezogen werden.
 - **Verhalten ergänzen**: `tools/kaw/minds/<name>.json` wird in das umgewandelte Verhalten gemischt (Bausteine, Gruppen, Ereignisse; `null` löscht). Eine Datei
   kann mit `"names": [...]` für mehrere Wesen gelten.
 - **Familien** für Filter: `kaw` (alle), der Name selbst (`cave_troll`), dazu `kaw_soldier`, `kaw_realm`, `kaw_bandit`, `kaw_people`, `kaw_citizen`, `kaw_villager`,

@@ -16,6 +16,11 @@ VANILLA_TEXTURES = {"block/cobblestone": "textures/blocks/cobblestone", "block/e
                     "block/netherrack": "textures/blocks/netherrack", "block/purpur_block": "textures/blocks/purpur_block", "block/obsidian": "textures/blocks/obsidian",
                     "block/end_stone_bricks": "textures/blocks/end_bricks"}
 
+#: Was sich im Flug dreht (die Aufzeichnung hält nur den ersten Augenblick fest): Grad je Sekunde um x, y, z; `slow` so viel, solange es nur schwebt (gehalten wird),
+#: `only`: nur diese Schichten. Flache Bilder drehen sich in ihrer Ebene, während sie zur Kamera schauen.
+SPINS = {"phase_boulder": {"turn": (-196, -280, 0), "slow": 0.286}, "troll_boulder": {"turn": (-260, -156, 0), "slow": 0}, "lava_bomb": {"turn": (-220, -132, 0)},
+         "pixel_cube": {"turn": (-108, -180, 0)}, "ink_bolt": {"turn": (0, 0, 480)}, "magic_missile": {"turn": (0, 0, 180)}, "soul_wisp": {"turn": (0, 0, 220), "only": ("s0",)}}
+
 
 def corners(node):
     """Die Flächen eines Knotens als [(Bild, Farbe, 4×5-Feld x y z u v)] in Blöcken, Lage eingerechnet."""
@@ -181,6 +186,9 @@ class MeshLook:
                 cube["uv"]["south"] = {"uv": rig.vec(cube["uv"]["north"]["uv"][0] + cube["uv"]["north"]["uv_size"][0], cube["uv"]["north"]["uv"][1]),
                                        "uv_size": rig.vec(-cube["uv"]["north"]["uv_size"][0], cube["uv"]["north"]["uv_size"][1])}
             bones[1]["cubes"].append(cube)
+        spin = SPINS.get(self.name)
+        if spin and key in spin.get("only", (key,)):
+            bones.append({"name": "drall", "parent": bones[1]["name"], "pivot": bones[1]["pivot"], "cubes": bones[1].pop("cubes")})
         points = np.concatenate([q[:, :3] for q in quads])
         reach = float(max(1.0, np.abs(points).max() * 2))
         self.geometries[key] = identifier
@@ -193,8 +201,16 @@ class MeshLook:
         controllers = {f"controller.render.kaw.{name}{suffix}": body for suffix, body, _ in self.controllers}
         ctx.write("rp", f"render_controllers/{name}.render_controllers.json", {"format_version": "1.8.0", "render_controllers": controllers})
         animation = {"loop": True, "bones": {"kamera": {"rotation": ["query.camera_rotation(0)", "query.camera_rotation(1) - query.body_y_rotation", 0]}}}
-        ctx.write("rp", f"animations/{name}.animation.json", {"format_version": "1.8.0", "animations": {f"animation.kaw.{name}.kamera": animation}})
+        found, scripts = {f"animation.kaw.{name}.kamera": animation}, {"animate": ["kamera"]}
+        if spin := SPINS.get(name):
+            turned_by = "query.life_time"
+            if "slow" in spin:
+                turned_by = "variable.drall"
+                scripts |= {"initialize": ["variable.drall = 0;"], "pre_animation": [f"variable.drall = variable.drall + query.delta_time * (query.ground_speed > 2 || query.vertical_speed < -2 ? 1 : {spin['slow']});"]}
+            found[f"animation.kaw.{name}.drall"] = {"loop": True, "bones": {"drall": {"rotation": [f"{speed} * {turned_by}" if speed else 0 for speed in spin["turn"]]}}}
+            scripts["animate"].append("drall")
+        ctx.write("rp", f"animations/{name}.animation.json", {"format_version": "1.8.0", "animations": found})
         description = {"identifier": self.identifier, "min_engine_version": "1.26.0", "materials": self.materials, "textures": self.textures, "geometry": self.geometries,
-                       "animations": {"kamera": f"animation.kaw.{name}.kamera"}, "scripts": {"animate": ["kamera"]},
+                       "animations": {k.rsplit(".", 1)[1]: k for k in found}, "scripts": scripts,
                        "render_controllers": [f"controller.render.kaw.{name}{s}" if c is None else {f"controller.render.kaw.{name}{s}": c} for s, _, c in self.controllers]}
         ctx.write("rp", f"entity/{name}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": description}})

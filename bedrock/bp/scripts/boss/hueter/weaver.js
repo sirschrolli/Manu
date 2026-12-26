@@ -325,10 +325,7 @@ guardian("star_weaver", {
   death: {
     ticks: 80,
     tick(boss, i) {
-      if (i === 1) {
-        stance(boss, "hang");
-        play(boss, say("hurt", 3, 0.7));
-      }
+      if (i === 1) play(boss, say("hurt", 3, 0.7));
       if (i % 5 === 0) sparks(boss, DUST, boss.center, { n: 14, radius: 1.6, speed: 1.6, lift: 1.5 });
       if (i === 70) play(boss, say("death", 4));
     },

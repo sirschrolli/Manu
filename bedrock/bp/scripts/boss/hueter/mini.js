@@ -15,8 +15,8 @@ import { t } from "../../core/text.js";
 import { attack, defineBoss, foreseen, fx, phased, toward } from "../core/index.js";
 import { flat, middle, play, rand, sparks } from "./tools.js";
 
-/** Haltungen, die zeigen, dass er wach ist – je nach Modell eine davon („sit“ hebt beim Zyklopen das Sitzen auf). */
-const AWAKE = ["wake", "awake", "sit"];
+/** Haltungen, die zeigen, dass er wach ist – je nach Modell eine davon („sit“ hebt beim Zyklopen das Sitzen auf, Skelette heben die Arme, dem Chorwächter klafft der Kiefer). */
+const AWAKE = ["wake", "awake", "sit", "aggressive", "creepy"];
 /** Schaltet eine Haltung, wenn es sie gibt. */
 export function stance(boss, name, on = true) {
   if (POSES[boss.name]?.[name] !== undefined) boss.pose(name, on);

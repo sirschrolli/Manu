@@ -417,17 +417,19 @@ TROLL = Body(spine=[("body", 1)], leg=9)
 GIANT = Body(spine=[("body", 1)], fore=("right_forearm", "left_forearm"), leg=17)
 GOLEM = Body(leg=16, width=11)
 CASTER = Body(spine=[("body", 1)], fore=("right_forearm", "left_forearm"), legs=(None, None), still=True, upright="staff")
+#: Wach strecken die Gerippe ihre Arme nach vorn wie in Java (Haltung „aggressive“, mini.js)
+ROUSED = Body(rest=((-90, -6, 0), (-90, 6, 0)))
 
 #: Wesen -> (Körper, { Geste: Haltungen }). Die Ticks sind die der Künste (boss/hueter/*.js): Riss 14, Kreise 18 bis 26, Sprung 10 + 7.
 GESTURES = {
     "gorrak": (MAN, {"hieb": hieb(), "ruf": bruellen(26), "chain": sog(18, 30), "stomp": wucht(18, 28), "prisoners": ruf(26, 34), "brand": stoss(14, 34)}),
-    "chain_lord": (MAN, {"hieb": hieb(), "ruf": bruellen(26), "whip": stoss(14, 32), "shackle": fessel(18, 26), "quake": wucht(18, 28), "drag": sog(18, 30)}),
-    "ghost_captain": (Body(rest=((-80, -6, 0), (-80, 6, 0))), {"hieb": hieb(), "ruf": ruf(16, 26), "cannonade": zauber(24, 48, 4), "board": schwinden(), "crew": ruf(26, 34), "maelstrom": sog(20, 32)}),
+    "chain_lord": (ROUSED, {"hieb": hieb(), "ruf": bruellen(26), "whip": stoss(14, 32), "shackle": fessel(18, 26), "quake": wucht(18, 28), "drag": sog(18, 30)}),
+    "ghost_captain": (Body(rest=((-120, -6, 0), (-120, 6, 0))), {"hieb": hieb(), "ruf": ruf(16, 26), "cannonade": zauber(24, 48, 4), "board": schwinden(), "crew": ruf(26, 34), "maelstrom": sog(20, 32)}),
     "chorus_warden": (Body(leg=30, width=5), {"hieb": hieb(), "ruf": bruellen(26), "phase": schwinden(), "hedge": stoss(14, 34), "blossoms": zauber(22, 46, 4), "vermin": ruf(24, 32)}),
     "shadow_archivist": (SCHOLAR, {"hieb": hieb(), "ruf": ruf(16, 26), "pages": zauber(22, 50, 5), "shackle": fessel(18, 26), "whirl": wucht(18, 28, 0.6), "readers": ruf(26, 34)}),
     "void_keeper": (HOLLOW, {"hieb": hieb(), "ruf": ruf(16, 26), "rift": schwinden(), "beacon": stoss(14, 34), "flash": wucht(18, 28, 0.7), "echoes": ruf(22, 30)}),
     "thorn_queen": (WIGHT, {"ruf": bruellen(26), "vines": stoss(14, 34), "roses": zauber(26, 46, 3), "bramble": fessel(18, 26), "court": ruf(26, 34)}),
-    "crypt_king": (MAN, {"hieb": hieb(), "ruf": ruf(16, 26), "raise": ruf(28, 38), "cleave": bogen(14, 28), "chill": wucht(20, 32), "bones": stoss(14, 36)}),
+    "crypt_king": (ROUSED, {"hieb": hieb(), "ruf": ruf(16, 26), "raise": ruf(28, 38), "cleave": bogen(14, 28), "chill": wucht(20, 32), "bones": stoss(14, 36)}),
     "rune_warden": (GOLEM, {"hieb": golem(), "ruf": pranken(16, 26), "slam": pranken(18, 30), "beam": blick(64), "mines": ritzen(40), "ward": panzer(92)}),
     "minotaur": (BULL, {"ruf": nacken(30), "charge": scharren(), "stun": benommen(60), "whirl": axtwirbel(), "stomp": huf(), "roar": nacken(30)}),
     "troll_father": (TROLL, {"ruf": nacken(30, 54), "boulder": brocken(), "stomp": wucht(18, 30), "roar": nacken(36, 54), "spin": wirbel(10, 50, 66)}),
@@ -438,7 +440,8 @@ GESTURES = {
 #: Haltungen, die beim Umwandeln fehlen: Wesen -> { Name: Knochen }. Mit „look“ folgt der Kopf dem Blick (nur, wo es das Modell nicht von selbst tut).
 #: Statt Knochen auch („clip“, Geste, Sekunde): ein festgehaltenes Bild daraus, oder („ganz“, Knochen): Winkel ab „hängt gerade“, nicht ab der Ruhehaltung.
 STANCES = {
-    "crypt_king": {"awake": {"rightLeg": {"rotation": [81, -18, -4.5]}, "leftLeg": {"rotation": [81, 18, 4.5]}, "rightArm": {"rotation": [36, 0, 0]}, "leftArm": {"rotation": [36, 0, 0]}}},
+    # (die Arme lässt er dort, wo sie auf dem Thron lagen: „aggressive“ ist von da aus aufgezeichnet und streckt sie nach vorn)
+    "crypt_king": {"awake": {"rightLeg": {"rotation": [81, -18, -4.5]}, "leftLeg": {"rotation": [81, 18, 4.5]}}},
     "rune_warden": {"awake": {"head": "look"}},
     "minotaur": {"awake": {"head": "look"}}, "necromancer": {"awake": {"head": "look"}},
     # die Hüter im Schlaf: der Steinhüter zusammengesunken, Kuno mit erhobener Lanze, der Stundenwächter mitten in der Bewegung erstarrt …

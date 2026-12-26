@@ -239,10 +239,7 @@ guardian("sea_witch", {
   death: {
     ticks: 60,
     tick(boss, i) {
-      if (i === 1) {
-        play(boss, say("death", 4));
-        boss.pose("dormant");
-      }
+      if (i === 1) play(boss, say("death", 4));
       boss.vel = { x: 0, y: -0.02, z: 0 };
       if (i % 4 === 0) fx.burst(boss.dimension, "smoke", boss.center, { n: 14, radius: 0.8, speed: 2, color: 0x2a2040, size: 0.5 });
       if (i % 9 === 0) sparks(boss, { sprite: "glow", color: GLOW }, boss.center, { n: 16, radius: 0.8, speed: 2, lift: 2 });

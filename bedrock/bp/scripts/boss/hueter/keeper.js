@@ -237,10 +237,7 @@ guardian("stone_keeper", {
   death: {
     ticks: 70,
     tick(boss, i) {
-      if (i === 1) {
-        boss.gesture("attack_11");
-        play(boss, say("death", 4));
-      }
+      if (i === 1) play(boss, say("death", 4));
       if (i % 5 === 0) {
         fx.burst(boss.dimension, "dust", boss.center, { n: 18, radius: 1.5, speed: 3 });
         fx.burst(boss.dimension, "frost", boss.center, { n: 10, radius: 1.3, speed: 4 });

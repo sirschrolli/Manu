@@ -36,6 +36,7 @@
         ]
       },
       "render_controllers": ["controller.render.kaw.mirror_image"],
+      "spawn_egg": { "texture": "kaw.mirror_image_spawn_egg", "texture_index": 0 },
       "enable_attachables": true
     }
   }

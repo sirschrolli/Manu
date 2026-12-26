@@ -9,6 +9,7 @@ import re
 
 import numpy as np
 
+from .entity_waves import FIGHTING
 from .rig import rnd
 
 GROUP = "animation.kaw.combat."
@@ -216,7 +217,8 @@ def stance(rp, name):
             channel = clips.get(d["animations"].get(key), {}).get("bones", {}).get(bone, {}).get("rotation")
             if isinstance(channel, list):
                 base[bone] = base[bone] + [value(v) for v in channel]
-    return pivot, {k: v.tolist() for k, v in base.items()}
+    # Wer die Waffe im Anschlag hält (entity_waves.py), schlägt von dort aus zu
+    return pivot, {k: [b if held is None else held for held, b in zip(FIGHTING.get(name, {}).get(k, (None,) * 3), v.tolist())] for k, v in base.items()}
 
 
 def build(ctx, members, kinds):
