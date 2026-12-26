@@ -16,7 +16,7 @@ const isImage = entity => entity?.isValid && entity.typeId === IMAGE;
 const SHOT = 6, FIST = 2;
 
 /**
- * Ein Spiegelbild dieses Spielers mit diesem Gegenstand; `shade`: sein Schatten (verwundbar). Leben hat es so viel wie der Spieler, mindestens zwanzig.
+ * Ein Spiegelbild dieses Spielers mit diesem Gegenstand; `shade`: sein Schatten (verwundbar). Leben hat es doppelt so viel wie der Spieler, mindestens vierzig.
  */
 export function image(dimension, at, player, item, { shade = false, tags = [], yaw = 0 } = {}) {
   const made = dimension.spawnEntity(IMAGE, at, { initialPersistence: true, initialRotation: yaw });

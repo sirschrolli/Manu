@@ -20,6 +20,9 @@ const m = factor => ({ m: factor }), plus = more => ({ plus: more });
 const on = (...effects) => ({ effects }), self = (...effects) => ({ self: effects }), does = check => ({ check });
 const nearer = (from, to) => does(({ mob, me }) => Math.hypot(mob.location.x - me.location.x, mob.location.z - me.location.z) >= from && Math.hypot(mob.location.x - me.location.x, mob.location.z - me.location.z) <= to);
 
+/** Frost und Funken: In Java nennt dieser Schaden niemanden, darum wächst er weder mit „Schwer“ noch mit der Härte. */
+const FREE = { frost_breath: "freezing", shell_up: "freezing", spark_burst: "lightning" };
+
 /** Hängt er in einem Netz? Er steht in den Bahnen genau auf einer Blockgrenze: Es zählt jeder Block, den er berührt, nicht nur der unter seinem Mittelpunkt. */
 const webbed = (dimension, { x, y, z }) => [-0.25, 0.25].some(dx => [-0.25, 0.25].some(dz => dimension.getBlock({ x: x + dx, y: y + 0.1, z: z + dz })?.typeId === "minecraft:web"));
 /** Wesen -> Kunst -> [Abstand, was geschehen muss, wie man ausweicht ({ step, side, when, jump }); ohne: gar nicht] */
@@ -134,12 +137,12 @@ probe("Künste der besonderen Wesen", async ({ ok, player, dimension, at, wait }
           await wait(2);
           for (const e of me.getEffects()) seen.add(e.typeId.slice(10));
         }
-        const hits = log.filter(h => h.to === me.id && h.by === own), first = hits[0]?.amount ?? 0;
+        const hits = log.filter(h => h.to === me.id && (FREE[art] ? !h.by && h.cause === FREE[art] : h.by === own)), first = hits[0]?.amount ?? 0;
         const near = type => dimension.getEntities({ type, location: spot, maxDistance: 20 }).filter(e => Math.abs(e.location.z - spot.z) < 3.4);
         let good, told = "";
         if (number) {
           const base = typeof want === "number" ? want : want.m ? want.m * power : power + want.plus;
-          good = aside ? first === 0 : first >= base * 0.95 && first <= base * 2.45;
+          good = aside ? first === 0 : first >= base * 0.95 && first <= base * (FREE[art] ? 1.05 : 2.45);
           told = `Treffer ${hits.map(h => `${round(h.amount)}${h.cause === "entityAttack" ? "" : ` ${h.cause}`}`).join(", ") || "keiner"} (Java ${round(base)}), am Ende (Spieler ${round(Math.hypot(me.location.x - spot.x, me.location.z - spot.z))} verschoben) ${mob.isValid ? round(Math.hypot(mob.location.x - me.location.x, mob.location.y - me.location.y, mob.location.z - me.location.z)) : "–"}`;
         } else if (want.effects) good = want.effects.every(e => aside ? !seen.has(e) : seen.has(e)), (told = [...seen].join(" "));
         else if (want.self) good = want.self.every(e => marks.has(e)), (told = [...marks].join(" "));

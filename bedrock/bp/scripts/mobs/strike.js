@@ -18,14 +18,15 @@ export const difficulty = amount => ({ Peaceful: 0, Easy: Math.min(amount, amoun
 
 /**
  * Fügt Schaden zu (Rüstung, Schild und die zehn Ticks nach einem Treffer rechnet das Spiel) und sagt, ob er ankam.
- * `shot`: kommt von einem Geschoss; `cause`: "magic" geht durch die Rüstung.
+ * `shot`: kommt von einem Geschoss; `cause`: "magic" geht durch die Rüstung; `free`: Niemand hat es getan (Frost, Funken) – dann wächst der Schaden wie in Java weder mit
+ * der Schwierigkeit noch mit der Härte.
  */
-export function deal(mob, victim, amount, { cause = EntityDamageCause.entityAttack, shot } = {}) {
+export function deal(mob, victim, amount, { cause = EntityDamageCause.entityAttack, shot, free = false } = {}) {
   if (!valid(victim) || amount <= 0) return false;
   const before = current;
   current = { mob, victim, shot, done: false };
   try {
-    const source = mob?.isValid ? { damagingEntity: mob } : {};
+    const source = mob?.isValid && !free ? { damagingEntity: mob } : {};
     const byShot = shot?.isValid;
     victim.applyDamage(byShot && victim.typeId === "minecraft:player" ? difficulty(amount) : amount, byShot ? { ...source, damagingProjectile: shot } : { ...source, cause });
     return current.done;

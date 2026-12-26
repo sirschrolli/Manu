@@ -103,8 +103,19 @@ world.beforeEvents.entityRemove.subscribe(guard("Heilung", ({ removedEntity: mob
 }));
 world.afterEvents.entityDie.subscribe(({ deadEntity }) => cross(deadEntity.id), { entityTypes: [UNDEAD] });
 
+/** Aus dem Ei und auf Befehl kommt Minecrafts Dorfbewohner: An seine Stelle tritt einer von uns, im selben Beruf und unter demselben Namen (Java: FarmAnimalConversion).
+ *  Wer schon in einer alten Welt wohnt, bleibt, wer er ist. */
+function adopt(plain) {
+  const { dimension, location: at } = plain, own = dimension.spawnEntity(VILLAGER, at, { initialPersistence: true, initialRotation: plain.getRotation().y });
+  const job = plain.getComponent("minecraft:variant")?.value ?? 0;
+  setup(own, { job: JOBS[job < COMMON ? job : 0], variant: Math.floor(Math.random() * 3), name: plain.nameTag || undefined });      // (ein Nichtsnutz wird Bauer, wie in Java)
+  plain.remove();
+  rethink(own);
+}
 world.afterEvents.entitySpawn.subscribe(guard("Ansteckung", ({ entity, cause }) => {
-  if (cause !== "Transformed" || !entity.isValid) return;
+  if (!entity.isValid) return;
+  if ((cause === "Spawned" || cause === "Event") && entity.typeId === PLAIN) return void later(2, () => entity.isValid && adopt(entity), "Dorfbewohner");
+  if (cause !== "Transformed") return;
   if (entity.typeId === UNDEAD) {
     const was = take(turning, entity);
     if (!was) return;

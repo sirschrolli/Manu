@@ -276,7 +276,8 @@ def bodies(ctx, enemies):
         if search:
             search["within_radius"] = far
             for entry in search["entity_types"]:
-                entry["max_dist"] = far
+                if "kaw_dim" not in json.dumps(entry):          # (wer im Dämmer steht, wird später bemerkt: magic.py legt das nach uns fest)
+                    entry["max_dist"] = far
         held = v.get("equipment", {}).get("mainhand", "")
         if held and "minecraft:attack" in parts:
             item = ctx.bp / f"items/{held.split(':')[1]}.json"
@@ -286,6 +287,17 @@ def bodies(ctx, enemies):
         ctx.rewrite("bp", f"entities/{name}.json", entity)
         count += 1
     return count
+
+
+def armor(ctx, ids):
+    """Rüstung der eigenen Wesen: [Punkte, Härte]. Ohne die Soldaten, Krieger der Reiche, Turnierritter und Bosse: Die rechnen in ihren eigenen Gerüsten damit."""
+    others = ("SoldierEntity", "RealmWarriorEntity", "DragonBossEntity", "MageBossEntity", "TourneyKnight")
+    out = {}
+    for full, v in ctx.entities.items():
+        name, points = full.split(":")[1], v.get("attributes", {}).get("minecraft:armor", 0)
+        if points and name not in ids and name not in BOSSES - {"wild_huntsman"} and not any(part in " ".join(v.get("class", [])) for part in others):
+            out[full] = [points, v["attributes"].get("minecraft:armor_toughness", 0)]
+    return out
 
 
 def simple(chain):
@@ -361,13 +373,14 @@ def run(ctx):
     ctx.report(f"{bodies(ctx, enemies)} eigene Monster wittern weiter")
     data = {
         "FAMILIES": table, "MEMBERS": member, "ARCHERS": archers, "STEADY": steady, "MOVES": kinds, "TEMPERS": temper, "RULES": rules,
-        "ENEMIES": enemies, "DUNGEON": dungeon, "ARMED": armed, "ODD": odd, "JAVA": {k: v for k, v in java.items() if k in enemies}}
+        "ENEMIES": enemies, "DUNGEON": dungeon, "ARMED": armed, "ODD": odd, "JAVA": {k: v for k, v in java.items() if k in enemies}, "ARMOR": armor(ctx, ids)}
     about = {"FAMILIES": "Familien: Farbe, Art, Künste zur Auswahl", "MEMBERS": "Wesen -> Familie", "ARCHERS": "Familien, die immer aus der Ferne kämpfen",
              "STEADY": "Wesen mit eigenem Tempo (Temperament und Raserei ändern es nicht)",
              "MOVES": "Künste: Vorwarnung, Erholung, Wartezeit [fest, dazu bis zu], Reichweite, Hieb [Stärke, Stoß, Ersatzschaden], Konstanten der Klasse",
              "TEMPERS": "Temperamente: [Gewicht, Tempo]", "RULES": "Zahlen aus Fight und Combat", "ENEMIES": "alle Monster außer Bossen: [Leben, Schaden mit Waffe] ohne Härte",
              "DUNGEON": "Künste der Verlies-Monster", "ARMED": "Wesen mit eigenen Haltungen (animation.kaw.<name>.c_<kunst>); die übrigen teilen sich animation.kaw.combat.<kunst>_<vorwarnung>",
-             "ODD": "Wesen, deren Körper anders aufgehängt ist: Ihre Haltung trägt den Namen am Ende", "JAVA": "Bedrock-Kennung -> Name in der Java-Mod"}
+             "ODD": "Wesen, deren Körper anders aufgehängt ist: Ihre Haltung trägt den Namen am Ende", "JAVA": "Bedrock-Kennung -> Name in der Java-Mod",
+             "ARMOR": "Angewachsene Rüstung: [Punkte, Härte] (mobs/armor.js)"}
     text = "// Erzeugt von tools/kaw/combat.py aus dem Quelltext der Java-Mod (entity/combat, entity/dungeon/monster).\n"
     text += "".join(f"/** {about[k]} */\nexport const {k} = {json.dumps(v, ensure_ascii=False, separators=(',', ':'))};\n" for k, v in data.items())
     ctx.write("bp", "scripts/data/combat.js", text)

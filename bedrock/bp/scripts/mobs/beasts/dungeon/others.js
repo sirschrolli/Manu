@@ -253,7 +253,7 @@ dungeon("gear_roller", {
     shock(dimension, mob.location, 0xfff0a0, { radius: 0.5, growth: 0.45, ticks: 6 });
     snd(mob, "ambient.weather.lightning.impact", 0.6, 1.8);
     snd(mob, "block.copper_bulb.turn_on", 1.2, 0.8);
-    for (const victim of f.within(mob.location, reach + 0.4)) if (f.burn(victim, 4, { cause: "lightning" })) slow(victim, 40, 2);
+    for (const victim of f.within(mob.location, reach + 0.4)) if (f.burn(victim, 4, { cause: "lightning", free: true })) slow(victim, 40, 2);
     return false;
   },
 }, { think: f => void venomous(f) });

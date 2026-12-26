@@ -1,11 +1,13 @@
 // Kopfgeld mit einem echten Spieler: Steckbrief nehmen, das Lager der Bande finden, einen Räuber zur Aufgabe zwingen, fesseln, abführen, einsperren, den
 // Hauptmann ausliefern oder seinen Ring zur Tafel bringen; Lösegeld; Piraten.
 import { BlockPermutation, ItemStack, world } from "@minecraft/server";
+import { unarmored } from "../core/armor.js";
 import { ask, on } from "../core/bus.js";
 import { count, total } from "../core/coins.js";
 import { alive, health, hurt } from "../core/combat.js";
 import { gameTime } from "../core/clock.js";
 import { all } from "../core/kinds.js";
+import { fightOf } from "../mobs/fight.js";
 import { answers, probe } from "./lib/probe.js";
 import { openBoard, openPoster } from "../war/bounty/board.js";
 import { BOUND, JAILED, YIELDED, captiveOf, freeBandits, ledBy } from "../war/bounty/captive.js";
@@ -141,7 +143,8 @@ probe("Kopfgeld: Fesseln und Kerker", async ({ ok, equal, player, dimension, at,
   const mate = member(dimension, gang, "bandit", { x: at.x + 8.5, y: at.y, z: at.z + 6.5 }), chief = captain(dimension, gang, gang);
   await wait(12);
   hurt(mate, 1, me);
-  hurt(chief, health(chief).currentValue * 0.8 / 0.78, me);
+  fightOf(chief)?.setStyle({ temper: null, move: null, tempo: 1 });
+  hurt(chief, unarmored(health(chief).currentValue * 0.8, 8, 2), me);          // (acht Punkte Rüstung, zwei Härte)
   await wait(4);
   ok(!captiveOf(chief), "er ergibt sich, obwohl sein Mann noch steht");
   mate.remove();

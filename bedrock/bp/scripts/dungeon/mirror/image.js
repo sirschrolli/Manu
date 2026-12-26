@@ -37,9 +37,9 @@ export function dress(image, player, item) {
   // (ein Verbündeter vom Ring der Spiegelbilder weiß schon, wie er kämpft: hero/worn_effects.js)
   if (!image.getDynamicProperty("kaw:owner")) image.triggerEvent(FIGHTS[kind]);
 }
-/** So viel Leben wie der Spieler, den es spiegelt, mindestens zwanzig. (Erst wenn die Härte der Welt ihm ihres gegeben hat – dann gilt nur noch dies.) */
+/** So viel Leben wie der Spieler, den es spiegelt, mindestens zwanzig – und wie jeder Feind mit der Härte der Mod das Doppelte (in Java legt sie es beim Betreten der Welt darauf). */
 export function enliven(image, player) {
-  const want = Math.max(20, Math.round(player.getComponent("minecraft:health").effectiveMax));
+  const want = 2 * Math.max(20, Math.round(player.getComponent("minecraft:health").effectiveMax));
   later(4, () => {
     if (!image.isValid) return;
     image.removeEffect("health_boost");

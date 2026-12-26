@@ -148,6 +148,7 @@ probe("Dungeon: Schlund, Fallen, Räume", async ({ ok, equal, player, wait, dime
       const [image] = images();
       me.addEffect("resistance", 2000, { amplifier: 4, showParticles: false });
       if (image) {
+        await wait(8);                                                     // (sein Leben bekommt es ein paar Ticks nach dem Erscheinen)
         const health = image.getComponent("minecraft:health"), full = health.currentValue;
         hand(new ItemStack("minecraft:iron_sword"));
         image.applyDamage(5, { cause: "entityAttack", damagingEntity: me });

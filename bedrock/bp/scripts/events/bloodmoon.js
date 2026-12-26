@@ -108,8 +108,8 @@ export function empower(mob) {
   steaming = true;
   const health = mob.getComponent("minecraft:health");
   if (!health) return;
-  // die Wirkung „Extraenergie“ schenkt je Stufe vier Punkte; was die Härte der Monster (mobs/hardness.js) schon gab, zählt mit
-  const given = (mob.getEffect("health_boost")?.amplifier ?? -1) + 1, steps = given + Math.max(1, Math.round((health.effectiveMax * 0.4) / 4));
+  // die Wirkung „Extraenergie“ schenkt je Stufe vier Punkte; was die Härte der Monster (mobs/hardness.js) schon gab, bleibt – die 40 % gelten dem, was es von Natur aus hat
+  const given = (mob.getEffect("health_boost")?.amplifier ?? -1) + 1, steps = given + Math.max(1, Math.round(((health.effectiveMax - 4 * given) * 0.4) / 4));
   mob.addEffect("health_boost", 20000000, { amplifier: Math.min(steps, 250) - 1, showParticles: false });
   system.run(() => {
     if (mob.isValid && alive(mob)) mob.getComponent("minecraft:health").resetToMaxValue();

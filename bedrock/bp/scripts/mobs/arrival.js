@@ -4,7 +4,7 @@
 //
 //   onArrival("kingdomsatwar:mire_shambler", wesen => …)      läuft, wenn eins von selbst erschienen ist und bleiben darf
 import { world } from "@minecraft/server";
-import { CHECKS } from "../data/spawns.js";
+import { CHECKS, LANDS } from "../data/spawns.js";
 import { LOOKS } from "../data/looks.js";
 import { look, short } from "../core/body.js";
 import { ask } from "../core/bus.js";
@@ -41,6 +41,7 @@ function blocks(entity, reach, from, to, test) {
 
 /** Jede Prüfung sagt, ob das Wesen bleiben darf. */
 const TESTS = {
+  chance: (entity, share) => Math.random() < share,
   alone: (entity, radius) => others(entity, radius) < 1,
   wide: (entity, most) => others(entity, WIDE) < most,
   moon: (entity, share) => fullMoon() || Math.random() < share,
@@ -70,6 +71,15 @@ const biomeOf = entity => {
 };
 /** Welche Gegend der eigenen Welten? */
 const landOf = ({ dimension, location: at }) => ask("land", { dimension: dimension.id, x: Math.floor(at.x), y: Math.floor(at.y), z: Math.floor(at.z) });
+/** In unseren Welten sagt nur das Script, wer umgeht (realms.js, nach LANDS). Die Regel der Leuchttintenfische fragt aber nach keinem Biom: Sie kämen auch ins Wasser der
+ *  Dungeons. (Von selbst erscheint niemand neben einem Spieler – wer dort auftaucht, kam aus einem Ei.) */
+const SQUID = "minecraft:glow_squid";
+kind(SQUID, {
+  spawn(entity, cause) {
+    if (cause !== "Spawned" || !entity.dimension.id.startsWith("kingdomsatwar:") || Object.values(LANDS[landOf(entity)] ?? {}).flat().some(([id]) => id === SQUID)) return;
+    if (!entity.dimension.getPlayers({ location: entity.location, maxDistance: 20 }).length) entity.remove();
+  },
+});
 /** Ein Rudel sieht gleich aus: Der Zufall hängt an der Gegend und der Minute, nicht am Tier. */
 function herd(entity) {
   const { x, z } = entity.location, n = Math.sin(Math.floor(x / 16) * 127.1 + Math.floor(z / 16) * 311.7 + Math.floor(Date.now() / 60000) * 74.7) * 43758.5453;

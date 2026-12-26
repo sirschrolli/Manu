@@ -161,7 +161,7 @@ BIOMES = {
         "surface": {"top": "minecraft:grass_block", "mid": "minecraft:dirt", "foundation": "minecraft:stone", "sea_floor": "minecraft:gravel"},
         "patches": [], "colors": (0x82B4FA, 0xC4DAFF, 0x3F76E4, 0x050533, 0x79C85A, 0x5FB848), "music": "meadow"},
     "mist_moor": {
-        "climate": (0.6, 0.9), "replaces": [("swamp", 0.45)], "scale": 0.6, "tags": ["animal", "slime", "spawns_slimes_on_surface"], "builder": "swamp",
+        "climate": (0.6, 0.9), "replaces": [("swamp", 0.39)], "scale": 0.6, "tags": ["slime", "spawns_slimes_on_surface"], "builder": "swamp",
         "surface": {"top": "minecraft:grass_block", "mid": "minecraft:dirt", "foundation": "minecraft:stone", "sea_floor": "minecraft:mud"},
         "patches": [_patch(0.2, 1.0, 0.04, top=_own("peat"), mid=_own("peat")), _patch(0.3, 1.0, 0.0625, top="minecraft:mud"),
                     _patch(0.55, 1.0, 0.3, top="minecraft:moss_block"), _patch(-0.1, 0.2, 0.05, sea_floor=_own("peat"))],
@@ -234,7 +234,8 @@ def write(ctx) -> None:
             "minecraft:replace_biomes": {"replacements": [{"dimension": "minecraft:overworld", "targets": [bedrock_biome(java)], "amount": share,
                                                            "noise_frequency_scale": b["scale"]} for java, share in b["replaces"]]},
             "minecraft:surface_builder": {"builder": builder},
-            "minecraft:tags": {"tags": ["overworld", "monster", f"kaw_{name}", *b["tags"]]},
+            # (kaw_java: Wer dort umgeht, steht in der Java-Mod – spawns.py)
+            "minecraft:tags": {"tags": ["overworld", "monster", f"kaw_{name}", *b["tags"], *(["kaw_java"] if name not in ("dragon_graveyard", "wisteria_vale") else [])]},
         }
         if b["patches"]:
             components["minecraft:surface_material_adjustments"] = {"adjustments": b["patches"]}

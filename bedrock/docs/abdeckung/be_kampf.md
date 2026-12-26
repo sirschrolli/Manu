@@ -6,7 +6,7 @@ Aussehen und Bewegungen am Bildschirm prüft der Server nicht: Das zeigt erst ei
 
 | Kapitel | Stand | was fehlt oder anders ist als in Java |
 |---|---|---|
-| Kampfstile der Monster (seit 1.14) | fertig | Alle 43 Künste, sechs Temperamente. Wen ein Wesen gerade jagt, verrät Bedrock nicht: Das Script nimmt den, den es sieht und dem es sich zuwendet, oder wer es schlug. Ein Zäher hat statt Rüstung und Standfestigkeit einen Abschlag auf den Schaden. Auch die Feuerbälle aus dem Ghast-Fächer lassen sich zurückschlagen, wie die gewöhnlichen. |
+| Kampfstile der Monster (seit 1.14) | fertig | Alle 43 Künste, sechs Temperamente. Wen ein Wesen gerade jagt, verrät Bedrock nicht: Das Script nimmt den, den es sieht und dem es sich zuwendet, oder wer es schlug. Ein Zäher hat vier Punkte Rüstung mehr, aber keine größere Standfestigkeit. Auch die Feuerbälle aus dem Ghast-Fächer lassen sich zurückschlagen, wie die gewöhnlichen. |
 | Neu in 1.0 Beta 8: Ein Angriff, viele Arten | fertig | Das Wurfnetz liegt als Spinnweben um einen herum (drei Sekunden). |
 | Neu in 1.0 Beta 5: Wünsche aus dem Test | fertig | Nichts davon ist von mir: Spawner, Klingen und Wölfe bauen und prüfen Held, Ausrüstung und Begleiter. |
 | Neu in 1.0 Beta 2: Spinnen wie echte | fertig | Nur das Aussehen (nicht von mir geprüft). „Mooslinge“ gilt für alle, die mitspielen, statt für jeden einzeln. |
@@ -22,6 +22,26 @@ Aussehen und Bewegungen am Bildschirm prüft der Server nicht: Das zeigt erst ei
 | Neu in 3.2.11: Dungeon-Monster | fertig | Alle 24 Monster mit 47 Künsten. Gerufene Gebeine zerfallen, statt zu sterben. |
 | Das lebendige Meer (nur die Wesen) | fertig | Hai, Anglerfisch, Quallen, Mantarochen, Riesenkrabbe. Delfingunst gibt es in Bedrock nicht: Neben einem Mantarochen schwimmt man schneller. |
 | Das Feenreich, Die Leere, Schattenwelt, Abgrund (nur die Wesen) | fertig | Eigene Welten bevölkert ein Script (Bedrock kennt dort keine Biome) nach denselben Listen und Obergrenzen. Das Feen-Irrlicht führt zur nächsten Ruinentruhe, die noch niemand geöffnet hat; steht keine in der Nähe, zum nächsten Bauwerk. Der Sternenrochen gleitet ohne „vorwärts“ nicht von selbst weiter. Im End erscheinen die Wesen der eigenen Biome auf allen äußeren Inseln. |
+
+## Abgleich mit der Java-Mod, Zahl für Zahl (26.12.)
+
+| Was | vorher | jetzt |
+|---|---|---|
+| Härte aller Feinde (`mobs/hardness.js`; Probe „Härte aller Feinde“ in `tests/monster.js`: jede Art, Leben und Hieb) | Nur wer einen Kampfstil hat, bekam das doppelte Leben; siebzehn Arten nicht (Tiefenhüter 500 statt 1000, beide Riffwächter, Windgeist, Schreinling, Plagegeist, Silberling, Leermilbe, Vampir, Nachtschwinge, Kobold, Geisterreiter und -hund, Rankling, Sternspinnling, Mondmotte, Seraphling) | Alle doppelt, auch die, die schon in der Welt sind. Ein Anführer 2,3-fach, unter dem Blutmond +40 % vom Grundwert (beides addiert wie in Java); im Dungeon behält er seinen Zuschlag |
+| Rüstung der Wesen (`mobs/armor.js`) | 54 Arten: fester Abschlag von 2,8 % je Punkt, das machte sie 5 bis 9 % zäher; Sternenfresser und Seraphling hatten keine | Javas Formel, Treffer für Treffer: Schwache Hiebe hält sie besser ab als starke. Vom Höhlentroll (sechs Punkte) kommen von zwei Schaden 1,6 an, von zehn 9,5 |
+| Odem des Frostgeists, Panzer der Frostschildkröte, Funken des Zahnradrollers | 2,25-mal so hart wie in Java | In Java nennt dieser Schaden niemanden, darum wächst er weder mit „Schwer“ noch mit der Härte: 1,5, 5 und 4 |
+| Räuberhauptmann, Piratenkapitän | galten als Bosse: 80 und 70 Leben, kein Kampfstil | Feinde wie ihre Leute: 160 und 140 Leben, Hiebe × 1,5, Kampfstil, Witterung 48; sie verschwinden weiter nicht von selbst |
+| Wilder Jäger, Enderdrache, Aschenkönig | wie im Spiel | Bosse der Härte: +15 % Schaden, heilen sich in Ruhe zwei Hundertstel je Sekunde; Jäger 275 Leben, der Drache nimmt vier Fünftel des Schadens (wie 250 Leben). Der Aschenkönig behält Bedrocks 600 Leben (Java 375) |
+| Spiegelbilder und Schatten des Spielers | so viel Leben wie er | doppelt so viel, wie jeder Feind; auch der Verbündete vom Ring der Spiegelbilder |
+| Wer wo erscheint (`tools/kaw/spawns.py`, `GAME`) | In den acht eigenen Biomen galten die Regeln von Minecraft: Kühe im Nebelmoor, keine Frösche und Moorgebeine; keine Wüstenzombies und Dörrgerippe in den Aschefeldern, keine Wölfe im Urhain, Eiswanderer auf den Frostgipfeln, Haie und zwanzigmal so viele Ertrunkene an der Korallenküste | Art und Gewicht wie in Java, verglichen für alle Biome der Oberwelt. Nutztiere überall in den Rudeln der Mod (vier statt zwei bis drei), Pferde und Schweine auf der Bergwiese, nachts Monster auf Eisebenen und an Flüssen, Wüste, Sümpfe und Eisebenen mit Javas Anteilen; Lindwürmer auch am Tag |
+| Alter Birkenwald | trug nicht das Merkmal der Oberwelt: keine Fledermäuse, Kobolde, Mimik – und keins unserer Erze, keine Herz- und Manakristalle | wie jeder andere Wald (gilt für neu erkundetes Land) |
+| Witterung der Monster von Minecraft (`mobs/scent.js`, `tests/witterung.js`) | 10 bis 25 Blöcke | wie in Java 24 bis 48: Wer einen Spieler von weitem sieht, geht ihm entgegen, bis er ihn selbst bemerkt. Wen der Blutmond stark machte, der sieht noch einmal um die Hälfte seines Grundwerts weiter. (Ihr Verhalten gehört dem Spiel; nicht für Schleime, Schwimmer und Flieger.) |
+| Dorfbewohner aus dem Ei oder auf Befehl | blieb Minecrafts | einer von uns, im selben Beruf, mit seinem Namen (`town/infection.js`, `tests/java_gleich.js`) |
+| Wildbret, Würste, gegrilltes Fischfilet | nahmen Wolf und Katze nicht | heilen sie und gewinnen Katzen. Paaren lassen sie sich nur mit Minecrafts Futter: Das entscheidet das Spiel |
+| Eisbär, Ozelot, Pilzkuh | hießen wie bei Minecraft | Bär, Wildkatze, Hausrind |
+
+Bleibt anders, weil es dem Spiel gehört: Rudelgrößen der Monster (Javas „vier“ sind vier Versuche, daraus werden ein bis drei), Fische, Ertrunkene, Delfine in den offenen Meeren, die Gewichte im Nether,
+Lamas in der Savanne, Pandas und Papageien am Dschungelrand, Bedrocks eigene Arten. Leuchttintenfische erscheinen nicht mehr in unseren Dungeons.
 
 ## Nur in Bedrock: Bronze, Titan, Rubin, Saphir (24./25.12.)
 

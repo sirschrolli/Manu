@@ -10,7 +10,7 @@ import { actionbar, t } from "../core/text.js";
 import { every, guard, later } from "../core/time.js";
 import { facing, norm, sub } from "../core/vec.js";
 import { WORN } from "../data/accessories.js";
-import { dress, mirrorWriting, WEAPON, weaponOf } from "../dungeon/mirror/image.js";
+import { dress, enliven, mirrorWriting, WEAPON, weaponOf } from "../dungeon/mirror/image.js";
 import { roll } from "./crowns.js";
 import { fling, foes, is, isBoss, isPlayer } from "./foes.js";
 import { body, burst, cloud, dust, ripple, sound } from "./light.js";
@@ -111,6 +111,7 @@ export function mirrorAlly(player) {
   image.setDynamicProperty("kaw:owner", player.id);
   image.nameTag = mirrorWriting(player.name);
   dress(image, player, held);
+  enliven(image, player);
   images.set(image.id, { image, player, damage: Math.max(weaponDamage(held), kind === WEAPON.MELEE ? 1 : SHOT), until: now() + WORN.MIRROR_ALLY_TICKS });
   cloud(dimension, "block", body(image, 0.5), 24, { x: 0.3, y: 0.6, z: 0.3 }, 0.05, { block: "minecraft:glass" });
   cloud(dimension, "end_rod", body(image, 0.5), 10, { x: 0.3, y: 0.6, z: 0.3 }, 0.03);

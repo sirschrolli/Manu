@@ -32,7 +32,8 @@ probe("Blutmond", async ({ ok, equal, player, dimension, at, wait }) => {
   empower(plain);
   await wait(3);
   const more = life(plain).effectiveMax;
-  ok(Math.abs(more - usual * 1.4) <= 2 && life(plain).currentValue === more, `40 % mehr Leben: ${usual} -> ${life(plain).currentValue}/${more}`);
+  // (vierzig Prozent von dem, was er von Natur aus hat: zwanzig – in Java zählen die Zuschläge der Härte und des Blutmonds zusammen, nicht aufeinander)
+  ok(more - usual === 8 && life(plain).currentValue === more, `40 % mehr Leben: ${usual} -> ${life(plain).currentValue}/${more}`);
   plain.remove();
   // ihm selbst soll in dieser Nacht nichts zustoßen
   const shield = on => (on ? me.addEffect("resistance", 6000, { amplifier: 4, showParticles: false }) : me.removeEffect("resistance"));

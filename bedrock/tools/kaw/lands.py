@@ -25,7 +25,8 @@ STEP = 26
 PREFIX = "mc_"
 GRASS = ("grass_block", "dirt", "gravel", 7)
 #: Name in Bedrock: (Temperatur, Niederschlag, Merkmale, Wasserfarbe, Boden und Form, Aussehen auf dem Gerät)
-#:   Merkmale: „monster“ und „overworld“ hat fast jedes; „!monster“ = dieses nicht
+#:   Merkmale: „monster“ und „overworld“ hat fast jedes; „!monster“ = dieses nicht. Anders als im Spiel tragen Eisebene, Fluss und gefrorener Fluss „monster“ (in der
+#:   Java-Fassung gehen dort nachts dieselben Monster um wie überall) und der Alte Birkenwald „overworld“ (sonst fehlten dort unsere Erze, Kobolde, Mimik und die Fledermäuse)
 #:   ground   oben, darunter, Meeresgrund, Tiefe des Meeresgrunds        builder  Bauart des Bodens, wenn nicht die gewöhnliche
 #:   patches  Flecken im Boden: (von, bis, Größe des Rauschens, {Schicht: Block})        steep  Block an steilen Nord- und Osthängen
 #:   slide    ob oben Schnee abrutscht        snow  Schneehöhe (None: keine Angabe)        spawns  wie oft Tiere kommen
@@ -35,7 +36,7 @@ SULFUR = ("minecraft:sulfur_cave_gradient", -5, (1.0, 0.0, 1.0), ((-0.4, -0.1, "
 LANDS = {
     "plains": (0.8, 0.4, "animal plains bee_habitat", 0x44AFF5, {}, {}),
     "sunflower_plains": (0.8, 0.4, "animal mutated plains bee_habitat", 0x44AFF5, {}, {}),
-    "ice_plains": (0.0, 0.5, "frozen ice ice_plains spawns_cold_variant_farm_animals spawns_cold_variant_frogs spawns_snow_foxes spawns_white_rabbits !monster", 0x14559B,
+    "ice_plains": (0.0, 0.5, "frozen ice ice_plains spawns_cold_variant_farm_animals spawns_cold_variant_frogs spawns_snow_foxes spawns_white_rabbits", 0x14559B,
         {"snow": (0.25, 1.0), "spawns": 0.07}, {"color": "cold"}),
     "ice_plains_spikes": (0.0, 1.0, "frozen ice_plains mutated spawns_cold_variant_farm_animals spawns_cold_variant_frogs spawns_white_rabbits", 0x14559B,
         {"snow": (0.5, 1.5), "ground": ("snow", "dirt", "gravel", 7), "spawns": 0.07},
@@ -55,7 +56,7 @@ LANDS = {
     "forest": (0.7, 0.8, "animal forest bee_habitat oak_forest", 0x1E97F2, {}, {"music": "forest"}),
     "flower_forest": (0.7, 0.8, "animal flower_forest mutated bee_habitat", 0x20A3CC, {}, {"music": "flower_forest"}),
     "birch_forest": (0.6, 0.6, "animal birch forest bee_habitat", 0x0677CE, {}, {"music": "birch_forest"}),
-    "birch_forest_mutated": (0.6, 0.6, "animal birch forest mutated bee_habitat overworld_generation !overworld", 0x44AFF5, {}, {"fog": "default", "music": "birch_forest_mutated"}),
+    "birch_forest_mutated": (0.6, 0.6, "animal birch forest mutated bee_habitat overworld_generation", 0x44AFF5, {}, {"fog": "default", "music": "birch_forest_mutated"}),
     "roofed_forest": (0.7, 0.8, "animal forest no_legacy_worldgen roofed", 0x3B6CD1,
         {"humid": True},
         {"music": "roofed_forest", "atmosphere": "roofed_forest", "color": "roofed_forest", "lighting": "roofed_forest",
@@ -120,8 +121,8 @@ LANDS = {
         {"snow": None, "ground": ("stone", "stone", "gravel", 7), "patches": [(-0.0125, 0.0125, 0.015, {"mid": "calcite", "top": "calcite"})], "slide": False,
          "steep": "stone"},
         {"fog": "default", "music": "stony_peaks", "atmosphere": "warmish", "color": "warmish", "lighting": "warmish"}),
-    "river": (0.5, 0.5, "spawns_more_frequent_drowned spawns_reduced_water_ambient_mobs spawns_river_mobs river !monster", 0x0084FF, {}, {"sea_music": True}),
-    "frozen_river": (0.0, 0.5, "frozen river spawns_cold_variant_farm_animals spawns_cold_variant_frogs spawns_river_mobs spawns_snow_foxes spawns_white_rabbits !monster", 0x185390,
+    "river": (0.5, 0.5, "spawns_more_frequent_drowned spawns_reduced_water_ambient_mobs spawns_river_mobs river", 0x0084FF, {}, {"sea_music": True}),
+    "frozen_river": (0.0, 0.5, "frozen river spawns_cold_variant_farm_animals spawns_cold_variant_frogs spawns_river_mobs spawns_snow_foxes spawns_white_rabbits", 0x185390,
         {"snow": (0.125, 0.25)}, {"sea_music": True, "color": "cold"}),
     "beach": (0.8, 0.4, "beach warm", 0x157CAB, {"ground": ("sand", "sand", "gravel", 7)}, {}),
     "cold_beach": (0.05, 0.3, "beach cold spawns_cold_variant_farm_animals spawns_cold_variant_frogs spawns_snow_foxes spawns_white_rabbits", 0x1463A5,

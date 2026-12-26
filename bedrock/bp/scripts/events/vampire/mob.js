@@ -3,6 +3,7 @@
 // Wer selbst Vampir ist oder nach Knoblauch riecht, den lässt er in Ruhe; mit seinesgleichen handelt er.
 import { BlockVolume, Difficulty, system, world } from "@minecraft/server";
 import { play } from "../../core/body.js";
+import { gameTime } from "../../core/clock.js";
 import { alive, heal, hurt } from "../../core/combat.js";
 import { on } from "../../core/bus.js";
 import { afterDamage, onDamage } from "../../core/damage.js";
@@ -36,7 +37,7 @@ const mind = entity => {
   if (!found) minds.set(entity.id, (found = { step: 60, vanish: 0, angry: -999, search: 0, tired: false }));
   return found;
 };
-/** Wer im Sarg schläft: Kopfteil „x,y,z“ -> { name, health } – das Wesen selbst ist solange fort. */
+/** Wer im Sarg schläft: Kopfteil „x,y,z“ -> { name, share: wie heil er war (1: ganz), since } – das Wesen selbst ist solange fort. */
 const crypt = book("kaw:crypt", () => ({}));
 world.afterEvents.worldLoad.subscribe(guard("Gruft", () => {
   for (const [key, { name }] of Object.entries(crypt.data)) occupiedBy.set(key, name);
@@ -207,8 +208,8 @@ function toCoffin(entity, own) {
 export function lay(entity, own = mind(entity)) {
   const parts = partsOf(blockAt(entity.dimension, place(own.coffin)));
   if (!parts || occupiedBy.has(own.coffin)) return void (own.coffin = undefined);
-  const name = entity.nameTag || t(`entity.${VAMPIRE}.name`);
-  crypt.data[own.coffin] = { name, tag: entity.nameTag, health: entity.getComponent("minecraft:health").currentValue };
+  const name = entity.nameTag || t(`entity.${VAMPIRE}.name`), life = entity.getComponent("minecraft:health");
+  crypt.data[own.coffin] = { name, tag: entity.nameTag, share: life.currentValue / life.effectiveMax, since: gameTime() };
   crypt.touch();
   occupiedBy.set(own.coffin, name);
   lid(entity.dimension, parts, true);
@@ -231,7 +232,13 @@ export function wake(key, foe) {
   if (parts) lid(dimension, parts, false);
   const entity = dimension.spawnEntity(VAMPIRE, { x: head.x + 0.5, y: head.y + 0.8, z: head.z + 0.5 });
   if (guest.tag) entity.nameTag = guest.tag;
-  entity.getComponent("minecraft:health").setCurrentValue(guest.health);
+  // So heil, wie er sich hingelegt hat – und im Sarg heilt er wie jedes Monster, das niemand stört: ein halbes Leben je Sekunde.
+  // (Ganz da ist sein Leben erst, wenn ihm die Härte das ihre gegeben hat: mobs/hardness.js)
+  if (guest.share < 1) later(5, () => {
+    if (!entity.isValid || !alive(entity)) return;
+    const life = entity.getComponent("minecraft:health"), rest = Math.max(0, (gameTime() - guest.since) / 20 - 5) * 0.5;
+    life.setCurrentValue(Math.max(1, Math.min(life.effectiveMax, life.effectiveMax * guest.share + rest)));
+  }, "Vampir aus dem Sarg");
   const own = mind(entity);
   own.coffin = key;
   if (foe) {

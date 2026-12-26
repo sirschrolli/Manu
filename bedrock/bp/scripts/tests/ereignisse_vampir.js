@@ -157,13 +157,18 @@ probe("Vampir: Gestalt", async ({ ok, equal, player, dimension, at, wait }) => {
   // ein Vampir schläft darin, bis man auf den Sarg schlägt
   const guest = dimension.spawnEntity(VAMPIRE, { x: at.x + 6.5, y: at.y, z: at.z + 6.5 });
   guest.nameTag = "Vlad";
-  await wait(2);
+  await wait(6);
+  ok(life(guest).effectiveMax >= 66, `doppeltes Leben: ${life(guest).effectiveMax}`);
+  life(guest).setCurrentValue(life(guest).effectiveMax / 2);
   const key = `${parts.head.x},${parts.head.y},${parts.head.z}`;
   lay(guest, { coffin: key });
   equal([guest.isValid, occupiedBy.get(key)], [false, "Vlad"], "der Vampir schläft");
   const woken = wake(key, me);
   await wait(3);
   equal([woken?.nameTag, occupiedBy.has(key)], ["Vlad", false], "geweckt");
+  await wait(6);
+  const share = woken?.isValid ? life(woken).currentValue / life(woken).effectiveMax : 0;
+  ok(share > 0.4 && share < 0.65, `er ist noch so verwundet wie zuvor (${share.toFixed(2)} seines Lebens)`);
   woken?.remove();
   cure(me);
   await rewind(before, wait);

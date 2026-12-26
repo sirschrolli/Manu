@@ -42,7 +42,7 @@ dungeon("frost_spirit", {
       }
       if (t % 3) return t < 28;
       for (const victim of f.within(mob.location, reach + 0.5)) {
-        if (!f.inFront(victim, 32) || !f.burn(victim, 1.5, { cause: "freezing" })) continue;
+        if (!f.inFront(victim, 32) || !f.burn(victim, 1.5, { cause: "freezing", free: true })) continue;
         slow(victim, 40, 1);
         chill(victim, 14, 80);
       }
@@ -137,7 +137,7 @@ dungeon("frost_tortoise", {
       snd(mob, "random.glass", 2, 0.5);
       snd(mob, "mob.player.hurt_freeze", 1.5, 0.6);
       for (const victim of f.within(mob.location, reach + 0.6)) {
-        if (!f.burn(victim, 5, { cause: "freezing" })) continue;
+        if (!f.burn(victim, 5, { cause: "freezing", free: true })) continue;
         slow(victim, 60, 1);
         chill(victim, 80, 60);
         f.knock(victim, 0.6, 0.03);

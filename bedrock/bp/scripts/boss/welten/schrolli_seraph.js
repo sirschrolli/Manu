@@ -1,22 +1,20 @@
 // Seraphlinge: kleine Lichtboten, die Schrolli aus Licht formt. Sie umschwirren den Gegner ihres Herrn und schießen Lichtpfeile in kurzen Salven; nach
 // einer Minute (oder mit ihm) vergehen sie. (SeraphlingEntity)
-import { give, middle, unit, yawOf } from "../core/index.js";
+import { middle, unit, yawOf } from "../core/index.js";
 import { rand } from "../../core/vec.js";
+import { toughen } from "../../mobs/hardness.js";
 import { aimFlyer, flyer } from "./flyers.js";
 import { dart } from "./props.js";
 import { BOLT, GOLD, HEX, HOLY, SHOT, glare, sparks, truly } from "./schrolli_licht.js";
 
 const ID = "kingdomsatwar:seraphling";
 
-/** Formt einen Seraphling an dieser Stelle. In der Wahren Gestalt sind sie doppelt so zäh. */
+/** Formt einen Seraphling an dieser Stelle. In der Wahren Gestalt sind sie zäher (48 statt 36 Leben, dazu die Härte: alles doppelt). */
 export function calling(boss, at, prey) {
   const mob = boss.summon(ID, at);
   if (!mob) return;
   aimFlyer(mob, prey, { master: boss, wait: 40, orbit: rand(0, 6.28), burst: 0 });
-  if (truly(boss)) {
-    give(mob, "health_boost", 24000, 5);
-    boss.after(2, () => mob.isValid && mob.getComponent("minecraft:health").resetToMaxValue());
-  }
+  if (truly(boss)) toughen(mob, 48 / 36);
   glare(boss, at, HOLY, 3);
   sparks(boss, at, 18, 0.5, 3);
   boss.sound("kingdomsatwar:entity.seraphling.ambient", 1.5, 1.2, at);

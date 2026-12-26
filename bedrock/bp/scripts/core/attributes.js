@@ -42,7 +42,7 @@ world.afterEvents.playerLeave.subscribe(event => states.delete(event.playerId));
 
 // ------------------------------------------------------------------------------------------------ Rüstung und Härte
 /** Dagegen hilft Rüstung (wie in Java; Sturz, Zauber, Ertrinken, Hunger, Brennen am Leib nicht). */
-const ARMORED = new Set([Cause.entityAttack, Cause.projectile, Cause.entityExplosion, Cause.blockExplosion, Cause.contact, Cause.lava, Cause.fire, Cause.magma, Cause.campfire, Cause.soulCampfire,
+export const ARMORED = new Set([Cause.entityAttack, Cause.projectile, Cause.entityExplosion, Cause.blockExplosion, Cause.contact, Cause.lava, Cause.fire, Cause.magma, Cause.campfire, Cause.soulCampfire,
   Cause.thorns, Cause.lightning, Cause.anvil, Cause.fallingBlock, Cause.stalactite, Cause.ramAttack, Cause.maceSmash, Cause.fireworks]);
 
 /** Rüstung und Härte, wie sie wirklich zählen: { armor, toughness } mit allem, { worn, hard } nur vom Getragenen. Höchstens 60 und 20: Die Java-Mod hebt Minecrafts Grenze von 30 (RangedAttributeMixin). */

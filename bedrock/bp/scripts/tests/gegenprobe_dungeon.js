@@ -80,10 +80,10 @@ probe("Gegenprobe Dungeon", async ({ ok, equal, player, wait }) => {
     await curse([me], "CAT_EYES");
     await wait(24);
     ok(/^r1/.test(hearts()), "danach sind sie wieder da");
-    // Ein Spiegelbild hat so viel Leben wie er
+    // Ein Spiegelbild hat so viel Leben wie er – und wie jeder Feind mit der Härte der Mod das Doppelte
     const twin = image(dimension, { x: here.x + 2, y: here.y, z: here.z + 2 }, me, new ItemStack("minecraft:iron_sword"));
     await wait(10);
-    equal(Math.round(twin.getComponent("minecraft:health").currentValue), 80, "Spiegelbild: Lebenskraft des Spielers");
+    equal(Math.round(twin.getComponent("minecraft:health").currentValue), 160, "Spiegelbild: doppelte Lebenskraft des Spielers");
     twin.remove();
     setStats(me, "probe");
     await wait(4);

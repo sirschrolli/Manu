@@ -1,11 +1,12 @@
 // Härte der Monster (Java: rules/Hardness, rules/HardCombat): doppelt so viel Leben, 50 % härtere Treffer, giftige Hiebe, und wer sie in Ruhe
-// lässt, muss von vorn anfangen. Bosse haben ihre eigenen Zahlen (boss/). Den Umkreis, in dem sie wittern, legt tools/kaw/combat.py fest.
+// lässt, muss von vorn anfangen. Bosse haben ihre eigenen Zahlen (boss/) – nur die drei, die außerhalb ihres Gerüsts kämpfen, haben sie hier: der
+// Wilde Jäger (events/hunt), der Enderdrache und der Aschenkönig. Wie weit Feinde wittern, steht in tools/kaw/combat.py und scent.js.
 import { Difficulty, system, world } from "@minecraft/server";
 import { alive, effect, heal, health } from "../core/combat.js";
-import { ask } from "../core/bus.js";
+import { answer, ask } from "../core/bus.js";
 import { afterDamage, onDamage } from "../core/damage.js";
-import { all } from "../core/kinds.js";
-import { ENEMIES } from "../data/combat.js";
+import { all, kind } from "../core/kinds.js";
+import { ENEMIES, MEMBERS } from "../data/combat.js";
 import { every, later } from "../core/time.js";
 import { dist } from "../core/vec.js";
 import { isEnemy, isMonster, players } from "./foes.js";
@@ -15,16 +16,51 @@ const HEALTH = 2;
 const DAMAGE = 1.5;
 const FOREVER = 20000000;
 
-/** Gibt einem Monster beim ersten Erscheinen sein volles Leben (in Schritten von vier Punkten: So viel gibt eine Stufe Extraleben). */
-export function toughen(mob, more = 1) {
-  const life = health(mob);
-  if (!life) return;
-  const base = life.effectiveMax;
-  const steps = Math.round((base * HEALTH * more - base) / 4);
-  if (steps < 1 || base >= 400) return;
+/** So viel Leben hat ein Wesen, und so viel davon ist geschenkt (Extraleben: vier Punkte je Stufe). */
+const lifeOf = (mob, life = health(mob)) => life && { most: life.effectiveMax, given: 4 * ((mob.getEffect("health_boost")?.amplifier ?? -1) + 1), share: life.currentValue / life.effectiveMax };
+/** Hebt sein Leben auf `most` (in Schritten von vier Punkten). Wer verwundet ist, bleibt es zum selben Anteil. */
+function raise(mob, { most: now, given, share }, most) {
+  const steps = Math.round((most - now + given) / 4);
+  if (steps < 1) return;
   mob.addEffect("health_boost", FOREVER, { amplifier: Math.min(255, steps - 1), showParticles: false });
-  later(1, () => mob.isValid && alive(mob) && health(mob)?.resetToMaxValue(), "Leben der Monster");      // (wer in diesem Tick schon fiel, bleibt tot)
+  later(1, () => {
+    if (!mob.isValid || !alive(mob)) return;      // (wer in diesem Tick schon fiel, bleibt tot)
+    const life = health(mob);
+    life.setCurrentValue(share >= 0.999 ? life.effectiveMax : Math.max(1, share * life.effectiveMax));
+  }, "Leben der Monster");
 }
+/** Gibt einem Monster beim ersten Erscheinen sein volles Leben. Zweimal aufgerufen ändert nichts: Gerechnet wird mit dem, was es von Natur aus hat. */
+export function toughen(mob, more = 1) {
+  const own = lifeOf(mob);
+  if (own) raise(mob, own, (own.most - own.given) * HEALTH * more);
+}
+/** Vervielfacht das Leben, das es mit der Härte schon hat (Zähe Brut, Manuels Stufe …: In Java wird das malgenommen, nicht addiert). */
+export function fortify(mob, factor) {
+  const own = lifeOf(mob);
+  if (own) raise(mob, own, own.most * factor);
+}
+
+/**
+ * Wer einen Kampfstil hat, bekommt sein Leben mit ihm (mobs/fight.js: Ein Anführer ist noch zäher). Alle übrigen Feinde – Wächter, Schreinlinge,
+ * Plagegeister, Silberlinge, der Tiefenhüter, Kobolde, Vampire, Geisterreiter … – bekommen es hier, sobald feststeht, dass es ihnen sonst niemand gibt;
+ * auch die, die schon vor dieser Regel in der Welt waren. Eigene Zahlen haben die Krieger der Reiche (war/realm/warriors.js) und die Spiegelbilder
+ * (dungeon/mirror/image.js).
+ */
+const harden = (mob, more) => later(2, () => mob.isValid && alive(mob) && !mob.getEffect("health_boost") && toughen(mob, more), "Härte");
+kind(Object.keys(ENEMIES).filter(id => !MEMBERS[id] && !/:(realm_|mirror_image)/.test(id)), { spawn: mob => harden(mob), load: mob => harden(mob) });
+
+/**
+ * Bosse in Java, die hier außerhalb des Bossgerüsts kämpfen: ein Viertel mehr Leben, 15 % härtere Treffer, und in Ruhe gelassen heilen sie sich wie jeder Boss. Beim
+ * Enderdrachen steckt das Viertel in seinen Schuppen (er nimmt vier Fünftel des Schadens): Seine Leiste und seine Kristalle rechnen mit den zweihundert Leben, die das
+ * Spiel ihm gibt. Der Aschenkönig hat in Bedrock ohnehin sechshundert (in Java 375).
+ */
+const HUNTSMAN = "kingdomsatwar:wild_huntsman", DRAGON = "minecraft:ender_dragon", CHIEFS = new Set([HUNTSMAN, DRAGON, "minecraft:wither"]), CHIEF = { health: 1.25, damage: 1.15 };
+kind(HUNTSMAN, { spawn: mob => harden(mob, CHIEF.health / HEALTH), load: mob => harden(mob, CHIEF.health / HEALTH) });
+onDamage("Härte: Bosse ohne Gerüst", 30, hit => {
+  if (hit.target.typeId === DRAGON) hit.amount /= CHIEF.health;
+  if (CHIEFS.has(hit.attacker?.typeId) && !isMonster(hit.target)) hit.amount *= CHIEF.damage;
+});
+answer("regeneration", asked => (CHIEFS.has(asked.entity.typeId) ? bossRest(asked) : undefined));
 
 /** Wo der gewöhnliche Hieb in Bedrock schwächer oder stärker ausfällt als in der Java-Fassung (Waffen zählen dort anders). Gemessen. */
 const HITS = { "minecraft:piglin_brute": 13 / 10, "minecraft:wither_skeleton": 8 / 9, "minecraft:zombie_pigman": 8 / 9 };
@@ -66,7 +102,7 @@ afterDamage("Giftige Treffer", hit => {
  * der letzten Wunde) mit den Leben je Sekunde – Bosse etwa mit `answer("regeneration", bossRest)`.
  */
 const wounded = new Map();
-const isBoss = entity => entity.getComponent("minecraft:type_family")?.hasTypeFamily("kaw_boss") ?? false;
+const isBoss = entity => CHIEFS.has(entity.typeId) || (entity.getComponent("minecraft:type_family")?.hasTypeFamily("kaw_boss") ?? false);
 afterDamage("Wunden", hit => {
   if (isEnemy(hit.target) || isBoss(hit.target)) wounded.set(hit.target.id, { mob: hit.target, last: system.currentTick });
 });

@@ -116,7 +116,7 @@ export class Fight {
       write(mob, STYLE, style);
     }
     this.setStyle(style);
-    if (fresh) toughen(mob, style.temper === "ANFUEHRER" ? 1.3 : 1);
+    if (fresh) toughen(mob, style.temper === "ANFUEHRER" ? 1.15 : 1);              // (in Java addiert: das Doppelte und noch drei Zehntel)
     this.beast.start?.(this, fresh);
   }
 
@@ -460,7 +460,6 @@ world.afterEvents.entityRemove.subscribe(guard("Kampf Ende", event => {
 }));
 
 // ------------------------------------------------------------------------------------------- Treffer
-const TOUGH = 0.888;      // vier Punkte Rüstung mehr
 /** Solange eine Kunst läuft, ruht der gewöhnliche Hieb – und manche tun statt seiner etwas anderes (`instead`). */
 onDamage("Kampfstile: Ruhe", 3, hit => {
   if (!hit.melee || dealing()) return;
@@ -474,7 +473,6 @@ onDamage("Kampfstile: Angreifer", 25, hit => {
 onDamage("Kampfstile: Ziel", 110, hit => {
   const fight = fights.get(hit.target.id);
   if (!fight) return;
-  if (fight.style.temper === "ZAEH" && (hit.melee || hit.projectile)) hit.amount *= TOUGH;
   if (fight.phase !== "idle") fight.art.guard?.(fight, hit);
   fight.beast.guard?.(fight, hit);
 });

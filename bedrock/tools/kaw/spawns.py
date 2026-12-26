@@ -5,8 +5,10 @@ gelesen. Die Bedingungen – Boden, Licht, Höhe, Obergrenze – stehen dort im 
 („nur jedes vierte Mal“) steckt im Gewicht. Was eine Regel von Bedrock nicht fragen kann (Mond, Lavasee, weite Umgebung), prüft das Script nach dem
 Erscheinen: Jedes Rudel löst dafür das Ereignis `kingdomsatwar:natural` aus (gemessen auf 1.26.71: `herd.event` tut es, `minecraft:spawn_event` nicht).
 
-Arten, die es in Minecraft gibt (Rind, Wiedergänger, Gerippe …), behalten die Regeln des Spiels – nichts erscheint doppelt. Zwei Regeln des Spiels
-ersetzen wir: Eisbär und Ozelot heißen bei uns Bär und Wildkatze.
+Arten, die es in Minecraft gibt (Kriecher, Spinne, Endermann …), behalten die Regeln des Spiels – nichts erscheint doppelt. Eine Regel im Paket gilt AN STELLE
+der des Spiels (gemessen am 26.12. auf 1.26.71: Eine zweite Datei mit derselben Kennung ergänzt nichts). Zwei ersetzen wir ganz: Eisbär und Ozelot heißen bei
+uns Bär und Wildkatze. Wo die Java-Mod eine Art des Spiels anders verteilt – Nutztiere, wer in unseren Biomen umgeht –, steht in GAME auch, wo das Spiel sie sonst
+erscheinen lässt.
 
 Die eigenen Welten haben in Bedrock nur ein Biom; welche Gegend wo liegt, weiß nur das Script, das ihr Land baut. Dort setzt darum mobs/realms.js die
 Wesen, nach denselben Listen (LANDS) und Bedingungen (NEEDS)."""
@@ -35,13 +37,13 @@ MARKS = {
     "forest": "oak_forest", "frozen_ocean": "ocean frozen !deep", "frozen_river": "river frozen", "ice_plains": "ice_plains !mutated",
     "ice_plains_spikes": "ice_plains mutated", "jungle": "jungle !bamboo !edge", "jungle_edge": "jungle edge", "lukewarm_ocean": "ocean lukewarm !deep",
     "mega_taiga": "mega !mutated", "redwood_taiga_mutated": "mega mutated", "mesa": "mesa !plateau !mutated", "mesa_bryce": "mesa mutated",
-    "mesa_plateau_stone": "mesa plateau", "mushroom_island": "mooshroom_island", "ocean": "ocean !deep !cold !frozen !lukewarm !warm", "plains": "plains !mutated",
-    "sunflower_plains": "plains mutated", "river": "river !frozen", "roofed_forest": "roofed", "savanna": "savanna !plateau !mutated", "savanna_mutated": "savanna mutated",
+    "mesa_plateau_stone": "mesa plateau", "mushroom_island": "mooshroom_island", "ocean": "ocean !deep !cold !frozen !lukewarm !warm", "plains": "plains !mutated !kaw_royal_meadows",
+    "sunflower_plains": "plains mutated", "river": "river !frozen", "roofed_forest": "roofed", "savanna": "savanna !plateau !mutated !kaw_rock_gorges", "savanna_mutated": "savanna mutated",
     "savanna_plateau": "savanna plateau", "stone_beach": "beach stone !kaw_storm_coast", "stony_peaks": "mountains !frozen !cold !meadow !cherry_grove",
-    "swampland": "swamp", "taiga": "taiga !cold !mega", "warm_ocean": "ocean warm !deep", "hell": "nether_wastes",
+    "swampland": "swamp", "taiga": "taiga !cold !mega", "warm_ocean": "ocean warm !deep !kaw_coral_coast", "hell": "nether_wastes",
 }
-#: Kommt eine Art fast überall in der Oberwelt vor, genügt ein Merkmal
-EVERYWHERE = 60
+#: Kommt eine Art überall in der Oberwelt vor, genügt ein Merkmal
+EVERYWHERE = 66
 
 # ------------------------------------------------------------------------------------------------------------------------------ Boden
 _M, _K = "minecraft:", f"{MOD}:"
@@ -67,7 +69,7 @@ SEA = 63
 
 # ------------------------------------------------------------------------------------------------------------------------------ Arten
 #: pool: Vorrat, aus dem gelost wird · where: wo · light: Helligkeit · on: Boden · high: Höhe von, bis · limit: höchstens so viele in der Gegend ·
-#: chance: Aussicht (steckt im Gewicht) · check: was das Script nachprüft · snow: auch auf Schnee · wide: höchstens so viele im Umkreis von 256 Blöcken
+#: chance: Aussicht (steckt im Gewicht; bliebe weniger als eins, würfelt das Script den Rest) · check: was das Script nachprüft · snow: auch auf Schnee · wide: höchstens so viele im Umkreis von 256 Blöcken
 _ANIMAL = {"pool": "animal", "where": SURFACE, "light": BRIGHT, "on": GRASS, "snow": True}
 _MONSTER = {"pool": "monster", "where": SURFACE, "light": DARK}
 _FISH = {"pool": "water_animal", "where": WATER}
@@ -77,7 +79,7 @@ SPECIES = {
     "werewolf": {**_MONSTER, "limit": 1, "check": {"moon": 0.5}},
     "mire_shambler": {**_MONSTER, "limit": 2},
     "yeti": {**_MONSTER, "on": SNOW + ICE + STONE, "limit": 1, "chance": 1 / 8},
-    "lindworm": {**_MONSTER, "limit": 1, "chance": 1 / 6, "check": {"alone": 64}},
+    "lindworm": {**_MONSTER, "light": ANY, "limit": 1, "chance": 1 / 6, "check": {"alone": 64}},
     "cave_troll": {**_MONSTER, "where": UNDER, "high": (-64, 31), "limit": 1, "check": {"alone": 32}},
     "kobold": {**_MONSTER, "where": UNDER, "high": (-64, 40), "limit": 3, "chance": 1 / 2},
     "mimic": {**_MONSTER, "where": UNDER, "high": (-64, 50), "limit": 1, "chance": 1 / 5, "check": {"alone": 48}},
@@ -129,6 +131,47 @@ WIDER = {
     "fox": {**_ANIMAL, "id": "fox", "on": GRASS + _blocks(_M, "podzol coarse_dirt") + SAND + CLAY, "limit": 4,
             "also": {(8, 2, 4): ["taiga", "snowy_taiga", "old_growth_pine_taiga", "old_growth_spruce_taiga"], (4, 2, 4): ["grove", "dappled_forest"]}},
     "camel": {**_ANIMAL, "id": "camel", "on": SAND + CLAY + GRASS, "snow": False, "limit": 1, "also": {(1, 1, 1): ["desert"]}},
+}
+#: Dieses Merkmal tragen unsere Biome, die es in der Java-Mod gibt (worldbiomes.py): Dort gilt für die Arten in GAME ihre Liste, nicht die des Spiels
+OURS = "kaw_java"
+_WATER = {"pool": "animal", "where": WATER}
+_COATS = [f"minecraft:make_{coat}" for coat in ("white", "creamy", "chestnut", "brown", "black", "gray", "darkbrown")]
+_FOREST_FLOOR = _blocks(_M, "grass_block podzol coarse_dirt")
+#: Arten des Spiels, die in unseren Biomen anders verteilt sind (oder in denen das Spiel sie vergisst); `java`: wie sie in der Java-Mod heißen. `game`: wo sie sonst erscheinen
+#: – (Merkmale, Gewicht, mindestens, höchstens[, was dort anders ist]). An Land sind das die Gewichte von Minecraft Java (Wüste: 80 Wüstenzombies, 50 Dörrgerippe, 50 Gerippe,
+#: 20 Wiedergänger; Sümpfe: 70 Gerippe, 30 Moorgebeine; Eiswanderer nur auf Eisebenen), im Meer die von Bedrock. Rudel der Monster zählen in Java Versuche („4“ ergibt ein bis
+#: drei), darum gilt überall das Rudel von Bedrock (`herd`). turns: {Art: Prozent}, in die sich manche verwandeln · event: Ereignis nach dem Erscheinen · never_on: nicht auf
+GAME = {
+    "zombie": {**_MONSTER, "where": BOTH, "java": ("zombie", "zombie_villager"), "herd": (2, 4), "turns": {"zombie_villager_v2": 5}, "game": [
+        ("monster !desert !sulfur_caves !ice_caves", 100, 2, 4), ("monster desert", 20, 2, 4), ("monster sulfur_caves", 55, 2, 2, {"turns": {"zombie_villager_v2": 9}}),
+        ("monster ice_caves", 55, 2, 4, {"turns": {"zombie_villager_v2": 9}})]},
+    "skeleton": {**_MONSTER, "where": BOTH, "java": ("skeleton",), "herd": (1, 2), "never_on": _blocks(_M, "nether_wart_block shroomlight"), "game": [
+        ("monster !desert !swamp !mangrove_swamp !ice_plains !sulfur_caves !ice_caves", 100, 1, 2), ("monster desert | monster sulfur_caves", 50, 1, 2),
+        ("monster swamp | monster mangrove_swamp", 70, 1, 2), ("monster ice_plains", 20, 1, 2), ("monster ice_caves", 90, 1, 2), ("soulsand_valley", 80, 1, 2)]},
+    "stray": {**_MONSTER, "java": ("stray",), "herd": (1, 2), "event": "change_to_skeleton", "game": [
+        ("monster ice_plains", 80, 1, 2), ("ice_caves", 10, 1, 2, {"where": BOTH, "event": None})]},
+    "husk": {**_MONSTER, "java": ("husk",), "herd": (2, 4), "game": [("desert", 80, 2, 4)]},
+    "parched": {**_MONSTER, "java": ("parched",), "herd": (1, 2), "game": [("monster desert", 50, 1, 2)]},
+    "bogged": {**_MONSTER, "java": ("bogged",), "herd": (1, 2), "game": [("swamp | mangrove_swamp", 30, 1, 2)]},
+    "drowned": {**_MONSTER, "where": WATER, "java": ("drowned",), "limit": 5, "game": [
+        ("ocean", 5, 2, 4, {"rider": "minecraft:as_rider"}), ("ocean", 100, 2, 4), ("river", 5, 1, 1, {"limit": 2}), ("dripstone_caves", 95, 2, 4, {"where": ["underground", "underwater"]})]},
+    "frog": {"pool": "animal", "where": SURFACE, "java": ("frog",), "game": [("swamp | mangrove_swamp", 10, 2, 5)]},
+    "wolf": {**_ANIMAL, "on": _FOREST_FLOOR, "java": ("wolf",), "game": [
+        ("taiga !cold !mega !mutated | taiga cold | mega taiga forest", 8, 4, 4), ("edge jungle", 8, 2, 4), ("grove", 1, 1, 1),
+        ("savanna plateau", 8, 4, 8), ("mesa plateau stone", 2, 4, 8), ("forest !birch !taiga !roofed !mutated !mountain !dappled_forest", 5, 4, 4)]},
+    "dolphin": {**_WATER, "java": ("dolphin",), "high": (0, 64), "limit": 5, "game": [("ocean !frozen !cold", 7, 3, 5)]},
+    "squid": {**_WATER, "java": ("squid",), "limit": 4, "game": [("ocean", 8, 2, 4), ("river", 8, 2, 4, {"limit": 2})]},
+    "nautilus": {**_WATER, "java": ("nautilus",), "high": (38, 58), "limit": 5, "game": [
+        ("ocean !frozen !cold | ocean cold deep !frozen", 25, 1, 1), ("ocean frozen | ocean cold !deep", 10, 1, 1)]},
+    "pufferfish": {**_FISH, "java": ("pufferfish",), "high": (0, 64), "far": (12, 32), "limit": 3, "game": [("ocean warm", 25, 3, 5), ("ocean lukewarm", 13, 3, 5)]},
+    "turtle": {"pool": "animal", "where": SURFACE, "light": BRIGHT, "on": _blocks(_M, "sand"), "java": ("turtle",), "high": (60, 67), "game": [("beach warm", 8, 2, 6)]},
+    # Nutztiere: In der Java-Mod treten ihre eigenen überall an die Stelle der des Spiels, in den Rudeln, die ihre Biom-Merkmale nennen (has_cattle, has_few_sheep, has_horses …)
+    "cow": {**_ANIMAL, "herds": "cattle", "game": [("animal", 8, 4, 4)]},
+    "pig": {**_ANIMAL, "herds": "pig", "game": [("animal", 10, 4, 4), ("meadow | cherry_grove", 1, 1, 2)]},
+    "sheep": {**_ANIMAL, "herds": "sheep", "game": [("animal", 12, 4, 4), ("meadow | cherry_grove", 2, 2, 4)]},
+    "chicken": {**_ANIMAL, "herds": "chicken", "game": [("animal", 10, 4, 4)]},
+    "horse": {**_ANIMAL, "herds": "horse", "coats": _COATS, "game": [("plains", 5, 2, 6), ("savanna | meadow", 1, 2, 6)]},
+    "donkey": {**_ANIMAL, "herds": "donkey", "game": [("plains !kaw_royal_meadows | savanna !kaw_rock_gorges | meadow", 1, 1, 3)]},
 }
 NATURAL = f"{MOD}:natural"
 #: Eigene Biome im End: Bedrock kennt dort nur eins, was in ihnen erscheint, erscheint überall auf den äußeren Inseln
@@ -191,14 +234,28 @@ def sites(ctx) -> dict:
 
 
 def occurrences(ctx) -> tuple:
-    """({Art: {(Gewicht, mindestens, höchstens): [Biome]}}, {Gegend: {Vorrat: [[Kennung, Gewicht, mindestens, höchstens]]}}) – was in den Biomen der
-    Oberwelt, des Nethers und des Ends erscheint, und was in den Gegenden der eigenen Welten."""
-    biomes, found, lands = Biomes(ctx), {}, {}
+    """({Art: {(Gewicht, mindestens, höchstens): [Biome]}}, {Gegend: {Vorrat: [[Kennung, Gewicht, mindestens, höchstens]]}},
+    {Art des Spiels: {eigenes Biom: [(Gewicht, mindestens, höchstens)]}}) – was in den Biomen der Oberwelt, des Nethers und des Ends erscheint, was in den Gegenden
+    der eigenen Welten, und wie die Arten aus GAME in unseren Biomen verteilt sind."""
+    biomes, found, lands, guests = Biomes(ctx), {}, {}, {}
+    known = {*SPECIES, *WIDER, *(kind["herds"] for kind in GAME.values() if "herds" in kind)}
+    native = {name for kind in GAME.values() for name in kind.get("java", ())}
+    # Was die Java-Mod dem Spiel dort nimmt, wo ihre eigenen Tiere leben
+    changes, gone = ctx.data("neoforge/biome_modifier"), {}
+    for change in changes.values():
+        if change.get("type") == "neoforge:remove_spawns":
+            for name in biomes.names(change["biomes"]):
+                gone.setdefault(name, set()).update(change["entity_types"])
 
     def add(entry, pool, names):
         kind, low, high = entry["type"].split(":")[1], *herd(entry)
-        for name in names() if kind in SPECIES or kind in WIDER else ():
-            if name.startswith("kaw:") and name[4:] not in OWN:
+        kind = "hare" if kind == "rabbit" else kind
+        for name in names() if kind in known or kind in native else ():
+            if name.startswith("kaw:") and name[4:] not in OWN or entry["type"] in gone.get(name, ()):
+                continue
+            if kind in native:
+                if name.startswith("kaw:"):
+                    guests.setdefault(kind, {}).setdefault(name, []).append((entry["weight"], low, high))
                 continue
             slot = found.setdefault(kind, {}).setdefault((entry["weight"], low, high), [])
             if name not in slot:
@@ -209,7 +266,7 @@ def occurrences(ctx) -> tuple:
                 if name.startswith("kaw:") and name[4:] not in OWN and name[4:] not in END and row not in lands.setdefault(name[4:], {}).setdefault(pool, []):
                     lands[name[4:]][pool].append(row)
 
-    for name, change in ctx.data("neoforge/biome_modifier").items():
+    for change in changes.values():
         if change.get("type") in ("neoforge:add_spawns", f"{MOD}:add_spawns_in_category"):
             entries = change["spawners"]
             for entry in entries if isinstance(entries, list) else [entries]:
@@ -224,17 +281,24 @@ def occurrences(ctx) -> tuple:
         for slot, names in slots.items():
             places = found.setdefault(kind, {}).setdefault(slot, [])
             places += [name for name in names if name not in places]
-    return found, lands
+    return found, lands, guests
 
 
 def test(tag: str) -> dict:
     return {"test": "has_biome_tag", "operator": "!=" if tag[0] == "!" else "==", "value": tag.lstrip("!")}
 
 
+def marks(text: str) -> dict:
+    """Bedingung für minecraft:biome_filter aus Merkmalen: „frozen !ocean | ice_caves“."""
+    choices = [[test(tag) for tag in choice.split()] for choice in text.split(" | ")]
+    choices = [tests[0] if len(tests) == 1 else {"all_of": tests} for tests in choices]
+    return choices[0] if len(choices) == 1 else {"any_of": choices}
+
+
 def where(names) -> dict:
     """Bedingung für minecraft:biome_filter: eines dieser Biome."""
-    if len(names) > EVERYWHERE:
-        return {"all_of": [test("overworld"), test("!mooshroom_island")]}
+    if len(names) >= EVERYWHERE:
+        return test("overworld")
     choices = []
     for name in names:
         if name.startswith("kaw:"):
@@ -248,10 +312,13 @@ def where(names) -> dict:
     return choices[0] if len(choices) == 1 else {"any_of": choices}
 
 
-def condition(kind: dict, weight: int, low: int, high: int, names: list) -> dict:
+def condition(kind: dict, weight: int, low: int, high: int, names: list | dict) -> dict:
+    """Ein Eintrag der Regel; `names`: Biome der Java-Mod oder eine fertige Bedingung."""
     out = {f"minecraft:spawns_{'on_surface' if w == 'surface' else w}": {} for w in kind["where"]}
     if "on" in kind:
         out["minecraft:spawns_on_block_filter"] = [*kind["on"], *(SNOW if kind.get("snow") else [])]
+    if "never_on" in kind:
+        out["minecraft:spawns_on_block_prevented_filter"] = kind["never_on"]
     if kind.get("light"):
         dark = kind["light"][0] == 0
         out["minecraft:brightness_filter"] = {"min": kind["light"][0], "max": kind["light"][1], "adjust_for_weather": dark}
@@ -259,11 +326,49 @@ def condition(kind: dict, weight: int, low: int, high: int, names: list) -> dict
         out["minecraft:difficulty_filter"] = {"min": "easy", "max": "hard"}
     if "high" in kind:
         out["minecraft:height_filter"] = {"min": kind["high"][0], "max": kind["high"][1]}
+    if "far" in kind:
+        out["minecraft:distance_filter"] = {"min": kind["far"][0], "max": kind["far"][1]}
     out["minecraft:weight"] = {"default": weight}
     out["minecraft:herd"] = {"min_size": low, "max_size": high, "event": NATURAL, "event_skip_count": 0}
-    out["minecraft:density_limit"] = {"surface": kind["limit"] if "surface" in kind["where"] else 0, "underground": kind["limit"] if "underground" in kind["where"] else 0}
-    out["minecraft:biome_filter"] = where(names)
+    if "limit" in kind:
+        out["minecraft:density_limit"] = {"surface": kind["limit"] if "surface" in kind["where"] else 0, "underground": kind["limit"] if "underground" in kind["where"] else 0}
+    out["minecraft:biome_filter"] = names if isinstance(names, dict) else where(names)
     return out
+
+
+def native(ctx, name: str, kind: dict, guests: dict, found: dict) -> list:
+    """Die Regel einer Art des Spiels: wo es sie erscheinen lässt – und in unseren Biomen die Zahlen der Java-Mod."""
+    def entry(more, weight, low, high, filter_):
+        out = condition({**kind, **more}, weight, low, high, filter_)
+        kind_ = {**kind, **more}
+        herd_ = {"min_size": low, "max_size": high}
+        if "coats" in kind:                 # ein Rudel hat eine Farbe
+            out["minecraft:herd"] = [{**herd_, "event": coat} for coat in kind["coats"]]
+        else:
+            out["minecraft:herd"] = {**herd_, **({"initial_event": more["rider"], "initial_event_count": 1} if "rider" in more else {})}
+        if kind_.get("event"):
+            out["minecraft:spawn_event"] = {"event": kind_["event"]}
+        if "turns" in kind_:
+            out["minecraft:permute_type"] = [{"weight": 100 - sum(kind_["turns"].values())}, *({"weight": share, "entity_type": f"minecraft:{other}"} for other, share in kind_["turns"].items())]
+        return out
+
+    if "herds" in kind:                     # Nutztiere: überall die Zahlen der Java-Mod
+        # (die Pilzkühe der Pilzinseln sind in Java Rinder, hier eine eigene Art: Für sie gilt die Regel des Spiels, mit denselben Zahlen)
+        told, here = {slot for slot, names in found.get(kind["herds"], {}).items() if names != ["mushroom_fields"]}, {tuple(row[1:4]) for row in kind["game"]}
+        if told != here:
+            ctx.warn(f"{name}: In der Java-Mod erscheinen Rudel von {sorted(told)}, hier von {sorted(here)}")
+        return [entry(dict(*more), weight, low, high, marks(text)) for text, weight, low, high, *more in kind["game"]]
+    rows = {}
+    for java in kind["java"]:
+        for biome, slots in guests.get(java, {}).items():
+            row = rows.setdefault(biome, [0, slots[0][1], slots[0][2]])
+            row[0] += sum(weight for weight, _, _ in slots)
+    ours = {}
+    for biome, (weight, low, high) in rows.items():
+        ours.setdefault((weight, *kind.get("herd", (low, high))), []).append(biome)
+    aside = lambda text: " | ".join(f"{choice} !{OURS}" for choice in text.split(" | "))  # noqa: E731
+    return [*(entry(dict(*more), weight, low, high, marks(aside(text))) for text, weight, low, high, *more in kind["game"]),
+            *(entry({}, weight, low, high, names) for (weight, low, high), names in ours.items())]
 
 
 def rule(identifier: str, pool: str, conditions: list) -> dict:
@@ -308,7 +413,7 @@ def table(name: str, about: str, values: dict) -> str:
 
 
 def run(ctx):
-    found, lands = occurrences(ctx)
+    found, lands, others = occurrences(ctx)
     checks, rules = {}, 0
     for name, kind in SPECIES.items():
         if not (ctx.bp / f"entities/{name}.json").exists():
@@ -317,10 +422,11 @@ def run(ctx):
         slots = {slot: names for slot, names in found.get(name, {}).items() if names}
         if not slots:
             continue                # nur in den eigenen Welten
+        shares = {weight * kind.get("chance", 1) for weight, _, _ in slots}
         conditions = [condition(kind, max(1, round(weight * kind.get("chance", 1))), low, high, names) for (weight, low, high), names in slots.items()]
         ctx.write("bp", f"spawn_rules/{name}.json", rule(f"{MOD}:{name}", kind["pool"], conditions))
         greet(ctx, name)
-        check = {**kind.get("check", {}), **({"wide": kind["wide"]} if "wide" in kind else {})}
+        check = {**kind.get("check", {}), **({"wide": kind["wide"]} if "wide" in kind else {}), **({"chance": round(max(shares), 2)} if max(shares) < 1 else {})}
         if check:
             checks[f"{MOD}:{name}"] = check
         rules += len(conditions)
@@ -329,6 +435,10 @@ def run(ctx):
         for c in conditions:                # (sie gehen niemanden etwas an: kein Ereignis)
             c["minecraft:herd"] = {k: v for k, v in c["minecraft:herd"].items() if not k.startswith("event")}
         ctx.write("bp", f"spawn_rules/{kind['id']}.json", rule(f"minecraft:{kind['id']}", kind["pool"], conditions))
+        rules += len(conditions)
+    for name, kind in GAME.items():
+        conditions = native(ctx, name, kind, others, found)
+        ctx.write("bp", f"spawn_rules/{name}.json", rule(f"minecraft:{name}", kind["pool"], conditions))
         rules += len(conditions)
     for name, pool in REPLACED.items():
         ctx.write("bp", f"spawn_rules/{name}.json", rule(f"minecraft:{name}", pool, []))

@@ -2,6 +2,7 @@
 import { world } from "@minecraft/server";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { bloodMoonDay, day } from "../events/clock.js";
+import { ENEMIES } from "../data/combat.js";
 import { ARTS, fightOf } from "../mobs/fight.js";
 import { isArtArrow } from "../mobs/shots.js";
 import { dealing, might } from "../mobs/strike.js";
@@ -35,7 +36,12 @@ let calm = false;
 onDamage("Probe Monster: nur Künste", 0, hit => {
   if (calm && hit.attacker && hit.target.typeId === "minecraft:player" && !dealing() && hit.attacker.typeId !== "minecraft:evocation_fang" && !isArtArrow(hit.projectile?.id)) hit.cancel = true;
 });
-afterDamage("Probe Monster", hit => log.push({ to: hit.target.id, amount: hit.amount, cause: hit.cause, by: hit.attacker?.id, kind: hit.attacker?.typeId }));
+/** Wer sonst noch jeden Treffer hören will */
+const hears = new Set();
+afterDamage("Probe Monster", hit => {
+  log.push({ to: hit.target.id, amount: hit.amount, cause: hit.cause, by: hit.attacker?.id, kind: hit.attacker?.typeId });
+  for (const listen of hears) listen(hit);
+});
 const round = v => Math.round(v * 100) / 100;
 
 probe("Kampfstile", async ({ ok, player, dimension, at, wait }) => {
@@ -147,7 +153,7 @@ probe("Temperamente", async ({ ok, player, dimension, at, wait }) => {
   // Härte: doppeltes Leben; ein Verwundeter heilt erst nach fünf Sekunden Ruhe
   const hurt = await bring("minecraft:zombie", 12, 12, {});
   hurt.mob.getComponent("minecraft:movement").setCurrentValue(0);
-  ok(hurt.health.effectiveMax === 40 || hurt.health.effectiveMax === 52, `Leben eines Wiedergängers: ${hurt.health.effectiveMax}`);
+  ok(hurt.health.effectiveMax === 40 || hurt.health.effectiveMax === 48, `Leben eines Wiedergängers: ${hurt.health.effectiveMax}`);      // (Anführer: 46, in Schritten von vier)
   hurt.mob.applyDamage(10);
   await wait(4);
   const wounded = hurt.health.currentValue;
@@ -219,3 +225,89 @@ probe("Temperamente", async ({ ok, player, dimension, at, wait }) => {
   calm = false;
   world.setTimeOfDay(time);
 }, { seconds: 60 });
+
+/**
+ * Alle Feinde der Reihe nach, wie sie in Java zählen (ENEMIES: aus der Java-Mod gelesen): wie viel sie aushalten und wie hart ihr gewöhnlicher Hieb ankommt.
+ * SPECIAL: Trugbilder und Krieger der Reiche bekommen ihr Leben von denen, die sie rufen. HANDLESS: Wer schießt, zaubert, stiehlt oder platzt, hat keinen Hieb; Anglerfische schnappen nur im Wasser.
+ */
+const SPECIAL = /realm_|_image$|_clone$|_illusion$/;
+const HANDLESS = /archer|crossbowman|creeper|:skeleton$|stray|bogged|parched|pillager|illusioner|breeze|blaze|witch$|evocation|guardian|creaking|kobold|vex$|piglin$|anglerfish|bone_caller|wailing_spirit|spark_imp|frost_spirit|web_weaver|seraphling/;
+/** Hoglin und Zoglin schlagen in Java mit drei bis acht zu, wie es kommt. */
+const VARIES = /hoglin|zoglin/;
+/** Diese beiden treffen nur mit ihrer Kunst, und die hat in Java ihre eigene Zahl: der Sporenstoß, der Sturz aus der Luft. */
+const ARTFUL = { "kingdomsatwar:spore_puffer": 3, "kingdomsatwar:ghost_rider": 6 };
+probe("Härte aller Feinde", async ({ ok, player, dimension, at, wait }) => {
+  const time = world.getTimeOfDay(), short = id => id.replace(/^\w+:/, ""), odd = [], ids = Object.keys(ENEMIES);
+  while (bloodMoonDay(day())) world.setAbsoluteTime(world.getAbsoluteTime() + 24000);
+  world.setTimeOfDay(18000);
+  dimension.setWeather("Clear");
+  // Leben: das Doppelte dessen, was ihm Java gibt (ein Anführer drei Zehntel mehr) – in Schritten von vier Punkten
+  const bodies = ids.filter(id => !SPECIAL.test(id));
+  for (let i = 0; i < bodies.length; i += 12) {
+    const crowd = bodies.slice(i, i + 12).map((id, k) => ({ id, mob: dimension.spawnEntity(id, { x: at.x - 13 + k % 4 * 8.5, y: at.y + 0.2, z: at.z - 12 + Math.floor(k / 4) * 12 }) }));
+    await wait(6);
+    for (const { id, mob } of crowd) {
+      if (!mob.isValid) {
+        odd.push(`${short(id)} ist fort`);
+        continue;
+      }
+      const life = mob.getComponent("minecraft:health"), size = /slime|magma_cube/.test(id) ? mob.getComponent("minecraft:variant")?.value ?? 1 : 0;
+      const want = (size ? size * size : ENEMIES[id][0]) * (fightOf(mob)?.style.temper === "ANFUEHRER" ? 2.3 : 2);
+      if (Math.abs(life.effectiveMax - want) > 2 || life.currentValue < life.effectiveMax) odd.push(`${short(id)} ${life.currentValue}/${life.effectiveMax} statt ${want}`);
+      mob.remove();
+    }
+    await wait(2);
+  }
+  ok(!odd.length, `Leben von ${bodies.length} Arten; anders als in Java: ${odd.join(", ") || "keins"}`);
+
+  // Hieb: Schaden der Java-Mod × 1,5 (Härte) × 1,5 (Schwer) – so kommt er bei einem Spieler ohne Rüstung an
+  const queue = ids.filter(id => ENEMIES[id][1] > 0 && !HANDLESS.test(id) && !/_image$|_clone$|_illusion$/.test(id)), all_ = queue.length, seen = [];
+  for (let i = 1; i < 4; i++) dimension.runCommand(`fill ${at.x - 16} ${at.y} ${at.z - 16 + i * 8} ${at.x + 16} ${at.y + 8} ${at.z - 16 + i * 8} glass`);
+  dimension.runCommand(`fill ${at.x} ${at.y} ${at.z - 16} ${at.x} ${at.y + 8} ${at.z + 16} glass`);
+  async function lane(i) {
+    const spot = { x: at.x + (i % 2 ? 8.5 : -7.5), y: at.y, z: at.z - 11.5 + Math.floor(i / 2) * 8 }, { me } = await player({ name: `Hieb${i}`, at: spot });
+    me.addEffect("health_boost", 24000, { amplifier: 60, showParticles: false });
+    await wait(2);
+    while (queue.length) {
+      const id = queue.shift(), hits = [];
+      let fits = false;
+      for (let again = 0; again < 4 && !fits; again++) {
+        for (const e of me.getEffects()) if (!e.typeId.endsWith("health_boost")) me.removeEffect(e.typeId);
+        me.getComponent("minecraft:health").resetToMaxValue();
+        me.extinguishFire(false);
+        me.teleport(spot, { rotation: { x: 0, y: -90 } });
+        const mob = dimension.spawnEntity(id, { x: spot.x + 2, y: spot.y + 0.1, z: spot.z });
+        await wait(4);
+        if (!mob.isValid) continue;
+        const fight = fightOf(mob);
+        fight?.setStyle({ temper: null, move: null, tempo: 1 });
+        // Zuerst nur der gewöhnliche Hieb; wer ohne seine Künste gar nicht zuschlägt, darf sie danach gebrauchen – bis auch einmal ein Hieb dabei ist
+        if (fight && !again && !ARTFUL[id]) {
+          fight.global = Infinity;
+          for (const name of Object.keys(fight.next)) fight.next[name] = Infinity;
+        }
+        const own = mob.id, want = (ARTFUL[id] ?? might(mob)) * HARD * DIFFICULTY, [low, high] = VARIES.test(id) ? [0.49, 1.34] : [0.94, 1.06];
+        const listen = hit => {
+          if (hit.target.id !== me.id || hit.attacker?.id !== own || !hit.melee) return;
+          hits.push(round(hit.amount));
+          fits ||= hit.amount >= want * low && hit.amount <= want * high;
+        };
+        hears.add(listen);
+        mob.applyDamage(1, { cause: "entityAttack", damagingEntity: me });
+        for (let n = 0; n < (id === "minecraft:warden" ? 90 : 44) && !fits && mob.isValid; n++) {
+          await wait(4);
+          if (n % 5 === 4 && mob.isValid && Math.hypot(mob.location.x - spot.x, mob.location.z - spot.z) > 5) mob.teleport({ x: spot.x + 2, y: spot.y + 0.1, z: spot.z });
+        }
+        hears.delete(listen);
+        if (!fits) hits.push(`statt ${round(want)}`);
+        if (mob.isValid) mob.remove();
+        for (const e of dimension.getEntities({ location: spot, maxDistance: 7, excludeTypes: ["minecraft:player"] })) if (Math.abs(e.location.z - spot.z) < 3.8 && (e.location.x > at.x) === (spot.x > at.x)) e.remove();
+        await wait(2);
+      }
+      if (!fits) seen.push(`${short(id)} ${hits.join(" ")}`);
+    }
+  }
+  await Promise.all(Array.from({ length: 8 }, (_, i) => lane(i)));
+  ok(!seen.length, `Hieb von ${all_} Arten; anders als in Java: ${seen.join(", ") || "keiner"}`);
+  world.setTimeOfDay(time);
+}, { seconds: 200 });

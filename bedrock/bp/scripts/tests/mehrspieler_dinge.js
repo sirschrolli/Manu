@@ -40,7 +40,7 @@ probe("Mehrspieler: am selben Ding", async ({ ok, equal, player, dimension, at, 
   }
 
   // Der Händler: Während Annas Schieber noch auf sechzehn steht, handelt Bert schon zehnmal
-  const trader = dimension.spawnEntity("minecraft:villager_v2", { x: at.x + 0.5, y: at.y, z: at.z + 2.5 });
+  const trader = dimension.spawnEntity("minecraft:pig", { x: at.x + 0.5, y: at.y, z: at.z + 2.5 });
   await wait(5);
   const goods = [{ get: ["minecraft:apple", 1], pay: 2 }], options = { kind: "probe", offers: goods, title: "Probe", voices: {} };
   give(anna, 500, "probe");

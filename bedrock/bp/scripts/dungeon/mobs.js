@@ -4,7 +4,7 @@ import { world } from "@minecraft/server";
 import { through } from "../core/attributes.js";
 import { onDamage } from "../core/damage.js";
 import { every, later, report } from "../core/time.js";
-import { toughen } from "../mobs/hardness.js";
+import { fortify } from "../mobs/hardness.js";
 import { DungeonBane } from "./generated/bane.js";
 import { NAMES } from "./generated/names.js";
 import { masterOf, onEmpty, yard } from "./construction.js";
@@ -81,14 +81,8 @@ export function summon(dungeon, room, mob, { extra = false } = {}) {
     const speed = entity.getComponent("minecraft:movement");
     speed?.setCurrentValue(speed.defaultValue * mob.factor.movement_speed);
   }
-  // (die Härte der Monster kommt mit ihrem Erscheinen; danach zählt unser Vielfaches dazu)
-  if (mob.factor.max_health !== 1) {
-    later(2, () => {
-      if (!entity.isValid) return;
-      entity.removeEffect("health_boost");
-      toughen(entity, mob.factor.max_health);
-    }, "Leben der Dungeongegner");
-  }
+  // (die Härte der Monster kommt mit ihrem Erscheinen, spätestens nach zwei Ticks; danach zählt unser Vielfaches dazu)
+  if (mob.factor.max_health !== 1) later(4, () => entity.isValid && fortify(entity, mob.factor.max_health), "Leben der Dungeongegner");
   return entity;
 }
 /** Über dem Kopf steht reiner Text (kein Schlüssel): Er kommt in der Sprache des ersten Spielers. */

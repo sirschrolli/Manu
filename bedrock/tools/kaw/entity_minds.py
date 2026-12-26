@@ -28,7 +28,10 @@ FAMILIES = [("entity.soldier.SoldierEntity", ["kaw_soldier", "mob"]), ("RealmWar
 BOSSES = set("""moth_queen sea_witch soul_shepherd star_weaver hour_warden stone_keeper glutschmied ignara phasmor robber_knight ventor quetzara sordin asteria miss_mystik anni_troll
     shattered_king world_eater schrolli reef_colossus kraken rune_warden minotaur dungeon_master necromancer cyclops brood_mother crypt_king troll_father gorrak chorus_warden
     shadow_archivist void_keeper chain_lord ghost_captain thorn_queen jackal_warden sand_pharaoh spider_knight spider_queen fungal_colossus mycelium_mother brass_sentinel clockmaker
-    wild_huntsman realm_lord bandit_captain pirate_captain""".split())
+    wild_huntsman realm_lord""".split())
+#: Die Hauptmänner der Räuber und Piraten sind keine Bosse (BanditCaptain.java: „Er zählt nicht zu den großen Gegnern“), sondern Feinde wie ihre Leute: doppeltes Leben,
+#: Kampfstil, Witterung. Nur verschwinden sie nicht, wenn niemand in der Nähe ist (`removeWhenFarAway`)
+STAYING = {"bandit_captain", "pirate_captain"}
 #: Requisiten eines einzigen Angriffs (Stundenwächter, Ventor, Manuel), Geschosse und gestemmte Brocken der Bosse: Nur das Script bewegt sie, und nur, solange es läuft.
 #: Sie werden nie gespeichert – schließt die Welt mittendrin, hingen sie sonst für immer reglos in der Luft
 MOMENTARY = {"clock_gear", "clock_pendulum", "wind_vortex", "master_die", "boss_projectile", "magic_missile", "soul_wisp", "keeper_boulder", "troll_boulder", "phase_boulder"}
@@ -205,8 +208,7 @@ class Mind:
         c["minecraft:hurt_on_condition"] = {"damage_conditions": [{"filters": {"test": "in_lava", "subject": "self", "operator": "==", "value": True}, "cause": "lava", "damage_per_tick": 4}]}
         if v.get("fire_immune"):
             del c["minecraft:hurt_on_condition"]
-        armor = a.get("armor", 0)
-        triggers = []
+        triggers = []             # (seine Rüstung rechnet das Script, wie in Java: mobs/armor.js)
         if self.isa("SoaringBird") or self.isa("DragonEntity") or self.boss or self.v.get("navigation") == "FlyingPathNavigation" or self.name in ("goat", "chicken") \
                 or self.never("causeFallDamage") or self.never("checkFallDamage") or self.tagged("fall_damage_immune"):
             triggers.append({"cause": "fall", "deals_damage": "no"})
@@ -214,9 +216,6 @@ class Mind:
             triggers.append({"cause": "freezing", "deals_damage": "no"})
         if self.tagged("powder_snow_walkable_mobs"):
             c["minecraft:can_stand_on_powder_snow"] = {}
-        if armor:
-            triggers.append({"cause": "entity_attack", "damage_multiplier": rnd(1 - min(0.8, armor * 0.028), 2)})
-            triggers.append({"cause": "projectile", "damage_multiplier": rnd(1 - min(0.8, armor * 0.028), 2)})
         if triggers:
             c["minecraft:damage_sensor"] = {"triggers": triggers}
         if v.get("loot") and self.ctx.source("data/kingdomsatwar/loot_table/" + v["loot"].split(":")[1] + ".json"):
@@ -236,9 +235,10 @@ class Mind:
 
     def staying(self):
         c = self.c
-        if self.v["category"] in ("MONSTER", "AMBIENT", "WATER_AMBIENT", "WATER_CREATURE") and not self.boss:
+        stays = self.boss or self.name in STAYING
+        if self.v["category"] in ("MONSTER", "AMBIENT", "WATER_AMBIENT", "WATER_CREATURE") and not stays:
             c["minecraft:despawn"] = {"despawn_from_distance": {}}
-        elif self.boss or self.v["category"] == "MISC" or self.isa("SoldierEntity"):
+        elif stays or self.v["category"] == "MISC" or self.isa("SoldierEntity"):
             c["minecraft:persistent"] = {}
         if self.isa("PathfinderMob") and not self.boss and "Enemy" not in self.v.get("interfaces", []) and not self.never("canBeLeashed"):
             c["minecraft:leashable"] = {}
@@ -553,5 +553,9 @@ def run(ctx, vanilla, looks, skip):
     for name, identifier in vanilla.items():
         ctx.text_from(f"entity.{identifier.split(':')[1]}.name", f"entity.kingdomsatwar.{name}")
         ctx.text_from(f"item.spawn_egg.entity.{identifier.split(':')[1]}.name", f"item.kingdomsatwar.{name}_spawn_egg")
+    # Eisbär, Ozelot und Pilzkuh tragen die Gestalt unserer Tiere (entity_table.py: „twins“), also auch deren Namen
+    for twin, name in (("polar_bear", "bear"), ("ocelot", "wildcat"), ("mooshroom", "cattle")):
+        ctx.text_from(f"entity.{twin}.name", f"entity.kingdomsatwar.{name}")
+        ctx.text_from(f"item.spawn_egg.entity.{twin}.name", f"item.kingdomsatwar.{name}_spawn_egg")
     old_eggs(ctx)
     ctx.report(f"{count} mit Verhalten")
