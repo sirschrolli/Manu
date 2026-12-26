@@ -4,13 +4,14 @@ import { Difficulty, system, world } from "@minecraft/server";
 import { everyBody } from "../../core/mind.js";
 import { VILLAGER } from "../../town/villagers.js";
 import { visit } from "./dorf.js";
+import { rewind } from "./ereignisse.js";
 import { probe } from "./probe.js";
 
 const DAY = 24000, DUSK = 12500, DAWN = 23400, say = text => console.warn(`[KAW] ${text}`);
 const short = id => id?.replace(/^.*:/, "") ?? "", count = list => Object.entries(list.reduce((sum, one) => ({ ...sum, [one]: (sum[one] ?? 0) + 1 }), {})).map(([name, n]) => `${name} ${n}`).join(", ") || "keine";
 
 export const nightIn = kind => probe(`Nacht im Dorf: ${kind}`, async ({ ok, player, dimension, wait }) => {
-  const { gameRules: rules } = world, before = { spawning: rules.doMobSpawning, cycle: rules.doDayLightCycle, hard: world.getDifficulty() };
+  const { gameRules: rules } = world, before = { spawning: rules.doMobSpawning, cycle: rules.doDayLightCycle, hard: world.getDifficulty(), time: world.getAbsoluteTime() };
   world.setDifficulty(Difficulty.Normal);
   world.setAbsoluteTime(DAY * 30 + 6000);
   rules.doMobSpawning = false;
@@ -44,5 +45,6 @@ export const nightIn = kind => probe(`Nacht im Dorf: ${kind}`, async ({ ok, play
   } finally {
     [rules.doMobSpawning, rules.doDayLightCycle] = [before.spawning, before.cycle];
     world.setDifficulty(before.hard);
+    await rewind(before.time, wait);
   }
 }, { seconds: 800 });
