@@ -4,7 +4,10 @@ import { ItemStack, MolangVariableMap, Player, system, world } from "@minecraft/
 import { eye } from "../core/drift.js";
 import { CONSTELLATIONS } from "../data/events.js";
 import { CELLS, FAR } from "../events/sky.js";
-import { forceStars, starDirection } from "../events/stars.js";
+import { time } from "../events/clock.js";
+import { overworldPlayers } from "../events/frame.js";
+import { forceStars, starDirection, tonight } from "../events/stars.js";
+import { raining } from "../events/weather.js";
 import { jump, rewind } from "./lib/ereignisse.js";
 import { probe } from "./lib/probe.js";
 
@@ -29,7 +32,9 @@ const apart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
 probe("Himmel wandert mit", async ({ ok, equal, player, dimension, wait }) => {
   const { me, act } = await player({ mode: "Creative" }), before = world.getAbsoluteTime();
-  await jump(60, 18000, wait);
+  dimension.setWeather("Clear");
+  await wait(5);
+  await jump(40, 18000, wait);
   forceStars(["dragon"]);
   const index = CONSTELLATIONS.findIndex(c => c.id === "dragon"), dir = starDirection(index), stars = p => p.row * 8 + p.column === 8 + index;
   const up = me.getHeadLocation();
@@ -38,7 +43,8 @@ probe("Himmel wandert mit", async ({ ok, equal, player, dimension, wait }) => {
   shown.length = 0;
   await wait(40);
   const still = shown.filter(p => p.player === me.id && stars(p));
-  ok(still.length >= 7 && still.length <= 9, `im Stehen in zwei Sekunden ${still.length} Bilder (acht)`);
+  ok(still.length >= 7 && still.length <= 9, `im Stehen in zwei Sekunden ${still.length} Bilder (acht); überhaupt ${shown.length}, heute ${tonight()}, Uhrzeit ${time()}, Regen ${raining()}, Höhe ${dir.y.toFixed(2)}, Spieler ${overworldPlayers().length}`);
+  if (!still.length) return;
   ok(still.every(p => apart(p.at, still[0].at) < 0.12 && p.speed === 0), `im Stehen bleibt es, wo es ist: ${Math.max(...still.map(p => apart(p.at, still[0].at))).toFixed(3)}`);
   const head = me.getHeadLocation();
   ok(Math.abs(apart(still[0].at, head) - FAR) < 0.2, `${FAR} Blöcke weit weg: ${apart(still[0].at, head).toFixed(2)}`);

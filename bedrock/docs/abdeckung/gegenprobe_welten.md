@@ -75,5 +75,6 @@ Nebenbei: Nahm das Spiel einen Text nicht an, blieb die ganze Anzeige dieses Spi
 
 - Kein Mensch hat das gesehen: Geprüft sind Regeln, Zeiten und gezeichnete Bilder.
 - Die Tageszeit der Oberwelt läuft in den eigenen Welten mit; feste Dämmerung kann ein Addon nicht.
-- Die Himmelsbilder hängen 60 Blöcke weit; vor noch fernerem Land können Sterne stehen.
+- Die Himmelsbilder hängen 60 Blöcke weit; vor noch fernerem Land können Sterne stehen. Beim Laufen wandern sie mit (`core/drift.js`); wer scharf abbiegt oder stehen bleibt, sieht sie eine halbe Sekunde
+  lang um ein, zwei Grad verschwimmen.
 - Für die Zeit, die das Gerät selbst zum Laden braucht (im Film rund eine Sekunde Erdtapete), gibt es keinen eigenen Bildschirm.
