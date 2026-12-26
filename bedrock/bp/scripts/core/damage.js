@@ -48,8 +48,8 @@ export const measure = fn => void measures.push(fn);
 const lives = [];
 /** Wie viel Leben hatte es zuletzt? `fn(target)` antwortet, wer es Tick für Tick mitliest (die Bosse, boss/core/health.js). Siehe `hit.health`. */
 export const lastLife = fn => void lives.push(fn);
-/** Bis hierher rechnet das Spiel das Leben auf ein Tausendstel genau (es hält nur sieben Stellen): Darüber wäre „was übrig ist und was es abzog“ Unsinn. */
-const EXACT = 4096;
+/** Bis hierher rechnet das Spiel das Leben auf ein Sechzehntel genau (es hält nur sieben Stellen): Darüber wäre „was übrig ist und was es abzog“ Unsinn. */
+const EXACT = 2 ** 20;
 
 /** Beschreibt einen Treffer. `gone`: So viel davon hat das Spiel vom Leben des Ziels schon abgezogen. */
 function describe(target, attacker, projectile, cause, amount, gone = amount) {

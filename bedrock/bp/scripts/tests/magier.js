@@ -58,6 +58,7 @@ probe("magier_1", async t => {
         await wait(3);
         body.take();
         boss.data.shocked = undefined;
+        body.heal();                                         // (geschwächt richtet eine bloße Faust wie in Java nichts aus)
         await act("attack", boss.entity.id);
         await wait(6);
         ok(body.take().length, "Fulgor schlägt nicht zurück");
@@ -76,6 +77,7 @@ probe("magier_2", async t => {
         close({ boss, me });
         await wait(3);
         body.take();
+        body.heal();                                         // (geschwächt richtet eine bloße Faust wie in Java nichts aus)
         await act("attack", boss.entity.id);
         await wait(6);
         ok(body.take().length, "Sylvanas Haut sticht nicht");
@@ -106,6 +108,7 @@ probe("magier_2", async t => {
         await wait(3);
         Object.assign(boss.data, { waved: -999, pushes: 2, pushedAt: boss.age });
         body.take();
+        body.heal();                                         // (geschwächt richtet eine bloße Faust wie in Java nichts aus)
         await act("attack", boss.entity.id);
         await wait(6);
         ok(body.take().length, "Marenas Gegenwelle bleibt aus");

@@ -63,8 +63,8 @@ function alive(boss) {
   const { data, dimension } = boss;
   if (boss.flying && boss.age % 33 === 0) boss.sound(FLAP, 3, 0.55, boss.center);
   if (boss.phase >= 2 && boss.age % (boss.phase >= 3 ? 4 : 8) === 0) {
-    const zones = boss.body.zones, zone = zones[randInt(0, zones.length - 1)], at = (boss.flying && zone.air) || zone.at;
-    fx.burst(dimension, boss.def.element, boss.point(...at), { n: 2, radius: zone.w * 0.45, speed: 0.4, lift: 1.4, size: 0.32 });
+    const zones = boss.body.zones ?? [], zone = zones[randInt(0, zones.length - 1)], at = (boss.flying && zone?.air) || zone?.at;
+    if (zone) fx.burst(dimension, boss.def.element, boss.point(...at), { n: 2, radius: zone.w * 0.45, speed: 0.4, lift: 1.4, size: 0.32 });
   }
   if (boss.attack || boss.transition > 0 || boss.age < (data.mood ?? 60)) return;
   data.mood = boss.age + 90 + randInt(0, 90);

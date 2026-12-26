@@ -39,14 +39,16 @@ export const rawBlow = (player, target) => swollen(plainBlow(player, target), pl
 /**
  * Stärke und Schwäche wie in Java: drei Punkte je Stufe mehr, vier weniger. Bedrock nimmt mal: Mit Stärke II träfe ein Schwert anderthalbmal so hart wie dort, mit Stärke 10 viermal,
  * mit Stärke 255 mit 10^30 – da fiel jeder Boss auf einen Schlag. Gerechnet wird mit dem Verhältnis beider Hiebe: So bleibt im Treffer, was ihn sonst härter oder milder machte (der
- * Sprung, die Rüstung eines Zombies). Was Scripts austeilen, rechnet selbst (`might` in core/effects.js), und was ein Glied weiterreicht, zählte schon dort.
+ * Sprung, die Rüstung eines Zombies). Was Scripts austeilen, rechnet selbst (`might` in core/effects.js), und was ein Glied weiterreicht, zählte schon dort. Ein Script kann auch an
+ * `hurt` vorbei in seinem Namen Schaden machen (der Tod eines Gefallenen, ein Stups, der nur zornig macht): Was viel härter oder viel milder ist als sein Hieb, bleibt darum, wie es ist.
  */
 onDamage("Stärke und Schwäche", 0.5, hit => {
   const { attacker: player, target } = hit;
   if (!hit.melee || hit.scripted || !isPlayer(player)) return;
   const strong = stage(player, "strength"), weak = stage(player, "weakness");
   if (!strong && !weak) return;
-  const plain = plainBlow(player, target), java = Math.max(0, plain + 3 * strong - 4 * weak), share = java / swollen(plain, player);
+  const plain = plainBlow(player, target), here = swollen(plain, player), java = Math.max(0, plain + 3 * strong - 4 * weak), share = java / here;
+  if (hit.amount < Math.max(0.05, here / 50) || (hit.amount > 2 * here + 2 && hit.amount < 1e7)) return;
   hit.amount = Number.isFinite(hit.amount) && Number.isFinite(share) ? hit.amount * share : java;
   if (!(hit.amount > 0)) hit.cancel = true;
 });

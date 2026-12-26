@@ -220,6 +220,9 @@ probe("Eigenheiten der besonderen Wesen", async ({ ok, equal, player, dimension,
   log = [];
   // (hat ihn eben etwas anderes verletzt, prallt der Dorn an seiner Schonfrist ab: dann noch einmal)
   for (let i = 0; i < 3 && !log.some(h => h.to === me.id && h.cause === "thorns"); i++) {
+    const { x, y, z } = mob.location;
+    me.teleport({ x: x + 2, y, z });                                              // (weiter als vier Blöcke fort sticht ihn nichts)
+    await wait(1);
     mob.applyDamage(8, { damagingEntity: me, cause: "entityAttack" });
     await until(() => log.some(h => h.to === me.id && h.cause === "thorns"), 12);
   }
