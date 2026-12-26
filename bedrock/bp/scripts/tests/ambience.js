@@ -326,6 +326,9 @@ probe("Klänge der Biome", async ({ ok, equal, dimension, at, wait }) => {
   ok(outside.heard.every(h => h.volume > 0 && h.volume <= 0.75 && h.pitch > 0.9 && h.pitch < 1.1), "leise");
   ok(outside.heard.every(h => Math.hypot(h.location.x - here.x, h.location.y - here.y - 1.6, h.location.z - here.z) < 14.1), "nah genug, dass das Spiel sie abspielt");
   world.setTimeOfDay(18000);
+  // (Das Tageslicht gleitet: Von Mittag auf Mitternacht springt es nur hier, da sänge in den ersten Sekunden manchmal noch eine Amsel. Im Spiel verstummen sie
+  // mit der Dämmerung nach und nach)
+  now = minutes(outside, now, 0.5);
   outside.heard.length = 0;
   now = minutes(outside, now, 30);
   const night = new Set(outside.heard.map(h => h.id.split(".").pop()));

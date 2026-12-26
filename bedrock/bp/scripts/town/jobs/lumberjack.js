@@ -200,11 +200,13 @@ function clearing(town, hut) {
     const a = Math.random() * Math.PI * 2, r = 6 + Math.random() * 10, x = Math.round(cx + Math.cos(a) * r), z = Math.round(cz + Math.sin(a) * r);
     let top;
     try {
+      // (Gleich nach dem Laden der Welt nennt das Spiel mitunter einen Block, nach dessen Art man noch nicht fragen darf)
       top = dimension.getTopmostBlock({ x, z });
+      if (!top || !EARTH.has(top.typeId)) continue;
     } catch {
       continue;
     }
-    if (!top || !EARTH.has(top.typeId) || Math.abs(top.y + 1 - cy) > 8) continue;
+    if (Math.abs(top.y + 1 - cy) > 8) continue;
     const p = { x, y: top.y + 1, z };
     if (!free(town, hut, p) || inside(bounds(hut), p, 1) || town.up && Math.hypot(x - town.banner[0], z - town.banner[2]) < 10) continue;
     // Abstand zu anderen Setzlingen, Mauern und Zäunen
