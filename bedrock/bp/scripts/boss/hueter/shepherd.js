@@ -25,7 +25,7 @@ const toll = (boss, damage) => {
 };
 
 guardian("soul_shepherd", {
-  color: SOUL, element: "shadow", music: "dark", xp: 450, arena: 27, leash: 34, wakeAt: 12, dust: FOG, sound: { away: say("fog", 2.5, 0.9) }, stride: pace(1, 1.2), stopAt: 3.4,
+  color: SOUL, element: "shadow", music: "dark", xp: 450, arena: 27, leash: 34, wakeAt: 12, dust: FOG, sound: { away: say("fog", 2.5, 0.9), sleep: say("ambient", 2, 0.7) }, stride: pace(1, 1.2), stopAt: 3.4,
   fury: { element: "shadow", attacks: ["lines", "pull"], voice: "fury", pitch: 1 }, sky: SKY.ash,
   tick: boss => boss.state !== "sleep" && boss.age % 10 === 0 && sparks(boss, FIRE, lantern(boss), { n: 2, radius: 0.2, speed: 0.3, lift: 0.8, size: 0.2 }),
   awaken: {

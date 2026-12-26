@@ -60,15 +60,17 @@ export const tell = (boss, key, color = "§b") => boss.announce(color, t(`messag
 export const fan = (dir, n, angle) => Array.from({ length: n }, (_, i) => spin(dir, (i - (n - 1) / 2) * angle * Math.PI / 180));
 
 export function guardian(name, { key = name, arena, leash = arena + 8, wakeAt, wakeTall, rage, dust = { sprite: "smoke" }, onReset, onLoad, onSpawn, tick, awaken, death, floats, immune = [], sound = {}, ...more }) {
-  const puff = boss => {
+  const puff = (boss, asleep) => {
     fx.burst(boss.dimension, dust.sprite, boss.center, { n: 50, radius: boss.body.width * 0.6, speed: 3, size: 0.5, ticks: 22, color: dust.color, glow: dust.glow });
-    play(boss, sound.away);
+    if (!asleep) play(boss, sound.away);
   };
   const sleeps = (boss, on) => stance(boss, "dormant", on);
-  const home = boss => {
-    puff(boss);
+  /** Zurück an seinen Platz. `asleep`: Niemand ist mehr da, er legt sich schlafen – dazu gehört sein eigener Laut (`sound.sleep`), einmal. */
+  const home = (boss, asleep) => {
+    puff(boss, asleep);
     boss.place(boss.home, boss.data.keep?.yaw ?? boss.yaw);
-    puff(boss);
+    puff(boss, asleep);
+    if (asleep) play(boss, sound.sleep);
   };
   return defineBoss(`kingdomsatwar:${name}`, {
     start: "sleep", name: `boss.kingdomsatwar.${key}`, title: `boss.kingdomsatwar.${key}.title`, bar: key, voice: `kingdomsatwar:entity.${name}`, floats,
@@ -80,7 +82,7 @@ export function guardian(name, { key = name, arena, leash = arena + 8, wakeAt, w
     ...more,
     immune: false,
     goHome(boss) {
-      home(boss);
+      home(boss, !!sound.sleep);
       boss.setState("slumber");
     },
     awaken: {

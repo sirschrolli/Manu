@@ -1,29 +1,16 @@
 // Der Priester in der Dorfkapelle (Java: curse/PriestEntity, curse/Curses.visit): Er heißt „Priester Anselm“ oder „Priesterin Hilda“, spricht ruhig und tief,
 // niemand kann ihm etwas anhaben, er kehrt an seinen Platz zurück – und in einem Dorf, das seinen vor Fassung 1.0.5 verloren hat, steht bald wieder einer.
-import { Dimension, ItemStack, world } from "@minecraft/server";
+import { ItemStack, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { total } from "../core/coins.js";
 import { curse } from "../craft/curses.js";
 import { curseOf } from "../craft/pieces.js";
 import { TITLES } from "../data/town_goods.js";
 import { place, titleOf } from "../town/keepers.js";
+import { heard, listening } from "./lib/hear.js";
 import { probe } from "./lib/probe.js";
 
 const PRIEST = "kingdomsatwar:priest";
-const heard = [];
-/** Hört mit, was erklingt – nur solange die Probe läuft. */
-const listening = run => async test => {
-  const { playSound } = Dimension.prototype;
-  Dimension.prototype.playSound = function (id, at, options) {
-    heard.push({ id, at, ...options });
-    return playSound.call(this, id, at, options);
-  };
-  try {
-    await run(test);
-  } finally {
-    Dimension.prototype.playSound = playSound;
-  }
-};
 const voice = (woman, sort) => heard.filter(h => h.id === `kaw.entity.human_${woman ? "female" : "male"}.${sort}`);
 
 probe("Priester", listening(async ({ ok, equal, player, dimension, at, wait }) => {

@@ -43,6 +43,13 @@ const call = (state, volume = 0) => {
   if (cry) play(state.pet, cry, volume ? {} : {});
 };
 export const cry = call;
+const SONG = { raven: "caw", owl: "hoot", carrier_pigeon: "coo" };
+/** Er pickt den Bissen aus der Hand und gibt dabei leise und hell Laut (Java: CompanionBird.eatFromHand). */
+export function pecks({ pet }) {
+  const name = pet.typeId.split(":")[1];
+  play(pet, "peck", { quiet: true });
+  if (SONG[name]) sound(pet.dimension, `entity.${name}.${SONG[name]}`, pet.location, { volume: 0.5, pitch: rand(0.96, 1.44) });
+}
 
 // ------------------------------------------------------------------------------------------- Auf und nieder
 const goGround = (state, mode = modeOf(state.pet)) => state.pet.triggerEvent(!isTame(state.pet) ? "kaw:be_wild" : mode === SIT ? "kaw:be_sit" : "kaw:be_follow");

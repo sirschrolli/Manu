@@ -284,7 +284,7 @@ const coils = (boss, target) => boss.age - (boss.data.coiled ?? -400) > 360 && t
 const end = boss => leib(boss).pose(1.5, 0.25, 0);
 
 guardian("quetzara", {
-  color: JADE, element: "poison", music: "beast", xp: 450, floats: true, arena: ARENA + 4, leash: ARENA + 6, wakeAt: 12.5, patience: 300, dust: LEAF, sound: { away: say("slither", 2, 0.8) }, turnRate: 14,
+  color: JADE, element: "poison", music: "beast", xp: 450, floats: true, arena: ARENA + 4, leash: ARENA + 6, wakeAt: 12.5, patience: 300, dust: LEAF, sound: { away: say("slither", 2, 0.8), sleep: say("hiss", 1.5, 0.7) }, turnRate: 14,
   wake: { radius: 12.5, height: 4.5, sight: false },                  // (wer oben am Rand der Grube steht, weckt sie nicht)
   pause(boss) {
     const k = wild(boss) ? 0.65 : 1, long = boss.lastAttack === "feathers" || boss.lastAttack === "constrict" ? 10 : 0;

@@ -4,7 +4,7 @@ import { alive } from "../../core/combat.js";
 import { dist } from "../../core/vec.js";
 import { reveal, revealed } from "../../hero/marks.js";
 import { isMonster } from "../bond.js";
-import { bird, birdOrder, cry, perch, takeOff, wake } from "../birds.js";
+import { bird, birdOrder, cry, pecks, perch, takeOff, wake } from "../birds.js";
 import { SIT, modeOf, pet } from "../pets.js";
 import { actionbar, t } from "../../core/text.js";
 
@@ -34,7 +34,7 @@ export function scout(state, owner) {
 
 pet(RAVEN, {
   food: ["minecraft:gold_nugget"], chance: 5, heal: 4, hint: "kaw.begleiter.raven.hint",
-  rest: "sit", order: birdOrder, load: wake, eats: state => play(state.pet, "peck", { quiet: true }),
+  rest: "sit", order: birdOrder, load: wake, eats: pecks,
   shy(state, player) {
     if (!takeOff(state)) return;
     cry(state);

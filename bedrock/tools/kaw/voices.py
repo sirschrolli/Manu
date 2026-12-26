@@ -24,8 +24,11 @@ FIXED = {
     "griffin": {"ambient": "entity.griffin.growl", "ambient.in.air": "entity.griffin.screech"}, "goose": {"ambient": "entity.goose.ambient", "ambient.aggressive": "entity.goose.hiss"},
     "wild_boar": {"ambient": "entity.wild_boar.ambient", "ambient.aggressive": "entity.wild_boar.angry"},
     "snow_leopard": {"ambient": "entity.snow_leopard.ambient", "ambient.aggressive": "entity.snow_leopard.hiss", "sleep": "entity.snow_leopard.purr"},
-    "bloodhound": {"ambient": "minecraft:entity.wolf_big.ambient", "ambient.worried": "minecraft:entity.wolf_big.whine", "step": "minecraft:entity.wolf.step"},
+    "bloodhound": {"ambient": "minecraft:entity.wolf_big.ambient", "ambient.worried": "minecraft:entity.wolf_big.whine", "pant": "minecraft:entity.wolf_big.panting",
+                   "step": "minecraft:entity.wolf.step"},
     "rime_wolf": {"ambient": "minecraft:entity.wolf_big.ambient", "ambient.aggressive": "minecraft:entity.wolf_big.growl", "step": "minecraft:entity.wolf.step"},
+    # Wer beim Zähmen seinen Reiter abwirft, sagt es ihm („mad“ spielt das Spiel selbst: getAngrySound)
+    "mammoth": {"mad": "entity.mammoth.trumpet"}, "primeval_elk": {"mad": "entity.primeval_elk.angry"},
     "truffle_pig": {"step": "minecraft:entity.pig.step"}, "warhorse": {}, "bear": {"step": "minecraft:entity.polar_bear.step"},
     **{n: {"ambient": f"entity.{n}.ambient"} for n in ("brass_sentinel", "brood_mother", "chain_lord", "chorus_warden", "crypt_king", "dungeon_master", "fungal_colossus", "ghost_captain", "gorrak",
                                                       "jackal_warden", "mycelium_mother", "necromancer", "rune_warden", "sand_pharaoh", "shadow_archivist", "spider_knight", "spider_queen")},
@@ -85,10 +88,12 @@ NO_HIT = {"chorus_maw", "ember_wyrm", "void_maw", "swordsman", "knight", "captai
 #: die Ruhe der Bosse – wer schläft, betet oder schmiedet, schweigt, bis seine Leiste steht (Gruppe „kaw:leiste“, bosses.py),
 #: und wer sich unsichtbar macht, verrät sich nicht. Nur die Magier raunen auch vorher. Die Bedingungen rechnet der Server; eine Abfrage, die er hier nicht
 #: kennt, meldet er beim Start (gemessen: `query.mark_variant` und alle in dieser Tabelle kennt er hier, in `set_property` dagegen nicht).
+WEAK = "query.is_tamed && query.health < query.max_health * 0.4"
 MOODS = {
     "goose": [("query.has_target", "ambient.aggressive")], "wild_boar": [("query.has_target", "ambient.aggressive")], "rime_wolf": [("query.has_target", "ambient.aggressive")],
     "griffin": [("!query.is_on_ground && !query.is_in_water", "ambient.in.air")], "snow_leopard": [("query.is_tamed && @lie", "sleep"), ("query.has_target", "ambient.aggressive")],
-    "bloodhound": [("@trail", "sleep"), ("query.is_tamed && query.health < query.max_health * 0.4", "ambient.worried")], "mimic": [("!@legs", "sleep")],
+    # (jedes dritte Mal hechelt er; ist er schwer verletzt, winselt er stattdessen)
+    "bloodhound": [("@trail", "sleep"), (f"{WEAK} && math.random_integer(0, 2) == 0", "ambient.worried"), (f"!({WEAK}) && math.random_integer(0, 2) == 0", "pant")], "mimic": [("!@legs", "sleep")],
     "shard_warden": [("!@open", "sleep")], "kobold": [("@prowl", "sleep")], "mushroomling": [("@hide", "sleep")], "mire_shambler": [("@sunk", "sleep")], "giant_turtle": [("query.is_baby", "sleep")],
     "basilisk": [("@spread", "sleep")], "robber_knight": [("!@mounted", "sleep")], "ash_wraith": [("query.is_invisible", "sleep")],
     **{name: [(f"query.property('{MOD}:rest') == 1", "sleep")] for name in ("villager", "citizen")},                 # (im Bett redet keiner)
@@ -197,6 +202,16 @@ class Voices:
             last -= 1
         return f"math.mod(query.property('{MOD}:look'), {n}) >= {last}"
 
+    def poses(self) -> dict:
+        """Die Haltungen aller Wesen: Name -> Haltung -> ihr Bit in der Eigenschaft „poses“ (looks.js)."""
+        file = self.ctx.bp / "scripts/data/looks.js"
+        found = re.search(r"export const POSES = (\{.*?\});\n", file.read_text(encoding="utf-8"), re.S) if file.exists() else None
+        return json.loads(found.group(1)) if found else {}
+
+    def posed(self, name: str, pose: str) -> str:
+        """Molang: Nimmt es gerade diese Haltung ein?"""
+        return f"math.mod(math.floor(query.property('{MOD}:poses') / {2 ** self.poses()[name][pose]}), 2) == 1"
+
     def entities(self) -> dict:
         out = {}
         for key, value in self.ctx.entities.items():
@@ -213,6 +228,9 @@ class Voices:
                 other = json.loads(json.dumps(entry).replace("entity.human_male.", "entity.human_female.").replace("entity.soldier.hurt", "entity.human_female.hurt")
                                    .replace("entity.soldier.death", "entity.human_female.death"))
                 entry = {**entry, "variants": {"key": f"{women} ? 'woman' : 'man'", "map": {"woman": other, "man": {k: v for k, v in entry.items()}}}}
+            if name == "giant_turtle":                   # getroffen im Panzer: der dumpfe Laut des Panzers statt des Schmerzes
+                shell = {**entry, "events": {**entry["events"], "hurt": {**entry["events"]["hurt"], "sound": self.name("entity.giant_turtle.hide")}}}
+                entry = {**entry, "variants": {"key": f"{self.posed(name, 'hiding')} ? 'shell' : 'open'", "map": {"shell": shell, "open": dict(entry)}}}
             if name == "villager" and women:
                 # Ein Dorfbewohner, der zum Vampir geworden ist, faucht und klagt wie einer
                 bitten = self.entry(name, {**value, "sounds": {k: v for k, v in self.ctx.entities[f"{MOD}:vampire"]["sounds"].items() if k in value["sounds"]}})
@@ -223,9 +241,7 @@ class Voices:
     def moods(self) -> int:
         """Rufabstand und Stimmung in den Wesen selbst (minecraft:ambient_sound_interval). Trifft keine Bedingung zu, spielt das Spiel `event_name` –
         und ohne eigene Angabe immer noch „ambient“."""
-        looks = self.ctx.bp / "scripts/data/looks.js"
-        found = re.search(r"export const POSES = (\{.*?\});\n", looks.read_text(encoding="utf-8"), re.S) if looks.exists() else None
-        poses, count = json.loads(found.group(1)) if found else {}, 0
+        poses, count = self.poses(), 0
         for file in sorted((self.ctx.bp / "entities").glob("*.json")):
             data = json.loads(file.read_text(encoding="utf-8"))
             parts = data["minecraft:entity"].get("components", {})

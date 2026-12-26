@@ -13,7 +13,7 @@ import { particle, sound } from "../core/fx.js";
 import { kind } from "../core/kinds.js";
 import { placeForAWhile } from "../core/temporary.js";
 import { guard, later } from "../core/time.js";
-import { add, dist, floor, mul, norm, sub } from "../core/vec.js";
+import { add, dist, floor, mul, norm, rand, sub } from "../core/vec.js";
 import { mountBelow } from "../core/riding.js";
 import { chill as freeze } from "../mobs/frost.js";
 import { pack, unpack } from "./stack.js";
@@ -175,11 +175,20 @@ const flights = new Map();
 const used = new Map();
 world.beforeEvents.itemUse.subscribe(({ source, itemStack }) => void used.set(source.id, itemStack));
 
+/** So klingt ein Wurf in Java, über Minecrafts allgemeinem Wurflaut: [Klang, Lautstärke, tiefste und höchste Tonhöhe] */
+const spear = ["TRIDENT_THROW", 0.8, 0.9, 1.15], toss = ["WITCH_THROW", 0.8, 0.9, 1.15];
+const CASTS = {
+  thrown_javelin: spear, thrown_frost_spear: spear, thrown_axe: ["PLAYER_ATTACK_SWEEP", 0.8, 0.9, 1.15], thrown_knife: toss, thrown_bola: toss,
+  gladiator_net: [`${MOD}entity.ventor.net`, 0.8, 1.3, 1.3], ice_chunk: ["SNOWBALL_THROW", 0.7, 0.35, 0.45],
+};
 function begin(shot) {
   if (!shot.isValid || !ours(shot)) return;
   const owner = ownerOf(shot), thrown = THROWN[shot.typeId];
   const flight = { type: shot.typeId.slice(MOD.length), owner, way: owner ? owner.getViewDirection() : { x: 0, y: 0, z: 1 }, look: shot.getProperty(`${MOD}look`), born: system.currentTick };
   flights.set(shot.id, flight);
+  // (nur, wer es wirklich in der Hand hatte: Künste, die dieselben Geschosse benutzen, haben ihre eigenen Klänge)
+  const cast = CASTS[flight.type];
+  if (cast && owner && used.get(owner.id)?.typeId === (thrown?.item ?? shot.typeId)) sound(shot.dimension, cast[0], owner.location, { volume: cast[1], pitch: rand(cast[2], cast[3]) });
   if (thrown && owner) {
     const stack = used.get(owner.id);
     if (stack?.typeId === thrown.item) {

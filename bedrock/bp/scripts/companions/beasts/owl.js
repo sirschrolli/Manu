@@ -1,10 +1,10 @@
 // Die Eule (OwlEntity): bei Tag döst sie, bei Nacht jagt sie. Zahm wacht sie: Ihr Herr sieht im Dunkeln mit ihren Augen, und sie stellt Phantome.
-import { hasPose, play, pose } from "../../core/body.js";
+import { hasPose, pose } from "../../core/body.js";
 import { alive } from "../../core/combat.js";
 import { actionbar, t } from "../../core/text.js";
 import { dist } from "../../core/vec.js";
 import { isTame } from "../bond.js";
-import { bird, birdOrder, cry, face, isDay, perch, takeOff, wake } from "../birds.js";
+import { bird, birdOrder, cry, face, isDay, pecks, perch, takeOff, wake } from "../birds.js";
 import { SIT, modeOf, pet } from "../pets.js";
 
 const OWL = "kingdomsatwar:owl";
@@ -33,7 +33,7 @@ export function keepWatch(state, owner, night = !isDay()) {
 
 pet(OWL, {
   food: ["minecraft:rabbit"], chance: 5, heal: 4, hint: "kaw.begleiter.owl.hint",
-  rest: "sit", order: birdOrder, load: wake, eats: state => play(state.pet, "peck", { quiet: true }),
+  rest: "sit", order: birdOrder, load: wake, eats: pecks,
   shy(state, player) {
     if (!takeOff(state)) return;
     cry(state);

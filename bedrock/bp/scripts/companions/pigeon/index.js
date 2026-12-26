@@ -1,8 +1,7 @@
 // Die Brieftaube (CarrierPigeon): in Dörfern zu Hause, mit Körnern leicht zu gewinnen (geduckt, jeder dritte Bissen). Zahm trägt sie Post (post.js):
 // mit Papier, einem Buch oder einer Karte in der Hand antippen, wählen, wer es bekommen soll, und dazulegen, was sie noch tragen kann.
-import { play } from "../../core/body.js";
 import { actionbar, t } from "../../core/text.js";
-import { bird, birdOrder, cry, perch, takeOff, wake } from "../birds.js";
+import { bird, birdOrder, cry, pecks, perch, takeOff, wake } from "../birds.js";
 import { extraCompanions, owns } from "../bond.js";
 import { isYoung, pet, petOf } from "../pets.js";
 import { PIGEON, flightsOf, travels } from "./ledger.js";
@@ -19,7 +18,7 @@ bird(PIGEON, {
 });
 pet(PIGEON, {
   food: SEEDS, chance: 3, heal: 4, hint: "kaw.begleiter.carrier_pigeon.hint",
-  rest: "sit", order: birdOrder, eats: state => play(state.pet, "peck", { quiet: true }),
+  rest: "sit", order: birdOrder, eats: pecks,
   load: state => stray(state) || wake(state),
   rules: [{
     name: "mail", when: ({ entity, player, item }) => (isMail(item?.typeId) || isBundle(item?.typeId)) && owns(player, entity) && !isYoung(entity) && !travels(entity),

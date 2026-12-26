@@ -26,7 +26,7 @@ defineShot("mondbrocken", {
 const armored = boss => boss.data.armor > 0;
 
 guardian("stone_keeper", {
-  key: "keeper", color: MOON, element: "earth", music: "beast", xp: 300, arena: 27, leash: 34, wakeAt: 11, dust: { sprite: "dust" }, sound: { away: say("shatter", 2.5, 0.8) },
+  key: "keeper", color: MOON, element: "earth", music: "beast", xp: 300, arena: 27, leash: 34, wakeAt: 11, dust: { sprite: "dust" }, sound: { away: say("shatter", 2.5, 0.8), sleep: say("ambient", 2, 0.6) },
   stride: pace(1, 1.15), stopAt: 3.2,
   fury: { element: "earth", attacks: ["rain", "lines"], voice: "roar" }, sky: SKY.keeper,
   awaken: {
@@ -84,6 +84,7 @@ guardian("stone_keeper", {
         run.at = undefined;
       },
       tick(boss, target, t, run) {
+        if (t === 4) play(boss, say("roar", 1.6, 1.3));
         if (t === 7) {
           run.at = footing(boss, boss.point(0, 0.5, 2.8)) ?? boss.point(0, 0, 2.8);
           fx.circle(boss.dimension, run.at, 3.4, 9, { color: MOON, sprite: "dust" });
@@ -128,6 +129,7 @@ guardian("stone_keeper", {
     attack({
       name: "crystals", clip: "attack_6", ticks: 52, cooldown: 110, turn: 8, again: false, weight: by(1, 3, 3, 5.6, 14),
       tick(boss, target, t, run) {
+        if (t === 4) play(boss, say("roar", 1.8, 1.15));
         if (t === 5) {
           run.from = boss.ground(boss.pos);
           run.dirs = fan(toward(boss.pos, target.location, boss.forward), boss.phase > 1 ? 3 : 1, 24);
@@ -148,7 +150,7 @@ guardian("stone_keeper", {
           run.n = boss.phase > 1 ? 14 : 12;
           run.gap = Math.floor(rand(0, run.n));
           fx.circle(boss.dimension, run.at, 3.2, 10, { color: MOON, sprite: "dust" });
-          play(boss, say("dig", 2.5, 1.1));
+          play(boss, [say("dig", 2.5, 1.1), say("roar", 2, 1.25)]);
         }
         if (t === 14) {
           play(boss, say("crystal", 3, 0.7), run.at);
