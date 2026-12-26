@@ -198,6 +198,8 @@ immer so. Aber es muss zueinander passen:
   darüber. Wie man etwas Neues anmeldet, erklärt der Kopf von `dazu.py`; fehlt ein Bild, bricht der Bau ab und nennt es.
 - **Neue Landschaft**: Boden, Klima, Farben und welchem Biom sie wie viel Platz wegnimmt, in `worldbiomes.py` (`BIOMES`, `OWN`); Tiere, Orte und Truhen in `dazu_land.py`; was dort
   steht, in `newlands.py`, die Formen dazu rechnen `blauregen.py` und `gerippe.py`. Klang in `ambience.py` (`ONLY_HERE`), Musik in `tools/musik_neuland.py`.
+- **Eine Vorlage ist starr**: Was nur auf dem Gelände liegt (Moosteppich am Stamm, Asche, Farn), schwebte darin am Hang. `Landscape.uncovered` nimmt es heraus und streut es ringsum, jeden
+  Halm auf seinen eigenen Grund. Das Meer gilt als eben: Gruben, Oasen und Teiche brauchen `_level(…, True)` (nirgends Wasser). Treibholz und Eisteiche rechnet `strandgut.py`.
 - **Besteht der Boden aus eigenen Blöcken, stimmt `q.heightmap` nicht**: Es zählt sie nicht mit und liegt bis zu 17 Blöcke zu tief (gemessen auf 1.26.71). Solche Landschaften gehören in
   `OWN_GROUND` (`worldgen.py`), dann fragen ihre Regeln auch nach `q.above_top_solid`. Dieses wiederum stimmt nicht mehr, sobald etwas gesetzt ist – deshalb nur dort.
 - **Was das Erzeugen kostet** (gemessen auf 1.26.71, 81 Chunks je Landschaft, mehrere Fassungen auf demselben Rechner): ohne unsere Regeln 21 bis 41 ms je Chunk, mit ihnen in

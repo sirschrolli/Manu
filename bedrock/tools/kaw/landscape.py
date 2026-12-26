@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import random
 import re
+from collections import Counter
 
 import numpy as np
 
@@ -105,6 +106,10 @@ AIR = ["minecraft:air", "minecraft:snow_layer", "minecraft:short_grass", "minecr
 #: Was einen ebenen Platz braucht: wie weit der Boden ringsum steigen und fallen darf, und in welchem Umkreis
 LEVEL = {"fallen_trunk": (1, 1, 4), "bog_pool": (1, 1, 5), "oasis": (1, 1, 8), "quicksand": (1, 1, 4), "vent": (2, 2, 3), "fissure": (2, 2, 5), "grand_oak": (2, 2, 4),
          "ancient_tree": (2, 2, 3), "tree": (2, 3, 2)}
+#: Das darf dabei nicht am Wasser liegen (das Meer ist auch eben: Eine Oase stand schon halb darin)
+DRY = {"oasis", "quicksand", "fissure", "vent"}
+#: Was in den Formen der Java-Mod nur auf dem Gelände liegt (siehe Landscape.uncovered)
+COVER = re.compile(r"minecraft:(moss_carpet|pale_moss_carpet|short_grass|fern|dead_bush|short_dry_grass|tall_dry_grass|leaf_litter|snow)\b|kingdomsatwar:ash_layer\b")
 #: Hohe Pflanzen von Minecraft
 DOUBLE = ("minecraft:large_fern", "minecraft:tall_grass", "minecraft:rose_bush", "minecraft:lilac", "minecraft:peony", "minecraft:sunflower")
 #: Höhe des Meeres; im Export liegt der Grund der hohen Felsnadeln 20 Blöcke darunter
@@ -131,15 +136,37 @@ class Landscape:
             sample = self.source.sample(f"feature/{path}_{n}")
             corner, cells = sample.merged()
             found.append((sample, corner, cells))
-        # zuerst, was in einem Stück gewachsen ist (in Java schwebt hie und da eine abgerissene Spitze)
-        found.sort(key=lambda f: _loose(*f))
-        found = found[:count]
+        # zuerst, was in einem Stück gewachsen ist (in Java schwebt hie und da eine abgerissene Spitze); von den Felsnadeln im Meer die mächtigen: Die dünnen sehen aus wie Schornsteine
+        found.sort(key=lambda f: -(f[2] >= 0).sum() if name.endswith("sea_stacks") else _loose(*f))
+        found, cover = self.uncovered(name, found[:count])
         low = self.templates(name, found)
         some = self.world.feature(f"{name}_any", "weighted_random_feature", {"features": [[self.world.feature(f"{name}_{n}", "structure_template_feature", {
             "structure_name": f"kaw:feature/{name}_{n}", "adjustment_radius": 0, "facing_direction": "south", "constraints": {}}), 1] for n in range(len(found))]})
-        self.kinds[name] = self.world.feature(f"{name}_at", "scatter_feature", {"places_feature": some, "distribution": {
+        at = self.world.feature(f"{name}_at", "scatter_feature", {"places_feature": some, "distribution": {
             "iterations": 1, "coordinate_eval_order": "xzy", **{axis: int(v) for axis, v in zip("xyz", low)}}})
+        self.kinds[name] = self.world.feature(f"{name}_dressed", "aggregate_feature", {"features": [at, cover]}) if cover else at
         return self.kinds[name]
+
+    def uncovered(self, name: str, found: list) -> tuple:
+        """Nimmt aus den Mustern, was nur auf dem Gelände liegt (Moosteppich am Stamm, Asche, Farn). In Java legt es sich auf den Boden jeder einzelnen Säule; in einer starren Vorlage
+        schwebte es am Hang oder schnitte eine Kerbe in die Erde. Gibt die Muster ohne das zurück und dazu ein Beet, dessen Halme sich ihren Grund selbst suchen (oder None)."""
+        bare, seen, reach = [], Counter(), []
+        for sample, corner, cells in found:
+            palette = sample.data["palette"]
+            under = np.roll(cells, 1, 1)
+            under[:, 0] = -1
+            lies = np.isin(cells, [i for i, state in enumerate(palette) if COVER.match(state)]) & (under < 0)
+            for x, y, z in np.argwhere(lies):
+                seen[palette[cells[x, y, z]]] += 1
+                reach.append(max(abs(int(x) + int(corner[0])), abs(int(z) + int(corner[2]))))
+            bare.append((sample, corner, np.where(lies, -1, cells)))
+        if not seen:
+            return found, None
+        choices = []
+        for state, weight in seen.most_common(8):
+            block = translate(self.ctx, state)
+            choices.append(({"name": block.name, "states": block.states} if block.states else block.name, weight))
+        return bare, self.scattered(f"{name}_cover", choices, round(sum(seen.values()) / len(found) * 1.2), max(2, sorted(reach)[len(reach) * 9 // 10]), GROUND, wet=False)
 
     def templates(self, name: str, found: list) -> tuple:
         """Schreibt die Spielarten [(Muster, Ecke, Feld)] einer Form und füllt sie so auf, dass der Fuß in jeder an derselben Stelle liegt. Gibt die Ecke zurück."""
@@ -160,6 +187,14 @@ class Landscape:
         """Setzt etwas nur auf passenden Boden."""
         return self.world.feature(name, "snap_to_surface_feature", {"feature_to_snap": places, "vertical_search_range": 2, "surface": "floor", "allow_air_placement": True,
                                                                      "allow_underwater_placement": wet, "allowed_surface_blocks": soils})
+
+    def warm(self, name: str, places: str) -> str:
+        """Nur, wo das Meer warm ist. In Java entscheidet die Temperatur, die kennt hier keine Regel; aber kalte und gemäßigte Meere haben einen Grund aus Kies, warme einen aus Sand.
+        Findet sich ringsum Kies unter Wasser, ist die Kette am Ziel, und es wächst nichts (sonst stünden Palmen neben Fichten und Eisschollen)."""
+        gravel = self.world.block("cold_sea_block", "minecraft:water", ["minecraft:gravel"], WATER)
+        near = self.world.feature("cold_sea", "scatter_feature", {"places_feature": gravel, "distribution": {
+            "iterations": 12, "coordinate_eval_order": "xzy", "x": _uniform(-15, 15), "z": _uniform(-15, 15), "y": f"{SEA_FLOOR} - v.originy"}})
+        return self.world.feature(f"{name}_warm", "aggregate_feature", {"early_out": "first_success", "features": [near, places]})
 
     # ------------------------------------------------------------------------------------------------ Aus den Angaben der Java-Mod
     def add(self, path: str, biomes: list, region: str | None = None) -> None:
@@ -187,7 +222,9 @@ class Landscape:
             level = LEVEL.get(kind) or (LEVEL["ancient_tree"] if "ancient" in shape else LEVEL.get(shape) or LEVEL["tree"] if kind.endswith(("tree", "oak", "palm")) else None)
             soils = SEABED if wet else END_GROUND if path.startswith("end/") else GROUND
             places = self.grounded(name, at, soils, wet)
-            spots["y"] = _only(SEA_FLOOR, ("", f"{SURFACE} - {SEA_FLOOR} > 14")) if wet else _only(spots["y"], _level(level), _region(region))
+            if shape == "palm":
+                places = self.warm(name, places)
+            spots["y"] = _only(SEA_FLOOR, ("", f"{SURFACE} - {SEA_FLOOR} > 14")) if wet else _only(spots["y"], _level(level, kind in DRY), _region(region))
             if kind in ("bog_pool", "oasis", "fissure", "quicksand"):
                 step = "before_surface_pass"
             self.world.rule(name + "_rule", places, biomes, step, spots)
@@ -518,14 +555,17 @@ def _only(y: str, *conditions) -> str:
     return f"{before}return {test} ? ({y}) : -999;" if before else f"{test} ? ({y}) : -999"
 
 
-def _level(flat: tuple | None) -> tuple | None:
-    """Das Gelände ist eben genug: (so viel darf es ringsum steigen, so viel fallen, in dieser Entfernung).
+def _level(flat: tuple | None, dry=False) -> tuple | None:
+    """Das Gelände ist eben genug: (so viel darf es ringsum steigen, so viel fallen, in dieser Entfernung); `dry`: und nirgends steht Wasser.
     (Das Höhenfilter-Feature von Bedrock hält eigene Blöcke für Luft und taugt darum in eigenen Biomen nicht.)"""
     if not flat:
         return None
     up, down, reach = flat
     sides = "".join(f"t.{n} = q.heightmap(v.worldx + {dx}, v.worldz + {dz}) - t.h; " for n, dx, dz in (("a", reach, 0), ("b", -reach, 0), ("c", 0, reach), ("d", 0, -reach)))
-    return (f"t.h = {SURFACE}; {sides}", f"math.max(math.max(t.a, t.b), math.max(t.c, t.d)) <= {up} && math.min(math.min(t.a, t.b), math.min(t.c, t.d)) >= {-down}")
+    test = f"math.max(math.max(t.a, t.b), math.max(t.c, t.d)) <= {up} && math.min(math.min(t.a, t.b), math.min(t.c, t.d)) >= {-down}"
+    if dry:
+        test += "".join(f" && q.heightmap(v.worldx + {dx}, v.worldz + {dz}) <= q.above_top_solid(v.worldx + {dx}, v.worldz + {dz})" for dx, dz in ((reach, 0), (-reach, 0), (0, reach), (0, -reach)))
+    return f"t.h = {SURFACE}; {sides}", test
 
 
 def _region(name: str | None) -> tuple | None:

@@ -512,7 +512,8 @@ class Loot:
             if not value["needs_tool"]:
                 continue
             kinds = [f"minecraft:is_{t}" for t, m in tools.items() if block in m]
-            if not kinds:
+            if not kinds:                                   # kein Werkzeug ist das richtige: Es gibt nie etwas
+                found[block] = {"condition": "random_chance", "chance": 0}
                 continue
             condition = {"condition": "match_tool", "minecraft:match_tool_filter_all" if len(kinds) == 1 else "minecraft:match_tool_filter_any": kinds}
             tier = next((t for t in ("diamond", "iron", "stone") if block in tiers[t]), None)

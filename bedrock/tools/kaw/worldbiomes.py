@@ -151,8 +151,9 @@ BIOMES = {
         "patches": [*_strata(), _patch(0.12, 0.3, 0.0625, top="minecraft:coarse_dirt"), _patch(0.3, 1.0, 0.0625, top=_own("rubble"), mid=_own("rubble"))],
         "steep": _own("shale"),
         "colors": (0xC0AA88, 0xCCB690, 0x4A6A6E, 0x2A3A38, 0xA89858, 0x958A50), "air": {"white_ash": 0.12}, "music": "stony_peaks"},
+    # (in Java nur an warmen Stränden; hier trifft ein Anteil auch die kühlen, darum weniger Strand und dafür mehr lauwarmes Meer; Palmen siehe Landscape.warm)
     "coral_coast": {
-        "climate": (0.95, 0.6), "replaces": [("beach", 0.35), ("lukewarm_ocean", 0.35)], "scale": 0.6, "tags": ["beach", "ocean", "warm"],
+        "climate": (0.95, 0.6), "replaces": [("beach", 0.22), ("lukewarm_ocean", 0.45)], "scale": 0.6, "tags": ["beach", "ocean", "warm"],
         "surface": {"top": "minecraft:sand", "mid": "minecraft:sand", "foundation": "minecraft:stone", "sea_floor": "minecraft:sand"},
         "patches": [], "colors": (0x7ACCF0, 0xC4ECF4, 0x2FD4C8, 0x0B5C66, 0x7ACC5A, 0x5ABC4A)},
     "royal_meadows": {

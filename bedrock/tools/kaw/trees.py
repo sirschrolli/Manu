@@ -179,6 +179,9 @@ def grow(name: str, n: int) -> Tree:
     def log(x, y, z, axis="y"):
         logs.setdefault((x, y, z), f"minecraft:{wood}_log[axis={axis}]")
 
+    def root(x, y, z, axis="y"):       # ringsum Rinde: Von oben sähe man sonst Jahresringe, als wäre dort gesägt worden
+        logs.setdefault((x, y, z), f"minecraft:{wood}_wood[axis={axis}]")
+
     def column(x, y, z, axis="y"):
         for dx in range(w):
             for dz in range(w):
@@ -209,12 +212,12 @@ def grow(name: str, n: int) -> Tree:
         x = (1 if dx > 0 else 0 if dx < 0 else side) if thick else 0
         z = (1 if dz > 0 else 0 if dz < 0 else side) if thick else 0
         for s in range(1, (2 if thick else 1) + rng.randint(0, 1) + 1):
-            log(x + dx * s, 0, z + dz * s, "x" if dx else "z")
+            root(x + dx * s, 0, z + dz * s, "x" if dx else "z")
             if s == 1 and thick and rng.random() < 0.5:
-                log(x + dx, 1, z + dz)
+                root(x + dx, 1, z + dz)
     # ein Block tiefer steckt das Holz im Boden: Am Hang hängt so weder Wurzel noch Stamm in der Luft
     for x, y, z in [p for p in logs if p[1] == 0 and (thick or p[::2] != (0, 0))]:
-        log(x, -1, z)
+        root(x, -1, z)
     # die Äste, in einer Spirale von unten nach oben
     spots, count, turn = [], rng.randint(*branches), rng.random() * math.tau
     for i in range(count):

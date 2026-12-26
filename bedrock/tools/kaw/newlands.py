@@ -4,7 +4,7 @@ Die Formen kommen aus gerippe.py und blauregen.py, der Boden und die Farben steh
 und Gerippen: So stehen sie auch darunter."""
 from __future__ import annotations
 
-from . import blauregen as vale, gerippe as bones
+from . import blauregen as vale, gerippe as bones, strandgut
 from .common import MOD
 from .worldbiomes import where
 from .worldgen import SURFACE, _one_in, _uniform, own_ground
@@ -82,21 +82,21 @@ class NewLands:
         blooms = self.land.scattered("grave_blooms", [(K + "bone_bloom", 1)], 7, 8, WASTE, wet=False)
         yaws = lambda n, step, start=0: [start + k * step for k in range(n)]  # noqa: E731
         kinds = {
-            "dragon_skull": ([bones.skull(k, a, pitch=(4, 7, -3, 9, 2, 5)[k], roll=(0, 5, -4, 8, -9, 3)[k], sink=(-1.2, -0.6, -1, 0.4, 0, -1.2)[k]) for k, a in enumerate(yaws(6, 61, 20))], 9),
-            "dragon_ribs": ([bones.cage(k, a, pairs=(7, 6, 7, 6, 7, 5)[k], high=(9, 8, 10, 7.5, 9.5, 8.5)[k]) for k, a in enumerate(yaws(6, 33, 8))], 13),
-            "dragon_arches": ([bones.arches(k, a, drop=(0.9, 4, -3, 6, 2, 0)[k]) for k, a in enumerate(yaws(6, 31, 15))], 13),
-            "dragon_tail": ([bones.tail(k, a, (3.4, 2, 5, 1.2, 4, 2.6)[k], (-1.2, -1, -1.4, 0.2, -1, -1.2)[k]) for k, a in enumerate(yaws(6, 59, 5))], 9),
-            "dragon_claw": ([bones.claw(k, a) for k, a in enumerate(yaws(4, 95, 10))], 17),
-            "dragon_wing": ([bones.wing(k, a) for k, a in enumerate(yaws(6, 61, 12))], 13),
+            "dragon_skull": ([bones.skull(k, a, pitch=(4, 7, -3, 9, 2, 5)[k], roll=(0, 5, -4, 8, -9, 3)[k], sink=(-1.2, -0.6, -1, 0.4, 0, -1.2)[k]) for k, a in enumerate(yaws(6, 61, 20))], 14),
+            "dragon_ribs": ([bones.cage(k, a, pairs=(7, 6, 7, 6, 7, 5)[k], high=(9, 8, 10, 7.5, 9.5, 8.5)[k]) for k, a in enumerate(yaws(6, 33, 8))], 19),
+            "dragon_arches": ([bones.arches(k, a, drop=(0.9, 4, -3, 6, 2, 0)[k]) for k, a in enumerate(yaws(6, 31, 15))], 19),
+            "dragon_tail": ([bones.tail(k, a, (3.4, 2, 5, 1.2, 4, 2.6)[k], (-1.2, -1, -1.4, 0.2, -1, -1.2)[k]) for k, a in enumerate(yaws(6, 59, 5))], 15),
+            "dragon_claw": ([bones.claw(k, a) for k, a in enumerate(yaws(4, 95, 10))], 24),
+            "dragon_wing": ([bones.wing(k, a) for k, a in enumerate(yaws(6, 61, 12))], 20),
         }
         for name, (shapes, chance) in kinds.items():
             places = self.together(f"grave_{name}", self.form(name, shapes, WASTE), sand, blooms)
             self.rule(f"grave_{name}", places, here, "surface_pass", chance=chance, flat=(2, 2, 5))
-        self.rule("grave_shards", self.form("bone_shards", [bones.tusk(k) for k in range(6)], WASTE), here, "surface_pass", chance=3, flat=(2, 2, 3))
+        self.rule("grave_shards", self.form("bone_shards", [bones.tusk(k) for k in range(6)], WASTE), here, "surface_pass", chance=4, flat=(2, 2, 3))
         self.dragon(here, sand, blooms)
-        self.rule("grave_spires", self.form("rust_spire", [bones.spire(k) for k in range(6)], WASTE), here, "surface_pass", chance=5, flat=(3, 3, 3))
-        self.rule("grave_boulders", self.form("rust_boulder", [bones.boulder(k) for k in range(6)], WASTE), here, "surface_pass", chance=2, flat=(2, 2, 2))
-        self.rule("grave_trees", self.form("withered_tree", [bones.dead_tree(k) for k in range(6)], WASTE), here, "surface_pass", chance=2, flat=(2, 3, 2))
+        self.rule("grave_spires", self.form("rust_spire", [bones.spire(k) for k in range(6)], WASTE), here, "surface_pass", chance=8, flat=(3, 3, 3))
+        self.rule("grave_boulders", self.form("rust_boulder", [bones.boulder(k) for k in range(6)], WASTE), here, "surface_pass", chance=3, flat=(2, 2, 2))
+        self.rule("grave_trees", self.form("withered_tree", [bones.dead_tree(k) for k in range(6)], WASTE), here, "surface_pass", chance=3, flat=(2, 3, 2))
 
     def dragon(self, here: str, sand: str, blooms: str) -> None:
         """Ein ganzer Drache, wie er niedersank, gut vierzig Blöcke lang (lying_dragon). Jedes Stück steht auf seinem eigenen Grund."""
@@ -135,6 +135,32 @@ class NewLands:
             self.rule(f"vale_{color}_bushes", self.form(f"{color}_wisteria_bush", [vale.bush(color, n) for n in range(3)], MEADOW), here, "surface_pass",
                       often[color].replace("random_integer(1, 3)", "random_integer(0, 1)").replace("random_integer(1, 2)", "random_integer(0, 1)"), flat=(2, 2, 2))
 
+    # ------------------------------------------------------------------------------------------------ Minecrafts kahle Landschaften
+    def bare_lands(self) -> None:
+        """Strand, Schneeebene und Pilzland sind in Minecraft leer: ein wenig Dünengras und Treibholz, Fichtenhaine und zugefrorene Teiche, nachts leuchtende Pilze."""
+        from .landscape import GROUND, SEA, SHAPES, _level, _only
+        spot = {"coordinate_eval_order": "xzy", "x": _uniform(0, 16), "z": _uniform(0, 16)}
+        noise = lambda wide: f"q.noise(v.originx / {wide}.0, v.originz / {wide}.0)"  # noqa: E731
+        dune = self.land.scattered("beach_grass", [(f"{M}short_dry_grass", 3), (f"{M}tall_dry_grass", 2)], 11, 5, [f"{M}sand"], wet=False)
+        self.world.rule("beach_grass_rule", dune, where("beach"), "final_pass", {
+            "iterations": f"{noise(48)} > -0.1 ? 2 : 0", **spot, "y": f"{SURFACE} > {SEA} ? {SURFACE} : -999"})
+        sand = [f"{M}{n}" for n in ("sand", "gravel", "sandstone", "dirt", "grass_block")]
+        self.world.rule("beach_driftwood_rule", self.form("driftwood", [strandgut.driftwood(n) for n in range(6)], sand), where("beach"), "surface_pass", {
+            "iterations": 1, "scatter_chance": _one_in(4), **spot, "y": _only(SURFACE, ("", f"{SURFACE} >= {SEA} && {SURFACE} <= {SEA + 3}"), _level((1, 1, 2)))})
+        # Schneeebene: Haine junger Fichten, wo das Rauschen hoch steht, dazwischen Büsche und hie und da ein Teich
+        snow = where("snowy_plains")
+        for name, shape, count in (("snowy_groves", "young_spruce", f"{noise(110)} > 0.25 ? 2 : 0"), ("snowy_bushes", "spruce_bush", f"{noise(110)} > 0.05 ? 1 : 0")):
+            path, kinds = next((p, v[1]) for p, v in SHAPES.items() if v[0] == shape)
+            self.world.rule(f"{name}_rule", self.land.grounded(name, self.land.shape(path, shape, kinds), GROUND), snow, "surface_pass", {
+                "iterations": count, **spot, "y": _only(SURFACE, _level((2, 3, 2)))})
+        earth = [f"{M}{n}" for n in ("grass_block", "dirt", "coarse_dirt", "gravel", "stone", "snow", "podzol", "ice", "packed_ice")]
+        self.world.rule("snowy_ponds_rule", self.form("ice_pond", [strandgut.ice_pond(n) for n in range(5)], earth), snow, "before_surface_pass", {
+            "iterations": 1, "scatter_chance": _one_in(16), **spot, "y": _only(SURFACE, _level((1, 1, 6), True))})
+        # Pilzland
+        glow = self.land.scattered("mushroom_glow", [(K + "glowcap", 4), (f"{M}brown_mushroom", 1), (f"{M}red_mushroom", 1)], 9, 5, [f"{M}mycelium"], wet=False)
+        self.world.rule("mushroom_glow_rule", glow, where("mushroom_fields"), "final_pass", {"iterations": 1, "scatter_chance": _one_in(2), **spot, "y": SURFACE})
+
     def run(self) -> None:
         self.graveyard()
         self.vale()
+        self.bare_lands()

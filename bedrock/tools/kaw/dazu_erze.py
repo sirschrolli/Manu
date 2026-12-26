@@ -22,7 +22,7 @@ VEINS = {
     "ore_ruby_rich": ("ruby_ore", 5, 0, 4, -48, 48, "uniform", [BADLANDS, GRAVEYARD]),
     "ore_sapphire_rich": ("sapphire_ore", 5, 0, 4, -64, 24, "uniform", [SEAS, VALE]),
     # in den beiden neuen Landschaften etwas mehr, und was es nur dort gibt
-    "ore_tin_lands": ("tin_ore", 8, 0, 4, -16, 80, "uniform", [GRAVEYARD, VALE]),
+    "ore_tin_lands": ("tin_ore", 8, 0, 3, -16, 80, "uniform", [GRAVEYARD, VALE]),
     "ore_titanium_lands": ("titanium_ore", 8, 0, 2, -48, 24, "uniform", [GRAVEYARD, VALE]),
     "ore_rune": ("rune_ore", 5, 0, 9, 0, 80, "uniform", [VALE]),
     "ore_fossil": ("dragon_fossil", 6, 0, 9, 20, 90, "uniform", [GRAVEYARD]),

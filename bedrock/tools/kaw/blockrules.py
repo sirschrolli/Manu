@@ -172,14 +172,14 @@ class Spec:
             tags.append(f"minecraft:{tier[0]}_tier_destructible")
         if hardness < 0:
             out["minecraft:destructible_by_mining"] = False
-        elif d["needs_tool"] and hardness > 0 and tools:
-            speeds = []
+        elif d["needs_tool"] and hardness > 0:
+            speeds = []                                     # (der Altar der Schöpfung verlangt ein Werkzeug, das es nicht gibt: Für ihn ist jedes das falsche)
             for t in tools:
                 query = f"q.any_tag('{TOOLS[t]}')"
                 if tier:
                     query += " && !q.any_tag(" + ", ".join(f"'minecraft:{x}_tier'" for x in tier[1]) + ")"
                 speeds.append({"item": {"tags": query}, "destroy_speed": _num(hardness)})
-            out["minecraft:destructible_by_mining"] = {"base_time_to_destroy": _num(hardness * 10 / 3), "item_specific_speeds": speeds}
+            out["minecraft:destructible_by_mining"] = {"base_time_to_destroy": _num(hardness * 10 / 3), **({"item_specific_speeds": speeds} if speeds else {})}
         else:
             out["minecraft:destructible_by_mining"] = {"base_time_to_destroy": _num(hardness)}
         resistance = d["resistance"]

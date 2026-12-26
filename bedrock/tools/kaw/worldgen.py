@@ -192,8 +192,8 @@ def own_ground(value):
     """Alle Fragen nach der Höhe in einer Angabe so stellen, dass auch unser Boden zählt."""
     if isinstance(value, dict):
         return {k: own_ground(v) for k, v in value.items()}
-    if isinstance(value, str) and "q.heightmap(" in value and "above_top_solid(" not in value:
-        return re.sub(r"q\.heightmap\(([^()]*)\)", r"math.max(q.heightmap(\1), q.above_top_solid(\1))", value)
+    if isinstance(value, str):
+        return re.sub(r"(?<!math\.max\()q\.heightmap\(([^()]*)\)", r"math.max(q.heightmap(\1), q.above_top_solid(\1))", value)
     return value
 
 
