@@ -139,6 +139,8 @@ class Landscape:
         # zuerst, was in einem Stück gewachsen ist (in Java schwebt hie und da eine abgerissene Spitze); von den Felsnadeln im Meer die mächtigen: Die dünnen sehen aus wie Schornsteine
         found.sort(key=lambda f: -(f[2] >= 0).sum() if name.endswith("sea_stacks") else _loose(*f))
         found, cover = self.uncovered(name, found[:count])
+        if name == "badlands_spires":
+            found = [_banded(n, *f) for n, f in enumerate(found)]
         low = self.templates(name, found)
         some = self.world.feature(f"{name}_any", "weighted_random_feature", {"features": [[self.world.feature(f"{name}_{n}", "structure_template_feature", {
             "structure_name": f"kaw:feature/{name}_{n}", "adjustment_radius": 0, "facing_direction": "south", "constraints": {}}), 1] for n in range(len(found))]})
@@ -219,6 +221,8 @@ class Landscape:
                 self.world.rule(name + "_rule", at, biomes, "before_surface_pass", {**spots, "y": f"({depth}) > 3 && ({depth}) < 22 ? {SEA - 20} : -999"})
                 return
             wet = kind == "vent_field"
+            if name == "badlands_spires":    # (in Java jeder vierte Chunk: Es standen überall welche)
+                spots["scatter_chance"] = _one_in(6)
             level = LEVEL.get(kind) or (LEVEL["ancient_tree"] if "ancient" in shape else LEVEL.get(shape) or LEVEL["tree"] if kind.endswith(("tree", "oak", "palm")) else None)
             soils = SEABED if wet else END_GROUND if path.startswith("end/") else GROUND
             places = self.grounded(name, at, soils, wet)
@@ -628,6 +632,19 @@ def _chorus_plant(dice: random.Random) -> tuple:
                                                    for side, at in sorted(near.items())))
         blocks[x + r, y, z + r] = palette.setdefault(key, len(palette))
     return blocks, list(palette)
+
+
+def _banded(n: int, sample, corner: tuple, cells: np.ndarray) -> tuple:
+    """Die Nadeln im Tafelland in den Farben seiner Schichten. (In Java wechseln Orange und Weiß in gleichen Ringen: Das sah aus wie ein Leitkegel.)"""
+    dice, bands, palette = random.Random(f"bands {n}"), [], sample.data["palette"]
+    while len(bands) < cells.shape[1]:
+        color = dice.choices(("terracotta", "orange_terracotta", "brown_terracotta", "red_terracotta", "yellow_terracotta", "light_gray_terracotta"), (8, 4, 2, 2, 1, 1))[0]
+        if not bands or bands[-1] != color:
+            bands += [color] * dice.choice((1, 1, 2, 3))
+    blocks = {(int(x + corner[0]), int(y + corner[1]), int(z + corner[2])): f"minecraft:{bands[y]}" if palette[cells[x, y, z]].endswith("_terracotta") else palette[cells[x, y, z]]
+              for x, y, z in np.argwhere(cells >= 0)}
+    painted = trees.Tree(f"banded_{n}", blocks)
+    return painted, *painted.merged()
 
 
 def _loose(sample, corner: tuple, cells: np.ndarray) -> int:

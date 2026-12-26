@@ -44,7 +44,7 @@ probe("Neues Land: Beute der Erze", ({ ok }) => {
 });
 
 probe("Neues Land: abbauen", async ({ equal, ok, player, dimension: d, at, wait }) => {
-  const { me, act } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 1.5 } });
+  const { me, act } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 2.7 } });      // so weit weg, dass er nichts aufhebt
   for (const [name, tool, loot] of [["tin_ore", "minecraft:wooden_pickaxe", []], ["tin_ore", "minecraft:stone_pickaxe", ["raw_tin 1"]], ["titanium_ore", "minecraft:stone_pickaxe", []],
     ["ruby_ore", "minecraft:iron_pickaxe", ["ruby 1"]], ["dragon_bone_block", "minecraft:iron_pickaxe", ["dragon_bone_block 1"]], ["red_earth", "minecraft:iron_shovel", ["red_earth 1"]],
     ["wisteria_log", "minecraft:iron_axe", ["wisteria_log 1"]], ["violet_wisteria_vines", "minecraft:shears", ["violet_wisteria_vines 1"]], ["dragon_fang", "minecraft:iron_pickaxe", ["dragon_fang 1"]]]) {
@@ -65,7 +65,7 @@ probe("Neues Land: Blauregen", async ({ ok, equal, player, dimension: d, at, wai
   put(d, spot(at, 0, -1), "minecraft:grass_block"); put(d, at, "wisteria_sapling", { "kaw:stage": 1 }); hold(me, "minecraft:bone_meal", 60); await wait(4);
   for (let i = 0; i < 25 && id(d, at) === "wisteria_sapling"; i++) { await act("useOnBlock", 0, at, "Up"); await wait(10); }
   const count = test => { let n = 0; for (let x = -9; x <= 9; x++) for (let y = 0; y < 16; y++) for (let z = -9; z <= 9; z++) if (test.test(id(d, spot(at, x, y, z)))) n++; return n; };
-  equal(id(d, at), "wisteria_log", "aus dem Setzling wird ein Stamm");
+  ok(/^wisteria_(log|wood)$/.test(id(d, at)), `aus dem Setzling wird ein Stamm, nicht ${id(d, at)}`);
   const crown = count(/_wisteria_leaves$/), hangs = count(/_wisteria_vines/);
   ok(crown > 30 && hangs > 5, `Krone ${crown}, Trauben ${hangs}`);
   // der Stamm fällt: Laub und Trauben hinterher

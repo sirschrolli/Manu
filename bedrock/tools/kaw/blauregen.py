@@ -82,6 +82,8 @@ def tree(color: str, n: int) -> Tree:
     foot = [at for at in logs if at[1] == 0]
     for x, _, z in foot:
         wood((x, -1, z), "y")
+    for y in (0, -1):                       # wo der Setzling stand, steht immer Holz, auch zwischen zwei Strängen
+        wood((0, y, 0), "y", "wood")
     ways = [(1, 0), (0, 1), (-1, 0), (0, -1)]
     rng.shuffle(ways)
     for dx, dz in ways[:{"young": 1, "full": 2, "old": 4}[KINDS[n]]]:       # Wurzeln
@@ -89,8 +91,8 @@ def tree(color: str, n: int) -> Tree:
         for s in range(1, 2 + (twin and rng.random() < 0.5)):
             at = (x + dx * s, 0, z + dz * s)
             if at not in logs:
-                wood(at, "x" if dx else "z")
-                wood((at[0], -1, at[2]), "y")
+                wood(at, "x" if dx else "z", "wood")
+                wood((at[0], -1, at[2]), "y", "wood")
 
     # die Äste, erst steil, dann flach hinaus; an jedem Ende und in seiner Mitte ein flacher Ballen Laub
     count, start = rng.randint(*arms), rng.random() * math.tau

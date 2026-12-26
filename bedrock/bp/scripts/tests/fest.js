@@ -13,6 +13,7 @@ probe("Fester Grund", async ({ ok, dimension, at, wait }) => {
       const block = dimension.getBlock(place);
       if (block.typeId !== id || block.isAir || block.isLiquid) continue;
       const hit = dimension.getBlockFromRay(over, { x: 0, y: -1, z: 0 }, { maxDistance: 2, includePassableBlocks: false, includeLiquidBlocks: false }), firm = Boolean(hit && hit.block.y === place.y);
+      if (hit && hit.block.y !== place.y && hit.block.typeId === id) continue;      // zwei Blöcke hoch: Der Strahl trifft die obere Hälfte und sagt nichts über die untere
       seen++;
       if (firm !== isFirm(block)) wrong[firm ? "fest" : "durchlässig"].push(id.replace("minecraft:", ""));
     } catch {

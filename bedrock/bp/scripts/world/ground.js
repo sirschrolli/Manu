@@ -4,6 +4,7 @@
 // Roden, Festigen und Ebnen schreiben auf eine Schiefertafel (slate.js): `clearTrees(tafel, …)`, `level(relief, …, { slate: tafel })` – gesetzt wird, wenn der
 // Aufrufer `tafel.carve()` laufen lässt. Mit einer Dimension statt einer Tafel (oder ohne) setzen sie gleich selbst.
 import { BlockTypes, BlockVolume } from "@minecraft/server";
+import { HOLLOW } from "../data/firm.js";
 import { boughs } from "./boughs.js";
 import { Slate } from "./slate.js";
 
@@ -48,11 +49,13 @@ const OPEN = new RegExp(":(?:.*(?:_portal|_rift|_torch|_torch_\\w+|_banner|_web|
 const firm = new Map(), open = new Map();
 /** Liegt oder steht nur auf dem Boden (Muscheln, Riesentang, Fackeln, Feldfrüchte …) */
 const isOpen = id => known(open, id, i => OPEN.test(i) && !TOUGH.test(i) && i !== "minecraft:bell");
+const OURS = "kingdomsatwar:";
 /**
- * Kann man darauf stehen (und stieße man sich daran)? Nach dem Namen, denn ob ein Block fest ist, verrät Bedrock Scripts nur in Versuchsfassungen:
- * `Block.isSolid` ist sonst immer undefined. Mit Strahlen an allen Blöcken nachgemessen (tests/fest.js).
+ * Kann man darauf stehen (und stieße man sich daran)? Ob ein Block fest ist, verrät Bedrock Scripts nur in Versuchsfassungen: `Block.isSolid` ist sonst immer undefined.
+ * Bei unseren Blöcken steht es in ihren Dateien (tools/kaw/firm.py), bei denen von Minecraft hilft nur der Name. Mit Strahlen an allen Blöcken nachgemessen (tests/fest.js).
  */
-export const isFirm = block => !!block && !block.isAir && !block.isLiquid && known(firm, block.typeId, id => TOUGH.test(id) || (!isSoft(id) && !(OPEN.test(id) && id !== "minecraft:bell")));
+export const isFirm = block => !!block && !block.isAir && !block.isLiquid && known(firm, block.typeId, id => (id.startsWith(OURS) ? !HOLLOW.has(id.slice(OURS.length))
+  : TOUGH.test(id) || (!isSoft(id) && !(OPEN.test(id) && id !== "minecraft:bell"))));
 export const isWater = id => id === WATER || id === "minecraft:flowing_water";
 
 /**
