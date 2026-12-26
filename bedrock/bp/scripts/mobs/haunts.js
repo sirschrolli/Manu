@@ -39,6 +39,7 @@ export function haunt(place) {
       // Monster kommen im Dunkeln; im Nether und unter Wasser ist es gleich
       if (!at || at.y < box.y0 - 2 || at.y > box.y1 + 2 || (dimension.id === OVERWORLD && !swims && pool === "monster" && !dark(dimension, at))) continue;
       const entity = dimension.spawnEntity(id, { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { initialRotation: rand(-180, 180) });
+      entity.addTag("kaw_called");                                            // (es kam nicht von selbst: lamplight.js)
       arrived(entity);
       found.push(entity);
     }

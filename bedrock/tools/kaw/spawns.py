@@ -10,6 +10,9 @@ der des Spiels (gemessen am 26.12. auf 1.26.71: Eine zweite Datei mit derselben 
 uns Bär und Wildkatze. Wo die Java-Mod eine Art des Spiels anders verteilt – Nutztiere, wer in unseren Biomen umgeht –, steht in GAME auch, wo das Spiel sie sonst
 erscheinen lässt.
 
+Wie viele Ungeheuer zugleich um einen Spieler umgehen und wie bald der nächste kommt, sagt nicht die Regel, sondern mobs/lamplight.js: im Freien, unter Bäumen, unter
+Dächern und in der Tiefe so viele wie in Java. (Bedrock hält für alles, was ein Dach oder Laub über sich hat, einen eigenen, doppelt so großen Vorrat bereit.)
+
 Die eigenen Welten haben in Bedrock nur ein Biom; welche Gegend wo liegt, weiß nur das Script, das ihr Land baut. Dort setzt darum mobs/realms.js die
 Wesen, nach denselben Listen (LANDS) und Bedingungen (NEEDS)."""
 from __future__ import annotations

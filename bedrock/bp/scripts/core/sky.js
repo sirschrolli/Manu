@@ -29,14 +29,14 @@ const ANY = { includeLiquidBlocks: true, includePassableBlocks: true };
 /** Fest, und doch sieht man den Himmel daran vorbei */
 const THIN = /glass|pane$|_bars$|grate|fence|_wall$|door$|lantern|chain|chest|hopper|candle|pot$|potted|skull|head$|anvil|bell$|rod$|scaffolding|cactus|bamboo|waterlily|dripleaf|cluster|chandelier/;
 /** Liegt über dieser Stelle nur Himmel (oder Glas, Gitter, Gewächse)? Dächer, Laub, Wasser und Eis verdecken ihn, wie `canSeeSky` in Java. Das Himmelslicht taugt
- *  dafür nicht: Es wird nachts und bei Regen schwächer (gemessen: 4 um Mitternacht). */
-export function openSky(dimension, at) {
+ *  dafür nicht: Es wird nachts und bei Regen schwächer (gemessen: 4 um Mitternacht). `through`: was hier außerdem nicht als Dach gilt, etwa Laub. */
+export function openSky(dimension, at, through) {
   let from = at;
   try {
     for (let i = 0; i < 24; i++) {
       const block = dimension.getBlockAbove(from, ANY);
       if (!block) return true;
-      if (block.isLiquid || block.isWaterlogged || isFirm(block) && !THIN.test(block.typeId)) return false;
+      if (block.isLiquid || block.isWaterlogged || isFirm(block) && !THIN.test(block.typeId) && !through?.test(block.typeId)) return false;
       from = { x: at.x, y: block.y + 1, z: at.z };
     }
   } catch {

@@ -35,7 +35,7 @@ export const nightIn = kind => probe(`Nacht im Dorf: ${kind}`, async ({ ok, play
     const found = await visit(kind, me, wait, async place => {
       const { box } = place, here = { location: { x: place.x, y: place.y, z: place.z }, maxDistance: 90 };
       const folk = () => everyBody(VILLAGER).filter(({ entity }) => entity.isValid && entity.location.x > box.x0 - 30 && entity.location.x < box.x1 + 30 && entity.location.z > box.z0 - 30 && entity.location.z < box.z1 + 30);
-      const near = family => dimension.getEntities({ ...here, families: [family] }), dead = [], monsters = [];
+      const near = family => dimension.getEntities({ ...here, families: [family] }), dead = [], monsters = [], within = ({ x, z }) => x > box.x0 - 4 && x < box.x1 + 4 && z > box.z0 - 4 && z < box.z1 + 4;
       world.setAbsoluteTime(DAY * 30 + DUSK);
       rules.doMobSpawning = rules.doDayLightCycle = true;
       const ids = new Set(folk().map(({ entity }) => entity.id)), guards = near("kaw_soldier").length, golems = near("irongolem").length, begun = system.currentTick;
@@ -46,12 +46,12 @@ export const nightIn = kind => probe(`Nacht im Dorf: ${kind}`, async ({ ok, play
       const born = { vertrieben: 0 }, kinds = [], outside = [];
       const births = world.afterEvents.entitySpawn.subscribe(({ entity, cause }) => {
         if (cause !== "Spawned" || !entity.isValid || entity.dimension.id !== dimension.id || !entity.matches({ families: ["monster"] })) return;
-        const { x, y, z } = entity.location, id = short(entity.typeId), lit = lamplit(dimension, entity.location), open = openSky(dimension, entity.location);
+        const { x, y, z } = entity.location, id = short(entity.typeId), lit = lamplit(dimension, entity.location), open = openSky(dimension, entity.location), deep = (dimension.getTopmostBlock({ x: Math.floor(x), z: Math.floor(z) })?.y ?? 0) + 1 - y;
         if (Math.hypot(x - place.x, z - place.z) > 90 || y < place.y - 12) return;
-        const inside = x > box.x0 - 4 && x < box.x1 + 4 && z > box.z0 - 4 && z < box.z1 + 4;
+        const inside = within({ x, z });
         system.runTimeout(() => {
           if (!entity.isValid) return void born.vertrieben++;
-          const where = `${inside ? "im Dorf" : "ringsum"} unter ${open ? "freiem Himmel" : "Dach oder Erde"}${lit ? ", im Licht" : ""}`;
+          const where = `${inside ? "Dorf" : "Land"} ${Math.hypot(x - place.x, z - place.z) <= 44 ? "nah" : "fern"} ${open ? "frei" : deep <= 8 ? "Dach" : "tief"}${lit ? ", im Licht" : ""}`;
           born[where] = (born[where] ?? 0) + 1;
           if (inside && open) kinds.push(id);
         }, 5);
@@ -64,7 +64,8 @@ export const nightIn = kind => probe(`Nacht im Dorf: ${kind}`, async ({ ok, play
         if (system.currentTick - begun < next) continue;
         next += 1500;
         monsters.push(near("monster").length);
-        outside.push(near("monster").filter(mob => openSky(dimension, mob.location)).length);
+        const open = near("monster").filter(mob => openSky(dimension, mob.location)).map(mob => mob.location);
+        outside.push([open.length, open.filter(({ x, z }) => Math.hypot(x - place.x, z - place.z) <= 44).length, open.filter(within).length].join("/"));
       }
       system.clearRun(haste);
       world.afterEvents.entityDie.unsubscribe(deaths);
@@ -72,7 +73,7 @@ export const nightIn = kind => probe(`Nacht im Dorf: ${kind}`, async ({ ok, play
       const left = folk().filter(({ entity }) => ids.has(entity.id)).length, lost = ids.size - left;
       say(`NACHT ${kind}: abends ${ids.size} Bewohner, morgens ${left}: es fehlen ${lost}; untote Dorfbewohner ringsum ${dimension.getEntities({ ...here, type: "minecraft:zombie_villager_v2" }).length}; Wachen ${guards} -> ${near("kaw_soldier").length}, Golems ${golems} -> ${near("irongolem").length}`);
       say(`NACHT ${kind}: gefallen: ${count(dead)}; Ungeheuer im Umkreis (alle 75 s) ${monsters.join(" ")}, zuletzt ${count(near("monster").map(mob => short(mob.typeId)))}`);
-      say(`NACHT ${kind}: von selbst erschienen: ${JSON.stringify(born)}; im Dorf unter freiem Himmel ${count(kinds)}; Ungeheuer unter freiem Himmel (alle 75 s) ${outside.join(" ")}`);
+      say(`NACHT ${kind}: von selbst erschienen: ${JSON.stringify(born)}; im Dorf unter freiem Himmel ${count(kinds)}; Ungeheuer unter freiem Himmel (alle 75 s: bis 90 Blöcke/bis 44/im Dorf) ${outside.join(" ")}`);
       say(`NACHT ${kind}: Treffer [Zahl, Schaden] ${JSON.stringify(blows)}; Eisenwächter jetzt ${near("irongolem").map(one => Math.round(one.getComponent("minecraft:health")?.currentValue ?? 0)).join(" ") || "tot"}`);
       blows = undefined;
       ok(ids.size >= 8, `${kind}: nur ${ids.size} Bewohner`);

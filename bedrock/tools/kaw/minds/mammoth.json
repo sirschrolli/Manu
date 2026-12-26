@@ -19,7 +19,7 @@
     "minecraft:on_target_acquired": {"event": "kaw:foe_seen", "target": "self"},
     "minecraft:on_target_escape": {"event": "kaw:foe_lost", "target": "self"},
     "minecraft:can_stand_on_powder_snow": {},
-    "minecraft:damage_sensor": {"triggers": [{"cause": "freezing", "deals_damage": "no"}, {"cause": "entity_attack", "damage_multiplier": 0.89}, {"cause": "projectile", "damage_multiplier": 0.89}]}
+    "minecraft:damage_sensor": {"triggers": [{"cause": "freezing", "deals_damage": "no"}]}
   },
   "component_groups": {
     "kaw:adult": {

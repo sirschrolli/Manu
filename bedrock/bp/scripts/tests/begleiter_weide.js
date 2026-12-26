@@ -285,7 +285,8 @@ probe("Wildtiere", async t => {
   const before = health(snapper).currentValue;
   snapper.applyDamage(8, { cause: "entityAttack", damagingEntity: me });
   await wait(2);
-  ok(Math.abs(before - health(snapper).currentValue - 2) < 0.3, `Moorschnapper: im Panzer ${before - health(snapper).currentValue} von 8 Schaden`);
+  // Java: Gut ein Drittel kommt durch den Panzer (2,8), und davon hält seine Rüstung von zehn Punkten noch ein Drittel ab
+  ok(Math.abs(before - health(snapper).currentValue - 1.84) < 0.1, `Moorschnapper: im Panzer ${before - health(snapper).currentValue} von 8 Schaden (Java 1,84)`);
   ok(await until(() => !hasPose(snapper, "withdraw"), 90), "Moorschnapper: kommt nicht heraus");
   clear();
   // ---- Flamingo: ein flaches Becken

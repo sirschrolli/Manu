@@ -5,6 +5,8 @@ import { rand } from "../core/vec.js";
 import { lamplit } from "../mobs/spots.js";
 import { biomeAt, blockAt, isAir, isGround, isPlant, sandy, surface } from "./land.js";
 
+/** Vermerk: Es kam nicht von selbst (mobs/lamplight.js lässt von denen nur so viele wie in Java). */
+const CALLED = "kaw_called";
 /** Wer nachts umgeht: [Kennung, Gewicht], nach der Landschaft. */
 const COMMON = [["zombie", 95], ["zombie_villager_v2", 5], ["skeleton", 100], ["spider", 100], ["creeper", 100], ["enderman", 10], ["witch", 5]];
 const AT = [
@@ -49,6 +51,7 @@ export function summonAround(player, { count = 2, near = 18, far = 36, crowd = 1
     if (dark && lamplit(dimension, { x, y: land.y, z })) continue;
     try {
       const mob = dimension.spawnEntity(nightMonster(biomeAt(dimension, { x, y: land.y, z })), { x: x + 0.5, y: land.y, z: z + 0.5 }, { initialRotation: rand(-180, 180) });
+      mob.addTag(CALLED);
       found.push(mob);
     } catch {
       // diese Art gibt es hier nicht

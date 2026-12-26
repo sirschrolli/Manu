@@ -29,7 +29,8 @@ function hide(state, ticks) {
   particle(turtle.dimension, turtle.isInWater ? "bubble" : "poof", { ...turtle.location, y: turtle.location.y + 0.6 }, { count: 8, spread: 0.8, speed: 0.05 });
 }
 const PLAIN = new Set(["entityAttack", "projectile", "entityExplosion", "blockExplosion", "thorns", "contact", "fallingBlock", "anvil", "maceSmash"]);
-onDamage("Riesenschildkröte: Panzer", 120, hit => {
+// (vor ihrer angewachsenen Rüstung, mobs/armor.js: Was der Panzer durchlässt, ist schwach, und schwache Hiebe hält sie besser ab)
+onDamage("Riesenschildkröte: Panzer", 107, hit => {
   if (hit.target.typeId === TURTLE && PLAIN.has(hit.cause) && hasPose(hit.target, "hiding")) hit.amount *= THROUGH;
 });
 

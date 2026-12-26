@@ -151,6 +151,7 @@ export const HOMING = {
     try {
       const e = this.dimension.spawnEntity(id, at);
       this.minions.add(e.id);
+      e.addTag("kaw_called");                                                  // (es kam nicht von selbst: mobs/lamplight.js)
       this.dirty = true;                                                     // (gleich gespeichert: Auch nach einem Neustart geht er mit seinem Boss)
       setup?.(e);
       return e;

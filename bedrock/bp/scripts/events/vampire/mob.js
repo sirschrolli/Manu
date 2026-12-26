@@ -261,9 +261,13 @@ const count = (at, reach) => all(VAMPIRE).filter(v => dist(v.location, at) < rea
 world.afterEvents.entitySpawn.subscribe(guard("Vampire", ({ entity, cause }) => {
   if (cause !== "Spawned" || !vampireMode() || bedtime() || !entity.isValid || entity.typeId === VAMPIRE || !world.gameRules.doMobSpawning || entity.dimension.id !== overworld().id || !isMonster(entity)) return;
   if (!chance(odds.natural) || world.getDifficulty() === Difficulty.Peaceful || !overworldPlayers().some(p => dist(p.location, entity.location) < 64)) return;
-  const at = entity.location, biome = biomeAt(entity.dimension, at);
-  if (!(seasonal(biome) || /desert|mesa|savanna|jungle|beach/.test(biome)) || /ocean|river/.test(biome) || count(at, 48) >= odds.crowd) return;
-  for (let i = randInt(1, 2); i > 0; i--) entity.dimension.spawnEntity(VAMPIRE, at);
+  // (einen Tick später: Mancher geht gleich wieder, weil es schon genug sind, mobs/lamplight.js)
+  later(1, () => {
+    if (!entity.isValid) return;
+    const at = entity.location, biome = biomeAt(entity.dimension, at);
+    if (!(seasonal(biome) || /desert|mesa|savanna|jungle|beach/.test(biome)) || /ocean|river/.test(biome) || count(at, 48) >= odds.crowd) return;
+    for (let i = randInt(1, 2); i > 0; i--) entity.dimension.spawnEntity(VAMPIRE, at);
+  }, "Vampire");
 }));
 // In den Vampirdörfern gehen sie nachts auch im Licht der Laternen um – nie mehr als sechs zugleich
 every(300, () => {
