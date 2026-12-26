@@ -330,22 +330,6 @@ async function quarter(kind, { dimension, x, y, z }, [x0, z0, x1, z1]) {
 /** Ein Dorf: Jedes Haus bekommt seine eigene Höhe, die Wege folgen dem Land. Gibt die Höhen der Bauteile zurück (0 = wie im Muster). */
 async function village(site, spec, { dimension, x, y, z, relief, level: flat }) {
   const lifts = [], houses = [], slate = new Slate(dimension);
-  // erst die Höhen aller Häuser, dann die Wege, zuletzt die Häuser (sie liegen über den Wegen)
-  for (const [i, part] of spec.parts.entries()) {
-    if (part.floor === undefined) {
-      lifts.push(0);
-      continue;
-    }
-    const [x0, z0, x1, z1] = footprint(part.rows, part.box);
-    const lie = relief.survey(x + x0, z + z0, x + x1, z + z1, 4);
-    // y − 1 ist der Boden in der Mitte des Dorfs, floor die Höhe des Hauses im Muster
-    const floor = flat && lie.n ? Math.max(lie.water > 0.3 ? 62 : -60, lie.middle) : y - 1 + part.floor;
-    lifts.push(floor - (y - 1) - part.floor);
-    houses.push([i, part, floor]);
-  }
-  for (const [, part, floor] of houses) {
-    if (flat) await prepare(slate, relief, part.rows, x, z, floor, { margin: 4, clear: 8, sea: 62 });
-  }
   const smooth = (px, pz) => {
     let sum = 0, n = 0;
     for (let dx = -1; dx <= 1; dx++) {
@@ -359,6 +343,30 @@ async function village(site, spec, { dimension, x, y, z, relief, level: flat }) 
     }
     return n ? Math.round(sum / n) : undefined;
   };
+  // erst die Höhen aller Häuser, dann die Wege, zuletzt die Häuser (sie liegen über den Wegen)
+  for (const [i, part] of spec.parts.entries()) {
+    if (part.floor === undefined) {
+      lifts.push(0);
+      continue;
+    }
+    const [x0, z0, x1, z1] = footprint(part.rows, part.box), lie = flat && relief.survey(x + x0, z + z0, x + x1, z + z1, 4);
+    if (!lie?.n) {
+      lifts.push(0);
+      houses.push([i, part, y + part.floor]);
+      continue;
+    }
+    // Wie in Java (VillagePlanner.floor): Der Fußboden liegt im Land, nicht darauf – so hoch wie der Weg vor der Haustür oder eine Stufe darüber. Weicht das Land unter
+    // dem Haus weiter davon ab, folgt es dem Weg höchstens drei Blöcke hinauf oder hinab. Pfahlbauten stehen eine Stufe über Land und Wasser.
+    const stilt = part.floor > 0, wet = lie.water > 0.3, ahead = !stilt && part.front ? smooth(x + part.front[0], z + part.front[1]) : undefined;
+    let floor = lie.middle;
+    if (ahead !== undefined) floor = Math.max(lie.middle - 3, Math.min(lie.middle + 3, Math.max(ahead, Math.min(ahead + 1, floor))));
+    floor = stilt ? Math.max(wet ? 62 : -60, floor) + 1 : Math.max(wet ? 63 : -60, floor);
+    lifts.push(floor - y - part.floor);
+    houses.push([i, part, stilt ? floor - 1 : floor]);
+  }
+  for (const [, part, ground] of houses) {
+    if (flat) await prepare(slate, relief, part.rows, x, z, ground, { margin: 4, clear: 8, sea: 62 });
+  }
   const roads = spec.parts.map((part, i) => [`${spec.name}/${part.n ?? i}`, part]).filter(([, part]) => part.floor === undefined);
   if (flat) {
     // erst alle Wege roden, dann alle legen: Sonst nähme der nächste Weg dem vorigen die Laternenpfähle

@@ -671,6 +671,14 @@ def rows(cells, origin, low=-1, high=4) -> list:
     return out
 
 
+def doorstep(info: dict, out: int = 2) -> list:
+    """Zwei Schritte vor der Haustür eines Dorfhauses: [x, z]. (VillagePlanner.tryPlace: Die Tür liegt in der vorderen Reihe, `door` Blöcke neben der Ecke.)"""
+    a, b = info["door"], -out
+    for _ in range(info["rotation"]):
+        a, b = -b, a
+    return [info["origin"][0] + a, info["origin"][2] + b]
+
+
 # ---------------------------------------------------------------------------------------------------------------- Umwandeln
 def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9_/]", "_", name.lower())
@@ -734,6 +742,8 @@ class Builder:
                 entry["n"] = i          # (Nummer der Kacheln, wenn vorher ein leeres Bauteil übersprungen wurde)
             if what == "building":
                 entry["floor"] = info["origin"][1]
+                if "door" in info:
+                    entry["front"] = doorstep(info)
             entry["tiles"] = self.tiles(f"{name}/{i}", origin, mason.structure(origin, cells))
             entry["rows"] = rows(cells, origin, info["origin"][1] - 1 if what == "building" else -1, (info["origin"][1] if what == "building" else 0) + 4)
             self.details(entry, sample, mason, origin, cells, i)

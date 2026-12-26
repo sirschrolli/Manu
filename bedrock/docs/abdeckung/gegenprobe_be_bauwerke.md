@@ -2,8 +2,9 @@
 
 Geprüft von be_ereignisse am 25. und 26.12.: die mit „fertig“ gekennzeichneten Kapitel von `be_bauwerke.md`, Satz für Satz gegen README, Java-Quelltext und Addon gehalten – und jedes Bauwerk
 angesehen: gezeichnet von zwei Seiten, im Grundriss, dazu mit einem neuen Prüfwerkzeug (`tools/pruefe_bauwerke.py`: schwebt etwas, hängt etwas ohne Halt, ist eine Tür zugemauert, ein Bett ohne
-Platz, eine Truhe zugedeckt oder ohne Beute, ein Raum stockfinster, eine Truhe unerreichbar). Auf Mojangs Server hat `tests/pflege.js` und `tests/lang/pflege_alle.js` alle 474 Spielarten außer
-den Dörfern gesetzt und Block für Block mit ihren Kacheln verglichen; was dabei noch abfällt, braucht nur sein Meer oder seinen Boden (Tang, Anemonen, Chorus auf der Wiese der Probe).
+Platz, eine Truhe zugedeckt oder ohne Beute, ein Raum stockfinster, eine Truhe unerreichbar). Auf Mojangs Server gesetzt und Block für Block mit ihren Kacheln verglichen sind 452 Spielarten aus
+einem Stück (`tests/lang/pflege_alle.js`), die 20 Burgen (`tests/pflege.js`) und die Häuser aller 72 Dörfer (`tests/lang/pflege_dorf.js`): höchstens zehn Blöcke anders, fast immer keiner.
+Spiegelhalle und Hort des Weltenfressers baut die Probe ihres Bosses.
 
 | Kapitel | geprüfte Aussagen | gefunden und behoben | offen (bei wem) |
 |---|---|---|---|
@@ -24,8 +25,11 @@ den Dörfern gesetzt und Block für Block mit ihren Kacheln verglichen; was dabe
 der Werkstatt (`SiteLab`), und dort stehen sie verkürzt. Alle übrigen Arten bestehen aus einem Stück und sind vollständig.
 
 **Schöner als in Java** („viele Gebäude, vor allem die Schlösser, echt hässlich“): alle Burgen und Wachtürme (Sockel, Gesims, Lisenen, Bogenfries, Portal mit Giebel, belebter Hof, eingerichtete Säle),
-Naturmagierturm, Dornenschloss, Korallenpalast, Fenster und Fahnen der Aschenesse, Burgruinen. Die Umbauten stehen in `tools/kaw/pflege*.py` und wirken auf Kacheln wie auf die ganzen Vorlagen des
-Weltgenerators.
+Naturmagierturm, Dornenschloss, Korallenpalast, Fenster und Fahnen der Aschenesse, Burgruinen, dazu die 17 Lehmdörfer der Wüste: Ihre glatten Kästen mit leerem Flachdach haben jetzt Balkenköpfe,
+hölzerne Erker, blühende Ecken und Dächer, auf denen gelebt wird (Sonnensegel, Dachterrasse mit Leiter, Kuppel). Die Umbauten stehen in `tools/kaw/pflege*.py` und wirken auf Kacheln
+wie auf die ganzen Vorlagen des Weltgenerators.
 
 Nebenbei gefunden: Einzelne Muster sahen wie ein Kreuz oder ein Sechsstern aus (Masten der Flöße, ein Mosaik der Arkansphäre, Strahlen am Leerenthron); sie haben jetzt eine andere Form. An den
 Walgerippen des Wassernests waren die Rippen gepunktet und schwebten. Truhen, die zur Wand hin aufgingen, sind gedreht.
+Alle Dorfhäuser außer den Pfahlbauten standen einen Block zu hoch auf dem Land statt darin, vor den meisten Haustüren lag dadurch eine Stufe. Jetzt richtet sich der Fußboden wie in Java nach
+dem Weg vor der Tür. In denselben drei Dörfern (32 Türen) waren vorher 12 ebenerdig, jetzt sind es 25; die übrigen haben eine Stufe, wie Java sie auch zulässt.
