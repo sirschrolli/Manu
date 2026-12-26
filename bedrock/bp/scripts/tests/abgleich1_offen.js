@@ -35,7 +35,7 @@ const axe = level => (level ? enchant(new ItemStack("minecraft:iron_axe"), "armo
 probe("abgleich1_brecher", async ({ ok, player, dimension, wait }) => {
   const place = await stage(dimension, { x: 8600, size: 24 }), { me } = await player({ at: { x: place.at.x + 7, y: place.at.y, z: place.at.z } }), hand = me.getComponent("minecraft:equippable"), body = steel(me);
   const cost = async (entity, life, strike) => {
-    await wait(14);
+    await wait(27);                                                 // (so lange holt man in Java mit einer Axt aus; wer früher zuschlägt, trifft einen Boss schwächer: boss/core/swing.js)
     body.heal();
     const before = life.currentValue;
     fixed = entity.id;
