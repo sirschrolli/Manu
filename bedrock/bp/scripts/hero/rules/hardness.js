@@ -13,6 +13,7 @@ import { alive } from "../../core/combat.js";
 import { onDamage } from "../../core/damage.js";
 import * as effects from "../../core/effects.js";
 import { everyone } from "../../core/everyone.js";
+import { swap } from "../../core/quiet.js";
 import { onJoin, setStats } from "../../core/stats.js";
 import { book } from "../../core/store.js";
 import { t, tell } from "../../core/text.js";
@@ -107,5 +108,5 @@ const splashed = entity => [...bottles.values()].some(({ at, dimension, reach })
 /** Kommt, was dieses Wesen gerade trifft, wohl aus einer Flasche? (mobs/undead.js) */
 answer("splashed", ({ entity }) => bottles.size > 0 && splashed(entity));
 world.beforeEvents.effectAdd.subscribe(event => {
-  if (bottles.size && event.duration > 1 && splashed(event.entity)) event.duration = Math.max(1, Math.round(event.duration * RULES.POTION));
+  if (bottles.size && !swap.on && event.duration > 1 && splashed(event.entity)) event.duration = Math.max(1, Math.round(event.duration * RULES.POTION));
 });
