@@ -6,7 +6,7 @@ import { world } from "@minecraft/server";
 import { gameTime } from "../../core/clock.js";
 import { book } from "../../core/store.js";
 import { report } from "../../core/time.js";
-import { lock, unlock } from "../../core/vault.js";
+import { lock, still, unlock } from "../../core/vault.js";
 
 export const PIGEON = "kingdomsatwar:carrier_pigeon";
 export const OUTBOUND = 0, DELIVERING = 1, HOMEWARD = 2, HOMECOMING = 3;
@@ -14,7 +14,7 @@ export const OUTBOUND = 0, DELIVERING = 1, HOMEWARD = 2, HOMECOMING = 3;
 const AGAIN = 100;
 const FLIGHT = "kaw:flight", VERSION = "kaw:flight_version", CARGO = "kingdomsatwar:cargo";
 
-/** Nummer -> { id, o, on: Herr, r, rn: Empfänger, p: Ort statt eines Spielers, stage, due, until, from: [x, z], v, s: Bauwerk, item: wie die Post heißt } */
+/** Nummer -> { id, o, on: Herr, r, rn: Empfänger, p: Ort statt eines Spielers, stage, due, until, from: [x, z], v, s: Bauwerk, item: wie die Post heißt, empty: abgegeben } */
 const post = book("kaw:post", () => ({ next: 1, flights: {} }));
 export function keep() {
   post.touch();
@@ -77,20 +77,35 @@ export function enter(pigeon, flight) {
   keep();
   return post.data.flights[id];
 }
+/** So viele beendete Reisen bleiben im Gedächtnis: Nummer -> die Fassung, die heimkam (siehe `retire`). */
+const PAST = 60;
 /** Die Reise ist zu Ende; die Taube ist wieder eine gewöhnliche. */
 export function close(flight, pigeon) {
+  const past = (post.data.past ??= {}), known = Object.keys(past);
+  if (known.length >= PAST) delete past[known[0]];
+  past[flight.id] = flight.v;
   delete post.data.flights[flight.id];
   keep();
   if (flight.s) world.structureManager.delete(flight.s);
-  if (!pigeon?.isValid) return;
+  if (pigeon?.isValid) release(pigeon);
+}
+function release(pigeon) {
   pigeon.setDynamicProperty(FLIGHT, undefined);
   pigeon.setDynamicProperty(VERSION, undefined);
 }
 /** Gilt dieses Wesen noch – oder ist es nach einem Absturz ein Doppel? */
 export const isCurrent = pigeon => (flightOf(pigeon)?.v ?? 0) === pigeon.getDynamicProperty(VERSION);
+/** Für eine Taube, deren Reise das Buch nicht mehr kennt. Kam eine neuere Fassung von ihr heim, während ihr Land entladen war, ist sie ein Doppel und geht (wahr); sonst ist sie wieder eine gewöhnliche. */
+export function retire(pigeon) {
+  const last = post.data.past?.[pigeon.getDynamicProperty(FLIGHT)];
+  if (last === undefined || last === pigeon.getDynamicProperty(VERSION)) return release(pigeon), false;
+  pigeon.remove();
+  return true;
+}
 
 /** Außer Sicht: Die Taube verschwindet aus der Welt und liegt mit ihrer Post im Buch. Falsch: Es ging gerade nicht, sie bleibt. */
 export function stow(pigeon, flight) {
+  if (still(pigeon)) return false;                                           // (der Empfänger ging, und sein Land steht still: So gilt weiter die vorige Fassung, siehe checkPost)
   const { structureManager } = world, before = flight.s;
   try {
     const name = `kaw:post_${flight.id}_${(flight.v + 1) % 2}`;
@@ -117,6 +132,10 @@ export function fetch(flight, dimension, at) {
   if (!pigeon) return undefined;
   flight.v += 1;
   pigeon.setDynamicProperty(VERSION, flight.v);
+  if (flight.empty) {                                                        // (ihr Land wurde entladen, ehe sie nach dem Abgeben neu verstaut war)
+    pouch(pigeon).clearAll();
+    show(pigeon, 0);
+  }
   pigeon.teleport(at);
   keep();
   return pigeon;

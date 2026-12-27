@@ -2,7 +2,7 @@
 // anderes mitkommt: Das Spiel nimmt in ein Bauwerk alles mit, was auch nur in seinen Block hineinragt, auch einen Gegenstand, der gerade
 // vorbeifliegt, und stellte es beim Herausholen ein zweites Mal hin (gemessen). Nur Spieler nimmt es nie mit.
 //
-//   lock(name, entity)                      hebt es auf; das Wesen steht danach noch, wo es stand. Wirft, wenn die Gegend nicht geladen ist
+//   lock(name, entity)                      hebt es auf; das Wesen steht danach noch, wo es stand. Wirft, wenn die Gegend nicht geladen ist oder stillsteht (`still(entity)`)
 //   unlock(name, dimension, at, isIt)       stellt es hin und gibt das Wesen zurück, für das `isIt` wahr ist (undefined: Es kam keins heraus)
 import { StructureSaveMode, world } from "@minecraft/server";
 
@@ -25,7 +25,18 @@ function freeBlock(entity) {
   return here;
 }
 
+/** Ging eben der Letzte, steht sein Land noch eine Weile da, aber still. Ein Bauwerk bliebe dann leer, ohne jeden Fehler (gemessen: tests/aufheben_still.js) – die Brieftaube samt Post, der ganze
+ *  Rucksack wären für immer fort. Wer hier `true` bekommt, lässt alles, wie es ist: Es gilt weiter die vorige Fassung. */
+export function still(entity) {
+  try {
+    return !entity.dimension.isChunkLoaded(entity.location);
+  } catch {
+    return true;                                             // gar nicht mehr da
+  }
+}
+
 export function lock(name, entity) {
+  if (still(entity)) throw new Error(`„${name}“: Das Land steht still, hier lässt sich nichts aufheben`);
   const home = { ...entity.location }, spot = freeBlock(entity), moved = !same(spot, block(home));
   try {
     if (moved) entity.teleport(middle(spot));

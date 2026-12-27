@@ -120,6 +120,11 @@ pet(PIG, {
   food: ["minecraft:brown_mushroom"], chance: 3, heal: 2, rest: "sit", sits: false, hint: "kaw.begleiter.truffle_pig.hint", every: 20,
   eats: state => sound(state.pet.dimension, "mob.pig.say", state.pet.location, { volume: 1, pitch: 1.05 }),
   spawn: (state, cause) => cause !== "Born" && wait(state, rand(600, 1800)),
+  // Ging sein Land fort, während es grub, weiß niemand mehr davon: Es lässt den Baum und geht wieder seiner Wege
+  load(state) {
+    pose(state.pet, "dig", false);
+    resume(state);
+  },
   tick(state) {
     const { pet: pig } = state;
     if (hunts.has(pig.id) || isYoung(pig) || isTame(pig) && modeOf(pig) === SIT) return;

@@ -9,11 +9,14 @@ import { menuEntry, openHub } from "../core/hub.js";
 import { creatureIcon } from "../core/icons.js";
 import { list } from "../core/menu.js";
 import { ownerId } from "../core/owner.js";
+import { mountBelow } from "../core/riding.js";
 import { book } from "../core/store.js";
 import { actionbar, join, t, tell } from "../core/text.js";
 import { every, guard, later, now, report, wait } from "../core/time.js";
 import { flat } from "../core/vec.js";
 import { particle } from "../core/fx.js";
+import { ARENAS } from "../data/arenas.js";
+import { footing } from "../world/ground.js";
 
 const OWNER = "kaw:owner", OWNER_NAME = "kaw:owner_name";
 const companions = book("kaw:companions", () => ({}));                       // Herr -> { Wesen -> { t, n, d, at, m } }
@@ -152,6 +155,18 @@ world.afterEvents.entityDie.subscribe(({ deadEntity }) => void (deadEntity.isVal
 const SOFT = /short_grass|tall_grass|fern|flower|tulip|dandelion|poppy|orchid|allium|bluet|daisy|carpet|snow_layer|sapling|torch|rail$|roots|bush|petals|leaf_litter/;
 /** Hindurchgehen: Luft und niedrige Pflanzen. */
 export const isOpen = block => !!block && (block.isAir || !block.isLiquid && SOFT.test(block.typeId));
+/** Passt sein ganzer Leib (`half`: halbe Größe) hierher, ohne in einer Wand zu stecken? Laub ist keine. */
+function fits(dimension, { x, y, z }, half) {
+  for (let h = Math.floor(y + 0.5); h < y + 2 * half.y - 0.1; h++) for (let a = Math.floor(x - half.x + 0.1); a <= x + half.x - 0.1; a++) for (let b = Math.floor(z - half.z + 0.1); b <= z + half.z - 0.1; b++) {
+    try {
+      const block = dimension.getBlock({ x: a, y: h, z: b });
+      if (block && !isOpen(block) && !block.isLiquid && !/leaves/.test(block.typeId)) return false;
+    } catch {
+      // über dem Dach der Welt oder nicht geladen: Dort ist keine Wand
+    }
+  }
+  return true;
+}
 /** Ein freier Platz auf festem Boden, gut `distance` Blöcke neben `at` (sonst `at` selbst). */
 export function besides(dimension, at, distance = 2, height = 2) {
   const start = Math.random() * Math.PI * 2;
@@ -179,9 +194,34 @@ export const onCall = fn => void callers.push(fn);
 const lastCall = new Map();
 export const CALL_PAUSE = 600;
 
+/** In eine Kampfwelt folgt niemand, wie in Java: Am Ende des Kampfs räumt sie alles fort, was kein Kämpfer ist – auch einen ausgewachsenen Drachen (bis 1.0.10 war er dann verloren). */
+function refused(player) {
+  if (!(player.dimension.id.replace("kingdomsatwar:", "") in ARENAS)) return false;
+  actionbar(player, "§5", t("message.kingdomsatwar.boss_arena.forbidden"));
+  return true;
+}
+
 /** So weit um die Stelle im Buch wird gesucht, erst nah, dann weit (Blöcke). Weiter kommt ein Tier nicht, das sich noch regte, als niemand mehr hinsah. */
 const SEARCH = [16, 56];
-/** Holt einen Gefährten an die Seite seines Herrn und gibt ihn zurück – auch aus einer Gegend oder Welt, die gerade nicht geladen ist (`search`: dann vorher rufen). */
+/** Wer Flügel hat, den trägt auch die Luft. */
+const WINGS = /_dragon$|[:_](griffin|raven|owl|parrot|pigeon)$/;
+/** Wo ein Gerufener hinkommt – oder nichts, wenn es ihm dort schlecht bekäme. */
+function spotFor(entity, { dimension, location: at }) {
+  const size = entity.getAABB().extent, distance = 2.5 + size.x * 2, height = Math.ceil(size.y * 2);
+  let spot = besides(dimension, at, distance, height);
+  if (spot.x !== at.x || spot.z !== at.z) return spot;
+  // Neben ihm ist kein Platz. Sitzt er auf seinem Drachen, ist dort nur Luft: Wer keine Flügel hat, kommt auf den Grund darunter, sonst stürzte der Wolf zu Tode
+  spot = { x: Math.floor(at.x) + 0.5, y: at.y, z: Math.floor(at.z) + 0.5 };
+  if (!WINGS.test(entity.typeId)) {
+    const below = footing(dimension, spot, 400);
+    if (!below || /lava$/.test(below.typeId)) return undefined;
+    spot.y = Math.min(at.y, below.y + 1);
+  }
+  // Steht er in einem engen Stollen, steckte ein großer Drache in der Wand und erstickte
+  return fits(dimension, spot, size) ? spot : undefined;
+}
+/** Holt einen Gefährten an die Seite seines Herrn und gibt ihn zurück – auch aus einer Gegend oder Welt, die gerade nicht geladen ist (`search`: dann vorher rufen).
+ *  `undefined`: Er ist nirgends zu finden; `false`: Dort ist kein Platz für ihn. */
 export async function bringTo(player, id, search) {
   const entry = companions.data[player.id]?.[id], areas = world.tickingAreaManager;
   if (!entry) return undefined;
@@ -207,9 +247,15 @@ export async function bringTo(player, id, search) {
       entity = world.getEntity(id);
     }
   }
-  if (!entity?.isValid || !player.isValid) return void drop();
-  const size = entity.getAABB().extent;
-  entity.teleport(besides(player.dimension, player.location, 2.5 + size.x * 2, Math.ceil(size.y * 2)), { dimension: player.dimension, facingLocation: player.location });
+  if (!entity?.isValid || !player.isValid || refused(player)) return void drop();      // (vielleicht zog ihn ein Hort zu sich, während wir suchten)
+  const spot = spotFor(entity, player);
+  if (!spot) {
+    actionbar(player, "§c", t("siege.kingdomsatwar.no_room", nameOf(entity)));
+    lastCall.delete(player.id);
+    drop();
+    return false;
+  }
+  entity.teleport(spot, { dimension: player.dimension, facingLocation: player.location });
   await wait(2);
   drop();
   entity = world.getEntity(id) ?? entity;
@@ -221,17 +267,20 @@ export async function bringTo(player, id, search) {
 /** Ruft einen Gefährten (Knopf im Hauptmenü). */
 export async function call(player, id) {
   const entry = companions.data[player.id]?.[id];
-  if (!entry) return false;
+  if (!entry || refused(player)) return false;
   const left = (lastCall.get(player.id) ?? -CALL_PAUSE) + CALL_PAUSE - now();
   if (left > 0) {
     actionbar(player, "§7", t("kaw.begleiter.call.wait", Math.ceil(left / 20)));
     return false;
   }
+  // (sitzt er schon auf ihm, hörte der Drache sonst auf, ihm zu gehorchen, und folgte ihm)
+  const mount = mountBelow(player);
+  if (mount?.id === id) return actionbar(player, "§a", t("kaw.begleiter.call.came", nameOf(mount))), true;
   lastCall.set(player.id, now());
   const entity = await bringTo(player, id, () => actionbar(player, "§7", t("kaw.begleiter.call.search")));
   if (!player.isValid) return false;
   if (entity) actionbar(player, "§a", t("kaw.begleiter.call.came", nameOf(entity)));
-  else tell(player, "§c", t("kaw.begleiter.call.lost", entry.n || { translate: `entity.${entry.t.replace("minecraft:", "")}.name` }));
+  else if (entity === undefined && !refused(player)) tell(player, "§c", t("kaw.begleiter.call.lost", entry.n || { translate: `entity.${entry.t.replace("minecraft:", "")}.name` }));
   return !!entity;
 }
 

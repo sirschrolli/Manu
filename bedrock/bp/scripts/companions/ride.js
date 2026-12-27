@@ -87,6 +87,7 @@ every(5, () => {
       falling.delete(id);
       if (player.isValid && (player.getEffect("slow_falling")?.duration ?? 99) <= 30) player.removeEffect("slow_falling");
       if (player.isValid) later(10, () => landed.delete(id), "gelandet");
+      else landed.delete(id);                                                // (wer im Sinken geht, stürzte sonst bis zum Neustart nie wieder)
       continue;
     }
     landed.add(id);
@@ -133,7 +134,7 @@ world.beforeEvents.playerLeave.subscribe(({ player }) => {
   if (mount) player.setDynamicProperty(LOCKED, mount.id);
 });
 /** Für Proben: `forget` vergisst, dass jemand aufsitzt (so findet ein Tier seinen Reiter nach dem Laden vor). */
-export const tests = { LOCKED, pickUp, forget: entity => mounts.delete(entity.id) };
+export const tests = { LOCKED, pickUp, landed, forget: entity => mounts.delete(entity.id) };
 
 // ------------------------------------------------------------------------------------------- Durch ein Tor
 /** Welten, in die ein Tor führt. Kampfwelten, Dungeons und das Spiegelreich betritt man allein. */

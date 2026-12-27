@@ -91,6 +91,8 @@ pet(FOX, {
   },
   eats: state => sound(state.pet.dimension, "mob.fox.eat", state.pet.location, { volume: 1 }),
   tamed: state => state.pet.setDynamicProperty(NEXT, gameTime() + Math.round(rand(3000, 9000))),
+  // Ging sein Land fort, während er grub, steht er sonst da, bis sein Herr ihm auf zwölf Blöcke nahe kommt
+  load: state => isTame(state.pet) && resume(state),
   tick(state, owner) {
     const { pet: fox } = state;
     if (!owner || digging.has(fox.id) || isYoung(fox) || modeOf(fox) === SIT || targetOf(fox)) return;

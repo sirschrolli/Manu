@@ -231,7 +231,9 @@ world.beforeEvents.playerLeave.subscribe(guard("Wirkungen sichern", event => {
 world.afterEvents.playerLeave.subscribe(event => holders.delete(event.playerId));
 world.afterEvents.playerSpawn.subscribe(guard("Wirkungen laden", ({ player, initialSpawn }) => {
   if (!initialSpawn) return;
-  for (const [kind, [ticks, amplifier]] of Object.entries(read(player, KEY, {}))) give(player, kind, ticks, amplifier, { quiet: true });
+  // (War sie beim Gehen eben vorbei, aber noch nicht aufgeräumt, stehen da Ticks unter null, und die hießen „für immer“: So endet sie gleich, mit allem, was dazugehört – auch bei dem, der
+  //  seit der 1.0.10 so dasteht, denn für immer schadet mit Absicht nichts)
+  for (const [kind, [ticks, amplifier]] of Object.entries(read(player, KEY, {}))) give(player, kind, kinds.get(kind)?.harmful && ticks > FOREVER / 2 ? 1 : Math.max(1, ticks), amplifier, { quiet: true });
 }));
 world.afterEvents.entityDie.subscribe(guard("Wirkungen beim Tod", ({ deadEntity }) => {
   const holder = holders.get(deadEntity.id);

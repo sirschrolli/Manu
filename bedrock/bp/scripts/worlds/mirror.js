@@ -6,6 +6,7 @@ import { emit } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { everyoneIn } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
+import { dismount } from "../core/riding.js";
 import { book } from "../core/store.js";
 import { actionbar, t } from "../core/text.js";
 import { every, guard, soon } from "../core/time.js";
@@ -72,7 +73,7 @@ async function enter(player, block) {
   const realm = world.getDimension(REALM), goal = from(hall, ARRIVAL, 0.5);
   await veiled(player, (async () => {
     if (!hall.built) await raiseHall(hall, realm);
-    await docked(realm, goal, () => player.isValid && player.teleport({ ...goal, y: FLOOR }, { dimension: realm, rotation: { x: 0, y: 180 } }));
+    await docked(realm, goal, () => player.isValid && (dismount(player), player.teleport({ ...goal, y: FLOOR }, { dimension: realm, rotation: { x: 0, y: 180 } })));
   })(), { to: "mirror" });
   await system.waitTicks(20);
   if (!player.isValid) return;
@@ -86,6 +87,7 @@ async function leave(player) {
   await veiled(player, docked(dimension, goal, () => {
     const y = goal.y ?? (dimension.getTopmostBlock({ x: Math.floor(goal.x), z: Math.floor(goal.z) })?.y ?? 100) + 1;
     if (!player.isValid) return;
+    dismount(player);
     player.teleport({ x: goal.x, y, z: goal.z }, { dimension, rotation: { x: 0, y: goal.yaw } });
     if (hall) {
       delete hall.back[player.id];

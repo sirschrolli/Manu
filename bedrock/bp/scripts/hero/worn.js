@@ -59,7 +59,7 @@ export function pieces(player) {
   }
   return found;
 }
-world.afterEvents.playerLeave.subscribe(event => [lists, dressed].forEach(map => map.delete(event.playerId)));
+world.afterEvents.playerLeave.subscribe(event => [lists, dressed, unpacked].forEach(map => map.delete(event.playerId)));
 /** Ein Fluch im Dungeon kann allen Schmuck verstummen lassen (`answer("jewels_silent", …)`). */
 export const silent = player => ask("jewels_silent", { player }, false);
 export const wears = (player, name) => pieces(player).includes(name) && !silent(player);
@@ -92,7 +92,7 @@ function dress(player, part, stack) {
   show(player, part, stack);
 }
 /** Wessen Rucksack gerade nicht am Rücken hängt, sondern offen vor ihm steht. */
-const unpacked = new Set();
+export const unpacked = new Set();
 export function showPack(player, visible) {
   if (visible) unpacked.delete(player.id);
   else unpacked.add(player.id);

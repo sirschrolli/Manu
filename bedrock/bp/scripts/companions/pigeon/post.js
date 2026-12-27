@@ -19,7 +19,7 @@ import { forget, note } from "../bond.js";
 import { creatureOf } from "../creatures.js";
 import { FOLLOW } from "../pets.js";
 import { steer } from "../wings.js";
-import { DELIVERING, HOMECOMING, HOMEWARD, OUTBOUND, close, enter, fetch, flightOf, flights, handOver, isCurrent, keep, pickUp, retreat, stow, travels } from "./ledger.js";
+import { DELIVERING, HOMECOMING, HOMEWARD, OUTBOUND, close, enter, fetch, flightOf, flights, handOver, isCurrent, keep, pickUp, retire, retreat, stow, travels } from "./ledger.js";
 
 const OVER = "minecraft:overworld";
 /** Blöcke je Tick; kürzester und längster Weg; so lange steigt sie auf, so lange sucht sie im Anflug; Geduld; so oft sieht sie nach (Ticks). */
@@ -115,9 +115,10 @@ function give(pigeon, player) {
   if (given) sound(player.dimension, "random.pop", player.location, { volume: 0.4, pitch: 1.2 });
   return !!given;
 }
+/** Die Post ist abgegeben. (`empty`: Das gilt auch für die Fassung im Bauwerk, in der sie noch steckt, bis die Taube außer Sicht ist.) */
 function homeward(flight, from) {
   const back = Math.hypot(flight.from[0] - from.x, flight.from[1] - from.z);
-  Object.assign(flight, { stage: HOMEWARD, due: gameTime() + DEPART + travel(back), back: [Math.round(from.x), Math.round(from.z)] });
+  Object.assign(flight, { stage: HOMEWARD, due: gameTime() + DEPART + travel(back), back: [Math.round(from.x), Math.round(from.z)], empty: true });
   keep();
 }
 /** Sie ist bei ihm: Der Empfänger bekommt die Post – oder sie ist daheim. */
@@ -222,12 +223,13 @@ export function checkPost() {
 }
 every(20, guard("Taubenpost", checkPost), "Taubenpost");
 
-/** Für `load`: Eine Taube mit Reise, die noch in der Welt steht – ein Rest vom letzten Mal. Gilt sie noch, geht sie zurück ins Buch, sonst ist sie ein Doppel. */
+/** Für `load`: Eine Taube mit Reise, die noch in der Welt steht – ein Rest vom letzten Mal. Gilt sie noch, geht sie zurück ins Buch, sonst ist sie ein Doppel (auch wenn die Reise inzwischen
+ *  zu Ende ist: Der Empfänger ging, kaum dass sie abgegeben hatte, und nahm sein Land mit). */
 export function stray(state) {
   const { pet: pigeon } = state;
   if (!travels(pigeon) || state.errand) return false;
   const flight = flightOf(pigeon);
-  if (!flight) return false;
+  if (!flight) return retire(pigeon);
   if (!isCurrent(pigeon)) pigeon.remove();
   else retreat(pigeon, flight);
   return true;

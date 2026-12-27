@@ -12,7 +12,7 @@ import { gameTime } from "../core/clock.js";
 import { alive } from "../core/combat.js";
 import { book, crashed } from "../core/store.js";
 import { every, report } from "../core/time.js";
-import { lock, unlock } from "../core/vault.js";
+import { lock, still, unlock } from "../core/vault.js";
 
 /** Rucksack -> das Wesen, das offen dasteht, und wie viele Plätze es hat. */
 export const KINDS = {
@@ -88,6 +88,7 @@ function prune(id, own) {
 // ------------------------------------------------------------------------------------------------ sichern
 /** Sichert den Inhalt dieses Wesens als neue Fassung. `false`: Es ging nicht (nicht geladen) – alles bleibt, wie es ist. */
 export function store(entity) {
+  if (still(entity)) return false;                                           // (sein Besitzer ging, und das Land steht still: Diese Fassung bliebe leer)
   const id = idOf(entity), own = known(id), v = own.top + 1;
   try {
     lock(nameOf(id, v), entity);

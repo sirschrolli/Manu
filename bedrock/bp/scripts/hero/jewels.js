@@ -154,6 +154,8 @@ export function execute(player, hit) {
 const wreaths = new Map();
 export const starsOf = player => wreaths.get(player.id)?.[0] ?? 0;
 
+/** Waffen, die ein Mitspieler wirft und wieder aufhebt: Sie prallen nicht ab. Zurück flöge ein neues Geschoss, und seine – benannt, verzaubert – wäre fort. */
+const KEPT = /trident$|^kingdomsatwar:thrown_/;
 /** Bevor ein Hieb oder Geschoss ihn erreicht. Gibt `true` zurück, wenn es ihn gar nicht trifft (Schattentanz, Spiegelbann). */
 export function jewelsDefend(player, hit) {
   const { attacker, projectile, cause, melee } = hit;
@@ -165,7 +167,7 @@ export function jewelsDefend(player, hit) {
     soon(() => dodge(player, from), "Schattentanz");
     return true;
   }
-  if (projectile && projectile.typeId !== "minecraft:shulker_bullet" && has(player, "spell_mirror") && roll(player, JEWEL.MIRROR_CHANCE)) {
+  if (projectile && projectile.typeId !== "minecraft:shulker_bullet" && !(isPlayer(attacker) && KEPT.test(projectile.typeId)) && has(player, "spell_mirror") && roll(player, JEWEL.MIRROR_CHANCE)) {
     const { typeId } = projectile, v = projectile.getVelocity(), speed = Math.max(0.6, Math.hypot(v.x, v.y, v.z));
     soon(() => mirror(player, projectile, typeId, attacker, speed), "Spiegelbann");
     return true;

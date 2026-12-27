@@ -98,7 +98,7 @@ world.afterEvents.playerCraftRecipe.subscribe(guard("Rucksack gewerkt", ({ playe
 
 /** Was fehlt, seit er dort steht, steckt in dem, was er mitnahm – oder ist darin aufgegangen. */
 const lost = ({ player, had }) => {
-  const now = carried(player);
+  const now = new Set([player, ...everyone()].flatMap(who => [...carried(who).keys()]));      // (auch wer ihn aufhob, weil er ihm hingeworfen wurde)
   return [...had].filter(([id, stamp]) => !now.has(id) && filled(id, stamp) && ![...lying.values()].some(own => own.id === id));
 };
 export function settle(own) {

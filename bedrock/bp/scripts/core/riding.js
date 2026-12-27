@@ -9,3 +9,6 @@ export function mountBelow(entity) {
     return undefined;
   }
 }
+/** Absteigen, ehe ein Script ihn in eine andere Welt setzt: Sonst zieht ihn sein Reittier im nächsten Tick an seine alten Koordinaten, nur eben drüben – in den Fels oder über das Nichts
+ *  (gemessen: tests/reiter_teleport.js). */
+export const dismount = entity => void mountBelow(entity)?.getComponent("minecraft:rideable")?.ejectRider(entity);

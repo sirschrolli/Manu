@@ -36,7 +36,8 @@ const STONE = any("stone", "granite", "diorite", "andesite", "tuff", "deepslate"
 const ROD = block => block.typeId.endsWith("lightning_rod");
 
 function nearby(block, radius, test) {
-  for (let y = -radius; y <= radius; y++) for (let x = -radius; x <= radius; x++) for (let z = -radius; z <= radius; z++) {
+  const { min, max } = block.dimension.heightRange;                         // (unter dem Boden der Welt gibt es nichts nachzusehen: Der Fehler hielt auch alle Eier danach auf)
+  for (let y = Math.max(-radius, min - block.y); y <= Math.min(radius, max - 1 - block.y); y++) for (let x = -radius; x <= radius; x++) for (let z = -radius; z <= radius; z++) {
     if (!x && !y && !z) continue;
     const other = block.offset({ x, y, z });
     if (other && !other.isAir && test(other)) return true;

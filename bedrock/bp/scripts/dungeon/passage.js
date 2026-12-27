@@ -8,6 +8,7 @@ import { alive, doom } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
 import { epitaph } from "../core/epitaph.js";
 import { particle, sound } from "../core/fx.js";
+import { dismount } from "../core/riding.js";
 import { stat } from "../core/stats.js";
 import { actionbar, t, title } from "../core/text.js";
 import { every, guard, later, report, soon, stop, wait } from "../core/time.js";
@@ -132,6 +133,7 @@ export async function travel(player, dungeon, back, { patience = PATIENCE } = {}
       there = true;
       dungeon.remember(player, back);
       const to = entryOf(dungeon, 0);
+      dismount(player);                                                      // (saß er im Dunkeln noch auf)
       player.teleport(to, { dimension: dungeon.dimension, rotation: { x: 0, y: 0 }, keepVelocity: false });
       cool(player);
       for (let i = 0; i < 100 && player.isValid && !dungeon.contains(player); i += 2) await wait(2);
@@ -177,6 +179,7 @@ export function sendHome(player, dungeon) {
   const back = dungeon?.returnOf(player);
   cool(player);
   if (back) {
+    dismount(player);
     player.teleport({ x: back.x, y: back.y, z: back.z }, { dimension: world.getDimension(back.d), rotation: { x: 0, y: back.yaw }, keepVelocity: false });
     // (steht er noch darin, vergisst der Dungeon den Rückweg erst, wenn er draußen ist, siehe unten: Der Wechsel der Welt dauert ein paar Ticks, und versetzt ihn
     // darin noch etwas anderes, bleibt er hier – dann soll ihn das Tor beim nächsten Mal doch wieder vor seinen Schlund bringen)

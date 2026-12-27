@@ -48,6 +48,7 @@ pet(SALAMANDER, {
   food: ["minecraft:magma_cream"], chance: 3, heal: 4, rest: "bask", hint: "kaw.begleiter.ember_salamander.hint",
   eats: state => sound(state.pet.dimension, "entity.ember_salamander.ambient", state.pet.location, { volume: 0.8, pitch: 1.3 }),
   hurt: state => (!isTame(state.pet) || modeOf(state.pet) !== SIT) && bask(state, 0),
+  load: state => (!isTame(state.pet) || modeOf(state.pet) !== SIT) && bask(state, 0),      // (sonnte er sich, als sein Land fortging, wüsste sonst niemand, wann er aufstehen soll)
   tick(state) {
     const { pet: me } = state, glow = hasPose(me, "bask");
     if (chance(glow ? 0.6 : 0.25)) particle(me.dimension, chance(1 / 3) ? "smoke" : "small_flame", { x: me.location.x + rand(-0.25, 0.25), y: me.location.y + 0.3, z: me.location.z + rand(-0.25, 0.25) }, { motion: { x: 0, y: 0.02, z: 0 } });
