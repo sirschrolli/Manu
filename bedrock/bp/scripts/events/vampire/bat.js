@@ -183,12 +183,14 @@ world.beforeEvents.playerInteractWithEntity.subscribe(guard("Fledermaus: Hände 
 world.beforeEvents.playerBreakBlock.subscribe(guard("Fledermaus: Hände weg", forbid));
 
 // ------------------------------------------------------------------------------------------- In der Luft noch einmal springen
-const presses = new Map();
+/** So schnell (Ticks) muss das zweite Mal kommen – so schnell wie bei Minecraft das zum Fliegen. Ein Sprung dauert zwölf: Damit galt auch, wer im Laufen hüpft und die Taste einen Hauch vor
+ *  dem Aufkommen wieder drückt, und wurde mitten im Rennen zur Fledermaus. */
+const TWICE = 7, presses = new Map();
 world.afterEvents.playerButtonInput.subscribe(guard("Fledermaus: Sprung", ({ player, button, newButtonState }) => {
   if (button !== "Jump" || newButtonState !== "Pressed" || !isVampire(player) || isBat(player)) return;
   const now = gameTime(), last = presses.get(player.id) ?? -99;
   presses.set(player.id, now);
-  if (now - last > 12 || player.isOnGround || player.isInWater || player.isGliding || player.isFlying || player.isClimbing || riding(player)) return;
+  if (now - last > TWICE || player.isOnGround || player.isInWater || player.isGliding || player.isFlying || player.isClimbing || riding(player)) return;
   const chest = player.getComponent("minecraft:equippable")?.getEquipment("Chest");
   if (chest && /elytra|wings|glider/.test(chest.typeId)) return;
   transform(player);
