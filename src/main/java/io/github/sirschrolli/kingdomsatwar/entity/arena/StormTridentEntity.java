@@ -50,6 +50,8 @@ public class StormTridentEntity extends AbstractArrow {
     private boolean dealtDamage;
     private boolean burst;
     private float damage = PLAYER_DAMAGE;
+    /** Aus Ventors Hand: Den hebt niemand auf – auch der nicht, dessen Spiegelschild ihn zurückwirft (seit 1.1; vorher behielt er ihn). */
+    private boolean ventors;
     public int clientReturnTicks;
 
     public StormTridentEntity(EntityType<? extends StormTridentEntity> type, Level level) {
@@ -76,7 +78,16 @@ public class StormTridentEntity extends AbstractArrow {
         trident.xRotO = trident.getXRot();
         trident.pickup = AbstractArrow.Pickup.DISALLOWED;
         trident.damage = damage;
+        trident.ventors = true;
         return trident;
+    }
+
+    @Override
+    public void setOwner(@Nullable Entity owner) {
+        super.setOwner(owner);
+        if (this.ventors) {
+            this.pickup = AbstractArrow.Pickup.DISALLOWED;              // (gehört er einem Spieler, gäbe Minecraft ihn sonst zum Aufheben frei)
+        }
     }
 
     @Override
@@ -104,6 +115,19 @@ public class StormTridentEntity extends AbstractArrow {
             if (!this.acceptableOwner(owner)) {
                 if (this.level() instanceof ServerLevel level && this.pickup == AbstractArrow.Pickup.ALLOWED) {
                     this.spawnAtLocation(level, this.getPickupItem(), 0.1f);
+                }
+                this.discard();
+                return;
+            }
+            // Ventors eigener, zurückgeworfen: Zum Spieler fliegt er nicht, er vergeht (Ventor greift sich nach einer Weile einen neuen)
+            if (this.ventors && !(owner instanceof VentorEntity)) {
+                this.discard();
+                return;
+            }
+            // der Werfer ist inzwischen in einer anderen Welt: Er hat ihn gleich wieder, statt dass der Dreizack ihm hier ins Leere nachfliegt
+            if (owner instanceof ServerPlayer away && away.level() != this.level()) {
+                if (this.pickup == AbstractArrow.Pickup.ALLOWED) {
+                    away.getInventory().placeItemBackInInventory(this.getPickupItem(), net.minecraft.util.Prediction.SERVER_ONLY);
                 }
                 this.discard();
                 return;
@@ -222,7 +246,8 @@ public class StormTridentEntity extends AbstractArrow {
 
     @Override
     protected boolean tryPickup(Player player) {
-        return super.tryPickup(player) || this.isNoPhysics() && this.ownedBy(player) && player.getInventory().add(this.getPickupItem());
+        return !this.ventors
+                && (super.tryPickup(player) || this.isNoPhysics() && this.ownedBy(player) && player.getInventory().add(this.getPickupItem()));
     }
 
     @Override
@@ -248,6 +273,7 @@ public class StormTridentEntity extends AbstractArrow {
         this.dealtDamage = input.getBooleanOr("DealtDamage", false);
         this.burst = input.getBooleanOr("Burst", false);
         this.damage = input.getFloatOr("Damage", PLAYER_DAMAGE);
+        this.ventors = input.getBooleanOr("Ventors", false);
     }
 
     @Override
@@ -256,6 +282,9 @@ public class StormTridentEntity extends AbstractArrow {
         output.putBoolean("DealtDamage", this.dealtDamage);
         output.putBoolean("Burst", this.burst);
         output.putFloat("Damage", this.damage);
+        if (this.ventors) {
+            output.putBoolean("Ventors", true);
+        }
     }
 
     @Override

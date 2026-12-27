@@ -735,6 +735,13 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         if ((this.watch != null || this.patrolHome != null) && this.tickCount % 20 == 0) {
             this.watchTick(level);
         }
+        // seit 1.1: Sein Heerhaufen ist längst vorbei (die Gegend war beim Abzug nicht geladen) – dann zieht auch er ab. Vorher kämpfte er
+        // für immer weiter, ohne Leiste und ohne Beute, und jeder Haufen, vor dem jemand floh, ließ seine Krieger in der Siedlung zurück
+        if (this.raid != null && !PATROL.equals(this.raid) && this.tickCount % 20 == 10
+                && !io.github.sirschrolli.kingdomsatwar.war.RealmRaids.underway(level, this.raid)) {
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, this.getX(), this.getY() + 1.0, this.getZ(), 10, 0.3, 0.6, 0.3, 0.02);
+            this.discard();
+        }
     }
 
     private boolean hasShield() {

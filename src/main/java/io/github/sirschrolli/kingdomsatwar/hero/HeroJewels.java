@@ -718,7 +718,7 @@ public final class HeroJewels {
         dir = dir.lengthSqr() < 1.0e-6 ? new Vec3(0.0, 1.0, 0.0) : dir.normalize();
         projectile.setPos(projectile.position().add(dir.scale(0.8)));
         projectile.setDeltaMovement(dir.scale(speed));
-        projectile.setOwner(player);
+        io.github.sirschrolli.kingdomsatwar.item.ThrownGear.turnedBy(projectile, player);
         projectile.needsSync = true;
         double x = projectile.getX();
         double y = projectile.getY();

@@ -154,6 +154,8 @@ public final class BossArenas {
             fighters.add(new Fighter(player.getUUID(), true, level.dimension(), player.position(), player.getYRot()));
             Vec3 spot = spots.get(i++);
             level.sendParticles(ParticleTypes.REVERSE_PORTAL, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.4, 0.8, 0.4, 0.05);
+            // (Papageien bleiben daheim: Beim ersten Treffer flögen sie dort von der Schulter und vergingen am Ende mit der Arena; seit 1.1)
+            io.github.sirschrolli.kingdomsatwar.dungeon.DungeonFollowers.leaveShoulders(player);
             player.teleport(new TeleportTransition(arena, spot, Vec3.ZERO, yawTowards(spot, look), 0.0f, TeleportTransition.DO_NOTHING));
             player.sendSystemMessage(pulled);
             player.sendSystemMessage(Component.translatable("message.kingdomsatwar.arena.rules").withStyle(ChatFormatting.GRAY));
@@ -230,6 +232,7 @@ public final class BossArenas {
         fight.add(new Fighter(player.getUUID(), true, level.dimension(), player.position(), player.getYRot()));
         fights.save(server);
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.4, 0.8, 0.4, 0.05);
+        io.github.sirschrolli.kingdomsatwar.dungeon.DungeonFollowers.leaveShoulders(player);
         player.teleport(new TeleportTransition(arena, spot, Vec3.ZERO, yawTowards(spot, Vec3.atBottomCenterOf(fight.center())), 0.0f,
                 TeleportTransition.DO_NOTHING));
         player.sendSystemMessage(Component.translatable("message.kingdomsatwar.boss_arena." + fight.kind().id() + ".pulled")
@@ -412,6 +415,10 @@ public final class BossArenas {
         AABB area = area(fight.center(), kind);
         if (won) {
             Vec3 loot = Vec3.atBottomCenterOf(lair != null ? lair.arenaLootSpot() : fight.lair().above());
+            // geworfene Waffen, die noch irgendwo stecken, kommen mit der Beute heim (seit 1.1; vorher vergingen sie mit der Arena)
+            arena.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class, area,
+                    io.github.sirschrolli.kingdomsatwar.item.ThrownGear::isWeapon)
+                    .forEach(shot -> io.github.sirschrolli.kingdomsatwar.item.ThrownGear.swallow(arena, shot));
             for (ItemEntity item : arena.getEntitiesOfClass(ItemEntity.class, area)) {
                 item.teleport(new TeleportTransition(home, loot.add((item.getRandom().nextDouble() - 0.5) * 2.0, 0.2,
                         (item.getRandom().nextDouble() - 0.5) * 2.0), Vec3.ZERO, 0.0f, 0.0f, TeleportTransition.PLACE_PORTAL_TICKET));

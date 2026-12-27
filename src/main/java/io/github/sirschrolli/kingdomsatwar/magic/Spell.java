@@ -261,7 +261,7 @@ public enum Spell implements StringRepresentable {
 
     private static boolean fireball(ServerLevel level, LivingEntity caster, int lv, float p) {
         Vec3 look = caster.getLookAngle();
-        Vec3 start = handPosition(caster);
+        Vec3 start = muzzle(level, caster);
         int count = lv >= 2 ? 3 : 1;
         for (int i = 0; i < count; i++) {
             float spread = count == 1 ? 0.0f : (i - 1) * 9.0f;
@@ -615,7 +615,9 @@ public enum Spell implements StringRepresentable {
                 return false;
             }
             Vec3 to = entity.getBoundingBox().getCenter().subtract(eye);
-            return to.length() <= range && to.normalize().dot(look) >= minDot;
+            // (wem man aus nächster Nähe ins Gesicht schaut, dessen Mitte liegt unter dem Kegel – vor einem steht er trotzdem; seit 1.1)
+            return to.length() <= range && (to.normalize().dot(look) >= minDot
+                    || entity.getBoundingBox().inflate(0.3).clip(eye, eye.add(look.scale(range))).isPresent());
         });
     }
 
@@ -636,6 +638,18 @@ public enum Spell implements StringRepresentable {
     private static Vec3 handPosition(LivingEntity caster) {
         Vec3 look = caster.getLookAngle();
         return caster.getEyePosition().add(look.scale(1.2)).add(0, -0.25, 0);
+    }
+
+    /**
+     * Wo ein Geschoss losfliegt: an der Spitze des Stabs. Steht dort oder davor schon jemand, dann dicht an den Augen – sonst begänne es
+     * hinter einem Gegner, der einen berührt, und flöge an ihm vorbei (seit 1.1).
+     */
+    private static Vec3 muzzle(ServerLevel level, LivingEntity caster) {
+        Vec3 eye = caster.getEyePosition().add(0, -0.1, 0);
+        Vec3 tip = handPosition(caster);
+        boolean close = !level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, tip).inflate(0.3), e -> e.isAlive() && canHit(caster, e)
+                && (e.getBoundingBox().contains(tip) || e.getBoundingBox().clip(eye, tip).isPresent())).isEmpty();
+        return close ? eye : tip;
     }
 
     private static void trail(ServerLevel level, Vec3 from, Vec3 to, ParticleOptions particle, int perBlock) {

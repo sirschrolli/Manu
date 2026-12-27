@@ -157,6 +157,7 @@ public final class MageArena {
             fighters.add(new Fighter(player.getUUID(), true, tower.dimension(), player.position(), player.getYRot()));
             Vec3 spot = spots.get(i++);
             tower.sendParticles(ParticleTypes.REVERSE_PORTAL, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.4, 0.8, 0.4, 0.05);
+            io.github.sirschrolli.kingdomsatwar.dungeon.DungeonFollowers.leaveShoulders(player);   // (Papageien bleiben daheim, seit 1.1)
             player.teleport(new TeleportTransition(arena, spot, Vec3.ZERO, 180.0f, 0.0f, TeleportTransition.DO_NOTHING));
             player.sendSystemMessage(pulled);
             player.sendSystemMessage(Component.translatable("message.kingdomsatwar.arena.rules").withStyle(ChatFormatting.GRAY));
@@ -325,6 +326,10 @@ public final class MageArena {
         if (won) {
             // die Beute landet im Sanktum, wo der Magier meditierte
             Vec3 loot = Vec3.atBottomCenterOf(fight.towerHome());
+            // geworfene Waffen, die noch irgendwo stecken, kommen mit heim (seit 1.1)
+            arena.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class, area,
+                    io.github.sirschrolli.kingdomsatwar.item.ThrownGear::isWeapon)
+                    .forEach(shot -> io.github.sirschrolli.kingdomsatwar.item.ThrownGear.swallow(arena, shot));
             for (ItemEntity item : arena.getEntitiesOfClass(ItemEntity.class, area)) {
                 item.teleport(new TeleportTransition(tower, loot.add((item.getRandom().nextDouble() - 0.5) * 2.0, 0.2,
                         (item.getRandom().nextDouble() - 0.5) * 2.0), Vec3.ZERO, 0.0f, 0.0f, TeleportTransition.PLACE_PORTAL_TICKET));

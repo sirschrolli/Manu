@@ -163,6 +163,21 @@ public final class TroopLoans {
         }
     }
 
+    /**
+     * Wer einen Geliehenen entlässt, schickt ihn zu seinem Herrn zurück (seit 1.1; vorher war der Soldat des Freundes samt Rüstzeug fort).
+     * @return ob er überhaupt geliehen war
+     */
+    public static boolean sendHome(ServerLevel level, SoldierEntity soldier) {
+        Groups groups = Groups.of(level.getServer());
+        Loan loan = groups.loans.get(soldier.getUUID());
+        if (loan == null) {
+            return false;
+        }
+        groups.loans.put(loan.soldier(), new Loan(loan.soldier(), loan.lender(), loan.borrower(), true));
+        check(level, soldier);
+        return true;
+    }
+
     /** Der Soldat ist gefallen oder entlassen: Die Leihe ist vorbei. */
     public static void ended(MinecraftServer server, UUID soldier) {
         Groups groups = Groups.of(server);

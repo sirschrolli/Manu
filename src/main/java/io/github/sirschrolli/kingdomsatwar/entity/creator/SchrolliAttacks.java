@@ -910,7 +910,7 @@ final class SchrolliAttacks {
                 Vec3 to = hub.subtract(shot.position());
                 double d = to.length();
                 if (d < 1.0) {
-                    shot.discard();
+                    io.github.sirschrolli.kingdomsatwar.item.ThrownGear.swallow(level, shot);
                     continue;
                 }
                 shot.setDeltaMovement(shot.getDeltaMovement().scale(0.95).add(to.scale(0.12 / d)));
@@ -2164,7 +2164,7 @@ final class SchrolliAttacks {
                     Vec3 to = boss.mark.subtract(shot.position());
                     double d = to.length();
                     if (d < 1.0) {
-                        shot.discard();
+                        io.github.sirschrolli.kingdomsatwar.item.ThrownGear.swallow(level, shot);
                         continue;
                     }
                     shot.setDeltaMovement(shot.getDeltaMovement().scale(0.93).add(to.scale(0.14 / d)));

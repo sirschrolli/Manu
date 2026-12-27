@@ -1036,7 +1036,8 @@ public class AsteriaEntity extends Monster implements io.github.sirschrolli.king
                 double d = to.length();
                 if (d < 1.0) {
                     level.sendParticles(ParticleTypes.REVERSE_PORTAL, shot.getX(), shot.getY(), shot.getZ(), 8, 0.1, 0.1, 0.1, 0.05);
-                    shot.discard();
+                    // (geworfene Waffen fallen als Gegenstand heraus, sie sind keine Pfeile)
+                    io.github.sirschrolli.kingdomsatwar.item.ThrownGear.swallow(level, shot);
                     continue;
                 }
                 shot.setDeltaMovement(shot.getDeltaMovement().scale(0.96).add(to.scale(0.14 / d)));

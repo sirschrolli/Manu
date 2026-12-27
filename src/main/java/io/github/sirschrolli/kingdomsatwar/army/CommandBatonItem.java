@@ -153,8 +153,12 @@ public class CommandBatonItem extends Item {
         if (player.level() instanceof ServerLevel level) {
             if (player.isSecondaryUseActive()) {
                 Component name = soldier.getDisplayName();
-                level.sendParticles(ParticleTypes.POOF, soldier.getX(), soldier.getY() + 1.0, soldier.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
-                soldier.discard();
+                // (ein Geliehener wird nicht entlassen, er geht zurück zu seinem Herrn)
+                if (!io.github.sirschrolli.kingdomsatwar.group.TroopLoans.sendHome(level, soldier)) {
+                    soldier.returnGear(level, player);
+                    level.sendParticles(ParticleTypes.POOF, soldier.getX(), soldier.getY() + 1.0, soldier.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
+                    soldier.discard();
+                }
                 player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.command.dismissed", name).withStyle(ChatFormatting.GRAY));
             } else {
                 player.sendOverlayMessage(soldier.statusMessage());

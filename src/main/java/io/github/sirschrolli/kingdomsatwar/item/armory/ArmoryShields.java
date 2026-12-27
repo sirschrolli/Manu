@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.item.armory;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.item.ThrownGear;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.HolderLookup;
@@ -135,7 +136,7 @@ public final class ArmoryShields {
 
     /**
      * Spiegelschild: das Geschoss prallt zurück – in Blickrichtung des Trägers, mit seiner Geschwindigkeit (mindestens einem
-     * Block je Tick) – und gehört nun dem Träger. Kostet einen Punkt Haltbarkeit.
+     * Block je Tick) – und gehört nun dem Träger (eine geworfene Waffe bleibt die ihres Werfers). Kostet einen Punkt Haltbarkeit.
      */
     public static boolean reflect(LivingEntity blocker, Projectile projectile) {
         if (blockingKind(blocker) != ArmoryShieldItem.Kind.MIRROR || projectile.getOwner() == blocker || !fromFront(blocker, projectile)
@@ -143,7 +144,8 @@ public final class ArmoryShields {
             return false;
         }
         double speed = Math.max(1.0, projectile.getDeltaMovement().length()) * 1.1;
-        projectile.deflect(ProjectileDeflection.AIM_DEFLECT, blocker, EntityReference.of(blocker), true, speed);
+        Entity owner = ThrownGear.isWeapon(projectile) ? projectile.getOwner() : blocker;
+        projectile.deflect(ProjectileDeflection.AIM_DEFLECT, blocker, EntityReference.of(owner), true, speed);
         ItemStack shield = blocker.getItemBlockingWith();
         if (shield != null) {
             shield.hurtAndBreak(1, blocker, blocker.getUsedItemHand());

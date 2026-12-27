@@ -794,7 +794,8 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
     private void deflect(ServerLevel level, Projectile shot) {
         Vec3 v = shot.getDeltaMovement();
         shot.setDeltaMovement(v.scale(-0.8).add(0.0, 0.2, 0.0));
-        shot.setOwner(this);
+        // (ein Dreizack mit Treue verging sonst bei ihm, und der Spieler sah ihn nie wieder)
+        io.github.sirschrolli.kingdomsatwar.item.ThrownGear.turnedBy(shot, this);
         shot.needsSync = true;
         DivineFx.sparks(level, shot.position(), 12, 0.3, 0.1);
         this.sound(level, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE, 1.6f, 1.6f);

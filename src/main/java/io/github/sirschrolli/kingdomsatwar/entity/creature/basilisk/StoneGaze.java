@@ -160,7 +160,9 @@ public final class StoneGaze {
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, user.getBoundingBox().inflate(range),
                 e -> e != user && e.isAlive() && e instanceof Enemy && !immune(e) && !petrified(e))) {
             Vec3 to = victim.getEyePosition().subtract(eyes);
-            if (to.lengthSqr() > range * range || to.normalize().dot(look) < cone || !user.hasLineOfSight(victim)) {
+            // (auf wem das Fadenkreuz liegt, den trifft der Blick auch aus nächster Nähe, wenn die Augen außerhalb des Kegels sind; seit 1.1)
+            boolean aimed = victim.getBoundingBox().inflate(0.3).clip(eyes, eyes.add(look.scale(range))).isPresent();
+            if (to.lengthSqr() > range * range || to.normalize().dot(look) < cone && !aimed || !user.hasLineOfSight(victim)) {
                 continue;
             }
             petrify(level, victim, ticks);

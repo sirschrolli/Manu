@@ -144,7 +144,7 @@ public final class CreatorGear {
         Vec3 back = owner != null ? owner.getEyePosition().subtract(shot.position()).normalize().scale(Math.max(0.8, v.length()))
                 : v.scale(-0.8);
         shot.setDeltaMovement(back);
-        shot.setOwner(player);
+        io.github.sirschrolli.kingdomsatwar.item.ThrownGear.turnedBy(shot, player);
         shot.needsSync = true;
         DivineFx.sparks(level, shot.position(), 14, 0.3, 0.12);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, shot.getX(), shot.getY(), shot.getZ(), 6, 0.2, 0.2, 0.2, 0.2);

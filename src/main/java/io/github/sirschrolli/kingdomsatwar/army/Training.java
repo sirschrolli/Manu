@@ -293,7 +293,8 @@ public final class Training {
         }
         SoldierType next = target != null ? target : promotion(soldier.getSoldierType());
         Cost cost = next == null ? null : promoteCost(soldier.getSoldierType(), next);
-        if (next == null || cost == null) {
+        // (ein Geliehener bleibt, was er ist: Ausgebildet ist er ein neuer Mann, und der gehörte für immer dem Falschen; seit 1.1)
+        if (next == null || cost == null || io.github.sirschrolli.kingdomsatwar.group.TroopLoans.loan(level.getServer(), soldier.getUUID()) != null) {
             return Recruitment.Result.MAX_RANK;
         }
         if (!canAfford(player, cost)) {

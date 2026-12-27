@@ -369,6 +369,7 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
 
     /** Der Mann des Heerbanns hat seinen Tag gedient: Er grüßt und geht heim (der Herr erfährt es). */
     private void goHome(ServerLevel level) {
+        this.returnGear(level, this.getOwner() instanceof Player lord && lord.isAlive() ? lord : null);
         if (this.getOwner() instanceof net.minecraft.server.level.ServerPlayer lord) {
             lord.sendSystemMessage(Component.translatable("reign.kingdomsatwar.levy_home", this.getDisplayName()).withStyle(ChatFormatting.GRAY),
                     true);
@@ -1573,6 +1574,25 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         this.playSound(SoundEvents.ARMOR_EQUIP_IRON.value(), 0.8f, 1.0f);
         this.salute();
         player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.soldier_equipped", this.getDisplayName(), given.getHoverName()));
+    }
+
+    /**
+     * Er geht (entlassen, oder sein Tag im Heerbann ist um): Was sein Herr ihm an Waffen gab, bekommt der zurück – ist er nicht da, liegt es
+     * am Boden. (Seit 1.1; vorher verschwand das Netheritschwert mit dem Mann.)
+     */
+    public void returnGear(ServerLevel level, @Nullable Player lord) {
+        for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
+            ItemStack gear = this.getItemBySlot(slot);
+            if (gear.isEmpty() || this.getDropChances().byEquipment(slot) <= 1.0f) {
+                continue;
+            }
+            this.setItemSlot(slot, ItemStack.EMPTY);
+            if (lord != null) {
+                lord.getInventory().placeItemBackInInventory(gear, Prediction.SERVER_ONLY);
+            } else {
+                this.spawnAtLocation(level, gear);
+            }
+        }
     }
 
     /**

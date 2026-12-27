@@ -244,6 +244,16 @@ public final class RealmRaids {
         level.getServer().overworld().setData(ModAttachments.RAIDS, state);
     }
 
+    /** Gibt es den Heerhaufen mit dieser Kennung noch? */
+    public static boolean underway(ServerLevel level, UUID id) {
+        for (Raid raid : state(level).raids) {
+            if (raid.id.equals(id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Der laufende Heerhaufen gegen diese Siedlung (oder keiner). */
     public static @Nullable Raid against(ServerLevel level, Town town) {
         for (Raid raid : state(level).raids) {
