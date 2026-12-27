@@ -1,10 +1,14 @@
 package io.github.sirschrolli.kingdomsatwar.gametest;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
+import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.war.RealmTidings;
+import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -16,22 +20,39 @@ import net.minecraft.world.level.block.Rotation;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-/** Tests zu Version 1.1: Das Banner der Reiche kommt erst, wenn jemand auch bleibt. */
+/** Tests zu Version 1.1: Das Banner der Reiche kommt erst, wenn jemand auch bleibt; Krieger eines vergangenen Heerhaufens ziehen ab. */
 final class Fix11GameTests {
     private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
 
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TIDINGS =
             ModGameTests.TEST_FUNCTIONS.register("fix11_realm_tidings", () -> Fix11GameTests::tidings);
 
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STRAYS =
+            ModGameTests.TEST_FUNCTIONS.register("fix11_lost_raiders", () -> Fix11GameTests::lostRaiders);
+
     private Fix11GameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(TIDINGS)) {
+        for (var test : List.of(TIDINGS, STRAYS)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
+    }
+
+    /** Krieger, deren Heerhaufen es nicht mehr gibt, verschwinden; wer zu keinem gehört oder auf Streife ist, bleibt. */
+    private static void lostRaiders(GameTestHelper helper) {
+        RealmWarriorEntity stray = helper.spawn(ModEntities.REALM_WARRIORS.get(WarriorRole.FOOTMAN).get(), 3, 2, 3);
+        stray.joinRaid(java.util.UUID.randomUUID(), helper.absolutePos(new BlockPos(6, 2, 6)));
+        stray.setPersistenceRequired();
+        RealmWarriorEntity settled = helper.spawn(ModEntities.REALM_WARRIORS.get(WarriorRole.FOOTMAN).get(), 5, 2, 3);
+        settled.setPersistenceRequired();
+        helper.runAfterDelay(70, () -> {
+            helper.assertTrue(stray.isRemoved(), "der Krieger eines vergangenen Heerhaufens steht noch da");
+            helper.assertTrue(settled.isAlive() && !settled.isRemoved(), "ein Krieger ohne Heerhaufen ist verschwunden");
+            helper.succeed();
+        });
     }
 
     /** Ein Reisender, alle zwei Sekunden angesehen (wie {@code RealmWar.discover}). */
