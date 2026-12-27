@@ -129,6 +129,12 @@ def family(name):
     return {"test": "is_family", "subject": "other", "value": name}
 
 
+#: Wen ein Wesen nicht angreift, auch wenn ihn dessen Hieb oder Pfeil trifft: die eigenen Leute (Java nennt sie im Konstruktor von HurtByTargetGoal; der Export kennt sie nicht).
+#: Sonst erschlügen sich Räuber gegenseitig, sobald einer daneben schießt
+SPARES = {"vineling": ("vineling", "kaw_boss"), "centaur": ("centaur",), "triton": ("mermaid", "triton"), "vampire": ("vampire",), "bandit": ("kaw_bandit",), "bandit_archer": ("kaw_bandit",),
+          "bandit_captain": ("kaw_bandit",), "umbrer_guard": ("umbrer", "umbrer_guard", "shadow_archivist"), "star_spiderling": ("star_weaver", "star_spiderling")}
+
+
 class Mind:
     def __init__(self, ctx, name, identifier, look):
         self.ctx, self.name, self.identifier, self.look = ctx, name, identifier, look
@@ -394,7 +400,8 @@ class Mind:
             kinds = [k.split(".")[-1] for k in goal["class"]]
             p, f = goal["priority"], goal["fields"]
             if "HurtByTargetGoal" in kinds:
-                self.add("hurt_by_target", {"priority": p})
+                spared = [{"test": "is_family", "subject": "other", "operator": "!=", "value": kin} for kin in SPARES.get(self.name, ())]
+                self.add("hurt_by_target", {"priority": p, **({"entity_types": [{"filters": {"all_of": spared}, "max_dist": 64}]} if spared else {})})
                 self.alerts = bool(f.get("alertSameType", False))
             elif "OwnerHurtByTargetGoal" in kinds:
                 self.owner = True
