@@ -333,6 +333,11 @@ final class NetworkGameTests {
             if (c == Item.class) {
                 return Items.EMERALD;
             }
+            if (c == io.github.sirschrolli.kingdomsatwar.kitchen.HomeDish.class) {
+                // (seit 1.1) ein echtes Gericht der einfachen Küche
+                List<io.github.sirschrolli.kingdomsatwar.kitchen.HomeDish> home = io.github.sirschrolli.kingdomsatwar.kitchen.HomeCooking.all();
+                return home.get(n % home.size());
+            }
             if (c == FishLog.class) {
                 FishLog log = new FishLog();
                 List<FishSpecies> species = FishSpecies.values();
