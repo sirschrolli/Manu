@@ -294,8 +294,9 @@ public final class Landmarks {
         }
     }
 
-    // ------------------------------------------------------------------ Wegkreuz
+    // ------------------------------------------------------------------ Weglaterne
 
+    /** Die Weglaterne: ein Pfahl mit einem Arm, daran eine Laterne. (Die Kennung heißt noch wie früher, sie steht in alten Karten.) */
     static void waysideCross(ServerLevel level, BlockPos ground, RandomSource random) {
         clear(level, ground, 2, 6);
         BlockPos base = ground.above();
@@ -310,17 +311,16 @@ public final class Landmarks {
                 set(level, ground.relative(side), (random.nextBoolean() ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE).defaultBlockState());
             }
         }
-        // der Pfahl und die Arme
+        // der Pfahl und oben ein Arm, nur auf einer Seite (bis 1.0 waren es zwei: ein Kreuz)
         for (int dy = 0; dy < 4; dy++) {
             set(level, base.above(dy), post);
         }
-        set(level, base.above(2).relative(along), post.setValue(RotatedPillarBlock.AXIS, along.getAxis()));
-        set(level, base.above(2).relative(along.getOpposite()), post.setValue(RotatedPillarBlock.AXIS, along.getAxis()));
+        Direction lamp = random.nextBoolean() ? along : along.getOpposite();
+        set(level, base.above(3).relative(lamp), post.setValue(RotatedPillarBlock.AXIS, along.getAxis()));
         // obenauf ein Brett als Kappe gegen den Regen
         set(level, base.above(4), lowSlab(Blocks.DARK_OAK_SLAB));
-        // die Laterne hängt unter einem Arm
-        Direction lamp = random.nextBoolean() ? along : along.getOpposite();
-        set(level, base.above(1).relative(lamp), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        // die Laterne hängt unter dem Arm
+        set(level, base.above(2).relative(lamp), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
         // davor der Rätselstein und ein paar Blumen
         set(level, base.relative(front), riddleStone());
         footing(level, base.relative(front), Blocks.DIRT.defaultBlockState());

@@ -290,6 +290,14 @@ public final class MageArenaBuilder {
             for (Direction dir : Direction.Plane.HORIZONTAL) {
                 this.set(x + dir.getStepX(), 5, z + dir.getStepZ(), stairs(this.p.trimStairs(), dir.getOpposite(), Half.TOP));
             }
+            // ein Rand aus Stufen um die Lampe: eine Schale (Schaft, Kapitell und Lampe allein sahen von fern aus wie ein Kreuz)
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx != 0 || dz != 0) {
+                        this.set(x + dx, 6, z + dz, slab(this.p.trimSlab(), SlabType.BOTTOM));
+                    }
+                }
+            }
         }
     }
 

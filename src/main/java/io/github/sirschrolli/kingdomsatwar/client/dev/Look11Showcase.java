@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.accessory.AccessorySlot;
 import io.github.sirschrolli.kingdomsatwar.accessory.Worn;
 import io.github.sirschrolli.kingdomsatwar.accessory.WornAccessories;
 import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
+import io.github.sirschrolli.kingdomsatwar.client.lock.BarrelPinScreen;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.BossAnims;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity;
@@ -11,14 +12,19 @@ import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.Boneman;
 import io.github.sirschrolli.kingdomsatwar.entity.creator.SchrolliEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage;
+import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
+import io.github.sirschrolli.kingdomsatwar.lock.BarrelLock;
 import io.github.sirschrolli.kingdomsatwar.registry.Backpacks;
 import io.github.sirschrolli.kingdomsatwar.registry.Foes;
+import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
 import java.util.Deque;
 import java.util.Locale;
 import net.minecraft.client.CameraType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -27,13 +33,15 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * Die Bilder zur Fassung 1.1 (Szene {@code bilder11}): junge Drachen mit gleichmäßig großem Kopf, sitzende Drachen mit dem
- * Schwanz auf dem Gras, ein Drachenboss beim Aufbäumen, die Riemen des Rucksacks über einem Brustpanzer – und die Wesen, die kein
- * Kreuz mehr tragen.
+ * Schwanz auf dem Gras, ein Drachenboss beim Aufbäumen, die Riemen des Rucksacks über einem Brustpanzer, die Wesen und Soldaten, die
+ * kein Kreuz mehr tragen, und das Fassschloss.
  */
 final class Look11Showcase {
     private static final int X = 21000;
@@ -53,7 +61,9 @@ final class Look11Showcase {
         boss(steps, X + STAGE);
         beings(steps, X + 2 * STAGE);
         schrolli(steps, X + 3 * STAGE);
-        backpacks(steps, X + 4 * STAGE);
+        army(steps, X + 5 * STAGE);
+        lock(steps, X + 6 * STAGE);
+        backpacks(steps, X + 4 * STAGE);          // (zuletzt: hier spielt der Spieler selbst mit)
     }
 
     // =====================================================================================
@@ -157,6 +167,63 @@ final class Look11Showcase {
         steps.add(Step.screenshot("bilder11_8_schrolli"));
     }
 
+    /** Das Heer mit der Krone im Wappen, der Feldscher mit dem Heilkraut; dahinter Kuno und Sordin. */
+    private static void army(Deque<Step> steps, int x) {
+        meadow(steps, x);
+        steps.add(Step.server(level -> {
+            SoldierType[] types = {SoldierType.SWORDSMAN, SoldierType.KNIGHT, SoldierType.SHIELDBEARER, SoldierType.MAN_AT_ARMS,
+                    SoldierType.FIELD_SURGEON};
+            for (int i = 0; i < types.length; i++) {
+                SoldierEntity s = ModEntities.SOLDIERS.get(types[i]).get().create(level, EntitySpawnReason.COMMAND);
+                s.equip();
+                s.snapTo(x - 3 + i * 1.6, Showcase.ground, Z + 6, 0, 0);
+                s.setYBodyRot(0.0f);
+                s.setYHeadRot(0.0f);
+                s.setNoAi(true);
+                s.setPersistenceRequired();
+                level.addFreshEntity(s);
+            }
+            Showcase.spawnCreature(level, ModEntities.ROBBER_KNIGHT.get(), x - 3, Z - 6, 20, m -> { });
+            Showcase.spawnCreature(level, ModEntities.SORDIN.get(), x + 3, Z - 6, 0, m -> { });
+        }));
+        steps.add(Step.waitTicks(40));
+        steps.add(camera(x + 0.2, 1.7, Z + 11.2, x + 0.2, 1.0, Z + 6));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("bilder11_9_heer"));
+        steps.add(camera(x + 0.5, 2.6, Z + 2, x + 0.5, 1.9, Z - 6));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("bilder11_10_kuno_sordin"));
+    }
+
+    /** Zwei verschlossene Fässer (eines liegt, eines steht) und die beiden Fenster für die PIN. */
+    private static void lock(Deque<Step> steps, int x) {
+        meadow(steps, x);
+        BlockPos[] barrel = new BlockPos[1];
+        steps.add(Step.server(level -> {
+            ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+            barrel[0] = new BlockPos(x, Showcase.ground, Z);
+            Direction[] facings = {Direction.SOUTH, Direction.UP};
+            for (int i = 0; i < facings.length; i++) {
+                BlockPos pos = barrel[0].east(2 * i);
+                level.setBlock(pos, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, facings[i]), Block.UPDATE_ALL);
+                level.getBlockEntity(pos).setData(ModAttachments.BARREL_LOCK, new BarrelLock(player.getUUID(), 1234));
+            }
+        }));
+        steps.add(Step.waitTicks(20));
+        steps.add(camera(x + 1.3, 1.9, Z + 3.4, x + 1.3, 0.6, Z + 0.5));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("bilder11_11_fass"));
+        for (boolean fresh : new boolean[] {true, false}) {
+            steps.add(Step.once(minecraft -> {
+                minecraft.gui.setScreen(new BarrelPinScreen(barrel[0], fresh));
+                Showcase.parkMouse(minecraft);
+            }));
+            steps.add(Step.waitTicks(10));
+            steps.add(Step.screenshot(fresh ? "bilder11_12_pin_waehlen" : "bilder11_13_pin_eingeben"));
+        }
+        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
+    }
+
     // =====================================================================================
     // Rucksack
     // =====================================================================================
@@ -165,7 +232,7 @@ final class Look11Showcase {
         meadow(steps, x);
         steps.add(Step.command("gamemode creative"));
         steps.add(Step.command("clear @s"));
-        int shot = 9;
+        int shot = 14;
         for (Item bag : new Item[] {Backpacks.BACKPACK.get(), Backpacks.LARGE_BACKPACK.get()}) {
             steps.add(Step.server(any -> {
                 ServerPlayer player = any.getServer().getPlayerList().getPlayers().getFirst();

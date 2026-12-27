@@ -8,7 +8,7 @@ final class GlassworksLang {
         text.add("block.kingdomsatwar.stained_window", "Stained Glass Window", "Buntglasfenster");
         pattern(text, "rose", "Rose", "Rosette", "Rose Window", "Rosettenfenster");
         pattern(text, "lily", "Lily", "Lilie", "Lily Window", "Lilienfenster");
-        pattern(text, "cross", "Cross", "Kreuz", "Cross Window", "Kreuzfenster");
+        pattern(text, "cross", "Tree", "Baum", "Tree Window", "Baumfenster");
         pattern(text, "shield", "Coat of Arms", "Wappen", "Coat of Arms Window", "Wappenfenster");
         pattern(text, "star", "Star", "Stern", "Star Window", "Sternfenster");
         pattern(text, "sun", "Sun", "Sonne", "Sun Window", "Sonnenfenster");

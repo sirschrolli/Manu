@@ -445,15 +445,14 @@ def sword() -> Canvas:
 
 
 def star() -> Canvas:
-    """Ein sechsstrahliger Stern."""
+    """Ein achtstrahliger Stern (sechs Strahlen wären ein religiöses Zeichen)."""
     c = Canvas()
     pts = []
-    for k in range(12):
-        a = math.radians(-90 + k * 30)
-        r = 7.6 if k % 2 == 0 else 3.5
+    for k in range(16):
+        a = math.radians(-90 + k * 22.5)
+        r = 8.4 if k % 2 == 0 else 3.2
         pts.append((10.0 + math.cos(a) * r, 20.0 + math.sin(a) * r))
     c.poly(pts)
-    c.ellipse(10.0, 20.0, 1.1, 1.1, "detail")
     return c
 
 

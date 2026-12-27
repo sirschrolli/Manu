@@ -23,7 +23,7 @@ final class RiddleLang {
             {"cairn", "The cairn", "Der Steinmann"},
             {"stone_circle", "The stone circle", "Der Steinkreis"},
             {"dead_tree", "The dead tree", "Der tote Baum"},
-            {"wayside_cross", "The wayside cross", "Das Wegkreuz"},
+            {"wayside_cross", "The wayside lantern", "Die Weglaterne"},
             {"treasure", "The treasure", "Der Schatz"}};
 
     static void register(HeroLang.Text text) {
@@ -58,7 +58,7 @@ final class RiddleLang {
         text.add("riddle.kingdomsatwar.from.cairn", "From the cairn", "Vom Steinmann aus");
         text.add("riddle.kingdomsatwar.from.stone_circle", "From the stone circle", "Vom Steinkreis aus");
         text.add("riddle.kingdomsatwar.from.dead_tree", "From the dead tree", "Vom toten Baum aus");
-        text.add("riddle.kingdomsatwar.from.wayside_cross", "From the wayside cross", "Vom Wegkreuz aus");
+        text.add("riddle.kingdomsatwar.from.wayside_cross", "From the wayside lantern", "Von der Weglaterne aus");
         text.add("riddle.kingdomsatwar.verse.cairn.0", "There stones are heaped on stones by long-gone hands – a silent guard no storm has toppled.",
                 "Dort türmen sich Steine, von Händen geschichtet – ein stummer Wächter, den kein Sturm umwirft.");
         text.add("riddle.kingdomsatwar.verse.cairn.1", "Seek the heap of stones; the marked stone near its top points the way.",
@@ -71,14 +71,14 @@ final class RiddleLang {
                 "Dort steht ein Baum, der kein Blatt mehr trägt; an seinem Fuß wartet ein gezeichneter Stein.");
         text.add("riddle.kingdomsatwar.verse.dead_tree.1", "Bare and grey it stretches its withered boughs – among its roots lies the next sign.",
                 "Kahl und grau reckt er die verdorrten Äste – zu seinen Wurzeln liegt das nächste Zeichen.");
-        text.add("riddle.kingdomsatwar.verse.wayside_cross.0", "There a wooden cross greets the wanderer, a lantern on its arm; the marked stone lies at its feet.",
-                "Dort grüßt ein Kreuz aus Holz den Wanderer, eine Laterne am Arm; zu seinen Füßen liegt der gezeichnete Stein.");
-        text.add("riddle.kingdomsatwar.verse.wayside_cross.1", "Where flowers grow at the foot of a wayside cross, the next sign awaits you.",
-                "Wo Blumen am Fuß eines Wegkreuzes blühen, wartet das nächste Zeichen auf dich.");
-        text.add("riddle.kingdomsatwar.verse.treasure.0", "There a cross of coarse earth lies in the ground – dig two spades deep, and the treasure is yours.",
-                "Dort liegt ein Kreuz aus grober Erde im Boden – grab zwei Spaten tief, und der Schatz ist dein.");
-        text.add("riddle.kingdomsatwar.verse.treasure.1", "Look for the cross of coarse earth; two spades beneath it rests what was hidden.",
-                "Such das Kreuz aus grober Erde; zwei Spaten tief darunter ruht, was verborgen wurde.");
+        text.add("riddle.kingdomsatwar.verse.wayside_cross.0", "There a lantern on its post greets the wanderer; the marked stone lies at its feet.",
+                "Dort grüßt eine Laterne an ihrem Pfahl den Wanderer; zu ihren Füßen liegt der gezeichnete Stein.");
+        text.add("riddle.kingdomsatwar.verse.wayside_cross.1", "Where flowers grow at the foot of a wayside lantern, the next sign awaits you.",
+                "Wo Blumen am Fuß einer Weglaterne blühen, wartet das nächste Zeichen auf dich.");
+        text.add("riddle.kingdomsatwar.verse.treasure.0", "There a big X of coarse earth lies in the ground – dig two spades deep, and the treasure is yours.",
+                "Dort liegt ein großes X aus grober Erde im Boden – grab zwei Spaten tief, und der Schatz ist dein.");
+        text.add("riddle.kingdomsatwar.verse.treasure.1", "Look for the X of coarse earth; two spades beneath it rests what was hidden.",
+                "Such das X aus grober Erde; zwei Spaten tief darunter ruht, was verborgen wurde.");
         text.add("message.kingdomsatwar.riddle.found", "Found! The map reveals the next verse.", "Gefunden! Die Karte verrät den nächsten Vers.");
         text.add("message.kingdomsatwar.riddle.dig", "This must be the place – dig!", "Hier muss es sein – grab!");
         text.add("message.kingdomsatwar.riddle.faded", "The verses are too faded to read here – try somewhere else.",
