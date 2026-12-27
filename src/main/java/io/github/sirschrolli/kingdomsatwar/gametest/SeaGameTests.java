@@ -220,10 +220,13 @@ final class SeaGameTests {
         helper.assertValueEqual(level.getBlockState(helper.absolutePos(new BlockPos(4, 1, 4))).getLightEmission(), 15, "Licht der Tiefseelaterne");
         var recipes = level.getServer().getRecipeManager().recipeMap();
         for (String name : List.of("deep_sea_lantern", "arrows_from_shark_tooth", "cooked_crab_meat", "cooked_crab_meat_from_smoking",
-                "cooked_crab_meat_from_campfire_cooking", "night_vision_from_glow_jelly_potion", "night_vision_from_glow_jelly_splash_potion")) {
+                "cooked_crab_meat_from_campfire_cooking", "brewing/potion_awkward_glow_jelly", "brewing/splash_potion_awkward_glow_jelly")) {
             ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, KingdomsAtWar.id(name));
             helper.assertTrue(recipes.byKey(key) != null, "Rezept fehlt: " + key.identifier());
         }
+        // (seit 1.1: Aus Leuchtgelee wird nur noch der Trank des Tiefenatems, das ältere Rezept zur Nachtsicht mit derselben Zutat ist fort)
+        helper.assertTrue(recipes.byKey(ResourceKey.create(Registries.RECIPE, KingdomsAtWar.id("night_vision_from_glow_jelly_potion"))) == null,
+                "Leuchtgelee hat zwei Braurezepte");
         helper.assertTrue(new ItemStack(SeaBlocks.COOKED_CRAB_MEAT.get()).has(DataComponents.FOOD), "Gegartes Krabbenfleisch macht nicht satt");
         helper.succeed();
     }

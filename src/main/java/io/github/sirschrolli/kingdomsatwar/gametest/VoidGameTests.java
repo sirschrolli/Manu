@@ -272,7 +272,16 @@ final class VoidGameTests {
                     1.15, 6.0f);
             helper.assertTrue(level.getEntitiesOfClass(WardenShardEntity.class, warden.getBoundingBox().inflate(20)).size() > shards,
                     "Der Wächter schleudert keine Splitter");
-            helper.succeed();
+            // ein Schlag wirft einen Splitter zurück, und dann trifft er den Wächter (seit 1.1)
+            Vec3 chest = warden.getBoundingBox().getCenter();
+            player.snapTo(warden.getX(), warden.getY(), warden.getZ() - 5.0, 0.0f, 0.0f);
+            player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, chest);
+            WardenShardEntity shard = WardenShardEntity.shoot(level, warden, player.getEyePosition().add(0.0, 0.0, 1.5), new Vec3(0.0, 0.0, -1.0), 0.05, 6.0f);
+            helper.assertTrue(shard.isPickable(), "Der Splitter lässt sich nicht anvisieren (Markierung redirectable_projectile)");
+            float before = warden.getHealth();
+            player.attack(shard);
+            helper.assertTrue(shard.getOwner() == player && shard.getDeltaMovement().z > 0.5, "Der Splitter fliegt nicht zurück: " + shard.getDeltaMovement());
+            helper.succeedWhen(() -> helper.assertTrue(warden.getHealth() < before, "Der zurückgeschlagene Splitter trifft den Wächter nicht"));
         });
     }
 

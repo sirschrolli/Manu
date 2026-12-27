@@ -13,6 +13,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
@@ -85,9 +86,18 @@ public class WardenShardEntity extends AbstractHurtingProjectile {
         return 1.0f;
     }
 
+    /** Untereinander treffen sich die Wächter nicht; zurückgeschlagen gehört der Splitter dem Spieler, dann trifft er auch sie. */
     @Override
     protected boolean canHitEntity(Entity entity) {
-        return !(entity instanceof ShardWardenEntity) && !(entity instanceof WardenShardEntity) && super.canHitEntity(entity);
+        return !(entity instanceof ShardWardenEntity && !(this.getOwner() instanceof Player)) && !(entity instanceof WardenShardEntity) && super.canHitEntity(entity);
+    }
+
+    /** Zurückgeschlagen fliegt er so gleichmäßig wie zuvor (ein Feuerball wird dabei schneller, ihn aber bremst keine Luft) und hat wieder Zeit für den ganzen Weg. */
+    @Override
+    protected void onDeflection(boolean byAttack) {
+        super.onDeflection(byAttack);
+        this.accelerationPower = 0.01;
+        this.life = 0;
     }
 
     @Override

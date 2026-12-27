@@ -113,6 +113,12 @@ public class TownBannerBlock extends HorizontalDirectionalBlock {
                         player.sendSystemMessage(Component.translatable(result.key(), Component.literal(own == null ? "" : own.name()))
                                 .withStyle(ChatFormatting.RED));
                     }
+                    // neben der Siedlung eines Freundes ist kein Platz für eine zweite, aber mitregieren darf er dort (seit 1.1)
+                    Town near = own == null && result == TownManager.FoundResult.TOO_CLOSE ? TownManager.tooClose(server, pos, null) : null;
+                    if (near != null && !near.mayManage(player.getUUID())) {
+                        player.sendSystemMessage(Component.translatable("message.kingdomsatwar.town.found.together", Component.literal(near.name()),
+                                Component.literal(near.ownerName())).withStyle(ChatFormatting.GRAY));
+                    }
                 }
                 case MOVED, MOVED_AWAY -> {
                     Town own = Towns.of(server.getServer()).byOwner(player.getUUID());

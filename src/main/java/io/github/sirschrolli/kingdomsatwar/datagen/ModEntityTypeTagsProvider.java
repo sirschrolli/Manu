@@ -110,6 +110,8 @@ public class ModEntityTypeTagsProvider extends TagsProvider<EntityType<?>> {
         this.tag(net.neoforged.neoforge.common.Tags.EntityTypes.BOSSES).add(ModEntities.SHATTERED_KING.key());
         this.tag(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES).add(ModEntities.SHATTERED_KING.key());
         this.tag(EntityTypeTags.IMPACT_PROJECTILES).add(ModEntities.WARDEN_SHARD.key());
+        // (seit 1.1: Ein Schlag wirft ihn zurück, wie den Feuerball eines Ghasts)
+        this.tag(EntityTypeTags.REDIRECTABLE_PROJECTILE).add(ModEntities.WARDEN_SHARD.key());
         // Eigene Hof- und Weidetiere verhalten sich wie die Vanilla-Tiere, die sie ersetzen
         this.tag(EntityTypeTags.CAN_EQUIP_SADDLE).add(ModEntities.FARM_HORSE.key()).add(ModEntities.FARM_DONKEY.key())
                 .add(ModEntities.FARM_MULE.key()).add(ModEntities.FARM_PIG.key());

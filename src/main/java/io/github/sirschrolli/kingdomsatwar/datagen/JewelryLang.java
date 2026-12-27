@@ -67,7 +67,7 @@ final class JewelryLang {
         item(text, "strider_belt", "Strider Belt", "Schreitergürtel",
                 "Steady steps, even on soul sand.", "Sichere Schritte, auch auf Seelensand.");
         item(text, "fortress_ring", "Fortress Ring", "Festungsring",
-                "Taken from the barracks of a Nether fortress.", "Aus den Kasernen einer Netherfestung.");
+                "Taken from the barracks of an old fortress in the Nether.", "Aus den Kasernen einer alten Festung im Nether.");
         item(text, "quartz_amulet", "Quartz Amulet", "Quarzamulett",
                 "A cluster of Nether quartz, sharp as a blade.", "Eine Druse aus Netherquarz, scharf wie eine Klinge.");
         item(text, "glutsmith_bracelet", "Ember Smith's Bracelet", "Ambossreif des Glutschmieds",
@@ -84,7 +84,7 @@ final class JewelryLang {
         item(text, "star_shard_ring", "Star Shard Ring", "Sternsplitterring",
                 "A splinter of starlight from the outer islands.", "Ein Splitter Sternenlicht von den äußeren Inseln.");
         item(text, "purpur_amulet", "Purpur Amulet", "Purpuramulett",
-                "From the treasure of an End city – it pulls gently upward.", "Aus dem Schatz einer Endsiedlung – es zieht sanft nach oben.");
+                "From the treasure of a Purpur Watchtower – it pulls gently upward.", "Aus dem Schatz einer Purpurwarte – es zieht sanft nach oben.");
         item(text, "phasmor_ring", "Ring of the Voidwalker King", "Ring des Leerwandlerkönigs",
                 "Phasmor wore it on his blade hand.", "Phasmor trug ihn an der Schwerthand.");
         // --- Feenreich ---

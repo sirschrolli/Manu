@@ -112,6 +112,15 @@ final class StoryTexts {
         out.text(goal + "eater", "Defeat the World-Eater", "Besiege den Weltenfresser");
         out.text(goal + "creator", "Call the Creator with the spark and stand your ground", "Rufe den Schöpfer mit dem Funken und bestehe vor ihm");
 
+        // für Freunde, die in derselben Welt spielen (seit 1.1)
+        String hint = "chronicle.kingdomsatwar.hint.";
+        out.text(hint + "rule_together", "You can also rule with a friend: at their banner, under “Council”, they can appoint you co-ruler.",
+                "Du kannst auch bei einem Freund mitregieren: An seinem Banner kann er dich unter „Rat“ zum Mitregenten ernennen.");
+        out.text(hint + "friend_crowned", "Only the founder of a settlement can be crowned. Once a friend wears the crown, step through the rift into the "
+                        + "Void with them: your story goes on there as well.",
+                "Gekrönt wird nur, wer selbst eine Siedlung gegründet hat. Ist ein Freund gekrönt, dann tritt mit ihm durch den Riss in die Leere: "
+                        + "Dort geht die Geschichte auch für dich weiter.");
+
         String next = "chronicle.kingdomsatwar.next.";
         out.text(next + "shard", "Next: take the shard to its monolith in the Seal Circle.", "Als Nächstes: Bring den Splitter zu seinem Monolithen im Siegelkreis.");
         out.text(next + "dragon", "Closest by: %s, about %s blocks to the %s.", "Am nächsten liegt: %s, etwa %s Blöcke im %s.");

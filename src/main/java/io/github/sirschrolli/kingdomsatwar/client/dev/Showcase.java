@@ -926,6 +926,13 @@ final class Showcase {
             steps.add(Step.waitTicks(15));
             steps.add(Step.screenshot("chronik_%02d_%s".formatted(chapter.ordinal(), chapter.id())));
         }
+        // seit 1.1: wer bei einem Freund mitregiert, liest im Kapitel der Krone, wie es für ihn weitergeht
+        var crown = chronicleAt(io.github.sirschrolli.kingdomsatwar.story.Chapter.CROWN);
+        steps.add(Step.screen(minecraft -> new io.github.sirschrolli.kingdomsatwar.client.story.ChronicleScreen(new io.github.sirschrolli.kingdomsatwar.story
+                .ChronicleData(crown.chapter(), crown.flags(), crown.defeated(), crown.sealBroken(), crown.circle(), crown.target(), 0, crown.dragons()))));
+        steps.add(Step.once(Showcase::parkMouse));
+        steps.add(Step.waitTicks(15));
+        steps.add(Step.screenshot("chronik_mitregent"));
         steps.add(Step.screen(minecraft -> null));
         steps.add(Step.waitTicks(10));
         for (var chapter : List.of(io.github.sirschrolli.kingdomsatwar.story.Chapter.KINGDOM, io.github.sirschrolli.kingdomsatwar.story.Chapter.CHRONICLE,

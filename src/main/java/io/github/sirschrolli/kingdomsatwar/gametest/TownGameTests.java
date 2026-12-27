@@ -1089,6 +1089,9 @@ final class TownGameTests {
         helper.assertValueEqual(TownManager.placeBanner(other, level, banner.offset(12, 0, 0)), TownManager.FoundResult.TOO_CLOSE,
                 "Fremde Siedlung zu nah");
         helper.assertTrue(Towns.of(server).byOwner(other.getUUID()) == null, "Fremde Siedlung trotzdem gegründet");
+        // (der Hinweis, dass man dort auch mitregieren kann, nennt diese Siedlung; der eigenen ist man nie zu nah)
+        helper.assertTrue(TownManager.tooClose(level, banner.offset(12, 0, 0), null) == town && TownManager.tooClose(level, banner.offset(12, 0, 0), town) == null,
+                "Die Siedlung nebenan wird nicht erkannt");
 
         // Banner abbauen (die obere Hälfte): die untere fällt mit, das Banner fällt als Gegenstand heraus
         level.destroyBlock(banner.above(), true);

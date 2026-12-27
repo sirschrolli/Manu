@@ -95,13 +95,8 @@ public final class TownManager {
                 return FoundResult.TOO_FAR;
             }
         }
-        for (Town other : towns.all()) {
-            if (other != own && other.dimension().equals(level.dimension())) {
-                double min = other.radius() + TOWN_SPACING;
-                if (other.banner().distSqr(pos) < min * min) {
-                    return FoundResult.TOO_CLOSE;
-                }
-            }
+        if (tooClose(level, pos, own) != null) {
+            return FoundResult.TOO_CLOSE;
         }
         if (own != null) {
             BlockPos old = own.banner();
@@ -125,6 +120,19 @@ public final class TownManager {
                 .withStyle(ChatFormatting.GOLD)).withStyle(ChatFormatting.YELLOW));
         io.github.sirschrolli.kingdomsatwar.story.Story.onTownFounded(player);
         return FoundResult.FOUNDED;
+    }
+
+    /** Die fremde Siedlung, neben der hier kein Platz für die eigene ist ({@code null}: Platz genug). */
+    public static @Nullable Town tooClose(ServerLevel level, BlockPos pos, @Nullable Town own) {
+        for (Town other : Towns.of(level.getServer()).all()) {
+            if (other != own && other.dimension().equals(level.dimension())) {
+                double min = other.radius() + TOWN_SPACING;
+                if (other.banner().distSqr(pos) < min * min) {
+                    return other;
+                }
+            }
+        }
+        return null;
     }
 
     /** Steht das Banner der Siedlung noch dort, wo sie es aufgeschrieben hat? */

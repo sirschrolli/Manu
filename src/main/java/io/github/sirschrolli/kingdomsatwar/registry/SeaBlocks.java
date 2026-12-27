@@ -187,7 +187,7 @@ public final class SeaBlocks {
     // Gegenstände
     // =====================================================================================
 
-    /** Leuchtgelee: von der Leuchtqualle – mit einem seltsamen Trank wird daraus ein Trank der Nachtsicht. */
+    /** Leuchtgelee: von der Leuchtqualle – mit einem seltsamen Trank wird daraus ein Trank des Tiefenatems. */
     public static final DeferredItem<Item> GLOW_JELLY = item("glow_jelly", p -> p.component(DataComponents.LORE, ModItems.lore("glow_jelly", 1)));
     /** Leuchtköder: der Köder eines Anglerfischs, der auch nach seinem Tod weiterleuchtet. */
     public static final DeferredItem<Item> ANGLER_LURE = item("angler_lure", p -> p.rarity(Rarity.UNCOMMON)

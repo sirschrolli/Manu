@@ -564,10 +564,10 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             tabs.add(Tab.REIGN);
         }
         // seit 3.0.3: die Reiche der anderen Spieler – sobald es welche gibt (oder hier noch jemand mitspielt)
-        if (v.isOwner() && (!v.lords().isEmpty() || this.withOthers())) {
+        if (v.isOwner() && (!v.lords().isEmpty() || withOthers())) {
             tabs.add(Tab.REALMS);
         }
-        if (v.lord() ? !v.council().isEmpty() || !v.candidates().isEmpty() || this.withOthers() : v.isOwner()) {
+        if (v.lord() ? !v.council().isEmpty() || !v.candidates().isEmpty() || withOthers() : v.isOwner()) {
             tabs.add(Tab.COUNCIL);
         }
         if (v.lord()) {
@@ -577,9 +577,9 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
     }
 
     /** Spielt hier noch jemand mit (Server, LAN, Essential)? */
-    private boolean withOthers() {
-        return this.minecraft != null && (!this.minecraft.isLocalServer()
-                || this.minecraft.getConnection() != null && this.minecraft.getConnection().getOnlinePlayers().size() > 1);
+    public static boolean withOthers() {
+        net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+        return !minecraft.isLocalServer() || minecraft.getConnection() != null && minecraft.getConnection().getOnlinePlayers().size() > 1;
     }
 
     private void drawTabs(GuiGraphicsExtractor g, int mouseX, int mouseY) {

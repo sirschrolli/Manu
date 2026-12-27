@@ -703,7 +703,7 @@ public class ModLanguageProvider extends LanguageProvider {
         creature(ModEntities.GIANT_CRAB, io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.GIANT_CRAB_SPAWN_EGG, "Giant Crab", "Riesenkrabbe", "Riesenkrabben");
         block(io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.DEEP_SEA_LANTERN, "Deep Sea Lantern", "Tiefseelaterne");
         item(io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.GLOW_JELLY, "Glow Jelly", "Leuchtgelee");
-        lore("glow_jelly", "Brew into an Awkward Potion for Night Vision", "In einen seltsamen Trank gebraut: Nachtsicht");
+        lore("glow_jelly", "Brew into an Awkward Potion for a Potion of Deep Breath", "In einen seltsamen Trank gebraut: Trank des Tiefenatems");
         item(io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.ANGLER_LURE, "Angler Lure", "Leuchtköder");
         lore("angler_lure", "Still glowing – the heart of a Deep Sea Lantern", "Leuchtet noch immer – das Herz einer Tiefseelaterne");
         item(io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.SHARK_TOOTH, "Shark Tooth", "Haizahn");

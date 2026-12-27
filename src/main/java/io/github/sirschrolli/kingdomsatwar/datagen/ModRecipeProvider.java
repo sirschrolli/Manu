@@ -1602,13 +1602,7 @@ public class ModRecipeProvider extends RecipeProvider {
                     .unlockedBy(getHasName(shells.get()), has(shells.get()))
                     .save(output, key("bone_meal_from_" + shells.getId().getPath()));
         }
-        // Leuchtgelee im seltsamen Trank: Nachtsicht (für Trank, Wurftrank und Verweiltrank)
-        Item jelly = io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.GLOW_JELLY.get();
-        for (Item container : java.util.List.of(Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION)) {
-            net.minecraft.data.recipes.BrewingRecipeBuilder.brewingMix(container, net.minecraft.world.item.alchemy.Potions.AWKWARD, jelly,
-                            net.minecraft.world.item.alchemy.Potions.NIGHT_VISION)
-                    .save(output, key("night_vision_from_glow_jelly_" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(container).getPath()));
-        }
+        // (Leuchtgelee im seltsamen Trank ergibt den Trank des Tiefenatems: ModBrewing. Bis 1.0 stand hier daneben noch das ältere Rezept zur Nachtsicht – eine Zutat, zwei Tränke)
     }
 
     /** Werkzeug und Schwert: Kopf bzw. Klinge aus dem Stoff am beschlagenen Griff (unten ein einfacher Stock). */

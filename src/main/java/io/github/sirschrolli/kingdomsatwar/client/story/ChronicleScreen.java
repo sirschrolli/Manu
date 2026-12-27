@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.client.story;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.gui.UiMotion;
 import io.github.sirschrolli.kingdomsatwar.client.gui.UiTheme;
+import io.github.sirschrolli.kingdomsatwar.client.town.TownScreen;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownView;
 import io.github.sirschrolli.kingdomsatwar.story.Chapter;
@@ -172,8 +173,13 @@ public class ChronicleScreen extends Screen implements UiTheme.ParchmentStyle {
             case PROLOG, END -> this.tale(story);
             case KINGDOM -> {
                 this.heading();
-                this.goal(Component.translatable("chronicle.kingdomsatwar.goal.town"), this.data.has(Flag.TOWN_FOUNDED) || this.done(part));
+                boolean founded = this.data.has(Flag.TOWN_FOUNDED) || this.done(part);
+                this.goal(Component.translatable("chronicle.kingdomsatwar.goal.town"), founded);
                 this.goal(Component.translatable("chronicle.kingdomsatwar.goal.recruit"), this.data.has(Flag.RECRUITED) || this.done(part));
+                if (!founded && TownScreen.withOthers()) {
+                    // (wer bei einem Freund mitregiert, hat auch ein Zuhause: Story#update)
+                    this.hint(Component.translatable("chronicle.kingdomsatwar.hint.rule_together"));
+                }
                 this.story(story);
             }
             case CHRONICLE -> {
@@ -227,6 +233,10 @@ public class ChronicleScreen extends Screen implements UiTheme.ParchmentStyle {
                     }
                 }
                 this.goal(Component.translatable("chronicle.kingdomsatwar.goal.crown"), crowned);
+                if (!crowned && this.data.crown() == 0 && !this.done(part) && (this.data.has(Flag.TOWN_FOUNDED) || TownScreen.withOthers())) {
+                    // wer nur mitregiert, wird nie gekrönt – durch den Riss, den sein Freund öffnet, darf er trotzdem (VoidGate#tryOpen)
+                    this.hint(Component.translatable("chronicle.kingdomsatwar.hint.friend_crowned"));
+                }
                 this.story(story);
             }
             case VOID -> {
