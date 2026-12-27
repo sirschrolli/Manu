@@ -75,6 +75,17 @@ public final class Thaw {
         }
     }
 
+    /**
+     * Erst jetzt ist ein Chunk wirklich fort. Geht nur der Spieler ein Stück weg, ruht er bloß und kommt später wieder, ohne sich neu zu
+     * melden – dann muss er noch an die Reihe kommen (sonst bliebe dort mitten im Sommer ein weißes Quadrat).
+     */
+    @SubscribeEvent
+    static void onChunkUnload(ChunkEvent.Unload event) {
+        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
+            LOADED.remove(event.getChunk().getPos().pack());
+        }
+    }
+
     @SubscribeEvent
     static void onServerTick(ServerTickEvent.Post event) {
         // auf dem Testserver nicht (dort lassen es die Tests selbst tauen)
@@ -110,12 +121,10 @@ public final class Thaw {
         due += LOADED.size() / (float) ROUND;
         for (; due >= 1.0f && !LOADED.isEmpty(); due--) {
             long key = LOADED.removeFirstLong();
+            LOADED.add(key);
             LevelChunk chunk = chunk(level, key);
-            if (chunk != null) {        // (sonst ist er nicht mehr geladen; kommt er wieder, meldet er sich neu)
-                LOADED.add(key);
-                if (System.nanoTime() < until) {
-                    melt(level, chunk, false);
-                }
+            if (chunk != null && System.nanoTime() < until) {       // (sonst ruht er gerade, siehe onChunkUnload)
+                melt(level, chunk, false);
             }
         }
     }

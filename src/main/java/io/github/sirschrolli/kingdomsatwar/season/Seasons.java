@@ -24,6 +24,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.gametest.framework.GameTestServer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -324,7 +325,8 @@ public final class Seasons {
             player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("title.kingdomsatwar.season." + season.id())
                     .withStyle(ChatFormatting.GRAY)));
         }
-        if (season == Season.WINTER && !overworld.isRaining()) {
+        // (steht das Wetter per Spielregel still, bleibt es dabei – der Schnee hörte sonst nie wieder auf)
+        if (season == Season.WINTER && !overworld.isRaining() && overworld.getGameRules().get(GameRules.ADVANCE_WEATHER)) {
             server.setWeatherParameters(0, FIRST_SNOW, true, false);
         }
         KingdomsAtWar.LOGGER.info("[Jahreszeiten] {} beginnt (Tag {})", season.id(), day(overworld));
