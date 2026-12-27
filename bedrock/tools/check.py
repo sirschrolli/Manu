@@ -5,7 +5,8 @@
 3. Molang: nur Abfragen und Rechenarten, die es gibt; Klammern schließen
 4. Scripts: bekannte Fallen (README, „Falle“)
 5. Stille Fehler: was erst auf dem Gerät eine Zeile ins Inhaltsprotokoll schriebe (pruefe_geraet.py)
-6. Größe: was ein Handy laden muss
+6. Gestalt: Köpfe, Junge und Haltungen am Boden (pruefe_gestalt.py)
+7. Größe: was ein Handy laden muss
 
 Die Schemata und Listen liest es aus einer Kopie von Mojangs „bedrock-samples“ (Umgebungsvariable BEDROCK_SAMPLES); ohne sie entfällt Teil 1."""
 import ids as identifiers
@@ -25,6 +26,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import klangnamen  # noqa: E402
 import pruefe_geraet  # noqa: E402
+import pruefe_gestalt  # noqa: E402
 import pruefe_texte  # noqa: E402
 import pruefe_zustand  # noqa: E402
 from kaw import anzeigen, blockmasse, jsonui, schichten  # noqa: E402
@@ -567,6 +569,7 @@ def main():
     check_proportions(rp)
     check_block_shapes(bp, rp)
     problems.extend(pruefe_zustand.faults(bp, rp))
+    problems.extend(pruefe_gestalt.search(out)[0])                     # plattgedrückte Köpfe, Junge und Sitzende im Boden, Kniende ohne Beine
     check_materials(bp)
     check_textures(rp)
     check_languages(bp, rp)
