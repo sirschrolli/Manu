@@ -21,11 +21,13 @@ import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -33,6 +35,7 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -46,6 +49,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -195,6 +199,10 @@ final class Fix11SchlossGameTests {
         owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Locks.BARREL_LOCK.get(), 2));
         click(owner, level, at);
         DungeonGameTests.check(helper, cleanup, !looksInside(owner), "Mit dem Schloss in der Hand geht das Fass auf");
+        owner.getAbilities().mayBuild = false;
+        BarrelLocks.handle(owner, at, BarrelLocks.Action.LOCK, PIN);
+        owner.getAbilities().mayBuild = true;
+        DungeonGameTests.check(helper, cleanup, !BarrelLocks.locked(barrel), "Im Abenteuermodus lässt sich ein Fass verschließen");
         BarrelLocks.handle(owner, at, BarrelLocks.Action.LOCK, PIN);
         DungeonGameTests.check(helper, cleanup, BarrelLocks.locked(barrel) && owner.getMainHandItem().getCount() == 1,
                 "Verschlossen: " + BarrelLocks.locked(barrel) + ", übrige Schlösser: " + owner.getMainHandItem().getCount());
@@ -209,6 +217,15 @@ final class Fix11SchlossGameTests {
         DungeonGameTests.check(helper, cleanup, barrel.saveWithoutMetadata(level.registryAccess()).toString().contains(String.valueOf(PIN)),
                 "Das Schloss wird nicht mit dem Fass gespeichert");
 
+        // auch wer es im Kreativmodus samt Inhalt aufnimmt (Strg und Mitteltaste), erfährt weder die PIN noch den Inhalt
+        TagValueOutput copied = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        barrel.saveCustomOnly(copied);
+        barrel.removeComponentsFromTag(copied);
+        CompoundTag tag = copied.buildResult();
+        DungeonGameTests.check(helper, cleanup, !tag.contains("neoforge:attachments") && !tag.contains("Items")
+                && !barrel.collectComponents().getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItems().iterator().hasNext(),
+                "Das aufgenommene Fass verrät PIN oder Inhalt: " + tag.keySet());
+
         // jeder Klick fragt nach der PIN, auch beim Besitzer; mit der falschen bleibt es zu, mit der richtigen geht es auf
         owner.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         click(owner, level, at);
@@ -220,12 +237,20 @@ final class Fix11SchlossGameTests {
         DungeonGameTests.check(helper, cleanup, looksInside(friend), "Die richtige PIN öffnet das Fass nicht");
         friend.closeContainer();
 
-        // fünfmal falsch: Pause – für den, der falsch lag, nicht für die anderen
+        // fünfmal falsch: Pause – für den, der falsch lag, nicht für die anderen; und es hilft ihm nichts, dazwischen sein eigenes Fass zu öffnen
+        BlockPos own = helper.absolutePos(new BlockPos(6, 3, 4));
+        level.setBlock(own, Blocks.BARREL.defaultBlockState(), Block.UPDATE_ALL);
+        friend.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Locks.BARREL_LOCK.get()));
+        BarrelLocks.handle(friend, own, BarrelLocks.Action.LOCK, 2);
         for (int i = 0; i < BarrelLocks.TRIES; i++) {
+            BarrelLocks.handle(friend, own, BarrelLocks.Action.OPEN, 2);
+            DungeonGameTests.check(helper, cleanup, looksInside(friend), "Nach " + i + " Fehlern geht das eigene Fass nicht auf");
+            friend.closeContainer();
             BarrelLocks.handle(friend, at, BarrelLocks.Action.CHECK, 1);
         }
         BarrelLocks.handle(friend, at, BarrelLocks.Action.OPEN, PIN);
         DungeonGameTests.check(helper, cleanup, !looksInside(friend), "Nach fünf Fehlern gibt es keine Pause");
+        level.setBlock(own, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         BarrelLocks.handle(owner, at, BarrelLocks.Action.OPEN, PIN);
         DungeonGameTests.check(helper, cleanup, looksInside(owner), "Die Pause des einen sperrt auch den anderen aus");
         owner.closeContainer();

@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,6 +22,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Prediction;
+import net.minecraft.util.TriState;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -68,9 +70,10 @@ public final class BarrelLocks {
     /** Was das Fenster darauf erfährt (bei {@code WRONG} mit den Versuchen, die bleiben, bei {@code WAIT} mit den Sekunden). */
     public enum Result { LOCKED, RIGHT, WRONG, WAIT, DONE }
 
-    private record Fails(int count, long until) {}
+    /** So oft lag jemand falsch, zuletzt zu dieser Zeit – und das Fass, wenn es immer dasselbe war (sonst {@code null}). */
+    private record Fails(int count, long last, @Nullable GlobalPos where) {}
 
-    /** Wer zuletzt falsch lag (nur für die laufende Welt). */
+    /** Wer zuletzt falsch lag (nur für die laufende Welt; nach {@link #PAUSE} Ticks ist es vergessen). */
     private static final Map<UUID, Fails> FAILS = new HashMap<>();
 
     private BarrelLocks() {}
@@ -113,14 +116,20 @@ public final class BarrelLocks {
         boolean fresh = of(barrel) == null;
         if (fresh) {
             if (!event.getItemStack().is(Locks.BARREL_LOCK.get()) || !barrel.getBlockState().is(Blocks.BARREL) || player.isSpectator()
-                    || MageArena.forbidden(player, event.getLevel()) || !event.getLevel().mayInteract(player, pos)) {
+                    || !player.mayBuild() || MageArena.forbidden(player, event.getLevel()) || !event.getLevel().mayInteract(player, pos)) {
                 return;
             }
-        } else if (player.isSecondaryUseActive()
-                && (player.canUseGameMasterBlocks() || !(player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty()))) {
-            // Schleichend mit etwas in der Hand baut man an das Fass an, statt es zu öffnen. Und ein Spielleiter im Kreativmodus kommt
-            // schleichend ohne PIN hinein – sonst fragt es auch ihn, damit er sieht, dass sein Schloss hält
-            return;
+        } else if (player.isSecondaryUseActive() && !player.isSpectator()) {
+            // Ein Spielleiter im Kreativmodus kommt schleichend ohne PIN hinein – sonst fragt es auch ihn, damit er sieht, dass sein Schloss
+            // hält. Alle anderen bauen schleichend mit etwas in der Hand an das Fass an, statt es zu öffnen (ausdrücklich nicht: Werkzeuge
+            // anderer Mods dürfen Blöcke auch schleichend benutzen). Ein Zuschauer sähe auch dann hinein, für ihn bleibt es zu
+            if (player.canUseGameMasterBlocks()) {
+                return;
+            }
+            if (!player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty()) {
+                event.setUseBlock(TriState.FALSE);
+                return;
+            }
         }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
@@ -147,19 +156,29 @@ public final class BarrelLocks {
             return;
         }
         long now = level.getServer().overworld().getGameTime();
-        Fails fails = FAILS.getOrDefault(player.getUUID(), new Fails(0, 0L));
-        if (now < fails.until() && fails.until() - now <= PAUSE) {
-            reply(player, pos, Result.WAIT, seconds(fails.until() - now));
+        Fails fails = FAILS.get(player.getUUID());
+        if (fails != null && (now < fails.last() || now >= fails.last() + PAUSE)) {
+            FAILS.remove(player.getUUID());   // (vergessen – oder aus einer anderen Welt)
+            fails = null;
+        }
+        if (fails != null && fails.count() >= TRIES) {
+            reply(player, pos, Result.WAIT, seconds(fails.last() + PAUSE - now));
             return;
         }
+        GlobalPos here = GlobalPos.of(level.dimension(), pos.immutable());
         if (lock.pin() != pin) {
             sound(level, pos, SoundEvents.CHEST_LOCKED, 1.0f);
-            boolean pause = fails.count() + 1 >= TRIES;
-            FAILS.put(player.getUUID(), pause ? new Fails(0, now + PAUSE) : new Fails(fails.count() + 1, 0L));
-            reply(player, pos, pause ? Result.WAIT : Result.WRONG, pause ? seconds(PAUSE) : TRIES - fails.count() - 1);
+            int count = fails == null ? 1 : fails.count() + 1;
+            FAILS.put(player.getUUID(), new Fails(count, now, fails == null || here.equals(fails.where()) ? here : null));
+            boolean pause = count >= TRIES;
+            reply(player, pos, pause ? Result.WAIT : Result.WRONG, pause ? seconds(PAUSE) : TRIES - count);
             return;
         }
-        FAILS.remove(player.getUUID());
+        if (fails != null && here.equals(fails.where())) {
+            // Die richtige PIN macht nur die Fehler an diesem Fass gut: Sonst stellte man sein eigenes daneben, öffnete es nach jedem
+            // vierten Versuch und probierte am fremden ohne Pause weiter
+            FAILS.remove(player.getUUID());
+        }
         switch (action) {
             case OPEN -> {
                 player.openMenu(barrel);
@@ -183,7 +202,7 @@ public final class BarrelLocks {
     private static void lock(ServerPlayer player, ServerLevel level, BlockPos pos, BarrelBlockEntity barrel, @Nullable BarrelLock lock, int pin) {
         InteractionHand hand = player.getMainHandItem().is(Locks.BARREL_LOCK.get()) ? InteractionHand.MAIN_HAND
                 : player.getOffhandItem().is(Locks.BARREL_LOCK.get()) ? InteractionHand.OFF_HAND : null;
-        if (lock != null || hand == null || !level.getBlockState(pos).is(Blocks.BARREL) || !level.mayInteract(player, pos)
+        if (lock != null || hand == null || !level.getBlockState(pos).is(Blocks.BARREL) || !player.mayBuild() || !level.mayInteract(player, pos)
                 || MageArena.forbidden(player, level)) {
             reply(player, pos, Result.DONE, 0);   // (jemand war schneller, oder das Schloss ist nicht mehr in der Hand)
             return;
