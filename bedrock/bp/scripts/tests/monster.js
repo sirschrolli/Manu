@@ -1,5 +1,5 @@
 // Proben für die Monster: Jede Kunst wird einmal ausgelöst – sie muss treffen, wenn man stehen bleibt, und danebengehen, wenn man ausweicht.
-import { world } from "@minecraft/server";
+import { BlockVolume, world } from "@minecraft/server";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { bloodMoonDay, day } from "../events/clock.js";
 import { ENEMIES } from "../data/combat.js";
@@ -278,6 +278,9 @@ probe("Härte aller Feinde", async ({ ok, player, dimension, at, wait }) => {
         me.getComponent("minecraft:health").resetToMaxValue();
         me.extinguishFire(false);
         me.teleport(spot, { rotation: { x: 0, y: -90 } });
+        // Mancher sprengt oder gräbt hier Löcher; der Nächste, der schmal genug ist, fiele hindurch und träfe niemanden
+        const mended = dimension.fillBlocks(new BlockVolume({ x: spot.x - 7, y: at.y - 1, z: spot.z - 3 }, { x: spot.x + 6, y: at.y - 1, z: spot.z + 3 }), "minecraft:stone", { blockFilter: { excludeTypes: ["minecraft:stone"] } }).getCapacity();
+        if (mended) console.warn(`[KAW] BODEN unter ${short(id)}: ${mended} Blöcke fehlten`);
         const mob = dimension.spawnEntity(id, { x: spot.x + 2, y: spot.y + 0.1, z: spot.z });
         await wait(4);
         if (!mob.isValid) continue;
