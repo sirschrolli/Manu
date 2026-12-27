@@ -9,6 +9,7 @@
 //     loot: ort,                                    wohin Beute und Reste kommen (sonst `focus`)
 //     players,                                      wen er mitnimmt (sonst alle am Hort, die kämpfen können)
 //     boss(dimension, center, fight) { return summonBoss("kingdomsatwar:…", dimension, center, { awaken: true }); },
+//     leaving(fight) { … },                         gleich gehen sie: Hier räumt der Hort fort, was nicht zurückbleiben darf (sind sie erst drüben, ist er bald entladen)
 //     prepare(dimension, center) { … },             Aufbauten, ehe die Kämpfer kommen
 //   });
 //
@@ -26,7 +27,7 @@ import { ownerId } from "../../core/owner.js";
 import { arriving } from "../../core/screen.js";
 import { book } from "../../core/store.js";
 import { actionbar, t, tell } from "../../core/text.js";
-import { every, guard, report } from "../../core/time.js";
+import { every, guard, later, report } from "../../core/time.js";
 import { flat } from "../../core/vec.js";
 import { isFirm } from "../../world/ground.js";
 import { NotNow } from "../../world/load.js";
@@ -43,10 +44,14 @@ import { yawOf } from "./space.js";
 const OWN = "kingdomsatwar:";
 /** So lange nach dem Sieg bleibt Zeit, sich umzusehen; so viele Sekunden darf der Boss fehlen; so weit um die Spieler kommen ihre Soldaten mit. */
 const RETURN_DELAY = 100, MISSING = 120, TROOPS = 24, FALL_DAMAGE = 6;
+/** So lange (Ticks) wartet ein Kampf an seinem Anfang auf Geräte, die noch laden. */
+const COMING = 1200;
 /** Länger (Ticks) steht niemand im Dunkeln, auch wenn das Land der Kampfwelt so lange nicht kommt: Dann sieht er wieder, wo er ist, und wird erst geholt, wenn es da ist. */
 const DARKEST = 2400;
 const log = book("kaw:arenas", () => ({ next: 1, fights: [], stranded: [], built: {} }));
 const busy = new Set();
+/** Wen gerade ein Hort zu sich zieht: Spieler -> welcher. Zwei Horte zugleich, und er käme in beide Kämpfe – der erste stünde dann ohne Gegner da. */
+const drawn = new Map();
 
 /** Ist das eine Kampfwelt? */
 export const arenaWorld = dimension => {
@@ -173,7 +178,7 @@ export async function startArena(options) {
   const { world: name, stage, dimension, focus, lair, loot = focus, boss, pulled } = options, rules = ARENAS[name];
   const key = JSON.stringify(lair ?? focus);
   if (!rules || busy.has(key) || (lair !== undefined && fightAt(lair))) return undefined;
-  const who = () => (options.players ?? challengers(dimension, focus, options.pull ?? rules.pull)).filter(p => fighter(p) && !fightOf(p) && p.dimension.id === dimension.id);
+  const who = () => (options.players ?? challengers(dimension, focus, options.pull ?? rules.pull)).filter(p => fighter(p) && !fightOf(p) && p.dimension.id === dimension.id && (drawn.get(p.id) ?? key) === key);
   if (!who().length) return undefined;
   busy.add(key);
   try {
@@ -191,18 +196,20 @@ export async function startArena(options) {
     try {
       for (const player of who()) {
         waiting.add(player.id);
+        drawn.set(player.id, key);
         veiled(player, there, { to: name, after: 8, rest: 0.6 }).catch(error => report("Schleier zur Kampfwelt", error));
         sound(dimension, "PORTAL_TRIGGER", player.location, { volume: 0.7, pitch: 1.3 });
       }
       await ready(fight, options);
-      const players = who();
-      if (!players.length) {                                  // alle fort: Dann ruht er weiter
-        await finish(fight, false);
-        return undefined;
-      }
-      const to = place(fight), men = troops(players);
+      const to = place(fight);
+      let players = [];
       await withArea(to, fight.center, 32, async () => {
+        players = who();
+        if (!players.length) return;
+        const men = troops(players);
         const at = options.spots?.(to, fight.center, players.length + men.length) ?? spots(to, fight.center, options.spawn ?? rules.spawn, players.length + men.length);
+        options.leaving?.(fight);
+        Object.assign(fight, { left: true, since: gameTime() });
         players.forEach((player, i) => {
           enter(fight, player, at[i], true);
           if (!waiting.has(player.id)) veil(player, 0.6);
@@ -218,6 +225,10 @@ export async function startArena(options) {
         fight.boss = foe?.entity?.id;
         sound(to, "PORTAL_TRAVEL", fight.center, { volume: 0.6, pitch: 1.3 });
       });
+      if (!players.length) {                                  // alle fort: Dann ruht er weiter
+        await finish(fight, false);
+        return undefined;
+      }
       fight.building = false;
       log.touch();
       emit("arena_started", { id: fight.id, world: name, lair, players, fight });
@@ -231,6 +242,7 @@ export async function startArena(options) {
     }
   } finally {
     busy.delete(key);
+    for (const [id, own] of drawn) if (own === key) drawn.delete(id);
   }
 }
 
@@ -238,7 +250,7 @@ export async function startArena(options) {
 export async function joinArena(fight, player) {
   if (!fight || fight.won || fight.building || fight.ending || !fighter(player) || inside(player, fight)) return false;
   const other = fightOf(player);
-  if (other && other !== fight) return false;
+  if (other && other !== fight || drawn.has(player.id)) return false;
   const to = place(fight);
   await withArea(to, fight.center, 24, async () => {
     // (jede halbe Sekunde wird gefragt, wer noch dort steht: Vielleicht ist er inzwischen schon hier)
@@ -343,6 +355,8 @@ every(5, () => {
     }
     // nach einem Neustart ist noch niemand da – erst wenn einer angemeldet war oder die Zeit um ist, zählt es als Niederlage
     if (!players.length) {
+      // (wessen Gerät die Kampfwelt eben erst lädt, der ist noch unterwegs)
+      if (gameTime() - (fight.since ?? 0) < COMING && online(fight).some(arriving)) continue;
       // der letzte Kämpfer fiel, während der Boss schon starb: Das ist ein Sieg, darum stirbt er in Ruhe zu Ende (`hold` hält die Welt geladen)
       if (bossIn(fight)?.state === "dying") continue;
       fight.empty = (fight.empty ?? 0) + 5;
@@ -460,5 +474,7 @@ world.afterEvents.worldLoad.subscribe(guard("Kampfwelten laden", () => {
     for (const entry of fight.fighters) if (entry.player) log.data.stranded.push(entry);
     log.data.fights = log.data.fights.filter(f => f !== fight);
     log.touch();
+    // sein Boss hatte den Hort schon verlassen: Der Hort muss erfahren, dass nichts daraus wurde
+    if (fight.left) later(60, () => emit("arena_over", { id: fight.id, world: fight.world, lair: fight.lair, won: false, players: [], fight }), "Kampf ohne Anfang");
   }
 }));
