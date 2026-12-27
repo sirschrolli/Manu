@@ -241,6 +241,7 @@ defineBoss("kingdomsatwar:glutschmied", {
     // Vom Dach gestürzt: Er kehrt in einer Flammensäule zurück
     if (age % 10 === 0 && boss.home && (flat(boss.pos, boss.home) > ROOF || boss.pos.y < boss.home.y - 3.5)) returnTo(boss, boss.home);
   },
+  comeBack: boss => returnTo(boss, boss.home),
   onReset: boss => (boss.pose("stoked", false), boss.data.calls = 0),
 
   // Er richtet sich auf, nimmt den Speer vom Amboss, reckt Hammer und Speer empor und brüllt

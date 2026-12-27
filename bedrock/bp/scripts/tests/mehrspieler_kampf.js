@@ -1,6 +1,6 @@
-// Zu mehreren gegen denselben Gegner: Jeder Hieb zählt (das Spiel nähme nach jedem Treffer zehn Ticks lang keinen weiteren an), auch Zauber und Pfeile gehen
-// durch das Fenster des anderen. Bosse wachsen mit jedem, der dazukommt, jeder Mitstreiter bekommt seine eigene Beute, wer nur zusieht, keine. Auch der
-// Herrscher eines Reichs ist ein gemeinsamer Kampf.
+// Zu mehreren gegen denselben Gegner: Schlagen Freunde abwechselnd zu, geht wie in Java höchstens alle vier Ticks ein Hieb durch das Fenster des anderen (das Spiel nähme nach
+// jedem Treffer zehn Ticks lang keinen weiteren an), auch ein Zauber oder ein Pfeil. Bosse wachsen mit jedem, der dazukommt, jeder Mitstreiter bekommt seine eigene Beute, wer nur
+// zusieht, keine. Auch der Herrscher eines Reichs ist ein gemeinsamer Kampf.
 import { ItemStack, system, world } from "@minecraft/server";
 import { ask, on } from "../core/bus.js";
 import { hurt } from "../core/combat.js";
@@ -23,6 +23,24 @@ const send = (name, action, ...args) => system.sendScriptEvent("kawprobe:do", JS
 const say = text => console.warn(`[KAW] ${text}`);
 const heard = [];
 for (const name of ["enemy_killed", "boss_defeated", "fight_music"]) on(name, data => heard.push({ name, ...data, who: data.player?.name, players: data.players?.map(p => p.name) }));
+
+/** So viele gleich harte Treffer zählen in Java (group/Combos.java und das Trefferfenster): `blows` [Tick, wer] in ihrer Reihenfolge. */
+function counted(blows) {
+  let chain, last = -99, n = 0;
+  for (const [tick, who] of blows) {
+    let fresh = false;
+    if (!chain || tick - chain.at > 50) chain = { who, at: tick, count: 1 };
+    else if (chain.who !== who && tick - chain.at >= 4) {
+      chain = { who, at: tick, count: chain.count + 1 };
+      fresh = true;
+      if (chain.count >= 8) chain = undefined;
+    }
+    if (!fresh && tick - last < 10) continue;
+    last = tick;
+    n++;
+  }
+  return n;
+}
 
 probe("Mehrspieler: Hiebe", async ({ ok, equal, player, dimension, at, wait }) => {
   resetGroups();
@@ -49,17 +67,20 @@ probe("Mehrspieler: Hiebe", async ({ ok, equal, player, dimension, at, wait }) =
   const sums = [];
   for (const n of [1, 2, 4]) {
     await put();
+    const blows = [];
     for (let i = 0; i < 120; i++) {
-      for (let k = 0; k < n; k++) if ((i + k * 3) % 12 === 0) send(names[k], "attack", victim.id);
+      for (let k = 0; k < n; k++) if ((i + k * 3) % 12 === 0) send(names[k], "attack", victim.id), blows.push([i, k]);
       if (i % 12 === 11) victim.teleport(spot);
       await wait(1);
     }
     await wait(5);
-    equal(landed.length, 10 * n, `Zu ${n}: so viele von ${10 * n} Hieben zählten`);
+    const due = counted(blows);
+    ok(Math.abs(landed.length - due) <= n - 1, `Zu ${n}: ${landed.length} von ${10 * n} Hieben zählten, in Java ${due}`);
     sums.push(landed.reduce((sum, [, damage]) => sum + damage, 0));
+    say(`Zu ${n}: ${landed.length} von ${10 * n} Hieben zählten, in Java ${due}`);
   }
   say(`Schaden zu eins, zwei, vier: ${sums.map(n => n.toFixed(1)).join(", ")}`);
-  ok(sums[1] > sums[0] * 1.8 && sums[2] > sums[0] * 3.6, `Zusammen richten sie so viel mehr aus: ${sums.map(n => n.toFixed(0))}`);
+  ok(sums[1] > sums[0] * 1.5 && sums[2] > sums[1] * 1.2, `Zusammen richten sie so viel mehr aus: ${sums.map(n => n.toFixed(0))}`);
   // Wer selbst zu schnell schlägt, gewinnt nichts
   await put();
   for (let i = 0; i < 4; i++) {
@@ -67,15 +88,27 @@ probe("Mehrspieler: Hiebe", async ({ ok, equal, player, dimension, at, wait }) =
     await wait(4);
   }
   await wait(4);
-  equal(landed.length, 2, "Vier Hiebe im Abstand von vier Ticks: Nur zwei zählen, jeder hat sein eigenes Fenster");
-  // Ein Zauber im Fenster des anderen – und einer im eigenen
+  equal(landed.length, 2, "Vier Hiebe im Abstand von vier Ticks: Nur zwei zählen");
+  // Ein Zauber im Fenster des anderen: Vier Ticks nach ihrem Hieb wechselt mit ihm die Kombo, und er zählt ganz – der zweite gleich danach nicht mehr
+  // (die Kombo von eben muss erst verfallen sein: Fünfzig Ticks nach ihrem letzten Wechsel beginnt sie wie in Java neu, und ihr erster Hieb öffnet nichts)
+  await wait(30);
   await put();
   send("Anna", "attack", victim.id);
-  await wait(3);
+  await wait(8);
   hurt(victim, 8, bert, "magic");
   hurt(victim, 8, bert, "magic");
   await wait(3);
   equal(landed.map(([name]) => name), ["Anna", "Bert"], "Sein Zauber geht durch ihr Fenster, der zweite gleich danach nicht mehr");
+  ok(landed[1]?.[1] >= 8, `Sein Zauber zählt ganz: ${landed[1]?.[1]} von 8`);
+  // … und kommt er früher, zählt wie in Java nur, was er härter trifft
+  await wait(30);
+  await put();
+  hurt(victim, 5, anna, "magic");
+  await wait(2);
+  hurt(victim, 5, bert, "magic");
+  hurt(victim, 8, bert, "magic");
+  await wait(3);
+  equal(landed.map(([name, damage]) => [name, Math.round(damage)]), [["Anna", 5], ["Bert", 3]], "Zwei Ticks nach ihr zählt nur sein Überschuss");
   // Brennt das Ziel, verschlucken die Flammen keinen Hieb
   await put();
   victim.setOnFire(20, false);

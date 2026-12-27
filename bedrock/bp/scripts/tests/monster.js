@@ -83,10 +83,11 @@ probe("Kampfstile", async ({ ok, player, dimension, at, wait }) => {
         log = log.filter(h => h.to !== me.id);
         const before = life.currentValue, power = might(mob), own = mob.id;
         fight.start(ARTS[name], me);
-        let ticks = 0, aside = false;
+        let ticks = 0, aside = false, acted = false;
         while (mob.isValid && fight.phase !== "idle" && ticks < 170) {
           await wait(1);
           ticks++;
+          acted ||= fight.phase === "act";
           if (dodge && !aside && (when < 0 ? fight.phase === "act" || fight.windup - fight.t <= 1 : fight.phase === "recover" || (fight.phase === "act" && (typeof when === "function" ? when(fight, me) : fight.t > when)))) {
             aside = true;       // im letzten Augenblick weg
             if (jump) act("jump");
@@ -94,8 +95,8 @@ probe("Kampfstile", async ({ ok, player, dimension, at, wait }) => {
           }
         }
         const end = mob.isValid ? round(Math.hypot(mob.location.x - spot.x, mob.location.z - spot.z)) : "fort";
-        // Endermänner entrücken sich, wann sie wollen (dann bricht die Kunst ab): noch einmal
-        if (short === "enderman" && end > far + 1.5 && again++ < 6) {
+        // Endermänner entrücken sich, wann sie wollen, manchmal auch nur ein Stück (dann bricht die Kunst beim Ausholen ab): noch einmal
+        if (short === "enderman" && (end > far + 1.5 || !acted) && again++ < 6) {
           round_--;
           mob.remove();
           await wait(4);

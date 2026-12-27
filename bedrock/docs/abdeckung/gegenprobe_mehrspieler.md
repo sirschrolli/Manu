@@ -6,14 +6,16 @@ jedem Beitritt eine neue Kennung; `tests/lib/wieder.js` trägt ihm darum seine a
 
 ## Das Wichtigste: Treffer mehrerer Spieler
 
-Nach jedem Treffer nimmt das Spiel zehn Ticks lang keinen weiteren an, gleich von wem. Vier Freunde an einem Gegner richteten deshalb genau so viel aus wie einer. Jetzt hat jeder Spieler gegen jedes
-Wesen sein eigenes Fenster (`core/combat.js`, `core/window.js`), für Hiebe, Pfeile und alles aus Scripts.
+Nach jedem Treffer nimmt das Spiel zehn Ticks lang keinen weiteren an, gleich von wem. Vier Freunde an einem Gegner richteten deshalb genau so viel aus wie einer. Zuerst bekam darum jeder Spieler gegen
+jedes Wesen sein eigenes Fenster; damit fielen Bosse zu viert aber doppelt so schnell wie in Java. Seit dem 27.12. gilt die Regel von dort (`group/Combos.java`): Schlagen Freunde abwechselnd zu, zählt der
+Hieb ganz, mit dem die Kombo wechselt, höchstens alle vier Ticks einer; jeder andere zählt im Fenster nur mit seinem Überschuss (`core/combat.js`, `core/window.js`, `story/combos.js`). Das gilt für Hiebe,
+Pfeile und alles aus Scripts. Jeder schlägt zehnmal zu, versetzt um drei Ticks (`tests/mehrspieler_kampf.js`):
 
-| Spieler | gezählte Hiebe vorher | jetzt | Schaden jetzt |
-|---|---|---|---|
-| 1 | 10 | 10 | 70,0 |
-| 2 | 10 | 20 | 156,6 |
-| 4 | 10 | 40 | 320,1 |
+| Spieler | gezählte Hiebe, wie das Spiel es hält | hier | in Java | Schaden hier |
+|---|---|---|---|---|
+| 1 | 10 | 10 | 10 | 70,0 |
+| 2 | 10 | 15 | 15 | 121,6 |
+| 4 | 10 | 19 | 19 | 173,1 |
 
 Gegen Spieler gilt weiter die Sperre des Spiels, wie in Java. Rüstung und Widerstand des Ziels rechnet das Script bei einem solchen Treffer selbst. Was ein Monster trägt, verrät das Spiel nicht; es wird aus
 dem letzten Hieb gelernt, den das Spiel selbst gerechnet hat. Bis dahin zählt der Treffer ohne Rüstung.

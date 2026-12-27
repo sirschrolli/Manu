@@ -1,5 +1,5 @@
-// Das Trefferfenster wie in Java (core/combat.js): Kurz nach einem Treffer zählt vom nächsten nur, was darüber hinausgeht – außer unter Freunden, wenn eine Kombo wechselt
-// und an den Drachen: Dort zählt jeder Treffer, auch die eines ganzen Heeres auf einmal.
+// Das Trefferfenster wie in Java (core/combat.js): Kurz nach einem Treffer zählt vom nächsten nur, was darüber hinausgeht, gleich von wem er kommt – außer wenn unter Freunden die
+// Kombo wechselt, und an den Drachen: Dort zählt jeder Treffer, auch die eines ganzen Heeres auf einmal.
 import { ItemStack, system } from "@minecraft/server";
 import { summonBoss } from "../boss/core/index.js";
 import { rescale } from "../boss/core/party.js";
@@ -40,28 +40,29 @@ probe("abgleich1_fenster", async ({ ok, player, dimension, at, wait }) => {
   };
   await check("neben einem Soldaten", [[0, sheep, 4], [3, anna, 9], [5, sheep, 4], [7, sheep, 10], [11, sheep, 4]], [4, 5, 0, 1, 4]);
   await check("eigene Treffer", [[0, anna, 9], [3, anna, 4], [5, anna, 12], [11, anna, 3]], [9, 0, 3, 3]);
-  // (In Java verfiele Berts erster Hieb: Er kommt weniger als vier Ticks nach Annas. Hier zählt er, wie es dort beschrieben steht; der nächste wechselt die Kombo)
-  await check("ein Freund", [[0, anna, 9], [2, bert, 9], [5, bert, 12]], [9, 9, 12.72]);
+  // (Berts erster Hieb verfällt: Er kommt weniger als vier Ticks nach Annas. Mit dem nächsten wechselt die Kombo)
+  await check("ein Freund", [[0, anna, 9], [2, bert, 9], [5, bert, 12]], [9, 0, 12.72]);
+  await check("ein Freund trifft härter", [[0, anna, 9], [2, bert, 12], [3, bert, 12], [7, anna, 9], [11, bert, 9]], [9, 3, 0, 0, 9.54]);
   await check("Kombo neben einem Soldaten", [[0, anna, 9], [12, sheep, 4], [14, bert, 9]], [9, 4, 9.54]);
   // Dasselbe mit dem Schwert in der Hand
   anna.getComponent("minecraft:inventory").container.setItem(0, new ItemStack("minecraft:iron_sword"));
   anna.selectedSlotIndex = 0;
-  const swing = async first => {
+  const swing = async (first, gap = 1) => {
     await wait(60);
     cow.teleport(spot);
     anna.teleport({ ...spot, z: spot.z - 2 }, { facingLocation: spot });
     await wait(10);
     life.resetToMaxValue();
     first?.();
-    await wait(2);
+    await wait(gap);
     const before = life.currentValue;
     await act("attack", cow.id);
     await wait(5);
     return round(before - life.currentValue);
   };
-  const alone = await swing(), beside = await swing(() => hurt(cow, 2, sheep)), after = await swing(() => hurt(cow, 2, anna)), friend = await swing(() => hurt(cow, 2, bert));
-  say("Trefferfenster, Schwerthieb: allein", alone, "neben einem Soldaten (2)", beside, "nach einem eigenen Zauber (2)", after, "nach einem Freund (2)", friend);
-  ok(alone > 4 && Math.abs(beside - (alone - 2)) < 0.05 && Math.abs(after - (alone - 2)) < 0.05 && Math.abs(friend - alone) < 0.05, `Schwerthieb: ${[alone, beside, after, friend]}`);
+  const alone = await swing(), beside = await swing(() => hurt(cow, 2, sheep)), after = await swing(() => hurt(cow, 2, anna)), friend = await swing(() => hurt(cow, 2, bert)), turn = await swing(() => hurt(cow, 2, bert), 5);
+  say("Trefferfenster, Schwerthieb: allein", alone, "neben einem Soldaten (2)", beside, "nach einem eigenen Zauber (2)", after, "gleich nach einem Freund (2)", friend, "fünf Ticks nach ihm", turn);
+  ok(alone > 4 && [beside, after, friend].every(n => Math.abs(n - (alone - 2)) < 0.05) && Math.abs(turn - alone * 1.06) < 0.05, `Schwerthieb: ${[alone, beside, after, friend, turn]}`);
   // Kraftflüche wirken auf das Ganze: 160 Prozent aus Talenten, davon zwei Drittel, davon die Hälfte (zusammengezählt wären es 77 Prozent)
   await wait(60);
   setStats(anna, "probe", { melee: 0.6 });

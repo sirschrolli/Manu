@@ -11,8 +11,8 @@
 // `hit.health`: das Leben des Ziels VOR dem Treffer. Nie selbst nachsehen: In `onDamage` hat das Spiel den Schaden dort schon abgezogen (bei hundert
 // Leben und zehn Schaden steht da neunzig, bei tödlichem sogar weniger als null). Tödlich ist ein Treffer also mit `hit.amount >= hit.health`.
 // Stärke und Schwäche rechnen wie in Java (0.5: core/window.js); was `hit.amount` nennt, ist damit nie ungeheuer groß.
-// Kurz nach einem Treffer zählt vom nächsten nur, was darüber hinausgeht (Regel „Trefferfenster“, 159.5; core/combat.js) – außer unter Freunden und an den Drachen. `cause`
-// nennt auch dann, wofür der Treffer steht.
+// Kurz nach einem Treffer zählt vom nächsten nur, was darüber hinausgeht (Regel „Trefferfenster“, 159.5; core/combat.js), gleich von wem er kommt – außer wenn unter
+// Freunden die Kombo wechselt, und an den Drachen. `cause` nennt auch dann, wofür der Treffer steht.
 // Reihenfolge: kleine Zahl zuerst. 0 nimmt einem Spieler ab, was seine Rüstung schon abhielt: Bis 159 ist `hit.amount` der Hieb, wie er kam. 1–99 Zuschläge des Angreifers (bis 16 sein Gegenstand:
 // In Java steckt das schon im Hieb, ehe er irgendwo ankommt); 101–159 Regeln des Ziels, die in Java vor seiner Rüstung greifen; 160 die Rüstung (core/attributes.js, mobs/armor.js, war/fighter.js);
 // 161–199 was danach kommt (Schutzzauber); 200–299 Obergrenzen, Unverwundbarkeit, Trefferfenster.

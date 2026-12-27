@@ -330,6 +330,16 @@ defineBoss("kingdomsatwar:water_dragon_boss", dragon("water", {
     boss.turnTo(l, 5);
   },
   linger: boss => rounds(boss, 0.45, 0.2),
+  /** Ihr Platz ist der ganze See, vom Grund bis zum Spiegel (core/home.js). */
+  deep: boss => Math.max(6, boss.home.y - lake(boss).y + 14),
+  comeBack(boss) {
+    const { x, y, z } = lake(boss);
+    splash(boss, surface(boss), 2);
+    boss.place({ x, y: y - 4, z });
+    boss.vel = { x: 0, y: 0.2, z: 0 };
+    splash(boss, surface(boss), 3);
+    boss.say("roar", 5, 1.03);
+  },
   goHome(boss) {
     const sea = lake(boss), goal = { x: sea.x, y: sea.y - 9, z: sea.z };
     if (dist(boss.pos, goal) > 3 && boss.stateTicks < 1200) return swim(boss, goal, 0.35);

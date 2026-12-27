@@ -372,6 +372,17 @@ defineBoss("kingdomsatwar:world_eater", {
   fury: { element: "void", attacks: ["pull", "waves"], voice: "roar" }, sky: SKY.maw,
   guard: (boss, hit) => hit.amount * (!hit.handed && boss.data.maw > 0.6 ? 1.5 : 1),      // der offene Rachen (nicht, was die Glieder weiterreichen)
   linger: circle,
+  /** Er taucht weit unter den Ring. Verliert er ihn ganz (core/home.js), bricht er wieder durch den Schlund empor. */
+  deep: 60,
+  comeBack(boss) {
+    const c = center(boss);
+    boss.setMode("air");
+    boss.place({ x: c.x, y: Math.max(boss.dimension.heightRange.min + 4, c.y - 30), z: c.z });
+    boss.data.heading = { x: 0, y: 1, z: 0 };
+    boss.data.leib?.reset();
+    boss.data.dive = 1;
+    roar(boss, 1.2, 0.9);
+  },
   onLoad(boss) {
     boss.data.maw = undefined;
     grow(boss);

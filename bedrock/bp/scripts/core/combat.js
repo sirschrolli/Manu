@@ -32,7 +32,8 @@ export const isQuiet = () => hushed > 0;
 /**
  * Nach einem Treffer zählt zehn Ticks lang vom nächsten nur, um wie viel er härter ist – ganz gleich, von wem er kommt (in Java `damageCooldownTime` und `lastHurt`).
  * Bedrock hält es ebenso, verliert diesen Überschuss aber, sobald eine Regel den Schaden ändert, und kennt Javas beide Ausnahmen nicht:
- * - Die Hiebe von Freunden zählen immer (group/Combos). Gemessen: Vier Spieler, die zusammen auf dasselbe Wesen einschlugen, richteten sonst genau so viel aus wie einer.
+ * - Schlagen Freunde abwechselnd zu, zählt der Hieb ganz, mit dem die Kombo wechselt: höchstens alle vier Ticks einer (group/Combos.java; story/combos.js setzt dafür
+ *   `hit.fresh`). Ohne das richteten vier Spieler zusammen genau so viel aus wie einer; zählten dagegen immer alle, fiele ein Boss doppelt so schnell wie in Java (beides gemessen).
  * - An den Drachen zählt jeder Treffer, auch die eines ganzen Heeres auf einmal (`everyHit`).
  * Darum rechnen wir selbst: was Scripts austeilen, in `hurt`; die Hiebe und Pfeile der Spieler, die das Spiel verschluckt, holt core/window.js nach, die der Soldaten
  * war/blows.js. Nur was ein Spieler binnen zehn Ticks ein zweites Mal selbst schlägt, bleibt beim Spiel: In Java hält ihn seine Waffe zurück, die erst ausholen muss.
@@ -40,9 +41,8 @@ export const isQuiet = () => hushed > 0;
 export const WINDOW = 10;
 /**
  * Wesen -> { at: Tick, in dem das Fenster aufging, by: Kennung dessen, der es öffnete (oder nichts), last: der härteste Treffer darin, ehe die Rüstung etwas abhielt,
- * others: der härteste, den kein Spieler tat, own: Map(Spieler -> { at, force: sein eigenes Fenster, hit: Tick, in dem er zuletzt selbst schlug }), seal: Tick des
- * letzten Treffers (so lange nimmt das Spiel vielleicht keinen an), meant: wofür ein Treffer stand, der hindurchging, raw: was das Spiel für einen Hieb rechnete,
- * lets: wie viel davon durch seine Rüstung kommt }
+ * own: Map(Spieler -> Tick, in dem er zuletzt selbst traf), seal: Tick des letzten Treffers (so lange nimmt das Spiel vielleicht keinen an), meant: wofür ein Treffer stand, der
+ * hindurchging, raw: was das Spiel für einen Hieb rechnete, lets: wie viel davon durch seine Rüstung kommt }
  */
 const windows = new Map();
 const isPlayer = entity => entity?.typeId === "minecraft:player";
@@ -56,20 +56,14 @@ export const everyHit = id => void windowless.add(id);
 export function landed(target, attacker, now = system.currentTick, { raw, force = 0, rest = false } = {}) {
   let found = windows.get(target.id);
   if (!found) windows.set(target.id, (found = { own: new Map() }));
-  if (!rest) Object.assign(found, { at: now, by: attacker?.id, raw, last: 0, others: 0 });
+  if (!rest) Object.assign(found, { at: now, by: attacker?.id, raw, last: 0 });
   Object.assign(found, { seal: now, meant: standing?.cause, last: Math.max(found.last, force) });
-  if (!isPlayer(attacker)) return void (found.others = Math.max(found.others, force));
-  const own = found.own.get(attacker.id);
-  found.own.set(attacker.id, { at: found.at, force: rest && own?.at === found.at ? Math.max(own.force, force) : force, hit: scripted ? own?.hit : now });
+  if (isPlayer(attacker) && !scripted) found.own.set(attacker.id, now);
 }
-/** So viel verschluckt das Fenster von einem Treffer. Was ein Freund austeilte, zählt dabei nicht. */
-function swallowed(target, attacker, now = system.currentTick) {
+/** So viel verschluckt das Fenster von einem Treffer, gleich von wem beide kommen (wechselt mit ihm die Kombo, gilt es nicht: `hit.fresh`). */
+function swallowed(target, now = system.currentTick) {
   const found = windows.get(target.id);
-  if (!found || windowless.has(target.typeId)) return 0;
-  const open = now - found.at < WINDOW;
-  if (!isPlayer(attacker)) return open ? found.last : 0;
-  const own = found.own.get(attacker.id);
-  return Math.max(open ? found.others : 0, own && now - own.at < WINDOW ? own.force : 0);
+  return found && now - found.at < WINDOW && !windowless.has(target.typeId) ? found.last : 0;
 }
 /**
  * Was ein Wesen trägt, verrät das Spiel den Scripts nicht. Wie viel von einem Hieb hindurchkommt, lernen wir darum aus dem, den es gerade selbst rechnete:
@@ -87,7 +81,7 @@ export const guarded = (target, now = system.currentTick) => now - (windows.get(
 export function shut(target, attacker, now = system.currentTick, ours = false) {
   const found = windows.get(target.id);
   if (!found || now - found.seal >= WINDOW || isPlayer(target)) return false;
-  return ours || (isPlayer(attacker) && now - (found.own.get(attacker.id)?.hit ?? -WINDOW) >= WINDOW);
+  return ours || (isPlayer(attacker) && now - (found.own.get(attacker.id) ?? -WINDOW) >= WINDOW);
 }
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => windows.delete(removedEntityId));
 
@@ -125,7 +119,7 @@ export const owes = (target, player) => owed.has(pair(target, player));
  */
 export function pierce(target, amount, source, cause = EntityDamageCause.entityAttack, projectile, { whole = false, left = false } = {}) {
   if (source && owed.size) owed.delete(pair(target, source));
-  const hit = reckon({ target, attacker: source, projectile, cause, amount: left ? amount : amount * kept(target, amount, cause), over: whole || left ? 0 : swallowed(target, source) });
+  const hit = reckon({ target, attacker: source, projectile, cause, amount: left ? amount : amount * kept(target, amount, cause), over: whole || left ? 0 : swallowed(target) });
   if (!(hit?.amount > 0)) return false;
   const before = standing;
   standing = { cause, projectile, force: hit.force, rest: left || hit.over > 0 };

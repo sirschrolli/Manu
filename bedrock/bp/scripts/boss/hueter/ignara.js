@@ -64,7 +64,7 @@ function pillars(boss, target) {
 }
 
 guardian("ignara", {
-  color: FLAME, element: "fire", music: "magic", xp: 450, rest: 5, floats: true, arena: ARENA, leash: 36, wakeAt: 12, wakeTall: 10, dust: FIRE, sound: { away: say("pillar", 2, 1.3) }, turnRate: 12,
+  color: FLAME, element: "fire", music: "magic", xp: 450, rest: 5, floats: true, arena: ARENA, low: 9, high: 9, leash: 36, wakeAt: 12, wakeTall: 10, dust: FIRE, sound: { away: say("pillar", 2, 1.3) }, turnRate: 12,
   fury: { element: "fire", attacks: ["beams", "pull"], voice: "call", pitch: 0.95 },
   sky: SKY.priest,
   move(boss, target) {

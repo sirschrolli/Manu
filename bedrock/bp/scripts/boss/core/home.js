@@ -1,11 +1,13 @@
-// Wer einen Boss ruft, behält ihn; und wenn niemand mehr kämpft: Heimkehr, Einschlafen, Heilen, seine Diener. Teil der Klasse Boss (boss.js).
+// Wer einen Boss ruft, behält ihn; wer sich im Kampf verirrt, kommt zurück; und wenn niemand mehr kämpft: Heimkehr, Einschlafen, Heilen, seine Diener. Teil der Klasse Boss
+// (boss.js).
 import { emit } from "../../core/bus.js";
 import { report } from "../../core/time.js";
 import { flat } from "../../core/vec.js";
 import { hideBar } from "./bar.js";
 import { fighter, middle } from "./foes.js";
+import { impact } from "./fury.js";
 import { burst } from "./fx.js";
-import { groundY } from "./space.js";
+import { clear, groundY } from "./space.js";
 
 /** Was keinem Boss anhaftet: Sein Script führt ihn, da darf ihn nichts heben oder verbergen. */
 const NEVER = ["levitation", "slow_falling", "jump_boost", "invisibility"];
@@ -13,8 +15,72 @@ const NEVER = ["levitation", "slow_falling", "jump_boost", "invisibility"];
  *  mehr da war, kehrt er heim und schläft ein oder verschwindet, wie es seine Art ist. */
 const COMPANY = 64;
 export const ALONE = 3600;
+/** Verirrt (`astray`): so weit neben seinem Kampfplatz; so tief unter ihm und seinem Gegner, wenn er so lange (Ticks) keine Höhe gewinnt; im Abgrund gleich, auch wenn er schon
+ *  steigt. */
+const WIDE = 12, BELOW = 6, LATE = 160, ABYSS = 24, SOON = 40;
+
+/** So tief darf er unter seinem Platz sein, ohne dass es ihn wundert. */
+const deepOf = boss => (typeof boss.def.deep === "function" ? boss.def.deep(boss) : boss.def.deep ?? BELOW);
+/** Der Boden an seinem Platz; wo keiner mehr ist, der bei seinem Gegner. Wer im Wasser lebt oder schwebt, kehrt auf seine Höhe zurück. */
+function foothold(boss) {
+  const { home, target } = boss;
+  if (boss.still === "ground") for (const at of [home, target?.isValid && target.location]) {
+    const y = at && groundY(boss.dimension, { x: at.x, y: at.y + 0.6, z: at.z }, 3, 10);
+    if (y === undefined) continue;
+    if (at === home && home.y - y > 3) boss.home = { ...home, y };         // (dort ist jetzt eine Grube: Sie ist von nun an sein Platz)
+    return boss.apart({ x: at.x, y, z: at.z });
+  }
+  return { ...home };
+}
 
 export const HOMING = {
+  /**
+   * Hat er sich verirrt? Er ist ins Nichts gestürzt, weit neben seinen Kampfplatz geraten, oder er steckt unter ihm fest: unter einer schwebenden Insel, am Fuß einer Klippe, wohin er
+   * einem Gegner nachsprang, der längst wieder oben ist. Wer dort unten noch jemanden vor sich hat, kämpft da weiter; wer Höhe gewinnt, findet selbst zurück. In Java prüft
+   * das jeder Hüter für sich (`keepInArena` …), hier gilt es für alle. `def.deep`: So tief taucht er von sich aus.
+   */
+  get astray() {
+    const { pos, home, def, target } = this, deep = deepOf(this), far = flat(pos, home);
+    if (pos.y < Math.min(this.dimension.heightRange.min + 2, home.y - 1)) return true;
+    // (ein Drache fliegt von so weit her selbst heim)
+    if (far > Math.max(this.reach, def.leash ?? 0) + WIDE && !(def.flies && this.state === "returning" && this.stateTicks < 600)) return true;
+    const under = Math.min(home.y, target?.isValid ? target.location.y : home.y) - pos.y;
+    if (under < deep || this.attack?.away) {
+      this.depth = undefined;
+      return false;
+    }
+    const abyss = under > Math.max(ABYSS, deep);
+    if (this.depth === undefined || !abyss && under < this.depth - 3) [this.depth, this.sunk] = [under, 0];
+    this.sunk += 10;
+    return this.sunk >= (abyss ? SOON : LATE);
+  },
+  /** … dann vergeht er dort und steht im nächsten Augenblick wieder an seinem Platz; wer fliegt, stößt über ihm aus dem Himmel herab. `def.comeBack(boss)`: So sieht es bei ihm aus. */
+  comeBack() {
+    const { def, body, dimension } = this, element = def.element ?? def.fury?.element ?? "shadow";
+    if (!dimension.isChunkLoaded(this.home)) return;                         // (dort ist noch kein Land, er fragt gleich wieder)
+    if (this.attack) this.endAttack();
+    this.depth = this.recoil = this.detour = undefined;
+    this.blocked = this.lonely = 0;
+    if (def.comeBack) def.comeBack(this);
+    else {
+      const at = foothold(this), high = def.flies ? 26 : this.flying ? 10 : 0;
+      burst(dimension, element, this.center, { n: 40, radius: body.width * 0.6, speed: 4, size: 0.5 });
+      this.sound("ENDERMAN_TELEPORT", 2, 0.6);
+      impact(dimension, element, at, Math.max(1.2, body.width * 0.6));
+      // (unter einem Dach nicht höher, als dort Platz ist)
+      const top = { x: at.x, y: at.y + high + body.height, z: at.z }, open = !high || clear(dimension, { x: at.x, y: at.y + 0.5, z: at.z }, top);
+      if (def.flies && open) this.setMode("air");
+      this.place(open ? { x: at.x, y: at.y + high, z: at.z } : at);
+      if (def.flies && open) this.vel = { x: 0, y: -0.5, z: 0 };
+      burst(dimension, element, this.center, { n: 50, radius: body.width * 0.7, speed: 5, size: 0.5 });
+      if (def.fury) this.say(def.fury.voice ?? "roar", 5, def.fury.pitch ?? 0.9);
+      this.gesture("roar");
+      this.shake(40, 0.4, 14);
+    }
+    this.idle = Math.max(this.idle, 24);
+    if (this.target?.isValid) this.turnTo(this.target.location, 360);
+    this.dirty = true;
+  },
   /**
    * Jemand hat ihn gerufen – mit dem Ei, über das Spielleiter-Menü, mit einem Befehl (define.js): Er steht auf festem Boden, erwacht sofort, auch wer sonst erst
    * schläft, zeigt seine Leiste und bleibt. Wer dabeisteht, darf im Kreativmodus sein: Sobald einer ins Überleben wechselt, hat er einen Gegner.

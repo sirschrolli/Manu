@@ -59,7 +59,8 @@ export const tell = (boss, key, color = "§b") => boss.announce(color, t(`messag
 /** Fächer von Richtungen um eine Mitte (Grad auseinander). */
 export const fan = (dir, n, angle) => Array.from({ length: n }, (_, i) => spin(dir, (i - (n - 1) / 2) * angle * Math.PI / 180));
 
-export function guardian(name, { key = name, arena, leash = arena + 8, wakeAt, wakeTall, rage, dust = { sprite: "smoke" }, onReset, onLoad, onSpawn, tick, awaken, death, floats, immune = [], sound = {}, ...more }) {
+/** `arena`: So weit fort von seinem Platz (Blöcke), `low` darunter oder `high` darüber holt es ihn zurück, wie `keepInArena` … in Java. */
+export function guardian(name, { key = name, arena, low = 12, high = 12, leash = arena + 8, wakeAt, wakeTall, rage, dust = { sprite: "smoke" }, onReset, onLoad, onSpawn, tick, awaken, death, floats, immune = [], sound = {}, ...more }) {
   const puff = (boss, asleep) => {
     fx.burst(boss.dimension, dust.sprite, boss.center, { n: 50, radius: boss.body.width * 0.6, speed: 3, size: 0.5, ticks: 22, color: dust.color, glow: dust.glow });
     if (!asleep) play(boss, sound.away);
@@ -111,7 +112,8 @@ export function guardian(name, { key = name, arena, leash = arena + 8, wakeAt, w
     },
     tick(boss) {
       // wer ihn von seinem Platz lockt, sieht ihn zerfallen – und dort wieder erstehen
-      if (boss.age % 10 === 0 && boss.fighting && !boss.attack?.away && boss.home && (flat(boss.pos, boss.home) > arena || Math.abs(boss.pos.y - boss.home.y) > 12)) {
+      const up = boss.home && boss.pos.y - boss.home.y;
+      if (boss.age % 10 === 0 && boss.fighting && !boss.attack?.away && boss.home && (flat(boss.pos, boss.home) > arena || up < -low || up > high)) {
         if (boss.attack) boss.endAttack();
         home(boss);
       }
@@ -122,6 +124,7 @@ export function guardian(name, { key = name, arena, leash = arena + 8, wakeAt, w
       }
       tick?.(boss);
     },
+    comeBack: boss => home(boss),                                       // (ebenso, wenn er in einer Grube steckt, core/home.js)
     onSpawn(boss) {
       sleeps(boss, true);
       if (floats) boss.setMode("water");

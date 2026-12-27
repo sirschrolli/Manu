@@ -56,7 +56,7 @@ function behind(boss, target) {
   return { ...boss.pos };
 }
 const step = attack({
-  name: "shadow_step", clip: "special_1", ticks: 58, cooldown: 240, steady: true, holds: false, weight: (boss, target, d, a) => (d > 12 ? 6 : a > 100 ? 4 : 1.5),
+  name: "shadow_step", clip: "special_1", ticks: 58, cooldown: 240, steady: true, holds: false, away: true, weight: (boss, target, d, a) => (d > 12 ? 6 : a > 100 ? 4 : 1.5),
   tick(boss, target, t, run) {
     boss.stop();
     if (t < FLOW) {

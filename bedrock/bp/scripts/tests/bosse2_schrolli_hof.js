@@ -151,18 +151,24 @@ probe("schrolli_frei", async t => {
   await wait(40);
   ok(boss.pos.y - at.y < 1.5, `stürzt nicht (${(boss.pos.y - at.y).toFixed(1)})`);
   // die Schwingenwehr: von vorn pariert er und schlägt zurück
-  boss.endAttack();
-  boss.idle = 1e6;
-  boss.setMode(boss.still);
-  boss.place(at, -90);
-  me.teleport({ x: at.x + 3.6, y: at.y, z: at.z }, { facingLocation: { x: at.x, y: at.y + 2, z: at.z } });
-  await wait(4);
-  boss.force("guard", me);
-  await wait(10);
-  const before = boss.health.currentValue;
-  await act("attack", boss.entity.id);
-  await wait(4);
-  ok(boss.health.currentValue >= before && boss.attack?.name === "counter", `pariert nicht (${before} -> ${boss.health.currentValue}, ${boss.attack?.name})`);
+  // (Was noch von der Neuschöpfung nachwirkt, stößt den Probenspieler manchmal im selben Augenblick fort, und er schlägt ins Leere: dann noch einmal)
+  const tries = [];
+  for (let k = 0; k < 3 && tries.at(-1)?.[0] !== "counter"; k++) {
+    if (boss.attack) boss.endAttack();
+    boss.idle = 1e6;
+    boss.setMode(boss.still);
+    boss.place(at, -90);
+    me.teleport({ x: at.x + 3.6, y: at.y, z: at.z }, { facingLocation: { x: at.x, y: at.y + 2, z: at.z } });
+    await wait(4);
+    boss.force("guard", me);
+    await wait(10);
+    const before = boss.health.currentValue, far = Math.hypot(me.location.x - boss.pos.x, me.location.z - boss.pos.z);
+    await act("attack", boss.entity.id);
+    await wait(4);
+    tries.push([boss.attack?.name, Math.round(boss.health.currentValue - before), Math.round(far * 10) / 10, Math.round((me.location.y - at.y) * 10) / 10, frozen(me)]);
+  }
+  if (tries.length > 1) console.warn(`[KAW] Schwingenwehr, Versuche [Kunst danach, Leben, Abstand, Höhe, erstarrt]: ${JSON.stringify(tries)}`);
+  ok(tries.at(-1)[0] === "counter" && tries.every(([, lost]) => lost >= 0), `pariert nicht: ${JSON.stringify(tries)}`);
   boss.leave();
   await wait(3);
   place.clean();

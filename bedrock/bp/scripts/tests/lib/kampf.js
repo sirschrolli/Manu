@@ -1,7 +1,8 @@
 // Wie lange ein Kampf dauert und wie viele Treffer ein Held aushält: vier typische Gegner, allein und zu viert über einen Realm (sechs Ticks Weg).
 //
 // `numbers` misst einen Hieb des Helden und die gewöhnlichen Treffer des Bosses und hält sie gegen Javas Rechnung. `all` lässt Helden kämpfen, bis der Boss fällt – wie hier oder
-// (`java`) mit Javas Zahlen: Schwerter schlagen dort nur voll ausgeholt zu, einen Punkt schwächer, und wer binnen vier Ticks nach einem Freund trifft, trifft nicht (group/Combos.java).
+// (`java`) mit Javas Zahlen: Schwerter schlagen dort nur voll ausgeholt zu, einen Punkt schwächer, und wer binnen vier Ticks nach einem Freund trifft, trifft nicht (group/Combos.java) –
+// außer an den Drachen, dort zählt jeder Treffer (DragonBossEntity.damageBoss).
 // Die Helden laufen zum Boss, schlagen zu, sobald er in Reichweite ist, schießen, wenn er fliegt, und weichen nie aus – mehr Treffer steckt niemand ein.
 import { EnchantmentTypes, ItemStack } from "@minecraft/server";
 import { armored } from "../../boss/core/health.js";
@@ -99,8 +100,8 @@ onDamage("Kampfdauer: Takt", 1, hit => {
   if (!fight || attacker?.typeId !== "minecraft:player") return;
   fight.shot = !!hit.projectile;
   if (hit.projectile) return void (hit.amount = fight.it.bow);
-  if (!fight.java) return;
-  // Javas Trefferfenster: Zehn Ticks lang gilt kein zweiter Treffer – außer ein anderer trifft, und der letzte Wechsel ist vier Ticks her
+  if (!fight.java || fight.every) return;
+  // Javas Trefferfenster: Zehn Ticks lang gilt kein zweiter Treffer – außer ein anderer trifft, und der letzte Wechsel ist vier Ticks her. (An den Drachen zählt jeder.)
   const { chain } = fight;
   if (!chain || now - chain.at > 50) fight.chain = { last: attacker.id, at: now };
   else if (chain.last !== attacker.id && now - chain.at >= 4) fight.chain = { last: attacker.id, at: now };
@@ -132,7 +133,7 @@ async function duel(t, it, x, count, java, limit) {
   for (const hero of heroes) hero.body.heal();
   const boss = summonBoss(OWN + it.id, t.dimension, at, { home: at, awaken: true });
   for (let i = 0; i < 90 && !boss.fighting; i++) await t.wait(5);
-  const fight = { it, java, hits: 0, shots: 0, dealt: 0, hurtAt: -99 };
+  const fight = { it, java, every: boss.def.everyHit, hits: 0, shots: 0, dealt: 0, hurtAt: -99 };
   fights.set(boss.entity.id, fight);
   let ticks = 0, air = 0, last = 1, was = boss.state;
   const healed = {}, states = [];                                                 // wodurch er heilte (Anteil), und wann er seinen Zustand wechselte (Sekunde)

@@ -110,11 +110,11 @@ probe("bossgeruest", async ({ ok, equal, player, dimension, wait }) => {
   equal(bars(me).map(p => p.treffer + p.phase + p.bricht).join(), "ooo", "die kurzen Zeichen bleiben stehen");
   const { id } = boss.entity, tough = boss.tough;
   equal(boss.phase, 2, "Phase vor dem Entladen");
-  dimension.runCommand("tickingarea remove kaw_probe_300_0");
+  place.drop();
   me.teleport({ x: 0.5, y: 120, z: 0.5 });
   for (let i = 0; i < 60 && boss.valid; i++) await wait(10);
   ok(!boss.valid, "der Boss wird nicht entladen");
-  dimension.runCommand("tickingarea add 260 0 -40 340 0 40 kaw_probe_300_0 true");
+  place.claim();
   let back;
   for (let i = 0; i < 60 && !back; i++) {
     await wait(10);

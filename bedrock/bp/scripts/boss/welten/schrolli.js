@@ -393,6 +393,16 @@ defineBoss("kingdomsatwar:schrolli", {
     if (boss.alone > 200 && boss.age % 20 === 0) boss.heal(boss.health.effectiveMax * 0.02);
   },
   goHome: boss => boss.setState("slumber"),
+  /** Fort von seinem Hof (core/home.js): Eine Säule aus Licht, und er schwebt wieder darüber. */
+  comeBack(boss) {
+    const c = boss.arena;
+    glare(boss, raised(boss.pos, 3), WHITE, 6);
+    settle(boss, false);
+    boss.place(raised(c, 12));
+    fx.pillar(boss.dimension, c, 3, 40, 30, HEX[HOLY]);
+    glare(boss, raised(boss.pos, 3), WHITE, 8);
+    snd(boss, "wings", 4, 0.7);
+  },
   lootAt(boss) {
     // im Hof: vor dem Thron
     const c = boss.arena;

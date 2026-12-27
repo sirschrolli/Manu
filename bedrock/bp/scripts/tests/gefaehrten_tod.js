@@ -42,7 +42,8 @@ const CASES = [
 probe("gefaehrten_tod", async t => {
   const place = await stage(t.dimension, { x: 6600, size: 24 }), { at } = place, { me } = await t.player({ name: "Herr", at: { x: at.x + 14, y: at.y, z: at.z } }), told = [], dead = [];
   me.addEffect("resistance", 24000, { amplifier: 250, showParticles: false });
-  watchTexts((who, kind, text) => who.name === "Herr" && kind === "chat" && told.push(text));
+  // (nur Todesmeldungen: Dazwischen begrüßt ihn vielleicht die Geschichte mit ihrem ersten Kapitel)
+  watchTexts((who, kind, text) => who.name === "Herr" && kind === "chat" && JSON.stringify(text).includes("death.attack.") && told.push(text));
   const listen = world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => dead.push([deadEntity.id, damageSource.damagingEntity?.id]));
   // (in einer gewöhnlichen Welt überlebt der Pirscher den Tag nicht immer: dann kommt ein neuer)
   let foe;

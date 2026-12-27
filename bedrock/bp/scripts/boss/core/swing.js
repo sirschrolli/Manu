@@ -5,7 +5,8 @@ import { system } from "@minecraft/server";
 import { SLOW, WEAPONS as OURS } from "../../data/magic.js";
 import { WEAPONS as HERE } from "../../data/weapons.js";
 import { ask } from "../../core/bus.js";
-import { onDamage } from "../../core/damage.js";
+import { WINDOW } from "../../core/combat.js";
+import { CAUGHT, onDamage } from "../../core/damage.js";
 import { steps } from "../../core/effects.js";
 import { every } from "../../core/time.js";
 import { bossOf } from "./define.js";
@@ -37,16 +38,29 @@ export function share(player, stack, since) {
 const OTHERS = new Set(["minecraft:ender_dragon", "minecraft:wither", "kingdomsatwar:wild_huntsman"]);
 const mighty = target => bossOf(target)?.state === "fight" || OTHERS.has(target.typeId) || ask("like_boss", { target }, false);
 
-/** „Boss|Spieler“ -> Tick seines letzten Treffers */
-const last = new Map();
+/** „Boss|Spieler“ -> Tick, in dem er zuletzt ausholte und traf – oder in dem sein Hieb im Fenster eines anderen verpuffte (`spent`). */
+const last = new Map(), spent = new Map();
+const swings = ({ melee, scripted, attacker, target }) => melee && !scripted && isPlayer(attacker) && mighty(target);
+const keyOf = ({ attacker, target }) => `${target.id}|${attacker.id}`;
+/**
+ * Trifft er im Fenster eines anderen und wechselt die Kombo nicht (core/combat.js), ist sein Hieb verpufft. In Java hätte er dafür ausgeholt und müsste es wieder tun. Hier kostet ein
+ * Klick nichts: Der nächste einen Augenblick später käme gerade recht, und vier Freunde träfen um ein Drittel öfter als dort. Darum holt er auch nach einem solchen Hieb erst wieder aus.
+ */
+for (const order of [0.4, CAUGHT + 0.5]) onDamage("Er holt noch aus", order, hit => {                    // (das zweite Mal für das, was ein Glied weiterreicht)
+  if (spent.size && swings(hit) && hit.now - (spent.get(keyOf(hit)) ?? -WINDOW) < WINDOW) hit.cancel = true;
+});
+onDamage("Verpufft", 159.4, hit => {
+  if (!(hit.over > 0) || hit.fresh || hit.amount > hit.over || !swings(hit)) return;
+  spent.set(keyOf(hit), hit.now);
+  last.set(keyOf(hit), hit.now);
+});
 onDamage("Schlagkraft an Bossen", 209.6, hit => {
-  const { attacker: player, target, now } = hit;
-  if (!hit.melee || hit.scripted || !isPlayer(player) || !mighty(target)) return;
-  const key = `${target.id}|${player.id}`;
+  if (!swings(hit)) return;
+  const { attacker: player, target, now } = hit, key = keyOf(hit);
   const fixed = target.typeId === "minecraft:ender_dragon" ? Math.min(1, hit.amount) : 0;        // (sein Rumpf nimmt ein Viertel und einen Punkt: Der bleibt, wie er ist)
   hit.amount = (hit.amount - fixed) * share(player, hit.weapon, now - (last.get(key) ?? -99)) + fixed;
   last.set(key, now);
 });
 every(200, () => {
-  for (const [key, tick] of last) if (system.currentTick - tick > 100) last.delete(key);
+  for (const ticks of [last, spent]) for (const [key, tick] of ticks) if (system.currentTick - tick > 100) ticks.delete(key);
 }, "Schlagtakt vergessen");

@@ -409,6 +409,7 @@ export class Boss {
     this.here = this.entity.dimension;
     if (this.state !== "sleep") this.life = this.health?.currentValue;      // (so viel hatte er zuletzt: Bei ungeheuren Treffern weiß es das Spiel selbst nicht mehr, core/damage.js)
     this.works();
+    if (this.age % 10 === 0 && this.home && (this.fighting ? !this.scene && this.transition <= 0 : this.state === "returning") && this.astray) this.comeBack();      // (home.js)
     switch (this.state) {
       case "sleep": this.sleeps(); break;
       case "awakening":
@@ -511,7 +512,8 @@ export class Boss {
       return;
     }
     this.lonely = this.alone = 0;
-    if (this.home && this.def.leash && flat(this.pos, this.home) > this.def.leash) return this.giveUp();
+    // An der Leine: Drachen brechen den Kampf ab und fliegen heim, alle anderen stehen gleich wieder an ihrem Platz (in Java verlieren sie dort nur ihr Ziel, bis sie zurück sind)
+    if (this.home && this.def.leash && flat(this.pos, this.home) > this.def.leash) return this.def.even ? this.comeBack() : this.giveUp();
     if (this.dazed > 0) {
       this.dazed--;
       this.stop();

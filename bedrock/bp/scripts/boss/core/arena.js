@@ -236,7 +236,9 @@ export async function startArena(options) {
       emit("arena_started", { id: fight.id, world: name, lair, players, fight });
       return fight;
     } catch (error) {
-      report(`Kampfwelt ${name}`, error);
+      // (auf einem schwachen Realm kam das Land der Kampfwelt nicht: Alle bleiben, wo sie sind, und der Hort ruht einen Augenblick)
+      if (error instanceof NotNow) for (const player of who()) tell(player, "§7", t("kaw.reise.lost"));
+      else report(`Kampfwelt ${name}`, error);
       await finish(fight, false);
       return undefined;
     } finally {
@@ -263,6 +265,8 @@ export async function joinArena(fight, player) {
     tell(player, "§7", t("message.kingdomsatwar.arena.rules"));
     log.save();
     await system.waitTicks(20);
+  }).catch(error => {
+    if (!(error instanceof NotNow)) throw error;              // (gerade lädt dort nichts: Gleich fragt der Hort noch einmal)
   });
   return true;
 }

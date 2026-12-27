@@ -86,7 +86,7 @@ probe("bosse_wie_java_drachen", async t => {
     })(),
     (async () => {
       // Der Biss eines Drachen, der den Kopf hoch trägt: über den am Boden hinweg, nicht über den, der vier Blöcke höher steht
-      const f = await field(t, "kingdomsatwar:fire_dragon_boss", { x: 5200, y: 200, z: 900, size: 30, away: 12 }), { boss, me, body } = f, bitten = [];
+      const f = await field(t, "kingdomsatwar:fire_dragon_boss", { x: 5200, y: 200, z: 900, size: 30, away: 12 }), { boss, me, body } = f, bitten = [], seen = [];
       for (const high of [0, 4]) {
         // (Anderthalb Blöcke vor dem Maul, das im Biss dreizehn weit reicht. Genau darunter fände der Kopf keine Richtung: Er zielt wie in Java vom Maul aus und dreht sich dann weg)
         await calm(t, f, 14);
@@ -98,10 +98,13 @@ probe("bosse_wie_java_drachen", async t => {
         }
         boss.place(f.at, -90);
         boss.force("bite", me);
-        await wait(20);
+        await wait(12);
+        // (einmal ging der zweite daneben, in dreißig Messungen danach nie: Sollte es wieder geschehen, steht hier, was anders war)
+        seen.push([boss.state, boss.mode, boss.attack?.name, boss.t, ...["x", "y", "z"].map(a => Math.round((boss.mouth[a] - me.location[a]) * 10) / 10), me.isOnGround]);
+        await wait(8);
         bitten.push(body.take().length);
       }
-      equal(bitten, [0, 1], "Biss: am Boden, vier Blöcke höher");
+      equal(bitten, [0, 1], `Biss: am Boden, vier Blöcke höher (${JSON.stringify(seen)})`);
       f.place.clean();
     })(),
     (async () => {

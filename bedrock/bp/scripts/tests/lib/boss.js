@@ -18,29 +18,50 @@ world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage }) => {
   if (wounds.has(hurtEntity.id)) wounds.get(hurtEntity.id).push(damage);
 });
 
+/** So viele Kampfplätze gab es schon: Jeder verlangt sein Land unter einem neuen Namen. */
+let stages = 0;
 /**
  * Ein leerer Kampfplatz bei `x`, `z`: geladen, mit Steinboden (Halbmesser `size`). `water`: { radius, depth } – ein See in der Mitte, sein Spiegel einen
- * Block unter dem Ufer. `clean()` räumt ihn wieder ab.
+ * Block unter dem Ufer. `clean()` räumt ihn wieder ab, `drop()` und `claim()` geben nur sein Land frei und verlangen es wieder.
  */
 export async function stage(dimension, { x = 300, y = 120, z = 0, size = 40, floor = "minecraft:stone", water } = {}) {
-  const name = `kaw_probe_${x}_${z}`, at = { x: x + 0.5, y, z: z + 0.5 };
+  const at = { x: x + 0.5, y, z: z + 0.5 };
+  let name;
   // sonst hält der Bauhof den Kampfplatz für einen schönen ebenen Bauplatz und stellt ein Haus darauf
   const near = v => [...new Set([v - size - 64, v, v + size + 64].map(a => Math.floor(a / CELL)))];
   if (worldOf(dimension)) for (const cx of near(x)) for (const cz of near(z)) settle(worldOf(dimension), cx, cz);
-  const claim = () => dimension.runCommand(`tickingarea add ${x - size} 0 ${z - size} ${x + size} 0 ${z + size} ${name} true`);
-  claim();
-  // jeder Chunk muss da sein: Fehlt am Rand einer, bricht fillBlocks ab. Im Gesamtlauf baut nebenan der Bauhof, da dauert es bis zu zwei Minuten – und waren gerade alle zehn
-  // Gebiete des Spiels vergeben, gilt die Bitte erst beim nächsten Mal
+  const drop = () => {
+    if (name) dimension.runCommand(`tickingarea remove ${name}`);
+    name = undefined;
+  };
+  // Nie zweimal derselbe Name: Hält eine frühere Probe an dieser Stelle noch ihr kleineres Gebiet, nimmt das Spiel das neue sonst nicht an, und der Rand fehlt für immer
+  const claim = () => {
+    drop();
+    const next = `kaw_probe_${x}_${z}_${++stages}`;
+    if (dimension.runCommand(`tickingarea add ${x - size} 0 ${z - size} ${x + size} 0 ${z + size} ${next} true`).successCount) name = next;
+  };
+  // Jeder Chunk muss da sein: Fehlt am Rand einer, bricht fillBlocks ab. Im Gesamtlauf baut nebenan der Bauhof, da dauert es – und waren gerade alle zehn Gebiete des Spiels
+  // vergeben, gilt die Bitte erst beim nächsten Mal. Kommt nach zwanzig Sekunden noch immer nicht alles (eben erst entladenes Land), beginnt er von vorn, wie `openArea` in world/load.js
   const rows = v => [...Array.from({ length: Math.ceil(size / 8) }, (_, i) => v - size + i * 16), v + size], spots = rows(x).flatMap(a => rows(z).map(b => ({ x: a, y, z: b })));
-  for (let i = 0; i < 480; i++) {
+  const there = () => {
     try {
-      if (spots.every(p => dimension.getBlock(p))) break;
+      return spots.every(p => dimension.getBlock(p));
     } catch {
-      // noch nicht
+      return false;                                         // noch nicht
+    }
+  };
+  for (let left = 2800, since = 0; left > 0 && !(name && there()); left -= 5, since += 5) {
+    if (name && since >= 400) {
+      drop();
+      await system.waitTicks(40);
+    }
+    if (!name) {
+      claim();
+      since = 0;
     }
     await system.waitTicks(5);
-    if (i % 40 === 39) claim();
   }
+  if (!there()) throw new Error(`Kampfplatz ${x}, ${z}: Sein Land kommt nicht (${spots.length} Punkte)`);
   const fill = (y0, y1, block) => dimension.fillBlocks(new BlockVolume({ x: x - size, y: y0, z: z - size }, { x: x + size, y: y1, z: z + size }), block);
   if (floor) {
     fill(y - 1, y - 1, floor);
@@ -60,11 +81,16 @@ export async function stage(dimension, { x = 300, y = 120, z = 0, size = 40, flo
   }
   return {
     at,
+    drop,
+    claim,
     clean() {
-      for (const e of dimension.getEntities({ location: at, maxDistance: size + 60 })) if (e.typeId !== "minecraft:player" && e.isValid) clearItem(e);
-      if (water) pool(y - water.depth - 2, y - 2, "minecraft:air", water.radius + 2);
-      fill(y - 1, y - 1, "minecraft:air");
-      dimension.runCommand(`tickingarea remove ${name}`);
+      try {
+        for (const e of dimension.getEntities({ location: at, maxDistance: size + 60 })) if (e.typeId !== "minecraft:player" && e.isValid) clearItem(e);
+        if (water) pool(y - water.depth - 2, y - 2, "minecraft:air", water.radius + 2);
+        fill(y - 1, y - 1, "minecraft:air");
+      } finally {
+        drop();
+      }
     },
   };
 }

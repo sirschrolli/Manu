@@ -1,6 +1,7 @@
 // Zusätzliche Prüfungen für die Bosse der Welten: ein freier Kampf (der Boss wählt selbst, der Spieler hält still oder läuft im Kreis).
 import { BlockVolume, world } from "@minecraft/server";
 import { stage, steel } from "./boss.js";
+import { outcast } from "./heimkehr.js";
 import { allBosses, arenaWorld, bossIn, endArena, fightAt, groundY, summonBoss } from "../../boss/core/index.js";
 import { phaseOf, rouseLair } from "../../boss/welten/lairs.js";
 import { ask } from "../../core/bus.js";
@@ -9,8 +10,10 @@ import { nearest, prepareUnique, realize } from "../../world/plan.js";
 
 /** Lässt ihn `seconds` lang frei kämpfen und schreibt auf, was er tat. `walk`: der Spieler läuft hin und her. */
 export async function brawl({ ok, wait }, boss, me, act, body, { seconds = 20, home = boss.home, walk = true, least = 3 } = {}) {
-  const used = new Map(), trail = [], begin = boss.data.hits ?? 0, begun = me.location;
-  let last, still = 0, before = boss.pos, dealt = 0;
+  const used = new Map(), trail = [], begin = boss.data.hits ?? 0, off = l => Math.hypot(l.x - home.x, l.z - home.z) > boss.reach - 6 || Math.abs(l.y - home.y) > 10;
+  let last, still = 0, before = boss.pos, dealt = 0, begun = me.location;
+  // (wer in der Runde davor von der Bühne fiel, beginnt wieder oben – sonst holte ihn jeder Rücksetzer nach unten)
+  if (off(begun)) me.teleport((begun = { x: home.x + 8, y: groundY(boss.dimension, { x: home.x + 8, y: home.y + 2, z: home.z }, 1, 8) ?? home.y, z: home.z }));
   boss.idle = 5;
   for (let i = 0; i < seconds * 10 && boss.valid; i++) {
     await wait(2);
@@ -24,7 +27,7 @@ export async function brawl({ ok, wait }, boss, me, act, body, { seconds = 20, h
       const d = Math.hypot(me.location.x - boss.pos.x, me.location.z - boss.pos.z);
       if (!boss.attack && Math.hypot(boss.pos.x - before.x, boss.pos.z - before.z) < 0.4 && d > boss.body.width * 0.5 + 6) still++;
       before = boss.pos;
-      if (Math.hypot(me.location.x - home.x, me.location.z - home.z) > boss.reach - 6 || Math.abs(me.location.y - home.y) > 10) me.teleport(begun);
+      if (off(me.location)) me.teleport(begun);
       else if (walk) await act("walk", 0, i % 80 < 40 ? 1 : -1, 0.6);
     }
   }
@@ -135,6 +138,12 @@ export async function site(t, boss, { realm, kind, core: name, step = [3, 1, 3],
   ok(!inside || inside.isAir || inside.isLiquid || !/stone|deepslate|basalt|marble|netherrack|dirt|soul|sand|gravel|nylium|log|brick/.test(inside.typeId), `${boss}: steckt in ${inside?.typeId}`);
   console.warn(`[KAW] ${kind}: ${boss} kämpft in ${foe.dimension.id.replace(OWN, "")}, Boden ${floor === undefined ? "keiner" : (floor - foe.home.y).toFixed(1)}, Spieler ${far.toFixed(0)} entfernt, dort ${inside?.typeId}`);
   await brawl(t, foe, me, async () => {}, body, { seconds, walk: false, least: 2 });
+  // … und wer ins Bodenlose stürzt, steht gleich wieder an seinem Platz (boss/core/home.js)
+  for (let i = 0; i < 80 && foe.valid && (foe.scene || foe.transition > 0); i++) await wait(5);
+  if (foe.valid && foe.fighting) {
+    const spot = me.location;
+    await outcast(t, [foe], { down: 60 }, { each: () => (body.heal(), Math.abs(me.location.y - spot.y) > 6 && me.teleport(spot)) });
+  }
   // verloren: zurück zum Hort, und der ruht wieder
   if (fight) await endArena(fight, false);
   else foe.leave();

@@ -1,6 +1,7 @@
-// Was das Spiel im Trefferfenster eines anderen verschluckt, holen wir nach: den Hieb und den Pfeil eines Spielers, wenn dasselbe Wesen eben erst getroffen wurde. Unter
-// Freunden und an den Drachen zählt er ganz, neben Soldaten, Begleitern und Flammen mit seinem Überschuss. Warum das nötig ist und wie es hindurchgeht, steht in
-// core/combat.js (`WINDOW`, `shut`, `pierce`); Schaden aus Scripts (Zauber, Fähigkeiten) rechnet sich dort von selbst.
+// Was das Spiel im Trefferfenster eines anderen verschluckt, holen wir nach: den Hieb und den Pfeil eines Spielers, wenn dasselbe Wesen eben erst getroffen wurde. An den Drachen
+// zählt er ganz, ebenso der Hieb, mit dem unter Freunden die Kombo wechselt (höchstens alle vier Ticks einer, story/combos.js) – jeder andere wie in Java nur mit seinem Überschuss,
+// gleich ob ein Freund, ein Soldat oder eine Flamme vor ihm traf. Warum das nötig ist und wie es hindurchgeht, steht in core/combat.js (`WINDOW`, `shut`, `pierce`); Schaden aus
+// Scripts (Zauber, Fähigkeiten) rechnet sich dort von selbst.
 import { system, world } from "@minecraft/server";
 import { DAMAGE } from "../data/shots.js";
 import { ask } from "./bus.js";

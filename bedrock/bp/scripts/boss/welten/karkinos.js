@@ -369,7 +369,7 @@ const bubbles = attack({
 // ------------------------------------------------------------------------------------------------------------ Der Boss
 defineBoss("kingdomsatwar:reef_colossus", {
   name: "boss.kingdomsatwar.reef", title: "boss.kingdomsatwar.reef.title", bar: "reef", music: "beast", element: "water", voice: "kingdomsatwar:entity.reef_colossus",
-  reach: LAGOON + 8, tall: 18, keen: true, phases: [0.66, 0.4], pause: phased([34, 52], [28, 46], [22, 40]), patience: 600, xp: 300, ...STEADY, move: scuttle,
+  reach: LAGOON + 8, tall: 18, keen: true, phases: [0.66, 0.4], pause: phased([34, 52], [28, 46], [22, 40]), patience: 600, xp: 300, ...STEADY, move: scuttle, deep: BURIED + 5,
   attacks: [claw, pinch, jet, burrow, roll, brood, wrath, lances, maelstrom, bubbles],
   onPhase: (boss, phase) => boss.after(2, () => boss.force(phase === 2 ? "summon" : "tide")),
   fury: { element: "water", attacks: ["lines", "sectors"] }, sky: SKY.reef,

@@ -79,7 +79,7 @@ const stalagmites = row({
 /** Eingraben: unverwundbar wühlt er sich als Erdwelle zum Ziel, dann glüht ein Kreis, und er bricht darunter hervor. */
 const DIG = 28, TRAVEL = 90, WARN = 18, RISE = 10, DEEP = 8;
 const burrow = attack({
-  name: "burrow", clip: "special_1", ticks: DIG + TRAVEL + WARN + RISE + 30, cooldown: 340, steady: true, holds: false, weight: when(6, { near: 12, otherwise: 2 }),
+  name: "burrow", clip: "special_1", ticks: DIG + TRAVEL + WARN + RISE + 30, cooldown: 340, steady: true, holds: false, away: true, weight: when(6, { near: 12, otherwise: 2 }),
   start(boss, target, run) {
     run.stage = run.i = 0;
     run.at = { ...boss.pos };

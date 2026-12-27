@@ -116,6 +116,7 @@ export function mini(name, { speed: [calm, wild], melee, attacks, voice = `kingd
       if (hates.length && age % 20 === 0) for (const effect of hates) boss.entity.removeEffect(effect);
       if (aura && age % (aura.every ?? 14) === 0) sparks(boss, aura, boss.center, { n: 3, radius: boss.body.width * 0.7, speed: 0.4, lift: aura.lift ?? -0.6, ticks: 26, size: aura.size ?? 0.22 });
     },
+    comeBack: home,
     // allein gelassen: sofort zurück an seinen Platz, geheilt, und er schläft wieder ein
     goHome(boss) {
       if (flat(boss.pos, boss.home) > 3) home(boss);

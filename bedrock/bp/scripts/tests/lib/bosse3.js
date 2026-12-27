@@ -10,6 +10,7 @@ import { watchBuilding } from "../../world/load.js";
 import { CELL, entryAt, isSettled, placesNear, WORLDS } from "../../world/places.js";
 import { nearest, prepareUnique, realize, reserve } from "../../world/plan.js";
 import { steel, trial } from "./boss.js";
+import { outcast } from "./heimkehr.js";
 
 /** `list`: { kurzname: { spots, maybe, … } } – Felder wie bei `trial`. */
 export const trials = (t, list, { z = 400, x = 400 } = {}) => Promise.all(Object.entries(list).map(async ([name, options], i) => {
@@ -133,6 +134,9 @@ export async function visit(t, name, { realm, kind, core, deep, last = "defeated
   ok(boss.phase >= 2, `${name}: kein zweiter Akt (${boss.phase})`);
   ok(still < 3, `${name}: kommt nicht vom Fleck (${still}-mal)`);
   ok(out < (boss.def.leash ?? boss.reach) + 1 && low > -8, `${name}: hat seinen Platz verlassen (${out.toFixed(1)} weit, ${low.toFixed(1)} tief)`);
+  // stürzt er ins Bodenlose, steht er gleich wieder an seinem Platz (boss/core/home.js)
+  for (let i = 0; i < 40 && boss.transition > 0; i++) await wait(5);
+  if (boss.fighting) await outcast(t, [boss], { down: 60 }, { each: () => (body.heal(), Math.abs(me.location.y - home.y) > 8 && me.teleport(first)) });
   // der letzte Treffer
   for (let i = 0; i < 40 && boss.transition > 0; i++) await wait(5);
   if (boss.attack) boss.endAttack();

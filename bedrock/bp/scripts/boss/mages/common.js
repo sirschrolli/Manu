@@ -262,6 +262,7 @@ export function mage(element, { spell, sign, reach = 30, strike, trap, ultimate,
       data.pressure = (data.pressure ?? 0) + 1;
       data.pressed = boss.age;
     },
+    comeBack: boss => jump(boss, boss.home),
     // Niemand mehr da: zurück an seinen Platz, geheilt, wieder in Meditation
     goHome(boss) {
       if (dist(boss.pos, boss.home) > 1.5) jump(boss, boss.home);

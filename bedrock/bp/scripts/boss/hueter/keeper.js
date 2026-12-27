@@ -26,7 +26,7 @@ defineShot("mondbrocken", {
 const armored = boss => boss.data.armor > 0;
 
 guardian("stone_keeper", {
-  key: "keeper", color: MOON, element: "earth", music: "beast", xp: 300, rest: 5, arena: 27, leash: 34, wakeAt: 11, dust: { sprite: "dust" }, sound: { away: say("shatter", 2.5, 0.8), sleep: say("ambient", 2, 0.6) },
+  key: "keeper", color: MOON, element: "earth", music: "beast", xp: 300, rest: 5, arena: 27, low: 6, high: Infinity, leash: 34, wakeAt: 11, dust: { sprite: "dust" }, sound: { away: say("shatter", 2.5, 0.8), sleep: say("ambient", 2, 0.6) },
   stride: pace(1, 1.15), stopAt: 3.2,
   fury: { element: "earth", attacks: ["rain", "lines"], voice: "roar" }, sky: SKY.keeper,
   awaken: {

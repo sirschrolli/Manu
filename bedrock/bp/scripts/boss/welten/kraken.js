@@ -548,7 +548,7 @@ function wash(boss) {
 defineBoss("kingdomsatwar:kraken", {
   name: "boss.kingdomsatwar.kraken", title: "boss.kingdomsatwar.kraken.title", bar: "kraken", music: "beast", element: "water", voice: VOICE, color: GLOW,
   reach: RING, tall: 24, keen: true, phases: [0.67, 0.34], chain: false, patience: 600, xp: 550, floats: true, berth: 0, ...STEADY,
-  pause: phased([32, 48], [26, 42], [18, 34]),
+  pause: phased([32, 48], [26, 42], [18, 34]), deep: DEPTH + 6,
   attacks: [slam, sweep, grab, inky, whirl, call, wave, charge, breach, geyser, cage],
   fury: { element: "water", attacks: ["beams", "rain"], voice: "roar" }, sky: SKY.reef,
   onPhase(boss) {

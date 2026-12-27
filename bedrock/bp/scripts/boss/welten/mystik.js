@@ -41,7 +41,8 @@ function fan(boss, target, n, spread) {
 function hover(boss, target) {
   const l = target.location, { data } = boss;
   data.orbit = (data.orbit ?? rand(0, 6.28)) + (encore(boss) ? 0.026 : 0.018);
-  const r = 7.5 + Math.sin(boss.age * 0.021) * 1.5, at = { x: l.x + Math.cos(data.orbit) * r, y: l.y, z: l.z + Math.sin(data.orbit) * r };
+  // (nie bis an ihre Leine: Steht ihr Gegner am Rand der Insel, zieht sie ihre Kreise nach innen)
+  const r = 7.5 + Math.sin(boss.age * 0.021) * 1.5, at = boss.inside({ x: l.x + Math.cos(data.orbit) * r, y: l.y, z: l.z + Math.sin(data.orbit) * r }, boss.def.leash - 4);
   if (boss.age % 4 === 0 || data.floor === undefined) data.floor = groundY(boss.dimension, { ...at, y: l.y + 3 }, 3, 12) ?? l.y;
   boss.flyTo({ ...at, y: Math.max(data.floor, l.y) + 2.6 + Math.sin(boss.age * 0.07) * 0.7 }, encore(boss) ? 0.45 : 0.36, 0.1, { turnRate: 0, floor: 1 });
   boss.turnTo(l, 10);

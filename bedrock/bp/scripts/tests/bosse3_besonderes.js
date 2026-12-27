@@ -257,12 +257,12 @@ probe("bosse3_heimkehr", async t => {
     calm();
     boss.save();
     const id = boss.entity.id, share = boss.share;
-    dimension.runCommand(`tickingarea remove kaw_probe_${x}_800`);
+    place.drop();
     me.teleport({ x: 0.5, y: 120, z: 0.5 });
     for (let i = 0; i < 80 && boss.entity.isValid; i++) await wait(5);
     if (!ok(!boss.entity.isValid, `${name}: wird nicht entladen`)) continue;
     await wait(20);
-    dimension.runCommand(`tickingarea add ${x - 26} 0 774 ${x + 26} 0 826 kaw_probe_${x}_800 true`);
+    place.claim();
     let again;
     for (let i = 0; i < 80 && !again; i++) {
       await wait(5);
