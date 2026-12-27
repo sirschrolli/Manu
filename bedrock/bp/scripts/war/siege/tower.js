@@ -239,7 +239,7 @@ export function rebuild(g, player, change) {
 uses.push((g, player, item, sneaking) => {
   if (!isTower(g) || !item) return false;
   if (item.typeId === "minecraft:ladder" && !sneaking) return rebuild(g, player, 1);
-  return /_axe$/.test(item.typeId) && sneaking ? rebuild(g, player, -1) : false;
+  return item.hasTag("minecraft:is_axe") && sneaking ? rebuild(g, player, -1) : false;
 });
 pages.push((g, player, again) => {
   if (!isTower(g) || !mayDismantle(g, player)) return [];

@@ -1,7 +1,7 @@
 // Belagerung mit einem echten Spieler: aufstellen, laden, zielen, werfen; Bresche, Bolzen, Tor, Mannschaft, Turm, Wagen, Schaden und Zerlegen.
 import { ItemStack } from "@minecraft/server";
 import { count } from "../core/coins.js";
-import { alive, health } from "../core/combat.js";
+import { alive, health, hurt } from "../core/combat.js";
 import { probe } from "./lib/probe.js";
 import { pretend, press } from "../companions/inputs.js";
 import { useBaton } from "../war/army/orders.js";
@@ -165,6 +165,28 @@ probe("Belagerung: Mannschaft", async ({ ok, equal, player, dimension, at, wait 
   empty(dimension, at);
   for (const one of men) if (one.entity.isValid) one.entity.remove();
 }, { seconds: 100 });
+
+// Mit der Axt zerhackt man ein Gerät doppelt so schnell – auch mit der Labrys, und auch ein Soldat, der eine führt (SiegeWeaponEntity.hurtServer)
+probe("Belagerung: Axt", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player({ at: { x: at.x + 6.5, y: at.y, z: at.z - 12 } }), hand = me.getComponent("minecraft:equippable");
+  const engine = setUp(dimension, { x: at.x + 0.5, y: at.y, z: at.z - 6.5 }, SIEGE.trebuchet, {});
+  const men = ["swordsman", "engineer"].map((type, i) => raise(me, type, dimension, { x: at.x + 6 + i * 2, y: at.y, z: at.z - 9 }));
+  await wait(20);
+  const cost = async (by, held) => {
+    if (held !== undefined) hand.setEquipment("Mainhand", held ? new ItemStack(held) : undefined);
+    await wait(14);
+    const before = health(engine).currentValue;
+    hurt(engine, 6, by);
+    return before - health(engine).currentValue;
+  };
+  const fist = await cost(me, ""), axe = await cost(me, "minecraft:iron_axe"), labrys = await cost(me, "kingdomsatwar:labrys"), thrown = await cost(me, "kingdomsatwar:throwing_axe");
+  const [sword, engineer] = [await cost(men[0].entity), await cost(men[1].entity)];
+  say("Axt", { fist, axe, labrys, thrown, sword, engineer });
+  ok(fist > 0 && sword > 0, `kein Schaden (${fist}, ${sword})`);
+  equal([axe / fist, labrys / fist, thrown / fist, engineer / sword].map(v => Math.round(v * 10) / 10), [2, 2, 1, 2], "Axt, Labrys, Wurfaxt, Belagerungsknecht");
+  engine.remove();
+  for (const one of men) if (one.entity.isValid) one.entity.remove();
+}, { seconds: 60 });
 
 probe("Belagerung: Turm und Wagen", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player({ at: { x: at.x + 8.5, y: at.y, z: at.z - 12 } });

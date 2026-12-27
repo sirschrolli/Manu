@@ -394,7 +394,7 @@ export const uses = [];
 const PLANKS = /_planks$/;
 const concerns = ({ entity, item, sneaking }) => {
   const g = engines.get(entity.id);
-  return !!g && (sneaking || !!item && (item.typeId === g.type.ammo || PLANKS.test(item.typeId) && share(g) < 1 || /ladder$|command_baton|_axe$/.test(item.typeId)));
+  return !!g && (sneaking || !!item && (item.typeId === g.type.ammo || PLANKS.test(item.typeId) && share(g) < 1 || /ladder$|command_baton$/.test(item.typeId) || item.hasTag("minecraft:is_axe")));
 };
 touch(ENGINES, ({ entity, player, item, sneaking }) => {
   const g = engineOf(entity);
@@ -497,6 +497,12 @@ function splinter(g) {
   particle(g.entity.dimension, "block", { x: p.x, y: p.y + g.type.tall / 2, z: p.z }, { block: "minecraft:oak_planks", count: 8, spread: { x: g.type.wide * 0.3, y: g.type.tall * 0.3, z: g.type.wide * 0.3 }, speed: 0.1 });
 }
 const IGNORED = new Set(["fall", "drowning", "suffocation", "starve", "magic", "wither", "freezing", "contact", "flyIntoWall", "temperature"]);
+/** Führt er eine Axt? Auch die Labrys zählt, und bei Soldaten und Kriegern das, was sie in der Hand halten (Pioniere und Hauptleute von Haus aus eine). */
+function axed(by) {
+  if (by?.typeId === "minecraft:player") return !!handOf(by)?.hasTag("minecraft:is_axe");
+  const f = fighterOf(by);
+  return /_axe$|labrys$/.test(f?.me?.w?.id ?? f?.type?.main ?? f?.role?.main ?? "");
+}
 onDamage("Belagerungsgerät", 6, hit => {
   const g = engines.get(hit.target.id);
   if (!g) return;
@@ -508,7 +514,7 @@ onDamage("Belagerungsgerät", 6, hit => {
   }
   if (hit.cause === "projectile" || hit.projectile) hit.amount *= 0.25;                     // Pfeile bleiben im Holz stecken
   else if (/xplosion/.test(hit.cause)) hit.amount *= 1.5;
-  else if (by?.typeId === "minecraft:player" && /_axe$/.test(handOf(by)?.typeId ?? "")) hit.amount *= 2;
+  else if (axed(by)) hit.amount *= 2;
   const lethal = hit.amount >= hit.health;
   if (lethal) hit.cancel = true;
   system.run(() => g.entity.isValid && (lethal ? breakApart(g) : splinter(g)));
