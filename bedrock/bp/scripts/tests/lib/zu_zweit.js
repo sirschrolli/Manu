@@ -19,7 +19,7 @@ export async function pairAt(t, name, boss, { x, z = -2600, at = [5, 0], dy = 0,
   const edge = () => pair.forEach((me, i) => me.teleport({ x: x + 24.5, y: Y, z: z - 14 + 2 * i }, { dimension }));
   edge();
   let place = await stage(dimension, { x, y: Y, z, size: 36 });
-  const free = () => dimension.runCommand(`tickingarea remove kaw_probe_${x}_${z}`), core = () => dimension.getBlock(spot), own = () => allBosses().filter(b => b.id === ID);
+  const free = () => place.drop(), core = () => dimension.getBlock(spot), own = () => allBosses().filter(b => b.id === ID);
   const where = () => pair.map(me => `${me.dimension.id.split(":")[1]} ${Object.values(me.location).map(Math.floor)} (${Math.round(me.getComponent("minecraft:health").currentValue)})`).join(", ");
   const state = () => (core() ? phaseOf(core()) : `nicht geladen, sie stehen: ${where()}, Kämpfe ${fights().length}`);
   edge();
@@ -43,6 +43,8 @@ export async function pairAt(t, name, boss, { x, z = -2600, at = [5, 0], dy = 0,
       if (left === undefined && pair.every(me => arenaWorld(me.dimension)) && own().some(b => arenaWorld(b.dimension))) left = k;
       if (left !== undefined && k > left + 100) break;
     }
+    // (hielte noch jemand die Gegend daheim geladen, prüfte dies alles nicht, was es soll – so war es am 27.12. unbemerkt einen Nachmittag lang)
+    ok(!core(), `${name}: Die Gegend daheim ist nicht entladen`);
     console.warn(`[KAW] ${name} zu zweit: drüben nach ${gone} Ticks, der Boss steht nach ${left}`);
     return { most, bosses, there: pair.every(me => arenaWorld(me.dimension)) };
   };
