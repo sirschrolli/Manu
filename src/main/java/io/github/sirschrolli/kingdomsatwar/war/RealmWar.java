@@ -271,14 +271,15 @@ public final class RealmWar {
     }
 
     /**
-     * In wessen Land jeder Spieler gerade steht: die Kennung des Reichs oder (seit 3.0.1) {@code town:…} für das Land einer Siedlung
-     * (nicht gespeichert: nach dem Einloggen wird es neu bestimmt).
+     * In wessen Land jeder Spieler gerade steht: die Kennung des Reichs oder (seit 3.0.1) {@code town:…} für das Land einer Siedlung – und was
+     * er davon schon erfahren hat (nicht gespeichert: nach dem Einloggen wird es neu bestimmt).
      */
-    private static final java.util.Map<java.util.UUID, String> WHERE = new java.util.HashMap<>();
+    private static final java.util.Map<java.util.UUID, RealmTidings> WHERE = new java.util.HashMap<>();
 
     /**
      * Wer ein Reich zum ersten Mal betritt, erfährt groß, wessen Land er betritt (seit 3.0 nach dem Land, nicht mehr nur nahe der
-     * Burg); wer später die Grenze überschreitet, liest es kurz über der Leiste. Seit 3.0.1 auch beim Land einer Siedlung.
+     * Burg); wer später die Grenze überschreitet, liest es kurz über der Leiste. Seit 3.0.1 auch beim Land einer Siedlung. Seit 1.1 erst,
+     * wenn er auch bleibt ({@link RealmTidings}): Beim Fliegen kam sonst ein Banner nach dem anderen.
      */
     private static void discover(ServerLevel level) {
         for (ServerPlayer player : level.players()) {
@@ -288,25 +289,31 @@ public final class RealmWar {
             io.github.sirschrolli.kingdomsatwar.economy.town.Town land = TownLand.at(level, player.blockPosition());
             Realm realm = land == null ? RealmMap.owner(level, player.blockPosition()) : null;
             String key = land != null ? io.github.sirschrolli.kingdomsatwar.block.entity.BorderStoneBlockEntity.townSide(land.id()) : realm.id();
-            String before = WHERE.put(player.getUUID(), key);
-            if (key.equals(before)) {
+            RealmTidings traveller = WHERE.computeIfAbsent(player.getUUID(), id -> new RealmTidings());
+            String before = traveller.id();
+            boolean isNew = false;
+            if (realm != null) {
+                List<String> seen = player.getData(ModAttachments.REALMS_SEEN);
+                isNew = !seen.contains(realm.id());
+                if (isNew) { // (die Karte kennt es sofort)
+                    List<String> updated = new ArrayList<>(seen);
+                    updated.add(realm.id());
+                    player.setData(ModAttachments.REALMS_SEEN, List.copyOf(updated));
+                }
+            }
+            RealmTidings.News news = traveller.look(key, player.getX(), player.getZ(), level.getGameTime(), isNew);
+            if (land != null && before != null && !key.equals(before)) {
+                // seit 3.0.3: ein Feind (in einer Fehde) im Land – die Wachen melden ihn (sofort)
+                LandWatch.trespass(level, land, player);
+            }
+            if (news == RealmTidings.News.NONE) {
                 continue;
             }
             if (land != null) {
-                if (before != null) {
-                    TownLand.announce(player, land);
-                    // seit 3.0.3: ein Feind (in einer Fehde) im Land – die Wachen melden ihn
-                    LandWatch.trespass(level, land, player);
-                }
-                continue;
-            }
-            List<String> seen = player.getData(ModAttachments.REALMS_SEEN);
-            if (!seen.contains(realm.id())) {
-                List<String> updated = new ArrayList<>(seen);
-                updated.add(realm.id());
-                player.setData(ModAttachments.REALMS_SEEN, List.copyOf(updated));
+                TownLand.announce(player, land);
+            } else if (news == RealmTidings.News.BIG) {
                 announceBorder(level, player, realm);
-            } else if (before != null) {
+            } else {
                 player.sendSystemMessage(Component.translatable("realm.kingdomsatwar.enter", realm.displayName()), true);
             }
         }
