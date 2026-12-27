@@ -133,7 +133,7 @@ final class WaystoneGameTests {
         }
         for (String g : List.of("title", "count", "north", "east", "south", "west", "free", "free_hint", "here", "distance", "distance_short",
                 "dimension.overworld", "dimension.nether", "dimension.end", "dimension.other", "click_select", "click_clear", "click_forget",
-                "forget_confirm", "clear", "clear_hint", "no_target", "to_spawn", "spinning", "hint1", "hint2")) {
+                "forget_confirm", "clear", "clear_hint", "no_target", "to_north", "spawn", "hint1", "hint2")) {
             keys.add("gui.kingdomsatwar.waystone_compass." + g);
         }
         for (String d : List.of("north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest")) {
