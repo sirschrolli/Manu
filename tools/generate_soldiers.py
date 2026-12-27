@@ -11,7 +11,7 @@ Soldatenarten: Schwertkämpfer, Bogenschütze, Ritter und Hauptmann, dazu Speert
 Armbrustschütze (Schaller oder Polsterhaube, Brigantine, Bolzenköcher), Schildträger (Spangenhelm, Kettenhemd,
 Wappenrock), Waffenknecht (gebläuter Harnisch, Topfhelm bzw. Hundsgugel), Lanzenreiter (blanker Harnisch mit
 Goldborten, Visierhelm, Umhang und Helmfeder), Pionier (Lederschürze, Werkzeuggürtel, Filzkappe oder Gugel) und Feldscher
-(seit 3.0.6: weiße Leinenschürze mit rotem Kreuz über dem blauen Wams, Filzkappe oder Leinenhaube, Verband am Unterarm).
+(seit 3.0.6: weiße Leinenschürze mit einem grünen Heilkraut über dem blauen Wams, Filzkappe oder Leinenhaube, Verband am Unterarm).
 
 Jede Soldatenart hat mehrere Gesichter (Hautton, Haare, Bart); die Namen der Soldaten passen dazu
 (die letzte Variante von Schwertkämpfer, Bogen- und Armbrustschütze, Speerträger und Pionier ist eine Frau;
@@ -309,8 +309,8 @@ def paint_swordsman(skin_name: str, hair_name: str, iris: str, face: str, femini
         s.art("hat", "back", ["........", "........", "........", "...cd...", "...bc...", "...cd...", "...bc...", "...cd..."], braid)
     s.clear("hat", ("bottom",))
 
-    # --- Körper: Kettenhemd, blauer Wappenrock mit goldenem Kreuz, Gürtel ---
-    front = ["CVVwwVVC", "CVVGGVVC", "CVVGGVVC", "CGGyyGGC", "CVVGGVVC", "CVVGGVVC", "CVVggVVC", "lLLGyLLl",
+    # --- Körper: Kettenhemd, blauer Wappenrock mit goldener Krone, Gürtel ---
+    front = ["CVVwwVVC", "CVVVVVVC", "CGVGGVGC", "CGGyyGGC", "CGGGGGGC", "CggggggC", "CVVVVVVC", "lLLGyLLl",
              "CVVuuVVC", "CVVuuVVC", "CVVUUVVC", "CgGUUGgC"]
     s.art("body", "front", front, t)
     s.art("jacket", "front", front, t)
@@ -446,9 +446,9 @@ def paint_knight(variant: int) -> Skin:
     s.fill("hat", "bottom", STEEL[0])
 
     # --- Körper: Wappenrock über dem Kettenhemd ---
-    front = ["CwVVVVwC", "CVVGGVVC", "CVVGGVVC", "CGGyyGGC", "CVVGGVVC", "CVVGGVVC", "CVVGGVVC", "lGlLLlGl",
+    front = ["CwVVVVwC", "CVVVVVVC", "CGVGGVGC", "CGGyyGGC", "CGGGGGGC", "CggggggC", "CVVVVVVC", "lGlLLlGl",
              "CVVuuVVC", "CVVuuVVC", "CVVUUVVC", "CGgUUgGC"]
-    back = ["CVVVVVVC", "CVVGGVVC", "CVVGGVVC", "CGGyyGGC", "CVVGGVVC", "CVVGGVVC", "CVVVVVVC", "lGlLLlGl",
+    back = ["CVVVVVVC", "CVVVVVVC", "CGVGGVGC", "CGGyyGGC", "CGGGGGGC", "CggggggC", "CVVVVVVC", "lGlLLlGl",
             "CVVVVVVC", "CVVVVVVC", "CVVVVVVC", "CGggggGC"]
     for part in ("body", "jacket"):
         s.art(part, "front", front, t)
@@ -782,16 +782,16 @@ def paint_shieldbearer(skin_name: str, hair_name: str, iris: str, face: str) -> 
     paint_head(s, skin, hair, IRISES[iris], face)
     t = tabard_codes()
 
-    # --- Spangenhelm: spitze Glocke mit Messingspangen und -reif, Nasenschutz; darunter die Kettenhaube ---
-    s.art("hat", "top", ["bcdgocbb", "cdegodcb", "deegoddc", "gggyGgoo", "oooGGooo", "cddgoccb", "bcdgocbb", "bccgocba"], t)
+    # --- Spangenhelm: spitze Glocke mit einer Messingspange über den Scheitel und Messingreif, Nasenschutz; darunter die Kettenhaube ---
+    s.art("hat", "top", ["bcdgocbb", "cdegodcb", "deegoddc", "deeyGddc", "deeGGddc", "cddgoccb", "bcdgocbb", "bccgocba"], t)
     s.art("hat", "front", ["bcdgocbb", "cdegodcb", "oGGyyGGo", "C  fd  C", "C  ec  C", "C  db  C", "C      C", "CC    CC"], t)
     side = ["bcdgocbb", "cdegodcb", "oGGGGGGo", "CCCCCCCC", "CCCCCCCC", "CCCCCCCC", "CCCCCCCC", "CCCCCCCC"]
     for f_ in ("right", "left", "back"):
         s.art("hat", f_, side, t)
     s.clear("hat", ("bottom",))
 
-    # --- Körper: langes Kettenhemd, Kettenkragen, blauer Wappenrock mit breitem goldenem Kreuz ---
-    front = ["CCCCCCCC", "CVVwwVVC", "CVVGGVVC", "CGGGGGGC", "CggyyggC", "CVVGGVVC", "CVVggVVC", "lLLGyLLl",
+    # --- Körper: langes Kettenhemd, Kettenkragen, blauer Wappenrock mit goldener Krone ---
+    front = ["CCCCCCCC", "CVVwwVVC", "CGVGGVGC", "CGGyyGGC", "CGGGGGGC", "CggggggC", "CVVVVVVC", "lLLGyLLl",
              "CVVVVVVC", "CVVVVVVC", "CVVuuVVC", "CVVUUVVC"]
     back = ["CCCCCCCC", "ClVVVVVC", "CVlVVVVC", "CVVlVVVC", "CVVVlVVC", "CVVVVlVC", "CVVVVVlC", "lLLLLLLl",
             "CVVVVVVC", "CVVVVVVC", "CVVVVVVC", "CVVVVVVC"]
@@ -834,9 +834,9 @@ def paint_man_at_arms(variant: int) -> Skin:
     t.update({str(i): c for i, c in enumerate(BLUED)})
 
     if variant == 0:
-        # --- Topfhelm mit flachem Scheitel, Sehschlitzen und Atemlöchern, Messingkreuz auf dem Gesicht ---
+        # --- Topfhelm mit flachem Scheitel, Messingreif, Sehschlitzen und Reihen von Atemlöchern ---
         s.art("hat", "top", ["23333332", "34444443", "34555443", "34565443", "34555443", "34444443", "34444443", "23333332"], t)
-        s.art("hat", "front", ["23444432", "34555543", "oggGGggo", "3ZZgGZZ3", "456gG654", "3Z4gG4Z3", "34ZgGZ43", "122gG221"], t)
+        s.art("hat", "front", ["23444432", "34555543", "oggggggo", "3ZZ66ZZ3", "45677654", "3Z5ZZ5Z3", "34Z55Z43", "12333321"], t)
         side = ["23444432", "34555543", "oggggggo", "34555543", "34555543", "23444432", "23444432", "12333321"]
         s.art("hat", "right", side, t)
         s.art("hat", "left", side, t)
@@ -1074,8 +1074,8 @@ FELT_RED = pal("#2e0c0a", "#4a1410", "#661e18", "#822a20", "#9c3a2c")
 
 def paint_field_surgeon(skin_name: str, hair_name: str, iris: str, face: str, feminine: bool, headgear: str) -> Skin:
     """
-    Feldscher: rote Filzkappe ("cap") oder Leinenhaube ("coif"), blaues Wams, darüber die weiße Leinenschürze mit dem roten
-    Kreuz auf dem Latz, Ledergürtel mit Tasche, hochgekrempelte Ärmel – um den rechten Unterarm ein frischer Verband.
+    Feldscher: rote Filzkappe ("cap") oder Leinenhaube ("coif"), blaues Wams, darüber die weiße Leinenschürze mit einem grünen
+    Heilkraut auf dem Latz, Ledergürtel mit Tasche, hochgekrempelte Ärmel – um den rechten Unterarm ein frischer Verband.
     """
     s = Skin()
     skin, hair = SKINS[skin_name], HAIRS[hair_name]
@@ -1092,7 +1092,7 @@ def paint_field_surgeon(skin_name: str, hair_name: str, iris: str, face: str, fe
 
     t = tabard_codes({
         "A": apron, "a": APRON[2], "Z": APRON[4],
-        "V": cloth(BLUE, 3, "doublet", folds=(0,)), "+": RED[3], "*": RED[2],
+        "V": cloth(BLUE, 3, "doublet", folds=(0,)), "+": hexc("#3f8a3a"), "*": hexc("#6cbe54"), "i": hexc("#5c4a2c"),
         "B": DARK_LEATHER[2], "b": DARK_LEATHER[1], "P": LEATHER[3], "p": LEATHER[2], "Q": LEATHER[4],
     })
 
@@ -1117,8 +1117,8 @@ def paint_field_surgeon(skin_name: str, hair_name: str, iris: str, face: str, fe
         s.art("hat", "back", ["........", "........", "........", "........", "...cd...", "...bc...", "...cd...", "...bc..."], braid)
     s.clear("hat", ("bottom",))
 
-    # --- Körper: blaues Wams, Schürze mit Latz und rotem Kreuz, Gürtel mit Messingschnalle, die Schürzenbänder hinten ---
-    front = ["VVxxxxVV", "VAAAAAAV", "VAA++AAV", "VA++++AV", "VA++++AV", "VAA++AAV", "VAAAAAAV", "bBBGBBBb",
+    # --- Körper: blaues Wams, Schürze mit Latz und einem Blatt Heilkraut, Gürtel mit Messingschnalle, die Schürzenbänder hinten ---
+    front = ["VVxxxxVV", "VAAAAAAV", "VAAA+*AV", "VAA+**AV", "VA+**+AV", "VAi++AAV", "VAAAAAAV", "bBBGBBBb",
              "VAAAAAAV", "VAAAAAAV", "VAAAAAAV", "VAAAAAAV"]
     back = ["VVAVVAVV", "VVAVVAVV", "VVVAAVVV", "VVVVVVVV", "VVVVVVVV", "VVVVVVVV", "VVVVVVVV", "bBBZZBBb",
             "VVVaaVVV", "VVVVVVVV", "VVVVVVVV", "VVVVVVVV"]

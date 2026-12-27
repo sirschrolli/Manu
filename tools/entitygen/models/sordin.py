@@ -269,7 +269,7 @@ def _torso(ctx: Ctx):
 
 
 def _medallion(ctx: Ctx):
-    """Das Medaillon wie die Fensterrose: ein Kupferring, darin acht Felder aus blauem und schwarzem Glas, die Mitte hell."""
+    """Das Medaillon: ein Kupferring, darin zwei Ringe aus blauem Glas in Bleifassung, die Mitte hell."""
     u, v = _uv(ctx)
     if ctx.face != "front":
         return _copper(ctx, 0.45)
@@ -279,20 +279,15 @@ def _medallion(ctx: Ctx):
         return _copper(ctx, 0.35)
     if d > 0.8:
         return _copper(ctx, 0.62)
-    if d < 0.22:
+    if d < 0.27:
         return _lit(ctx, "glass", 0.95)
-    ang = (math.degrees(math.atan2(dv, du)) + 360.0) % 360.0
-    sector = int((ang + 22.5) // 45.0) % 8
-    edge = abs(((ang + 22.5) % 45.0) - 22.5) > 19.0
-    if edge:
+    if 0.44 < d < 0.6:
         return pick(ctx.pal["lead"], 0.4)
-    if sector % 2 == 0:
-        return _lit(ctx, "glass", 0.45 + (0.8 - d) * 0.5)
-    return _lit(ctx, "glass", 0.12, 0.6)
+    return _lit(ctx, "glass", 0.55 if d < 0.5 else 0.3)
 
 
 def _stole(ctx: Ctx):
-    """Die Stola: Seegrün mit Kupferstickerei (kleine Kreuze), unten Fransen."""
+    """Die Stola: Seegrün mit Kupferstickerei (Querbänder zwischen den Borten, wie Notenlinien), unten Fransen."""
     if ctx.face in ("top", "bottom"):
         return pick(ctx.pal["stole"], 0.3)
     v = _uv(ctx)[1]
@@ -301,8 +296,7 @@ def _stole(ctx: Ctx):
     if ctx.face == "front":
         if ctx.s == 0 or ctx.s == ctx.w - 1:
             return pick(ctx.pal["copper"], 0.55)
-        cy = ctx.t % 6
-        if (cy == 2 and ctx.w > 2) or (cy in (1, 3) and ctx.s == ctx.w // 2):
+        if ctx.t % 6 in (1, 3):
             return pick(ctx.pal["copper"], 0.7)
     return pick(ctx.pal["stole"], 0.45 + _LIT.get(ctx.face, 0.0) + (hash01(ctx.s, ctx.t, 2731) - 0.5) * 0.08)
 

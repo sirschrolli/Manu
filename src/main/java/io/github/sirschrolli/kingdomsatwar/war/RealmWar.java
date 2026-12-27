@@ -653,12 +653,12 @@ public final class RealmWar {
         }
     }
 
-    /** Das Wappen des Spielers: blau mit goldenem Kreuz und goldenem Rand – wie die Schilde seines Heeres. */
+    /** Das Wappen des Spielers: blau mit goldener Krone und goldenem Rand – wie die Schilde seines Heeres. */
     public static ItemStack kingdomBanner(ServerLevel level) {
         var patterns = level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN);
         ItemStack stack = new ItemStack(Items.BANNER.pick(DyeColor.BLUE));
         stack.set(DataComponents.BANNER_PATTERNS, new BannerPatternLayers.Builder()
-                .add(patterns.getOrThrow(BannerPatterns.STRAIGHT_CROSS), DyeColor.YELLOW)
+                .add(patterns.getOrThrow(RealmNames.charge("crown")), DyeColor.YELLOW)
                 .add(patterns.getOrThrow(BannerPatterns.BORDER), DyeColor.YELLOW)
                 .build());
         return stack;

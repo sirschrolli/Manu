@@ -10,7 +10,7 @@ Ein Modell aus Ross und Reiter (im Spiel 1,15-fach vergrößert, mit dem Raben a
   Rücken ein hoher Kriegssattel.
 * **Der Reiter** – in geschwärztem Plattenharnisch mit goldenen Kanten über einem Kettenhemd, darüber ein goldener
   **Waffenrock** mit dem schwarzen Raben, ein schwarzer Mantel, am Gürtel ein Horn. Auf dem Kopf ein **Topfhelm** mit
-  goldenem Kreuz und einem schwarzen **Raben** mit gebreiteten Schwingen als Helmzier.
+  goldener Leiste und einem schwarzen **Raben** mit gebreiteten Schwingen als Helmzier.
 * **Die Waffen** – zu Ross die **Lanze** (Schaft in Schwarz und Gold gewunden, eine Brechscheibe vor der Hand, ein
   gespaltener Wimpel in Gold und Schwarz), am linken Arm der **Rabenschild** (Gold, darin der schwarze Rabe); zu Fuß der
   **Morgenstern** (ein Stiel mit Eisenbändern, ein Kopf voller Stacheln).
@@ -439,8 +439,8 @@ def _saddle(ctx: Ctx):
 def _saddle_back(ctx: Ctx):
     if ctx.face == "back":
         u, v = _uv(ctx)
-        if abs(u - 0.5) < 0.12 and 0.2 < v < 0.8 or abs(v - 0.45) < 0.12 and 0.3 < u < 0.7:
-            return _gold(ctx, 0.62)                                                       # ein goldenes Kreuz
+        if abs(u - 0.5) / 0.24 + abs(v - 0.5) / 0.36 < 1.0:
+            return _gold(ctx, 0.62)                                                       # eine goldene Raute
     return _saddle(ctx)
 
 
@@ -517,16 +517,14 @@ def _cape(ctx: Ctx):
 
 
 def _helm(ctx: Ctx):
-    """Der Topfhelm: geschwärzter Stahl; vorn ein goldenes Kreuz, der Sehschlitz, Atemlöcher; goldener Rand oben."""
+    """Der Topfhelm: geschwärzter Stahl; vorn der Sehschlitz unter einer goldenen Leiste, Atemlöcher; goldener Rand oben."""
     u, v = _uv(ctx)
     if ctx.face == "front":
-        if 0.36 < v < 0.46 and 0.12 < u < 0.88 and abs(u - 0.5) > 0.06:
+        if 0.36 < v < 0.46 and 0.12 < u < 0.88:
             return pick(ctx.pal["steel"], 0.0)                                            # der Sehschlitz
-        if abs(u - 0.5) < 0.06 and v > 0.14:
-            return _gold(ctx, 0.62)                                                       # das Kreuz, senkrecht
-        if 0.36 < v < 0.46 and abs(u - 0.5) < 0.2:
-            return _gold(ctx, 0.62)
-        if v > 0.6 and (ctx.s + ctx.t) % 3 == 0 and abs(u - 0.5) > 0.12 and abs(u - 0.5) < 0.38:
+        if 0.27 < v < 0.36 and 0.06 < u < 0.94:
+            return _gold(ctx, 0.62)                                                       # die Leiste darüber
+        if v > 0.6 and (ctx.s + ctx.t) % 3 == 0 and abs(u - 0.5) < 0.38:
             return pick(ctx.pal["steel"], 0.05)                                           # Atemlöcher
     if ctx.t < 1 and ctx.face != "top" or ctx.t >= ctx.h - 1 and ctx.face != "bottom":
         return _gold(ctx, 0.5)

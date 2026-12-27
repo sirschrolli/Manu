@@ -51,9 +51,12 @@ public final class RealmNames {
     public static final String[] CHARGES = {"lion", "eagle", "stag", "boar", "wolf", "bear", "dragon", "crown", "key", "sword", "star",
             "moon"};
 
-    /** Heroldsbilder aus Minecraft: Pfahl, Balken, Schrägbalken, Kreuz, Andreaskreuz, Sparren, Haupt, gespalten, geteilt, Raute, Kugel. */
+    /**
+     * Heroldsbilder aus Minecraft: Pfahl, Balken, Schrägbalken, Pfähle, schräg geteilt, Sparren, Haupt, gespalten, geteilt, Raute, Kugel –
+     * keine Kreuze. (Seit 1.1 stehen Pfähle und die schräge Teilung an deren Plätzen: Alle anderen Reiche behalten so ihr Wappen.)
+     */
     private static final List<ResourceKey<BannerPattern>> ORDINARIES = List.of(BannerPatterns.STRIPE_CENTER, BannerPatterns.STRIPE_MIDDLE,
-            BannerPatterns.STRIPE_DOWNRIGHT, BannerPatterns.STRIPE_DOWNLEFT, BannerPatterns.STRAIGHT_CROSS, BannerPatterns.CROSS,
+            BannerPatterns.STRIPE_DOWNRIGHT, BannerPatterns.STRIPE_DOWNLEFT, BannerPatterns.STRIPE_SMALL, BannerPatterns.DIAGONAL_LEFT,
             BannerPatterns.TRIANGLE_BOTTOM, BannerPatterns.STRIPE_TOP, BannerPatterns.HALF_VERTICAL, BannerPatterns.HALF_HORIZONTAL,
             BannerPatterns.RHOMBUS_MIDDLE, BannerPatterns.CIRCLE_MIDDLE);
 

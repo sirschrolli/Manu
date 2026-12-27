@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import io.github.sirschrolli.kingdomsatwar.block.BorderStoneBlock;
 import io.github.sirschrolli.kingdomsatwar.block.entity.BorderStoneBlockEntity;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
+import io.github.sirschrolli.kingdomsatwar.war.RealmNames;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -191,9 +192,9 @@ public class BorderStoneRenderer implements BlockEntityRenderer<BorderStoneBlock
         DyeColor field;
         BannerPatternLayers layers;
         if (side.startsWith(BorderStoneBlockEntity.TOWN_PREFIX)) {
-            // das Wappen der Spieler: blau mit goldenem Kreuz und goldenem Rand
+            // das Wappen der Spieler: blau mit goldener Krone und goldenem Rand
             field = DyeColor.BLUE;
-            layers = new BannerPatternLayers.Builder().addIfRegistered(patterns, BannerPatterns.STRAIGHT_CROSS, DyeColor.YELLOW)
+            layers = new BannerPatternLayers.Builder().addIfRegistered(patterns, RealmNames.charge("crown"), DyeColor.YELLOW)
                     .addIfRegistered(patterns, BannerPatterns.BORDER, DyeColor.YELLOW).build();
         } else {
             Realm realm = Realm.byId(side);

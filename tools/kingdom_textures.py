@@ -99,18 +99,18 @@ def table_cloth() -> Image.Image:
 
 TABLE_BANNER = [
     "gGGGGGGg",
-    "uVVGGVVu",
-    "uVVGGVVu",
-    "GGGyyGGG",
-    "uVVGGVVu",
-    "uVVGGVVu",
+    "uVVVVVVu",
+    "uGVGGVGu",
+    "uGVGGVGu",
+    "uGGyyGGu",
+    "uggggggu",
     "uvVVVVvu",
     "GgGgGgGg",
 ]
 
 
 def table_banner() -> Image.Image:
-    """Behang vorn am Tisch (8x8 genutzt): Wappen mit goldenem Kreuz und Fransen."""
+    """Behang vorn am Tisch (8x8 genutzt): Wappen mit goldener Krone und Fransen."""
     img = pa.new()
     img.alpha_composite(pa.sprite(TABLE_BANNER, {**BLUE, **GOLD}, w=8, h=8), (4, 0))
     return img

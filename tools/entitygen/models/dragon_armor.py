@@ -141,9 +141,10 @@ def body_plate(ctx: Ctx):
                 col = pick(ctx.pal["emblem"], 0.75 - d * 0.4)
                 ctx.glow = col
                 return col
-            # Königswappen: blaues Feld mit goldenem Kreuz
-            if abs(z - cz) < 0.8 or abs(y - cy) < 0.6:
-                return pick(ctx.pal["emblem"], 0.7)
+            # Königswappen: blaues Feld mit goldener Krone (ein Reif, darauf drei Zacken)
+            dz, dy = abs(z - cz), y - cy
+            if dz < 2.5 and (0.0 <= dy < 1.4 or -1.4 <= dy < 0.0 and (dz < 0.6 or dz >= 1.5)):
+                return pick(ctx.pal["emblem"], 0.7 if dy < 0.7 else 0.5)
             return pick(ctx.pal["accent"], 0.55 - d * 0.25)
     # Sattelgurt (Leder) quer über die Flanke hinter den Vorderbeinen
     if ctx.face in ("west", "east", "top") and -9.5 < z < -7.0:

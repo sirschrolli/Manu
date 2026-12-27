@@ -322,6 +322,9 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         this.entityData.set(DATA_OWNER, Optional.ofNullable(owner));
         this.entityData.set(DATA_MODE, (byte) Mth.clamp(input.getIntOr("SoldierMode", MODE_FOLLOW), 0, 2));
         this.setVariant(input.getIntOr("Variant", 0));
+        if (hasOldArms(this.getOffhandItem())) {
+            this.setItemSlot(EquipmentSlot.OFFHAND, this.kingdomShield());
+        }
         if (input.getIntOr("PostY", Integer.MIN_VALUE) != Integer.MIN_VALUE) {
             this.post = new BlockPos(input.getIntOr("PostX", 0), input.getIntOr("PostY", 0), input.getIntOr("PostZ", 0));
         } else {
@@ -1307,13 +1310,20 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         }
     }
 
-    /** Ein Schild im Wappen des Königreichs: blau mit goldenem Kreuz und Rand. */
+    /** Trägt dieser Schild noch das Wappen aus der Zeit vor 1.1 (blau mit goldenem Kreuz)? */
+    private static boolean hasOldArms(ItemStack shield) {
+        BannerPatternLayers layers = shield.get(DataComponents.BANNER_PATTERNS);
+        return shield.is(Items.SHIELD) && shield.get(DataComponents.BASE_COLOR) == DyeColor.BLUE && layers != null && !layers.layers().isEmpty()
+                && layers.layers().getFirst().pattern().is(BannerPatterns.STRAIGHT_CROSS);
+    }
+
+    /** Ein Schild im Wappen des Königreichs: blau mit goldener Krone und goldenem Rand. */
     private ItemStack kingdomShield() {
         ItemStack shield = new ItemStack(Items.SHIELD);
         var patterns = this.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN);
         shield.set(DataComponents.BASE_COLOR, DyeColor.BLUE);
         shield.set(DataComponents.BANNER_PATTERNS, new BannerPatternLayers.Builder()
-                .add(patterns.getOrThrow(BannerPatterns.STRAIGHT_CROSS), DyeColor.YELLOW)
+                .add(patterns.getOrThrow(io.github.sirschrolli.kingdomsatwar.war.RealmNames.charge("crown")), DyeColor.YELLOW)
                 .add(patterns.getOrThrow(BannerPatterns.BORDER), DyeColor.YELLOW)
                 .build());
         return shield;

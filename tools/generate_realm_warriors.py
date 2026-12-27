@@ -5,7 +5,7 @@ Fußknecht, Bogenschütze, Armbrustschütze, Ritter, Hauptmann und der Herrscher
 (Feldfarbe), mit Besätzen in der Farbe des Wappenzeichens und dem Zeichen selbst auf der Brust.
 
   * entity/realm/<reich>/footman_1..3, archer_1..3, crossbowman_1..2, knight_1..2, captain_1, lord_1
-  * seit 3.0 entity/realm/lesser/<feldfarbe>/… – die Krieger der kleineren Reiche (je Feldfarbe, mit schlichtem Kreuz auf der
+  * seit 3.0 entity/realm/lesser/<feldfarbe>/… – die Krieger der kleineren Reiche (je Feldfarbe, mit schlichter Raute auf der
     Brust; der Herrscher als lord_1, die Herrscherin als lord_2)
 
 Der Herrscher trägt eine Krone, einen Hermelinkragen und seinen eigenen Umhang; jedes Reich hat sein eigenes Gesicht
@@ -55,20 +55,20 @@ REALMS = {
 }
 
 # Seit 3.0: die Krieger der kleineren Reiche – je Feldfarbe ein Satz (das Wappen selbst tragen sie auf dem Schild); als Zeichen auf
-# der Brust ein schlichtes Kreuz in der Farbe des Metalls, der Herrscher als Mann und als Frau
+# der Brust eine schlichte Raute in der Farbe des Metalls, der Herrscher als Mann und als Frau
 BLUE_FIELD = pal("#0f1838", "#18265a", "#22357c", "#2e469c", "#405cb8", "#5a78d0")
 BLACK_FIELD = pal("#0c0c10", "#16161c", "#202028", "#2c2c36", "#3a3a46", "#4c4c5a")
 GOLD_FIELD = pal("#4a3405", "#6e4f0a", "#937012", "#b8901c", "#d4ac2e", "#e8c650")
 WHITE_FIELD = pal("#6a6e76", "#8a8f98", "#a9aeb6", "#c6cad0", "#dfe2e6", "#f2f4f6")
-MARKS["cross"] = ["..##..", "..##..", "######", "######", "..##..", "..##.."]
+MARKS["lozenge"] = ["..##..", ".####.", "######", "######", ".####.", "..##.."]
 LESSER = {
-    "red": {"tabard": CRIMSON, "trim": GOLD, "mark": "cross", "charge": hexc("#f7dc80")},
-    "blue": {"tabard": BLUE_FIELD, "trim": SILVER, "mark": "cross", "charge": hexc("#eef1f4")},
-    "green": {"tabard": GREEN, "trim": GOLD, "mark": "cross", "charge": hexc("#f7dc80")},
-    "black": {"tabard": BLACK_FIELD, "trim": GOLD, "mark": "cross", "charge": hexc("#f7dc80")},
-    "purple": {"tabard": PURPLE, "trim": GOLD, "mark": "cross", "charge": hexc("#f7dc80")},
-    "yellow": {"tabard": GOLD_FIELD, "trim": IRON, "mark": "cross", "charge": hexc("#7a1414")},
-    "white": {"tabard": WHITE_FIELD, "trim": IRON, "mark": "cross", "charge": hexc("#1c2a6e")},
+    "red": {"tabard": CRIMSON, "trim": GOLD, "mark": "lozenge", "charge": hexc("#f7dc80")},
+    "blue": {"tabard": BLUE_FIELD, "trim": SILVER, "mark": "lozenge", "charge": hexc("#eef1f4")},
+    "green": {"tabard": GREEN, "trim": GOLD, "mark": "lozenge", "charge": hexc("#f7dc80")},
+    "black": {"tabard": BLACK_FIELD, "trim": GOLD, "mark": "lozenge", "charge": hexc("#f7dc80")},
+    "purple": {"tabard": PURPLE, "trim": GOLD, "mark": "lozenge", "charge": hexc("#f7dc80")},
+    "yellow": {"tabard": GOLD_FIELD, "trim": IRON, "mark": "lozenge", "charge": hexc("#7a1414")},
+    "white": {"tabard": WHITE_FIELD, "trim": IRON, "mark": "lozenge", "charge": hexc("#1c2a6e")},
 }
 LESSER_LORDS = [("light", "brown", "blue", "fullbeard", False), ("light", "chestnut", "green", "woman", True)]
 
