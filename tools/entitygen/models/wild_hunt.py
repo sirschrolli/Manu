@@ -352,24 +352,29 @@ def _leather(ctx: Ctx):
     return pick(ctx.pal["leather"], v)
 
 
+# das Zeichen der Jagd: ein Hirschkopf von vorn (nur ein Geweih auf einem Stamm sah aus wie ein Kreuz)
+_STAG = ("#..#......#..#",
+         "##.#......#.##",
+         ".###......###.",
+         "...##....##...",
+         "....######....",
+         ".....####.....",
+         ".....####.....",
+         "......##......")
+
+
 def _cloth(ctx: Ctx):
-    """Die Satteldecke: dunkles Tuch mit heller Borte, zerschlissen; auf den Seiten das Zeichen der Jagd (ein Geweih)."""
+    """Die Satteldecke: dunkles Tuch mit heller Borte, zerschlissen; auf den Seiten das Zeichen der Jagd (ein Hirschkopf)."""
     tag = ctx.cube.tag
     v = 0.4 + _LIT[ctx.face] + _n(ctx, 0.6, 741) * 0.12 + _grain(ctx, 0.05)
     if tag == "flap" and ctx.face in ("west", "east"):
         rt = (ctx.t + 0.5) / max(ctx.h, 1)
-        rs = (ctx.s + 0.5) / max(ctx.w, 1)
         if rt > 0.86 and hash01(ctx.s, ctx.face, 742) < (rt - 0.86) * 6.0:
             return None                                                   # ausgefranster Saum
         if rt > 0.74 and rt < 0.84:
             return pick(ctx.pal["silver"], 0.55 + _grain(ctx, 0.1))      # die Borte
-        # das Geweih: ein Stamm, zwei Bögen mit Enden
-        cx, cy = 0.5, 0.42
-        dx, dy = (rs - cx) * 2.0, (rt - cy) * 2.0
-        stem = abs(dx) < 0.07 and 0.05 < dy < 0.45
-        arc = abs(math.hypot(abs(dx) - 0.38, dy + 0.05) - 0.34) < 0.06 and dy < 0.12
-        tine = (abs(abs(dx) - 0.38) < 0.06 and -0.62 < dy < -0.25) or (abs(abs(dx) - 0.62) < 0.06 and -0.5 < dy < -0.2)
-        if stem or arc or tine:
+        column, row = ctx.s - (ctx.w - len(_STAG[0])) // 2, ctx.t - 1
+        if 0 <= row < len(_STAG) and 0 <= column < len(_STAG[0]) and _STAG[row][column] == "#":
             return _glow(ctx, pick(ctx.pal["mist"], 0.8), 0.5)
     return pick(ctx.pal["cloth"], v)
 

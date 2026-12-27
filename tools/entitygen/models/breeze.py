@@ -247,7 +247,7 @@ def _plume(ctx: Ctx):
     return _c(pal["feather"], 5.8 - (0.7 if barb else 0.0) - (0.4 if dy > 0 else 0.0))
 
 
-_GLYPH_OUT = {(1, 1), (0, 2), (1, 2), (2, 2), (1, 3), (1, 4)}              # Kreuz-Rune nach außen
+_GLYPH_OUT = {(1, 1), (0, 2), (2, 2), (1, 3), (1, 4)}                      # Ring auf einem Stab nach außen
 _GLYPH_IN = {(2, 1), (1, 2), (0, 3), (1, 4), (2, 5)}                       # Winkel-Rune nach innen
 
 

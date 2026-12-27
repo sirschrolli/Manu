@@ -658,7 +658,7 @@ def _garb(ctx: Ctx):
     v = _variant(ctx)
     face, s, t, w, h = ctx.face, ctx.s, ctx.t, ctx.w, ctx.h
     if v == "gerippe_ritter":
-        # zerfetzter Wappenrock: Bahn vorn und hinten, Schulterstreifen, Gürtel, verblichenes Kreuz
+        # zerfetzter Wappenrock: Bahn vorn und hinten, Schulterstreifen, Gürtel, verblichener Schrägbalken
         if face == "top":
             return _cloth(ctx, "cloth", 0.4, seed=711) if s in (2, 3, 5, 6) else None
         if face == "bottom":
@@ -675,8 +675,8 @@ def _garb(ctx: Ctx):
         col = _cloth(ctx, "cloth", 0.5, seed=713, holes=0.1)
         if col is None:
             return None
-        if face == "front" and (s == 4 and 2 <= t <= 8 or t == 4 and 2 <= s <= 6):
-            col = mix(pick(ctx.pal["trim"], 0.55), col, 0.25)                               # verblichenes Kreuz
+        if face == "front" and 2 <= s <= 6 and s + t in (9, 10):
+            col = mix(pick(ctx.pal["trim"], 0.55), col, 0.25)                               # verblichener Schrägbalken
         if s in (1, 7):
             col = pick(ctx.pal["trim"], 0.4)                                                # Borte
         return col

@@ -9,7 +9,7 @@ und Gold, gut sechs Blöcke groß.
   * sechs Schwingen wie bei einem Seraph – zwei hoch erhoben, zwei weit ausgebreitet, zwei gesenkt –, weiße Federn mit
     goldenen Spitzen, die Schwungfedern an den Enden gefächert
   * in der rechten Hand das Zepter mit einem achtstrahligen Sonnenstern, in der linken die Weltkugel (ein blauer
-    Himmelsglobus mit goldenen Ländern, Goldband und Kreuz)
+    Himmelsglobus mit goldenen Ländern, Goldband und einer kleinen Spitze obenauf)
   * unten fließt das Gewand in Bahnen aus, die in Licht vergehen – solange er schwebt, hat er keine Füße
   * seit 0.76 der Nahkampf am Boden: landet er, formen sich aus dem Licht seines Saums Beine in goldenen Beinschienen und
     Sabatons (an den Knöcheln kleine goldene Schwingen), und sein Zepter wird zur Klinge aus Licht – ein Griff mit
@@ -192,15 +192,15 @@ def build() -> Model:
         m.cube(name, (-length / 2, -0.45, -0.35), (length, 0.9, 0.7), "ray")
     m.cube("scepter_head", (-2.0, 1.4, -0.5), (4.0, 0.8, 1.0), "gold")             # Kragen unter dem Stern
 
-    # die Weltkugel in der linken Hand: ein blauer Globus mit goldenen Ländern, Goldband und Kreuz
+    # die Weltkugel in der linken Hand: ein blauer Globus mit goldenen Ländern und Goldband, obenauf eine Spitze auf einem Sockel
     m.bone("orb", "left_forearm", pivot=(0, 10.4, -1.2), rotation=(76.0, 0.0, 8.0))
     m.cube("orb", (-2.4, -2.4, -2.4), (4.8, 4.8, 4.8), "globe")
     m.cube("orb", (-1.8, -2.9, -1.8), (3.6, 5.8, 3.6), "globe")
     m.cube("orb", (-2.9, -1.8, -1.8), (5.8, 3.6, 3.6), "globe")
     m.cube("orb", (-1.8, -1.8, -2.9), (3.6, 3.6, 5.8), "globe")
     m.cube("orb", (-3.0, -0.4, -3.0), (6.0, 0.8, 6.0), "gold_band")
-    m.cube("orb", (-0.35, -5.0, -0.35), (0.7, 2.2, 0.7), "gold")                  # Kreuz
-    m.cube("orb", (-1.0, -4.4, -0.35), (2.0, 0.6, 0.7), "gold")
+    m.cube("orb", (-0.35, -5.0, -0.35), (0.7, 2.2, 0.7), "gold")                  # die Spitze
+    m.cube("orb", (-1.0, -3.3, -0.35), (2.0, 0.6, 0.7), "gold")                   # ihr Sockel (nicht höher: sonst wird ein Kreuz daraus)
 
     # die Klinge aus Licht (seit 0.76; am Boden statt des Zepters): Griff mit Sonnenknauf, Parierstange aus Gold mit
     # Strahlen, darüber die Klinge – ihre Spitze zeigt (wie der Stern des Zepters) nach -Y
@@ -703,7 +703,7 @@ def _robe(ctx: Ctx):
 
 
 def _robe_stole(ctx: Ctx):
-    """Die Vorderbahn des Gewands: in der Mitte die Stola – tiefblau, goldgesäumt, mit goldenen Sonnenkreuzen."""
+    """Die Vorderbahn des Gewands: in der Mitte die Stola – tiefblau, goldgesäumt, mit goldenen Ringen."""
     col = _robe(ctx)
     if ctx.face != "front":
         return col
@@ -718,8 +718,8 @@ def _robe_stole(ctx: Ctx):
             col = mix(pick(ctx.pal["gem"], 0.32), pick(ctx.pal["globe"], 0.3), 0.5)
         if d >= half - 1:
             col = pick(ctx.pal["gold"], 0.72)
-        elif ctx.t % 9 in (3, 4, 5) and d < 1.2 or ctx.t % 9 == 4 and d < 2.5:
-            col = pick(ctx.pal["gold"], 0.85)                                       # Sonnenkreuz
+        elif ctx.t % 9 in (3, 6) and d < 1.2 or ctx.t % 9 in (4, 5) and 1.2 < d < 2:
+            col = pick(ctx.pal["gold"], 0.85)                                       # ein Ring
             ctx.glow = mix((0, 0, 0, 255), pick(ctx.pal["light"], 0.7), 0.45)
     return col
 

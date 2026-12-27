@@ -238,16 +238,16 @@ def _bone(ctx: Ctx):
 
 
 def _tomb(ctx: Ctx):
-    """Der Grabstein: graue Platte mit Rissen, vorn ein eingemeißeltes Kreuz und eine verwitterte Inschrift, unten Moos."""
+    """Der Grabstein: graue Platte mit Rissen, vorn eine eingemeißelte, unten verwitterte Inschrift, unten Moos."""
     face, s, t, w, h = ctx.face, ctx.s, ctx.t, ctx.w, ctx.h
     v = 0.52 + _LIT[face] + _n(ctx, 0.6, 26) * 0.16 + (hash01(ctx.u, ctx.v) - 0.5) * 0.05
     col = pick(ctx.pal["stone"], v)
     if face == "front" and ctx.cube.tag == "slab":
         cx = s - (w - 1) / 2
-        # das Kreuz: Balken 2 breit, Querbalken oben
-        if (abs(cx) <= 1 and 3 <= t <= h * 0.62) or (abs(t - 7) <= 1 and abs(cx) <= 5):
+        # die Inschrift: vier Zeilen, nach unten kürzer (Name, Stand und Jahr – lesen kann sie keiner mehr)
+        if t in (4, 7, 10, 13) and abs(cx) <= (4, 5.5, 4.5, 3)[(t - 4) // 3] and hash01(s, t, "schrift") > 0.2:
             return pick(ctx.pal["stone"], 0.22 + (0.08 if (s + t) % 3 == 0 else 0.0))
-        # Inschrift: zwei Zeilen Kerben
+        # darunter zwei verwitterte Zeilen
         if t in (int(h * 0.72), int(h * 0.8)) and 3 <= s <= w - 4 and hash01(s, t, "rune") > 0.35:
             return pick(ctx.pal["stone"], 0.3)
     # Risse
@@ -285,7 +285,7 @@ def _flange(ctx: Ctx):
 
 
 def _tabard(ctx: Ctx):
-    """Moosgrüner Waffenrock, unten zerschlissen; vorn verblasst das Zeichen der Totenwache: ein Kreuz unter einem Reif."""
+    """Moosgrüner Waffenrock, unten zerschlissen; vorn verblasst das Zeichen der Totenwache: ein Stundenglas."""
     face, s, t, w, h = ctx.face, ctx.s, ctx.t, ctx.w, ctx.h
     if face in ("front", "back") and t >= h - 4:
         if hash01(s, ctx.cube.tag, "fray") * 4 < (t - (h - 4)) + 0.6:
@@ -294,9 +294,11 @@ def _tabard(ctx: Ctx):
     col = pick(ctx.pal["cloth"], v)
     if face == "front" and ctx.cube.tag == "front":
         cx = s - (w - 1) / 2
-        ring = abs(((cx * 1.1) ** 2 + (t - 4.5) ** 2) ** 0.5 - 3.0) < 0.7
-        cross = (abs(cx) <= 0.6 and 6 <= t <= 15) or (abs(t - 9) <= 0.6 and abs(cx) <= 3.0)
-        if ring or cross:
+        # das Stundenglas: oben und unten ein Brett, dazwischen das Glas, unten liegt der Sand
+        board = t in (3, 11) and abs(cx) <= 3
+        glass = 3 < t < 11 and abs(abs(cx) - max(0.5, abs(t - 7) * 0.8)) < 0.6
+        sand = t == 10 and abs(cx) <= 2 or t == 9 and abs(cx) <= 1
+        if board or glass or sand:
             return mix(col, pick(ctx.pal["gold"], 0.55), 0.6)
         if s in (0, w - 1):
             return pick(ctx.pal["gold"], 0.35)                                   # Borte
