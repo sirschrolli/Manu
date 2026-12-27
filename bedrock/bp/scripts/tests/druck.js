@@ -1,12 +1,12 @@
 // Mit echter Hand: Wer die Benutzen-Taste einen Augenblick zu lange hält oder aus Ungeduld zweimal klickt, weil das Fenster über den Realm erst nach einer Viertelsekunde da ist. Ein
 // echtes Gerät meldet sich dann alle vier, fünf Ticks noch einmal. Ein Probenspieler tut das nicht von selbst: `press(me, false)` sagt, dass er noch festhält.
-import { BlockTypes, ItemStack } from "@minecraft/server";
+import { BlockTypes, ItemStack, system, world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { bucketAt } from "../core/components.js";
 import { lasting } from "../core/effects.js";
 import { handy } from "../core/handy.js";
 import { clearAnswers, clicked, decides } from "../core/menu.js";
-import { press } from "../core/press.js";
+import { press, stillHeld } from "../core/press.js";
 import { memory } from "../craft/station.js";
 import { counts } from "../companions/touch.js";
 import { BOUND, captiveOf, surrender } from "../war/bounty/captive.js";
@@ -93,8 +93,8 @@ probe("druck_verbot", async ({ equal, player, dimension, at, wait }) => {
   };
   equal(["minecraft:chest", "minecraft:wooden_door", "minecraft:trapdoor", "minecraft:lever", "minecraft:stonecutter_block", `${MOD}market_stall`, `${MOD}recruitment_table`, `${MOD}crystal_ball`, `${MOD}brew_kettle`].filter(id => !asks(id)), [], "darauf hört die Hand");
   equal(["minecraft:stone", "minecraft:iron_door", "minecraft:iron_trapdoor", `${MOD}castle_wall`, `${MOD}stained_window`, `${MOD}knight_statue`, "minecraft:bookshelf",
-    "minecraft:flower_pot", "minecraft:jukebox", "minecraft:cauldron", `${MOD}ender_bell`, `${MOD}bone_bloom`, `${MOD}oak_table`, `${MOD}temple_door`].filter(id => BlockTypes.get(id) && asks(id)), [], "daran setzte er nur etwas");
-  equal([`${MOD}torch_sconce`, `${MOD}loose_book`, `${MOD}secret_shelf`, `${MOD}magic_table`, `${MOD}map_table`, `${MOD}tailor_table`, `${MOD}smithing_anvil`, `${MOD}fermenting_barrel`, `${MOD}golden_idol`, `${MOD}symbol_stone`, `${MOD}wishing_well`,
+    "minecraft:flower_pot", "minecraft:jukebox", "minecraft:cauldron", `${MOD}ender_bell`, `${MOD}bone_bloom`, `${MOD}oak_table`, `${MOD}temple_door`, `${MOD}secret_shelf`].filter(id => BlockTypes.get(id) && asks(id)), [], "daran setzte er nur etwas");
+  equal([`${MOD}torch_sconce`, `${MOD}loose_book`, `${MOD}magic_table`, `${MOD}map_table`, `${MOD}tailor_table`, `${MOD}smithing_anvil`, `${MOD}fermenting_barrel`, `${MOD}golden_idol`, `${MOD}symbol_stone`, `${MOD}wishing_well`,
     `${MOD}revive_shrine`, `${MOD}sacrifice_altar`, `${MOD}return_mirror`, `${MOD}dungeon_locked_chest`, `${MOD}flame_altar`, `${MOD}castle_door`].filter(id => BlockTypes.get(id) && !asks(id)), [], "alles, was in der Mod auf Antippen hört, auch ohne seinen Namen in der Liste");
   equal(asks("minecraft:cauldron", "minecraft:water_bucket"), true, "am Kessel zählt der Eimer");
   spot.setType("minecraft:chest");
@@ -145,6 +145,29 @@ probe("druck_fenster", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(6);
   equal(stone.typeId, "minecraft:air", "ein Schlag danach baut ihn ab");
 }, { seconds: 40 });
+
+probe("druck_takt", async ({ equal, player, wait }) => {
+  // Den Gegenstand in der Hand meldet ein Probenspieler nicht jedes Mal: Er kennt dabei eine eigene Pause. Als gehalten gilt nur, was höchstens acht Ticks auf das vorige Mal folgt
+  const { me, act } = await player(), bag = bagOf(me), told = [];
+  const use = async () => {
+    const from = system.currentTick;
+    await act("use", 0);
+    while (system.currentTick - from < 5) await wait(1);
+  };
+  me.selectedSlotIndex = 0;
+  bag.setItem(0, new ItemStack(`${MOD}power_belt`));
+  await use();
+  await wait(12);
+  bag.setItem(0, new ItemStack(`${MOD}leaper_belt`));
+  const ear = world.afterEvents.itemUse.subscribe(({ source }) => void (source.id === me.id && told.push([system.currentTick, stillHeld(me)])));
+  for (let i = 0; i < 8; i++) await use();
+  await wait(4);
+  world.afterEvents.itemUse.unsubscribe(ear);
+  const gaps = told.slice(1).map(([tick], i) => tick - told[i][0]);
+  console.warn(`[KAW] Takt: acht Druck im Abstand von fünf Ticks, gemeldet ${told.length}, Abstände ${JSON.stringify(gaps)}, gehalten ${JSON.stringify(told.map(([, held]) => held))}`);
+  equal(told.slice(1).filter(([, held], i) => held !== gaps[i] <= 8), [], "gehalten heißt: dicht auf das vorige Mal");
+  bag.clearAll();
+}, { seconds: 20 });
 
 probe("druck_wesen", async ({ equal, player, dimension, at, wait }) => {
   const { me, act } = await player(), bag = bagOf(me);
