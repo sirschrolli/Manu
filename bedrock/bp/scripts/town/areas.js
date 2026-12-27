@@ -3,6 +3,7 @@
 import { system, world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
 import { every } from "../core/time.js";
+import { bounds, planOf } from "./plans.js";
 import { dimensionOf, greatSite, radius, ruled, towns } from "./state.js";
 import { workOf } from "./work.js";
 
@@ -14,11 +15,12 @@ const chunks = ([x0, z0, x1, z1]) => ((x1 >> 4) - (x0 >> 4) + 1) * ((z1 >> 4) - 
 /** Name des Bereichs -> sein Kasten als Text */
 const open = new Map();
 
-/** Bestimmt, was von dieser Siedlung geladen sein soll, und richtet es ein. */
+/** Bestimmt, was von dieser Siedlung geladen sein soll, und richtet es ein. (Eine gewöhnliche Baustelle nur, wenn sie über den Kasten um das Banner hinausreicht: am Rand einer Stadt.) */
 export function cover(town) {
   const dimension = dimensionOf(town), [x, , z] = town.banner, r = Math.min(radius(town), FAR), wanted = {};
   const lords = town.up ? everyone().filter(p => p.isValid && p.dimension.id === dimension.id && ruled(p.id).includes(town)).map(p => p.location) : [];
-  const site = town.sites[0], work = site && greatSite(site) && lords.length ? workOf(town, site) : undefined;
+  const beyond = ({ x0, x1, z0, z1 }) => x0 < x - r || x1 > x + r || z0 < z - r || z1 > z + r;
+  const site = town.sites[0], work = site && lords.length && planOf(site) && (greatSite(site) || beyond(bounds(site))) ? workOf(town, site) : undefined;
   const home = lords.some(p => Math.hypot(p.x - x, p.z - z) < r + NEAR), there = work && lords.some(p => p.x > work.box.x0 - AROUND && p.x < work.box.x1 + AROUND && p.z > work.box.z0 - AROUND && p.z < work.box.z1 + AROUND);
   if (home || there) wanted[`kaw_town_${town.id}`] = [x - r, z - r, x + r, z + r];
   if (work && (home || there)) wanted[`kaw_site_${town.id}`] = [work.place.x0 - RIM, work.place.z0 - RIM, work.place.x1 + RIM, work.place.z1 + RIM];

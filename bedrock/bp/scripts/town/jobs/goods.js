@@ -7,7 +7,7 @@ import { standNear } from "../../core/walk.js";
 import { gesture, hold, workUntil } from "../citizens.js";
 import { reach } from "../doorsteps.js";
 import { P, clock, save, today, workplaceOf } from "../state.js";
-import { MANY, brought, chests, containerAt, hasRoom, houseChest, nearestChest, nutrition, storeAll } from "../storage.js";
+import { MANY, brought, chests, containerAt, hasRoom, houseChest, nearestChest, nutrition, store as putAway, storeAll } from "../storage.js";
 
 const EVENING = 900;
 
@@ -27,6 +27,8 @@ export function spend(me, id, n = 1) {
   else if (me.bag) delete me.bag[id];
   save();
 }
+/** Ist daran etwas Besonderes (verzaubert, benannt, beschädigt, gefüllt)? In der Tasche steht nur, was es ist und wie viel davon: Mehr bliebe nicht übrig. */
+const special = stack => stack.maxAmount < 2 || !stack.isStackableWith(new ItemStack(stack.typeId));
 /** Beute eines Blocks (Stapel) in die Tasche. */
 export const gatherAll = (me, stacks) => (stacks ?? []).forEach(stack => carry(me, stack.typeId, stack.amount));
 
@@ -110,6 +112,10 @@ export function* haul(body, need = () => 0, helps = () => 0) {
     for (let i = 0; box && i < box.size; i++) {
       const slot = box.getSlot(i);
       if (!slot.hasItem() || !due && helps(slot.typeId) <= 0) continue;
+      if (special(slot.getItem())) {
+        if (due) slot.setItem(putAway(town, slot.getItem(), chest, chest));      // (das kommt, wie es ist, ins Lager; was dort nicht hineinpasst, bleibt liegen)
+        continue;
+      }
       carry(me, slot.typeId, slot.amount);
       slot.setItem(undefined);
     }
@@ -138,7 +144,7 @@ function urgent(body, enough, helps) {
   let units = Object.entries(me.bag ?? {}).reduce((sum, [id, n]) => sum + helps(id) * n, 0);
   for (let i = 0; box && i < box.size && units < enough; i++) {
     const slot = box.getSlot(i);
-    if (slot.hasItem()) units += helps(slot.typeId) * slot.amount;
+    if (slot.hasItem() && helps(slot.typeId) > 0 && !special(slot.getItem())) units += helps(slot.typeId) * slot.amount;
   }
   return units >= enough;
 }

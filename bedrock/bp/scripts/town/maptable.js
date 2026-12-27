@@ -5,7 +5,7 @@
 import { system, world } from "@minecraft/server";
 import { ask, emit } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";
-import { give, pay, price, stacks } from "../core/coins.js";
+import { give, pay, price } from "../core/coins.js";
 import { block } from "../core/components.js";
 import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
@@ -13,16 +13,17 @@ import { nameOf } from "../core/icons.js";
 import { list } from "../core/menu.js";
 import { book } from "../core/store.js";
 import { actionbar, join, lines, t, tell } from "../core/text.js";
-import { every, guard, report, soon } from "../core/time.js";
+import { every, guard, report, soon, wait } from "../core/time.js";
 import { picture } from "../core/trade.js";
 import { TILES } from "../data/war.js";
 import { octant, rough } from "../war/compass.js";
+import { eagerly } from "../world/climate.js";
 import { nearest } from "../world/plan.js";
 import { placeById, placesNear } from "../world/places.js";
 import { appear, setOff } from "./caravan.js";
-import { GROUPS, alike, groupOf, lotOf, stackOf, worth } from "./market.js";
+import { GROUPS, alike, groupOf, lotOf, worth } from "./market.js";
 import { toward } from "./rumors.js";
-import { piped, putOut, takeBack, wareName } from "./stall.js";
+import { piped, putOut, spill, takeBack, wareName } from "./stall.js";
 import { today } from "./state.js";
 import { villageName } from "./villagers.js";
 
@@ -108,6 +109,7 @@ const target = own => own.goal && placeById(own.goal);
 /** Bricht auf; wahr, wenn sie unterwegs ist. */
 export function dispatch(player, key) {
   const own = tables.data[key], { dimension, at } = placeOf(key), say = (what, ...args) => (actionbar(player, "§6", t(`message.kingdomsatwar.map_table.${what}`, ...args)), false);
+  if (!own) return false;                                                 // (abgebaut, während sein Fenster offen stand)
   if (own.trip) return say("away");
   const to = target(own);
   if (!to) return say("no_target");
@@ -187,11 +189,10 @@ every(20, () => {
 
 // ------------------------------------------------------------------------------------------------ Aufstellen und Abbauen
 function lost(key) {
-  const own = tables.data[key], { dimension, at } = placeOf(key), top = { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 };
+  const own = tables.data[key], { dimension, at } = placeOf(key);
   delete tables.data[key];
   tables.touch();
-  for (const shelf of own.g) dimension.spawnItem(stackOf(shelf, shelf.n), top);
-  for (const coins of stacks(own.till)) dimension.spawnItem(coins, top);
+  spill(own, dimension, { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 });
 }
 block(TABLE, {
   beforeOnPlayerPlace({ player, block: found, dimension }) {
@@ -253,17 +254,42 @@ async function choose(player, own, at, dimension) {
   });
 }
 
+/** Welche Tische sich gerade umhören, wer davor auf das erste Dorf wartet, und so nah muss er danach noch stehen, damit das Fenster aufgeht. */
+const scouting = new Set(), patient = new Set(), REACH = 12;
+/** Hört sich nebenher um: In neuem Land dauert das zwei Minuten (gemessen: tests/lang/siedlung_messung.js), so lange steht niemand davor. */
+function listen(key, own) {
+  if (own.scouted || scouting.has(key)) return;
+  const { dimension, at } = placeOf(key);
+  scouting.add(key);
+  scout(dimension, at).then(() => {
+    own.scouted = true;                                                   // (erst jetzt: Hält der Server dabei an, hört sich der Tisch beim nächsten Mal noch einmal um)
+    tables.touch();
+  }).catch(error => report("Kartentisch", error)).finally(() => scouting.delete(key));
+}
+/** Bis das erste Dorf auf der Karte steht – die anderen kommen dazu, während er schon liest. Wahr, wenn er dann noch davorsteht. */
+async function drawn(player, key) {
+  const { dimension, at } = placeOf(key), done = () => !scouting.has(key) || villages(dimension, at).length > 0;
+  if (done()) return true;
+  if (patient.has(player.id)) return false;
+  const { id } = player;
+  patient.add(id);
+  try {
+    actionbar(player, "§7", t(`${G}drawing`));
+    await eagerly((async () => {
+      while (!done()) await wait(5);
+    })());
+  } finally {
+    patient.delete(id);
+  }
+  return player.isValid && player.dimension.id === dimension.id && Math.hypot(player.location.x - at.x, player.location.y - at.y, player.location.z - at.z) < REACH;
+}
 export async function openTable(player, key) {
   const { dimension, at } = placeOf(key);
   sound(dimension, "item.book.page_turn", at, { volume: 0.8 });
   const first = tables.data[key];
   poster(key, first, player);
-  if (!first.scouted) {
-    actionbar(player, "§7", t(`${G}drawing`));
-    first.scouted = true;
-    await scout(dimension, at);
-    tables.touch();
-  }
+  listen(key, first);
+  if (!await drawn(player, key)) return;
   for (;;) {
     const own = tables.data[key];
     if (!own || !player.isValid) return;
@@ -282,7 +308,7 @@ export async function openTable(player, key) {
       title: nameOf(TABLE), chart: lines(...drawing(at, all, own.goal)), body: lines(...body, "", join("§8", t("kaw.town.table.scale", STEP))),
       entries: [
         !trip && { text: t(`${G}hint.1`), info: to ? join("§2", villageName(to)) : undefined, icon: "textures/items/map_filled", run: () => choose(player, own, at, dimension).then(() => true) },
-        { text: t("kaw.town.table.load"), info: join("§8", t("kaw.town.stall.room", SHELVES - own.g.length)), icon: "textures/ui/color_plus", run: () => putOut(player, own.g, SHELVES).then(() => (tables.touch(), true)) },
+        { text: t("kaw.town.table.load"), info: join("§8", t("kaw.town.stall.room", SHELVES - own.g.length)), icon: "textures/ui/color_plus", run: () => putOut(player, own.g, SHELVES, () => tables.data[key] === own).then(() => (tables.touch(), true)) },
         ...own.g.map(shelf => ({ text: wareName(shelf), info: join("§8", t("kaw.town.stall.back")), icon: picture([shelf.id]), run: () => (takeBack(player, own.g, shelf), tables.touch(), true) })),
         !trip && { text: join(own.escort ? "§2" : "", t(`${G}escort`), own.escort ? " ✔" : ""), info: join("§8", to ? t("kaw.town.table.escort", price(escortFee(far)), percent(risk(far, true))) : t("kaw.town.table.escort.none")), icon: "textures/items/iron_sword", run: () => (own.escort = !own.escort, tables.touch(), true) },
         !trip && to && { text: join("§l", t(`${G}dispatch`), "§r"), info: join("§8", t(`${G}cost`), " ", price(cost(own, far))), icon: "textures/items/lead", run: () => !dispatch(player, key) || true },

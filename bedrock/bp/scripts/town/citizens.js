@@ -10,9 +10,11 @@ import { kind } from "../core/kinds.js";
 import { actionbar, join, t, tell } from "../core/text.js";
 import { clear } from "../core/ray.js";
 import { openSky, raining } from "../core/sky.js";
+import { report, wait } from "../core/time.js";
 import { dist, flat, pick } from "../core/vec.js";
 import { HURRY, RUN, STROLL, seen, standNear } from "../core/walk.js";
 import { G } from "../data/town_glyphs.js";
+import { NotNow, withLoaded } from "../world/load.js";
 import { settle } from "./beds.js";
 import { reach } from "./doorsteps.js";
 import { alarm, food, meal, pace, raiseAlarm } from "./life.js";
@@ -71,7 +73,13 @@ export function unload(town, me, at) {
   delete me.bag;
   delete me.mat;
   const all = [...goods, ["minecraft:oak_planks", mat[0]], ["minecraft:cobblestone", mat[1]], ["minecraft:iron_ingot", mat[2]]].filter(([, n]) => n > 0);
-  if (!all.length || !awake(town)) return;
+  if (!all.length) return;
+  if (awake(town)) return bringIn(town, all, at);
+  // (aus der Ferne entlassen, oder er fiel weit draußen: Es kommt ins Lager, sobald wieder jemand dort ist – gatherStrays)
+  (town.life.owed ??= []).push(...all);
+  save();
+}
+function bringIn(town, all, at) {
   for (const [id, n] of storeAll(town, all, at)) {
     for (let left = n; left > 0;) {
       const stack = new ItemStack(id);
@@ -96,21 +104,43 @@ export function dismiss(town, me) {
   settle(town);
 }
 
+/** So weit weg vom Banner und von allen Häusern kommt keiner von selbst zurück. */
+const astray = (town, p) => flat(p, P(town.banner)) > 128 && !town.buildings.some(b => flat(p, P(b.at)) < 128);
+const fetching = new Set();
+/** Das Lager ist weit fort gezogen, und jemand steht noch am alten Platz, wo niemand mehr ist: Für ein paar Sekunden ist er geladen, dann kommt er nach (so macht es auch Java). */
+function fetch(town, { x, z }) {
+  if (fetching.has(town.id)) return;
+  fetching.add(town.id);
+  const missing = me => astray(town, bodyOfPerson(me)?.entity.location ?? P(me.at ?? town.banner));
+  withLoaded(dimensionOf(town), { x0: x - 24, z0: z - 24, x1: x + 24, z1: z + 24 }, async () => {
+    for (let i = 0; i < 12 && town.people.some(missing); i++) {
+      await wait(20);
+      gatherStrays(town);
+    }
+  }, "umzug").catch(error => error instanceof NotNow || report("Umzug", error)).finally(() => fetching.delete(town.id));
+}
 // Bürger, deren Wesen verschwunden ist (Befehl, Absturz), bekommen einen neuen Körper; wer zu weit weg ist, wird geholt.
 export function gatherStrays(town) {
   if (!town.up || !awake(town)) return;
-  const dimension = dimensionOf(town);
+  const dimension = dimensionOf(town), { owed } = town.life;
+  if (owed) {
+    delete town.life.owed;
+    bringIn(town, owed, P(town.banner));
+    save();
+  }
   for (const me of town.people) {
     const body = bodyOfPerson(me);
     if (body) {
       me.gone = 0;
-      const p = body.entity.location;
-      if (flat(p, P(town.banner)) > 128 && !town.buildings.some(b => flat(p, P(b.at)) < 128)) body.entity.teleport(besideBanner(town));
-      me.at = A(p);
+      if (astray(town, body.entity.location)) body.entity.teleport(besideBanner(town));
+      me.at = A(body.entity.location);
       continue;
     }
     const last = me.at ? P(me.at) : P(town.banner);
-    if (!dimension.isChunkLoaded(last)) continue;
+    if (!dimension.isChunkLoaded(last)) {
+      if (astray(town, last)) fetch(town, last);
+      continue;
+    }
     // sein letzter Ort ist geladen, aber er ist nicht da: nach einer Minute gilt er als verschwunden
     me.gone = (me.gone ?? 0) + 1;
     if (me.gone > 6) {

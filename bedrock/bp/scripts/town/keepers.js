@@ -6,10 +6,12 @@ import { world } from "@minecraft/server";
 import { look } from "../core/body.js";
 import { emit, on } from "../core/bus.js";
 import { onDamage } from "../core/damage.js";
+import { everyoneIn } from "../core/everyone.js";
 import { sound } from "../core/fx.js";
 import { bodyOf, face, go, mind, rethink } from "../core/mind.js";
 import { t } from "../core/text.js";
 import { guard, later, soon } from "../core/time.js";
+import { dist } from "../core/vec.js";
 import { STROLL, standNear } from "../core/walk.js";
 import { PEOPLED, placeById } from "../world/places.js";
 import { hold, serve, serving, titled, voiceOf } from "./people.js";
@@ -92,7 +94,11 @@ export function refuse(entity, player) {
 
 // Bis Fassung 1.0.4 konnte ein Priester sterben, und dann löste in seinem Dorf niemand mehr Flüche. Wer so ein Dorf betritt, trifft dort wieder einen an.
 // (Räumt ihn später ein Schöpfer fort, bleibt er es: `data.priest` ist dann falsch.)
-const bereft = (dimension, at) => dimension.isChunkLoaded(at) && !dimension.getEntities({ type: PRIEST, location: at, maxDistance: 48 }).length;
+// (Vermissen darf ihn nur, wer nah genug steht: Am Rand des Geladenen gibt es den Boden schon, seine Leute aber noch nicht – gemessen, tests/lang/siedlung_messung.js. Wer das Dorf am anderen
+// Ende betrat, stellte sonst jedes Mal noch einen Priester auf. Zwei Minuten lang wird darauf gewartet, dass jemand näher kommt.)
+const MISSED = 32, PATIENCE = 24;
+const near = (dimension, at) => dimension.isChunkLoaded(at) && everyoneIn(dimension.id).some(player => dist(player.location, at) < MISSED);
+const bereft = (dimension, at) => near(dimension, at) && !dimension.getEntities({ type: PRIEST, location: at, maxDistance: 48 }).length;
 on("place_entered", ({ place: site }) => {
   if (!site?.kind.startsWith("village_") || site.entry.s !== PEOPLED || site.data.priest === false) return;
   const { dimension } = site;
@@ -100,12 +106,16 @@ on("place_entered", ({ place: site }) => {
     if (id !== PRIEST) continue;
     const at = { x, y, z };
     // (zweimal nachsehen: Lebt er noch, lädt er mit seiner Gegend vielleicht einen Augenblick später)
-    later(100, () => bereft(dimension, at) && later(60, () => {
-      if (!bereft(dimension, at)) return;
-      const entity = dimension.spawnEntity(PRIEST, { x, y: y + 0.05, z }, { initialPersistence: true, initialRotation: details.yaw ?? 0 });
-      entity.setDynamicProperty("kaw:place", site.id);
-      emit("person_placed", { entity, place: site, occasion, details, high });
-    }, "Neuer Priester"), "Neuer Priester");
+    const look = left => later(100, () => {
+      if (!near(dimension, at)) return void (left > 0 && look(left - 1));
+      if (bereft(dimension, at)) later(60, () => {
+        if (!bereft(dimension, at)) return;
+        const entity = dimension.spawnEntity(PRIEST, { x, y: y + 0.05, z }, { initialPersistence: true, initialRotation: details.yaw ?? 0 });
+        entity.setDynamicProperty("kaw:place", site.id);
+        emit("person_placed", { entity, place: site, occasion, details, high });
+      }, "Neuer Priester");
+    }, "Neuer Priester");
+    look(PATIENCE);
   }
 });
 world.afterEvents.entityDie.subscribe(guard("Priester fort", ({ deadEntity }) => {

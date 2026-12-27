@@ -212,7 +212,8 @@ export function store(town, stack, near = P(town.banner), except) {
   for (const { at } of nearestFirst(chests(town), near)) {
     if (!rest) break;
     if (except && at.x === except.x && at.y === except.y && at.z === except.z) continue;
-    rest = containerAt(dimension, at)?.addItem(rest) ?? undefined;
+    const box = containerAt(dimension, at);
+    if (box) rest = box.addItem(rest) ?? undefined;                       // (eben erst gesprengt oder entladen: dann in die nächste)
   }
   stirred(town);
   return rest;

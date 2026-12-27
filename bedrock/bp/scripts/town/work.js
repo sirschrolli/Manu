@@ -112,11 +112,11 @@ class Work {
     return { x0: Math.min(p.x, q.x), x1: Math.max(p.x, q.x), z0: Math.min(p.z, q.z), z1: Math.max(p.z, q.z), y0: this.box.y0, y1: this.box.y1 };
   }
 
-  /** Ist der Bauplatz geladen? (Eine Großbaustelle wächst nur dort, wo jemand in der Nähe ist.) */
+  /** Ist der Bauplatz geladen, und zwar ganz? Was in entladenes Land gesetzt würde, wäre bezahlt, gälte als fertig und stünde doch nicht da. (Eine Großbaustelle wächst nur dort, wo jemand in
+   *  der Nähe ist.) */
   get loaded() {
-    const { x0, z0, x1, z1 } = this.place, y = this.site.at[1];
-    if (!this.parts) return this.dimension.isChunkLoaded({ x: this.site.at[0], y, z: this.site.at[2] });
-    return [[x0 - 1, z0 - 1], [x1 + 1, z1 + 1], [x0 - 1, z1 + 1], [x1 + 1, z0 - 1]].every(([x, z]) => this.dimension.isChunkLoaded({ x, y, z }));
+    const { x0, z0, x1, z1 } = this.place, y = this.site.at[1], rim = this.parts ? 1 : 0;
+    return [[x0 - rim, z0 - rim], [x1 + rim, z1 + rim], [x0 - rim, z1 + rim], [x1 + rim, z0 - rim]].every(([x, z]) => this.dimension.isChunkLoaded({ x, y, z }));
   }
 
   count(i, sign) {
@@ -345,7 +345,14 @@ export function workOf(town, site) {
   let work = works.get(name);
   if (!work || work.site !== site) {
     works.set(name, (work = new Work(town, site)));
-    if (!work.down && !work.parts) work.weighing = new Promise(done => job((function* () { done(yield* work.weigh()); })(), "Baustelle ansehen"));
+    // (ginge dabei etwas schief – sein Land kommt oder geht gerade –, wartete das Fenster der Baustellen sonst für immer)
+    if (!work.down && !work.parts) work.weighing = new Promise(done => job((function* () {
+      try {
+        yield* work.weigh();
+      } finally {
+        done();
+      }
+    })(), "Baustelle ansehen"));
   }
   return work;
 }

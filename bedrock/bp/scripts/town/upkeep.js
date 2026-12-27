@@ -99,7 +99,17 @@ export async function repair(player, town, b) {
   if (!fair(player, town, b)) return "unknown";
   if (busy(town, b)) return "busy";
   if (large(b)) return "too_large";
-  const state = await new Promise(resolve => job((function* () { resolve(yield* inspect(town, b)); })(), "Gebäude ansehen"));
+  let state;
+  await new Promise(resolve => job((function* () {
+    try {
+      state = yield* inspect(town, b);
+    } finally {
+      resolve();
+    }
+  })(), "Gebäude ansehen"));
+  // (solange nachgezählt wurde, kann ein Mitregent hier schon etwas in Auftrag gegeben haben)
+  if (busy(town, b)) return "busy";
+  if (!fair(player, town, b)) return "unknown";
   if (!state) return "far";
   if (!state.missing) return "whole";
   if (town.sites.length >= MAX_SITES) return "limit";

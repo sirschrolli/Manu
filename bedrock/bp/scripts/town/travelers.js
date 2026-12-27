@@ -20,8 +20,9 @@ import { dist, flat, pick } from "../core/vec.js";
 import { HURRY, RUN, STROLL, WALK, standNear, standable, stopWalk, walkTo } from "../core/walk.js";
 import { mapTo } from "../finds/maps.js";
 import { talk } from "../craft/talk.js";
+import { eagerly } from "../world/climate.js";
 import { groundAt } from "../world/ground.js";
-import { attack, gesture, hold, rest, serve, serving, sleepIn, titled, welcome } from "./people.js";
+import { attack, gesture, hold, rest, say, serve, serving, sleepIn, titled, welcome } from "./people.js";
 import { beds, claims, free, RANGE, REGISTER, registers } from "./inn.js";
 import { tidings } from "./news.js";
 import { openShop, traderOf } from "./shop.js";
@@ -103,7 +104,8 @@ function depart(body) {
 }
 function innGone({ entity, trip }) {
   if (!trip.at || !entity.dimension.isChunkLoaded(P(trip.at))) return false;
-  return entity.dimension.getBlock(P(trip.at))?.typeId !== REGISTER;
+  const there = entity.dimension.getBlock(P(trip.at))?.typeId;
+  return !!there && there !== REGISTER;
 }
 
 function decide(body) {
@@ -277,7 +279,8 @@ function* survey() {
     for (const [id, register] of registers) {
       if (!player.isValid) break;
       if (Math.max(Math.abs(register.x - player.location.x), Math.abs(register.z - player.location.z)) > NEAR) continue;
-      if (dimension.isChunkLoaded(register) && dimension.getBlock(register)?.typeId !== REGISTER) registers.delete(id);
+      const there = dimension.isChunkLoaded(register) && dimension.getBlock(register)?.typeId;
+      if (there && there !== REGISTER) registers.delete(id);
       else arrive(dimension, register);
       yield;
     }
@@ -318,6 +321,7 @@ traderOf(TRAVELER, entity => {
       }
       const no = hireRefusal(body, player);
       if (no) return void says(player, body, no);
+      Object.assign(trip, { lord: player.id, until: now() + SERVICE });    // (sofort: Im selben Augenblick fragt vielleicht noch jemand, und beide hätten bezahlt)
       system.run(() => hire(body, player));
       return true;
     },
@@ -333,15 +337,19 @@ export async function meet(entity, player) {
   welcome(body, player);
   face(entity, player.location);
   if (!trip.news) {
+    // (in neuem Land überlegt er eine Weile, wo er vorbeigekommen ist: Man sieht und hört, dass er dabei ist)
+    say(body, "ambient");
+    gesture(entity, "nod");
     if (body.thinking) return;
     body.thinking = true;
     try {
-      trip.news = await tidings(trip.kind, player, entity);
+      trip.news = await eagerly(tidings(trip.kind, player, entity));
     } finally {
       body.thinking = false;
     }
     if (!entity.isValid || !player.isValid) return;
     keep(body);
+    if (player.dimension.id !== entity.dimension.id || dist(player.location, entity.location) > 8) return;      // (inzwischen weitergegangen: Dann springt ihm unterwegs kein Fenster auf)
   }
   says(player, body, trip.news.line);
   gesture(entity, "talk");

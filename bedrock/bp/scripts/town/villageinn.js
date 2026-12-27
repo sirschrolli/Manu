@@ -2,15 +2,16 @@
 // ebenen Platz am Rand – gleich, wenn seine Leute einziehen, und nur, solange niemand zusieht – und baut sie nach dem Plan der eigenen Siedlung hin, die Tür
 // zur Dorfmitte. Danach kehren abends Reisende ein (travelers.js), und jeder kann dort ein Zimmer nehmen (inn.js).
 import { everyone } from "../core/everyone.js";
-import { every, job } from "../core/time.js";
+import { every, job, report } from "../core/time.js";
 import { seen } from "../core/walk.js";
+import { NotNow, withLoaded } from "../world/load.js";
 import { PEOPLED, placesNear } from "../world/places.js";
 import { dressOf } from "./dress.js";
 import { bounds, designs, plan, spot } from "./plans.js";
 import { isGrowth, isWet } from "./sites.js";
 import { erect } from "./work.js";
 
-const NEAR = 220, RIM = 14, STEP = 4, UNEVEN = 2;
+const NEAR = 220, RIM = 14, STEP = 4, UNEVEN = 2, HOLD = 6;
 /** Wie viele Dörfer eine haben (Proben setzen es auf 1). */
 export const odds = { inn: 0.6 };
 /** In jeder Bauweise steht sie im Kleid ihres Dorfs (dress.js). */
@@ -66,24 +67,47 @@ function* spotFor(place, d, style, rim = RIM, uneven = UNEVEN) {
   return best;
 }
 
-function* settle(place) {
-  const { info, data, dimension } = place, { designs: all, plan: style } = dressOf(place.kind, designs("inn")), d = all[Math.floor(Math.random() * all.length)];
+/** Wo sie hinkommt: { type, d, r, at, plan } – undefined: Dieses Dorf hat keine (oder keinen Platz). Generator. */
+function* choose(place) {
+  const { info, data } = place, { designs: all, plan: style } = dressOf(place.kind, designs("inn")), d = all[Math.floor(Math.random() * all.length)];
+  // (hier blieb sie stehen, als der Server anhielt oder ihr Land nicht kam: Da geht es weiter, statt daneben eine zweite anzufangen)
+  if (data.site) return { type: "inn", d: data.site[4], r: data.site[3], at: data.site.slice(0, 3), plan: style };
   // (das erste Dorf der Welt verspricht ein Bett für die Nacht: story/first.js)
   const wanted = !info.vampire && (data.first || info.layout !== "weiler" && (info.layout === "marktflecken" || Math.random() < odds.inn));
-  let b = wanted ? yield* spotFor(place, d, style) : undefined;
-  if (!b && data.first) b = yield* spotFor(place, d, style, 30, 3);       // im ersten Dorf muss eine stehen: weiter draußen, notfalls am sanften Hang
-  if (b) {
-    const middle = { x: b.at[0], y: b.at[1] + 2, z: b.at[2] };
-    if (seen(dimension, middle, 40)) return;                              // es steht jemand davor: ein andermal
-    if (!(yield* erect(dimension, b))) return;
-    // ein Stück Weg vor der Tür
-    const door = spot(b, plan("inn", d).door), [dx, dz] = [[0, -1], [1, 0], [0, 1], [-1, 0]][b.r];
-    for (let k = 0; k < 5; k++) {
-      const ground = dimension.getBlock({ x: door.x + dx * k, y: door.y - 1, z: door.z + dz * k });
-      if (ground?.typeId === "minecraft:grass_block" && (ground.above(1).isAir || isGrowth(ground.above(1).typeId))) ground.above(1).setType("minecraft:air"), ground.setType("minecraft:grass_path");
-    }
+  const b = wanted ? yield* spotFor(place, d, style) : undefined;
+  return b ?? (data.first ? yield* spotFor(place, d, style, 30, 3) : undefined);      // im ersten Dorf muss eine stehen: weiter draußen, notfalls am sanften Hang
+}
+/** Rechnet nebenher und verspricht, was herauskam. */
+const run = generator => new Promise((done, fail) => job((function* () {
+  try {
+    done(yield* generator);
+  } catch (error) {
+    fail(error);
   }
-  data.inn = b ? [...b.at, b.r, b.d] : 0;
+})(), "Herberge im Dorf"));
+
+async function settle(place) {
+  const { data, dimension } = place, b = await run(choose(place));
+  if (b) {
+    const middle = { x: b.at[0], y: b.at[1] + 2, z: b.at[2] }, { x0, z0, x1, z1 } = bounds(b), done = [...b.at, b.r, b.d];
+    if (seen(dimension, middle, 40)) return;                              // es steht jemand davor: ein andermal
+    data.site = done;
+    place.save();
+    // (wer vorbeireitet, ist gleich wieder fort: Bis sie steht, bleibt ihr Land geladen)
+    const stands = await withLoaded(dimension, { x0: x0 - HOLD, z0: z0 - HOLD, x1: x1 + HOLD, z1: z1 + HOLD }, async () => {
+      if (!(await run(erect(dimension, b)))) return false;
+      // ein Stück Weg vor der Tür
+      const door = spot(b, plan("inn", b.d).door), [dx, dz] = [[0, -1], [1, 0], [0, 1], [-1, 0]][b.r];
+      for (let k = 0; k < 5; k++) {
+        const ground = dimension.getBlock({ x: door.x + dx * k, y: door.y - 1, z: door.z + dz * k });
+        if (ground?.typeId === "minecraft:grass_block" && (ground.above(1).isAir || isGrowth(ground.above(1).typeId))) ground.above(1).setType("minecraft:air"), ground.setType("minecraft:grass_path");
+      }
+      return true;
+    }, "herberge");
+    if (!stands) return;
+    delete data.site;
+    data.inn = done;
+  } else data.inn = 0;
   place.save();
 }
 
@@ -94,13 +118,7 @@ every(80, () => {
     const place = placesNear(player.dimension, player.location, NEAR).find(one => STYLES.includes(one.kind) && one.entry.s === PEOPLED && one.data.inn === undefined);
     if (!place || ![[place.box.x0, place.box.z0], [place.box.x1, place.box.z1], [place.box.x0, place.box.z1], [place.box.x1, place.box.z0]].every(([x, z]) => place.dimension.isChunkLoaded({ x, y: place.y, z }))) continue;
     busy = true;
-    job((function* () {
-      try {
-        yield* settle(place);
-      } finally {
-        busy = false;
-      }
-    })(), "Herberge im Dorf");
+    settle(place).catch(error => error instanceof NotNow || report("Herberge im Dorf", error)).finally(() => (busy = false));
     return;
   }
 }, "Herberge im Dorf");

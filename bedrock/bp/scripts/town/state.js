@@ -5,9 +5,9 @@
 //            rulers:    [{ id, name }]                          Mitregenten (höchstens sieben)
 //            people:    [{ id, e, job, name, look, bed, work }] e: Kennung des Wesens; bed: [x, y, z]; work: Ursprung der Werkstatt „x,y,z“
 //            buildings: [{ type, at, r, d, plan, print }]       siehe plans.js
-//            sites:     [{ type, at, r, d, plan, kind, n, part, from, cleared, fast, wait }]   Baustellen; kind: build, repair, demolish, clear; n: Fortschritt;
+//            sites:     [{ type, at, r, d, plan, kind, n, part, from, cleared, fast, wait, paid }]   Baustellen; kind: build, repair, demolish, clear; n: Fortschritt;
 //                       part: Abschnitt einer Großbaustelle, in dem n zählt; from: bis zu welchem sie stand, als sie aufgegeben wurde; cleared: geräumt
-//            life:      { settlers, settlerDay, toolsDay, griefDay, larder, gone }
+//            life:      { settlers, settlerDay, toolsDay, griefDay, larder, gone, owed }     owed: [[Kennung, Zahl]], was noch ins Lager gehört (citizens.js, unload)
 //            rule:      { tax, mood, treasury, day, decree, decreeDay, levyDay, rebels, risen } }
 import { world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";

@@ -133,8 +133,9 @@ export function placeSite(player, b) {
   if (b.type === "castle") Object.assign(b, snap(town, b.d, b.at, player.location));
   const result = check(town, b, dimension);
   if (result !== "placed") return result;
-  if (!pay(player, buildPrice(town, b, player), "building")) return "not_enough";
-  startSite(town, b);
+  const cost = buildPrice(town, b, player);
+  if (!pay(player, cost, "building")) return "not_enough";
+  startSite(town, b).paid = cost;
   sound(dimension, "dig.wood", P(b.at), { pitch: 0.8 });
   const builder = count(town, "builder") > 0;
   tell(player, builder ? "§a" : "§6", t(`message.kingdomsatwar.town.${builder ? "project_started" : "project_no_builder"}`, nameOf(b)));
@@ -281,7 +282,8 @@ export function cancelSite(player, town, site) {
     }
     return "cancelled";
   }
-  const price = buildPrice(town, site, player), started = begun(site);
+  // (höchstens, was er gekostet hat: Dem gekrönten Herrn baut man umsonst, und sein Mitregent bekäme sonst Münzen dafür, die nie jemand bezahlt hat)
+  const price = Math.min(site.paid ?? Infinity, buildPrice(town, site, player)), started = begun(site);
   give(player, started ? Math.floor(price / 2) : price, "refund");
   if (!started) return "cancelled";
   const rest = startSite(town, site, "clear");

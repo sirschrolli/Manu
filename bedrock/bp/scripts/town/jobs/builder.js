@@ -68,9 +68,10 @@ function* build(body) {
   }
   const work = workOf(town, site);
   if (!work.loaded) {
-    if (work.parts) body.idle = "far";                                    // eine Großbaustelle wächst nur dort, wo jemand in der Nähe ist
+    body.idle = "far";                                                    // gebaut wird nur dort, wo jemand in der Nähe ist
     return yield 60;
   }
+  body.idle = undefined;
   try {
     if (work.down) yield* tearDown(body, work);
     else {
@@ -128,7 +129,7 @@ function* clearing(body, work) {
   const wide = work.parts ? 9 : 5, many = work.parts ? 6 : 1;             // je Tick; auf einer Großbaustelle räumt eine ganze Kolonne
   let credit = 0, last = system.currentTick - BEAT / 2;
   while (work.clear?.length) {
-    if (work.town.sites[0] !== work.site || work.parts && !work.loaded) return;
+    if (work.town.sites[0] !== work.site || !work.loaded) return;
     const at = work.clear[0], feet = feetOf(entity);
     // geräumt wird Lage für Lage von oben, aus der Nähe; Baumkronen holt er vom Boden aus herunter
     if (Math.hypot(at.x - feet.x, at.z - feet.z) > 7) {
@@ -186,7 +187,7 @@ function* raising(body, work) {
   body.idle = undefined;
   for (;;) {
     if (town.sites[0] !== site) return;                                   // vorgezogen, aufgegeben oder fertig
-    if (!work.clear || work.parts && !work.loaded) return;                // der nächste Abschnitt einer Großbaustelle: erst räumen
+    if (!work.clear || !work.loaded) return;                              // der nächste Abschnitt einer Großbaustelle: erst räumen – oder alle gehen fort, und das Land mit ihnen
     body.aloft = aloft(body, work);
     if (!workHours(me)) {                                                 // Feierabend: erst herunter, dann nach Hause
       if (body.aloft) yield* comeDown(body, work);
@@ -668,7 +669,7 @@ function* tearDown(body, work) {
   if (work.parts && !(yield* travel(body, work))) return;
   const { part } = work;
   while (!work.finished) {
-    if (town.sites[0] !== site || work.part !== part || work.parts && !work.loaded) return;
+    if (town.sites[0] !== site || work.part !== part || !work.loaded) return;
     const i = work.site.n;
     if (!work.needs(i)) {
       let skipped = 0;

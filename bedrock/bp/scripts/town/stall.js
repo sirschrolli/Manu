@@ -142,7 +142,8 @@ export function serve(key, own) {
   const { dimension, at } = placeOf(key);
   if (!dimension.isChunkLoaded(at)) return;
   const found = dimension.getBlock(at);
-  if (found?.typeId !== STALL) return void lost(key);
+  if (!found?.typeId) return;                                             // (sein Land kommt oder geht gerade: Ob er noch steht, weiß niemand)
+  if (found.typeId !== STALL) return void lost(key);
   if (piped(found, own, SHELVES)) stalls.touch(), show(key);
   if (!live.has(key)) live.set(key, {});
   const state = live.get(key), today = Math.floor(now() / DAY.length);
@@ -194,10 +195,14 @@ function lost(key) {
   delete stalls.data[key];
   live.delete(key);
   stalls.touch();
-  if (!own) return;
-  const middle = { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 };
-  for (const shelf of own.g) dimension.spawnItem(stackOf(shelf, shelf.n), middle);
-  for (const coins of stacks(own.till)) dimension.spawnItem(coins, middle);
+  if (own) spill(own, dimension, { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 });
+}
+/** Schüttet Auslage und Kasse aus (auch die des Kartentischs). Danach ist beides leer: Wer noch das Fenster davor offen hat, bekäme sonst alles ein zweites Mal. */
+export function spill(own, dimension, at) {
+  const { till } = own;
+  own.till = 0;
+  for (const shelf of own.g.splice(0)) dimension.spawnItem(stackOf(shelf, shelf.n), at);
+  for (const coins of stacks(till)) dimension.spawnItem(coins, at);
 }
 block(STALL, {
   beforeOnPlayerPlace({ player, block: found, dimension }) {
@@ -241,7 +246,7 @@ export async function openStall(player, key) {
       title: nameOf(STALL),
       body: lines(...head, join("§7", t(`${G}today`, own.sold), " · ", t(`${G}earned`), " ", price(own.earned))),
       entries: [
-        { text: t("kaw.town.stall.add"), info: join("§8", t("kaw.town.stall.room", SHELVES - own.g.length)), icon: "textures/ui/color_plus", run: () => putOut(player, own.g, SHELVES).then(() => (stalls.touch(), show(key), true)) },
+        { text: t("kaw.town.stall.add"), info: join("§8", t("kaw.town.stall.room", SHELVES - own.g.length)), icon: "textures/ui/color_plus", run: () => putOut(player, own.g, SHELVES, () => stalls.data[key] === own).then(() => (stalls.touch(), show(key), true)) },
         ...own.g.map(shelf => ({ text: wareName(shelf), info: join("§8", t("kaw.town.stall.back")), icon: picture([shelf.id]), run: () => (takeBack(player, own.g, shelf), stalls.touch(), show(key), true) })),
         own.till > 0 && { text: join(t(`${G}till`), ": ", price(own.till)), info: join("§8", t("kaw.town.stall.cash")), icon: "textures/kaw/item/gold_coin", run: () => (give(player, own.till, "market"), own.till = 0, stalls.touch(), sound(player.dimension, "minecraft:block.chain.hit", player.location, { volume: 0.6, pitch: 1.6 }), true) },
         { text: t("kaw.town.stall.close"), run: () => false },
@@ -250,8 +255,8 @@ export async function openStall(player, key) {
     if (!again) return;
   }
 }
-/** Was er bei sich hat und der Markt nimmt: antippen, wie viele – und es liegt in der Auslage (auch für den Kartentisch). */
-export async function putOut(player, shelves, size) {
+/** Was er bei sich hat und der Markt nimmt: antippen, wie viele – und es liegt in der Auslage (auch für den Kartentisch). `there()`: Steht sie noch, wenn er sich entschieden hat? */
+export async function putOut(player, shelves, size, there) {
   const mine = wares(player).filter(ware => room(shelves, ware, size) > 0).sort((a, b) => worth(b) - worth(a));
   if (!mine.length) return void actionbar(player, "§6", t(shelves.length >= size ? "kaw.town.stall.full" : "kaw.town.stall.none"));
   const ware = await list(player, {
@@ -265,7 +270,7 @@ export async function putOut(player, shelves, size) {
     if (!answer) return;
     n = Math.round(answer[0]);
   }
-  if (layOut(player, shelves, ware, n, size)) sound(player.dimension, "random.pop", player.location, { volume: 0.4, pitch: 0.8 });
+  if (there() && layOut(player, shelves, ware, n, size)) sound(player.dimension, "random.pop", player.location, { volume: 0.4, pitch: 0.8 });
 }
 export function takeBack(player, shelves, shelf) {
   const i = shelves.indexOf(shelf);
