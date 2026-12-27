@@ -183,9 +183,12 @@ final class SeasonGameTests {
         }
         helper.setBlock(2, 1, 2, Blocks.STONE);
         helper.setBlock(2, 2, 2, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 2));
-        helper.setBlock(6, 0, 6, Blocks.ICE);
+        // gefrorenes Wasser liegt in einer Mulde (ein Eisblock, der frei steht, ist gebaut und bleibt)
+        for (BlockPos pos : BlockPos.betweenClosed(5, 1, 5, 7, 1, 7)) {
+            helper.setBlock(pos, pos.getX() == 6 && pos.getZ() == 6 ? Blocks.ICE : Blocks.STONE);
+        }
         BlockPos snow = helper.absolutePos(new BlockPos(2, 2, 2));
-        BlockPos above = helper.absolutePos(new BlockPos(6, 1, 6));
+        BlockPos above = helper.absolutePos(new BlockPos(6, 2, 6));
         // die Testwelt ist Wüste (dort taut nichts, es friert ja auch nichts) – getaut wird wie auf der Ebene
         Biome plains = biome(level, Biomes.PLAINS);
         Biome desert = biome(level, Biomes.DESERT);

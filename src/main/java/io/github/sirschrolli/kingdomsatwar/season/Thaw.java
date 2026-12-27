@@ -39,8 +39,8 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  *
  * Geschmolzen wird nur, was obenauf liegt (auch unter Laub): Schneeschichten und gewöhnliches Eis, nie Schneeblöcke, Packeis oder Blaueis.
- * Auf den Bergen und in kalten Ländern bleibt es zu kalt, dort rührt sich nichts. Eis, das frei steht, ist gebaut und nicht gefroren: Es
- * bleibt (sonst liefe dort Wasser aus).
+ * Auf den Bergen und in kalten Ländern bleibt es zu kalt, dort rührt sich nichts. Eis, das frei steht oder ein Dach ist, ist gebaut und
+ * nicht gefroren: Es bleibt (sonst liefe dort Wasser aus).
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class Thaw {
@@ -175,10 +175,14 @@ public final class Thaw {
         return melted;
     }
 
-    /** Ist dieses Eis gefrorenes Wasser? Dann liegt es auf Wasser oder ist ringsum eingefasst. */
+    /** Ist dieses Eis gefrorenes Wasser? Dann liegt es auf Wasser oder in einer Mulde: Grund darunter und ringsum eingefasst. */
     private static boolean frozen(ServerLevel level, LevelChunk chunk, BlockPos ice) {
-        if (!chunk.getFluidState(ice.below()).isEmpty()) {
+        BlockState under = chunk.getBlockState(ice.below());
+        if (!under.getFluidState().isEmpty()) {
             return true;
+        }
+        if (under.isAir()) {
+            return false;       // ein Dach aus Eis
         }
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos next = ice.relative(side);

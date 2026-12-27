@@ -59,6 +59,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.EventHooks;
@@ -103,15 +104,17 @@ final class Fix11WeltGameTests {
      */
     private static void boats(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 8, 6, 8)) {
+        // (das Becken bleibt in der Arena, aber was oben treibt, ragt darüber hinaus)
+        AABB around = AABB.encapsulatingFullBlocks(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(8, 9, 8)));
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 8, 4, 8)) {
             boolean wall = pos.getX() == 0 || pos.getX() == 8 || pos.getZ() == 0 || pos.getZ() == 8 || pos.getY() == 0;
             helper.setBlock(pos, wall ? Blocks.STONE : Blocks.WATER);
         }
-        ChestBoat boat = helper.spawn(EntityTypes.OAK_CHEST_BOAT, new BlockPos(4, 7, 4));
+        ChestBoat boat = helper.spawn(EntityTypes.OAK_CHEST_BOAT, new BlockPos(4, 5, 4));
         boat.setItem(0, new ItemStack(Items.DIAMOND, 64));
         boat.setItem(5, new ItemStack(Items.EMERALD, 17));
         boat.setItem(26, new ItemStack(Items.IRON_SWORD));
-        Mob rider = helper.spawn(ModEntities.FARM_PIG.get(), new BlockPos(4, 8, 4));
+        Mob rider = helper.spawn(ModEntities.FARM_PIG.get(), new BlockPos(4, 6, 4));
         helper.assertTrue(rider.startRiding(boat, true, false), "Das Schwein steigt nicht ein");
 
         ServerLevel sea = level.getServer().getLevel(UrmeerDimension.LEVEL);
@@ -140,15 +143,15 @@ final class Fix11WeltGameTests {
                 helper.assertTrue(height[1] < height[0] - 1.5, "Das Boot ist nicht gesunken: von " + height[0] + " auf " + height[1]);
                 helper.assertTrue(rider.isAlive(), "Das Schwein ist mit untergegangen");
                 Map<Item, Integer> found = new HashMap<>();
-                for (ItemEntity item : helper.getEntities(EntityTypes.ITEM)) {
+                for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, around)) {
                     found.merge(item.getItem().getItem(), item.getItem().getCount(), Integer::sum);
                     helper.assertTrue(item.getY() > height[0] - 1.5, item.getItem() + " treibt nicht oben");
                 }
                 helper.assertTrue(found.getOrDefault(Items.DIAMOND, 0) == 64 && found.getOrDefault(Items.EMERALD, 0) == 17
                         && found.getOrDefault(Items.IRON_SWORD, 0) == 1 && found.getOrDefault(Items.CHEST, 0) == 1, "Aus der Truhe fehlt etwas: " + found);
-                helper.getEntities(EntityTypes.ITEM).forEach(Entity::discard);
+                level.getEntitiesOfClass(ItemEntity.class, around).forEach(Entity::discard);
                 rider.discard();
-                for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 8, 6, 8)) {
+                for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 8, 4, 8)) {
                     helper.setBlock(pos, Blocks.AIR);
                 }
             });
@@ -185,9 +188,11 @@ final class Fix11WeltGameTests {
         }
         helper.setBlock(2, 1, 4, Blocks.GLOWSTONE);
         helper.setBlock(6, 1, 6, Blocks.SPAWNER);
-        helper.setBlock(6, 0, 2, Blocks.WATER);
+        for (BlockPos pos : BlockPos.betweenClosed(5, 1, 1, 7, 1, 3)) {
+            helper.setBlock(pos, pos.getX() == 6 && pos.getZ() == 2 ? Blocks.WATER : Blocks.STONE);
+        }
         BlockPos lit = helper.absolutePos(new BlockPos(3, 1, 4));
-        BlockPos wet = helper.absolutePos(new BlockPos(6, 0, 2));
+        BlockPos wet = helper.absolutePos(new BlockPos(6, 1, 2));
         helper.runAfterDelay(20, () -> {
             helper.assertTrue(level.getBrightness(LightLayer.BLOCK, lit) > 10, "Der Versuch taugt nichts: Licht " + level.getBrightness(LightLayer.BLOCK, lit));
             BaseSpawner spawner = ((SpawnerBlockEntity) level.getBlockEntity(helper.absolutePos(new BlockPos(6, 1, 6)))).getSpawner();
@@ -289,8 +294,8 @@ final class Fix11WeltGameTests {
 
     /**
      * Ist der Winter vorbei, ist ein frisch geladenes Stück Land auf einen Schlag frei: hoher Schnee, Schnee unter Laub, der Teich – und das
-     * Gras darunter ist wieder grün. Schneeblöcke, Packeis, Blaueis und ein gebauter Eisblock bleiben, im Winter und im ewigen Schnee bleibt
-     * alles. Was beim Tauen schon geladen ist, schmilzt nach und nach, aber binnen zehn Minuten.
+     * Gras darunter ist wieder grün. Schneeblöcke, Packeis, Blaueis, ein gebauter Eisblock und ein Dach aus Eis bleiben, im Winter und im
+     * ewigen Schnee bleibt alles. Was beim Tauen schon geladen ist, schmilzt nach und nach, aber binnen zehn Minuten.
      */
     private static void thaw(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -303,9 +308,10 @@ final class Fix11WeltGameTests {
             }
         }
         helper.setBlock(1, 1, 1, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 8));
-        // ein Teich, zugefroren und verschneit
-        for (int x = 5; x < 8; x++) {
-            helper.setBlock(x, 0, 5, Blocks.ICE);
+        // ein Teich in einer Mulde, zugefroren und verschneit
+        for (BlockPos pos : BlockPos.betweenClosed(4, 1, 5, 8, 1, 7)) {
+            helper.setBlock(pos, pos.getZ() == 6 && pos.getX() > 4 && pos.getX() < 8 ? Blocks.ICE : Blocks.STONE);
+            helper.setBlock(pos.above(), Blocks.SNOW);
         }
         // Schnee unter einem Baum
         helper.setBlock(3, 5, 3, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
@@ -314,6 +320,11 @@ final class Fix11WeltGameTests {
             int x = 1 + List.of(Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.SNOW_BLOCK).indexOf(block) * 2;
             helper.setBlock(x, 1, 7, Blocks.STONE);
             helper.setBlock(x, 2, 7, block);
+        }
+        // und ein Dach aus Eis (darunter ist es trocken)
+        for (BlockPos pos : BlockPos.betweenClosed(6, 4, 0, 8, 4, 2)) {
+            helper.setBlock(pos, Blocks.ICE);
+            helper.setBlock(pos.below(3), Blocks.AIR);
         }
         int snow = count(helper, size, Blocks.SNOW);
         try {
@@ -327,8 +338,11 @@ final class Fix11WeltGameTests {
             helper.assertTrue(count(helper, size, Blocks.WATER) == 3, "Der Teich ist nicht aufgetaut: " + count(helper, size, Blocks.WATER) + " von 3");
             helper.assertFalse(helper.getBlockState(new BlockPos(3, 0, 3)).getValue(BlockStateProperties.SNOWY), "Unter dem Baum ist das Gras noch verschneit");
             helper.assertFalse(helper.getBlockState(new BlockPos(1, 0, 1)).getValue(BlockStateProperties.SNOWY), "Das Gras ist noch verschneit");
-            helper.assertTrue(count(helper, size, Blocks.ICE) == 1 && count(helper, size, Blocks.PACKED_ICE) == 1 && count(helper, size, Blocks.BLUE_ICE) == 1
+            helper.assertTrue(count(helper, size, Blocks.ICE) == 10 && count(helper, size, Blocks.PACKED_ICE) == 1 && count(helper, size, Blocks.BLUE_ICE) == 1
                     && count(helper, size, Blocks.SNOW_BLOCK) == 1, "Gebautes Eis, Packeis, Blaueis oder ein Schneeblock ist geschmolzen");
+            for (BlockPos pos : BlockPos.betweenClosed(6, 4, 0, 8, 4, 2)) {
+                helper.setBlock(pos, Blocks.AIR);
+            }
 
             // nach und nach: alle zehn Sekunden kommt jede Säule einmal dran
             for (int x = 0; x < size; x++) {
