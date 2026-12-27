@@ -5,6 +5,7 @@ import { StructureSaveMode, system, world } from "@minecraft/server";
 import { newTown, storage } from "../lib/siedlung.js";
 import { probe } from "../lib/probe.js";
 import { CITIZEN, citizensOf, spawnCitizen } from "../../town/citizens.js";
+import { absent } from "../../town/tick.js";
 import { startSite } from "../../town/sites.js";
 import { signed } from "../../town/signs.js";
 import { today, towns } from "../../town/state.js";
@@ -68,6 +69,7 @@ probe("Siedlung: Neustart und Absturz", async ({ ok, player, dimension, at, wait
     town.active = world.getAbsoluteTime();
     await wait(40);
     world.setAbsoluteTime(world.getAbsoluteTime() + 3000);
+    absent(town);                                  // (sonst gälte es als Sprung der Uhr, wie wenn jemand schläft: tick.js)
     await wait(160);
     const caught = whole(town) - before;
     check(caught > 150, `nachgeholt: ${caught} Schritte (von ${before}): ${state(town)}`);

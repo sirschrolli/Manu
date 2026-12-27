@@ -31,7 +31,9 @@ probe("Standard-Bauwerke", async ({ ok, wait }) => {
     await withLoaded(dimension, { x0: x, z0: z, x1: x + 15, z1: z + 15 }, async () => {
       await wait(20);
       const found = [...dimension.getBlocks(new BlockVolume({ x, y: 20, z }, { x: x + 15, y: 90, z: z + 15 }), { includeTypes: ["minecraft:chest"] }, true).getBlockLocationIterator()];
-      chests += found.length;
+      // (ein Schatz ist vergraben; was offen dasteht, gehört zu einem unserer Bauwerke am Strand)
+      const buried = found.filter(p => /sand|gravel|stone|dirt|clay/.test(dimension.getBlock({ x: p.x, y: p.y + 1, z: p.z })?.typeId ?? ""));
+      chests += buried.length;
       say(`Strand ${x} ${z}: ${dimension.getBiome({ x: x + 8, y: 64, z: z + 8 }).id}, Truhen ${JSON.stringify(found)}`);
     }, "probe");
   }
