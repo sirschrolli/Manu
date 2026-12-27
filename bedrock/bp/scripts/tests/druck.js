@@ -86,12 +86,16 @@ probe("druck_block", async ({ ok, equal, player, dimension, at, wait }) => {
 probe("druck_verbot", async ({ equal, player, dimension, at, wait }) => {
   // Wo Bauen verboten ist (Kampfwelten, Spiegelreich, Dungeon) und mit dem Bauplan in der Hand: Truhen, Türen und was in der Mod auf Antippen hört, geht trotzdem auf
   const { me } = await player(), spot = dimension.getBlock({ x: at.x + 2, y: at.y, z: at.z });
-  const asks = id => {
+  const asks = (id, held = "minecraft:cobblestone") => {
     spot.setType(id);
-    return handy(me, spot);
+    return handy(me, spot, new ItemStack(held));
   };
   equal(["minecraft:chest", "minecraft:wooden_door", "minecraft:trapdoor", "minecraft:lever", "minecraft:stonecutter_block", `${MOD}market_stall`, `${MOD}recruitment_table`, `${MOD}crystal_ball`, `${MOD}brew_kettle`].filter(id => !asks(id)), [], "darauf hört die Hand");
-  equal(["minecraft:stone", "minecraft:iron_door", "minecraft:iron_trapdoor", `${MOD}castle_wall`, `${MOD}stained_window`, `${MOD}knight_statue`].filter(id => BlockTypes.get(id) && asks(id)), [], "daran setzte er nur etwas");
+  equal(["minecraft:stone", "minecraft:iron_door", "minecraft:iron_trapdoor", `${MOD}castle_wall`, `${MOD}stained_window`, `${MOD}knight_statue`, "minecraft:bookshelf",
+    "minecraft:flower_pot", "minecraft:jukebox", "minecraft:cauldron", `${MOD}ender_bell`, `${MOD}bone_bloom`, `${MOD}oak_table`, `${MOD}temple_door`].filter(id => BlockTypes.get(id) && asks(id)), [], "daran setzte er nur etwas");
+  equal([`${MOD}torch_sconce`, `${MOD}loose_book`, `${MOD}secret_shelf`, `${MOD}magic_table`, `${MOD}map_table`, `${MOD}tailor_table`, `${MOD}smithing_anvil`, `${MOD}fermenting_barrel`, `${MOD}golden_idol`, `${MOD}symbol_stone`, `${MOD}wishing_well`,
+    `${MOD}revive_shrine`, `${MOD}sacrifice_altar`, `${MOD}return_mirror`, `${MOD}dungeon_locked_chest`, `${MOD}flame_altar`, `${MOD}castle_door`].filter(id => BlockTypes.get(id) && !asks(id)), [], "alles, was in der Mod auf Antippen hört, auch ohne seinen Namen in der Liste");
+  equal(asks("minecraft:cauldron", "minecraft:water_bucket"), true, "am Kessel zählt der Eimer");
   spot.setType("minecraft:chest");
   me.isSneaking = true;
   await wait(3);

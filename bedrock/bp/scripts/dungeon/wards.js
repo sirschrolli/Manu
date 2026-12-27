@@ -73,7 +73,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(guard("Bann: Setzen", event
   if (!itemStack || !bound(player)) return;
   const { typeId } = itemStack, block_ = isBlock(typeId);
   if (!block_ && !TOOLS.test(typeId)) return;
-  if (handy(player, block)) return;
+  if (handy(player, block, itemStack)) return;
   const ward = wardAt(block.dimension, block.location);
   if (!ward || (ward.torches && TORCH.test(typeId))) return;
   event.cancel = true;

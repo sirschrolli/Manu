@@ -248,7 +248,7 @@ world.beforeEvents.playerBreakBlock.subscribe(guard("Spiegel", event => {
 }));
 world.beforeEvents.playerInteractWithBlock.subscribe(guard("Spiegel", event => {
   const { itemStack, player, block } = event;
-  if (!itemStack || player.dimension.id !== REALM || creative(player) || handy(player, block)) return;
+  if (!itemStack || player.dimension.id !== REALM || creative(player) || handy(player, block, itemStack)) return;
   if (PLACES.test(itemStack.typeId) || BlockTypes.get(itemStack.typeId)) forbid(event, player);
 }));
 world.beforeEvents.explosion.subscribe(event => {
