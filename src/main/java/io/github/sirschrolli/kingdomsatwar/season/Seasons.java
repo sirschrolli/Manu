@@ -5,7 +5,6 @@ import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -23,12 +22,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.IceBlock;
-import net.minecraft.world.level.block.SnowLayerBlock;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.gametest.framework.GameTestServer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -37,6 +30,7 @@ import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.block.CropGrowEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jspecify.annotations.Nullable;
 
@@ -49,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  *       golden; im Winter welk und fahl) – in den ersten drei Tagen einer Jahreszeit nach und nach.</li>
  *   <li><b>Kälte:</b> Im Herbst wird es kühler (in der Taiga schneit es dann schon), im Winter kalt: In den gemäßigten
  *       Landschaften schneit es statt zu regnen, und Seen und Flüsse frieren zu (Meere, Dschungel, Savannen, Wüsten und
- *       Tafelberge bleiben, wie sie sind). Zu Winterbeginn fällt der erste Schnee; wird es wieder warm, taut es.</li>
+ *       Tafelberge bleiben, wie sie sind). Zu Winterbeginn fällt der erste Schnee; wird es wieder warm, taut es ({@link Thaw}).</li>
  *   <li><b>Felder:</b> Im Winter wächst draußen (unter freiem Himmel) nur halb so viel – unter Dach und Glas wie immer; im Frühling
  *       wächst es etwas schneller.</li>
  * </ul>
@@ -175,6 +169,14 @@ public final class Seasons {
         announced = null;
     }
 
+    /** Vom ersten Tick an das richtige Klima (sonst wäre erst einmal Frühling, und mitten im Winter taute es). */
+    @SubscribeEvent
+    static void onServerStarting(ServerStartingEvent event) {
+        if (enabled(event.getServer())) {
+            climate(day(event.getServer().overworld()));
+        }
+    }
+
     @SubscribeEvent
     static void onTagsUpdated(TagsUpdatedEvent event) {
         register(event.getRegistries());
@@ -258,13 +260,6 @@ public final class Seasons {
                 witness(player, season);
             }
         }
-        if (climate != Season.WINTER) {
-            for (ServerPlayer player : overworld.players()) {
-                if (!player.isSpectator()) {
-                    thaw(overworld, player);
-                }
-            }
-        }
     }
 
     /** Eine neue Jahreszeit beginnt: Wer in der Oberwelt ist, erfährt es; zu Winterbeginn fällt der erste Schnee. */
@@ -303,49 +298,6 @@ public final class Seasons {
                 Achievements.grant(player, "adventure/four_seasons");
             }
         }
-    }
-
-    /** Tauwetter: Um jeden Spieler schmelzen nach und nach Schnee und Eis, wo es dafür wieder warm genug ist. */
-    static void thaw(ServerLevel level, ServerPlayer player) {
-        RandomSource random = level.getRandom();
-        for (int i = 0; i < 8; i++) {
-            int x = player.getBlockX() + random.nextInt(161) - 80;
-            int z = player.getBlockZ() + random.nextInt(161) - 80;
-            if (level.hasChunk(x >> 4, z >> 4)) {
-                melt(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z)));
-            }
-        }
-    }
-
-    /**
-     * Lässt an dieser Stelle (der Oberfläche) Schnee und das Eis darunter schmelzen, wenn die Landschaft die Jahreszeiten spürt
-     * und es dort warm genug zum Regnen ist. Schnee schmilzt Schicht um Schicht. Gibt zurück, ob etwas geschmolzen ist.
-     */
-    public static boolean melt(ServerLevel level, BlockPos top) {
-        return melt(level, top, level.getBiome(top).value());
-    }
-
-    /** Wie {@link #melt(ServerLevel, BlockPos)}, mit dieser Landschaft (für Tests: Die Testwelt ist Wüste). */
-    public static boolean melt(ServerLevel level, BlockPos top, Biome biome) {
-        if (!seasonal(biome) || !biome.warmEnoughToRain(top, level.getSeaLevel())) {
-            return false;
-        }
-        boolean melted = false;
-        BlockState state = level.getBlockState(top);
-        if (state.is(Blocks.SNOW)) {
-            int layers = state.getValue(SnowLayerBlock.LAYERS);
-            level.setBlockAndUpdate(top, layers > 1 ? state.setValue(SnowLayerBlock.LAYERS, layers - 1) : Blocks.AIR.defaultBlockState());
-            melted = true;
-        }
-        BlockPos below = top.below();
-        BlockState ice = level.getBlockState(below);
-        if (ice.is(Blocks.ICE)) {
-            level.setBlockAndUpdate(below, IceBlock.meltsInto());
-            level.neighborChanged(below, IceBlock.meltsInto().getBlock(), null);
-            level.gameEvent(GameEvent.BLOCK_DESTROY, below, GameEvent.Context.of(ice));
-            melted = true;
-        }
-        return melted;
     }
 
     /** Wer sich anmeldet, erfährt, welche Jahreszeit ist. */

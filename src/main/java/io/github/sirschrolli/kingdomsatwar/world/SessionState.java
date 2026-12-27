@@ -129,6 +129,7 @@ public final class SessionState {
             "sky.Meteorites: IMPACTS PENDING",
             "sky.Stargazing: WATCHING",
             "sky.WildHunt: HUNTED",
+            "season.Thaw: ARRIVED FRESH LOADED",
             "volcano.Volcanoes: KNOWN TOLD WITNESSES LAST",
             "wildfire.ForestFires: BLAZES ACTIVE SHELTERED DOUSED");
 

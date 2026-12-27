@@ -163,6 +163,16 @@ final class SeasonGameTests {
         helper.succeed();
     }
 
+    /** Schmilzt an dieser Stelle etwas, wenn sie (bis es so weit ist) oft genug an die Reihe kommt? */
+    private static boolean melts(ServerLevel level, BlockPos top, Biome biome) {
+        for (int i = 0; i < 400; i++) {
+            if (io.github.sirschrolli.kingdomsatwar.season.Thaw.spot(level, level.getChunkAt(top), top, false, biome)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Im Frühling schmilzt Schnee Schicht um Schicht und Eis wird wieder Wasser; im Winter nicht. */
     private static void thaw(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -173,23 +183,23 @@ final class SeasonGameTests {
         }
         helper.setBlock(2, 1, 2, Blocks.STONE);
         helper.setBlock(2, 2, 2, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 2));
-        helper.setBlock(6, 1, 6, Blocks.ICE);
+        helper.setBlock(6, 0, 6, Blocks.ICE);
         BlockPos snow = helper.absolutePos(new BlockPos(2, 2, 2));
-        BlockPos above = helper.absolutePos(new BlockPos(6, 2, 6));
+        BlockPos above = helper.absolutePos(new BlockPos(6, 1, 6));
         // die Testwelt ist Wüste (dort taut nichts, es friert ja auch nichts) – getaut wird wie auf der Ebene
         Biome plains = biome(level, Biomes.PLAINS);
         Biome desert = biome(level, Biomes.DESERT);
         try {
             Seasons.test(Seasons.DAYS * 3 + 1);
-            helper.assertFalse(Seasons.melt(level, snow, plains) || Seasons.melt(level, above, plains), "Im Winter taut es");
+            helper.assertFalse(melts(level, snow, plains) || melts(level, above, plains), "Im Winter taut es");
             Seasons.test(Seasons.DAYS * 4 + 1);
-            helper.assertFalse(Seasons.melt(level, snow, desert), "In der Wüste (ohne Jahreszeiten) taut es");
-            helper.assertTrue(Seasons.melt(level, snow, plains), "Der Schnee schmilzt nicht");
+            helper.assertFalse(melts(level, snow, desert), "In der Wüste (ohne Jahreszeiten) taut es");
+            helper.assertTrue(melts(level, snow, plains), "Der Schnee schmilzt nicht");
             helper.assertTrue(level.getBlockState(snow).is(Blocks.SNOW) && level.getBlockState(snow).getValue(SnowLayerBlock.LAYERS) == 1,
                     "Der Schnee schmilzt nicht Schicht um Schicht");
-            Seasons.melt(level, snow, plains);
+            melts(level, snow, plains);
             helper.assertTrue(level.getBlockState(snow).isAir(), "Die letzte Schicht bleibt liegen");
-            helper.assertTrue(Seasons.melt(level, above, plains), "Das Eis schmilzt nicht");
+            helper.assertTrue(melts(level, above, plains), "Das Eis schmilzt nicht");
             helper.assertTrue(level.getFluidState(above.below()).isSource(), "Aus dem Eis wird kein Wasser");
         } finally {
             Seasons.reset();

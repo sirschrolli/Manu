@@ -342,6 +342,7 @@ public final class ModGameTests {
         DeathSleepGameTests.init(); // seit 1.0 Beta 11: Todeszähler und Schlafen im Mehrspieler
         Beta11GameTests.init(); // seit 1.0 Beta 11: mehr Zubehör, Meteoreisen, Rezeptkarten, Heldenstufe ab 0
         Fix11GameTests.init(); // seit 1.1: kleine Fehlerbehebungen
+        Fix11WeltGameTests.init(); // seit 1.1: Tauwetter, lange Jahreszeiten, Spawner bei Licht, keine Boote im Urmeer
         Beta12GameTests.init(); // seit 1.0 Beta 12: Haltung in der Hand, schönere Burgen
         Fix11SchlossGameTests.init(); // seit 1.1: Blutmondsplitter, Leeres verzaubertes Buch, Fassschloss
         CurseGameTests.init(); // seit 3.6.3: verfluchte Gegenstände und der Priester
@@ -624,6 +625,7 @@ public final class ModGameTests {
         BountyGameTests.register(event, environment);
         BloodMoonGameTests.register(event);
         SeasonGameTests.register(event);
+        Fix11WeltGameTests.register(event);
         MeteorGameTests.register(event);
         FestivalGameTests.register(event);
         WonderGameTests.register(event, environment);
