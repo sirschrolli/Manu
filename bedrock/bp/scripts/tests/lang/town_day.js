@@ -15,6 +15,7 @@ import { rescues } from "../../town/catchup.js";
 import { tally as builders } from "../../town/jobs/builder.js";
 import { cropsOf, withAge } from "../../town/jobs/farmer.js";
 import { grow } from "../../town/jobs/lumberjack.js";
+import { bounds, inside as within } from "../../town/plans.js";
 import { startSite } from "../../town/sites.js";
 import { signed } from "../../town/signs.js";
 import { P, clock, today } from "../../town/state.js";
@@ -51,14 +52,17 @@ probe("town_day", async ({ ok, player, dimension, at, wait }) => {
     }
   }
   ok(town.buildings.length === HOUSES.length, `Nur ${town.buildings.length} Gebäude stehen`);
-  let trees = 0;
-  for (let i = 0; i < 40 && trees < 12; i++) {
-    const p = { x: at.x + Math.round(Math.random() * 70 - 35), y: at.y, z: at.z + Math.round(Math.random() * 70 - 35) };
-    if (!town.buildings.some(b => Math.hypot(b.at[0] - p.x, b.at[2] - p.z) < 8) && Math.hypot(p.x - at.x, p.z - at.z) > 6 && grow(dimension, p, "minecraft:oak_sapling")) trees++;
-  }
   // zwei Baustellen: für das erste Haus reicht das Lager, für das zweite nicht
-  const first = startSite(town, { type: "house", d: 8, r: 0, at: [at.x + 9, at.y, at.z + 27] });
-  startSite(town, { type: "house", d: 3, r: 0, at: [at.x + 27, at.y, at.z + 27] });
+  const plots = [{ type: "house", d: 8, r: 0, at: [at.x + 9, at.y, at.z + 27] }, { type: "house", d: 3, r: 0, at: [at.x + 27, at.y, at.z + 27] }];
+  // (Fällen darf ein Holzfäller nur, was höchstens 24 Blöcke von seiner Hütte und auf niemandes Grund steht, so auch in Java. Von zwölf irgendwo gewachsenen Eichen sind das im Mittel drei und manchmal
+  // keine, siehe siedlung_baeume.js: Darum stehen die ersten sechs dort, wo er sie holen kann. Sonst entschiede der Würfel, ob diese Probe grün ist)
+  const huts = town.buildings.filter(b => b.type === "lumber_hut"), handy = p => huts.some(hut => Math.max(Math.abs(p.x - hut.at[0]), Math.abs(p.z - hut.at[2])) <= 24) && !town.buildings.concat(plots).some(b => within(bounds(b), p, 1));
+  let trees = 0;
+  for (let i = 0; i < 400 && trees < 12; i++) {
+    const p = { x: at.x + Math.round(Math.random() * 70 - 35), y: at.y, z: at.z + Math.round(Math.random() * 70 - 35) };
+    if ((trees >= 6 || handy(p)) && !town.buildings.some(b => Math.hypot(b.at[0] - p.x, b.at[2] - p.z) < 8) && Math.hypot(p.x - at.x, p.z - at.z) > 6 && grow(dimension, p, "minecraft:oak_sapling")) trees++;
+  }
+  const [first] = plots.map(b => startSite(town, b));
   for (let i = 0; i < 220; i++) workOf(town, first).apply(i, false);      // ein angefangenes Haus: Es soll noch am selben Tag fertig werden
   for (const id of PEOPLE) {
     const p = spawnCitizen(town, id);
