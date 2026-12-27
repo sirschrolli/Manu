@@ -182,8 +182,9 @@ PACKS = {"backpack": (.66, 7.75, 3.0, .34), "large_backpack": (.6, 9.0, 2.0, .36
 CODE = ["variable.code = query.armor_damage_slot(4);", "variable.hood = math.mod(variable.code, 18.0);", "variable.tabard = math.mod(math.floor(variable.code / 18.0), 18.0);",
         "variable.back = math.mod(math.floor(variable.code / 324.0), 23.0);", "variable.pack = math.floor(variable.code / 7452.0);"]
 CODES = 18 * 18 * 23 * 3
-#: Schwingen liegen über dem, was sonst noch am Rücken hängt: über einem Rucksack und über einem Wappenrock (Bildpunkte)
-UNDER = [CODE[0], "variable.under = (variable.code >= 7452.0) * 5.2 + (math.mod(math.floor(variable.code / 18.0), 18.0) > 0.0) * 0.7;"]
+#: Schwingen liegen über dem, was sonst noch am Rücken hängt: über einem Rucksack und über einem Wappenrock (Bildpunkte). Geduckt neigen sie sich an den Leib: Der Boden
+#: des Rucksacks stach dann hindurch
+UNDER = [CODE[0], "variable.under = (variable.code >= 7452.0) * (5.2 + query.is_sneaking * 1.2) + (math.mod(math.floor(variable.code / 18.0), 18.0) > 0.0) * 0.7;"]
 
 
 def above(*bones) -> dict:
@@ -210,21 +211,34 @@ CAPED = ("konterit_chestplate", "moonstone_chestplate", "dusk_cloak", "starwalke
 LEG = "variable.leg = math.min(math.abs(math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed * 80.2), 70.0);"
 
 
+#: Ein Rucksack über einem Brustpanzer: so weit reicht er unter den Hals, so weit hinter der Leibesmitte beginnt er (Bildpunkte)
+PACK_LOW, PACK_WALL = 11.3, 5.3
+
+
+def beneath(part, low, back):
+    """Wie weit ein Stück Umhang nach hinten darf, wenn ein Rucksack darüber hängt (Grad); nichts, wenn es erst darunter beginnt."""
+    if low > PACK_LOW - .8:
+        return None
+    rear, end = (max((b[2][a] + b[3][a] + b[4][a] for b in part.boxes), default=0) for a in (2, 1))
+    return max(0.0, math.degrees(math.atan2(PACK_WALL - back - rear, max(1.0, min(low + end, PACK_LOW) - low))) - math.degrees(part.turn[0]))
+
+
 def soft_parts(parts: dict) -> list:
-    """Gibt allen weichen Teilen einen eigenen Knochen: [(Knochen, Art, Glied)], das oberste Glied ist 0."""
+    """Gibt allen weichen Teilen einen eigenen Knochen: [(Knochen, Art, Glied, (Neigung in Ruhe, Grenze unter einem Rucksack))], das oberste Glied ist 0."""
     found = []
 
-    def walk(part, depth):
+    def walk(part, depth, low, back):
         name = part.name.removeprefix("kaw_")          # (dieselben Teile kommen für Spieler und Rüstungsständer noch einmal)
         kind = CHAIN.fullmatch(name) or CAPE.fullmatch(name)
+        low, back = low + part.at[1], back + part.at[2]
         if kind:
             kind = next(k for k in kind.groups() if k in ("tail", "plume", "hood_tip", "feather", "cape", "coat"))
             part.name = f"kaw_{name}"
-            found.append((part.name, "cape" if kind == "coat" else kind, depth))
+            found.append((part.name, "cape" if kind == "coat" else kind, depth, (math.degrees(part.turn[0]), beneath(part, low, back))))
         for child in part.parts:
-            walk(child, depth + 1 if kind else 0)
+            walk(child, depth + 1 if kind else 0, low, back)
     for part in parts.values():
-        walk(part, 0)
+        walk(part, 0, 0, 0)
     return found
 
 
@@ -250,9 +264,14 @@ def soft_moves(found: list) -> dict:
     out = {}
     for state in ("ground", "sneak", "ride", "swim", "glide", "sleep"):
         bones = {}
-        for bone, kind, i in found:
+        for bone, kind, i, (tilt, limit) in found:
             of = turns[kind](i)
             x, y = of.get(state, of["ground"])
+            if kind == "cape":
+                # Unter einem Rucksack liegt der Umhang am Rücken an, nur was darunter hervorschaut, weht. (Bis 1.0.12 wehte er beim Laufen, Reiten und Fallen mitten hindurch.)
+                main = turns[kind](0).get(state, turns[kind](0)["ground"])[0]
+                held = attach.number(-tilt) if i == 0 else f"math.min({x}, {attach.number(limit)})" if limit is not None else f"{main} + {x}"
+                x = f"variable.pack > 0.0 ? ({held}) : ({x})"          # (gesetzt von clothe; kein „??“: Kann das Spiel es in einer Bewegung nicht lesen, wirft es die ganze Datei weg)
             if x or y:
                 bones[bone] = {"rotation": [x, y, 0]}
         out[state] = {"loop": True, "bones": bones}
@@ -273,7 +292,8 @@ def cloth_moves() -> dict:
         # über einem Brustpanzer liegt alles etwas weiter außen, der Umhang auch über einem Wappenrock
         "cloth_fit": {"loop": True, "bones": {
             **still("cloak", position=[0, f"{ARMORED} * 0.48", f"{ARMORED} * 1.05 + (variable.tabard > 0.0) * 0.9"]), **still("front", position=[0, 0, f"{ARMORED} * -0.95"]),
-            **still("behind", position=[0, 0, f"{ARMORED} * 0.95"]), **still("straps", position=[0, ARMORED, 0], scale=[1, 1, f"1.0 + {ARMORED} * 0.34"]),
+            # (Java streckt die Riemen über einem Panzer auf 1,34: Ihre Enden standen dort um ein Fünfzigstel Bildpunkt aus dem Kopf heraus, zwei braune Flecken am Kinn und im Nacken)
+            **still("behind", position=[0, 0, f"{ARMORED} * 0.95"]), **still("straps", position=[0, ARMORED, 0], scale=[1, 1, f"1.0 + {ARMORED} * 0.31"]),
             **still("collar", scale=f"1.0 - {ARMORED}"), **{k: v for name in PACKS for k, v in still(name, position=[0, 0, ARMORED]).items()}}},
         "cloth_stand": fall((f"6.0 + query.cape_flap_amount * 78.0 + {wave(.8, 70)}", f"query.cape_flap_amount * 14.0 + {leg} * 0.2 + {wave(1.4, 70, 50)}",
                        f"query.cape_flap_amount * 10.0 + {leg} * 0.2 + {wave(2, 70, 100)}"),
@@ -510,7 +530,7 @@ class Armor:
         names, plays = self.moving(label, moves, {state: [state] for state in moves} if len(moves) > 1 else None)
         d.setdefault("animations", {}).update(names)
         d["scripts"].setdefault("animate", []).extend(plays)
-        if any(kind == "cape" for _, kind, _ in soft):
+        if any(kind == "cape" for _, kind, *_ in soft):
             d["scripts"].setdefault("pre_animation", []).append(LEG)
 
     # ---- Grundrüstung
@@ -622,7 +642,7 @@ class Armor:
             d["scripts"]["animate"] += plays
         if "above" in (moves or {}):          # Schwingen
             d["scripts"]["pre_animation"] = list(UNDER)
-            self.clothe(d, False)
+            self.clothe(d, False, plate=False)
         self.write(name, d)
 
     def moving(self, name: str, moves: dict, states=None, start=None) -> tuple:
@@ -703,7 +723,7 @@ class Armor:
             "scripts": {"parent_setup": "variable.chest_layer_visible = 0.0;", "pre_animation": [*UNDER, CODE[3]],
                         "animate": [{"default_controller": f"!({ours})"}, {"above": f"!({ours})"}, {"states": ours}, {"over": ours}, *({w: f"variable.back == {18 + WINGS.index(w)}.0"} for w in jumps)]},
             "render_controllers": [{"controller.render.armor": f"!({ours})"}, {"controller.render.kaw.wings": ours}]}
-        self.clothe(d, False)
+        self.clothe(d, False, plate=False)
         self.write("minecraft/elytra", d)
 
     # ---- Kleider: ein unsichtbar getragenes Teil zeigt, was im Zubehör steckt
@@ -733,7 +753,10 @@ class Armor:
             _, model, colors = self.equipment.variant(key, context="none")
             sheet = attach.Sheet(self.equipment.models, model, colors)
             geometry[key], textures[key] = f"geometry.kaw.outfit.{key}", self.ctx.copy_texture(sheet.single, sheet.single)
-            files.append(attach.geometry(geometry[key], [*skeleton(()), settled(f"kaw_{key}", "body", attach.cubes(model, sheet), on_back(key))], (sheet.width, sheet.height)))
+            hung = settled(f"kaw_{key}", "body", attach.cubes(model, sheet), on_back(key))
+            for c in hung["cubes"]:                    # (einen Hauch größer als in Java: Seine Seiten lagen genau in der Ebene der Muschel am Rücken der Aquamarinrüstung)
+                c["inflate"] = round(c.get("inflate", 0) + .04, 4)
+            files.append(attach.geometry(geometry[key], [*skeleton(()), hung], (sheet.width, sheet.height)))
         self.ctx.write("rp", "models/entity/outfit/outfit.geo.json", {"format_version": "1.16.0", "minecraft:geometry": files})
         names, plays = self.moving("outfit", cloth_moves(), CLOTHS)
         names["cloth_states"] = names.pop("states")
@@ -752,10 +775,11 @@ class Armor:
         self.clothes = {"textures": textures, "geometry": geometry, "animations": names, "plays": ["cloth_states" if e == "states" else e for e in plays],
                         "steps": [*CODE, f"{ARMORED} = query.has_armor_slot(1);", LEG], "layers": {key: when for key, (_, _, _, when) in layers.items()}}
 
-    def clothe(self, d: dict, cloak=True) -> None:
+    def clothe(self, d: dict, cloak=True, plate=True) -> None:
         """Ein Brustpanzer zeichnet mit, was jemand darüber trägt. Ob das Spiel den Platz des Kleider-Teils bei Spielern zeichnet, steht nirgends sicher; den
         Brustplatz zeichnet es, und die Zahl im Kleider-Teil kennt dort jedes Anbauteil (am Gerät gesehen: So findet die Elytra ihre Schwingen).
-        Das Kleider-Teil selbst zeichnet nur, wenn im Brustplatz keiner von diesen sitzt – so ist nie etwas doppelt."""
+        Das Kleider-Teil selbst zeichnet nur, wenn im Brustplatz keiner von diesen sitzt – so ist nie etwas doppelt. `plate`: Schwingen sitzen auch dort, sind aber
+        kein Panzer – Rucksack, Riemen und Wappenrock liegen dann am Leib an (in Java schwebten sie einen Bildpunkt darüber)."""
         own, scripts = self.clothes, d["scripts"]
         self.covered.append(next(iter(d.get("item", {})), d["identifier"]))
         d["materials"]["cloth"] = CUTOUT
@@ -763,7 +787,7 @@ class Armor:
         d["geometry"] |= own["geometry"]
         d.setdefault("animations", {}).update(own["animations"])
         steps = scripts.setdefault("pre_animation", [])
-        steps += [line for line in own["steps"] if line not in steps]
+        steps += [line if plate or not line.startswith(f"{ARMORED} =") else f"{ARMORED} = 0.0;" for line in own["steps"] if line not in steps]
         scripts.setdefault("animate", []).extend({e: "variable.code > 0.0"} for e in own["plays"])
         d["render_controllers"] = [*d["render_controllers"], *({f"controller.render.kaw.outfit_{k}": f"{SEEN} && {when}"} for k, when in own["layers"].items() if cloak or k != "cloak")]
 

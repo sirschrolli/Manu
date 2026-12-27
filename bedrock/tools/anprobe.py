@@ -34,8 +34,8 @@ HUMAN = {"head": ((-4, -8, -4), (8, 8, 8), (0, 0), False), "body": ((-4, 0, -2),
 SAMPLES = Path(os.environ.get("BEDROCK_SAMPLES", "/home/claude/mojang/bedrock-samples")) / "resource_pack"
 #: Zustand -> (Haltung des Spielers, Zustand der Steuerungen, Werte)
 STATES = {"stand": ("stand", "ground", {"life_time": .4}), "walk": ("stand", "ground", {"life_time": .4, "modified_move_speed": .8, "modified_distance_moved": 4.7, "cape_flap_amount": .2}),
-          "run": ("stand", "ground", {"life_time": .9, "modified_move_speed": 1.0, "modified_distance_moved": 0.0, "cape_flap_amount": .45}), "sneak": ("sneak", "sneak", {"life_time": .4}),
-          "sneakwalk": ("sneak", "sneak", {"life_time": .4, "modified_move_speed": .4}), "hop": ("air", "hop", {"life_time": .2, "cape_flap_amount": .2}),
+          "run": ("stand", "ground", {"life_time": .9, "modified_move_speed": 1.0, "modified_distance_moved": 0.0, "cape_flap_amount": .45}), "sneak": ("sneak", "sneak", {"life_time": .4, "is_sneaking": 1.0}),
+          "sneakwalk": ("sneak", "sneak", {"life_time": .4, "modified_move_speed": .4, "is_sneaking": 1.0}), "hop": ("air", "hop", {"life_time": .2, "cape_flap_amount": .2}),
           "air": ("air", "air", {"life_time": .15}), "air2": ("air", "air", {"life_time": .55}), "fall": ("air", "air", {"life_time": .15, "vertical_speed": -20.0, "cape_flap_amount": .8}),
           "glide": ("glide", "glide", {"life_time": .1, "movement_direction": -.15}), "dive": ("glide", "glide", {"life_time": .1, "movement_direction": -.95, "pitch": 55}),
           "swim": ("swim", "swim", {"life_time": .3}), "ride": ("ride", "ride", {"life_time": .4, "cape_flap_amount": .1}), "sleep": ("sleep", "sleep", {"life_time": .4})}
@@ -471,6 +471,7 @@ def check(fitting: Fitting) -> None:
         compare(f"Kleider {state}", fitting.java("outfit", "body", "", POSE, plain), fitting.bedrock("outfit", body, "ground", plain))
     fitting.moves = moves
     wardrobe(fitting)
+    packs(fitting)
     flight(fitting)
     worst.sort(reverse=True)
     print(f"{len(worst)} Teile, {count} Flächen; größte Abweichung in Bildpunkten:", worst[0], "Ecken mit falscher Farbe:", sum(w[1] for w in worst), [w for w in worst if w[1]][:5])
@@ -495,7 +496,9 @@ def wardrobe(fitting: Fitting) -> None:
                 if not cloaked:
                     code = int(look["armor_damage_slot"])
                     env["armor_damage_slot"] = code - 324 * (code // 324 % 23)          # ohne Umhang
-                alone, worn_, bare = fitting.bedrock("outfit", pose, steer, env), fitting.bedrock(name, pose, steer, env), fitting.bedrock(name, pose, steer, {**env, "armor_damage_slot": 0.0})
+                plate = float("query.has_armor_slot" in " ".join(d["scripts"]["pre_animation"]))          # (Schwingen sind kein Panzer: Darunter liegt alles am Leib an)
+                alone, worn_, bare = (fitting.bedrock("outfit", pose, steer, {**env, "has_armor_slot": plate}), fitting.bedrock(name, pose, steer, env),
+                                      fitting.bedrock(name, pose, steer, {**env, "armor_damage_slot": 0.0}))
                 assert not fitting.bedrock("outfit", pose, steer, {**env, CHEST: 1.0}), f"{name}: doppelt gezeichnet"
                 extra = worn_[len(bare):]
                 assert len(extra) == len(alone), f"{name} {state}: {len(extra)} statt {len(alone)} Flächen"
@@ -503,6 +506,53 @@ def wardrobe(fitting: Fitting) -> None:
                     far = max([far, *(float(np.abs(a[0] - b[0]).max()) for a, b in zip(extra, alone))])
                 count += len(extra)
     print(f"{len(pieces_)} Brustpanzer zeichnen die Kleider mit, {count} Flächen; größter Unterschied zum Kleider-Teil {far:.6f}, nie doppelt")
+
+
+def packs(fitting: Fitting) -> None:
+    """Ein Rucksack auf dem Rücken: Seine Riemen enden im Kopf, unter angelegten Schwingen sieht man ihn von hinten nicht, und kein Umhang sticht hindurch.
+    Gezählt wird, was sich am Bild ändert, wenn man den Rucksack umfärbt."""
+    known, straps, bags = fitting.attachable, "textures/kaw/outfit/straps", [fitting.image(f"textures/kaw/item/{k}_3d")[0] for k in armor.PACKS]
+    fitting.images["grau"] = (Image.new("RGBA", (64, 32), (150, 150, 160, 255)), np.zeros((32, 64), bool))
+
+    def attachable(name: str) -> dict:          # (Minecrafts eigene Bilder liegen hier nicht: Seine Elytra ist einfach grau)
+        d = known(name)
+        return {**d, "textures": {k: "grau" if v.startswith("textures/models/") else v for k, v in d["textures"].items()}}
+
+    def worn_with(name: str, state: str, pack: int) -> list:
+        kind, steer, values = STATES[state]
+        env = {**values, "armor_damage_slot": 7452.0 * pack, "has_armor_slot": 1.0, CHEST: 1.0}
+        pose = stance(kind, {**REST, **env})
+        return doll(pose) + fitting.bedrock(name, pose, steer, env)
+
+    def seen(name: str, state: str, pack: int) -> int:
+        faces, bag, shots = worn_with(name, state, pack), bags[pack - 1], []
+        for color in ((255, 0, 255, 255), (0, 255, 0, 255)):
+            dye = Image.new("RGBA", bag.size, color)
+            shots.append(np.asarray(view([(at, uv, dye if image is bag else image, glow) for at, uv, image, glow in faces], 180, (120, 120), 48).convert("RGB")).astype(int))
+        return int((np.abs(shots[0] - shots[1]).max(2) > 60).sum())
+
+    fitting.attachable, wrong, out = attachable, [], 0.0
+    names = [f.relative_to(fitting.rp / "attachables").as_posix()[:-5] for f in sorted((fitting.rp / "attachables").rglob("*.json")) if "variable.tabard" in f.read_text(encoding="utf-8")]
+    names.remove("outfit")          # (schweigt, wenn im Brustplatz etwas sitzt)
+    for name in names:
+        strap = fitting.image(straps)[0]
+        corners = np.concatenate([f[0] for f in worn_with(name, "stand", 2) if f[2] is strap])
+        reach = float(np.abs(corners[corners[:, 1] > 24.02][:, 2]).max(initial=0))          # über dem Hals ist der Kopf: vier Bildpunkte nach vorn und nach hinten
+        out = max(out, reach)
+        wrong += [f"{name}: Riemen {reach:.2f} weit, der Kopf nur 4"] if reach > 3.97 else []
+    for name in (*armor.WINGS, "minecraft/elytra"):
+        for state in ("stand", "sneak"):
+            found = [seen(name, state, pack) for pack in (1, 2)]
+            wrong += [f"{name} {state}: Rucksack scheint durch {found}"] if max(found) > (40 if "/" in name else 10) else []          # (im Nacken bleibt zwischen den Flügeln ein Spalt)
+    least = 1.0
+    for state in ("run", "ride", "fall"):
+        free = seen("steel_chestplate", state, 2)
+        for name in armor.CAPED:
+            part = seen(name, state, 2) / free
+            least = min(least, part)
+            wrong += [f"{name} {state}: Umhang verdeckt {1 - part:.0%} des Rucksacks"] if part < .9 else []
+    fitting.attachable = known
+    print(f"Rucksack: Riemen reichen im Kopf höchstens {out:.2f} von 4 Bildpunkten weit, über einem Umhang sind mindestens {least:.0%} zu sehen. Falsch:", wrong or "nichts")
 
 
 def flight(fitting: Fitting) -> None:

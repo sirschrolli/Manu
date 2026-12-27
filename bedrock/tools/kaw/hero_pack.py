@@ -9,7 +9,7 @@ from . import attach
 from .common import MOD
 
 #: Name des Modells -> (Kennung der Geometrie, was mit der Klappe aufgeht)
-PACKS = {"backpack": ("open_backpack", ("flap_", "handle_")), "large_backpack": ("open_large_backpack", ("flap_", "roll_"))}
+PACKS = {"backpack": ("open_backpack", ("flap_", "handle_")), "large_backpack": ("open_large_backpack", ("flap_", "roll_", "handle_"))}
 #: So sieht es von oben hinein aus: Pergamentrolle, Seil, Flasche, Apfel, Tuch – jeder Buchstabe eine Farbe
 INSIDE = {
     "backpack": ["kkbbbbbbkk", "kPPpkrRrbk", "bPPpkRwRbb", "bppqkrRrgb", "kbbUUukGGk", "kkbuUukggk"],
@@ -49,7 +49,8 @@ def build(ctx) -> None:
         moves = lambda e: e["name"].startswith(lid)
         body = next(e for e in model["elements"] if e["name"] == "body")
         lo, hi = np.array(body["from"], float), np.array(body["to"], float)
-        content = {"origin": attach.vec([8 - hi[0] + .1, hi[1] - 2.5, lo[2] - 8 + .1]), "size": attach.vec([hi[0] - lo[0] - .2, 0, hi[2] - lo[2] - .2]),
+        # (dicht unter dem Rand: Aus den Augen eines Spielers, der davorsteht, verdeckte die Vorderwand sonst fast alles)
+        content = {"origin": attach.vec([8 - hi[0] + .1, hi[1] - 1.2, lo[2] - 8 + .1]), "size": attach.vec([hi[0] - lo[0] - .2, 0, hi[2] - lo[2] - .2]),
                    "uv": {"up": {"uv": list(FREE), "uv_size": [len(rows[0]), len(rows)]}}}
         shape = attach.geometry(f"geometry.kaw.{identifier}", [
             {"name": "root", "pivot": [0, 0, 0], "rotation": [0, 180, 0]},                    # die Tasche vorn zeigt zu dem, den er anschaut
