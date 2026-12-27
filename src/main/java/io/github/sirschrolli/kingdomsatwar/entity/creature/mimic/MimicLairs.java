@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -33,6 +34,11 @@ public final class MimicLairs {
     /** So weit weg steht sie (Blöcke). */
     private static final int NEAR = 11;
     private static final int FAR = 26;
+    /**
+     * So hell darf ihr Platz höchstens sein: In einer erleuchteten Halle steht keine. (Ganz finster müsste es nicht sein: Wer alle zehn Blöcke
+     * eine Fackel setzt, fände dann in echten Höhlen nur alle halbe Stunde eine statt alle zehn, elf Minuten.)
+     */
+    private static final int LIGHT = 7;
     private static final int TRIES = 160;
     private static final int PATHS = 8;
     private static final Map<UUID, CavePace> STATE = new HashMap<>();
@@ -51,7 +57,7 @@ public final class MimicLairs {
         }
         CavePace pace = STATE.computeIfAbsent(player.getUUID(), id -> pace());
         if (pace.second(KoboldBurrows.underground(player), player.position(), player.getRandom()) && lurk(player, CROWD, NEAR, FAR) != null) {
-            pace.met();
+            CavePace.met(STATE, player);
         }
     }
 
@@ -61,9 +67,9 @@ public final class MimicLairs {
     }
 
     /**
-     * Stellt eine Mimik als Truhe auf: {@code near} bis {@code far} Blöcke von {@code player}, auf gewachsenem Boden an einer Wand, wo er nicht
-     * hinsieht, und von wo sie zu ihm hinkommt (nicht in einer abgeschlossenen Blase im Fels). Findet sich kein Platz oder ist im Umkreis
-     * {@code crowd} schon eine wilde, geschieht nichts ({@code null}).
+     * Stellt eine Mimik als Truhe auf: {@code near} bis {@code far} Blöcke von {@code player}, auf gewachsenem Boden an einer Wand, nicht im
+     * Hellen ({@link #LIGHT}), wo niemand hinsieht, und von wo sie zu ihm hinkommt (nicht in einer abgeschlossenen Blase im Fels). Findet
+     * sich kein Platz oder ist im Umkreis {@code crowd} schon eine wilde, geschieht nichts ({@code null}).
      */
     public static @Nullable Mimic lurk(ServerPlayer player, double crowd, int near, int far) {
         ServerLevel level = player.level();
@@ -78,7 +84,8 @@ public final class MimicLairs {
             double distance = near + random.nextDouble() * (far - near);
             BlockPos spot = KoboldBurrows.floor(level, home.offset(Mth.floor(Math.cos(angle) * distance), random.nextInt(9) - 4,
                     Mth.floor(Math.sin(angle) * distance)));
-            Direction wall = spot == null || KoboldBurrows.seen(player, spot) ? null : wall(level, spot, random);
+            Direction wall = spot == null || level.getBrightness(LightLayer.BLOCK, spot) > LIGHT || noticed(player, spot) ? null
+                    : wall(level, spot, random);
             if (wall == null) {
                 continue;
             }
@@ -106,6 +113,17 @@ public final class MimicLairs {
             return mimic;
         }
         return null;
+    }
+
+    /** Bekäme es jemand mit, wenn dort eben eine Truhe auftaucht: {@code player} selbst oder ein Freund, der anderswohin schaut oder daneben steht? */
+    private static boolean noticed(ServerPlayer player, BlockPos spot) {
+        for (ServerPlayer other : player.level().players()) {
+            if (!other.isSpectator() && other.blockPosition().closerThan(spot, 48.0)
+                    && (other != player && other.blockPosition().closerThan(spot, 6.0) || KoboldBurrows.seen(other, spot))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Eine Wand, vor der eine Truhe stehen könnte – mit freiem Platz davor ({@code null}: keine). */

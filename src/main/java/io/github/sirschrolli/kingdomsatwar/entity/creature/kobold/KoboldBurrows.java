@@ -44,6 +44,8 @@ public final class KoboldBurrows {
     public static final int DEPTH = 60;
     /** In diesem Umkreis darf noch kein Kobold sein. */
     public static final double CROWD = 40.0;
+    /** So weit rund ums eigene Bett taucht nichts auf: Wer unter der Erde wohnt, soll nicht alle paar Minuten bestohlen werden. */
+    private static final double HOME = 24.0;
 
     private static final Map<UUID, CavePace> STATE = new HashMap<>();
 
@@ -61,7 +63,7 @@ public final class KoboldBurrows {
         }
         CavePace pace = STATE.computeIfAbsent(player.getUUID(), id -> pace());
         if (pace.second(underground(player), player.position(), player.getRandom()) && emerge(player) != null) {
-            pace.met();
+            CavePace.met(STATE, player);
         }
     }
 
@@ -72,7 +74,8 @@ public final class KoboldBurrows {
 
     /**
      * Ist {@code player} unter Tage, wo Kobolde hausen und Mimiken lauern? In der Oberwelt, tief genug und ohne einen Schimmer Himmelslicht – im Überlebens-
-     * oder Abenteuermodus, nicht auf friedlich, und nur, wenn Monster erscheinen dürfen (beide Spielregeln: Wesen und Monster).
+     * oder Abenteuermodus, nicht auf friedlich, nicht beim eigenen Bett ({@link #HOME}), und nur, wenn Monster erscheinen dürfen (beide
+     * Spielregeln: Wesen und Monster).
      */
     public static boolean underground(ServerPlayer player) {
         if (!player.isAlive() || player.isCreative() || player.isSpectator() || !(player.level() instanceof ServerLevel level)
@@ -82,6 +85,10 @@ public final class KoboldBurrows {
         var rules = level.getGameRules();
         if (!rules.get(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS)
                 || !rules.get(net.minecraft.world.level.gamerules.GameRules.SPAWN_MONSTERS)) {
+            return false;
+        }
+        var bed = player.getRespawnConfig();
+        if (bed != null && bed.respawnData().dimension() == level.dimension() && bed.respawnData().pos().closerThan(player.blockPosition(), HOME)) {
             return false;
         }
         BlockPos pos = BlockPos.containing(player.getEyePosition());

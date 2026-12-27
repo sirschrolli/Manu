@@ -43,8 +43,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Der Kobold im Bild ({@code kobold}, 3.4.2): eine Kammer in einem alten Bergwerk mit Stützbalken, Gleis und Fackeln – einer holt sich
  * die Fackel von der Wand, einer schlägt Gold aus dem Fels, einer trägt eine gestohlene Fackel herbei –, sein Gesicht im Schein der
- * Fackel, die Hacke am Erz, einer, der sich von hinten angeschlichen hat (und erstarrt, als man sich umdreht), wie er mit vollem Sack
- * davonrennt, die Beute, die aus seinem Sack fällt, und in einer finsteren Kammer nur ihre Augen und die gestohlenen Flammen.
+ * Fackel, die Hacke am Erz, einer, den man mit vollem Sack überrascht, wie er davonrennt, die Beute, die aus seinem Sack fällt, und in
+ * einer finsteren Kammer nur ihre Augen und die gestohlenen Flammen. (Seit 1.1 schleicht keiner mehr: Er rennt immer davon.)
  */
 final class KoboldShowcase {
     /** Die Mitte der Kammer im Bergwerk (der erste freie Block über dem Boden). */
@@ -114,12 +114,10 @@ final class KoboldShowcase {
         steps.add(sync(level -> self(level, stage).setGameMode(GameType.SPECTATOR)));
         steps.add(Step.waitTicks(120));
 
-        // ---- die Kammer: einer schlägt Gold aus dem Fels, einer trägt eine gestohlene Fackel herbei, einer schleicht mit einer
-        // Seelenfackel an der Wand entlang
+        // ---- die Kammer: einer schlägt Gold aus dem Fels, zwei kommen mit gestohlenen Fackeln herbei
         steps.add(sync(level -> {
             self(level, stage).addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 100000, 0, false, false));
             Kobold a = kobold(level, stage, "a", m.add(2.4, 0.0, -1.6), 110.0f);
-            a.setProwling(true);
             a.stash(new ItemStack(Items.SOUL_TORCH, 3));
             a.stash(new ItemStack(Items.COAL, 5));
             Kobold b = kobold(level, stage, "b", m.add(2.0, 0.0, -4.6), 180.0f);
@@ -149,7 +147,6 @@ final class KoboldShowcase {
 
         // ---- er holt sich die Fackel von der Wand (von der Seite)
         steps.add(sync(level -> with(level, stage, "a", a -> {
-            a.setProwling(false);
             a.snapTo(m.x - 2.0, m.y, m.z - 4.85, 180.0f, -38.0f);
             a.setYHeadRot(180.0f);
             a.setYBodyRot(180.0f);
@@ -180,7 +177,7 @@ final class KoboldShowcase {
         steps.add(Step.screenshot("kobold_erz"));
         steps.add(Step.thaw());
 
-        // ---- ertappt: man dreht sich um, und da steht er, geduckt, die Hände schon ausgestreckt (eigene Sicht)
+        // ---- ertappt: man dreht sich um, und da steht er mit vollem Sack (eigene Sicht)
         steps.add(sync(level -> {
             with(level, stage, "b", b -> level.destroyBlockProgress(b.getId(), GOLD, -1));
             for (String key : List.of("a", "b", "c")) {
@@ -197,7 +194,6 @@ final class KoboldShowcase {
             player.getInventory().setSelectedSlot(0);
             look(player, m.x + 7.6, m.y, m.z + 0.4, m.x + 9.8, m.y + 0.45, m.z + 0.25);
             Kobold d = kobold(level, stage, "d", m.add(9.8, 0.0, 0.25), 125.0f);
-            d.setProwling(true);
             d.stash(new ItemStack(Items.TORCH, 9));
             d.stash(new ItemStack(Items.RAW_GOLD, 6));
             d.stash(new ItemStack(Items.COAL, 8));
@@ -219,7 +215,6 @@ final class KoboldShowcase {
             d.snapTo(m.x + 9.2, m.y, m.z + 0.4, -90.0f, 0.0f);
             d.setYHeadRot(-90.0f);
             d.setYBodyRot(-90.0f);
-            d.setProwling(false);
         })));
         steps.add(clearHud());
         steps.add(Step.waitTicks(4));
@@ -267,7 +262,6 @@ final class KoboldShowcase {
             f.stash(new ItemStack(Items.COAL, 9));
             Kobold g = kobold(level, stage, "g", k.add(1.9, 0.0, 1.1), 205.0f);
             g.stash(new ItemStack(Items.COPPER_TORCH, 4));
-            g.setProwling(true);
         }));
         // (Mitternacht: falls noch Himmelslicht in der eben gebauten Kammer steckt, ist es nun schwach)
         steps.add(Step.command("time set 18000"));
@@ -344,34 +338,33 @@ final class KoboldShowcase {
         steps.add(Step.thaw());
         steps.add(sync(level -> with(level, stage, "up", net.minecraft.world.entity.Entity::discard)));
 
-        // ---- er schleicht sich an: Der Spieler schaut den Stollen hinab, von hinten kommt der Kobold geduckt (von außen gesehen)
+        // ---- er rennt vorbei: Der Spieler schaut den Stollen hinab, der Kobold kommt ihm auf der Flucht in die Quere (von außen gesehen)
         steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
         steps.add(sync(level -> {
-            // die Fackeln an den Türstöcken hier holte er sich sonst zuerst – für dieses Bild soll er nur den Spieler bestehlen
+            // die Fackeln an den Türstöcken hier nähme er im Rennen auch mit – für dieses Bild soll er nur den Spieler bestehlen
             for (BlockPos torch : List.of(MINE.offset(-15, 2, -1), MINE.offset(-11, 2, 1), MINE.offset(-7, 2, -1), WALL_TORCH,
                     MINE.offset(-3, 2, 5))) {
                 level.setBlock(torch, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
             look(self(level, stage), m.x - 10.0, m.y, m.z - 1.0, m.x - 2.0, m.y + 1.2, m.z - 1.0);
-            Kobold kobold = Legends.KOBOLD.get().create(level, EntitySpawnReason.COMMAND);
-            kobold.snapTo(m.x - 15.0, m.y, m.z - 1.0, -90.0f, 0.0f);
-            kobold.setYHeadRot(-90.0f);
-            kobold.setYBodyRot(-90.0f);
-            level.addFreshEntity(kobold);
-            stage.kobolds.put("thief", kobold.getUUID());
+            Kobold kobold = kobold(level, stage, "thief", new Vec3(m.x - 11.1, m.y, m.z - 1.0), -90.0f);
+            kobold.stash(new ItemStack(Items.TORCH, 2));
         }));
-        // die Kamera vor dem Spieler, auf der anderen Seite des Gleises: er und hinter ihm der Kobold, geduckt
+        // die Kamera vor dem Spieler, auf der anderen Seite des Gleises: er und dicht hinter ihm der Kobold, noch ohne eigenen Willen
         steps.add(camera(m.x - 7.6, m.y + 1.35, m.z + 1.0, m.x - 12.3, m.y + 0.75, m.z - 1.0));
-        steps.add(Step.until(() -> thief(stage) instanceof Kobold k && k.isProwling()
-                && k.level().getPlayerByUUID(stage.self) instanceof net.minecraft.world.entity.player.Player p && k.distanceToSqr(p) < 2.0 * 2.0, 900));
+        steps.add(Step.waitTicks(20));
         steps.add(Step.server(level -> ShowcaseRunner.freezeAt(level.getGameTime() + 1)));
         steps.add(Step.frozen());
         steps.add(Step.waitTicks(4));
-        steps.add(Step.screenshot("kobold_anschleichen"));
+        steps.add(Step.screenshot("kobold_vorbei"));
         steps.add(Step.once(minecraft -> minecraft.setCameraEntity(minecraft.player)));
         steps.add(Step.thaw());
 
         // ---- er greift zu und zwickt (ein halbes Herz fehlt), dann rennt er dreckig lachend davon – keine Meldung; der Spieler fährt herum
+        steps.add(sync(level -> with(level, stage, "thief", kobold -> {
+            kobold.setNoAi(false);
+            kobold.rob(level, self(level, stage));
+        })));
         steps.add(Step.once(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON)));
         steps.add(Step.hud(true));
         steps.add(Step.once(minecraft -> minecraft.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN)));

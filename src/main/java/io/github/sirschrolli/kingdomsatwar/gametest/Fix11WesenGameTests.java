@@ -31,6 +31,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
@@ -304,6 +306,11 @@ final class Fix11WesenGameTests {
                             "er taucht nicht am Ende des Gangs auf, sondern bei " + kobold[0].blockPosition() + " statt " + end);
                     helper.assertTrue(KoboldBurrows.emerge(player, 6.0) == null, "neben dem ersten taucht gleich der zweite auf");
                     kobold[0].discard();
+                    // rund ums eigene Bett ist Ruhe
+                    level.getServer().setDifficulty(net.minecraft.world.Difficulty.HARD, true);
+                    helper.assertTrue(end.getY() > KoboldBurrows.DEPTH - 4 || underground(level, player), "im Gang gilt der Spieler nicht als unter Tage");
+                    player.setRespawnPosition(new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(level.dimension(), end, 0.0f, 0.0f), true), false);
+                    helper.assertFalse(underground(level, player), "auch neben dem eigenen Bett tauchen Kobolde auf");
                     leave(player);
                 })
                 .thenSucceed();
@@ -329,8 +336,30 @@ final class Fix11WesenGameTests {
                             "sie steht nicht mit dem Rücken zur Wand (" + mimic[0].getYRot() + " Grad)");
                     helper.assertTrue(MimicLairs.lurk(player, 6.0, 3, 7) == null, "neben einer Mimik lauert gleich die nächste");
                     mimic[0].discard();
+                    helper.setBlock(new BlockPos(6, 1, 4), Blocks.TORCH);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(level.getBrightness(LightLayer.BLOCK, end) > 7, "die Fackel leuchtet nicht"))
+                .thenExecute(() -> {
+                    for (int i = 0; i < 20; i++) {
+                        helper.assertTrue(MimicLairs.lurk(player, 6.0, 3, 7) == null, "eine Mimik taucht mitten im Hellen auf");
+                    }
                     leave(player);
                 })
                 .thenSucceed();
+    }
+
+    /** Gilt {@code player} als unter Tage? (Die Testwelt lässt keine Wesen erscheinen – für diese Frage schon.) */
+    private static boolean underground(ServerLevel level, ServerPlayer player) {
+        var rules = level.getGameRules();
+        boolean mobs = rules.get(GameRules.SPAWN_MOBS);
+        boolean monsters = rules.get(GameRules.SPAWN_MONSTERS);
+        rules.set(GameRules.SPAWN_MOBS, true, level.getServer());
+        rules.set(GameRules.SPAWN_MONSTERS, true, level.getServer());
+        try {
+            return KoboldBurrows.underground(player);
+        } finally {
+            rules.set(GameRules.SPAWN_MOBS, mobs, level.getServer());
+            rules.set(GameRules.SPAWN_MONSTERS, monsters, level.getServer());
+        }
     }
 }

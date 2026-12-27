@@ -1,5 +1,8 @@
 package io.github.sirschrolli.kingdomsatwar.entity.creature;
 
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -17,6 +20,8 @@ public final class CavePace {
     private static final int PATIENCE = 10;
     /** So viele Sekunden lang wird ein Platz gesucht, wenn es so weit ist (im engen Gang findet sich nicht gleich einer). */
     private static final int SEARCH = 15;
+    /** So nahe (Blöcke) beieinander gilt man als gemeinsam unterwegs. */
+    private static final double TOGETHER = 48.0;
 
     private final int settle;
     private final int check;
@@ -74,5 +79,15 @@ public final class CavePace {
     public void met() {
         this.due = 0;
         this.rest = this.pause;
+    }
+
+    /** Es ist {@code player} begegnet – und allen, die mit ihm unterwegs sind: Zu zweit kommt nicht doppelt so viel. */
+    public static void met(Map<UUID, CavePace> paces, ServerPlayer player) {
+        for (ServerPlayer other : player.level().players()) {
+            CavePace pace = other.distanceToSqr(player) < TOGETHER * TOGETHER ? paces.get(other.getUUID()) : null;
+            if (pace != null) {
+                pace.met();
+            }
+        }
     }
 }

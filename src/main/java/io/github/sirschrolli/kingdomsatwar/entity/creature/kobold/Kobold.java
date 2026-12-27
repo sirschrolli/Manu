@@ -363,10 +363,21 @@ public class Kobold extends Monster {
         return this.level().getNearestPlayer(this.getX(), this.getY(), this.getZ(), range, e -> e instanceof Player p && this.shuns(p));
     }
 
-    /** Wer ihn gerade aufschreckt: der nächste Spieler, wenn er ihn hört oder sehen kann (nicht der im Gang nebenan, zehn Blöcke Fels weiter). */
+    /**
+     * Wer ihn gerade aufschreckt: der nächste Spieler, den er hört oder der freie Sicht zu ihm hat (nicht der im Gang nebenan, zehn Blöcke
+     * Fels weiter – dann aber vielleicht dessen Freund, der ein Stück dahinter um die Ecke kommt).
+     */
     @Nullable Player frightener() {
-        Player near = this.hunter(SCARE);
-        return near == null || this.distanceToSqr(near) < HEAR * HEAR || this.hasLineOfSight(near) ? near : null;
+        Player nearest = null;
+        double best = SCARE * SCARE;
+        for (Player player : this.level().players()) {
+            double distance = this.distanceToSqr(player);
+            if (distance < best && this.shuns(player) && (distance < HEAR * HEAR || this.hasLineOfSight(player))) {
+                nearest = player;
+                best = distance;
+            }
+        }
+        return nearest;
     }
 
     /** Was am Weg liegt, nimmt er im Vorbeirennen mit: die Fackel in Reichweite – und wem er in die Quere kommt, dem greift er in die Tasche. */
@@ -757,7 +768,8 @@ public class Kobold extends Monster {
 
         @Override
         public boolean canContinueToUse() {
-            this.hunter = this.kobold.isBurrowing() ? null : this.kobold.hunter(CALM);
+            Player seen = this.kobold.isBurrowing() ? null : this.kobold.frightener();
+            this.hunter = seen != null || this.kobold.isBurrowing() ? seen : this.kobold.hunter(CALM);
             return this.hunter != null;
         }
 
