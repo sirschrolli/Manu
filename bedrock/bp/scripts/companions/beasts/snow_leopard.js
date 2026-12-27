@@ -112,6 +112,11 @@ function rise(state) {
   state.pet.triggerEvent("kaw:go");
 }
 pet(LEOPARD, {
+  // (ging die Welt zu, während er sich anschlich, schliche er sonst weiter, bis er wieder jagt)
+  load({ pet: leopard }) {
+    leopard.getComponent("minecraft:movement")?.resetToDefaultValue();
+    pose(leopard, "stalk", false);
+  },
   food: ["minecraft:mutton", "minecraft:rabbit", "kingdomsatwar:venison"], chance: 3, heal: 4, rest: "lie", hint: "kaw.begleiter.snow_leopard.hint", every: 20,
   eats: state => sound(state.pet.dimension, "entity.snow_leopard.eat", state.pet.location, { volume: 0.8 }),
   spawn: state => state.pet.setDynamicProperty(HUNGER, gameTime() + randInt(600, 3000)),

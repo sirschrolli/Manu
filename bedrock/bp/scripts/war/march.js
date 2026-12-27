@@ -352,10 +352,18 @@ system.runInterval(() => {
 
 /** Setzt jemanden (samt Ross) an einen anderen Ort. */
 export function place(f, at, dimension) {
-  const body = bodyOf(f);
+  const body = bodyOf(f), { mount } = f;
   halt(f);
   stopWalk(body);
   try {
+    if (dimension && mount?.isValid && mount.dimension.id !== dimension.id) {
+      // Mit jemandem im Sattel lässt das Spiel ein Ross nicht in eine andere Welt (es bleibt einfach stehen): Er steigt ab, beide reisen, und drüben sitzt er wieder auf (army/steed.js: tend)
+      mount.getComponent("minecraft:rideable")?.ejectRider(f.entity);
+      f.mount = undefined;
+      mount.teleport(at, { dimension });
+      f.entity.teleport(at, { dimension });
+      return true;
+    }
     body.teleport(at, dimension ? { dimension } : undefined);
     return true;
   } catch {

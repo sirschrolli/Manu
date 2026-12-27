@@ -41,9 +41,9 @@ function fling(mammoth, foe, ahead = { x: 0, z: 0 }) {
 export function stampede(mammoth, rider, push = false) {
   if (now() < (creatureOf(mammoth).rested ?? 0) || rushing.has(mammoth.id)) return false;
   creatureOf(mammoth).rested = now() + PAUSE;
-  const ahead = facing(mammoth.getRotation().y), legs = mammoth.getComponent("minecraft:movement"), pace = legs?.currentValue;
-  legs?.setCurrentValue(pace * SPEED);
-  rushing.set(mammoth.id, { mammoth, rider, left: TICKS, hit: new Set(), again: new Map(), legs, pace });
+  const ahead = facing(mammoth.getRotation().y), legs = mammoth.getComponent("minecraft:movement");
+  legs?.setCurrentValue(legs.defaultValue * SPEED);
+  rushing.set(mammoth.id, { mammoth, rider, left: TICKS, hit: new Set(), again: new Map(), legs });
   if (push) mammoth.applyImpulse({ x: ahead.x * 1.2, y: 0.08, z: ahead.z * 1.2 });
   pose(mammoth, "charge", true);
   play(mammoth, "stomp", { quiet: true });
@@ -83,7 +83,7 @@ function trample(rush) {
     if (ground && !ground.isAir) particle(mammoth.dimension, "block", { x: at.x, y: at.y + 0.1, z: at.z }, { block: ground, count: 5, spread: 0.9, speed: 0.12 });
   }
   if (--rush.left === 0) {
-    rush.legs?.setCurrentValue(rush.pace);
+    rush.legs?.resetToDefaultValue();
     if (!targetOf(mammoth)) pose(mammoth, "charge", false);
   }
   if (rush.left <= 0 && (!rush.again.size || rush.left < -LATE)) rushing.delete(mammoth.id);
@@ -108,6 +108,11 @@ world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: mammoth, hitEntit
   stomp(mammoth, foe.location);
 });
 creature(MAMMOTH, {
+  // (ging die Welt mitten in einem Ansturm zu, hätte es seinen Schwung für immer behalten)
+  load({ pet: mammoth }) {
+    mammoth.getComponent("minecraft:movement")?.resetToDefaultValue();
+    pose(mammoth, "charge", false);
+  },
   every: 20,
   hurt(state, event) {
     const foe = event.damageSource.damagingEntity;

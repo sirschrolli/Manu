@@ -1,7 +1,7 @@
 // Essen und Trinken, Erfahrungskugeln, Bretter und Zwillinge: Kochkunst, Feinschmecker, Festmahl, Trankkunde, Ewiger Trank, Belesenheit,
 // Zimmermann und Hirte.
 import { GameMode, ItemStack, system, world } from "@minecraft/server";
-import { ask, on } from "../core/bus.js";
+import { ask, emit, on } from "../core/bus.js";
 import { heal, nearestPlayer } from "../core/combat.js";
 import { hand } from "../core/coins.js";
 import { HARMFUL } from "../core/effects.js";
@@ -117,6 +117,7 @@ world.afterEvents.entitySpawn.subscribe(guard("Hirte", ({ entity: baby, cause })
   if (Math.random() < stat(player, "herder")) {
     const twin = baby.dimension.spawnEntity(baby.typeId, baby.location, { spawnEvent: "minecraft:entity_born" });
     young.push(twin);
+    emit("twin_born", { baby, twin });
     cloud(baby.dimension, "heart", up(baby.location, 1), 5, 0.4);
     sound(baby.dimension, "block.amethyst_block.chime", baby.location, { volume: 0.8, pitch: 1.5 });
   }

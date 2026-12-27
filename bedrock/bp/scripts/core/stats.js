@@ -107,7 +107,8 @@ function pace(player) {
   if (!own) return;
   const { speed = 0, sneak = 0 } = own.sum;
   const bonus = speed + (sneak && player.isSneaking ? sneak : 0);
-  if (!bonus && !own.paced) return;                                        // die meisten: nichts zu tun, keine Frage ans Spiel
+  // (die meisten: nichts zu tun, keine Frage ans Spiel – außer beim ersten Mal, denn das Spiel sichert sein Tempo mit: Wer sich kriechend abmeldete, schliche sonst weiter)
+  if (!bonus && own.paced === false) return;
   const movement = player.getComponent("minecraft:movement");
   let value = BASE * (player.isSprinting ? 1.3 : 1);
   const fast = player.getEffect("speed");

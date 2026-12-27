@@ -18,7 +18,7 @@
 //     rules: [ … ]                                     weitere Regeln fürs Antippen (companions/touch.js), vor „Befehl“
 //   });
 import { ItemStack } from "@minecraft/server";
-import { answer } from "../core/bus.js";
+import { answer, on } from "../core/bus.js";
 import { pose } from "../core/body.js";
 import { heal, health } from "../core/combat.js";
 import { particle, sound } from "../core/fx.js";
@@ -157,6 +157,12 @@ export function pet(ids, k) {
   });
 }
 
+/** Auch der Zwilling, den das Talent „Hirte“ dazugibt, gehört dem Herrn seiner Eltern (in Java bringt ihn das Spiel selbst zur Welt; hier ist er nur erschienen). */
+on("twin_born", ({ baby, twin }) => later(4, () => {
+  if (!baby.isValid || !twin.isValid || !isTame(baby) || isTame(twin)) return;
+  if (isPet(twin)) inherit(petOf(twin));
+  else if (ownerOf(baby)) twin.getComponent("minecraft:tameable")?.tame(ownerOf(baby));
+}, "Zwilling"));
 /** Ein Junges zahmer Eltern gehört ihrem Herrn. Meist weiß das Spiel schon, wem; sonst sagen es die Eltern daneben (sie laufen ihrem Herrn bald nach, darum gleich fragen). */
 function inherit(state) {
   const { pet: young } = state;
