@@ -161,6 +161,8 @@ def run(ctx):
     else:
         _start(ctx, shelf)
         results = [_draw(n) for n in names]
+    # Geschrieben haben Kindprozesse und der Vorrat: Was nicht mehr mit dem Grundpaket verknüpft ist, ist neu – sonst ließen Schweißen und Staffeln es liegen
+    ctx.from_base -= {f for f in ctx.from_base if f.is_file() and f.stat().st_nlink < 2}
     looks, clips, poses = known(ctx) if only else ({}, {}, {})
     done, without = 0, []
     drawn = {}
