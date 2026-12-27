@@ -228,10 +228,13 @@ public final class Cooking {
         return false;
     }
 
-    /** Steht {@code player} an einer passenden Kochstelle bei {@code pos}? */
+    /**
+     * Steht {@code player} an einer passenden Kochstelle bei {@code pos}? Erst die Entfernung, dann der Block: Die Stelle nennt das Spiel des
+     * Spielers, und für eine weit entfernte lüde (oder erzeugte) der Server sonst das Land dort.
+     */
     private static boolean atStation(ServerPlayer player, BlockPos pos, Meal meal) {
-        return player.level().getBlockState(pos).getBlock() instanceof KitchenStationBlock block && block.station() == meal.station()
-                && player.distanceToSqr(Vec3.atCenterOf(pos)) <= REACH * REACH;
+        return player.distanceToSqr(Vec3.atCenterOf(pos)) <= REACH * REACH
+                && player.level().getBlockState(pos).getBlock() instanceof KitchenStationBlock block && block.station() == meal.station();
     }
 
     /** Das Spiel will {@code dishId} kochen (mit diesen Fischen, je Kennung). Gibt die Nummer des Kochgangs zurück, oder -1. */
@@ -386,9 +389,12 @@ public final class Cooking {
         }
     }
 
-    /** Was von einer Zutat übrig bleibt (Milcheimer: Eimer, Honig und Wein: Flasche), sonst nichts. */
+    /**
+     * Was von einer Zutat übrig bleibt (Milcheimer: Eimer, Honig und Wein: Flasche), sonst nichts. Gefragt wird der Stapel selbst, wie an
+     * der Werkbank: So bleiben auch Pfannen und Messer anderer Mods erhalten, die sich beim Kochen nicht verbrauchen.
+     */
     static ItemStack remainder(ItemStack stack) {
-        ItemStackTemplate crafting = stack.getItem().getCraftingRemainder();
+        ItemStackTemplate crafting = stack.getCraftingRemainder();
         if (crafting != null) {
             return crafting.create();
         }

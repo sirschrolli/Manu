@@ -70,9 +70,9 @@ public final class HomeCooking {
         return dishes;
     }
 
-    /** Die einfachen Gerichte einer Kochstelle. */
+    /** Die einfachen Gerichte einer Kochstelle (höchstens so viele, wie {@code KitchenOpenPayload} überträgt – mehr hat nur ein riesiges Modpaket). */
     public static List<HomeDish> of(Station station) {
-        return dishes.stream().filter(dish -> dish.station() == station).toList();
+        return dishes.stream().filter(dish -> dish.station() == station).limit(1024).toList();
     }
 
     public static @Nullable HomeDish byId(String id) {
@@ -115,7 +115,8 @@ public final class HomeCooking {
         Map<RecipeHolder<?>, ItemStack> made = new LinkedHashMap<>();
         for (RecipeHolder<?> holder : all.values()) {
             Recipe<?> recipe = holder.value();
-            ItemStack output = PLACES.contains(recipe.getType()) ? output(recipe) : ItemStack.EMPTY;
+            // (besondere Rezepte rechnen ihr Ergebnis erst aus dem Eingelegten aus – die kann keine Liste von Zutaten ersetzen)
+            ItemStack output = PLACES.contains(recipe.getType()) && !recipe.isSpecial() ? output(recipe) : ItemStack.EMPTY;
             made.put(holder, output);
             if (recipe.getType() == RecipeType.CRAFTING && !output.isEmpty()) {
                 packs.computeIfAbsent(output.getItem(), item -> new ArrayList<>()).add(recipe.placementInfo().ingredients());
@@ -126,7 +127,7 @@ public final class HomeCooking {
         List<RecipeHolder<?>> gone = new ArrayList<>();
         made.forEach((holder, output) -> {
             List<Ingredient> parts = isFood(output) ? holder.value().placementInfo().ingredients() : List.of();
-            if (parts.isEmpty() || unpacks(output, parts, packs)) {
+            if (parts.isEmpty() || unpacks(output, parts, packs) || givesBack(holder.value())) {
                 stay.add(holder);
                 return;
             }
@@ -181,6 +182,21 @@ public final class HomeCooking {
             }
         }
         return false;
+    }
+
+    /**
+     * Bestimmt das Rezept selbst, was im Gitter übrig bleibt (das abgenutzte Messer einer anderen Mod)? Die Kochstelle wüsste das nicht und
+     * nähme das Messer ganz weg – also bleibt so ein Rezept an der Werkbank. Minecrafts und unsere Essensrezepte tun das nie.
+     */
+    private static boolean givesBack(Recipe<?> recipe) {
+        if (!(recipe instanceof CraftingRecipe)) {
+            return false;
+        }
+        try {
+            return recipe.getClass().getMethod("getRemainingItems", CraftingInput.class).getDeclaringClass() != CraftingRecipe.class;
+        } catch (NoSuchMethodException e) {
+            return false;
+        }
     }
 
     // =====================================================================================
