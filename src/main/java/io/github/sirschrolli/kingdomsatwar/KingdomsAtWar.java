@@ -96,6 +96,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.Mirrors.init();         // seit 3.2.2: die Spiegelwelt
         io.github.sirschrolli.kingdomsatwar.registry.Secrets.init();         // seit 3.2.3: Geheimgänge
         io.github.sirschrolli.kingdomsatwar.registry.Jails.init();           // seit 3.2.4: Kerker und Lösegeld
+        io.github.sirschrolli.kingdomsatwar.registry.Locks.init();           // seit 1.1: Leeres verzaubertes Buch, Fassschloss
         io.github.sirschrolli.kingdomsatwar.registry.Dungeons.init();        // seit 3.2.5: Dungeons
         io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.init();   // seit 3.2.5: die Beute der Dungeons
         io.github.sirschrolli.kingdomsatwar.registry.DungeonMonsters.init(); // seit 3.2.11: die Gegner der Dungeons (Spawn-Eier)
@@ -135,6 +136,7 @@ public final class KingdomsAtWar {
         ModEntities.ENTITIES.register(modBus);
         io.github.sirschrolli.kingdomsatwar.registry.Dungeons.MAP_DECORATIONS.register(modBus);   // seit 3.2.9: das Zeichen der Dungeonkarten
         io.github.sirschrolli.kingdomsatwar.enchant.ModEnchantments.EFFECTS.register(modBus);
+        io.github.sirschrolli.kingdomsatwar.registry.Locks.RECIPES.register(modBus);   // seit 1.1: Bücher abschreiben
         ModParticles.PARTICLE_TYPES.register(modBus);
         io.github.sirschrolli.kingdomsatwar.registry.ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         io.github.sirschrolli.kingdomsatwar.registry.Camps.POI_TYPES.register(modBus);   // seit 3.0.6: Zelte und Feldküchen

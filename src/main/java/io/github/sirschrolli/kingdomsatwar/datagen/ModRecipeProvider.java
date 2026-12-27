@@ -71,6 +71,38 @@ public class ModRecipeProvider extends RecipeProvider {
         mirrorRecipes();
         secretRecipes();
         jailRecipes();
+        lockRecipes();
+    }
+
+    /**
+     * Wünsche zu 1.1: das Leere verzauberte Buch, ein Buch in acht Goldmünzen. Damit schreibt man „Reparatur“ ab: das leere Buch in die Mitte,
+     * das Buch mit Reparatur (und mit nichts sonst) darüber, auf die sieben übrigen Felder Erfahrungsfläschchen – die Vorlage bleibt liegen.
+     */
+    private void lockRecipes() {
+        Item blank = io.github.sirschrolli.kingdomsatwar.registry.Locks.BLANK_ENCHANTED_BOOK.get();
+        Item gold = ModItems.GOLD_COIN.get();
+        shaped(RecipeCategory.MISC, blank)
+                .pattern("GGG").pattern("GBG").pattern("GGG")
+                .define('G', gold)
+                .define('B', Items.BOOK)
+                .unlockedBy(getHasName(gold), has(gold))
+                .save(output, key("blank_enchanted_book"));
+
+        var enchantments = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+        enchantments.set(this.output.lookup(Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.MENDING), 1);
+        var mending = enchantments.toImmutable();
+        var stored = net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS;
+        Ingredient original = net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(false, stored, mending, Items.ENCHANTED_BOOK);
+        var pattern = net.minecraft.world.item.crafting.ShapedRecipePattern.of(java.util.Map.of('M', original, 'B', Ingredient.of(blank),
+                'X', Ingredient.of(Items.EXPERIENCE_BOTTLE)), "XMX", "XBX", "XXX");
+        var result = new net.minecraft.world.item.ItemStackTemplate(Items.ENCHANTED_BOOK,
+                net.minecraft.core.component.DataComponentPatch.builder().set(stored, mending).build());
+        var unlock = new net.minecraft.data.recipes.RecipeUnlockAdvancementBuilder();
+        unlock.unlockedBy(getHasName(blank), has(blank));
+        ResourceKey<Recipe<?>> id = key("mending_book_copy");
+        this.output.accept(id, new io.github.sirschrolli.kingdomsatwar.enchant.CopyingRecipe(new Recipe.CommonInfo(true),
+                new net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo(net.minecraft.world.item.crafting.CraftingBookCategory.MISC, ""),
+                pattern, original, result), unlock.build(this.output, id, RecipeCategory.MISC));
     }
 
     /**

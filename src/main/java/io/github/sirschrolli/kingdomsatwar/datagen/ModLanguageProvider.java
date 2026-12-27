@@ -95,6 +95,7 @@ public class ModLanguageProvider extends LanguageProvider {
         TourneyLang.register(this::text);
         CampLang.register(this::text);
         GardenLang.register(this::text);
+        LockLang.register(this::text);           // seit 1.1: Leeres verzaubertes Buch, Fassschloss
         MirrorLang.register(this::text);
         SecretLang.register(this::text);
         JailLang.register(this::text);
