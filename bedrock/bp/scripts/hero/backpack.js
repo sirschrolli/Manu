@@ -12,6 +12,7 @@ import { sound } from "../core/fx.js";
 import { menuEntry } from "../core/hub.js";
 import { loreLines, relore } from "../core/lore.js";
 import { list } from "../core/menu.js";
+import { onUse, stillHeld } from "../core/press.js";
 import { struck } from "../core/ray.js";
 import { actionbar, join, lines, t } from "../core/text.js";
 import { every, guard, later, report, soon } from "../core/time.js";
@@ -281,8 +282,9 @@ export const gather = () => {
 world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => initialSpawn && later(20, gather, "Rucksäcke suchen"));
 
 // ------------------------------------------------------------------------------------------------ Benutzen, Fenster, Befehl
-world.afterEvents.itemUse.subscribe(guard("Rucksack", ({ source: player, itemStack }) => {
-  if (!isPack(itemStack) || player.isSneaking) return;
+onUse(guard("Rucksack", ({ source: player, itemStack }) => {
+  // (wer die Taste länger hält oder doppelt klickt, räumte ihn sonst mit dem zweiten Mal wieder fort – und wer ihn eben geöffnet hat, dem klappte er vor der Nase zu)
+  if (!isPack(itemStack) || player.isSneaking || sessionOf(player)?.open || stillHeld(player)) return;
   const slot = player.selectedSlotIndex;
   soon(() => player.isValid && isPack(bagOf(player).getItem(slot)) && place(player, slot), "Rucksack hinstellen");
 }));

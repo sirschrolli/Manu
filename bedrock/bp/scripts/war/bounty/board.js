@@ -4,9 +4,9 @@ import { block } from "../../core/components.js";
 import { price as money } from "../../core/coins.js";
 import { sound } from "../../core/fx.js";
 import { drawn, list } from "../../core/menu.js";
+import { onUse } from "../../core/press.js";
 import { join, lines, t } from "../../core/text.js";
 import { guard, soon } from "../../core/time.js";
-import { world } from "@minecraft/server";
 import { consume, handOf } from "../touch.js";
 import { BROKEN, CAMPED, CAPTURED, CLOSED, OVER, POSTER, RING, WAITING, gangName, offers, take, turnIn, wantedOn, wayTo } from "./gangs.js";
 
@@ -65,6 +65,6 @@ block("kingdomsatwar:wanted_board", {
     openBoard(player, dimension, b.location);
   },
 });
-world.afterEvents.itemUse.subscribe(guard("Steckbrief", ({ source, itemStack }) => {
+onUse(guard("Steckbrief", ({ source, itemStack }) => {
   if (itemStack.typeId === POSTER && source.typeId === "minecraft:player") soon(() => openPoster(source, itemStack), "Steckbrief");
 }));

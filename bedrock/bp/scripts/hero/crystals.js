@@ -1,10 +1,11 @@
 // Herz- und Manakristalle (hero/Crystals, CrystalItem der Java-Mod): Wer einen benutzt, hat für immer ein halbes Herz oder zehn Mana mehr, höchstens
 // fünfzig von jeder Sorte. Sie wachsen selten in Höhlen, liegen in Truhen, und mancher Boss hinterlässt einen. Was aufgenommen ist, bleibt auch nach
 // dem Tod. (Halbe Herzen zeigt Bedrock nicht: Es zeigt ganze Herzenpaare, und dazwischen tut jeder Treffer etwas weniger weh, siehe core/stats.js.)
-import { GameMode, world } from "@minecraft/server";
+import { GameMode } from "@minecraft/server";
 import { wave } from "../core/arm.js";
 import { heal } from "../core/combat.js";
 import { addMana, maxMana } from "../core/mana.js";
+import { onUse } from "../core/press.js";
 import { onJoin, setStats } from "../core/stats.js";
 import { actionbar, t } from "../core/text.js";
 import { guard, later, soon } from "../core/time.js";
@@ -54,7 +55,7 @@ function celebrate(player, kind) {
 /** „10½“ */
 const hearts = points => (Math.round(points) % 2 ? `${Math.floor(points / 2)}½` : String(Math.round(points) / 2));
 
-world.afterEvents.itemUse.subscribe(guard("Kristall", ({ source: player, itemStack }) => {
+onUse(guard("Kristall", ({ source: player, itemStack }) => {
   const kind = KINDS[itemStack.typeId], slot = player.selectedSlotIndex;
   if (!kind) return;
   soon(() => {

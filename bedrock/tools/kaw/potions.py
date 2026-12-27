@@ -203,8 +203,7 @@ def run(ctx, write) -> list:
             if shape == "potion":
                 components |= {"minecraft:food": {"nutrition": 0, "saturation_modifier": 0, "can_always_eat": True, "using_converts_to": "minecraft:glass_bottle"},
                                "minecraft:use_animation": "drink", "minecraft:use_modifiers": {"use_duration": 1.6, "movement_modifier": 0.35}}
-            else:
-                components["minecraft:interact_button"] = True
+            else:                       # (ohne Knopf fürs Handy: Mit ihm flöge er nicht, sobald das Fadenkreuz auf jemandem liegt, siehe USABLE in items.py)
                 values["lingering"] = shape == "lingering_potion"
             write(item, components, "potion" if shape == "potion" else "throw_potion", values)
             names.append(item)

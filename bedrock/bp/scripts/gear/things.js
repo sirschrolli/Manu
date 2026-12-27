@@ -2,6 +2,7 @@
 // Herz der Schatten, Rissschlüssel). Was andere Themen dazu wissen – wo das Atoll liegt, wie ein Tor aufgeht –, fragen wir über core/bus.js.
 import { ask, emit } from "../core/bus.js";
 import { apply } from "../core/effects.js";
+import { stillHeld } from "../core/press.js";
 import { actionbar, t } from "../core/text.js";
 import { flatOf, ringOf } from "../magic/fx.js";
 import { consume, creative, foe, fx, gear, hostile, inHand, near, snd } from "./lib.js";
@@ -145,7 +146,8 @@ function plan(player, stack) {
   emit("survey", { player, dimension, min, max });          // der Baumeister der Siedlung zeichnet daraus den Plan
 }
 gearItem("surveyors_rod", {
-  use: ({ player, stack, sneaking }) => void (sneaking && plan(player, stack)),
+  // (wer die Taste länger hält, löschte sonst mit dem zweiten Mal, was er eben gewählt hat, oder bestellte den Plan zweimal)
+  use: ({ player, stack, sneaking }) => void (sneaking && !stillHeld(player) && plan(player, stack)),
   on({ player, stack, sneaking, dimension }, { block }) {
     if (sneaking) return void plan(player, stack);
     const at = { dimension: dimension.id, ...block.location }, a = corner(stack, FIRST), b = corner(stack, SECOND), { x, y, z } = block.location;

@@ -115,6 +115,7 @@
 //   first_village      from                         der Ort des Dorfs, zu dem neue Spieler zuerst sollen, „search“, solange es noch gesucht wird – oder nichts   Geschichte (story/first.js)
 //   talents            player                       { free, spent }: freie und vergebene Talentpunkte           Held
 //   menu_key           player                       die Zahl, die das Menü öffnet (nur, wer mit der Tastatur spielt)      Held
+//   ability_key        player, slot                 ja, wenn dieser Platz für ihn gerade die Taste der Fähigkeit ist (geduckt auf die Chronik)      Held
 //   companions         player                       wie viele Tiere ihm gehören                                 Begleiter
 //   tames              id                           womit man ein solches Tier zähmt (Kennung des Futters)      Begleiter
 //   quest_target       player                       { name, x, y, z }, wohin ihn seine Questreihe gerade führt (Oberwelt)      Geschichte (story/chains.js)
@@ -132,6 +133,7 @@
 //   no_hearts          player                       ja, solange er sein Leben nicht sehen darf (ein Fluch): Die Leiste bleibt dann leer      Dungeons
 //   jewels_silent      player                       ja, solange ein Fluch allen Schmuck verstummen lässt        Dungeons
 //   no_ability         player                       ja, wenn er gerade keine Fähigkeit einsetzen kann (sagt ihm selbst, warum)       Vampir
+//   no_use             player, stack                ja, wenn er diesen Gegenstand gerade nicht benutzen kann (sagt ihm selbst, warum; core/press.js fragt, wo das Spiel `itemUse` nicht meldet)      Dungeons
 //   shot_item          player                       welchen Pfeil der Mod sein letzter Schuss gerade verbrauchte               Ausrüstung (gear/bows.js)
 //   potion_time        player, bonus                Faktor auf die Dauer jedes Tranks (getrunken, geworfen, als Wolke; auch für Wesen); `bonus`: Zuschlag des Trinkenden     Held (Härte der Welt)
 //   plant_rests        (der Block selbst)           ja, wenn diese Pflanze diesmal ruht, statt zu wachsen: Härte der Welt und Winter     Ereignisse (fields.js)

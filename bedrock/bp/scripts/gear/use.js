@@ -19,8 +19,9 @@ import { wave } from "../core/arm.js";
 import { on } from "../core/bus.js";
 import { alive, passed } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
-import { actionbar, t } from "../core/text.js";
-import { every, guard, later, report, soon } from "../core/time.js";
+import { deaf, onBlock, onTap, onUse } from "../core/press.js";
+import { actionbar, decimal, t } from "../core/text.js";
+import { every, guard, later, report } from "../core/time.js";
 import { GEAR } from "../data/gear.js";
 import { SLOW, WEAPONS } from "../data/magic.js";
 import { whileWorn } from "./armor.js";
@@ -65,9 +66,13 @@ function run(name, what, fn, ...args) {
 /** Wann jeder zuletzt etwas benutzt hat – das Spiel meldet ein Antippen mit Blick auf einen Block manchmal doppelt. */
 const last = new Map();
 
+/** Eine Kunst, aus der nichts wird, sagt warum (in Java steht man dann ratlos da): „target“ kein Ziel, „room“ kein Platz, „ground“ nicht auf festem Boden, „far“ zu weit weg. */
+export const miss = (player, why, ...args) => void actionbar(player, "§7", t(`kaw.ausruestung.miss.${why}`, ...args));
+
 function use(player, stack) {
   const definition = definitionOf(stack);
   if (!definition?.use || !alive(player) || spectator(player)) return;
+  if (definition.on && onBlock(player)) return;          // (der Klick galt einem Block: Das kommt gleich, siehe tapBlock)
   const now = system.currentTick;
   if (now - (last.get(player.id) ?? -10) < 4 || cooling(player, stack) > 0) return;
   last.set(player.id, now);
@@ -79,7 +84,8 @@ function worked(player, stack, ticks) {
   cool(player, stack, ticks);
   wave(player);
 }
-world.afterEvents.itemUse.subscribe(guard("Antippen", ({ source, itemStack }) => use(source, itemStack)));
+// (`target`: Das Fadenkreuz liegt auf einem Wesen, und das Spiel sagte nichts dazu, siehe core/press.js)
+onUse(guard("Antippen", ({ source, itemStack, target }) => void (target && definitionOf(itemStack)?.hold ? tap(source, itemStack) : use(source, itemStack))));
 
 /** Blöcke, die sich selbst angesprochen fühlen: Dort gilt das Antippen ihnen, nicht der Waffe. */
 const TALKS = /chest|barrel|shulker|door|gate|button|lever|table|furnace|smoker|anvil|enchant|brewing|beacon|hopper|dispenser|dropper|loom|grindstone|stonecutter|lectern|bed$|bell|jukebox|noteblock|repeater|comparator|daylight|sign|cauldron|composter|pot$|campfire|anchor|crafter|bookshelf|frame|cake|dragon_egg/;
@@ -92,14 +98,14 @@ function holdsOn(player, { x, y, z }) {
   pressed.set(player.id, { spot, at: now });
   return own?.spot === spot && now - own.at <= 8;
 }
-// `playerInteractWithBlock` meldet nur Blöcke, die selbst etwas tun; dieses hier kommt bei jedem Block
-world.afterEvents.itemStartUseOn.subscribe(guard("Antippen am Block", ({ source: player, itemStack: stack, block, blockFace: face }) => {
+/** Jemand tippt mit einem Stück auf einen Block (Proben rufen es selbst auf: Einen echten Klick auf einen Block meldet ein simulierter Spieler nur zum Teil). */
+export function tapBlock(player, stack, block, face) {
   const definition = definitionOf(stack);
   if (!player.isSneaking && talks(block.typeId)) return;
   // Wer am Handy auf einen Block tippt, statt den Knopf zu drücken: Kommt danach kein „Halten“, war es ein kurzes Antippen
-  if (definition?.hold) return void later(3, () => system.currentTick - (started.get(player.id) ?? -100) > 5 && brief(player, stack), "Antippen am Block");
+  if (definition?.hold) return void later(3, () => tap(player, stack), "Antippen am Block");
   if (!definition?.use && !definition?.on) return;
-  const instead = () => definition.use && later(1, () => use(player, stack), "Antippen am Block");
+  const instead = () => definition.use && later(definition.on ? 2 : 1, () => use(player, stack), "Antippen am Block");
   if (!definition.on) return void instead();
   if (holdsOn(player, block)) return;
   if (!alive(player) || spectator(player) || system.currentTick - (last.get(player.id) ?? -10) < 4 || cooling(player, stack) > 0) return;
@@ -107,7 +113,9 @@ world.afterEvents.itemStartUseOn.subscribe(guard("Antippen am Block", ({ source:
   if (result === false) return void instead();
   last.set(player.id, system.currentTick);
   worked(player, stack, result);
-}));
+}
+// (`ours`: Das Spiel sagte nichts dazu. Dann zählt es nur für das, was an Blöcken etwas tut – alles andere meldet es als `itemUse`)
+onTap(guard("Antippen am Block", ({ source, itemStack, block, blockFace, ours }) => void (ours && !definitionOf(itemStack)?.on || tapBlock(source, itemStack, block, blockFace))));
 
 // ------------------------------------------------------------------------------------------- Halten und loslassen
 /** Spieler -> { stack, since, definition } */
@@ -138,8 +146,11 @@ function finish(player) {
 }
 /** Nur angetippt: gleich wieder losgelassen. */
 const brief = (player, stack) => player.isValid && !holding.has(player.id) && inHand(player)?.typeId === stack.typeId && begin(player, stack) && finish(player);
+/** Nur der Druck kam an: War kein „Halten“ dabei, war es ein kurzes Antippen. */
+const tap = (player, stack) => system.currentTick - (started.get(player.id) ?? -100) > 5 && brief(player, stack);
 
-world.afterEvents.itemStartUse.subscribe(guard("Halten", ({ source, itemStack }) => void begin(source, itemStack)));
+// (`deaf`: Der Klick galt dem Soldaten vor ihm, nicht dem Stab in seiner Hand)
+world.afterEvents.itemStartUse.subscribe(guard("Halten", ({ source, itemStack }) => void (deaf(source) || begin(source, itemStack))));
 world.afterEvents.itemReleaseUse.subscribe(guard("Loslassen", ({ source }) => finish(source)));
 world.afterEvents.itemStopUse.subscribe(guard("Abgebrochen", ({ source: player }) => {
   later(1, () => {
@@ -178,8 +189,17 @@ world.afterEvents.playerSwingStart.subscribe(guard("Ausholen", ({ player, swingS
 export function strength(player, stack, at) {
   const interval = SLOW[short(stack?.typeId)];
   if (!interval) return 1;
-  const [last = -100, before = -100] = swings.get(player.id) ?? [], since = at === undefined ? system.currentTick - last : at - (last >= at ? before : last);
+  // (kommt der Schwung über die Leitung einen Tick vor seinem Hieb an, ist es dessen eigener: Er zählt nicht)
+  const now = at ?? system.currentTick, [last = -100, before = -100] = swings.get(player.id) ?? [], since = now - (last >= now - (at === undefined ? 1 : 0) ? before : last);
   return Math.min(1, (since + 0.5) / interval);
+}
+/** Spieler -> übereilte Hiebe hintereinander. In Java zeigt ein Balken am Fadenkreuz, wie weit man ausgeholt hat; hier gibt es ihn nicht, und wer klickt, so schnell er kann, wundert sich,
+ *  dass der Morgenstern kaum kratzt. Beim dritten Mal erfährt er es, je Waffe einmal in der Sitzung. */
+const hurried = new Map(), HASTY = 0.7;
+function hasty(player, stack, full) {
+  const n = full < HASTY ? (hurried.get(player.id) ?? 0) + 1 : 0, name = short(stack.typeId);
+  hurried.set(player.id, n);
+  if (n >= 3 && ready(player, `hasty_${name}`, 72000)) actionbar(player, "§e", t("kaw.ausruestung.hasty", t(`item.kingdomsatwar:${name}`), decimal(SLOW[name] / 20, 1)));
 }
 
 /** Der letzte Hieb jedes Spielers: Was vor dem Schaden galt (Sprungschlag, Wucht), braucht man danach noch. */
@@ -204,23 +224,14 @@ onDamage("Waffen: nicht ausgeholt", 16, hit => {
   const now = hit.melee && !hit.scripted ? struck.get(hit.attacker.id) : undefined;
   if (now?.tick !== hit.now) return;
   if (now.full < 1) hit.amount *= 0.2 + now.full * now.full * 0.8;
-  hurried(hit.attacker, now.full < 0.5);
 });
-/** In Java zeigt das Fadenkreuz, wie weit man ausgeholt hat; Bedrock kennt keine Pause zwischen den Hieben. Wer mit dem Kriegshammer losklickt wie mit jedem Schwert (viermal je Sekunde),
- *  trifft jedes Mal nur mit einem Viertel – und erfuhr nie, warum. Nach drei übereilten Hieben sagt es ihm das Spiel, höchstens alle zehn Minuten. Spieler -> übereilte Hiebe in Folge */
-const hasty = new Map();
-function hurried(player, weak) {
-  const row = weak ? (hasty.get(player.id) ?? 0) + 1 : 0;
-  hasty.set(player.id, row);
-  if (row >= 3 && ready(player, "heavy_hint", 12000)) soon(() => player.isValid && actionbar(player, "§7", t("kaw.ausruestung.heavy")), "Schwere Waffe");
-}
-
 afterDamage("Waffen", hit => {
   if (!hit.melee || hit.scripted || !isPlayer(hit.attacker)) return;
   const stack = hit.weapon, definition = definitionOf(stack);
   const note = struck.get(hit.attacker.id), before = note && hit.now - note.tick <= 3 ? note : undefined;       // (ein weitergereichter Hieb kommt einen Tick später an)
   const blow = GEAR[short(stack?.typeId)]?.knockback;
   if (blow && hit.target.isValid) knock(hit.attacker, hit.target, blow);
+  if (before && short(stack?.typeId) in SLOW) hasty(hit.attacker, stack, before.full);
   if (!definition?.hit) return;
   run(stack.typeId, "hit", definition.hit, context(hit.attacker, stack, { target: hit.target, amount: hit.amount, falling: before?.falling ?? false, full: (before?.full ?? 1) > 0.9 }));
 });
@@ -253,7 +264,7 @@ whileWorn("In der Hand", 10, own => !!(items.get(own.main)?.held || items.get(ow
 });
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
-  for (const map of [last, holding, started, swings, hasty]) map.delete(playerId);
+  for (const map of [last, holding, started, swings, hurried]) map.delete(playerId);
 });
 
 export const isWeapon = stack => short(stack?.typeId) in WEAPONS;

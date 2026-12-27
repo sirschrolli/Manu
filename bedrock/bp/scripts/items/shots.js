@@ -245,13 +245,15 @@ function shatter(shot) {
 // ------------------------------------------------------------------------------------------------ Danach: liegen, aufheben, um die Beine hängen
 const lying = new Map();
 
+/** Aufheben kann es, wer es fast berührt: Java macht die Gestalt des Spielers dafür einen Block breiter und einen halben höher. (Gemessen ab seinen Füßen wäre, was in Kopfhöhe in der Wand steckt, unerreichbar.) */
+const touches = ({ location: { x, y, z } }, { location: at }) => Math.abs(x - at.x) <= 1.5 && Math.abs(z - at.z) <= 1.5 && at.y >= y - 1 && at.y <= y + 2.3;
 /** Steckt es, darf jeder es aufheben; nach einer Minute ist es fort. */
 function lie(shot, item) {
   if (!shot.getProperty(STUCK)) return;
   const since = lying.get(shot.id) ?? lying.set(shot.id, system.currentTick).get(shot.id), age = system.currentTick - since;
   if (age > LIES) return void shot.remove();
   if (age < 8) return;
-  const near = shot.dimension.getPlayers({ location: shot.location, maxDistance: 1.6 }).find(alive);
+  const near = shot.dimension.getPlayers({ location: shot.location, maxDistance: 3.2 }).find(player => alive(player) && touches(player, shot));
   if (!near) return;
   if (!shot.getDynamicProperty("kaw:free")) {
     const note = shot.getDynamicProperty(NOTE);

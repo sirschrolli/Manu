@@ -9,6 +9,7 @@ import { emit } from "../core/bus.js";
 import { block as blockPart } from "../core/components.js";
 import { particle, soundTo } from "../core/fx.js";
 import { list, windowOpen } from "../core/menu.js";
+import { onUse } from "../core/press.js";
 import { book } from "../core/store.js";
 import { actionbar, join, lines, t } from "../core/text.js";
 import { every, guard, report, soon, wait } from "../core/time.js";
@@ -338,7 +339,7 @@ export async function open(player) {
     reading.delete(player.id);
   }
 }
-world.afterEvents.itemUse.subscribe(guard("Rätselkarte", ({ source, itemStack }) => {
+onUse(guard("Rätselkarte", ({ source, itemStack }) => {
   if (itemStack.typeId === MAP && source.typeId === "minecraft:player") soon(() => source.isValid && open(source), "Rätselkarte");
 }));
 // Am Rätselstein liest man die Karte auch, wenn man ihn mit ihr antippt

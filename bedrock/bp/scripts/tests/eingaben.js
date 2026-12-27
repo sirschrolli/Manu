@@ -189,7 +189,7 @@ probe("eingaben_waffen", async ({ ok, player, dimension, at, wait }) => {
   const hurried = [];
   await wait(40);
   for (let i = 0; i < 4; i++) hurried.push(await blow()), await wait(3);
-  ok(hurried[0] > full - 1 && hurried[3] < full * 0.5 && resting(me, "heavy_hint") > 0, `losgeklickt: ${hurried}, und er erfährt es (${resting(me, "heavy_hint")})`);
+  ok(hurried[0] > full - 1 && hurried[3] < full * 0.5 && resting(me, "hasty_draconium_warhammer") > 0, `losgeklickt: ${hurried}, und er erfährt es (${resting(me, "hasty_draconium_warhammer")})`);
   world.afterEvents.playerSwingStart.unsubscribe(seen);
   dimension.getBlock(rock).setType("minecraft:air");
   await s.reset();

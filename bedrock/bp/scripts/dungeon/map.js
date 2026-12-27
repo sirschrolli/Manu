@@ -1,10 +1,11 @@
 // Der Segen „Kartograph“: Wer den Dungeon betritt, findet eine Karte in seinem Gepäck. Antippen öffnet sie: die ganze Ebene, auf der man steht, Raum für
 // Raum – Gänge schmal, Fallenräume orange, Schatzkammern golden, die Halle des Wächters rot mit einem Kreuz. Verborgene Kammern zeigt auch sie nicht. Sie
 // gehört zum Dungeon: Beim Hinausgehen bleibt sie zurück. (Die Karten von Minecraft kann ein Script nicht bemalen, darum ist sie ein Fenster.)
-import { ItemStack, world } from "@minecraft/server";
+import { ItemStack } from "@minecraft/server";
 import { hand } from "../core/coins.js";
 import { sound } from "../core/fx.js";
 import { list } from "../core/menu.js";
+import { onUse } from "../core/press.js";
 import { join, lines, t } from "../core/text.js";
 import { guard } from "../core/time.js";
 import { bane } from "./banes.js";
@@ -64,7 +65,7 @@ export async function unroll(player) {
     join(legend("§f", "you"), "  ", legend("§e", "mates")), join(legend("§c", "lair"), "  ", legend("§p", "treasure")), join(legend("§v", "traps"), "  ", legend("§b", "stairs")));
   await list(player, { title: t("item.kingdomsatwar.dungeon_map", dungeon.name), body, entries: [{ text: t("kaw.map.close"), run: () => undefined }] });
 }
-world.afterEvents.itemUse.subscribe(guard("Dungeonkarte", ({ source, itemStack }) => {
+onUse(guard("Dungeonkarte", ({ source, itemStack }) => {
   if (itemStack?.typeId === CHART) unroll(source);
 }));
 

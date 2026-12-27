@@ -2,12 +2,12 @@
 //
 // Für die Siedlung (Fischer): bagOf(player) -> { level, capacity, total } oder undefined, upgradePrice(level) in Bronze, upgrade(player) -> wahr/falsch,
 // takeFish(player, rarity, count) -> wahr, wenn so viele Fische dieser Seltenheit aus Beutel und Inventar genommen wurden.
-import { world } from "@minecraft/server";
 import { fishName, fishStack, refresh } from "./stack.js";
 import { price, stash } from "../core/coins.js";
 import { loreLines, relore } from "../core/lore.js";
 import { sound } from "../core/fx.js";
 import { list } from "../core/menu.js";
+import { onUse } from "../core/press.js";
 import { actionbar, join, lines, t } from "../core/text.js";
 import { guard, soon } from "../core/time.js";
 import { buyPrice, discount } from "../core/trade.js";
@@ -131,7 +131,7 @@ function open(player) {
     ],
   });
 }
-world.afterEvents.itemUse.subscribe(guard("Fischbeutel", ({ source, itemStack }) => {
+onUse(guard("Fischbeutel", ({ source, itemStack }) => {
   if (itemStack.typeId === BAG) soon(() => open(source), "Fischbeutel");
 }));
 

@@ -7,6 +7,7 @@ import { answer, emit } from "../core/bus.js";
 import { particle, sound } from "../core/fx.js";
 import { menuEntry } from "../core/hub.js";
 import { list } from "../core/menu.js";
+import { onUse } from "../core/press.js";
 import { stat } from "../core/stats.js";
 import { book } from "../core/store.js";
 import { actionbar, decimal, join, lines, t } from "../core/text.js";
@@ -66,7 +67,7 @@ export const dishOnCard = stack => {
   return dish.has(id) ? id : undefined;
 };
 
-world.afterEvents.itemUse.subscribe(guard("Rezeptkarte", ({ source: player, itemStack }) => {
+onUse(guard("Rezeptkarte", ({ source: player, itemStack }) => {
   if (itemStack.typeId !== CARD) return;
   const id = dishOnCard(itemStack);
   if (!id) return;

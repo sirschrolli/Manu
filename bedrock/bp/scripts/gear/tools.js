@@ -3,6 +3,7 @@
 // Erfahrung – und nur, wo er darf (`may_break`). Zahlen aus item/armory der Java-Mod.
 import { BlockPermutation, BlockTypes, BlockVolume, ItemStack, system, world } from "@minecraft/server";
 import { ask, emit } from "../core/bus.js";
+import { onTap } from "../core/press.js";
 import { every, guard, later } from "../core/time.js";
 import { isBlade } from "../core/webs.js";
 import { ORES } from "../data/foes.js";
@@ -181,7 +182,7 @@ const WORK = [
   ["minecraft:is_hoe", id => (SOIL.test(id) ? "kingdomsatwar:shadow_farmland" : undefined), "HOE_TILL", true],
   ["minecraft:is_shovel", id => (SOIL.test(id) ? "kingdomsatwar:shadow_path" : undefined), "SHOVEL_FLATTEN", true],
 ];
-world.afterEvents.itemStartUseOn.subscribe(guard("Werkzeuge", ({ source: player, itemStack: tool, block, blockFace: face }) => {
+onTap(guard("Werkzeuge", ({ source: player, itemStack: tool, block, blockFace: face }) => {
   const id = block.typeId;
   if (!tool || !id.startsWith("kingdomsatwar:")) return;
   for (const [tag, turn, sound, open] of WORK) {

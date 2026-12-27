@@ -9,6 +9,7 @@ import { apply } from "../core/effects.js";
 import { sound } from "../core/fx.js";
 import { onTouch } from "../core/device.js";
 import { drawn, list } from "../core/menu.js";
+import { onUse } from "../core/press.js";
 import { gone, mark } from "../core/screen.js";
 import { playerBook } from "../core/store.js";
 import { actionbar, join, lines, t } from "../core/text.js";
@@ -212,7 +213,7 @@ export function openChart(player) {
     }),
   });
 }
-world.afterEvents.itemUse.subscribe(guard("Sternkarte", ({ itemStack, source }) => {
+onUse(guard("Sternkarte", ({ itemStack, source }) => {
   if (itemStack.typeId !== "kingdomsatwar:star_chart") return;
   sound(source.dimension, "BOOK_PAGE_TURN", source.location, { volume: 1, pitch: 0.8 });
   soon(() => openChart(source));

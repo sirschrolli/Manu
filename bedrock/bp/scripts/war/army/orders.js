@@ -2,12 +2,12 @@
 //   auf einen Gegner      Angriff            auf den Boden     Stellung halten (geduckt: Streife)
 //   in den Himmel         alle folgen        geduckt in den Himmel: das Menü mit allen Befehlen, Aufstellung und Auswahl der Truppen
 //   auf eine eigene Belagerungswaffe: bemannen, zielen, abziehen (siege/crew.js meldet sich mit `onBaton` an)
-import { system, world } from "@minecraft/server";
+import { system } from "@minecraft/server";
 import { wave } from "../../core/arm.js";
 import { alive } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
 import { list } from "../../core/menu.js";
-import { stillHeld } from "../../core/press.js";
+import { onUse, stillHeld } from "../../core/press.js";
 import { lookedAt } from "../../core/ray.js";
 import { playerBook } from "../../core/store.js";
 import { actionbar, t } from "../../core/text.js";
@@ -167,7 +167,7 @@ export function useBaton(player) {
   if (target.at) return hold(player, target.at, sneaking);
   return sneaking ? openBaton(player) : follow(player);
 }
-world.afterEvents.itemUse.subscribe(guard("Kommandostab", ({ source, itemStack }) => {
+onUse(guard("Kommandostab", ({ source, itemStack }) => {
   if (itemStack?.typeId === BATON && source.typeId === "minecraft:player" && !stillHeld(source)) soon(() => source.isValid && useBaton(source), "Kommandostab");
 }));
 export const commandOf = player => settings.of(player);

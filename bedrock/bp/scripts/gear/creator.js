@@ -8,7 +8,7 @@ import { burstOf, circle, flash, pillar, shake, shock } from "../magic/fx.js";
 import { aimed, away, ahead, body, burn, eyes, foe, fx, gear, hostile, inflict, near, pierce, roll, short, shove, sight, snd, strike, undead } from "./lib.js";
 import { whileWorn } from "./armor.js";
 import { shoot } from "./shots.js";
-import { gearItem } from "./use.js";
+import { gearItem, miss } from "./use.js";
 
 const GOLD = 0xffd24a, HOLY = 0xffe89a;
 const up = (at, y) => ({ x: at.x, y: at.y + y, z: at.z });
@@ -34,7 +34,7 @@ gearItem("creator_scepter", {
       return 10;
     }
     const hit = sight(dimension, from, look, 32);
-    if (!hit.block) return undefined;
+    if (!hit.block) return miss(player, "far");
     lightPillar(ctx, hit.at);
     return 120;
   },

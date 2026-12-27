@@ -49,11 +49,12 @@ SLOTS = {"head": ("slot.armor.head", "armor_head"), "chest": ("slot.armor.chest"
 TOOLS = {"pickaxe", "axe", "shovel", "hoe"}
 COMPOST = {"low": 30, "low_medium": 50, "medium": 65, "medium_high": 85, "always_add_one": 100}
 FUEL = {"minecraft:cooking/time_coal": 80, "minecraft:cooking/time_blaze_rod": 120, "minecraft:cooking/time_wood_blocks": 15}
-#: Klassen der Java-Mod, deren Gegenstände man benutzt (auf dem Handy zeigt das Spiel dafür einen Knopf)
+#: Klassen der Java-Mod, deren Gegenstände man benutzt: Auf dem Handy zeigt das Spiel dafür einen Knopf. Den bekommt nichts, was man gegen jemanden richtet (Waffen mit einer Kunst, Stäbe, Netz,
+#: Basiliskenauge, Kommandostab; ebenso die Wurftränke in potions.py): Was einen Knopf hat, meldet das Spiel seit 26.20 nicht mehr, sobald das Fadenkreuz auf einem Wesen liegt, auch nicht mit Maus
+#: und Tasten – im Nahkampf ging also keine Kunst los. (Am Handy tippt man damit in die Luft wie mit einem Schneeball.)
 USABLE = re.compile(r"\.(CoinItem|CrystalItem|DragonHornItem|TideHornItem|SoulChimeItem|DragonCompassItem|WaystoneCompassItem|DepthCompassItem|ChronicleItem|ReturnScrollItem"
                     r"|MasterDieItem|StarChartItem|RiddleMapItem|ExpeditionNoteItem|WantedPosterItem|RecipeCardItem|TarotCardItem|ShadowHeartItem|RiftKeyItem|FaeDustItem|BlueprintItem"
-                    r"|SurveyorsRodItem|CommandBatonItem|SiegeKitItem|AetheritStaffItem|BackpackItem|FishBagItem|AccessoryItem|BasiliskEyeItem|GarmentItem|QuintainItem|SealShardItem"
-                    r"|ParoleItem|RoomKeyItem|VolcanicAshItem|GoalMapItem|\w+(Staff|Blade|Maul|Fork|Star|Whip|Hammer|Sickle|Scythe|Fang|Hand|Anchor|Deck|Scepter|Crook|Seeker|Trident|Net)Item)$")
+                    r"|SurveyorsRodItem|SiegeKitItem|BackpackItem|FishBagItem|AccessoryItem|GarmentItem|QuintainItem|SealShardItem|ParoleItem|RoomKeyItem|VolcanicAshItem|GoalMapItem|OreSeekerItem)$")
 
 
 def kind(name: str, item: dict) -> str:
@@ -250,8 +251,10 @@ class Items:
         reach = values.get("entity_interaction_range", 0) + 3
         if (span := c.get("attack_range")) or reach > 3:
             span = span or {"max_reach": reach, "max_creative_reach": reach + 2, "hitbox_margin": 0.1}
+            # Knapp daneben gilt noch: Mojang gibt seinen eigenen Speeren in Bedrock dafür doppelt so viel wie in Java (0,25 statt 0,125) – was sich bewegt, steht auf dem Server nie genau
+            # dort, wo man es sieht. Mit Javas Maß stachen unsere öfter vorbei als ein Holzspeer
             out["minecraft:piercing_weapon"] = {"reach": {"min": span.get("min_reach", 0), "max": span["max_reach"]},
-                                                "creative_reach": {"min": span.get("min_creative_reach", 0), "max": span["max_creative_reach"]}, "hitbox_margin": span["hitbox_margin"]}
+                                                "creative_reach": {"min": span.get("min_creative_reach", 0), "max": span["max_creative_reach"]}, "hitbox_margin": max(0.25, span["hitbox_margin"])}
         if kinetic := c.get("kinetic_weapon"):
             conditions = {}
             for key in ("damage", "knockback", "dismount"):

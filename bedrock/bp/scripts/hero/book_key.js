@@ -12,7 +12,7 @@ import { openHub } from "../core/hub.js";
 import { inForm, windowOpen } from "../core/menu.js";
 import { t, tell } from "../core/text.js";
 import { every, guard, later, soon } from "../core/time.js";
-import { use } from "./abilities.js";
+import { chosen, use } from "./abilities.js";
 import { BOOK, bookKey, set, setting } from "./settings.js";
 
 /** So weit weg ist es sicher eine Zahl (ein schnelles Rad überspringt auch einmal einen Platz); so lange (Ticks) muss vorher Ruhe gewesen sein; so lange
@@ -65,6 +65,8 @@ world.afterEvents.playerHotbarSelectedSlotChange.subscribe(guard("Buch-Taste", (
     if (player.isValid && (sure || turned.get(player.id) === now && player.selectedSlotIndex === to) && free(player)) act(player, from, meant(player, now.at) ?? what);
   }, "Buch-Taste");
 }));
+// Liegt der Zauberstab neben der Chronik – auf der 8 oder, wie meistens, auf der 1 –, wäre Umschalt + 9 zugleich „nächster Zauber“ (magic/staff.js). Wer eine Fähigkeit hat, meint sie
+answer("ability_key", ({ player, slot }) => (bookKey(player) === slot + 1 && onKeyboard(player) && meant(player) === "ability" && free(player) && chosen(player) !== undefined) || undefined);
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   for (const map of [turned, sent, since, ducked]) map.delete(playerId);
 });

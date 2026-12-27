@@ -8,6 +8,7 @@ import { BlockTypes, BlockVolume, ItemStack, LocationWaypoint, WaypointTexture, 
 import { on } from "../../core/bus.js";
 import { everyone } from "../../core/everyone.js";
 import { sound } from "../../core/fx.js";
+import { onUse } from "../../core/press.js";
 import { book } from "../../core/store.js";
 import { actionbar, t } from "../../core/text.js";
 import { every, guard, report, soon } from "../../core/time.js";
@@ -179,7 +180,7 @@ export function decipher(player) {
   }
   return advance(key, leg);
 }
-world.afterEvents.itemUse.subscribe(guard("Kartenblatt", ({ itemStack, source }) => {
+onUse(guard("Kartenblatt", ({ itemStack, source }) => {
   if (itemStack.typeId === NOTE && source.typeId === "minecraft:player") soon(() => source.isValid && decipher(source), "Kartenblatt");
 }));
 

@@ -6,6 +6,7 @@ import { alive } from "../core/combat.js";
 import { luck as heroLuck } from "../core/effects.js";
 import { particle, sound } from "../core/fx.js";
 import { kind } from "../core/kinds.js";
+import { onUse } from "../core/press.js";
 import { raining, thundering } from "../core/sky.js";
 import { stat } from "../core/stats.js";
 import { actionbar, t } from "../core/text.js";
@@ -351,12 +352,15 @@ function pressed(player) {
 export function rodUsed(player) {
   if (pressed(player)) soon(() => player.isValid && useRod(player), "Angel");
 }
+const rodUsed = player => pressed(player) && soon(() => player.isValid && useRod(player), "Angel");
 /** Die Angel von Minecraft wirft bei uns denselben Schwimmer aus: Ihr eigener kann weder Lava noch Drill. */
 world.beforeEvents.itemUse.subscribe(guard("Angel", event => {
   if (!isRod(event.itemStack?.typeId) || playing(event.source)) return;
   event.cancel = true;
   rodUsed(event.source);
 }));
+// (steht ein Tier oder ein Boot vor ihm, meldet das Spiel unsere Angeln nicht, siehe core/press.js)
+onUse(guard("Angel", ({ source, itemStack, target }) => void (target && isRod(itemStack.typeId) && !playing(source) && rodUsed(source))));
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   presses.delete(playerId);
   const cast = casts.get(playerId);

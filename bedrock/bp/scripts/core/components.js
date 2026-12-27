@@ -1,7 +1,7 @@
 // Eigene Bausteine für Gegenstände, Blöcke und Befehle. Sie müssen beim Start angemeldet sein, noch bevor die Welt da ist – darum sammelt
 // dieses Modul sie ein und meldet sie auf einmal an. Im JSON steht der Baustein mit seinen Werten: "kingdomsatwar:heal": { "amount": 4 }.
 import { system, world } from "@minecraft/server";
-import { again, occupied } from "./press.js";
+import { again, deaf, occupied, onUse } from "./press.js";
 import { guard } from "./time.js";
 
 const items = new Map();
@@ -26,10 +26,18 @@ const calm = fn => (...args) => {
   }
 };
 
+/** Baustein -> was er beim Benutzen tut. Schweigt das Spiel, weil das Fadenkreuz auf einem Wesen liegt, erfährt er es von uns (core/press.js). */
+const handy = new Map();
+onUse(({ source, itemStack, target }) => {
+  if (!target) return;
+  for (const [id, use] of handy) if (itemStack.hasComponent(id)) use({ source, itemStack }, { params: itemStack.getComponent(id).customComponentParameters.params });
+});
 /** `item("kingdomsatwar:heal", { onUse(event, { params }) { … } })` */
 export function item(id, handler) {
   if (done) throw new Error(`${id} kommt zu spät`);
-  items.set(id, wrap(id, handler, calm));
+  const own = wrap(id, handler, calm), { onUse: use } = own;
+  items.set(id, use ? { ...own, onUse: (event, data) => (deaf(event.source) ? undefined : use(event, data)) } : own);
+  if (use) handy.set(id, use);
 }
 
 /** Hat schon jemand diesen Baustein angemeldet? `kind`: "item" oder "block". */

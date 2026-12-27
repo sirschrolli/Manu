@@ -9,7 +9,7 @@
 import { ItemStack, system, world } from "@minecraft/server";
 import { bossOf } from "../boss/core/define.js";
 import { adminEntry } from "../core/admin.js";
-import { answer, emit, on } from "../core/bus.js";
+import { answer, ask, emit, on } from "../core/bus.js";
 import { hand as give } from "../core/coins.js";
 import { alive } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
@@ -17,6 +17,7 @@ import { onTouch } from "../core/device.js";
 import { everyone } from "../core/everyone.js";
 import { menuEntry } from "../core/hub.js";
 import { loreLines, relore } from "../core/lore.js";
+import { lagOf } from "../core/lag.js";
 import { hasMana, mana, spendMana } from "../core/mana.js";
 import { drawn, grid, list } from "../core/menu.js";
 import { gone, mark } from "../core/screen.js";
@@ -346,17 +347,31 @@ function spellList(player, stack, slot) {
 menuEntry({ order: 120, text: t("gui.kingdomsatwar.spell_wheel"), icon: "textures/kaw/item/aetherit_staff_icon", show: hasStaff, run: openSpells });
 
 // Ducken und einen Platz weiter auf der Schnellleiste: blättert, und der Stab bleibt in der Hand. Wer weiter springt, will wirklich etwas anderes.
-const returning = new Map();
+//
+// Die Hand stellen wir zurück, aber auf seinem Bild steht sie erst nach dem ganzen Weg wieder auf dem Stab. Dreht er das Rad inzwischen weiter, zählt sein Gerät von dort, wo er sie noch
+// sieht (`shown`): Zwei Rasten in einer Fünftelsekunde sahen über einen Realm wie ein Sprung über zwei Plätze aus, und er hielt plötzlich etwas anderes in der Hand.
+/** Spieler -> { slot: Platz des Stabs, shown: wo seine Hand auf seinem Bild noch steht, at: Tick, in dem wir sie zurückstellten, steps: noch nicht geblätterte Schritte } */
+const turning = new Map();
+/** So lange (Ticks) nach dem letzten Blättern dreht er noch am Rad: Dann ist auch der Schritt auf die Chronik einer und nicht die Taste für die Fähigkeit (hero/book_key.js). */
+const SPINNING = 20;
+/** Schritte im Kreis der neun Plätze: von 0 nach 8 ist einer zurück. */
+const around9 = d => ((d % 9) + 13) % 9 - 4;
 world.afterEvents.playerHotbarSelectedSlotChange.subscribe(guard("Zauber blättern", ({ player, previousSlotSelected: from, newSlotSelected: to }) => {
-  if (!player.isSneaking || (returning.get(player.id) ?? -9) > system.currentTick - 3) return;
-  const step = to - from === 8 ? -1 : from - to === 8 ? 1 : to - from, stack = Math.abs(step) === 1 && bagOf(player).getItem(from);
+  const now = system.currentTick, last = turning.get(player.id);
+  if (last?.slot === to && now - last.at < 3 || !player.isSneaking) return;                // (das waren wir selbst)
+  const late = last !== undefined && now - last.at <= lagOf(player) && (from === last.slot || from === last.shown), slot = late ? last.slot : from;
+  const step = around9(to - (late ? last.shown : from)), stack = Math.abs(step) <= (late ? 2 : 1) && bagOf(player).getItem(slot);
   if (!stack || !isStaff(stack)) return;
   const own = ORDER.filter(name => known(stack)[name]);
-  if (own.length < 2) return;
-  returning.set(player.id, system.currentTick);
-  player.selectedSlotIndex = from;
-  const next = own[(own.indexOf(chosen(stack)) + step + own.length) % own.length];
-  soon(() => player.isValid && choose(player, next, from), "Zauber blättern");
+  if (own.length < 2 || !(now - (last?.at ?? -SPINNING) < SPINNING) && ask("ability_key", { player, slot: to }, false)) return;
+  player.selectedSlotIndex = slot;
+  if (last?.at === now) return void Object.assign(last, { shown: to, steps: last.steps + step });          // (zwei Rasten im selben Tick: Das erste „gleich“ nimmt beide mit)
+  const turn = { slot, shown: to, at: now, steps: step };
+  turning.set(player.id, turn);
+  soon(() => {
+    const here = player.isValid && bagOf(player).getItem(slot);
+    if (here && isStaff(here)) choose(player, own[(((own.indexOf(chosen(here)) + turn.steps) % own.length) + own.length) % own.length], slot);
+  }, "Zauber blättern");
 }));
 
 // ------------------------------------------------------------------------------------------- Solange er ihn hält
@@ -392,7 +407,7 @@ answer("wants_mana", ({ player }) => held(worn(player)) || undefined);
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   shades.delete(playerId);
-  for (const map of [seen, resting, pending, loading, returning, moved, told]) map.delete(playerId);
+  for (const map of [seen, resting, pending, loading, turning, moved, told]) map.delete(playerId);
 });
 
 adminEntry({ order: 60, text: t("kaw.magie.admin"), icon: "textures/kaw/item/aetherit_staff_icon", run: player => give(player, withSpells(Object.fromEntries(ORDER.map(name => [name, MOST])), RANKS.at(-1).xp)) });

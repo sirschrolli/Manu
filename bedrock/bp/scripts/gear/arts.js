@@ -10,7 +10,7 @@ import { guardFor } from "./guard.js";
 import { attackOf, ahead, aimed, away, body, boss, burn, cone, count, eyes, firm, foe, fx, ground, hostile, inflict, leap, lined, near, pierce, prolong, roll, sees, shove, sight, snd, strike, target, through, under, wet } from "./lib.js";
 import { stall } from "./time.js";
 import { shoot } from "./shots.js";
-import { gearItem } from "./use.js";
+import { gearItem, miss } from "./use.js";
 
 const up = (at, y) => ({ x: at.x, y: at.y + y, z: at.z });
 /** Zieht ein Wesen zum Spieler hin (stark wie in Java, je weiter desto kräftiger). `grip`, `up`: Anteil der Standfestigkeit, der Zug und Hub kürzt. */
@@ -63,7 +63,7 @@ gearItem("soul_scythe", {
   },
   use({ player, dimension, wear }) {
     const way = leap(player, 7, 2);
-    if (!way) return undefined;
+    if (!way) return miss(player, "room");
     const haze = { x: 0.35, y: 0.7, z: 0.35 };
     fx(dimension, "WHITE_ASH", up(way.from, 1), 60, haze, 0.05);
     fx(dimension, "LARGE_SMOKE", up(way.from, 0.9), 12, { x: 0.3, y: 0.6, z: 0.3 }, 0.02);
@@ -97,7 +97,7 @@ gearItem("minute_hand", {
   },
   use({ player, dimension, wear }) {
     const way = leap(player, 8, 1.5);
-    if (!way) return undefined;
+    if (!way) return miss(player, "room");
     snd(dimension, "kingdomsatwar:item.minute_hand.jump", way.from, 1.2, 1);
     amber(dimension, up(way.from, 1), 30, { x: 0.3, y: 0.7, z: 0.3 });
     fx(dimension, "REVERSE_PORTAL", up(way.from, 1), 20, { x: 0.3, y: 0.7, z: 0.3 }, 0.05);
@@ -111,7 +111,7 @@ gearItem("minute_hand", {
 // ------------------------------------------------------------------------------------------- Hammer des Steinhüters
 gearItem("keeper_maul", {
   use({ player, dimension, sharp, wear }) {
-    if (!player.isOnGround) return undefined;
+    if (!player.isOnGround) return miss(player, "ground");
     const dir = ahead(player), damage = 7 + 0.75 * sharp, seen = new Set();
     let at = aimed(player.location, dir, 1.7);
     const erupt = step => {
@@ -208,7 +208,7 @@ gearItem("phase_blade", {
   use({ player, dimension, sharp, wear }) {
     const start = { ...player.location };
     const way = leap(player, 7, 1);
-    if (!way) return undefined;
+    if (!way) return miss(player, "room");
     phaseMark(dimension, start, way.to);
     lineOf(dimension, "glow", up(start, 1), up(way.to, 1), { color: 0x3fe6cc, n: way.length * 6, spread: 0.3, size: 0.28, ticks: 12 });
     snd(dimension, "kingdomsatwar:item.phase_blade.dash", way.to, 1.4, roll(0.95, 0.1));
@@ -300,7 +300,7 @@ function inkBolt(player, from, dir, speed, prey, damage) {
 gearItem("shepherd_crook", {
   use({ player, dimension, sharp, wear }) {
     const victim = target(player, 16, { grow: 0.5 });
-    if (!victim) return undefined;
+    if (!victim) return miss(player, "target");
     const from = up(aimed(eyes(player), player.getViewDirection(), 0.8), -0.25), to = body(victim);
     beam(dimension, from, to, 0x6fe8d8, 0.12, 10);
     lineOf(dimension, "flame", from, to, { color: 0x6fe8d8, spread: 0.05, size: 0.2, ticks: 12 });

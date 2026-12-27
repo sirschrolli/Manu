@@ -8,6 +8,7 @@ import { block as blockPart } from "../core/components.js";
 import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
 import { confirm, drawn, list, windowOpen } from "../core/menu.js";
+import { onUse } from "../core/press.js";
 import { struck } from "../core/ray.js";
 import { book } from "../core/store.js";
 import { actionbar, join, lines, t } from "../core/text.js";
@@ -296,7 +297,7 @@ async function drop(player, stone) {
   sound(player.dimension, "SoundEvents.BOOK_PAGE_TURN", player.location, { volume: 1, pitch: 0.8 });
   return void actionbar(player, "§7", said("forgotten", spoken(stone.n)));
 }
-world.afterEvents.itemUse.subscribe(guard("Wegkompass", ({ source, itemStack }) => {
+onUse(guard("Wegkompass", ({ source, itemStack }) => {
   if (itemStack.typeId !== COMPASS || source.typeId !== "minecraft:player") return;
   later(2, () => source.isValid && system.currentTick - (touched.get(source.id) ?? -10) > 5 && openCompass(source), "Wegkompass");
 }));

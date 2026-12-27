@@ -1,7 +1,8 @@
 // Was Beute aus den Dungeons dort selbst bewirkt: die Schriftrolle der Heimkehr, der Kompass der Tiefe und die Verzauberung „Grabesruhe“.
-import { system, world } from "@minecraft/server";
+import { system } from "@minecraft/server";
 import { alive } from "../core/combat.js";
 import { particle, sound } from "../core/fx.js";
+import { onUse } from "../core/press.js";
 import { actionbar, t, tell } from "../core/text.js";
 import { guard } from "../core/time.js";
 import { yawTo } from "../core/vec.js";
@@ -64,7 +65,7 @@ function home(player) {
   escape(player);
   tell(player, "§6", t("message.kingdomsatwar.return_scroll.home"));
 }
-world.afterEvents.itemUse.subscribe(guard("Schriftrolle der Heimkehr", ({ source, itemStack }) => {
+onUse(guard("Schriftrolle der Heimkehr", ({ source, itemStack }) => {
   if (itemStack?.typeId === SCROLL) read(source);
 }));
 

@@ -14,6 +14,7 @@ import { hand } from "../core/coins.js";
 import { everyone } from "../core/everyone.js";
 import { sound } from "../core/fx.js";
 import { list } from "../core/menu.js";
+import { onUse } from "../core/press.js";
 import { read } from "../core/store.js";
 import { actionbar, join, lines, t } from "../core/text.js";
 import { every, guard, report, soon } from "../core/time.js";
@@ -307,7 +308,7 @@ export async function open(player, stack = held(player)?.stack) {
     entries: [{ text: t("kaw.map.close"), icon: `textures/kaw/ui/${id}`, run: () => undefined }],
   });
 }
-world.afterEvents.itemUse.subscribe(guard("Karte", ({ source, itemStack }) => {
+onUse(guard("Karte", ({ source, itemStack }) => {
   if (source.typeId === "minecraft:player" && isMap(itemStack.typeId)) soon(() => open(source, itemStack));
 }));
 

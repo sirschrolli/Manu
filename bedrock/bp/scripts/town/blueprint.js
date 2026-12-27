@@ -5,6 +5,7 @@ import { everyone } from "../core/everyone.js";
 import { handy } from "../core/handy.js";
 import { nameOf as blockName } from "../core/icons.js";
 import { drawn, form, list, turnsOf } from "../core/menu.js";
+import { onUse } from "../core/press.js";
 import { lookedAt } from "../core/ray.js";
 import { actionbar, join, lines, t, tell } from "../core/text.js";
 import { every, guard, report } from "../core/time.js";
@@ -334,7 +335,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(guard("Bauplan", event => {
   event.cancel = true;
   if (event.isFirstEvent) system.run(() => player.isValid && tap(player, { block, face: blockFace }));
 }));
-world.afterEvents.itemUse.subscribe(event => {
+onUse(guard("Bauplan", event => {
   if (event.itemStack.typeId === BLUEPRINT) system.run(() => event.source.isValid && tap(event.source));
-});
+}));
 export { buildingName };

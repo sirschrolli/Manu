@@ -10,6 +10,7 @@ import { world } from "@minecraft/server";
 import { COLUMNS, FIRST_TILE, PAGES, ROWS as LEVELS } from "../data/windows.js";
 import { onKeyboard } from "./device.js";
 import { drawn, grid, homeward, list } from "./menu.js";
+import { onUse } from "./press.js";
 import { join, lines, t } from "./text.js";
 import { guard, report, soon } from "./time.js";
 
@@ -111,6 +112,6 @@ const openMore = player => list(player, { title: t("kaw.hub.more"), entries: [..
 export const openBooks = player => list(player, { title: t("kaw.hub.books"), body: t("kaw.hub.books.body"), entries: [...shownTo(player).filter(isBook).map(button(player, openBooks)), back] });
 
 const BOOKS = new Set(["kingdomsatwar:chronicle"]);
-world.afterEvents.itemUse.subscribe(guard("Hauptmenü", event => {
+onUse(guard("Hauptmenü", event => {
   if (BOOKS.has(event.itemStack.typeId)) soon(() => openHub(event.source));
 }));

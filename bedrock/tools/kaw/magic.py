@@ -25,9 +25,9 @@ RANKS = ["apprentice", "adept", "mage", "magister", "archmage", "aetherlord"]
 SPELLS = {"aether_bolt": 0xC79BFF, "fire": 0xFF6A1A, "ice": 0x9FE8FF, "lightning": 0xFFE94A, "nature": 0x7FE05A, "earth": 0xC8A070, "water": 0x4FD0F0}
 #: So viele Bilder zeigt ein funkelnder Kristall reihum, fünf in der Sekunde
 TWINKLE, TWINKLES = "controller.render.kaw.staff_twinkle", 4
-#: Was jeder Stab ist: gedrückt halten lädt auf (die Ruhezeit am Gegenstand setzt das Script), er verbrennt nicht und vergeht nicht
+#: Was jeder Stab ist: gedrückt halten lädt auf (die Ruhezeit am Gegenstand setzt das Script), er verbrennt nicht und vergeht nicht (kein Knopf fürs Handy: siehe USABLE in items.py)
 STAFF = {"minecraft:cooldown": {"category": "kaw_aetherit_staff", "duration": 0.1, "type": "use"}, "minecraft:use_modifiers": {"use_duration": 3600, "movement_modifier": 0.35},
-         "minecraft:use_animation": "spear", "minecraft:interact_button": True, "minecraft:hand_equipped": True, "minecraft:should_despawn": {"value": False}}
+         "minecraft:use_animation": "spear", "minecraft:hand_equipped": True, "minecraft:should_despawn": {"value": False}}
 #: Schwere Waffen mit einer eigenen Fähigkeit: Ihre Abklingzeit am Gegenstand gehört der Fähigkeit, die Pause zwischen den Hieben rechnet das Script
 SLOW = ["morning_star", "tuning_fork", "phase_blade", "keeper_maul", "soul_scythe", "sea_witch_staff", "shepherd_crook", "draconium_warhammer", "storm_trident", "tide_anchor",
         "minute_hand"]
