@@ -60,13 +60,16 @@ export const chime = (me, run) => me.sound("note.bell", 1.2 * SCALE[clamp(run, 1
 // ------------------------------------------------------------------------------------------- Eingaben
 const LOCKS = [InputPermissionCategory.LateralMovement, InputPermissionCategory.Jump];
 const LOCKED = "kaw:locked";        // steht am Spieler, solange er festgehalten wird – falls die Welt mittendrin endet
-const FREE = "kaw:jumpfree";        // so oft kam die Sprungtaste erst an, als Springen wieder erlaubt war (ab 2: gar nicht erst sperren)
+// Kommt die Sprungtaste an, obwohl Springen gesperrt ist? 1: ja, gesehen. −1, −2: Sie kam erst, als es wieder erlaubt war (ab −2: gar nicht erst sperren). (Bis 1.0.11 zählte
+// „kaw:jumpfree“ auch den, der bloß drei Sekunden lang die Anleitung las: Nach zweimal hüpfte er bei jedem Schlag am Amboss.)
+const KEY = "kaw:jumpkey";
+const keyOf = player => player.getDynamicProperty(KEY) ?? 0;
 const READY = 20 * 20;              // so lange wartet ein Spiel auf den ersten Druck
-const PATIENCE = 60;                // nach so vielen Ticks ohne Druck wird das Springen zur Probe freigegeben
+const PATIENCE = 160, SOON = 40;    // nach so vielen Ticks ohne Druck wird das Springen zur Probe freigegeben (SOON: in einem Spiel, das gleich beginnt)
 
 function lock(s) {
   const player = s.player;
-  s.locks = LOCKS.filter(kind => player.inputPermissions.isPermissionCategoryEnabled(kind) && !(kind === InputPermissionCategory.Jump && (player.getDynamicProperty(FREE) ?? 0) >= 2));
+  s.locks = LOCKS.filter(kind => player.inputPermissions.isPermissionCategoryEnabled(kind) && !(kind === InputPermissionCategory.Jump && keyOf(player) <= -2));
   if (!s.locks.length) return;
   player.setDynamicProperty(LOCKED, true);
   for (const kind of s.locks) player.inputPermissions.setPermissionCategory(kind, false);
@@ -91,12 +94,13 @@ const ROW = 3;
 const tapped = (player, first) => {
   const s = sessions.get(player?.id);
   if (!s) return false;
-  const now = system.currentTick, again = now - s.lastUse <= CLOSE;
-  if (now === s.lastUse) return true;                                  // (ein Klick kann im selben Tick zweierlei melden: Hieb und Benutzung)
+  const now = system.currentTick, gap = now - s.lastUse, again = gap <= CLOSE;
+  if (gap <= 1) return true;                                           // (ein Klick kann zweierlei melden, Hieb und Benutzung – manchmal erst einen Tick später)
   if (!again) s.fresh = now - s.opened > 6;                            // wer die Taste vom Antippen der Station her noch hält, drückt damit nicht auf „los“
   if (s.fresh && (first ?? !again)) s.taps++;
-  s.run = again ? s.run + 1 : 0;
-  s.gap = now - s.lastUse;
+  // Beim Antippen eines Blocks sagt das Spiel selbst (`first`), ob die Taste eben erst gedrückt wurde oder noch unten ist; sonst verrät es nur die dichte Reihe
+  s.run = first === false ? Math.max(ROW, s.run + 1) : !again ? 0 : first ? Math.min(ROW - 1, s.run + 1) : s.run + 1;
+  s.gap = gap;
   if (s.fresh && s.run < ROW) s.presses.push(s.run);
   s.lastUse = now;
   return true;
@@ -107,8 +111,8 @@ world.afterEvents.playerButtonInput.subscribe(guard("Minispiel: Tasten", ({ play
   if (button === InputButton.Jump) {
     s.taps++;
     s.presses.push(0);
-    if (s.unlocked) player.setDynamicProperty(FREE, (player.getDynamicProperty(FREE) ?? 0) + 1);
-    s.unlocked = false;
+    if (!s.jumped && s.locks.includes(InputPermissionCategory.Jump) && keyOf(player) !== 1) player.setDynamicProperty(KEY, s.unlocked ? keyOf(player) - 1 : 1);
+    s.jumped = true;
   } else if (button === InputButton.Sneak) s.quit = "sneak";
 }));
 world.afterEvents.entityStartSneaking.subscribe(guard("Minispiel: Ducken", ({ entity }) => {
@@ -281,6 +285,13 @@ function gone(s) {
   return false;
 }
 
+/** Er hat die Sprungtaste noch nicht gedrückt – oder sie kommt nicht an, weil Springen gesperrt ist: Solange das niemand weiß, darf er es zur Probe. */
+function tryKey(s) {
+  if (s.jumped || !s.locks.includes(InputPermissionCategory.Jump) || keyOf(s.player) === 1) return;
+  s.player.inputPermissions.setPermissionCategory(InputPermissionCategory.Jump, true);
+  s.unlocked = true;
+}
+
 function tick(s) {
   const lost = gone(s);
   if (lost || s.quit) {
@@ -303,10 +314,7 @@ function tick(s) {
       me.sound("random.click", 1.2, 0.6);
       return;
     }
-    if (s.wait === PATIENCE && s.locks.includes(InputPermissionCategory.Jump)) {
-      s.player.inputPermissions.setPermissionCategory(InputPermissionCategory.Jump, true);
-      s.unlocked = true;
-    }
+    if (s.wait === PATIENCE) tryKey(s);
     if (s.wait > READY) return void (s.quit = "idle");
     if (asPicture) paint(s, game.picture(me));
     else if (s.wait % 10 === 1) {
@@ -316,6 +324,7 @@ function tick(s) {
     return;
   }
   me.t++;
+  if (game.now && me.t === SOON) tryKey(s);
   const result = game.step(input, me);
   if (me.said && me.t > me.said.until) me.said = undefined;
   if (asPicture) paint(s, game.picture(me));

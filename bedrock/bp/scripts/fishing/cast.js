@@ -1,6 +1,6 @@
 // Auswerfen, Warten, Biss, Anziehen – für alle Angeln, auch die von Minecraft. Der Schwimmer ist ein eigenes Wesen (kingdomsatwar:bobber): So treibt er
 // auch auf Lava, in der Leere unter den Inseln und unter Wasser. Seine Schnur: line.js. Regeln: Java fishing/Fishing, FishingHookMixin.
-import { world } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { G } from "../data/craft_glyphs.js";
 import { alive } from "../core/combat.js";
 import { luck as heroLuck } from "../core/effects.js";
@@ -302,6 +302,7 @@ async function fight(cast) {
     },
   }), { at: player.location, reach: 5 });
   if (!casts.has(player.id) || !cast.hook.isValid) return undefined;
+  pressesOf(player).calm = system.currentTick + CALM;
   if (!result?.success) {
     splash(cast, 10);
     if (result) actionbar(player, "§7", t("kaw.fish.escaped"));
@@ -335,14 +336,29 @@ function loop() {
     }
   }, "Angeln");
 }
+/** So dicht (Ticks) meldet sich die rechte Maustaste, solange sie unten bleibt; so lange nach einem Drill gilt noch kein Druck der Angel. */
+const HELD = 6, CALM = 12;
+/** Spieler -> { last: seine letzte Benutzung, calm: bis dahin gilt keine } */
+const presses = new Map();
+const pressesOf = player => presses.get(player.id) ?? presses.set(player.id, { last: -99, calm: 0 }).get(player.id);
+/**
+ * Hat er die Angel eben neu gedrückt? Wer die Maustaste einen Augenblick zu lang hält, meldet sich alle paar Ticks noch einmal: Das holte den Haken gleich nach dem Wurf wieder
+ * ein. Und wer im Drill klickt, klickt weiter, bis er sieht, dass es vorbei ist: Der Haken flöge nach dem Fang sofort wieder hinaus, oder käme herein, wenn der Fisch entkam.
+ */
+export function pressed(player) {
+  const own = pressesOf(player), now = system.currentTick, again = now - own.last <= HELD;
+  own.last = now;
+  return !again && now >= own.calm;
+}
 /** Die Angel von Minecraft wirft bei uns denselben Schwimmer aus: Ihr eigener kann weder Lava noch Drill. */
 world.beforeEvents.itemUse.subscribe(guard("Angel", event => {
   if (!isRod(event.itemStack?.typeId) || playing(event.source)) return;
   event.cancel = true;
   const player = event.source;
-  soon(() => player.isValid && useRod(player), "Angel");
+  if (pressed(player)) soon(() => player.isValid && useRod(player), "Angel");
 }));
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
+  presses.delete(playerId);
   const cast = casts.get(playerId);
   if (cast) reelIn(cast, true);
 });

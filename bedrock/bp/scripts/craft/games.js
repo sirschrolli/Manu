@@ -118,17 +118,22 @@ export function stir({ ease = 1, dish, step: which } = {}) {
 }
 
 // ------------------------------------------------------------------------------------------- Hitze halten
+/** `PUFF`: Ein Mausklick ist ein Stoß mit dem Blasebalg – wie lange die Maus drückt, meldet das Spiel nicht. `RISE`: So viele Ticks (und den Weg zum Server) lang zählt noch
+ *  nichts, da kommt das Feuer erst hoch. `HALF`: das halbe Feld (in Java 0,09, dort ohne Weg) */
+const PUFF = 0.45, RISE = 20, HALF = 0.12;
 /** Halten facht das Feuer an, Loslassen lässt es sinken; das grüne Feld wandert, und Windstöße rütteln daran. */
 export function heat({ ease = 1, dish, step: which } = {}) {
   const TICKS = 200, meal = plate(dish), TUBE = 104;                                     // so viele Bildpunkte ist das Thermometer hoch
   const phase = rand(0, TWO_PI);
-  let level = 0.25, speed = 0, gust = rand(1, 2), credit = 0, half = 0.11 * ease;
+  let level = 0.25, speed = 0, gust = rand(1, 2), credit = 0, counted = 0, half = HALF * ease;
+  // So schnell geht hier alles: Wer weit weg vom Server spielt, dem gehorcht das Feuer später; ginge es gleich schnell, pendelte es weiter, als das Feld breit ist (nachgespielt)
+  let pace = 1;
   let marks = "", held = false, right = false, rang = -99;
   const news = { stirred: true, last: -9 }, column = glide(), field = glide();
-  const middle = time => wave(time, phase, 0.34, 0.7);
+  const middle = time => wave(time * pace, phase, 0.34, 0.7);
   const swing = (now, on) => {
-    now.speed = (now.speed + (on ? 1.7 : -1.2) / 20) * 0.3 ** 0.05;
-    now.level += now.speed / 20;
+    now.speed = (now.speed + (on ? 1.7 : -1.2) / 20 * pace) * 0.3 ** (0.05 * pace);
+    now.level += now.speed / 20 * pace;
     if (now.level <= 0 || now.level >= 1) Object.assign(now, { level: clamp(now.level, 0, 1), speed: 0 });
     return now;
   };
@@ -137,24 +142,29 @@ export function heat({ ease = 1, dish, step: which } = {}) {
     state: () => ({ level, speed, half }),
     middle,
     step(input, me) {
+      if (me.t === 1) pace = 1 - 0.05 * clamp(input.lag - 1.5, 0, 8.5);
       const time = me.t / 20;
-      half = 0.11 * ease * (me.wide ?? 1);
+      half = HALF * ease * (me.wide ?? 1);
       if (time >= gust) {
         speed += (Math.random() < 0.5 ? 1 : -1) * rand(0.2, 0.38);
-        gust += rand(1.4, 2.6);
+        gust += rand(1.4, 2.6) / pace;
         news.stirred = true;
       }
-      if (input.hold !== held) news.stirred = true;
-      held = input.hold;
+      if (input.sure !== held || input.presses.length) news.stirred = true;
+      held = input.sure;
+      if (!held) speed += PUFF * input.presses.length;
       ({ level, speed } = swing({ level, speed }, held));
       const off = Math.abs(level - middle(time));
-      credit += off <= half ? 1 : off <= half * 2 ? 0.4 : 0;
+      if (me.t > RISE + input.lag) {
+        credit += off <= half ? 1 : off <= half * 2 ? 0.4 : 0;
+        counted++;
+      }
       if (off <= half && !right && me.t - rang > 14) me.sound("random.orb", 1.5, 0.15);     // man hört, dass es jetzt stimmt
       if (off <= half) rang = me.t;
       right = off <= half;
       if (input.tap || (held && me.t % 9 === 0)) me.sound("mob.ghast.fireball", rand(1.5, 1.8), 0.12);
       if (me.t % 24 === 0) me.sound("block.campfire.crackle", 1, 0.6);
-      return me.t >= TICKS ? points(credit / TICKS) : undefined;
+      return me.t >= TICKS ? points(credit / counted) : undefined;
     },
     picture(me) {
       if (!me.t) return `H${tag("i", 1)}${meal}${keysOf(me)}`;
@@ -170,7 +180,7 @@ export function heat({ ease = 1, dish, step: which } = {}) {
       return marks;
     },
     draw(me) {
-      const place = middle(me.t / 20), off = level - place, score = points(credit / Math.max(1, me.t));
+      const place = middle(me.t / 20), off = level - place, score = points(credit / Math.max(1, counted));
       const state = Math.abs(off) <= half ? ["§a", t("kitchen.kingdomsatwar.heat.right")] : off < 0 ? ["§b", t("kitchen.kingdomsatwar.heat.cold")] : ["§c", t("kitchen.kingdomsatwar.heat.hot")];
       return [
         head(G.heat, t("kitchen.kingdomsatwar.game.heat"), "  ", seconds(TICKS - me.t), "  ", color(score), score, "  ", ...state),
@@ -324,7 +334,9 @@ export function chop({ ease = 1, dish, step: which } = {}) {
         if (salt >= 1) season(me);
       } else if (pouring !== undefined) {
         salt = clamp((me.now - input.over - input.since / 2 - pouring - input.lag * 50) / POUR, 0, 1);       // so viel sah er, als er losließ
-        season(me);
+        // Nur angetippt – ein Mausklick, oder er schnitt noch weiter: Das Ziel liegt nie unter der Hälfte, so wollte es niemand. Es geht von vorn los, statt fade zu enden
+        if (salt < 0.2) [pouring, salt] = [undefined, 0];
+        else season(me);
       }
       return undefined;
     },
