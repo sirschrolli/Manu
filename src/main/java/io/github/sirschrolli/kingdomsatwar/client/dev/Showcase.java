@@ -124,6 +124,7 @@ final class Showcase {
                 case "siege" -> SiegeShowcase.siege(steps);
                 case "vehicles" -> VehicleShowcase.vehicles(steps);
                 case "fixes" -> FixShowcase.fixes(steps);
+                case "bilder11" -> Look11Showcase.looks(steps);
                 case "wurf_flug" -> FlightShowcase.flight(steps);
                 case "dragon_attacks" -> DragonAttackShowcase.attacks(steps, "");
                 case "attacks113" -> AttackShowcase.attacks(steps, "");
