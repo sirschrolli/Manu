@@ -1,6 +1,9 @@
 // Der Drill: Halten (Sprungtaste) zieht die Fangzone nach rechts, Loslassen lässt sie zurückgleiten – bleibt der Fisch darin, kommt er näher.
-// Dieselbe Rechnung wie in der Java-Mod (fishing/FishFight), 120 Schritte in der Sekunde. Wer weit weg vom Server spielt, bekommt einen etwas langsameren
-// Fisch und eine etwas breitere Zone (`manners`) – wie lange ein Fang dauert, bleibt gleich.
+// Gerechnet wie in der Java-Mod (fishing/FishFight), 120 Schritte in der Sekunde, aber gutmütiger (seit 1.0.12, gemeldet am 27.12.2026: „ein Klick ist viel zu stark, man kann die guten
+// Fische nicht halten“). Dort sitzt der Spieler neben der Rechnung und tippt auf die Millisekunde; hier kommt jeder Druck in ganzen Ticks an, und ein Mausklick galt sieben Ticks lang als
+// gehalten – einer allein warf die Zone durch die ganze Säule. Nachgespielt mit tausenden Fängen: Epische Fische gelangen einem von hundert, legendäre keinem. Darum zieht das Halten sanft
+// an (`SOFT`), losgelassen hängt die Zone einen Augenblick, ehe sie fällt (`HANG`), ein Klick ist nur ein Schubs (`kick`), seltene Fische sind etwas langsamer und die Zone für sie breiter.
+// Wer weit weg vom Server spielt, bekommt einen noch etwas langsameren Fisch und eine etwas breitere Zone (`manners`) – wie lange ein Fang dauert, bleibt gleich.
 import { FISH, G } from "../data/craft_glyphs.js";
 import { t } from "../core/text.js";
 import { clamp } from "../core/vec.js";
@@ -9,7 +12,12 @@ import { due } from "../craft/games.js";
 import { digits, glide, sheet, tag } from "../craft/play.js";
 import { ITEMS } from "./species.js";
 
-const STEP = 1 / 120, START = 0.3, LIFT = 2.5, GRAVITY = 2.1, MAX = 1.5, KICK = 0.45, GRACE = 0.6, EDGE = 0.012, CHEST = 1.7, TIMEOUT = 20 * 150;
+/** `SOFT`: So viel vom Zug gilt sofort, der Rest kommt in `RAMP` Sekunden dazu; ebenso fällt die Zone erst mit `HANG`, nach vier Zehntelsekunden mit `GRAVITY`. `KICK`: ein Druck; folgen
+ *  mehrere dicht aufeinander, wird jeder um `MORE` kräftiger */
+const SOFT = 0.35, RAMP = 0.3, HANG = 1.1, FALLS = 0.4, MORE = 0.08;
+/** Was die Zone in diesem Augenblick beschleunigt: seit so vielen Sekunden gehalten (`hold`) oder losgelassen (`free`) */
+export const pull = (held, hold, free) => (held ? LIFT * (SOFT + (1 - SOFT) * Math.min(1, hold / RAMP)) : -(HANG + (GRAVITY - HANG) * Math.min(1, free / FALLS)));
+const STEP = 1 / 120, START = 0.3, LIFT = 2.5, GRAVITY = 2, MAX = 1.5, KICK = 0.3, GRACE = 0.6, EDGE = 0.012, CHEST = 1.7, TIMEOUT = 20 * 150;
 /**
  * So schnell läuft die Zeit im Wasser (`pace`), so viel breiter ist die Zone (`soft`), so viel langsamer reißt sich der Fisch los (`patient`); in Java alles 1.
  * Als Bild gilt dasselbe – das Gerät zeigt, was gerade ist –, nur gehorcht die Zone dem, der weit weg spielt (`lag`: Ticks, core/lag.js), um so viel später; dafür
@@ -23,8 +31,10 @@ export function manners(shown = "picture", lag = 1) {
 }
 const AGILITY = [0, 0.3, 0.55, 0.8, 1];
 export const catchSeconds = d => 3.4 + 3.2 * d;
-export const loseSeconds = d => 6.6 - 3.2 * d;
-export const zoneSize = (d, bonus, soft = 1) => clamp((0.38 - 0.19 * d) * (1 + bonus) * soft, 0.16, 0.56);
+export const loseSeconds = d => 7.8 - 2.5 * d;
+export const zoneSize = (d, bonus, soft = 1) => clamp((0.38 - 0.11 * d) * (1 + bonus) * soft, 0.21, 0.56);
+/** Schwierige Fische schwimmen hier langsamer als in Java (dort 1): beim schwersten zwei Fünftel */
+const leisure = d => 1 - 0.8 * Math.max(0, d - 0.45);
 
 export class Fight {
   constructor({ behavior, difficulty, rarity = 0 }, bonus = 0, chest = false, random = Math.random, { pace, soft, patient } = manners()) {
@@ -32,7 +42,7 @@ export class Fight {
     this.random = random;
     this.between = (a, b) => a + random() * (b - a);
     Object.assign(this, { base: behavior, behavior: behavior === "mixed" ? "steady" : behavior, d: difficulty, agile: AGILITY[rarity], size: zoneSize(difficulty, bonus, soft), hasChest: chest });
-    Object.assign(this, { zone: 0, speed: 0, fishSpeed: 0, progress: START, perfect: true, inside: true, reeling: false, time: 0, result: 0, dashing: false, centerTime: 0, bursting: 0 });
+    Object.assign(this, { zone: 0, speed: 0, fishSpeed: 0, progress: START, perfect: true, inside: true, reeling: false, time: 0, result: 0, dashing: false, centerTime: 0, bursting: 0, hold: 0, free: FALLS, slow: leisure(difficulty) });
     this.fish = this.target = this.size / 2;                          // er beginnt in der Zone: Wer gleich mithält, kann perfekt fangen
     this.center = this.between(0.3, 0.7);
     this.retarget = 0.45;
@@ -42,14 +52,18 @@ export class Fight {
     Object.assign(this, { chest: -1, chestProgress: 0, chestTaken: false });
   }
 
-  kick() {
-    this.speed = Math.min(MAX, Math.max(this.speed, 0) + KICK);
+  /** Ein Druck. `run`: der wievielte dicht nacheinander (0: ein einzelner) */
+  kick(run = 0) {
+    this.speed = Math.min(MAX, Math.max(this.speed, 0) + KICK + MORE * Math.min(3, run));
+    this.free = 0;
   }
 
   step(held) {
     if (this.result) return;
     this.time += STEP;
-    this.speed = clamp(this.speed + (held ? LIFT : -GRAVITY) * STEP, -MAX, MAX);
+    this.hold = held ? this.hold + STEP : 0;
+    this.free = held ? 0 : this.free + STEP;
+    this.speed = clamp(this.speed + pull(held, this.hold, this.free) * STEP, -MAX, MAX);
     this.zone += this.speed * STEP;
     const top = 1 - this.size;
     if (this.zone < 0) {
@@ -84,7 +98,7 @@ export class Fight {
   /** Wie der Fisch schwimmt: ruhig, stetig, oben, unten, zappelnd, in Schüssen oder launisch – seltene lebhafter, mit Ausbrüchen. */
   swim() {
     const { d, between, random } = this, a = this.agile * (1 - 0.5 * d) * (this.base === "mixed" ? 0.6 : 1), pace = (1.25 - 0.6 * d) * (1 - 0.3 * a), range = 1 + 0.55 * a;
-    this.retarget -= STEP;
+    this.retarget -= STEP * this.slow;
     this.moodTime -= STEP;
     if (this.base === "mixed" && this.moodTime <= 0) {
       this.behavior = ["steady", "floater", "sinker", "jitter", "darter"][Math.floor(random() * 5)];
@@ -164,7 +178,7 @@ export class Fight {
     }
     this.target = clamp(this.target, 0.03, 0.97);
     this.fishSpeed = clamp(this.fishSpeed + ((this.target - this.fish) * stiff - this.fishSpeed * 1.8 * Math.sqrt(stiff)) * STEP, -fast, fast);
-    this.fish += this.fishSpeed * STEP;
+    this.fish += this.fishSpeed * STEP * this.slow;
     if (this.fish < 0.02 || this.fish > 0.98) {
       this.fish = clamp(this.fish, 0.02, 0.98);
       this.fishSpeed = 0;
@@ -196,11 +210,12 @@ export function drill(fish, { bonus = 0, chest = false, name, scene, known = fal
     name: known ? ["A", name] : undefined, icon: FISH[fish.rarity], title: name, how: [], now: true, fight, scene,
     state: () => ({ fish: fight.fish, drift: fight.fishSpeed, zone: fight.zone, size: fight.size, speed: fight.speed }),
     step(input, me) {
-      if (input.tap) fight.kick();
-      if (input.tap || input.held !== held) news.stirred = true;
-      held = input.held;
+      // (die Maus sagt nur, dass sie drückt, nie, wann sie loslässt: Jeder Klick ist ein Schubs, erst eine ganze Reihe davon gilt als gehalten – craft/play.js: `sure`)
+      for (const run of input.presses) fight.kick(run);
+      if (input.presses.length || input.sure !== held) news.stirred = true;
+      held = input.sure;
       const before = fight.chestTaken;
-      for (rest += 6 * fight.pace; rest >= 1 && !fight.result; rest--) fight.step(input.held);
+      for (rest += 6 * fight.pace; rest >= 1 && !fight.result; rest--) fight.step(held);
       if (!before && fight.chestTaken) {
         me.say(t("kaw.fish.chest"), "§6");
         me.sound("random.chestopen", 1.2, 0.8);

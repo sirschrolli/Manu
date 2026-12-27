@@ -6,6 +6,9 @@
 //
 //   game = { icon, title, how: [Zeilen], stick: true (beginnt auch mit dem Stick), now: true (beginnt sofort), step(input, me), draw(me), picture(me), scene(me) }
 //     input: { tap, held, released, x, y, lag, since }     x, y: Stick (rechts und vorn, −1 bis 1); lag: so viele Ticks hinkt das Bild des Spielers nach;
+//       presses, sure     jeder Druck seit dem letzten Tick, als Nummer in einer dichten Reihe (0: ein einzelner); wirklich gehalten? (Ein Mausklick allein ist es nicht: Wann die Maus
+//                         loslässt, meldet das Spiel nie – `held` gilt darum nach jedem Klick sieben Ticks lang)
+//       hold, over        wie `sure`, nur zählt ein einzelner Klick so lange, wie ein Klick eben dauert (zwei Ticks); `released` heißt: vor so vielen Millisekunden ließ er wirklich los
 //                                                          since: vor höchstens so vielen Millisekunden kam die Eingabe an
 //     step gibt etwas zurück, sobald das Spiel aus ist; me.t zählt die Ticks, me.now sind Millisekunden, me.say(text, farbe) zeigt kurz ein Urteil,
 //     me.sound(…) klingt, me.early: so viele Ticks zeigt das Bild voraus, me.wide: um so viel breiter seien die Felder (langer Weg zum Server)
@@ -83,12 +86,18 @@ world.afterEvents.playerSpawn.subscribe(guard("Minispiel: Fesseln lösen", ({ pl
 
 /** So dicht (Ticks) folgen Hiebe und Benutzungen aufeinander, solange jemand die Maustaste hält. Was dichter kommt, ist kein neuer Druck; und so lange gilt einer als gehalten. */
 const CLOSE = 7;
+/** So viele dicht aufeinander heißen: Er hält die Maustaste (oder klickt, so schnell er kann – beides will nach oben) */
+const ROW = 3;
 const tapped = (player, first) => {
   const s = sessions.get(player?.id);
   if (!s) return false;
   const now = system.currentTick, again = now - s.lastUse <= CLOSE;
+  if (now === s.lastUse) return true;                                  // (ein Klick kann im selben Tick zweierlei melden: Hieb und Benutzung)
   if (!again) s.fresh = now - s.opened > 6;                            // wer die Taste vom Antippen der Station her noch hält, drückt damit nicht auf „los“
   if (s.fresh && (first ?? !again)) s.taps++;
+  s.run = again ? s.run + 1 : 0;
+  s.gap = now - s.lastUse;
+  if (s.fresh && s.run < ROW) s.presses.push(s.run);
   s.lastUse = now;
   return true;
 };
@@ -97,6 +106,7 @@ world.afterEvents.playerButtonInput.subscribe(guard("Minispiel: Tasten", ({ play
   if (!s || newButtonState !== ButtonState.Pressed) return;
   if (button === InputButton.Jump) {
     s.taps++;
+    s.presses.push(0);
     if (s.unlocked) player.setDynamicProperty(FREE, (player.getDynamicProperty(FREE) ?? 0) + 1);
     s.unlocked = false;
   } else if (button === InputButton.Sneak) s.quit = "sneak";
@@ -129,7 +139,7 @@ world.beforeEvents.playerBreakBlock.subscribe(guard("Minispiel: Abbauen", event 
 export function hands(player, { tap, ...more }) {
   const s = sessions.get(player.id);
   if (!s) return;
-  if (tap) s.taps++;
+  if (tap) s.taps++, s.presses.push(0);
   Object.assign(s.fake, more);
 }
 
@@ -139,12 +149,19 @@ function read(s) {
   const holding = s.fresh && system.currentTick - s.lastUse <= CLOSE;
   const held = jump || holding || !!s.fake.held;
   const stick = info.getMovementVector();
+  const row = s.fresh && s.run >= ROW && system.currentTick - s.lastUse <= s.gap + 1, sure = jump || row || !!s.fake.held;
   const input = {
+    // (hält er die Sprungtaste, ohne dass das Spiel den Druck gemeldet hat, zählt der Anfang trotzdem)
+    presses: s.presses.length || !sure || s.sure || row ? s.presses : [0], sure, hold: sure || (holding && system.currentTick - s.lastUse < 2),
+    over: s.mouse && !held ? Math.max(0, system.currentTick - s.lastUse - Math.min(2, s.gap / 2)) * 50 : 0,
     tap: s.taps > 0 || (held && !s.held), held, released: s.held && !held, lag: lagOf(s.player), since: clamp(s.me.now - s.before, 0, 400),
     x: s.fake.x ?? -stick.x, y: s.fake.y ?? stick.y,
   };
   s.taps = 0;
+  s.presses = [];
   s.held = held;
+  s.sure = sure;
+  s.mouse = holding && !jump;
   return input;
 }
 
@@ -154,7 +171,7 @@ export function play(player, game, { at = player.location, block, reach = 6, kee
   return new Promise(resolve => {
     const s = {
       player, game, at, reach, dimension: player.dimension, block: block?.typeId, opened: game.now ? -99 : system.currentTick, running: !!game.now, wait: 0,
-      before: Date.now(), painted: undefined, paintedAt: 0, sent: 0, taps: 0, lastUse: -99, fresh: false, held: true, fake: {}, locks: [], quit: undefined, unlocked: false,
+      before: Date.now(), painted: undefined, paintedAt: 0, sent: 0, taps: 0, presses: [], run: 0, gap: 0, sure: true, lastUse: -99, fresh: false, held: true, fake: {}, locks: [], quit: undefined, unlocked: false,
       me: {
         player, t: 0, now: Date.now(), early: 0, wide: room(lagOf(player)), said: undefined,
         say(text, color = "§f") {

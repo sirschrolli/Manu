@@ -6,7 +6,7 @@ import { read, write } from "../core/store.js";
 import { camp, packUp } from "../craft/campfire.js";
 import { pickRecipe, recipeCard } from "../craft/kitchen.js";
 import { memory } from "../craft/station.js";
-import { playing } from "../craft/play.js";
+import { playing, session } from "../craft/play.js";
 import { castOf, next, useRod } from "../fishing/cast.js";
 import { contestDay, contests, endNow, holdNow } from "../fishing/contest.js";
 import { find } from "../fishing/kinds.js";
@@ -137,6 +137,29 @@ probe("handwerk_drill", async ({ ok, equal, player, dimension, wait }) => {
   useRod(me);
   await wait(3);
   ok(playing(me), "der Drill läuft nicht");
+  // Ein einzelner Mausklick ist ein Schubs, mehr nicht: Bis 1.0.11 galt er sieben Ticks lang als gehalten und warf die Zone durch die ganze Säule
+  const { fight } = session(me).game;
+  let high = 0;
+  const rise = async clicks => {
+    high = 0;
+    for (let i = 0; i < clicks; i++) await act("attack"), await tick(3);
+    for (let i = 0; i < 16; i++) high = Math.max(high, fight.zone), await tick(1);
+    return high;
+  };
+  // (der Fisch soll solange an der Leine bleiben)
+  const tick = async n => {
+    for (let i = 0; i < n; i++) fight.progress = 0.5, high = Math.max(high, fight.zone), await wait(1);
+  };
+  const rest = async () => {
+    for (let i = 0; i < 80 && fight.zone > 0; i++) await tick(1);
+  };
+  await rest();
+  const one = await rise(1);
+  await rest();
+  const many = await rise(6);
+  console.warn(`[KAW] DRILL ein Klick ${one.toFixed(3)}, sechs Klicks ${many.toFixed(3)}, Feld ${fight.size.toFixed(3)}`);
+  ok(one > 0.005 && one < fight.size * 0.4, `ein Klick hebt die Zone um ${one.toFixed(3)}, sie selbst ist ${fight.size.toFixed(3)} hoch`);
+  ok(many > one * 3, `eine Reihe von Klicks hebt sie weit (${many.toFixed(3)})`);
   me.selectedSlotIndex = 1;                                             // am Mausrad gedreht …
   await wait(3);
   me.selectedSlotIndex = 0;                                             // … und gleich zurück

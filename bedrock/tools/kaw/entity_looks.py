@@ -1148,10 +1148,12 @@ class Look:
             lean[t] = {"rotation": [f"-0.05 * {rest} * variable.luft", "-0.05 * variable.kurve * variable.luft", 0]}
         self.add_animation("lean", lean, loop=True)
         self.play("lean")
-        # Junge haben einen großen Kopf, einen kurzen Hals und kleine Schwingen
+        # Junge haben einen großen Kopf, einen kurzen Hals und kleine Schwingen. Kürzer wird der Hals, indem jedes Glied ein Stück in das vorige gleitet: Bis 1.0.11 war er wie in Java
+        # gestaucht, und alles, was daran hängt, mit ihm – auf dem Hals der Jungen saß ein plattgedrückter, schiefer Kopf (gemeldet am 27.12.2026)
         young = {"head": {"scale": "1 + 0.55 * variable.jung"}}
-        for n in neck:
-            young[n] = {"scale": [1, 1, "1 - 0.25 * variable.jung"]}
+        at = {b["name"]: b["pivot"] for b in self.files["geo"][self.geometries["default"]]["bones"]}
+        for behind, link in zip(neck, neck[1:] + ["head"]):
+            young.setdefault(link, {})["position"] = [0, 0, f"{rnd(0.38 * math.dist(at[behind], at[link]), 2)} * variable.jung"]
         for w in ("wing_l", "wing_r"):
             young[w] = {"scale": "1 - 0.35 * variable.jung"}
         self.add_animation("young", young, loop=True)

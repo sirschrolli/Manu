@@ -7,7 +7,7 @@ import { lagOf, late, pretendLag } from "../core/lag.js";
 import { rhythm } from "../craft/smith.js";
 import { play } from "../craft/play.js";
 import { apart, bladeAt, PERIOD } from "../dungeon/pendulum.js";
-import { Fight, manners } from "../fishing/fight.js";
+import { Fight, manners, pull } from "../fishing/fight.js";
 import { ARTS, fightOf } from "../mobs/fight.js";
 import { dealing } from "../mobs/strike.js";
 import { sighted } from "../war/tourney/joust.js";
@@ -123,12 +123,14 @@ function lands(fish, way, seed) {
   const out = Math.max(0, Math.round(way / 2) - shown) + 3, back = Math.round(way / 2);
   let rest = 0;
   for (let t = 0; t < 3000 && !fight.result; t++) {
-    past.push([fight.fish, fight.fishSpeed, fight.zone, fight.speed]);
+    past.push([fight.fish, fight.fishSpeed, fight.zone, fight.speed, fight.hold, fight.free]);
     const from = Math.max(0, t - out), top = 1 - fight.size;
-    let [swims, drift, zone, speed] = past[from];
+    let [swims, drift, zone, speed, hold, free] = past[from];
     for (let k = from; k < t + back; k++) {
       for (let i = 0; i < 6 * fight.pace; i++) {
-        speed = clamp(speed + (keys[k - back] ? 2.5 : -2.1) / 120, -1.5, 1.5);
+        const on = !!keys[k - back];
+        [hold, free] = on ? [hold + 1 / 120, 0] : [0, free + 1 / 120];
+        speed = clamp(speed + pull(on, hold, free) / 120, -1.5, 1.5);
         zone = clamp(zone + speed / 120, 0, top);
         if (zone === 0 || zone === top) speed = 0;
       }

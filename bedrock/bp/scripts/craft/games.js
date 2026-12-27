@@ -144,15 +144,15 @@ export function heat({ ease = 1, dish, step: which } = {}) {
         gust += rand(1.4, 2.6);
         news.stirred = true;
       }
-      if (input.held !== held) news.stirred = true;
-      held = input.held;
+      if (input.hold !== held) news.stirred = true;
+      held = input.hold;
       ({ level, speed } = swing({ level, speed }, held));
       const off = Math.abs(level - middle(time));
       credit += off <= half ? 1 : off <= half * 2 ? 0.4 : 0;
       if (off <= half && !right && me.t - rang > 14) me.sound("random.orb", 1.5, 0.15);     // man hört, dass es jetzt stimmt
       if (off <= half) rang = me.t;
       right = off <= half;
-      if (input.tap || (input.held && me.t % 9 === 0)) me.sound("mob.ghast.fireball", rand(1.5, 1.8), 0.12);
+      if (input.tap || (held && me.t % 9 === 0)) me.sound("mob.ghast.fireball", rand(1.5, 1.8), 0.12);
       if (me.t % 24 === 0) me.sound("block.campfire.crackle", 1, 0.6);
       return me.t >= TICKS ? points(credit / TICKS) : undefined;
     },
@@ -323,7 +323,7 @@ export function chop({ ease = 1, dish, step: which } = {}) {
         if (me.t % 3 === 0) me.sound("dig.sand", rand(1.8, 2), 0.25);
         if (salt >= 1) season(me);
       } else if (pouring !== undefined) {
-        salt = clamp((me.now - input.since / 2 - pouring - input.lag * 50) / POUR, 0, 1);       // so viel sah er, als er losließ
+        salt = clamp((me.now - input.over - input.since / 2 - pouring - input.lag * 50) / POUR, 0, 1);       // so viel sah er, als er losließ
         season(me);
       }
       return undefined;
