@@ -10,6 +10,7 @@
 // Will ein anderes Thema (oder eine Probe) ihn selbst lenken, ruft es vorher `lead(wesen)` – dann ruht sein Kopf bis `lead(wesen, false)`.
 // Endet eine Aufgabe von selbst, wird neu gefragt. Fehler landen im Protokoll, und nach fünf Sekunden geht es weiter.
 import { system, world } from "@minecraft/server";
+import { stillThere } from "./moved.js";
 import { report } from "./time.js";
 import { STROLL, WALK, standNear, stopWalk, walkTo } from "./walk.js";
 
@@ -82,7 +83,10 @@ export function nudge(body) {
 
 world.afterEvents.entitySpawn.subscribe(event => event.entity.isValid && minds.has(event.entity.typeId) && system.runTimeout(() => event.entity.isValid && meet(event.entity), 2));
 world.afterEvents.entityLoad.subscribe(event => event.entity.isValid && minds.has(event.entity.typeId) && meet(event.entity));
-world.afterEvents.entityRemove.subscribe(event => forget(event.removedEntityId));
+world.afterEvents.entityRemove.subscribe(({ removedEntityId: id, typeId }) => {
+  forget(id);
+  if (minds.has(typeId)) stillThere(id, meet);
+});
 world.afterEvents.worldLoad.subscribe(() => {
   for (const name of ["overworld", "nether", "the_end"]) {
     for (const type of minds.keys()) for (const entity of world.getDimension(name).getEntities({ type })) meet(entity);

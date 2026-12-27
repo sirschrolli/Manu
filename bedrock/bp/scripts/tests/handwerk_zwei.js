@@ -6,7 +6,7 @@ import { read, write } from "../core/store.js";
 import { camp, packUp } from "../craft/campfire.js";
 import { pickRecipe, recipeCard } from "../craft/kitchen.js";
 import { memory } from "../craft/station.js";
-import { playing, session } from "../craft/play.js";
+import { click, playing, session } from "../craft/play.js";
 import { castOf, next, useRod } from "../fishing/cast.js";
 import { contestDay, contests, endNow, holdNow } from "../fishing/contest.js";
 import { find } from "../fishing/kinds.js";
@@ -142,7 +142,7 @@ probe("handwerk_drill", async ({ ok, equal, player, dimension, wait }) => {
   let high = 0;
   const rise = async clicks => {
     high = 0;
-    for (let i = 0; i < clicks; i++) await act("use", 0), await tick(2);               // (`attack` hat bei Probenspielern eine Abklingzeit)
+    for (let i = 0; i < clicks; i++) click(me), await tick(4);
     for (let i = 0; i < 16; i++) high = Math.max(high, fight.zone), await tick(1);
     return high;
   };

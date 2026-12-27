@@ -13,7 +13,7 @@
 import { system } from "@minecraft/server";
 import { struck } from "../core/ray.js";
 import { stopWalk, walkTo } from "../core/walk.js";
-import { report } from "../core/time.js";
+import { later, report } from "../core/time.js";
 import { footing, isFirm, isNatural, isSoft } from "../world/ground.js";
 
 const moving = new Set();
@@ -357,11 +357,12 @@ export function place(f, at, dimension) {
   stopWalk(body);
   try {
     if (dimension && mount?.isValid && mount.dimension.id !== dimension.id) {
-      // Mit jemandem im Sattel lässt das Spiel ein Ross nicht in eine andere Welt (es bleibt einfach stehen): Er steigt ab, beide reisen, und drüben sitzt er wieder auf (army/steed.js: tend)
-      mount.getComponent("minecraft:rideable")?.ejectRider(f.entity);
+      // Mit jemandem im Sattel lässt das Spiel ein Ross nicht in eine andere Welt (es bleibt einfach stehen, auch noch in dem Tick, in dem er absteigt): Er steigt ab, gleich danach reisen
+      // beide, und drüben sitzt er wieder auf (army/steed.js: tend)
+      const { entity } = f;
+      mount.getComponent("minecraft:rideable")?.ejectRider(entity);
       f.mount = undefined;
-      mount.teleport(at, { dimension });
-      f.entity.teleport(at, { dimension });
+      later(2, () => [mount, entity].forEach(who => who.isValid && who.teleport(at, { dimension })), "Reiter in eine andere Welt");
       return true;
     }
     body.teleport(at, dimension ? { dimension } : undefined);

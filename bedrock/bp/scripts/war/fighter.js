@@ -14,6 +14,7 @@ import { system, world } from "@minecraft/server";
 import { ARMORED, clad, dented } from "../core/armor.js";
 import { health } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
+import { stillThere } from "../core/moved.js";
 import { guard, report } from "../core/time.js";
 import { halt } from "./march.js";
 import { keyOf, known } from "./sides.js";
@@ -70,7 +71,10 @@ world.afterEvents.entitySpawn.subscribe(guard("Kämpfer erscheint", ({ entity })
   if (entity.isValid && handlers.has(entity.typeId)) system.runTimeout(() => entity.isValid && meet(entity), 2);
 }));
 world.afterEvents.entityLoad.subscribe(guard("Kämpfer geladen", ({ entity }) => void (entity.isValid && handlers.has(entity.typeId) && meet(entity))));
-world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => forget(removedEntityId));
+world.afterEvents.entityRemove.subscribe(({ removedEntityId: id, typeId }) => {
+  forget(id);
+  if (handlers.has(typeId)) stillThere(id, meet);
+});
 world.afterEvents.worldLoad.subscribe(guard("Kämpfer beim Laden", () => {
   for (const name of ["overworld", "nether", "the_end"]) {
     for (const entity of world.getDimension(name).getEntities()) if (handlers.has(entity.typeId)) meet(entity);

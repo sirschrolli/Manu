@@ -135,6 +135,8 @@ world.beforeEvents.playerBreakBlock.subscribe(guard("Minispiel: Abbauen", event 
   if (sessions.has(event.player.id) || busy(event.dimension, event.block.location)) event.cancel = true;
 }));
 
+/** Nur für Proben: ein Mausklick (ein Probenspieler schlägt und benutzt höchstens zweimal in der Sekunde) */
+export const click = player => tapped(player);
 /** Nur für Proben: Ein simulierter Spieler hat keine Tasten. `hands(me, { held: true, x: 0, y: 1, tap: true })` */
 export function hands(player, { tap, ...more }) {
   const s = sessions.get(player.id);

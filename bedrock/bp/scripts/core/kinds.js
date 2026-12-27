@@ -1,5 +1,6 @@
 // Verhalten je Wesensart. Wer geladen ist, steht in einer Liste – so muss niemand jeden Tick alle Wesen der Welt durchsuchen.
 import { system, world } from "@minecraft/server";
+import { stillThere } from "./moved.js";
 import { guard, report } from "./time.js";
 
 /** Kennung -> { handlers, loaded: Map(id -> Wesen) } */
@@ -52,7 +53,16 @@ world.afterEvents.entityLoad.subscribe(guard("entityLoad", event => {
   enter(event.entity);
   call("load", event.entity);
 }));
-world.afterEvents.entityRemove.subscribe(event => kinds.get(event.typeId)?.loaded.delete(event.removedEntityId));
+world.afterEvents.entityRemove.subscribe(({ typeId, removedEntityId: id }) => {
+  const own = kinds.get(typeId);
+  if (!own?.loaded.delete(id)) return;
+  // (in eine andere Welt versetzt? Dann beginnt er dort neu, wie nach dem Laden seiner Gegend)
+  stillThere(id, entity => {
+    if (own.loaded.has(id)) return;
+    enter(entity);
+    call("load", entity);
+  });
+});
 world.afterEvents.entityHurt.subscribe(guard("entityHurt", event => {
   if (event.hurtEntity.isValid && kinds.has(event.hurtEntity.typeId)) call("hurt", event.hurtEntity, event);
 }));
