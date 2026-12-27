@@ -16,11 +16,11 @@ final class KitchenLang {
 
     private static void stations(HeroLang.Text text) {
         text.add("block.kingdomsatwar.kitchen_stove", "Kitchen Stove", "Küchenherd");
-        text.add("lore.kingdomsatwar.kitchen_stove.1", "Pot and pan: soups, stews, fried dishes, tea and punch",
-                "Topf und Pfanne: Suppen, Eintöpfe, Gebratenes, Tee und Punsch");
+        text.add("lore.kingdomsatwar.kitchen_stove.1", "Pot and pan: meat, fish, soups, stews, tea and punch",
+                "Topf und Pfanne: Fleisch, Fisch, Suppen, Eintöpfe, Tee und Punsch");
         text.add("lore.kingdomsatwar.kitchen_stove.2", "Stir and flip well – the better, the tastier", "Gut rühren und wenden – je besser, desto köstlicher");
         text.add("block.kingdomsatwar.bake_oven", "Bake Oven", "Backofen");
-        text.add("lore.kingdomsatwar.bake_oven.1", "Bread, cakes, roasts and gratins", "Brot, Kuchen, Braten und Aufläufe");
+        text.add("lore.kingdomsatwar.bake_oven.1", "Bread, cakes, baked potatoes, roasts and gratins", "Brot, Kuchen, Ofenkartoffeln, Braten und Aufläufe");
         text.add("lore.kingdomsatwar.bake_oven.2", "Keep the heat just right", "Halte die Hitze genau richtig");
         text.add("block.kingdomsatwar.cutting_board", "Cutting Board", "Schneidebrett");
         text.add("lore.kingdomsatwar.cutting_board.1", "Salads, sushi, cold platters and juices", "Salate, Sushi, kalte Platten und Säfte");
@@ -119,6 +119,7 @@ final class KitchenLang {
         // die einfache Küche (seit 1.1): was es bis dahin aus Werkbank und Ofen gab
         text.add("kitchen.kingdomsatwar.home", "Simple Cooking", "Einfache Küche");
         text.add("kitchen.kingdomsatwar.home.elsewhere", "Food is now cooked at the kitchen stations: %s", "Gekocht wird jetzt an den Kochstellen: %s");
+        text.add("kitchen.kingdomsatwar.home.instead", "%s is now made at a kitchen station: %s", "%s gibt es jetzt an der Kochstelle: %s");
         text.add("kitchen.kingdomsatwar.home.with", "%s (%s)", "%s (%s)");
         text.add("kitchen.kingdomsatwar.how.quick.flip", "Click when the browning stands in the golden field – once for each side.",
                 "Klicke, wenn die Bräune im goldenen Feld steht – für jede Seite einmal.");

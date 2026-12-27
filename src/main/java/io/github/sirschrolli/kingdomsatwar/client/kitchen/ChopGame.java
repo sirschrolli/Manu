@@ -67,7 +67,8 @@ final class ChopGame extends CookingGame {
     }
 
     private float speed() {
-        return 110.0f * (1.0f + 0.1f * this.cut);
+        // (bis 1.0: 110 und ein Zehntel mehr je Schnitt – mit den engeren Feldern unten gelang Meisterhaftes einem mittleren Spieler in 3 %)
+        return 95.0f * (1.0f + 0.08f * this.cut);
     }
 
     int cut() {
@@ -128,7 +129,7 @@ final class ChopGame extends CookingGame {
                 this.knifeDir = 1.0f;
             }
             if (this.automatic()) {
-                float miss = this.auto >= 95 ? 0.0f : this.auto >= 70 ? 4.0f : this.auto >= 35 ? 8.0f : 14.0f;
+                float miss = this.auto >= 95 ? 0.0f : this.auto >= 70 ? 7.0f : this.auto >= 35 ? 11.0f : 17.0f;
                 float aim = FOOD_X + this.markers[this.cut] + miss * this.knifeDir;
                 if (Math.abs(this.knifeX - aim) < this.speed() * dt) {
                     this.knifeX = aim;
@@ -189,14 +190,14 @@ final class ChopGame extends CookingGame {
         float marker = FOOD_X + this.markers[this.cut];
         float off = Math.abs(this.knifeX - marker);
         int points;
-        if (off <= 2.5f * this.leeway) {
+        if (off <= 5.0f * this.leeway) {
             points = 100;
             this.say("kitchen.kingdomsatwar.chop.perfect", 0xFFFFD24A);
             play(SoundEvents.NOTE_BLOCK_HAT.value(), 1.6f, 0.5f);
-        } else if (off <= 6.0f * this.leeway) {
+        } else if (off <= 9.0f * this.leeway) {
             points = 70;
             this.say("kitchen.kingdomsatwar.chop.good", 0xFFE6E6F0);
-        } else if (off <= 11.0f * this.leeway) {
+        } else if (off <= 14.0f * this.leeway) {
             points = 35;
             this.say("kitchen.kingdomsatwar.chop.close", 0xFFC8B890);
         } else {

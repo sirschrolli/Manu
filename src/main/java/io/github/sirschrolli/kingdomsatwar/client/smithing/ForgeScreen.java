@@ -281,9 +281,28 @@ public class ForgeScreen extends Screen {
     // Eingaben
     // =====================================================================================
 
+    /**
+     * Ist die Taste noch unten? Eine gehaltene meldet das Spiel immer wieder – das sind keine neuen Schläge (seit 1.1; vorher ging der
+     * nächste sofort daneben, wenn man sie einen Augenblick zu lang hielt).
+     */
+    private boolean keyDown;
+
+    @Override
+    public boolean keyReleased(KeyEvent event) {
+        if (event.key() == InputConstants.KEY_SPACE || event.key() == InputConstants.KEY_RETURN) {
+            this.keyDown = false;
+            return true;
+        }
+        return super.keyReleased(event);
+    }
+
     @Override
     public boolean keyPressed(KeyEvent event) {
         if (event.key() == InputConstants.KEY_SPACE || event.key() == InputConstants.KEY_RETURN) {
+            if (this.keyDown) {
+                return true;
+            }
+            this.keyDown = true;
             if (this.doneAge > 0.6f) {
                 this.onClose();
             } else {

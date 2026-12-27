@@ -118,6 +118,9 @@ public class KitchenScreen extends Screen {
     private long lastFrame = Util.getMillis();
     private float age;
     private boolean draggingScroll;
+    /** Hält der Spieler gerade Leertaste (oder Eingabe) oder die Maustaste – auch schon während der Titelkarte? */
+    private boolean keyDown;
+    private boolean mouseDown;
     /** Nur für Vorführungen: wie gut die Spiele von selbst laufen (sonst {@code null}). */
     private int @Nullable [] auto;
     /** Seit 1.0 Beta 11: welche Gerichte man auf dieser Welt kochen kann ({@code null}: alle – Kreativmodus, Vorführungen). */
@@ -372,6 +375,10 @@ public class KitchenScreen extends Screen {
             this.intro -= dt;
             if (this.intro <= 0.0f) {
                 this.click(SoundEvents.NOTE_BLOCK_PLING.value(), 1.4f);
+                if ((this.keyDown || this.mouseDown) && game.kind() == CookGame.HEAT) {
+                    // wer schon während der Titelkarte hält, schürt sofort (seit 1.1; vorher musste er erst loslassen und neu drücken)
+                    game.press();
+                }
             }
             return;
         }
@@ -458,6 +465,7 @@ public class KitchenScreen extends Screen {
                     event.x(), event.y(), mx, my, this.mode);
         }
         if (this.mode == Mode.PLAYING) {
+            this.mouseDown |= event.button() == LEFT;
             if (event.button() == LEFT && this.intro <= 0.0f && this.between < 0.0f) {
                 this.games.get(this.gameIndex).press();
             }
@@ -559,6 +567,7 @@ public class KitchenScreen extends Screen {
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         this.draggingScroll = false;
+        this.mouseDown &= event.button() != LEFT;
         if (this.mode == Mode.PLAYING && event.button() == LEFT) {
             this.games.get(this.gameIndex).release();
             return true;
@@ -584,6 +593,11 @@ public class KitchenScreen extends Screen {
     public boolean keyPressed(KeyEvent event) {
         boolean action = event.key() == InputConstants.KEY_SPACE || event.key() == InputConstants.KEY_RETURN;
         if (action) {
+            if (this.keyDown) {
+                // eine gehaltene Taste meldet das Spiel immer wieder: Das sind keine neuen Schnitte – und kein neuer Kochgang (seit 1.1)
+                return true;
+            }
+            this.keyDown = true;
             if (this.mode == Mode.PLAYING) {
                 if (this.intro <= 0.0f && this.between < 0.0f) {
                     this.games.get(this.gameIndex).press();
@@ -604,9 +618,12 @@ public class KitchenScreen extends Screen {
 
     @Override
     public boolean keyReleased(KeyEvent event) {
-        if ((event.key() == InputConstants.KEY_SPACE || event.key() == InputConstants.KEY_RETURN) && this.mode == Mode.PLAYING) {
-            this.games.get(this.gameIndex).release();
-            return true;
+        if (event.key() == InputConstants.KEY_SPACE || event.key() == InputConstants.KEY_RETURN) {
+            this.keyDown = false;
+            if (this.mode == Mode.PLAYING) {
+                this.games.get(this.gameIndex).release();
+                return true;
+            }
         }
         return super.keyReleased(event);
     }

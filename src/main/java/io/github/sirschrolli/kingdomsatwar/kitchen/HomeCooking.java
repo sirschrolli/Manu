@@ -27,6 +27,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -306,6 +308,22 @@ public final class HomeCooking {
         if (campfire()) {
             MinecraftServer server = event.getServer();
             server.getRecipeManager().finalizeRecipeLoading(server.getWorldData().enabledFeatures());
+        }
+    }
+
+    /** Wer die Zutaten eines Essens in die Werkbank legt, erfährt, an welcher Kochstelle es jetzt entsteht (statt dass wortlos nichts geschieht). */
+    public static void hint(ServerPlayer player, CraftingInput grid) {
+        for (RecipeHolder<?> holder : moved) {
+            if (holder.value() instanceof CraftingRecipe recipe && recipe.matches(grid, player.level())) {
+                ItemStack made = output(recipe);
+                for (HomeDish dish : dishes) {
+                    if (ItemStack.isSameItemSameComponents(dish.result(), made)) {
+                        player.sendOverlayMessage(Component.translatable("kitchen.kingdomsatwar.home.instead", made.getHoverName(),
+                                Component.translatable(dish.station().translationKey())).withStyle(ChatFormatting.GOLD));
+                        return;
+                    }
+                }
+            }
         }
     }
 

@@ -8,6 +8,10 @@ import net.minecraft.util.RandomSource;
  * die Zone an einer anderen Stelle – trifft man ihre Mitte, ist der Schlag {@linkplain #PERFECT meisterhaft} (zwei Punkte), sonst
  * in der Zone {@linkplain #GOOD gut} (einer), daneben {@linkplain #MISS verfehlt}. Mit jedem Schlag wird der Zeiger schneller und
  * die Zone schmaler. Aus den Punkten (höchstens zehn) folgt die {@link ForgeQuality Güte}.
+ *
+ * <p>Seit 1.1 wandert der Zeiger gemächlicher, und die goldene Mitte ist doppelt so breit: Vorher blieben beim fünften Schlag zu beiden
+ * Seiten dreizehn Millisekunden Spielraum, und ein mittlerer Spieler schaffte ein legendäres Stück in einem von dreihundert Versuchen.
+ * Jetzt sind es gut vier von zehn, ein geübter schafft neun (mit nachgestellten Spielern gerechnet).
  */
 public final class ForgeRhythm {
     public static final int STRIKES = 5;
@@ -27,17 +31,17 @@ public final class ForgeRhythm {
 
     /** Halbe Breite der Zone (gut). */
     public static float goodHalf(int strike) {
-        return 0.12f - strike * 0.012f;
+        return 0.13f - strike * 0.007f;
     }
 
     /** Halbe Breite der Mitte (meisterhaft). */
     public static float perfectHalf(int strike) {
-        return 0.034f - strike * 0.003f;
+        return 0.068f - strike * 0.002f;
     }
 
     /** Wie schnell der Zeiger wandert (Leisten je Sekunde). */
     public static float speed(int strike) {
-        return 0.85f + strike * 0.22f;
+        return 0.6f + strike * 0.1f;
     }
 
     /** Wo der Zeiger nach {@code seconds} steht: von links nach rechts und zurück. */

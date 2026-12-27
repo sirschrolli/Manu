@@ -2627,12 +2627,12 @@ public class ModRecipeProvider extends RecipeProvider {
         shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.KITCHEN_STOVE.get())
                 .pattern("CCC").pattern("CFC").pattern("LLL")
                 .define('C', ItemTags.STONE_CRAFTING_MATERIALS).define('F', Items.FURNACE).define('L', ItemTags.LOGS)
-                .unlockedBy("has_furnace", has(Items.FURNACE))
+                .unlockedBy("has_furnace", has(Items.FURNACE)).unlockedBy("has_meat", has(ItemTags.MEAT))
                 .save(output, key("kitchen_stove"));
         shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.BAKE_OVEN.get())
                 .pattern("CCC").pattern("CFC").pattern("CCC")
                 .define('C', ItemTags.STONE_CRAFTING_MATERIALS).define('F', Items.CAMPFIRE)
-                .unlockedBy("has_campfire", has(Items.CAMPFIRE))
+                .unlockedBy("has_campfire", has(Items.CAMPFIRE)).unlockedBy("has_wheat", has(Items.WHEAT)).unlockedBy("has_potato", has(Items.POTATO))
                 .save(output, key("bake_oven"));
         shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.CUTTING_BOARD.get())
                 .pattern("IS").pattern("PP")
