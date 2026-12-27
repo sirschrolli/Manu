@@ -339,6 +339,7 @@ public final class ModGameTests {
         JewelGameTests.init();  // seit 1.0 Beta 4: die Kleinode des Talentbaums
         WishGameTests.init();   // seit 1.0 Beta 5: Spawner, Klingen gegen Spinnweben, Wölfe
         KitchenGameTests.init(); // seit 1.0 Beta 9: die große Küche
+        Fix11KuecheGameTests.init(); // seit 1.1: Essen nur noch an den Kochstellen
         DeathSleepGameTests.init(); // seit 1.0 Beta 11: Todeszähler und Schlafen im Mehrspieler
         Beta11GameTests.init(); // seit 1.0 Beta 11: mehr Zubehör, Meteoreisen, Rezeptkarten, Heldenstufe ab 0
         Fix11GameTests.init(); // seit 1.1: kleine Fehlerbehebungen
@@ -604,6 +605,7 @@ public final class ModGameTests {
         JewelGameTests.register(event, environment);
         WishGameTests.register(event, environment);
         KitchenGameTests.register(event, environment);
+        Fix11KuecheGameTests.register(event, environment);
         DeathSleepGameTests.register(event, environment);
         Beta11GameTests.register(event, environment);
         Fix11GameTests.register(event, environment);
@@ -762,7 +764,7 @@ public final class ModGameTests {
                 "reinforced_handle", "ancient_planks", "charred_planks", "charred_plank_stairs", "silver_coin_from_bronze_coins",
                 "bronze_coins_from_silver_coin", "gold_coin_from_silver_coins", "silver_coins_from_gold_coin")) {
             ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, KingdomsAtWar.id(name));
-            helper.assertTrue(recipes.byKey(key) != null, "Rezept fehlt: " + key.identifier());
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.kitchen.HomeCooking.exists(recipes, key), "Rezept fehlt: " + key.identifier());
         }
         // Dracheneier gibt es nur nach dem Sieg über einen Drachen-Boss, Zauber nur aus den Tafeln der Erzmagier – kein Rezept
         for (DragonType type : DragonType.values()) {

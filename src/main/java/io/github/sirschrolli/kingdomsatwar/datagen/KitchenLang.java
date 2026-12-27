@@ -116,6 +116,20 @@ final class KitchenLang {
         text.add("kitchen.kingdomsatwar.away", "You walked away from the kitchen", "Du bist von der Kochstelle weggegangen");
         text.add("kitchen.kingdomsatwar.rushed", "Too hasty – nothing came of it", "Zu hastig – daraus ist nichts geworden");
         text.add("kitchen.kingdomsatwar.tooltip.food", "Food %s · saturation %s", "Nährwert %s · Sättigung %s");
+        // die einfache Küche (seit 1.1): was es bis dahin aus Werkbank und Ofen gab
+        text.add("kitchen.kingdomsatwar.home", "Simple Cooking", "Einfache Küche");
+        text.add("kitchen.kingdomsatwar.home.elsewhere", "Food is now cooked at the kitchen stations: %s", "Gekocht wird jetzt an den Kochstellen: %s");
+        text.add("kitchen.kingdomsatwar.home.with", "%s (%s)", "%s (%s)");
+        text.add("kitchen.kingdomsatwar.home.amount", "Amount", "Menge");
+        text.add("kitchen.kingdomsatwar.home.all", "all", "alles");
+        text.add("kitchen.kingdomsatwar.home.amount_hint", "Arrows or mouse wheel, with Shift in tens", "Pfeile oder Mausrad, mit Umschalt in Zehnern");
+        text.add("kitchen.kingdomsatwar.home.done", "%s× %s ready", "%s× %s fertig");
+        text.add("kitchen.kingdomsatwar.home.lost", "%s went wrong", "%s misslungen");
+        text.add("kitchen.kingdomsatwar.home.more", "%s extra – well cooked!", "%s mehr – gut gekocht!");
+        text.add("kingdomsatwar.configuration.campfireCooksFood", "Campfire cooks food", "Lagerfeuer gart Essen");
+        text.add("kingdomsatwar.configuration.campfireCooksFood.tooltip",
+                "Food can still be cooked on a campfire, as in Minecraft. Off: only at the kitchen stove, the bake oven and the cutting board.",
+                "Am Lagerfeuer wird Essen gar wie in Minecraft. Aus: nur an Küchenherd, Backofen und Schneidebrett.");
     }
 
     private static void dishes(HeroLang.Text text) {

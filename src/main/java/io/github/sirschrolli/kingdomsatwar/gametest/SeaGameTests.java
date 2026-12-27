@@ -222,7 +222,7 @@ final class SeaGameTests {
         for (String name : List.of("deep_sea_lantern", "arrows_from_shark_tooth", "cooked_crab_meat", "cooked_crab_meat_from_smoking",
                 "cooked_crab_meat_from_campfire_cooking", "brewing/potion_awkward_glow_jelly", "brewing/splash_potion_awkward_glow_jelly")) {
             ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, KingdomsAtWar.id(name));
-            helper.assertTrue(recipes.byKey(key) != null, "Rezept fehlt: " + key.identifier());
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.kitchen.HomeCooking.exists(recipes, key), "Rezept fehlt: " + key.identifier());
         }
         // (seit 1.1: Aus Leuchtgelee wird nur noch der Trank des Tiefenatems, das ältere Rezept zur Nachtsicht mit derselben Zutat ist fort)
         helper.assertTrue(recipes.byKey(ResourceKey.create(Registries.RECIPE, KingdomsAtWar.id("night_vision_from_glow_jelly_potion"))) == null,

@@ -200,7 +200,8 @@ final class CuisineGameTests {
                 "sushi_from_cod", "sushi_from_salmon", "sea_grape_salad", "float_berry_tart", "roasted_shadow_tuber", "roasted_shadow_tuber_from_smoking",
                 "roasted_shadow_tuber_from_campfire_cooking", "shadow_tuber_stew", "starfruit_juice", "chaos_bean_stew", "fae_pancakes")) {
             ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, KingdomsAtWar.id(name));
-            helper.assertTrue(recipes.byKey(key) != null, "Rezept fehlt: " + key.identifier());
+            // (seit 1.1 stehen die Speisen an den Kochstellen)
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.kitchen.HomeCooking.exists(recipes, key), "Rezept fehlt: " + key.identifier());
         }
         helper.succeed();
     }

@@ -28,8 +28,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -265,10 +263,11 @@ final class TrufflePigGameTests {
         ServerLevel level = helper.getLevel();
         List<ItemStack> grid = List.of(new ItemStack(Legends.TRUFFLE.get()), new ItemStack(Items.BROWN_MUSHROOM),
                 new ItemStack(Items.BAKED_POTATO), new ItemStack(Items.BOWL));
-        CraftingInput input = CraftingInput.of(2, 2, grid);
-        ItemStack crafted = level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level)
-                .map(holder -> holder.value().assemble(input)).orElse(ItemStack.EMPTY);
-        helper.assertTrue(crafted.is(Legends.TRUFFLE_RAGOUT.get()), "Kein Trüffelragout aus den Zutaten: " + crafted);
+        // (seit 1.1 am Küchenherd statt in der Werkbank)
+        var dish = io.github.sirschrolli.kingdomsatwar.kitchen.HomeCooking.byId("kingdomsatwar:truffle_ragout");
+        helper.assertTrue(dish != null && dish.result().is(Legends.TRUFFLE_RAGOUT.get()) && dish.needs().size() == grid.size()
+                && dish.needs().stream().allMatch(need -> need.count() == 1 && grid.stream().anyMatch(need::matches)),
+                "Kein Trüffelragout aus den Zutaten: " + dish);
         ServerPlayer player = player(helper, "test-truffle-pig-ragout", helper.absoluteVec(new Vec3(4.5, 1, 4.5)));
         helper.startSequence().thenIdle(2).thenExecute(() -> {
             player.getFoodData().setFoodLevel(0);

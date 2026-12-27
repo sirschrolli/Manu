@@ -7,6 +7,7 @@ import java.util.Locale;
 import java.util.function.Supplier;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.food.FoodProperties;
@@ -15,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.registries.DeferredItem;
 import org.jspecify.annotations.Nullable;
@@ -24,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  * hineinkommt, wie viele Portionen es gibt und was es bewirkt (in der Güte „einfach“ – bessere Güten rechnet {@link DishQuality}
  * hinzu). Alle Gerichte stehen in {@link Dishes}.
  */
-public final class Dish {
+public final class Dish implements Meal {
     /** Woher ein Gericht stammt (für die Gruppen im Fenster und den Fortschritt „Köche aller Welten“). */
     public enum World {
         OVERWORLD, NETHER, END, SHADOW, FAE, SEA, ABYSS, LEGEND;
@@ -50,10 +52,22 @@ public final class Dish {
     public enum Vessel { NONE, BOWL, STICK, BOTTLE }
 
     /** Eine Zutat: einer dieser Gegenstände – oder ein roher Fisch einer Gruppe –, {@code count}-mal. */
-    public record Need(List<Supplier<? extends ItemLike>> items, @Nullable FishGroup fish, int count) {
+    public record Need(List<Supplier<? extends ItemLike>> items, @Nullable FishGroup fish, @Nullable Ingredient ingredient, int count) {
+        public Need(List<Supplier<? extends ItemLike>> items, @Nullable FishGroup fish, int count) {
+            this(items, fish, null, count);
+        }
+
+        /** Eine Zutat aus einem Rezept der Werkbank oder des Ofens (seit 1.1, für die {@link HomeDish einfache Küche}). */
+        public static Need of(Ingredient ingredient, int count) {
+            return new Need(List.of(), null, ingredient, count);
+        }
+
         public boolean matches(ItemStack stack) {
             if (stack.isEmpty()) {
                 return false;
+            }
+            if (this.ingredient != null) {
+                return this.ingredient.test(stack);
             }
             if (this.fish != null) {
                 return this.fish.test(stack);
@@ -70,6 +84,9 @@ public final class Dish {
         public List<Item> examples() {
             if (this.fish != null) {
                 return this.fish.samples();
+            }
+            if (this.ingredient != null) {
+                return this.ingredient.items().limit(24).map(Holder::value).toList();
             }
             List<Item> list = new ArrayList<>(this.items.size());
             for (Supplier<? extends ItemLike> item : this.items) {
@@ -173,6 +190,16 @@ public final class Dish {
 
     public String translationKey() {
         return "item.kingdomsatwar." + this.id;
+    }
+
+    @Override
+    public ItemStack icon() {
+        return this.item().getDefaultInstance();
+    }
+
+    @Override
+    public Component title() {
+        return Component.translatable(this.translationKey());
     }
 
     /** Wie lange das Kochen ungefähr dauert (Sekunden, alle Spiele zusammen). */

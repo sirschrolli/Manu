@@ -17,6 +17,7 @@
     "HolderReferenceAccess",
     "OreFeatureMixin",
     "RangedAttributeMixin",
+    "RecipeManagerMixin",
     "ServerPlayerMixin",
     "ServerPlayerShoulderAccess",
     "SpongeBlockMixin",

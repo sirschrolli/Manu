@@ -34,6 +34,8 @@ public final class ModServerConfig {
     public static final ModConfigSpec.BooleanValue HELP_UP;
     /** Eigener Server: Der erste Spieler einer frischen Welt darf wählen, ob er auf Freunde wartet (seit 1.0 Beta 17). */
     public static final ModConfigSpec.BooleanValue ASK_FIRST_PLAYER;
+    /** Wird am Lagerfeuer noch Essen gar (seit 1.1 von Haus aus nicht – gekocht wird an den Kochstellen)? */
+    public static final ModConfigSpec.BooleanValue CAMPFIRE_COOKS_FOOD;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -88,6 +90,11 @@ public final class ModServerConfig {
                         "da war, oder wer den Server verwaltet (op). Aus: Alle legen gleich los, wenn sie kommen.")
                 .translation("kingdomsatwar.configuration.askFirstPlayer")
                 .define("askFirstPlayer", true);
+        CAMPFIRE_COOKS_FOOD = builder
+                .comment("Am Lagerfeuer wird Essen gar wie in Minecraft. Aus: Gekocht wird nur an Küchenherd, Backofen und Schneidebrett.",
+                        "Gilt nach /reload oder beim nächsten Start.")
+                .translation("kingdomsatwar.configuration.campfireCooksFood")
+                .define("campfireCooksFood", false);
         SPEC = builder.build();
     }
 

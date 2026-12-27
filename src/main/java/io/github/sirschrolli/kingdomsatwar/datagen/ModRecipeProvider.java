@@ -2609,20 +2609,21 @@ public class ModRecipeProvider extends RecipeProvider {
      * Ziegeln unter einer Holzplatte, darauf Pfeife und Scheiben. Die Fenster selbst entstehen nur am Tisch.
      */
     /**
-     * Die drei Kochstellen der großen Küche (1.0 Beta 9): der Küchenherd (Eisen über einem Ofen in Ziegeln), der Backofen (eine
-     * Ziegelkuppel über einem Lagerfeuer auf Stein) und das Schneidebrett (zwei Holzstufen, darauf ein Messer aus Eisen und Stock).
-     * Die Gerichte selbst entstehen an den Kochstellen, nicht in der Werkbank.
+     * Die drei Kochstellen der großen Küche (1.0 Beta 9): der Küchenherd (ein Ofen in Bruchstein, unten das Holz), der Backofen (eine
+     * Kuppel aus Bruchstein über einem Lagerfeuer) und das Schneidebrett (zwei Holzstufen, darauf ein Messer aus Eisen und Stock).
+     * Seit 1.1 gibt es Essen nur noch hier – darum brauchen Herd und Backofen nichts, was man nicht am ersten Tag hat (vorher Eisen und
+     * Ziegel). Die Gerichte selbst entstehen an den Kochstellen, nicht in der Werkbank.
      */
     private void kitchen() {
         shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.KITCHEN_STOVE.get())
-                .pattern("III").pattern("BFB").pattern("BBB")
-                .define('I', Items.IRON_INGOT).define('B', Items.BRICK).define('F', Items.FURNACE)
+                .pattern("CCC").pattern("CFC").pattern("LLL")
+                .define('C', ItemTags.STONE_CRAFTING_MATERIALS).define('F', Items.FURNACE).define('L', ItemTags.LOGS)
                 .unlockedBy("has_furnace", has(Items.FURNACE))
                 .save(output, key("kitchen_stove"));
         shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.BAKE_OVEN.get())
-                .pattern(" B ").pattern("BCB").pattern("SSS")
-                .define('B', Items.BRICKS).define('C', Items.CAMPFIRE).define('S', Items.STONE_BRICKS)
-                .unlockedBy("has_bricks", has(Items.BRICKS))
+                .pattern("CCC").pattern("CFC").pattern("CCC")
+                .define('C', ItemTags.STONE_CRAFTING_MATERIALS).define('F', Items.CAMPFIRE)
+                .unlockedBy("has_campfire", has(Items.CAMPFIRE))
                 .save(output, key("bake_oven"));
         shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.CUTTING_BOARD.get())
                 .pattern("IS").pattern("PP")

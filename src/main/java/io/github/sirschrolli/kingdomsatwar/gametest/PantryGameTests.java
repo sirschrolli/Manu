@@ -196,7 +196,7 @@ final class PantryGameTests {
         for (String made : List.of("smokehouse", "glass_jar", "sauerkraut", "pickled_beets", "pickled_onions", "pickled_garlic", "apple_sauce",
                 "preserved_berries", "rollmops")) {
             ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, KingdomsAtWar.id(made));
-            helper.assertTrue(recipes.byKey(key) != null, "Rezept fehlt: " + made);
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.kitchen.HomeCooking.exists(recipes, key), "Rezept fehlt: " + made);
         }
         helper.succeed();
     }
