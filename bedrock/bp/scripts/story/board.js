@@ -192,9 +192,14 @@ on("place_entered", async data => {
   const { player: { dimension }, id, place } = data, center = middle(data);
   if (!/village_(clay|nordic|stilt|timber)$/.test(id) || !center) return;
   const key = `${Math.round(center.x / 32)},${Math.round(center.z / 32)}`;
-  if (seen.data.villages.includes(key) || searching.has(key)) return;
   const folk = place?.people?.().find(one => one.id === HERALD), home = folk ?? { x: center.x + 3, y: center.y, z: center.z + 3 };
   const loaded = () => [[0, 0], [STRAY, STRAY], [-STRAY, STRAY], [STRAY, -STRAY], [-STRAY, -STRAY]].every(([dx, dz]) => runs(dimension, { x: home.x + dx, y: home.y, z: home.z + dz }));
+  if (seen.data.villages.includes(key)) {
+    // (hier kam schon einmal einer nach)
+    for (let i = 0; i < 30 && !loaded(); i++) await wait(20);
+    return void (loaded() && thin(dimension, home, place));
+  }
+  if (searching.has(key)) return;
   searching.add(key);
   try {
     for (let missing = 0; ;) {
@@ -210,6 +215,11 @@ on("place_entered", async data => {
     searching.delete(key);
   }
 });
+/** Bis 1.0.10 konnte ein Dorf zwei bekommen: Dann bleibt der, der näher an seinem Platz steht. */
+function thin(dimension, home, place) {
+  const own = dimension.getEntities({ type: HERALD, location: home, maxDistance: VILLAGE }).filter(one => [undefined, place?.id].includes(one.getDynamicProperty("kaw:place")));
+  for (const extra of own.sort((a, b) => flat(a.location, home) - flat(b.location, home)).slice(1)) extra.remove();
+}
 /** Stellt einen Herold auf, wie es das Dorf selbst tut: mit Gesicht, Namen und Platz. Falsch, wenn das Land dort doch noch nicht mitläuft. */
 function appoint(dimension, home, folk, place) {
   const at = standNear(dimension, home, { to: 6, up: 8, down: 8 }) ?? ground(dimension, home.x, home.z) ?? home;

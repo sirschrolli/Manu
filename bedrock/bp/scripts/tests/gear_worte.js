@@ -129,7 +129,8 @@ probe("gear_worte_waffen", async ({ ok, player, dimension, at, wait }) => {
   say("Karten je Wurf", cards);
   ok(cards.filter(n => n === 5).length === 1 && cards.filter(n => n === 3).length === 4, `Kartendeck: ${cards}`);
   await s.reset();
-  // Regen: Wurzelknüppel heilt sich, Gezeitenanker trifft härter und ist schneller wieder da
+  // Regen: Wurzelknüppel heilt sich, Gezeitenanker trifft härter und ist schneller wieder da (in Wüste, Savanne und Tafelland regnet es nie: Dann gibt es hier nichts zu prüfen)
+  if (/desert|mesa|savanna/.test(dimension.getBiome(s.home)?.id ?? "")) return void s.reset();
   dimension.setWeather("Rain", 2000);
   await wait(30);
   const root = await s.hold("bog_club");
@@ -215,9 +216,13 @@ probe("gear_worte_ruestung", async ({ ok, player, dimension, at, wait }) => {
   await s.reset();
   // Endermen bleiben ruhig (angestarrt wird im Leeren niemand wütend; darum ein Hieb, den wir ihn vergessen lassen)
   set("voidwalker");
-  const man = dimension.spawnEntity("minecraft:enderman", s.spot(5));
-  await wait(4);
-  man.applyDamage(1, { cause: "entityAttack", damagingEntity: me });
+  // (Endermänner springen, wohin sie wollen, auch in Land, das nicht geladen ist)
+  let man;
+  for (let i = 0; i < 6 && !man?.isValid; i++) {
+    man = dimension.spawnEntity("minecraft:enderman", s.spot(5));
+    await wait(4);
+  }
+  if (man.isValid) man.applyDamage(1, { cause: "entityAttack", damagingEntity: me });
   await wait(8);
   const angry = man.isValid && man.target?.id === me.id;
   provoked.delete(man.id);

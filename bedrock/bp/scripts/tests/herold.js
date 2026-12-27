@@ -78,6 +78,13 @@ probe("Gildenherold", async ({ ok, equal, player, dimension, wait }) => {
     await wait(260);
     const [herald, ...more] = heralds();
     equal(more.length, 0, "genau einer, obwohl zwei kamen");
+    // Ein zweiter aus einer Welt von früher: Beim nächsten Betreten geht er, der auf dem Platz bleibt
+    dimension.spawnEntity(HERALD, { x: SPOT.x + 9, y: Y, z: SPOT.z + 5 }, { initialPersistence: true }).addTag(OLD);
+    await wait(10);
+    equal(heralds().length, 2, "zwei wie früher");
+    enter(moving);
+    await wait(60);
+    equal(heralds().map(one => one.id), [herald.id], "der zweite von früher ist fort, der auf seinem Platz bleibt");
     const { x, y, z } = herald.location;
     ok(Math.hypot(x - SPOT.x, z - SPOT.z) < 8 && Math.abs(y - Y) < 2, `auf dem Dorfplatz (${[x - X, y - Y, z - Z].map(n => n.toFixed(1))})`);
     ok(/^§6/.test(herald.nameTag) && herald.getDynamicProperty("kaw:place") === "overworld/5,3", `mit Titel, Namen und Heimat: ${herald.nameTag}`);

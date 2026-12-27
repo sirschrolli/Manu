@@ -118,14 +118,15 @@ function isMine(dimension, cx, cz, at, low, high) {
 /** So weit (Chunks) reicht eine Mine höchstens */
 const SPAN = 5;
 const MESAS = ["mesa", "mesa_plateau_stone", "mesa_bryce", "mesa_plateau"].map(name => `minecraft:${name}`), HIGH = ["minecraft:dark_oak_fence", "minecraft:rail"];
-const AROUND = { boundingSize: { x: 2 * (SPAN + 1) * 16 + 16, y: 64, z: 2 * (SPAN + 1) * 16 + 16 } };
+/** (unter 128 nimmt das Spiel keinen Kasten: climate.js) */
+const AROUND = { boundingSize: { x: 256, y: 128, z: 256 } };
 /** Reicht eine Mine des Tafellands bis hierher? Ihre Gänge machen an seinem Rand nicht halt: In der Savanne und am Fluss daneben liegen sie genauso hoch, dicht unter dem Gras und
  *  in den Hängen offen. (Gefragt wird der Weltsamen – das Tafelland selbst ist vielleicht noch gar nicht geladen.) */
 function besideMesa(dimension, x, z) {
   if (!dimension.containsBlock(new BlockVolume({ x, y: TOP + 1, z }, { x: x + 15, y: MESA_TOP, z: z + 15 }), { includeTypes: HIGH }, true)) return false;
   return MESAS.some(id => {
     try {
-      return !!dimension.calculateClosestBiomeFromSeed({ x: x + 8, y: 80, z: z + 8 }, id, AROUND);
+      return !!dimension.calculateClosestBiomeFromSeed({ x: x + 8, y: 64, z: z + 8 }, id, AROUND);
     } catch {
       return false;                                        // (dieses Biom gibt es in dieser Welt nicht)
     }
