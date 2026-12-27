@@ -7,6 +7,7 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -21,6 +22,7 @@ import net.minecraft.world.entity.vehicle.boat.AbstractChestBoat;
 import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -46,10 +48,15 @@ public final class SinkingBoats {
 
     private SinkingBoats() {}
 
+    /** Ist das ein Boot (oder Floß), das man in dieser Welt nicht zu Wasser lassen kann? */
+    public static boolean refuses(ResourceKey<Level> dimension, ItemStack stack) {
+        return UrmeerRules.forbidden(dimension) && stack.getItem() instanceof BoatItem;
+    }
+
     /** Niemand setzt dort ein Boot aufs Wasser. */
     @SubscribeEvent
     static void onUse(PlayerInteractEvent.RightClickItem event) {
-        if (!UrmeerRules.forbidden(event.getLevel()) || !(event.getItemStack().getItem() instanceof BoatItem)) {
+        if (!refuses(event.getLevel().dimension(), event.getItemStack())) {
             return;
         }
         event.setCanceled(true);

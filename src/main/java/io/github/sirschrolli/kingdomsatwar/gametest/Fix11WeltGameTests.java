@@ -12,13 +12,11 @@ import io.github.sirschrolli.kingdomsatwar.season.Seasons;
 import io.github.sirschrolli.kingdomsatwar.season.Thaw;
 import io.github.sirschrolli.kingdomsatwar.urmeer.SinkingBoats;
 import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerDimension;
-import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -32,7 +30,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -40,13 +37,11 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.boat.ChestBoat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BaseSpawner;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.SpawnData;
@@ -61,10 +56,8 @@ import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
@@ -117,8 +110,12 @@ final class Fix11WeltGameTests {
         Mob rider = helper.spawn(ModEntities.FARM_PIG.get(), new BlockPos(4, 6, 4));
         helper.assertTrue(rider.startRiding(boat, true, false), "Das Schwein steigt nicht ein");
 
-        ServerLevel sea = level.getServer().getLevel(UrmeerDimension.LEVEL);
-        helper.assertTrue(refused(sea) && !refused(level), "Boote lassen sich im Urmeer setzen oder in der Oberwelt nicht");
+        // (das Urmeer selbst gibt es auf dem Testserver nicht)
+        for (Item item : List.of(Items.OAK_BOAT, Items.SPRUCE_CHEST_BOAT, Items.BAMBOO_RAFT, Items.BAMBOO_CHEST_RAFT)) {
+            helper.assertTrue(SinkingBoats.refuses(UrmeerDimension.LEVEL, new ItemStack(item)), item + " lässt sich im Urmeer setzen");
+            helper.assertFalse(SinkingBoats.refuses(Level.OVERWORLD, new ItemStack(item)), item + " lässt sich in der Oberwelt nicht setzen");
+        }
+        helper.assertFalse(SinkingBoats.refuses(UrmeerDimension.LEVEL, new ItemStack(Items.MINECART)), "Eine Lore gilt als Boot");
 
         double[] height = new double[2];
         int[] ticks = new int[1];
@@ -156,23 +153,6 @@ final class Fix11WeltGameTests {
                 }
             });
         });
-    }
-
-    /** Darf jemand in dieser Welt kein Boot setzen? */
-    private static boolean refused(ServerLevel level) {
-        Player player = new Player(level, new GameProfile(UUID.randomUUID(), "test-bootsmann")) {
-            @Override
-            public GameType gameMode() {
-                return GameType.SURVIVAL;
-            }
-
-            @Override
-            public boolean isClientAuthoritative() {
-                return false;
-            }
-        };
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BAMBOO_RAFT));
-        return NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickItem(player, InteractionHand.MAIN_HAND)).isCanceled();
     }
 
     /**

@@ -130,11 +130,13 @@ public final class Seasons {
      */
     private static void arrange(ServerLevel overworld) {
         SeasonCalendar saved = overworld.getData(ModAttachments.SEASON_CALENDAR);
-        SeasonCalendar now = (saved.known() ? saved : SeasonCalendar.OLD).withLength(ModServerConfig.SEASON_DAYS.get(),
-                Math.floorDiv(overworld.getOverworldClockTime(), 24000L));
+        SeasonCalendar before = saved.known() ? saved : SeasonCalendar.OLD;
+        long today = Math.floorDiv(overworld.getOverworldClockTime(), 24000L);
+        SeasonCalendar now = before.withLength(ModServerConfig.SEASON_DAYS.get(), today);
         if (!now.equals(saved)) {
             overworld.setData(ModAttachments.SEASON_CALENDAR, now);     // (geht damit auch an die Spieler)
-            KingdomsAtWar.LOGGER.info("[Jahreszeiten] {} Tage je Jahreszeit, der Kalender geht {} Tage voraus", now.days(), now.ahead());
+            KingdomsAtWar.LOGGER.info("[Jahreszeiten] Neuer Kalender am Tag {} der Welt: aus {}, Tag {} von {} wird {}, Tag {} von {}", today + 1,
+                    before.season(today).id(), before.dayOf(today) + 1, before.days(), now.season(today).id(), now.dayOf(today) + 1, now.days());
         }
         calendar = now;
     }

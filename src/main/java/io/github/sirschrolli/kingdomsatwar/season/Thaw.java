@@ -61,6 +61,10 @@ public final class Thaw {
     private static final LongLinkedOpenHashSet LOADED = new LongLinkedOpenHashSet();
     /** Wie viele Chunks in diesem Tick an der Reihe sind (der Bruchteil bleibt für den nächsten). */
     private static float due;
+    /** Fürs Protokoll: in wie vielen eben geladenen Chunks es an wie vielen Stellen geschmolzen ist, und seit wie vielen Ticks keiner mehr kam. */
+    private static int freedChunks;
+    private static int freedSpots;
+    private static int quiet;
 
     private Thaw() {}
 
@@ -89,11 +93,19 @@ public final class Thaw {
             return;
         }
         long until = System.nanoTime() + BUDGET;
+        quiet = FRESH.isEmpty() ? quiet + 1 : 0;
         while (!FRESH.isEmpty() && System.nanoTime() < until) {
             LevelChunk chunk = chunk(level, FRESH.removeFirstLong());
-            if (chunk != null) {
-                melt(level, chunk, true);
+            int melted = chunk == null ? 0 : melt(level, chunk, true);
+            if (melted > 0) {
+                freedChunks++;
+                freedSpots += melted;
             }
+        }
+        if (freedSpots > 0 && quiet == 40) {        // (eine Zeile für alles, was auf einmal kam)
+            KingdomsAtWar.LOGGER.info("[Tauwetter] Alter Schnee und altes Eis: {} Stellen in {} eben geladenen Chunks sind frei", freedSpots, freedChunks);
+            freedChunks = 0;
+            freedSpots = 0;
         }
         due += LOADED.size() / (float) ROUND;
         for (; due >= 1.0f && !LOADED.isEmpty(); due--) {
