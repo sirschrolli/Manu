@@ -1,0 +1,38 @@
+{
+  "type": "kingdomsatwar:crafting_copying",
+  "keeps": {
+    "neoforge:ingredient_type": "neoforge:components",
+    "components": {
+      "minecraft:stored_enchantments": {
+        "minecraft:mending": 1
+      }
+    },
+    "items": "minecraft:enchanted_book"
+  },
+  "key": {
+    "B": "kingdomsatwar:blank_enchanted_book",
+    "M": {
+      "neoforge:ingredient_type": "neoforge:components",
+      "components": {
+        "minecraft:stored_enchantments": {
+          "minecraft:mending": 1
+        }
+      },
+      "items": "minecraft:enchanted_book"
+    },
+    "X": "minecraft:experience_bottle"
+  },
+  "pattern": [
+    "XMX",
+    "XBX",
+    "XXX"
+  ],
+  "result": {
+    "components": {
+      "minecraft:stored_enchantments": {
+        "minecraft:mending": 1
+      }
+    },
+    "id": "minecraft:enchanted_book"
+  }
+}

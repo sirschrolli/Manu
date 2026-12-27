@@ -1,14 +1,14 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "B": "minecraft:brick",
+    "C": "#minecraft:stone_crafting_materials",
     "F": "minecraft:furnace",
-    "I": "minecraft:iron_ingot"
+    "L": "#minecraft:logs"
   },
   "pattern": [
-    "III",
-    "BFB",
-    "BBB"
+    "CCC",
+    "CFC",
+    "LLL"
   ],
   "result": {
     "id": "kingdomsatwar:kitchen_stove"

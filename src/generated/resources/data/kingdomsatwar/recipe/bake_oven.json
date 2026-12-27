@@ -1,14 +1,13 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "B": "minecraft:bricks",
-    "C": "minecraft:campfire",
-    "S": "minecraft:stone_bricks"
+    "C": "#minecraft:stone_crafting_materials",
+    "F": "minecraft:campfire"
   },
   "pattern": [
-    " B ",
-    "BCB",
-    "SSS"
+    "CCC",
+    "CFC",
+    "CCC"
   ],
   "result": {
     "id": "kingdomsatwar:bake_oven"

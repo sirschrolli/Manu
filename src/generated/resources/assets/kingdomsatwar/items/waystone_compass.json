@@ -237,9 +237,8 @@
           "threshold": 31.5
         }
       ],
-      "property": "minecraft:compass",
-      "scale": 32.0,
-      "target": "spawn"
+      "property": "kingdomsatwar:north_angle",
+      "scale": 32.0
     },
     "on_true": {
       "type": "minecraft:range_dispatch",
