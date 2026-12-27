@@ -352,7 +352,6 @@ function pressed(player) {
 export function rodUsed(player) {
   if (pressed(player)) soon(() => player.isValid && useRod(player), "Angel");
 }
-const rodUsed = player => pressed(player) && soon(() => player.isValid && useRod(player), "Angel");
 /** Die Angel von Minecraft wirft bei uns denselben Schwimmer aus: Ihr eigener kann weder Lava noch Drill. */
 world.beforeEvents.itemUse.subscribe(guard("Angel", event => {
   if (!isRod(event.itemStack?.typeId) || playing(event.source)) return;
