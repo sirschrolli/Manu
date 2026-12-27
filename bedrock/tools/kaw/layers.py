@@ -4,7 +4,10 @@ Liegen zwei gleich gerichtete Flächen auf den Bildpunkt genau aufeinander und s
 bei jeder Bewegung flimmert es – in Java ebenso. Hier rückt der spätere Quader um STEP Bildpunkte nach außen (`inflate`), der nächste um das Doppelte: Zu sehen
 ist das nicht, aber die Reihenfolge steht fest. Gerechnet wird in der Ruhehaltung; Teile, die sich gegeneinander drehen, treffen sich nur dort.
 
-Läuft am Ende des Baus (secure.py). Ergebnisse bleiben im Zwischenspeicher (KAW_CACHE/ebenen.json), sie hängen am Modell und seinem Bild."""
+Läuft am Ende des Baus (secure.py). Ergebnisse bleiben im Zwischenspeicher (KAW_CACHE/ebenen.json), sie hängen am Modell und seinem Bild.
+
+Dasselbe gibt es zwischen zwei Modellen, die ein Wesen zugleich zeichnet: Die Zähne der Mimik und die Wand ihrer Truhe flimmerten auf der PS5 (27.12.2026). Darum kümmert sich
+`between`, nach schichten.py (erst dort steht fest, was übereinander liegt). Ob etwas übrig ist, sagt tools/pruefe_flaechen.py."""
 import copy
 import hashlib
 import json
@@ -16,9 +19,13 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-STEP = .04
+STEP = .05
+#: … und so weit rückt ein ganzes Modell vor ein anderes desselben Wesens (`between`): Truhe und Zähne, Tier und Panzer sieht man auch von weitem
+APART = .1
 #: So nah (Bildpunkte) gelten zwei Ebenen als eine; so viel Fläche müssen sie teilen; so verschieden müssen sie aussehen (0 bis 255)
-SAME, SHARE, COLOR = .012, .3, 14
+SAME, SHARE, COLOR = .0195, .3, 14
+#: Um so viel größer muss die vordere Fläche sein, damit statt ihrer die kleine nach hinten rückt
+BIG = 2.5
 #: Ecken einer Fläche (1: obere Grenze) in der Reihenfolge ihres Bildes: links oben, rechts oben, rechts unten, links unten
 SIDES = {"north": ((0, 1, 0), (1, 1, 0), (1, 0, 0), (0, 0, 0)), "south": ((1, 1, 1), (0, 1, 1), (0, 0, 1), (1, 0, 1)), "east": ((0, 1, 1), (0, 1, 0), (0, 0, 0), (0, 0, 1)),
          "west": ((1, 1, 0), (1, 1, 1), (1, 0, 1), (1, 0, 0)), "up": ((0, 1, 1), (1, 1, 1), (1, 1, 0), (0, 1, 0)), "down": ((0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1))}
@@ -81,8 +88,8 @@ def surfaces(geometry: dict) -> tuple:
     return cubes, np.array(owner, int), np.array(corners, float).reshape(-1, 4, 3), np.array(spots, float).reshape(-1, 4, 2)
 
 
-def pairs(geometry: dict, image: np.ndarray) -> list:
-    """Welche zwei Quader sich irgendwo in einer Ebene überdecken und dort verschieden aussehen: [(früherer, späterer)]."""
+def pairs(geometry: dict, images: list) -> list:
+    """Welche zwei Quader sich irgendwo in einer Ebene überdecken und dort (auf einem der Bilder) verschieden aussehen: [(früherer, späterer)]."""
     cubes, owner, corners, spots = surfaces(geometry)
     if len(cubes) < 2:
         return []
@@ -94,9 +101,9 @@ def pairs(geometry: dict, image: np.ndarray) -> list:
     normal = normal / size[keep][:, None]
     depth = np.einsum("ij,ij->i", normal, corners[:, 0])
     low, high = corners.min(1), corners.max(1)
-    scale, found = image.shape[1] / geometry["description"]["texture_width"], set()
+    wide, found = geometry["description"]["texture_width"], set()
     order = np.lexsort((depth, *(np.round(normal, 2) + 0.0).T))
-    steps = (np.arange(6) + .5) / 6
+    steps = (np.arange(8) + .4637) / 8          # (nie genau auf der Grenze zweier Bildpunkte)
     for i, a in enumerate(order):
         # in der Reihung stehen Flächen derselben Richtung beieinander, nach Tiefe geordnet
         for b in order[i + 1:]:
@@ -109,30 +116,37 @@ def pairs(geometry: dict, image: np.ndarray) -> list:
                 continue
             # Proben auf der kleineren Fläche: Wo liegt der Punkt auf der anderen, und welche Farbe haben beide dort?
             one, two = (a, b) if size[keep][a] <= size[keep][b] else (b, a)
-            s, t = (g.ravel() for g in np.meshgrid(steps, steps))
+            # (nur dort, wo die andere überhaupt hinreicht: Wo Jacke und Hose sich treffen, ist der Streifen einen halben Bildpunkt hoch)
+            reach = corners[two] - corners[one][0]
+            (s0, t0), (s1, t1) = (np.clip((f(reach @ along[one]) / (along[one] @ along[one]), f(reach @ down[one]) / (down[one] @ down[one])), 0, 1) for f in (np.min, np.max))
+            share = size[keep][one] * (s1 - s0) * (t1 - t0)
+            if share < SHARE:
+                continue
+            s, t = (g.ravel() for g in np.meshgrid(s0 + steps * (s1 - s0), t0 + steps * (t1 - t0)))
             points = corners[one][0] + s[:, None] * along[one] + t[:, None] * down[one]
             away = points - corners[two][0]
             s2, t2 = away @ along[two] / (along[two] @ along[two]), away @ down[two] / (down[two] @ down[two])
             inside = (s2 > 0) & (s2 < 1) & (t2 > 0) & (t2 < 1)
-            if inside.mean() * size[keep][one] < SHARE:
+            if inside.mean() * share < SHARE:
                 continue
-            looks = []
-            for face, x, y in ((one, s, t), (two, s2, t2)):
-                spot = (spots[face][0] + x[:, None] * (spots[face][1] - spots[face][0]) + y[:, None] * (spots[face][3] - spots[face][0]))[inside] * scale
-                looks.append(image[np.clip(spot[:, 1].astype(int), 0, image.shape[0] - 1), np.clip(spot[:, 0].astype(int), 0, image.shape[1] - 1)].astype(int))
-            both = (looks[0][:, 3] > 10) & (looks[1][:, 3] > 10)
-            if both.any() and both.sum() / len(s) * size[keep][one] >= SHARE and np.abs(looks[0][both, :3] - looks[1][both, :3]).max(1).mean() > COLOR:
-                found.add(pair)
+            at = [(spots[face][0] + x[:, None] * (spots[face][1] - spots[face][0]) + y[:, None] * (spots[face][3] - spots[face][0]))[inside] for face, x, y in ((one, s, t), (two, s2, t2))]
+            for image in images:
+                looks = [image[np.clip(p[:, 1].astype(int), 0, image.shape[0] - 1), np.clip(p[:, 0].astype(int), 0, image.shape[1] - 1)].astype(int) for p in (spot * image.shape[1] / wide for spot in at)]
+                # (es zählt, wie viel davon verschieden aussieht, nicht der Durchschnitt: Adern und Finger auf einer sonst gleichen Flughaut flimmern auch)
+                apart = (looks[0][:, 3] > 10) & (looks[1][:, 3] > 10) & (np.abs(looks[0][:, :3] - looks[1][:, :3]).max(1) > COLOR)
+                if apart.sum() / len(s) * share >= SHARE:
+                    found.add(pair)
+                    break
     return sorted(found)
 
 
-def lift(geometry: dict, image: np.ndarray, apart=True) -> dict:
+def lift(geometry: dict, images: list, apart=True) -> dict:
     """Nummer des Quaders -> um wie viele Stufen er nach außen rückt, damit keine zwei, die sich überdecken, auf derselben liegen. `apart`: auch Quader
     verschiedener Knochen (bei Blöcken nicht: Dort sind es oft Zustände, die nie zugleich zu sehen sind)."""
     work, total = copy.deepcopy(geometry), {}
     for _ in range(5):          # gehoben trifft einer womöglich auf den nächsten
         level, step = {}, {}
-        for early, late in pairs(work, image):
+        for early, late in pairs(work, images):
             if apart or home(work, early) == home(work, late):
                 level.setdefault(late, set()).add(early)
         if not level:
@@ -167,10 +181,10 @@ class Memory:
         except (OSError, ValueError):
             pass
 
-    def ask(self, geometry: dict, image: np.ndarray, apart=True) -> dict:
-        key = hashlib.sha1(json.dumps([3, geometry, STEP, SAME, SHARE, COLOR, apart], sort_keys=True).encode() + image.tobytes()).hexdigest()[:20]
+    def ask(self, geometry: dict, images: list, apart=True) -> dict:
+        key = hashlib.sha1(json.dumps([5, geometry, STEP, SAME, SHARE, COLOR, apart], sort_keys=True).encode() + b"".join(image.tobytes() for image in images)).hexdigest()[:20]
         if key not in self.known:
-            self.known[key] = {str(k): v for k, v in lift(geometry, image, apart).items()}
+            self.known[key] = {str(k): v for k, v in lift(geometry, images, apart).items()}
         self.used[key] = self.known[key]
         return {int(k): v for k, v in self.used[key].items()}
 
@@ -191,6 +205,93 @@ def spread(geometry: dict, levels: dict) -> None:
             if number in levels:
                 cube["inflate"] = round(cube.get("inflate", bone.get("inflate", 0)) + STEP * levels[number], 3)
             number += 1
+
+
+#: Seite -> (Achse, obere Grenze?)
+AXIS = {"east": (0, 0), "west": (0, 1), "down": (1, 0), "up": (1, 1), "north": (2, 0), "south": (2, 1)}
+
+
+def shove(cube: dict, bone: dict, side: str, way: float) -> None:
+    """Schiebt eine Seite eines Quaders um `way` nach innen (ist er dafür zu dünn, den ganzen Quader); sein Bild bleibt."""
+    axis, high = AXIS[side]
+    if not isinstance(cube["uv"], dict):          # bei der gewöhnlichen Abwicklung hinge das Bild an den Maßen
+        cube["uv"] = {name: {"uv": [u, v], "uv_size": [w, h]} for name, (u, v, w, h) in fields(cube, bone.get("mirror", False)).items() if w and h}
+        cube.pop("mirror", None)
+    origin, size = list(cube["origin"]), list(cube["size"])
+    if size[axis] > 3 * way:
+        size[axis] = round(size[axis] - way, 4)
+        origin[axis] = round(origin[axis] + (0 if high else way), 4)
+    else:
+        origin[axis] = round(origin[axis] + (-way if high else way), 4)
+    cube["origin"], cube["size"] = origin, size
+
+
+def between(ctx) -> tuple:
+    """Staffelt, was verschiedene Modelle eines Wesens oder eines Gegenstands am Leib in einer Ebene zeichnen: die Truhe um die Mimik, Panzer, Sattel, Schein. Vorn liegt, was Java später
+    zeichnet: Es rückt um APART nach außen. Ist es viel größer als das, was es verdeckt, rückt stattdessen das Kleine nach innen – eine Truhe, in der eine Mimik steckt, darf nicht
+    größer sein als eine echte, und ihre Zähne darf man erst sehen, wenn sich der Deckel hebt.
+
+    Dazu, was innerhalb eines Modells noch offen ist: Zwei Quader stoßen aneinander, und durch die Löcher des einen (Fransen, Glocke einer Qualle) sieht man die Fuge. Dort lägen Deckel und
+    Boden in einer Ebene; rückt der spätere Quader um STEP nach außen, sieht man von jeder Seite, was ihr zugewandt ist.
+    Gibt zurück: {Modell: Stufen nach außen}, Zahl der Quader, die nach innen rückten, Zahl der Fugen."""
+    from pruefe_flaechen import Pack, Scene, Shape
+    pack, scenes = Pack(ctx.out), {}
+    for folder, key in (("entity", "minecraft:client_entity"), ("attachables", "minecraft:attachable")):
+        for _, _, found, marks in pack.creatures(folder, key):
+            if any(pack.files[layer.shape.name] not in ctx.from_base for layer in found):
+                scenes[marks] = found
+    out, inside, seams = {}, set(), set()
+    for turn in range(6):          # gehoben trifft eines womöglich auf das nächste
+        level, back, single = {}, {}, {}
+        for found in scenes.values():
+            meet = {}
+            for *_, (la, fa), (lb, fb), _, _ in Scene(found).pairs(quick=True):
+                meet.setdefault((lb, la), []).append((fa, fb))
+            for (lb, la), hits in sorted(meet.items()):
+                a, b = found[la].shape, found[lb].shape
+                if la == lb:
+                    for early, late in sorted((int(a.owner[fa]), int(a.owner[fb])) for fa, fb in hits):
+                        single[a.name, late] = max(single.get((a.name, late), 0), single.get((a.name, early), 0) + 1 if early != late else 1)
+                if a.name == b.name:
+                    continue
+                if all(b.area(fb) > BIG * a.area(fa) for fa, fb in hits):
+                    for fa, _ in hits:
+                        back.setdefault((a.name, int(a.owner[fa])), set()).add((a.sides[fa], b.name))
+                elif turn < 2:          # das ganze Modell rückt vor: So bleibt darin alles, wie es zueinander stand
+                    level[b.name] = max(level.get(b.name, 0), level.get(a.name, 0) + 1)
+                else:                   # danach nur noch, was dabei auf etwas anderes traf
+                    single.update({(b.name, int(b.owner[fb])): 1 for _, fb in hits})
+        back = {(name, number): sides for (name, number), rows in back.items() if name not in level and (sides := {side for side, front in rows if front not in level})}
+        if not level and not back and not single:
+            break
+        cubes = {name: [(bone, cube) for bone in pack.geometries[name]["bones"] for cube in bone.get("cubes", [])] for name in {*level, *(name for name, _ in (*back, *single))}}
+        for name, steps in level.items():
+            for bone, cube in cubes[name]:
+                cube["inflate"] = round(cube.get("inflate", bone.get("inflate", 0)) + APART * steps, 3)
+            out[name] = out.get(name, 0) + steps
+        for (name, number), steps in single.items():
+            bone, cube = cubes[name][number]
+            cube["inflate"] = round(cube.get("inflate", bone.get("inflate", 0)) + STEP * steps, 3)
+            seams.add((name, number))
+        for (name, number), sides in back.items():
+            for side in sorted(sides):
+                shove(cubes[name][number][1], cubes[name][number][0], side, APART)
+            inside.add((name, number))
+        scenes = {marks: found for marks, found in scenes.items() if any(layer.shape.name in cubes for layer in found)}
+        fresh = {name: Shape(pack.geometries[name]) for name in cubes}
+        for layer in {id(layer): layer for found in scenes.values() for layer in found}.values():
+            layer.shape = fresh.get(layer.shape.name, layer.shape)
+    for file in sorted({pack.files[name] for name in (*out, *(name for name, _ in inside | seams))}):
+        ctx.write("rp", file.relative_to(ctx.rp).as_posix(), pack.books[file])
+    return out, len(inside), len(seams)
+
+
+def run(ctx) -> None:
+    if (ctx.rp / "entity").is_dir():
+        out, inside, seams = between(ctx)
+        ctx.report(f"{len(out)} Modelle rücken vor ein anderes desselben Wesens (höchstens {max(out.values(), default=0) * APART:.1f} Bildpunkte), {inside} Quader dahinter, {seams} an offenen Fugen auseinander")
+        if max(out.values(), default=0) > 4:
+            ctx.warn(f"layers: {max(out, key=out.get)} rückt {max(out.values())} Stufen vor, liegt dort etwas genau aufeinander?")
 
 
 def one_sheet(geometry: dict, sheet_of) -> tuple:

@@ -15,6 +15,7 @@
    schwarzen Grund, und dann leuchtet die ganze Fläche: So standen über der Schattenwelt statt der Sterne riesige helle Vielecke (Film des Nutzers vom 26.12.2026). Darum steht die
    Helligkeit eines solchen Bilds immer in seiner Deckkraft."""
 import json
+import math
 from collections import defaultdict
 
 import numpy as np
@@ -142,47 +143,41 @@ def stuffs(ctx) -> int:
     return changed
 
 
-#: So weit rücken die zwei Seiten einer flachen Haut auseinander (je Seite, Bildpunkte): nicht zu sehen, aber bis in fünfzig Blöcke Entfernung genug
-THIN = .03
+#: So weit rücken die zwei Seiten einer flachen Haut auseinander (je Seite, Bildpunkte): nicht zu sehen, aber bis in siebzig Blöcke Entfernung genug
+THIN = .05
 
 
-def sample(image, uv, size, scale):
-    """8 × 8 Proben aus einem Feld des Bildes (Maße in Einheiten des Modells, auch gespiegelt)."""
-    x, y = ((np.arange(8) + .5) / 8 * d + a for a, d in zip(uv, size))
+def sample(image, field, scale):
+    """16 × 16 Proben aus einem Feld (u, v, Breite, Höhe) des Bildes (Maße in Einheiten des Modells, auch gespiegelt)."""
+    x, y = ((np.arange(16) + .5) / 16 * d + a for a, d in zip(field[:2], field[2:]))
     return image[np.clip((y * scale).astype(int), 0, image.shape[0] - 1)][:, np.clip((x * scale).astype(int), 0, image.shape[1] - 1)]
 
 
-def differs(cube: dict, image, scale) -> bool:
-    """Ein Quader ohne Dicke, der vorn anders aussieht als hinten?"""
-    size, uv = cube["size"], cube.get("uv")
-    if min(size) > 1e-3 or cube.get("inflate") or uv is None or sum(v > 1e-3 for v in size) < 2:
+def differs(cube: dict, image, scale, mirrored=False) -> bool:
+    """Ein Quader ohne Dicke, der vorn anders aussieht als hinten? Es genügt ein Fleck: Auf der Flughaut eines Drachen sind oben und unten nur die Adern verschieden."""
+    size = cube["size"]
+    if min(size) + 2 * cube.get("inflate", 0) > layers.SAME or "uv" not in cube or sum(v > layers.SAME for v in size) < 2:
         return False
     axis = size.index(min(size))
-    if isinstance(uv, dict):
-        faces = [uv.get(n) for n in (("east", "west"), ("up", "down"), ("north", "south"))[axis]]
-        if not all(isinstance(f, dict) and "uv_size" in f for f in faces):
-            return False
-        one, two = (sample(image, f["uv"], f["uv_size"], scale) for f in faces)
-    else:
-        (u, v), (w, h, d) = uv, size
-        one, two = (sample(image, at, area, scale) for at, area in ((((u, v + d), (d, h)), ((u + d, v + d), (d, h))), (((u, v), (w, d)), ((u + w, v), (w, d))), (((u, v), (w, h)), ((u + w, v), (w, h))))[axis])
-    two = two[:, ::-1]
-    both = (one[..., 3] > 10) & (two[..., 3] > 10)
-    return bool(both.any()) and float(np.abs(one[..., :3].astype(int) - two[..., :3]).max(-1)[both].mean()) > 10
+    spots, names = layers.fields(cube, mirrored), (("east", "west"), ("up", "down"), ("north", "south"))[axis]
+    if not all(n in spots for n in names):
+        return False
+    one, two = (sample(image, spots[n], scale) for n in names)
+    two = two[::-1] if axis == 1 else two[:, ::-1]          # dieselbe Stelle der Haut: Von hinten läuft das Bild andersherum, von unten steht es auf dem Kopf
+    apart = (one[..., 3] > 10) & (two[..., 3] > 10) & (np.abs(one[..., :3].astype(int) - two[..., :3]).max(-1) > layers.COLOR)
+    return float(apart.mean()) * math.prod(v for i, v in enumerate(size) if i != axis) >= layers.SHARE
 
 
 def drawn(ctx) -> tuple:
-    """(Modell -> Bild, mit dem es gezeichnet wird; Modelle, deren Stoff von jeder Fläche nur die Vorderseite zeigt)"""
-    pictures, single = {}, set()
+    """(Modell -> alle Bilder, mit denen es gezeichnet wird; Modelle, deren Stoff von jeder Fläche nur die Vorderseite zeigt)"""
+    from pruefe_flaechen import Pack
+    pack, pictures, stuffs = Pack(ctx.out), defaultdict(dict), defaultdict(set)
     for folder, key in (("entity", "minecraft:client_entity"), ("attachables", "minecraft:attachable")):
-        for file in sorted((ctx.rp / folder).rglob("*.json")) if (ctx.rp / folder).is_dir() else ():
-            d = json.loads(file.read_text(encoding="utf-8"))[key]["description"]
-            sheets = d.get("textures") or {}
-            if "one_sided" in next(iter(d.get("materials", {}).values()), ""):
-                single.update(d.get("geometry", {}).values())
-            for name, shape in d.get("geometry", {}).items() if sheets else ():
-                pictures.setdefault(shape, sheets.get(name) or sheets.get("default") or next(iter(sheets.values())))
-    return pictures, single
+        for *_, marks in pack.creatures(folder, key):
+            for shape, path, _, stuff, _ in marks:
+                pictures[shape][path] = pack.image(path) if path else None
+                stuffs[shape].add("one_sided" in stuff)
+    return {shape: [image for image in found.values() if image is not None] for shape, found in pictures.items()}, {shape for shape, one in stuffs.items() if one == {True}}
 
 
 def planes(ctx) -> tuple:
@@ -192,15 +187,15 @@ def planes(ctx) -> tuple:
         data, changed = json.loads(file.read_text(encoding="utf-8")), False
         for g in data.get("minecraft:geometry", []):
             shape = g["description"]["identifier"]
-            picture = ctx.rp / (pictures.get(shape, "-") + ".png")
-            if not picture.is_file():
+            images = pictures.get(shape)
+            if not images:
                 continue
-            image = np.asarray(Image.open(picture).convert("RGBA"))
-            for cube in (c for b in g.get("bones", []) for c in b.get("cubes", [])) if shape not in single else ():
-                if min(cube["size"]) < 1e-3 and differs(cube, image, image.shape[1] / g["description"]["texture_width"]):
-                    cube["inflate"] = THIN
-                    thin, changed = thin + 1, True
-            if levels := memory.ask(g, image):
+            for bone in g.get("bones", []) if shape not in single else ():
+                for cube in bone.get("cubes", []):
+                    if min(cube["size"]) < layers.SAME and any(differs(cube, image, image.shape[1] / g["description"]["texture_width"], bone.get("mirror", False)) for image in images):
+                        cube["inflate"] = THIN
+                        thin, changed = thin + 1, True
+            if levels := memory.ask(g, images):
                 layers.spread(g, levels)
                 lifted, changed = lifted + len(levels), True
         if changed:
@@ -208,6 +203,10 @@ def planes(ctx) -> tuple:
     lifted += blocks(ctx, memory)
     memory.save()
     return thin, lifted
+
+
+#: Mit so vielen verschiedenen Bildern wird ein Blockmodell höchstens geprüft
+MANY = 30
 
 
 def blocks(ctx, memory) -> int:
@@ -228,25 +227,27 @@ def blocks(ctx, memory) -> int:
         for part in (base, *(p.get("components", {}) for p in block.get("permutations", []))):
             shape = part.get("minecraft:geometry")
             shape = shape if isinstance(shape, dict) else {"identifier": shape}
-            if shape.get("identifier"):
-                stuff, whole = used.setdefault(shape["identifier"], (part.get("minecraft:material_instances") or base.get("minecraft:material_instances") or {}, True))
-                used[shape["identifier"]] = stuff, whole and "bone_visibility" not in shape
+            if shape.get("identifier"):          # viele Blöcke teilen sich ein Modell (Stufen, Statuen): Es muss mit den Bildern von jedem gut aussehen
+                stuffs_, whole = used.setdefault(shape["identifier"], ({}, True))
+                stuff = part.get("minecraft:material_instances") or base.get("minecraft:material_instances") or {}
+                stuffs_[json.dumps(stuff, sort_keys=True)] = stuff
+                used[shape["identifier"]] = stuffs_, whole and "bone_visibility" not in shape
     for file in sorted((ctx.rp / "models/blocks").rglob("*.json")):
         data, changed = json.loads(file.read_text(encoding="utf-8")), False
         for g in data.get("minecraft:geometry", []):
-            stuff, whole = used.get(g["description"]["identifier"], (None, True))
-            if stuff is None:
+            stuffs_, whole = used.get(g["description"]["identifier"], ({}, True))
+            if sum(len(b.get("cubes", [])) for b in g.get("bones", [])) < 2:
                 continue
-
-            def sheet_of(name, stuff=stuff):
-                face = stuff.get(name, stuff.get("*"))
-                while isinstance(face, str):
-                    face = stuff.get(face)
-                return sheet(face["texture"]) if isinstance(face, dict) and "texture" in face else None
-            work, image = layers.one_sheet(g, sheet_of)
-            if work and (levels := memory.ask(work, image, whole)):
-                layers.spread(g, levels)
-                lifted, changed = lifted + len(levels), True
+            for stuff in list(stuffs_.values())[:MANY]:
+                def sheet_of(name, stuff=stuff):
+                    face = stuff.get(name, stuff.get("*"))
+                    while isinstance(face, str):
+                        face = stuff.get(face)
+                    return sheet(face["texture"]) if isinstance(face, dict) and "texture" in face else None
+                work, image = layers.one_sheet(g, sheet_of)
+                if work and (levels := memory.ask(work, [image], whole)):
+                    layers.spread(g, levels)
+                    lifted, changed = lifted + len(levels), True
         if changed:
             ctx.write("rp", file.relative_to(ctx.rp).as_posix(), data)
     return lifted
