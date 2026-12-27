@@ -225,10 +225,8 @@ final class ChainKeep {
             // Laufs dem, der unten hinaufgeht, an den Kopf)
             this.flight(3, FLOORS[0], FLOORS[1], 3, Direction.NORTH, true);
             this.flight(2, FLOORS[1], FLOORS[2], -2, Direction.SOUTH, false);
-            // eine Leiter aufs Dach
-            this.b.ladder(-3, FLOORS[2] + 1, ROOF, -3, Direction.SOUTH);
-            this.b.set(-3, ROOF, -3, Kit.s(Blocks.AIR));
-            this.b.ladder(-3, ROOF, ROOF, -3, Direction.SOUTH);
+            // eine Leiter durchs Dach hinaus (neben dem Erkertürmchen: In der Ecke selbst steht es über ihr)
+            this.b.ladder(-2, FLOORS[2] + 1, ROOF, -3, Direction.SOUTH);
             // Banner der Feste über dem Tor
             for (int x : new int[] {-2, 0, 2}) {
                 this.b.set(x, x == 0 ? 6 : 8, K + 1, Blocks.WALL_BANNER.pick(DyeColor.RED).defaultBlockState()
@@ -350,7 +348,7 @@ final class ChainKeep {
             this.b.set(0, y + 2, -3, Kit.s(AbyssBlocks.WORLD_SEAM.get()));
             Kit.chest(this.b, -3, y, -3, Direction.EAST, Kit.loot("chain_keep_hoard"));
             Kit.candles(this.b, 2, y, -3, Blocks.DYED_CANDLE.pick(DyeColor.RED), 3, true);
-            Kit.candles(this.b, -2, y, -3, Blocks.DYED_CANDLE.pick(DyeColor.RED), 3, true);
+            Kit.candles(this.b, -3, y, -2, Blocks.DYED_CANDLE.pick(DyeColor.RED), 3, true);        // (nicht vor dem Thron wie rechts: dort lehnt die Leiter)
             for (int x : new int[] {-3, 3}) {
                 for (int yy = y; yy <= y + 3; yy++) {
                     this.b.set(x, yy, 3, Kit.s(Blocks.IRON_CHAIN));

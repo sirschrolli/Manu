@@ -5,17 +5,14 @@ import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SkullBlock;
-import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -185,13 +182,8 @@ final class ForgottenVault {
             this.b.set(0, 3, -1, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 8));
             Kit.candles(this.b, -1, 2, -1, Blocks.CANDLE, 3, true);
             Kit.candles(this.b, 1, 2, 1, Blocks.CANDLE, 2, true);
-            BlockPos pos = this.b.world(SPAWNER.getX(), SPAWNER.getY(), SPAWNER.getZ());
-            if (this.b.inside(pos)) {
-                this.b.level.setBlock(pos, Blocks.SPAWNER.defaultBlockState(), Block.UPDATE_CLIENTS);
-                if (this.b.level.getBlockEntity(pos) instanceof SpawnerBlockEntity spawner) {
-                    spawner.setEntityId(ModEntities.SKELETON.get(), RandomSource.create(pos.asLong()));
-                }
-            }
+            // (heller als Stufe 9 ist es in seinem Umkreis nirgends, dunkler als 3 auch nicht: Ohne eigene Grenze riefe er nie jemanden)
+            DeepLair.spawner(this.b, SPAWNER.getX(), SPAWNER.getY(), SPAWNER.getZ(), ModEntities.SKELETON.get(), 10);
             for (int x : new int[] {-2, 2}) {
                 this.b.set(x, 1, -5, Kit.s(Blocks.POLISHED_ANDESITE));
                 Kit.campfire(this.b, x, 2, -5, Blocks.SOUL_CAMPFIRE, true);

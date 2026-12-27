@@ -705,7 +705,8 @@ final class Hortfeste {
                 if (Math.abs(x) <= 1) {
                     continue;                           // der Gang zum hinteren Tor
                 }
-                boolean gate = Math.floorMod(x, 6) == 0;
+                // das Tor in der Mitte jeder Koppel – vor der bei ±12 steht aber ein Pfeiler der Arkaden (alle vier Blöcke): dort einen Block daneben
+                boolean gate = Math.floorMod(x, 6) == 0 && Math.floorMod(x, 4) != 0 || Math.abs(x) == 11;
                 this.b.set(x, 1, front, gate ? Blocks.CRIMSON_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.SOUTH)
                         : s(Blocks.CRIMSON_FENCE));
             }

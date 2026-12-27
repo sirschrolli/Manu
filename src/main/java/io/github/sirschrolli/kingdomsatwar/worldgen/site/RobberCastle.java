@@ -657,6 +657,8 @@ final class RobberCastle {
             this.b.gableAlongZ(x0, x1, z0, z1, 6, Blocks.DARK_OAK_STAIRS, state(Blocks.DARK_OAK_PLANKS), VillageBuilder.slab(Blocks.DARK_OAK_SLAB, SlabType.BOTTOM),
                     state(Blocks.DARK_OAK_PLANKS));
             this.b.door(x0, 1, 0, Blocks.DARK_OAK_DOOR, Direction.EAST);
+            // rechts vom Kamin in den nordöstlichen Eckturm: Zum Hof hin steht ihm der Palas im Weg, seine Tür führte nur in den Winkel hinter dem Schornstein
+            this.b.door(10, 1, z0, Blocks.SPRUCE_DOOR, Direction.NORTH);
             // Kamin an der Nordwand: der Schornstein springt nach außen vor, das Feuer brennt unten in ihm
             for (int x = 7; x <= 9; x++) {
                 for (int z = z0 - 2; z <= z0 - 1; z++) {

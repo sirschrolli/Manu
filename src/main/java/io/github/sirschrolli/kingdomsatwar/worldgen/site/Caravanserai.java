@@ -174,6 +174,17 @@ final class Caravanserai {
             return corner || y >= 5 && this.b.chance(x, 5, z, 0.08f);
         }
 
+        /** Fehlte hier nur eine einzige Dachplatte, und ringsum läge noch alles? Das sähe nach einem Baufehler aus statt nach Verfall, und man fiele hinein. */
+        boolean lone(int x, int z) {
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                int ring = this.ring(x + d.getStepX(), z + d.getStepZ());
+                if (ring < 5 || ring > HALF || this.ruined(x + d.getStepX(), 5, z + d.getStepZ())) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         void build() {
             this.ground();
             this.walls();
@@ -235,7 +246,7 @@ final class Caravanserai {
                             this.b.set(x, y, z, this.wall(x, y, z));
                         }
                     }
-                    if (ring >= 5 && ring <= HALF && !this.ruined(x, 5, z)) {
+                    if (ring >= 5 && ring <= HALF && (!this.ruined(x, 5, z) || this.lone(x, z))) {
                         this.b.set(x, 5, z, ring == 5 ? Blocks.CUT_SANDSTONE.defaultBlockState() : Blocks.SMOOTH_SANDSTONE.defaultBlockState());
                     }
                     if (ring == 5 && !this.ruined(x, 6, z)) {

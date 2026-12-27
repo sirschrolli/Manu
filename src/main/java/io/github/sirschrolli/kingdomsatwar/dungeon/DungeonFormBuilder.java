@@ -424,10 +424,11 @@ final class DungeonFormBuilder {
         for (int y = y0; y < y0 + steps - 1; y++) {
             this.set(cx, y, cz, this.d.style.pillar());
         }
-        // die Plattform (sieben mal sieben) liegt bündig mit der obersten Stufe; über den letzten Stufen bleibt sie offen
+        // die Plattform (sieben mal sieben) liegt bündig mit der obersten Stufe; über den letzten vier Stufen bleibt sie offen (läge sie schon über der
+        // viertletzten, stieße man beim nächsten Schritt mit dem Kopf daran: Man steht dann noch einen Zehntelblock unter ihr)
         int py = y0 + steps - 1;
         java.util.Set<Long> open = new java.util.HashSet<>();
-        for (int k = steps - 3; k < steps; k++) {
+        for (int k = steps - 4; k < steps; k++) {
             int[] c = DungeonBuilder.SPIRAL[(k + start) % DungeonBuilder.SPIRAL.length];
             open.add((long) c[0] * 31L + c[1]);
         }
@@ -770,7 +771,8 @@ final class DungeonFormBuilder {
                 this.set(x, y, z, this.d.style.wall(x, y, z));
             }
             this.set(x, y0 + k, z, this.stairs(up, Half.BOTTOM));
-            for (int y = y0 + k + 1; y <= y0 + k + 2; y++) {
+            // drei Blöcke frei: Beim Schritt auf die nächste Stufe steht man einen Block höher, aber mit dem Rücken noch über dieser
+            for (int y = y0 + k + 1; y <= y0 + k + 3; y++) {
                 this.set(x, y, z, Blocks.AIR.defaultBlockState());
             }
         }
