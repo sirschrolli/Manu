@@ -69,7 +69,8 @@ public class BackpackLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         poseStack.pushPose();
         if (armored) {
             poseStack.translate(0.0f, -0.0625f, 0.0f);
-            poseStack.scale(1.0f, 1.0f, 1.34f);
+            // (nicht weiter: Ab 1,34 stehen die Enden der Riemen an Kinn und Nacken aus dem Kopf heraus)
+            poseStack.scale(1.0f, 1.0f, 1.31f);
         }
         collector.submitModelPart(this.straps, poseStack, RenderTypes.entityCutout(STRAPS_TEXTURE), light, OverlayTexture.NO_OVERLAY, null);
         poseStack.popPose();
