@@ -1,7 +1,7 @@
 // Zwei treten im selben Augenblick an einen Hort mit eigener Kampfwelt, und niemand sonst hält die Gegend geladen: ein Kampf, ein Boss, nach dem Sieg Ruhe, nach einer Niederlage genau
 // ein neuer Kampf. (Anlass: der Erzmagier-Turm, siehe tests/turm_zwei.js)
 import { world } from "@minecraft/server";
-import { allBosses, arenaWorld, bossIn, endArena, fightAt, fightOf, fights } from "../../boss/core/index.js";
+import { allBosses, arenaWorld, bossIn, endArena, fightAt, fightOf, fights, summonBoss, withArea } from "../../boss/core/index.js";
 import { phaseOf, rouseLair, setPhase, watch } from "../../boss/welten/lairs.js";
 import { stage, steel } from "./boss.js";
 
@@ -90,12 +90,20 @@ export async function pairAt(t, name, boss, { x, z = -2600, at = [5, 0], dy = 0,
       await wait(25);
       bodies.forEach(body => body.heal());
     }
-    await endArena(fightAt(id), false);
+    const lost = fightAt(id), sphere = pair[0].dimension, { center } = lost;
+    await endArena(lost, false);
     await wait(20);
     edge();
-    await wait(20);
-    await wait(260);
+    await wait(280);
     equal([own().length, state()], [posted ? 1 : 0, 0], `${name}: nach einer Niederlage (Bosse, Zustand)`);
+    // aus einer alten Fassung: Am Kampfplatz steht noch einer im Speicher
+    await withArea(sphere, center, 24, async () => {
+      summonBoss(ID, sphere, { x: center.x + 6.5, y: center.y + 1, z: center.z + 6.5 }, { lair: id, awaken: true });
+      await wait(10);
+    });
+    await wait(120);
+    equal(own().filter(b => arenaWorld(b.dimension)).length, 0, `${name}: der Kampfplatz ist entladen`);
+    if (phaseOf(core()) !== 0) setPhase(core(), 0);
     const third = await enter();
     equal([third.most, third.bosses, third.there], [1, 1, true], `${name}: der dritte Kampf`);
     const open = fightAt(id);

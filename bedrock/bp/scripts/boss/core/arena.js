@@ -34,7 +34,7 @@ import { NotNow } from "../../world/load.js";
 import { homeward } from "../../worlds/arrive.js";
 import { veiled } from "../../worlds/curtain.js";
 import { withArea, work } from "./area.js";
-import { allBosses, bossOf } from "./define.js";
+import { allBosses, bossOf, watchStrays } from "./define.js";
 import { fighter } from "./foes.js";
 import { burst } from "./fx.js";
 import { copyIsland } from "./island.js";
@@ -88,7 +88,7 @@ const stages = name => Object.keys(STAGES).filter(key => key.startsWith(`${name}
 async function ready(fight, { stage, island, dimension, focus, prepare }) {
   const to = place(fight), { center, world: name } = fight, rules = ARENAS[name];
   await withArea(to, center, Math.min(rules.reach, 72), async () => {
-    for (const e of leftovers(fight)) clearItem(e);
+    clearOut(fight);
     if (stage !== undefined) {
       const key = `${name}#${center.x},${center.z}`, box = STAGES[`${name}/${stage}`]?.box;
       if (!box) throw new Error(`Bühne ${name}/${stage} gibt es nicht`);
@@ -208,6 +208,7 @@ export async function startArena(options) {
         if (!players.length) return;
         const men = troops(players);
         const at = options.spots?.(to, fight.center, players.length + men.length) ?? spots(to, fight.center, options.spawn ?? rules.spawn, players.length + men.length);
+        clearOut(fight);                                       // (Wesen laden erst ein paar Ticks nach den Blöcken: Was `ready` noch nicht sah, geht jetzt)
         options.leaving?.(fight);
         Object.assign(fight, { left: true, since: gameTime() });
         players.forEach((player, i) => {
@@ -221,6 +222,7 @@ export async function startArena(options) {
         log.save();
         // der Boss erwacht erst, wenn sie die neue Welt vor sich sehen (ihre Geräte laden sie noch)
         for (let i = 0; i < 10 && (i < 4 || players.some(player => player.isValid && arriving(player))); i++) await system.waitTicks(5);
+        banish(fight);
         const foe = await boss?.(to, { x: fight.center.x + 0.5, y: fight.center.y + 1, z: fight.center.z + 0.5 }, fight);
         fight.boss = foe?.entity?.id;
         sound(to, "PORTAL_TRAVEL", fight.center, { volume: 0.6, pitch: 1.3 });
@@ -305,8 +307,9 @@ export async function changeStage(fight, stage, { gather = false, veil: dim = tr
  * er auf der anderen Seite ist (auf dem Handy oft schon nach 64 Blöcken). Es bleibt immer Platz für andere Gebiete; reicht er nicht, geht es auch ohne.
  */
 const HOLD = 56, SPARE = 110, held = new Map();
+const areaOf = fight => `kaw_kampfplatz_${fight.id}`;
 function hold(fight, on = true) {
-  const manager = world.tickingAreaManager, name = `kaw_kampfplatz_${fight.id}`, { x, z } = fight.center, mark = `${x},${z}`;
+  const manager = world.tickingAreaManager, name = areaOf(fight), { x, z } = fight.center, mark = `${x},${z}`;
   if (on && held.get(fight.id) === mark && manager.hasTickingArea(name)) return;
   try {
     if (manager.hasTickingArea(name)) manager.removeTickingArea(name);
@@ -327,6 +330,18 @@ export const inside = (entity, fight) => entity.dimension.id === OWN + fight.wor
 const online = fight => everyone().filter(p => p.isValid && fight.fighters.some(f => f.id === p.id));
 const stand = fight => online(fight).filter(p => inside(p, fight) && fighter(p));
 const leftovers = fight => place(fight).getEntities({ location: fight.center, maxDistance: ARENAS[fight.world].reach + 60 }).filter(e => e.typeId !== "minecraft:player");
+/** Kein Boss bleibt an diesem Kampfplatz: weder der eines früheren Kampfs, noch der, gegen den sie eben verloren haben. */
+function banish(fight) {
+  for (const own of allBosses()) if (inside(own.entity, fight)) own.leave();
+}
+/** Räumt weg, was an diesem Kampfplatz noch von einem früheren Kampf steht, liegt und fliegt. */
+function clearOut(fight) {
+  banish(fight);
+  for (const e of leftovers(fight)) if (e.isValid && !fight.fighters.some(f => f.id === e.id)) clearItem(e);
+}
+// Ein Boss, der in einer Kampfwelt aus dem Speicher kommt und zu keinem Kampf gehört, ist übrig: Er stand in einer Ecke, die schon entladen war, als sein Kampf verloren ging, und wäre
+// beim nächsten der zweite (bis 1.0.9 kam das vor)
+watchStrays(boss => !!arenaWorld(boss.dimension) && !boss.called && !log.data.fights.some(f => f.boss === boss.entity.id));
 
 function rescue(fight, entity) {
   const to = place(fight), at = spots(to, fight.center, ARENAS[fight.world].spawn, 1)[0];
@@ -395,10 +410,10 @@ function sendHome(player, entry) {
 export async function finish(fight, won) {
   if (fight.ending) return;
   fight.ending = true;
-  hold(fight, false);
   const to = place(fight), home = world.getDimension(fight.from.dimension);
   try {
     const came = stand(fight), boss = bossIn(fight);
+    if (!won) banish(fight);                                   // sofort, solange der ganze Kampfplatz noch geladen ist
     let begun = false;
     // was hier liegt, kommt mit: erst die Gegend daheim laden, dann übergeben
     const end = async () => {
@@ -446,13 +461,16 @@ export async function finish(fight, won) {
         else if (e.isValid) clearItem(e);
       }
     };
-    await withArea(to, fight.center, 32, end).catch(error => {
+    // (meist hält ihn `hold` noch geladen)
+    if (held.get(fight.id) === `${fight.center.x},${fight.center.z}` && world.tickingAreaManager.hasTickingArea(areaOf(fight))) await end();
+    else await withArea(to, fight.center, 32, end).catch(error => {
       if (begun || !(error instanceof NotNow)) throw error;
       return end();                                            // die Gegend kam nicht – wer noch dort steht, hält sie ja selbst geladen: Niemand bleibt zurück
     });
   } catch (error) {
     report("Kampfwelt beenden", error);
   }
+  hold(fight, false);
   log.data.fights = log.data.fights.filter(f => f !== fight);
   log.touch();
   log.save();

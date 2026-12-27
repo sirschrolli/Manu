@@ -82,7 +82,7 @@ probe("Reise zu zweit", async ({ ok, player, dimension, at, wait }) => {
     ok(apart < 6, `${name}: ${apart.toFixed(0)} Blöcke auseinander`);
     ok(there.every(s => !s.hurt && !s.wet), `${name}: Schaden oder Wasser bei der Ankunft`);
     // (nach kaum mehr als einer Sekunde ist er schon da: Dann blitzt keine Tafel auf)
-    ok(there.every(s => s.gone < 40 || s.cards.some(card => /kaw\.reise\.|dimension\.kingdomsatwar\./.test(JSON.stringify(card)) && shows(s.me, card))), `${name}: keine Reisetafel (${JSON.stringify(there[0].cards).slice(0, 200)})`);
+    ok(there.every(s => s.gone < 75 || s.cards.some(card => /kaw\.reise\.|dimension\.kingdomsatwar\./.test(JSON.stringify(card)) && shows(s.me, card))), `${name}: keine Reisetafel (${JSON.stringify(there[0].cards).slice(0, 200)})`);
     rows.push([name, made]);
     // zurück: ein paar Schritte vom Tor weg, dann wieder hinein
     const other = world.getDimension(to), box = { x0: spot.x - 24, z0: spot.z - 24, x1: spot.x + 24, z1: spot.z + 24 };

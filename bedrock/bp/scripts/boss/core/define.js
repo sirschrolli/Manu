@@ -18,6 +18,10 @@ export const bossOf = entity => (entity?.isValid ? running.get(entity.id) : unde
 export const allBosses = () => [...running.values()].filter(boss => boss.valid);
 export const definitionOf = id => definitions.get(id);
 
+/** Gehört ein Boss, der eben wieder geladen wurde, hier nicht mehr hin (Kampfwelten: arena.js)? */
+let astray = () => false;
+export const watchStrays = test => void (astray = test);
+
 function take(entity, fresh) {
   if (!entity.isValid || running.has(entity.id)) return running.get(entity.id);
   const def = definitions.get(entity.typeId);
@@ -35,7 +39,8 @@ function take(entity, fresh) {
       else if (boss.state === "sleep" && def.start !== "sleep") boss.awaken();
     });
     boss.save();
-  } else if (boss.lair) {
+  } else if (!fresh && astray(boss)) soon(() => boss.valid && boss.leave());
+  else if (boss.lair) {
     // Er war lange nicht geladen, und in seinem Nest ist inzwischen ein anderer erwacht: Zwei gibt es nie, der Heimkehrer geht
     const mine = JSON.stringify(boss.lair);
     if (allBosses().some(other => other !== boss && JSON.stringify(other.lair) === mine)) soon(() => boss.valid && boss.leave());
