@@ -18,7 +18,7 @@ import { blazes, flames, forgetBlazes, forgetShelter, strikeAt } from "../../eve
 import { jump, listen } from "../lib/ereignisse.js";
 import { probe } from "../lib/probe.js";
 
-const ROUND = "kaw:probe_neustart", BAD = "kaw:probe_neustart_schlecht", TRAIL = { x: 420, y: 70, z: -380 };
+const ROUND = "kaw:probe_neustart", BAD = "kaw:probe_neustart_schlecht", SNOW = "kaw:probe_neustart_schnee", TRAIL = { x: 420, y: 70, z: -380 };
 // (gleich beim Laden: Das erste Nachsehen kommt vor der Probe)
 const heard = listen("blood_moon", "eclipse", "festival");
 answer("festival_places", () => (world.getDynamicProperty(ROUND) !== undefined && running("festival") ? [{ x: 0, y: 120, z: 0, name: "Probedorf" }] : []));
@@ -37,6 +37,7 @@ probe("Ereignisse: Neustart", async ({ ok, equal, player, dimension, at, wait })
     world.setDynamicProperty(ROUND, round + 1);
     world.setDynamicProperty(BAD, JSON.stringify(bad));
     await wait(110);                                  // so lange kann es dauern, bis alles auf der Platte ist
+    world.setDynamicProperty(SNOW, snowfall()?.left);
     console.warn("[KAW] NEUSTART");
     await wait(4000);
   };
@@ -97,11 +98,14 @@ probe("Ereignisse: Neustart", async ({ ok, equal, player, dimension, at, wait })
     await wait(2);
     lay(guest, { coffin: `${parts.head.x},${parts.head.y},${parts.head.z}` });
     check([running("festival")?.id, here("pole"), here("garland"), season(), snowfall()?.left > 20000, [...occupiedBy.values()]], ["lights", 8, 8, "winter", true, ["Vlad"]], "Lichterfest im Schnee, ein Vampir im Sarg");
+    await wait(500);                                  // (es schneit eine Weile: Nach dem Neustart darf es nicht von vorn beginnen)
     return again();
   }
   check([running("festival")?.id, start.filter(h => h.startsWith("festival") && !h.includes("square"))], ["lights", ["festival:start:resumed"]], "das Fest geht weiter");
   await wait(25);
   check([here("pole"), here("garland"), snowfall()?.left > 20000, season()], [8, 8, true, "winter"], "Masten stehen noch, keiner doppelt; es schneit weiter");
+  const left = snowfall()?.left, before = world.getDynamicProperty(SNOW);
+  check(left <= before, true, `der Schneefall beginnt nicht von vorn (vorher noch ${before} Ticks, jetzt ${left})`);
   const [[key, name] = []] = [...occupiedBy], head = key && Object.fromEntries(key.split(",").map((v, i) => ["xyz"[i], Number(v)]));
   const lid = () => dimension.getBlock(head)?.permutation.getState("kaw:occupied"), closed = head && lid(), woken = key && wake(key, me);
   check([name, closed, woken?.nameTag, head && lid()], ["Vlad", true, "Vlad", false], "der Vampir schläft noch in seinem Sarg, ein Hieb weckt ihn");
@@ -111,5 +115,5 @@ probe("Ereignisse: Neustart", async ({ ok, equal, player, dimension, at, wait })
   fill(-8, -1, -8, 8, 12, 8, "air");
   equal(bad, [], "Befunde aus allen Runden (siehe BEFUND)");
   ok(round === 3, `Runde ${round}`);
-  for (const id of [ROUND, BAD]) world.setDynamicProperty(id, undefined);
+  for (const id of [ROUND, BAD, SNOW]) world.setDynamicProperty(id, undefined);
 }, { seconds: 120 });

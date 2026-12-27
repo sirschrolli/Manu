@@ -38,6 +38,14 @@ export function setSnowfall(snow) {
   changed();
 }
 
+/** Es schneit weiter: so viele Ticks weniger, bis es aufhört. (Aufgeschrieben wird auch das: Sonst begänne der Schneefall nach jedem Neustart von vorn.) */
+export function snowOn(ticks) {
+  const { snow } = state.data;
+  snow.left -= ticks;
+  if (snow.left <= 0) setSnowfall();
+  else state.touch();
+}
+
 world.afterEvents.weatherChange.subscribe(guard("Wetter", event => {
   if (event.dimension.endsWith("overworld")) changed();
 }));

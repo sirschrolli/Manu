@@ -70,7 +70,9 @@ export function blink(player, fadeColor, fadeInTime = 0.5, holdTime = 0.2, fadeO
 
 world.afterEvents.playerLeave.subscribe(event => views.delete(event.playerId));
 // Nebel und Tönung überstehen Tod und Weltwechsel nicht sicher: danach neu setzen
-world.afterEvents.playerSpawn.subscribe(guard("Dunst", ({ player }) => {
+world.afterEvents.playerSpawn.subscribe(guard("Dunst", ({ player, initialSpawn }) => {
+  // (Der Stapel übersteht das Verlassen der Welt, unsere Liste nicht: Wer mitten im Sandsturm ging, stünde beim nächsten Mal bei klarem Himmel weiter darin)
+  if (initialSpawn) player.fogSettings.remove(TAG);
   const own = views.get(player.id);
   if (!own) return;
   own.fog = own.veil = "";

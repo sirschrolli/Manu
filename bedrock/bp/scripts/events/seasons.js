@@ -15,9 +15,9 @@ import { every, guard, later, wait } from "../core/time.js";
 import { chance, rand, randInt } from "../core/vec.js";
 import { DAYS, dayInSeason, season, SEASON_COLOR, seasonOf, SEASONS } from "./calendar.js";
 import { DAY, day, time, wind } from "./clock.js";
-import { feat, memory, overworldPlayers, remember, titleAll } from "./frame.js";
+import { feat, memory, onLeave, overworldPlayers, remember, titleAll } from "./frame.js";
 import { biomeAt, crown, FROSTY, idAt, isAir, isFirm, isLeaves, isLoaded, isWater, openness, overworld, seasonal, temperatureAt } from "./land.js";
-import { raining, realWeather, setSnowfall, snowfall, thundering } from "./weather.js";
+import { raining, realWeather, setSnowfall, snowfall, snowOn, thundering } from "./weather.js";
 import { fog } from "./veil.js";
 
 /** Um so viel ändert sich die Temperatur gemäßigter Landschaften (unter 0,15 schneit es). */
@@ -92,14 +92,9 @@ world.beforeEvents.weatherChange.subscribe(guard("Winterwetter", event => {
   later(1, () => setSnowfall({ left: ticks, thunder }), "Winterwetter");
 }));
 every(20, () => {
-  const snow = snowfall();
-  if (!snow) {
-    // Regen, der schon vor dem Winter begann
-    if (current === "winter" && realWeather() !== "Clear") startSnow(randInt(6000, 12000), realWeather() === "Thunder");
-    return;
-  }
-  snow.left -= 20;
-  if (snow.left <= 0) setSnowfall();
+  if (snowfall()) snowOn(20);
+  // Regen, der schon vor dem Winter begann
+  else if (current === "winter" && realWeather() !== "Clear") startSnow(randInt(6000, 12000), realWeather() === "Thunder");
 }, "Schneefall");
 
 /** Flocken um jeden Spieler, der im Freien ist und wo es kalt genug ist. (Im Herbst regnet es in der Taiga noch nach dem Willen des Spiels: Schneeregen.) */
@@ -122,6 +117,7 @@ every(10, () => {
   }
 }, "Schneefall: Flocken");
 world.afterEvents.playerLeave.subscribe(({ playerId }) => snowy.delete(playerId));
+onLeave(player => snowy.delete(player.id) && fog(player, "snowfall"));
 
 /** Hier liegt kein Schnee: Halbes, Schmales, Eis, Felder. */
 const BARE = /_slab|stairs|_fence|_wall|farmland|grass_path|glass|door|chest|bed$|lantern|anvil|campfire|ice$|cactus|hopper|cauldron|composter|lectern|skull|head$|_pot|^kingdomsatwar:/;

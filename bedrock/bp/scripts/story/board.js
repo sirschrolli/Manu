@@ -1,17 +1,20 @@
 // Die Auftragstafel beim Gildenherold und das Auftragsbuch im Hauptmenü: dieselben Seiten, nur annehmen und abgeben kann man allein beim
 // Herold. Der Herold steht in den Dörfern; antippen genügt.
-import { ask, on } from "../core/bus.js";
+import { ask, emit, on } from "../core/bus.js";
 import { price } from "../core/coins.js";
+import { everyone } from "../core/everyone.js";
 import { hubBody, menuEntry } from "../core/hub.js";
 import { sound } from "../core/fx.js";
 import { tappable } from "../core/tap.js";
 import { confirm, list, STATE } from "../core/menu.js";
 import { book } from "../core/store.js";
 import { join, lines, t, tell } from "../core/text.js";
-import { later } from "../core/time.js";
+import { wait } from "../core/time.js";
 import { dist, flat } from "../core/vec.js";
+import { standNear } from "../core/walk.js";
 import { STORY } from "../data/story.js";
 import { say } from "../town/people.js";
+import { PEOPLED } from "../world/places.js";
 import * as chains from "./chains.js";
 import { aim, toVillage } from "./guide.js";
 import * as icons from "./icons.js";
@@ -171,20 +174,54 @@ hubBody(player => {
 }, { order: 30, tiles: true });
 menuEntry({ order: 5, text: t("kaw.quest.book"), icon: ITEM("wanted_poster"), run: player => openBoard(player) });
 
-// In jedem Dorf steht ein Herold. Bringen ihn die Bewohner des Dorfs nicht selbst mit, kommt er, sobald jemand das Dorf betritt
+// In jedem Dorf steht ein Herold: Jeder unserer Dorfpläne bringt ihn mit (world/places.js). Fehlt er trotzdem einmal, kommt einer nach, solange jemand im Dorf ist – aber erst, wenn alle
+// eingezogen sind und rings um seinen Platz das Land geladen ist. Vorher sieht ihn das Spiel vielleicht nur noch nicht, und dann stünden zwei da.
 const seen = book("kaw:heralds", () => ({ villages: [] }));
-on("place_entered", data => {
-  const { player, id } = data, center = middle(data);
+/** So weit reicht ein Dorf; so weit entfernt er sich von seinem Platz (town/keepers.js: `stray`); so viele Sekunden muss er fehlen (was im Land steht, lädt einen Augenblick nach ihm) */
+const VILLAGE = 96, STRAY = 16, SURE = 8;
+const searching = new Set();
+/** Ist das Land dort geladen, und lebt es auch? */
+const runs = (dimension, at) => {
+  try {
+    return !!dimension.getBlock(at)?.typeId;
+  } catch {
+    return false;
+  }
+};
+on("place_entered", async data => {
+  const { player: { dimension }, id, place } = data, center = middle(data);
   if (!/village_(clay|nordic|stilt|timber)$/.test(id) || !center) return;
   const key = `${Math.round(center.x / 32)},${Math.round(center.z / 32)}`;
-  if (seen.data.villages.includes(key)) return;
-  later(100, () => {
-    if (!player.isValid || seen.data.villages.includes(key) || flat(player.location, center) > 96) return;
-    const { dimension } = player;
-    if (dimension.getEntities({ type: HERALD, location: center, maxDistance: 96 }).length) return;
-    const place = ground(dimension, center.x + 3, center.z + 3) ?? player.location;
-    dimension.spawnEntity(HERALD, { x: place.x + 0.5, y: place.y, z: place.z + 0.5 });
+  if (seen.data.villages.includes(key) || searching.has(key)) return;
+  const folk = place?.people?.().find(one => one.id === HERALD), home = folk ?? { x: center.x + 3, y: center.y, z: center.z + 3 };
+  const loaded = () => [[0, 0], [STRAY, STRAY], [-STRAY, STRAY], [STRAY, -STRAY], [-STRAY, -STRAY]].every(([dx, dz]) => runs(dimension, { x: home.x + dx, y: home.y, z: home.z + dz }));
+  searching.add(key);
+  try {
+    for (let missing = 0; ;) {
+      await wait(20);
+      if (!everyone().some(one => one.dimension.id === dimension.id && flat(one.location, center) <= VILLAGE)) return;
+      if (dimension.getEntities({ type: HERALD, location: home, maxDistance: VILLAGE }).length) return;
+      missing = (place?.entry?.s ?? PEOPLED) === PEOPLED && loaded() ? missing + 1 : 0;
+      if (missing >= SURE && appoint(dimension, home, folk, place)) break;
+    }
     seen.data.villages.push(key);
     seen.touch();
-  }, "Gildenherold");
+  } finally {
+    searching.delete(key);
+  }
 });
+/** Stellt einen Herold auf, wie es das Dorf selbst tut: mit Gesicht, Namen und Platz. Falsch, wenn das Land dort doch noch nicht mitläuft. */
+function appoint(dimension, home, folk, place) {
+  const at = standNear(dimension, home, { to: 6, up: 8, down: 8 }) ?? ground(dimension, home.x, home.z) ?? home;
+  let herald;
+  try {
+    herald = dimension.spawnEntity(HERALD, at, { initialPersistence: true });
+  } catch (error) {
+    if (/nloaded/.test(String(error))) return false;
+    throw error;
+  }
+  if (!folk) return true;
+  herald.setDynamicProperty("kaw:place", place.id);
+  emit("person_placed", { entity: herald, place, occasion: folk.occasion, details: { ...folk.details, home: { x: Math.floor(at.x), y: Math.floor(at.y), z: Math.floor(at.z) } }, high: folk.high });
+  return true;
+}

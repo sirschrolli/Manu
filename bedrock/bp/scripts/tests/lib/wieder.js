@@ -1,5 +1,5 @@
 // Ein Probenspieler, der geht und wiederkommt. Das Spiel gibt einem simulierten Spieler bei jedem Betreten eine neue Kennung und hat ihn ganz vergessen; bei
-// einem echten bleiben Kennung, Gepäck, Ort, Wirkungen und Eigenschaften. Darum merken wir uns beim Gehen alles und geben es ihm beim Kommen zurück, ehe ihn
+// einem echten bleiben Kennung, Gepäck, Ort, Wirkungen, Eigenschaften und der Nebelstapel. Darum merken wir uns beim Gehen alles und geben es ihm beim Kommen zurück, ehe ihn
 // sonst jemand begrüßt (diese Datei lädt als allererste) – und überall, wo die Welt oder ein Wesen seine alte Kennung kennt, steht danach die neue.
 //
 //   const back = await away(me, async () => { … });      er geht (mitten in allem), das geschieht inzwischen, und er kommt an derselben Stelle zurück
@@ -12,16 +12,22 @@ const wanted = new Map(), gone = new Map(), coming = new Map();
 const SLOTS = ["Head", "Chest", "Legs", "Feet", "Offhand"], LOCKS = Object.values(InputPermissionCategory).filter(v => typeof v === "number");
 const bag = player => player.getComponent("minecraft:inventory").container;
 
+/** Sein Nebelstapel: [Nebel, Schlagwort] */
+const fogsOf = ({ fogSettings: fog }) => {
+  const tags = fog.getTags();
+  return fog.getStack().map((id, i) => [id, tags[i] ?? tags.at(-1)]);
+};
+
 function remember({ player }) {
-  const locks = wanted.get(player.name);
-  if (!locks) return;
+  const kept = wanted.get(player.name);
+  if (!kept) return;
   wanted.delete(player.name);
   const life = player.getComponent("minecraft:health"), worn = player.getComponent("minecraft:equippable");
   gone.set(player.name, {
     id: player.id, at: { ...player.location }, dimension: player.dimension.id, mode: player.getGameMode(), slot: player.selectedSlotIndex, life: life.currentValue,
     props: player.getDynamicPropertyIds().map(key => [key, player.getDynamicProperty(key)]), tags: player.getTags(),
     items: Array.from({ length: bag(player).size }, (_, i) => bag(player).getItem(i)), worn: SLOTS.map(slot => worn.getEquipment(slot)),
-    effects: player.getEffects().map(({ typeId, duration, amplifier }) => ({ typeId, duration, amplifier })), locks,
+    effects: player.getEffects().map(({ typeId, duration, amplifier }) => ({ typeId, duration, amplifier })), ...kept,
   });
 }
 // später angemeldet als alle anderen: Er sieht, was sie beim Gehen noch geschrieben haben
@@ -83,6 +89,7 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   SLOTS.forEach((slot, i) => worn.setEquipment(slot, was.worn[i]));
   for (const { typeId, duration, amplifier } of was.effects) player.addEffect(typeId, Math.max(1, duration), { amplifier, showParticles: false });
   for (const what of was.locks) player.inputPermissions.setPermissionCategory(what, false);
+  for (const [id, tag] of was.fogs) player.fogSettings.push(id, tag);
   player.selectedSlotIndex = was.slot;
   player.getComponent("minecraft:health").setCurrentValue(Math.max(1, was.life));
   for (const one of shelves.playerBooks) one.forget(player.id);
@@ -94,7 +101,7 @@ export const locked = player => LOCKS.filter(what => !player.inputPermissions.is
 /** Er verlässt die Welt, `between` geschieht, und er kommt an derselben Stelle zurück. Gibt seinen neuen Körper. */
 export async function away(me, between, { memory } = {}) {
   const { name } = me, there = () => world.getAllPlayers().find(p => p.name === name);
-  wanted.set(name, locked(me));                         // (im Augenblick des Gehens verrät das Spiel sie nicht mehr – und niemand kann sie noch ändern)
+  wanted.set(name, { locks: locked(me), fogs: fogsOf(me) });       // (im Augenblick des Gehens verrät das Spiel sie nicht mehr – und niemand kann sie noch ändern)
   system.sendScriptEvent("kawprobe:do", JSON.stringify({ name, action: "leave" }));
   for (let i = 0; i < 100 && (there() || !gone.has(name)); i++) await system.waitTicks(1);
   const was = gone.get(name);

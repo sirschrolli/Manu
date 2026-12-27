@@ -90,7 +90,8 @@ export function rise(player) {
   player.playAnimation("animation.kaw.vampire_bat.show", { controller: "kaw_sleep", blendOutTime: 0 });
   player.camera.clear?.();
   blink(player, { red: 0.02, green: 0, blue: 0.01 }, 0, 0.1, 0.8);
-  player.teleport(sleeper.back);
+  // (nicht, wenn ihn ein Kampf aus dem Schlaf in eine andere Welt holte: Dort liegt an dieser Stelle nichts)
+  if (player.dimension.id === sleeper.dimension.id) player.teleport(sleeper.back);
 }
 
 every(10, () => {

@@ -4,6 +4,7 @@
 import { LocationWaypoint, WaypointTexture, world } from "@minecraft/server";
 import { ask, on } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";
+import { alive } from "../core/combat.js";
 import { everyone } from "../core/everyone.js";
 import { actionbar, join, t, tell } from "../core/text.js";
 import { every, guard, later } from "../core/time.js";
@@ -95,21 +96,25 @@ function arrived(player) {
 }
 
 // ------------------------------------------------------------------------------------------------------------------ Zurück zu den eigenen Sachen
-/** Spieler -> wo er gerade gefallen ist */
-const fallen = new Map();
 /** So nah (Blöcke) muss er kommen; so lange (Ticks) zeigt der Stern dorthin, danach wieder zum vorigen Ziel. Aus einer Kampfwelt oder einem Dungeon führt kein Weg zurück. */
 const PICK_UP = 6, FADES = 12000, OPEN = /^minecraft:|:(shadow_world|fae_realm|the_void|the_abyss|urmeer)$/;
+/** Merkt sich, wo er gefallen ist – in seinem Buch: Mancher verlässt die Welt, noch ehe er wieder aufsteht. */
+function fell(player, at) {
+  own.of(player).fallen = at;
+  own.touch(player);
+}
 on("player_died", ({ player }) => {
   const { x, y, z } = player.location, { id: dimension, heightRange } = player.dimension;
   // (wer in die Leere stürzt, hat alles verloren)
-  if (!world.gameRules.keepInventory && OPEN.test(dimension) && y > heightRange.min) fallen.set(player.id, { x: Math.floor(x), y: Math.floor(y), z: Math.floor(z), dimension });
+  if (!world.gameRules.keepInventory && OPEN.test(dimension) && y > heightRange.min) fell(player, { x: Math.floor(x), y: Math.floor(y), z: Math.floor(z), dimension });
 });
-world.afterEvents.playerSpawn.subscribe(guard("Zurück zu den Sachen", ({ player, initialSpawn }) => {
-  const at = fallen.get(player.id);
-  if (!at || initialSpawn || !fallen.delete(player.id)) return;
+world.afterEvents.playerSpawn.subscribe(guard("Zurück zu den Sachen", ({ player }) => {
   // (erst sagt das Spiel, dass er noch schwach ist)
-  later(60, () => {
-    if (!player.isValid || !["Survival", "Adventure"].includes(player.getGameMode())) return;
+  if (own.of(player).fallen) later(60, () => {
+    const at = player.isValid && alive(player) && own.of(player).fallen;
+    if (!at) return;
+    fell(player);
+    if (!["Survival", "Adventure"].includes(player.getGameMode())) return;
     const { guide } = own.of(player), found = bearing(player.location, at), here = player.dimension.id === at.dimension, dropped = { name: t("kaw.story.guide.fallen"), ...at };
     if (here && found.distance < PICK_UP) return;
     if (guide !== "off") aim(player, { ...dropped, once: true, near: PICK_UP, until: gameTime() + FADES, after: guide?.near ? guide.after : guide });
@@ -171,4 +176,4 @@ every(8, () => {
     else if (next) actionbar(player, "§e", next);
   }
 }, "Wegweiser in der Hand");
-world.afterEvents.playerLeave.subscribe(({ playerId }) => void (stars.delete(playerId), fallen.delete(playerId)));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => void stars.delete(playerId));

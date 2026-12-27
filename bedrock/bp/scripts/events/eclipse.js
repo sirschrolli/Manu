@@ -122,7 +122,12 @@ defineEvent("eclipse", {
     remember();
   },
   join: dress,
-  leave: undress,
+  leave(player) {
+    undress(player);
+    // (auch die Dämmerung davor und danach: Käme er erst wieder, wenn alles vorbei ist, nähme sie ihm niemand mehr)
+    veil(player, "eclipse");
+    fog(player, "eclipse_dusk");
+  },
 });
 
 function dress(player) {

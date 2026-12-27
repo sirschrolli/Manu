@@ -8,7 +8,7 @@ import { every } from "../core/time.js";
 import { clamp, rand } from "../core/vec.js";
 import { mountBelow } from "../core/riding.js";
 import { clock, wind } from "./clock.js";
-import { overworldPlayers } from "./frame.js";
+import { onLeave, overworldPlayers } from "./frame.js";
 import { biomeAt, FROSTY, openness, overworld, peaks, redSand, sandy, temperatureAt } from "./land.js";
 import { isMonster } from "./monsters.js";
 import { ground } from "./spirit.js";
@@ -63,6 +63,17 @@ function wanted(player) {
   return { sand: found.sand * share, snow: found.snow * share, red: found.sand ? red / found.sand : 0 };
 }
 
+/** Der Sturm lässt ihn los: Er hat sich gelegt – oder der Spieler ist in einer anderen Welt. */
+function release(player) {
+  const view = views.get(player.id);
+  if (!view) return;
+  views.delete(player.id);
+  fog(player, "storm");
+  veil(player, "storm");
+  if (view.on) emit(view.on, { phase: "end", player });
+}
+onLeave(release);
+
 const ease = s => s * s * (3 - 2 * s);
 const EDGES = [48, 30, 19, 12.5];
 every(10, () => {
@@ -75,10 +86,7 @@ every(10, () => {
     if (goal.sand) view.red += (goal.red - view.red) * 0.4;
     const kind = view.sand >= view.snow ? "sand" : "snow", strength = view[kind];
     if (strength < 0.03) {
-      if (view.stage) fog(player, "storm");
-      veil(player, "storm");
-      if (view.on) emit(view.on, { phase: "end", player });
-      views.delete(player.id);
+      release(player);
       continue;
     }
     // die Sicht: harmonisch überblendet, schon ein halber Sturm nimmt den größten Teil

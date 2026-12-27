@@ -182,9 +182,14 @@ function clearSquares() {
   remember();
   for (const type of [POLE, GARLAND]) for (const entity of overworld().getEntities({ type })) entity.remove();
 }
+/** Gehört dieser Mast (oder diese Kette) zu dem, was heute gefeiert wird? */
+function todays(entity) {
+  const data = running("festival"), { x, z } = entity.location;
+  return !!data && entity.getProperty("kingdomsatwar:festival") === FESTIVALS.findIndex(f => f.id === data.id) && own().squares.some(square => Math.hypot(square.x - x, square.z - z) < 12);
+}
 kind([POLE, GARLAND], {
-  // stand noch vom letzten Fest da
-  load: entity => running("festival") || entity.remove(),
+  // stand noch von einem früheren Fest da (das Dorf war nicht geladen, als es zu Ende ging) – auch wenn inzwischen das nächste gefeiert wird: Das stellt seine eigenen auf
+  load: entity => todays(entity) || entity.remove(),
 });
 tappable(POLE, (entity, player) => {
   const data = running("festival");

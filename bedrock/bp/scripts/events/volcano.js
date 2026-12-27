@@ -4,6 +4,7 @@
 import { system } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { alive } from "../core/combat.js";
+import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
 import { kind } from "../core/kinds.js";
 import { t, tell } from "../core/text.js";
@@ -70,6 +71,8 @@ every(2, () => {
     active.set(key, state);
     erupt(crater, phase, state);
   }
+  // Ist niemand mehr in der Nähe, sieht auch niemand mehr nach dem Berg: Wer in seiner Asche stand, wird sie trotzdem los
+  for (const [key, state] of active) if (state.smoky.size && !known.has(key) && forced?.key !== key) clear(state);
 }, "Vulkane");
 
 const say = (state, what, at) => state.told !== what && (state.told = what) && once(`volcano:${what}:${keyOf(at)}`, forced ? forced.from : day());
@@ -90,7 +93,7 @@ function plume(dimension, top, count, spread, rise) {
 export function erupt(crater, phase, state) {
   const dimension = overworld(), top = { x: crater.x + 0.5, y: crater.y + 1.5, z: crater.z + 0.5 };
   const players = overworldPlayers().filter(player => dist(player.location, top) < HEARD);
-  if (!players.length) return;
+  if (!players.length) return clear(state);
   if (phase < RUMBLE) {
     if (say(state, "rumble", crater)) {
       for (const player of players) tell(player, "§6", t("message.kingdomsatwar.volcano.rumble"));
@@ -121,11 +124,11 @@ export function erupt(crater, phase, state) {
       particle(dimension, "large_smoke", { ...top, y: top.y + 2 }, { count: 10, spread: { x: 2.2, y: 1.5, z: 2.2 }, speed: 0.12 });
       plume(dimension, top, 3, 2.2, 0.13);
       for (let i = 0; i < 5; i++) ash(dimension, crater);
-      for (const player of players) {
-        const deep = Math.hypot(player.location.x - top.x, player.location.z - top.z) < ASH_RADIUS + 16;
-        fog(player, "volcano", deep ? "ash" : undefined, 35);
-        veil(player, "volcano", deep ? "asche" : undefined, 15);
-        if (!deep) continue;
+      const deep = player => player.dimension.id === dimension.id && Math.hypot(player.location.x - top.x, player.location.z - top.z) < ASH_RADIUS + 16;
+      clear(state, deep);
+      for (const player of players.filter(deep)) {
+        fog(player, "volcano", "ash", 35);
+        veil(player, "volcano", "asche", 15);
         state.smoky.add(player.id);
         const { x, y, z } = player.location;
         particle(player, "ash", { x, y: y + 5, z }, { mere: true, count: 26, spread: { x: 9, y: 4, z: 9 } });
@@ -148,14 +151,15 @@ export function erupt(crater, phase, state) {
   }
 }
 
-function clear(state) {
-  if (!state.smoky.size) return;
-  for (const player of overworldPlayers()) {
-    if (!state.smoky.has(player.id)) continue;
+/** Nimmt jedem die Asche, der in ihr stand – mit `still` nur denen, für die das nicht mehr gilt. Auch wer inzwischen starb, weit fort oder in einer anderen Welt ist, wird sie los. */
+function clear(state, still) {
+  for (const player of state.smoky.size ? everyone() : []) {
+    if (!state.smoky.has(player.id) || still?.(player)) continue;
+    state.smoky.delete(player.id);
     fog(player, "volcano");
     veil(player, "volcano");
   }
-  state.smoky.clear();
+  if (!still) state.smoky.clear();
 }
 function finish(crater, key, state) {
   active.delete(key);

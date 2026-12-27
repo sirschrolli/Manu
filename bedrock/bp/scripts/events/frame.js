@@ -84,7 +84,9 @@ export const checkNow = () => events.forEach(event => guard(`Ereignis ${event.na
 every(20, checkNow, "Ereignisse");
 
 // ------------------------------------------------------------------------------------------- Wer dabei ist
-const here = new Set();
+const here = new Set(), farewells = [];
+/** `onLeave(player => …)`: Ein Spieler verlässt die Oberwelt. Was dort allein um ihn tobte (Sturm, Schneefall, Asche), geht nicht mit in Kampfwelt, Verlies oder Nether. */
+export const onLeave = fn => void farewells.push(fn);
 every(10, () => {
   const now = new Set();
   for (const player of overworldPlayers()) {
@@ -102,6 +104,7 @@ every(10, () => {
     const player = world.getEntity(id);
     if (!player?.isValid) continue;
     for (const event of events.values()) guard(`Ereignis ${event.name}`, () => event.leave?.(player, running(event.name)))();
+    for (const fn of farewells) guard("Ereignisse: Abschied", fn)(player);
   }
 }, "Ereignisse: Spieler");
 

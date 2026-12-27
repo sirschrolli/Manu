@@ -248,7 +248,8 @@ every(60, () => {
   if (!broken || !center) return;
   if (!everyone().some(player => player.dimension.id === "minecraft:overworld" && flat(player.location, center) < 64)) return;
   const found = at(overworld(), center);
-  if (found && found.typeId !== PORTAL) openGate(center);
+  // (auch, wenn beim ersten Mal erst ein Teil der Platten geladen war)
+  if (found && (found.typeId !== PORTAL || plates(center).some(place => [PLATE, CRACKED].includes(at(overworld(), place)?.typeId)))) openGate(center);
 }, "Schattentor");
 
 // wohin das Schattentor zurückführt (worlds/gates.js)
