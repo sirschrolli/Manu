@@ -8,6 +8,7 @@ import { everyone } from "../core/everyone.js";
 import { menuEntry, openHub } from "../core/hub.js";
 import { creatureIcon } from "../core/icons.js";
 import { list } from "../core/menu.js";
+import { stillThere } from "../core/moved.js";
 import { ownerId } from "../core/owner.js";
 import { mountBelow } from "../core/riding.js";
 import { book } from "../core/store.js";
@@ -63,10 +64,12 @@ export const isFamily = has;
 const NEUTRAL = new Set(["enderman", "zombie_pigman", "bee", "iron_golem", "llama", "trader_llama", "wolf", "polar_bear", "panda", "goat", "dolphin"].map(id => `minecraft:${id}`));
 /** Ein Ungeheuer, das man ohne Reue bekämpft: Monster und Banditen, keine Creeper, nichts Neutrales, nichts Gezähmtes. */
 export const isMonster = entity => entity.typeId !== "minecraft:player" && has(entity, "monster") && !NEUTRAL.has(entity.typeId) && !has(entity, "kaw_realm") && ownerId(entity) === undefined;
-export const isFoe = entity => isMonster(entity) && !has(entity, "creeper");
-/** Wen ein Begleiter für seinen Herrn angreift – wie ein Wolf: keine Creeper, keine Rüstungsständer, keine zahmen Tiere, keine Mitspieler. */
+/** Ein Räuber, der sich ergeben hat, gefesselt mitläuft oder im Kerker sitzt (war/bounty/captive.js): Dem tut kein Gefährte mehr etwas – das Kopfgeld gibt es für den Lebenden. */
+export const hasYielded = entity => entity.getDynamicProperty("kaw:captive") !== undefined;
+export const isFoe = entity => isMonster(entity) && !has(entity, "creeper") && !hasYielded(entity);
+/** Wen ein Begleiter für seinen Herrn angreift – wie ein Wolf: keine Creeper, keine Rüstungsständer, keine zahmen Tiere, keine Mitspieler, keinen, der sich ergab. */
 export const mayFight = (entity, target) => target.typeId !== "minecraft:player" && target.typeId !== "minecraft:armor_stand" && !has(target, "creeper") && !has(target, "inanimate")
-  && written(target) === undefined && !target.hasComponent("minecraft:is_tamed") && !isAlly(entity, target);
+  && written(target) === undefined && !target.hasComponent("minecraft:is_tamed") && !hasYielded(target) && !isAlly(entity, target);
 
 // ------------------------------------------------------------------------------------------- Das Buch
 const place = ({ x, y, z }) => [Math.round(x), Math.round(y), Math.round(z)];
@@ -145,6 +148,7 @@ world.beforeEvents.entityRemove.subscribe(guard("Gefährte außer Sicht", ({ rem
     if (!entry) continue;
     Object.assign(entry, { d: entity.dimension.id, at: place(entity.location) });
     companions.touch();
+    stillThere(entity.id, there => note(there));                              // (ging er nur in eine andere Welt, gilt, wo er dort steht)
   }
 }));
 
@@ -167,9 +171,8 @@ function fits(dimension, { x, y, z }, half) {
   }
   return true;
 }
-/** Ein freier Platz auf festem Boden, gut `distance` Blöcke neben `at` (sonst `at` selbst). */
-export function besides(dimension, at, distance = 2, height = 2) {
-  const start = Math.random() * Math.PI * 2;
+/** Ein freier Platz auf festem Boden, gut `distance` Blöcke neben `at` (sonst `at` selbst). `start`: in welcher Richtung zuerst nachgesehen wird (Bogenmaß, Osten ist null). */
+export function besides(dimension, at, distance = 2, height = 2, start = Math.random() * Math.PI * 2) {
   for (let i = 0; i < 12; i++) {
     const a = start + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * Math.PI / 6;
     for (let dy = 2; dy >= -3; dy--) {
@@ -255,11 +258,19 @@ export async function bringTo(player, id, search) {
     drop();
     return false;
   }
+  // Sitzt noch jemand oben (der Freund, der hinten mitflog, als sein Herr durchs Tor ging), lässt das Spiel ein Tier nicht in eine andere Welt: Es geschieht einfach nichts, auch noch
+  // in dem Tick, in dem er absteigt
+  const saddle = entity.getComponent("minecraft:rideable");
+  if (saddle?.getRiders().length) {
+    saddle.ejectRiders();
+    await wait(2);
+    if (!entity.isValid || !player.isValid) return void drop();
+  }
   entity.teleport(spot, { dimension: player.dimension, facingLocation: player.location });
   await wait(2);
   drop();
   entity = world.getEntity(id) ?? entity;
-  if (!entity.isValid || !player.isValid) return undefined;
+  if (!entity.isValid || !player.isValid || entity.dimension.id !== player.dimension.id) return undefined;
   for (const fn of callers) fn(entity, player);
   note(entity);
   return entity;

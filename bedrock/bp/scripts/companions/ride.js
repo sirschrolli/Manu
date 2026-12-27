@@ -16,13 +16,13 @@ import { every, guard, later, now, report, wait } from "../core/time.js";
 import { clamp, facing, len, mul, sub } from "../core/vec.js";
 import { mountBelow } from "../core/riding.js";
 import { actionbar, t, tell } from "../core/text.js";
-import { bringTo, nameOf } from "./bond.js";
+import { besides, bringTo, companionsOf, nameOf } from "./bond.js";
 import { keys, onPress, touches } from "./inputs.js";
 import { groundAt, onFloor } from "./wings.js";
 
 /** Kennung -> { may(tier, spieler), canFly(tier), lage(tier, "ridden"|"ridden_air"|"ridden_sinking"|undefined), speed(tier), size(tier), flap, tick(tier, reiter, stand), on(tier, reiter), off(tier, reiter, inDerLuft) } */
 const kinds = new Map();
-/** Wesen -> { entity, kind, rider, crew: Spieler, die in der Luft nicht absteigen können, air, pace, flight, touch, speed } */
+/** Wesen -> { entity, kind, rider, seats: Spieler, die oben sitzen, crew: davon die, die in der Luft nicht absteigen können, air, pace, flight, touch } */
 const mounts = new Map();
 
 export function flyingMount(ids, kind) {
@@ -73,28 +73,65 @@ function secure(mount) {
   }
 }
 const falling = new Map();
+/** So lange (Ticks) gilt „steht am Boden“ nach dem Absteigen noch nicht: Im ersten Tick meldet das Spiel es auch in der Luft, und traf das Nachsehen genau ihn, stürzte er
+ *  ungebremst ab (gemessen: einer von zehn, vierzehn Blöcke, 18 von 20 Leben). */
+const FRESH = 4;
 /** Sanft zu Boden: höchstens eine Minute lang, bis der Spieler steht. */
 export function safeFall(player) {
   if (!player.isValid || falling.has(player.id)) return;
-  falling.set(player.id, { player, left: 240 });
+  falling.set(player.id, { player, left: 240, since: now() });
+  if (!mountBelow(player)) soften(player);                                   // (gleich, nicht erst beim nächsten Nachsehen)
+}
+function soften(player) {
+  landed.add(player.id);
+  player.addEffect("slow_falling", 30, { amplifier: 0, showParticles: false });
 }
 every(5, () => {
   for (const [id, entry] of falling) {
     const { player } = entry, under = player.isValid ? mountBelow(player) : undefined;
     // Vorn sitzt niemand mehr, und er ist noch oben: vorgemerkt, bis das Tier gelandet ist
-    if (under && kinds.has(under.typeId) && !mounts.has(under.id) && !under.isOnGround && --entry.left > 0) continue;
-    if (!player.isValid || --entry.left <= 0 || player.isOnGround || player.isInWater || under || player.isFlying || player.isGliding) {
+    if (under && kinds.has(under.typeId) && !mounts.has(under.id) && !under.isOnGround && --entry.left > 0) {
+      entry.since = now();
+      continue;
+    }
+    const stands = player.isValid && player.isOnGround && now() - entry.since > FRESH;
+    if (!player.isValid || --entry.left <= 0 || stands || player.isInWater || under || player.isFlying || player.isGliding) {
       falling.delete(id);
       if (player.isValid && (player.getEffect("slow_falling")?.duration ?? 99) <= 30) player.removeEffect("slow_falling");
       if (player.isValid) later(10, () => landed.delete(id), "gelandet");
       else landed.delete(id);                                                // (wer im Sinken geht, stürzte sonst bis zum Neustart nie wieder)
       continue;
     }
-    landed.add(id);
-    player.addEffect("slow_falling", 30, { amplifier: 0, showParticles: false });
+    soften(player);
   }
 }, "sanft landen");
 const landed = new Set();
+
+/**
+ * Am Boden abgestiegen: Das Spiel lässt ihn mitten im Leib des Tiers stehen (gemessen: 0,3 Blöcke neben der Mitte, auch Sekunden später noch) – er sähe nur dessen Inneres. Wie in Java
+ * (getDismountLocationForPassenger) steht er links daneben; ist dort kein Platz, auf der nächsten freien Seite.
+ */
+export function stepAside(entity, player) {
+  if (!entity.isValid || !player.isValid || !alive(player) || mountBelow(player) || player.dimension.id !== entity.dimension.id) return;
+  const at = entity.location, me = player.location, { extent } = entity.getAABB();
+  if (Math.max(Math.abs(me.x - at.x), Math.abs(me.z - at.z)) > extent.x + 0.3 || Math.abs(me.y - at.y) > 2 * extent.y + 1) return;
+  const left = facing(entity.getRotation().y - 90), spot = besides(entity.dimension, at, extent.x * 1.2 + 0.8, 2, Math.atan2(left.z, left.x));
+  if (spot.x !== at.x || spot.z !== at.z) player.teleport(spot);
+}
+/** Wer saß eben noch oben und jetzt nicht mehr? */
+function countSeats(mount) {
+  const aboard = passengers(mount.entity).filter(isPlayer);
+  for (const [id, player] of mount.seats) {
+    if (aboard.some(rider => rider.id === id)) continue;
+    mount.seats.delete(id);
+    if (!mount.air) stepAside(mount.entity, player);
+  }
+  for (const player of aboard) {
+    // (das Spiel zeigt jedem, der aufsitzt, die Tasten fürs Lenken: Wer hinten sitzt, hat davon nichts)
+    if (!mount.seats.has(player.id) && player.id !== mount.rider.id) actionbar(player, "§7", t("kaw.begleiter.passenger", mount.rider.name));
+    mount.seats.set(player.id, player);
+  }
+}
 
 const HARMLESS = new Set(["fall", "flyIntoWall", "suffocation"]);
 onDamage("im Sattel", 5, hit => {
@@ -139,10 +176,12 @@ export const tests = { LOCKED, pickUp, landed, forget: entity => mounts.delete(e
 // ------------------------------------------------------------------------------------------- Durch ein Tor
 /** Welten, in die ein Tor führt. Kampfwelten, Dungeons und das Spiegelreich betritt man allein. */
 const OPEN = new Set(["minecraft:overworld", "minecraft:nether", "minecraft:the_end", ...["shadow_world", "fae_realm", "the_void", "the_abyss", "urmeer"].map(name => `kingdomsatwar:${name}`)]);
-/** Spieler -> worauf er eben noch saß. Durch ein Netherportal kommt man nur zu Fuß: Wer dafür absteigt, dem folgt das Tier auch noch (so viele Ticks lang). */
-const lately = new Map(), LATELY = 200;
+/** Spieler -> worauf er eben noch saß. Durch ein Netherportal kommt man nur zu Fuß: Wer dafür absteigt, dem folgt das Tier auch noch (so viele Ticks lang) – es sei denn, er ließ es
+ *  sitzen. (Zehn Sekunden waren zu knapp: Ein Drache landet nicht neben jedem Portal, und vier Sekunden steht man allein darin.) */
+const lately = new Map(), LATELY = 600;
+const sits = (player, id) => companionsOf(player).some(([key, entry]) => key === id && entry.m === 1);
 world.afterEvents.playerDimensionChange.subscribe(guard("Mit dem Reittier durchs Tor", ({ player, fromDimension, toDimension }) => {
-  const last = lately.get(player.id), id = [...mounts.values()].find(m => m.rider.id === player.id)?.id ?? (last && now() - last.at < LATELY ? last.id : undefined);
+  const last = lately.get(player.id), id = [...mounts.values()].find(m => m.rider.id === player.id)?.id ?? (last && now() - last.at < LATELY && !sits(player, last.id) ? last.id : undefined);
   if (!id || !alive(player) || !OPEN.has(fromDimension.id) || !OPEN.has(toDimension.id)) return;
   lately.delete(player.id);
   // (erst steht der Spieler, dann kommt das Tier: So lange ist auch sein Land gewiss geladen)
@@ -161,9 +200,10 @@ function begin(entity) {
     if (!entity.isOnGround && !entity.isInWater) return;                     // (sein Herr ging im Flug aus dem Spiel: erst landen)
     entity.getComponent("minecraft:rideable").ejectRider(rider);
     kind.refuse?.(entity, rider);
+    later(1, () => stepAside(entity, rider), "Absteigen");
     return;
   }
-  const mount = { entity, kind, rider, crew: new Map(), air: false, pace: 0, down: 0, flight: 0, touch: 0, drop: 0, id: entity.id };
+  const mount = { entity, kind, rider, crew: new Map(), seats: new Map(), air: false, pace: 0, down: 0, flight: 0, touch: 0, drop: 0, id: entity.id };
   mounts.set(entity.id, mount);
   kind.on?.(entity, rider);
   if (touches(rider) && kind.canFly(entity)) cameraTip(rider);
@@ -231,13 +271,9 @@ function pace(mount, key) {
   mount.pace = clamp(mount.pace + (moving ? 0.05 : -0.1), 0, 1);
   const down = Math.sin(clamp(rider.getRotation().x, -80, 80) * Math.PI / 180);
   const wanted = kind.speed(entity) * (0.6 + 0.4 * mount.pace) * (down > 0 ? 1 + 0.55 * down * mount.pace : 1 + 0.25 * down);
-  if (Math.abs(wanted - (mount.speed ?? 0)) > 0.0015) {
-    const speed = entity.getComponent("minecraft:flying_speed");
-    if (speed) {
-      speed.value = wanted;
-      mount.speed = wanted;
-    }
-  }
+  // (immer am Tier selbst nachsehen: Nach jedem Ducken gibt ihm das Verhalten seinen Ausgangswert zurück, und wer danach geradeaus schaute, flog ein Viertel langsamer weiter)
+  const speed = entity.getComponent("minecraft:flying_speed");
+  if (speed && Math.abs(wanted - speed.value) > 0.0015) speed.value = wanted;
   return down;
 }
 
@@ -280,7 +316,8 @@ every(1, () => {
       mount.age = (mount.age ?? 0) + 1;
       if (mount.left || mount.age % 5 === 0 || !mount.rider.isValid) {
         mount.left = false;
-        if (!mount.rider.isValid || !passengers(mount.entity).some(r => r.id === mount.rider.id)) {
+        countSeats(mount);
+        if (!mount.rider.isValid || !mount.seats.has(mount.rider.id)) {
           end(mount);
           continue;
         }

@@ -32,7 +32,7 @@ kaw.begleiter.do.roam=Umherstreifen
 kaw.begleiter.hint=Antippen: sitzen oder folgen
 # Drachen
 kaw.begleiter.dragon.growth=§7wächst: %s %%
-kaw.begleiter.dragon.state=%s – %s %% bis zur nächsten Stufe
+kaw.begleiter.dragon.state=%s – zur nächsten Stufe: %s %% geschafft
 kaw.begleiter.dragon.ride_hint=Springen: abheben und steigen · Zuschlagen: Odem · Ducken: sinken, am Boden absteigen
 # Knöpfe der Begleiter
 action.interact.kaw.scent=Steckbrief zeigen
@@ -78,8 +78,11 @@ kaw.begleiter.dragon.attack_one=%1$s Drache greift %2$s an
 kaw.begleiter.dragon.strike_one=%s Drache fliegt einen Luftangriff
 kaw.begleiter.dragon.recall_one=%s Drache kehrt zu dir zurück
 kaw.begleiter.dragon.defend_one=%s Drache steigt auf und verteidigt deine Siedlung!
+kaw.begleiter.passenger=%s lenkt, du sitzt hinten. Absteigen kannst du am Boden
+kaw.begleiter.dragon.shy=%s ist schwer verletzt und bleibt hinter dir. Füttere ihn!
+kaw.begleiter.dragon.horn_young=Dein Drache ist dafür noch zu jung: Er muss erst fliegen können
 kaw.begleiter.egg.warm=Hier gefällt es dem Ei. Bleib in der Nähe, dann schlüpft bald dein Drache
-kaw.begleiter.dragon.hint.1=Füttere deinen Drachen mit Fleisch oder Drachenfutter: Es heilt ihn, und er wächst schneller. Antippen: folgen, sitzen oder umherstreifen. Im Menü unter „Gefährten“ siehst du, wo er ist, und kannst ihn herbeirufen.
+kaw.begleiter.dragon.hint.1=Füttere deinen Drachen mit Fleisch oder Drachenfutter: Es heilt ihn, und er wächst schneller. Ausgewachsen trägt er dich durch die Luft. Antippen: folgen, sitzen oder umherstreifen. Im Menü unter „Gefährten“ siehst du, wo er ist, und kannst ihn herbeirufen.
 kaw.begleiter.dragon.hint.3=Dein Drache kann jetzt fliegen und Odem speien. Greift dich jemand an, stellt er sich ihm entgegen.
 kaw.begleiter.dragon.hint.4=Dein Drache ist ausgewachsen und trägt dich: Antippen zum Aufsitzen, Springen lässt ihn steigen, und er fliegt, wohin du schaust. Geduckt antippen: Befehle. Einen Drachenpanzer legst du ihm mit einem Tipp an.
 kaw.begleiter.dragon.hint.5=Dein Drache ist uralt geworden – größer, stärker, und er trägt jetzt zwei Reiter.

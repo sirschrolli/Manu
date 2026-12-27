@@ -103,9 +103,10 @@ function forgetEgg(d, at) {
   eggs.touch();
 }
 
-/** Sagt ihm, ob das Ei hier brütet – und wenn nicht, was ihm fehlt. */
+/** Sagt ihm, ob das Ei hier brütet – und wenn nicht, was ihm fehlt. (Was er da liest, soll auch stimmen: Ein Ei, das niemand gesetzt hat, fehlte bis 1.0.11 im Buch und schlüpfte nie.) */
 export function tellPlace(player, block) {
   if (!player.isValid || !block.isValid || !eggElement(block.typeId)) return;
+  rememberEgg(block);
   const good = canIncubate(block);
   actionbar(player, good ? "§a" : "§e", good ? t("kaw.begleiter.egg.warm") : t(`lore.kingdomsatwar.${eggElement(block.typeId)}_dragon_egg.3`));
 }
@@ -114,8 +115,9 @@ world.afterEvents.playerPlaceBlock.subscribe(guard("Drachenei", ({ block, player
   rememberEgg(block);
   later(4, () => tellPlace(player, block), "Platz fürs Ei");
 }));
-world.beforeEvents.playerInteractWithBlock.subscribe(guard("Drachenei antippen", ({ block, player, isFirstEvent, itemStack }) => {
-  if (isFirstEvent && !itemStack && eggElement(block.typeId)) soon(() => tellPlace(player, block), "Platz fürs Ei");
+// (gleich, was er in der Hand hält: Kaum einer legt sein Schwert weg, um ein Ei zu befühlen – und wer Magma danebensetzt, liest, dass es jetzt warm genug ist)
+world.beforeEvents.playerInteractWithBlock.subscribe(guard("Drachenei antippen", ({ block, player, isFirstEvent }) => {
+  if (isFirstEvent && eggElement(block.typeId)) later(2, () => tellPlace(player, block), "Platz fürs Ei");
 }));
 world.afterEvents.entitySpawn.subscribe(({ entity }) => {
   // Ein Blitzschlag bis sechs Blöcke weit bringt Blitzdrachen-Eier voran

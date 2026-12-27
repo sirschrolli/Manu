@@ -1,12 +1,14 @@
 // Was ein Drache aus eigenem Antrieb tut (die Ziele aus DragonEntity): seinem Herrn folgen – zu Fuß oder fliegend, wenn er weit weg oder hoch
 // oben ist –, neben ihm landen, umherstreifen, ihn verteidigen, am Boden und in der Luft kämpfen und auf Befehl des Horns in den Krieg fliegen.
 import { play } from "../../core/body.js";
-import { alive, hurt } from "../../core/combat.js";
+import { alive, health, hurt } from "../../core/combat.js";
 import { sound } from "../../core/fx.js";
 import { chance, clamp, dist, dot, facing, flat, norm, rand, sub } from "../../core/vec.js";
 import { clear } from "../../core/ray.js";
-import { later } from "../../core/time.js";
-import { isAlly, isFoe, mayFight, presentOwner } from "../bond.js";
+import { mountBelow } from "../../core/riding.js";
+import { actionbar, t } from "../../core/text.js";
+import { later, now } from "../../core/time.js";
+import { besides, hasYielded, isAlly, isFoe, mayFight, nameOf, ownerOf, presentOwner } from "../bond.js";
 import { forgetFlight, groundAt, onFloor, seldom, settle, steer } from "../wings.js";
 import { ROAM, SIT, FOLLOW, flies, keepDistance, maxTurn, ridden, setLage, stageOf, toOrders } from "./data.js";
 import { middleOf, mouthOf, startBreath } from "./breath.js";
@@ -47,14 +49,19 @@ function touchDown(state) {
 
 // ------------------------------------------------------------------------------------------- Gegner
 const FOE_RANGE = 48;
+/** Geht sein Herr weiter fort als so, lässt er vom Kampf ab und kommt nach. Sonst bliebe er an einem Gegner hängen, dem er nichts anhaben kann – und weiter als vier Chunks von jedem
+ *  Spieler steht für Wesen die Zeit still: Dort fröre er mitten im Kampf ein. */
+const LEASH = 42;
 const validFoe = state => {
   const { foe, dragon } = state;
-  if (!alive(foe) || foe.dimension.id !== dragon.dimension.id || dist(foe.location, dragon.location) > FOE_RANGE) return false;
+  if (!alive(foe) || foe.dimension.id !== dragon.dimension.id || dist(foe.location, dragon.location) > FOE_RANGE || hasYielded(foe)) return false;
+  const lord = state.saved.mode === FOLLOW ? seldom(state, "lord", 20, () => presentOwner(dragon)) : undefined;
+  if (lord?.isValid && flat(lord.location, dragon.location) > LEASH) return false;
   return !(foe.typeId === "minecraft:player" && ["Creative", "Spectator"].includes(foe.getGameMode()));
 };
 /** Dieser Gegner ist jetzt dran (wenn der Drache kämpfen darf). */
 export function face(state, foe) {
-  if (!foe?.isValid || state.order || ridden(state) || state.saved.mode === SIT) return;
+  if (!foe?.isValid || state.order || ridden(state) || state.saved.mode === SIT || state.lage === "shy") return;
   if (state.saved.owner !== undefined ? !mayFight(state.dragon, foe) : foe.typeId === state.dragon.typeId) return;
   if (state.foe?.id === foe.id) return;
   state.foe = foe;
@@ -163,10 +170,24 @@ function fight(state) {
 }
 
 // ------------------------------------------------------------------------------------------- Beim Herrn bleiben
-const grounded = owner => owner.isOnGround || owner.isInWater || owner.location.y - groundAt(owner.dimension, owner.location) < 0.6;
+/** Steht sein Herr am Boden? (Reitet er, gilt sein Pferd: Er selbst sitzt gut einen Block darüber, und der Drache schwebte sonst neben ihm, bis er absteigt.) */
+const grounded = owner => {
+  const body = mountBelow(owner) ?? owner;
+  return body.isOnGround || body.isInWater || body.location.y - groundAt(body.dimension, body.location) < 0.6;
+};
+/**
+ * Wo er seinen Herrn sucht. Gräbt der tief unter ihm (Stollen, Höhle, Keller), wartet er über ihm im Freien: Dort hinab führt durch die Luft kein Weg, und sonst hob er jede halbe Sekunde
+ * ab und setzte gleich wieder auf, solange sein Herr unten war.
+ */
+function whereabouts(state, owner) {
+  const at = state.dragon.location, to = owner.location;
+  if (!stageOf(state).fly || at.y - to.y < 6) return to;
+  const top = seldom(state, "top", 10, () => openLand(owner.dimension, { x: to.x, y: at.y, z: to.z }));
+  return top !== undefined && top - to.y > 5 ? { x: to.x, y: top, z: to.z } : to;
+}
 
 function follow(state, owner) {
-  const { dragon } = state, at = dragon.location, to = owner.location, level = flat(at, to), keep = keepDistance(state);
+  const { dragon } = state, at = dragon.location, to = whereabouts(state, owner), level = flat(at, to), keep = keepDistance(state);
   const still = seldom(state, "still", 4, () => grounded(owner));
   const close = level < keep + 4;
   if (still && close && level > keep * 0.5 && onFloor(dragon, 0.25, state)) return land(state);
@@ -309,11 +330,32 @@ export function act(state) {
   } else follow(state, owner);
 }
 
+/** An der Leine bleibt er, wo sie ihn hält (wie in Java), statt abzuheben und sie zu zerreißen. */
+const tied = dragon => dragon.getComponent("minecraft:leashable")?.isLeashed ?? false;
+/** So schwer verwundet (Anteil am Leben) scheut ein Junges den Kampf, und erst so weit genesen wagt es sich wieder vor. */
+const HURT = 0.6, WELL = 0.85;
+/**
+ * Einen Schlüpfling brachte ein einziger Zombie in acht Sekunden um (gemessen auf „Schwer“: dreimal von dreimal, einen Jungdrachen einmal von zweimal), denn er ging bis zuletzt auf ihn los –
+ * und jedes der sechs Eier gibt es nur einmal. In Java ist es ebenso. Hier weicht ein verletztes Junges Ungeheuern aus und bleibt bei seinem Herrn, bis der es gefüttert hat.
+ */
+function cower(state) {
+  const { dragon, saved, lage } = state;
+  if (saved.stage > 2 || saved.owner === undefined || !["follow", "roam", "shy"].includes(lage)) return;
+  const { currentValue, effectiveMax } = health(dragon), share = currentValue / effectiveMax;
+  if (lage === "shy") return void (share >= WELL && toOrders(state));
+  if (share >= HURT) return;
+  state.foe = undefined;
+  setLage(state, "shy");
+  const owner = ownerOf(dragon);
+  if (owner) actionbar(owner, "§e", t("kaw.begleiter.dragon.shy", nameOf(dragon)));
+}
+
 /** Alle zehn Ticks: was als Nächstes zu tun ist. */
 export function think(state) {
   const { dragon, saved } = state, stage = stageOf(state);
   if (state.order) return warOrders(state);
   leaveLand(state.id);
+  cower(state);
   if (state.foe || ridden(state)) return;
   if ((state.roar -= 10) <= 0) {
     state.roar = rand(600, 1800);
@@ -324,7 +366,7 @@ export function think(state) {
     return void (owner && guard(state, owner));
   }
   if (saved.mode === ROAM) {
-    if (stage.fly && chance(1 / 40)) {
+    if (stage.fly && chance(1 / 40) && !tied(dragon)) {
       takeOff(state);
       state.path = undefined;
     }
@@ -335,22 +377,39 @@ export function think(state) {
   if (!owner) return;
   guard(state, owner);
   if (state.foe) return;
-  const at = dragon.location, to = owner.location, far = dist(at, to);
-  if (far > 14 || to.y - at.y > 4) {
+  const at = dragon.location, to = whereabouts(state, owner), far = dist(at, to);
+  if ((far > 14 || to.y - at.y > 4) && !tied(dragon)) {
     if (far > 40) return comeAlong(state, owner);
     if (stage.fly && !(grounded(owner) && far < keepDistance(state) + 3)) takeOff(state);
   }
 }
 
-/** Sehr weit weg: Er kommt nach, wie ein Wolf – aber hoch in der Luft hinter seinem Herrn, wenn er schon fliegen kann. */
+/**
+ * Höhe des offenen Landes an einer Stelle. Nichts, wo die Welt eine Decke aus Grundgestein hat (Nether): Bis 1.0.11 setzte er sich dort oben aufs Dach, sobald neun Blöcke über seinem
+ * Herrn Fels war – und wartete, wo niemand hinkommt.
+ */
+function openLand(dimension, { x, y, z }) {
+  const top = groundAt(dimension, { x, y, z });
+  try {
+    return top > y - 1 && dimension.getBlock({ x: Math.floor(x), y: Math.round(top) - 1, z: Math.floor(z) })?.typeId === "minecraft:bedrock" ? undefined : top;
+  } catch {
+    return top;                                                              // unter der Welt
+  }
+}
+/** Sehr weit weg: Er kommt nach, wie ein Wolf – aber hoch in der Luft hinter seinem Herrn, wenn er schon fliegen kann; ist dort nur Fels, neben ihn auf den Boden. */
 function comeAlong(state, owner) {
-  const { dragon } = state, back = facing(owner.getRotation().y), keep = keepDistance(state) + 6;
-  const high = stageOf(state).fly ? 9 : 0;
-  const x = owner.location.x - back.x * keep, z = owner.location.z - back.z * keep;
-  const spot = { x, y: Math.max(owner.location.y + high, high ? groundAt(owner.dimension, { x, y: owner.location.y + high, z }) + 3 : owner.location.y), z };
-  if (!dragon.tryTeleport(spot, { checkForBlocks: true })) dragon.tryTeleport(owner.location, { checkForBlocks: true });
-  forgetFlight(state);
-  if (high) takeOff(state);
+  if (now() < (state.tries ?? 0)) return;
+  const { dragon } = state, { dimension, location: to } = owner, back = facing(owner.getRotation().y), keep = keepDistance(state) + 6;
+  const x = to.x - back.x * keep, z = to.z - back.z * keep, high = stageOf(state).fly ? 9 : 0, floor = high ? openLand(dimension, { x, y: to.y + high, z }) : to.y;
+  const goes = spot => dragon.tryTeleport(spot, { checkForBlocks: true });
+  if (floor !== undefined && goes({ x, y: high ? Math.max(to.y + high, floor + 3) : to.y, z })) {
+    forgetFlight(state);
+    if (high) takeOff(state);
+    return;
+  }
+  const { extent } = dragon.getAABB();
+  if (goes(besides(dimension, to, 2.5 + extent.x * 2, Math.ceil(extent.y * 2))) || goes(to)) forgetFlight(state);
+  else state.tries = now() + 40;                                             // (nirgends Platz: gleich noch einmal, aber nicht jeden Augenblick)
 }
 
 /** So nah am Herrn ist jedes Ungeheuer eine Gefahr; so weit reicht die Wache für eines, das es auf ihn abgesehen hat. */
@@ -365,11 +424,12 @@ const hunted = owner => !["Creative", "Spectator"].includes(owner.getGameMode())
 /**
  * Wache: Ungeheuer, die seinem Herrn oder ihm zu nahe kommen, stellt er, bevor sie zuschlagen – auch Schützen, die von fern auf einen von beiden zielen. Nur, wenn es etwas zu
  * bewachen gibt: Sonst ginge ein eben geschlüpfter Drache auf jedes Ungeheuer los, das bloß in der Nähe steht, und wäre nach zwei Hieben tot (so geschah es im Film des Nutzers).
+ * Bosse nicht: Er weckte sonst einen schlafenden, an dem sein Herr nur vorbeischleichen wollte. Sobald die beiden Hiebe tauschen, hilft er (dragon/index.js).
  */
 function guard(state, owner) {
   const { dragon } = state;
   if (!hunted(owner) || dist(owner.location, dragon.location) >= 24) return;
-  const threat = owner.dimension.getEntities({ location: owner.location, maxDistance: WATCH, families: ["monster"], closest: 8 })
+  const threat = owner.dimension.getEntities({ location: owner.location, maxDistance: WATCH, families: ["monster"], excludeFamilies: ["kaw_boss"], closest: 8 })
     .find(e => isFoe(e) && !isAlly(dragon, e) && alive(e) && (dist(e.location, owner.location) < CLOSE ? sees(state, e) : stalks(e, owner) || stalks(e, dragon)));
   if (threat) prey(state, threat);
 }

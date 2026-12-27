@@ -63,8 +63,8 @@ export const keepDistance = state => 2 + (2.2 + 3.4) * stageOf(state).scale;
 /** Wie weit er in einem Tick höchstens wendet (Grad), in der Luft. */
 export const maxTurn = state => Math.max(6, Math.min(24, 9 / stageOf(state).scale));
 
-const EVENTS = { flying: "kaw:be_flying", ridden: "kaw:be_ridden", ridden_air: "kaw:be_ridden_air", ridden_sinking: "kaw:be_ridden_sinking", sit: "kaw:be_sit", roam: "kaw:be_roam", wild: "kaw:be_wild" };
-/** Schaltet das Verhalten um: am Boden folgen, sitzen, streifen – oder eine der Lagen in der Luft und mit Reiter. */
+const EVENTS = { flying: "kaw:be_flying", ridden: "kaw:be_ridden", ridden_air: "kaw:be_ridden_air", ridden_sinking: "kaw:be_ridden_sinking", sit: "kaw:be_sit", roam: "kaw:be_roam", shy: "kaw:be_shy", wild: "kaw:be_wild" };
+/** Schaltet das Verhalten um: am Boden folgen, sitzen, streifen, sich scheuen (mind.js, `cower`) – oder eine der Lagen in der Luft und mit Reiter. */
 export function setLage(state, lage) {
   if (state.lage === lage) return;
   const event = lage === "follow" ? (state.saved.stage <= 2 ? "kaw:be_follow_small" : "kaw:be_follow_big") : EVENTS[lage];

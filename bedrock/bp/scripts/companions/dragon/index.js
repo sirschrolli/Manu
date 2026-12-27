@@ -45,7 +45,7 @@ export function setStage(state, stage, full = true) {
     const h = dragon.isValid && health(dragon);
     if (h) h.setCurrentValue(full ? h.effectiveMax : Math.max(1, h.effectiveMax * share));
   }, "Leben nach dem Wachsen");
-  if (state.lage === "follow") {
+  if (state.lage === "follow" || state.lage === "shy") {
     state.lage = undefined;
     toOrders(state);
   }
@@ -144,8 +144,12 @@ function feed(state, player, item) {
 }
 
 const stateFor = entity => stateOf(entity);
+/** Damit tut das Spiel selbst etwas mit ihm: Namensschild und Leine (bis 1.0.11 wechselte beides nur den Befehl – ein junger Drache ließ sich nicht benennen). */
+const TOOLS = new Set(["minecraft:name_tag", "minecraft:lead"]);
+/** Uralt und unverletzt braucht er nichts mehr: Wer dann mit Fleisch in der Hand auf ihn klickt, will in den Sattel (statt Stück für Stück sein Essen zu verlieren). */
+const hungry = entity => ownerId(entity) === undefined || entity.getProperty("kingdomsatwar:stage") < 5 || health(entity).currentValue < health(entity).effectiveMax;
 touch(DRAGONS, [
-  { name: "feed", when: ({ item }) => eats(item), run: ({ entity, player, item }) => eats(item) && feed(stateFor(entity), player, item) },
+  { name: "feed", when: ({ entity, item }) => eats(item) && hungry(entity), run: ({ entity, player, item }) => eats(item) && feed(stateFor(entity), player, item) },
   { // Schlüpflinge ohne Herrn lassen sich selten mit Edelsteinen gewinnen
     name: "gem", when: ({ entity, item }) => ownerId(entity) === undefined && item?.typeId === "kingdomsatwar:gemstone" && entity.getProperty("kingdomsatwar:stage") <= 2,
     run: ({ entity, player }) => {
@@ -185,7 +189,7 @@ touch(DRAGONS, [
     },
   },
   {
-    name: "command", when: ({ entity, player, sneaking }) => mine(entity, player) && (sneaking || entity.getProperty("kingdomsatwar:stage") < 4),
+    name: "command", when: ({ entity, player, item, sneaking }) => mine(entity, player) && !TOOLS.has(item?.typeId) && (sneaking || entity.getProperty("kingdomsatwar:stage") < 4),
     run: ({ entity, player }) => {
       const state = stateFor(entity);
       command(state, (state.saved.mode + 1) % 3, player);
@@ -222,6 +226,10 @@ export function absorbed(amount, armor, toughness = 0) {
 }
 onDamage("Drache: eigene Leute", 8, hit => {
   if (hit.attacker && isDragon(hit.attacker) && isAlly(hit.attacker, hit.target)) hit.cancel = true;
+});
+// Wird er in einem niedrigen Stall uralt, steckt sein Kopf in der Decke: Daran stürbe er in einer Minute (gemessen: vier Leben je Sekunde), und sein Herr fände nur noch Schuppen
+onDamage("Drache: im engen Stall", 9, hit => {
+  if (hit.cause === "suffocation" && isDragon(hit.target) && ownerId(hit.target) !== undefined) hit.cancel = true;
 });
 onDamage("Drache: Schuppen und Panzer", 130, hit => {
   if (!isDragon(hit.target) || THROUGH.has(hit.cause)) return;
@@ -432,9 +440,9 @@ onCall(dragon => {
 });
 companionButton(entity => {
   if (!isDragon(entity)) return undefined;
-  const state = stateOf(entity);
+  const state = stateOf(entity), stage = t(`dragon.kingdomsatwar.stage.${state.saved.stage}`);
   return [
-    { line: t("kaw.begleiter.dragon.state", t(`dragon.kingdomsatwar.stage.${state.saved.stage}`), Math.floor(growthShare(state) * 100)) },
+    { line: stageOf(state).growth < 0 ? stage : t("kaw.begleiter.dragon.state", stage, Math.floor(growthShare(state) * 100)) },      // (nach der letzten kommt keine mehr)
     ...[FOLLOW, SIT, ROAM].filter(mode => mode !== state.saved.mode).map(mode => ({ text: t(["kaw.begleiter.do.follow", "kaw.begleiter.do.sit", "kaw.begleiter.do.roam"][mode]), run: player => command(state, mode, player) })),
   ];
 });

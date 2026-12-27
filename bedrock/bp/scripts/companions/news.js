@@ -4,13 +4,17 @@ import { everyone } from "../core/everyone.js";
 import { emit } from "../core/bus.js";
 import { every, guard } from "../core/time.js";
 import { dist } from "../core/vec.js";
-import { ridingOn } from "./ride.js";
+import { ridingOn, stepAside } from "./ride.js";
 
+/** So breit, dass man nach dem Absteigen mitten in ihnen stünde. (Drachen und Greif: ride.js) */
+const BROAD = new Set(["mammoth", "giant_turtle", "primeval_elk"].map(name => `kingdomsatwar:${name}`));
 const saddles = new Map();                                                   // Spieler -> worauf er sitzt
 every(10, () => {
   for (const player of everyone()) {
     const mount = ridingOn(player), before = saddles.get(player.id);
     if (mount?.id === before) continue;
+    const left = before === undefined ? undefined : world.getEntity(before);
+    if (left?.isValid && BROAD.has(left.typeId)) stepAside(left, player);
     if (!mount) saddles.delete(player.id);
     else {
       saddles.set(player.id, mount.id);

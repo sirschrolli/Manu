@@ -1,6 +1,7 @@
 // Was alle Drachenbosse gemeinsam haben: Kraft, Schritt, Flug, Aufbäumen, Launen, Ei und Siegelsplitter – und ihre gewöhnlichen Angriffe mit den Zahlen
 // der Java-Mod (DragonBossEntity, CommonAttacks). Ein Drache ist dann `defineBoss("kingdomsatwar:fire_dragon_boss", dragon("fire", { … }))`.
 import { BlockPermutation, BlockVolume, ItemStack } from "@minecraft/server";
+import { rememberEgg } from "../../companions/dragon/egg.js";
 import { report } from "../../core/time.js";
 import { rand, randInt } from "../../core/vec.js";
 import { attack, breath, diveBreath, fx, give, hazards, land, leave, nova, skyOf, stomp, strike, sweep, takeOff, uproar, when } from "../core/index.js";
@@ -88,7 +89,9 @@ function treasure(boss, element) {
   const { dimension } = boss;
   try {
     const egg = eggSpot(boss, element), at = { x: egg.x + 0.5, y: egg.y, z: egg.z + 0.5 };
-    dimension.getBlock(egg)?.setPermutation(BlockPermutation.resolve(`kingdomsatwar:${element}_dragon_egg`));
+    const block = dimension.getBlock(egg);
+    block?.setPermutation(BlockPermutation.resolve(`kingdomsatwar:${element}_dragon_egg`));
+    if (block) rememberEgg(block);                                           // (wie in Java brütet es auch hier, wenn es ihm auf dem Nest gefällt)
     fx.pillar(dimension, at, 1.2, 14, 60, fx.COLORS[element]);
     fx.burst(dimension, element, { ...at, y: at.y + 1 }, { n: 50, radius: 1.2, speed: 1.5, ticks: 30 });
     boss.sound("BEACON_ACTIVATE", 2, 0.7, at);

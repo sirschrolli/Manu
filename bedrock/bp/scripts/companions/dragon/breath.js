@@ -9,7 +9,7 @@ import { LAG, particle, sound } from "../../core/fx.js";
 import { clear, struck } from "../../core/ray.js";
 import { now } from "../../core/time.js";
 import { add, clamp, dist, dot, facing, len, mul, norm, sub } from "../../core/vec.js";
-import { isAlly } from "../bond.js";
+import { isAlly, ownerId } from "../bond.js";
 import { SIT, flies, isDragon, stageOf } from "./data.js";
 
 export const BREATH_TICKS = 36;
@@ -89,8 +89,9 @@ export function tickBreath(state, rider, foe) {
   const v = dragon.getVelocity();
   const aim = rider ? riderAim(rider, mouth, range, v) : foe?.isValid ? norm(sub(foe.getHeadLocation(), mouth)) : state.aim ?? dragon.getViewDirection();
   blow(state, aim, range, v);
-  if (left % 4 === 0) strike(state, mouth, aim, range, left);
+  if (left % 4 === 0) strike(state, mouth, aim, range, left, other => !rider && other.id !== foe?.id && (isPlayer(other) || ownerId(other) !== undefined));
 }
+const isPlayer = entity => entity.typeId === "minecraft:player";
 
 /** Womit seine Fahrt in den Strahl eingeht: Die Teilchen bremst die Luft (2,1 je Sekunde), den Drachen nicht – am Ende ihres Lebens (gut 0,6 Sekunden) sollen sie
  *  so weit vor dem Maul sein, als stünde er. */
@@ -110,7 +111,11 @@ function reachable(dimension, mouth, target) {
   return false;
 }
 
-function strike(state, mouth, aim, range, left) {
+/**
+ * `spares(wesen)`: Wen er verschont, wenn ihn niemand führt – Mitspieler und was ihnen gehört. Er greift nie von sich aus einen Spieler an; steht der Freund beim Kampf gegen denselben
+ * Zombie im Strahl, verbrannte er sonst mit (uralt: gut fünfzig Schaden in anderthalb Sekunden). In Java ist es so, außer beide sind in einem Team. Lenkt ihn ein Reiter, gilt, was PvP sagt.
+ */
+function strike(state, mouth, aim, range, left, spares) {
   const { dragon, element } = state, { dimension } = dragon;
   const damage = stageOf(state).attack * 0.35;
   const riders = new Set(dragon.getComponent("minecraft:rideable")?.getRiders().map(r => r.id) ?? []);
@@ -125,7 +130,7 @@ function strike(state, mouth, aim, range, left) {
       if (element === "nature") heal(target, 1.5);
       continue;
     }
-    if (target.typeId === "minecraft:player" && !world.gameRules.pvp) continue;
+    if (spares(target) || isPlayer(target) && !world.gameRules.pvp) continue;
     hurt(target, damage, dragon);
     if (!alive(target)) continue;
     affect(state, target, damage);

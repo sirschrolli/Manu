@@ -8,13 +8,14 @@ import { wave } from "../../core/arm.js";
 import { everyone } from "../../core/everyone.js";
 import { alive } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
+import { stillHeld } from "../../core/press.js";
 import { struck } from "../../core/ray.js";
 import { actionbar, t, tell } from "../../core/text.js";
 import { guard, now, soon } from "../../core/time.js";
 import { add, dist, mul } from "../../core/vec.js";
-import { isAlly, isFamily, isFoe, nameOf, ownerOf } from "../bond.js";
+import { isAlly, isFamily, isFoe, nameOf, note, ownerOf } from "../bond.js";
 import { keys } from "../inputs.js";
-import { allStates, isDragon, ridden, setLage, stageOf } from "./data.js";
+import { FOLLOW, allStates, flies, isDragon, keep, ridden, setLage, stageOf, toOrders } from "./data.js";
 import { recall, roar, takeOff } from "./mind.js";
 
 export const HORN = "kingdomsatwar:dragon_horn";
@@ -49,8 +50,15 @@ export function retreat(state) {
   if (owner) actionbar(owner, "§c", t("message.kingdomsatwar.dragon_retreat", nameOf(state.dragon)));
 }
 
+/** Er folgt seinem Herrn wieder (und so steht es auch im Menü der Gefährten). */
+function heel(state) {
+  if (state.saved.mode === FOLLOW) return;
+  state.saved.mode = FOLLOW;
+  keep(state);
+  note(state.dragon, FOLLOW);
+}
 function order(state, more) {
-  state.saved.mode = 0;
+  heel(state);
   state.foe = undefined;
   state.order = { phase: "approach", ticks: 0, side: Math.random() < 0.5 ? 1 : -1, orbit: Math.random() * 6.28, roar: 0, idle: 0, struck: new Set(), ...more };
   if (!takeOff(state)) setLage(state, "flying");
@@ -81,9 +89,13 @@ export function strike(states, at, player, radius = STRIKE_RADIUS, ticks = STRIK
   return "strike";
 }
 
-/** Alle zurück zum Herrn. */
+/** Alle zurück zum Herrn, wie es auf dem Horn steht – auch die sitzenden und die umherstreifenden. (In Java blieben sie, wo sie waren, und er las trotzdem „kehrt zu dir zurück“.) */
 export function recallAll(states, player) {
-  states.forEach(recall);
+  for (const state of states) {
+    recall(state);
+    heel(state);
+    if (!flies(state)) toOrders(state);
+  }
   if (player) actionbar(player, "§6", t(states.length === 1 ? "kaw.begleiter.dragon.recall_one" : "message.kingdomsatwar.dragon_horn.recall", states.length));
   return "recall";
 }
@@ -127,7 +139,9 @@ export function horn(player) {
   sound(player.dimension, "horn.call.5", player.location, { volume: 4, pitch: 0.75 });
   const states = warDragons(player.dimension, player.id, player.location);
   if (!states.length) {
-    actionbar(player, "§7", t("message.kingdomsatwar.dragon_horn.none"));
+    // (vielleicht steht er daneben und schaut ihn an, nur fliegen kann er noch nicht: „Kein Drache hört das Horn“ verstünde niemand)
+    const young = [...allStates()].some(({ dragon, saved }) => dragon.isValid && saved.owner === player.id && saved.stage < 3 && dragon.dimension.id === player.dimension.id && dist(dragon.location, player.location) < HORN_RANGE);
+    actionbar(player, "§7", t(young ? "kaw.begleiter.dragon.horn_young" : "message.kingdomsatwar.dragon_horn.none"));
     return "none";
   }
   const aim = player.isSneaking || keys(player).sneak ? undefined : aimed(player, states[0]);
@@ -135,6 +149,7 @@ export function horn(player) {
   if (aim?.at) return strike(states, { x: aim.at.x + 0.5, y: aim.at.y, z: aim.at.z + 0.5 }, player);
   return recallAll(states, player);
 }
+// (ein langer Druck ist ein Befehl: Wer das Horn festhielt und dabei den Kopf hob, rief seine Drachen nach anderthalb Sekunden gleich wieder zurück)
 world.afterEvents.itemUse.subscribe(guard("Drachenhorn", ({ source, itemStack }) => {
-  if (itemStack.typeId === HORN && source.typeId === "minecraft:player" && !source.getComponent("minecraft:riding")) soon(() => horn(source));
+  if (itemStack.typeId === HORN && source.typeId === "minecraft:player" && !source.getComponent("minecraft:riding") && !stillHeld(source)) soon(() => horn(source));
 }));
