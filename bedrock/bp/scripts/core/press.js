@@ -39,6 +39,18 @@ export function again(player, block) {
   return false;
 }
 
+// Auch den Gegenstand in der Hand meldet das Spiel bei gehaltener Taste alle vier, fünf Ticks noch einmal (`itemUse`), und dort steht nicht dabei, ob es der erste Druck war. Wo zweimal
+// das Gegenteil von einmal ist – ein Ring tauscht sich an und gleich wieder ab –, fragt man hier nach.
+const HELD = 6;
+const uses = new Map();
+world.afterEvents.itemUse.subscribe(({ source }) => {
+  const now = system.currentTick, last = uses.get(source.id);
+  uses.set(source.id, { at: now, held: !!last && now - last.at <= HELD });
+});
+world.afterEvents.playerLeave.subscribe(({ playerId }) => uses.delete(playerId));
+/** Ist das `itemUse`, das gerade gemeldet wird, nur die Taste, die er noch festhält? */
+export const stillHeld = player => uses.get(player.id)?.held ?? false;
+
 /** Solange er ein Fenster vor sich hat, kann er nichts antippen: Was dann noch ankommt, war schon unterwegs, als es aufging. (core/menu.js sagt, wer eines offen hat.) */
 let open = () => false;
 export const occupied = player => open(player);

@@ -84,6 +84,13 @@ world.afterEvents.itemUse.subscribe(guard("Antippen", ({ source, itemStack }) =>
 const TALKS = /chest|barrel|shulker|door|gate|button|lever|table|furnace|smoker|anvil|enchant|brewing|beacon|hopper|dispenser|dropper|loom|grindstone|stonecutter|lectern|bed$|bell|jukebox|noteblock|repeater|comparator|daylight|sign|cauldron|composter|pot$|campfire|anchor|crafter|bookshelf|frame|cake|dragon_egg/;
 const PLAIN = /stone|brick|plank|log$|wood$|leaves|slab|stairs|wall$|_ore|sand|dirt|grass|moss|tile|shale|block$|pillar|glass/;
 const talks = id => (id.startsWith("kingdomsatwar:") ? !PLAIN.test(id) || TALKS.test(id) : TALKS.test(id));
+/** Spieler -> { spot, at }: Derselbe Block noch einmal, dicht auf das vorige Mal: Er hält die Taste noch. (Der Vermessungsstab setzte sonst beide Ecken auf denselben Stein.) */
+const pressed = new Map();
+function holdsOn(player, { x, y, z }) {
+  const now = system.currentTick, spot = `${x},${y},${z}`, own = pressed.get(player.id);
+  pressed.set(player.id, { spot, at: now });
+  return own?.spot === spot && now - own.at <= 6;
+}
 // `playerInteractWithBlock` meldet nur Blöcke, die selbst etwas tun; dieses hier kommt bei jedem Block
 world.afterEvents.itemStartUseOn.subscribe(guard("Antippen am Block", ({ source: player, itemStack: stack, block, blockFace: face }) => {
   const definition = definitionOf(stack);
@@ -93,6 +100,7 @@ world.afterEvents.itemStartUseOn.subscribe(guard("Antippen am Block", ({ source:
   if (!definition?.use && !definition?.on) return;
   const instead = () => definition.use && later(1, () => use(player, stack), "Antippen am Block");
   if (!definition.on) return void instead();
+  if (holdsOn(player, block)) return;
   if (!alive(player) || spectator(player) || system.currentTick - (last.get(player.id) ?? -10) < 4 || cooling(player, stack) > 0) return;
   const result = run(stack.typeId, "on", definition.on, context(player, stack), { block, face });
   if (result === false) return void instead();

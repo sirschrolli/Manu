@@ -7,6 +7,7 @@ import { world } from "@minecraft/server";
 import { wave } from "../core/arm.js";
 import { answer, ask, emit } from "../core/bus.js";
 import { hand } from "../core/coins.js";
+import { stillHeld } from "../core/press.js";
 import { sound } from "../core/fx.js";
 import { onJoin, setStats } from "../core/stats.js";
 import { playerBook } from "../core/store.js";
@@ -149,7 +150,7 @@ export function replace(player, place, change) {
 // Ein Teil in der Hand benutzen (antippen): anlegen. Der Rucksack öffnet sich so; geduckt kommt er auf den Rücken.
 world.afterEvents.itemUse.subscribe(guard("Zubehör anlegen", ({ source: player, itemStack }) => {
   const kind = kindOf(itemStack.typeId), slot = player.selectedSlotIndex;
-  if (!kind || kind === "back" && !player.isSneaking) return;
+  if (!kind || kind === "back" && !player.isSneaking || stillHeld(player)) return;          // (sonst käme mit gehaltener Taste gleich der alte Ring zurück)
   soon(() => {
     if (!player.isValid || bagOf(player).getItem(slot)?.typeId !== itemStack.typeId) return;
     if (!equip(player, slot)) return;
