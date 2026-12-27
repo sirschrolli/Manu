@@ -1,7 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.client.kitchen;
 
 import io.github.sirschrolli.kingdomsatwar.kitchen.CookGame;
-import io.github.sirschrolli.kingdomsatwar.kitchen.Dish;
+import io.github.sirschrolli.kingdomsatwar.kitchen.Meal;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.Font;
@@ -46,14 +46,19 @@ final class FlipGame extends CookingGame {
     /** Was in der Pfanne liegt: 0 Fladen (Pfannkuchen, Frikadellen), 1 Fischfilet, 2 Schnitzel und Gebratenes. */
     private final int shape;
 
-    FlipGame(Dish dish, long seed, float leeway, int auto) {
+    /** So oft wird gewendet (in der einfachen Küche zweimal: jede Seite einmal). */
+    private final int rounds;
+
+    FlipGame(Meal dish, long seed, float leeway, int auto) {
         super(dish, seed, leeway, auto);
+        this.rounds = this.quick ? 2 : ROUNDS;
         for (int i = 0; i < ROUNDS; i++) {
             this.speeds[i] = (0.30f + this.random.nextFloat() * 0.1f) * (1.0f + 0.15f * i);
             this.zones[i] = 0.56f + this.random.nextFloat() * 0.2f;
         }
         String id = dish.id();
-        this.shape = id.contains("pancake") || id.endsWith("_cakes") ? 0 : !dish.fishNeeds().isEmpty() ? 1 : 2;
+        boolean fish = dish.needs().stream().anyMatch(need -> need.fish() != null) || id.contains("fish") || id.contains("cod") || id.contains("salmon");
+        this.shape = id.contains("pancake") || id.endsWith("_cakes") ? 0 : fish ? 1 : 2;
     }
 
     @Override
@@ -182,7 +187,7 @@ final class FlipGame extends CookingGame {
 
     @Override
     boolean finished() {
-        return this.round >= ROUNDS;
+        return this.round >= this.rounds;
     }
 
     @Override
@@ -191,12 +196,12 @@ final class FlipGame extends CookingGame {
         for (int r : this.results) {
             sum += Math.max(0, r);
         }
-        return Math.round(sum / (float) ROUNDS);
+        return Math.round(sum / (float) this.rounds);
     }
 
     @Override
     float progress() {
-        return Mth.clamp((this.round + Mth.clamp(this.doneness, 0.0f, 1.0f) * 0.9f) / ROUNDS, 0.0f, 1.0f);
+        return Mth.clamp((this.round + Mth.clamp(this.doneness, 0.0f, 1.0f) * 0.9f) / this.rounds, 0.0f, 1.0f);
     }
 
     @Override
@@ -228,8 +233,8 @@ final class FlipGame extends CookingGame {
                     ARGB.color(Math.round(200 * (1.0f - s[4])), 255, 255, 255));
         }
         this.bar(g, x + BAR_X, y + BAR_Y);
-        // die drei Runden als Sterne unter der Leiste: golden (perfekt), silbern (gut), bronzen (knapp), leer (daneben, noch offen)
-        for (int i = 0; i < ROUNDS; i++) {
+        // die Runden als Sterne unter der Leiste: golden (perfekt), silbern (gut), bronzen (knapp), leer (daneben, noch offen)
+        for (int i = 0; i < this.rounds; i++) {
             ChopGame.star(g, x + BAR_X + KitchenArt.BAR_W / 2 - 16 + i * 12, y + BAR_Y + KitchenArt.BAR_H + 3, this.results[i],
                     i == this.round && !this.finished(), this.time);
         }

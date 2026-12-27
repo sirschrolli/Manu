@@ -1,7 +1,8 @@
 package io.github.sirschrolli.kingdomsatwar.client.kitchen;
 
 import io.github.sirschrolli.kingdomsatwar.kitchen.CookGame;
-import io.github.sirschrolli.kingdomsatwar.kitchen.Dish;
+import io.github.sirschrolli.kingdomsatwar.kitchen.HomeDish;
+import io.github.sirschrolli.kingdomsatwar.kitchen.Meal;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -16,7 +17,9 @@ import net.minecraft.util.RandomSource;
  * etwa so gut wie verlangt (0–100).
  */
 abstract class CookingGame {
-    protected final Dish dish;
+    protected final Meal dish;
+    /** In der einfachen Küche (seit 1.1) ist jedes Spiel nur halb so lang. */
+    protected final boolean quick;
     protected final RandomSource random;
     protected final float leeway;
     protected final int auto;
@@ -27,8 +30,9 @@ abstract class CookingGame {
     protected float mouseX;
     protected float mouseY;
 
-    CookingGame(Dish dish, long seed, float leeway, int auto) {
+    CookingGame(Meal dish, long seed, float leeway, int auto) {
         this.dish = dish;
+        this.quick = dish instanceof HomeDish;
         this.random = RandomSource.create(seed);
         this.leeway = leeway;
         this.auto = auto;
@@ -66,6 +70,12 @@ abstract class CookingGame {
     void mouse(float x, float y) {
         this.mouseX = x;
         this.mouseY = y;
+    }
+
+    /** Wie es geht, für die Titelkarte (die kurzen Fassungen von Wenden und Schneiden haben eigene Sätze). */
+    String howKey() {
+        boolean shorter = this.quick && (this.kind() == CookGame.FLIP || this.kind() == CookGame.CHOP);
+        return "kitchen.kingdomsatwar.how." + (shorter ? "quick." : "") + this.kind().key();
     }
 
     /** Der kurze Hinweis unten rechts: was man gerade tun muss. */

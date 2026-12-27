@@ -1,7 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.client.kitchen;
 
 import io.github.sirschrolli.kingdomsatwar.kitchen.CookGame;
-import io.github.sirschrolli.kingdomsatwar.kitchen.Dish;
+import io.github.sirschrolli.kingdomsatwar.kitchen.Meal;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.Font;
@@ -45,13 +45,17 @@ final class ChopGame extends CookingGame {
     private float feedbackAge = 9.0f;
     private float feedbackX;
 
-    ChopGame(Dish dish, long seed, float leeway, int auto) {
+    /** So viele Schnitte sind es (in der einfachen Küche drei, und gewürzt wird dort nicht). */
+    private final int count;
+
+    ChopGame(Meal dish, long seed, float leeway, int auto) {
         super(dish, seed, leeway, auto);
+        this.count = this.quick ? 3 : CUTS;
         for (int i = 0; i < CUTS; i++) {
-            this.markers[i] = 14 + i * 25 + this.random.nextInt(11) - 5;
+            this.markers[i] = (this.quick ? 20 + Math.min(i, 2) * 44 : 14 + i * 25) + this.random.nextInt(11) - 5;
         }
         this.target = 0.5f + this.random.nextFloat() * 0.3f;
-        boolean fish = !dish.fishNeeds().isEmpty();
+        boolean fish = dish.needs().stream().anyMatch(need -> need.fish() != null) || dish.id().contains("fish") || dish.id().contains("sushi");
         boolean green = dish.id().contains("salad") || dish.id().contains("wraps") || dish.id().contains("cold_soup");
         this.foodV = fish ? KitchenArt.FISH_V : green ? KitchenArt.GREEN_V : KitchenArt.ROOT_V;
         this.foodH = fish ? KitchenArt.FISH_H : KitchenArt.VEG_H;
@@ -105,8 +109,12 @@ final class ChopGame extends CookingGame {
                 this.chopping += dt;
                 if (this.chopping >= CHOP) {
                     this.chopping = -1.0f;
-                    if (this.cut >= CUTS) {
-                        this.seasoning = true;
+                    if (this.cut >= this.count) {
+                        if (this.quick) {
+                            this.doneFor = 0.0f;
+                        } else {
+                            this.seasoning = true;
+                        }
                     }
                 }
                 return;
@@ -164,12 +172,18 @@ final class ChopGame extends CookingGame {
         boolean was = this.pressed;
         super.release();
         if (!this.automatic() && was && this.seasoning && this.salt > 0.0f && this.doneFor < 0.0f) {
+            if (this.salt < 0.2f) {
+                // nur angetippt oder noch vom letzten Schnitt gedrückt (seit 1.1): Das Ziel liegt nie unter der Hälfte, so wollte es niemand –
+                // es geht von vorn los, statt fade zu enden
+                this.salt = 0.0f;
+                return;
+            }
             this.season();
         }
     }
 
     private void chop() {
-        if (this.cut >= CUTS) {
+        if (this.cut >= this.count) {
             return;
         }
         float marker = FOOD_X + this.markers[this.cut];
@@ -238,6 +252,9 @@ final class ChopGame extends CookingGame {
         for (int r : this.ratings) {
             sum += Math.max(0, r);
         }
+        if (this.quick) {
+            return Math.round(sum / (float) this.count);
+        }
         return Math.round(0.7f * sum / CUTS + 0.3f * Math.max(0, this.seasonRating));
     }
 
@@ -245,6 +262,9 @@ final class ChopGame extends CookingGame {
     float progress() {
         if (this.doneFor >= 0.0f) {
             return 1.0f;
+        }
+        if (this.quick) {
+            return this.cut / (float) this.count;
         }
         return this.seasoning ? 0.75f + 0.25f * Mth.clamp(this.salt / Math.max(0.01f, this.target), 0.0f, 1.0f) : 0.75f * this.cut / CUTS;
     }
@@ -265,9 +285,9 @@ final class ChopGame extends CookingGame {
             }
             from = to;
         }
-        if (!this.seasoning && this.doneFor < 0.0f) {
+        if (this.quick || !this.seasoning && this.doneFor < 0.0f) {
             // die Markierungen, die nächste leuchtet
-            for (int i = this.cut; i < CUTS; i++) {
+            for (int i = this.cut; i < this.count; i++) {
                 int mx = x + FOOD_X + this.markers[i];
                 int color = i == this.cut ? ARGB.color(Math.round(200 + 55 * Mth.sin(this.time * 8.0f)), 255, 226, 120) : 0x90FFFFFF;
                 for (int dy = -this.foodH / 2 - 4; dy < this.foodH / 2 + 4; dy += 4) {
@@ -296,10 +316,10 @@ final class ChopGame extends CookingGame {
         }
         // die Schnitte bisher und das Würzen als Sterne: golden (perfekt), silbern (gut), bronzen (knapp), leer (daneben, noch offen)
         int sy = y + KitchenArt.STAGE_H - 13;
-        for (int i = 0; i <= CUTS; i++) {
+        for (int i = 0; i < (this.quick ? this.count : CUTS + 1); i++) {
             int r = i < CUTS ? this.ratings[i] : this.seasonRating;
             boolean current = i < CUTS ? i == this.cut && !this.seasoning : this.seasoning && this.doneFor < 0.0f;
-            star(g, x + KitchenArt.STAGE_W / 2 - 38 + i * 12 + (i == CUTS ? 6 : 0), sy, r, current, this.time);
+            star(g, x + KitchenArt.STAGE_W / 2 - (this.quick ? 16 : 38) + i * 12 + (i == CUTS ? 6 : 0), sy, r, current, this.time);
         }
         if (this.feedbackAge < 0.9f) {
             // unter dem, was geschnitten wird – über ihm hängt das Messer

@@ -23,7 +23,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -48,7 +50,8 @@ public final class Cooking {
     /** So weit darf man sich von der Kochstelle entfernen. */
     public static final double REACH = 6.0;
 
-    private record Session(int id, BlockPos pos, Dish dish, List<Item> fish, long seed, long start) {}
+    /** {@code amount}: so viele Ladungen auf einmal (nur in der einfachen Küche mehr als eine). */
+    private record Session(int id, BlockPos pos, Meal meal, int amount, List<Item> fish, long seed, long start) {}
 
     /** Was ein Kochgang aus dem Inventar nimmt: je Platz eine Menge, dazu die verwendeten Fische. */
     public record Plan(List<Take> takes, List<Item> fish, FishSpecies.@Nullable Rarity rarest) {}
@@ -85,7 +88,27 @@ public final class Cooking {
      * Was das Gericht aus dem Inventar von {@code player} nähme – oder {@code null}, wenn etwas fehlt. {@code choice} nennt je
      * Fischzutat den gewünschten Fisch; fehlt er (oder ist er nicht da), nimmt die Küche den gewöhnlichsten passenden.
      */
-    public static @Nullable Plan plan(Player player, Dish dish, List<Item> choice) {
+    public static @Nullable Plan plan(Player player, Meal meal, List<Item> choice) {
+        return plan(player, meal, choice, 1);
+    }
+
+    /** So viele Ladungen von {@code dish} geben die Zutaten von {@code player} her (0: nicht einmal eine; höchstens {@link HomeDish#most()}). */
+    public static int most(Player player, HomeDish dish) {
+        int low = 0;
+        int high = dish.most();
+        while (low < high) {
+            int middle = (low + high + 1) / 2;
+            if (plan(player, dish, List.of(), middle) != null) {
+                low = middle;
+            } else {
+                high = middle - 1;
+            }
+        }
+        return low;
+    }
+
+    /** Wie {@link #plan(Player, Meal, List)}, für {@code amount} Ladungen auf einmal (seit 1.1; mit Fischwahl nur eine). */
+    public static @Nullable Plan plan(Player player, Meal meal, List<Item> choice, int amount) {
         Inventory inventory = player.getInventory();
         int[] slots = slots();
         int[] left = new int[slots.length];
@@ -96,7 +119,7 @@ public final class Cooking {
         List<Item> fish = new ArrayList<>();
         FishSpecies.Rarity rarest = null;
         int fishIndex = 0;
-        for (Dish.Need need : dish.needs()) {
+        for (Dish.Need need : meal.needs()) {
             if (need.fish() != null) {
                 Item wanted = fishIndex < choice.size() ? choice.get(fishIndex) : null;
                 fishIndex++;
@@ -114,7 +137,7 @@ public final class Cooking {
                 }
                 continue;
             }
-            int missing = need.count();
+            int missing = need.count() * amount;
             for (int i = 0; i < slots.length && missing > 0; i++) {
                 if (left[i] > 0 && need.matches(inventory.getItem(slots[i]))) {
                     int take = Math.min(missing, left[i]);
@@ -192,7 +215,7 @@ public final class Cooking {
     /** Öffnet die Küche der Kochstelle. */
     public static void open(ServerPlayer player, BlockPos pos, Station station) {
         ModNetwork.send(player, new KitchenOpenPayload(pos.immutable(), station.ordinal(),
-                java.util.List.copyOf(KitchenRecipes.known(player.level().getServer())), player.isCreative()));
+                java.util.List.copyOf(KitchenRecipes.known(player.level().getServer())), player.isCreative(), HomeCooking.of(station)));
     }
 
     /** Kocht gerade jemand an der Kochstelle bei {@code pos}? */
@@ -206,38 +229,47 @@ public final class Cooking {
     }
 
     /** Steht {@code player} an einer passenden Kochstelle bei {@code pos}? */
-    private static boolean atStation(ServerPlayer player, BlockPos pos, Dish dish) {
-        return player.level().getBlockState(pos).getBlock() instanceof KitchenStationBlock block && block.station() == dish.station()
+    private static boolean atStation(ServerPlayer player, BlockPos pos, Meal meal) {
+        return player.level().getBlockState(pos).getBlock() instanceof KitchenStationBlock block && block.station() == meal.station()
                 && player.distanceToSqr(Vec3.atCenterOf(pos)) <= REACH * REACH;
     }
 
     /** Das Spiel will {@code dishId} kochen (mit diesen Fischen, je Kennung). Gibt die Nummer des Kochgangs zurück, oder -1. */
     public static int request(ServerPlayer player, BlockPos pos, String dishId, List<String> fishIds) {
-        Dish dish = Dishes.byId(dishId);
-        if (dish == null || !atStation(player, pos, dish)) {
+        return request(player, pos, dishId, fishIds, 1);
+    }
+
+    /** Wie oben, dazu {@code amount}: so viele Ladungen auf einmal (seit 1.1, nur in der einfachen Küche – sonst zählt eine). */
+    public static int request(ServerPlayer player, BlockPos pos, String dishId, List<String> fishIds, int amount) {
+        Meal meal = Dishes.byId(dishId);
+        if (meal == null) {
+            meal = HomeCooking.byId(dishId);
+        }
+        if (meal == null || !atStation(player, pos, meal)) {
             return -1;
         }
         // seit 1.0 Beta 11: nur, was man auf dieser Welt gelernt hat (Rezeptkarten), oder die Grundgerichte
-        if (!KitchenRecipes.mayCook(player, dish)) {
+        if (meal instanceof Dish dish && !KitchenRecipes.mayCook(player, dish)) {
             player.sendOverlayMessage(Component.translatable("kitchen.kingdomsatwar.unknown").withStyle(ChatFormatting.RED));
             return -1;
         }
+        int loads = meal instanceof HomeDish home ? Math.clamp(amount, 1, home.most()) : 1;
         List<Item> choice = new ArrayList<>();
         for (String id : fishIds) {
             Identifier key = Identifier.tryParse(id);
             choice.add(key == null ? net.minecraft.world.item.Items.AIR : BuiltInRegistries.ITEM.getValue(key));
         }
-        Plan plan = plan(player, dish, choice);
+        Plan plan = plan(player, meal, choice, loads);
         if (plan == null) {
             player.sendOverlayMessage(Component.translatable("kitchen.kingdomsatwar.missing").withStyle(ChatFormatting.RED));
             return -1;
         }
         int id = nextId++;
         long seed = player.getRandom().nextLong();
-        SESSIONS.put(player.getUUID(), new Session(id, pos.immutable(), dish, plan.fish(), seed, player.level().getGameTime()));
+        SESSIONS.put(player.getUUID(), new Session(id, pos.immutable(), meal, loads, plan.fish(), seed, player.level().getGameTime()));
         ServerLevel level = player.level();
         KitchenStationBlock.kindle(level, pos);
-        level.playSound(null, pos, switch (dish.station()) {
+        level.playSound(null, pos, switch (meal.station()) {
             case STOVE -> SoundEvents.FIRECHARGE_USE;
             case OVEN -> SoundEvents.FURNACE_FIRE_CRACKLE;
             case BOARD -> SoundEvents.WOOD_PLACE;
@@ -267,17 +299,17 @@ public final class Cooking {
         if (scores.isEmpty()) {
             return null;
         }
-        Dish dish = session.dish();
-        if (!atStation(player, session.pos(), dish) || scores.size() != dish.games().size()) {
+        Meal meal = session.meal();
+        if (!atStation(player, session.pos(), meal) || scores.size() != meal.games().size()) {
             fail(player, id, "kitchen.kingdomsatwar.away");
             return null;
         }
-        if (now - session.start() < dish.minTicks()) {
+        if (now - session.start() < meal.minTicks()) {
             // schneller, als ein Mensch spielen kann: Es gelingt nichts
             fail(player, id, "kitchen.kingdomsatwar.rushed");
             return null;
         }
-        Plan plan = plan(player, dish, session.fish());
+        Plan plan = plan(player, meal, session.fish(), session.amount());
         if (plan == null) {
             fail(player, id, "kitchen.kingdomsatwar.missing");
             return null;
@@ -289,11 +321,43 @@ public final class Cooking {
         int score = DishQuality.score(points, plan.rarest());
         DishQuality quality = DishQuality.of(score);
         consume(player, plan);
-        ItemStack made = dish.make(quality, dish.portions());
-        player.getInventory().placeItemBackInInventory(made, Prediction.SERVER_ONLY);
-        celebrate(player, session.pos(), dish, quality);
-        ModNetwork.send(player, new CookDonePayload(id, quality.ordinal(), dish.portions(), score));
+        int count = meal.portions();
+        switch (meal) {
+            case Dish dish -> {
+                player.getInventory().placeItemBackInInventory(dish.make(quality, dish.portions()), Prediction.SERVER_ONLY);
+                celebrate(player, session.pos(), dish, quality);
+            }
+            case HomeDish home -> count = serve(player, session.pos(), home, session.amount(), score);
+        }
+        ModNetwork.send(player, new CookDonePayload(id, quality.ordinal(), count, score));
         return quality;
+    }
+
+    /**
+     * Die einfache Küche (seit 1.1): gibt, was aus {@code amount} Ladungen wurde ({@link HomeCooking#yield}), und die Erfahrung, die es
+     * dafür vorher am Ofen gab. Gibt die Stückzahl zurück.
+     */
+    private static int serve(ServerPlayer player, BlockPos pos, HomeDish dish, int amount, int score) {
+        ServerLevel level = player.level();
+        int count = HomeCooking.yield(dish, dish.portions() * amount, score);
+        for (int left = count; left > 0; ) {
+            ItemStack made = dish.result().copyWithCount(Math.min(left, dish.result().getMaxStackSize()));
+            left -= made.getCount();
+            made.onCraftedBy(player, made.getCount());
+            player.getInventory().placeItemBackInInventory(made, Prediction.SERVER_ONLY);
+        }
+        float experience = dish.experience() * amount;
+        int orbs = Mth.floor(experience) + (player.getRandom().nextFloat() < Mth.frac(experience) ? 1 : 0);
+        Vec3 above = new Vec3(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5);
+        if (orbs > 0) {
+            ExperienceOrb.award(level, above, orbs);
+        }
+        level.playSound(null, pos, dish.station() == Station.BOARD ? SoundEvents.ITEM_FRAME_ADD_ITEM : SoundEvents.FURNACE_FIRE_CRACKLE,
+                SoundSource.BLOCKS, 0.8f, 1.2f);
+        level.sendParticles(ParticleTypes.WHITE_SMOKE, above.x, above.y, above.z, 6, 0.2, 0.1, 0.2, 0.01);
+        player.sendOverlayMessage(Component.translatable("kitchen.kingdomsatwar.home.done", count, dish.title())
+                .withStyle(count < dish.portions() * amount ? ChatFormatting.RED : ChatFormatting.GREEN));
+        return count;
     }
 
     private static void fail(ServerPlayer player, int id, String key) {

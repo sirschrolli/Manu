@@ -120,6 +120,10 @@ final class KitchenLang {
         text.add("kitchen.kingdomsatwar.home", "Simple Cooking", "Einfache Küche");
         text.add("kitchen.kingdomsatwar.home.elsewhere", "Food is now cooked at the kitchen stations: %s", "Gekocht wird jetzt an den Kochstellen: %s");
         text.add("kitchen.kingdomsatwar.home.with", "%s (%s)", "%s (%s)");
+        text.add("kitchen.kingdomsatwar.how.quick.flip", "Click when the browning stands in the golden field – once for each side.",
+                "Klicke, wenn die Bräune im goldenen Feld steht – für jede Seite einmal.");
+        text.add("kitchen.kingdomsatwar.how.quick.chop", "Click when the knife is over the glowing mark – three cuts.",
+                "Klicke, wenn das Messer über der leuchtenden Marke steht – drei Schnitte.");
         text.add("kitchen.kingdomsatwar.home.amount", "Amount", "Menge");
         text.add("kitchen.kingdomsatwar.home.all", "all", "alles");
         text.add("kitchen.kingdomsatwar.home.amount_hint", "Arrows or mouse wheel, with Shift in tens", "Pfeile oder Mausrad, mit Umschalt in Zehnern");

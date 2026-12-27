@@ -1,7 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.client.kitchen;
 
 import io.github.sirschrolli.kingdomsatwar.kitchen.CookGame;
-import io.github.sirschrolli.kingdomsatwar.kitchen.Dish;
+import io.github.sirschrolli.kingdomsatwar.kitchen.Meal;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.Font;
@@ -39,7 +39,12 @@ final class StirGame extends CookingGame {
     private float onTarget;
     private float popIn;
 
-    StirGame(Dish dish, long seed, float leeway, int auto) {
+    /** So lange wird gerührt (Sekunden; in der einfachen Küche halb so lang). */
+    private float length() {
+        return this.quick ? DURATION * 0.5f : DURATION;
+    }
+
+    StirGame(Meal dish, long seed, float leeway, int auto) {
         super(dish, seed, leeway, auto);
         this.phase = this.random.nextFloat() * 6.28f;
         this.phase2 = this.random.nextFloat() * 6.28f;
@@ -156,17 +161,17 @@ final class StirGame extends CookingGame {
 
     @Override
     boolean finished() {
-        return this.time >= DURATION;
+        return this.time >= this.length();
     }
 
     @Override
     int score() {
-        return Math.clamp(Math.round(this.credit / DURATION * 100.0f), 0, 100);
+        return Math.clamp(Math.round(this.credit / this.length() * 100.0f), 0, 100);
     }
 
     @Override
     float progress() {
-        return Mth.clamp(this.time / DURATION, 0.0f, 1.0f);
+        return Mth.clamp(this.time / this.length(), 0.0f, 1.0f);
     }
 
     @Override

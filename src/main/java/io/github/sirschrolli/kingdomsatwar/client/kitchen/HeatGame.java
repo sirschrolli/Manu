@@ -1,7 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.client.kitchen;
 
 import io.github.sirschrolli.kingdomsatwar.kitchen.CookGame;
-import io.github.sirschrolli.kingdomsatwar.kitchen.Dish;
+import io.github.sirschrolli.kingdomsatwar.kitchen.Meal;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.Font;
@@ -20,6 +20,8 @@ import net.minecraft.world.item.ItemStack;
  */
 final class HeatGame extends CookingGame {
     static final float DURATION = 10.0f;
+    /** So lange zählt es noch nicht (Sekunden, seit 1.1): Das Feuer kommt erst hoch – bis dahin kostete das jeden bis zu zehn Punkte. */
+    private static final float WARM_UP = 1.0f;
     /** Die Mitte des Feuermauls und das Thermometer (auf der Bühne). */
     private static final int MOUTH_X = 118;
     private static final int MOUTH_Y = 98;
@@ -39,7 +41,12 @@ final class HeatGame extends CookingGame {
     private float whooshIn;
     private boolean wasPressed;
 
-    HeatGame(Dish dish, long seed, float leeway, int auto) {
+    /** So lange dauert es (Sekunden; in der einfachen Küche halb so lang). */
+    private float length() {
+        return this.quick ? DURATION * 0.5f : DURATION;
+    }
+
+    HeatGame(Meal dish, long seed, float leeway, int auto) {
         super(dish, seed, leeway, auto);
         this.phase = this.random.nextFloat() * 6.28f;
         float t = 1.0f + this.random.nextFloat();
@@ -88,7 +95,9 @@ final class HeatGame extends CookingGame {
         }
         float off = Math.abs(this.heat - this.zone());
         float hit = off <= this.halfWidth() ? 1.0f : off <= this.halfWidth() * 2.0f ? 0.4f : 0.0f;
-        this.credit += hit * dt;
+        if (this.time > WARM_UP) {
+            this.credit += hit * dt;
+        }
         this.inZone = this.inZone + (hit - this.inZone) * Math.min(1.0f, dt * 8.0f);
         // Funken aus der Glut, mehr, je heißer
         if (this.random.nextFloat() < dt * (2.0f + this.heat * 14.0f)) {
@@ -117,17 +126,17 @@ final class HeatGame extends CookingGame {
 
     @Override
     boolean finished() {
-        return this.time >= DURATION;
+        return this.time >= this.length();
     }
 
     @Override
     int score() {
-        return Math.clamp(Math.round(this.credit / DURATION * 100.0f), 0, 100);
+        return Math.clamp(Math.round(this.credit / (this.length() - WARM_UP) * 100.0f), 0, 100);
     }
 
     @Override
     float progress() {
-        return Mth.clamp(this.time / DURATION, 0.0f, 1.0f);
+        return Mth.clamp(this.time / this.length(), 0.0f, 1.0f);
     }
 
     @Override
@@ -148,7 +157,7 @@ final class HeatGame extends CookingGame {
                     + ((frame + i) % 4) * KitchenArt.BIG_FLAME_W, 0, w, h, KitchenArt.BIG_FLAME_W, KitchenArt.BIG_FLAME_H, KitchenArt.OVEN_W,
                     KitchenArt.OVEN_H, ARGB.color(Math.round(150 + 105 * this.heat), 255, 255, 255));
         }
-        ItemStack food = this.dish.item().getDefaultInstance();
+        ItemStack food = this.dish.icon();
         g.pose().pushMatrix();
         g.pose().translate(x + MOUTH_X - 16, y + MOUTH_Y - 8);
         g.pose().scale(2.0f, 2.0f);

@@ -88,7 +88,7 @@ final class KitchenGameTests {
     // =====================================================================================
 
     /** Ein Testspieler im Überlebensmodus mit leerem Gepäck, an dieser Stelle (im Test). */
-    private static ServerPlayer cook(GameTestHelper helper, String name, double x, double z) {
+    static ServerPlayer cook(GameTestHelper helper, String name, double x, double z) {
         ServerPlayer player = MageGameTests.survivalPlayer(helper, name, new io.netty.channel.embedded.EmbeddedChannel[1], 0);
         player.connection.markClientLoaded();
         player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
@@ -100,21 +100,21 @@ final class KitchenGameTests {
         return player;
     }
 
-    private static void leave(ServerPlayer player) {
+    static void leave(ServerPlayer player) {
         if (player.level().getServer().getPlayerList().getPlayer(player.getUUID()) != null) {
             player.level().getServer().getPlayerList().remove(player);
         }
     }
 
     /** Stellt eine Kochstelle (nach Norden gewandt) auf und gibt ihre Stelle in der Welt zurück. */
-    private static BlockPos station(GameTestHelper helper, Station station, int x, int z) {
+    static BlockPos station(GameTestHelper helper, Station station, int x, int z) {
         BlockState state = Kitchen.block(station).defaultBlockState().setValue(KitchenStationBlock.FACING, Direction.NORTH);
         helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE.defaultBlockState());
         helper.setBlock(new BlockPos(x, 1, z), state);
         return helper.absolutePos(new BlockPos(x, 1, z));
     }
 
-    private static int count(Inventory inventory, Item item) {
+    static int count(Inventory inventory, Item item) {
         int n = 0;
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);

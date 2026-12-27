@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.client.kitchen;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.kitchen.Dish;
+import io.github.sirschrolli.kingdomsatwar.kitchen.Meal;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
@@ -174,7 +175,13 @@ final class KitchenArt {
     // ------------------------------------------------------------------ Farben
 
     /** Die Farbe dessen, was im Topf ist: Brühe, Teig oder Kompott – je nach Gericht und Welt. */
-    static int soup(Dish dish) {
+    static int soup(Meal meal) {
+        if (!(meal instanceof Dish dish)) {
+            // die einfache Küche (seit 1.1): Rote Bete, Pilze, Gemüse, Süßes
+            String id = meal.id();
+            return id.contains("beetroot") ? 0xA82A3A : id.contains("mushroom") || id.contains("suspicious") ? 0xC49A74 : id.contains("chili") || id.contains("tomato") ? 0xC8402A
+                    : id.contains("jam") || id.contains("berries") ? 0xB03A78 : id.contains("tea") ? 0xB8C86C : id.contains("pudding") || id.contains("candy") ? 0xF2E2B6 : 0xD08A40;
+        }
         switch (dish.id()) {
             case "pancakes", "soul_berry_pancakes", "farmhouse_bread", "cheesecake", "honey_cake" -> {
                 return 0xF2E2B6;

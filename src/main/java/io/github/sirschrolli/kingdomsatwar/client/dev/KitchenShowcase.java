@@ -189,6 +189,29 @@ final class KitchenShowcase {
         steps.add(Step.until(() -> screen() != null && screen().shown(), 900));
         steps.add(Step.screenshot("kueche_13_sushi"));
         steps.add(Step.screen(minecraft -> null));
+        // seit 1.1 die einfache Küche: zwölf Steaks auf einmal, ein kurzes Minispiel; dazu das Festmahl mit seinen acht Zutaten am Brett
+        steps.add(Step.server(level -> player(level).getInventory().add(new ItemStack(net.minecraft.world.item.Items.BEEF, 40))));
+        steps.add(look(X - 1.5, 0.0, Z - 0.2, X - 1.5, 0.9, Z + 2.5));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(new KitchenScreen(stove(), Station.STOVE)
+                .auto(io.github.sirschrolli.kingdomsatwar.kitchen.HomeCooking.byId("minecraft:cooked_beef"), 96).amount(12))));
+        steps.add(Step.waitTicks(6));
+        steps.add(Step.once(minecraft -> hover(minecraft, 108, 79)));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("kueche_14_einfach"));
+        steps.add(Step.once(minecraft -> screen().cook()));
+        steps.add(Step.until(() -> screen() != null && screen().playing(0, 0.4f), 900));
+        steps.add(Step.screenshot("kueche_15_einfach_wenden"));
+        steps.add(Step.until(() -> screen() != null && screen().shown(), 900));
+        steps.add(Step.screenshot("kueche_16_einfach_ergebnis"));
+        steps.add(Step.screen(minecraft -> null));
+        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(new KitchenScreen(board(), Station.BOARD)
+                .auto(io.github.sirschrolli.kingdomsatwar.kitchen.HomeCooking.byId("kingdomsatwar:feast"), 96))));
+        steps.add(Step.waitTicks(6));
+        steps.add(Step.once(minecraft -> hover(minecraft, 108, 79)));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("kueche_17_einfach_festmahl"));
+        steps.add(Step.screen(minecraft -> null));
 
         // ein meisterhaftes Gericht im Inventar, mit allem, was es bewirkt
         steps.add(Step.server(level -> {
