@@ -81,13 +81,14 @@ probe("Himmel wandert mit", async ({ ok, equal, player, dimension, wait }) => {
   // eine Wand weit hinter den Sternen (weiter als FAR): Sie verblassen
   const eyes = me.getHeadLocation(), spot = { x: Math.floor(eyes.x + dir.x * (FAR + 6)), y: Math.floor(eyes.y + dir.y * (FAR + 6)), z: Math.floor(eyes.z + dir.z * (FAR + 6)) };
   const wall = (block, r) => dimension.runCommand(`fill ${spot.x - r} ${spot.y - 1} ${spot.z - r} ${spot.x + r} ${spot.y} ${spot.z + r} ${block}`).successCount;
-  if (wall("stone", 3)) {
+  // (breit genug: Der Himmel dreht sich weiter, in zehn Sekunden um drei Grad)
+  if (wall("stone", 7)) {
     await wait(20);
     shown.length = 0;
     await wait(15);
     const behind = shown.filter(p => p.player === me.id && stars(p));
     ok(behind.length && behind.every(p => p.alpha < wide[0].alpha * 0.95), `vor einem Berg blasser: ${behind[0]?.alpha.toFixed(2)} statt ${wide[0].alpha.toFixed(2)}`);
-    wall("air", 3);
+    wall("air", 7);
   } else console.warn("[KAW] Himmel: keine Wand gesetzt (dort ist nichts geladen)");
   equal(Object.keys(CELLS).length > 5, true, "Bilderbogen");
   forceStars();

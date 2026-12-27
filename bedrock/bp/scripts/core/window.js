@@ -44,10 +44,17 @@ export const rawBlow = (player, target) => swollen(plainBlow(player, target), pl
  * `hurt` vorbei in seinem Namen Schaden machen (der Tod eines Gefallenen, ein Stups, der nur zornig macht): Was viel härter oder viel milder ist als sein Hieb, bleibt darum, wie es ist.
  */
 onDamage("Stärke und Schwäche", 0.5, hit => {
-  const { attacker: player, target } = hit;
-  if (!hit.melee || hit.scripted || !isPlayer(player)) return;
+  const { attacker: player, target } = hit, smash = hit.cause === "maceSmash";
+  if (!(hit.melee || smash) || hit.scripted || !isPlayer(player)) return;
   const strong = stage(player, "strength"), weak = stage(player, "weakness");
   if (!strong && !weak) return;
+  if (smash && Number.isFinite(hit.amount)) {
+    // der Sprung mit dem Streitkolben: dieselbe Rechnung auf Hieb und Fallhöhe zusammen, dann anderthalbmal (gemessen, tests/streitkolben.js) – rückwärts gerechnet und neu wie in Java
+    const s = 1.3 ** strong, w = 0.8 ** weak, blow = ((hit.amount / 1.5 - (w - 1) / 0.4) / w - (s - 1) / 0.3) / s;
+    hit.amount = Math.max(0, blow + 3 * strong - 4 * weak) * 1.5;
+    if (!(hit.amount > 0)) hit.cancel = true;
+    return;
+  }
   const plain = plainBlow(player, target), here = swollen(plain, player), java = Math.max(0, plain + 3 * strong - 4 * weak), share = java / here;
   if (hit.amount < Math.max(0.05, here / 50) || (hit.amount > 2 * here + 2 && hit.amount < 1e7)) return;
   hit.amount = Number.isFinite(hit.amount) && Number.isFinite(share) ? hit.amount * share : java;
