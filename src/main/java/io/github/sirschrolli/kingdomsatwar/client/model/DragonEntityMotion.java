@@ -36,6 +36,8 @@ import net.minecraft.util.Mth;
 public final class DragonEntityMotion extends DragonMotion {
     /** Die Vorderbeine sind kürzer: sie schwingen weiter aus, damit vorn und hinten gleich weit geschoben wird. */
     private static final float FRONT_SWING = 0.47f;
+    /** So neigen sich die Glieder des Schwanzes im Sitzen: das zweite aus dem Gefälle in die Waagerechte, die übrigen strecken den Bogen nach oben, den sie sonst haben. */
+    private static final float[] SIT_TAIL = {0.0f, 0.6f, -0.2f, -0.17f, -0.19f, -0.25f};
 
     public DragonEntityMotion() {
         super(3, 6, true, 17.0f);
@@ -170,11 +172,11 @@ public final class DragonEntityMotion extends DragonMotion {
             p.leg(leg)[SHIN_X] += 1.82f * w;
             p.leg(leg)[FOOT_X] -= 0.87f * w;
         }
-        // Schwanz: an der Wurzel hinab zum Boden, dann flach und seitlich um den Körper
-        p.tailPitch[0] -= 0.45f * w;
-        p.tailPitch[1] += 0.2f * w;
+        // Schwanz: Der aufgerichtete Rumpf neigt seine Wurzel schon hinab bis zum Boden; ab dem zweiten Glied liegt er flach
+        // auf und seitlich um den Körper
         for (int i = 1; i < this.tails; i++) {
-            p.tailYaw[i] += 0.3f * w;
+            p.tailPitch[i] += SIT_TAIL[i] * w;
+            p.tailYaw[i] += 0.36f * w;
         }
         p.neckBend -= 0.1f * w;
         p.headPitch += 0.35f * w;

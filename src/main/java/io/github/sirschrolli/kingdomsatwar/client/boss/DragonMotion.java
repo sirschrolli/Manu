@@ -74,6 +74,12 @@ public class DragonMotion {
         if (s.deathSeconds > 0) {
             this.dying(s, p, s.deathSeconds);
         }
+        // Richtet sich der Rumpf auf, kippt der Schwanz nicht mit hinab in den Boden, sondern behält seine Richtung
+        // (den Rest besorgt TailGround)
+        if (p.bodyPitch < 0.0f && this.tails > 1) {
+            p.tailPitch[0] -= 0.6f * p.bodyPitch * ground;
+            p.tailPitch[1] -= 0.4f * p.bodyPitch * ground;
+        }
     }
 
     // =====================================================================================

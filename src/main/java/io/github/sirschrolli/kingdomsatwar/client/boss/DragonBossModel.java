@@ -38,6 +38,7 @@ public class DragonBossModel extends EntityModel<BossRenderState> {
     protected final ModelPart jaw;
     protected final ModelPart[] neck;
     protected final ModelPart[] tail;
+    private final TailGround tailGround;
     protected final @Nullable Leg frontL;
     protected final @Nullable Leg frontR;
     protected final @Nullable Leg hindL;
@@ -66,6 +67,7 @@ public class DragonBossModel extends EntityModel<BossRenderState> {
         for (int i = 0; i < tails; i++) {
             this.tail[i] = req(part, "tail" + (i + 1));
         }
+        this.tailGround = new TailGround(this.body, this.tail, TailGround.ends(this.tail));
         this.frontL = front ? leg(part, "front", "l", 1) : null;
         this.frontR = front ? leg(part, "front", "r", -1) : null;
         this.hindL = hind ? leg(part, "hind", "l", 1) : null;
@@ -139,6 +141,7 @@ public class DragonBossModel extends EntityModel<BossRenderState> {
             this.tail[i].yRot += s.tailYaw[i];
             this.tail[i].xRot += s.tailPitch[i];
         }
+        this.tailGround.apply(s.airBlend);
         // Beine
         this.applyLeg(this.frontL, s.legs[DragonPose.FRONT_L]);
         this.applyLeg(this.frontR, s.legs[DragonPose.FRONT_R]);

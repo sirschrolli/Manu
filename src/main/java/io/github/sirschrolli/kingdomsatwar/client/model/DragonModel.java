@@ -2,6 +2,8 @@ package io.github.sirschrolli.kingdomsatwar.client.model;
 
 import io.github.sirschrolli.kingdomsatwar.client.boss.BossAnim;
 import io.github.sirschrolli.kingdomsatwar.client.boss.DragonPose;
+import io.github.sirschrolli.kingdomsatwar.client.boss.TailGround;
+import io.github.sirschrolli.kingdomsatwar.client.model.geom.DragonGeometry;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.DragonRenderState;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -17,6 +19,8 @@ import net.minecraft.util.Mth;
  */
 public class DragonModel extends EntityModel<DragonRenderState> {
     private static final float DEG = Mth.DEG_TO_RAD;
+    /** Die Maße des Schwanzes. Der Drachenpanzer hat dieselben Knochen, aber andere Quader: Auch er rechnet mit denen des Drachen, sonst säße er schief. */
+    private static final float[][] TAIL_ENDS = tailEnds();
 
     private final ModelPart body;
     private final ModelPart neck1;
@@ -41,6 +45,17 @@ public class DragonModel extends EntityModel<DragonRenderState> {
     private final ModelPart wingR;
     private final ModelPart wingTipL;
     private final ModelPart wingTipR;
+    private final TailGround tailGround;
+
+    private static float[][] tailEnds() {
+        ModelPart[] tail = new ModelPart[6];
+        ModelPart parent = DragonGeometry.createLayer().bakeRoot().getChild("body");
+        for (int i = 0; i < tail.length; i++) {
+            tail[i] = parent.getChild("tail" + (i + 1));
+            parent = tail[i];
+        }
+        return TailGround.ends(tail);
+    }
 
     public DragonModel(ModelPart root) {
         super(root);
@@ -55,6 +70,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
             this.tail[i] = parent.getChild("tail" + (i + 1));
             parent = this.tail[i];
         }
+        this.tailGround = new TailGround(this.body, this.tail, TAIL_ENDS);
         this.frontLegL = this.body.getChild("front_leg_l");
         this.frontLegR = this.body.getChild("front_leg_r");
         this.frontShinL = this.frontLegL.getChild("front_shin_l");
@@ -77,12 +93,16 @@ public class DragonModel extends EntityModel<DragonRenderState> {
     public void setupAnim(DragonRenderState s) {
         super.setupAnim(s);
 
-        // Jungtiere: größerer Kopf, kürzerer Hals, kleinere Flügel
+        // Jungtiere: größerer Kopf, kürzerer Hals, kleinere Flügel. Kürzer wird der Hals, indem jedes Glied ein Stück in
+        // das vorige gleitet: Gestaucht (zScale) zöge er alles mit, was daran hängt – der Kopf saß platt und schief darauf
         float young = Mth.clamp((1.0f - s.stage.scale()) / 0.72f, 0.0f, 1.0f);
         if (young > 0.0f) {
             float headScale = 1.0f + 0.55f * young;
             this.head.xScale = this.head.yScale = this.head.zScale = headScale;
-            this.neck1.zScale = this.neck2.zScale = this.neck3.zScale = 1.0f - 0.25f * young;
+            float reach = 1.0f - 0.38f * young;
+            this.neck2.z *= reach;
+            this.neck3.z *= reach;
+            this.head.z *= reach;
             float wingScale = 1.0f - 0.35f * young;
             this.wingL.xScale = this.wingL.yScale = this.wingL.zScale = wingScale;
             this.wingR.xScale = this.wingR.yScale = this.wingR.zScale = wingScale;
@@ -112,6 +132,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
             this.tail[i].yRot += s.tailYaw[i];
             this.tail[i].xRot += s.tailPitch[i];
         }
+        this.tailGround.apply(s.airBlend);
         // Beine
         this.applyLeg(this.frontLegL, this.frontShinL, this.frontFootL, s.legs[DragonPose.FRONT_L]);
         this.applyLeg(this.frontLegR, this.frontShinR, this.frontFootR, s.legs[DragonPose.FRONT_R]);
