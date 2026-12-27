@@ -13,7 +13,7 @@ import { canAfford, hand, pay, price } from "../core/coins.js";
 import { addLuck, apply, define, level } from "../core/effects.js";
 import { particle, sound } from "../core/fx.js";
 import { kind } from "../core/kinds.js";
-import { list } from "../core/menu.js";
+import { list, slipped } from "../core/menu.js";
 import { mark, preload } from "../core/screen.js";
 import { stat } from "../core/stats.js";
 import { playerBook } from "../core/store.js";
@@ -160,7 +160,8 @@ export function curse(teller, player) {
   return card;
 }
 const struck = guard("Wahrsagerin", (target, source) => target?.isValid && target.typeId === TELLER && source?.isValid && source.typeId === "minecraft:player" && curse(target, source));
-world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => struck(hitEntity, damagingEntity));
+// (nicht für den zweiten Klick auf ihre Karten, der sie trifft, weil das Fenster schon zu ist: town/slip.js)
+world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => hitEntity?.isValid && hitEntity.typeId === TELLER && !slipped(damagingEntity) && struck(hitEntity, damagingEntity));
 world.afterEvents.projectileHitEntity.subscribe(event => struck(event.getEntityHit()?.entity, event.source));
 
 // ------------------------------------------------------------------------------------------- Die Kristallkugel

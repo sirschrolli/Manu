@@ -42,5 +42,6 @@ import "./villageinn.js";
 import "./travelers.js";
 import "./stall.js";
 import "./maptable.js";
+import "./slip.js";
 import "./architect.js";
 import "./robbers.js";

@@ -1,6 +1,6 @@
 // Fenster. Alle warten, bis der Spieler frei ist (sonst ginge das Fenster verloren, wenn gerade der Chat offen ist).
 import { system } from "@minecraft/server";
-import { ActionFormData, FormCancelationReason, MessageFormData, ModalFormData } from "@minecraft/server-ui";
+import { ActionFormData, FormCancelationReason, MessageFormData, ModalFormData, uiManager } from "@minecraft/server-ui";
 import { BAR, FEET, FIRST_ICON, ICONS, PAGES, PAPER, PLACES, SIZE, VEIL, STONES } from "../data/windows.js";
 import { onGamepad, onTouch } from "./device.js";
 import { ink } from "./ink.js";
@@ -30,6 +30,8 @@ export const watchWindows = fn => void (seen = fn);
 const open = new Map(), engaged = new Set();
 /** Wer gerade eines unserer Fenster offen hat oder in ein Minispiel vertieft ist (der Erzähler wartet solange). */
 export const windowOpen = player => open.has(player.id) || engaged.has(player.id);
+/** … nur die Fenster, ohne die Minispiele */
+export const formOpen = player => open.has(player.id);
 /** Bis das Fenster über einen Realm auf seinem Bildschirm steht, vergeht eine Viertelsekunde: So lange (Ticks, reichlich) kann noch ankommen, was er davor gedrückt hat. */
 const UNDERWAY = 40;
 const underway = ({ since }) => system.currentTick - since < UNDERWAY;
@@ -44,9 +46,21 @@ windowsOf(player => {
 const nameOf = ({ title, body, way }) => JSON.stringify(way ? [title, body] : title);
 /** Kommt dieses Fenster gerade erst? Dann hat er noch einmal geklickt oder die Taste gehalten, und ein zweites ginge auf, sobald er das erste schließt. */
 const coming = (player, name) => open.get(player.id)?.some(one => one.name === name && underway(one)) ?? false;
-/** Merkt sich, dass es offen ist; was zurückkommt, vergisst es wieder. */
-function opened(player, name) {
-  const mine = { name, since: system.currentTick };
+/** Schließt, was er offen hat – nur nichts, worin er etwas eintippt. Wahr, wenn überhaupt etwas offen ist. */
+export function dismiss(player) {
+  const own = open.get(player.id);
+  if (!own) return false;
+  if (own.some(({ typing }) => typing)) return true;
+  own.forEach(one => one.shut?.());
+  byKey.add(player.id);
+  uiManager.closeAllForms(player);
+  return true;
+}
+/** Wer sein Fenster eben mit der Taste schloss: Er hat gesehen, was er schließt (hero/look.js zählt nur, wer es ratlos wegklickt). */
+const byKey = new Set();
+/** Merkt sich, dass es offen ist; was zurückkommt, vergisst es wieder. `typing`: Er tippt darin etwas ein. `shut`: So schließt es eine Probe. */
+function opened(player, name, more) {
+  const mine = { name, since: system.currentTick, ...more };
   open.set(player.id, [...open.get(player.id) ?? [], mine]);
   return () => {
     const rest = open.get(player.id)?.filter(one => one !== mine) ?? [];
@@ -81,6 +95,12 @@ const onPaper = title => !DARK.test(firstKey(title) ?? "");
 const HASTY = 5;
 /** Spieler -> Tick, in dem er zuletzt etwas gewählt hat */
 const chose = new Map();
+/** Jeder Knopf schließt das Fenster auf dem Gerät sofort, und bis das nächste dort ist, vergeht über einen Realm eine Viertelsekunde: So lange steht er wieder in der Welt. Klickt er da noch
+ *  einmal (ein Doppelklick, Ungeduld), ist es ein Schlag auf das, was vor ihm steht. Kann dieser Schlag noch dem Fenster gegolten haben? (town/slip.js) */
+const SLIP = 10;
+export const slipped = player => system.currentTick - (chose.get(player.id) ?? -100) <= SLIP || (open.get(player.id)?.some(underway) ?? false);
+/** Eben hat er in einem Fenster etwas gewählt oder ein Formular abgeschickt. (Proben sagen es selbst.) */
+export const clicked = player => void chose.set(player.id, system.currentTick);
 /** Zeigt ein Formular, bis er wirklich etwas gewählt hat, und gibt die Nummer zurück. `quick`: ein Knopf, der auch gleich noch einmal gedrückt werden darf. */
 async function pick(form, player, name, { quick, takes = () => true } = {}) {
   const inOurs = !!look.of(player);
@@ -89,20 +109,21 @@ async function pick(form, player, name, { quick, takes = () => true } = {}) {
     let since;
     const selection = (await show({ show: to => ((since = system.currentTick), form.show(to)) }, player, name))?.selection;
     if (selection === undefined) {
-      if (inOurs && player.isValid) look.closed?.(player);
+      if (!byKey.delete(player.id) && inOurs && player.isValid) look.closed?.(player);
       return undefined;
     }
     if (inOurs) look.used?.(player);
-    chose.set(player.id, system.currentTick);
     if (takes(selection) && (selection === quick || !follows || system.currentTick - since >= HASTY)) return selection;
     follows = true;
   }
 }
 
-async function show(form, player, name) {
-  const closed = opened(player, name);
+async function show(form, player, name, more) {
+  const closed = opened(player, name, more);
   try {
-    return await waitFor(form, player);
+    const response = await waitFor(form, player);
+    if (response) clicked(player);
+    return response;
   } finally {
     closed();
     if (player.isValid) refresh(player, 60);           // was unterwegs verloren ging, während das Fenster davor lag, kommt so noch einmal
@@ -382,8 +403,9 @@ function choiceNow(player, content) {
 /** Die Antwort einer Probe – sie darf sich auch Zeit lassen wie ein Spieler (ein Versprechen): So lange steht das Fenster offen. */
 function answered(player, name, wanted, find) {
   if (!(wanted instanceof Promise)) return wanted === undefined ? undefined : find(wanted);
-  const closed = opened(player, name);
-  return wanted.finally(closed).then(late => answered(player, name, late, find));
+  let shut;
+  const dismissed = new Promise(done => (shut = () => done(undefined))), closed = opened(player, name, { shut });
+  return Promise.race([wanted, dismissed]).finally(closed).then(late => answered(player, name, late, find));
 }
 
 /** Lauter Bilder: ICONS Fächer auf einer Seite, darunter dieselbe Leiste. Was kein Bild hat, wird der Knopf unten rechts (höchstens einer) – sonst bleibt es bei
@@ -467,7 +489,7 @@ export async function form(player, { title, fields, submit }) {
   if (submit !== undefined) modal.submitButton(ink(submit, "light"));
   if (prepared.has(player.id)) return answer(player, { title, fields });
   const name = nameOf({ title });
-  return coming(player, name) ? undefined : (await show(modal, player, name))?.formValues;
+  return coming(player, name) ? undefined : (await show(modal, player, name, { typing: fields.some(({ type }) => type === "text") }))?.formValues;
 }
 
 /** Ja oder nein. */

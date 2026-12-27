@@ -2,7 +2,7 @@
 import { ItemStack, system } from "@minecraft/server";
 import { answer } from "../core/bus.js";
 import { pretendDevice } from "../core/device.js";
-import { decides } from "../core/menu.js";
+import { decides, windowOpen } from "../core/menu.js";
 import { refreshAll, waiting } from "../hero/abilities.js";
 import { keysText } from "../hero/book_key.js";
 import { BOOK, bookKey, set, setting } from "../hero/settings.js";
@@ -47,6 +47,16 @@ probe("Held: Buch-Taste", async ({ ok, equal, player, wait }) => {
   equal(await press(0, [[8, 1], [7, 1], [6]]), [0, 6], "… und andersherum");
   equal(await press(6, [[7, 2], [8]]), [0, 8], "zum Buch gescrollt und geblieben: Es liegt in der Hand");
   equal(await press(1, [[3, 2], [8]]), [1, 3], "zwei Zahlen schnell nacheinander");
+
+  // Hinter einem offenen Fenster wechseln die Zahlen den Platz trotzdem: Dieselbe Taste schließt es, und danach öffnet sie es wieder
+  let late = 0;
+  decides(me, () => (late++, new Promise(() => {})));
+  equal([...(await press(3, [[8]])).slice(1), late, windowOpen(me)], [3, 1, true], "das Menü steht offen");
+  equal([...(await press(3, [[8]])).slice(1), late, windowOpen(me)], [3, 1, false], "noch einmal gedrückt: Es ist zu, die Hand ist zurück");
+  equal([...(await press(3, [[8]])).slice(1), late, windowOpen(me)], [3, 2, true], "und wieder: Es geht auf");
+  equal([...(await press(7, [[8]])).slice(1), late, windowOpen(me)], [7, 2, true], "vom Nachbarplatz (vielleicht das Mausrad) schließt nichts, das Buch bleibt aber nicht in der Hand");
+  await press(3, [[8]]);
+  decides(me, window => void opened.push(system.currentTick, JSON.stringify(window.title)));
 
   // Umschalt
   teach(me, { sprint: 1 }, 60);

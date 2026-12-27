@@ -4,7 +4,7 @@ import { BlockTypes, ItemStack } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { bucketAt } from "../core/components.js";
 import { handy } from "../core/handy.js";
-import { clearAnswers, decides } from "../core/menu.js";
+import { clearAnswers, clicked, decides } from "../core/menu.js";
 import { press } from "../core/press.js";
 import { memory } from "../craft/station.js";
 import { counts } from "../companions/touch.js";
@@ -90,7 +90,7 @@ probe("druck_verbot", async ({ equal, player, dimension, at, wait }) => {
     spot.setType(id);
     return handy(me, spot);
   };
-  equal(["minecraft:chest", "minecraft:oak_door", "minecraft:lever", `${MOD}market_stall`, `${MOD}recruitment_table`, `${MOD}crystal_ball`, `${MOD}brew_kettle`].filter(id => !asks(id)), [], "darauf hört die Hand");
+  equal(["minecraft:chest", "minecraft:wooden_door", "minecraft:trapdoor", "minecraft:lever", "minecraft:stonecutter_block", `${MOD}market_stall`, `${MOD}recruitment_table`, `${MOD}crystal_ball`, `${MOD}brew_kettle`].filter(id => !asks(id)), [], "darauf hört die Hand");
   equal(["minecraft:stone", "minecraft:iron_door", "minecraft:iron_trapdoor", `${MOD}castle_wall`, `${MOD}stained_window`, `${MOD}knight_statue`].filter(id => BlockTypes.get(id) && asks(id)), [], "daran setzte er nur etwas");
   spot.setType("minecraft:chest");
   me.isSneaking = true;
@@ -99,6 +99,48 @@ probe("druck_verbot", async ({ equal, player, dimension, at, wait }) => {
   me.isSneaking = false;
   spot.setType("minecraft:air");
 });
+
+probe("druck_fenster", async ({ ok, equal, player, dimension, at, wait }) => {
+  // Doppelt geklickt: Beim ersten Klick geht das Fenster zu, der zweite trifft den Händler dahinter. Das zählt nicht; ein echter Schlag danach schon
+  const { me, act } = await player(), life = entity => entity.getComponent("minecraft:health").currentValue;
+  const folk = dimension.spawnEntity(`${MOD}villager`, { x: at.x + 2.5, y: at.y, z: at.z + 0.5 }), teller = dimension.spawnEntity(`${MOD}fortune_teller`, { x: at.x + 0.5, y: at.y, z: at.z + 2.5 });
+  const spider = dimension.spawnEntity("minecraft:spider", { x: at.x - 1.5, y: at.y, z: at.z + 0.5 });
+  spider.addEffect("slowness", 400, { amplifier: 10, showParticles: false });
+  spider.addEffect("weakness", 400, { amplifier: 10, showParticles: false });
+  await wait(10);
+  const hit = async entity => {
+    const before = life(entity);
+    await act("attack", entity.id);
+    await wait(2);
+    return entity.isValid ? before - life(entity) : before;
+  };
+  clicked(me);
+  equal(await hit(folk), 0, "der zweite Klick eines Doppelklicks tut dem Händler nichts");
+  clicked(me);
+  ok(await hit(spider) > 0, "einen Feind trifft er trotzdem");
+  spider.remove();
+  const cursed = () => me.getEffects().length;
+  clicked(me);
+  await act("attack", teller.id);
+  await wait(4);
+  equal(cursed(), 0, "die Wahrsagerin verflucht ihn dafür nicht");
+  await wait(20);
+  ok(await hit(folk) > 0, "wer danach wirklich zuschlägt, trifft");
+  folk.remove();
+  teller.remove();
+  const { me: maker, act: makes } = await player({ mode: "Creative", at: { x: at.x - 5.5, y: at.y, z: at.z + 0.5 } }), stone = dimension.getBlock({ x: at.x - 5, y: at.y, z: at.z + 2 });
+  stone.setType("minecraft:stone");
+  await makes("lookAt", stone.center());
+  clicked(maker);
+  await makes("breakBlock", stone.location, "North");
+  await wait(4);
+  equal(stone.typeId, "minecraft:stone", "im Kreativmodus bleibt der Block vor ihm stehen");
+  await makes("stopBreak");
+  await wait(12);
+  await makes("breakBlock", stone.location, "North");
+  await wait(6);
+  equal(stone.typeId, "minecraft:air", "ein Schlag danach baut ihn ab");
+}, { seconds: 40 });
 
 probe("druck_wesen", async ({ equal, player, dimension, at, wait }) => {
   const { me, act } = await player(), bag = bagOf(me);
