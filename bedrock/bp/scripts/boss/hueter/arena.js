@@ -20,7 +20,7 @@ const HOLDS = 3, PAYS = 4, RESTS = 5;
 
 /**
  * Je Siegel: { cages: [[x, y, z] …], won: […], fought } – `won` je Käfig: 0 offen, −1 bezwungen, mehr als 0: sein Sieg hat schon für einen Kampf gezählt;
- * `fought`: Ventor ist hier schon einmal gefallen.
+ * `fought`: Ventor ist hier schon einmal gefallen; `fell`: eben, und das Siegel war nicht geladen.
  */
 const arenas = book("kaw:arenen", () => ({}));
 const missing = new Map();
@@ -80,9 +80,20 @@ export function watchArena(core) {
     arenas.touch();
     if (!arena.cages.length) return;
   }
-  const phase = phaseOf(core);
+  if (arena.fell) {
+    delete arena.fell;
+    arenas.touch();
+    setPhase(core, "conquered");
+  }
+  const phase = phaseOf(core), boss = bossAt(id);
+  if (boss) {
+    missing.delete(id);
+    // (war er nur nicht geladen, als das Siegel schon wieder bereitstand, kämpft er weiter; ist er besiegt, ist er übrig – aus Fassungen bis 1.0.9)
+    if (phase !== "conquered") setPhase(core, "awake");
+    else if (boss.state !== "dying") boss.leave();
+    return;
+  }
   if (phase === "awake") {
-    if (bossAt(id)) return void missing.delete(id);
     const times = (missing.get(id) ?? 0) + 1;
     missing.set(id, times);
     if (times >= 6) missing.delete(id), setPhase(core, "ready");
@@ -127,11 +138,13 @@ on("boss_defeated", ({ lair, id }) => {
   const arena = arenas.data[lair], [dimension, spotText] = lair.split("|"), [x, y, z] = spotText.split(",").map(Number);
   arena.won = arena.cages.map(() => 1);
   arena.fought = true;
-  arenas.touch();
+  let core;
   try {
-    const core = world.getDimension(dimension).getBlock({ x, y, z });
-    if (core?.typeId === "kingdomsatwar:arena_seal") setPhase(core, "conquered");
+    core = world.getDimension(dimension).getBlock({ x, y, z });
   } catch {
-    // nicht geladen: Beim nächsten Blick steht es auf „wach“ ohne Ventor und wird wieder bereit
+    // nicht geladen
   }
+  if (!core) arena.fell = 1;                               // (das Siegel erfährt es, sobald es wieder da ist: Sonst stünde es auf „wach“ ohne Ventor und riefe gleich den nächsten)
+  else if (core.typeId === "kingdomsatwar:arena_seal") setPhase(core, "conquered");
+  arenas.touch();
 });

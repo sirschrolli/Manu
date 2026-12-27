@@ -82,6 +82,11 @@ seine Leiste und bleibt wach an seinem Platz, solange irgendein Spieler in der N
 da war, kehrt er heim und schläft ein oder verschwindet, wie es seine Art ist. Das alles macht das Gerüst (`core/home.js`: `appear`, `awaited`; Probe `tests/bosse_gerufen.js`). Wer ein Wesen selbst
 mit `spawnEntity` an seinen Platz stellt, gibt ihm die Eigenschaft `kaw:place` oder meldet es mit `placed(boss)`.
 
+**Ein Platz, ein Boss.** Zu jedem `lair` gibt es höchstens einen (`core/seat.js`): Wer neu aufgestellt wird, löst den alten ab; wer erst danach aus dem Speicher kommt, geht – es sei denn, er kämpft
+noch, und der neue schläft bloß. Nach dem Sieg kommt keiner mehr nach. Gehen alle mitten im Kampf fort, liegt der Boss mit seinem Land im Speicher und kämpft weiter, sobald jemand zurückkommt, mit
+dem Leben, das ihm blieb. Fällt er, bleibt das Land um ihn geladen, bis er zu Ende gestorben ist (`core/parting.js`): Sieg und Beute gibt es auch für den, der gleich heimreist, und nach einem
+Neustart mitten in seinem Tod. Wer einen Platz führt, der seinen Zustand selbst zeigt, holt ihn nach, wenn der Block gerade nicht geladen war. Proben: `tests/hier_*.js`, `tests/lang/hier_neustart.js`.
+
 ## Felder der Beschreibung
 
 | Feld | Bedeutung |

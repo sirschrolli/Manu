@@ -100,10 +100,14 @@ export function watch(core) {
     beaten.touch();
     setPhase(core, BEATEN);
   }
-  if (phaseOf(core) === BEATEN) return;
-  const middle = { x: location.x + 0.5, y: location.y + 0.5, z: location.z + 0.5 };
-  const [boss, ...twins] = allBosses().filter(b => b.lair === id);
+  const middle = { x: location.x + 0.5, y: location.y + 0.5, z: location.z + 0.5 }, all = allBosses().filter(b => b.lair === id), [boss, ...twins] = all.filter(b => b.state !== "dying");
+  if (phaseOf(core) === BEATEN) {
+    // (wer jetzt noch zu ihm gehört, lag im Speicher, als er besiegt wurde: So blieb bis 1.0.9 manchmal einer zurück)
+    for (const left of [boss, ...twins]) left?.leave();
+    return;
+  }
   for (const twin of twins) twin.leave();
+  if (all.some(b => b.state === "dying")) return void missing.delete(id);      // (gleich ist der Platz besiegt)
   const near = everyone().filter(p => p.isValid && p.dimension.id === dimension.id && dist(p.location, middle) < SPAWN && p.getGameMode() !== GameMode.Spectator);
   if (!boss) {
     if (!near.length || peaceful()) return void missing.delete(id);

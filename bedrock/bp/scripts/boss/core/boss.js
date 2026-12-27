@@ -19,8 +19,10 @@ import { blast, burst, chatColor, COLORS, ring, shake, sound } from "./fx.js";
 import { ALONE, HOMING } from "./home.js";
 import { barOf, lifeOf } from "./mettle.js";
 import { MOTION } from "./motion.js";
+import { stay } from "./parting.js";
 import { near, owner as ownerOf, rescale } from "./party.js";
 import { reward } from "./reward.js";
+import { vacate } from "./seat.js";
 import { clearShots } from "./shots.js";
 import { SkyWard } from "./sky.js";
 import { bodyPoint, clampBox, clear, forward, onGround, wrap, yawOf } from "./space.js";
@@ -44,6 +46,7 @@ const bigName = name => t(epithet(name) ? `kaw.boss.big.${lastPart(name)}` : nam
 export class Boss {
   constructor(entity, def) {
     this.entity = entity;
+    this.entityId = entity.id;                              // (bleibt ihm auch, wenn er entladen und wieder geladen wird)
     this.def = def;
     this.id = def.id;
     this.name = short(entity);
@@ -749,9 +752,11 @@ export class Boss {
     hideBar(this, { fallen: true });
     const victor = ownerOf(killer);
     this.fell = !victor ? undefined : victor.id === killer.id ? "player" : "follower";      // (wer ihn fällte: davon hängt die Heldenerfahrung aller ab)
+    this.slayer = victor?.id;
     if (victor) this.join(victor, true);                                 // (fiel er gleich beim ersten Treffer, stünde der Sieger noch nicht auf der Liste)
-    // Wer mitgekämpft hat und jetzt noch steht, hat gewonnen – auch wenn er noch stirbt, ehe die Beute fällt (wer nur zusah, geht wie in Java leer aus)
+    // Wer mitgekämpft hat und jetzt noch steht, hat gewonnen – auch wenn er noch stirbt oder heimreist, ehe die Beute fällt (wer nur zusah, geht wie in Java leer aus)
     this.victors = new Set(near(this).map(player => player.id));
+    stay(this);
     clearShots(this);
     this.shake(90, 0.9, 60);
     this.gesture("death");
@@ -761,10 +766,12 @@ export class Boss {
     const ticks = this.def.death?.ticks ?? 20;
     if (this.mode === "ground") this.stop();
     this.call("death", "tick", this.stateTicks);
+    if (this.stateTicks % 10 === 0) this.dirty = true;                   // (hält der Server gerade jetzt an, stirbt er danach dort weiter: Was dabei herabfällt, fiele sonst zweimal)
     if (this.valid && this.stateTicks >= ticks) this.finish();
   }
   finish() {
     this.dismiss();
+    this.killer ??= this.known(this.slayer);                             // (inzwischen aus dem Speicher geladen: Dann weiß er es nur noch der Kennung nach)
     const players = reward(this);
     this.call("death", "end", players);
     emit("boss_defeated", { boss: this.entity, id: this.id, life: barOf(this), players, killer: this.killer, home: this.home, lair: this.lair, at: this.pos, dimension: this.dimension, music: this.def.music });
@@ -777,6 +784,7 @@ export class Boss {
     this.fury?.stop();
     this.dismiss();
     this.gone = true;
+    vacate(this);
     if (this.valid) this.entity.remove();
   }
 
@@ -784,9 +792,10 @@ export class Boss {
   save() {
     if (!this.valid) return;
     this.dirty = false;
-    write(this.entity, KEY, { state: this.state, ticks: this.state === "dying" ? this.stateTicks : 0, mode: this.mode, phase: this.phase, last: this.lastStand, home: this.home, lair: this.lair,
+    const dying = this.state === "dying";
+    write(this.entity, KEY, { state: this.state, ticks: dying ? this.stateTicks : 0, mode: this.mode, phase: this.phase, last: this.lastStand, home: this.home, lair: this.lair,
       tough: Math.round(this.tough * 1e4) / 1e4, hard: 1, members: [...this.members], keep: this.data.keep, strength: this.strength, room: this.room, called: this.called || undefined,
-      minions: this.minions.size ? [...this.minions] : undefined });
+      minions: this.minions.size ? [...this.minions] : undefined, won: dying ? { by: this.slayer, as: this.fell, all: [...(this.victors ?? [])] } : undefined });
   }
   /** Nach dem Laden geht ein unterbrochenes Erwachen oder Einschlafen als Kampf weiter. */
   load() {
@@ -808,7 +817,11 @@ export class Boss {
     this.minions = new Set(saved.minions ?? []);
     const awake = saved.state !== "sleep";
     this.setState(saved.state === "dying" ? "dying" : awake ? (saved.state === "returning" ? "returning" : "fight") : "sleep");
-    if (saved.state === "dying") this.stateTicks = saved.ticks ?? 0;
+    if (saved.state === "dying") {
+      this.stateTicks = saved.ticks ?? 0;
+      const { by, as, all } = saved.won ?? {};
+      [this.slayer, this.fell, this.victors] = [by, as, all && new Set(all)];
+    }
     this.setMode(saved.mode === "air" || saved.mode === "water" ? saved.mode : "ground");
     if (saved.state === "awakening") this.health.resetToMaxValue();
     if (awake && saved.state !== "dying") {

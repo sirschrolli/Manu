@@ -10,7 +10,8 @@ const KEY = "kaw:keep", AGAIN = "kaw:keep_again", ITEM = "minecraft:item", RENEW
 const kept = new Map();
 const picked = new Map();
 
-export function leave(dimension, stack, at, { precious = false, again = 0 } = {}) {
+/** `quiet`: Geht es dort gerade nicht (das Land steht still), ist es kein Fehler. */
+export function leave(dimension, stack, at, { precious = false, again = 0, quiet = false } = {}) {
   try {
     const entity = dimension.spawnItem(stack, at);
     entity.clearVelocity();
@@ -19,7 +20,7 @@ export function leave(dimension, stack, at, { precious = false, again = 0 } = {}
     kept.set(entity.id, { entity, dimension, at, stack, precious, again, since: system.currentTick });
     return entity;
   } catch (error) {
-    report("Beute ablegen", error);
+    if (!quiet) report("Beute ablegen", error);
     return undefined;
   }
 }
@@ -38,23 +39,28 @@ const loaded = (dimension, at) => {
   }
 };
 
-every(100, () => {
-  const now = system.currentTick;
-  for (const [id, item] of kept) {
+/** Erneuert, was lange genug liegt (`now`: Proben spulen vor). */
+export function renew(now = system.currentTick) {
+  for (const [id, item] of [...kept]) {                                  // (was dabei dazukommt, ist frisch)
     if (!item.entity.isValid) {
       if (!item.precious) kept.delete(id);
       continue;
     }
     item.at = item.entity.location;
-    // (liegt es am Rand, wo das Land gerade nicht mitläuft, ließe es sich fortnehmen, aber nicht neu hinlegen: Dann beim nächsten Mal)
-    if (now - item.since < RENEW || !loaded(item.dimension, item.at)) continue;
-    kept.delete(id);
-    if (!item.precious && item.again >= MOST) continue;                    // (ab hier räumt das Spiel auf)
+    if (now - item.since < RENEW) continue;
+    if (!item.precious && item.again >= MOST) {                            // (ab hier räumt das Spiel auf)
+      kept.delete(id);
+      continue;
+    }
+    // Erst das neue, dann das alte fort: Sind alle weit weg, ist das Land vielleicht noch da, steht aber still, und dort lässt sich nichts ablegen. Dann altert auch nichts – es bleibt
+    // liegen und kommt später dran. (Bis 1.0.9 war es danach fort, auch ein Siegelsplitter)
     const stack = item.entity.getComponent(ITEM)?.itemStack ?? item.stack;
+    if (!leave(item.dimension, stack, item.at, { precious: item.precious, again: item.again + 1, quiet: true })) continue;
+    kept.delete(id);
     item.entity.remove();
-    leave(item.dimension, stack, item.at, { precious: item.precious, again: item.again + 1 });
   }
-}, "Beute");
+}
+every(100, () => renew(), "Beute");
 
 world.afterEvents.entityLoad.subscribe(guard("Beute geladen", ({ entity }) => {
   if (!entity.isValid || entity.typeId !== ITEM || kept.has(entity.id)) return;

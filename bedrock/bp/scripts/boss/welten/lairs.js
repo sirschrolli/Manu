@@ -14,7 +14,8 @@ import { actionbar, t } from "../../core/text.js";
 import { later, report } from "../../core/time.js";
 import { ARENAS } from "../../data/arenas.js";
 import { challengers } from "../core/arena.js";
-import { allBosses, arenaWorld, fightAt, fighter, fx, joinArena, startArena, summonBoss } from "../core/index.js";
+import { NotNow } from "../../world/load.js";
+import { allBosses, arenaWorld, fightAt, fighter, fx, joinArena, startArena, summonBoss, withArea } from "../core/index.js";
 import { hang, shardAt } from "./common.js";
 
 const OWN = "kingdomsatwar:", REST = 0, AWAKE = 1, BEATEN = 2, STATE = "kaw:phase", AGAIN = 900, POST = 48;
@@ -197,7 +198,10 @@ export async function rouseLair(core, player) {
     spec.before?.(core);
     const yaw = spec.yaw ?? (Array.isArray(spec.home) ? undefined : YAW[facing(core)] + 180);
     const boss = summonBoss(typeId, dimension, home, { home, lair: id, awaken: true, yaw, target: player });
-    if (!boss) setPhase(core, REST, gameTime() + 100);
+    if (!boss) {
+      spec.after?.(dimension, core.location, REST);
+      setPhase(core, REST, gameTime() + 100);
+    }
     return boss;
   }
   // was der Block verrät, wird jetzt gelesen: Sind alle in der Kampfwelt, ist er nicht mehr geladen (der Glutschmied kam dann nie, und der Hort holte die Heimkehrer gleich wieder)
@@ -240,7 +244,7 @@ function rest(id, until) {
 export function watch(core) {
   const spec = LAIRS[nameOf(core)], { dimension } = core;
   if (!spec || arenaWorld(dimension)) return;
-  const id = keyOf(core), own = stateOf(id, nameOf(core)), now = gameTime(), home = spot(core, spec.home), near = everyone().filter(p => p.isValid && p.dimension.id === dimension.id);
+  const id = keyOf(core), own = stateOf(id, nameOf(core)), now = gameTime(), home = spot(core, spec.home), near = everyone().filter(p => p.isValid && p.dimension.id === dimension.id), boss = bossAt(id);
   spec.watch?.(core, near, own);
   if (own.p === BEATEN) {
     // (alle waren in der Kampfwelt: Sie sehen und hören es, sobald sie wieder hier stehen)
@@ -249,6 +253,8 @@ export function watch(core) {
       horte.touch();
       if (spec.fell) sign(core, spec.fell);
     }
+    // (wer jetzt noch zu ihm gehört, lag im Speicher, als er besiegt wurde: So blieb bis 1.0.9 manchmal einer zurück)
+    if (boss && boss.state !== "dying") boss.leave();
     return setPhase(core, BEATEN);
   }
   const fight = fightAt(id);
@@ -256,7 +262,6 @@ export function watch(core) {
     for (const p of near) if (fighter(p) && within(p.location, home, spec.join ?? spec.wake ?? [8, -5, 10])) joinArena(fight, p);
     return;
   }
-  const boss = bossAt(id);
   if (boss) {
     missing.delete(id);
     if (boss.state !== "awakening" || !spec.ready) setPhase(core, boss.state === "sleep" ? REST : AWAKE);      // (im Erwachen zeigt `ready`, wie weit es ist)
@@ -266,7 +271,11 @@ export function watch(core) {
     // verschwunden, ohne besiegt zu sein: Nach einer halben Minute ruht der Hort wieder
     const times = (missing.get(id) ?? 0) + 1;
     missing.set(id, times);
-    if (times > 60 && near.length) missing.delete(id), setPhase(core, REST, now + 200);
+    if (times > 60 && near.length) {
+      missing.delete(id);
+      spec.after?.(dimension, core.location, REST);
+      setPhase(core, REST, now + 200);
+    }
     return;
   } else setPhase(core, REST, own.until);
   if (now < own.until || peaceful()) return;
@@ -346,16 +355,19 @@ function settle(id, phase) {
   spec.over?.(own, phase === BEATEN);
   Object.assign(own, { p: next, until: next === REST ? gameTime() + (spec.rest ?? 200) : 0, fresh: next === BEATEN ? 1 : undefined });
   horte.touch();
-  try {
-    spec.after?.(world.getDimension(dimension), { x: +x, y: +y, z: +z }, next);
-  } catch {
-    // gerade nicht geladen
+  if (spec.after) {
+    // (ist das Land dort gerade nicht geladen, wird es dafür geholt: Sonst hinge Noctuas Kokon nie wieder da)
+    const land = world.getDimension(dimension), at = { x: +x, y: +y, z: +z }, show = () => spec.after(land, at, next);
+    if (land.isChunkLoaded(at)) show();
+    else withArea(land, at, 8, async () => show()).catch(error => error instanceof NotNow || report(`Hort ${own.n}`, error));
   }
   const core = coreOf(id);
   if (core) setPhase(core, next, own.until);
 }
 on("boss_defeated", ({ lair: id }) => settle(id, BEATEN));
 on("boss_asleep", ({ lair: id }) => horte.data[id]?.p === AWAKE && settle(id, REST));
+// (Noctua, fort durch einen Befehl oder die Leere: Ihr Kokon ist kein Block mehr, der nach ihr sehen könnte)
+on("boss_left", ({ lair: id, gone }) => gone && LAIRS[horte.data[id]?.n]?.quiet && settle(id, REST));
 on("arena_over", ({ lair: id, won }) => settle(id, won ? BEATEN : REST));
 
 // Das Gezeitenhorn: Liegt der Boss hier besiegt am Boden, und kommt er für eine Gabe wieder?

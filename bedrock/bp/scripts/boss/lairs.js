@@ -77,8 +77,9 @@ for (const name of ["place_built", "place_entered"]) {
 export function awakenLair(id, target) {
   const lair = lairs.data[id];
   if (!lair) return undefined;
-  const c = spot(lair), home = { x: c.x + 0.5, y: c.y, z: c.z + 0.5 };
-  const boss = summonBoss(`kingdomsatwar:${lair.e}_dragon_boss`, world.getDimension(lair.d), home, { home, lair: { nest: id, element: lair.e }, yaw: lair.e === "shadow" ? 0 : undefined, target });
+  const c = spot(lair), home = { x: c.x + 0.5, y: c.y, z: c.z + 0.5 }, dimension = world.getDimension(lair.d);
+  if (!dimension.isChunkLoaded(home)) return undefined;                    // (wer schnell heranfliegt, ist vor dem Land da: gleich noch einmal)
+  const boss = summonBoss(`kingdomsatwar:${lair.e}_dragon_boss`, dimension, home, { home, lair: { nest: id, element: lair.e }, yaw: lair.e === "shadow" ? 0 : undefined, target });
   if (!boss) return undefined;
   Object.assign(lair, { phase: AWAKE, missing: 0 });
   lairs.touch();
@@ -94,7 +95,15 @@ export function resetLair(id) {
 every(10, () => {
   const all = Object.entries(lairs.data);
   if (!all.length) return;
-  const now = gameTime(), looked = new Set();
+  const now = gameTime(), looked = new Set(), here = new Set();
+  for (const boss of allBosses()) {
+    const id = boss.lair?.nest, own = lairs.data[id];
+    if (!own) continue;
+    here.add(id);
+    // Er lag so lange im Speicher, dass sein Nest schon wieder ruhte: Es ist seines, und kein zweiter erwacht. Ist es besiegt, ist er übrig (so blieb es bis 1.0.9 manchmal zurück)
+    if (own.phase === REST) Object.assign(own, { phase: AWAKE, missing: 0 }), lairs.touch();
+    else if (own.phase === BEATEN && boss.state !== "dying") boss.leave();
+  }
   for (const player of everyone()) {
     if (!fighter(player)) continue;
     const { x, y, z } = player.location;
@@ -106,7 +115,7 @@ every(10, () => {
         // verschwunden, ohne besiegt zu sein (etwa per Befehl): nach einer halben Minute ruht das Nest wieder – gleich, wie viele danebenstehen
         if (looked.has(id)) continue;
         looked.add(id);
-        lair.missing = allBosses().some(boss => boss.lair?.nest === id) ? 0 : (lair.missing ?? 0) + 1;
+        lair.missing = here.has(id) ? 0 : (lair.missing ?? 0) + 1;
         if (lair.missing > 60) Object.assign(lair, { phase: REST, until: now + 200, missing: 0 }), lairs.touch();
         continue;
       }

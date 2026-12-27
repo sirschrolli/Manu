@@ -81,7 +81,7 @@ export function reward(boss) {
   const { def, dimension, name } = boss, life = barOf(boss), share = shareOf(boss);
   const players = everyone().filter(player => boss.victors?.has(player.id));
   for (const player of near(boss)) if (!players.some(p => p.id === player.id)) players.push(player);
-  const victor = owner(boss.killer) ?? players[0];
+  const victor = owner(boss.killer) ?? players.find(player => player.id === boss.slayer) ?? players[0];
   // Mini-Bosse sind in Java keine Gruppenbosse: Sieg und Beute hat, wer zuletzt traf (und seine Gruppe den Anteil, den sie bei jedem Monster hat)
   if (def.solo && victor) players.splice(0, players.length, victor);
   const at = refuge(boss, players);

@@ -110,7 +110,7 @@ export async function visit(t, name, { realm, kind, core, deep, last = "defeated
   if (!ok(boss.fighting, `${name}: erwacht nicht (${boss.state}, Spieler ${spot(me.location)})`)) return;
   // ein freier Kampf, nach der Hälfte im Zorn; der Spieler weicht aus
   const used = new Map(), trail = [];
-  let art, wounds = 0, out = 0, low = 0, still = 0, before = boss.pos;
+  let art, wounds = 0, out = 0, low = 0, below = 0, sunk = 0, still = 0, before = boss.pos;
   body.take();
   for (let i = 0; i < seconds * 10 && boss.valid; i++) {
     await wait(2);
@@ -119,6 +119,8 @@ export async function visit(t, name, { realm, kind, core, deep, last = "defeated
     art = boss.attack;
     out = Math.max(out, flat(boss.pos, home));
     low = Math.min(low, boss.pos.y - home.y);
+    below = boss.pos.y < home.y - 8 ? below + 2 : 0;
+    sunk = Math.max(sunk, below);
     if (i % 10 === 9) body.heal(), wounds += body.take().length;
     if (i % 30 === 29) {
       trail.push(spot(boss.pos));
@@ -133,7 +135,8 @@ export async function visit(t, name, { realm, kind, core, deep, last = "defeated
   ok(used.size >= 3 && (boss.data.hits ?? 0) + wounds > 0, `${name}: kämpft nicht (${used.size} Künste)`);
   ok(boss.phase >= 2, `${name}: kein zweiter Akt (${boss.phase})`);
   ok(still < 3, `${name}: kommt nicht vom Fleck (${still}-mal)`);
-  ok(out < (boss.def.leash ?? boss.reach) + 1 && low > -8, `${name}: hat seinen Platz verlassen (${out.toFixed(1)} weit, ${low.toFixed(1)} tief)`);
+  // (abrutschen darf er, von einem Turm im Leeren leicht: Dann steht er gleich wieder oben)
+  ok(out < (boss.def.leash ?? boss.reach) + 1 && sunk < 40, `${name}: hat seinen Platz verlassen (${out.toFixed(1)} weit, ${low.toFixed(1)} tief, ${sunk} Ticks lang unter ihm)`);
   // stürzt er ins Bodenlose, steht er gleich wieder an seinem Platz (boss/core/home.js)
   for (let i = 0; i < 40 && boss.transition > 0; i++) await wait(5);
   if (boss.fighting) await outcast(t, [boss], { down: 60 }, { each: () => (body.heal(), Math.abs(me.location.y - home.y) > 8 && me.teleport(first)) });

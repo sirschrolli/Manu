@@ -73,14 +73,19 @@ probe("magier_2", async t => {
     mage(t, "nature", 300, 100, {
       maybe: [...QUIET, "spell"], bare: boss => (boss.dismiss(), (boss.jobs = [])), spots: { missiles: 9, spell: 6, thorn_vines: 9, poison_bloom: 6, ultimate: 8 },
       async before({ boss, me, act, body }) {
-        await wait(20);
-        close({ boss, me });
-        await wait(3);
-        body.take();
-        body.heal();                                         // (geschwächt richtet eine bloße Faust wie in Java nichts aus)
-        await act("attack", boss.entity.id);
-        await wait(6);
-        ok(body.take().length, "Sylvanas Haut sticht nicht");
+        // (die Dornen sind klein: Traf ihn eben noch etwas Stärkeres, etwa ihr Gift, gehen sie in seinem Trefferfenster unter – dann sticht der nächste Hieb)
+        let stung = 0;
+        for (let i = 0; i < 3 && !stung; i++) {
+          await wait(20);
+          close({ boss, me });
+          await wait(3);
+          body.take();
+          body.heal();                                       // (geschwächt richtet eine bloße Faust wie in Java nichts aus)
+          await act("attack", boss.entity.id);
+          await wait(6);
+          stung = body.take().length;
+        }
+        ok(stung, "Sylvanas Haut sticht nicht");
       },
     }),
     mage(t, "earth", 460, 100, {
