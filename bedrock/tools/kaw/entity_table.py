@@ -273,10 +273,11 @@ TABLE = {
     # Im dunklen Wald eher Pilzwichtel, in Wäldern Moos- und Laubwichtel, sonst alle vier
     "allay": {**chosen(f"variable.look = {DARK} ? (t.r < 20 ? 0 : (t.r < 70 ? 1 : (t.r < 85 ? 2 : 3))) : ({WOOD} ? (t.r < 35 ? 0 : (t.r < 55 ? 1 : (t.r < 90 ? 2 : 3)))"
                        " : (t.r < 30 ? 0 : (t.r < 55 ? 1 : (t.r < 80 ? 2 : 3))));"), "poses": {"dancing": "query.is_dancing", "spinning": "", "spinning_progress": "", "holding": "query.is_item_equipped", "holding_animation_progress": "query.is_item_equipped"}},
-    "sniffer": {**chosen(case((COLD, 2), (DRY, 1), 0)),
+    # (`young_scale`: so klein macht das Spiel ihre Jungen – die meisten halb so groß, diese beiden nicht)
+    "sniffer": {**chosen(case((COLD, 2), (DRY, 1), 0)), "young_scale": 0.45,
                 "triggers": {"digging": "query.is_digging", "sniffing": "query.timer_flag_1", "rising": "query.timer_flag_2", "feeling_happy": "query.timer_flag_3", "scenting": "query.is_searching"}},
     "happy_ghast": {**chosen(f"variable.look = {DRY} ? (t.r < 45 ? 0 : (t.r < 90 ? 1 : 2)) : ({WET} || {COLD} ? (t.r < 40 ? 0 : (t.r < 55 ? 1 : 2)) : (t.r < 55 ? 0 : (t.r < 80 ? 1 : 2)));"),
-                    "armor": "query.armor_texture_slot(4)", "poses": {"ridden": "query.has_rider", "leash_holder": ""}},
+                    "young_scale": 0.2375, "armor": "query.armor_texture_slot(4)", "poses": {"ridden": "query.has_rider", "leash_holder": ""}},
     "wandering_trader": {**chosen("variable.look = math.floor(t.r / 33.4);"), "poses": {"feminine": "", "working": "", "ready": "", "rebel": "", "yielded": "", "fade": "", "bob": "", "folded": "", "blessing": ""},
                          "skip": HUMANOID_SKIP},
     # ------------------------------------------------------------------ Nether und Ende
@@ -322,6 +323,7 @@ for _name in ("llama", "trader_llama"):
 for _name in ("nautilus", "zombie_nautilus"):
     TABLE[_name] = {"armor": "query.armor_texture_slot(4)", "armor_size": (128, 128),
                     "armor_paths": [f"textures/entity/nautilus/armor/nautilus_armor_{n}" for n in ("copper", "iron", "gold", "diamond", "netherite")]}
+TABLE["nautilus"]["scale"] = "query.is_baby ? 0.5 : 1"          # (seine Jungen macht das Spiel nicht kleiner: Mojang zeichnet ihnen ein eigenes Modell)
 
 
 #: Haltungen, die das Gerät selbst erkennt: Haltung -> (Stärke von 0 bis 1, wer sie zeigt). Steht eine nirgends, schaltet sie nur ein Script (Eigenschaft kingdomsatwar:poses) –

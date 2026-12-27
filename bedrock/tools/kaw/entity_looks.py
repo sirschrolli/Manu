@@ -352,8 +352,8 @@ class Look:
         self.scales = scales
         self.scale = scales[0]
 
-    def geometry_of(self, model, suffix, drop=()):
-        """Legt die Geometrie eines aufgezeichneten Modells an und gibt ihre Kennung zurück."""
+    def geometry_of(self, model, suffix, drop=(), at=None):
+        """Legt die Geometrie eines aufgezeichneten Modells an und gibt ihre Kennung zurück. `at`: eigene Lage, wenn es nicht die der Großen hat."""
         identifier = f"geometry.kaw.{self.name}{suffix}"
         if identifier in self.files.get("geo", {}):
             return identifier
@@ -363,7 +363,7 @@ class Look:
         g = geo["minecraft:geometry"][0]
         self.anchor_hands(g, parts, pivots)
         self.anchor_mouth(g)
-        self.place(g)
+        self.place(g, *((self.turn, self.move) if at is None or self.table.get("upright") else placement(at)[1:]))
         if self.name in entity_deaths.MOVED_WHOLE:
             for b in g["bones"]:
                 b.setdefault("parent", entity_waves.ALL)
@@ -388,12 +388,13 @@ class Look:
         x, y, z = tip["origin"]
         g["bones"].append({"name": "held_item", "parent": holder["name"], "pivot": rig.vec(x + tip["size"][0] / 2 - 2, y - 0.7, z - 1)})
 
-    def place(self, g):
+    @staticmethod
+    def place(g, turn, move):
         """Baut Versatz und Drehung der aufgezeichneten Lage in die Wurzel ein."""
-        if np.abs(self.turn - np.eye(3)).max() > 1e-3:
-            shift = self.turn.T @ self.move
+        if np.abs(turn - np.eye(3)).max() > 1e-3:
+            shift = turn.T @ move
         else:
-            shift = self.move
+            shift = move
         if np.abs(shift).max() > 1e-2:
             for b in g["bones"]:
                 b["pivot"] = rig.vec(*(np.array(b["pivot"], float) + shift))
@@ -401,11 +402,11 @@ class Look:
                     c["origin"] = rig.vec(*(np.array(c["origin"], float) + shift))
                     if "pivot" in c:
                         c["pivot"] = rig.vec(*(np.array(c["pivot"], float) + shift))
-        if np.abs(self.turn - np.eye(3)).max() > 1e-3:
+        if np.abs(turn - np.eye(3)).max() > 1e-3:
             for b in g["bones"]:
                 if "parent" not in b:
                     b["parent"] = "lage"
-            g["bones"].insert(0, {"name": "lage", "pivot": [0, 0, 0], "rotation": rig.vec(*euler(self.turn))})
+            g["bones"].insert(0, {"name": "lage", "pivot": [0, 0, 0], "rotation": rig.vec(*euler(turn))})
 
     # ---- Bilder und Schichten
 
@@ -553,7 +554,7 @@ class Look:
             image = self.pictures.load(main["tex"])
             self.size.setdefault(main["m"], image.size)
             shown = self.visible(main)
-            self.geometries["young"] = self.geometry_of(main["m"], "_jung", {p for p, yes in shown.items() if not yes})
+            self.geometries["young"] = self.geometry_of(main["m"], "_jung", {p for p, yes in shown.items() if not yes}, main["at"])
             controller["geometry"] = f"query.is_baby ? Geometry.young : {controller['geometry']}"
             self.own_young = True
 
@@ -1001,6 +1002,7 @@ class Look:
             # Aufgezeichnet ist ein frisch geschlüpfter Drache: Kopf anderthalbmal so groß, kurzer Hals, kleine Schwingen (DragonModel, „Jungtiere“). Das gehört nur den Jungen
             # und kommt mit der Bewegung „young“ je nach Größe dazu – bis 1.0.7 galt es für alle und bei den Jungen doppelt: Ihre Köpfe stießen auf den Boden
             c = {name: self.full_grown(series) for name, series in c.items()}
+        c = {name: series if name.endswith("_air") or name in ("fly", "climb", "dive", "glide") else self.tail_on_ground(series, name == "sit") for name, series in c.items()}
         flying, sits = "query.property('kingdomsatwar:flying')", "query.property('kingdomsatwar:mode') == 1"
         air = flying if tamed else f"{pose_on(0)}"
         self.initialize += ["variable.luft = 0;", "variable.sitz = 0;", "variable.gang = 0;", "variable.lauf = 0;", "variable.weg = 0;", "variable.steigt = 0;", "variable.gleitet = 0;",
@@ -1119,6 +1121,67 @@ class Look:
                 out[part] = {k: even(v) if k in axes else v for k, v in out[part].items()}
         return out
 
+    def tail_on_ground(self, series, lies=False, ground=23.8):
+        """Der Schwanz geht nicht durch den Boden: Jedes Glied, das tiefer reichte, hebt sich gerade so weit, dass es aufliegt. In Java zieht das Sitzen ihn an der Wurzel hinab statt
+        hinaus (DragonEntityMotion.sit): Er steckte anderthalb Blöcke tief in der Erde, und wer seinen Drachen sitzen ließ, sah nur noch einen Stumpf; ebenso die Bosse, die sich
+        aufbäumen. `lies`: Er liegt auf ganzer Länge auf. (Maße und Winkel wie in Java: y nach unten, Boden bei 24, Bogenmaß)"""
+        parts = {p["name"]: p for p in self.shot["models"][self.main]["geometry"]}
+        tail = sorted((p for p in parts if re.fullmatch(r"tail\d+", p)), key=lambda p: int(p[4:]))
+        if not isinstance(series, dict) or not tail:
+            return series
+
+        def turned(x, y, z):
+            cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
+            return np.array([[cz * cy, cz * sy * sx - sz * cx, cz * sy * cx + sz * sx], [sz * cy, sz * sy * sx + cz * cx, sz * sy * cx - cz * sx], [-sy, cy * sx, cy * cx]])
+
+        def now(part, i):
+            """Drehung, Ort und Größe eines Teils im Augenblick `i`."""
+            of = series.get(part, {})
+            read = lambda k, rest=0.0: v[min(i, len(v) - 1)] if isinstance(v := of.get(k, rest), list) else v  # noqa: E731
+            return ([r + read(k) for r, k in zip(parts[part]["rot"], rig.ROT)], np.array(parts[part]["at"], float) + [read(k) for k in rig.POS], np.array([read(k, 1.0) for k in rig.SCALE]))
+
+        def hull(part):
+            """Alle Ecken eines Glieds samt dem, was fest an ihm sitzt (Stacheln)."""
+            points = [[(c["min"], c["max"])[k >> a & 1][a] for a in range(3)] for c in parts[part]["cubes"] for k in range(8)]
+            for name, p in parts.items():
+                if p.get("parent") == part and name not in tail and (more := hull(name)):
+                    points += (np.array(more) @ turned(*p["rot"]).T + p["at"]).tolist()
+            return points
+
+        before, part = [], parts[tail[0]].get("parent")
+        while part:
+            before.insert(0, part)
+            part = parts[part].get("parent")
+        count = max((len(v) for e in series.values() if isinstance(e, dict) for v in e.values() if isinstance(v, list)), default=1)
+        ends, bent, raised = {}, {link: [] for link in tail}, set()
+        for link in tail:                                                # (es zählt die hintere Hälfte eines Glieds: Wo es ansetzt, bestimmt das vorige)
+            points = np.array(hull(link) or [[0, 0, 0]], float)
+            ends[link] = points[points[:, 2] >= points[:, 2].max() / 2].T
+        for i in range(count):
+            m, at, over = np.eye(3), np.zeros(3), 0.0                    # (`over`: so weit hob er sich bisher – das nächste Glied holt es ein, soweit der Boden es lässt)
+            for part in before:
+                turn, place, size = now(part, i)
+                at, m = at + m @ place, m @ turned(*turn) * size
+            for link in tail:
+                (told, y, z), place, size = now(link, i)
+                at, x = at + m @ place, told - over
+                depth = lambda x: (m[1] @ (turned(x, y, z) * size) @ ends[link]).max() + at[1]  # noqa: B023, E731
+                if lies or depth(x) > ground:
+                    steps = [x + k / 10 for k in range(-12 if lies else 0, 17)]
+                    up = next((k for k, s in enumerate(steps) if depth(s) <= ground), None)
+                    if not up:                                           # (schon der Anfang des Glieds liegt zu tief oder zu hoch)
+                        x = min(steps, key=depth) if up is None else steps[0]
+                    else:
+                        low, x = steps[up - 1], steps[up]
+                        for _ in range(9):
+                            half = (low + x) / 2
+                            low, x = (half, x) if depth(half) > ground else (low, half)
+                if abs(x - told) > 1e-6:
+                    raised.add(link)
+                bent[link].append(x - parts[link]["rot"][0])
+                over, m = over + x - told, m @ turned(x, y, z) * size
+        return {**series, **{link: {**series.get(link, {}), "rx": bent[link]} for link in raised}}
+
     def aimed_bites(self, neck):
         """Der gezielte Biss (DragonEntityMotion.snapBite, „dip“): Der Export kennt nur den geradeaus. Was Hals, Kopf und Brust anders machen, wenn es hinab zu einem
         kleinen Gegner geht oder hinauf zu einem fliegenden, spielt als eigene Geste daneben – ein Vielfaches des Bisses selbst, im Verhältnis der Zahlen aus Java."""
@@ -1221,7 +1284,9 @@ class Look:
         if not cub:
             return
         if cub[0]["m"] == self.main or self.own_young:
-            grown = {} if self.own_young else self.nodes(self.shot["looks"]["base"])[0].get("parts", {})
+            # Was die Großen an Größe schon haben, bringt die Ruhe mit, auch dem eigenen Modell der Jungen. (Bis 1.0.11 zählte es dort doppelt: Fohlen standen mit den Hufen im
+            # Boden, Eselfohlen schwebten, und der Geistling war doppelt so groß und steckte drei Blöcke tief in der Erde.)
+            grown = self.nodes(self.shot["looks"]["base"])[0].get("parts", {})
             size = {p: rnd(c["sx"] / grown.get(p, {}).get("sx", 1), 3) for p, c in cub[0].get("parts", {}).items() if "sx" in c}
         else:
             names = {p["name"] for p in self.shot["models"][self.main]["geometry"]}
