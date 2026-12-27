@@ -85,8 +85,11 @@ public final class BloodMoon {
     static final long WARN = 11200L;
     /** Frühestens an diesem Tag (die erste Woche einer Welt bleibt ruhig). */
     public static final long FIRST_DAY = 8L;
-    /** So viel wahrscheinlicher wird aus einem Monster ein Blutmondsplitter (wenn ein Spieler es besiegt). */
-    public static final float SHARD_CHANCE = 0.05f;
+    /**
+     * So wahrscheinlich lässt ein Monster des Blutmonds einen Splitter fallen (wenn ein Spieler es besiegt): etwa eines von 67. Bis 1.0 war es
+     * jedes zwanzigste, beim Spielen zu viel. Andere Quellen gibt es nicht.
+     */
+    public static final float SHARD_CHANCE = 0.015f;
     /** So viele Monster dürfen um einen Spieler sein, bis keine neuen mehr kommen. */
     static final int CROWD = 14;
     /** So viele Monster muss man in einer Blutmondnacht besiegen. */
