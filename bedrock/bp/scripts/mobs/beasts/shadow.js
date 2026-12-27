@@ -12,6 +12,7 @@ import { deal, fling, middle } from "../strike.js";
 import { due, effect, often, propel, slow } from "./lib.js";
 
 beast("kingdomsatwar:night_ram", {
+  passing: ["lowered"],
   arts: {
     charge: {
       windup: 30, recover: 10, cooldown: [110, 60], first: 40, reach: [5, 16], level: 3, ground: true, sight: true, lock: 6, longest: 90,
@@ -115,7 +116,7 @@ beast("kingdomsatwar:crystal_crawler", {
 });
 
 beast("kingdomsatwar:soul_heron", {
-  range: 24, sure: true,
+  range: 24, sure: true, passing: ["flying"],
   arts: {
     buffet: {
       clip: "buffet", windup: 10, recover: 8, cooldown: [82, 60], reach: [0, 2.4], ready: () => often(1 / 3),

@@ -5,13 +5,13 @@
 //   stoneOf(opfer)     0–99
 //
 // Ein Spieler sieht den Stein vom Rand des Bildschirms her wachsen („kaw:stein“, tools/kaw/szenen.py); ganz versteinert deckt er fast alles zu.
-import { system } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
 import { clear, give, left, level } from "../core/effects.js";
 import { sound } from "../core/fx.js";
 import { digits, mark } from "../core/screen.js";
 import { actionbar, t } from "../core/text.js";
-import { every, later } from "../core/time.js";
+import { every, guard, later } from "../core/time.js";
 import { dust } from "./fx.js";
 import { height, middle } from "./strike.js";
 
@@ -75,3 +75,5 @@ every(3, () => {
     else stones.delete(id), clear(entry.victim, "petrifying"), veil(entry.victim, 0);
   }
 }, "Versteinerung");
+// Nach dem Tod ist der Stein fort, wie in Java
+world.afterEvents.entityDie.subscribe(guard("Stein nach dem Tod", ({ deadEntity }) => stones.delete(deadEntity.id) && deadEntity.isValid && veil(deadEntity, 0)));

@@ -272,6 +272,9 @@ mind(KOBOLD, {
     const now = system.currentTick, sack = sackOf(mob), comes = mob.hasTag(FRESH);
     mob.removeTag(FRESH);
     if (sack.length) keep(mob, sack);
+    // (endete die Welt, während er schlich oder grub, stünde er sonst weiter so da)
+    for (const stance of ["prowl", "dig"]) pose(mob, stance, false);
+    mob.triggerEvent("kaw:heard");
     return { rest: now, flees: 0, away: sack.length ? now + GETAWAY : undefined, searchAt: now + randInt(10, 60), comes, leaves: false };
   },
   decide(body) {

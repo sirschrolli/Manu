@@ -42,7 +42,7 @@ export function dungeon(name, skills, { struck, stay, ...more } = {}) {
     return undefined;
   });
   beast(`kingdomsatwar:${name}`, {
-    sure: true, ...more, arts,
+    sure: true, passing: ["flag_blend"], ...more, arts,                       // („flag_blend“: eingeigelt, gerollt, hinter dem Schild – die wenigsten haben es)
     struck(f, victim, hit) {
       if (f.phase !== "idle") return;
       if (clipTicks(name, "attack")) play(f.mob, "attack");              // (Frostgeist, Funkenteufel, Knochenrufer und Klagegeist holen nicht aus: Sie haben nur ihre Künste)

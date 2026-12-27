@@ -23,6 +23,7 @@ function shade(mob) {
   return undefined;
 }
 beast("kingdomsatwar:cave_troll", {
+  passing: ["petrifying"],
   arts: {
     // Die Sonne brennt: Er stampft in den nächsten Schatten, was immer er gerade jagte
     shade: {
@@ -89,6 +90,7 @@ const roar = {
   act: () => false,
 };
 beast("kingdomsatwar:yeti", {
+  passing: ["holding"],
   arts: {
     roar,
     ice: {

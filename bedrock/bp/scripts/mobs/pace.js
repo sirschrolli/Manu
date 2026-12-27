@@ -1,8 +1,17 @@
 // Das Tempo eines Wesens: Jede Ursache (Temperament, Raserei, Festhalten …) meldet ihren Faktor, hier werden sie malgenommen – auch mit dem, was
 // Langsamkeit und Schnelligkeit gerade ausmachen: Setzt man das Tempo selbst, gelten sie im Spiel sonst nicht mehr.
+import { read, write } from "../core/store.js";
+
 /** Kennung -> Map(Ursache -> Faktor) */
 const causes = new Map();
 const PARTS = ["minecraft:movement", "minecraft:underwater_movement"], WINGS = "minecraft:flying_speed", STILL = 1e-4;
+/** Eigenschaft am Wesen: So viel schneller oder langsamer ist es für immer (an Land, unter Wasser) – die Rasenden eines Dungeons, der Verfolger –, auch neu geladen. */
+const NATURE = "kaw:pace", PLAIN = PARTS.map(() => 1);
+const natures = new Map();
+function natureOf(mob) {
+  if (!natures.has(mob.id)) natures.set(mob.id, read(mob, NATURE, PLAIN));
+  return natures.get(mob.id);
+}
 
 const factor = id => [...(causes.get(id)?.values() ?? [])].reduce((a, b) => a * b, 1);
 /** Je Stufe 15 % langsamer oder 20 % schneller, wie das Spiel es rechnet. */
@@ -22,13 +31,13 @@ function wings(mob, held) {
 }
 
 function apply(mob) {
-  const own = factor(mob.id), wanted = own && own * effects(mob);
-  for (const name of PARTS) {
+  const own = factor(mob.id), wanted = own && own * effects(mob), nature = natureOf(mob);
+  PARTS.forEach((name, i) => {
     const part = mob.getComponent(name);
-    if (!part) continue;
-    const goal = part.defaultValue * wanted;
+    if (!part) return;
+    const goal = part.defaultValue * wanted * nature[i];
     if (Math.abs(part.currentValue - goal) > 1e-3) part.setCurrentValue(goal);
-  }
+  });
   wings(mob, !own);
 }
 
@@ -45,7 +54,24 @@ export function pace(mob, cause, value = 1) {
 
 /** Ab und zu rufen: Das Spiel setzt das Tempo zurück, wenn ein Wesen seine Laune oder sein Alter wechselt. */
 export function keepPace(mob) {
-  if (causes.get(mob.id)?.size) apply(mob);
+  if (causes.get(mob.id)?.size || natureOf(mob).some(share => share !== 1)) apply(mob);
 }
 
-export const forgetPace = id => causes.delete(id);
+/** Es ist eben erschienen: Hat es der, der es rief, schneller oder langsamer gemacht als seinesgleichen, bleibt es das, solange es lebt. (Sonst wäre es mit der ersten Kunst wieder wie alle anderen.) */
+export function ownPace(mob) {
+  if (mob.getEffect("slowness") || mob.getEffect("speed")) return;                   // (das ist kein eigenes Tempo, das vergeht)
+  const own = PARTS.map(name => {
+    const part = mob.getComponent(name), share = part?.defaultValue > 0 ? part.currentValue / part.defaultValue : 1;
+    return share > 0 && Math.abs(share - 1) > 0.01 ? share : 1;
+  });
+  if (own.every(share => share === 1)) return;
+  write(mob, NATURE, own);
+  natures.set(mob.id, own);
+}
+/** Es wurde eben geladen: Hielt die Welt an, während etwas es festhielt, steht dieses Tempo noch an ihm, und niemand weiß mehr davon. Ab jetzt gilt nur, was gemeldet ist. */
+export const renewPace = apply;
+
+export function forgetPace(id) {
+  causes.delete(id);
+  natures.delete(id);
+}

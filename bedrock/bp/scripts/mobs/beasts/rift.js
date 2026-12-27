@@ -81,7 +81,7 @@ const lash = side => ({
   },
 });
 beast("kingdomsatwar:chorus_maw", {
-  sure: true, range: 18,
+  sure: true, range: 18, passing: ["open"],
   arts: {
     bite: {
       clip: "bite", windup: 5, recover: 7, cooldown: [10, 10], reach: [0, 2.6],
@@ -145,6 +145,7 @@ function blink(mob, spot, look) {
   return true;
 }
 beast("kingdomsatwar:distortling", {
+  passing: ["since_blink"],
   arts: {
     blink: {
       windup: 4, recover: 3, cooldown: [57, 50], reach: [4.5, 24], ready: () => often(1 / 8), root: false,
@@ -263,7 +264,7 @@ beast("kingdomsatwar:shard_warden", {
 
 // Leerenschlund: kreist über seiner Beute, kommt heran, reißt das Maul auf und saugt; ist sie am Maul, schnappt er zu. Danach hält er wieder Abstand.
 beast("kingdomsatwar:void_maw", {
-  sure: true, range: 28,
+  sure: true, range: 28, passing: ["open"],
   arts: {
     // (für sich allein nur in Proben: Er beißt am Ende des Sogs)
     bite: {

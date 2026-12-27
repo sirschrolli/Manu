@@ -88,7 +88,8 @@ const stony = (mob, on) => mob.isValid && mob.setProperty("kingdomsatwar:stone",
 
 beast(BASILISK, {
   color: GAZE,
-  arts: { stare },
+  arts: { stare }, passing: ["spread"],
+  start: (f, fresh) => void (fresh || stony(f.mob, false)),                  // (endete die Welt, während er Stein war, weiß es niemand mehr)
   guard(f, hit) {
     if (f.phase !== "act" || f.b === undefined) return;
     hit.amount *= 1.33;

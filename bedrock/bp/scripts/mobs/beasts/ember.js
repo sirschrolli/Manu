@@ -52,7 +52,7 @@ const wormArts = {
   },
 };
 beast("kingdomsatwar:ember_wyrm", {
-  sure: true, arts: wormArts,
+  sure: true, arts: wormArts, passing: ["rear"],
   think(f, foe) {
     const { mob } = f, lava = inLava(mob);
     if (lava !== f.data.lava) pose(mob, "in_lava", (f.data.lava = lava));

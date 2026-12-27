@@ -156,7 +156,7 @@ function alarm(mob, foe) {
 const horns = {};
 
 beast(CENTAUR, {
-  peaceful: true, range: FAR, might: 6, arts: { ride, roam },
+  peaceful: true, range: FAR, might: 6, arts: { ride, roam }, passing: ["aim"],
   think: (f, foe) => void (!foe && !f.mob.getComponent("minecraft:leashable")?.isLeashed && due(f, "trupp", 20) && wander(f)),
   foe(f) {
     const { mob } = f, known = knownFoe(mob, FAR);

@@ -8,6 +8,7 @@ import { pace } from "../pace.js";
 import { due, effect, often, slow, sunlit } from "./lib.js";
 
 beast("kingdomsatwar:werewolf", {
+  passing: ["run"],
   arts: {
     howl: {
       clip: "howl", windup: 34, recover: 3, cooldown: [566, 400], first: 100, reach: [6, 24], sight: true,

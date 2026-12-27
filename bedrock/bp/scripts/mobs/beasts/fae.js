@@ -68,6 +68,9 @@ touch(FAIRY, [{
   },
 }]);
 
+// (endete die Welt mitten in ihrem Tanz, tanzte sie sonst bis zur nächsten Blume)
+kind(FAIRY, { load: fairy => pose(fairy, "dancing", false) });
+
 // ------------------------------------------------------------------------------------------- Irrlichter
 const fading = new Map();
 kind("kingdomsatwar:will_o_wisp", {

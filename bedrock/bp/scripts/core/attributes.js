@@ -39,6 +39,11 @@ const state = player => {
   return found;
 };
 world.afterEvents.playerLeave.subscribe(event => states.delete(event.playerId));
+// Wer im Dunkeln ging, kommt mit unserer Nachtsicht wieder (kein Trank hält so lange, und die eines Befehls meist noch länger): Ob sie ihm noch zusteht, zeigt der nächste Blick
+world.afterEvents.playerSpawn.subscribe(guard("Werte: Umgebung", ({ player, initialSpawn }) => {
+  const left = initialSpawn ? player.getEffect("night_vision")?.duration ?? 0 : 0;
+  if (left > 20 * 60 * 60 && left <= LONG) state(player).sees = true;
+}));
 
 // ------------------------------------------------------------------------------------------------ Rüstung und Härte
 /** Rüstung und Härte, wie sie wirklich zählen: { armor, toughness } mit allem, { worn, hard } nur vom Getragenen. Höchstens 60 und 20: Die Java-Mod hebt Minecrafts Grenze von 30 (RangedAttributeMixin). */

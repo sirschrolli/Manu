@@ -204,6 +204,8 @@ kind(CRAB, {
       calms.set(mate.id, system.currentTick + ANGER);
     }
   },
+  // (endete die Welt, während sie zornig war, wüsste niemand mehr, dass sie sich beruhigen soll, und sie griffe für immer jeden an)
+  load: mob => void (calms.has(mob.id) || mob.triggerEvent("kaw:calm")),
   die: mob => (clacks.delete(mob.id), calms.delete(mob.id)),
 });
 afterDamage("Riesenkrabbe", hit => hit.melee && hit.attacker?.isValid && hit.attacker.typeId === CRAB && play(hit.attacker, "attack"));

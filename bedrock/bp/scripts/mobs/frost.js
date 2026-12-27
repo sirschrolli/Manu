@@ -1,6 +1,6 @@
 // Kälte: Java zählt mit, wie durchgefroren jemand ist. Bedrock verrät diesen Zähler nicht, darum läuft hier ein eigener – wer friert, wird langsamer, und wer
 // durchgefroren ist, verliert dazu alle zwei Sekunden ein halbes Herz, bis er sich aufgewärmt hat. Leder, Werwolfspelz und Eisschuppen halten warm.
-import { system } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { effect } from "../core/combat.js";
 import { every } from "../core/time.js";
 import { sparks } from "./fx.js";
@@ -64,3 +64,5 @@ every(EVERY, () => {
     if (system.currentTick % 40 < EVERY) entity.applyDamage(1, { cause: "freezing" });
   }
 }, "Kälte");
+// Wer stirbt, kommt mit warmen Gliedern wieder
+world.afterEvents.entityDie.subscribe(({ deadEntity }) => cold.delete(deadEntity.id));

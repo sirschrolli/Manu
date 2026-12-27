@@ -4,7 +4,7 @@
 // jeden Tick laufen nur die Künste, die gerade ausgeführt werden.
 import { system, world } from "@minecraft/server";
 import { ARCHERS, ARMED, FAMILIES, MEMBERS, MOVES, ODD, RULES, STEADY, TEMPERS } from "../data/combat.js";
-import { play } from "../core/body.js";
+import { hasPose, play, pose } from "../core/body.js";
 import { alive, health } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { kind } from "../core/kinds.js";
@@ -16,7 +16,7 @@ import { foeOf, forget, isEnemy, nearestDistance, sees, valid } from "./foes.js"
 import { dust, javaName, snd, sparks, voice } from "./fx.js";
 import { toughen } from "./hardness.js";
 import { halt } from "./beasts/lib.js";
-import { forgetPace, keepPace, pace } from "./pace.js";
+import { forgetPace, keepPace, ownPace, pace, renewPace } from "./pace.js";
 import { isArtArrow } from "./shots.js";
 import { deal, dealing, height, knock, might, propel, touch, victims } from "./strike.js";
 
@@ -50,7 +50,7 @@ export function arts(entries) {
  * `first` (Wartezeit nach dem Erscheinen). Sie warten nur auf ihre eigene Abklingzeit. `foe(f)` sucht sein Ziel selbst aus (für Wesen, die nicht
  * auf Spieler losgehen), `might` ist sein Hieb (für Friedliche, die nicht in der Liste der Feinde stehen), `flies`: Es schwebt und muss bei Künsten,
  * die es festhalten, auch in der Luft stehen bleiben. `instead(f, victim)`: Gibt es wahr zurück, unterbleibt der gewöhnliche Hieb (noch vor dem Schaden:
- * hier nichts verändern, nur mit `soon` etwas beginnen).
+ * hier nichts verändern, nur mit `soon` etwas beginnen). `passing`: Haltungen, die ihm nur eine Kunst oder ein Augenblick gibt – frisch geladen hat es keine davon.
  */
 export function beast(ids, definition) {
   for (const id of [ids].flat()) {
@@ -114,10 +114,19 @@ export class Fight {
     if (fresh) {
       style = this.familyName && big(mob) ? rollStyle(this.familyName, armedFromAfar(mob, this.familyName)) : { temper: null, move: null, tempo: 1 };
       write(mob, STYLE, style);
+      ownPace(mob);
     }
     this.setStyle(style);
     if (fresh) toughen(mob, style.temper === "ANFUEHRER" ? 1.15 : 1);              // (in Java addiert: das Doppelte und noch drei Zehntel)
+    else this.recover();
     this.beast.start?.(this, fresh);
+  }
+
+  /** Eben geladen: Endete die Welt mitten in einer Kunst, ist es gespeichert, wie es da gerade stand – festgehalten, mit gesenktem Kopf, im Panzer –, und die Kunst, die es wieder freigäbe, gibt es
+   *  nicht mehr. */
+  recover() {
+    renewPace(this.mob);
+    for (const name of this.beast.passing ?? []) if (hasPose(this.mob, name)) pose(this.mob, name, false);
   }
 
   setStyle(style) {
