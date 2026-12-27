@@ -8,18 +8,18 @@ const MOD = "kingdomsatwar:", say = text => console.warn(`[KAW] Gehalten: ${text
 
 probe("druck_hand", async ({ equal, player, dimension, at, wait }) => {
   const { me, act } = await player(), bag = me.getComponent("minecraft:inventory").container;
-  let told = 0;
-  const count = world.afterEvents.itemUse.subscribe(({ source }) => void (source.id === me.id && told++));
-  /** Drückt und hält: `n` Meldungen im Abstand von fünf Ticks (`useItemInSlot` eines Probenspielers kennt eine eigene Pause, darum meldet er es nicht jedes Mal) */
+  let told = [];
+  const count = world.afterEvents.itemUse.subscribe(({ source }) => void (source.id === me.id && told.push(system.currentTick)));
+  /** Drückt und hält: `n` Versuche, einer je Tick oder zwei (`useItemInSlot` eines Probenspielers kennt eine eigene Pause, es kommt also nur ein Teil an). Gibt zurück, wie viele davon
+   *  neue Drücke sind: solche, denen acht Ticks lang keiner vorausging */
   const hold = async n => {
-    told = 0;
+    told = [];
     for (let i = 0; i < n; i++) {
-      const at = system.currentTick;
       await act("use", 0);
-      while (system.currentTick - at < 5) await wait(1);
+      await wait(1);
     }
-    await wait(4);
-    return told;
+    await wait(12);
+    return told.filter((tick, i) => !i || tick - told[i - 1] > 8).length;
   };
   try {
     for (const place of Object.keys(worn(me))) unequip(me, Number(place));
@@ -32,12 +32,12 @@ probe("druck_hand", async ({ equal, player, dimension, at, wait }) => {
     await wait(10);
     equal([pieces(me), bag.getItem(0)?.typeId], [[first.slice(MOD.length)], undefined], "angelegt");
     bag.setItem(0, new ItemStack(second));
-    const reports = await hold(4);
-    say(`die gehaltene Taste kam ${reports}-mal an`);
-    equal([pieces(me), bag.getItem(0)?.typeId], [[second.slice(MOD.length)], first], "einmal getauscht, nicht hin und her");
-    await wait(10);
-    await hold(1);
-    equal([pieces(me), bag.getItem(0)?.typeId], [[first.slice(MOD.length)], second], "der nächste Druck tauscht wieder");
+    let turned = 0;
+    for (const n of [16, 1]) {
+      const fresh = await hold(n), worn = (turned += fresh) % 2 ? [second, first] : [first, second];
+      say(`${n} Versuche, ${told.length} kamen an, davon neu gedrückt: ${fresh}`);
+      equal([pieces(me), bag.getItem(0)?.typeId], [[worn[0].slice(MOD.length)], worn[1]], `getauscht wird einmal je Druck (${told.map(tick => tick - told[0])})`);
+    }
   } finally {
     world.afterEvents.itemUse.unsubscribe(count);
     for (const place of Object.keys(worn(me))) unequip(me, Number(place));
