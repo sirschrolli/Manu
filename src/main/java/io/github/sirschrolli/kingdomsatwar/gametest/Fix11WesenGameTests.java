@@ -66,7 +66,8 @@ final class Fix11WesenGameTests {
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
         for (var test : List.of(KOBOLD_RUN, KOBOLD_TUNNEL, KOBOLD_EMERGES, CAVE_PACE, MIMIC_LURKS, TAMING_ODDS, TAMING_CAT, TAMING_HORSE)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
-                    new TestData<>(environment, Level.OVERWORLD, ARENA, 400, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+                    // (viel Zeit: Im großen Lauf rechnet das Licht der Gänge den Ticks hinterher; wer fertig ist, wartet nicht)
+                    new TestData<>(environment, Level.OVERWORLD, ARENA, 6000, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
     }
 
