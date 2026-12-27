@@ -105,14 +105,14 @@ final class Fix11GameTests {
             net.minecraft.world.entity.Mob first = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.HUSK, 5, 2, 5);
             first.hurtServer(level, spell, 1.0f);
             helper.assertValueEqual(StaffMastery.xp(staff), StaffMastery.HIT_XP, "Erfahrung nach einem Treffer");
-            first.setInvulnerableTime(0);
+            first.damageCooldownTime = 0;
             first.hurtServer(level, spell, 1000.0f);
             int xp = 2 * StaffMastery.HIT_XP + StaffMastery.KILL_XP;
             helper.assertValueEqual(StaffMastery.xp(staff), xp, "Erfahrung nach dem Tod des Mobs");
             // getroffen, dann verbrannt
             net.minecraft.world.entity.Mob second = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.HUSK, 5, 2, 3);
             second.hurtServer(level, spell, 1.0f);
-            second.setInvulnerableTime(0);
+            second.damageCooldownTime = 0;
             second.hurtServer(level, level.damageSources().onFire(), 1000.0f);
             xp += StaffMastery.HIT_XP + StaffMastery.KILL_XP;
             helper.assertValueEqual(StaffMastery.xp(staff), xp, "Erfahrung, wenn der Mob danach verbrennt");
@@ -134,7 +134,7 @@ final class Fix11GameTests {
             fourth.thunderHit(level, bolt);
             helper.assertValueEqual(StaffMastery.xp(staff), xp, "Erfahrung für einen Blitz, der nicht aus dem Stab kam");
             StaffMastery.mark(bolt);
-            fourth.setInvulnerableTime(0);
+            fourth.damageCooldownTime = 0;
             net.neoforged.neoforge.event.EventHooks.onEntityStruckByLightning(fourth, bolt);
             fourth.thunderHit(level, bolt);
             xp += StaffMastery.HIT_XP;

@@ -1,6 +1,6 @@
 ﻿KINGDOMS AT WAR – DRAGON WARFARE: DEIN EIGENER SERVER
 =====================================================
-Für die Mod 1.0 Beta 17.3, Minecraft 26.3, NeoForge 26.3.0.98
+Für die Mod 1.1, Minecraft 26.3, NeoForge 26.3.0.98
 
 
 WAS DU BRAUCHST
