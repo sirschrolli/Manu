@@ -308,8 +308,9 @@ define("petrifying", { harmful: true, milk: false, vanilla: [["slowness"]], stat
 const MOVES = [InputPermissionCategory.Movement, InputPermissionCategory.Jump, InputPermissionCategory.Mount];
 const allow = (player, free) => isPlayer(player) && MOVES.forEach(move => player.inputPermissions.setPermissionCategory(move, free));
 define("petrified", { harmful: true, milk: false, vanilla: [["slowness", () => 9], ["mining_fatigue", () => 4]], start: entity => allow(entity, false), end: entity => allow(entity, true) });
-// Schließt sich die Welt, meldet das Spiel nicht mehr, dass jemand geht: Die Wirkung steht dann oft nicht im Spielstand, die gesperrten Tasten aber merkt es sich selbst, und wer versteinert war,
-// käme nie mehr vom Fleck. Wer es beim Betreten nicht (mehr) ist, darf also gehen.
+// Schließt sich die Welt, meldet das Spiel nicht mehr, dass jemand geht (gemessen: tests/lang/weltende.js): Dann wird hier gesichert, sonst wäre der eben getrunkene Trank danach fort.
+system.beforeEvents.shutdown.subscribe(guard("Wirkungen sichern", () => holders.forEach(holder => save(holder))));
+// Stand nichts im Spielstand, die gesperrten Tasten merkt sich das Spiel selbst: Wer versteinert war, käme nie mehr vom Fleck. Wer es beim Betreten nicht (mehr) ist, darf also gehen.
 world.afterEvents.playerSpawn.subscribe(guard("Versteinerung lösen", ({ player, initialSpawn }) => initialSpawn && !level(player, "petrified") && allow(player, true)));
 
 onDamage("Wirkungen: Angreifer", 20, hit => {
