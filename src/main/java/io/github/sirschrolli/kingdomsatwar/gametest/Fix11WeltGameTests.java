@@ -10,8 +10,15 @@ import io.github.sirschrolli.kingdomsatwar.season.Season;
 import io.github.sirschrolli.kingdomsatwar.season.SeasonCalendar;
 import io.github.sirschrolli.kingdomsatwar.season.Seasons;
 import io.github.sirschrolli.kingdomsatwar.season.Thaw;
+import io.github.sirschrolli.kingdomsatwar.urmeer.SinkingBoats;
+import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerDimension;
+import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -24,12 +31,22 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.boat.ChestBoat;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BaseSpawner;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.SpawnData;
@@ -43,12 +60,14 @@ import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * Tests zu den Wünschen für Version 1.1, was die Welt angeht: Tauwetter, lange Jahreszeiten, Spawner bei Licht. Sie stellen den Tag der Jahreszeiten und laufen darum in einem
+ * Tests zu den Wünschen für Version 1.1, was die Welt angeht: Tauwetter, lange Jahreszeiten, Spawner bei Licht, keine Boote im Urmeer. Sie stellen den Tag der Jahreszeiten und laufen darum in einem
  * eigenen Durchgang.
  */
 final class Fix11WeltGameTests {
@@ -63,16 +82,94 @@ final class Fix11WeltGameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPAWNERS =
             ModGameTests.TEST_FUNCTIONS.register("fix11_lit_spawners", () -> Fix11WeltGameTests::spawners);
 
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOATS =
+            ModGameTests.TEST_FUNCTIONS.register("fix11_sinking_boats", () -> Fix11WeltGameTests::boats);
+
     private Fix11WeltGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event) {
         Holder<TestEnvironmentDefinition<?>> environment = event.registerEnvironment(KingdomsAtWar.id("fix11_welt"));
-        for (var test : List.of(THAW, CALENDAR, SPAWNERS)) {
+        for (var test : List.of(THAW, CALENDAR, SPAWNERS, BOATS)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
-                    new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+                    new TestData<>(environment, Level.OVERWORLD, ARENA, 300, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
+    }
+
+    /**
+     * Ein Truhenboot geht unter: Erst läuft es voll und trägt noch, dann wirft es ab, wer darin sitzt, sinkt und zerbricht – und alles, was in
+     * der Truhe lag, treibt danach als Gegenstand herum. Zu Wasser lassen darf man Boote überall, nur nicht im Urmeer.
+     */
+    private static void boats(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 8, 6, 8)) {
+            boolean wall = pos.getX() == 0 || pos.getX() == 8 || pos.getZ() == 0 || pos.getZ() == 8 || pos.getY() == 0;
+            helper.setBlock(pos, wall ? Blocks.STONE : Blocks.WATER);
+        }
+        ChestBoat boat = helper.spawn(EntityTypes.OAK_CHEST_BOAT, new BlockPos(4, 7, 4));
+        boat.setItem(0, new ItemStack(Items.DIAMOND, 64));
+        boat.setItem(5, new ItemStack(Items.EMERALD, 17));
+        boat.setItem(26, new ItemStack(Items.IRON_SWORD));
+        Mob rider = helper.spawn(ModEntities.FARM_PIG.get(), new BlockPos(4, 8, 4));
+        helper.assertTrue(rider.startRiding(boat, true, false), "Das Schwein steigt nicht ein");
+
+        ServerLevel sea = level.getServer().getLevel(UrmeerDimension.LEVEL);
+        helper.assertTrue(refused(sea) && !refused(level), "Boote lassen sich im Urmeer setzen oder in der Oberwelt nicht");
+
+        double[] height = new double[2];
+        int[] ticks = new int[1];
+        List<String> problems = new ArrayList<>();
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(level.getFluidState(boat.blockPosition()).is(FluidTags.WATER) && boat.hasPassenger(rider), "Das Boot schwimmt nicht: " + boat.position());
+            height[0] = boat.getY();
+            // (jeden Tick einmal, bis alles stimmt)
+            helper.succeedWhen(() -> {
+                if (!boat.isRemoved()) {
+                    height[1] = boat.getY();
+                    SinkingBoats.sink(level, boat);
+                    if (++ticks[0] == SinkingBoats.FILLING - 5 && !(boat.hasPassenger(rider) && boat.getY() > height[0] - 0.8)) {
+                        problems.add("Das Boot sinkt, bevor es vollgelaufen ist");
+                    }
+                    if (ticks[0] == SinkingBoats.FILLING + 3 && (boat.hasPassenger(rider) || rider.startRiding(boat, true, false))) {
+                        problems.add("Im sinkenden Boot sitzt noch jemand");
+                    }
+                }
+                helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+                helper.assertTrue(boat.isRemoved(), "Das Boot ist nach " + ticks[0] + " Ticks noch da");
+                helper.assertTrue(height[1] < height[0] - 1.5, "Das Boot ist nicht gesunken: von " + height[0] + " auf " + height[1]);
+                helper.assertTrue(rider.isAlive(), "Das Schwein ist mit untergegangen");
+                Map<Item, Integer> found = new HashMap<>();
+                for (ItemEntity item : helper.getEntities(EntityTypes.ITEM)) {
+                    found.merge(item.getItem().getItem(), item.getItem().getCount(), Integer::sum);
+                    helper.assertTrue(item.getY() > height[0] - 1.5, item.getItem() + " treibt nicht oben");
+                }
+                helper.assertTrue(found.getOrDefault(Items.DIAMOND, 0) == 64 && found.getOrDefault(Items.EMERALD, 0) == 17
+                        && found.getOrDefault(Items.IRON_SWORD, 0) == 1 && found.getOrDefault(Items.CHEST, 0) == 1, "Aus der Truhe fehlt etwas: " + found);
+                helper.getEntities(EntityTypes.ITEM).forEach(Entity::discard);
+                rider.discard();
+                for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 8, 6, 8)) {
+                    helper.setBlock(pos, Blocks.AIR);
+                }
+            });
+        });
+    }
+
+    /** Darf jemand in dieser Welt kein Boot setzen? */
+    private static boolean refused(ServerLevel level) {
+        Player player = new Player(level, new GameProfile(UUID.randomUUID(), "test-bootsmann")) {
+            @Override
+            public GameType gameMode() {
+                return GameType.SURVIVAL;
+            }
+
+            @Override
+            public boolean isClientAuthoritative() {
+                return false;
+            }
+        };
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BAMBOO_RAFT));
+        return NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickItem(player, InteractionHand.MAIN_HAND)).isCanceled();
     }
 
     /**

@@ -110,6 +110,7 @@ public class ModLanguageProvider extends LanguageProvider {
         AdventureLang.register(this::text);
         BloodMoonLang.register(this::text);
         SeasonLang.register(this::text);
+        UrmeerLang.register(this::text);
         MeteorLang.register(this::text);
         FestivalLang.register(this::text);
         KnightLang.register(this::text);
