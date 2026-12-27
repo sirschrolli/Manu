@@ -73,6 +73,8 @@ public class WaystoneCompassScreen extends Screen implements UiTheme.ParchmentSt
     private static final float DIAL_CY = DIAL_Y + 48.5f;
     private static final float MARKER_R = 43.0f;
     private static final float LETTER_R = 30.0f;
+    /** So weit außen sitzt der kleine Stein des Weltspawns (auf dem Blatt, innerhalb der Lünette). */
+    private static final float SPAWN_R = 37.0f;
     private static final int BUTTON_W = 84;
     private static final int BUTTON_H = 14;
     private static final int BUTTON_Y = 160;
@@ -337,6 +339,10 @@ public class WaystoneCompassScreen extends Screen implements UiTheme.ParchmentSt
                     mouseX, mouseY);
         } else if (hovered >= 0 && hovered < entries.size()) {
             g.setTooltipForNextFrame(this.font, this.tooltip(waypoints, hovered), Optional.empty(), mouseX, mouseY);
+        } else if (this.overSpawn(mouseX, mouseY)) {
+            g.setTooltipForNextFrame(this.font, List.of(Component.translatable("gui.kingdomsatwar.waystone_compass.spawn"),
+                    this.where(this.minecraft.level.getRespawnData().globalPos(), false).copy().withStyle(ChatFormatting.GRAY)), Optional.empty(),
+                    mouseX, mouseY);
         } else if (this.overButton(mouseX, mouseY)) {
             g.setTooltipForNextFrame(this.font, Component.translatable("gui.kingdomsatwar.waystone_compass.clear_hint"), mouseX, mouseY);
         }
@@ -470,10 +476,22 @@ public class WaystoneCompassScreen extends Screen implements UiTheme.ParchmentSt
             }
         }
 
-        // die Nadel: schwingt zum Ziel und federt nach
+        // der Weltspawn: ein weißer Stein, wenn kein Wegstein an derselben Stelle glänzt
+        Float spawn = this.spawnBearing();
+        if (spawn != null) {
+            int mx = Math.round(cx + Mth.sin(spawn) * SPAWN_R - 0.5f);
+            int my = Math.round(cy - Mth.cos(spawn) * SPAWN_R - 0.5f);
+            g.fill(mx - 1, my - 1, mx + 2, my + 2, 0xFF182629);
+            g.fill(mx - 1, my, mx + 2, my + 1, 0xFFF4ECD8);
+            g.fill(mx, my - 1, mx + 1, my + 2, 0xFFF4ECD8);
+        }
+
+        // die Nadel: schwingt zum Ziel und federt nach. Ohne Ziel (oder wenn es in einer anderen Welt liegt) zeigt sie nach Norden, zum
+        // roten Buchstaben – vor 1.1 zeigte sie zum Weltspawn, und das sah immer falsch aus.
         Waypoints.Waypoint target = waypoints.target();
-        Float aim = target != null ? this.bearing(target.pos()) : this.spawnBearing();
-        if (aim != null && this.atTarget(target)) {
+        Float there = target != null ? this.bearing(target.pos()) : null;
+        Float aim = there != null ? there : Float.valueOf(WaystoneCompass.north(this.minecraft.player == null ? 180.0f : this.minecraft.player.getYRot()) * Mth.TWO_PI);
+        if (there != null && this.atTarget(target)) {
             aim = null;
         }
         float dt = this.lastFrame == 0L ? 0.0f : Mth.clamp((now - this.lastFrame) / 1000.0f, 0.0f, 0.05f);
@@ -486,17 +504,24 @@ public class WaystoneCompassScreen extends Screen implements UiTheme.ParchmentSt
         float diff = Mth.wrapDegrees((goal - this.needle) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
         this.needleSpeed += (55.0f * diff - 7.5f * this.needleSpeed) * dt;
         this.needle += this.needleSpeed * dt;
-        this.drawNeedle(g, cx, cy, this.needle, target != null);
+        this.drawNeedle(g, cx, cy, this.needle, there != null);
         g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, Math.round(cx - 0.5f) - HUB / 2, Math.round(cy - 0.5f) - HUB / 2, HUB_U, HUB_V, HUB, HUB,
                 TEX_W, TEX_H);
     }
 
-    /** Wo der Spawn liegt (wie beim Kompass von Minecraft) – {@code null} in einer anderen Welt. */
+    /** Wo der Weltspawn liegt – {@code null} in einer anderen Welt. */
     private @Nullable Float spawnBearing() {
         if (this.minecraft.level == null) {
             return null;
         }
         return this.bearing(this.minecraft.level.getRespawnData().globalPos());
+    }
+
+    /** Zeigt die Maus auf den Stein des Weltspawns? */
+    private boolean overSpawn(double mx, double my) {
+        Float spawn = this.spawnBearing();
+        return spawn != null && Math.abs(mx - (this.left + DIAL_CX + Mth.sin(spawn) * SPAWN_R)) <= 3.5
+                && Math.abs(my - (this.top + DIAL_CY - Mth.cos(spawn) * SPAWN_R)) <= 3.5;
     }
 
     /** Steht der Spieler schon (fast) am Ziel? Dann kreist die Nadel ruhig. */
@@ -585,8 +610,8 @@ public class WaystoneCompassScreen extends Screen implements UiTheme.ParchmentSt
             color = Parchment.TEXT;
         } else {
             line1 = Component.translatable("gui.kingdomsatwar.waystone_compass.no_target");
-            line2 = Component.translatable(this.spawnBearing() != null ? "gui.kingdomsatwar.waystone_compass.to_spawn"
-                    : "gui.kingdomsatwar.waystone_compass.spinning");
+            float yaw = this.minecraft.player == null ? 0.0f : this.minecraft.player.getYRot() * Mth.DEG_TO_RAD;
+            line2 = Component.translatable("gui.kingdomsatwar.waystone_compass.to_north", Compass.describe(-Mth.sin(yaw), Mth.cos(yaw)));
             color = Parchment.MUTED;
         }
         int w = Math.min(width, this.font.width(line1));

@@ -8,7 +8,7 @@ final class WaystoneLang {
         t.add("item.kingdomsatwar.waystone_compass", "Waystone Compass", "Wegkompass");
         t.add("item.kingdomsatwar.waystone_compass.count", "Waystones: %s/%s", "Wegsteine: %s/%s");
         t.add("item.kingdomsatwar.waystone_compass.target", "Target: %s", "Ziel: %s");
-        t.add("item.kingdomsatwar.waystone_compass.spawn", "No target – points to spawn", "Kein Ziel – zeigt zum Spawn");
+        t.add("item.kingdomsatwar.waystone_compass.spawn", "No target – points north", "Kein Ziel – zeigt nach Norden");
         t.add("item.kingdomsatwar.waystone_compass.hint", "Use on a waystone: remember it · Right-click: choose a target",
                 "An einem Wegstein: merken · Rechtsklick: Ziel wählen");
 
@@ -21,7 +21,7 @@ final class WaystoneLang {
         t.add("message.kingdomsatwar.waystone.full", "The compass already knows %s waystones – forget one first.",
                 "Der Kompass kennt schon %s Wegsteine – vergiss erst einen.");
         t.add("message.kingdomsatwar.waystone.target", "The needle points to %s", "Die Nadel zeigt zu %s");
-        t.add("message.kingdomsatwar.waystone.spawn", "No target – the needle points to spawn", "Kein Ziel – die Nadel zeigt zum Spawn");
+        t.add("message.kingdomsatwar.waystone.spawn", "No target – the needle points north", "Kein Ziel – die Nadel zeigt nach Norden");
         t.add("message.kingdomsatwar.waystone.forgotten", "Forgot %s", "%s vergessen");
         t.add("message.kingdomsatwar.waystone.gone", "%s is gone – the compass forgot it.", "%s steht nicht mehr – der Kompass hat ihn vergessen.");
         t.add("message.kingdomsatwar.waystone.renamed", "The waystone is now called %s", "Der Wegstein heißt jetzt %s");
@@ -49,10 +49,10 @@ final class WaystoneLang {
         t.add(g + "click_forget", "Right-click twice: forget", "Zweimal Rechtsklick: vergessen");
         t.add(g + "forget_confirm", "Right-click again: forget", "Nochmal Rechtsklick: vergessen");
         t.add(g + "clear", "Clear target", "Ziel aufheben");
-        t.add(g + "clear_hint", "The needle points to spawn again", "Die Nadel zeigt wieder zum Spawn");
+        t.add(g + "clear_hint", "The needle points north again", "Die Nadel zeigt wieder nach Norden");
         t.add(g + "no_target", "No target", "Kein Ziel");
-        t.add(g + "to_spawn", "The needle points to the world spawn", "Die Nadel zeigt zum Weltspawn");
-        t.add(g + "spinning", "The needle spins – this world has no spawn", "Die Nadel kreist – hier gibt es keinen Spawn");
+        t.add(g + "to_north", "Needle: north · you face: %s", "Nadel: Norden · du blickst nach: %s");
+        t.add(g + "spawn", "World spawn", "Weltspawn");
         t.add(g + "hint1", "Use the compass on a waystone to remember it (up to 8)", "Mit dem Kompass einen Wegstein anklicken: merken (bis zu 8)");
         t.add(g + "hint2", "Click: target · Right-click: forget · Keys 1–8", "Klick: Ziel · Rechtsklick: vergessen · Tasten 1–8");
 

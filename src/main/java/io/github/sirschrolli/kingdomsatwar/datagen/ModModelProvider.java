@@ -860,7 +860,7 @@ public class ModModelProvider extends ModelProvider {
 
     /**
      * Wegkompass (seit 1.12): 32 Nadelstellungen wie beim Kompass von Minecraft. Mit einem gewählten Wegstein (dann trägt er
-     * einen {@code lodestone_tracker}) zeigt die Nadel dorthin, sonst zum Spawn.
+     * einen {@code lodestone_tracker}) zeigt die Nadel dorthin, sonst nach Norden (seit 1.1; vorher zum Spawn).
      */
     private static void waystoneCompass(ItemModelGenerators items, Item compass) {
         java.util.List<net.minecraft.client.renderer.item.ItemModel.Unbaked> frames = new java.util.ArrayList<>();
@@ -870,13 +870,14 @@ public class ModModelProvider extends ModelProvider {
         items.itemModelOutput.accept(compass, net.minecraft.client.data.models.model.ItemModelUtils.conditional(
                 new net.minecraft.client.renderer.item.properties.conditional.HasComponent(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER,
                         false),
-                waystoneNeedle(frames, net.minecraft.client.renderer.item.properties.numeric.CompassAngleState.CompassTarget.LODESTONE),
-                waystoneNeedle(frames, net.minecraft.client.renderer.item.properties.numeric.CompassAngleState.CompassTarget.SPAWN)));
+                waystoneNeedle(frames, new net.minecraft.client.renderer.item.properties.numeric.CompassAngle(true,
+                        net.minecraft.client.renderer.item.properties.numeric.CompassAngleState.CompassTarget.LODESTONE)),
+                waystoneNeedle(frames, new io.github.sirschrolli.kingdomsatwar.client.waystone.NorthAngle(true))));
     }
 
     private static net.minecraft.client.renderer.item.ItemModel.Unbaked waystoneNeedle(
             java.util.List<net.minecraft.client.renderer.item.ItemModel.Unbaked> frames,
-            net.minecraft.client.renderer.item.properties.numeric.CompassAngleState.CompassTarget target) {
+            net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty needle) {
         java.util.List<net.minecraft.client.renderer.item.RangeSelectItemModel.Entry> entries = new java.util.ArrayList<>();
         entries.add(net.minecraft.client.data.models.model.ItemModelUtils.override(frames.get(16), 0.0F));
         for (int i = 1; i < 32; i++) {
@@ -884,8 +885,7 @@ public class ModModelProvider extends ModelProvider {
                     i - 0.5F));
         }
         entries.add(net.minecraft.client.data.models.model.ItemModelUtils.override(frames.get(16), 31.5F));
-        return net.minecraft.client.data.models.model.ItemModelUtils.rangeSelect(
-                new net.minecraft.client.renderer.item.properties.numeric.CompassAngle(true, target), 32.0F, entries);
+        return net.minecraft.client.data.models.model.ItemModelUtils.rangeSelect(needle, 32.0F, entries);
     }
 
     private static net.minecraft.client.renderer.item.ItemModel.Unbaked waystoneFrame(ItemModelGenerators items, Item compass, int index) {

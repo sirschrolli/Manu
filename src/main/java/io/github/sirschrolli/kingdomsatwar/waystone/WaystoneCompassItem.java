@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Der Wegkompass (seit 1.12) ersetzt den Kompass von Minecraft (der lässt sich nicht mehr herstellen): Er merkt sich bis zu acht
  * Wegsteine – einen Wegstein mit ihm anklicken – und zeigt zu dem, den man im Kompassfenster wählt (Rechtsklick); ohne
- * Ziel zeigt er zum Spawn. Steht ein gewählter Wegstein nicht mehr, merkt er es, sobald man in seine Nähe kommt.
+ * Ziel zeigt er nach Norden. Steht ein gewählter Wegstein nicht mehr, merkt er es, sobald man in seine Nähe kommt.
  */
 public class WaystoneCompassItem extends Item {
     public WaystoneCompassItem(Properties properties) {

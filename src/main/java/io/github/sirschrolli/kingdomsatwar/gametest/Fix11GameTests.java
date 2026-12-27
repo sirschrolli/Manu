@@ -30,12 +30,15 @@ final class Fix11GameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STRAYS =
             ModGameTests.TEST_FUNCTIONS.register("fix11_lost_raiders", () -> Fix11GameTests::lostRaiders);
 
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NORTH =
+            ModGameTests.TEST_FUNCTIONS.register("fix11_compass_north", () -> Fix11GameTests::compassNorth);
+
     private Fix11GameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(TIDINGS, STRAYS)) {
+        for (var test : List.of(TIDINGS, STRAYS, NORTH)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -53,6 +56,21 @@ final class Fix11GameTests {
             helper.assertTrue(settled.isAlive() && !settled.isRemoved(), "ein Krieger ohne Heerhaufen ist verschwunden");
             helper.succeed();
         });
+    }
+
+    /** Der Wegkompass ohne Ziel: Wer nach Norden blickt, hat ihn vor sich, nach Westen rechts, nach Süden hinter sich, nach Osten links. */
+    private static void compassNorth(GameTestHelper helper) {
+        float[][] looks = {{180.0f, 0.0f}, {-180.0f, 0.0f}, {90.0f, 0.25f}, {0.0f, 0.5f}, {360.0f, 0.5f}, {-90.0f, 0.75f}, {270.0f, 0.75f}, {135.0f, 0.125f}};
+        for (float[] look : looks) {
+            float north = io.github.sirschrolli.kingdomsatwar.waystone.WaystoneCompass.north(look[0]);
+            helper.assertTrue(Math.abs(north - look[1]) < 1.0e-4f, "Blick " + look[0] + ": Norden bei " + north + " statt " + look[1]);
+            // dieselbe Richtung, wie Minecraft sie rechnet: der Winkel zu einem Ort weit im Norden, gegen die Blickrichtung des Spielers
+            double yaw = Math.toRadians(look[0]);
+            double toNorth = Math.atan2(-1000.0, 0.0) - Math.atan2(Math.cos(yaw), -Math.sin(yaw));
+            double turn = toNorth / (2.0 * Math.PI);
+            helper.assertTrue(Math.abs(turn - north - Math.rint(turn - north)) < 1.0e-4, "Blick " + look[0] + ": anders als im Fenster");
+        }
+        helper.succeed();
     }
 
     /** Ein Reisender, alle zwei Sekunden angesehen (wie {@code RealmWar.discover}). */

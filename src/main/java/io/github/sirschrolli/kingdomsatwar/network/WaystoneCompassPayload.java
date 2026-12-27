@@ -12,7 +12,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Spiel an Server: eine Wahl im Fenster des Wegkompasses – einen Wegstein als Ziel wählen (noch einmal: kein Ziel),
- * vergessen, oder zurück zum Spawn ({@link WaystoneCompass#SELECT} …). Der Server prüft alles selbst.
+ * vergessen, oder kein Ziel mehr ({@link WaystoneCompass#SELECT} …). Der Server prüft alles selbst.
  */
 public record WaystoneCompassPayload(boolean mainHand, int action, int index) implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<WaystoneCompassPayload> TYPE = new CustomPacketPayload.Type<>(KingdomsAtWar.id("waystone_compass"));

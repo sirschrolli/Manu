@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Die Wegsteine, die ein Wegkompass kennt (höchstens {@link #MAX}), und welcher davon gerade sein Ziel ist ({@code selected};
- * −1: keiner – dann zeigt die Nadel wie bei einem gewöhnlichen Kompass zum Spawn).
+ * −1: keiner – dann zeigt die Nadel nach Norden).
  */
 public record Waypoints(List<Waypoint> entries, int selected) {
     /** So viele Wegsteine kann sich ein Kompass merken. */
@@ -41,7 +41,7 @@ public record Waypoints(List<Waypoint> entries, int selected) {
         selected = selected >= 0 && selected < entries.size() ? selected : -1;
     }
 
-    /** Das Ziel (oder null: die Nadel zeigt zum Spawn). */
+    /** Das Ziel (oder null: die Nadel zeigt nach Norden). */
     public @Nullable Waypoint target() {
         return this.selected >= 0 ? this.entries.get(this.selected) : null;
     }

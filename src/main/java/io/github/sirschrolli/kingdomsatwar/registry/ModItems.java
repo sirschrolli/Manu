@@ -527,7 +527,7 @@ public final class ModItems {
 
     /**
      * Der Wegkompass (seit 1.12; der Kompass von Minecraft lässt sich nicht mehr herstellen): merkt sich bis zu acht Wegsteine
-     * und zeigt zu dem, den man wählt – ohne Ziel zum Spawn.
+     * und zeigt zu dem, den man wählt – ohne Ziel nach Norden.
      */
     public static final DeferredItem<io.github.sirschrolli.kingdomsatwar.waystone.WaystoneCompassItem> WAYSTONE_COMPASS = addTo(EQUIPMENT_TAB,
             ITEMS.registerItem("waystone_compass", io.github.sirschrolli.kingdomsatwar.waystone.WaystoneCompassItem::new,

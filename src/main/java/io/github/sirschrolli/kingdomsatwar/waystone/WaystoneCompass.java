@@ -20,7 +20,7 @@ import net.minecraft.world.item.component.LodestoneTracker;
 /**
  * Was der Wegkompass tut (seit 1.12): Wegsteine merken (bis zu {@link Waypoints#MAX}), eins davon als Ziel wählen, Wegsteine
  * vergessen. Das Ziel bekommt die Nadel über den {@code lodestone_tracker} von Minecraft (ohne Leitstein) – so dreht sie
- * sich wie bei einem Leitsteinkompass; ohne Ziel zeigt sie zum Spawn.
+ * sich wie bei einem Leitsteinkompass; ohne Ziel zeigt sie nach Norden.
  */
 public final class WaystoneCompass {
     /** Aktionen aus dem Kompassfenster. */
@@ -34,7 +34,15 @@ public final class WaystoneCompass {
         return stack.getOrDefault(ModDataComponents.WAYPOINTS.get(), Waypoints.EMPTY);
     }
 
-    /** Speichert die Wegsteine und richtet die Nadel auf das Ziel (ohne Ziel zum Spawn). */
+    /**
+     * Wo Norden liegt, von jemandem aus gesehen, der in diese Richtung blickt ({@code yaw} wie in Minecraft: 0 Süden, 90 Westen, 180
+     * Norden): 0 geradeaus, 0,25 rechts, 0,5 hinter ihm, 0,75 links (seit 1.1).
+     */
+    public static float north(float yaw) {
+        return net.minecraft.util.Mth.positiveModulo((180.0f - yaw) / 360.0f, 1.0f);
+    }
+
+    /** Speichert die Wegsteine und richtet die Nadel auf das Ziel (ohne Ziel nach Norden). */
     public static void set(ItemStack stack, Waypoints waypoints) {
         stack.set(ModDataComponents.WAYPOINTS.get(), waypoints);
         Waypoints.Waypoint target = waypoints.target();
