@@ -89,11 +89,31 @@ export const PLACES = {
 
 /** Alle drei Fragen an einem Platz. `die`: Sie gehen nicht, sie sterben mitten im Kampf. */
 export async function pairHere(t, name, { x, z = -3600, size = 36, die = false }) {
-  const spec = PLACES[name], { ok, equal, player, dimension, wait } = t, ID = OWN + spec.boss, at = { x: x + 0.5, y: Y, z: z + 0.5 };
-  const both = [await player({ name: `${name}_a` }), await player({ name: `${name}_b` })], pair = both.map(p => p.me), bodies = pair.map(steel);
-  const row = (far, dy = 0) => pair.forEach((me, i) => me.teleport({ x: at.x + (i ? -far : far), y: Y + dy, z: at.z }));
-  const edge = () => pair.forEach((me, i) => me.teleport({ x: at.x + 31, y: Y, z: at.z + 2 * i - 1 })), step = () => row(spec.step, spec.dy);
-  const own = () => allBosses().filter(b => b.id === ID), say = text => console.warn(`[KAW] ${name} zu zweit: ${text}`);
+  const spec = PLACES[name], { player, dimension, wait } = t, ID = OWN + spec.boss, at = { x: x + 0.5, y: Y, z: z + 0.5 };
+  const both = [await player({ name: `${name}_a` }), await player({ name: `${name}_b` })], pair = both.map(p => p.me), own = () => allBosses().filter(b => b.id === ID);
+  const edge = () => pair.forEach((me, i) => me.teleport({ x: at.x + 31, y: Y, z: at.z + 2 * i - 1 }));
+  edge();
+  let ground = await stage(dimension, { x, y: Y, z, size, water: spec.water });
+  edge();
+  pair.forEach(me => steel(me).heal());
+  const place = spec.build({ dimension, x, z, at, pair });
+  await wait(80);
+  ground.drop();                                             // ab hier halten nur noch die beiden das Land geladen
+  try {
+    await askPair(t, name, { ...spec, die }, { dimension, at, both, own, place, step: () => pair.forEach((me, i) => me.teleport({ x: at.x + (i ? -spec.step : spec.step), y: Y + (spec.dy ?? 0), z: at.z })) });
+  } finally {
+    pair.forEach(me => me.teleport(AWAY));
+    ground = await stage(dimension, { x, y: Y, z, size, floor: "minecraft:air", water: spec.water });
+    await wait(20);
+    for (const boss of own()) boss.leave();
+    place.clear();
+    ground.clean();
+  }
+}
+/** Die drei Fragen selbst: Das Land um `at` halten nur noch die beiden (`both`), `step()` stellt sie vor ihn, `own()` nennt, wer zu diesem Platz gehört, `place.state()` seinen Zustand. */
+export async function askPair(t, name, spec, { dimension, at, both, own, place, step }) {
+  const { ok, equal, wait } = t, pair = both.map(p => p.me), bodies = pair.map(steel), say = text => console.warn(`[KAW] ${name} zu zweit: ${text}`);
+  const away = () => pair.forEach(me => me.teleport(AWAY, { dimension: t.dimension }));
   const there = () => {
     try {
       return !!dimension.getBlock(at);
@@ -101,13 +121,6 @@ export async function pairHere(t, name, { x, z = -3600, size = 36, die = false }
       return false;
     }
   };
-  edge();
-  let ground = await stage(dimension, { x, y: Y, z, size, water: spec.water });
-  edge();
-  bodies.forEach(body => body.heal());
-  const place = spec.build({ dimension, x, z, at, pair });
-  await wait(80);
-  ground.drop();                                             // ab hier halten nur noch die beiden das Land geladen
   await wait(40);
   if (!ok(there(), `${name}: Sie halten das Land nicht`)) return;
 
@@ -126,7 +139,7 @@ export async function pairHere(t, name, { x, z = -3600, size = 36, die = false }
     return { most, first, way: way.join(" ") };
   };
   /** Beide sind fort, bis das Land entladen ist. */
-  const leave = async (how = () => pair.forEach(me => me.teleport(AWAY))) => {
+  const leave = async (how = away) => {
     const life = own()[0]?.share;
     how();
     let ticks = 0;
@@ -141,65 +154,56 @@ export async function pairHere(t, name, { x, z = -3600, size = 36, die = false }
     await wait(20);
   });
   const killed = async () => {
-    for (const me of pair) me.setSpawnPoint({ ...AWAY, dimension });
+    for (const me of pair) me.setSpawnPoint({ ...AWAY, dimension: t.dimension });
     pair.forEach(me => me.kill());
     await wait(10);
     for (const { act } of both) await act("respawn");
     await wait(10);
-    pair.forEach(me => me.teleport(AWAY));
+    away();
     bodies.splice(0, 2, ...pair.map(steel));                 // (der Tod nahm ihnen die Zähigkeit)
     bodies.forEach(body => body.heal());
   };
 
   const { awake = 1, after = 2 } = spec;
-  try {
-    step();
-    spec.wake?.(pair, place);
-    const one = await observe(160);
-    say(`geweckt: ${one.way}`);
-    equal([one.most, place.state()], [1, awake], `${name}: Beide wecken ihn im selben Tick (Bosse, Zustand)`);
-    const boss = own()[0];
-    if (!ok(boss, `${name}: kein Boss`)) return;
-    await observe(400, () => boss.fighting);
-    ok(boss.fighting, `${name}: kämpft nicht (${boss.state})`);
-    const { id } = boss.entity;
-    boss.health.setCurrentValue(boss.health.effectiveMax * 0.7);
-    await observe(10);
+  step();
+  spec.wake?.(pair, place);
+  const one = await observe(160);
+  say(`geweckt: ${one.way}`);
+  equal([one.most, place.state()], [1, awake], `${name}: Beide wecken ihn im selben Tick (Bosse, Zustand)`);
+  const boss = own()[0];
+  if (!ok(boss, `${name}: kein Boss`)) return;
+  await observe(400, () => boss.fighting);
+  ok(boss.fighting, `${name}: kämpft nicht (${boss.state})`);
+  const { entityId, id: ID } = boss;
+  boss.health.setCurrentValue(boss.health.effectiveMax * 0.7);
+  await observe(10);
 
-    await leave(die ? () => void killed() : undefined);
-    equal(own().length, 0, `${name}: Er ist nicht entladen`);
-    await back();
-    const two = await observe(500, k => k > 200 && own()[0]?.fighting), again = own()[0];
-    say(`zurück: ${two.way}, ${again ? `${Math.round(again.share * 100)} %` : ""}`);
-    equal([two.most, again?.entity.id === id, place.state()], [1, true, awake], `${name}: Sie kommen mitten im Kampf wieder (Bosse, derselbe, Zustand)`);
-    if (!ok(again?.fighting, `${name}: kämpft danach nicht weiter (${again?.state})`)) return;
-    ok(again.share > 0.65 && again.share < 1, `${name}: Sein Leben stimmt nicht mehr (${again.share.toFixed(2)})`);
+  await leave(spec.die ? () => void killed() : undefined);
+  equal(own().length, 0, `${name}: Er ist nicht entladen`);
+  await back();
+  const two = await observe(500, k => k > 200 && own()[0]?.fighting), again = own()[0];
+  say(`zurück: ${two.way}, ${again ? `${Math.round(again.share * 100)} %` : ""}`);
+  equal([two.most, again?.entity.id === entityId, place.state()], [1, true, awake], `${name}: Sie kommen mitten im Kampf wieder (Bosse, derselbe, Zustand)`);
+  if (!ok(again?.fighting, `${name}: kämpft danach nicht weiter (${again?.state})`)) return;
+  ok(again.share > 0.65 && again.share < 1, `${name}: Sein Leben stimmt nicht mehr (${again.share.toFixed(2)})`);
 
-    const wins = pair.map(me => victories(me, ID)), bags = pair.map(me => me.getComponent("minecraft:inventory").container);
-    bags.forEach(bag => bag.clearAll());
-    pair.forEach(me => again.join(me, true));
-    Object.assign(again, { phase: 4, lastStand: true });
-    again.health.setCurrentValue(1);
-    again.entity.applyDamage(1e5, { cause: "entityAttack", damagingEntity: pair[0] });
-    await wait(1);
-    ok(!again.valid || again.state === "dying", `${name}: fällt nicht (${again.state})`);
-    await leave();
-    await back();
-    const three = await observe(500);
-    say(`nach dem Sieg: ${three.way}`);
-    equal([three.most, own().length, place.state()], [0, 0, after], `${name}: Er ist gefallen, und beide waren gleich fort (Bosse, übrig, Zustand)`);
-    equal(pair.map((me, i) => victories(me, ID) - wins[i]), [1, spec.solo ? 0 : 1], `${name}: Siege`);
-    const goods = dimension.getEntities({ type: "minecraft:item", location: at, maxDistance: 90 }).length, carried = bags.map(bag => bag.size - bag.emptySlotsCount);
-    say(`Beute: ${goods} Stapel am Boden, ${carried} im Gepäck`);
-    ok(goods + carried[0] > 0 && (spec.solo || carried[1] > 0), `${name}: Es fehlt Beute (${goods} am Boden, ${carried} im Gepäck)`);
-  } finally {
-    pair.forEach(me => me.teleport(AWAY));
-    ground = await stage(dimension, { x, y: Y, z, size, floor: "minecraft:air", water: spec.water });
-    await wait(20);
-    for (const boss of own()) boss.leave();
-    place.clear();
-    ground.clean();
-  }
+  const wins = pair.map(me => victories(me, ID)), bags = pair.map(me => me.getComponent("minecraft:inventory").container);
+  bags.forEach(bag => bag.clearAll());
+  pair.forEach(me => again.join(me, true));
+  Object.assign(again, { phase: 4, lastStand: true });
+  again.health.setCurrentValue(1);
+  again.entity.applyDamage(1e5, { cause: "entityAttack", damagingEntity: pair[0] });
+  await wait(1);
+  ok(!again.valid || again.state === "dying", `${name}: fällt nicht (${again.state})`);
+  await leave();
+  await back();
+  const three = await observe(500);
+  say(`nach dem Sieg: ${three.way}`);
+  equal([three.most, own().length, place.state()], [0, 0, after], `${name}: Er ist gefallen, und beide waren gleich fort (Bosse, übrig, Zustand)`);
+  equal(pair.map((me, i) => victories(me, ID) - wins[i]), [1, spec.solo ? 0 : 1], `${name}: Siege`);
+  const goods = dimension.getEntities({ type: "minecraft:item", location: at, maxDistance: 90 }).length, carried = bags.map(bag => bag.size - bag.emptySlotsCount);
+  say(`Beute: ${goods} Stapel am Boden, ${carried} im Gepäck`);
+  ok(goods + carried[0] > 0 && (spec.solo || carried[1] > 0), `${name}: Es fehlt Beute (${goods} am Boden, ${carried} im Gepäck)`);
 }
 /**
  * Einer kommt erst später aus dem Speicher als sein Platz, so wie auf einem langsamen Realm oder wenn er weit daneben stand. `rest`: So zeigt der Platz, dass er ruht.

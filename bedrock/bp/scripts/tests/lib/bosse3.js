@@ -65,6 +65,15 @@ export async function journey({ ok, player, wait }, { realm, kind, core, guest, 
   return { me, body, dimension, mark, home: () => dimension.runCommand(`tickingarea remove ${area}`) };
 }
 
+/** `stand(nah, fern)`: eine freie Stelle in Sichtweite seines Platzes, so weit von ihm. */
+export const standBy = (dimension, home) => (near, far) => {
+  for (let i = 0; i < 80; i++) {
+    const a = Math.random() * Math.PI * 2, r = near + Math.random() * (far - near), p = { x: home.x + Math.cos(a) * r, y: home.y + 1.5, z: home.z + Math.sin(a) * r }, y = groundY(dimension, p, 1.5, 7);
+    if (y !== undefined && y < home.y + 3.2 && clear(dimension, { ...p, y: y + 0.3 }, { ...p, y: y + 2 }) && clear(dimension, { ...p, y: y + 1.6 }, { ...home, y: home.y + 1.5 })) return { ...p, y };
+  }
+  return undefined;
+};
+
 /**
  * Ein Hüter (oder ein Mini-Boss, dann ohne `core`) in seinem echten Bauwerk: hinreisen, es entsteht, er schläft an seinem Platz, erwacht, kämpft frei
  * zwischen dessen Mauern, fällt, und der Platz (`core`: sein Block) merkt es sich.
@@ -89,15 +98,7 @@ export async function visit(t, name, { realm, kind, core, deep, last = "defeated
   equal(rock, [], `${name}: steckt fest`);
   ok(flat(boss.pos, home) < off && Math.abs(boss.pos.y - home.y - hangs) < 1, `${name}: nicht an seinem Platz (${spot(boss.pos)}, Heim ${spot(home)})`);
   ok(boss.def.floats || floor !== undefined && Math.abs(floor - home.y) < 0.8, `${name}: kein Boden unter seinem Platz (${floor === undefined ? "keiner" : (floor - home.y).toFixed(2)})`);
-  // eine freie Stelle in Sichtweite seines Platzes
-  const stand = (near, far) => {
-    for (let i = 0; i < 80; i++) {
-      const a = Math.random() * Math.PI * 2, r = near + Math.random() * (far - near), p = { x: home.x + Math.cos(a) * r, y: home.y + 1.5, z: home.z + Math.sin(a) * r }, y = groundY(dimension, p, 1.5, 7);
-      if (y !== undefined && y < home.y + 3.2 && clear(dimension, { ...p, y: y + 0.3 }, { ...p, y: y + 2 }) && clear(dimension, { ...p, y: y + 1.6 }, { ...home, y: home.y + 1.5 })) return { ...p, y };
-    }
-    return undefined;
-  };
-  const first = stand(4, 8);
+  const stand = standBy(dimension, home), first = stand(4, 8);
   if (!ok(first, `${name}: nirgends Platz für einen Spieler`)) return;
   me.setGameMode("Survival");
   body.heal();

@@ -147,12 +147,14 @@ probe("magier_kunst", async t => {
   boss.force("shield", me);
   await wait(12);
   ok(boss.shielded, "kein Schild");
-  const life = boss.health.currentValue;
+  const life = boss.health.currentValue, seen = [];
+  // (am 27.12. zählten hier einmal nur zwei von vier, in neunzig Wiederholungen nie: Beim nächsten Mal sagt die Zeile, was jeder Schlag bewirkte)
   for (let i = 0; i < 4; i++) {
-    boss.entity.applyDamage(5 + i, { cause: "entityAttack", damagingEntity: me });
+    const told = boss.entity.applyDamage(5 + i, { cause: "entityAttack", damagingEntity: me });
+    seen.push(`${told ? "" : "abgelehnt, "}${boss.attack?.name ?? "ruhig"}, noch ${boss.shieldLeft}`);
     await wait(11);
   }
-  ok(!boss.shielded && boss.health.currentValue >= life, `der Schild zerbricht nicht nach vier Schlägen (${boss.shieldLeft}, ${boss.health.currentValue})`);
+  ok(!boss.shielded && boss.health.currentValue >= life, `der Schild zerbricht nicht nach vier Schlägen (${boss.shieldLeft}, ${boss.health.currentValue}; ${seen.join(" | ")})`);
   // Heilritual: heilt – und zerbricht, wenn man ihm genug schadet
   boss.health.setCurrentValue(boss.health.effectiveMax * 0.5);
   boss.phase = 2;
