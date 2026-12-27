@@ -1,7 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.riddle;
 
 /**
- * Die Wahrzeichen einer Rätselkarte (seit 2.6.0): ein Steinmann, ein Steinkreis, ein toter Baum, ein Wegkreuz – jedes mit einem
+ * Die Wahrzeichen einer Rätselkarte (seit 2.6.0): ein Steinmann, ein Steinkreis, ein toter Baum, eine Weglaterne – jedes mit einem
  * Rätselstein, der den Weg weiterweist.
  */
 public enum Landmark {

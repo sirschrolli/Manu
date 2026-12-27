@@ -128,15 +128,15 @@ def icon_war_cry() -> Image.Image:
 
 
 def icon_iron_skin() -> Image.Image:
-    """Ein Wappenschild aus Eisen mit Rand und Nieten, ein Glanz quer darüber."""
+    """Ein Wappenschild aus Eisen mit Rand, Buckel und Nieten, ein Glanz quer darüber."""
     img = canvas()
     shield = poly_mask([(3.0, 2.6), (21.0, 2.6), (21.0, 11.0), (18.6, 17.0), (12.0, 22.4), (5.4, 17.0), (3.0, 11.0)])
     img.alpha_composite(glow_layer(shield, rgba("#c8d8ff"), 1.1, 0.6))
     fill_mask(img, shield, vertical(BIG, rgba("#e8eef8"), rgba("#5a6478"), 2 * SS, 22 * SS))
     inner = poly_mask([(5.4, 4.8), (18.6, 4.8), (18.6, 10.6), (16.6, 15.6), (12.0, 19.6), (7.4, 15.6), (5.4, 10.6)])
     fill_mask(img, inner, vertical(BIG, rgba("#b8c4d6"), rgba("#46506a"), 4 * SS, 20 * SS))
-    fill_mask(img, poly_mask([(11.2, 4.8), (12.8, 4.8), (12.8, 19.0), (11.2, 19.0)]), rgba("#d8e2f0"))
-    fill_mask(img, poly_mask([(5.4, 9.6), (18.6, 9.6), (18.6, 11.0), (5.4, 11.0)]), rgba("#d8e2f0"))
+    fill_mask(img, ellipse_mask(12.0, 11.0, 3.6, 3.6), rgba("#4a5468"))                       # der Buckel und sein Schatten
+    fill_mask(img, ellipse_mask(12.0, 10.6, 3.2, 3.2), vertical(BIG, rgba("#f0f4fc"), rgba("#8c98ae"), 7 * SS, 14 * SS))
     for (x, y) in ((4.4, 3.8), (19.6, 3.8), (4.4, 10.4), (19.6, 10.4), (12.0, 21.0)):
         fill_mask(img, ellipse_mask(x, y, 0.9, 0.9), rgba("#ffffff"))
     fill_mask(img, poly_mask([(6.0, 5.4), (9.0, 5.4), (6.0, 9.0)]), rgba("#ffffff", 200))

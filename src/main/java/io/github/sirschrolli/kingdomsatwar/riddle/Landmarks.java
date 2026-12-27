@@ -29,9 +29,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
  *   <li><b>Steinkreis</b> – acht graue Steine im Ring, manche bemoost, in der Mitte der Rätselstein;</li>
  *   <li><b>toter Baum</b> – ein kahler, grauer Stamm (Akazienholz) mit drei verdorrten Ästen, an ihren Enden dürre Zweige und
  *   Reisig, an seinem Fuß zwischen den Wurzeln der Rätselstein, ringsum dürrer Boden;</li>
- *   <li><b>Wegkreuz</b> – ein Kreuz aus Fichtenholz auf einem kleinen Sockel, eine Laterne am Arm, davor der Rätselstein und ein
- *   paar Blumen;</li>
- *   <li><b>Schatz</b> – eine Truhe zwei Spaten tief unter einem Kreuz aus grober Erde.</li>
+ *   <li><b>Weglaterne</b> – ein Pfahl aus Fichtenholz auf einem kleinen Sockel, an seinem Arm eine Laterne, davor der Rätselstein
+ *   und ein paar Blumen;</li>
+ *   <li><b>Schatz</b> – eine Truhe zwei Spaten tief unter einem X aus grober Erde.</li>
  * </ul>
  */
 public final class Landmarks {
