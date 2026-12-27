@@ -46,7 +46,8 @@ every(100, () => {
       continue;
     }
     item.at = item.entity.location;
-    if (now - item.since < RENEW) continue;
+    // (liegt es am Rand, wo das Land gerade nicht mitläuft, ließe es sich fortnehmen, aber nicht neu hinlegen: Dann beim nächsten Mal)
+    if (now - item.since < RENEW || !loaded(item.dimension, item.at)) continue;
     kept.delete(id);
     if (!item.precious && item.again >= MOST) continue;                    // (ab hier räumt das Spiel auf)
     const stack = item.entity.getComponent(ITEM)?.itemStack ?? item.stack;
