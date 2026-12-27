@@ -171,8 +171,9 @@ function fits(dimension, { x, y, z }, half) {
   }
   return true;
 }
-/** Ein freier Platz auf festem Boden, gut `distance` Blöcke neben `at` (sonst `at` selbst). `start`: in welcher Richtung zuerst nachgesehen wird (Bogenmaß, Osten ist null). */
-export function besides(dimension, at, distance = 2, height = 2, start = Math.random() * Math.PI * 2) {
+/** Ein freier Platz auf festem Boden, gut `distance` Blöcke neben `at` (sonst `at` selbst). `start`: in welcher Richtung zuerst nachgesehen wird (Bogenmaß, Osten ist null);
+ *  `may(platz)`: Ist er auch sonst recht? */
+export function besides(dimension, at, distance = 2, height = 2, start = Math.random() * Math.PI * 2, may = () => true) {
   for (let i = 0; i < 12; i++) {
     const a = start + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * Math.PI / 6;
     for (let dy = 2; dy >= -3; dy--) {
@@ -182,7 +183,7 @@ export function besides(dimension, at, distance = 2, height = 2, start = Math.ra
         if (!ground || ground.isAir || ground.isLiquid) continue;
         let free = true;
         for (let h = 0; h < height && free; h++) free = isOpen(dimension.getBlock({ ...spot, y: spot.y + h }));
-        if (free) return spot;
+        if (free && may(spot)) return spot;
       } catch {
         // nicht geladen
       }

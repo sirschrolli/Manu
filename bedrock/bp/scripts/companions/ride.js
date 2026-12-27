@@ -14,6 +14,7 @@ import { LAG, particle, sound } from "../core/fx.js";
 import { onJoin } from "../core/stats.js";
 import { every, guard, later, now, report, wait } from "../core/time.js";
 import { clamp, facing, len, mul, sub } from "../core/vec.js";
+import { clear } from "../core/ray.js";
 import { mountBelow } from "../core/riding.js";
 import { actionbar, t, tell } from "../core/text.js";
 import { besides, bringTo, companionsOf, nameOf } from "./bond.js";
@@ -109,13 +110,14 @@ const landed = new Set();
 
 /**
  * Am Boden abgestiegen: Das Spiel lässt ihn mitten im Leib des Tiers stehen (gemessen: 0,3 Blöcke neben der Mitte, auch Sekunden später noch) – er sähe nur dessen Inneres. Wie in Java
- * (getDismountLocationForPassenger) steht er links daneben; ist dort kein Platz, auf der nächsten freien Seite.
+ * (getDismountLocationForPassenger) steht er links daneben; ist dort kein Platz, auf der nächsten freien Seite – aber nie hinter der Mauer, an der es steht, oder im Keller darunter.
  */
 export function stepAside(entity, player) {
   if (!entity.isValid || !player.isValid || !alive(player) || mountBelow(player) || player.dimension.id !== entity.dimension.id) return;
   const at = entity.location, me = player.location, { extent } = entity.getAABB();
   if (Math.max(Math.abs(me.x - at.x), Math.abs(me.z - at.z)) > extent.x + 0.3 || Math.abs(me.y - at.y) > 2 * extent.y + 1) return;
-  const left = facing(entity.getRotation().y - 90), spot = besides(entity.dimension, at, extent.x * 1.2 + 0.8, 2, Math.atan2(left.z, left.x));
+  const left = facing(entity.getRotation().y - 90), reaches = spot => [0.6, 1.6].every(high => clear(entity.dimension, { ...at, y: at.y + high }, { ...spot, y: spot.y + high }));
+  const spot = besides(entity.dimension, at, extent.x * 1.2 + 0.8, 2, Math.atan2(left.z, left.x), reaches);
   if (spot.x !== at.x || spot.z !== at.z) player.teleport(spot);
 }
 /** Wer saß eben noch oben und jetzt nicht mehr? */
