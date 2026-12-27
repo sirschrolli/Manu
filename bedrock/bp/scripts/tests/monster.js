@@ -78,6 +78,13 @@ probe("Kampfstile", async ({ ok, player, dimension, at, wait }) => {
         }
         await wait(8);
         const fight = fightOf(mob);
+        // (ein Endermann entrückt sich manchmal gleich nach dem Erscheinen bis dorthin, wo kein Land mehr geladen ist)
+        if (!fight && again++ < 12) {
+          console.warn(`[KAW] ${name}: ${short} ist gleich wieder fort (${mob.isValid})`);
+          round_--;
+          if (mob.isValid) mob.remove();
+          continue;
+        }
         fight.setStyle({ temper: "UNGESTUEM", move: null, tempo: 1 });
         mob.teleport({ x: spot.x + far, y: spot.y, z: spot.z }, { rotation: { x: 0, y: 90 } });
         log = log.filter(h => h.to !== me.id);
@@ -96,9 +103,9 @@ probe("Kampfstile", async ({ ok, player, dimension, at, wait }) => {
         }
         const end = mob.isValid ? round(Math.hypot(mob.location.x - spot.x, mob.location.z - spot.z)) : "fort";
         // Endermänner entrücken sich, wann sie wollen, manchmal auch nur ein Stück (dann bricht die Kunst beim Ausholen ab): noch einmal
-        if (short === "enderman" && (end > far + 1.5 || !acted) && again++ < 6) {
+        if (short === "enderman" && (end === "fort" || end > far + 1.5 || !acted) && again++ < 12) {
           round_--;
-          mob.remove();
+          if (mob.isValid) mob.remove();
           await wait(4);
           continue;
         }
@@ -146,6 +153,8 @@ probe("Temperamente", async ({ ok, player, dimension, at, wait }) => {
   calm = true;
   const bring = async (id, x, z, style) => {
     const mob = dimension.spawnEntity(id, { x: spot.x + x, y: spot.y, z: spot.z + z });
+    // (mancher erscheint in Rüstung und spürt dann nur die Hälfte)
+    if (id === "minecraft:zombie") for (const slot of ["head", "chest", "legs", "feet"]) mob.runCommand(`replaceitem entity @s slot.armor.${slot} 0 air`);
     await wait(4);
     const fight = fightOf(mob);
     fight.setStyle({ temper: "UNGESTUEM", move: null, tempo: 1, ...style });
@@ -250,7 +259,8 @@ probe("Härte aller Feinde", async ({ ok, player, dimension, at, wait }) => {
     await wait(6);
     for (const { id, mob } of crowd) {
       if (!mob.isValid) {
-        odd.push(`${short(id)} ist fort`);
+        // (ein Silberfisch, der niemanden sieht, kriecht in den Stein, auf dem er steht – auch in Java)
+        if (!id.endsWith("silverfish")) odd.push(`${short(id)} ist fort`);
         continue;
       }
       const life = mob.getComponent("minecraft:health"), size = /slime|magma_cube/.test(id) ? mob.getComponent("minecraft:variant")?.value ?? 1 : 0;

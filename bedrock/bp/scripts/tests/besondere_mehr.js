@@ -108,8 +108,11 @@ probe("Meer, Beute und Boden", async ({ ok, player, dimension, at, wait }) => {
   // --- Im friedlichen Spiel gibt es keine Monster
   const wolf = dimension.spawnEntity("kingdomsatwar:werewolf", { x: x + 9, y, z }), ghoul = dimension.spawnEntity("kingdomsatwar:grave_warden", { x: x - 9, y, z }), cow = dimension.spawnEntity("minecraft:cow", { x, y, z: z + 9 });
   const before = world.getDifficulty();
-  world.setDifficulty(Difficulty.Peaceful);
-  await wait(50);
+  // (alle zwei Sekunden geht jemand herum und sieht nach; alle zehn Sekunden stellt die Mod wieder auf „Schwer“, hero/rules/hardness.js – fällt das dazwischen, dann noch einmal)
+  await until(() => {
+    if (world.getDifficulty() !== Difficulty.Peaceful) world.setDifficulty(Difficulty.Peaceful);
+    return !wolf.isValid && !ghoul.isValid;
+  }, 160);
   world.setDifficulty(before);
   ok(!wolf.isValid && !ghoul.isValid && cow.isValid, `friedlich: Monster fort, Tiere noch da (Werwolf ${wolf.isValid}, Grabwächter ${ghoul.isValid}, Kuh ${cow.isValid})`);
   world.setTimeOfDay(time);
