@@ -7,7 +7,7 @@ import { alive } from "../core/combat.js";
 import { everyone } from "../core/everyone.js";
 import { list, STATE, windowOpen } from "../core/menu.js";
 import { ownerId } from "../core/owner.js";
-import { entityName, free, t, tell } from "../core/text.js";
+import { entityName, free, join, t, tell } from "../core/text.js";
 import { every } from "../core/time.js";
 import * as chains from "./chains.js";
 import * as icons from "./icons.js";
@@ -63,7 +63,19 @@ export function nextStep(player) {
   return !did(player, "talent") && ask("talents", { player })?.free > 0 ? "talent" : ahead(player);
 }
 
-const name = id => t(`kaw.step.${id}`), how = id => t(`kaw.step.${id}.how`);
+/** Ist jemand da, der schon eine Siedlung hat? Wer bei ihm mitregiert, ist so weit wie einer mit einer eigenen (track.js) – sein Freund erfährt es sonst nirgends. */
+function host(player) {
+  for (const lord of everyone()) {
+    const town = lord.isValid && lord.id !== player.id ? ask("town", { player: lord }) : undefined;
+    if (town?.lord) return { town, lord };
+  }
+  return undefined;
+}
+const name = id => t(`kaw.step.${id}`);
+function how(player, id) {
+  const text = t(`kaw.step.${id}.how`), found = id === "town" ? host(player) : undefined;
+  return found ? join(text, " ", t("kaw.step.town.friend", found.town.name, found.lord.name)) : text;
+}
 const call = (player, id) => t(first(player) ? "kaw.step.next" : "kaw.step.aside", name(id));
 /** „Als Nächstes: Finde ein Dorf“ – oder nichts. */
 export function nextLine(player) {
@@ -72,7 +84,7 @@ export function nextLine(player) {
 }
 export const nextHow = player => {
   const next = nextStep(player);
-  return next && how(next);
+  return next && how(player, next);
 };
 
 /** Sucht er noch sein erstes Dorf? Dann sagt ihm das Hauptmenü auch, wo mehr dazu steht. */
@@ -94,7 +106,7 @@ const PICTURES = {
   night: "textures/items/bed_red", village: "textures/kaw/item/map_village", quest: "textures/kaw/item/wanted_poster", reward: "textures/kaw/item/silver_coin", town: "textures/kaw/item/town_banner",
   recruit: "textures/kaw/item/gold_coin", talent: "textures/kaw/gui/hero/emblem", friend: "textures/items/bone", captain: "textures/kaw/item/captain_ring",
 };
-const openStep = (player, id, from) => list(player, { title: name(id), picture: PICTURES[id], body: how(id), entries: [{ text: t("kaw.story.back"), run: p => openSteps(p, from) }] });
+const openStep = (player, id, from) => list(player, { title: name(id), picture: PICTURES[id], body: how(player, id), entries: [{ text: t("kaw.story.back"), run: p => openSteps(p, from) }] });
 /** Der Knopf dorthin (Chronik), solange noch etwas offen ist: „3 von 9“. */
 export function stepsEntry(player, from) {
   const ids = listed(player), over = ids.filter(id => did(player, id)).length;
@@ -156,7 +168,7 @@ function speak(player, ids) {
   if (!next || next === mine.step) return;
   mine.step = next;
   own.touch(player);
-  tell(player, "§e", call(player, next), "§r §7", how(next));
+  tell(player, "§e", call(player, next), "§r §7", how(player, next));
 }
 
 function check(player) {

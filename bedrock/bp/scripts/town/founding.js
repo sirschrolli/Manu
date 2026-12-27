@@ -6,7 +6,7 @@ import { t, tell } from "../core/text.js";
 import { bounds, middle } from "./plans.js";
 import { celebrate } from "./sites.js";
 import { direction, paces } from "./life.js";
-import { A, P, addTown, byBanner, dimensionOf, ownTown, radius, removeTown, rulersOnline, save, today, towns } from "./state.js";
+import { A, P, addTown, byBanner, dimensionOf, ownTown, radius, removeTown, rulersOnline, rules, save, today, towns } from "./state.js";
 import { newTownName } from "./types.js";
 import { citizensOf } from "./citizens.js";
 import { guard } from "../core/time.js";
@@ -35,7 +35,8 @@ export function mayFound(player, dimension, at) {
     const houses = [...own.buildings, ...own.sites].map(b => middle(bounds(b))).sort((a, b) => flat(a, at) - flat(b, at));
     if (houses.length && flat(houses[0], at) > REACH && flat(P(own.banner), at) > CAMP_REACH) return { result: "too_far", town: own, where: houses[0] };
   }
-  if (towns().some(other => other !== own && other.dim === dimension.id && flat(P(other.banner), at) < radius(other) + SPACING)) return { result: "too_close", town: own };
+  const near = towns().find(other => other !== own && other.dim === dimension.id && flat(P(other.banner), at) < radius(other) + SPACING);
+  if (near) return { result: "too_close", town: own, near };
   return { result: own ? "moved" : "founded", town: own };
 }
 
@@ -80,7 +81,7 @@ block(BANNER, {
   beforeOnPlayerPlace(event) {
     const { player, dimension } = event, at = event.block.location;
     if (!player) return;
-    const { result, town, where } = mayFound(player, dimension, at);
+    const { result, town, where, near } = mayFound(player, dimension, at);
     if (result === "founded" || result === "moved") {
       system.runTimeout(() => {
         if (player.isValid && dimension.getBlock(at)?.typeId === BANNER) found(player, dimension, at);
@@ -89,7 +90,12 @@ block(BANNER, {
     }
     event.cancel = true;
     const p = player.location;
-    system.run(() => player.isValid && tell(player, "§c", t(`message.kingdomsatwar.town.found.${result}`, town?.name ?? "", ...(where ? [paces(p, where), direction(p, where)] : []))));
+    system.run(() => {
+      if (!player.isValid) return;
+      tell(player, "§c", t(`message.kingdomsatwar.town.found.${result}`, town?.name ?? "", ...(where ? [paces(p, where), direction(p, where)] : [])));
+      // Neben der Siedlung eines Freundes geht keine zweite, aber mitregieren darf er
+      if (near && !town && !rules(near, player.id)) tell(player, "§7", t("kaw.step.town.friend", near.name, near.ownerName));
+    });
   },
   onPlayerInteract(event) {
     const town = byBanner(event.dimension.id, lower(event.block).location);

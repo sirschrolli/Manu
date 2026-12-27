@@ -68,9 +68,10 @@ export function goals(player, part) {
     case "nyxar": return [goal(said("goal.nyxar"), reached("nyxar_defeated")), ...(past ? [] : [targetHint(player, part)])];
     case "crown": {
       const done = reached("crowned");
-      const steps = ask("crown", { player });
-      const before = done ? [] : !ask("town", { player }) ? [goal(said("goal.town"), false)] : steps ? CROWN.map(([, bit]) => goal(t(`gui.kingdomsatwar.town.crown.${bit}`), !!steps[bit])) : [];
-      return [...before, goal(said("goal.crown"), done)];
+      const steps = ask("crown", { player }), town = ask("town", { player });
+      const before = done ? [] : !town ? [goal(said("goal.town"), false)] : steps ? CROWN.map(([, bit]) => goal(t(`gui.kingdomsatwar.town.crown.${bit}`), !!steps[bit])) : [];
+      // (wer nur mitregiert, wird nie gekrönt; durch den Riss, den der Herr öffnet, darf er trotzdem: story/gate.js)
+      return [...before, goal(said("goal.crown"), done), ...(!done && town && !steps ? [hint(t("kaw.story.hint.co_ruler", town.name))] : [])];
     }
     case "void": return [goal(said("goal.enter_void"), reached("entered_void")), goal(said("goal.king"), reached("king_defeated")), ...(past ? [] : [targetHint(player, part)])];
     case "abyss": return [goal(said("goal.enter_abyss"), reached("entered_abyss")), goal(said("goal.eater"), reached("eater_defeated")), ...(past ? [] : [targetHint(player, part)])];

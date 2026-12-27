@@ -535,6 +535,7 @@ function openCouncil(player, town, near) {
   for (const r of town.rulers) body.push(join(r.name, " – ", G("council.co_ruler")));
   if (!town.rulers.length) body.push(G(lord ? "council.alone" : "council.none"));
   else if (!lord && rules(town, player.id)) body.push("", G("council.your_rights", town.ownerName));
+  if (!rules(town, player.id) && town.rulers.length < MAX_RULERS) body.push("", t("kaw.step.town.friend", town.name, town.ownerName));      // (so kommt ein Freund in den Rat)
   body.push("", G("council.rules"), "");
   const at = P(town.banner), guests = lord && town.up ? everyone().filter(p => p.isValid && p.id !== player.id && !town.rulers.some(r => r.id === p.id) && p.dimension.id === world.getDimension(town.dim).id
     && Math.hypot(p.location.x - at.x, p.location.z - at.z) < 16) : [];

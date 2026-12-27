@@ -124,12 +124,12 @@ probe("druck_fenster", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(await hit(folk, true), 0, "der zweite Klick eines Doppelklicks tut dem Händler nichts");
   ok(await hit(spider, true) > 0, "einen Feind trifft er trotzdem");
   spider.remove();
+  ok(await hit(folk) > 0, "und auch der Händler spürt einen echten Schlag");              // (vor dem Fluch: Mit der Karte „Tod“ ist er geschwächt, dann richtet seine Faust nichts aus)
   const effects = () => me.getEffects().length + lasting(me).length, before = effects(), cursed = () => effects() - before;
   await hit(teller, true);
   equal(cursed(), 0, "die Wahrsagerin verflucht ihn dafür nicht");
   await hit(teller);
   ok(cursed() > 0, "wer sie wirklich schlägt, den verflucht sie");
-  ok(await hit(folk) > 0, "und auch der Händler spürt einen echten Schlag");
   folk.remove();
   teller.remove();
   const { me: maker, act: makes } = await player({ mode: "Creative", at: { x: at.x - 5.5, y: at.y, z: at.z + 0.5 } }), stone = dimension.getBlock({ x: at.x - 5, y: at.y, z: at.z + 2 });
