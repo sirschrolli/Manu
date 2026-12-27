@@ -49,6 +49,8 @@ probe("Von oben gesehen", async ({ equal, dimension, at, wait }) => {
     { land: [0, false, false], pfuetze: [1, false, true], teich: [2, false, true], tang: [2, false, true], lava: [1, false, true], gras: [0, false, false], schnee: [0, false, false], baum: [4, true, false] }, "Schauplatz des Intros");
 
   // Freier Himmel? Dächer aus Treppen und Stufen, Laub, Wasser und Eis verdecken ihn, Glas, Zäune und Gitter nicht
+  // (über dem Platz hängt manchmal noch etwas von einer Probe davor)
+  for (const [low, high] of [[y + 3, y + 22], [y + 23, y + 42]]) dimension.runCommand(`fill ${Math.floor(at.x) - 17} ${low} ${z + 3} ${Math.floor(at.x) + 2} ${high} ${z + 11} air`);
   const spots = Object.entries(ROOFS).map(([name, id], i) => {
     const p = { x: Math.floor(at.x) - 15 + (i % 6) * 3, y: y + 4, z: z + 5 + Math.floor(i / 6) * 4 };
     for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0]]) dimension.getBlock({ x: p.x + dx, y: p.y + dy, z: p.z + dz }).setType("minecraft:barrier");

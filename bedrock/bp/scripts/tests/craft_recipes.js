@@ -85,8 +85,15 @@ probe("Handwerk: jedes Rezept", async ({ ok, equal, player, dimension, at, wait 
   };
   dimension.runCommand("fill -16 119 -16 16 119 16 kingdomsatwar:shadow_grass");
   const shadow = await grown(land("shadow", 119));
-  ok(Object.values(shadow).every(n => n > 2), `im Schattenwald: ${JSON.stringify(shadow)}`);
+  // vier Grüppchen; in Java trifft auf ebenem Grund ein Drittel der Versuche den Boden
+  const most = name => 4 * WILD.shadow.find(w => w[0] === name)[2] / 3;
+  console.warn(`[KAW] Wilde Feldfrüchte: ${JSON.stringify(shadow)}, höchstens ${JSON.stringify(Object.keys(shadow).map(name => Math.round(most(name))))}`);
+  ok(Object.entries(shadow).every(([name, n]) => n > 2 && n <= most(name) * 1.7), `im Schattenwald: ${JSON.stringify(shadow)}`);
   dimension.runCommand("fill -16 120 -16 16 121 16 air");
+  dimension.runCommand('fill -16 126 -16 16 126 16 oak_leaves ["persistent_bit"=true]');
+  const shade = await grown(land("shadow", 119));
+  equal(Object.values(shade).reduce((a, b) => a + b, 0), 0, "unter einem Laubdach wächst nichts");
+  dimension.runCommand("fill -16 126 -16 16 126 16 air");
   dimension.runCommand("fill -16 119 -16 16 119 16 stone");
   dimension.runCommand("fill -15 118 -15 15 118 15 clay");                  // Sand fiele: Unter der Platte ist nichts
   dimension.runCommand("fill -15 119 -15 15 119 15 water");

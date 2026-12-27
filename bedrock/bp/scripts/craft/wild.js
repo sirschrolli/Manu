@@ -7,6 +7,7 @@ import { SOILS } from "../data/craft_nature.js";
 import { guard } from "../core/time.js";
 import { loot } from "../fishing/catch.js";
 import { creative } from "./bag.js";
+import { footing } from "../world/ground.js";
 import { Dice } from "../world/random.js";
 import { block, nearest, NONE, SIDE } from "../worlds/piece.js";
 import { adorn } from "../worlds/settle.js";
@@ -28,6 +29,10 @@ const AIR = /^minecraft:air$/, WATER = /^minecraft:(flowing_)?water$/;
 /** Trägt dieser Boden die Pflanze? (Dieselbe Regel wie beim Setzen von Hand, aus dem Block selbst: tools/kaw/craft.py) */
 const holds = (ground, { ids, tags }) => !!ground && (ids.includes(ground.typeId) || tags.some(tag => ground.hasTag(tag)));
 
+/** Steht über diesem Boden etwas Festes oder Laub? */
+function covered(dimension, x, z, ground) {
+  return (footing(dimension, { x, y: ground + 48, z })?.y ?? ground) > ground;
+}
 /** Bepflanzt eine Scholle; gibt nach jedem Grüppchen ab. `often`: so viel mal so oft (für Proben). */
 export function* sow(realm, piece, often = 1) {
   const dimension = world.getDimension(realm.id), dice = new Dice(0x3a7e, piece.X, piece.Z);
@@ -39,9 +44,12 @@ export function* sow(realm, piece, often = 1) {
       const k = piece.layers.findLastIndex(layer => layer.top[at0] !== NONE);                      // die oberste Insel, wie der Blick vom Himmel
       if (k < 0 || !lands.includes(realm.lands[piece.above !== undefined && k > 0 ? piece.above : piece.land[nearest(at0)]])) continue;
       const { top } = piece.layers[k];
+      // Java misst von oben: Unter Bäumen läge das Grüppchen auf ihrem Laub, und dort wächst nichts (am Meeresgrund zählt nur der Boden)
+      if (!wet && covered(dimension, piece.X + x0, piece.Z + z0, top[at0])) continue;
       for (let n = 0; n < tries; n++) {
-        const x = x0 + dice.int(spread + 1) - dice.int(spread + 1), z = z0 + dice.int(spread + 1) - dice.int(spread + 1), i = x * SIDE + z;
-        if (x < 0 || z < 0 || x >= SIDE || z >= SIDE || top[i] === NONE || piece.taken?.[i] || Math.abs(top[i] - top[at0]) > 2) continue;
+        const x = x0 + dice.int(spread + 1) - dice.int(spread + 1), z = z0 + dice.int(spread + 1) - dice.int(spread + 1), i = x * SIDE + z, rise = dice.int(3) + dice.int(3) - 2;
+        // (auch die Höhe wird gewürfelt, zwei hinauf bis zwei hinab: Nur was genau den Boden trifft, wächst)
+        if (x < 0 || z < 0 || x >= SIDE || z >= SIDE || top[i] === NONE || piece.taken?.[i] || top[i] - top[at0] !== rise) continue;
         const spot = dimension.getBlock({ x: piece.X + x, y: top[i] + 1, z: piece.Z + z });
         if (!spot || !(wet ? WATER : AIR).test(spot.typeId) || !holds(spot.below(), soil)) continue;
         spot.setPermutation(plant.withState("kaw:age", dice.range(young, old)));

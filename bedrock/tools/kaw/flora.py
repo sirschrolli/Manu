@@ -11,6 +11,7 @@ Die Häufigkeiten kommen aus worldgen/placed_feature. Erze und die großen Bauwe
 from __future__ import annotations
 
 import json
+import math
 import random
 import re
 
@@ -101,7 +102,7 @@ class Flora:
             return self.shapes[name]
         ready = self.land.built.get(name)
         forms = ready or MAKERS.get(name, self.samples)(self, name, count, paths)
-        entries, foot, reach, deep, size = [], 0, 0, 0, 0
+        entries, roofs, foot, reach, deep, size = [], [], 0, 0, 0, 0
         for n, (corner, cells, mason) in enumerate(forms[:count]):
             solid, structure = self.solid(cells, mason), mason.structure(tuple(corner), cells) if hasattr(mason, "structure") else None
             structure = structure or Mason(self.ctx, mason).structure(tuple(corner), cells)
@@ -122,9 +123,18 @@ class Flora:
             deep = max(deep, -int(corner[1]))
             reach = max(reach, *(int(max(-corner[a], cells.shape[a] + corner[a] - 1)) for a in (0, 2)))
             size = max(size, blocks)
+            roofs.append(self.roof(cells, mason, int(corner[1])))
             entries.append([int(corner[0]), int(corner[2]), int(cells.shape[0]), int(cells.shape[2]), int(cells.shape[1] + corner[1]), *(int(corner[1]) + y for y in cuts)])
-        self.shapes[name] = {"foot": FOOT.get(name, min(foot, 8)), "reach": reach, "deep": deep, "forms": entries, "size": size}
+        self.shapes[name] = {"foot": FOOT.get(name, min(foot, 8)), "reach": reach, "deep": deep, "shade": round(sum(roofs) / max(1, len(roofs)), 1), "forms": entries, "size": size}
         return self.shapes[name]
+
+    @staticmethod
+    def roof(cells, mason, low: int) -> float:
+        """Wie weit ihr Dach reicht: der Halbmesser eines Kreises, so groß wie alle Säulen, in denen höher als einen Block über dem Boden etwas Festes oder Laub steht."""
+        java = getattr(mason, "java", None) or mason.data["palette"]
+        thin = [i for i, state in enumerate(java) if re.search(r"air$|air\[|vine|sprout|fern|grass(\[|$)|flower|water|rose|bush|briar", state)]
+        high = cells[:, max(0, 1 - low):, :]
+        return math.sqrt(int(((high >= 0) & ~np.isin(high, thin)).any(axis=1).sum()) / math.pi)
 
     @staticmethod
     def cuts(cells, most: int) -> list:
@@ -304,6 +314,9 @@ class Flora:
         full = lambda s: s if isinstance(s, str) else s.get("id") or s["Name"]  # noqa: E731
         up = offset["y"]["max"]
         out = {"k": "patch", "n": often["n"], "m": max(1, round(tries / (up + 1))), "r": offset["x"]["max"], "of": [[w, *self.plant(s)] for s, w in weighted]}
+        # (Java misst von oben, und die Bäume stehen schon: Unter ihrem Laub beginnt kein Grüppchen)
+        if any(p.get("heightmap") == "MOTION_BLOCKING" for p in placement):
+            out["sky"] = 1
         if full(weighted[0][0]) == K + "moon_lily":
             return {**out, "where": "lily"}
         return {**out, "soil": self.plant_soil(full(weighted[0][0]))}

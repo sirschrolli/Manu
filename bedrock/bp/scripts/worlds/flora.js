@@ -76,6 +76,9 @@ class Site {
     return k > 0 || sea === undefined || h >= sea || h === NONE || dry?.(this.piece, i) ? 0 : sea - h;
   }
 
+  /** Steht hier schon ein Baum, ein Fels, eine Ruine darüber? */
+  shaded = (x, z, k) => this.big.some(([a, b, c, , , , shade]) => c === k && shade && Math.hypot(a - x, b - z) < shade);
+
   /** Hält es auf diesem Boden? */
   suits(soil, k, i) {
     if (soil === undefined) return true;
@@ -223,7 +226,7 @@ const WORK = {
         }
       }
       if (crowded(site, x, z, k, wide, reach)) continue;
-      if (site.stand(e.of, x, y, z, highest)) site.big.push([x, z, k, wide, reach]);
+      if (site.stand(e.of, x, y, z, highest)) site.big.push([x, z, k, wide, reach, false, SHAPES[e.of].shade]);
     }
   },
 
@@ -231,6 +234,7 @@ const WORK = {
   *patch(site, e, land) {
     const { dice, piece } = site;
     for (const p of site.spots(e, land)) {
+      if (e.sky && site.shaded(p.x, p.z, p.k)) continue;
       for (let t = 0; t < e.m; t++) {
         const x = fold(p.x + bell(dice, e.r)), z = fold(p.z + bell(dice, e.r)), i = x * SIDE + z, top = piece.layers[p.k].top[i];
         if (site.tired(3)) yield;
@@ -240,7 +244,7 @@ const WORK = {
           if (depth < 1) continue;
           site.used[p.k][i] = 1;
           site.plant(x, site.realm.sea + 1, z, draw(dice, e.of));
-        } else if (depth === 0 && Math.abs(top + 1 - p.y) <= 3 && site.suits(e.soil, p.k, i)) {
+        } else if (depth === 0 && dice.next() * 3 < 3 - Math.abs(top + 1 - p.y) && site.suits(e.soil, p.k, i)) {      // (die gewürfelte Höhe: je steiler, desto seltener trifft sie)
           site.used[p.k][i] = 1;
           site.plant(x, top + 1, z, draw(dice, e.of));
         }

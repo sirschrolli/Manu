@@ -96,7 +96,8 @@ probe("kampfwelt", async ({ ok, equal, player, dimension, at, wait }) => {
   const boss = bossIn(fight);
   for (let i = 0; i < 60 && !boss.fighting; i++) await wait(5);
   // Erfahrung, die liegen bleibt, kommt mit ihrem ganzen Wert nach Hause: hundert Punkte abseits, wo sie niemand aufhebt, dazu die des Bosses
-  const known = a.me.getTotalXp();
+  // (auch der Gefallene steht wieder daheim und hebt vielleicht eine Kugel auf)
+  const total = () => a.me.getTotalXp() + b.me.getTotalXp(), known = total();
   sphere.spawnXp({ x: fight.center.x - 14, y: fight.center.y + 1, z: fight.center.z - 9 }, 100);
   boss.entity.applyDamage(1e5, { cause: "entityAttack", damagingEntity: a.me });
   for (let i = 0; i < 120 && fightOf(a.me); i++) await wait(5);
@@ -106,7 +107,7 @@ probe("kampfwelt", async ({ ok, equal, player, dimension, at, wait }) => {
   const loot = dimension.getEntities({ type: "minecraft:item", location: at, maxDistance: 8 }).length;
   ok(loot > 2, `die Beute kam nicht mit (${loot})`);
   equal(bag(a.me).getItem(0)?.amount, 5, "der Sieger behält sein Inventar");
-  const gained = () => a.me.getTotalXp() - known, due = 100 + (boss.def.xp ?? 0);
+  const gained = () => total() - known, due = 100 + (boss.def.xp ?? 0);
   for (let i = 0; i < 20 && gained() < due; i++) {
     for (const orb of dimension.getEntities({ type: "minecraft:xp_orb", location: at, maxDistance: 16 })) orb.teleport(a.me.location);
     await wait(8);
