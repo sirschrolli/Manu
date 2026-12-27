@@ -54,7 +54,16 @@ public final class ModDataComponents {
                     .persistent(net.minecraft.core.GlobalPos.CODEC)
                     .networkSynchronized(net.minecraft.core.GlobalPos.STREAM_CODEC));
 
-    /** Meisterschaft eines Aetherit-Stabs (gesammelte Erfahrung beim Zaubern). */
+    /** Erfahrung eines Aetherit-Stabs seit 1.1: Sie kommt nur aus dem Kampf (Treffer und Siege über Mobs). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STAFF_XP =
+            COMPONENTS.registerComponentType("staff_xp", builder -> builder
+                    .persistent(com.mojang.serialization.Codec.intRange(0, Integer.MAX_VALUE))
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+
+    /**
+     * Die Erfahrung von vor 1.1 (gesammelt mit jedem Zauber, auch ins Leere). Sie zählt nicht mehr: Jeder Stab fängt mit 1.1 von vorn an.
+     * Angemeldet bleibt sie, damit Stäbe aus älteren Welten lesbar sind; {@code StaffMastery.renew} nimmt sie ihnen ab.
+     */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STAFF_MASTERY =
             COMPONENTS.registerComponentType("staff_mastery", builder -> builder
                     .persistent(com.mojang.serialization.Codec.intRange(0, Integer.MAX_VALUE))

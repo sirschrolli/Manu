@@ -41,6 +41,10 @@ final class MagicLang {
         t.add("staff.kingdomsatwar.rank.aetherlord", "Aether Lord", "Aetherfürst");
         t.add("staff.kingdomsatwar.rank_up", "Your Aetherit Staff has reached level %s: %s – its spells grow stronger!",
                 "Dein Aetherit-Stab hat Stufe %s erreicht: %s – seine Zauber werden stärker!");
+        t.add("staff.kingdomsatwar.renewed",
+                "Your staff starts anew. From now on it only learns by fighting and healing: %s experience per hit on a mob, %s for its death, %s per creature healed.",
+                "Dein Zauberstab fängt von vorn an. Er lernt jetzt nur noch im Kampf und beim Heilen: %s Erfahrung je Treffer auf einen Mob, %s für seinen Tod, %s je Geheiltem.");
+        t.add("tooltip.kingdomsatwar.staff.learns", "Learns: hit +%s · kill +%s · healing +%s", "Lernt: Treffer +%s · Tod +%s · Heilen +%s");
         t.add("staff.kingdomsatwar.rank_up.overlay", "Staff level %s: %s", "Stab-Stufe %s: %s");
         t.add("entity.kingdomsatwar.spell_fx", "Spell Effect", "Zauberwirkung");
         t.add("entity.kingdomsatwar.spell_projectile", "Spell Projectile", "Zaubergeschoss");

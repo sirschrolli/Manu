@@ -235,9 +235,6 @@ public class AetheritStaffItem extends Item {
             }
             Mana.spend(player, cost);
             player.awardStat(Stats.ITEM_USED.get(staff.getItem()));
-            if (player instanceof ServerPlayer serverPlayer) {
-                StaffMastery.award(serverPlayer, staff, charge >= 1.0f ? 2 : 1);
-            }
         }
         int ticks = Math.max(1, Math.round(spell.cooldown(spellLevel) * StaffMastery.rank(staff).cooldown()));
         player.getCooldowns().addCooldown(staff, ticks);
@@ -266,6 +263,9 @@ public class AetheritStaffItem extends Item {
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
         syncCooldown(stack);
+        if (stack.has(io.github.sirschrolli.kingdomsatwar.registry.ModDataComponents.STAFF_MASTERY.get())) {
+            StaffMastery.renew(stack, owner instanceof ServerPlayer player ? player : null);
+        }
     }
 
     // =====================================================================================
@@ -284,6 +284,8 @@ public class AetheritStaffItem extends Item {
         if (next != null) {
             builder.accept(Component.translatable("tooltip.kingdomsatwar.staff.progress", StaffMastery.xp(stack), next.xp(),
                     next.level(), next.displayName()).withStyle(ChatFormatting.DARK_GRAY));
+            builder.accept(Component.translatable("tooltip.kingdomsatwar.staff.learns", StaffMastery.HIT_XP, StaffMastery.KILL_XP, StaffMastery.HEAL_XP)
+                    .withStyle(ChatFormatting.DARK_GRAY));
         } else {
             builder.accept(Component.translatable("tooltip.kingdomsatwar.staff.mastered", StaffMastery.xp(stack)).withStyle(ChatFormatting.GOLD));
         }

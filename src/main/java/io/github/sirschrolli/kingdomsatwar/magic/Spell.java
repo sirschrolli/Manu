@@ -309,7 +309,7 @@ public enum Spell implements StringRepresentable {
             }
         }
         for (LivingEntity target : inCone(level, caster, range, 0.8)) {
-            target.hurtServer(level, level.damageSources().freeze(), 4.0f * p);
+            target.hurtServer(level, level.damageSources().source(net.minecraft.world.damagesource.DamageTypes.FREEZE, caster), 4.0f * p);
             target.addEffect(effect(MobEffects.SLOWNESS, 100 + 40 * (lv - 1), lv >= 3 ? 3 : 2), caster);
             target.setTicksFrozen(Math.max(target.getTicksFrozen(), target.getTicksRequiredToFreeze() + 120 + 60 * (lv - 1)));
             if (lv >= 3) {
@@ -399,8 +399,11 @@ public enum Spell implements StringRepresentable {
         allies.addAll(level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(radius),
                 entity -> entity != caster && entity.isAlive() && !entity.isSpectator() && isAlly(caster, entity)));
         float heal = (2.0f + 2.0f * lv) * p;     // sofort: 4, 6 und 8 Lebenspunkte auf voller Kraft
+        int healed = 0;
         for (LivingEntity ally : allies) {
+            float before = ally.getHealth();
             ally.heal(heal);
+            healed += ally.getHealth() > before ? 1 : 0;
             ally.addEffect(effect(MobEffects.REGENERATION, Math.round((lv >= 2 ? 160 : 120) * Math.max(0.6f, p / power(lv))),
                     lv >= 3 ? 2 : 1), caster);
             if (lv >= 2) {
@@ -412,6 +415,10 @@ public enum Spell implements StringRepresentable {
                 level.sendParticles(ParticleTypes.HAPPY_VILLAGER, ally.getX(), ally.getY(0.6), ally.getZ(), 10, 0.4, 0.5, 0.4, 0.0);
             }
             level.sendParticles(ParticleTypes.CHERRY_LEAVES, ally.getX(), ally.getY() + ally.getBbHeight() + 0.8, ally.getZ(), 8, 0.6, 0.2, 0.6, 0.0);
+        }
+        // auch Heilen lehrt den Stab etwas – aber nur, wenn es jemandem geholfen hat
+        if (healed > 0 && caster instanceof net.minecraft.server.level.ServerPlayer player) {
+            StaffMastery.healed(player, healed);
         }
         // grünes Licht steigt im Kreis um den Zaubernden auf
         for (int k = 0; k < 18; k++) {

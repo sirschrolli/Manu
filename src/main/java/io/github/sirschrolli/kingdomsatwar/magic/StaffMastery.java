@@ -1,14 +1,16 @@
 package io.github.sirschrolli.kingdomsatwar.magic;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
-import io.github.sirschrolli.kingdomsatwar.entity.boss.ElementalBoss;
+import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonWar;
 import io.github.sirschrolli.kingdomsatwar.registry.ModDataComponents;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -18,24 +20,42 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Meisterschaft des Aetherit-Stabs: Ein neuer Stab ist schwach – erst mit jedem Zauber und jedem Gegner, den er
+ * Meisterschaft des Aetherit-Stabs: Ein neuer Stab ist schwach – erst mit jedem Treffer auf einen Mob und jedem Mob, den er
  * bezwingt, wächst seine Kraft. Sechs Stufen (Lehrling, dann Stufe 1 bis 5: Adept, Magier, Magister, Erzmagier,
  * Aetherfürst bei 1.000, 2.000, 5.000, 10.000 und 100.000 Erfahrung) bestimmen Stärke (60 % bis 150 %), Abklingzeit, wie
  * schnell sich ein Zauber aufladen lässt und wie viel Mana man hat; mit jeder Stufe wird auch der Stab selbst
- * prächtiger. Erfahrung gibt es für jeden Zauber (aufgeladen doppelt), jeden bezwungenen Gegner und viel für Bosse.
+ * prächtiger.
+ *
+ * <p>Seit 1.1 lernt ein Stab nur noch im Kampf: {@value #HIT_XP} Erfahrung für jeden Treffer auf einen Mob (mit einem Zauber oder mit dem
+ * Stab selbst), {@value #KILL_XP} für seinen Tod – auch wenn er erst an den Flammen, am Frost oder am Sturz danach stirbt. Heilen bringt
+ * {@value #HEAL_XP} für jeden, der dabei wirklich Leben zurückbekam. Zaubern ins Leere bringt nichts mehr, und alle Stäbe von früher fangen von vorn an ({@link #renew}).
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class StaffMastery {
     /** Höchstens so viel Kraft bringt das volle Aufladen (Rechtsklick halten). */
     public static final float CHARGE_BONUS = 0.5f;
+    /** Erfahrung für einen Treffer auf einen Mob. */
+    public static final int HIT_XP = 5;
+    /** Erfahrung für den Tod eines Mobs. */
+    public static final int KILL_XP = 20;
+    /** Erfahrung für jeden, den ein Heilzauber wirklich geheilt hat. */
+    public static final int HEAL_XP = 5;
+    /** So lange nach dem letzten Treffer des Stabs zählt ein Tod ohne Täter (Flammen, Frost, Sturz) noch für ihn (Ticks). */
+    private static final int AFTERMATH = 100;
+    /** Wer den Mob zuletzt mit seinem Stab traf und wann (am Mob gespeichert). */
+    private static final String STRUCK_BY = "kingdomsatwar.staff_by";
+    private static final String STRUCK_AT = "kingdomsatwar.staff_at";
 
     public enum Rank {
         APPRENTICE(0, 0.6f, 24, 1.25f),
@@ -108,7 +128,7 @@ public final class StaffMastery {
     private StaffMastery() {}
 
     public static int xp(ItemStack staff) {
-        return staff.getOrDefault(ModDataComponents.STAFF_MASTERY.get(), 0);
+        return staff.getOrDefault(ModDataComponents.STAFF_XP.get(), 0);
     }
 
     public static Rank rank(ItemStack staff) {
@@ -130,12 +150,22 @@ public final class StaffMastery {
 
     /** Setzt die Erfahrung (Tests, Befehle) und passt das Aussehen an. */
     public static void setXp(ItemStack staff, int xp) {
+        staff.remove(ModDataComponents.STAFF_MASTERY.get());
         if (xp <= 0) {
-            staff.remove(ModDataComponents.STAFF_MASTERY.get());
+            staff.remove(ModDataComponents.STAFF_XP.get());
         } else {
-            staff.set(ModDataComponents.STAFF_MASTERY.get(), xp);
+            staff.set(ModDataComponents.STAFF_XP.get(), xp);
         }
         syncLook(staff);
+    }
+
+    /** Ein Stab von vor 1.1 fängt von vorn an (seine Zauber behält er); wer ihn trägt, erfährt es. */
+    static void renew(ItemStack staff, @Nullable ServerPlayer owner) {
+        Integer old = staff.remove(ModDataComponents.STAFF_MASTERY.get());
+        syncLook(staff);
+        if (old != null && old >= Rank.ADEPT.xp() && owner != null) {
+            owner.sendSystemMessage(Component.translatable("staff.kingdomsatwar.renewed", HIT_XP, KILL_XP, HEAL_XP).withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
     }
 
     /** Erfahrung für den Stab; beim Aufstieg leuchtet er auf und der Spieler erfährt es. */
@@ -175,21 +205,63 @@ public final class StaffMastery {
         }
     }
 
-    /** Wer mit einem Zauber seines Stabs einen Gegner bezwingt, bringt ihn voran (Bosse zählen viel). */
+    /** Jeder Treffer des Stabs auf einen Mob bringt ihn voran. */
     @SubscribeEvent
-    public static void onDeath(LivingDeathEvent event) {
-        DamageSource source = event.getSource();
-        if (!(source.getEntity() instanceof ServerPlayer player) || !isSpell(source) || event.getEntity() == player) {
+    static void onDamage(LivingDamageEvent.Post event) {
+        if (event.getInflictedDamage() <= 0.0f || !(event.getSource().getEntity() instanceof ServerPlayer player) || !isStaff(event.getSource())
+                || !counts(event.getEntity(), player)) {
+            return;
+        }
+        ItemStack staff = AetheritStaffItem.heldStaff(player);
+        if (staff.isEmpty()) {
+            return;
+        }
+        CompoundTag data = event.getEntity().getPersistentData();
+        data.store(STRUCK_BY, UUIDUtil.CODEC, player.getUUID());
+        data.putLong(STRUCK_AT, player.level().getGameTime());
+        award(player, staff, HIT_XP);
+    }
+
+    /** Stirbt ein Mob durch den Stab (oder gleich danach an den Flammen, am Frost, am Sturz), bringt das noch mehr. */
+    @SubscribeEvent
+    static void onDeath(LivingDeathEvent event) {
+        if (!(event.getEntity().level() instanceof ServerLevel level)) {
+            return;
+        }
+        ServerPlayer player = null;
+        if (event.getSource().getEntity() instanceof ServerPlayer killer) {
+            player = isStaff(event.getSource()) ? killer : null;
+        } else if (event.getSource().getEntity() == null) {
+            CompoundTag data = event.getEntity().getPersistentData();
+            java.util.UUID by = data.read(STRUCK_BY, UUIDUtil.CODEC).orElse(null);
+            player = by != null && level.getGameTime() - data.getLongOr(STRUCK_AT, 0L) <= AFTERMATH ? level.getServer().getPlayerList().getPlayer(by) : null;
+        }
+        if (player == null || !counts(event.getEntity(), player)) {
             return;
         }
         ItemStack staff = AetheritStaffItem.heldStaff(player);
         if (!staff.isEmpty()) {
-            award(player, staff, event.getEntity() instanceof ElementalBoss ? 40 : 3);
+            award(player, staff, KILL_XP);
         }
     }
 
-    private static boolean isSpell(DamageSource source) {
+    /** Ein Heilzauber hat so viele Verletzte geheilt (den Zaubernden mitgezählt): Auch daran wächst der Stab. */
+    static void healed(ServerPlayer player, int count) {
+        ItemStack staff = AetheritStaffItem.heldStaff(player);
+        if (!staff.isEmpty()) {
+            award(player, staff, HEAL_XP * count);
+        }
+    }
+
+    /** Nur Mobs zählen, und nicht die eigenen Tiere, Drachen und Soldaten. */
+    private static boolean counts(LivingEntity target, ServerPlayer player) {
+        return target instanceof Mob && !player.getUUID().equals(DragonWar.ownerOf(target));
+    }
+
+    /** Kam der Schaden von einem Zauber oder von einem Schlag mit dem Stab? */
+    private static boolean isStaff(DamageSource source) {
         return source.is(DamageTypes.INDIRECT_MAGIC) || source.is(DamageTypes.MAGIC) || source.is(DamageTypes.FIREBALL)
-                || source.is(DamageTypes.LIGHTNING_BOLT);
+                || source.is(DamageTypes.LIGHTNING_BOLT) || source.is(DamageTypes.FREEZE)
+                || source.getWeaponItem() != null && source.getWeaponItem().getItem() instanceof AetheritStaffItem;
     }
 }

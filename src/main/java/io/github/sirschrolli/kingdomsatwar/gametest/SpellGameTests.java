@@ -453,7 +453,7 @@ final class SpellGameTests {
         helper.assertTrue(fire != null && fire.getColor(0) != null && fire.getColor(0) == Spell.FIRE.color(),
                 "Kristall wechselt die Farbe nicht mit dem Zauber");
         StaffMastery.setXp(staff, 0);
-        // Zaubern bringt Erfahrung; der Aufstieg kommt mit der Erfahrung
+        // Zaubern ins Leere bringt nichts mehr (seit 1.1), Treffer, Siege und Heilen schon; der Aufstieg kommt mit der Erfahrung
         ServerPlayer player = MageGameTests.survivalPlayer(helper);
         player.getAbilities().instabuild = false;      // die Testwelt läuft im Kreativmodus – hier zählt das Mana
         try {
@@ -463,7 +463,7 @@ final class SpellGameTests {
             AetheritStaffItem.select(staff, Spell.AETHER_BOLT);
             Mana.set(player, Mana.BASE_MAX);
             helper.assertTrue(AetheritStaffItem.cast(level, player, staff, 1.0f), "Zauber gelingt nicht");
-            helper.assertTrue(StaffMastery.xp(staff) == 2, "Voll geladener Zauber bringt nicht 2 Erfahrung: " + StaffMastery.xp(staff));
+            helper.assertTrue(StaffMastery.xp(staff) == 0, "Ein Zauber ins Leere bringt Erfahrung: " + StaffMastery.xp(staff));
             int cost = Mana.cost(Spell.AETHER_BOLT, 1, 1.0f);
             helper.assertTrue(Math.abs(Mana.get(player) - (Mana.BASE_MAX - cost)) < 0.01f, "Zauber kostet kein Mana: " + Mana.get(player));
             helper.assertTrue(player.getCooldowns().isOnCooldown(staff), "keine Abklingzeit nach dem Zauber");
