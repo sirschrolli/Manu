@@ -236,9 +236,10 @@ def between(ctx) -> tuple:
     Gibt zurück: {Modell: Stufen nach außen}, Zahl der Quader, die nach innen rückten, Zahl der Fugen."""
     from pruefe_flaechen import Pack, Scene, Shape
     pack, scenes = Pack(ctx.out), {}
+    fresh = {shape for shape, file in pack.files.items() if file not in ctx.from_base}          # (das Grundpaket ist schon gestaffelt)
     for folder, key in (("entity", "minecraft:client_entity"), ("attachables", "minecraft:attachable")):
-        for _, _, found, marks in pack.creatures(folder, key):
-            if any(pack.files[layer.shape.name] not in ctx.from_base for layer in found):
+        for _, _, found, marks in pack.creatures(folder, key, fresh):
+            if not fresh.isdisjoint(layer.shape.name for layer in found):
                 scenes[marks] = found
     out, inside, seams = {}, set(), set()
     for turn in range(6):          # gehoben trifft eines womöglich auf das nächste

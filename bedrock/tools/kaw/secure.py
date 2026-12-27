@@ -172,8 +172,9 @@ def drawn(ctx) -> tuple:
     """(Modell -> alle Bilder, mit denen es gezeichnet wird; Modelle, deren Stoff von jeder Fläche nur die Vorderseite zeigt)"""
     from pruefe_flaechen import Pack
     pack, pictures, stuffs = Pack(ctx.out), defaultdict(dict), defaultdict(set)
+    fresh = {shape for shape, file in pack.files.items() if file not in ctx.from_base}          # (das Grundpaket ist schon gestaffelt)
     for folder, key in (("entity", "minecraft:client_entity"), ("attachables", "minecraft:attachable")):
-        for *_, marks in pack.creatures(folder, key):
+        for *_, marks in pack.creatures(folder, key, fresh):
             for shape, path, _, stuff, _ in marks:
                 pictures[shape][path] = pack.image(path) if path else None
                 stuffs[shape].add("one_sided" in stuff)
@@ -183,7 +184,7 @@ def drawn(ctx) -> tuple:
 def planes(ctx) -> tuple:
     """Gibt zurück, wie viele Häute Dicke bekamen und wie viele Quader gestaffelt wurden."""
     (pictures, single), memory, thin, lifted = drawn(ctx), layers.Memory(), 0, 0
-    for file in sorted((ctx.rp / "models/entity").rglob("*.json")):
+    for file in sorted(set((ctx.rp / "models/entity").rglob("*.json")) - ctx.from_base):
         data, changed = json.loads(file.read_text(encoding="utf-8")), False
         for g in data.get("minecraft:geometry", []):
             shape = g["description"]["identifier"]
@@ -221,7 +222,8 @@ def blocks(ctx, memory) -> int:
             file = ctx.rp / f"{path.get('path') if isinstance(path, dict) else path}.png"
             sheets[name] = np.asarray(Image.open(file).convert("RGBA")) if file.is_file() else None
         return sheets[name]
-    for file in sorted((ctx.bp / "blocks").rglob("*.json")):
+    fresh = sorted(set((ctx.rp / "models/blocks").rglob("*.json")) - ctx.from_base)
+    for file in sorted((ctx.bp / "blocks").rglob("*.json")) if fresh else ():
         block = json.loads(file.read_text(encoding="utf-8"))["minecraft:block"]
         base = block.get("components", {})
         for part in (base, *(p.get("components", {}) for p in block.get("permutations", []))):
@@ -232,7 +234,7 @@ def blocks(ctx, memory) -> int:
                 stuff = part.get("minecraft:material_instances") or base.get("minecraft:material_instances") or {}
                 stuffs_[json.dumps(stuff, sort_keys=True)] = stuff
                 used[shape["identifier"]] = stuffs_, whole and "bone_visibility" not in shape
-    for file in sorted((ctx.rp / "models/blocks").rglob("*.json")):
+    for file in fresh:
         data, changed = json.loads(file.read_text(encoding="utf-8")), False
         for g in data.get("minecraft:geometry", []):
             stuffs_, whole = used.get(g["description"]["identifier"], ({}, True))

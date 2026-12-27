@@ -421,9 +421,12 @@ class Pack:
                 out.append(State({name: v}))
         return [*out, opened]
 
-    def creatures(self, folder: str, key: str):
+    def creatures(self, folder: str, key: str, shapes=None):
+        """Jede Gestalt von jedem Wesen: (Name, Schalter, [Layer], Schlüssel). `shapes`: nur, wer eines dieser Modelle hat."""
         for f in sorted((self.rp / folder).rglob("*.json")):
             look = json.loads(f.read_text(encoding="utf-8"))[key]["description"]
+            if shapes is not None and shapes.isdisjoint(look.get("geometry", {}).values()):
+                continue
             seen = set()
             for state in self.states(look):
                 found = self.drawn(look, state)
