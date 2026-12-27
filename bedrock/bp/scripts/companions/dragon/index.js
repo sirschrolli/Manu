@@ -10,6 +10,7 @@ import { alive, heal, health } from "../../core/combat.js";
 import { afterDamage, onDamage } from "../../core/damage.js";
 import { sound } from "../../core/fx.js";
 import { kind } from "../../core/kinds.js";
+import { slipped } from "../../core/menu.js";
 import { onUse } from "../../core/press.js";
 import { lookedAt } from "../../core/ray.js";
 import { actionbar, t, tell } from "../../core/text.js";
@@ -328,7 +329,7 @@ export function riderBreath(player) {
 /** Steht jemand so nah vor ihm, dass der Schlag auch ihm gelten kann? */
 const someoneNear = player => player.getEntitiesFromViewDirection({ maxDistance: 5 }).some(({ entity }) => entity.id !== ridingOn(player)?.id && entity.id !== player.id);
 world.afterEvents.playerSwingStart.subscribe(guard("Odem", ({ player, swingSource }) => {
-  if (swingSource !== "Attack" && swingSource !== "None" || !player.isValid) return;
+  if (swingSource !== "Attack" && swingSource !== "None" || !player.isValid || slipped(player)) return;       // (der zweite Klick eines Doppelklicks im Fenster)
   const dragon = ridingOn(player), mount = isDragon(dragon) && mountOf(dragon);
   if (!mount || !mount.air && lookedAt(player, 5)) return;                   // (am Boden gilt der Schlag vielleicht einem Block)
   if (!someoneNear(player)) return void riderBreath(player);
