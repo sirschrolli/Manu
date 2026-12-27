@@ -10,9 +10,9 @@ import { CAPTURE, MAX_PRISONERS } from "./diplomacy.js";
 import { fullName } from "./realms.js";
 import { isConquered, prisoners, save } from "./state.js";
 
-/** Das Reich nimmt den Mann gefangen. */
+/** Das Reich nimmt den Mann gefangen. (Sein Ross gehört nun dem Herrn, steed.js: Käme er frei und wüsste noch davon, holte er es sich unter ihm weg.) */
 export function imprison(me, realm) {
-  const { n, e, p, at, d, h, tent, ...man } = me, cell = prisoners(realm.id, me.o);
+  const { n, e, p, at, d, h, tent, st, os, ...man } = me, cell = prisoners(realm.id, me.o);
   cell.push(man);
   while (cell.length > MAX_PRISONERS) cell.shift();
   save();

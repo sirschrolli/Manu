@@ -6,8 +6,10 @@ import { on } from "../../core/bus.js";
 import { alive, push } from "../../core/combat.js";
 import { onDamage } from "../../core/damage.js";
 import { particle, sound } from "../../core/fx.js";
+import { kind } from "../../core/kinds.js";
 import { groundY } from "../../core/ray.js";
 import { mountBelow } from "../../core/riding.js";
+import { soon } from "../../core/time.js";
 import { fighterOf } from "../fighter.js";
 import { go, halt, pace } from "../march.js";
 import { gap, hands } from "../blows.js";
@@ -16,7 +18,7 @@ import { giveBeast } from "../links.js";
 import { ARMY_CLOTH, drape } from "../knight/cloth.js";
 import { giveUp } from "./brain.js";
 import { riding, strike } from "../fight.js";
-import { save } from "./roster.js";
+import { roster, save } from "./roster.js";
 
 export const HORSE = "kingdomsatwar:warhorse";
 const RIDER = "kaw:rider", WALK = 0.34;
@@ -61,6 +63,7 @@ export function tend(f, now) {
   const riding = mountBelow(entity);
   if (riding?.isValid && riding.typeId === HORSE) {
     f.mount = riding;
+    f.unhorsed = undefined;
     if (me.st !== riding.id && me.n) me.st = riding.id, save();
     return false;
   }
@@ -68,17 +71,21 @@ export function tend(f, now) {
   if (f.side.guard || !me.n) return false;
   const steed = me.st && world.getEntity(me.st);
   if (!steed?.isValid || !alive(steed)) {
-    if (!me.sw && me.st && entity.dimension.isChunkLoaded(entity.location) && !f.target) f.unhorsed = true;
-    if (!me.sw || !roomToRide(entity.dimension, entity.location)) return false;
+    // Steht es noch in entladenem Land (sein Herr zog weiter, und er allein kam nach), bekommt er ein anderes, und jenes verschwindet, sobald es wieder da ist. (Wäre es gefallen,
+    // wüsste er nichts mehr von ihm, siehe unten; und wird beider Land eben erst geladen, kommt es vielleicht nur ein paar Ticks nach ihm)
+    const left = me.st && !f.target && now - (f.unhorsed ??= now) > 100;
+    if (!me.sw && !left || !roomToRide(entity.dimension, entity.location)) return false;
     const horse = saddleUp(entity.dimension, entity.location, { yaw: entity.getRotation().y, face: me.f, lord: me.o });
     particle(entity.dimension, "poof", { ...entity.location, y: entity.location.y + 0.8 }, { count: 10, spread: 0.5, speed: 0.02 });
     halt(f);
     if (mount(entity, horse)) f.mount = horse;
+    if (me.st) me.os = [...(me.os ?? []), me.st].slice(-12);
     me.st = horse.id;
     delete me.sw;
     save();
     return true;
   }
+  f.unhorsed = undefined;
   if (steed.dimension.id !== entity.dimension.id || riders(steed).length) return false;
   const p = entity.location, q = steed.location, far = Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
   if (far > 24) {
@@ -101,7 +108,6 @@ export function tend(f, now) {
 export const needsSteed = f => f.type.mounted && !f.mount?.isValid && !f.me.sw && !(f.me.st && world.getEntity(f.me.st)?.isValid);
 export function provideSteed(f) {
   f.me.sw = true;
-  delete f.me.st;
   save();
 }
 
@@ -181,6 +187,19 @@ export function release(horse, lord) {
 world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
   const f = fighterOf(deadEntity);
   if (f?.mount?.isValid && f.me?.o) release(f.mount, f.me.o);
+  // (ein gefallenes Ross steht nicht irgendwo und wartet: Ein neues gibt es am Feldherrentisch)
+  const rider = deadEntity && Object.values(roster()).find(me => me.st === deadEntity.id);
+  if (rider) delete rider.st, save();
 });
 // Auch wenn er entlassen wird – sonst bliebe es für immer „geritten“: Es graste nicht, flöhe nicht und ließe sich nicht lenken
 on("riderless", ({ horse, lord }) => release(horse, lord));
+// Es war in entladenem Land: Hat sein Reiter längst ein anderes, ist es fort; gibt es ihn nicht mehr (entlassen, gefallen), ist es wieder ein Pferd wie andere
+kind(HORSE, { load(horse) {
+  const lord = horse.getDynamicProperty(RIDER) && horse.getDynamicProperty("kaw:owner"), men = lord ? Object.values(roster()) : [], late = men.find(me => me.os?.includes(horse.id));
+  if (late) {
+    late.os = late.os.filter(id => id !== horse.id);
+    if (!late.os.length) delete late.os;
+    save();
+    soon(() => horse.isValid && horse.remove(), "Überzähliges Ross");       // (nicht gleich: Andere sehen es sich im selben Augenblick noch an)
+  } else if (lord && !men.some(me => me.st === horse.id)) release(horse, lord);
+} });

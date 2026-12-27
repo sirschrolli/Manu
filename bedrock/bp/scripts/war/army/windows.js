@@ -20,7 +20,7 @@ import { bodyOfMan, dismiss, dress, embody, levelOf, nameOf, note, order, recrui
 import { mercenariesAt } from "./mercenaries.js";
 import { extras, openBaton, tapped, BATON } from "./orders.js";
 import { feed, missing, supply } from "./provisions.js";
-import { armyLimit, armySize, menOf, room, save } from "./roster.js";
+import { armyLimit, armySize, manOf, menOf, room, save } from "./roster.js";
 import { needsSteed, provideSteed } from "./steed.js";
 import { bandage, hearts } from "./surgeon.js";
 import { BANDAGE, CAMP, FOLLOW, HOLD, LIFE_PER_COIN, MAX_RANK, MAX_RATIONS, PATROL, PROMOTIONS, SOLDIERS, TABLE, TYPES, TYPE_IDS, faceFor, healCost, hirePrice, promotions, rankCost, rankName, typeName } from "./types.js";
@@ -78,6 +78,7 @@ export function openSoldier(player, f, back) {
       text: join("§4", t("kaw.war.order.dismiss")), icon: "textures/blocks/barrier",
       run: async () => {
         if (!await confirm(player, { title: nameOf(me), body: t("kaw.war.order.dismiss.ask", nameOf(me)), yes: t("kaw.war.order.dismiss"), no: t("kaw.war.back") })) return;
+        if (!serves(f)) return;
         if (me.w || me.s) giveBack(player, f);
         actionbar(player, "§7", t("message.kingdomsatwar.command.dismissed", nameOf(me)));
         dismiss(me);
@@ -92,16 +93,19 @@ export function openSoldier(player, f, back) {
 /** Weitere Knöpfe im Fenster eines Soldaten (verleihen …): `fn(player, soldat)` gibt einen Eintrag oder nichts. */
 export const soldierExtras = [];
 
+/** Dient er noch? Ist er gefallen (oder gefangen), während ein Fenster offen stand, liegt sein Rüstzeug längst am Boden, und ausbilden lässt er sich auch nicht mehr. */
+const serves = ({ me }) => manOf(me.n) === me;
 function giveBack(player, f) {
+  if (!serves(f)) return;
   for (const key of ["w", "s"]) {
     const stack = f.me[key] && gearStack(f.me[key]);
     if (stack) hand(player, stack);
     delete f.me[key];
   }
-  f.fresh = false;
-  dress(f);
   save();
-  sound(player.dimension, "armor.equip_iron", f.entity.location, { volume: 0.8 });
+  f.fresh = false;
+  if (f.entity.isValid) dress(f);
+  sound(player.dimension, "armor.equip_iron", player.location, { volume: 0.8 });
 }
 
 touch(SOLDIERS, ({ entity, player, item, sneaking }) => {
@@ -191,6 +195,7 @@ function settle(player, cost) {
 }
 export function rankUp(player, f) {
   const { me } = f, cost = rankCost(me.t, me.r);
+  if (!f.entity.isValid || !serves(f)) return "not_here";
   if (!cost) return "max_rank";
   if (levelOf(me) < minLevel(me.r + 1)) return "needs_level";
   if (!affordable(player, cost)) return "not_enough";
@@ -206,6 +211,7 @@ export function rankUp(player, f) {
 /** Bildet ihn zu einer anderen Art aus: Name, Rang, Erfahrung und Herr bleiben; Waffen vom Spieler gehen zurück. */
 export function promote(player, f, type) {
   const { me } = f, cost = PROMOTIONS[me.t]?.[type];
+  if (!f.entity.isValid || !serves(f)) return "not_here";
   if (!cost) return "max_rank";
   if (!affordable(player, cost)) return "not_enough";
   settle(player, cost);
@@ -256,9 +262,9 @@ export function openTable(player, at) {
     title: t("gui.kingdomsatwar.recruitment.title"), body: lines(...head),
     entries: [
       wounded.length && { text: t("gui.kingdomsatwar.recruitment.heal"), info: join(t("kaw.war.table.wounded", wounded.length), " – ", price(coins)), icon: `${V}apple_golden`, run: () => again(healAll(player, at)) },
-      rations && { text: t("gui.kingdomsatwar.recruitment.provisions"), info: t("gui.kingdomsatwar.recruitment.provisions.cost", rations), icon: `${V}bread`, run: () => again(supply(player, men, at)) },
-      home && { text: t("gui.kingdomsatwar.recruitment.march.count", home), icon: `${V}iron_sword`, run: () => again(march(men)) },
-      away && townOf(player.id) && { text: t("gui.kingdomsatwar.recruitment.return.count", away), icon: `${V}bed_red`, run: () => again(returnHome(player, men)) },
+      rations && { text: t("gui.kingdomsatwar.recruitment.provisions"), info: t("gui.kingdomsatwar.recruitment.provisions.cost", rations), icon: `${V}bread`, run: () => again(supply(player, camp(player, at), at)) },
+      home && { text: t("gui.kingdomsatwar.recruitment.march.count", home), icon: `${V}iron_sword`, run: () => again(march(camp(player, at))) },
+      away && townOf(player.id) && { text: t("gui.kingdomsatwar.recruitment.return.count", away), icon: `${V}bed_red`, run: () => again(returnHome(player, camp(player, at))) },
       men.length && { header: t("kaw.war.table.camp", men.length) },
       ...men.map(f => ({ text: nameOf(f.me), info: join(bar(life(f) / fullLife(f), "red"), ` ${levelOf(f.me)}`, f.me.hu ? " §4!" : "", ready(f) ? " §2▲" : ""), icon: typeIcon[f.me.t], run: () => openTraining(player, at, f) })),
     ],

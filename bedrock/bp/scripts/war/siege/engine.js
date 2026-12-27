@@ -155,7 +155,8 @@ function dent(g, { location: { x, y, z } }, part) {
 }
 /** Lädt höchstens `most` Stück aus dem Gepäck. */
 export function loadFrom(g, player, most = 64) {
-  const n = Math.min(most, g.type.capacity - g.own.a), free = player.getGameMode() === "Creative", got = free ? n : Math.min(n, count(player, g.type.ammo));
+  if (!g.entity.isValid) return 0;                                         // zerbrochen oder zerlegt, während sein Fenster offen stand
+  const n =Math.min(most, g.type.capacity - g.own.a), free = player.getGameMode() === "Creative", got = free ? n : Math.min(n, count(player, g.type.ammo));
   if (got <= 0) return 0;
   if (!free) take(player, g.type.ammo, got);
   g.own.a += got;
@@ -426,8 +427,8 @@ export function mendEngine(g, part) {
 /** Das Fenster eines Geräts: was es kann, wer es bedient, zerlegen. `pages`: andere hängen Knöpfe an (Mannschaft, Laderaum, Stockwerke). */
 export const pages = [];
 export function openEngine(player, g) {
-  const again = () => openEngine(player, g), mine = mayDismantle(g, player), ammo = g.type.ammo && { translate: `item.${g.type.ammo}` };
   if (!g.entity.isValid) return undefined;
+  const again = () => openEngine(player, g), mine = mayDismantle(g, player), ammo = g.type.ammo && { translate: `item.${g.type.ammo}` };
   return list(player, {
     title: nameOf(g),
     body: lines(healthLine(g), ammo ? K("stock", g.own.a, g.type.capacity, ammo) : undefined, join("§7", K(`about.${g.type.key}`), "§r"), mine ? undefined : join("§c", S("not_yours"), "§r")),

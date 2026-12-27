@@ -167,7 +167,7 @@ probe("Herrschen: Aufstand", async ({ ok, equal, player, dimension, at, wait }) 
   say("Aufstand", { übrig: town.rule.rebels.length, Hiebe: blows.slice(0, 8), Leben: men.map(f => f.entity.isValid) });
   equal([town.rule.rebels.length, town.people.length, town.rule.mood >= 40], [0, 5, true], "niedergeschlagen, und niemand ist gefallen");
   ok(blows.some(text => /knight|swordsman|spearman/.test(text)), "sie greifen auch die Soldaten an");
-  await wait(20);
+  await wait(40);                                                          // (ein Soldat prüft sein Ziel nur alle zwanzig bis dreißig Ticks)
   ok(citizensOf(town).every(b => !b.me.rebel && b.entity.getComponent("minecraft:health").currentValue === 20), "danach ist jeder wieder bei Kräften");
   ok(men.every(f => !rebels.some(b => b.entity.id === f.target?.id)), "und das Heer lässt von ihnen ab");
   clearMen(me);

@@ -4,6 +4,7 @@ import { ItemStack, system, world } from "@minecraft/server";
 import { hand } from "../../core/coins.js";
 import { everyone } from "../../core/everyone.js";
 import { particle, sound } from "../../core/fx.js";
+import { kind } from "../../core/kinds.js";
 import { guard, report } from "../../core/time.js";
 import { path, slow, strikes, trace } from "./aim.js";
 import { bolt, shatters, stone } from "./impacts.js";
@@ -145,6 +146,8 @@ system.runInterval(() => {
   }
 }, 1);
 
+// Was aus dem Speicher kommt, flog oder steckte dort, als der Letzte ging: Hier weiß niemand mehr davon, und es steckte für immer in der Mauer
+kind(SHOT, { load: shot => shot.remove() });
 // Steckende Bolzen: aufheben, wer sie verschossen hat (oder wer sonst vorbeikommt); nach einer halben Minute zerfallen sie
 system.runInterval(() => {
   if (!stuck.size) return;

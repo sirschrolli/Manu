@@ -12,9 +12,12 @@ const DAY = 24000, LONG = 100, LYING = "kaw_in_tent", MOVES = [InputPermissionCa
 /** Spieler -> { player, tent, since } */
 const sleepers = new Map();
 export const asleep = player => sleepers.has(player.id);
+/** Hat ihn etwas fortgetragen, während er schlief (ein Boss zog alle ringsum in seine Kampfwelt)? */
+const carriedOff = (player, { head }) => player.dimension.id !== "minecraft:overworld" || Math.hypot(player.location.x - head.x - 0.5, player.location.z - head.z - 0.5) > 4;
 
 export function bedDown(player, tent) {
   if (sleepers.has(player.id)) return;
+  if ([...sleepers.values()].some(own => own.tent === tent)) return void actionbar(player, "§7", t("tile.bed.occupied"));
   const { head, foot, side } = tent;
   player.setSpawnPoint({ dimension: player.dimension, x: foot.x - side[0], y: foot.y, z: foot.z - side[1] });
   if (!isNight(player) && !thundering()) return void actionbar(player, "§7", t("tile.bed.noSleep"));
@@ -22,7 +25,7 @@ export function bedDown(player, tent) {
   if (reason) return void actionbar(player, ...[reason].flat());
   const danger = player.dimension.getEntities({ location: head, maxDistance: 9 }).some(e => kindOf(e).monster || kindOf(e).bandit);
   if (danger) return void actionbar(player, "§c", t("tile.bed.notSafe"));
-  sleepers.set(player.id, { player, tent, dimension: player.dimension.id, since: system.currentTick });
+  sleepers.set(player.id, { player, tent, since: system.currentTick });
   tent.player = player.id;
   const yaw = Math.atan2(side[0], -side[1]) * 180 / Math.PI;
   player.teleport({ x: head.x + 0.5 - side[0] * 0.5, y: head.y + 0.1, z: head.z + 0.5 - side[1] * 0.5 }, { rotation: { x: -20, y: yaw } });
@@ -46,15 +49,14 @@ export function wakeUp(player) {
   free(player);
   player.playAnimation("animation.kaw.war.none", { controller: "kaw_bed" });
   const { foot, side } = own.tent;
-  // (ihn hat etwas in eine andere Welt geholt: Dort wären das irgendwelche Koordinaten)
-  if (player.dimension.id === own.dimension) player.teleport({ x: foot.x + 0.5 - side[0], y: foot.y, z: foot.z + 0.5 - side[1] });
+  if (!carriedOff(player, own.tent)) player.teleport({ x: foot.x + 0.5 - side[0], y: foot.y, z: foot.z + 0.5 - side[1] });
 }
 every(10, () => {
   if (!sleepers.size) return;
-  for (const { player, since } of [...sleepers.values()]) {
-    // Ducken weckt; ein Treffer auch (unten); und wenn es Tag ist, stehen alle auf
+  for (const { player, since, tent } of [...sleepers.values()]) {
+    // Ducken weckt; ein Treffer auch (unten); und wenn es Tag ist, stehen alle auf – oder wenn er gar nicht mehr dort liegt
     if (!player.isValid) sleepers.delete(player.id);
-    else if (player.isSneaking && system.currentTick - since > 20 || !isNight(player) && !thundering()) wakeUp(player);
+    else if (player.isSneaking && system.currentTick - since > 20 || !isNight(player) && !thundering() || system.currentTick - since > 5 && carriedOff(player, tent)) wakeUp(player);
   }
   const there = everyone().filter(p => p.dimension.id === "minecraft:overworld" && p.getGameMode() !== "Spectator"), need = Math.ceil(there.length * Math.min(100, world.gameRules.playersSleepingPercentage) / 100);
   const lying = there.filter(p => p.isSleeping || sleepers.has(p.id) && system.currentTick - sleepers.get(p.id).since >= LONG);

@@ -1,5 +1,6 @@
 // Söldner: An der Tafel im Söldnerhaus jedes Dorfs warten jeden Morgen bis zu drei Kämpfer auf einen Herrn, fast immer ein Ritter darunter. Die Tafel
 // (ein Block mit eigenem Takt) sieht nach, ob ein neuer Tag begonnen hat.
+import { system } from "@minecraft/server";
 import { ask } from "../../core/bus.js";
 import { block } from "../../core/components.js";
 import { particle } from "../../core/fx.js";
@@ -52,11 +53,18 @@ export function refill(dimension, board, { arrival = false, village } = {}) {
   return came;
 }
 
+/** Tafel -> { n, t }: wie viele beim vorigen Blick warteten, und wann das war. Von einem Takt zum nächsten vergehen neunzig bis hundertdreißig Ticks. */
+const looks = new Map(), SOON = 40, LATE = 200;
 /** Ein neuer Tag: neue Söldner. */
 export function boardTick(dimension, board) {
-  const key = keyOf(dimension, board), known = (boards.data[key] ??= {}), day = today();
+  const key = keyOf(dimension, board), known = (boards.data[key] ??= {}), day = today(), now = system.currentTick;
   if (known.day === day) return;
-  const first = known.day === undefined;
+  const first = known.day === undefined, here = mercenariesAt(dimension, board), before = looks.get(key);
+  // Eben erst geladen, tickt die Tafel schon, aber die Wartenden von gestern kommen erst ein paar Ticks nach ihrem Land – mit jedem Besuch wären es drei mehr (auch die Java-Mod
+  // wartet auf sie). Wer fehlt, muss darum auch beim nächsten Blick noch fehlen. Bis 1.0.10 kamen wirklich immer mehr: Wer zu viel ist, zieht weiter
+  if (!first && here.length < MOST && !(before?.n === here.length && now - before.t >= SOON && now - before.t <= LATE)) return void looks.set(key, { n: here.length, t: now });
+  looks.delete(key);
+  for (const f of here.slice(MOST)) f.entity.remove();
   known.day = day;
   boards.touch();
   refill(dimension, board, { arrival: !first, village: String(ask("village_name", { dimension, at: board }, "")) || undefined });

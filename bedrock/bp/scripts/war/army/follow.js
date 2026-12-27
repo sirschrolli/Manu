@@ -7,6 +7,7 @@ import { struck } from "../../core/ray.js";
 import { mountBelow } from "../../core/riding.js";
 import { every } from "../../core/time.js";
 import { standNear } from "../../core/walk.js";
+import { ARENAS } from "../../data/arenas.js";
 import { isNatural, isSoft } from "../../world/ground.js";
 import { place } from "../march.js";
 import { bodyOfMan, embody, troops } from "./men.js";
@@ -124,13 +125,16 @@ function behind(lord) {
   return standNear(lord.dimension, { x: p.x - back.x * 3 - back.z * a * 2, y: p.y, z: p.z - back.z * 3 + back.x * a * 2 }, { to: 3, up: 2, down: 3 });
 }
 
+/** In einer Kampfwelt wartet keiner: War er dort zuletzt gesehen, hat ihn sein Kampf längst heimgeschickt (boss/core/arena.js) – nur war das Land daheim wieder entladen, ehe er
+ *  sich merken konnte, wo er steht. */
+const passing = world => !!world && world.slice(14) in ARENAS;
 // Wer auf dem Schlachtzug mit seiner Gegend entladen wurde, holt den Herrn ein (höchstens zwei alle zwei Sekunden)
 every(40, () => {
   for (const lord of everyone()) {
     if (!alive(lord) || !grounded(lord)) continue;
     let left = 2;
     for (const me of menOf(lord.id)) {
-      if (me.m !== FOLLOW || !me.ca || me.d && me.d !== lord.dimension.id || bodyOfMan(me)) continue;
+      if (me.m !== FOLLOW || !me.ca || me.d && me.d !== lord.dimension.id && !passing(me.d) || bodyOfMan(me)) continue;
       const spot = behind(lord);
       if (!spot || !left--) break;
       embody(me, lord.dimension, spot);

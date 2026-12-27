@@ -36,11 +36,19 @@ export function sendEnvoy(place, realm) {
   dress(entity, realm);
   return entity;
 }
+/** Burg -> seit wann ihr Hof leer ist; so lange (Ticks) muss er es mindestens sein, und so alt darf der Blick davor höchstens sein (castle.js sieht alle hundert Ticks nach) */
+const vacant = new Map(), SURE = 60, STALE = 150;
 /** Fehlt er am Hof, kommt nach einem Tag ein neuer – wenn niemand im Saal zusieht. */
 export function ensureEnvoy(place, realm, now = gameTime()) {
   if (isConquered(realm.id) || isLordless(realm.id) || now - (peek(realm.id)?.envoy ?? -DAY) < DAY || place.entry.s < 3) return;
-  const spot = place.anchor("envoy");
-  if (!place.dimension.isChunkLoaded(spot) || envoysOf(realm.id).length || place.dimension.getPlayers({ location: spot, maxDistance: 16, closest: 1 }).length) return;
+  const spot = place.anchor("envoy"), [here, ...more] = envoysOf(realm.id);
+  more.forEach(one => one.remove());                                       // (bis 1.0.10 kam manchmal noch einer dazu, siehe unten)
+  if (!place.dimension.isChunkLoaded(spot) || here || place.dimension.getPlayers({ location: spot, maxDistance: 16, closest: 1 }).length) return void vacant.delete(place.id);
+  // Wesen kommen ein paar Ticks nach ihrem Land: Erst wer auch beim nächsten Blick noch fehlt, ist wirklich fort
+  const since = vacant.get(place.id);
+  if (since === undefined || now - since > STALE) return void vacant.set(place.id, now);
+  if (now - since < SURE) return;
+  vacant.delete(place.id);
   sendEnvoy(place, realm);
 }
 function dress(entity, realm) {

@@ -314,7 +314,7 @@ function follow(f, now) {
     if (towed(f, lord)) return FIGHT;
     if (far > 60) return halt(f);
   }
-  const slot = slotOf(f, lord, now), off = Math.hypot(p.x - slot.x, p.z - slot.z), live = () => slotOf(f, lord, system.currentTick);
+  const slot = slotOf(f, lord, now), off = Math.hypot(p.x - slot.x, p.z - slot.z), live = () => (lord.isValid ? slotOf(f, lord, system.currentTick) : slot);
   // steht der Herr still, rückt niemand mehr nach, der nah genug ist
   if (slot.still && far < 9 && off < 4 || off < 0.8) {
     halt(f);

@@ -45,7 +45,8 @@ export function openBoard(player, dimension, at, feedback) {
   return list(player, {
     title: G("title"), body: lines(...body),
     entries: [
-      riding && { text: join("§4", G("leave")), icon: "textures/kaw/gui/arms/army", run: () => (forfeit(now, player), actionbar(player, "§c", T("gave_up"))) },
+      // (nur dieses: Ist es inzwischen aus, reitet an derselben Tafel vielleicht schon der Nächste)
+      riding && { text: join("§4", G("leave")), icon: "textures/kaw/gui/arms/army", run: () => (running(dimension, at) === now ? (forfeit(now, player), actionbar(player, "§c", T("gave_up"))) : openBoard(player, dimension, at)) },
       !now && { text: G("join"), info: no ? join("§4", no.text) : money(FEE), icon: LANCE, run: () => {
         if (no?.at) warn(dimension, no.at);
         const answer = enlist(dimension, at, player);

@@ -145,7 +145,11 @@ const bedYaw = tent => Math.atan2(tent.side[0], -tent.side[1]) * 180 / Math.PI;
 
 // ------------------------------------------------------------------------------------------------ Selbst im Zelt schlafen
 block("kingdomsatwar:tent", {
-  onTick: ({ block: b }) => void enter(b),
+  onTick({ block: b }) {
+    const tent = enter(b);
+    // (Wer darin lag, als das Land entladen wurde oder der Server anhielt, deckte es für immer zu)
+    if (tent && !tent.sleeper && b.permutation.getState("kaw:occupied")) occupy(tent, false);
+  },
   onPlace: ({ block: b }) => void enter(b),
   onPlayerInteract({ player, block: b, dimension }) {
     const tent = enter(b);

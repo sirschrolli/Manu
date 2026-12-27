@@ -52,9 +52,17 @@ probe("Kopfgeld: Steckbrief und Lager", async ({ ok, equal, player, dimension, a
   me.addEffect("slow_falling", 20000, { amplifier: 1, showParticles: false });
   me.teleport({ x: gang.x + 12, y: 200, z: gang.z });
   // (ein simulierter Spieler lädt ferne Gegenden nur, solange vor ihm keiner weit weg war: Eine Tickfläche hilft nach)
-  await world.tickingAreaManager.createTickingArea("kaw_lager", { dimension, from: { x: gang.x - 40, y: 0, z: gang.z - 40 }, to: { x: gang.x + 40, y: 0, z: gang.z + 40 } });
+  // (und findet die Bande dort nur Wasser, zieht sie in irgendeine Richtung weiter: Dann muss das Land mit)
+  let held;
+  const hold = () => {
+    if (held) world.tickingAreaManager.removeTickingArea("kaw_lager");
+    held = { x: gang.x, z: gang.z };
+    return world.tickingAreaManager.createTickingArea("kaw_lager", { dimension, from: { x: gang.x - 40, y: 0, z: gang.z - 40 }, to: { x: gang.x + 40, y: 0, z: gang.z + 40 } });
+  };
+  await hold();
   for (let i = 0; i < 50 && gang.s < CAMPED; i++) {
     await wait(20);
+    if (gang.s < CAMPED && (gang.x !== held.x || gang.z !== held.z)) await hold();
     me.teleport({ x: gang.x + 12, y: 200, z: gang.z });
   }
   if (gang.s < CAMPED) world.tickingAreaManager.removeTickingArea("kaw_lager");

@@ -42,7 +42,6 @@
     "kaw:bolt": {
       "minecraft:projectile": {
         "on_hit": {
-          "remove_on_hit": {},
           "stick_in_ground": {
             "shake_time": 0.2
           }

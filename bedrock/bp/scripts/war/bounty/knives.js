@@ -23,6 +23,8 @@ export function throwKnife(mob, target) {
   later(160, () => knife.isValid && knife.remove(), "Messer");
   return knife;
 }
+// Ging der Letzte, ehe es wieder fort war, kommt es mit dem Land aus dem Speicher zurück, und niemand räumt es mehr weg. (Die der Spieler tragen ein Merkmal und bleiben: items/shots.js)
+kind(`${S}thrown_knife`, { load: knife => !knife.getProperty(`${S}stuck`) && knife.remove() });
 kind(["bandit", "bandit_captain", "pirate", "pirate_captain"].map(name => S + name), {
   every: 12,
   tick(mob) {

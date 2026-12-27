@@ -169,7 +169,10 @@ every(20, () => {
       continue;
     }
     if (left <= 0) {
-      victory(raid, town);
+      // (Fiel der letzte weit draußen, ist am Banner vielleicht nichts geladen: Die Kriegskasse wartet, bis wieder jemand dort ist. Was nicht mehr ins Lager passt, ließe sich
+      // sonst nicht hinlegen – und der Rest käme jede Sekunde noch einmal)
+      if (awake) victory(raid, town);
+      else bar(raid, 0);
       continue;
     }
     if (!awake) {
