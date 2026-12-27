@@ -481,9 +481,8 @@ public class WaystoneCompassScreen extends Screen implements UiTheme.ParchmentSt
         if (spawn != null) {
             int mx = Math.round(cx + Mth.sin(spawn) * SPAWN_R - 0.5f);
             int my = Math.round(cy - Mth.cos(spawn) * SPAWN_R - 0.5f);
-            g.fill(mx - 1, my - 1, mx + 2, my + 2, 0xFF182629);
-            g.fill(mx - 1, my, mx + 2, my + 1, 0xFFF4ECD8);
-            g.fill(mx, my - 1, mx + 1, my + 2, 0xFFF4ECD8);
+            g.fill(mx - 2, my - 2, mx + 3, my + 3, 0xFF182629);
+            g.fill(mx - 1, my - 1, mx + 2, my + 2, 0xFFF4ECD8);
         }
 
         // die Nadel: schwingt zum Ziel und federt nach. Ohne Ziel (oder wenn es in einer anderen Welt liegt) zeigt sie nach Norden, zum

@@ -136,6 +136,26 @@ final class WaystoneShowcase {
         steps.add(Step.waitTicks(8));
         steps.add(Step.screenshot("waystone_8_inventar"));
         steps.add(Step.screen(minecraft -> null));
+        // seit 1.1: ohne Ziel zeigt die Nadel nach Norden – Blick nach Westen (Norden rechts), dann nach Süden (Norden hinten)
+        steps.add(Step.command("item replace entity @s weapon.mainhand with kingdomsatwar:waystone_compass"));
+        steps.add(Step.once(minecraft -> {
+            minecraft.options.guiScale().set(3);
+            minecraft.resizeGui();
+        }));
+        for (String[] look : new String[][] {{"90", "west"}, {"0", "sued"}}) {
+            steps.add(Step.command("tp @s ~ ~ ~ " + look[0] + " 10"));
+            steps.add(Step.waitTicks(70));
+            steps.add(Step.screenshot("waystone_9_ohne_ziel_hand_" + look[1]));
+            steps.add(Step.screen(minecraft -> new WaystoneCompassScreen(InteractionHand.MAIN_HAND)));
+            steps.add(Step.once(Showcase::parkMouse));
+            steps.add(Step.waitTicks(50));
+            steps.add(Step.screenshot("waystone_9_ohne_ziel_" + look[1]));
+            steps.add(Step.screen(minecraft -> null));
+        }
+        steps.add(Step.once(minecraft -> {
+            minecraft.options.guiScale().set(2);
+            minecraft.resizeGui();
+        }));
         steps.add(Step.command("effect clear @s"));
     }
 
