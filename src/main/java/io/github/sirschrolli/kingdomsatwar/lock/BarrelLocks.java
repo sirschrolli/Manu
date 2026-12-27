@@ -112,8 +112,8 @@ public final class BarrelLocks {
         }
         boolean fresh = of(barrel) == null;
         if (fresh) {
-            if (!event.getItemStack().is(Locks.BARREL_LOCK.get()) || player.isSpectator() || MageArena.forbidden(player, event.getLevel())
-                    || !event.getLevel().mayInteract(player, pos)) {
+            if (!event.getItemStack().is(Locks.BARREL_LOCK.get()) || !barrel.getBlockState().is(Blocks.BARREL) || player.isSpectator()
+                    || MageArena.forbidden(player, event.getLevel()) || !event.getLevel().mayInteract(player, pos)) {
                 return;
             }
         } else if (player.isSecondaryUseActive()
