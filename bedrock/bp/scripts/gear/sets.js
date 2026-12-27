@@ -101,6 +101,13 @@ function lavaSight(player, on) {
   }
 }
 
+// (den Nebel merkt sich das Spiel am Spieler, wir nicht: Wer in der Lava ging, sähe sonst danach überall so)
+world.afterEvents.playerSpawn.subscribe(guard("Lavasicht", ({ player, initialSpawn }) => {
+  if (!initialSpawn) return;
+  sees.delete(player.id);
+  player.fogSettings.remove(FOG);
+}));
+
 // ------------------------------------------------------------------------------------------- Lauscher
 const bossNear = player => near(player.dimension, player.location, 48, 32, e => e.getComponent("minecraft:type_family")?.hasTypeFamily("kaw_boss")).length > 0;
 /**

@@ -1,11 +1,11 @@
 // Flüche und Segen für die Sinne: was man sieht und hört. Nebel und Schwärze sind eigene Nebel (rp/fogs/dungeon_fluch_*.json), der graue Schleier und
 // die Sanduhr eigene Schichten des Bildschirms (rp/ui/kaw_dungeon.json).
-import { BlockVolume, HudElement, HudVisibility, system } from "@minecraft/server";
+import { BlockVolume, HudElement, HudVisibility, system, world } from "@minecraft/server";
 import { answer } from "../../core/bus.js";
 import { clear, level } from "../../core/effects.js";
 import { particle, sound, soundTo } from "../../core/fx.js";
 import { mark, unmark } from "../../core/screen.js";
-import { every } from "../../core/time.js";
+import { every, guard } from "../../core/time.js";
 import { bane, together, under, visitOf } from "../banes.js";
 import { DungeonBane } from "../generated/bane.js";
 import { TAG } from "../tags.js";
@@ -49,6 +49,13 @@ const unfog = ({ player }) => {
     // ohne Bildschirm (simulierte Spieler)
   }
 };
+// (Den Nebel merkt sich das Spiel am Spieler, unser Besuch endet mit dem Abmelden: Ist der Dungeon verschüttet, wenn er wiederkommt, stünde er sonst für immer darin)
+world.afterEvents.playerSpawn.subscribe(guard("Dungeonnebel", ({ player, initialSpawn }) => {
+  if (!initialSpawn) return;
+  unfog({ player });
+  const visit = visitOf(player);
+  if (visit) visit.memo.fog = undefined;
+}));
 bane("THICK_FOG", { tick: settle, leave: unfog });
 bane("GREY_VEIL", {
   tick(visit) {
