@@ -41,7 +41,7 @@ export function again(player, block) {
 
 // Auch den Gegenstand in der Hand meldet das Spiel bei gehaltener Taste alle vier, fünf Ticks noch einmal (`itemUse`), und dort steht nicht dabei, ob es der erste Druck war. Wo zweimal
 // das Gegenteil von einmal ist – ein Ring tauscht sich an und gleich wieder ab –, fragt man hier nach.
-const HELD = 6;
+const HELD = 8;                                                                // (über einen Realm kommt sie nicht ganz gleichmäßig an)
 const uses = new Map();
 world.afterEvents.itemUse.subscribe(({ source }) => {
   const now = system.currentTick, last = uses.get(source.id);

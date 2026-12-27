@@ -25,8 +25,13 @@ probe("Reiter: durch die eigenen Tore", async ({ ok, player, dimension, at, wait
     // hinaus in die Schattenwelt, dann von dort wieder heim
     for (const [name, go] of [["in die Schattenwelt", () => travel(me, "shadow", { x: 300, y: 64, z: 300 })], ["von dort heim", () => homeward(me)]]) {
       const from = me.dimension, horse = await saddle({ me, dimension: from, at: me.location, wait });
-      mountUp(horse, me);
-      await wait(10);
+      // (gleich nach der Ankunft wirft das Spiel ihn manchmal wieder ab: noch einmal aufsitzen, wie ein Mensch es täte)
+      let tries = 0;
+      do {
+        mountUp(horse, me);
+        await wait(10);
+      } while (ridingOn(me)?.id !== horse.id && ++tries < 5);
+      if (tries) say(name, "saß erst beim", `${tries + 1}. Mal`);
       if (!ok(ridingOn(me)?.id === horse.id, `${name}: er sitzt nicht oben`)) return;
       const spot = await go();
       await wait(10);

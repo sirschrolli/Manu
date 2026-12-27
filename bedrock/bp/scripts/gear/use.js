@@ -89,7 +89,7 @@ const pressed = new Map();
 function holdsOn(player, { x, y, z }) {
   const now = system.currentTick, spot = `${x},${y},${z}`, own = pressed.get(player.id);
   pressed.set(player.id, { spot, at: now });
-  return own?.spot === spot && now - own.at <= 6;
+  return own?.spot === spot && now - own.at <= 8;
 }
 // `playerInteractWithBlock` meldet nur Blöcke, die selbst etwas tun; dieses hier kommt bei jedem Block
 world.afterEvents.itemStartUseOn.subscribe(guard("Antippen am Block", ({ source: player, itemStack: stack, block, blockFace: face }) => {
