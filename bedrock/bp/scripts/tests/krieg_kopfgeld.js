@@ -1,6 +1,6 @@
 // Kopfgeld mit einem echten Spieler: Steckbrief nehmen, das Lager der Bande finden, einen Räuber zur Aufgabe zwingen, fesseln, abführen, einsperren, den
 // Hauptmann ausliefern oder seinen Ring zur Tafel bringen; Lösegeld; Piraten.
-import { BlockPermutation, ItemStack, world } from "@minecraft/server";
+import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
 import { unarmored } from "../core/armor.js";
 import { ask, on } from "../core/bus.js";
 import { count, total } from "../core/coins.js";
@@ -54,6 +54,8 @@ probe("Kopfgeld: Steckbrief und Lager", async ({ ok, equal, player, dimension, a
   // (ein simulierter Spieler lädt ferne Gegenden nur, solange vor ihm keiner weit weg war: Eine Tickfläche hilft nach)
   // (und findet die Bande dort nur Wasser, zieht sie in irgendeine Richtung weiter: Dann muss das Land mit)
   let held;
+  // (kommt das Land nicht in der Zeit, bricht die Probe ab – das Gebiet darf dann nicht liegen bleiben und den nächsten den Platz nehmen)
+  system.runTimeout(() => world.tickingAreaManager.getAllTickingAreas().some(area => area.identifier === "kaw_lager") && world.tickingAreaManager.removeTickingArea("kaw_lager"), 160 * 20);
   const hold = () => {
     if (held) world.tickingAreaManager.removeTickingArea("kaw_lager");
     held = { x: gang.x, z: gang.z };
