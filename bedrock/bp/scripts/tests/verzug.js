@@ -41,6 +41,7 @@ probe("verzug_monster", async ({ ok, equal, player, dimension, at, wait }) => {
     away(me, way);
     equal(late(me), way, "so lange wartet ein Treffer auf ihn");
     me.addEffect("health_boost", 24000, { amplifier: 60, showParticles: false });
+    let seen = [];
     /** `when`: so viele Ticks nach dem Schlag, wie er ihn auf seinem Bild sieht, bringt er sich in Sicherheit (vorher: negativ). Wird er getroffen? */
     const round = async (name, when) => {
       const [short, far, after, jump] = CASES[name];
@@ -55,8 +56,11 @@ probe("verzug_monster", async ({ ok, equal, player, dimension, at, wait }) => {
       mob.teleport({ x: spot.x + far, y: spot.y, z: spot.z }, { rotation: { x: 0, y: 90 } });
       fight.start(ARTS[name], me);
       const strike = fight.windup + 1 + after;                      // in diesem Tick fiele der Schlag in Java, und da sieht man ihn auch
+      seen = [];
       for (let n = 1; n < strike + way + 8 && mob.isValid && fight.phase !== "idle"; n++) {
         await wait(1);
+        // (bleibt der Treffer aus, sagt die rote Zeile, was um den Schlag herum war: Abschnitt, Kunst, Abstand)
+        if (Math.abs(n - strike - way) <= 1) seen.push(`${fight.phase} ${fight.art?.name ?? "–"} ${mob.isValid ? Math.hypot(mob.location.x - me.location.x, mob.location.z - me.location.z).toFixed(1) : "fort"}`);
         if (n !== strike + when + way) continue;
         if (jump) act("jump");
         else me.teleport({ x: spot.x - 7, y: spot.y, z: spot.z });
@@ -70,7 +74,7 @@ probe("verzug_monster", async ({ ok, equal, player, dimension, at, wait }) => {
       const early = await round(name, CASES[name][3] ? -4 : -2), tooLate = await round(name, 3);
       lines.push(`${name} Weg ${way}: rechtzeitig ${early}, zu spät ${tooLate}`);
       equal(early, 0, `${name}, Weg ${way}: wer auf seinem Bild rechtzeitig ${CASES[name][3] ? "sprang" : "fort war"}, wurde getroffen`);
-      ok(tooLate > 0, `${name}, Weg ${way}: wer zu spät war, kam davon`);
+      ok(tooLate > 0, `${name}, Weg ${way}: wer zu spät war, kam davon (${seen.join(", ")})`);
     }
     // Was ohne Ausholen beginnt, wartet nicht: Der Moorschlurfer packt gleich zu
     me.clearVelocity();
