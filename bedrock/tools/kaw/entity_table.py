@@ -302,6 +302,8 @@ TABLE = {
                                                                                     "lie_down_amount_tail": "", "relax_state_one": ""}},
     "bear": {"twins": {"minecraft:polar_bear": 0}, "poses": {"stand_scale": "query.is_standing || variable.attack_time > 0"}},
     "crypt_king": {"upright": True},
+    # Als Phönix breitet sie Schwingen aus Feuer aus (IgnaraModel: `wings`); im Stehen sieht man sie nie, darum fehlten sie bis 1.0.11 ganz
+    "ignara": {"parts": when("variable.p_phoenix > 0.02", "left_wing", "right_wing", "left_wing_tip", "right_wing_tip")},
     "vineling": {"upright": True},
     "anni_troll": {"upright": True},
     "village_ghost": {"upright": True},
