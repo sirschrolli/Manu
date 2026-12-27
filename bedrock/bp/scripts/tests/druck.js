@@ -3,6 +3,7 @@
 import { BlockTypes, ItemStack } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { bucketAt } from "../core/components.js";
+import { lasting } from "../core/effects.js";
 import { handy } from "../core/handy.js";
 import { clearAnswers, clicked, decides } from "../core/menu.js";
 import { press } from "../core/press.js";
@@ -111,25 +112,24 @@ probe("druck_fenster", async ({ ok, equal, player, dimension, at, wait }) => {
   const spider = dimension.spawnEntity("minecraft:spider", { x: at.x - 1.5, y: at.y, z: at.z + 0.5 });
   spider.addEffect("slowness", 400, { amplifier: 10, showParticles: false });
   spider.addEffect("weakness", 400, { amplifier: 10, showParticles: false });
-  await wait(10);
-  const hit = async entity => {
+  /** Ein Schlag; `slip`: Eben hat er noch in einem Fenster geklickt. (Davor eine Pause: So kurz nach dem vorigen schlägt ein simulierter Spieler gar nicht erst zu.) */
+  const hit = async (entity, slip) => {
+    await wait(20);
     const before = life(entity);
+    if (slip) clicked(me);
     await act("attack", entity.id);
-    await wait(2);
+    await wait(4);
     return entity.isValid ? before - life(entity) : before;
   };
-  clicked(me);
-  equal(await hit(folk), 0, "der zweite Klick eines Doppelklicks tut dem Händler nichts");
-  clicked(me);
-  ok(await hit(spider) > 0, "einen Feind trifft er trotzdem");
+  equal(await hit(folk, true), 0, "der zweite Klick eines Doppelklicks tut dem Händler nichts");
+  ok(await hit(spider, true) > 0, "einen Feind trifft er trotzdem");
   spider.remove();
-  const cursed = () => me.getEffects().length;
-  clicked(me);
-  await act("attack", teller.id);
-  await wait(4);
+  const effects = () => me.getEffects().length + lasting(me).length, before = effects(), cursed = () => effects() - before;
+  await hit(teller, true);
   equal(cursed(), 0, "die Wahrsagerin verflucht ihn dafür nicht");
-  await wait(20);
-  ok(await hit(folk) > 0, "wer danach wirklich zuschlägt, trifft");
+  await hit(teller);
+  ok(cursed() > 0, "wer sie wirklich schlägt, den verflucht sie");
+  ok(await hit(folk) > 0, "und auch der Händler spürt einen echten Schlag");
   folk.remove();
   teller.remove();
   const { me: maker, act: makes } = await player({ mode: "Creative", at: { x: at.x - 5.5, y: at.y, z: at.z + 0.5 } }), stone = dimension.getBlock({ x: at.x - 5, y: at.y, z: at.z + 2 });
