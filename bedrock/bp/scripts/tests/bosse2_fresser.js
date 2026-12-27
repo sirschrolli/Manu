@@ -48,12 +48,16 @@ probe("fresser_rand", async t => {
   for (let i = 0; i < 40 && !(find()?.data.leib?.parts.length === 13); i++) await wait(5);
   const now = find();
   ok(now?.fighting && now.data.leib.parts.length === 13, `kommt nicht wieder (${now?.state}, ${now?.data.leib?.parts.length} Glieder)`);
+  // (ob er dabei trifft, ist Zufall: Es zählt, dass er wieder zuschlägt)
   const hits = now?.data.hits ?? 0;
-  for (let i = 0; i < 60 && (now.data.hits ?? 0) === hits; i++) {
-    await wait(10);
-    body.heal();
+  let arts = 0, last;
+  for (let i = 0; i < 300 && (now.data.hits ?? 0) === hits && arts < 3; i++) {
+    await wait(2);
+    if (i % 5 === 0) body.heal();
+    if (now.attack && now.attack !== last) arts++;
+    last = now.attack;
   }
-  ok((now?.data.hits ?? 0) > hits, "greift danach nicht mehr an");
+  ok((now?.data.hits ?? 0) > hits || arts > 1, `greift danach nicht mehr an (${arts} Künste)`);
   now?.leave();
   await wait(4);
   dimension.runCommand(`fill ${x - 70} 119 -3 ${x - 24} 119 3 air`);

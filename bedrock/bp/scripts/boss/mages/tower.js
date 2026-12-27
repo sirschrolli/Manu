@@ -5,6 +5,7 @@ import { on } from "../../core/bus.js";
 import { t } from "../../core/text.js";
 import { guard } from "../../core/time.js";
 import { flat } from "../../core/vec.js";
+import { NotNow } from "../../world/load.js";
 import { allBosses, arenaWorld, fx, startArena, summonBoss, withArea } from "../core/index.js";
 
 const SPHERE = "arcane_sphere";
@@ -48,7 +49,7 @@ export async function pull(boss) {
 on("arena_over", guard("Heimkehr des Magiers", async ({ lair, won }) => {
   if (!lair?.mage) return;
   const dimension = world.getDimension(lair.in), [x, y, z] = lair.at, home = { x, y, z }, id = `kingdomsatwar:${lair.mage}_mage`;
-  await withArea(dimension, home, 16, async () => {
+  const settle = async () => {
     // (Wesen kommen ein paar Ticks nach dem Land; er blieb im Turm, wenn der Kampf gar nicht erst begann)
     await system.waitTicks(SETTLE);
     const [still, ...more] = sitting(id, dimension, home);
@@ -58,5 +59,15 @@ on("arena_over", guard("Heimkehr des Magiers", async ({ lair, won }) => {
     if (!boss) return;
     flash(dimension, home, boss.color);
     boss.sound("PORTAL_TRAVEL", 0.5, 1.6, home);
-  });
+  };
+  // Auf einem schwachen Realm kommt sein Land vielleicht erst beim zweiten oder dritten Mal. Gäbe er auf, bliebe sein Turm für immer leer
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      return await withArea(dimension, home, 16, settle);
+    } catch (error) {
+      if (!(error instanceof NotNow)) throw error;
+    }
+    await system.waitTicks(200);
+  }
+  return undefined;
 }));

@@ -8,6 +8,9 @@ import { bossOf } from "./define.js";
 import { height, impulse, isPlayer } from "./foes.js";
 import { approach, clear, groundY, spin, toward, turn, wrap, yawOf } from "./space.js";
 
+/** Weiter zur Seite (Grad) dreht sich kein Hals, auch nicht im Bild. */
+const NECK = 75;
+
 /** Liegt hier Wasser, bevor `far` Blöcke tief Boden kommt? */
 function wet(dimension, from, far) {
   try {
@@ -47,6 +50,9 @@ export const MOTION = {
   },
   /** Kopf (und Hals) zum Ziel, höchstens 70 Grad zur Seite. */
   lookAt(target, at = target.location) {
+    // (Drehte sich der Leib auf einmal – versetzt, gesprungen –, stünde der Kopf noch nach hinten. Er zielt vom Maul aus, und das säße dann hinter ihm: So fand er nie zurück, und Biss
+    // und Odem gingen ins Leere)
+    this.head = this.yaw + clamp(wrap(this.head - this.yaw), -NECK, NECK);
     const from = this.mouth, to = { x: at.x, y: at.y + height(target) * 0.85, z: at.z };
     const d = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z };
     this.head = turn(this.head, this.yaw + clamp(wrap(yawOf(d) - this.yaw), -70, 70), 8);
@@ -215,7 +221,7 @@ export const MOTION = {
       [this.sentPitch, this.sentYaw] = [this.pitch, this.yaw];
     }
     if (this.age % 3 === 0) {
-      const neck = clamp(wrap(this.head - this.yaw), -75, 75);
+      const neck = clamp(wrap(this.head - this.yaw), -NECK, NECK);
       if (Math.abs(neck - (this.sentNeck ?? 0)) > 3) {
         this.sentNeck = neck;
         e.setProperty("kingdomsatwar:neck", neck);

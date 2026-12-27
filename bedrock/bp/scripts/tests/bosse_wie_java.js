@@ -87,24 +87,27 @@ probe("bosse_wie_java_drachen", async t => {
     (async () => {
       // Der Biss eines Drachen, der den Kopf hoch trägt: über den am Boden hinweg, nicht über den, der vier Blöcke höher steht
       const f = await field(t, "kingdomsatwar:fire_dragon_boss", { x: 5200, y: 200, z: 900, size: 30, away: 12 }), { boss, me, body } = f, bitten = [], seen = [];
-      for (const high of [0, 4]) {
+      for (const [high, back] of [[0], [4], [4, 173]]) {
         // (Anderthalb Blöcke vor dem Maul, das im Biss dreizehn weit reicht. Genau darunter fände der Kopf keine Richtung: Er zielt wie in Java vom Maul aus und dreht sich dann weg)
         await calm(t, f, 14);
-        const l = me.location, [x, y, z] = [l.x, l.y, l.z].map(Math.floor);
+        const l = me.location, [x, y, z] = [l.x, l.y, l.z].map(Math.floor), pillar = block => dimension.runCommand(`fill ${x} ${y} ${z} ${x} ${y + high - 1} ${z} ${block}`);
         if (high) {
-          dimension.runCommand(`fill ${x} ${y} ${z} ${x} ${y + high - 1} ${z} stone`);
+          pillar("stone");
           me.teleport({ x: x + 0.5, y: y + high, z: z + 0.5 });
           await wait(6);
         }
         boss.place(f.at, -90);
+        // (Eben noch blickte er in die andere Richtung, wie nach einem Sprung. Bis zum 27.12. blieb der Kopf dann für immer hinten, und kein Biss traf mehr)
+        if (back) boss.head = boss.yaw + back;
         boss.force("bite", me);
         await wait(12);
-        // (einmal ging der zweite daneben, in dreißig Messungen danach nie: Sollte es wieder geschehen, steht hier, was anders war)
-        seen.push([boss.state, boss.mode, boss.attack?.name, boss.t, ...["x", "y", "z"].map(a => Math.round((boss.mouth[a] - me.location[a]) * 10) / 10), me.isOnGround]);
+        const off = p => p && ["x", "y", "z"].map(a => Math.round((p[a] - f.at[a]) * 10) / 10);
+        seen.push([boss.attack?.name, boss.t, Math.round(boss.yaw), Math.round(boss.head), off(boss.pos), off(boss.mouth), off(me.location), boss.target?.id === me.id || off(boss.target?.location)]);
         await wait(8);
         bitten.push(body.take().length);
+        if (high) pillar("air");
       }
-      equal(bitten, [0, 1], `Biss: am Boden, vier Blöcke höher (${JSON.stringify(seen)})`);
+      equal(bitten, [0, 1, 1], `Biss: am Boden, vier Blöcke höher, dort mit dem Kopf im Nacken (${JSON.stringify(seen)})`);
       f.place.clean();
     })(),
     (async () => {

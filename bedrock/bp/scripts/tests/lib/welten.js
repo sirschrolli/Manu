@@ -34,9 +34,9 @@ export async function brawl({ ok, wait }, boss, me, act, body, { seconds = 20, h
   await act("stop");
   const hits = (boss.data.hits ?? 0) - begin;
   console.warn(`[KAW] ${boss.name} frei: ${[...used].map(([n, k]) => `${n}×${k}`).join(" ")} | ${hits} Treffer, ${Math.round(dealt)} Schaden | Weg ${trail.join(" ")}`);
-  // (der Zufall darf ihn ein paarmal dasselbe tun lassen, nur nicht herumstehen)
+  // (der Zufall darf ihn ein paarmal dasselbe tun lassen, nur nicht herumstehen; `hits` zählt nur, was er selbst austeilt – seine Diener und Geschosse stehen im Schaden)
   const often = [...used.values()].reduce((sum, n) => sum + n, 0);
-  ok((used.size >= least || often >= least + 2) && hits > 0, `${boss.name}: kämpft nicht (${often} Einsätze von ${used.size} Künsten, ${hits} Treffer)`);
+  ok((used.size >= least || often >= least + 2) && hits + dealt > 0, `${boss.name}: kämpft nicht (${often} Einsätze von ${used.size} Künsten, ${hits} Treffer, ${Math.round(dealt)} Schaden)`);
   ok(still < 3, `${boss.name}: steht herum (${still}-mal)`);
   return used;
 }
