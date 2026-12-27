@@ -16,6 +16,8 @@ WIDE, HIGH = 192, 108
 ZOOM = HIGH / 2 / math.tan(math.radians(35))
 #: Höchstens so viel vom Bild (Anteil), so nah am Fadenkreuz (Bildhöhen), so hoch hinauf (0 = oberer Rand)
 AREA, NEAR, TOP = .09, .36, .17
+#: Was in der Zweithand steckt (Totems), hält man den ganzen Tag: Es darf nur gut halb so viel verdecken (Bild von der PS5, 27.12.2026)
+AREA_OFF = .05
 #: Schilde: in Ruhe schaut nur der obere Rand herein, von der Mitte weg (Anteil der Breite); gehoben bleibt das Fadenkreuz frei
 SHIELD_REST, SHIELD_ASIDE, SHIELD_UP = .33, .07, .09
 SIDES = ((0, 1, 3, 2), (4, 5, 7, 6), (0, 1, 5, 4), (2, 3, 7, 6), (0, 2, 6, 4), (1, 3, 7, 5))
@@ -64,16 +66,16 @@ def grip(corners: np.ndarray, view: np.ndarray) -> np.ndarray:
     return inside[np.argsort(height)[:max(3, len(height) // 40)]].mean(0)
 
 
-def fit(model: dict, display: dict) -> np.ndarray:
+def fit(model: dict, display: dict, side="right") -> np.ndarray:
     """Wie weit ein Gegenstand um seinen Griff schrumpft (Datei -> Datei, vor der Haltung anzuwenden)."""
-    corners, view = boxes(model), first_view(display) @ np.linalg.inv(TO_JAVA)
+    corners, view, most = boxes(model), first_view(display, side) @ np.linalg.inv(TO_JAVA), AREA if side == "right" else AREA_OFF
     hold = grip(corners, view)
     if seen(corners, view)[3] < .98:          # schwebt frei im Bild: dafür gibt es `lower`
         return np.eye(4)
     for size in np.arange(1.0, .38, -.04):
         smaller = move(*hold) @ scaled(size) @ move(*-hold)
         area, near, top, *_ = seen(corners, view @ smaller)
-        if area <= AREA and near >= NEAR and top >= TOP:
+        if area <= most and near >= NEAR and top >= TOP:
             break
     return np.linalg.inv(TO_JAVA) @ smaller @ TO_JAVA
 

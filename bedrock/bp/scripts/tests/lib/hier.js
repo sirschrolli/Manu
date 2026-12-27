@@ -199,7 +199,7 @@ export async function askPair(t, name, spec, { dimension, at, both, own, place, 
   await back();
   const three = await observe(500);
   say(`nach dem Sieg: ${three.way}`);
-  equal([three.most, own().length, place.state()], [0, 0, after], `${name}: Er ist gefallen, und beide waren gleich fort (Bosse, übrig, Zustand)`);
+  equal([three.most, own().length, place.state()], [0, 0, after], `${name}: Er ist gefallen, und beide waren gleich fort (Bosse, übrig, Zustand; am Platz: ${place.core?.()?.typeId})`);
   equal(pair.map((me, i) => victories(me, ID) - wins[i]), [1, spec.solo ? 0 : 1], `${name}: Siege`);
   const goods = dimension.getEntities({ type: "minecraft:item", location: at, maxDistance: 90 }).length, carried = bags.map(bag => bag.size - bag.emptySlotsCount);
   say(`Beute: ${goods} Stapel am Boden, ${carried} im Gepäck`);

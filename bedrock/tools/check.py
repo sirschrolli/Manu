@@ -26,7 +26,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import klangnamen  # noqa: E402
 import pruefe_geraet  # noqa: E402
 import pruefe_texte  # noqa: E402
-from kaw import anzeigen, jsonui, schichten  # noqa: E402
+import pruefe_zustand  # noqa: E402
+from kaw import anzeigen, blockmasse, jsonui, schichten  # noqa: E402
 from kaw import audio  # noqa: E402
 
 SAMPLES = Path(os.environ.get("BEDROCK_SAMPLES", "/home/claude/mojang/bedrock-samples"))
@@ -350,6 +351,28 @@ def check_proportions(rp):
                         problems.append(f"{d['identifier']}: {path} hat {wide} × {high} Punkte, das Modell rechnet mit {' oder '.join(f'{w} × {h}' for w, h in sorted(set(map(shapes.get, models))))}")
 
 
+def check_block_shapes(bp, rp):
+    """Ein einziges Modell, das zu groß ist oder nicht im Grundwürfel sitzt, macht auf dem Gerät den ganzen Block zum Erdwürfel (kaw/blockmasse.py) – der Server sagt nichts."""
+    shapes = {g["description"]["identifier"]: g for _, data in load_all(rp, "models/**/*.json") for g in data.get("minecraft:geometry", [])}
+    used = {}
+
+    def collect(node, block):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key in ("minecraft:geometry", "geometry"):
+                    used.setdefault(value if isinstance(value, str) else value.get("identifier"), set()).add(block)
+                collect(value, block)
+        elif isinstance(node, list):
+            for value in node:
+                collect(value, block)
+
+    for _, data in load_all(bp, "blocks/**/*.json"):
+        collect(data["minecraft:block"], data["minecraft:block"]["description"]["identifier"])
+    for name, blocks in used.items():
+        if name in shapes:                                     # (was fehlt, meldet pruefe_geraet.py; eingebaute Formen stimmen)
+            problems.extend(f"Blockmodell: {name} {fault} – Erdwürfel statt {', '.join(sorted(blocks)[:4])}" for fault in blockmasse.faults(shapes[name].get("bones", [])))
+
+
 def check_materials(bp):
     """Ein Block hat nur eine Darstellungsart: Mischt er deckend und durchbrochen, meldet der Server es bei jedem Start."""
     def sets(node):
@@ -542,6 +565,8 @@ def main():
     ids = check_entities(bp, rp) if SCHEMAS.exists() else set()
     check_looks(rp, ids)
     check_proportions(rp)
+    check_block_shapes(bp, rp)
+    problems.extend(pruefe_zustand.faults(bp, rp))
     check_materials(bp)
     check_textures(rp)
     check_languages(bp, rp)

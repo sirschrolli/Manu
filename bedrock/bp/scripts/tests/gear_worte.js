@@ -221,6 +221,11 @@ probe("gear_worte_ruestung", async ({ ok, player, dimension, at, wait }) => {
   await wait(8);
   const angry = man.isValid && man.target?.id === me.id;
   provoked.delete(man.id);
+  // (wieder zornig, diesmal nur, weil wir ihn ansehen)
+  if (man.isValid) {
+    await s.face(man.getHeadLocation());
+    man.triggerEvent("minecraft:become_angry");
+  }
   await wait(14);
   const calm = man.isValid && man.target?.id !== me.id;
   say("Enderman wütend", angry, "danach ruhig", calm);

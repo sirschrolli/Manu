@@ -252,9 +252,13 @@ def geometry(identifier: str, bones: list, size, reach=3) -> dict:
                             "visible_bounds_offset": [0, 1, 0]}, "bones": bones}
 
 
+#: Um so viel wächst jeder Kasten eines Gegenstands: Wo zwei nur aneinanderstießen, blitzte so nah vor dem Auge der Hintergrund in feinen Punkten durch (Bild von der PS5, 27.12.2026)
+SEAM = 0.008
+
+
 def in_hand(found: list) -> list:
     """Ein einziger Knochen, der am Knochen der Hand hängt: Haltung und Schlag sind zwei Bewegungen auf ihm, das Spiel zählt sie zusammen."""
-    return [{"name": "item", "pivot": [0, 24, 0], "binding": "q.item_slot_to_bone_name(c.item_slot)", "cubes": found}]
+    return [{"name": "item", "pivot": [0, 24, 0], "binding": "q.item_slot_to_bone_name(c.item_slot)", "cubes": [{**c, "inflate": SEAM} if min(c["size"]) > 0 else c for c in found]}]
 
 
 def held(identifier: str, model: dict, sheet: Sheet) -> dict:

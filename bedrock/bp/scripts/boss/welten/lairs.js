@@ -11,7 +11,7 @@ import { block } from "../../core/components.js";
 import { everyone } from "../../core/everyone.js";
 import { book } from "../../core/store.js";
 import { actionbar, t } from "../../core/text.js";
-import { later, report } from "../../core/time.js";
+import { every, later, report } from "../../core/time.js";
 import { ARENAS } from "../../data/arenas.js";
 import { challengers } from "../core/arena.js";
 import { NotNow } from "../../world/load.js";
@@ -347,19 +347,44 @@ function coreOf(id) {
     return undefined;
   }
 }
+/**
+ * Was nach dem Kampf an seinen Platz zurückgehört (Noctuas Kokon, der Hügel): Ist das Land dort gerade nicht geladen, wird es dafür geholt. Kommt es nicht – alle sind im Augenblick des
+ * Sieges gegangen –, bleibt es gemerkt (`due`) und geschieht, sobald wieder jemand dort ist: Sonst hinge der Kokon nie wieder da, und kein Block könnte danach sehen.
+ */
+const underway = new Set();
+function restore(id) {
+  const own = horte.data[id], spec = LAIRS[own?.n], [, dimension, x, y, z] = parse(id) ?? [];
+  if (!own?.due || !spec?.after || !dimension || underway.has(id)) return;
+  const land = world.getDimension(dimension), at = { x: +x, y: +y, z: +z };
+  const show = () => {
+    if (!land.getBlock(at)) return;                         // (doch noch nicht da: beim nächsten Mal)
+    spec.after(land, at, own.p);
+    delete own.due;
+    horte.touch();
+  };
+  if (land.isChunkLoaded(at)) return show();
+  underway.add(id);
+  withArea(land, at, 8, async () => show()).catch(error => error instanceof NotNow || report(`Hort ${own.n}`, error)).finally(() => underway.delete(id));
+}
+every(100, () => {
+  for (const [id, own] of Object.entries(horte.data)) {
+    if (!own.due || own.p === AWAKE) continue;
+    const [, dimension, x, , z] = parse(id) ?? [];
+    if (dimension && world.getDimension(dimension).isChunkLoaded({ x: +x, y: 64, z: +z })) restore(id);
+  }
+}, "Horte: was noch zurückgehört");
+
 /** Merkt den Ausgang, auch wenn der Hort gerade nicht geladen ist (den Block zieht `watch` nach). */
 function settle(id, phase) {
-  const own = horte.data[id], spec = LAIRS[own?.n], [, dimension, x, y, z] = parse(id) ?? [];
+  const own = horte.data[id], spec = LAIRS[own?.n], [, dimension] = parse(id) ?? [];
   if (!own || !spec || !dimension) return;
   const next = spec.quiet || spec.over ? REST : phase;    // der Kokon ist nach jedem Kampf wieder da, der Altar wartet auf einen neuen Funken
   spec.over?.(own, phase === BEATEN);
   Object.assign(own, { p: next, until: next === REST ? gameTime() + (spec.rest ?? 200) : 0, fresh: next === BEATEN ? 1 : undefined });
   horte.touch();
   if (spec.after) {
-    // (ist das Land dort gerade nicht geladen, wird es dafür geholt: Sonst hinge Noctuas Kokon nie wieder da)
-    const land = world.getDimension(dimension), at = { x: +x, y: +y, z: +z }, show = () => spec.after(land, at, next);
-    if (land.isChunkLoaded(at)) show();
-    else withArea(land, at, 8, async () => show()).catch(error => error instanceof NotNow || report(`Hort ${own.n}`, error));
+    own.due = 1;
+    restore(id);
   }
   const core = coreOf(id);
   if (core) setPhase(core, next, own.until);

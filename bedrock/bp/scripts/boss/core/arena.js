@@ -30,6 +30,7 @@ import { actionbar, t, tell } from "../../core/text.js";
 import { every, guard, later, report } from "../../core/time.js";
 import { flat } from "../../core/vec.js";
 import { isFirm } from "../../world/ground.js";
+import { mountBelow } from "../../core/riding.js";
 import { NotNow } from "../../world/load.js";
 import { homeward } from "../../worlds/arrive.js";
 import { veiled } from "../../worlds/curtain.js";
@@ -164,8 +165,12 @@ function veil(player, hold = 1) {
   }
 }
 
+/** Wer auf Pferd oder Drache sitzt, steigt vor jeder Reise ab: Sonst hinge er am Reittier und stünde nicht auf der Bühne – der Kampf wäre nach einem Augenblick wieder aus. */
+const dismount = entity => void mountBelow(entity)?.getComponent("minecraft:rideable")?.ejectRider(entity);
+
 function enter(fight, entity, at, isPlayer) {
   if (!entity.isValid) return;                           // während des Aufbaus gegangen oder gefallen
+  dismount(entity);
   const to = place(fight), { x, y, z } = entity.location;
   fight.fighters = fight.fighters.filter(f => f.id !== entity.id);
   fight.fighters.push({ id: entity.id, name: isPlayer ? entity.name : undefined, player: isPlayer, dimension: entity.dimension.id, x, y, z, yaw: entity.getRotation().y });
@@ -338,10 +343,20 @@ const leftovers = fight => place(fight).getEntities({ location: fight.center, ma
 function banish(fight) {
   for (const own of allBosses()) if (inside(own.entity, fight)) own.leave();
 }
+/** Gehört das jemandem – ein Drache, ein Hund, den er zu sich rief? Dann räumt es niemand weg: Es geht mit den anderen heim, dorthin, wo sein Herr stand (sonst an den Hort). */
+function takeAlong(fight, e) {
+  if (fight.fighters.some(f => f.id === e.id)) return true;
+  const lord = e.isValid && !bossOf(e) && e.typeId !== `${OWN}mirror_image` && e.getComponent("minecraft:health") && ownerId(e);
+  if (!lord) return false;
+  const { dimension, x, y, z, yaw = 0 } = fight.fighters.find(f => f.id === lord) ?? fight.from;
+  fight.fighters.push({ id: e.id, dimension, x, y, z, yaw });
+  log.touch();
+  return true;
+}
 /** Räumt weg, was an diesem Kampfplatz noch von einem früheren Kampf steht, liegt und fliegt. */
 function clearOut(fight) {
   banish(fight);
-  for (const e of leftovers(fight)) if (e.isValid && !fight.fighters.some(f => f.id === e.id)) clearItem(e);
+  for (const e of leftovers(fight)) if (e.isValid && !takeAlong(fight, e)) clearItem(e);
 }
 // Ein Boss, der in einer Kampfwelt aus dem Speicher kommt und zu keinem Kampf gehört, ist übrig: Er stand in einer Ecke, die schon entladen war, als sein Kampf verloren ging, und wäre
 // beim nächsten der zweite (bis 1.0.9 kam das vor)
@@ -349,6 +364,7 @@ watchStrays(boss => !!arenaWorld(boss.dimension) && !boss.called && !log.data.fi
 
 function rescue(fight, entity) {
   const to = place(fight), at = spots(to, fight.center, ARENAS[fight.world].spawn, 1)[0];
+  dismount(entity);
   entity.teleport(at, { dimension: to });
   entity.clearVelocity?.();
   hurt(entity, FALL_DAMAGE, undefined, "magic");
@@ -406,6 +422,7 @@ on("boss_transformed", ({ from, to }) => {
 
 // ------------------------------------------------------------------------------------------------------------ Ende
 function sendHome(player, entry) {
+  dismount(player);
   player.clearVelocity?.();
   player.teleport({ x: entry.x, y: entry.y, z: entry.z }, { dimension: world.getDimension(entry.dimension), rotation: { x: 0, y: entry.yaw } });
 }
@@ -422,6 +439,7 @@ export async function finish(fight, won) {
     // was hier liegt, kommt mit: erst die Gegend daheim laden, dann übergeben
     const end = async () => {
       begun = true;
+      for (const e of leftovers(fight)) takeAlong(fight, e);
       emit("arena_over", { id: fight.id, world: fight.world, lair: fight.lair, won, players: came, boss: boss?.entity, fight });
       const rest = won ? leftovers(fight) : [], orbs = rest.filter(e => e.typeId === "minecraft:xp_orb");
       const goods = rest.filter(e => e.typeId === "minecraft:item").map(e => e.getComponent("minecraft:item")?.itemStack).filter(Boolean);
@@ -462,7 +480,8 @@ export async function finish(fight, won) {
       for (const e of leftovers(fight)) {
         const own = bossOf(e);
         if (own) own.leave();
-        else if (e.isValid) clearItem(e);
+        // (wer jemandem gehört und jetzt nicht heimkam, wartet hier: Der nächste Kampf nimmt ihn mit)
+        else if (e.isValid && !fight.fighters.some(f => f.id === e.id)) clearItem(e);
       }
     };
     // (meist hält ihn `hold` noch geladen)

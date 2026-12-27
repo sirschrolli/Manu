@@ -14,7 +14,7 @@ import { actionbar, join, lines, t } from "../core/text.js";
 import { every, guard, report, soon, wait } from "../core/time.js";
 import { chance, flat, pick, rand } from "../core/vec.js";
 import { isFirm } from "../world/ground.js";
-import { withLoaded } from "../world/load.js";
+import { NotNow, withLoaded } from "../world/load.js";
 import { placeAt } from "../world/places.js";
 import { ground, wet } from "./ambush.js";
 import { bearing, roundish } from "./chapters.js";
@@ -85,7 +85,8 @@ export async function construct() {
     const dimension = world.getDimension(OVER);
     while (sites.data.open.length) {
       const [site] = sites.data.open;
-      await withLoaded(dimension, around(site), () => build(dimension, site), "raetsel").catch(error => report("Wahrzeichen", error));
+      const wait = await withLoaded(dimension, around(site), () => build(dimension, site), "raetsel").then(() => false, error => error instanceof NotNow || void report("Wahrzeichen", error));
+      if (wait) return;                                    // (dort lädt gerade nichts: In zehn Sekunden noch einmal, sonst fehlte es für immer)
       sites.data.open.shift();
       sites.touch();
     }

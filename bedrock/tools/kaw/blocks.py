@@ -12,6 +12,7 @@ from dataclasses import replace
 import numpy as np
 
 from . import blockrules, blockspecials
+from . import blockmasse
 from .blockimages import BLEND, CUTOUT, OPAQUE, Images
 from .blockmodels import CORNERS, NORMALS, Element, Models, corners, cube, digest, natural_uv, rotation, stacked, turned
 from .blockstates import bedrock_state, layout  # noqa: F401  (auch für andere Themen: bedrock_state(ctx, name, {java-Eigenschaften}))
@@ -92,13 +93,15 @@ class Geometries:
             while name in self._names:
                 name, n = f"{hint}_{n}", n + 1
             self._names.add(name)
-            points = np.array([p for _, cubes in bones for c in cubes for p in _extent(c)] or [[0, 0, 0]])
-            lo, hi = points.min(0), points.max(0)
+            parts = [{"name": bone, "pivot": [0, 0, 0], "cubes": cubes} for bone, cubes in bones]
+            if wrong := blockmasse.faults(parts):
+                raise ValueError(f"Blockmodell {name}: {'; '.join(wrong)} – auf dem Gerät wäre der ganze Block ein Erdwürfel")
+            lo, hi = blockmasse.extent(parts)
             wide = max(abs(lo[[0, 2]]).max(), abs(hi[[0, 2]]).max()) / 8
             geometry = {"description": {"identifier": f"geometry.kaw.block.{name}", "texture_width": 16, "texture_height": 16,
                                         "visible_bounds_width": _r(max(1, wide)), "visible_bounds_height": _r(max(1, (hi[1] - min(0, lo[1])) / 16)),
                                         "visible_bounds_offset": [0, _r((lo[1] + hi[1]) / 32), 0]},
-                        "bones": [{"name": bone, "pivot": [0, 0, 0], "cubes": cubes} for bone, cubes in bones]}
+                        "bones": parts}
             if display:
                 geometry["item_display_transforms"] = display
             self.ctx.write("rp", f"models/blocks/{name}.geo.json", {"format_version": "1.21.0", "minecraft:geometry": [geometry]})
@@ -111,19 +114,6 @@ class Geometries:
                 out["culling"] = f"kaw:{name}"
             self._known[key] = out
         return dict(self._known[key])
-
-
-def _extent(c: dict) -> np.ndarray:
-    """Die Ecken eines fertigen Kastens (in Bedrocks Lage)."""
-    o, s = np.array(c["origin"], float), np.array(c["size"], float)
-    points = np.array([o + s * [(k >> i) & 1 for i in range(3)] for k in range(8)])
-    if "rotation" in c:
-        x, y, z = c["rotation"]
-        p = np.array(c["pivot"], float)
-        m = rotation(-x, -y, z)
-        m = np.diag([-1, 1, 1]) @ m @ np.diag([-1, 1, 1])      # gespiegeltes x
-        points = (points - p) @ m.T + p
-    return points
 
 
 def _r(v) -> float:
@@ -199,6 +189,11 @@ class Maker:
                 cubes.append(c)
             if cubes:
                 bones.append((bone, cubes))
+        if bones and _thin(bones):
+            # flach wie ein Blütenblatt: Ohne ein Stück, das man nicht sieht, lehnt das Spiel das Modell ab (blockmasse.py)
+            bones[0][1].append(blockmasse.hidden("leer"))
+            materials["leer"] = {"texture": self.images.empty}
+            kinds.append(CUTOUT)
         method = spec.render or RENDER[max(kinds) if shared is None else max(shared, max(kinds))]
         for m in materials.values():
             m["render_method"] = method
@@ -208,9 +203,8 @@ class Maker:
         return geometry, materials
 
     def nothing(self) -> tuple:
-        """Ein Block, den man nicht sieht: ein winziges Stück mit leerem Bild."""
-        dot = {"origin": [0, 0, 0], "size": [0.1, 0, 0.1], "uv": {"up": {"uv": [0, 0], "uv_size": [1, 1]}}}
-        return (self.shapes.add("leer", [("block", [dot])], []),
+        """Ein Block, den man nicht sieht: ein kleiner Kasten mit leerem Bild."""
+        return (self.shapes.add("leer", [("block", [blockmasse.hidden()])], []),
                 {"*": {"texture": self.images.empty, "render_method": "alpha_test_single_sided"}})
 
     def whole(self, elements: list) -> Element | None:
@@ -375,14 +369,28 @@ class Maker:
                 "description": {"identifier": f"kaw:{key}"}, "rules": value}})
 
 
+def _thin(bones: list) -> bool:
+    lo, hi = blockmasse.extent([{"name": bone, "cubes": cubes} for bone, cubes in bones])
+    return blockmasse.inside(lo, hi) < 1
+
+
 def _fitted(groups: list) -> list:
-    """Bedrock zeichnet je Block höchstens 30 x 30 x 30 Pixel: Was ein wenig höher ist (Throne, Rabenbanner), wird gestaucht."""
-    points = np.concatenate([corners(e) for _, elements in groups for e in elements] or [np.zeros((1, 3))])
-    low, high = points[:, 1].min(), points[:, 1].max()
-    if high - low <= 30:
+    """Bedrock zeichnet je Block höchstens 30 x 30 x 30 Pixel und nichts, was mehr als 14 über den Block hinausragt (blockmasse.py): Was ein wenig höher ist (Throne,
+    Rabenbanner), wird gestaucht, was zu weit ausgreift (das Horn des Glutambosses), zur Mitte hin."""
+    if not any(elements for _, elements in groups):
         return groups
-    factor, base = 29.9 / (high - low), min(low, 0)
-    put = lambda p: (p[0], base + (p[1] - base) * factor, p[2])  # noqa: E731
+    points = np.concatenate([corners(e) for _, elements in groups for e in elements])
+    lo, hi = points.min(0), points.max(0)
+    base, factor = np.array([8.0, min(lo[1], 0), 8.0]), np.ones(3)
+    if hi[1] - lo[1] > 30:
+        factor[1] = 29.9 / (hi[1] - lo[1])
+    for axis in (0, 2):
+        reach = max(8 - lo[axis], hi[axis] - 8)
+        if reach > 22 or hi[axis] - lo[axis] > 30:
+            factor[axis] = min(21.9 / reach, 29.9 / (hi[axis] - lo[axis]))
+    if (factor == 1).all():
+        return groups
+    put = lambda p: tuple(float(v) for v in base + (np.array(p, float) - base) * factor)  # noqa: E731
     return [(bone, [Element(put(e.lo), put(e.hi), e.faces, put(e.origin), e.turn) for e in elements]) for bone, elements in groups]
 
 

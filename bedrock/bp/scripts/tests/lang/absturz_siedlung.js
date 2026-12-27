@@ -28,6 +28,8 @@ probe("Siedlung: Neustart und Absturz", async ({ ok, player, dimension, at, wait
   };
   const state = town => `${town.sites.map(s => `${s.type}/${s.d} ${s.n}+${workOf(town, s).done.size}`)}, fertig ${town.buildings.map(b => `${b.type}/${b.d}`)}, Lager ${stock(town)}`;
   const progress = town => (town.sites[0] ? town.sites[0].n + workOf(town, town.sites[0]).done.size : 1e6);
+  // (fehlt am ersten Haus der Stein, bauen sie derweil am zweiten: Beim Nachholen zählt, was sie zusammen geschafft haben)
+  const whole = town => town.buildings.length * 754 + town.sites.reduce((sum, site) => sum + site.n + workOf(town, site).done.size, 0);
 
   if (!phase) {
     world.setAbsoluteTime(24000 * 3 + 1000);
@@ -60,14 +62,14 @@ probe("Siedlung: Neustart und Absturz", async ({ ok, player, dimension, at, wait
     await wait(400);
     check(progress(town) > start + 15 && order(), `baut weiter: von ${start} auf ${progress(town)}`);
     // Abgemeldet: sechstausend Ticks vergehen, ohne dass die Siedlung läuft – beim Zurückkommen wird nachgeholt
-    const before = progress(town), clock = world.getAbsoluteTime();
+    const before = whole(town), clock = world.getAbsoluteTime();
     world.setAbsoluteTime(clock - clock % 24000 + 24000 + 500);
     for (const p of town.people) p.fed = today() + 3;
     town.active = world.getAbsoluteTime();
     await wait(40);
     world.setAbsoluteTime(world.getAbsoluteTime() + 3000);
     await wait(160);
-    const caught = town.buildings.length ? 754 - before + progress(town) : progress(town) - before;
+    const caught = whole(town) - before;
     check(caught > 150, `nachgeholt: ${caught} Schritte (von ${before}): ${state(town)}`);
     note(`${STEPS}${progress(town)}`);
     note(`${ROUND}1`);

@@ -111,12 +111,12 @@ class Equipment:
         ref, tints = self.models.pick(self.models.definition(name), context, using, stage, charged)[0]
         return ref, self.models.model(ref), dict(enumerate(color_of(t) for t in tints))
 
-    def fit(self, name: str, model=None) -> np.ndarray:
-        """Wie klein ein Gegenstand in eigener Sicht sein muss (sight.py) – einmal gemessen in Ruhe, dann gilt es für jede Haltung."""
-        if name not in self.fits:
+    def fit(self, name: str, model=None, side=RIGHT) -> np.ndarray:
+        """Wie klein ein Gegenstand in eigener Sicht sein muss (sight.py) – einmal gemessen in Ruhe, dann gilt es für jede Haltung dieser Hand."""
+        if (name, side) not in self.fits:
             model = model or self.variant(name)[1]
-            self.fits[name] = sight.fit(model, display(model, True, RIGHT))
-        return self.fits[name]
+            self.fits[name, side] = sight.fit(model, display(model, True, side), side)
+        return self.fits[name, side]
 
     @staticmethod
     def down(model: dict, shown: dict, side: str, art: str):
@@ -140,9 +140,9 @@ class Equipment:
             d["textures"]["plain"] = plain
             d["render_controllers"] = ["controller.render.kaw.item"]
         label = ref.split("/")[-1].replace("_in_hand", "")
-        fit = None if art == "shield" else self.fit(name, model)
         for spot, (when, side) in SPOTS.items():
             first = spot.startswith("first")
+            fit = None if art == "shield" or not first else self.fit(name, model, side)
             shown = display(model, first, side)
             raised = spear and side == RIGHT            # nur den rechten Arm hebt das Spiel für einen Speer
             down = self.down(model, shown, side, art) if first else None

@@ -91,10 +91,16 @@ probe("Kampfstile", async ({ ok, player, dimension, at, wait }) => {
         const before = life.currentValue, power = might(mob), own = mob.id;
         fight.start(ARTS[name], me);
         let ticks = 0, aside = false, acted = false;
+        // (der Splitterfächer traf in drei von dreißig Läufen niemanden: Geht er wieder daneben, steht im Protokoll, wo wer war)
+        const trace = [], place = ({ x, y, z }) => `${(x - spot.x).toFixed(1)}/${(y - spot.y).toFixed(1)}/${(z - spot.z).toFixed(1)}`;
         while (mob.isValid && fight.phase !== "idle" && ticks < 170) {
           await wait(1);
           ticks++;
           acted ||= fight.phase === "act";
+          if (name === "SHARDS" && !dodge && fight.phase !== "windup") {
+            const shots = dimension.getEntities({ location: spot, maxDistance: 14, excludeTypes: ["minecraft:player", id] }).filter(e => Math.abs(e.location.z - spot.z) < 3.4);
+            trace.push(`${ticks}${fight.phase[0]} S ${place(me.location)} ${shots.map(e => `${e.typeId.slice(-4)} ${place(e.location)}`).join(" ")}`);
+          }
           if (dodge && !aside && (when < 0 ? fight.phase === "act" || fight.windup - fight.t <= 1 : fight.phase === "recover" || (fight.phase === "act" && (typeof when === "function" ? when(fight, me) : fight.t > when)))) {
             aside = true;       // im letzten Augenblick weg
             if (jump) act("jump");
@@ -118,6 +124,7 @@ probe("Kampfstile", async ({ ok, player, dimension, at, wait }) => {
           await wait(4);
           continue;
         }
+        if (trace.length && !hits.length) console.warn(`[KAW] DANEBEN ${name} ${short}: ${trace.join(" ; ").slice(0, 1800)}`);
         const low = Math.max(0, (typeof damage === "number" ? damage * power : damage.fix ?? damage.from) * more), high = (damage.to ?? low / more) * more;
         lines.push(`${name}${dodge ? " (ausgewichen)" : ""} ${short}: ${ticks} T, Treffer ${hits.map(h => `${round(h.amount)}${h.cause === "entityAttack" ? "" : ` ${h.cause}`}`).join(", ")} (Java ${round(low)}${high > low ? `–${round(high)}` : ""}), zusammen ${round(before - life.currentValue)}, am Ende ${end} entfernt, `
           + me.getEffects().filter(e => !e.typeId.endsWith("health_boost")).map(e => `${e.typeId.slice(10)} ${e.amplifier + 1}/${e.duration}`).join(", "));

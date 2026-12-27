@@ -117,6 +117,20 @@ function isMine(dimension, cx, cz, at, low, high) {
 
 /** So weit (Chunks) reicht eine Mine höchstens */
 const SPAN = 5;
+const MESAS = ["mesa", "mesa_plateau_stone", "mesa_bryce", "mesa_plateau"].map(name => `minecraft:${name}`), HIGH = ["minecraft:dark_oak_fence", "minecraft:rail"];
+const AROUND = { boundingSize: { x: 2 * (SPAN + 1) * 16 + 16, y: 64, z: 2 * (SPAN + 1) * 16 + 16 } };
+/** Reicht eine Mine des Tafellands bis hierher? Ihre Gänge machen an seinem Rand nicht halt: In der Savanne und am Fluss daneben liegen sie genauso hoch, dicht unter dem Gras und
+ *  in den Hängen offen. (Gefragt wird der Weltsamen – das Tafelland selbst ist vielleicht noch gar nicht geladen.) */
+function besideMesa(dimension, x, z) {
+  if (!dimension.containsBlock(new BlockVolume({ x, y: TOP + 1, z }, { x: x + 15, y: MESA_TOP, z: z + 15 }), { includeTypes: HIGH }, true)) return false;
+  return MESAS.some(id => {
+    try {
+      return !!dimension.calculateClosestBiomeFromSeed({ x: x + 8, y: 80, z: z + 8 }, id, AROUND);
+    } catch {
+      return false;                                        // (dieses Biom gibt es in dieser Welt nicht)
+    }
+  });
+}
 /** Kennt diese Mine schon jemand? In einer Welt, die es vor den Merksteinen gab, kann ein Stück von ihr in altem Land liegen. Dann bleibt sie auch hier stehen, sonst endeten die
  *  Gänge, durch die jemand geht, plötzlich im Fels. Gesucht wird von Chunk zu Chunk, solange Pfosten oder Schienen darin sind. */
 function* isKnown(dimension, cx, cz, low, high) {
@@ -153,7 +167,7 @@ function pieces(dimension, cx, cz, at) {
  *  Gibt zurück: { found, filled } – so viele Blöcke, so viele geschlossene Gangstücke; `later`: Es ist noch nicht klar, was hier verschwinden soll. */
 export function* sweep(dimension, cx, cz, gone = () => false) {
   const x = cx * 16, z = cz * 16, { signs, mine, keep } = names(), done = { found: 0, filled: 0 };
-  const mesa = MESA.test(dimension.getBiome({ x: x + 8, y: 70, z: z + 8 })?.id ?? "");
+  const mesa = MESA.test(dimension.getBiome({ x: x + 8, y: 70, z: z + 8 })?.id ?? "") || besideMesa(dimension, x, z);
   // Reicht eine Festung hierher, verschwindet sie zuerst (fort.js)
   const fort = fortHere(dimension, cx, cz, waits);
   if (fort === undefined) return { ...done, later: true };

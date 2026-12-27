@@ -10,6 +10,7 @@ import json
 
 from PIL import Image, ImageDraw
 
+from . import blockmasse
 from .common import MOD
 
 STEP = 56
@@ -205,13 +206,14 @@ GONE = {"brittle_tile": "q.block_state('kaw:stage') == 'fallen'", "temple_door":
 
 def gone(ctx) -> None:
     ctx.write("rp", "models/blocks/dungeon_nothing.geo.json", {"format_version": "1.21.0", "minecraft:geometry": [{
-        "description": {"identifier": "geometry.kaw.block.nothing", "texture_width": 16, "texture_height": 16}, "bones": [{"name": "nichts", "pivot": [0, 0, 0], "cubes": [
-            {"origin": [0, 0, 0], "size": [0, 0, 0], "uv": [0, 0]}]}]}]})
+        "description": {"identifier": "geometry.kaw.block.nothing", "texture_width": 16, "texture_height": 16},
+        "bones": [{"name": "nichts", "pivot": [0, 0, 0], "cubes": [blockmasse.hidden()]}]}]})
+    empty = {"*": {"render_method": "alpha_test_single_sided", "texture": "kaw.leer"}}          # (das leere Bild legt blocks.py an)
     for name, condition in GONE.items():
         data = json.loads((ctx.bp / f"blocks/{name}.json").read_text(encoding="utf-8"))
         block = data["minecraft:block"]
         block["permutations"] = [p for p in block.get("permutations", []) if p["condition"] != condition] + [{"condition": condition, "components": {
-            "minecraft:geometry": {"identifier": "geometry.kaw.block.nothing"}, "minecraft:collision_box": False, "minecraft:selection_box": False, "minecraft:light_dampening": 0}}]
+            "minecraft:geometry": {"identifier": "geometry.kaw.block.nothing"}, "minecraft:material_instances": empty, "minecraft:collision_box": False, "minecraft:selection_box": False, "minecraft:light_dampening": 0}}]
         ctx.rewrite("bp", f"blocks/{name}.json", data)
     # eine gedrückte Fallenplatte gibt Strom (der Baustein muss auch in der Grundform stehen, sonst lädt der Block nicht)
     data = json.loads((ctx.bp / "blocks/trap_plate.json").read_text(encoding="utf-8"))

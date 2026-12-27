@@ -18,7 +18,7 @@ import { share } from "../war/fighter.js";
 import { raise } from "../war/army/men.js";
 import { area, hullOf, inHull } from "../war/realm/hull.js";
 import { act, answer, bonds, offer, standing as lordStanding } from "../war/realm/lords.js";
-import { fullName, greatRealms, realmAt, realmOf, realmsAround, ruler, seatOf, size } from "../war/realm/realms.js";
+import { fullName, greatRealms, realmAt, realmOf, realmsAround, ruler, seatOf, size, tributeScale } from "../war/realm/realms.js";
 import { DAY, agree, declareWar, garrisonOf, options, peacePrice, standing, treachery, welcome } from "../war/realm/diplomacy.js";
 import { entry, isConquered, isLordless, losses, makePeace, prisonersIf, reset } from "../war/realm/state.js";
 import { castlePlace, defenders, payTribute, relieve, seize, treasury } from "../war/realm/castle.js";
@@ -205,7 +205,9 @@ probe("Reiche: Eroberung", async ({ ok, equal, player, wait }) => {
   if (!treasury(place)) place.dimension.getBlock(place.anchor("treasury")).setType("minecraft:chest"), say("Die Schatztruhe fehlt im Bauteil");
   equal(payTribute(place, realm), 3, "drei Tage Tribut");
   const chest = treasury(place), coins = Array.from({ length: chest.size }, (_, i) => chest.getItem(i)).filter(i => i?.typeId === "kingdomsatwar:bronze_coin").reduce((n, i) => n + i.amount, 0);
-  ok(coins >= 9, `nur ${coins} Bronze in der Truhe`);
+  // (ein kleines Reich zahlt weniger: tributeScale)
+  const least = 3 * Math.max(1, Math.round(8 * tributeScale(realm)));
+  ok(coins >= least, `nur ${coins} Bronze in der Truhe, mindestens ${least}`);
   say("Tribut", coins, "Banner", place.dimension.getBlock(s)?.typeId);
   // Nachschub käme nur, solange die Burg nicht erobert ist
   equal(relieve(place, realm, gameTime(), true), 0, "kein Nachschub nach der Eroberung");
