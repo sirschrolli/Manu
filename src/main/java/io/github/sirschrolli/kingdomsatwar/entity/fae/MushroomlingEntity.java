@@ -248,7 +248,7 @@ public class MushroomlingEntity extends TamableAnimal {
                 stack.consume(1, player);
                 this.playSound(ModSounds.MUSHROOMLING_AMBIENT.get(), 0.9f, 1.3f);
                 this.setHiding(false);
-                if (this.random.nextInt(3) == 0 && !net.neoforged.neoforge.event.EventHooks.onAnimalTame(this, player)) {
+                if (io.github.sirschrolli.kingdomsatwar.entity.creature.Taming.wins(this, player, 3)) {
                     this.tame(player);
                     this.navigation.stop();
                     this.setOrderedToSit(true);

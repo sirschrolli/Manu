@@ -294,7 +294,7 @@ public class WildFox extends Fox implements ReplacesVanilla, OwnableEntity {
         ItemStack bite = stack.copyWithCount(1);
         stack.consume(1, player);
         this.eatTreat(level, bite);
-        if (this.random.nextInt(TAME_CHANCE) == 0 && !net.neoforged.neoforge.event.EventHooks.onAnimalTame(this, player)) {
+        if (io.github.sirschrolli.kingdomsatwar.entity.creature.Taming.wins(this, player, TAME_CHANCE)) {
             this.tame(player);
             level.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 0.6, this.getZ(), 7, 0.3, 0.25, 0.3, 0.02);
             Companions.welcome(player, this);

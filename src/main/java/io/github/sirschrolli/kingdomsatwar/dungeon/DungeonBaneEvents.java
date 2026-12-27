@@ -235,6 +235,11 @@ public final class DungeonBaneEvents {
         return Math.floorMod(pos.getX() * 7 + pos.getY() * 13 + pos.getZ() * 31, 3) == 0;
     }
 
+    /** Davon jede vierte, also jede zwölfte Truhe, ist seit 1.1 auch in Dungeons ohne den Fluch eine Mimik. */
+    public static boolean stray(BlockPos pos) {
+        return mimic(pos) && Math.floorMod(pos.getX() * 11 + pos.getY() * 5 + pos.getZ() * 17, 4) == 0;
+    }
+
     /**
      * Truhenmonster: Wer eine noch volle Truhe öffnen will, die ein Truhenmonster ist, dem springt sie als Mimik entgegen (seit 3.4.1;
      * vorher biss sie nur einmal zu): Sie beißt, rennt ihm nach, und ihre Beute gibt sie erst her, wenn sie besiegt ist.
@@ -429,6 +434,11 @@ public final class DungeonBaneEvents {
             if (bane == DungeonBane.MIMICS || bane == DungeonBane.MIMIC_HUNTER) {
                 chest(event, player, bane);
             }
+        }
+        // seit 1.1 steht auch ohne den Fluch mitunter eine Mimik unter den Truhen: jede zwölfte
+        if (!banes.contains(DungeonBane.MIMICS) && !banes.contains(DungeonBane.MIMIC_HUNTER) && stray(event.getPos()) && !player.isCreative()
+                && !player.isSpectator() && DungeonWorlds.of(player.level().getServer()).at(player) != null) {
+            chest(event, player, DungeonBane.MIMICS);
         }
         if (event.isCanceled() || !banes.contains(DungeonBane.GREED)) {
             return;

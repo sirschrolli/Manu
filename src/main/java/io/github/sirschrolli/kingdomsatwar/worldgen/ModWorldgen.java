@@ -579,12 +579,14 @@ public final class ModWorldgen {
         // der Basilisk (3.4.0): tief in den Tropfsteinhöhlen, selten (die Spawnregel verlangt Tiefe und Abstand zum nächsten)
         context.register(BASILISK_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_BASILISKS,
                 io.github.sirschrolli.kingdomsatwar.registry.Legends.BASILISK.get(), 4, 1, 1));
-        // die Mimik (3.4.1): als Truhe in dunklen Höhlen, selten (die Spawnregel verlangt Tiefe, Dunkel und Abstand zur nächsten)
+        // die Mimik (3.4.1): als Truhe in dunklen Höhlen (die Spawnregel verlangt Tiefe, Dunkel und Abstand zur nächsten); seit 1.1 fünfmal so
+        // oft, die meisten kommen aber aus MimicLairs
         context.register(MIMIC_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_MIMICS,
-                io.github.sirschrolli.kingdomsatwar.registry.Legends.MIMIC.get(), 3, 1, 1));
-        // der Kobold (3.4.2): in dunklen Höhlen, einzeln oder zu zweit (die Spawnregel verlangt Tiefe und Dunkel und begrenzt die Zahl)
+                io.github.sirschrolli.kingdomsatwar.registry.Legends.MIMIC.get(), 15, 1, 1));
+        // der Kobold (3.4.2): in dunklen Höhlen, einzeln oder zu zweit (die Spawnregel verlangt Tiefe und Dunkel und begrenzt die Zahl); seit
+        // 1.1 viermal so oft, die meisten kommen aus KoboldBurrows
         context.register(KOBOLD_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_KOBOLDS,
-                io.github.sirschrolli.kingdomsatwar.registry.Legends.KOBOLD.get(), 10, 1, 2));
+                io.github.sirschrolli.kingdomsatwar.registry.Legends.KOBOLD.get(), 40, 1, 2));
         // der Yeti (3.4.3): allein auf den Gletschern und Gipfeln (die Spawnregel lässt ihn im Schneesturm auch am Tag zu, sonst nur
         // selten im Dunkeln, und nie zwei nahe beieinander)
         context.register(YETI_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_YETIS,

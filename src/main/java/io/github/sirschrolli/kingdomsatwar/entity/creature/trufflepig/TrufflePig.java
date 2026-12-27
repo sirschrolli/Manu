@@ -169,7 +169,7 @@ public class TrufflePig extends TamableAnimal {
         if (!this.isTame() && !this.isBaby() && this.isFood(stack)) {
             if (this.level() instanceof ServerLevel) {
                 this.usePlayerItem(player, hand, stack);
-                if (this.random.nextInt(TAME_CHANCE) == 0 && !net.neoforged.neoforge.event.EventHooks.onAnimalTame(this, player)) {
+                if (io.github.sirschrolli.kingdomsatwar.entity.creature.Taming.wins(this, player, TAME_CHANCE)) {
                     this.tame(player);
                     this.navigation.stop();
                     this.setOrderedToSit(false);

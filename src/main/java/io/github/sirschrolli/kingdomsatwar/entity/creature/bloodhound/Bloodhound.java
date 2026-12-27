@@ -236,7 +236,7 @@ public class Bloodhound extends TamableAnimal {
         if (!this.isBaby() && this.isFood(stack)) {
             if (this.level() instanceof ServerLevel) {
                 stack.consume(1, player);
-                if (this.random.nextInt(TAME_CHANCE) == 0 && !net.neoforged.neoforge.event.EventHooks.onAnimalTame(this, player)) {
+                if (io.github.sirschrolli.kingdomsatwar.entity.creature.Taming.wins(this, player, TAME_CHANCE)) {
                     this.tame(player);
                     this.navigation.stop();
                     this.setTarget(null);

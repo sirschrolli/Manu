@@ -90,8 +90,12 @@ public class Kobold extends Monster {
     public static final int DIG_TICKS = 50;
     /** So lange rennt er nach einem Diebstahl (oder einem Schlag) davon. */
     public static final int FLEE_TICKS = 100;
-    /** Seit 1.1: Kommt ihm jemand so nahe (Blöcke), rennt er davon – und hört erst auf, wenn alle weiter fort sind als {@link #CALM}. */
+    /**
+     * Seit 1.1 rennt er davon, sobald er so nahe (Blöcke) jemanden sehen könnte; auf {@link #HEAR} hört er ihn auch durch den Fels. Einmal
+     * aufgeschreckt, hört er erst auf, wenn alle weiter fort sind als {@link #CALM} – auch hinter der nächsten Biegung.
+     */
     public static final double SCARE = 16.0;
+    public static final double HEAR = 7.0;
     public static final double CALM = 20.0;
     /** Sein Lauf auf der Flucht (gegen den gewöhnlichen): mit Abstand 4,9 Blöcke je Sekunde, dicht verfolgt 5,5 (ein Spieler rennt 5,6), nach einem Schlag 6,4. */
     static final double RUN = 1.2;
@@ -148,7 +152,7 @@ public class Kobold extends Monster {
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.5) {
             @Override
             public boolean canUse() {
-                return super.canUse() && Kobold.this.hunter(SCARE) == null;
+                return super.canUse() && Kobold.this.frightener() == null;
             }
         });
         this.goalSelector.addGoal(2, new RunGoal(this));
@@ -357,6 +361,12 @@ public class Kobold extends Monster {
     /** Der nächste Spieler im Umkreis {@code range}, vor dem er davonläuft ({@code null}: Die Luft ist rein). */
     @Nullable Player hunter(double range) {
         return this.level().getNearestPlayer(this.getX(), this.getY(), this.getZ(), range, e -> e instanceof Player p && this.shuns(p));
+    }
+
+    /** Wer ihn gerade aufschreckt: der nächste Spieler, wenn er ihn hört oder sehen kann (nicht der im Gang nebenan, zehn Blöcke Fels weiter). */
+    @Nullable Player frightener() {
+        Player near = this.hunter(SCARE);
+        return near == null || this.distanceToSqr(near) < HEAR * HEAR || this.hasLineOfSight(near) ? near : null;
     }
 
     /** Was am Weg liegt, nimmt er im Vorbeirennen mit: die Fackel in Reichweite – und wem er in die Quere kommt, dem greift er in die Tasche. */
@@ -654,13 +664,13 @@ public class Kobold extends Monster {
 
     // ------------------------------------------------------------------ Spawnregeln
 
-    /** Tief und dunkel, ohne Himmel darüber – und nie mehr als drei in der Gegend. */
+    /** Tief und dunkel, ohne Himmel darüber – und nie mehr als drei in der Gegend. (Seit 1.1 öfter: vorher nur unter 40 und nur jedes zweite Mal.) */
     public static boolean checkKoboldSpawnRules(EntityType<? extends Monster> type, ServerLevelAccessor level, EntitySpawnReason reason,
             BlockPos pos, RandomSource random) {
         if (EntitySpawnReason.isSpawner(reason)) {
             return Monster.checkMonsterSpawnRules(type, level, reason, pos, random);
         }
-        return pos.getY() <= 40 && !level.canSeeSky(pos) && random.nextInt(2) == 0
+        return pos.getY() <= KoboldBurrows.DEPTH && !level.canSeeSky(pos)
                 && level.getEntitiesOfClass(Kobold.class, new AABB(pos).inflate(48.0)).size() < 3
                 && Monster.checkMonsterSpawnRules(type, level, reason, pos, random);
     }
@@ -741,7 +751,7 @@ public class Kobold extends Monster {
 
         @Override
         public boolean canUse() {
-            this.hunter = this.kobold.isBurrowing() ? null : this.kobold.hunter(SCARE);
+            this.hunter = this.kobold.isBurrowing() ? null : this.kobold.frightener();
             return this.hunter != null;
         }
 

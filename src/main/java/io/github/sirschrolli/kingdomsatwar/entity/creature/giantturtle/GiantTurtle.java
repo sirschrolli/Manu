@@ -133,7 +133,7 @@ public class GiantTurtle extends AbstractNautilus {
         return isTurtleFood(stack);
     }
 
-    /** Wild: Seegras oder Seetang zähmen sie mit einer Chance von eins zu {@link #TAME_CHANCE}; sonst wie der Nautilus. */
+    /** Wild: Seegras oder Seetang zähmen sie (bis 1.0 eins zu {@link #TAME_CHANCE}, seit 1.1 siehe {@code Taming}); sonst wie der Nautilus. */
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
@@ -142,7 +142,7 @@ public class GiantTurtle extends AbstractNautilus {
                 return InteractionResult.SUCCESS;
             }
             this.usePlayerItem(player, hand, stack);
-            if (this.random.nextInt(TAME_CHANCE) == 0 && !net.neoforged.neoforge.event.EventHooks.onAnimalTame(this, player)) {
+            if (io.github.sirschrolli.kingdomsatwar.entity.creature.Taming.wins(this, player, TAME_CHANCE)) {
                 this.tame(player);
                 this.navigation.stop();
                 this.level().broadcastEntityEvent(this, (byte) 7);

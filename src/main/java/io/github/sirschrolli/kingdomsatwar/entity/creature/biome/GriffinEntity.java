@@ -533,7 +533,7 @@ public class GriffinEntity extends SoaringBird {
         }
         stack.consume(1, player);
         this.eatFromHand(level);
-        if (this.random.nextInt(TAME_CHANCE) == 0 && !net.neoforged.neoforge.event.EventHooks.onAnimalTame(this, player)) {
+        if (io.github.sirschrolli.kingdomsatwar.entity.creature.Taming.wins(this, player, TAME_CHANCE)) {
             this.tame(player);
             this.navigation.stop();
             this.setTarget(null);

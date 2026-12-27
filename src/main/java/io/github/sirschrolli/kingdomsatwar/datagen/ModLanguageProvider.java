@@ -71,6 +71,7 @@ public class ModLanguageProvider extends LanguageProvider {
         BasiliskLang.register(this::text);       // seit 3.4.0: der Basilisk
         MimicLang.register(this::text);          // seit 3.4.1: die Mimik
         KoboldLang.register(this::text);         // seit 3.4.2: der Kobold
+        TamingLang.register(this::text);         // seit 1.1: Zähmen dauert länger
         YetiLang.register(this::text);           // seit 3.4.3: der Yeti
         MammothLang.register(this::text);        // seit 3.4.4: das Mammut
         GiantTurtleLang.register(this::text);    // seit 3.4.5: die Riesenschildkröte

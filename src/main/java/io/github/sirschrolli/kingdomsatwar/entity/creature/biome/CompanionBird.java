@@ -250,7 +250,7 @@ public abstract class CompanionBird extends SoaringBird {
         ItemStack bite = stack.copyWithCount(1);
         stack.consume(1, player);
         this.eatFromHand(level, bite);
-        if (this.random.nextInt(this.tameChance()) == 0 && !net.neoforged.neoforge.event.EventHooks.onAnimalTame(this, player)) {
+        if (io.github.sirschrolli.kingdomsatwar.entity.creature.Taming.wins(this, player, this.tameChance())) {
             this.tame(player);
             this.navigation.stop();
             this.setTarget(null);

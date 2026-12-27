@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.creature.kobold;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.CavePace;
 import io.github.sirschrolli.kingdomsatwar.registry.Legends;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -34,45 +35,33 @@ import org.jspecify.annotations.Nullable;
 /**
  * Der Kobold taucht auf (1.0 Beta 9): Wer unter Tage unterwegs ist – in Höhlen wie in den Gängen, die er selbst gräbt, auch hell
  * erleuchtet –, bei dem wühlt sich mitunter ein Kobold aus dem Gestein, ein paar Schritte hinter ihm, wo er gerade nicht hinsieht.
- * Selten: Erst nach einer Minute unter Tage, dann alle halbe Minute mit einer Aussicht von eins zu acht, danach drei Minuten Ruhe –
- * gut alle fünf bis zehn Minuten einer. Nie, wenn schon ein Kobold in der Nähe ist.
+ * Seit 1.1 deutlich öfter, im Mittel gut alle vier Minuten (vorher alle sieben), aber nur, solange man wirklich unterwegs ist
+ * ({@link CavePace}). Nie, wenn schon ein Kobold in der Nähe ist.
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class KoboldBurrows {
-    /** So lange muss man unter Tage sein, ehe der erste auftauchen kann (Ticks). */
-    public static final int SETTLE = 60 * 20;
-    /** So oft wird gewürfelt (Ticks) – und mit dieser Aussicht (eins zu …). */
-    public static final int CHECK = 30 * 20;
-    public static final int ODDS = 8;
-    /** So lange ist danach Ruhe (Ticks). */
-    public static final int COOLDOWN = 3 * 60 * 20;
+    /** So tief (Höhe) muss man sein, damit einem Kobolde und Mimiken begegnen. */
+    public static final int DEPTH = 60;
     /** In diesem Umkreis darf noch kein Kobold sein. */
     public static final double CROWD = 40.0;
 
-    /** Je Spieler: wie lange er schon unter Tage ist und wie lange noch Ruhe ist. */
-    private static final Map<UUID, int[]> STATE = new HashMap<>();
+    private static final Map<UUID, CavePace> STATE = new HashMap<>();
 
     private KoboldBurrows() {}
+
+    /** Erst nach vierzig Sekunden unterwegs, dann alle zwanzig eins zu fünf, danach zweieinhalb Minuten Ruhe: im Mittel gut vier Minuten. */
+    public static CavePace pace() {
+        return new CavePace(40, 20, 5, 150);
+    }
 
     @SubscribeEvent
     static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0) {
             return;
         }
-        int[] state = STATE.computeIfAbsent(player.getUUID(), id -> new int[2]);
-        if (state[1] > 0) {
-            state[1] -= 20;
-        }
-        if (!underground(player)) {
-            state[0] = 0;
-            return;
-        }
-        state[0] += 20;
-        if (state[0] < SETTLE || state[1] > 0 || state[0] % CHECK != 0 || player.getRandom().nextInt(ODDS) != 0) {
-            return;
-        }
-        if (emerge(player) != null) {
-            state[1] = COOLDOWN;
+        CavePace pace = STATE.computeIfAbsent(player.getUUID(), id -> pace());
+        if (pace.second(underground(player), player.position(), player.getRandom()) && emerge(player) != null) {
+            pace.met();
         }
     }
 
@@ -82,7 +71,7 @@ public final class KoboldBurrows {
     }
 
     /**
-     * Ist {@code player} unter Tage, wo Kobolde hausen? In der Oberwelt, tief genug und ohne einen Schimmer Himmelslicht – im Überlebens-
+     * Ist {@code player} unter Tage, wo Kobolde hausen und Mimiken lauern? In der Oberwelt, tief genug und ohne einen Schimmer Himmelslicht – im Überlebens-
      * oder Abenteuermodus, nicht auf friedlich, und nur, wenn Monster erscheinen dürfen (beide Spielregeln: Wesen und Monster).
      */
     public static boolean underground(ServerPlayer player) {
@@ -96,7 +85,7 @@ public final class KoboldBurrows {
             return false;
         }
         BlockPos pos = BlockPos.containing(player.getEyePosition());
-        return pos.getY() <= 56 && level.getBrightness(LightLayer.SKY, pos) == 0;
+        return pos.getY() <= DEPTH && level.getBrightness(LightLayer.SKY, pos) == 0;
     }
 
     /**

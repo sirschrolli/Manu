@@ -473,6 +473,10 @@ public final class ModAttachments {
             () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("stone"))
                     .sync((holder, to) -> holder == to, net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
 
+    /** Wie viele vergebliche Versuche, es zu zähmen, ein wildes Tier schon erlebt hat (seit 1.1, siehe {@code entity.creature.Taming}). */
+    public static final Supplier<AttachmentType<Integer>> TAMING = ATTACHMENTS.register("taming",
+            () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("attempts")).build());
+
     /** Wann der Blick zuletzt traf (Spielzeit; nicht gespeichert – erst danach bröckelt der Stein). */
     public static final Supplier<AttachmentType<Long>> STONE_GAZE_AT = ATTACHMENTS.register("stone_gaze_at",
             () -> AttachmentType.builder(() -> 0L).build());

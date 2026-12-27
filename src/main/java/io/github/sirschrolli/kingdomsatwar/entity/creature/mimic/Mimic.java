@@ -81,7 +81,7 @@ import org.jspecify.annotations.Nullable;
  * selten: Ab und zu hebt sich ihr Deckel einen Spalt mit leisem Knarren – und wer den Talisman der Wahrheit trägt, sieht es zwischen
  * Deckel und Kasten rot schimmern.
  *
- * <p>Wer mit Gold in der Hand kommt, den beißt sie nicht: Sie frisst es (jeder Goldbarren ein Drittel Aussicht), und ist sie satt, wird
+ * <p>Wer mit Gold in der Hand kommt, den beißt sie nicht: Sie frisst es (seit 1.1 im Mittel neun Goldbarren), und ist sie satt, wird
  * sie zahm. Dann folgt sie als Truhe auf Beinen, trägt 27 Gegenstände (Rechtsklick), wartet auf Schleichen und Rechtsklick als Truhe
  * und beißt, wen ihr Herr bekämpft – und jeden Fremden, der in sie hineingreifen will.
  */
@@ -93,7 +93,7 @@ public class Mimic extends TamableAnimal {
     public static final int LURE_TICKS = 40;
     /** So lange (Ticks) ohne Ziel, dann setzt sie sich wieder als Truhe hin. */
     public static final int REST_TICKS = 160;
-    /** Jeder Goldbarren: eins zu so vielen, dass sie zahm wird. */
+    /** Jeder Goldbarren: bis 1.0 eins zu so vielen, dass sie zahm wird; seit 1.1 rechnet {@code Taming} daraus (im Mittel neun Barren). */
     public static final int TAME_CHANCE = 3;
     /** So viele Plätze hat sie in sich. */
     public static final int PACK_SIZE = 27;
@@ -456,7 +456,7 @@ public class Mimic extends TamableAnimal {
             level.broadcastEntityEvent(this, (byte) 7);
             return;
         }
-        if (this.random.nextInt(TAME_CHANCE) == 0 && !net.neoforged.neoforge.event.EventHooks.onAnimalTame(this, player)) {
+        if (io.github.sirschrolli.kingdomsatwar.entity.creature.Taming.wins(this, player, TAME_CHANCE)) {
             this.tame(player);
             this.setOrderedToSit(false);
             this.wake();
@@ -558,18 +558,22 @@ public class Mimic extends TamableAnimal {
 
     // ------------------------------------------------------------------ Spawnregeln
 
-    /** Tief und dunkel, auf festem Boden, selten – und nie zwei nah beieinander. */
+    /**
+     * Tief und dunkel, auf festem Boden – und nie zwei wilde nah beieinander. (Seit 1.1 öfter: vorher nur unter 50 und nur jedes fünfte Mal;
+     * die meisten stellt ohnehin {@link MimicLairs} auf.)
+     */
     public static boolean checkMimicSpawnRules(EntityType<? extends Mob> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos,
             RandomSource random) {
         if (EntitySpawnReason.isSpawner(reason)) {
             return true;
         }
-        if (level.getDifficulty() == Difficulty.PEACEFUL || pos.getY() > 50 || level.canSeeSky(pos) || random.nextInt(5) != 0) {
+        if (level.getDifficulty() == Difficulty.PEACEFUL || pos.getY() > io.github.sirschrolli.kingdomsatwar.entity.creature.kobold.KoboldBurrows.DEPTH
+                || level.canSeeSky(pos)) {
             return false;
         }
         BlockPos below = pos.below();
         return level.getBlockState(below).isFaceSturdy(level, below, Direction.UP) && Monster.isDarkEnoughToSpawn(level, pos, random)
-                && level.getEntitiesOfClass(Mimic.class, new AABB(pos).inflate(48.0)).isEmpty()
+                && level.getEntitiesOfClass(Mimic.class, new AABB(pos).inflate(48.0), m -> !m.isTame()).isEmpty()
                 && Mob.checkMobSpawnRules(type, level, reason, pos, random);
     }
 

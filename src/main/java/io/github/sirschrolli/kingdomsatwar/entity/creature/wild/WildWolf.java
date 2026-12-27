@@ -44,14 +44,14 @@ import org.jspecify.annotations.Nullable;
  * Wolf – ersetzt den Vanilla-Wolf. Sechs Arten: Grauwolf in den Wäldern, Polarwolf im Schnee, Schwarz- und Timberwolf
  * in den alten Taigas, Steppenwolf in Savanne und Tafelbergen, Rotwolf im Dschungel. Sitzen, Halsband, Wolfspanzer, Rudel und Jagd
  * wie bei Vanilla – gejagt werden auch die eigenen Schafe, Hasen und Füchse. Zähmen (seit 1.0 Beta 5, beim Testen gewünscht): Jeder
- * Wolf braucht 5 bis 10 Knochen (zufällig, gespeichert), jeder Knochen zählt; beim letzten ist er zahm.
+ * Wolf braucht seit 1.1 10 bis 20 Knochen (zufällig, gespeichert), jeder Knochen zählt; beim letzten ist er zahm.
  */
 public class WildWolf extends Wolf implements ReplacesVanilla {
     public enum Breed implements FarmAnimals.Breed { GRAU, POLAR, SCHWARZ, TIMBER, STEPPE, ROT }
 
-    /** So viele Knochen braucht ein Wolf mindestens und höchstens, bis er zahm ist. */
-    public static final int MIN_BONES = 5;
-    public static final int MAX_BONES = 10;
+    /** So viele Knochen braucht ein Wolf mindestens und höchstens, bis er zahm ist (bis 1.0 waren es 5 bis 10; wer schon gefüttert ist, behält seine Zahl). */
+    public static final int MIN_BONES = 10;
+    public static final int MAX_BONES = 20;
 
     private static final EntityDataAccessor<Integer> DATA_BREED =
             SynchedEntityData.defineId(WildWolf.class, EntityDataSerializers.INT);
@@ -140,7 +140,7 @@ public class WildWolf extends Wolf implements ReplacesVanilla {
     }
 
     /**
-     * Ein Knochen für einen wilden Wolf (seit 1.0 Beta 5): kein Glück mehr wie bei Vanilla (jeder dritte), sondern 5 bis 10 Knochen –
+     * Ein Knochen für einen wilden Wolf (seit 1.0 Beta 5): kein Glück mehr wie bei Vanilla (jeder dritte), sondern eine feste Zahl Knochen –
      * jeder zählt, beim letzten ist er zahm (Herzen), davor Rauch wie sonst.
      */
     @Override

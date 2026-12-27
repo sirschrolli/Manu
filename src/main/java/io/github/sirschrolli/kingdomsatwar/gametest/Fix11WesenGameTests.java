@@ -1,8 +1,15 @@
 package io.github.sirschrolli.kingdomsatwar.gametest;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.CavePace;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.Taming;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.kobold.Kobold;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.kobold.KoboldBurrows;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.mimic.Mimic;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.mimic.MimicLairs;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.wild.HouseCat;
 import io.github.sirschrolli.kingdomsatwar.registry.Legends;
+import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -14,29 +21,44 @@ import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-/** Tests zu Version 1.1, Wesen: Der Kobold rennt immer davon. */
+/** Tests zu Version 1.1, Wesen: Der Kobold rennt immer davon; er und die Mimik begegnen einem unter Tage öfter; Zähmen ist schwerer. */
 final class Fix11WesenGameTests {
     private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
 
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KOBOLD_RUN =
             ModGameTests.TEST_FUNCTIONS.register("fix11_kobold_run", () -> Fix11WesenGameTests::koboldRun);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CAVE_PACE =
+            ModGameTests.TEST_FUNCTIONS.register("fix11_cave_pace", () -> Fix11WesenGameTests::cavePace);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MIMIC_LURKS =
+            ModGameTests.TEST_FUNCTIONS.register("fix11_mimic_lurks", () -> Fix11WesenGameTests::mimicLurks);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TAMING_ODDS =
+            ModGameTests.TEST_FUNCTIONS.register("fix11_taming_odds", () -> Fix11WesenGameTests::tamingOdds);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TAMING_CAT =
+            ModGameTests.TEST_FUNCTIONS.register("fix11_taming_cat", () -> Fix11WesenGameTests::tamingCat);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TAMING_HORSE =
+            ModGameTests.TEST_FUNCTIONS.register("fix11_taming_horse", () -> Fix11WesenGameTests::tamingHorse);
 
     private Fix11WesenGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(KOBOLD_RUN)) {
+        for (var test : List.of(KOBOLD_RUN, CAVE_PACE, MIMIC_LURKS, TAMING_ODDS, TAMING_CAT, TAMING_HORSE)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 400, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -114,6 +136,169 @@ final class Fix11WesenGameTests {
                     helper.assertTrue(seen[1] > seen[0] * 0.4,"er bleibt stehen, obwohl jemand da ist (" + seen[1] + " von " + seen[0] + " Ticks in Bewegung)");
                     helper.assertTrue(seen[2] == 0, "er schleicht noch (" + seen[2] + " Ticks)");
                     kobold.discard();
+                    leave(player);
+                })
+                .thenSucceed();
+    }
+
+    // =====================================================================================
+    // Zähmen
+    // =====================================================================================
+
+    /** Im Mittel braucht es dreimal so viele Versuche (wo es schon selten war, zweimal), nie mehr als das Doppelte des Mittels. */
+    private static void tamingOdds(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(7L);
+        for (int odds : new int[] {3, 4, 5, 6, 10}) {
+            int mean = Taming.mean(odds);
+            helper.assertTrue(mean == (odds <= 4 ? 3 : 2) * odds, "falsches Mittel bei 1 zu " + odds + ": " + mean);
+            long sum = 0;
+            int most = 0;
+            int rounds = 20_000;
+            for (int i = 0; i < rounds; i++) {
+                int attempt = 1;
+                while (random.nextDouble() >= Taming.chance(attempt, odds)) {
+                    attempt++;
+                }
+                sum += attempt;
+                most = Math.max(most, attempt);
+            }
+            double average = (double) sum / rounds;
+            helper.assertTrue(Math.abs(average - mean) < mean * 0.12, "bei 1 zu " + odds + " im Mittel " + average + " Versuche statt " + mean);
+            helper.assertTrue(most <= 2 * mean, "bei 1 zu " + odds + " einmal " + most + " Versuche, höchstens " + 2 * mean + " dürften es sein");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Katzen (sie würfeln in Minecrafts Klasse): Der erste Fisch zähmt fast nie, spätestens der achtzehnte immer, jeder wird gefressen, und die
+     * Zahl der Versuche übersteht das Speichern. (Bis 1.0 war jede dritte Katze nach dem ersten Fisch zahm.)
+     */
+    private static void tamingCat(GameTestHelper helper) {
+        yard(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = player(helper, "test-taming-cat", helper.absoluteVec(new Vec3(4.5, 1, 1.5)), 0.0f);
+        int early = 0;
+        HouseCat cat = null;
+        for (int i = 0; i < 12; i++) {
+            HouseCat next = helper.spawnWithNoFreeWill(ModEntities.CAT.get(), new BlockPos(1 + i % 6, 1, 4 + i / 6));
+            next.setAge(0);
+            offer(player, next, Items.COD);
+            early += next.isTame() ? 1 : 0;
+            cat = next.isTame() ? cat : next;
+        }
+        helper.assertTrue(early <= 2 && cat != null, early + " von 12 Katzen sind schon nach dem ersten Fisch zahm");
+        for (int i = 1; i < 5 && !cat.isTame(); i++) {
+            offer(player, cat, Items.COD);
+        }
+        if (!cat.isTame()) {
+            helper.assertTrue(Taming.attempts(cat) == 5, "nach fünf Fischen sind " + Taming.attempts(cat) + " Versuche gemerkt");
+            var out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess());
+            cat.saveWithoutId(out);
+            HouseCat loaded = ModEntities.CAT.get().create(level, EntitySpawnReason.LOAD);
+            loaded.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(),
+                    out.buildResult()));
+            helper.assertTrue(Taming.attempts(loaded) == 5, "gespeichert und geladen weiß sie nur noch von " + Taming.attempts(loaded));
+        }
+        int fish = Math.max(1, Taming.attempts(cat));
+        while (!cat.isTame() && fish < 40) {
+            helper.assertTrue(offer(player, cat, Items.COD), "sie frisst den Fisch nicht");
+            fish++;
+        }
+        helper.assertTrue(cat.isTame() && cat.isOwnedBy(player) && fish <= 18, "nach " + fish + " Fischen " + (cat.isTame() ? "erst zahm" : "noch wild"));
+        helper.assertTrue(cat.isOrderedToSit(), "gezähmt setzt sie sich nicht");
+        leave(player);
+        helper.succeed();
+    }
+
+    /** Hält ihm eines davon hin (auf dem Weg über das Ereignis, wie im Spiel). Gibt zurück, ob es gefressen wurde. */
+    private static boolean offer(ServerPlayer player, net.minecraft.world.entity.Entity animal, net.minecraft.world.item.Item food) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(food, 8));
+        player.interactOn(animal, InteractionHand.MAIN_HAND, animal.position());
+        return player.getMainHandItem().getCount() == 7;
+    }
+
+    /** Ein Pferd ist erst beim siebten Mal zahm, wenn es seinen Reiter hinnehmen will; der Papagei frisst die Körner und merkt es sich. */
+    private static void tamingHorse(GameTestHelper helper) {
+        yard(helper);
+        ServerPlayer player = player(helper, "test-taming-horse", helper.absoluteVec(new Vec3(4.5, 1, 1.5)), 0.0f);
+        var horse = helper.spawnWithNoFreeWill(ModEntities.FARM_HORSE.get(), new BlockPos(4, 1, 5));
+        int rides = 1;
+        while (EventHooks.onAnimalTame(horse, player) && rides < 30) {
+            rides++;
+        }
+        helper.assertTrue(rides == Taming.RIDES, "das Pferd nimmt seinen Reiter beim " + rides + ". Mal an statt beim " + Taming.RIDES + ".");
+        helper.assertTrue(Taming.attempts(horse) == 0, "zahm zählt es weiter");
+        var parrot = helper.spawnWithNoFreeWill(ModEntities.PARROT.get(), new BlockPos(6, 1, 5));
+        helper.assertTrue(offer(player, parrot, Items.WHEAT_SEEDS), "der Papagei frisst die Körner nicht");
+        helper.assertTrue(parrot.isTame() || Taming.attempts(parrot) == 1, "der Papagei merkt sich den Versuch nicht");
+        leave(player);
+        helper.succeed();
+    }
+
+    // =====================================================================================
+    // Wie oft sie einem begegnen
+    // =====================================================================================
+
+    /** So viele Minuten liegen im Mittel zwischen zwei Begegnungen, wenn man immerzu unterwegs ist (200 Stunden gerechnet). */
+    private static double minutesBetween(CavePace pace) {
+        RandomSource random = RandomSource.create(11L);
+        int met = 0;
+        int seconds = 200 * 3600;
+        for (int i = 0; i < seconds; i++) {
+            if (pace.second(true, new Vec3(i, 0.0, 0.0), random)) {
+                pace.met();
+                met++;
+            }
+        }
+        return seconds / 60.0 / met;
+    }
+
+    /** Unter Tage taucht gut alle vier Minuten ein Kobold auf, alle acht steht eine Mimik da; wer stehen bleibt oder oben ist, hat Ruhe. */
+    private static void cavePace(GameTestHelper helper) {
+        double kobold = minutesBetween(KoboldBurrows.pace());
+        helper.assertTrue(kobold > 3.0 && kobold < 5.0, "ein Kobold alle " + kobold + " Minuten statt alle vier");
+        double mimic = minutesBetween(MimicLairs.pace());
+        helper.assertTrue(mimic > 6.5 && mimic < 10.0, "eine Mimik alle " + mimic + " Minuten statt alle acht");
+        RandomSource random = RandomSource.create(5L);
+        CavePace still = KoboldBurrows.pace();
+        CavePace above = KoboldBurrows.pace();
+        int met = 0;
+        for (int i = 0; i < 36_000; i++) {
+            met += still.second(true, Vec3.ZERO, random) ? 1 : 0;
+            met += above.second(false, new Vec3(i, 0.0, 0.0), random) ? 1 : 0;
+        }
+        helper.assertTrue(met == 0, "auch wer stehen bleibt oder oben ist, dem begegnet etwas (" + met + " Mal)");
+        helper.succeed();
+    }
+
+    /** In einem Gang steht die Mimik als Truhe am Ende, mit dem Rücken zur Wand, wo der Spieler nicht hinsieht – und daneben keine zweite. */
+    private static void mimicLurks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (int x = 0; x <= 8; x++) {
+            for (int z = 2; z <= 6; z++) {
+                for (int y = 0; y <= 4; y++) {
+                    boolean corridor = x >= 1 && x <= 7 && z == 4 && (y == 1 || y == 2);
+                    helper.setBlock(new BlockPos(x, y, z), corridor ? Blocks.AIR : Blocks.STONE);
+                }
+            }
+        }
+        ServerPlayer player = player(helper, "test-mimic-lurks", helper.absoluteVec(new Vec3(1.5, 1, 4.5)), 90.0f);     // er schaut zur nahen Wand
+        BlockPos end = helper.absolutePos(new BlockPos(7, 1, 4));
+        Mimic[] mimic = {null};
+        helper.startSequence()
+                .thenIdle(20)
+                .thenWaitUntil(() -> helper.assertTrue(level.getBrightness(LightLayer.SKY, end) == 0, "im Gang ist es noch hell"))
+                .thenWaitUntil(() -> {
+                    mimic[0] = mimic[0] != null ? mimic[0] : MimicLairs.lurk(player, 8.0, 3, 7);
+                    helper.assertTrue(mimic[0] != null, "es findet sich kein Platz für eine Mimik");
+                })
+                .thenExecute(() -> {
+                    helper.assertTrue(mimic[0].isDisguised() && end.equals(mimic[0].blockPosition()),
+                            "sie steht nicht als Truhe am Ende des Gangs, sondern bei " + mimic[0].blockPosition() + " statt " + end);
+                    helper.assertTrue(Math.abs(Mth.wrapDegrees(mimic[0].getYRot() - 90.0f)) < 1.0f,
+                            "sie steht nicht mit dem Rücken zur Wand (" + mimic[0].getYRot() + " Grad)");
+                    helper.assertTrue(MimicLairs.lurk(player, 8.0, 3, 7) == null, "neben einer Mimik lauert gleich die nächste");
+                    mimic[0].discard();
                     leave(player);
                 })
                 .thenSucceed();

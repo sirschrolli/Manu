@@ -219,8 +219,8 @@ final class WishGameTests {
     }
 
     /**
-     * Der Wolf braucht 5 bis 10 Knochen: Acht Wölfe, Knochen für Knochen gefüttert – keiner ist vor dem fünften zahm, jeder nach
-     * spätestens zehn, nicht alle brauchen gleich viele. Gespeichert und geladen weiß ein Wolf noch, wie viele er schon bekam.
+     * Der Wolf braucht 10 bis 20 Knochen (bis 1.0: 5 bis 10): Acht Wölfe, Knochen für Knochen gefüttert – keiner ist vor dem zehnten zahm,
+     * jeder nach spätestens zwanzig, nicht alle brauchen gleich viele. Gespeichert und geladen weiß ein Wolf noch, wie viele er schon bekam.
      */
     private static void wolf(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -232,11 +232,11 @@ final class WishGameTests {
                 WildWolf wolf = helper.spawn(ModEntities.WOLF.get(), new BlockPos(1 + i % 4 * 2, 1, 2 + i / 4 * 3));
                 wolf.setNoAi(true);
                 int bones = 0;
-                while (!wolf.isTame() && bones < 12) {
+                while (!wolf.isTame() && bones < WildWolf.MAX_BONES + 2) {
                     player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BONE, 16));
                     wolf.mobInteract(player, InteractionHand.MAIN_HAND);
                     bones++;
-                    helper.assertTrue(wolf.isTame() || bones < WildWolf.MAX_BONES, "Nach zehn Knochen noch wild");
+                    helper.assertTrue(wolf.isTame() || bones < WildWolf.MAX_BONES, "Nach " + bones + " Knochen noch wild");
                 }
                 helper.assertTrue(wolf.isTame() && wolf.isOwnedBy(player), "Der Wolf wird nicht zahm");
                 helper.assertTrue(bones >= WildWolf.MIN_BONES && bones <= WildWolf.MAX_BONES && bones == wolf.bonesNeeded(), "Knochen: " + bones);
