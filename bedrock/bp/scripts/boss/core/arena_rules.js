@@ -33,7 +33,7 @@ const AWAY = new Set(["minecraft:ender_pearl", "minecraft:chorus_fruit"]);
 world.beforeEvents.playerBreakBlock.subscribe(guard("Regeln der Arena", event => void (cutsWeb(event) || deny(event, event.player, event.block.location, true))));
 world.beforeEvents.playerInteractWithBlock.subscribe(guard("Regeln der Arena", event => {
   const { itemStack, player, block } = event;
-  if (itemStack && !handy(player, block) && (PLACES.test(itemStack.typeId) || BlockTypes.get(itemStack.typeId))) deny(event, player, block.location);
+  if (itemStack && (PLACES.test(itemStack.typeId) || BlockTypes.get(itemStack.typeId)) && !handy(player, block)) deny(event, player, block.location);
 }));
 world.beforeEvents.itemUse.subscribe(event => {
   if (AWAY.has(event.itemStack?.typeId) && !arenaWorld(event.source.dimension)) deny(event, event.source, event.source.location);

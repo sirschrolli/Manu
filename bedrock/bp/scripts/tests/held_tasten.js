@@ -48,14 +48,23 @@ probe("Held: Buch-Taste", async ({ ok, equal, player, wait }) => {
   equal(await press(6, [[7, 2], [8]]), [0, 8], "zum Buch gescrollt und geblieben: Es liegt in der Hand");
   equal(await press(1, [[3, 2], [8]]), [1, 3], "zwei Zahlen schnell nacheinander");
 
-  // Hinter einem offenen Fenster wechseln die Zahlen den Platz trotzdem: Dieselbe Taste schließt es, und danach öffnet sie es wieder
-  let late = 0;
-  decides(me, () => (late++, new Promise(() => {})));
-  equal([...(await press(3, [[8]])).slice(1), late, windowOpen(me)], [3, 1, true], "das Menü steht offen");
-  equal([...(await press(3, [[8]])).slice(1), late, windowOpen(me)], [3, 1, false], "noch einmal gedrückt: Es ist zu, die Hand ist zurück");
-  equal([...(await press(3, [[8]])).slice(1), late, windowOpen(me)], [3, 2, true], "und wieder: Es geht auf");
-  equal([...(await press(7, [[8]])).slice(1), late, windowOpen(me)], [7, 2, true], "vom Nachbarplatz (vielleicht das Mausrad) schließt nichts, das Buch bleibt aber nicht in der Hand");
-  await press(3, [[8]]);
+  // Im Fenster drücken die Zahlen Knöpfe, und dahinter wechseln sie trotzdem den Platz: Die Hand bleibt, wo sie war, und die Taste tut danach noch etwas
+  let late = 0, close;
+  decides(me, () => (late++, new Promise(done => (close = done))));
+  equal([(await press(3, [[8]]))[1], late, windowOpen(me)], [3, 1, true], "das Menü steht offen");
+  me.selectedSlotIndex = 8;
+  await wait(4);
+  equal([me.selectedSlotIndex, late, windowOpen(me)], [3, 1, true], "noch einmal die 9: Das Fenster bleibt, das Buch kommt nicht in die Hand");
+  me.selectedSlotIndex = 5;
+  await wait(4);
+  equal([me.selectedSlotIndex, windowOpen(me)], [3, true], "auch mit der 6 hält er danach nichts anderes");
+  close();
+  await wait(4);
+  me.selectedSlotIndex = 5;
+  await wait(4);
+  equal([me.selectedSlotIndex, windowOpen(me)], [5, false], "ist es zu, wechseln die Zahlen wieder den Platz");
+  equal([(await press(3, [[8]]))[1], late], [3, 2], "und die 9 öffnet es wieder");
+  close();
   decides(me, window => void opened.push(system.currentTick, JSON.stringify(window.title)));
 
   // Umschalt

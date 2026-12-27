@@ -9,7 +9,7 @@ import { alive } from "../core/combat.js";
 import { onKeyboard } from "../core/device.js";
 import { everyone } from "../core/everyone.js";
 import { openHub } from "../core/hub.js";
-import { dismiss, formOpen, windowOpen } from "../core/menu.js";
+import { inForm, windowOpen } from "../core/menu.js";
 import { t, tell } from "../core/text.js";
 import { every, guard, later, soon } from "../core/time.js";
 import { use } from "./abilities.js";
@@ -38,18 +38,16 @@ world.afterEvents.playerHotbarSelectedSlotChange.subscribe(guard("Buch-Taste", (
   const own = sent.get(player.id) === to, now = { at: system.currentTick }, before = turned.get(player.id)?.at ?? -100;
   sent.delete(player.id);
   if (own) return;
-  turned.set(player.id, now);
-  const apart = Math.abs(to - from), far = Math.min(apart, 9 - apart) >= FAR, calm = now.at - before > CALM;
-  if (itemStack?.typeId !== BOOK || !onKeyboard(player)) return;
-  // Auch hinter einem offenen Fenster wechseln die Zahlen den Platz. Dieselbe Taste schließt es wieder (wie in Java) – und die Hand geht zurück: Bliebe sie auf dem Buch, meldete das Spiel den
-  // nächsten Druck gar nicht mehr, denn dann steht er schon dort. (Beim Nachbarplatz kann es das Mausrad sein, mit dem er in einer Liste rollt: Da schließt nichts.)
-  if (setting(player, "book_key") && formOpen(player)) {
-    const back = () => (sent.set(player.id, from), (player.selectedSlotIndex = from));
-    if (far && calm) return void (dismiss(player), back());
-    return void later(STAY, () => player.isValid && turned.get(player.id) === now && player.selectedSlotIndex === to && formOpen(player) && back(), "Buch-Taste");
+  // In unseren Fenstern drücken die Zahlen Knöpfe, und dahinter wechseln sie trotzdem den Platz (gemessen auf Windows). Danach hielte er etwas anderes in der Hand als vorher, und bliebe sie auf dem
+  // Buch stehen, täte dessen Zahl gar nichts mehr: Er steht ja schon dort. Darum geht die Hand gleich zurück.
+  if (onKeyboard(player) && inForm(player)) {
+    sent.set(player.id, from);
+    player.selectedSlotIndex = from;
+    return;
   }
-  if (!free(player)) return;
-  const what = meant(player);
+  turned.set(player.id, now);
+  if (itemStack?.typeId !== BOOK || !onKeyboard(player) || !free(player)) return;
+  const what = meant(player), apart = Math.abs(to - from), far = Math.min(apart, 9 - apart) >= FAR, calm = now.at - before > CALM;
   if (!what || !far && !calm) return;
   if (far && calm) return void act(player, from, what);
   later(what === "ability" ? STAY_SNEAKING : STAY, () => {

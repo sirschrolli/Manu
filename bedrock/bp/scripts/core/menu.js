@@ -1,6 +1,6 @@
 // Fenster. Alle warten, bis der Spieler frei ist (sonst ginge das Fenster verloren, wenn gerade der Chat offen ist).
 import { system } from "@minecraft/server";
-import { ActionFormData, FormCancelationReason, MessageFormData, ModalFormData, uiManager } from "@minecraft/server-ui";
+import { ActionFormData, FormCancelationReason, MessageFormData, ModalFormData } from "@minecraft/server-ui";
 import { BAR, FEET, FIRST_ICON, ICONS, PAGES, PAPER, PLACES, SIZE, VEIL, STONES } from "../data/windows.js";
 import { onGamepad, onTouch } from "./device.js";
 import { ink } from "./ink.js";
@@ -30,8 +30,14 @@ export const watchWindows = fn => void (seen = fn);
 const open = new Map(), engaged = new Set();
 /** Wer gerade eines unserer Fenster offen hat oder in ein Minispiel vertieft ist (der Erzähler wartet solange). */
 export const windowOpen = player => open.has(player.id) || engaged.has(player.id);
-/** … nur die Fenster, ohne die Minispiele */
-export const formOpen = player => open.has(player.id);
+/** Hat er eines unserer Fenster vor sich, oder drückte er eben noch einen Knopf darin? (Die Zahlen tun dort beides zugleich: einen Knopf drücken und den Platz wechseln.) Wer läuft, hat keines:
+ *  Dann ist es noch unterwegs oder ging verloren. */
+export function inForm(player) {
+  if (system.currentTick - (chose.get(player.id) ?? -100) <= 2) return true;
+  const own = open.get(player.id), { x, y } = own ? player.inputInfo.getMovementVector() : {};
+  if (own && (x || y) && !own.some(underway)) open.delete(player.id);
+  return !!own && !x && !y;
+}
 /** Bis das Fenster über einen Realm auf seinem Bildschirm steht, vergeht eine Viertelsekunde: So lange (Ticks, reichlich) kann noch ankommen, was er davor gedrückt hat. */
 const UNDERWAY = 40;
 const underway = ({ since }) => system.currentTick - since < UNDERWAY;
@@ -46,21 +52,9 @@ windowsOf(player => {
 const nameOf = ({ title, body, way }) => JSON.stringify(way ? [title, body] : title);
 /** Kommt dieses Fenster gerade erst? Dann hat er noch einmal geklickt oder die Taste gehalten, und ein zweites ginge auf, sobald er das erste schließt. */
 const coming = (player, name) => open.get(player.id)?.some(one => one.name === name && underway(one)) ?? false;
-/** Schließt, was er offen hat – nur nichts, worin er etwas eintippt. Wahr, wenn überhaupt etwas offen ist. */
-export function dismiss(player) {
-  const own = open.get(player.id);
-  if (!own) return false;
-  if (own.some(({ typing }) => typing)) return true;
-  own.forEach(one => one.shut?.());
-  byKey.add(player.id);
-  uiManager.closeAllForms(player);
-  return true;
-}
-/** Wer sein Fenster eben mit der Taste schloss: Er hat gesehen, was er schließt (hero/look.js zählt nur, wer es ratlos wegklickt). */
-const byKey = new Set();
-/** Merkt sich, dass es offen ist; was zurückkommt, vergisst es wieder. `typing`: Er tippt darin etwas ein. `shut`: So schließt es eine Probe. */
-function opened(player, name, more) {
-  const mine = { name, since: system.currentTick, ...more };
+/** Merkt sich, dass es offen ist; was zurückkommt, vergisst es wieder. */
+function opened(player, name) {
+  const mine = { name, since: system.currentTick };
   open.set(player.id, [...open.get(player.id) ?? [], mine]);
   return () => {
     const rest = open.get(player.id)?.filter(one => one !== mine) ?? [];
@@ -109,7 +103,7 @@ async function pick(form, player, name, { quick, takes = () => true } = {}) {
     let since;
     const selection = (await show({ show: to => ((since = system.currentTick), form.show(to)) }, player, name))?.selection;
     if (selection === undefined) {
-      if (!byKey.delete(player.id) && inOurs && player.isValid) look.closed?.(player);
+      if (inOurs && player.isValid) look.closed?.(player);
       return undefined;
     }
     if (inOurs) look.used?.(player);
@@ -118,8 +112,8 @@ async function pick(form, player, name, { quick, takes = () => true } = {}) {
   }
 }
 
-async function show(form, player, name, more) {
-  const closed = opened(player, name, more);
+async function show(form, player, name) {
+  const closed = opened(player, name);
   try {
     const response = await waitFor(form, player);
     if (response) clicked(player);
@@ -403,9 +397,8 @@ function choiceNow(player, content) {
 /** Die Antwort einer Probe – sie darf sich auch Zeit lassen wie ein Spieler (ein Versprechen): So lange steht das Fenster offen. */
 function answered(player, name, wanted, find) {
   if (!(wanted instanceof Promise)) return wanted === undefined ? undefined : find(wanted);
-  let shut;
-  const dismissed = new Promise(done => (shut = () => done(undefined))), closed = opened(player, name, { shut });
-  return Promise.race([wanted, dismissed]).finally(closed).then(late => answered(player, name, late, find));
+  const closed = opened(player, name);
+  return wanted.finally(closed).then(late => answered(player, name, late, find));
 }
 
 /** Lauter Bilder: ICONS Fächer auf einer Seite, darunter dieselbe Leiste. Was kein Bild hat, wird der Knopf unten rechts (höchstens einer) – sonst bleibt es bei
@@ -489,7 +482,7 @@ export async function form(player, { title, fields, submit }) {
   if (submit !== undefined) modal.submitButton(ink(submit, "light"));
   if (prepared.has(player.id)) return answer(player, { title, fields });
   const name = nameOf({ title });
-  return coming(player, name) ? undefined : (await show(modal, player, name, { typing: fields.some(({ type }) => type === "text") }))?.formValues;
+  return coming(player, name) ? undefined : (await show(modal, player, name))?.formValues;
 }
 
 /** Ja oder nein. */
