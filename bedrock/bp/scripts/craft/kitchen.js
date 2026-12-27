@@ -19,7 +19,7 @@ import { between, GAMES, plate, titleOf } from "./games.js";
 import { mark } from "./marks.js";
 import { commas, effectText } from "./names.js";
 import { busy, finale, play, tag, wipe } from "./play.js";
-import { front, loaded, setState, station } from "./station.js";
+import { front, loaded, mainhand, setState, station } from "./station.js";
 
 export const WORLDS = ["overworld", "nether", "end", "shadow", "fae", "sea", "abyss", "legend"];
 /** Ihr Bild: dieselben Lesezeichen wie im Fischbuch. */
@@ -70,6 +70,7 @@ world.afterEvents.itemUse.subscribe(guard("Rezeptkarte", ({ source: player, item
   if (itemStack.typeId !== CARD) return;
   const id = dishOnCard(itemStack);
   if (!id) return;
+  if (mainhand(player)?.typeId !== CARD) return;                        // (im selben Augenblick weitergesprungen: Was er jetzt hält, bleibt ihm)
   if (!learn(id)) return actionbar(player, "§7", t("message.kingdomsatwar.recipe.known", dishName(id)));
   spend(player);
   wave(player);

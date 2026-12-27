@@ -85,6 +85,8 @@ item("kingdomsatwar:potion", {
 const flying = new Map();
 item("kingdomsatwar:throw_potion", {
   onUse({ source: player, itemStack }, { params }) {
+    const free = player.getGameMode() === "Creative", hand = player.getComponent("minecraft:equippable").getEquipmentSlot("Mainhand");
+    if (!free && hand.typeId !== itemStack.typeId) return;          // (im selben Augenblick weitergesprungen: Er wirft nicht – sonst flöge einer, den niemand bezahlt)
     const look = player.getViewDirection(), from = add(player.getHeadLocation(), mul(look, 0.3));
     const shot = player.dimension.spawnEntity(SHOT, from), flight = shot.getComponent("minecraft:projectile");
     const name = `${params.lingering ? "lingering" : "splash"}_potion_${params.effect}`;
@@ -95,9 +97,7 @@ item("kingdomsatwar:throw_potion", {
     const flat = Math.hypot(look.x, look.z) || 1e-6, tilt = Math.min(Math.PI / 2, Math.atan2(look.y, flat) + Math.PI / 9), c = Math.cos(tilt) / flat;
     flight.shoot(mul({ x: look.x * c, y: Math.sin(tilt), z: look.z * c }, 0.5), { uncertainty: 1 });
     sound(player.dimension, "random.bow", from, { volume: 0.5, pitch: 0.4 + Math.random() * 0.1 });
-    if (player.getGameMode() === "Creative") return;
-    const hand = player.getComponent("minecraft:equippable").getEquipmentSlot("Mainhand");
-    if (hand.typeId !== itemStack.typeId) return;
+    if (free) return;
     if (hand.amount > 1) hand.amount--;
     else hand.setItem();
   },

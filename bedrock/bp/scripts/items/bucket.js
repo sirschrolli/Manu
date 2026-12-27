@@ -32,7 +32,7 @@ touch(JELLY, [{ name: "bucket", when: ({ item: held }) => held?.typeId === "mine
 item("kingdomsatwar:mob_bucket", {
   onUseOn: guard("Leuchtqualle", ({ source: player, block, blockFace, itemStack }, { params } = {}) => {
     const [x, y, z] = SIDES[blockFace], target = SOFT.test(block.typeId) ? block : block.offset({ x, y, z });
-    if (!target || !SOFT.test(target.typeId)) return;
+    if (!target || !SOFT.test(target.typeId) || hand(player).typeId !== itemStack.typeId) return;          // (hält er im selben Augenblick schon etwas anderes, würde daraus ein leerer Eimer)
     const { dimension } = player, inside = JSON.parse(itemStack.getDynamicProperty(KEY) ?? "{}"), at = target.bottomCenter();
     if (dimension.id === "minecraft:nether") sound(dimension, "random.fizz", at, { volume: 0.5, pitch: 2.4 });
     else target.setType("minecraft:water");

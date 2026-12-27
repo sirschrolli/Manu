@@ -6,13 +6,15 @@ import { hand as give } from "../core/coins.js";
 import { alive } from "../core/combat.js";
 import { onJoin } from "../core/stats.js";
 import { read, write } from "../core/store.js";
-import { report } from "../core/time.js";
+import { every, report } from "../core/time.js";
 import { chill, throwTrident } from "../items/shots.js";
 import { pack, unpack } from "../items/stack.js";
 import { gear, snd, wear } from "./lib.js";
 import { gearItem } from "./use.js";
 
 const KEY = "kaw:thrown";
+/** Welche gerade unterwegs sind: Kennung des Geworfenen -> { player, trident } */
+const flying = new Map();
 
 /** Legt ihn zurück: in die leere Hand, sonst ins Inventar, sonst vor die Füße. */
 function giveBack(player, stack) {
@@ -46,10 +48,11 @@ gearItem("storm_trident", {
       }
       wear(player, 1);
       const now = gear(player).getEquipment("Mainhand");
-      throwTrident(player, 2.5);
+      const trident = throwTrident(player, 2.5);
       if (player.getGameMode() !== GameMode.Creative) {
         write(player, KEY, [...read(player, KEY, []), pack(now)]);
         gear(player).setEquipment("Mainhand", undefined);
+        flying.set(trident.id, { player, trident });
       }
       return undefined;
     },
@@ -57,5 +60,14 @@ gearItem("storm_trident", {
 });
 on("trident_back", ({ owner }) => owner?.isValid && alive(owner) && recall(owner));
 onJoin(recall);
+// Selbst sagt er es nur, solange er geladen ist. Reist sein Werfer fort (und das Land hinter ihm geht), oder ist der Dreizack ins Nichts gefallen oder mit einer Kampfwelt aufgeräumt,
+// dann kommt er von hier zurück. (Wer inzwischen starb, bekommt ihn, sobald er wieder lebt.)
+every(10, () => {
+  for (const [id, { player, trident }] of flying) {
+    if (player.isValid && (trident.isValid || !alive(player))) continue;
+    flying.delete(id);
+    if (player.isValid) recall(player);          // (wer ging, bekommt ihn beim Wiederkommen)
+  }
+}, "Sturmdreizack");
 
 gearItem("frost_spear", { hit: ({ target }) => alive(target) && typeof chill === "function" && chill(target) });

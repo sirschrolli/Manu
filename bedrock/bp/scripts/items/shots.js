@@ -14,7 +14,7 @@ import { particle, sound } from "../core/fx.js";
 import { kind } from "../core/kinds.js";
 import { placeForAWhile } from "../core/temporary.js";
 import { guard, later } from "../core/time.js";
-import { add, dist, floor, mul, norm, rand, sub } from "../core/vec.js";
+import { add, dist, floor, len, mul, norm, rand, sub } from "../core/vec.js";
 import { mountBelow } from "../core/riding.js";
 import { chill as freeze } from "../mobs/frost.js";
 import { pack, unpack } from "./stack.js";
@@ -190,7 +190,7 @@ function begin(shot) {
   // (nur, wer es wirklich in der Hand hatte: Künste, die dieselben Geschosse benutzen, haben ihre eigenen Klänge)
   const cast = CASTS[flight.type];
   if (cast && owner && used.get(owner.id)?.typeId === (thrown?.item ?? shot.typeId)) sound(shot.dimension, cast[0], owner.location, { volume: cast[1], pitch: rand(cast[2], cast[3]) });
-  if (thrown && owner) {
+  if (thrown && owner && !shot.getDynamicProperty("kaw:back")) {          // (was ein Spiegelschild zurückwarf, bleibt das Stück dessen, der es warf: gear/shields.js)
     const stack = used.get(owner.id);
     if (stack?.typeId === thrown.item) {
       const note = pack(stack);
@@ -261,8 +261,20 @@ function lie(shot, item) {
   shot.remove();
 }
 
-for (const [id, { item }] of Object.entries(THROWN)) kind(id, { every: 5, spawn: begin, tick: shot => lie(shot, item) });
-for (const [id, item] of Object.entries(ARROWS)) kind(id, { every: 5, spawn: begin, tick: shot => lie(shot, item) });
+/**
+ * Er kommt aus dem Speicher: Sein Land wurde entladen, während er flog (am Rand des geladenen Landes bleibt er in der Luft stehen, und dann ging der Letzte fort), und von seinem Flug
+ * weiß niemand mehr. Ohne das hier stünde er danach für immer dort, und keiner könnte ihn aufheben. Fliegt er noch, geht es weiter; rührt er sich nicht, steckt er.
+ */
+function resume(shot) {
+  if (flights.has(shot.id) || shot.getProperty(STUCK)) return;
+  const type = shot.typeId.slice(MOD.length);
+  flights.set(shot.id, { type, owner: ownerOf(shot), way: { x: 0, y: 0, z: 1 }, look: shot.getProperty(`${MOD}look`), born: system.currentTick });
+  if (type === "thrown_bola") shot.setProperty(`${MOD}wrapped`, 0);
+  later(20, () => shot.isValid && len(shot.getVelocity()) < 0.01 && shot.setProperty(STUCK, true), "Geschoss aus dem Speicher");
+}
+
+for (const [id, { item }] of Object.entries(THROWN)) kind(id, { every: 5, spawn: begin, load: resume, tick: shot => lie(shot, item) });
+for (const [id, item] of Object.entries(ARROWS)) kind(id, { every: 5, spawn: begin, load: resume, tick: shot => lie(shot, item) });
 kind([`${MOD}ice_chunk`, `${MOD}gladiator_net`, TRIDENT], { spawn: begin });
 
 /** Die Bola hängt um die Beine, geht mit und fällt ab (oder reißt). */
@@ -315,6 +327,8 @@ function land(trident, flight, at) {
 
 kind(TRIDENT, {
   every: 1,
+  /** Einer aus dem Speicher gehört niemandem mehr: Wer ihn warf, hat seinen längst wieder (gear/thrown.js). */
+  load: trident => flights.has(trident.id) || trident.remove(),
   tick(trident) {
     const flight = flights.get(trident.id);
     if (!flight?.owner) return;

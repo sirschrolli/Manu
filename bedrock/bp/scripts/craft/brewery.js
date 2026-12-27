@@ -102,7 +102,8 @@ const isFresh = kettle => !Object.keys(kettle.ing).length && kettle.stars < 0;
 const water = block => block.permutation.getState("kaw:level");
 /** Was im Kessel ist, bis jetzt gerechnet. */
 function kettleOf(block) {
-  const store = memory(block), kettle = store.get("kettle") ?? fresh();
+  // (ohne Wasser ist er leer, auch wenn dort noch Zutaten verzeichnet sind: Bis 1.0.10 kam das vor, und dann ging nie wieder Wasser hinein)
+  const kettle = (water(block) > 0 && memory(block).get("kettle")) || fresh();
   const now = gameTime(), gone = Math.max(0, now - kettle.last);
   if (gone && water(block) > 0 && heated(block) && Object.keys(kettle.ing).length && kettle.stars < 0) {
     const before = doneness(kettle);
@@ -149,9 +150,9 @@ function kettleStatus(block, kettle) {
 
 /** Zutaten hinein: `count` Stück aus der Hand (Honigflaschen kommen leer zurück). */
 function addIngredient(player, block, kettle, id, count) {
-  const takes = plan(player, [{ items: [id], count }]);
+  const takes = creative(player) ? [] : plan(player, [{ items: [id], count }]);          // (im Kreativmodus kostet es nichts und muss auch nicht da sein)
   if (!takes) return;
-  if (!creative(player)) consume(player, takes);
+  consume(player, takes);
   kettle.ing[id] = (kettle.ing[id] ?? 0) + count;
   sound(block.dimension, "random.splash", block.center(), { volume: 0.4, pitch: 1.4 });
   keep(block, kettle);
@@ -218,7 +219,7 @@ function useKettle({ player, block, item }) {
 
 /** Mit leerer Hand oder irgendetwas, das nicht hineingehört: was darin ist, alle Rezepte (fehlende Zutaten rot), auskippen. */
 function openKettle(player, block) {
-  const kettle = kettleOf(block), level = water(block);
+  const kettle = kettleOf(block), level = water(block), shown = JSON.stringify(kettle.ing);
   const have = id => countOf(player, stack => stack.typeId === id);
   const ready = level > 0 && isFresh(kettle), gone = () => block.typeId !== "kingdomsatwar:brew_kettle";          // abgebaut, während das Fenster offen war
   return list(player, {
@@ -233,10 +234,11 @@ function openKettle(player, block) {
           text, info, icon: `textures/kaw/item/brew_must_${b.id}`,
           run: () => {
             if (gone()) return undefined;
-            if (!level) return actionbar(player, "§c", t("block.kingdomsatwar.brew_kettle.no_water"));
-            if (!ready) return actionbar(player, "§7", t("kaw.brew.occupied"));
-            if (!enough) return actionbar(player, "§c", t("kitchen.kingdomsatwar.missing"));
+            // (es gilt, was jetzt darin ist: Während sein Fenster offen war, kann ein anderer hier gebraut oder ausgegossen haben)
             const now = kettleOf(block);
+            if (!water(block)) return actionbar(player, "§c", t("block.kingdomsatwar.brew_kettle.no_water"));
+            if (!isFresh(now)) return actionbar(player, "§7", t("kaw.brew.occupied"));
+            if (!creative(player) && !needs.every(([id, n]) => have(id) >= n)) return actionbar(player, "§c", t("kitchen.kingdomsatwar.missing"));
             for (const [id, n] of needs) addIngredient(player, block, now, id, n);
             return actionbar(player, kettleStatus(block, now));
           },
@@ -245,6 +247,7 @@ function openKettle(player, block) {
       level > 0 && {
         text: join("§c", t("kaw.brew.pour_out")), icon: "textures/items/bucket_empty", run: () => {
           if (gone()) return;
+          if (JSON.stringify(kettleOf(block).ing) !== shown) return actionbar(player, "§7", t("kaw.brew.occupied"));          // inzwischen braut ein anderer darin
           empty(block);
           sound(block.dimension, "random.splash", block.center(), { volume: 0.8, pitch: 0.8 });
           actionbar(player, "§7", t("block.kingdomsatwar.brew_kettle.emptied"));

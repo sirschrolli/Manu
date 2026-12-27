@@ -14,7 +14,7 @@ import { clamp, dist, rand, randInt } from "../core/vec.js";
 import { setting } from "../hero/settings.js";
 import { creative } from "../craft/bag.js";
 import { magic, vanilla } from "../craft/pieces.js";
-import { lagOf, play, playing } from "../craft/play.js";
+import { lagOf, play, playing, quit } from "../craft/play.js";
 import { loaded } from "../craft/station.js";
 import { land } from "./catch.js";
 import { drill, manners } from "./fight.js";
@@ -93,6 +93,7 @@ const submerged = player => {
 /** Holt den Haken ein: Er kommt an der Schnur zur Rutenspitze zurück. `gone`: Er ist einfach weg (Angler fort, Rute weggesteckt, zu weit). */
 export function reelIn(cast, silent, gone = silent) {
   casts.delete(cast.player.id);
+  if (cast.state === "fight") quit(cast.player);                      // ohne Haken kein Drill (einmal am Mausrad gedreht): Sonst zöge er ihn noch zu Ende und bekäme nichts dafür
   if (cast.hook.isValid) {
     if (!silent) sound(cast.dimension, "random.bow", cast.at, { volume: 0.3, pitch: 1.6 });
     if (!gone) {

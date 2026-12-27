@@ -3,7 +3,7 @@
 import { BlockPermutation, BlockTypes, system, world } from "@minecraft/server";
 import { sound } from "../core/fx.js";
 import { guard, soon } from "../core/time.js";
-import { consume, creative, wear } from "../gear/lib.js";
+import { consume, creative, inHand, wear } from "../gear/lib.js";
 import { feed } from "./growth.js";
 import { next, set, short } from "./ground.js";
 import { tend, tends } from "./saplings.js";
@@ -84,6 +84,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(guard("Hand am Block", even
   event.cancel = true;
   if (system.currentTick - (last.get(player.id) ?? -PAUSE) < PAUSE) return;
   last.set(player.id, system.currentTick);
-  soon(() => player.isValid && task(), "Hand am Block");
+  // (nur mit demselben Stück in der Hand: Wer im selben Augenblick auf der Schnellleiste weiterspringt, dem nähme das Verbrauchen sonst sein Schwert)
+  soon(() => player.isValid && inHand(player)?.typeId === itemStack.typeId && task(), "Hand am Block");
 }));
 world.afterEvents.playerLeave.subscribe(({ playerId }) => last.delete(playerId));

@@ -97,11 +97,9 @@ const gesture = (wanderer, name) => wanderer.playAnimation(`animation.kaw.people
 const voice = wanderer => sound(wanderer.dimension, `entity.human_${wanderer.getProperty("kingdomsatwar:look") === FACES - 1 ? "female" : "male"}.ambient`, wanderer.location, { volume: 0.7, pitch: rand(0.94, 1.06) });
 
 export function packUp(wanderer) {
-  const own = read(wanderer, CAMP, undefined);
-  for (const [x, y, z, id] of own?.placed ?? []) {
-    const block = wanderer.dimension.getBlock({ x, y, z });
-    if (block?.typeId === id) block.setType("minecraft:air");
-  }
+  const own = read(wanderer, CAMP, undefined), camp_ = (own?.placed ?? []).map(([x, y, z, id]) => [wanderer.dimension.getBlock({ x, y, z }), id]);
+  if (camp_.some(([block]) => !block)) return;                          // ein Teil liegt noch in entladenem Land: Ginge er jetzt, bliebe das für immer stehen
+  for (const [block, id] of camp_) if (block.typeId === id) block.setType("minecraft:air");
   wanderer.remove();
 }
 

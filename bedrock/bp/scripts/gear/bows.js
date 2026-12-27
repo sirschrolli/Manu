@@ -14,6 +14,8 @@ import { cool, cooling } from "./use.js";
 const ARROWS = new Set(["minecraft:arrow", "kingdomsatwar:steel_arrow_shot", "kingdomsatwar:silver_arrow_shot", "kingdomsatwar:barbed_arrow_shot", "kingdomsatwar:fire_arrow_shot"]);
 /** Kennung eines Pfeils der Mod -> { flame, crit } vom Bogen, der ihn schoss. Stärke und Schlag gelten in Java nur für Minecrafts eigene Pfeile (Marke `minecraft:arrows`). */
 const stars = new Map();
+/** Was ein Fächer dazugibt (Pfeilhagel, Mehrfachschuss), hebt niemand auf: Mit dieser Marke verschwindet es, wo es einschlägt (craft/enchant.js). Sonst würden aus einem Pfeil drei. */
+const SPARE = "kaw_volley";
 
 /** Der Sternenbogen tauscht den Pfeil gegen einen aus Sternenlicht: schwerelos, ein Drittel schneller; im Schleichen voll gespannt ein Netzpfeil. */
 function starArrow(player, bow, arrow, v) {
@@ -28,6 +30,7 @@ function starArrow(player, bow, arrow, v) {
     flight.shoot(faster);
     return;
   }
+  if (arrow.hasTag(SPARE)) star.addTag(SPARE);
   arrow.remove();
   const web = full && player.isSneaking && cooling(player, bow) <= 0;
   if (web) {
@@ -86,8 +89,9 @@ answer("shot_item", ({ player }) => {
   return last && system.currentTick - last.tick < 3 ? last.item : undefined;
 });
 function ownArrow(player, bow, arrow, v) {
-  const { dimension } = player, tick = system.currentTick;
-  let { shot, item } = volleys.get(player.id)?.tick === tick ? volleys.get(player.id) : {};
+  const { dimension } = player, tick = system.currentTick, last = volleys.get(player.id), gift = arrow.hasTag(SPARE), more = last && (last.tick === tick || gift && tick - last.tick < 4);
+  let { shot, item } = more ? last : {};
+  if (!shot && gift) return;                                           // der erste war ein gewöhnlicher: Dann sind es die Zugaben auch
   if (!shot) {
     const place = gear(player), bag = player.getComponent("minecraft:inventory").container, off = place.getEquipment("Offhand");
     const all = [["Offhand", off], ...Array.from({ length: bag.size }, (_, i) => [i, bag.getItem(i)])].filter(([, stack]) => stack && (stack.typeId === PLAIN || SHOTS[stack.typeId]));
@@ -111,6 +115,7 @@ function ownArrow(player, bow, arrow, v) {
   }
   const ours = dimension.spawnEntity(shot, arrow.location), flight = ours.getComponent("minecraft:projectile");
   arrow.remove();
+  if (more) ours.addTag(SPARE);
   dressing.get(item)?.(ours, item);
   flight.owner = player;
   flight.shoot(v);

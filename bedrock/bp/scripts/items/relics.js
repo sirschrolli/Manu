@@ -172,7 +172,9 @@ loreLines("Totem", 10, stack => {
 
 /** Nimmt das Totem aus der Hand; das des Schöpfers bleibt mit einer Ladung weniger dort, bis es dreimal gehalten hat. */
 function spend(player, { name, slot }) {
-  const place = gear(player).getEquipmentSlot(slot), stack = place.getItem();
+  // (wer im selben Augenblick auf der Schnellleiste weitersprang, hält jetzt etwas anderes: Dann liegt es im Gepäck)
+  const bag = player.getComponent("minecraft:inventory").container, places = [gear(player).getEquipmentSlot(slot), ...Array.from({ length: bag.size }, (_, i) => bag.getSlot(i))];
+  const place = places.find(at => at.hasItem() && at.typeId === PREFIX + name), stack = place?.getItem();
   if (!stack) return;
   if (stack.amount > 1) {
     stack.amount -= 1;

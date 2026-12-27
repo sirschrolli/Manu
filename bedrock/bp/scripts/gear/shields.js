@@ -64,6 +64,8 @@ export function sendBack(player, shot, dir, least) {
     const back = dimension.spawnEntity(shot.type, { x: from.x + dir.x * 1.1, y: from.y - 0.2 + dir.y * 1.1, z: from.z + dir.z * 1.1 });
     const flight = back.getComponent("minecraft:projectile");
     if (!flight) return void back.remove();
+    // (es bleibt, was es war: der Speer des Werfers mit Namen und Verzauberungen, nicht der, den der Träger zuletzt selbst warf – items/shots.js)
+    for (const [id, value] of Object.entries({ ...shot.own, "kaw:back": true })) back.setDynamicProperty(id, value);
     flight.owner = player;
     flight.shoot({ x: dir.x * speed, y: dir.y * speed, z: dir.z * speed });
   } catch {
@@ -72,7 +74,7 @@ export function sendBack(player, shot, dir, least) {
 }
 const seen = projectile => {
   const v = projectile.getVelocity();
-  return { entity: projectile, type: projectile.typeId, speed: Math.hypot(v.x, v.y, v.z) };
+  return { entity: projectile, type: projectile.typeId, speed: Math.hypot(v.x, v.y, v.z), own: Object.fromEntries(projectile.getDynamicPropertyIds().map(id => [id, projectile.getDynamicProperty(id)])) };
 };
 
 onDamage("Schilde", 130, hit => {

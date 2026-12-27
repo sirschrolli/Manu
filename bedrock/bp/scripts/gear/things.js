@@ -4,7 +4,7 @@ import { ask, emit } from "../core/bus.js";
 import { apply } from "../core/effects.js";
 import { actionbar, t } from "../core/text.js";
 import { flatOf, ringOf } from "../magic/fx.js";
-import { consume, creative, foe, fx, gear, hostile, near, snd } from "./lib.js";
+import { consume, creative, foe, fx, gear, hostile, inHand, near, snd } from "./lib.js";
 import { markEntity } from "./reveal.js";
 import { gearItem } from "./use.js";
 
@@ -113,7 +113,7 @@ for (const [name, { spent, none, rest }] of Object.entries(KEYS)) {
         if (none && /moonstone/.test(block.typeId)) actionbar(player, t(none));
         return undefined;
       }
-      if (spent) consume(player);
+      if (spent && inHand(player)?.typeId === `kingdomsatwar:${name}`) consume(player);          // (hält er inzwischen etwas anderes, bleibt es ihm)
       return rest;
     },
   });

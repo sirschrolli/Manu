@@ -28,8 +28,12 @@ const POOLS = {
 const state = book("kaw:contest", () => ({ day: -1, told: false, contests: [] }));
 let forced = false;
 /** Nur für Proben und Spielleiter: Heute ist Wettbewerb. */
-export const force = on_ => (forced = on_);
-export const contestDay = day => forced || day % SEASON === DAY;
+export function force(on_) {
+  forced = on_;
+  if (!on_) state.data.held = undefined;
+}
+// (`held`: Diesen Tag hat ein Spielleiter dazu gemacht. Es steht im Buch, damit auch nach einem Neustart noch jeder Fang zählt)
+export const contestDay = day => forced || state.data.held === day || day % SEASON === DAY;
 export const openAt = (day, time) => contestDay(day) && time >= FROM && time < UNTIL;
 /** … und hat ihn kein Spielleiter schon beendet? */
 const running = () => openAt(world.getDay(), world.getTimeOfDay()) && state.data.closed !== world.getDay();
@@ -87,21 +91,26 @@ export function openContest(dimension, at, fisher, near = []) {
 export function holdNow(player) {
   const day = world.getDay(), today = state.data;
   if (world.getTimeOfDay() < FROM || world.getTimeOfDay() >= UNTIL) return false;
-  force(true);
   if (today.day !== day) Object.assign(today, { day, contests: [] });
-  Object.assign(today, { told: true, closed: undefined });
+  Object.assign(today, { told: true, closed: undefined, held: day });
+  state.touch();
   if (!today.contests.some(c => flat(c, player.location) < RADIUS)) openContest(player.dimension, player.location);
   return true;
 }
 
 /** Beendet die Wettbewerbe von heute gleich, mit Siegerehrung; heute gibt es dann keinen mehr. */
 export function endNow() {
-  const today = state.data;
-  today.contests.forEach(finish);
-  Object.assign(today, { contests: [], closed: world.getDay() });
+  close();
+  state.data.closed = world.getDay();
+  hideStand([]);
+}
+/** Ehrt die Sieger aller offenen Wettbewerbe – jeden nur einmal: Erst sind sie aus dem Buch, dann gibt es die Pokale (ein Fehler dabei verteilte sie sonst alle fünf Sekunden neu). */
+function close() {
+  const over = state.data.contests;
+  state.data.contests = [];
   state.touch();
   force(false);
-  hideStand([]);
+  over.forEach(guard("Angelwettbewerb: Siegerehrung", contest => finish(contest)));
 }
 
 // ------------------------------------------------------------------------------------------- der Fang
@@ -209,12 +218,7 @@ world.afterEvents.playerSpawn.subscribe(guard("Angelwettbewerb: Ansage", ({ play
 
 every(100, () => {
   const day = world.getDay(), time = world.getTimeOfDay(), today = state.data;
-  if (today.contests.length && (today.day !== day || time >= UNTIL)) {
-    today.contests.forEach(finish);
-    today.contests = [];
-    state.touch();
-    force(false);
-  }
+  if (today.contests.length && (today.day !== day || time >= UNTIL)) close();
   hideStand(today.contests);
   if (!running()) return;
   if (today.day !== day) {
