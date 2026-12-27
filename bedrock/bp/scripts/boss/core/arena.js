@@ -30,7 +30,7 @@ import { actionbar, t, tell } from "../../core/text.js";
 import { every, guard, later, report } from "../../core/time.js";
 import { flat } from "../../core/vec.js";
 import { isFirm } from "../../world/ground.js";
-import { mountBelow } from "../../core/riding.js";
+import { dismount } from "../../core/riding.js";
 import { NotNow } from "../../world/load.js";
 import { homeward } from "../../worlds/arrive.js";
 import { veiled } from "../../worlds/curtain.js";
@@ -165,12 +165,9 @@ function veil(player, hold = 1) {
   }
 }
 
-/** Wer auf Pferd oder Drache sitzt, steigt vor jeder Reise ab: Sonst hinge er am Reittier und stünde nicht auf der Bühne – der Kampf wäre nach einem Augenblick wieder aus. */
-const dismount = entity => void mountBelow(entity)?.getComponent("minecraft:rideable")?.ejectRider(entity);
-
 function enter(fight, entity, at, isPlayer) {
   if (!entity.isValid) return;                           // während des Aufbaus gegangen oder gefallen
-  dismount(entity);
+  dismount(entity);                                      // (sonst zöge ihn das Reittier zurück, und er stünde nicht auf der Bühne: Der Kampf wäre nach einem Augenblick wieder aus)
   const to = place(fight), { x, y, z } = entity.location;
   fight.fighters = fight.fighters.filter(f => f.id !== entity.id);
   fight.fighters.push({ id: entity.id, name: isPlayer ? entity.name : undefined, player: isPlayer, dimension: entity.dimension.id, x, y, z, yaw: entity.getRotation().y });
