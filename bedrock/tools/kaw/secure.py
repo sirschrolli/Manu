@@ -195,10 +195,7 @@ def planes(ctx) -> tuple:
                 for cube in bone.get("cubes", []):
                     if min(cube["size"]) < layers.SAME and any(differs(cube, image, image.shape[1] / g["description"]["texture_width"], bone.get("mirror", False)) for image in images):
                         cube["inflate"] = THIN
-                        thin, changed = thin + 1, True
-            if levels := memory.ask(g, images):
-                layers.spread(g, levels)
-                lifted, changed = lifted + len(levels), True
+                        thin, changed = thin + 1, True          # (zwei Quader in einer Ebene staffelt layers.between, wenn alle Schichten feststehen)
         if changed:
             ctx.write("rp", file.relative_to(ctx.rp).as_posix(), data)
     lifted += blocks(ctx, memory)

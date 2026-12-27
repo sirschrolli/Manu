@@ -121,6 +121,8 @@ class Layer:
     def __init__(self, label, shape: Shape, pictures: dict, shown: np.ndarray, double: bool, bright=False):
         """`pictures`: Name des Stoffs -> Bild (RGBA) oder nichts, `*` für alle übrigen; `shown`: je Knochen, ob er zu sehen ist."""
         self.label, self.shape, self.double, self.bright, self.pictures, self.shown, self.closed = label, shape, double, bright, pictures, shown, {}
+        #: wohin die ständigen Bewegungen jeden Knochen rücken (irgendein Augenblick)
+        self.drift = np.zeros((len(shape.bones), 3))
 
     @property
     def faces(self) -> np.ndarray:
@@ -208,6 +210,12 @@ class Scene:
         fits = ((low[a] < high[b] + .02) & (low[b] < high[a] + .02)).all(1) & ((self.cube[a] != self.cube[b]) | flip)
         twins = np.array([layer.shape.twin for layer in self.layers])[self.layer]
         fits &= (self.layer[a] == self.layer[b]) | (twins[a] == twins[b])
+        # Was in Ruhe nur an einem Fleck liegt, weil erst die Bewegung es verteilt (Zeichen über dem Zaubertisch, Wimpel einer Girlande), trifft sich im Spiel nie
+        drift = np.concatenate([layer.drift for layer in self.layers])
+        first = np.cumsum([0, *(len(layer.drift) for layer in self.layers)])
+        bone = np.array([first[n] + self.layers[n].shape.of_bone[c - 100000 * n] for n, c in zip(self.layer, self.cube)], int)
+        away = drift[bone[a]] - drift[bone[b]]
+        fits &= (np.abs((away * self.normal[a]).sum(1)) < .1) & (np.abs(away).max(1) < 1)
         a, b, flip = a[fits], b[fits], flip[fits]
         # Wo sich zwei geschlossene, deckende Quader berühren, sieht niemand hin
         closed = np.isin(self.cube, [c for c in np.unique(self.cube[np.concatenate([a[flip], b[flip]])]) if self.layers[c // 100000].solid(c % 100000)])
@@ -300,10 +308,21 @@ class State(dict):
         return self.get(name + "()", 0)
 
 
+class Any(State):
+    """Irgendein Augenblick: Alles, wonach jemand fragt, hat einen krummen Wert."""
+
+    def __missing__(self, name):
+        found = super().__missing__(name)
+        return found or 1.37 + sum(map(ord, name)) % 17 / 9
+
+
+ANY = Any()
+
+
 def value(text, state: State):
     if isinstance(text, (bool, int, float)):
         return float(text)
-    asked = State(state)
+    asked = type(state)(state)
     asked.update({name[:-2]: (lambda *_, v=v: v) for name, v in state.items() if name.endswith("()")})
     for name in re.findall(r"(?:query|q)\.(\w+)\(", text.lower()):
         if name not in ("property", "any") and not dict.__contains__(asked, name):
@@ -324,7 +343,7 @@ def atoms(text: str) -> set:
 class Pack:
     def __init__(self, folder: Path):
         self.rp, self.bp, self.images, self.shapes, self.done = folder / "rp", folder / "bp", {}, {}, {}
-        self.geometries, self.rules, self.files, self.books, self.bodies = {}, {}, {}, {}, (skin(4), skin(3))
+        self.geometries, self.rules, self.files, self.books, self.bodies, self.moves = {}, {}, {}, {}, (skin(4), skin(3)), None
         for f in sorted((self.rp / "models").rglob("*.json")):
             self.books[f] = json.loads(f.read_text(encoding="utf-8"))
             for g in self.books[f].get("minecraft:geometry", []):
@@ -413,8 +432,29 @@ class Pack:
             if key not in self.done:
                 self.done[key] = Layer(name.removeprefix("controller.render.kaw."), shape, {"*": self.image(path) if path else None}, shown, "one_sided" not in stuff and stuff != "entity",
                                        bool(rule.get("ignore_lighting")))
+                self.done[key].drift = self.drift(look, shape)
             out.append((key, self.done[key]))
         return out
+
+    def drift(self, look: dict, shape: Shape) -> np.ndarray:
+        """Wohin die Bewegungen, die immer laufen, jeden Knochen rücken – in irgendeinem Augenblick, alle Variablen auf krummen Werten."""
+        if self.moves is None:
+            self.moves = {}
+            for f in sorted((self.rp / "animations").rglob("*.json")) if (self.rp / "animations").is_dir() else ():
+                self.moves.update(json.loads(f.read_text(encoding="utf-8")).get("animations", {}))
+        own = defaultdict(lambda: np.zeros(3))
+        for entry in look.get("scripts", {}).get("animate", []):
+            for name, bone in (self.moves.get(look.get("animations", {}).get(entry), {}).get("bones", {}) if isinstance(entry, str) else {}).items():
+                way = bone.get("position")
+                if isinstance(way, list) and len(way) == 3 and not any(isinstance(v, dict) for v in way):
+                    own[name.lower()] += [value(v, ANY) for v in way]
+        parents, out = {b["name"]: b.get("parent") for b in shape.geometry.get("bones", [])}, []
+        for name in shape.bones:
+            total, seen = np.zeros(3), 0
+            while name in parents and seen < 60:
+                total, name, seen = total + own[name.lower()], parents[name], seen + 1
+            out.append(total)
+        return np.array(out).reshape(-1, 3)
 
     def states(self, look: dict) -> list:
         """Grundzustand, dann jeder Schalter für sich mit allen seinen Werten, dann alles zugleich."""
@@ -423,7 +463,7 @@ class Pack:
         longest = max([len(t) for _, r in rules for tables in r.get("arrays", {}).values() for t in tables.values()] + [2])
         numbers = [int(float(n)) for n in re.findall(r"(?:==|>=|<=|>|<|!=)\s*(\d+)", text)]
         out, names = [State()], sorted(atoms(text))
-        opened = State({n: 1 for n in names if not n.startswith("property:")})
+        opened = State({n: 1 for n in names if not n.startswith("property:") and not (n == "armor_texture_slot()" and "harnisch" in names)})          # (nur ein Harnisch zugleich)
         for name in names:
             for v in range(1, min(MOST, max(longest, *(n + 2 for n in numbers), 2))):
                 out.append(State({name: v}))

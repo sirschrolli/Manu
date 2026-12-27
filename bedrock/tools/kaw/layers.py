@@ -241,7 +241,7 @@ def between(ctx) -> tuple:
         for _, _, found, marks in pack.creatures(folder, key, fresh):
             if not fresh.isdisjoint(layer.shape.name for layer in found):
                 scenes[marks] = found
-    out, inside, seams = {}, set(), set()
+    out, inside, seams = {}, set(), {}
     for turn in range(6):          # gehoben trifft eines womöglich auf das nächste
         level, back, single = {}, {}, {}
         for found in scenes.values():
@@ -265,6 +265,10 @@ def between(ctx) -> tuple:
         back = {(name, number): sides for (name, number), rows in back.items() if name not in level and (sides := {side for side, front in rows if front not in level})}
         if not level and not back and not single:
             break
+        # Mehr als ein paar Stufen sähe man: Der Quader wäre aufgeblasen
+        single = {place: steps for place, steps in single.items() if seams.get(place, 0) + steps <= 3}
+        for place, steps in single.items():
+            seams[place] = seams.get(place, 0) + steps
         cubes = {name: [(bone, cube) for bone in pack.geometries[name]["bones"] for cube in bone.get("cubes", [])] for name in {*level, *(name for name, _ in (*back, *single))}}
         for name, steps in level.items():
             for bone, cube in cubes[name]:
@@ -273,7 +277,6 @@ def between(ctx) -> tuple:
         for (name, number), steps in single.items():
             bone, cube = cubes[name][number]
             cube["inflate"] = round(cube.get("inflate", bone.get("inflate", 0)) + STEP * steps, 3)
-            seams.add((name, number))
         for (name, number), sides in back.items():
             for side in sorted(sides):
                 shove(cubes[name][number][1], cubes[name][number][0], side, APART)
@@ -282,7 +285,7 @@ def between(ctx) -> tuple:
         fresh = {name: Shape(pack.geometries[name]) for name in cubes}
         for layer in {id(layer): layer for found in scenes.values() for layer in found}.values():
             layer.shape = fresh.get(layer.shape.name, layer.shape)
-    for file in sorted({pack.files[name] for name in (*out, *(name for name, _ in inside | seams))}):
+    for file in sorted({pack.files[name] for name in (*out, *(name for name, _ in (*inside, *seams)))}):
         ctx.write("rp", file.relative_to(ctx.rp).as_posix(), pack.books[file])
     return out, len(inside), len(seams)
 
