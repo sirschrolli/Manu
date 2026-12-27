@@ -4,7 +4,7 @@ import { alive, hurt } from "../core/combat.js";
 import { everyone } from "../core/everyone.js";
 import { sound } from "../core/fx.js";
 import { every, guard, report } from "../core/time.js";
-import { buildAround, lift } from "./construction.js";
+import { buildAround, lift, present } from "./construction.js";
 import { DungeonRealm, DungeonShape } from "./generated/plan.js";
 import { DungeonBuilder } from "./generated/rooms.js";
 import { lairTick } from "./lairs.js";
@@ -86,8 +86,8 @@ every(10, () => {
       let woken = 0;
       for (let i = -2; i <= 2 && !woken; i++) for (let j = -2; j <= 2 && !woken; j++) {
         const room = dungeon.plan.roomAt(floor, cell[0] + i, cell[1] + j);
-        // (nur ein Raum je Blick, damit nicht alle auf einmal erwachen)
-        if (room && dungeon.built(room) && (!dungeon.awake(room) || dungeon.data.rest?.[room.id])) {
+        // (nur ein Raum je Blick, damit nicht alle auf einmal erwachen – und keiner, in dem noch nichts geladen ist: Wer eben erst wiederkam, dem gingen seine Gegner sonst ins Leere)
+        if (room && dungeon.built(room) && (!dungeon.awake(room) || dungeon.data.rest?.[room.id]) && present(dungeon, room)) {
           wake(dungeon, room);
           woken++;
         }

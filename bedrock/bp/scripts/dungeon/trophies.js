@@ -23,9 +23,11 @@ world.afterEvents.entityDie.subscribe(guard("wo der Wächter fiel", ({ deadEntit
 }));
 
 export function spoils(dungeon, floor, last) {
-  const { type, at } = dungeon.data.guards[floor] ?? {}, key = `${dungeon.index}/${floor}`, spot = falls.get(key) ?? at;
+  const { type, at } = dungeon.data.guards[floor] ?? {}, key = `${dungeon.index}/${floor}`, fell = falls.get(key) ?? at;
   falls.delete(key);
-  if (!spot || !dungeon.dimension.isChunkLoaded(spot)) return;
+  // („Verschlossene Treppe“: Es zählt erst der letzte Gegner der Ebene, und der fällt vielleicht weit fort von der Halle – dann liegt es bei dem, der ihn schlug)
+  const spot = fell && dungeon.dimension.isChunkLoaded(fell) ? fell : dungeon.party[0]?.location;
+  if (!spot) return;
   const name = type?.replace(OWN, "");
   for (const id of ["vault_key", last && TROPHIES.has(name) && `${name}_trophy`]) if (id) dungeon.dimension.spawnItem(new ItemStack(OWN + id), { x: spot.x, y: spot.y + 0.5, z: spot.z });
 }

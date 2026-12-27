@@ -303,8 +303,9 @@ export function awaken(dimension, at) {
     else if (state(b, "column") === 1 && state(b, "row") === 0) moveDoor(b, state(b, "lock") === "exit");
   }
 }
-/** Jemand nimmt das Idol in die Hand. */
+/** Jemand nimmt das Idol in die Hand. (Greifen zwei im selben Augenblick zu, bekommt es der Erste: Beim Zweiten ist dort schon Luft.) */
 export function take(b, player) {
+  if (b?.typeId !== IDOL) return;
   const { dimension } = b, at = place(b), armed = state(b, "armed");
   b.setType("minecraft:air");
   hand(player, new ItemStack(IDOL));

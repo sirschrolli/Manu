@@ -92,6 +92,12 @@ const cellOf = (dungeon, { x, z }) => {
 /** Abstand eines Felds von einem Raum, in Feldern. */
 const away = (room, [i, j]) => Math.max(room.i0 - i, i - room.i1, room.j0 - j, j - room.j1, 0);
 
+/** Ist dieser Raum gerade ganz geladen? */
+export function present(dungeon, room) {
+  const { x0, x1, z0, z1 } = boxOf(dungeon.index, room), { dimension } = dungeon;
+  for (let x = x0 >> 4; x <= x1 >> 4; x++) for (let z = z0 >> 4; z <= z1 >> 4; z++) if (!dimension.isChunkLoaded({ x: x << 4, y: 100, z: z << 4 })) return false;
+  return true;
+}
 /** Ist die Welt um diesen Raum geladen? */
 function reachable(dungeon, room) {
   const { x0, x1, z0, z1 } = boxOf(dungeon.index, room);

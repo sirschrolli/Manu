@@ -175,7 +175,8 @@ export function bury(dungeon) {
   if (!dungeon.collapsed || dungeon.buried) return true;
   if (!gate) return dungeon.ruin(2) ?? true;
   const dimension = world.getDimension(gate.d);
-  if (!dimension.isChunkLoaded(gate)) return false;
+  // (liegt er auf der Grenze zweier Chunks, erst wenn beide da sind: Sonst bliebe die eine Hälfte für immer offen)
+  if (![-3, 3].every(dx => [-3, 3].every(dz => dimension.isChunkLoaded({ x: gate.x + dx, y: gate.y, z: gate.z + dz })))) return false;
   const holes = [];
   for (let x = gate.x - 3; x <= gate.x + 3; x++) for (let y = gate.y - 5; y <= gate.y + 5; y++) for (let z = gate.z - 3; z <= gate.z + 3; z++) {
     const block = dimension.getBlock({ x, y, z });

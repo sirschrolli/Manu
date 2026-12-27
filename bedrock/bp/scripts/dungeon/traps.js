@@ -56,6 +56,8 @@ const burst = (dungeon, at, permutation) => {
 };
 function restore({ dungeon, at, permutation }) {
   const { dimension } = dungeon;
+  // (wer mit ihr in die Grube stürzte und starb, ist jetzt daheim, und hier ist nichts mehr geladen: Sie kommt wieder, sobald jemand zurückkehrt)
+  if (!dimension.isChunkLoaded(at)) return dungeon.collapsed;
   if (dimension.getEntitiesAtBlockLocation(at).some(e => e.getComponent("minecraft:health"))) return false;
   if (dimension.getBlock(at)?.isAir) dimension.setBlockPermutation(at, permutation);
   dungeon.data.holes = dungeon.data.holes?.filter(([x, y, z]) => x !== at.x || y !== at.y || z !== at.z);

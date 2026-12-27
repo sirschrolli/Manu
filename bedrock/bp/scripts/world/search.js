@@ -47,7 +47,11 @@ function* elsewhere(name, dimension, kind, location, most) {
       best = { x: at.x, z: at.z, d };
     }
   }
-  return best && reserve(name, kind, best.x, best.z);
+  if (!best) return undefined;
+  // (Das Suchen dauert, und mehrere laufen reihum: Vergab inzwischen eine andere Suche dieses Feld, überschriebe man deren Bauwerk, und eine Karte führte ins Leere)
+  const [cx, cz] = [best.x, best.z].map(v => Math.floor(v / CELL)), there = entryAt(name, cx, cz);
+  if (there?.kind === kind) return there;
+  return there || isSettled(name, cx, cz) ? yield* elsewhere(name, dimension, kind, location, most) : reserve(name, kind, best.x, best.z);
 }
 
 /**

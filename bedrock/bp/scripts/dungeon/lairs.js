@@ -104,6 +104,9 @@ function unlock(dungeon, floor, reset) {
   dungeon.data.heal |= 1 << floor;
   recover(dungeon, floor);
 }
+/** Steht dieses Gitter noch, obwohl es offen sein sollte? Gingen alle auf einmal fort (Schriftrolle der Heimkehr), oder hielt der Server an, war dort nichts mehr geladen, und
+ *  es hob sich nicht. Nachgesehen wird, sobald wieder jemand in die Nähe kommt; solange dort nichts geladen ist, ist die Antwort nein. */
+const stuck = (dungeon, bars) => bars.length > 0 && dungeon.dimension.getBlock(middleOf(bars))?.typeId === "minecraft:iron_bars";
 /** Hinein kommt man immer, nur nicht hinaus: Wer draußen dicht vor dem Gitter steht, den lässt es durch. */
 function admit(dungeon, floor, lair) {
   const bars = DungeonBuilder.bossDoorBars(dungeon.plan, dungeon.index, floor), spot = dungeon.plan.bossDoor(floor);
@@ -129,8 +132,10 @@ export function lairTick(dungeon) {
   for (let floor = 0; floor < plan.floors; floor++) {
     const lair = plan.lair(floor);
     if (!lair || !dungeon.built(lair)) continue;
+    const door = DungeonBuilder.bossDoorBars(plan, dungeon.index, floor);
     if (dungeon.open(floor)) {
-      if (dungeon.locked(floor)) unlock(dungeon, floor, false);
+      if (dungeon.locked(floor) || stuck(dungeon, door)) unlock(dungeon, floor, false);
+      if (stuck(dungeon, DungeonBuilder.gateBars(plan, dungeon.index, floor))) clearWay(dungeon, floor);
       continue;
     }
     if (dungeon.data.heal & (1 << floor)) recover(dungeon, floor);
@@ -151,7 +156,7 @@ export function lairTick(dungeon) {
       else if (there) lock(dungeon, floor);
     } else {
       missing.delete(key);
-      if (dungeon.locked(floor)) unlock(dungeon, floor, true);
+      if (dungeon.locked(floor) || stuck(dungeon, door)) unlock(dungeon, floor, true);
     }
   }
 }
@@ -160,6 +165,31 @@ export function lairTick(dungeon) {
 const listeners = [];
 /** Wer wissen will, dass ein Wächter fiel: fn(dungeon, floor, last). */
 export const onFallen = fn => listeners.push(fn);
+
+/** Das Gitter hinter der Halle hebt sich. */
+function raise(dungeon, floor) {
+  const bars = DungeonBuilder.gateBars(dungeon.plan, dungeon.index, floor);
+  for (const at of bars) {
+    const block = dungeon.dimension.getBlock(at);
+    if (!block || block.isAir) continue;
+    particle(dungeon.dimension, "block", { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 }, { block: block.typeId, count: 6, spread: 0.3 });
+    block.setType("minecraft:air");
+  }
+  const middle = middleOf(bars);
+  if (!middle) return;
+  sound(dungeon.dimension, "IRON_DOOR_OPEN", middle, { volume: 1.5, pitch: 0.6 });
+  sound(dungeon.dimension, "CHAIN_BREAK", middle, { volume: 1.5, pitch: 0.7 });
+}
+/** Wo gerade darauf gewartet wird, dass unten etwas steht: „Nummer/Ebene“ */
+const digging = new Set();
+/** Gibt den Weg hinter der Halle frei – erst wenn unten etwas steht, geht es hinab. */
+function clearWay(dungeon, floor) {
+  const key = lairId(dungeon, floor);
+  if (floor >= dungeon.plan.floors - 1) return raise(dungeon, floor);
+  if (digging.has(key)) return undefined;
+  digging.add(key);
+  return dig(dungeon, floor + 1, () => raise(dungeon, floor)).finally(() => digging.delete(key));
+}
 
 /** Der Wächter der Ebene ist gefallen: Das Gitter dahinter hebt sich, darunter entsteht die nächste Ebene. */
 export function fallen(dungeon, floor) {
@@ -178,22 +208,7 @@ export function fallen(dungeon, floor) {
   dungeon.setOpen(floor);
   if (last) dungeon.data.slain = true;
   if (dungeon.locked(floor)) unlock(dungeon, floor, false);
-  const open = () => {
-    const bars = DungeonBuilder.gateBars(plan, dungeon.index, floor);
-    for (const at of bars) {
-      const block = dungeon.dimension.getBlock(at);
-      if (!block || block.isAir) continue;
-      particle(dungeon.dimension, "block", { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 }, { block: block.typeId, count: 6, spread: 0.3 });
-      block.setType("minecraft:air");
-    }
-    const middle = middleOf(bars);
-    if (!middle) return;
-    sound(dungeon.dimension, "IRON_DOOR_OPEN", middle, { volume: 1.5, pitch: 0.6 });
-    sound(dungeon.dimension, "CHAIN_BREAK", middle, { volume: 1.5, pitch: 0.7 });
-  };
-  // (erst wenn unten etwas steht, geht es hinab)
-  if (last) open();
-  else dig(dungeon, floor + 1, open);
+  clearWay(dungeon, floor);
   for (const player of dungeon.people) {
     if (last) say(player, "§6", "boss_slain");
     else say(player, "§6", "guardian_slain", floor + 2);

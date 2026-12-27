@@ -20,8 +20,9 @@ export const nearestStar = async (dimension, location) => placesNear(dimension, 
 
 async function fly(player) {
   const { dimension } = player, from = player.getHeadLocation(), star = await nearestStar(dimension, from);
-  if (!star || !player.isValid) return;
-  if (player.getGameMode() !== "Creative") spend(player);
+  if (!star || !player.isValid || player.dimension.id !== dimension.id) return;
+  // (der erste Wurf in einer Gegend muss lange suchen: Wer inzwischen noch einmal wirft oder die Hand wechselt, bekäme sonst Augen geschenkt)
+  if (player.getGameMode() !== "Creative" && !spend(player)) return;
   const dx = star.x + 0.5 - from.x, dz = star.z + 0.5 - from.z, far = Math.max(0.1, Math.hypot(dx, dz)), way = { x: dx / far, z: dz / far };
   const goal = far <= REACH ? { x: star.x + 0.5, y: star.y, z: star.z + 0.5 } : { x: from.x + way.x * REACH, y: from.y + RISE, z: from.z + way.z * REACH };
   sound(dimension, "random.bow", from, { volume: 0.5, pitch: 0.4 });
@@ -42,12 +43,13 @@ async function fly(player) {
   sound(dimension, "entity.ender_eye.death", at, { volume: 1.3 });
   particle(dimension, "portal", at, { count: 40, spread: { x: 0.4, y: 0.4, z: 0.4 }, speed: 0.4 });
 }
-/** Nimmt ein Auge aus der Hand. */
+/** Nimmt ein Auge aus der Hand; false: Dort ist keins mehr. */
 function spend(player) {
   const slot = player.getComponent("minecraft:equippable").getEquipmentSlot("Mainhand"), stack = slot.getItem();
-  if (stack?.typeId !== EYE) return;
+  if (stack?.typeId !== EYE) return false;
   if (stack.amount > 1) slot.amount = stack.amount - 1;
   else slot.setItem(undefined);
+  return true;
 }
 world.beforeEvents.itemUse.subscribe(guard("Enderauge", event => {
   const { source: player, itemStack } = event;

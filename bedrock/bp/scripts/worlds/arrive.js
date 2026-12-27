@@ -161,9 +161,10 @@ export async function docked(dimension, spot, work) {
 
 /**
  * Bringt `player` in eine eigene Welt, möglichst nah an `at`. `prepare(dimension)` darf dort vorher noch etwas bauen (ein Tor) und gibt den Platz zurück,
- * an dem er stehen soll: { x, y, z, yaw }. Das Gebiet bleibt geladen, bis er steht. Bis dahin ist es dunkel (curtain.js).
+ * an dem er stehen soll: { x, y, z, yaw }. Das Gebiet bleibt geladen, bis er steht. Bis dahin ist es dunkel (curtain.js). `there`: genau bei `at` (dort steht sein Tor), nicht am
+ * besten Platz ringsum.
  */
-export async function travel(player, name, at = player.location, { prepare, near = realmOf(name).hasty ? NEAR_SEA : NEAR } = {}) {
+export async function travel(player, name, at = player.location, { prepare, there = false, near = realmOf(name).hasty ? NEAR_SEA : NEAR } = {}) {
   const realm = realmOf(name), dimension = world.getDimension(realm.id), who = player.name;
   if (under.has(player.id)) return undefined;
   under.add(player.id);
@@ -171,7 +172,7 @@ export async function travel(player, name, at = player.location, { prepare, near
     let spot, over = false, lost = false;
     watcher?.(who, "los");
     const way = (async () => {
-      spot = await (expected(realm, at.x, at.z)?.search ?? landing(realm, at.x, at.z));
+      spot = there ? { x: Math.floor(at.x) + 0.5, y: at.y, z: Math.floor(at.z) + 0.5 } : await (expected(realm, at.x, at.z)?.search ?? landing(realm, at.x, at.z));
       watcher?.(who, "Platz");
       // (das Ankunftsgebiet lädt schon, während das Land entsteht)
       const land = ensure(realm, spot.x, spot.z, near);

@@ -13,6 +13,7 @@ import { actionbar, t, title } from "../core/text.js";
 import { every, guard, later, report, soon, stop, wait } from "../core/time.js";
 import { DungeonBane } from "./generated/bane.js";
 import { DungeonRealm } from "./generated/plan.js";
+import { isFirm } from "../world/ground.js";
 import { NotNow } from "../world/load.js";
 import { homeward as toBed } from "../worlds/arrive.js";
 import { lost, own, purge } from "./belongings.js";
@@ -37,6 +38,7 @@ const cooling = player => system.currentTick - (passed.get(player.id) ?? -COOL) 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   passed.delete(playerId);
   travelling.delete(playerId);
+  outside.delete(playerId);
 });
 
 const entering = [], leaving = [], arrivals = [];
@@ -68,15 +70,30 @@ export function gateAt(player) {
   const { x, y, z } = player.location, at = { x: Math.floor(x), y: Math.floor(y + 0.1), z: Math.floor(z) }, block = player.dimension.getBlock(at);
   return block?.typeId === GATE ? { d: player.dimension.id, ...at, axis: block.permutation.getState("kaw:axis"), theme: block.permutation.getState("kaw:theme") } : undefined;
 }
-/** Vor den Schlund, auf die Seite, von der man kam. */
-function backOf(player, { d, x, y, z, axis }) {
-  const at = player.location;
-  if (axis === "x") {
-    const side = at.z < z + 0.5 ? -1 : 1;
-    return { d, x: at.x, y, z: z + 0.5 + side * 2.2, yaw: side < 0 ? 180 : 0 };
+/** Wo jemand zuletzt NEBEN einem Schlund stand. Nachgesehen wird nur alle vier Ticks: Wer rennt, ist dann schon über dessen Mitte hinaus, und es sähe aus, als käme er von hinten. */
+const outside = new Map();
+/** Passt hier ein Mensch hin? */
+const roomy = (dimension, { x, y, z }) => [0.1, 1.1].every(up => !isFirm(dimension.getBlock({ x, y: y + up, z })));
+/** Auf welcher Seite der Fläche dieses Schlunds ein Ort liegt (−1 oder 1), und zwei Schritte vor ihm auf einer Seite; `at`: wo man quer dazu steht. */
+const sideOf = ({ x, z, axis }, at) => ((axis === "x" ? at.z - z : at.x - x) < 0.5 ? -1 : 1);
+const stepOut = ({ d, x, y, z, axis }, at, side) =>
+  axis === "x" ? { d, x: at.x, y, z: z + 0.5 + side * 2.2, yaw: side < 0 ? 180 : 0 } : { d, x: x + 0.5 + side * 2.2, y, z: at.z, yaw: side < 0 ? 90 : -90 };
+/** Vor den Schlund, auf die Seite, von der man kam – passt dort niemand hin, auf die andere: Hinter den Schlünden der Bauwerke ist Fels. */
+function backOf(player, gate) {
+  const side = sideOf(gate, outside.get(player.id) ?? player.location), [here, there] = [side, -side].map(way => stepOut(gate, player.location, way));
+  return !roomy(player.dimension, here) && roomy(player.dimension, there) ? there : here;
+}
+/** Steckt er nach der Heimkehr im Fels (der Rückweg stammt aus einer früheren Fassung, oder dort baute jemand)? Dann auf die andere Seite seines Schlunds. */
+async function unstick(player, back, gate) {
+  for (let i = 0; i < 60 && gate?.d === back.d; i++) {
+    await wait(4);
+    if (!player.isValid) return;
+    const { dimension, location: at } = player;
+    if (dimension.id !== back.d || !dimension.isChunkLoaded(at)) continue;
+    const there = stepOut(gate, back, -sideOf(gate, back));
+    if (Math.hypot(at.x - back.x, at.z - back.z) < 1.5 && !roomy(dimension, back) && roomy(dimension, there)) player.teleport(there, { rotation: { x: 0, y: there.yaw }, keepVelocity: false });
+    return;
   }
-  const side = at.x < x + 0.5 ? -1 : 1;
-  return { d, x: x + 0.5 + side * 2.2, y, z: at.z, yaw: side < 0 ? 90 : -90 };
 }
 
 /** Durch den Schlund. */
@@ -164,6 +181,7 @@ export function sendHome(player, dungeon) {
     // (steht er noch darin, vergisst der Dungeon den Rückweg erst, wenn er draußen ist, siehe unten: Der Wechsel der Welt dauert ein paar Ticks, und versetzt ihn
     // darin noch etwas anderes, bleibt er hier – dann soll ihn das Tor beim nächsten Mal doch wieder vor seinen Schlund bringen)
     if (!dungeon.contains(player)) dungeon.forget(player);
+    unstick(player, back, dungeon.data.gate).catch(error => report("Vor dem Schlund", error));
     return;
   }
   // (dort ist vielleicht gerade niemand: Das Land wird erst geladen, damit er auf festem Grund ankommt)
@@ -230,7 +248,7 @@ every(4, () => {
     else if (block?.typeId === GATE) {
       const gate = gateAt(player);
       if (gate) enter(player, gate);
-    }
+    } else outside.set(player.id, { x, z });
   }
 }, "Schlünde");
 

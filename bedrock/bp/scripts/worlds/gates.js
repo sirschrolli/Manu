@@ -35,9 +35,10 @@ const same = (a, b) => a.every((v, i) => v === b[i]);
 const say = (player, color, key) => actionbar(player, color, t(key));
 
 // ------------------------------------------------------------------------------------------------------------ Hindurchgehen
-/** Bringt jemanden in eine Welt; `prepare(dimension, platz)` baut dort, was fehlt, und nennt den Platz vor dem Tor. */
-async function cross(player, to, at, prepare) {
-  return realmOf(to) ? travel(player, to, at, { prepare }) : crossing(player, world.getDimension(to), at, prepare);
+/** Bringt jemanden in eine Welt; `prepare(dimension, platz)` baut dort, was fehlt, und nennt den Platz vor dem Tor. `there`: Bei `at` steht das Tor schon. Dann genau dorthin – der
+ *  beste Platz ringsum kann inzwischen ein anderer sein (ein Bauwerk ist dazugekommen), und dort wäre das Tor nicht geladen: Es sähe verfallen aus, und ein zweites entstünde. */
+async function cross(player, to, at, prepare, there = false) {
+  return realmOf(to) ? travel(player, to, at, { prepare, there }) : crossing(player, world.getDimension(to), at, prepare);
 }
 /** Zwei Blöcke vor der Unterkante, mit dem Rücken zum Tor; ist es dort zu eng, auf der anderen Seite. Auch unter Wasser (Versunkener Tempel), nur nicht in Lava. */
 function before(dimension, foot, axis) {
@@ -79,7 +80,7 @@ async function throughShadow(player) {
       gates.touch();
     }
     return { x: center.x + 0.5, y: center.y, z: center.z + 3.5, yaw: 180 };
-  });
+  }, Boolean(known()));
 }
 
 // ---- Feentor und Gezeitentor: dieselbe Stelle der anderen Welt
@@ -139,7 +140,7 @@ async function throughFrame(player, kind, at, axis) {
     return before(dimension, built, axis);
   };
   const known = next();
-  const goal = await cross(player, to, known ? spot(known.at) : foot, link);
+  const goal = await cross(player, to, known ? spot(known.at) : foot, link, Boolean(known));
   if (goal && player.isValid) soundTo(player, kind === "fae" ? "kingdomsatwar:block.fae_portal.travel" : "CONDUIT_ACTIVATE", { volume: 0.8, pitch: 1.12 });
   return goal;
 }
@@ -158,8 +159,13 @@ async function throughRift(player, kind, at) {
       const bottom = spot(here.to.at);
       // jemand hat ihn zerschlagen? Dann reißt er wieder auf
       if (see(dimension, shift(bottom, axis, 0, 1))?.typeId !== `${OWN}${kind}_rift`) await work(rift(dimension, kind, bottom, axis), "Riss");
+      // (und gilt wieder: Schloss ihn ein Freund, während der andere noch drüben war, stünde er sonst da, führte nirgendwohin und ließe sich nicht mehr schließen)
+      if (!riftAt(here.to.d, here.to.at)) {
+        gates.data.rifts.push({ k: kind, d: here.to.d, at: here.to.at, a: axis, to: { d: here.d, at: here.at } });
+        gates.touch();
+      }
       return before(dimension, bottom, axis);
-    });
+    }, true);
   }
   if (player.dimension.id === HOMES[kind]) {
     // sein Gegenstück ist verschwunden: zurück, wo alles begann

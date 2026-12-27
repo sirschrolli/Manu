@@ -5,6 +5,7 @@ import { alive } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
 import { guard } from "../../core/time.js";
 import { weaponDamage } from "../../hero/powers.js";
+import { present } from "../construction.js";
 import { DungeonPlan_Kind as Kind, DungeonRealm } from "../generated/plan.js";
 import { DungeonFurnisher } from "../generated/rooms.js";
 import { onRoom } from "../realm.js";
@@ -14,7 +15,7 @@ import { hint } from "../words.js";
 import { IMAGE, image } from "./fight.js";
 import { WEAPON, weaponOf } from "./image.js";
 
-const AWAKE = 1, DONE = 2, MARK = "kaw_dungeon_mirror_";
+const AWAKE = 1, DONE = 2, MARK = "kaw_dungeon_mirror_", GLASS = "kingdomsatwar:mirror_glass";
 const shoots = stack => weaponOf(stack) !== WEAPON.MELEE;
 /** Wie gefährlich ein Gegenstand in der Hand eines Spiegelbilds ist. */
 function threat(stack) {
@@ -63,29 +64,46 @@ function awaken(dungeon, room) {
   sound(dimension, "GLASS_BREAK", middle, { pitch: 1.4 });
   for (const player of inside) hint(player, "§u", "mirror_awake");
 }
+const doorOf = (dungeon, room) => DungeonFurnisher.mirrorDoor(dungeon.plan, dungeon.index, room);
+function clear({ dimension }, door) {
+  for (const { x, y, z } of door) {
+    const block = dimension.getBlock({ x, y, z });
+    if (!block || block.isAir) continue;
+    particle(dimension, "block", { x: x + 0.5, y: y + 0.5, z: z + 0.5 }, { block: "minecraft:glass", count: 8, spread: 0.4 });
+    block.setType("minecraft:air");
+  }
+}
 /** Keines steht mehr: Der große Spiegel zerspringt. */
 export function shatter(dungeon, room) {
   if (dungeon.data.mirrors[room.id] === DONE) return;
   dungeon.data.mirrors[room.id] = DONE;
   dungeon.save();
   const { dimension } = dungeon, middle = center(dungeon, room);
-  for (const { x, y, z } of DungeonFurnisher.mirrorDoor(dungeon.plan, dungeon.index, room)) {
-    const block = dimension.getBlock({ x, y, z });
-    if (!block || block.isAir) continue;
-    particle(dimension, "block", { x: x + 0.5, y: y + 0.5, z: z + 0.5 }, { block: "minecraft:glass", count: 8, spread: 0.4 });
-    block.setType("minecraft:air");
-  }
+  clear(dungeon, doorOf(dungeon, room));
   sound(dimension, "GLASS_BREAK", middle, { volume: 2, pitch: 0.6 });
   sound(dimension, "AMETHYST_BLOCK_CHIME", middle, { volume: 2 });
   for (const player of dungeon.people) if (Math.hypot(player.location.x - middle.x, player.location.y - middle.y, player.location.z - middle.z) < 30) hint(player, "§u", "mirror_shattered");
 }
 
+/** Kammer -> wie oft hintereinander kein Spiegelbild zu sehen war. Die Wesen laden später als die Blöcke: Erst nach so vielen Blicken (fünf Sekunden) steht wirklich keines mehr. */
+const missing = new Map(), PATIENCE = 10;
 onRoom((dungeon, player, room) => {
-  if (room.kind !== Kind.MIRROR || !dungeon.built(room)) return;
-  const state = dungeon.data.mirrors[room.id];
-  if (!state) awaken(dungeon, room);
+  // (wer mitten in der Kammer wieder in die Welt kommt, steht manchmal eher da als sie: Dann ist noch nichts zu sehen, und es ginge auch nichts auf)
+  if (room.kind !== Kind.MIRROR || !dungeon.built(room) || !present(dungeon, room)) return;
+  const state = dungeon.data.mirrors[room.id], key = `${dungeon.index}/${room.id}`;
+  if (!state) return void awaken(dungeon, room);
+  if (state === DONE) {
+    // (bis 1.0.10 galt er in diesem Augenblick als zersprungen und stand doch noch da)
+    const door = doorOf(dungeon, room);
+    if (dungeon.dimension.getBlock(door[0])?.typeId === GLASS) clear(dungeon, door);
+    return;
+  }
+  if (left(dungeon, room)) return void missing.delete(key);
   // (nach einem Neustart mitten im letzten Zerspringen)
-  else if (state === AWAKE && !left(dungeon, room)) shatter(dungeon, room);
+  missing.set(key, (missing.get(key) ?? 0) + 1);
+  if (missing.get(key) <= PATIENCE) return;
+  missing.delete(key);
+  shatter(dungeon, room);
 });
 world.afterEvents.entityDie.subscribe(guard("Spiegelkammer", ({ deadEntity: dead }) => {
   if (dead.typeId !== IMAGE || !dead.isValid) return;

@@ -6,7 +6,7 @@ import { alive, heal } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
 import { every } from "../../core/time.js";
 import { bane, visitOf } from "../banes.js";
-import { yard } from "../construction.js";
+import { present, yard } from "../construction.js";
 import { boxOf, doorsOf } from "../floors.js";
 import { DungeonBane } from "../generated/bane.js";
 import { DungeonPlan_Kind as Kind, DungeonPlan_Link as Link, DungeonRealm, DungeonShape } from "../generated/plan.js";
@@ -168,8 +168,10 @@ function bar(dungeon, cells) {
   return true;
 }
 const sameHole = (cells, saved) => saved[0][0] === cells[0].x && saved[0][1] === cells[0].y && saved[0][2] === cells[0].z;
+/** Hebt es wieder; false: Dort ist gerade nichts geladen, es bleibt vermerkt. */
 function unbar(dungeon, cells) {
   const { dimension } = dungeon, middle = middleOf(cells);
+  if (!cells.every(at => dimension.isChunkLoaded(at))) return false;
   for (const at of cells) {
     const block = dimension.getBlock(at);
     if (block?.typeId === BARS) block.setType(AIR);
@@ -177,17 +179,18 @@ function unbar(dungeon, cells) {
   dungeon.data.barred = dungeon.data.barred?.filter(saved => !sameHole(cells, saved));
   dungeon.save();
   sound(dimension, "IRON_DOOR_OPEN", middle, { volume: 1.2, pitch: 0.7 });
+  return true;
 }
 const isBarred = (dungeon, cells) => cells.some(at => dungeon.dimension.getBlock(at)?.typeId === BARS);
-/** Was beim letzten Mal noch zu war (die Welt schloss mitten darin), geht wieder auf; stehendes Wasser läuft ab. */
+/** Dungeon -> was von beim letzten Mal noch übrig ist: { barred: Bögen, flooded: Nummern der Räume } */
+const leftover = new Map();
+/** Was beim letzten Mal noch zu war (die Welt schloss mitten darin), geht wieder auf; stehendes Wasser läuft ab – jedes, sobald es geladen ist: Wer wiederkommt, steht erst am Eingang. */
 export function mend(dungeon) {
-  if (seen.has(dungeon.index)) return;
-  seen.add(dungeon.index);
-  for (const saved of [...(dungeon.data.barred ?? [])]) unbar(dungeon, saved.map(([x, y, z]) => ({ x, y, z })));
-  for (const id of dungeon.data.flooded ?? []) drain(dungeon, dungeon.plan.rooms()[id]);
-  dungeon.data.flooded = undefined;
+  let left = leftover.get(dungeon.index);
+  if (!left) leftover.set(dungeon.index, (left = { barred: (dungeon.data.barred ?? []).map(saved => saved.map(([x, y, z]) => ({ x, y, z }))), flooded: [...(dungeon.data.flooded ?? [])] }));
+  left.flooded = left.flooded.filter(id => !drain(dungeon, dungeon.plan.rooms()[id]));
+  left.barred = left.barred.filter(cells => !unbar(dungeon, cells));
 }
-const seen = new Set();
 
 const SEALABLE = new Set([Kind.CHAMBER, Kind.GUARD, Kind.TRAP, Kind.TREASURE, Kind.SHRINE, Kind.HALL, Kind.MIRROR]);
 /** Länger als anderthalb Minuten bleibt keine Halle versiegelt. */
@@ -236,17 +239,23 @@ const pool = (dungeon, room, low, high) => {
   const { x0, x1, z0, z1 } = boxOf(dungeon.index, room);
   return new BlockVolume({ x: x0 + 1, y: low, z: z0 + 1 }, { x: x1 - 1, y: high, z: z1 - 1 });
 };
-/** Das Wasser fließt ab, die Gitter heben sich. */
+/** Das Wasser fließt ab, die Gitter heben sich; false: Dort ist gerade nichts geladen, es bleibt vermerkt. */
 function drain(dungeon, room) {
-  if (!room) return;
+  if (!room) return true;
+  if (!present(dungeon, room)) return false;
   const y0 = DungeonRealm.floorY(room.floor), { dimension } = dungeon;
   dimension.fillBlocks(pool(dungeon, room, y0 - 3, y0 + 1), AIR, { blockFilter: { includeTypes: ["minecraft:water", "minecraft:flowing_water"] }, ignoreChunkBoundErrors: true });
   for (const cells of archesOf(dungeon, room)) if (isBarred(dungeon, cells)) unbar(dungeon, cells);
   dungeon.data.flooded = dungeon.data.flooded?.filter(id => id !== room.id);
   dungeon.save();
+  return true;
 }
 every(10, () => {
   for (const flood of floods) {
+    if (flood.dungeon.collapsed) {
+      floods.delete(flood);
+      continue;
+    }
     const { dungeon, room, start, stage } = flood, { dimension } = dungeon, age = system.currentTick - start, y0 = DungeonRealm.floorY(room.floor), box = boxOf(dungeon.index, room);
     const middle = { x: (box.x0 + box.x1) / 2, y: y0 + 1, z: (box.z0 + box.z1) / 2 }, within = inner(dungeon, room), guests = dungeon.party.filter(player => within(player.location));
     if (stage === 0) {
@@ -259,9 +268,8 @@ every(10, () => {
       dimension.fillBlocks(pool(dungeon, room, low, high), "minecraft:water", { blockFilter: { includeTypes: [AIR] }, ignoreChunkBoundErrors: true });
       sound(dimension, "BUCKET_EMPTY", middle, { volume: 1.5, pitch: 0.5 });
       flood.stage++;
-    } else if (age >= 740 || (age > 200 && !guests.length)) {
+    } else if ((age >= 740 || (age > 200 && !guests.length)) && drain(dungeon, room)) {
       floods.delete(flood);
-      drain(dungeon, room);
       for (const player of guests) hint(player, "§b", "flood_drained");
     }
   }
