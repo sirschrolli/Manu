@@ -85,15 +85,16 @@ export async function pairAt(t, name, boss, { x, z = -2600, at = [5, 0], dy = 0,
     await wait(40);
     const second = await enter();
     equal([second.most, second.bosses, second.there], [1, 1, true], `${name}: der zweite Kampf`);
-    pair.forEach(me => me.teleport({ x: 0.5, y: 140, z: 0.5 }, { dimension }));        // (niemand steht mehr)
-    await over();
-    await wait(100);                                          // (wer mitten im Weltenwechsel gleich noch einmal versetzt wird, lädt als Probenspieler kein Land)
+    // (verloren – aber nicht sofort: Wer als Probenspieler wenige Sekunden nach der Ankunft schon wieder fort muss, lädt danach um sich herum kein Land mehr)
+    for (let k = 0; k < 12; k++) {
+      await wait(25);
+      bodies.forEach(body => body.heal());
+    }
+    await endArena(fightAt(id), false);
+    await wait(20);
     edge();
     await wait(20);
-    const reach = () => Array.from({ length: 9 }, (_, i) => Array.from({ length: 9 }, (_, j) => (dimension.isChunkLoaded({ x: pair[0].location.x + 16 * (i - 4), y: Y, z: pair[0].location.z + 16 * (j - 4) }) ? 1 : 0)).join("")).join(" ");
-    console.warn(`[KAW] ${name} zu zweit: am Rand: ${where()}, Hort ${!!core()}, geladen ${reach()}`);
     await wait(260);
-    if (!core()) console.warn(`[KAW] ${name} zu zweit: immer noch nicht: ${where()}, geladen ${reach()}`);
     equal([own().length, state()], [posted ? 1 : 0, 0], `${name}: nach einer Niederlage (Bosse, Zustand)`);
     const third = await enter();
     equal([third.most, third.bosses, third.there], [1, 1, true], `${name}: der dritte Kampf`);

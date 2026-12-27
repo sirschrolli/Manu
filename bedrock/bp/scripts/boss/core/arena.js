@@ -404,34 +404,42 @@ export async function finish(fight, won) {
     const end = async () => {
       begun = true;
       emit("arena_over", { id: fight.id, world: fight.world, lair: fight.lair, won, players: came, boss: boss?.entity, fight });
-      const rest = leftovers(fight);
-      if (won) {
-        const goods = rest.filter(e => e.typeId === "minecraft:item").map(e => e.getComponent("minecraft:item")?.itemStack).filter(Boolean);
-        const orbs = rest.filter(e => e.typeId === "minecraft:xp_orb");
-        if (goods.length || orbs.length) {
-          await withArea(home, fight.loot, 16, async () => {
-            for (const stack of goods) leave(home, stack, { x: fight.loot.x + Math.random() * 2 - 1, y: fight.loot.y + 0.4, z: fight.loot.z + Math.random() * 2 - 1 });
-            // die Kugeln kommen selbst mit: Wie viel eine wert ist, verrät das Spiel nicht
-            for (const orb of orbs) if (orb.isValid) orb.teleport({ x: fight.loot.x + Math.random() - 0.5, y: fight.loot.y + 0.4, z: fight.loot.z + Math.random() - 0.5 }, { dimension: home });
-          }).catch(error => {
-            if (!(error instanceof NotNow)) throw error;
-            // daheim lädt gerade nichts: Dann bekommt es einer der Sieger in die Hand
-            const lucky = came.find(player => player.isValid);
-            if (lucky) for (const stack of goods) hand(lucky, stack);
-          });
+      const rest = won ? leftovers(fight) : [], orbs = rest.filter(e => e.typeId === "minecraft:xp_orb");
+      const goods = rest.filter(e => e.typeId === "minecraft:item").map(e => e.getComponent("minecraft:item")?.itemStack).filter(Boolean);
+      let handing;
+      /** Beute und Kämpfer kehren heim, genau einmal. `near`: Die Gegend dort ist geladen. */
+      const handOver = near => (handing ??= (async () => {
+        const about = () => ({ x: fight.loot.x + Math.random() * 2 - 1, y: fight.loot.y + 0.4, z: fight.loot.z + Math.random() * 2 - 1 });
+        if (near) {
+          for (const stack of goods) leave(home, stack, about());
+          // die Kugeln kommen selbst mit: Wie viel eine wert ist, verrät das Spiel nicht
+          for (const orb of orbs) if (orb.isValid) orb.teleport(about(), { dimension: home });
+        } else {
+          // daheim lädt gerade nichts: Dann bekommt es einer der Sieger in die Hand
+          const lucky = came.find(player => player.isValid);
+          if (lucky) for (const stack of goods) hand(lucky, stack);
         }
+        for (const player of stand(fight)) {
+          veil(player, 0.6);
+          tell(player, won ? "§6" : "§5", t(`${texts(fight)}.${won ? "victory" : "defeat"}`));
+        }
+        for (const entry of fight.fighters) {
+          const entity = entry.player ? everyone().find(p => p.id === entry.id) : world.getEntity(entry.id);
+          if (!entity?.isValid) {
+            if (entry.player) log.data.stranded = [...log.data.stranded.filter(e => e.id !== entry.id), entry];
+          } else if (inside(entity, fight) && (!entry.player || entity.getComponent("minecraft:health")?.currentValue > 0)) sendHome(entity, entry);
+        }
+        await system.waitTicks(2);
+      })());
+      // Daheim war seit dem Aufbruch niemand: Erst lädt die Gegend, dann kommen sie an – und stehen nicht im Nichts. Dauert es zu lange, geht es auch so.
+      if (rest.length || came.length || fight.fighters.some(entry => !entry.player && world.getEntity(entry.id)?.isValid)) {
+        const wide = Math.max(24, Math.ceil(flat(fight.loot, fight.from)) + 8);
+        const area = withArea(home, fight.from, wide, () => handOver(true)).catch(error => {
+          if (handing || !(error instanceof NotNow)) throw error;
+        });
+        await (came.length ? Promise.race([area, system.waitTicks(goods.length ? 200 : 60)]) : area);
       }
-      for (const player of stand(fight)) {
-        veil(player, 0.6);
-        tell(player, won ? "§6" : "§5", t(`${texts(fight)}.${won ? "victory" : "defeat"}`));
-      }
-      for (const entry of fight.fighters) {
-        const entity = entry.player ? everyone().find(p => p.id === entry.id) : world.getEntity(entry.id);
-        if (!entity?.isValid) {
-          if (entry.player) log.data.stranded = [...log.data.stranded.filter(e => e.id !== entry.id), entry];
-        } else if (inside(entity, fight) && (!entry.player || entity.getComponent("minecraft:health")?.currentValue > 0)) sendHome(entity, entry);
-      }
-      await system.waitTicks(2);
+      await handOver(false);
       for (const e of leftovers(fight)) {
         const own = bossOf(e);
         if (own) own.leave();
@@ -461,8 +469,12 @@ world.afterEvents.playerSpawn.subscribe(guard("Kampfwelt: Anmeldung", ({ player,
   log.touch();
   system.runTimeout(() => {
     if (!player.isValid || !arenaWorld(player.dimension)) return;
-    if (entry) sendHome(player, entry);
-    else toSpawn(player);
+    if (!entry) return toSpawn(player);
+    // (erst lädt die Gegend daheim, höchstens fünf Sekunden lang)
+    let gone = false;
+    const go = () => void (!gone && (gone = true) && player.isValid && arenaWorld(player.dimension) && sendHome(player, entry));
+    withArea(world.getDimension(entry.dimension), entry, 16, async () => go()).catch(go);
+    system.runTimeout(guard("Kampfwelt: Anmeldung", go), 100);
   }, 5);
 }));
 

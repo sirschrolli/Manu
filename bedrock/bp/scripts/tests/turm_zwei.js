@@ -79,11 +79,19 @@ probe("Turm zu zweit", async ({ ok, equal, player, dimension, wait }) => {
     const second = await enter();
     equal([second.most, second.bosses], [1, 1], "zweiter Kampf");
     const fight = fightOf(pair[0]);
-    pair.forEach(me => me.teleport({ x: 0.5, y: 140, z: 0.5 }, { dimension }));      // (niemand steht mehr: verloren)
+    // (niemand steht mehr: verloren; ein Probenspieler, der die Welt in eine Gegend hinein wechselt, die nicht geladen ist, lädt danach um sich herum nichts mehr)
+    const away = { x: 0.5, y: 140, z: 0.5 };
+    await withArea(dimension, away, 24, async () => {
+      pair.forEach(me => me.teleport(away, { dimension }));
+      await wait(20);
+    });
     for (let i = 0; i < 160 && fights().includes(fight); i++) await wait(5);
     for (let i = 0; i < 60 && fights().length; i++) await wait(5);
     await wait(100);
-    edge();
+    await withArea(dimension, HOME, 24, async () => {
+      edge();
+      await wait(20);
+    });
     await wait(80);
     equal(sitting().length, 1, "nach einer Niederlage sitzt genau einer im Saal");
 

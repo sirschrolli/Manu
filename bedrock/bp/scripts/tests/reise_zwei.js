@@ -114,6 +114,6 @@ probe("Reise zu zweit", async ({ ok, player, dimension, at, wait }) => {
   }
   const wanted = { fae: 2, tide: 2, void: 1, abyss: 1, shadow: 1 };
   for (const [name, made] of rows) ok(made === wanted[name], `${name}: ${made} neue Tore statt ${wanted[name]}`);
-  clear();
   Object.assign(allGates(), JSON.parse(kept));                // (die nächste Probe an diesem Platz soll ihre Tore selbst bauen)
+  clear();
 }, { seconds: 600 });
