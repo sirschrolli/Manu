@@ -359,6 +359,7 @@ public enum Spell implements StringRepresentable {
         bolt.snapTo(at);
         if (caster instanceof ServerPlayer player) {
             bolt.setCause(player);
+            StaffMastery.mark(bolt);
         }
         level.addFreshEntity(bolt);
         trail(level, handPosition(caster), at, ParticleTypes.ELECTRIC_SPARK, 2);

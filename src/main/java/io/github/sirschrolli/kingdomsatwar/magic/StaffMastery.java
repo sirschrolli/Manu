@@ -20,12 +20,14 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityStruckByLightningEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import org.jspecify.annotations.Nullable;
@@ -56,6 +58,8 @@ public final class StaffMastery {
     /** Wer den Mob zuletzt mit seinem Stab traf und wann (am Mob gespeichert). */
     private static final String STRUCK_BY = "kingdomsatwar.staff_by";
     private static final String STRUCK_AT = "kingdomsatwar.staff_at";
+    /** Am Blitz, den ein Stab gerufen hat. */
+    private static final String BOLT = "kingdomsatwar.staff_bolt";
 
     public enum Rank {
         APPRENTICE(0, 0.6f, 24, 1.25f),
@@ -208,33 +212,61 @@ public final class StaffMastery {
     /** Jeder Treffer des Stabs auf einen Mob bringt ihn voran. */
     @SubscribeEvent
     static void onDamage(LivingDamageEvent.Post event) {
-        if (event.getInflictedDamage() <= 0.0f || !(event.getSource().getEntity() instanceof ServerPlayer player) || !isStaff(event.getSource())
-                || !counts(event.getEntity(), player)) {
+        DamageSource source = event.getSource();
+        ServerPlayer player = null;
+        if (source.getEntity() instanceof ServerPlayer hitter) {
+            player = isStaff(source) ? hitter : null;
+        } else if (source.getEntity() == null && source.is(DamageTypes.LIGHTNING_BOLT)) {
+            player = struckBy(event.getEntity(), 0);          // der Blitz eines Stabs, in diesem Augenblick (onLightning)
+        }
+        if (player == null || event.getInflictedDamage() <= 0.0f || !counts(event.getEntity(), player)) {
             return;
         }
         ItemStack staff = AetheritStaffItem.heldStaff(player);
         if (staff.isEmpty()) {
             return;
         }
-        CompoundTag data = event.getEntity().getPersistentData();
+        struck(event.getEntity(), player);
+        award(player, staff, HIT_XP);
+    }
+
+    /** Merkt an einem Blitz, dass er aus einem Stab kam. */
+    public static void mark(LightningBolt bolt) {
+        bolt.getPersistentData().putBoolean(BOLT, true);
+    }
+
+    /** Minecrafts Blitz nennt in seinem Schaden keinen Täter: Wen der Blitz eines Stabs trifft, der merkt sich vorher, von wem er kam. */
+    @SubscribeEvent
+    static void onLightning(EntityStruckByLightningEvent event) {
+        ServerPlayer player = event.getLightning().getCause();
+        if (player != null && event.getLightning().getPersistentData().getBooleanOr(BOLT, false) && event.getEntity() instanceof LivingEntity target
+                && counts(target, player)) {
+            struck(target, player);
+        }
+    }
+
+    private static void struck(LivingEntity target, ServerPlayer player) {
+        CompoundTag data = target.getPersistentData();
         data.store(STRUCK_BY, UUIDUtil.CODEC, player.getUUID());
         data.putLong(STRUCK_AT, player.level().getGameTime());
-        award(player, staff, HIT_XP);
+    }
+
+    /** Wer {@code target} in den letzten {@code within} Ticks mit seinem Stab traf (und noch im Spiel ist). */
+    private static @Nullable ServerPlayer struckBy(LivingEntity target, long within) {
+        CompoundTag data = target.getPersistentData();
+        java.util.UUID by = data.read(STRUCK_BY, UUIDUtil.CODEC).orElse(null);
+        return by != null && target.level() instanceof ServerLevel level && level.getGameTime() - data.getLongOr(STRUCK_AT, 0L) <= within
+                ? level.getServer().getPlayerList().getPlayer(by) : null;
     }
 
     /** Stirbt ein Mob durch den Stab (oder gleich danach an den Flammen, am Frost, am Sturz), bringt das noch mehr. */
     @SubscribeEvent
     static void onDeath(LivingDeathEvent event) {
-        if (!(event.getEntity().level() instanceof ServerLevel level)) {
-            return;
-        }
         ServerPlayer player = null;
         if (event.getSource().getEntity() instanceof ServerPlayer killer) {
             player = isStaff(event.getSource()) ? killer : null;
         } else if (event.getSource().getEntity() == null) {
-            CompoundTag data = event.getEntity().getPersistentData();
-            java.util.UUID by = data.read(STRUCK_BY, UUIDUtil.CODEC).orElse(null);
-            player = by != null && level.getGameTime() - data.getLongOr(STRUCK_AT, 0L) <= AFTERMATH ? level.getServer().getPlayerList().getPlayer(by) : null;
+            player = struckBy(event.getEntity(), AFTERMATH);
         }
         if (player == null || !counts(event.getEntity(), player)) {
             return;
@@ -253,9 +285,9 @@ public final class StaffMastery {
         }
     }
 
-    /** Nur Mobs zählen, und nicht die eigenen Tiere, Drachen und Soldaten. */
+    /** Nur Mobs zählen, und nicht die eigenen Tiere (auch Pferde), Drachen und Soldaten. */
     private static boolean counts(LivingEntity target, ServerPlayer player) {
-        return target instanceof Mob && !player.getUUID().equals(DragonWar.ownerOf(target));
+        return target instanceof Mob && !Spell.isAlly(player, target) && !player.getUUID().equals(DragonWar.ownerOf(target));
     }
 
     /** Kam der Schaden von einem Zauber oder von einem Schlag mit dem Stab? */

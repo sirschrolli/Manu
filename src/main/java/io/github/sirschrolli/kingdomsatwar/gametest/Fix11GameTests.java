@@ -125,6 +125,21 @@ final class Fix11GameTests {
             wolf.hurtServer(level, spell, 1.0f);
             helper.assertValueEqual(StaffMastery.xp(staff), xp, "Erfahrung für einen fremden Tod oder den eigenen Wolf");
             wolf.discard();
+            // Minecrafts Blitz nennt keinen Täter: Der eines Stabs zählt trotzdem, jeder andere nicht
+            net.minecraft.world.entity.LightningBolt bolt = net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT.create(level,
+                    net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+            bolt.setCause(player);
+            net.minecraft.world.entity.Mob fourth = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.HUSK, 3, 2, 4);
+            net.neoforged.neoforge.event.EventHooks.onEntityStruckByLightning(fourth, bolt);
+            fourth.thunderHit(level, bolt);
+            helper.assertValueEqual(StaffMastery.xp(staff), xp, "Erfahrung für einen Blitz, der nicht aus dem Stab kam");
+            StaffMastery.mark(bolt);
+            fourth.setInvulnerableTime(0);
+            net.neoforged.neoforge.event.EventHooks.onEntityStruckByLightning(fourth, bolt);
+            fourth.thunderHit(level, bolt);
+            xp += StaffMastery.HIT_XP;
+            helper.assertValueEqual(StaffMastery.xp(staff), xp, "Erfahrung für den Blitz des Stabs");
+            fourth.discard();
             // Heilen: nur, wenn es hilft
             AetheritStaffItem.setSpells(staff, KnownSpells.DEFAULT.withLevel(Spell.NATURE, 1).select(Spell.NATURE));
             player.setHealth(player.getMaxHealth());
