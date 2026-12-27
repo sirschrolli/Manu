@@ -27,7 +27,8 @@ probe("Leistung im Dungeon", async ({ ok, player, dimension, wait }) => {
   dungeon.dimension.setBlockType(torch, "minecraft:torch");
   ok(await scene("Dungeon, fünf Flüche", 15, wait) > 19, "Dungeon, fünf Flüche: unter 19 Ticks je Sekunde");
   const seen = torches.get(dungeon.index);
-  ok(seen?.has(key), "Sterbende Fackeln: Die Fackel fällt ihm nicht auf");
+  ok(seen?.has(key), `Sterbende Fackeln: Die Fackel fällt ihm nicht auf (dort ${dungeon.dimension.getBlock(torch)?.typeId}, darunter ${dungeon.dimension.getBlock({ ...torch, y: torch.y - 1 })?.typeId}, er ${
+    JSON.stringify(me.location)}, sie ${key}, bekannt ${seen?.size})`);
   seen?.set(key, system.currentTick - 1200);
   await wait(70);
   ok(dungeon.dimension.getBlock(torch)?.typeId === "minecraft:air", `Sterbende Fackeln: Dort ist ${dungeon.dimension.getBlock(torch)?.typeId}`);

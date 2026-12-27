@@ -200,7 +200,9 @@ export async function rouseLair(core, player) {
     if (!boss) setPhase(core, REST, gameTime() + 100);
     return boss;
   }
-  const { arena } = spec, center = spot(core, arena.center), { x, y, z } = center;
+  // was der Block verrät, wird jetzt gelesen: Sind alle in der Kampfwelt, ist er nicht mehr geladen (der Glutschmied kam dann nie, und der Hort holte die Heimkehrer gleich wieder)
+  const { arena } = spec, center = spot(core, arena.center), { x, y, z } = center, begin = arena.start && spot(core, arena.start), kind = core.typeId;
+  const yaw = arena.yaw ?? (Array.isArray(spec.home) ? undefined : YAW[facing(core)] + 180);
   setPhase(core, AWAKE);
   // von weit her getroffen (ein Pfeil), und niemand steht nah genug, um mitgezogen zu werden: Dann kämpft er hier
   if (sleeper && !challengers(dimension, center, ARENAS[arena.world].pull).length) {
@@ -212,19 +214,27 @@ export async function rouseLair(core, player) {
   sleeper?.leave();
   const fight = await startArena({
     world: arena.world, stage: arena.stage, island: arena.island && { ...arena.island, origin: spot(core, arena.origin) }, dimension, focus: center, lair: id, loot: spot(core, arena.loot),
-    prepare: arena.core && ((to, c) => to.getBlock(c)?.setType(core.typeId)),
+    prepare: arena.core && ((to, c) => to.getBlock(c)?.setType(kind)),
     boss(to, c) {
       // dieselbe Stelle in der Kampfwelt: vom Mittelpunkt aus gerechnet
       const at = p => ({ x: c.x - 0.5 + p.x - Math.floor(x), y: c.y - 1 + p.y - Math.floor(y), z: c.z - 0.5 + p.z - Math.floor(z) });
-      const place = at(home), start = arena.start ? at(spot(core, arena.start)) : place;
-      const boss = summonBoss(typeId, to, start, { home: place, lair: id, awaken: true, yaw: arena.yaw ?? (Array.isArray(spec.home) ? undefined : YAW[facing(core)] + 180) });
+      const place = at(home), start = begin ? at(begin) : place;
+      const boss = summonBoss(typeId, to, start, { home: place, lair: id, awaken: true, yaw });
       const twin = spec.ready && to.getBlock({ x: c.x, y: c.y - 1, z: c.z });
       if (boss && twin) spec.ready(twin, boss);
       return boss;
     },
   });
-  if (!fight) setPhase(core, REST, gameTime() + 60);
+  if (!fight) rest(id, gameTime() + 60);
   return fight;
+}
+/** Der Hort ruht bis dahin – auch wenn er gerade nicht geladen ist (den Block zieht `watch` nach). */
+function rest(id, until) {
+  const own = horte.data[id], core = coreOf(id);
+  if (!own) return;
+  Object.assign(own, { p: REST, until });
+  horte.touch();
+  if (core) setPhase(core, REST, until);
 }
 /** Jede halbe Sekunde, solange der Hort geladen ist. */
 export function watch(core) {

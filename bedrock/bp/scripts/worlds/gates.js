@@ -27,7 +27,7 @@ import { realmOf } from "./realms.js";
 
 const OWN = "kingdomsatwar:", OVERWORLD = "minecraft:overworld", SHADOW = `${OWN}shadow_world`, FAE = `${OWN}fae_realm`, VOID = `${OWN}the_void`, ABYSS = `${OWN}the_abyss`,
   URMEER = `${OWN}urmeer`;
-/** Alle Tore der Welt. rifts: { k: void|abyss, d: Welt, at: [x, y, z] Unterkante, a: Achse, to: { d, at } }; fae, tide: { d, at, a }; shadow: Mitte des Gegentors */
+/** Alle Tore der Welt. rifts: { k: void|abyss, d: Welt, at: [x, y, z] Unterkante, a: Achse, to: { d, at } }; fae, tide: { d, at, a, to: Unterkante des Tors drüben }; shadow: Mitte des Gegentors */
 const gates = book("kaw:tore", () => ({ rifts: [], fae: [], tide: [], shadow: null }));
 const spot = ([x, y, z]) => ({ x, y, z }), list = ({ x, y, z }) => [Math.floor(x), Math.floor(y), Math.floor(z)];
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -84,7 +84,8 @@ async function throughShadow(player) {
 
 // ---- Feentor und Gezeitentor: dieselbe Stelle der anderen Welt
 const LINKS = { fae: { home: FAE, veil: `${OWN}fae_portal`, reach: 48 }, tide: { home: URMEER, veil: `${OWN}tide_gate`, reach: 64 } };
-const nearestGate = (kind, dimension, at) => gates.data[kind].filter(g => g.d === dimension && flat(spot(g.at), at) <= LINKS[kind].reach).sort((a, b) => flat(spot(a.at), at) - flat(spot(b.at), at))[0];
+const nearestGate = (kind, dimension, at, fits = () => true) => gates.data[kind].filter(g => g.d === dimension && flat(spot(g.at), at) <= LINKS[kind].reach && fits(g))
+  .sort((a, b) => flat(spot(a.at), at) - flat(spot(b.at), at))[0];
 /** Der unterste Block in der Mitte des Schleiers, zu dem `at` gehört. */
 function footOf(dimension, at, axis, veil) {
   const has = p => see(dimension, p)?.typeId === veil;
@@ -100,15 +101,28 @@ function footOf(dimension, at, axis, veil) {
 async function throughFrame(player, kind, at, axis) {
   const { home, veil } = LINKS[kind], from = player.dimension.id, to = from === home ? OVERWORLD : home, foot = footOf(player.dimension, at, axis, veil);
   // das Tor, durch das man geht, merken (das im Versunkenen Tempel entsteht von selbst)
-  if (!gates.data[kind].some(g => g.d === from && far(spot(g.at), foot) < 4)) {
-    gates.data[kind].push({ d: from, at: list(foot), a: axis });
+  let own = gates.data[kind].find(g => g.d === from && far(spot(g.at), foot) < 4);
+  if (!own) {
+    gates.data[kind].push((own = { d: from, at: list(foot), a: axis }));
     gates.touch();
   }
+  // Das nächste drüben; lag der Ankunftsplatz weiter weg, das Tor, mit dem es verbunden ist (sonst entstünde bei jeder Reise ein neues) – oder eines am Ankunftsplatz, das noch niemandem gehört
+  const partner = () => own.to && gates.data[kind].find(g => g.d === to && far(spot(g.at), spot(own.to)) < 4);
+  const next = place => nearestGate(kind, to, foot) ?? partner() ?? (place && nearestGate(kind, to, place, g => !g.to || far(spot(g.to), foot) < 4));
+  const join = gate => {
+    if (own.to?.join() === gate.at.join() && gate.to) return;
+    own.to = gate.at;
+    gate.to ??= own.at;
+    gates.touch();
+  };
   const link = async (dimension, place) => {
-    for (let gate = nearestGate(kind, to, foot); gate; gate = nearestGate(kind, to, foot)) {
+    for (let gate = next(place); gate; gate = next(place)) {
       const found = see(dimension, spot(gate.at));
       if (!found && gate !== known) break;
-      if (found?.typeId === veil) return before(dimension, spot(gate.at), gate.a);
+      if (found?.typeId === veil) {
+        join(gate);
+        return before(dimension, spot(gate.at), gate.a);
+      }
       // verfallen: Jemand hat den Rahmen abgebaut
       gates.data[kind].splice(gates.data[kind].indexOf(gate), 1);
       gates.touch();
@@ -119,11 +133,12 @@ async function throughFrame(player, kind, at, axis) {
     if (kind === "fae") await work(faeGate(dimension, base, axis, to === FAE ? `${OWN}faestone_bricks` : "minecraft:stone_bricks"), "Feentor");
     else await work(tideGate(dimension, base, axis), "Gezeitentor");
     const built = kind === "fae" ? base : { ...base, y: base.y + 1 };
-    gates.data[kind].push({ d: to, at: list(built), a: axis });
-    gates.touch();
+    const gate = { d: to, at: list(built), a: axis };
+    gates.data[kind].push(gate);
+    join(gate);
     return before(dimension, built, axis);
   };
-  const known = nearestGate(kind, to, foot);
+  const known = next();
   const goal = await cross(player, to, known ? spot(known.at) : foot, link);
   if (goal && player.isValid) soundTo(player, kind === "fae" ? "kingdomsatwar:block.fae_portal.travel" : "CONDUIT_ACTIVATE", { volume: 0.8, pitch: 1.12 });
   return goal;

@@ -58,6 +58,7 @@ probe("Reise zu zweit", async ({ ok, player, dimension, at, wait }) => {
   };
   let marks = [];
   watchTravel((name, what) => what === "los" && !marks.length ? (marks = [[name, Date.now()]]) : marks[0]?.[0] === name && marks.push(`${what} ${((Date.now() - marks[0][1]) / 1000).toFixed(1)}`));
+  const kept = JSON.stringify(allGates());
   const WAYS = [
     ["fae", `${OWN}fae_realm`, () => work(faeGate(dimension, base, "x", "minecraft:stone_bricks"), "Feentor"), 0],
     ["tide", `${OWN}urmeer`, () => work(tideGate(dimension, { ...base, y: base.y - 1 }, "x"), "Gezeitentor"), 0],
@@ -98,6 +99,7 @@ probe("Reise zu zweit", async ({ ok, player, dimension, at, wait }) => {
       console.warn(`[KAW] ${name} zurück: ${home.map(s => seconds(s.gone))}, Boden nach ${home.map(s => seconds(s.stand))}, ${away.toFixed(1)} Blöcke auseinander, ${home[0].at ? Math.hypot(home[0].at.x - veil.x, home[0].at.z - veil.z).toFixed(1) : "?"} vom Tor`);
       ok(home.every(s => s.stand !== undefined && !s.hurt), `${name}: Rückweg`);
       ok(away < 6, `${name} zurück: ${away.toFixed(0)} Blöcke auseinander`);
+      if (name !== "shadow") ok(home[0].at && Math.hypot(home[0].at.x - veil.x, home[0].at.z - veil.z) < 6, `${name} zurück: nicht am eigenen Tor`);      // (das Schattentor führt immer ans Siegel)
       // noch einmal hin: Jetzt gibt es alles schon
       await wait(20);
       for (const { me } of pair) me.teleport({ x: at.x + 4.5, y: at.y, z: at.z + 4.5 });
@@ -105,6 +107,7 @@ probe("Reise zu zweit", async ({ ok, player, dimension, at, wait }) => {
       const again = await step(pair, veil, to, 1200);
       console.warn(`[KAW] ${name} zweites Mal: drüben nach ${again.map(s => seconds(s.gone))}, ${far(again).toFixed(1)} auseinander, ${again[0].at ? Math.hypot(again[0].at.x - spot.x, again[0].at.z - spot.z).toFixed(1) : "?"} von der ersten Ankunft`);
       ok(again.every(s => s.stand !== undefined) && far(again) < 6, `${name}: zweites Mal`);
+      ok(count() - before === made, `${name}: beim zweiten Mal entstanden ${count() - before - made} weitere Tore`);
     }, "probe");
     for (const { me } of pair) me.teleport({ x: at.x + 4.5, y: at.y, z: at.z + 4.5 }, { dimension });
     await wait(30);
@@ -112,4 +115,5 @@ probe("Reise zu zweit", async ({ ok, player, dimension, at, wait }) => {
   const wanted = { fae: 2, tide: 2, void: 1, abyss: 1, shadow: 1 };
   for (const [name, made] of rows) ok(made === wanted[name], `${name}: ${made} neue Tore statt ${wanted[name]}`);
   clear();
+  Object.assign(allGates(), JSON.parse(kept));                // (die nächste Probe an diesem Platz soll ihre Tore selbst bauen)
 }, { seconds: 600 });
