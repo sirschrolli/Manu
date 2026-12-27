@@ -5,6 +5,7 @@ import { probe } from "./lib/probe.js";
 import { count } from "./lib/gelaende.js";
 import { written } from "../core/lands.js";
 import { haunt } from "../mobs/haunts.js";
+import { unloaded } from "../mobs/spots.js";
 import { RULES } from "../world/generated/rules.js";
 import { SITES } from "../world/generated/sites.js";
 import { withLoaded } from "../world/load.js";
@@ -46,8 +47,15 @@ probe("Nether", async ({ ok, equal }) => {
       for (const id of wanted) ok(many[id] > 0, `${place.kind} hat kein ${id}`);
       if (kind !== "ash_forge") return;
       // In der Festung erschienen Lohen und Witherskelette immer wieder (Ruten, Schädel): So muss es in der Aschenesse auch sein
-      const came = {};
-      for (let i = 0; i < 160 && !(came["minecraft:blaze"] && came["minecraft:wither_skeleton"]); i++) for (const entity of haunt(place)) {
+      const came = {}, once = () => {
+        try {
+          return haunt(place);
+        } catch (error) {
+          if (unloaded(error)) return [];                                    // (am Rand des Geladenen – wie im Spiel: dieses Mal eben niemand)
+          throw error;
+        }
+      };
+      for (let i = 0; i < 160 && !(came["minecraft:blaze"] && came["minecraft:wither_skeleton"]); i++) for (const entity of once()) {
         came[entity.typeId] = (came[entity.typeId] ?? 0) + 1;
         entity.remove();
       }
