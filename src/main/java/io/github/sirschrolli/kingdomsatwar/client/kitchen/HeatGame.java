@@ -66,7 +66,7 @@ final class HeatGame extends CookingGame {
     }
 
     float halfWidth() {
-        return 0.09f * this.leeway;
+        return 0.11f * this.leeway;
     }
 
     float heat() {
@@ -84,10 +84,11 @@ final class HeatGame extends CookingGame {
         }
         while (!this.gusts.isEmpty() && this.time >= this.gusts.get(0)) {
             this.gusts.remove(0);
-            this.velocity += (this.random.nextBoolean() ? 1.0f : -1.0f) * (0.25f + this.random.nextFloat() * 0.2f);
+            this.velocity += (this.random.nextBoolean() ? 1.0f : -1.0f) * (0.1f + this.random.nextFloat() * 0.1f);
         }
-        this.velocity += (this.pressed ? 1.9f : -1.3f) * dt;
-        this.velocity *= (float) Math.pow(0.3, dt);
+        // (seit 1.1 ein trägeres Feuer: Mit 1,9 und 1,3 schoss es beim kleinsten Druck durch das Feld, meisterhaft backte fast niemand)
+        this.velocity += (this.pressed ? 0.9f : -0.65f) * dt;
+        this.velocity *= (float) Math.pow(0.15, dt);
         this.heat += this.velocity * dt;
         if (this.heat <= 0.0f || this.heat >= 1.0f) {
             this.heat = Mth.clamp(this.heat, 0.0f, 1.0f);
