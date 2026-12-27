@@ -221,7 +221,7 @@ final class Fix11WesenGameTests {
         return player.getMainHandItem().getCount() == 7;
     }
 
-    /** Ein Pferd ist erst beim siebten Mal zahm, wenn es seinen Reiter hinnehmen will; der Papagei frisst die Körner und merkt es sich. */
+    /** Ein Pferd ist erst beim siebten Mal zahm, wenn es seinen Reiter hinnehmen will; Papagei und Sternenrochen fressen und merken es sich. */
     private static void tamingHorse(GameTestHelper helper) {
         yard(helper);
         ServerPlayer player = player(helper, "test-taming-horse", helper.absoluteVec(new Vec3(4.5, 1, 1.5)), 0.0f);
@@ -235,6 +235,17 @@ final class Fix11WesenGameTests {
         var parrot = helper.spawnWithNoFreeWill(ModEntities.PARROT.get(), new BlockPos(6, 1, 5));
         helper.assertTrue(offer(player, parrot, Items.WHEAT_SEEDS), "der Papagei frisst die Körner nicht");
         helper.assertTrue(parrot.isTame() || Taming.attempts(parrot) == 1, "der Papagei merkt sich den Versuch nicht");
+        // der Sternenrochen ist in Minecraft kein Tier, zu zähmen ist er trotzdem
+        var ray = helper.spawnWithNoFreeWill(ModEntities.STAR_RAY.get(), new BlockPos(2, 2, 5));
+        var bloom = io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.VOID_BLOOM.asItem();
+        helper.assertTrue(offer(player, ray, bloom), "der Sternenrochen frisst die Leerenblüte nicht");
+        helper.assertTrue(ray.isTamed() || Taming.attempts(ray) == 1, "der Sternenrochen merkt sich den Versuch nicht");
+        int blooms = 1;
+        while (!ray.isTamed() && blooms < 40) {
+            offer(player, ray, bloom);
+            blooms++;
+        }
+        helper.assertTrue(ray.isTamed() && blooms <= 18, "der Sternenrochen ist nach " + blooms + " Leerenblüten " + (ray.isTamed() ? "erst zahm" : "noch wild"));
         leave(player);
         helper.succeed();
     }

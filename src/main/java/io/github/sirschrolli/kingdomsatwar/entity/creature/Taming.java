@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
@@ -34,7 +35,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * Aussicht steigt mit jedem, und spätestens beim Doppelten des Mittels gelingt es.
  *
  * <ul>
- *   <li>Unsere eigenen Tiere fragen {@link #wins} statt selbst zu würfeln.</li>
+ *   <li>Unsere eigenen Tiere (auch der Sternenrochen) fragen {@link #wins} statt selbst zu würfeln.</li>
  *   <li>Katze, Papagei, Nautilus (und ein Wolf von Minecraft) würfeln in ihrer eigenen Klasse: Ihnen kommt {@link #onOffer} zuvor.</li>
  *   <li>Pferd, Esel, Lama, Mammut und Elch wollen {@link #RIDES} Ritte hinnehmen statt eines, der Ozelot drei Fische.</li>
  *   <li>Der Wildwolf zählt seine Knochen selbst ({@code WildWolf}). Drachen bleiben, wie sie sind: Sie schlüpfen.</li>
@@ -65,7 +66,7 @@ public final class Taming {
     }
 
     /** Wie viele vergebliche Versuche dieses Tier schon erlebt hat. */
-    public static int attempts(Animal animal) {
+    public static int attempts(Mob animal) {
         return animal.hasData(ModAttachments.TAMING) ? animal.getData(ModAttachments.TAMING) : 0;
     }
 
@@ -73,9 +74,9 @@ public final class Taming {
 
     /**
      * Ein Versuch, {@code animal} zu zähmen ({@code odds}: bis 1.0 gelang einer von so vielen). Gibt zurück, ob es gelingt – das Ereignis von
-     * NeoForge ist dann schon gemeldet; zahm machen muss es, wer fragt.
+     * NeoForge ist dann schon gemeldet (für alles, was in Minecraft ein Tier ist – der Sternenrochen nicht); zahm machen muss es, wer fragt.
      */
-    public static boolean wins(Animal animal, Player player, int odds) {
+    public static boolean wins(Mob animal, Player player, int odds) {
         if (player.hasInfiniteMaterials()) {
             return animal.getRandom().nextInt(odds) == 0 && allowed(animal, player);
         }
@@ -92,7 +93,10 @@ public final class Taming {
         return false;
     }
 
-    private static boolean allowed(Animal animal, Player player) {
+    private static boolean allowed(Mob mob, Player player) {
+        if (!(mob instanceof Animal animal)) {
+            return true;
+        }
         rolled = true;
         try {
             return !EventHooks.onAnimalTame(animal, player);
@@ -101,7 +105,7 @@ public final class Taming {
         }
     }
 
-    private static void tell(Player player, Animal animal, String key, Object... more) {
+    private static void tell(Player player, Mob animal, String key, Object... more) {
         Object[] args = new Object[more.length + 1];
         args[0] = animal.getDisplayName();
         System.arraycopy(more, 0, args, 1, more.length);

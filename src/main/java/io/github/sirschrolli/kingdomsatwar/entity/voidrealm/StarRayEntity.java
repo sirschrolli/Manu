@@ -236,7 +236,7 @@ public class StarRayEntity extends PathfinderMob {
             }
             stack.consume(1, player);
             if (this.level() instanceof ServerLevel level) {
-                if (this.random.nextInt(3) == 0) {
+                if (io.github.sirschrolli.kingdomsatwar.entity.creature.Taming.wins(this, player, 3)) {
                     this.entityData.set(DATA_TAMED, true);
                     this.owner = player.getUUID();
                     this.setPersistenceRequired();
