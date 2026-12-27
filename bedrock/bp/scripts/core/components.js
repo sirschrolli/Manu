@@ -1,6 +1,7 @@
 // Eigene Bausteine für Gegenstände, Blöcke und Befehle. Sie müssen beim Start angemeldet sein, noch bevor die Welt da ist – darum sammelt
 // dieses Modul sie ein und meldet sie auf einmal an. Im JSON steht der Baustein mit seinen Werten: "kingdomsatwar:heal": { "amount": 4 }.
-import { system } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
+import { again, occupied } from "./press.js";
 import { guard } from "./time.js";
 
 const items = new Map();
@@ -34,10 +35,38 @@ export function item(id, handler) {
 /** Hat schon jemand diesen Baustein angemeldet? `kind`: "item" oder "block". */
 export const known = (kind, id) => (kind === "item" ? items : blocks).has(id);
 
-export function block(id, handler) {
+/** Ein Druck auf die Benutzen-Taste tut an jedem Block nur einmal etwas, und solange er ein Fenster vor sich hat, keiner (core/press.js). */
+const once = fn => (event, data) => (event.player && (occupied(event.player) || again(event.player, event.block)) ? undefined : fn(event, data));
+
+/** Bausteine, deren Block man benutzt -> tut er mit diesen Werten überhaupt etwas (`hears`)? */
+const used = new Map();
+/** `holds`: Mit gehaltener Taste geschieht es immer weiter (einen Vorrat füllen). `hears(params)`: Nicht jeder Block mit diesem Baustein hört auf Antippen. */
+export function block(id, { onPlayerInteract: use, ...handler }, { holds = false, hears = () => true } = {}) {
   if (done) throw new Error(`${id} kommt zu spät`);
-  blocks.set(id, wrap(id, handler, calm));
+  blocks.set(id, wrap(id, use ? { ...handler, onPlayerInteract: holds ? use : once(use) } : handler, calm));
+  if (use) used.set(id, hears);
 }
+
+/** Welcher Baustein dieses Blocks auf Antippen hört: [Kennung, Werte] – oder nichts. */
+function listener(at) {
+  if (!at.typeId.startsWith("kingdomsatwar:")) return undefined;
+  const id = [...used.keys()].find(one => at.hasComponent(one)), params = id && at.getComponent(id).customComponentParameters.params;
+  return id && used.get(id)(params) ? [id, params] : undefined;
+}
+/** Tut dieser Block der Mod etwas, wenn man ihn antippt? */
+export const usable = block => !!listener(block);
+
+// Hält er einen Eimer, erfährt ein eigener Block nichts vom Antippen: Das Spiel gösse das Wasser daneben aus – und der Braukessel bliebe leer. Dann sagen wir es ihm
+// selbst. (Geduckt gießt man wie immer aus; was ein eigenes Fach hat, öffnet das Spiel.)
+export function bucketAt(event) {
+  const { player, block: at, blockFace: face, faceLocation, itemStack } = event, { typeId } = at;
+  if (event.cancel || player.isSneaking || !/bucket$/.test(itemStack?.typeId ?? "") || at.getComponent("minecraft:inventory")) return;
+  const [id, params] = listener(at) ?? [];
+  if (!id) return;
+  event.cancel = true;
+  system.run(() => player.isValid && at.isValid && at.typeId === typeId && blocks.get(id).onPlayerInteract({ player, block: at, dimension: at.dimension, face, faceLocation }, { params }));
+}
+world.beforeEvents.playerInteractWithBlock.subscribe(guard("Eimer am Block", bucketAt));
 
 /** Ein eigener Befehl: `command({ name: "kingdomsatwar:chronik", description, permissionLevel }, (origin, …args) => …)`. */
 export function command(definition, run) {

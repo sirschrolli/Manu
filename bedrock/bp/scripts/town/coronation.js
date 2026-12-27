@@ -1,12 +1,12 @@
 // Die Krönung: Wer Nyxar besiegt hat, eine Stadt regiert, legendär ist und einen Thronsaal hat, setzt sich mit der Königskrone auf den eigenen
 // Thron – dann läuten die Glocken, die Bürger versammeln sich, Feuerwerk steigt auf, und er ist gekrönt.
-import { system, world } from "@minecraft/server";
+import { system } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
 import { emit, on } from "../core/bus.js";
 import { particle, sound } from "../core/fx.js";
 import { bodyOf } from "../core/mind.js";
 import { actionbar, join, t, tell, title } from "../core/text.js";
-import { guard, report } from "../core/time.js";
+import { report } from "../core/time.js";
 import { walkTo } from "../core/walk.js";
 import { citizensOf } from "./citizens.js";
 import { spot, planOf } from "./plans.js";
@@ -51,12 +51,8 @@ export function sit(player, at) {
   tell(player, "§6", t("message.kingdomsatwar.crown.begins"));
   ceremony(player, town, at).catch(error => report("Krönung", error)).finally(() => running.delete(player.id));
 }
-world.beforeEvents.playerInteractWithBlock.subscribe(guard("Krönung", event => {
-  if (event.block.typeId !== THRONE || !event.isFirstEvent) return;
-  const { player, block } = event, at = { ...block.location };
-  system.run(() => player.isValid && sit(player, at));
-}));
-on("sat", ({ player, block }) => sit(player, { ...block.location }));
+// (nur, wer wirklich sitzt: Das Antippen selbst zu fragen sagte einem echten Spieler alles zweimal, was ihm zur Krönung noch fehlt)
+on("sat", ({ player, block, id }) => id === THRONE && sit(player, { ...block.location }));
 
 async function ceremony(player, town, at) {
   const { dimension } = player, throne = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };

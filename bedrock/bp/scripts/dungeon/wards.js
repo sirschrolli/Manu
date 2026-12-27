@@ -6,6 +6,7 @@ import { answer } from "../core/bus.js";
 import { give } from "../core/effects.js";
 import { everyone } from "../core/everyone.js";
 import { sound } from "../core/fx.js";
+import { handy } from "../core/handy.js";
 import { actionbar, t } from "../core/text.js";
 import { every, guard } from "../core/time.js";
 import { standNear } from "../core/walk.js";
@@ -67,14 +68,12 @@ answer("may_break", ({ player, block }) => (block?.isValid === false || !block ?
 /** Was etwas in die Welt setzt, obwohl es kein Block ist. */
 const TOOLS = /(water|lava|snow|fish|axolotl|tadpole|cod|salmon|puffer)[a-z_]*bucket$|flint_and_steel$|fire_charge$|_spawn_egg$|boat$|minecart$|end_crystal$|armor_stand$|item_frame$|painting$|_seeds$|bone_meal$/;
 const isBlock = id => !!BlockTypes.get(id);
-/** Setzt er damit etwas? (An Truhen, Hebeln, Türen tut die Hand etwas anderes, solange er sich nicht duckt.) */
-const HANDY = /chest$|barrel$|lever$|_button$|_door$|trapdoor$|fence_gate$|_table$|furnace$|smoker$|anvil$|grindstone$|bell$|lectern$|altar$|shrine$|well$|book$|sconce$|idol$|symbol_stone$|mirror$|shelf$|jukebox$|noteblock$|cauldron$|brewing_stand$|pot$/;
 world.beforeEvents.playerInteractWithBlock.subscribe(guard("Bann: Setzen", event => {
   const { player, itemStack, block } = event;
   if (!itemStack || !bound(player)) return;
   const { typeId } = itemStack, block_ = isBlock(typeId);
   if (!block_ && !TOOLS.test(typeId)) return;
-  if (HANDY.test(block.typeId) && !player.isSneaking) return;
+  if (handy(player, block)) return;
   const ward = wardAt(block.dimension, block.location);
   if (!ward || (ward.torches && TORCH.test(typeId))) return;
   event.cancel = true;

@@ -40,7 +40,7 @@ component("kingdomsatwar:station", {
   onBreak({ block, brokenBlockPermutation }, { params }) {
     return block.typeId !== brokenBlockPermutation.type.id ? call("gone", params.name, { block, permutation: brokenBlockPermutation }) : undefined;
   },
-});
+}, { hears: ({ name }) => !!stations.get(name)?.use });
 /** Eigener Baustein, weil das Spiel jeden Block mit onTick beanstandet, der kein „minecraft:tick“ hat. */
 component("kingdomsatwar:station_tick", { onTick: ({ block }, { params }) => call("tick", params.name, { block }) });
 

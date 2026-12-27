@@ -2,6 +2,7 @@
 // Ducken + Antippen dreht ihn (beim Burgplan: nächster Baustein). Alles geht am Handy mit einem Finger.
 import { ItemStack, MolangVariableMap, system, world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
+import { handy } from "../core/handy.js";
 import { nameOf as blockName } from "../core/icons.js";
 import { drawn, form, list, turnsOf } from "../core/menu.js";
 import { lookedAt } from "../core/ray.js";
@@ -328,7 +329,8 @@ function build(player, view) {
 
 world.beforeEvents.playerInteractWithBlock.subscribe(guard("Bauplan", event => {
   const { player, itemStack, block, blockFace } = event;
-  if (itemStack?.typeId !== BLUEPRINT || block.typeId === "kingdomsatwar:town_banner") return;
+  // (Türen, Truhen und das Banner gehen auch mit dem Plan in der Hand auf, wie in Java)
+  if (itemStack?.typeId !== BLUEPRINT || handy(player, block)) return;
   event.cancel = true;
   if (event.isFirstEvent) system.run(() => player.isValid && tap(player, { block, face: blockFace }));
 }));

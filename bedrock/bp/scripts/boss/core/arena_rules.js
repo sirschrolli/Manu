@@ -4,6 +4,7 @@
 import { BlockTypes, GameMode, system, world } from "@minecraft/server";
 import { ask } from "../../core/bus.js";
 import { hand } from "../../core/coins.js";
+import { handy } from "../../core/handy.js";
 import { actionbar, t, tell } from "../../core/text.js";
 import { guard, report, soon } from "../../core/time.js";
 import { cutsWeb } from "../../core/webs.js";
@@ -32,7 +33,7 @@ const AWAY = new Set(["minecraft:ender_pearl", "minecraft:chorus_fruit"]);
 world.beforeEvents.playerBreakBlock.subscribe(guard("Regeln der Arena", event => void (cutsWeb(event) || deny(event, event.player, event.block.location, true))));
 world.beforeEvents.playerInteractWithBlock.subscribe(guard("Regeln der Arena", event => {
   const { itemStack, player, block } = event;
-  if (itemStack && (PLACES.test(itemStack.typeId) || BlockTypes.get(itemStack.typeId))) deny(event, player, block.location);
+  if (itemStack && !handy(player, block) && (PLACES.test(itemStack.typeId) || BlockTypes.get(itemStack.typeId))) deny(event, player, block.location);
 }));
 world.beforeEvents.itemUse.subscribe(event => {
   if (AWAY.has(event.itemStack?.typeId) && !arenaWorld(event.source.dimension)) deny(event, event.source, event.source.location);

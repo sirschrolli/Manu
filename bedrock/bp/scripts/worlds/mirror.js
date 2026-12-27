@@ -6,6 +6,7 @@ import { emit } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { everyoneIn } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
+import { handy } from "../core/handy.js";
 import { dismount } from "../core/riding.js";
 import { book } from "../core/store.js";
 import { actionbar, t } from "../core/text.js";
@@ -246,8 +247,8 @@ world.beforeEvents.playerBreakBlock.subscribe(guard("Spiegel", event => {
   else if (block.typeId === OLD && !block.permutation.getState("kaw:cracked")) event.cancel = true;
 }));
 world.beforeEvents.playerInteractWithBlock.subscribe(guard("Spiegel", event => {
-  const { itemStack, player } = event;
-  if (!itemStack || player.dimension.id !== REALM || creative(player)) return;
+  const { itemStack, player, block } = event;
+  if (!itemStack || player.dimension.id !== REALM || creative(player) || handy(player, block)) return;
   if (PLACES.test(itemStack.typeId) || BlockTypes.get(itemStack.typeId)) forbid(event, player);
 }));
 world.beforeEvents.explosion.subscribe(event => {

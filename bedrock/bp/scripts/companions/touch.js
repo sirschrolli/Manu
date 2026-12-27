@@ -21,8 +21,16 @@ export function touch(ids, list) {
   for (const id of [ids].flat()) rules.set(id, [...(rules.get(id) ?? []), ...list]);
 }
 
-const lately = new Map();                                                    // Wesen -> wann zuletzt angetippt (gedrückt halten zählt einmal)
-const PAUSE = 5;
+/** Wesen -> { at: wann zuletzt angetippt, acted: wann zuletzt etwas geschah } */
+const lately = new Map();
+/** Was dichter aufeinander folgt (Ticks), ist die gehaltene Taste: Sie zählt einmal und erst nach einer Sekunde wieder. Wer Futter oder Knochen gibt, klickt aber gern, so
+ *  schnell er kann – das kommt genauso dicht. Da zählt es alle acht Ticks, sonst nähme das Tier nur das erste Stück. */
+const PAUSE = 5, SECOND = 20, SERVES = 8, GIVES = new Set(["bone", "feed", "gem", "treat", "repair"]);
+export function counts(entity, rule) {
+  const tick = now(), last = lately.get(entity.id), holds = !!last && tick - last.at <= PAUSE && tick - last.acted < (GIVES.has(rule.name) ? SERVES : SECOND);
+  lately.set(entity.id, { at: tick, acted: holds ? last.acted : tick });
+  return !holds;
+}
 const handOf = player => player.getComponent("minecraft:equippable")?.getEquipment("Mainhand");
 
 function find(entity, player, item, only) {
@@ -50,16 +58,14 @@ world.beforeEvents.playerInteractWithEntity.subscribe(guard("Antippen", event =>
   const rule = find(target, player, itemStack);
   if (!rule) return;
   event.cancel = true;
-  const last = lately.get(target.id);
-  lately.set(target.id, now());
-  if (last === undefined || now() - last > PAUSE) run(rule, target, player);
+  if (counts(target, rule)) run(rule, target, player);
 }));
 
 // Der zweite Weg über das Verhalten: Simulierte Spieler lösen das Ereignis oben nicht aus.
 world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
   if (!eventId.startsWith("kaw:touch_") || !entity.isValid || !rules.has(entity.typeId)) return;
-  if (now() - (lately.get(entity.id) ?? -100) <= PAUSE) return;
-  lately.set(entity.id, now());
+  if (now() - (lately.get(entity.id)?.at ?? -100) <= PAUSE) return;
+  lately.set(entity.id, { at: now(), acted: now() });
   const player = entity.dimension.getPlayers({ location: entity.location, maxDistance: 12 }).sort((a, b) => dist(a.location, entity.location) - dist(b.location, entity.location))[0];
   const rule = player && find(entity, player, handOf(player), eventId.slice(10));
   if (rule) run(rule, entity, player);
@@ -82,9 +88,7 @@ onDamage("Antippen am Handy", 1, hit => {
   if (!own && !(rule && TREATS.has(rule.name))) return;
   hit.cancel = true;
   if (strikes || mountBelow(attacker)?.id === target.id) return;
-  const last = lately.get(target.id);
-  lately.set(target.id, now());
-  if (last !== undefined && now() - last <= PAUSE) return;
+  if (!counts(target, rule ?? {})) return;
   if (rule) run(rule, target, attacker);
   else if (!attacker.isSneaking && !TACK.test(weapon?.typeId ?? "")) soon(() => target.isValid && attacker.isValid && !mountBelow(attacker) && target.getComponent("minecraft:rideable")?.addRider(attacker), "Aufsitzen am Handy");
 });

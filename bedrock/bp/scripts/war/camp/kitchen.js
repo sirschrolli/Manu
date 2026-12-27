@@ -106,7 +106,7 @@ block("kingdomsatwar:field_kitchen", {
     if (Math.random() < 0.3) sound(dimension, "block.campfire.crackle", b.location, { volume: 0.7, pitch: 0.6 + Math.random() * 0.7 });
     if (b.permutation.getState("kaw:stew")) particle(dimension, "white_smoke", { x: x + 0.5, y: y + 0.8, z: z + 0.5 }, { count: 2, spread: 0.12, speed: 0.02 });
   },
-});
+}, { holds: true });
 // Geduckt mit Essen in der Hand meldet der Block nichts: Dann geht es über das Ereignis der Welt
 world.beforeEvents.playerInteractWithBlock.subscribe(guard("Feldküche", event => {
   const { player, block: b, isFirstEvent } = event;

@@ -5,6 +5,7 @@ import { BAR, FEET, FIRST_ICON, ICONS, PAGES, PAPER, PLACES, SIZE, VEIL, STONES 
 import { onGamepad, onTouch } from "./device.js";
 import { ink } from "./ink.js";
 import { measured } from "./lag.js";
+import { windowsOf } from "./press.js";
 import { refresh } from "./screen.js";
 import { report } from "./time.js";
 import { join, raw, suited, t } from "./text.js";
@@ -25,9 +26,34 @@ export const clearAnswers = () => prepared.clear();
 let seen;
 export const watchWindows = fn => void (seen = fn);
 
+/** Spieler -> [{ name, since }]: welche unserer Fenster er offen hat oder gleich bekommt, und seit wann (Tick) */
+const open = new Map(), engaged = new Set();
 /** Wer gerade eines unserer Fenster offen hat oder in ein Minispiel vertieft ist (der Erzähler wartet solange). */
-const open = new Set(), engaged = new Set();
 export const windowOpen = player => open.has(player.id) || engaged.has(player.id);
+/** Bis das Fenster über einen Realm auf seinem Bildschirm steht, vergeht eine Viertelsekunde: So lange (Ticks, reichlich) kann noch ankommen, was er davor gedrückt hat. */
+const UNDERWAY = 40;
+const underway = ({ since }) => system.currentTick - since < UNDERWAY;
+// Solange gilt kein Antippen. Kommt später noch eines, hat er gar kein Fenster vor sich: Dann ging es unterwegs verloren.
+windowsOf(player => {
+  const own = open.get(player.id);
+  if (!own || own.some(underway)) return !!own;
+  open.delete(player.id);
+  return false;
+});
+/** Woran man dasselbe Fenster erkennt: an der Überschrift, eine Frage auch an ihrem Text. */
+const nameOf = ({ title, body, way }) => JSON.stringify(way ? [title, body] : title);
+/** Kommt dieses Fenster gerade erst? Dann hat er noch einmal geklickt oder die Taste gehalten, und ein zweites ginge auf, sobald er das erste schließt. */
+const coming = (player, name) => open.get(player.id)?.some(one => one.name === name && underway(one)) ?? false;
+/** Merkt sich, dass es offen ist; was zurückkommt, vergisst es wieder. */
+function opened(player, name) {
+  const mine = { name, since: system.currentTick };
+  open.set(player.id, [...open.get(player.id) ?? [], mine]);
+  return () => {
+    const rest = open.get(player.id)?.filter(one => one !== mine) ?? [];
+    if (rest.length) open.set(player.id, rest);
+    else open.delete(player.id);
+  };
+}
 /** Ein Minispiel beginnt oder endet: Es braucht die Zeile über der Schnellleiste und die ganze Aufmerksamkeit. */
 export const engage = (player, on) => void (on ? engaged.add(player.id) : engaged.delete(player.id));
 
@@ -56,12 +82,12 @@ const HASTY = 5;
 /** Spieler -> Tick, in dem er zuletzt etwas gewählt hat */
 const chose = new Map();
 /** Zeigt ein Formular, bis er wirklich etwas gewählt hat, und gibt die Nummer zurück. `quick`: ein Knopf, der auch gleich noch einmal gedrückt werden darf. */
-async function pick(form, player, { quick, takes = () => true } = {}) {
+async function pick(form, player, name, { quick, takes = () => true } = {}) {
   const inOurs = !!look.of(player);
   let follows = system.currentTick - (chose.get(player.id) ?? -100) < 2 * HASTY;
   for (;;) {
     let since;
-    const selection = (await show({ show: to => ((since = system.currentTick), form.show(to)) }, player))?.selection;
+    const selection = (await show({ show: to => ((since = system.currentTick), form.show(to)) }, player, name))?.selection;
     if (selection === undefined) {
       if (inOurs && player.isValid) look.closed?.(player);
       return undefined;
@@ -73,12 +99,12 @@ async function pick(form, player, { quick, takes = () => true } = {}) {
   }
 }
 
-async function show(form, player) {
-  open.add(player.id);
+async function show(form, player, name) {
+  const closed = opened(player, name);
   try {
     return await waitFor(form, player);
   } finally {
-    open.delete(player.id);
+    closed();
     if (player.isValid) refresh(player, 60);           // was unterwegs verloren ging, während das Fenster davor lag, kommt so noch einmal
   }
 }
@@ -325,24 +351,40 @@ async function choose(player, content) {
 /** Zeigt ein Fenster und verspricht den gewählten Eintrag (nichts: geschlossen). Eine Probe antwortet sofort, dann steht er gleich da. */
 const choice = (player, content) => (prepared.has(player.id) ? choiceNow : choiceOf)(player, content);
 async function choiceOf(player, content) {
-  if (look.of(player)) await look.first?.(player);
+  const name = nameOf(content);
+  if (coming(player, name)) return undefined;
+  if (look.of(player)) await sized(player, name);
   const { form, shown, buttons } = frame(player, content);
   seen?.(player, shown);
-  const selection = await pick(form, player, { takes: i => !!buttons[i]?.run });
+  const selection = await pick(form, player, name, { takes: i => !!buttons[i]?.run });
   return selection === undefined ? undefined : buttons[selection];
 }
+/** Vor dem allerersten Fenster die Frage nach der Größe (hero/look.js): Auch so lange ist das eigentliche schon unterwegs. */
+async function sized(player, name) {
+  const closed = opened(player, name);
+  try {
+    await look.first?.(player);
+  } finally {
+    closed();
+  }
+}
 function choiceNow(player, content) {
+  if (coming(player, nameOf(content))) return undefined;
   const { title, body, entries } = content, { shown, buttons, drawing } = frame(player, content);
   seen?.(player, shown);
   const given = [...new Set([...entries, ...buttons])].filter(entry => entry?.run && entry !== shut);
-  return answered(answer(player, { title, body, buttons: given.map(entry => ({ ...entry, icon: isBack(entry) ? signOf(entry) : entry.icon })), page: drawing, picture: content.picture, notes: entries.filter(entry => !entry?.run && entry?.text !== undefined).map(({ text }) => text) }), wanted => {
+  return answered(player, nameOf(content), answer(player, { title, body, buttons: given.map(entry => ({ ...entry, icon: isBack(entry) ? signOf(entry) : entry.icon })), page: drawing, picture: content.picture, notes: entries.filter(entry => !entry?.run && entry?.text !== undefined).map(({ text }) => text) }), wanted => {
     const chosen = typeof wanted === "number" ? given[wanted] : given.find(({ text, info }) => JSON.stringify([raw(text), info]).includes(wanted));
     if (!chosen) report("Fenster", `kein Knopf „${wanted}“, nur ${given.map(({ text }) => JSON.stringify(raw(text))).join(" ")}`);
     return chosen;
   });
 }
-/** Die Antwort einer Probe – sie darf sich auch Zeit lassen wie ein Spieler (ein Versprechen). */
-const answered = (wanted, find) => (wanted instanceof Promise ? wanted.then(late => answered(late, find)) : wanted === undefined ? undefined : find(wanted));
+/** Die Antwort einer Probe – sie darf sich auch Zeit lassen wie ein Spieler (ein Versprechen): So lange steht das Fenster offen. */
+function answered(player, name, wanted, find) {
+  if (!(wanted instanceof Promise)) return wanted === undefined ? undefined : find(wanted);
+  const closed = opened(player, name);
+  return wanted.finally(closed).then(late => answered(player, name, late, find));
+}
 
 /** Lauter Bilder: ICONS Fächer auf einer Seite, darunter dieselbe Leiste. Was kein Bild hat, wird der Knopf unten rechts (höchstens einer) – sonst bleibt es bei
  *  der Liste. Überschriften und bloßer Text stehen dann rechts unter dem Text des Fensters. */
@@ -377,13 +419,16 @@ export async function grid(player, content) {
 /** Zeigt das Raster und verspricht das gewählte Fach; eine Probe antwortet sofort. */
 const tap = (player, content) => (prepared.has(player.id) ? tapNow : tapOf)(player, content);
 async function tapOf(player, content) {
-  if (content.page !== PAGES.size) await look.first?.(player);
-  const { form, list } = board(player, content), selection = await pick(form, player, { quick: content.quick, takes: i => !!list[i]?.run });
+  const name = nameOf(content);
+  if (coming(player, name)) return undefined;
+  if (content.page !== PAGES.size) await sized(player, name);
+  const { form, list } = board(player, content), selection = await pick(form, player, name, { quick: content.quick, takes: i => !!list[i]?.run });
   return selection === undefined ? undefined : list[selection];
 }
 function tapNow(player, content) {
+  if (coming(player, nameOf(content))) return undefined;
   const { list } = board(player, content), { title, body, page } = content;
-  return answered(answer(player, { title, body, buttons: list, page }), wanted => {
+  return answered(player, nameOf(content), answer(player, { title, body, buttons: list, page }), wanted => {
     const cell = typeof wanted === "number" ? list[wanted] : list.find(({ text: own, run }) => run && JSON.stringify(raw(own ?? "")).includes(wanted));
     if (cell?.run) return cell;
     report("Fenster", `kein Knopf „${wanted}“ im gezeichneten Fenster`);
@@ -421,7 +466,8 @@ export async function form(player, { title, fields, submit }) {
   }
   if (submit !== undefined) modal.submitButton(ink(submit, "light"));
   if (prepared.has(player.id)) return answer(player, { title, fields });
-  return (await show(modal, player))?.formValues;
+  const name = nameOf({ title });
+  return coming(player, name) ? undefined : (await show(modal, player, name))?.formValues;
 }
 
 /** Ja oder nein. */
@@ -437,6 +483,6 @@ export async function confirm(player, { title, body, yes, no, picture }) {
   body = suited(player, body);
   seen?.(player, { title: ink(title, "light"), body: ink(body), yes, no });
   if (prepared.has(player.id)) return !!answer(player, { title, body, yes });
-  const message = new MessageFormData().title(ink(title, "light")).body(ink(body)).button1(ink(no, "light")).button2(ink(yes, "light"));
-  return (await show(message, player))?.selection === 1;
+  const message = new MessageFormData().title(ink(title, "light")).body(ink(body)).button1(ink(no, "light")).button2(ink(yes, "light")), name = nameOf({ title, body, way: no });
+  return !coming(player, name) && (await show(message, player, name))?.selection === 1;
 }

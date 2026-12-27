@@ -4,9 +4,14 @@
 //   touch(["kingdomsatwar:knight"], ({ entity, player, item, sneaking }) => …)      wahr oder nichts: erledigt; false: das Spiel macht weiter
 //   touch(ids, handler, { before: ({ … }) => bool })                              darf nur lesen: Ob uns dieses Antippen überhaupt angeht
 import { system, world } from "@minecraft/server";
+import { occupied } from "../core/press.js";
 import { dist } from "../core/vec.js";
 import { guard, report } from "../core/time.js";
 
+/** Wer die Taste hält, meldet sich alle vier, fünf Ticks wieder. Das zählt einmal – sonst bliebe der eben Gefesselte gleich wieder stehen – und erst nach einer
+ *  Sekunde noch einmal (so bessert man mit gehaltener Taste weiter aus). */
+const HELD = 7, SECOND = 20;
+/** „Wesen|Spieler“ -> { at: wann zuletzt angetippt, acted: wann zuletzt etwas geschah } */
 const handlers = new Map(), last = new Map();
 export function touch(ids, run, { before } = {}) {
   for (const id of [ids].flat()) {
@@ -25,10 +30,10 @@ export function consume(player, n = 1) {
 }
 
 function go(entity, player) {
-  const now = system.currentTick, key = `${entity.id}|${player.id}`;
-  if (now - (last.get(key) ?? -20) < 6) return;                           // gedrückt halten zählt einmal
-  last.set(key, now);
+  const now = system.currentTick, key = `${entity.id}|${player.id}`, before = last.get(key), holds = !!before && now - before.at < HELD && now - before.acted < SECOND;
   if (last.size > 200) last.clear();
+  last.set(key, { at: now, acted: holds ? before.acted : now });
+  if (holds || occupied(player)) return;
   system.run(() => {
     if (!entity.isValid || !player.isValid) return;
     const touched = { entity, player, item: handOf(player), sneaking: player.isSneaking };
