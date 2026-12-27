@@ -20,7 +20,7 @@ import { lagOf } from "../core/lag.js";
 import { loreLines, relore } from "../core/lore.js";
 import { list, windowOpen } from "../core/menu.js";
 import { onUse, stillHeld } from "../core/press.js";
-import { lookedAt, struck } from "../core/ray.js";
+import { groundY, lookedAt, struck } from "../core/ray.js";
 import { mountBelow } from "../core/riding.js";
 import { actionbar, join, lines, t } from "../core/text.js";
 import { every, guard, later, report, soon } from "../core/time.js";
@@ -96,7 +96,8 @@ function spotFor(player) {
   }
   const spot = { x: at.x + way.x * Math.max(0.5, far), y: at.y, z: at.z + way.z * Math.max(0.5, far) };
   const ground = footing(dimension, { ...spot, y: at.y + 0.6 }, 3);
-  if (ground && !ground.isLiquid) spot.y = Math.max(ground.y + 1, at.y - 2);
+  // (die wirkliche Oberkante: Auf einer Stufe oder einem Trampelpfad schwebte er sonst)
+  if (ground && !ground.isLiquid) spot.y = Math.max(groundY(dimension, { ...spot, y: at.y }, 0.6, 4) ?? ground.y + 1, at.y - 2);
   return spot;
 }
 
