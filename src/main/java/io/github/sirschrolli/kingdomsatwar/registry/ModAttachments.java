@@ -515,5 +515,11 @@ public final class ModAttachments {
                     .serialize(Codec.unboundedMap(Codec.STRING, Codec.INT).fieldOf("tally"), tally -> !tally.isEmpty())
                     .copyOnDeath().build());
 
+    /** Der Kalender der Jahreszeiten (an der Oberwelt; seit 1.1, geht auch an die Spieler dort). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.season.SeasonCalendar>> SEASON_CALENDAR = ATTACHMENTS.register(
+            "season_calendar", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.season.SeasonCalendar.NONE)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.season.SeasonCalendar.CODEC, io.github.sirschrolli.kingdomsatwar.season.SeasonCalendar::known)
+                    .sync(io.github.sirschrolli.kingdomsatwar.season.SeasonCalendar.STREAM_CODEC).build());
+
     private ModAttachments() {}
 }

@@ -5,7 +5,7 @@ import java.util.Locale;
 import net.minecraft.ChatFormatting;
 
 /**
- * Die vier Dorffeste (seit 2.4.3), je eines in der Mitte jeder Jahreszeit: Maifest, Sonnwendfest, Erntedankfest und Lichterfest.
+ * Die vier Dorffeste (seit 2.4.3), je eines zu jeder Jahreszeit: Maifest, Sonnwendfest, Erntedankfest und Lichterfest.
  * Jedes hat seine Farben (für die Wimpelketten über dem Dorfplatz), seinen Schmuck auf den Masten und seine Leckerei.
  */
 public enum Festival {

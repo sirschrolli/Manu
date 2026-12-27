@@ -38,7 +38,7 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * Tests der Dorffeste (2.4.3): der Kalender (am vierten Tag jeder Jahreszeit, von sieben Uhr früh bis kurz vor Mitternacht), der
+ * Tests der Dorffeste (2.4.3): der Kalender (alle acht Tage, von sieben Uhr früh bis kurz vor Mitternacht), der
  * Schmuck des Platzes (Masten nur, wo sie frei stehen, Ketten nur, wo sie frei hängen), der Festtag der Bewohner, die Leckereien
  * bei Bäcker und Wirt und das Feuerwerk. In einem eigenen Durchgang: Alle Tests feiern dasselbe Fest (das Maifest, nur für die
  * Feste – Wetter und Felder merken davon nichts); wer anderes prüft, stellt es im selben Augenblick wieder zurück, und das
@@ -84,18 +84,18 @@ final class FestivalGameTests {
         Festivals.testTime = NIGHT;
     }
 
-    /** Am vierten Tag jeder Jahreszeit – das Fest der Jahreszeit; gefeiert wird von sieben Uhr früh bis halb zwölf in der Nacht. */
+    /** Alle acht Tage, drei Tage nach Vollmond – das Fest der Jahreszeit; gefeiert wird von sieben Uhr früh bis halb zwölf in der Nacht. */
     private static void calendar(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         try {
             Map<Season, Festival> expected = Map.of(Season.SPRING, Festival.MAY, Season.SUMMER, Festival.MIDSUMMER, Season.AUTUMN, Festival.HARVEST,
                     Season.WINTER, Festival.LIGHTS);
             int festivals = 0;
-            for (long day = 0; day < Seasons.DAYS * 8; day++) {
+            for (long day = 0; day < Seasons.days() * 4; day++) {
                 Festivals.testDay = day;
                 Festivals.testTime = 6000L;
                 Festival today = Festivals.today(level);
-                boolean due = Seasons.dayOf(day) == Festivals.DAY;
+                boolean due = day % Seasons.MOON == Festivals.DAY;
                 helper.assertTrue((today != null) == due, "Tag " + day + ": Fest " + today);
                 if (today != null) {
                     festivals++;
@@ -109,9 +109,10 @@ final class FestivalGameTests {
                     helper.assertTrue(Festivals.active(level) == today, "Am späten Abend wird nicht mehr gefeiert");
                 }
                 long until = Festivals.daysUntil(day);
-                helper.assertTrue(until >= 0 && until < Seasons.DAYS && Festivals.festivalDay(day + until), "Das nächste Fest von Tag " + day);
+                helper.assertTrue(until >= 0 && until < Seasons.MOON && Festivals.festivalDay(day + until), "Das nächste Fest von Tag " + day);
             }
-            helper.assertTrue(festivals == 8, "In zwei Jahren " + festivals + " statt 8 Feste");
+            int expectedCount = Seasons.days() * 4 / Seasons.MOON;
+            helper.assertTrue(festivals == expectedCount, "In einem Jahr " + festivals + " statt " + expectedCount + " Feste");
             // außer der Reihe (Befehl): heute feiern
             Festivals.testDay = DAY + 2;
             helper.assertTrue(Festivals.today(level) == null, "Zwei Tage nach dem Fest wird gefeiert");
@@ -146,7 +147,7 @@ final class FestivalGameTests {
                 Sky.CANDY_APPLE.get(), Festival.LIGHTS, Sky.CANDIED_ALMONDS.get());
         try {
             for (Festival festival : Festival.values()) {
-                Festivals.testDay = DAY + festival.ordinal() * (long) Seasons.DAYS;
+                Festivals.testDay = Festivals.next(0L, festival);
                 Festivals.testTime = 6000L;
                 for (VillagerEntity seller : List.of(baker, innkeeper)) {
                     for (Map.Entry<Festival, Item> treat : treats.entrySet()) {

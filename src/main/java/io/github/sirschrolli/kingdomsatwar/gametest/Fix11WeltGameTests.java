@@ -1,8 +1,16 @@
 package io.github.sirschrolli.kingdomsatwar.gametest;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.festival.Festival;
+import io.github.sirschrolli.kingdomsatwar.festival.Festivals;
+import io.github.sirschrolli.kingdomsatwar.fishing.FishingContest;
+import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
+import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.season.Season;
+import io.github.sirschrolli.kingdomsatwar.season.SeasonCalendar;
 import io.github.sirschrolli.kingdomsatwar.season.Seasons;
 import io.github.sirschrolli.kingdomsatwar.season.Thaw;
+import io.netty.buffer.Unpooled;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -12,10 +20,19 @@ import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.SpawnData;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
@@ -23,12 +40,15 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * Tests zu den Wünschen für Version 1.1, was die Welt angeht: Tauwetter. Sie stellen den Tag der Jahreszeiten und laufen darum in einem
+ * Tests zu den Wünschen für Version 1.1, was die Welt angeht: Tauwetter, lange Jahreszeiten, Spawner bei Licht. Sie stellen den Tag der Jahreszeiten und laufen darum in einem
  * eigenen Durchgang.
  */
 final class Fix11WeltGameTests {
@@ -37,16 +57,113 @@ final class Fix11WeltGameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> THAW =
             ModGameTests.TEST_FUNCTIONS.register("fix11_thaw", () -> Fix11WeltGameTests::thaw);
 
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CALENDAR =
+            ModGameTests.TEST_FUNCTIONS.register("fix11_season_length", () -> Fix11WeltGameTests::calendar);
+
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPAWNERS =
+            ModGameTests.TEST_FUNCTIONS.register("fix11_lit_spawners", () -> Fix11WeltGameTests::spawners);
+
     private Fix11WeltGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event) {
         Holder<TestEnvironmentDefinition<?>> environment = event.registerEnvironment(KingdomsAtWar.id("fix11_welt"));
-        for (var test : List.of(THAW)) {
+        for (var test : List.of(THAW, CALENDAR, SPAWNERS)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
+    }
+
+    /**
+     * Ein Spawner ruft auch neben einem hellen Licht, Minecrafts Zombies wie unsere Wesen – von selbst erscheint dort niemand. Wer Wasser
+     * braucht, kommt weiter nur im Wasser, und wer dort nicht hineingehört, nicht im Wasser.
+     */
+    private static void spawners(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (int x = 0; x < 9; x++) {
+            for (int z = 0; z < 9; z++) {
+                helper.setBlock(x, 0, z, Blocks.STONE);
+            }
+        }
+        helper.setBlock(2, 1, 4, Blocks.GLOWSTONE);
+        helper.setBlock(6, 1, 6, Blocks.SPAWNER);
+        helper.setBlock(6, 0, 2, Blocks.WATER);
+        BlockPos lit = helper.absolutePos(new BlockPos(3, 1, 4));
+        BlockPos wet = helper.absolutePos(new BlockPos(6, 0, 2));
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(level.getBrightness(LightLayer.BLOCK, lit) > 10, "Der Versuch taugt nichts: Licht " + level.getBrightness(LightLayer.BLOCK, lit));
+            BaseSpawner spawner = ((SpawnerBlockEntity) level.getBlockEntity(helper.absolutePos(new BlockPos(6, 1, 6)))).getSpawner();
+            for (EntityType<? extends Mob> type : List.of(EntityTypes.ZOMBIE, ModEntities.ZOMBIE.get(), ModEntities.SKELETON.get(), ModEntities.CAVE_SPIDER.get())) {
+                String name = EntityType.getKey(type).toString();
+                helper.assertFalse(SpawnPlacements.checkSpawnRules(type, level, EntitySpawnReason.NATURAL, lit, level.getRandom()), name + " erscheint im Licht von selbst");
+                helper.assertTrue(SpawnPlacements.checkSpawnRules(type, level, EntitySpawnReason.SPAWNER, lit, level.getRandom()), "Der Spawner ruft im Licht nicht: " + name);
+                Mob mob = type.create(level, EntitySpawnReason.SPAWNER);
+                mob.snapTo(Vec3.atBottomCenterOf(lit));
+                helper.assertTrue(EventHooks.checkSpawnPositionSpawner(mob, level, EntitySpawnReason.SPAWNER, new SpawnData(), spawner), name + " mag das Licht nicht");
+                mob.snapTo(Vec3.atBottomCenterOf(wet));
+                helper.assertFalse(EventHooks.checkSpawnPositionSpawner(mob, level, EntitySpawnReason.SPAWNER, new SpawnData(), spawner), name + " kommt im Wasser");
+            }
+            helper.assertFalse(SpawnPlacements.checkSpawnRules(ModEntities.GUARDIAN.get(), level, EntitySpawnReason.SPAWNER, lit, level.getRandom()),
+                    "Ein Wächter erscheint an Land");
+            for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 8, 2, 8)) {
+                helper.setBlock(pos, Blocks.AIR);
+            }
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Die Jahreszeiten werden länger, aber in einer bestehenden Welt springt nichts: Es bleibt dieselbe Jahreszeit, und der gleiche Teil von
+     * ihr ist vorbei (Tag 3 von 8 wird Tag 12 von 32). Eine neue Welt beginnt am ersten Frühlingstag. Der Kalender übersteht Speichern und
+     * Senden, und jedes Fest wird gefeiert, gleich wie lang die Jahreszeiten sind.
+     */
+    private static void calendar(GameTestHelper helper) {
+        SeasonCalendar old = SeasonCalendar.OLD;
+        for (long today = 1; today < 200; today++) {
+            Season season = old.season(today);
+            int at = old.dayOf(today) + 1;
+            SeasonCalendar now = old.withLength(32, today);
+            helper.assertTrue(now.season(today) == season && now.dayOf(today) + 1 == at * 4,
+                    "Tag " + today + ": aus " + season + " " + at + "/8 wird " + now.season(today) + " " + (now.dayOf(today) + 1) + "/32");
+            long last = today + 32 - at * 4L;
+            helper.assertTrue(now.season(last) == season && now.season(last + 1) == season.next() && now.dayOf(last + 1) == 0,
+                    "Tag " + today + ": nach " + season + " geht es nicht mit " + season.next() + " weiter");
+            for (int length : new int[] {4, 5, 7, 8, 31, 120}) {
+                SeasonCalendar other = now.withLength(length, today);
+                helper.assertTrue(other.days() == length && other.season(today) == season && other.withLength(length, today + 5) == other,
+                        "Tag " + today + ": mit " + length + " Tagen springt " + season + " auf " + other.season(today));
+            }
+        }
+        helper.assertTrue(old.withLength(32, 2).dayOf(2) + 1 == 12, "Aus Tag 3 von 8 wird nicht Tag 12 von 32");
+        helper.assertTrue(old.withLength(32, 0).equals(new SeasonCalendar(32, 0)), "Eine neue Welt beginnt nicht am ersten Frühlingstag");
+
+        SeasonCalendar sample = old.withLength(32, 21);
+        var saved = SeasonCalendar.CODEC.codec().encodeStart(NbtOps.INSTANCE, sample).getOrThrow();
+        helper.assertTrue(SeasonCalendar.CODEC.codec().parse(NbtOps.INSTANCE, saved).getOrThrow().equals(sample), "Gespeichert: " + saved);
+        var buf = Unpooled.buffer();
+        SeasonCalendar.STREAM_CODEC.encode(buf, sample);
+        helper.assertTrue(SeasonCalendar.STREAM_CODEC.decode(buf).equals(sample) && !buf.isReadable(), "Der Kalender kommt anders an");
+        // beim Start hat auch die Testwelt ihren Kalender bekommen
+        SeasonCalendar here = helper.getLevel().getServer().overworld().getData(ModAttachments.SEASON_CALENDAR);
+        helper.assertTrue(here.days() == Seasons.usual().days(), "Der Kalender der Testwelt: " + here);
+
+        try {
+            for (int length : new int[] {4, 5, 6, 7, 8, 9, 12, 32, 120}) {
+                Seasons.calendar(new SeasonCalendar(length, 3));
+                for (Festival festival : Festival.values()) {
+                    long day = Festivals.next(0L, festival);
+                    helper.assertTrue(day <= 4L * length + Seasons.MOON && Seasons.of(day) == festival.season(), length + " Tage: " + festival + " erst am Tag " + day);
+                }
+                for (long day = 0; day < 4L * length; day++) {
+                    helper.assertTrue(Festivals.daysUntil(day) < Seasons.MOON && FishingContest.daysUntil(day) < Seasons.MOON,
+                            length + " Tage: am Tag " + day + " über acht Tage bis zum nächsten Fest oder Wettbewerb");
+                }
+            }
+        } finally {
+            Seasons.calendar(Seasons.usual());
+        }
+        helper.succeed();
     }
 
     private static Biome biome(ServerLevel level, ResourceKey<Biome> key) {
@@ -103,9 +220,9 @@ final class Fix11WeltGameTests {
         }
         int snow = count(helper, size, Blocks.SNOW);
         try {
-            Seasons.test(Seasons.DAYS * 3 + 1);
+            Seasons.test(Seasons.days() * 3 + 1);
             helper.assertTrue(thaw(helper, size, true, plains) == 0, "Im Winter taut es");
-            Seasons.test(Seasons.DAYS * 4 + 1);
+            Seasons.test(Seasons.days() * 4 + 1);
             helper.assertTrue(thaw(helper, size, true, biome(level, Biomes.SNOWY_PLAINS)) == 0, "Der ewige Schnee taut");
             helper.assertTrue(thaw(helper, size, true, biome(level, Biomes.DESERT)) == 0, "Es taut, wo es keine Jahreszeiten gibt");
             thaw(helper, size, true, plains);

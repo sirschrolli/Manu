@@ -46,8 +46,8 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Der Angelwettbewerb (seit 3.7.8): Am siebten Tag jeder Jahreszeit lädt in jedem Dorf der Fischer zum Wettangeln – von sieben Uhr früh
- * bis Sonnenuntergang. Wer in der Nähe des Dorfs ({@link #RADIUS}) angelt, ist dabei: Es zählt der größte Fisch, den er dort fängt (die
+ * Der Angelwettbewerb (seit 3.7.8): Alle acht Tage, drei Tage nach dem Dorffest, lädt in jedem Dorf der Fischer zum Wettangeln – von sieben
+ * Uhr früh bis Sonnenuntergang. Wer in der Nähe des Dorfs ({@link #RADIUS}) angelt, ist dabei: Es zählt der größte Fisch, den er dort fängt (die
  * Größe würfelt das Angeln ohnehin, {@link FishSpecies#rollSize}). Mit ihm angeln der Fischer und bis zu zwei Nachbarn; ihr Fang des
  * Tages steht schon am Morgen fest und wird nach und nach bekannt. Oben zeigt eine Leiste, wer vorn liegt und wie lange es noch geht.
  * Bei Sonnenuntergang wird verkündet: Die ersten drei Angler bekommen den goldenen, silbernen oder bronzenen Angelpokal (mit Dorf, Fisch
@@ -56,7 +56,7 @@ import org.jspecify.annotations.Nullable;
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class FishingContest {
-    /** Am wievielten Tag der Jahreszeit (ab 0): dem siebten – drei Tage nach dem Dorffest. */
+    /** So viele Tage nach Vollmond, also drei Tage nach dem Dorffest ({@link Seasons#monthly}). */
     public static final int DAY = 6;
     /** Von sieben Uhr früh … */
     public static final long FROM = 1000L;
@@ -87,7 +87,7 @@ public final class FishingContest {
 
     /** Ist der Tag {@code day} ein Wettbewerbstag (nach dem Kalender)? */
     public static boolean contestDay(long day) {
-        return Seasons.dayOf(day) == DAY;
+        return Seasons.monthly(day, DAY);
     }
 
     /** Wird an diesem Tag zu dieser Tageszeit geangelt (nach dem Kalender)? */
@@ -115,9 +115,9 @@ public final class FishingContest {
 
     /** In wie vielen Tagen der nächste Wettbewerb ist (0: heute) – nach dem Kalender. */
     public static long daysUntil(long day) {
-        long next = day - Seasons.dayOf(day) + DAY;
-        if (next < day) {
-            next += Seasons.DAYS;
+        long next = day;
+        while (!contestDay(next)) {
+            next++;
         }
         return next - day;
     }

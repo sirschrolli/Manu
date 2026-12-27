@@ -159,7 +159,7 @@ final class WildfireGameTests {
         helper.succeed();
     }
 
-    /** Hitzetage: nur im Sommer, im Schnitt um zwei je Sommer, meist mindestens einer; derselbe Samen gibt dieselben Tage. */
+    /** Hitzetage: nur im Sommer, im Schnitt jeder vierte Sommertag, fast jeden Sommer mindestens einer; derselbe Samen gibt dieselben Tage. */
     private static void heat(GameTestHelper helper) {
         List<String> problems = new ArrayList<>();
         int summers = 0;
@@ -168,7 +168,7 @@ final class WildfireGameTests {
         for (long seed : new long[] {1L, 42L, -7L, helper.getLevel().getSeed()}) {
             for (long year = 0; year < 40; year++) {
                 int count = 0;
-                for (long day = year * 4L * Seasons.DAYS; day < (year + 1) * 4L * Seasons.DAYS; day++) {
+                for (long day = year * 4L * Seasons.days(); day < (year + 1) * 4L * Seasons.days(); day++) {
                     boolean hot = ForestFires.heatDay(seed, day);
                     if (hot != ForestFires.heatDay(seed, day)) {
                         problems.add("Tag " + day + " ist nicht immer gleich");
@@ -189,7 +189,7 @@ final class WildfireGameTests {
         }
         double average = days / (double) summers;
         helper.assertTrue(problems.isEmpty(), "Hitzetage: " + problems.subList(0, Math.min(3, problems.size())));
-        helper.assertTrue(average > 1.4 && average < 2.6, "Im Schnitt " + average + " Hitzetage je Sommer");
+        helper.assertTrue(average > Seasons.days() * 0.18 && average < Seasons.days() * 0.32, "Im Schnitt " + average + " Hitzetage je Sommer");
         helper.assertTrue(withHeat > summers * 0.75, "Nur " + withHeat + " von " + summers + " Sommern mit Hitzetag");
         int same = 0;
         for (long day = 0; day < 400; day++) {

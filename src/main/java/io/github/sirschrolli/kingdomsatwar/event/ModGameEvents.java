@@ -238,7 +238,7 @@ public final class ModGameEvents {
             var season = io.github.sirschrolli.kingdomsatwar.season.Seasons.of(day);
             context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.season.now",
                     Component.translatable("season.kingdomsatwar." + season.id()), io.github.sirschrolli.kingdomsatwar.season.Seasons.dayOf(day) + 1,
-                    io.github.sirschrolli.kingdomsatwar.season.Seasons.DAYS), false);
+                    io.github.sirschrolli.kingdomsatwar.season.Seasons.days()), false);
             return 1;
         });
         for (var season : io.github.sirschrolli.kingdomsatwar.season.Season.values()) {

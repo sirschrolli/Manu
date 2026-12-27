@@ -16,5 +16,11 @@ final class SeasonLang {
         text.add("message.kingdomsatwar.season.day", "%s – day %s of %s", "%s – Tag %s von %s");
         text.add("command.kingdomsatwar.season.now", "It is %s (day %s of %s).", "Es ist %s (Tag %s von %s).");
         text.add("command.kingdomsatwar.season.set", "It is now %s.", "Jetzt ist %s.");
+        // seit 1.1: wie lang sie sind, lässt sich einstellen
+        text.add("kingdomsatwar.configuration.seasonDays", "Length of a season", "Länge einer Jahreszeit");
+        text.add("kingdomsatwar.configuration.seasonDays.tooltip",
+                "How many days a season lasts (a year has four). When you change it, nothing jumps: the current season goes on from the same point.",
+                "So viele Tage dauert eine Jahreszeit (ein Jahr hat vier). Beim Ändern springt nichts: Die laufende Jahreszeit geht an derselben Stelle "
+                        + "weiter.");
     }
 }

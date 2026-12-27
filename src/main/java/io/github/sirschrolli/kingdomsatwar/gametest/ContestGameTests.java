@@ -34,7 +34,7 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * Tests des Angelwettbewerbs (3.7.8): der Kalender (der siebte Tag jeder Jahreszeit, von sieben Uhr bis Sonnenuntergang); im Dorf angeln
+ * Tests des Angelwettbewerbs (3.7.8): der Kalender (alle acht Tage, von sieben Uhr bis Sonnenuntergang); im Dorf angeln
  * der Fischer und die zwei nächsten Nachbarn mit (ihr Fang steht fest nach Dorf und Tag); ein Fang am Wasser des Dorfs zählt, nur ein
  * größerer verbessert, die Rangliste nach Größe; bei Sonnenuntergang Gold für den Sieger („Der größte Fisch“, beschriftet, drei
  * Silbermünzen), Silber für den Zweiten; in allen vier Jahreszeiten gewonnen: „Anglerkönig“.
@@ -103,10 +103,10 @@ final class ContestGameTests {
     // Tests
     // =====================================================================================
 
-    /** Der Kalender: am siebten Tag jeder Jahreszeit, von sieben Uhr früh bis Sonnenuntergang. */
+    /** Der Kalender: alle acht Tage, der sechste nach Vollmond, von sieben Uhr früh bis Sonnenuntergang. */
     private static void calendar(GameTestHelper helper) {
-        for (long day = 0; day < 4L * Seasons.DAYS; day++) {
-            boolean due = Seasons.dayOf(day) == FishingContest.DAY;
+        for (long day = 0; day < 4L * Seasons.days(); day++) {
+            boolean due = day % Seasons.MOON == FishingContest.DAY;
             helper.assertTrue(FishingContest.contestDay(day) == due, "Tag " + day);
             helper.assertFalse(FishingContest.open(day, FishingContest.FROM - 1), "vor sieben Uhr, Tag " + day);
             helper.assertTrue(FishingContest.open(day, FishingContest.FROM) == due, "um sieben Uhr, Tag " + day);
@@ -115,7 +115,7 @@ final class ContestGameTests {
         }
         helper.assertTrue(FishingContest.daysUntil(0) == FishingContest.DAY, "von Tag 0: " + FishingContest.daysUntil(0));
         helper.assertTrue(FishingContest.daysUntil(FishingContest.DAY) == 0, "am Wettbewerbstag");
-        helper.assertTrue(FishingContest.daysUntil(FishingContest.DAY + 1) == Seasons.DAYS - 1, "am Tag danach");
+        helper.assertTrue(FishingContest.daysUntil(FishingContest.DAY + 1) == Seasons.MOON - 1, "am Tag danach");
         helper.succeed();
     }
 

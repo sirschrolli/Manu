@@ -30,7 +30,8 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Die Dorffeste (seit 2.4.3): Am vierten Tag jeder Jahreszeit feiern die Dörfer – von sieben Uhr früh bis kurz vor Mitternacht.
+ * Die Dorffeste (seit 2.4.3): Alle acht Tage, drei Tage nach Vollmond, feiern die Dörfer das Fest der Jahreszeit – von sieben Uhr früh bis
+ * kurz vor Mitternacht (der Takt bleibt derselbe, auch wenn die Jahreszeiten seit 1.1 länger dauern).
  * Über dem Dorfplatz hängen Wimpelketten zwischen geschmückten Masten ({@link FestivalEntity}), die Bewohner lassen die Arbeit
  * ruhen und treffen sich auf dem Platz, Bäcker und Wirt verkaufen die Leckerei des Fests, und nach Einbruch der Nacht steigt
  * Feuerwerk auf. Wer mitfeiert, wird begrüßt; wer alle vier Feste erlebt hat, hat ein Jahr voller Feste hinter sich.
@@ -39,7 +40,7 @@ import org.jspecify.annotations.Nullable;
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class Festivals {
-    /** Am wievielten Tag der Jahreszeit (ab 0) gefeiert wird: in ihrer Mitte. */
+    /** So viele Tage nach Vollmond wird gefeiert ({@link Seasons#monthly}). */
     public static final int DAY = 3;
     /** Ab wann gefeiert wird (Tageszeit, 0 = Sonnenaufgang): sieben Uhr früh. */
     public static final long FROM = 1000L;
@@ -79,7 +80,7 @@ public final class Festivals {
 
     /** Ist der Tag {@code day} ein Festtag (nach dem Kalender)? */
     public static boolean festivalDay(long day) {
-        return Seasons.dayOf(day) == DAY;
+        return Seasons.monthly(day, DAY);
     }
 
     /** Das Fest, das heute ist (den ganzen Tag über), oder {@code null}. */
@@ -106,11 +107,20 @@ public final class Festivals {
 
     /** In wie vielen Tagen das nächste Fest ist (0: heute) – nach dem Kalender. */
     public static long daysUntil(long day) {
-        long next = day - Seasons.dayOf(day) + DAY;
-        if (next < day) {
-            next += Seasons.DAYS;
+        long next = day;
+        while (!festivalDay(next)) {
+            next++;
         }
         return next - day;
+    }
+
+    /** Der nächste Tag nach {@code day}, an dem dieses Fest gefeiert wird. */
+    public static long next(long day, Festival festival) {
+        long next = day + 1;
+        while (!festivalDay(next) || Seasons.of(next) != festival.season()) {
+            next++;
+        }
+        return next;
     }
 
     /**
@@ -122,10 +132,7 @@ public final class Festivals {
         if (today(level) == festival && time(level) < UNTIL) {
             return day;
         }
-        long target = day - Seasons.dayOf(day) + DAY;
-        while (target <= day || Seasons.of(target) != festival.season()) {
-            target += Seasons.DAYS;
-        }
+        long target = next(day, festival);
         long ticks = target * 24000L + FROM + 1000L;
         level.registryAccess().get(net.minecraft.world.clock.WorldClocks.OVERWORLD)
                 .ifPresent(clock -> level.getServer().clockManager().setTotalTicks(clock, ticks));

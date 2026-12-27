@@ -36,6 +36,8 @@ public final class ModServerConfig {
     public static final ModConfigSpec.BooleanValue ASK_FIRST_PLAYER;
     /** Wird am Lagerfeuer noch Essen gar (seit 1.1 von Haus aus nicht – gekocht wird an den Kochstellen)? */
     public static final ModConfigSpec.BooleanValue CAMPFIRE_COOKS_FOOD;
+    /** So viele Tage dauert eine Jahreszeit (seit 1.1; vorher waren es immer acht). */
+    public static final ModConfigSpec.IntValue SEASON_DAYS;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -95,6 +97,11 @@ public final class ModServerConfig {
                         "Gilt nach /reload oder beim nächsten Start.")
                 .translation("kingdomsatwar.configuration.campfireCooksFood")
                 .define("campfireCooksFood", false);
+        SEASON_DAYS = builder
+                .comment("So viele Tage dauert eine Jahreszeit (ein Jahr hat vier). Beim Ändern springt nichts: Die laufende Jahreszeit geht an derselben",
+                        "Stelle weiter.")
+                .translation("kingdomsatwar.configuration.seasonDays")
+                .defineInRange("seasonDays", 32, 4, 120);
         SPEC = builder.build();
     }
 

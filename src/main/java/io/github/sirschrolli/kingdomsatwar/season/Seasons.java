@@ -2,6 +2,8 @@ package io.github.sirschrolli.kingdomsatwar.season;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
+import io.github.sirschrolli.kingdomsatwar.config.ModServerConfig;
+import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
@@ -35,12 +37,13 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Die Jahreszeiten (seit 2.4.1): Ein Jahr hat vier Jahreszeiten zu je {@value #DAYS} Tagen – von Vollmond zu Vollmond –, es
- * beginnt mit dem Frühling am ersten Tag einer Welt.
+ * Die Jahreszeiten (seit 2.4.1): Ein Jahr hat vier Jahreszeiten, es beginnt mit dem Frühling am ersten Tag einer Welt. Wie viele Tage
+ * eine Jahreszeit hat, steht in den Einstellungen der Welt (seit 1.1; üblich sind 32, vorher waren es immer acht) – ändert sich das, geht
+ * die laufende an derselben Stelle weiter ({@link SeasonCalendar}).
  *
  * <ul>
  *   <li><b>Farben:</b> Gras und Laub der gemäßigten Landschaften färben sich mit (im Herbst rot, orange und golden, die Birken
- *       golden; im Winter welk und fahl) – in den ersten drei Tagen einer Jahreszeit nach und nach.</li>
+ *       golden; im Winter welk und fahl) – in den ersten Tagen einer Jahreszeit nach und nach.</li>
  *   <li><b>Kälte:</b> Im Herbst wird es kühler (in der Taiga schneit es dann schon), im Winter kalt: In den gemäßigten
  *       Landschaften schneit es statt zu regnen, und Seen und Flüsse frieren zu (Meere, Dschungel, Savannen, Wüsten und
  *       Tafelberge bleiben, wie sie sind). Zu Winterbeginn fällt der erste Schnee; wird es wieder warm, taut es ({@link Thaw}).</li>
@@ -53,10 +56,8 @@ import org.jspecify.annotations.Nullable;
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class Seasons {
-    /** So viele Tage dauert eine Jahreszeit. */
-    public static final int DAYS = 8;
-    /** In so vielen Tagen färben sich Gras und Laub um. */
-    static final int TURN_DAYS = 3;
+    /** So viele Tage hat ein Mond, von Vollmond zu Vollmond. In diesem Takt kommen Feste und Angelwettbewerbe, gleich wie lang die Jahreszeiten sind. */
+    public static final int MOON = 8;
     /** Im Winter wächst draußen nur so viel. */
     static final float WINTER_GROWTH = 0.5f;
     /** Im Frühling wächst ein Feld bei so vielen Gelegenheiten, bei denen es sonst nicht gewachsen wäre. */
@@ -66,9 +67,11 @@ public final class Seasons {
 
     /** Für Tests: der Tag, der gelten soll (−1: der der Welt). */
     private static long testDay = -1L;
+    /** Der Kalender dieser Welt (setzt der Server, in fremden Welten der Client mit dem, was der Server schickt). */
+    private static volatile SeasonCalendar calendar = usual();
     /** Die Jahreszeit, nach der sich das Klima richtet, und der wievielte Tag davon (setzen Server und Client). */
     private static volatile Season climate = Season.SPRING;
-    private static volatile int climateDay = TURN_DAYS;
+    private static volatile int climateDay = turnDays();
     /** Welche Landschaften die Jahreszeiten spüren (und wie ihr Herbstlaub aussieht) – je Biom-Objekt von Server und Client. */
     private static volatile Map<Biome, Feel> feels = Map.of();
     private static @Nullable Season announced;
@@ -84,12 +87,56 @@ public final class Seasons {
 
     /** Die Jahreszeit am Tag {@code day} (der erste Tag einer Welt ist Frühling). */
     public static Season of(long day) {
-        return Season.values()[(int) Math.floorMod(Math.floorDiv(day, DAYS), 4L)];
+        return calendar.season(day);
     }
 
     /** Der wievielte Tag der Jahreszeit (ab 0). */
     public static int dayOf(long day) {
-        return (int) Math.floorMod(day, (long) DAYS);
+        return calendar.dayOf(day);
+    }
+
+    /** So viele Tage dauert in dieser Welt eine Jahreszeit. */
+    public static int days() {
+        return calendar.days();
+    }
+
+    /** In so vielen Tagen färben sich Gras und Laub um. */
+    public static int turnDays() {
+        return Math.clamp(calendar.days() * 3 / 8, 1, 6);
+    }
+
+    /**
+     * Ist {@code day} ein Tag, der einmal in jedem Mond wiederkehrt, der {@code at}-te nach Vollmond? Sind die Jahreszeiten kürzer als ein
+     * Mond, zählt stattdessen der Tag der Jahreszeit – sonst fiele manches Fest nie.
+     */
+    public static boolean monthly(long day, int at) {
+        int days = calendar.days();
+        return days < MOON ? dayOf(day) == at * days / MOON : Math.floorMod(day, (long) MOON) == at;
+    }
+
+    /** Der Kalender einer Welt, in der niemand etwas eingestellt hat. */
+    public static SeasonCalendar usual() {
+        return new SeasonCalendar(ModServerConfig.SEASON_DAYS.getDefault(), 0);
+    }
+
+    /** Dieser Kalender gilt (Client in Welten anderer Server, Tests). */
+    public static void calendar(SeasonCalendar known) {
+        calendar = known;
+    }
+
+    /**
+     * Holt den Kalender der Welt hervor – beim Start und wenn jemand die Länge der Jahreszeiten ändert: Die laufende geht dann an derselben
+     * Stelle weiter. Welten aus der Zeit vor 1.1 haben noch keinen; dort waren es immer acht Tage.
+     */
+    private static void arrange(ServerLevel overworld) {
+        SeasonCalendar saved = overworld.getData(ModAttachments.SEASON_CALENDAR);
+        SeasonCalendar now = (saved.known() ? saved : SeasonCalendar.OLD).withLength(ModServerConfig.SEASON_DAYS.get(),
+                Math.floorDiv(overworld.getOverworldClockTime(), 24000L));
+        if (!now.equals(saved)) {
+            overworld.setData(ModAttachments.SEASON_CALENDAR, now);     // (geht damit auch an die Spieler)
+            KingdomsAtWar.LOGGER.info("[Jahreszeiten] {} Tage je Jahreszeit, der Kalender geht {} Tage voraus", now.days(), now.ahead());
+        }
+        calendar = now;
     }
 
     /** Der Tag der Oberwelt (für Tests überschreibbar). */
@@ -128,7 +175,7 @@ public final class Seasons {
     public static void reset() {
         testDay = -1L;
         climate = Season.SPRING;
-        climateDay = TURN_DAYS;
+        climateDay = turnDays();
     }
 
     // =====================================================================================
@@ -172,8 +219,11 @@ public final class Seasons {
     /** Vom ersten Tick an das richtige Klima (sonst wäre erst einmal Frühling, und mitten im Winter taute es). */
     @SubscribeEvent
     static void onServerStarting(ServerStartingEvent event) {
+        arrange(event.getServer().overworld());
         if (enabled(event.getServer())) {
             climate(day(event.getServer().overworld()));
+        } else {
+            calendar = usual();     // auf dem Testserver immer derselbe, auch wenn seine Welt schon älter ist
         }
     }
 
@@ -194,12 +244,12 @@ public final class Seasons {
 
     /** Wie weit die Farben schon umgeschlagen sind (in den ersten Tagen einer Jahreszeit nach und nach). */
     static float turn() {
-        return Math.min(1.0f, (climateDay + 1) / (float) TURN_DAYS);
+        return Math.min(1.0f, (climateDay + 1) / (float) turnDays());
     }
 
     /** Ein Schlüssel für den Stand der Farben (ändert er sich, zeichnet der Client die Welt neu). */
     public static int colorKey() {
-        return climate.ordinal() * 16 + Math.min(climateDay, TURN_DAYS);
+        return climate.ordinal() * 16 + Math.min(climateDay, turnDays() - 1);
     }
 
     public static int grass(Biome biome, int color) {
@@ -248,6 +298,7 @@ public final class Seasons {
             return;
         }
         ServerLevel overworld = server.overworld();
+        arrange(overworld);
         long day = day(overworld);
         climate(day);
         if (server.getTickCount() % 20 == 0) {
@@ -312,7 +363,7 @@ public final class Seasons {
         if (enabled(player.level().getServer())) {
             long day = day(player.level());
             player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.season.day", Component.translatable("season.kingdomsatwar." + of(day).id()),
-                    dayOf(day) + 1, DAYS).withStyle(color(of(day))));
+                    dayOf(day) + 1, days()).withStyle(color(of(day))));
         }
     }
 
@@ -354,9 +405,9 @@ public final class Seasons {
      */
     public static long jump(ServerLevel level, Season season) {
         long day = day(level);
-        long target = Math.floorDiv(day, DAYS) * DAYS;
+        long target = day - dayOf(day);
         do {
-            target += DAYS;
+            target += days();
         } while (of(target) != season);
         long time = Math.floorMod(level.getOverworldClockTime(), 24000L);
         long ticks = target * 24000L + time;

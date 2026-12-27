@@ -1,12 +1,15 @@
 package io.github.sirschrolli.kingdomsatwar.client.season;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
+import io.github.sirschrolli.kingdomsatwar.season.SeasonCalendar;
 import io.github.sirschrolli.kingdomsatwar.season.Seasons;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
@@ -34,6 +37,9 @@ public final class SeasonClient {
     @SubscribeEvent
     static void onLogin(ClientPlayerNetworkEvent.LoggingIn event) {
         Seasons.register(event.getPlayer().level().registryAccess());
+        if (Minecraft.getInstance().getSingleplayerServer() == null) {
+            Seasons.calendar(Seasons.usual());
+        }
         drawn = -1;
     }
 
@@ -50,6 +56,12 @@ public final class SeasonClient {
             return;
         }
         if (minecraft.getSingleplayerServer() == null) {
+            // wie lang die Jahreszeiten dort sind, steht an der Oberwelt (anderswo gilt, was zuletzt bekannt war)
+            SeasonCalendar calendar = minecraft.level.dimension() == Level.OVERWORLD ? minecraft.level.getData(ModAttachments.SEASON_CALENDAR)
+                    : SeasonCalendar.NONE;
+            if (calendar.known()) {
+                Seasons.calendar(calendar);
+            }
             Seasons.climate(Math.floorDiv(minecraft.level.getOverworldClockTime(), 24000L));
         }
         int key = Seasons.colorKey();

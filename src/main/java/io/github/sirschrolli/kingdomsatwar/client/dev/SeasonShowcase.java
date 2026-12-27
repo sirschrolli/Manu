@@ -31,10 +31,11 @@ final class SeasonShowcase {
         player.teleportTo(player.level(), x, y, z, Set.of(), yaw, pitch, true);
     }
 
-    /** Springt in die Jahreszeit – an ihren dritten Tag, wenn Gras und Laub ganz umgefärbt sind (die Tageszeit bleibt). */
+    /** Springt in die Jahreszeit – an den ersten Tag, an dem Gras und Laub ganz umgefärbt sind (die Tageszeit bleibt). */
     private static void season(ServerLevel level, Season season) {
         Seasons.jump(level, season);
-        level.registryAccess().get(WorldClocks.OVERWORLD).ifPresent(clock -> level.getServer().clockManager().addTicks(clock, 2 * 24000));
+        level.registryAccess().get(WorldClocks.OVERWORLD).ifPresent(clock -> level.getServer().clockManager().addTicks(clock,
+                (Seasons.turnDays() - 1) * 24000));
         // das Klima gleich mit (sonst erst beim nächsten Schlag des Servers)
         Seasons.climate(Seasons.day(level));
         KingdomsAtWar.LOGGER.info("[Showcase] Jahreszeit {}: Tag {}", season.id(), Seasons.day(level));

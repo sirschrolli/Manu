@@ -182,8 +182,8 @@ final class ForgottenVault {
             this.b.set(0, 3, -1, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 8));
             Kit.candles(this.b, -1, 2, -1, Blocks.CANDLE, 3, true);
             Kit.candles(this.b, 1, 2, 1, Blocks.CANDLE, 2, true);
-            // (heller als Stufe 9 ist es in seinem Umkreis nirgends, dunkler als 3 auch nicht: Ohne eigene Grenze riefe er nie jemanden)
-            DeepLair.spawner(this.b, SPAWNER.getX(), SPAWNER.getY(), SPAWNER.getZ(), ModEntities.SKELETON.get(), 10);
+            // (zwischen Seelenfeuern und Kerzen ist es nirgends ganz dunkel: rules.LitSpawners)
+            DeepLair.spawner(this.b, SPAWNER.getX(), SPAWNER.getY(), SPAWNER.getZ(), ModEntities.SKELETON.get());
             for (int x : new int[] {-2, 2}) {
                 this.b.set(x, 1, -5, Kit.s(Blocks.POLISHED_ANDESITE));
                 Kit.campfire(this.b, x, 2, -5, Blocks.SOUL_CAMPFIRE, true);

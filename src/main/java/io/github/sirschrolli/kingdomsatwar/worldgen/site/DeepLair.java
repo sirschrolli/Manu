@@ -4,23 +4,17 @@ import io.github.sirschrolli.kingdomsatwar.entity.miniboss.MiniBoss;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.InclusiveRange;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.SpawnData;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.storage.TagValueInput;
 import org.jspecify.annotations.Nullable;
-import java.util.Optional;
 import java.util.function.BiFunction;
 
 /**
@@ -82,28 +76,6 @@ final class DeepLair {
         b.level.setBlock(pos, Blocks.SPAWNER.defaultBlockState(), Block.UPDATE_CLIENTS);
         if (b.level.getBlockEntity(pos) instanceof SpawnerBlockEntity spawner) {
             spawner.setEntityId(type, RandomSource.create(pos.asLong()));
-        }
-    }
-
-    /**
-     * Ein Monster-Spawner, der auch bei schwachem Licht ruft, bis zur Stufe {@code light}: Gerippe und Wiedergänger verlangen sonst völlige
-     * Dunkelheit, und zwischen Seelenfeuern und Kerzen käme nie jemand. Fackeln (Stufe 14) halten ihn weiterhin auf.
-     */
-    static void spawner(VillageBuilder b, int x, int y, int z, EntityType<?> type, int light) {
-        BlockPos pos = b.world(x, y, z);
-        if (!b.inside(pos)) {
-            return;
-        }
-        b.level.setBlock(pos, Blocks.SPAWNER.defaultBlockState(), Block.UPDATE_CLIENTS);
-        if (b.level.getBlockEntity(pos) instanceof SpawnerBlockEntity spawner) {
-            CompoundTag who = new CompoundTag();
-            who.putString("id", EntityType.getKey(type).toString());
-            SpawnData data = new SpawnData(who, Optional.of(new SpawnData.CustomSpawnRules(new InclusiveRange<>(0, light), new InclusiveRange<>(0, 15))),
-                    Optional.empty());
-            CompoundTag tag = new CompoundTag();
-            tag.store("SpawnData", SpawnData.CODEC, data);
-            spawner.getSpawner().load(null, pos, TagValueInput.create(ProblemReporter.DISCARDING, b.level.registryAccess(), tag));
-            spawner.setChanged();
         }
     }
 

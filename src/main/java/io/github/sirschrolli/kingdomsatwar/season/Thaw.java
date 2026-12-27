@@ -84,7 +84,7 @@ public final class Thaw {
             FRESH.add(key.longValue());
             LOADED.add(key.longValue());
         }
-        if (Seasons.climate() == Season.WINTER) {
+        if (Seasons.current(level) == Season.WINTER) {
             FRESH.clear();      // was im Winter geladen wird, taut im Frühling nach und nach
             return;
         }

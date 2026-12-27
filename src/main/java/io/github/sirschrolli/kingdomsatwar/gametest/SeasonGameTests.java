@@ -55,13 +55,13 @@ final class SeasonGameTests {
         }
     }
 
-    /** Vier Jahreszeiten zu acht Tagen, mit dem Frühling am ersten Tag; danach von vorn. */
+    /** Vier gleich lange Jahreszeiten, mit dem Frühling am ersten Tag; danach von vorn. */
     private static void calendar(GameTestHelper helper) {
         Season[] expected = {Season.SPRING, Season.SUMMER, Season.AUTUMN, Season.WINTER};
-        for (long day = 0; day < Seasons.DAYS * 12; day++) {
+        for (long day = 0; day < Seasons.days() * 12; day++) {
             Season season = Seasons.of(day);
-            helper.assertTrue(season == expected[(int) (day / Seasons.DAYS) % 4], "Tag " + day + ": " + season);
-            helper.assertTrue(Seasons.dayOf(day) == day % Seasons.DAYS, "Tag " + day + " der Jahreszeit");
+            helper.assertTrue(season == expected[(int) (day / Seasons.days()) % 4], "Tag " + day + ": " + season);
+            helper.assertTrue(Seasons.dayOf(day) == day % Seasons.days(), "Tag " + day + " der Jahreszeit");
         }
         helper.assertTrue(Seasons.of(-1) == Season.WINTER, "Vor dem ersten Tag ist Winter");
         helper.assertTrue(Season.byCommand("herbst") == Season.AUTUMN && Season.byCommand("fruehling") == Season.SPRING
@@ -94,19 +94,19 @@ final class SeasonGameTests {
         Biome coral = level.registryAccess().lookupOrThrow(Registries.BIOME)
                 .getOrThrow(ResourceKey.create(Registries.BIOME, KingdomsAtWar.id("coral_coast"))).value();
         try {
-            Seasons.test(Seasons.DAYS * 3 + 2);
+            Seasons.test(Seasons.days() * 3 + 2);
             helper.assertTrue(Seasons.climate() == Season.WINTER, "Kein Winter");
             helper.assertTrue(plains.coldEnoughToSnow(at, sea) && forest.coldEnoughToSnow(at, sea) && river.coldEnoughToSnow(at, sea),
                     "Im Winter schneit es nicht auf Ebene, Wald und Fluss");
             helper.assertFalse(ocean.coldEnoughToSnow(at, sea) || jungle.coldEnoughToSnow(at, sea) || desert.coldEnoughToSnow(at, sea)
                     || coral.coldEnoughToSnow(at, sea), "Im Winter schneit es auf dem Meer, im Dschungel, in der Wüste oder an der Korallenküste");
-            Seasons.test(Seasons.DAYS + 2);
+            Seasons.test(Seasons.days() + Seasons.turnDays());
             helper.assertFalse(plains.coldEnoughToSnow(at, sea) || forest.coldEnoughToSnow(at, sea) || taiga.coldEnoughToSnow(at, sea),
                     "Im Sommer schneit es");
             helper.assertTrue(snowy.coldEnoughToSnow(at, sea), "In der verschneiten Ebene taut es im Sommer");
             int summer = forest.getFoliageColor();
             int jungleSummer = jungle.getFoliageColor();
-            Seasons.test(Seasons.DAYS * 2 + 4);
+            Seasons.test(Seasons.days() * 2 + Seasons.turnDays());
             helper.assertTrue(taiga.coldEnoughToSnow(at, sea) && !plains.coldEnoughToSnow(at, sea), "Im Herbst schneit es nicht (nur) in der Taiga");
             int autumn = forest.getFoliageColor();
             helper.assertTrue(red(autumn) > green(autumn) && red(autumn) > red(summer) + 60, String.format("Das Herbstlaub ist nicht bunt: %06X (Sommer %06X)",
@@ -116,7 +116,7 @@ final class SeasonGameTests {
             helper.assertTrue(red(birch) > green(birch) - 20 && red(birch) > red(-8345771) + 60, String.format("Die Birken sind im Herbst nicht golden: %06X",
                     birch & 0xFFFFFF));
             // in den ersten Tagen färbt es sich nach und nach
-            Seasons.test(Seasons.DAYS * 2);
+            Seasons.test(Seasons.days() * 2);
             int early = forest.getFoliageColor();
             helper.assertTrue(red(early) > red(summer) && red(early) < red(autumn), "Das Laub färbt sich nicht nach und nach");
         } finally {
@@ -190,9 +190,9 @@ final class SeasonGameTests {
         Biome plains = biome(level, Biomes.PLAINS);
         Biome desert = biome(level, Biomes.DESERT);
         try {
-            Seasons.test(Seasons.DAYS * 3 + 1);
+            Seasons.test(Seasons.days() * 3 + 1);
             helper.assertFalse(melts(level, snow, plains) || melts(level, above, plains), "Im Winter taut es");
-            Seasons.test(Seasons.DAYS * 4 + 1);
+            Seasons.test(Seasons.days() * 4 + 1);
             helper.assertFalse(melts(level, snow, desert), "In der Wüste (ohne Jahreszeiten) taut es");
             helper.assertTrue(melts(level, snow, plains), "Der Schnee schmilzt nicht");
             helper.assertTrue(level.getBlockState(snow).is(Blocks.SNOW) && level.getBlockState(snow).getValue(SnowLayerBlock.LAYERS) == 1,
