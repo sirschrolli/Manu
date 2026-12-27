@@ -20,7 +20,7 @@ import { on } from "../core/bus.js";
 import { alive, passed } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { deaf, onBlock, onTap, onUse } from "../core/press.js";
-import { actionbar, decimal, t } from "../core/text.js";
+import { actionbar, decimal, free, t } from "../core/text.js";
 import { every, guard, later, report } from "../core/time.js";
 import { GEAR } from "../data/gear.js";
 import { SLOW, WEAPONS } from "../data/magic.js";
@@ -199,7 +199,7 @@ const hurried = new Map(), HASTY = 0.7;
 function hasty(player, stack, full) {
   const n = full < HASTY ? (hurried.get(player.id) ?? 0) + 1 : 0, name = short(stack.typeId);
   hurried.set(player.id, n);
-  if (n >= 3 && ready(player, `hasty_${name}`, 72000)) actionbar(player, "§e", t("kaw.ausruestung.hasty", t(`item.kingdomsatwar:${name}`), decimal(SLOW[name] / 20, 1)));
+  if (n >= 3 && free(player) && ready(player, `hasty_${name}`, 72000)) actionbar(player, "§e", t("kaw.ausruestung.hasty", t(`item.kingdomsatwar:${name}`), decimal(SLOW[name] / 20, 1)));
 }
 
 /** Der letzte Hieb jedes Spielers: Was vor dem Schaden galt (Sprungschlag, Wucht), braucht man danach noch. */

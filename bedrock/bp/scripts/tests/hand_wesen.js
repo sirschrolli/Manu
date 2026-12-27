@@ -75,6 +75,24 @@ probe("Hand: der Klick gilt dem Gegner", async ({ equal, player, dimension, at, 
     equal(steps, [1, 1, 0, 0, 1, 0, 0, 0, 1], name);
     await rested(30);
   }
+  // Aufgesessen: Der Klick galt dem Ross. Vom Sattel aus gilt er wieder der Waffe, selbst wenn das Fadenkreuz auf dem eigenen Ross liegt
+  const steed = dimension.spawnEntity(`${OWN}warhorse`, s.spot(0, 3), { initialRotation: 0 }), whip = counting("flame_whip");
+  steed.triggerEvent("kaw:saddle");
+  steed.triggerEvent("kaw:free");
+  await s.hold("flame_whip");
+  await wait(12);
+  click(me, steed);
+  steed.getComponent("minecraft:rideable").addRider(me);
+  await wait(12);
+  const mounted = whip.n;
+  click(me, steed);
+  await wait(8);
+  whip.stop();
+  equal([mounted, whip.n], [0, 1], "aufgesessen, dann vom Sattel zugeschlagen");
+  steed.getComponent("minecraft:rideable").ejectRider(me);
+  steed.remove();
+  await wait(12);
+
   // Ein Fluch macht die Glocken stumm – auch auf diesem Weg
   const seen = counting("soul_chime");
   mute = true;

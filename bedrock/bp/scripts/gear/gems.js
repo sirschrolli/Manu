@@ -9,6 +9,7 @@ import { actionbar, t } from "../core/text.js";
 import { later, soon } from "../core/time.js";
 import { dragon } from "../craft/gear.js";
 import { bubble, burstOf, flatOf, lineOf, ringOf, sprayOf } from "../magic/fx.js";
+import { couched } from "../war/knight/couch.js";
 import { ahead, aimed, away, body, burn, cone, fx, isPlayer, ready, resting, roll, snd, strike } from "./lib.js";
 import { gearItem, miss } from "./use.js";
 
@@ -75,8 +76,12 @@ gearItem("sapphire_spear", {
     fx(dimension, "SPLASH", body(target, 0.6), 8, 0.25, 0.1);
     burstOf(dimension, "glow", body(target, 0.6), { n: 5, radius: 0.2, speed: 2, size: 0.18, ticks: 8, color: 0x5fa8ff });
   },
-  // (seine Pause zeigt kein Schatten am Gegenstand: Der gehört dem Zustechen)
-  use: ({ player }) => void (raise(player) ? wave(player) : miss(player, "rest", Math.ceil(resting(player, "water_shield") / 20))),
+  // (seine Pause zeigt kein Schatten am Gegenstand: Der gehört dem Zustechen. Wer die Taste hält, legt den Speer ein und will vom Schild gar nichts wissen)
+  use({ player }) {
+    if (raise(player)) return void wave(player);
+    later(6, () => player.isValid && couched(player) < 0 && miss(player, "rest", Math.ceil(resting(player, "water_shield") / 20)), "Wasserschild ruht");
+    return undefined;
+  },
 });
 
 /** Was auch durch Wasser geht (Gift trägt man schon in sich, ein Zauber kommt von außen). */

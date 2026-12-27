@@ -173,6 +173,24 @@ world.afterEvents.playerBreakBlock.subscribe(guard("Werkzeuge", ({ player, block
   }
 }));
 
+// ------------------------------------------------------------------------------------------- Abnutzung beim Abbauen
+// Minecrafts Werkzeuge verlieren mit jedem Block einen Punkt Haltbarkeit, eigene in Bedrock nie: Das Spiel zieht ihnen nur für Hiebe etwas ab (gemessen, tests/hand_werkzeug.js). Also tun wir es,
+// wie in Java: ein Punkt je Block; Gras, Blumen und Fackeln kosten nichts. (Schwertern zieht das Spiel selbst einen ab; tut es das einmal nicht, sind es zwei.)
+const FIRM = ["pickaxe", "axe", "shovel", "hoe"].map(tool => `minecraft:is_${tool}_item_destructible`);
+/** Spieler -> wann er zuletzt anfing, einen Block abzubauen */
+const begun = new Map();
+world.afterEvents.playerStartBreakingBlock.subscribe(({ player }) => void begun.set(player.id, system.currentTick));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => begun.delete(playerId));
+const lost = stack => stack?.getComponent("minecraft:durability")?.damage;
+world.afterEvents.playerBreakBlock.subscribe(guard("Abnutzung", ({ player, brokenBlockPermutation: was, itemStackBeforeBreak: before, itemStackAfterBreak: after }) => {
+  const points = !before?.typeId.startsWith("kingdomsatwar:") ? 0 : before.hasTag("minecraft:is_tool") ? 1 : before.hasTag("minecraft:is_sword") ? 2 : 0;
+  // (`after`: Was das Spiel selbst abzieht, reicht)
+  if (!points || lost(after) !== lost(before) || inHand(player)?.typeId !== before.typeId) return;
+  // Was im selben Augenblick bricht, war weich – oder das Werkzeug ist so schnell
+  if (system.currentTick - (begun.get(player.id) ?? -10) < 1 && !FIRM.some(tag => was.hasTag(tag))) return;
+  wear(player, points);
+}));
+
 // ------------------------------------------------------------------------------------------- Axt, Hacke und Schaufel an Blöcken der Mod
 // Entrinden, Ackerland, Trampelpfade: An Minecrafts Blöcken können das auch unsere Werkzeuge von selbst. Für die Hölzer und Böden der Mod muss es
 // hier stehen – dann aber für jede Axt, Hacke und Schaufel.

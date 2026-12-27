@@ -4,6 +4,7 @@ import { InputPermissionCategory, ItemStack, system, world } from "@minecraft/se
 import { bot } from "./lib/bot.js";
 import { life, round, stage } from "./lib/fight.js";
 import { probe } from "./lib/probe.js";
+import { hold } from "../core/text.js";
 import { chop, heat } from "../craft/games.js";
 import { click, hands, justPlayed, play, playing, quit, session } from "../craft/play.js";
 import { castOf, next, reelIn, rodUsed } from "../fishing/cast.js";
@@ -172,6 +173,7 @@ probe("eingaben_waffen", async ({ ok, player, dimension, at, wait }) => {
   const blow = async () => {
     await s.face(target);
     const before = life(target);
+    hold(me, 0);                                            // (der Erzähler des Spielbeginns spricht, wann er will; solange wartet der Hinweis)
     await act("attack", target.id);
     await wait(1);
     const lost = before - life(target);

@@ -57,10 +57,12 @@ function tell(event, held) {
   uses.set(event.source.id, { at: system.currentTick, held, ours: !!event.target });
   for (const fn of users) fn(event);
 }
-world.afterEvents.itemUse.subscribe(event => {
+/** Das Spiel meldet den Gegenstand in seiner Hand als benutzt. (Proben rufen es selbst: Ein Probenspieler meldet sich höchstens alle zehn Ticks, nie so dicht wie eine gehaltene Taste.) */
+export function reports(event) {
   const now = system.currentTick, last = uses.get(event.source.id);
   if (!deaf(event.source)) tell(event, !!last && now - last.at <= HELD);
-});
+}
+world.afterEvents.itemUse.subscribe(reports);
 
 // Liegt das Fadenkreuz auf einem Wesen, fragt das Spiel zuerst das Wesen; erst wenn es nichts damit anfängt, gilt der Klick dem Gegenstand – in Java wie hier. Zweierlei geht dabei schief:
 // Hat der Gegenstand einen Knopf fürs Handy (`minecraft:interact_button`), meldet das Spiel ihn dann seit 26.20 überhaupt nicht mehr, auch nicht mit Maus und Tasten. Im Nahkampf liegt das
@@ -92,7 +94,7 @@ export function passes(player, stack, target) {
     tell({ source: player, itemStack: hand, target }, own.held);
   }, "Benutzen vor einem Wesen");
 }
-/** Das Wesen hat geantwortet: Er sitzt auf, handelt, füttert. */
+/** Das Wesen hat geantwortet: Er sitzt auf, handelt, füttert, öffnet seinen Rucksack oder die Truhe des Esels. */
 export function replies(player) {
   const own = touches.get(player.id);
   if (own) own.taken = true;

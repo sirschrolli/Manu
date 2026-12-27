@@ -10,6 +10,7 @@ import { around } from "../core/combat.js";
 import { item } from "../core/components.js";
 import { apply, COLORS } from "../core/effects.js";
 import { particle, sound } from "../core/fx.js";
+import { momentum } from "../core/riding.js";
 import { stat } from "../core/stats.js";
 import { every, guard } from "../core/time.js";
 import { add, mul } from "../core/vec.js";
@@ -95,7 +96,7 @@ item("kingdomsatwar:throw_potion", {
     flying.set(shot.id, { ...params });
     // zwanzig Grad steiler als der Blick, wie in Java
     const flat = Math.hypot(look.x, look.z) || 1e-6, tilt = Math.min(Math.PI / 2, Math.atan2(look.y, flat) + Math.PI / 9), c = Math.cos(tilt) / flat;
-    flight.shoot(mul({ x: look.x * c, y: Math.sin(tilt), z: look.z * c }, 0.5), { uncertainty: 1 });
+    flight.shoot(add(mul({ x: look.x * c, y: Math.sin(tilt), z: look.z * c }, 0.5), momentum(player)), { uncertainty: 1 });
     sound(player.dimension, "random.bow", from, { volume: 0.5, pitch: 0.4 + Math.random() * 0.1 });
     if (free) return;
     if (hand.amount > 1) hand.amount--;

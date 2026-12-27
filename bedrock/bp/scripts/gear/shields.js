@@ -1,5 +1,5 @@
-// Die vier Schilde der Waffenkammer. Decken kann in Bedrock nur Minecrafts eigener Schild; unsere decken, wenn ihr Träger schleicht – dann hebt er sie
-// auch sichtbar (rp/attachables). Rundschild: wer im richtigen Augenblick schleicht, pariert. Drachenschild: wer dagegen schlägt, brennt.
+// Die vier Schilde der Waffenkammer. Decken kann in Bedrock nur Minecrafts eigener Schild; unsere decken, wenn ihr Träger schleicht oder reitet – dann hebt er sie
+// auch sichtbar (rp/attachables; aus den eigenen Augen nur geduckt, im Sattel nähme er ihm die Sicht). Rundschild: wer im richtigen Augenblick schleicht, pariert. Drachenschild: wer dagegen schlägt, brennt.
 // Turmschild: deckt auch die Flanken. Spiegelschild: Geschosse fliegen dorthin, wohin er schaut. Zahlen aus ArmoryShields.
 import { system, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
@@ -8,6 +8,7 @@ import { afterDamage, onDamage } from "../core/damage.js";
 import { ahead } from "../core/lag.js";
 import { actionbar, t } from "../core/text.js";
 import { soon } from "../core/time.js";
+import { raises } from "../mobs/shield.js";
 import { whileWorn } from "./armor.js";
 import { hasRings } from "./creator.js";
 import { away, body, burn, eyes, fx, gear, inflict, isPlayer, ready, short, snd, wear } from "./lib.js";
@@ -21,23 +22,23 @@ const PARRY = 7;
 /** Was ein Schild aufhält: Hiebe, Geschosse, Explosionen – kein Zauber, kein Sturz, kein Feuer. */
 const STOPS = new Set(["entityAttack", "projectile", "entityExplosion", "blockExplosion", "ramAttack", "maceSmash", "fireworks"]);
 
-/** Seit wann ein Träger schleicht (Tick), nur wer gerade schleicht. */
+/** Seit wann ein Träger ihn hebt (Tick), nur wer gerade schleicht oder reitet. */
 const since = new Map();
 const carries = own => !!(KINDS[own.main] || KINDS[own.off]);
 whileWorn("Schilde", 1, carries, player => {
-  if (!player.isSneaking) since.delete(player.id);
+  if (!raises(player)) since.delete(player.id);
   else if (!since.has(player.id)) since.set(player.id, system.currentTick);
 }, player => since.delete(player.id));
 world.afterEvents.playerLeave.subscribe(({ playerId }) => since.delete(playerId));
 
 // Einmal je Sitzung sagen wir, wie man ihn hebt
 whileWorn("Schildhinweis", 40, carries, player => {
-  if (!player.isSneaking && ready(player, "shield_hint", 72000)) actionbar(player, "§7", t("kaw.ausruestung.shield"));
+  if (!raises(player) && ready(player, "shield_hint", 72000)) actionbar(player, "§7", t("kaw.ausruestung.shield"));
 });
 
 /** Der Schild, mit dem er gerade deckt: { name, slot, held (Ticks oben) } */
 export function blocking(player) {
-  if (!player.isSneaking || player.getItemCooldown("shield") > 0) return undefined;
+  if (!raises(player) || player.getItemCooldown("shield") > 0) return undefined;
   const place = gear(player);
   for (const slot of ["Offhand", "Mainhand"]) {
     const name = short(place.getEquipment(slot)?.typeId), kind = KINDS[name];

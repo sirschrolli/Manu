@@ -81,7 +81,9 @@ const cast = {
   },
 
   fire(ctx) {
-    const { caster, dimension, level, power, enemy } = ctx, look = caster.getViewDirection(), start = hand(caster), count = level >= 2 ? 3 : 1, side = flat(look) ?? { x: 1, y: 0, z: 0 };
+    const { caster, dimension, level, power, enemy } = ctx, look = caster.getViewDirection(), count = level >= 2 ? 3 : 1, side = flat(look) ?? { x: 1, y: 0, z: 0 };
+    // (wer ihm schon auf der Pelle sitzt, stünde hinter der Hand, aus der die Flamme kommt, und sie flöge an ihm vorbei: Dann beginnt sie an den Augen)
+    const start = target(caster, 1.5, { test: enemy }) ? up(eyes(caster), -0.1) : hand(caster);
     for (let i = 0; i < count; i++) {
       // Im Fächer starten sie nebeneinander – am selben Fleck träfen sie sich gegenseitig
       const off = count === 1 ? 0 : i - 1, dir = turn(look, off * 9), from = { x: start.x + side.z * off * 0.8, y: start.y, z: start.z - side.x * off * 0.8 };

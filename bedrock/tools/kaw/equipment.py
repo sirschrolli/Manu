@@ -177,14 +177,14 @@ class Equipment:
                 return
 
     def shield(self, name: str, d: dict) -> None:
-        """Schilde deckt man in Bedrock, indem man schleicht."""
+        """Mit Schilden deckt man sich in Bedrock, indem man schleicht; im Sattel gehen sie von selbst hoch (gear/shields.js) – zu sehen nur von außen, sonst nähmen sie dem Reiter die Sicht."""
         _, model, _ = self.variant(name, using=True)
         for spot, (_, side) in SPOTS.items():
             first = spot.startswith("first")
             shown = display(model, first, side)
             down = sight.lower(model, attach.first_view(shown, side), sight.SHIELD_UP) if first else None
             lay = attach.first(shown, side, down=down) if first else attach.third(shown, side)
-            self.replace(d, spot, "q.is_sneaking", f"{spot}_block", self.holds.add(attach.as_bone(lay), f"{name}_block.{spot}"))
+            self.replace(d, spot, "q.is_sneaking" if first else "(q.is_sneaking || q.is_riding)", f"{spot}_block", self.holds.add(attach.as_bone(lay), f"{name}_block.{spot}"))
 
     def frames(self, name: str, d: dict, stages: list, index: str) -> None:
         """Mehrere Modelle nacheinander (gespannter Bogen): eigene Bilder und Geometrien, `index` wählt aus."""

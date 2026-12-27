@@ -5,6 +5,7 @@ import { pretendDevice } from "../core/device.js";
 import { openHub } from "../core/hub.js";
 import { pretendLag } from "../core/lag.js";
 import { decides } from "../core/menu.js";
+import { reports } from "../core/press.js";
 import { refreshAll, waiting } from "../hero/abilities.js";
 import { sessionOf } from "../hero/backpack.js";
 import { BOOK } from "../hero/settings.js";
@@ -100,12 +101,13 @@ probe("Hand: Schmuck und Rucksack", async ({ ok, equal, player, wait }) => {
   const { me } = await player();
   me.selectedSlotIndex = 0;
   const hand = () => bag(me).getItem(0)?.typeId.slice(OWN.length), rings = () => Object.values(worn(me)).map(piece => piece.id.slice(OWN.length)).filter(id => id.endsWith("_ring"));
+  /** Was das Spiel meldet: So dicht wie eine gehaltene Taste (alle vier, fünf Ticks) benutzt kein Probenspieler etwas, darum sagt es die Probe selbst */
   const use = async (pause = 5) => {
-    now(me, "use", 0);
-    now(me, "stopUse");
+    const itemStack = bag(me).getItem(0);
+    if (itemStack) reports({ source: me, itemStack });
     await wait(pause);
   };
-  const all = ["strength_ring", "life_ring", "warding_ring", "miner_ring", "fortune_ring", "swiftness_ring"];
+  const all =["strength_ring", "life_ring", "warding_ring", "miner_ring", "fortune_ring", "swiftness_ring"];
   let last;
   for (const name of all) {                                        // so lange anlegen, bis alle Plätze belegt sind
     bag(me).setItem(0, new ItemStack(OWN + name));

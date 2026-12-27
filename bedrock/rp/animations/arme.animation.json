@@ -81,8 +81,8 @@
       "loop": true,
       "bones": {
         "rightArm": { "rotation": [
-          "variable.is_first_person || !query.is_sneaking ? 0.0 : -73.0 - this * 0.5",
-          "variable.is_first_person || !query.is_sneaking ? 0.0 : -30.0 - this",
+          "variable.is_first_person || !(query.is_sneaking || query.is_riding) ? 0.0 : -73.0 - this * 0.5",
+          "variable.is_first_person || !(query.is_sneaking || query.is_riding) ? 0.0 : -30.0 - this",
           0
         ] }
       }
@@ -91,8 +91,8 @@
       "loop": true,
       "bones": {
         "leftArm": { "rotation": [
-          "variable.is_first_person || !query.is_sneaking ? 0.0 : -73.0 - this * 0.5",
-          "variable.is_first_person || !query.is_sneaking ? 0.0 : 30.0 - this",
+          "variable.is_first_person || !(query.is_sneaking || query.is_riding) ? 0.0 : -73.0 - this * 0.5",
+          "variable.is_first_person || !(query.is_sneaking || query.is_riding) ? 0.0 : 30.0 - this",
           0
         ] }
       }

@@ -91,13 +91,14 @@ export function near(dimension, at, radius, height, test) {
   });
 }
 
-/** Lebewesen in einem Kegel vor den Augen; `cos`: Mindest-Kosinus zur Blickrichtung. */
+/** Lebewesen in einem Kegel vor den Augen; `cos`: Mindest-Kosinus zur Blickrichtung, gemessen an ihrer Mitte. Auf wem das Fadenkreuz liegt, der zählt immer: Steht einer dicht vor ihm
+ *  und er schaut ihm ins Gesicht, läge dessen Mitte schon unterhalb des Kegels. */
 export function cone(player, range, cos, test = entity => foe(player, entity)) {
   const from = eyes(player), look = player.getViewDirection();
   return player.dimension.getEntities({ location: from, maxDistance: range + 1, excludeTypes: LIFELESS }).filter(entity => {
     if (!test(entity)) return false;
     const c = body(entity), to = { x: c.x - from.x, y: c.y - from.y, z: c.z - from.z };
-    return Math.hypot(to.x, to.y, to.z) <= range && dot(norm(to), look) >= cos;
+    return Math.hypot(to.x, to.y, to.z) <= range && (dot(norm(to), look) >= cos || through(entity, from, look, range) !== undefined);
   });
 }
 

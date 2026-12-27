@@ -2,7 +2,7 @@
 // Dazu: Eine Kunst, aus der nichts wird, sagt warum; und wer mit einer schweren Waffe zu schnell schlägt, erfährt es.
 import { ItemStack, system } from "@minecraft/server";
 import { taps } from "../core/press.js";
-import { watchTexts } from "../core/text.js";
+import { hold, watchTexts } from "../core/text.js";
 import { life, stage } from "./lib/fight.js";
 import { bag } from "./lib/hero.js";
 import { probe } from "./lib/probe.js";
@@ -93,15 +93,19 @@ probe("Hand: warum nichts geschieht", async ({ ok, player, dimension, at, wait }
     await s.hold("morning_star");
     await s.face(cow);
     told.length = 0;
-    const lost = [];
-    for (let i = 0; i < 5; i++) {
+    const lost = [], hints = () => told.filter(line => line.includes("kaw.ausruestung.hasty")).length;
+    const strike = async () => {
+      hold(me, 0);                                          // (der Erzähler des Spielbeginns spricht, wann er will)
       const before = life(cow);
       cow.teleport(s.spot(2.4), { keepVelocity: false });
       await act("attack", cow.id);
       await wait(9);
       lost.push(Math.round((before - life(cow)) * 10) / 10);
-    }
-    ok(lost[0] > 8 && lost[3] < 6 && told.filter(line => line.includes("kaw.ausruestung.hasty")).length === 1, `Morgenstern, alle elf Ticks: ${lost}, gesagt: ${told}`);
+    };
+    // (spricht gerade jemand anderes in dieser Zeile, kommt der Hinweis beim nächsten Hieb: Er darf nicht verloren gehen)
+    for (let i = 0; i < 14 && (i < 4 || !hints()); i++) await strike();
+    for (let i = 0; i < 3; i++) await strike();
+    ok(lost[0] > 8 && lost[3] < 6 && hints() === 1, `Morgenstern, alle elf Ticks: ${lost}, gesagt: ${told}`);
   } finally {
     watchTexts(undefined);
   }

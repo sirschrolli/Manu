@@ -15,7 +15,7 @@ import { kind } from "../core/kinds.js";
 import { placeForAWhile } from "../core/temporary.js";
 import { guard, later } from "../core/time.js";
 import { add, dist, floor, len, mul, norm, rand, sub } from "../core/vec.js";
-import { mountBelow } from "../core/riding.js";
+import { momentum, mountBelow } from "../core/riding.js";
 import { chill as freeze } from "../mobs/frost.js";
 import { pack, unpack } from "./stack.js";
 
@@ -315,7 +315,7 @@ export function throwTrident(player, speed = 2.5) {
   const trident = player.dimension.spawnEntity(TRIDENT, from), flight = trident.getComponent("minecraft:projectile");
   flight.owner = player;
   begin(trident);
-  flight.shoot(mul(look, speed), { uncertainty: 0.4 });
+  flight.shoot(add(mul(look, speed), momentum(player)), { uncertainty: 0.4 });
   sound(player.dimension, "item.trident.throw", from);
   return trident;
 }
