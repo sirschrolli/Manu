@@ -92,6 +92,7 @@ public final class MimicLairs {
                 continue;
             }
             paths++;
+            mimic.setOnGround(true);        // (in der Luft sucht kein Wesen einen Weg)
             mimic.getNavigation().setMaxVisitedNodesMultiplier(4.0f);
             Path path = mimic.getNavigation().createPath(home, 1, 48);
             mimic.getNavigation().resetMaxVisitedNodesMultiplier();

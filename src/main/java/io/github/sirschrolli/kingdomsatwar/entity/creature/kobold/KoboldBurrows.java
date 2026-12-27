@@ -138,8 +138,10 @@ public final class KoboldBurrows {
             if (!level.noCollision(kobold)) {
                 continue;
             }
-            // nur, wo er auch hinkommt (nicht in einer abgeschlossenen Blase im Fels)
+            // nur, wo er auch hinkommt (nicht in einer abgeschlossenen Blase im Fels) – und einen Weg sucht nur, wer auf dem Boden steht: Bis 1.0
+            // fehlte das, jede Suche blieb leer, und es tauchte nie einer auf
             paths++;
+            kobold.setOnGround(true);
             Path path = kobold.getNavigation().createPath(player, 1);
             if (path == null || !path.canReach()) {
                 continue;

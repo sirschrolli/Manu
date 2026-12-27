@@ -42,6 +42,8 @@ final class Fix11WesenGameTests {
 
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KOBOLD_RUN =
             ModGameTests.TEST_FUNCTIONS.register("fix11_kobold_run", () -> Fix11WesenGameTests::koboldRun);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KOBOLD_EMERGES =
+            ModGameTests.TEST_FUNCTIONS.register("fix11_kobold_emerges", () -> Fix11WesenGameTests::koboldEmerges);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CAVE_PACE =
             ModGameTests.TEST_FUNCTIONS.register("fix11_cave_pace", () -> Fix11WesenGameTests::cavePace);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MIMIC_LURKS =
@@ -58,7 +60,7 @@ final class Fix11WesenGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(KOBOLD_RUN, CAVE_PACE, MIMIC_LURKS, TAMING_ODDS, TAMING_CAT, TAMING_HORSE)) {
+        for (var test : List.of(KOBOLD_RUN, KOBOLD_EMERGES, CAVE_PACE, MIMIC_LURKS, TAMING_ODDS, TAMING_CAT, TAMING_HORSE)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 400, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -271,9 +273,8 @@ final class Fix11WesenGameTests {
         helper.succeed();
     }
 
-    /** In einem Gang steht die Mimik als Truhe am Ende, mit dem Rücken zur Wand, wo der Spieler nicht hinsieht – und daneben keine zweite. */
-    private static void mimicLurks(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+    /** Ein geschlossener Gang (x 1 bis 7, z 4, zwei Blöcke hoch) im Fels; der Spieler steht an seinem Anfang und schaut zur nahen Wand. */
+    private static ServerPlayer corridor(GameTestHelper helper, String name) {
         for (int x = 0; x <= 8; x++) {
             for (int z = 2; z <= 6; z++) {
                 for (int y = 0; y <= 4; y++) {
@@ -282,14 +283,43 @@ final class Fix11WesenGameTests {
                 }
             }
         }
-        ServerPlayer player = player(helper, "test-mimic-lurks", helper.absoluteVec(new Vec3(1.5, 1, 4.5)), 90.0f);     // er schaut zur nahen Wand
+        return player(helper, name, helper.absoluteVec(new Vec3(1.5, 1, 4.5)), 90.0f);
+    }
+
+    /** Der Kobold wühlt sich hinter dem Spieler aus dem Boden, am anderen Ende des Gangs. (Bis 1.0 fand er nie einen Weg zu ihm und kam deshalb nie.) */
+    private static void koboldEmerges(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = corridor(helper, "test-kobold-emerges");
+        BlockPos end = helper.absolutePos(new BlockPos(7, 1, 4));
+        Kobold[] kobold = {null};
+        helper.startSequence()
+                .thenIdle(20)
+                .thenWaitUntil(() -> helper.assertTrue(level.getBrightness(LightLayer.SKY, end) == 0, "im Gang ist es noch hell"))
+                .thenWaitUntil(() -> {
+                    kobold[0] = kobold[0] != null ? kobold[0] : KoboldBurrows.emerge(player, 6.0);
+                    helper.assertTrue(kobold[0] != null, "es taucht kein Kobold auf");
+                })
+                .thenExecute(() -> {
+                    helper.assertTrue(kobold[0].isBurrowing() && end.equals(kobold[0].blockPosition()),
+                            "er taucht nicht am Ende des Gangs auf, sondern bei " + kobold[0].blockPosition() + " statt " + end);
+                    helper.assertTrue(KoboldBurrows.emerge(player, 6.0) == null, "neben dem ersten taucht gleich der zweite auf");
+                    kobold[0].discard();
+                    leave(player);
+                })
+                .thenSucceed();
+    }
+
+    /** In einem Gang steht die Mimik als Truhe am Ende, mit dem Rücken zur Wand, wo der Spieler nicht hinsieht – und daneben keine zweite. */
+    private static void mimicLurks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = corridor(helper, "test-mimic-lurks");
         BlockPos end = helper.absolutePos(new BlockPos(7, 1, 4));
         Mimic[] mimic = {null};
         helper.startSequence()
                 .thenIdle(20)
                 .thenWaitUntil(() -> helper.assertTrue(level.getBrightness(LightLayer.SKY, end) == 0, "im Gang ist es noch hell"))
                 .thenWaitUntil(() -> {
-                    mimic[0] = mimic[0] != null ? mimic[0] : MimicLairs.lurk(player, 8.0, 3, 7);
+                    mimic[0] = mimic[0] != null ? mimic[0] : MimicLairs.lurk(player, 6.0, 3, 7);
                     helper.assertTrue(mimic[0] != null, "es findet sich kein Platz für eine Mimik");
                 })
                 .thenExecute(() -> {
@@ -297,7 +327,7 @@ final class Fix11WesenGameTests {
                             "sie steht nicht als Truhe am Ende des Gangs, sondern bei " + mimic[0].blockPosition() + " statt " + end);
                     helper.assertTrue(Math.abs(Mth.wrapDegrees(mimic[0].getYRot() - 90.0f)) < 1.0f,
                             "sie steht nicht mit dem Rücken zur Wand (" + mimic[0].getYRot() + " Grad)");
-                    helper.assertTrue(MimicLairs.lurk(player, 8.0, 3, 7) == null, "neben einer Mimik lauert gleich die nächste");
+                    helper.assertTrue(MimicLairs.lurk(player, 6.0, 3, 7) == null, "neben einer Mimik lauert gleich die nächste");
                     mimic[0].discard();
                     leave(player);
                 })
