@@ -82,7 +82,9 @@ final class RelicGameTests {
 
     private static void recipe(GameTestHelper helper, String name) {
         var key = ResourceKey.create(Registries.RECIPE, KingdomsAtWar.id(name));
-        helper.assertTrue(helper.getLevel().getServer().getRecipeManager().recipeMap().byKey(key) != null, "Rezept fehlt: " + name);
+        // (seit 1.1 macht man die Äpfel, wie alles Essen, an einer Kochstelle)
+        helper.assertTrue(io.github.sirschrolli.kingdomsatwar.kitchen.HomeCooking.exists(helper.getLevel().getServer().getRecipeManager().recipeMap(), key),
+                "Rezept fehlt: " + name);
     }
 
     private static ServerPlayer mortal(GameTestHelper helper, double x, double z) {
