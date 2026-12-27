@@ -19,18 +19,17 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -56,10 +55,13 @@ import org.jspecify.annotations.Nullable;
 /**
  * Der Kobold (seit 3.4.2): ein kleiner Dieb aus den Höhlen. Er stiehlt, was in den Gängen leuchtet und glänzt – die Fackeln von Wand
  * und Boden, bis es dunkel ist, und offenliegendes Erz, das er mit seiner kleinen Hacke herausschlägt (zurück bleibt tauber Stein, wie
- * es die Bergleute den Kobolden immer nachgesagt haben). Wer ihm den Rücken zukehrt, dem schleicht er nach und greift ihm in die
- * Tasche: Fackeln, Kohle und rohes Erz. Schaut man sich nach ihm um, erstarrt er – und ist man ihm nah, läuft er davon; nach einem
- * Diebstahl rennt er kichernd fort. Was er stiehlt, steckt in seinem Sack, der mit der Beute wächst: Ein Schlag schüttelt etwas
- * heraus, und stirbt er, fällt alles heraus. Ein Kobold mit Beute verschwindet nicht von selbst – man kann ihn jagen.
+ * es die Bergleute den Kobolden immer nachgesagt haben). Was er stiehlt, steckt in seinem Sack, der mit der Beute wächst: Ein Schlag
+ * schüttelt etwas heraus, und stirbt er, fällt alles heraus. Ein Kobold mit Beute verschwindet nicht von selbst – man kann ihn jagen.
+ *
+ * <p>Seit 1.1 rennt er immer davon (bis dahin schlich er Spielern nach und erstarrte, wenn man ihn ansah): vor jedem, der ihm nahe
+ * kommt, ob der ihn sieht oder nicht, und er hört nicht auf, solange jemand in der Nähe ist. Fackeln und Erz holt er sich, wenn gerade
+ * keiner da ist; die Fackel am Weg nimmt er auch im Vorbeirennen mit, und wem er dabei in die Quere kommt, dem greift er in die Tasche
+ * (Fackeln, Kohle, rohes Erz). Er ist etwa so schnell wie ein rennender Spieler: Einholen kann man ihn, aber mit Mühe.
  *
  * <p>Er kämpft nicht. Fackeln, die drei Blöcke über dem Boden hängen, erreicht er nicht; Redstonefackeln lässt er stehen. Stehlen tut er
  * nur, wenn Wesen Blöcke verändern dürfen (Spielregel {@code mobGriefing}).
@@ -88,6 +90,13 @@ public class Kobold extends Monster {
     public static final int DIG_TICKS = 50;
     /** So lange rennt er nach einem Diebstahl (oder einem Schlag) davon. */
     public static final int FLEE_TICKS = 100;
+    /** Seit 1.1: Kommt ihm jemand so nahe (Blöcke), rennt er davon – und hört erst auf, wenn alle weiter fort sind als {@link #CALM}. */
+    public static final double SCARE = 16.0;
+    public static final double CALM = 20.0;
+    /** Sein Lauf auf der Flucht (gegen den gewöhnlichen): mit Abstand 4,9 Blöcke je Sekunde, dicht verfolgt 5,5 (ein Spieler rennt 5,6), nach einem Schlag 6,4. */
+    static final double RUN = 1.2;
+    static final double DASH = 1.28;
+    static final double SCURRY = 1.38;
     /** So weit sucht er nach Fackeln und Erz (waagrecht; senkrecht zwei Blöcke hinab, drei hinauf). */
     public static final int SEARCH = 8;
     /** Welche Fackel er in der Hand trägt. */
@@ -135,10 +144,14 @@ public class Kobold extends Monster {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new BurrowGoal(this));
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new PanicGoal(this, 1.5));
-        this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, e -> e instanceof Player p && this.shuns(p), 10.0f, 1.15,
-                1.45, EntitySelector.NO_CREATIVE_OR_SPECTATOR));
-        this.goalSelector.addGoal(3, new PickpocketGoal(this));
+        // vor Feuer und Lava; ist jemand in der Nähe, weiß RunGoal besser, wohin
+        this.goalSelector.addGoal(1, new PanicGoal(this, 1.5) {
+            @Override
+            public boolean canUse() {
+                return super.canUse() && Kobold.this.hunter(SCARE) == null;
+            }
+        });
+        this.goalSelector.addGoal(2, new RunGoal(this));
         this.goalSelector.addGoal(4, new RaidGoal(this));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 10.0f));
@@ -334,25 +347,38 @@ public class Kobold extends Monster {
         this.discard();
     }
 
-    // ------------------------------------------------------------------ gesehen werden
+    // ------------------------------------------------------------------ Flucht
 
-    /** Schaut {@code player} gerade zu ihm her (er ist ihm vor Augen und nichts verdeckt ihn)? */
-    public boolean isWatchedBy(Player player) {
-        Vec3 eye = player.getEyePosition();
-        Vec3 to = new Vec3(this.getX() - eye.x, this.getY(0.6) - eye.y, this.getZ() - eye.z);
-        double length = to.length();
-        if (length < 1.0E-4) {
-            return true;
-        }
-        return player.getViewVector(1.0f).dot(to.scale(1.0 / length)) > 0.5 && player.hasLineOfSight(this);
+    /** Vor wem er davonläuft: seit 1.1 vor jedem lebenden Spieler im Überlebens- oder Abenteuermodus, ob der ihn ansieht oder nicht. */
+    public boolean shuns(Player player) {
+        return player.isAlive() && !player.isCreative() && !player.isSpectator();
     }
 
-    /**
-     * Vor wem er davonläuft: nach einem Diebstahl (oder Schlag) vor jedem – und hat er Beute, bis er sich eingegraben hat –, sonst vor
-     * dem, der ihn aus der Nähe ansieht.
-     */
-    public boolean shuns(Player player) {
-        return this.fleeTicks > 0 || this.getaway >= 0 || (this.distanceToSqr(player) < 6.0 * 6.0 && this.isWatchedBy(player));
+    /** Der nächste Spieler im Umkreis {@code range}, vor dem er davonläuft ({@code null}: Die Luft ist rein). */
+    @Nullable Player hunter(double range) {
+        return this.level().getNearestPlayer(this.getX(), this.getY(), this.getZ(), range, e -> e instanceof Player p && this.shuns(p));
+    }
+
+    /** Was am Weg liegt, nimmt er im Vorbeirennen mit: die Fackel in Reichweite – und wem er in die Quere kommt, dem greift er in die Tasche. */
+    private void grab(ServerLevel level, Player hunter) {
+        if (this.stealCooldown > 0 || this.burrow != 0 || !this.canCarry() || !EventHooks.canEntityGrief(level, this)) {
+            return;
+        }
+        double dx = hunter.getX() - this.getX();
+        double dz = hunter.getZ() - this.getZ();
+        if (!this.escaping() && dx * dx + dz * dz < 1.5 * 1.5 && Math.abs(hunter.getY() - this.getY()) < 1.5 && this.canRob(hunter)) {
+            this.rob(level, hunter);
+            return;
+        }
+        if (this.tickCount % 4 == 0) {
+            for (BlockPos pos : BlockPos.betweenClosed(this.blockPosition().offset(-1, -1, -1), this.blockPosition().offset(1, 2, 1))) {
+                BlockState state = level.getBlockState(pos);
+                if (isTorch(state) && this.canReach(pos)) {
+                    this.takeTorch(level, pos.immutable(), state);
+                    return;
+                }
+            }
+        }
     }
 
     // ------------------------------------------------------------------ Taschendiebstahl
@@ -698,51 +724,41 @@ public class Kobold extends Monster {
     // ------------------------------------------------------------------ Ziele
 
     /**
-     * Er schleicht sich an einen Spieler heran, der etwas Lockendes bei sich trägt, und greift ihm in die Tasche. Schaut der sich nach
-     * ihm um, erstarrt er – wie beim Spiel „Ochs am Berg“.
+     * Seit 1.1: Er rennt vor jedem davon, der ihm nahe kommt, und hört nicht auf, solange jemand in der Nähe ist. Von mehreren Wegen nimmt
+     * er den, der am weitesten fort und nicht am Verfolger vorbeiführt; in der Sackgasse bleibt nur der an ihm vorbei.
      */
-    /** So langsam schleicht er sich an (gegen seinen Lauf). */
-    static final double SNEAK_SPEED = 0.65;
-
-    static final class PickpocketGoal extends Goal {
+    static final class RunGoal extends Goal {
+        /** So viele Wege vergleicht er (die letzten beiden irgendwohin, die anderen fort vom Verfolger). */
+        private static final int TRIES = 6;
         private final Kobold kobold;
-        private @Nullable Player victim;
-        private int ticks;
-        private int repath;
+        private @Nullable Player hunter;
+        private int think;
 
-        PickpocketGoal(Kobold kobold) {
+        RunGoal(Kobold kobold) {
             this.kobold = kobold;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
 
         @Override
         public boolean canUse() {
-            // mit Beute auf der Flucht schleicht er sich an niemanden mehr heran
-            if (!this.kobold.mayThieve() || this.kobold.escaping() || this.kobold.getRandom().nextInt(reducedTickDelay(10)) != 0) {
-                return false;
-            }
-            this.victim = this.kobold.level().getNearestPlayer(this.kobold.getX(), this.kobold.getY(), this.kobold.getZ(), 16.0,
-                    e -> e instanceof Player p && this.kobold.canRob(p));
-            return this.victim != null;
+            this.hunter = this.kobold.isBurrowing() ? null : this.kobold.hunter(SCARE);
+            return this.hunter != null;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return this.victim != null && this.ticks < 600 && this.kobold.mayThieve() && this.kobold.canRob(this.victim)
-                    && this.kobold.distanceToSqr(this.victim) < 24.0 * 24.0;
+            this.hunter = this.kobold.isBurrowing() ? null : this.kobold.hunter(CALM);
+            return this.hunter != null;
         }
 
         @Override
         public void start() {
-            this.ticks = 0;
-            this.repath = 0;
-            this.kobold.setProwling(true);
+            this.think = 0;
         }
 
         @Override
         public void stop() {
-            this.victim = null;
-            this.kobold.setProwling(false);
+            this.hunter = null;
             this.kobold.getNavigation().stop();
         }
 
@@ -753,31 +769,58 @@ public class Kobold extends Monster {
 
         @Override
         public void tick() {
-            Player victim = this.victim;
-            if (victim == null || !(this.kobold.level() instanceof ServerLevel level)) {
+            Player hunter = this.hunter;
+            if (hunter == null || !(this.kobold.level() instanceof ServerLevel level)) {
                 return;
             }
-            this.ticks++;
-            this.kobold.getLookControl().setLookAt(victim, 30.0f, 30.0f);
-            if (this.kobold.isWatchedBy(victim)) {
-                this.kobold.getNavigation().stop();         // er erstarrt – als wäre nichts
-                this.repath = 0;
-                return;
-            }
-            double dx = victim.getX() - this.kobold.getX();
-            double dz = victim.getZ() - this.kobold.getZ();
-            if (dx * dx + dz * dz < 1.6 * 1.6 && Math.abs(victim.getY() - this.kobold.getY()) < 1.5) {
-                this.kobold.rob(level, victim);
-                return;
-            }
-            if (--this.repath <= 0) {
-                this.repath = 6;
-                // er schleicht sich an: auf Zehenspitzen, langsam, zu der Stelle hinter dem Rücken (geht das nicht, geradewegs)
-                Vec3 back = victim.position().subtract(Vec3.directionFromRotation(0.0f, victim.getYRot()).scale(1.1));
-                if (!this.kobold.getNavigation().moveTo(back.x, back.y, back.z, SNEAK_SPEED)) {
-                    this.kobold.getNavigation().moveTo(victim, SNEAK_SPEED);
+            this.kobold.grab(level, hunter);
+            double speed = this.kobold.fleeTicks > 0 ? SCURRY : this.kobold.distanceToSqr(hunter) < 8.0 * 8.0 ? DASH : RUN;
+            if (--this.think <= 0 && (this.kobold.getNavigation().isDone() || this.intoHisArms(hunter))) {
+                this.think = 5;
+                Path path = this.escape(hunter);
+                if (path != null) {
+                    this.kobold.getNavigation().moveTo(path, speed);
                 }
             }
+            this.kobold.getNavigation().setSpeedModifier(speed);
+            if (this.kobold.giggleIn <= 0 && this.kobold.random.nextInt(200) == 0) {
+                this.kobold.giggleIn = 1;       // im Rennen kichert er
+            }
+        }
+
+        /** Führt der Weg, auf dem er gerade ist, dem Verfolger geradewegs in die Arme? */
+        private boolean intoHisArms(Player hunter) {
+            Path path = this.kobold.getNavigation().getPath();
+            if (path == null || path.isDone()) {
+                return true;
+            }
+            double now = this.kobold.distanceToSqr(hunter);
+            int ahead = Math.min(path.getNodeCount() - 1, path.getNextNodeIndex() + 3);
+            return now < 10.0 * 10.0 && path.getNodePos(ahead).distToCenterSqr(hunter.position()) < now * 0.8;
+        }
+
+        private @Nullable Path escape(Player hunter) {
+            Vec3 danger = hunter.position();
+            Path best = null;
+            double score = Double.NEGATIVE_INFINITY;
+            for (int i = 0; i < TRIES; i++) {
+                Vec3 to = i < TRIES - 2 ? DefaultRandomPos.getPosAway(this.kobold, 16, 7, danger) : DefaultRandomPos.getPos(this.kobold, 16, 7);
+                Path path = to == null ? null : this.kobold.getNavigation().createPath(to.x, to.y, to.z, 0);
+                if (path == null || path.getNodeCount() < 2) {
+                    continue;
+                }
+                double closest = Double.MAX_VALUE;
+                for (int n = 1; n < path.getNodeCount(); n++) {
+                    closest = Math.min(closest, path.getNodePos(n).distToCenterSqr(danger));
+                }
+                double end = Math.sqrt(path.getNodePos(path.getNodeCount() - 1).distToCenterSqr(danger));
+                double value = end + Math.min(Math.sqrt(closest), 8.0);
+                if (value > score) {
+                    score = value;
+                    best = path;
+                }
+            }
+            return best;
         }
     }
 

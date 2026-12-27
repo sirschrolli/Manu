@@ -75,6 +75,8 @@ final class DragonWarGameTests {
             ModGameTests.TEST_FUNCTIONS.register("dragonwar_elder", () -> DragonWarGameTests::elder);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHY =
             ModGameTests.TEST_FUNCTIONS.register("dragonwar_shy", () -> DragonWarGameTests::shy);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ROOF =
+            ModGameTests.TEST_FUNCTIONS.register("dragonwar_roof", () -> DragonWarGameTests::roof);
 
     private DragonWarGameTests() {}
 
@@ -91,6 +93,7 @@ final class DragonWarGameTests {
         add(event, environment, SPARES, 300);
         add(event, environment, ELDER, 40);
         add(event, environment, SHY, 200);
+        add(event, environment, ROOF, 1800);
     }
 
     private static void add(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment,
@@ -389,6 +392,35 @@ final class DragonWarGameTests {
                     sitting.discard();
                     roaming.discard();
                     leave(helper, player);
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * Unter einem Dach (Halle, Höhle, Nether) stößt der Drache auf sein Ziel herab, statt an der Decke zu kleben: Mit der Höhe des Dachs
+     * als Boden bliebe er gut vierzehn Blöcke über ihm, und sein Odem reicht nur zehn weit.
+     */
+    private static void roof(GameTestHelper helper) {
+        Field f = field(helper, 2, 30);
+        ServerLevel level = f.level();
+        for (int x = -f.half(); x <= f.half(); x++) {
+            for (int z = -f.half(); z <= f.half(); z++) {
+                level.setBlock(f.origin().offset(x, 17, z), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+        ServerPlayer player = player(helper, f.at(-20.5, 0.0, 20.5));
+        DragonEntity[] dragon = {null};
+        Mob[] foe = {null};
+        prepared(helper, f, () -> {
+            dragon[0] = dragon(level, DragonType.FIRE, f.at(0.5, 0.0, 14.5), player);
+            foe[0] = dummy(level, f.at(0.5, 0.0, -10.5), 400.0);
+            DragonWar.attack(level, null, List.of(dragon[0]), foe[0]);
+        })
+                .thenWaitUntil(() -> helper.assertTrue(foe[0].getHealth() < 400.0f - 8.0f, "unter dem Dach trifft der Odem nicht (Leben "
+                        + foe[0].getHealth() + ", Höhe " + String.format(java.util.Locale.ROOT, "%.1f", dragon[0].getY() - f.origin().getY()) + ")"))
+                .thenExecute(() -> {
+                    leave(helper, player);
+                    f.close();
                 })
                 .thenSucceed();
     }

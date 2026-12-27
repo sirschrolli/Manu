@@ -29,8 +29,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
  * Der Kobold (3.4.2): Er holt sich die Fackeln, an die er herankommt (eine hoch an der Wand nicht), schlägt offenliegendes Erz heraus
- * (zurück bleibt Stein oder Tiefenschiefer, das Erz steckt in seinem Sack) und greift einem Spieler, der ihm den Rücken zukehrt, in die
- * Tasche – solange der ihn ansieht, nicht. Stirbt er, fällt alles aus seinem Sack; mit Beute verschwindet er nicht von selbst.
+ * (zurück bleibt Stein oder Tiefenschiefer, das Erz steckt in seinem Sack) und greift einem Spieler im Vorbeirennen in die Tasche.
+ * Stirbt er, fällt alles aus seinem Sack; mit Beute verschwindet er nicht von selbst. (Dass er vor jedem davonrennt: Fix11WesenGameTests.)
  */
 final class KoboldGameTests {
     private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
@@ -41,8 +41,6 @@ final class KoboldGameTests {
             ModGameTests.TEST_FUNCTIONS.register("kobold_ore", () -> KoboldGameTests::ore);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKPOCKET =
             ModGameTests.TEST_FUNCTIONS.register("kobold_pickpocket", () -> KoboldGameTests::pickpocket);
-    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WATCH =
-            ModGameTests.TEST_FUNCTIONS.register("kobold_watch", () -> KoboldGameTests::watch);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOOT =
             ModGameTests.TEST_FUNCTIONS.register("kobold_loot", () -> KoboldGameTests::loot);
     // seit 1.0 Beta 9: er gräbt sich mit der Beute ein, und er taucht unter Tage auf
@@ -61,7 +59,7 @@ final class KoboldGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(TORCH, ORE, PICKPOCKET, WATCH, LOOT, GETAWAY, CAUGHT, EMERGE, EVENTS)) {
+        for (var test : List.of(TORCH, ORE, PICKPOCKET, LOOT, GETAWAY, CAUGHT, EMERGE, EVENTS)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 700, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -179,8 +177,8 @@ final class KoboldGameTests {
     // =====================================================================================
 
     /**
-     * Wer ihm den Rücken zukehrt, dem schleicht er nach (geduckt, lautlos) und greift ihm in die Tasche – zwickt ihn dabei um genau ein
-     * halbes Herz, durch jede Rüstung – dann rennt er davon.
+     * Wem er auf der Flucht in die Quere kommt, dem greift er im Vorbeirennen in die Tasche – zwickt ihn dabei um genau ein halbes Herz,
+     * durch jede Rüstung – und rennt weiter. (Bis 1.0 schlich er sich dazu an.)
      */
     private static void pickpocket(GameTestHelper helper) {
         walls(helper);
@@ -194,17 +192,13 @@ final class KoboldGameTests {
         player.getFoodData().setFoodLevel(17);
         player.getFoodData().setSaturation(0.0f);
         float health = player.getHealth();
-        Kobold kobold = kobold(helper, new BlockPos(2, 1, 4));
-        helper.assertTrue(!kobold.isWatchedBy(player), "Er gilt als gesehen, obwohl der Spieler wegschaut");
-        boolean[] sneaked = {false};
-        helper.onEachTick(() -> sneaked[0] |= kobold.isProwling() && kobold.getDeltaMovement().horizontalDistanceSqr() > 1.0e-4);
+        Kobold kobold = kobold(helper, new BlockPos(5, 1, 4));      // ein Schritt neben ihm
         helper.succeedWhen(() -> {
             int left = pocket(player, Items.TORCH);
             helper.assertTrue(left < 16, "Er greift dem Spieler nicht in die Tasche");
             helper.assertTrue(left >= 10 && sack(kobold, Items.TORCH) == 16 - left,
                     "Er stiehlt zu viel oder es landet nicht in seinem Sack: " + left + " / " + kobold.sack());
-            helper.assertTrue(kobold.shuns(player), "Nach dem Diebstahl läuft er nicht davon");
-            helper.assertTrue(sneaked[0], "Er schleicht sich nicht an");
+            helper.assertTrue(kobold.shuns(player) && !kobold.isProwling(), "Nach dem Diebstahl läuft er nicht davon");
             helper.assertTrue(Math.abs(player.getHealth() - (health - Kobold.PINCH)) < 0.01f,
                     "Er zwickt nicht um ein halbes Herz: " + health + " → " + player.getHealth());
             var source = player.getLastDamageSource();
@@ -213,25 +207,6 @@ final class KoboldGameTests {
             kobold.discard();
             leave(player);
         });
-    }
-
-    /** Solange der Spieler ihn ansieht, stiehlt er nicht („Ochs am Berg“); kaum schaut er weg, greift der Kobold zu. */
-    private static void watch(GameTestHelper helper) {
-        walls(helper);
-        ServerPlayer player = player(helper, "test-kobold-watch", helper.absoluteVec(new Vec3(6.5, 1, 4.5)), 90.0f);
-        player.getInventory().setItem(0, new ItemStack(Items.RAW_GOLD, 8));
-        Kobold kobold = kobold(helper, new BlockPos(2, 1, 4));
-        helper.assertTrue(kobold.isWatchedBy(player), "Er gilt nicht als gesehen, obwohl der Spieler zu ihm hinschaut");
-        helper.startSequence().thenIdle(120).thenExecute(() -> {
-            helper.assertTrue(pocket(player, Items.RAW_GOLD) == 8, "Er stiehlt, obwohl der Spieler ihn ansieht");
-            player.setYRot(-90.0f);
-            player.setYHeadRot(-90.0f);
-        }).thenWaitUntil(() -> helper.assertTrue(pocket(player, Items.RAW_GOLD) < 8, "Er stiehlt nicht, als der Spieler wegschaut"))
-                .thenExecute(() -> {
-                    helper.assertTrue(sack(kobold, Items.RAW_GOLD) == 8 - pocket(player, Items.RAW_GOLD), "Das Gold ist nicht in seinem Sack");
-                    kobold.discard();
-                    leave(player);
-                }).thenSucceed();
     }
 
     // =====================================================================================

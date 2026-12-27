@@ -1112,9 +1112,36 @@ public class DragonEntity extends TamableAnimal {
         return flying ? Mth.clamp(13.0f / scale, 8.0f, 30.0f) : Mth.clamp(24.0f / scale, 14.0f, 45.0f);
     }
 
-    /** Höhe des Bodens (oder Wassers) an einer Stelle. */
+    /**
+     * Höhe des Bodens (oder Wassers) an einer Stelle. Die Höhenkarte kennt nur das oberste Dach: In Höhlen, Hallen und im Nether
+     * flog der Drache im Kampf darum an die Decke und kam nicht mehr herab. Seit 1.1 zählt unter einem Dach der Boden darunter.
+     */
     double groundAt(double x, double z) {
-        return this.level().getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
+        int top = this.level().getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
+        if (top <= this.getY() + 1.0) {
+            return top;
+        }
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(Mth.floor(x), Mth.floor(this.getY() + 0.5), Mth.floor(z));
+        if (this.blocksFlight(pos)) {
+            // auf seiner Höhe steht Fels: ein Hang, über den er hinweg muss – unter der Decke des Nethers nur bis zur nächsten Lücke
+            for (int i = 0; i < 48 && this.level().dimensionType().hasCeiling(); i++) {
+                if (!this.blocksFlight(pos.move(0, 1, 0))) {
+                    return pos.getY();
+                }
+            }
+            return top;
+        }
+        for (int i = 0; i < 48; i++) {
+            if (this.blocksFlight(pos.move(0, -1, 0))) {
+                return pos.getY() + 1.0;
+            }
+        }
+        return pos.getY();
+    }
+
+    /** Zählt dieser Block für die Höhenkarte (fest oder flüssig)? */
+    private boolean blocksFlight(BlockPos pos) {
+        return Heightmap.Types.MOTION_BLOCKING.isOpaque().test(this.level().getBlockState(pos));
     }
 
     /** Begrenzt die Drehung seit {@code before} auf {@code max} Grad. */
@@ -1397,8 +1424,7 @@ public class DragonEntity extends TamableAnimal {
             double radius = 8 + rnd.nextDouble() * 16;
             double x = this.dragon.getX() + Math.cos(angle) * radius;
             double z = this.dragon.getZ() + Math.sin(angle) * radius;
-            int ground = this.dragon.level().getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
-            double y = ground + 6 + rnd.nextDouble() * 10;
+            double y = this.dragon.groundAt(x, z) + 6 + rnd.nextDouble() * 10;
             this.target = new Vec3(x, y, z);
         }
 
@@ -1419,8 +1445,7 @@ public class DragonEntity extends TamableAnimal {
             if (this.target == null || this.dragon.position().distanceToSqr(this.target) < 9) {
                 if (this.ticks > 300) {
                     // Landen: Ziel auf den Boden legen
-                    int ground = this.dragon.level().getHeight(Heightmap.Types.MOTION_BLOCKING, this.dragon.getBlockX(), this.dragon.getBlockZ());
-                    this.target = new Vec3(this.dragon.getX(), ground, this.dragon.getZ());
+                    this.target = new Vec3(this.dragon.getX(), this.dragon.groundAt(this.dragon.getX(), this.dragon.getZ()), this.dragon.getZ());
                 } else {
                     this.pickTarget();
                 }
@@ -1488,12 +1513,8 @@ public class DragonEntity extends TamableAnimal {
             this.phaseTicks = 0;
         }
 
-        private double groundAt(double x, double z) {
-            return this.dragon.level().getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
-        }
-
         private void flyTo(double x, double y, double z, double speed) {
-            this.dragon.getMoveControl().setWantedPosition(x, Math.max(y, this.groundAt(x, z) + 2.5), z, speed);
+            this.dragon.getMoveControl().setWantedPosition(x, Math.max(y, this.dragon.groundAt(x, z) + 2.5), z, speed);
         }
 
         @Override
@@ -1514,7 +1535,7 @@ public class DragonEntity extends TamableAnimal {
                 double r = 12.0 + d.getStage().scale() * 2.0;
                 double x = c.x + Mth.cos(this.orbit) * r;
                 double z = c.z + Mth.sin(this.orbit) * r;
-                this.flyTo(x, this.groundAt(c.x, c.z) + 15.0, z, 1.0);
+                this.flyTo(x, d.groundAt(c.x, c.z) + 15.0, z, 1.0);
                 this.phase(APPROACH);
                 return;
             }

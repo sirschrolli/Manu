@@ -344,6 +344,7 @@ public final class ModGameTests {
         Fix11GameTests.init(); // seit 1.1: kleine Fehlerbehebungen
         Beta12GameTests.init(); // seit 1.0 Beta 12: Haltung in der Hand, schönere Burgen
         CurseGameTests.init(); // seit 3.6.3: verfluchte Gegenstände und der Priester
+        Fix11WesenGameTests.init(); // seit 1.1: Kobold, Mimik, Zähmen
         ConstellationGameTests.init(); // seit 3.6.4: die Sternbilder
         EclipseGameTests.init(); // seit 3.7.0: die Sonnenfinsternis
         VolcanoGameTests.init(); // seit 3.7.1: der Vulkanausbruch
@@ -606,6 +607,7 @@ public final class ModGameTests {
         Fix11GameTests.register(event, environment);
         Beta12GameTests.register(event, environment);
         CurseGameTests.register(event, environment);
+        Fix11WesenGameTests.register(event, environment);
         ConstellationGameTests.register(event, environment);
         EclipseGameTests.register(event, environment);
         VolcanoGameTests.register(event, environment);
