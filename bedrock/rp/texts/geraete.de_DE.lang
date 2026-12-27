@@ -24,3 +24,4 @@ message.kingdomsatwar.waystone.info.maus=%s – Rechtsklick mit einem Wegkompass
 realm.kingdomsatwar.discover.hint.maus=%s: Die Burgwachen greifen jeden an, der ihre Mauern betritt. Besiege den Herrscher (%s), dann Rechtsklick auf das Reichsbanner hinter dem Thron – und die Burg ist dein.
 siege.kingdomsatwar.crew.selected.maus=%s wartet auf Befehle – zeige auf ein Ziel (Ducken + Rechtsklick auf die Waffe: Mannschaft abziehen)
 siege.kingdomsatwar.crew.selected.siege_tower.maus=%s wartet auf Befehle – zeige auf die Mauer, die gestürmt wird (Ducken + Rechtsklick auf den Turm: alle sitzen ab)
+kaw.fish.how.maus=klicken: ein Schubs – halten: ziehen. Der Fisch muss im Feld bleiben!
