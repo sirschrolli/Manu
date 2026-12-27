@@ -19,7 +19,7 @@ import { bounds, inside as within } from "../../town/plans.js";
 import { startSite } from "../../town/sites.js";
 import { signed } from "../../town/signs.js";
 import { P, clock, today } from "../../town/state.js";
-import { containerAt, countItem, houseChest, pantry, stock } from "../../town/storage.js";
+import { containerAt, countItem, houseChest, pantry, stock, takeItem } from "../../town/storage.js";
 import { lack, workOf } from "../../town/work.js";
 
 const FAST = 4, DAY = 24000;
@@ -121,7 +121,12 @@ probe("town_day", async ({ ok, player, dimension, at, wait }) => {
       check();
       tallyUp();
       const time = world.getAbsoluteTime() - DAY * (from + 1);
-      if (town.buildings.length > HOUSES.length && !finished) finished = clock(), say(`Haus fertig um ${finished}, nach ${system.currentTick - start} Ticks`);
+      if (town.buildings.length > HOUSES.length && !finished) {
+        finished = clock();
+        say(`Haus fertig um ${finished}, nach ${system.currentTick - start} Ticks`);
+        // (was jetzt noch da ist, nimmt jemand heraus: Waren Holzfäller und Bergleute fleißig, fehlte dem Baumeister beim zweiten Haus sonst nichts)
+        for (const id of ["minecraft:oak_planks", "minecraft:oak_log", "minecraft:cobblestone"]) takeItem(town, id, countItem(town, id));
+      }
       if (!lacked && town.sites[0] !== first && town.sites[0]?.wait !== undefined) {
         lacked = true;
         await wait(10);
