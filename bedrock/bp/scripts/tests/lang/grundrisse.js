@@ -16,9 +16,9 @@ probe("Grundrisse", async ({ ok, wait }) => {
   for (const kind of KINDS) {
     const left = new Set(SITES[kind].variants.keys());
     seen[kind] = [];
-    // (Labyrinth und Fallentempel sind selten: Nicht jede Spielart kommt in der Nähe vor)
+    // (Labyrinth und Fallentempel sind selten: Nicht jede Spielart kommt in der Nähe vor; Tempel stehen nur in der Wüste, etwa einer je zehn Quadratkilometer davon)
     while (left.size && Date.now() - start < 1000000) {
-      const told = await eagerly(work(seek(dimension, kind, { x: 0, z: 0 }, 9000, found => left.has(found.variant)), "Suche"));
+      const told = await eagerly(work(seek(dimension, kind, { x: 0, z: 0 }, kind === "trap_temple" ? 20000 : 9000, found => left.has(found.variant)), "Suche"));
       if (!told) break;
       left.delete(told.variant);
       const b = told.box, find = () => [...cellPlaces("overworld", told.cx, told.cz)].find(place => place.kind === kind && place.standing);

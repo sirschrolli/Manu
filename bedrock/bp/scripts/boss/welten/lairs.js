@@ -348,30 +348,33 @@ function coreOf(id) {
   }
 }
 /**
- * Was nach dem Kampf an seinen Platz zurückgehört (Noctuas Kokon, der Hügel): Ist das Land dort gerade nicht geladen, wird es dafür geholt. Kommt es nicht – alle sind im Augenblick des
- * Sieges gegangen –, bleibt es gemerkt (`due`) und geschieht, sobald wieder jemand dort ist: Sonst hinge der Kokon nie wieder da, und kein Block könnte danach sehen.
+ * Was nach dem Kampf an seinen Platz zurückgehört (Noctuas Kokon, der Hügel). Ist das Land dort gerade nicht geladen, wird es dafür geholt. Und es bleibt gemerkt (`due`), bis wieder
+ * jemand dort steht: Gehen alle im Augenblick des Sieges, kommt das Land nicht mehr – oder es ist schon gespeichert, und was jetzt noch gesetzt wird, ist beim nächsten Laden fort.
+ * Dann hinge der Kokon nie wieder da, und kein Block könnte danach sehen.
  */
 const underway = new Set();
-function restore(id) {
+/** Steht jemand dort, und ist das Land da? */
+function witnessed(id) {
+  const [, dimension, x, , z] = parse(id) ?? [];
+  return !!dimension && everyone().some(p => p.dimension.id === dimension && Math.hypot(p.location.x - x, p.location.z - z) < 64) && world.getDimension(dimension).isChunkLoaded({ x: +x, y: 64, z: +z });
+}
+function restore(id, seen = witnessed(id)) {
   const own = horte.data[id], spec = LAIRS[own?.n], [, dimension, x, y, z] = parse(id) ?? [];
   if (!own?.due || !spec?.after || !dimension || underway.has(id)) return;
   const land = world.getDimension(dimension), at = { x: +x, y: +y, z: +z };
-  const show = () => {
-    if (!land.getBlock(at)) return;                         // (doch noch nicht da: beim nächsten Mal)
-    spec.after(land, at, own.p);
+  const show = () => land.getBlock(at) && spec.after(land, at, own.p);
+  if (seen) {
+    show();
     delete own.due;
     horte.touch();
-  };
-  if (land.isChunkLoaded(at)) return show();
-  underway.add(id);
-  withArea(land, at, 8, async () => show()).catch(error => error instanceof NotNow || report(`Hort ${own.n}`, error)).finally(() => underway.delete(id));
+  } else if (land.isChunkLoaded(at)) show();
+  else {
+    underway.add(id);
+    withArea(land, at, 8, async () => show()).catch(error => error instanceof NotNow || report(`Hort ${own.n}`, error)).finally(() => underway.delete(id));
+  }
 }
 every(100, () => {
-  for (const [id, own] of Object.entries(horte.data)) {
-    if (!own.due || own.p === AWAKE) continue;
-    const [, dimension, x, , z] = parse(id) ?? [];
-    if (dimension && world.getDimension(dimension).isChunkLoaded({ x: +x, y: 64, z: +z })) restore(id);
-  }
+  for (const [id, own] of Object.entries(horte.data)) if (own.due && own.p !== AWAKE && witnessed(id)) restore(id, true);
 }, "Horte: was noch zurückgehört");
 
 /** Merkt den Ausgang, auch wenn der Hort gerade nicht geladen ist (den Block zieht `watch` nach). */
