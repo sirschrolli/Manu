@@ -44,6 +44,8 @@ final class Fix11WesenGameTests {
 
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KOBOLD_RUN =
             ModGameTests.TEST_FUNCTIONS.register("fix11_kobold_run", () -> Fix11WesenGameTests::koboldRun);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KOBOLD_TUNNEL =
+            ModGameTests.TEST_FUNCTIONS.register("fix11_kobold_tunnel", () -> Fix11WesenGameTests::koboldTunnel);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KOBOLD_EMERGES =
             ModGameTests.TEST_FUNCTIONS.register("fix11_kobold_emerges", () -> Fix11WesenGameTests::koboldEmerges);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CAVE_PACE =
@@ -62,7 +64,7 @@ final class Fix11WesenGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(KOBOLD_RUN, KOBOLD_EMERGES, CAVE_PACE, MIMIC_LURKS, TAMING_ODDS, TAMING_CAT, TAMING_HORSE)) {
+        for (var test : List.of(KOBOLD_RUN, KOBOLD_TUNNEL, KOBOLD_EMERGES, CAVE_PACE, MIMIC_LURKS, TAMING_ODDS, TAMING_CAT, TAMING_HORSE)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 400, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -322,6 +324,27 @@ final class Fix11WesenGameTests {
                     helper.assertTrue(end.getY() > KoboldBurrows.DEPTH - 4 || underground(level, player), "im Gang gilt der Spieler nicht als unter Tage");
                     player.setRespawnPosition(new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(level.dimension(), end, 0.0f, 0.0f), true), false);
                     helper.assertFalse(underground(level, player), "auch neben dem eigenen Bett tauchen Kobolde auf");
+                    leave(player);
+                })
+                .thenSucceed();
+    }
+
+    /** Auch im schmalen Gang rennt er gleich los. (Dort würfelt Minecraft fast nie einen Fluchtpunkt: Er blieb zwei Schritte neben einem stehen.) */
+    private static void koboldTunnel(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = corridor(helper, "test-kobold-tunnel");
+        Kobold kobold = Legends.KOBOLD.get().create(level, EntitySpawnReason.SPAWN_ITEM_USE);
+        Vec3 at = helper.absoluteVec(new Vec3(3.5, 1, 4.5));
+        kobold.snapTo(at.x, at.y, at.z, 0.0f, 0.0f);
+        level.addFreshEntity(kobold);
+        double[] farthest = {0.0};
+        helper.onEachTick(() -> farthest[0] = kobold.isRemoved() ? farthest[0] : Math.max(farthest[0], kobold.distanceTo(player)));
+        helper.startSequence()
+                .thenIdle(50)
+                .thenExecute(() -> {
+                    helper.assertTrue(farthest[0] > 5.0, "im schmalen Gang rennt er nicht davon (nach zweieinhalb Sekunden höchstens "
+                            + farthest[0] + " Blöcke weit)");
+                    kobold.discard();
                     leave(player);
                 })
                 .thenSucceed();

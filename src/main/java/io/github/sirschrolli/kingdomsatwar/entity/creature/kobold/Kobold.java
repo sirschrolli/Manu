@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -749,8 +750,13 @@ public class Kobold extends Monster {
      * er den, der am weitesten fort und nicht am Verfolger vorbeiführt; in der Sackgasse bleibt nur der an ihm vorbei.
      */
     static final class RunGoal extends Goal {
-        /** So viele Wege vergleicht er (die letzten beiden irgendwohin, die anderen fort vom Verfolger). */
-        private static final int TRIES = 6;
+        /**
+         * Die Richtungen, in die er zu entkommen sucht (gegen die geradewegs fort vom Verfolger). Sie dürfen mitten in den Fels zeigen: Der Weg
+         * führt dann so nahe heran, wie es geht. Nur gewürfelte Stellen reichten nicht – im schmalen Gang trifft Minecraft fast nie eine, auf
+         * der man stehen kann, und er blieb stehen.
+         */
+        private static final double[] TURNS = {0.0, 0.9, -0.9, 1.8, -1.8};
+        private static final double AWAY = 16.0;
         private final Kobold kobold;
         private @Nullable Player hunter;
         private int think;
@@ -823,11 +829,23 @@ public class Kobold extends Monster {
 
         private @Nullable Path escape(Player hunter) {
             Vec3 danger = hunter.position();
+            Vec3 here = this.kobold.position();
+            double away = Math.atan2(here.z - danger.z, here.x - danger.x);
+            List<BlockPos> goals = new ArrayList<>();
+            for (double turn : TURNS) {
+                double angle = away + turn + (this.kobold.random.nextDouble() - 0.5) * 0.6;
+                goals.add(BlockPos.containing(here.x + Math.cos(angle) * AWAY, here.y, here.z + Math.sin(angle) * AWAY));
+            }
+            for (Vec3 rolled : new Vec3[] {DefaultRandomPos.getPosAway(this.kobold, 16, 7, danger), DefaultRandomPos.getPos(this.kobold, 16, 7)}) {
+                if (rolled != null) {
+                    goals.add(BlockPos.containing(rolled));
+                }
+            }
             Path best = null;
             double score = Double.NEGATIVE_INFINITY;
-            for (int i = 0; i < TRIES; i++) {
-                Vec3 to = i < TRIES - 2 ? DefaultRandomPos.getPosAway(this.kobold, 16, 7, danger) : DefaultRandomPos.getPos(this.kobold, 16, 7);
-                Path path = to == null ? null : this.kobold.getNavigation().createPath(to.x, to.y, to.z, 0);
+            for (BlockPos goal : goals) {
+                // (über die Menge: createPath mit einem einzelnen Ziel schöbe eines im Fels hinauf bis zur nächsten Höhle)
+                Path path = this.kobold.getNavigation().createPath(Set.of(goal), 0);
                 if (path == null || path.getNodeCount() < 2) {
                     continue;
                 }
