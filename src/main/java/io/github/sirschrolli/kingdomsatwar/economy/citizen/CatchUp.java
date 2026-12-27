@@ -609,7 +609,8 @@ public final class CatchUp {
     private static int deliver(ServerLevel level, Town town, Town.Building work, List<ItemStack> stacks,
             java.util.function.Predicate<ItemStack> urgent) {
         BlockPos chestLocal = work.plan().chest();
-        Container chest = chestLocal != null && level.getBlockEntity(work.world(chestLocal)) instanceof Container c ? c : null;
+        Container chest = chestLocal != null ? io.github.sirschrolli.kingdomsatwar.lock.BarrelLocks.container(level.getBlockEntity(work.world(chestLocal)))
+                : null;
         BlockPos near = chestLocal != null ? work.world(chestLocal) : work.origin();
         int stored = 0;
         for (ItemStack stack : stacks) {

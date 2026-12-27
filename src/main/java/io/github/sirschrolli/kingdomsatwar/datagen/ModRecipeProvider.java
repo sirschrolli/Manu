@@ -87,6 +87,15 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('B', Items.BOOK)
                 .unlockedBy(getHasName(gold), has(gold))
                 .save(output, key("blank_enchanted_book"));
+        // das Fassschloss: der Bügel aus einer Kette, das Gehäuse aus Eisen, darin das Werk aus Redstone
+        shaped(RecipeCategory.MISC, io.github.sirschrolli.kingdomsatwar.registry.Locks.BARREL_LOCK.get())
+                .pattern(" C ").pattern("IRI")
+                .define('C', Items.IRON_CHAIN)
+                .define('I', Items.IRON_INGOT)
+                .define('R', Items.REDSTONE)
+                .unlockedBy(getHasName(Items.BARREL), has(Items.BARREL))
+                .unlockedBy(getHasName(Items.IRON_CHAIN), has(Items.IRON_CHAIN))
+                .save(output, key("barrel_lock"));
 
         var enchantments = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
         enchantments.set(this.output.lookup(Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.MENDING), 1);

@@ -113,6 +113,7 @@ public final class SessionState {
             "group.Lobby: WAITING WATCHING GREETINGS",
             "group.SharedQuests: OFFERS",
             "inn.Inn: SLEEPING",
+            "lock.BarrelLocks: FAILS",
             "siege.SiegeCrew: SELECTED",
             "tourney.Tournament: BARS",
             "war.Disguise: SUSPICION TOLD",

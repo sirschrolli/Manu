@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.economy.town;
 
+import io.github.sirschrolli.kingdomsatwar.lock.BarrelLocks;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -69,8 +70,7 @@ public final class TownStorage {
                 }
                 for (java.util.Map.Entry<BlockPos, BlockEntity> e : level.getChunk(cx, cz).getBlockEntities().entrySet()) {
                     BlockPos pos = e.getKey();
-                    if (ring.isInside(pos) && !site.isInside(pos) && (e.getValue() instanceof ChestBlockEntity || e.getValue() instanceof BarrelBlockEntity)
-                            && !into.contains(pos)) {
+                    if (ring.isInside(pos) && !site.isInside(pos) && counts(e.getValue()) && !into.contains(pos)) {
                         into.add(pos.immutable());
                     }
                 }
@@ -94,8 +94,7 @@ public final class TownStorage {
                     continue;
                 }
                 for (BlockPos pos : level.getChunk(cx, cz).getBlockEntitiesPos()) {
-                    if (box.isInside(pos) && !into.contains(pos)
-                            && (level.getBlockEntity(pos) instanceof ChestBlockEntity || level.getBlockEntity(pos) instanceof BarrelBlockEntity)) {
+                    if (box.isInside(pos) && !into.contains(pos) && counts(level.getBlockEntity(pos))) {
                         found.add(pos.immutable());
                     }
                 }
@@ -105,8 +104,13 @@ public final class TownStorage {
         into.addAll(found);
     }
 
+    /** Eine Truhe oder ein Fass – aber keines mit Schloss (seit 1.1): Das gehört dem, der die PIN kennt, nicht der Siedlung. */
+    private static boolean counts(@Nullable BlockEntity block) {
+        return (block instanceof ChestBlockEntity || block instanceof BarrelBlockEntity) && !BarrelLocks.locked(block);
+    }
+
     static @Nullable Container container(ServerLevel level, BlockPos pos) {
-        return level.isLoaded(pos) && level.getBlockEntity(pos) instanceof Container c ? c : null;
+        return level.isLoaded(pos) ? BarrelLocks.container(level.getBlockEntity(pos)) : null;
     }
 
     /** So viele Einheiten müssen in einer fremden Truhe liegen, damit es sich lohnt, davon zu sprechen. */

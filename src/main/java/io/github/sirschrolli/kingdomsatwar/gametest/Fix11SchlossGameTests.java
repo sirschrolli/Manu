@@ -1,13 +1,19 @@
 package io.github.sirschrolli.kingdomsatwar.gametest;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.lock.BarrelLock;
+import io.github.sirschrolli.kingdomsatwar.lock.BarrelLocks;
 import io.github.sirschrolli.kingdomsatwar.registry.Locks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
 import io.github.sirschrolli.kingdomsatwar.sky.BloodMoon;
+import io.netty.buffer.Unpooled;
+import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -15,9 +21,16 @@ import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -28,8 +41,16 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** Tests zu Version 1.1: seltenere Blutmondsplitter, das Leere verzauberte Buch, das Fassschloss. */
@@ -42,12 +63,15 @@ final class Fix11SchlossGameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENDING_COPY =
             ModGameTests.TEST_FUNCTIONS.register("fix11_mending_copy", () -> Fix11SchlossGameTests::mendingCopy);
 
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BARREL_LOCK =
+            ModGameTests.TEST_FUNCTIONS.register("fix11_barrel_lock", () -> Fix11SchlossGameTests::barrelLock);
+
     private Fix11SchlossGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(SHARDS, MENDING_COPY)) {
+        for (var test : List.of(SHARDS, MENDING_COPY, BARREL_LOCK)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -115,5 +139,136 @@ final class Fix11SchlossGameTests {
                 "Ein Buch mit Reparatur und Haltbarkeit lässt sich abschreiben");
         helper.assertTrue(recipe(level, grid(mending, new ItemStack(Items.BOOK), bottle)).isEmpty(), "Es geht auch mit einem gewöhnlichen Buch");
         helper.succeed();
+    }
+
+    // =====================================================================================
+    // Fassschloss
+    // =====================================================================================
+
+    private static final int PIN = 407;
+
+    private static ServerPlayer player(GameTestHelper helper, String name, double x, double z) {
+        ServerPlayer player = MageGameTests.survivalPlayer(helper, name, new EmbeddedChannel[1], 0);
+        DungeonGameTests.vulnerable(player);
+        player.getAbilities().invulnerable = true;   // (gleich geht neben ihm etwas hoch)
+        Vec3 at = helper.absoluteVec(new Vec3(x, 1.0, z));
+        player.snapTo(at.x, at.y, at.z, 0.0f, 0.0f);
+        return player;
+    }
+
+    private static void click(ServerPlayer player, ServerLevel level, BlockPos pos) {
+        player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false));
+    }
+
+    private static boolean looksInside(ServerPlayer player) {
+        return player.containerMenu instanceof ChestMenu;
+    }
+
+    private static int dropped(ServerLevel level, BlockPos at, Item item) {
+        return level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(3.0), e -> e.getItem().is(item)).stream()
+                .mapToInt(e -> e.getItem().getCount()).sum();
+    }
+
+    /**
+     * Verschließen, falsche und richtige PIN, die Sperre nach fünf Fehlern; dann versuchen es ein Fremder mit der Hand, eine Explosion und
+     * zwei Trichter; am Ende baut es ab, wer es verschlossen hat, und Inhalt und Schloss fallen heraus.
+     */
+    private static void barrelLock(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(new BlockPos(4, 3, 4));
+        level.setBlock(at, Blocks.BARREL.defaultBlockState(), Block.UPDATE_ALL);
+        ServerPlayer owner = player(helper, "fass-besitzer", 4.5, 2.5);
+        ServerPlayer friend = player(helper, "fass-freund", 5.5, 2.5);
+        Runnable cleanup = () -> {
+            level.getServer().getPlayerList().remove(owner);
+            level.getServer().getPlayerList().remove(friend);
+        };
+        if (!(level.getBlockEntity(at) instanceof BarrelBlockEntity barrel)) {
+            cleanup.run();
+            helper.fail("Hier steht kein Fass");
+            return;
+        }
+        barrel.setItem(0, new ItemStack(Items.DIAMOND, 5));
+
+        // verschließen: Der Klick mit dem Schloss öffnet das Fass nicht, und eines wird verbraucht
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Locks.BARREL_LOCK.get(), 2));
+        click(owner, level, at);
+        DungeonGameTests.check(helper, cleanup, !looksInside(owner), "Mit dem Schloss in der Hand geht das Fass auf");
+        BarrelLocks.handle(owner, at, BarrelLocks.Action.LOCK, PIN);
+        DungeonGameTests.check(helper, cleanup, BarrelLocks.locked(barrel) && owner.getMainHandItem().getCount() == 1,
+                "Verschlossen: " + BarrelLocks.locked(barrel) + ", übrige Schlösser: " + owner.getMainHandItem().getCount());
+        BarrelLock lock = BarrelLocks.of(barrel);
+
+        // die PIN bleibt auf dem Server, und das Schloss wird mit dem Fass gespeichert
+        RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), level.registryAccess(), ConnectionType.NEOFORGE);
+        BarrelLock.STREAM_CODEC.encode(buffer, lock);
+        BarrelLock seen = BarrelLock.STREAM_CODEC.decode(buffer);
+        buffer.release();
+        DungeonGameTests.check(helper, cleanup, seen.owner().equals(owner.getUUID()) && seen.pin() != PIN, "Der Client erfährt die PIN");
+        DungeonGameTests.check(helper, cleanup, barrel.saveWithoutMetadata(level.registryAccess()).toString().contains(String.valueOf(PIN)),
+                "Das Schloss wird nicht mit dem Fass gespeichert");
+
+        // jeder Klick fragt nach der PIN, auch beim Besitzer; mit der falschen bleibt es zu, mit der richtigen geht es auf
+        owner.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        click(owner, level, at);
+        click(friend, level, at);
+        DungeonGameTests.check(helper, cleanup, !looksInside(owner) && !looksInside(friend), "Ein Klick öffnet das verschlossene Fass");
+        BarrelLocks.handle(friend, at, BarrelLocks.Action.OPEN, PIN + 1);
+        DungeonGameTests.check(helper, cleanup, !looksInside(friend), "Die falsche PIN öffnet das Fass");
+        BarrelLocks.handle(friend, at, BarrelLocks.Action.OPEN, PIN);
+        DungeonGameTests.check(helper, cleanup, looksInside(friend), "Die richtige PIN öffnet das Fass nicht");
+        friend.closeContainer();
+
+        // fünfmal falsch: Pause – für den, der falsch lag, nicht für die anderen
+        for (int i = 0; i < BarrelLocks.TRIES; i++) {
+            BarrelLocks.handle(friend, at, BarrelLocks.Action.CHECK, 1);
+        }
+        BarrelLocks.handle(friend, at, BarrelLocks.Action.OPEN, PIN);
+        DungeonGameTests.check(helper, cleanup, !looksInside(friend), "Nach fünf Fehlern gibt es keine Pause");
+        BarrelLocks.handle(owner, at, BarrelLocks.Action.OPEN, PIN);
+        DungeonGameTests.check(helper, cleanup, looksInside(owner), "Die Pause des einen sperrt auch den anderen aus");
+        owner.closeContainer();
+
+        // niemand bricht es auf, und für Bürger und Plünderer ist es keine Truhe
+        DungeonGameTests.check(helper, cleanup, !friend.gameMode.destroyBlock(at) && level.getBlockState(at).is(Blocks.BARREL),
+                "Ein Fremder baut das verschlossene Fass ab");
+        level.explode(null, at.getX() + 0.5, at.getY() + 1.6, at.getZ() + 0.5, 3.0f, Level.ExplosionInteraction.BLOCK);
+        DungeonGameTests.check(helper, cleanup, level.getBlockEntity(at) == barrel && barrel.getItem(0).getCount() == 5,
+                "Die Explosion hat das verschlossene Fass zerstört");
+        DungeonGameTests.check(helper, cleanup, BarrelLocks.container(barrel) == null, "Bürger und Plünderer dürfen an das verschlossene Fass");
+
+        // ein Trichter darunter, einer darüber (mit einem Stein)
+        level.setBlock(at.below(), Blocks.HOPPER.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(at.above(), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.DOWN), Block.UPDATE_ALL);
+        ((Container) level.getBlockEntity(at.above())).setItem(0, new ItemStack(Items.STONE));
+        helper.runAfterDelay(40, () -> {
+            Container below = (Container) level.getBlockEntity(at.below());
+            Container above = (Container) level.getBlockEntity(at.above());
+            DungeonGameTests.check(helper, cleanup, below != null && below.isEmpty() && barrel.getItem(0).getCount() == 5,
+                    "Der Trichter zieht aus dem verschlossenen Fass");
+            DungeonGameTests.check(helper, cleanup, above != null && !above.isEmpty() && barrel.getItem(1).isEmpty(),
+                    "Der Trichter schiebt in das verschlossene Fass");
+            level.setBlock(at.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(at.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+
+            // das Schloss abnehmen und wieder anbringen
+            owner.getInventory().clearContent();
+            BarrelLocks.handle(owner, at, BarrelLocks.Action.REMOVE, PIN);
+            DungeonGameTests.check(helper, cleanup, !BarrelLocks.locked(barrel) && owner.getInventory().countItem(Locks.BARREL_LOCK.get()) == 1,
+                    "Das Schloss lässt sich nicht abnehmen");
+            owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Locks.BARREL_LOCK.get()));
+            BarrelLocks.handle(owner, at, BarrelLocks.Action.LOCK, PIN);
+
+            // wer es verschlossen hat, baut es ab – auch ohne die PIN zu kennen
+            boolean broken = owner.gameMode.destroyBlock(at);
+            DungeonGameTests.check(helper, cleanup, broken && level.getBlockState(at).isAir(), "Der Besitzer kann sein Fass nicht abbauen");
+            int diamonds = dropped(level, at, Items.DIAMOND);
+            int locks = dropped(level, at, Locks.BARREL_LOCK.get());
+            DungeonGameTests.check(helper, cleanup, diamonds == 5 && locks == 1, "Heraus fallen " + diamonds + " Diamanten und " + locks + " Schlösser");
+            level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(4.0)).forEach(ItemEntity::discard);
+            cleanup.run();
+            helper.succeed();
+        });
     }
 }

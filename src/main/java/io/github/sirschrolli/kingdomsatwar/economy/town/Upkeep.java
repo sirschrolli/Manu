@@ -347,6 +347,9 @@ public final class Upkeep {
     public static @Nullable Material tear(ServerLevel level, Town town, Town.Project project, Blueprint.Step step, boolean loud) {
         BlockPos pos = step.pos();
         BlockState now = level.getBlockState(pos);
+        if (io.github.sirschrolli.kingdomsatwar.lock.BarrelLocks.locked(level.getBlockEntity(pos))) {
+            return null;   // ein verschlossenes Fass bleibt stehen (seit 1.1)
+        }
         if (level.getBlockEntity(pos) instanceof Container box) {
             for (int i = 0; i < box.getContainerSize(); i++) {
                 ItemStack stack = box.getItem(i);

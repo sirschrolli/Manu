@@ -335,7 +335,8 @@ public final class SiegeImpacts {
 
     /** Ist der Block zerstörbar (nicht unzerbrechlich, nicht zu fest, nicht geschützt)? */
     static boolean breakable(ServerLevel level, BlockPos pos, BlockState state, float maxResistance) {
-        if (state.isAir() || state.getDestroySpeed(level, pos) < 0.0f || state.is(ModTags.Blocks.SIEGE_PROOF)) {
+        if (state.isAir() || state.getDestroySpeed(level, pos) < 0.0f || state.is(ModTags.Blocks.SIEGE_PROOF)
+                || state.is(Blocks.BARREL) && io.github.sirschrolli.kingdomsatwar.lock.BarrelLocks.locked(level.getBlockEntity(pos))) {
             return false;
         }
         // auch Wasser und Lava (Widerstand 100) bleiben, wie sie sind

@@ -11,7 +11,10 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Wünsche zu 1.1: das Leere verzauberte Buch, auf das man „Reparatur“ abschreibt. */
+/**
+ * Wünsche zu 1.1: das Leere verzauberte Buch, auf das man „Reparatur“ abschreibt, und das Fassschloss (was es kann, steht in
+ * {@link io.github.sirschrolli.kingdomsatwar.lock.BarrelLocks}).
+ */
 public final class Locks {
     private Locks() {}
 
@@ -28,6 +31,10 @@ public final class Locks {
     public static final DeferredItem<Item> BLANK_ENCHANTED_BOOK = add(ModItems.ITEMS.registerSimpleItem("blank_enchanted_book",
             p -> p.stacksTo(16).rarity(Rarity.UNCOMMON).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
                     .component(DataComponents.LORE, ModItems.lore("blank_enchanted_book", 2))));
+
+    /** Fassschloss: verschließt ein Fass von Minecraft mit vier Ziffern. */
+    public static final DeferredItem<Item> BARREL_LOCK = add(ModItems.ITEMS.registerSimpleItem("barrel_lock",
+            p -> p.stacksTo(16).component(DataComponents.LORE, ModItems.lore("barrel_lock", 2))));
 
     private static DeferredItem<Item> add(DeferredItem<Item> item) {
         ModItems.KINGDOM_TAB.add(item);

@@ -413,6 +413,10 @@ public final class Blueprint {
 
     /** Ist an dieser Stelle noch etwas zu tun? (Verbindungen von Zäunen, Scheiben und Treppen zählen nicht.) */
     public static boolean needsWork(ServerLevel level, Step step) {
+        if (level.getBlockState(step.pos()).is(net.minecraft.world.level.block.Blocks.BARREL)
+                && io.github.sirschrolli.kingdomsatwar.lock.BarrelLocks.locked(level.getBlockEntity(step.pos()))) {
+            return false;   // (ein verschlossenes Fass überbaut niemand, seit 1.1)
+        }
         if (step.foundation()) {
             BlockPos.MutableBlockPos pos = step.pos().mutable();
             for (int i = 0; i < 12; i++) {

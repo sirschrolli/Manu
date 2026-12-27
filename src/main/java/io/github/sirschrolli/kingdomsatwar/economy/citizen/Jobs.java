@@ -192,7 +192,7 @@ final class Jobs {
             this.lookAt(chest);
             BlockEntity be = this.level().getBlockEntity(chest);
             boolean stored = false;
-            if (be instanceof Container container) {
+            if (io.github.sirschrolli.kingdomsatwar.lock.BarrelLocks.container(be) instanceof Container container) {   // (kein verschlossenes Fass)
                 SimpleContainer carried = this.citizen.carried();
                 for (int i = 0; i < carried.getContainerSize(); i++) {
                     ItemStack stack = carried.getItem(i);
@@ -276,7 +276,8 @@ final class Jobs {
             }
             Town.Building work = this.workplace();
             BlockPos chestLocal = work == null ? null : work.plan().chest();
-            if (work != null && chestLocal != null && this.level().getBlockEntity(work.world(chestLocal)) instanceof Container chest) {
+            if (work != null && chestLocal != null && io.github.sirschrolli.kingdomsatwar.lock.BarrelLocks.container(
+                    this.level().getBlockEntity(work.world(chestLocal))) instanceof Container chest) {
                 for (int i = 0; i < chest.getContainerSize(); i++) {
                     units += this.helps(chest.getItem(i));
                 }
@@ -313,7 +314,8 @@ final class Jobs {
             // vielleicht hat inzwischen jemand seine Truhe geleert
             Town.Building work = this.workplace();
             BlockPos chestLocal = work == null ? null : work.plan().chest();
-            if (work != null && chestLocal != null && this.level().getBlockEntity(work.world(chestLocal)) instanceof Container chest) {
+            if (work != null && chestLocal != null && io.github.sirschrolli.kingdomsatwar.lock.BarrelLocks.container(
+                    this.level().getBlockEntity(work.world(chestLocal))) instanceof Container chest) {
                 for (int i = 0; i < chest.getContainerSize(); i++) {
                     if (chest.getItem(i).isEmpty()) {
                         this.stuffed = false;
@@ -389,7 +391,7 @@ final class Jobs {
                     return true;
                 }
                 this.lookAt(chest);
-                if (this.level().getBlockEntity(chest) instanceof Container container) {
+                if (io.github.sirschrolli.kingdomsatwar.lock.BarrelLocks.container(this.level().getBlockEntity(chest)) instanceof Container container) {
                     SimpleContainer carried = this.citizen.carried();
                     for (int i = 0; i < container.getContainerSize(); i++) {
                         ItemStack stack = container.getItem(i);

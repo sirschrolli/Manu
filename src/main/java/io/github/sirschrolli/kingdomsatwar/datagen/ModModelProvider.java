@@ -452,8 +452,9 @@ public class ModModelProvider extends ModelProvider {
         items.generateFlatItem(io.github.sirschrolli.kingdomsatwar.registry.Envoys.PAROLE.get(), net.minecraft.client.data.models.model.ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(io.github.sirschrolli.kingdomsatwar.registry.Envoys.CHARTER.get(),
                 net.minecraft.client.data.models.model.ModelTemplates.FLAT_HANDHELD_ITEM);
-        // Wünsche zu 1.1: das Leere verzauberte Buch
+        // Wünsche zu 1.1: das Leere verzauberte Buch, das Fassschloss
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Locks.BLANK_ENCHANTED_BOOK.get());
+        flat(items, io.github.sirschrolli.kingdomsatwar.registry.Locks.BARREL_LOCK.get());
         // der Blutmondsplitter (2.4.0): plastisch außerhalb des Inventars
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.BLOOD_MOON_SHARD.get());
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.RAW_METEORIC_IRON.get());

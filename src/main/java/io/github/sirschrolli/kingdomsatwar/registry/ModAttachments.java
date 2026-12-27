@@ -524,6 +524,14 @@ public final class ModAttachments {
             "season_calendar", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.season.SeasonCalendar.NONE)
                     .serialize(io.github.sirschrolli.kingdomsatwar.season.SeasonCalendar.CODEC, io.github.sirschrolli.kingdomsatwar.season.SeasonCalendar::known)
                     .sync(io.github.sirschrolli.kingdomsatwar.season.SeasonCalendar.STREAM_CODEC).build());
+    /**
+     * Das Schloss an einem Fass von Minecraft (seit 1.1, {@link io.github.sirschrolli.kingdomsatwar.lock.BarrelLocks}): Nur verschlossene
+     * Fässer tragen diesen Anhang. Zum Spiel gelangt er ohne die PIN.
+     */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.lock.BarrelLock>> BARREL_LOCK = ATTACHMENTS.register("barrel_lock",
+            () -> AttachmentType.builder(() -> new io.github.sirschrolli.kingdomsatwar.lock.BarrelLock(net.minecraft.util.Util.NIL_UUID, 0))
+                    .serialize(io.github.sirschrolli.kingdomsatwar.lock.BarrelLock.CODEC)
+                    .sync(io.github.sirschrolli.kingdomsatwar.lock.BarrelLock.STREAM_CODEC).build());
 
     private ModAttachments() {}
 }

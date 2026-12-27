@@ -76,6 +76,9 @@ public final class ModNetwork {
         toServer(registrar, ForgeStrikePayload.TYPE, ForgeStrikePayload.STREAM_CODEC, ForgeStrikePayload::handle);
         toServer(registrar, TakeWantedPayload.TYPE, TakeWantedPayload.STREAM_CODEC, TakeWantedPayload::handle);
         toServer(registrar, JailActionPayload.TYPE, JailActionPayload.STREAM_CODEC, JailActionPayload::handle);
+        toServer(registrar, BarrelPinPayload.TYPE, BarrelPinPayload.STREAM_CODEC, BarrelPinPayload::handle);   // seit 1.1: das Fassschloss
+        toClient(registrar, OpenBarrelPinPayload.TYPE, OpenBarrelPinPayload.STREAM_CODEC);
+        toClient(registrar, BarrelPinResultPayload.TYPE, BarrelPinResultPayload.STREAM_CODEC);
         toServer(registrar, EnvoyActionPayload.TYPE, EnvoyActionPayload.STREAM_CODEC, EnvoyActionPayload::handle);
         toServer(registrar, DungeonMasterChoicePayload.TYPE, DungeonMasterChoicePayload.STREAM_CODEC, DungeonMasterChoicePayload::handle);
         toServer(registrar, DungeonWatchChoicePayload.TYPE, DungeonWatchChoicePayload.STREAM_CODEC, DungeonWatchChoicePayload::handle);
