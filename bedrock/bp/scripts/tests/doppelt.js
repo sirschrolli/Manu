@@ -60,7 +60,8 @@ probe("doppelt_bosse", async ({ ok, player, dimension, wait }) => {
     }
     if (golem?.isValid) golem.remove();
     boss?.leave();
-    await wait(2);
+    // (wer Isoldes Frostpanzer schlägt, friert noch zwei Sekunden: Das zählte sonst in das Trefferfenster des Nächsten)
+    await wait(name === "ice_mage" ? 60 : 2);
   }
   say("Bosse [teilt aus von 10, nimmt von 20, vom Golem von 20]", all);
   ok(!odd.length, `${Object.keys(BODIES).length} Bosse; anders als in Java: ${odd.join("; ") || "keiner"}`);

@@ -266,6 +266,10 @@ probe("Härte aller Feinde", async ({ ok, player, dimension, at, wait }) => {
   const queue = ids.filter(id => ENEMIES[id][1] > 0 && !HANDLESS.test(id) && !/_image$|_clone$|_illusion$/.test(id)), all_ = queue.length, seen = [];
   for (let i = 1; i < 4; i++) dimension.runCommand(`fill ${at.x - 16} ${at.y} ${at.z - 16 + i * 8} ${at.x + 16} ${at.y + 8} ${at.z - 16 + i * 8} glass`);
   dimension.runCommand(`fill ${at.x} ${at.y} ${at.z - 16} ${at.x} ${at.y + 8} ${at.z + 16} glass`);
+  // (verschwindet einer, steht im Protokoll, woran)
+  const fates = new Map(), deaths = world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource: { cause, damagingEntity } }) => {
+    fates.set(deadEntity.id, `${cause}${damagingEntity?.isValid ? ` durch ${short(damagingEntity.typeId)}` : ""}`);
+  });
   async function lane(i) {
     const spot = { x: at.x + (i % 2 ? 8.5 : -7.5), y: at.y, z: at.z - 11.5 + Math.floor(i / 2) * 8 }, { me } = await player({ name: `Hieb${i}`, at: spot });
     me.addEffect("health_boost", 24000, { amplifier: 60, showParticles: false });
@@ -299,14 +303,18 @@ probe("Härte aller Feinde", async ({ ok, player, dimension, at, wait }) => {
         };
         hears.add(listen);
         mob.applyDamage(1, { cause: "entityAttack", damagingEntity: me });
-        let near = Infinity;
+        let near = Infinity, trace = "";
         for (let n = 0; n < (id === "minecraft:warden" ? 90 : 44) && !fits && mob.isValid; n++) {
           await wait(4);
-          if (mob.isValid) near = Math.min(near, Math.hypot(mob.location.x - spot.x, mob.location.y - spot.y, mob.location.z - spot.z));
+          if (mob.isValid) {
+            const { x, y, z } = mob.location;
+            near = Math.min(near, Math.hypot(x - spot.x, y - spot.y, z - spot.z));
+            trace = `nach ${n * 4 + 4} Ticks, zuletzt ${[x - spot.x, y - spot.y, z - spot.z].map(round)} mit ${mob.getComponent("minecraft:health")?.currentValue} Leben`;
+          }
           if (n % 5 === 4 && mob.isValid && Math.hypot(mob.location.x - spot.x, mob.location.z - spot.z) > 5) mob.teleport({ x: spot.x + 2, y: spot.y + 0.1, z: spot.z });
         }
         hears.delete(listen);
-        if (!fits) hits.push(`statt ${round(want)} (nah ${round(near)}${mob.isValid ? `, in ${short(dimension.getBlock(mob.location)?.typeId ?? "")}` : ", fort"})`);
+        if (!fits) hits.push(`statt ${round(want)} (nah ${round(near)}${mob.isValid ? `, in ${short(dimension.getBlock(mob.location)?.typeId ?? "")}` : `, fort ${trace}: ${fates.get(own) ?? "einfach verschwunden"}`})`);
         if (mob.isValid) mob.remove();
         for (const e of dimension.getEntities({ location: spot, maxDistance: 7, excludeTypes: ["minecraft:player"] })) if (Math.abs(e.location.z - spot.z) < 3.8 && (e.location.x > at.x) === (spot.x > at.x)) e.remove();
         await wait(2);
@@ -315,6 +323,7 @@ probe("Härte aller Feinde", async ({ ok, player, dimension, at, wait }) => {
     }
   }
   await Promise.all(Array.from({ length: 8 }, (_, i) => lane(i)));
+  world.afterEvents.entityDie.unsubscribe(deaths);
   ok(!seen.length, `Hieb von ${all_} Arten; anders als in Java: ${seen.join(", ") || "keiner"}`);
   world.setTimeOfDay(time);
 }, { seconds: 200 });
