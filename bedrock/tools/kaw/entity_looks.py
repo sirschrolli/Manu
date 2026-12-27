@@ -257,7 +257,48 @@ class Look:
         self.anim_controllers = {}
         self.poses, self.gestures, self.look_keys = {}, {}, []
         self.files = {}
+        self.knees()
         self.added = self.undrawn()
+
+    def knees(self):
+        """Soldaten haben zwei Paar Beine: ein ganzes und, nur beim Knien, Ober- und Unterschenkel, die im Stehen genau so liegen wie jenes (SoldierModel.kneel). Hier tragen sie immer
+        die geteilten. Bis 1.0.11 verbarg das Knien das ganze Bein und damit auch, was daran hängt: Wer sich ergab, schwebte ohne Beine über dem Boden."""
+        split = {f"{side}_{part}" for side in ("left", "right") for part in ("thigh", "shin")}
+        whole = {f"{side}_{part}" for side in ("left", "right") for part in ("leg", "pants")}
+        models = {k: m for k, m in self.shot["models"].items() if split | whole <= {p["name"] for p in m["geometry"]}}
+        if not models:
+            return
+
+        def half(cube, top, bottom, knee):
+            """Die Hose ist ein Kasten über dem Bein: der Teil von `top` bis `bottom`, ohne Schnittfläche (sie schiene unter dem Saum hervor), vom Knie aus gemessen."""
+            faces, low, high = [], min(v[1] for f in cube["faces"] for v in f["v"]), max(v[1] for f in cube["faces"] for v in f["v"])
+            for face in cube["faces"]:
+                ys = [v[1] for v in face["v"]]
+                if max(ys) - min(ys) < 1e-3:
+                    if top <= ys[0] <= bottom:
+                        faces.append({**face, "v": [[x, y - knee, z, a, b] for x, y, z, a, b in face["v"]]})
+                    continue
+                upper, lower = next(v[4] for v in face["v"] if v[1] == min(ys)), next(v[4] for v in face["v"] if v[1] == max(ys))
+                cut = [min(max(y, top), bottom) for y in ys]
+                faces.append({**face, "v": [[x, y - knee, z, a, upper + (y - low) / (high - low) * (lower - upper)] for (x, _, z, a, _), y in zip(face["v"], cut)]})
+            grown = cube["min"][1] - low
+            return {**cube, "min": [cube["min"][0], max(top, low) + grown - knee, cube["min"][2]], "max": [cube["max"][0], min(bottom, high) - grown - knee, cube["max"][2]], "faces": faces}
+
+        for model in models.values():
+            parts = {p["name"]: p for p in model["geometry"]}
+            for side in ("left", "right"):
+                leg, pants, thigh, shin = (parts[f"{side}_{part}"] for part in ("leg", "pants", "thigh", "shin"))
+                (bare,), (cloth,), knee = leg["cubes"], pants["cubes"], shin["at"][1]
+                sole = next(f for f in bare["faces"] if f["n"][1] > 0.5)
+                lower = shin["cubes"][0]                         # (reicht zwei Bildpunkte in den Oberschenkel: Das Knie bleibt auch gebeugt geschlossen)
+                lower["faces"] = [f if f["n"][1] < 0.5 else {**f, "v": [[*a[:3], *b[3:]] for a, b in zip(f["v"], sole["v"])]} for f in lower["faces"]]
+                thigh["cubes"], shin["cubes"] = [thigh["cubes"][0], half(cloth, -99, knee, 0)], [lower, half(cloth, knee, 99, knee)]
+                leg["cubes"], pants["cubes"] = [], []
+        series = [s for source in (self.moves, self.clips) for e in source.values() if isinstance(e, dict) for s in (e.values() if set(e) == {"rest", "run"} else [e])]
+        for shown in [n["parts"] for drawing in self.shot["drawings"] for n in drawing if n.get("m") in models and "parts" in n] + series:
+            for part in split | whole:
+                if isinstance(shown.get(part), dict):
+                    shown[part].pop("v", None)
 
     # ------------------------------------------------------------------ Gestalten
 

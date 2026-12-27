@@ -310,7 +310,8 @@ def ranks(ctx) -> None:
     ctx.write("rp", "render_controllers/krieg_rang.render_controllers.json", {"format_version": "1.10.0", "render_controllers": {"controller.render.kaw.war_rank": {
         "arrays": {"textures": {"Array.rank": ["Texture.rank1", "Texture.rank1", "Texture.rank2", "Texture.rank3", "Texture.rank4"]}},
         "geometry": "Geometry.s1", "materials": [{"*": "Material.s1"}], "textures": ["Array.rank[query.property('kingdomsatwar:rank')]"],
-        "part_visibility": [{"*": True}, {"plume": False}, {"left_shin": False}, {"left_thigh": False}, {"right_shin": False}, {"right_thigh": False}, {"quiver": False}, {"cape": False}]}}})
+        # (Ober- und Unterschenkel sind die Beine, seit das ganze Bein weggefallen ist: entity_looks.py, knees)
+        "part_visibility": [{"*": True}, {"plume": False}, {"quiver": False}, {"cape": False}]}}})
 
 
 # ------------------------------------------------------------------------------------------------ Krieger der Reiche
