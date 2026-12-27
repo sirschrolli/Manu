@@ -369,11 +369,8 @@ final class FishingGameTests {
             }
             if (!idle && steps % 2 == 0) {
                 float[] fish = seen.peekFirst();
-                float center = fight.zonePos() + fight.zoneSize() / 2.0f;
-                float brake = fight.zoneVel() > 0.0f ? 2.1f : 2.5f;
-                float stop = center + fight.zoneVel() * Math.abs(fight.zoneVel()) / (2.0f * brake);
                 // am Boden liegen lassen hieße: Die Schnur hängt durch – also antippen
-                held = stop < fish[0] + fish[1] * delay * 0.7f || (fight.zonePos() <= 0.004f && fight.inZone());
+                held = fight.rest() < fish[0] + fish[1] * delay * 0.7f || (fight.zonePos() <= 0.004f && fight.inZone());
             }
             fight.step(held);
             steps++;
@@ -400,7 +397,7 @@ final class FishingGameTests {
             if (--wait <= 0) {
                 float[] fish = seen.peekFirst();
                 float center = fight.zonePos() + fight.zoneSize() / 2.0f;
-                float stop = center + Math.max(0.0f, fight.zoneVel()) * fight.zoneVel() / (2.0f * 2.1f) + Math.min(0.0f, fight.zoneVel()) * 0.1f;
+                float stop = fight.zoneVel() > 0.0f ? fight.rest() : center + fight.zoneVel() * 0.2f;
                 if (stop < fish[0] + fish[1] * delay * 0.7f || (fight.zonePos() <= 0.004f && fight.inZone())) {
                     fight.kick();
                     wait = Math.round(gap / FishFight.STEP);
@@ -410,6 +407,48 @@ final class FishingGameTests {
             steps++;
         }
         return new int[] {fight.result(), fight.perfect() ? 1 : 0, steps};
+    }
+
+    /**
+     * Ein mittlerer Spieler (seit 1.1): sieht Fisch und Zone drei Zehntelsekunden zu spät, denkt beide ein Stück voraus und schätzt
+     * dabei nur ungefähr; er entscheidet fünf- bis sechsmal in der Sekunde, hält für weite Wege und tippt für kurze. Gefangen?
+     */
+    private static boolean average(FishSpecies species, long seed) {
+        FishFight fight = new FishFight(species, 0.1f, false, RandomSource.create(seed));
+        RandomSource hand = RandomSource.create(seed * 31L + 7L);
+        ArrayDeque<float[]> seen = new ArrayDeque<>();
+        int frame = Math.round(1.0f / 60.0f / FishFight.STEP);
+        boolean held = false;
+        int next = 0;
+        int until = Integer.MAX_VALUE;
+        for (int n = 0; n < 60 * 150 && fight.result() == 0; n++) {
+            seen.addLast(new float[] {fight.fishPos(), fight.zonePos() + fight.zoneSize() / 2.0f});
+            if (seen.size() > 18 + 7 + 1) {
+                seen.removeFirst();
+            }
+            if (n >= next && seen.size() > 7) {
+                float[] before = seen.peekFirst();
+                float[] now = seen.stream().skip(7).findFirst().orElseThrow();
+                float half = fight.zoneSize() / 2.0f;
+                float fish = Math.clamp(now[0] + (now[0] - before[0]) / 0.12f * 0.2f, half, 1.0f - half) + (float) hand.nextGaussian() * 0.07f;
+                float gap = fish - now[1] - (now[1] - before[1]) / 0.12f * 0.2f;
+                next = n + 9 + Math.round(Math.abs((float) hand.nextGaussian()) * 3.3f);
+                if (gap > 0.0f && !held) {
+                    fight.kick();
+                    held = true;
+                    until = gap < 0.12f ? n + 6 : Integer.MAX_VALUE;
+                } else if (gap <= 0.0f) {
+                    until = n;
+                }
+            }
+            if (held && n >= until) {
+                held = false;
+            }
+            for (int i = 0; i < frame; i++) {
+                fight.step(held);
+            }
+        }
+        return fight.result() == 1;
     }
 
     private static void fight(GameTestHelper helper) {
@@ -477,6 +516,17 @@ final class FishingGameTests {
         }
         KingdomsAtWar.LOGGER.info("Drill – geübter Angler (0,2 s Verzug), Siege von 24:{}", table);
         helper.assertTrue(problems.isEmpty(), "Drill: " + problems.size() + " Probleme, etwa " + (problems.isEmpty() ? "" : problems.getFirst()));
+        // seit 1.1: Ein mittlerer Spieler fängt die guten Fische oft, aber nicht immer (vorher fast keinen)
+        for (FishSpecies.Rarity rarity : List.of(FishSpecies.Rarity.EPIC, FishSpecies.Rarity.LEGENDARY)) {
+            List<FishSpecies> rare = all.stream().filter(species -> species.rarity() == rarity).toList();
+            int wins = 0;
+            for (int i = 0; i < 240; i++) {
+                wins += average(rare.get(i * 7 % rare.size()), 3000 + i * 7919L) ? 1 : 0;
+            }
+            KingdomsAtWar.LOGGER.info("Drill – mittlerer Spieler, {}: {} von 240", rarity, wins);
+            boolean epic = rarity == FishSpecies.Rarity.EPIC;
+            helper.assertTrue(wins >= (epic ? 140 : 76) && wins <= (epic ? 218 : 180), "Der Drill ist zu schwer oder zu leicht: " + rarity + " " + wins + "/240");
+        }
         // je seltener, desto unruhiger (seit 0.99): Bei gleicher Art zu schwimmen und gleicher Schwierigkeit legt ein legendärer
         // Fisch in zwanzig Sekunden deutlich mehr Weg zurück als ein gewöhnlicher, und jede Seltenheit mehr als die darunter
         for (FishSpecies.Behavior behavior : FishSpecies.Behavior.values()) {

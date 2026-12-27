@@ -142,10 +142,8 @@ public class FishingScreen extends Screen implements UiTheme.ParchmentStyle {
         if (this.devAuto) {
             // Vorführung: drillt von selbst (hält, wenn die Zone sonst unter dem Fisch zum Stehen käme)
             FishFight f = this.fight;
-            float center = f.zonePos() + f.zoneSize() / 2.0f;
-            float stop = center + f.zoneVel() * Math.abs(f.zoneVel()) / (2.0f * (f.zoneVel() > 0.0f ? 2.1f : 2.5f));
             float aim = f.chestPos() >= 0.0f && f.progress() > 0.55f ? f.chestPos() : f.fishPos() + f.fishVel() * 0.1f;
-            return stop < aim || (f.zonePos() <= 0.004f && f.inZone());
+            return f.rest() < aim || (f.zonePos() <= 0.004f && f.inZone());
         }
         if (this.devHeld) {
             return true;

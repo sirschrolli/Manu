@@ -18,6 +18,12 @@ import net.minecraft.util.RandomSource;
  * <p>Wer den Fisch keinen Augenblick aus der Zone lässt, fängt <b>perfekt</b> – das Tier ist dann größer. Manchmal treibt eine
  * <b>Truhe</b> in der Säule: Wer die Zone lange genug über ihr hält, hebt mit dem Fisch einen Schatz.
  *
+ * <p>Seit 1.1 ist der Drill <b>gutmütiger</b> (gemeldet: „ein Klick ist viel zu stark, man kann die guten Fische nicht halten“).
+ * Mit nachgestellten Spielern durchgerechnet: Ein mittlerer fing mystische Fische fast nie und legendäre nie, wenn er die Taste
+ * hielt. Jetzt bewegt sich die Zone langsamer, Halten zieht erst sanft an ({@link #SOFT}), ein Klick ist nur ein Schubs
+ * ({@link #KICK}), schwierige Fische lassen sich mehr Zeit ({@link #leisure}) und haben eine größere Fangzone. So gelingen ihm drei
+ * von vier mystischen und gut jeder zweite legendäre – gleich, ob er hält, antippt oder beides mischt.
+ *
  * <p>Die Rechnung läuft beim Spieler (jedes Bild, in festen Schritten von {@value #STEP} s); der Server prüft nur, ob ein
  * gemeldeter Fang überhaupt möglich war ({@link #minTicks}).
  */
@@ -30,11 +36,19 @@ public final class FishFight {
     public static final int TIMEOUT = 20 * 150;
     /** So lange (Sekunden) muss die Zone über der Truhe liegen. */
     public static final float CHEST_SECONDS = 1.7f;
-    private static final float LIFT = 2.5f;
-    private static final float GRAVITY = 2.1f;
-    private static final float MAX_SPEED = 1.5f;
-    /** So viel Schwung gibt ein Klick der Zone nach oben (seit 0.83). */
-    public static final float KICK = 0.45f;
+    /** Womit die Zone steigt, solange der Spieler hält, und fällt, wenn nicht (Säulen je Sekunde²; bis 1.0: 2,5 und 2,1). */
+    private static final float LIFT = 1.35f;
+    private static final float GRAVITY = 1.65f;
+    /** So viel vom Zug gilt sofort, der Rest kommt in {@link #RAMP} Sekunden dazu (seit 1.1): Kurz gehalten heißt sanft gehoben. */
+    private static final float SOFT = 0.35f;
+    private static final float RAMP = 0.25f;
+    private static final float MAX_SPEED = 1.05f;
+    /** So viel Schwung gibt ein Klick der Zone nach oben (seit 0.83; bis 1.0: 0,45). */
+    public static final float KICK = 0.2f;
+    /** Fällt die Zone gerade, nimmt ein Klick ihr diesen Anteil des Schwungs (seit 1.1; vorher allen). */
+    private static final float CATCH = 0.4f;
+    /** So lange (Sekunden) gilt jeder Klick mindestens als gehalten (seit 1.1): Ein Tippen auf dem Touchpad drückt und löst fast zugleich. */
+    private static final float TAP = 0.08f;
     /** Zu Beginn sinkt die Leiste noch nicht (Sekunden). */
     private static final float GRACE = 0.6f;
     /** Der Fisch zählt noch als gehalten, wenn er so weit (Anteil der Säule) über den Rand der Zone ragt. */
@@ -61,12 +75,17 @@ public final class FishFight {
 
     /** Sekunden mit dem Fisch außerhalb, bis die volle Leiste leer wäre. */
     public static float loseSeconds(float difficulty) {
-        return 6.6f - 3.2f * difficulty;
+        return 7.8f - 2.3f * difficulty;
     }
 
     /** Höhe der Fangzone (Anteil der Säule). */
     public static float zone(float difficulty, float bonus) {
-        return Mth.clamp((0.38f - 0.19f * difficulty) * (1.0f + bonus), 0.15f, 0.5f);
+        return Mth.clamp((0.38f - 0.07f * difficulty) * (1.0f + bonus), 0.21f, 0.56f);
+    }
+
+    /** So schnell schwimmt ein Fisch dieser Schwierigkeit (seit 1.1; 1: wie bisher): Schwierige lassen sich mehr Zeit. */
+    private static float leisure(float difficulty) {
+        return 1.0f - 0.4f * Math.max(0.0f, difficulty - 0.45f);
     }
 
     /** So viele Ticks dauert ein Fang mindestens (mit Spielraum für Verzögerungen): Schneller gemeldete Fänge zählen nicht. */
@@ -86,8 +105,14 @@ public final class FishFight {
     private final float zoneSize;
     private final boolean hasChest;
 
+    /** Wie schnell er schwimmt ({@link #leisure}). */
+    private final float slow;
+
     private float zonePos;
     private float zoneVel;
+    /** So lange (Sekunden) hält der Spieler schon; so lange gilt der letzte Klick noch als gehalten. */
+    private float hold;
+    private float tapped;
     private float fishPos;
     private float fishVel;
     private float fishTarget;
@@ -126,6 +151,7 @@ public final class FishFight {
         this.difficulty = difficulty;
         this.random = random;
         this.zoneSize = zone(difficulty, zoneBonus);
+        this.slow = leisure(difficulty);
         this.hasChest = chest;
         this.chestAt = 1.6f + random.nextFloat() * 2.6f;
         // der Fisch beginnt in der Zone (unten): Wer von Anfang an mithält, kann perfekt fangen
@@ -136,15 +162,19 @@ public final class FishFight {
         this.behaviorTime = 2.5f + random.nextFloat() * 2.0f;
     }
 
-    /** Ein Zeitschritt ({@link #STEP}); {@code held}: Der Spieler hält die Taste. */
-    public void step(boolean held) {
+    /** Ein Zeitschritt ({@link #STEP}); {@code down}: Der Spieler hält die Taste. */
+    public void step(boolean down) {
         if (this.result != 0) {
             return;
         }
+        boolean held = down || this.tapped > 0.0f;
+        this.tapped = Math.max(0.0f, this.tapped - STEP);
         this.time += STEP;
         this.dart = Math.max(0.0f, this.dart - STEP * 2.5f);
-        // die Fangzone: steigt beim Halten, fällt sonst, prallt am Boden weich ab
-        this.zoneVel = Mth.clamp(this.zoneVel + (held ? LIFT : -GRAVITY) * STEP, -MAX_SPEED, MAX_SPEED);
+        // die Fangzone: steigt beim Halten (erst sanft, seit 1.1), fällt sonst, prallt am Boden weich ab
+        this.hold = held ? this.hold + STEP : 0.0f;
+        float pull = held ? LIFT * (SOFT + (1.0f - SOFT) * Math.min(1.0f, this.hold / RAMP)) : -GRAVITY;
+        this.zoneVel = Mth.clamp(this.zoneVel + pull * STEP, -MAX_SPEED, MAX_SPEED);
         this.zonePos += this.zoneVel * STEP;
         float top = 1.0f - this.zoneSize;
         if (this.zonePos < 0.0f) {
@@ -163,10 +193,9 @@ public final class FishFight {
                 this.progress += STEP / catchSeconds(this.difficulty);
             }
         } else {
-            if (this.time > 0.35f) {
-                this.perfect = false;
-            }
+            // (ehe man den ersten Ruck des Fischs überhaupt sieht, ist noch nichts verdorben)
             if (this.time > GRACE) {
+                this.perfect = false;
                 this.progress -= STEP / loseSeconds(this.difficulty);
             }
         }
@@ -193,15 +222,22 @@ public final class FishFight {
     }
 
     /**
-     * Ein Klick: Die Zone bekommt einen kleinen Schubs nach oben – fällt sie gerade, fängt der Schubs sie ab. So lässt sie sich
-     * auch durch Antippen führen; wer die Taste hält, steigt wie bisher.
+     * Ein Klick: Die Zone bekommt einen kleinen Schubs nach oben – fällt sie gerade, bremst der Schubs sie auch ab. So lässt sie
+     * sich auch durch Antippen führen; wer die Taste hält, steigt weiter.
      */
     public void kick() {
         if (this.result != 0) {
             return;
         }
-        this.zoneVel = Math.min(MAX_SPEED, Math.max(this.zoneVel, 0.0f) + KICK);
+        this.zoneVel = Math.min(MAX_SPEED, (this.zoneVel < 0.0f ? this.zoneVel * (1.0f - CATCH) : this.zoneVel) + KICK);
+        this.tapped = TAP;
         this.kicks++;
+    }
+
+    /** Wo die Mitte der Zone zum Stehen käme, wenn der Spieler sich jetzt anders besänne (für Vorführungen und Prüfungen). */
+    public float rest() {
+        // (gehalten zieht es erst nach und nach mit voller Kraft: im Mittel vier Fünftel)
+        return this.zonePos + this.zoneSize / 2.0f + this.zoneVel * Math.abs(this.zoneVel) / (2.0f * (this.zoneVel > 0.0f ? GRAVITY : LIFT * 0.8f));
     }
 
     /** So oft wurde schon geklickt (für Klänge). */
@@ -214,7 +250,7 @@ public final class FishFight {
     }
 
     private void moveFish() {
-        this.retarget -= STEP;
+        this.retarget -= STEP * this.slow;
         this.behaviorTime -= STEP;
         float d = this.difficulty;
         // je seltener, desto unruhiger – bei ohnehin schweren Fischen etwas weniger (sonst wären sie kaum noch zu halten)
@@ -331,7 +367,7 @@ public final class FishFight {
         // gedämpfte Feder zum Ziel hin (fast ohne Überschwingen)
         float accel = (this.fishTarget - this.fishPos) * stiffness - this.fishVel * 1.8f * Mth.sqrt(stiffness);
         this.fishVel = Mth.clamp(this.fishVel + accel * STEP, -maxSpeed, maxSpeed);
-        this.fishPos += this.fishVel * STEP;
+        this.fishPos += this.fishVel * STEP * this.slow;
         if (this.fishPos < 0.02f) {
             this.fishPos = 0.02f;
             this.fishVel = 0.0f;
