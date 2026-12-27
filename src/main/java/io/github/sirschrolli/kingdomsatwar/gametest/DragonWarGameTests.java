@@ -125,6 +125,18 @@ final class DragonWarGameTests {
         return player;
     }
 
+    /** Ein Spieler im Überlebensmodus: Der Testspieler von Minecraft ist immer kreativ, und einen Kreativen nimmt sich kein Wesen zum Gegner. */
+    private static ServerPlayer survivor(GameTestHelper helper, String name, Vec3 at) {
+        ServerPlayer player = MageGameTests.survivalPlayer(helper, name, new io.netty.channel.embedded.EmbeddedChannel[1], 0);
+        player.connection.markClientLoaded();
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        player.teleportTo(player.level(), at.x, at.y, at.z, java.util.Set.of(), 0.0f, 0.0f, true);
+        player.setHealth(player.getMaxHealth());
+        player.getInventory().clearContent();
+        player.level().getChunkSource().move(player);
+        return player;
+    }
+
     private static void leave(GameTestHelper helper, ServerPlayer player) {
         helper.getLevel().getServer().getPlayerList().remove(player);
     }
@@ -495,8 +507,7 @@ final class DragonWarGameTests {
         floor(helper);
         ServerLevel level = helper.getLevel();
         ServerPlayer player = player(helper, helper.absoluteVec(new Vec3(0.5, 1, 0.5)));
-        ServerPlayer friend = player(helper, helper.absoluteVec(new Vec3(8.3, 1, 5.5)));
-        friend.getAbilities().invulnerable = false;
+        ServerPlayer friend = survivor(helper, "test-dragon-friend", helper.absoluteVec(new Vec3(8.3, 1, 5.5)));
         Vec3 at = helper.absoluteVec(new Vec3(0.5, 1, 4.5));
         DragonEntity dragon = dragon(level, DragonType.FIRE, at, player);
         dragon.setNoAi(true);
@@ -522,9 +533,12 @@ final class DragonWarGameTests {
                     helper.assertTrue(wolf.getHealth() >= wolf.getMaxHealth() && wolf.getRemainingFireTicks() <= 0,
                             "der Odem verbrennt den Wolf des Freundes (Leben " + wolf.getHealth() + ")");
                     dragon.setTarget(friend);
+                    helper.assertTrue(dragon.getTarget() == friend, "er nimmt sich den Freund nicht zum Gegner");
                 })
-                .thenWaitUntil(() -> helper.assertTrue(dragon.startBreath(null), "der Drache holt keine Luft"))
-                .thenWaitUntil(() -> helper.assertTrue(friend.getHealth() < friend.getMaxHealth(), "gegen wen er kämpft, den trifft der Odem nicht"))
+                .thenWaitUntil(() -> {
+                    dragon.startBreath(null);       // (sobald er wieder Luft hat)
+                    helper.assertTrue(friend.getHealth() < friend.getMaxHealth(), "gegen wen er kämpft, den trifft der Odem nicht");
+                })
                 .thenExecute(() -> {
                     dragon.discard();
                     foe.discard();
