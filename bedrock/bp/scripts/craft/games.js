@@ -376,7 +376,8 @@ export const between = (dish, name, score, step) => ({
   name: titleOf(dish, step), icon: G[name], title: t(`kitchen.kingdomsatwar.game.${name}`), how: [], now: true,
   step(input, me) {
     if (me.t === 1) me.sound(score >= 45 ? "random.orb" : "random.pop", score >= 90 ? 1.3 : score >= 70 ? 1.15 : 1, 0.4);
-    return me.t >= 30 || (me.t > 8 && input.tap) ? true : undefined;
+    // (die ersten Klicks galten noch dem Spiel davor)
+    return me.t >= 30 || (me.t > 14 && input.tap) ? true : undefined;
   },
   picture: () => `E${tag("q", qualityOf(score))}${tag("c", score, 3)}${tag("b", Object.keys(GAMES).indexOf(name))}`,
   draw: () => [[t("kitchen.kingdomsatwar.points", t(`kitchen.kingdomsatwar.game.${name}`), score)]],

@@ -19,11 +19,12 @@ import { wave } from "../core/arm.js";
 import { on } from "../core/bus.js";
 import { alive, passed } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
-import { every, guard, later, report } from "../core/time.js";
+import { actionbar, t } from "../core/text.js";
+import { every, guard, later, report, soon } from "../core/time.js";
 import { GEAR } from "../data/gear.js";
 import { SLOW, WEAPONS } from "../data/magic.js";
 import { whileWorn } from "./armor.js";
-import { ability, baseDamage, creative, enchantment, falling, inHand, isPlayer, short, spectator, wear } from "./lib.js";
+import { ability, baseDamage, creative, enchantment, falling, inHand, isPlayer, ready, short, spectator, wear } from "./lib.js";
 
 const items = new Map();
 export function gearItem(names, definition) {
@@ -201,8 +202,18 @@ onDamage("Waffen", 10, hit => {
 // Wer nicht ganz ausgeholt hat, trifft schwächer – auch mit dem, was Verzauberungen, Runen und Schmiedegüte dazugeben (craft/gear.js, Reihenfolge 15)
 onDamage("Waffen: nicht ausgeholt", 16, hit => {
   const now = hit.melee && !hit.scripted ? struck.get(hit.attacker.id) : undefined;
-  if (now?.tick === hit.now && now.full < 1) hit.amount *= 0.2 + now.full * now.full * 0.8;
+  if (now?.tick !== hit.now) return;
+  if (now.full < 1) hit.amount *= 0.2 + now.full * now.full * 0.8;
+  hurried(hit.attacker, now.full < 0.5);
 });
+/** In Java zeigt das Fadenkreuz, wie weit man ausgeholt hat; Bedrock kennt keine Pause zwischen den Hieben. Wer mit dem Kriegshammer losklickt wie mit jedem Schwert (viermal je Sekunde),
+ *  trifft jedes Mal nur mit einem Viertel – und erfuhr nie, warum. Nach drei übereilten Hieben sagt es ihm das Spiel, höchstens alle zehn Minuten. Spieler -> übereilte Hiebe in Folge */
+const hasty = new Map();
+function hurried(player, weak) {
+  const row = weak ? (hasty.get(player.id) ?? 0) + 1 : 0;
+  hasty.set(player.id, row);
+  if (row >= 3 && ready(player, "heavy_hint", 12000)) soon(() => player.isValid && actionbar(player, "§7", t("kaw.ausruestung.heavy")), "Schwere Waffe");
+}
 
 afterDamage("Waffen", hit => {
   if (!hit.melee || hit.scripted || !isPlayer(hit.attacker)) return;
@@ -242,7 +253,7 @@ whileWorn("In der Hand", 10, own => !!(items.get(own.main)?.held || items.get(ow
 });
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
-  for (const map of [last, holding, started, swings]) map.delete(playerId);
+  for (const map of [last, holding, started, swings, hasty]) map.delete(playerId);
 });
 
 export const isWeapon = stack => short(stack?.typeId) in WEAPONS;

@@ -14,7 +14,7 @@ import { clamp, dist, rand, randInt } from "../core/vec.js";
 import { setting } from "../hero/settings.js";
 import { creative } from "../craft/bag.js";
 import { magic, vanilla } from "../craft/pieces.js";
-import { lagOf, play, playing, quit } from "../craft/play.js";
+import { justPlayed, lagOf, play, playing, quit } from "../craft/play.js";
 import { loaded } from "../craft/station.js";
 import { land } from "./catch.js";
 import { drill, manners } from "./fight.js";
@@ -302,7 +302,6 @@ async function fight(cast) {
     },
   }), { at: player.location, reach: 5 });
   if (!casts.has(player.id) || !cast.hook.isValid) return undefined;
-  pressesOf(player).calm = system.currentTick + CALM;
   if (!result?.success) {
     splash(cast, 10);
     if (result) actionbar(player, "§7", t("kaw.fish.escaped"));
@@ -336,26 +335,27 @@ function loop() {
     }
   }, "Angeln");
 }
-/** So dicht (Ticks) meldet sich die Benutzen-Taste noch einmal, solange sie unten bleibt; so lange nach einem Drill gilt noch kein Druck. */
-const HELD = 6, CALM = 12;
-/** Spieler -> { last: seine letzte Benutzung, calm: bis dahin gilt keine } */
-const presses = new Map();
-const pressesOf = player => presses.get(player.id) ?? presses.set(player.id, { last: -99, calm: 0 }).get(player.id);
+/** So dicht (Ticks) meldet sich die Benutzen-Taste noch einmal, solange sie unten bleibt. Spieler -> seine letzte Benutzung */
+const HELD = 6, presses = new Map();
 /**
  * Hat er die Angel eben neu gedrückt? Wer die Taste länger als eine Viertelsekunde hält, meldet sich gleich noch einmal: Das holte den Haken nach dem Wurf sofort wieder ein. Und
- * wer im Drill klickt, klickt weiter, bis er sieht, dass es vorbei ist: Der Haken flöge nach dem Fang wieder hinaus, oder käme herein, wenn der Fisch entkam. Beim Biss zählt alles.
+ * wer im Drill klickt, klickt weiter, bis er sieht, dass es vorbei ist (`justPlayed`): Der Haken flöge nach dem Fang wieder hinaus, oder käme herein, wenn der Fisch entkam.
+ * Beim Biss zählt jeder Druck.
  */
 function pressed(player) {
-  const own = pressesOf(player), now = system.currentTick, held = now - own.last <= HELD;
-  own.last = now;
-  return casts.get(player.id)?.state === "bite" || !held && now >= own.calm;
+  const now = system.currentTick, held = now - (presses.get(player.id) ?? -99) <= HELD;
+  presses.set(player.id, now);
+  return casts.get(player.id)?.state === "bite" || !held && !justPlayed(player, 12);       // (der Drill bleibt selbst schon eine halbe Sekunde stehen)
+}
+/** Die Benutzen-Taste meldet sich mit der Angel in der Hand. (Proben rufen es selbst: So dicht wie eine gehaltene Taste meldet sich `useItemInSlot` bei keinem Probenspieler.) */
+export function rodUsed(player) {
+  if (pressed(player)) soon(() => player.isValid && useRod(player), "Angel");
 }
 /** Die Angel von Minecraft wirft bei uns denselben Schwimmer aus: Ihr eigener kann weder Lava noch Drill. */
 world.beforeEvents.itemUse.subscribe(guard("Angel", event => {
   if (!isRod(event.itemStack?.typeId) || playing(event.source)) return;
   event.cancel = true;
-  const player = event.source;
-  if (pressed(player)) soon(() => player.isValid && useRod(player), "Angel");
+  rodUsed(event.source);
 }));
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   presses.delete(playerId);

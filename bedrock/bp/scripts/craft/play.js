@@ -8,8 +8,7 @@
 //     input: { tap, held, released, x, y, lag, since }     x, y: Stick (rechts und vorn, −1 bis 1); lag: so viele Ticks hinkt das Bild des Spielers nach;
 //       presses, sure     jeder Druck seit dem letzten Tick, als Nummer in einer dichten Reihe (0: ein einzelner); wirklich gehalten? (Ein Mausklick allein ist es nicht: Wann die Maus
 //                         loslässt, meldet das Spiel nie – `held` gilt darum nach jedem Klick sieben Ticks lang)
-//       hold, over        wie `sure`, nur zählt ein einzelner Klick so lange, wie ein Klick eben dauert (zwei Ticks); `released` heißt: vor so vielen Millisekunden ließ er wirklich los
-//                                                          since: vor höchstens so vielen Millisekunden kam die Eingabe an
+//       over, since       `released` heißt: vor so vielen Millisekunden ließ er wirklich los; vor höchstens so vielen Millisekunden kam die Eingabe an
 //     step gibt etwas zurück, sobald das Spiel aus ist; me.t zählt die Ticks, me.now sind Millisekunden, me.say(text, farbe) zeigt kurz ein Urteil,
 //     me.sound(…) klingt, me.early: so viele Ticks zeigt das Bild voraus, me.wide: um so viel breiter seien die Felder (langer Weg zum Server)
 //     name: wie das Stück heißt, davor der Buchstabe seines Platzes ([„K“, Text] Küche, [„A“, Text] Angel)
@@ -38,6 +37,9 @@ const sessions = new Map();
 export const playing = player => sessions.has(player.id);
 /** Das laufende Spiel (für Proben und Anzeigen). */
 export const session = player => sessions.get(player.id);
+/** Eben zu Ende gespielt: Spieler -> Tick. Wer klickt, klickt noch gut eine halbe Sekunde weiter, bis er sieht, dass es vorbei ist – das gilt nicht der Station vor ihm. */
+const ended = new Map();
+export const justPlayed = (player, ticks = 18) => system.currentTick - (ended.get(player?.id) ?? -99) < ticks;
 const same = (a, b) => a && b && a.x === b.x && a.y === b.y && a.z === b.z;
 /** Spielt gerade jemand an diesem Block? */
 export const busy = (dimension, at) => [...sessions.values()].some(s => s.block && s.dimension.id === dimension.id && same(s.at, at));
@@ -141,8 +143,8 @@ world.beforeEvents.playerBreakBlock.subscribe(guard("Minispiel: Abbauen", event 
   if (sessions.has(event.player.id) || busy(event.dimension, event.block.location)) event.cancel = true;
 }));
 
-/** Nur für Proben: ein Mausklick (ein Probenspieler schlägt und benutzt höchstens zweimal in der Sekunde) */
-export const click = player => tapped(player);
+/** Nur für Proben: ein Mausklick, wie ihn das Spiel meldet (ein simulierter Spieler schlägt und benutzt höchstens zweimal je Sekunde). `first`: siehe `tapped` */
+export const click = (player, first) => tapped(player, first);
 /** Nur für Proben: Ein simulierter Spieler hat keine Tasten. `hands(me, { held: true, x: 0, y: 1, tap: true })` */
 export function hands(player, { tap, ...more }) {
   const s = sessions.get(player.id);
@@ -160,7 +162,7 @@ function read(s) {
   const row = s.fresh && s.run >= ROW && system.currentTick - s.lastUse <= s.gap + 1, sure = jump || row || !!s.fake.held;
   const input = {
     // (hält er die Sprungtaste, ohne dass das Spiel den Druck gemeldet hat, zählt der Anfang trotzdem)
-    presses: s.presses.length || !sure || s.sure || row ? s.presses : [0], sure, hold: sure || (holding && system.currentTick - s.lastUse < 2),
+    presses: s.presses.length || !sure || s.sure || row ? s.presses : [0], sure,
     over: s.mouse && !held ? Math.max(0, system.currentTick - s.lastUse - Math.min(2, s.gap / 2)) * 50 : 0,
     tap: s.taps > 0 || (held && !s.held), held, released: s.held && !held, lag: lagOf(s.player), since: clamp(s.me.now - s.before, 0, 400),
     x: s.fake.x ?? -stick.x, y: s.fake.y ?? stick.y,
@@ -192,6 +194,7 @@ export function play(player, game, { at = player.location, block, reach = 6, kee
       finish(result) {
         if (sessions.get(player.id) !== s) return;
         sessions.delete(player.id);
+        if (result !== undefined) ended.set(player.id, system.currentTick);
         free(s);
         engage(player, false);
         const next = keep && result !== undefined;                     // gleich das nächste Bild: Bis dahin schreibt niemand dazwischen
@@ -313,7 +316,7 @@ function tick(s) {
     s.wait++;
     // (wer ungeduldig drauflosklickt, macht nie die Pause, an der man einen neuen Druck erkennt – nach einer Sekunde gilt darum jeder)
     if (s.wait > 6 && (input.tap || (game.stick && Math.hypot(input.x, input.y) > 0.5)) || s.wait > 20 && system.currentTick - s.lastUse <= 1) {
-      s.running = s.fresh = true;
+      s.running = s.fresh = s.held = true;                             // (`held`: Dieser Druck ist noch kein Schlag)
       me.sound("random.click", 1.2, 0.6);
       return;
     }
@@ -327,6 +330,8 @@ function tick(s) {
     return;
   }
   me.t++;
+  // (was jetzt erst ankommt, drückte er noch, ehe er sehen konnte, dass es losging: Das ist kein Schlag)
+  if (!game.now && me.t < 4 + input.lag) input.tap = false;
   if (game.now && me.t === SOON) tryKey(s);
   const result = game.step(input, me);
   if (me.said && me.t > me.said.until) me.said = undefined;
@@ -354,6 +359,7 @@ function stopLoop() {
   loop = undefined;
 }
 world.beforeEvents.playerLeave.subscribe(guard("Minispiel: gegangen", ({ player }) => {
+  ended.delete(player.id);
   const s = sessions.get(player.id);
   if (s) soon(() => s.finish(undefined));
 }));

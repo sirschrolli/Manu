@@ -10,6 +10,7 @@
 import { world } from "@minecraft/server";
 import { block as component } from "../core/components.js";
 import { everyoneIn } from "../core/everyone.js";
+import { justPlayed } from "./play.js";
 
 const stations = new Map();
 export function station(names, handler) {
@@ -24,6 +25,8 @@ function call(step, name, data) {
   if (!handler?.[step]) return undefined;
   // Im selben Augenblick kann hier schon etwas anderes stehen (ein Bauwerk, ein Befehl): Dem gilt es nicht mehr
   if (step !== "broken" && step !== "gone" && block.typeId !== `kingdomsatwar:${name}`) return undefined;
+  // (wer eben noch gespielt hat, klickt weiter, bis er sieht, dass es vorbei ist: Das ginge sonst als Küchenfenster über dem Ergebnis auf)
+  if (step === "use" && justPlayed(data.player)) return undefined;
   return handler[step]({ name, at: block.location, dimension: block.dimension, ...data });
 }
 

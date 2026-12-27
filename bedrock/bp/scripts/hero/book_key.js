@@ -24,12 +24,21 @@ const turned = new Map(), sent = new Map();
 /** Nicht im Warteraum oder Intro, nicht am Boden, nicht als Fledermaus, nicht in einem Fenster oder Minispiel. */
 const free = player => alive(player) && !windowOpen(player) && !ask("waiting", { player }) && !ask("downed", { player }, false) && !ask("bat", { player }, false);
 
-/** Was die Taste jetzt täte: "menu", "ability" – oder nichts, dann hält er einfach das Buch in der Hand. */
-const meant = player => (player.isSneaking && setting(player, "trigger") === "book" ? "ability" : setting(player, "book_key") ? "menu" : undefined);
+/** Umschalt und Zahl auf einen Schlag: Die Zahl geht sofort hinaus, das Ducken erst mit dem nächsten Tick. So lange (Ticks) wartet das Menü darum auf ein Ducken, sonst ginge es
+ *  statt der Fähigkeit mitten im Kampf auf. Spieler -> wann er sich zuletzt duckte */
+const CHORD = 2, ducked = new Map();
+world.afterEvents.entityStartSneaking.subscribe(({ entity }) => void (entity?.typeId === "minecraft:player" && ducked.set(entity.id, system.currentTick)));
 
-function act(player, back, what) {
+/** Was die Taste jetzt täte: "menu", "ability" – oder nichts, dann hält er einfach das Buch in der Hand. `since`: Wer sich seither geduckt hat, meinte es dazu. */
+const meant = (player, since = Infinity) => ((player.isSneaking || ducked.get(player.id) >= since) && setting(player, "trigger") === "book" ? "ability" : setting(player, "book_key") ? "menu" : undefined);
+
+function home(player, back) {
+  if (player.selectedSlotIndex === back) return;
   sent.set(player.id, back);
   player.selectedSlotIndex = back;
+}
+function act(player, back, what) {
+  home(player, back);
   if (what === "ability") use(player);
   else soon(() => player.isValid && openHub(player), "Buch-Taste");
 }
@@ -49,13 +58,15 @@ world.afterEvents.playerHotbarSelectedSlotChange.subscribe(guard("Buch-Taste", (
   if (itemStack?.typeId !== BOOK || !onKeyboard(player) || !free(player)) return;
   const what = meant(player), apart = Math.abs(to - from), far = Math.min(apart, 9 - apart) >= FAR, calm = now.at - before > CALM;
   if (!what || !far && !calm) return;
-  if (far && calm) return void act(player, from, what);
-  later(what === "ability" ? STAY_SNEAKING : STAY, () => {
-    if (player.isValid && turned.get(player.id) === now && player.selectedSlotIndex === to && free(player)) act(player, from, what);
+  const sure = far && calm;
+  if (sure && what === "ability") return void act(player, from, what);
+  if (sure) home(player, from);
+  later(what === "ability" ? STAY_SNEAKING : sure ? CHORD : STAY, () => {
+    if (player.isValid && (sure || turned.get(player.id) === now && player.selectedSlotIndex === to) && free(player)) act(player, from, meant(player, now.at) ?? what);
   }, "Buch-Taste");
 }));
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
-  for (const map of [turned, sent, since]) map.delete(playerId);
+  for (const map of [turned, sent, since, ducked]) map.delete(playerId);
 });
 
 world.afterEvents.playerEmote.subscribe(guard("Emote", ({ player }) => {

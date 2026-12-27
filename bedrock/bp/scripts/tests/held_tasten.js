@@ -37,7 +37,7 @@ probe("Held: Buch-Taste", async ({ ok, equal, player, wait }) => {
   put(8);
   equal(await press(3, [[8]]), [1, 3], "Zahl von fern: Menü, und die Hand ist zurück");
   ok(String(opened[1]).includes("kaw.hub.title"), `es ist das Hauptmenü: ${opened[1]}`);
-  equal(await press(3, [[8]], 2), [1, 3], "… und zwar sofort");
+  equal(await press(3, [[8]], 4), [1, 3], "… und zwar gleich (zwei Ticks wartet es auf ein Ducken)");
   equal(await press(7, [[8]], 3), [0, 8], "vom Nachbarplatz: erst einmal nichts");
   equal(await press(7, [[8]]), [1, 7], "… aber gleich darauf");
   equal(await press(0, [[8]]), [1, 0], "auch 1 und 9 sind Nachbarn");
@@ -76,6 +76,23 @@ probe("Held: Buch-Taste", async ({ ok, equal, player, wait }) => {
   equal([...await press(0, [[8]], 5), waiting(me, "sprint") > 0], [0, 0, true], "… auch vom ersten Platz");
   refreshAll(me);
   equal([...await press(7, [[8, 1], [0]]), waiting(me, "sprint") > 0], [0, 0, false], "… nicht beim Scrollen");
+  // Beide auf einen Schlag gedrückt und gleich wieder losgelassen: Die Zahl kommt einen Tick vor dem Ducken an – von fern wie vom Nachbarplatz
+  for (const [start, where] of [[3, "von fern"], [7, "vom Nachbarplatz"]]) {
+    me.isSneaking = false;
+    refreshAll(me);
+    me.selectedSlotIndex = start;
+    await wait(9);
+    opened.length = 0;
+    me.selectedSlotIndex = 8;
+    await wait(1);
+    me.isSneaking = true;
+    await wait(2);
+    me.isSneaking = false;
+    await wait(10);
+    equal([opened.length / 2, me.selectedSlotIndex, waiting(me, "sprint") > 0], [0, start, true], `Umschalt und Zahl auf einen Schlag, ${where}: die Fähigkeit, kein Menü`);
+  }
+  refreshAll(me);
+  me.isSneaking = true;
   set(me, "trigger", "sneak_jump");
   equal([...await press(3, [[8]]), waiting(me, "sprint") > 0], [1, 3, false], "wer anders auslöst, bekommt auch geduckt das Menü");
   me.isSneaking = false;

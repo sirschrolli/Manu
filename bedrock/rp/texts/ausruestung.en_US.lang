@@ -6,6 +6,7 @@ kaw.ausruestung.wings.boost=Sneak or jump: beat your wings
 kaw.ausruestung.wings.blink=Sneak or jump: blink eight blocks ahead
 kaw.ausruestung.wings.torn=Your wings are torn. To mend them at an anvil: %s
 kaw.ausruestung.shield=Sneak to raise the shield
+kaw.ausruestung.heavy=A heavy weapon: give it a second between blows and it hits with full force.
 kaw.ausruestung.beacon.tiers=The base is %s layers high and reaches %s blocks.
 kaw.ausruestung.beacon.price=Each choice costs one ingot or gem.
 kaw.ausruestung.beacon.poor=Each choice costs one ingot or gem – you have none with you.

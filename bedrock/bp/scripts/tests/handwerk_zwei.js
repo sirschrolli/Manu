@@ -142,6 +142,7 @@ probe("handwerk_drill", async ({ ok, equal, player, dimension, wait }) => {
   let high = 0;
   const rise = async clicks => {
     high = 0;
+    // (mit `click`: Schlägt ein Probenspieler zu, während sein Arm noch schwingt, meldet er nichts – von sechs Hieben kamen zwei an)
     for (let i = 0; i < clicks; i++) click(me), await tick(4);
     for (let i = 0; i < 16; i++) high = Math.max(high, fight.zone), await tick(1);
     return high;
