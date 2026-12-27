@@ -255,7 +255,7 @@ def between(ctx) -> tuple:
                         single[a.name, late] = max(single.get((a.name, late), 0), single.get((a.name, early), 0) + 1 if early != late else 1)
                 if a.name == b.name:
                     continue
-                if all(b.area(fb) > BIG * a.area(fa) for fa, fb in hits):
+                if a.name in pack.geometries and all(b.area(fb) > BIG * a.area(fa) for fa, fb in hits):          # (der Spieler unter einer Rüstung gehört uns nicht)
                     for fa, _ in hits:
                         back.setdefault((a.name, int(a.owner[fa])), set()).add((a.sides[fa], b.name))
                 elif turn < 2:          # das ganze Modell rückt vor: So bleibt darin alles, wie es zueinander stand

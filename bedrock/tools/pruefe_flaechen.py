@@ -152,6 +152,14 @@ class Layer:
         return image[y % high, x % wide].astype(int)
 
 
+def skin(arm: int) -> Layer:
+    """Der Spieler, der Rüstung und Kleider trägt: Leib und zweite Hautschicht, Arme so breit. Seine Farben kennt niemand."""
+    parts = (("body", (-4, 12, -2), (8, 12, 4), .25), ("head", (-4, 24, -4), (8, 8, 8), .5), ("rightArm", (-4 - arm, 12, -2), (arm, 12, 4), .25), ("leftArm", (4, 12, -2), (arm, 12, 4), .25),
+             ("rightLeg", (-3.9, 0, -2), (4, 12, 4), .25), ("leftLeg", (-.1, 0, -2), (4, 12, 4), .25))
+    bones = [{"name": f"{name}{layer or ''}", "cubes": [{"origin": at, "size": size, "uv": (16 * layer, 0), "inflate": grow * layer}]} for name, at, size, grow in parts for layer in (0, 1)]
+    return Layer("haut", Shape({"description": {"identifier": f"spieler{arm}"}, "bones": bones}), {}, np.ones(len(bones), bool), True)
+
+
 def fan(normal: np.ndarray) -> np.ndarray:
     """Neun Blickrichtungen vor einer Fläche: gerade und ringsum schräg."""
     side = np.cross(normal, (0, 1, 0) if abs(normal[1]) < .9 else (1, 0, 0))
@@ -316,7 +324,7 @@ def atoms(text: str) -> set:
 class Pack:
     def __init__(self, folder: Path):
         self.rp, self.bp, self.images, self.shapes, self.done = folder / "rp", folder / "bp", {}, {}, {}
-        self.geometries, self.rules, self.files, self.books = {}, {}, {}, {}
+        self.geometries, self.rules, self.files, self.books, self.bodies = {}, {}, {}, {}, (skin(4), skin(3))
         for f in sorted((self.rp / "models").rglob("*.json")):
             self.books[f] = json.loads(f.read_text(encoding="utf-8"))
             for g in self.books[f].get("minecraft:geometry", []):
@@ -433,7 +441,12 @@ class Pack:
                 mark = tuple(k for k, _ in found)
                 if found and mark not in seen:
                     seen.add(mark)
-                    yield f.stem.removesuffix(".entity"), dict(state), [layer for _, layer in found], mark
+                    drawn = [layer for _, layer in found]
+                    if folder == "attachables" and any(self.files[layer.shape.name].parent.name in ("armor", "outfit") for layer in drawn):          # am Leib: Darunter steckt ein Spieler
+                        for body in self.bodies:
+                            yield f.stem, dict(state), [body, *drawn], ((body.shape.name, None, b"", "", "haut"), *mark)
+                    else:
+                        yield f.stem.removesuffix(".entity"), dict(state), drawn, mark
 
     # ------------------------------------------------------------------------------------------------------------------------------ Blöcke
     def tile(self, name):
