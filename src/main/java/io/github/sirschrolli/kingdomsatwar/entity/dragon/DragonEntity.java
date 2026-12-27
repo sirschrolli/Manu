@@ -40,6 +40,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.control.MoveControl;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -144,6 +145,11 @@ public class DragonEntity extends TamableAnimal {
     private long orderUntil;
     /** Seit wann bei einem Luftangriff kein Gegner mehr zu sehen war. */
     private int strikeIdle;
+    /** Unter diesem Anteil am Leben scheut ein Schlüpfling bzw. ein Jungdrache den Kampf, und erst ab {@code SHY_UNTIL} stellt er sich wieder. */
+    private static final float SHY_HATCHLING = 0.75f;
+    private static final float SHY_JUVENILE = 0.6f;
+    private static final float SHY_UNTIL = 0.85f;
+    private boolean shy;
 
     public DragonEntity(EntityType<? extends DragonEntity> type, Level level, DragonType dragonType) {
         super(type, level);
@@ -573,7 +579,8 @@ public class DragonEntity extends TamableAnimal {
         }
         List<LivingEntity> enemies = level.getEntitiesOfClass(LivingEntity.class,
                 new net.minecraft.world.phys.AABB(center, center).inflate(this.strikeRadius, this.strikeRadius * 0.75, this.strikeRadius),
-                e -> e != current && DragonWar.isEnemy(this, e) && e.distanceToSqr(center) < this.strikeRadius * this.strikeRadius);
+                e -> e != current && DragonWar.isEnemy(this, e) && !DragonWar.isAsleep(e)
+                        && e.distanceToSqr(center) < this.strikeRadius * this.strikeRadius);
         List<LivingEntity> fresh = enemies.stream().filter(e -> !this.struck.contains(e.getId())).toList();
         if (fresh.isEmpty() && !enemies.isEmpty()) {
             // alle haben schon einen abbekommen: die nächste Runde
@@ -620,13 +627,13 @@ public class DragonEntity extends TamableAnimal {
         }
         if (this.warTarget != null) {
             Entity target = level.getEntity(this.warTarget);
-            if (target instanceof LivingEntity living && living.isAlive()) {
+            if (target instanceof LivingEntity living && living.isAlive() && !DragonWar.isCaptive(living)) {
                 if (this.getTarget() != living) {
                     this.setTarget(living);
                 }
                 return;
             }
-            // gefallen: die Gegner gleich daneben – sonst Sieg und zurück
+            // gefallen (oder er hat sich ergeben): die Gegner gleich daneben – sonst Sieg und zurück
             Vec3 where = target != null ? target.position() : this.position();
             LivingEntity next = DragonWar.nearestEnemy(level, this, where, 16.0);
             if (next != null) {
@@ -790,6 +797,7 @@ public class DragonEntity extends TamableAnimal {
         }
         this.tickBreath(level);
         this.tickWarOrders(level);
+        this.tickCourage();
         if (!this.getStage().isLast() && this.tickCount % 20 == 0) {
             this.addGrowth(20);
         }
@@ -831,6 +839,32 @@ public class DragonEntity extends TamableAnimal {
         }
     }
 
+    /**
+     * Ein Junges ging bis zuletzt auf jedes Ungeheuer los, das seinen Herrn angriff: Ein einziger Zombie brachte einen Schlüpfling
+     * um. Seit 1.1 scheut es verletzt den Kampf und weicht aus – der Schlüpfling schon nach dem ersten Hieb –, bis sein Herr es
+     * gefüttert hat oder es wächst.
+     */
+    private void tickCourage() {
+        float share = this.getHealth() / this.getMaxHealth();
+        if (!this.isTame() || this.getStage().number() > 2 || this.shy && share >= SHY_UNTIL) {
+            this.shy = false;
+        } else if (!this.shy && share < (this.getStage() == DragonStage.HATCHLING ? SHY_HATCHLING : SHY_JUVENILE)) {
+            this.shy = true;
+            this.setTarget(null);
+            this.navigation.stop();
+            if (this.isAlive() && this.getOwner() instanceof net.minecraft.server.level.ServerPlayer owner) {
+                owner.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dragon_shy", this.getDisplayName())
+                        .withStyle(ChatFormatting.YELLOW));
+            }
+        }
+    }
+
+    /** Ein verletztes Junges nimmt sich keinen Gegner vor. */
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        super.setTarget(this.shy ? null : target);
+    }
+
     /** Brüllen mit Animation. */
     public void roar() {
         this.level().broadcastEntityEvent(this, EVENT_ROAR);
@@ -867,8 +901,12 @@ public class DragonEntity extends TamableAnimal {
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         boolean owner = this.isTame() && this.isOwnedBy(player);
+        // Uralt und unverletzt hat er nichts mehr vom Fressen: Dann gilt der Klick mit Fleisch in der Hand wie der mit leerer Hand
+        // (aufsitzen, geduckt der Befehl) – bis 1.0 verschlang er es, statt seinen Herrn aufsitzen zu lassen
+        boolean food = this.isFood(stack);
+        boolean hungry = !this.isTame() || !this.getStage().isLast() || this.getHealth() < this.getMaxHealth();
 
-        if (this.isFood(stack)) {
+        if (food && hungry) {
             if (!this.level().isClientSide()) {
                 // ein Drache ohne Herrn (aus alten Welten) schließt sich dem an, der ihn füttert
                 if (!this.isTame()) {
@@ -926,7 +964,7 @@ public class DragonEntity extends TamableAnimal {
             return InteractionResult.SUCCESS;
         }
 
-        if (owner && stack.isEmpty()) {
+        if (owner && (stack.isEmpty() || food)) {
             if (player.isSecondaryUseActive()) {
                 if (!this.level().isClientSide()) {
                     int mode = (this.getMode() + 1) % 3;
@@ -1004,6 +1042,14 @@ public class DragonEntity extends TamableAnimal {
         // seit 0.87 ein eigener Kampf am Boden und in der Luft (Biss und Odem) statt des Nahkampfs von Minecraft, der
         // für einen so großen, fliegenden Gegner keinen Weg fand
         this.goalSelector.addGoal(2, new FightGoal(this));
+        // seit 1.1: Ein verletztes Junges weicht Ungeheuern aus (siehe tickCourage)
+        this.goalSelector.addGoal(2, new AvoidEntityGoal<net.minecraft.world.entity.Mob>(this, net.minecraft.world.entity.Mob.class,
+                e -> e instanceof net.minecraft.world.entity.monster.Enemy, 9.0f, 1.2, 1.4, e -> true) {
+            @Override
+            public boolean canUse() {
+                return DragonEntity.this.shy && super.canUse();
+            }
+        });
         this.goalSelector.addGoal(4, new FollowOwnerGoal(this));
         this.goalSelector.addGoal(6, new FlyAroundGoal(this));
         // im Kampf schlendert und gafft der Drache nicht herum

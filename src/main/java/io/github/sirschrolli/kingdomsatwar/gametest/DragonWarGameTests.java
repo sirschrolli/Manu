@@ -6,6 +6,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonWar;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.soldier.BanditEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
@@ -26,12 +27,15 @@ import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -61,6 +65,16 @@ final class DragonWarGameTests {
             ModGameTests.TEST_FUNCTIONS.register("dragonwar_enemies", () -> DragonWarGameTests::enemies);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DEFEND =
             ModGameTests.TEST_FUNCTIONS.register("dragonwar_defend", () -> DragonWarGameTests::defend);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECALL =
+            ModGameTests.TEST_FUNCTIONS.register("dragonwar_recall", () -> DragonWarGameTests::recall);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CAPTIVE =
+            ModGameTests.TEST_FUNCTIONS.register("dragonwar_captive", () -> DragonWarGameTests::captive);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPARES =
+            ModGameTests.TEST_FUNCTIONS.register("dragonwar_spares", () -> DragonWarGameTests::spares);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ELDER =
+            ModGameTests.TEST_FUNCTIONS.register("dragonwar_elder", () -> DragonWarGameTests::elder);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHY =
+            ModGameTests.TEST_FUNCTIONS.register("dragonwar_shy", () -> DragonWarGameTests::shy);
 
     private DragonWarGameTests() {}
 
@@ -72,6 +86,11 @@ final class DragonWarGameTests {
         add(event, environment, RETREAT, 60);
         add(event, environment, ENEMIES, 60);
         add(event, environment, DEFEND, 60);
+        add(event, environment, RECALL, 100);
+        add(event, environment, CAPTIVE, 60);
+        add(event, environment, SPARES, 300);
+        add(event, environment, ELDER, 40);
+        add(event, environment, SHY, 200);
     }
 
     private static void add(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment,
@@ -340,5 +359,183 @@ final class DragonWarGameTests {
         } finally {
             leave(helper, player);
         }
+    }
+
+    // =====================================================================================
+    // Seit 1.1: Rückruf, Gefangene, Schlafende
+    // =====================================================================================
+
+    /** Schleichend geblasen ruft das Horn alle zurück – auch den sitzenden und den umherstreifenden Drachen. */
+    private static void recall(GameTestHelper helper) {
+        floor(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = player(helper, helper.absoluteVec(new Vec3(1.5, 1, 1.5)));
+        DragonEntity sitting = dragon(level, DragonType.FIRE, helper.absoluteVec(new Vec3(4.5, 1, 4.5)), player);
+        DragonEntity roaming = dragon(level, DragonType.WATER, helper.absoluteVec(new Vec3(7.5, 1, 7.5)), player);
+        sitting.setMode(DragonEntity.MODE_SIT);
+        roaming.setMode(DragonEntity.MODE_WANDER);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(sitting.isInSittingPose(), "der Drache setzt sich nicht"))
+                .thenExecute(() -> {
+                    player.setShiftKeyDown(true);
+                    helper.assertTrue(DragonWar.horn(level, player) == DragonWar.Order.RECALL, "das Horn ruft nicht zurück");
+                    for (DragonEntity dragon : List.of(sitting, roaming)) {
+                        helper.assertTrue(dragon.getMode() == DragonEntity.MODE_FOLLOW && !dragon.isOrderedToSit(),
+                                "der Drache hört das Horn und folgt nicht (Befehl " + dragon.getMode() + ")");
+                    }
+                })
+                .thenWaitUntil(() -> helper.assertFalse(sitting.isInSittingPose(), "der Drache bleibt sitzen"))
+                .thenExecute(() -> {
+                    sitting.discard();
+                    roaming.discard();
+                    leave(helper, player);
+                })
+                .thenSucceed();
+    }
+
+    /** Der Uralte braucht kein Futter mehr: Unverletzt lässt er seinen Herrn mit Fleisch in der Hand aufsitzen, verletzt frisst er es. */
+    private static void elder(GameTestHelper helper) {
+        floor(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = player(helper, helper.absoluteVec(new Vec3(1.5, 1, 1.5)));
+        try {
+            DragonEntity dragon = dragon(level, DragonType.FIRE, helper.absoluteVec(new Vec3(4.5, 1, 4.5)), player);
+            dragon.applyStage(DragonStage.ELDER, true);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COOKED_BEEF, 8));
+            dragon.setHealth(100.0f);
+            dragon.mobInteract(player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(dragon.getHealth() > 100.0f && player.getMainHandItem().getCount() == 7 && !dragon.isVehicle(),
+                    "verletzt frisst der Uralte nicht");
+            dragon.setHealth(dragon.getMaxHealth());
+            dragon.mobInteract(player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(dragon.hasPassenger(player) && player.getMainHandItem().getCount() == 7,
+                    "der unverletzte Uralte frisst das Fleisch, statt aufsitzen zu lassen");
+            player.stopRiding();
+            dragon.applyStage(DragonStage.ADULT, true);
+            dragon.mobInteract(player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(player.getMainHandItem().getCount() == 6 && dragon.getGrowthProgress() > 0.0f,
+                    "wer noch wächst, frisst auch unverletzt");
+            dragon.discard();
+            helper.succeed();
+        } finally {
+            leave(helper, player);
+        }
+    }
+
+    /** Ein verletzter Schlüpfling lässt von seinem Gegner ab und weicht ihm aus; gefüttert stellt er sich wieder. */
+    private static void shy(GameTestHelper helper) {
+        floor(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = player(helper, helper.absoluteVec(new Vec3(1.5, 1, 1.5)));
+        DragonEntity dragon = dragon(level, DragonType.NATURE, helper.absoluteVec(new Vec3(4.5, 1, 4.5)), player);
+        dragon.applyStage(DragonStage.HATCHLING, true);
+        Mob foe = dummy(level, helper.absoluteVec(new Vec3(4.5, 1, 6.5)), 200.0);
+        helper.startSequence()
+                .thenExecute(() -> {
+                    dragon.setTarget(foe);
+                    helper.assertTrue(dragon.getTarget() == foe, "unverletzt stellt sich der Schlüpfling dem Gegner nicht");
+                    dragon.setHealth(dragon.getMaxHealth() * 0.5f);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(dragon.getTarget() == null, "verletzt lässt er nicht von seinem Gegner ab"))
+                .thenWaitUntil(() -> helper.assertTrue(dragon.distanceTo(foe) > 4.0f,
+                        "verletzt weicht er dem Gegner nicht aus (Abstand " + dragon.distanceTo(foe) + ")"))
+                .thenExecute(() -> {
+                    dragon.setTarget(foe);
+                    helper.assertTrue(dragon.getTarget() == null, "verletzt geht er wieder auf den Gegner los");
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DRAGON_FOOD.get(), 8));
+                    for (int i = 0; i < 3; i++) {
+                        dragon.mobInteract(player, InteractionHand.MAIN_HAND);
+                    }
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    dragon.setTarget(foe);
+                    helper.assertTrue(dragon.getTarget() == foe, "gefüttert stellt er sich nicht wieder");
+                    dragon.discard();
+                    foe.discard();
+                    leave(helper, player);
+                })
+                .thenSucceed();
+    }
+
+    /** Ohne Reiter verschont der Odem den Freund und dessen Wolf neben dem Gegner; gegen wen der Drache kämpft, der bekommt ihn ab. */
+    private static void spares(GameTestHelper helper) {
+        floor(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = player(helper, helper.absoluteVec(new Vec3(0.5, 1, 0.5)));
+        ServerPlayer friend = player(helper, helper.absoluteVec(new Vec3(8.3, 1, 5.5)));
+        friend.getAbilities().invulnerable = false;
+        Vec3 at = helper.absoluteVec(new Vec3(0.5, 1, 4.5));
+        DragonEntity dragon = dragon(level, DragonType.FIRE, at, player);
+        dragon.setNoAi(true);
+        dragon.snapTo(at.x, at.y, at.z, -90.0f, 0.0f);   // Blick nach +X
+        dragon.setYBodyRot(-90.0f);
+        dragon.setYHeadRot(-90.0f);
+        Mob foe = dummy(level, helper.absoluteVec(new Vec3(8.3, 1, 4.5)), 200.0);
+        var wolf = EntityTypes.WOLF.create(level, EntitySpawnReason.COMMAND);
+        wolf.snapTo(helper.absoluteVec(new Vec3(8.3, 1, 3.5)));
+        wolf.setNoAi(true);
+        level.addFreshEntity(wolf);
+        wolf.tame(friend);
+        helper.startSequence()
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    dragon.setTarget(foe);
+                    helper.assertTrue(dragon.startBreath(null), "der Odem startet nicht");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(foe.getHealth() < 200.0f && !dragon.isBreathing(), "der Odem trifft den Gegner nicht"))
+                .thenExecute(() -> {
+                    helper.assertTrue(friend.getHealth() >= friend.getMaxHealth() && friend.getRemainingFireTicks() <= 0,
+                            "der Odem verbrennt den Freund neben dem Gegner (Leben " + friend.getHealth() + ")");
+                    helper.assertTrue(wolf.getHealth() >= wolf.getMaxHealth() && wolf.getRemainingFireTicks() <= 0,
+                            "der Odem verbrennt den Wolf des Freundes (Leben " + wolf.getHealth() + ")");
+                    dragon.setTarget(friend);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(dragon.startBreath(null), "der Drache holt keine Luft"))
+                .thenWaitUntil(() -> helper.assertTrue(friend.getHealth() < friend.getMaxHealth(), "gegen wen er kämpft, den trifft der Odem nicht"))
+                .thenExecute(() -> {
+                    dragon.discard();
+                    foe.discard();
+                    wolf.discard();
+                    leave(helper, friend);
+                    leave(helper, player);
+                })
+                .thenSucceed();
+    }
+
+    /** Wer sich ergeben hat, ist kein Gegner mehr, auch nicht, wenn der Befehl ihm galt; einen schlafenden Boss weckt kein Luftangriff. */
+    private static void captive(GameTestHelper helper) {
+        floor(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = player(helper, helper.absoluteVec(new Vec3(1.5, 1, 1.5)));
+        DragonEntity dragon = dragon(level, DragonType.ICE, helper.absoluteVec(new Vec3(4.5, 1, 4.5)), player);
+        BanditEntity bandit = ModEntities.BANDIT.get().create(level, EntitySpawnReason.COMMAND);
+        bandit.snapTo(helper.absoluteVec(new Vec3(7.5, 1, 1.5)));
+        bandit.setNoAi(true);
+        level.addFreshEntity(bandit);
+        var boss = ModEntities.RUNE_WARDEN.get().create(level, EntitySpawnReason.COMMAND);
+        boss.snapTo(helper.absoluteVec(new Vec3(1.5, 1, 7.5)));
+        boss.setNoAi(true);
+        level.addFreshEntity(boss);
+        helper.startSequence()
+                .thenExecute(() -> {
+                    helper.assertTrue(DragonWar.isEnemy(dragon, boss) && DragonWar.nearestEnemy(level, dragon, boss.position(), 1.0) == null,
+                            "der Luftangriff nimmt sich den schlafenden Boss vor");
+                    boss.setAwake(true);
+                    helper.assertTrue(DragonWar.nearestEnemy(level, dragon, boss.position(), 1.0) == boss, "der wache Boss ist kein Gegner");
+                    boss.discard();
+                    helper.assertTrue(DragonWar.isEnemy(dragon, bandit), "ein freier Räuber ist kein Gegner");
+                    dragon.orderAttack(bandit);
+                    bandit.surrender(level, player);
+                    helper.assertFalse(DragonWar.isEnemy(dragon, bandit), "der Gefangene gilt als Gegner");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(dragon.getTarget() != bandit, "der Drache lässt nicht von dem ab, der sich ergibt"))
+                .thenExecute(() -> {
+                    helper.assertTrue(bandit.isAlive(), "der Gefangene ist tot");
+                    dragon.discard();
+                    bandit.discard();
+                    leave(helper, player);
+                })
+                .thenSucceed();
     }
 }

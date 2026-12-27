@@ -29,6 +29,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -192,6 +193,14 @@ final class ArenaGameTests {
         soldier.snapTo(home.getX() + 2.5, home.getY(), home.getZ() + 3.5, 0.0f, 0.0f);
         soldier.setOwner(player);
         level.addFreshEntity(soldier);
+        // zu zweit im selben Augenblick (seit 1.1 geprüft): ein Kampf, ein Magier, danach ist der Saal leer
+        ServerPlayer friend = MageGameTests.survivalPlayer(helper, "test-mage-friend", new io.netty.channel.embedded.EmbeddedChannel[1], 0);
+        Vec3 beside = start.add(-2.0, 0.0, 0.0);
+        friend.teleportTo(level, beside.x, beside.y, beside.z, java.util.Set.of(), 0.0f, 0.0f, true);
+        // (nur, wer in diesem Saal zu Hause ist: Nebenan laufen andere Tests)
+        java.util.function.BooleanSupplier guarded = () -> !level.getEntitiesOfClass(MageBossEntity.class, new AABB(home).inflate(12.0),
+                m -> m.isAlive() && home.equals(m.home())).isEmpty();
+        helper.assertTrue(guarded.getAsBoolean(), "der Magier sitzt nicht im Saal");
         List<String> problems = new ArrayList<>();
         ArenaFights fights = ArenaFights.of(level.getServer());
         try {
@@ -199,6 +208,15 @@ final class ArenaGameTests {
             helper.assertTrue(fight != null, "der Magier zieht niemanden in die Sphäre");
             if (!MageArena.inArena(player, arena, fight)) {
                 problems.add("Spieler nicht in der Arena: " + player.position());
+            }
+            if (!MageArena.inArena(friend, arena, fight) || fight.fighter(friend.getUUID()) == null) {
+                problems.add("der Freund steht nicht in derselben Arena: " + friend.position());
+            }
+            if (fights.all().stream().filter(f -> home.equals(f.towerHome())).count() != 1) {
+                problems.add("zu zweit beginnt mehr als ein Kampf");
+            }
+            if (guarded.getAsBoolean()) {
+                problems.add("ein Magier blieb im Turm zurück, während in der Sphäre gekämpft wird");
             }
             var soldierThere = arena.getEntity(soldier.getUUID());
             if (!(soldierThere instanceof SoldierEntity) || !MageArena.inArena(soldierThere, arena, fight)) {
@@ -219,6 +237,12 @@ final class ArenaGameTests {
                 if (player.position().distanceTo(start) > 1.0) {
                     problems.add("Spieler nicht zurück an seinem Platz: " + player.position());
                 }
+                if (friend.position().distanceTo(beside) > 1.0) {
+                    problems.add("der Freund ist nicht zurück an seinem Platz: " + friend.position());
+                }
+                if (guarded.getAsBoolean()) {
+                    problems.add("nach dem Sieg sitzt wieder ein Magier im Turm");
+                }
                 var soldierBack = level.getEntity(soldier.getUUID());
                 if (!(soldierBack instanceof SoldierEntity) || soldierBack.position().distanceTo(new Vec3(home.getX() + 2.5, home.getY(),
                         home.getZ() + 3.5)) > 1.0) {
@@ -234,6 +258,7 @@ final class ArenaGameTests {
             second.setHome(home);
             level.addFreshEntity(second);
             player.teleportTo(level, start.x, start.y, start.z, java.util.Set.of(), 0.0f, 0.0f, true);
+            friend.teleportTo(level, start.x, start.y + 30.0, start.z, java.util.Set.of(), 0.0f, 0.0f, true);   // er bleibt diesmal draußen
             ArenaFights.Fight lost = MageArena.pull(level, second, arena, 901, arenaCenter2);
             helper.assertTrue(lost != null, "zweiter Kampf beginnt nicht");
             player.teleportTo(level, start.x, start.y, start.z, java.util.Set.of(), 0.0f, 0.0f, true);
@@ -258,6 +283,7 @@ final class ArenaGameTests {
             if (arena.getEntity(soldier.getUUID()) instanceof SoldierEntity s) {
                 s.discard();
             }
+            level.getServer().getPlayerList().remove(friend);
             level.getServer().getPlayerList().remove(player);
         }
         helper.assertTrue(problems.isEmpty(), "Kampf in der Sphäre: " + problems);

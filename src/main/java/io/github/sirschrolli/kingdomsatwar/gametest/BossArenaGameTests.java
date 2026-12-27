@@ -454,6 +454,7 @@ final class BossArenaGameTests {
             helper.assertTrue(fight.fighter(late.getUUID()) == null, "Wer fern war, wurde mitgezogen");
             // ein Nachzügler tritt an den Stein und folgt
             late.teleportTo(level, start.x - 1.0, start.y, start.z, java.util.Set.of(), 0.0f, 0.0f, true);
+            helper.assertTrue(BossArenas.pull(level, stonePos, level, 951, center) == null, "Am selben Stein beginnt ein zweiter Kampf");
             helper.assertTrue(BossArenas.join(level, stonePos, late) && BossArenas.inArena(late, level, fight), "Der Nachzügler folgt nicht");
             helper.assertTrue(stone.phase() == StarstoneBlockEntity.Phase.AWAKE, "Der Stein wartet nicht, während drüben gekämpft wird");
             if (!(level.getBlockEntity(fight.trigger()) instanceof StarstoneBlockEntity replica) || !(replica.arenaBoss(level) instanceof AsteriaEntity asteria)) {

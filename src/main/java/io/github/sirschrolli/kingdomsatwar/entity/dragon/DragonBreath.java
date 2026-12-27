@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.dragon;
 
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import java.util.List;
+import java.util.UUID;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -13,9 +14,11 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Die Odem-Angriffe der sechs Drachenarten.
@@ -53,7 +56,7 @@ public final class DragonBreath {
                 target.heal(1.5f);
                 continue;
             }
-            if (ally) {
+            if (ally || isBystander(dragon, target)) {
                 continue;
             }
             target.hurtServer(level, dragon.damageSources().mobAttack(dragon), damage);
@@ -124,6 +127,31 @@ public final class DragonBreath {
             return true;
         }
         return target.isAlliedTo(owner);
+    }
+
+    /**
+     * Steht das Ziel nur daneben? Ohne Reiter zielt der Drache selbst: Dann trifft sein Odem keinen anderen Spieler, nichts, was
+     * einem Spieler gehört, und keinen Gefangenen – außer er kämpft gerade gegen diesen Spieler oder einen der Seinen (bis 1.0
+     * verbrannte er den Freund, der neben dem Zombie stand). Sitzt sein Herr im Sattel, zielt der, und es trifft jeden.
+     */
+    private static boolean isBystander(DragonEntity dragon, LivingEntity target) {
+        LivingEntity foe = dragon.getTarget();
+        if (target == foe || dragon.getControllingPassenger() instanceof Player) {
+            return false;
+        }
+        if (DragonWar.isCaptive(target)) {
+            return true;
+        }
+        UUID side = side(target);
+        return side != null && !side.equals(side(foe));
+    }
+
+    /** Zu welchem Spieler gehört das Wesen (er selbst, sein Tier, sein Soldat; {@code null}: zu keinem)? */
+    private static @Nullable UUID side(@Nullable LivingEntity entity) {
+        if (entity instanceof Player) {
+            return entity.getUUID();
+        }
+        return entity instanceof OwnableEntity ownable && ownable.getOwnerReference() != null ? ownable.getOwnerReference().getUUID() : null;
     }
 
     private static void spawnParticles(ServerLevel level, DragonType type, Vec3 mouth, Vec3 dir, double range, float scale) {

@@ -1,6 +1,9 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dragon;
 
+import io.github.sirschrolli.kingdomsatwar.entity.boss.mage.MageLike;
+import io.github.sirschrolli.kingdomsatwar.entity.miniboss.MiniBoss;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.soldier.BanditEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
 import io.github.sirschrolli.kingdomsatwar.war.RealmState;
 import java.util.Comparator;
@@ -76,11 +79,11 @@ public final class DragonWar {
 
     /**
      * Ist das ein Gegner des Drachen? Monster und Banditen (keine Creeper und keine „neutralen“ Wesen wie Endermen), die
-     * Krieger der Reiche im Krieg mit seinem Herrn – nie Spieler, Drachen oder Verbündete.
+     * Krieger der Reiche im Krieg mit seinem Herrn – nie Spieler, Drachen oder Verbündete, und seit 1.1 auch keine Gefangenen.
      */
     public static boolean isEnemy(DragonEntity dragon, LivingEntity entity) {
         if (!entity.isAlive() || entity == dragon || entity instanceof Player || entity instanceof DragonEntity || entity.isSpectator()
-                || DragonBreath.isAlly(dragon, entity)) {
+                || isCaptive(entity) || DragonBreath.isAlly(dragon, entity)) {
             return false;
         }
         if (entity instanceof RealmWarriorEntity warrior) {
@@ -90,10 +93,20 @@ public final class DragonWar {
         return entity instanceof Enemy && !(entity instanceof Creeper) && !(entity instanceof NeutralMob);
     }
 
+    /** Hat sich dieser Räuber ergeben, ist er gefesselt oder sitzt er im Kerker? */
+    public static boolean isCaptive(LivingEntity entity) {
+        return entity instanceof BanditEntity bandit && bandit.isCaptive();
+    }
+
+    /** Schläft dieser Boss noch an seinem Platz? Ihn weckt ein Drache nur, wenn sein Herr mit dem Horn auf ihn zeigt. */
+    public static boolean isAsleep(LivingEntity entity) {
+        return entity instanceof MiniBoss boss && !boss.isAwake() || entity instanceof MageLike mage && mage.dormant();
+    }
+
     /** Der nächste Gegner des Drachen im Umkreis {@code radius} um {@code center} ({@code null}: keiner). */
     public static @Nullable LivingEntity nearestEnemy(ServerLevel level, DragonEntity dragon, Vec3 center, double radius) {
         return level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius, radius * 0.75, radius),
-                        e -> isEnemy(dragon, e) && e.distanceToSqr(center) < radius * radius)
+                        e -> isEnemy(dragon, e) && !isAsleep(e) && e.distanceToSqr(center) < radius * radius)
                 .stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(dragon))).orElse(null);
     }
 
@@ -157,10 +170,14 @@ public final class DragonWar {
         return Order.STRIKE;
     }
 
-    /** Alle zurück zum Herrn. */
+    /**
+     * Alle zurück zum Herrn, wie es auf dem Horn steht – seit 1.1 auch die sitzenden und umherstreifenden (vorher blieben sie, wo sie
+     * waren, und er las trotzdem „kehrt zu dir zurück“).
+     */
     public static Order recall(@Nullable ServerPlayer player, List<DragonEntity> dragons) {
         for (DragonEntity dragon : dragons) {
             dragon.recall();
+            dragon.setMode(DragonEntity.MODE_FOLLOW);
         }
         if (player != null) {
             player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dragon_horn.recall", dragons.size())

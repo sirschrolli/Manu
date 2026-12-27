@@ -3046,6 +3046,8 @@ public class ModLanguageProvider extends LanguageProvider {
         text("message.kingdomsatwar.dragon_horn.recall", "%s dragon(s) return to you", "%s Drache(n) kehren zu dir zurück");
         text("message.kingdomsatwar.dragon_retreat", "%s is badly wounded and breaks off the attack",
                 "%s ist schwer verwundet und bricht den Angriff ab");
+        text("message.kingdomsatwar.dragon_shy", "%s is badly hurt and shies away from the fight. Feed it!",
+                "%s ist schwer verletzt und weicht dem Kampf aus. Füttere ihn!");
         text("message.kingdomsatwar.dragon_defend", "%s dragon(s) rise to defend your settlement!",
                 "%s Drache(n) steigen auf und verteidigen deine Siedlung!");
         item(ModItems.COMMAND_BATON, "Command Baton", "Kommandostab");
