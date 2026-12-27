@@ -291,11 +291,11 @@ def java_faces(name: str, first: bool, side: str, state: dict, t=0.0) -> list:
         elif solid and (art == "shield" or not using and not state.get("loaded")):
             down = Equipment.down(model, shown, side, art)
         if art != "shield":
-            if name not in FITS:
+            if (name, side) not in FITS:
                 calm = MODELS.model(MODELS.pick(MODELS.definition(name), "thirdperson_righthand")[0][0])
                 calm = model if name == "aetherit_staff" else calm
-                FITS[name] = sight.fit(calm, display(calm, True, "right")) if calm["elements"] else np.eye(4)          # flache Bilder bleiben, wie sie sind
-            fit = attach.TO_JAVA @ FITS[name] @ np.linalg.inv(attach.TO_JAVA)
+                FITS[name, side] = sight.fit(calm, display(calm, True, side), side) if calm["elements"] else np.eye(4)          # flache Bilder bleiben, wie sie sind
+            fit = attach.TO_JAVA @ FITS[name, side] @ np.linalg.inv(attach.TO_JAVA)
         if using and art == "bow":
             extra = attach.use_bow(state["bent"])
         elif art == "crossbow" and side == "right" and (using or state.get("loaded")):
