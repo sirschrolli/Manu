@@ -161,8 +161,8 @@
           {
             "filters": {"all_of": [{"test": "is_family", "subject": "other", "value": "monster"}, {"none_of": [{"test": "is_tamed", "subject": "other"}]}]},
             "max_dist": 8,
-            "walk_speed_multiplier": 1.2,
-            "sprint_speed_multiplier": 1.4
+            "walk_speed_multiplier": 1.5,
+            "sprint_speed_multiplier": 1.7
           }
         ]
       }

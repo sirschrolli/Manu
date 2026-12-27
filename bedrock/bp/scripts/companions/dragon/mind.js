@@ -332,8 +332,8 @@ export function act(state) {
 
 /** An der Leine bleibt er, wo sie ihn hält (wie in Java), statt abzuheben und sie zu zerreißen. */
 const tied = dragon => dragon.getComponent("minecraft:leashable")?.isLeashed ?? false;
-/** So schwer verwundet (Anteil am Leben) scheut ein Junges den Kampf, und erst so weit genesen wagt es sich wieder vor. */
-const HURT = 0.6, WELL = 0.85;
+/** So schwer verwundet (Anteil am Leben, je Stufe) scheut ein Junges den Kampf – ein Schlüpfling schon nach dem ersten Hieb –, und erst so weit genesen wagt es sich wieder vor. */
+const HURT = [0, 0.75, 0.6], WELL = 0.85;
 /**
  * Einen Schlüpfling brachte ein einziger Zombie in acht Sekunden um (gemessen auf „Schwer“: dreimal von dreimal, einen Jungdrachen einmal von zweimal), denn er ging bis zuletzt auf ihn los –
  * und jedes der sechs Eier gibt es nur einmal. In Java ist es ebenso. Hier weicht ein verletztes Junges Ungeheuern aus und bleibt bei seinem Herrn, bis der es gefüttert hat.
@@ -343,7 +343,7 @@ function cower(state) {
   if (saved.stage > 2 || saved.owner === undefined || !["follow", "roam", "shy"].includes(lage)) return;
   const { currentValue, effectiveMax } = health(dragon), share = currentValue / effectiveMax;
   if (lage === "shy") return void (share >= WELL && toOrders(state));
-  if (share >= HURT) return;
+  if (share >= HURT[saved.stage]) return;
   state.foe = undefined;
   setLage(state, "shy");
   const owner = ownerOf(dragon);

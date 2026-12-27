@@ -314,7 +314,7 @@ every(1, () => {
     try {
       // Wer absteigt, meldet sich (kaw:rider_off); alle fünf Ticks schauen wir selbst nach, ob noch jemand oben sitzt
       mount.age = (mount.age ?? 0) + 1;
-      if (mount.left || mount.age % 5 === 0 || !mount.rider.isValid) {
+      if (mount.left || mount.age % 5 === 0 || !mount.rider.isValid || !mount.entity.isValid) {
         mount.left = false;
         countSeats(mount);
         if (!mount.rider.isValid || !mount.seats.has(mount.rider.id)) {
