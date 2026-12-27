@@ -5,6 +5,7 @@
 //   stands(dimension, marks.get(key))                    // 0 … 1: so viel davon steht; undefined: dort ist nichts geladen, oder es gibt dort nichts zu erkennen
 //   glimpse(place, marks, seen)                          // ohne Anker: in welcher Höhe steht ein Stück davon?
 //   yield* lived(dimension, kästen)                      // hat dort schon jemand gebaut?
+//   const { gone, all } = yield* gaps(place)             // nach einem Absturz: In welchen Chunks steht nichts davon?
 import { world } from "@minecraft/server";
 import { isNatural, isSoft } from "./ground.js";
 
@@ -60,6 +61,20 @@ export function stands(dimension, marks, lift = 0) {
     if (block.typeId === id) right++;
   }
   return right / marks.length;
+}
+
+/** In welchen Chunks fehlt ein Bauwerk? { gone: ihre Schlüssel, all: so viele hat es im Ganzen } – das Gebiet muss geladen sein. Bei einem Dorf zählen die Häuser: Seine Wege liegen Säule
+ *  für Säule auf dem Land, an ihnen erkennt man nichts. */
+export function* gaps(place) {
+  const { spec, dimension } = place, gone = new Set(), all = new Set();
+  const shapes = !spec.parts ? [place] : spec.parts.flatMap((part, i) => (part.floor === undefined ? [] : [{ spec: { name: `${spec.name}/${part.n ?? i}`, tiles: part.tiles }, at: v => place.at(v, place.lifted(i)) }]));
+  for (const shape of shapes) {
+    for (const [key, list] of yield* marksOf(shape)) {
+      all.add(key);
+      if (missing(stands(dimension, list) ?? 0, list)) gone.add(key);
+    }
+  }
+  return { gone, all: all.size };
 }
 
 /** Sucht ein Bauwerk, dessen Anker nie kam: `place` steht an der vorhergesagten Stelle, nur seine Höhe ist ungewiss (`reach`: so weit darunter bis darüber).

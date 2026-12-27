@@ -175,6 +175,8 @@ export function crashed() {
   }
   return crash;
 }
+/** Nur für Proben: tut, als wäre der letzte Lauf abgestürzt (oder nicht) */
+export const pretendCrash = on => void (crash = on);
 world.afterEvents.worldLoad.subscribe(() => void crashed());
 system.beforeEvents.shutdown.subscribe(() => {
   flushAll();

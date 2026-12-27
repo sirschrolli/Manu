@@ -10,11 +10,14 @@ import { SITES } from "../world/generated/sites.js";
 import { distances } from "../world/ground.js";
 import { trace, withLoaded } from "../world/load.js";
 import { work } from "../world/pace.js";
+import { patch } from "../world/patch.js";
 import { BUILDING, CELL, enter, entryAt, isSettled, PLANNED, placesNear, settle, STANDING } from "../world/places.js";
 import { PRIVATE } from "../world/plan.js";
 import { Dice } from "../world/random.js";
+import { recent } from "../world/recent.js";
 import { bearing, HOW, rounds, samples, thrown } from "../world/rings.js";
 import { span } from "../world/spot.js";
+import { gaps } from "../world/torn.js";
 import { N, NONE, PATCHES, SIDE, STEP, under } from "./piece.js";
 import { REALMS, realmOf } from "./realms.js";
 import { tint } from "./tint.js";
@@ -278,17 +281,30 @@ export function* ground(place) {
 }
 
 // ------------------------------------------------------------------------------------------------------------ Bauen
+/** Muss hier noch jemand bauen – oder nachsehen (`entry.a`: Es stand eben erst, als das Spiel abstürzte)? */
+export const due = ({ entry }) => entry.s < STANDING || entry.a === 1;
 /** Baut ein Bauwerk, dessen Land fertig ist. */
 export async function build(realm, place) {
   const b = place.box, dimension = world.getDimension(realm.id), { entry } = place, [cx, cz] = place.key.split(",").map(Number);
-  if (entry.s >= STANDING) return;
-  await withLoaded(dimension, { x0: b.x0 - 4, z0: b.z0 - 4, x1: b.x1 + 4, z1: b.z1 + 4 }, () => {
-    entry.s = BUILDING;
-    return raise(place.kind, { dimension, x: place.x, y: place.y, z: place.z, variant: entry.v, level: false })
-      .then(() => work(tint(realm, dimension, { ...b, y0: place.y + box(place.spec)[1], y1: place.y + box(place.spec)[4] }), "Farbe der Gegend"));
+  if (!due(place)) return;
+  await withLoaded(dimension, { x0: b.x0 - 4, z0: b.z0 - 4, x1: b.x1 + 4, z1: b.z1 + 4 }, async () => {
+    const { gone, all } = (entry.a && await work(gaps(place), "Nachsehen")) || {};
+    if (gone) trace("nach dem Absturz", place.id, place.kind, "fehlen", gone.size, "von", all, "Chunks");
+    if (gone?.size === 0) return;
+    if (gone?.size < all) entry.f = await patch(place, gone, Infinity);
+    else {
+      entry.s = BUILDING;
+      delete entry.n;
+      await raise(place.kind, { dimension, x: place.x, y: place.y, z: place.z, variant: entry.v, level: false });
+    }
+    await work(tint(realm, dimension, { ...b, y0: place.y + box(place.spec)[1], y1: place.y + box(place.spec)[4] }), "Farbe der Gegend");
   }, "boden");
-  entry.s = STANDING;
-  emit("place_built", { place: enter(realm.name, cx, cz, entry) });
+  const stood = entry.s >= STANDING;
+  delete entry.a;
+  if (!stood) entry.s = STANDING;
+  const built = enter(realm.name, cx, cz, entry);
+  recent(`ort/${built.id}`);
+  if (!stood) emit("place_built", { place: built });
 }
 
 // ------------------------------------------------------------------------------------------------------------ Suchen und Vormerken

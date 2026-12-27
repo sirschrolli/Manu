@@ -33,8 +33,8 @@ const holds = (ground, { ids, tags }) => !!ground && (ids.includes(ground.typeId
 function covered(dimension, x, z, ground) {
   return (footing(dimension, { x, y: ground + 48, z })?.y ?? ground) > ground;
 }
-/** Bepflanzt eine Scholle; gibt nach jedem Grüppchen ab. `often`: so viel mal so oft (für Proben). */
-export function* sow(realm, piece, often = 1) {
+/** Bepflanzt eine Scholle; gibt nach jedem Grüppchen ab. `only`: nur in diesen Chunks (settle.js: `adorn`); `often`: so viel mal so oft (für Proben). */
+export function* sow(realm, piece, only, often = 1) {
   const dimension = world.getDimension(realm.id), dice = new Dice(0x3a7e, piece.X, piece.Z);
   for (const [name, rare, tries, spread, young, old, lands, wet] of WILD[realm.name] ?? []) {
     const plant = block(`kingdomsatwar:${name}`), soil = SOILS[name];
@@ -50,6 +50,7 @@ export function* sow(realm, piece, often = 1) {
         const x = x0 + dice.int(spread + 1) - dice.int(spread + 1), z = z0 + dice.int(spread + 1) - dice.int(spread + 1), i = x * SIDE + z, rise = dice.int(3) + dice.int(3) - 2;
         // (auch die Höhe wird gewürfelt, zwei hinauf bis zwei hinab: Nur was genau den Boden trifft, wächst)
         if (x < 0 || z < 0 || x >= SIDE || z >= SIDE || top[i] === NONE || piece.taken?.[i] || top[i] - top[at0] !== rise) continue;
+        if (only && !only.has(`${(piece.X + x) >> 4},${(piece.Z + z) >> 4}`)) continue;
         const spot = dimension.getBlock({ x: piece.X + x, y: top[i] + 1, z: piece.Z + z });
         if (!spot || !(wet ? WATER : AIR).test(spot.typeId) || !holds(spot.below(), soil)) continue;
         spot.setPermutation(plant.withState("kaw:age", dice.range(young, old)));

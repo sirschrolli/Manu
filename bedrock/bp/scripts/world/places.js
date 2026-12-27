@@ -11,12 +11,13 @@
 import { system, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
-import { read, write } from "../core/store.js";
-import { every, report } from "../core/time.js";
+import { crashed, read, write } from "../core/store.js";
+import { every, guard, report } from "../core/time.js";
 import { standNear } from "../core/walk.js";
 import { variants } from "./build.js";
 import { SITES } from "./generated/sites.js";
 import { footing } from "./ground.js";
+import { doubts, recent } from "./recent.js";
 
 export const CELL = 256;
 /** So viele Felder je Seite liegen in einem Blatt des Verzeichnisses */
@@ -210,6 +211,10 @@ export class Place {
     });
     return out;
   }
+  /** Um wie viel der i-te Teil eines Dorfs höher steht als im Muster */
+  lifted(i) {
+    return raised(this.entry.h?.[i]);
+  }
   /** Um wie viel das Haus höher steht, zu dem eine Stelle des Musters gehört; draußen: der Platz oder der Weg. */
   lift([a, , c]) {
     const lifts = this.entry.h, { parts } = this.spec;
@@ -335,19 +340,34 @@ function seated(place, { id, x, y, z, details }) {
   return { at: free, details: Object.fromEntries(Object.entries(details).map(([k, v]) => [k, shift && beside(v) ? { ...v, y: v.y + shift } : v])) };
 }
 
+/** Nach einem Absturz: Wer ist schon da, obwohl der Ort es nicht mehr weiß? (Wesen sichert das Spiel für sich: Sonst stünde jede Wache doppelt auf ihrem Posten, auch ihr Herr.)
+ *  Die Nummern der Bewohner, die es gibt; undefined: Das Land ist eben erst geladen, seine Wesen kommen noch. */
+const arriving = new Map(), SETTLE = 60, NUMBER = "kaw:nummer";
+function census(place) {
+  const now = system.currentTick, before = arriving.get(place.id), since = now - (before?.last ?? -99) < 60 ? before.since : now, { x0, y0, z0, x1, y1, z1 } = place.box, rim = 24;
+  arriving.set(place.id, { since, last: now });
+  if (now - since < SETTLE) return undefined;
+  const area = { location: { x: x0 - rim, y: y0 - rim, z: z0 - rim }, volume: { x: x1 - x0 + 2 * rim, y: y1 - y0 + 2 * rim, z: z1 - z0 + 2 * rim } };
+  return new Set(place.dimension.getEntities(area).filter(e => e.getDynamicProperty("kaw:place") === place.id).map(e => e.getDynamicProperty(NUMBER)));
+}
+
 /** Setzt die Bewohner eines Bauwerks (einmal; was in ungeladenen Chunks steht, kommt beim nächsten Mal). */
 function populate(place) {
   // (fehlt ihm noch ein Stück, zieht vorerst niemand ein – anchors.js; und nirgends, wo noch nicht nachgesehen ist)
   const raw = place.entry.f, bare = ({ x, z }) => raw && (raw === 1 || raw.includes(`${Math.floor(x) >> 4},${Math.floor(z) >> 4}`));
   if (place.entry.c?.length) return;
   const people = place.people(), done = place.entry.n ?? 0, outside = (place.spec.parts ?? []).flatMap(part => (part.people ?? []).map(() => part.floor === undefined));
+  const there = crashed() ? census(place) : new Set();
+  if (!there) return;
   let i = done;
   for (; i < people.length && !bare(people[i]); i++) {
     const { id, occasion, high } = people[i];
+    if (there.has(i)) continue;
     try {
       const { at, details } = outside[i] ? seated(place, people[i]) : { at: people[i], details: people[i].details };
       const entity = place.dimension.spawnEntity(id, { x: at.x, y: at.y + 0.05, z: at.z }, { initialPersistence: true, initialRotation: details.yaw ?? 0 });
       entity.setDynamicProperty("kaw:place", place.id);
+      entity.setDynamicProperty(NUMBER, i);
       emit("person_placed", { entity, place, occasion, details, high });
     } catch (error) {
       if (String(error).includes("Unloaded") || String(error).includes("unloaded")) break;
@@ -359,9 +379,27 @@ function populate(place) {
   if (i >= people.length) {
     place.entry.s = PEOPLED;
     delete place.entry.n;
+    arriving.delete(place.id);
+    recent(`leute/${place.id}`);
   }
   place.save();
 }
+/** Nach einem Absturz: Wo eben erst jemand eingezogen war, fehlen vielleicht alle – oder nur einige. Es wird noch einmal gezählt, und wer fehlt, kommt (`populate`). Was eben erst gebaut
+ *  war, sieht nach, wer es gebaut hat: der Bauhof (yard.js), die eigenen Welten (worlds/sites.js). */
+world.afterEvents.worldLoad.subscribe(guard("Orte nach einem Absturz", () => {
+  for (const id of doubts("leute/")) {
+    const place = placeById(id);
+    if (place?.entry.s !== PEOPLED) continue;
+    place.entry.s = STANDING;
+    place.save();
+  }
+  for (const id of doubts("ort/")) {
+    const place = placeById(id);
+    if (!place?.standing) continue;
+    place.entry.a = 1;
+    place.save();
+  }
+}));
 
 export function watch() {
   for (const player of everyone()) {

@@ -45,7 +45,9 @@ function wetColumn(cells) {
 }
 
 class Site {
-  constructor(realm, piece) {
+  /** `only`: Nach einem Absturz wächst nur in diesen Chunks („cx,cz“) etwas, sie fehlen (settle.js: `examine`) – gewürfelt wird trotzdem alles, sonst stünde jeder Baum anderswo */
+  constructor(realm, piece, only) {
+    this.only = only;
     this.realm = realm;
     this.piece = piece;
     this.dimension = world.getDimension(realm.id);
@@ -67,6 +69,7 @@ class Site {
     return true;
   }
 
+  open = (x, z) => !this.only || this.only.has(`${(this.piece.X + x) >> 4},${(this.piece.Z + z) >> 4}`);
   top = (k, x, z) => this.piece.layers[k].top[hold(x) * SIDE + hold(z)];
   taken = (x, z) => inside(x, z) && this.piece.taken?.[x * SIDE + z] === 1;
   landAt = (i, k) => (this.piece.above !== undefined && k > 0 ? this.piece.above : this.piece.land[nearest(i)]);
@@ -128,7 +131,10 @@ class Site {
     for (let k = 0; k < cuts.length; k++) {
       const tile = world.structureManager.get(`kaw:feature/${name}_${n}${cuts.length > 1 ? `_${k}` : ""}`);
       if (!tile) continue;
-      const { x: east, y: high, z: south } = tile.size;
+      const { x: east, y: high, z: south } = tile.size, [wide1, long1] = turn % 2 ? [south, east] : [east, south];
+      let wanted = !this.only;
+      for (let cx = 0; !wanted && cx < wide1 + 15; cx += 16) for (let cz = 0; !wanted && cz < long1 + 15; cz += 16) wanted = this.open(x - a + Math.min(cx, wide1 - 1), z - b + Math.min(cz, long1 - 1));
+      if (!wanted) continue;
       this.waiting[(hold(x) >> 4) * 4 + (hold(z) >> 4)].push([tile, { x: corner.x, y: y + cuts[k], z: corner.z }, options, turn % 2 ? { x: south, y: high, z: east } : tile.size]);
     }
     return true;
@@ -166,7 +172,7 @@ class Site {
     return true;
   }
   set(x, y, z, name, wet) {
-    this.slate.run(this.piece.X + x, this.piece.Z + z, y, y, block(name), wet);
+    if (this.open(x, z)) this.slate.run(this.piece.X + x, this.piece.Z + z, y, y, block(name), wet);
   }
   id(x, y, z) {
     return this.slate.block({ x: this.piece.X + x, y, z: this.piece.Z + z })?.typeId;
@@ -283,7 +289,7 @@ const WORK = {
         const [stem, tip] = giant ? ["kingdomsatwar:giant_kelp_plant", "kingdomsatwar:giant_kelp|kaw:age=6"] : ["minecraft:kelp|kelp_age=15", "minecraft:kelp|kelp_age=15"];
         const y = piece.layers[p.k].top[i] + 1, at = { x: piece.X + x, y, z: piece.Z + z };
         // (unten frei heißt: hier steht kein Baum und kein Fels; ganz oben schaut es noch einmal nach Kronen)
-        if (site.id(x, y, z) !== WATER || site.id(x, y + high - 1, z) !== WATER) continue;
+        if (!site.open(x, z) || site.id(x, y, z) !== WATER || site.id(x, y + high - 1, z) !== WATER) continue;
         world.structureManager.place(wetColumn([...Array(high - 1).fill(stem), tip]), site.dimension, at, { waterlogged: true });
         if (site.tired(high * WET)) yield SOAK;
       }
@@ -517,13 +523,15 @@ function crowded(site, x, z, k, foot, reach) {
   return RING.some(([a, b]) => [0.5, 1].some(s => site.taken(Math.round(x + a * reach * s), Math.round(z + b * reach * s))));
 }
 
-export function* grow(realm, piece) {
+export function* grow(realm, piece, only) {
   if (!piece.layers.length) return true;
-  const site = new Site(realm, piece), present = new Set(piece.land), tasks = [];
+  const site = new Site(realm, piece, only), present = new Set(piece.land), tasks = [];
   if (piece.above !== undefined && piece.layers.length > 1) present.add(piece.above);
   for (const land of present) for (const entry of FLORA[realm.lands[land]] ?? []) tasks.push([entry, land]);
   // über die ganze Scholle: erst, was den Boden ändert, dann Großes, dann Kleines
   tasks.sort((a, b) => a[0].o - b[0].o);
+  // (fehlt kein Chunk von ihr, sondern einer nebenan, zählt nur, was dort hineinragt: die Formen. Was danach käme, bliebe in der Scholle – und sie ist jetzt nicht ganz geladen)
+  if (only && !Array.from({ length: 16 }, (_, c) => site.open((c >> 2) * 16, (c & 3) * 16)).includes(true)) tasks.length = tasks.findLastIndex(([entry]) => entry.k === "shape") + 1;
   // frisch eingelassenes Wasser muss sich erst setzen
   if (site.realm.sea !== undefined && piece.layers[0].top.some((t, i) => site.depth(i, 0) > 0)) yield 10;
   for (const [entry, land] of tasks) {
@@ -538,4 +546,4 @@ export function* grow(realm, piece) {
   return true;
 }
 
-adorn("Bewuchs", grow);
+adorn("Bewuchs", grow, true);

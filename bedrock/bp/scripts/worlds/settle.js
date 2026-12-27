@@ -5,21 +5,22 @@
 //   landAt(realm, x, z)                    // „soul_marsh“; undefined, solange dort noch nichts ist
 import { system, world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
-import { every, report } from "../core/time.js";
-import { NotNow, withLoaded } from "../world/load.js";
+import { every, guard, report } from "../core/time.js";
+import { NotNow, trace, withLoaded } from "../world/load.js";
 import { hurry, hurrying, work } from "../world/pace.js";
-import { STANDING, entryAt, isSettled, placesNear } from "../world/places.js";
+import { entryAt, isSettled, placesNear } from "../world/places.js";
+import { doubts, recent } from "../world/recent.js";
 import { Slate } from "../world/slate.js";
 import { ores, sprinkle, veins } from "./ores.js";
-import { lay, N, SIDE, STEP } from "./piece.js";
+import { lay, N, NONE, SIDE, STEP } from "./piece.js";
 import { realmOf } from "./realms.js";
-import { adapt, build, ground as groundOf, PER, reserveUnique, siteOf, takeOver } from "./sites.js";
+import { adapt, build, due, ground as groundOf, PER, reserveUnique, siteOf, takeOver } from "./sites.js";
 
 /** So weit vor den Spielern ist das Land fertig (Blöcke); der Dunst endet ein Stück davor (tools/kaw/worlds.py: FAR, NEAR_FAR). */
 const REACH = 152, NEAR_REACH = 100;
 /** Zustände einer Scholle (stehen in gespeicherten Welten): GROUND Boden, BARE Boden und Wasser – beides aus älteren Fassungen, noch ohne Erze –, LAID Boden
- *  samt Erzen, WET dazu das Wasser, nur der Bewuchs fehlt, DONE fertig */
-const NOTHING = 0, GROUND = 1, DONE = 2, BARE = 3, LAID = 4, WET = 5;
+ *  samt Erzen, WET dazu das Wasser, nur der Bewuchs fehlt, DONE fertig; DOUBT war fertig, als das Spiel abstürzte: Ob das Land wirklich da ist, wird erst noch nachgesehen (`examine`) */
+const NOTHING = 0, GROUND = 1, DONE = 2, BARE = 3, LAID = 4, WET = 5, DOUBT = 6;
 const isWet = state => state === BARE || state === WET;
 /** Mehr Chunks hält das Land nicht gleichzeitig geladen (das Spiel erlaubt dem Paket 300; Bauhof, Siedlungen und Kämpfe brauchen auch welche); so viele
  *  lässt es den anderen, und so viele braucht es mindestens: eine Scholle mit ihrem Rand */
@@ -44,6 +45,16 @@ function mark(realm, sx, sz, state) {
   const { key, cells } = sheet(realm, sx, sz);
   cells[slot(sx, sz)] = state;
   world.setDynamicProperty(key, cells.join(""));
+  if (state !== NOTHING && state !== DOUBT) recent(`boden/${realm.name}/${sx},${sz}`);
+}
+/** Nach einem Absturz ist das Land älter als das, was hier darüber steht: Eben Fertiges ist fraglich, eben Begonnenes entsteht von vorn. (`list`: für Proben) */
+export function distrust(list = doubts("boden/")) {
+  for (const at of list) {
+    const [name, sx, sz] = at.split(/[/,]/), realm = realmOf(name), spot = [realm, Number(sx), Number(sz)];
+    if (!realm) continue;
+    regained.delete(`${name}/${sx},${sz}`);
+    mark(...spot, [DONE, DOUBT].includes(stateOf(...spot)) ? DOUBT : NOTHING);
+  }
 }
 const cell = v => Math.floor(v / SIDE);
 /** Kann man an dieser Stelle stehen (oder schwimmen)? */
@@ -111,15 +122,16 @@ function once(running, realm, sx, sz, ease, start) {
 const making = new Map(), finishing = new Map();
 /** Legt den Boden einer Scholle (zwei Nachbarn können ihn gleichzeitig brauchen). */
 function ground(realm, sx, sz, ease) {
-  if (stateOf(realm, sx, sz) !== NOTHING) return making.get(`${realm.name}/${sx},${sz}`)?.done;
-  return once(making, realm, sx, sz, ease, () => layGround(realm, sx, sz, ease));
+  if (!groundless(realm, sx, sz)) return making.get(`${realm.name}/${sx},${sz}`)?.done;
+  return once(making, realm, sx, sz, ease, () => (stateOf(realm, sx, sz) === DOUBT ? regain(realm, sx, sz, ease) : layGround(realm, sx, sz, ease)));
 }
-async function layGround(realm, sx, sz, ease) {
+async function layGround(realm, sx, sz, ease, only) {
   const piece = await pieceOf(realm, sx, sz), dimension = world.getDimension(realm.id);
   const done = await work((function* () {
     const slate = new Slate(dimension), ore = yield* veins(realm, piece);
     // Chunk für Chunk, jeder mit allem, was in ihm liegt
     for (let chunk = 0; chunk < 16; chunk++) {
+      if (only && !only.has(chunkOf(piece, chunk))) continue;
       for (const layer of piece.layers) yield* lay(slate, piece.X, piece.Z, layer, realm.skins, chunk);
       sprinkle(slate, ore[chunk]);
       yield* slate.carve();
@@ -127,7 +139,7 @@ async function layGround(realm, sx, sz, ease) {
     return true;
   })(), "Boden", ease);
   if (!done) throw new Error(`Boden ${realm.name}/${sx},${sz}`);
-  mark(realm, sx, sz, LAID);
+  if (!only) mark(realm, sx, sz, LAID);
 }
 
 const wetAt = (realm, piece, i) => realm.sea !== undefined && piece.layers[0].top[i] < realm.sea && !realm.dry?.(piece, i);
@@ -148,7 +160,7 @@ const WATER = "minecraft:water";
  *  holt ein Boot das Land ein (gemessen mit tests/lang/rennen_welten.js). Wartet jemand auf seine Ankunft, zählt die Zeit noch mehr. */
 const LAYERS = 4, SETTLE = 6, SETTLE_FAST = 1;
 /** Füllt Seen und Meere von unten herauf, je Chunk vier Lagen auf einmal. */
-function* flood(realm, piece) {
+function* flood(realm, piece, only) {
   const { X, Z } = piece, { top } = piece.layers[0], slate = new Slate(world.getDimension(realm.id));
   const depth = new Int16Array(SIDE * SIDE), low = [], high = [];
   for (let cx = 0; cx < 4; cx++) {
@@ -170,7 +182,7 @@ function* flood(realm, piece) {
   for (let y = Math.min(...low) + 1; y <= realm.sea;) {
     const end = Math.min(realm.sea, y | (LAYERS - 1));
     for (let c = 0; c < 16; c++) {
-      if (low[c] >= end) continue;
+      if (low[c] >= end || (only && !only.has(chunkOf(piece, c)))) continue;
       const x0 = (c >> 2) * 16, z0 = (c & 3) * 16, whole = Math.max(y, high[c] + 1);        // ab hier ist im ganzen Chunk Wasser
       slate.slab(X + x0, whole, Z + z0, X + x0 + 15, end, Z + z0 + 15, WATER);
       if (whole > y) {
@@ -185,8 +197,9 @@ function* flood(realm, piece) {
 }
 
 const extras = [];
-/** Was nach Boden, Erzen und Wasser noch dazukommt (Bewuchs): `adorn("Bewuchs", function* (realm, piece) { … })`, der Reihe nach. */
-export const adorn = (name, fn) => void extras.push([name, fn]);
+/** Was nach Boden, Erzen und Wasser noch dazukommt (Bewuchs): `adorn("Bewuchs", function* (realm, piece, only) { … })`, der Reihe nach. `only`: Nur in diesen Chunks („cx,cz“) darf es
+ *  etwas setzen – nach einem Absturz fehlen einzelne (`examine`). `wide`: Es ragt in die Nachbarschollen hinein. */
+export const adorn = (name, fn, wide = false) => void extras.push([name, fn, wide]);
 
 const tell = realm => {
   for (const call of calls) if (call.realm === realm) call.check();
@@ -196,6 +209,10 @@ const tell = realm => {
 async function complete(realm, sx, sz, ease) {
   if (stateOf(realm, sx, sz) === DONE) return;
   const piece = await pieceOf(realm, sx, sz);
+  if (stateOf(realm, sx, sz) === DOUBT) await examine(realm, sx, sz, piece, ease);
+  else await finishUp(realm, sx, sz, piece, ease);
+}
+async function finishUp(realm, sx, sz, piece, ease) {
   if (!isWet(stateOf(realm, sx, sz))) {
     // (ist es inzwischen eilig geworden, dann auch für die Nachbarn)
     const now = () => (ease?.on ? ease : undefined);
@@ -209,9 +226,78 @@ async function complete(realm, sx, sz, ease) {
   }
   if (stateOf(realm, sx, sz) === BARE) await work(ores(realm, piece), "Erze", ease);
   for (const [name, fn] of extras) await work(fn(realm, piece), name, ease);
+  seal(realm, piece);
   mark(realm, sx, sz, DONE);
   tell(realm);
 }
+
+// ------------------------------------------------------------------------------------------------------------ Nach einem Absturz
+const chunkOf = ({ X, Z }, chunk) => `${(X >> 4) + (chunk >> 2)},${(Z >> 4) + (chunk & 3)}`;
+/** Das Siegel: ein unsichtbarer Block ganz unten in der Welt, in jedem Chunk einer, sobald seine Scholle fertig ist. Das Spiel sichert ihn mit dem Chunk zusammen. Fehlt er nach einem
+ *  Absturz, ist der Chunk, der da geladen wurde, älter als seine Fertigstellung: leer, oder noch ohne Wasser und Bewuchs. */
+export const SEAL = "minecraft:light_block_0";
+/** Wo es liegt: { x, y, z }, unter festem Land – so stößt niemand darauf, der von oben nach dem Boden sucht. undefined: In diesem Chunk ist kein Land. */
+export function sealAt({ X, Z, layers }, chunk, low) {
+  for (let i = 0; i < 256; i++) {
+    const x = (chunk >> 2) * 16 + (i >> 4), z = (chunk & 3) * 16 + (i & 15), at = x * SIDE + z;
+    if (layers.some(l => l.top[at] !== NONE) && layers.every(l => l.top[at] === NONE || l.low[at] > low)) return { x: X + x, y: low, z: Z + z };
+  }
+  return undefined;
+}
+function seal(realm, piece) {
+  const dimension = world.getDimension(realm.id);
+  for (let chunk = 0; chunk < 16; chunk++) {
+    const at = sealAt(piece, chunk, dimension.heightRange.min);
+    if (at) dimension.setBlockType(at, SEAL);
+  }
+}
+/** Die Chunks („cx,cz“) einer geladenen Scholle, in denen das Siegel fehlt */
+function unsealed(realm, piece) {
+  const dimension = world.getDimension(realm.id), gone = new Set();
+  for (let chunk = 0; chunk < 16; chunk++) {
+    const at = sealAt(piece, chunk, dimension.heightRange.min), found = at && dimension.getBlock(at);
+    if (at && !found) throw new NotNow("Die Scholle ist nicht geladen");
+    if (at && found.typeId !== SEAL) gone.add(chunkOf(piece, chunk));
+  }
+  return gone;
+}
+/** Fragliche Schollen, deren Boden inzwischen wieder da ist (sie halten das Wasser ihrer Nachbarn) */
+const regained = new Set();
+/** Hat diese Scholle noch keinen Boden? */
+const groundless = (realm, sx, sz) => {
+  const state = stateOf(realm, sx, sz);
+  return state === NOTHING || (state === DOUBT && !regained.has(`${realm.name}/${sx},${sz}`));
+};
+async function regain(realm, sx, sz, ease) {
+  const gone = unsealed(realm, await pieceOf(realm, sx, sz));
+  if (gone.size) await layGround(realm, sx, sz, ease, gone);
+  regained.add(`${realm.name}/${sx},${sz}`);
+}
+/** Diese Scholle war fertig, als das Spiel abstürzte. Was von ihr nicht auf die Platte kam, entsteht noch einmal, Chunk für Chunk; auf ihm war noch niemand. Der Rest bleibt, wie er ist. */
+async function examine(realm, sx, sz, piece, ease) {
+  const gone = unsealed(realm, piece);
+  if (gone.size) {
+    trace("nach dem Absturz", `${realm.name}/${sx},${sz}`, "fehlen", gone.size, "Chunks");
+    await ground(realm, sx, sz, ease);
+    for (const [dx, dz] of shores(realm, piece)) await ground(realm, sx + dx, sz + dz, ease);
+    if (piece.layers.length && realm.sea !== undefined && !(await work(flood(realm, piece, gone), "Wasser", ease))) throw new Error(`Wasser ${realm.name}/${sx},${sz}`);
+    for (const [name, fn] of extras) await work(fn(realm, piece, gone), name, ease);
+    // (was von nebenan hereinragt: Baumkronen, Felsen)
+    for (const [dx, dz] of AROUND) {
+      const edge = [...gone].some(key => {
+        const [cx, cz] = key.split(",").map(Number), a = cx & 3, b = cz & 3;
+        return (!dx || a === (dx < 0 ? 0 : 3)) && (!dz || b === (dz < 0 ? 0 : 3));
+      });
+      if (!edge || stateOf(realm, sx + dx, sz + dz) !== DONE) continue;
+      const next = await pieceOf(realm, sx + dx, sz + dz);
+      for (const [name, fn, wide] of extras) if (wide) await work(fn(realm, next, gone), name, ease);
+    }
+    seal(realm, piece);
+  }
+  mark(realm, sx, sz, DONE);
+  tell(realm);
+}
+const AROUND = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
 const finish = (realm, sx, sz, ease) => once(finishing, realm, sx, sz, ease, () => complete(realm, sx, sz, ease));
 
 // ------------------------------------------------------------------------------------------------------------ Bauwerke
@@ -219,7 +305,7 @@ const builds = new Map(), broken = new Set();
 /** Das Bauwerk, das auf dieser Scholle stehen soll (sobald sein Platz feststeht). */
 function siteHere(realm, sx, sz) {
   const cx = Math.floor(sx / PER), cz = Math.floor(sz / PER), site = isSettled(realm.name, cx, cz) ? entryAt(realm.name, cx, cz) : undefined;
-  return site && site.entry.s < STANDING && [...groundOf(site)].some(([a, b]) => a === sx && b === sz) ? site : undefined;
+  return site && due(site) && [...groundOf(site)].some(([a, b]) => a === sx && b === sz) ? site : undefined;
 }
 /** Ist der ganze Grund eines Bauwerks fertig, kommt es auf die Bauliste. */
 function checkSite(realm, sx, sz) {
@@ -275,7 +361,7 @@ export function progress(realm, x, z, reach) {
 }
 const toBox = (x, z, b) => Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.z0 - z, 0, z - b.z1));
 /** Das nächste Bauwerk im Umkreis, das erst noch entsteht (sein Platz steht fest) */
-export const siteNear = (realm, x, z, reach) => placesNear(realm.id, { x, z }, reach, undefined, true).find(site => site.entry.s < STANDING && !broken.has(site.id) && isSettled(realm.name, ...site.key.split("/")[0].split(",").map(Number)));
+export const siteNear = (realm, x, z, reach) => placesNear(realm.id, { x, z }, reach, undefined, true).find(site => due(site) && !broken.has(site.id) && isSettled(realm.name, ...site.key.split("/")[0].split(",").map(Number)));
 /** So viele Blöcke weit (höchstens `most`) ist rings um diese Stelle alles fertig, das Land und die Bauwerke darauf. Davor endet der Dunst (air.js): Niemand
  *  sieht zu, wie etwas entsteht. */
 export function clearing(realm, x, z, most) {
@@ -362,7 +448,7 @@ function wanted() {
     // links und rechts des Weges gebaut wurde, im Boot die Schollen aus.)
     const moving = Math.hypot(next.x - x, next.z - z) > 24;
     for (const site of moving ? [] : placesNear(realm.id, { x, z }, FORESIGHT, undefined, true)) {
-      if (site.entry.s >= STANDING || !isSettled(realm.name, ...site.key.split("/")[0].split(",").map(Number)) || broken.has(site.id)) continue;
+      if (!due(site) || !isSettled(realm.name, ...site.key.split("/")[0].split(",").map(Number)) || broken.has(site.id)) continue;
       const d = toBox(x, z, site.box), plot = [...groundOf(site)];
       for (const [a, b] of plot) add(realm, a, b, SITE + d);
       checkSite(realm, ...plot[0]);
@@ -385,7 +471,7 @@ async function needs(realm, sx, sz) {
   const area = [sx * SIDE - 16, sz * SIDE - 16, (sx + 1) * SIDE + 15, (sz + 1) * SIDE + 15];
   area.banks = [];
   for (const [dx, dz] of shores(realm, await pieceOf(realm, sx, sz))) {
-    if (stateOf(realm, sx + dx, sz + dz) !== NOTHING) continue;
+    if (!groundless(realm, sx + dx, sz + dz)) continue;
     area.banks.push([sx + dx, sz + dz]);
     area[0] = Math.min(area[0], (sx + dx) * SIDE);
     area[1] = Math.min(area[1], (sz + dz) * SIDE);
@@ -527,4 +613,7 @@ every(20, () => {
 }, "Land der eigenen Welten");
 world.afterEvents.playerLeave.subscribe(({ playerId }) => trail.delete(playerId));
 takeOver(rawOf);
-world.afterEvents.worldLoad.subscribe(() => void reserveUnique(rawOf).catch(error => report("Einmaliges der eigenen Welten", error)));
+world.afterEvents.worldLoad.subscribe(() => {
+  guard("Land nach einem Absturz", () => distrust())();
+  reserveUnique(rawOf).catch(error => report("Einmaliges der eigenen Welten", error));
+});

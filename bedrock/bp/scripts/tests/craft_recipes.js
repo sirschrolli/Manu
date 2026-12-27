@@ -73,7 +73,7 @@ probe("Handwerk: jedes Rezept", async ({ ok, equal, player, dimension, at, wait 
   // Wilde Feldfrüchte: ein Stück Schattenland und ein Becken des Urmeers auf der Platte
   const land = (name, top) => ({ realm: { name, id: "minecraft:overworld", lands: WILD[name][0][6] }, piece: { X: -16, Z: -16, land: new Uint8Array(N * N), layers: [{ top: Int16Array.from({ length: SIDE * SIDE }, (_, i) => (i >> 6 < 32 && (i & 63) < 32 ? top : NONE)) }] } });
   const grown = async ({ realm, piece }) => {
-    for (const _ of sow(realm, piece, 99)) await wait(1);
+    for (const _ of sow(realm, piece, undefined, 99)) await wait(1);
     const found = {};
     for (const [name] of WILD[realm.name]) {
       const all = [...dimension.getBlocks(new BlockVolume({ x: -16, y: 118, z: -16 }, { x: 16, y: 121, z: 16 }), { includeTypes: [`kingdomsatwar:${name}`] }, true).getBlockLocationIterator()];

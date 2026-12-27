@@ -31,11 +31,12 @@ import { BUILDING, CELL, cellPlaces, closeRim, enter, entryAt, forward, hasOpenR
 import { calm, strain, stutter } from "./pulse.js";
 import { Dice } from "./random.js";
 import { drowned, ownerAt, plots, seatIn } from "./realms.js";
+import { recent } from "./recent.js";
 import { honour } from "./promises.js";
 import { belongs } from "./remains.js";
 import { hollow, nearest, PRIVATE, unique } from "./search.js";
 import { findSpot, reach, SEAWARD, shapes, span } from "./spot.js";
-import { glimpse, lived, marksOf, missing, stands } from "./torn.js";
+import { gaps, glimpse, lived, marksOf, missing, stands } from "./torn.js";
 import { findUnique, reserve } from "./unique.js";
 import { makeWay } from "./vanilla.js";
 import { standing, tidy } from "./cities.js";
@@ -100,13 +101,15 @@ export function* estate(dimension, seat) {
   return undefined;
 }
 
+/** Fehlt einem Bauwerk, das schon steht, vielleicht ein Stück? `c`: diese Chunks, `u`: der Keller, `a`: Es war eben erst fertig, als das Spiel abstürzte (places.js) */
+const ailing = ({ entry }) => Boolean(entry.c?.length || entry.u || entry.a);
 /** Was schon vorgemerkt ist: von einer Karte, einem Auftrag, der Geschichte – auch aus älteren Fassungen */
 function* pledged(dimension, name, cx, cz) {
   const out = [];
   for (const place of cellPlaces(name, cx, cz)) {
     const { k, v, p: [x, y, z], s, g, m } = place.entry, more = { kinds: [k], v, x, z, extra: place.key.split("/")[1] ?? "", promised: true, place };
     // (am Rand des alten Landes fehlt ihm ein Stück: Das kommt nach, sobald niemand hinsieht)
-    if (s >= STANDING && (place.entry.c?.length || place.entry.u)) out.push({ ...job(name, cx, cz, { kinds: [k], v, x, z, slack: 0 }), box: place.box, mend: place });
+    if (s >= STANDING && ailing(place)) out.push({ ...job(name, cx, cz, { kinds: [k], v, x, z, slack: 0 }), box: place.box, mend: place });
     if (s >= STANDING || !SITES[k]) continue;
     // (heute setzte der Weltgenerator dort etwas anderes: Es bleibt trotzdem, wohin die Karte weist)
     const old = s === PLANNED && name === "overworld" && hasOldLand() && (yield* formerly(place));
@@ -261,10 +264,11 @@ async function construct({ name, cx, cz, extra, place: planned, more }, dimensio
   // (was sich andere Themen zu etwas Vorgemerktem gemerkt haben, bleibt)
   const { g, q, m, h, ...kept } = planned?.entry ?? {}, entry = { ...kept, k: kind, v: spot.variant, p: [spot.x, spot.y, spot.z], s: BUILDING, ...more };
   const slot = planned || !entryAt(name, cx, cz, extra) ? extra : "b", place = enter(name, cx, cz, entry, slot);
-  const { lifts } = await raise(kind, { dimension, x: spot.x, y: spot.y, z: spot.z, variant: spot.variant, relief, spread: spot.spread ?? 0 });
+  const { lifts } = await raise(kind, { dimension, x: spot.x, y: spot.y, z: spot.z, variant: spot.variant, relief, spread: spot.spread ?? 0, former: spot.former });
   if (lifts) entry.h = lifts;
   entry.s = STANDING;
   place.save();
+  recent(`ort/${place.id}`);
   // die Schwingen des Sternenreiters hängen nur in drei von fünf Sternwarten
   if (kind === "starwatch" && Math.random() > 0.6) for (const at of place.marks("elytra")) await plunder(dimension, at);
   emit("place_built", { place });
@@ -376,11 +380,31 @@ async function observe(plan) {
   if (!present(told, cx, cz)?.standing) register(name, { kind, variant, q, cx, cz, origin: { x, y: plan.shape.y + lift, z } });
   return true;
 }
+/** Es war eben erst fertig, als das Spiel abstürzte: Was davon kam nicht mehr auf die Platte? Einzelne Chunks merkt sich `entry.c`; wahr, wenn es ganz fehlt – oder ein Stück eines Dorfs, denn
+ *  das lässt sich nicht flicken. */
+async function vanished(place) {
+  const { entry, dimension } = place, { gone, all } = await withLoaded(dimension, place.box, () => work(gaps(place), "Nachsehen"), "bau") ?? {};
+  if (!gone) return false;
+  if (gone.size) trace("nach dem Absturz", place.id, place.kind, "fehlen", gone.size, "von", all, "Chunks");
+  delete entry.a;
+  if (gone.size && (place.spec.parts || gone.size === all)) return true;
+  if (gone.size) entry.c = [...new Set([...entry.c ?? [], ...gone])];
+  place.save();
+  return false;
+}
+/** Baut noch einmal, genau dort und genau so hoch, wie es stand. */
+function anew(place) {
+  const { entry, key, box } = place, { v: variant = 0, p: [x, y, z], h: former = [] } = entry, [at, extra = ""] = key.split("/"), [cx, cz] = at.split(",").map(Number);
+  entry.s = BUILDING;
+  delete entry.n;
+  return carryOut({ name: place.world, cx, cz, kinds: [entry.k], v: variant, x, z, extra, slack: 0, must: 2, promised: true, box, place, again: { variant, x, y, z, spread: 0, former } });
+}
 /** So weit neben dem Bauwerk ebnet und rodet `patch` noch (in der Tiefe setzt es nur Kacheln) */
 const BESIDE = 9;
 /** Baut nach, was einem Bauwerk am Rand des alten Landes fehlt. Aber nie über etwas, das dort schon jemand gebaut hat, und nicht in Chunks, in denen schon ein anderes Bauwerk
  *  steht: Dort bleibt es angeschnitten. */
 async function repair({ mend: place }) {
+  if (place.entry.a && await vanished(place)) return anew(place);
   if (place.entry.u && !place.entry.c?.length) return dig(place);
   if (!place.entry.c?.length) return place;                                // (inzwischen hat dort jemand gebaut: `claim`)
   const { entry, dimension, box: own } = place, deep = place.kind in RULES.depths, by = deep ? 1 : BESIDE;
@@ -501,7 +525,7 @@ function look() {
     }
     // Versprochenes (auch in Feldern, die sonst erledigt sind, und wenn das Versprechen erst kam, als über das Feld schon nachgedacht war)
     for (const place of placesNear(player.dimension, player.location, LAIR + 80, undefined, true)) {
-      if (place.standing && !place.entry.c?.length && !place.entry.u) continue;
+      if (place.standing && !ailing(place)) continue;
       const [cx, cz] = place.key.split("/")[0].split(",").map(Number), key = keyOf(name, cx, cz);
       if (key !== busy?.key && fields.has(key) && !fields.get(key).jobs.some(j => (j.place ?? j.mend)?.id === place.id)) fields.delete(key);
       if (!fields.has(key)) add(key, name, cx, cz, away(within(cx, cz), x, z) / 4);
@@ -614,6 +638,7 @@ function claim({ block, player }) {
       if (plan.mend) {
         delete plan.mend.entry.c;
         delete plan.mend.entry.u;
+        delete plan.mend.entry.a;
         plan.mend.save();
       }
       finish(key, plan);

@@ -458,8 +458,9 @@ async function quarter(kind, { dimension, x, y, z }, [x0, z0, x1, z1]) {
   await sweep(dimension, [x0, -60, z0, x1, 60, z1], x, y, z);
 }
 
-/** Ein Dorf: Jedes Haus bekommt seine eigene Höhe, die Wege folgen dem Land. Gibt die Höhen der Bauteile zurück (0 = wie im Muster). */
-async function village(site, spec, { dimension, x, y, z, relief, level: flat }) {
+/** Ein Dorf: Jedes Haus bekommt seine eigene Höhe, die Wege folgen dem Land. Gibt die Höhen der Bauteile zurück (0 = wie im Muster). `former`: So hoch standen sie schon einmal (nach einem
+ *  Absturz fehlt ein Teil des Dorfs, der Rest steht noch: Aus dem Land lässt sich ihre Höhe nicht mehr lesen). */
+async function village(site, spec, { dimension, x, y, z, relief, level: flat, former }) {
   const lifts = [], houses = [], squares = [], slate = new Slate(dimension);
   const smooth = (px, pz) => {
     let sum = 0, n = 0;
@@ -497,7 +498,7 @@ async function village(site, spec, { dimension, x, y, z, relief, level: flat }) 
     if (!flat || part.kind !== "square" || spec.info?.style === "stilt") continue;
     const [x0, z0, x1, z1] = footprint(part.rows, part.box), lie = relief.survey(x + x0, z + z0, x + x1, z + z1, 3);
     if (!lie.n) continue;
-    const ground = Math.max(lie.water > 0.3 ? 63 : -60, lie.middle);
+    const ground = former ? (former[i] ?? 0) + y - 1 : Math.max(lie.water > 0.3 ? 63 : -60, lie.middle);
     lifts[i] = ground - (y - 1);
     squares.push([i, part, ground]);
     await prepare(slate, relief, part.rows, x, z, ground, { margin: 7, clear: 12, sea: 62, track: true });
@@ -507,6 +508,10 @@ async function village(site, spec, { dimension, x, y, z, relief, level: flat }) 
     if (lifts[i] !== undefined) continue;
     if (part.floor === undefined) {
       // (Wege, Plätze und Mauern liegen Säule für Säule auf dem Land. Wer dort steht, richtet sich nach dem Land an seinem Platz: der Händler am Marktstand, die Wachen.)
+      if (former) {
+        lifts[i] = former[i] ?? 0;
+        continue;
+      }
       const lift = ([a, , c]) => (smooth(x + Math.floor(a), z + Math.floor(c)) ?? y - 1) - (y - 1) - piles, spots =(part.people ?? []).map(p => p[5]?.work ?? p.slice(1, 4));
       lifts[i] = !flat ? 0 : spots.length ? spots.map(lift) : lift([(part.box[0] + part.box[3]) / 2, 0, (part.box[2] + part.box[5]) / 2]);
       continue;
@@ -529,6 +534,7 @@ async function village(site, spec, { dimension, x, y, z, relief, level: flat }) 
       if (ahead !== undefined) floor = Math.max(lie.middle - 3, Math.min(lie.middle + 3, Math.max(ahead, Math.min(ahead + 1, floor))));
       floor = Math.max(wet ? 63 : -60, floor);
     }
+    if (former) floor = (former[i] ?? 0) + y + part.floor;
     lifts[i] = floor - y - part.floor;
     houses.push([i, part, stilt ? floor - 1 : floor]);
   }
@@ -575,10 +581,10 @@ async function village(site, spec, { dimension, x, y, z, relief, level: flat }) 
  * Setzt ein Bauwerk. `kind`: Art wie in Java („crypt“, „village_timber“), `variant`: Nummer der Spielart; x, y, z: Ursprung.
  * Gibt { variant, lifts } zurück (`lifts`: um wie viel jedes Haus eines Dorfs höher steht als im Muster; bei Wegen, Plätzen und Mauern je Bewohner eine Zahl).
  */
-export async function raise(kind, { dimension, x, y, z, variant = 0, relief = new Relief(dimension), level: flat = true, spread = 0 }) {
+export async function raise(kind, { dimension, x, y, z, variant = 0, relief = new Relief(dimension), level: flat = true, spread = 0, former }) {
   const site = SITES[kind], spec = site?.variants[variant % site.variants.length];
   if (!spec) throw new Error(`kein Bauwerk „${kind}“`);
-  const place = { dimension, x: Math.floor(x), y: Math.floor(y), z: Math.floor(z), relief, level: flat, spread };
+  const place = { dimension, x: Math.floor(x), y: Math.floor(y), z: Math.floor(z), relief, level: flat, spread, former };
   const lifts = await (spec.parts ? village : single)(site, spec, place);
   for (const part of spec.parts ?? [spec]) await sweep(dimension, part.box, place.x, place.y, place.z);
   return { variant: variant % site.variants.length, lifts };

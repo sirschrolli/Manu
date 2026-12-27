@@ -1,7 +1,7 @@
 // Stürzt das Spiel ab (auf Handy und Konsole genügt es, es zu beenden, statt die Welt zu verlassen), während drüben gerade Land entsteht, ist danach nicht alles gleich alt: Was eine eigene Welt
 // für fertig hält, steht in den Eigenschaften der Welt, das Land selbst in den Chunks, und beides sichert das Spiel zu verschiedenen Zeiten. Gilt eine Scholle als fertig, die es nicht auf die Platte
 // schaffte, bleibt dort für immer ein Loch von 64 mal 64 Blöcken über dem Nichts – und wo ein Bauwerk stehen sollte, steht keins (Nachprüfung vom 27.12.2026). Stürzt dreimal ab („ABSTURZ“, kill -9 in
-// tools/bds.sh); allein laufen lassen.
+// tools/bds.sh); allein laufen lassen. Seit 1.0.12 sieht das Land nach einem Absturz selbst nach (settle.js: `examine`, world/recent.js): Erst reist jemand hin wie im Spiel, dann wird gezählt.
 import { StructureSaveMode, system, world } from "@minecraft/server";
 import { ask } from "../../core/bus.js";
 import { withLoaded } from "../../world/load.js";
@@ -10,7 +10,7 @@ import { placesNear } from "../../world/places.js";
 import { marksOf, missing, stands } from "../../world/torn.js";
 import { NONE, SIDE } from "../../worlds/piece.js";
 import { realmOf } from "../../worlds/realms.js";
-import { pieceOf, progress, settled } from "../../worlds/settle.js";
+import { clearing, pieceOf, progress, settled } from "../../worlds/settle.js";
 import { probe } from "../lib/probe.js";
 
 const ROUND = "kaw:absturz_welt_", BAD = "kaw:absturz_loch_";
@@ -54,7 +54,12 @@ async function inspect(realm, { x, z }) {
 probe("Eigene Welten: Absturz", async ({ ok, equal, player, wait }) => {
   const round = markers(ROUND).length, realm = realmOf("fae");
   if (round) {
-    const { done, gone, lost } = await inspect(realm, spotOf(round - 1));
+    const back = spotOf(round - 1), { me: scout } = await player({ name: "Späher", mode: "Creative" }), since = Date.now();
+    await ask("travel", { player: scout, to: realm.id, at: { ...back, y: 90 } });
+    // (für ihn, den das Spiel für ein schwaches Gerät hält, entsteht das Land hundert Blöcke weit)
+    for (let i = 0; i < 90 && clearing(realm, back.x, back.z, 96) < 96; i++) await wait(20);
+    console.warn(`[KAW] NACHGESEHEN nach ${Math.round((Date.now() - since) / 1000)} s, ringsum fertig bis ${Math.round(clearing(realm, back.x, back.z, 150))} Blöcke`);
+    const { done, gone, lost } = await inspect(realm, back);
     console.warn(`[KAW] BEFUND nach Absturz ${round}: ${done} Schollen gelten als fertig, es fehlen ${gone.length}: ${gone.join(" ")}; Bauwerke, die nicht dastehen: ${lost.join(" ") || "keins"}`);
     if (!done) note(`${BAD}leer_${round}`);
     for (const what of [...gone, ...lost]) note(`${BAD}${round}_${what.replace(/[^a-z0-9]+/gi, "_")}`);
