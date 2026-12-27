@@ -1,6 +1,7 @@
 // Mit gehaltener Taste meldet das Spiel den Gegenstand in der Hand alle vier, fünf Ticks noch einmal (core/press.js, stillHeld): Der Ring wird angelegt und nicht gleich wieder
 // zurückgetauscht, der Stab gibt einen Befehl und nicht fünf, der Vermessungsstab setzt eine Ecke.
 import { ItemStack, system, world } from "@minecraft/server";
+import { tapBlock } from "../gear/use.js";
 import { pieces, unequip, worn } from "../hero/worn.js";
 import { probe } from "./lib/probe.js";
 
@@ -43,18 +44,17 @@ probe("druck_hand", async ({ equal, player, dimension, at, wait }) => {
     for (const place of Object.keys(worn(me))) unequip(me, Number(place));
     bag.clearAll();
   }
-  // Der Vermessungsstab: derselbe Block zweimal dicht hintereinander ist eine Ecke
+  // Der Vermessungsstab: derselbe Block zweimal dicht hintereinander ist eine Ecke (`tapBlock`: Auch auf Blöcke tippt ein Probenspieler höchstens alle zehn Ticks)
   bag.setItem(0, new ItemStack(`${MOD}surveyors_rod`));
   const marks = () => ["kaw:first", "kaw:second"].map(key => !!bag.getItem(0)?.getDynamicProperty(key));
-  const spot = { x: Math.floor(at.x) + 1, y: at.y - 1, z: Math.floor(at.z) };
+  const spot = { x: Math.floor(at.x) + 1, y: at.y - 1, z: Math.floor(at.z) }, tap = where => tapBlock(me, bag.getItem(0), dimension.getBlock(where), "Up");
   for (let i = 0; i < 3; i++) {
-    const at = system.currentTick;
-    await act("useOnBlock", 0, spot, "Up");
-    while (system.currentTick - at < 5) await wait(1);
+    tap(spot);
+    await wait(5);
   }
   equal(marks(), [true, false], "Vermessungsstab: gehalten setzt er nur die erste Ecke");
   await wait(10);
-  await act("useOnBlock", 0, { ...spot, x: spot.x + 3 }, "Up");
+  tap({ ...spot, x: spot.x + 3 });
   await wait(4);
   equal(marks(), [true, true], "der nächste Druck die zweite");
   bag.clearAll();

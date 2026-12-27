@@ -159,13 +159,15 @@ probe("Hand: Ziel dicht vor der Nase", async ({ ok, player, dimension, at, wait 
   await s.reset();
   me.selectedSlotIndex = 0;
   bag(me).setItem(20, new ItemStack("minecraft:arrow", 64));
-  const missed = [];
+  const missed = [], tidy = () => {
+    for (const e of dimension.getEntities({ location: me.location, maxDistance: 40, excludeTypes: ["minecraft:player"] })) if (e.isValid && e.hasComponent("minecraft:projectile")) e.remove();
+  };
+  // (Kühe, denn sie wehren sich nicht: Ein Husk stößt ihn zurück und tritt zur Seite, und ein Probenspieler zielt nicht nach wie ein Mensch)
   for (const near of [0.8, 1.6]) {
     for (const [weapon, ticks] of Object.entries(HANDS)) {
       if (weapon.startsWith("splash")) continue;
-      const foe = await s.dummy(near, 0, "minecraft:husk");
-      await s.face(foe);
-      const before = life(foe), [hit] = await fire(me, wait, weapon, ticks);
+      tidy();
+      const foe = await s.dummy(near), before = life(foe), [hit] = await fire(me, wait, weapon, ticks, () => s.face(foe));
       await wait(4);
       const lost = round(before - life(foe));
       say("dicht davor", near, weapon, "->", hit, "Schaden", lost);
@@ -176,7 +178,8 @@ probe("Hand: Ziel dicht vor der Nase", async ({ ok, player, dimension, at, wait 
     // jeder Zauber einmal, kurz angetippt
     bag(me).setItem(0, withSpells({ aether_bolt: 1, fire: 1, ice: 1, lightning: 1, nature: 1, earth: 1, water: 1 }));
     for (const spell of Object.keys(known(bag(me).getItem(0)))) {
-      const foe = await s.dummy(near, 0, "minecraft:husk");
+      tidy();
+      const foe = await s.dummy(near);
       await s.face(foe);
       choose(me, spell);
       addMana(me, 1000);
