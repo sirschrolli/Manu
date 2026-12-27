@@ -75,6 +75,11 @@ export function begin(player, dungeon) {
   return true;
 }
 const pressed = (player, button) => player.inputInfo.getButtonState(button) === "Pressed";
+// (nachgesehen wird nur jeden zweiten Tick: Ein kurzer Druck, 50 bis 100 ms, fiele sonst jedes vierte Mal durch)
+world.afterEvents.playerButtonInput.subscribe(({ player, button, newButtonState }) => {
+  const own = newButtonState === "Pressed" && watchers.get(player.id);
+  if (own) own.tapped = { ...own.tapped, [button]: true };
+});
 function follow() {
   for (const own of watchers.values()) {
     const { player, dungeon } = own;
@@ -93,13 +98,13 @@ function follow() {
       continue;
     }
     // erst ein neuer Druck zählt
-    const jumps = pressed(player, InputButton.Jump), sneaks = pressed(player, InputButton.Sneak);
-    if (jumps && !own.jumps) {
+    const jumps = pressed(player, InputButton.Jump), sneaks = pressed(player, InputButton.Sneak), { tapped = {} } = own;
+    if (tapped.Jump || jumps && !own.jumps) {
       stop(player, "watch_left");
       continue;
     }
-    if ((sneaks && !own.sneaks) || !list.includes(own.target)) own.target = next(list, own.target);
-    Object.assign(own, { jumps, sneaks });
+    if (tapped.Sneak || sneaks && !own.sneaks || !list.includes(own.target)) own.target = next(list, own.target);
+    Object.assign(own, { jumps, sneaks, tapped: {} });
     look(own);
   }
   if (watchers.size) return;

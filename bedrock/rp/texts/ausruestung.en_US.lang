@@ -2,8 +2,8 @@
 effect.kingdomsatwar.chilled=Chilled
 message.kingdomsatwar.architect.how=Tap two corners of a building with the rod
 message.kingdomsatwar.architect.second=Area %s × %s × %s – sneak and tap to draw the plan
-kaw.ausruestung.wings.boost=Jump or sneak: beat your wings
-kaw.ausruestung.wings.blink=Jump or sneak: blink eight blocks ahead
+kaw.ausruestung.wings.boost=Sneak or jump: beat your wings
+kaw.ausruestung.wings.blink=Sneak or jump: blink eight blocks ahead
 kaw.ausruestung.wings.torn=Your wings are torn. To mend them at an anvil: %s
 kaw.ausruestung.shield=Sneak to raise the shield
 kaw.ausruestung.beacon.tiers=The base is %s layers high and reaches %s blocks.

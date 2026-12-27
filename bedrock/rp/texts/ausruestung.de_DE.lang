@@ -2,8 +2,8 @@
 effect.kingdomsatwar.chilled=Unterkühlt
 message.kingdomsatwar.architect.how=Tippe mit dem Stab zwei Ecken eines Gebäudes an
 message.kingdomsatwar.architect.second=Bereich %s × %s × %s – ducken und antippen zeichnet den Bauplan
-kaw.ausruestung.wings.boost=Springen oder ducken: ein Flügelschlag
-kaw.ausruestung.wings.blink=Springen oder ducken: acht Blöcke weit blinzeln
+kaw.ausruestung.wings.boost=Ducken oder springen: ein Flügelschlag
+kaw.ausruestung.wings.blink=Ducken oder springen: acht Blöcke weit blinzeln
 kaw.ausruestung.wings.torn=Deine Schwingen sind zerrissen. Zum Flicken am Amboss: %s
 kaw.ausruestung.shield=Ducken hebt den Schild
 kaw.ausruestung.beacon.tiers=Der Sockel ist %s Lagen hoch und reicht %s Blöcke weit.

@@ -51,7 +51,9 @@ export function rhythm({ ease = 1, struck, holds, id = "" } = {}) {
   // halbe Breiten: gut und – golden in der Mitte – meisterhaft
   // seit wann der Zeiger läuft und von welcher Seite; der wievielte Lauf es ist; meisterhafte Schläge in Folge; wo der Zeiger des Geräts war, als der Schlag ankam
   let from, side = 0, beat = 0, place = 0, rest = 0, wide = 1, run = 0, shown = 0;
-  const good = n => clamp(Math.round((0.12 - 0.012 * n) * ease * wide * CHANNEL), 6, 40) / CHANNEL, best = n => clamp(Math.round((0.034 - 0.003 * n) * ease * wide * CHANNEL), 3, 20) / CHANNEL;
+  // (Die goldene Mitte bleibt gleich breit, schwerer macht sie schon das Tempo. In Java schrumpft sie von 0,034 auf 0,022; damit gelang über einen Realm einem mittleren Spieler,
+  // der auf 55 Millisekunden genau trifft, eins von sieben legendären Stücken. So ist es jedes zweite, einem ungeübten jedes achte.)
+  const good = n => clamp(Math.round((0.12 - 0.012 * n) * ease * wide * CHANNEL), 6, 40) / CHANNEL, best = () => clamp(Math.round(0.046 * ease * wide * CHANNEL), 3, 20) / CHANNEL;
   const n = () => Math.min(hits.length - (rest ? 1 : 0), STRIKES - 1), time = () => TIMES[n()];
   /** Wo steht der Zeiger zu diesem Zeitpunkt, und wohin läuft er? */
   const at = now => {
@@ -83,7 +85,7 @@ export function rhythm({ ease = 1, struck, holds, id = "" } = {}) {
       const zone = zones[hits.length], seen = moments(input, me).map(at), middle = seen[1];
       const hit = seen.reduce((a, b) => (Math.abs(b.place - zone) < Math.abs(a.place - zone) ? b : a)), off = Math.abs(hit.place - zone);
       learnLag(me.player, (middle.place - zone) * middle.way * time() / 50);
-      const rating = off <= best(hits.length) ? 2 : off <= good(hits.length) ? 1 : 0;
+      const rating = off <= best() ? 2 : off <= good(hits.length) ? 1 : 0;
       shown = here;
       place = hit.place;
       hits.push(rating);
@@ -96,7 +98,7 @@ export function rhythm({ ease = 1, struck, holds, id = "" } = {}) {
     },
     picture(me) {
       if (from === undefined) return `F${tag("i", 1)}${pieceOf(id)}${me.keys}`;
-      const zone = digits("z", zones[n()] * CHANNEL / 2) + tag("w", good(n()) * CHANNEL, 2) + tag("g", best(n()) * CHANNEL, 2), done = hits.map((hit, i) => tag("abcde"[i], hit)).join("");
+      const zone = digits("z", zones[n()] * CHANNEL / 2) + tag("w", good(n()) * CHANNEL, 2) + tag("g", best() * CHANNEL, 2), done = hits.map((hit, i) => tag("abcde"[i], hit)).join("");
       const same = `${zone}${done}${pieceOf(id)}${me.keys}`;
       if (rest) return `F${digits("r", shown * CHANNEL / 2)}${digits("p", place * CHANNEL / 2)}${tag("v", hits[hits.length - 1])}${same}`;
       return `F${tag("h", side)}${tag("s", n())}${tag("x", beat)}${same}`;
@@ -108,7 +110,7 @@ export function rhythm({ ease = 1, struck, holds, id = "" } = {}) {
         [G.hammer_steel, " §l§6", t("gui.kingdomsatwar.forge.title"), "§r  ", marks, ...(me.said ? [" ", me.said.color, me.said.text] : [])],
         bar(x => {
           const off = Math.abs(x - zone);
-          return off <= Math.max(best(n()), cell) ? "best" : off <= Math.max(good(n()), cell) ? "good" : "empty";
+          return off <= Math.max(best(), cell) ? "best" : off <= Math.max(good(n()), cell) ? "good" : "empty";
         }, place),
       ];
     },
@@ -131,6 +133,8 @@ async function forge(player, block) {
       particle(dimension, "small_flame", top, { count: 4 + hit * 3, spread: { x: 0.2, y: 0.05, z: 0.2 }, speed: 0.04 });
     },
   }), { at, block });
+  // (am Mausrad gedreht: Das Bild verschwindet, und er soll wissen, warum)
+  if (hits && !hits.length) actionbar(player, "§7", t("kaw.play.stopped"));
   if (!hits?.length) return undefined;
   const slot = player.getComponent("minecraft:equippable").getEquipmentSlot("Mainhand"), piece = slot.hasItem() ? slot.getItem() : undefined;
   if (piece?.typeId !== id) return undefined;

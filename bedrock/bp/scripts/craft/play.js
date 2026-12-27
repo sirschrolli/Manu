@@ -89,8 +89,9 @@ world.afterEvents.playerSpawn.subscribe(guard("Minispiel: Fesseln lösen", ({ pl
 
 /** So dicht (Ticks) folgen Hiebe und Benutzungen aufeinander, solange jemand die Maustaste hält. Was dichter kommt, ist kein neuer Druck; und so lange gilt einer als gehalten. */
 const CLOSE = 7;
-/** So viele dicht aufeinander heißen: Er hält die Maustaste (oder klickt, so schnell er kann – beides will nach oben) */
-const ROW = 3;
+/** So viele dicht aufeinander (höchstens DENSE Ticks) heißen: Er hält die Maustaste (oder klickt, so schnell er kann – beides will nach oben). Eine gehaltene meldet sich alle vier bis
+ *  fünf Ticks; wer ruhig dreimal je Sekunde klickt, hält nicht: Ihm schoss die Fangzone sonst mitten in der Reihe davon. */
+const ROW = 3, DENSE = 5;
 const tapped = (player, first) => {
   const s = sessions.get(player?.id);
   if (!s) return false;
@@ -98,8 +99,9 @@ const tapped = (player, first) => {
   if (gap <= 1) return true;                                           // (ein Klick kann zweierlei melden, Hieb und Benutzung – manchmal erst einen Tick später)
   if (!again) s.fresh = now - s.opened > 6;                            // wer die Taste vom Antippen der Station her noch hält, drückt damit nicht auf „los“
   if (s.fresh && (first ?? !again)) s.taps++;
-  // Beim Antippen eines Blocks sagt das Spiel selbst (`first`), ob die Taste eben erst gedrückt wurde oder noch unten ist; sonst verrät es nur die dichte Reihe
-  s.run = first === false ? Math.max(ROW, s.run + 1) : !again ? 0 : first ? Math.min(ROW - 1, s.run + 1) : s.run + 1;
+  // Beim Antippen eines Blocks sagt das Spiel selbst (`first`), ob die Taste eben erst gedrückt wurde oder noch unten ist; sonst verrät es nur die dichte Reihe (schneller als alle
+  // drei Ticks klickt niemand)
+  s.run = first === false || (!first && gap <= 2) ? Math.max(ROW, s.run + 1) : gap > DENSE ? 0 : first ? Math.min(ROW - 1, s.run + 1) : s.run + 1;
   s.gap = gap;
   if (s.fresh && s.run < ROW) s.presses.push(s.run);
   s.lastUse = now;
@@ -309,8 +311,9 @@ function tick(s) {
   me.wide = room(input.lag);
   if (!s.running) {
     s.wait++;
-    if (s.wait > 6 && (input.tap || (game.stick && Math.hypot(input.x, input.y) > 0.5))) {
-      s.running = true;
+    // (wer ungeduldig drauflosklickt, macht nie die Pause, an der man einen neuen Druck erkennt – nach einer Sekunde gilt darum jeder)
+    if (s.wait > 6 && (input.tap || (game.stick && Math.hypot(input.x, input.y) > 0.5)) || s.wait > 20 && system.currentTick - s.lastUse <= 1) {
+      s.running = s.fresh = true;
       me.sound("random.click", 1.2, 0.6);
       return;
     }

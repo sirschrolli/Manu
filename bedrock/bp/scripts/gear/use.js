@@ -168,7 +168,8 @@ every(1, () => {
 /** Wann jeder zuletzt ausgeholt hat, und wann davor. */
 const swings = new Map();
 world.afterEvents.playerSwingStart.subscribe(guard("Ausholen", ({ player, swingSource }) => {
-  if (swingSource === "Attack" || swingSource === "Mine") swings.set(player.id, [system.currentTick, swings.get(player.id)?.[0]]);
+  // (wie in Java: Wer einen Block trifft – hohes Gras, die Wand hinter dem Gegner –, hat damit nicht ausgeholt; sonst träfe der nächste Hieb nur mit einem Viertel)
+  if (swingSource === "Attack") swings.set(player.id, [system.currentTick, swings.get(player.id)?.[0]]);
 }));
 
 /** Wie weit er ausgeholt hat, 0 bis 1 (Java: getAttackStrengthScale). Nur schwere Waffen mit einer Fähigkeit brauchen das; allen anderen gibt ihr JSON eine Pause.

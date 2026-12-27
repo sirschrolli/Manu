@@ -79,7 +79,8 @@ export function stir({ ease = 1, dish, step: which } = {}) {
       if (me.t > GRACE) {
         const seen = past[clamp(Math.round(input.lag) - me.early, 0, past.length - 1)];
         const off = spoon === undefined ? 9 : Math.abs(turn(seen, spoon));
-        hit = off <= 0.52 * ease ? 1 : off <= 1.0 * ease ? 0.5 : 0;
+        // (ein Umkehren sieht, wer weit weg spielt, erst später, und sein Lenken kommt später an: Für ihn ist das Feld bis zu einem Sechstel breiter)
+        hit = off <= 0.52 * ease * (1 + 0.4 * ((me.wide ?? 1) - 1)) ? 1 : off <= 1.0 * ease ? 0.5 : 0;
         credit += hit;
         counted++;
         if (hit === 1 && me.t % 7 === 0) me.sound("bubble.pop", rand(0.9, 1.4), 0.35);

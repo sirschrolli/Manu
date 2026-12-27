@@ -154,6 +154,7 @@ function tick(player) {
 function soar(player, name, kind, own) {
   if (!own.glide && ready(player, "wings_hint", 12000) && kind.rest) actionbar(player, "§7", t(`kaw.ausruestung.wings.${kind.blink ? "blink" : "boost"}`));
   own.glide += 2;
+  own.soared = system.currentTick;
   // wie in Java: jede Sekunde im Gleitflug ein Punkt
   if (own.glide % 20 === 0 && !kind.eternal) {
     own.wear += 1;
@@ -171,10 +172,13 @@ function soar(player, name, kind, own) {
 }
 
 // ------------------------------------------------------------------------------------------- Der eigene Antrieb
+/** Gleitet er – oder eben noch? Anders als in Java faltet die Sprungtaste in Bedrock die Schwingen mitten im Flug zusammen, und das Gerät tut es, noch ehe ihr Druck hier ankommt:
+ *  Der Flügelschlag gilt trotzdem, noch ein Sprung breitet sie wieder aus. (Beim Ducken bleiben sie offen, darum nennt der Hinweis das zuerst.) */
+const soars = player => player.isGliding || !player.isOnGround && system.currentTick - (flights.get(player.id)?.soared ?? -99) <= 4;
 /** Ein Flügelschlag, ein Sternenschub, ein Blinzeln – was seine Schwingen können. Gibt zurück, ob es ging. */
 export function boost(player) {
   const stack = gear(player)?.getEquipment("Chest"), name = short(disguised(stack)), kind = KINDS[name];
-  if (!kind?.rest || !alive(player) || !player.isGliding) return false;
+  if (!kind?.rest || !alive(player) || !soars(player)) return false;
   const { dimension } = player, look = player.getViewDirection(), at = { ...player.location };
   if (kind.blink) {
     const from = eyes(player), hit = sight(dimension, from, look, kind.blink), far = hit.block ? hit.d - 0.8 : kind.blink;
@@ -199,7 +203,7 @@ export function boost(player) {
   return true;
 }
 world.afterEvents.playerButtonInput.subscribe(guard("Flügelschlag", ({ player, button, newButtonState: state }) => {
-  if (!player.isGliding) return;
+  if (!soars(player)) return;
   // Am Handy ist Ducken ein Schalter: Dort zählt jedes Antippen
   const tapped = state === ButtonState.Pressed || button === InputButton.Sneak && player.inputInfo.lastInputModeUsed === InputMode.Touch;
   if (tapped) boost(player);

@@ -336,19 +336,19 @@ function loop() {
     }
   }, "Angeln");
 }
-/** So dicht (Ticks) meldet sich die rechte Maustaste, solange sie unten bleibt; so lange nach einem Drill gilt noch kein Druck der Angel. */
+/** So dicht (Ticks) meldet sich die Benutzen-Taste noch einmal, solange sie unten bleibt; so lange nach einem Drill gilt noch kein Druck. */
 const HELD = 6, CALM = 12;
 /** Spieler -> { last: seine letzte Benutzung, calm: bis dahin gilt keine } */
 const presses = new Map();
 const pressesOf = player => presses.get(player.id) ?? presses.set(player.id, { last: -99, calm: 0 }).get(player.id);
 /**
- * Hat er die Angel eben neu gedrückt? Wer die Maustaste einen Augenblick zu lang hält, meldet sich alle paar Ticks noch einmal: Das holte den Haken gleich nach dem Wurf wieder
- * ein. Und wer im Drill klickt, klickt weiter, bis er sieht, dass es vorbei ist: Der Haken flöge nach dem Fang sofort wieder hinaus, oder käme herein, wenn der Fisch entkam.
+ * Hat er die Angel eben neu gedrückt? Wer die Taste länger als eine Viertelsekunde hält, meldet sich gleich noch einmal: Das holte den Haken nach dem Wurf sofort wieder ein. Und
+ * wer im Drill klickt, klickt weiter, bis er sieht, dass es vorbei ist: Der Haken flöge nach dem Fang wieder hinaus, oder käme herein, wenn der Fisch entkam. Beim Biss zählt alles.
  */
-export function pressed(player) {
-  const own = pressesOf(player), now = system.currentTick, again = now - own.last <= HELD;
+function pressed(player) {
+  const own = pressesOf(player), now = system.currentTick, held = now - own.last <= HELD;
   own.last = now;
-  return !again && now >= own.calm;
+  return casts.get(player.id)?.state === "bite" || !held && now >= own.calm;
 }
 /** Die Angel von Minecraft wirft bei uns denselben Schwimmer aus: Ihr eigener kann weder Lava noch Drill. */
 world.beforeEvents.itemUse.subscribe(guard("Angel", event => {

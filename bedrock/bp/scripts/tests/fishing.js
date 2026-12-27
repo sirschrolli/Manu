@@ -100,7 +100,7 @@ probe("angeln", async ({ ok, equal, player, dimension, at, wait }) => {
   console.warn(`[KAW] SPIEL Drill: ${pace.toFixed(2)} Nachrichten je Sekunde`);
   equal([manners("picture", 1).pace, manners("picture", 9.5).pace, manners("line", 1).pace], [1, 0.6, 0.6], "nah am Server gelten Javas Werte, weit weg gibt es etwas Luft");
   ok(pace < 9, `Drill: ${pace.toFixed(1)} Nachrichten je Sekunde`);
-  await wait(6);
+  await wait(16);                                                      // (so lange gilt nach dem Drill kein Klick: tests/eingaben.js)
   equal([logOf(me).fish.river_perch?.[0], bagOf(me)?.total, castOf(me) ?? null], [1, 1, null], "Barsch im Buch und im Beutel, Haken eingeholt");
   equal(countOf(me, s => s.typeId === "kingdomsatwar:bait_worm"), 3, "ein Köder weniger");
   const rod = bag.getItem(0);                                          // festhalten: Mit dem Stapel verschwinden auch seine Bausteine
