@@ -10,6 +10,7 @@ import { alive, heal, health } from "../../core/combat.js";
 import { afterDamage, onDamage } from "../../core/damage.js";
 import { sound } from "../../core/fx.js";
 import { kind } from "../../core/kinds.js";
+import { onUse } from "../../core/press.js";
 import { lookedAt } from "../../core/ray.js";
 import { actionbar, t, tell } from "../../core/text.js";
 import { every, guard, later, now, report, soon } from "../../core/time.js";
@@ -334,7 +335,7 @@ world.afterEvents.playerSwingStart.subscribe(guard("Odem", ({ player, swingSourc
   // Trifft der Hieb niemanden – zwischen Klinge und Feind liegt der lange Hals –, speit der Drache
   later(2, () => player.isValid && now() - (struckAt.get(player.id) ?? -10) > 3 && riderBreath(player), "Odem");
 }));
-world.afterEvents.itemUse.subscribe(guard("Odem mit dem Horn", ({ source, itemStack }) => {
+onUse(guard("Odem mit dem Horn", ({ source, itemStack }) => {
   if (itemStack.typeId === "kingdomsatwar:dragon_horn" && source.typeId === "minecraft:player" && ridingOn(source)) riderBreath(source);
 }));
 

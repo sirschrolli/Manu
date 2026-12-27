@@ -3,12 +3,11 @@
 //   auf einen Ort gezeigt       Luftangriff: über dem Ort kreisen und auf jeden Gegner im Umkreis herabstoßen (höchstens zwei Minuten)
 //   in den Himmel, oder geduckt Rückkehr
 // Für das Thema „war“: `attack`, `strike`, `recallAll`, `defend(dimension, besitzer, ort, ticks)`; `enemyRule(fn)` sagt, welche Krieger Feinde sind.
-import { world } from "@minecraft/server";
 import { wave } from "../../core/arm.js";
 import { everyone } from "../../core/everyone.js";
 import { alive } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
-import { stillHeld } from "../../core/press.js";
+import { onUse, stillHeld } from "../../core/press.js";
 import { struck } from "../../core/ray.js";
 import { actionbar, t, tell } from "../../core/text.js";
 import { guard, now, soon } from "../../core/time.js";
@@ -150,6 +149,6 @@ export function horn(player) {
   return recallAll(states, player);
 }
 // (ein langer Druck ist ein Befehl: Wer das Horn festhielt und dabei den Kopf hob, rief seine Drachen nach anderthalb Sekunden gleich wieder zurück)
-world.afterEvents.itemUse.subscribe(guard("Drachenhorn", ({ source, itemStack }) => {
+onUse(guard("Drachenhorn", ({ source, itemStack }) => {
   if (itemStack.typeId === HORN && source.typeId === "minecraft:player" && !source.getComponent("minecraft:riding") && !stillHeld(source)) soon(() => horn(source));
 }));

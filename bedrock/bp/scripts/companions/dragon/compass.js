@@ -5,7 +5,7 @@ import { world } from "@minecraft/server";
 import { everyone } from "../../core/everyone.js";
 import { ask, on } from "../../core/bus.js";
 import { sound } from "../../core/fx.js";
-import { stillHeld } from "../../core/press.js";
+import { onUse, stillHeld } from "../../core/press.js";
 import { book } from "../../core/store.js";
 import { actionbar, t } from "../../core/text.js";
 import { every, guard, soon } from "../../core/time.js";
@@ -82,7 +82,7 @@ function use(player) {
 /** Spieler -> so viele Takte bleibt die ausführliche Zeile stehen */
 const shown = new Map();
 // (ein langer Druck zählt einmal, sonst überspränge er geduckt mehrere Nester auf einmal)
-world.afterEvents.itemUse.subscribe(guard("Drachenkompass", ({ source, itemStack }) => {
+onUse(guard("Drachenkompass", ({ source, itemStack }) => {
   if (itemStack.typeId === COMPASS && source.typeId === "minecraft:player" && !stillHeld(source)) soon(() => use(source));
 }));
 
