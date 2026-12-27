@@ -7,6 +7,7 @@
 // löst es nicht aus: Für ihn ist jedes Mal ein neuer Druck – es sei denn, die Probe sagt etwas anderes (`press`).
 import { system, world } from "@minecraft/server";
 import { ask } from "./bus.js";
+import { mountBelow } from "./riding.js";
 import { later } from "./time.js";
 
 /** Liegt das vorige Mal länger zurück (Ticks), ist es ein neuer Druck, was das Gerät auch meldet. */
@@ -77,7 +78,7 @@ const inHand = player => player.getComponent("minecraft:equippable")?.getEquipme
 /** Er tippt ein Wesen an. Solange niemand etwas anderes sagt, gilt es diesem: Bricht einer das Ereignis ab, erfahren es die Späteren womöglich nicht. */
 export function aims(player) {
   const now = system.currentTick, last = touches.get(player.id), held = !!last && now - last.at <= HELD;
-  touches.set(player.id, { at: now, acted: held && now - last.acted < SECOND ? last.acted : now, held, taken: true });
+  touches.set(player.id, { at: now, acted: held && now - last.acted < SECOND ? last.acted : now, held, taken: true, rode: mountBelow(player)?.id });
 }
 /** Keiner von uns nahm ihm den Klick ab. Antwortet auch das Wesen nicht (`replies`) und meldet das Spiel den Gegenstand nicht, sagen wir es: einmal je Druck, mit gehaltener Taste nach einer Sekunde wieder. */
 export function passes(player, stack, target) {
@@ -85,7 +86,7 @@ export function passes(player, stack, target) {
   own.taken = false;
   if (!stack || own.acted !== own.at) return;
   later(2, () => {
-    if (own.taken || !player.isValid || heard.get(player.id) >= own.at) return;
+    if (own.taken || !player.isValid || heard.get(player.id) >= own.at || mountBelow(player)?.id !== own.rode) return;
     const hand = inHand(player);
     if (hand?.typeId !== stack.typeId || hand.getComponent("minecraft:cooldown")?.getCooldownTicksRemaining(player) > 0 || ask("no_use", { player, stack: hand }, false)) return;
     tell({ source: player, itemStack: hand, target }, own.held);
@@ -103,6 +104,8 @@ export function deaf(player) {
 }
 world.beforeEvents.playerInteractWithEntity.subscribe(({ player }) => aims(player));
 world.afterEvents.playerInteractWithEntity.subscribe(({ player }) => replies(player));
+// (ein Fach, das aufgeht, ist auch eine Antwort – sonst käme hinter dem Rucksack noch die Chronik auf, die er dabei in der Hand hält)
+world.afterEvents.entityContainerOpened.subscribe(({ openSource }) => openSource.entity && replies(openSource.entity));
 
 // ------------------------------------------------------------------------------------------- Ein Gegenstand an einem Block
 /** Spieler -> { at, spot, ours } wie oben; Spieler -> wann er zuletzt auf einen Block klickte */

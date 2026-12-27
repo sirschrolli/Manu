@@ -332,7 +332,7 @@ function tick(s) {
   me.t++;
   // (was jetzt erst ankommt, drückte er noch, ehe er sehen konnte, dass es losging: Das ist kein Schlag)
   if (!game.now && me.t < 4 + input.lag) input.tap = false;
-  if (game.now && me.t === SOON) tryKey(s);
+  if (game.now && me.t === SOON && s.lastUse < 0) tryKey(s);           // (wer mit der Maus klickt, dem fehlt sie nicht)
   const result = game.step(input, me);
   if (me.said && me.t > me.said.until) me.said = undefined;
   if (asPicture) paint(s, game.picture(me));

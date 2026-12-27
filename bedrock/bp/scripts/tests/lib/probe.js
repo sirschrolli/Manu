@@ -17,6 +17,7 @@ import { weatherNow } from "../../core/sky.js";
 import { watchKeys } from "../../core/text.js";
 import { KEYS } from "../../data/keys.js";
 import { LINES } from "../../data/lines.js";
+import { atHand } from "../../hero/backpack.js";
 import { skipStart } from "../../story/start.js";
 import { scene } from "./augen.js";
 import { settle } from "../../world/places.js";
@@ -24,6 +25,8 @@ import { tally } from "./names.js";
 
 // In den Proben fragt niemand „allein oder gemeinsam?“, und es läuft kein Intro (das prüft tests/start.js für sich)
 skipStart();
+// Der Rucksack liegt in der Hand nicht von selbst bereit (das prüft tests/rucksack_griff.js): Sonst stünde neben jedem, der einen hält, noch ein Wesen
+atHand(false);
 // Jeder Text, den ein Script sagt, muss es geben: Sonst stünde der rohe Schlüssel auf dem Bildschirm
 const strange = new Set();
 watchKeys(key => {

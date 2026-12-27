@@ -8,7 +8,7 @@
       "textures": { "default": "textures/kaw/entity/open_large_backpack" },
       "geometry": { "default": "geometry.kaw.open_large_backpack" },
       "animations": { "appear": "animation.kaw.open_backpack.appear" },
-      "scripts": { "animate": ["appear"] },
+      "scripts": { "scale": "query.property('kingdomsatwar:near') ? 0.0 : 1.0", "animate": ["appear"] },
       "render_controllers": ["controller.render.kaw.open_backpack"]
     }
   }

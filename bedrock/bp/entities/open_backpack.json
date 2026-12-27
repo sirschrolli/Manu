@@ -1,7 +1,8 @@
 {
   "format_version": "1.26.50",
   "minecraft:entity": {
-    "description": {"identifier": "kingdomsatwar:open_backpack", "is_spawnable": false, "is_summonable": true},
+    "description": {"identifier": "kingdomsatwar:open_backpack", "is_spawnable": false, "is_summonable": true,
+      "properties": {"kingdomsatwar:near": {"type": "bool", "default": false, "client_sync": true}}},
     "components": {
       "minecraft:type_family": {"family": ["kaw", "backpack", "inanimate"]},
       "minecraft:collision_box": {"width": 0.9, "height": 1.9},
@@ -13,6 +14,14 @@
       "minecraft:persistent": {},
       "minecraft:conditional_bandwidth_optimization": {},
       "minecraft:inventory": {"container_type": "container", "inventory_size": 27, "can_be_siphoned_from": false, "private": false}
+    },
+    "component_groups": {
+      "kaw:near": {"minecraft:collision_box": {"width": 0.58, "height": 0.8}},
+      "kaw:stand": {"minecraft:collision_box": {"width": 0.9, "height": 1.9}}
+    },
+    "events": {
+      "kaw:near": {"remove": {"component_groups": ["kaw:stand"]}, "add": {"component_groups": ["kaw:near"]}, "set_property": {"kingdomsatwar:near": true}},
+      "kaw:stand": {"remove": {"component_groups": ["kaw:near"]}, "add": {"component_groups": ["kaw:stand"]}, "set_property": {"kingdomsatwar:near": false}}
     }
   }
 }
