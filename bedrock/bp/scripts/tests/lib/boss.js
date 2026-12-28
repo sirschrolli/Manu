@@ -270,7 +270,9 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
   if (!finish) return { boss, me, act, body, place, values, said };
 
   await before?.({ boss, me, act, body });
-  // der letzte Treffer: Er spielt seinen Tod aus, dann gibt es Lohn
+  // der letzte Treffer: Er spielt seinen Tod aus, dann gibt es Lohn. (Wen eine Kette noch zu ihm zieht, der hebt die Beute gleich auf: Sie zählt mit)
+  const pack = me.getComponent("minecraft:inventory").container, held = () => Array.from({ length: pack.size }, (_, i) => pack.getItem(i)).filter(Boolean), had = new Map();
+  for (const { typeId, amount } of held()) had.set(typeId, (had.get(typeId) ?? 0) + amount);
   boss.entity.applyDamage(1e5, { cause: "entityAttack", damagingEntity: me });
   me.teleport(mine(15));                                   // sonst hebt er die Beute auf, ehe jemand sie zählt
   await wait(4);
@@ -281,6 +283,7 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
   ok(won?.players.some(p => p.id === me.id), `${short}: boss_defeated nennt den Sieger nicht`);
   ok(said("enemy_killed").length === 1, `${short}: enemy_killed kam ${said("enemy_killed").length}-mal`);
   const loot = dimension.getEntities({ type: "minecraft:item", location: at, maxDistance: size + 20 }).map(e => e.getComponent("minecraft:item").itemStack).map(s => `${s.typeId.replace("kingdomsatwar:", "")}×${s.amount}`);
+  for (const { typeId, amount } of held()) amount > (had.get(typeId) ?? 0) && loot.push(`${typeId.replace("kingdomsatwar:", "")}×${amount} (schon in seiner Tasche)`);
   console.warn(`[KAW] ${short}: Beute ${loot.join(", ")}`);
   ok(loot.length > 0, `${short}: keine Beute`);
   await after?.({ me, at, loot, place });

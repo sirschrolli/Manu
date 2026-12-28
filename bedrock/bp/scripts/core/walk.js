@@ -161,6 +161,9 @@ export function changed(dimension, at) {
   memos.get(dimension.id)?.cells.delete(code(Math.floor(at.x), Math.floor(at.y), Math.floor(at.z)));
 }
 
+/** Nur für Proben: Alles wird neu angesehen (sie bauen im selben Augenblick um, in dem die vorige noch gesucht hat). */
+export const forgetGround = () => memos.clear();
+
 /** Kommt man hier mit Kopf oder Beinen hindurch? */
 export const passable = (dimension, at) => new Ground(dimension).open(Math.floor(at.x), Math.floor(at.y), Math.floor(at.z));
 /** Kann man hier stehen? */

@@ -16,6 +16,7 @@ import { clearAnswers } from "../../core/menu.js";
 import { weatherNow } from "../../core/sky.js";
 import { watchKeys } from "../../core/text.js";
 import { trail } from "../../core/time.js";
+import { forgetGround } from "../../core/walk.js";
 import { KEYS } from "../../data/keys.js";
 import { LINES } from "../../data/lines.js";
 import { atHand } from "../../hero/backpack.js";
@@ -67,7 +68,7 @@ async function floor(dimension) {
   for (let i = 0; i < 80; i++) {
     dimension.runCommand(`fill ${HOME.x - 16} ${HOME.y - 1} ${HOME.z - 16} ${HOME.x + 16} ${HOME.y - 1} ${HOME.z + 16} stone`);
     dimension.runCommand(`fill ${HOME.x - 16} ${HOME.y} ${HOME.z - 16} ${HOME.x + 16} ${HOME.y + 12} ${HOME.z + 16} air`);
-    if (corners.every(at => dimension.getBlock(at)?.typeId === "minecraft:stone")) return;
+    if (corners.every(at => dimension.getBlock(at)?.typeId === "minecraft:stone")) return forgetGround();
     await system.waitTicks(10);
   }
   throw new Error("Die Platte für die Proben lässt sich nicht legen");
