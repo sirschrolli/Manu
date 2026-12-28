@@ -3,6 +3,7 @@ import { EquipmentSlot, ItemStack } from "@minecraft/server";
 import { on } from "../core/bus.js";
 import { build, huntOf, MAP, mapOf, MARKS, open, read, sheet, STEPS, STONE, TREASURE } from "../story/riddle.js";
 import { answers, probe } from "./lib/probe.js";
+import { awake } from "./lib/wach.js";
 
 probe("Rätselkarte", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me: anna } = await player({ name: "Annika", mode: "Creative" });
@@ -61,10 +62,10 @@ probe("Rätselkarte", async ({ ok, equal, player, dimension, at, wait }) => {
   equal((await read(anna)).now, undefined, "am falschen Ort bleibt der nächste Vers verborgen");
   ok(JSON.stringify(sheet(anna, { hunt })).includes("riddle.kingdomsatwar.hidden"), "die übrigen Verse sind verblasst");
 
-  // --- von Ziel zu Ziel
+  // --- von Ziel zu Ziel (ein Probenspieler lädt kein Land: Ohne ein eigenes Ladegebiet sähe er nur, was vom Bauen zufällig noch geladen ist)
+  const go = awake(anna, 2);
   for (const [i, clue] of hunt.clues.entries()) {
-    const spot = { x: clue.x + 0.5, y: clue.y + 6, z: clue.z + 0.5 };
-    anna.teleport(spot);
+    await go({ x: clue.x + 0.5, y: clue.y + 6, z: clue.z + 0.5 });
     // (kommt das Land beim ersten Mal nicht an, versucht es der Bauhof nach zwanzig Sekunden noch einmal: world/load.js)
     for (let k = 0; k < 220; k++) {
       await wait(5);
@@ -81,6 +82,7 @@ probe("Rätselkarte", async ({ ok, equal, player, dimension, at, wait }) => {
     const told = await read(anna);
     equal([told?.now, huntOf(mapOf(anna)).found], [i, i + 1], `Hinweis ${i + 1} gelöst`);
   }
+  go.end();
   equal(heard, ["adventure/riddle_treasure"], "des Rätsels Lösung");
   equal((await read(anna)).now, undefined, "danach schweigt sie");
 }, { seconds: 200 });

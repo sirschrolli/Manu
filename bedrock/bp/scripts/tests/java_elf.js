@@ -159,7 +159,8 @@ probe("elf_spiegelschild", async ({ ok, equal, player, dimension, at, wait }) =>
       await act("lookAtEntity", friend.id);
       await act("sneak", true);
       await wait(16);
-      await throws("lookAtEntity", me.id);
+      // (er zielt auf die Brust: Wer hinter dem Schild kauert, ist nur anderthalb Blöcke hoch, und ein Wurf auf Augenhöhe geht manchmal knapp darüber hinweg)
+      await throws("lookAt", { x: at.x + 0.5, y: at.y + 0.9, z: at.z + 0.5 });
       await wait(2);
       const gone = await hurl(friend, throws, heirlooms()[id], wait), way = [];
       for (let i = 0; i < 30; i++) {
