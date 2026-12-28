@@ -75,6 +75,23 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(chance));
     }
 
+    /**
+     * Zaubertafeln liegen seit 1.1.4 so gut wie nie in einer Truhe: 0,0001 %, also eine in einer Million (vom Spieler so festgelegt). Wer zaubern
+     * will, holt sie sich von den Erzmagiern.
+     */
+    public static final float TABLET_CHANCE = 0.000001f;
+
+    static LootPool.Builder tablets(io.github.sirschrolli.kingdomsatwar.magic.Spell... spells) {
+        LootPool.Builder pool = LootPool.lootPool().setRolls(ContextIntProviders.exactly(1));
+        for (io.github.sirschrolli.kingdomsatwar.magic.Spell spell : spells) {
+            var tablet = ModItems.SPELL_TABLETS.get(spell);
+            if (tablet != null) {
+                pool.add(LootItem.lootTableItem(tablet.get()));
+            }
+        }
+        return pool.when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(TABLET_CHANCE));
+    }
+
     static UniformContainerBase.Builder<?> item(ItemLike item, int weight, int min, int max) {
         return LootItem.lootTableItem(item).setWeight(weight).apply(SetItemCountFunction.setCount(ContextIntProviders.between(min, max)));
     }
@@ -963,7 +980,7 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         .add(item(ModBlocks.STEEL_LANTERN.get(), 3, 1, 1))
                         .add(item(ModItems.HOPS.get(), 3, 1, 3)))
                 .withPool(treasure));
-        // Sturmwarte: was die Sturmwächter zurückließen – Fernrohr, Kupfer, Aufzeichnungen, mit viel Glück eine Blitz-Zaubertafel
+        // Sturmwarte: was die Sturmwächter zurückließen – Fernrohr, Kupfer, Aufzeichnungen (und fast nie die Blitz-Zaubertafel)
         this.output.accept(ModLootTables.STORM_WATCHTOWER_CHEST, coins(LootTable.lootTable().withPool(crystals(6, 6)), 3, 9, 1, 3, 0.15f)
                 .withPool(LootPool.lootPool()
                         .setRolls(ContextIntProviders.between(4, 6))
@@ -981,12 +998,11 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         .add(item(ModItems.GEMSTONE.get(), 2, 1, 2)))
                 .withPool(LootPool.lootPool()
                         .setRolls(ContextIntProviders.exactly(1))
-                        .add(LootItem.lootTableItem(ModItems.SPELL_TABLETS.get(io.github.sirschrolli.kingdomsatwar.magic.Spell.LIGHTNING).get())
-                                .setWeight(1))
                         .add(LootItem.lootTableItem(Items.BOOK).setWeight(3)
                                 .apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
                         .add(LootItem.lootTableItem(ModItems.DRAGON_COMPASS.get()).setWeight(1))
-                        .add(EmptyLootItem.emptyItem().setWeight(5))));
+                        .add(EmptyLootItem.emptyItem().setWeight(6)))
+                .withPool(tablets(io.github.sirschrolli.kingdomsatwar.magic.Spell.LIGHTNING)));
         // Thron der Tiefe: Schätze des versunkenen Tempels – Perlmutt, Prismarin, Gold, mit Glück ein Dreizack
         this.output.accept(ModLootTables.SUNKEN_GROTTO_CHEST, coins(LootTable.lootTable().withPool(crystals(10, 8)), 4, 9, 2, 5, 0.4f)
                 .withPool(LootPool.lootPool()
@@ -1003,13 +1019,12 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         .add(item(ModItems.GEMSTONE.get(), 3, 1, 2)))
                 .withPool(LootPool.lootPool()
                         .setRolls(ContextIntProviders.exactly(1))
-                        .add(LootItem.lootTableItem(ModItems.SPELL_TABLETS.get(io.github.sirschrolli.kingdomsatwar.magic.Spell.WATER).get())
-                                .setWeight(1))
                         .add(LootItem.lootTableItem(Items.TRIDENT).setWeight(1)
                                 .apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.3f, 0.8f))))
                         .add(LootItem.lootTableItem(Items.BOOK).setWeight(3)
                                 .apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
-                        .add(EmptyLootItem.emptyItem().setWeight(4))));
+                        .add(EmptyLootItem.emptyItem().setWeight(5)))
+                .withPool(tablets(io.github.sirschrolli.kingdomsatwar.magic.Spell.WATER)));
 
         // Dörfer der Umbrer
         this.output.accept(ModLootTables.UMBRER_HOUSE, coins(LootTable.lootTable(), 1, 6, 0, 1, 0.0f)
@@ -1339,17 +1354,10 @@ public class ModChestLootProvider implements LootTableSubProvider {
     }
 
     /**
-     * Die Türme der Erzmagier: in der Halle Vorräte für Besucher, in der Bibliothek Bücher und Papier (selten eine
-     * Zaubertafel), im Laboratorium Tränke und Zutaten, in der Kammer Münzen und Edelsteine, im Sanktum der Schatz.
+     * Die Türme der Erzmagier: in der Halle Vorräte für Besucher, in der Bibliothek Bücher und Papier (seit 1.1.4 fast nie
+     * eine Zaubertafel), im Laboratorium Tränke und Zutaten, in der Kammer Münzen und Edelsteine, im Sanktum der Schatz.
      */
     private void mageTowers() {
-        LootPool.Builder anyTablet = LootPool.lootPool().setRolls(ContextIntProviders.exactly(1));
-        for (io.github.sirschrolli.kingdomsatwar.magic.Spell spell : io.github.sirschrolli.kingdomsatwar.magic.Spell.values()) {
-            var tablet = ModItems.SPELL_TABLETS.get(spell);
-            if (tablet != null) {
-                anyTablet.add(LootItem.lootTableItem(tablet.get()).setWeight(1));
-            }
-        }
         this.output.accept(ModLootTables.MAGE_TOWER_HALL, coins(LootTable.lootTable(), 2, 6, 0, 2, 0.0f)
                 .withPool(LootPool.lootPool()
                         .setRolls(ContextIntProviders.between(3, 5))
@@ -1381,7 +1389,7 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         .setRolls(ContextIntProviders.between(1, 2))
                         .add(LootItem.lootTableItem(Items.BOOK).setWeight(1)
                                 .apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments))))
-                .withPool(anyTablet.add(EmptyLootItem.emptyItem().setWeight(70)))
+                .withPool(tablets(io.github.sirschrolli.kingdomsatwar.magic.Spell.values()))
                 .withPool(this.modBook(io.github.sirschrolli.kingdomsatwar.registry.ModTags.Enchantments.LOOT_ARCANE, 12)));
         this.output.accept(ModLootTables.MAGE_TOWER_LABORATORY, coins(LootTable.lootTable().withPool(crystals(3, 15)), 1, 4, 1, 2, 0.05f)
                 .withPool(LootPool.lootPool()

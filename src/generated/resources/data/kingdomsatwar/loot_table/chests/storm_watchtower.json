@@ -206,10 +206,6 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "kingdomsatwar:lightning_spell_tablet"
-        },
-        {
-          "type": "minecraft:item",
           "modifier": {
             "type": "minecraft:enchant_randomly",
             "options": "#minecraft:on_random_loot"
@@ -223,7 +219,20 @@
         },
         {
           "type": "minecraft:empty",
-          "weight": 5
+          "weight": 6
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 1.0E-6
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:lightning_spell_tablet"
         }
       ],
       "rolls": 1

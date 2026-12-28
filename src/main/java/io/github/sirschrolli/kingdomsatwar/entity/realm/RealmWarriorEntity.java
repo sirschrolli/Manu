@@ -174,6 +174,8 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new OpenDoorGoal(this, true));
+        // (gegen Creeper kämpfen sie seit jeher; seit 1.1.4 weichen sie der Lunte aus)
+        this.goalSelector.addGoal(1, new io.github.sirschrolli.kingdomsatwar.entity.soldier.DodgeFuseGoal(this));
         this.goalSelector.addGoal(5, new ReturnToPostGoal());
         this.goalSelector.addGoal(5, new MarchGoal());
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 10.0f));

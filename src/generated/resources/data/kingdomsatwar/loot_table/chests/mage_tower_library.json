@@ -188,6 +188,10 @@
       }
     },
     {
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 1.0E-6
+      },
       "entries": [
         {
           "type": "minecraft:item",
@@ -212,10 +216,6 @@
         {
           "type": "minecraft:item",
           "name": "kingdomsatwar:water_spell_tablet"
-        },
-        {
-          "type": "minecraft:empty",
-          "weight": 70
         }
       ],
       "rolls": 1

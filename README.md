@@ -14,8 +14,12 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 > **Bauwerken**, genau dort, wo ohnehin eine Truhe steht: etwa **jede achte volle Truhe** in Tempeln, Gräbern, Lagern, Türmen oder Festungen.
 > Die Beute der Truhe geht nicht verloren – die Mimik trägt sie im Bauch und gibt sie her, wenn sie fällt oder zahm wird. In Dörfern, in den
 > Burgen der Reiche und bei Drachen und Bossen bleibt jede Truhe eine Truhe. Und: „Soldaten greifen keine Creeper an.“ Jetzt tun sie es,
-> **Söldner** und **Belagerungswaffen** auch. Zischt der Creeper, springen sie zurück, bis die Lunte aus ist, und schlagen dann wieder zu.
-> 1.1 bis 1.1.4 vertragen sich miteinander. Alle **1387 Spieltests** bestanden.
+> **Söldner** und **Belagerungswaffen** auch. Zischt der Creeper, springen sie nach ihrem Hieb zurück, bis die Lunte aus ist, und schlagen dann
+> wieder zu; die Krieger der Reiche weichen ihm genauso aus.
+> Und: „Man sieht die Zähne der Mimik noch.“ Sie schimmerten durch das Holz; als Truhe ist von ihr jetzt **nichts mehr zu sehen**, und wenn
+> sie den Deckel einen Spalt hebt, nur die Zungenspitze. Und: „Die Wahrscheinlichkeit für Zauberrunen aus Kisten soll 0,0001 % sein.“
+> **Zaubertafeln** liegen jetzt so gut wie nie mehr in einer Truhe; es gibt sie bei den **Erzmagiern**.
+> 1.1 bis 1.1.4 vertragen sich miteinander. Alle **1389 Spieltests** bestanden.
 
 > **1.1.3 – Aufgeräumt.** Beim Vergleich mit der Bedrock-Fassung aufgefallen und behoben: Wer **schleicht**, gibt jetzt wirklich den
 > **ganzen Stapel** in **Braukessel** und **Feldküche** (bisher geschah dabei nichts), und lässt so auch mit etwas in der Hand den Fang aus
@@ -10256,8 +10260,8 @@ der Aether-Blitz wird mit Aetherit allein stärker.
   Tiefenschiefer.
 - **Zauberkreis:** Taste **V** halten, mit der Maus einen Zauber wählen (oder mit 1–7). Über der Schnellleiste zeigt
   ein Zeichen den gewählten Zauber und seine Abklingzeit; jeder Zauber kühlt für sich ab.
-- **Zaubertafeln** lassen die Erzmagier fallen (je die Tafel ihres Elements); selten liegt eine in den Truhen ihrer
-  Türme, in der Sturmwarte oder am Thron der Tiefe. Alte **Runen** aus früheren Versionen lehren wie eine Tafel.
+- **Zaubertafeln** lassen die Erzmagier fallen (je die Tafel ihres Elements); in den Truhen ihrer Türme, in der Sturmwarte
+  und am Thron der Tiefe liegt seit 1.1.4 so gut wie nie eine (0,0001 %). Alte **Runen** aus früheren Versionen lehren wie eine Tafel.
 - **Aufladen:** Kurz tippen wirkt den Zauber sofort; **Rechtsklick halten** lädt ihn auf – unter dir erscheint ein
   Zauberkreis in der Farbe des Zaubers, der mit der Ladung wächst, voll geladen klingt er hell auf: **bis zu 50 % mehr
   Kraft**.

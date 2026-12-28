@@ -169,7 +169,7 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(0, new io.github.sirschrolli.kingdomsatwar.entity.soldier.DodgeFuseGoal(this, 0.85) {
+        this.goalSelector.addGoal(0, new io.github.sirschrolli.kingdomsatwar.entity.soldier.DodgeFuseGoal(this) {
             @Override
             public boolean canUse() {
                 return TravelerEntity.this.isEmployed() && super.canUse();

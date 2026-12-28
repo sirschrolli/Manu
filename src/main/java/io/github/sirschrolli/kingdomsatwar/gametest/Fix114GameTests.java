@@ -1,5 +1,8 @@
 package io.github.sirschrolli.kingdomsatwar.gametest;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Combat;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Style;
@@ -8,10 +11,13 @@ import io.github.sirschrolli.kingdomsatwar.entity.creature.mimic.Mimic;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.mimic.MimicLairs;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
+import io.github.sirschrolli.kingdomsatwar.loot.ModLootTables;
+import io.github.sirschrolli.kingdomsatwar.magic.SpellTabletItem;
 import io.github.sirschrolli.kingdomsatwar.registry.Legends;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.worldgen.lair.ModStructures;
 import io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -45,12 +51,19 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.structures.BuriedTreasurePieces;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-/** Tests zu Version 1.1.4: Mimiken lauern nur in Bauwerken, genau dort, wo eine Truhe stand; Soldaten greifen Creeper an und weichen der Lunte aus. */
+/**
+ * Tests zu Version 1.1.4: Mimiken lauern nur in Bauwerken, genau dort, wo eine Truhe stand; Soldaten greifen Creeper an und weichen der Lunte aus;
+ * Zaubertafeln liegen so gut wie nie in einer Truhe.
+ */
 final class Fix114GameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHEST =
             ModGameTests.TEST_FUNCTIONS.register("fix114_mimic_chest", () -> Fix114GameTests::mimicChest);
@@ -60,6 +73,10 @@ final class Fix114GameTests {
             ModGameTests.TEST_FUNCTIONS.register("fix114_creeper_sword", () -> Fix114GameTests::creeperSword);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOW =
             ModGameTests.TEST_FUNCTIONS.register("fix114_creeper_bow", () -> Fix114GameTests::creeperBow);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HEAVY =
+            ModGameTests.TEST_FUNCTIONS.register("fix114_creeper_heavy", () -> Fix114GameTests::creeperHeavy);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLETS =
+            ModGameTests.TEST_FUNCTIONS.register("fix114_tablets", () -> Fix114GameTests::tablets);
 
     private Fix114GameTests() {}
 
@@ -71,6 +88,8 @@ final class Fix114GameTests {
         TownGameTests.own(event, PLACES, "fix114_mimic_places", 200);
         TownGameTests.own(event, SWORD, "fix114_creeper_sword", 2400);
         TownGameTests.own(event, BOW, "fix114_creeper_bow", 2400);
+        TownGameTests.own(event, HEAVY, "fix114_creeper_heavy", 2400);
+        TownGameTests.own(event, TABLETS, "fix114_tablets", 100);
     }
 
     // =====================================================================================
@@ -255,6 +274,11 @@ final class Fix114GameTests {
         creeper(helper, SoldierType.ARCHER);
     }
 
+    /** Der langsamste von allen: Auch er kommt zum Hieb und trotzdem rechtzeitig fort. */
+    private static void creeperHeavy(GameTestHelper helper) {
+        creeper(helper, SoldierType.MAN_AT_ARMS);
+    }
+
     /** Ein einzelner Soldat nimmt es mit einem Creeper auf: Er greift ihn an, weicht der Lunte aus und erledigt ihn, bevor er in die Luft geht. */
     private static void creeper(GameTestHelper helper, SoldierType type) {
         TownGameTests.clearArea(helper);
@@ -297,5 +321,57 @@ final class Fix114GameTests {
                     creeper.discard();
                 })
                 .thenSucceed();
+    }
+
+    // =====================================================================================
+    // Zaubertafeln
+    // =====================================================================================
+
+    /**
+     * In jeder Truhentabelle, in der Zaubertafeln stehen, haben sie ihren eigenen Griff, und der gelingt nur mit 0,0001 %. (Die Erzmagier lassen
+     * ihre weiterhin fallen, siehe {@link BossLootGameTests}.)
+     */
+    private static void tablets(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<String> wrong = new ArrayList<>();
+        int[] pools = {0};
+        level.getServer().getResourceManager().listResources("loot_table", id -> id.getPath().endsWith(".json")
+                && !id.getPath().startsWith("loot_table/entities/")).forEach((id, file) -> {
+            try (var reader = file.openAsReader()) {
+                JsonObject table = JsonParser.parseReader(reader).getAsJsonObject();
+                if (!table.has("pools")) {
+                    return;
+                }
+                for (JsonElement element : table.getAsJsonArray("pools")) {
+                    if (element.toString().contains("_spell_tablet\"")) {
+                        pools[0]++;
+                        JsonObject pool = element.getAsJsonObject();
+                        JsonObject when = pool.has("condition") ? pool.getAsJsonObject("condition") : new JsonObject();
+                        if (!when.toString().contains("random_chance") || Math.abs(when.get("chance").getAsDouble() - 1.0E-6) > 1.0E-9
+                                || pool.get("rolls").getAsInt() != 1) {
+                            wrong.add(id + " " + when);
+                        }
+                    }
+                }
+            } catch (IOException | RuntimeException e) {
+                wrong.add("nicht lesbar: " + id + " " + e);
+            }
+        });
+        helper.assertTrue(wrong.isEmpty() && pools[0] == 3, "Zaubertafeln in " + pools[0] + " Truhentabellen, falsch: " + wrong);
+        // (mit festen Zahlen gezogen: Der Test geht immer gleich aus)
+        for (var key : List.of(ModLootTables.MAGE_TOWER_LIBRARY, ModLootTables.STORM_WATCHTOWER_CHEST, ModLootTables.SUNKEN_GROTTO_CHEST)) {
+            LootTable table = level.getServer().reloadableRegistries().getLootTable(key);
+            int stacks = 0;
+            for (int seed = 1; seed <= 400; seed++) {
+                LootParams params = new LootParams.Builder(level)
+                        .withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO)).create(LootContextParamSets.CHEST);
+                for (ItemStack stack : table.getRandomItems(params, seed)) {
+                    stacks++;
+                    helper.assertFalse(stack.getItem() instanceof SpellTabletItem, "Zaubertafel in " + key.identifier() + " (Zahl " + seed + ")");
+                }
+            }
+            helper.assertTrue(stacks > 400, "fast nichts in " + key.identifier() + ": " + stacks + " Stapel in 400 Truhen");
+        }
+        helper.succeed();
     }
 }

@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.soldier;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Creeper;
@@ -11,26 +12,28 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Seit 1.1.4 kämpfen Soldaten und Söldner auch gegen Creeper – und lassen sich nicht mit ihnen in die Luft jagen: Zischt einer in der Nähe, springen
- * sie zurück, bis die Lunte wieder aus ist (dafür muss sein Ziel sieben Blöcke fort sein), und kommen dann wieder. So steht auch das Haus noch, vor
- * dem gekämpft wird. Wer im Sattel sitzt oder auf einer Belagerungswaffe, weicht nicht.
+ * Seit 1.1.4 kämpfen Soldaten und Söldner auch gegen Creeper (die Krieger der Reiche taten es schon) – und lassen sich nicht mit ihnen in die Luft
+ * jagen: Zischt einer in der Nähe, springen sie nach ihrem Hieb zurück, bis die Lunte wieder aus ist (dafür muss sein Ziel sieben Blöcke fort
+ * sein), und kommen dann wieder. So steht auch das Haus noch, vor dem gekämpft wird. Wer im Sattel sitzt oder auf einer Belagerungswaffe, weicht
+ * nicht.
  */
 public class DodgeFuseGoal extends Goal {
     /** So nahe (Blöcke) muss ein Creeper sein, damit seine Lunte kümmert; so weit springt man zurück; und weiter weg ist es vorbei. */
     private static final double ALARM = 5.0;
     private static final double SAFE = 8.5;
     private static final double GONE = 16.0;
-    /** So weit (Anteil) darf die Lunte schon brennen: Für einen Hieb reicht es noch, für den Weg zurück auch. */
-    private static final float FUSE = 0.28f;
+    /** Wer getroffen hat (in den letzten Ticks), springt gleich zurück; sonst erst, wenn die Lunte so weit (Anteil) brennt: So kommt jeder zum Hieb. */
+    private static final int STRUCK = 10;
+    private static final float FUSE = 0.33f;
+    /** So schnell springt jeder, ob leicht oder schwer gerüstet: gut zehn Ticks, dann ist er weit genug fort (dreißig brennt die Lunte). */
+    private static final double LEAP = 0.5;
 
     private final PathfinderMob mob;
-    private final double speed;
     private @Nullable Creeper creeper;
     private int repath;
 
-    public DodgeFuseGoal(PathfinderMob mob, double speed) {
+    public DodgeFuseGoal(PathfinderMob mob) {
         this.mob = mob;
-        this.speed = speed;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
     }
 
@@ -41,13 +44,17 @@ public class DodgeFuseGoal extends Goal {
             return false;
         }
         this.creeper = null;
-        for (Creeper near : this.mob.level().getEntitiesOfClass(Creeper.class, this.mob.getBoundingBox().inflate(ALARM),
-                c -> c.isAlive() && (c.isIgnited() || c.getSwellDir() > 0) && c.getSwelling(1.0f) > FUSE)) {
+        for (Creeper near : this.mob.level().getEntitiesOfClass(Creeper.class, this.mob.getBoundingBox().inflate(ALARM), this::hisses)) {
             if (this.creeper == null || this.mob.distanceToSqr(near) < this.mob.distanceToSqr(this.creeper)) {
                 this.creeper = near;
             }
         }
         return this.creeper != null;
+    }
+
+    private boolean hisses(Creeper near) {
+        boolean struck = near == this.mob.getLastHurtMob() && this.mob.tickCount - this.mob.getLastHurtMobTimestamp() < STRUCK;
+        return near.isAlive() && (near.isIgnited() || near.getSwellDir() > 0) && near.getSwelling(1.0f) > (struck ? 0.0f : FUSE);
     }
 
     /** Bis die Lunte ganz aus ist; wer weit genug weg ist, wartet dort. */
@@ -113,7 +120,7 @@ public class DodgeFuseGoal extends Goal {
             }
         }
         if (best != null) {
-            this.mob.getNavigation().moveTo(best, this.speed);
+            this.mob.getNavigation().moveTo(best, Math.max(1.0, LEAP / Math.max(0.1, this.mob.getAttributeBaseValue(Attributes.MOVEMENT_SPEED))));
         }
     }
 }

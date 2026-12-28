@@ -1835,7 +1835,7 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new OpenDoorGoal(this, true));
-        this.goalSelector.addGoal(1, new DodgeFuseGoal(this, 1.4) {
+        this.goalSelector.addGoal(1, new DodgeFuseGoal(this) {
             @Override
             protected void waiting() {
                 if (SoldierEntity.this.canRaiseShield()) {

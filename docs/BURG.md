@@ -624,7 +624,8 @@ Treffer-Aufleuchten; Schatten nach den Beinen (als Truhe keiner); die Augen leuc
 `client/model/creature/MimicModel` (Geometrie `tools/entitygen/models/mimic.py`, 128 × 64: Zahnfleisch und untere Zähne, Zunge in drei
 Gliedern, unter dem Deckel Gaumen, obere Zähne und Augen, vier Beine): der Leib hebt sich um `LIFT` (5 Pixel) mal Beine, wippt und
 schaukelt beim Rennen, die Beine wachsen (`yScale`) und trippeln im Kreuzgang, der Deckel (`lid.xRot = -lid · π/2`, wie die Truhe), die
-Zunge nur bei offenem Deckel, schlackernd. Im Client (`Mimic.tick`): Beine 0→1 (0,14 je Tick), Deckel je nach Lage – Biss 1,15 und zu,
+Zunge nur bei offenem Deckel, schlackernd. Als geschlossene Truhe wird vom Modell nichts gezeichnet, im Spalt nur die Zunge; die Zähne
+(Knochen `teeth` und `lid_teeth`) stehen seit 1.1.4 knapp hinter den Wänden der Truhe, vorher schimmerten sie durch. Im Client (`Mimic.tick`): Beine 0→1 (0,14 je Tick), Deckel je nach Lage – Biss 1,15 und zu,
 offenes Inneres 1, als Truhe 0 (Spalt 0,08), Kauen, auf der Jagd ein Schnappen im Takt, sonst angelehnt. Texte `datagen/MimicLang`,
 Klänge `tools/audio/creature_sounds.py` (Gurgeln, Zuschnappen, Brüllen, Schmerz, Tod, Trippeln, Gold kauen, Knarren), Spawn-Ei
 `tools/items_eggs.py`. Erfolge `adventure/mimic` (besiegen), `adventure/mimic_tame`. Spieltests `mimic_disguise` (erscheint als Truhe,
