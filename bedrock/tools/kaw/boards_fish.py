@@ -163,6 +163,7 @@ def bag(ctx) -> Board:
     ground = cut(0, 0, 196, 186)
     b = Board("beutel", "§w§m", ground, size=ground.size)
     b.ink = INK
+    b.backed()
     b.put({"titel": {"type": "label", "layer": 3, "text": "#title_text", "localize": False, "color": share((255, 233, 168)), "shadow": True, "size": [120, 10], "text_alignment": "center", **CORNER, "offset": [38, 10],
                      "bindings": [{"binding_name": "#title_text", "binding_condition": "always"}]}})
     b.words("stufe", 13, 26, 70, color=SEA, lines=1)

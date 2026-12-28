@@ -70,9 +70,9 @@ export function latestOf(entity) {
   }
   return last && { player: last.player, ago: system.currentTick - last.at };
 }
-/** So lange (Ticks) weiß das Spiel selbst noch, dass ein Spieler ein Wesen traf – gemessen, und in Java ebenso: Fällt es danach durch einen anderen, gibt es weder Kugeln noch die Beute,
- *  die es nur für Spieler gibt. Dann legen craft/wisdom.js und mobs/spoils.js sie hin. */
-export const REMEMBERED = 100;
+/** So lange (Ticks) weiß das Spiel selbst noch, dass ein Spieler ein Wesen traf: zwanzig Sekunden (in Java nur fünf; hier am 28.12. gemessen, tests/mitgekaempft.js). Fällt es danach durch
+ *  einen anderen, gibt es weder Kugeln noch die Beute, die es nur für Spieler gibt. Dann legen craft/wisdom.js und mobs/spoils.js sie hin – vorher käme beides doppelt. */
+export const REMEMBERED = 400;
 /** Zählt dieser Tod überhaupt jemandem außer dem, der ihn herbeiführte? */
 export const earned = cause => !NOBODY.has(cause);
 

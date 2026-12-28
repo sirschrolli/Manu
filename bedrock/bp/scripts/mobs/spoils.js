@@ -47,7 +47,7 @@ on("enemy_killed", ({ player, entity, id, weapon }) => {
 });
 /** Eigene Wesen, die etwas nur für Spieler fallen lassen (loot_tables/entities/<name>.player.json: dieselben Würfe ohne die Bedingung) */
 const RARE = new Set(FOR_PLAYERS);
-// Wer mitgekämpft hat, dem gilt der Sieg auch, wenn eine Wache den letzten Schlag setzt (core/credit.js): Die Münze gibt es dann ebenso, und was das Spiel nach fünf Sekunden nicht mehr
+// Wer mitgekämpft hat, dem gilt der Sieg auch, wenn eine Wache den letzten Schlag setzt (core/credit.js): Die Münze gibt es dann ebenso, und was das Spiel nach zwanzig Sekunden nicht mehr
 // herausrückt, legen wir hin
 on("enemy_fought", ({ entity, id, killer, late }) => {
   if (killer?.typeId === "minecraft:player" || !entity?.isValid || !world.gameRules.doMobLoot) return;

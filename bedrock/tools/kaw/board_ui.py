@@ -227,6 +227,11 @@ class Board:
             image = image.resize(size, Image.NEAREST if image.width <= size[0] else Image.LANCZOS)
         self.image.paste(image, (x, y), image)
 
+    def backed(self) -> None:
+        """Hinter das weiße Kreuz zum Schließen kommt ein kleiner Knopf aus Holz: Auf hellem Papier sähe man es kaum. (Erst aufrufen, wenn `shut` feststeht)"""
+        across, down = self.shut or (0, 0)
+        self.pasted(flat(15, 15, *WOOD["holz"]), self.size[0] - 21 + across, 6 + down)
+
     def said(self, key: str, x, y, w, name=None, layer=2, **style) -> None:
         """Ein fester Text."""
         self.put({f"{name or key.rsplit('.', 1)[-1]}_{len(self.controls)}": next(iter(self.label(w, x=x, y=y, key=key, layer=layer, **style).values()))})

@@ -412,7 +412,7 @@ probe("fenster_brett_hof", async ({ ok, equal, player, dimension, at, wait }) =>
   scene("Turniertafel");
   dimension.setBlockType(beside(-3), "kingdomsatwar:tourney_board");
   seen = await walk(me, () => openLists(me, dimension, beside(-3)), ["tun_tipp"]);
-  ok(seen[0].page.endsWith("§w§o") && says(seen[0], "stand").includes("no_lists") && cell(seen[0], "ritter0")?.icon.includes("gui/arms/") && cell(seen[0], "ruhm11") && seen.length === 2 && cell(seen[1], "meldung"), `die Rangliste und warum es nicht geht: ${JSON.stringify([seen[0].page.slice(-4), says(seen[0], "stand").includes("no_lists"), cell(seen[0], "ritter0")?.icon, !!cell(seen[0], "ruhm11"), seen.length])} ${says(seen[1], "meldung")}`);
+  ok(seen[0].page.endsWith("§w§o") && says(seen[0], "stand").includes("no_lists") && cell(seen[0], "ritter0")?.icon.includes("gui/arms/") && cell(seen[0], "ruhm7") && seen.length === 2 && cell(seen[1], "meldung"), `die Rangliste und warum es nicht geht: ${JSON.stringify([seen[0].page.slice(-4), says(seen[0], "stand").includes("no_lists"), cell(seen[0], "ritter0")?.icon, !!cell(seen[0], "ruhm7"), seen.length])} ${says(seen[1], "meldung")}`);
   dimension.setBlockType(beside(-3), "air");
   // ---- die Steckbrieftafel und der Steckbrief in der Hand
   if (dimension.id === "minecraft:overworld") {

@@ -166,6 +166,7 @@ def poster(ctx) -> Board:
     b = Board("steckbrief", "§w§q", ground, size=ground.size)
     b.ink = PAPER_INK
     b.shut = [-4, 5]
+    b.backed()
     b.said(f"{WANTED}.title", 4, 11, 168, color=RED, align="center", scale=2.2, lines=1)
     b.picture("bild", 56, 38, 64, 64)
     b.words("name", 8, 107, 160, high=12, align="center", scale=1.15, lines=1)

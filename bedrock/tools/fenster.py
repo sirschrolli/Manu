@@ -95,7 +95,7 @@ class Painter:
                 for child in node.children:
                     if child.name in {v for v in states.values() if v} and child.name != now:
                         child.visible = False
-        brush = jsonui.Painter(self.rp, zoom)
+        brush = jsonui.Painter(self.rp, zoom, [SAMPLES])                          # (wie Mojangs Rollbalken geteilt sind, steht neben ihren Bildern)
         brush.picture = self.picture
         brush.paint(canvas, root)
         for line in sorted(brush.problems | set(jsonui.trouble)):

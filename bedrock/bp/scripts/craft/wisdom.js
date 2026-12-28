@@ -38,7 +38,7 @@ world.afterEvents.entityDie.subscribe(guard("Erfahrung", ({ deadEntity: dead, da
   if (!dead.isValid || isPlayer(dead) || dead.hasTag(SUMMONED) || dead.hasTag(TAG.boss)) return;
   const killer = culprit(damageSource);
   if (isPlayer(killer)) return addXp(killer, xpOf(dead), dead.dimension, dead.location, dead);
-  // Setzt eine Wache oder das Feuer den letzten Schlag, gelten die Kugeln dem, der ihn zuletzt selbst traf (Java: KillCredit.onDeath, seit 1.1.2). Nach fünf Sekunden legt sie das Spiel
+  // Setzt eine Wache oder das Feuer den letzten Schlag, gelten die Kugeln dem, der ihn zuletzt selbst traf (Java: KillCredit.onDeath, seit 1.1.2). Nach zwanzig Sekunden legt sie das Spiel
   // nicht mehr selbst hin
   const last = earned(damageSource.cause) ? latestOf(dead) : undefined;
   if (last) addXp(last.player, xpOf(dead), dead.dimension, dead.location, dead, last.ago > REMEMBERED);

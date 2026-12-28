@@ -43,6 +43,7 @@ def pigeon(ctx) -> Board:
                      b.label(67, x=26, y=2, layer=5, lines=1), rule=FILLED, layer=3))
         b.words(f"wer{i}_weg", x + 26, y + 11, 67, high=17, color=faded, scale=.8, lines=2, layer=9)
     b.shut = [-36, 2]                                                                # (oben rechts klebt das Siegel)
+    b.backed()
     b.said(f"{PIGEON}.hint", 34, 178, 164, color=faded, align="center", scale=.8, lines=2)
     b.knob("davor", 18, 178, 14, 12, icon=(f"{HOME}/zeichen_links", 6))
     b.knob("danach", 200, 178, 14, 12, icon=(f"{HOME}/zeichen_rechts", 6))
