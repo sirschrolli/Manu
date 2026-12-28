@@ -246,16 +246,38 @@ probe("schloss_zu_zweit", async ({ ok, equal, player, dimension, at, wait }) => 
   // Der Freund schaut in ein offenes Fass: Solange lässt es sich nicht verschließen – sonst behielte er das verschlossene vor sich offen
   unlock(block());
   mine.setItem(0, new ItemStack(LOCK));
+  theirs.clearAll();
+  const doors = [], up = world.afterEvents.blockContainerOpened.subscribe(({ block: b }) => doors.push(`auf ${b.typeId}`)), down = world.afterEvents.blockContainerClosed.subscribe(({ block: b }) => doors.push(`zu ${b.typeId}`));
   await wait(2);
   await does("interactBlock", spot, "North");
   await wait(6);
+  const lid = () => block().permutation.getState(block().typeId === LOCKED ? "kaw:open" : "open_bit"), tries = () => [lock(me, spotIn(dimension, spot), PIN), block().typeId, inBag(mine).barrel_lock ?? 0];
+  say(`Zuschauer an Minecrafts Fass: ${JSON.stringify(doors)}, Deckel ${lid()}`);
+  // (macht der Probenspieler Minecrafts Fass gar nicht auf, öffnen wir ihm den Deckel, wie es das Spiel täte)
+  if (!lid() && !doors.length) block().setPermutation(block().permutation.withState("open_bit", true));
   answers(me, [...PINS, 11]);
   click(me);
   await wait(20);
-  equal([block().typeId, lock(me, spotIn(dimension, spot), PIN), inBag(mine).barrel_lock], [BARREL, false, 1], "solange jemand hineinschaut, wartet das Schloss");
+  equal(tries(), [false, BARREL, 1], "solange jemand hineinschaut, wartet das Schloss");
   await does("leave");
   await wait(5);
-  equal([lock(me, spotIn(dimension, spot), PIN), block().typeId, inBag(bagOf(block()))], [true, LOCKED, { diamond: 40 }], "danach geht es");
+  equal([tries(), inBag(bagOf(block()))], [[true, LOCKED, 0], { diamond: 40 }], "danach geht es");
+  // Ein Gast, der die PIN kennt, öffnet es: Der Deckel steht offen, bis er geht – und solange er hineinschaut, lässt sich kein neues Schloss anbringen
+  const { me: guest, act: guests } = await player({ at: { x: at.x + 3.5, y: at.y, z: at.z + 0.5 } });
+  check(guest, block(), PIN);
+  doors.length = 0;
+  await guests("interactBlock", spot, "North");
+  await wait(6);
+  const seen = [doors[0], lid()];
+  unlock(block());
+  mine.setItem(0, new ItemStack(LOCK));
+  await wait(2);
+  equal([seen, tries()], [[`auf ${LOCKED}`, true], [false, BARREL, 1]], "aufgeschlossen, während der Gast hineinschaut: nicht gleich wieder zu");
+  await guests("leave");
+  await wait(5);
+  equal([tries(), lid(), inBag(bagOf(block())), near(dimension, spot).length], [[true, LOCKED, 0], false, { diamond: 40 }, 0], "der Gast ist fort");
+  world.afterEvents.blockContainerOpened.unsubscribe(up);
+  world.afterEvents.blockContainerClosed.unsubscribe(down);
   block().setType("minecraft:air");
   for (const entity of near(dimension, spot, 12)) entity.remove();
 }, { seconds: 60 });
@@ -551,7 +573,7 @@ probe("schloss_pin", async ({ ok, equal, player, dimension, at, wait }) => {
     say(`${windows}: Gast ohne PIN ${JSON.stringify(doors)}, Deckel ${block().permutation.getState("kaw:open")}`);
     equal([doors.filter(text => text.startsWith("Gast")), block().typeId, block().permutation.getState("kaw:open"), lockOf(block())?.pin, inBag(bagOf(block())), near(dimension, spot).length],
       [["Gast auf", "Gast zu"], LOCKED, false, 4709, { diamond: 12 }, 0], `${windows}: ohne PIN fällt der Deckel zu`);
-    // Mit der PIN bleibt es offen – und schließt sich, wenn er die Welt verlässt
+    // Mit der PIN bleibt es offen – auch, wenn er die Welt verlässt, solange der erste noch hineinschaut (dass der Deckel nach dem Letzten zufällt, prüft schloss_deckel)
     equal(check(guest.me, block(), 4709), "right", `${windows}: der Gast weiß die PIN`);
     doors.length = 0;
     await guest.act("interactBlock", spot, "North");
@@ -559,7 +581,7 @@ probe("schloss_pin", async ({ ok, equal, player, dimension, at, wait }) => {
     const opened = [doors.filter(text => text.startsWith("Gast")), block().permutation.getState("kaw:open")];
     await guest.act("leave");
     await wait(10);
-    equal([opened, block().permutation.getState("kaw:open"), inBag(bagOf(block()))], [[["Gast auf"], true], false, { diamond: 12 }], `${windows}: der Gast geht, der Deckel fällt zu`);
+    equal([opened, block().permutation.getState("kaw:open"), inBag(bagOf(block()))], [[["Gast auf"], true], true, { diamond: 12 }], `${windows}: der Gast geht, der erste schaut noch hinein`);
     // Abnehmen
     answers(me, windows === "plain" ? [["4709"], 1] : [3, 6, ZERO, 8, OFF]);
     equal([await click(undefined, 30), block().typeId, inBag(bagOf(block())), inBag(bag).barrel_lock], [true, BARREL, { diamond: 12 }, 3], `${windows}: Schloss abgenommen`);
@@ -570,6 +592,26 @@ probe("schloss_pin", async ({ ok, equal, player, dimension, at, wait }) => {
   hears[0].unsubscribe(up);
   hears[1].unsubscribe(down);
 }, { seconds: 90 });
+
+probe("schloss_deckel", async ({ ok, equal, player, dimension, at, wait }) => {
+  // Zwei schauen hinein, einer geht, der andere geht: Erst dann fällt der Deckel zu
+  const { me } = await player(), first = await player({ at: { x: at.x + 3.5, y: at.y, z: at.z + 0.5 } }), second = await player({ at: { x: at.x + 1.5, y: at.y, z: at.z + 0.5 } });
+  const spot = { x: at.x + 2, y: at.y, z: at.z + 2 }, lids = [], lid = () => lids.push(dimension.getBlock(spot).permutation.getState("kaw:open"));
+  ok(shut(me, dimension, spot, { 0: new ItemStack("minecraft:diamond", 40) }), "ließ sich nicht verschließen");
+  lid();
+  for (const guest of [first, second]) {
+    equal(check(guest.me, dimension.getBlock(spot), PIN), "right", "die PIN");
+    await guest.act("interactBlock", spot, "North");
+    await wait(6);
+    lid();
+  }
+  for (const guest of [first, second]) {
+    await guest.act("leave");
+    await wait(6);
+    lid();
+  }
+  equal([lids, inBag(bagOf(dimension.getBlock(spot)))], [[false, true, true, true, false], { diamond: 40 }], "der Deckel: zu, zwei schauen hinein, einer geht, beide sind fort");
+}, { seconds: 30 });
 
 probe("schloss_fehler", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player(), { me: friend } = await player(), spot = { x: at.x + 2, y: at.y, z: at.z + 2 }, own = { x: at.x + 2, y: at.y, z: at.z - 2 }, block = p => dimension.getBlock(p);

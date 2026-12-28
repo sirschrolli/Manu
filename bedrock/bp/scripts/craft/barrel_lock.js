@@ -118,23 +118,24 @@ function unpack(block) {
   for (const stack of stacks) drop(block, box.addItem(stack));
 }
 
-/** Schaut gerade ein anderer in dieses Fass? Den Deckel zuschlagen kann ihm kein Script, er behielte auch das verschlossene vor sich offen: Dann wartet das Schloss, bis er fertig ist. */
-function peeked(player, spot) {
+/** Schaut gerade ein anderer in dieses Fass? Den Deckel zuschlagen kann ihm kein Script, er behielte auch das verschlossene vor sich offen: Dann wartet das Schloss, bis er fertig ist.
+ *  (Dass Minecrafts Fass offen steht, zeigt sein Deckel. Wer schon hineinsah, als hier noch ein Schloss hing, steht in `looking`.) */
+function peeked(player, block) {
+  const spot = spotOf(block), near = other => other?.isValid && other.id !== player.id && other.dimension.id === spot.world
+    && Math.hypot(other.location.x - spot.x, other.location.y - spot.y, other.location.z - spot.z) < 12;
+  let busy = block.permutation.getState("open_bit") === true && world.getAllPlayers().some(near);
   for (const [id, own] of looking) {
     if (id === player.id || !same(own, spot)) continue;
-    const other = world.getEntity(id), { x, y, z } = other?.isValid && other.dimension.id === spot.world ? other.location : { x: Infinity, y: 0, z: 0 };
-    if (Math.hypot(x - spot.x, y - spot.y, z - spot.z) < 12) {
-      note(player, "§c", t("kaw.lock.busy"));
-      return true;
-    }
-    looking.delete(id);                                                    // (er ging fort, und das Spiel sagte nichts)
+    if (near(world.getEntity(id))) busy = true;
+    else looking.delete(id);                                               // (er ging fort, und das Spiel sagte nichts)
   }
-  return false;
+  if (busy) note(player, "§c", t("kaw.lock.busy"));
+  return busy;
 }
 /** Bringt ein Schloss mit diesen Ziffern an. Falsch: Es ging nicht (jemand war schneller oder schaut hinein, das Schloss ist nicht mehr da, hier darf man nicht). */
 export function lock(player, spot, pin) {
   const block = at(player, spot), slot = lockIn(player);
-  if (block?.typeId !== BARREL || !slot || !mayBuild(player, block) || peeked(player, spot)) return false;
+  if (block?.typeId !== BARREL || !slot || !mayBuild(player, block) || peeked(player, block)) return false;
   unpack(block);
   opened(player, block, false);                                            // (liegt noch ein Zettel für geborgte Beute darin, wird er jetzt zu dieser Beute)
   swap(block, BlockPermutation.resolve(LOCKED, { [FACING]: block.permutation.getState("facing_direction") ?? 1 }));
@@ -297,7 +298,7 @@ export function used(event) {
   soon(() => {
     if (!player.isValid || player.getGameMode() === GameMode.Spectator) return undefined;
     const there = at(player, spot);
-    if (fresh) return there?.typeId === BARREL && mayBuild(player, there) && !peeked(player, spot) ? choose(player, spot) : undefined;
+    if (fresh) return there?.typeId === BARREL && mayBuild(player, there) && !peeked(player, there) ? choose(player, spot) : undefined;
     if (!isLocked(there)) return undefined;
     if (!lockOf(there)) return unlock(there);                               // (ein Befehl stellte es hin: Es ist niemandes)
     return waits(player) ? patience(player) : enter(player, spot);
