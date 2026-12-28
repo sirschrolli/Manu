@@ -37,14 +37,32 @@ word = {"binding_name": "#form_button_text", "binding_type": "collection", "bind
 filled = [word, {"binding_type": "view", "binding_condition": "always", "source_property_name": "(not (#form_button_text = ''))", "target_property_name": "#visible"}]
 
 
+def wider(image: Image.Image, wide: int) -> Image.Image:
+    """Breiter: In der Mitte kommt ein Stück von dort noch einmal. (Die goldenen Punkte der Kopfleiste stehen drei auseinander; 84 = 28 × 3, so laufen sie durch und bleiben mittig.)"""
+    more, half = wide - image.width, image.width // 2
+    out = Image.new("RGB", (wide, image.height))
+    out.paste(image.crop((0, 0, half, image.height)), (0, 0))
+    out.paste(image.crop((half - more // 2, 0, half - more // 2 + more, image.height)), (half, 0))
+    out.paste(image.crop((half, 0, image.width, image.height)), (half + more, 0))
+    return out
+
+
+def rows(image: Image.Image, wanted) -> Image.Image:
+    """Ein Bild aus diesen Zeilen von `image`: Holz und Leder laufen waagerecht, da fällt eine eingeschobene Zeile nicht auf."""
+    out = Image.new("RGB", (image.width, len(wanted)))
+    for y, source in enumerate(wanted):
+        out.paste(image.crop((0, source, image.width, source + 1)), (0, y))
+    return out
+
+
 def art(ctx) -> None:
     book = Image.open(ctx.source(f"assets/{MOD}/textures/gui/kitchen/book.png")).convert("RGB")
     two, one = book.crop((0, 0, 316, 222)), book.crop((0, 270, 316, 492))
-    base = stretched(one, WINDOW, 24)
-    wide, high = WINDOW
+    two.paste(two.getpixel((60, 201)), (130, 201, 156, 202))                                      # (hier stand dort der Balken auf dem Brett)
+    base = Image.new("RGB", WINDOW)
+    base.paste(rows(wider(one, WINDOW[0]), [*range(0, 210), 208, 207, 206]), (0, 0))
+    base.paste(rows(wider(two, WINDOW[0]), [*range(201, 212), *range(8, 19), 9, *range(212, 222)]), (0, FOOT))      # unten: das Brett für „Zurück“, höher als dort
     base.paste(stretched(two.crop((135, 40, 151, 180)), (16, FOOT - TOP), 4), (POST, TOP))
-    plank = stretched(two.crop((0, 201, 316, 222)), (wide, high - FOOT), 10)                      # unten: das Brett für „Zurück“
-    base.paste(plank, (0, FOOT))
     pen = ImageDraw.Draw(base)
     pen.rectangle((14, 29, 61, 76), fill=(20, 13, 9), outline=(99, 68, 39))                       # das Feld, in dem das Gericht liegt
     pen.rectangle((15, 30, 60, 75), outline=(10, 6, 4))

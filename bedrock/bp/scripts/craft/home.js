@@ -167,11 +167,11 @@ export async function showHome(player, block, d, back, amount = 1, pressed = und
   }
   const step = (name, by) => {
     const next = clamp(loads + by, 1, Math.max(1, can));
-    return next === loads ? undefined : { text: by > 0 ? `+${by}` : `−${-by}`, run: again(next, COOK[name]) };
+    return next === loads ? undefined : { text: by > 0 ? `+${by}` : `${by}`, run: again(next, COOK[name]) };
   };
   const cells = [];
   cells[COOK.dish] = { icon: picture(d.item), text: join("§f", homeName(d), "\n§7", t("kitchen.kingdomsatwar.home")) };
-  cells[COOK.game] = { icon: `textures/kaw/gui/spiel/zeichen_${Object.keys(GAMES).indexOf(d.game)}`, text: join(gameName(d), "§7 · ", where(d)) };
+  cells[COOK.game] = { icon: `textures/kaw/gui/spiel/zeichen_${Object.keys(GAMES).indexOf(d.game)}`, text: gameName(d) };
   d.needs.forEach((need, i) => void (cells[COOK.needs + i] = { icon: pictureOf(need, have), text: needLine(need, loads, have) }));
   cells[COOK.less10] = step("less10", -10);
   cells[COOK.less] = step("less", -1);
