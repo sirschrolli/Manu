@@ -72,8 +72,8 @@ export function latestOf(entity) {
 }
 /** So lange (Ticks) weiß das Spiel selbst noch, dass ein Spieler ein Wesen traf: zwanzig Sekunden (in Java nur fünf; hier am 28.12. auf den Tick gemessen, tests/mitgekaempft.js). Fällt es
  *  danach durch einen anderen, gibt es weder Kugeln noch die Beute, die es nur für Spieler gibt. Dann legen craft/wisdom.js und mobs/spoils.js sie hin – vorher käme beides doppelt. Die Beute
- *  fällt mit dem Tod, die Kugeln erst, wenn das Wesen eine Sekunde später vergeht: Für sie endet es darum um so viel früher. */
-export const REMEMBERED = 400, ORBS_REMEMBERED = REMEMBERED - 20;
+ *  fällt mit dem Tod, die Kugeln erst, wenn das Wesen eine Sekunde später vergeht (im 21. Tick): Für sie endet es darum um so viel früher. */
+export const REMEMBERED = 400, ORBS_REMEMBERED = REMEMBERED - 21;
 /** Zählt dieser Tod überhaupt jemandem außer dem, der ihn herbeiführte? */
 export const earned = cause => !NOBODY.has(cause);
 
