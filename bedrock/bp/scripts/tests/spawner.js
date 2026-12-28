@@ -35,13 +35,15 @@ async function chambers({ dimension, at, wait }, list) {
     },
   };
 }
-/** Setzt einen Spawner und stellt ihn mit einem Ei ein: Nach einer Sekunde ruft er zum ersten Mal. */
+/** Setzt einen Spawner und stellt ihn mit einem Ei ein: Nach einer Sekunde ruft er zum ersten Mal. (Ein Probenspieler kann nur etwa alle zehn Ticks etwas benutzen: Ohne die
+ *  Pause danach griff das Ei beim nächsten nicht, und der Käfig blieb leer.) */
 async function cage({ dimension, wait }, { me, act }, { x, y, z, kind }) {
   dimension.setBlockType({ x, y, z }, CAGE);
   me.teleport({ x: x + 2.5, y, z: z + 0.5 });
   await wait(1);
-  me.getComponent("minecraft:inventory").container.setItem(0, new ItemStack(`${kind}_spawn_egg`, 8));
+  me.getComponent("minecraft:inventory").container.setItem(0, new ItemStack(`${kind.replace("_v2", "")}_spawn_egg`, 8));
   await act("useOnBlock", 0, { x, y, z }, "East");
+  await wait(11);
 }
 
 /** Bis zu welchem Licht ruft das Spiel selbst? In jeder Kammer fällt es von einer Ecke her gleichmäßig ab: bei den Arten, die nur im Finstern kommen, auf mehr als der
@@ -70,10 +72,11 @@ async function measure(tools, kinds, rounds) {
     close();
   }
 }
-probe("Spawner des Spiels", tools => measure(tools, ["zombie", "skeleton", "cave_spider", "spider", "blaze", "magma_cube"], 12), { seconds: 120 });
-probe("Spawner des Spiels, die übrigen", tools => measure(tools, ["silverfish", "creeper", "husk", "stray", "enderman", "kingdomsatwar:crystal_crawler"], 12), { seconds: 120 });
+probe("Spawner des Spiels", tools => measure(tools, ["zombie", "skeleton", "cave_spider", "spider", "blaze", "magma_cube"], 8), { seconds: 100 });
+probe("Spawner des Spiels, zweiter Teil", tools => measure(tools, ["silverfish", "creeper", "husk", "stray", "enderman", "kingdomsatwar:crystal_crawler"], 8), { seconds: 100 });
+probe("Spawner des Spiels, dritter Teil", tools => measure(tools, ["bogged", "witch", "drowned", "zombie_villager_v2"], 8), { seconds: 80 });
 
-// Nachts im Freien gibt es kein Licht außer dem des Himmels (4)
+// Nachts im Freien gibt es kein Licht außer dem des Himmels (4): Das stört ihn nicht
 probe("Spawner des Spiels, nachts im Freien", async ({ ok, player, dimension, at, wait }) => {
   const builder = await player({ mode: "Creative", at: { x: at.x + 0.5, y: at.y, z: at.z + 0.5 } }), y = Math.floor(at.y), before = world.getAbsoluteTime(), seen = [];
   const listener = world.afterEvents.entitySpawn.subscribe(({ entity }) => {
@@ -94,13 +97,33 @@ probe("Spawner des Spiels, nachts im Freien", async ({ ok, player, dimension, at
       await wait(2);
     }
     say(`nachts im Freien: ${seen.length} gerufen [Art, Licht, Himmel]`, seen.slice(0, 6), "Licht dort", dimension.getLightLevel({ x: at.x, y, z: at.z }), dimension.getSkyLightLevel({ x: at.x, y, z: at.z }));
-    ok(true, "gemessen");
+    ok(seen.length > 0, "nachts im Freien ruft er selbst");
+    // Darum hält sich das Script dort zurück; am Tag ruft es (dieser Käfig ist leer: Von selbst kommt hier niemand)
+    const [spot] = spots, { me } = await player({ name: "Nachtwache", at: { x: at.x + 0.5, y: at.y, z: at.z + 0.5 } });
+    me.addEffect("resistance", 2400, { amplifier: 4, showParticles: false });
+    dimension.setBlockType({ x: spot.x, y, z: spot.z }, CAGE);
+    learn(dimension, spot, "minecraft:zombie");
+    const calls = async () => {
+      seen.length = 0;
+      for (let i = 0; i < 4; i++) {
+        awake();
+        await wait(22);
+      }
+      return seen.length;
+    };
+    await wait(25);
+    const night = await calls();
+    world.setAbsoluteTime(Math.floor(before / 24000) * 24000 + 6000);
+    await wait(10);
+    const day = await calls();
+    ok(night === 0 && day > 0, `im Freien ruft das Script nur am Tag: nachts ${night}, mittags ${day}`);
+    dimension.setBlockType({ x: spot.x, y, z: spot.z }, "minecraft:air");
   } finally {
     world.afterEvents.entitySpawn.unsubscribe(listener);
     mobs().forEach(entity => entity.remove());
     world.setAbsoluteTime(before);
   }
-}, { seconds: 80 });
+}, { seconds: 90 });
 
 probe("Spawner bei Licht", async tools => {
   const { equal, ok, player, dimension, at, wait } = tools, builder = await player({ name: "Bauherr", mode: "Creative", at: { x: at.x + 0.5, y: at.y + 6, z: at.z + 0.5 } });

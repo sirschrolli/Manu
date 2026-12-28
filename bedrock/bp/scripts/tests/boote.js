@@ -12,7 +12,7 @@ probe("Boote im Urmeer", async ({ ok, equal, player, dimension, at, wait }) => {
   const x = Math.floor(at.x) + 4, y = Math.floor(at.y), z = Math.floor(at.z) + 4;
   const fill = (a, b, what) => dimension.runCommand(`fill ${a.join(" ")} ${b.join(" ")} ${what}`);
   const items = () => dimension.getEntities({ type: "minecraft:item", location: { x: x + 4, y, z: z + 4 }, maxDistance: 14 });
-  const { me } = await player({ at: { x: at.x - 6.5, y: at.y, z: at.z - 6.5 } });
+  const { me, act } = await player({ at: { x: at.x - 6.5, y: at.y, z: at.z - 6.5 } });
   items().forEach(item => item.remove());
   // Ein Becken, acht tief: Der Spiegel liegt auf der Höhe der Platte
   fill([x, y - 9, z], [x + 8, y - 1, z + 8], "stone");
@@ -76,6 +76,27 @@ probe("Boote im Urmeer", async ({ ok, equal, player, dimension, at, wait }) => {
       took += 2;
     }
     ok(took >= FILLING - 4 && took <= FILLING + 8, `an Land zerbricht es nach ${took} Ticks`);
+    // Setzen: Anderswo entsteht ein Boot, hier bleibt es in der Hand. (Ein Probenspieler löst nur `itemUse` aus; entsteht auch anderswo keins, prüft das hier nichts)
+    const hand = me.getComponent("minecraft:inventory").container, boats = () => dimension.getEntities({ type: "minecraft:boat", location: at, maxDistance: 24 });
+    const launch = async () => {
+      const seen = [];
+      for (const way of [() => act("use", 0), () => act("useOnBlock", 0, { x: x + 4, y: y - 1, z: z + 2 }, "Up")]) {
+        hand.setItem(0, new ItemStack("minecraft:oak_boat"));
+        me.teleport({ x: x + 4.5, y, z: z + 0.5 }, { facingLocation: { x: x + 4.5, y: y - 1, z: z + 2.5 } });
+        await wait(12);
+        await way();
+        await wait(4);
+        seen.push(boats().length, hand.getItem(0)?.amount ?? 0);
+        boats().forEach(entity => entity.remove());
+      }
+      return seen;
+    };
+    SEAS.delete(HERE);
+    const elsewhere = await launch();
+    SEAS.add(HERE);
+    const there = await launch();
+    say("gesetzt [Boote, noch in der Hand] in die Luft und auf das Wasser getippt: anderswo", elsewhere, "im Urmeer", there);
+    ok(there[0] === 0 && there[1] === 1, `im Urmeer bleibt das Boot in der Hand: ${there}`);
   } finally {
     SEAS.delete(HERE);
     items().forEach(item => item.remove());

@@ -96,8 +96,11 @@ function roomy(dimension, { x, y, z }, [wide, high]) {
     return block && !block.isLiquid && !isFirm(block);
   })));
 }
-/** Ist es dem Spawner des Spiels an dieser Stelle zu hell? */
-const glaring = (dimension, spot, id) => dimension.getLightLevel(spot) >= silentFrom(id);
+/** Ist es dem Spawner des Spiels an dieser Stelle zu hell? Der Himmel stört ihn erst am Tag: Nachts im Freien (Licht 4) ruft er selbst. */
+function glaring(dimension, spot, id) {
+  const light = dimension.getLightLevel(spot), from = silentFrom(id);
+  return light >= (light > dimension.getSkyLightLevel(spot) ? from : Math.max(from, 8));
+}
 /** Ruft einmal an die hellen Plätze um diesen Käfig; gibt zurück, ob er danach ruht (sonst versucht er es gleich wieder, wie in Java). */
 function call(dimension, at, id) {
   const { x, y, z } = at;
