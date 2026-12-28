@@ -8,7 +8,7 @@ import { G as SIGNS } from "../data/town_glyphs.js";
 import { commas, effectText } from "../craft/names.js";
 import { note, picture, starsOf } from "./book.js";
 import { whenNext } from "./contest.js";
-import { CHAPTERS, COUNT, HABITATS, RARITIES, species, watersOf } from "./kinds.js";
+import { CHAPTERS, COUNT, HABITATS, RARITIES, idOf, species, watersOf } from "./kinds.js";
 import { logOf, sumsOf } from "./log.js";
 import { HARM, biomeName, fishName, loreOf, rarityColor } from "./stack.js";
 
@@ -31,7 +31,7 @@ const turn = player => player.playSound("item.book.page_turn");
 
 /** `state`: chapter, water (das aufgeschlagene Gewässer), fish (Nummer der Art rechts), at (die Seite der Fächer). */
 export function showBook(player, state = {}) {
-  const log = logOf(player), sums = sumsOf(player), has = number => log.fish[species(number).id], caught = (name, water) => sums[water ? `water/${name}/${water.key}` : `chapter/${name}`] ?? 0;
+  const log = logOf(player), sums = sumsOf(player), has = number => log.fish[idOf(number)], caught = (name, water) => sums[water ? `water/${name}/${water.key}` : `chapter/${name}`] ?? 0;
   if (!state.chapter) {
     // aufgeschlagen wird das erste Kapitel, in dem schon etwas gefangen wurde
     sound(player.dimension, "item.book.page_turn", player.location, { volume: 0.8, pitch: 1.1 });
