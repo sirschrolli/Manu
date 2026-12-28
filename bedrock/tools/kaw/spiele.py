@@ -903,7 +903,7 @@ def fight(ctx) -> tuple:
     line = lambda name, text, y, color, scale, **more: {name: {"type": "label", "text": text, "localize": True, "shadow": False, "color": color, "font_scale_factor": grown(scale), "layer": 2, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [49, y], **more}}
     ink = [round(c / 255, 2) for c in (0x3A, 0x24, 0x14)]
     muted = shade(0x7A6248)
-    advice = told("$rat", 59, 48, 102, 2, muted, 0.75, shadow=False, ignored=lacks("x0_")) | {"$rat|default": "handwerk.spiel.drill.rat.0", "variables": choose({"k1_": {"$rat": "handwerk.spiel.drill.rat.1"}, "k2_": {
+    advice = told("$rat", 59, 46, 102, 2, muted, 0.75, shadow=False, ignored=lacks("x0_")) | {"$rat|default": "handwerk.spiel.drill.rat.0", "variables": choose({"k1_": {"$rat": "handwerk.spiel.drill.rat.1"}, "k2_": {
         "$rat": "handwerk.spiel.drill.rat.2"}}) + [{"requires": f"($is_ps4 and not {lacks('k2_')})", "$rat": "handwerk.spiel.drill.rat.3"}]}
     for key in (*(f"handwerk.spiel.drill.rat.{i}" for i in range(4)), f"gui.{MOD}.fishing.perfect_so_far"):
         told(key, 0, 0, 0, 0, muted)
@@ -913,7 +913,7 @@ def fight(ctx) -> tuple:
         {"karte": picture("fangkarte", 0, 0, 118, 74, 1)}, {"feld": picture("fischfeld", 8, 8, 36, 36, 2)}, {"bild": piece(10, 10, 32, 3, color="$tinte") | {"uv": "$gerade"}},
         line("fremd", "§l? ? ?", 9, ink, 1.0, localize=False, ignored=lacks("u0_")),
         line("rang", "$rang", 21, "$farbe", fit([f"fishing.{MOD}.rarity.{key}" for key in RARITIES], 1.0, 62)), {"schwer": picture("schwer_1er", 49, 33, 39, 7, 2, texture="$schwer")},
-        {"rat": advice}, {"makellos": told(f"gui.{MOD}.fishing.perfect_so_far", 59, 48, 102, 2, muted, 0.75, shadow=False, ignored=lacks("x1_"))}]}
+        {"rat": advice}, {"makellos": told(f"gui.{MOD}.fishing.perfect_so_far", 59, 46, 102, 2, muted, 0.75, shadow=False, ignored=lacks("x1_"))}]}
     gauge = panel(176, 17, 14, 160, 1, [
         {"stand": picture("fangstand", 0, 0, 14, 160, 1)}, {"roehre": panel(4, 5, 6, 150, 2, [{"steigt": slide(0, 0, 1, "ef", 150, [{"leer": picture("fangstand_leer", 0, 0, 6, 150, 1)}, {"kante": picture("lichtkante", 0, 150, 6, 1, 2)}],
                                                                                                           sign=-1)}], clips_children=True)},
