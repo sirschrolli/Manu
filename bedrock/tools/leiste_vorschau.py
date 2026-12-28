@@ -35,8 +35,10 @@ def friends(*rows_, big=1) -> str:
 
 #: Oben links, wenn eben etwas dazukam (in Ruhe steht dort nichts)
 HERO = {"held": schirm.hero(70, 654, 700), "satz": schirm.rows(70, "3 Punkte frei", "+40", "noch 12.085"), "neu": "n10000"}
-VAMPIRE = {"held": "l1000a6x0700t1000", "neu": "n10201", "blut": "b03100210", "satz": "§r§cVAMPIR\n§r§9Nacht – gestärkt\n§r§c+1,6 Schaden · +4 % Tempo · 14 % Lebensraub\n"
-           "§r§7nächster Tropfen verfliegt in 1:55\n§r§4Blutstufe 1 · noch 18 Tropfen  §e1 Punkt frei\n§r"}
+VAMPIRE = {"held": "l1000a6x0700t1000", "neu": "n10200", "blut": "b03100210", "satz": "§rVAMPIR\n§rNacht – gestärkt\n§r+1,6 Schaden · +4 % Tempo · 14 % Lebensraub\n"
+           "§rnächster Tropfen verfliegt in 1:55\n§rBlutstufe 1 · noch 18 Tropfen  §p1 Punkt frei\n§r"}
+BAT = {"held": "l1000a6x0700t1000", "neu": "n00201", "blut": "b03100310", "satz": "§rVAMPIR\n§rNacht – gestärkt\n§r+1,6 Schaden · +4 % Tempo · 14 % Lebensraub\n"
+       "§rnächster Tropfen verfliegt in 1:55\n§rFledermaus – das Blut trägt dich noch 0:45\n§rBlutstufe 1 · noch 18 Tropfen"}
 GROUP = friends((1, 1, 0, 1000, "c", "a", "§6 23 §fAlina", "§734 m"), (2, 0, 450, 1000, "g", "d", "§6 42 §cBruno", "§c30 s  §712 m"), (4, 0, 0, 1000, "x", "h", "§6 61 §fCedric", "§7Der Nether"),
                 (3, 0, 1000, 1000, "x", "c", "§8Dora", "§8nicht da"))
 TALE, ITEM = "Ein Banner im Wind. Von jetzt an\nist dies keine Wildnis mehr.", "§eStadtbanner\n§7Aufstellen gründet deine Siedlung.\nNur du kannst dein Banner abbauen."
@@ -57,6 +59,7 @@ SCENES = {
     "Schlichte Leisten": (["kaw:leistel11c203000a01000§rHeerhaufen von Rabenfels: 7 von 10", schirm.state(**HERO, **rows(47))], "", ""),
     "Marken im Fach": (["kaw:markenm1a0b00000h100001000", schirm.state(**HERO, **rows(47, 0, 23), magie=MANA)], "", ""),
     "Vampir": ([schirm.state(magie=MANA, **VAMPIRE, **rows(47, 0, 23))], "", ""),
+    "Fledermaus": ([schirm.state(**BAT, **rows(47, 0, 23))], "", ""),
     "Eigene Wirkungen": ([schirm.state(**HERO, **rows(20), magie=MANA, wirk="w200000120000002")], "", ""),
     "Alle Wirkungen und eine Meldung": ([TOAST, schirm.state(**HERO, dunU="sand5", dunZ="§e4:50", wirk="w" + "2" * 15)], "", ""),
     "Vergiftet": ([schirm.state(**HERO, **rows(47, 12, 23, "v"), magie=MANA)], "", ITEM),

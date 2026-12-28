@@ -47,14 +47,15 @@ const calmly = ticks => (ticks <= LAST ? ticks : Math.ceil(ticks / 100) * 100);
 answer("hero_panel", ({ player }) => {
   if (!isVampire(player)) return undefined;
   const blood = bloodOf(player), left = nextExpiry(player), last = left > 0 && left < LAST, now = phase(player), sun = burns(player), bat = isBat(player), free = unspent(player);
-  const way = ["§4", pathLine(player), ...(free ? ["  §e", t(free === 1 ? "kaw.hero.hud.point" : "hud.kingdomsatwar.hero.points", free)] : [])];
+  const way = [pathLine(player), ...(free ? ["  §p", t(free === 1 ? "kaw.hero.hud.point" : "hud.kingdomsatwar.hero.points", free)] : [])];
   const carried = bat && mortal(player) ? remaining(player) : 0;
+  // (jede Zeile hat ihre Farbe schon in tools/kaw/leiste.py, `vampire`; hier steht nur, was sich davon abhebt)
   const lines = [
-    [sun ? "§6" : "§c", hud("title")],
-    [now === "day" ? "§6" : now === "night" ? "§9" : "§7", hud(now === "none" ? "timeless" : now)],
-    blood ? ["§c", hud("bonus", decimal(bloodDamage(blood), 1), Math.round(100 * bloodSpeed(blood)), Math.round(100 * drainShare(player)))] : ["§7", hud("hungry")],
-    left > 0 ? [last ? "§c" : "§7", hud("fades", clock(calmly(left)))] : [""],
-    bat ? [mortal(player) && carried < 200 ? "§c" : "§d", mortal(player) ? hud("bat", clock(calmly(carried))) : hud("bat_free")] : way,
+    [sun ? "§6" : "", hud("title")],
+    [hud(now === "none" ? "timeless" : now)],
+    blood ? [hud("bonus", decimal(bloodDamage(blood), 1), Math.round(100 * bloodSpeed(blood)), Math.round(100 * drainShare(player)))] : ["§7", hud("hungry")],
+    left > 0 ? [last ? "§c" : "", hud("fades", clock(calmly(left)))] : [""],
+    bat ? [mortal(player) && carried < 200 ? "§c" : "", mortal(player) ? hud("bat", clock(calmly(carried))) : hud("bat_free")] : way,
     bat ? way : [""],
   ];
   return { share: path(player), drops: [last ? blood - 1 : blood, blood], day: now === "day" ? 1 : now === "night" ? 2 : 3, sun, bat, lines };

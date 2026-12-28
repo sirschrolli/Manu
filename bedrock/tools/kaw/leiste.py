@@ -229,13 +229,19 @@ def vampire(z: float) -> dict:
         {"leer": picture(f"{HUD}/tropfen_leer", ["100%", "100%"], 1, alpha=0.8)}, {"letzter": built(f"tropfen_{i + 1}", "neu", 1, 1, ["100%", "100%"], layer=2)}, {"voll": drops(3, 1 + 2 * i)}]}} for i in (0, 1)]
     way = lambda y: {"type": "panel", **spot(z, 26, y, 75, 0.75), "layer": 6, "controls": [  # noqa: E731
         {"grund": picture(f"{LIGHT}/weiss", ["100%", "100%"], 1, color=[0, 0, 0], alpha=0.5)}, {"stand": strip("blut_weg", 2, "held", 8, 12)}]}
+    # Die Farben von VampireHud sind die Grundfarbe ihrer Zeile (Minecrafts Farbzeichen sind hier zu grell oder zu dunkel); nur was sich abhebt – die Sonne, der letzte Tropfen, freie Punkte –, färbt das Script
+    tone = lambda rgb: [round(int(rgb[i:i + 2], 16) / 255, 3) for i in (0, 2, 4)]  # noqa: E731
+    path, below = tone("D06070"), lambda name, y, color: say(name, 0.75, 26, y, 220, color=color)
+    times = [{f"zeit_{n}": only(say("zeit", 0.75, 69 if n == 3 else 80, 7.4, 90, color=tone(rgb)), "neu", 3, n)} for n, rgb in ((1, "E8B070"), (2, "B8C4E8"), (3, "B0A8B8"))]
+    words = [{"bringt": below("bringt", 38, tone("E8A0A6"))}, {"verfliegt": below("verfliegt", 46, tone("9A90A4"))}, {"stufe": only(below("vier", 54, path), "neu", 5, 0)},
+             {"fliegt": only(below("vier", 54, tone("C8A2FF")), "neu", 5, 1)}, {"stufe_tiefer": only(below("fuenf", 62, path), "neu", 5, 1)}]
     return {"type": "panel", "size": [170 * z, 75 * z], "controls": [
         {"grund": picture(f"{HUD}/dunkel", bilinear=True, alpha=0.6, layer=1, **spot(z, -10, -4, 168, 74))},
         {"schein": picture(f"{LIGHT}/licht", bilinear=True, alpha=0.35, color=[0.75, 0.1, 0.17], layer=2, **spot(z, -2, -3, 32, 32))},
         {"brennt": only(picture(f"{LIGHT}/licht", bilinear=True, alpha=0.6, color=[1, 0.2, 0.12], layer=2, **spot(z, -9, -9, 46, 46)), "neu", 4, 1)},
         {"fledermaus": picture(f"{HUD}/fledermaus", layer=4, **spot(z, 6, 6, 16, 13))},
-        {"titel": say("titel", 1, 26, 6, 44)}, {"sonne": only(picture(f"{HUD}/sonne", layer=4, **spot(z, 68, 6, 9, 9)), "neu", 3, 1)}, {"mond": only(picture(f"{HUD}/mond", layer=4, **spot(z, 68, 6, 9, 9)), "neu", 3, 2)},
-        {"zeit": say("zeit", 0.75, 80, 7.4, 90)}, *rows, *[{name: say(name, 0.75, 26, y, 220)} for name, y in (("bringt", 38), ("verfliegt", 46), ("vier", 54), ("fuenf", 62))],
+        {"titel": say("titel", 1, 26, 6, 44, color=tone("E0303E"))}, {"sonne": only(picture(f"{HUD}/sonne", layer=4, **spot(z, 68, 6, 9, 9)), "neu", 3, 1)}, {"mond": only(picture(f"{HUD}/mond", layer=4, **spot(z, 68, 6, 9, 9)), "neu", 3, 2)},
+        *times, *rows, *words,
         {"pfad": only(way(62.2), "neu", 5, 0)}, {"pfad_tiefer": only(way(70.2), "neu", 5, 1)}]}
 
 

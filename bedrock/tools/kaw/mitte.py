@@ -13,7 +13,7 @@ ihr eigenes Fach (anzeigen.py `BOXES`), und jede Nachricht sagt vorn mit einer Z
                                                an der Schnellleiste). In Truhen und im Gepäck geht das nicht: Dort setzte das Spiel dafür jede Beschreibung in jedem Bild neu zusammen
 
 Ein Gesicht kennt Bedrock von niemandem: Jeder Freund bekommt eines von acht gemalten, immer dasselbe (story/group.js)."""
-from PIL import Image
+from PIL import Image, ImageChops
 
 from .anzeigen import at, awake, cut, label, own, picture, read, rest, shown, some
 from .common import MOD
@@ -100,6 +100,10 @@ def pictures(ctx) -> dict:
     fine, out["pfeil_x"] = sprite("arrow").resize((88, 88), Image.NEAREST), Image.new("RGBA", (22, 22))
     for i, letter in enumerate(LETTERS):
         out[f"pfeil_{letter}"] = fine.rotate(-22.5 * i, Image.BICUBIC).resize((22, 22), Image.LANCZOS)
+    # die Strahlen des Kombo-Schlags: Java rechnet sie als Licht dazu, hier wird ihre Helligkeit zur Deckkraft
+    rays = Image.open(ctx.source(f"assets/{MOD}/textures/gui/sprites/hero/rays.png")).convert("RGBA")
+    out["strahlen"] = Image.new("RGBA", rays.size, (255, 255, 255, 0))
+    out["strahlen"].putalpha(ImageChops.multiply(rays.convert("L"), rays.getchannel("A")))
     # die Marken im Fach (RuneClient, CurseClient)
     signs = Image.open(ctx.source(f"assets/{MOD}/textures/gui/rune_forge.png")).convert("RGBA")
     out |= {"marke_0": Image.new("RGBA", (7, 9)), "marke_fluch": Image.open(ctx.source(f"assets/{MOD}/textures/gui/sprites/curse/mark.png")).convert("RGBA")}
@@ -184,7 +188,7 @@ def soldier(z: float) -> dict:
 def combo(z: float) -> dict:
     """Die Kombo: Mit jedem Wechsel springt sie hervor, darunter läuft die Zeit ab, in der der andere zuschlagen muss; beim achten Hieb entlädt sie sich mit Strahlen."""
     name = next(size for size, (one, _) in SIZES.items() if one == z)
-    text = {**label("kombo", rest(4), 1.25 * z, layer=4, size=["default", "default"], **at("top_middle"))}
+    text = {**label("kombo", rest(4), 1.25 * z, layer=4, size=["default", "default"], color=[1, 0.88, 0.56], **at("top_middle"))}          # (Gold ist die Grundfarbe; Orange und Rot sagt das Script)
     return {"type": "panel", "size": [200 * z, 14 * z], "layer": 13, "controls": [{"text": text}, *[{f"hieb_{turn}": built(f"hieb_{name}", "kombo", 2, turn, ["100%", "100%"])} for turn in (1, 2)]]}
 
 
@@ -195,9 +199,10 @@ def blow(z: float) -> dict:
     normal = {"type": "panel", "size": ["100%", "100%"], "controls": [
         {"schein": part("licht", [62 * z, 62 * z], 0, -25, color=[1, 0.6, 0.2], alpha="@kaw_mitte.verglueht")},
         {"zeit": part("weiss", [44 * z, z], 3, 14, color=[1, 0.72, 0.3], alpha=0.85, anims=[f"@kaw_mitte.laeuft_ab_{'gross' if z > 1 else 'klein'}"])}]}
-    burst = {"type": "panel", "size": ["100%", "100%"], "controls": [
-        {"strahlen": part("strahlen_a", [150 * z, 150 * z], 0, -69, color=[1, 0.72, 0.28], alpha="@kaw_mitte.vergeht")},
-        {"ring": part("ring", [150 * z, 150 * z], 1, -69, color=[1, 0.84, 0.45], alpha="@kaw_mitte.verglueht")}]}
+    size = "gross" if z > 1 else "klein"                                  # Strahlen und Ring wachsen um die Mitte der Schrift
+    burst = {"type": "panel", "size": [0, 0], **at("top_middle", 0, 5 * z), "controls": [
+        {"strahlen": picture(f"{HUD}/strahlen", [60 * z, 60 * z], 0, bilinear=True, color=[1, 0.69, 0.25], alpha="@kaw_mitte.vergeht", anims=[f"@kaw_mitte.strahlt_{size}"])},
+        {"ring": picture(f"{LIGHT}/ring", [20 * z, 20 * z], 1, bilinear=True, color=[1, 0.82, 0.44], alpha="@kaw_mitte.verglueht", anims=[f"@kaw_mitte.weitet_{size}"])}]}
     return awake({"type": "panel", "size": ["100%", "100%"], "controls": [{"hieb": digit("kombo", 3, 0, normal)}, {"schlag": digit("kombo", 3, 1, burst)}]})
 
 
@@ -250,6 +255,7 @@ def screen() -> dict:
     parts = []
     for size, (z, n) in SIZES.items():
         ui[f"laeuft_ab_{size}"] = moves("size", [44 * z, z], [0, z], 2.5, "linear")
+        ui[f"strahlt_{size}"], ui[f"weitet_{size}"] = moves("size", [60 * z] * 2, [150 * z] * 2, 0.5, "linear"), moves("size", [20 * z] * 2, [150 * z] * 2, 0.5, "out_cubic")
         ui[f"hieb_{size}"] = blow(z)
         for name, make, place in (("gruppe", friends, at("top_left", 0, 48 * z)), ("soldat", soldier, {"anchor_from": "center", "anchor_to": "top_middle", "offset": [0, 14 * z]}),
                                   ("kombo", combo, {"anchor_from": "center", "anchor_to": "top_middle", "offset": [0, 26 * z]}), ("hilfe", helping, {"anchor_from": "center", "anchor_to": "top_middle", "offset": [0, 18 * z]}),

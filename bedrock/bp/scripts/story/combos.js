@@ -78,8 +78,8 @@ function unleash(player, victim, splash) {
 /** Spieler -> Tick, in dem die Zahl verschwindet */
 const shown = new Map();
 function show(player, hits, burst) {
-  // von Gold über Orange nach Rot, je höher die Kombo
-  const color = burst ? "§e" : hits < 4 ? "§e" : hits < 6 ? "§6" : "§c";
+  // von Gold (die Grundfarbe der Zeile) über Orange nach Rot, je höher die Kombo
+  const color = burst || hits < 4 ? "§r" : hits < 6 ? "§6" : "§c";
   // vorn auf festen Stellen (tools/kaw/mitte.py): die Größe, der wievielte Hieb (im Wechsel, damit die Bewegung von vorn beginnt), ob sie sich entlädt
   mark(player, FIELD, [`k${large(player) ? 1 : 0}${1 + (hits % 2)}${burst ? 1 : 0}`, color, burst ? t("hud.kingdomsatwar.combo.burst") : t("hud.kingdomsatwar.combo", hits)]);
   shown.set(player.id, system.currentTick + (burst ? LINGER : WINDOW));
