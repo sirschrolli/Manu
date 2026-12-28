@@ -1,4 +1,4 @@
-// Die Brieftaube (CarrierPigeon): in Dörfern zu Hause, mit Körnern leicht zu gewinnen (geduckt, jeder dritte Bissen). Zahm trägt sie Post (post.js):
+// Die Brieftaube (CarrierPigeon): in Dörfern zu Hause, mit Körnern zu gewinnen (geduckt, im Mittel nach neun Bissen). Zahm trägt sie Post (post.js):
 // mit Papier, einem Buch oder einer Karte in der Hand antippen, wählen, wer es bekommen soll, und dazulegen, was sie noch tragen kann.
 import { actionbar, t } from "../../core/text.js";
 import { bird, birdOrder, cry, pecks, perch, takeOff, wake } from "../birds.js";

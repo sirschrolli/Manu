@@ -95,7 +95,7 @@ kaw.step.talent=Learn your first talent
 kaw.step.talent.how=Every hero level brings a talent point, and the first is soon reached. Then open the menu and choose "Talent Tree": it shows what makes sense for you.
 kaw.step.talent.done=Your first talent. Every hero level brings another point.
 kaw.step.friend=Tame a companion
-kaw.step.friend.how=Many animals follow you for their favourite food: wolves for five to ten bones, cats for raw fish, ravens for gold nuggets, carrier pigeons for seeds. Feed them until hearts rise.
+kaw.step.friend.how=Many animals follow you for their favourite food: wolves for ten to twenty bones, cats for raw fish, ravens for gold nuggets, carrier pigeons for seeds. Feed them until hearts rise – it takes patience, but every bite counts.
 kaw.step.friend.done=Your first companion. Call it to you from the menu under "Companions".
 ## What is different here (primer.js)
 kaw.help.title=What is different here

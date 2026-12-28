@@ -74,7 +74,7 @@ world.afterEvents.entityRemove.subscribe(event => lately.delete(event.removedEnt
 
 // Am Handy ist ein Tipp auf ein Wesen für das Spiel ein Schlag. Wer so sein eigenes Tier berührt oder einem wilden Futter hinhält, meint es gut: Der
 // Schlag fällt aus, und es geschieht, was sonst der Knopf täte (aufsitzen, füttern, Befehl). Mit einer Waffe in der Hand geschieht dem eigenen Tier nichts.
-const TREATS = new Set(["feed", "bone", "gem"]);
+const TREATS = new Set(["feed", "bone", "gem", "treat"]);
 const ARMS = /_(sword|axe|pickaxe|shovel|hoe|spear)$|trident|mace$|bow$/;
 /** Hält er etwas in der Hand, womit man zuschlägt? */
 export const armed = stack => !!stack && (isWeapon(stack) || ARMS.test(stack.typeId));

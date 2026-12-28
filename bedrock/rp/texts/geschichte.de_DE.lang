@@ -95,7 +95,7 @@ kaw.step.talent=Lerne dein erstes Talent
 kaw.step.talent.how=Jede Heldenstufe bringt einen Talentpunkt, und die erste ist bald erreicht. Dann öffne das Menü und wähle „Talentbaum“: Dort steht, was für dich sinnvoll ist.
 kaw.step.talent.done=Dein erstes Talent. Jede Heldenstufe bringt einen weiteren Punkt.
 kaw.step.friend=Zähme einen Gefährten
-kaw.step.friend.how=Viele Tiere folgen dir für ihr Lieblingsfutter: Wölfe für fünf bis zehn Knochen, Katzen für rohen Fisch, Raben für Goldklumpen, Brieftauben für Körner. Füttere sie, bis Herzen aufsteigen.
+kaw.step.friend.how=Viele Tiere folgen dir für ihr Lieblingsfutter: Wölfe für zehn bis zwanzig Knochen, Katzen für rohen Fisch, Raben für Goldklumpen, Brieftauben für Körner. Füttere sie, bis Herzen aufsteigen – das braucht Geduld, aber jeder Bissen zählt.
 kaw.step.friend.done=Dein erster Gefährte. Im Menü unter „Gefährten“ rufst du ihn zu dir.
 ## Was hier anders ist (primer.js)
 kaw.help.title=Was hier anders ist
