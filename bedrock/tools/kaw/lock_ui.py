@@ -3,7 +3,7 @@
 „pin“ – das Zahlenschloss am Fass (client/lock/BarrelPinScreen): ein Stück Fass mit zwei Eisenbändern, vier Ziffernfelder, eine Zeile, zwölf Tasten. Die Zahlentasten 0 bis 9 der Tastatur drücken
 mit. Stimmt die PIN, stehen an der Stelle der Tasten „Öffnen“ und „Schloss abnehmen“ (scripts/craft/barrel_lock.js).
     grid(player, { page: PAGES.pin, title, cells })     zwölf Tasten (1 bis 9, zurück, 0, Haken), zwei breite Knöpfe, vier Ziffernfelder, die Zeile
-    Ein Ziffernfeld nennt vorn sein Aussehen: §c§0 schlicht, §c§1 hier geht es weiter (goldener Rand), §c§2 die PIN stimmt (grün).
+    Ein Ziffernfeld nennt vorn sein Aussehen: §c§0 schlicht, §c§1 hier geht es weiter (goldener Rand), §c§2 ein grüner Punkt (die PIN stimmt), §c§3 ein heller (eine verdeckte Ziffer).
 
 „copy“ – Reparatur abschreiben: die neun Felder der Werkbank, wie Java sie dafür verlangt, ein Pfeil und was herauskommt (scripts/craft/copying.js).
     grid(player, { page: PAGES.copy, title, cells })    neun Felder, das Ergebnis, der Knopf, die Zeile. Ein Feld mit §c§2 vorn fehlt noch (roter Rand); was es ist, zeigt sich unter der Maus.
@@ -19,11 +19,11 @@ HOME = "textures/kaw/gui/fenster"
 #: Kennzeichen der beiden Fenster: für die Wurzel (window_ui.pages) und für das Script (data/windows.js, PAGES)
 MARKS = {"pin": "§v§0", "copy": "§v§1"}
 PAGES = {MARKS["pin"]: "kaw_menue.pin", MARKS["copy"]: "kaw_menue.abschrift"}
-#: Das Zahlenschloss: Größe; Tasten (Größe, Abstand, linke obere Ecke); Ziffernfelder ebenso; Oberkante der Zeile; die breiten Knöpfe
-SIZE, KEY, GAP, KEYS = (172, 226), (42, 26), 4, (19, 95)
+#: Das Zahlenschloss: Größe; Tasten (Größe, Abstand, linke obere Ecke); Ziffernfelder ebenso; Oberkante der Zeile; die breiten Knöpfe; die dunkle Platte unter dem Kreuz (Ecke, Kante)
+SIZE, KEY, GAP, KEYS = (172, 230), (42, 26), 4, (19, 95)
 CELL, CELLS, LINE = (28, 32), (24, 38), 78
 WIDE = ((134, 26), ((19, 108), (19, 142)))
-BAND = 11
+SHUT, BAND = ((145, 18), 14), 11
 #: Farben wie in Java
 RIM, WOOD, GRAIN, IRON, DARK, HOLE, GOLD = (28, 18, 10), (106, 74, 42), (92, 63, 35), (138, 141, 147), (85, 88, 94), (20, 16, 12), (242, 194, 58)
 PALE = [0.95, 0.9, 0.77]
@@ -73,7 +73,15 @@ def art(ctx) -> None:
             x = round((12 + i * 29) * FLAT)
             pen.rectangle((x, y + 4 * FLAT, x + 3 * FLAT - 1, y + 7 * FLAT - 1), fill=DARK)
             pen.rectangle((x, y + 4 * FLAT, x + 2 * FLAT - 1, y + 5 * FLAT - 1), fill=mix(IRON, (255, 255, 255), .4))
+    (x, y), side = SHUT                                                            # auf Holz sähe man das Kreuz zum Schließen kaum
+    pen.rectangle((x * FLAT, y * FLAT, (x + side) * FLAT - 1, (y + side) * FLAT - 1), fill=DARK)
+    pen.rectangle((x * FLAT + 1, y * FLAT + 1, (x + side) * FLAT - 2, (y + side) * FLAT - 2), fill=HOLE)
     save(ctx, "pin", base, HOME)
+    for name, tint in (("pin_punkt", (243, 230, 196)), ("pin_punkt_gut", (155, 224, 122))):      # eine verdeckte Ziffer
+        dot = Image.new("RGBA", (8 * FLAT, 8 * FLAT))
+        for row, (start, wide) in enumerate(((2, 4), (1, 6), (0, 8), (0, 8), (0, 8), (0, 8), (1, 6), (2, 4))):
+            ImageDraw.Draw(dot).rectangle((start * FLAT, row * FLAT, (start + wide) * FLAT - 1, (row + 1) * FLAT - 1), fill=mix(tint, (0, 0, 0), .28) if row > 5 else tint)
+        save(ctx, name, dot, HOME)
     for name, line in (("pin_feld", DARK), ("pin_feld_an", GOLD)):
         image = Image.new("RGB", (CELL[0] * FLAT, CELL[1] * FLAT), line)
         ImageDraw.Draw(image).rectangle((FLAT + 1, FLAT + 1, image.width - FLAT - 2, image.height - FLAT - 2), fill=HOLE)
@@ -138,14 +146,14 @@ def digits() -> dict:
     cells = [place(f"feld{i}", 14 + i, (CELLS[0] + i * (CELL[0] + GAP), CELLS[1]), CELL,
                    {"grund": picture("pin_feld", layer=1)},
                    {"dran": picture("pin_feld_an", layer=2, bindings=shown("(('%.6s' * #form_button_text) = '§c§1')"))},
-                   {"wort@kaw_gitter.knopftext": label([CELL[0] - 4, "default"], font_scale_factor=2, shadow=False, layer=3, bindings=shown("(not (('%.6s' * #form_button_text) = '§c§2'))"))},
-                   {"gut@kaw_gitter.knopftext": label([CELL[0] - 4, "default"], font_scale_factor=2, shadow=False, layer=3, color=[0.61, 0.88, 0.48], bindings=shown("(('%.6s' * #form_button_text) = '§c§2')"))})
+                   {"wort@kaw_gitter.knopftext": label([CELL[0] - 4, "default"], font_scale_factor=2, shadow=False, layer=3)},
+                   *({name: {**picture(image, layer=3, bindings=shown(f"(('%.6s' * #form_button_text) = '{sign}')")), "size": [8, 8]}} for name, image, sign in (("verdeckt", "pin_punkt", "§c§3"), ("gut", "pin_punkt_gut", "§c§2"))))
              for i in range(4)]
     return {"type": "panel", "size": list(SIZE), "controls": [
         {"grund@kaw_gitter.bild": {"size": ["100%", "100%"], "texture": f"{HOME}/pin", "layer": 0}},
         {"titel": {"type": "label", "text": "#title_text", "localize": False, "color": [0.95, 0.76, 0.23], "shadow": True, "layer": 2, "size": [SIZE[0] - 40, "default"], "text_alignment": "center",
                    "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, 19], "bindings": [{"binding_name": "#title_text", "binding_condition": "always"}]}},
-        {"schliessen@kaw_gitter.schliessen": {"layer": 12}}, {"ruhe@kaw_gitter.ruhe": {"layer": 1}},
+        {"schliessen@kaw_gitter.schliessen": {"layer": 12, "offset": [SHUT[0][0] + SHUT[1] / 2 - 158, SHUT[0][1] + SHUT[1] / 2 - 13.5]}}, {"ruhe@kaw_gitter.ruhe": {"layer": 1}},
         {"plaetze": {"type": "collection_panel", "size": ["100%", "100%"], "collection_name": "form_buttons", "layer": 2, "controls": [
             *keys, *wide, *cells, place("zeile", 18, (6, LINE), (SIZE[0] - 12, 12), {"wort@kaw_gitter.knopftext": label(["100%", "default"], max_size=["100%", 20], layer=1)})]}}]}
 

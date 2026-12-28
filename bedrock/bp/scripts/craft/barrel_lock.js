@@ -19,7 +19,7 @@ import { sound } from "../core/fx.js";
 import { LOCKED, isLocked } from "../core/locked.js";
 import { drawn, form, grid, list } from "../core/menu.js";
 import { soundId } from "../core/sounds.js";
-import { actionbar, join, t } from "../core/text.js";
+import { actionbar, free, join, t, tell } from "../core/text.js";
 import { guard, later, report, soon } from "../core/time.js";
 import { PAGES } from "../data/windows.js";
 import { memory } from "./station.js";
@@ -33,6 +33,8 @@ const FACING = "kaw:facing", OPEN = "kaw:open";
 const noise = (block, name, pitch) => sound(block.dimension, soundId(name), block.center(), { volume: 0.8, pitch });
 const spotOf = block => ({ world: block.dimension.id, x: block.x, y: block.y, z: block.z });
 const same = (a, b) => !!a && !!b && a.world === b.world && a.x === b.x && a.y === b.y && a.z === b.z;
+/** Eine kurze Auskunft über der Schnellleiste. Spricht dort gerade der Erzähler, kommt sie in den Chat: Sonst wüsste er nicht, wie es weitergeht. */
+const note = (player, ...parts) => (free(player) ? actionbar : tell)(player, ...parts);
 /** Das Schloss an diesem Fass: { owner, pin } – oder nichts. */
 export const lockOf = block => (isLocked(block) ? memory(block).get("lock") : undefined);
 /** Ein Spielleiter im Kreativmodus (Java: canUseGameMasterBlocks) */
@@ -128,7 +130,7 @@ export function lock(player, spot, pin) {
   }
   noise(block, "IRON_TRAPDOOR_CLOSE", 1.4);
   noise(block, "CHAIN_PLACE", 1.2);
-  actionbar(player, "§6", t("lock.kingdomsatwar.locked"));
+  note(player, "§6", t("lock.kingdomsatwar.locked"));
   return true;
 }
 /** Das Fassschloss in seiner Hand – oder sonst eines bei ihm: Mit den Zifferntasten wechselt er im Fenster auch den Platz in der Schnellleiste. */
@@ -136,16 +138,19 @@ function lockIn(player) {
   const { container } = player.getComponent("minecraft:inventory"), order = [player.selectedSlotIndex, ...Array(container.size).keys()];
   return order.map(i => container.getSlot(i)).find(slot => slot.hasItem() && slot.typeId === LOCK);
 }
-/** Nimmt das Schloss ab: Es steht wieder Minecrafts Fass da. */
+/** Nimmt das Schloss ab: Es steht wieder Minecrafts Fass da. Wer die PIN eben wusste oder gerade hineinschaut, für den gilt das nicht mehr – hier hängt vielleicht gleich ein anderes Schloss. */
 export function unlock(block) {
+  const here = spotOf(block);
+  for (const [id, own] of ajar) if (same(own.spot, here)) ajar.delete(id);
+  for (const [id, spot] of looking) if (same(spot, here)) looking.delete(id);
   swap(block, BlockPermutation.resolve(BARREL, { facing_direction: block.permutation.getState(FACING) }));
 }
 
 // ------------------------------------------------------------------------------------------- Die PIN
 /** Wer zuletzt falsch lag: { count, last (Tick), spot: das Fass, wenn es immer dasselbe war }. Nur für die laufende Welt; nach PAUSE Ticks ist es vergessen. */
 const fails = new Map();
-/** Spieler -> { spot, until }: Für ihn steht dieses Fass gerade offen */
-const ajar = new Map();
+/** Spieler -> { spot, until }: Für ihn steht dieses Fass gerade offen; Spieler -> Fass, in das er gerade schaut */
+const ajar = new Map(), looking = new Map();
 function failsOf(player) {
   const own = fails.get(player.id);
   if (own && system.currentTick >= own.last + PAUSE) fails.delete(player.id);
@@ -177,8 +182,8 @@ export const isAjar = (player, block) => same(ajar.get(player.id)?.spot, spotOf(
 
 // ------------------------------------------------------------------------------------------- Das PIN-Fenster
 const L = "gui.kingdomsatwar.lock.", KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9, "back", 0, "enter"], FACE = { back: "←", enter: "✔" };
-/** Ein Ziffernfeld. Die Zeichen vorn liest das Fenster selbst (tools/kaw/lock_ui.py): §c nur Auskunft, dahinter §0 schlicht, §1 hier geht es weiter, §2 grün. */
-const cell = (sign, text) => ({ ready: `§c${sign}§r${text}` });
+/** Ein Ziffernfeld. Die Zeichen vorn liest das Fenster selbst (tools/kaw/lock_ui.py): §c nur Auskunft, dahinter §0 schlicht, §1 hier geht es weiter, §2 ein grüner Punkt, §3 ein heller. */
+const cell = (sign, text = "") => ({ ready: `§c${sign}§r${text}` });
 /** Zeigt das Zahlenfeld und verspricht die gedrückte Taste (nichts: geschlossen). `tone`: Farbe der Zeile unter den Ziffern. */
 const pad = (player, { digits, seen, text, tone }) => grid(player, {
   page: PAGES.pin, title: t(`${L}title`), body: "", quick: true, cells: [
@@ -187,7 +192,7 @@ const pad = (player, { digits, seen, text, tone }) => grid(player, {
       return { text: String(FACE[key] ?? key), run: works ? () => key : undefined };
     }),
     undefined, undefined,
-    ...[0, 1, 2, 3].map(i => (i < digits.length ? cell("§0", seen ? digits[i] : "●") : cell(i === digits.length ? "§1" : "§0", ""))),
+    ...[0, 1, 2, 3].map(i => (i >= digits.length ? cell(i === digits.length ? "§1" : "§0") : seen ? cell("§0", digits[i]) : cell("§3"))),
     { text: join(tone, text) },
   ],
 });
@@ -224,7 +229,7 @@ async function typed(player, text) {
 const choice = player => {
   const open = { text: t(`${L}open`), run: () => "open" }, off = { text: t(`${L}remove`), run: () => "remove" };
   if (!drawn(player)) return list(player, { title: t(`${L}title`), body: t(`${L}right`), entries: [open, off] });
-  return grid(player, { page: PAGES.pin, title: t(`${L}title`), body: "", quick: true, cells: [...KEYS.map(() => undefined), open, off, ...[0, 1, 2, 3].map(() => cell("§2", "●")), { text: join("§a", t(`${L}right`)) }] });
+  return grid(player, { page: PAGES.pin, title: t(`${L}title`), body: "", quick: true, cells: [...KEYS.map(() => undefined), open, off, ...[0, 1, 2, 3].map(() => cell("§2")), { text: join("§a", t(`${L}right`)) }] });
 };
 
 /** Ein Fass verschließen: vier Ziffern wählen, mit dem Haken bestätigen. */
@@ -232,7 +237,7 @@ export async function choose(player, spot) {
   const digits = await digitsOf(player, true, [t(`${L}choose`), "§f"]);
   return digits !== undefined && lock(player, spot, Number(digits));
 }
-const patience = player => actionbar(player, "§c", t(`${L}wait`, waits(player)));
+const patience = player => note(player, "§c", t(`${L}wait`, waits(player)));
 /** Ein verschlossenes Fass antippen: Es fragt nach der PIN. */
 export async function enter(player, spot) {
   let word = [t(`${L}enter`), "§f"];
@@ -247,12 +252,12 @@ export async function enter(player, spot) {
   }
   const wish = await choice(player), block = at(player, spot);
   if (!lockOf(block) || !isAjar(player, block)) return undefined;
-  if (wish !== "remove") return actionbar(player, "§a", t("kaw.lock.ajar"));
+  if (wish !== "remove") return note(player, "§a", t("kaw.lock.ajar"));
   ajar.delete(player.id);
   unlock(block);
   hand(player, new ItemStack(LOCK));
   noise(block, "CHAIN_BREAK", 1.2);
-  return actionbar(player, "§7", t("lock.kingdomsatwar.removed"));
+  return note(player, "§7", t("lock.kingdomsatwar.removed"));
 }
 
 // ------------------------------------------------------------------------------------------- Ein Klick auf ein Fass
@@ -284,8 +289,6 @@ export function used(event) {
 }
 world.beforeEvents.playerInteractWithBlock.subscribe(guard("Fassschloss", used));
 
-/** Spieler -> Fass, in das er gerade schaut */
-const looking = new Map();
 function lid(block, open) {
   if (!isLocked(block) || block.permutation.getState(OPEN) === open) return;
   block.setPermutation(block.permutation.withState(OPEN, open));
@@ -317,12 +320,18 @@ world.afterEvents.blockContainerClosed.subscribe(guard("Fass geht zu", ({ block,
 }));
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   const spot = looking.get(playerId);
-  for (const map of [fails, ajar]) map.delete(playerId);
+  ajar.delete(playerId);                                                   // (`fails` bleibt: Gehen und Wiederkommen verkürzt die Pause nicht)
   if (spot) later(1, () => closes(playerId, world.getDimension(spot.world).getBlock(spot)), "Fass geht zu");
 });
 
 // ------------------------------------------------------------------------------------------- Niemand bricht es auf
-const refuse = player => player.isValid && actionbar(player, "§c", t("lock.kingdomsatwar.not_yours"));
+/** Spieler -> wann er das zuletzt hörte (ein Schlag und der Abbau danach sagen es sonst beide) */
+const told = new Map();
+function refuse(player) {
+  if (!player.isValid || system.currentTick - (told.get(player.id) ?? -100) < 40) return;
+  told.set(player.id, system.currentTick);
+  note(player, "§c", t("lock.kingdomsatwar.not_yours"));
+}
 /** Er baut ein verschlossenes Fass ab. */
 export function mined(event) {
   const own = event.cancel ? undefined : lockOf(event.block);

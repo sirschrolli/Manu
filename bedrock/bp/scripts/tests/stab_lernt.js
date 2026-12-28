@@ -126,10 +126,12 @@ probe("stab_lernt", async ({ ok, equal, player, dimension, at, wait }) => {
   // Wer gerade ausholt, lernt trotzdem – und der Zauber bricht davon nicht ab
   choose(me, "aether_bolt");
   setMana(me, 100);
+  for (let i = 0; i < 200 && restOf(me, "aether_bolt") > 0; i++) await wait(1);      // (der Bolzen von eben ruht noch: So lange lässt sich nicht ausholen)
   await wait(4);
   const other = await s.dummy(6, -3, "minecraft:cow");
   await act("use", 0);
   await wait(6);
+  ok(holdingSince(me) !== undefined, "er holt gar nicht aus");
   hurt(other, 1, me, "magic");
   await wait(8);
   ok(holdingSince(me) !== undefined, "die Erfahrung bricht das Aufladen ab");

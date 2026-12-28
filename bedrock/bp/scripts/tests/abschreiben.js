@@ -24,7 +24,8 @@ probe("abschreiben", async ({ ok, equal, player, dimension, at, wait }) => {
     const out = [];
     for (let i = 0; i < bag.size; i++) {
       const stack = bag.getItem(i);
-      if (stack) out.push([stack.typeId.replace(/^\w+:/, ""), stack.amount, ...(stack.typeId === BOOK ? [vanillaAll(stack), stack.nameTag ?? ""] : [])]);
+      if (!stack || stack.typeId === "kingdomsatwar:chronicle") continue;      // (die Chronik bekommt jeder Neue)
+      out.push([stack.typeId.replace(/^\w+:/, ""), stack.amount, ...(stack.typeId === BOOK ? [vanillaAll(stack), stack.nameTag ?? ""] : [])]);
     }
     return out.map(entry => JSON.stringify(entry)).sort();
   };
