@@ -96,11 +96,13 @@ export function* melt(dimension, x, z, { now = season(), all = false } = {}) {
 // ------------------------------------------------------------------------------------------- Reihum
 /** Das geladene Land um die Spieler: „x,z“ -> { x, z, fresh: Es kam erst dazu, als es schon warm war; due: wann es wieder an der Reihe ist } */
 const pieces = new Map();
+/** Wo gerade jemand steht – alle auf einmal gefragt: Wer zwischen zwei Atemzügen eines Auftrags die Welt verlässt, hat keinen Ort mehr. */
+const whereabouts = () => overworldPlayers().filter(player => player.isValid).map(({ location }) => location);
 /** Sieht nach, was noch geladen ist und was dazukam. */
 function* look(fresh) {
   const dimension = overworld();
   for (const [key, { x, z }] of pieces) if (!isLoaded(dimension, x, z)) pieces.delete(key);
-  for (const { location } of overworldPlayers()) {
+  for (const location of whereabouts()) {
     const px = Math.floor(location.x / 16), pz = Math.floor(location.z / 16);
     for (let cx = px - REACH; cx <= px + REACH; cx++) {
       yield;
@@ -121,7 +123,7 @@ function* round() {
   try {
     const now = season(), dimension = overworld();
     yield* look(true);
-    const eyes = overworldPlayers().map(player => player.location), far = ({ x, z }) => Math.min(...eyes.map(at => Math.hypot(at.x - x - 8, at.z - z - 8)));
+    const eyes = whereabouts(), far =({ x, z }) => Math.min(...eyes.map(at => Math.hypot(at.x - x - 8, at.z - z - 8)));
     const all = [...pieces], fresh = all.filter(([, piece]) => piece.fresh).map(entry => [far(entry[1]), entry]).sort((a, b) => a[0] - b[0]).map(([, entry]) => entry);
     if (!fresh.length && freed.spots) {
       trail.note?.(`Tauwetter: Alter Schnee und altes Eis, ${freed.spots} Stellen in ${freed.pieces} eben geladenen Stücken Land sind frei`);
