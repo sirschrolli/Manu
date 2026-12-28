@@ -1,7 +1,7 @@
 // Das Tauwetter (events/thaw.js): was schmilzt und was bleibt, wie schnell es geht, was es kostet – und dass Land, das erst im Warmen geladen wird, gleich frei ist.
-import { BlockPermutation, ListBlockVolume, world } from "@minecraft/server";
+import { BlockPermutation, BlockVolume, ListBlockVolume, world } from "@minecraft/server";
 import { nextStart, season } from "../events/calendar.js";
-import { pretend } from "../events/land.js";
+import { isLoaded, pretend } from "../events/land.js";
 import { checkSeason } from "../events/seasons.js";
 import { forgetLand, melt } from "../events/thaw.js";
 import { setSnowfall } from "../events/weather.js";
@@ -149,3 +149,65 @@ probe("Tauen: reihum und beim Laden", async ({ ok, equal, player, dimension, at,
     checkSeason();
   }
 }, { seconds: 60 });
+
+// Wer reitet, lässt Land hinter sich, das gerade erst taut: Es wird entladen, mitten in der Arbeit. Kommt er wieder, ist es bald frei – und nichts geht schief.
+probe("Tauen: entladen, während es taut", async ({ ok, equal, player, dimension, wait }) => {
+  const { me } = await player(), home = { ...me.location }, corner = { x: 6000, z: 6000 }, wide = 96, before = world.getAbsoluteTime(), manager = world.tickingAreaManager;
+  const load = () => manager.createTickingArea("tauen", { dimension, from: { x: corner.x, y: 0, z: corner.z }, to: { x: corner.x + wide - 1, y: 0, z: corner.z + wide - 1 } });
+  const tiles = [];
+  for (let x = corner.x; x < corner.x + wide; x += 16) for (let z = corner.z; z < corner.z + wide; z += 16) tiles.push(new BlockVolume({ x, y: 200, z }, { x: x + 15, y: 200, z: z + 15 }));
+  const left = () => tiles.map(tile => dimension.getBlocks(tile, { includeTypes: [SNOW] }, true).getCapacity()), sum = list => list.reduce((a, b) => a + b, 0);
+  try {
+    pretend.biome = "plains";
+    await jump(nextStart("winter"), 6000, wait, 0);
+    checkSeason();
+    setSnowfall();
+    await load();
+    for (const tile of tiles) {
+      dimension.fillBlocks(new BlockVolume({ ...tile.from, y: 199 }, { ...tile.to, y: 199 }), "minecraft:stone");
+      dimension.fillBlocks(tile, BlockPermutation.resolve(SNOW, { height: 0 }));
+    }
+    const middle = { x: corner.x + wide / 2, y: 201, z: corner.z + wide / 2 };
+    me.teleport(middle);
+    await wait(5);
+    equal(sum(left()), wide * wide, "alles verschneit");
+    await jump(nextStart("spring"), 6000, wait, 0);
+    checkSeason();
+    await wait(45);
+    for (let round = 0; round < 4; round++) {
+      for (const tile of tiles) dimension.fillBlocks(tile, BlockPermutation.resolve(SNOW, { height: 0 }));
+      forgetLand();
+      // sobald die ersten Stücke frei sind, ist das Land fort
+      let now = left(), ticks = 0;
+      for (; ticks < 200 && sum(now) === wide * wide; ticks++) {
+        await wait(1);
+        now = left();
+      }
+      const open = now.filter(n => n === 256).length;
+      ok(ticks < 200 && open > 0, `das Tauen begann nach ${ticks} Ticks, ${open} von ${tiles.length} Stücken lagen noch voll`);
+      // (er reitet fort: Auch wo er steht, bliebe es geladen)
+      manager.removeTickingArea("tauen");
+      me.teleport(home);
+      let gone = 0;
+      for (; gone < 600 && isLoaded(dimension, corner.x + 32, corner.z + 32); gone++) await wait(1);
+      ok(gone < 600, "das Land wurde nie entladen");
+      await wait(60);
+      await load();
+      const still = sum(left());
+      me.teleport(middle);
+      let back = 0;
+      for (; back < 400 && sum(left()); back += 5) await wait(5);
+      say(`entladen nach ${ticks} Ticks mit ${open} vollen Stücken (fort nach ${gone}), beim Wiederkommen noch ${still} Stellen, nach ${back} Ticks frei`);
+      equal(sum(left()), 0, `Durchgang ${round + 1}: Nach dem Wiederkommen liegt noch Schnee`);
+    }
+  } finally {
+    pretend.biome = undefined;
+    if (!manager.hasTickingArea("tauen")) await load();
+    dimension.runCommand(`fill ${corner.x} 199 ${corner.z} ${corner.x + wide - 1} 200 ${corner.z + wide - 1} air`);
+    manager.removeTickingArea("tauen");
+    me.teleport(home);
+    setSnowfall();
+    await rewind(before, wait);
+    checkSeason();
+  }
+}, { seconds: 240 });

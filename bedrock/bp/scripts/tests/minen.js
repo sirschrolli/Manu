@@ -62,10 +62,10 @@ probe("Minen: nichts bleibt", async ({ ok, wait }) => {
       if (found) [dirty.most, dirty.found, dirty.filled] = [Math.max(dirty.most, time.most), dirty.found + found, dirty.filled + filled];
     }
     await wait(40);
-    // (was der Weltgenerator von uns hierher gesetzt hat, bleibt: Netze der Brutgrotte, Balken der Gruft)
+    // (was der Weltgenerator von uns hierher gesetzt hat, bleibt: Netze der Brutgrotte, Balken der Gruft – samt dem Rand von zwei Blöcken, den mines.js darum verschont)
     const own = [];
     for (let cx = Math.floor((x - 224) / CELL); cx <= Math.floor((x + 256) / CELL); cx++) for (let cz = Math.floor((z - 224) / CELL); cz <= Math.floor((z + 256) / CELL); cz++) {
-      for (const layer of ["land", "deep"]) own.push(...[await run(foretell(d, layer, cx, cz), wait)].filter(found => found?.natural).map(found => found.box));
+      for (const layer of ["land", "deep"]) own.push(...[await run(foretell(d, layer, cx, cz), wait)].filter(found => found?.natural).map(({ box: b }) => ({ x0: b.x0 - 2, z0: b.z0 - 2, x1: b.x1 + 2, z1: b.z1 + 2 })));
     }
     const after = await run(count(d, box, WOOD, -64, top, own), wait), things = d.getEntities({ type: "minecraft:item" }).map(e => e.getComponent("minecraft:item").itemStack.typeId.replace("minecraft:", ""));
     const carts = cartsIn();
