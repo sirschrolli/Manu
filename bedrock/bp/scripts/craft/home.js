@@ -107,10 +107,14 @@ export function serveHome(player, dimension, at, d, loads, score) {
   hand(player, d, count);
   const above = served(dimension, at, d.station, quality);
   gain(player, above, (d.xp ?? 0) * loads);
-  const told = [t("kitchen.kingdomsatwar.home.done", count, homeName(d))];
-  if (count !== full) told.push(count < full ? " §c" : " §a", t(`kitchen.kingdomsatwar.home.${count < full ? "lost" : "more"}`, Math.abs(count - full)));
-  // als Bild: das fertige Gericht mit Sternen und Punkten, darüber, wie viel es wurde; sonst eine Zeile
-  if (!finale(player, `E${tag("q", quality)}${tag("c", Math.min(100, score), 3)}${plate(d)}`, 50, ["K", ...told])) actionbar(player, count < full ? "§e" : QUALITY[quality].color, ...told, "\n§7", t("kaw.cook.points", score));
+  const off = Math.abs(count - full), lost = count < full;
+  // Als Bild: das fertige Gericht mit Sternen und Punkten, darüber, wie viel es wurde – so kurz, dass auch „Gebratenes Schweinefleisch“ in eine Zeile passt (§r: Was mit einer
+  // Ziffer beginnt, zeigt das Gerät dort nicht). Wer die Spiele als Zeile spielt, liest den ganzen Satz aus Java.
+  const short = ["K§r", `${count}× `, nameOf(d.item), ...(!off ? [] : lost ? [" §c", t("kitchen.kingdomsatwar.home.lost", off)] : [` §a+${off}`])];
+  if (!finale(player, `E${tag("q", quality)}${tag("c", Math.min(100, score), 3)}${plate(d)}`, 50, short)) {
+    const told = !off ? [] : [lost ? " §c" : " §a", t(`kitchen.kingdomsatwar.home.${lost ? "lost" : "more"}`, off)];
+    actionbar(player, lost ? "§e" : QUALITY[quality].color, t("kitchen.kingdomsatwar.home.done", count, homeName(d)), ...told, "\n§7", t("kaw.cook.points", score));
+  }
   emit("crafted", { player, id: d.item, count });
   return { score, count };
 }
