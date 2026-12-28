@@ -14,7 +14,7 @@ const tide = boss => did(boss, "tide");
 
 /** Aufgewühlter Sand. */
 const sand = (boss, at, radius, n = 14) => fx.burst(boss.dimension, "dust", { x: at.x, y: at.y + 0.3, z: at.z }, { n, radius, speed: 2.4, size: 0.4, ticks: 18 });
-const splash = (boss, at, radius, n = 20) => fx.burst(boss.dimension, "water", { x: at.x, y: at.y + 0.4, z: at.z }, { n, radius, speed: 4, lift: 4, size: 0.35, ticks: 20 });
+const splash = (boss, at, radius, n = 20) => fx.splash(boss.dimension, at, radius, { n: n * 1.2 });
 /** Der Einschlag seiner Scheren: alles bebt, Wasser und Sand spritzen. */
 const slam = (boss, at, radius, damage, away, up) => {
   crash(boss, at, radius, damage, { away, up, dust: "water", color: 0x9ae8ff, sound: ["kingdomsatwar:entity.reef_colossus.slam", 3, 0.8] });

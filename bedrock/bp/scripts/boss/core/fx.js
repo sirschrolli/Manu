@@ -4,7 +4,8 @@
 //
 //   burst(dim, "flame", at, { n: 20, radius: 1, speed: 4 })          Wolke
 //   spray(dim, "flame", from, dir, { speed: 18, spread: 2 })          Odem
-//   ring / disc / sector / column / helix / line                      Formen aus Funken; spatter(dim, at, n, radius): Glut spritzt hoch und fällt
+//   ring / disc / sector / column / helix / line                      Formen aus Funken
+//   spatter(dim, at, n, radius)   splash(dim, at, radius, { n, speed })   Glut oder Wasser spritzt hoch und fällt
 //   beam(dim, from, to, { wide, color, ticks })                       klare Linie: Laser, Faden, Blitz
 //   circle(dim, at, radius, ticks, { color })                         Warnkreis: füllt sich, bis es einschlägt
 //   fan(dim, at, dir, half, radius, ticks, { color })                 Fächer am Boden: So weit reicht der Hieb
@@ -193,10 +194,12 @@ export function burst(dimension, sprite, at, { n = 16, radius = 0.6, speed = 2, 
   spawn(dimension, (big ? "licht" : "burst") + end, at, tone, { ...picture, n: few(n, dimension, at, ticks), radius, speed, size, life: ticks / 20, lift, drag });
 }
 
-/** Brocken fliegen auf und fallen zu Boden (dasselbe Teilchen wie BLOCK in Java), dazwischen steigen ein paar Wölkchen (BossFx.groundDust). */
+/** Brocken fliegen auf und fallen zu Boden (dasselbe Teilchen wie BLOCK in Java), dazwischen steigen ein paar Wölkchen (BossFx.groundDust). Wenige – die Spur eines
+ *  Felsens, alle paar Ticks – kommen als Funken: Die behalten ihren Satz Werte und kosten fast nichts. */
 function crumbs(dimension, at, tone, n, radius, speed, ticks) {
-  const count = Math.min(60, Math.ceil(n * 2));
-  signs.drawn?.("boss_burst", at, tone, { row: CRUMB, n: count, radius, speed: speed * 1.2, size: 0.2, life: ticks / 20, lift: -FALL, drag: 0.4 });
+  const count = Math.min(60, Math.ceil(n * 2)), flight = { row: CRUMB, n: count, radius, speed: speed * 1.2, size: 0.2, life: ticks / 20, lift: -FALL, drag: 0.4 };
+  if (n < 10) return spawn(dimension, "burst", at, tone, { ...flight, n: few(count, dimension, at, ticks) });
+  signs.drawn?.("boss_burst", at, tone, flight);
   particle(dimension, "block", at, { color: tone, count, spread: { x: radius * 0.4, y: Math.min(0.2, radius * 0.2), z: radius * 0.4 }, speed: speed * 0.03 });
   if (n >= 12) spawn(dimension, "burst", at, 0xffffff, { row: WISP, n: few(n / 4, dimension, at, 14), radius, speed: speed * 0.5, size: 0.3, life: 0.7, lift: 0.3, drag: 1.2 });
 }
@@ -212,11 +215,11 @@ export function spray(dimension, sprite, at, dir, { n = 8, speed = 16, spread = 
   spawn(dimension, "spray" + end, at, tone, { row, n: few(n, dimension, at, ticks), spread, size, life: ticks / 20, lift, drag, ...pass }, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed });
 }
 
-function round(dimension, sprite, at, { n, r0, r1 = r0, grow = 0, a0 = 0, span = 360, spin = 0, height = 0.1, up = 0, size = 0.28, ticks = 12, color, glow }) {
+function round(dimension, sprite, at, { n, r0, r1 = r0, grow = 0, a0 = 0, span = 360, spin = 0, height = 0.1, up = 0, fall = 0, size = 0.28, ticks = 12, color, glow }) {
   const [row, tone, end] = look(sprite, color, glow, dimension, at, size);
   signs.heard?.(span < 360 ? "ausschnitt" : "funken", at, r1 + grow * ticks / 20, ticks);
   // (Brocken springen auf und fallen; ein Spritzer besteht aus mehreren Tropfen und braucht darum mehr Platz)
-  const hops = row === CRUMB ? { up: up + 2.6, fall: FALL, size: Math.min(size, 0.3) * 0.7 } : { up, fall: sprite === "ember" ? 12 : 0, size: row === SPLASH ? Math.max(size, 0.32) : size };
+  const hops = row === CRUMB ? { up: up + 2.6, fall: FALL, size: Math.min(size, 0.3) * 0.7 } : { up, fall, size: row === SPLASH ? Math.max(size, 0.32) : size };
   spawn(dimension, "ring" + end, at, tone, { row, n: few(n, dimension, at, ticks, span < 360), r0, r1, grow, a0, span, spin, height, ...hops, life: ticks / 20 });
 }
 
@@ -225,7 +228,10 @@ export const ring = (dimension, sprite, at, radius, { n = radius * 6 + 6, ...mor
 /** Gefüllte Scheibe. */
 export const disc = (dimension, sprite, at, radius, { n = radius * radius * 1.6 + 4, ...more } = {}) => round(dimension, sprite, at, { n, r0: 0, r1: radius, ...more });
 /** Glut, die hochspritzt und in Bögen fällt (LAVA). */
-export const spatter = (dimension, at, n = 10, radius = 0.6) => disc(dimension, "ember", at, radius, { n, up: 5.5, size: 0.24, ticks: 22, glow: true });
+export const spatter = (dimension, at, n = 10, radius = 0.6) => disc(dimension, "ember", at, radius, { n, up: 5.5, fall: 12, size: 0.24, ticks: 22, glow: true });
+/** Wasser, das hochspritzt und wieder fällt (SPLASH). */
+export const splash = (dimension, at, radius, { n = 24, speed = 5 } = {}) =>
+  disc(dimension, "water", { x: at.x, y: at.y + 0.2, z: at.z }, radius, { n, up: speed * 1.3, grow: speed * 0.4, fall: 13, size: 0.42, ticks: 24 });
 /** Kreisausschnitt: Winkel wie Math.atan2(z, x), im Bogenmaß. */
 export const sector = (dimension, sprite, at, from, to, r0, r1, { n = 18, ...more } = {}) =>
   round(dimension, sprite, at, { n, r0, r1, a0: from * 180 / Math.PI, span: (to - from) * 180 / Math.PI, ...more });

@@ -22,8 +22,8 @@ const sea = (boss, p = boss.pos, up = 0) => ({ x: p.x, y: level(boss) + up, z: p
 /** Wer schwimmt, den trifft es an der Oberfläche; wer tiefer taucht oder auf einem Felsen steht, dort. */
 const surface = (boss, p) => ({ x: p.x, y: p.y < level(boss) && p.y > level(boss) - 2 ? level(boss) : p.y, z: p.z });
 
-const splash = (boss, at, radius, n = 24, speed = 5) => fx.burst(boss.dimension, "water", { x: at.x, y: at.y + 0.5, z: at.z }, { n, radius, speed, lift: 4, size: 0.42, ticks: 22 });
-const bubbles = (boss, at, radius, n = 10) => fx.column(boss.dimension, "drop", at, radius, 1, { n, up: 2.6, ticks: 12, size: 0.24, color: 0xbfe8ff });
+const splash = (boss, at, radius, n = 24, speed = 5) => fx.splash(boss.dimension, at, radius, { n: n * 1.2, speed });
+const bubbles = (boss, at, radius, n = 10) => fx.column(boss.dimension, "bubble", at, radius, 1, { n, up: 2.6, ticks: 12, size: 0.24 });
 const foam = (boss, at, radius, more) => fx.ring(boss.dimension, "water", { x: at.x, y: at.y + 0.25, z: at.z }, radius, { n: radius * 3 + 8, ticks: 9, size: 0.34, up: 1.2, ...more });
 const ink = (boss, at, radius, n = 16, more) => fx.burst(boss.dimension, "smoke", at, { n, radius, speed: 1.2, size: 0.6, ticks: 24, color: INK, ...more });
 /** Eine Wassersäule schießt empor. */
@@ -290,7 +290,7 @@ const wave = art({
   name: "wave", ticks: 60, weight: boss => (enraged(boss) ? 2 : 0),
   tick(boss, target, t) {
     if (t === 8) boss.say("roar", 4, 1.1);
-    if (t < 30 && t % 5 === 0) fx.ring(boss.dimension, "drop", sea(boss, boss.pos, 0.4), 9, { n: 26, grow: -7, ticks: 14, size: 0.3, color: 0xbfe8ff });
+    if (t < 30 && t % 5 === 0) fx.ring(boss.dimension, "bubble", sea(boss, boss.pos, 0.4), 9, { n: 26, grow: -7, ticks: 14, size: 0.26 });
     if (t !== 30) return;
     const c = sea(boss), hit = new Set(), ticks = Math.ceil((FLOOD - 4) / 0.9);
     boss.say("wave", 5, 0.7);
@@ -323,7 +323,7 @@ const charge = art({
     if (t < WINDUP) {
       brake(boss, 0.8);
       slide(boss);
-      if (t % 4 === 0) fx.ring(dimension, "drop", sea(boss, boss.pos, 0.5), 10, { n: 26, grow: -13, ticks: 10, size: 0.28, color: 0xbfe8ff });
+      if (t % 4 === 0) fx.ring(dimension, "bubble", sea(boss, boss.pos, 0.5), 10, { n: 26, grow: -13, ticks: 10, size: 0.26 });
       if (t !== WINDUP - 10) return;
       const far = flat(boss.pos, basin(boss, { x: boss.pos.x + dir.x * 16, z: boss.pos.z + dir.z * 16 }));
       for (let s = 4; s <= far + 2; s += 4.5) fx.circle(dimension, sea(boss, { x: boss.pos.x + dir.x * s, z: boss.pos.z + dir.z * s }, 0.05), RUSH * 0.75, 10, { color: SEA, sprite: "water" });
