@@ -1,6 +1,6 @@
 // Der Kobold, wie Java 1.1 ihn macht (dort: Fix11WesenGameTests): Er rennt immer davon – auch in der Ecke und im schmalen Gang, nie bleibt er stehen –, stiehlt nur noch im
 // Vorbeirennen oder wenn keiner nah ist, und begegnet einem unter Tage im selben Takt wie dort. (Die Mimik steht seit Java 1.1.4 nur noch in Bauwerken: mimiken.js)
-import { ItemStack, world } from "@minecraft/server";
+import { ItemStack, system, world } from "@minecraft/server";
 import { bodyOf } from "../core/mind.js";
 import { hasPose } from "../core/body.js";
 import { escape, reachable } from "../core/walk.js";
@@ -246,7 +246,11 @@ probe("tiefe_zu_zweit", async ({ ok, equal, player, dimension, at, wait }) => {
   for (let i = 0; i < 40 && friends.some(me => dimension.getSkyLightLevel(me.getHeadLocation()) > 0); i++) await wait(5);
   const rule = world.gameRules.doMobSpawning, seen = {};
   // (von selbst soll hier niemand erscheinen, nur was der Takt bringt)
-  const strangers = world.afterEvents.entitySpawn.subscribe(({ entity }) => entity.isValid && ![KOBOLD, "minecraft:player"].includes(entity.typeId) && entity.dimension.id === dimension.id && entity.location.y < 60 && entity.remove());
+  const born = [], strangers = world.afterEvents.entitySpawn.subscribe(({ entity }) => {
+    if (!entity.isValid || entity.dimension.id !== dimension.id || entity.location.y >= 60) return;
+    if (entity.typeId === KOBOLD) born.push([system.currentTick, ...Object.values(entity.location).map(Math.floor)]);
+    else if (entity.typeId !== "minecraft:player") entity.remove();
+  });
   world.gameRules.doMobSpawning = true;
   try {
     // (beide im selben Augenblick an der Reihe: Gesucht wird nur für einen, sonst kämen zwei)
@@ -262,6 +266,8 @@ probe("tiefe_zu_zweit", async ({ ok, equal, player, dimension, at, wait }) => {
     equal([met, ...friends.map(me => own.get(me.id)?.rest > 100)], [1, true, true], "Zwei zugleich an der Reihe: wie viele Begegnungen, Ruhe für beide");
     for (const me of friends) own.get(me.id).pause = own.get(me.id).rest = 1e9;                  // (dieser Takt schweigt von jetzt an)
     for (const [name, paces, type] of [["Kobold", burrows, KOBOLD]]) {
+      for (const mob of dimension.getEntities({ type })) mob.remove();         // (von der Probe davor)
+      born.length = 0;
       for (const me of friends) paces.set(me.id, new Pace(1, 1, 1, 150));
       let most = 0, ticks = 0;
       for (let step = 1; step <= 12; step++) {
@@ -271,7 +277,7 @@ probe("tiefe_zu_zweit", async ({ ok, equal, player, dimension, at, wait }) => {
         if (!most) ticks += 20;
       }
       seen[name] = { most, ticks, rest: friends.map(me => paces.get(me.id)?.rest > 100) };
-      equal([most, ...seen[name].rest], [1, true, true], `${name}: wie viele höchstens, Ruhe für beide`);
+      equal([most, ...seen[name].rest], [1, true, true], `${name}: wie viele höchstens, Ruhe für beide (Tick und Ort: ${JSON.stringify(born)})`);
       for (const mob of dimension.getEntities({ type, location: { x, y, z }, maxDistance: 60 })) mob.remove();
     }
   } finally {

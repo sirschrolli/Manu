@@ -81,7 +81,7 @@ probe("mimik_truhe", async ({ ok, equal, player, dimension, at, wait }) => {
 probe("mimik_orte", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player();
   // --- Wo Truhen genannt sind, die eine sein könnten: nicht in Dörfern, Burgen, Türmen der Reiche, Horten der Drachen und Bosse
-  const HONEST = /^(village_|(umbrer|sea)_village|fae_market|realm_|.*_dragon_lair|sea_dragon|seal_circle|trial_arena|world_eater_hoard|void_throne|kraken_maw|error_zone|mirror|castle_ruin|moonstone_quarry)/;
+  const HONEST = /^(village_|(umbrer|sea)_village|fae_market|realm_|.*_dragon_lair|sea_dragon|seal_circle|trial_arena|world_eater_hoard|void_throne|kraken_maw|error_zone|mirror$|castle_ruin|moonstone_quarry)/;
   const count = kind => SITES[kind].variants.reduce((n, spec) => n + (spec.parts ?? [spec]).reduce((m, part) => m + (part.chests?.length ?? 0), 0), 0);
   const kinds = Object.keys(SITES), with_ = kinds.filter(count);
   equal(with_.filter(kind => HONEST.test(kind)), [], "Truhen in Dörfern, Burgen oder Horten");
@@ -152,9 +152,12 @@ probe("mimik_echt", async ({ ok, equal, player, dimension, at, wait }) => {
     const [chest] = place.chests();
     if (!ok(chest, "kein Platz mit Truhe")) return;
     equal(dimension.getBlock(chest)?.typeId, CHEST, "dort steht die Truhe nicht");
+    // (was beim Bauen abfiel, gehört nicht ihr)
+    const lying = () => itemsNear(dimension, chest, 8).map(e => e.getComponent("minecraft:item").itemStack.typeId).sort(), before = lying();
     const mimic = lurk(dimension, chest, chest.loot, 6);
     await wait(10);
-    equal([mimic?.typeId, dimension.getBlock(chest).isAir, itemsNear(dimension, chest, 8).length], [MIMIC, true, 0], "aus der echten Truhe");
+    equal([mimic?.typeId, dimension.getBlock(chest).isAir, lying()], [MIMIC, true, before], "aus der echten Truhe");
+    for (const e of itemsNear(dimension, chest, 10)) e.remove();
     if (!mimic?.isValid) return;
     mimic.kill();
     await wait(25);

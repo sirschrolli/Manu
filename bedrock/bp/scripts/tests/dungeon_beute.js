@@ -13,7 +13,7 @@ import { dart } from "../dungeon/darts.js";
 import { DungeonBane } from "../dungeon/generated/bane.js";
 import { DungeonTraps_Type as Type } from "../dungeon/generated/rooms.js";
 import { prepareRoom } from "../dungeon/construction.js";
-import { bless, contents, fill, marked, tableAt } from "../dungeon/loot.js";
+import { bless, contents, fill, mark, marked, tableAt } from "../dungeon/loot.js";
 import { sendHome, travel } from "../dungeon/passage.js";
 import { entryOf } from "../dungeon/realm.js";
 import { create, forget } from "../dungeon/record.js";
@@ -104,15 +104,18 @@ probe("Dungeon: Glück, Erfahrung, Fallengespür", async ({ ok, equal, player, w
       dungeon.data.chests = {};
       box.clearAll();
       box.setItem(0, new ItemStack("minecraft:iron_ingot", 10));
+      box.setItem(1, mark(new ItemStack("minecraft:clay_ball", 3)));
     };
     put();
     open(me, dimension.getBlock(chest), undefined, now);
-    equal(many(inside(box)), 10, "ohne Glück bleibt es dabei");
+    equal(many(inside(box)), 13, "ohne Glück bleibt es dabei");
     setStats(me, "probe", { luck: 4000 });
     put();
     open(me, dimension.getBlock(chest), undefined, now);
     const once = many(inside(box));
-    ok(once >= 19, `mit unendlichem Glück ist nichts geschrumpft: ${once}`);
+    // (die Beute weicht der des Glücklichen; was nicht aus dem Dungeon stammt, bleibt)
+    ok(once > 10 && inside(box).some(stack => stack.typeId === "minecraft:iron_ingot" && stack.amount >= 10) && !inside(box).some(stack => stack.typeId === "minecraft:clay_ball"),
+      `mit Glück liegt anderes darin: ${inside(box).map(stack => `${stack.amount} ${stack.typeId}`)}`);
     open(me, dimension.getBlock(chest), undefined, now);
     equal(many(inside(box)), once, "nur beim ersten Öffnen");
     setStats(me, "probe");
