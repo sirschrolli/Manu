@@ -32,8 +32,14 @@ const sign = d => picture(d.with ?? d.item);
 const ours = id => id.startsWith("kingdomsatwar:") && isFish(id);
 /** Passt der Stapel für diese Zutat? */
 export const suits = (need, stack) => need.items.includes(stack.typeId) || (need.fish ? ours(stack.typeId) : !!need.tag && stack.hasTag(need.tag));
+/** Wie selten ein Fisch ist, je Stapel nur einmal nachgesehen: Es steht in seiner Beschreibung, und die Suche nach der größten Menge (`most`) fragt sonst tausendfach danach. */
+const rarities = new WeakMap();
+function rarityOf(stack) {
+  if (!rarities.has(stack)) rarities.set(stack, speciesOf(stack)?.rarity ?? 0);
+  return rarities.get(stack);
+}
 /** Von den Fischen zuerst die gewöhnlichen: Ein legendärer soll nicht aus Versehen als Filet enden. */
-const plainest = found => found.reduce((a, b) => ((speciesOf(b.stack)?.rarity ?? 0) < (speciesOf(a.stack)?.rarity ?? 0) ? b : a));
+const plainest = found => found.reduce((a, b) => (rarityOf(b.stack) < rarityOf(a.stack) ? b : a));
 /** Was `loads` Ladungen aus dem Gepäck nähmen ([{ slot, stack, count }]) – oder `undefined`, wenn etwas fehlt. */
 export const planHome = (player, d, loads = 1, have = stock(player)) => plan(player, d.needs.map(need => ({ count: need.count * loads, match: stack => suits(need, stack), pick: need.fish && plainest })), have.map(h => ({ ...h })));
 /** So viele Ladungen geben die Zutaten her (0: nicht einmal eine, höchstens d.most). */
