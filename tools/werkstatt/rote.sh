@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# rote.sh NAME – fasst einen Gesamtlauf zusammen (bds/NAME0.log …): wie viele Proben, wie viele gut, und jede Zeile, die nicht gut ist
+# rote.sh NAME – fasst einen Lauf zusammen (bds/NAME.log, oder einen Gesamtlauf bds/NAME0.log …): wie viele Proben, wie viele gut, und jede Zeile, die nicht gut ist
 set -uo pipefail
 S=/home/claude/werk; NAME=${1:?Name}; cd "$S/bds" || exit 2
-L=$(ls "$NAME"[0-9]*.log 2>/dev/null | sort -V); [ -n "$L" ] || { echo "keine Protokolle zu $NAME"; exit 2; }
+if [ -f "$NAME.log" ]; then L=$NAME.log; else L=$(ls "$NAME"[0-9]*.log 2>/dev/null | sort -V); fi; [ -n "$L" ] || { echo "keine Protokolle zu $NAME"; exit 2; }
 for f in $L; do
   [ -s "$f" ] || { echo "LEER: $f"; continue; }
   grep -aq "PROBEN ENDE" "$f" || echo "OHNE ENDE: $f (letzte Zeile: $(grep -a "KAW" "$f" | tail -1 | cut -c1-140))"
