@@ -47,7 +47,7 @@ import { standing } from "../war/realm/diplomacy.js";
 import { openEnvoy } from "../war/realm/envoy.js";
 import { realmOf } from "../war/realm/realms.js";
 import { openBoard as openLists } from "../war/tourney/board.js";
-import { scene } from "./lib/augen.js";
+import { open as eyes, scene } from "./lib/augen.js";
 import { count, teach } from "./lib/hero.js";
 import { probe } from "./lib/probe.js";
 import { endTown, newTown, raise, storage } from "./lib/siedlung.js";
@@ -66,6 +66,7 @@ const cell = (window, place) => window?.buttons?.find(one => one?.place === plac
 const says = (window, place) => JSON.stringify(cell(window, place)?.ready ?? "");
 
 probe("fenster_brett", async ({ ok, equal, player, dimension, at, wait }) => {
+  eyes();
   world.setTimeOfDay(3000);
   const { me } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 3.5 } }), bag = me.getComponent("minecraft:inventory").container;
   me.runCommand("clear @s");
@@ -205,6 +206,7 @@ probe("fenster_brett", async ({ ok, equal, player, dimension, at, wait }) => {
 
 // ------------------------------------------------------------------------------------------------ Held, Aufträge, Gruppe, Start
 probe("fenster_brett_held", async ({ ok, equal, player }) => {
+  eyes();
   const { me } = await player();
   pretendDevice(me, PC);
   scene("Neuling");
@@ -249,6 +251,7 @@ probe("fenster_brett_held", async ({ ok, equal, player }) => {
 });
 
 probe("fenster_brett_auftraege", async ({ ok, equal, player, dimension, at, wait }) => {
+  eyes();
   const { me } = await player();
   pretendDevice(me, PC);
   resetQuests(me);
@@ -283,6 +286,7 @@ probe("fenster_brett_auftraege", async ({ ok, equal, player, dimension, at, wait
 });
 
 probe("fenster_brett_gruppe", async ({ ok, equal, player, at, wait }) => {
+  eyes();
   resetGroups();
   const { me: anna } = await player({ name: "Alina" }), { me: bert } = await player({ name: "Bruno", at: { x: at.x + 3.5, y: at.y, z: at.z + 0.5 } });
   await wait(5);
@@ -304,6 +308,7 @@ probe("fenster_brett_gruppe", async ({ ok, equal, player, at, wait }) => {
 });
 
 probe("fenster_brett_heer", async ({ ok, equal, player, dimension, at, wait }) => {
+  eyes();
   const { me } = await player(), bag = me.getComponent("minecraft:inventory").container, table = { x: at.x + 2, y: at.y, z: at.z + 2 }, sign = { x: at.x - 4, y: at.y, z: at.z + 4 };
   const clear = () => {
     for (const one of menOf(me.id)) dismiss(one);
@@ -354,6 +359,7 @@ probe("fenster_brett_heer", async ({ ok, equal, player, dimension, at, wait }) =
 }, { seconds: 60 });
 
 probe("fenster_brett_fische", async ({ ok, equal, player }) => {
+  eyes();
   const { me } = await player(), bag = me.getComponent("minecraft:inventory").container;
   me.runCommand("clear @s");
   pretendDevice(me, PC);
@@ -388,6 +394,7 @@ probe("fenster_brett_fische", async ({ ok, equal, player }) => {
 });
 
 probe("fenster_brett_hof", async ({ ok, equal, player, dimension, at, wait }) => {
+  eyes();
   const { me } = await player(), beside = (x, z = 2) => ({ x: at.x + x, y: at.y, z: at.z + z });
   me.runCommand("clear @s");
   pretendDevice(me, PC);
@@ -405,7 +412,7 @@ probe("fenster_brett_hof", async ({ ok, equal, player, dimension, at, wait }) =>
   scene("Turniertafel");
   dimension.setBlockType(beside(-3), "kingdomsatwar:tourney_board");
   seen = await walk(me, () => openLists(me, dimension, beside(-3)), ["tun_tipp"]);
-  ok(seen[0].page.endsWith("§w§o") && says(seen[0], "stand").includes("no_lists") && cell(seen[0], "ritter0")?.icon.includes("gui/arms/") && cell(seen[0], "ruhm11") && seen.length === 2 && cell(seen[1], "meldung"), `die Rangliste und warum es nicht geht: ${says(seen[1], "meldung")}`);
+  ok(seen[0].page.endsWith("§w§o") && says(seen[0], "stand").includes("no_lists") && cell(seen[0], "ritter0")?.icon.includes("gui/arms/") && cell(seen[0], "ruhm11") && seen.length === 2 && cell(seen[1], "meldung"), `die Rangliste und warum es nicht geht: ${JSON.stringify([seen[0].page.slice(-4), says(seen[0], "stand").includes("no_lists"), cell(seen[0], "ritter0")?.icon, !!cell(seen[0], "ruhm11"), seen.length])} ${says(seen[1], "meldung")}`);
   dimension.setBlockType(beside(-3), "air");
   // ---- die Steckbrieftafel und der Steckbrief in der Hand
   if (dimension.id === "minecraft:overworld") {
@@ -449,6 +456,7 @@ probe("fenster_brett_hof", async ({ ok, equal, player, dimension, at, wait }) =>
 }, { seconds: 60 });
 
 probe("fenster_brett_start", async ({ ok, equal, player, at, wait }) => {
+  eyes();
   resetGroups();
   resetStart();
   const { me: anna } = await player({ name: "Anton" }), { me: bert } = await player({ name: "Berta", at: { x: at.x + 9.5, y: at.y, z: at.z + 0.5 } });
