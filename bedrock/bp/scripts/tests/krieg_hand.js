@@ -40,8 +40,9 @@ probe("Hand: Soldat und Söldner", async ({ ok, equal, player, dimension, at, wa
   answers(me, []);
   const modes = [];
   for (let i = 0; i < 3; i++) {
+    const from = read.length;
     await tap();
-    modes.push([f.me.m, last().includes(`soldier_order.${f.me.m}`) || !free(me)]);      // (fiel ihm der Erzähler eben ins Wort?)
+    modes.push([f.me.m, read.slice(from).some(line => line.includes(`soldier_order.${f.me.m}`)) || !free(me)]);      // (fiel ihm der Erzähler eben ins Wort?)
   }
   equal(modes, [[HOLD, true], [PATROL, true], [FOLLOW, true]], "leere Hand: der nächste Befehl, und er sagt ihn");
   me.isSneaking = true;

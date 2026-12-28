@@ -250,7 +250,7 @@ probe("Temperamente", async ({ ok, player, dimension, at, wait }) => {
 const SPECIAL = /realm_|_image$|_clone$|_illusion$/;
 const HANDLESS = /archer|crossbowman|creeper|:skeleton$|stray|bogged|parched|pillager|illusioner|breeze|blaze|witch$|evocation|guardian|creaking|kobold|vex$|piglin$|anglerfish|bone_caller|wailing_spirit|spark_imp|frost_spirit|web_weaver|seraphling/;
 /** Hoglin und Zoglin schlagen in Java mit drei bis acht zu, wie es kommt. */
-const VARIES = /hoglin|zoglin/;
+const VARIES = /hoglin|zoglin|night_wing/;                              // (der Nachtflügler ist mal groß, mal größer: Hieb 7 oder 8 wie in Java)
 /** Diese treffen vor allem mit ihrer Kunst, und die hat in Java ihre eigene Zahl: der Sporenstoß, der Sturz aus der Luft. (Die Rußschwinge beißt auch, mit vier – aber nur,
  *  wenn sie ihm beim Kreisen nahe genug kommt, und das kann dauern.) */
 const ARTFUL = { "kingdomsatwar:spore_puffer": 3, "kingdomsatwar:ghost_rider": 6, "kingdomsatwar:soot_wing": 5 };

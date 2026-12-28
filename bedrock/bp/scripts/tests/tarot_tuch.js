@@ -1,6 +1,7 @@
 // Das Tuch der Wahrsagerin (tools/kaw/tarot_ui.py): drei verdeckte Karten, die gezogene liegt danach offen da, mit Namen, Prophezeiung und Wirkung – und seine Formulardaten fürs
 // Nachzeichnen (tools/fenster.py PAKET PROTOKOLL ZIEL).
 import { ItemStack } from "@minecraft/server";
+import { level } from "../core/effects.js";
 import { hand } from "../core/coins.js";
 import { pretendDevice } from "../core/device.js";
 import { decides } from "../core/menu.js";
@@ -35,7 +36,7 @@ probe("Tuch der Wahrsagerin", async ({ ok, equal, player, dimension, at, wait })
   equal([says(second, CLOTH.name, `tarot.kingdomsatwar.${card.id}`), says(second, CLOTH.prophecy, `${card.id}.prophecy`), says(second, CLOTH.effect, `${card.id}.effect`), says(second, CLOTH.close, "tarot.close")], [[], [], [], []], "Name, Prophezeiung, Wirkung");
   equal(marked(me, "kaw:evT"), undefined, "keine zweite Karte groß im Bild");
   await wait(20);
-  ok(!card.effect || me.getEffects().length > 0, `sie wirkt: ${card.id}`);
+  ok(!card.effect || level(me, card.effect) > 0, `sie wirkt: ${card.id}`);      // (Glück gibt es in Bedrock nur bei uns)
   teller.remove();
   for (const effect of me.getEffects()) me.removeEffect(effect.typeId);
 }, { seconds: 30 });

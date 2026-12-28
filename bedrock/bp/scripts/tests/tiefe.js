@@ -240,16 +240,16 @@ probe("tiefe_plaetze", async ({ ok, equal, player, dimension, at, wait }) => {
   fill(dimension, [x - 3, 32, z - 3], [x + 3, 34, z + 3], "air");
   me.teleport({ x: x + 0.5, y: 32, z: z + 0.5 });
   await wait(30);
-  const under = () => {
+  const under = (spawning = true) => {
     const rule = world.gameRules.doMobSpawning;
-    world.gameRules.doMobSpawning = true;
+    world.gameRules.doMobSpawning = spawning;
     const yes = underground(me);
     world.gameRules.doMobSpawning = rule;
     return yes;
   };
   const bed = me.getSpawnPoint(), far = { dimension, x: x + 60, y: 32, z }, near = { dimension, x: x + 6, y: 33, z: z + 4 };
   me.setSpawnPoint(far);
-  const found = [under(), underground(me)];
+  const found = [under(), under(false)];
   me.setSpawnPoint(near);
   found.push(under());
   me.setSpawnPoint(bed);

@@ -9,7 +9,7 @@ import { hero } from "../hero/state.js";
 import { LEARNS, staffXp, withSpells } from "../magic/staff.js";
 import { accept as join, invite, resetGroups } from "../story/group.js";
 import { accept as takeQuest, log, resetQuests, roll, TEMPLATES } from "../story/quests.js";
-import { raise } from "../war/army/men.js";
+import { dismiss, raise } from "../war/army/men.js";
 import { stage } from "./lib/fight.js";
 import { answers, probe } from "./lib/probe.js";
 
@@ -26,7 +26,7 @@ async function scene({ player, dimension, at, wait }) {
     me.addEffect("resistance", 9999, { amplifier: 9, showParticles: false });
   }
   const cow = dimension.spawnEntity("minecraft:cow", { x: at.x + 9, y: at.y, z: at.z + 9 });
-  cow.addEffect("slowness", 9999, { amplifier: 9, showParticles: false });
+  for (const [effect, n] of [["slowness", 9], ["resistance", 255]]) cow.addEffect(effect, 99999, { amplifier: n, showParticles: false });      // (die Hunde fallen auch sie an)
   /** Was jeder an Heldenerfahrung bekam, während `fn` lief */
   const gains = async fn => {
     const before = xpOf(men);
@@ -40,7 +40,7 @@ async function scene({ player, dimension, at, wait }) {
 
 probe("mitgekaempft", async t => {
   const { ok, equal, dimension, at, wait } = t, { s, men, cow, gains, strike } = await scene(t), [anna, bert, cora] = men;
-  const guard = raise(bert, "swordsman", dimension, { x: at.x + 8, y: at.y, z: at.z - 8 }).entity;
+  const man = raise(bert, "swordsman", dimension, { x: at.x + 8, y: at.y, z: at.z - 8 }), guard = man.entity;
   await wait(6);
   const foe = await s.dummy(6, 0, HUSK), full = killXp(foe), share = Math.max(1, Math.round(full * LEVEL.FOLLOWER_SHARE));
   ok(full >= 4, `ein Wüstenzombie bringt ${full}`);
@@ -48,7 +48,7 @@ probe("mitgekaempft", async t => {
     hurt(foe, 1, anna);
     strike(foe, guard);
   }), [full, share, 0], "Anna trifft, Berts Soldat setzt den letzten Schlag: Anna alles, Bert sein Viertel, Cora nichts");
-  guard.remove();                                                      // (sonst greift er von sich aus an, und Bert bekommt überall sein Viertel)
+  dismiss(man.me);                                                     // (sonst greift er von sich aus an, und Bert bekommt überall sein Viertel)
 
   const second = await s.dummy(6, 0, HUSK);
   equal(await gains(async () => {
