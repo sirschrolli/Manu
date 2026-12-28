@@ -4,6 +4,7 @@ import { BlockVolume, ItemStack, system, world } from "@minecraft/server";
 import { isLocked } from "../core/locked.js";
 import { guard, job, report } from "../core/time.js";
 import { FOOD, MATERIAL } from "../data/town_goods.js";
+import { isFish } from "../fishing/kinds.js";
 import { bounds, inside, spot, planOf } from "./plans.js";
 import { A, P, dimensionOf, greatSite, having, key, radius, save, today } from "./state.js";
 
@@ -20,9 +21,10 @@ export function nutrition(id) {
   let value = foods.get(id);
   if (value === undefined) {
     value = FOOD[id] ?? 0;
-    if (!value && !UNFIT.has(id) && !id.startsWith("kingdomsatwar:fish")) {
+    if (!value && !UNFIT.has(id) && !isFish(id)) {                        // (Gerichte aus Fisch zählen, rohe Fische aus dem Angelbuch nicht)
       try {
-        value = Math.max(0, new ItemStack(id).getComponent("minecraft:food")?.nutrition ?? 0);
+        const stack = new ItemStack(id);                                  // (festgehalten: Sonst ist er weg, ehe das Bauteil antwortet)
+        value = Math.max(0, stack.getComponent("minecraft:food")?.nutrition ?? 0);
       } catch {
         value = 0;
       }
