@@ -6,6 +6,7 @@
 // weiter – beim Wegräumen einer aufgegebenen Burg rückwärts.
 import { BlockVolume, system } from "@minecraft/server";
 import { particle, sound } from "../core/fx.js";
+import { LOCKED, isLocked } from "../core/locked.js";
 import { job } from "../core/time.js";
 import { changed } from "../core/walk.js";
 import { cover } from "./areas.js";
@@ -131,7 +132,7 @@ class Work {
     for (let y = this.box.y1 + 1; y >= site.at[1]; y--) {
       let row = [];
       try {
-        row = [...this.dimension.getBlocks(new BlockVolume({ x: box.x0, y, z: box.z0 }, { x: box.x1, y, z: box.z1 }), { excludeTypes: ["minecraft:air", "kingdomsatwar:builder_scaffold"] }, true)
+        row = [...this.dimension.getBlocks(new BlockVolume({ x: box.x0, y, z: box.z0 }, { x: box.x1, y, z: box.z1 }), { excludeTypes: ["minecraft:air", "kingdomsatwar:builder_scaffold", LOCKED] }, true)
           .getBlockLocationIterator()];
       } catch {
         return;                                                           // nicht geladen: später noch einmal
@@ -185,6 +186,7 @@ class Work {
   needs(i) {
     const at = this.at(i), block = this.dimension.getBlock(at);
     if (!block) return true;
+    if (isLocked(block)) return false;                                    // (ein verschlossenes Fass überbaut niemand und reißt niemand ab)
     if (this.isColumn(i)) return this.foundation(i, at, false);
     const piece = this.piece(i);
     if (this.down) return standsStill(block, piece, this.site.kind === "clear");
@@ -239,7 +241,7 @@ class Work {
       const n = this.places.get(`${p.x[k] + dx},${p.y[k] + dy},${p.z[k] + dz}`);
       if (n === undefined) continue;
       const at = spot(this.site, [p.x[n], p.y[n], p.z[n]]), block = this.dimension.getBlock(at);
-      if (!block || stands(block, p.piece(n), this.site.r)) continue;
+      if (!block || isLocked(block) || stands(block, p.piece(n), this.site.r)) continue;
       put(this.dimension, at, p.piece(n), this.site.r);
       changed(this.dimension, at);
     }

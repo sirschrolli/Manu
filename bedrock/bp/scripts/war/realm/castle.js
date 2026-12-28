@@ -9,6 +9,7 @@ import { gameTime } from "../../core/clock.js";
 import { hand } from "../../core/coins.js";
 import { everyone } from "../../core/everyone.js";
 import { particle, sound } from "../../core/fx.js";
+import { isLocked } from "../../core/locked.js";
 import { playerBook, write } from "../../core/store.js";
 import { actionbar, join, t, tell, title } from "../../core/text.js";
 import { every, guard, job, later } from "../../core/time.js";
@@ -348,7 +349,7 @@ export function treasury(place) {
   try {
     for (const [dx, dy, dz] of [[0, 0, 0], [0, -1, 0], [0, 1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]) {
       const block = place.dimension.getBlock({ x: at.x + dx, y: at.y + dy, z: at.z + dz });
-      if (/chest|barrel/.test(block?.typeId ?? "")) return block.getComponent("minecraft:inventory")?.container;
+      if (/chest|barrel/.test(block?.typeId ?? "") && !isLocked(block)) return block.getComponent("minecraft:inventory")?.container;
     }
   } catch {
     // nicht geladen

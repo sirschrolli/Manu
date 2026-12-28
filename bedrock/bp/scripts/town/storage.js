@@ -1,6 +1,7 @@
 // Das Lager der Siedlung: alle Truhen und Fässer bis vier Blöcke neben dem Banner und in jedem Lagerhaus. Baustoffe zählen in Einheiten (ein
 // Brett ist eine Einheit Holz, ein Stamm vier), Essen nach seinem Nährwert. Gezählt wird höchstens alle paar Sekunden, außer es hat sich etwas geändert.
 import { BlockVolume, ItemStack, system, world } from "@minecraft/server";
+import { isLocked } from "../core/locked.js";
 import { guard, job, report } from "../core/time.js";
 import { FOOD, MATERIAL } from "../data/town_goods.js";
 import { bounds, inside, spot, planOf } from "./plans.js";
@@ -93,9 +94,11 @@ function ring(dimension, s, list) {
   scan(dimension, { x0: s.x1 + 1, x1: s.x1 + w, y0, y1, z0: s.z0, z1: s.z1 }, list);
 }
 
+/** Der Behälter an dieser Stelle. Ein verschlossenes Fass ist keiner: Bürger, Baumeister und Plünderer lassen es in Ruhe (Java: BarrelLocks.container). */
 export function containerAt(dimension, at) {
   try {
-    return dimension.getBlock(at)?.getComponent("minecraft:inventory")?.container;
+    const block = dimension.getBlock(at);
+    return isLocked(block) ? undefined : block?.getComponent("minecraft:inventory")?.container;
   } catch {
     return undefined;
   }

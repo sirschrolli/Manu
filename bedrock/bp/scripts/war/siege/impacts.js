@@ -6,6 +6,7 @@
 import { emit } from "../../core/bus.js";
 import { alive, hurt, players, push } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
+import { LOCKED } from "../../core/locked.js";
 import { book } from "../../core/store.js";
 import { mountBelow } from "../../core/riding.js";
 import { FIRM, PROOF } from "../../data/siege.js";
@@ -25,7 +26,7 @@ export const setRaids = on => {
   store.data.raids = on;
   store.touch();
 };
-const proof = new Set(PROOF), WORLDS = new Set(["minecraft:overworld", "minecraft:nether", "minecraft:the_end", "kingdomsatwar:shadow_world", "kingdomsatwar:fae_realm", "kingdomsatwar:the_void", "kingdomsatwar:the_abyss"]);
+const proof = new Set([...PROOF, LOCKED]), WORLDS = new Set(["minecraft:overworld", "minecraft:nether", "minecraft:the_end", "kingdomsatwar:shadow_world", "kingdomsatwar:fae_realm", "kingdomsatwar:the_void", "kingdomsatwar:the_abyss"]);
 const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
 // ------------------------------------------------------------------------------------------------ Schutz

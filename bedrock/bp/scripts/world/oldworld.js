@@ -9,6 +9,7 @@
 import { BlockTypes, BlockVolume } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
 import { isNewLand } from "../core/lands.js";
+import { isLocked } from "../core/locked.js";
 import { groundAt, isFirm } from "./ground.js";
 import { BASE, breath, LEVEL, UPON, Wound } from "./heal.js";
 import { withLoaded } from "./load.js";
@@ -181,11 +182,11 @@ export function* someoneBuilt(dimension, { x0, y0, z0, x1, y1, z1 }, rest) {
 const HOLDS = /chest$|barrel$|furnace$|smoker$|hopper$|dispenser$|dropper$|brewing_stand$|shulker_box$/;
 const STYLES = [["desert", /sandstone|jungle_door/], ["savanna", /^acacia_/], ["plains", /^oak_|^stripped_oak|cobblestone/], ["taiga", /^spruce_|cobblestone/], ["snowy", /^stripped_spruce|^spruce_|_ice$|^lantern$/]];
 
-/** Liegt in diesem Behälter etwas? */
+/** Liegt in diesem Behälter etwas? (Ein verschlossenes Fass gehört jemandem, auch leer.) */
 function filled(dimension, at) {
   try {
-    const box = dimension.getBlock(at)?.getComponent("minecraft:inventory")?.container;
-    return box !== undefined && box.emptySlotsCount < box.size;
+    const block = dimension.getBlock(at), box = block?.getComponent("minecraft:inventory")?.container;
+    return isLocked(block) || box !== undefined && box.emptySlotsCount < box.size;
   } catch {
     return false;
   }

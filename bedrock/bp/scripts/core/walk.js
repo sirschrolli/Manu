@@ -19,6 +19,7 @@
 // 1.26.71 (tests/walk.js): alle kommen an; 24 Leute zugleich kosten 0,2 ms je Tick, eine Wegsuche höchstens ein paar Ticks nebenher.
 import { system, world } from "@minecraft/server";
 import { everyone } from "./everyone.js";
+import { LOCKED } from "./locked.js";
 import { GROUND } from "../data/ground.js";
 import { guard, job, report } from "./time.js";
 
@@ -52,6 +53,7 @@ for (const [kind, names] of [
     + " noteblock beehive bee_nest hay_block melon_block pumpkin carved_pumpkin lit_pumpkin dispenser dropper"],
 ]) for (const name of list(names)) KINDS.set(`minecraft:${name}`, kind);
 for (const [name, kind] of Object.entries(GROUND)) KINDS.set(`kingdomsatwar:${name}`, kind);
+KINDS.set(LOCKED, PERCH);
 
 const ENDS = [
   [/iron_trapdoor$/, WALL], [/trapdoor$/, FLAP], [/_door$/, DOOR], [/_fence_gate$/, GATE], [/_hanging_sign$/, WALL],

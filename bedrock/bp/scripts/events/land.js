@@ -97,7 +97,7 @@ export function wildLeaves(block) {
 
 /** Woran man Gebautes erkennt: Bretter, Türen, Zäune, Betten, Wolle, Glas, Truhen, Lichter, Felder, Wege, Werkstätten. */
 const BUILT = new RegExp("(_planks|_door|_fence|_fence_gate|_wool|_stairs|_slab|_trapdoor|_carpet|_sign|candle|glass|glass_pane|_bed|_pressure_plate|_banner)$");
-const BUILT_ONE = new Set(["bed", "chest", "trapped_chest", "barrel", "crafting_table", "furnace", "lit_furnace", "smoker", "lit_smoker", "blast_furnace", "lit_blast_furnace", "bookshelf", "lectern", "torch", "soul_torch", "lantern",
+const BUILT_ONE = new Set(["bed", "chest", "trapped_chest", "barrel", "locked_barrel","crafting_table", "furnace", "lit_furnace", "smoker", "lit_smoker", "blast_furnace", "lit_blast_furnace", "bookshelf", "lectern", "torch", "soul_torch", "lantern",
   "soul_lantern", "hay_block", "ladder", "bell", "composter", "loom", "cartography_table", "fletching_table", "smithing_table", "stonecutter_block", "grindstone", "farmland", "grass_path", "campfire",
   "soul_campfire", "frame", "flower_pot", "wheat", "carrots", "potatoes", "beetroot"]);
 const NOT_BUILT = new Set(["moss_carpet", "pale_moss_carpet"]);

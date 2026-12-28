@@ -10,6 +10,7 @@ import { on } from "../core/bus.js";
 import { count as countItems, hand, price as coins, take as takeItems } from "../core/coins.js";
 import { particle, sound } from "../core/fx.js";
 import { nameOf as blockName } from "../core/icons.js";
+import { LOCKED, unlocked } from "../core/locked.js";
 import { confirm, form, list } from "../core/menu.js";
 import { everyone } from "../core/everyone.js";
 import { book, read, write } from "../core/store.js";
@@ -47,6 +48,7 @@ const CALM = { growth: 0, "kaw:age": 0, powered_bit: false, occupied_bit: false,
 const TELLING = /_sign$|_banner$|:bed$|flower_pot$|_head$|skull$|decorated_pot$/;
 function calm(permutation) {
   const { id } = permutation.type;
+  if (id === LOCKED) return unlocked(permutation);
   if (id === "minecraft:lit_furnace" || id === "minecraft:lit_smoker" || id === "minecraft:lit_blast_furnace") return BlockPermutation.resolve(id.replace("lit_", ""), permutation.getAllStates());
   const states = permutation.getAllStates();
   let changed = false;

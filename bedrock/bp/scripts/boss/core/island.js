@@ -1,6 +1,7 @@
 // Ein Stück Welt als Insel in der Leere: Das Abbild eines Horts samt Umgebung, mit zerklüftetem Rand und einer Unterseite wie herausgerissen
 // (ArenaIsland in Java). Geschnitten wird aus der wirklichen Welt – so, wie die Spieler ihn umgebaut haben. Truhen bleiben leer.
 import { BlockPermutation, BlockTypes, BlockVolume, StructureSaveMode, world } from "@minecraft/server";
+import { LOCKED, unlocked } from "../../core/locked.js";
 import { report } from "../../core/time.js";
 import { work } from "./area.js";
 
@@ -9,7 +10,7 @@ const TILE = 16;
 /** Was nicht mitkommt: Portale, Spawner, Befehlsblöcke …, und die Rahmen an der Wand (in Java sind sie Wesen). */
 const NEVER = /^minecraft:(portal|end_portal|end_gateway|mob_spawner|trial_spawner|vault|.*command_block|structure_block|jigsaw|frame|glow_frame)$|^kingdomsatwar:.*(_core|_gate|_portal|_rift)$/;
 /** Was etwas in sich trägt: Drüben ist es leer – sonst holte sich jeder aus der Kampfwelt noch einmal, was daheim in seiner Truhe liegt. */
-const HOLDS = /^minecraft:(.*chest|barrel|.*shulker_box|.*furnace|.*smoker|hopper|dispenser|dropper|brewing_stand|crafter|lectern|jukebox|decorated_pot|chiseled_bookshelf|.*campfire|.*_shelf)$/;
+const HOLDS = /^minecraft:(.*chest|barrel|.*shulker_box|.*furnace|.*smoker|hopper|dispenser|dropper|brewing_stand|crafter|lectern|jukebox|decorated_pot|chiseled_bookshelf|.*campfire|.*_shelf)$|^kingdomsatwar:locked_barrel$/;
 const SOLID = { excludeTypes: ["minecraft:air"] };
 const kinds = new Map();
 /** Alle Blockarten, auf die das Muster passt (das Verzeichnis des Spiels, einmal gelesen). */
@@ -116,7 +117,7 @@ export async function copyIsland(from, origin, to, target, shape) {
     for (const p of full) {
       const kind = piece.getBlockPermutation(inside(p));
       if (!kind || kind.type.id === "minecraft:air") continue;
-      empty.push([there(p), kind]);
+      empty.push([there(p), kind.type.id === LOCKED ? unlocked(kind) : kind]);
       piece.setBlockPermutation(inside(p), air);
     }
     yield;

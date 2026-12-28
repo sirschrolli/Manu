@@ -11,7 +11,7 @@
 import { BlockPermutation, GameMode, ItemStack, system, world } from "@minecraft/server";
 import { arenaWorld } from "../boss/core/arena.js";
 import { leads } from "../core/admin.js";
-import { ask } from "../core/bus.js";
+import { answer, ask } from "../core/bus.js";
 import { hand } from "../core/coins.js";
 import { alive } from "../core/combat.js";
 import { block as component } from "../core/components.js";
@@ -23,7 +23,7 @@ import { actionbar, join, t } from "../core/text.js";
 import { guard, later, report, soon } from "../core/time.js";
 import { PAGES } from "../data/windows.js";
 import { memory } from "./station.js";
-import { spilled } from "./treasure.js";
+import { opened, spilled } from "./treasure.js";
 
 export const LOCK = "kingdomsatwar:barrel_lock", BARREL = "minecraft:barrel";
 /** So oft darf man falsch liegen, dann wartet man so lange (Ticks). So lange steht das Fass nach der richtigen PIN für einen Klick offen; so weit darf man davon weg sein. */
@@ -119,6 +119,7 @@ export function lock(player, spot, pin) {
   const block = at(player, spot), slot = lockIn(player);
   if (block?.typeId !== BARREL || !slot || !mayBuild(player, block)) return false;
   unpack(block);
+  opened(player, block, false);                                            // (liegt noch ein Zettel für geborgte Beute darin, wird er jetzt zu dieser Beute)
   swap(block, BlockPermutation.resolve(LOCKED, { [FACING]: block.permutation.getState("facing_direction") ?? 1 }));
   memory(block).set("lock", { owner: player.id, pin });
   if (player.getGameMode() !== GameMode.Creative) {
@@ -260,7 +261,7 @@ export function used(event) {
   const { player, block, itemStack } = event, fresh = block.typeId === BARREL;
   if (event.cancel || !fresh && !isLocked(block)) return;
   if (fresh) {
-    if (itemStack?.typeId !== LOCK || player.isSneaking) return;
+    if (itemStack?.typeId !== LOCK) return;
   } else {
     if (isAjar(player, block) && (!itemStack || !player.isSneaking)) return;
     if (player.isSneaking) {
@@ -330,6 +331,8 @@ export function mined(event) {
   soon(() => refuse(event.player), "Fassschloss");
 }
 world.beforeEvents.playerBreakBlock.subscribe(guard("Fassschloss: Abbau", mined));
+// (auch keine Kraft und kein Werkzeug, das mehrere Blöcke auf einmal mitnimmt, nicht einmal in der Hand des Besitzers)
+answer("may_break", ({ block }) => (isLocked(block) ? false : undefined));
 // Wer es nicht verschlossen hat, erfährt beim ersten Schlag, warum nichts geschieht
 world.afterEvents.entityHitBlock.subscribe(guard("Fassschloss: Schlag", ({ damagingEntity: player, hitBlock }) => {
   if (player?.typeId !== "minecraft:player" || !isLocked(hitBlock)) return;

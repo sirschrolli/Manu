@@ -2,6 +2,7 @@
 // mehr, gehört der Bau nicht länger dazu. Hier steht auch, wie ein Bau abgetragen wird.
 import { ItemStack, system } from "@minecraft/server";
 import { sound } from "../core/fx.js";
+import { isLocked } from "../core/locked.js";
 import { t, tell } from "../core/text.js";
 import { job } from "../core/time.js";
 import { changed } from "../core/walk.js";
@@ -132,8 +133,9 @@ export function demolish(player, town, b) {
   return "demolish";
 }
 
-/** Trägt einen Block ab. Inhalt von Truhen kommt ins Lager, ebenso, was ein Spieler dazugestellt hat. Gibt den Baustoff zurück (−1: keiner). */
+/** Trägt einen Block ab. Inhalt von Truhen kommt ins Lager, ebenso, was ein Spieler dazugestellt hat. Gibt den Baustoff zurück (−1: keiner). Ein verschlossenes Fass bleibt stehen. */
 export function tear(town, site, block, piece) {
+  if (isLocked(block)) return -1;
   const dimension = block.dimension, at = block.location, box = containerAt(dimension, at);
   if (box && !box.isPaired) {
     for (let i = 0; i < box.size; i++) {
