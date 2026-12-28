@@ -1,7 +1,8 @@
 // Helfer für die Proben der Ereignisse: Uhr stellen, mithören, Wesen antippen.
 import { BlockVolume, world } from "@minecraft/server";
 import { on } from "../../core/bus.js";
-import { DAY } from "../../events/clock.js";
+import { DAY, day } from "../../events/clock.js";
+import { festivalOf, isFeastDay } from "../../events/festival.js";
 import { checkNow } from "../../events/frame.js";
 import { spoken } from "../../events/words.js";
 
@@ -24,6 +25,12 @@ export const rewind = async (before, wait) => {
   await wait(1);
   checkNow();
   await wait(2);
+};
+/** Der nächste Tag nach heute, an dem die Dörfer dieses Fest feiern. */
+export const feast = id => {
+  let d = day() + 1;
+  while (!isFeastDay(d) || festivalOf(d).id !== id) d++;
+  return d;
 };
 export const listen = (...names) => {
   const heard = [];

@@ -1,7 +1,7 @@
-// Der Angelwettbewerb: am siebten Tag jeder Jahreszeit (acht Tage lang), vom Morgen bis zum Sonnenuntergang, in jedem Dorf mit einem Fischer. Wer am
-// Wasser des Dorfs den größten Fisch fängt, gewinnt den goldenen Pokal; der Fischer und zwei Nachbarn angeln mit. Regeln: Java fishing/FishingContest.
+// Der Angelwettbewerb: alle acht Tage, drei Tage nach dem Dorffest, vom Morgen bis zum Sonnenuntergang, in jedem Dorf mit einem Fischer. Wer am Wasser
+// des Dorfs den größten Fisch fängt, gewinnt den goldenen Pokal; der Fischer und zwei Nachbarn angeln mit. Regeln: Java fishing/FishingContest.
 import { ItemStack, world } from "@minecraft/server";
-import { ask, emit, on } from "../core/bus.js";
+import { answer, ask, emit, on } from "../core/bus.js";
 import { give as coins, hand } from "../core/coins.js";
 import { biomeOf, cold, desert, badlands, savanna } from "../craft/biomes.js";
 import { everyone, everyoneIn } from "../core/everyone.js";
@@ -11,12 +11,13 @@ import { join, t, tell, title } from "../core/text.js";
 import { every, guard, later } from "../core/time.js";
 import { flat } from "../core/vec.js";
 import { lookKeys } from "../core/body.js";
+import { monthly, untilMonthly } from "../events/calendar.js";
 import { find } from "./kinds.js";
 import { rollSize } from "./pick.js";
 import { fishName } from "./stack.js";
 
-/** RADIUS: So weit vom Dorfplatz zählt ein Fang; REACH: so weit um einen Spieler laden die Dörfer dazu ein. */
-export const DAY = 6, SEASON = 8, FROM = 1000, UNTIL = 12000, RADIUS = 80, REACH = 96;
+/** DAY: So viele Tage nach Vollmond; RADIUS: so weit vom Dorfplatz zählt ein Fang; REACH: so weit um einen Spieler laden die Dörfer dazu ein. */
+export const DAY = 6, FROM = 1000, UNTIL = 12000, RADIUS = 80, REACH = 96;
 const PRIZES = [["kingdomsatwar:gold_angler_trophy", 27], ["kingdomsatwar:silver_angler_trophy", 9], ["kingdomsatwar:bronze_angler_trophy", 4]];
 const NAMES = ["Fischer Hein", "Nachbarin Grete", "Der alte Jost", "Müllers Lene", "Schmied Bodo", "Oma Trude"];
 const POOLS = {
@@ -33,16 +34,17 @@ export function force(on_) {
   if (!on_) state.data.held = undefined;
 }
 // (`held`: Diesen Tag hat ein Spielleiter dazu gemacht. Es steht im Buch, damit auch nach einem Neustart noch jeder Fang zählt)
-export const contestDay = day => forced || state.data.held === day || day % SEASON === DAY;
+export const contestDay = day => forced || state.data.held === day || monthly(day, DAY);
 export const openAt = (day, time) => contestDay(day) && time >= FROM && time < UNTIL;
 /** … und hat ihn kein Spielleiter schon beendet? */
 const running = () => openAt(world.getDay(), world.getTimeOfDay()) && state.data.closed !== world.getDay();
 /** Wann das nächste Mal um den Pokal geangelt wird, in einem Satz (steht im Fischbuch). */
 export function whenNext(day = world.getDay(), time = world.getTimeOfDay()) {
-  const say = (name, ...args) => t(`command.kingdomsatwar.fishing_contest.${name}`, ...args), left = (DAY - day % SEASON + SEASON) % SEASON;
+  const say = (name, ...args) => t(`command.kingdomsatwar.fishing_contest.${name}`, ...args), left = untilMonthly(DAY, day);
   if (contestDay(day)) return say(time < FROM ? "morning" : time < UNTIL ? "today" : "ended");
   return left === 1 ? say("tomorrow") : say("next", left);
 }
+answer("contest_when", () => whenNext());                                                             // (für den Kalender)
 const where = contest => (contest.name ? t("message.kingdomsatwar.fishing_contest.in", contest.name) : t("message.kingdomsatwar.fishing_contest.village"));
 
 /** Die Rangliste zur Uhrzeit: der größte Fisch zuerst, bei gleicher Größe der frühere: [Name, Art, cm, Uhrzeit, Spieler?] */

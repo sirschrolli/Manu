@@ -5,9 +5,9 @@ import { hubBody, menuEntry } from "../core/hub.js";
 import { list } from "../core/menu.js";
 import { ask } from "../core/bus.js";
 import { join, lines, t } from "../core/text.js";
-import { DAYS, dayInSeason, season, SEASON_COLOR, SEASONS } from "./calendar.js";
+import { dayInSeason, days, MOON, season, SEASON_COLOR, SEASONS } from "./calendar.js";
 import { day } from "./clock.js";
-import { daysUntil, festivalOf, nameOf as feastName } from "./festival.js";
+import { daysUntil, festivalIn, festivalOf, nameOf as feastName } from "./festival.js";
 import { todayLine } from "./seasons.js";
 import { openChart, skyLine } from "./stars.js";
 
@@ -17,14 +17,14 @@ const seasonName = name => t(`season.kingdomsatwar.${name}`);
 export const inDays = n => (n === 0 ? key("today") : n === 1 ? key("tomorrow") : key("days", n));
 
 export function openAlmanac(player) {
-  const now = season(), next = SEASONS[(SEASONS.indexOf(now) + 1) % SEASONS.length], left = DAYS - dayInSeason(day()), until = daysUntil(), feast = festivalOf(day() + until).id;
+  const now = season(), next = SEASONS[(SEASONS.indexOf(now) + 1) % SEASONS.length], left = days() - dayInSeason(day()), until = daysUntil(), feast = festivalOf(day() + until).id;
   const card = ask("tarot", { player }), chart = count(player, "kingdomsatwar:star_chart") > 0;
   return list(player, {
     title: key("title"),
     body: lines(
       join(SEASON_COLOR[now], "§l", todayLine()), join("§7", key(`season.${now}`)), "",
       key("next", join(SEASON_COLOR[next], seasonName(next), "§r"), inDays(left)),
-      key("next", join("§e", feastName(feast), "§r"), inDays(until)), "",
+      key("next", join("§e", feastName(feast), "§r"), inDays(until)), ask("contest_when"), "",
       key("moon", key(`moon.${world.getMoonPhase()}`)), skyLine(player),
       ...(card ? ["", key("card", t(`tarot.kingdomsatwar.${card}`), t(`tarot.kingdomsatwar.${card}.effect`))] : []),
     ),
@@ -36,7 +36,7 @@ export function openAlmanac(player) {
 }
 /** Was eine Jahreszeit bringt. */
 const openSeason = (player, name) => list(player, {
-  title: seasonName(name), body: lines(t(`title.kingdomsatwar.season.${name}`), "", key(`season.${name}`), "", key("feast", feastName(festivalOf(SEASONS.indexOf(name) * DAYS).id))), picture: `textures/kaw/gui/season/${name}`,
+  title: seasonName(name), body: lines(t(`title.kingdomsatwar.season.${name}`), "", key(`season.${name}`), "", key("feast", Math.min(MOON, days()), feastName(festivalIn(name).id))), picture: `textures/kaw/gui/season/${name}`,
   entries: [{ text: t("gui.back"), icon: `textures/kaw/gui/season/${name}`, run: () => openAlmanac(player) }],
 });
 

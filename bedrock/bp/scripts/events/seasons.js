@@ -1,5 +1,5 @@
-// Die Jahreszeiten (wie Seasons in der Java-Mod): je acht Tage, von Vollmond zu Vollmond. Im Winter schneit es in gemäßigten Landschaften statt zu
-// regnen, Seen und Flüsse frieren zu, und draußen wächst nur halb so viel; im Frühling taut es, und die Felder sprießen etwas schneller (fields.js).
+// Die Jahreszeiten (wie Seasons in der Java-Mod; wann welche ist, weiß calendar.js). Im Winter schneit es in gemäßigten Landschaften statt zu regnen,
+// Seen und Flüsse frieren zu, und draußen wächst nur halb so viel; im Frühling taut es, und die Felder sprießen etwas schneller (fields.js).
 //
 // Bedrock lässt es in einer Landschaft entweder regnen oder schneien. Darum hält der Winter den Regen des Spiels an und bringt seinen eigenen
 // Schneefall: Flocken um jeden Spieler, dazu Schnee und Eis, die nach und nach liegen bleiben. Für alle Ereignisse zählt er als Regen (weather.js).
@@ -13,7 +13,7 @@ import { playerBook } from "../core/store.js";
 import { actionbar, t } from "../core/text.js";
 import { every, guard, later, wait } from "../core/time.js";
 import { chance, rand, randInt } from "../core/vec.js";
-import { DAYS, dayInSeason, season, SEASON_COLOR, seasonOf, SEASONS } from "./calendar.js";
+import { dayInSeason, days, nextStart, season, SEASON_COLOR, seasonOf, SEASONS, turnDays } from "./calendar.js";
 import { DAY, day, time, wind } from "./clock.js";
 import { feat, memory, onLeave, overworldPlayers, remember, titleAll } from "./frame.js";
 import { biomeAt, crown, FROSTY, idAt, isAir, isFirm, isLeaves, isLoaded, isWater, openness, overworld, seasonal, temperatureAt } from "./land.js";
@@ -66,15 +66,14 @@ function begin(name) {
     overworld().setWeather(thunder ? "Thunder" : "Rain", Math.max(200, left));
   }
 }
-/** „Herbst – Tag 3 von 8“ */
-export const todayLine = (d = day()) => t("message.kingdomsatwar.season.day", nameOf(seasonOf(d)), dayInSeason(d) + 1, DAYS);
+/** „Herbst – Tag 12 von 32“ */
+export const todayLine = (d = day()) => t("message.kingdomsatwar.season.day", nameOf(seasonOf(d)), dayInSeason(d) + 1, days());
 world.afterEvents.playerSpawn.subscribe(guard("Jahreszeiten", ({ player, initialSpawn }) => {
   if (initialSpawn) later(60, () => player.isValid && actionbar(player, SEASON_COLOR[season()], todayLine()), "Jahreszeit");
 }));
 /** Springt zum ersten Tag der nächsten solchen Jahreszeit (sie beginnt sofort); die Tageszeit bleibt. */
 export function jumpTo(name) {
-  let d = Math.floor(day() / DAYS) * DAYS;
-  do d += DAYS; while (seasonOf(d) !== name);
+  const d = nextStart(name);
   world.setAbsoluteTime(d * DAY + time());
   checkSeason();
   return d;
@@ -215,12 +214,16 @@ every(40, eager(3, 6, () => {
 }), "Tauwetter");
 
 // ------------------------------------------------------------------------------------------- Laub und Blüten
-/** Herbstlaub: je Landschaft rot, orange oder golden; Birken immer golden. */
-const AUTUMN = [0xd8401e, 0xeb7f1f, 0xe5b12a], BIRCH = 0xf0c030;
+/** Herbstlaub: je Landschaft rot, orange oder golden; Birken immer golden. In den ersten Tagen (turnDays) ist noch Grün darin, und es fällt erst wenig. */
+const AUTUMN = [0xd8401e, 0xeb7f1f, 0xe5b12a], BIRCH = 0xf0c030, GREEN = 0x79a03c;
 const hue = biome => [...biome].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) | 0, 7);
+const blend = (a, b, f) => [16, 8, 0].reduce((sum, s) => sum | Math.round(((a >> s) & 255) * (1 - f) + ((b >> s) & 255) * f) << s, 0);
+/** Wie weit sich das Laub in dieser Jahreszeit schon umgefärbt hat (bis 1). */
+export const turned = (d = day()) => Math.min(1, (dayInSeason(d) + 1) / turnDays());
 every(12, () => {
-  const now = current;
-  if (now === "summer" || (now === "winter" && dayInSeason(day()) > 2) || raining()) return;
+  const now = current, share = turned();
+  // (im Winter fällt in diesen Tagen das letzte)
+  if (now === "summer" || (now === "winter" && dayInSeason(day()) >= turnDays()) || raining()) return;
   const dimension = overworld();
   for (const player of overworldPlayers()) {
     if (openness(player) < 0.3) continue;
@@ -235,7 +238,7 @@ every(12, () => {
       if (now === "spring") {
         if (chance(0.6)) particle(player, "cherry_leaves", { x: x + rand(0, 1), y: y - 0.1, z: z + rand(0, 1) }, { mere: true });
       } else particle(player, "tinted_leaves", { x: x + rand(0, 1), y: y - 0.1, z: z + rand(0, 1) },
-        { mere: true, count: now === "autumn" ? 4 : 2, spread: { x: 1.4, y: 0.2, z: 1.4 }, color: now === "winter" ? 0x8a6a48 : /birch/.test(top.typeId) ? BIRCH : AUTUMN[Math.abs(hue(biomeAt(dimension, top.location))) % 3] });
+        { mere: true, count: now === "autumn" ? 1 + Math.round(3 * share) : 2, spread: { x: 1.4, y: 0.2, z: 1.4 }, color: now === "winter" ? 0x8a6a48 : blend(GREEN, /birch/.test(top.typeId) ? BIRCH : AUTUMN[Math.abs(hue(biomeAt(dimension, top.location))) % 3], share) });
     }
   }
 }, "Laub");

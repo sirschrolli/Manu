@@ -1,5 +1,5 @@
-// Dorffeste (wie Festivals in der Java-Mod): Am vierten Tag jeder Jahreszeit feiern die Dörfer von sieben Uhr früh bis halb zwölf in der Nacht –
-// Maifest, Sonnwendfest, Erntedankfest, Lichterfest. Rings um den Dorfplatz stehen geschmückte Masten, dazwischen hängen Wimpelketten (Wesen, an den
+// Dorffeste (wie Festivals in der Java-Mod): Alle acht Tage, drei Tage nach Vollmond, feiern die Dörfer von sieben Uhr früh bis halb zwölf in der Nacht –
+// je nach Jahreszeit Maifest, Sonnwendfest, Erntedankfest, Lichterfest. Rings um den Dorfplatz stehen geschmückte Masten, dazwischen hängen Wimpelketten (Wesen, an den
 // Blöcken des Dorfs ändert sich nichts), nach Einbruch der Nacht steigt Feuerwerk auf, und es gibt die Leckerei des Fests.
 //
 // Andere Themen:
@@ -19,7 +19,7 @@ import { join, t, tell } from "../core/text.js";
 import { every, stop } from "../core/time.js";
 import { buyPrice, discount } from "../core/trade.js";
 import { chance, dist, pick, rand, randInt } from "../core/vec.js";
-import { DAYS, dayInSeason, seasonOf } from "./calendar.js";
+import { monthly, seasonOf, untilMonthly } from "./calendar.js";
 import { day, time } from "./clock.js";
 import { defineEvent, feat, memory, overworldPlayers, remember, running, tellAll, titleFor } from "./frame.js";
 import { blockAt, isFirm, isLoaded, isPlant, overworld, surface } from "./land.js";
@@ -27,6 +27,7 @@ import { near } from "./places.js";
 import { showAt } from "./sky.js";
 import { rgb } from "./words.js";
 
+/** So viele Tage nach Vollmond wird gefeiert. */
 export const FEAST_DAY = 3;
 const FROM = 1000, UNTIL = 17500, FIREWORKS = 13000, NEAR = 28, REACH = 80;
 const HANG = 4.55, HEIGHT = 5;
@@ -35,11 +36,13 @@ const COLOR = { may: "§a", midsummer: "§6", harvest: "§6", lights: "§b" };
 const TREATS = { may: ["may_punch", 1, 6], midsummer: ["stick_bread", 2, 5], harvest: ["candy_apple", 1, 5], lights: ["candied_almonds", 1, 6] };
 const VILLAGES = ["village_timber", "village_nordic", "village_clay", "village_stilt"];
 
-export const festivalOf = d => FESTIVALS.find(f => f.season === seasonOf(d));
+/** Das Fest dieser Jahreszeit. */
+export const festivalIn = season => FESTIVALS.find(f => f.season === season);
+export const festivalOf = d => festivalIn(seasonOf(d));
 const own = () => memory("festival", { day: -1, squares: [] });
-export const isFeastDay = d => dayInSeason(d) === FEAST_DAY || d === own().day;
+export const isFeastDay = d => monthly(d, FEAST_DAY) || d === own().day;
 /** In wie vielen Tagen das nächste Fest ist (0: heute). */
-export const daysUntil = (d = day()) => (FEAST_DAY - dayInSeason(d) + DAYS) % DAYS;
+export const daysUntil = (d = day()) => untilMonthly(FEAST_DAY, d);
 export const nameOf = id => t(`festival.kingdomsatwar.${id}`);
 export const treatOf = id => ({ item: `kingdomsatwar:${TREATS[id][0]}`, amount: TREATS[id][1], price: TREATS[id][2] });
 /** Heute wird gefeiert, auch außer der Reihe (Befehl, Proben). */
@@ -72,7 +75,7 @@ answer("festival", () => {
 });
 
 // ------------------------------------------------------------------------------------------- Der Festplatz
-const POLE = "kingdomsatwar:festival_pole", GARLAND = "kingdomsatwar:festival_garland";
+const POLE = "kingdomsatwar:festival_pole", GARLAND = "kingdomsatwar:festival_garland", SINCE = "kaw:feast_day";
 const base = (radius, phase, count, i) => ({ x: Math.cos(phase + (i * Math.PI * 2) / count) * radius, z: Math.sin(phase + (i * Math.PI * 2) / count) * radius });
 export const sag = span => 0.25 + span * 0.08;
 const open = block => !!block && (block.isAir || isPlant(block.typeId) || /snow_layer|carpet/.test(block.typeId));
@@ -142,15 +145,17 @@ export function ring(dimension, centre) {
 export function dress(dimension, centre, id, name) {
   const plan = ring(dimension, centre);
   if (!plan) return undefined;
-  const number = FESTIVALS.findIndex(f => f.id === id);
+  const number = FESTIVALS.findIndex(f => f.id === id), today = day();
   for (const at of plan.poles) {
     const pole = dimension.spawnEntity(POLE, at, { initialRotation: Math.atan2(at.x - centre.x, centre.z - at.z) * 180 / Math.PI });
     pole.setProperty("kingdomsatwar:festival", number);
+    pole.setDynamicProperty(SINCE, today);
   }
   for (const [a, b] of plan.chains) {
     const chain = dimension.spawnEntity(GARLAND, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 }, { initialRotation: Math.atan2(b.z - a.z, b.x - a.x) * 180 / Math.PI });
     chain.setProperty("kingdomsatwar:festival", number);
     chain.setProperty("kingdomsatwar:span", Math.max(1, Math.min(12, dist(a, b))));
+    chain.setDynamicProperty(SINCE, today);
   }
   return { x: centre.x, y: centre.y, z: centre.z, name: name ?? "", poles: plan.poles };
 }
@@ -182,10 +187,11 @@ function clearSquares() {
   remember();
   for (const type of [POLE, GARLAND]) for (const entity of overworld().getEntities({ type })) entity.remove();
 }
-/** Gehört dieser Mast (oder diese Kette) zu dem, was heute gefeiert wird? */
+/** Gehört dieser Mast (oder diese Kette) zu dem, was heute gefeiert wird? (Acht Tage später ist es oft dasselbe Fest: Darum weiß jeder, von welchem Tag er ist.) */
 function todays(entity) {
   const data = running("festival"), { x, z } = entity.location;
-  return !!data && entity.getProperty("kingdomsatwar:festival") === FESTIVALS.findIndex(f => f.id === data.id) && own().squares.some(square => Math.hypot(square.x - x, square.z - z) < 12);
+  return !!data && (entity.getDynamicProperty(SINCE) ?? data.day) === data.day && entity.getProperty("kingdomsatwar:festival") === FESTIVALS.findIndex(f => f.id === data.id)
+    && own().squares.some(square => Math.hypot(square.x - x, square.z - z) < 12);
 }
 kind([POLE, GARLAND], {
   // stand noch von einem früheren Fest da (das Dorf war nicht geladen, als es zu Ende ging) – auch wenn inzwischen das nächste gefeiert wird: Das stellt seine eigenen auf

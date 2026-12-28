@@ -3,7 +3,7 @@
 import { BlockPermutation, world } from "@minecraft/server";
 import { answer } from "../core/bus.js";
 import { read } from "../core/store.js";
-import { nextStart } from "../events/calendar.js";
+import { MOON, nextStart } from "../events/calendar.js";
 import { DAY, eclipseDay } from "../events/clock.js";
 import { running } from "../events/frame.js";
 import { pretend } from "../events/land.js";
@@ -15,7 +15,7 @@ import { fogOf, veilOf } from "../events/veil.js";
 import { callEruption, eruptions, RUMBLE } from "../events/volcano.js";
 import { setSnowfall, snowfall } from "../events/weather.js";
 import { stage } from "./lib/boss.js";
-import { clock, jump, listen, rewind } from "./lib/ereignisse.js";
+import { clock, feast, jump, listen, rewind } from "./lib/ereignisse.js";
 import { probe } from "./lib/probe.js";
 import { away } from "./lib/wieder.js";
 
@@ -161,21 +161,22 @@ probe("Reste: Schmuck vom vorigen Fest", async ({ ok, equal, player, dimension, 
   const here = type => dimension.getEntities({ type: `kingdomsatwar:festival_${type}` }).length, both = () => [here("pole"), here("garland")];
   feasting = true;
   try {
-    await jump(35, 2000, wait);                                   // Maifest
+    const may = feast("may");
+    await jump(may, 2000, wait);
     equal([running("festival")?.id, both()], ["may", [8, 8]], "das Dorf feiert");
     // Das Fest geht zu Ende, während niemand dort ist
     place.drop();
     ok(await until(() => !loaded() && !here("pole"), wait, 80), "das Dorf bleibt geladen");
-    await jump(35, 17510, wait);
-    // Beim nächsten Fest kommt wieder jemand vorbei
-    await jump(43, 2000, wait);                                   // Sonnwendfest
-    equal([running("festival")?.id, both()], ["midsummer", [0, 0]], "das nächste Fest beginnt, dort ist niemand");
+    await jump(may, 17510, wait);
+    // Beim nächsten Fest (acht Tage später ist es dasselbe) kommt wieder jemand vorbei
+    await jump(may + MOON, 2000, wait);
+    equal([running("festival")?.id, both()], ["may", [0, 0]], "das nächste Fest beginnt, dort ist niemand");
     place.claim();
     ok(await until(() => loaded() && here("pole") > 0, wait, 80), "das Dorf lädt nicht");
     await wait(130);                                              // (alle fünf Sekunden wird geschmückt)
     equal(both(), [8, 8], "ein Schmuck, nicht zwei");
-    const kinds = new Set(dimension.getEntities({ type: "kingdomsatwar:festival_pole" }).map(pole => pole.getProperty("kingdomsatwar:festival")));
-    equal(kinds.size, 1, "alle Masten gehören zu diesem Fest");
+    const from = new Set(dimension.getEntities({ type: "kingdomsatwar:festival_pole" }).map(pole => pole.getDynamicProperty("kaw:feast_day")));
+    equal([...from], [may + MOON], "alle Masten gehören zu diesem Fest");
     // Wer am selben Tag fortgeht und wiederkommt, findet ihn noch vor
     place.drop();
     await until(() => !loaded() && !here("pole"), wait, 80);
@@ -183,7 +184,7 @@ probe("Reste: Schmuck vom vorigen Fest", async ({ ok, equal, player, dimension, 
     ok(await until(() => loaded() && here("pole") > 0, wait, 80), "das Dorf lädt nicht wieder");
     await wait(130);
     equal(both(), [8, 8], "am selben Tag bleibt er stehen");
-    await jump(43, 17510, wait);
+    await jump(may + MOON, 17510, wait);
     equal([running("festival") ?? null, both()], [null, [0, 0]], "danach ist alles fort");
   } finally {
     feasting = false;

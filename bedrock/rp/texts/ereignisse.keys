@@ -14,6 +14,8 @@ message.kingdomsatwar.wild_hunt.*
 season.kingdomsatwar.*
 title.kingdomsatwar.season.*
 message.kingdomsatwar.season.*
+kingdomsatwar.configuration.seasonDays
+kingdomsatwar.configuration.seasonDays.tooltip
 festival.kingdomsatwar.*
 title.kingdomsatwar.festival.*
 message.kingdomsatwar.festival.*

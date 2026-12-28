@@ -1,12 +1,13 @@
-// Für Spielleiter (core/admin.js): jedes Ereignis gleich hier und jetzt starten, die Jahreszeit setzen, jemanden zum Vampir machen. Was der Uhr folgt
-// (Blutmond, Finsternis, Sternschnuppen, Fest), beginnt sofort: Die Uhr wird auf seine Stunde gestellt. Den Angelwettbewerb startet craft/admin.js.
+// Für Spielleiter (core/admin.js): jedes Ereignis gleich hier und jetzt starten, die Jahreszeit setzen, jemanden zum Vampir machen – und einstellen, wie
+// lang die Jahreszeiten sind. Was der Uhr folgt (Blutmond, Finsternis, Sternschnuppen, Fest), beginnt sofort: Die Uhr wird auf seine Stunde gestellt. Den
+// Angelwettbewerb startet craft/admin.js.
 import { world } from "@minecraft/server";
 import { CONSTELLATIONS } from "../data/events.js";
 import { adminEntry, openAdmin } from "../core/admin.js";
-import { list } from "../core/menu.js";
-import { t, tell } from "../core/text.js";
+import { form, list } from "../core/menu.js";
+import { lines, t, tell } from "../core/text.js";
 import { callBloodMoon, isBloodMoon, RISE } from "./bloodmoon.js";
-import { SEASONS } from "./calendar.js";
+import { days, LENGTH, SEASONS, setLength } from "./calendar.js";
 import { DAY, day, time } from "./clock.js";
 import { callEclipse, isEclipse, TOTAL_START } from "./eclipse.js";
 import { callFestival } from "./festival.js";
@@ -14,7 +15,7 @@ import { checkNow, running } from "./frame.js";
 import { startHunt } from "./hunt/index.js";
 import { overworld } from "./land.js";
 import { callMeteors, fallNear } from "./meteors.js";
-import { jumpTo } from "./seasons.js";
+import { jumpTo, todayLine } from "./seasons.js";
 import { forceStars } from "./stars.js";
 import { callStorm } from "./storms.js";
 import { cure, turn } from "./vampire/blood.js";
@@ -87,3 +88,13 @@ export function openEvents(player) {
   });
 }
 adminEntry({ order: 45, text: key("title"), icon: "textures/kaw/item/star_chart", show: player => player.dimension.id === "minecraft:overworld", run: openEvents });
+
+/** Wie lang eine Jahreszeit dauert (`seasonDays` der Java-Mod). */
+const length = more => t(`kingdomsatwar.configuration.seasonDays${more ?? ""}`);
+export async function openLength(player) {
+  const values = await form(player, { title: length(), fields: [{ type: "slider", label: lines(length(".tooltip"), "", length()), min: LENGTH.min, max: LENGTH.max, value: days() }] });
+  if (!values) return;
+  setLength(values[0]);
+  tell(player, "§a", todayLine());
+}
+adminEntry({ order: 46, text: length(), icon: "textures/kaw/gui/season/autumn", run: openLength });

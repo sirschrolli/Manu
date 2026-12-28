@@ -4,12 +4,13 @@ import { world } from "@minecraft/server";
 import { emit, on } from "../core/bus.js";
 import { culprit } from "../core/combat.js";
 import { guard } from "../core/time.js";
+import { seasonOf, SEASONS } from "../events/calendar.js";
 import { won } from "../fishing/log.js";
 import { isBane } from "../items/shots.js";
 
 const feat = (player, id, more) => void (player?.isValid && emit("feat", { player, id, ...more }));
-/** Die Jahreszeit als Zahl: Frühling 0 … Winter 3, je acht Tage. */
-const season = () => Math.floor(world.getDay() / 8) % 4;
+/** Die Jahreszeit als Zahl: Frühling 0 … Winter 3. */
+const season = () => SEASONS.indexOf(seasonOf(world.getDay()));
 
 // Was an der Werkbank entsteht, meldet das Spiel; wir sagen es weiter
 world.afterEvents.playerCraftRecipe.subscribe(({ player, itemStack }) => {

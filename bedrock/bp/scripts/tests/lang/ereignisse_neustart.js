@@ -5,7 +5,7 @@ import { ItemStack, world } from "@minecraft/server";
 import { answer } from "../../core/bus.js";
 import { bloodMoonDay, clockAhead, day, eclipseDay, time } from "../../events/clock.js";
 import { isBloodMoon } from "../../events/bloodmoon.js";
-import { season } from "../../events/calendar.js";
+import { nextStart, season } from "../../events/calendar.js";
 import { isEclipse } from "../../events/eclipse.js";
 import { forgetTrail, trail, trailOf } from "../../events/expedition/index.js";
 import { running } from "../../events/frame.js";
@@ -15,7 +15,7 @@ import { lay, VAMPIRE, wake } from "../../events/vampire/mob.js";
 import { fogOf } from "../../events/veil.js";
 import { snowfall } from "../../events/weather.js";
 import { blazes, flames, forgetBlazes, forgetShelter, strikeAt } from "../../events/wildfire.js";
-import { jump, listen } from "../lib/ereignisse.js";
+import { feast, jump, listen } from "../lib/ereignisse.js";
 import { probe } from "../lib/probe.js";
 
 const ROUND = "kaw:probe_neustart", BAD = "kaw:probe_neustart_schlecht", SNOW = "kaw:probe_neustart_schnee", TRAIL = { x: 420, y: 70, z: -380 };
@@ -81,10 +81,10 @@ probe("Ereignisse: Neustart", async ({ ok, equal, player, dimension, at, wait })
     check([isEclipse(), clockAhead(), day(), Math.floor(time() / 200), start.filter(h => h.startsWith("eclipse"))], [true, 13000, d, 22, ["eclipse:start:resumed"]], "die Finsternis dauert an, die wahre Zeit ist bekannt");
     await jump(d, 5605 + 13000, wait, 8);
     check([isEclipse(), clockAhead(), Math.floor(world.getTimeOfDay() / 100)], [false, 0, 56], "danach steht die Uhr richtig");
-    // Winter, vierter Tag: Lichterfest; im Sarg schläft einer
-    await jump(24, 2000, wait);
+    // Winter: Lichterfest; im Sarg schläft einer
+    await jump(nextStart("winter"), 2000, wait);
     checkSeason();
-    await jump(27, 2000, wait);
+    await jump(feast("lights"), 2000, wait);
     checkSeason();
     fill(-8, -1, -8, 8, -1, 8, "stone");
     const spot = { x: yard.x, y: yard.y, z: yard.z };
@@ -110,7 +110,7 @@ probe("Ereignisse: Neustart", async ({ ok, equal, player, dimension, at, wait })
   const lid = () => dimension.getBlock(head)?.permutation.getState("kaw:occupied"), closed = head && lid(), woken = key && wake(key, me);
   check([name, closed, woken?.nameTag, head && lid()], ["Vlad", true, "Vlad", false], "der Vampir schläft noch in seinem Sarg, ein Hieb weckt ihn");
   woken?.remove();
-  await jump(27, 17510, wait);
+  await jump(day(), 17510, wait);
   check([here("pole"), here("garland"), running("festival") ?? null], [0, 0, null], "danach ist der Schmuck fort");
   fill(-8, -1, -8, 8, 12, 8, "air");
   equal(bad, [], "Befunde aus allen Runden (siehe BEFUND)");
