@@ -30,9 +30,9 @@ export function smoke(block, ticks) {
   return { done, smoking };
 }
 
-/** Was an den Haken zu sehen ist, Reihenfolge wie GOODS in tools/kaw/craft.py: Fleisch, Schwein, Fisch, Lachs, Wurst – erst roh, dann geräuchert. */
-const RAW = [["minecraft:beef", "minecraft:mutton", "minecraft:chicken", "minecraft:rabbit", "kingdomsatwar:venison"], ["minecraft:porkchop"], ["minecraft:cod"], ["minecraft:salmon"], ["kingdomsatwar:raw_sausage"]];
-const GOODS = new Map([...RAW.flatMap((ids, i) => ids.map(id => [id, i])), ...["meat", "ham", "fish", "salmon", "sausage"].map((name, i) => [`kingdomsatwar:smoked_${name}`, RAW.length + i])]);
+/** Was an den Haken zu sehen ist, Reihenfolge wie GOODS in tools/kaw/craft.py: erst fünf rohe Waren, dieselben geräuchert, dann das übrige rohe Fleisch. */
+const GOODS = new Map(["kingdomsatwar:venison", "minecraft:porkchop", "minecraft:cod", "minecraft:salmon", "kingdomsatwar:raw_sausage", ...["meat", "ham", "fish", "salmon", "sausage"].map(name => `kingdomsatwar:smoked_${name}`),
+  "minecraft:beef", "minecraft:mutton", "minecraft:chicken", "minecraft:rabbit"].map((id, i) => [id, i]));
 /** [Stufe, Ware]: wie viele Haken belegt sind (0 keiner, 1 einer, 2 bis drei, 3 bis sechs, 4 mehr) und was an den meisten hängt. */
 export function hanging(ids) {
   const counts = new Map();

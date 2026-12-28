@@ -332,10 +332,11 @@ def shadows(ctx) -> None:
 
 
 #: Was an den Haken der Räucherkammer zu sehen ist (Zustand kaw:goods, Reihenfolge wie GOODS in scripts/craft/larder.js): erst roh, dann fertig
-GOODS = ("venison", "minecraft:porkchop_raw", "minecraft:fish_raw", "minecraft:fish_salmon_raw", "raw_sausage", "smoked_meat", "smoked_ham", "smoked_fish", "smoked_salmon", "smoked_sausage")
-#: Die drei Stangen (Höhe, Tiefe von vorn – SmokehouseRenderer) und in welcher Folge sich die Haken füllen (kaw:hang 1 bis 4)
+GOODS = ("venison", "minecraft:porkchop_raw", "minecraft:fish_raw", "minecraft:fish_salmon_raw", "raw_sausage", "smoked_meat", "smoked_ham", "smoked_fish", "smoked_salmon", "smoked_sausage",
+         "minecraft:beef_raw", "minecraft:mutton_raw", "minecraft:chicken_raw", "minecraft:rabbit_raw")       # (nur hinten anfügen: Die Nummern stehen in den Welten)
+#: Die drei Stangen (Höhe, Tiefe von vorn – SmokehouseRenderer) und in welcher Folge sich die Haken füllen (kaw:hang 1 bis 4): wie in Java von hinten nach vorn
 RODS = ((11.25, 4.8), (12.0, 8.0), (12.75, 11.2))
-FILL = (((0, 0),), ((0, -1), (0, 1)), ((1, -1), (1, 0), (1, 1)), ((2, -1), (2, 0), (2, 1)))
+FILL = (((2, -1),), ((2, 0), (2, 1)), ((1, -1), (1, 0), (1, 1)), ((0, -1), (0, 0), (0, 1)))
 
 
 def hooks(ctx) -> None:
