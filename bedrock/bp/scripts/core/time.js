@@ -25,8 +25,9 @@ const gone = args => args.some(arg => {
   }
 });
 
-/** Nur für Proben: Wer hier etwas einträgt, erfährt, was gerade beginnt (tests/lib/spur.js) und was fertig ist (tests/lib/messung.js). */
-export const trail = { say: undefined, done: undefined };
+/** Nur für Proben: Wer hier etwas einträgt, erfährt, was gerade beginnt (tests/lib/spur.js), was fertig ist (tests/lib/messung.js) und was sonst ins Protokoll gehört
+ *  (`note`, tests/lib/probe.js). Im fertigen Paket hört niemand zu: Dort schriebe eine Zeile manchem Spieler mitten ins Bild. */
+export const trail = { say: undefined, done: undefined, note: undefined };
 
 /** Dieselbe Funktion, nur dass ein Fehler darin gemeldet statt geworfen wird. */
 export function guard(name, fn) {

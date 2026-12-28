@@ -3,6 +3,7 @@
 // einige Tage voraus: Die laufende Jahreszeit bleibt, und von ihr ist so viel vorbei wie zuvor (Tag 3 von 8 wird Tag 12 von 32).
 // Nur Rechnung – was die Jahreszeiten bewirken, steht in seasons.js.
 import { book } from "../core/store.js";
+import { trail } from "../core/time.js";
 import { day } from "./clock.js";
 
 /** So viele Tage hat ein Mond, von Vollmond zu Vollmond. In diesem Takt kommen Feste und Angelwettbewerbe, gleich wie lang die Jahreszeiten sind. */
@@ -35,7 +36,7 @@ function arrange(length) {
   Object.assign(saved.data, stretch(before, length, today));
   saved.now();
   const say = known => `${SEASONS[nth(known, today)]}, Tag ${dayOf(known, today) + 1} von ${known.days}`;
-  if (today > 0) console.warn(`[KAW] Kalender am Tag ${today + 1} der Welt: aus ${say(before)} wird ${say(saved.data)}`);
+  if (today > 0) trail.note?.(`Kalender am Tag ${today + 1} der Welt: aus ${say(before)} wird ${say(saved.data)}`);
   return saved.data;
 }
 /** Nur für Proben: stellt diesen Kalender ein (ohne Angabe: noch keinen, wie in einer Welt von 1.0.12) und gibt den bisherigen zurück. */

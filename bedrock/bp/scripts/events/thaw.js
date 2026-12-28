@@ -10,8 +10,7 @@
 // (Gemessen auf 1.26.71: Einen ganzen Chunk nach Schnee und Eis abzusuchen kostet das Spiel etwa 0,02 ms. Teuer sind nur die Fragen je Fund, und auch die laufen in
 // kleinen Stücken als Auftrag. Alles, was in einem Stück Land schmilzt, schmilzt im selben Augenblick: Das Gerät baut es dann nur einmal neu.)
 import { BlockPermutation, BlockTypes, BlockVolume, ListBlockVolume, system } from "@minecraft/server";
-import { on } from "../core/bus.js";
-import { every, job, report } from "../core/time.js";
+import { every, job, report, trail } from "../core/time.js";
 import { chance, randInt } from "../core/vec.js";
 import { season } from "./calendar.js";
 import { overworldPlayers } from "./frame.js";
@@ -103,13 +102,6 @@ function* look(fresh) {
     }
   }
 }
-// Was schon geladen ist, wenn es warm wird (oder noch wärmer: Dann taut es auch weiter oben), taut nach und nach
-on("season", ({ phase, season: now }) => {
-  if (phase !== "start") return;
-  pieces.clear();
-  const steps = look(false);
-  while (now !== "winter" && !steps.next().done);
-});
 /** Nur für Proben: als wäre das Land eben erst geladen worden. */
 export const forgetLand = () => pieces.clear();
 
@@ -123,7 +115,7 @@ function* round() {
     const eyes = overworldPlayers().map(player => player.location), far = ({ x, z }) => Math.min(...eyes.map(at => Math.hypot(at.x - x - 8, at.z - z - 8)));
     const all = [...pieces], fresh = all.filter(([, piece]) => piece.fresh).map(entry => [far(entry[1]), entry]).sort((a, b) => a[0] - b[0]).map(([, entry]) => entry);
     if (!fresh.length && freed.spots) {
-      console.warn(`[KAW] Tauwetter: Alter Schnee und altes Eis, ${freed.spots} Stellen in ${freed.pieces} eben geladenen Stücken Land sind frei`);
+      trail.note?.(`Tauwetter: Alter Schnee und altes Eis, ${freed.spots} Stellen in ${freed.pieces} eben geladenen Stücken Land sind frei`);
       Object.assign(freed, { spots: 0, pieces: 0 });
     }
     for (const [key, piece] of [...fresh, ...all.filter(([, { fresh: late, due }]) => !late && due <= system.currentTick)]) {
@@ -151,8 +143,18 @@ function* round() {
     busy = false;
   }
 }
+/** Die Jahreszeit beim letzten Nachsehen (gleich nach dem Start der Welt: noch keine). */
+let before;
 every(40, () => {
-  if (busy || season() === "winter" || !overworldPlayers().length) return;
+  const now = season();
+  if (now !== before) {
+    // Was schon geladen ist, wenn es warm wird (oder noch wärmer: Dann taut es auch weiter oben), taut nach und nach
+    pieces.clear();
+    const steps = look(false);
+    while (before && now !== "winter" && !steps.next().done);
+    before = now;
+  }
+  if (busy || now === "winter" || !overworldPlayers().length) return;
   busy = true;
   job(round(), "Tauwetter");
 }, "Tauwetter");

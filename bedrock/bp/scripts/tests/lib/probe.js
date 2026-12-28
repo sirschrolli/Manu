@@ -15,6 +15,7 @@ import { pretendLag } from "../../core/lag.js";
 import { clearAnswers } from "../../core/menu.js";
 import { weatherNow } from "../../core/sky.js";
 import { watchKeys } from "../../core/text.js";
+import { trail } from "../../core/time.js";
 import { KEYS } from "../../data/keys.js";
 import { LINES } from "../../data/lines.js";
 import { atHand } from "../../hero/backpack.js";
@@ -23,6 +24,8 @@ import { scene } from "./augen.js";
 import { settle } from "../../world/places.js";
 import { tally } from "./names.js";
 
+// Was die Scripts sonst zu berichten haben (der Kalender einer alten Welt, alter Schnee), steht nur in Probenläufen im Protokoll
+trail.note = text => console.warn(`[KAW] ${text}`);
 // In den Proben fragt niemand „allein oder gemeinsam?“, und es läuft kein Intro (das prüft tests/start.js für sich)
 skipStart();
 // Der Rucksack liegt in der Hand nicht von selbst bereit (das prüft tests/rucksack_griff.js): Sonst stünde neben jedem, der einen hält, noch ein Wesen
