@@ -140,6 +140,7 @@ export function bolt(shot, target, v) {
   if (typeOf(target)) wreck.hurt(target, damage * 1.5);
   else if (hurt(target, damage, shot.by, "projectile", { death: "ballista_bolt" }) && alive(target)) push(target, { x: at.x - v.x, y: at.y, z: at.z - v.z }, 2, 0.25);
   sound(dimension, "item.trident.hit", at, { volume: 1.4, pitch: 0.7 });
+  sound(dimension, "game.player.attack.critical", at, { volume: 1, pitch: 0.8 });
   particle(dimension, "crit", at, { count: 12, spread: 0.3, speed: 0.3 });
   return true;
 }
@@ -182,7 +183,7 @@ export function ram(dimension, shot, head, dir, blow) {
     if (!struck || middle) struck = block.typeId;
     const hits = ramHits(block);
     if (!hits || !spared || !breakable(block, 1199) || spared(block.location)) continue;
-    thud = /iron|copper|chain|portcullis/.test(block.typeId) ? "mob.zombie.woodbreak" : "mob.zombie.wood";
+    thud = /iron|copper|chain|portcullis/.test(block.typeId) ? "entity.zombie.attack_iron_door" : "mob.zombie.wood";
     if (blow(block, 1 / hits)) {
       smash(block, true, true);
       broke++;

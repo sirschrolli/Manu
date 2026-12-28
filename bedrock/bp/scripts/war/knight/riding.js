@@ -52,5 +52,9 @@ afterDamage("Reiterhieb", hit => {
   const p = target.location, spot = { x: p.x, y: p.y + 1.1, z: p.z };
   if (isSpear(hit.weapon)) {
     if (hit.amount >= SPLINTER && couched(attacker) >= 0) splinter(target.dimension, spot);
-  } else if (hit.melee && !hit.scripted && speedOf(attacker) >= RIDE_SPEED) particle(target.dimension, "crit", spot, { count: 10, spread: 0.3, speed: 0.25 });
+  } else if (hit.melee && !hit.scripted && speedOf(attacker) >= RIDE_SPEED) {
+    // (in Java gilt der Reiterhieb als kritischer Treffer: Man sieht und hört ihn so)
+    particle(target.dimension, "crit", spot, { count: 10, spread: 0.3, speed: 0.25 });
+    sound(target.dimension, "game.player.attack.critical", spot, { volume: 1 });
+  }
 });

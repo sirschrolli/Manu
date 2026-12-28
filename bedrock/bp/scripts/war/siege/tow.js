@@ -4,7 +4,7 @@ import { system } from "@minecraft/server";
 import { sound } from "../../core/fx.js";
 import { actionbar } from "../../core/text.js";
 import { mountBelow } from "../../core/riding.js";
-import { K, S, nameOf, pages, stir, towing, uses, wrap } from "./engine.js";
+import { K, S, claims, nameOf, pages, stir, towing, uses, wrap } from "./engine.js";
 import { bridgeUp, raise } from "./tower.js";
 import { towLength } from "./types.js";
 
@@ -68,10 +68,15 @@ export function unhitch(g) {
   if (leash?.isLeashed) leash.unleash();
   g.leash = false;
 }
-uses.push((g, player, item, sneaking) => {
-  if (!sneaking) return false;
+/** Führt er gerade ein Pferd an der Leine? Dann heißt „geduckt“ vorspannen – auch am Planwagen, dessen Laderaum sonst aufginge. */
+const leading = player => {
   const horse = horseOf(player);
-  return !!horse && holderOf(horse)?.id === player.id && hitch(g, player, horse);
+  return horse && holderOf(horse)?.id === player.id ? horse : undefined;
+};
+claims.push((g, player) => !!leading(player));
+uses.push((g, player, item, sneaking) => {
+  const horse = sneaking && leading(player);
+  return !!horse && hitch(g, player, horse);
 });
 pages.push((g, player, again) => {
   const horse = horseOf(player), tied = holderOf(g.entity), out = [];

@@ -4,7 +4,8 @@ import { system } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { give, price } from "../core/coins.js";
 import { onDamage } from "../core/damage.js";
-import { particle, sound } from "../core/fx.js";
+import { everyone } from "../core/everyone.js";
+import { particle, sound, soundTo } from "../core/fx.js";
 import { bodyOf, face, nudge, quit } from "../core/mind.js";
 import { pose } from "../core/body.js";
 import { alive } from "../core/combat.js";
@@ -104,10 +105,11 @@ export function setDecree(town, decree, player) {
     save();
     if (decree !== "none") {
       if (player) emit("feat", { player, id: "kingdoms/decree" });
-      for (const player of rulersOnline(town)) {
+      // ein Herold verkündet den Erlass allen, die gerade in der Siedlung sind
+      for (const player of everyone()) {
         if (!contains(town, player.dimension.id, player.location)) continue;
         tell(player, "§6", t("reign.kingdomsatwar.decree.herald", town.name, t(`reign.kingdomsatwar.decree.${decree}`)));
-        sound(player.dimension, "note.bell", player.location, { volume: 0.5, pitch: 0.8 });
+        soundTo(player, "note.bell", { volume: 0.5, pitch: 0.8 });
       }
     }
   }
@@ -119,6 +121,7 @@ export function collect(player, town) {
   town.rule.treasury = 0;
   save();
   give(player, amount, "taxes");
+  sound(player.dimension, "block.chain.place", player.location, { volume: 0.8, pitch: 1.4 });
   emit("feat", { player, id: "kingdoms/taxes" });
   return { ok: true, text: t("reign.kingdomsatwar.collected", price(amount)) };
 }
@@ -144,7 +147,7 @@ export function rise(town, wanted) {
   for (const player of rulersOnline(town)) {
     tell(player, "§c", t("reign.kingdomsatwar.uprising", town.name, rule.risen));
     tell(player, "§7", t("reign.kingdomsatwar.uprising.hint"));
-    sound(player.dimension, "raid.horn", player.location, { volume: 0.6, pitch: 0.85 });
+    soundTo(player, "event.raid.horn", { volume: 0.5, pitch: 0.85 });
   }
   return true;
 }
@@ -172,6 +175,7 @@ function quelled(town) {
   calm(town);
   for (const player of rulersOnline(town)) {
     tell(player, "§6", t("reign.kingdomsatwar.quelled", town.name));
+    soundTo(player, "block.bell.use", { volume: 0.6, pitch: 0.9 });
     emit("feat", { player, id: "kingdoms/uprising" });
   }
 }

@@ -22,6 +22,7 @@ import { fullName, greatRealms, realmAt, realmOf, realmsAround, ruler, seatOf, s
 import { DAY, agree, declareWar, garrisonOf, options, peacePrice, standing, treachery, welcome } from "../war/realm/diplomacy.js";
 import { entry, isConquered, isLordless, losses, makePeace, prisonersIf, reset } from "../war/realm/state.js";
 import { castlePlace, defenders, payTribute, relieve, seize, treasury } from "../war/realm/castle.js";
+import { wayOf } from "../war/realm/banners.js";
 import { envoysOf } from "../war/realm/envoy.js";
 import { muster, vanish, warriorsOf, yieldTo } from "../war/realm/warriors.js";
 import { band, march, raids } from "../war/realm/raids.js";
@@ -126,7 +127,7 @@ probe("Reiche: Burg", async ({ ok, equal, player, dimension, wait }) => {
   ok(men.every(f => f.w.c === place.id && f.w.p), "ohne Posten");
   equal(envoysOf(realm.id).length, 1, "der Gesandte");
   await wait(100);
-  equal(["hint", "envoy"].map(id => read.filter(line => line.includes(`kaw.war.discover.${id}`)).length), [1, 1], "wer auf eine Burg zugeht, liest einmal, was man über sie wissen muss");
+  equal(["hint", "envoy"].map(id => read.filter(line => line.includes(`realm.kingdomsatwar.discover.${id}`)).length), [1, 1], "wer auf eine Burg zugeht, liest einmal, was man über sie wissen muss");
   watchTexts(undefined);
   // wer im Hof umhergeht, entfernt sich ein Stück von seinem Platz; die anderen stehen
   ok(men.every(f => f.entity.isValid && far(f.entity.location, { x: f.w.p[0] + 0.5, z: f.w.p[2] + 0.5 }) < (f.role.walks ? 16 : 2.5)), `nicht am Posten: ${men.map(f => (f.entity.isValid ? far(f.entity.location, { x: f.w.p[0] + 0.5, z: f.w.p[2] + 0.5 }).toFixed(1) : "fort"))}`);
@@ -199,7 +200,7 @@ probe("Reiche: Eroberung", async ({ ok, equal, player, wait }) => {
   equal(seize(me, place, realm), true, "Eroberung");
   await wait(60);
   equal([isConquered(realm.id), warriorsOf(realm.id).length, envoysOf(realm.id).length], [true, 0, 0], "die Besatzung ist fort");
-  ok(count(me, realm.shield) === 1, "der Wappenschild als Trophäe");
+  ok(count(me, `kingdomsatwar:${realm.design}_banner`) === 1, "das alte Reichsbanner als Trophäe");
   const e = entry(realm.id);
   e.tribute = gameTime() - 3 * DAY - 5;
   if (!treasury(place)) place.dimension.getBlock(place.anchor("treasury")).setType("minecraft:chest"), say("Die Schatztruhe fehlt im Bauteil");
@@ -266,9 +267,9 @@ probe("Reiche: Farben, Gefangene, Dörfer", async ({ ok, equal, player, dimensio
   const place = { id: "probe", dimension, x: 0, y: at.y - 1, z: 0, data: {}, info: { style: "nordic" }, kind: "village_nordic", save() {} };
   hoist(me, place);
   const [x, y, z] = place.data.mast || [0, 0, 0];
-  equal([place.data.mast && dimension.getBlock({ x, y, z })?.typeId, dimension.getBlock({ x, y: y + 3, z })?.typeId], ["minecraft:spruce_fence", "minecraft:standing_banner"], "Fahnenmast");
-  const turn = dimension.getBlock({ x, y: y + 3, z })?.permutation.getState("ground_sign_direction"), look = { 0: [0, 1], 4: [-1, 0], 8: [0, -1], 12: [1, 0] }[turn] ?? [0, 0];
-  ok(look[0] * -x + look[1] * -z > 0, `Fahne ${turn} schaut nicht zum Platz (${x}, ${z})`);
+  const flag = dimension.getBlock({ x, y: y + 3, z }), way = wayOf(flag) ?? {}, look = { south: [0, 1], west: [-1, 0], north: [0, -1], east: [1, 0] }[way.front] ?? [0, 0], arms = realmAt(0, 0).design;
+  equal([place.data.mast && dimension.getBlock({ x, y, z })?.typeId, flag.typeId, way.wall], ["minecraft:spruce_fence", `kingdomsatwar:${arms}_banner`, false], "Fahnenmast");
+  ok(look[0] * -x + look[1] * -z > 0, `Fahne ${way.front} schaut nicht zum Platz (${x}, ${z})`);
   const owner = realmAt(0, 0), before = villagePrice(me, place);
   declareWar(owner, me.id);
   equal(villagePrice(me, place), -25, "im Krieg wird es teurer");

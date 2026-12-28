@@ -5,7 +5,7 @@ import { ask, emit, on } from "../core/bus.js";
 import { marked } from "../core/screen.js";
 import { hurt } from "../core/combat.js";
 import { count as chain, BURST } from "../story/combos.js";
-import { fallOf, helpers, hurry, isDown } from "../story/downed.js";
+import { fallOf, helpers, hold, hurry, isDown } from "../story/downed.js";
 import { accept, chat, decline, invite, kick, lead, leave, MAX, offersFor, openGroup, partyOf, resetGroups, together } from "../story/group.js";
 import { log, resetQuests, roll, TEMPLATES, accept as acceptQuest } from "../story/quests.js";
 import { dummy } from "./lib/hero.js";
@@ -178,13 +178,26 @@ probe("Aufhelfen", async ({ ok, equal, player, dimension, at, wait }) => {
   await actB("sneak", true);
   await wait(30);
   ok(fallOf(anna)?.help > 15 && fallOf(anna).left > left - 8, `Hilfe läuft, die Uhr steht (${fallOf(anna)?.help}, ${left} -> ${fallOf(anna)?.left})`);
-  await wait(45);
+  for (let i = 0; i < 10 && isDown(anna); i++) await wait(8);          // (wann der Server das Ducken eines Testspielers merkt, schwankt)
   ok(!isDown(anna) && life(anna) >= 6 && life(anna) <= 10, `steht wieder (${life(anna)})`);
   await actB("sneak", false);
   ok(heard.includes("Berta group/helped") && heard.includes("Anton settlement/rescued"), "beiden angerechnet");
   equal(deaths, [], "niemand ist gestorben");
   await wait(10);
   ok(marked(anna, "kaw:boden") === undefined && marked(bert, "kaw:hilfe") === undefined, "Anzeigen weg");
+  wolf.remove();
+
+  // --- oder die Benutzen-Taste auf ihm gedrückt halten: Ein Gerät meldet sie alle vier, fünf Ticks wieder
+  await wait(70);
+  ok(!hold(bert, anna), "wer steht, dem hilft niemand auf");
+  wolf = await slay(anna);
+  let held = 0;
+  for (; held < 120 && isDown(anna); held += 5) {
+    hold(bert, anna);
+    await wait(5);
+  }
+  ok(!isDown(anna) && held >= 55 && held <= 90, `die gehaltene Taste hilft ihm auf (${held} Ticks)`);
+  equal(deaths, [], "auch dabei stirbt niemand");
   wolf.remove();
 
   // --- aufgeben: zwei Sekunden ducken

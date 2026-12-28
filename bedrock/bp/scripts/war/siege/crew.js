@@ -280,11 +280,12 @@ export function command(player, g, { entity, at }) {
   stir(g);
   return true;
 }
-export function choose(player, g) {
+/** `baton`: Er hat den Stab in der Hand (sonst sagt ihm der Satz, dass er ihn braucht). */
+export function choose(player, g, baton = false) {
   chosen.set(player.id, { g, until: system.currentTick + SELECT });
-  const p = g.entity.location;
+  const p = g.entity.location, tower = g.type.id === "siege_tower";
   particle(g.entity.dimension, "happy_villager", { ...p, y: p.y + g.type.tall + 0.3 }, { count: 8, spread: 0.4 });
-  say(player, "§6", K(g.type.id === "siege_tower" ? "chosen.tower" : "chosen", nameOf(g)));
+  say(player, "§6", baton ? S(tower ? "crew.selected.siege_tower" : "crew.selected", nameOf(g)) : K(tower ? "chosen.tower" : "chosen", nameOf(g)));
 }
 /** Bemannt eine leere Waffe oder ruft Leute an Bord. */
 export function man(player, g) {
@@ -310,9 +311,9 @@ onBaton((player, target, sneaking) => {
   if (g) {
     if (ownerOf(g) && ownerOf(g) !== player.id) return say(player, "§c", S("not_yours")), true;
     if (!ownerOf(g)) setOwner(g, player.id);
-    if (sneaking) return dismiss(player, g), true;
     const manned = soldiersOn(g).length > 0;
-    if (manned && (!g.type.vehicle || g.type.id === "siege_tower" && !freeMen(player, g, 1).length)) return choose(player, g), true;
+    if (sneaking && (manned || g.type.vehicle || g.orders.boarding?.length)) return dismiss(player, g), true;
+    if (manned && (!g.type.vehicle || g.type.id === "siege_tower" && (riders(g).length >= g.type.seats || !freeMen(player, g, 1).length))) return choose(player, g, true), true;
     if (riders(g).some(r => r.typeId === "minecraft:player") && !g.type.vehicle) return say(player, "§7", S("crew.occupied", nameOf(g))), true;
     return man(player, g), true;
   }

@@ -3,6 +3,8 @@
 //
 // Die Burg selbst ist ein Bauwerk (world/places.js: Anker throne, standard, treasury, envoy; Posten aus dem Bauplan). `realm` steht am Eintrag des Bauwerks (r).
 import { BlockVolume, ItemStack, world } from "@minecraft/server";
+import { look } from "../../blocks/careful.js";
+import { firm, STEP } from "../../blocks/ground.js";
 import { emit, on } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
 import { gameTime } from "../../core/clock.js";
@@ -18,6 +20,7 @@ import { scatter } from "../../dungeon/loot.js";
 import { unpack } from "../../items/stack.js";
 import { placesNear } from "../../world/places.js";
 import { everyFighter } from "../fighter.js";
+import { BANNERS, bannerAt, bannerStack, isWall, rehang } from "./banners.js";
 import { MAX_TRIBUTE_DAYS, DAY, garrisonOf } from "./diplomacy.js";
 import { ensureEnvoy, envoysOf } from "./envoy.js";
 import { colored, has, realmOf, reinforcementFactor, ruler, shortName, traits, tributeScale } from "./realms.js";
@@ -134,27 +137,29 @@ export function relieve(place, realm, now = gameTime(), force = false) {
   return came;
 }
 
-/** Was man über eine Burg wissen muss, liest jeder, wenn er zum ersten Mal auf sie zugeht – nicht schon an der Grenze, wo er damit noch nichts anfangen kann. */
+/** Was man über ein Reich und seine Burg wissen muss: Das steht im Chat, sobald sich das Reich mit seinem großen Titel vorstellt (land.js). Jeder liest es einmal. */
 const IN_SIGHT = 60, briefed = playerBook("kaw:castles_told", () => []);
-function brief(place, realm) {
-  if (isConquered(realm.id)) return;
-  const { x0, z0, x1, z1 } = place.box;
+export function brief(player, realm) {
+  const known = briefed.of(player);
+  if (isConquered(realm.id) || known.includes(realm.id)) return;
+  known.push(realm.id);
+  briefed.touch(player);
+  tell(player, "§7", t("realm.kingdomsatwar.discover.hint", colored(realm, undefined, "§7"), ruler(realm)));
+  tell(player, traits(realm));
+  tell(player, "§8", t("realm.kingdomsatwar.discover.envoy"));
+}
+/** … und wer das Reich schon kannte, ehe es dort stand, liest es, wenn er auf die Burg zugeht. */
+function approach({ x0, z0, x1, z1 }, realm) {
   for (const player of everyone()) {
     const { x, z } = player.location;
     if (player.dimension.id !== "minecraft:overworld" || player.getGameMode() === "Spectator" || Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1)) > IN_SIGHT) continue;
-    const known = briefed.of(player);
-    if (known.includes(realm.id)) continue;
-    known.push(realm.id);
-    briefed.touch(player);
-    tell(player, realm.sign, " ", colored(realm), "§7: ", t("kaw.war.discover.hint", ruler(realm)));
-    tell(player, traits(realm));
-    tell(player, "§8", t("kaw.war.discover.envoy"));
+    brief(player, realm);
   }
 }
 
 every(100, () => {
   for (const { place, realm } of castlesNear()) {
-    brief(place, realm);
+    approach(place.box, realm);
     const e = entry(realm.id);
     if (e.castle !== place.id) {
       e.castle = place.id;
@@ -238,7 +243,7 @@ function shine(entity, times = 10) {
 function take(player, place, realm) {
   conquer(realm.id, player.id);
   const { dimension } = place, s = place.anchor("standard");
-  hand(player, trophy(realm));
+  hand(player, bannerStack(realm.design));                                // das alte Reichsbanner nimmt er mit, hinter dem Thron hängt fortan sein eigenes
   for (const f of [...everyFighter()].filter(f => f.w?.r === realm.id && f.w.c === place.id)) vanish(f);
   for (const envoy of envoysOf(realm.id)) envoy.remove();
   repaint(place);
@@ -247,21 +252,14 @@ function take(player, place, realm) {
   particle(dimension, "totem_of_undying", { ...player.location, y: player.location.y + 1.6 }, { count: 60, spread: { x: 0.6, y: 0.8, z: 0.6 }, speed: 0.4 });
   title(player, join("§6", t("realm.kingdomsatwar.conquer.title")), t("realm.kingdomsatwar.conquer.subtitle", colored(realm)), { fadeIn: 15, stay: 90, fadeOut: 25 });
   for (const other of world.getAllPlayers()) tell(other, "§6", t("realm.kingdomsatwar.conquer.announce", player.name, shortName(realm)));
-  tell(player, "§6", t("kaw.war.trophy", shortName(realm)));
+  tell(player, "§6", t("realm.kingdomsatwar.conquer.trophy", shortName(realm)));
   tell(player, "§e", t("realm.kingdomsatwar.conquer.tribute"));
   emit("castle_taken", { player, realm: realm.id, castle: place.id });
   emit("moment", { player, id: "castle_taken" });
   return true;
 }
-/** Der Wappenschild des Reichs mit seinem Namen. */
-export function trophy(realm) {
-  const stack = new ItemStack(realm.shield);
-  if (realm.names) stack.nameTag = `§r§e${realm.names.place}`;
-  return stack;
-}
 
 // ------------------------------------------------------------------------------------------------ Neue Banner
-const WALL = "minecraft:wall_banner", POLE = "minecraft:standing_banner";
 /** Alle Banner der Burg, Würfel für Würfel gesucht (`yield` ohne Ort: Luft holen). */
 export function* bannersOf({ dimension, box }) {
   for (let x = box.x0; x <= box.x1; x += 16) {
@@ -269,7 +267,7 @@ export function* bannersOf({ dimension, box }) {
       for (let y = box.y0; y <= box.y1; y += 16) {
         let found;
         try {
-          found = dimension.getBlocks(new BlockVolume({ x, y, z }, { x: Math.min(box.x1, x + 15), y: Math.min(box.y1, y + 15), z: Math.min(box.z1, z + 15) }), { includeTypes: [WALL, POLE] }, true);
+          found = dimension.getBlocks(new BlockVolume({ x, y, z }, { x: Math.min(box.x1, x + 15), y: Math.min(box.y1, y + 15), z: Math.min(box.z1, z + 15) }), { includeTypes: BANNERS }, true);
         } catch {
           continue;                                                        // dort ist nichts geladen
         }
@@ -279,26 +277,30 @@ export function* bannersOf({ dimension, box }) {
     }
   }
 }
-/** Sie tragen nun das Wappen der Spieler: blau mit goldenem Rand (ein Muster lässt sich nur als Bauteil setzen). */
+/** Sie tragen nun das Wappen der Spieler: blau mit goldener Krone und goldenem Rand. Fehlt eine Bahn des Reichsbanners (abgerissen, gesprengt), hängt sie neu. */
 export function repaint(place) {
-  const { dimension } = place, structures = world.structureManager;
-  if (!structures.get("kaw:war/banner_wall_2")) return;
+  const { dimension } = place;
+  restoreStandard(place);
   job((function* () {
     for (const at of bannersOf(place)) {
-      const block = at && dimension.getBlock(at), wall = block?.typeId === WALL, turn = block?.permutation.getState(wall ? "facing_direction" : "ground_sign_direction");
-      if (turn !== undefined) {
-        structures.place(`kaw:war/banner_${wall ? "wall" : "pole"}_${turn}`, dimension, at);
-        particle(dimension, "happy_villager", { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 }, { count: 4, spread: 0.3 });
-      }
+      const block = at && dimension.getBlock(at);
+      if (block && rehang(block, "army")) particle(dimension, "happy_villager", { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 }, { count: 4, spread: { x: 0.3, y: 0.6, z: 0.3 } });
       yield;
     }
   })(), "Neue Banner");
+}
+function restoreStandard(place) {
+  const { dimension } = place, s = place.anchor("standard"), [fx, fz] = facing(place), front = Object.keys(STEP).find(side => STEP[side].x === fx && STEP[side].z === fz && !STEP[side].y);
+  for (const k of [-1, 0, 1]) {
+    const block = look(dimension, { x: s.x - fz * k, y: s.y + 1, z: s.z + fx * k });
+    if (block?.isAir && firm(look(dimension, { x: block.x - fx, y: block.y, z: block.z - fz }), front)) block.setPermutation(bannerAt("army", { wall: true, front: front.toLowerCase() }));
+  }
 }
 
 // Antippen oder abreißen: Wer nach dem Reichsbanner greift, will die Burg
 const claims = (block, breaking) => {
   if (block.dimension.id !== "minecraft:overworld") return undefined;
-  const banner = block.typeId === WALL;
+  const banner = isWall(block);
   if (breaking && !banner) return undefined;
   for (const place of placesNear(block.dimension, block.location, 64, "realm_castle")) {
     const realm = realmOfCastle(place);
@@ -316,7 +318,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(guard("Reichsbanner", event
   later(1, () => player.isValid && seize(player, found.place, found.realm), "Reichsbanner");
 }));
 world.beforeEvents.playerBreakBlock.subscribe(guard("Reichsbanner", event => {
-  if (event.block.typeId !== WALL) return;
+  if (!isWall(event.block)) return;
   const { player, block } = event, found = claims(block, true);
   if (!found || conqueror(found.realm.id) === player.id) return;
   event.cancel = true;
@@ -335,7 +337,7 @@ every(10, () => {
       for (const k of [-1, 0, 1]) {
         const at = { x: s.x + 0.5 - fz * k - fx * 0.3, y: s.y + 1.05, z: s.z + 0.5 + fx * k - fz * 0.3 };
         particle(player.dimension, "end_rod", at, { count: 1, spread: { x: 0.22, y: 0.5, z: 0.22 }, speed: 0.008 });
-        particle(player.dimension, "wax_on", at, { count: 2, spread: { x: 0.25, y: 0.55, z: 0.25 } });
+        particle(player.dimension, "wax_on", at, { count: 3, spread: { x: 0.25, y: 0.55, z: 0.25 } });
       }
     }
   }

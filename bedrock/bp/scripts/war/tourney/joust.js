@@ -112,7 +112,7 @@ export function dismiss(t) {
   for (const entity of [own.knight ?? (t.knight && world.getEntity(t.knight)), own.horse ?? (t.horse && world.getEntity(t.horse))]) {
     if (!entity?.isValid) continue;
     const p = entity.location;
-    particle(entity.dimension, "poof", { ...p, y: p.y + 1 }, { count: 12, spread: { x: 0.6, y: 0.8, z: 0.6 }, speed: 0.02 });
+    particle(entity.dimension, "poof", { ...p, y: p.y + 1 }, { count: 18, spread: { x: 0.6, y: 0.8, z: 0.6 }, speed: 0.02 });
     entity.remove();
   }
   Object.assign(own, { knight: undefined, horse: undefined, route: undefined, a: undefined });

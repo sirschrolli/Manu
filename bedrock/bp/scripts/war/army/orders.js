@@ -1,7 +1,9 @@
 // Der Kommandostab. Antippen, wohin man zeigt:
 //   auf einen Gegner      Angriff            auf den Boden     Stellung halten (geduckt: Streife)
-//   in den Himmel         alle folgen        geduckt in den Himmel: das Menü mit allen Befehlen, Aufstellung und Auswahl der Truppen
+//   in den Himmel         alle folgen        geduckt in den Himmel: alle kehren heim in die Garnison
+//   an einem Soldaten     wie es ihm geht    geduckt: entlassen (windows.js)
 //   auf eine eigene Belagerungswaffe: bemannen, zielen, abziehen (siege/crew.js meldet sich mit `onBaton` an)
+// So steht es auch in seiner Beschreibung, und so ist es in Java. Das Menü mit Aufstellung und Auswahl der Truppen gibt es nur hier: Heerschau → „Befehl geben“.
 import { system } from "@minecraft/server";
 import { wave } from "../../core/arm.js";
 import { alive } from "../../core/combat.js";
@@ -118,6 +120,13 @@ export function follow(player, men = listeners(player)) {
   say(player, t("message.kingdomsatwar.command.follow", men.length), 1);
   return men.length;
 }
+/** Alle kehren heim in die Garnison; wie viele, sagt sendHome – der Stab klingt nur, wenn jemand geht. */
+export function home(player, men = listeners(player)) {
+  if (!men.length) return nobody(player);
+  const sent = sendHome(player, men);
+  if (sent) sound(player.dimension, "kingdomsatwar:item.command_baton.command", player.location, { volume: 0.6, pitch: 0.7 });
+  return sent;
+}
 
 // ------------------------------------------------------------------------------------------------ Das Menü
 const icon = name => `textures/items/${name}`;
@@ -145,7 +154,7 @@ export function openBaton(player) {
       { text: t("kaw.war.command.follow"), icon: icon("leather_boots"), run: () => follow(player) },
       { text: t("kaw.war.command.hold"), icon: "textures/kaw/item/tower_shield_icon", run: () => halt(player) },
       { text: t("kaw.war.command.patrol"), icon: icon("compass_item"), run: () => halt(player, true) },
-      { text: t("kaw.war.command.home"), icon: icon("bed_red"), run: () => sendHome(player, listeners(player)) },
+      { text: t("kaw.war.command.home"), icon: icon("bed_red"), run: () => home(player) },
       set("form", ["dense", "line", "wedge", "ring"], "form"),
       set("who", Object.keys(GROUPS), "who"),
       ...extras.filter(entry => !entry.show || entry.show(player)).map(entry => ({ text: entry.text, icon: entry.icon, run: () => entry.run(player) })),
@@ -162,10 +171,10 @@ export function useBaton(player) {
   tapped(player);
   const target = aimed(player), sneaking = player.isSneaking;
   for (const fn of firsts) if (fn(player, target, sneaking)) return undefined;
-  if (target.entity || target.at || !sneaking) wave(player);          // geduckt ins Leere öffnet sich das Fenster
+  wave(player);
   if (target.entity) return attack(player, target.entity);
   if (target.at) return hold(player, target.at, sneaking);
-  return sneaking ? openBaton(player) : follow(player);
+  return sneaking ? home(player) : follow(player);
 }
 onUse(guard("Kommandostab", ({ source, itemStack }) => {
   if (itemStack?.typeId === BATON && source.typeId === "minecraft:player" && !stillHeld(source)) soon(() => source.isValid && useBaton(source), "Kommandostab");

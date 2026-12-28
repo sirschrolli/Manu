@@ -10,8 +10,6 @@ import numpy as np
 from PIL import Image
 
 from . import heraldry
-from .mcstructure import Structure
-from .structures import COLORS, EMBLEM, NO_CROSS, PATTERNS
 
 STEP = 53
 
@@ -277,36 +275,6 @@ def realm_looks(ctx) -> None:
     looks(ctx, [name for name, *_ in wearers if name != "realm_envoy"], layered=False)          # der Gesandte trägt keine Waffen (ihm fehlt die Eigenschaft)
 
 
-def banner(file, name: str, state: str, turn: int, coat: dict) -> None:
-    """Ein einzelnes Banner als Bauteil. Unsere Wappentiere zeigt Bedrock auf Bannern nicht: eine Raute in ihrer Farbe, wie an den Burgen."""
-    patterns = []
-    for pattern, color in coat["layers"]:
-        space, _, short = pattern.partition(":")
-        code = PATTERNS.get(short, EMBLEM) if space == "minecraft" else EMBLEM
-        if code not in NO_CROSS:
-            patterns.append({"Color": COLORS.index(color), "Pattern": code})
-    if coat["border"]:
-        patterns.append({"Color": COLORS.index(coat["border"]), "Pattern": "bo"})
-    file.parent.mkdir(parents=True, exist_ok=True)
-    file.unlink(missing_ok=True)
-    Structure(np.zeros((1, 1, 1), np.int32), [(name, ((state, turn),))], block_entities={(0, 0, 0): {"id": "Banner", "Base": COLORS.index(coat["field"]), "Type": 0, "Patterns": patterns}}).write(file)
-
-
-def banners(ctx, coats: dict) -> None:
-    """Banner als kleine Bauteile (Farbe und Muster kann ein Script nicht setzen): das der Spieler für eroberte Burgen, die Fahnen aller Reiche für ihre Dörfer."""
-    own = {"field": "blue", "border": "yellow", "layers": [("minecraft:rhombus", "yellow"), ("minecraft:circle", "blue")]}
-    folder = ctx.bp / "structures/kaw/war"
-    for turn in range(2, 6):
-        banner(folder / f"banner_wall_{turn}.mcstructure", "minecraft:wall_banner", "facing_direction", turn, own)
-    for turn in range(16):
-        banner(folder / f"banner_pole_{turn}.mcstructure", "minecraft:standing_banner", "ground_sign_direction", turn, own)
-    for name in ARMS:                                                     # nach Norden; das Script dreht sie beim Setzen
-        banner(folder / f"flag_{name}.mcstructure", "minecraft:standing_banner", "ground_sign_direction", 8, own if name == "army" else coats[name])
-    # das Banner, das ein gefallener Hauptmann zurücklässt: in der Farbe seines Reichs (auch die kennt nur eine Beutetafel)
-    for value, dye in enumerate(COLORS):
-        ctx.rewrite("bp", f"loot_tables/kaw/war/banner_{dye}.json", {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": "minecraft:banner", "weight": 1, "functions": [{"function": "set_data", "data": value}]}]}]})
-
-
 def border_stones(ctx) -> None:
     """Auf beide breiten Seiten eines Grenzsteins kommt ein Schild mit dem Wappen des Landes davor (Java: BorderStoneRenderer). Welches, sagen die Zustände
     kaw:front und kaw:back (dazu …_more für die Nummern ab 16); sichtbar ist immer nur der eine Schild (die Reihenfolge: STONE_ARMS in data/war.js)."""
@@ -350,7 +318,6 @@ def run(ctx):
     controllers(ctx)
     looks(ctx, SOLDIERS)
     realm_looks(ctx)
-    banners(ctx, coats)
     border_stones(ctx)
     ctx.rewrite("bp", "scripts/data/war.js", "// Erzeugt von tools/kaw/war.py: was eine Waffe einem Kämpfer an Angriff gibt; die Zeichen der Wappen und der Reichskarte (rp/font/glyph_E7.png).\n"
               f"export const ATTACK = {json.dumps(values, separators=(',', ':'))};\n"

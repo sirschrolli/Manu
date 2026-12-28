@@ -36,7 +36,7 @@ export function strike(puppet, attacker, rating, force) {
   sound(dimension, "item.shield.block", at, { volume: 1, pitch: rating ? 0.9 + 0.05 * rating : 0.8 });
   sound(dimension, "mob.zombie.wood", at, { volume: rating ? 0.55 : 0.3, pitch: 1.2 });
   if (rating === 3) {
-    sound(dimension, "game.player.attack.strong", at, { volume: 1, pitch: 1.2 });
+    sound(dimension, "game.player.attack.critical", at, { volume: 1 });
     particle(dimension, "crit", at, { count: 16, spread: 0.3, speed: 0.25 });
   }
   if (rating >= 2) splinter(dimension, at);

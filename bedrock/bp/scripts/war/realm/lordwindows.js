@@ -172,6 +172,7 @@ every(200, () => {
     if (f.due > 0 && receiver) {
       give(receiver, f.due, "tribute");
       tell(receiver, "§6", L("tribute.received", money(f.due), vassal.name));
+      soundTo(receiver, "block.chain.place", { volume: 0.7, pitch: 1.4 });
       f.due = 0;
       save();
     }

@@ -48,7 +48,7 @@ WEGE = [
     (r"aetherit_staff_\w+", [[MOD + "aetherit_staff"]], "magic/staff.js", "nameFor = (rank, spell)", "der Stab steigt auf und lernt Zauber"),
     (r"may_punch|stick_bread|candy_apple|candied_almonds", [["@ort/village_timber", "@ort/village_clay", "@ort/village_nordic"]], "events/festival.js", "hand(player, new ItemStack(item, amount))", "Leckerei auf dem Dorffest"),
     (r"caravan_casket", [["@wesen/kingdomsatwar:bandit_captain"]], "story/chains.js", "spawnItem(new ItemStack(next.item", "Auftragskette „Die Karawane“"),
-    (r"shield_(?:r\d+|eisenmark|rabenstein|dornfels|silberau)", [["@ort/realm_castle"]], "war/realm/castle.js", "new ItemStack(realm.shield)", "Wappenschild eines eroberten Reichs"),
+    (r"(?:army|robber|r\d+|eisenmark|rabenstein|dornfels|silberau)_banner", [["@ort/realm_castle"]], "war/realm/castle.js", "bannerStack(realm.design)", "Reichsbanner einer eroberten Burg; an Burgen und Türmen abzunehmen"),
     (r"@wesen/kingdomsatwar:(?:archer|captain|crossbowman|engineer|field_surgeon|lancer|man_at_arms|shieldbearer|spearman|swordsman|knight)", [], "war/army/men.js", "spawnEntity(`kingdomsatwar:${me.t}`", "Soldat im Dienst"),
     (r"@wesen/kingdomsatwar:(?:ballista|battering_ram|catapult|siege_tower|trebuchet)", [], "war/siege/kits.js", "spawnEntity(type.entity", "aus dem Bausatz"),
     # die Schlüssel zu den Welten: hier zählt, wo der Drache haust
@@ -61,7 +61,6 @@ WEGE = [
 TAFELN = [
     (r"chests/site/dungeon_(?:room|treasure|secret|vault|locked)/\w+", [["@ort/dungeon"]], "dungeon/loot.js", "chests/site/${kind}/${theme}_${depth}"),
     (r"chests/site/expedition_\w+", [["@welt/overworld"]], "events/expedition/index.js", "chests/site/${name}"),
-    (r"kaw/war/banner_\w+", [["@ort/realm_castle"]], "war/realm/watch.js", "kaw/war/banner_${f.realm.dye}"),
     (r"kingdomsatwar/trade/\w+", [["@welt/overworld"]], "core/trade.js", "kingdomsatwar/trade/${more.l}"),
 ]
 #: Wo ein Händler zu Hause ist, wenn nicht in der Oberwelt
@@ -76,6 +75,7 @@ NIE = {
     r"charter": "hält nur der Gesandte in der Hand, auch in Java",
     r"lance_(?:army|black|blue|green|purple|red|white|yellow|eisenmark|rabenstein|dornfels|silberau)": "tragen nur Ritter; der Spieler hat knight_lance",
     r"shield_army": "tragen nur die eigenen Soldaten",
+    r"shield_(?:r\d+|eisenmark|rabenstein|dornfels|silberau)": "tragen nur die Krieger der Reiche (wer eine Burg erobert, nimmt ihr Banner mit)",
     r"\w+_spawn_egg": "gibt es nur im Kreativmodus, auch in Java",
     r"(?:fire|ice|lightning|nature|earth|water)_rune": "Runen früherer Fassungen, auch in Java nirgends mehr zu finden",
 }

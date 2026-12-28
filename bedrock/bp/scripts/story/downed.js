@@ -1,6 +1,6 @@
 // Am Boden (wie `Downed` in Java): Wer tödlich getroffen wird, während ein Mitspieler in der Nähe auf den Beinen steht, stirbt nicht gleich. Er
-// liegt am Boden, unverwundbar, und kriecht nur noch; ein Freund hilft ihm auf, indem er sich neben ihm duckt (in Java hält er dafür eine
-// Taste). Wer nicht warten will, gibt auf und duckt sich selbst. Allein stirbt man wie immer – ebenso in der Leere und gegen fremde Spieler.
+// liegt am Boden, unverwundbar, und kriecht nur noch; ein Freund hilft ihm auf, indem er die Benutzen-Taste auf ihm gedrückt hält oder sich
+// neben ihm duckt. Wer nicht warten will, gibt auf und duckt sich selbst. Allein stirbt man wie immer – ebenso in der Leere und gegen fremde Spieler.
 // Totems, das Licht der Unsterblichkeit und andere Rettungen kommen vorher an die Reihe.
 //
 //   ask("downed", { player })                    liegt er am Boden? (mit `seconds: true`: wie viele Sekunden ihm noch bleiben; `share: true`: welcher Teil seiner Zeit)
@@ -172,18 +172,31 @@ export function finish(player, blow) {
 
 // ------------------------------------------------------------------------------------------------------------------ Jeden zweiten Tick
 const reaches = (helper, player) => helper?.isValid && alive(helper) && !isDown(helper) && helper.dimension.id === player.dimension.id && dist(helper.location, player.location) <= REACH;
+/** Wie in Java hilft auf, wer die Benutzen-Taste auf dem Gefallenen gedrückt hält: Das Gerät meldet sie alle vier, fünf Ticks wieder. Oder er duckt sich neben ihm (am Handy). */
+const HOLDS = 12;
+/** Er drückt die Benutzen-Taste auf ihm. Wahr, wenn der wirklich am Boden liegt. */
+export function hold({ id }, target) {
+  const fall = falls.size && isPlayer(target) ? falls.get(target.id) : undefined, now = system.currentTick;
+  if (!fall) return false;
+  if (!fall.touch || fall.touch.id === id || now - fall.touch.at > HOLDS) fall.touch = { id, at: now };
+  return true;
+}
+world.beforeEvents.playerInteractWithEntity.subscribe(guard("Aufhelfen", event => {
+  if (hold(event.player, event.target)) event.cancel = true;
+}));
+const helps = (other, fall) => reaches(other, fall.player) && (other.isSneaking || fall.touch?.id === other.id && system.currentTick - fall.touch.at <= HOLDS);
 
 function tick(fall) {
   const { player } = fall, now = system.currentTick;
   if (!player.isValid) return void falls.delete(player.id);
   if (!alive(player) || !mortal(player)) return stand(player);
   const helper = fall.helper && everyone().find(other => other.id === fall.helper);
-  if (helper && reaches(helper, player) && helper.isSneaking) {
+  if (helper && helps(helper, fall)) {
     fall.help += STEP * (fall.blessed ? 3 : 1);
     if (fall.help % 10 < STEP * (fall.blessed ? 3 : 1)) sound(player.dimension, "SoundEvents.NOTE_BLOCK_CHIME", player.location, { volume: 0.35, pitch: 0.8 + fall.help / HELP * 0.8 });
     if (fall.help >= HELP) return revive(player, helper);
   } else {
-    fall.helper = everyone().find(other => other.id !== player.id && other.isValid && other.isSneaking && reaches(other, player) && !feud(player, other))?.id;
+    fall.helper = everyone().find(other => other.id !== player.id && other.isValid && helps(other, fall) && !feud(player, other))?.id;
     fall.help = Math.max(0, fall.help - 2 * STEP);
     if (!fall.helper) fall.left -= STEP;
   }

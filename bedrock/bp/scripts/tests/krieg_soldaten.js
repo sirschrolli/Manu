@@ -86,13 +86,15 @@ probe("Heer: Befehle", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(6);
   ok(men.filter(f => f.target?.id === foe.id).length >= 5, `Angriff: ${men.map(f => !!f.target)}`);
   foe.remove();
-  // einen Soldaten antippen: Fenster
-  equippable.setEquipment("Mainhand", undefined);
+  // einen Soldaten geduckt antippen, irgendetwas in der Hand: Fenster (mit leerer Hand gibt es den nächsten Befehl: krieg_hand.js)
+  equippable.setEquipment("Mainhand", new ItemStack("minecraft:torch"));
+  me.isSneaking = true;
   answers(me, ["kaw.war.order.hold"]);
   men[0].entity.teleport({ x: me.location.x + 1.5, y: me.location.y, z: me.location.z });
   await wait(12);
   await act("interactEntity", men[0].entity.id);
   await wait(8);
+  me.isSneaking = false;
   equal(men[0].me.m, HOLD, "Befehl aus dem Fenster");
   // eine Waffe geben
   equippable.setEquipment("Mainhand", new ItemStack("minecraft:diamond_sword"));
@@ -137,10 +139,13 @@ probe("Heer: geschmiedete Waffen", async ({ ok, equal, player, dimension, at, wa
   if (husk.isValid) husk.remove();
   cow.remove();
   // zurück kommt genau dieses Schwert
+  equippable.setEquipment("Mainhand", new ItemStack("minecraft:torch"));
+  me.isSneaking = true;
   answers(me, ["kaw.war.order.gear"]);
   await wait(8);
   await act("interactEntity", knight.entity.id);
   await wait(10);
+  me.isSneaking = false;
   const back = Array.from({ length: bag.size }, (_, i) => bag.getItem(i)).find(stack => stack?.typeId === "kingdomsatwar:steel_sword");
   equal(back && keep(pack(back)), all, "zurück kommt genau dieses Schwert");
   // so standen Waffen bis Fassung 1.0.4 in den Spielständen

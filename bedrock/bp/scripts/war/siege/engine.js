@@ -3,7 +3,7 @@
 //
 //   Antippen                  an die Waffe treten (Ducken: zurücktreten); vor und zurück fährt, sie dreht sich langsam dorthin, wohin man blickt
 //   Springen                  feuert: Wurfwaffen treffen, wohin man schaut (eine Leuchtspur zeigt Bahn und Einschlag), die Balliste schießt in Blickrichtung
-//   Antippen mit Munition     lädt nach        mit Brettern: bessert ein Zehntel aus        geduckt: Mannschaft rufen, zerlegen und mehr
+//   Antippen mit Munition     lädt nach        mit Brettern: bessert ein Zehntel aus        geduckt mit leerer Hand: zerlegen (Planwagen: Laderaum; mit der Axt zerlegen)
 //
 // Was ein Gerät weiß, steht am Wesen (Eigenschaft „kaw:siege“: { a: Vorrat }, „kaw:siege_owner“: wem es gehört); sein Leben ist das des Wesens.
 import { ItemStack, MolangVariableMap, system, world } from "@minecraft/server";
@@ -152,6 +152,30 @@ function dent(g, { location: { x, y, z } }, part) {
   if (sum >= 0.999) return g.dents.delete(key), true;
   g.dents.set(key, sum);
   return false;
+}
+/** So oft (Ticks) werden die Risse nachgezeichnet: Ein Teilchen lebt nur wenig länger, damit nichts in der Luft hängt, wenn der Block bricht. */
+const CRACKS = 10, WAYS = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] }, TURNED = { east: "north", south: "east", west: "south", north: "west" };
+/** Wie tief im Block liegt, was der Widder trifft? Gitter, Zäune und Scheiben stehen in der Mitte, eine geschlossene Tür an der Seite, von der sie wegschaut. */
+function inset({ typeId: id, permutation }, [dx, dz]) {
+  if (/(?<!trap)door$/.test(id)) {
+    const turn = permutation.getState("minecraft:cardinal_direction"), [fx, fz] = WAYS[id.startsWith("minecraft:") ? TURNED[turn] : turn] ?? [0, 0];
+    return fx * dx + fz * dz < 0 ? 13 / 16 : 0;
+  }
+  return /bars$|fence|pane$|chain$|_grate$/.test(id) ? 7 / 16 : 0;
+}
+/** Zeigt, wie weit die Blöcke vor dem Widder schon angeschlagen sind: Risse auf der Seite, die er trifft (das Spiel zeichnet sie sonst nur beim Abbauen). */
+function cracks(g, now) {
+  if (now - g.rammed > 600) return void g.dents.clear();
+  const { dimension } = g.entity, f = forward(g.yaw), east = Math.abs(f.x) > Math.abs(f.z), way = east ? [Math.sign(f.x), 0] : [0, Math.sign(f.z)], plus = way[0] + way[1] > 0;
+  for (const [key, part] of g.dents) {
+    const [x, y, z] = key.split(",").map(Number), block = dimension.getBlock({ x, y, z });
+    if (!block || block.isAir) {
+      g.dents.delete(key);
+      continue;
+    }
+    const deep = inset(block, way) - 0.01, side = plus ? deep : 1 - deep;
+    particle(dimension, `kingdomsatwar:ram_crack_${Math.floor(part * 10 + 0.01)}${east ? "x" : "z"}`, east ? { x: x + side, y: y + 0.5, z: z + 0.5 } : { x: x + 0.5, y: y + 0.5, z: z + side });
+  }
 }
 /** Lädt höchstens `most` Stück aus dem Gepäck. */
 export function loadFrom(g, player, most = 64) {
@@ -316,6 +340,12 @@ world.afterEvents.playerSwingStart.subscribe(guard("Auslöser", ({ player, swing
   pull(player);
 }));
 
+/** Die Winde knarrt beim Nachladen und klackt, wenn die Waffe wieder bereit ist. */
+function windlass(g, now) {
+  const { dimension, location } = g.entity, { reload } = g.type, t = since(g, now);
+  if (t > 12 && t < reload && t % 12 === 0) sound(dimension, "crossbow.loading.middle", location, { volume: 0.5, pitch: 0.45 + Math.random() * 0.1 });
+  else if (t === reload) sound(dimension, "crossbow.loading.end", location, { volume: 0.8, pitch: 0.5 });
+}
 /** Zustand in Prozent, rot, wenn es bald auseinanderbricht. */
 export const healthLine = g => join(share(g) < 0.35 ? "§c" : "§7", S("health", Math.round(share(g) * 100)), "§r");
 function status(g) {
@@ -339,6 +369,8 @@ system.runInterval(() => {
       }
       const { drive, all } = control(g, now);
       if (g.releaseAt && now >= g.releaseAt) release(g);
+      if (g.type.ammo) windlass(g, now);
+      if (g.dents.size && now % CRACKS === 0) cracks(g, now);
       if (g.type.ammo && g.shown === false && ready(g)) show(g);
       g.towed = towing.pull(g, now);
       if (!g.towed) roll(g, vehicles.rolls(g, drive) ? drive * g.type.speed * (0.5 + 0.5 * share(g)) : 0);
@@ -392,18 +424,26 @@ function boarded(g) {
 export const mayDismantle = (g, player) => !ownerOf(g) || ownerOf(g) === player.id || player.getGameMode() === "Creative";
 /** Weitere Handgriffe (Leitern, Leine): `fn(gerät, spieler, gegenstand, geduckt)` gibt wahr zurück, wenn es damit getan ist. */
 export const uses = [];
-const PLANKS = /_planks$/;
-const concerns = ({ entity, item, sneaking }) => {
-  const g = engines.get(entity.id);
-  return !!g && (sneaking || !!item && (item.typeId === g.type.ammo || PLANKS.test(item.typeId) && share(g) < 1 || /ladder$|command_baton$/.test(item.typeId) || item.hasTag("minecraft:is_axe")));
+/** Geduckt mit leerer Hand am Planwagen: Hat noch jemand etwas vor, ehe das Spiel den Laderaum öffnet (ein Pferd an der Leine, tow.js)? `fn(gerät, spieler)` darf nur lesen. */
+export const claims = [];
+const PLANKS = /_planks$/, ROPE = /^minecraft:(lead|shears)$/, isWagon = g => g.type.id === "wagon";
+/** Geht uns dieses Antippen an? Alles andere macht das Spiel: aufsteigen (auch mit einer Axt in der Hand), anleinen, den Laderaum des Planwagens öffnen (geduckt mit leerer Hand). */
+export const concerns = ({ entity, player, item, sneaking }) => {
+  const g = engines.get(entity.id), id = item?.typeId;
+  if (!g || ROPE.test(id ?? "")) return !!g && sneaking && claims.some(fn => fn(g, player));
+  if (sneaking) return !!item || !isWagon(g) || claims.some(fn => fn(g, player));
+  return !!id && (id === g.type.ammo || PLANKS.test(id) && share(g) < 1 || id === "kingdomsatwar:command_baton" || id === "minecraft:ladder" && g.type.id === "siege_tower");
 };
+// Bedient wie in Java (und wie es in der Beschreibung des Bausatzes steht): geduckt mit leerer Hand zerlegt man ein Gerät, den Planwagen mit der Axt. Das Fenster mit allen Handgriffen
+// auf einmal öffnet sich am Handy und wenn man geduckt irgendetwas anderes in der Hand hat.
 touch(ENGINES, ({ entity, player, item, sneaking }) => {
-  const g = engineOf(entity);
+  const g = engineOf(entity), axe = !!item?.hasTag("minecraft:is_axe");
   if (!g || item?.typeId === "kingdomsatwar:command_baton") return true;
   for (const fn of uses) if (fn(g, player, item, sneaking)) return true;
   if (item?.typeId === g.type.ammo && g.type.ammo) return refill(g, player);
   if (item && PLANKS.test(item.typeId) && share(g) < 1) return mendWith(g, player);
-  return sneaking ? openEngine(player, g) : false;
+  if (!sneaking || ROPE.test(item?.typeId ?? "") || isWagon(g) && !item) return false;
+  return (isWagon(g) ? axe : !item) && !touches(player) ? dismantle(g, player) : openEngine(player, g);
 }, { before: concerns });
 function refill(g, player) {
   const ammo = { translate: `item.${g.type.ammo}` };

@@ -5,6 +5,7 @@ import { everyFighter } from "../war/fighter.js";
 import { mercenariesAt } from "../war/army/mercenaries.js";
 import { HOLD, PATROL } from "../war/army/types.js";
 import { offers } from "../war/bounty/gangs.js";
+import { isBanner } from "../war/realm/banners.js";
 import { hoist } from "../war/realm/villages.js";
 import { withLoaded } from "../world/load.js";
 import { PEOPLED } from "../world/places.js";
@@ -39,6 +40,6 @@ probe("Dorf: Wachen, Söldner, Tafel, Fahne", async ({ ok, player, dimension, wa
     ok(halls.length ? men.length >= 1 && men.length <= 3 * halls.length : /weiler/.test(place.spec.name), `${halls.length} Söldnertafeln, ${men.length} Söldner in ${place.spec.name}`);
     ok(posters.length >= 1 && offers(dimension, posters[0]).length >= 1, "keine Steckbriefe");
     hoist(me, place);
-    ok(Array.isArray(place.data.mast) && dimension.getBlock({ x: place.data.mast[0], y: place.data.mast[1] + 3, z: place.data.mast[2] })?.typeId === "minecraft:standing_banner", `keine Fahne: ${JSON.stringify(place.data.mast)}`);
+    ok(Array.isArray(place.data.mast) && isBanner(dimension.getBlock({ x: place.data.mast[0], y: place.data.mast[1] + 3, z: place.data.mast[2] })), `keine Fahne: ${JSON.stringify(place.data.mast)}`);
   }, "probe");
 }, { seconds: 240 });

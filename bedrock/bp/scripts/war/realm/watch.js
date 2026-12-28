@@ -19,6 +19,7 @@ import { captiveOf } from "../bounty/captive.js";
 import { allTowns, townOf } from "../links.js";
 import { scene } from "../scene.js";
 import { kindOf, sideOf } from "../sides.js";
+import { bannerStack } from "./banners.js";
 import { NEAR, THRONE, burnt, fools, suspected, unmask, watched, wears } from "./disguise.js";
 import { landContains, watchers } from "./land.js";
 import { enemies, fealty } from "./lords.js";
@@ -81,8 +82,8 @@ afterDamage("Enttarnt", ({ target, attacker }) => {
 // Der Hauptmann trägt das Banner seines Reichs: Wer ihn besiegt, nimmt es mit – die Farbe für einen falschen Waffenrock
 deaths.push((f, by) => {
   if (!by || f.role.id !== "captain" || f.w.lord) return;
-  const { x, y, z } = f.entity.location;
-  f.entity.dimension.runCommand(`loot spawn ${x.toFixed(2)} ${(y + 0.5).toFixed(2)} ${z.toFixed(2)} loot "kaw/war/banner_${f.realm.dye}"`);
+  const { dimension, location: { x, y, z } } = f.entity;
+  dimension.spawnItem(bannerStack(f.realm.design), { x, y: y + 0.5, z });
 });
 
 // ------------------------------------------------------------------------------------------------ Die Wache meldet

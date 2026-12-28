@@ -9,6 +9,7 @@ import { particle, sound } from "../../core/fx.js";
 import { nameOf as goodsName } from "../../core/icons.js";
 import { actionbar, decimal, join, lines, t, tell } from "../../core/text.js";
 import { dist } from "../../core/vec.js";
+import { COINS } from "../../core/coins.js";
 import { bar as cells } from "../../story/icons.js";
 import { fighterOf, fullLife, life, mend, rethink, setShare, stats } from "../fighter.js";
 import { townOf } from "../links.js";
@@ -76,16 +77,7 @@ export function openSoldier(player, f, back) {
     me.ca && townOf(player.id) && { text: t("kaw.war.order.home"), icon: `${V}bed_red`, run: () => station(f) },
     (me.w || me.s) && !me.lent && { text: t("kaw.war.order.gear"), icon: `${V}iron_sword`, run: () => giveBack(player, f) },
     ...soldierExtras.map(fn => fn(player, f)),
-    !me.lent && {
-      text: join("§4", t("kaw.war.order.dismiss")), icon: "textures/blocks/barrier",
-      run: async () => {
-        if (!await confirm(player, { title: nameOf(me), body: t("kaw.war.order.dismiss.ask", nameOf(me)), yes: t("kaw.war.order.dismiss"), no: t("kaw.war.back") })) return;
-        if (!serves(f)) return;
-        if (me.w || me.s) giveBack(player, f);
-        actionbar(player, "§7", t("message.kingdomsatwar.command.dismissed", nameOf(me)));
-        dismiss(me);
-      },
-    },
+    !me.lent && { text: join("§4", t("kaw.war.order.dismiss")), icon: "textures/blocks/barrier", run: () => letGo(player, f) },
   ];
   return list(player, {
     title: nameOf(me), body: lines(...portrait(f, slim(player, orders)), "", join("§o§7", t(`soldier.kingdomsatwar.${me.t}.description`), "§r")),
@@ -109,7 +101,36 @@ function giveBack(player, f) {
   if (f.entity.isValid) dress(f);
   sound(player.dimension, "armor.equip_iron", player.location, { volume: 0.8 });
 }
+/** Wer einen Mann entlassen will: `fn(player, soldat)` gibt wahr zurück, wenn er stattdessen nur heimkehrt (ein Geliehener zu seinem Herrn, loans.js). */
+export const partings = [];
+/** Aus dem Dienst entlassen. In Java ist er mit dem Klick fort; hier fragt es einmal nach – so ein Klick kostete sonst eine Legende. */
+async function letGo(player, f) {
+  const { me } = f, gone = () => actionbar(player, "§7", t("message.kingdomsatwar.command.dismissed", nameOf(me)));
+  if (partings.some(fn => fn(player, f))) return gone();
+  if (!await confirm(player, { title: nameOf(me), body: t("kaw.war.order.dismiss.ask", nameOf(me)), yes: t("kaw.war.order.dismiss"), no: t("kaw.war.back") })) return undefined;
+  if (!serves(f)) return undefined;
+  if (me.w || me.s) giveBack(player, f);
+  gone();
+  return dismiss(me);
+}
+/** Mit leerer Hand angesprochen, nimmt er den nächsten Befehl: folgen, Stellung halten, hier Streife gehen. */
+function nextOrder(player, f) {
+  const { me } = f, mode = (me.m + 1) % 3;
+  if (mode === FOLLOW) me.ca = true;
+  order(f, mode);
+  delete me.y;
+  salute(f);
+  actionbar(player, "§6", t(`message.kingdomsatwar.soldier_order.${mode}`, nameOf(me)));
+}
+/** Ein Söldner ohne Herrn nennt seinen Sold; wer ihn mit einer Münze in der Hand anspricht, hat ihn angeheuert (bezahlt wird aus dem ganzen Gepäck, mit Wechselgeld). */
+function offerService(player, f, id) {
+  const { me } = f, result = COINS.some(coin => coin.item === id) ? hire(player, f) : undefined;
+  if (result && result !== "not_enough") return report(player, result);
+  return actionbar(player, t("message.kingdomsatwar.soldier_price", nameOf(me), price(hirePrice(me.t, me.r, levelOf(me)))));
+}
 
+// Bedient wird er wie in Java: leere Hand – der nächste Befehl, geduckt – wie es ihm geht; Waffe, Schild, Essen, Verband – das bekommt er; der Kommandostab – wie es ihm geht,
+// geduckt – entlassen. Sein Fenster (alle Befehle auf einmal, seine Waffen zurück) steht in der Heerschau, am Feldherrentisch und geduckt mit irgendetwas anderem in der Hand.
 touch(SOLDIERS, ({ entity, player, item, sneaking }) => {
   const f = fighterOf(entity) ?? rethink(entity), id = item?.typeId;
   if (!f) return undefined;
@@ -120,9 +141,9 @@ touch(SOLDIERS, ({ entity, player, item, sneaking }) => {
     salute(f);
     return undefined;
   }
-  if (me.hall) return openMercenary(player, f);
+  if (me.hall) return offerService(player, f, id);
   if (me.o !== player.id) return void actionbar(player, "§7", status(f));
-  if (id === BATON) return sneaking ? openSoldier(player, f) : void actionbar(player, status(f));
+  if (id === BATON) return sneaking ? letGo(player, f) : void actionbar(player, status(f));
   if (id === "kingdomsatwar:bandage") {
     if (life(f) >= fullLife(f) - 0.5) return void actionbar(player, "§7", t("camp.kingdomsatwar.bandage.unhurt", nameOf(me)));
     consume(player);
@@ -147,7 +168,8 @@ touch(SOLDIERS, ({ entity, player, item, sneaking }) => {
   }
   const slot = id && handFor(me.t, item);
   if (slot) return equip(player, f, item, slot);
-  return openSoldier(player, f);
+  if (!item) return sneaking ? void actionbar(player, status(f)) : nextOrder(player, f);
+  return sneaking ? openSoldier(player, f) : undefined;
 });
 function equip(player, f, item, slot) {
   const { me } = f;
@@ -183,6 +205,7 @@ export function healAll(player, at) {
     f.entity.extinguishFire(true);
     if (needsSteed(f)) provideSteed(f);
     particle(f.entity.dimension, "heart", { ...f.entity.location, y: f.entity.location.y + 1.4 }, { count: 6, spread: 0.4 });
+    sound(f.entity.dimension, "armor.equip_leather", f.entity.location, { volume: 0.8, pitch: 1.1 });
     salute(f);
     note(f);
   }

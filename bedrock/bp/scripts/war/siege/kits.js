@@ -6,7 +6,7 @@ import { keepLore, loreLines } from "../../core/lore.js";
 import { actionbar, join, t } from "../../core/text.js";
 import { later } from "../../core/time.js";
 import { consume } from "../touch.js";
-import { K, S, condition, engineOf, setShare } from "./engine.js";
+import { S, condition, engineOf, setShare } from "./engine.js";
 import { ENGINES, SIEGE } from "./types.js";
 
 const SOFT = /short_grass|tall_grass|fern|flower|dandelion|poppy|bush|snow_layer|vine|petals|leaf_litter|bluet|allium|orchid|tulip|daisy/;
@@ -39,7 +39,7 @@ item("kingdomsatwar:siege_kit", {
     if (!roomFor(dimension, at, type)) return void actionbar(player, "§c", S("no_room", name));
     setUp(dimension, at, type, { yaw: player.getRotation().y, part: condition(itemStack), owner: player.id });
     consume(player);
-    actionbar(player, "§6", K("placed", name));
+    actionbar(player, "§6", S("placed", name));
   },
 });
 loreLines("Bausatz", 20, stack => {

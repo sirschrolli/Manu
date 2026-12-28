@@ -53,8 +53,11 @@ export function ensureEnvoy(place, realm, now = gameTime()) {
   vacant.delete(place.id);
   sendEnvoy(place, realm);
 }
+/** Namensschilder kann das Spiel nicht übersetzen. */
+const PLACES = { eisenmark: "Eisenmark", rabenstein: "Rabenstein", dornfels: "Dornfels", silberau: "Silberau" };
 function dress(entity, realm) {
   entity.setProperty("kingdomsatwar:livery", liveryOf(realm) * 3);
+  entity.nameTag = `Gesandter von ${realm.names?.place ?? PLACES[realm.id]}`;
   arm(entity, "main", "kingdomsatwar:charter");
 }
 // Er steht an seinem Platz, sieht den an, der kommt, und geht zurück, wenn man ihn fortgeschoben hat
@@ -63,7 +66,7 @@ kind(ENVOY, {
   tick(entity) {
     const own = read(entity, KEY, undefined), realm = own && realmOf(own.r);
     if (!realm) return;
-    if (entity.getProperty("kingdomsatwar:livery") !== liveryOf(realm) * 3) dress(entity, realm);
+    if (entity.getProperty("kingdomsatwar:livery") !== liveryOf(realm) * 3 || !entity.nameTag) dress(entity, realm);
     if (!own.p) return;
     const home = { x: own.p[0] + 0.5, y: own.p[1], z: own.p[2] + 0.5 };
     if (dist(entity.location, home) > 1.6) return void walkTo(entity, home, { reach: 0.6 });

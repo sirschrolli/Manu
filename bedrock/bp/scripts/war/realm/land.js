@@ -12,7 +12,7 @@ import { groundAt } from "../../world/ground.js";
 import { placesNear } from "../../world/places.js";
 import { townContains, townOf, townTier, allTowns } from "../links.js";
 import { castleOf, announceWar } from "./warriors.js";
-import { castlePlace } from "./castle.js";
+import { brief, castlePlace } from "./castle.js";
 import { declareWar } from "./diplomacy.js";
 import { MAX_STONES, MIN_STONES, MORGEN, area, hullOf, inHull, reachOf } from "./hull.js";
 import { colored, fullName, realmAt, realmOf, ruler, shortName } from "./realms.js";
@@ -280,9 +280,10 @@ const seenBook = playerBook("kaw:realms_seen", () => []);
 /** Die Reiche, die ein Spieler schon betreten hat. */
 export const realmsSeen = player => seenBook.of(player);
 export const watchers = [];
-/** Der große Titel beim ersten Betreten eines Reichs. (Wie man eine Burg erobert, steht erst da, wenn er auf sie zugeht: castle.js) */
+/** Der große Titel beim ersten Betreten eines Reichs, dazu ein Hornstoß und im Chat, was man über Herrscher und Burg wissen muss. */
 export function announceRealm(player, realm) {
   const owned = isConquered(realm.id);
+  brief(player, realm);
   title(player, colored(realm), owned ? join("§6", t("realm.kingdomsatwar.discover.conquered")) : isLordless(realm.id) ? join("§7", t("realm.kingdomsatwar.discover.leaderless")) : join("§7", t("realm.kingdomsatwar.discover.ruler", ruler(realm))),
     { fadeIn: 15, stay: 80, fadeOut: 25 });
   sound(player.dimension, "event.raid.horn", player.location, { volume: 0.6, pitch: 1.15 });

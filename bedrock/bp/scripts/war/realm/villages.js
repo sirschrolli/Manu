@@ -1,12 +1,13 @@
 // Die Dörfer gehören zu dem Reich, in dessen Land sie liegen: Auf dem Dorfplatz weht seine Fahne, wer das Dorf betritt, liest, wem es gehört, und seine
 // Händler machen den Preis danach – Händlerreiche und Verbündete geben Rabatt, im Krieg wird es teurer, im eigenen Land gibt es ein Zehntel nach.
-import { StructureRotation, world } from "@minecraft/server";
+import { world } from "@minecraft/server";
 import { answer, ask } from "../../core/bus.js";
 import { everyone } from "../../core/everyone.js";
 import { actionbar, t } from "../../core/text.js";
 import { every } from "../../core/time.js";
 import { placesNear } from "../../world/places.js";
 import { marketRight } from "../links.js";
+import { armsOf, bannerAt, isOld, poleTo, rehang } from "./banners.js";
 import { discount } from "./diplomacy.js";
 import { landAt } from "./land.js";
 import { colored, fullName, realmAt, villageDiscount } from "./realms.js";
@@ -62,25 +63,23 @@ const flagOf = (player, place) => {
   const realm = realmAt(place.x, place.z);
   return !realm || isConquered(realm.id) ? "army" : realm.design;
 };
-const TURN = [StructureRotation.None, StructureRotation.Rotate90, StructureRotation.Rotate180, StructureRotation.Rotate270];
 /** Richtet den Mast auf oder hängt die neue Fahne daran, wenn das Dorf den Herrn gewechselt hat. */
 export function hoist(player, place) {
   const { dimension, data } = place, flag = flagOf(player, place);
-  if (data.mast === 0 || data.flag === flag) return;
-  const id = `kaw:war/flag_${flag}`;
-  if (!world.structureManager.get(id)) return;
+  if (data.mast === 0 || data.flag === flag && data.arms) return;         // (`arms`: Masten aus früheren Fassungen tragen noch eine Raute)
   if (!data.mast) {
     const foot = mastSpot(dimension, place);
     data.mast = foot ? [foot.x, foot.y, foot.z] : 0;                      // kein Platz: nicht jedes Mal neu suchen
     place.save();
     if (!foot) return;
     for (let k = 0; k < 3; k++) dimension.getBlock({ x: foot.x, y: foot.y + k, z: foot.z }).setType(`minecraft:${FENCE[place.info.style] ?? "dark_oak_fence"}`);
+    dimension.getBlock({ x: foot.x, y: foot.y + 3, z: foot.z }).setPermutation(bannerAt(flag, poleTo(place.x - foot.x, place.z - foot.z)));      // zur Mitte des Platzes gewandt
   } else {
     const old = dimension.getBlock({ x: data.mast[0], y: data.mast[1] + 3, z: data.mast[2] });
-    if (!old || old.typeId !== "minecraft:standing_banner") return;       // jemand hat es abgenommen
+    if (!old) return;
+    if (data.arms ? armsOf(old.typeId) === data.flag : isOld(old, data.flag)) rehang(old, flag);      // (hat jemand es abgenommen oder ein anderes aufgesteckt, bleibt es dabei)
   }
-  const [x, y, z] = data.mast, look = Math.atan2(place.x - x, -(place.z - z));      // zur Mitte des Platzes; 0: nach Norden
-  world.structureManager.place(id, dimension, { x, y: y + 3, z }, { rotation: TURN[((Math.round(look / (Math.PI / 2)) % 4) + 4) % 4], includeEntities: false });
+  data.arms = 1;
   data.flag = flag;
   place.save();
 }

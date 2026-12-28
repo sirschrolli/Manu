@@ -12,7 +12,8 @@ import { bodyOfMan, order, salute, troops } from "./men.js";
 import { extras } from "./orders.js";
 import { roster, save } from "./roster.js";
 import { FOLLOW, HOLD, TYPE_IDS, typeName } from "./types.js";
-import { soldierExtras } from "./windows.js";
+import { memberEntry } from "../../story/group.js";
+import { partings, soldierExtras } from "./windows.js";
 
 const RANGE = 48, HOME = 96;
 const friends = (player, other) => !!ask("friends", { player, other }, false);
@@ -53,7 +54,7 @@ function release(me) {
 const loans = () => Object.values(roster()).filter(me => me.lent);
 export function recall(lender, borrower) {
   const men = loans().filter(me => me.lent.o === lender.id && (!borrower || me.o === borrower));
-  if (!men.length) return void actionbar(lender, "§c", t("group.kingdomsatwar.refused.no_troops"));
+  if (!men.length) return void actionbar(lender, "§c", t(`group.kingdomsatwar.refused.${borrower ? "none_lent" : "no_troops"}`));
   const by = new Set(men.map(me => me.o));
   men.forEach(release);
   for (const p of everyone()) if (by.has(p.id)) tell(p, "§7", t("group.kingdomsatwar.troops.gone", lender.name, men.length));
@@ -92,3 +93,14 @@ extras.push({
   }),
 });
 soldierExtras.push((player, f) => f.me.lent && { text: t("kaw.war.lend.return"), icon: "textures/items/leather_boots", run: () => release(f.me) });
+// Wer einen Geliehenen entlässt, schickt ihn zu seinem Herrn zurück
+partings.push((player, f) => !!f.me.lent && (release(f.me), true));
+// Im Gruppenfenster, auf der Seite des Freundes, wie in Java: verleihen, was mir folgt – und zurückrufen, was er von mir hat
+memberEntry((player, friend) => ({
+  text: t("gui.kingdomsatwar.group.lend"), info: t(`gui.kingdomsatwar.group.${lendable(player).length ? "troops" : "no_troops"}`), icon: "textures/items/lead",
+  run: () => (!lendable(player).length || near(player).some(other => other.id === friend.id) ? openLend(player, friend) : void actionbar(player, "§c", t("group.kingdomsatwar.refused.too_far", friend.name))),
+}));
+memberEntry((player, friend) => {
+  const men = mine(player).filter(me => me.o === friend.id).length;
+  return men ? { text: t("gui.kingdomsatwar.group.recall", men), info: t("kaw.war.lend.back", men), icon: "textures/items/goat_horn", run: () => recall(player, friend.id) } : undefined;
+});

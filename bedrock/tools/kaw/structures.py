@@ -18,7 +18,7 @@ import numpy as np
 
 from .common import BEDROCK, MOD
 from .loot import BORROWED, TRAP
-from . import puzzle, siterules
+from . import banners, puzzle, siterules
 from .mcstructure import BLOCK_VERSION, Structure, byte, long, short
 from .vanillastates import Block, entity, parse, translate
 
@@ -614,7 +614,19 @@ class Mason:
             found = block_entity(self.java[i], self.blocks[i], nbt, 0)
             if found:
                 entities[x, y, z] = found
-        return Structure(self.table[cells], self.palette, self.wet[cells], entities)
+        numbers = self.table[cells]
+        # Die Banner der Reiche mit Turm, Rabe, Löwe …: Das kann ein Banner von Minecraft hier nicht zeigen, dort hängt ein eigener Block (banners.py)
+        for at, nbt in self.data.items():
+            x, y, z = (a - o for a, o in zip(at, origin))
+            if "patterns" not in nbt or not (0 <= x < cells.shape[0] and 0 <= y < cells.shape[1] and 0 <= z < cells.shape[2]) or cells[x, y, z] < 0:
+                continue
+            own = banners.block(self.ctx, self.java[cells[x, y, z]], nbt)
+            if own:
+                if own not in self.palette:
+                    self.palette.append(own)
+                numbers[x, y, z] = self.palette.index(own)
+                entities.pop((x, y, z), None)
+        return Structure(numbers, self.palette, self.wet[cells], entities)
 
     def marks(self, origin, cells):
         """Was Scripts finden müssen: Schilder (samt Text), Bücher auf Pulten und die Blöcke der Mod, die etwas tun."""
@@ -636,6 +648,9 @@ class Mason:
                     signs.append([*at, sides[0], *([sides[1]] if any(sides[1]) else [])])
             if (nbt.get("Item") or {}).get("id") == "minecraft:elytra":
                 marks.append(["elytra", *at])
+            # (wo Welten, die es schon gab, ihre Banner tauschen müssen: war/realm/banners.js)
+            if "patterns" in nbt and (arms := banners.name_of(self.ctx, self.java[cells[x, y, z]], nbt)):
+                marks.append([f"{arms}_banner", *at])
             if "Book" in nbt:
                 content = next(iter(v for k, v in nbt["Book"].get("components", {}).items() if k.endswith("written_book_content")), None)
                 if content:
@@ -686,7 +701,7 @@ def _leaning(structure: Structure) -> np.ndarray:
 
 
 #: Was seitlich an einer Wand hängt: Liegt die Wand in der Nachbarkachel, steht sie beim Setzen vielleicht noch nicht
-_SIDEWAYS = re.compile(r"ladder$|torch$|wall_banner$|wall_sign$|frame$|lever$|button$|tripwire_hook$|vine$|glow_lichen$|sculk_vein$|cocoa$|_wall_fan$|sconce$|hanging_sign$")
+_SIDEWAYS = re.compile(r"ladder$|torch$|wall_banner$|" + MOD + r":(?!raven_|town_)\w+_banner$|wall_sign$|frame$|lever$|button$|tripwire_hook$|vine$|glow_lichen$|sculk_vein$|cocoa$|_wall_fan$|sconce$|hanging_sign$")
 
 
 def _late(structure: Structure) -> np.ndarray:
