@@ -1,0 +1,15 @@
+# Offenes für die nächste Java-Fassung
+
+(Neu angelegt am 28.12.2026, nachdem die Umgebung um 1:20 ausgetauscht wurde. Die alte Liste ist fort; jeder trägt nach, was er noch weiß.)
+
+## Welt und Bauwerke (q-welt)
+**Nicht der alte Wortlaut:** Von diesem Abschnitt (27.12., 23:57) kenne ich nur noch die drei Stichworte aus meiner Zusammenfassung, nicht mehr die genauen Stellen. Wer daran arbeitet, muss sie neu suchen.
+- Uferdörfer (village_stilt): die Stege zwischen den Häusern.
+- Stellen in Bauwerken, an die man nur springend kommt.
+- Dorffeste: Seit eine Jahreszeit 32 Tage dauert, wird dasselbe Fest viermal in ihr gefeiert (alle acht Tage). Zu überlegen wäre, ob es sich dann wiederholt anfühlt.
+
+## Bild (q-drachenbild)
+Der alte Abschnitt ist fort, seine Punkte weiß ich nicht mehr einzeln. Neu gesehen am 28.12.:
+- Erledigt für 1.1.1: Wappenzeichen Schwert schräg, Runen, Kreuze, Halbmond mit Stern und Fünfstern im Kreis aus den Bildern (Commits 5c46f7b0, a206fb89, 925d7947, bbbd5acc, 20070e44, db0feb54, db89a46d, 0035e89f).
+- Gesehen und mit Absicht geblieben: gefüllte Fünfsterne (`block/temple/symbol_star`, `mob_effect/star_stride`, Bewertungssterne in Angel- und Küchenbuch, Sternbonbon, Sternfrucht, Seestern, Sternanis-Kekse), das Wurfnetz des Gladiators (`entity/ventor/net`, runde Maschen mit zwei dicken Hauptseilen) und der Zauberring (`entity/spell/ring`, vier dünne Speichen).
+- `glass/WindowPattern.java`: Die Kommentare nennen noch „Kreuz: lateinisch“ und „gevierter Schild mit goldenem Kreuz“. Die Bilder zeigen längst einen Baum und einen Schrägbalken.

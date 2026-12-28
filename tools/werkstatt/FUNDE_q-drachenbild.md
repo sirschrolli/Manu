@@ -16,6 +16,11 @@ Neu angelegt am 28.12.2026 nach dem Austausch der Maschine. Nur was gemessen ode
   Ein Strich mit zwei Ästen ist die Lebens- oder Todesrune (Stirn des Runen-Beschwörers). `tools/runensuche.py` kennt nur Tyr, Algiz und Odal in ihrer reinen Form und hat beides nicht gefunden, gefunden hat es das Auge.
   Tabellen also beim Schreiben prüfen: `_GLYPHS`, `_RUNES`, `WHEEL_RUNES`, `RUNE_GLYPHS` in `tools/`.
 
+## Kreuz zum Schließen
+- Mojangs `common.close_button` zeichnet ein dunkelgraues Kreuz (70 von 255), gedacht für hellgraue Fenster. Auf unserem Nachtblau, Holz und Blau sind das nur 1,2 bis 2,0 : 1. Für dunklen Grund die Variable
+  `$close_button_default_texture` auf `textures/ui/close_button_default_light` setzen (Mojang überschreibt sie selbst so in `store_common.json`). Seit 1.0.13 im Baustein `kaw_gitter.schliessen`, also in allen gemalten Fenstern.
+- `tools/fenster.py --pruefen` misst es je Fensterart mit und meldet alles unter 2,5 : 1.
+
 ## Werkzeuge
 - `tools/kompass_schau.py PAKET BILD.png --pruefen`: Wegkompass in der Hand, alle 32 Nummern durch die echten Formeln.
 - `tools/kreuzsuche.py PAKET|ORDNER --tafel BILD.png`: gut eine Minute Rechenzeit für das ganze Paket. Findet auch Nähte, Buchstaben und Pluszeichen, ansehen muss man selbst.
