@@ -14759,7 +14759,7 @@
   "gui.kingdomsatwar.waystone_compass.south": "S",
   "gui.kingdomsatwar.waystone_compass.spawn": "Weltspawn",
   "gui.kingdomsatwar.waystone_compass.title": "Wegkompass",
-  "gui.kingdomsatwar.waystone_compass.to_north": "Nadel: Norden · du blickst nach: %s",
+  "gui.kingdomsatwar.waystone_compass.to_north": "Du blickst nach %s",
   "gui.kingdomsatwar.waystone_compass.west": "W",
   "hero.kingdomsatwar.ability.eagle_eye": "Adlerblick",
   "hero.kingdomsatwar.ability.eagle_eye.desc": "Feinde bis 48 Blöcke leuchten zwölf Sekunden lang durch Wände.",

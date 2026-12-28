@@ -14759,7 +14759,7 @@
   "gui.kingdomsatwar.waystone_compass.south": "S",
   "gui.kingdomsatwar.waystone_compass.spawn": "World spawn",
   "gui.kingdomsatwar.waystone_compass.title": "Waystone Compass",
-  "gui.kingdomsatwar.waystone_compass.to_north": "Needle: north · you face: %s",
+  "gui.kingdomsatwar.waystone_compass.to_north": "You are facing %s",
   "gui.kingdomsatwar.waystone_compass.west": "W",
   "hero.kingdomsatwar.ability.eagle_eye": "Eagle Eye",
   "hero.kingdomsatwar.ability.eagle_eye.desc": "Foes within 48 blocks glow through walls for 12 seconds.",

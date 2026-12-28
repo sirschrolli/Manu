@@ -599,13 +599,16 @@ public class WaystoneCompassScreen extends Screen implements UiTheme.ParchmentSt
         int x0 = this.left;
         int y0 = this.top;
         Waypoints.Waypoint target = waypoints.target();
-        int width = 150;
+        int width = RIGHT_X - LEFT_X - CARD_W - 4;       // zwischen den Karten, nicht darüber
         Component line1;
         Component line2;
         int color;
         if (target != null) {
             line1 = target.name();
             line2 = this.where(target.pos(), false);
+            if (this.font.width(line2) * 0.75f > width) {
+                line2 = this.where(target.pos(), true);     // (ausführlich steht es im Tooltip)
+            }
             color = Parchment.TEXT;
         } else {
             line1 = Component.translatable("gui.kingdomsatwar.waystone_compass.no_target");

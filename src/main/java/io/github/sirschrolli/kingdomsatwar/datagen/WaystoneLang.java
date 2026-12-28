@@ -51,7 +51,7 @@ final class WaystoneLang {
         t.add(g + "clear", "Clear target", "Ziel aufheben");
         t.add(g + "clear_hint", "The needle points north again", "Die Nadel zeigt wieder nach Norden");
         t.add(g + "no_target", "No target", "Kein Ziel");
-        t.add(g + "to_north", "Needle: north · you face: %s", "Nadel: Norden · du blickst nach: %s");
+        t.add(g + "to_north", "You are facing %s", "Du blickst nach %s");
         t.add(g + "spawn", "World spawn", "Weltspawn");
         t.add(g + "hint1", "Use the compass on a waystone to remember it (up to 8)", "Mit dem Kompass einen Wegstein anklicken: merken (bis zu 8)");
         t.add(g + "hint2", "Click: target · Right-click: forget · Keys 1–8", "Klick: Ziel · Rechtsklick: vergessen · Tasten 1–8");
