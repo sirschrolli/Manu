@@ -421,10 +421,14 @@ async function showcase(player, { title, body, entries }) {
 /**
  * Ein gezeichnetes Fenster mit festen Plätzen (nur, wenn `drawn(player)` etwas sagt): `cells[i]` ist { text, icon, run }, nur Auskunft (ohne `run`: Unter der
  * Maus zeigt sich der Text, ein Klick tut nichts) oder leer. `page`: welche Seite, `focus`: Auf diesem Platz steht mit dem Controller die Auswahl, wenn es
- * aufgeht (der zuletzt gewählte), `quick`: Diesen Platz darf man auch gleich noch einmal drücken.
+ * aufgeht (der zuletzt gewählte), `quick`: Diesen Platz darf man auch gleich noch einmal drücken. `way`: { text, run } für „Zurück“ in der Leiste unten (Platz 0).
  */
 export async function grid(player, content) {
   if (!player.isValid) return undefined;
+  if (content.way) {
+    const [[ready, icon, { text, run }]] = barOf(content.way);
+    content.cells[0] = { ready, icon, text, run };
+  }
   let cell = tap(player, content);
   if (cell instanceof Promise) cell = await cell;
   content = undefined;                                                                 // (siehe follow)

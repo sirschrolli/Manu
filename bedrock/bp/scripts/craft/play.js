@@ -4,7 +4,8 @@
 //   const points = await play(player, game, { at, block, reach, keep });      // undefined: aufgehört, weggegangen, gestorben. keep: Gleich kommt das nächste
 //                                                                              // Bild (Spiel oder `finale`), bis dahin bleibt dieses stehen
 //
-//   game = { icon, title, how: [Zeilen], stick: true (beginnt auch mit dem Stick), now: true (beginnt sofort), step(input, me), draw(me), picture(me), scene(me) }
+//   game = { icon, title, how: [Zeilen], stick: true (beginnt auch mit dem Stick), now: true (beginnt sofort), soon: 18 (beginnt nach so vielen Ticks von selbst – er kennt es schon),
+//            step(input, me), draw(me), picture(me), scene(me) }
 //     input: { tap, held, released, x, y, lag, since }     x, y: Stick (rechts und vorn, −1 bis 1); lag: so viele Ticks hinkt das Bild des Spielers nach;
 //       presses, sure     jeder Druck seit dem letzten Tick, als Nummer in einer dichten Reihe (0: ein einzelner); wirklich gehalten? (Ein Mausklick allein ist es nicht: Wann die Maus
 //                         loslässt, meldet das Spiel nie – `held` gilt darum nach jedem Klick sieben Ticks lang)
@@ -315,7 +316,7 @@ function tick(s) {
   if (!s.running) {
     s.wait++;
     // (wer ungeduldig drauflosklickt, macht nie die Pause, an der man einen neuen Druck erkennt – nach einer Sekunde gilt darum jeder)
-    if (s.wait > 6 && (input.tap || (game.stick && Math.hypot(input.x, input.y) > 0.5)) || s.wait > 20 && system.currentTick - s.lastUse <= 1) {
+    if (s.wait > 6 && (input.tap || (game.stick && Math.hypot(input.x, input.y) > 0.5)) || s.wait > 20 && system.currentTick - s.lastUse <= 1 || s.wait >= game.soon) {
       s.running = s.fresh = s.held = true;                             // (`held`: Dieser Druck ist noch kein Schlag)
       me.sound("random.click", 1.2, 0.6);
       return;
@@ -332,7 +333,7 @@ function tick(s) {
   me.t++;
   // (was jetzt erst ankommt, drückte er noch, ehe er sehen konnte, dass es losging: Das ist kein Schlag)
   if (!game.now && me.t < 4 + input.lag) input.tap = false;
-  if (game.now && me.t === SOON && s.lastUse < 0) tryKey(s);           // (wer mit der Maus klickt, dem fehlt sie nicht)
+  if ((game.now || game.soon) && me.t === SOON && s.lastUse < 0) tryKey(s);      // (wer mit der Maus klickt, dem fehlt sie nicht)
   const result = game.step(input, me);
   if (me.said && me.t > me.said.until) me.said = undefined;
   if (asPicture) paint(s, game.picture(me));

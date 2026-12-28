@@ -21,6 +21,7 @@ COLORS = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", 
 TAGS = {
     "minecraft:planks": "minecraft:planks", "minecraft:logs": "minecraft:logs", "minecraft:wool": "minecraft:wool", "minecraft:coals": "minecraft:coals",
     "minecraft:eggs": "minecraft:egg", "minecraft:wooden_slabs": "minecraft:wooden_slabs", "minecraft:banners": "minecraft:banner",
+    "minecraft:stone_crafting_materials": "minecraft:stone_crafting_materials",
     "minecraft:dyes": [f"minecraft:{c}_dye" for c in COLORS],
     "minecraft:leaves": [f"minecraft:{w}_leaves" for w in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "cherry", "mangrove", "pale_oak", "orange_poplar", "red_poplar",
                                                        "yellow_poplar")]

@@ -1,5 +1,5 @@
 // Die Küche: Herd, Backofen und Schneidebrett. Rezepte lernt man aus Rezeptkarten (für die ganze Welt); gekocht wird aus dem Inventar, die Zutaten
-// gehen erst, wenn das Gericht gelungen ist. Regeln: Java kitchen/Cooking, KitchenRecipes, KitchenStationBlock, RecipeCardItem.
+// gehen erst, wenn das Gericht gelungen ist. Regeln: Java kitchen/Cooking, KitchenRecipes, KitchenStationBlock, RecipeCardItem. Das Einfache – Steak, Brot, Suppen – steht in home.js.
 import { ItemStack, world } from "@minecraft/server";
 import { G } from "../data/craft_glyphs.js";
 import { wave } from "../core/arm.js";
@@ -8,24 +8,24 @@ import { particle, sound } from "../core/fx.js";
 import { menuEntry } from "../core/hub.js";
 import { list } from "../core/menu.js";
 import { onUse } from "../core/press.js";
-import { stat } from "../core/stats.js";
 import { book } from "../core/store.js";
 import { actionbar, decimal, join, lines, t } from "../core/text.js";
-import { every, guard, soon } from "../core/time.js";
-import { pick, rand } from "../core/vec.js";
+import { guard, soon } from "../core/time.js";
+import { pick } from "../core/vec.js";
 import { fits, isFish, speciesOf, RARITIES } from "../fishing/kinds.js";
 import { consume, countOf, creative, give, nameOf, plan, spend, stock } from "./bag.js";
 import { dish, DISHES, dishStack, qualityName, qualityOf, QUALITY, scoreOf } from "./dishes.js";
 import { between, GAMES, plate, titleOf } from "./games.js";
+import { ease, forgotten, kindle, served, starts, STATIONS, stationOf } from "./hearth.js";
+import { homeBook, homeRows } from "./home.js";
 import { mark } from "./marks.js";
 import { commas, effectText } from "./names.js";
-import { busy, finale, play, tag, wipe } from "./play.js";
-import { front, loaded, mainhand, setState, station } from "./station.js";
+import { finale, play, tag, wipe } from "./play.js";
+import { mainhand, station } from "./station.js";
 
 export const WORLDS = ["overworld", "nether", "end", "shadow", "fae", "sea", "abyss", "legend"];
 /** Ihr Bild: dieselben Lesezeichen wie im Fischbuch. */
 const worldIcon = realm => `textures/kaw/gui/fenster/wasser_${{ overworld: "rivers", legend: "legends" }[realm] ?? realm}`;
-const STATIONS = { kitchen_stove: "stove", bake_oven: "oven", cutting_board: "board" };
 const dishName = id => t(`item.kingdomsatwar:${id}`);
 const icon = id => `textures/kaw/item/${id}`;
 
@@ -115,59 +115,15 @@ function fishFor(player, group) {
   return [...found.values()].sort((a, b) => a.rarity - b.rarity);
 }
 
-// ------------------------------------------------------------------------------------------- Feuer
-/** Kochstellen, die brennen: Ort -> bis wann (Ticks) */
-const fires = new Map();
-const placeKey = (dimension, at) => `${dimension.id}|${at.x},${at.y},${at.z}`;
-const BURN = 600;
-let clock = 0;
-
-export function kindle(block) {
-  if (block.permutation.getState("kaw:lit") === undefined || block.typeId === "kingdomsatwar:cutting_board") return;
-  if (!block.permutation.getState("kaw:lit")) {
-    setState(block, "kaw:lit", true);
-    sound(block.dimension, "fire.ignite", block.center(), { volume: 0.5, pitch: 1.3 });
-  }
-  fires.set(placeKey(block.dimension, block.location), { dimension: block.dimension.id, at: block.location, type: block.typeId, until: clock + BURN });
-}
-
-/** Was man sieht: Flamme in der Feuertür, Dampf aus dem Topf, Rauch aus dem Kamin. */
-function burn(fire, block) {
-  const at = block.bottomCenter(), f = front(block), side = { x: -f.z, z: f.x }, dimension = block.dimension;
-  if (Math.random() < 0.3) sound(dimension, "block.furnace.lit", at, { volume: 0.6 });
-  if (fire.type.endsWith("stove")) {
-    particle(dimension, "small_flame", { x: at.x + f.x * 0.53 + side.x * rand(-0.15, 0.15), y: at.y + 0.25, z: at.z + f.z * 0.53 + side.z * rand(-0.15, 0.15) });
-    particle(dimension, "white_smoke", { x: at.x - f.x * 0.22 + side.x * 0.22 + rand(-0.1, 0.1), y: at.y + 1.22, z: at.z - f.z * 0.22 + side.z * 0.22 + rand(-0.1, 0.1) }, { motion: { x: 0, y: 0.02, z: 0 } });
-  } else {
-    particle(dimension, "flame", { x: at.x + f.x * 0.4 + side.x * rand(-0.12, 0.12), y: at.y + 0.33, z: at.z + f.z * 0.4 + side.z * rand(-0.12, 0.12) });
-    particle(dimension, "smoke", { x: at.x - f.x * 0.2 + side.x * 0.2, y: at.y + 1.3, z: at.z - f.z * 0.2 + side.z * 0.2 }, { motion: { x: 0, y: 0.04, z: 0 } });
-  }
-}
-every(10, () => {
-  clock += 10;
-  for (const [key, fire] of fires) {
-    const block = loaded(fire.dimension, fire.at);
-    if (!block) continue;
-    if (block.typeId !== fire.type) fires.delete(key);
-    else if (clock >= fire.until && !busy(block.dimension, fire.at)) {
-      fires.delete(key);
-      setState(block, "kaw:lit", false);
-    } else burn(fire, block);
-  }
-}, "Kochfeuer");
-
 // ------------------------------------------------------------------------------------------- Kochen
-/** Wie viel gnädiger die Spiele durch Kochkunst werden. */
-const ease = player => 1 + stat(player, "cooking_leeway");
-
 export async function cook(player, block, d, choice = []) {
-  if (STATIONS[block.typeId.slice(14)] !== d.station) return undefined;          // abgebaut, während das Fenster offen war
+  if (stationOf(block) !== d.station) return undefined;                          // abgebaut, während das Fenster offen war
   const at = block.location, dimension = block.dimension;
   const refuse = key => void actionbar(player, "§c", t(key));
   if (!maker(player, d)) return refuse("kitchen.kingdomsatwar.unknown");
   if (!planDish(player, d, choice)) return refuse("kitchen.kingdomsatwar.missing");
   kindle(block);
-  sound(dimension, d.station === "board" ? "dig.wood" : d.station === "oven" ? "block.furnace.lit" : "fire.ignite", at, { volume: 0.6, pitch: 1.1 });
+  starts(dimension, at, d.station);
   const scores = [];
   for (const [i, name] of d.games.entries()) {
     const step = d.games.length > 1 ? [i + 1, d.games.length] : undefined;
@@ -190,13 +146,7 @@ export async function cook(player, block, d, choice = []) {
 }
 
 function celebrate(player, dimension, at, d, quality, score) {
-  const above = { x: at.x + 0.5, y: at.y + 1.1, z: at.z + 0.5 };
-  sound(dimension, d.station === "board" ? "block.itemframe.add_item" : "block.furnace.lit", above, { volume: 0.8, pitch: 1.2 });
-  particle(dimension, "white_smoke", above, { count: 6, spread: { x: 0.2, y: 0.1, z: 0.2 }, speed: 0.01 });
-  if (quality >= 2) {
-    particle(dimension, "happy_villager", { ...above, y: above.y + 0.1 }, { count: 8 + quality * 4, spread: { x: 0.35, y: 0.2, z: 0.35 } });
-    sound(dimension, "random.levelup", above, { volume: 0.4, pitch: 1.4 });
-  }
+  served(dimension, at, d.station, quality);
   // als Bild: das fertige Gericht mit Sternen und Punkten; sonst eine Zeile
   if (!finale(player, `E${tag("q", quality)}${tag("c", Math.min(120, score), 3)}${plate(d)}`, 50, titleOf(d))) actionbar(player, QUALITY[quality].color, G.star.repeat(quality), quality ? " " : "", t("kitchen.kingdomsatwar.done", d.portions, dishName(d.id), qualityName(quality)), "\n§7", t("kaw.cook.points", score));
   emit("cooked", { player, id: d.id, quality, world: d.world });
@@ -252,7 +202,7 @@ const gamesOf = d => commas(d.games.map(game => t(`kitchen.kingdomsatwar.game.${
 
 /** Alle Gerichte einer Welt an dieser Kochstelle. */
 function showWorld(player, block, realm) {
-  const mine = DISHES.filter(d => d.station === STATIONS[block.typeId.slice(14)] && d.world === realm);
+  const mine = DISHES.filter(d => d.station === stationOf(block) && d.world === realm);
   const open_ = mine.filter(d => maker(player, d)), hidden = mine.length - open_.length;
   return list(player, {
     icons: true, title: t(`kitchen.kingdomsatwar.world.${realm}`), body: hidden ? join("§7", t("kaw.cook.hidden", hidden)) : "",
@@ -260,15 +210,18 @@ function showWorld(player, block, realm) {
   });
 }
 
-/** Die Küche einer Kochstelle: zuerst, was man jetzt gleich kochen kann. */
+/** Die Küche einer Kochstelle: zuoberst die einfache Küche, dann die Gerichte mit Rezept – beide Male zuerst, was man jetzt gleich kochen kann. */
 export function open(player, block) {
-  const mine = DISHES.filter(d => d.station === STATIONS[block.typeId.slice(14)]);
+  if (!stationOf(block)) return undefined;                                       // abgebaut, während er in einem Gericht blätterte
+  const mine = DISHES.filter(d => d.station === stationOf(block));
   const have = stock(player), now = mine.filter(d => maker(player, d) && planDish(player, d, [], have.map(h => ({ ...h }))));
+  const simple = homeRows(player, block, () => open(player, block), have), all = now.length + simple.now.length;
   return list(player, {
-    title: t(`kitchen.kingdomsatwar.station.${STATIONS[block.typeId.slice(14)]}`),
-    body: now.length ? t("kaw.cook.now", now.length) : t("kaw.cook.nothing"),
+    title: t(`kitchen.kingdomsatwar.station.${stationOf(block)}`),
+    body: all ? t("kaw.cook.now", all) : t("kaw.cook.nothing"),
     entries: [
-      ...now.slice(0, 40).map(d => entry(player, block, d, gamesOf(d))),
+      { header: t("kitchen.kingdomsatwar.home") }, ...simple.now, simple.all,
+      { header: t("kaw.cook.recipes") }, ...now.slice(0, 40).map(d => entry(player, block, d, gamesOf(d))),
       ...WORLDS.map(realm => {
         const all = mine.filter(d => d.world === realm);
         return all.length && { text: t("kaw.cook.world", t(`kitchen.kingdomsatwar.world.${realm}`), all.filter(d => maker(player, d)).length, all.length), icon: worldIcon(realm), run: () => showWorld(player, block, realm) };
@@ -288,18 +241,15 @@ export function cookbook(player, realm) {
   }
   return list(player, {
     title: t("kaw.cook.book"), body: t("kaw.cook.book.body", known.length, DISHES.length),
-    entries: WORLDS.map(name => {
+    entries: [{ text: t("kitchen.kingdomsatwar.home"), info: t("kaw.cook.home.short"), icon: "textures/items/bread", run: () => homeBook(player, () => cookbook(player)) }, ...WORLDS.map(name => {
       const mine = known.filter(d => d.world === name).length;
       return mine > 0 && { text: t("kaw.cook.world", t(`kitchen.kingdomsatwar.world.${name}`), mine, DISHES.filter(d => d.world === name).length), icon: worldIcon(name), run: () => cookbook(player, name) };
-    }),
+    })],
   });
 }
 menuEntry({ order: 61, text: t("kaw.cook.book"), icon: icon("recipe_card"), run: player => cookbook(player) });
 
 station(Object.keys(STATIONS), {
   use: ({ player, block }) => soon(() => open(player, block), "Küche"),
-  /** Nur nach dem Laden der Welt nötig: Ein Feuer, von dem keiner mehr weiß, geht aus. */
-  tick({ block }) {
-    if (block.permutation.getState("kaw:lit") && !fires.has(placeKey(block.dimension, block.location))) setState(block, "kaw:lit", false);
-  },
+  tick: ({ block }) => forgotten(block),
 });

@@ -8,7 +8,7 @@ import itertools
 import json
 from collections import Counter
 
-from . import machines, potions, vanilla
+from . import homecooking, machines, potions, vanilla
 from .common import MOD, short
 from .items import RECIPE_TAGS, java_tags
 
@@ -161,7 +161,10 @@ def unlocks(ctx) -> dict:
 def run(ctx) -> None:
     recipes, wanted = Recipes(ctx), unlocks(ctx)
     ovens, skipped = {}, Counter()
+    cooked = homecooking.run(ctx, recipes.tags)                      # Essen gibt es nur noch an den Kochstellen
     for name, java in ctx.data("recipe").items():
+        if name in cooked:
+            continue
         kind = java["type"].split(":")[1]
         want = [c for ref in wanted.get(name, []) for c in recipes.choices(ref)]
         if kind == "crafting_shaped":
