@@ -92,10 +92,15 @@ export async function cookHome(player, block, d, amount = 1) {
   const score = await play(player, { ...GAMES[d.game]({ ease: ease(player), dish: d, quick: true }), soon: known.has(d.game) ? SOON : undefined }, { at, block, keep: true });
   if (score === undefined) return undefined;                             // aufgehört: kostet nichts
   seen.set(player.id, known.add(d.game));
-  const takes = planHome(player, d, loads);                              // (was inzwischen fehlt, lässt sich nicht mehr kochen)
+  return serveHome(player, dimension, at, d, loads, score);
+}
+
+/** Das Spiel ist gespielt: Zutaten fort und Essen her, beides jetzt. Fehlt inzwischen etwas (verschenkt, hineingeworfen, gestorben), wird nichts daraus, und nichts ist fort. */
+export function serveHome(player, dimension, at, d, loads, score) {
+  const takes = planHome(player, d, loads);
   if (!takes) {
     wipe(player);
-    return refuse("kitchen.kingdomsatwar.missing");
+    return void actionbar(player, "§c", t("kitchen.kingdomsatwar.missing"));
   }
   const full = d.count * loads, count = yieldOf(d, full, score), quality = qualityOf(score);
   if (!creative(player)) consume(player, takes);

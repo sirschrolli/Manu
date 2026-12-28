@@ -128,8 +128,9 @@ export function stir({ ease = 1, dish, step: which, quick = false } = {}) {
 
 // ------------------------------------------------------------------------------------------- Hitze halten
 /** `PUFF`: Ein Mausklick ist ein Stoß mit dem Blasebalg – wie lange die Maus drückt, meldet das Spiel nicht. `RISE`: So viele Ticks (und den Weg zum Server) lang zählt noch
- *  nichts, da kommt das Feuer erst hoch. `HALF`: das halbe Feld (in Java 0,09, dort ohne Weg) */
-const PUFF = 0.45, RISE = 20, HALF = 0.12;
+ *  nichts, da kommt das Feuer erst hoch. `HALF`: das halbe Feld (in Java 0,11, dort ohne Weg). Das Feuer ist so träge wie in Java seit 1.1: Mit 1,7 und 1,2 schoss es beim
+ *  kleinsten Druck durch das Feld (nachgespielt mit 250 ms Reaktion: 82 statt 62 Punkte, misslungen 0 statt 13 von 100) */
+const PUFF = 0.25, RISE = 20, HALF = 0.12;
 /** Halten facht das Feuer an, Loslassen lässt es sinken; das grüne Feld wandert, und Windstöße rütteln daran. */
 export function heat({ ease = 1, dish, step: which, quick = false } = {}) {
   const TICKS = quick ? 100 : 200, meal = plate(dish) + shortly(quick), TUBE = 104;                                    // so viele Bildpunkte ist das Thermometer hoch
@@ -141,7 +142,7 @@ export function heat({ ease = 1, dish, step: which, quick = false } = {}) {
   const news = { stirred: true, last: -9 }, column = glide(), field = glide();
   const middle = time => wave(time * pace, phase, 0.34, 0.7);
   const swing = (now, on) => {
-    now.speed = (now.speed + (on ? 1.7 : -1.2) / 20 * pace) * 0.3 ** (0.05 * pace);
+    now.speed = (now.speed + (on ? 0.9 : -0.65) / 20 * pace) * 0.15 ** (0.05 * pace);
     now.level += now.speed / 20 * pace;
     if (now.level <= 0 || now.level >= 1) Object.assign(now, { level: clamp(now.level, 0, 1), speed: 0 });
     return now;
@@ -155,7 +156,7 @@ export function heat({ ease = 1, dish, step: which, quick = false } = {}) {
       const time = me.t / 20;
       half = HALF * ease * (me.wide ?? 1);
       if (time >= gust) {
-        speed += (Math.random() < 0.5 ? 1 : -1) * rand(0.2, 0.38);
+        speed += (Math.random() < 0.5 ? 1 : -1) * rand(0.1, 0.2);
         gust += rand(1.4, 2.6) / pace;
         news.stirred = true;
       }
