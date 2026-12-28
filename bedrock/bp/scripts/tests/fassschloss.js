@@ -268,7 +268,11 @@ probe("schloss_beute", async ({ ok, equal, player, dimension, at, wait }) => {
     me.teleport({ x: spot.x + 0.5, y: spot.y + 1.5, z: spot.z + 0.5 });
     bag.setItem(0, new ItemStack(LOCK));
     await wait(2);
+    // (die letzten beiden in einer Welt, in der abgebaute Blöcke nichts fallen lassen)
+    world.gameRules.doTileDrops = n < 4;
     ok(lock(me, spotIn(dimension, spot), PIN), `${n}: ließ sich nicht verschließen`);
+    equal(world.gameRules.doTileDrops, n < 4, `${n}: die Spielregel danach`);
+    world.gameRules.doTileDrops = true;
     const now = inBag(bagOf(dimension.getBlock(spot)));
     if (Object.keys(now).length) filled++;
     sorts += Object.keys(now).length;
@@ -279,7 +283,7 @@ probe("schloss_beute", async ({ ok, equal, player, dimension, at, wait }) => {
     dimension.runCommand(`fill ${at.x - 10} ${at.y} ${at.z - 10} ${at.x + 14} ${at.y + 11} ${at.z + 14} air`);
     for (const entity of near(dimension, at, 24)) entity.remove();
   }
-  ok(filled >= 5 && sorts >= 6, `nur ${filled} von sechs Beutefässern trugen etwas (${sorts} Sorten)`);
+  ok(filled === 6 && sorts >= 6, `nur ${filled} von sechs Beutefässern trugen etwas (${sorts} Sorten)`);
 }, { seconds: 60 });
 
 probe("schloss_trichter", async ({ ok, equal, player, dimension, at, wait }) => {

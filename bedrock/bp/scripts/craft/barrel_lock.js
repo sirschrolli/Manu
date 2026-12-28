@@ -96,8 +96,10 @@ function unpack(block) {
   const bag = bagOf(block);
   if (bag.emptySlotsCount < bag.size) return;
   const { dimension, permutation, location } = block, middle = block.center(), lying = () => dimension.getEntities({ type: "minecraft:item", location: middle, maxDistance: 3 });
-  const before = new Set(lying().map(({ id }) => id)), stacks = [];
+  const before = new Set(lying().map(({ id }) => id)), stacks = [], { gameRules } = world, drops = gameRules.doTileDrops;
+  if (!drops) gameRules.doTileDrops = true;                                // (wo Blöcke nichts fallen lassen, fiele auch die Beute nicht heraus)
   dimension.runCommand(`setblock ${location.x} ${location.y} ${location.z} air destroy`);
+  if (!drops) gameRules.doTileDrops = false;
   spilled(dimension, location);                                            // (ein Zettel für geborgte Beute wird dabei zu dieser Beute: craft/treasure.js)
   let own = true;
   for (const entity of lying()) {
