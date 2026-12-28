@@ -54,7 +54,7 @@ class Origins:
     def read(self):
         scripts = {str(f.relative_to(self.bp / "scripts")): f.read_text("utf-8") for f in (self.bp / "scripts").rglob("*.js") if "tests" not in f.parts}
         self.programs = {n: re.sub(r"^\s*(//|\*|/\*).*$", "", t, flags=re.M) for n, t in scripts.items() if not n.startswith("data/")}
-        names = {"brew": "recipes_brewery", "kitchen": "recipes_kitchen", "trade": "town_trades", "magic": "magic", "story": "story"}
+        names = {"brew": "recipes_brewery", "kitchen": "recipes_kitchen", "home": "recipes_home","trade": "town_trades", "magic": "magic", "story": "story"}
         code = "const D = process.argv[1], out = {}; for (const [k, f] of Object.entries(" + json.dumps(names) + ")) out[k] = { ...(await import(D + f + '.js')) }; console.log(JSON.stringify(out));"
         self.data = json.loads(subprocess.run(["node", "--input-type=module", "-e", code, f"{self.bp}/scripts/data/"], capture_output=True, text=True, check=True).stdout)
         text = scripts["data/progress.js"]
@@ -162,7 +162,7 @@ class Origins:
     def recipes(self):
         for f in (self.bp / "recipes").rglob("*.json"):
             for kind, body in load(f).items():
-                if kind == "format_version":
+                if kind == "format_version" or "deprecated" in body.get("tags", ()):               # abgeschaltet: Essen gibt es nur noch an den Kochstellen (kaw/homecooking.py)
                     continue
                 made = body.get("result", body.get("output"))
                 made = [full((x if isinstance(x, str) else x.get("item", "")).split("|")[0]) for x in (made if isinstance(made, list) else [made]) if x]
@@ -175,6 +175,8 @@ class Origins:
                 yield made, need, f"Rezept {f.stem}"
         for dish in self.data["kitchen"]["DISHES"]:
             yield [f"{MOD}:{dish['id']}"], [[full(x) for x in n["items"]] for n in dish["needs"] if "items" in n], f"Küche {dish['id']}"
+        for dish in self.data["home"]["HOME"]:
+            yield [dish["item"]], [n["items"] for n in dish["needs"] if n["items"]], "einfache Küche"
         for brew in self.data["brew"]["BREWS"]:
             yield [brew["drink"]], [[x] for x in brew["needs"]], "Braukessel"
             yield [brew["spirit"]], [[brew["drink"]]], "Brennblase"

@@ -98,6 +98,8 @@ class Pack:
             data = load(file)
             kind = next(k for k in data if k.startswith("minecraft:recipe_"))
             r = data[kind]
+            if "deprecated" in listed(r.get("tags")):               # abgeschaltet: Essen, das es nur noch an den Kochstellen gibt (kaw/homecooking.py)
+                continue
             parts = listed(r.get("ingredients")) + list(r.get("key", {}).values()) + [r[k] for k in ("input", "reagent", "template", "base", "addition") if k in r]
             results = listed(r.get("result")) + listed(r.get("output"))
             names = [x if isinstance(x, str) else x.get("item") for x in results]
@@ -108,6 +110,8 @@ class Pack:
         fish = {i for i in self.items if re.match(MOD + "fish_", i)} | {"minecraft:cod", "minecraft:salmon", "minecraft:tropical_fish"}
         for dish in js_const(data / "recipes_kitchen.js", "DISHES"):
             self.recipes.append((f"Küche {dish['id']}", [sorted(fish) if "fish" in n else n["items"] for n in dish["needs"]], [MOD + dish["id"]], []))
+        for dish in js_const(data / "recipes_home.js", "HOME"):
+            self.recipes.append((f"einfache Küche {dish['id']}", [n["items"] + (sorted(fish) if "fish" in n else []) for n in dish["needs"]], [dish["item"]], []))
         brews = js_const(data / "recipes_brewery.js", "BREWS")
         for brew in brews:
             must = f"{MOD}brew_must_{brew['id']}"
