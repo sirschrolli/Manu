@@ -195,7 +195,7 @@ function stall(player, trader, options, { offers, left, wait, free, percent }, s
       zu: wait > 0 && lines(join("§l§4", t("gui.kingdomsatwar.trade.closed"), "§r"), "", t("gui.kingdomsatwar.trade.opens_in", span(wait))),
       ...(pages > 1 ? { davor: at > 0 && { run: () => again({ at: at - 1 }) }, blatt: `${at + 1} / ${pages}`, danach: at < pages - 1 && { run: () => again({ at: at + 1 }) } } : {}),
       boerse: join("§l", t("gui.kingdomsatwar.town.purse")), ...Object.fromEntries(COINS.map(({ item }, i) => [`geld${2 - i}`, `§r${count(player, item)}`])),
-      rest: t("gui.kingdomsatwar.trade.left", left), rest_balken: { bar: ["kupfer", left / LIMIT] }, pause: join("§o", t("gui.kingdomsatwar.trade.pause_hint", span(PAUSE))),
+      rest: t("gui.kingdomsatwar.trade.left", left), rest_balken: { bar: ["kupfer", left / limit()] }, pause: join("§o", t("gui.kingdomsatwar.trade.pause_hint", span(pause()))),
       ansehen: join("§l", ask("standing", { player }, "")), frei: free && t("gui.kingdomsatwar.trade.free"), rabatt: !free && t("gui.kingdomsatwar.trade.discount", percent),
     },
   });
