@@ -171,6 +171,10 @@ probe("schloss_umzug", async ({ ok, equal, player, dimension, at, wait }) => {
   bag.clearAll();
   me.teleport({ x: spot.x + 0.5, y: spot.y, z: spot.z + 0.5 });
   await wait(30);
+  for (let i = 0; i < 8 && near(dimension, spot, 6).length; i++) {          // (mancher Stapel springt weiter weg)
+    me.teleport(near(dimension, spot, 6)[0].location);
+    await wait(12);
+  }
   const slotOf = id => Array.from({ length: bag.size }, (_, i) => i).find(i => bag.getItem(i)?.typeId === id), other = { x: at.x - 4, y: at.y, z: at.z };
   equal([slotOf("minecraft:blue_shulker_box") !== undefined, slotOf("kingdomsatwar:backpack") !== undefined, near(dimension, spot, 6).length], [true, true, 0], "aufgehoben");
   openPack(me);
@@ -262,7 +266,7 @@ probe("schloss_zu_zweit", async ({ ok, equal, player, dimension, at, wait }) => 
   await does("leave");
   await wait(5);
   equal([tries(), inBag(bagOf(block()))], [[true, LOCKED, 0], { diamond: 40 }], "danach geht es");
-  // Ein Gast, der die PIN kennt, öffnet es: Der Deckel steht offen, bis er geht – und solange er hineinschaut, lässt sich kein neues Schloss anbringen
+  // Ein Gast, der die PIN kennt, schaut hinein, und der Besitzer nimmt das Schloss ab: Das Spiel schließt dem Gast das Fenster (der Block ist ein anderer), und das Fass ist gleich wieder frei
   const { me: guest, act: guests } = await player({ at: { x: at.x + 3.5, y: at.y, z: at.z + 0.5 } });
   check(guest, block(), PIN);
   doors.length = 0;
@@ -272,10 +276,11 @@ probe("schloss_zu_zweit", async ({ ok, equal, player, dimension, at, wait }) => 
   unlock(block());
   mine.setItem(0, new ItemStack(LOCK));
   await wait(2);
-  equal([seen, tries()], [[`auf ${LOCKED}`, true], [false, BARREL, 1]], "aufgeschlossen, während der Gast hineinschaut: nicht gleich wieder zu");
+  say(`aufgeschlossen, während ein Gast hineinschaut: ${JSON.stringify(doors)}`);
+  equal([seen, doors.slice(1).map(text => text.split(" ")[0]), tries()], [[`auf ${LOCKED}`, true], ["zu"], [true, LOCKED, 0]], "aufgeschlossen, während der Gast hineinschaut: Sein Fenster schließt sich, das Fass ist wieder frei");
   await guests("leave");
   await wait(5);
-  equal([tries(), lid(), inBag(bagOf(block())), near(dimension, spot).length], [[true, LOCKED, 0], false, { diamond: 40 }, 0], "der Gast ist fort");
+  equal([lockOf(block())?.pin, lid(), inBag(bagOf(block())), near(dimension, spot).length], [PIN, false, { diamond: 40 }, 0], "der Gast ist fort");
   world.afterEvents.blockContainerOpened.unsubscribe(up);
   world.afterEvents.blockContainerClosed.unsubscribe(down);
   block().setType("minecraft:air");
