@@ -49,8 +49,11 @@ function shatter(boat, surface) {
   const drift = stack => stack && leave(dimension, stack, { x: x + Math.random() - 0.5, y: top, z: z + Math.random() - 0.5 }, { lasting: true, afloat });
   const bag = chest ? boat.getComponent("minecraft:inventory")?.container : undefined;
   for (let slot = 0; slot < (bag?.size ?? 0); slot++) {
-    // (erst wenn es treibt, ist es aus der Truhe fort)
-    if (drift(bag.getItem(slot))) bag.setItem(slot, undefined);
+    const stack = bag.getItem(slot);
+    if (!stack) continue;
+    // (erst wenn es treibt, ist es aus der Truhe fort; geht das gerade nicht, zerbricht das Boot eben einen Augenblick später)
+    if (!drift(stack)) return;
+    bag.setItem(slot, undefined);
   }
   if (chest) drift(new ItemStack("minecraft:chest"));
   drift(new ItemStack("minecraft:stick", 3));

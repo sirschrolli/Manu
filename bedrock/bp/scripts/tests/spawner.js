@@ -44,28 +44,39 @@ async function cage({ dimension, wait }, { me, act }, { x, y, z, kind }) {
   await act("useOnBlock", 0, { x, y, z }, "East");
 }
 
-probe("Spawner des Spiels", async tools => {
-  const { equal, ok, player, dimension, at, wait } = tools, builder = await player({ mode: "Creative", at: { x: at.x + 0.5, y: at.y + 6, z: at.z + 0.5 } });
-  // Drei Kammern, in denen das Licht von einer Ecke her auf null fällt; drei ganz helle
-  const dim = { light: 5, lamps: [[-4, 0, 0]] }, kinds = ["zombie", "skeleton", "cave_spider"].map(name => `minecraft:${name}`);
-  const { rooms, clear, close } = await chambers(tools, [...kinds.map(kind => ({ kind, ...dim })), ...["skeleton", "blaze", "magma_cube"].map(name => ({ kind: `minecraft:${name}`, light: 15 }))]);
+/** Bis zu welchem Licht ruft das Spiel selbst? In jeder Kammer fällt es von einer Ecke her von 15 auf 0. Gibt je Art { Licht: Anzahl } zurück. */
+async function measure(tools, kinds, rounds) {
+  const { player, dimension, at, wait } = tools, builder = await player({ mode: "Creative", at: { x: at.x + 0.5, y: at.y + 6, z: at.z + 0.5 } });
+  const { rooms, clear, close, y } = await chambers(tools, kinds.map(name => ({ kind: name.includes(":") ? name : `minecraft:${name}`, light: 15, lamps: [[-4, 0, -3]] })));
+  const table = list => Object.fromEntries([...list.reduce((map, light) => map.set(light, (map.get(light) ?? 0) + 1), new Map())].sort((a, b) => a[0] - b[0]));
   try {
-    for (let round = 0; round < 8; round++) {
+    const [{ x, z }] = rooms, cells = [];
+    for (let dx = -4; dx <= 4; dx++) for (let dz = -3; dz <= 3; dz++) cells.push(dimension.getLightLevel({ x: x + dx, y, z: z + dz }));
+    say("Plätze am Boden je Licht", table(cells));
+    for (let round = 0; round < rounds; round++) {
       for (const room of rooms) await cage(tools, builder, room);
-      await wait(45);
-      for (const { x, y, z } of rooms) dimension.setBlockType({ x, y, z }, "minecraft:air");
+      // (mitten über allen: Er muss auf sechzehn Blöcke heran sein, sonst ruft keiner)
+      builder.me.teleport({ x: at.x + 0.5, y: y + 6, z: at.z + 0.5 });
+      await wait(60);
+      for (const { x, z } of rooms) dimension.setBlockType({ x, y, z }, "minecraft:air");
       clear();
       await wait(2);
     }
-    const lights = rooms.slice(0, 3).map(room => [...new Set(room.seen.map(mob => mob.light))].sort());
-    say("im Dämmerlicht erschienen", rooms.slice(0, 3).map(room => [room.kind, room.seen.length, lights[rooms.indexOf(room)]]), "im Hellen", rooms.slice(3).map(room => [room.kind, room.seen.length]));
-    ok(rooms.slice(0, 3).reduce((sum, room) => sum + room.seen.length, 0) > 4, "der Spawner ruft gar nicht – die Messung taugt nichts");
-    ok(lights.flat().every(light => light < BRIGHT), `er ruft nur, wo es finster ist: ${JSON.stringify(lights)}`);
-    equal(rooms.slice(3).map(room => room.seen.length), [0, 0, 0], "im Hellen ruft er niemanden");
+    for (const room of rooms) say(`${room.kind}: ${room.seen.length} gerufen, je Licht`, table(room.seen.map(mob => mob.light)), [...new Set(room.seen.map(mob => mob.id))].join(" "));
+    return rooms.map(room => room.seen);
   } finally {
     close();
   }
-}, { seconds: 100 });
+}
+
+probe("Spawner des Spiels", async tools => {
+  const seen = await measure(tools, ["zombie", "skeleton", "cave_spider", "spider", "blaze", "magma_cube"], 12);
+  tools.ok(seen.flat().length > 10, `der Spawner ruft gar nicht (${seen.flat().length}) – die Messung taugt nichts`);
+}, { seconds: 120 });
+probe("Spawner des Spiels, die übrigen", async tools => {
+  const seen = await measure(tools, ["silverfish", "creeper", "husk", "stray", "enderman", "kingdomsatwar:crystal_crawler"], 12);
+  tools.ok(seen.flat().length > 10, `der Spawner ruft gar nicht (${seen.flat().length}) – die Messung taugt nichts`);
+}, { seconds: 120 });
 
 probe("Spawner bei Licht", async tools => {
   const { equal, ok, player, dimension, at, wait } = tools, builder = await player({ name: "Bauherr", mode: "Creative", at: { x: at.x + 0.5, y: at.y + 6, z: at.z + 0.5 } });
