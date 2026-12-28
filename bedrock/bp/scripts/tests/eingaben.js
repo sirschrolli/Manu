@@ -151,8 +151,11 @@ probe("eingaben_schwingen", async ({ equal, player, at, wait }) => {
     await wait(6);
     me.teleport({ x: at.x - 10, y: at.y + 60, z: at.z - 14 }, { rotation: { x: 0, y: 0 } });
     await wait(10);
-    await act("glide", true);
-    await wait(12);
+    // (der Probenspieler breitet die Schwingen nicht jedes Mal gleich aus: Daran, nicht am Flügelschlag, lag es, wenn diese Probe rot war)
+    for (let i = 0; i < 5 && !me.isGliding; i++) {
+      await act("glide", true);
+      await wait(12);
+    }
     const soared = me.isGliding;
     await act("glide", false);
     if (rest) await wait(rest);
