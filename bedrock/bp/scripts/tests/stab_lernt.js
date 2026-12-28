@@ -128,9 +128,9 @@ probe("stab_lernt", async ({ ok, equal, player, dimension, at, wait }) => {
   setMana(me, 100);
   for (let i = 0; i < 200 && restOf(me, "aether_bolt") > 0; i++) await wait(1);      // (der Bolzen von eben ruht noch: So lange lässt sich nicht ausholen)
   await wait(4);
-  const other = await s.dummy(6, -3, "minecraft:cow"), cools = () => staff().getComponent("minecraft:cooldown").getCooldownTicksRemaining(me);
+  const other = await s.dummy(6, -3, "minecraft:cow");
   // (der Blitz von eben ruht noch lange, der Bolzen nicht: Dann muss auch das Spiel den Stab wieder freigeben)
-  equal([restOf(me, "aether_bolt"), restOf(me, "lightning") > 0, cools()], [0, true, 0], "Ruhezeiten nach dem Wechsel: Bolzen, Blitz, am Stab");
+  equal([restOf(me, "aether_bolt"), restOf(me, "lightning") > 0, me.getItemCooldown("kaw_aetherit_staff")], [0, true, 0], "Ruhezeiten nach dem Wechsel: Bolzen, Blitz, am Stab");
   await act("use", 0);
   await wait(6);
   ok(holdingSince(me) !== undefined, "er holt gar nicht aus");

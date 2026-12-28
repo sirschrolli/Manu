@@ -18,7 +18,9 @@ const sums = bag => {
   return out;
 };
 
-probe("Fassschloss: Neustart und Absturz", async ({ ok, equal, player, dimension, at, wait }) => {
+probe("Fassschloss: Neustart und Absturz", async ({ ok, equal: same, player, dimension, at, wait }) => {
+  // (der Server stirbt, ehe die Zusammenfassung kommt: Darum steht jedes Ergebnis gleich im Protokoll)
+  const equal = (is, wanted, text) => say(`${same(is, wanted, text) ? "GUT" : "SCHLECHT"} ${text}: ${JSON.stringify(is)}`);
   // (neben der Steinplatte: Die räumt jede Probe leer, auch nach dem Neustart)
   const base = { x: at.x + 22, y: at.y, z: at.z + 22 }, spot = i => ({ x: base.x + i % 8, y: base.y, z: base.z + 2 * Math.floor(i / 8) }), block = i => dimension.getBlock(spot(i));
   for (let i = 0; i < 100 && !dimension.isChunkLoaded(base); i++) await wait(5);
@@ -69,19 +71,19 @@ probe("Fassschloss: Neustart und Absturz", async ({ ok, equal, player, dimension
     me.teleport({ x: base.x + 0.5, y: base.y + 1, z: base.z + 0.5 });
     await wait(2);
     equal([check(me, block(0), 1), check(me, block(0), PIN)], [4, "right"], "die PIN gilt noch");
-    // Das Fenster geht auf wie zuvor, und das Schloss lässt sich abnehmen (0815)
+    // Das Fenster geht auf wie zuvor, und das Schloss lässt sich abnehmen (am Fass daneben, 0816: Das erste ist für ihn schon aufgeschlossen, sein nächster Klick öffnete es)
     set(me, "windows", "normal");
-    answers(me, [10, 7, 0, 4, 13]);
-    used({ player: me, block: block(0), isFirstEvent: true, cancel: false });
+    answers(me, [10, 7, 0, 5, 13]);
+    used({ player: me, block: block(1), isFirstEvent: true, cancel: false });
     await wait(30);
-    equal([block(0).typeId, sums(bagOf(block(0)))], [BARREL, { diamond: 1, dirt: 64 }], "abgenommen nach dem Neustart");
+    equal([block(1).typeId, sums(bagOf(block(1)))], [BARREL, { diamond: 2, dirt: 64 }], "abgenommen nach dem Neustart");
     world.setDynamicProperty(KEY, JSON.stringify({ owners: [...owners, me.id], phase: 2 }));
     await wait(200);
     // Bis zum letzten Augenblick wird auf- und zugeschlossen, dann ist der Strom weg
     let turns = 0;
     const hand = me.getComponent("minecraft:inventory").container;
     me.teleport({ x: base.x + 4, y: base.y + 1, z: base.z + 5 });
-    for (let tick = 0; tick < 400; tick++) {
+    for (let tick = 0; tick < 1000; tick++) {                               // (so lange, dass die Welt mittendrin gesichert wird)
       const i = tick * 7 % MANY;
       if (block(i).typeId === LOCKED) unlock(block(i));
       else {

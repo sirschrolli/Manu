@@ -26,6 +26,15 @@ import { probe } from "./lib/probe.js";
 const say = text => console.warn(`[KAW] SCHLOSS ${text}`);
 const PIN = 4711, bagOf = block => block.getComponent("minecraft:inventory").container;
 const near = (dimension, at, reach = 4) => dimension.getEntities({ type: "minecraft:item", location: { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 }, maxDistance: reach });
+/** Fängt auf, was ab jetzt hier zu Boden fällt (`over()`: genug) – nur hier: Anderswo in der Welt fällt auch immer etwas, Seetang im Abgrund zum Beispiel. */
+function falling(dimension, spot) {
+  const stacks = [], own = world.afterEvents.entitySpawn.subscribe(({ entity }) => {
+    if (!entity.isValid || entity.typeId !== "minecraft:item" || entity.dimension.id !== dimension.id) return;
+    const { x, y, z } = entity.location;
+    if (Math.hypot(x - spot.x - 0.5, y - spot.y - 0.5, z - spot.z - 0.5) < 6) stacks.push(entity.getComponent("minecraft:item").itemStack);
+  });
+  return { stacks, over: () => world.afterEvents.entitySpawn.unsubscribe(own) };
+}
 /** Alles, was ein Script an einem Stapel sehen kann. */
 function print(stack) {
   if (!stack) return "";
@@ -147,7 +156,7 @@ probe("schloss_umzug", async ({ ok, equal, player, dimension, at, wait }) => {
   bag.setItem(0, new ItemStack(LOCK));
   ok(lock(me, here, PIN), "ließ sich nicht noch einmal verschließen");
   equal(all(bagOf(block())), before, "vor dem Abbau");
-  const caught = [], falls = world.afterEvents.entitySpawn.subscribe(({ entity }) => entity.isValid && entity.typeId === "minecraft:item" && caught.push(entity.getComponent("minecraft:item").itemStack));
+  const { stacks: caught, over } = falling(dimension, spot);
   bag.setItem(0, new ItemStack("minecraft:netherite_axe"));
   // (weit genug weg, dass er nichts davon aufhebt, und nah genug, um es zu erreichen)
   me.teleport({ x: spot.x - 2.5, y: at.y, z: spot.z - 2.5 });
@@ -155,7 +164,7 @@ probe("schloss_umzug", async ({ ok, equal, player, dimension, at, wait }) => {
   await act("breakBlock", spot, "North");
   for (let i = 0; i < 20 && block().typeId === LOCKED; i++) await wait(3);
   await wait(4);
-  world.afterEvents.entitySpawn.unsubscribe(falls);
+  over();
   equal([block().typeId, merged(caught)], ["minecraft:air", merged([...things, new ItemStack(BARREL), new ItemStack(LOCK)])], "nach dem Abbau durch den Besitzer: jedes Stück genau einmal");
   ok(caught.find(stack => stack.typeId === "minecraft:banner")?.isStackableWith(banner), "das Muster des Banners ist fort");
   // Was ein Script an einem Stapel nicht sieht, zeigt sich erst beim Hinstellen: der Inhalt der Shulkerkiste und des Rucksacks. Dafür hebt er alles auf
@@ -473,11 +482,11 @@ probe("schloss_abbau", async ({ ok, equal, player, dimension, at, wait }) => {
     for (const entity of near(dimension, spot, 8)) entity.remove();
     me.setGameMode(mode);
     await wait(4);
-    const caught = [], falls = world.afterEvents.entitySpawn.subscribe(({ entity }) => entity.isValid && entity.typeId === "minecraft:item" && caught.push(entity.getComponent("minecraft:item").itemStack));
+    const { stacks: caught, over } = falling(dimension, spot);
     await act("breakBlock", spot, "North");
     for (let i = 0; i < 30 && block().typeId === kind; i++) await wait(3);
     await wait(4);
-    world.afterEvents.entitySpawn.unsubscribe(falls);
+    over();
     say(`${mode}, ${kind}: ${block().typeId}, herausgefallen ${JSON.stringify(sums(caught))}`);
     if (wanted) equal([block().typeId, sums(caught)], ["minecraft:air", wanted], `der Besitzer baut es ab (${mode})`);
     block().setType("minecraft:air");
