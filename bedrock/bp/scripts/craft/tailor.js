@@ -43,10 +43,9 @@ export function crestLine(number) {
 loreLines("Kleidung", 50, stack => {
   if (!GARMENTS.includes(stack.typeId)) return [];
   const color = stack.getDynamicProperty("kaw:color"), arms = !!stack.getDynamicProperty("kaw:arms"), crest = stack.getDynamicProperty(CREST);
-  if (!color && !crest) return [join("§7", t("item.kingdomsatwar.garment.plain"))];
   // nach dem Banner eines Reichs gefärbt, halten einen dessen Krieger für einen der Ihren (war/realm/disguise.js) – die Kapuze zählt nicht, und unter einem fremden Zeichen glaubt es niemand
   return [
-    ...(color ? [join("§7", t(arms ? "kaw.tailor.arms" : "kaw.tailor.color", colorName(color)))] : []), ...(crest ? [crestLine(crest)] : []),
+    ...(color ? [join("§7", t(arms ? "kaw.tailor.arms" : "kaw.tailor.color", colorName(color)))] : []), crest ? crestLine(crest) : join("§7", t("item.kingdomsatwar.garment.plain")),
     ...(arms && stack.typeId !== HOOD && (!crest || crestOf(crest).coat) ? [join("§7", t("item.kingdomsatwar.garment.disguise"))] : []),
   ];
 });

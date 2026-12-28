@@ -39,8 +39,8 @@ def big(image: Image.Image) -> Image.Image:
     return image.resize((round(image.width * K * FINE), round(image.height * K * FINE)), Image.NEAREST)
 
 
-def bench(ctx, name: str, mark: str, texture: str, left: int, title, color=LABEL) -> tuple:
-    """Ein Fenster aus Java als Seite: Grund, Titel, Gepäck, Kreuz; `title`: der Schlüssel des Titels."""
+def bench(ctx, name: str, mark: str, texture: str, left: int, title, color=LABEL, over=()) -> tuple:
+    """Ein Fenster aus Java als Seite: Grund, Titel, Gepäck, Kreuz; `title`: der Schlüssel des Titels, `over`: was in den Fächern des Gepäcks noch über dem Bild liegt."""
     source, ground = sheet(ctx, texture), Image.new("RGBA", (SIZE[0] * FINE, SIZE[1] * FINE))
     ground.paste(big(source.crop((0, 0, *WINDOW))), (left * FINE, 0))
     right = left + round(WINDOW[0] * K)
@@ -53,7 +53,7 @@ def bench(ctx, name: str, mark: str, texture: str, left: int, title, color=LABEL
     b.said(title, left + 12, 8, 190, color=color, scale=1.2, lines=1, name="titel")
     b.said("kaw.hero.worn.bag", left + 12, 111, 90, color=color, lines=1, name="gepaeck")
     for i in range(36):
-        place(b, left, f"tasche{i}", 8 + i % 9 * 18, 84 + i // 9 * 18 + (4 if i > 26 else 0), wide=150)
+        place(b, left, f"tasche{i}", 8 + i % 9 * 18, 84 + i // 9 * 18 + (4 if i > 26 else 0), over=over)
     b.notice(107, left + 66, 188)
     return b, source
 
@@ -113,7 +113,8 @@ def dyed(image: Image.Image, color: int, light=0.0, alpha=1.0) -> Image.Image:
 
 def runes(ctx) -> Board:
     """Tiefenschiefer mit Goldrand: oben die Tafel mit der Rune im Stein – groß in ihrer Farbe, mit Schein –, daneben Name, Bedeutung und Wirkung; darunter Stück, Stein, Ergebnis und was es kostet."""
-    b, source = bench(ctx, "runen", "§d§1", "rune_forge", MIDDLE, "container.kingdomsatwar.rune_forge", GOLD)
+    # (wie in Java zeigt jedes Stück mit einer Rune sie klein oben links im Fach)
+    b, source = bench(ctx, "runen", "§d§1", "rune_forge", MIDDLE, "container.kingdomsatwar.rune_forge", GOLD, over=("rune",))
     java = (ROOT / "src/main/java/io/github/sirschrolli/kingdomsatwar/rune/Rune.java").read_text(encoding="utf-8")
     found = re.findall(r'^\s{4}([A-Z]+)\("[^"]+", 0x(\w+), Kind\.', java, re.M)
     assert len(found) == 8, found
@@ -123,18 +124,21 @@ def runes(ctx) -> Board:
         picture.alpha_composite(dyed(source.crop((i * 16, 166, i * 16 + 16, 186)), color, .12), (8, 6))
         Board.made[f"runen/{name.lower()}"] = big(picture)
         Board.made[f"runen/pfeil_{name.lower()}"] = big(dyed(arrow, color, .35))
+        small = Image.new("RGBA", (16, 16))
+        small.paste(source.crop((128 + 8 * i, 166, 135 + 8 * i, 175)), (0, 0))
+        Board.made[f"runen/zeichen_{name.lower()}"] = big(small)
     Board.made["runen/kreuz"] = big(source.crop((176, 17, 192, 33)))
     # die Tafel: Rune (mit ihrem Schein doppelt so breit wie das Zeichen), daneben die Worte
     b.picture("rune", MIDDLE + K * (8 + 5 + 8 - 16), K * (15 + 3 + 10 - 16), 48, 48, layer=2)
     at, wide = MIDDLE + K * 36, 194
     b.words("name", at, 27, wide, color=TEXT, scale=1.1, lines=1, night=True)
-    b.words("wirkung", at, 41, wide, color=TEXT, lines=2, night=True)
-    b.words("hinweis", at, 27, wide, color=MUTED, scale=.95, lines=4, night=True)
-    place(b, MIDDLE, "stueck", 27, 44)
+    b.words("wirkung", at, 41, wide, color=TEXT, lines=2, night=True, high=21)
+    b.words("hinweis", at, 27, wide, color=MUTED, scale=.95, lines=4, night=True, high=39)
+    place(b, MIDDLE, "stueck", 27, 44, over=("rune",))
     place(b, MIDDLE, "stein", 76, 44)
     b.picture("pfeil", MIDDLE + K * 101, K * 44, 36, 25.5, layer=2)
     b.picture("kreuz", MIDDLE + K * 105, K * 44, 24, 24, layer=2)
-    place(b, MIDDLE, "ergebnis", 134, 44)
+    place(b, MIDDLE, "ergebnis", 134, 44, over=("rune",))
     b.words("ersetzt", MIDDLE + 12, 97, 118, color=MUTED, scale=.95, lines=1, night=True)
     b.words("kosten", MIDDLE + 80, 97, 172, color=TEXT, align="right", lines=1, night=True)
     return b
@@ -214,7 +218,7 @@ def tailor(ctx) -> Board:
     # die Tafel mit den Wappen
     x0, step = side + 8, 23
     b.said("kaw.wappen.title", side + 9, 9, SIDE - 18, color=LABEL, scale=1.2, lines=1, name="wappentitel")
-    b.words("wappenhinweis", side + 9, 26, SIDE - 18, color=LABEL, lines=14, night=False)
+    b.words("wappenhinweis", side + 9, 26, SIDE - 18, color=LABEL, lines=14, night=False, high=140)
     for i, name in enumerate(CRESTS):
         sign(b, f"wappen_{name}", x0 + step * (i % 5), 25 + step * (i // 5))
     for i, name in enumerate((*(f"farbe_{tint}" for tint in crests.TINTS), "mitbord", "ohne")):

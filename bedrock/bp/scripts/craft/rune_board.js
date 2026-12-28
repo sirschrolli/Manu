@@ -19,9 +19,10 @@ export function showRunes(player, block, state = {}) {
   const piece = pieces.find(({ key }) => key === state.piece), stone = stones.find(({ stack }) => runeOfStone(stack) === state.stone), id = stone && state.stone;
   const old = piece && runeOf(piece.stack), cost = runeCost(player), rich = creative(player) || player.level >= cost;
   const problem = !piece || !id ? undefined : isCursed(piece.stack) ? "cursed" : !fits(piece.stack, id) ? (RUNES[id].kind === "weapon" ? "weapon_only" : "armor_only") : old === id ? "same" : undefined;
-  const about = stack => lines(nameOf(stack.typeId), ...(runeOf(stack) ? [runeTitle(runeOf(stack)), effect(runeOf(stack))] : []));
+  // ein Stück, wie es im Fach liegt: mit einer Rune trägt es sie klein oben links
+  const shown = (stack, rune = runeOf(stack)) => ({ icon: pictureOf(stack.typeId), over: RUNES[rune] ? { rune: `${ART}runen/zeichen_${rune}` } : undefined, tip: lines(nameOf(stack.typeId), ...(RUNES[rune] ? [runeTitle(rune), effect(rune)] : [])) });
   const slot = {
-    ...place("stueck", piece && { icon: pictureOf(piece.stack.typeId), tip: about(piece.stack), run: () => again({ piece: undefined }) }),
+    ...place("stueck", piece && { ...shown(piece.stack), run: () => again({ piece: undefined }) }),
     ...place("stein", stone && { icon: iconOf(stone.stack.typeId), n: stone.stack.amount, tip: lines(nameOf(stone.stack.typeId), effect(id)), run: () => again({ stone: undefined }) }),
     ...(id ? { rune: { icon: `${ART}runen/${id}` }, name: join(TINT[id], t(`rune.kingdomsatwar.${id}`), " – ", t(`rune.kingdomsatwar.${id}.meaning`)), wirkung: t(`rune.kingdomsatwar.${id}.effect`) } : { hinweis: F("hint") }),
   };
@@ -29,7 +30,7 @@ export function showRunes(player, block, state = {}) {
   else if (piece && id) {
     Object.assign(slot, {
       pfeil: { icon: `${ART}runen/pfeil_${id}` }, kosten: join(rich ? "§a" : "§c", F("cost", cost)), ersetzt: old && F("replaces", join(TINT[old], SIGNS[old], " ", t(`rune.kingdomsatwar.${old}`))),
-      ...place("ergebnis", { icon: pictureOf(piece.stack.typeId), tip: lines(nameOf(piece.stack.typeId), runeTitle(id), effect(id)), run: rich ? () => {
+      ...place("ergebnis", { ...shown(piece.stack, id), run: rich ? () => {
         const done = setRune(player, block, piece.slot, stone.slot);
         return again(done ? { piece: undefined, note: { text: runeTitle(id) } } : {});
       } : undefined }),
@@ -38,7 +39,7 @@ export function showRunes(player, block, state = {}) {
   // erst die Steine, dann die Stücke; was eingelegt ist, liegt nicht mehr im Gepäck
   const goods = [
     ...stones.filter(one => one !== stone).map(({ stack }) => ({ icon: iconOf(stack.typeId), n: stack.amount, tip: lines(nameOf(stack.typeId), runeTitle(runeOfStone(stack)), effect(runeOfStone(stack))), run: () => again({ stone: runeOfStone(stack) }) })),
-    ...pieces.filter(one => one !== piece).map(({ key, stack }) => ({ icon: pictureOf(stack.typeId), tip: about(stack), run: () => again({ piece: key }) })),
+    ...pieces.filter(one => one !== piece).map(({ key, stack }) => ({ ...shown(stack), run: () => again({ piece: key }) })),
   ];
   return board(player, "runen", { title: t("container.kingdomsatwar.rune_forge"), again: () => showRunes(player, block), quick: goods.map((_, i) => `tasche${i}_tipp`), slots: { ...slot, ...satchel(goods), meldung: state.note } });
 }

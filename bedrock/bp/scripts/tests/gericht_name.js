@@ -3,7 +3,7 @@
 import { ItemStack } from "@minecraft/server";
 import { german, join } from "../core/text.js";
 import { DISHES, dishQuality, dishStack, qualityName } from "../craft/dishes.js";
-import { TITLES } from "../data/recipes_kitchen.js";
+import { TITLES } from "../data/recipes_titles.js";
 import { shelfOf, stackOf } from "../town/market.js";
 import { probe } from "./lib/probe.js";
 

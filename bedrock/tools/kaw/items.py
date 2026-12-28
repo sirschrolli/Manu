@@ -481,6 +481,7 @@ def fishes(ctx, items: Items, fish: Fish, places: dict) -> None:
     for s in fish.species:
         ctx.text(f"fish.{MOD}.{s.id}", s.de, s.en)
     ctx.write("bp", "scripts/fishing/species.js", fish.script())
+    ctx.write("bp", "scripts/data/fish_names.js", fish.titles())
 
 
 def catalog(ctx, kinds: dict, fish: Fish, brews: list, after: dict) -> dict:

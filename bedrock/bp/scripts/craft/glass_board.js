@@ -34,7 +34,7 @@ export function showGlass(player, block, state = {}) {
   };
   for (const p of PATTERNS) {
     const chosen = p === pattern;
-    slot[`muster_${p.id}`] = { icon: `${ART}glas/${p.id}_grund_${ground ?? p.ground}`, text: chosen ? windowName(p.id) : lines(windowName(p.id), join("§7", W("choose"))), look: chosen ? 3 : 0, run: chosen ? undefined : () => again({ ...now, pattern: p.id }) };
+    slot[`muster_${p.id}`] = { icon: `${ART}glas/${p.id}_grund_${ground ?? p.ground}`, text: lines(t(`window.kingdomsatwar.${p.id}`), join("§7", W("choose"))), look: chosen ? 3 : 0, run: chosen ? undefined : () => again({ ...now, pattern: p.id }) };
     slot[`muster_${p.id}_motiv`] = { icon: `${ART}glas/${p.id}_motiv_${figure ?? p.figure}` };
   }
   if (pattern && glass && ground && figure) {

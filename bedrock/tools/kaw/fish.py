@@ -8,13 +8,16 @@ Welche Art ein gefangener Fisch ist, steht in seiner Beschreibung (Script items/
 Modul nach bp/scripts/fishing/species.js, ihre Namen in die Sprachdateien (fish.kingdomsatwar.<art>)."""
 import ast
 import csv
+import json
 import re
+from collections import Counter, defaultdict
 from functools import cached_property
 
 import numpy as np
 from PIL import Image
 
 from .common import ROOT
+from .wording import polish
 
 FISHING = ROOT / "src/main/resources/data/kingdomsatwar/fishing"
 JAVA = ROOT / "src/main/java/io/github/sirschrolli/kingdomsatwar/fishing/FishSpecies.java"
@@ -191,6 +194,33 @@ class Fish:
         return NAMES.get(group["form"]) or self.forms[group["form"]][0]
 
     # ---------------------------------------------------------------- Script-Tabelle
+    def titles(self) -> str:
+        """Wie jede Art heißt – für den Namen am Gegenstand, den Bedrock nicht übersetzt. Fast jeder deutsche Name ist aus Beiwort und Art zusammengesetzt (abyss_hammerhead: „Abgrund“ + „hammerhai“), und
+        der englische steht schon in der Kennung: So werden aus 260.000 Zeichen 38.000. Zusammengesetzt wird in scripts/fishing/names.js genau wie hier (`made`); wo etwas anderes herauskäme, steht der
+        Name ganz da."""
+        names = {s.id: (polish(s.de, "de_DE"), polish(s.en, "en_US")) for s in self.species}
+        splits = {key: [(key[:i], key[i + 1:]) for i, c in enumerate(key) if c == "_"] for key in names}      # die längste Art zuerst
+        often = Counter(end for pairs in splits.values() for _, end in pairs)
+        kinds, before = defaultdict(list), defaultdict(Counter)
+        for key, pairs in splits.items():
+            if pair := next((pair for pair in pairs if often[pair[1]] >= 6), None):
+                kinds[pair[1]].append((pair[0], names[key][0]))
+        ends = {}
+        for end, found in kinds.items():
+            tails = Counter(de.lower()[i:] for _, de in found for i in range(1, len(de)))
+            if tail := max((tail for tail, n in tails.items() if n >= .9 * len(found)), key=len, default=""):
+                ends[end] = tail
+                before.update({start: before[start] + Counter([de[:-len(tail)]]) for start, de in found if de.lower().endswith(tail)})
+        starts = {start: count.most_common(1)[0][0] for start, count in before.items()}
+
+        def made(key):
+            return next((starts[start] + ends[end] for start, end in splits[key] if start in starts and end in ends), None)
+        tables = {"STARTS": starts, "ENDS": ends, "WHOLE": {key: de for key, (de, _) in names.items() if made(key) != de},
+                  "ENGLISH": {key: en for key, (_, en) in names.items() if en != " ".join(word[:1].upper() + word[1:] for word in key.split("_"))}}
+        return ("// Die Namen aller Fischarten – erzeugt von tools/kaw/fish.py, nicht von Hand ändern. Benutzt werden sie von fishing/names.js: STARTS (Beiwort) + ENDS (Art), sonst WHOLE; ENGLISH nur, wo die\n"
+                "// Kennung es nicht schon sagt.\n"
+                + "".join(f"export const {name} = {json.dumps(table, ensure_ascii=False, separators=(',', ':'))};\n" for name, table in tables.items()))
+
     def script(self) -> str:
         """Alle Arten als kompaktes Script-Modul: je Zeile eine Art, Aufzählungen als Zahlen."""
         biomes = sorted({s.biome for s in self.species if s.biome})

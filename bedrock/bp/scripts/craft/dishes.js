@@ -1,8 +1,9 @@
 // Was man isst und trinkt: Güte der Gerichte, Sterne der Getränke, Wirkungen, der Rausch. Regeln wie in der Java-Mod (kitchen/DishQuality,
 // kitchen/Dish, brewing/BrewQuality, brewing/Drinks, item/ChaosFood).
 import { ItemStack, system, world } from "@minecraft/server";
-import { DISHES as WRITTEN, TITLES } from "../data/recipes_kitchen.js";
+import { DISHES as WRITTEN } from "../data/recipes_kitchen.js";
 import { DRINKS } from "../data/recipes_brewery.js";
+import { TITLES } from "../data/recipes_titles.js";
 import { G } from "../data/craft_glyphs.js";
 import { apply } from "../core/effects.js";
 import { emit } from "../core/bus.js";
@@ -59,8 +60,8 @@ const filling = (d, quality) => {
  * Name verdrängt die festen Zeilen am Gegenstand, darum steht hier alles.) Übersetzen kann das Spiel ihn nicht: Er steht in der Sprache dessen, der es bekommt, sonst in der des Ersten, der da ist.
  */
 function dress(stack, quality, player) {
-  const id = stack.typeId.slice(14), d = dish.get(id), { color } = QUALITY[quality], [de, en, rows] = TITLES[id], [nutrition, saturation] = filling(d, quality);
-  stack.nameTag = `§r${color}${german(player ?? everyone()[0]) ? de : en}`;
+  const id = stack.typeId.slice(14), d = dish.get(id), { color } = QUALITY[quality], [de, en, rows = 0] = TITLES[id] ?? [], [nutrition, saturation] = filling(d, quality);
+  if (de) stack.nameTag = `§r${color}${german(player ?? everyone()[0]) ? de : en}`;
   stack.setLore([
     join(color, qualityName(quality), " §6", G.star.repeat(quality)),
     ...dishEffects(d.effects, quality).map(effect => join("§9 ", effectText(effect))),
@@ -196,7 +197,7 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => last.delete(playerId))
 
 // Gerichte aus der Zeit, als nur die Güte daranstand: Sobald sich im Gepäck eines rührt, sieht es aus wie die neuen (und passt wieder mit ihnen auf einen Stapel)
 world.afterEvents.playerInventoryItemChange.subscribe(guard("Gericht", ({ player, slot, itemStack }) => {
-  if (!itemStack || itemStack.nameTag || !BASE.has(itemStack.typeId) || !dishQuality(itemStack)) return;
+  if (!itemStack || itemStack.nameTag || !TITLES[itemStack.typeId.slice(14)] || !BASE.has(itemStack.typeId) || !dishQuality(itemStack)) return;
   soon(() => {
     const bag = player.isValid && player.getComponent("minecraft:inventory")?.container, now = bag && bag.getItem(slot);
     if (now && !now.nameTag && now.typeId === itemStack.typeId) bag.setItem(slot, titled(now, player));

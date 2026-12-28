@@ -1,6 +1,6 @@
 """Rezepte der eigenen Maschinen als Tabellen für die Scripts, abgelesen aus dem Java-Quelltext:
 bp/scripts/data/recipes_kitchen.js (Küchenherd, Backofen, Schneidebrett), recipes_brewery.js (Braukessel, Gärfass, Brennblase, Räucherkammer),
-recipes_rune.js (Runenschmiede), recipes_forge.js (Schmiedeamboss), recipes_glass.js (Glasbank)."""
+recipes_rune.js (Runenschmiede), recipes_forge.js (Schmiedeamboss), recipes_glass.js (Glasbank); dazu recipes_titles.js (Namen der Gerichte)."""
 import json
 import re
 import textwrap
@@ -120,9 +120,10 @@ def kitchen(ctx, names) -> int:
         assert f"{MOD}:{dish['id']}" in ctx.items, dish["id"]
         dishes.append(dish)
     write(ctx, "kitchen", "Gerichte: needs = Zutaten (items: eine davon; fish: ein Fisch dieser Gruppe, siehe fishGroup in items/fish.js), known = von Anfang an bekannt;\n"
-          "// GAMES = Minispiele [ungefähre, mindeste Dauer in s]; Güte ab 45, 70 und 90 Punkten (items/dishes.js).\n"
-          "// TITLES = Name auf Deutsch und Englisch (einen Namen in Farbe übersetzt das Spiel nicht) und wie viele Zeilen kaw.dish.about.<Gericht>.1, .2 … lang ist, was darunter steht",
-          DISHES=dishes, GAMES={"stir": [8, 7], "heat": [10, 9], "flip": [7.5, 4], "chop": [7, 4.5]}, TITLES={d["id"]: title(ctx, d["id"]) for d in dishes})
+          "// GAMES = Minispiele [ungefähre, mindeste Dauer in s]; Güte ab 45, 70 und 90 Punkten (items/dishes.js).",
+          DISHES=dishes, GAMES={"stir": [8, 7], "heat": [10, 9], "flip": [7.5, 4], "chop": [7, 4.5]})
+    write(ctx, "titles", "Gericht -> Name auf Deutsch und Englisch (einen Namen in Farbe übersetzt das Spiel nicht) und wie viele Zeilen das hat, was darunter steht: kaw.dish.about.<Gericht>.1, .2 …",
+          TITLES={d["id"]: title(ctx, d["id"]) for d in dishes})
     return len(dishes)
 
 
