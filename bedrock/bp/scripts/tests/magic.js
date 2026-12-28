@@ -28,11 +28,11 @@ probe("magie_zauber", async ({ ok, player, dimension, at, wait }) => {
     choose(me, name);
     setMana(me, 500);
     await s.face(target);
-    const before = mana(me), xp = staffXp(s.bag.getItem(0));
+    const before = mana(me);
     await act("use", 0);
     if (hold) await wait(hold);
     await act("stopUse");
-    return { mana: round(before - mana(me)), rest: restOf(me, name), xp: staffXp(s.bag.getItem(0)) - xp };
+    return { mana: round(before - mana(me)), rest: restOf(me, name) };
   };
   const foes = async places => {
     const all = [];
@@ -49,7 +49,7 @@ probe("magie_zauber", async ({ ok, player, dimension, at, wait }) => {
     say("Aether-Blitz", level, lost(list), cost);
     near(lost(list)[0], 6 * k, `Aether-Blitz ${level}`);
     near(lost(list)[1], level === 3 ? 3.6 * k : 0, `Aether-Blitz ${level}, zweites Ziel`);
-    ok(cost.mana === manaCost("aether_bolt", level) && cost.xp === 1 && cost.rest > 0, `Aether-Blitz ${level}: ${JSON.stringify(cost)}`);
+    ok(cost.mana === manaCost("aether_bolt", level) && cost.rest > 0,`Aether-Blitz ${level}: ${JSON.stringify(cost)}`);
     await s.reset();
 
     list = await foes([[7, 0]]);
@@ -106,12 +106,12 @@ probe("magie_zauber", async ({ ok, player, dimension, at, wait }) => {
     dimension.setBlockType({ x: at.x + 2, y: at.y, z: at.z + 5 }, "minecraft:air");
     await s.reset();
   }
-  // Aufgeladen: anderthalbfache Kraft und Kosten, doppelte Erfahrung
+  // Aufgeladen: anderthalbfache Kraft und Kosten
   const full = await foes([[8, 0]]), cost = await cast("aether_bolt", 1, full[0].e, 24);
   await wait(3);
   say("voll aufgeladen", lost(full), cost);
   near(lost(full)[0], 9 * p, "voll aufgeladen");
-  ok(cost.mana === 15 && cost.xp === 2, `voll aufgeladen: ${JSON.stringify(cost)}`);
+  ok(cost.mana === 15, `voll aufgeladen: ${JSON.stringify(cost)}`);
   await s.reset();
   // Der Frosthauch trägt: Wasser wird für ein paar Sekunden zu Eis
   dimension.runCommand(`fill ${at.x - 1} ${at.y - 1} ${at.z + 3} ${at.x + 1} ${at.y - 1} ${at.z + 5} water`);
@@ -248,7 +248,7 @@ probe("magie_stab", async ({ ok, equal, player, dimension, at, wait }) => {
   cow.remove();
   await wait(20);
 
-  // Aufstieg: 999 Erfahrung und ein Zauber
+  // Aufstieg: 999 Erfahrung und ein Treffer (ins Leere gezaubert lernt er nichts)
   s.bag.setItem(0, withSpells({ fire: 2 }, 999));
   await wait(4);
   equal(staff().typeId, "kingdomsatwar:aetherit_staff_fire", "noch Lehrling, der Kristall rot vom Feuer");
@@ -256,17 +256,22 @@ probe("magie_stab", async ({ ok, equal, player, dimension, at, wait }) => {
   await act("use", 0);
   await act("stopUse");
   await wait(6);
-  equal([staff().typeId, staffXp(staff()), known(staff()).fire, ask("staff_level", { player: me }), maxMana(me), ask("meter", { player: me, id: "staff" }), ask("meter", { player: me, id: "spell/fire" })],
-    ["kingdomsatwar:aetherit_staff_adept", 1000, 2, 1, 120, 2, 2], "Aufstieg zum Adepten");
-  // Wer mit einem Zauber fällt, bringt drei
-  await wait(20);
+  equal(staffXp(staff()), 999, "Erfahrung für einen Zauber ins Leere");
   const husk = await s.dummy(6, 0, "minecraft:husk");
   await s.face(husk);
+  await wait(20);
+  await act("use", 0);
+  await act("stopUse");
+  await wait(6);
+  equal([staff().typeId, staffXp(staff()), known(staff()).fire, ask("staff_level", { player: me }), maxMana(me), ask("meter", { player: me, id: "staff" }), ask("meter", { player: me, id: "spell/fire" })],
+    ["kingdomsatwar:aetherit_staff_adept", 1004, 2, 1, 120, 2, 2], "Aufstieg zum Adepten");
+  // Wer mit einem Zauber fällt, bringt fünf für den Treffer und zwanzig für den Sieg
+  await wait(20);
   husk.getComponent("minecraft:health").setCurrentValue(1);
   await act("use", 0);
   await act("stopUse");
   await wait(6);
-  equal(staffXp(staff()), 1004, "Erfahrung für den Sieg");
+  equal(staffXp(staff()), 1029, "Erfahrung für den Sieg");
 
   // Blättern: ducken und einen Platz weiter
   await act("sneak", true);

@@ -6,7 +6,7 @@
 //
 // Auch Wesen dürfen zaubern (Hofmagier, Boss): Dann sagt `castSpell(…, { foe, ally })`, wen es trifft und wem es hilft.
 import { BlockVolume } from "@minecraft/server";
-import { heal } from "../core/combat.js";
+import { heal, health } from "../core/combat.js";
 import { give } from "../core/effects.js";
 import { placeForAWhile } from "../core/temporary.js";
 import { growOne } from "../hero/plants.js";
@@ -157,12 +157,15 @@ const cast = {
     return true;
   },
 
-  nature({ caster, dimension, level, power, scale, enemy, friend }) {
+  nature({ caster, dimension, level, power, scale, enemy, friend, healed }) {
     const radius = 8 * range(level), at = { ...caster.location };
     sigil(dimension, up(at, 0.02), radius * 0.5, 24, SPELLS.nature.color);
     const life = (2 + 2 * level) * power;
+    let helped = 0;
     for (const e of [caster, ...near(dimension, at, radius, radius, e => e.id !== caster.id && friend(e))]) {
+      const before = health(e)?.currentValue;
       heal(e, life);
+      if (health(e)?.currentValue > before) helped++;
       inflict(e, "regeneration", Math.round((level >= 2 ? 160 : 120) * Math.max(0.6, scale)), level >= 3 ? 2 : 1);
       if (level >= 2) inflict(e, "absorption", 600, level - 2);
       const { h, w } = size(e);
@@ -172,6 +175,8 @@ const cast = {
       }
       fx(dimension, "CHERRY_LEAVES", up(e.location, h + 0.8), 8, { x: 0.6, y: 0.2, z: 0.6 });
     }
+    // auch Heilen lehrt den Stab etwas – aber nur, wenn es jemandem geholfen hat
+    if (helped) healed?.(helped);
     ringOf(dimension, "spore", up(at, 0.2), 1.4 + 0.3 * level, { n: 18, up: 1.2, ticks: 20, size: 0.22 });
     discOf(dimension, "leaf", up(at, 0.3), 3, { n: 24, up: 1, ticks: 34, size: 0.24 });
     if (level >= 3) {
@@ -243,11 +248,11 @@ const cast = {
 };
 
 /**
- * Zaubert. `scale`: Kraft des Stabs (Rang mal Aufladung); `foe`, `ally`: für Wesen, die zaubern.
+ * Zaubert. `scale`: Kraft des Stabs (Rang mal Aufladung); `foe`, `ally`: für Wesen, die zaubern; `healed(n)`: So viele Verletzte hat die Heilende Blüte wirklich geheilt.
  */
-export function castSpell(caster, name, level = 1, scale = 1, { foe: enemy = e => foe(caster, e), ally: friend = e => ally(caster, e) } = {}) {
+export function castSpell(caster, name, level = 1, scale = 1, { foe: enemy = e => foe(caster, e), ally: friend = e => ally(caster, e), healed } = {}) {
   const step = Math.max(1, Math.min(MOST, level)), { dimension } = caster;
-  if (!cast[name]({ caster, dimension, level: step, scale, power: at3(POWER, step) * scale, enemy, friend })) return false;
+  if (!cast[name]({ caster, dimension, level: step, scale, power: at3(POWER, step) * scale, enemy, friend, healed })) return false;
   sigil(dimension, up(caster.location, 0.03), 0.9 + 0.2 * step, 14, SPELLS[name].color);
   return true;
 }

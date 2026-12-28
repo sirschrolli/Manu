@@ -176,16 +176,16 @@ probe("abgleich1_blut_stab_uhr", async ({ ok, equal, player, dimension, wait }) 
     await wait(4);
     body.heal();
   };
-  // Stab: vierzig für einen Erzmagier, drei für einen Mini-Boss, nichts für den Hieb mit der Klinge
+  // Stab: fünf je Treffer und zwanzig für den Tod, auch bei Bossen (sie fallen erst später); nichts für Sprengstoff
   const gains = [];
-  for (const [name, cause] of [["ice_mage", "magic"], ["gorrak", "magic"], ["ice_mage", "entityAttack"]]) {
+  for (const [name, cause] of [["ice_mage", "magic"], ["gorrak", "magic"], ["ice_mage", "entityExplosion"]]) {
     bag.setItem(0, withSpells({ fire: 1 }, 0));
     const before = staffXp(bag.getItem(0));
     await fell(name, cause);
     gains.push(staffXp(bag.getItem(0)) - before);
   }
   say("Meisterschaft des Stabs", gains);
-  equal(gains, [40, 3, 0], "Stab: Erzmagier, Mini-Boss, Erzmagier mit der Klinge");
+  ok(gains[0] >= 25 && gains[1] >= 25 && gains.every(n => n % 5 === 0) && gains[2] === 0, `Stab: Erzmagier, Mini-Boss, Erzmagier mit Sprengstoff: ${gains}`);
   bag.setItem(0, undefined);
   // Vampir: Auch ein Boss gibt Blut
   turn(me);

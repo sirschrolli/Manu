@@ -1,6 +1,6 @@
-// Der Aetherit-Stab: Was er kann, steht an ihm selbst (Zauber mit Stufen, gewählter Zauber, Meisterschaft). Mit jedem Zauber wächst seine
-// Meisterschaft, und sein Kristall leuchtet in der Farbe des gewählten Zaubers. In Bedrock kann ein Gegenstand sein Aussehen nicht wechseln, darum
-// ist jede Fassung ein eigener Gegenstand (sechs Ränge mal sieben Farben, tools/kaw/magic.py); beim Aufstieg und beim Wählen tauscht er sich aus.
+// Der Aetherit-Stab: Was er kann, steht an ihm selbst (Zauber mit Stufen, gewählter Zauber, Meisterschaft). Seine Meisterschaft wächst mit jedem Treffer
+// auf einen Mob, mit dessen Tod und mit jedem, den er heilt, und sein Kristall leuchtet in der Farbe des gewählten Zaubers. In Bedrock kann ein Gegenstand sein Aussehen nicht wechseln,
+// darum ist jede Fassung ein eigener Gegenstand (sechs Ränge mal sieben Farben, tools/kaw/magic.py); beim Aufstieg und beim Wählen tauscht er sich aus.
 //
 //   Antippen: zaubern      Halten: aufladen, loslassen: zaubern      Ducken und antippen: Zauberkreis (Fenster)
 //   Ducken und auf der Schnellleiste einen Platz weiter: nächster Zauber      Hauptmenü: Zauberkreis
@@ -12,7 +12,7 @@ import { adminEntry } from "../core/admin.js";
 import { answer, ask, emit, on } from "../core/bus.js";
 import { hand as give } from "../core/coins.js";
 import { alive } from "../core/combat.js";
-import { onDamage } from "../core/damage.js";
+import { afterDamage, onDamage } from "../core/damage.js";
 import { onTouch } from "../core/device.js";
 import { everyone } from "../core/everyone.js";
 import { menuEntry } from "../core/hub.js";
@@ -26,12 +26,11 @@ import { actionbar, join, t, tell } from "../core/text.js";
 import { every, guard, later, soon } from "../core/time.js";
 import { GLYPHS } from "../data/magic.js";
 import { PAGES } from "../data/windows.js";
-import { isBoss } from "../hero/foes.js";
 import { number } from "../hero/format.js";
 import { plainly } from "../hero/look.js";
 import { pack, unpack } from "../items/stack.js";
 import { whileWorn, worn } from "../gear/armor.js";
-import { eyes, fx, snd } from "../gear/lib.js";
+import { ally, eyes, fx, isPlayer, snd } from "../gear/lib.js";
 import { gearItem, holdingSince } from "../gear/use.js";
 import { AETHER, charging, echo, helixOf } from "./fx.js";
 import { castSpell, coolingTime, manaCost, MOST, numeral, ORDER, SPELLS } from "./spells.js";
@@ -46,7 +45,10 @@ export const RANKS = [
   { id: "archmage", item: "aetherit_staff_archmage", xp: 10000, power: 1.2, charge: 13, rest: 0.9 },
   { id: "aetherlord", item: "aetherit_staff_aetherlord", xp: 100000, power: 1.5, charge: 10, rest: 0.8 },
 ];
-const XP = "kaw:xp", LEVELS = "kaw:spells", CHOSEN = "kaw:spell";
+/** Nur daran lernt ein Stab (Java: StaffMastery): Erfahrung je Treffer auf einen Mob, für dessen Tod und je wirklich Geheiltem. */
+export const LEARNS = { hit: 5, kill: 20, heal: 5 };
+/** `kaw:xp` (BEFORE): die Erfahrung von vor 1.0.13, als noch jeder Zauber welche gab. Wo sie steht, fängt der Stab von vorn an (`renew`). */
+const XP = "kaw:staff_xp", BEFORE = "kaw:xp", LEVELS = "kaw:spells", CHOSEN = "kaw:spell";
 const up = (at, y) => ({ x: at.x, y: at.y + y, z: at.z });
 const bagOf = player => player.getComponent("minecraft:inventory").container;
 
@@ -57,8 +59,10 @@ const rankAt = xp => RANKS.reduce((found, rank, i) => (xp >= rank.xp ? i : found
 const nameFor = (rank, spell) => RANKS[rank].item + (spell === "aether_bolt" ? "" : `_${spell}`);
 /** Kennung -> Rang */
 const FORMS = new Map(RANKS.flatMap((_, rank) => ORDER.map(spell => [MOD + nameFor(rank, spell), rank])));
-export const staffXp = stack => stack.getDynamicProperty(XP) ?? RANKS[FORMS.get(stack.typeId) ?? 0].xp;
+export const staffXp = stack => stack.getDynamicProperty(XP) ?? 0;
 export const rankOf = stack => rankAt(staffXp(stack));
+/** Stammt er noch aus der Zeit vor 1.0.13? (Ein höherer Rang ohne Erfahrung kam mit einem Befehl in die Welt.) */
+const outdated = stack => stack.getDynamicProperty(BEFORE) !== undefined || stack.getDynamicProperty(XP) === undefined && FORMS.get(stack.typeId) > 0;
 /** Gelernte Zauber mit ihrer Stufe; den Aether-Blitz kann jeder Stab. */
 export function known(stack) {
   const levels = { aether_bolt: 1 };
@@ -106,8 +110,9 @@ loreLines("stab", 5, stack => {
   const xp = staffXp(stack), rank = rankAt(xp), next = RANKS[rank + 1], levels = known(stack), own = chosen(stack);
   return [
     join("§7", t("tooltip.kingdomsatwar.staff.level", rank, rankName(rank), Math.round(RANKS[rank].power * 100))),
-    next ? join("§8", t("tooltip.kingdomsatwar.staff.progress", xp, next.xp, rank + 1, rankName(rank + 1))) : join("§6", t("tooltip.kingdomsatwar.staff.mastered", xp)),
-    join("§9", t("kaw.magie.staff.mana", holds(rank), spellName(own), manaCost(own, levels[own]))),
+    ...(next ? [join("§8", t("tooltip.kingdomsatwar.staff.progress", xp, next.xp, rank + 1, rankName(rank + 1))), join("§8", t("tooltip.kingdomsatwar.staff.learns", LEARNS.hit, LEARNS.kill, LEARNS.heal))]
+      : [join("§6", t("tooltip.kingdomsatwar.staff.mastered", xp))]),
+    join("§9",t("kaw.magie.staff.mana", holds(rank), spellName(own), manaCost(own, levels[own]))),
     join("§7", t("tooltip.kingdomsatwar.staff.spells")),
     ...ORDER.filter(name => levels[name]).map(name => join(name === own ? "§d > " : "   ", name === own ? COLOR[name] : "§7", spellName(name), ` §8${numeral(levels[name])}`)),
     join("§5", t("kaw.magie.staff.menu")),
@@ -130,11 +135,22 @@ export function bestStaff(player, hand = true) {
   }
   return found;
 }
+/** Ein Stab von vor 1.0.13 fängt von vorn an, seine Zauber behält er; wer ihn trägt, erfährt es. */
+function renew(player, slot, stack) {
+  const before = stack.getDynamicProperty(BEFORE) ?? RANKS[FORMS.get(stack.typeId) ?? 0].xp;
+  stack.setDynamicProperty(BEFORE, undefined);
+  const next = shaped(stack);
+  bagOf(player).setItem(slot, next);
+  if (before >= RANKS[1].xp) tell(player, "§d", t("staff.kingdomsatwar.renewed", LEARNS.hit, LEARNS.kill, LEARNS.heal));
+  return next;
+}
 function count(player) {
-  const bag = bagOf(player), found = { rank: -1, levels: {} };
+  const bag = bagOf(player), found = { rank: -1, levels: {} }, raised = holdingSince(player) !== undefined;
   for (let slot = 0; slot < bag.size; slot++) {
-    const stack = bag.getItem(slot);
+    let stack = bag.getItem(slot);
     if (!isStaff(stack)) continue;
+    // (holt er gerade damit aus, warten wir: Den Stab in der Hand jetzt zu ändern, bräche es ab)
+    if (outdated(stack) && !(raised && slot === player.selectedSlotIndex)) stack = renew(player, slot, stack);
     found.rank = Math.max(found.rank, rankOf(stack));
     for (const [name, level] of Object.entries(known(stack))) found.levels[name] = Math.max(found.levels[name] ?? 0, level);
   }
@@ -167,17 +183,23 @@ export const restOf = (player, name) => Math.max(0, (resting.get(player.id)?.[na
 const showRest = (player, name) => player.startItemCooldown(CATEGORY, restOf(player, name));
 
 // ------------------------------------------------------------------------------------------- Zaubern
-/** Erfahrung, die beim Ausholen kam: Den Stab in der Hand jetzt zu ändern, bräche es ab. */
+/** Erfahrung, die noch nicht am Stab steht: Was ein Zauber auf einmal trifft, kommt zusammen daran. */
 const pending = new Map();
-/** Legt den veränderten Stab zurück (aufgestiegen: als den des nächsten Rangs). */
+/** Der Stab in seiner Hand hat etwas gelernt. */
 function award(player, amount) {
-  const { stack, slot } = bestStaff(player) ?? {};
-  if (!stack || slot !== player.selectedSlotIndex) return;
-  if (holdingSince(player) !== undefined) return void pending.set(player.id, (pending.get(player.id) ?? 0) + amount);
-  const xp = staffXp(stack), next = xp + amount + (pending.get(player.id) ?? 0), before = rankAt(xp), after = rankAt(next);
+  if (!isStaff(bagOf(player).getItem(player.selectedSlotIndex))) return;
+  if (!pending.has(player.id)) soon(() => player.isValid && settle(player), "Stab lernt");
+  pending.set(player.id, (pending.get(player.id) ?? 0) + amount);
+}
+/** Schreibt es an den Stab und legt ihn zurück (aufgestiegen: als den des nächsten Rangs). Holt er gerade aus, warten wir: Den Stab in der Hand jetzt zu ändern, bräche es ab. */
+function settle(player) {
+  if (!pending.has(player.id) || holdingSince(player) !== undefined) return;
+  const bag = bagOf(player), slot = player.selectedSlotIndex, stack = bag.getItem(slot);
+  if (!isStaff(stack) || outdated(stack)) return;
+  const xp = staffXp(stack), next = xp + pending.get(player.id), before = rankAt(xp), after = rankAt(next);
   pending.delete(player.id);
   stack.setDynamicProperty(XP, next);
-  bagOf(player).setItem(slot, shaped(stack));
+  bag.setItem(slot, shaped(stack));
   if (after === before) return;
   const { dimension } = player, at = { ...player.location };
   count(player);
@@ -200,12 +222,12 @@ export function castStaff(player, stack, charge) {
     actionbar(player, "§9", t("message.kingdomsatwar.mana.empty", cost, Math.floor(mana(player))));
     return false;
   }
-  const power = rank.power * (1 + 0.5 * charge);
-  if (!castSpell(player, name, level, power)) return false;
+  const power = rank.power * (1 + 0.5 * charge), healed = n => award(player, LEARNS.heal * n);
+  if (!castSpell(player, name, level, power, { healed })) return false;
   // Zauberecho (Kleinod): Er hallt nach, ohne Mana zu kosten
   if (Math.random() < stat(player, "echo")) {
     later(12, () => {
-      if (!player.isValid || !alive(player) || !castSpell(player, name, level, power)) return;
+      if (!player.isValid || !alive(player) || !castSpell(player, name, level, power, { healed })) return;
       echo(player.dimension, up(player.location, 0.05), 4, 20, 0xb08cff);
       fx(player.dimension, "SOUL", up(player.location, 1), 10, { x: 0.4, y: 0.5, z: 0.4 }, 0.02);
       snd(player.dimension, "AMETHYST_BLOCK_RESONATE", player.location, 0.9, 0.7);
@@ -220,7 +242,6 @@ export function castStaff(player, stack, charge) {
   const ticks = Math.max(1, Math.round(coolingTime(name, level) * rank.rest));
   resting.set(player.id, { ...resting.get(player.id), [name]: system.currentTick + ticks });
   showRest(player, name);
-  award(player, charge >= 1 ? 2 : 1);
   emit("spell_cast", { player, spell: name, level, charge });
   return true;
 }
@@ -258,21 +279,38 @@ gearItem([...FORMS.keys()].map(id => id.slice(MOD.length)), {
   },
 });
 
-/** Wer einen Boss zuletzt traf und ob mit einem Zauber: Sein Gerüst (boss/core) lässt ihn erst später fallen und meldet den Sieg jedem, der mitkämpfte. */
+// ------------------------------------------------------------------------------------------- Woran er lernt
+/** So lange (Ticks) nach dem letzten Treffer des Stabs zählt ein Tod ohne Täter – Flammen, Frost, ein Sturz – noch für ihn. */
+const AFTERMATH = 100;
+/** Wesen -> { by: Spieler, der es zuletzt mit dem Stab traf, at: Tick } */
+const struck = new Map();
+/** Kam dieser Treffer (oder Sieg) aus dem Stab, von einem Zauber oder einem Schlag mit ihm? (Die Waffe erst ansehen, wenn es darauf ankommt.) */
+const byStaff = hit => hit.cause === "magic" || hit.cause === "entityAttack" && isStaff(hit.weapon);
+/** Nur Mobs zählen, und nicht seine eigenen Tiere, Drachen und Soldaten. */
+const counts = (player, entity) => !isPlayer(entity) && entity.typeId !== "minecraft:armor_stand" && entity.hasComponent("minecraft:health") && !ally(player, entity);
+afterDamage("Stab lernt", hit => {
+  const { attacker: player, target } = hit;
+  if (!isPlayer(player) || !(hit.amount > 0) || !byStaff(hit) || !counts(player, target)) return;
+  struck.set(target.id, { by: player.id, at: hit.now });
+  award(player, LEARNS.hit);
+});
+/** Wer einen Boss zuletzt traf und ob mit dem Stab: Sein Gerüst (boss/core) lässt ihn erst später fallen und meldet den Sieg jedem, der mitkämpfte. */
 const blows = new Map();
 onDamage("Stab: letzter Treffer", 205, hit => {
-  const state = bossOf(hit.target)?.state;
-  if (state && state !== "dying") blows.set(hit.target.id, { by: hit.attacker?.id, spell: hit.cause === "magic" });
+  const { target, attacker, now } = hit, state = bossOf(target)?.state, last = blows.get(target.id);
+  if (!state || state === "dying" || !attacker && last?.staff && now - last.at <= AFTERMATH) return;
+  blows.set(target.id, { by: attacker?.id, staff: !!attacker && byStaff(hit), at: now });
 });
-world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => blows.delete(removedEntityId));
-/** Drachen und Erzmagier (Java: ElementalBoss) – König, Herrscher, Wither und Enderdrache nicht. */
-const elemental = entity => isBoss(entity) && /_(dragon_boss|mage)$/.test(entity.typeId);
-/** Meisterschaft für jeden, den ein Zauber fällt (Java StaffMastery): drei, für einen Drachen oder Erzmagier vierzig. */
-on("enemy_killed", ({ player, entity, cause }) => {
-  const last = blows.get(entity.id);
-  if (last ? !last.spell || last.by !== player.id : cause !== "magic") return;
-  if (isStaff(bagOf(player).getItem(player.selectedSlotIndex))) award(player, elemental(entity) ? 40 : 3);
+on("enemy_killed", won => {
+  const { player, entity } = won, last = blows.get(entity.id);
+  if ((last ? last.staff && last.by === player.id : byStaff(won)) && counts(player, entity)) award(player, LEARNS.kill);
 });
+world.afterEvents.entityDie.subscribe(guard("Stab: in den Flammen danach", ({ deadEntity: dead, damageSource }) => {
+  if (!dead.isValid || damageSource.damagingEntity || bossOf(dead)) return;
+  const last = struck.get(dead.id), player = last && system.currentTick - last.at <= AFTERMATH ? world.getEntity(last.by) : undefined;
+  if (player?.isValid && counts(player, dead)) award(player, LEARNS.kill);
+}));
+world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => (blows.delete(removedEntityId), struck.delete(removedEntityId)));
 
 // ------------------------------------------------------------------------------------------- Zauber wählen
 /** Wählt einen Zauber und sagt, welcher es nun ist. */
@@ -379,6 +417,7 @@ const held = own => own.main.startsWith("aetherit_staff");
 /** Spieler -> { name, full }: so lange ruht dieser Zauber insgesamt (Ticks) */
 const shades = new Map();
 whileWorn("Stab", 10, held, player => {
+  settle(player);                                                      // (was kam, während er ausholte)
   const bag = bagOf(player), slot = player.selectedSlotIndex, stack = bag.getItem(slot);
   if (!isStaff(stack)) return;
   // Ein frisch gebauter Stab bekommt seine Beschreibung, wenn ihn jemand das erste Mal hält

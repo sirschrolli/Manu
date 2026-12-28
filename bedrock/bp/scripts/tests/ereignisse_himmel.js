@@ -86,7 +86,7 @@ probe("Blutmond", async ({ ok, equal, player, dimension, at, wait }) => {
   odds.shard = 1;
   zombie.applyDamage(500, { cause: "entityAttack", damagingEntity: me });
   await wait(5);
-  odds.shard = 0.05;
+  odds.shard = 0.015;
   equal(bloodMoonKills(me), 1, "besiegte Monster");
   const drops = dimension.getEntities({ type: "minecraft:item", location: zombie.isValid ? zombie.location : { x: at.x + 6, y: at.y, z: at.z }, maxDistance: 8 }).map(e => e.getComponent("minecraft:item").itemStack.typeId);
   ok(drops.includes("kingdomsatwar:blood_moon_shard"), `Splitter fehlt: ${drops}`);

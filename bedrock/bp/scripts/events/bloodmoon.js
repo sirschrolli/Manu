@@ -20,8 +20,8 @@ import { raining } from "./weather.js";
 export const RISE = 12600, SET = 23400, WARN = 11200;
 /** Das Schlagwort der Monster, die er gestärkt hat. */
 export const TAG = "kaw_blood_moon";
-/** So wahrscheinlich lässt eines einen Splitter fallen, wenn ein Spieler es besiegt. */
-export const odds = { shard: 0.05 };
+/** So wahrscheinlich lässt eines einen Splitter fallen, wenn ein Spieler es besiegt (Java: BloodMoon.SHARD_CHANCE). */
+export const odds = { shard: 0.015 };
 const CROWD = 14, HUNT = 25;
 
 /** day: herbeigerufen für diesen Tag; witnesses: wer die Nacht miterlebt und noch lebt; kills: Spieler -> besiegte Monster */

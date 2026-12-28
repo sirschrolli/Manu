@@ -4,6 +4,7 @@ staff.kingdomsatwar.*
 tooltip.kingdomsatwar.staff.level
 tooltip.kingdomsatwar.staff.progress
 tooltip.kingdomsatwar.staff.mastered
+tooltip.kingdomsatwar.staff.learns
 tooltip.kingdomsatwar.staff.spells
 gui.kingdomsatwar.spell_wheel
 gui.kingdomsatwar.spell_wheel.cooldown
