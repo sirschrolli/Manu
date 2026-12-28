@@ -73,13 +73,14 @@ def sigil() -> Image.Image:
     ring(60, 3.0)
     ring(54, 1.0, 190)
     ring(41, 1.6, 230)
-    # Runen zwischen den Ringen: acht verschiedene Zeichen aus Strichen
+    # Runen zwischen den Ringen: acht verschiedene Zeichen aus Strichen, frei erfunden (nie die Runen, die die Nazis benutzt haben:
+    # Bis Java 1.1 standen hier an zweiter und fünfter Stelle die Tyr-Rune und ihre Umkehrung)
     runes = [
         [(-2, -4, -2, 4), (-2, -4, 2, -1), (2, -1, -2, 1)],
-        [(0, -4, 0, 4), (-3, -1, 0, -4), (3, -1, 0, -4)],
+        [(0, -4, 3, 0), (3, 0, 0, 4), (0, 4, -3, 0), (-3, 0, 0, -4)],          # eine Raute
         [(-2, -4, 2, 4), (2, -4, -2, 4)],
         [(-2, -4, -2, 4), (-2, 0, 2, -4), (-2, 0, 2, 4)],
-        [(0, -4, 0, 4), (-3, 1, 0, 4), (3, 1, 0, 4)],
+        [(-2, -4, -2, 4), (2, -4, 2, 4), (-2, -4, 2, -4)],          # ein Tor
         [(-2, 4, -2, -4), (-2, -4, 2, -4), (2, -4, 2, 0), (2, 0, -2, 0)],
         [(-3, -4, 0, 4), (0, 4, 3, -4), (-1.5, 0, 1.5, 0)],
         [(-2, -4, 2, -4), (0, -4, 0, 4), (-2, 4, 2, 4)],
