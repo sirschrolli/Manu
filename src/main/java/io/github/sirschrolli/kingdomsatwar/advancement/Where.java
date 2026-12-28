@@ -84,7 +84,7 @@ public enum Where {
     ASTRAY("where an ember boar strays into the Overworld", "wo sich ein Glutkeiler in die Oberwelt verirrt"),
     DRAGON_EGG("where a dragon egg hatches", "wo ein Drachenei schlüpft"),
     SUMMONED("where soul sand and three skulls summon it", "wo ihn Seelensand und drei Schädel beschwören"),
-    CHEST("disguised as a chest underground", "unter Tage, als Truhe getarnt"),
+    CHEST("in structures, disguised as a chest", "in Bauwerken, als Truhe getarnt"),
     VERDANTIS("with the nature dragon Verdantis", "beim Naturdrachen Verdantis"),
     MOTHS("with the moth queen", "bei der Mottenkönigin"),
     WEAVER("with the star weaver", "bei der Sternenweberin"),

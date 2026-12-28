@@ -19,6 +19,7 @@ Der alte Abschnitt ist fort, seine Punkte weiß ich nicht mehr einzeln. Neu gese
   über dem Kohl (`client/kitchen/StirGame`), Siebenstern unter den Erzmagiern und auf dem Zauberrad, Blitzzeichen am Magietisch wie eine Rune (`tools/magic_textures.py`).
 - Erledigt für 1.1.4 (seine Meldungen vom 28.12., 23:03, 23:23 und 23:36): Mimiken nur noch in Bauwerken (`MimicLairs`), Soldaten gegen Creeper (`DodgeFuseGoal`), keine Zähne an der geschlossenen Truhe (`MimicModel`),
   Zaubertafeln in Truhen nur noch mit 0,0001 % (`ModChestLootProvider.tablets`).
+- Schon geschrieben, noch in keiner Java-Datei (kommt mit der nächsten Fassung): Im Bestiarium steht bei der Mimik „in Bauwerken, als Truhe getarnt“ statt „unter Tage“ (`advancement/Where.CHEST`). Bedrock hat es seit 1.0.15.
 - **Merksatz:** Eine Probe, die `BlockState.useItemOn` ruft, geht am Spiel vorbei. Schleichend mit etwas in der Hand überspringt Minecraft den Block; das sieht nur, wer über `player.gameMode.useItemOn` klickt.
 - Acht Fortschritte teilen sich mit einem anderen den Namen („Vom Himmel gefallen“, „Spieglein, Spieglein“, „Ruhe in Frieden“, „Halali“, „Feinschmecker“); in Bedrock heißen sie verschieden (M_geschichte.md, Nr. 6).
 - Lauf im Rucksack: Die Parole eines Gefangenen stapelt in Java, in Bedrock nicht (ohne Folgen).
