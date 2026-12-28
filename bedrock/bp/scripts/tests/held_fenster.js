@@ -17,7 +17,8 @@ import { openAbilities, openHero } from "../hero/menu_window.js";
 import { set, setting } from "../hero/settings.js";
 import { hero } from "../hero/state.js";
 import { unequip, worn } from "../hero/worn.js";
-import { showWorn } from "../hero/worn_view.js";
+// (geprüft wird hier die Seite mit den Fächern, die am Handy und mit der Hand auf dem Bildschirm bleibt; das Fenster für Maus und Controller: fenster_brett_held)
+import { wornPage as showWorn } from "../hero/worn_view.js";
 import { BAG_CELLS, FIRST_BAG, MORE, PIECES, ROOM, SINGLE } from "../data/worn_places.js";
 import { IN_BRANCH, NAMES, points, spent } from "../hero/tree.js";
 import { face, showTree } from "../hero/tree_view.js";

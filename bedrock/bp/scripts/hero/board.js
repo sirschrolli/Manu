@@ -2,6 +2,7 @@
 // Lesezeichen die acht Wege des Talentbaums oder seine acht Fähigkeiten – ein Klick auf einen Weg zeigt ihn im Baum, ein Klick auf eine Fähigkeit legt sie auf die Taste. Gemalt ist es in
 // tools/kaw/boards_hero.py; wer mit den Fingern spielt, behält die Fenster aus menu_window.js.
 import { ART, board } from "../core/board.js";
+import { soundTo } from "../core/fx.js";
 import { maxMana } from "../core/mana.js";
 import { join, lines, t } from "../core/text.js";
 import { ABILITIES, ARMS, BRANCHES, CRYSTAL, NODES, PER } from "../data/hero.js";
@@ -64,6 +65,10 @@ function frame(player, data, level) {
   return slots;
 }
 
+/** Was man in Java dabei hört: Umblättern, und ein Glöckchen, wenn eine Fähigkeit auf die Taste kommt. */
+const leaf = player => soundTo(player, "BOOK_PAGE_TURN", { volume: 0.8, pitch: 1.2 });
+const take = (player, id, pitch) => (soundTo(player, "AMETHYST_BLOCK_CHIME", { volume: 0.8, pitch }), choose(player, id));
+
 // ------------------------------------------------------------------------------------------------ Talentbaum
 /** Die Karte eines Wegs: Punkte, erforschte Knoten, Kronen, und ob er gerade einen Punkt nehmen kann. */
 function wayOf(data, arm, now) {
@@ -103,7 +108,7 @@ function abilityTab(player, level, home) {
           ...(known ? [join("§e", C("ability.rank", rank(player, id), NODES[id].m)), join("§6", C(mine ? "ability.on_key" : "ability.click", triggerText(player)))]
             : [ready ? join("§6", C("ability.waiting")) : join("§8", C("ability.locked", NODES[id].l))])),
         // (wie in Java: eine gelernte kommt auf die Taste, eine, die im Baum wartet, zeigt ihr Knoten; liegt sie schon auf der Taste, ist nichts mehr zu tun)
-        run: mine ? undefined : known ? () => (choose(player, id), home(player)) : ready ? () => showTree(player, { name: id, back: home }) : undefined,
+        run: mine ? undefined : known ? () => (take(player, id, 1.4), home(player)) : ready ? () => (leaf(player), showTree(player, { name: id, back: home })) : undefined,
       },
     });
   });
@@ -121,7 +126,7 @@ export function showWheel(player) {
   all.forEach((id, i) => {
     const known = has(player, id), wait = known ? waiting(player, id) : 0, step = wait ? Math.min(4, Math.ceil(4 * wait / restTicks(id, Math.max(1, rank(player, id))))) : "";
     const look = !known ? "rad_zu" : id === picked ? `rad_gewaehlt${step}` : wait ? `rad_ruht${step}` : undefined;
-    Object.assign(slots, { [`kann${i}`]: { text: about(id, wait), icon: look && ART + look, run: known ? () => choose(player, id) : undefined }, [`ab${i}`]: !known && `§r${NODES[id].l}` });
+    Object.assign(slots, { [`kann${i}`]: { text: about(id, wait), icon: look && ART + look, run: known ? () => take(player, id, 1.3) : undefined }, [`ab${i}`]: !known && `§r${NODES[id].l}` });
   });
   slots.mitte = about(picked ?? all[0], picked ? waiting(player, picked) : 0);
   return board(player, "rad", { title: t("gui.kingdomsatwar.ability_wheel"), again: () => showWheel(player), slots, focus: `kann${Math.max(0, all.indexOf(picked))}` });
@@ -131,7 +136,7 @@ export function showWheel(player) {
 export function showHero(player, tab = "held") {
   const data = hero(player), level = levelFor(data.xp), home = who => showHero(who, tab);
   const marks = [["held", "tree", `${ICONS}rose`], ["koennen", "abilities", `${ICONS}ability/whirlwind`]]
-    .map(([id, key, icon]) => ({ icon, look: id === tab ? 3 : 0, text: lines(join("§6", C(`tab.${key}`)), join("§7", C(`tab.${key}.hint`))), run: id === tab ? undefined : () => showHero(player, id) }));
+    .map(([id, key, icon]) => ({ icon, look: id === tab ? 3 : 0, text: lines(join("§6", C(`tab.${key}`)), join("§7", C(`tab.${key}.hint`))), run: id === tab ? undefined : () => (leaf(player), showHero(player, id)) }));
   return board(player, tab, {
     title: C("title"), again: () => showHero(player, tab), quick: ["zeichen0", "zeichen1"],
     slots: { ...frame(player, data, level), ...(tab === "held" ? treeTab(player, data, home) : abilityTab(player, level, home)), ...Object.fromEntries([...marks, ...more.marks(player)].slice(0, 8).map((mark, i) => [`zeichen${i}`, mark])) },

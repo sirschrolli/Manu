@@ -1,10 +1,10 @@
 """Der Talentbaum als gezeichnetes Fenster (rp/ui/kaw_baum.json und seine Bilder).
 
-Jeder der acht Wege ist ein eigener Baum: ein Stamm, der sich in zwei oder drei Äste teilt. Wo ein Knoten sitzt, steht hier fest; so braucht das Spiel
+Jeder der acht Wege hat sein eigenes Blatt der Sternkarte aus Java: unten die goldene Mitte, darüber der Stamm, der sich in zwei oder drei Äste teilt. Wo ein Knoten sitzt, steht hier fest; so braucht das Spiel
 keine beweglichen Plätze, sondern nur, was JSON-UI sicher kann: Bilder und Knöpfe an festen Stellen. Was sich ändert (gelernt, lernbar, zu …), schickt das
 Skript als Bild und Text der Formularknöpfe (hero/tree_view.js).
 
-Gemalt wird alles selbst: Holz, Laub, Licht und Rahmen. Die Zeichen der Knoten sind Pfade auf Bilder von Minecraft oder dem Paket; sie liegen als eigene
+Gemalt wird alles selbst: Nebel, Linien, Licht und Rahmen. Die Zeichen der Knoten sind Pfade auf Bilder von Minecraft oder dem Paket; sie liegen als eigene
 Bilder darüber und werden nie mit eingemalt."""
 import math
 import random
@@ -150,58 +150,45 @@ def dense(points: list, zoom: float) -> list:
     return out + [points[-1]]
 
 
-def wood(ctx, arm: str, at: dict, nodes: dict, branches: dict, color) -> str:
-    """Stamm, Äste, Laub und die dunklen Scheiben unter den Knoten."""
+def chart(ctx, arm: str, at: dict, nodes: dict, branches: dict, color) -> str:
+    """Der Weg auf der Sternkarte, wie die Java-Mod ihn zeichnet (TalentTreeScreen: drawNebula, drawLink, drawCenter): Nebel in den Farben von Weg und Ästen, dunkle Linien mit einem Hauch Farbe
+    von Knoten zu Knoten, unten die goldene Mitte, aus der er kommt, und die dunklen Scheiben unter den Knoten."""
     wide, high = TREE[2:]
-    zoom, rng = FLAT * 3, random.Random(f"baum {arm}")
-    size = (wide * FLAT, high * FLAT)
-    children = {n: [c for c in at if nodes[c].get("p") == n] for n in at}
+    zoom, size = FLAT * 3, (wide * FLAT, high * FLAT)
+    picture = Image.new("RGBA", size)
 
-    def weight(name: str) -> int:
-        return 1 + sum(weight(c) for c in children[name])
+    def mist(x: float, y: float, r: float, tint, strength: int) -> None:
+        spot = Image.new("L", (wide // 2, high // 2))
+        soft = ImageDraw.Draw(spot)
+        for i in range(24, 0, -1):
+            far = r / 2 * i / 24
+            soft.ellipse((x / 2 - far, y / 2 - far, x / 2 + far, y / 2 + far), fill=round(strength * (1 - i / 24) ** 1.2))
+        picture.alpha_composite(Image.merge("RGBA", (*(Image.new("L", size, c) for c in tint), spot.filter(ImageFilter.GaussianBlur(4)).resize(size, Image.BICUBIC))))
 
-    thick = {n: 1.0 + 0.92 * math.sqrt(weight(n)) for n in at}
-    # ein Schein in der Farbe des Wegs, in der Mitte der Krone am hellsten
-    glow = Image.new("L", (wide // 2, high // 2))
-    soft = ImageDraw.Draw(glow)
-    for i in range(26, 0, -1):
-        soft.ellipse((wide / 4 - i * 2.4, high * 0.2 - i * 2.2, wide / 4 + i * 2.4, high * 0.2 + i * 2.2), fill=round(70 * (1 - i / 26) ** 1.3))
-    glow = glow.filter(ImageFilter.GaussianBlur(6)).resize(size, Image.BICUBIC)
-    picture = Image.merge("RGBA", (*(Image.new("L", size, c) for c in mix(color, (90, 80, 170), 0.35)), glow))
-    # Laub hinter dem Holz: viele kleine Blätter um die dünnen Zweige
-    leaves = Image.new("RGBA", (wide * zoom // 2, high * zoom // 2))
-    pen, z = ImageDraw.Draw(leaves), zoom / 2
-    for name, (x, y) in at.items():
-        if thick[name] > 3.6 or nodes[name]["b"].startswith("trunk_"):
-            continue
-        tint = rgb(branches[nodes[name]["b"]]["color"])
-        for _ in range(26 if not children[name] else 15):
-            a, r = rng.uniform(0, math.tau), rng.gauss(0, 7.5) + 6
-            lx, ly, s = x + math.cos(a) * r, y + math.sin(a) * r * 0.85, rng.uniform(1.3, 2.7)
-            shade = mix(mix(tint, (38, 70, 60), 0.45), NIGHT, rng.uniform(0.25, 0.62))
-            turn = rng.uniform(0, math.pi)
-            tip = (math.cos(turn) * s * 1.7, math.sin(turn) * s * 1.7)
-            flat = (-math.sin(turn) * s * 0.75, math.cos(turn) * s * 0.75)
-            pen.polygon([((lx + px) * z, (ly + py) * z) for px, py in (tip, flat, (-tip[0], -tip[1]), (-flat[0], -flat[1]))], fill=(*shade, rng.randint(120, 200)))
-    picture.alpha_composite(leaves.resize(size, Image.LANCZOS))
-    # das Holz: dunkler Rand, Farbe, ein heller Streif von links oben
-    timber = Image.new("RGBA", (wide * zoom, high * zoom))
-    pen = ImageDraw.Draw(timber)
-    lines = []
-    for name in at:
-        parent = nodes[name].get("p")
-        line = dense(curve(at, nodes, name), zoom)
-        first = thick[name] * 1.16 if parent in at else thick[name] * 1.7
-        lines.append((line, [first + (thick[name] - first) * min(1, i / len(line) * 1.6) for i in range(len(line))]))
+    mist(wide / 2, high * 0.55, 150, mix(color, (90, 80, 170), 0.3), 78)
+    limbs = {}
+    for name, spot in at.items():
+        if not nodes[name]["b"].startswith("trunk_"):
+            limbs.setdefault(nodes[name]["b"], []).append(spot)
+    for limb, spots in limbs.items():
+        mist(sum(x for x, _ in spots) / len(spots), sum(y for _, y in spots) / len(spots), 78, rgb(branches[limb]["color"]), 72)
+    lines = Image.new("RGBA", (wide * zoom, high * zoom))
+    pen = ImageDraw.Draw(lines)
+    # die goldene Mitte schaut unten herein, um sie die gestrichelten Bahnen
     base = next(n for n in at if nodes[n].get("p") not in at)
-    bx, by = at[base]
-    for turn in (-1.0, -0.55, 0.5, 1.0):                                        # Wurzeln
-        line = dense([(bx + turn * 3 * i + turn * abs(turn) * i * i * 0.55, by + 5 + i * 1.5) for i in range(6)], zoom)
-        lines.append((line, [thick[base] * (0.62 - 0.5 * i / len(line)) for i in range(len(line))]))
-    for add, color_, shift in ((1.3, (20, 14, 20, 255), (0, 0)), (0, (70, 50, 44, 255), (0, 0)), (None, (112, 84, 62, 255), (-0.2, -0.08))):
-        for line, widths in sorted(lines, key=lambda l: -max(l[1])):
-            strokes(pen, line, [w * 0.42 if add is None else w + add for w in widths], color_, zoom, shift)
-    picture.alpha_composite(timber.resize(size, Image.LANCZOS))
+    cx, cy = at[base][0], high + 12
+    for r in (62, 128, 196):
+        for i in range(0, 360, 4):
+            pen.arc(((cx - r) * zoom, (cy - r) * zoom, (cx + r) * zoom, (cy + r) * zoom), i, i + 2, fill=(96, 78, 130, 90), width=round(0.8 * zoom))
+    for sheet, wide_ in (("hero/tree/rose", 74), ("hero/tree/hub", 46)):
+        gold = sprite(ctx, sheet).resize((wide_ * zoom,) * 2, Image.LANCZOS)
+        x, y = round((cx - wide_ / 2) * zoom), round((cy - wide_ / 2) * zoom)
+        lines.alpha_composite(gold.crop((0, 0, gold.width, high * zoom - y)), (x, y))
+    paths = [(name, dense(curve(at, nodes, name), zoom)) for name in at]
+    for width, tone in ((4.6, lambda _: (11, 9, 16, 235)), (3.0, lambda _: (42, 36, 56, 255)), (1.2, lambda tint: (*mix(tint, (21, 18, 31), 0.5), 255))):
+        for name, line in paths:
+            strokes(pen, line, [width] * len(line), tone(rgb(branches[nodes[name]["b"]]["color"])), zoom)
+    picture.alpha_composite(lines.resize(size, Image.LANCZOS))
     # die Scheiben: ein weicher Schatten, darin der dunkle Grund
     discs = Image.new("RGBA", (wide * zoom, high * zoom))
     pen = ImageDraw.Draw(discs)
@@ -414,9 +401,6 @@ def window(ctx) -> None:
         if bright > 0.93:
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 pen.point((x + dx, y + dy), fill=(96, 90, 140))
-    ground = [(x0 + x, y0 + h - 16 + 9 * ((x / w - 0.5) * 2) ** 2 - 2 * math.sin(x / 31)) for x in range(0, w + 1, 4)]
-    pen.polygon([*ground, (x0 + w, y0 + h), (x0, y0 + h)], fill=(15, 12, 24))
-    pen.line(ground, fill=(48, 38, 70), width=1)
     pen.rectangle((3 * FLAT, 3 * FLAT, x0 - 3, high * FLAT - 7), fill=(22, 17, 34))
     pen.line((x0 - 2, 3 * FLAT, x0 - 2, high * FLAT - 7), fill=(120, 88, 38))
     side_column(pen)
@@ -594,9 +578,11 @@ def tree_screen(ctx, arms: dict, branches: dict, nodes: dict, stats: dict, situa
     """Die acht Bäume. Zurück kommt, was das Skript wissen muss: die Knoten jedes Wegs in der Reihenfolge ihrer Knöpfe."""
     screen, order = {"namespace": "kaw_baum"}, {}
     left, top = TREE[:2]
+    whole = lambda icon: "textures/kaw/gui/brett/amboss" if "blocks/anvil" in icon else icon      # (vom Amboss gibt es in Bedrock nur die Oberseite als Bild: ein graues Feld)
+    arms = {arm: {**about, "icon": whole(about["icon"])} for arm, about in arms.items()}
     for number, (arm, about) in enumerate(arms.items()):
         at, limbs = layout(arm, branches, nodes)
-        wood(ctx, arm, at, nodes, branches, rgb(about["color"]))
+        chart(ctx, arm, at, nodes, branches, rgb(about["color"]))
         light, items = lights(ctx, arm, at, nodes, branches), []
         order[arm] = list(at)
         for i, (name, (x, y)) in enumerate(at.items()):
@@ -604,7 +590,7 @@ def tree_screen(ctx, arms: dict, branches: dict, nodes: dict, stats: dict, situa
             size = body(node, node["b"].startswith("trunk_"))
             kind = shape(node, name in abilities)
             tap, wide = round(size / 2) * 2, round(FRAME * size / BODY / 2) * 2
-            picture = node.get("i") or (stats[node["stat"]] if node.get("stat") else situations[node["when"]])["icon"]
+            picture = whole(node.get("i") or (stats[node["stat"]] if node.get("stat") else situations[node["when"]])["icon"])
             px, py, pw, ph = light[name]["place"]
             items.append({f"l{i}@kaw_gitter.licht": {"collection_index": FIRST_NODE + i, "texture": f"{HOME}/licht_{arm}", "uv": light[name]["uv"], "uv_size": light[name]["uv_size"],
                                                      "size": [pw, ph], "offset": [px, py]}})

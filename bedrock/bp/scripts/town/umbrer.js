@@ -2,20 +2,22 @@
 // Mondsilber; jede Ware reicht für ein paar Tausche, dann muss er sie auffüllen. Vor den Schattenwesen weicht er zurück, und wer einen von ihnen
 // angreift, bekommt es mit den Wächtern zu tun. Die Wächter tauschen nicht, sie grüßen nur.
 import { system } from "@minecraft/server";
+import { board, pictured } from "../core/board.js";
 import { look, lookKeys } from "../core/body.js";
 import { on } from "../core/bus.js";
-import { count, hand, take } from "../core/coins.js";
+import { COINS, count, hand, take } from "../core/coins.js";
 import { culprit } from "../core/combat.js";
 import { particle, sound } from "../core/fx.js";
-import { nameOf } from "../core/icons.js";
+import { iconOf, nameOf } from "../core/icons.js";
 import { kind } from "../core/kinds.js";
 import { list } from "../core/menu.js";
 import { bodyOf, everyBody, face, go, mind, nudge, rethink, stroll } from "../core/mind.js";
-import { actionbar, join, t } from "../core/text.js";
+import { actionbar, join, lines, t } from "../core/text.js";
 import { goods, label, offersOf, picture, present, refuse } from "../core/trade.js";
 import { pick } from "../core/vec.js";
 import { WALK, standNear } from "../core/walk.js";
 import { talk } from "../craft/talk.js";
+import { OFFERS } from "../data/boards.js";
 import { nudge as provoke } from "../core/nudge.js";
 import { chat, freeFromWall, hold, serve, serving, welcome } from "./people.js";
 import { A, P, now } from "./state.js";
@@ -109,12 +111,42 @@ export function barter(player, body, i) {
   return "done";
 }
 
+/** Mit Maus oder Controller dasselbe Handelsfenster wie bei allen Händlern (core/trade.js, tools/kaw/boards.py `trade`), nur dass hier Ware gegen Ware geht. Gibt zurück, ob es weitergeht. */
+function counter(player, body, offers, own, state) {
+  const { entity } = body, pages = Math.max(1, Math.ceil(offers.length / OFFERS)), at = Math.min(state.at, pages - 1), slots = {};
+  const go = more => () => Object.assign(state, { at, note: undefined, ...more }), named = ([id, n]) => join(`${n}× `, nameOf(id));
+  offers.slice(at * OFFERS, (at + 1) * OFFERS).forEach(({ cost, get, uses }, i) => {
+    const gone = (own.used[at * OFFERS + i] ?? 0) >= uses, poor = !creative(player) && cost.some(([id, n]) => count(player, id) < n), red = gone ? "§8" : poor ? "§4" : "";
+    Object.assign(slots, {
+      [`gibt${i}`]: { text: join(red, ...cost.flatMap((one, j) => (j ? [" + ", named(one)] : [named(one)]))), icon: iconOf(cost[0][0]) }, [`nimmt${i}`]: { text: join(gone ? "§8" : "", get[1] > 1 ? `${get[1]}× ` : "", label(get)), icon: picture(get) },
+      [`tausch${i}`]: {
+        text: lines(join("§6", label(get)), ...cost.map(one => join("§7", named(one), !creative(player) && count(player, one[0]) < one[1] ? "§c" : "", " – ", t("kaw.trade.have", count(player, one[0])))), gone && join("§c", t("kaw.town.trade.sold_out"))),
+        run: gone ? undefined : () => {
+          const result = barter(player, body, at * OFFERS + i);
+          if (result !== "done") voice(entity, "no"), refuse(entity);
+          return go({ note: result === "done" ? undefined : { good: false, text: t(result) } })();
+        },
+      },
+    });
+  });
+  return board(player, "handel", {
+    title: t(`entity.kingdomsatwar.umbrer.${jobOf(body)}`), quick: ["davor", "danach", ...offers.map((_, i) => `tausch${i}`).slice(0, OFFERS)], slots: {
+      meldung: state.note && { text: state.note.text, look: 4 }, ...slots, rest: t("kaw.town.trade.barter"), ansehen: "–",
+      boerse: join("§l", t("gui.kingdomsatwar.town.purse")), ...Object.fromEntries(COINS.map(({ item }, i) => [`geld${2 - i}`, `§r${count(player, item)}`])),
+      ...(pages > 1 ? { davor: at > 0 && { run: go({ at: at - 1 }) }, blatt: `${at + 1} / ${pages}`, danach: at < pages - 1 && { run: go({ at: at + 1 }) } } : {}),
+    },
+  });
+}
 async function open(player, body) {
-  const { entity } = body;
+  const { entity } = body, state = { at: 0 };
   for (;;) {
     if (!player.isValid || !entity.isValid) return undefined;
     welcome(body, player);
     const offers = offersFor(body), own = stockOf(entity, offers);
+    if (pictured(player)) {
+      if (!await counter(player, body, offers, own, state)) return undefined;
+      continue;
+    }
     const again = await list(player, {
       title: t(`entity.kingdomsatwar.umbrer.${jobOf(body)}`), body: join("§7", t("kaw.town.trade.barter")),
       entries: [...offers.map(({ cost, get, uses }, i) => {

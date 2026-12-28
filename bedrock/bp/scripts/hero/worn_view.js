@@ -2,6 +2,7 @@
 // geordnet, rechts die Summe der Werte oder alles über das Teil unter der Maus. Ein Klick auf ein Teil im Gepäck legt es an, einer auf ein getragenes legt es ab –
 // mehr gibt es nicht zu wissen: Danach steht dieselbe Ansicht wieder da, nur das Teil ist an seinem Platz. Leere Plätze sagen unter der Maus, was dafür da ist.
 // Mit dem Finger wählt der erste Tipp aus, der Knopf rechts unten tut es dann. Wer die einfachen Fenster eingestellt hat, bekommt die Listen aus worn_window.js.
+import { pictured } from "../core/board.js";
 import { ask } from "../core/bus.js";
 import { onGamepad, onTouch } from "../core/device.js";
 import { menuEntry, openHub } from "../core/hub.js";
@@ -13,6 +14,7 @@ import { BAG_CELLS, FIRST_BAG, MORE, PIECES, ROOM, SINGLE } from "../data/worn_p
 import { plainly } from "./look.js";
 import { heroEntry, openHero } from "./menu_window.js";
 import { equip, kindAt, placesOf, silent, unequip, worn } from "./worn.js";
+import { showWornBoard } from "./worn_board.js";
 import { describe, inBag, kindName, openWorn, packActions, pieceIcon, pieceName, PLACES, sums } from "./worn_window.js";
 
 const ICONS = "textures/kaw/gui/hero/";
@@ -40,10 +42,26 @@ const about = (id, kind, ...more) => lines(join(pieceName(id, "§l"), "§r"), jo
 
 /** `at.back`: wohin „Zurück“ führt; `at.place`, `at.slot`: was mit dem Finger gewählt ist (ein Platz, ein Teil im Gepäck); `at.cell`, `at.spot`: wo er zuletzt
  *  geklickt hat und an welchem Platz das Teil jetzt sitzt – dort steht mit dem Controller die Auswahl. */
-export function showWorn(player, { back = openHero, place, slot: picked, cell, spot: sits } = {}) {
-  if (!drawn(player)) return openWorn(player, back);
+export function showWorn(player, options = {}) {
+  if (!drawn(player)) return openWorn(player, options.back ?? openHero);
+  return (pictured(player) ? wornBoard : wornPage)(player, options);
+}
+/** Mit Maus oder Controller: das Fenster wie in Java (worn_board.js). `focus`: Dort steht mit dem Controller die Auswahl – sie folgt dem Teil. */
+function wornBoard(player, { back = openHero, focus } = {}) {
+  const again = at => showWorn(player, { back, focus: at });
+  return showWornBoard(player, {
+    found: stock(player), about, focus: focus ?? "platz0", again: () => again(), back: () => back(player), take: spot => () => (unequip(player, spot), again(`platz${spot}`)),
+    put: ({ slot, id }, i) => () => {
+      const here = bagOf(player).getItem(slot)?.typeId === id ? slot : jewel(id) && inBag(player).find(piece => piece.id === id)?.slot;
+      if (here !== undefined) equip(player, here);
+      const spot = PLACES.find(one => worn(player)[one]?.id === id);
+      return again(spot === undefined ? `teil${i}` : `platz${spot}`);
+    },
+  });
+}
+export function wornPage(player, { back = openHero, place, slot: picked, cell, spot: sits } = {}) {
   const own = worn(player), touch = onTouch(player), found = stock(player), cells = [];
-  const again = more => showWorn(player, { back, ...more }), pad = onGamepad(player);
+  const again = more => wornPage(player, { back, ...more }), pad = onGamepad(player);
   const how = (key, ...args) => (touch ? [] : [join("§a", t(`kaw.hero.worn.${pad ? "press" : "click"}.${key}`, ...args))]);
   const take = spot => () => (unequip(player, spot), again({ cell: PIECES + spot }));
   // Während das Fenster offen stand, kann sich im Gepäck etwas bewegt haben: Dann liegt das Teil auf einem anderen Platz – oder gar nicht mehr da

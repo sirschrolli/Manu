@@ -4,7 +4,7 @@ import json
 
 from PIL import Image, ImageDraw
 
-from . import boards_court, boards_craft, boards_fish, boards_hero, boards_kitchen, boards_misc, boards_quest, boards_start, boards_war, paper_ui
+from . import boards_court, boards_craft, boards_fish, boards_hero, boards_kitchen, boards_misc, boards_quest, boards_start, boards_war, boards_worn, paper_ui
 from .board_ui import (BAD, CHOSEN, CORNER, CREAM, FILLED, GOLD, HOME, ICONS, INK, LINE, MUTED, RIBBON, SPACE, UNCHOSEN, WARN, Board, blend, flat, parchment, share, when)
 from .common import MOD
 
@@ -462,8 +462,9 @@ def trade(ctx) -> Board:
         b.words(f"geld{i}", x + i * 36, 66, 30, align="center", lines=1)
     b.line(x, 79, w)
     b.words("frei", x, 84, w, color=(46, 107, 46), lines=2)
-    b.words("rest", x, 84, w, lines=3)
-    b.bar("rest_balken", x, 116, w, 6)
+    b.words("rest", x, 84, w, lines=8)
+    b.put(b.cell("rest_balken", x, 116, w, 6, b.still(b.drawn("rinne", w, 6, lambda: flat(w, 6, (140, 118, 80), (201, 180, 138))), w, 6, layer=1, name="rinne"), {"feld": {"type": "panel", "size": [w - 2, 4], "layer": 2, "controls": [
+        {f"balken@{SPACE}.balken": {}}]}}, rule=FILLED))
     b.words("pause", x, 126, w, color=MUTED, lines=4)
     b.said(f"{TOWN}.reputation", x, 168, w, color=MUTED, lines=1)
     b.words("ansehen", x, 179, w, lines=1)
@@ -486,7 +487,7 @@ def every(ctx) -> list:
     boards_war.soldiers(ctx)
     return [overview(ctx), hire(ctx), residents(ctx), build(ctx), buildings(ctx), reign(ctx), council(ctx), realms(ctx), crown(ctx), trade(ctx), boards_hero.character(ctx), boards_hero.abilities(ctx), boards_hero.wheel(ctx),
             boards_quest.quests(ctx), boards_quest.chains(ctx), boards_start.start(ctx), boards_start.lobby(ctx), boards_start.group(ctx), boards_war.table(ctx), boards_war.mercenaries(ctx),
-            boards_fish.waters(ctx), boards_fish.kinds(ctx), boards_fish.bag(ctx), *boards_court.every(ctx), *boards_misc.every(ctx),
+            boards_fish.waters(ctx), boards_fish.kinds(ctx), boards_fish.bag(ctx), *boards_court.every(ctx), *boards_misc.every(ctx), boards_worn.worn(ctx),
             *boards_craft.every(ctx), boards_kitchen.book(ctx)]
 
 

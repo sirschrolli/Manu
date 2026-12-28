@@ -18,7 +18,10 @@ import { bookMenu } from "../fishing/book.js";
 import { species, watersOf } from "../fishing/kinds.js";
 import { record, tasted } from "../fishing/log.js";
 import { chosen } from "../hero/abilities.js";
+import { BOARDS } from "../data/boards.js";
 import { openHero } from "../hero/menu_window.js";
+import { unequip, worn } from "../hero/worn.js";
+import { showWorn } from "../hero/worn_view.js";
 import { openBoard } from "../story/board.js";
 import { resetChains } from "../story/chains.js";
 import { openGroup, partyOf, resetGroups } from "../story/group.js";
@@ -227,6 +230,21 @@ probe("fenster_brett_held", async ({ ok, equal, player }) => {
   const took = (Date.now() - since) / 20;
   console.warn(`[KAW] MESSUNG Heldenfenster: ${took.toFixed(1)} ms`);
   ok(took < 25, `zu teuer: ${took} ms`);
+  // das Zubehör: ein Klick auf ein Teil im Gepäck legt es an, einer auf den Platz legt es ab; der Weg zurück führt zum Helden
+  scene("Zubehör");
+  const bag = me.getComponent("minecraft:inventory").container, id = name => `kingdomsatwar:${name}`, sits = () => Object.values(worn(me)).map(piece => piece.id);
+  for (const spot of Object.keys(worn(me))) unequip(me, Number(spot));
+  me.runCommand("clear @s");
+  ["strength_ring", "life_ring", "ember_amulet", "cloak", "strength_ring"].forEach((name, i) => bag.setItem(10 + i, new ItemStack(id(name))));
+  seen = await walk(me, () => showWorn(me));
+  const at = name => Object.keys(BOARDS.zubehoer.at).find(place => /^teil\d+$/.test(place) && cell(seen[0], place)?.icon.endsWith(`/${name}`));
+  ok(seen[0].page.endsWith("§w§v") && !cell(seen[0], "platz3").run && says(seen[0], "platz3").includes("worn.fits") && says(seen[0], "wirkungen").includes("accessories.none") && says(seen[0], `${at("strength_ring")}_zahl`).includes("2"), "elf leere Plätze, gleiche Ringe einmal");
+  let more = await walk(me, () => showWorn(me), [at("life_ring"), "platz3"]);
+  ok(cell(more[1], "platz3").icon.endsWith("life_ring") && says(more[1], "wirkungen").includes("accessory.kingdomsatwar.stat.") && !cell(more[2], "platz3").run && !sits().length, "angelegt und wieder abgelegt");
+  more = await walk(me, () => showWorn(me), [at("ember_amulet"), "zurueck"]);
+  ok(sits().includes(id("ember_amulet")) && more[2]?.page.endsWith("§w§a"), "zurück zum Helden");
+  for (const spot of Object.keys(worn(me))) unequip(me, Number(spot));
+  me.runCommand("clear @s");
   pretendDevice(me, undefined);
 });
 
