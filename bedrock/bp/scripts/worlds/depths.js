@@ -42,7 +42,9 @@ const SLICE = 8, SHARE = 3;
 // ------------------------------------------------------------------------------------------------------------ Ein Chunk
 /** Wo die alte Sohle eines Chunks liegt */
 const soleOf = (piece, cx, cz) => piece.layers[0].low[((cx & 3) * SIDE + (cz & 3)) * 16];
+/** Unter dem neuen Grund: hier steht, dass ein Chunk fertig ist, und daneben, dass wir in ihm begonnen haben */
 const markOf = (plan, cx, cz) => ({ x: cx * 16 + 8, y: plan.floor - 1, z: cz * 16 + 8 });
+const beginOf = (plan, cx, cz) => ({ x: cx * 16 + 9, y: plan.floor - 1, z: cz * 16 + 8 });
 
 /** Die Bauwerke, die hier tiefer reichen als das alte Land (Kristallmine, Mondbrunnen, Krakenschlund): Ihre Räume bleiben frei. */
 function cellars(realm, X, Z, low) {
@@ -161,8 +163,8 @@ function* deepen(realm, plan, piece, cx, cz) {
     }
   }
   const rock = block(plan.rock), deep = plan.deep && block(plan.deep), slate = new Slate(dimension), dice = new Dice(0xdeb7, cx, cz, realm.name.length);
-  // (was von einem abgebrochenen Versuch stammt, ist unseres: Solange die Sohle liegt, war noch niemand dort)
-  const ours = [AIR, BEDROCK, plan.rock, ...(deep ? [plan.deep] : []), ...plan.ores.map(([name]) => own(name)), ...["night_crystal", "night_crystal_cluster", "glimmer_vines", "glimmer_vines_plant"].map(own)];
+  // (was von einem abgebrochenen Versuch stammen kann)
+  const ours =[AIR, BEDROCK, plan.rock, ...(deep ? [plan.deep] : []), ...plan.ores.map(([name]) => own(name)), ...["night_crystal", "night_crystal_cluster", "glimmer_vines", "glimmer_vines_plant"].map(own)];
   const foreign = { excludeTypes: ours }, notAir = { excludeTypes: [AIR] }, anyAir = { includeTypes: [AIR] };
   /**
    * Fels in einen Quader voller Luft; falsch, wenn dort etwas Fremdes steht. (Mit einem Filter „nur Luft“ bleibt beim ersten Mal alles leer, solange es den 16er-Würfel noch nicht gibt:
@@ -174,6 +176,16 @@ function* deepen(realm, plan, piece, cx, cz) {
     else dimension.fillBlocks(volume, what, { blockFilter: anyAir });
     return true;
   };
+
+  // Steht hier unten auch nur ein einziger Block, war jemand da (bisher brach man an den Abgründen ins Nichts durch, und mancher baute sich dort einen Steg): Dann bleibt der ganze
+  // Chunk, wie er ist. Nur wo wir selbst schon begonnen hatten, geht es weiter
+  if (dimension.getBlock(beginOf(plan, cx, cz))?.typeId !== BEDROCK) {
+    for (let y = floor; y < low; y += 16) {
+      for (const [x0, z0, x1, z1] of parts) if (dimension.containsBlock(new BlockVolume({ x: x0, y, z: z0 }, { x: x1, y: Math.min(low - 1, y + 15), z: z1 }), notAir)) return true;
+      yield;
+    }
+    dimension.setBlockType(beginOf(plan, cx, cz), BEDROCK);
+  }
 
   // Der Fels, von unten herauf in Schichten, die an den Würfeln des Spiels enden
   for (let y = floor; y < low;) {

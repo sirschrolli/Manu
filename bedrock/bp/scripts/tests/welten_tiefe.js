@@ -129,6 +129,9 @@ probe("Tiefe: Gebautes bleibt", async ({ ok, equal, player, wait }) => {
     dimension.fillBlocks(new BlockVolume({ x: x - 3, y: sole + 1, z: z - 3 }, { x: x + 3, y: sole + 4, z: z + 3 }), "minecraft:air");
     for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) for (let y = sole + 1; y <= sole + 5; y++) cellar.push([x + a, y, z + b, dimension.getBlock({ x: x + a, y, z: z + b })?.typeId]);
     dimension.setBlockType({ x: hut.x, y: low - 9, z: hut.z }, "minecraft:gold_block");
+    // … und auf der anderen Seite ein Steg aus demselben Stein, den es hier überall gibt
+    const pier = { x: (cx - 1) * 16 + 4, z: cz * 16 + 5 }, under = own(pieceNow(realm, pier.x >> 6, pier.z >> 6))(pier.x, pier.z);
+    for (let a = 0; a < 5; a++) dimension.setBlockType({ x: pier.x + a, y: under - 6, z: pier.z }, "kingdomsatwar:shadow_stone");
     const [first, near] = await until({ me, name: "shadow", wait }, { x: x + 0.5, y: sole + 1, z: z + 0.5 }, 0);
     ok(first !== undefined && near !== undefined, "unter dem Keller wächst keine Tiefe");
     await wait(300);
@@ -139,6 +142,9 @@ probe("Tiefe: Gebautes bleibt", async ({ ok, equal, player, wait }) => {
     ok(!deep(dimension, "shadow", hut.x >> 4, hut.z >> 4), "der Chunk mit dem Fremden bekam trotzdem eine Tiefe");
     equal(dimension.getBlock({ x: hut.x, y: low - 9, z: hut.z })?.typeId, "minecraft:gold_block", "das Fremde darunter");
     equal(dimension.getBlock({ x: hut.x, y: low, z: hut.z })?.typeId, "minecraft:bedrock", "die Sohle über dem Fremden");
+    let filled = 0;
+    for (let a = 0; a < 5; a++) for (const up of [-5, -4, -7]) if (!dimension.getBlock({ x: pier.x + a, y: under + up, z: pier.z })?.isAir) filled++;
+    ok(!deep(dimension, "shadow", pier.x >> 4, pier.z >> 4) && !filled, `um den Steg aus Schattenstein ist es zugewachsen (${filled} Zellen)`);
     // Abgebaut bleibt abgebaut, auch nach einem Neustart
     const pit = new BlockVolume({ x: x - 2, y: sole - 20, z: z - 2 }, { x: x + 2, y: sole, z: z + 2 });
     dimension.fillBlocks(pit, "minecraft:air");
