@@ -50,4 +50,5 @@ export function* lurk(player, { crowd = CROWD, near = NEAR, far = FAR } = {}) {
 
 /** Erst nach zwei Minuten unterwegs, dann alle halbe Minute eins zu sechs, danach fünf Minuten Ruhe: im Mittel alle acht Minuten. */
 export const pace = () => new Pace(120, 30, 6, 300);
-encounters("Mimiken", pace, lurk);
+/** Spieler -> sein Takt (für Proben) */
+export const paces = encounters("Mimiken", pace, lurk);

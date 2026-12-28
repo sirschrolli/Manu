@@ -45,4 +45,5 @@ export function* emerge(player, crowd = CROWD) {
 
 /** Erst nach vierzig Sekunden unterwegs, dann alle zwanzig eins zu fünf, danach zweieinhalb Minuten Ruhe: im Mittel gut vier Minuten. */
 export const pace = () => new Pace(40, 20, 5, 150);
-encounters("Kobolde", pace, emerge);
+/** Spieler -> sein Takt (für Proben) */
+export const paces = encounters("Kobolde", pace, emerge);

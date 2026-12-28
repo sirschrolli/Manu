@@ -5,7 +5,7 @@ import { Difficulty, world } from "@minecraft/server";
 import { firm } from "../../blocks/ground.js";
 import { everyone, everyoneIn } from "../../core/everyone.js";
 import { clear } from "../../core/ray.js";
-import { every, job } from "../../core/time.js";
+import { every, job, later } from "../../core/time.js";
 import { dist } from "../../core/vec.js";
 import { valid } from "../foes.js";
 
@@ -13,8 +13,8 @@ import { valid } from "../foes.js";
 export const DEPTH = 60;
 const HOME = 24, TOGETHER = 48;
 const STEP = 3, PATIENCE = 10;
-/** So viele Sekunden lang wird ein Platz gesucht, wenn es so weit ist (im engen Gang findet sich nicht gleich einer). */
-const SEEKS = 15;
+/** So viele Sekunden lang wird ein Platz gesucht, wenn es so weit ist (im engen Gang findet sich nicht gleich einer) – alle so viele Ticks einmal. */
+const SEEKS = 15, AGAIN = 30;
 
 /** Alles in Sekunden: erst nach `settle` unterwegs, dann alle `check` mit einer Aussicht von eins zu `odds`, danach `pause` Ruhe. Im Mittel liegen `pause + check · odds` dazwischen. */
 export class Pace {
@@ -85,11 +85,16 @@ export function sees(player, { x, y, z }) {
 export function encounters(name, pace, meet) {
   const paces = new Map(), busy = new Set();
   function* seek(player) {
+    const { id } = player;
+    let found;
     try {
-      if (!(yield* meet(player)) || !player.isValid) return;
+      found = yield* meet(player);
+      if (!found || !player.isValid) return;
       for (const friend of everyoneIn(player.dimension.id)) if (dist(friend.location, player.location) < TOGETHER) paces.get(friend.id)?.met();
     } finally {
-      busy.delete(player.id);
+      // (fand sich kein Fleck, lohnt der nächste Blick erst, wenn er ein paar Schritte weiter ist: Der Blick auf alle Plätze ringsum kostet bis zu vierzig Millisekunden, verteilt auf viele Ticks)
+      if (found) busy.delete(id);
+      else later(AGAIN, () => busy.delete(id), name);
     }
   }
   every(20, () => {

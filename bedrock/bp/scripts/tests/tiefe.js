@@ -5,10 +5,10 @@ import { creatureOf } from "../companions/creatures.js";
 import { bodyOf } from "../core/mind.js";
 import { hasPose } from "../core/body.js";
 import { escape, reachable } from "../core/walk.js";
-import { emerge, pace as kobolds } from "../mobs/beasts/burrows.js";
+import { emerge, pace as kobolds, paces as burrows } from "../mobs/beasts/burrows.js";
 import { Pace, underground } from "../mobs/beasts/depths.js";
 import { frightener } from "../mobs/beasts/kobold.js";
-import { lurk, pace as mimics } from "../mobs/beasts/lairs.js";
+import { lurk, pace as mimics, paces as lairs } from "../mobs/beasts/lairs.js";
 import { probe } from "./lib/probe.js";
 
 const KOBOLD = "kingdomsatwar:kobold", MIMIC = "kingdomsatwar:mimic";
@@ -258,6 +258,45 @@ probe("tiefe_plaetze", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(under(), false, "Hoch oben gilt er als unter Tage");
   fill(dimension, [x - 6, 30, z - 6], [x + 6, 38, z + 6], "stone");
 }, { seconds: 80 });
+
+// Die ganze Kette, wie im Spiel: Zwei Freunde gehen tief unten durch einen Gang mit einem Knick, beide sind fällig – es kommt ein Kobold und eine Mimik, nicht je zwei, und danach ist für beide Ruhe
+probe("tiefe_zu_zweit", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { x, z } = at, y = 32, count = type => dimension.getEntities({ type, location: { x, y, z }, maxDistance: 60 }).length;
+  fill(dimension, [x - 24, y - 2, z - 4], [x + 24, y + 4, z + 28], "stone");
+  fill(dimension, [x - 20, y, z], [x + 20, y + 1, z], "air");
+  fill(dimension, [x + 20, y, z], [x + 20, y + 1, z + 24], "air");
+  fill(dimension, [x - 20, y, z], [x - 20, y + 1, z + 24], "air");
+  const friends = [(await player()).me, (await player()).me], place = i => ({ x: x + 0.5 + i * 5, y, z: z + 0.5 });
+  const go = step => friends.forEach((me, i) => me.teleport({ ...place(i), x: place(i).x + (step % 2 ? 4 : 0) }, { rotation: { x: 0, y: step % 2 ? 90 : -90 } }));
+  go(0);
+  await wait(STALE);
+  for (let i = 0; i < 40 && friends.some(me => dimension.getSkyLightLevel(me.getHeadLocation()) > 0); i++) await wait(5);
+  const rule = world.gameRules.doMobSpawning, seen = {};
+  // (von selbst soll hier niemand erscheinen, nur was der Takt bringt)
+  const strangers = world.afterEvents.entitySpawn.subscribe(({ entity }) => entity.isValid && ![KOBOLD, MIMIC, "minecraft:player"].includes(entity.typeId) && entity.dimension.id === dimension.id && entity.location.y < 60 && entity.remove());
+  world.gameRules.doMobSpawning = true;
+  try {
+    for (const [name, paces, type] of [["Kobold", burrows, KOBOLD], ["Mimik", lairs, MIMIC]]) {
+      for (const me of friends) paces.set(me.id, new Pace(1, 1, 1, 150));
+      let most = 0, ticks = 0;
+      for (let step = 1; step <= 12; step++) {
+        go(step);
+        await wait(20);
+        most = Math.max(most, count(type));
+        if (!most) ticks += 20;
+      }
+      seen[name] = { most, ticks, rest: friends.map(me => paces.get(me.id)?.rest > 100) };
+      equal([most, ...seen[name].rest], [1, true, true], `${name}: wie viele höchstens, Ruhe für beide`);
+      for (const mob of dimension.getEntities({ type, location: { x, y, z }, maxDistance: 60 })) mob.remove();
+    }
+  } finally {
+    world.gameRules.doMobSpawning = rule;
+    world.afterEvents.entitySpawn.unsubscribe(strangers);
+  }
+  console.warn(`[KAW] TIEFE zu zweit: ${JSON.stringify(seen)}`);
+  friends.forEach((me, i) => me.teleport({ x: x + 0.5 + i, y: at.y, z: z + 0.5 }));
+  fill(dimension, [x - 24, y - 2, z - 4], [x + 24, y + 4, z + 28], "stone");
+}, { seconds: 90 });
 
 // Was die beiden Suchen kosten: der Weg fort (für jeden fliehenden Kobold höchstens alle fünf Ticks) und der Blick auf alle Plätze ringsum (alle paar Minuten einmal)
 probe("tiefe_kosten", async ({ ok, player, dimension, at, wait }) => {
