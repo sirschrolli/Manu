@@ -139,10 +139,11 @@ const needLine = (need, loads, have) => {
   const own = held(need, have), wanted = need.count * loads;
   return own >= wanted ? join(`${G.yes} §r${wanted}× `, labelOf(need)) : join(`${G.no} §c${wanted}× `, labelOf(need), `§r §7(${own})`);
 };
-/** Was für eine Ladung fehlt, als Aufzählung – vom dritten an nur, wie viel es noch ist: Beim Drachenapfel liefe es sonst über die nächsten Zeilen der Liste. */
+/** Was für eine Ladung fehlt, als Aufzählung – vom dritten an nur, wie viel es noch ist: Beim Drachenapfel liefe es sonst über die nächsten Zeilen der Liste. (Die Namen der seltsamen Eintöpfe
+ *  sind selbst schon zwei Zeilen lang, dort steht nur das erste.) */
 function lacking(d, have) {
-  const gone = d.needs.filter(need => held(need, have) < need.count), named = gone.slice(0, 2);
-  return join(...named.flatMap((need, i) => [i ? ", " : "", `${need.count - held(need, have)}× `, labelOf(need)]), ...(gone.length > 2 ? [" ", t("kaw.cook.home.others", gone.length - 2)] : []));
+  const gone = d.needs.filter(need => held(need, have) < need.count), named = gone.slice(0, d.with ? 1 : 2), rest = gone.length - named.length;
+  return join(...named.flatMap((need, i) => [i ? ", " : "", `${need.count - held(need, have)}× `, labelOf(need)]), ...(rest ? [" ", t("kaw.cook.home.others", rest)] : []));
 }
 
 /**

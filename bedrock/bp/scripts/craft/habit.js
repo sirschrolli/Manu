@@ -39,7 +39,7 @@ export function meant(gone) {
 
 /** So lange (Ticks) müssen die Zutaten im Gitter liegen: Wer nur sein Gepäck sortiert, meint nichts. */
 const LONG = 20, REST = 6;
-/** Spieler -> { player, block, had: Kennung -> { stack, count }, pose, still: so lange rührt er sich nicht, d: was er hineinlegte, since } */
+/** Spieler -> { player, block, had: Kennung -> { stack, count }, pose, still: so lange rührt er sich nicht, d: was er hineinlegte, since, back: alles ist wieder in seinem Gepäck } */
 const standing = new Map();
 const carried = player => {
   const sums = new Map();
@@ -54,21 +54,22 @@ const pose = player => {
 export function begin(player, block) {
   standing.set(player.id, { player, block, had: carried(player), pose: pose(player), still: 0, d: undefined, since: 0, born: system.currentTick });
 }
-/** In seinem Gepäck hat sich etwas bewegt: Was fehlt, liegt im Gitter (oder hängt am Mauszeiger). Ist etwas dazugekommen, wurde etwas daraus, und es geht von vorn los. */
+/** In seinem Gepäck hat sich etwas bewegt: Was fehlt, liegt im Gitter (oder hängt am Mauszeiger). Was dazukommt, hob er nebenbei auf (oder er hat etwas gewerkt: Dann kommen die Zutaten nicht wieder). */
 export function look(own) {
-  const now = carried(own.player), gone = [], change = id => (now.get(id)?.count ?? 0) - (own.had.get(id)?.count ?? 0);
-  if ([...now.keys()].some(id => change(id) > 0)) return void Object.assign(own, { had: now, d: undefined });
-  for (const [id, { stack }] of own.had) if (change(id) < 0) gone.push({ stack, count: -change(id) });
+  const now = carried(own.player), gone = [];
+  for (const [id, more] of now) if (more.count > (own.had.get(id)?.count ?? 0)) own.had.set(id, more);
+  for (const [id, { stack, count }] of own.had) if (count > (now.get(id)?.count ?? 0)) gone.push({ stack, count: count - (now.get(id)?.count ?? 0) });
   const d = meant(gone), tick = system.currentTick;
+  own.back = !gone.length;
   if (d) return void (d === own.d || Object.assign(own, { d, since: tick }));
-  // wieder alles da: Er hat es herausgenommen, oder das Fenster ging zu
+  // wieder alles da: Er hat es herausgenommen, oder das Fenster ging zu. Fehlt etwas anderes, meinte er es nicht so
   if (gone.length || tick - own.since < LONG) own.d = undefined;
 }
 /** Das Fenster ist zu. Gibt zurück, was ihm gesagt wurde. */
 export function done(own) {
   const { player, block, d } = own;
   standing.delete(player.id);
-  if (d && block.typeId === BENCH) {
+  if (d && own.back && block.typeId === BENCH) {
     actionbar(player, "§6", t("kitchen.kingdomsatwar.home.instead", nameOf(d.item), place(d)));
     return d;
   }

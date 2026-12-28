@@ -274,6 +274,7 @@ probe("Einfache Küche: alte Gewohnheit", async ({ equal, player, dimension, at,
     return done(stands(me))?.id;
   };
   equal(await stand(bench, [7, 30], [10, 1]), "minecraft:bread", "drei Weizen im Gitter, eine Weile gewartet, geschlossen");
+  equal(await stand(bench, [7, 15], [7, 15, "stick"], [10, 1]), "minecraft:bread", "nebenbei flog ihm ein Stock zu");
   equal(await stand(bench, [7, 4], [10, 1]), undefined, "nur sortiert");
   equal(await stand(bench, [1, 30], [1, 1, "hay_block"]), undefined, "daraus wurde ein Heuballen");
   equal(await stand(bench, [9, 30], [10, 1]), undefined, "ein Weizen ist noch kein Brot");
