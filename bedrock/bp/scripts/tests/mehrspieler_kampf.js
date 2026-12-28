@@ -315,6 +315,8 @@ probe("Mehrspieler: Todesmeldungen", async ({ ok, equal, player, dimension, at, 
     await again(anna, "Anna");
     // Allein stirbt man gleich
     bert.teleport({ ...spot, x: spot.x + 160 });
+    // (dort drüben ist kein Boden gelegt: Auf manchem Samen fiele er sonst tief und stürbe selbst)
+    bert.addEffect("slow_falling", 1200, { showParticles: false });
     await wait(20);
     hurt(anna, 1000, undefined, "contact", { death: "quicksand" });
     await wait(6);
