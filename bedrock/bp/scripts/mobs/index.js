@@ -4,6 +4,7 @@ import "./scent.js";
 import "./armor.js";
 import "./undead.js";
 import "./arrival.js";
+import "./cages.js";
 import "./realms.js";
 import "./haunts.js";
 import "./moves/melee.js";

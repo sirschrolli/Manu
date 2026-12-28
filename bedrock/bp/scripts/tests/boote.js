@@ -55,14 +55,16 @@ probe("Boote im Urmeer", async ({ ok, equal, player, dimension, at, wait }) => {
     await wait(40);
     const load = () => items().map(item => item.getComponent("minecraft:item").itemStack).map(s => `${s.typeId.split(":")[1]}×${s.amount}`).sort();
     equal(load(), ["chest×1", "diamond×5", "gold_coin×12", "stick×3"], "alles, was darin war");
-    const heights = items().map(item => item.location.y);
-    ok(heights.every(h => h > y - 1.6), `es treibt oben: ${heights.map(h => h.toFixed(2))}`);
+    const heights = () => items().map(item => item.location.y), high = () => heights().every(h => h > y - 1 && h < y + 0.3);
+    ok(high(), `es treibt oben: ${heights().map(h => h.toFixed(2))}`);
     // Es verschwindet nicht von selbst: Vor dem Vergehen wird es erneuert, so oft es sein muss
     for (let i = 1; i <= 8; i++) {
       renew(1e9 * i);
       await wait(2);
     }
+    await wait(60);
     equal([load(), items().every(item => item.getDynamicProperty("kaw:keep") === 3)], [["chest×1", "diamond×5", "gold_coin×12", "stick×3"], true], "nach vierzig Minuten liegt noch alles da");
+    ok(high(), `und treibt noch oben: ${heights().map(h => h.toFixed(2))}`);
     items().forEach(item => item.remove());
     await wait(10);
     equal(load(), [], "aufgehoben ist aufgehoben");

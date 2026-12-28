@@ -30,7 +30,8 @@ let layers;
 /** Die Schneeschichten nach ihrer Höhe (0 bis 7). */
 const heights = () => (layers ??= Array.from({ length: 8 }, (_, height) => [false, true].map(covered_bit => BlockPermutation.resolve(SNOW, { height, covered_bit }))));
 const ANY = { includePassableBlocks: true, includeLiquidBlocks: true };
-/** Liegt es obenauf? Dann ist darüber nur Himmel – oder Laub und der Schnee darauf. (Dem Spiel mitzugeben, was es übergehen soll, wäre das Vierfache an Zeit.) */
+/** Liegt es obenauf? Dann ist darüber nur Himmel – oder Laub und der Schnee darauf. (Dem Spiel bei jeder Frage alle Laubarten mitzugeben, die es übergehen soll, ist
+ *  teurer: Ein ganz verschneiter Chunk kostete so 11 ms statt 3.) */
 function bare(dimension, { x, y, z }) {
   for (let from = y + 1, i = 0; i < 24; i++) {
     const block = dimension.getBlockAbove({ x, y: from, z }, ANY);
@@ -48,7 +49,7 @@ function frozen(dimension, { x, y, z }) {
 
 /**
  * Lässt das Stück Land mit der Ecke (x, z) tauen: ganz und auf einmal (`all`) oder hier und da eine Schicht. Gibt { melted: an so vielen Stellen, left: kann dort
- * noch etwas tauen? } zurück. Ein Auftrag (core/time.js): Bis zum nächsten `yield` vergeht weniger als eine Millisekunde.
+ * noch etwas tauen? } zurück. Ein Auftrag (core/time.js): Bis zum nächsten `yield` vergeht etwa eine Millisekunde (gemessen: tests/tauen.js).
  */
 export function* melt(dimension, x, z, { now = season(), all = false } = {}) {
   const { min, max } = dimension.heightRange, box = new BlockVolume({ x, y: min, z }, { x: x + 15, y: max - 1, z: z + 15 });

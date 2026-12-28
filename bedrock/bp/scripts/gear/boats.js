@@ -45,7 +45,8 @@ export function sink(boat) {
 /** Es zerbricht; alles, was darin war, treibt auf der Höhe `surface`, auf der es schwamm. */
 function shatter(boat, surface) {
   const { dimension, location: { x, y, z } } = boat, chest = boat.typeId === "minecraft:chest_boat", top = Math.max(y, surface) + 0.3;
-  const drift = stack => stack && leave(dimension, stack, { x: x + Math.random() - 0.5, y: top, z: z + Math.random() - 0.5 }, { lasting: true });
+  const afloat = boat.isInWater ? surface : undefined;
+  const drift = stack => stack && leave(dimension, stack, { x: x + Math.random() - 0.5, y: top, z: z + Math.random() - 0.5 }, { lasting: true, afloat });
   const bag = chest ? boat.getComponent("minecraft:inventory")?.container : undefined;
   for (let slot = 0; slot < (bag?.size ?? 0); slot++) {
     // (erst wenn es treibt, ist es aus der Truhe fort)

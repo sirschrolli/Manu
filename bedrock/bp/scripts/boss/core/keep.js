@@ -1,24 +1,27 @@
 // Beute, die liegen bleibt: Bedrock lässt Gegenstände nach fünf Minuten verschwinden. Was hier abgelegt wird, wird vorher erneuert: Kostbares (`precious`:
 // Siegelsplitter, das Herz der Schatten), bis es jemand aufhebt – es liegt auch wieder da, wenn Lava oder eine Explosion es verschlang –, alles andere fünfmal.
 // So bleiben 25 Minuten (gezählt wird nur, solange die Gegend geladen ist), und was keiner will, liegt nicht für immer herum. Was jemandem gehört (`lasting`: die
-// Truhe eines gesunkenen Boots), bleibt, bis es fort ist – ohne wiederzukommen: Ein Trichter holte es sonst immer von Neuem.
+// Truhe eines gesunkenen Boots), bleibt, bis es fort ist – ohne wiederzukommen: Ein Trichter holte es sonst immer von Neuem. Und es kann treiben (`afloat`: auf
+// dieser Höhe): In Bedrock ginge es sonst unter (gemessen: drei Blöcke in zwei Sekunden).
 import { system, world } from "@minecraft/server";
 import { several } from "../../core/several.js";
 import { every, guard, report } from "../../core/time.js";
+import { clamp } from "../../core/vec.js";
 
-const KEY = "kaw:keep", AGAIN = "kaw:keep_again", ITEM = "minecraft:item", RENEW = 4800, MOST = 5;
-/** Kennung des Wesens -> { entity, dimension, at, stack, precious, lasting, again: so oft schon erneuert, since } */
+const KEY = "kaw:keep", AGAIN = "kaw:keep_again", AFLOAT = "kaw:keep_afloat", ITEM = "minecraft:item", RENEW = 4800, MOST = 5;
+/** Kennung des Wesens -> { entity, dimension, at, stack, precious, lasting, afloat, again: so oft schon erneuert, since } */
 const kept = new Map();
 const picked = new Map();
 
 /** `quiet`: Geht es dort gerade nicht (das Land steht still), ist es kein Fehler. */
-export function leave(dimension, stack, at, { precious = false, lasting = false, again = 0, quiet = false } = {}) {
+export function leave(dimension, stack, at, { precious = false, lasting = false, afloat, again = 0, quiet = false } = {}) {
   try {
     const entity = dimension.spawnItem(stack, at);
     entity.clearVelocity();
     entity.setDynamicProperty(KEY, precious ? 2 : lasting ? 3 : 1);
     if (again) entity.setDynamicProperty(AGAIN, again);
-    kept.set(entity.id, { entity, dimension, at, stack, precious, lasting, again, since: system.currentTick });
+    if (afloat !== undefined) entity.setDynamicProperty(AFLOAT, afloat);
+    kept.set(entity.id, { entity, dimension, at, stack, precious, lasting, afloat, again, since: system.currentTick });
     return entity;
   } catch (error) {
     if (!quiet) report("Beute ablegen", error);
@@ -56,18 +59,25 @@ export function renew(now = system.currentTick) {
     // Erst das neue, dann das alte fort: Sind alle weit weg, ist das Land vielleicht noch da, steht aber still, und dort lässt sich nichts ablegen. Dann altert auch nichts – es bleibt
     // liegen und kommt später dran. (Bis 1.0.9 war es danach fort, auch ein Siegelsplitter)
     const stack = item.entity.getComponent(ITEM)?.itemStack ?? item.stack;
-    if (!leave(item.dimension, stack, item.at, { precious: item.precious, lasting: item.lasting, again: item.again + 1, quiet: true })) continue;
+    if (!leave(item.dimension, stack, item.at, { ...item, again: item.again + 1, quiet: true })) continue;
     kept.delete(id);
     item.entity.remove();
   }
 }
 every(100, () => renew(), "Beute");
+/** Hält oben, was treiben soll: Es hebt und senkt sich sacht um seine Höhe. */
+every(2, () => {
+  for (const { entity, afloat } of kept.values()) {
+    if (afloat === undefined || !entity.isValid || !entity.isInWater) continue;
+    entity.applyImpulse({ x: 0, y: clamp((afloat - entity.location.y) * 0.2, -0.03, 0.12) - entity.getVelocity().y, z: 0 });
+  }
+}, "Treibgut");
 
 world.afterEvents.entityLoad.subscribe(guard("Beute geladen", ({ entity }) => {
   if (!entity.isValid || entity.typeId !== ITEM || kept.has(entity.id)) return;
   const mark = entity.getDynamicProperty(KEY);
   if (mark) kept.set(entity.id, { entity, dimension: entity.dimension, at: entity.location, stack: entity.getComponent(ITEM)?.itemStack, precious: mark === 2, lasting: mark === 3, again: entity.getDynamicProperty(AGAIN) ?? 0,
-    since: system.currentTick });
+    afloat: entity.getDynamicProperty(AFLOAT), since: system.currentTick });
 }));
 world.afterEvents.entityItemPickup.subscribe(({ items }) => {
   for (const stack of several(items)) if (stack) picked.set(stack.typeId, system.currentTick);
