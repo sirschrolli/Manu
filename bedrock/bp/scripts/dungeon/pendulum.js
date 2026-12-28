@@ -110,8 +110,9 @@ block(BLOCK, {
 world.afterEvents.entityLoad.subscribe(guard("Pendelbeil", ({ entity }) => check(entity)));
 function check(blade) {
   if (!blade.isValid || blade.typeId !== BLADE) return;
-  const [x, y, z] = (blade.getDynamicProperty(NOTE) ?? "").split(" ").map(Number);
-  const b = Number.isFinite(x) && blade.dimension.getBlock({ x, y, z });
+  const note = blade.getDynamicProperty(NOTE);
+  if (!note) return void blade.remove();                                    // (sie weiß nicht mehr, wohin sie gehört: Beim nächsten Schwung hängt der Block eine neue auf)
+  const [x, y, z] = note.split(" ").map(Number), b = blade.dimension.getBlock({ x, y, z });
   if (b && b.typeId !== BLOCK) blade.remove();
 }
 block(`${BLOCK}_gone`, {

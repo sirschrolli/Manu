@@ -15,8 +15,8 @@ import { go, halt, pace, turnTo } from "./march.js";
 const CREEPER = "minecraft:creeper", OUT = "minecraft:stop_exploding", LIT = ["minecraft:start_exploding", "minecraft:start_exploding_forced"];
 /** So nahe (Blöcke) muss einer sein, damit seine Lunte kümmert; so weit springen sie zurück; und weiter weg ist es vorbei. */
 const ALARM = 5, SAFE = 8.5, GONE = 16;
-/** So lange (Ticks) darf sie schon brennen: Für einen Hieb reicht es noch, für den Weg zurück auch (nach dreißig knallt es). */
-const FUSE = 8;
+/** So lange (Ticks) darf sie schon brennen: Für einen Hieb reicht es noch, für den Weg zurück auch (nach dreißig knallt es). So viel schneller als sonst läuft er dann. */
+const FUSE = 6, HASTE = 1.6;
 /** Kennung -> { creeper, since } */
 const lit = new Map();
 
@@ -84,7 +84,7 @@ reflexes.push((f, now) => {
     hands(f, 0);
   }
   if (danger.spot) {
-    if (go(f, danger.spot, { speed: pace(f.type.speed, 1.4), reach: 0.8 }) !== "going") f.fuse.spot = undefined;
+    if (go(f, danger.spot, { speed: pace(f.type.speed, HASTE), reach: 0.8 }) !== "going") f.fuse.spot = undefined;
   } else {
     halt(f);
     turnTo(f, danger.creeper.location);

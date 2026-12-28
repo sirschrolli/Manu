@@ -21,6 +21,12 @@ Am 28.12. wurden alle Gebiete neu neben Java gelegt; jeder einzelne Unterschied 
 - Der Zauberkreis ist eine Blüte statt eines Sterns, das Zeichen für den Blitz fehlt (es sähe aus wie eine Rune).
 - **Tiefe unter den eigenen Welten** (`worlds/depths.js`, `worlds/hollows.js`): fertig geschrieben, aber ausgeschaltet (`DEEPENS = false` in `worlds/deepens.js`), weil sie auch in alten Welten nachwüchse und noch niemand sie im Spiel gesehen hat. Unter dem Land ist darum nach 14 Schichten Schluss (Urmeer: 7).
 
+### Mimiken nur in Bauwerken, Soldaten gegen Creeper (Java 1.1.4)
+- **Mimiken** (`mobs/beasts/lairs.js`, Java `MimicLairs`): jede achte volle Truhe eines Bauwerks, dieselben Ausnahmen (Dörfer, Burgen, Horte; der Umwandler liest sie aus `MimicLairs.java`). Anders: Ob eine Truhe noch voll
+  ist, verrät Bedrock keinem Script. Wo schon jemand war, bevor es das gab, bleibt darum jede Truhe eine Truhe. Bauwerke, die das Spiel selbst setzt (Prüfungskammern, Antike Stätten), haben keine.
+- **Creeper** (`war/fuse.js`, Java `DodgeFuseGoal`): Die Lunte sieht das Script an den Ereignissen, die jeder Creeper beim Zünden auslöst. Sie brennt aus, sobald sein Ziel sechs Blöcke fort ist (Java: sieben).
+- **Die Zähne der Mimik** sind an der Truhe nicht zu sehen; der Spalt, durch den sie sich verrät, ist so schmal wie in Java (vorher klappte der Deckel für einen Augenblick halb auf).
+
 ### Mitgekämpft (Java 1.1.2, `core/credit.js`)
 - Gleiche Regel wie `hero/KillCredit`: zwei Minuten, 128 Blöcke. Kugeln, Münzen und die Beute, die es nur für Spieler gibt, legt ein Script hin, wenn das Spiel den Treffer nicht mehr anrechnet.
 
