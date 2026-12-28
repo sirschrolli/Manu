@@ -9,7 +9,7 @@ import { emit } from "../../core/bus.js";
 import { canAfford, give, pay, price as money } from "../../core/coins.js";
 import { everyone } from "../../core/everyone.js";
 import { sound } from "../../core/fx.js";
-import { join, t, tell, title } from "../../core/text.js";
+import { actionbar, join, t, tell, title } from "../../core/text.js";
 import { later } from "../../core/time.js";
 import { world } from "@minecraft/server";
 import { TILES } from "../../data/war.js";
@@ -18,7 +18,7 @@ import { gesture } from "../blows.js";
 import { direction, rough } from "../compass.js";
 import { standing } from "../realm/diplomacy.js";
 import { realmsSeen } from "../realm/land.js";
-import { realmOf } from "../realm/realms.js";
+import { barColor, realmOf } from "../realm/realms.js";
 import { ROUNDS, dismiss, forgetLive, opponent } from "./joust.js";
 import { MAX_LENGTH, MIN_LENGTH, at, center, count, find, longEnough, obstruction } from "./lists.js";
 import { bout, ensureRoster, mayRide, nameOf, playerEntry, rankOf, riderOf, rode, save, sorted, store } from "./ranking.js";
@@ -44,7 +44,7 @@ export function draw(list) {
     return list[from + Math.floor(Math.random() * (to - from))][0];
   });
 }
-/** Warum er sich hier nicht melden kann: { text, at (Block, der stört) } – oder nichts, wenn er kann. */
+/** Warum er sich hier nicht melden kann: { text, at (Block, der stört), hint (in welcher Richtung er liegt) } – oder nichts, wenn er kann. */
 export function refusal(dimension, board, player) {
   const now = running(dimension, board);
   if (now) return { text: T(now.player === player.id ? "refused.riding" : "refused.running") };
@@ -55,7 +55,8 @@ export function refusal(dimension, board, player) {
   const blocked = obstruction(dimension, l);
   if (blocked) {
     const dx = blocked.x + 0.5 - player.location.x, dz = blocked.z + 0.5 - player.location.z, block = dimension.getBlock(blocked);
-    return { at: blocked, text: t(block && !block.isAir && blocked.y >= l.y ? "kaw.tourney.blocked" : "kaw.tourney.hole", rough(dx, dz), direction(dx, dz)) };
+    // (die Stelle wie in Java; wer es trotzdem versucht, liest dazu, in welcher Richtung sie liegt: Nicht jeder hat die Koordinaten am Bildschirm an)
+    return { at: blocked, text: T("refused.blocked", blocked.x, blocked.y, blocked.z), hint: t(block && !block.isAir && blocked.y >= l.y ? "kaw.tourney.blocked" : "kaw.tourney.hole", rough(dx, dz), direction(dx, dz)) };
   }
   if (!mayRide(player)) return { text: T("refused.today") };
   if (!canAfford(player, FEE)) return { text: T("refused.poor", money(FEE)) };
@@ -65,6 +66,7 @@ export function refusal(dimension, board, player) {
 /** Er meldet sich: Startgeld, drei Gegner, der erste reitet ein. Gibt { good, text } zurück. */
 export function enlist(dimension, board, player) {
   const no = refusal(dimension, board, player);
+  if (no?.hint) actionbar(player, "§c", no.hint);
   if (no) return { good: false, ...no };
   const l = find(dimension, board), id = keyOf(dimension, board), opponents = draw(candidates(player));
   pay(player, FEE, "tourney");
@@ -133,7 +135,7 @@ export function abort(one, why) {
 }
 function end(one) {
   const player = riderIn(one);
-  if (player) emit("hud_line", { player, source: "turnier" });
+  if (player) emit("plain_bar", { player, source: "turnier" });
   dismiss(one);
   forgetLive(one);
   delete store.data.running[one.id];
@@ -148,12 +150,14 @@ export function herald(one, line) {
     if (player.id === one.player || player.dimension.id === one.dim && Math.hypot(player.location.x - c.x, player.location.y - c.y, player.location.z - c.z) < HERALD_RANGE) tell(player, "§6", TILES.crown, " §e", line);
   }
 }
-/** Über der Schnellleiste: Runde, Gang, Punkte und der Gegner. */
+/** Die Leiste oben: Runde, Gang, Punkte und der Gegner, in der Farbe seines Reichs – gefüllt mit dem Anteil des Spielers an den Punkten. */
 export function bar(one, player) {
   const text = `${one.round}/${one.pass}/${one.sp}/${one.sk}/${one.phase === "result"}`;
   if (shown.get(one.id) === text && one.timer % 100) return;
   shown.set(one.id, text);
-  emit("hud_line", { player, source: "turnier", order: 5, content: ["§6", TILES.lance, " §f", t("kaw.tourney.bar", one.round + 1, one.pass + 1, join("§a", String(one.sp), "§f"), join("§c", String(one.sk), "§f"), nameOf(opponent(one)))] });
+  const foe = opponent(one), realm = foe?.r && realmOf(foe.r);
+  emit("plain_bar", { player, source: "turnier", order: 5, content: [TILES.lance, " ", t("kaw.tourney.bar", one.round + 1, one.pass + 1, one.sp, one.sk, nameOf(foe))], color: realm ? barColor(realm) : "yellow",
+    share: (one.sp + 1) / (one.sp + one.sk + 2), notches: 0 });
 }
 const shown = new Map();
 const COLORS = [[0xf2c23a, 0xffffff], [0xc0392b, 0xf2c23a], [0x2e5cb8, 0xffffff], [0xffffff, 0xf2c23a], [0x3a9d4f, 0xf2c23a]];

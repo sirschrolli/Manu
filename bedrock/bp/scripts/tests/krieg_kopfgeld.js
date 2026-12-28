@@ -80,6 +80,10 @@ probe("Kopfgeld: Steckbrief und Lager", async ({ ok, equal, player, dimension, a
   ok(!!chief && near.length >= 3 && near.length <= 5, `Bande: ${near.length}`);
   equal([camp.Feuer, camp.Kiste], ["minecraft:campfire", "minecraft:chest"], "Feuer und Kiste");
   ok(camp.Beute && camp.Beute.emptySlotsCount < camp.Beute.size, "die Kiste ist leer");
+  // zwei niedrige Zelte aus Wolltreppen, der First aus Stufen – wie in Java
+  const part = (dx, dy, dz) => dimension.getBlock({ x: gang.x + dx, y: gang.y + dy, z: gang.z + dz }), stair = (...p) => [part(...p)?.typeId, part(...p)?.permutation.getState("weirdo_direction")];
+  equal([stair(-3, 0, -4), stair(-1, 0, -2), part(-2, 1, -3)?.typeId, stair(2, 0, -2), stair(4, 0, 0), part(3, 1, -1)?.typeId, part(-2, 0, -3)?.typeId, part(3, 1, 3)?.typeId],
+    [["minecraft:brown_wool_stairs", 2], ["minecraft:brown_wool_stairs", 3], "minecraft:brown_wool_slab", ["minecraft:light_gray_wool_stairs", 0], ["minecraft:light_gray_wool_stairs", 1], "minecraft:light_gray_wool_slab", "minecraft:red_carpet", "minecraft:lantern"], "Zelte, Decke und Laterne");
   // fällt der Hauptmann, bleibt sein Ring
   for (const e of near) if (e.id !== gang.captain) e.remove();
   chief.addTag("kaw_quest_gang");                                           // (der ergibt sich nicht)
@@ -133,10 +137,14 @@ probe("Kopfgeld: Fesseln und Kerker", async ({ ok, equal, player, dimension, at,
   }
   await wait(20);
   const behind = flat(bandit.location, me.location);
-  say("abgeführt", { ich: me.location, er: bandit.location, Abstand: behind, Leine: bandit.getComponent("minecraft:leashable")?.isLeashed });
+  const chain = ["x", "y", "z"].map(k => bandit.getProperty(`kingdomsatwar:chain_${k}`)), off = ["x", "y", "z"].map((k, i) => (((chain[i] - me.location[k]) % 128) + 192) % 128 - 64);
+  say("abgeführt", { ich: me.location, er: bandit.location, Abstand: behind, Kette: off.map(v => v.toFixed(2)) });
   ok(behind < 5, `er bleibt zurück: ${behind.toFixed(1)}`);
+  // an der Eisenkette (die zeichnet er selbst), nicht am Strick des Spiels
+  equal([bandit.getProperty("kingdomsatwar:chain"), !!bandit.getComponent("minecraft:leashable")?.isLeashed, Math.hypot(off[0], off[2]) < 0.6 && off[1] > 0.8 && off[1] < 1.3], [1, false, true], `die Kette liegt in seiner Hand (${off})`);
   equal(deliver(me, ledger), 1, "abgeliefert");
   await wait(30);
+  equal(bandit.getProperty("kingdomsatwar:chain"), 0, "im Kerker ohne Kette");
   equal([captiveOf(bandit)?.s, bandit.getProperty("kingdomsatwar:rest"), prisoners(dimension, ledger).length, freeBunks(dimension, ledger).length], [JAILED, 2, 1, 1], "sitzt auf der Pritsche");
   equal([...reported, intruder({ owner: me.id }, bandit)], [true, false, false], "die Wache meldet ihn nur, solange er frei ist");
   ok(flat(bandit.location, { x: at.x - 8.5, z: at.z - 8.5 }) < 0.6 && bandit.location.y - at.y < 0.8, `sitzt bei ${JSON.stringify(bandit.location)}`);
@@ -215,6 +223,33 @@ probe("Piraten", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(freeBandits(dimension, at, 40).length, 0, "Piraten sind keine Räuber für den Kerker");
   for (const e of [chief, ...crew]) if (e.isValid) e.remove();
   ok(all("kingdomsatwar:pirate_captain").length === 0, "");
+}, { seconds: 40 });
+
+// Hinter einer Mauer sehen sie den Spieler nicht; auf den Ruf des anderen kommen sie trotzdem – und ohne dass sie dafür selbst einen Hieb abbekämen
+probe("Räuber rufen einander", async ({ ok, player, dimension, at, wait }) => {
+  const { me } = await player({ at: { x: at.x - 8.5, y: at.y, z: at.z + 0.5 } });
+  me.addEffect("resistance", 20000, { amplifier: 255, showParticles: false });
+  dimension.runCommand(`fill ${at.x + 4} ${at.y} ${at.z - 3} ${at.x + 4} ${at.y + 3} ${at.z + 3} stone`);
+  for (const [kind, other] of [["bandit_archer", "bandit"], ["pirate", "pirate"]]) {
+    const man = dimension.spawnEntity(`kingdomsatwar:${kind}`, { x: at.x + 1.5, y: at.y, z: at.z + 0.5 }), mate = dimension.spawnEntity(`kingdomsatwar:${other}`, { x: at.x + 7.5, y: at.y, z: at.z + 0.5 });
+    if (kind !== "pirate") man.setDynamicProperty("kaw:yields", false);
+    let struck = 0, took, gone;
+    const trail = [], start = system.currentTick, mark = () => mate.isValid && [mate.location.x - at.x, mate.location.y - at.y, mate.location.z - at.z].map(v => Math.round(v * 10) / 10);
+    const watch = world.afterEvents.entityHurt.subscribe(e => void (e.hurtEntity.id === mate.id && struck++));
+    const loss = world.beforeEvents.entityRemove.subscribe(({ removedEntity: e }) => void (e.id === mate.id && !gone && (gone = { Tick: system.currentTick - start, wo: { ...e.location }, Leben: health(e)?.currentValue, von: new Error().stack?.split("\n").slice(1, 6).join(" < ") })));
+    await wait(3);
+    hurt(man, 1, me);
+    for (let i = 1; i <= 36 && !took; i++) {
+      await wait(5);
+      if (i % 4 === 0) trail.push(mark());
+      if (mate.isValid && flat(mate.location, me.location) < 4.5) took = i * 5;
+    }
+    world.afterEvents.entityHurt.unsubscribe(watch);
+    world.beforeEvents.entityRemove.unsubscribe(loss);
+    say("gerufen", { wer: other, Ticks: took ?? null, Hiebe: struck, Weg: trail, fort: gone ?? null });
+    ok(took && !struck, `${other} kommt nicht auf den Ruf (${took} Ticks, ${struck} Hiebe): ${JSON.stringify(mark())}`);
+    for (const e of [man, mate]) if (e.isValid) e.remove();
+  }
 }, { seconds: 40 });
 
 probe("Räuber: Axt oder Steinschwert", async ({ ok, equal, player, dimension, at, wait }) => {

@@ -45,7 +45,9 @@ export function openPoster(player, stack) {
   if (pictured(player)) return showPoster(player, wanted, player.dimension.id === OVER, () => openPoster(player, stack));
   if (!wanted) return list(player, { title: W("title"), body: t("item.kingdomsatwar.wanted_poster.blank"), entries: [] });
   const over = player.dimension.id === OVER, [stamp, color] = wanted.state >= BROKEN ? STAMP[wanted.state] : [];
-  const state = join(wanted.state === CLOSED ? "§a" : "§c", W(`state.${STATE[wanted.state] ?? "unknown"}`)), camp = over && wanted.state >= WAITING && wanted.state < BROKEN && W("camp", wayTo(player.location, wanted));
+  const state = join(wanted.state === CLOSED ? "§a" : "§c", W(`state.${STATE[wanted.state] ?? "unknown"}`));
+  // wo das Lager liegt: Richtung und Entfernung von hier, darunter die Stelle selbst
+  const camp = lines(over && W("camp", wayTo(player.location, wanted)), join("§8", W("coords", Math.floor(wanted.x), Math.floor(wanted.z)), "§r"));
   if (drawn(player)) {
     // gezeichnet hängt er da wie in Java: sein Bild, der Name, das Kopfgeld – und quer darüber der Stempel
     return list(player, {

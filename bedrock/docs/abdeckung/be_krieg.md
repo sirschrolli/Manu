@@ -1,6 +1,6 @@
 | Kapitel | Stand | was anders ist als in Java |
 |---|---|---|
-| Neu in 3.7.7: Verkleidung | fertig | Wie in Java täuscht nur, was am Schneidertisch genau das Wappen des Reichs bekommen hat (nach seinem Banner: Beute eines Hauptmanns oder von einer Burg); Stücke aus Fassungen bis 1.0.14 zählen noch nach der Farbe. Zu sehen ist auf der Kleidung nur die Farbe, das Wappen steht in der Beschreibung. |
+| Neu in 3.7.7: Verkleidung | fertig | Ein Banner mit dem Wappen eines Reichs (Beute eines Hauptmanns oder von einer Burg) kommt am Schneidertisch wie in Java auf die Kleidung. Wer nur ein einfarbiges Banner hat, sucht sich das Wappen dort aus; ohne Wappen genügt den Wachen die Farbe des Banners. |
 | Neu in 3.2.4: Kerker und Lösegeld | fertig | Das Kerkerbuch ist eine Liste mit den Bildern der Gefangenen. |
 | Neu in 3.2.0: Burgmodule | fertig | Gehört zur Siedlung: der Burgplan aus dem Fenster „Bauen“, die Bausteine rasten um das Banner ein. |
 | Neu in 3.1.3: Piraten | fertig | Die Namen der Kapitäne stehen nur auf Deutsch über dem Kopf (Bedrock übersetzt Namensschilder nicht). |

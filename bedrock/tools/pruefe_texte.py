@@ -20,7 +20,9 @@ from kaw import devices, jsonui, wording  # noqa: E402
 SAMPLES = Path(os.environ.get("BEDROCK_SAMPLES", "/home/claude/mojang/bedrock-samples"))
 HOLE = re.compile(r"%(?:(\d)\$)?[sd]")
 #: Was nur der Spielleiter sieht, darf Koordinaten nennen – und der Spion: Wo die Burg genau steht, verraten wie in Java die gestohlenen Kriegspläne
-COORDS, MASTER = re.compile(r"\b[xXzZ]:? ?%|\((?:%s, ){1,2}%s\)|\((?:bei |at )?%s,? %s,? %s\)|\b(?:bei|at) %s ?[/,] ?%s"), re.compile(r"^(?:kaw\.admin\.|kaw\.\w+\.admin\.|commands\.|kaw\.war\.spy\.where$)")
+#: (Steckbrief und Turniertafel nennen beides: die Stelle wie in Java und daneben Richtung und Entfernung)
+COORDS, MASTER = re.compile(r"\b[xXzZ]:? ?%|\((?:%s, ){1,2}%s\)|\((?:bei |at )?%s,? %s,? %s\)|\b(?:bei|at) %s ?[/,] ?%s"), re.compile(r"^(?:kaw\.admin\.|kaw\.\w+\.admin\.|commands\.|kaw\.war\.spy\.where$"
+    r"|gui\.kingdomsatwar\.wanted\.coords$|item\.kingdomsatwar\.wanted_poster\.camp$|tourney\.kingdomsatwar\.refused\.blocked$)")
 RAW = re.compile(r"\bundefined\b|\bnull\b|\[object|\bNaN\b|\bTODO\b|\bFIXME\b|\b[Ll]orem\b|\((?:[A-Z]|F\d{1,2})\)|\bF3\b|\w\(s\)|\w/\w+e\b(?= )")
 KEYISH = re.compile(r"(?<![\w/:.-])(?:kaw|gui|message|hero|item|block|entity|tile|lore|book|quest|screen|kitchen)\.[a-z_]+\.[a-z_.]+\b")
 #: (gesperrt geschrieben – „K A P I T E L   I V“ – gehören zwischen zwei Wörter drei)

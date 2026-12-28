@@ -40,6 +40,8 @@ probe("Turnier: Regeln", async ({ ok, equal, player, dimension, at, wait }) => {
   dimension.setBlockType({ x: at.x + 2, y: at.y + 1, z: at.z - 6 }, "stone");
   const where = p => p && [p.x - at.x, p.y - at.y, p.z - at.z];
   equal(where(obstruction(dimension, l)), [2, 1, -6], "ein Block in der Bahn");
+  const no = JSON.stringify(refusal(dimension, board, me)?.text ?? "");
+  ok(no.includes("tourney.kingdomsatwar.refused.blocked") && [at.x + 2, at.y + 1, at.z - 6].every(n => no.includes(String(n))), `die Absage nennt die Stelle: ${no}`);
   dimension.setBlockType({ x: at.x + 2, y: at.y + 1, z: at.z - 6 }, "air");
   dimension.setBlockType({ x: at.x - 1, y: at.y - 1, z: at.z + 3 }, "air");
   equal(where(obstruction(dimension, l)), [-1, -1, 3], "ein Loch in der Bahn");

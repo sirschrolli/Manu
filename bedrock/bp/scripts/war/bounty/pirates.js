@@ -1,9 +1,9 @@
 // Piraten (Java: entity/pirate): Sie halten zusammen – sieht einer einen Feind, kommen alle in seiner Nähe. Ihr Kapitän trägt einen Namen und hetzt die ganze
 // Mannschaft auf den ersten, den er entdeckt. Ergeben würde sich keiner. Bucht und Schiff mit ihren Schätzen stellt world/ in die Welt.
 import { emit } from "../../core/bus.js";
-import { alive, nearestPlayer } from "../../core/combat.js";
+import { nearestPlayer } from "../../core/combat.js";
 import { everyone } from "../../core/everyone.js";
-import { all, kind } from "../../core/kinds.js";
+import { kind } from "../../core/kinds.js";
 import { clear } from "../../core/ray.js";
 import { book } from "../../core/store.js";
 import { t, tell } from "../../core/text.js";
@@ -11,8 +11,9 @@ import { guard } from "../../core/time.js";
 import { pick } from "../../core/vec.js";
 import { world } from "@minecraft/server";
 import { placeAt } from "../../world/places.js";
+import { PIRATES, rouse } from "./captive.js";
 
-const PIRATE = "kingdomsatwar:pirate", CAPTAIN = "kingdomsatwar:pirate_captain", CALL = 28;
+const CAPTAIN = "kingdomsatwar:pirate_captain", CALL = 28;
 /** Namensschilder kann das Spiel nicht übersetzen. */
 const NAMES = ["Kapitän Rotbart", "Kapitän Einauge", "Kapitän Haifischzahn", "Kapitän Pulverfass", "Kapitän Salzbart", "Kapitän Kielholer", "Kapitän Krummsäbel", "Kapitän Galgenstrick"];
 const christen = captain => {
@@ -38,13 +39,8 @@ kind(CAPTAIN, {
   },
   die: captain => shout(captain, "death"),
 });
-/** Hetzt die Mannschaft auf jemanden: Ein Hieb, der nicht wehtut, macht jeden zornig – ihr Ziel wählt das Spiel danach selbst. */
-export function rally(captain, player) {
-  for (const mate of all(PIRATE)) {
-    if (mate.dimension.id !== captain.dimension.id || !alive(mate) || Math.hypot(mate.location.x - captain.location.x, mate.location.y - captain.location.y, mate.location.z - captain.location.z) > CALL) continue;
-    mate.applyDamage(0.01, { cause: "entityAttack", damagingEntity: player });
-  }
-}
+/** Hetzt die Mannschaft auf jemanden – auch die unter Deck, die ihn nicht sehen. */
+export const rally = (captain, player) => rouse(captain, player, PIRATES, CALL);
 // Der vergrabene Schatz: Den Fortschritt bekommt wie in Java, wer ihn als Erster öffnet – die Truhe gibt es nur einmal, gleich wer die Karte hatte
 const plundered = book("kaw:treasure_isles", () => ({}));
 /** `place`: die Insel. Gibt zurück, ob er der Erste war. */

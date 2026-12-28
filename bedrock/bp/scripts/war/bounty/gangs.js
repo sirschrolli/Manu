@@ -132,7 +132,8 @@ loreLines("Steckbrief", 20, stack => {
   if (stack.typeId !== POSTER && stack.typeId !== RING) return [];
   const wanted = wantedOn(stack);
   if (!wanted) return stack.typeId === POSTER ? [join("§7", t("item.kingdomsatwar.wanted_poster.blank"))] : [];
-  const lines = [join("§6", stack.typeId === POSTER ? t("item.kingdomsatwar.wanted_poster.name", gangName(wanted)) : t("item.kingdomsatwar.captain_ring.of", gangName(wanted))), join("§7", t("item.kingdomsatwar.wanted_poster.reward"), " ", money(wanted.reward))];
+  const lines = [join("§6", stack.typeId === POSTER ? t("item.kingdomsatwar.wanted_poster.name", gangName(wanted)) : t("item.kingdomsatwar.captain_ring.of", gangName(wanted))),
+    ...(stack.typeId === POSTER ? [join("§7", t("item.kingdomsatwar.wanted_poster.camp", Math.floor(wanted.x), Math.floor(wanted.z)))] : []), join("§7", t("item.kingdomsatwar.wanted_poster.reward"), " ", money(wanted.reward))];
   if (wanted.loot > 0) lines.push(join("§7", t("item.kingdomsatwar.wanted_poster.loot"), " ", money(wanted.loot)));
   lines.push(stack.typeId === RING ? join("§8", t("item.kingdomsatwar.captain_ring.hint")) : wanted.state === CLOSED ? join("§a", t("item.kingdomsatwar.wanted_poster.done")) : join("§8", t("kaw.bounty.poster.hint")));
   return lines;

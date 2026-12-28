@@ -2,6 +2,7 @@
 
   entities/bandit, bandit_archer, bandit_captain    ihr Kämpfen und Umherstreifen als Gruppe „kaw:wild“, die ein Script abschaltet, wenn sie sich ergeben;
                                                     „kaw:bound“ geht an der Kette, „kaw:gang“ bleibt beim Lager
+  entities/… und pirate, pirate_captain             „kaw:alarm“: Einer hat ihn gerufen, er kommt, auch wenn er den Spieler nicht sieht
   entity/…                                          Haltungen der Hände (ergeben, gefesselt) und Sitzen wie bei den Soldaten
   textures/kaw/gui/wanted/<art>_<gesicht>           ihre Gesichter auf Pergament, für Steckbriefe und Kerkerbuch"""
 import json
@@ -9,6 +10,7 @@ import json
 import numpy as np
 from PIL import Image
 
+from . import chainleash
 from .war import looks, save
 
 STEP = 57
@@ -17,8 +19,32 @@ LIVELY = ("minecraft:behavior.melee_box_attack", "minecraft:behavior.ranged_atta
           "minecraft:behavior.hurt_by_target", "minecraft:behavior.nearest_attackable_target", "minecraft:behavior.look_at_target", "minecraft:shooter", "minecraft:despawn", "minecraft:pushable_by_entity")
 
 
+PIRATES = ("pirate", "pirate_captain")
+#: Ruft einer die anderen, kommen sie auch zu einem Spieler, den sie selbst nicht sehen (Java: HurtByTargetGoal.setAlertOthers, PirateEntity.call, BanditCaptain.setTarget; hier
+#: war/bounty/captive.js, `rouse`). Nach zwölf Sekunden zählt wieder nur, wen sie sehen. (Eine zweite Zielwahl neben der eigenen: Die bleibt stehen, wenn die Gruppe wieder geht.)
+ALARM = {"minecraft:behavior.nearest_prioritized_attackable_target": {"priority": 1, "within_radius": 36, "must_see": False, "persist_time": 8, "entity_types": [
+             {"filters": {"test": "is_family", "subject": "other", "value": "player"}, "max_dist": 36, "priority": 0}]},
+         "minecraft:timer": {"looping": False, "time": 12, "time_down_event": {"event": "kaw:calm", "target": "self"}}}
+
+
 def touchable(text: str) -> dict:
     return {"interactions": [{"on_interact": {"filters": {"test": "is_family", "subject": "other", "value": "player"}, "event": "kaw:touch", "target": "self"}, "interact_text": text}]}
+
+
+def rallies(entity: dict) -> None:
+    """Einer für alle: Wer geschlagen wird, ruft die anderen (`alert_same_type` kennt das Spiel nicht mehr)."""
+    groups, events = entity.setdefault("component_groups", {}), entity.setdefault("events", {})
+    groups["kaw:alarm"] = ALARM
+    events["kaw:alarm"] = {"add": {"component_groups": ["kaw:alarm"]}}
+    events["kaw:calm"] = {"remove": {"component_groups": ["kaw:alarm"]}}
+
+
+def crews(ctx) -> None:
+    for name in PIRATES:
+        path = f"entities/{name}.json"
+        data = json.loads((ctx.bp / path).read_text(encoding="utf-8"))
+        rallies(data["minecraft:entity"])
+        ctx.rewrite("bp", path, data)
 
 
 def minds(ctx) -> None:
@@ -26,6 +52,7 @@ def minds(ctx) -> None:
         path = f"entities/{name}.json"
         data = json.loads((ctx.bp / path).read_text(encoding="utf-8"))
         entity = data["minecraft:entity"]
+        rallies(entity)
         parts, groups, events = entity["components"], entity.setdefault("component_groups", {}), entity.setdefault("events", {})
         wild = groups.setdefault("kaw:wild", {})
         for key in LIVELY:
@@ -76,6 +103,8 @@ def portraits(ctx) -> None:
 
 def run(ctx) -> None:
     minds(ctx)
+    crews(ctx)
     looks(ctx, list(BANDITS), layered=False)
+    chainleash.run(ctx, BANDITS)
     portraits(ctx)
     ctx.report("drei Arten von Räubern, neun Gesichter")

@@ -3,7 +3,7 @@
 import { onDamage } from "../../core/damage.js";
 import { all } from "../../core/kinds.js";
 import { chance, dist, rand } from "../../core/vec.js";
-import { BANDITS, captiveOf } from "../../war/bounty/captive.js";
+import { BANDITS, PIRATES, captiveOf, rouse } from "../../war/bounty/captive.js";
 import { beast } from "../fight.js";
 import { foeOf, remember } from "../foes.js";
 import { snd } from "../fx.js";
@@ -37,6 +37,7 @@ beast(PIRATE, {
   think(f, foe) {
     if (!foe || foe.id === f.data.called) return;
     f.data.called = foe.id;
+    if (foe.typeId === "minecraft:player") return rouse(f.mob, foe, PIRATES, 16);
     for (const mate of all(PIRATE)) if (mate.id !== f.id && mate.dimension.id === f.dimension.id && dist(mate.location, f.mob.location) <= 16) remember(mate, foe);
   },
 });

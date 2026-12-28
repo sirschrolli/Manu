@@ -13,11 +13,10 @@ import { every } from "../../core/time.js";
 import { search } from "../../core/walk.js";
 import { worldOption } from "../../core/world_options.js";
 import { ground as dry } from "../../story/ambush.js";
-import { bar as cells } from "../../story/icons.js";
 import { allTowns, dragonFoes, dragonsDefend, ownTownOf, townPlunder, townStore, townTier } from "../links.js";
 import { everyFighter, fighterOf, roomFor } from "../fighter.js";
 import { enemies } from "./lords.js";
-import { has, raidFactor, realmOf, seatOf, shortName } from "./realms.js";
+import { barColor, has, raidFactor, realmOf, seatOf, shortName } from "./realms.js";
 import { atWar, isConquered, wars } from "./state.js";
 import { chores, falls, keep, muster, vanish, warriorsOf } from "./warriors.js";
 import { rules } from "../siege/impacts.js";
@@ -129,16 +128,21 @@ function defended(raid) {
   return everyone().some(p => p.dimension.id === raid.dim && alive(p) && p.getGameMode() !== "Spectator" && close(p.location) && atWar(raid.realm, p.id))
     || [...everyFighter()].some(f => f.me && f.side.lord && f.entity.isValid && f.entity.dimension.id === raid.dim && close(f.entity.location) && atWar(raid.realm, f.side.lord));
 }
+/** Heerhaufen -> wer seine Leiste oben sieht. */
+const shown = new Map();
+/** Die Leiste oben (hero/hud): wie viele noch stehen, in der Farbe des Reichs, mit zehn Kerben. Wer sich vom Banner entfernt, bei dem verschwindet sie. */
 function bar(raid, left) {
-  const realm = realmOf(raid.realm), part = raid.total ? left / raid.total : 0;
-  for (const player of near(raid)) {
-    emit("hud_line", { player, source: raid.id, order: 5, content: [realm.sign, " §c", t(raid.home ? "raid.kingdomsatwar.bar.retreat" : "raid.kingdomsatwar.bar", shortName(realm), left, raid.total), " ", cells(part, 8, "red")] });
-  }
+  const realm = realmOf(raid.realm), here = near(raid), before = shown.get(raid.id) ?? [];
+  shown.set(raid.id, here.map(player => player.id));
+  for (const player of everyone()) if (before.includes(player.id) && !here.includes(player)) emit("plain_bar", { player, source: raid.id });
+  const content = [t(raid.home ? "raid.kingdomsatwar.bar.retreat" : "raid.kingdomsatwar.bar", shortName(realm), left, raid.total)];
+  for (const player of here) emit("plain_bar", { player, source: raid.id, order: 5, content, color: barColor(realm), share: raid.total ? left / raid.total : 0, notches: 10 });
 }
 function end(raid, how) {
   store.data.raids = raids().filter(r => r !== raid);
   store.touch();
-  for (const player of everyone()) emit("hud_line", { player, source: raid.id });
+  shown.delete(raid.id);
+  for (const player of everyone()) emit("plain_bar", { player, source: raid.id });
   emit("raid", { phase: "end", won: how === "won", players: near(raid) });
 }
 function victory(raid, town) {

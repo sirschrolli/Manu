@@ -11,14 +11,13 @@ import { isFirm } from "../../world/ground.js";
 import { Dice } from "../../world/random.js";
 import { CAMPED, OVER, WAITING, gangs, save } from "./gangs.js";
 
-const APPROACH = 160, SIZE = 7, GANG = "kaw:gang";
+const APPROACH = 160, SIZE = 4, GANG = "kaw:gang";
 const block = (id, states) => BlockPermutation.resolve(`minecraft:${id}`, states);
 
 /** Räumt den Platz: was darüber wächst, fort; Löcher aufgefüllt; der Boden festgetreten. */
 function level(dimension, center, dice) {
   fell(dimension, center, SIZE);
   for (let dx = -SIZE; dx <= SIZE; dx++) for (let dz = -SIZE; dz <= SIZE; dz++) {
-    if (dx * dx + dz * dz > (SIZE + 0.6) ** 2) continue;
     const top = ground(dimension, center.x + dx, center.z + dz), at = y => ({ x: center.x + dx, y, z: center.z + dz });
     const skin = top && dimension.getBlock(at(top.y - 1))?.typeId, sandy = /sand$/.test(skin ?? "");
     for (let y = 0; y < 7; y++) {
@@ -28,38 +27,34 @@ function level(dimension, center, dice) {
     for (let y = -1; y >= -4 && center.y + y >= dimension.heightRange.min; y--) {
       const found = dimension.getBlock(at(center.y + y));
       if (!found || y < -1 && isFirm(found)) break;
-      found.setType(y < -1 ? (sandy ? skin : "minecraft:dirt") : Math.max(Math.abs(dx), Math.abs(dz)) <= 2 && !sandy && dice.next() < 0.6 ? (dice.next() < 0.5 ? "minecraft:coarse_dirt" : "minecraft:grass_path") : skin ?? "minecraft:grass_block");
+      found.setType(y < -1 ? (sandy ? skin : "minecraft:dirt") : Math.max(Math.abs(dx), Math.abs(dz)) <= 2 && !sandy && dice.next() < 0.625 ? (dice.next() < 0.6 ? "minecraft:coarse_dirt" : "minecraft:grass_path") : skin ?? "minecraft:grass_block");
     }
   }
 }
-/** Ein Zelt aus Wolle, drei Blöcke lang, First längs oder quer; innen Stroh und eine Decke. */
+/** Ein niedriges Zelt, drei Blöcke lang: zwei Dachreihen aus Wolltreppen, oben der First aus Stufen; innen eine Schlafdecke. `along`: der First läuft von West nach Ost, sonst von Nord nach Süd. */
 function tent(set, x, z, along, cloth, blanket) {
-  const wool = block(`${cloth}_wool`), put = (i, side, y) => set(x + (along ? i : side), y, z + (along ? side : i), wool);
+  const put = (i, side, y, permutation) => set(x + (along ? i : side), y, z + (along ? side : i), permutation);
   for (let i = -1; i <= 1; i++) {
-    put(i, 0, 2);
-    for (const side of [-1, 1]) {
-      put(i, side, 1);
-      put(i, side * 2, 0);
-    }
+    for (const side of [-1, 1]) put(i, side, 0, block(`${cloth}_wool_stairs`, { weirdo_direction: (along ? 2 : 0) + (side > 0 ? 1 : 0), upside_down_bit: false }));      // (0 Osten, 1 Westen, 2 Süden, 3 Norden)
+    put(i, 0, 1, block(`${cloth}_wool_slab`, { "minecraft:vertical_half": "bottom" }));
   }
-  set(x + (along ? 1 : 0), 0, z + (along ? 0 : 1), block("hay_block"));
   set(x, 0, z, block(`${blanket}_carpet`));
 }
 /** Baut das Lager, so nah wie möglich an der gemeinten Stelle; gibt die Mitte zurück – oder nichts, wenn dort noch nicht alles geladen ist. */
 export function build(dimension, camp, seed) {
-  const center = clearing(dimension, camp.x, camp.z, SIZE - 1, 60, true), { min, max } = dimension.heightRange;
+  const center = clearing(dimension, camp.x, camp.z, SIZE, 60, true), { min, max } = dimension.heightRange;
   if (!center || center.y + 8 > max || center.y - 5 < min) return undefined;
   const dice = new Dice(0x1a6e, seed), set = (dx, dy, dz, permutation) => dimension.setBlockPermutation({ x: center.x + dx, y: center.y + dy, z: center.z + dz }, permutation);
   level(dimension, center, dice);
   set(0, 0, 0, block("campfire", { "minecraft:cardinal_direction": "north", extinguished: false }));
   set(-2, 0, 0, block("stripped_spruce_log", { pillar_axis: "z" }));
   set(0, 0, 2, block("stripped_spruce_log", { pillar_axis: "x" }));
-  tent(set, -1, -4, true, "brown", "red");
-  tent(set, 4, 1, false, "light_gray", "green");
+  tent(set, -2, -3, true, "brown", "red");
+  tent(set, 3, -1, false, "light_gray", "green");
   set(-3, 0, 2, block("chest", { "minecraft:cardinal_direction": "east" }));
   set(-3, 0, 3, block("barrel", { facing_direction: 1 }));
-  set(1, 0, 4, block("spruce_fence"));
-  set(1, 1, 4, block("lantern", { hanging: false }));
+  set(3, 0, 3, block("spruce_fence"));
+  set(3, 1, 3, block("lantern", { hanging: false }));
   dimension.runCommand(`loot insert ${center.x - 3} ${center.y} ${center.z + 2} loot "chests/site/bounty_hideout"`);
   return center;
 }
@@ -83,8 +78,8 @@ export function captain(dimension, gang, at) {
 /** Namensschilder kann das Spiel nicht übersetzen: der Vorname und sein Beiname auf Deutsch. */
 const EPITHETS = ["der Rote", "der Schwarze", "der Krumme", "der Einäugige", "der Narbige", "der Hinkende", "der Graue", "der Zahnlose", "der Blutige", "der Stumme", "der Lange", "der Fuchs", "der Wolf", "Eisenfaust"];
 export const nameTagOf = gang => `§c${gang.first} ${EPITHETS[gang.epithet % 14]}`;
-/** Wo der Hauptmann steht und wo seine Leute, von der Mitte des Lagers aus. */
-export const CHIEF = [1.5, 0.5], SPOTS = [[-1, -1.4], [1.6, -1.4], [-1.4, 3], [2, 3]];
+/** Wo der Hauptmann steht und wo seine Leute, von der Mitte des Lagers aus: am Feuer, neben den Zelten. */
+export const CHIEF = [1.5, 1.5], SPOTS = [[-1, -1], [2, 1], [-1, 2], [1, 3]];
 export function settleCamp(dimension, gang) {
   const center = build(dimension, gang, gang.id);
   if (!center) return undefined;
