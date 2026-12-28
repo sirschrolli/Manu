@@ -10,8 +10,6 @@ from .common import MOD, ROOT
 JAVA = ROOT / "src/main/java/io/github/sirschrolli/kingdomsatwar"
 #: Wirkungen von Java, die es in Bedrock nicht gibt -> das Nächste (Glück: eigene Wirkung aus core/effects.js)
 EFFECTS = {"dolphins_grace": "kingdomsatwar:dolphins_grace", "luck": "kingdomsatwar:luck", "glowing": "kingdomsatwar:glowing"}
-#: Fenstermuster, die wir nicht nachbauen (keine religiösen Zeichen)
-NO_WINDOW = {"cross"}
 
 
 class Names:
@@ -186,8 +184,7 @@ def forge(ctx) -> int:
 
 def glass(ctx) -> int:
     text = source("glass/WindowPattern.java")
-    patterns = [{"id": a.lower(), "ground": b.lower(), "figure": c.lower()} for a, b, c in re.findall(r"^\s{4}([A-Z]+)\(DyeColor\.(\w+), DyeColor\.(\w+)\)", text, re.M)
-                if a.lower() not in NO_WINDOW]
+    patterns = [{"id": a.lower(), "ground": b.lower(), "figure": c.lower()} for a, b, c in re.findall(r"^\s{4}([A-Z]+)\(DyeColor\.(\w+), DyeColor\.(\w+)\)", text, re.M)]
     write(ctx, "glass", "Glasbank: je Muster aus einer Glasscheibe und zwei Farbstoffen (Grund und Motiv) BATCH Fenster je Griff.", PATTERNS=patterns, BATCH=4)
     return len(patterns)
 

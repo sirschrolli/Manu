@@ -179,88 +179,9 @@ def glyphs(ctx, emblems, coats: dict) -> tuple:
     return {name: chr(0xE700 + i) for i, name in enumerate(ARMS)}, {name: chr(0xE740 + i) for i, name in enumerate(TILES)} | {name: chr(0xE750 + i) for i, name in enumerate(SIGNETS)}
 
 
-# ------------------------------------------------------------------------------------------------ Waffenröcke
-#: Was statt des Kreuzes auf den Waffenröcken steht: die Krone des eigenen Heers, eine Raute bei den kleinen Reichen
-SIGNS = {"crown": ["........", "........", ".#.##.#.", ".######.", ".######.", ".======.", "........"],
-         "lozenge": ["........", "...##...", "..####..", ".######.", ".=####=.", "..=##=..", "...==..."]}
-
-
-def tabard(image: Image.Image, sign: str) -> Image.Image:
-    """Malt ein Kreuz auf Brust und Rücken um (der Auftrag will keine); andere Zeichen bleiben, wie sie sind."""
-    far = lambda a, b: sum(abs(i - j) for i, j in zip(a[:3], b[:3]))
-    for x0 in (20, 32):
-        for y0 in (20, 36):
-            at = lambda x, y: image.getpixel((x0 + x, y0 + y))
-            field, bar = at(1, 1), at(3, 2)
-            if not bar[3] or far(field, bar) < 120 or far(at(1, 3), bar) > 90 or far(at(4, 5), bar) > 90 or far(at(6, 3), bar) > 90 or far(at(6, 1), field) > 90:
-                continue
-            for y in range(7):
-                for x in range(1, 7):
-                    if far(at(x, y), bar) < far(at(x, y), field):
-                        image.putpixel((x0 + x, y0 + y), field)
-                    mark = SIGNS[sign][y][x]
-                    if mark != ".":
-                        image.putpixel((x0 + x, y0 + y), bar if mark == "#" else (*(int(c * 0.78) for c in bar[:3]), 255))
-    return image
-
-
-#: Dieselbe Raute auf dem Umhang der Herrscher und Gesandten kleiner Reiche (links, oben auf dem Bogen)
-CAPE, CAPE_SIGN = (78, 5), ["..##..", ".####.", "######", "=####=", ".=##=.", "..==.."]
-
-
-def cape(image: Image.Image) -> Image.Image:
-    """Malt ein Kreuz auf dem Umhang um; die Wappentiere der großen Reiche bleiben, wie sie sind."""
-    if image.width < 128:
-        return image
-    far = lambda a, b: sum(abs(i - j) for i, j in zip(a[:3], b[:3]))
-    at = lambda x, y: image.getpixel((CAPE[0] + x, CAPE[1] + y))
-    field, bar = at(0, 0), at(2, 2)
-    if not bar[3] or far(field, bar) < 120 or any(far(at(*p), bar) > 60 for p in ((2, 0), (3, 5), (0, 2), (5, 3))) or any(far(at(*p), bar) < 100 for p in ((0, 0), (5, 0), (0, 5), (5, 5))):
-        return image
-    for y, row in enumerate(CAPE_SIGN):
-        for x, mark in enumerate(row):
-            image.putpixel((CAPE[0] + x, CAPE[1] + y), {".": field, "#": bar, "=": (*(int(c * 0.78) for c in bar[:3]), 255)}[mark])
-    return image
-
-
-def tabards(ctx) -> None:
-    for name, faces in (("swordsman", 4), ("knight", 2), ("shieldbearer", 3)):
-        for face in range(faces):
-            image = Image.open(ctx.source(f"assets/kingdomsatwar/textures/entity/soldier/{name}_{face + 1}.png")).convert("RGBA")
-            save(ctx, f"textures/kaw/entity/{name}/{face}", tabard(image, "crown"))
-    gold, dark, blue = (224, 180, 68, 255), (177, 133, 31, 255), (47, 80, 166, 255)
-    for name, left, top, erase in (("knight", 5, 10, [(6, 11), (9, 11)]), ("shieldbearer", 9, 10, [(11, 9), (8, 11), (14, 11), (11, 13), (11, 14)])):
-        egg = Image.open(ctx.source(f"assets/kingdomsatwar/textures/item/{name}_spawn_egg.png")).convert("RGBA")
-        for spot in erase:
-            egg.putpixel(spot, blue)
-        for y, row in enumerate(["#.##.#", "######", "======"] if name == "knight" else ["#.#.#", "#####", "====="]):
-            for x, mark in enumerate(row):
-                egg.putpixel((left + x, top + y), {"#": gold, "=": dark, ".": blue}[mark])
-        save(ctx, f"textures/kaw/item/{name}_spawn_egg", egg)
-
-
 # ------------------------------------------------------------------------------------------------ Soldaten
-#: Ein grünes Blatt (Heilkraut) statt des roten Kreuzes, das der Feldscher in Java auf der Schürze trägt
-LEAF = ["..gG", ".gGG", "gGGg", "sgg."]
-LEAF_TONES = {"g": (63, 138, 58, 255), "G": (108, 190, 84, 255), "s": (92, 74, 44, 255)}
-
-
-def surgeon(ctx) -> None:
-    for face in range(3):
-        image = Image.open(ctx.source(f"assets/kingdomsatwar/textures/entity/soldier/field_surgeon_{face + 1}.png")).convert("RGBA")
-        for top in (22, 38):
-            for y in range(4):
-                for x in range(4):
-                    image.putpixel((22 + x, top + y), LEAF_TONES.get(LEAF[y][x], (222, 218, 205, 255)))
-        save(ctx, f"textures/kaw/entity/field_surgeon/{face}", image)
-    egg = Image.open(ctx.source("assets/kingdomsatwar/textures/item/field_surgeon_spawn_egg.png")).convert("RGBA")
-    for y in range(11, 14):
-        for x in range(6, 10):
-            egg.putpixel((x, y), {"g": (47, 122, 46, 255), "G": (92, 176, 72, 255), "s": (92, 74, 44, 255)}.get(["..gG", ".gGg", "sGg."][y - 11][x - 6], (243, 239, 231, 255)))
-    save(ctx, "textures/kaw/item/field_surgeon_spawn_egg", egg)
-
-
-RANKS = ["veteran", "elite", "meister", "legende"]
+# (Waffenröcke, Feldscher, Tischtuch und Grenzstein kommen unverändert aus der Java-Mod: Seit Java 1.1 stehen dort Krone, Raute und Blatt statt der Kreuze.)
+RANKS =["veteran", "elite", "meister", "legende"]
 #: Was die Hände tun (Eigenschaft kingdomsatwar:hands, scripts/war/army/men.js) und wie jemand ruht (kingdomsatwar:rest)
 HANDS = ["none", "shield", "bow", "charge", "aim", "lance", "surrender", "bound", "work"]
 
@@ -340,7 +261,7 @@ def realm_looks(ctx) -> None:
                         break
                 key = f"c{n}_{wanted}"
                 if key not in paths:
-                    paths[key] = save(ctx, f"textures/kaw/entity/realm/{coat}/{role}_{wanted}", cape(tabard(Image.open(source).convert("RGBA"), "lozenge")))
+                    paths[key] = save(ctx, f"textures/kaw/entity/realm/{coat}/{role}_{wanted}", Image.open(source).convert("RGBA"))
                 order.append(key)
         client = json.loads(file.read_text(encoding="utf-8"))
         d = client["minecraft:client_entity"]["description"]
@@ -386,35 +307,9 @@ def banners(ctx, coats: dict) -> None:
         ctx.rewrite("bp", f"loot_tables/kaw/war/banner_{dye}.json", {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": "minecraft:banner", "weight": 1, "functions": [{"function": "set_data", "data": value}]}]}]})
 
 
-def table_cloth(ctx) -> None:
-    """Das Tuch vorn am Feldherrentisch: die Krone des Heers statt des goldenen Kreuzes auf Blau."""
-    image = Image.open(ctx.source("assets/kingdomsatwar/textures/block/recruitment_table_banner.png")).convert("RGBA")
-    left = image.getbbox()[0]                                              # acht mal acht Punkte, oben die goldene Borte, unten die Fransen
-    field, gold, dark = image.getpixel((left + 2, 1)), image.getpixel((left + 2, 0)), image.getpixel((left, 0))
-    edge = image.getpixel((left, 1))
-    for y, row in enumerate(["......", "#.##.#", "#.##.#", "######", "======", "......"], 1):
-        for x, mark in enumerate(f"|{row}|"):
-            image.putpixel((left + x, y), {"#": gold, "=": dark, ".": field, "|": edge}[mark])
-    save(ctx, "textures/kaw/block/recruitment_table_banner", image)
-
-
-def plain_shield(image: Image.Image) -> Image.Image:
-    """Der gemalte Schild auf der Vorderseite eines Grenzsteins, der noch niemandem gehört: die Krone des Heers statt des goldenen Kreuzes."""
-    gold = {(x, y) for x in range(5, 11) for y in range(7, 14) if image.getpixel((x, y))[0] > 170 and image.getpixel((x, y))[2] < 140}
-    light, dark = image.getpixel((7, 9)), image.getpixel((8, 11))
-    for x, y in gold:
-        image.putpixel((x, y), image.getpixel((5 if x < 8 else 10, 10)))
-    for y, row in enumerate(["#.##.#", "######", "======"], 9):
-        for x, mark in enumerate(row, 5):
-            if mark != ".":
-                image.putpixel((x, y), light if mark == "#" else dark)
-    return image
-
-
 def border_stones(ctx) -> None:
     """Auf beide breiten Seiten eines Grenzsteins kommt ein Schild mit dem Wappen des Landes davor (Java: BorderStoneRenderer). Welches, sagen die Zustände
     kaw:front und kaw:back (dazu …_more für die Nummern ab 16); sichtbar ist immer nur der eine Schild (die Reihenfolge: STONE_ARMS in data/war.js)."""
-    save(ctx, "textures/kaw/block/border_stone_front", plain_shield(Image.open(ctx.source("assets/kingdomsatwar/textures/block/border_stone_front.png")).convert("RGBA")))
     data = json.loads((ctx.rp / "models/blocks/border_stone.geo.json").read_text(encoding="utf-8"))
     block = json.loads((ctx.bp / "blocks/border_stone.json").read_text(encoding="utf-8"))
     bones, parts, visible = data["minecraft:geometry"][0]["bones"], block["minecraft:block"]["components"], {}
@@ -432,7 +327,7 @@ def border_stones(ctx) -> None:
     for side in ("front", "back"):
         states[f"kaw:{side}"] = {"values": {"min": 0, "max": 15}}
         states[f"kaw:{side}_more"] = {"values": {"min": 0, "max": 1}}
-    # in der Hand und im Inventar trägt er schon das Wappen des Heers (das Bild aus Java zeigt dort ein Kreuz)
+    # in der Hand und im Inventar trägt er schon das Wappen des Heers
     held = parts["minecraft:item_visual"]
     path = f"models/blocks/{held['geometry']['identifier'].removeprefix('geometry.kaw.block.')}.geo.json"
     shown = json.loads((ctx.rp / path).read_text(encoding="utf-8"))
@@ -451,15 +346,12 @@ def run(ctx):
     emblems, coats = heraldry.Emblems(ctx), heraldry.coats(ctx)
     shields(ctx, emblems, coats)
     signs, tiles = glyphs(ctx, emblems, coats)
-    surgeon(ctx)
-    tabards(ctx)
     ranks(ctx)
     controllers(ctx)
     looks(ctx, SOLDIERS)
     realm_looks(ctx)
     banners(ctx, coats)
     border_stones(ctx)
-    table_cloth(ctx)
     ctx.rewrite("bp", "scripts/data/war.js", "// Erzeugt von tools/kaw/war.py: was eine Waffe einem Kämpfer an Angriff gibt; die Zeichen der Wappen und der Reichskarte (rp/font/glyph_E7.png).\n"
               f"export const ATTACK = {json.dumps(values, separators=(',', ':'))};\n"
               f"export const ARMS = {json.dumps(signs, separators=(',', ':'), ensure_ascii=False)};\n"

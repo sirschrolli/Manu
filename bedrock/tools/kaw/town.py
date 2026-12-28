@@ -347,7 +347,6 @@ class Goods:
             return [name, count, {"dish": parts[f"{MOD}:dish"]}]
         if name == f"{MOD}:stained_window":
             state = parts.get("minecraft:block_state", {})
-            state["pattern"] = {"cross": "star"}.get(state.get("pattern"), state.get("pattern"))      # keine Kreuze
             more["window"] = [state.get("pattern"), state.get("ground"), state.get("figure")]
         for key in ("minecraft:enchantments", "minecraft:stored_enchantments"):
             if key in parts:

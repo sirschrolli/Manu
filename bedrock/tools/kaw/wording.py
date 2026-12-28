@@ -35,9 +35,9 @@ SAME = {
               (r"(catch zone grows by [\d.]+ ?%+) and (?=[\d.]+ luck\b)", r"\1 and you get ")],
 }
 #: Texte, die nur die Java-Mod braucht (Tasten, Koordinaten, „Mod Essential“): Hier sagt sie niemand, und so taucht auch keiner aus Versehen auf
-#: (auch das Wegkreuz und das Kreuzfenster: Hier stehen eine Weglaterne und ein Sternfenster, siehe story/riddle.js und blockstates.py)
+#: (auch das alte Rätsel vom Wegkreuz: Hier steht eine Weglaterne, siehe story/riddle.js)
 GONE = re.compile(r"^(?:gui\.kingdomsatwar\.(?:wanted\.coords|lobby\.invite\.hint)|hero\.kingdomsatwar\.(?:great_tree|huge_tree|zero_based)|reign\.kingdomsatwar\.spy\.plans\.where"
-                  r"|riddle\.kingdomsatwar\.(?:start|(?:from|name)\.wayside_cross|verse\.(?:wayside_cross|treasure)\.\d)|block\.kingdomsatwar\.stained_window\.cross|item\.kingdomsatwar\.wanted_poster\.camp|tourney\.kingdomsatwar\.refused\.blocked|vampire\.kingdomsatwar\.path\.reset)$")
+                  r"|riddle\.kingdomsatwar\.(?:start|(?:from|name)\.wayside_cross|verse\.(?:wayside_cross|treasure)\.\d)|item\.kingdomsatwar\.wanted_poster\.camp|tourney\.kingdomsatwar\.refused\.blocked|vampire\.kingdomsatwar\.path\.reset)$")
 
 
 def cased(found: str, word: str) -> str:

@@ -15,9 +15,7 @@ def tinted(pixels: np.ndarray, value: int) -> np.ndarray:
 
 # ==================================================================================================================== Buntglas
 def window_layers(images, pattern: str) -> dict:
-    """Die drei Schichten eines Musters (eigene Zeichnung oder das Bild der Java-Mod)."""
-    if pattern in blockart.WINDOWS:
-        return blockart.window(pattern)
+    """Die drei Schichten eines Musters: die Bilder der Java-Mod (seit Java 1.1 zeigt keins mehr ein Kreuz, aus „cross“ ist ein Baum geworden)."""
     return {k: images.frames(f"kingdomsatwar:block/window/{pattern}_{k}")[0] for k in ("ground", "figure", "lead")}
 
 

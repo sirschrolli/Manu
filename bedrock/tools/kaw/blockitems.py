@@ -69,8 +69,8 @@ FUEL = {"time_wood_blocks": 15, "time_wood_slabs": 7.5, "time_coal_block": 800, 
 COMPOST = {"low": 30, "low_medium": 50, "medium": 65, "medium_high": 85, "always_add_one": 100}
 #: Gegenstände, die man nur auf Wasser setzt
 ON_WATER = {"moon_lily"}
-#: Fenstermuster -> Farben, in denen das Fenster im Kreativ-Inventar liegt (Grund, Motiv); „rose“ ist der Gegenstand des Blocks selbst
-WINDOWS = {"rose": ("blue", "red"), "lily": ("blue", "yellow"), "shield": ("light_blue", "red"), "star": ("purple", "yellow"),
+#: Fenstermuster -> Farben, in denen das Fenster im Kreativ-Inventar liegt (Grund, Motiv); „rose“ ist der Gegenstand des Blocks selbst, „cross“ das Baumfenster
+WINDOWS = {"rose": ("blue", "red"), "lily": ("blue", "yellow"), "cross": ("red", "white"), "shield": ("light_blue", "red"), "star": ("purple", "yellow"),
            "sun": ("light_blue", "orange"), "moon": ("blue", "white"), "crown": ("purple", "red"), "dragon": ("green", "red"), "sword": ("red", "brown"),
            "lozenge": ("light_blue", "blue"), "frame": ("white", "blue")}
 #: Merkmale (Tags) der Gegenstände, nach denen Rezepte fragen – die von Minecraft; die der Mod kommen alle mit

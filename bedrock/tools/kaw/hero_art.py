@@ -44,21 +44,6 @@ def square(image: Image.Image, size: int = 0) -> Image.Image:
     return out
 
 
-def plain_shield(shield: Image.Image) -> Image.Image:
-    """Die Eiserne Haut ohne das Kreuzmuster auf dem Schild: Die hellen Leisten werden aus ihren Nachbarn übermalt."""
-    out = shield.copy()
-    for y in range(4, 20):                                           # die senkrechte Leiste
-        left, right = shield.getpixel((9, y)), shield.getpixel((12, y))
-        out.putpixel((10, y), mix(left, right, 1 / 3))
-        out.putpixel((11, y), mix(left, right, 2 / 3))
-    above, below = 8, 11                                             # die waagrechte
-    for x in range(4, 19):
-        a, b = out.getpixel((x, above)), out.getpixel((x, below))
-        for i, y in enumerate((9, 10), 1):
-            out.putpixel((x, y), mix(a, b, i / 3))
-    return out
-
-
 def tint(image: Image.Image, color: int, strength: float = 1.0) -> Image.Image:
     """Färbt ein graues Bild (wie Minecraft es mit einer Farbe multipliziert)."""
     r, g, b = rgb(color)
@@ -257,9 +242,9 @@ def patting() -> Image.Image:
 def draw(ctx) -> None:
     for name in ("eagle_eye", "iron_skin", "last_stand", "second_wind", "skyfall", "sprint", "war_cry", "whirlwind"):
         picture = sprite(ctx, f"hero/ability/{name}")
-        save(ctx, f"ability/{name}", plain_shield(picture) if name == "iron_skin" else picture)
+        save(ctx, f"ability/{name}", picture)
         # ruht sie, steht dasselbe Bild dunkel in der Anzeige
-        save(ctx, f"ability/{name}_rest", tint(plain_shield(picture) if name == "iron_skin" else picture, 0x4A4458))
+        save(ctx, f"ability/{name}_rest", tint(picture, 0x4A4458))
     for name, size in (("crown", 16), ("jewel", 12), ("lock", 12), ("hub", 0), ("rose", 0)):
         save(ctx, name, square(sprite(ctx, f"hero/tree/{name}"), size))
     save(ctx, "emblem", sprite(ctx, "hero/emblem/knight"))
