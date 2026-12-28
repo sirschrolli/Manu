@@ -519,7 +519,7 @@ def _wand_end(ctx: Ctx):
     return pick(ctx.pal["white"], 0.88 + _LIT[ctx.face])
 
 
-# Kartenfarben (7×7): Pik, Herz, Kreuz, Karo
+# Kartenfarben (7×7): Pik, Herz, Treff, Karo (das Kleeblatt rund und ohne Lücken um die Mitte: Mit ihnen las es sich als Kreuz mit Fuß)
 SUITS = {
     "spade": [
         "...#...",
@@ -541,10 +541,10 @@ SUITS = {
     ],
     "club": [
         "..###..",
+        ".#####.",
         "..###..",
-        "##.#.##",
         "#######",
-        "##.#.##",
+        "#######",
         "...#...",
         "..###..",
     ],
