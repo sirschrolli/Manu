@@ -1,18 +1,18 @@
-# Stand 28.12.2026, abends – Bedrock 1.0.14 und Java 1.1.2
+# Stand 29.12.2026, nachts – Bedrock-Addon 1.0.15 und Java 1.1.4
 
-**Sicher:** alles, was auf `phase-1-grundprojekt` liegt. Um 1:20 wurde die Umgebung ausgetauscht; dabei gingen /home/claude/werk (Werkzeuge, Blätter, Java-Entwicklungsumgebung, fertige Pakete), örtliche Zweige (agent/*, wip/*) und der geparkte Anfang der
+**Sicher:** alles, was auf `phase-1-grundprojekt` liegt. Am 28.12. um 1:20 wurde die Umgebung ausgetauscht; dabei gingen /home/claude/werk (Werkzeuge, Blätter, Java-Entwicklungsumgebung, fertige Pakete), örtliche Zweige (agent/*, wip/*) und der geparkte Anfang der
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
-- **Java 1.1.2** (28.12., 21:23; Commit 6a91b05d, Lauf 52375138943, 1382 Spieltests): Am Schmiedeamboss kostet auch das Aufhören, die Zone schrumpft sichtbar und der Zeiger wird schneller (`smithing/ForgeRhythm`, `Forging`); wer einen Gegner in den letzten zwei Minuten selbst
-  traf, bekommt seine Erfahrung auch, wenn eine Wache den letzten Schlag setzt (`hero/KillCredit`). Am 28.12., 21:53 als Datei in den Chat geschickt.
+- **Java 1.1.4** (29.12., 0:29; Commit 52678669, Lauf 52406214737, 1389 Spieltests): Mimiken nur noch in Bauwerken (`MimicLairs`), keine Zähne an der geschlossenen Truhe, Soldaten, Söldner und Belagerungswaffen gegen Creeper (`DodgeFuseGoal`, auch die Krieger der Reiche
+  weichen der Lunte), Zaubertafeln in Truhen nur noch mit 0,0001 % (`ModChestLootProvider.tablets`; „Nur Zaubertafeln“, Runensteine bleiben). Seine Worte dazu, 0:21: „Das mit den Zaubertafeln soll in der Java sein“; in Bedrock ist es genauso, das habe ich ihm geschrieben.
+- **Java 1.1.3** (28.12., 23:03; Commit 063c642f) und **1.1.2** (28.12., 21:53; Commit 6a91b05d): Schmiedeamboss, Erfahrung für alle, die mitkämpfen (`hero/KillCredit`), Aufräumen nach dem Vergleich mit Bedrock.
 - **Bedrock 1.0.14** (28.12., 16:49; Commit 113edf64, Kennungen in `bedrock/tools/kaw/ids.json` festgehalten): der Siedlungsrand zum Bauplan wie in Java 1.1.1.
-- Davor: Bedrock 1.0.13 (bc6f4c92), Java 1.1.1 (d5206276, Lauf 52293235490).
 
-## Woran gerade gearbeitet wird: Bedrock 1.0.15
+## Woran gerade gearbeitet wird: Bedrock-Addon 1.0.15
 Sein Wunsch vom 28.12., 18:11: „Edie minispiele in der Bedrock und Java sind unterschiedlich die sollen gleich sein. Zudem fehlt in der Bedrock noch einiges. Überprüfe alles und mache es besser!!!“ Zehn Helfer (Zweige agent/m-*) haben alle Gebiete mit Java verglichen;
-ihre fertigen Commits sind vollständig im Hauptzweig (seit 21:05 auch die letzten). Um 20:41 hat er alle Helfer gestoppt: **nicht von selbst wieder starten.** Dazu kommen die beiden Änderungen aus Java 1.1.2 (`craft/smith.js`, `core/credit.js`).
-Noch zu tun: Gesamtläufe auf Samen 7 (vA) und 4711 grün bekommen, Fenster und Teilchen ansehen (`fenster.py`, `teilchen.py`), Formeln, Umzug von 1.0.14, `paketvergleich.py`, dann `ausliefern.sh 1.0.15 …`, schicken, `festhalten`.
+ihre fertigen Commits sind vollständig im Hauptzweig. Um 20:41 hat er alle Helfer gestoppt: **nicht von selbst wieder starten.** Dazu kommt alles aus Java 1.1.2 bis 1.1.4 (`craft/smith.js`, `core/credit.js`, `mobs/beasts/lairs.js`, `war/fuse.js`, die drei Truhentabellen).
+Gesamtläufe: vA (Samen 7) und vB (Samen 4711) jedes Rot nachgesehen, danach die Änderungen von 1.1.4 gezielt auf beiden Samen (mm, mn), zuletzt vC (Samen 7, alles). Dann `ausliefern.sh 1.0.15 bau`, `formeln`, `umzug`, `bereit`, schicken, `festhalten`.
 
 ## Was danach kommt
 1. Meldet er einen Fehler: sofort beheben.
