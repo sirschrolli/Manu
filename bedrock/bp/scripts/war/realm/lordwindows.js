@@ -8,7 +8,7 @@ import { soundTo } from "../../core/fx.js";
 import { confirm, list } from "../../core/menu.js";
 import { join, lines, t, tell } from "../../core/text.js";
 import { every } from "../../core/time.js";
-import { allTowns, townOf, townTier } from "../links.js";
+import { allTowns, townBoard, townOf, townTier } from "../links.js";
 import { MAX_DEBT, act, answer, bonds, fealty, forget, offer, offerFrom, refusal, save, standing, top, tributeOf, truceUntil, vassalsOf } from "./lords.js";
 
 const L = (id, ...args) => t(`lords.kingdomsatwar.${id}`, ...args), R = (id, ...args) => t(`gui.kingdomsatwar.town.realms.${id}`, ...args);
@@ -87,10 +87,34 @@ function about(mine, other) {
   if (["alliance", "war", "truce"].includes(state) && (top(mine.id) !== mine.id || top(other.id) !== other.id)) out.push(join("§7", R("derived"), "§r"));
   return out;
 }
+/** Das eigene Reich: frei, Vasall von …, Lehnsherr über … */
+const selfOf = mine => (fealty(mine.id) ? R("vassal_of", townById(fealty(mine.id).liege)?.name ?? "?") : vassalsOf(mine.id).length ? R("liege_of", vassalsOf(mine.id).map(id => townById(id)?.name ?? "?").join(", ")) : R("free"));
+/** (wer dem Feind den Lehnseid leistet, ergibt sich ihm) */
+const called = (mine, other, action) => (action === "fealty" && standing(mine.id, other.id) === "war" ? "surrender" : action);
+/** Was eine Handlung bewirkt. */
+const told = (mine, other, action) => join(R(`hint.${called(mine, other, action)}`, other.name, ...(action === "fealty" ? [money(tributeOf(townTier(mine)))] : [])),
+  ...(action === "accept" ? ["\n§7", L(`accept_hint.${offerFrom(other.id, mine.id)?.what ?? "peace"}`), "§r"] : []));
+// Dieselben Reiche im Fenster der Siedlung (town/board.js), in der Reihenfolge der Knöpfe von Java; wer etwas anbietet, steht oben. Fehde, Lehnseid, Lösen, Freilassen und Lossagen fragen erst nach.
+const ORDER = ["accept", "decline", "alliance", "peace", "fealty", "war", "dissolve", "release", "renounce"], AT_ONCE = new Set(ORDER.slice(0, 4));
+townBoard({
+  realms: (player, mine, again) => ({
+    self: selfOf(mine),
+    rows: others(mine).map(other => {
+      const incoming = offerFrom(other.id, mine.id), war = standing(mine.id, other.id) === "war", [state, ...more] = about(mine, other), can = possible(player, mine, other);
+      return { name: other.name, lord: other.ownerName ?? "?", look: incoming ? "angebot" : war ? "krieg" : "frieden", status: incoming || offerFrom(mine.id, other.id) ? more[0] : join(state, ...more.flatMap(part => [" · ", part])),
+        acts: ORDER.filter(action => can.includes(action)).map(action => ({ word: R(`do.${called(mine, other, action)}`), tip: told(mine, other, action), run: async () => {
+          const word = R(`do.${called(mine, other, action)}`);
+          if (!AT_ONCE.has(action) && !await confirm(player, { title: word, body: told(mine, other, action), yes: word, no: t("kaw.war.back") })) return again();
+          const { ok, text } = deal(player, mine, other, action);
+          return again({ note: { good: ok, text } });
+        } })) };
+    }).sort((a, b) => (b.look === "angebot") - (a.look === "angebot")),
+  }),
+});
 export function openLords(player, back) {
   const mine = townOf(player.id);
   if (!mine) return list(player, { title: R("title"), body: L("refused.no_realm"), entries: [{ text: t("kaw.war.back"), run: back ?? (() => undefined) }] });
-  const all = others(mine), free = fealty(mine.id) ? R("vassal_of", townById(fealty(mine.id).liege)?.name ?? "?") : vassalsOf(mine.id).length ? R("liege_of", vassalsOf(mine.id).map(id => townById(id)?.name ?? "?").join(", ")) : R("free");
+  const all = others(mine), free = selfOf(mine);
   return list(player, {
     title: R("title"), body: lines(join("§6", free, "§r"), "", all.length ? R("rules") : R("none")),
     entries: [
@@ -100,17 +124,15 @@ export function openLords(player, back) {
   });
 }
 function openLord(player, mine, other, back) {
-  const again = () => openLords(player, back), args = { fealty: [money(tributeOf(townTier(mine)))] };
-  // (wer dem Feind den Lehnseid leistet, ergibt sich ihm)
-  const called = action => (action === "fealty" && standing(mine.id, other.id) === "war" ? "surrender" : action);
-  const told = action => join(R(`hint.${called(action)}`, other.name, ...(args[action] ?? [])), ...(action === "accept" ? ["\n§7", L(`accept_hint.${offerFrom(other.id, mine.id)?.what ?? "peace"}`), "§r"] : []));
+  const again = () => openLords(player, back);
   return list(player, {
     title: other.name, body: lines(L("lord_of", other.ownerName ?? "?"), ...about(mine, other), "", ...(mine.owner === player.id ? [] : [R("co_ruler", mine.ownerName ?? "?")])),
     entries: [
       ...possible(player, mine, other).map(action => ({
-        text: R(`do.${called(action)}`), info: undefined, icon: ICONS[action],
+        text: R(`do.${called(mine, other, action)}`), info: undefined, icon: ICONS[action],
         run: async () => {
-          if (!await confirm(player, { title: R(`do.${called(action)}`), body: told(action), yes: R(`do.${called(action)}`), no: t("kaw.war.back") })) return again();
+          const word = R(`do.${called(mine, other, action)}`);
+          if (!await confirm(player, { title: word, body: told(mine, other, action), yes: word, no: t("kaw.war.back") })) return again();
           const { ok, text } = deal(player, mine, other, action);
           tell(player, ok ? "§a" : "§c", text);
           return again();

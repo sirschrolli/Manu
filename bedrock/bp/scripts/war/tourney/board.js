@@ -1,6 +1,7 @@
 // Die Turniertafel (Java: tourney/TourneyBoardBlock und client/army/TourneyScreen): Antippen öffnet das Fenster des Herolds – die Schranken, wie die Tjost
 // geht, Startgeld und Preis, der eigene Rang, die Rangliste der Ritter. Wird sie abgebaut, ist das Turnier aus. Dazu die Schranke selbst: Sie richtet sich
 // nach der daneben, sonst nach dem Blick dessen, der sie setzt.
+import { pictured } from "../../core/board.js";
 import { block } from "../../core/components.js";
 import { price as money, total } from "../../core/coins.js";
 import { everyone } from "../../core/everyone.js";
@@ -15,6 +16,7 @@ import { opponent } from "./joust.js";
 import { TILT, count, find, longEnough, obstruction } from "./lists.js";
 import { ensureRoster, isPlayer, nameOf, newDay, rankOf, riderOf, sorted } from "./ranking.js";
 import { FEE, PRIZE, abort, enlist, forfeit, refusal, running } from "./tournament.js";
+import { showTourney } from "./view.js";
 
 const G = (key, ...args) => t(`gui.kingdomsatwar.tourney.${key}`, ...args), T = (key, ...args) => t(`tourney.kingdomsatwar.${key}`, ...args), LANCE = "textures/kaw/item/knight_lance", SHOWN = 6;
 
@@ -35,6 +37,16 @@ function row([id, entry], i, player) {
 export function openBoard(player, dimension, at, feedback) {
   ensureRoster(realmsSeen(player));
   const now = running(dimension, at), riding = now?.player === player.id, no = riding ? undefined : refusal(dimension, at, player), all = sorted(), rank = rankOf(player.id);
+  // (nur dieses: Ist es inzwischen aus, reitet an derselben Tafel vielleicht schon der Nächste)
+  const leave = () => (running(dimension, at) === now ? (forfeit(now, player), actionbar(player, "§c", T("gave_up"))) : openBoard(player, dimension, at));
+  const enter = () => {
+    if (no?.at) warn(dimension, no.at);
+    const answer = enlist(dimension, at, player);
+    if (!answer.good) return openBoard(player, dimension, at, answer);
+    sound(dimension, "random.levelup", player.location, { volume: 0.5, pitch: 1.4 });
+    return actionbar(player, "§a", answer.text);
+  };
+  if (pictured(player)) return showTourney(player, { status: status(dimension, at), riding, busy: !!now, no, join: enter, leave, note: feedback, again: () => openBoard(player, dimension, at) });
   const body = [
     feedback && join(feedback.good ? "§a" : "§c", feedback.text), status(dimension, at), "",
     join("§6", G("rules")), join("§7", G("join.desc")), ...[0, 1, 2, 3].map(n => join("§n", TILES.lance, " §7", G(`rule.${n}`))), "",
@@ -45,15 +57,8 @@ export function openBoard(player, dimension, at, feedback) {
   return list(player, {
     title: G("title"), body: lines(...body),
     entries: [
-      // (nur dieses: Ist es inzwischen aus, reitet an derselben Tafel vielleicht schon der Nächste)
-      riding && { text: join("§4", G("leave")), icon: "textures/kaw/gui/arms/army", run: () => (running(dimension, at) === now ? (forfeit(now, player), actionbar(player, "§c", T("gave_up"))) : openBoard(player, dimension, at)) },
-      !now && { text: G("join"), info: no ? join("§4", no.text) : money(FEE), icon: LANCE, run: () => {
-        if (no?.at) warn(dimension, no.at);
-        const answer = enlist(dimension, at, player);
-        if (!answer.good) return openBoard(player, dimension, at, answer);
-        sound(dimension, "random.levelup", player.location, { volume: 0.5, pitch: 1.4 });
-        return actionbar(player, "§a", answer.text);
-      } },
+      riding && { text: join("§4", G("leave")), icon: "textures/kaw/gui/arms/army", run: leave },
+      !now && { text: G("join"), info: no ? join("§4", no.text) : money(FEE), icon: LANCE, run: enter },
       { text: G("ranking"), icon: "textures/items/book_writable", run: () => openRanking(player, dimension, at) },
     ],
   });

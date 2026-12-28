@@ -10,8 +10,8 @@ export const fishName = id => t(`fish.kingdomsatwar.${id}`);
 export const rarityColor = rarity => COLORS[rarity];
 export const biomeName = biome => t(biome.startsWith("kingdomsatwar:") ? `biome.kingdomsatwar.${biome.slice(14)}` : `kaw.biome.${biome.replace("minecraft:", "")}`);
 /** Was gegessen schadet, steht rot da, alles andere blau. */
-const HARM = new Set(["blindness", "darkness", "hunger", "levitation", "mining_fatigue", "nausea", "poison", "slowness", "weakness", "wither"]);
-function loreOf(fish) {
+export const HARM = new Set(["blindness", "darkness", "hunger", "levitation", "mining_fatigue", "nausea", "poison", "slowness", "weakness", "wither"]);
+export function loreOf(fish) {
   const water = waterOf(fish), odd = fish.special === "none" ? [] : [join(" §d", t(`fishing.kingdomsatwar.special.${fish.special}`))];
   const eaten = [...odd, ...fish.effects.map(effect => join(HARM.has(effect[0]) ? " §c" : " §9", effectText(effect)))];
   return [

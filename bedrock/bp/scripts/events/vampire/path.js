@@ -1,4 +1,5 @@
 // Der Blutpfad: Jeder getrunkene Tropfen bringt den Vampir weiter, bis Blutstufe 15; jede Stufe gibt einen Punkt für eine der fünf Fähigkeiten.
+import { pictured } from "../../core/board.js";
 import { openHub } from "../../core/hub.js";
 import { particle, sound } from "../../core/fx.js";
 import { list } from "../../core/menu.js";
@@ -6,6 +7,7 @@ import { join, lines, t, tell } from "../../core/text.js";
 import { feat, titleFor } from "../frame.js";
 import { levelFor, levelOf, MAX_LEVEL, MAX_RANK, of, rank, SKILLS, spent, total, unspent, vampires } from "./state.js";
 import { update } from "./blood.js";
+import { showPath } from "./view.js";
 
 const key = name => `vampire.kingdomsatwar.skill.${name}`;
 /** Der Satz zu einem Rang („Blut hält 2:30“). */
@@ -60,6 +62,7 @@ export function pathLine(player) {
 }
 const gui = (name, ...args) => t(`gui.kingdomsatwar.blood_path.${name}`, ...args);
 export function openPath(player) {
+  if (pictured(player)) return showPath(player, { effect: (skill, r) => EFFECT[skill](r), canLearn, learn });
   const level = levelOf(player), own = of(player), free = unspent(player);
   const from = total(level), to = level >= MAX_LEVEL ? from : total(level + 1);
   return list(player, {

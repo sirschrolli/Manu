@@ -1,5 +1,6 @@
 // Die Steckbrieftafel und der Steckbrief in der Hand (Java: client/bounty/WantedBoardScreen, WantedPosterScreen): drei Gesuchte mit Bild, Kopfgeld und dem Weg
 // zu ihrem Lager. Mit dem Siegelring eines Hauptmanns in der Hand angetippt, zahlt die Tafel das Kopfgeld aus.
+import { pictured } from "../../core/board.js";
 import { block } from "../../core/components.js";
 import { price as money } from "../../core/coins.js";
 import { sound } from "../../core/fx.js";
@@ -9,6 +10,7 @@ import { join, lines, t } from "../../core/text.js";
 import { guard, soon } from "../../core/time.js";
 import { consume, handOf } from "../touch.js";
 import { BROKEN, CAMPED, CAPTURED, CLOSED, OVER, POSTER, RING, WAITING, gangName, offers, take, turnIn, wantedOn, wayTo } from "./gangs.js";
+import { showPoster, showWanted } from "./view.js";
 
 const W = (key, ...args) => t(`gui.kingdomsatwar.wanted.${key}`, ...args), B = (key, ...args) => t(`gui.kingdomsatwar.wanted_board.${key}`, ...args);
 const portrait = face => `textures/kaw/gui/wanted/bandit_captain_${face % 3}`;
@@ -16,6 +18,9 @@ const STATE = { [WAITING]: "waiting", [CAMPED]: "camped", [BROKEN]: "broken", [C
 const STAMP = { [WAITING]: ["taken", "§6"], [CAMPED]: ["taken", "§6"], [BROKEN]: ["broken", "§c"], [CLOSED]: ["closed", "§a"], [CAPTURED]: ["captured", "§c"] };
 
 export function openBoard(player, dimension, at) {
+  const again = () => openBoard(player, dimension, at);
+  // (genommen hat er ihn erst einmal in der Hand; das Fenster zeigt danach den Stempel „Vergeben“)
+  if (pictured(player)) return showWanted(player, at, dimension.id === OVER ? offers(dimension, at) : [], offer => (take(player, at, offer), again()), again);
   if (dimension.id !== OVER) return list(player, { title: B("title"), body: B("none"), entries: [] });
   const found = offers(dimension, at);
   return list(player, {
@@ -37,6 +42,7 @@ function openOffer(player, dimension, at, offer) {
 /** Den Steckbrief in der Hand genau ansehen. */
 export function openPoster(player, stack) {
   const wanted = wantedOn(stack);
+  if (pictured(player)) return showPoster(player, wanted, player.dimension.id === OVER, () => openPoster(player, stack));
   if (!wanted) return list(player, { title: W("title"), body: t("item.kingdomsatwar.wanted_poster.blank"), entries: [] });
   const over = player.dimension.id === OVER, [stamp, color] = wanted.state >= BROKEN ? STAMP[wanted.state] : [];
   const state = join(wanted.state === CLOSED ? "§a" : "§c", W(`state.${STATE[wanted.state] ?? "unknown"}`)), camp = over && wanted.state >= WAITING && wanted.state < BROKEN && W("camp", wayTo(player.location, wanted));

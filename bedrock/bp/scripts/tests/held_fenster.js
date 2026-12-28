@@ -100,7 +100,7 @@ probe("Held: Baumfenster", async ({ ok, equal, player, wait }) => {
   const titles = [];
   decides(me, window => (titles.push(JSON.stringify(window.title)), [5, 16][titles.length - 1]));
   await showTree(me, { arm: "combat" });
-  ok(titles[1].includes("arm.craft") && titles[2].includes("kaw.hero.menu"), `Reiter und Zurück: ${titles}`);
+  ok(titles[1].includes("arm.craft") && titles[2].includes("character.title"), `Reiter und Zurück: ${titles}`);
   giveCoins(me, 5000);
   answers(me, [10, true]);
   await showTree(me);
@@ -236,7 +236,7 @@ probe("Held: Hauptmenü, Einstellungen, Größe der Fenster", async ({ ok, equal
   decides(me, window => {
     seen.push(window);
     const key = steps.shift();
-    return key === undefined ? undefined : typeof key === "number" ? key : window.buttons.findIndex(b => b.run && text(b).includes(key));
+    return key === undefined ? undefined : typeof key === "number" ? key : window.buttons.findIndex(b => b.run && (b.place === key || text(b).includes(key)));
   });
   // Kacheln: der Held vorn, die Bücher und die Einstellungen in der letzten Reihe, daneben das Kapitel
   scene("Hauptmenü");
@@ -320,9 +320,12 @@ probe("Held: Hauptmenü, Einstellungen, Größe der Fenster", async ({ ok, equal
   teach(me, { sprint: 1, war_cry: 1 }, 60);
   watchWindows((_, window) => void windows.push(window));
   windows.length = 0;
-  const ability = await click(openAbilities, "ability.war_cry", "ability.war_cry");
-  equal([ability.map(({ page }) => page), chosen(me), windows[1].entries.length, windows[1].entries.filter(e => /§a§1/.test(JSON.stringify(e.text))).length], [[PAGES.wheel_wide, PAGES.wheel_wide, PAGES.picture], "war_cry", 10, 1], "Rad der Fähigkeiten: wählen, dann mehr darüber");
-  equal([windows[2].entries.length, windows[2].entries[3].icon], [4, "textures/kaw/gui/hero/ability/war_cry"], "ihr Bild hängt neben dem Brief: der Knopf nach „Zurück“ und den beiden unten");
+  // mit der Maus wie in Java: das Fenster des Helden mit seinen beiden Reitern, dahinter das Rad (tests/fenster_brett.js bedient es); mit dem Finger Liste und Heldenblatt
+  const ability = await click(openAbilities, "kann1", "rad");
+  equal([ability.map(({ page }) => page), chosen(me)], [[PAGES.board_koennen, PAGES.board_koennen, PAGES.board_rad], "war_cry"], "Fähigkeiten: ein Klick wählt, das Rad geht auf");
+  pretendDevice(me, "Touch");
+  const [, more] = await click(openAbilities, "ability.war_cry");
+  equal([more.page, windows.at(-1).entries.length, windows.at(-1).entries[3].icon], [PAGES.picture, 4, "textures/kaw/gui/hero/ability/war_cry"], "ihr Bild hängt neben dem Brief: der Knopf nach „Zurück“ und den beiden unten");
   const [sheet] = await click(openHero);
   equal([sheet.page, sheet.buttons.length >= 4, sheet.buttons.every(b => b.icon)], [PAGES.sheet, true, true], "das Heldenblatt: lauter Kacheln mit Bild");
   // Wer lange spielt: Die Zeile mit den Biomen trägt nur noch diese, die Tode stehen auf ihrer Kachel
@@ -331,6 +334,7 @@ probe("Held: Hauptmenü, Einstellungen, Größe der Fenster", async ({ ok, equal
   const [late] = await click(openHero), told = JSON.stringify(late.body);
   equal([/character\.biomes[^\n]*45/.test(told), told.includes("27"), late.buttons.some(b => /deaths\.tile.*27/.test(text(b)))], [true, false, true], "45 Biome, 27 Tode");
   Object.assign(hero(me), { biomes, deaths });
+  pretendDevice(me, PC);
   const laid = n => list(me, { title: "Karten", body: t("kaw.mode.body"), cards: true, entries: rows(n) });
   await click(() => laid(3));
   await click(() => laid(5));

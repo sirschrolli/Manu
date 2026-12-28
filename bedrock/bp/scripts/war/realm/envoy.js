@@ -1,5 +1,6 @@
 // Der Gesandte am Hof: Bei ihm schließt man Frieden, Verträge und Bündnis, holt Tribut ab, tauscht Gefangene und ruft Waffenhilfe. Die Regeln stehen in
 // diplomacy.js, hier sind das Fenster, das Bezahlen und die Leute, die dabei kommen und gehen.
+import { pictured } from "../../core/board.js";
 import { emit } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
 import { gameTime } from "../../core/clock.js";
@@ -19,6 +20,7 @@ import { embody } from "../army/men.js";
 import { enlist, today } from "../army/roster.js";
 import { FOLLOW } from "../army/types.js";
 import { AID_TIME, DAY, agree, aidSize, envoyAttacked, losses, options, ransom, standing } from "./diplomacy.js";
+import { showEnvoy } from "./envoyview.js";
 import { parolesOf, takeParoles } from "./parole.js";
 import { colored, fullName, has, realmOf, ruler, shortName } from "./realms.js";
 import { entry, isConquered, isLordless, pactIf, peek, prisoners, prisonersIf, save } from "./state.js";
@@ -93,11 +95,12 @@ export function summary(player, realm) {
   return [join({ war: "§c", alliance: "§a", trade: "§e", conquered: "§6" }[state] ?? "§f", say, p?.tributary ? join(", ", t("gui.kingdomsatwar.envoy.situation.tributary")) : "", "§r"),
     jailed || words ? join("§7", t("gui.kingdomsatwar.envoy.prisoners", jailed, words), "§r") : undefined].filter(Boolean);
 }
-export function openEnvoy(player, envoy) {
+export function openEnvoy(player, envoy, note) {
   const realm = realmBy(envoy);
   if (!realm) return undefined;
   if (dist(player.location, envoy.location) > TALK || !alive(envoy)) return undefined;
-  const offers = options(realm, player.id, situation(player, realm)), again = () => openEnvoy(player, envoy);
+  const offers = options(realm, player.id, situation(player, realm)), again = said => openEnvoy(player, envoy, said);
+  if (pictured(player)) return showEnvoy(player, realm, { offers, icons: ICON, accept: offer => accept(player, envoy, realm, offer), again, note });
   return list(player, {
     title: t("gui.kingdomsatwar.envoy.title.realm", shortName(realm)),
     body: lines(join(realm.sign, " ", colored(realm)), join("§7", t("gui.kingdomsatwar.envoy.ruler", ruler(realm)), "§r"), "", ...summary(player, realm), offers.length ? undefined : join("\n§7", t("gui.kingdomsatwar.envoy.nothing"), "§r")),
@@ -105,7 +108,7 @@ export function openEnvoy(player, envoy) {
       ...offers.map(o => ({
         text: join(o.ok ? "" : "§8", t(`gui.kingdomsatwar.envoy.offer.${o.offer}`)), icon: ICON[o.offer],
         info: o.note && !o.ok ? join("§4", o.note) : o.price > 0 ? money(o.price) : o.price < 0 ? join("§2", t("gui.kingdomsatwar.envoy.receive", money(-o.price))) : o.note ?? "",
-        run: () => propose(player, envoy, realm, o, again),
+        run: () => propose(player, envoy, realm, o, () => again()),
       })),
       { text: t("kaw.war.back"), run: () => undefined },
     ].filter(Boolean),

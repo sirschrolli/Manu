@@ -43,7 +43,8 @@ export function offers({ floor, seed, stock }) {
 export async function serve(entity, player) {
   pose(entity, "trade_blend", true);
   try {
-    await openTrade(player, entity, { kind: "goblin_trader", title: entity.nameTag, about: t("entity.kingdomsatwar.goblin_trader.profession"), voices: VOICES, offers: () => offers(noteOf(entity)),
+    const job = t("entity.kingdomsatwar.goblin_trader.profession");
+    await openTrade(player, entity, { kind: "goblin_trader", title: entity.nameTag, job, remark: job, voices: VOICES, offers: () => offers(noteOf(entity)),
       make: ({ offer: { special } }) => recipeCard(special.slice(7)) });
   } finally {
     if (entity.isValid) pose(entity, "trade_blend", false);

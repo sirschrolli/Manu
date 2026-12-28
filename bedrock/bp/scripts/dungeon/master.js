@@ -4,6 +4,7 @@
 import { world } from "@minecraft/server";
 import { bossOf } from "../boss/core/index.js";
 import { manuelAtGate, placeManuel, roomBoss, startBossRoom } from "../boss/hueter/index.js";
+import { pictured } from "../core/board.js";
 import { on } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
@@ -18,6 +19,7 @@ import { inside, onFallen } from "./lairs.js";
 import { onEnter } from "./passage.js";
 import { onRoom } from "./realm.js";
 import { MASTERY, byGate, byIndex, choice, choose } from "./record.js";
+import { showTable } from "./table.js";
 import { DungeonTheme } from "./theme.js";
 
 const MANUEL = "kingdomsatwar:dungeon_master", GATE = "kingdomsatwar:dungeon_gate", AT_GATE = "kaw:tor", NOTE = "kaw:schlund";
@@ -157,12 +159,12 @@ export async function table(entity, player) {
   clatter(entity.dimension, entity.location, 0.5);
   const chosen = choice(gate), theme = DungeonTheme.byId(gate.theme) ?? DungeonTheme.CRYPT;
   const told = stage => lines(...effects(stage).map(parts => join(...parts))), name = stage => join(window_("stage", stage), ": ", window_(`stage.${stage}`));
-  // gezeichnet liegen vier Karten auf dem Tisch, sonst ist es eine Liste
-  const entries = drawn(player) ? [0, 1, 2, 3].map(stage => ({ text: join(stage === chosen ? "§a" : "§6", name(stage), "§r"), info: told(stage), card: `textures/kaw/gui/karten/stufe_${stage}`, focus: stage === chosen, run: () => stage }))
+  // mit Maus oder Controller der Spieltisch wie in Java (die höchste Stufe fragt dort selbst noch einmal nach), gezeichnet liegen vier Karten auf dem Tisch, sonst ist es eine Liste
+  const board = pictured(player), entries = drawn(player) ? [0, 1, 2, 3].map(stage => ({ text: join(stage === chosen ? "§a" : "§6", name(stage), "§r"), info: told(stage), card: `textures/kaw/gui/karten/stufe_${stage}`, focus: stage === chosen, run: () => stage }))
     : [0, 1, 2, 3].flatMap(stage => [{ header: name(stage) }, { text: told(stage) }, { text: stage === chosen ? join("§l", window_("chosen")) : t("kaw.dungeon.master.choose"), run: () => stage }]);
-  const stage = await list(player, { title: join(window_("title"), " – ", t(`dungeon.kingdomsatwar.theme.${theme}`)), body: lines(window_("greeting"), join("§7", window_("hint"))), entries, cards: true });
+  const stage = board ? await showTable(player, { chosen, theme, effects, max: MAX }) : await list(player, { title: join(window_("title"), " – ", t(`dungeon.kingdomsatwar.theme.${theme}`)), body: lines(window_("greeting"), join("§7", window_("hint"))), entries, cards: true });
   if (stage === undefined) return;
-  if (stage >= MAX && !(await confirm(player, { title: window_(`stage.${stage}`), body: window_("hint_max"), yes: t("kaw.dungeon.master.sure"), no: t("kaw.dungeon.admin.back") }))) return;
+  if (stage >= MAX && !board && !(await confirm(player, { title: window_(`stage.${stage}`), body: window_("hint_max"), yes: t("kaw.dungeon.master.sure"), no: t("kaw.dungeon.admin.back") }))) return;
   if (!entity.isValid || !player.isValid || Math.hypot(entity.location.x - player.location.x, entity.location.y - player.location.y, entity.location.z - player.location.z) > TALK) return;
   if (byGate(gate)) {
     tell(player, "§d", says("too_late"));

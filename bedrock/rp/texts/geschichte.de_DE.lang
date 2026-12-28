@@ -128,6 +128,7 @@ kaw.help.sky.2=Selten geht der Vollmond blutrot auf. In so einer Nacht findet ni
 kaw.story.world.mirror_realm=Das Spiegelreich
 ## Aufträge
 kaw.quest.book=Aufträge
+kaw.quest.fresh=neue in %s
 kaw.quest.talk=Ansprechen
 kaw.quest.way=Weg zum nächsten Dorf
 kaw.quest.where=Neue Aufträge gibt es bei den Gildenherolden in den Dörfern. Dort gibst du auch ab, was fertig ist.
@@ -184,6 +185,8 @@ kaw.group.kick.sure=Soll %s die Gruppe verlassen?
 kaw.group.chat=Nachricht an die Gruppe
 kaw.group.chat.label=Nur deine Gruppe liest sie. Schneller geht es mit dem Befehl /kingdomsatwar:g "Text".
 kaw.group.chat.send=Absenden
+kaw.group.chat.short=Nachricht …
+kaw.group.invite.do=Einladen
 ## Beim ersten Start
 kaw.start.body=Diese Frage kommt nur einmal. Freunde können auch später jederzeit dazukommen.
 kaw.start.alone=Du legst sofort los.

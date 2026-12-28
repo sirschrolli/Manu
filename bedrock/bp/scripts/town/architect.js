@@ -479,6 +479,7 @@ every(10, () => {
 const needs = info => join(...info.cost.flatMap((n, m) => (n ? [`${n} `, materialName(m), " "] : [])), ...(info.precious.length ? ["\n§6", t(`${A}precious_title`), ": §r", countList([...info.precious])] : []));
 
 /** Eigene Baupläne im Stadtfenster: antippen – eine Abschrift, umbenennen oder löschen. */
+extra.count = player => plansOf(player.id).length;
 extra.plans = async player => {
   const all = plansOf(player.id);
   await list(player, {

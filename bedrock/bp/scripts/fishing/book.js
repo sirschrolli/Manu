@@ -8,6 +8,8 @@ import { iconOf } from "../core/icons.js";
 import { list } from "../core/menu.js";
 import { join, lines, t } from "../core/text.js";
 import { commas, effectText } from "../craft/names.js";
+import { pictured } from "../core/board.js";
+import { showBook } from "./board.js";
 import { whenNext } from "./contest.js";
 import { logOf, sumsOf } from "./log.js";
 import { waterAt } from "./places.js";
@@ -40,6 +42,7 @@ export const picture = (fish, known) => (known ? iconOf(fish.item) : `textures/k
 const tally = (have, all) => (have >= all ? join("§6", G.star, `${have} / ${all}`) : `${have} / ${all}`);
 
 export function bookMenu(player) {
+  if (pictured(player)) return showBook(player);
   const log = logOf(player), kinds = sumsOf(player).species;
   return list(player, {
     title: t("gui.kingdomsatwar.fish_book.title"),

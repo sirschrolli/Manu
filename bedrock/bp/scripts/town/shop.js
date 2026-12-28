@@ -51,25 +51,25 @@ export function offersFor(player, entity, trader = describe(entity)) {
   const { v } = variantOf(entity), all = [...(trader.first?.(player) ?? []), ...freshStock(trader.kind, v), ...(trader.offers ?? []).map(offer)];
   return all.map(found => {
     if (found.special === "fish_bag_upgrade") {
-      const level = bagOf(player)?.level ?? 0;                              // (die Stufen zählen ab eins: Aus dem neuen Beutel wird Stufe 2)
-      return { ...found, pay: upgradePrice(level), name: t("trade.kingdomsatwar.fish_bag_upgrade", level + 2, capacity(level + 1)), note: t("item.kingdomsatwar.fish_bag.upgrade_hint"), icon: "textures/kaw/item/fish_bag" };
+      const bag = bagOf(player), level = bag?.level ?? 0;                   // (die Stufen zählen ab eins: Aus dem neuen Beutel wird Stufe 2)
+      return { ...found, pay: upgradePrice(level), name: t("trade.kingdomsatwar.fish_bag_upgrade", level + 2, capacity(level + 1)), note: t("item.kingdomsatwar.fish_bag.upgrade_hint"), icon: "textures/kaw/item/fish_bag",
+        lack: bag ? undefined : t("gui.kingdomsatwar.trade.missing_bag") };
     }
     const rarity = fishOf(found.special);
-    return rarity < 0 ? found : { ...found, rarity, special: undefined, name: t(`trade.kingdomsatwar.fish.${RARITY[rarity]}`) };
+    return rarity < 0 ? found : { ...found, rarity, special: undefined, name: t(`trade.kingdomsatwar.fish.${RARITY[rarity]}`), hint: anyFish() };
   }).filter(Boolean);
 }
+const anyFish = () => lines(t("trade.kingdomsatwar.fish.any"), join("§8", t("trade.kingdomsatwar.fish.from")));
 
 /** Was erst beim Handel entsteht. */
 async function make({ player, trader: entity, offer: found }, own) {
   const { special } = found;
   if (MAPS[special]) {
-    if (entity.dimension.id !== "minecraft:overworld") return void actionbar(player, "§7", t("message.kingdomsatwar.trade.no_target"));
+    if (entity.dimension.id !== "minecraft:overworld") return { no: t("message.kingdomsatwar.trade.no_target") };
     actionbar(player, "§7", t("kaw.town.trade.drawing"));
-    const map = await chart(MAPS[special], { from: entity.location });
-    if (!map && player.isValid) actionbar(player, "§7", t(`message.kingdomsatwar.trade.${special === "dungeon_map" ? "no_dungeon" : "no_target"}`));
-    return map;
+    return await chart(MAPS[special], { from: entity.location }) ?? { no: t(`message.kingdomsatwar.trade.${special === "dungeon_map" ? "no_dungeon" : "no_target"}`) };
   }
-  if (special === "fish_bag_upgrade") return bagOf(player) ? upgrade(player) !== false : void actionbar(player, "§c", t("gui.kingdomsatwar.trade.missing_bag"));
+  if (special === "fish_bag_upgrade") return bagOf(player) ? upgrade(player) !== false : { no: t("gui.kingdomsatwar.trade.missing_bag") };
   if (special.startsWith("recipe:")) return recipeCard(special.slice(7));
   return own?.({ player, entity, offer: found });
 }
@@ -79,7 +79,7 @@ export function openShop(player, entity) {
   if (!trader) return undefined;
   const fishy = freshStock(trader.kind, variantOf(entity).v).some(({ special }) => fishOf(special) >= 0);
   return openTrade(player, entity, {
-    kind: trader.kind, woman: trader.woman, voices: trader.voices, about: trader.about ?? (fishy ? lines(t("trade.kingdomsatwar.fish.any"), join("§8", t("trade.kingdomsatwar.fish.from"))) : undefined), title: trader.sort ? join(trader.name, " – ", trader.sort) : trader.name,
+    kind: trader.kind, woman: trader.woman, voices: trader.voices, about: trader.about, remark: fishy ? anyFish() : undefined, title: trader.sort ? join(trader.name, " – ", trader.sort) : trader.name, who: trader.name, job: trader.sort,
     offers() {
       const body = bodyOf(entity);
       if (body) welcome(body, player);                                     // solange er bedient, geht er nicht weg

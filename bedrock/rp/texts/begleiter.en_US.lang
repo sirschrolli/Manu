@@ -57,6 +57,8 @@ kaw.begleiter.admin.beasts=Mounts and companions
 kaw.begleiter.admin.mounts=Mounts (saddle in your inventory)
 kaw.begleiter.admin.pets=Companions
 # Pigeon post
+kaw.begleiter.post.far=%s blocks
+kaw.begleiter.post.time=about %s
 kaw.begleiter.post.bed=Home – into the chest by your bed
 kaw.begleiter.post.bed_name=your bed
 kaw.begleiter.post.town=To %s – into the chest by the banner

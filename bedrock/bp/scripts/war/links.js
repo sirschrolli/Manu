@@ -3,6 +3,7 @@
 import { awake, buildings, contains, countItem, dimensionOf, eat, garrison, ownTown, pantry, radius, ruled, rules, rulersOnline, save, spotIn, storeAll, takeItem, tier, townAt, towns } from "../town/api.js";
 import { addReputation, discount, reputation } from "../town/api.js";
 import { marketBonus } from "../town/reign.js";
+import { guests } from "../town/board.js";
 import { reignEntries } from "../town/windows.js";
 import { chests, containerAt, stirred } from "../town/storage.js";
 import { defend, enemyRule } from "../companions/dragon/war.js";
@@ -65,6 +66,8 @@ export function offerGarrison(count, answerAlarm) {
 
 /** Knöpfe im Fenster „Herrschaft“ der Siedlung: `make(player, town)` gibt einen Eintrag. */
 export const reignButtons = make => void (Array.isArray(reignEntries) && reignEntries.push(make));
+/** … und was der Krieg im Fenster mit Reitern zeigt (town/board.js, `guests`): Heerbann und Spione unter „Herrschaft“, die Reiche der anderen Spieler. */
+export const townBoard = parts => void Object.assign(guests, parts);
 
 export const giveReputation = safe(addReputation);
 export const reputationOf = safe(reputation, 0);

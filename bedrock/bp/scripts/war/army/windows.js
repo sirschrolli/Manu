@@ -1,6 +1,7 @@
 // Fenster des Heers: ein Soldat, die Heerschau, der Feldherrentisch, die Söldnertafel.
 import { block } from "../../core/components.js";
 import { canAfford, count, hand, pay, price, take, total as purse } from "../../core/coins.js";
+import { pictured } from "../../core/board.js";
 import { menuEntry } from "../../core/hub.js";
 import { confirm, drawn, list } from "../../core/menu.js";
 import { emit } from "../../core/bus.js";
@@ -14,6 +15,7 @@ import { townOf } from "../links.js";
 import { nutrition } from "../food.js";
 import { consume, touch } from "../touch.js";
 import { campInfo } from "../camp/camp.js";
+import { showMercenaries, showMercenary, showTable } from "./board.js";
 import { gearOf, gearStack, handFor } from "./gear.js";
 import { march, returnHome, station } from "./garrison.js";
 import { bodyOfMan, dismiss, dress, embody, levelOf, nameOf, note, order, recruit, salute, status, troops } from "./men.js";
@@ -163,12 +165,12 @@ function equip(player, f, item, slot) {
 }
 
 // ------------------------------------------------------------------------------------------------ Feldherrentisch
-const atTable = (player, at) => player.dimension.getBlock(at)?.typeId === "kingdomsatwar:recruitment_table" && dist(player.location, { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 }) <= TABLE + 1;
+export const atTable = (player, at) => player.dimension.getBlock(at)?.typeId === "kingdomsatwar:recruitment_table" && dist(player.location, { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 }) <= TABLE + 1;
 const ORDER = (a, b) => TYPE_IDS.indexOf(a.me.t) - TYPE_IDS.indexOf(b.me.t) || b.me.r - a.me.r || b.me.x - a.me.x || a.me.name.localeCompare(b.me.name) || a.me.n - b.me.n;
 export const camp = (player, at) => troops(player.id, player.dimension, at, CAMP).sort(ORDER);
 const ailing = f => !!f.entity.getComponent("minecraft:onfire") || ["poison", "wither", "weakness", "slowness", "fatal_poison"].some(id => f.entity.getEffect(id));
-const costOf = (f, surgeon) => healCost({ missing: fullLife(f) - life(f), ailing: ailing(f), steed: needsSteed(f) }, surgeon);
-const surgeonIn = men => men.some(f => f.me.t === "field_surgeon");
+export const costOf = (f, surgeon) => healCost({ missing: fullLife(f) - life(f), ailing: ailing(f), steed: needsSteed(f) }, surgeon);
+export const surgeonIn = men => men.some(f => f.me.t === "field_surgeon");
 const report = (player, result) => (["healed", "trained", "promoted", "supplied", "marched", "returned", "hired"].includes(result) ? good : bad)(player, `message.kingdomsatwar.recruit.${result}`);
 
 export function healAll(player, at) {
@@ -187,7 +189,7 @@ export function healAll(player, at) {
   sound(player.dimension, "random.levelup", at, { volume: 0.4, pitch: 1.6 });
   return "healed";
 }
-const affordable = (player, cost) => creative(player) || canAfford(player, cost.coins) && cost.items.every(([id, n]) => count(player, id) >= n);
+export const affordable = (player, cost) => creative(player) || canAfford(player, cost.coins) && cost.items.every(([id, n]) => count(player, id) >= n);
 function settle(player, cost) {
   if (creative(player)) return;
   pay(player, cost.coins, "training");
@@ -244,6 +246,7 @@ const costText = (player, cost) => join(price(cost.coins), ...cost.items.flatMap
 
 export function openTable(player, at) {
   if (!atTable(player, at)) return undefined;
+  if (pictured(player)) return showTable(player, at);
   const men = camp(player, at), surgeon = surgeonIn(men), wounded = men.filter(f => costOf(f) > 0), coins = wounded.reduce((sum, f) => sum + costOf(f, surgeon), 0), rations = missing(men.map(f => f.me)),
     home = men.filter(f => !f.me.ca).length, away = men.length - home, info = campInfo(player.dimension, at);
   const again = result => {
@@ -271,7 +274,7 @@ export function openTable(player, at) {
     ],
   });
 }
-const ready = f => f.me.r < MAX_RANK && levelOf(f.me) >= minLevel(f.me.r + 1);
+export const ready = f => f.me.r < MAX_RANK && levelOf(f.me) >= minLevel(f.me.r + 1);
 
 /** Ausbilden: der nächste Rang und die anderen Arten. */
 export function openTraining(player, at, f) {
@@ -316,6 +319,7 @@ block("kingdomsatwar:recruitment_table", { onPlayerInteract: ({ player, block: b
 // ------------------------------------------------------------------------------------------------ Söldner
 /** Ein Söldner, der auf einen Herrn wartet: wer er ist, was er kostet, anheuern. */
 export function openMercenary(player, f, back) {
+  if (pictured(player)) return showMercenary(player, f);
   const { me } = f, cost = hirePrice(me.t, me.r, levelOf(me));
   return list(player, {
     title: nameOf(me), body: lines(...portrait(f), "", join("§o§7", t(`soldier.kingdomsatwar.${me.t}.description`), "§r"), "", join(t("gui.kingdomsatwar.mercenaries.wage"), " ", price(cost)), join("§7", t("gui.kingdomsatwar.recruitment.purse", price(purse(player))), "§r")),
@@ -334,6 +338,7 @@ export function hire(player, f) {
   return "hired";
 }
 export function openBoard(player, at) {
+  if (pictured(player)) return showMercenaries(player, at);
   const men = mercenariesAt(player.dimension, at), village = men.find(f => f.me.guardName)?.me.guardName;
   return list(player, {
     title: village ? t("gui.kingdomsatwar.mercenaries.title.village", village) : t("gui.kingdomsatwar.mercenaries.title"),

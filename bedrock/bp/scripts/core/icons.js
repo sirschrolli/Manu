@@ -6,10 +6,12 @@ import { ICONS as VANILLA } from "../data/town_goods.js";
 import { t } from "./text.js";
 
 const MOD = "kingdomsatwar:", BOTTLES = { potion: "items/potion_bottle_drinkable", splash_potion: "items/potion_bottle_splash", lingering_potion: "items/potion_bottle_lingering" };
+/** Was es in Bedrock nur als Haut eines Modells oder als graue Platte gibt: selbst gezeichnet (tools/kaw/boards.py). */
+const DRAWN = { shield: "kaw/gui/brett/schild", anvil: "kaw/gui/brett/amboss" };
 
 export function iconOf(id) {
   if (!id.startsWith(MOD)) {
-    const plain = id.slice(id.indexOf(":") + 1), found = VANILLA[plain] ?? BOTTLES[plain] ?? (plain.endsWith("_candle") ? `blocks/candles/${plain}` : undefined);
+    const plain = id.slice(id.indexOf(":") + 1), found = DRAWN[plain] ?? VANILLA[plain] ?? BOTTLES[plain] ?? (plain.endsWith("_candle") ? `blocks/candles/${plain}` : undefined);
     return found && `textures/${found}`;
   }
   const name = id.slice(MOD.length), other = ICONS[name];

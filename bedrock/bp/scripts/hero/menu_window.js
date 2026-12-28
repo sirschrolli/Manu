@@ -1,7 +1,7 @@
 // Das Fenster des Helden: Stufe und nächstes Ziel, dahinter Talentbaum, Fähigkeiten und Werte (Zubehör und Rucksack melden ihre
 // Einträge selbst an). Zu finden in der Chronik, über `/kingdomsatwar:held` oder über „Held“ in jedem Fenster der Mod.
+import { pictured } from "../core/board.js";
 import { ask } from "../core/bus.js";
-import { onTouch } from "../core/device.js";
 import { entryFor, hubBody, menuEntry } from "../core/hub.js";
 import { maxMana } from "../core/mana.js";
 import { drawn, list } from "../core/menu.js";
@@ -9,6 +9,7 @@ import { allStats } from "../core/stats.js";
 import { join, lines, t } from "../core/text.js";
 import { ABILITIES, CRYSTAL, NODES } from "../data/hero.js";
 import { choose, chosen, restTicks, use, waiting } from "./abilities.js";
+import { more as beside, showHero } from "./board.js";
 import { decimal, number } from "./format.js";
 import { G, glyphBar } from "./glyphs.js";
 import { body as vitals } from "./hud.js";
@@ -34,6 +35,7 @@ export function heroEntry(entry) {
 const given = (value, player) => (typeof value === "function" ? value(player) : value);
 
 export function openHero(player) {
+  if (pictured(player)) return showHero(player);
   const data = hero(player), level = levelFor(data.xp), top = level >= 1000, free = unspent(data);
   const body = [
     // (Bildzeichen bekommen Weiß davor: Die Schriftfarbe färbt sie sonst ein. Neben den Kacheln ist die Zeile ohne das Abzeichen gerade lang genug.)
@@ -73,25 +75,17 @@ export function openHero(player) {
 }
 
 treeHome(openHero);
+// Im Fenster wie in Java hängen die weiteren Einträge als Lesezeichen am rechten Rand; unter seinen Werten liegt die volle Liste
+Object.assign(beside, {
+  marks: player => [...extra.filter(entry => !entry.show || entry.show(player)).map(entry => ({ icon: entry.icon, text: join("§6", given(entry.tile ?? entry.text, player)), run: () => entry.run(player) })),
+    ...[120, 22].map(order => entryFor(player, order, openHero)).filter(Boolean).map(({ text, icon, run }) => ({ icon, text: join("§6", text), run: () => run(player) }))],
+  stats: player => openStats(player),
+});
 
 // ------------------------------------------------------------------------------------------------ Fähigkeiten
-/** Gezeichnet ein Rad wie in Java: Ein Klick legt sie auf die Taste, noch einer zeigt, was man sonst mit ihr tun kann. */
-function abilityWheel(player, picked) {
-  const spokes = Object.keys(ABILITIES).map(id => {
-    const known = has(player, id), wait = known ? waiting(player, id) : 0, name = t(`hero.kingdomsatwar.ability.${id}`);
-    const state = !known ? join("§c", t("gui.kingdomsatwar.character.ability.from", NODES[id].l)) : wait > 0 ? join("§c", t("gui.kingdomsatwar.character.ability.rest", Math.ceil(wait / 20))) : join("§a", t("gui.kingdomsatwar.character.ability.ready"));
-    return {
-      text: join(known ? tone(ABILITIES[id].color) : "§7", "§l", name, "§r"), icon: `${ICONS}ability/${id}${known && !wait ? "" : "_rest"}`, focus: id === picked, closed: !known,
-      info: lines("", t(`hero.kingdomsatwar.ability.${id}.desc`), "", join("§7", t("gui.kingdomsatwar.character.ability.cooldown", decimal(restTicks(id, Math.max(1, rank(player, id))) / 20))), state),
-      run: () => (!known ? showTree(player, { name: id, back: openAbilities }) : id === picked ? openAbility(player, id) : (choose(player, id), openAbilities(player))),
-    };
-  });
-  return list(player, { title: t("gui.kingdomsatwar.character.tab.abilities"), wheel: true, middle: picked ? join(tone(ABILITIES[picked].color), t(`hero.kingdomsatwar.ability.${picked}`)) : join("§7", t("kaw.hero.abilities.none")),
-    body: lines(join("§7", t(spokes.some(({ closed }) => !closed) ? "kaw.hero.abilities.wheel" : "kaw.hero.abilities.first")), "", join("§e", triggerText(player))), entries: [...spokes, { text: t("kaw.hero.back"), run: openHero }] });
-}
 export function openAbilities(player) {
+  if (pictured(player)) return showHero(player, "koennen");
   const picked = chosen(player);
-  if (drawn(player) && !onTouch(player)) return abilityWheel(player, picked);
   const entries = Object.keys(ABILITIES).map(id => {
     const name = [tone(ABILITIES[id].color), t(`hero.kingdomsatwar.ability.${id}`), "§r"];
     if (!has(player, id)) {

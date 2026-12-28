@@ -14,6 +14,8 @@ import { buyPrice, discount } from "../core/trade.js";
 import { rand } from "../core/vec.js";
 import { slots } from "../craft/bag.js";
 import { find, isFish, numberOf, RARITIES, speciesOf } from "./kinds.js";
+import { pictured } from "../core/board.js";
+import { showBag } from "./board.js";
 import { bookMenu, picture } from "./book.js";
 
 export const BAG = "kingdomsatwar:fish_bag", KEY = "kaw:bag";
@@ -110,10 +112,26 @@ function openFish(player, id) {
   });
 }
 
-function open(player) {
+/** Mit Maus oder Controller: der Beutel mit seinen Fächern wie in Java (board.js). Nach jedem Griff bleibt er offen. */
+function pictureOf(player, slot, bag, all, loose, portion) {
+  const again = (n = portion) => open(player, n);
+  return showBag(player, { level: bag.level, total: totalOf(bag), capacity: capacity(bag.level), next: { room: capacity(bag.level + 1), price: buyPrice(upgradePrice(bag.level), discount(player, player)) }, fish: all, loose }, {
+    again, book: () => bookMenu(player), take: (id, n) => (withdraw(player, slot, id, n), again()),
+    all: () => {
+      for (const { fish, count } of all) if (withdraw(player, slot, fish.id, count) < count) break;
+      return again();
+    },
+    stow: () => {
+      if (stow(player) < loose) actionbar(player, "§7", t("message.kingdomsatwar.fish_bag.full"));
+      return again();
+    },
+  }, portion);
+}
+function open(player, portion) {
   const slot = bagSlots(player)[0];
   if (!slot) return undefined;
   const bag = contents(slot.getItem()), all = sorted(bag), loose = slots(player).filter(s => s.hasItem() && isFish(s.typeId)).reduce((sum, s) => sum + s.amount, 0);
+  if (pictured(player)) return pictureOf(player, slot, bag, all, loose, portion);
   return list(player, {
     icons: true, title: t("gui.kingdomsatwar.fish_bag.title"),
     body: lines(join(t("gui.kingdomsatwar.fish_bag.level", bag.level + 1), "  ", t("gui.kingdomsatwar.fish_bag.fill", totalOf(bag), capacity(bag.level))),
@@ -141,6 +159,8 @@ onUse(guard("Fischbeutel", ({ source, itemStack }) => {
     return open(source);
   }, "Fischbeutel");
 }));
+
+export const openBag = open;
 
 // ------------------------------------------------------------------------------------------- für den Fischer
 export function bagOf(player) {

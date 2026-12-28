@@ -52,14 +52,9 @@ const TABLETS = ["", "_1", "_2", "_3", "_4", "_5", "_6"].map(n => `${MOD}clay_ta
 talk(ARCHAEOLOGIST, (entity, player) => openTrade(player, entity, {
   kind: "archaeologist", woman: isWoman(entity),
   title: t(`entity.kingdomsatwar.archaeologist.titled${isWoman(entity) ? "_female" : ""}`, entity.getDynamicProperty(NAME) ?? "?"),
-  about: t("kaw.dig.greeting"),
+  who: entity.getDynamicProperty(NAME), job: t(`villager.kingdomsatwar.profession.archaeologist${isWoman(entity) ? ".female" : ""}`), remark: t("kaw.dig.greeting"),
   alike: id => (id === TABLETS[0] ? TABLETS : [id]),
-  async make() {
-    if (player.dimension.id !== "minecraft:overworld") return void actionbar(player, "§7", t("kaw.dig.no_other"));
-    const map = await chart("dig_site", { from: entity.location });
-    if (!map) actionbar(player, "§7", t("kaw.dig.no_other"));
-    return map;
-  },
+  make: async () => (player.dimension.id === "minecraft:overworld" && await chart("dig_site", { from: entity.location }) || { no: t("kaw.dig.no_other") }),
 }));
 
 // ------------------------------------------------------------------------------------------------ Die sechs Tontafeln

@@ -1,5 +1,6 @@
 // Die Auftragstafel beim Gildenherold und das Auftragsbuch im Hauptmenü: dieselben Seiten, nur annehmen und abgeben kann man allein beim
 // Herold. Der Herold steht in den Dörfern; antippen genügt.
+import { pictured } from "../core/board.js";
 import { ask, emit, on } from "../core/bus.js";
 import { price } from "../core/coins.js";
 import { everyone } from "../core/everyone.js";
@@ -15,6 +16,7 @@ import { standNear } from "../core/walk.js";
 import { STORY } from "../data/story.js";
 import { say } from "../town/people.js";
 import { PEOPLED } from "../world/places.js";
+import { showBoard } from "./boardview.js";
 import * as chains from "./chains.js";
 import { aim, toVillage } from "./guide.js";
 import * as icons from "./icons.js";
@@ -29,7 +31,7 @@ const REACH = 8;
 const ITEM = name => `textures/kaw/item/${name}`;
 /** Das Bild eines Auftrags: die Ware oder die Beute. */
 const ICONS = STORY.questIcons ?? {};
-const icon = quest => ICONS[template(quest)?.item ?? template(quest)?.target ?? template(quest)?.tag] ?? ITEM("wanted_poster");
+export const icon = quest => ICONS[template(quest)?.item ?? template(quest)?.target ?? template(quest)?.tag] ?? ITEM("wanted_poster");
 
 /** „Bringe 12 × Eisenbarren“ oder „Erlege 20 Untote“. */
 export function questGoal(quest) {
@@ -38,7 +40,7 @@ export function questGoal(quest) {
   return t("gui.kingdomsatwar.quests.collect", quest.amount, tag ? t(`quest.kingdomsatwar.group.${tag === "minecraft:logs" ? "timber" : "wool"}`) : thingName(item));
 }
 /** Wo es eine Ware der Mod gibt – nach denen von Minecraft muss niemand fragen. */
-const whereabouts = quest => {
+export const whereabouts = quest => {
   const { item } = template(quest);
   return item?.startsWith("kingdomsatwar:") ? join("§b", t(`kaw.quest.find.${item.slice(14)}`), "§r") : undefined;
 };
@@ -49,9 +51,9 @@ function standOf(player, quest) {
 }
 const rewardLine = ({ coins, xp, reputation, bonus }) => join(coins ? price(coins) : "", xp ? join(coins ? " · " : "", t("gui.kingdomsatwar.quests.reward_xp", xp)) : "",
   reputation ? join(" · ", t("gui.kingdomsatwar.quests.reward_reputation", reputation)) : "", bonus ? join("\n§d", t("gui.kingdomsatwar.quests.reward_bonus", t(`item.${bonus}`)), "§r") : "");
-const near = (player, herald) => herald?.isValid && herald.dimension.id === player.dimension.id && dist(player.location, herald.location) <= REACH;
+export const near = (player, herald) => herald?.isValid && herald.dimension.id === player.dimension.id && dist(player.location, herald.location) <= REACH;
 /** Daraus wird nichts: Der Herold schüttelt den Kopf. */
-function shrug(player, herald) {
+export function shrug(player, herald) {
   if (herald?.isValid) say({ entity: herald, woman: herald.getProperty("kingdomsatwar:look") === 2 }, "no", 0.6);
   return tell(player, "§7", t("kaw.quest.gone"));
 }
@@ -60,6 +62,7 @@ const back = herald => ({ text: t("kaw.story.back"), run: player => openBoard(pl
 /** Die Tafel (mit Herold) oder das Auftragsbuch (ohne). */
 export function openBoard(player, herald) {
   const mine = herald ? refresh(player) : log(player);
+  if (pictured(player)) return showBoard(player, herald);
   const chain = chains.chainOf(player), step = chains.stepOf(player);
   const entries = [];
   if (herald) {

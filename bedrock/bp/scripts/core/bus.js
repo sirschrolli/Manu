@@ -143,6 +143,7 @@
 //   plant_rests        (der Block selbst)           ja, wenn diese Pflanze diesmal ruht, statt zu wachsen: Härte der Welt und Winter     Ereignisse (fields.js)
 //   world_mode                                      { mode, hardcore, vampire } wie bei world_ready – nichts, solange niemand gewählt hat     Held
 //   reputation         player                       Punkte                                                      Siedlung
+//   standing           player                       wie man ihn dafür nennt („Geachtet“), ein Text              Siedlung
 //   trade_discount     player, trader               Prozent Rabatt über Ansehen und Feilschen hinaus            Reiche, Siedlung
 //   trade_free         player, trader               ja, wenn dieser Händler ihm alles schenkt (gekrönt)         Siedlung
 //   trade_goods        id, amount, more             der Stapel zu einer besonderen Ware (Rezeptkarte, Fenster)  wer sie kennt

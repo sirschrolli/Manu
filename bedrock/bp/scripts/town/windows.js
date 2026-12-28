@@ -1,6 +1,8 @@
 // Das Fenster der Siedlung (Antippen des Banners oder „Chronik“ → Siedlung): Übersicht mit Rat, Bauen, Anheuern, Baustellen, Gebäude, Bewohner,
-// Herrschaft, Rat der Mitregenten, Krone. Alles sind Listen zum Antippen – am Handy genauso bequem wie am PC.
+// Herrschaft, Rat der Mitregenten, Krone. Alles sind Listen zum Antippen – für Handys und wer die einfachen Fenster mag. Mit Maus oder Controller ist es das
+// Fenster mit Reitern aus Java (board.js): Dorthin führt jedes `open…` gleich zu Beginn, getan wird alles hier.
 import { world } from "@minecraft/server";
+import { pictured } from "../core/board.js";
 import { everyone } from "../core/everyone.js";
 import { canAfford, charge, hand, pay, price, total } from "../core/coins.js";
 import { emit } from "../core/bus.js";
@@ -9,6 +11,7 @@ import { confirm, drawn, form, list, turnsOf } from "../core/menu.js";
 import { actionbar, join, lines, t, tell } from "../core/text.js";
 import { sound } from "../core/fx.js";
 import { advice } from "./advice.js";
+import { showTown } from "./board.js";
 import { blueprint } from "./blueprint.js";
 import { bodyOfPerson, dismiss, idleReason, say, spawnCitizen } from "./citizens.js";
 import { crown } from "./coronation.js";
@@ -33,11 +36,12 @@ const percent = f => `${Math.floor(f * 100)} %`;
 /** Kurze Rückmeldung über der Leiste. */
 const notice = (player, good, text) => actionbar(player, good ? "§a" : "§c", text);
 /** Ein Fenster kann lange offen stehen: Wer inzwischen abgesetzt wurde oder wessen Siedlung es nicht mehr gibt, ändert darin nichts mehr. */
-const still = (player, town, lord = false) => !!townById(town.id) && (lord ? town.owner === player.id : rules(town, player.id)) || void tell(player, "§c", t("reign.kingdomsatwar.refused.not_ruler"));
+export const still = (player, town, lord = false) => !!townById(town.id) && (lord ? town.owner === player.id : rules(town, player.id)) || void tell(player, "§c", t("reign.kingdomsatwar.refused.not_ruler"));
 
 // ------------------------------------------------------------------------------------------------ Übersicht
 export async function openTown(player, town, note) {
   if (!town || !townById(town.id)) return undefined;
+  if (pictured(player)) return showTown(player, town, "siedlung", { note });
   const mine = rules(town, player.id), stage = tier(town), people = town.people.length;
   if (note) notice(player, note.good, note.text);
   const near = town.up && player.dimension.id === world.getDimension(town.dim).id && Math.hypot(player.location.x - town.banner[0], player.location.z - town.banner[2]) < 16;
@@ -87,7 +91,7 @@ function openNext(player, town) {
   });
 }
 /** Betten in den Häusern, Plätze am Banner – und wer ohne Bett auskommen muss. */
-const bedTip = town => {
+export const bedTip = town => {
   const without = homeless(town), camp = tier(town) === CAMP;
   return [join("§7", G("beds.hint", beds(town).length, CAMP_BEDS), "§r"), ...(without ? [join(camp ? "§7" : "§6", G(camp ? "beds.camp" : "beds.homeless", without), "§r")] : [])];
 };
@@ -111,6 +115,7 @@ menuEntry({
 
 // ------------------------------------------------------------------------------------------------ Bauen
 function openBuild(player, town, page) {
+  if (pictured(player)) return showTown(player, town, "bauen", { page });
   const have = stock(town);
   const entries = BUILDING_IDS.filter(type => (BUILDINGS[type].page ?? 0) === page).map(type => {
     const b = { type, d: designs(type)[0] }, open = BUILDINGS[type].tier <= tier(town), n = having(town, type).length;
@@ -142,8 +147,14 @@ const designSize = (type, d) => {
   const [x0, , z0, x1, , z1] = planOf({ type, d }).box;
   return `${x1 - x0 + 1} × ${z1 - z0 + 1}`;
 };
+/** Gibt ihm den Bauplan eines Entwurfs in die Hand. */
+export function take(player, type, d) {
+  hand(player, blueprint(type, d));
+  sound(player.dimension, "item.book.page_turn", player.location);
+  tell(player, "§a", t("message.kingdomsatwar.town.blueprint_taken", nameOf({ type, d })), " §7", t("kaw.town.plan.how"));
+}
 /** Ein Bau und seine Entwürfe. In den gezeichneten Fenstern liegt einer nach dem anderen auf dem Tisch (`at`), mit Bild und seinen eigenen Kosten; sonst stehen alle in einer Liste. */
-function openType(player, town, type, page, at = 0) {
+export function openType(player, town, type, page, at = 0) {
   const own = drawn(player), info = BUILDINGS[type], every = designs(type), all = own ? [every[at]] : every, have = stock(town), open = info.tier <= tier(town);
   const facts = [costLine(buildPrice(town, { type, d: all[0] }, player))];
   if (info.beds) facts.push(G("build.beds", info.beds));
@@ -156,19 +167,14 @@ function openType(player, town, type, page, at = 0) {
     most.forEach((n, m) => n && facts.push(join("  ", have[m] >= n ? "§2" : have[m] >= least[m] ? "§6" : "§4", G("build.material", least[m] === n ? n : `${least[m]}–${n}`, materialName(m), have[m]), "§r")));
   } else facts.push(G("build.no_materials"));
   if (!open) facts[own ? "unshift" : "push"](join("§4", G("build.needs_tier", tierName(info.tier)), "§r"), ...(own ? [""] : []));
-  const take = d => {
-    hand(player, blueprint(type, d));
-    sound(player.dimension, "item.book.page_turn", player.location);
-    tell(player, "§a", t("message.kingdomsatwar.town.blueprint_taken", nameOf({ type, d })), " §7", t("kaw.town.plan.how"));
-  };
-  const random = open && every.length > 1 && type !== "castle" && { text: t("kaw.town.build.random"), icon: `${UI}icon_new_item`, run: () => take(every[Math.floor(Math.random() * every.length)]) };
+  const random = open && every.length > 1 && type !== "castle" && { text: t("kaw.town.build.random"), icon: `${UI}icon_new_item`, run: () => take(player, type, every[Math.floor(Math.random() * every.length)]) };
   return list(player, {
     title: buildingName(type),
     body: lines(own && join("§l", designName(type, all[0]), "§r"), t(`building.kingdomsatwar.${type}.description`)), facts: lines(...facts),
     page: "plan", picture: drawingOf({ type, d: all[0] }), turns: own && turnsOf(player, at, every.length, to => () => openType(player, town, type, page, to)),
     entries: [
-      ...(own ? [open && { text: t("kaw.town.build.take"), info: designSize(type, all[0]), icon: "textures/kaw/item/blueprint", run: () => take(all[0]) }, random]
-        : [random, ...(open ? all.map(d => ({ text: designName(type, d), info: designSize(type, d), icon: sketchOf({ type, d }) ?? info.icon, run: () => take(d) })) : [])]),
+      ...(own ? [open && { text: t("kaw.town.build.take"), info: designSize(type, all[0]), icon: "textures/kaw/item/blueprint", run: () => take(player, type, all[0]) }, random]
+        : [random, ...(open ? all.map(d => ({ text: designName(type, d), info: designSize(type, d), icon: sketchOf({ type, d }) ?? info.icon, run: () => take(player, type, d) })) : [])]),
       back(() => openBuild(player, town, page)),
     ],
   });
@@ -196,6 +202,7 @@ export function hire(player, town, job) {
 }
 
 function openHire(player, town) {
+  if (pictured(player)) return showTown(player, town, "heuern");
   // Am Anfang kommt jeder am Feuer unter; danach zählen richtige Betten, auch wenn zwei noch am Banner lagern könnten
   const camp = tier(town) === CAMP, places = freeBeds(town), free = camp ? places : Math.max(0, beds(town).length - (town.people.length - homeless(town)));
   const body = [join(G("purse"), " ", price(total(player))), G(camp ? "free_places" : "free_beds", free), ...bedTip(town)];
@@ -240,7 +247,8 @@ function openJob(player, town, job) {
 }
 
 // ------------------------------------------------------------------------------------------------ Baustellen
-function pause(town, site, i) {
+/** Warum an dieser Baustelle gerade niemand arbeitet (Texte: gui.kingdomsatwar.town.pause.*); nichts, wenn einer dabei ist. */
+export function pause(town, site, i) {
   if (i > 0) return i === 1 ? "next" : "next.later";
   if (!count(town, "builder")) return "no_builder";
   if (alarm(town)) return "alarm";
@@ -266,7 +274,7 @@ function progress(town, work) {
     join(DONE, TILE, "§r ", G("site.done_key"), "  ", BUSY, TILE, "§r ", G("site.busy"), "  ", OPEN, TILE, "§r ", G("site.open"))];
 }
 async function openSites(player, town) {
-  if (!town.sites.length) return openTown(player, town);
+  if (!town.sites.length || pictured(player)) return openTown(player, town);
   await Promise.all(town.sites.map(site => workOf(town, site).weighing));
   return list(player, {
     title: G("projects"),
@@ -287,7 +295,7 @@ async function openSites(player, town) {
     ],
   });
 }
-async function openSite(player, town, site) {
+export async function openSite(player, town, site) {
   await workOf(town, site).weighing;
   const i = town.sites.indexOf(site), mine = rules(town, player.id), why = pause(town, site, i), work = workOf(town, site), body = [];
   if (i < 0) return openSites(player, town);
@@ -332,6 +340,7 @@ async function openSite(player, town, site) {
 
 // ------------------------------------------------------------------------------------------------ Gebäude
 function openBuildings(player, town) {
+  if (pictured(player)) return showTown(player, town, "bauen", { page: 2 });
   return list(player, {
     title: G("build.page.buildings"),
     entries: [
@@ -357,7 +366,7 @@ function usage(town, b) {
 import { bounds, inside } from "./plans.js";
 const inHouse = (b, bed) => inside(bounds(b), P(bed));
 
-function openBuilding(player, town, b) {
+export function openBuilding(player, town, b) {
   const state = stateOf(town, b), mine = rules(town, player.id), at = P(b.at), body = [];
   if (!b.plan && b.type !== "castle") body.push(t(`building.kingdomsatwar.${b.type}.design.${b.d}`));
   body.push(G("buildings.distance", paces(P(town.banner), at), direction(P(town.banner), at)));
@@ -397,6 +406,7 @@ function stateText(town, me) {
   return G(body.doing?.startsWith("arbeit") ? "state.1" : why === "off" ? "state.8" : "state.0");
 }
 function openPeople(player, town) {
+  if (pictured(player)) return showTown(player, town, "leute");
   return list(player, {
     title: join(G("tab.residents"), ` (${town.people.length})`), body: join("§7", G(tooled(town) ? "tools" : "no_tools")),
     entries: [
@@ -405,7 +415,7 @@ function openPeople(player, town) {
     ],
   });
 }
-function openPerson(player, town, me) {
+export function openPerson(player, town, me) {
   const body = bodyOfPerson(me), work = workplaceOf(town, me), mine = rules(town, player.id), info = [stateText(town, me)], why = body && idleReason(town, me, body);
   if (why && why !== "off" && why !== "wounded") info.push(join("§7", t(`citizen.kingdomsatwar.idle.${why}.help`), "§r"));
   if (body) {
@@ -450,6 +460,7 @@ function openStorage(player, town) {
 
 // ------------------------------------------------------------------------------------------------ Herrschaft
 function openReign(player, town) {
+  if (pictured(player)) return showTown(player, town, "herrschaft");
   const { rule } = town, body = [join(G("mood", moodName(rule.mood)), " · ", G("reign.mood.hint.value", rule.mood))], change = trend(town);
   body.push(change > 0 ? G("reign.trend.up", change) : change < 0 ? G("reign.trend.down", -change) : G("reign.trend.steady"));
   const signed = n => (n > 0 ? `+${n}` : `${n}`);
@@ -529,50 +540,59 @@ function openDecrees(player, town) {
 }
 
 // ------------------------------------------------------------------------------------------------ Rat
-const MAX_RULERS = 7;
+export const MAX_RULERS = 7;
+/** Wer gerade am Banner steht und noch nicht im Rat sitzt. */
+export function nearby(player, town) {
+  const at = P(town.banner);
+  return town.up ? everyone().filter(p => p.isValid && p.id !== player.id && !town.rulers.some(r => r.id === p.id) && p.dimension.id === world.getDimension(town.dim).id
+    && Math.hypot(p.location.x - at.x, p.location.z - at.z) < 16) : [];
+}
+/** Ernennen, absetzen, das Amt niederlegen. `again({ note })` zeigt danach wieder das Fenster, aus dem der Klick kam. */
+export function appoint(player, town, guest, again) {
+  if (!still(player, town, true)) return undefined;
+  if (town.rulers.length >= MAX_RULERS) return again({ note: { good: false, text: G("council.full") } });
+  if (!guest.isValid || town.rulers.some(r => r.id === guest.id)) return again();
+  town.rulers.push({ id: guest.id, name: guest.name });
+  save();
+  emit("town_founded", { player: guest, town: town.id });
+  if (guest.isValid) tell(guest, "§6", t("message.kingdomsatwar.town.co_ruler.appointed", player.name, town.name));
+  return again({ note: { good: true, text: G("council.appointed", guest.name) } });
+}
+export async function depose(player, town, { id, name }, again) {
+  if (!(await confirm(player, { title: G("tab.council"), body: G("council.depose", name), yes: t("kaw.town.yes"), no: t("kaw.town.no") }))) return again();
+  if (!still(player, town, true)) return undefined;
+  town.rulers = town.rulers.filter(x => x.id !== id);
+  save();
+  const other = everyone().find(p => p.id === id);
+  if (other) tell(other, "§7", t("message.kingdomsatwar.town.co_ruler.deposed", town.name));
+  return again({ note: { good: true, text: G("council.deposed", name) } });
+}
+export async function resign(player, town) {
+  if (!(await confirm(player, { title: G("council.resign"), body: G("council.resign_confirm"), yes: t("kaw.town.yes"), no: t("kaw.town.no") }))) return undefined;
+  town.rulers = town.rulers.filter(x => x.id !== player.id);
+  save();
+  const other = everyone().find(p => p.id === town.owner);
+  if (other) tell(other, "§7", t("message.kingdomsatwar.town.co_ruler.resigned", player.name, town.name));
+  return notice(player, true, G("council.resigned"));
+}
 function openCouncil(player, town, near) {
+  if (pictured(player)) return showTown(player, town, "rat");
+  const again = ({ note } = {}) => (note && notice(player, note.good, note.text), openCouncil(player, town, near));
   const lord = town.owner === player.id, body = [join("§l", G("council.rulers"), "§r"), join(town.ownerName, " – ", G("council.lord"))];
   for (const r of town.rulers) body.push(join(r.name, " – ", G("council.co_ruler")));
   if (!town.rulers.length) body.push(G(lord ? "council.alone" : "council.none"));
   else if (!lord && rules(town, player.id)) body.push("", G("council.your_rights", town.ownerName));
   if (!rules(town, player.id) && town.rulers.length < MAX_RULERS) body.push("", t("kaw.step.town.friend", town.name, town.ownerName));      // (so kommt ein Freund in den Rat)
   body.push("", G("council.rules"), "");
-  const at = P(town.banner), guests = lord && town.up ? everyone().filter(p => p.isValid && p.id !== player.id && !town.rulers.some(r => r.id === p.id) && p.dimension.id === world.getDimension(town.dim).id
-    && Math.hypot(p.location.x - at.x, p.location.z - at.z) < 16) : [];
+  const guests = lord ? nearby(player, town) : [];
   if (lord && !guests.length) body.push(join("§7", G(town.rulers.length >= MAX_RULERS ? "council.full_hint" : "council.nobody"), "§r"), "");
   return list(player, {
     title: G("tab.council"), rows: true,                       // (ein langer Name hat nur in einer Reihe Platz, nicht im Knopf unten)
     body: lines(...body),
     entries: [
-      ...guests.map(guest => ({ text: join(G("council.appoint"), ": ", guest.name), icon: `${UI}FriendsDiversity`, run: () => {
-        if (!still(player, town, true)) return undefined;
-        if (town.rulers.length >= MAX_RULERS) return notice(player, false, G("council.full"));
-        if (!guest.isValid || town.rulers.some(r => r.id === guest.id)) return openCouncil(player, town, near);
-        town.rulers.push({ id: guest.id, name: guest.name });
-        save();
-        emit("town_founded", { player: guest, town: town.id });
-        if (guest.isValid) tell(guest, "§6", t("message.kingdomsatwar.town.co_ruler.appointed", player.name, town.name));
-        notice(player, true, G("council.appointed", guest.name));
-        return openCouncil(player, town, near);
-      } })),
-      ...(lord ? town.rulers.map(r => ({ text: G("council.depose", r.name), icon: `${UI}cancel`, run: async () => {
-        if (!(await confirm(player, { title: G("tab.council"), body: G("council.depose", r.name), yes: t("kaw.town.yes"), no: t("kaw.town.no") }))) return openCouncil(player, town, near);
-        if (!still(player, town, true)) return undefined;
-        town.rulers = town.rulers.filter(x => x.id !== r.id);
-        save();
-        const other = everyone().find(p => p.id === r.id);
-        if (other) tell(other, "§7", t("message.kingdomsatwar.town.co_ruler.deposed", town.name));
-        notice(player, true, G("council.deposed", r.name));
-        return openCouncil(player, town, near);
-      } })) : []),
-      !lord && rules(town, player.id) && { text: G("council.resign"), info: G("council.resign_hint"), icon: `${UI}cancel`, run: async () => {
-        if (!(await confirm(player, { title: G("council.resign"), body: G("council.resign_confirm"), yes: t("kaw.town.yes"), no: t("kaw.town.no") }))) return undefined;
-        town.rulers = town.rulers.filter(x => x.id !== player.id);
-        save();
-        const other = everyone().find(p => p.id === town.owner);
-        if (other) tell(other, "§7", t("message.kingdomsatwar.town.co_ruler.resigned", player.name, town.name));
-        return notice(player, true, G("council.resigned"));
-      } },
+      ...guests.map(guest => ({ text: join(G("council.appoint"), ": ", guest.name), icon: `${UI}FriendsDiversity`, run: () => appoint(player, town, guest, again) })),
+      ...(lord ? town.rulers.map(r => ({ text: G("council.depose", r.name), icon: `${UI}cancel`, run: () => depose(player, town, r, again) })) : []),
+      !lord && rules(town, player.id) && { text: G("council.resign"), info: G("council.resign_hint"), icon: `${UI}cancel`, run: () => resign(player, town) },
       back(() => openTown(player, town)),
     ],
   });
@@ -580,6 +600,7 @@ function openCouncil(player, town, near) {
 
 // ------------------------------------------------------------------------------------------------ Krone und Einstellungen
 function openCrown(player, town) {
+  if (pictured(player)) return showTown(player, town, "krone");
   const steps = crown(player, town), body = [G("crown.text"), ""];
   if (town.crowned) body.push(join("§6§l", G("crown.done", town.ownerName), "§r"));
   else {
@@ -614,18 +635,20 @@ async function openSettings(player, town) {
         notice(player, true, G(town.life.settlers ? "notice.settlers_on" : "notice.settlers_off"));
         return openSettings(player, town);
       } },
-      lord && { text: G("rename"), icon: `${UI}book_edit_default`, run: async () => {
-        const values = await form(player, { title: G("rename"), fields: [{ type: "text", label: G("name_hint"), value: town.name }], submit: t("kaw.town.ok") });
-        const name = String(values?.[0] ?? "").replace(/[§\n]/g, "").trim();
-        if (name && name.length <= 32 && still(player, town, true)) {
-          town.name = name;
-          save();
-          notice(player, true, G("notice.renamed", name));
-        }
-        return openTown(player, town);
-      } },
+      lord && { text: G("rename"), icon: `${UI}book_edit_default`, run: () => rename(player, town, () => openTown(player, town)) },
       back(() => openTown(player, town)),
     ],
   });
+}
+/** Fragt nach einem neuen Namen; danach geht es dort weiter, wo der Klick herkam. */
+export async function rename(player, town, again) {
+  const values = await form(player, { title: G("rename"), fields: [{ type: "text", label: G("name_hint"), value: town.name }], submit: t("kaw.town.ok") });
+  const name = String(values?.[0] ?? "").replace(/[§\n]/g, "").trim();
+  if (name && name.length <= 32 && still(player, town, true)) {
+    town.name = name;
+    save();
+    notice(player, true, G("notice.renamed", name));
+  }
+  return again();
 }
 export { COOKED_MEAL, MEAL, WELCOMING, beds, decreed, pantry, materialIcon };

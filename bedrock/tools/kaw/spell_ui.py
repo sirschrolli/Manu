@@ -30,25 +30,25 @@ PAGES = {MARKS["spells"]: "kaw_zauber.rad", MARKS["inscribe"]: "kaw_zauber.tisch
 corner = {"anchor_from": "top_left", "anchor_to": "top_left"}
 
 
-def spot(i: int) -> tuple:
-    a = i * 2 * math.pi / len(SPELLS)
+def spot(i: int, count=len(SPELLS)) -> tuple:
+    a = i * 2 * math.pi / count
     return DISC / 2 + math.sin(a) * RADIUS, DISC / 2 - math.cos(a) * RADIUS
 
 
-def zones() -> list:
-    """Je Zauber die Rechtecke, die seinen Ausschnitt der Scheibe rings um die Fassung füllen: [[(links, oben, breit, hoch), …], …]."""
-    step, n, turn = 4, DISC // 4, 2 * math.pi / len(SPELLS)
-    beside = lambda x, y, i: all(abs(x - a) >= AREA / 2 or abs(y - b) >= AREA / 2 for k, (a, b) in enumerate(map(spot, range(len(SPELLS)))) if k != i)
-    own = [set() for _ in SPELLS]
+def zones(count=len(SPELLS)) -> list:
+    """Je Zauber (oder Fähigkeit: boards_hero.py) die Rechtecke, die seinen Ausschnitt der Scheibe rings um die Fassung füllen: [[(links, oben, breit, hoch), …], …]."""
+    step, n, turn = 4, DISC // 4, 2 * math.pi / count
+    beside = lambda x, y, i: all(abs(x - a) >= AREA / 2 or abs(y - b) >= AREA / 2 for k, (a, b) in enumerate(spot(j, count) for j in range(count)) if k != i)
+    own = [set() for _ in range(count)]
     for row in range(n):
         for col in range(n):
             x, y = (col + 0.5) * step, (row + 0.5) * step
-            i = round(math.atan2(x - DISC / 2, DISC / 2 - y) % (2 * math.pi) / turn) % len(SPELLS)
+            i = round(math.atan2(x - DISC / 2, DISC / 2 - y) % (2 * math.pi) / turn) % count
             if DEAD <= math.hypot(x - DISC / 2, y - DISC / 2) <= DISC / 2 and beside(x, y, i):
                 own[i].add((row, col))
     out = []
     for i, cells in enumerate(own):
-        a, b = spot(i)
+        a, b = spot(i, count)
         bare, found = {(row, col) for row, col in cells if abs((col + 0.5) * step - a) >= AREA / 2 or abs((row + 0.5) * step - b) >= AREA / 2}, []
         while len(found) < 6:
             best = (0, ())

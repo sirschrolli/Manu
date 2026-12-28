@@ -21,6 +21,8 @@ const answer = (player, window) => {
   return typeof given === "function" ? given(window) : given.shift();
 };
 export const clearAnswers = () => prepared.clear();
+/** Antwortet hier eine Probe statt eines Menschen? */
+export const rehearsed = player => prepared.has(player.id);
 
 // Auf dem Prüfserver schreibt `seen` mit, was in jedem Fenster steht (tests/lib/augen.js); im fertigen Paket ist es leer.
 let seen;
@@ -107,7 +109,7 @@ async function pick(form, player, name, { quick, takes = () => true } = {}) {
       return undefined;
     }
     if (inOurs) look.used?.(player);
-    if (takes(selection) && (quick === true || selection === quick || !follows || system.currentTick - since >= HASTY)) return selection;
+    if (takes(selection) && (quick === true || selection === quick || quick?.has?.(selection) || !follows || system.currentTick - since >= HASTY)) return selection;
     follows = true;
   }
 }
@@ -219,6 +221,8 @@ function withHome(player, title, entries) {
   if (!way || (way.title ??= name) !== name || entries.some(isBack)) return entries;
   return [...entries, { text: t("gui.back"), run: way.home }];
 }
+/** „Zurück“ zum Hauptmenü für ein Fenster, das keine Liste ist (core/board.js) – nichts, wenn er nicht von dort kam. */
+export const homeOf = (player, title) => withHome(player, title, [])[0];
 
 /**
  * Eine Liste zum Antippen. `entries`: { text, icon, run, info, focus } – `icon` ist ein Bildpfad, `run` läuft beim Antippen, `focus`: Hier beginnt man mit dem
@@ -421,7 +425,7 @@ async function showcase(player, { title, body, entries }) {
 /**
  * Ein gezeichnetes Fenster mit festen Plätzen (nur, wenn `drawn(player)` etwas sagt): `cells[i]` ist { text, icon, run }, nur Auskunft (ohne `run`: Unter der
  * Maus zeigt sich der Text, ein Klick tut nichts) oder leer. `page`: welche Seite, `focus`: Auf diesem Platz steht mit dem Controller die Auswahl, wenn es
- * aufgeht (der zuletzt gewählte), `quick`: Diesen Platz darf man auch gleich noch einmal drücken (true: jeden – ein Zahlenfeld tippt man schnell).
+ * aufgeht (der zuletzt gewählte), `quick`: Diesen Platz (oder eine Menge davon) darf man auch gleich noch einmal drücken (true: jeden – ein Zahlenfeld tippt man schnell).
  * `way`: { text, run } für „Zurück“ in der Leiste unten (Platz 0).
  */
 export async function grid(player, content) {
@@ -449,7 +453,7 @@ function tapNow(player, content) {
   if (coming(player, nameOf(content))) return undefined;
   const { list } = board(player, content), { title, body, page } = content;
   return answered(player, nameOf(content), answer(player, { title, body, buttons: list, page }), wanted => {
-    const cell = typeof wanted === "number" ? list[wanted] : list.find(({ text: own, run }) => run && JSON.stringify(raw(own ?? "")).includes(wanted));
+    const cell = typeof wanted === "number" ? list[wanted] : list.find(({ place, run }) => run && place === wanted) ?? list.find(({ text: own, run }) => run && JSON.stringify(raw(own ?? "")).includes(wanted));
     if (cell?.run) return cell;
     report("Fenster", `kein Knopf „${wanted}“ im gezeichneten Fenster`);
     return undefined;

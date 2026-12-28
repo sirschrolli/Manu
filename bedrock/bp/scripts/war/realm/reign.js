@@ -15,11 +15,11 @@ import { towards } from "../compass.js";
 import { dismiss, nameOf, raise, report, returnGear, salute } from "../army/men.js";
 import { today } from "../army/roster.js";
 import { edges } from "../fight.js";
-import { allTowns, reignButtons } from "../links.js";
+import { allTowns, reignButtons, townBoard } from "../links.js";
 import { fighterOf } from "../fighter.js";
 import { declareWar, garrisonOf } from "./diplomacy.js";
 import { countFiefs, realmsSeen } from "./land.js";
-import { fullName, has, realmOf, ruler, seatOf } from "./realms.js";
+import { fullName, has, realmOf, ruler, seatOf, shortName } from "./realms.js";
 import { atWar, entry, isConquered, isLordless, pact, pactIf, peek, sabotaged, save } from "./state.js";
 import { announceWar } from "./warriors.js";
 
@@ -173,3 +173,15 @@ const openMission = (player, town, realm) => list(player, {
 });
 reignButtons((player, town) => ({ text: G("levy"), info: levyWait(town) === 1 ? G("levy.tomorrow") : levyWait(town) ? G("levy.days", levyWait(town)) : town.rule?.fiefs ? G("fiefs", town.rule.fiefs) : G("no_fiefs"), icon: "textures/items/goat_horn", run: () => openLevy(player, town) }));
 reignButtons((player, town) => ({ text: G("spies"), info: ruleOf(town).spy ? G("spies.away", G(`mission.${ruleOf(town).spy.mission}`), Math.max(1, Math.ceil((ruleOf(town).spy.back - gameTime()) / 1200))) : undefined, icon: "textures/items/spyglass", run: () => openSpies(player, town) }));
+// … und dasselbe für das Fenster mit Reitern (town/board.js)
+townBoard({
+  levy: town => ({ size: levySize(town), wait: levyWait(town), cooldown: COOLDOWN - (drafted(town) ? 1 : 0), call: player => levy(player, town) }),
+  spies: (player, town) => {
+    const { spy, report: last } = ruleOf(town), there = last && realmOf(last.realm);
+    return {
+      player, cost: SPY_COST, missions: MISSIONS, known: targets(player).map(realm => ({ id: realm.id, name: fullName(realm), short: shortName(realm), icon: realm.icon, chance: Math.round(spyChance(realm) * 100) })),
+      away: spy && { mission: spy.mission, minutes: Math.max(1, Math.ceil((spy.back - gameTime()) / 1200)) }, last: there && { mission: last.mission, outcome: last.outcome, name: shortName(there) },
+      send: (id, mission) => sendSpy(player, town, realmOf(id), mission),
+    };
+  },
+});

@@ -60,6 +60,8 @@ kaw.begleiter.admin.beasts=Reittiere und Begleiter
 kaw.begleiter.admin.mounts=Reittiere (Sattel im Rucksack)
 kaw.begleiter.admin.pets=Begleiter
 # Taubenpost
+kaw.begleiter.post.far=%s Blöcke
+kaw.begleiter.post.time=etwa %s
 kaw.begleiter.post.bed=Nach Hause – in die Truhe bei deinem Bett
 kaw.begleiter.post.bed_name=deinem Bett
 kaw.begleiter.post.town=Nach %s – in die Truhe beim Banner

@@ -6,11 +6,12 @@
 //   ask("waiting", { player })      steht er vor der Frage, im Warteraum oder sieht er das Intro? Wer dann etwas sagen will, wartet damit.
 import { BlockPermutation, CommandPermissionLevel, InputPermissionCategory as Input, system, world } from "@minecraft/server";
 import { uiManager } from "@minecraft/server-ui";
+import { ART, board, pictured } from "../core/board.js";
 import { answer, on } from "../core/bus.js";
 import { onDamage } from "../core/damage.js";
 import { everyone } from "../core/everyone.js";
 import { soundTo } from "../core/fx.js";
-import { confirm, list, windowOpen } from "../core/menu.js";
+import { confirm, form, list, windowOpen } from "../core/menu.js";
 import { mark, only } from "../core/screen.js";
 import { book } from "../core/store.js";
 import { join, lines, mute, t, tell, title } from "../core/text.js";
@@ -134,12 +135,15 @@ async function asking(player, mine) {
       continue;
     }
     if (tries++ > 5) return void alone(player);         // sechsmal weggetippt: Dann eben gleich los
-    await list(player, {
+    const single = () => question === mine && alone(player), together = () => question === mine && open(player);
+    // mit Maus oder Controller wie in Java: zwei große Bildkarten vor der Welt (gemalt in tools/kaw/boards_start.py)
+    if (pictured(player)) await board(player, "start", { title: first("title"), focus: "allein", slots: { allein: { text: " ", run: single }, gemeinsam: { text: " ", run: together } } });
+    else await list(player, {
       title: first("title"),
       body: t("kaw.start.body"), cards: true,
       entries: [
-        { text: join("§l", first("alone")), info: t("kaw.start.alone"), icon: "textures/kaw/gui/story_alone", card: "textures/kaw/gui/karten/allein", run: () => question === mine && alone(player) },
-        { text: join("§l", first("together")), info: t("kaw.start.together"), icon: "textures/kaw/gui/story_group", card: "textures/kaw/gui/karten/gemeinsam", run: () => question === mine && open(player) },
+        { text: join("§l", first("alone")), info: t("kaw.start.alone"), icon: "textures/kaw/gui/story_alone", card: "textures/kaw/gui/karten/allein", run: single },
+        { text: join("§l", first("together")), info: t("kaw.start.together"), icon: "textures/kaw/gui/story_group", card: "textures/kaw/gui/karten/gemeinsam", run: together },
       ],
     });
     await wait(10);
@@ -255,6 +259,7 @@ export function enter(player) {
     room.players.set(room.host, false);
     lead(player);
   }
+  if (room.players.size > 1) note(join("§e", t("multiplayer.player.joined", player.name)));
   seat();
   changed();
   screen(player, room);
@@ -309,7 +314,18 @@ function roomBody(player) {
   return lines(...rows, "", join("§7", lobby("safe"), "§r"), ...(player.id === room.host && rows.length === 1 ? ["", join("§7", t("kaw.start.invite"), "§r")] : []));
 }
 
+function turnIntro() {
+  room.intro = !introWanted();
+  changed();
+}
+function turnReady(player) {
+  room.players.set(player.id, !room.players.get(player.id));
+  soundTo(player, "SoundEvents.NOTE_BLOCK_CHIME", { volume: 0.7, pitch: room.players.get(player.id) ? 1.2 : 0.8 });
+  changed();
+}
+
 function roomWindow(player) {
+  if (pictured(player)) return roomBoard(player);
   const hosts = player.id === room.host, mine = room;
   const still = fn => () => (room === mine && room.countdown < 0 ? fn() : undefined);
   const toggle = { text: lobby("intro"), info: t(introWanted() ? "kaw.start.on" : "kaw.start.off"), icon: "textures/kaw/gui/story_intro" };
@@ -318,20 +334,64 @@ function roomWindow(player) {
     body: roomBody(player),
     entries: hosts ? [
       { text: join("§l§2", lobby("start")), icon: "textures/kaw/gui/story_group", run: still(() => go(player)) },
-      { ...toggle, run: still(() => {
-        room.intro = !introWanted();
-        changed();
-      }) },
+      { ...toggle, run: still(turnIntro) },
       ...(members().length === 1 ? [{ text: lobby("alone"), icon: "textures/kaw/gui/story_alone", run: still(() => alone(player)) }] : []),
     ] : [
-      { text: join("§l", room.players.get(player.id) ? lobby("unready") : join("§2", lobby("ready"))), icon: "textures/kaw/gui/story_group", run: still(() => {
-        room.players.set(player.id, !room.players.get(player.id));
-        soundTo(player, "SoundEvents.NOTE_BLOCK_CHIME", { volume: 0.7, pitch: room.players.get(player.id) ? 1.2 : 0.8 });
-        changed();
-      }) },
+      { text: join("§l", room.players.get(player.id) ? lobby("unready") : join("§2", lobby("ready"))), icon: "textures/kaw/gui/story_group", run: still(() => turnReady(player)) },
       { text: join("§8", lobby("intro"), ": ", t(introWanted() ? "kaw.start.on" : "kaw.start.off")), info: t("gui.kingdomsatwar.lobby.intro.host"), run: () => undefined },
     ],
   });
+}
+
+/** So viele stehen am Feuer, so viele Zeilen passen in das Feld mit den Nachrichten (so viele Buchstaben in eine), so lang darf ein Name darunter sein, so lange gilt „Trotzdem starten?“ (Ticks) */
+const SEATS = 8, LINES = 7, WIDTH = 42, NAME = 10, SURE = 120;
+/** Eine Zeile für alle im Warteraum; was oben nicht mehr hineinpasst, fällt heraus. */
+function note(text, long = 1) {
+  const said = (room.said ??= []);
+  said.push({ text, long: Math.ceil(long / WIDTH) });
+  while (said.length > 1 && said.reduce((sum, one) => sum + one.long, 0) > LINES) said.shift();
+}
+/** Er schreibt den anderen etwas. Wer das gezeichnete Fenster nicht hat, liest es im Chat. */
+async function write(player, mine) {
+  looking.delete(player.id);                                                 // (solange er schreibt, nimmt ihm niemand das Feld weg)
+  const values = await form(player, { title: lobby("title"), fields: [{ type: "text", label: lobby("write") }], submit: t("kaw.group.chat.send") });
+  if (room !== mine || mine.countdown >= 0 || !player.isValid) return undefined;
+  const text = String(values?.[0] ?? "").replace(/§./g, "").trim().slice(0, 100);
+  if (text) {
+    note(join("§7", player.name, ":§r ", text), player.name.length + 2 + text.length);
+    for (const other of members()) if (!pictured(other)) tell(other, "§7", player.name, ": §f", text);
+    changed();
+  }
+  looking.add(player.id);
+  return roomWindow(player);
+}
+/** Der Warteraum, wie er in Java aussieht (client/group/LobbyScreen.java, gemalt in tools/kaw/boards_start.py): alle am Feuer, links, was gesagt wurde, rechts, was man tun kann. Wie andere
+ *  aussehen, erfährt ein Fenster in Bedrock nicht: Er selbst steht in seiner Haut da, für die anderen stehen Leute aus der Mod. */
+function roomBoard(player) {
+  const mine = room, hosts = player.id === mine.host, here = members(), count = number(), waits = here.length - count, unsure = hosts && waits > 0 && mine.sure > system.currentTick;
+  const still = fn => () => (room === mine && mine.countdown < 0 ? fn() : undefined);
+  const slots = {
+    bereite: here.length === 1 ? lobby("alone_here") : !waits ? join("§a", lobby("all_ready")) : unsure ? join("§6", lobby("not_all", waits)) : lobby("count", count, here.length),
+    wie: t("kaw.start.invite"), gesagt: mine.said?.length ? lines(...mine.said.map(({ text }) => text)) : join("§8", lobby("quiet")), schreiben: { text: " ", run: still(() => write(player, mine)) },
+    weitere: here.length > SEATS && lobby("more", here.length - SEATS), intro: { text: hosts ? "" : lobby("intro.host"), look: introWanted() ? 3 : 0, run: hosts ? still(turnIntro) : undefined },
+    ...(hosts ? {
+      // (wie in Java: Fehlt noch jemand, heißt der Knopf erst einmal „Trotzdem starten?“)
+      [unsure ? "trotzdem" : "starten"]: { run: still(() => {
+        if (unsure || number() === members().length) return go(player, true);
+        mine.sure = system.currentTick + SURE;
+        return roomWindow(player);
+      }) },
+      allein: { text: lobby(here.length > 1 ? "alone.company" : "alone.hint"), run: here.length === 1 ? still(() => alone(player)) : undefined },
+    } : { [mine.players.get(player.id) ? "doch_nicht" : "bereit"]: { run: still(() => turnReady(player)) } }),
+  };
+  here.slice(0, SEATS).forEach((other, i) => {
+    const done = mine.players.get(other.id), host = other.id === mine.host, own = other.id === player.id, name = other.name.length > NAME ? `${other.name.slice(0, NAME - 1)}…` : other.name;
+    Object.assign(slots, {
+      [`platz${i}`]: { text: "", icon: own ? undefined : `${ART}figur_${i}`, look: done ? 3 : 0 }, [`ich${i}`]: own && " ", [`name${i}`]: join(host ? `§f${icons.CROWN}§r` : "", own ? "§e" : "", name),
+      [`stand${i}`]: host ? join("§6", lobby("host")) : done ? join("§a", lobby("is_ready")) : lobby("is_waiting.short"),
+    });
+  });
+  return board(player, "warteraum", { title: lobby("title"), slots, focus: hosts ? "starten" : "bereit" });
 }
 async function screen(player, mine) {
   while (room === mine && player.isValid && room.players.has(player.id)) {
@@ -348,11 +408,12 @@ async function screen(player, mine) {
   }
 }
 
-async function go(host) {
+/** `sure`: Er hat schon gesagt, dass er nicht auf alle warten will. */
+async function go(host, sure = false) {
   const mine = room, missing = members().filter(player => !room.players.get(player.id));
-  if (missing.length) {
-    const sure = await confirm(host, { title: lobby("start.sure"), body: lobby("not_all", missing.map(player => player.name).join(", ")), yes: lobby("start"), no: t("kaw.story.back") });
-    if (!sure || room !== mine || room.countdown >= 0) return;
+  if (missing.length && !sure) {
+    const yes = await confirm(host, { title: lobby("start.sure"), body: lobby("not_all", missing.map(player => player.name).join(", ")), yes: lobby("start"), no: t("kaw.story.back") });
+    if (!yes || room !== mine || room.countdown >= 0) return;
   }
   room.countdown = COUNTDOWN;
   changed();

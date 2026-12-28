@@ -1,6 +1,7 @@
 // Wie die Fenster bei wem aussehen: gezeichnet in drei Größen oder als Mojangs graue Listen. Kein Gerät sagt uns, wie groß seine Oberfläche gerade ist – darum
 // fragt die Mod vor dem ersten Fenster einmal nach und legt dazu Rahmen in den drei Größen auf den Bildschirm. Am Handy sind es von Haus aus die Listen: Dort ist
 // die Oberfläche so groß, dass die Zeichnung nicht hineinpasst.
+import { plainWay } from "../core/board.js";
 import { onTouch } from "../core/device.js";
 import { grid, windowLook } from "../core/menu.js";
 import { join, para, t, tell } from "../core/text.js";
@@ -51,3 +52,4 @@ export const forgetLook = player => (asked.delete(player.id), blind.delete(playe
 /** Der erste Knopf jedes Fensters mit festen Plätzen. In der Zeichnung hat er keinen Platz; zu sehen ist er nur als Liste, wenn ein Gerät die Zeichnung nicht
  *  kennt (ein älteres Ressourcenpaket) – dann stellt er auf die einfachen Fenster um. */
 export const plainly = (player, again) => ({ text: join(t("kaw.hero.plain"), "\n", t("kaw.hero.plain.why")), run: () => (set(player, "windows", "plain"), again()) });
+plainWay(plainly);

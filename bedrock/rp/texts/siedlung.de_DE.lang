@@ -18,6 +18,7 @@ kaw.town.build.short=Baustoffe fehlen
 kaw.town.build.free=Kostet dich nichts
 kaw.town.build.take=Diesen Entwurf nehmen
 kaw.town.build.random=Ein Entwurf nach Zufall
+kaw.town.build.look=Entwürfe ansehen
 kaw.town.hire.trader=handelt mit dir
 kaw.town.hire.needs=braucht: %1$s
 kaw.town.hire.builder_limit=kein weiterer nötig

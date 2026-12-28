@@ -7,6 +7,7 @@
 //   on("group_changed", ({ players }) => …)       jemand kam dazu oder ging
 //   memberEntry((player, mate) => ({ text, run }))   ein Knopf auf der Seite eines Mitglieds (Truppen verleihen …)
 import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, GameMode, system, world } from "@minecraft/server";
+import { pictured } from "../core/board.js";
 import { answer, ask, emit, on } from "../core/bus.js";
 import { alive, culprit } from "../core/combat.js";
 import { command } from "../core/components.js";
@@ -21,6 +22,7 @@ import { join, lines, t, tell } from "../core/text.js";
 import { every, guard, later, soon } from "../core/time.js";
 import { dist } from "../core/vec.js";
 import { STORY } from "../data/story.js";
+import { showGroup } from "./groupview.js";
 import * as icons from "./icons.js";
 import { worldName } from "./names.js";
 import { canTake, MAX_ACTIVE, questName, take } from "./quests.js";
@@ -298,7 +300,12 @@ function state(player, mate) {
   return join("§8", window("level", level(mate)), " – ", icons.HEART, `§8 ${Math.ceil(now)}/${Math.round(max)}`, ...where);
 }
 
+/** Was das gezeichnete Fenster von hier braucht (groupview.js). */
+export const inner = { online, life, level, where: state, waits: (player, other) => invites.some(found => found.from === player.id && found.to === other.id && open(found)),
+  extras: { member: (player, mate) => extras(memberEntries, player, mate), group: player => extras(groupEntries, player) }, talk: openChat, askQuest };
+
 export function openGroup(player) {
+  if (pictured(player)) return showGroup(player);
   const party = partyOf(player), leads = party?.leader === player.id;
   const others = everyone().filter(other => other.isValid && other.id !== player.id && !partyOf(other));
   const members = party ? [...party.members].sort((a, b) => (b.id === party.leader) - (a.id === party.leader)) : [];

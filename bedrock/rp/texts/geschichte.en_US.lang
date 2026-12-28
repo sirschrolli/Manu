@@ -128,6 +128,7 @@ kaw.help.sky.2=On rare nights the full moon rises blood red. Nobody finds sleep 
 kaw.story.world.mirror_realm=The Mirror Realm
 ## Quests
 kaw.quest.book=Quests
+kaw.quest.fresh=new in %s
 kaw.quest.talk=Talk
 kaw.quest.way=Way to the nearest village
 kaw.quest.where=The guild heralds in the villages have new quests. That is also where you hand in what is done.
@@ -184,6 +185,8 @@ kaw.group.kick.sure=Should %s leave the group?
 kaw.group.chat=Message to the group
 kaw.group.chat.label=Only your group reads it. The command /kingdomsatwar:g "text" is quicker.
 kaw.group.chat.send=Send
+kaw.group.chat.short=Message …
+kaw.group.invite.do=Invite
 ## At the first start
 kaw.start.body=This question comes only once. Friends can still join at any time later.
 kaw.start.alone=You start right away.

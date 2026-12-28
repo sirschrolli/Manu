@@ -21,7 +21,7 @@ export function spotIn(b, name) {
 import { answer } from "../core/bus.js";
 import { spare } from "../world/oldworld.js";
 import { crown } from "./coronation.js";
-import { points } from "./reputation.js";
+import { points, rank, rankName } from "./reputation.js";
 import { beds, capacity, contains, dimensionOf, ownTown, person, ruled, rules, tier, town as townById, towns } from "./state.js";
 import { HAMLET } from "./types.js";
 answer("town", ({ player }) => {
@@ -41,6 +41,7 @@ answer("crown", ({ player }) => {
   return town && crown(player, town);
 });
 answer("reputation", ({ player }) => points(player));
+answer("standing", ({ player }) => rankName(rank(player)));
 answer("meter", ({ player, id }) => {
   if (!id.startsWith("building/")) return undefined;
   return ruled(player.id).reduce((n, town) => n + having(town, id.slice(9)).length, 0);

@@ -2,6 +2,7 @@
 // schlägt das Kerkerbuch auf: Den Räuber dem Richter übergeben (das Kopfgeld sofort, und Ansehen), oder warten, bis seine Bande nach einem Tag ein Lösegeld
 // bietet (mehr Geld, kein Ansehen; für einen gesuchten Hauptmann anderthalbmal so viel – dann verfällt das Kopfgeld samt Steckbrief).
 import { BlockVolume } from "@minecraft/server";
+import { pictured } from "../../core/board.js";
 import { emit } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
 import { block } from "../../core/components.js";
@@ -15,6 +16,7 @@ import { giveReputation } from "../links.js";
 import { BANDITS, CAPTAIN, JAILED, captiveOf, leave, ledBy, lockUp, nameOf } from "./captive.js";
 import { CLOSED, gangOf, pay, setState } from "./gangs.js";
 import { gangIdOf } from "./hideout.js";
+import { showLedger } from "./view.js";
 
 const RANGE = 12, HEIGHT = 4, REACH = 16, OFFER = 24000, RANSOM = 7, BOUNTY = 4, CHIEF_RANSOM = 24, CHIEF_BOUNTY = 15;
 const BUNK = "kingdomsatwar:prison_bunk", YAW = { south: 0, west: 90, north: 180, east: -90 };
@@ -97,6 +99,11 @@ const since = entity => {
 };
 const face = entity => `textures/kaw/gui/wanted/${entity.typeId.slice(14)}_${entity.getProperty("kingdomsatwar:look") ?? 0}`;
 export function openLedger(player, dimension, ledger) {
+  if (pictured(player)) {
+    const again = () => openLedger(player, dimension, ledger), held = prisoners(dimension, ledger);
+    return showLedger(player, held.map(entity => ({ name: nameOf(entity), face: face(entity).split("/").at(-1), since: since(entity), chief: !!wanted(entity), ransom: offered(entity) ? ransom(entity) : undefined, bounty: bounty(entity),
+      free: () => (acceptRansom(player, entity), again()), judge: () => (handOver(player, entity), again()) })), again);
+  }
   const held = prisoners(dimension, ledger), rules = ["ransom", "hand_over", "captain"].flatMap(key => [join("§c", G(`rules.${key}.title`)), join("§7", G(`rules.${key}`), "§r")]);
   return list(player, {
     title: G("title"), body: lines(...(held.length ? [G("subtitle"), ""] : [join("§6", G("empty")), join("§7", G("empty.hint")), ""]), join("§6§l", G("rules")), ...rules),

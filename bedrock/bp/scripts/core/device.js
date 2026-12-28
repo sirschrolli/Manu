@@ -4,6 +4,7 @@ import { InputMode } from "@minecraft/server";
 const pretended = new Map();
 /** `pretendDevice(player, "KeyboardAndMouse")` – nur für Proben; ohne zweites Argument gilt wieder das echte Gerät. */
 export const pretendDevice = (player, mode) => void (mode ? pretended.set(player.id, mode) : pretended.delete(player.id));
+export const pretends = player => pretended.has(player.id);
 
 function mode(player) {
   try {

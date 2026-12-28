@@ -1,5 +1,6 @@
 // Das Fenster der Brieftaube: Wer soll es bekommen? Mitspieler mit Entfernung und Flugzeit, dazu das eigene Bett und die eigene Stadt. Auf leeres Papier
 // kann man gleich ein paar Zeilen schreiben – am Handy ist ein Buch dafür zu umständlich.
+import { pictured } from "../../core/board.js";
 import { ask } from "../../core/bus.js";
 import { everyone } from "../../core/everyone.js";
 import { form, list } from "../../core/menu.js";
@@ -10,6 +11,7 @@ import { owns } from "../bond.js";
 import { creatureOf } from "../creatures.js";
 import { travels } from "./ledger.js";
 import { dispatch, travel } from "./post.js";
+import { showPigeon } from "./view.js";
 
 const OVER = "minecraft:overworld", K = "message.kingdomsatwar.carrier_pigeon.", G = "gui.kingdomsatwar.pigeon.";
 const LETTERS = new Set(["paper", "writable_book", "written_book", "filled_map", "map"].map(id => `minecraft:${id}`));
@@ -44,6 +46,7 @@ export async function offer(player, pigeon) {
     cry(creatureOf(pigeon));
     return actionbar(player, "§7", t(`${K}nobody`));
   }
+  if (pictured(player)) return showPigeon(player, stack, choices, duration, to => write(player, pigeon, to));
   return list(player, {
     title: t(`${G}title`), body: join(stack?.nameTag || { translate: stack?.localizationKey ?? "item.paper.name" }, "\n", t(`${G}question`), "\n§7", t(`${G}hint`)),
     entries: choices.map(to => ({ text: to.label ?? to.name, info: info(to.far), run: () => write(player, pigeon, to) })),

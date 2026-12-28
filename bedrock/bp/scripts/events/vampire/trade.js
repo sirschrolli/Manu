@@ -31,5 +31,5 @@ const SEED = "kaw:trade_seed", VOICE = "kaw.entity.vampire.ambient";
 /** Handel mit einem wilden Vampir. */
 export function openTrade(player, entity, name) {
   if (entity.getDynamicProperty(SEED) === undefined) entity.setDynamicProperty(SEED, Math.floor(Math.random() * 1e6));
-  return openShop(player, entity, { kind: "vampire", title: name, about: t("kaw.events.vampire.trade"), offers: wandererOffers(entity.getDynamicProperty(SEED)), voices: { open: VOICE, yes: VOICE, no: "kaw.entity.vampire.hurt" } });
+  return openShop(player, entity, { kind: "vampire", title: name, job: t("entity.kingdomsatwar.vampire.trader"), remark: t("kaw.events.vampire.trade"), offers: wandererOffers(entity.getDynamicProperty(SEED)), voices: { open: VOICE, yes: VOICE, no: "kaw.entity.vampire.hurt" } });
 }

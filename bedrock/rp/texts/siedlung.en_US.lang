@@ -18,6 +18,7 @@ kaw.town.build.short=materials missing
 kaw.town.build.free=Costs you nothing
 kaw.town.build.take=Take this design
 kaw.town.build.random=A random design
+kaw.town.build.look=View the designs
 kaw.town.hire.trader=trades with you
 kaw.town.hire.needs=needs: %1$s
 kaw.town.hire.builder_limit=no other needed

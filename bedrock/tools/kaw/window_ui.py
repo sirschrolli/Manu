@@ -11,7 +11,7 @@ import re
 from PIL import Image, ImageDraw, ImageOps
 
 from .common import BEDROCK, MOD
-from . import cards_ui, compass_ui, cook_ui, drawings, lock_ui, paper_ui, sheet_ui, sky_ui, spell_ui, wheel_ui
+from . import board_ui, cards_ui, compass_ui, cook_ui, drawings, lock_ui, paper_ui, sheet_ui, sky_ui, spell_ui, wheel_ui
 from .hero_ui import FLAT, QUIT, SHOULDER, SIDE, WINDOW, corners, golden, mix, save, shortcut, side_column
 from .town import RETIRED
 from .worn_ui import WIDE, slot
@@ -387,7 +387,7 @@ def pages(ways: list) -> dict:
     """Kennzeichen (ohne Größe) -> Baustein der Seite"""
     out = {f"§m§{i}": f"kaw_baum.seite_{name}" for i, name in enumerate(ways)}
     out.update({"§g§0": "kaw_zubehoer.seite", "§h§0": "kaw_menue.seite", "§h§1": "kaw_menue.seite_erst", "§n§0": "kaw_gitter.liste", "§n§1": "kaw_gitter.lesen", "§n§2": "kaw_menue.brief", "§n§3": "kaw_menue.raster", "§n§4": "kaw_menue.karten", "§n§5": "kaw_menue.landkarte", "§n§6": "kaw_menue.kompass", "§n§7": "kaw_menue.bildbrief", "§n§8": "kaw_menue.bauplan", "§q§0": "kaw_menue.rad7", "§q§1": "kaw_menue.rad8", "§q§2": "kaw_menue.heldenblatt", "§q§3": "kaw_menue.himmel", "§q§4": "kaw_menue.kochen"})
-    return joined({**out, **{mark.replace("§n", "§p"): f"kaw_papier.{page.split('.')[1]}" for mark, page in out.items() if mark.startswith("§n")}}, joined(spell_ui.PAGES, lock_ui.PAGES))
+    return joined({**out, **{mark.replace("§n", "§p"): f"kaw_papier.{page.split('.')[1]}" for mark, page in out.items() if mark.startswith("§n")}}, joined(board_ui.pages(), joined(spell_ui.PAGES, lock_ui.PAGES)))
 
 
 def root(ways) -> dict:
@@ -398,7 +398,7 @@ def root(ways) -> dict:
     for name, (tail, sign, _) in SIZES.items():
         for mark, page in [*pages(ways).items(), *([("§s§0", "kaw_menue.groesse")] if name == "normal" else [])]:
             space, part = page.split(".")
-            role = {"kaw_menue": part.replace("seite", "menue"), "kaw_zubehoer": "zubehoer", "kaw_papier": f"papier_{part}"}.get(space, part) + tail
+            role = {"kaw_menue": part.replace("seite", "menue"), "kaw_zubehoer": "zubehoer", "kaw_papier": f"papier_{part}", board_ui.SPACE: f"brett_{part}"}.get(space, part) + tail
             if role in roles:
                 raise ValueError(f"Fenster: Zwei Seiten heißen „{role}“ ({roles[role]} und @{space}{tail}.{part})")
             book[f"#{VEIL}{sign}{mark}"], roles[role] = [role], f"@{space}{tail}.{part}"
@@ -468,12 +468,14 @@ def build(ctx) -> str:
     spell_ui.build(ctx)
     later += [f"{spell_ui.HOME}/{f.stem}" for f in sorted((ctx.rp / spell_ui.HOME).glob("*.png"))]
     later += [f"{sky_ui.SIGNS}/{entry['id']}" for entry in stars]
+    board_ui.build(ctx)
+    later += [f"{board_ui.HOME}/{f.stem}" for f in sorted((ctx.rp / board_ui.HOME).glob("*.png"))]
     menu = menu_screen(stars)
     menu["seite_erst"] = {"type": "panel", "size": list(WINDOW), "controls": [{"seite@kaw_menue.seite": {}}, {"vorrat": stock(later)}]}
     ctx.write("rp", "ui/kaw_menue.json", menu)
     ctx.write("rp", "ui/kaw_fenster.json", root(ways))
     screens = {"kaw_gitter": json.loads((BEDROCK / "rp/ui/kaw_gitter.json").read_text(encoding="utf-8"))}
-    screens.update({name: json.loads((ctx.rp / f"ui/{name}.json").read_text(encoding="utf-8")) for name in ("kaw_baum", "kaw_zubehoer", "kaw_menue", "kaw_zauber")})
+    screens.update({name: json.loads((ctx.rp / f"ui/{name}.json").read_text(encoding="utf-8")) for name in ("kaw_baum", "kaw_zubehoer", "kaw_menue", "kaw_zauber", board_ui.SPACE)})
     screens["kaw_papier"] = paper_ui.screen(screens)
     ctx.write("rp", "ui/kaw_papier.json", screens["kaw_papier"])
     for tail, _, times in SIZES.values():
@@ -483,7 +485,7 @@ def build(ctx) -> str:
             ctx.write("rp", f"ui/{name}{tail}.json", big)
     ctx.report(f"{len(pages(ways))} gezeichnete Seiten in {len(SIZES)} Größen, {drawn} Bauzeichnungen")
     marks = {"tree": "§m", "worn": "§g§0", "hub": "§h§0", "hub_first": "§h§1", "list": "§n§0", "read": "§n§1", "note": "§n§2", "icons": "§n§3", "cards": "§n§4", "chart": "§n§5", "compass": "§n§6", "picture": "§n§7", "plan": "§n§8", "wheel": "§q§0", "wheel_wide": "§q§1", "sheet": "§q§2", "sky": "§q§3", "cook": "§q§4", "size": "§s§0"}
-    marks = joined(marks, joined(spell_ui.MARKS, lock_ui.MARKS))
+    marks = joined(joined(marks, board_ui.marks()), joined(spell_ui.MARKS, lock_ui.MARKS))
     if len(set(marks.values())) < len(marks):
         raise ValueError(f"Fenster: Kennzeichen doppelt vergeben in {marks}")
     fixed = {"note": FEET, "picture": FEET, "cards": cards_ui.MOST, **{key: count for key, (count, _) in zip(("wheel", "wheel_wide"), wheel_ui.WHEELS.values())}, "sheet": sheet_ui.TILES, "compass": compass_ui.STONES + compass_ui.FEET, "sky": len(stars)}
