@@ -1,11 +1,12 @@
 // Die einfache Küche (craft/home.js; Java: Fix11KuecheGameTests): jedes Gericht einmal, Mengen, Verlust und Zugabe wie in Java, die Fenster, die kurzen Minispiele – und dass nie Zutaten
 // verschwinden, ohne dass Essen dafür kommt: aufgehört, gestorben, Herd abgebaut, volle Taschen, zwei am selben Herd.
-import { ItemStack } from "@minecraft/server";
+import { BlockPermutation, ItemStack } from "@minecraft/server";
 import { COOK, PAGES } from "../data/windows.js";
 import { HOME } from "../data/recipes_home.js";
 import { answers as prepare } from "../core/menu.js";
 import { countOf, give, leftover } from "../craft/bag.js";
 import { chop, flip, heat, stir } from "../craft/games.js";
+import { grills, lay, onFire, setGrills, turnAll } from "../craft/grill.js";
 import { stationOf } from "../craft/hearth.js";
 import { cookHome, homeAt, homeDish, most, planHome, roast, serveHome, showAll, showHome, yieldOf } from "../craft/home.js";
 import { open } from "../craft/kitchen.js";
@@ -215,6 +216,39 @@ probe("Einfache Küche: kurze Minispiele", async ({ ok, player, dimension, at, w
     console.warn(`[KAW] KURZ ${name}: ${ticks} Ticks, ${score} Punkte, ${pace.toFixed(1)} Nachrichten je Sekunde`);
   }
 }, { seconds: 80 });
+
+// Die Einstellung „Lagerfeuer gart Essen“ (craft/grill.js): von Haus aus aus; an gart es vier Stücke in dreißig Sekunden, und nichts geht dabei verloren
+probe("Einfache Küche: Lagerfeuer", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player(), bag = me.getComponent("minecraft:inventory").container, spot = { x: at.x + 2, y: at.y, z: at.z }, block = dimension.getBlock(spot), steak = homeDish.get("minecraft:cooked_beef");
+  const burns = on => block.setPermutation(BlockPermutation.resolve("minecraft:campfire", { extinguished: !on }));
+  const floor = () => dimension.getEntities({ type: "minecraft:item", location: spot, maxDistance: 5 }).map(e => (item => [item.typeId, item.amount])(e.getComponent("minecraft:item").itemStack));
+  const count = id => floor().reduce((sum, [name, n]) => sum + (name === mc(id) ? n : 0), 0) + have(me, mc(id));
+  const turns = async n => { for (let i = 0; i < n; i++) turnAll(); await wait(2); };
+  equal(grills(), false, "von Haus aus gart das Lagerfeuer nichts");
+  equal(HOME.filter(d => d.fire).length, 14, "so viele Gerichte gart es, wenn man es lässt");
+  me.teleport({ x: at.x - 1.5, y: at.y, z: at.z + 0.5 });
+  burns(true);
+  setGrills(true);
+  bag.clearAll();
+  give(me, mc("beef"), 6);
+  me.selectedSlotIndex = 0;
+  equal([1, 2, 3, 4, 5].map(() => lay(me, block, steak)), [true, true, true, true, false], "vier Plätze");
+  equal([have(me, mc("beef")), onFire(block).length], [2, 4], "vier liegen auf dem Feuer");
+  await turns(10);
+  equal([onFire(block).length, count("cooked_beef")], [4, 0], "nach zehn Sekunden ist noch nichts gar");
+  burns(false);
+  await turns(40);
+  equal([onFire(block).length, count("cooked_beef")], [4, 0], "ist das Feuer aus, wartet es");
+  burns(true);
+  await turns(21);
+  equal([onFire(block).length, count("cooked_beef")], [0, 4], "gar");
+  lay(me, block, steak);
+  block.setType("minecraft:air");
+  await turns(1);
+  equal([onFire(block).length, count("beef")], [0, 2], "wer das Lagerfeuer abbaut, bekommt das Rohe wieder");
+  setGrills(false);
+  for (const item of dimension.getEntities({ type: "minecraft:item" })) item.remove();
+}, { seconds: 60 });
 
 probe("Einfache Küche: jedes Fenster", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player(), bag = me.getComponent("minecraft:inventory").container, broken = [];

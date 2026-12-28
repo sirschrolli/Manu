@@ -186,7 +186,7 @@ def need(part: list, count: int) -> dict:
 
 
 def table(ctx, sorter: Sorter) -> list:
-    rows = []
+    rows, fire = [], {r["result"] for r in sorter.moved() if r["kind"] == "campfire_cooking"} | {f"minecraft:{name}" for name in COOKED}
     for dish in sorter.dishes():
         name = dish["result"].split(":")[1]
         size = ctx.items.get(dish["result"], {}).get("components", {}).get("minecraft:max_stack_size", 64)
@@ -196,6 +196,8 @@ def table(ctx, sorter: Sorter) -> list:
             row["xp"] = dish["xp"]
         if dish["gold"]:
             row["gold"] = True
+        if dish["result"] in fire:
+            row["fire"] = True
         if "stew" in dish:
             row |= {"stew": dish["stew"], "with": dish["needs"][1][0][0]}
         rows.append(row)
@@ -253,6 +255,22 @@ def stews(ctx, rows: list) -> None:
             {"type": "item", "name": "minecraft:suspicious_stew", "weight": 1, "functions": [{"function": "set_data", "data": number}]}]}]})
 
 
+def embers(ctx, rows: list) -> None:
+    """Für die Einstellung „Lagerfeuer gart Essen“: Was auf dem Feuer liegt, als flach liegendes Bild (so groß wie in Minecraft), das scripts/craft/grill.js jede Sekunde auffrischt."""
+    icons = pictures(rows)
+    for row in (row for row in rows if "fire" in row):
+        raw = (row["needs"][0]["items"] or ["minecraft:cod"])[0]                       # (Fische der Mod: eine Liste ohne Namen; auf dem Feuer sehen alle aus wie einer)
+        short = "fish" if "fish" in row["needs"][0] else raw.split(":")[1]
+        picture = f"textures/{icons[raw.split(':')[1]]}" if raw.startswith("minecraft:") else ctx.item_textures[f"kaw.{short}"]["textures"]
+        ctx.write("rp", f"particles/grill_{short}.particle.json", {"format_version": "1.10.0", "particle_effect": {
+            "description": {"identifier": f"{MOD}:grill_{short}", "basic_render_parameters": {"material": "particles_alpha", "texture": picture}},
+            "components": {
+                "minecraft:emitter_rate_instant": {"num_particles": 1}, "minecraft:emitter_lifetime_once": {"active_time": 0.05}, "minecraft:emitter_shape_point": {},
+                "minecraft:particle_initial_speed": 0, "minecraft:particle_initial_spin": {"rotation": "variable.turn"}, "minecraft:particle_lifetime_expression": {"max_lifetime": 1.05},
+                "minecraft:particle_appearance_billboard": {"size": [0.1875, 0.1875], "facing_camera_mode": "emitter_transform_xz", "uv": {"texture_width": 16, "texture_height": 16, "uv": [0, 0], "uv_size": [16, 16]}},
+                "minecraft:particle_appearance_lighting": {}}}})
+
+
 def sweep(ctx, rows: list) -> None:
     """Liegt ein älteres Paket darunter (build.py --grund), sind darin noch Rezepte für dieses Essen: fort damit."""
     made = {row["item"] for row in rows}
@@ -270,10 +288,12 @@ def run(ctx, tags: dict) -> set:
     line = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":"))  # noqa: E731
     ctx.write("bp", "scripts/data/recipes_home.js", "// Erzeugt von tools/kaw/homecooking.py aus den Rezepten, nicht von Hand ändern.\n"
               "// Die einfache Küche: needs = Zutaten je Ladung (items: eine davon; tag: jede mit diesem Merkmal; fish: jeder Fisch der Mod), item × count = was eine Ladung gibt,\n"
-              "// most = so viele Ladungen höchstens auf einmal, xp = Erfahrung je Ladung, gold: keine Zugabe, stew: Zahl des seltsamen Eintopfs, with: seine Blume.\n"
+              "// most = so viele Ladungen höchstens auf einmal, xp = Erfahrung je Ladung, gold: keine Zugabe, stew: Zahl des seltsamen Eintopfs, with: seine Blume,\n"
+              "// fire: Das gart auch das Lagerfeuer, wenn die Welt es erlaubt (scripts/craft/grill.js).\n"
               f"export const HOME = [\n{(',' + chr(10)).join(map(line, rows))}\n];\n"
               f"/** Bilder der Dinge von Minecraft darin (unter textures/). */\nexport const HOME_ICONS = {line(pictures(rows))};\n")
     stews(ctx, rows)
+    embers(ctx, rows)
     off = switch_off(ctx, moved)
     ctx.report(f"einfache Küche: {len(moved)} Rezepte, {len(rows)} Gerichte, {off} von Minecraft abgeschaltet")
     return {r["own"] for r in moved if r["own"]}

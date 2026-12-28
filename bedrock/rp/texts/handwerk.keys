@@ -28,6 +28,8 @@ tooltip.kingdomsatwar.forge_quality
 tooltip.kingdomsatwar.enchant.*
 message.kingdomsatwar.trapping.*
 message.kingdomsatwar.campfire.*
+kingdomsatwar.configuration.campfireCooksFood
+kingdomsatwar.configuration.campfireCooksFood.tooltip
 message.kingdomsatwar.legend.true
 legend.kingdomsatwar.*
 entity.kingdomsatwar.wanderer

@@ -17,8 +17,10 @@ import { isFish, speciesOf } from "../fishing/kinds.js";
 import { consume, creative, give, nameOf, plan, stock } from "./bag.js";
 import { QUALITY, qualityOf } from "./dishes.js";
 import { GAMES, plate } from "./games.js";
+import { grills, lay } from "./grill.js";
 import { ease, kindle, served, starts, stationOf } from "./hearth.js";
 import { finale, play, tag, wipe } from "./play.js";
+import { mainhand } from "./station.js";
 
 export const homeDish = new Map(HOME.map(d => [d.id, d]));
 export const homeAt = station => HOME.filter(d => d.station === station);
@@ -226,9 +228,16 @@ export const homeBook = (player, back) => list(player, {
 const ROASTS = HOME.filter(d => d.xp && d.needs.length === 1);
 export const roast = stack => stack && ROASTS.find(d => suits(d.needs[0], stack));
 const OLD = /^minecraft:((lit_)?(furnace|smoker)|(soul_)?campfire)$/;
-/** Wer rohes Essen an einen Ofen, Räucherofen oder ein Lagerfeuer trägt, erfährt, wo es jetzt gar wird (in Java dieselbe Zeile). Das Spiel selbst täte wortlos nichts. */
-world.beforeEvents.playerInteractWithBlock.subscribe(guard("Kochen am alten Platz", ({ player, block, itemStack, isFirstEvent }) => {
-  if (!isFirstEvent || !itemStack || player.isSneaking || !OLD.test(block.typeId)) return;
-  const d = roast(itemStack);
-  if (d) system.run(guard("Hinweis zur Küche", () => player.isValid && actionbar(player, "§6", t("kitchen.kingdomsatwar.home.elsewhere", where(d)))));
+/** Wer rohes Essen an einen Ofen, Räucherofen oder ein Lagerfeuer trägt, erfährt, wo es jetzt gar wird (in Java dieselbe Zeile). Das Spiel selbst täte wortlos nichts. Gart das Lagerfeuer in dieser
+ *  Welt (grill.js), liegt das Stück dort – und er beißt nicht hinein, wenn er die Taste hält. */
+world.beforeEvents.playerInteractWithBlock.subscribe(guard("Kochen am alten Platz", event => {
+  const { player, block, itemStack, isFirstEvent } = event;
+  if (!itemStack || player.isSneaking || !OLD.test(block.typeId)) return;
+  const d = roast(itemStack), grill = d?.fire && block.typeId.endsWith("campfire") && grills();
+  if (grill) event.cancel = true;
+  if (d && isFirstEvent) system.run(guard("Hinweis zur Küche", () => {
+    if (!player.isValid) return;
+    if (!grill) actionbar(player, "§6", t("kitchen.kingdomsatwar.home.elsewhere", where(d)));
+    else if (roast(mainhand(player)) === d) lay(player, block, d);
+  }));
 }));
