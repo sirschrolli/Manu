@@ -9,6 +9,7 @@ import { mountBelow, offShoulders } from "../core/riding.js";
 import { thrownGear } from "../items/shots.js";
 import { PARTS } from "../story/chapters.js";
 import { goals } from "../story/chronicle.js";
+import { invited } from "../story/steps.js";
 import { gearOf } from "../war/army/gear.js";
 import { lend, recall } from "../war/army/loans.js";
 import { dismiss, raise } from "../war/army/men.js";
@@ -259,9 +260,10 @@ probe("elf_chronik", async ({ equal, player, at }) => {
   const told = () => [JSON.stringify(goals(me, kingdom)).includes("hint.rule_together"), JSON.stringify(goals(me, crown)).includes("hint.friend_crowned")];
   const alone = world.getAllPlayers().length === 1;
   if (alone) equal(told(), [false, false], "allein: kein Wort von Freunden");
-  // (ein eigener Name: „Freund“ hat aus einer anderen Probe vielleicht schon eine Siedlung, dann lädt er ihn mit Namen ein)
+  // (hat aus einer anderen Probe schon jemand eine Siedlung, lädt ihn der nächste Schritt mit Namen dorthin ein, statt dass der allgemeine Hinweis dasteht)
   await player({ name: "Mitleser", at: { x: at.x + 3.5, y: at.y, z: at.z + 0.5 } });
-  equal(told(), [true, true], "zu zweit, noch ohne Siedlung: Es geht auch gemeinsam");
+  const named = invited(me);
+  equal([...told(), JSON.stringify(goals(me, kingdom)).includes("kaw.step.town.friend")], [!named, true, named], "zu zweit, noch ohne Siedlung: Es geht auch gemeinsam");
 }, { seconds: 20 });
 
 probe("elf_odem", async ({ ok, equal, player, dimension, at, wait }) => {

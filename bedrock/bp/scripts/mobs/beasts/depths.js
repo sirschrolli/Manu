@@ -102,6 +102,8 @@ export function encounters(name, pace, meet) {
       if (!player.isValid) continue;
       if (!paces.has(player.id)) paces.set(player.id, pace());
       if (!paces.get(player.id).second(underground(player), player.location) || busy.has(player.id)) continue;
+      // (gesucht wird nur für einen von denen, die zusammen unterwegs sind: Sonst fänden zwei im selben Augenblick einen Platz, und es kämen zwei. Er ist eine Sekunde später wieder dran)
+      if (everyoneIn(player.dimension.id).some(friend => busy.has(friend.id) && dist(friend.location, player.location) < TOGETHER)) continue;
       busy.add(player.id);
       job(seek(player), name);
     }

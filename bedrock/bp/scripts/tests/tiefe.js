@@ -6,7 +6,7 @@ import { bodyOf } from "../core/mind.js";
 import { hasPose } from "../core/body.js";
 import { escape, reachable } from "../core/walk.js";
 import { emerge, pace as kobolds, paces as burrows } from "../mobs/beasts/burrows.js";
-import { Pace, underground } from "../mobs/beasts/depths.js";
+import { encounters, Pace, underground } from "../mobs/beasts/depths.js";
 import { frightener } from "../mobs/beasts/kobold.js";
 import { lurk, pace as mimics, paces as lairs } from "../mobs/beasts/lairs.js";
 import { probe } from "./lib/probe.js";
@@ -276,6 +276,18 @@ probe("tiefe_zu_zweit", async ({ ok, equal, player, dimension, at, wait }) => {
   const strangers = world.afterEvents.entitySpawn.subscribe(({ entity }) => entity.isValid && ![KOBOLD, MIMIC, "minecraft:player"].includes(entity.typeId) && entity.dimension.id === dimension.id && entity.location.y < 60 && entity.remove());
   world.gameRules.doMobSpawning = true;
   try {
+    // (beide im selben Augenblick an der Reihe: Gesucht wird nur für einen, sonst kämen zwei)
+    let met = 0;
+    const own = encounters("Probe", () => new Pace(1, 1, 1, 150), function* () {
+      for (let i = 0; i < 6; i++) yield;
+      return ++met > 0;
+    });
+    for (let step = 1; step <= 5; step++) {
+      go(step);
+      await wait(20);
+    }
+    equal([met, ...friends.map(me => own.get(me.id)?.rest > 100)], [1, true, true], "Zwei zugleich an der Reihe: wie viele Begegnungen, Ruhe für beide");
+    for (const me of friends) own.get(me.id).pause = own.get(me.id).rest = 1e9;                  // (dieser Takt schweigt von jetzt an)
     for (const [name, paces, type] of [["Kobold", burrows, KOBOLD], ["Mimik", lairs, MIMIC]]) {
       for (const me of friends) paces.set(me.id, new Pace(1, 1, 1, 150));
       let most = 0, ticks = 0;
