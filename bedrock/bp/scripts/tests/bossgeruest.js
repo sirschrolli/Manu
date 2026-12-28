@@ -152,7 +152,8 @@ probe("insel", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(10);
   const there = world.getDimension("kingdomsatwar:moon_stage"), c = fight.center;
   const block = (x, y, z) => there.getBlock({ x: c.x + x, y: c.y + y, z: c.z + z })?.typeId;
-  equal([block(0, 0, 0), block(3, 0, 0), block(-3, 0, 0), block(0, -1, 0), block(0, -5, 0)], ["minecraft:gold_block", "minecraft:chest", "minecraft:lantern", "minecraft:grass_block", "minecraft:stone"], "Abbild des Horts");
+  // (unter dem Goldblock wird aus Gras von allein Erde, manchmal noch während der Probe)
+  equal([block(0, 0, 0), block(3, 0, 0), block(-3, 0, 0), block(0, -1, 0)?.replace("grass_block", "dirt"), block(0, -5, 0)], ["minecraft:gold_block", "minecraft:chest", "minecraft:lantern", "minecraft:dirt", "minecraft:stone"], "Abbild des Horts");
   equal([block(14, -1, 14), block(13, -9, 0), block(0, -13, 0)], ["minecraft:air", "minecraft:air", "minecraft:air"], "der Rand ist nicht abgeschnitten");
   let cells = 0, kept = 0;
   for (let x = -14; x <= 14; x++) for (let z = -14; z <= 14; z++) if (x * x + z * z <= 196) (cells++, block(x, -1, z) !== "minecraft:air" && kept++);

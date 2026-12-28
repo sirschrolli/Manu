@@ -66,33 +66,25 @@ probe("elf_schulter", async ({ ok, player, dimension, at, wait }) => {
     const sameTick = go(there, { dimension: nether });
     await wait(10);
     say("mit ihm auf der Schulter:", loaded, "– im selben Tick abgestiegen:", sameTick, "– sein Herr", where(me), "der Papagei", where(world.getEntity(id)));
-    // … so geht es
-    me.teleport(start, { dimension });
-    await wait(20);
-    const again = async () => {
-      for (let i = 0; i < 40 && mountBelow(world.getEntity(id))?.id !== me.id; i++) {
-        world.getEntity(id)?.teleport(me.location);
-        await wait(10);
-      }
-      return mountBelow(world.getEntity(id))?.id === me.id;
-    };
-    if (!ok(await again(), "er setzt sich nicht wieder")) return;
-    await offShoulders(me);
-    const free = go(there, { dimension: nether });
-    await wait(20);
-    ok(free === "geht" && me.dimension.id === nether.id && stays(), `nach offShoulders: ${free}, sein Herr ${where(me)}, der Papagei ${where(world.getEntity(id))}`);
-    me.teleport(start, { dimension });
-    await wait(20);
-    // … und durch unser eigenes Tor in die Schattenwelt
-    if (!ok(await again(), "er setzt sich nicht noch einmal")) return;
-    const spot = await travel(me, "shadow", { x: 300, y: 64, z: 300 });
-    say("durch unser Tor:", spot ? "angekommen" : "nicht angekommen", where(me), "der Papagei", where(world.getEntity(id)));
-    ok(spot && me.dimension.id === "kingdomsatwar:shadow_realm" && stays(), "mit dem Papagei auf der Schulter kam er nicht durchs Tor, oder der Papagei blieb nicht daheim");
+    // … so geht es: erst mit dem Baustein selbst, dann durch unser eigenes Tor in die Schattenwelt (jedes Mal ein frischer Papagei: Der alte lässt sich mit dem Aufsitzen Zeit)
+    for (const [name, leave, world_] of [["nach offShoulders", async () => (await offShoulders(me), go(there, { dimension: nether })), nether.id],
+      ["durch unser Tor", async () => ((await travel(me, "shadow", { x: 300, y: 64, z: 300 })) ? "geht" : "nicht angekommen"), "kingdomsatwar:shadow_world"]]) {
+      me.teleport(start, { dimension });
+      await wait(20);
+      for (const old of dimension.getEntities({ type: "minecraft:parrot" })) old.remove();
+      const next = await perched(me, wait);
+      if (!ok(next.on, `${name}: er setzt sich nicht`)) continue;
+      const how = await leave();
+      await wait(20);
+      const left = world.getEntity(next.bird.id);
+      say(`${name}:`, how, "sein Herr", where(me), "der Papagei", where(left));
+      ok(how === "geht" && me.dimension.id === world_ && stays(left), `${name}: ${how}, sein Herr ${where(me)}, der Papagei ${where(left)}`);
+    }
   } finally {
     await offShoulders(me);
     me.teleport(start, { dimension });
     await wait(10);
-    world.getEntity(id)?.remove();
+    for (const old of dimension.getEntities({ type: "minecraft:parrot" })) old.remove();
     areas.removeTickingArea(area);
   }
 }, { seconds: 120 });
@@ -281,8 +273,8 @@ probe("elf_odem", async ({ ok, equal, player, dimension, at, wait }) => {
   state.saved.stage = 4;
   state.saved.owner = me.id;
   await wait(4);
-  const spots = [{ x: at.x + 0.5, y: at.y, z: at.z + 4 }, { x: at.x + 1.8, y: at.y, z: at.z + 4 }], [foe, captive] = spots.map(spot => dimension.spawnEntity("minecraft:ravager", spot, { initialPersistence: true }));
-  for (const e of [foe, captive]) for (const id of ["slowness", "fire_resistance"]) e.addEffect(id, 600, { amplifier: id === "slowness" ? 10 : 0, showParticles: false });
+  const spots = [{ x: at.x + 0.5, y: at.y, z: at.z + 4 }, { x: at.x + 1.8, y: at.y, z: at.z + 4 }], [foe, captive] = spots.map(spot => dimension.spawnEntity("minecraft:camel", spot, { initialPersistence: true }));      // (sie wehren sich nicht)
+  for (const e of [foe, captive]) for (const [id, amplifier] of [["slowness", 10], ["fire_resistance", 0], ["health_boost", 20], ["regeneration", 3]]) e.addEffect(id, 600, { amplifier, showParticles: false });
   captive.setDynamicProperty("kaw:captive", "probe");
   await wait(20);
   const { startBreath, tickBreath } = await import("../companions/dragon/breath.js"), meter = watch();
