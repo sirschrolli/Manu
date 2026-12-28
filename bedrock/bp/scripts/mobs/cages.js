@@ -138,13 +138,19 @@ export function forget() {
   for (const key of Object.keys(known.data)) delete known.data[key];
   for (const memory of [doubts, guessed, near]) memory.clear();
 }
+/** Wo jeder beim letzten Nachsehen war: Wer seither weiter kam als PASSING Blöcke, reitet nur vorbei. Bis jemand riefe (FIRST), ist er längst fort. */
+let places = new Map();
+const PASSING = 8;
 /** Sieht nach, wer an der Reihe ist (jede Sekunde; nach Käfigen gesucht wird nur um die, für die einer rufen darf). */
 export function look() {
   if (world.getDifficulty() === Difficulty.Peaceful) return;
-  const now = system.currentTick, seen = new Set();
+  const now = system.currentTick, seen = new Set(), was = places;
+  places = new Map();
   for (const player of everyone()) {
     if (!player.isValid || !alive(player) || [GameMode.Creative, GameMode.Spectator].includes(player.getGameMode())) continue;
-    const { dimension, location } = player;
+    const { dimension, location } = player, from = was.get(player.id) ?? location;
+    places.set(player.id, location);
+    if (Math.hypot(location.x - from.x, location.z - from.z) > PASSING) continue;
     for (const at of cagesIn(dimension, location, RANGE)) {
       const c = centre(at), key = keyOf(dimension, at);
       if (seen.has(key) || Math.hypot(c.x - location.x, c.y - location.y, c.z - location.z) > RANGE) continue;

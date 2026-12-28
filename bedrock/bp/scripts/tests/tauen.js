@@ -21,8 +21,11 @@ function lay(dimension, at) {
   dimension.fillBlocks(new ListBlockVolume(spots), BlockPermutation.resolve(SNOW, { height: 0 }));
   put(12, 0, 12, "minecraft:air");
   put(12, -1, 12, ICE);
+  // ein Eisdach: Darunter ist nur Luft (im Gesamtlauf stand dort noch etwas von einer anderen Probe, und dann ist es kein Dach, sondern eine gefrorene Mulde)
+  for (const [dx, dz] of [[10, 4], [9, 4], [11, 4], [10, 3], [10, 5]]) for (const dy of [-2, -3]) put(dx, dy, dz, "minecraft:stone");
+  put(10, -2, 4, "minecraft:air");
   put(10, 0, 4, "minecraft:air");
-  put(10, -1, 4, ICE);                                             // ein Eisdach: Darunter ist nur Luft
+  put(10, -1, 4, ICE);
   put(14, 0, 2, ICE);                                              // steht frei auf dem Boden
   put(14, 0, 14, "minecraft:packed_ice");
   put(8, 0, 8, "minecraft:snow");
@@ -35,7 +38,7 @@ function lay(dimension, at) {
 const clean = (dimension, at) => {
   dimension.runCommand(`fill ${at.x} ${at.y} ${at.z} ${at.x + 15} ${at.y + 5} ${at.z + 15} air`);
   dimension.runCommand(`fill ${at.x} ${at.y - 1} ${at.z} ${at.x + 15} ${at.y - 1} ${at.z + 15} stone`);
-  dimension.runCommand(`fill ${at.x + 11} ${at.y - 3} ${at.z + 11} ${at.x + 13} ${at.y - 2} ${at.z + 13} air`);
+  for (const [dx, dz] of [[11, 11], [9, 3]]) dimension.runCommand(`fill ${at.x + dx} ${at.y - 3} ${at.z + dz} ${at.x + dx + 2} ${at.y - 2} ${at.z + dz + 2} air`);
 };
 const count = (dimension, at) => {
   let n = 0;
@@ -60,6 +63,7 @@ probe("Tauen: was schmilzt", async ({ ok, equal, player, dimension, at, wait }) 
   const odd = () => ({ pfuetze: id(12, -1, 12), eisdach: id(10, -1, 4), eisblock: id(14, 0, 2), packeis: id(14, 0, 14), schneeblock: id(8, 0, 8), hoch: id(6, 0, 6), unterDach: id(2, 0, 2), unterGlas: id(3, 0, 3),
     unterLaub: id(4, 0, 4), aufLaub: id(4, 4, 4) });
   equal([here.x & 15, here.z & 15], [0, 0], "die Probe steht in der Ecke eines Chunks");
+  if (id(10, -2, 4) !== "air") say(`unter dem Platz für das Eisdach stand noch: ${id(10, -2, 4)}`);
   try {
     clean(dimension, here);
     lay(dimension, here);
@@ -133,6 +137,10 @@ probe("Tauen: reihum und beim Laden", async ({ ok, equal, player, dimension, at,
     }
     say(`eben geladenes Land ist nach ${ticks} Ticks frei`);
     ok(ticks <= 160, `nach ${ticks} Ticks noch ${count(dimension, here)} Stellen`);
+    // Das war einmal: Was danach dort hingelegt wird, sucht keiner sofort wieder ab (sonst kostete jeder Ritt über bekanntes Land noch einmal dasselbe)
+    snow();
+    await wait(160);
+    ok(count(dimension, here) > 200, `neuer Schnee auf bekanntem Land: nach acht Sekunden noch ${count(dimension, here)}`);
   } finally {
     pretend.biome = undefined;
     clean(dimension, here);

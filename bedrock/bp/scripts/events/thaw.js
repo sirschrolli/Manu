@@ -8,7 +8,9 @@
 // kalten Ländern bleibt es zu kalt. Eis, das frei steht oder ein Dach ist, ist gebaut und nicht gefroren: Es bleibt (sonst liefe dort Wasser aus).
 //
 // (Gemessen auf 1.26.71: Einen ganzen Chunk nach Schnee und Eis abzusuchen kostet das Spiel etwa 0,02 ms. Teuer sind nur die Fragen je Fund, und auch die laufen in
-// kleinen Stücken als Auftrag. Alles, was in einem Stück Land schmilzt, schmilzt im selben Augenblick: Das Gerät baut es dann nur einmal neu.)
+// kleinen Stücken als Auftrag. Alles, was in einem Stück Land schmilzt, schmilzt im selben Augenblick: Das Gerät baut es dann nur einmal neu.
+// Wer reitet, lädt zwanzig Stücke in der Sekunde. Darum wird jedes nur einmal abgesucht, auch wenn er denselben Weg zurückkommt, und für den, der schnell
+// unterwegs ist, zuerst nur das Land gleich um ihn.)
 import { BlockPermutation, BlockVolume, ListBlockVolume, system } from "@minecraft/server";
 import { every, job, report, trail } from "../core/time.js";
 import { chance, randInt } from "../core/vec.js";
@@ -23,8 +25,10 @@ const SNOW = "minecraft:snow_layer", ICE = "minecraft:ice";
 const ROUND = 400, PATIENCE = 5;
 /** Wo nichts mehr tauen kann, wird nur noch so selten nachgesehen. */
 const CALM = 6000;
-/** So viele Stücke weit um jeden Spieler; nach so vielen Funden eine Atempause. */
-const REACH = 8, BREATH = 20;
+/** So viele Stücke weit um jeden Spieler. Ist einer schneller unterwegs als FAST Blöcke je Sekunde, sind es erst nur NEAR; der Rest kommt, wenn er langsamer wird. */
+const REACH = 8, NEAR = 4, FAST = 8;
+/** Nach so vielen Funden eine Atempause. */
+const BREATH = 20;
 /** Die Schneegrenze des Weltgenerators schwankt um so viele Blöcke (gemessen: tests/schneegrenze.js): Was knapp darunter liegt, gehört zum Berg und bleibt. */
 export const EDGE = 8;
 
@@ -32,9 +36,10 @@ let layers;
 /** Die Schneeschichten nach ihrer Höhe (0 bis 7). */
 const heights = () => (layers ??= Array.from({ length: 8 }, (_, height) => [false, true].map(covered_bit => BlockPermutation.resolve(SNOW, { height, covered_bit }))));
 const ANY = { includePassableBlocks: true, includeLiquidBlocks: true };
-/** Liegt es obenauf? Dann ist darüber nur Himmel – oder Laub und der Schnee darauf. (Dem Spiel bei jeder Frage alle Laubarten mitzugeben, die es übergehen soll, ist
- *  teurer: Ein ganz verschneiter Chunk kostete so 11 ms statt 3.) */
+/** Liegt es obenauf? Dann ist darüber nur Himmel – oder Laub und der Schnee darauf. (`getTopmostBlock` übersieht Laub und Schnee von selbst: Meist genügt diese eine
+ *  Frage. Dem Spiel sonst jedes Mal alle Laubarten mitzugeben, die es übergehen soll, ist teurer, als Block für Block zu fragen.) */
 function bare(dimension, { x, y, z }) {
+  if (dimension.getTopmostBlock({ x, z })?.y <= y) return true;
   for (let from = y + 1, i = 0; i < 24; i++) {
     const block = dimension.getBlockAbove({ x, y: from, z }, ANY);
     if (!block) return true;
@@ -48,6 +53,25 @@ function frozen(dimension, { x, y, z }) {
   const under = idAt(dimension, { x, y: y - 1, z });
   return isWater(under) || !isAir(under) && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => isAir(idAt(dimension, { x: x + dx, y, z: z + dz })));
 }
+/** Ist es an einer Stelle dieses Stücks warm genug? Gibt die Antwort als Funktion – oder nichts, wenn dort nirgends die Jahreszeiten zu spüren sind. Sechzehn Fragen
+ *  zeigen, ob überall dieselbe Landschaft ist; dann zählt nur noch die Höhe, sonst wird an jeder Stelle nachgesehen. (Gefragt wird am Boden: Hoch oben gilt an jeder
+ *  zwanzigsten Stelle eine andere. Wie selten sich das irrt, misst tests/schneegrenze.js.) */
+export function climate(dimension, x, z, now) {
+  const places = new Set(), known = new Map(), exact = at => {
+    const place = biomeAt(dimension, at);
+    return seasonal(place) && !freezes(place, at.y + EDGE, now);
+  };
+  for (let i = 0; i < 16; i++) {
+    const at = { x: x + (i & 3) * 5, z: z + (i >> 2) * 5 };
+    places.add(biomeAt(dimension, { ...at, y: (dimension.getTopmostBlock(at)?.y ?? 63) + 1 }));
+  }
+  if (![...places].some(seasonal)) return undefined;
+  if (places.size > 1) return exact;
+  return at => {
+    if (!known.has(at.y)) known.set(at.y, exact(at));
+    return known.get(at.y);
+  };
+}
 
 /**
  * Lässt das Stück Land mit der Ecke (x, z) tauen: ganz und auf einmal (`all`) oder hier und da eine Schicht. Gibt { melted: an so vielen Stellen, left: kann dort
@@ -55,23 +79,22 @@ function frozen(dimension, { x, y, z }) {
  */
 export function* melt(dimension, x, z, { now = season(), all = false } = {}) {
   const { min, max } = dimension.heightRange, box = new BlockVolume({ x, y: min, z }, { x: x + 15, y: max - 1, z: z + 15 });
-  const has = type => dimension.containsBlock(box, { includeTypes: [type] }, true), find = filter => [...dimension.getBlocks(box, filter, true).getBlockLocationIterator()];
+  const has = (...includeTypes) => dimension.containsBlock(box, { includeTypes }, true), find = filter => [...dimension.getBlocks(box, filter, true).getBlockLocationIterator()];
+  const warm = has(SNOW, ICE) && climate(dimension, x, z, now);
+  if (!warm) return { melted: 0, left: false };
   // (nur, wo noch steht, was vorhin dort stand: Dazwischen kann jemand gebaut haben)
   const change = (spots, to, blockFilter) => (spots.length ? dimension.fillBlocks(new ListBlockVolume(spots), to, { blockFilter, ignoreChunkBoundErrors: true }).getCapacity() : 0);
-  const warm = at => {
-    const place = biomeAt(dimension, at);
-    return seasonal(place) && !freezes(place, at.y + EDGE, now);
-  };
-  let melted = 0, left = false, turn = 0;
+  const above = at => ({ x: at.x, y: at.y + 1, z: at.z }), snowMelts = at => warm(at) && bare(dimension, at), iceMelts = at => warm(above(at)) && bare(dimension, at) && frozen(dimension, at);
+  // Was diesmal nicht an der Reihe ist, wird nur angesehen, wenn sonst nichts schmolz: Kann dort überhaupt noch etwas tauen?
+  const waiting = [], changes = [];
+  let melted = 0, turn = 0;
   if (has(SNOW)) {
-    const changes = [];
     for (const [height, includePermutations] of heights().entries()) {
       const spots = [];
       for (const at of find({ includePermutations })) {
         if (++turn % BREATH === 0) yield;
-        if (!warm(at) || !bare(dimension, at)) continue;
-        left = true;
-        if (all || chance((height + 1) / PATIENCE)) spots.push(at);
+        if (!all && !chance((height + 1) / PATIENCE)) waiting.push([at, snowMelts]);
+        else if (snowMelts(at)) spots.push(at);
       }
       changes.push([spots, all || !height ? "minecraft:air" : heights()[height - 1][0], { includePermutations }]);
     }
@@ -83,38 +106,61 @@ export function* melt(dimension, x, z, { now = season(), all = false } = {}) {
     const spots = [];
     for (const at of find({ includeTypes: [ICE] })) {
       if (++turn % BREATH === 0) yield;
-      const above = { x: at.x, y: at.y + 1, z: at.z };
-      if (!warm(above) || !bare(dimension, at) || !frozen(dimension, at)) continue;
-      left = true;
-      if (idAt(dimension, above) !== SNOW && (all || chance(1 / PATIENCE))) spots.push(at);
+      if (!all && !chance(1 / PATIENCE) || idAt(dimension, above(at)) === SNOW) waiting.push([at, iceMelts]);
+      else if (iceMelts(at)) spots.push(at);
     }
     melted += change(spots, "minecraft:water", { includeTypes: [ICE] });
   }
-  return { melted, left: left && !all };
+  if (all || melted) return { melted, left: !all };
+  for (const [at, melts] of waiting) {
+    if (++turn % BREATH === 0) yield;
+    if (melts(at)) return { melted, left: true };
+  }
+  return { melted, left: false };
 }
 
 // ------------------------------------------------------------------------------------------- Reihum
-/** Das geladene Land um die Spieler: „x,z“ -> { x, z, fresh: Es kam erst dazu, als es schon warm war; due: wann es wieder an der Reihe ist } */
+/** Das Land um die Spieler: Nummer -> { x, z, fresh: Es kam erst dazu, als es schon warm war; due: wann es wieder an der Reihe ist } */
 const pieces = new Map();
-/** Wo gerade jemand steht – alle auf einmal gefragt: Wer zwischen zwei Atemzügen eines Auftrags die Welt verlässt, hat keinen Ort mehr. */
-const whereabouts = () => overworldPlayers().filter(player => player.isValid).map(({ location }) => location);
-/** Sieht nach, was noch geladen ist und was dazukam. */
+/** Die Nummern der Stücke, in denen seit dem letzten Wechsel der Jahreszeit nichts mehr taut – auch derer, die inzwischen entladen sind. (Wächst höchstens bis MANY.) */
+const free = new Set(), MANY = 8192;
+const numberOf = (cx, cz) => (cx + 0x200000) * 0x400000 + cz + 0x200000;
+/** Wo jeder beim letzten Nachsehen war: Kennung -> { x, z, tick }; wie viele Stücke nach dem letzten Aufräumen übrig waren */
+let tracks = new Map(), tidy = 0;
+/** Wer gerade wirklich da ist: Wer zwischen zwei Atemzügen eines Auftrags die Welt verlässt, hat keinen Ort mehr. */
+const present = () => overworldPlayers().filter(player => player.isValid);
+/** Sieht nach, was um die Spieler geladen ist und noch nicht an die Reihe kommt. */
 function* look(fresh) {
-  const dimension = overworld();
-  for (const [key, { x, z }] of pieces) if (!isLoaded(dimension, x, z)) pieces.delete(key);
-  for (const location of whereabouts()) {
-    const px = Math.floor(location.x / 16), pz = Math.floor(location.z / 16);
-    for (let cx = px - REACH; cx <= px + REACH; cx++) {
+  const dimension = overworld(), tick = system.currentTick, was = tracks, eyes = [];
+  tracks = new Map();
+  // (sonst wüchse die Liste, solange einer reitet)
+  if (pieces.size > tidy + 512) {
+    for (const [key, { x, z }] of pieces) if (!isLoaded(dimension, x, z)) pieces.delete(key);
+    tidy = pieces.size;
+  }
+  for (const { id, location: { x, z } } of present()) {
+    const from = was.get(id), fast = from && Math.hypot(x - from.x, z - from.z) * 20 > FAST * (tick - from.tick);
+    tracks.set(id, { x, z, tick });
+    eyes.push([Math.floor(x / 16), Math.floor(z / 16), fresh && fast ? NEAR : REACH]);
+  }
+  for (const [px, pz, reach] of eyes) {
+    for (let cx = px - reach; cx <= px + reach; cx++) {
       yield;
-      for (let cz = pz - REACH; cz <= pz + REACH; cz++) {
-        const key = `${cx},${cz}`, x = cx * 16, z = cz * 16;
-        if (!pieces.has(key) && isLoaded(dimension, x, z)) pieces.set(key, { x, z, fresh, due: system.currentTick + randInt(0, ROUND) });
+      for (let cz = pz - reach; cz <= pz + reach; cz++) {
+        const key = numberOf(cx, cz), x = cx * 16, z = cz * 16;
+        if (pieces.has(key) || !isLoaded(dimension, x, z)) continue;
+        const calm = free.has(key);
+        pieces.set(key, { x, z, fresh: fresh && !calm, due: tick + randInt(0, calm ? CALM : ROUND) });
       }
     }
   }
 }
-/** Nur für Proben: als wäre das Land eben erst geladen worden. */
-export const forgetLand = () => pieces.clear();
+/** Von vorn, als wäre das Land eben erst geladen worden. */
+export function forgetLand() {
+  pieces.clear();
+  free.clear();
+  tidy = 0;
+}
 
 /** Fürs Protokoll: wie viel auf einmal verschwand, seit zuletzt etwas Neues kam. */
 const freed = { spots: 0, pieces: 0 };
@@ -123,15 +169,19 @@ function* round() {
   try {
     const now = season(), dimension = overworld();
     yield* look(true);
-    const eyes = whereabouts(), far =({ x, z }) => Math.min(...eyes.map(at => Math.hypot(at.x - x - 8, at.z - z - 8)));
-    const all = [...pieces], fresh = all.filter(([, piece]) => piece.fresh).map(entry => [far(entry[1]), entry]).sort((a, b) => a[0] - b[0]).map(([, entry]) => entry);
+    const tick = system.currentTick, eyes = present().map(player => player.location), fresh = [], due = [];
+    for (const [key, piece] of pieces) {
+      if (piece.fresh) fresh.push([Math.min(...eyes.map(at => Math.hypot(at.x - piece.x - 8, at.z - piece.z - 8))), key, piece]);
+      else if (piece.due <= tick) due.push([0, key, piece]);
+    }
     if (!fresh.length && freed.spots) {
       trail.note?.(`Tauwetter: Alter Schnee und altes Eis, ${freed.spots} Stellen in ${freed.pieces} eben geladenen Stücken Land sind frei`);
       Object.assign(freed, { spots: 0, pieces: 0 });
     }
-    for (const [key, piece] of [...fresh, ...all.filter(([, { fresh: late, due }]) => !late && due <= system.currentTick)]) {
+    for (const [, key, piece] of [...fresh.sort((a, b) => a[0] - b[0]), ...due]) {
       yield;
       if (season() !== now) return;
+      // (inzwischen entladen: Kommt es wieder, meldet es sich neu)
       if (!isLoaded(dimension, piece.x, piece.z)) {
         pieces.delete(key);
         continue;
@@ -149,6 +199,9 @@ function* round() {
       }
       piece.fresh = false;
       piece.due = system.currentTick + (left ? ROUND : CALM);
+      if (left || season() !== now) continue;
+      free.add(key);
+      if (free.size > MANY) free.delete(free.values().next().value);
     }
   } finally {
     busy = false;
@@ -160,7 +213,7 @@ every(40, () => {
   const now = season();
   if (now !== before) {
     // Was schon geladen ist, wenn es warm wird (oder noch wärmer: Dann taut es auch weiter oben), taut nach und nach
-    pieces.clear();
+    forgetLand();
     const steps = look(false);
     while (before && now !== "winter" && !steps.next().done);
     before = now;
