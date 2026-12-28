@@ -12,6 +12,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   probe:
+    # (die Bedrock-Proben laden denselben Zweig hoch und stießen diesen Lauf jedes Mal mit an)
+    if: startsWith(github.event.head_commit.message, 'Java-Probe')
     runs-on: ubuntu-latest
     timeout-minutes: 75
     defaults:
