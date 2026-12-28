@@ -61,9 +61,9 @@ function treasures({ me, dimension, at }) {
   const written = new ItemStack("minecraft:writable_book"), pages = written.getComponent("minecraft:book");
   pages.setContents(["Erste Seite", "Zweite Seite\nmit Umbruch"]);
   pages.signBook("Tagebuch", "Schrolli");
-  const jacket = new ItemStack("minecraft:leather_chestplate");
+  // (die Farbe von Minecrafts Lederrüstung kann ein Script weder setzen noch lesen; unser Mantel hat eine, die man sieht)
+  const jacket = new ItemStack("kingdomsatwar:cloak");
   jacket.getComponent("minecraft:dyeable").color = { red: 0.2, green: 0.4, blue: 0.8 };
-  jacket.getComponent("minecraft:durability").damage = 12;
   // Eine Shulkerkiste, voll bis zum Rand
   above.setType("minecraft:blue_shulker_box");
   for (let i = 0; i < 27; i++) bagOf(above).setItem(i, i === 13 ? sword.clone() : new ItemStack(`minecraft:${FULL[i % FULL.length]}`, i + 1));
@@ -215,6 +215,8 @@ probe("schloss_zu_zweit", async ({ ok, equal, player, dimension, at, wait }) => 
   equal([block().typeId, lockOf(block())?.pin, locks(), rest()], [LOCKED, 1, 0, [{ diamond: 40 }, 0]], "die alte PIN nimmt kein neues Schloss ab");
   // Zwei wollen dasselbe Fass verschließen: Der Schnellere, und nur sein Schloss ist verbraucht
   place(dimension, spot);
+  await wait(2);
+  for (const entity of near(dimension, spot, 12)) entity.remove();
   bagOf(block()).setItem(3, new ItemStack("minecraft:diamond", 40));
   for (const bag of [mine, theirs]) bag.setItem(0, new ItemStack(LOCK));
   answers(me, [...PINS, 11]);
@@ -288,6 +290,7 @@ probe("schloss_trichter", async ({ ok, equal, player, dimension, at, wait }) => 
   for (const { off } of rows) {
     for (const spot of [off(0, 1, 0), off(1, 0, 0), off(0, 0, 1), off(0, 0, 2)]) set(spot, "minecraft:air");
     set(off(0, -1, 0), "minecraft:air");
+    set(off(0, -2, 0), "minecraft:stone");
     set(off(0, -1, 0), "minecraft:rail");
     for (const entity of near(dimension, off(0, 0, 0), 6)) entity.remove();       // (sonst saugt die Lore auf, was aus den Trichtern fiel)
   }
@@ -368,6 +371,40 @@ probe("schloss_gewalt", async ({ ok, equal, player, dimension, at, wait }) => {
   }
 }, { seconds: 120 });
 
+probe("schloss_angebaut", async ({ ok, equal, player, dimension, at, wait }) => {
+  // Was am Fass hängt, bleibt hängen: ein Rahmen und ein Schild (so beschriften viele ihre Fässer), eine Fackel darauf, eine Laterne darunter
+  const { me } = await player(), spot = { x: at.x + 2, y: at.y + 2, z: at.z + 2 }, off = (dx, dy, dz) => ({ x: spot.x + dx, y: spot.y + dy, z: spot.z + dz });
+  const hung = [[off(0, 0, -1), "minecraft:frame", { facing_direction: 2 }], [off(1, 0, 0), "minecraft:wall_sign", { facing_direction: 5 }], [off(0, 1, 0), "minecraft:torch", { torch_facing_direction: "top" }], [off(0, -1, 0), "minecraft:lantern", { hanging: true }]];
+  const ids = () => hung.map(([p]) => dimension.getBlock(p).typeId.replace("minecraft:", ""));
+  place(dimension, spot);
+  await wait(2);
+  for (const [p, id, states] of hung) dimension.setBlockPermutation(p, BlockPermutation.resolve(id, states));
+  await wait(10);
+  const before = ids(), there = [];
+  equal(before, ["frame", "wall_sign", "torch", "lantern"], "Gegenprobe: An Minecrafts Fass hält alles");
+  me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
+  me.getComponent("minecraft:inventory").container.setItem(0, new ItemStack(LOCK));
+  await wait(2);
+  ok(lock(me, spotIn(dimension, spot), PIN), "ließ sich nicht verschließen");
+  await wait(20);
+  there.push(ids());
+  // Der Deckel geht auf und zu, und nebenan ändert sich etwas
+  const block = dimension.getBlock(spot);
+  for (const open of [true, false]) {
+    block.setPermutation(block.permutation.withState("kaw:open", open));
+    await wait(10);
+  }
+  dimension.setBlockType(off(0, 0, 1), "minecraft:stone");
+  await wait(20);
+  there.push(ids());
+  unlock(dimension.getBlock(spot));
+  await wait(20);
+  there.push(ids());
+  say(`angebaut: ${JSON.stringify(there)}`);
+  equal(there, [before, before, before], "verschlossen, geöffnet, aufgeschlossen");
+  for (const [p] of hung) dimension.setBlockType(p, "minecraft:air");
+}, { seconds: 40 });
+
 probe("schloss_abbau", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me, act } = await player(), other = await player({ at: { x: at.x + 4.5, y: at.y, z: at.z + 2.5 } }), spot = { x: at.x + 3, y: at.y, z: at.z + 3 }, block = () => dimension.getBlock(spot), said = [];
   watchTexts((who, kind, text) => said.push([who.id, JSON.stringify(text)]));
@@ -424,8 +461,10 @@ probe("schloss_abbau", async ({ ok, equal, player, dimension, at, wait }) => {
 
 probe("schloss_pin", async ({ ok, equal, player, dimension, at, wait }) => {
   record();
-  const { me, act } = await player(), spot = { x: at.x + 2, y: at.y, z: at.z + 2 }, block = () => dimension.getBlock(spot), bag = me.getComponent("minecraft:inventory").container, said = [], doors = [];
-  watchTexts((who, kind, text) => who.id === me.id && said.push(JSON.stringify(text)));
+  // (für jede Art Fenster ein neuer Spieler: Ein Probenspieler schließt einen Behälter nie wieder, ein zweites Mal ginge ihm keiner auf)
+  const spot = { x: at.x + 2, y: at.y, z: at.z + 2 }, block = () => dimension.getBlock(spot), said = [], doors = [];
+  let me, act, bag;
+  watchTexts((who, kind, text) => who.id === me?.id && said.push(JSON.stringify(text)));
   const told = key => said.some(text => text.includes(key)), hears = [world.afterEvents.blockContainerOpened, world.afterEvents.blockContainerClosed];
   let visitor;
   const note = (what, who) => void doors.push(`${who?.id === me.id ? "Ich" : who?.id === visitor ? "Gast" : `jemand (${who?.typeId})`} ${what}`);
@@ -438,12 +477,15 @@ probe("schloss_pin", async ({ ok, equal, player, dimension, at, wait }) => {
     return event.cancel;
   };
   const BACK = 9, ZERO = 10, ENTER = 11, OPEN = 12, OFF = 13;
-  me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
-  await act("lookAt", { x: spot.x + 0.5, y: spot.y + 0.5, z: spot.z + 0.5 });
   bagOf(place(dimension, spot)).setItem(4, new ItemStack("minecraft:diamond", 12));
-  equal(await click(undefined), false, "ein Fass ohne Schloss öffnet sich wie immer");
-  bag.setItem(0, new ItemStack(LOCK, 3));
   for (const windows of ["normal", "plain"]) {
+    ({ me, act } = await player());
+    bag = me.getComponent("minecraft:inventory").container;
+    said.length = 0;
+    me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
+    await act("lookAt", { x: spot.x + 0.5, y: spot.y + 0.5, z: spot.z + 0.5 });
+    equal(await click(undefined), false, `${windows}: ein Fass ohne Schloss öffnet sich wie immer`);
+    bag.setItem(0, new ItemStack(LOCK, 3));
     set(me, "windows", windows);
     // Wählen: 4, 7, 7 – zurück –, 0, 9, bestätigen (in den einfachen Fenstern erst Unsinn, dann vier Ziffern)
     answers(me, windows === "plain" ? [["12a"], ["4709"]] : [3, 6, 6, BACK, ZERO, 8, ENTER]);

@@ -62,7 +62,7 @@ export function show(player) {
   }
   let flasks = 0;
   return grid(player, {
-    page: PAGES.copy, title, body: "", cells: [
+    page: PAGES.copy, title, body: "", focus: FIELDS.length + 1, cells: [
       ...FIELDS.map(id => {
         const there = id === FLASK ? ++flasks <= mine[FLASK] : mine[id] > 0;
         return { icon: PICTURE[id], ready: join(`§c§${there ? 0 : 2}§r`, about[id]) };          // (§2 dahinter: Das fehlt noch, roter Rand – tools/kaw/lock_ui.py)

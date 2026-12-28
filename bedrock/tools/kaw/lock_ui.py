@@ -29,7 +29,7 @@ RIM, WOOD, GRAIN, IRON, DARK, HOLE, GOLD = (28, 18, 10), (106, 74, 42), (92, 63,
 PALE = [0.95, 0.9, 0.77]
 #: Das Abschreiben: Größe; Felder (Größe, Abstand, Ecke); das Ergebnis; Knopf; Zeile (Ecke, Größe)
 SHEET, SLOT, PITCH, FIELD, MADE = (200, 178), 28, 30, (16, 28), (150, 58)
-BUTTON, WORDS = (27, 153), ((12, 122), (176, 28))
+BUTTON, WORDS = (27, 154), ((12, 121), (176, 31))
 corner = {"anchor_from": "top_left", "anchor_to": "top_left"}
 word = {"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons", "binding_condition": "always"}
 

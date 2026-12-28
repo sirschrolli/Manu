@@ -184,9 +184,10 @@ export const isAjar = (player, block) => same(ajar.get(player.id)?.spot, spotOf(
 const L = "gui.kingdomsatwar.lock.", KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9, "back", 0, "enter"], FACE = { back: "←", enter: "✔" };
 /** Ein Ziffernfeld. Die Zeichen vorn liest das Fenster selbst (tools/kaw/lock_ui.py): §c nur Auskunft, dahinter §0 schlicht, §1 hier geht es weiter, §2 ein grüner Punkt, §3 ein heller. */
 const cell = (sign, text = "") => ({ ready: `§c${sign}§r${text}` });
-/** Zeigt das Zahlenfeld und verspricht die gedrückte Taste (nichts: geschlossen). `tone`: Farbe der Zeile unter den Ziffern. */
-const pad = (player, { digits, seen, text, tone }) => grid(player, {
-  page: PAGES.pin, title: t(`${L}title`), body: "", quick: true, cells: [
+/** Zeigt das Zahlenfeld und verspricht die gedrückte Taste (nichts: geschlossen). `tone`: Farbe der Zeile unter den Ziffern, `last`: die Taste davor (mit dem Controller steht die Auswahl
+ *  wieder darauf, nach vier Ziffern auf dem Haken). */
+const pad = (player, { digits, seen, text, tone, last }) => grid(player, {
+  page: PAGES.pin, title: t(`${L}title`), body: "", quick: true, focus: KEYS.indexOf(digits.length === 4 ? "enter" : last === "back" && !digits ? 1 : last), cells: [
     ...KEYS.map(key => {
       const works = key === "back" ? digits.length > 0 : key === "enter" ? digits.length === 4 : digits.length < 4;
       return { text: String(FACE[key] ?? key), run: works ? () => key : undefined };
@@ -200,12 +201,13 @@ const pad = (player, { digits, seen, text, tone }) => grid(player, {
 async function digitsOf(player, seen, word) {
   if (!drawn(player)) return typed(player, word[0]);
   const slot = player.selectedSlotIndex;
-  let digits = "", [text, tone] = word;
+  let digits = "", [text, tone] = word, last = 1;
   try {
     for (;;) {
-      const key = await pad(player, { digits, seen, text, tone });
+      const key = await pad(player, { digits, seen, text, tone, last });
       if (key === undefined) return undefined;
       if (key === "enter") return digits;
+      last = key;
       digits = key === "back" ? digits.slice(0, -1) : digits + key;
       if (digits.length === 4 && !seen) return digits;
       if (seen) [text, tone] = digits.length === 4 ? [t(`${L}confirm`), "§a"] : [t(`${L}choose`), "§f"];
@@ -229,7 +231,7 @@ async function typed(player, text) {
 const choice = player => {
   const open = { text: t(`${L}open`), run: () => "open" }, off = { text: t(`${L}remove`), run: () => "remove" };
   if (!drawn(player)) return list(player, { title: t(`${L}title`), body: t(`${L}right`), entries: [open, off] });
-  return grid(player, { page: PAGES.pin, title: t(`${L}title`), body: "", quick: true, cells: [...KEYS.map(() => undefined), open, off, ...[0, 1, 2, 3].map(() => cell("§2")), { text: join("§a", t(`${L}right`)) }] });
+  return grid(player, { page: PAGES.pin, title: t(`${L}title`), body: "", quick: true, focus: KEYS.length, cells: [...KEYS.map(() => undefined), open, off, ...[0, 1, 2, 3].map(() => cell("§2")), { text: join("§a", t(`${L}right`)) }] });
 };
 
 /** Ein Fass verschließen: vier Ziffern wählen, mit dem Haken bestätigen. */
