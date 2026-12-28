@@ -131,9 +131,13 @@ function call(dimension, at, own) {
   return came + left > 0;
 }
 
-/** Nur für Proben: was bei diesem Käfig geschah, und als hätte niemand gerufen, seit jemand da ist. */
+/** Nur für Proben: was bei diesem Käfig geschah; als hätte niemand gerufen, seit jemand da ist; als hätte das Script noch nie einen Käfig gesehen. */
 export const record = (dimension, at) => near.get(keyOf(dimension, at));
 export const awake = () => near.forEach(own => (own.next = 0));
+export function forget() {
+  for (const key of Object.keys(known.data)) delete known.data[key];
+  for (const memory of [doubts, guessed, near]) memory.clear();
+}
 /** Sieht nach, wer an der Reihe ist (jede Sekunde; nach Käfigen gesucht wird nur um die, für die einer rufen darf). */
 export function look() {
   if (world.getDifficulty() === Difficulty.Peaceful) return;

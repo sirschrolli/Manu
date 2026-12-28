@@ -1,11 +1,13 @@
 // Wie tief am Berg liegt in Bedrock von Natur aus Schnee? Das Tauwetter (events/thaw.js) darf ihn nicht wegräumen: Was der Weltgenerator verschneit, ist auch im Sommer kalt genug.
 // Fern von allen Spielern, dort rührt kein Script an den Schnee.
 import { biomeAt, crown, FROSTY, temperatureAt } from "../events/land.js";
+import { EDGE } from "../events/thaw.js";
 import { withLoaded } from "../world/load.js";
 import { probe } from "./lib/probe.js";
 
 const say = (...parts) => console.warn(`[KAW] MESSUNG Schneegrenze: ${parts.map(p => (typeof p === "string" ? p : JSON.stringify(p))).join(" ")}`);
-const KINDS = ["extreme_hills", "extreme_hills_plus_trees", "extreme_hills_mutated", "stone_beach", "taiga", "mega_taiga", "meadow", "cherry_grove"], STEP = 10;
+// (28.12.2026, 1.26.71: im windzerzausten Kieshügelland von 114 an, ab 125 überall; unsere Grenze liegt bei 121. Taiga und Almen sind dort, wo sie vorkommen, kahl)
+const KINDS = ["extreme_hills_mutated", "extreme_hills_plus_trees", "taiga"], STEP = 10;
 
 probe("Schneegrenze", async ({ ok, dimension }) => {
   const wrong = [];
@@ -26,7 +28,7 @@ probe("Schneegrenze", async ({ ok, dimension }) => {
           map.set(step, (map.get(step) ?? 0) + 1);
           if (white) {
             low = Math.min(low, top.y);
-            if (temperatureAt(kind, top.y) >= FROSTY) wrong.push([kind, top.y]);
+            if (temperatureAt(kind, top.y + EDGE) >= FROSTY) wrong.push([kind, top.y]);
           } else high = Math.max(high, top.y);
         }
       }, "schneegrenze").catch(error => say(`${kind}: ${error}`));
@@ -34,5 +36,5 @@ probe("Schneegrenze", async ({ ok, dimension }) => {
     const list = map => Object.fromEntries([...map].sort((a, b) => a[0] - b[0]));
     say(`${kind}: ${spots.length} Orte; tiefster Schnee ${low}, höchstes Land ohne ${high}; unsere Grenze`, Math.ceil(80 + (temperatureAt(kind, 0) - FROSTY) / 0.00125), "Schnee je Höhe", list(snow), "ohne", list(bare));
   }
-  ok(!wrong.length, `an ${wrong.length} Stellen liegt von Natur aus Schnee, wo wir es für zu warm halten: ${JSON.stringify(wrong.slice(0, 6))}`);
-}, { seconds: 170 });
+  ok(!wrong.length, `an ${wrong.length} Stellen liegt von Natur aus Schnee, den das Tauwetter im Frühling wegräumte: ${JSON.stringify(wrong.slice(0, 6))}`);
+}, { seconds: 100 });

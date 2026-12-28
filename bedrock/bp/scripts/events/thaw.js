@@ -25,6 +25,8 @@ const ROUND = 400, PATIENCE = 5;
 const CALM = 6000;
 /** So viele Stücke weit um jeden Spieler; nach so vielen Funden eine Atempause. */
 const REACH = 8, BREATH = 20;
+/** Die Schneegrenze des Weltgenerators schwankt um so viele Blöcke (gemessen: tests/schneegrenze.js): Was knapp darunter liegt, gehört zum Berg und bleibt. */
+export const EDGE = 8;
 
 let layers;
 /** Die Schneeschichten nach ihrer Höhe (0 bis 7). */
@@ -58,7 +60,7 @@ export function* melt(dimension, x, z, { now = season(), all = false } = {}) {
   const change = (spots, to, blockFilter) => (spots.length ? dimension.fillBlocks(new ListBlockVolume(spots), to, { blockFilter, ignoreChunkBoundErrors: true }).getCapacity() : 0);
   const warm = at => {
     const place = biomeAt(dimension, at);
-    return seasonal(place) && !freezes(place, at.y, now);
+    return seasonal(place) && !freezes(place, at.y + EDGE, now);
   };
   let melted = 0, left = false, turn = 0;
   if (has(SNOW)) {

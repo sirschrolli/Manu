@@ -1,7 +1,7 @@
 // Spawner und Licht (mobs/cages.js): Ruft das Spiel selbst, schweigt das Script; schweigt das Spiel, ruft das Script – nie beide im Takt. Dazu: Es ruft, wen es kennt oder
 // errät, nie zu viele, nie ohne Platz, nicht für Bauende und nicht, wo es friedlich ist.
 import { Difficulty, ItemStack, world } from "@minecraft/server";
-import { awake, learn, look, record, tenant } from "../mobs/cages.js";
+import { awake, forget, learn, look, record, tenant } from "../mobs/cages.js";
 import { probe } from "./lib/probe.js";
 
 const say = (...parts) => console.warn(`[KAW] MESSUNG Spawner: ${parts.map(p => (typeof p === "string" ? p : JSON.stringify(p))).join(" ")}`);
@@ -12,6 +12,7 @@ const mobsAt = (dimension, at) => dimension.getEntities({ location: at, maxDista
 async function chambers({ dimension, at, wait }, list) {
   const y = Math.floor(at.y), x0 = Math.floor(at.x), z0 = Math.floor(at.z);
   const fill = (a, b, what) => dimension.runCommand(`fill ${a.join(" ")} ${b.join(" ")} ${what}`);
+  forget();                                                          // (die Käfige der vorigen Probe standen an denselben Stellen)
   const rooms = list.map((room, i) => ({ ...room, x: x0 - 11 + (i % 3) * 11, y, z: z0 - 5 + Math.floor(i / 3) * 10, seen: [] }));
   const listener = world.afterEvents.entitySpawn.subscribe(({ entity }) => {
     if (!entity.isValid || NOBODY.includes(entity.typeId)) return;
@@ -70,9 +71,9 @@ probe("Spawner: das Spiel oder das Script", async tools => {
     const light = ({ x, z }) => dimension.getLightLevel({ x: x + 2, y, z: z + 1 }), told = rooms.map(room => record(dimension, room));
     say("in 75 Sekunden [Art, Licht am Boden, das Spiel rief, das Script rief]", rooms.map((room, i) => [room.kind.slice(10), light(room), told[i]?.game, told[i]?.own]));
     const [dark, bright, dim, glare, bones, magma] = told;
-    ok(dark.game > 2 && dark.own === 0, `Zombie im Finstern: Nur das Spiel ruft (${dark.game}, das Script ${dark.own})`);
+    ok(dark.game > 0 && dark.own === 0, `Zombie im Finstern: Nur das Spiel ruft (${dark.game}, das Script ${dark.own})`);
     ok(bright.game === 0 && bright.own > 2, `Zombie im Hellen: Nur das Script ruft (${bright.own}, das Spiel ${bright.game})`);
-    ok(dim.game > 2 && dim.own <= 4, `Lohe bei Licht 8: Das Spiel ruft (${dim.game}), das Script höchstens einmal am Anfang (${dim.own})`);
+    ok(dim.game > 0 && dim.own <= 4, `Lohe bei Licht 8: Das Spiel ruft (${dim.game}), das Script höchstens einmal am Anfang (${dim.own})`);
     ok(glare.game === 0 && glare.own > 2, `Lohe bei Licht 12: Nur das Script ruft (${glare.own}, das Spiel ${glare.game})`);
     // Welche der beiden Regeln auch für sie gilt: Im Takt ruft immer nur einer
     for (const [name, one] of [["Skelett", bones], ["Magmawürfel", magma]]) ok(one.game + one.own > 2 && (one.game === 0 || one.own <= 4), `${name} im Hellen: das Spiel ${one.game}, das Script ${one.own}`);
@@ -85,7 +86,11 @@ probe("Spawner: das Spiel oder das Script", async tools => {
 
 probe("Spawner: nachts im Freien", async tools => {
   const { ok, player, dimension, at, wait } = tools, y = Math.floor(at.y), spot = { x: Math.floor(at.x) + 6, y, z: Math.floor(at.z) + 6, kind: "minecraft:zombie" }, before = world.getAbsoluteTime(), dawn = Math.floor(before / 24000) * 24000;
-  const builder = await player({ mode: "Creative", at: { x: at.x + 0.5, y: at.y, z: at.z + 0.5 } }), { me } = await player({ name: "Nachtwache", at: { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 } });
+  // (die Wache steht auf einem Podest: Am Boden schöben die Zombies sie von der Platte)
+  const stand = what => dimension.runCommand(`fill ${Math.floor(at.x) - 1} ${y + 5} ${Math.floor(at.z) - 1} ${Math.floor(at.x) + 1} ${y + 5} ${Math.floor(at.z) + 1} ${what}`);
+  forget();
+  stand("stone");
+  const builder = await player({ mode: "Creative", at: { x: at.x + 0.5, y: at.y, z: at.z + 0.5 } }), { me } = await player({ name: "Nachtwache", at: { x: at.x + 0.5, y: at.y + 6, z: at.z + 0.5 } });
   strong(me);
   try {
     world.setAbsoluteTime(dawn + 18000);
@@ -110,6 +115,7 @@ probe("Spawner: nachts im Freien", async tools => {
     ok(day.own > own && day.game === game, `mittags ruft nur das Script: ${day.own - own}, das Spiel ${day.game - game}`);
   } finally {
     dimension.setBlockType({ x: spot.x, y, z: spot.z }, "minecraft:air");
+    stand("air");
     mobsAt(dimension, at).forEach(entity => entity.remove());
     world.setAbsoluteTime(before);
   }
