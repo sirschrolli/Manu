@@ -65,8 +65,8 @@ export { lagOf, learnLag };
 /** Je weiter der Weg, desto ungenauer kommt auch an, wann er drückte: bis zu einem halben Tick. Das gleicht die Wertung aus, zu sehen ist es nicht – die Felder sind so breit wie in Java. */
 const slack = lag => clamp((lag - 2) * 5, 0, 25);
 /** Zu welchem Augenblick (Millisekunden) passte das, was der Spieler sah, als er drückte? Genauer als ein Tick lässt es sich nicht sagen: drei Stellen darin, die mittlere
- *  in der Mitte. Gewertet wird die beste. */
-export const moments = (input, me) => [0.15, 0.5, 0.85].map(f => me.now - input.lag * 50 - input.since * f);
+ *  in der Mitte. Gewertet wird die beste. `doubt`: so weit (Anteil am Tick) liegen die beiden anderen daneben. */
+export const moments = (input, me, doubt = 0.35) => [0.5 - doubt, 0.5, 0.5 + doubt].map(f => me.now - input.lag * 50 - input.since * f);
 
 // ------------------------------------------------------------------------------------------- Festhalten
 const LOCKS = [InputPermissionCategory.LateralMovement, InputPermissionCategory.Jump, InputPermissionCategory.Camera];

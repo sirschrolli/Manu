@@ -16,7 +16,7 @@ import { CHIEF, SPOTS, build, nameTagOf } from "../war/bounty/hideout.js";
 import { buildWagon, wet } from "./ambush.js";
 import { bearing, roundish } from "./chapters.js";
 import { creatureName, thingName } from "./names.js";
-import { have, hand_over, heroLevel, hunters, LEVELS, matches, reward } from "./quests.js";
+import { have, hand_over, heroLevel, hunters, LEVELS, matches, reward, sharers } from "./quests.js";
 import { own } from "./state.js";
 
 export const CHAINS = STORY.quests?.chains ?? [];
@@ -316,6 +316,7 @@ function huntFor(player, victim) {
 }
 
 on("enemy_killed", ({ player, entity, boss }) => (boss ? [player] : hunters(player, entity)).forEach(hunter => huntFor(hunter, entity)));
+on("enemy_fought", ({ players, entity, killer }) => sharers(players, entity, killer).forEach(hunter => huntFor(hunter, entity)));
 /** Gegner -> sein Bauwerk */
 const LAIRS = new Map(CHAINS.flatMap(chain => chain.steps).filter(step => step.kind === "slay").map(step => [step.foe, step.lair]));
 /** Der Gegner eines Kapitels ist gefallen: Wer ihn sucht und in der Nähe war, hat es geschafft – und in sein Bauwerk schickt der Herold niemanden mehr. */

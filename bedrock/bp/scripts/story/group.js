@@ -11,6 +11,7 @@ import { pictured } from "../core/board.js";
 import { answer, ask, emit, on } from "../core/bus.js";
 import { alive, culprit } from "../core/combat.js";
 import { command } from "../core/components.js";
+import { earned, fightersOf } from "../core/credit.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { everyone } from "../core/everyone.js";
 import { menuEntry } from "../core/hub.js";
@@ -212,18 +213,27 @@ onDamage("Gruppe", 3, hit => {
 
 let bosses;
 const isBoss = entity => (bosses ??= new Set(Object.values(STORY.bosses ?? {}).flat())).has(entity.typeId) || !!entity.getComponent("minecraft:type_family")?.hasTypeFamily("kaw_boss");
-// Ein gemeinsamer Sieg: Wer in der Nähe steht, bekommt die Hälfte der Heldenerfahrung (Jagden zählt quests.js mit). Bei Bossen bekommt ohnehin jeder
-// Mitstreiter alles.
+// Ein gemeinsamer Sieg: Wer in der Nähe steht, bekommt die Hälfte der Heldenerfahrung (Jagden zählt quests.js mit). Wer den Gegner selbst getroffen hat, hat schon die
+// ganze (core/credit.js). Bei Bossen bekommt ohnehin jeder Mitstreiter alles.
 world.afterEvents.entityDie.subscribe(guard("Gruppe: Sieg", ({ deadEntity: victim, damageSource }) => {
-  if (!sides().size || !victim.isValid || isPlayer(victim)) return;
-  const killer = culprit(damageSource), player = isPlayer(killer) ? killer : killer && owner(killer);
-  if (player?.isValid && !isBoss(victim)) treat(player, victim);
+  if (!sides().size || !victim.isValid || isPlayer(victim) || isBoss(victim)) return;
+  const killer = culprit(damageSource), victors = earned(damageSource.cause) ? fightersOf(victim) : [];
+  if (isPlayer(killer) && !victors.some(player => player.id === killer.id)) victors.push(killer);
+  treat(victors, victim, { lord: killer && !isPlayer(killer) ? owner(killer) : undefined });
 }));
 // (Mini-Bosse sind auch hier nur Monster; sie gehen von selbst, darum sagt es ihr Lohn an)
-on("enemy_killed", ({ player, entity, solo, life }) => solo && treat(player, entity, life));
-function treat(player, victim, life) {
-  const xp = partyOf(player) ? ask("kill_xp", { entity: victim, life }, 0) : 0;
-  if (xp > 0) for (const mate of matesNear(player)) emit("hero_xp", { player: mate, amount: Math.max(1, Math.round(xp * SHARE)), reason: "friend" });
+on("enemy_killed", ({ player, entity, solo, life, others = [] }) => solo && treat([player, ...others], entity, { life }));
+/** `victors`: wer ihn selbst besiegt hat; `lord`: wessen Soldat den letzten Schlag setzte. Jeder ihrer Gefährten bekommt seinen Teil einmal. */
+function treat(victors, victim, { life, lord } = {}) {
+  const heads = [...victors, lord].filter(player => player?.isValid && partyOf(player));
+  const xp = heads.length ? ask("kill_xp", { entity: victim, life }, 0) : 0;
+  if (!(xp > 0)) return;
+  const done = new Set(victors.map(player => player.id));
+  for (const mate of heads.flatMap(matesNear)) {
+    if (done.has(mate.id)) continue;
+    done.add(mate.id);
+    emit("hero_xp", { player: mate, amount: Math.max(1, Math.round(xp * SHARE)), reason: "friend" });
+  }
 }
 
 /** Angebote, bei einem Auftrag mitzumachen: { from, quest, until }. */

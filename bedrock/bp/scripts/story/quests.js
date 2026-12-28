@@ -188,6 +188,13 @@ export const hunters = (player, victim) => [player, ...everyone().filter(other =
   && ask("friends", { player, other }) && Math.hypot(other.location.x - victim.location.x, other.location.y - victim.location.y, other.location.z - victim.location.z) <= 64)];
 // (der Sieg über einen Boss wird für jeden Mitstreiter einzeln gemeldet: Er zählt für jeden einmal, nicht für seine Freunde noch einmal)
 on("enemy_killed", ({ player, entity, boss }) => (boss ? [player] : hunters(player, entity)).forEach(hunter => hunted(hunter, entity)));
+/** Wer sonst noch teilhat, wenn mehrere kämpften: jeder von ihnen und seine Gefährten in der Nähe – ohne die, denen es der letzte Schlag schon anrechnet. */
+export function sharers(players, victim, killer) {
+  const done = new Set(killer?.isValid && killer.typeId === "minecraft:player" ? hunters(killer, victim).map(hunter => hunter.id) : []);
+  return players.flatMap(player => hunters(player, victim)).filter(hunter => !done.has(hunter.id) && done.add(hunter.id));
+}
+// (seit 1.1.2 zählt es jedem, der selbst mitgekämpft hat, auch wenn eine Wache den letzten Schlag setzt)
+on("enemy_fought", ({ players, entity, killer }) => sharers(players, entity, killer).forEach(hunter => hunted(hunter, entity)));
 
 answer("meter", ({ player, id }) => (id === "quests" ? log(player).done : undefined));
 

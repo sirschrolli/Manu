@@ -11,13 +11,15 @@ import { bossOf } from "../boss/core/define.js";
 import { adminEntry } from "../core/admin.js";
 import { answer, ask, emit, on } from "../core/bus.js";
 import { hand as give } from "../core/coins.js";
-import { alive } from "../core/combat.js";
+import { alive, culprit } from "../core/combat.js";
+import { magesOf, staffHit } from "../core/credit.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { onTouch } from "../core/device.js";
 import { everyone } from "../core/everyone.js";
 import { menuEntry } from "../core/hub.js";
 import { loreLines, relore } from "../core/lore.js";
 import { lagOf } from "../core/lag.js";
+import { owner } from "../core/owner.js";
 import { hasMana, mana, spendMana } from "../core/mana.js";
 import { drawn, grid, list } from "../core/menu.js";
 import { gone, mark } from "../core/screen.js";
@@ -294,6 +296,7 @@ afterDamage("Stab lernt", hit => {
   const { attacker: player, target } = hit;
   if (!isPlayer(player) || !(hit.amount > 0) || !byStaff(hit) || !counts(player, target)) return;
   struck.set(target.id, { by: player.id, at: hit.now });
+  staffHit(target, player);
   award(player, LEARNS.hit);
 });
 /** Wer dieses Wesen eben noch mit dem Stab traf (und im Spiel ist): Ihm gilt ein Tod, an dem gerade niemand schuld ist. */
@@ -304,24 +307,31 @@ function lately(entity) {
 // Den letzten Treffer an einem Boss fängt sein Gerüst ab (boss/core/health.js: `hit.fell`), er stirbt dann erst nach und nach – und den Sieg meldet es jedem, der mitkämpfte. Hier zählt, wer ihn fällte.
 /** Bosse, deren Tod schon angerechnet ist */
 const felled = new Set();
+/** Wen das Gerüst als Sieger einträgt: den Spieler selbst oder den Herrn des Soldaten */
+const slayerOf = attacker => (!attacker?.isValid ? undefined : isPlayer(attacker) ? attacker.id : owner(attacker)?.id);
 onDamage("Stab: ein Boss fällt", 205, hit => {
   const { target, attacker } = hit, boss = bossOf(target);
   if (!boss || boss.state === "dying") return;
-  const direct = isPlayer(attacker) && byStaff(hit), player = direct ? attacker : attacker ? undefined : lately(target);
-  if (!player) return;
-  const { id } = target;
+  const direct = isPlayer(attacker) && byStaff(hit), { id } = target;
+  // Setzt ein anderer den letzten Schlag, zählt er jedem, der ihn davor mit dem Stab traf (Java: StaffMastery.onDeath, seit 1.1.2)
+  const others = attacker ? magesOf(target).filter(player => player.id !== attacker.id) : [lately(target)].filter(Boolean);
+  if (!direct && !others.length) return;
   later(4, () => {
-    if (boss.state !== "dying" || boss.slayer !== (direct ? player.id : undefined) || felled.has(id) || !player.isValid) return;
+    if (boss.state !== "dying" || boss.slayer !== slayerOf(attacker) || felled.has(id)) return;
     felled.add(id);
-    award(player, LEARNS.kill + (direct ? LEARNS.hit : 0));
+    if (direct && attacker.isValid) award(attacker, LEARNS.kill + LEARNS.hit);
+    for (const player of others) if (player.isValid) award(player, LEARNS.kill);
   }, "Stab: ein Boss fällt");
 });
 on("enemy_killed", won => {
   if (!won.boss && !won.solo && byStaff(won) && counts(won.player, won.entity)) award(won.player, LEARNS.kill);
 });
-world.afterEvents.entityDie.subscribe(guard("Stab: in den Flammen danach", ({ deadEntity: dead, damageSource }) => {
-  const player = dead.isValid && !damageSource.damagingEntity && !bossOf(dead) ? lately(dead) : undefined;
-  if (player && counts(player, dead)) award(player, LEARNS.kill);
+// Niemand ist schuld: Er starb gleich nach dem Treffer an den Flammen, am Frost oder am Sturz. Oder ein anderer setzte den letzten Schlag, eine Wache, ein Soldat, ein Mitspieler: Dann zählt es
+// seit 1.1.2 jedem, der ihn mit dem Stab traf (wer ihn am Ende selbst mit etwas anderem erschlägt, dessen Stab lernt nichts daraus).
+world.afterEvents.entityDie.subscribe(guard("Stab: ein anderer Tod", ({ deadEntity: dead, damageSource }) => {
+  if (!dead.isValid || isPlayer(dead) || bossOf(dead)) return;
+  const killer = culprit(damageSource), players = damageSource.damagingEntity ? magesOf(dead).filter(player => player.id !== killer?.id) : [lately(dead)];
+  for (const player of players) if (player && counts(player, dead)) award(player, LEARNS.kill);
 }));
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => (felled.delete(removedEntityId), struck.delete(removedEntityId)));
 

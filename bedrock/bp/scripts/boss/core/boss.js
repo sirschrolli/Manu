@@ -6,6 +6,7 @@ import { CLIPS } from "../../data/looks.js";
 import { pose, short } from "../../core/body.js";
 import { ask, emit } from "../../core/bus.js";
 import { alive, heal, hurt } from "../../core/combat.js";
+import { fightersOf } from "../../core/credit.js";
 import { late, waiting } from "../../core/lag.js";
 import { read, write } from "../../core/store.js";
 import { actionbar, join, t, title } from "../../core/text.js";
@@ -756,6 +757,7 @@ export class Boss {
     if (victor) this.join(victor, true);                                 // (fiel er gleich beim ersten Treffer, stünde der Sieger noch nicht auf der Liste)
     // Wer mitgekämpft hat und jetzt noch steht, hat gewonnen – auch wenn er noch stirbt oder heimreist, ehe die Beute fällt (wer nur zusah, geht wie in Java leer aus)
     this.victors = new Set(near(this).map(player => player.id));
+    this.fighters = new Set(fightersOf(this.entity).map(player => player.id));      // (wer ihn selbst traf: Ihm zählt er ganz, gleich wer ihn fällte)
     stay(this);
     clearShots(this);
     this.shake(90, 0.9, 60);
@@ -795,7 +797,7 @@ export class Boss {
     const dying = this.state === "dying";
     write(this.entity, KEY, { state: this.state, ticks: dying ? this.stateTicks : 0, mode: this.mode, phase: this.phase, last: this.lastStand, home: this.home, lair: this.lair,
       tough: Math.round(this.tough * 1e4) / 1e4, hard: 1, members: [...this.members], keep: this.data.keep, strength: this.strength, room: this.room, called: this.called || undefined,
-      minions: this.minions.size ? [...this.minions] : undefined, won: dying ? { by: this.slayer, as: this.fell, all: [...(this.victors ?? [])] } : undefined });
+      minions: this.minions.size ? [...this.minions] : undefined, won: dying ? { by: this.slayer, as: this.fell, all: [...(this.victors ?? [])], own: [...(this.fighters ?? [])] } : undefined });
   }
   /** Nach dem Laden geht ein unterbrochenes Erwachen oder Einschlafen als Kampf weiter. */
   load() {
@@ -819,8 +821,8 @@ export class Boss {
     this.setState(saved.state === "dying" ? "dying" : awake ? (saved.state === "returning" ? "returning" : "fight") : "sleep");
     if (saved.state === "dying") {
       this.stateTicks = saved.ticks ?? 0;
-      const { by, as, all } = saved.won ?? {};
-      [this.slayer, this.fell, this.victors] = [by, as, all && new Set(all)];
+      const { by, as, all, own } = saved.won ?? {};
+      [this.slayer, this.fell, this.victors, this.fighters] = [by, as, all && new Set(all), own && new Set(own)];
     }
     this.setMode(saved.mode === "air" || saved.mode === "water" ? saved.mode : "ground");
     if (saved.state === "awakening") this.health.resetToMaxValue();

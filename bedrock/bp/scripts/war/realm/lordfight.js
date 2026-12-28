@@ -12,10 +12,12 @@ import { answer, emit } from "../../core/bus.js";
 import { gameTime } from "../../core/clock.js";
 import { hand } from "../../core/coins.js";
 import { alive } from "../../core/combat.js";
+import { fightersOf } from "../../core/credit.js";
 import { afterDamage, onDamage } from "../../core/damage.js";
 import { everyone } from "../../core/everyone.js";
 import { actionbar, t, tell } from "../../core/text.js";
 import { dist } from "../../core/vec.js";
+import { LEVEL } from "../../data/hero.js";
 import { fighterOf } from "../fighter.js";
 import { kindOf, outOfPlay } from "../sides.js";
 import { deaths, keep } from "./warriors.js";
@@ -25,6 +27,8 @@ const FORGET = 6000, RECENT = 100;
 const isLord = f => f?.role?.id === "lord" && !!f.w;
 // (ein Hieb zählt an ihm, was er in Java zählte, wie an jedem Boss: boss/core/swing.js)
 answer("like_boss", ({ target }) => isLord(fighterOf(target)) || undefined);
+// (wer an seinem Fall wie viel Anteil hat, steht unten: Dafür ist core/credit.js nicht zuständig)
+answer("party_boss", ({ entity }) => entity.typeId === "kingdomsatwar:realm_lord" || undefined);
 
 /** Die Mitstreiter, die noch leben und in der Nähe sind. */
 export const partners = f => everyone().filter(p => p.isValid && f.w.m?.includes(p.id) && alive(p) && !outOfPlay(p) && p.dimension.id === f.entity.dimension.id && dist(p.location, f.entity.location) <= REWARD_RANGE);
@@ -63,13 +67,15 @@ afterDamage("Mitstreiter gegen den Herrscher", hit => {
   }
 });
 
-deaths.push((f, by) => {
+deaths.push((f, by, killer) => {
   if (!isLord(f) || !f.entity.isValid) return;
+  // Heldenerfahrung wie in Java (BossParty.honour): ganz, wenn ein Spieler ihn erschlug oder man ihn selbst traf, sonst ein Viertel, wenn es ein Soldat war, und keine, wenn es niemand war
+  const own = new Set(fightersOf(f.entity).map(player => player.id)), share = by ? 1 : owner(killer) ? LEVEL.FOLLOWER_SHARE : 0;
   f.gauge?.close({ fallen: true });
   const looter = by?.id ?? (f.struck && f.lastHurt - f.struck.at <= RECENT ? f.struck.id : undefined), { entity } = f, name = entity.nameTag;
   for (const player of partners(f)) {
     // (dem, der ihn selbst erschlug, schreibt core/bus.js den Sieg gut)
-    if (player.id !== by?.id) emit("enemy_killed", { player, entity, id: entity.typeId, weapon: player.getComponent("minecraft:equippable")?.getEquipment("Mainhand"), boss: true });
+    if (player.id !== by?.id) emit("enemy_killed", { player, entity, id: entity.typeId, weapon: player.getComponent("minecraft:equippable")?.getEquipment("Mainhand"), boss: true, share: own.has(player.id) ? 1 : share });
     if (player.id === looter) continue;
     const stacks = roll("entities/realm_lord", looting(player));
     stacks.forEach(stack => hand(player, stack));

@@ -78,7 +78,12 @@ probe("stab_lernt", async ({ ok, equal, player, dimension, at, wait }) => {
   hurt(stolen, 1, me, "magic");
   await wait(12);
   stolen.applyDamage(100000, { cause: "entityAttack", damagingEntity: killer });
-  await gains(5, "ein anderer hat ihn erschlagen");
+  await gains(25, "ein anderer hat ihn erschlagen: Seit 1.1.2 zählt es trotzdem");
+  const swapped = await s.dummy(5, 0, "minecraft:cow");
+  hurt(swapped, 1, me, "magic");
+  await wait(12);
+  hurt(swapped, 100000, me, "entityExplosion");
+  await gains(5, "am Ende selbst mit etwas anderem erschlagen");
 
   // Der Schlag mit dem Stab zählt auch, eine andere Waffe nicht; mit dem Schwert in der Hand lernt kein Stab
   await s.face(killer);

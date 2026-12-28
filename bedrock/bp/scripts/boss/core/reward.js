@@ -73,16 +73,19 @@ function drop(dimension, stack, at) {
   leave(dimension, stack, { x: at.x + Math.cos(a) * r, y: at.y, z: at.z + Math.sin(a) * r });
 }
 
-/** Anteil an der Heldenerfahrung wie in Java (BossParty.honour): ganz, wenn ein Spieler ihn fällte, ein Viertel, wenn es ein Soldat oder Drache war, keiner, wenn es niemand war (Gift, Feuer). */
-const shareOf = ({ fell }) => (fell === "player" ? 1 : fell === "follower" ? LEVEL.FOLLOWER_SHARE : 0);
+/** Anteil an der Heldenerfahrung wie in Java (BossParty.honour): ganz, wenn ein Spieler ihn fällte oder er ihn selbst getroffen hat (seit 1.1.2), sonst ein Viertel, wenn es ein Soldat oder
+ *  Drache war, und keiner, wenn es niemand war (Gift, Feuer). */
+const shareOf = ({ fell, fighters }, player) => (fell === "player" || fighters?.has(player.id) ? 1 : fell === "follower" ? LEVEL.FOLLOWER_SHARE : 0);
 
 /** Gibt allen ihren Lohn und nennt die Spieler, die gewonnen haben: wer beim letzten Treffer dabei war oder jetzt da ist. */
 export function reward(boss) {
-  const { def, dimension, name } = boss, life = barOf(boss), share = shareOf(boss);
+  const { def, dimension, name } = boss, life = barOf(boss);
   const players = everyone().filter(player => boss.victors?.has(player.id));
   for (const player of near(boss)) if (!players.some(p => p.id === player.id)) players.push(player);
   const victor = owner(boss.killer) ?? players.find(player => player.id === boss.slayer) ?? players[0];
-  // Mini-Bosse sind in Java keine Gruppenbosse: Sieg und Beute hat, wer zuletzt traf (und seine Gruppe den Anteil, den sie bei jedem Monster hat)
+  // Mini-Bosse sind in Java keine Gruppenbosse: Sieg und Beute hat, wer zuletzt traf (und seine Gruppe den Anteil, den sie bei jedem Monster hat). Wer sonst noch selbst traf, hat wie bei
+  // jedem Monster mitgekämpft (core/credit.js)
+  const others = def.solo && victor ? players.filter(player => player.id !== victor.id && boss.fighters?.has(player.id)) : [];
   if (def.solo && victor) players.splice(0, players.length, victor);
   const at = refuge(boss, players);
   const path = def.loot === undefined ? `entities/${name}` : def.loot;
@@ -101,8 +104,9 @@ export function reward(boss) {
       tell(player, "§6", t(stacks.length ? "message.kingdomsatwar.party.loot" : "message.kingdomsatwar.party.victory", boss.title));
     }
     emit("enemy_killed", { player, entity: boss.entity, id: boss.id, weapon: player.getComponent("minecraft:equippable")?.getEquipment("Mainhand"),
-      drops: player.id === victor?.id ? stacks : [], boss: !def.solo, solo: def.solo, first: count === 1, life, share });
+      drops: player.id === victor?.id ? stacks : [], boss: !def.solo, solo: def.solo, others, first: count === 1, life, share: shareOf(boss, player) });
   }
+  if (others.length) emit("enemy_fought", { players: others, entity: boss.entity, id: boss.id, life, killer: victor });
   for (let i = 0; xp && i < 8; i++) dimension.spawnXp({ x: at.x, y: at.y + 1, z: at.z }, Math.ceil(xp / 8));
   return players;
 }

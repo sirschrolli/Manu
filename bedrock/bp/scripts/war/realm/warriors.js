@@ -9,7 +9,7 @@ import { system, world } from "@minecraft/server";
 import { MAX_PARTY, PER_ALLY } from "../../boss/core/party.js";
 import { look, pose } from "../../core/body.js";
 import { emit } from "../../core/bus.js";
-import { alive } from "../../core/combat.js";
+import { alive, culprit } from "../../core/combat.js";
 import { gameTime } from "../../core/clock.js";
 import { particle, sound } from "../../core/fx.js";
 import { read, write } from "../../core/store.js";
@@ -416,12 +416,13 @@ function die(f, event) {
   const { entity, realm, role } = f, at = entity.location;
   sound(entity.dimension, "kingdomsatwar:entity.soldier.death", at);
   const by = playerBehind(event.damageSource.damagingEntity);
-  for (const fn of deaths) fn(f, by);
+  const killer = culprit(event.damageSource);
+  for (const fn of deaths) fn(f, by, killer);
   if (role.id === "lord") finale(entity);
   fell(f);
   if (by) announceWar(by, realm, declareWar(realm, by.id));
 }
-/** Was andere wissen müssen, wenn einer fällt (der Herrscher!): `fn(krieger, spieler)` */
+/** Was andere wissen müssen, wenn einer fällt (der Herrscher!): `fn(krieger, spieler, täter)` – der Täter kann auch ein Soldat sein */
 export const deaths = [];
 
 fighters(WARRIORS, {

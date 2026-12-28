@@ -4,6 +4,7 @@
 //   emit("hero_xp", { player, amount, reason })   dasselbe für andere Themen, ohne diese Datei zu kennen
 import { EnchantmentTypes, GameMode, world } from "@minecraft/server";
 import { answer, ask, emit, on } from "../core/bus.js";
+import { earned, fightersOf, lordsOf } from "../core/credit.js";
 import * as effects from "../core/effects.js";
 import { everyone } from "../core/everyone.js";
 import { carded, rising, scene } from "../core/screen.js";
@@ -139,13 +140,24 @@ on("enemy_killed", ({ player, entity, life, share = 1 }) => {
   const xp = Math.round(killXp(entity, life) * share);                   // (`share`: Einen Boss, den ein Soldat oder Drache fällte, zählt allen nur zum Viertel)
   if (xp) award(player, xp, share < 1 ? "follower" : "kill");
 });
-// ein Sieg der Soldaten und gezähmten Drachen: ein Viertel davon
-world.afterEvents.entityDie.subscribe(guard("Sieg der Gefährten", ({ deadEntity, damageSource: { damagingEntity: killer } }) => {
-  if (!killer?.isValid || isPlayer(killer) || !deadEntity.isValid) return;
-  const master = owner(killer);
-  if (!master) return;
+// Wer den Gegner selbst getroffen hat, bekommt sie ganz, auch wenn ein anderer den letzten Schlag setzt (Java: hero/KillCredit, seit 1.1.2)
+on("enemy_fought", ({ players, entity, life }) => {
+  const xp = killXp(entity, life);
+  if (xp) for (const player of players) award(player, xp, "kill");
+});
+// ein Sieg der Soldaten und gezähmten Drachen: ein Viertel davon – für ihren Herrn und für jeden anderen, dessen Getreue mitkämpften
+world.afterEvents.entityDie.subscribe(guard("Sieg der Gefährten", ({ deadEntity, damageSource: { damagingEntity: killer, cause } }) => {
+  if (!deadEntity.isValid || isPlayer(deadEntity) || ask("party_boss", { entity: deadEntity }, false)) return;
+  const master = killer?.isValid && !isPlayer(killer) ? owner(killer) : undefined, others = earned(cause) ? lordsOf(deadEntity) : [];
+  if (!master && !others.length) return;
   const xp = killXp(deadEntity);
-  if (xp) award(master, Math.max(1, Math.round(xp * LEVEL.FOLLOWER_SHARE)), "follower");
+  if (!xp) return;
+  const done = new Set([killer?.id, ...(earned(cause) ? fightersOf(deadEntity).map(player => player.id) : [])]);
+  for (const lord of [master, ...others]) {
+    if (!lord || done.has(lord.id)) continue;
+    done.add(lord.id);
+    award(lord, Math.max(1, Math.round(xp * LEVEL.FOLLOWER_SHARE)), "follower");
+  }
 }));
 
 // ------------------------------------------------------------------------------------------------ Erze und Spawner

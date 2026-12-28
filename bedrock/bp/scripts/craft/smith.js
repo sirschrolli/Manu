@@ -1,5 +1,6 @@
-// Schmiedeamboss: fünf Schläge im Takt. Der Zeiger läuft hin und her, mit jedem Schlag schneller und die Zone schmaler; aus den Punkten wird die
-// Güte des Stücks. Das kostet ein Stück seines Materials – erst nach dem fünften Schlag. Regeln: Java smithing/ForgeRhythm, Forging, ForgeQuality.
+// Schmiedeamboss: fünf Schläge im Takt. Der Zeiger läuft hin und her, mit jedem Schlag deutlich schneller und die Zone sichtbar schmaler; aus den Punkten
+// wird die Güte des Stücks. Das kostet ein Stück seines Materials, gleich zu Beginn: Wer aufhört, bekommt es nicht zurück (Java 1.1.2). Regeln: Java
+// smithing/ForgeRhythm, Forging, ForgeQuality.
 import { GRADES, MATERIALS } from "../data/recipes_forge.js";
 import { VANILLA } from "../data/spiele.js";
 import { G } from "../data/craft_glyphs.js";
@@ -39,8 +40,13 @@ export function setGrade(stack, grade) {
 export const forgeable = stack => single(stack) && !!materials(stack) && (isWeapon(stack) || isTool(stack) || !!armorSlot(stack));
 
 // ------------------------------------------------------------------------------------------- der Takt
-/** So lange (Millisekunden) braucht der Zeiger bei jedem Schlag über die Leiste: 0,6 Leisten je Sekunde beim ersten, bei jedem weiteren ein Zehntel mehr. */
-const TIMES = [1667, 1429, 1250, 1111, 1000];                         // dieselben in tools/kaw/spiele.py (FORGE_TIMES)
+/** So lange (Millisekunden) braucht der Zeiger bei jedem Schlag über die Leiste (Java ForgeRhythm.SPEED: 0,66 bis 1,25 Leisten je Sekunde). */
+const TIMES = [1515, 1266, 1075, 926, 800];                           // dieselben in tools/kaw/spiele.py (FORGE_TIMES)
+/** Halbe Breite der Zone und der goldenen Mitte bei jedem Schlag (ForgeRhythm.GOOD_HALF, PERFECT_HALF). */
+export const GOOD_HALF = [0.125, 0.106, 0.088, 0.072, 0.057], BEST_HALF = [0.058, 0.048, 0.038, 0.029, 0.022];
+/** Wie genau der Server den Druck kennt: auf einen Tick. So viel davon (Anteil zu beiden Seiten) kommt dem Schmied zugute; dann ist es so schwer wie in Java (nachgerechnet: legendär
+ *  gelingt einem geübten Schmied dort in 21, hier in 22 von hundert Gängen, einem mittleren in 3 und 5). */
+const DOUBT = 0.1;
 const CHANNEL = 176;                                                  // so viele Bildpunkte hat die Bahn
 const PAUSE = 10;
 /** Wo das Bild dieses Stücks liegt. */
@@ -48,8 +54,8 @@ const pieceOf = id => (id.startsWith("minecraft:") ? sheet(VANILLA.indexOf(id.sl
 /** `ease`: um so viel breiter sind die Zonen (Schmiedekunst); `struck(hit)`: nach jedem Schlag; `holds()`: hält er das Stück noch? `name`: wie es heißt */
 export function rhythm({ ease = 1, struck, holds, id = "", name } = {}) {
   const zones = Array.from({ length: STRIKES }, () => Math.round(rand(0.18, 0.82) * CHANNEL / 2) * 2 / CHANNEL), hits = [];
-  // halbe Breiten: gut und – golden in der Mitte – meisterhaft
-  const good = n => clamp(Math.round((0.13 - 0.007 * n) * ease * CHANNEL), 6, 44) / CHANNEL, best = n => clamp(Math.round((0.068 - 0.002 * n) * ease * CHANNEL), 3, 24) / CHANNEL;
+  // halbe Breiten in ganzen Bildpunkten, damit gilt, was zu sehen ist: gut und – golden in der Mitte – meisterhaft
+  const good = n => clamp(Math.round(GOOD_HALF[n] * ease * CHANNEL), 6, 44) / CHANNEL, best = n => clamp(Math.round(BEST_HALF[n] * ease * CHANNEL), 3, 24) / CHANNEL;
   // seit wann der Zeiger läuft und von welcher Seite; der wievielte Lauf es ist; wo der Zeiger des Geräts war, als der Schlag ankam
   let from, side = 0, beat = 0, place = 0, rest = 0, shown = 0;
   const n = () => Math.min(hits.length - (rest ? 1 : 0), STRIKES - 1), time = () => TIMES[n()];
@@ -64,7 +70,7 @@ export function rhythm({ ease = 1, struck, holds, id = "", name } = {}) {
     beat = (beat + 1) % 10;
   };
   return {
-    kind: "forge", name: name && ["S", t("gui.kingdomsatwar.forge.title_item", name)], icon: G.hammer_iron, title: t("gui.kingdomsatwar.forge.title"), how: [t("kaw.forge.how.1"), t("kaw.forge.how.2")], intro: 9,
+    kind: "forge", name: name && ["S", t("gui.kingdomsatwar.forge.title_item", name)], icon: G.hammer_iron, title: t("gui.kingdomsatwar.forge.title"), how: [t("kaw.forge.how.1"), t("kaw.forge.how.2"), t("gui.kingdomsatwar.forge.warning")], intro: 9,
     state: () => ({ place, way: from === undefined ? 1 : at(Date.now()).way, pace: 50 / time(), zone: zones[hits.length], hits, rest }),
     step(input, me) {
       if (holds && me.t % 5 === 0 && !holds()) return [];
@@ -78,7 +84,7 @@ export function rhythm({ ease = 1, struck, holds, id = "", name } = {}) {
       // das Gerät lässt ihn von allein hin und her laufen; erst nach ein paar Läufen fängt das Bild am Rand neu an, damit Gerät und Server im selben Takt bleiben
       if (leg >= RUNS) begin(me, (leg + side) % 2);
       if (!input.tap) return undefined;
-      const zone = zones[hits.length], seen = moments(input, me).map(at), middle = seen[1];
+      const zone = zones[hits.length], seen = moments(input, me, DOUBT).map(at), middle = seen[1];
       const hit = seen.reduce((a, b) => (Math.abs(b.place - zone) < Math.abs(a.place - zone) ? b : a)), off = Math.max(0, Math.abs(hit.place - zone) - me.slack / time());
       learnLag(me.player, (middle.place - zone) * middle.way * time() / 50);
       const rating = off <= best(hits.length) ? 2 : off <= good(hits.length) ? 1 : 0;
@@ -118,7 +124,13 @@ async function forge(player, block) {
   const stack = mainhand(player), id = stack.typeId, need = materials(stack);
   const pay = () => plan(player, [{ match: s => s.typeId !== id && isMaterial(s, need), count: 1 }]);
   const lacking = () => void actionbar(player, "§c", t("block.kingdomsatwar.smithing_anvil.material", nameOf(materialId(need))));
-  if (!creative(player) && !pay()) return lacking();
+  // Das Material liegt im Feuer, sobald es losgeht (Java Forging.start, seit 1.1.2): Wer nach einem schlechten Schlag aufhört, fängt nicht umsonst von vorn an
+  const free = creative(player);
+  if (!free) {
+    const takes = pay();
+    if (!takes) return lacking();
+    consume(player, takes);
+  }
   const at = block.location, dimension = block.dimension, top = { x: at.x + 0.5, y: at.y + 1.05, z: at.z + 0.5 };
   sound(dimension, "smithing_table.use", top, { volume: 0.7, pitch: 0.9 });
   const game = rhythm({
@@ -131,21 +143,17 @@ async function forge(player, block) {
     },
   });
   const hits = await play(player, game, { at, block, keep: true });
-  // (am Mausrad gedreht: Das Bild verschwindet, und er soll wissen, warum)
-  if (hits && !hits.length) {
+  if (!player.isValid) return undefined;
+  const slot = player.getComponent("minecraft:equippable")?.getEquipmentSlot("Mainhand"), piece = slot?.hasItem() ? slot.getItem() : undefined;
+  // aufgehört, weggegangen oder das Stück aus der Hand gegeben: Es zischt, und das Material ist fort
+  if (!hits?.length || piece?.typeId !== id) {
     wipe(player);
-    actionbar(player, "§7", t("kaw.play.stopped"));
-  }
-  if (!hits?.length) return undefined;
-  const slot = player.getComponent("minecraft:equippable").getEquipmentSlot("Mainhand"), piece = slot.hasItem() ? slot.getItem() : undefined;
-  if (piece?.typeId !== id) return void wipe(player);
-  if (!creative(player)) {
-    const takes = pay();
-    if (!takes) {
-      wipe(player);
-      return lacking();
+    if (free) actionbar(player, "§7", t("kaw.play.stopped"));
+    else {
+      actionbar(player, "§c", t("block.kingdomsatwar.smithing_anvil.wasted"));
+      sound(dimension, "random.fizz", top, { volume: 0.4, pitch: 1.3 });
     }
-    consume(player, takes);
+    return undefined;
   }
   let grade = gradeOf(hits.reduce((a, b) => a + b, 0));
   const master = grade > 0 && grade < 4 && Math.random() < stat(player, "master_smith");

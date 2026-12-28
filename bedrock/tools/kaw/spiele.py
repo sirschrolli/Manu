@@ -319,7 +319,7 @@ def looped(*widths) -> tuple:
 
 # ------------------------------------------------------------------------------------------------ Schmieden (Java: client/smithing/ForgeScreen)
 CHANNEL = 176                     # so lang ist die Bahn des Zeigers
-FORGE_TIMES = (1667, 1429, 1250, 1111, 1000)
+FORGE_TIMES = (1515, 1266, 1075, 926, 800)          # dieselben in scripts/craft/smith.js (TIMES)
 GRADES = ("none", "solid", "fine", "master", "legendary")
 
 
@@ -424,7 +424,8 @@ def forge(ctx) -> tuple:
         *hits, bar, *marks, *ends,
         {"los": {"type": "panel", "size": [208, 176], "layer": 7, "ignored": lacks("i1_"), "controls": [
             {"band": picture("band", 4, 78, 200, 34, 1)}, {"wie_1": words("kaw.forge.how.1", 104, 85, 2, room=194)}, {"wie_2": words("kaw.forge.how.2", 104, 96, 2, room=194)}]}},
-        {"tasten": keys("schmieden", 104, 182, 3, HINT, 1.0, 300, "middle", ignored=has("q"))}]}
+        {"tasten": keys("schmieden", 104, 182, 3, HINT, 1.0, 300, "middle", ignored=has("q"))},
+        {"warnung": words(f"gui.{MOD}.forge.warning", 104, 193, 3, shade(0xD08A5C), 1.0, 300, ignored=has("q"))}]}
     whole["controls"].append(before(stock_up(whole, ("blatt",)), "i1_", "i2_"))
     return whole, {"hammerschlag": book(len(hammer), 64, 20, once=True), "funkenflug": book(10, 160, 20, once=True)}
 
