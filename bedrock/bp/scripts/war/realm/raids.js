@@ -11,6 +11,7 @@ import { book } from "../../core/store.js";
 import { join, t, tell, title } from "../../core/text.js";
 import { every } from "../../core/time.js";
 import { search } from "../../core/walk.js";
+import { worldOption } from "../../core/world_options.js";
 import { ground as dry } from "../../story/ambush.js";
 import { bar as cells } from "../../story/icons.js";
 import { allTowns, dragonFoes, dragonsDefend, ownTownOf, townPlunder, townStore, townTier } from "../links.js";
@@ -21,7 +22,9 @@ import { atWar, isConquered, wars } from "./state.js";
 import { chores, falls, keep, muster, vanish, warriorsOf } from "./warriors.js";
 import { rules } from "../siege/impacts.js";
 
-const DAY = 24000, INTERVAL = 3 * DAY, PRESENT = 96, MUSTER = 44, PLUNDER = 10, DEFEND = 18, QUIET = 300, GIVE_UP = 14400, RETREAT = 1000, SIGHT = 160;
+/** So viele Tage liegen mindestens zwischen zwei Heerhaufen desselben Reichs. */
+const interval = worldOption("raidIntervalDays", { order: 60, value: 3, choices: [1, 2, 3, 4, 5, 7, 10, 14, 21, 30] });
+const DAY = 24000, PRESENT = 96, MUSTER = 44, PLUNDER = 10, DEFEND = 18, QUIET = 300, GIVE_UP = 14400, RETREAT = 1000, SIGHT = 160;
 export const MAX_BAND = 14, WAVE = 9;
 /** feuds: { "Reich|Spieler": { last, count } }, raids: [{ id, realm, player, town, banner, muster, started, number, total, dead, waiting: [Rollen], quiet, home }] */
 const store = book("kaw:raids", () => ({ feuds: {}, raids: [], next: 1 }));
@@ -234,7 +237,7 @@ every(100, () => {
       const realm = realmOf(id);
       if (!realm || isConquered(id)) continue;
       const feud = (store.data.feuds[`${id}|${player.id}`] ??= { last: now, count: 0 });      // der erste kommt frühestens nach einer vollen Frist
-      if (now - feud.last >= INTERVAL * raidFactor(realm) && (!due || feud.last < due.last)) due = { realm, last: feud.last };
+      if (now - feud.last >= interval() * DAY * raidFactor(realm) && (!due || feud.last < due.last)) due = { realm, last: feud.last };
     }
     if (!due || system.currentTick < (seekAgain.get(town.id) ?? 0)) continue;
     if (march(due.realm, player, town)) return;

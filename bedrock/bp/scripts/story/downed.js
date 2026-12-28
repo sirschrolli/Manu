@@ -3,7 +3,7 @@
 // Taste). Wer nicht warten will, gibt auf und duckt sich selbst. Allein stirbt man wie immer – ebenso in der Leere und gegen fremde Spieler.
 // Totems, das Licht der Unsterblichkeit und andere Rettungen kommen vorher an die Reihe.
 //
-//   ask("downed", { player })                    liegt er am Boden? (mit `seconds: true`: wie viele Sekunden ihm noch bleiben)
+//   ask("downed", { player })                    liegt er am Boden? (mit `seconds: true`: wie viele Sekunden ihm noch bleiben; `share: true`: welcher Teil seiner Zeit)
 //   answer("helping_hand", ({ player }) => true)   Segen der Kameradenhilfe (Dungeons): doppelte Zeit, dreimal so schnelles Aufhelfen
 import { GameMode, InputPermissionCategory as Input, system, world } from "@minecraft/server";
 import { answer, ask, emit } from "../core/bus.js";
@@ -12,12 +12,13 @@ import { onDamage } from "../core/damage.js";
 import { epitaph } from "../core/epitaph.js";
 import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
-import { gone, mark, unmark } from "../core/screen.js";
+import { gone, large, mark, unmark } from "../core/screen.js";
 import { setStats } from "../core/stats.js";
-import { join, t, tell } from "../core/text.js";
+import { t, tell } from "../core/text.js";
 import { every, guard, later, soon } from "../core/time.js";
 import { dist } from "../core/vec.js";
 import { mountBelow } from "../core/riding.js";
+import { worldOption } from "../core/world_options.js";
 import { together, wayTo } from "./group.js";
 import * as icons from "./icons.js";
 
@@ -44,9 +45,9 @@ const falls = new Map();
 const finishing = new Set();
 export const isDown = player => falls.has(player?.id);
 const seconds = fall => Math.max(1, Math.ceil(fall.left / 20));
-answer("downed", ({ player, seconds: wanted }) => {
+answer("downed", ({ player, seconds: wanted, share }) => {
   const fall = falls.get(player?.id);
-  return fall ? (wanted ? seconds(fall) : true) : undefined;
+  return fall ? (share ? fall.left / fall.time : wanted ? seconds(fall) : true) : undefined;
 });
 
 // ------------------------------------------------------------------------------------------------------------------ Fallen
@@ -59,6 +60,8 @@ const mortal = player => [GameMode.Survival, GameMode.Adventure].includes(player
 export const helpers = player => everyone().filter(other => other.isValid && other.id !== player.id && other.dimension.id === player.dimension.id && alive(other)
   && other.getGameMode() !== GameMode.Spectator && !isDown(other) && !ask("waiting", { player: other }) && dist(other.location, player.location) <= HELPER_RANGE && !feud(player, other));
 
+/** Einander aufhelfen (von Haus aus an): Ohne stirbt jeder gleich. */
+const helpUp = worldOption("helpUp", { order: 80, value: true });
 const holdsTotem = player => ["Mainhand", "Offhand"].some(slot => player.getComponent("minecraft:equippable")?.getEquipment(slot)?.typeId === "minecraft:totem_of_undying");
 /** Käme dieser Tod für das Aufhelfen in Frage? */
 export function catchable(player, hit) {
@@ -81,7 +84,7 @@ onDamage("Am Boden", 1, hit => {
 // … und ganz zuletzt: Nichts hat ihn gerettet, aber es ist jemand da
 onDamage("Aufhelfen", 298, hit => {
   const { target } = hit;
-  if (!isPlayer(target) || hit.amount < hit.health || !catchable(target, hit) || !helpers(target).length) return;
+  if (!isPlayer(target) || hit.amount < hit.health || !helpUp() || !catchable(target, hit) || !helpers(target).length) return;
   hit.cancel = true;
   const blessed = !!ask("helping_hand", { player: target }, false), time = blessed ? 2 * TIME : TIME;
   falls.set(target.id, { player: target, cause: hit.cause, killer: hit.attacker?.id, death: doom(), blessed, time, left: time, help: 0, helper: undefined, sneaking: 0, ready: !target.isSneaking, alone: 0, beat: 0 });
@@ -204,6 +207,8 @@ function draw(fall) {
     ...(helped ? ["§a", shown("being_helped")] : [shown("wait"), "\n§r", ...(fall.sneaking ? [icons.bar(fall.sneaking / GIVE_UP, 8, "amber")] : ["§7", shown("give_up")])])]);
 }
 
+/** Vorn auf festen Stellen (tools/kaw/mitte.py): die Größe, ob er gerade hilft, und was daran noch fehlt. */
+const head = (helper, done) => `h${large(helper) ? 1 : 0}${done === undefined ? 0 : 1}${gone(done ?? 0)}`;
 /** Wer gerade einen Hinweis sieht -> { best: auf wen, at: seit wann der Pfeil so steht } */
 const watching = new Map();
 function advise() {
@@ -222,12 +227,11 @@ function advise() {
       const last = watching.get(helper.id);
       if (last?.best === best.player.id && now - last.at < WAYS) continue;
       watching.set(helper.id, { best: best.player.id, at: now });
-      mark(helper, HINTS, ["§c", icons.BROKEN, "§c", t("kaw.group.down.far", best.player.name, seconds(best)), " ", wayTo(helper, best.player)]);
+      mark(helper, HINTS, [head(helper), "§c", icons.BROKEN, "§c", t("kaw.group.down.far", best.player.name, seconds(best)), " ", wayTo(helper, best.player)]);
       continue;
     }
     watching.set(helper.id, {});
-    mark(helper, HINTS, best.helper === helper.id ? join("§a", shown("helping", best.player.name), "\n", icons.bar(best.help / HELP, 12, "green"))
-      : join("§c", shown("help", best.player.name, seconds(best))));
+    mark(helper, HINTS, best.helper === helper.id ? [head(helper, best.help / HELP), "§a", shown("helping", best.player.name)] : [head(helper), "§c", shown("help", best.player.name, seconds(best))]);
   }
   for (const id of [...watching.keys()]) {
     if (seen.has(id)) continue;

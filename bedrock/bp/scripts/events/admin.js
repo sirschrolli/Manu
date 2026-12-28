@@ -6,6 +6,7 @@ import { CONSTELLATIONS } from "../data/events.js";
 import { adminEntry, openAdmin } from "../core/admin.js";
 import { form, list } from "../core/menu.js";
 import { lines, t, tell } from "../core/text.js";
+import { worldOption } from "../core/world_options.js";
 import { callBloodMoon, isBloodMoon, RISE } from "./bloodmoon.js";
 import { days, LENGTH, SEASONS, setLength } from "./calendar.js";
 import { DAY, day, time } from "./clock.js";
@@ -98,3 +99,4 @@ export async function openLength(player) {
   tell(player, "§a", todayLine());
 }
 adminEntry({ order: 46, text: length(), icon: "textures/kaw/gui/season/autumn", run: openLength });
+worldOption("seasonDays", { order: 100, value: LENGTH.usual, choices: [4, 8, 12, 16, 24, 32, 48, 64, 96, 120], read: days, write: setLength });

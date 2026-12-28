@@ -60,6 +60,7 @@ item.kingdomsatwar.blueprint.turn=Ducken + Benutzen: Plan drehen
 item.kingdomsatwar.blueprint.use=Am Boden benutzen: Baustelle vor dir einrichten (der Eingang zeigt zu dir)
 item.kingdomsatwar.dragon_compass.hint=Benutzen: Richtung · Ducken + Benutzen: nächstes Nest
 item.kingdomsatwar.dragon_compass.unaimed=Benutzen richtet die Nadel aus
+item.kingdomsatwar.expedition_note.use=Benutzen: entziffern
 item.kingdomsatwar.fish_bag.hint.open=Benutzen: öffnen und Fische entnehmen
 item.kingdomsatwar.recipe_card.hint=Benutzen: lernen – dann kann es hier jeder kochen
 item.kingdomsatwar.riddle_map.hint=Benutzen: lesen

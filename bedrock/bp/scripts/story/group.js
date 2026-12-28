@@ -15,7 +15,7 @@ import { everyone } from "../core/everyone.js";
 import { menuEntry } from "../core/hub.js";
 import { confirm, form, list, windowOpen } from "../core/menu.js";
 import { owner, ownerId } from "../core/owner.js";
-import { mark, unmark } from "../core/screen.js";
+import { gone, large, mark, unmark } from "../core/screen.js";
 import { book } from "../core/store.js";
 import { join, lines, t, tell } from "../core/text.js";
 import { every, guard, later, soon } from "../core/time.js";
@@ -383,31 +383,41 @@ asks("g", "Nachricht an deine Gruppe (in Anführungszeichen) / Message to your g
 });
 
 // ------------------------------------------------------------------------------------------------------------------ Am Bildrand
+// Wie `GroupHud` in Java: je Freund ein Gesicht im goldenen Rahmen, Stufe und Name, seine Lebensleiste, daneben Richtung und Entfernung – oder wo er sonst ist; liegt er am
+// Boden, zählen die Sekunden. Gezeichnet wird es von tools/kaw/mitte.py, hier steht nur, was darin steht: feste Stellen je Freund, dahinter die Zeilen.
 const HUD = "kaw:gruppe";
 /** Spieler -> { core: was zuletzt dort stand, ohne Wege, at: wann } */
 const shown = new Map();
-/** Pfeile und Entfernungen ändern sich mit jedem Schritt und jedem Blick: Nur ihretwegen kommt höchstens alle zwei Sekunden eine Nachricht (Ticks). */
-const WAYS = 40;
+/** Pfeile und Entfernungen ändern sich mit jedem Schritt und jedem Blick: Nur ihretwegen kommt höchstens jede Sekunde eine Nachricht (Ticks). */
+const WAYS = 20;
 /** Entfernungen springen nicht bei jedem Schritt. */
 const near = distance => (distance < 25 ? Math.round(distance) : distance < 100 ? Math.round(distance / 5) * 5 : Math.round(distance / 10) * 10);
 
-/** Pfeil und Entfernung zu einem anderen, vom Blick des Spielers aus. */
-export function wayTo(player, { location: to }) {
-  const { location: from } = player, yaw = Math.atan2(from.x - to.x, to.z - from.z) * 180 / Math.PI;
-  return `${icons.arrow((yaw - player.getRotation().y) / 45)}§7${near(dist(to, from))}`;
+/** In welche Richtung es zu einem anderen geht, vom Blick des Spielers aus (Grad im Uhrzeigersinn, 0: geradeaus). */
+function turnTo(player, { location: to }) {
+  const { location: from } = player;
+  return Math.atan2(from.x - to.x, to.z - from.z) * 180 / Math.PI - player.getRotation().y;
 }
+/** Pfeil und Entfernung zu einem anderen, für eine Zeile Text. */
+export const wayTo = (player, other) => `${icons.arrow(turnTo(player, other) / 45)}§7${near(dist(other.location, player.location))}`;
 
-/** Ein Gefährte: Stufe, Name, Lebensleiste – zu dritt in zwei Zeilen, bei mehr in einer –, dahinter Pfeil und Entfernung (`way`). */
-function row(player, member, leader, small) {
-  const mate = online(member.id);
-  const name = [leader ? icons.CROWN : "", mate ? `§6${level(mate)} ` : "", mate ? "§f" : "§8", member.name];
-  if (!mate) return { core: [...name, small ? " §8" : "\n§8", t("hud.kingdomsatwar.group.offline")], way: [] };
-  const { now, max } = life(mate), left = ask("downed", { player: mate, seconds: true });
-  const bar = typeof left === "number" ? [icons.BROKEN, `§c${left} s`] : small ? [icons.HEART, `§f${Math.ceil(now)}`] : [icons.bar(now / max, 8, "red")];
-  let way = [];
-  if (mate.dimension.id !== player.dimension.id) way = [" §7", worldName(mate.dimension.id)];
-  else if (dist(mate.location, player.location) > 6) way = [` ${wayTo(player, mate)}`];
-  return { core: small ? [...bar, " ", ...name] : [...name, "\n", ...bar], way };
+const LETTERS = "abcdefghijklmnop", FACES = 8, NOWHERE = "x", NOBODY = "0010001000xa";
+/** Jeder bekommt eines der acht gemalten Gesichter, immer dasselbe (sein eigenes verrät Bedrock keinem Script). */
+const faceOf = id => LETTERS[[...String(id)].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 9973, 7) % FACES];
+
+/**
+ * Ein Gefährte: `code` auf festen Stellen (was ist mit ihm, Anführer, was seinem Leben fehlt, den goldenen Herzen, Pfeil, Gesicht), dazu zwei Zeilen – Stufe und Name, dann Entfernung
+ * oder Ort. `core`: alles, was sofort hinausgeht (Wege warten, siehe `WAYS`).
+ */
+function row(player, member, leader) {
+  const mate = online(member.id), lead = leader ? 1 : 0, face = faceOf(member.id);
+  if (!mate) return { code: `3${lead}10001000${NOWHERE}${face}`, core: "fort", lines: [["§8", member.name], ["§8", t("hud.kingdomsatwar.group.offline")]] };
+  const { now, max } = life(mate), left = ask("downed", { player: mate, seconds: true }), down = typeof left === "number", here = mate.dimension.id === player.dimension.id;
+  const far = here ? dist(mate.location, player.location) : 0, arrow = far > 6 ? LETTERS[((Math.round(turnTo(player, mate) / 22.5) % 16) + 16) % 16] : NOWHERE;
+  const health = gone(down ? ask("downed", { player: mate, share: true }, 0) : now / max), extra = down ? "1000" : gone(ask("golden", { player: mate }, 0) / max);
+  const place = here ? (far > 6 ? ["§7", t("hud.kingdomsatwar.group.blocks", near(far))] : []) : ["§7", worldName(mate.dimension.id)];
+  const name = [`§6${level(mate)} `, down ? "§c" : "§f", member.name], first = `${down ? 2 : here ? 1 : 4}${lead}${health}${extra}`;
+  return { code: `${first}${arrow}${face}`, core: `${first}${name.join("")}${left}`, lines: [name, down ? [`§c${left} s  `, ...place] : place] };
 }
 
 function draw(player) {
@@ -416,11 +426,12 @@ function draw(player) {
     if (!shown.delete(player.id) || !player.isValid) return;
     return unmark(player, HUD);
   }
-  const others = party.members.filter(member => member.id !== player.id), rows = others.map(member => row(player, member, member.id === party.leader, others.length > 3));
+  const rows = party.members.filter(member => member.id !== player.id).slice(0, MAX - 1).map(member => row(player, member, member.id === party.leader));
   const core = JSON.stringify(rows.map(line => line.core)), last = shown.get(player.id), now = system.currentTick;
   if (last?.core === core && now - last.at < WAYS) return;
   shown.set(player.id, { core, at: now });
-  mark(player, HUD, rows.flatMap((line, i) => [i ? "\n§r" : "§r", ...line.core, ...line.way]));
+  const codes = [...rows.map(({ code }) => code), ...Array(MAX - 1 - rows.length).fill(NOBODY)].join("");
+  mark(player, HUD, [`g${large(player) ? 1 : 0}${codes}`, ...rows.flatMap(({ lines: [name, place] }, i) => [i ? "\n§r" : "§r", ...name, "\n§r", ...place])]);
 }
 every(10, () => {
   if (sides().size) for (const player of everyone()) if (player.isValid && sides().has(player.id) && !ask("waiting", { player })) draw(player);

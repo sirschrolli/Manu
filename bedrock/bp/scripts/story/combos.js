@@ -8,8 +8,8 @@ import { onDamage } from "../core/damage.js";
 import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
 import { ownerId } from "../core/owner.js";
-import { mark } from "../core/screen.js";
-import { join, t } from "../core/text.js";
+import { large, mark } from "../core/screen.js";
+import { t } from "../core/text.js";
 import { every, soon } from "../core/time.js";
 
 /** So lange (Ticks) wartet die Kombo auf den Hieb eines anderen; schneller als `GAP` wächst sie nicht (sonst triebe ein Zauber mit vielen
@@ -79,8 +79,9 @@ function unleash(player, victim, splash) {
 const shown = new Map();
 function show(player, hits, burst) {
   // von Gold über Orange nach Rot, je höher die Kombo
-  const color = burst ? "§6§l" : hits < 4 ? "§e" : hits < 6 ? "§6" : "§c";
-  mark(player, FIELD, join(color, burst ? t("hud.kingdomsatwar.combo.burst") : t("hud.kingdomsatwar.combo", hits)));
+  const color = burst ? "§e" : hits < 4 ? "§e" : hits < 6 ? "§6" : "§c";
+  // vorn auf festen Stellen (tools/kaw/mitte.py): die Größe, der wievielte Hieb (im Wechsel, damit die Bewegung von vorn beginnt), ob sie sich entlädt
+  mark(player, FIELD, [`k${large(player) ? 1 : 0}${1 + (hits % 2)}${burst ? 1 : 0}`, color, burst ? t("hud.kingdomsatwar.combo.burst") : t("hud.kingdomsatwar.combo", hits)]);
   shown.set(player.id, system.currentTick + (burst ? LINGER : WINDOW));
 }
 every(10, () => {

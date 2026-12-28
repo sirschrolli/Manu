@@ -6,9 +6,10 @@ import { command } from "../core/components.js";
 import { everyone } from "../core/everyone.js";
 import { hubBody, menuEntry, openHub } from "../core/hub.js";
 import { list, STATE } from "../core/menu.js";
-import { option } from "../core/options.js";
+import { option, optionNote } from "../core/options.js";
 import { actionbar, join, lines, para, t, tell } from "../core/text.js";
 import { every, guard, later, soon } from "../core/time.js";
+import { worldOption } from "../core/world_options.js";
 import { STORY } from "../data/story.js";
 import { bearing, ELEMENTS, partOf, PARTS, roundish } from "./chapters.js";
 import { aim, brief, nearestNest, nestName, pointer, questTarget, shardWaits, storyTarget, target, toVillage } from "./guide.js";
@@ -253,22 +254,19 @@ export function openBosses(player) {
 // ------------------------------------------------------------------------------------------------------------------ Einstellungen
 /** Weitere Zeilen bei den Einstellungen: { group, text, icon, run, show } (etwa „Intro ansehen“); ohne `group` stehen sie unter „Geschichte“. */
 export const setting = entry => option({ group: "story", ...entry });
-const isHost = player => player.commandPermissionLevel >= CommandPermissionLevel.GameDirectors;
+const MOMENTS = "kingdomsatwar.configuration.narratorMoments";
 option({
-  group: "story", order: 10, field: player => ({ type: "toggle", label: t("kaw.story.settings.moments"), value: own.of(player).moments }),
+  group: "story", order: 10, field: player => ({ type: "toggle", label: t(MOMENTS), value: own.of(player).moments }),
   set(player, value) {
     own.of(player).moments = value;
     own.touch(player);
   },
 });
-option({
-  group: "story", order: 20, field: player => (isHost(player) ? { type: "toggle", label: t("kaw.story.settings.ordered"), value: seal.data.ordered } : undefined),
-  set(player, value) {
-    if (!isHost(player)) return;
-    seal.data.ordered = value;
-    seal.touch();
-  },
-});
+optionNote("story", () => join("§6", t(MOMENTS), "§r: ", t(`${MOMENTS}.tooltip`)));
+worldOption("storyInOrder", { order: 70, value: true, read: () => seal.data.ordered, write(value) {
+  seal.data.ordered = value;
+  seal.touch();
+} });
 
 // ------------------------------------------------------------------------------------------------------------------ Der Gegenstand
 /** Hält er sie in der zweiten Hand oder gerade am Mauszeiger (er räumt sein Inventar um)? */

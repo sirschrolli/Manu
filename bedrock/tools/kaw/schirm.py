@@ -13,7 +13,8 @@ from PIL import Image
 from . import jsonui
 from .anzeigen import STATE
 
-ZERO = {"kaw:held": "l1000a0x1000t0000", "kaw:leben": "r0xx1000", "kaw:gold": "r0xx1000", "kaw:panzer": "r0xx1000", "kaw:magie": "a0x1000s0000mana", "kaw:zauber": "z0s1000fire", "kaw:ritt": "m00x1000n0000", "kaw:szene": "a0b0", "kaw:tor": "t0", "kaw:stein": "s0000", "kaw:vorrat": "v0",
+ZERO = {"kaw:held": "l1000a0x1000t1000", "kaw:neu": "n00000", "kaw:blut": "b10101010", "kaw:leben": "r0xx1000", "kaw:gold": "r0xx1000", "kaw:panzer": "r0xx1000", "kaw:weh": "w01000",
+        "kaw:magie": "a0x1000s1000mana............m0c1000e1n0000r000h1", "kaw:zauber": "z0s1000fire.......1", "kaw:ritt": "m00x1000n0000", "kaw:szene": "a0b0", "kaw:tor": "t0", "kaw:stein": "s0000", "kaw:vorrat": "v0",
         "kaw:wirk": "w" + "0" * 15}
 
 
@@ -29,26 +30,36 @@ def state(satz: str = "", **parts) -> str:
     return f"kaw:z{out}{satz}"
 
 
-def hero(level: int, missing: int, deaths=0) -> str:
-    """Das Feld „kaw:held“ wie in scripts/hero/hud.js."""
-    return f"l{min(4, len(str(level)))}{level % 1000:03d}a1x{missing:04d}t{deaths:04d}"
+def hero(level: int, missing: int, before=0, kind=2) -> str:
+    """Das Feld „kaw:held“ wie in scripts/hero/hud.js; `kind`: was oben links steht (HERE in leiste.py; 2: der Held in der großen Fassung)."""
+    return f"l{min(4, len(str(level)))}{level % 1000:03d}a{kind}x{missing:04d}t{before or missing:04d}"
 
 
-def layers(points: int, letters: str, text: str) -> str:
+def rows(level: int, free="", plus="", missing="", goal="") -> str:
+    """Die Zeilen neben dem Abzeichen („kaw:satz“)."""
+    return "\n".join(f"§r{part}" for part in (f"Stufe {level}", free, plus, missing, goal))
+
+
+#: Farbzeichen der Zahl neben einer Reihe, je Schicht (INK und STEEL in scripts/hero/hud.js)
+INK = {"a": "§c", "b": "§6", "c": "§d", "d": "§u", "e": "§9", "f": "§b", "g": "§a", "h": "§f", "k": "§p", "v": "§q", "w": "§7", "y": "§b"}
+STEEL = {"a": "§f", "b": "§6", "c": "§b", "d": "§u"}
+
+
+def layers(points: int, letters: str, text: str, ink=None) -> str:
     """Eine Reihe Herzen oder Rüstung („kaw:leben“, „kaw:gold“, „kaw:panzer“) wie in scripts/hero/hud.js: `letters` nennt die Farben der Schichten, von unten nach oben."""
     tier, rest = (points - 1) // 20, (points - 1) % 20 + 1
     color = lambda n: letters[n % len(letters)]  # noqa: E731
-    return f"r1{color(tier - 1) if tier else 'x'}{color(tier)}{0 if rest == 20 else round(1000 - 1000 * (4 * rest + 0.5) / 81):04d}§l{text}"
+    return f"r1{color(tier - 1) if tier else 'x'}{color(tier)}{0 if rest == 20 else round(1000 - 1000 * (4 * rest + 0.5) / 81):04d}{(ink or STEEL)[color(tier)]}{text}"
 
 
 def hearts(points: int, letters="abcdefgh") -> str:
-    return layers(points, letters, f"{points // 2 or ''}{'½' if points % 2 else ''}")
+    return layers(points, letters, f"{points // 2}{',5' if points % 2 else ''}" if letters != "k" or points > 20 else "", INK)
 
 
-def magic(share: float, rest: float, ability: str, text: str) -> str:
-    """Das Feld „kaw:magie“ wie in scripts/hero/hud.js."""
-    gone = lambda s: f"{round(1000 - 1000 * s):04d}"  # noqa: E731
-    return f"a1x{gone(share)}s{gone(rest)}{ability.ljust(16, '.')}{text}{' ' * (28 - len(text.encode()))}"
+def magic(now: int, most: int, ability="", rest=0.0, seconds=0, cost=0, above=1) -> str:
+    """Das Feld „kaw:magie“ wie in scripts/hero/hud.js: Mana, Fähigkeit und wie viel sie noch ruht."""
+    gone, enough = lambda s: f"{round(1000 - 1000 * s):04d}", now >= cost  # noqa: E731
+    return (f"a{int(bool(ability))}x{gone(now / most)}s{gone(rest)}{(ability or 'mana').ljust(16, '.')}m1c{gone((now - cost if enough else now) / most)}e{int(enough)}n{now:04d}r{seconds:03d}h{above}")
 
 
 class Screen:

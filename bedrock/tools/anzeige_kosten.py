@@ -21,8 +21,8 @@ from kaw import jsonui, schirm  # noqa: E402
 SAMPLES = Path(os.environ.get("BEDROCK_SAMPLES", "/home/claude/mojang/bedrock-samples")) / "resource_pack"
 PICTURE, WORDS, ASK, MOVE = 3.8, 5.0, 5.0, 16.0                                    # Mikrosekunden je Stück (Windows; ein Handy braucht ein Mehrfaches)
 #: Was am Bildschirm steht, wenn einer einfach nur dasteht: die heutige Fassung und die bis 1.0.3
-REST = [schirm.state("§a3 Punkte frei", held=schirm.hero(70, 654, 3), leben=schirm.hearts(47), panzer=schirm.layers(23, "abcd", "23"), magie=schirm.magic(1, 0, "whirlwind", "§b60§7/60"))]
-HIT, HIT_OLD = schirm.state("§a3 Punkte frei", held=schirm.hero(70, 654, 3), leben=schirm.hearts(44), panzer=schirm.layers(23, "abcd", "23"), magie=schirm.magic(1, 0, "whirlwind", "§b60§7/60")), "kaw:hudH044"
+REST = [schirm.state(held=schirm.hero(70, 654, kind=0), leben=schirm.hearts(47), panzer=schirm.layers(23, "abcd", "23"), magie=schirm.magic(60, 60, "whirlwind"))]
+HIT, HIT_OLD = schirm.state(held=schirm.hero(70, 654, kind=0), leben=schirm.hearts(44), weh="w10300", panzer=schirm.layers(23, "abcd", "23"), magie=schirm.magic(60, 60, "whirlwind")), "kaw:hudH044"
 REST_OLD = ["kaw:hudH047", "kaw:hudG23", "kaw:hudAwhirlwind", "kaw:hudW§b||||||||||§r§b60§7/60", "kaw:hudL§e70", "kaw:hudP§a||||||§8||||§r§a3 Punkte frei"]
 
 

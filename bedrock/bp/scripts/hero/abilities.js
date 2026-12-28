@@ -13,7 +13,8 @@ import { every, guard, later } from "../core/time.js";
 import { norm, sub } from "../core/vec.js";
 import { ABILITIES, NODES, PER, POWER } from "../data/hero.js";
 import { belongs, fling, foes } from "./foes.js";
-import { showAbility } from "./hud.js";
+import { hudLine, showAbility } from "./hud.js";
+import { tone } from "./level.js";
 import { body, burst, cloud, dust, ripple, sound } from "./light.js";
 import { reveal } from "./marks.js";
 import { weaponDamage } from "./powers.js";
@@ -36,6 +37,7 @@ export function choose(player, id) {
   if (!has(player, id)) return false;
   hero(player).ability.chosen = id;
   save(player);
+  hudLine(player, "kunst", [tone(ABILITIES[id].color), t(`hero.kingdomsatwar.ability.${id}`)], 35, 50);      // wie in Java steht ihr Name kurz über der Schnellleiste
   return true;
 }
 showAbility(player => {

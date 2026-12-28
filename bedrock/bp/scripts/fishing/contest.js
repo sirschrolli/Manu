@@ -147,25 +147,25 @@ function neighbours(contest, time) {
   for (const player of audience(contest)) tellLead(player, contest, lead);
 }
 
-const LINE = "angelwettbewerb", HOUR = 1200;
-/** Wer die Zeile mit dem Stand gerade sieht. */
+const BAR = "angelwettbewerb";
+/** Wer die Leiste mit dem Stand gerade sieht. */
 const watching = new Set();
-/** Über der Schnellleiste steht für alle am Wasser: das Dorf, wer vorn liegt und wie lange es noch geht. */
+/** Oben steht für alle am Wasser: das Dorf und wer vorn liegt; wie lange es noch geht, zeigt die Leiste. */
 function showStand(contest, time) {
-  const lead = ranking(contest, time)[0], left = Math.max(1, Math.ceil((UNTIL - time) / HOUR));
-  const content = ["§b", t("bossbar.kingdomsatwar.fishing_contest", where(contest)), "§f", lead ? t("bossbar.kingdomsatwar.fishing_contest.lead", lead[0], fishName(lead[1]), lead[2]) : t("bossbar.kingdomsatwar.fishing_contest.none"), "§7", t("kaw.contest.left", left)];
+  const lead = ranking(contest, time)[0], share = 1 - (time - FROM) / (UNTIL - FROM);
+  const content = [t("bossbar.kingdomsatwar.fishing_contest", where(contest)), lead ? t("bossbar.kingdomsatwar.fishing_contest.lead", lead[0], fishName(lead[1]), lead[2]) : t("bossbar.kingdomsatwar.fishing_contest.none")];
   for (const player of audience(contest)) {
     watching.add(player.id);
-    emit("hud_line", { player, source: LINE, order: 45, content });
+    emit("plain_bar", { player, source: BAR, order: 45, content, color: "blue", share });
   }
 }
-/** Nimmt die Zeile allen weg, die nicht (mehr) an einem dieser Wasser sind. */
+/** Nimmt die Leiste allen weg, die nicht (mehr) an einem dieser Wasser sind. */
 function hideStand(open) {
   if (!watching.size) return;
   for (const player of everyone()) {
     if (!watching.has(player.id) || (player.dimension.id === "minecraft:overworld" && open.some(c => flat(player.location, c) <= RADIUS))) continue;
     watching.delete(player.id);
-    emit("hud_line", { player, source: LINE });
+    emit("plain_bar", { player, source: BAR });
   }
 }
 world.afterEvents.playerLeave.subscribe(({ playerId }) => watching.delete(playerId));

@@ -9,6 +9,7 @@ import { particle, sound } from "../../core/fx.js";
 import { LOCKED } from "../../core/locked.js";
 import { book } from "../../core/store.js";
 import { mountBelow } from "../../core/riding.js";
+import { worldOption } from "../../core/world_options.js";
 import { FIRM, PROOF } from "../../data/siege.js";
 import { placesNear } from "../../world/places.js";
 import { allTowns, townHere } from "../links.js";
@@ -26,6 +27,8 @@ export const setRaids = on => {
   store.data.raids = on;
   store.touch();
 };
+worldOption("siegeBlockDamage", { order: 40, value: true, read: () => rules().blocks, write: setBlocks });
+worldOption("realmRaids", { order: 50, value: true, read: () => rules().raids !== false, write: setRaids });
 const proof = new Set([...PROOF, LOCKED]), WORLDS = new Set(["minecraft:overworld", "minecraft:nether", "minecraft:the_end", "kingdomsatwar:shadow_world", "kingdomsatwar:fae_realm", "kingdomsatwar:the_void", "kingdomsatwar:the_abyss"]);
 const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 

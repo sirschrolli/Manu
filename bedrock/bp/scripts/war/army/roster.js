@@ -9,7 +9,8 @@
 import { world } from "@minecraft/server";
 import { answer } from "../../core/bus.js";
 import { book } from "../../core/store.js";
-import { ARMY_LIMIT, PER_BARRACKS } from "./types.js";
+import { worldOption } from "../../core/world_options.js";
+import { PER_BARRACKS } from "./types.js";
 import { barracks } from "../links.js";
 
 const VERSION = 1;
@@ -44,7 +45,8 @@ export const manOf = n => roster()[n];
 export const menOf = lord => Object.values(roster()).filter(me => me.o === lord);
 /** Wie viele zählen zu seinem Heer: Verliehene bei ihrem Herrn, geliehene nicht. */
 export const armySize = lord => Object.values(roster()).filter(me => (me.lent ? me.lent.o : me.o) === lord && !me.lv).length;
-export const armyLimit = lord => ARMY_LIMIT + PER_BARRACKS * barracks(lord);
+const most = worldOption("armyLimit", { order: 10, value: 32, choices: [8, 16, 24, 32, 48, 64, 96, 128, 192, 256] });
+export const armyLimit = lord => most() + PER_BARRACKS * barracks(lord);
 export const room = lord => armySize(lord) < armyLimit(lord);
 
 answer("army", ({ player }) => armySize(player.id));

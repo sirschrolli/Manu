@@ -11,6 +11,7 @@
 //   arriving(player)                              er lädt wohl noch eine Welt: Meldungen warten besser
 //   scene(player, "aufstieg")                     Schmuck hinter einem großen Titel, den das Gerät von selbst abspielt (tools/kaw/szenen.py)
 //   shimmer(player, "fae")                        er steht in einem Tor: Der Schimmer nimmt zu, bis `shimmer(player)` ihn beendet
+//   large(player)                                 sein Bildschirm hat Platz für die große Fassung einer Anzeige (jede sagt es ihrem Feld selbst)
 //
 // DER ZUSTAND. Was dauernd zu sehen ist und feste Stellen hat (STATE), reist zusammen in einer einzigen Nachricht („kaw:z“), dahinter der eine Text, den das Gerät
 // übersetzt („kaw:satz“). Geht eine Nachricht verloren, fehlt also nie die Hälfte, und nach einer einzigen steht alles wieder da.
@@ -31,6 +32,7 @@
 // Einstellungen die einfache Zeile gewählt hat (`ask("plain_screen")` – ein Bildschirm, den andere Pakete umgebaut haben), sieht weiter die des Spiels.
 import { world } from "@minecraft/server";
 import { ask } from "./bus.js";
+import { onTouch } from "./device.js";
 import { everyone } from "./everyone.js";
 import { join, titles } from "./text.js";
 import { every, guard, later, report } from "./time.js";
@@ -43,10 +45,11 @@ const ECHO = 20, BEAT = 60, FRESH = 240, GONE = [20, 60];
 const STOCK = 100;
 
 /** Die Zustandsnachricht: Feld -> Stellen (was kürzer ist, füllen Punkte auf). Dieselbe Tabelle steht in tools/kaw/leiste.py; check.py vergleicht beide. */
-export const STATE = new Map([["kaw:held", 17], ["kaw:leben", 17], ["kaw:gold", 17], ["kaw:panzer", 17], ["kaw:magie", 56], ["kaw:zauber", 18], ["kaw:ritt", 13], ["kaw:evS", 8], ["kaw:evT", 12], ["kaw:dunV", 4], ["kaw:dunU", 6], ["kaw:dunZ", 10], ["kaw:szene", 4], ["kaw:tor", 2], ["kaw:stein", 5], ["kaw:vorrat", 2], ["kaw:wirk", 16]]);
+export const STATE = new Map([["kaw:held", 17], ["kaw:neu", 6], ["kaw:blut", 9], ["kaw:leben", 17], ["kaw:gold", 17], ["kaw:panzer", 17], ["kaw:weh", 6], ["kaw:magie", 48], ["kaw:zauber", 19], ["kaw:ritt", 13], ["kaw:evS", 8], ["kaw:evT", 12], ["kaw:dunV", 4], ["kaw:dunU", 6], ["kaw:dunZ", 10], ["kaw:szene", 4], ["kaw:tor", 2], ["kaw:stein", 5], ["kaw:vorrat", 2], ["kaw:wirk", 16]]);
 const WHOLE = "kaw:z", TAIL = "kaw:satz";
 /** Steht in diesen nichts, reist trotzdem etwas mit: lauter Nullen. */
-export const ZERO = { "kaw:held": "l1000a0x1000t0000", "kaw:leben": "r0xx1000", "kaw:gold": "r0xx1000", "kaw:panzer": "r0xx1000", "kaw:magie": "a0x1000s0000mana", "kaw:zauber": "z0s1000fire", "kaw:ritt": "m00x1000n0000", "kaw:szene": "a0b0", "kaw:tor": "t0", "kaw:stein": "s0000", "kaw:vorrat": "v0", "kaw:wirk": `w${"0".repeat(15)}` };
+export const ZERO = { "kaw:held": "l1000a0x1000t1000", "kaw:neu": "n00000", "kaw:blut": "b10101010", "kaw:leben": "r0xx1000", "kaw:gold": "r0xx1000", "kaw:panzer": "r0xx1000", "kaw:weh": "w01000",
+  "kaw:magie": "a0x1000s1000mana............m0c1000e1n0000r000h1", "kaw:zauber": "z0s1000fire.......1", "kaw:ritt": "m00x1000n0000", "kaw:szene": "a0b0", "kaw:tor": "t0", "kaw:stein": "s0000", "kaw:vorrat": "v0", "kaw:wirk": `w${"0".repeat(15)}` };
 const width = text => {
   let n = 0;
   for (const c of text) n += c < "\u0080" ? 1 : c < "\u0800" ? 2 : c < "\u{10000}" ? 3 : 4;       // geschnitten wird nach Bytes
@@ -76,6 +79,21 @@ export const odd = text => /^(\d|inf|nan|[*+\-/<=>.#])/i.test(text) || /^(yes|no
 /** Eine Zahl auf festen Stellen; und was einer Leiste fehlt, in Tausendsteln (die Oberfläche schneidet weg, was fehlt). */
 export const digits = (n, places) => String(Math.max(0, Math.min(10 ** places - 1, Math.round(n) || 0))).padStart(places, "0");
 export const gone = share => digits(1000 - 1000 * Math.max(0, Math.min(1, share || 0)), 4);
+
+/**
+ * Hat sein Bildschirm Platz für die große Fassung unserer Anzeigen? Am Fernseher einer Konsole ist die Oberfläche 960 × 540 Punkte groß, in Java meist 480 × 270: Dort wäre
+ * jede Schrift halb so groß wie dort. Sonst sagt es die Fenstergröße, die er gewählt hat (hero/look.js); mit dem Finger ist der Platz immer knapp.
+ */
+export function large(player) {
+  if (onTouch(player)) return false;
+  const chosen = ask("window_size", { player });
+  if (chosen === "normal" || chosen === "big" || chosen === "huge") return chosen !== "normal";
+  try {
+    return player.clientSystemInfo.platformType === "Console";
+  } catch {
+    return false;                                                     // lädt noch
+  }
+}
 
 export function mark(player, name, content = "", { first = false } = {}) {
   if (STATE.has(name)) content = [content].flat().join("");

@@ -336,9 +336,12 @@ export function choose(player, name, slot = player.selectedSlotIndex) {
   }
   showRest(player, name);
   snd(player.dimension, "AMETHYST_BLOCK_HIT", player.location, 0.6, 1.2 + ORDER.indexOf(name) * 0.08);
-  actionbar(player, GLYPHS[name], " ", COLOR[name], spellName(name), ` ${numeral(known(stack)[name])}`);
+  announce(player, name, known(stack)[name]);
   return true;
 }
+/** Wie in Java: Beim Wechsel steht der Name des Zaubers zweieinhalb Sekunden lang über der Schnellleiste, in seiner Farbe. */
+const NAMED = 50;
+const announce = (player, name, level) => emit("hud_line", { player, source: "stab", order: 40, ticks: ask("hero_bar", { player }) ? NAMED : undefined, content: [COLOR[name], spellName(name), ` ${numeral(level)}`] });
 
 /** Bild einer Fassung auf der Scheibe (tools/kaw/spell_ui.py): z noch nicht gelernt, s gelernt, w gewählt, n lässt sich einschreiben, a ist dafür ausgesucht –
  *  dahinter die Stufe und, solange der Zauber ruht, wie viele Viertel seiner Ruhezeit noch bleiben. */
@@ -435,11 +438,13 @@ whileWorn("Stab", 10, held, player => {
   if (!isStaff(stack)) return;
   // Ein frisch gebauter Stab bekommt seine Beschreibung, wenn ihn jemand das erste Mal hält
   if (stack.getDynamicProperty("kaw:lore") === undefined && holdingSince(player) === undefined) bag.setItem(slot, shaped(stack));
-  const name = chosen(stack), level = known(stack)[name], rest = Math.ceil(restOf(player, name) / 20);
-  // sein Bild steht neben dem Mana (hero/hud.js, tools/kaw/leiste.py): Der Schatten darüber läuft in Sechzehnteln ab
-  const ticks = restOf(player, name), last = shades.get(player.id), full = last?.name === name && last.full >= ticks ? last.full : ticks;
+  const name = chosen(stack), level = known(stack)[name], ticks = restOf(player, name), rest = Math.ceil(ticks / 20);
+  // sein Bild steht in goldener Fassung rechts neben der Schnellleiste (tools/kaw/leiste.py): Der Schatten darüber läuft in Sechzehnteln ab
+  const last = shades.get(player.id), full = last?.name === name && last.full >= ticks ? last.full : ticks;
   shades.set(player.id, { name, full });
-  mark(player, "kaw:zauber", `z1s${gone(ticks > 0 ? Math.ceil((16 * ticks) / full) / 16 : 0)}${name}`);
+  if (ask("hero_bar", { player })) return mark(player, "kaw:zauber", `z1s${gone(ticks > 0 ? Math.ceil((16 * ticks) / full) / 16 : 0)}${name.padEnd(11, ".")}${level}`);
+  // (wer die gezeichneten Anzeigen ausgestellt hat, liest es als Zeile)
+  mark(player, "kaw:zauber", "");
   emit("hud_line", { player, source: "stab", order: 40, content: [GLYPHS[name], " ", COLOR[name], spellName(name), ` §7${numeral(level)}  `, rest > 1 ? `§8${rest} s` : `§9${manaCost(name, level)}`] });
 }, player => {
   loading.delete(player.id);
@@ -454,8 +459,12 @@ whileWorn("Stabhinweis", 60, held, player => {
   told.add(player.id);
   actionbar(player, "§7", t("kaw.magie.hint"));
 });
-/** Mit dem Stab in der Hand ist die Manaleiste immer zu sehen. */
+/** Mit dem Stab in der Hand ist die Manaleiste immer zu sehen – und darin, was der gewählte Zauber kostet. */
 answer("wants_mana", ({ player }) => held(worn(player)) || undefined);
+answer("spell_cost", ({ player }) => {
+  const stack = bagOf(player).getItem(player.selectedSlotIndex);
+  return isStaff(stack) ? manaCost(chosen(stack), known(stack)[chosen(stack)]) : undefined;
+});
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   shades.delete(playerId);

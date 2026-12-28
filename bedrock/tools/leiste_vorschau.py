@@ -18,7 +18,7 @@ from kaw import anzeigen, jsonui, schirm  # noqa: E402
 
 VANILLA = Path(os.environ.get("BEDROCK_SAMPLES", "/home/claude/mojang/bedrock-samples")) / "resource_pack"
 ICON = "textures/kaw/item/chronicle".ljust(anzeigen.ICON, ".")
-MANA = schirm.magic(37 / 60, 0.4, "whirlwind", "§b37§7/60  §e12 s")
+MANA = schirm.magic(37, 60, "whirlwind", 0.4, 12, 15)
 HEALTHY, PLATES = "abcdefgh", "abcd"
 
 
@@ -27,38 +27,56 @@ def rows(points: int, gold=0, plates=0, colors=HEALTHY) -> dict:
     return {"leben": schirm.hearts(points, colors), "gold": schirm.hearts(gold, "k") if gold else "", "panzer": schirm.layers(plates, PLATES, str(plates)) if plates else ""}
 
 
-HERO = schirm.hero(70, 654)
-TALE, ITEM = "Ein Banner im Wind. Von jetzt an\nist dies keine Wildnis mehr.", "§eStadtbanner\n§7Aufstellen gründet deine Siedlung.\nNur du kannst dein Banner abbauen."
+def friends(*rows_, big=1) -> str:
+    """„kaw:gruppe“ wie in scripts/story/group.js; je Freund: Zustand, Anführer, Leben fehlt, Gold fehlt, Pfeil, Gesicht, Name, Weg."""
+    head = "".join(f"{state}{lead}{life:04d}{gold:04d}{arrow}{face}" for state, lead, life, gold, arrow, face, *_ in rows_) + "0010001000xa" * (7 - len(rows_))
+    return f"kaw:gruppeg{big}{head}" + "\n".join(f"§r{text}" for one in rows_ for text in one[6:])
 
-#: Name -> (Nachrichten, Aktionsleiste, Name des Gegenstands, Lage: „luft“ unter Wasser, „reiten“ (Herzen des Reittiers), „kreativ“, „zuschauer“)
+
+#: Oben links, wenn eben etwas dazukam (in Ruhe steht dort nichts)
+HERO = {"held": schirm.hero(70, 654, 700), "satz": schirm.rows(70, "3 Punkte frei", "+40", "noch 12.085"), "neu": "n10000"}
+VAMPIRE = {"held": "l1000a6x0700t1000", "neu": "n10201", "blut": "b03100210", "satz": "§r§cVAMPIR\n§r§9Nacht – gestärkt\n§r§c+1,6 Schaden · +4 % Tempo · 14 % Lebensraub\n"
+           "§r§7nächster Tropfen verfliegt in 1:55\n§r§4Blutstufe 1 · noch 18 Tropfen  §e1 Punkt frei\n§r"}
+GROUP = friends((1, 1, 0, 1000, "c", "a", "§6 23 §fAlina", "§734 m"), (2, 0, 450, 1000, "g", "d", "§6 42 §cBruno", "§c30 s  §712 m"), (4, 0, 0, 1000, "x", "h", "§6 61 §fCedric", "§7Der Nether"),
+                (3, 0, 1000, 1000, "x", "c", "§8Dora", "§8nicht da"))
+TALE, ITEM = "Ein Banner im Wind. Von jetzt an\nist dies keine Wildnis mehr.", "§eStadtbanner\n§7Aufstellen gründet deine Siedlung.\nNur du kannst dein Banner abbauen."
+MATCH, TOAST = "kaw:hudT§r§6Turnier §f2 : 1", f"kaw:toast{ICON}§6Bestiarium\n§fAuge in Auge: Kuno von Rabenfels, der Raubritter"
+
+#: Name -> (Nachrichten, Aktionsleiste, Name des Gegenstands, Lage: „luft“ unter Wasser, „reiten“ (Herzen des Reittiers), „kreativ“, „zuschauer“, Sekunde einer Szene)
 SCENES = {
-    "Erster Abend": ([schirm.state("§7noch 85", held=schirm.hero(3, 650, 0))], "", ""),
-    "Kampf": ([schirm.state("§a1065 Punkte frei", zauber="z1s0500earth", held=HERO, **rows(20, 18, 23), magie=MANA), "kaw:hudT§r§6Erdstoß III§r §b31"], TALE, ITEM),
-    "Alles voll": ([schirm.state("§6in 3 Stufen: Wirbelwind", held=schirm.hero(1000, 0, 27), **rows(100, 40, 80, "w"), magie=schirm.magic(1, 0, "second_wind", "§b1000§7/1000")),
-                    "kaw:hudT§r§6Turnier §f2 : 1\n§r§6Erdstoß III§r §b31", "kaw:kombo§e5er-Kombo"], TALE, ITEM),
-    "Zwanzig Herzen und Rüstung": ([schirm.state("§e+40", held=schirm.hero(9, 154, 1))], TALE, ITEM),
-    "Vampir": ([schirm.state("§9Nacht – gestärkt §6+2", held="l1000a2x0350t0013", magie=MANA, **rows(47, 0, 23))], "", ""),
-    "Eigene Wirkungen": ([schirm.state("§a1 Punkt frei", held=HERO, **rows(20), magie=MANA, wirk="w200000120000002")], "", ""),
-    "Alle Wirkungen und eine Meldung": ([f"kaw:toast{ICON}§6Bestiarium\n§fAuge in Auge: Kuno von Rabenfels, der Raubritter", schirm.state("§e+40", held=HERO, dunU="sand5", dunZ="§e4:50", wirk="w" + "2" * 15)], "", ""),
-    "Vergiftet": ([schirm.state("§a1 Punkt frei", held=schirm.hero(70, 654, 3), **rows(47, 12, 23, "v"), magie=MANA)], "", ITEM),
-    "Verdorrt": ([schirm.state("§a1 Punkt frei", held=schirm.hero(112, 654, 11), **rows(61, 0, 34, "w"), magie=MANA)], "", ""),
-    "Durchgefroren": ([schirm.state("§a1 Punkt frei", held=schirm.hero(70, 654, 3), **rows(47, 0, 23, "y"), evS="schnee")], "", ""),
-    "Unter Wasser": ([schirm.state("§a1 Punkt frei", held=schirm.hero(70, 654, 3), **rows(47, 8, 23), magie=MANA)], TALE, ITEM, "luft"),
-    "Auf dem Pferd": ([schirm.state("§a1 Punkt frei", held=schirm.hero(70, 654, 3), **rows(47, 0, 23))], "", ITEM, "reiten"),
-    "Auf dem Drachen": ([schirm.state("§a1 Punkt frei", held=schirm.hero(70, 654, 3), **rows(47, 8, 23), magie=MANA, ritt="m10x0340n0152")], TALE, ITEM, "reiten"),
-    "Auf dem Drachen unter Wasser": ([schirm.state("§a1 Punkt frei", held=schirm.hero(70, 654, 3), **rows(47, 8, 23), magie=MANA, ritt="m01x0340n0152"), "kaw:hudT§r§6Erdstoß III§r §b31"], TALE, ITEM, "reiten,luft"),
-    "Kreativ": ([schirm.state("§a1065 Punkte frei", held=schirm.hero(70, 654, 3), magie=MANA), "kaw:hudT§r§6Erdstoß III§r §b31"], TALE, ITEM, "kreativ"),
+    "Erster Abend": ([schirm.state(held=schirm.hero(3, 650, 700), satz=schirm.rows(3, "", "+40", "noch 85"), neu="n10000")], "", ""),
+    "Kampf": ([schirm.state(zauber="z1s0500earth......3", **HERO, **rows(20, 18, 23), magie=MANA), MATCH], TALE, ITEM),
+    "Alles voll": ([schirm.state(held=schirm.hero(1000, 0, 100, 8), satz=schirm.rows(1000, "165 Punkte frei"), **rows(100, 40, 80, "w"), magie=schirm.magic(1000, 1000, "second_wind"),
+                                 zauber="z1s1000frost......5"), f"{MATCH}\n§r§7noch zwei Hiebe", "kaw:kombok120§65er-Kombo"], TALE, ITEM),
+    "Ein Ziel ist nah": ([schirm.state(held=schirm.hero(127, 254, 400), satz=schirm.rows(127, "98 Punkte frei", "+140", "noch 1.235", "Noch 2 Stufen: Wirbelwind"), neu="n11000")], TALE, ITEM),
+    "Kleine Fassung": ([schirm.state(held=schirm.hero(7, 154, 300, 1), satz=schirm.rows(7, "1 Punkt frei", "+40", "noch 85"), neu="n10000"), GROUP.replace("gruppeg1", "gruppeg0")], TALE, ITEM),
+    "Schlichte Leisten": (["kaw:leistel11c203000a01000§rHeerhaufen von Rabenfels: 7 von 10", schirm.state(**HERO, **rows(47))], "", ""),
+    "Marken im Fach": (["kaw:markenm1a0b00000h100001000", schirm.state(**HERO, **rows(47, 0, 23), magie=MANA)], "", ""),
+    "Vampir": ([schirm.state(magie=MANA, **VAMPIRE, **rows(47, 0, 23))], "", ""),
+    "Eigene Wirkungen": ([schirm.state(**HERO, **rows(20), magie=MANA, wirk="w200000120000002")], "", ""),
+    "Alle Wirkungen und eine Meldung": ([TOAST, schirm.state(**HERO, dunU="sand5", dunZ="§e4:50", wirk="w" + "2" * 15)], "", ""),
+    "Vergiftet": ([schirm.state(**HERO, **rows(47, 12, 23, "v"), magie=MANA)], "", ITEM),
+    "Verdorrt": ([schirm.state(**HERO, **rows(61, 0, 34, "w"), magie=MANA)], "", ""),
+    "Durchgefroren": ([schirm.state(**HERO, **rows(47, 0, 23, "y"), evS="schnee")], "", ""),
+    "Ein Treffer, zu wenig Mana": ([schirm.state(**HERO, **rows(47, 0, 23), weh="w10300", magie=schirm.magic(6, 60, "sprint", cost=15))], "", ""),
+    "Unter Wasser": ([schirm.state(**HERO, **rows(47, 8, 23), magie=schirm.magic(37, 60, "whirlwind", 0.4, 12, above=2))], TALE, ITEM, "luft"),
+    "Auf dem Pferd": ([schirm.state(**HERO, **rows(47, 0, 23), magie=schirm.magic(37, 60, above=3))], "", ITEM, "reiten"),
+    "Auf dem Drachen": ([schirm.state(**HERO, **rows(47, 8, 23), magie=schirm.magic(37, 60, above=2), ritt="m10x0340n0152")], TALE, ITEM, "reiten"),
+    "Auf dem Drachen unter Wasser": ([schirm.state(**HERO, **rows(47, 8, 23), magie=schirm.magic(37, 60, above=3), ritt="m01x0340n0152"), MATCH], TALE, ITEM, "reiten,luft"),
+    "Kreativ": ([schirm.state(**HERO, magie=schirm.magic(37, 60, "whirlwind", above=0)), MATCH], TALE, ITEM, "kreativ"),
     "Zuschauer": ([schirm.state(evS="rot")], TALE, "", "zuschauer"),
-    "Kapitel": (["kaw:karte§rKapitel III\n§rDas Banner im Wind\n§rZiel: Gründe eine Siedlung und lass drei Bürger bei dir wohnen", schirm.state("§e+40", held=HERO)], "", ""),
-    "Titel und Gruppe": (["kaw:titel§r§cAnni der Troll 2.0\n§r§7Jetzt mit noch mehr Fehlern!", "kaw:gruppe§r§eBert §7Stufe 12\n§r§eCora §7Stufe 9", schirm.state("§e+40", held=HERO, **rows(47, 0, 27, "v"))], "", ""),
-    "Meldung und Sanduhr": ([f"kaw:toast{ICON}§6Bestiarium\n§fAuge in Auge: Kuno von Rabenfels, der Raubritter", schirm.state("§e+40", held=HERO, **rows(47, 0, 27), dunV="halb", dunU="sand5", dunZ="§e4:50")], "", ""),
-    "Am Boden": (["kaw:bodenh0x1000§rDu bist gefallen\n§r27\n§rWarte auf Hilfe\n§r§7Ducken: aufgeben", schirm.state("§e+40", held=HERO, **rows(1, 0, 27))], "", ""),
-    "Hilfe naht": (["kaw:bodenh1x0350§rDu bist gefallen\n§r27\n§r§aJemand hilft dir auf", schirm.state("§e+40", held=HERO, **rows(1, 0, 27))], "", ""),
-    "Helfer": (["kaw:hilfe§cBert liegt am Boden (12 s)", schirm.state("§e+40", held=HERO, **rows(47, 0, 27, "y"), evS="schnee")], "", ""),
-    "Fernrohr": (["kaw:blickk20x0350§bDer Drache\n§7Segen: Sprungkraft\n§7Schon auf deiner Sternkarte", schirm.state("§e+40", held=HERO, **rows(47, 0, 27))], "", ""),
-    "Leerer Himmel": (["kaw:blickk10x1000§9Heute Nacht zeigt sich kein Sternbild\n§7Vielleicht morgen – in mondlosen Nächten oft sogar zwei\n§r", schirm.state("§e+40", held=HERO, **rows(47, 0, 27))], "", ""),
+    "Kapitel": (["kaw:karte§rKapitel III\n§rDas Banner im Wind\n§rZiel: Gründe eine Siedlung und lass drei Bürger bei dir wohnen", schirm.state(**HERO)], "", ""),
+    "Titel und Gruppe": (["kaw:titel§r§cAnni der Troll 2.0\n§r§7Jetzt mit noch mehr Fehlern!", GROUP, schirm.state(**HERO, **rows(47, 0, 27, "v"))], "", ""),
+    "Meldung und Sanduhr": ([TOAST, schirm.state(**HERO, **rows(47, 0, 27), dunV="halb", dunU="sand5", dunZ="§e4:50")], "", ""),
+    "Am Boden": (["kaw:bodenh0x1000§rDu bist gefallen\n§r27\n§rWarte auf Hilfe\n§r§7Ducken: aufgeben", schirm.state(**rows(1, 0, 27))], "", ""),
+    "Hilfe naht": (["kaw:bodenh1x0350§rDu bist gefallen\n§r27\n§r§aJemand hilft dir auf", schirm.state(**rows(1, 0, 27))], "", ""),
+    "Helfer": (["kaw:hilfeh110450§aDu hilfst Bert auf …", schirm.state(**rows(47, 0, 27, "y"), evS="schnee")], "", ""),
+    "Soldat im Blick": (["kaw:soldats110400§r§6★★ Hauptmann Friedrich\n§rStufe 12\n§r120 / 300", schirm.state(**rows(47))], "", ""),
+    "Kombo-Schlag": (["kaw:kombok111§eKombo-Schlag!", schirm.state(**rows(47))], "", ""),
+    "Fernrohr": (["kaw:blickk20x0350§bDer Drache\n§7Segen: Sprungkraft\n§7Schon auf deiner Sternkarte", schirm.state(**rows(47, 0, 27))], "", ""),
+    "Leerer Himmel": (["kaw:blickk10x1000§9Heute Nacht zeigt sich kein Sternbild\n§7Vielleicht morgen – in mondlosen Nächten oft sogar zwei\n§r", schirm.state(**rows(47, 0, 27))], "", ""),
     "Zusehen": (["kaw:blickk01x0352§rDu siehst Bert zu\n§r\n§7Ducken: der Nächste – Springen: heim", schirm.state(dunU="sand5", dunZ="§e4:50")], "", "", "zuschauer"),
-    "Tarot": ([schirm.state("§e+40", held=schirm.hero(12, 154, 0), evS="rot", evT="hanged_man")], "", ""),
+    "Tarot": ([schirm.state(**HERO, evS="rot", evT="hanged_man")], "", ""),
     "Intro": (["kaw:introt0§r§8Ducken oder springen: überspringen\n§rVor langer Zeit, als die Drachen noch über den Reichen kreisten,\nschworen fünf Könige einen Eid."], "", ""),
     "Titelbild": (["kaw:introt1§r\n§r"], "", ""),
 }
@@ -66,7 +84,8 @@ SCENES = {
 
 def draw(rp: Path, name: str, wide: int, high: int, kind: str, zoom: float) -> tuple:
     messages, bar, item, *more = SCENES[name]
-    how, survival = set(more[0].split(",")) if more else set(), not more or not {"kreativ", "zuschauer"} & set(more[0].split(","))
+    how, seconds = set(more[0].split(",")) if more else set(), more[1] if len(more) > 1 else 0.5
+    survival = not {"kreativ", "zuschauer"} & how
     one, m = schirm.Screen(rp, VANILLA, wide, high, kind, {"#show_survival_ui": survival, "#is_armor_visible": survival, "#survival_horse_hearts": "reiten" in how, "#horse_hearts_touch": "reiten" in how}), wide / 2
     jsonui.trouble.clear()
     for message in messages:
@@ -101,7 +120,7 @@ def draw(rp: Path, name: str, wide: int, high: int, kind: str, zoom: float) -> t
             top(False, 1, (90, 160, 230))
         pen.line([v * zoom for v in (m - 5, high / 2, m + 5, high / 2)], (255, 255, 255))
         pen.line([v * zoom for v in (m, high / 2 - 5, m, high / 2 + 5)], (255, 255, 255))
-    return one.paint(image), one.problems
+    return one.paint(image, seconds), one.problems
 
 
 def main():

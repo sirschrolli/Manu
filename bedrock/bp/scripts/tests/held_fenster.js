@@ -22,6 +22,8 @@ import { BAG_CELLS, FIRST_BAG, MORE, PIECES, ROOM, SINGLE } from "../data/worn_p
 import { IN_BRANCH, NAMES, points, spent } from "../hero/tree.js";
 import { face, showTree } from "../hero/tree_view.js";
 import { give as giveCoins } from "../core/coins.js";
+import { armyLimit } from "../war/army/roster.js";
+import { rules, setRaids } from "../war/siege/impacts.js";
 import { open, scene } from "./lib/augen.js";
 import { bag, count, teach } from "./lib/hero.js";
 import { answers, probe } from "./lib/probe.js";
@@ -244,6 +246,11 @@ probe("Held: Hauptmenü, Einstellungen, Größe der Fenster", async ({ ok, equal
   equal(["kaw.story.menu", "kaw.quest.book", "lobby.title", "kaw.progress.title", "kaw.town.menu", "kaw.war.realms", "kaw.begleiter.menu", "kaw.war.army.tile"].map(at).filter((spot, i) => spot >= 0 && spot !== 5 + i), [], "jede Kachel hat ihren festen Platz");
   ok(at("kaw.options.title") > FIRST_TILE + COLUMNS * (ROWS - 1), `die Einstellungen liegen in der letzten Reihe: ${at("kaw.options.title")}`);
   equal([at("kaw.hero.keys.tile") > at("kaw.hub.books"), (await click(openHub, "kaw.hero.keys.tile"))[1]?.page, (await click(openHub, 4))[1]?.page], [true, PAGES.note, PAGES.note], "Tasten und der Weg zum Rucksack: je ein Brief");
+  // Was dort als Griff steht, muss stimmen: Zahl der Chronik, 1 (Held), 2 (Fähigkeiten)
+  me.getComponent("inventory").container.setItem(8, new ItemStack("kingdomsatwar:chronicle"));
+  const page = JSON.stringify((await click(openHub, "kaw.hero.keys.tile"))[1]?.body ?? ""), wheel = (await click(openHub, 1, 2))[2];
+  equal([page.includes("kaw.hero.keys.wheel"), page.includes("9, 1, 2"), page.includes("fish_book.title"), JSON.stringify(wheel?.title ?? "").includes("character.tab.abilities")], [true, true, true, true],
+    "die Tastenseite nennt das Fähigkeitenrad und das Fischbuch, und 9, 1, 2 öffnet das Rad");
   equal(hub.buttons.filter(b => b.run && !b.icon).length, 0, "jede Kachel hat ein Bild");
   // Ein Gefährte, der gerade fort ist: zwei Zeilen Text, darum hängt sein Bild daneben
   scene("Gefährte");
@@ -256,12 +263,24 @@ probe("Held: Hauptmenü, Einstellungen, Größe der Fenster", async ({ ok, equal
   equal([friend?.page, friend?.picture], [PAGES.picture, "textures/kaw/item/snow_leopard_spawn_egg"], "die Seite eines Gefährten: ein Brief mit seinem Bild");
   // Einstellungen: ein Klick stellt um, dieselbe Seite steht wieder da
   scene("Einstellungen");
-  const hearts = setting(me, "hearts"), pages = await click(openHub, "kaw.options.title", "kaw.options.view", "kaw.hero.settings.hearts", "kaw.hero.settings.hud", "gui.back", "gui.back");
-  equal([setting(me, "hearts"), setting(me, "hud")], [!hearts, "line"], "umgeschaltet und weitergeschaltet");
+  const hearts = setting(me, "hearts"), pages = await click(openHub, "kaw.options.title", "kaw.options.view", "configuration.heroHearts", "kaw.hero.settings.hud", "gui.back", "gui.back");
+  equal([setting(me, "hearts"), setting(me, "hud")], [!hearts, "always"], "umgeschaltet und weitergeschaltet");
   equal([pages.length, text(pages[3].buttons[2]) === text(pages[2].buttons[2]), pages[3].buttons[2].icon === pages[2].buttons[2].icon, pages[6].page], [7, true, false, PAGES.hub], "dieselbe Seite, zweimal zurück ist man im Hauptmenü");
   set(me, "hearts", hearts);
   set(me, "hud", "bar");
   for (const group of ["controls", "sound", "games", "story"]) await click(p => openOptionGroup(p, group));
+  // Was für alle gilt: Ein Klick öffnet die Erklärung aus Java und die Möglichkeiten; gewählt ist es sofort so, und die Vorgabe steht dabei
+  scene("Welt");
+  const world = await click(openHub, "kaw.options.title", "kaw.options.world", "configuration.armyLimit", "64");
+  equal([JSON.stringify(world[3]).includes("armyLimit.tooltip"), world.length, armyLimit("niemand")], [true, 5, 64], "größte Armee: erklärt und umgestellt");
+  await click(p => openOptionGroup(p, "world"), "configuration.armyLimit", "kaw.options.usual");
+  equal(armyLimit("niemand"), 32, "zurück auf die Vorgabe");
+  const wanted = ["armyLimit", "tradesBeforePause", "tradePauseMinutes", "siegeBlockDamage", "realmRaids", "raidIntervalDays", "storyInOrder", "helpUp", "campfireCooksFood", "seasonDays"];
+  equal(wanted.filter(name => !JSON.stringify(world[2].buttons).includes(`configuration.${name}`)), [], "alle Welt-Einstellungen der Java-Mod, die es hier geben kann");
+  const raids = rules().raids;
+  await click(p => openOptionGroup(p, "world"), "configuration.realmRaids", "kaw.options.off");
+  equal(rules().raids, false, "keine Heerhaufen mehr");
+  setRaids(raids);
   // die Größe: Rahmen zum Vergleich, dann gilt sie überall
   scene("Größe");
   await click(p => openOptionGroup(p, "view"), "kaw.hero.windows", "kaw.hero.windows.huge");

@@ -2,13 +2,10 @@
 // Rezept (tools/kaw/homecooking.py) im laufenden Spiel nicht zurückholen. Ist sie an, gart darum dieses Script, so wie Minecraft: vier Stücke je Feuer, jedes dreißig Sekunden. Was daliegt, merkt
 // sich die Welt über einen Neustart hinweg. Ist das Feuer aus, wartet es; gibt es das Lagerfeuer nicht mehr, liegt das Rohe am Boden.
 import { ItemStack, MolangVariableMap } from "@minecraft/server";
-import { leads } from "../core/admin.js";
-import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
-import { option, optionNote } from "../core/options.js";
 import { book } from "../core/store.js";
-import { join, t } from "../core/text.js";
 import { every } from "../core/time.js";
+import { worldOption } from "../core/world_options.js";
 import { isFish, speciesOf } from "../fishing/kinds.js";
 import { fishStack } from "../fishing/stack.js";
 import { spend } from "./bag.js";
@@ -73,11 +70,4 @@ export function turnAll() {
 }
 every(EVERY, turnAll, "Lagerfeuer gart");
 
-// ------------------------------------------------------------------------------------------- Die Einstellung
-/** Sie gilt für die ganze Welt: Wer sie leitet oder allein darin spielt, stellt sie um. */
-const may = player => leads(player) || everyone().length < 2, NAME = "kingdomsatwar.configuration.campfireCooksFood";
-option({
-  group: "games", order: 80, field: player => (may(player) ? { type: "toggle", label: t(NAME), value: grills() } : undefined),
-  set: (player, value) => void (may(player) && setGrills(value)),
-});
-optionNote("games", player => (may(player) ? join("§6", t(NAME), ":§r ", t(`${NAME}.tooltip`)) : undefined));
+worldOption("campfireCooksFood", { order: 90, value: false, read: grills, write: setGrills });

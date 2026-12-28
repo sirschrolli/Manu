@@ -2,8 +2,9 @@
 // Herz der Schatten, Rissschlüssel). Was andere Themen dazu wissen – wo das Atoll liegt, wie ein Tor aufgeht –, fragen wir über core/bus.js.
 import { ask, emit } from "../core/bus.js";
 import { apply } from "../core/effects.js";
+import { keepLore, loreLines, reloreAt } from "../core/lore.js";
 import { stillHeld } from "../core/press.js";
-import { actionbar, t } from "../core/text.js";
+import { actionbar, join, t } from "../core/text.js";
 import { flatOf, ringOf } from "../magic/fx.js";
 import { consume, creative, foe, fx, gear, hostile, inHand, near, snd } from "./lib.js";
 import { markEntity } from "./reveal.js";
@@ -130,7 +131,18 @@ const corner = (stack, key) => {
   const [dimension, x, y, z] = text.split("|");
   return { dimension, x: Number(x), y: Number(y), z: Number(z) };
 };
-const note = (player, key, at) => gear(player).getEquipmentSlot("Mainhand").setDynamicProperty(key, at && `${at.dimension}|${at.x}|${at.y}|${at.z}`);
+/** In der Beschreibung steht wie in Java, was er schon vermessen hat. */
+const ROD = "kingdomsatwar:surveyors_rod";
+loreLines("Vermessungsstab", 20, stack => {
+  const a = stack.typeId === ROD && corner(stack, FIRST), b = a && corner(stack, SECOND);
+  return a ? [join("§6", b ? t("item.kingdomsatwar.surveyors_rod.area", ...["x", "y", "z"].map(k => Math.abs(a[k] - b[k]) + 1)) : t("item.kingdomsatwar.surveyors_rod.one"))] : [];
+});
+keepLore(ROD);
+function note(player, key, at) {
+  const slot = gear(player).getEquipmentSlot("Mainhand");
+  slot.setDynamicProperty(key, at && `${at.dimension}|${at.x}|${at.y}|${at.z}`);
+  reloreAt(slot);
+}
 function plan(player, stack) {
   const a = corner(stack, FIRST), b = corner(stack, SECOND), here = player.dimension.id, { location: at, dimension } = player;
   if (!a) return void say(player, "§7", "how");

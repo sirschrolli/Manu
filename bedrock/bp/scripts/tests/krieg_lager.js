@@ -92,9 +92,9 @@ probe("Lager: Feldscher und Feldherrentisch", async ({ ok, equal, player, dimens
   for (let i = 0; i < 6 && !plate.includes(target.me.name); i++) {
     await act("lookAtEntity", target.entity.id);
     await wait(10);
-    plate = JSON.stringify(marked(me, "kaw:hudT") ?? "");
+    plate = JSON.stringify(marked(me, "kaw:soldat") ?? "");
   }
-  ok(/[\ue538-\ue540]/.test(plate) && plate.includes(target.me.name), `kein Schild über dem Soldaten ${target.me.name}: ${plate.slice(0, 700)}`);
+  ok(/^\["s\d1\d{4}"/.test(plate) && plate.includes(target.me.name) && plate.includes("soldier.kingdomsatwar.level"), `kein Schild über dem Soldaten ${target.me.name}: ${plate.slice(0, 700)}`);
   clearMen(me);
   await wait(10);
 }, { seconds: 60 });

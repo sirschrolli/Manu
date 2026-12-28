@@ -4,7 +4,7 @@ import { ItemStack, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { sound } from "../core/fx.js";
 import { iconOf } from "../core/icons.js";
-import { loreLines, relore } from "../core/lore.js";
+import { keepLore, loreLines, relore } from "../core/lore.js";
 import { list } from "../core/menu.js";
 import { actionbar, join, lines, t } from "../core/text.js";
 import { guard, soon } from "../core/time.js";
@@ -21,11 +21,13 @@ import { station } from "./station.js";
 const HOOD = "kingdomsatwar:hood";
 export const GARMENTS = [HOOD, "kingdomsatwar:tabard", "kingdomsatwar:cloak"];
 loreLines("Kleidung", 50, stack => {
-  const color = GARMENTS.includes(stack.typeId) ? stack.getDynamicProperty("kaw:color") : undefined, arms = !!stack.getDynamicProperty("kaw:arms");
-  if (!color) return [];
+  if (!GARMENTS.includes(stack.typeId)) return [];
+  const color = stack.getDynamicProperty("kaw:color"), arms = !!stack.getDynamicProperty("kaw:arms");
+  if (!color) return [join("§7", t("item.kingdomsatwar.garment.plain"))];
   // nach dem Banner eines Reichs gefärbt, halten einen dessen Krieger für einen der Ihren (war/realm/disguise.js) – die Kapuze zählt nicht
   return [join("§7", t(arms ? "kaw.tailor.arms" : "kaw.tailor.color", colorName(color))), ...(arms && stack.typeId !== HOOD ? [join("§7", t("item.kingdomsatwar.garment.disguise"))] : [])];
 });
+keepLore(...GARMENTS);
 /** Wessen Farbe das ist: die Reiche ringsum und die vier großen – so weiß man, womit man sich verkleidet. */
 function realmsOf(block) {
   const found = block.dimension.id === "minecraft:overworld" ? [...realmsAround(block.x, block.z), ...greatRealms()] : [], names = new Map();

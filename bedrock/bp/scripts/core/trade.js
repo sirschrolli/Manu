@@ -28,9 +28,12 @@ import { stat } from "./stats.js";
 import { actionbar, join, lines, t, tell } from "./text.js";
 import { later, report } from "./time.js";
 import { dist } from "./vec.js";
+import { worldOption } from "./world_options.js";
 
-/** So oft handelt einer, ehe er eine Pause macht, und wie lange sie dauert (echte Zeit). */
-export const LIMIT = 16, PAUSE = 180 * 60000;
+/** So oft handelt einer, ehe er eine Pause macht, und wie lange sie dauert (Minuten, echte Zeit). */
+const limit = worldOption("tradesBeforePause", { order: 20, value: 16, choices: [4, 8, 16, 32, 64, 128, 256, 1000] });
+const minutesShut = worldOption("tradePauseMinutes", { order: 30, value: 180, choices: [0, 5, 15, 30, 60, 120, 180, 360, 720, 1440, 10080] });
+const pause = () => minutesShut() * 60000;
 /** Härte: Kaufen teurer, Verkaufen schlechter, Karten noch einmal doppelt. */
 const BUY = 1.5, SELL = 0.7, MAP = 2, REACH = 8, STATE = "kaw:trades";
 const RANKS = [[1000, 30], [650, 20], [350, 15], [150, 10], [50, 5]];
@@ -58,12 +61,13 @@ export function shop(trader) {
     state = JSON.parse(trader.getDynamicProperty(STATE) ?? "null") ?? state;
   } catch { /* neu anfangen */ }
   if (state.until && Date.now() >= state.until) state = { n: 0, until: 0 };
-  return { left: state.until ? 0 : LIMIT - state.n, wait: state.until ? state.until - Date.now() : 0, n: state.n };
+  // (setzt jemand die Grenze herab, macht er nach dem nächsten Handel zu)
+  return { left: state.until ? 0 : Math.max(1, limit() - state.n), wait: state.until ? state.until - Date.now() : 0, n: state.n };
 }
 function record(trader, times) {
-  const n = shop(trader).n + times;
-  trader.setDynamicProperty(STATE, JSON.stringify({ n, until: n >= LIMIT ? Date.now() + PAUSE : 0 }));
-  return n >= LIMIT;
+  const n = shop(trader).n + times, full = n >= limit();
+  trader.setDynamicProperty(STATE, JSON.stringify({ n, until: full ? Date.now() + pause() : 0 }));
+  return full;
 }
 const span = ms => {
   const minutes = Math.max(1, Math.ceil(ms / 60000)), hours = Math.floor(minutes / 60);
@@ -135,7 +139,7 @@ async function windows(player, trader, options) {
     const head = [...(about ? [join("§7", about)] : [])];
     if (wait) head.push(join("§c", t("gui.kingdomsatwar.trade.closed")), join("§7", t("gui.kingdomsatwar.trade.opens_in", span(wait))));
     else {
-      head.push(join("§7", t("gui.kingdomsatwar.trade.left", left)), join("§8", t("gui.kingdomsatwar.trade.pause_hint", span(PAUSE))));
+      head.push(join("§7", t("gui.kingdomsatwar.trade.left", left)), join("§8", t("gui.kingdomsatwar.trade.pause_hint", span(pause()))));
       if (free) head.push(join("§6", t("gui.kingdomsatwar.trade.free")));
       else if (percent) head.push(join("§2", t("gui.kingdomsatwar.trade.discount", percent)));
       head.push(join("§7", t("kaw.trade.purse"), " ", price(total(player))));
@@ -207,5 +211,5 @@ async function deal(player, trader, options, found, left) {
   emit("reputation", { player, amount: times, reason: "trade" });
   emit("feat", { player, id: "trade", amount: times });
   emit("traded", { player, trader, kind: options.kind, offer: found, times });
-  if (closing) tell(player, "§6", t("message.kingdomsatwar.trade.closing", options.title, PAUSE / 60000));
+  if (closing && minutesShut()) tell(player, "§6", t("message.kingdomsatwar.trade.closing", options.title, minutesShut()));
 }

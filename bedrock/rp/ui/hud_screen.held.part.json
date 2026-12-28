@@ -226,6 +226,15 @@
       }
     ]
   },
+  "chat_panel": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_back",
+        "value": [{"kaw_unter_dem_chat": {"type": "panel", "size": [1, 1], "anchor_from": "bottom_left", "anchor_to": "top_left", "controls": [{"kaw_oben@kaw_held.oben": {}}, {"kaw_freunde@kaw_mitte.freunde": {}}]}}]
+      }
+    ]
+  },
   "root_panel": {
     "modifications": [
       {"array_name": "controls", "operation": "insert_front", "value": [{"kaw_post@kaw_post.post": {}}, {"kaw_vorrat@kaw_vorrat.alles": {}}]},

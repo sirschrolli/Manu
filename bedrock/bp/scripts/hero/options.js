@@ -1,11 +1,11 @@
 // Die Einstellungen des Helden: wie Fenster und Anzeigen aussehen, womit man Fähigkeiten und das Menü öffnet, was andere von ihm sehen.
 import { onGamepad, onTouch } from "../core/device.js";
-import { openOptionGroup, option } from "../core/options.js";
+import { openOptionGroup, option, optionNote } from "../core/options.js";
 import { join, t } from "../core/text.js";
 import { chooseLook } from "./look.js";
 import { bookKey, set, setting, TRIGGERS } from "./settings.js";
 
-const HUD = ["bar", "line", "off"];
+const HUD = ["bar", "always", "line", "off"];
 const toggle = (group, order, name, label = () => t(`kaw.hero.settings.${name}`)) => option({
   group, order, field: player => ({ type: "toggle", label: label(player), value: setting(player, name) }), set: (player, value) => set(player, name, value),
 });
@@ -19,7 +19,9 @@ option({
   group: "view", order: 20, field: player => ({ type: "choice", label: t("kaw.hero.settings.hud"), options: HUD.map(name => t(`kaw.hero.settings.hud.${name}`)), value: HUD.indexOf(setting(player, "hud")) }),
   set: (player, choice) => set(player, "hud", HUD[choice]),
 });
-toggle("view", 30, "hearts");
+const HEARTS = "kingdomsatwar.configuration.heroHearts";
+toggle("view", 30, "hearts", () => t(HEARTS));
+optionNote("view", () => join("§6", t(HEARTS), "§r: ", t(`${HEARTS}.tooltip`)));
 toggle("view", 60, "aura");
 
 option({

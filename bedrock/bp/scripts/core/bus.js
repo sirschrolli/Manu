@@ -57,7 +57,8 @@
 //   hero_xp            player, amount, reason                         wer Heldenerfahrung vergibt; der Held schreibt sie gut
 //   xp_given           player, amount                                 wer einem Spieler eben Erfahrung gab, die in Java nicht aus Kugeln kommt (sie vermehrt sich nicht, hero/table.js)
 //   plant_fed          dimension, location                            wer eine Pflanze mit Absicht wachsen lässt (Dünger, Zauber, Bauer): Das zählt ganz (events/fields.js)
-//   hud_line           player, source, content, order                 wer eine Zeile über der Schnellleiste braucht (ohne content: weg)
+//   hud_line           player, source, content, order, ticks          wer eine Zeile über der Schnellleiste braucht (ohne content: weg; mit `ticks` geht sie danach von selbst)
+//   plain_bar          player, source, content, color, share, notches, order      wer eine schlichte Leiste oben braucht, wie Minecrafts eigene (ohne content: weg; hero/plain_bars.js)
 //   world_ready        mode, hardcore, vampire                        Held (die Art der Welt steht fest: bei jedem Laden und nach der Wahl)
 //   world_mode         mode                                           wer die Art der Welt umstellt (Spielleiter, Proben): standard, hardcore, vampire
 //   player_died        player, count                                  Held (gestorben – count: zum wievielten Mal in dieser Welt)
@@ -101,6 +102,9 @@
 //   no_hero_xp         player, reason               ja, wenn er gerade gar keine bekommt (Vampir)               Vampir
 //   staff_level        player                       Stufe des besten Stabs in den Händen (mehr Mana)            Magie
 //   wants_mana         player                       ja, solange er die Manaleiste sehen soll (Stab in der Hand)  Magie
+//   spell_cost         player                       was der gewählte Zauber des Stabs in seiner Hand kostet     Magie
+//   golden             player                       wie viele Punkte goldene Herzen er noch hat (0: keine)              Held
+//   window_size        player                    die Fenstergröße, die er gewählt hat: „normal“, „big“, „huge“, „plain“ – oder nichts (core/screen.js `large`)      Held
 //   chapter_card       player                       ja, solange die Titelkarte eines Kapitels steht oder als Nächstes dran ist     Geschichte
 //   toast_card         player                       ja, solange oben rechts ein Kärtchen steht (beide zugleich lägen übereinander)  Fortschritt
 //   no_mana_regen      player                       ja, solange sein Mana nicht wiederkehrt (ein Fluch)         Magie

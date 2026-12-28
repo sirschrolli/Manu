@@ -1,10 +1,11 @@
 // Was sich ein Spieler rund um seinen Helden einstellt (Hauptmenü → Einstellungen, siehe options.js). Unbekanntes und Fehlendes hat hier seinen Standard.
+import { answer } from "../core/bus.js";
 import { onKeyboard, onTouch } from "../core/device.js";
 import { option } from "../core/options.js";
 import { hero, save } from "./state.js";
 
 export const DEFAULTS = {
-  /** Heldenleiste: "bar" (neben oder über der Schnellleiste), "line" (eine Textzeile), "off" */
+  /** Heldenanzeige: "bar" (wie in Java: oben links, sobald Erfahrung dazukommt), "always" (dort steht sie immer), "line" (eine Textzeile), "off" */
   hud: "bar",
   /** Herzen und Rüstung in Schichten, wenn es sonst zu viele Reihen würden */
   hearts: true,
@@ -38,6 +39,7 @@ function windows(player) {
   if (WINDOWS.includes(chosen)) return chosen;
   return plain ?? onTouch(player) ? "plain" : "normal";
 }
+answer("window_size", ({ player }) => hero(player).settings.windows);
 
 /** Was sich nach dem Gerät richtet, solange er nichts anderes gewählt hat. */
 const ADAPTED = { trigger, windows };

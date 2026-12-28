@@ -2,7 +2,7 @@
 // wieder, merkt sich der Bausatz seinen Zustand.
 import { item } from "../../core/components.js";
 import { particle, sound } from "../../core/fx.js";
-import { loreLines } from "../../core/lore.js";
+import { keepLore, loreLines } from "../../core/lore.js";
 import { actionbar, join, t } from "../../core/text.js";
 import { later } from "../../core/time.js";
 import { consume } from "../touch.js";
@@ -47,3 +47,4 @@ loreLines("Bausatz", 20, stack => {
   const part = Math.round(condition(stack) * 100);
   return part < 100 ? [join(part < 35 ? "§c" : part < 70 ? "§6" : "§a", t("tooltip.kingdomsatwar.siege.condition", Math.max(1, part)))] : [];
 });
+keepLore(...ENGINES);

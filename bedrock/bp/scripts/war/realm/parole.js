@@ -1,7 +1,7 @@
 // Das Ehrenwort: ein Pergament mit Rang und Namen dessen, der sich ergab. Beim Gesandten seines Reichs tauscht man es gegen eigene Gefangene oder Lösegeld.
 import { ItemStack } from "@minecraft/server";
 import { hand } from "../../core/coins.js";
-import { loreLines, relore } from "../../core/lore.js";
+import { keepLore, loreLines, relore } from "../../core/lore.js";
 import { join, t } from "../../core/text.js";
 import { randomName } from "../army/names.js";
 import { fullName, realmOf } from "./realms.js";
@@ -13,6 +13,7 @@ loreLines("Ehrenwort", 20, stack => {
   const [realm, role, name] = word.split("|"), found = realmOf(realm);
   return [join("§6", t(`diplomacy.kingdomsatwar.rank.${role}`), ` ${name}`), found && join(found.color, fullName(found))].filter(Boolean);
 });
+keepLore(PAROLE);
 /** Gibt es dem Sieger; antwortet mit dem Namen dessen, der sich ergab. */
 export function giveParole(player, realm, role) {
   const name = randomName(false), stack = new ItemStack(PAROLE);

@@ -20,7 +20,6 @@ kaw.bag.stack=Take %s
 kaw.bag.all=Take all %s
 kaw.bag.stow=Put all fish in (%s)
 kaw.book.kinds=%s of %s species discovered
-kaw.contest.left= – %s min left
 kaw.biome.badlands=Badlands
 kaw.biome.bamboo_jungle=Bamboo Jungle
 kaw.biome.basalt_deltas=Basalt Deltas

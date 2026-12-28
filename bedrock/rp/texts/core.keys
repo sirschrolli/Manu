@@ -1,1 +1,22 @@
 coin.kingdomsatwar.*
+# Welt-Einstellungen (scripts/core/world_options.js) und zwei Erklärungen auf den Seiten der eigenen
+kingdomsatwar.configuration.armyLimit
+kingdomsatwar.configuration.armyLimit.tooltip
+kingdomsatwar.configuration.tradesBeforePause
+kingdomsatwar.configuration.tradesBeforePause.tooltip
+kingdomsatwar.configuration.tradePauseMinutes
+kingdomsatwar.configuration.tradePauseMinutes.tooltip
+kingdomsatwar.configuration.siegeBlockDamage
+kingdomsatwar.configuration.siegeBlockDamage.tooltip
+kingdomsatwar.configuration.realmRaids
+kingdomsatwar.configuration.realmRaids.tooltip
+kingdomsatwar.configuration.raidIntervalDays
+kingdomsatwar.configuration.raidIntervalDays.tooltip
+kingdomsatwar.configuration.storyInOrder
+kingdomsatwar.configuration.storyInOrder.tooltip
+kingdomsatwar.configuration.helpUp
+kingdomsatwar.configuration.helpUp.tooltip
+kingdomsatwar.configuration.heroHearts
+kingdomsatwar.configuration.heroHearts.tooltip
+kingdomsatwar.configuration.narratorMoments
+kingdomsatwar.configuration.narratorMoments.tooltip

@@ -58,6 +58,7 @@ item.kingdomsatwar.blueprint.turn=Sneak + use: turn the plan
 item.kingdomsatwar.blueprint.use=Use on the ground: set up the building site in front of you (entrance faces you)
 item.kingdomsatwar.dragon_compass.hint=Use: direction · Sneak + use: next lair
 item.kingdomsatwar.dragon_compass.unaimed=Use it to align the needle
+item.kingdomsatwar.expedition_note.use=Use: decipher it
 item.kingdomsatwar.fish_bag.hint.open=Use: open and take fish out
 item.kingdomsatwar.recipe_card.hint=Use: learn it – then everyone here can cook it
 item.kingdomsatwar.riddle_map.hint=Use: read

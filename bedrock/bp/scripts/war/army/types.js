@@ -31,7 +31,8 @@ export const isWoman = (type, face) => !!TYPES[type].woman && face === TYPES[typ
 export const FOLLOW = 0, HOLD = 1, PATROL = 2;
 /** Wie weit der Kommandostab reicht; so weit reicht das Feldlager um den Tisch; so nah muss man an Tisch und Tafel stehen. */
 export const COMMAND = 48, CAMP = 24, TABLE = 8;
-export const PER_BARRACKS = 8, ARMY_LIMIT = 32;
+/** So viele Soldaten mehr bringt jede Kaserne (wie groß ein Heer ohne sie ist: roster.js). */
+export const PER_BARRACKS = 8;
 
 // ------------------------------------------------------------------------------------------------ Ausbildung
 export const MAX_RANK = 4;

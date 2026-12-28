@@ -11,7 +11,7 @@ import { BiomeTypes, ItemStack, world } from "@minecraft/server";
 import { answer, emit } from "../../core/bus.js";
 import { give, hand, price as money } from "../../core/coins.js";
 import { sound } from "../../core/fx.js";
-import { loreLines } from "../../core/lore.js";
+import { keepLore, loreLines } from "../../core/lore.js";
 import { book } from "../../core/store.js";
 import { actionbar, join, t, tell } from "../../core/text.js";
 import { report } from "../../core/time.js";
@@ -137,6 +137,7 @@ loreLines("Steckbrief", 20, stack => {
   lines.push(stack.typeId === RING ? join("§8", t("item.kingdomsatwar.captain_ring.hint")) : wanted.state === CLOSED ? join("§a", t("item.kingdomsatwar.wanted_poster.done")) : join("§8", t("kaw.bounty.poster.hint")));
   return lines;
 });
+keepLore(POSTER, RING);
 
 // ------------------------------------------------------------------------------------------------ Das Ende der Bande und das Kopfgeld
 export function setState(gang, state) {

@@ -10,6 +10,7 @@ import "./runes.js";
 import "./enchant.js";
 import "./copying.js";
 import "./curses.js";
+import "./slot_marks.js";
 import "./stamps.js";
 import "./tailor.js";
 import "./glass.js";

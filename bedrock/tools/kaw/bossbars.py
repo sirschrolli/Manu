@@ -485,7 +485,8 @@ def screen(motes: dict, sight: dict) -> dict:
     here = lambda k: [{"binding_type": "view", "source_control_name": f"kaw_bosse_pult_{k}", "source_property_name": "#da", "target_property_name": "#visible"}]  # noqa: E731
     # Wie viel Platz die Knöpfe der Oberfläche oben brauchen, fragt das Gerät jedes Bild – aber nur, solange ein Boss da ist
     asked = lambda name, target: {"binding_name": name, "binding_name_override": target, "binding_type": "global", "binding_condition": "always_when_visible"}  # noqa: E731
-    ui["rand"] = {"type": "panel", "visible": False, "size": [1, 1], "bindings": [*here(1), asked("#boss_hud_padding", "#knoepfe"), asked("#boss_hud_touch_padding", "#finger")]}
+    # (solange noch nie ein Boss da war, ist nichts frei zu halten: Die schlichten Leisten stehen dann ganz oben)
+    ui["rand"] = {"type": "panel", "visible": False, "size": [1, 1], "property_bag": {"#knoepfe": False, "#finger": False}, "bindings": [*here(1), asked("#boss_hud_padding", "#knoepfe"), asked("#boss_hud_touch_padding", "#finger")]}
     room = lambda name, high: {"type": "panel", "visible": False, "size": ["100%", high], "bindings": [  # noqa: E731
         {"binding_type": "view", "source_control_name": "kaw_bosse_rand", "source_property_name": name, "target_property_name": "#visible"}]}
     hidden, slim = {"visible": False}, {"size": [f"{100 / ratio:.7f}%y", "100%"]}
@@ -500,6 +501,7 @@ def screen(motes: dict, sight: dict) -> dict:
         {"unten": {"type": "panel", **hidden, "size": ["100%", f"{small * ratio:.7f}%x"], "bindings": here(2), "controls": [
             {"reihe": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", "100%"], "controls": [
                 {"platz_2@kaw_bosse.platz_2": slim}, {"platz_3@kaw_bosse.platz_3": {**slim, **hidden, "bindings": here(3)}}]}}]}},
+        {"schlicht@kaw_mitte.leisten": {}},                             # Heerhaufen, Turnier, Wettbewerb (mitte.py)
         {"luft_zur_karte": {"type": "panel", "size": ["100%", "3.4%"]}}, {"bosskarte@kaw_bosse.karte": {}}]}
     return ui
 

@@ -8,9 +8,10 @@ import { BlockTypes, BlockVolume, ItemStack, LocationWaypoint, WaypointTexture, 
 import { on } from "../../core/bus.js";
 import { everyone } from "../../core/everyone.js";
 import { sound } from "../../core/fx.js";
+import { loreLines, relore } from "../../core/lore.js";
 import { onUse } from "../../core/press.js";
 import { book } from "../../core/store.js";
-import { actionbar, t } from "../../core/text.js";
+import { actionbar, join, t } from "../../core/text.js";
 import { every, guard, report, soon } from "../../core/time.js";
 import { rand, randInt } from "../../core/vec.js";
 import { work } from "../../world/build.js";
@@ -40,12 +41,15 @@ export function trailOf(origin) {
 }
 
 // ------------------------------------------------------------------------------------------- Kartenblatt und Tagebuch
+loreLines("Kartenblatt", 20, stack => {
+  const leg = stack.typeId === NOTE && stack.getDynamicProperty("kaw:leg");
+  return leg ? [join("§6", t(`item.kingdomsatwar.expedition_note.leg.${leg}`)), join("§8", t("item.kingdomsatwar.expedition_note.use"))] : [];
+});
 /** Das Blatt, das von Lager `leg` (1–3) zum nächsten führt. */
 export function note(key, leg) {
   const stack = new ItemStack(NOTE);
   stack.setDynamicProperties({ "kaw:trail": key, "kaw:leg": leg });
-  stack.setLore([t(`item.kingdomsatwar.expedition_note.leg.${leg}`)]);
-  return stack;
+  return relore(stack);
 }
 /** Die Seiten seines Tagebuchs aus Lager `n`. */
 export function diary(n, player) {

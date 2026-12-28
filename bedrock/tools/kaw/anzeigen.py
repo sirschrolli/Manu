@@ -15,7 +15,7 @@ Größe (`line`): Das Schriftfeld zeigt den ganzen Text, ein Rahmen schneidet al
 from PIL import Image
 
 STEP = 79          # nach Geschichte und Ereignissen: Der Vorrat kennt deren Bilder
-STATE = [("kaw:held", 17), ("kaw:leben", 17), ("kaw:gold", 17), ("kaw:panzer", 17), ("kaw:magie", 56), ("kaw:zauber", 18), ("kaw:ritt", 13), ("kaw:evS", 8), ("kaw:evT", 12), ("kaw:dunV", 4), ("kaw:dunU", 6), ("kaw:dunZ", 10), ("kaw:szene", 4), ("kaw:tor", 2), ("kaw:stein", 5), ("kaw:vorrat", 2), ("kaw:wirk", 16)]
+STATE = [("kaw:held", 17), ("kaw:neu", 6), ("kaw:blut", 9), ("kaw:leben", 17), ("kaw:gold", 17), ("kaw:panzer", 17), ("kaw:weh", 6), ("kaw:magie", 48), ("kaw:zauber", 19), ("kaw:ritt", 13), ("kaw:evS", 8), ("kaw:evT", 12), ("kaw:dunV", 4), ("kaw:dunU", 6), ("kaw:dunZ", 10), ("kaw:szene", 4), ("kaw:tor", 2), ("kaw:stein", 5), ("kaw:vorrat", 2), ("kaw:wirk", 16)]
 #: Fächer mit eigener Nachricht
 BOXES = ["hudT", "karte", "titel", "toast", "intro", "boden", "gruppe", "hilfe", "kombo", "blick", "bald", "spielN", "spielZ"]
 #: Stellen des Bildpfads vor dem Text einer Meldung (scripts/progress/toast.js)
@@ -23,6 +23,7 @@ ICON = 56
 HEAD = sum(room for _, room in STATE)
 #: Wo ein Stück des Zustands beginnt
 START = {name: sum(room for _, room in STATE[:i]) for i, (name, _) in enumerate(STATE)}
+BOXES += ["soldat", "warn", "leiste", "marken"]          # Soldat im Blick, Sonne, schlichte Leisten, Runen und Flüche an den Fächern (mitte.py)
 GOLD, CREAM, WARM = [0.91, 0.76, 0.42], [0.97, 0.93, 0.83], [1.0, 0.9, 0.55]
 
 
@@ -212,21 +213,12 @@ def intro() -> dict:
         {"titelbild": named}])
 
 
-def plate(box: str, scale: float, layer: int, dark=0.4, **more) -> dict:
-    """Ein Text auf einem dunklen Schildchen."""
-    return shown(box, size=["100%c", "100%c"], layer=layer, **more, controls=[
-        {"text": label(box, scale=scale, layer=2, size=["default", "default"], text_alignment="left" if "left" in more["anchor_from"] else "center", controls=[
-            {"grund": picture("textures/ui/Black", ["100% + 10px", "100% + 6px"], -1, alpha=dark)}])}])
-
-
 def story() -> dict:
     pulse = lambda a, b, then: {"anim_type": "alpha", "easing": "in_out_sine", "from": a, "to": b, "duration": 0.7, "next": f"@kaw_geschichte.{then}"}  # noqa: E731
-    combo = label("kombo", scale=1.5, layer=13, size=["100%", "default"], **at("center", 0, 18))
     # (eine Bewegung läuft auch auf dem, was niemand sieht: Der pulsende Rand entsteht erst, wenn einer am Boden liegt)
     edge = {"type": "collection_panel", "size": ["100%", "100%"], "layer": -15, "property_bag": {"#collection_length": 0}, "factory": {"name": "kaw_rand", "control_name": "kaw_geschichte.rand_bild"},
             "bindings": [filled("boden", "#da"), {**own("(1 * #da)", "#collection_length"), "binding_condition": "always"}]}
-    parts = {"rand": edge, "karte": chapter(), "titel": headline(), "meldung": message(), "boden": fallen(), "intro": intro(), "kombo": combo, "blick": gaze(),
-             "gruppe": plate("gruppe", 0.75, 12, **at("left_middle", 8, "-13%")), "hilfe": plate("hilfe", 1, 13, **at("center", 0, "-10%"))}
+    parts = {"rand": edge, "karte": chapter(), "titel": headline(), "meldung": message(), "boden": fallen(), "intro": intro(), "blick": gaze()}
     return {"namespace": "kaw_geschichte", "puls_an": pulse(0.6, 1.0, "puls_ab"), "puls_ab": pulse(1.0, 0.6, "puls_an"),
             "rand_bild": picture("textures/kaw/gui/story_downed", ["100%", "100%"], 1, bilinear=True, anims=["@kaw_geschichte.puls_an"]), **parts,
             "alles": {"type": "panel", "size": ["100%", "100%"], "controls": [{f"{name}@kaw_geschichte.{name}": {}} for name in parts]}}
@@ -238,10 +230,20 @@ def veil(box: str, path: str) -> dict:
 
 
 def dungeon() -> dict:
-    clock = shown("dunU", size=[36, 62], layer=20, **at("right_middle", -34, -8), controls=[      # (links neben Minecrafts Zeichen der Zustände: Ab acht reichen sie bis hierher)
-        {"glas@kaw_post.bild": {"size": [26, 46], "layer": 1, **at("top_middle"), "$fach": "kaw_post_dunU", "$path": "textures/kaw/gui/dungeon/uhr_"}},
-        {"zeit": label("dunZ", layer=2, size=["100%", "default"], **at("bottom_middle"))}])
-    return {"namespace": "kaw_dungeon", "schleier": veil("dunV", "textures/kaw/gui/dungeon/grau_"), "uhr": clock}
+    # Die Sanduhr wächst mit dem Bildschirm (am Fernseher einer Konsole 66 Punkte hoch, in einem kleinen Fenster 44 wie in Java); sie steht links neben Minecrafts Zeichen der
+    # Zustände: Ab acht reichen sie bis hierher
+    glass = {"glas": picture("#texture", ["56.5%y", "100% - 16px"], 1, **at("top_middle"), bindings=[read("dunU", "('textures/kaw/gui/dungeon/uhr_' + #p)", "#texture")])}
+    # In der letzten Minute (dann ist die Zeit rot) zittert sie: Dafür entsteht eine zweite, denn was sich endlos bewegt, gehört in eine Fabrik
+    late = [read("dunZ", "(not ((#p - '§c') = #p))", "#rot"), read("dunZ", "(not ((#p - '§v') = #p))", "#dunkelrot"), own("(#rot or #dunkelrot)", "#knapp")]
+    whole = {"type": "panel", "size": ["100%", "100%"]}
+    clock = shown("dunU", size=[60, "8% + 38px"], layer=20, **at("right_middle", -22, -8), controls=[
+        {"ruhig": {**whole, "bindings": [*late, own("(not #knapp)", "#visible")], "controls": [glass]}},
+        {"knapp": {**whole, "type": "collection_panel", "property_bag": {"#collection_length": 0}, "factory": {"name": "kaw_uhr_zittert", "control_name": "kaw_dungeon.zittert"}, "bindings": [
+            *late, {**own("(1 * #knapp)", "#collection_length"), "binding_condition": "always"}]}},
+        {"zeit": label("dunZ", scale=1.25, layer=2, size=["100%", "default"], **at("bottom_middle"))}])
+    sway = lambda a, b, then: {"anim_type": "offset", "easing": "in_out_sine", "from": [a, 0], "to": [b, 0], "duration": 0.14, "next": f"@kaw_dungeon.{then}"}  # noqa: E731
+    return {"namespace": "kaw_dungeon", "schleier": veil("dunV", "textures/kaw/gui/dungeon/grau_"), "uhr": clock, "hin": sway(-1.5, 1.5, "her"), "her": sway(1.5, -1.5, "hin"),
+            "zittert": awake({**whole, "anims": ["@kaw_dungeon.hin"], "controls": [glass]}, "textures/kaw/gui/dungeon/uhr_sand1")}
 
 
 def events() -> dict:
@@ -303,8 +305,10 @@ def pictures(bp, rp) -> list[str]:
     said = lambda name: (bp / "scripts" / name).read_text(encoding="utf-8") if (bp / "scripts" / name).is_file() else ""  # noqa: E731
     skills, cards = re.search(r"const ABILITIES = \{(.*?)\n\}", said("data/hero.js"), re.S), re.search(r"const TAROT = (.*)", said("data/events.js"))
     hero, gui = "gui/hero", {f.relative_to(rp / "textures/kaw").with_suffix("").as_posix() for f in (rp / "textures/kaw/gui").rglob("*.png")}
-    need = [f"{hero}/hud/{size}{n}" for size in ("gross", "mittel") for n in range(10)] + [f"{hero}/hud/{name}" for name in ("medaille", "tausend", "reihe_x", "panzer_x")]
-    need += [f"{hero}/hud/reihe_{letter}" for letter in "abcdefghvwyk"] + [f"{hero}/hud/panzer_{letter}" for letter in "abcd"]
+    need = [f"{hero}/hud/{size}{n}" for size in ("gross", "mittel") for n in range(10)] + [f"{hero}/hud/{name}" for name in ("abzeichen", "tausend", "reihe_x", "panzer_x")]
+    need += [f"{hero}/hud/pfeil_{letter}" for letter in "abcdefghijklmnopx"] + [f"{hero}/hud/gesicht_{letter}" for letter in "abcdefgh"]
+    need += [f"{hero}/hud/schlicht_{part}_{letter}" for part in ("voll", "leer") for letter in "abcdefg"] + [f"{hero}/hud/marke_{letter}" for letter in "0abcdefgh"]
+    need += [f"{hero}/hud/reihe_{letter}" for letter in "abcdefghvwykl"] + [f"{hero}/hud/panzer_{letter}" for letter in "abcd"]
     need += [f"gui/dungeon/uhr_{kind}{n}" for kind in ("sand", "won", "fall") for n in range(9)]
     need += [f"gui/magic/{name}" for name in ("aether_bolt", "earth", "fire", "ice", "lightning", "nature", "water")]
     need += ["gui/dungeon/grau_halb", "gui/dungeon/grau_ganz", "gui/tarot/back", f"{hero}/ability/mana"]
@@ -412,16 +416,17 @@ def walk_through(rp, vanilla) -> list[str]:
     """Der ganze Weg am Bildschirm der PS5 – auch, was auf einer trägen Leitung geschieht: Zwei Nachrichten kommen in aufeinanderfolgenden Bildern an."""
     from . import jsonui, schirm
     out, one = [], schirm.Screen(rp, vanilla, world={"#survival_horse_hearts": True})
-    full = schirm.state("§a3 Punkte frei", held=schirm.hero(70, 654, 3), leben=schirm.hearts(47), gold=schirm.hearts(8, "k"), panzer=schirm.layers(23, "abcd", "23"),
-                        magie=schirm.magic(0.6, 0.4, "whirlwind", "§b37§7/60  §e12 s"), evS="rot", dunU="sand5", dunZ="§e4:50")
-    keys = "kaw_held_tastatur/"
+    full = schirm.state(schirm.rows(70, "3 Punkte frei", "+40", "noch 85"), held=schirm.hero(70, 654, 700), neu="n10000", leben=schirm.hearts(47), gold=schirm.hearts(8, "k"), panzer=schirm.layers(23, "abcd", "23"),
+                        magie=schirm.magic(24, 60, "whirlwind", 0.4, 12, 6), zauber="z1s0500earth......3", evS="rot", dunU="sand5", dunZ="§e4:50")
+    keys, corner = "kaw_held_tastatur/", "kaw_oben/held_gross/"
 
     def want(when: str, **expected):
         for path, seen in expected.pop("seen").items():
             if one.seen(path) is not seen:
                 out.append(f"Bildschirm, {when}: {path} ist {'nicht ' if seen else ''}zu sehen")
         for path, (prop, value) in expected.get("bag", {}).items():
-            got = one.find(path.strip()).bag.get(prop)
+            node = one.find(path.strip())
+            got = node.bag.get(prop) if node else "gar nicht da"
             if got != value and not (isinstance(value, float) and isinstance(got, (int, float)) and abs(got - value) < 1e-6):
                 out.append(f"Bildschirm, {when}: {path} {prop} ist {got!r} statt {value!r}")
 
@@ -435,16 +440,18 @@ def walk_through(rp, vanilla) -> list[str]:
             out.append(f"Bildschirm, in Ruhe: {node.path} bewegt sich endlos ({', '.join(moves)}), obwohl es niemand sieht: Das kostet jedes Bild. In eine Fabrik damit")
     one = schirm.Screen(rp, vanilla, world={"#survival_horse_hearts": True})
 
-    panels = {f"{keys}links/held": True, f"{keys}links/held/medaille/zwei": True, f"{keys}links/held/medaille/eine": False, f"{keys}links/held/medaille/drei": False, f"{keys}rechts/magie": True, f"{keys}reihen/leben": True, f"{keys}reihen/gold": True, f"{keys}reihen/panzer": True, "middle/heart_rend": False,
+    panels = {"kaw_oben/held_gross": True, "kaw_oben/held_klein": False, "kaw_oben/vampir_gross": False, f"{corner}abzeichen/zwei": True, f"{corner}abzeichen/eine": False, f"{corner}abzeichen/drei": False, f"{corner}ziel": False,
+              f"{keys}kunst": True, f"{keys}zauber": True, f"{keys}mana": True, f"{keys}mana/mana/kostet": True,f"{keys}reihen/leben": True, f"{keys}reihen/gold": True, f"{keys}reihen/panzer": True, "middle/heart_rend": False,
               "middle/armor_rend": False, "kaw_dungeonuhr": True, "kaw_schleier": True, "kaw_dungeonschleier": False, "kaw_tarotkarte": False, "/karte": False, "/meldung": False, "/intro": False,
               "kaw_tiefe/stein": False}
-    right = {f"{keys}links/held/medaille/zwei/ziffer_0": ("#texture", "textures/kaw/gui/hero/hud/gross7"), f"{keys}links/held/medaille/zwei/ziffer_1": ("#texture", "textures/kaw/gui/hero/hud/gross0"),
+    right = {f"{corner}abzeichen/zwei/ziffer_0": ("#texture", "textures/kaw/gui/hero/hud/gross7"), f"{corner}abzeichen/zwei/ziffer_1": ("#texture", "textures/kaw/gui/hero/hud/gross0"),
              f"{keys}reihen/leben/unten": ("#texture", "textures/kaw/gui/hero/hud/reihe_b"), f"{keys}reihen/leben/oben": ("#texture", "textures/kaw/gui/hero/hud/reihe_c"),
-             f"{keys}reihen/leben/zahl": ("#text", "§l23½"), f"{keys}reihen/leben/oben ": ("#clip_ratio", 0.648), f"{keys}reihen/gold/unten": ("#texture", "textures/kaw/gui/hero/hud/reihe_x"),
-             f"{keys}reihen/panzer/oben": ("#texture", "textures/kaw/gui/hero/hud/panzer_b"), f"{keys}reihen/panzer/zahl": ("#text", "§l23"),
-             f"{keys}links/held/fuss/feld/leiste/fuellung": ("#clip_ratio", 0.654), f"{keys}rechts/magie/zeile/feld/leiste/fuellung": ("#clip_ratio", 0.4), f"{keys}links/held/satz": ("#text", "§a3 Punkte frei"),
-             f"{keys}rechts/magie/zeile/feld/satz": ("#text", "§b37§7/60  §e12 s".ljust(25)), f"{keys}rechts/magie/zeile/kunst/bild": ("#texture", "textures/kaw/gui/hero/ability/whirlwind"),
-             "kaw_dungeonuhr/glas": ("#texture", "textures/kaw/gui/dungeon/uhr_sand5"), "kaw_dungeonuhr/zeit": ("#text", "§e4:50"), "kaw_schleier/bild": ("#texture", "textures/kaw/gui/veil/rot")}
+             f"{keys}reihen/leben/zahl": ("#text", "§d23,5"), f"{keys}reihen/leben/oben ": ("#clip_ratio", 0.648), f"{keys}reihen/gold/unten": ("#texture", "textures/kaw/gui/hero/hud/reihe_x"),
+             f"{keys}reihen/panzer/oben": ("#texture", "textures/kaw/gui/hero/hud/panzer_b"), f"{keys}reihen/panzer/zahl": ("#text", "§623"),
+             f"{corner}erfahrung/fuellung": ("#clip_ratio", 0.654), f"{corner}plus/text": ("#text", schirm.rows(70, "3 Punkte frei", "+40", "noch 85")), f"{keys}mana/mana/kostet": ("#clip_ratio", 0.6), f"{keys}mana/mana/voll": ("#clip_ratio", 0.7),
+             f"{keys}mana/mana/menge/zahl": ("#text", "§b24"), f"{keys}kunst/bild": ("#texture", "textures/kaw/gui/hero/ability/whirlwind"), f"{keys}kunst/schatten": ("#clip_ratio", 0.6), f"{keys}kunst/sekunden": ("#text", "§e12"),
+             f"{keys}zauber/bild": ("#texture", "textures/kaw/gui/magic/earth"), f"{keys}zauber/stufe": ("#text", "§pIII"),
+             "kaw_dungeonuhr/ruhig/glas": ("#texture", "textures/kaw/gui/dungeon/uhr_sand5"), "kaw_dungeonuhr/zeit": ("#text", "§e4:50"), "kaw_schleier/bild": ("#texture", "textures/kaw/gui/veil/rot")}
     nothing = {name: False for name in panels} | {"middle/heart_rend": True, "middle/armor_rend": True}
     want("ehe etwas ankam", seen=nothing)
     one.send(full)
@@ -474,8 +481,14 @@ def walk_through(rp, vanilla) -> list[str]:
     one.send(schirm.state(wirk="w2" + "0" * 13 + "1"))
     want("ausgeruht und am Bluten", seen={f"{keys}wirkungen/well_rested": True, f"{keys}wirkungen/bleeding": True, f"{keys}wirkungen/stone_skin": False}, bag={
         f"{keys}wirkungen/well_rested": ("#alpha", 1.0), f"{keys}wirkungen/bleeding": ("#alpha", 0.5)})
+    # Die Freunde am Rand: einer da, einer am Boden, der Rest der acht Plätze leer
+    one.send("kaw:gruppeg1" + "1103500900cb" + "2004501000xd" + 5 * "0010001000xa" + "§r§623 §fAlina\n§r§734 m\n§r§642 §cBruno\n§r§c30 s")
+    first, second = "gruppe_gross/bild/gruppe/freund_1/", "gruppe_gross/bild/gruppe/freund_2/"
+    want("zu dritt", seen={f"{first}krone": True, f"{first}da": True, f"{first}am_boden": False, f"{second}rahmen": True, f"{second}am_boden/herz": True, "gruppe_gross/bild/gruppe/freund_3": False, "gruppe_klein/bild": False}, bag={
+        f"{first}leiste/fuellung/leben": ("#clip_ratio", 0.35), f"{first}gesicht": ("#texture", "textures/kaw/gui/hero/hud/gesicht_b"), f"{first}da/pfeil": ("#texture", "textures/kaw/gui/hero/hud/pfeil_c"), f"{second}leiste/fuellung/zeit": ("#clip_ratio", 0.45)})
+    one.send("kaw:gruppe")
     one.send("kaw:karte")
     one.send("kaw:toast")
     one.send(schirm.state())
-    want("wenn alles leer ist", seen=nothing)
+    want("wenn alles leer ist", seen=nothing | {"gruppe_gross": False})
     return out

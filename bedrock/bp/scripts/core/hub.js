@@ -93,6 +93,14 @@ function openTiles(player) {
   loaded.add(player.id);
   return grid(player, { page: fresh ? PAGES.hub_first : PAGES.hub, title: t("kaw.hub.title"), body: rows.length ? lines(...rows) : t("kaw.hub.body"), cells, focus: last.get(player.id) ?? FIRST_TILE });
 }
+/** Welche Zahl im Hauptmenü welchen Eintrag öffnet: Map(order -> 1 bis 9), nur, was es für ihn gibt (die Seite „Tasten und Griffe“). */
+export function numbersOf(player) {
+  const shown = entries.filter(entry => shows(entry, player) || entry.faint && asked(entry.faint, player)), out = new Map();
+  ROWS.forEach((orders, row) => orders.flatMap(order => shown.filter(entry => entry.order === order)).slice(0, COLUMNS).forEach(({ order }, column) => {
+    if (row * COLUMNS + column < 9) out.set(order, row * COLUMNS + column + 1);
+  }));
+  return out;
+}
 /** Ein einzelner Eintrag als Kachel für ein anderes Fenster (das Heldenblatt); „Zurück“ führt von dort nach `home`. */
 export function entryFor(player, order, home) {
   const entry = entries.find(one => one.order === order && shows(one, player));

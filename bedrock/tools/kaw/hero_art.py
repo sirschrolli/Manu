@@ -105,6 +105,7 @@ def rows(ctx) -> None:
         return image
 
     save(ctx, "hud/reihe_x", line(outlined(empty)))
+    save(ctx, "hud/reihe_l", line(outlined(Image.alpha_composite(tint(full, 0xFFE4DC), shine), (255, 240, 236))))      # das eben verlorene Leben leuchtet nach
     for letter, color in {**dict(zip("abcdefgh", TIERS)), **SICK, "k": GOLD}.items():
         save(ctx, f"hud/reihe_{letter}", line(outlined(Image.alpha_composite(tint(full, color), shine))))
     full, shine = (sprite(ctx, f"hero/armor/{n}") for n in ("full", "shine"))
@@ -196,22 +197,6 @@ def skull() -> Image.Image:
     return image
 
 
-def plate(width: int, height: int, alpha: int = 150) -> Image.Image:
-    """Der ruhige Grund hinter einer Anzeige, passend zur Schnellleiste: dunkles Glas, außen ein schwarzer Rand mit gestutzten Ecken, innen eine helle Kante oben
-    und links, eine dunkle unten und rechts."""
-    image = Image.new("RGBA", (width, height), (20, 18, 26, alpha))
-    pen = ImageDraw.Draw(image)
-    pen.rectangle((0, 0, width - 1, height - 1), None, (6, 5, 10, 210))
-    pen.line((1, 1, width - 2, 1), (150, 144, 160, 120))
-    pen.line((1, 1, 1, height - 2), (150, 144, 160, 90))
-    pen.line((1, height - 2, width - 2, height - 2), (58, 54, 66, 150))
-    pen.line((width - 2, 2, width - 2, height - 2), (58, 54, 66, 150))
-    for x in (0, width - 1):
-        for y in (0, height - 1):
-            image.putpixel((x, y), (0, 0, 0, 0))
-    return image
-
-
 def patting() -> Image.Image:
     """Die streichelnde Hand (selbst gemalt), fünf Bilder untereinander: Sie senkt sich, drückt sanft und hebt sich wieder."""
     skin, shade, edge, sleeve, gold = (242, 196, 156, 255), (214, 158, 118, 255), (92, 58, 42, 255), (138, 43, 43, 255), (222, 178, 76, 255)
@@ -262,19 +247,14 @@ def draw(ctx) -> None:
         save(ctx, f"slot/{name}", outline)
     # die Heldenleiste
     rows(ctx)
-    for name, back, color in (("erfahrung", (38, 32, 30), GOLD), ("mana", (22, 26, 48), 0x4A9CFF)):
-        save(ctx, f"hud/{name}_rahmen", frame(back))
-        save(ctx, f"hud/{name}_fuellung", filling(color))
+    save(ctx, "hud/erfahrung_rahmen", frame((36, 31, 52), 88, 6))
+    save(ctx, "hud/erfahrung_fuellung", filling(GOLD))
     save(ctx, "hud/ritt_rahmen", frame((44, 28, 18), 71, 6))                  # das Leben eines großen Reittiers
     save(ctx, "hud/ritt_fuellung", filling(0xF0862E))
     beast = Image.alpha_composite(tint(sprite(ctx, "hero/heart/full"), 0xF0862E), sprite(ctx, "hero/heart/shine"))
     save(ctx, "hud/ritt", outlined(beast))
     save(ctx, "hud/hilfe_rahmen", frame((18, 34, 20), 124, 10))               # so weit ist der Helfer (kaw_geschichte.boden)
     save(ctx, "hud/hilfe_fuellung", filling(0x5CD04E))
-    save(ctx, "hud/schatten", Image.new("RGBA", (1, 1), (8, 6, 14, 165)))
-    save(ctx, "hud/plate", plate(leiste.WIDE, leiste.HIGH))
-    save(ctx, "hud/kopf", skull().crop((1, 1, 8, 8)))
-    save(ctx, "hud/frame", plate(18, 18, 215))
     save(ctx, "ability/mana", square(Image.open(ctx.source(f"assets/{MOD}/textures/item/mana_crystal.png")).convert("RGBA"), 16))
     font = ctx.rp / "font/glyph_E3.png"
     ctx._make_room(font)
