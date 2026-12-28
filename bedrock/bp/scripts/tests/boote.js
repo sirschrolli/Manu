@@ -39,7 +39,11 @@ probe("Boote im Urmeer", async ({ ok, equal, player, dimension, at, wait }) => {
         gone = tick;
         break;
       }
-      if (out === undefined && tick > 2 && !me.hasComponent("minecraft:riding")) out = tick;
+      if (out === undefined && tick > 2 && !me.hasComponent("minecraft:riding")) {
+        out = tick;
+        // (er schwimmt fort: Sonst höbe er alles auf, kaum dass es treibt)
+        me.teleport({ x: at.x - 10.5, y: at.y, z: at.z - 10.5 });
+      }
       if (tick % 10 === 0) trace.push([tick, Number(boat.location.y.toFixed(2)), boat.isInWater]);
       await wait(1);
     }

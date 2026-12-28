@@ -9,7 +9,7 @@
 //
 // (Gemessen auf 1.26.71: Einen ganzen Chunk nach Schnee und Eis abzusuchen kostet das Spiel etwa 0,02 ms. Teuer sind nur die Fragen je Fund, und auch die laufen in
 // kleinen Stücken als Auftrag. Alles, was in einem Stück Land schmilzt, schmilzt im selben Augenblick: Das Gerät baut es dann nur einmal neu.)
-import { BlockPermutation, BlockTypes, BlockVolume, ListBlockVolume, system } from "@minecraft/server";
+import { BlockPermutation, BlockVolume, ListBlockVolume, system } from "@minecraft/server";
 import { every, job, report, trail } from "../core/time.js";
 import { chance, randInt } from "../core/vec.js";
 import { season } from "./calendar.js";
@@ -26,13 +26,19 @@ const CALM = 6000;
 /** So viele Stücke weit um jeden Spieler; nach so vielen Funden eine Atempause. */
 const REACH = 8, BREATH = 40;
 
-let layers, over;
+let layers;
 /** Die Schneeschichten nach ihrer Höhe (0 bis 7). */
 const heights = () => (layers ??= Array.from({ length: 8 }, (_, height) => [false, true].map(covered_bit => BlockPermutation.resolve(SNOW, { height, covered_bit }))));
-/** Liegt es obenauf? Dann ist darüber nur Himmel – oder Laub und der Schnee darauf. */
+const ANY = { includePassableBlocks: true, includeLiquidBlocks: true };
+/** Liegt es obenauf? Dann ist darüber nur Himmel – oder Laub und der Schnee darauf. (Dem Spiel mitzugeben, was es übergehen soll, wäre das Vierfache an Zeit.) */
 function bare(dimension, { x, y, z }) {
-  over ??= { includePassableBlocks: true, includeLiquidBlocks: true, excludeTypes: [SNOW, ...BlockTypes.getAll().map(({ id }) => id).filter(isLeaves)] };
-  return !dimension.getBlockAbove({ x, y: y + 1, z }, over);
+  for (let from = y + 1, i = 0; i < 24; i++) {
+    const block = dimension.getBlockAbove({ x, y: from, z }, ANY);
+    if (!block) return true;
+    if (block.typeId !== SNOW && !isLeaves(block.typeId)) return false;
+    from = block.y + 1;
+  }
+  return false;
 }
 /** Ist dieses Eis gefrorenes Wasser? Dann liegt es auf Wasser oder in einer Mulde: Grund darunter und ringsum eingefasst. (Was nicht geladen ist, zählt nicht als Luft.) */
 function frozen(dimension, { x, y, z }) {
