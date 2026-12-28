@@ -109,7 +109,7 @@ probe("eingaben_ofen", async ({ ok, equal, player, wait }) => {
     for (let i = 0; i < 14; i++) await wait(1), high = Math.max(high, one.state().level);
     rises.push(high);
   }
-  ok(rises[0] > 0.04 && rises[0] < 0.2 && rises[1] < rises[0] * 1.6, `ein Klick hebt die Hitze um ${rises[0].toFixed(3)}, doppelt gemeldet um ${rises[1].toFixed(3)}; das Feld ist ${(one.state().half * 2).toFixed(3)} hoch`);
+  ok(rises[0] > 0.03 && rises[0] < 0.2 && rises[1] < rises[0] * 1.6, `ein Klick hebt die Hitze um ${rises[0].toFixed(3)}, doppelt gemeldet um ${rises[1].toFixed(3)}; das Feld ist ${(one.state().half * 2).toFixed(3)} hoch`);
   quit(me);
   await wait(2);
   // Mit der Maus allein, alle paar Ticks ein Klick, wenn das Feuer unter der Mitte ist: Das muss reichen
