@@ -9,6 +9,10 @@ zerfällt. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine Bur
 sie. Aus jedem bleibt ein Ei, aus dem dein eigener Drache schlüpft, und ein Splitter. Bring alle sechs in den Kreis der Steine, öffne
 das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder gemeinsam mit deinen Freunden.
 
+> **1.1.1 – Andere Zeichen.** Nur Bilder: Auf Zauberrad, Magierkreis, Siegeln, Magietisch und den Roben von Beschwörer und Nekromant
+> stehen jetzt frei erfundene Zeichen statt alter Runen, von denen manche die Nationalsozialisten benutzt haben. Schwertwappen, Türen
+> und Fenster zeigen keine Kreuze mehr. Sonst ist nichts anders als in 1.1; beide vertragen sich miteinander.
+
 > **1.1 – Lange Jahreszeiten, Essen aus der Küche, Schloss am Fass.** Gewünscht: „Die Tage zwischen den Jahreszeiten sind viel zu
 > kurz“, „Schnee und Eis schmelzen nicht“, „alle Essens-Sachen über Kochblöcke“, „Fässer mit einem Schloss zuschließen“. Eine
 > **Jahreszeit** dauert jetzt 32 statt 8 Tage, im Frühling **taut** alles in zehn Minuten, und alter Schnee verschwindet, sobald du in die
