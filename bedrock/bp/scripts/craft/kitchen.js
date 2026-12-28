@@ -143,7 +143,7 @@ export async function cook(player, block, d, choice = []) {
   give(player, dishStack(d.id, quality, d.portions));
   served(dimension, at, d.station, quality);
   emit("cooked", { player, id: d.id, quality, world: d.world });
-  if (asPicture(player)) proud(player, block, d, { quality, score, line: [t("kitchen.kingdomsatwar.result", d.portions, dishName(d.id), score)], again: () => showDish(player, block, d, choice) });
+  if (asPicture(player)) proud(player, block, d, { quality, line: [t("kitchen.kingdomsatwar.result", d.portions, dishName(d.id), score)], again: () => showDish(player, block, d, choice) });
   else actionbar(player, QUALITY[quality].color, G.star.repeat(quality), quality ? " " : "", t("kitchen.kingdomsatwar.result", d.portions, dishName(d.id), score), " – ", qualityName(quality));
   return { quality, score, scores };
 }

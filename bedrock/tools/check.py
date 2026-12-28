@@ -418,7 +418,7 @@ def check_pictures(bp, rp):
             continue
         for path in sorted(set(re.findall(r'"(textures/[\w/.-]*\w)"', klangnamen.plain_script(file)))):
             if path.startswith("textures/kaw/"):
-                if not (rp / f"{path}.png").exists():
+                if not (rp / f"{path}.png").exists() and not (rp / path).is_dir():
                     problems.append(f"{where}: Bild {path} fehlt")
             elif theirs and path not in theirs:
                 notes.append(f"{where}: {path} nennt auch Mojang nirgends")

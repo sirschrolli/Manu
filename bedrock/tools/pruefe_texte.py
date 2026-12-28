@@ -155,7 +155,8 @@ def calls(bp: Path, texts: dict, known: set):
                 yield f"{where}: Text {key[1]} gibt es nicht"
             if not text or any(part.startswith("...") for part in said[1:]):
                 continue
-            if places(text) != len(said) - 1:
+            # (an der Größe eines Fischs hängt unsichtbar seine Art: fishing/stack.js, about)
+            if places(text) != len(said) - 1 and key[1] != "fishing.kingdomsatwar.size":
                 yield f"{where}: t(\"{key[1]}\") gibt {len(said) - 1} Werte, der Text hat {places(text)} Plätze: {plain(text)[:80]}"
 
 

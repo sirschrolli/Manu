@@ -1,24 +1,24 @@
-# Stand 28.12.2026, nachmittags – Bedrock 1.0.14 und Java 1.1.1
+# Stand 28.12.2026, abends – Bedrock 1.0.14 und Java 1.1.2
 
 **Sicher:** alles, was auf `phase-1-grundprojekt` liegt. Um 1:20 wurde die Umgebung ausgetauscht; dabei gingen /home/claude/werk (Werkzeuge, Blätter, Java-Entwicklungsumgebung, fertige Pakete), örtliche Zweige (agent/*, wip/*) und der geparkte Anfang der
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
-- **Bedrock 1.0.14** (28.12., 16:49; Commit 113edf64, Kennungen in `bedrock/tools/kaw/ids.json` festgehalten): der Siedlungsrand zum Bauplan wie in Java 1.1.1 (`town/edge.js`). Dazu zwei Kleinigkeiten aus den Gesamtläufen: Wer zu zweit unter Tage ist, trifft nie zwei Kobolde oder Mimiken
-  zugleich (`mobs/beasts/depths.js`: gesucht wird nur für einen der Gruppe), und ein geangelter Fisch kommt vom Lagerfeuer als dieselbe Art zurück (`craft/grill.js`). Umzug von 1.0.13 auf beiden Samen je 139 gut, 0 schlecht. Gegen 1.0.13 haben sich nur sechs Scripts und zwei Texte
-  geändert (`paketvergleich.py`).
-- **Bedrock 1.0.13** (Commit bc6f4c92): dieselben Wünsche wie Java 1.1.
-- **Java 1.1.1** (Commit d5206276, 28.12. mittags; **ersetzt** den ersten Bau von 1.1.1 aus Lauf 52217162140, er wollte die Nummer behalten): der Siedlungsrand zum Bauplan (sein Wunsch von 12:50), andere Zeichen statt der Runen und Kreuze, der Wassereimer beim Nautilus,
-  der Weltenfresser. Gebaut und geprüft von GitHub (`build.yml`, Lauf 52293235490, 1380 Proben), er lädt die JAR selbst von der Seite des Laufs: https://github.com/sirschrolli/Manu/actions/runs/52293235490
-- **Noch nicht geschickt, fertig im Hauptzweig für Bedrock 1.0.15** (erst schicken, wenn mehr zusammenkommt oder er einen Fehler meldet): Die Rätselkarte sucht nie länger als 45 Sekunden (`story/riddle.js`, Commit 6f08c88c, Probe `raetsel` grün auf den Samen 7, 11 und 4711).
-  Vorher brach die Suche wortlos ab, wenn das Land an einer Stelle nicht ankam. Er weiß davon.
+- **Java 1.1.2** (28.12., 21:23; Commit 6a91b05d, Lauf 52375138943, 1382 Spieltests): Am Schmiedeamboss kostet auch das Aufhören, die Zone schrumpft sichtbar und der Zeiger wird schneller (`smithing/ForgeRhythm`, `Forging`); wer einen Gegner in den letzten zwei Minuten selbst
+  traf, bekommt seine Erfahrung auch, wenn eine Wache den letzten Schlag setzt (`hero/KillCredit`). Er lädt die JAR von https://github.com/sirschrolli/Manu/actions/runs/52375138943
+- **Bedrock 1.0.14** (28.12., 16:49; Commit 113edf64, Kennungen in `bedrock/tools/kaw/ids.json` festgehalten): der Siedlungsrand zum Bauplan wie in Java 1.1.1.
+- Davor: Bedrock 1.0.13 (bc6f4c92), Java 1.1.1 (d5206276, Lauf 52293235490).
 
-## Was als Nächstes kommt
-1. Meldet er einen Fehler in 1.0.14 oder 1.1.1: sofort beheben.
+## Woran gerade gearbeitet wird: Bedrock 1.0.15
+Sein Wunsch vom 28.12., 18:11: „Edie minispiele in der Bedrock und Java sind unterschiedlich die sollen gleich sein. Zudem fehlt in der Bedrock noch einiges. Überprüfe alles und mache es besser!!!“ Zehn Helfer (Zweige agent/m-*) haben alle Gebiete mit Java verglichen;
+ihre fertigen Commits sind vollständig im Hauptzweig (seit 21:05 auch die letzten). Um 20:41 hat er alle Helfer gestoppt: **nicht von selbst wieder starten.** Dazu kommen die beiden Änderungen aus Java 1.1.2 (`craft/smith.js`, `core/credit.js`).
+Noch zu tun: Gesamtläufe auf Samen 7 (vA) und 4711 grün bekommen, Fenster und Teilchen ansehen (`fenster.py`, `teilchen.py`), Formeln, Umzug von 1.0.14, `paketvergleich.py`, dann `ausliefern.sh 1.0.15 …`, schicken, `festhalten`.
+
+## Was danach kommt
+1. Meldet er einen Fehler: sofort beheben.
 2. Sagt er „weiter mit 2.0“: Fragerunden 6 bis 16 aus `RUNDEN_2_0.md`, je Runde ein Aufruf von AskUserQuestion (8 Fragen, je 4 Vorschläge, mehrere wählbar).
-3. Offen und klein: Käfige, die vor 1.0.13 hell waren, raten ihre Art, bis einer im Dunkeln kommt; das PIN-Feld geht je Ziffer kurz zu und auf; das verschlossene Fass gibt keinen Komparatorwert; Dorffeste kommen viermal je Jahreszeit (JAVA_NAECHSTE.md, ABGLEICH.md);
-   ein Fußgänger stand in einem von sieben Läufen zwei Sekunden in einem Zauntor und ging dann von selbst weiter (ein Versuch, ihn noch einmal durch die Mitte zu schicken, änderte in je 32 Runden mit und ohne nichts Messbares und blieb darum draußen).
-4. Nur auf dem Gerät zu sehen: PIN-Feld mit Maus und Zifferntasten, Nadel des Wegkompasses, Rucksack mit einem Klick, Tauen beim Näherkommen, die goldene Linie um die Siedlung.
+3. Offen und klein: Käfige, die vor 1.0.13 hell waren, raten ihre Art, bis einer im Dunkeln kommt; das verschlossene Fass gibt keinen Komparatorwert; Dorffeste kommen viermal je Jahreszeit (JAVA_NAECHSTE.md, ABGLEICH.md).
+4. Nur auf dem Gerät zu sehen: PIN-Feld mit Maus und Zifferntasten, Nadel des Wegkompasses, Rucksack mit einem Klick, Tauen beim Näherkommen, die goldene Linie um die Siedlung, Rühren mit der Maus bei stehender Kamera, genaues Halten der Maustaste.
 
 ## Gesamtläufe
 `gesamt.sh NAME GRUPPEN SAMEN` verteilt alle Proben auf Server in der Cloud (je bis 22 Minuten, zwanzig zugleich; für alle Proben 26 Gruppen, sonst reicht die Zeit nicht), `rote.sh NAME` fasst zusammen, `fehlt.py TESTORDNER NAME…` nennt, was die Zeit abschnitt. Auf Samen 4711 bleiben rot, weil die Probe feste Orte des Samens 7 braucht: Endstädte, Insel der Kampfwelt, Chorusgarten.
@@ -31,7 +31,7 @@ gezielt nachgestellt, auf beiden Samen grün). `elf_chronik`, `town_jobs`, `Rät
 aufgeräumt 40,3 MB nach 5 Minuten, 41,1 und 41,7 MB nach 17,5 Minuten. Der Rest ist Abfall, den die Maschine erst später wegräumt. Kein Schritt über 100 ms.
 
 ## Der Nutzer
-Spricht Deutsch, liest am Handy, spielt auf PS5 über einen Realm mit Tastatur und Maus, Freunde auch mit Tastatur. Letzte Worte: 28.12., 15:30 „Dann mach mit der Bedrock weiter“ (darauf kam 1.0.14). Offene Bitten an ihn: Wie schwer fühlen sich Angeln, Kochen,
+Spricht Deutsch, liest am Handy, spielt auf PS5 über einen Realm mit Tastatur und Maus, Freunde auch mit Tastatur. Letzte Worte: 28.12., 20:42 (Fehler am Amboss und bei der Erfahrung, darauf kam Java 1.1.2). Offene Bitten an ihn: Wie schwer fühlen sich Angeln, Kochen,
 Zähmen an? Lagerfeuer als Notlösung (Schalter `campfireCooksFood`, jetzt aus)? Was genau war beim Wegkompass falsch?
 Zu 1.0.12 fragte ich: Geht der Rucksack in der Hand mit EINEM Klick auf? Ist er auf dem Rücken ohne Brustpanzer zu sehen? (keine Antwort)
 Grundsätze von ihm: „Immer weiter bis du fertig bist.“ · „Nutze so viele Agenten wie möglich!“ · „Achte auf deine Limits und mach automatisch weiter“ · „Lieber zu schön als 8 mal Hässlich“ · Bestehende Welten müssen weiterlaufen · schwer, aber nicht zu viel ·
