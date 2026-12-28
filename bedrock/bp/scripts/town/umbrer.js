@@ -2,7 +2,7 @@
 // Mondsilber; jede Ware reicht für ein paar Tausche, dann muss er sie auffüllen. Vor den Schattenwesen weicht er zurück, und wer einen von ihnen
 // angreift, bekommt es mit den Wächtern zu tun. Die Wächter tauschen nicht, sie grüßen nur.
 import { system } from "@minecraft/server";
-import { board, pictured } from "../core/board.js";
+import { ART, board, pictured } from "../core/board.js";
 import { look, lookKeys } from "../core/body.js";
 import { on } from "../core/bus.js";
 import { COINS, count, hand, take } from "../core/coins.js";
@@ -131,7 +131,7 @@ function counter(player, body, offers, own, state) {
   });
   return board(player, "handel", {
     title: t(`entity.kingdomsatwar.umbrer.${jobOf(body)}`), quick: ["davor", "danach", ...offers.map((_, i) => `tausch${i}`).slice(0, OFFERS)], slots: {
-      meldung: state.note && { text: state.note.text, look: 4 }, ...slots, rest: t("kaw.town.trade.barter"), ansehen: "–",
+      kopfbild: { icon: `${ART}gesicht/umbrer_${jobOf(body)}` }, meldung: state.note && { text: state.note.text, look: 4 }, ...slots, rest: t("kaw.town.trade.barter"), ansehen: "–",
       boerse: join("§l", t("gui.kingdomsatwar.town.purse")), ...Object.fromEntries(COINS.map(({ item }, i) => [`geld${2 - i}`, `§r${count(player, item)}`])),
       ...(pages > 1 ? { davor: at > 0 && { run: go({ at: at - 1 }) }, blatt: `${at + 1} / ${pages}`, danach: at < pages - 1 && { run: go({ at: at + 1 }) } } : {}),
     },

@@ -32,6 +32,17 @@ def faces(ctx) -> None:
         Board.made[f"gesicht/{name}"] = skin.crop((u, v, u + size, v + size)).resize((24, 24), Image.NEAREST)
 
 
+def umbrers(ctx) -> None:
+    """Die bleichen Gesichter der Umbrer mit ihren leuchtenden Augen (sieben mal acht Punkte vorn am Kopf)."""
+    home = ctx.source(f"assets/{MOD}/textures/entity/umbrer/seer.png").parent
+    for file in sorted(home.glob("*_glow.png")):
+        name = file.stem.removesuffix("_glow")
+        face = Image.new("RGBA", (8, 8), (24, 18, 34, 255))
+        for part in (home / f"{name}.png", file):
+            face.alpha_composite(Image.open(part).convert("RGBA").crop((7, 39, 14, 47)), (0, 0))
+        Board.made[f"gesicht/umbrer_{name}"] = face.resize((24, 24), Image.NEAREST)
+
+
 def moods() -> None:
     """Ein kleines Gesicht in der Farbe der Stimmung (TownScreen.moodFace): lacht, schaut gleichmütig oder zieht den Mund nach unten."""
     dark = (59, 38, 17, 255)
@@ -482,6 +493,7 @@ def arrow() -> Image.Image:
 # ------------------------------------------------------------------------------------------------------------
 def every(ctx) -> list:
     faces(ctx)
+    umbrers(ctx)
     moods()
     signs()
     boards_war.soldiers(ctx)
