@@ -18,6 +18,7 @@ import { flat } from "../core/vec.js";
 import { particle } from "../core/fx.js";
 import { ARENAS } from "../data/arenas.js";
 import { footing } from "../world/ground.js";
+import { breedKey } from "./breeds.js";
 
 const OWNER = "kaw:owner", OWNER_NAME = "kaw:owner_name";
 const companions = book("kaw:companions", () => ({}));                       // Herr -> { Wesen -> { t, n, d, at, m } }
@@ -39,8 +40,8 @@ export const presentOwner = entity => {
   return owner && alive(owner) && owner.dimension.id === entity.dimension.id && owner.getGameMode() !== "Spectator" ? owner : undefined;
 };
 
-/** Name eines Wesens: der auf seinem Namensschild oder der seiner Art. */
-export const nameOf = entity => entity.nameTag || { translate: entity.localizationKey };
+/** Name eines Wesens: der auf seinem Namensschild oder der seiner Rasse oder Art. */
+export const nameOf = entity => entity.nameTag || { translate: breedKey(entity) ?? entity.localizationKey };
 
 // ------------------------------------------------------------------------------------------- Freund und Feind
 answer("owner", ({ entity }) => written(entity));

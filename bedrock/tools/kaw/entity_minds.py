@@ -50,8 +50,8 @@ TAME = {  # Zähmen: Futter und Aussicht je Versuch
     "carrier_pigeon": (["wheat_seeds", "melon_seeds", "pumpkin_seeds", "beetroot_seeds", "torchflower_seeds", "pitcher_pod"], 0.33), "griffin": (["rabbit", "chicken"], 0.17),
     "giant_turtle": (["seagrass", "kelp"], 0.2)}
 
-#: Reiten: Sitz (x, y, z), Plätze
-RIDE = {"warhorse": [[0, 1.3, -0.2]], "mammoth": [[0, 3.05, 0.1], [0, 3.05, -0.9]], "primeval_elk": [[0, 1.95, -0.1]], "giant_turtle": [[0, 1.05, 0]], "griffin": [[0, 1.55, -0.15]]}
+#: Reiten: Sitz (x, y, z), Plätze. Höhe: ein Fünftel unter dem, was Java `passengerAttachments` nennt – so sitzt auch bei Minecraft der Reiter in beiden Fassungen gleich auf dem Rücken
+RIDE = {"warhorse": [[0, 1.3, -0.2]], "mammoth": [[0, 3.05, 0.1], [0, 3.05, -0.9]], "primeval_elk": [[0, 1.62, -0.1]], "giant_turtle": [[0, 1.05, 0]], "griffin": [[0, 1.55, -0.15]]}
 
 #: Gegenstände, die in Bedrock anders heißen
 ITEMS = {"minecraft:golden_sword": "minecraft:golden_sword"}

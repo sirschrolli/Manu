@@ -55,7 +55,7 @@
         "interact_text": "action.interact.mount",
         "on_rider_enter_event": "kaw:rider_on",
         "on_rider_exit_event": "kaw:rider_off",
-        "seats": [{"position": [0, 1.95, -0.1], "min_rider_count": 0, "max_rider_count": 1, "third_person_camera_radius": 6}]
+        "seats": [{"position": [0, 1.62, -0.1], "min_rider_count": 0, "max_rider_count": 1, "third_person_camera_radius": 6}]
       },
       "minecraft:tamemount": {
         "min_temper": 0,
@@ -89,7 +89,7 @@
         "interact_text": "action.interact.ride.horse",
         "on_rider_enter_event": "kaw:rider_on",
         "on_rider_exit_event": "kaw:rider_off",
-        "seats": [{"position": [0, 1.95, -0.1], "min_rider_count": 0, "max_rider_count": 1, "third_person_camera_radius": 6}]
+        "seats": [{"position": [0, 1.62, -0.1], "min_rider_count": 0, "max_rider_count": 1, "third_person_camera_radius": 6}]
       },
       "minecraft:inventory": {"container_type": "horse", "inventory_size": 16, "restrict_to_owner": false},
       "minecraft:equippable": {

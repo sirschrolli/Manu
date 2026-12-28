@@ -24,7 +24,7 @@ from .attach import file_angles, file_turn
 #: So weit darf eine Ecke höchstens wandern (Sechzehntel eines Blocks), und so viele Gestalten sind erlaubt
 CLOSE, MOST = 0.01, 160
 #: Knochen, die das Spiel selbst anspricht (Gehaltenes, Kopf, Leine, Rüstung am Leib)
-ENGINE = {"root", "head", "hat", "helmet", "body", "waist", "cape", "jacket", "rightarm", "leftarm", "rightleg", "leftleg", "rightitem", "leftitem", "item", "lead", "leash",
+ENGINE = {"root", "head", "hat", "helmet", "body", "waist", "cape", "jacket", "rightarm", "leftarm", "rightleg", "leftleg", "rightitem", "leftitem", "item", "held_item", "lead", "leash",
           "saddle", "rightsleeve", "leftsleeve", "rightpants", "leftpants", "belt", "rightsock", "leftsock", "helmetarmoroffset", "bodyarmoroffset", "leg0", "leg1", "leg2", "leg3"}
 #: Mojangs eigene Bewegungen, die wir an Rüstungen und Schwingen benutzen, und welche Knochen sie anfassen (über die aus `ENGINE` hinaus)
 THEIRS = {"animation.armor.": set(), "animation.elytra.": {"left_wing", "right_wing"}, "controller.animation.elytra.": set()}

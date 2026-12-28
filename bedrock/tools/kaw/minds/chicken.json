@@ -1,6 +1,7 @@
 {
   "component_groups": {
     "kaw:adult": {
+      "minecraft:rideable": {"seat_count": 1, "family_types": ["baby_undead"], "seats": [{"position": [0, 0.48, 0]}]},
       "minecraft:spawn_entity": {
         "entities": [
           {

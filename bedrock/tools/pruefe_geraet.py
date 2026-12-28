@@ -366,7 +366,8 @@ class Checker:
 
     def picture(self, path: str) -> bool:
         plain = re.sub(r"\.(png|tga)$", "", path)
-        return any((self.rp / (plain + end)).is_file() for end in (".png", ".tga", ".texture_set.json")) or plain.lower() in self.their_paths or plain in PICTURES
+        # (die Geschirre der Wolkenqualle nennt keine Liste Mojangs, die Bilder liegen aber in seinem Paket)
+        return any((home / (plain + end)).is_file() for home in (self.rp, SAMPLES / "resource_pack") for end in (".png", ".tga", ".texture_set.json")) or plain.lower() in self.their_paths or plain in PICTURES
 
     def by_the_game(self, d: dict, context) -> set:
         """Variablen, die Mojangs eigene Datei liest, ohne sie zu setzen: Die setzt das Spiel."""

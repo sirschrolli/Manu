@@ -17,8 +17,9 @@ from .rig import rnd
 NAMES = {"right_arm": "rightArm", "left_arm": "leftArm", "right_leg": "rightLeg", "left_leg": "leftLeg"}
 LOOK = "query.property('kingdomsatwar:look')"
 POSES = "query.property('kingdomsatwar:poses')"
-#: Junge, deren eigene Zeichnung (Bild oder Modell) wir übernehmen; bei den Zweibeinern hängt zu viel am Modell der Großen (Rüstung, Haltung)
-OWN_YOUNG = set("deer moon_stag wild_boar horse donkey mule warhorse skeleton_horse zombie_horse squid glow_squid strider sniffer happy_ghast hoglin zoglin".split())
+#: Junge, deren eigene Zeichnung (Bild oder Modell) wir übernehmen; bei den Zweibeinern hängt zu viel am Modell der Großen (Rüstung, Haltung) – nur die jungen Borstlinge sehen in Java
+#: ganz anders aus als die alten: ein Kopf so groß wie der Rest, große Augen, Schlappohren
+OWN_YOUNG = set("deer moon_stag wild_boar horse donkey mule warhorse skeleton_horse zombie_horse squid glow_squid strider sniffer happy_ghast hoglin zoglin piglin zombified_piglin".split())
 CUTOUT, GLOWING, GLASSY = "entity_alphatest", "entity_emissive_alpha", "entity_alphablend"
 
 
@@ -1043,6 +1044,7 @@ class Look:
             # Aufgezeichnet ist ein frisch geschlüpfter Drache: Kopf anderthalbmal so groß, kurzer Hals, kleine Schwingen (DragonModel, „Jungtiere“). Das gehört nur den Jungen
             # und kommt mit der Bewegung „young“ je nach Größe dazu – bis 1.0.7 galt es für alle und bei den Jungen doppelt: Ihre Köpfe stießen auf den Boden
             c = {name: self.full_grown(series) for name, series in c.items()}
+            c["sit"] = self.curled(c["sit"])
         c = {name: series if name.endswith("_air") or name in ("fly", "climb", "dive", "glide") else self.tail_on_ground(series, name == "sit") for name, series in c.items()}
         flying, sits = "query.property('kingdomsatwar:flying')", "query.property('kingdomsatwar:mode') == 1"
         air = flying if tamed else f"{pose_on(0)}"
@@ -1160,6 +1162,17 @@ class Look:
             if isinstance(out.get(part), dict):
                 even = lambda v: [x / factor for x in v] if isinstance(v, list) else v / factor  # noqa: B023, E731
                 out[part] = {k: even(v) if k in axes else v for k, v in out[part].items()}
+        return out
+
+    def curled(self, series, more=0.06):
+        """Im Sitzen legt sich der Schwanz um den Leib: seit Java 1.1 enger als in der Aufzeichnung (DragonEntityMotion.sit: 0,36 statt 0,3 Bogenmaß an jedem Glied nach dem ersten)."""
+        if not isinstance(series, dict):
+            return series
+        out = dict(series)
+        for part in out:
+            if re.fullmatch(r"tail[2-9]", part) and isinstance(out[part], dict):
+                turn = out[part].get("ry", 0.0)
+                out[part] = {**out[part], "ry": [x + more for x in turn] if isinstance(turn, list) else turn + more}
         return out
 
     def tail_on_ground(self, series, lies=False, ground=23.8):

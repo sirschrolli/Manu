@@ -1,6 +1,21 @@
 {
-  "components": {"minecraft:behavior.tempt": {"items": ["minecraft:carrot", "minecraft:potato", "minecraft:beetroot", "minecraft:carrot_on_a_stick"]}},
+  "components": {
+    "minecraft:behavior.tempt": {"items": ["minecraft:carrot", "minecraft:potato", "minecraft:beetroot", "minecraft:carrot_on_a_stick"]},
+    "minecraft:damage_sensor": {
+      "triggers": [
+        {
+          "on_damage": {
+            "filters": {"all_of": [{"test": "is_family", "subject": "other", "value": "lightning"}, {"test": "is_difficulty", "operator": "!=", "value": "peaceful"}]},
+            "event": "kaw:struck",
+            "target": "self"
+          },
+          "deals_damage": "no"
+        }
+      ]
+    }
+  },
   "component_groups": {
+    "kaw:pigman": {"minecraft:transformation": {"into": "minecraft:zombie_pigman", "transformation_sound": "mob.pig.death", "delay": 0.5}},
     "kaw:bare": {
       "minecraft:interact": {
         "interactions": [
@@ -81,6 +96,7 @@
       ]
     },
     "minecraft:entity_born": {"add": null, "sequence": [{"randomize": [{"weight": 9}, {"weight": 1, "trigger": "kaw:breed_here"}]}, {"add": {"component_groups": ["kaw:baby", "kaw:bare"]}}]},
+    "kaw:struck": {"add": {"component_groups": ["kaw:pigman"]}},
     "kaw:saddle_on": {"remove": {"component_groups": ["kaw:bare"]}, "add": {"component_groups": ["kaw:saddled"]}},
     "kaw:saddle_off": {"remove": {"component_groups": ["kaw:saddled"]}, "add": {"component_groups": ["kaw:bare"]}}
   }
