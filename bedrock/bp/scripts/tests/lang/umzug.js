@@ -22,6 +22,7 @@ import { call, companionsOf, openCompanions, owns } from "../../companions/bond.
 import { stateOf } from "../../companions/dragon/data.js";
 import { command } from "../../companions/dragon/index.js";
 import { magicOf, runeOf } from "../../craft/pieces.js";
+import { days, season } from "../../events/calendar.js";
 import { isVampire } from "../../events/vampire/state.js";
 import { goal, isMap } from "../../finds/maps.js";
 import { BAG, contents, takeFish, totalOf } from "../../fishing/bag.js";
@@ -101,6 +102,8 @@ probe("Umzug von der alten Fassung", async ({ ok: count, player, dimension, wait
   await world.tickingAreaManager.createTickingArea("umzug_ring", { dimension, from: { x: RING.x - 32, y: 0, z: RING.z - 32 }, to: { x: RING.x + 32, y: 0, z: RING.z + 32 } });
   const { me: bert } = await player({ name: "Bert", at: { x: RING.x + 6.5, y: 120, z: RING.z + 0.5 }, id: heirs.Bert.id });
   equal(bert.id, heirs.Bert.id, "Bert kommt mit seiner Kennung");
+  // Bis 1.0.12 hatte jede Jahreszeit acht Tage, jetzt sind es 32 – die laufende geht an derselben Stelle weiter
+  equal([season(), days()], [before["kaw:events"]?.memory?.season?.last, 32], "die Jahreszeit springt nicht");
   for (const me of [anna, bert]) me.addEffect("resistance", 1000000, { amplifier: 255, showParticles: false });
   await wait(100);
 
