@@ -34,6 +34,7 @@ export function gain(player, drops) {
     const a = (i / 14) * Math.PI * 2;
     particle(dimension, "dust", { x: at.x + Math.cos(a) * 1.5, y: at.y + 0.3, z: at.z + Math.sin(a) * 1.5 }, { count: 2, spread: { x: 0.1, y: 0.25, z: 0.1 }, color: i % 3 ? 0xb0142a : 0x5a0610, size: 0.9 });
   }
+  particle(dimension, "crimson_spore", { ...at, y: at.y + 0.3 }, { count: 20, spread: { x: 1.2, y: 0.3, z: 1.2 } });
   titleFor(player, ["§4", t("vampire.kingdomsatwar.path.title", level)], ["§7", t("kaw.events.vampire.path_hint")], { fadeIn: 5, stay: 45, fadeOut: 20 });
   tell(player, "§4§l", t("vampire.kingdomsatwar.path.level_up", level));
   tell(player, "§7", t("kaw.events.vampire.path_hint"));
