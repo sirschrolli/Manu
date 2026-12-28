@@ -17,11 +17,11 @@ import { book } from "../core/store.js";
 import { actionbar, join, t, tell } from "../core/text.js";
 import { every, job } from "../core/time.js";
 import { dist, flat, pick } from "../core/vec.js";
-import { HURRY, RUN, STROLL, WALK, standNear, standable, stopWalk, walkTo } from "../core/walk.js";
+import { HURRY, RUN, STROLL, WALK, standNear, standable, stopWalk, walkAlong, walkTo } from "../core/walk.js";
 import { mapTo } from "../finds/maps.js";
 import { talk } from "../craft/talk.js";
 import { eagerly } from "../world/climate.js";
-import { shelter } from "../war/fuse.js";
+import { LEAP, shelter } from "../war/fuse.js";
 import { groundAt } from "../world/ground.js";
 import { attack, gesture, hold, rest, say, serve, serving, sleepIn, titled, welcome } from "./people.js";
 import { beds, claims, free, RANGE, REGISTER, registers } from "./inn.js";
@@ -426,10 +426,11 @@ function* service(body) {
         look = tick + 10;
         foe = foeFor(body, lord);
       }
-      const far = dist(lord.location, entity.location), danger = shelter(entity, (body.fuse ??= {}));
+      const far = dist(lord.location, entity.location), danger = shelter(entity, (body.fuse ??= {}), foe && { id: foe.id, at: (body.swing ?? 0) - SWING });
       if (danger) {
         // (ein Creeper zischt: erst fort, dann weiterkämpfen)
-        if (danger.spot) walkTo(entity, danger.spot, { speed: RUN * 1.2, reach: 0.8 });
+        if (danger.way) walkAlong(entity, danger.way, { speed: LEAP, reach: 0.8 });
+        else if (danger.spot) walkTo(entity, danger.spot, { speed: LEAP, reach: 0.8, jump: false });
         else {
           stopWalk(entity);
           face(entity, danger.creeper.location);
@@ -449,7 +450,7 @@ function* service(body) {
         const life = health(entity);
         if (tick % 60 < 5 && life.currentValue < life.effectiveMax) life.setCurrentValue(Math.min(life.effectiveMax, life.currentValue + 1));
       }
-      yield foe || danger ? 4 : 5;
+      yield foe?.typeId === CREEPER || danger ? 2 : foe ? 4 : 5;
     }
   } finally {
     if (entity.isValid) {

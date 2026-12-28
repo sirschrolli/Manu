@@ -90,32 +90,16 @@ export function contents({ theme, mastery }, kind, floor, power = 0, tell = unde
 }
 
 /**
- * Was das Glück beim ersten Öffnen dazugibt: Gefüllt wurde die Truhe schon, als ihr Raum entstand, und da wusste noch niemand, wer sie öffnet. Weniger wäre
- * weggefallen und weniger geschrumpft, mitunter gibt es einen zweiten Griff und einen Glücksfund.
+ * Das Glück beim ersten Öffnen: Gefüllt wurde die Truhe schon, als ihr Raum entstand, und da wusste noch niemand, wer sie öffnet. Wer Glück hat, findet darum, was seines hergibt – genau
+ * wie in Java, wo erst beim Öffnen gezogen wird. Was man für den Fortgang braucht, hängt nicht am Glück und bleibt, wo es liegt.
  */
-export function bless({ theme, mastery }, kind, floor, container, power, tell) {
+export function bless(dungeon, kind, floor, container, power, tell) {
   if (power <= 0 || EARNED.has(kind)) return;
-  const was = mildness(mastery, floor), mild = mildness(mastery, floor, power), more = kept(mild) / kept(was) - 1;
-  // (gerechnet wird je Sorte, denn die Stapel liegen geteilt; was es nur einmal gibt, war nie mehr)
-  const sorts = new Map(), extra = [];
   for (let i = 0; i < container.size; i++) {
     const stack = container.getItem(i);
-    if (!stack || stack.maxAmount < 2 || needed(stack)) continue;
-    const sort = sorts.get(stack.typeId) ?? { stack, sum: 0 };
-    sort.sum += stack.amount;
-    sorts.set(stack.typeId, sort);
+    if (marked(stack) && !needed(stack)) container.setItem(i);
   }
-  for (const { stack, sum } of sorts.values()) {
-    const amount = sum > 1 ? Math.floor(sum * more + Math.random()) : 0;
-    if (!amount) continue;
-    stack.amount = Math.min(stack.maxAmount, amount);
-    extra.push(stack);
-  }
-  const spared = pulls(kind, theme, floor, mastery).filter(stack => Math.random() < lost(stack, was) - lost(stack, mild));
-  const second = Math.random() < secondRoll(power) ? again(kind, theme, floor) : [], found = Math.random() < luckyFind(power) ? finds() : [];
-  spared.push(...second.filter(stack => Math.random() >= lost(stack, mild)));
-  add(container, [...extra, ...spared.map(stack => shrink(stack, mild)), ...found].map(mark));
-  if (second.length || found.length) tell?.(second.length > 0, found.length > 0);
+  fill(container, contents(dungeon, kind, floor, power, tell).filter(stack => !needed(stack)));
 }
 /** Sagt dem Finder, dass ihm das Glück hold war. `at`: die Ecke des Blocks (oder wo die Beute fiel). */
 export const lucky = (player, dimension, at) => (second, found) => announce(player, dimension, { x: at.x + 0.5, y: at.y + 1.2, z: at.z + 0.5 }, second, found);

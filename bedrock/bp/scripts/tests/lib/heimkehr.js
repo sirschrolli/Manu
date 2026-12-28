@@ -66,7 +66,8 @@ export async function parade(t, names, { x, z = 0, down = 55, side = 100 }) {
   }
   const awake = bosses.filter((boss, i) => ok(boss?.fighting, `${names[i]}: erwacht nicht (${boss?.state})`));
   await outcast(t, awake, { down }, { each: hold });
-  await outcast(t, awake, { side }, { each: hold });
+  // (hundert Blöcke daneben hat sich ein Drache noch nicht verirrt: Er fliegt selbst zurück, und das dauert)
+  await outcast(t, awake, { side }, { most: 300, each: hold });
   for (const boss of bosses) if (boss?.valid) boss.leave();
   far.clean();
   field.clean();

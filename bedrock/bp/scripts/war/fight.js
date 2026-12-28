@@ -49,11 +49,11 @@ function melee(f, now) {
     f.cool = now + PAUSE;
     if (f.shield > now) lower(f, now, type.bearer ? 8 + randInt(0, 7) : 20 + randInt(0, 19));      // Schild runter zum Zuschlagen
     strike(f, target);
+    f.hit = { id: target.id, at: now };                                    // (für die Lunte eines Creepers, fuse.js)
     return FIGHT;
   }
   const near = reach + (kindOf(f.entity).wide + kindOf(target).wide) / 2 - 0.15;
-  // wer den Schild hebt, geht langsamer
-  const speed = pace(type.speed, (f.shield > now ? 0.75 : 1.15) * (f.haste ?? 1)), via = f.mind.via?.(f, target, now);
+  const speed = pace(type.speed, 1.15 * (f.haste ?? 1)), via = f.mind.via?.(f, target, now);
   if (!via && isBarred(f, target.id, target.location)) return f.mind.giveUp(f, true), FIGHT;     // ein Kamerad hat es schon versucht
   if ((via ? go(f, via, { speed, reach: 1.6, up: 3 }) : go(f, target, { speed, reach: near, up: 1.6 })) === "stuck") f.mind.giveUp(f, true);
   return FIGHT;

@@ -142,7 +142,9 @@ probe("Reste: Asche und Finsternis", async ({ ok, equal, player, dimension, at, 
     await jump(d, 7000, wait, 45);
     home(ada);
     await wait(45);
-    equal([sight(ada), sight(bodo)], [CLEAR, CLEAR], "nach der Finsternis ist es für beide wieder hell");
+    // (der Dunst der Jahreszeit darf bleiben: Der Tag der Finsternis liegt je nach Welt im Herbst)
+    const season = /^(kingdomsatwar:event_)?(spring|summer|autumn|winter)_\d$/, plain = me => [fogs(me).filter(name => !season.test(name)), fogOf(me).replace(season, ""), veilOf(me)];
+    equal([plain(ada), plain(bodo)], [CLEAR, CLEAR], "nach der Finsternis ist es für beide wieder hell");
   } finally {
     [ada, bodo].forEach(home);
     dimension.runCommand(`fill ${at.x - 16} ${at.y} ${at.z - 16} ${at.x + 16} ${at.y + 3} ${at.z + 16} air`);
