@@ -18,6 +18,18 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+try:                                                      # liest JSON fünfmal so schnell (ein Bau liest sechzehntausend Dateien); ohne geht es auch
+    import orjson
+    slowly = json.loads
+
+    def loads(text, **how):
+        try:
+            return slowly(text, **how) if how else orjson.loads(text)
+        except orjson.JSONDecodeError:                    # Kommentare, NaN, riesige Zahlen: dann eben gründlich
+            return slowly(text, **how)
+    json.loads = loads
+except ImportError:
+    pass
 from kaw.common import Context  # noqa: E402
 
 # Reihenfolge zählt: Wer Bilder, Texte oder Kennungen anmeldet, kommt vor „finish“

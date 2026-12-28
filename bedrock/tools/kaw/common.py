@@ -1,4 +1,5 @@
 """Was alle Umwandler brauchen: Quellen, Ziel, Bilder, Texte, Schreiben von JSON."""
+import bisect
 import hashlib
 import io
 import json
@@ -139,13 +140,17 @@ class Context:
         kommen danach darüber – so prüft man Scripts in Sekunden, ohne jedes Mal alle Wesen neu zu zeichnen."""
         _keep_base_clean()
         for pack, target in (("bp", self.bp), ("rp", self.rp)):
-            for file in (base / pack).rglob("*"):
-                relative = file.relative_to(base / pack)
-                if not file.is_file() or relative.parts[:2] in (("scripts", "tests"), ("scripts", "schau")):
-                    continue
-                (target / relative).parent.mkdir(parents=True, exist_ok=True)
-                os.link(file, target / relative)
-                self.from_base.add(target / relative)
+            root = str(base / pack)
+            for folder, folders, names in os.walk(root):               # (als Text statt mit Path: dreißigtausend Dateien in einer statt in zwanzig Sekunden)
+                inside = os.path.relpath(folder, root)
+                if inside == "scripts":
+                    folders[:] = [f for f in folders if f not in ("tests", "schau")]
+                there = str(target) if inside == "." else os.path.join(str(target), inside)
+                if names:
+                    os.makedirs(there, exist_ok=True)
+                for name in names:
+                    os.link(os.path.join(folder, name), os.path.join(there, name))
+                    self.from_base.add(Path(there, name))
         load = lambda path: json.loads((self.rp / path).read_text(encoding="utf-8")) if (self.rp / path).exists() else {}
         self.item_textures.update(load("textures/item_texture.json").get("texture_data", {}))
         self.terrain_textures.update(load("textures/terrain_texture.json").get("texture_data", {}))
@@ -538,6 +543,18 @@ class Context:
             found[kind] = sorted(i for i in ids if f'{kind}("{i}"' not in code)
         self.write("bp", "scripts/data/stubs.js", f"// Erzeugt (nur Probefassung).\nexport const STUBS = {json.dumps(found)};\n")
 
+    @cached_property
+    def _java_keys(self) -> list:
+        return sorted(self.java_lang["de_DE"])
+
+    def java_keys(self, start: str) -> list:
+        """Alle Schlüssel der Java-Mod, die so beginnen (dreißigtausend stehen in Reihe: nachschlagen statt durchgehen)."""
+        keys, at, found = self._java_keys, bisect.bisect_left(self._java_keys, start), []
+        while at < len(keys) and keys[at].startswith(start):
+            found.append(keys[at])
+            at += 1
+        return found
+
     def borrow_texts(self, file: Path) -> None:
         """Übernimmt Texte der Java-Mod: je Zeile „präfix.*“, ein einzelner Schlüssel oder „neuer.name = java.schlüssel“ (auch mit * am Ende)."""
         for line in file.read_text(encoding="utf-8").splitlines():
@@ -547,7 +564,7 @@ class Context:
             new, _, old = (x.strip() for x in line.partition("="))
             old = old or new
             if old.endswith("*"):
-                found = [k for k in self.java_lang["de_DE"] if k.startswith(old[:-1])]
+                found = self.java_keys(old[:-1])
                 if not found:
                     self.warn(f"{file.name}: nichts beginnt mit {old}")
                 for key in found:
@@ -583,8 +600,8 @@ class Context:
                 if len(pieces) < 2 or len(pieces[0]) < 10 or pattern not in said and len(pieces[0]) < 24 and len(pieces[-1]) < 3:
                     continue
                 fits = re.compile(".+".join(map(re.escape, pieces)))
-                for key in java:
-                    if key.startswith(pieces[0]) and key not in ours and fits.fullmatch(key):
+                for key in self.java_keys(pieces[0]):
+                    if key not in ours and fits.fullmatch(key):
                         borrowed += self.text_from(key, key)
         if borrowed:
             print(f"Texte nachgeholt, die ein Script sagt: {borrowed}")

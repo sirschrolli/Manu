@@ -1,6 +1,11 @@
 """Der letzte Schliff an allen Texten, gleich woher sie kommen (aus der Java-Mod, von Hand oder erzeugt): amerikanisches Englisch wie im Spiel selbst, ein Name
 für eine Sache, gerade Anführungszeichen werden typografische. tools/pruefe_texte.py meldet, was hier noch fehlt."""
+import hashlib
+import os
+import pickle
 import re
+import tempfile
+from pathlib import Path
 
 #: Britisch -> amerikanisch, je Wortstamm (en_US heißt „armor“ und „color“, wie bei Minecraft). Groß- und Kleinschreibung bleibt.
 STEMS = {
@@ -122,10 +127,40 @@ def singles(ctx) -> list:
     return sorted(keys)
 
 
+class Known(dict):
+    """Schon geschliffene Texte, über den Bau hinaus gemerkt (KAW_CACHE): Fünfzigtausend zu schleifen dauert eine halbe Minute, und von einem Bau zum nächsten ändern sich hundert. Hängt an
+    dieser Datei: Ändert sich eine Regel, wird alles neu geschliffen."""
+
+    def __init__(self):
+        super().__init__()
+        folder = Path(os.environ.get("KAW_CACHE") or Path(tempfile.gettempdir()) / "kaw_cache")
+        self.file = folder / f"wortlaut_{hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:12]}.pickle"
+        try:
+            self.update(pickle.loads(self.file.read_bytes()))
+        except (OSError, EOFError, pickle.UnpicklingError):
+            pass
+        self.before = len(self)
+
+    def __missing__(self, what):
+        code, named, text = what
+        self[what] = found = finish("item.kingdomsatwar.x" if named else "", text, code)
+        return found
+
+    def keep(self) -> None:
+        if len(self) == self.before:
+            return
+        self.file.parent.mkdir(parents=True, exist_ok=True)
+        part = self.file.with_suffix(f".{os.getpid()}")
+        part.write_bytes(pickle.dumps(dict(self), protocol=5))
+        os.replace(part, self.file)
+
+
 def run(ctx) -> None:
     from .itemtext import WORDS                                                      # „Rechtsklick“ und „Schleichen“ in den Beschreibungen: Die Fenster zeigen sie Zeile für Zeile
+    known = Known()
     for code, texts in ctx.lang.items():
         for key in [key for key in texts if key.startswith("lore.")]:
             for pattern, word in WORDS[code]:
                 texts[key] = re.sub(pattern, word, texts[key])
-        texts.update({key: better for key, text in texts.items() if (better := finish(key, text, code)) != text})
+        texts.update({key: better for key, text in texts.items() if (better := known[code, bool(NAMES.match(key)), text]) != text})
+    known.keep()
