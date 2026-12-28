@@ -8,7 +8,7 @@ import { ask } from "../../core/bus.js";
 import { withLoaded } from "../../world/load.js";
 import { watch } from "../../world/pace.js";
 import { realmOf } from "../../worlds/realms.js";
-import { pieceNow, settled } from "../../worlds/settle.js";
+import { ensure, pieceOf, settled } from "../../worlds/settle.js";
 import { probe } from "../lib/probe.js";
 
 const spent = new Map();
@@ -47,13 +47,15 @@ probe("Last in der Tiefe", async ({ ok, player, wait }) => {
     await ask("travel", { player: me, to: realm.id, at: { x, y: 90, z } });
     people.push({ me, x, z });
   }
+  // (sie landen vielleicht ein Stück weiter weg: Das Land hier entsteht dann nur auf Wunsch)
+  for (const [x, z] of places) await Promise.race([ensure(realm, x, z, 72), wait(2400)]);
   const all = () => places.every(([x, z]) => [-1, 0, 1].every(a => [-1, 0, 1].every(b => settled(realm, x + a * 64, z + b * 64))));
-  for (let i = 0; i < 240 && !all(); i++) await wait(20);
-  ok(all(), "das Land ist nach vier Minuten nicht fertig");
+  for (let i = 0; i < 60 && !all(); i++) await wait(20);
+  ok(all(), "das Land ist nicht fertig geworden");
   const inside = async (k, fn) => (k < 0 ? fn() : withLoaded(dimension, { x0: people[k].x - 40, z0: people[k].z - 56, x1: people[k].x + 72, z1: people[k].z + 56 }, () => inside(k - 1, fn), `probe${k}`));
   await inside(3, async () => {
     for (const p of people) {
-      const piece = pieceNow(realm, p.x >> 6, p.z >> 6);
+      const piece = await pieceOf(realm, p.x >> 6, p.z >> 6);                     // (im Gedächtnis sind nur die letzten achtzig)
       p.sole = piece.layers[0].low[(p.x - piece.X) * 64 + p.z - piece.Z];
       dimension.fillBlocks(new BlockVolume({ x: p.x - 1, y: p.sole + 2, z: p.z - 1 }, { x: p.x + 1, y: p.sole + 5, z: p.z + 1 }), "minecraft:air");
       p.me.teleport({ x: p.x + 0.5, y: 150, z: p.z + 0.5 });

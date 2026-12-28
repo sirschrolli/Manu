@@ -235,9 +235,13 @@ Bedrock erlaubt eigenen Welten ohne Experiment nur den leeren Erzeuger und ein e
 - **Etwas hinzufügen**: `adorn("Name", function* (realm, piece) { … })` aus `settle.js` läuft für jede fertige Scholle. Es liest die Welt nicht, sondern
   nimmt Höhen und Haut aus `piece.layers`. Wo ein Bauwerk steht, ist `piece.taken[säule]` gesetzt.
 
-Anders als in Java: Der Boden ist nur so dick, wie man gräbt (Feenreich und Schattenwelt mindestens 14 Schichten, Urmeer 7), darunter liegt Grundgestein.
-Das Urmeer ist flacher, weil Wasser auf Bedrock mehr als doppelt so viel kostet wie Stein. Die schwebenden Inseln der Schattenwelt hängen tiefer (Höhe 172),
-sonst lägen sie hinter dem Dunst. Höhlen gibt es dort nicht. Der Abgrund besteht aus drei gewellten Lagen statt aus einem Raum voller Rauschen.
+- **Tiefe** (`worlds/depths.js`, `worlds/hollows.js`; Schalter `worlds/deepens.js`): Gelegt wird das Land zuerst nur so dick, wie man es sieht (Feenreich und Schattenwelt 14
+  Schichten, Urmeer 7), darunter Grundgestein als Sohle. Ist der Schalter an und geht jemand unter die Erde, wächst um ihn herum Chunk für Chunk der Fels darunter nach, bis auf
+  Javas Grund, in der Schattenwelt mit Höhlen; dann fällt die alte Sohle. Gesetzt wird nur in Luft, jeder Chunk genau einmal (vermerkt durch einen Block Grundgestein unter dem
+  neuen Grund). Eingänge und Öffnungen in den Wänden der Abgründe entstehen nur zusammen mit neuem Land. Ist er aus, bleibt es bei der Sohle, ohne Höhlen.
+
+Anders als in Java: Das Urmeer ist flacher, weil Wasser auf Bedrock mehr als doppelt so viel kostet wie Stein. Die schwebenden Inseln der Schattenwelt hängen tiefer (Höhe 172),
+sonst lägen sie hinter dem Dunst. In den tiefsten Höhlen steht keine Lava. Der Abgrund besteht aus drei gewellten Lagen statt aus einem Raum voller Rauschen.
 
 ## Was es kostet (gemessen auf dem Server 1.26.71)
 
