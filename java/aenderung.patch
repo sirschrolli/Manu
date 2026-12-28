@@ -1,3 +1,29 @@
+diff --git a/src/generated/resources/assets/kingdomsatwar/lang/de_de.json b/src/generated/resources/assets/kingdomsatwar/lang/de_de.json
+index 56ee4e6e..5b8da87a 100644
+--- a/src/generated/resources/assets/kingdomsatwar/lang/de_de.json
++++ b/src/generated/resources/assets/kingdomsatwar/lang/de_de.json
+@@ -14344,6 +14344,8 @@
+   "gui.kingdomsatwar.town.discount": "Bürger-Rabatt: %s %%",
+   "gui.kingdomsatwar.town.dismiss": "%s entlassen",
+   "gui.kingdomsatwar.town.dismiss_confirm": "Nochmal klicken, um %s zu entlassen",
++  "gui.kingdomsatwar.town.edge": "Rand von %s",
++  "gui.kingdomsatwar.town.edge_over": "Ragt über den Rand hinaus",
+   "gui.kingdomsatwar.town.export": "Als Schematik ablegen",
+   "gui.kingdomsatwar.town.export.done": "Als Schematik abgelegt: %s",
+   "gui.kingdomsatwar.town.export.failed": "%s ließ sich nicht ablegen",
+diff --git a/src/generated/resources/assets/kingdomsatwar/lang/en_us.json b/src/generated/resources/assets/kingdomsatwar/lang/en_us.json
+index abe4539d..f0229311 100644
+--- a/src/generated/resources/assets/kingdomsatwar/lang/en_us.json
++++ b/src/generated/resources/assets/kingdomsatwar/lang/en_us.json
+@@ -14344,6 +14344,8 @@
+   "gui.kingdomsatwar.town.discount": "Citizen discount: %s %%",
+   "gui.kingdomsatwar.town.dismiss": "Dismiss %s",
+   "gui.kingdomsatwar.town.dismiss_confirm": "Click again to dismiss %s",
++  "gui.kingdomsatwar.town.edge": "Edge of %s",
++  "gui.kingdomsatwar.town.edge_over": "Reaches beyond the edge",
+   "gui.kingdomsatwar.town.export": "Save as schematic",
+   "gui.kingdomsatwar.town.export.done": "Saved as schematic: %s",
+   "gui.kingdomsatwar.town.export.failed": "Could not save %s",
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/architect/ArchitectClient.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/architect/ArchitectClient.java
 index 5650a122..feb5dd90 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/architect/ArchitectClient.java
@@ -71,10 +97,10 @@ index 5650a122..feb5dd90 100644
                  .setAlwaysOnTop();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/architect/TownEdgeLine.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/architect/TownEdgeLine.java
 new file mode 100644
-index 00000000..99edb7b1
+index 00000000..34f55369
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/architect/TownEdgeLine.java
-@@ -0,0 +1,245 @@
+@@ -0,0 +1,259 @@
 +package io.github.sirschrolli.kingdomsatwar.client.architect;
 +
 +import io.github.sirschrolli.kingdomsatwar.economy.town.TownEdge;
@@ -117,12 +143,18 @@ index 00000000..99edb7b1
 +    private static final double APPEARS = 350.0;
 +    /** Länge eines Stücks der Linie: Auf dem kleinsten Kreis weicht die Sehne keine vier Hundertstel vom Bogen ab. */
 +    private static final double PIECE = 3.0;
-+    /** Der Schleier: Streifen übereinander, jeder blasser als der darunter (Oberkante in Blöcken, Deckkraft). */
-+    private static final double[] VEIL = {0.45, 1.0, 1.7};
-+    private static final int[] VEIL_ALPHA = {0x4C, 0x2A, 0x12};
++    /** So weit (Blöcke) liegt sie über dem Boden, und so breit (Bildpunkte) ist sie. */
++    private static final double LIFT = 0.05;
++    private static final float WIDTH = 4.0f;
++    /** Der Schleier über ihr: Streifen übereinander, jeder blasser als der darunter (Oberkante in Blöcken, Deckkraft). */
++    private static final double[] VEIL = {0.25, 0.55, 0.9, 1.3, 1.75};
++    private static final int[] VEIL_ALPHA = {0x48, 0x34, 0x22, 0x13, 0x08};
 +
-+    /** Ein Stück der Linie von (ax, az) nach (bx, bz), flach auf der Höhe {@code y}. {@code joined}: Das vorige Stück endet, wo dieses beginnt. */
-+    private record Piece(double ax, double az, double bx, double bz, double y, boolean joined) {}
++    /**
++     * Ein Stück der Linie: an beiden Enden die Punkte vom Boden bis zur Oberkante des Schleiers. {@code step}: Hier kam das vorige Stück auf einer anderen Höhe an, und
++     * die Linie geht senkrecht weiter.
++     */
++    private record Piece(Vec3[] left, Vec3[] right, @Nullable Vec3 step) {}
 +
 +    private static @Nullable TownEdgePayload edge;
 +    private static @Nullable ResourceKey<Level> dimension;
@@ -164,25 +196,21 @@ index 00000000..99edb7b1
 +            return;
 +        }
 +        double appeared = Math.min(1.0, (System.currentTimeMillis() - since) / APPEARS);
-+        Piece before = null;
 +        for (Piece p : line) {
-+            double strength = appeared * Math.min(1.0, (FAR - Math.hypot((p.ax() + p.bx()) / 2.0 - camera.x, (p.az() + p.bz()) / 2.0 - camera.z)) / FADE);
-+            if (strength > 0.02) {
-+                double y = p.y() + 0.05;
-+                Gizmos.line(new Vec3(p.ax(), y, p.az()), new Vec3(p.bx(), y, p.bz()), gold(0xFF, strength), 4.0f);
-+                if (p.joined() && before != null && Math.abs(before.y() - p.y()) > 0.05) {
-+                    // eine Stufe: Die Linie geht senkrecht mit
-+                    Gizmos.line(new Vec3(p.ax(), before.y() + 0.05, p.az()), new Vec3(p.ax(), y, p.az()), gold(0xFF, strength), 4.0f);
-+                }
-+                double low = y;
-+                for (int i = 0; i < VEIL.length; i++) {
-+                    double high = y + VEIL[i];
-+                    Gizmos.rect(new Vec3(p.ax(), low, p.az()), new Vec3(p.bx(), low, p.bz()), new Vec3(p.bx(), high, p.bz()), new Vec3(p.ax(), high, p.az()),
-+                            GizmoStyle.fill(gold(VEIL_ALPHA[i], strength)));
-+                    low = high;
-+                }
++            Vec3[] left = p.left();
++            Vec3[] right = p.right();
++            double away = Math.hypot((left[0].x + right[0].x) / 2.0 - camera.x, (left[0].z + right[0].z) / 2.0 - camera.z);
++            double strength = appeared * Math.min(1.0, (FAR - away) / FADE);
++            if (strength <= 0.02) {
++                continue;
 +            }
-+            before = p;
++            Gizmos.line(left[0], right[0], gold(0xFF, strength), WIDTH);
++            if (p.step() != null) {
++                Gizmos.line(p.step(), left[0], gold(0xFF, strength), WIDTH);
++            }
++            for (int i = 0; i < VEIL.length; i++) {
++                Gizmos.rect(left[i], right[i], right[i + 1], left[i + 1], GizmoStyle.fill(gold(VEIL_ALPHA[i], strength)));
++            }
 +        }
 +        name(player, e);
 +    }
@@ -221,7 +249,8 @@ index 00000000..99edb7b1
 +        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 +        List<Piece> pieces = new ArrayList<>();
 +        boolean open = false;
-+        boolean joined = false;
++        // die Höhe, auf der das vorige Stück hier ankam (keine: Die Linie fängt gerade erst an)
++        double arrived = Double.NaN;
 +        double ax = 0.0;
 +        double az = 0.0;
 +        double y = 0.0;
@@ -236,10 +265,10 @@ index 00000000..99edb7b1
 +            if (Math.hypot(x - viewer.x, z - viewer.z) > FAR + 12.0) {
 +                // zu weit weg, um es zu sehen
 +                if (open) {
-+                    pieces.add(new Piece(ax, az, px, pz, y, joined));
++                    pieces.add(piece(ax, az, px, pz, y, arrived));
 +                }
 +                open = false;
-+                joined = false;
++                arrived = Double.NaN;
 +                continue;
 +            }
 +            int bx = Mth.floor(x);
@@ -256,18 +285,18 @@ index 00000000..99edb7b1
 +                    double t = crossing(px, pz, x, z, column, row);
 +                    double ex = Mth.lerp(t, px, x);
 +                    double ez = Mth.lerp(t, pz, z);
-+                    pieces.add(new Piece(ax, az, ex, ez, y, joined));
++                    pieces.add(piece(ax, az, ex, ez, y, arrived));
 +                    ax = ex;
 +                    az = ez;
++                    arrived = y;
 +                    y = here;
-+                    joined = true;
 +                }
 +            }
 +            if (Math.hypot(x - ax, z - az) >= PIECE || i == steps) {
-+                pieces.add(new Piece(ax, az, x, z, y, joined));
++                pieces.add(piece(ax, az, x, z, y, arrived));
 +                ax = x;
 +                az = z;
-+                joined = true;
++                arrived = y;
 +            }
 +            column = bx;
 +            row = bz;
@@ -275,6 +304,17 @@ index 00000000..99edb7b1
 +            pz = z;
 +        }
 +        return List.copyOf(pieces);
++    }
++
++    private static Piece piece(double ax, double az, double bx, double bz, double y, double arrived) {
++        Vec3[] left = new Vec3[VEIL.length + 1];
++        Vec3[] right = new Vec3[VEIL.length + 1];
++        for (int i = 0; i <= VEIL.length; i++) {
++            double height = y + LIFT + (i == 0 ? 0.0 : VEIL[i - 1]);
++            left[i] = new Vec3(ax, height, az);
++            right[i] = new Vec3(bx, height, bz);
++        }
++        return new Piece(left, right, Double.isNaN(arrived) || arrived == y ? null : new Vec3(ax, arrived + LIFT, az));
 +    }
 +
 +    /** Wo auf dem Weg von (px, pz) nach (x, z) die Säule verlassen wird (0 bis 1). */
@@ -321,7 +361,7 @@ index 00000000..99edb7b1
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BordersShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BordersShowcase.java
-index 227cfbb8..90c7be77 100644
+index 227cfbb8..63d0bee2 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BordersShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BordersShowcase.java
 @@ -75,7 +75,7 @@ final class BordersShowcase {
@@ -374,15 +414,6 @@ index 227cfbb8..90c7be77 100644
          ChunkGenerator generator = level.getChunkSource().getGenerator();
          int y = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
          Holder<Biome> biome = biomes.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z));
-@@ -178,7 +178,7 @@ final class BordersShowcase {
-     }
- 
-     /** Fliegen (im Kreativmodus), damit die Kamera in der Luft stehen bleibt. */
--    private static Step fly() {
-+    static Step fly() {
-         // auf dem Server gesetzt (der schickt es dem Spiel) – nur im Spiel gesetzt, fällt man doch
-         return Step.server(level -> level.players().forEach(player -> {
-             player.getAbilities().flying = true;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 index d44a7930..d83fb88d 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
@@ -397,10 +428,10 @@ index d44a7930..d83fb88d 100644
                  case "herrschen" -> ReignShowcase.reign(steps);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TownEdgeShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TownEdgeShowcase.java
 new file mode 100644
-index 00000000..553e0d48
+index 00000000..24cdf342
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TownEdgeShowcase.java
-@@ -0,0 +1,168 @@
+@@ -0,0 +1,172 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -443,9 +474,13 @@ index 00000000..553e0d48
 +        steps.add(Step.command("gamemode creative"));
 +        steps.add(Step.server(TownEdgeShowcase::settle));
 +        steps.add(Step.until(() -> AT[3] != 0, 6000));
-+        steps.add(BordersShowcase.fly());
-+        // man zeigt sonst nur fünf Blöcke weit
++        // er bleibt in der Luft stehen, wo er hingestellt wird, und zeigt weiter als fünf Blöcke
++        steps.add(Step.command("attribute @s minecraft:gravity base set 0"));
 +        steps.add(Step.command("attribute @s minecraft:block_interaction_range base set 64"));
++        // (erst muss das Land auch beim Zuschauer angekommen sein)
++        steps.add(Step.once(minecraft -> BordersShowcase.look(minecraft, AT[0] + 0.5, AT[1] + 20.0, AT[2] + 0.5, AT[0] + 10.0, AT[1], AT[2] + 10.0)));
++        steps.add(Step.waitTicks(200));
++        steps.add(Step.waitForChunks(3000));
 +        steps.add(Step.once(minecraft -> ShowcaseRunner.bareHud = true));
 +        steps.add(Step.hud(true));
 +        // vom Boden aus, zehn Blöcke vor dem Rand: So sieht man ihn beim Umhergehen
