@@ -10,7 +10,8 @@ import { running } from "../events/frame.js";
 import { pretend } from "../events/land.js";
 import { grow } from "../events/crops.js";
 import { tend } from "../events/fields.js";
-import { checkSeason, jumpTo, settle, thaw, turned } from "../events/seasons.js";
+import { checkSeason, jumpTo, settle, turned } from "../events/seasons.js";
+import { melt } from "../events/thaw.js";
 import { raining, realWeather, setSnowfall, snowfall } from "../events/weather.js";
 import { spawnCitizen } from "../town/api.js";
 import { feast, jump, listen, rewind, tap } from "./lib/ereignisse.js";
@@ -89,6 +90,7 @@ probe("Jahreszeiten", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(snowfall()?.left > 20000 && raining(), `erster Schnee: ${JSON.stringify(snowfall())}`);
   // Schnee bleibt liegen, Wasser gefriert – nicht unter der Fackel, nicht in der Wüste
   const pool = { x: at.x + 8, y: at.y - 1, z: at.z + 8 };
+  dimension.setBlockType({ ...pool, y: pool.y - 1 }, "minecraft:stone");                          // (Eis über Luft wäre ein Dach und taute nie)
   dimension.setBlockType(pool, "minecraft:water");
   equal([settle(dimension, at.x + 6, at.z + 2), settle(dimension, pool.x, pool.z), settle(dimension, at.x + 6, at.z + 2), settle(dimension, at.x + 5, at.z + 2, { biome: "desert" })], ["snow", "ice", undefined, undefined], "Schnee und Eis");
   equal([dimension.getBlock({ x: at.x + 6, y: at.y, z: at.z + 2 }).typeId, dimension.getBlock(pool).typeId], ["minecraft:snow_layer", "minecraft:ice"], "was dort liegt");
@@ -143,7 +145,9 @@ probe("Jahreszeiten", async ({ ok, equal, player, dimension, at, wait }) => {
   // Tauwetter
   await turn(nextStart("spring"));
   equal([season(), snowfall() ?? null, heard.includes("adventure/four_seasons")], ["spring", null, false], "Frühling");
-  equal([thaw(dimension, at.x + 6, at.z + 2), thaw(dimension, pool.x, pool.z), dimension.getBlock(pool).typeId], ["snow", "ice", "minecraft:water"], "es taut");
+  const corner = v => Math.floor(v / 16) * 16, lies = () => [dimension.getBlock({ x: at.x + 6, y: at.y, z: at.z + 2 }).typeId, dimension.getBlock(pool).typeId];
+  for (const steps = melt(dimension, corner(pool.x), corner(pool.z), { all: true }); !steps.next().done;);
+  equal(lies(), ["minecraft:air", "minecraft:water"], "es taut (mehr dazu: tauen.js)");
   dimension.setBlockType(pool, "minecraft:stone");
   await turn(nextStart("summer"));
   await turn(nextStart("autumn"));

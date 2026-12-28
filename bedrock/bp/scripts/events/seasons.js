@@ -1,5 +1,5 @@
 // Die Jahreszeiten (wie Seasons in der Java-Mod; wann welche ist, weiß calendar.js). Im Winter schneit es in gemäßigten Landschaften statt zu regnen,
-// Seen und Flüsse frieren zu, und draußen wächst nur halb so viel; im Frühling taut es, und die Felder sprießen etwas schneller (fields.js).
+// Seen und Flüsse frieren zu, und draußen wächst nur halb so viel; im Frühling taut es (thaw.js), und die Felder sprießen etwas schneller (fields.js).
 //
 // Bedrock lässt es in einer Landschaft entweder regnen oder schneien. Darum hält der Winter den Regen des Spiels an und bringt seinen eigenen
 // Schneefall: Flocken um jeden Spieler, dazu Schnee und Eis, die nach und nach liegen bleiben. Für alle Ereignisse zählt er als Regen (weather.js).
@@ -29,7 +29,7 @@ const nameOf = name => t(`season.kingdomsatwar.${name}`);
 
 /** Temperatur an dieser Stelle – mit der Jahreszeit. */
 export const temperature = (biome, y, now = season()) => temperatureAt(biome, y) + (seasonal(biome) ? SHIFT[now] : 0);
-const freezes = (biome, y, now) => temperature(biome, y, now) < FROSTY;
+export const freezes = (biome, y, now) => temperature(biome, y, now) < FROSTY;
 
 // ------------------------------------------------------------------------------------------- Der Lauf des Jahres
 const seen = playerBook("kaw:seasons", () => ({ seen: [] }));
@@ -152,22 +152,6 @@ export function settle(dimension, x, z, { fall = true, now = season(), biome, ac
   act(() => isAir(idAt(dimension, at)) && dimension.setBlockPermutation(at, layer));
   return "snow";
 }
-/** Tauwetter an dieser Stelle: Schnee schmilzt Schicht um Schicht, Eis wird wieder Wasser. */
-export function thaw(dimension, x, z, { now = season(), biome, act = change => change() } = {}) {
-  const top = crown(dimension, x, z);
-  if (!top) return undefined;
-  const snow = top.typeId === "minecraft:snow_layer", ice = top.typeId === "minecraft:ice";
-  if (!snow && !ice) return undefined;
-  const place = biome ?? biomeAt(dimension, top.location);
-  if (!seasonal(place) || freezes(place, top.y, now)) return undefined;
-  const { location, typeId, permutation } = top, height = snow ? permutation.getState("height") ?? 0 : 0;
-  act(() => {
-    if (idAt(dimension, location) !== typeId) return;
-    if (height > 0) dimension.setBlockPermutation(location, permutation.withState("height", height - 1));
-    else dimension.setBlockType(location, ice ? "minecraft:water" : "minecraft:air");
-  });
-  return snow ? "snow" : "ice";
-}
 /**
  * Sieht in der Nähe jedes Spielers (bis `reach` weit) an `times` zufälligen Stellen nach; sagt, ob es irgendwo etwas zu tun gab. Alle liegen im selben Stück
  * Land (16 × 16): Jede Änderung lässt das Gerät ihr Stück neu bauen – zehn auf einmal kosten es so viel wie eine, über die Gegend verstreut zehnmal so viel.
@@ -208,10 +192,6 @@ every(40, eager(6, 6, () => {
   if (now !== "winter" && !(fall && now === "autumn")) return undefined;
   return sprinkle(reach(64), 30, (dimension, x, z, act) => settle(dimension, x, z, { fall, now, act }));
 }), "Schnee und Eis");
-every(40, eager(3, 6, () => {
-  const now = current;
-  return now === "winter" ? undefined : sprinkle(reach(72), 32, (dimension, x, z, act) => thaw(dimension, x, z, { now, act }));
-}), "Tauwetter");
 
 // ------------------------------------------------------------------------------------------- Laub und Blüten
 /** Herbstlaub: je Landschaft rot, orange oder golden; Birken immer golden. In den ersten Tagen (turnDays) ist noch Grün darin, und es fällt erst wenig. */
