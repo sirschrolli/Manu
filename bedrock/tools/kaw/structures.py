@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .common import BEDROCK, MOD
+from .common import BEDROCK, MOD, ROOT
 from .loot import BORROWED, TRAP
 from . import banners, puzzle, siterules
 from .mcstructure import BLOCK_VERSION, Structure, byte, long, short
@@ -659,6 +659,28 @@ class Mason:
                                         "pages": [_raw(p.get("raw", p)) for p in content.get("pages", [])]}])
         return signs, books, marks
 
+    def chests(self, origin, cells) -> list:
+        """Volle Truhen, aus denen eine Mimik werden könnte (Java: MimicLairs; bp/scripts/mobs/beasts/lairs.js): einzelne und trockene als [x, y, z, Beutetabelle]."""
+        out = []
+        for at, nbt in self.data.items():
+            x, y, z = (a - o for a, o in zip(at, origin))
+            if "LootTable" not in nbt or not (0 <= x < cells.shape[0] and 0 <= y < cells.shape[1] and 0 <= z < cells.shape[2]) or cells[x, y, z] < 0:
+                continue
+            name, props = parse(self.java[cells[x, y, z]])
+            if name == "minecraft:chest" and props.get("type", "single") == "single" and props.get("waterlogged") != "true":
+                out.append([*at, loot_path(nbt["LootTable"]).removeprefix("loot_tables/").removesuffix(".json")])
+        return out
+
+
+def honest(kind: str) -> bool:
+    """Wo jede Truhe eine Truhe ist: in Dörfern und Burgen, in den Horten der Bosse – und in dem, was in Java gar kein Bauwerk ist, sondern ein Merkmal der Landschaft."""
+    if not _HONEST:
+        text = (ROOT / "src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/mimic/MimicLairs.java").read_text(encoding="utf-8")
+        _HONEST.update(re.findall(r'"([a-z_]+)"', text[text.index("HONEST = Set.of("):].split(";", 1)[0]), GROWN.values())
+    return kind in _HONEST or kind.startswith("village_") or kind.endswith("_dragon_lair")
+
+
+_HONEST: set = set()
 
 #: Tore zwischen den Welten (auch ohne eigene Daten ein Anker)
 GATES = {f"{MOD}:{n}" for n in ("dungeon_gate", "dungeon_exit", "void_rift", "abyss_rift", "fae_portal", "tide_gate", "ancient_mirror", "return_mirror", "tilt",
@@ -838,7 +860,8 @@ class Builder:
         for key in _keys([signs, books]):
             self.ctx.text_from(key, key)
         people = [person(e) for e in sample.data["entities"] if (part is None or e["part"] == part) and e["id"] not in NOT_PEOPLE]
-        for key, value in (("signs", signs), ("books", books), ("marks", marks), ("people", people), ("corners", corners(mason.java, origin, cells))):
+        chests = [] if honest(sample.info.get("kind", "")) else mason.chests(origin, cells)
+        for key, value in (("signs", signs), ("books", books), ("marks", marks), ("chests", chests), ("people", people), ("corners", corners(mason.java, origin, cells))):
             if value:
                 entry[key] = value
         info = sample.info
@@ -973,7 +996,7 @@ _FULL = re.compile(r"^(?!minecraft:(?:cave_|void_)?air)[a-z_]+:[a-z_0-9]+$")
 
 
 #: Was an einer Spielart schwer wiegt: steht als Text in der Tabelle und wird erst ausgepackt, wenn es jemand braucht (bp/scripts/core/packed.js)
-HEAVY = ("parts", "rows", "tiles", "corners", "people", "marks", "books", "posts", "signs")
+HEAVY = ("parts", "rows", "tiles", "corners", "people", "marks", "chests", "books", "posts", "signs")
 
 
 def footprint(part):
@@ -1042,6 +1065,8 @@ def run(ctx) -> None:
         else:
             built = [builder.single(name, sample)]
         for b in built:
+            if honest(kind):
+                b.pop("chests", None)
             b["info"] = {k: v for k, v in sample.info.items() if k not in ("kind", "anchors", "posts", "tag", "feature")}
             if kind == "realm_castle":
                 b["info"]["stores"] = larder(sample)

@@ -258,8 +258,15 @@ class Look:
         self.anim_controllers = {}
         self.poses, self.gestures, self.look_keys = {}, {}, []
         self.files = {}
+        self.current()
         self.knees()
         self.added = self.undrawn()
+
+    def current(self):
+        """`java` in der Tabelle: Seit dem Export hat sich das Modell geändert (die Zähne der Mimik wurden eigene Knochen). Es gilt die Klasse, die jetzt im Quelltext steht."""
+        if "java" in self.table:
+            main = self.nodes(self.shot["looks"]["base"])[0]["m"]
+            self.shot = {**self.shot, "models": {**self.shot["models"], main: {**self.shot["models"][main], "geometry": javageo.parts(self.ctx, self.table["java"])}}}
 
     def knees(self):
         """Soldaten haben zwei Paar Beine: ein ganzes und, nur beim Knien, Ober- und Unterschenkel, die im Stehen genau so liegen wie jenes (SoldierModel.kneel). Hier tragen sie immer

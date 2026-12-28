@@ -390,6 +390,9 @@ WHOLE = {
     # ---- Fliegen
     "raven": _bird(5.6, _sail(0.9, 0.95, 0.55, 0.14, 0.2)), "owl": _bird(5.6, _sail(0.6, 1.0, 0.5, 0.08, 0.12)), "carrier_pigeon": _bird(5.6, _sail(1.5, 1.05, 0.6, 0.12, 0.15)),
     "storm_gull": _bird(6.4, _sail(0.95, 0.95, 0.55, 0.16, 0.24), beats=_beats(0.4, 0.8, 80.21, (0.35, 0.85, 0.1), 5)),
+    # (als Truhe hebt sie den Deckel mitunter einen Spalt weit, 0,08 wie in Java, und eine gute Sekunde lang)
+    "mimic": {"begin": ["variable.spalt = 0;"], "also": ["variable.spalt = math.clamp(variable.spalt + (query.property('kingdomsatwar:mouth') == 3 ? query.delta_time : -query.delta_time) * 0.8, 0, 0.08);",
+                                                         "variable.p_lid = math.max(variable.p_lid, variable.spalt);"]},
     # (nachts schläft er auf einem Bein, den Kopf im Gefieder)
     "flamingo": _all(_bird(11.2, _sail(0.55, 0.85, 0.5, 0.08, 0.12, 0, 0.4), False, 4.584, 34.4, _beats(0.4, 1, 103.13, (0.1, 0.95, 0.3), 5, below=0.15, by_target=False)),
                      _ease("schlaf", "query.time_of_day > 0.79 || query.time_of_day < 0.21 ? 1 : 0", 2), clips={"schlaf": ("variable.p_rest * variable.schlaf * (1 - variable.p_fly)", {

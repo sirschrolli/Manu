@@ -6,6 +6,7 @@
 //   ask("conquered", { realm }, false)    ist die Burg dieses Reichs erobert?
 //   on("recruited", …), on("soldier_kill", …)
 //   on("castle_taken", { player, realm, castle }), on("realm_treaty", { player, realm, treaty }), on("raid", { phase, won, players })
+import "./fuse.js";
 import "./army/men.js";
 import "./army/orders.js";
 import "./army/windows.js";

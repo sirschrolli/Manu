@@ -145,6 +145,15 @@ probe("town_inn", async ({ ok, equal, player, dimension, at, wait }) => {
   const his = hired.entity.isValid ? hired.entity : undefined;
   ok(!zombie.isValid || zombie.getComponent("minecraft:health").currentValue <= 0, `Er besiegt keinen Wüstenzombie: ${hired.doing}, lebt ${his?.getComponent("minecraft:health")?.currentValue}, bei ${his && zombie.isValid && dist(his.location, zombie.location).toFixed(1)}`);
   if (zombie.isValid) zombie.remove();
+  // seit Java 1.1.4 auch gegen Creeper: Zischt der, springt er zurück, und dann schlägt er weiter zu
+  const creeper = dimension.spawnEntity("minecraft:creeper", { x: me.location.x + 5, y: at.y, z: me.location.z - 1 });
+  let boom = false;
+  const bang = world.afterEvents.explosion.subscribe(({ source }) => void (boom ||= source?.typeId === "minecraft:creeper"));
+  me.runCommand("gamemode creative @s");
+  for (let i = 0; i < 90 && creeper.isValid && creeper.getComponent("minecraft:health")?.currentValue > 0; i++) await wait(10);
+  world.afterEvents.explosion.unsubscribe(bang);
+  ok(!boom && (!creeper.isValid || creeper.getComponent("minecraft:health").currentValue <= 0), `Der Söldner und der Creeper: ${boom ? "geknallt" : `er lebt noch, ${hired.doing}`}`);
+  if (creeper.isValid) creeper.remove();
 
   // Die anderen brechen auf und sind bald fort
   world.setAbsoluteTime(day + 48000 + 2500);

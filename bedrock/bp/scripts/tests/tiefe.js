@@ -1,17 +1,15 @@
-// Kobold und Mimik, wie Java 1.1 sie macht (dort: Fix11WesenGameTests): Der Kobold rennt immer davon – auch in der Ecke und im schmalen Gang, nie bleibt er stehen –, stiehlt nur noch im
-// Vorbeirennen oder wenn keiner nah ist, und beide begegnen einem unter Tage im selben Takt wie dort.
+// Der Kobold, wie Java 1.1 ihn macht (dort: Fix11WesenGameTests): Er rennt immer davon – auch in der Ecke und im schmalen Gang, nie bleibt er stehen –, stiehlt nur noch im
+// Vorbeirennen oder wenn keiner nah ist, und begegnet einem unter Tage im selben Takt wie dort. (Die Mimik steht seit Java 1.1.4 nur noch in Bauwerken: mimiken.js)
 import { ItemStack, world } from "@minecraft/server";
-import { creatureOf } from "../companions/creatures.js";
 import { bodyOf } from "../core/mind.js";
 import { hasPose } from "../core/body.js";
 import { escape, reachable } from "../core/walk.js";
 import { emerge, pace as kobolds, paces as burrows } from "../mobs/beasts/burrows.js";
 import { encounters, Pace, underground } from "../mobs/beasts/depths.js";
 import { frightener } from "../mobs/beasts/kobold.js";
-import { lurk, pace as mimics, paces as lairs } from "../mobs/beasts/lairs.js";
 import { probe } from "./lib/probe.js";
 
-const KOBOLD = "kingdomsatwar:kobold", MIMIC = "kingdomsatwar:mimic";
+const KOBOLD = "kingdomsatwar:kobold";
 /** So lange (Ticks) glaubt die Wegsuche noch, was vorher da stand (core/walk.js: FRESH). */
 const STALE = 110;
 const fill = (dimension, a, b, id) => dimension.runCommand(`fill ${a.map(Math.floor).join(" ")} ${b.map(Math.floor).join(" ")} ${id}`);
@@ -61,10 +59,9 @@ probe("tiefe_takt", async ({ ok }) => {
     for (let i = 0; i < seconds; i++) if (pace.second(true, { x: i * 4, y: 0, z: 0 })) pace.met(), met++;
     return seconds / 60 / met;
   };
-  const kobold = minutes(kobolds()), mimic = minutes(mimics());
+  const kobold = minutes(kobolds());
   ok(kobold > 3 && kobold < 5, `ein Kobold alle ${round(kobold)} Minuten statt alle gut vier`);
-  ok(mimic > 6.5 && mimic < 10, `eine Mimik alle ${round(mimic)} Minuten statt alle acht`);
-  console.warn(`[KAW] TIEFE: Kobold alle ${round(kobold)} min, Mimik alle ${round(mimic)} min`);
+  console.warn(`[KAW] TIEFE: Kobold alle ${round(kobold)} min`);
   const still = kobolds(), above = kobolds(), once = new Pace(40, 20, 1, 150);
   let met = 0, tries = 0;
   for (let i = 0; i < 36000; i++) met += still.second(true, { x: 0, y: 0, z: 0 }) + above.second(false, { x: i * 4, y: 0, z: 0 });
@@ -211,30 +208,6 @@ probe("tiefe_plaetze", async ({ ok, equal, player, dimension, at, wait }) => {
   equal((await drive(emerge(me, 6), wait))?.typeId, undefined, "Er taucht vor den Augen des Spielers auf");
   me.setRotation({ x: 0, y: 90 });
   await wait(3);
-
-  // --- Die Mimik steht als Truhe am Ende des Gangs, mit dem Rücken zur Wand (weiter vorn ist an keiner Seite Platz vor einer Wand)
-  mob = undefined;
-  for (let i = 0; i < 12 && !mob; i++) mob = await drive(lurk(me, { crowd: 6, near: 3, far: 7 }), wait);
-  await wait(6);
-  ok(mob?.isValid && mob.typeId === MIMIC && !mob.getProperty("kingdomsatwar:awake"), "Es findet sich kein Platz für eine Mimik");
-  if (mob?.isValid) {
-    const { x: mx, y: my, z: mz } = mob.location, yaw = ((Math.round(mob.getRotation().y) % 360) + 360) % 360;
-    equal([mx - end.x, my - end.y, mz - end.z].map(round), [0.5, 0, 0.5], "Sie steht nicht mitten im letzten Block des Gangs");
-    equal(yaw, 90, "Sie schaut nicht aus dem Gang heraus");
-    equal((await drive(lurk(me, { crowd: 8, near: 3, far: 7 }), wait))?.typeId, undefined, "Neben einer Mimik lauert gleich die nächste");
-    creatureOf(mob).calm = 1e9;
-    mob.remove();
-  }
-  // --- Im Hellen lauert keine
-  dimension.setBlockType({ x: end.x - 1, y, z }, "minecraft:torch");
-  for (let i = 0; i < 40 && dimension.getLightLevel(end) <= 7; i++) await wait(5);
-  let bright = 0;
-  for (let i = 0; i < 6; i++) {
-    const wrong = await drive(lurk(me, { crowd: 6, near: 3, far: 7 }), wait);
-    if (wrong) bright++, wrong.remove();
-  }
-  equal(bright, 0, `Eine Mimik taucht mitten im Hellen auf (Licht ${dimension.getLightLevel(end)})`);
-
   // --- Unter Tage ist, wer tief genug und ohne Himmelslicht ist – nicht neben dem eigenen Bett, und nur, wenn Wesen erscheinen dürfen
   fill(dimension, [x - 6, 30, z - 6], [x + 6, 38, z + 6], "stone");
   fill(dimension, [x - 3, 32, z - 3], [x + 3, 34, z + 3], "air");
@@ -259,7 +232,7 @@ probe("tiefe_plaetze", async ({ ok, equal, player, dimension, at, wait }) => {
   fill(dimension, [x - 6, 30, z - 6], [x + 6, 38, z + 6], "stone");
 }, { seconds: 80 });
 
-// Die ganze Kette, wie im Spiel: Zwei Freunde gehen tief unten durch einen Gang mit einem Knick, beide sind fällig – es kommt ein Kobold und eine Mimik, nicht je zwei, und danach ist für beide Ruhe
+// Die ganze Kette, wie im Spiel: Zwei Freunde gehen tief unten durch einen Gang mit einem Knick, beide sind fällig – es kommt ein Kobold, nicht zwei, und danach ist für beide Ruhe
 probe("tiefe_zu_zweit", async ({ ok, equal, player, dimension, at, wait }) => {
   const { x, z } = at, y = 32, count = type => dimension.getEntities({ type, location: { x, y, z }, maxDistance: 60 }).length;
   fill(dimension, [x - 24, y - 2, z - 4], [x + 24, y + 4, z + 28], "stone");
@@ -273,7 +246,7 @@ probe("tiefe_zu_zweit", async ({ ok, equal, player, dimension, at, wait }) => {
   for (let i = 0; i < 40 && friends.some(me => dimension.getSkyLightLevel(me.getHeadLocation()) > 0); i++) await wait(5);
   const rule = world.gameRules.doMobSpawning, seen = {};
   // (von selbst soll hier niemand erscheinen, nur was der Takt bringt)
-  const strangers = world.afterEvents.entitySpawn.subscribe(({ entity }) => entity.isValid && ![KOBOLD, MIMIC, "minecraft:player"].includes(entity.typeId) && entity.dimension.id === dimension.id && entity.location.y < 60 && entity.remove());
+  const strangers = world.afterEvents.entitySpawn.subscribe(({ entity }) => entity.isValid && ![KOBOLD, "minecraft:player"].includes(entity.typeId) && entity.dimension.id === dimension.id && entity.location.y < 60 && entity.remove());
   world.gameRules.doMobSpawning = true;
   try {
     // (beide im selben Augenblick an der Reihe: Gesucht wird nur für einen, sonst kämen zwei)
@@ -288,7 +261,7 @@ probe("tiefe_zu_zweit", async ({ ok, equal, player, dimension, at, wait }) => {
     }
     equal([met, ...friends.map(me => own.get(me.id)?.rest > 100)], [1, true, true], "Zwei zugleich an der Reihe: wie viele Begegnungen, Ruhe für beide");
     for (const me of friends) own.get(me.id).pause = own.get(me.id).rest = 1e9;                  // (dieser Takt schweigt von jetzt an)
-    for (const [name, paces, type] of [["Kobold", burrows, KOBOLD], ["Mimik", lairs, MIMIC]]) {
+    for (const [name, paces, type] of [["Kobold", burrows, KOBOLD]]) {
       for (const me of friends) paces.set(me.id, new Pace(1, 1, 1, 150));
       let most = 0, ticks = 0;
       for (let step = 1; step <= 12; step++) {

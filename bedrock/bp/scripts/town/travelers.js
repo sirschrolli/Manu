@@ -21,6 +21,7 @@ import { HURRY, RUN, STROLL, WALK, standNear, standable, stopWalk, walkTo } from
 import { mapTo } from "../finds/maps.js";
 import { talk } from "../craft/talk.js";
 import { eagerly } from "../world/climate.js";
+import { shelter } from "../war/fuse.js";
 import { groundAt } from "../world/ground.js";
 import { attack, gesture, hold, rest, say, serve, serving, sleepIn, titled, welcome } from "./people.js";
 import { beds, claims, free, RANGE, REGISTER, registers } from "./inn.js";
@@ -390,14 +391,15 @@ answer("owner", ({ entity }) => (entity.typeId === TRAVELER ? bodyOf(entity)?.tr
 /** Herr -> { foe, until }: mit wem er sich gerade schlägt */
 const quarrels = new Map();
 onFight((player, foe) => void quarrels.set(player.id, { foe, until: system.currentTick + 200 }));
-/** Wen er sich vornimmt: mit wem sein Herr kämpft, wer ihn selbst angriff, ein Ungeheuer nahe beim Herrn. */
+/** Wen er sich vornimmt: mit wem sein Herr kämpft, wer ihn selbst angriff, ein Ungeheuer nahe beim Herrn (seit Java 1.1.4 auch einen Creeper). */
+const CREEPER = "minecraft:creeper";
 function foeFor(body, lord) {
-  const { entity } = body, fits = foe => foe && alive(foe) && foe.dimension.id === entity.dimension.id && foe.id !== entity.id && foe.typeId !== TRAVELER && mayFight(entity, foe) && dist(foe.location, entity.location) < 24;
+  const { entity } = body, fits = foe => foe && alive(foe) && foe.dimension.id === entity.dimension.id && foe.id !== entity.id && foe.typeId !== TRAVELER && (foe.typeId === CREEPER || mayFight(entity, foe)) && dist(foe.location, entity.location) < 24;
   const quarrel = quarrels.get(lord.id);
   if (quarrel?.until > system.currentTick && fits(quarrel.foe)) return quarrel.foe;
   if (body.hit?.until > system.currentTick && fits(body.hit.foe)) return body.hit.foe;
   return entity.dimension.getEntities({ location: lord.location, maxDistance: 10, families: ["monster"] })
-    .filter(foe => isFoe(foe) && fits(foe) && clear(entity.dimension, entity.getHeadLocation(), foe.getHeadLocation()))
+    .filter(foe => (foe.typeId === CREEPER || isFoe(foe)) && fits(foe) && clear(entity.dimension, entity.getHeadLocation(), foe.getHeadLocation()))
     .sort((a, b) => dist(a.location, entity.location) - dist(b.location, entity.location))[0];
 }
 /** Neben den Herrn, auf festen Boden. */
@@ -424,8 +426,15 @@ function* service(body) {
         look = tick + 10;
         foe = foeFor(body, lord);
       }
-      const far = dist(lord.location, entity.location);
-      if (far > 24 || body.lagging && far > 9) {
+      const far = dist(lord.location, entity.location), danger = shelter(entity, (body.fuse ??= {}));
+      if (danger) {
+        // (ein Creeper zischt: erst fort, dann weiterkämpfen)
+        if (danger.spot) walkTo(entity, danger.spot, { speed: RUN * 1.2, reach: 0.8 });
+        else {
+          stopWalk(entity);
+          face(entity, danger.creeper.location);
+        }
+      } else if (far > 24 || body.lagging && far > 9) {
         catchUp(body, lord);
         body.lagging = false;
       } else if (foe) attack(body, foe, { damage: SWORD, pause: SWING });
@@ -440,7 +449,7 @@ function* service(body) {
         const life = health(entity);
         if (tick % 60 < 5 && life.currentValue < life.effectiveMax) life.setCurrentValue(Math.min(life.effectiveMax, life.currentValue + 1));
       }
-      yield foe ? 4 : 5;
+      yield foe || danger ? 4 : 5;
     }
   } finally {
     if (entity.isValid) {

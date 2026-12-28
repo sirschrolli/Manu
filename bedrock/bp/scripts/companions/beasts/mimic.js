@@ -1,11 +1,13 @@
 // Die Mimik (Mimic): eine Truhe, die beißt. Sie steht still wie jede andere – bis jemand sie öffnen will oder zu lange neben ihr steht. Mit Gold
 // wird sie zahm: Dann trägt sie 27 Gegenstände (antippen), wartet auf Ducken und Antippen als Truhe und beißt jeden Fremden, der hineingreift.
 //
-// Für Dungeons: `rise(dimension, ort, { loot, yaw, victim })` macht aus einer verfluchten Truhe eine Mimik; ihre Beute gibt sie her, wenn sie stirbt.
-import { world } from "@minecraft/server";
+// Wo eine Truhe zur Mimik wird, trägt sie deren Beute im Bauch: `lie` stellt eine lauernde hin (in Bauwerken, mobs/beasts/lairs.js), `rise` eine, die gleich zuschnappt (die verfluchten
+// Truhen der Dungeons). Die Beute fällt, wenn sie stirbt, und liegt in ihr, wenn sie zahm wird.
+import { BlockPermutation, Difficulty, world } from "@minecraft/server";
 import { pose } from "../../core/body.js";
 import { ask, emit } from "../../core/bus.js";
-import { alive, hurt } from "../../core/combat.js";
+import { alive, culprit, hurt } from "../../core/combat.js";
+import { luck } from "../../core/effects.js";
 import { particle, sound } from "../../core/fx.js";
 import { actionbar, t, tell } from "../../core/text.js";
 import { later, now, report } from "../../core/time.js";
@@ -21,7 +23,7 @@ const MIMIC = "kingdomsatwar:mimic", BELLY = "kaw:belly";
 const LURE = 40, REST = 160, BITE = 6;
 
 const awake = entity => entity.getProperty("kingdomsatwar:awake") === 1;
-/** Der Deckel: 0 zu, 1 offen, 2 kaut – für so viele Ticks. */
+/** Der Deckel: 0 zu, 1 offen, 2 kaut, 3 einen Spalt (die Zungenspitze schaut heraus) – für so viele Ticks. */
 function mouth(state, value, ticks) {
   const { pet: mimic } = state;
   mimic.setProperty("kingdomsatwar:mouth", value);
@@ -73,11 +75,48 @@ export function rise(dimension, at, { loot, yaw = 0, victim } = {}) {
   return mimic;
 }
 
-/** Stellt eine wilde als Truhe hin, nach dieser Seite gewandt (mobs/beasts/lairs.js). */
-export function lie(dimension, at, yaw) {
-  const mimic = dimension.spawnEntity(MIMIC, at, { initialRotation: yaw });
+/** Stellt eine lauernde als Truhe hin, nach dieser Seite gewandt. `loot`: die Beutetabelle der Truhe, die dort stand („chests/site/crypt“). */
+export function lie(dimension, at, yaw, loot) {
+  const mimic = dimension.spawnEntity(MIMIC, at, { initialPersistence: true, initialRotation: yaw });
   creatureOf(mimic).faces = yaw;
+  mimic.setDynamicProperty(BELLY, loot);
+  mimic.triggerEvent("kaw:be_kept");
   return mimic;
+}
+
+/** Würfelt die Beute der Truhe, die sie war. */
+function belly(mimic, power) {
+  const loot = mimic.getDynamicProperty(BELLY);
+  try {
+    return loot ? chestLoot(loot.replace(/^loot_tables\/|\.json$/g, ""), mimic.dimension, power) : [];
+  } catch (error) {
+    report("Beute der Mimik", error);
+    return [];
+  }
+}
+/** Legt einer zahmen etwas in den Bauch; was nicht hineinpasst, spuckt sie aus. */
+export function stow(mimic, stacks) {
+  if (!mimic.isValid) return;
+  const box = mimic.getComponent("minecraft:inventory")?.container;
+  for (const stack of stacks) {
+    const rest = box ? box.addItem(stack) : stack;
+    if (rest) mimic.dimension.spawnItem(rest, mimic.location);
+  }
+}
+/** Im friedlichen Spiel gibt es keine wilden: Dann steht dort wieder die Truhe, die sie war, mit ihrer Beute. */
+function vanish(mimic) {
+  const { dimension } = mimic, block = dimension.getBlock(mimic.location), stacks = block?.isAir ? belly(mimic) : [];
+  if (stacks.length) {
+    const side = ["south", "west", "north", "east"][((Math.round(mimic.getRotation().y / 90) % 4) + 4) % 4];
+    block.setPermutation(BlockPermutation.resolve("minecraft:chest", { "minecraft:cardinal_direction": side }));
+    const box = block.getComponent("minecraft:inventory").container;
+    for (const stack of stacks.slice(0, box.size)) {
+      let place = randInt(0, box.size - 1);
+      while (box.getItem(place)) place = (place + 1) % box.size;
+      box.setItem(place, stack);
+    }
+  }
+  mimic.remove();
 }
 
 /** Wer den Talisman der Wahrheit trägt, sieht es zwischen Deckel und Kasten rot schimmern. */
@@ -102,7 +141,7 @@ function lurk(state) {
   if (now() < (state.peek ??= now() + randInt(100, 300))) return undefined;
   state.peek = now() + randInt(220, 480);
   if (mimic.dimension.getPlayers({ location: at, maxDistance: 10, closest: 1 }).length) {
-    mouth(state, 1, 1);
+    mouth(state, 3, 24);
     sound(mimic.dimension, "entity.mimic.creak", at, { volume: 0.35, pitch: rand(0.8, 0.95) });
   }
   return undefined;
@@ -143,6 +182,12 @@ pet(MIMIC, {
     if (mode === SIT) settle(state);
     else wake(state, false);
   },
+  tamed({ pet: mimic }, player) {
+    const stacks = belly(mimic, luck(player));
+    mimic.setDynamicProperty(BELLY, undefined);
+    if (stacks.length) later(2, () => stow(mimic, stacks), "Beute der Mimik");            // (den Platz dafür hat sie erst, sobald sie zahm ist)
+    emit("mimic_tamed", { mimic, player });
+  },
   welcome(state, player) {
     emit("feat", { player, id: "adventure/mimic_tame" });
     tell(player, "§a", t("message.kingdomsatwar.mimic.tamed"));
@@ -164,6 +209,7 @@ pet(MIMIC, {
   },
   tick(state) {
     const { pet: mimic } = state;
+    if (!isTame(mimic) && world.getDifficulty() === Difficulty.Peaceful) return vanish(mimic);
     if (!awake(mimic)) return isTame(mimic) ? undefined : lurk(state);
     if (targetOf(mimic)) return void (state.idle = 0);
     state.idle = (state.idle ?? 0) + 5;
@@ -172,13 +218,9 @@ pet(MIMIC, {
     if (waits && mimic.isOnGround && !mimic.isInWater) settle(state);
     return undefined;
   },
-  die({ pet: mimic }) {
-    const loot = mimic.getDynamicProperty(BELLY);
-    if (!loot || isTame(mimic)) return;
-    try {
-      for (const stack of chestLoot(loot.replace(/^loot_tables\/|\.json$/g, ""), mimic.dimension)) mimic.dimension.spawnItem(stack, { ...mimic.location, y: mimic.location.y + 0.5 });
-    } catch (error) {
-      report("Beute der Mimik", error);
-    }
+  die({ pet: mimic }, event) {
+    if (isTame(mimic)) return;
+    const killer = culprit(event?.damageSource), power = killer?.isValid && killer.typeId === "minecraft:player" ? luck(killer) : 0;
+    for (const stack of belly(mimic, power)) mimic.dimension.spawnItem(stack, { ...mimic.location, y: mimic.location.y + 0.5 });
   },
 });

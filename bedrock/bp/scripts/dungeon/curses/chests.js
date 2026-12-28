@@ -5,8 +5,9 @@ import { stash } from "../../core/coins.js";
 import { culprit, hurt } from "../../core/combat.js";
 import { luck } from "../../core/effects.js";
 import { particle, sound } from "../../core/fx.js";
-import { guard } from "../../core/time.js";
-import { rise as wake } from "../../companions/beasts/mimic.js";
+import { guard, later } from "../../core/time.js";
+import { rise as wake, stow } from "../../companions/beasts/mimic.js";
+import { on } from "../../core/bus.js";
 import { consume } from "../../gear/lib.js";
 import { bane, visitOf } from "../banes.js";
 import { DungeonBane } from "../generated/bane.js";
@@ -56,14 +57,23 @@ function rise(dungeon, block, player, room) {
   const beast = wake(dungeon.dimension, at, { yaw: facing, victim: player });
   beast.setDynamicProperty(BELLY, JSON.stringify({ kind: tableAt(dungeon, room, at), floor: room?.floor ?? 0 }));
 }
+/** Was sie verschluckt hat (nichts: Sie war keine Truhe aus einem Dungeon). `one`: wessen Glück dabei hilft. */
+function swallowed(mimic, one) {
+  const text = mimic.getDynamicProperty(BELLY), dungeon = text && dungeonOf(mimic);
+  if (!dungeon) return [];
+  const { kind, floor } = JSON.parse(text), { dimension, location: { x, y, z } } = mimic;
+  return contents(dungeon, kind, floor, one ? luck(one) : 0, one && lucky(one, dimension, { x: x - 0.5, y, z: z - 0.5 }));
+}
 world.afterEvents.entityDie.subscribe(guard("Truhenmonster fällt", ({ deadEntity: dead, damageSource }) => {
   if (dead.typeId !== "kingdomsatwar:mimic" || !dead.isValid) return;
-  const text = dead.getDynamicProperty(BELLY), dungeon = text && dungeonOf(dead);
-  if (!dungeon) return;
-  const { kind, floor } = JSON.parse(text), { dimension, location: at } = dead, killer = culprit(damageSource), one = killer?.typeId === "minecraft:player" && killer.isValid ? killer : undefined;
-  const { x, y, z } = at, tell = one && lucky(one, dimension, { x: x - 0.5, y, z: z - 0.5 });
-  for (const stack of contents(dungeon, kind, floor, one ? luck(one) : 0, tell)) dimension.spawnItem(stack, at);
+  const killer = culprit(damageSource);
+  for (const stack of swallowed(dead, killer?.typeId === "minecraft:player" && killer.isValid ? killer : undefined)) dead.dimension.spawnItem(stack, dead.location);
 }));
+on("mimic_tamed", ({ mimic, player }) => {
+  const stacks = swallowed(mimic, player);
+  mimic.setDynamicProperty(BELLY, undefined);
+  if (stacks.length) later(2, () => stow(mimic, stacks), "Beute des Truhenmonsters");
+});
 
 /**
  * Jemand will eine Truhe öffnen. Gibt true zurück, wenn sie zubleibt. (Im echten Spiel fragt das Ereignis unten, bevor sie aufgeht; Proben rufen es

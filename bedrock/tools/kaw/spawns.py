@@ -84,9 +84,8 @@ SPECIES = {
     "yeti": {**_MONSTER, "on": SNOW + ICE + STONE, "limit": 1, "chance": 1 / 8},
     "lindworm": {**_MONSTER, "light": ANY, "limit": 1, "chance": 1 / 6, "check": {"alone": 64}},
     "cave_troll": {**_MONSTER, "where": UNDER, "high": (-64, 31), "limit": 1, "check": {"alone": 32}},
-    # (Kobold und Mimik seit Java 1.1 öfter: schon unter 60 und jedes Mal; die meisten kommen ohnehin aus mobs/beasts/burrows.js und lairs.js)
+    # (Der Kobold seit Java 1.1 öfter: schon unter 60 und jedes Mal; die meisten kommen ohnehin aus mobs/beasts/burrows.js. Mimiken seit 1.1.4 nur noch in Bauwerken: lairs.js)
     "kobold": {**_MONSTER, "where": UNDER, "high": (-64, 60), "limit": 3},
-    "mimic": {**_MONSTER, "where": UNDER, "high": (-64, 60), "limit": 1, "check": {"alone": 48}},
     "basilisk": {**_MONSTER, "where": UNDER, "high": (-64, 39), "limit": 1, "chance": 1 / 4, "check": {"alone": 64}},
     # Nur in Bedrock: Auf dem Drachenfriedhof gehen nachts die um, die in Java in Gruft und Sandgrab hausen (dazu_land.py)
     "bone_caller": {**_MONSTER, "limit": 1, "chance": 1 / 2}, "scarab": {**_MONSTER, "limit": 4},

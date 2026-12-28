@@ -23,6 +23,8 @@ import { keyOf, known } from "./sides.js";
 export const FIGHT = 10, REST = 20;
 /** So viele Kämpfer sollen höchstens zugleich in einer Gegend stehen – mehr schafft ein Handy nicht (`roomFor`). */
 export const CROWD = 40;
+/** Was jedem Kämpfer vorgeht: `fn(kämpfer, jetzt)` gibt die Ticks bis zum nächsten Denken zurück, solange er damit beschäftigt ist, sonst nichts (fuse.js). */
+export const reflexes = [];
 const handlers = new Map();
 /** Kennung des Wesens -> Kämpfer */
 const all = new Map();
@@ -106,7 +108,9 @@ system.runInterval(() => {
     }
     f.next = now + REST;
     try {
-      const again = f.handler.think(f, now);
+      let again;
+      for (const fn of reflexes) if ((again = fn(f, now)) !== undefined) break;
+      again ??= f.handler.think(f, now);
       f.next = Math.min(f.next, now + (again ?? (f.target ? FIGHT : REST)));
     } catch (error) {
       if (f.entity.isValid) report(`Kämpfer ${f.entity.typeId}`, error);

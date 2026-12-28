@@ -1,5 +1,5 @@
 // Was einem unter Tage begegnet (seit Java 1.1: CavePace): Für jeden Spieler wird gezählt, wie lange er in der Tiefe unterwegs ist, und gewürfelt, wann ihm etwas über den Weg läuft – der Kobold
-// (burrows.js) oder die Mimik (lairs.js). Der natürliche Spawn allein reicht dafür nicht: Unter all den anderen Monstern der Tiefe wären es ein, zwei im ganzen Umkreis. Wer sich zehn Sekunden
+// (burrows.js; bis Java 1.1.3 auch die Mimik). Der natürliche Spawn allein reicht dafür nicht: Unter all den anderen Monstern der Tiefe wären es ein, zwei im ganzen Umkreis. Wer sich zehn Sekunden
 // lang nicht vom Fleck rührt, bei dem steht der Takt still (am Ofen in der eigenen Halle soll nicht alle paar Minuten ein Dieb auftauchen), und wer gemeinsam unterwegs ist, teilt ihn sich.
 import { Difficulty, world } from "@minecraft/server";
 import { firm } from "../../blocks/ground.js";
@@ -55,7 +55,7 @@ export const dark = (dimension, at) => {
     return false;                                                            // nicht geladen
   }
 };
-/** Ist er unter Tage, wo Kobolde hausen und Mimiken lauern? In der Oberwelt, tief genug, ohne Himmelslicht, nicht beim eigenen Bett – und nur, wenn Monster erscheinen dürfen. */
+/** Ist er unter Tage, wo Kobolde hausen? In der Oberwelt, tief genug, ohne Himmelslicht, nicht beim eigenen Bett – und nur, wenn Monster erscheinen dürfen. */
 export function underground(player) {
   const { dimension, location: at } = player;
   if (at.y > DEPTH || dimension.id !== "minecraft:overworld" || !valid(player) || !world.gameRules.doMobSpawning || world.getDifficulty() === Difficulty.Peaceful) return false;

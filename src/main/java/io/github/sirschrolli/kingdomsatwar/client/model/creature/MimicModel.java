@@ -10,11 +10,16 @@ import net.minecraft.util.Mth;
  * Die Mimik (3.4.1) – was in der Truhe steckt: Der Deckel mit Gaumen, Zähnen und Augen öffnet sich genau wie der Deckel der Truhe
  * (die zeichnet MimicRenderer darüber), die Beine wachsen beim Erwachen aus dem Boden der Truhe und heben sie an, und wenn sie rennt,
  * trippeln sie im Kreuzgang, die Truhe wippt und schaukelt, die Zunge hängt heraus und schlackert. Als Truhe ist von alldem nichts zu
- * sehen – nur wenn sie den Deckel einen Spalt hebt, schaut die Zungenspitze vorn heraus.
+ * sehen (es wird gar nicht erst gezeichnet: bis 1.1.3 schimmerten die vorderen Zähne durch das Holz) – nur wenn sie den Deckel einen Spalt
+ * hebt, schaut die Zungenspitze vorn heraus.
  */
 public class MimicModel extends EntityModel<CreatureRenderState> {
+    /** Weiter offen als dieser Spalt (den hebt sie als Truhe manchmal, 0,08), und man sieht die Zähne. */
+    private static final float GAP = 0.12f;
     private final ModelPart body;
+    private final ModelPart teeth;
     private final ModelPart lid;
+    private final ModelPart lidTeeth;
     private final ModelPart tongue;
     private final ModelPart tongueMid;
     private final ModelPart tongueTip;
@@ -24,7 +29,9 @@ public class MimicModel extends EntityModel<CreatureRenderState> {
     public MimicModel(ModelPart root) {
         super(root);
         this.body = root.getChild("body");
+        this.teeth = this.body.getChild("teeth");
         this.lid = this.body.getChild("lid");
+        this.lidTeeth = this.lid.getChild("lid_teeth");
         this.tongue = this.body.getChild("tongue");
         this.tongueMid = this.tongue.getChild("tongue_mid");
         this.tongueTip = this.tongueMid.getChild("tongue_tip");
@@ -54,6 +61,10 @@ public class MimicModel extends EntityModel<CreatureRenderState> {
 
         // der Deckel – genau wie bei der Truhe
         this.lid.xRot = -state.lid * Mth.HALF_PI;
+
+        // eine Truhe mit geschlossenem Deckel ist nichts als eine Truhe; durch den Spalt sieht man keine Zähne
+        this.body.visible = state.lid > 0.005f || out > 0.03f;
+        this.teeth.visible = this.lidTeeth.visible = !state.disguised || state.lid > GAP;
 
         // die Beine: aus dem Boden gewachsen (nach ihrer Länge gestreckt), im Kreuzgang
         boolean shown = out > 0.03f;

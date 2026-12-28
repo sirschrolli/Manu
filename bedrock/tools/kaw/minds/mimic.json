@@ -28,8 +28,9 @@
         ]
       }
     },
-    "kaw:kept": {"minecraft:persistent": {}},
+    "kaw:kept": {"minecraft:persistent": {}, "minecraft:loot": {"table": "loot_tables/empty.json"}},
     "kaw:tame": {
+      "minecraft:loot": {"table": "loot_tables/empty.json"},
       "minecraft:inventory": {"container_type": "minecart_chest", "inventory_size": 27, "can_be_siphoned_from": false, "restrict_to_owner": true, "private": false},
       "minecraft:interact": {
         "interactions": [
@@ -95,7 +96,7 @@
   },
   "properties": {
     "kingdomsatwar:awake": {"type": "int", "range": [0, 1], "default": 0, "client_sync": true},
-    "kingdomsatwar:mouth": {"type": "int", "range": [0, 2], "default": 0, "client_sync": true}
+    "kingdomsatwar:mouth": {"type": "int", "range": [0, 3], "default": 0, "client_sync": true}
   },
   "events": {
     "minecraft:entity_spawned": {"randomize": null, "add": {"component_groups": ["kaw:adult", "kaw:wild", "kaw:chest"]}},

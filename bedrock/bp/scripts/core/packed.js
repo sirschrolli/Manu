@@ -31,7 +31,7 @@ class Design {
     return open(this, this.text)[field];
   }
 }
-for (const field of ["parts", "rows", "tiles", "corners", "people", "marks", "books", "posts", "signs"]) {
+for (const field of ["parts", "rows", "tiles", "corners", "people", "marks", "chests", "books", "posts", "signs"]) {
   Object.defineProperty(Design.prototype, field, {
     get() {
       return this.inside(field);

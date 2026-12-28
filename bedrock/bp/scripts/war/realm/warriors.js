@@ -126,8 +126,8 @@ export const warriorsOf = (realmId, fits = () => true) => [...everyFighter()].fi
 function hostile(side, seen) {
   const { kind, e } = seen, lord = seen.side.lord ?? seen.side.escort;
   if (seen.side.realm === side.realm && !seen.side.escort || allied(side, seen.side)) return false;
-  if (side.escort) return bears(side.escort, seen.id) && !(kind.player && outOfPlay(e)) || kind.monster && !kind.creeper || kind.bandit;
-  if (kind.monster || kind.bandit) return !kind.creeper;
+  if (side.escort) return bears(side.escort, seen.id) && !(kind.player && outOfPlay(e)) || kind.monster || kind.bandit;
+  if (kind.monster || kind.bandit) return true;
   if (!lord || kind.player && outOfPlay(e) || !(kind.player || kind.soldier || kind.dragon || kind.realm)) return false;
   const realm = realmOf(side.realm);
   if (!realm || welcome(realm, lord, kind.player && whiteFlag(e.id))) return false;         // (ohne Reich: einer aus dem Spawn-Ei)

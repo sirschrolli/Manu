@@ -211,6 +211,10 @@ export class Place {
     });
     return out;
   }
+  /** Die vollen Truhen, aus denen eine Mimik werden könnte: { x, y, z, loot } (mobs/beasts/lairs.js); in Dörfern, Burgen und Horten sind das keine. */
+  chests() {
+    return (this.spec.parts ?? [this.spec]).flatMap((part, i) => (part.chests ?? []).map(([a, b, c, loot]) => ({ ...this.at([a, b, c], raised(this.entry.h?.[i])), loot })));
+  }
   /** Um wie viel der i-te Teil eines Dorfs höher steht als im Muster */
   lifted(i) {
     return raised(this.entry.h?.[i]);

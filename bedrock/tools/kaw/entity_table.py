@@ -11,6 +11,7 @@ Felder je Wesen:
   parts           Teil des Modells -> Bedingung, unter der es zu sehen ist
   armor           Formel für die Nummer des Panzers (0 = keiner)
   layers          Schichten, die der Export nicht kennt: Name -> { texture, when, cubes } (siehe Look.own_layer)
+  java            Klasse mit dem Modell, wie es jetzt ist (nur wenn es sich seit dem Export geändert hat)
   skip            Haltungen und Gesten, die Bedrock nicht braucht
   upright         die aufgezeichnete Lage (umgekippt, zitternd, versunken) nicht übernehmen
   rest_as         eine andere Aufzeichnung als Grundhaltung nehmen (etwa: Fische schwimmen)
@@ -152,13 +153,15 @@ TABLE = {
                       "sitting": "query.is_sitting || query.property('kingdomsatwar:mode') == 1", "faceplanted": "", "pouncing": "query.is_stalking && !query.is_on_ground"}},
     # Zum Graben zieht er die Hacke vom Gürtel (sonst schlüge er mit der leeren Faust auf den Fels)
     "kobold": {"parts": {"pick": "variable.p_dig > 0.3", "pick_belt": "variable.p_dig <= 0.3"}},
-    # Mund der Mimik: 1 offen, 2 kaut; beißt sie zu, klappt der Deckel von selbst auf
-    "mimic": {"poses": {"lid": "query.property('kingdomsatwar:mouth') == 1 || (query.property('kingdomsatwar:mouth') == 2 && math.sin(query.life_time * 1200) > 0) || variable.attack_time > 0"},
+    # Mund der Mimik: 1 offen, 2 kaut, 3 ein Spalt (entity_waves.py); beißt sie zu, klappt der Deckel von selbst auf. Als Truhe mit geschlossenem Deckel ist von ihr nichts da, und
+    # durch den Spalt schaut nur die Zungenspitze: Zähne sieht man erst, wenn sie erwacht (MimicModel)
+    "mimic": {"java": "MimicGeometry", "poses": {"lid": "query.property('kingdomsatwar:mouth') == 1 || (query.property('kingdomsatwar:mouth') == 2 && math.sin(query.life_time * 1200) > 0) || variable.attack_time > 0"},
               "seconds": {"lid": 0.12},
               # außen ist sie die Truhe von Minecraft (deren Bild, nur beim Namen genannt): Sie gleicht jeder anderen
               "layers": {"truhe": {"texture": "textures/entity/chest/normal", "size": (64, 64), "cubes": {
                   "body": [[0, 19, -7, 14, -7, 14, 10, 14]], "lid": [[0, 0, -7, -5, -14, 14, 5, 14], [0, 0, -1, -2, -15, 2, 4, 1]]}}},
-              "parts": {**when("variable.p_legs > 0.01", "left_front_leg", "right_front_leg", "left_hind_leg", "right_hind_leg"), **when("variable.p_lid > 0.05", "tongue", "tongue_mid", "tongue_tip")}},
+              "parts": {**when("variable.p_legs > 0.01", "left_front_leg", "right_front_leg", "left_hind_leg", "right_hind_leg"), **when("variable.p_lid > 0.05", "tongue", "tongue_mid", "tongue_tip"),
+                        **when("variable.p_lid > 0.005 || variable.p_legs > 0.01", "body", "lid"), **when("variable.p_lid > 0.12 || variable.p_legs > 0.01", "teeth", "lid_teeth")}},
     # Wesenszüge in der Reihenfolge des Spiels: gewöhnlich, faul, besorgt, verspielt, braun, schwach, angriffslustig
     "panda": {"look_variable": "query.variant", "more": [(f"panda/panda_{face}",) for face in ("lazy", "worried", "playful", "brown", "weak", "aggressive")],
               "poses": {"sit": "query.sit_amount > 0", "lie_on_back": "query.lie_amount > 0", "roll": "query.roll_counter > 0", "unhappy": "query.unhappy_counter > 0"}},

@@ -59,7 +59,7 @@ function hostile(own, seen) {
   const ruled = foeByRule(own, seen);
   if (ruled !== undefined) return ruled;
   if (own.lord && bears(own.lord, seen.id)) return !sparedPlayer(own, side, seen.e);
-  return (kind.monster || kind.bandit) && !kind.creeper;
+  return kind.monster || kind.bandit;                                       // (seit Java 1.1.4 auch Creeper, siehe ../fuse.js)
 }
 /** Bürger, die sich gegen ihren Herrn erheben: Sein Heer und das seiner Mitregenten stellen sich vor ihn (town/reign.js). */
 foeRule((side, { e, kind }) => (side.lord && kind.people && ask("rebel_against", { entity: e, lord: side.lord }, false) ? true : undefined));

@@ -9,7 +9,9 @@ Die Lage folgt der Truhe von Minecraft (in Modellkoordinaten, y nach unten, Bode
 bis 24 (x und z -7..7), der Deckel von y 10 bis 15 mit dem Scharnier hinten oben (y 15, z 7); vorn ist -z.
 
 Knochen (für MimicModel in Java): body (hebt sich auf den Beinen) → lid (wie der Deckel der Truhe), tongue → tongue_mid →
-tongue_tip; body → <seite>_<vorn|hinten>_leg (left_front_leg …).
+tongue_tip; body → <seite>_<vorn|hinten>_leg (left_front_leg …). Die Zähne sind eigene Knochen (teeth, am Deckel lid_teeth): Als Truhe
+darf man sie nicht sehen, auch nicht durch den Spalt, durch den sie sich verrät (seit 1.1.4). Und nichts reicht bis an die Wände der
+Truhe (x und z ±7): Lagen die Zähne genau in ihrer Vorderseite, schimmerten sie durch das Holz.
 """
 from __future__ import annotations
 
@@ -38,14 +40,15 @@ def build() -> Model:
     m.world_faces = True
     m.bone("body")
     # der Boden des Mauls: Zahnfleisch knapp über dem Unterteil der Truhe (dessen Oberseite bei y 14 liegt)
-    m.cube("body", (-6.95, 13.7, -6.95), (13.9, 0.2, 13.9), "gums")
+    m.cube("body", (-6.7, 13.7, -6.7), (13.4, 0.2, 13.4), "gums")
+    m.bone("teeth", "body")
     for i, x in enumerate(LOWER_FRONT):
         h = 1.6 + 0.35 * hash01(i, 901)
-        m.cube("body", (x, 13.9 - h, -7.0), (1.2, h, 0.9), "tooth")
+        m.cube("teeth", (x, 13.9 - h, -6.8), (1.2, h, 0.9), "tooth")
     for sx in (-1, 1):
         for i, z in enumerate(LOWER_SIDE):
             h = 1.3 + 0.35 * hash01(i, sx, 902)
-            m.cube("body", (5.95 if sx > 0 else -6.95, 13.9 - h, z), (1.0, h, 1.1), "tooth")
+            m.cube("teeth", (5.8 if sx > 0 else -6.8, 13.9 - h, z), (1.0, h, 1.1), "tooth")
 
     # die Zunge: liegt hinten im Maul und hängt vorn heraus (drei Glieder, die Spitze gespalten)
     m.bone("tongue", "body", pivot=(0, 13.35, 4.5))
@@ -57,14 +60,15 @@ def build() -> Model:
 
     # der Deckel (Scharnier hinten oben wie bei der Truhe): darunter der Gaumen, die obere Zahnreihe und zwei Augen
     m.bone("lid", "body", pivot=(0, 15, 7))
-    m.cube("lid", (-6.95, 0.1, -13.95), (13.9, 0.2, 13.9), "palate")
+    m.cube("lid", (-6.8, 0.1, -13.8), (13.6, 0.2, 13.6), "palate")
+    m.bone("lid_teeth", "lid")
     for i, x in enumerate(UPPER_FRONT):
         h = 1.7 + 0.35 * hash01(i, 903)
-        m.cube("lid", (x, 0.3, -14.0), (1.15, h, 0.9), "tooth")
+        m.cube("lid_teeth", (x, 0.3, -13.8), (1.15, h, 0.9), "tooth")
     for sx in (-1, 1):
         for i, z in enumerate(UPPER_SIDE):
             h = 1.35 + 0.3 * hash01(i, sx, 904)
-            m.cube("lid", (5.95 if sx > 0 else -6.95, 0.3, z), (1.0, h, 1.1), "tooth")
+            m.cube("lid_teeth", (5.8 if sx > 0 else -6.8, 0.3, z), (1.0, h, 1.1), "tooth")
     for x in (-4.6, 1.8):
         m.cube("lid", (x, 0.3, -10.6), (2.8, 0.55, 2.8), "eye")
 
@@ -111,7 +115,7 @@ def _palate(ctx: Ctx):
 def _tooth(ctx: Ctx):
     """Elfenbeingelbe Zähne, zur Spitze heller, an der Wurzel bräunlich, jeder ein wenig anders."""
     rt = (ctx.t + 0.5) / max(ctx.h, 1)
-    tip = rt if ctx.cube.bone.name == "lid" else 1.0 - rt        # 1 = Spitze (oben hängen sie, unten stehen sie)
+    tip = rt if ctx.cube.bone.name == "lid_teeth" else 1.0 - rt        # 1 = Spitze (oben hängen sie, unten stehen sie)
     if ctx.lface in ("top", "bottom"):
         return pick(ctx.pal["tooth"], 0.75)
     v = 0.42 + tip * 0.5 + (hash01(ctx.cube.origin[0], ctx.cube.origin[2], 914) - 0.5) * 0.12

@@ -11,7 +11,7 @@ import { ownerId } from "../core/owner.js";
 // ------------------------------------------------------------------------------------------------ Was für ein Wesen ist das?
 const NEUTRAL = new Set("enderman zombie_pigman bee iron_golem snow_golem llama trader_llama wolf polar_bear panda goat dolphin".split(" ").map(n => `minecraft:${n}`));
 const kinds = new Map();
-/** { player, soldier, realm, bandit, people, dragon, boss, monster (ein Ungeheuer, das man ohne Reue bekämpft), creeper, big, ranged, inanimate } */
+/** { player, soldier, realm, bandit, people, dragon, boss, monster (ein Ungeheuer, das man ohne Reue bekämpft), big, ranged, inanimate } */
 export function kindOf(entity) {
   const { typeId } = entity;
   let kind = kinds.get(typeId);
@@ -25,7 +25,7 @@ export function kindOf(entity) {
   const has = name => families.includes(name);
   kind = {
     player: typeId === "minecraft:player", soldier: has("kaw_soldier"), realm: has("kaw_realm"), bandit: has("kaw_bandit"), dragon: has("kaw_dragon"), boss: has("kaw_boss"),
-    people: has("kaw_people") || has("villager") || has("wandering_trader"), creeper: has("creeper"), inanimate: has("inanimate"),
+    people: has("kaw_people") || has("villager") || has("wandering_trader"), inanimate: has("inanimate"),
     monster: has("monster") && !has("kaw_realm") && !NEUTRAL.has(typeId), horse: has("horse") || typeId.endsWith("horse"),
     raider: /pillager|vindicator|evocation_illager|ravager|witch$/.test(typeId),
     ranged: /skeleton|stray|bogged|parched|pillager|witch|blaze|ghast|archer|crossbow|mage/.test(typeId),
