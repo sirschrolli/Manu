@@ -1,23 +1,24 @@
 // Beute, die liegen bleibt: Bedrock lässt Gegenstände nach fünf Minuten verschwinden. Was hier abgelegt wird, wird vorher erneuert: Kostbares (`precious`:
 // Siegelsplitter, das Herz der Schatten), bis es jemand aufhebt – es liegt auch wieder da, wenn Lava oder eine Explosion es verschlang –, alles andere fünfmal.
-// So bleiben 25 Minuten (gezählt wird nur, solange die Gegend geladen ist), und was keiner will, liegt nicht für immer herum.
+// So bleiben 25 Minuten (gezählt wird nur, solange die Gegend geladen ist), und was keiner will, liegt nicht für immer herum. Was jemandem gehört (`lasting`: die
+// Truhe eines gesunkenen Boots), bleibt, bis es fort ist – ohne wiederzukommen: Ein Trichter holte es sonst immer von Neuem.
 import { system, world } from "@minecraft/server";
 import { several } from "../../core/several.js";
 import { every, guard, report } from "../../core/time.js";
 
 const KEY = "kaw:keep", AGAIN = "kaw:keep_again", ITEM = "minecraft:item", RENEW = 4800, MOST = 5;
-/** Kennung des Wesens -> { entity, dimension, at, stack, precious, again: so oft schon erneuert, since } */
+/** Kennung des Wesens -> { entity, dimension, at, stack, precious, lasting, again: so oft schon erneuert, since } */
 const kept = new Map();
 const picked = new Map();
 
 /** `quiet`: Geht es dort gerade nicht (das Land steht still), ist es kein Fehler. */
-export function leave(dimension, stack, at, { precious = false, again = 0, quiet = false } = {}) {
+export function leave(dimension, stack, at, { precious = false, lasting = false, again = 0, quiet = false } = {}) {
   try {
     const entity = dimension.spawnItem(stack, at);
     entity.clearVelocity();
-    entity.setDynamicProperty(KEY, precious ? 2 : 1);
+    entity.setDynamicProperty(KEY, precious ? 2 : lasting ? 3 : 1);
     if (again) entity.setDynamicProperty(AGAIN, again);
-    kept.set(entity.id, { entity, dimension, at, stack, precious, again, since: system.currentTick });
+    kept.set(entity.id, { entity, dimension, at, stack, precious, lasting, again, since: system.currentTick });
     return entity;
   } catch (error) {
     if (!quiet) report("Beute ablegen", error);
@@ -48,14 +49,14 @@ export function renew(now = system.currentTick) {
     }
     item.at = item.entity.location;
     if (now - item.since < RENEW) continue;
-    if (!item.precious && item.again >= MOST) {                            // (ab hier räumt das Spiel auf)
+    if (!item.precious && !item.lasting && item.again >= MOST) {           // (ab hier räumt das Spiel auf)
       kept.delete(id);
       continue;
     }
     // Erst das neue, dann das alte fort: Sind alle weit weg, ist das Land vielleicht noch da, steht aber still, und dort lässt sich nichts ablegen. Dann altert auch nichts – es bleibt
     // liegen und kommt später dran. (Bis 1.0.9 war es danach fort, auch ein Siegelsplitter)
     const stack = item.entity.getComponent(ITEM)?.itemStack ?? item.stack;
-    if (!leave(item.dimension, stack, item.at, { precious: item.precious, again: item.again + 1, quiet: true })) continue;
+    if (!leave(item.dimension, stack, item.at, { precious: item.precious, lasting: item.lasting, again: item.again + 1, quiet: true })) continue;
     kept.delete(id);
     item.entity.remove();
   }
@@ -65,7 +66,7 @@ every(100, () => renew(), "Beute");
 world.afterEvents.entityLoad.subscribe(guard("Beute geladen", ({ entity }) => {
   if (!entity.isValid || entity.typeId !== ITEM || kept.has(entity.id)) return;
   const mark = entity.getDynamicProperty(KEY);
-  if (mark) kept.set(entity.id, { entity, dimension: entity.dimension, at: entity.location, stack: entity.getComponent(ITEM)?.itemStack, precious: mark === 2, again: entity.getDynamicProperty(AGAIN) ?? 0,
+  if (mark) kept.set(entity.id, { entity, dimension: entity.dimension, at: entity.location, stack: entity.getComponent(ITEM)?.itemStack, precious: mark === 2, lasting: mark === 3, again: entity.getDynamicProperty(AGAIN) ?? 0,
     since: system.currentTick });
 }));
 world.afterEvents.entityItemPickup.subscribe(({ items }) => {

@@ -149,6 +149,7 @@ probe("Jahreszeiten", async ({ ok, equal, player, dimension, at, wait }) => {
   for (const steps = melt(dimension, corner(pool.x), corner(pool.z), { all: true }); !steps.next().done;);
   equal(lies(), ["minecraft:air", "minecraft:water"], "es taut (mehr dazu: tauen.js)");
   dimension.setBlockType(pool, "minecraft:stone");
+  dimension.setBlockType({ ...pool, y: pool.y - 1 }, "minecraft:air");
   await turn(nextStart("summer"));
   await turn(nextStart("autumn"));
   ok(heard.includes("adventure/four_seasons"), "Ein ganzes Jahr");

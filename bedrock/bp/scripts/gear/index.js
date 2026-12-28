@@ -13,5 +13,6 @@ import "./wings.js";
 import "./tools.js";
 import "./things.js";
 import "./sea.js";
+import "./boats.js";
 import "./beacon.js";
 import "./gems.js";

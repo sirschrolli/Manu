@@ -16,15 +16,20 @@ probe("Rätselkarte", async ({ ok, equal, player, dimension, at, wait }) => {
   };
 
   // --- jede Form einmal auf der Platte
-  for (const mark of [...MARKS, TREASURE]) {
-    build(dimension, { mark, x: at.x, y: at.y, z: at.z });
+  for (const [mark, sign] of [...MARKS.map(name => [name]), [TREASURE, "x"], [TREASURE]]) {
+    build(dimension, { mark, sign, x: at.x, y: at.y, z: at.z });
     await wait(2);
     const stones = near(at, STONE);
     if (mark !== TREASURE) equal(stones.length, 1, `${mark}: ein Rätselstein`);
     else {
       const [chest] = near(at, "minecraft:chest"), filled = chest && Array.from({ length: 27 }, (_, i) => dimension.getBlock(chest).getComponent("minecraft:inventory").container.getItem(i)).filter(Boolean).length;
       ok(chest?.y === at.y - 3 && filled > 0, `die Truhe liegt zwei Spaten tief, ${filled} Dinge darin`);
-      equal(near(at, "minecraft:coarse_dirt").length, 8, "ein Ring aus grober Erde, kein Kreuz");
+      const { x, y, z } = at, earth = near(at, "minecraft:coarse_dirt").map(p => [p.x - Math.floor(x), p.y - Math.floor(y), p.z - Math.floor(z)]);
+      if (sign) equal(earth, [[-1, -1, -1], [-1, -1, 1], [0, -1, 0], [1, -1, -1], [1, -1, 1]], "ein X aus grober Erde");
+      else equal(earth.length, 8, "eine angefangene Jagd von 1.0.12: ein Ring");
+      // Die Karte spricht von dem, was dort liegt
+      const clue = { mark, sign, direction: 0, steps: 9, verse: 0 }, text = JSON.stringify(sheet(anna, { hunt: { start: at, found: 1, clues: [{ ...clue, mark: "lantern" }, clue] } }));
+      ok(text.includes(sign ? "\"riddle.kingdomsatwar.verse.treasure.0" : "\"kaw.riddle.verse.treasure.0") && text.includes("kaw.riddle.from.lantern"), `der Vers zum ${sign ? "X" : "Ring"}`);
     }
     for (let dy = -4; dy <= 12; dy++) dimension.runCommand(`fill ${at.x - 8} ${at.y + dy} ${at.z - 8} ${at.x + 8} ${at.y + dy} ${at.z + 8} ${dy === -1 ? "stone" : "air"}`);
     await wait(1);

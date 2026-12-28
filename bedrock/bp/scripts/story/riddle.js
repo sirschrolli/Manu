@@ -3,7 +3,8 @@
 // zweite von dort zu einem weiteren, der dritte zu einer vergrabenen Truhe. Am Ziel gelesen, gibt die Karte den nächsten Vers preis.
 //
 // In Java weiß der Weltenbauer schon vorher, wie das Land in der Ferne liegt; hier wird es dafür kurz geladen und das Wahrzeichen gleich gebaut. Aus dem
-// Wegkreuz ist eine Weglaterne geworden, aus dem Erdkreuz über dem Schatz ein Ring aus grober Erde (keine Kreuze).
+// Wegkreuz ist eine Weglaterne geworden (seit 1.1 auch in Java). Der Schatz liegt unter einem X aus grober Erde; bis 1.0.12 war es ein Ring, und eine Karte von damals
+// spricht weiter davon.
 import { BlockPermutation, system, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { block as blockPart } from "../core/components.js";
@@ -65,7 +66,7 @@ export async function create(dimension, start) {
       if (wet(dimension, to)) continue;
       looks++;
       const land = await withLoaded(dimension, around(to), () => landAt(dimension, to), "raetsel");
-      if (land) clue = { mark: treasure ? TREASURE : marks.splice(Math.floor(Math.random() * marks.length), 1)[0], direction, steps: far, verse: Math.floor(Math.random() * 2), ...land };
+      if (land) clue = { mark: treasure ? TREASURE : marks.splice(Math.floor(Math.random() * marks.length), 1)[0], ...(treasure ? { sign: "x" } : {}), direction, steps: far, verse: Math.floor(Math.random() * 2), ...land };
     }
     if (!clue) return undefined;
     clues.push(clue);
@@ -76,7 +77,7 @@ export async function create(dimension, start) {
 }
 
 // ------------------------------------------------------------------------------------------------------------------ Die Orte entstehen
-/** Was noch zu bauen ist: [{ mark, x, y, z }] – geht die Welt mittendrin zu, wird beim nächsten Mal weitergebaut. */
+/** Was noch zu bauen ist: [{ mark, sign, x, y, z }] (sign „x“: der Schatz liegt unter einem X, sonst unter einem Ring) – geht die Welt mittendrin zu, wird beim nächsten Mal weitergebaut. */
 const sites = book("kaw:riddles", () => ({ v: 1, open: [] }));
 let busy = false;
 export async function construct() {
@@ -215,7 +216,7 @@ const BUILD = {
     for (const side of SIDES) if (chance(0.66)) put(side.x, 0, side.z, chance(0.5) ? "mossy_cobblestone" : "cobblestone");
     for (let dy = 1; dy <= 4; dy++) put(0, dy, 0, "stripped_spruce_log", { pillar_axis: "y" });
     put(arm.x, 4, arm.z, "stripped_spruce_log", { pillar_axis: arm.axis });
-    for (const far of [0, 1]) put(arm.x * far, 5, arm.z * far, "dark_oak_slab", BOTTOM);
+    put(0, 5, 0, "dark_oak_slab", BOTTOM);                          // obenauf ein Brett als Kappe gegen den Regen
     put(arm.x, 3, arm.z, "lantern", { hanging: true });
     footing(front.x, 1, front.z, "dirt");
     put(front.x, 1, front.z, STONE);
@@ -223,21 +224,24 @@ const BUILD = {
       if (at(dx, 1, dz)?.isAir && /grass_block|dirt$|podzol/.test(at(dx, 0, dz)?.typeId ?? "")) put(dx, 1, dz, pick(["poppy", "dandelion", "cornflower", "oxeye_daisy"]));
     }
   },
-  /** Der Schatz: eine Truhe zwei Spaten tief unter einem Ring aus grober Erde. */
-  treasure({ at, put, clear }) {
+  /** Der Schatz: eine Truhe zwei Spaten tief unter einem X aus grober Erde. */
+  treasure({ at, put, clear }, { sign }) {
     clear(1, 2);
     for (const [dx, dy, dz] of [[0, -3, 0], [1, -2, 0], [-1, -2, 0], [0, -2, 1], [0, -2, -1], [0, -1, 0]]) if (free(at(dx, dy, dz)) || at(dx, dy, dz)?.isLiquid || !dx && !dz) put(dx, dy, dz, "dirt");
     put(0, -2, 0, "chest", { "minecraft:cardinal_direction": pick(["north", "south", "east", "west"]) });
     const tables = world.getLootTableManager(), table = tables.getLootTable("riddle/treasure"), { container } = at(0, -2, 0).getComponent("minecraft:inventory");
     const slots = Array.from({ length: container.size }, (_, i) => i).sort(() => Math.random() - 0.5);
     for (const stack of (table && tables.generateLootFromTable(table)) ?? []) if (slots.length) container.setItem(slots.pop(), stack);
-    put(0, 0, 0, "grass_block");
-    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (dx || dz) put(dx, 0, dz, "coarse_dirt");
+    if (sign === "x") for (const [dx, dz] of [[0, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]]) put(dx, 0, dz, "coarse_dirt");
+    else {
+      put(0, 0, 0, "grass_block");
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (dx || dz) put(dx, 0, dz, "coarse_dirt");
+    }
   },
 };
 /** Baut einen Ort auf den Boden, wie er dort ist (das Gebiet muss geladen sein). */
 export function build(dimension, site) {
-  BUILD[site.mark](mason(dimension, site));
+  BUILD[site.mark](mason(dimension, site), site);
 }
 
 // ------------------------------------------------------------------------------------------------------------------ Die Karte lesen
@@ -281,7 +285,7 @@ export async function read(player) {
     if (!slot || huntOf(slot)) return undefined;
     if (!hunt) return void actionbar(player, "§7", t("message.kingdomsatwar.riddle.faded"));
     store(slot, hunt);
-    sites.data.open.push(...hunt.clues.map(({ mark, x, y, z }) => ({ mark, x, y, z })));
+    sites.data.open.push(...hunt.clues.map(({ mark, sign, x, y, z }) => ({ mark, sign, x, y, z })));
     sites.touch();
     construct();
     soundTo(player, "SoundEvents.BOOK_PAGE_TURN", { volume: 1, pitch: 1.1 });
@@ -301,16 +305,15 @@ export async function read(player) {
 }
 
 // ------------------------------------------------------------------------------------------------------------------ Das Blatt
-const OWN = new Set(["lantern", "treasure"]);
-/** Texte der Java-Mod; für Weglaterne und Schatz stehen eigene da. */
-const words = (kind, mark, verse) => {
-  const tail = verse === undefined ? "" : `.${verse}`;
-  return t(OWN.has(mark) && !(mark === TREASURE && kind === "name") ? `kaw.riddle.${kind}.${mark}${tail}` : `riddle.kingdomsatwar.${kind}.${mark}${tail}`);
+/** Texte der Java-Mod; eigene stehen für die Weglaterne da (dort heißt sie noch nach dem alten Wegkreuz) und für einen Schatz unter einem Ring. */
+const words = (kind, { mark, sign }, verse) => {
+  const own = mark === "lantern" || mark === TREASURE && !sign && kind === "verse";
+  return t(`${own ? "kaw.riddle" : "riddle.kingdomsatwar"}.${kind}.${mark}${verse === undefined ? "" : `.${verse}`}`);
 };
 function verse(hunt, i) {
   const clue = hunt.clues[i], direction = t(`riddle.kingdomsatwar.dir.${clue.direction}`);
-  const way = i ? t("riddle.kingdomsatwar.way.next", words("from", hunt.clues[i - 1].mark), clue.steps, direction) : t("riddle.kingdomsatwar.way.first", clue.steps, direction);
-  return join("§f", way, " ", words("verse", clue.mark, clue.verse), "§r");
+  const way = i ? t("riddle.kingdomsatwar.way.next", words("from", hunt.clues[i - 1]), clue.steps, direction) : t("riddle.kingdomsatwar.way.first", clue.steps, direction);
+  return join("§f", way, " ", words("verse", clue, clue.verse), "§r");
 }
 const NUMERALS = ["I", "II", "III"];
 /** „Entrollt etwa 40 Blöcke im Süden“ – Zahlen von Koordinaten bekommt niemand zu sehen. */
@@ -320,7 +323,7 @@ function origin(player, { start }) {
 }
 export function sheet(player, { hunt, now }) {
   const rows = hunt.clues.map((clue, i) => {
-    if (i < hunt.found) return join(`§8${NUMERALS[i]}  ${icons.DONE} `, i === now ? "§a" : "§7", t(`riddle.kingdomsatwar.${i === now ? "found_now" : "found"}`, words("name", clue.mark)), "§r");
+    if (i < hunt.found) return join(`§8${NUMERALS[i]}  ${icons.DONE} `, i === now ? "§a" : "§7", t(`riddle.kingdomsatwar.${i === now ? "found_now" : "found"}`, words("name", clue)), "§r");
     return i === hunt.found ? join(`§c${NUMERALS[i]}  `, verse(hunt, i)) : join(`§8${NUMERALS[i]}  `, t("riddle.kingdomsatwar.hidden"), "§r");
   });
   const solved = hunt.found >= hunt.clues.length;
