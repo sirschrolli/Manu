@@ -15,6 +15,7 @@ from . import board_ui, cards_ui, compass_ui, cook_ui, drawings, lock_ui, paper_
 from .hero_ui import FLAT, QUIT, SHOULDER, SIDE, WINDOW, corners, golden, mix, save, shortcut, side_column
 from .town import RETIRED
 from .worn_ui import WIDE, slot
+from . import book_ui, feats_ui, riddle_ui, tarot_ui
 
 HOME, TREE = "textures/kaw/gui/fenster", "textures/kaw/gui/baum"
 VEIL = "§b§a§u"
@@ -405,7 +406,7 @@ def joined(ours: dict, theirs: dict) -> dict:
 
 def pages(ways: list) -> dict:
     """Kennzeichen (ohne Größe) -> Baustein der Seite"""
-    out = {**{f"§m§{i}": f"kaw_baum.seite_{name}" for i, name in enumerate(ways)}, BLUEPRINT: "kaw_menue.blaupause"}
+    out = {**{f"§m§{i}": f"kaw_baum.seite_{name}" for i, name in enumerate(ways)}, BLUEPRINT: "kaw_menue.blaupause", **book_ui.PAGES, **tarot_ui.PAGES, **riddle_ui.PAGES, **feats_ui.PAGES}
     out.update({"§g§0": "kaw_zubehoer.seite", "§h§0": "kaw_menue.seite", "§h§1": "kaw_menue.seite_erst", "§n§0": "kaw_gitter.liste", "§n§1": "kaw_gitter.lesen", "§n§2": "kaw_menue.brief", "§n§3": "kaw_menue.raster", "§n§4": "kaw_menue.karten", "§n§5": "kaw_menue.landkarte", "§n§6": "kaw_menue.kompass", "§n§7": "kaw_menue.bildbrief", "§n§8": "kaw_menue.bauplan", "§q§0": "kaw_menue.rad7", "§q§1": "kaw_menue.rad8", "§q§2": "kaw_menue.heldenblatt", "§q§3": "kaw_menue.himmel", "§q§4": "kaw_menue.kochen"})
     return joined({**out, **{mark.replace("§n", "§p"): f"kaw_papier.{page.split('.')[1]}" for mark, page in out.items() if mark.startswith("§n")}}, joined(board_ui.pages(), joined(spell_ui.PAGES, lock_ui.PAGES)))
 
@@ -475,6 +476,10 @@ def build(ctx) -> str:
     wheel_ui.art(ctx)
     sheet_ui.art(ctx, BAR, TILE)
     compass_ui.art(ctx)
+    book_ui.art(ctx)
+    tarot_ui.art(ctx)
+    riddle_ui.art(ctx)
+    feats_ui.art(ctx)
     cook_ui.art(ctx)
     lock_ui.art(ctx)
     stars = sky_ui.art(ctx)
@@ -498,6 +503,9 @@ def build(ctx) -> str:
     screens.update({name: json.loads((ctx.rp / f"ui/{name}.json").read_text(encoding="utf-8")) for name in ("kaw_baum", "kaw_zubehoer", "kaw_menue", "kaw_zauber", board_ui.SPACE)})
     screens["kaw_papier"] = paper_ui.screen(screens)
     ctx.write("rp", "ui/kaw_papier.json", screens["kaw_papier"])
+    for name, screen in (("kaw_chronik", book_ui.screen(SCROLL)), ("kaw_tarot", tarot_ui.screen()), ("kaw_raetsel", riddle_ui.screen(ctx)), ("kaw_fortschritte", feats_ui.screen())):
+        screens[name] = screen
+        ctx.write("rp", f"ui/{name}.json", screen)
     for tail, _, times in SIZES.values():
         for name, screen in screens.items() if tail else ():
             big = {k: v for k, v in grown(screen, set(screens), tail, times).items() if k not in ("groesse", "grautitel", "formgrund")}
@@ -509,6 +517,8 @@ def build(ctx) -> str:
     if len(set(marks.values())) < len(marks):
         raise ValueError(f"Fenster: Kennzeichen doppelt vergeben in {marks}")
     marks["blueprint"] = BLUEPRINT
+    for own in (book_ui, tarot_ui, riddle_ui, feats_ui):
+        marks = joined(marks, own.MARKS)
     fixed = {"note": FEET, "picture": FEET, "cards": cards_ui.MOST, **{key: count for key, (count, _) in zip(("wheel", "wheel_wide"), wheel_ui.WHEELS.values())}, "sheet": sheet_ui.TILES, "compass": compass_ui.STONES + compass_ui.FEET, "sky": len(stars)}
     return ("// Kennzeichen und Plätze der gezeichneten Fenster (rp/ui/kaw_fenster.json) – erzeugt von tools/kaw/window_ui.py, nicht von Hand ändern.\n"
             f'export const VEIL = "{VEIL}", SIZE = {json.dumps({name: sign for name, (_, sign, _) in SIZES.items()}, ensure_ascii=False)};\n'
@@ -517,6 +527,7 @@ def build(ctx) -> str:
             f'export const PAPER = {json.dumps({mark: mark.replace("§n", "§p") for mark in marks.values() if mark.startswith("§n")}, ensure_ascii=False)};\n'
             f"/** Kacheln des Hauptmenüs: Reihen zu je COLUMNS Plätzen, der erste Knopf; dahinter Kopf- und Fußzeile. */\n"
             f"export const COLUMNS = {COLUMNS}, ROWS = {ROWS}, FIRST_TILE = {FIRST_TILE};\n"
+            f"{book_ui.table()}{tarot_ui.table()}{riddle_ui.table()}{feats_ui.table(ctx)}"
             f"/** Die ersten Knöpfe einer Liste, eines Textes, Briefs oder Rasters gehören in die Leiste unten: Zurück und, wenn geblättert wird, Seite davor, danach, welche. */\n"
             f"export const BAR = {json.dumps(BAR_SIGNS, ensure_ascii=False)};\n"
             f"/** Unter einem Brief stehen höchstens FEET Knöpfe; ein Raster hat ICONS Fächer ab Platz FIRST_ICON, davor die Leiste und eine Aktion. */\n"

@@ -38,9 +38,9 @@ probe("Wahrsagerin", async ({ ok, equal, player, dimension, at, wait }) => {
   await visit();
   const card = TAROT.find(c => c.id === ask("tarot", { player: me }));
   if (!ok(card, "zieht keine Karte")) return;
-  equal([coins(me), count(me, `kingdomsatwar:tarot_${card.id}`), hasPose(teller, "reading"), marked(me, "kaw:evT")], [27, 1, true, "back"], "bezahlt, Andenken, sie hält die Karte hoch");
+  equal([coins(me), count(me, `kingdomsatwar:tarot_${card.id}`), hasPose(teller, "reading"), marked(me, "kaw:evT")], [27, 1, true, undefined], "bezahlt, Andenken, sie hält die Karte hoch (offen liegt sie auf dem Tuch, nicht noch einmal groß im Bild)");
   await wait(16);
-  equal([marked(me, "kaw:evT"), card.effect ? suffers(me, card.effect) : me.getTotalXp() >= 30], [card.id, true], `die Karte wirkt: ${card.id}`);
+  ok(card.effect ? suffers(me, card.effect) : me.getTotalXp() >= 30, `die Karte wirkt: ${card.id}`);
   ok(["adventure/tarot", `adventure/full_deck/${card.id}`].every(id => heard.includes(id)) && heard.includes("adventure/cursed_card") === !card.blessing, `Fortschritte: ${heard}`);
   await visit();
   equal(coins(me), 27, "nur einmal am Tag");
@@ -50,7 +50,7 @@ probe("Wahrsagerin", async ({ ok, equal, player, dimension, at, wait }) => {
   const plain = luck(me);
   equal(draw(me, teller, "moon")?.id, "moon", "am nächsten Tag wieder");
   await wait(16);
-  equal(luck(me) - plain, -1, "der Mond bringt Pech");
+  equal([luck(me) - plain, marked(me, "kaw:evT")], [-1, "moon"], "der Mond bringt Pech; ohne Tuch steht er groß im Bild");
   // wer sie schlägt
   clear(me);
   for (const effect of me.getEffects()) me.removeEffect(effect.typeId);
@@ -63,7 +63,7 @@ probe("Wahrsagerin", async ({ ok, equal, player, dimension, at, wait }) => {
   const ball = { x: at.x - 2, y: at.y, z: at.z };
   dimension.setBlockType(ball, "kingdomsatwar:crystal_ball");
   await act("interactBlock", ball, "Up");
-  await wait(20);
+  await wait(40);
   equal([hasPose(teller, "reading"), marked(me, "kaw:evT")], [false, undefined], "danach ist alles wie vorher");
   await rewind(before, wait);
 }, { seconds: 40 });

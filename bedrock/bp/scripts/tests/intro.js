@@ -33,7 +33,7 @@ probe("Intro", async ({ ok, equal, player, dimension, at, wait }) => {
     await wait(3);
     equal(life(anna), before, "dabei geschieht niemandem etwas");
     const screen = () => JSON.stringify(marked(anna, "kaw:intro") ?? "");
-    ok(screen().startsWith('["t0'), "Balken oben und unten, noch kein Titel");
+    ok(screen().startsWith('["k0'), "Balken oben und unten, noch kein Titel");
 
     // --- durch die Bilder: zu jedem Augenblick das Richtige
     const to = async (seconds, ticks = 12) => {
@@ -71,7 +71,7 @@ probe("Intro", async ({ ok, equal, player, dimension, at, wait }) => {
       equal([now.segment, now.actors.length, now.line], [20 + T.SCENES.indexOf(scene), { ride: 3, break: 0, light: 6 + 1, morning: 0 }[scene.kind], -1], `Schlussbild ${scene.kind}`);
     }
     now = await to(T.TITLE + 0.5);
-    ok(screen().startsWith('["t1') && !screen().includes("intro.skip") && now.actors.length === 3, "der Titel, drei Drachen ziehen zum Horizont");
+    ok(screen().startsWith('["k1') &&!screen().includes("intro.skip") && now.actors.length === 3, "der Titel, drei Drachen ziehen zum Horizont");
     equal(now.faults, 0, "kein Fehler");
     ok(over === 0, "noch nicht vorbei");
     introAt(anna, T.LENGTH);

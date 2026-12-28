@@ -3,7 +3,7 @@ import { EquipmentSlot, ItemStack, world } from "@minecraft/server";
 import { flat, yawTo } from "../core/vec.js";
 import { FACE, NEEDLE } from "../data/windows.js";
 import { target } from "../story/guide.js";
-import { aimOf, compassOf, compassWith, COMPASS, dial, known, markOf, MAX, nameAt, needleOf, openCompass, STONE } from "../story/waystones.js";
+import { aimOf, compassOf, compassWith, COMPASS, dial, known, markOf, MAX, nameAt, needleOf, openCompass, plateOf, STONE } from "../story/waystones.js";
 import { answers, probe } from "./lib/probe.js";
 
 probe("Wegsteine", async ({ ok, equal, player, dimension, at, wait }) => {
@@ -38,6 +38,16 @@ probe("Wegsteine", async ({ ok, equal, player, dimension, at, wait }) => {
   hand(compass);
   await tap(first);
   equal(known(compassOf(anna)).list[0].n, "Heimat", "der Kompass kennt den neuen Namen");
+
+  // --- wer den Stein ansieht, liest darüber seinen Namen, auch mit dem Kompass in der Hand; sieht er weg, ist das Schild fort
+  const plates = [];
+  const { x: sx, y: sy, z: sz } = first.center();
+  for (const up of [0, 9, 0]) {
+    await act("lookAt", { x: sx, y: sy + up, z: sz });
+    await wait(45);
+    plates.push(plateOf(anna)?.split("|").at(-1));
+  }
+  equal(plates, ["Heimat", undefined, "Heimat"], "der Name steht über dem angesehenen Stein und bleibt, solange man hinsieht");
 
   // --- das Fenster: Ein Klick auf einen Stein macht ihn zum Ziel, noch einer hebt es auf (der Knopf unten auch); vergessen
   const goals = [];

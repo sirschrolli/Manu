@@ -4,13 +4,15 @@ import { CommandPermissionLevel, CustomCommandStatus, ItemLockMode, ItemStack, w
 import { ask, emit } from "../core/bus.js";
 import { command } from "../core/components.js";
 import { everyone } from "../core/everyone.js";
+import { onTouch } from "../core/device.js";
 import { hubBody, menuEntry, openHub } from "../core/hub.js";
-import { list, STATE } from "../core/menu.js";
+import { drawn, list, STATE } from "../core/menu.js";
 import { option, optionNote } from "../core/options.js";
 import { actionbar, join, lines, para, t, tell } from "../core/text.js";
 import { every, guard, later, soon } from "../core/time.js";
 import { worldOption } from "../core/world_options.js";
 import { STORY } from "../data/story.js";
+import { openBook } from "./book.js";
 import { bearing, ELEMENTS, partOf, PARTS, roundish } from "./chapters.js";
 import { aim, brief, nearestNest, nestName, pointer, questTarget, shardWaits, storyTarget, target, toVillage } from "./guide.js";
 import * as icons from "./icons.js";
@@ -19,6 +21,7 @@ import { chapterGoal, chapterLabel, chapterName } from "./narrator.js";
 import { creatureName, worldName } from "./names.js";
 import { locate, placeName, placesOf } from "./places.js";
 import { openPrimer } from "./primer.js";
+import { RING } from "./seal.js";
 import { AWAKE, current, defeated, DEFEATED, has, lair, own, reach, seal } from "./state.js";
 import { begin, invited, newcomer, nextHow, nextLine, stepsEntry } from "./steps.js";
 import { COLORS, TARGETS, update } from "./track.js";
@@ -128,27 +131,64 @@ const sealLine = () => join(ELEMENTS.map(element => icons.element(element, seal.
 // ------------------------------------------------------------------------------------------------------------------ Seiten
 const heading = found => join("§l§6", chapterLabel(found), " – ", chapterName(found), "§r");
 
-/** Die erste Seite: wo man steht und was als Nächstes zu tun ist. */
+/** Die erste Seite: wo man steht und was als Nächstes zu tun ist. In unseren Fenstern ist sie ein Buch wie in Java, mit dem Finger und in Mojangs Listen eine Liste. */
 export function openChronicle(player) {
   update(player);
   reach(player, "chronicle_read");
-  const now = current(player);
-  const part = partOf(now);
-  const found = target(player);
+  const now = current(player), part = partOf(now);
+  if (drawn(player) && !onTouch(player)) return openAt(player, part);
+  const { steps, help, guide, places, bosses } = ways(player, part);
   const body = lines(heading(now), "", ...goals(player, part), ...(part.id === "dragons" ? ["", sealLine()] : []));
   return list(player, {
     title: t("gui.kingdomsatwar.chronicle.title"),
     body,
     entries: [
       ...lostEntries(player),
-      stepsEntry(player, openChronicle),
+      steps,
       { text: t("kaw.story.read"), icon: ICON("chronicle"), run: p => openChapter(p, part) },
-      ...(part.id === "kingdom" ? [{ text: t("kaw.help.title"), icon: "textures/items/spyglass", run: p => openPrimer(p, openChronicle) }] : []),
-      { text: t("kaw.story.guide"), info: found ? brief(player, found) : t(own.of(player).guide === "off" ? "kaw.story.guide.off" : "kaw.story.guide.free"), icon: ICON("dragon_compass_icon"), run: openGuide },
+      help,
+      guide,
       { text: t("kaw.story.chapters"), icon: ICON("fire_seal_shard"), run: openChapters },
-      { text: t("kaw.story.places"), icon: ICON("waystone_compass_16"), run: openPlaces },
-      { text: t("kaw.story.bosses"), icon: ICON("shattered_crown"), run: openBosses },
+      places,
+      bosses,
     ],
+  });
+}
+/** Wohin man von der Chronik aus kommt (Java hat dafür eigene Tasten und den Kompass am Bildschirm). */
+function ways(player, part) {
+  const found = target(player);
+  return {
+    steps: stepsEntry(player, openChronicle),
+    help: part.id === "kingdom" ? { text: t("kaw.help.title"), icon: "textures/items/spyglass", run: p => openPrimer(p, openChronicle) } : undefined,
+    guide: { text: t("kaw.story.guide"), info: found ? brief(player, found) : t(own.of(player).guide === "off" ? "kaw.story.guide.off" : "kaw.story.guide.free"), icon: ICON("dragon_compass_icon"), run: openGuide },
+    places: { text: t("kaw.story.places"), icon: ICON("waystone_compass_16"), run: openPlaces },
+    bosses: { text: t("kaw.story.bosses"), icon: ICON("shattered_crown"), run: openBosses },
+  };
+}
+
+/** Das Buch, aufgeschlagen bei diesem Abschnitt. */
+function openAt(player, part) {
+  const now = current(player), tasks = goals(player, part), lost = lostEntries(player), { steps, help, guide, places, bosses } = ways(player, partOf(now));
+  const label = part.id === "dragons" ? t("chapter.kingdomsatwar.label", part.numeral) : chapterLabel(part.first);
+  // (Java nennt bei den Drachen immer zum Schluss, wo der Siegelkreis liegt)
+  const nests = part.id === "dragons" ? ["", ...dragons(player), ...(shardWaits() ? [] : [hint(placeHint(player, "circle", circle(player)))])] : [];
+  const called = lost.length > 1 ? { text: t("kaw.story.lost.some", lost.length), icon: lost[0].icon, run: p => list(p, { title: t("kaw.story.lost.some", lost.length), entries: [...lostEntries(p), { text: t("kaw.story.back"), run: openChronicle }] }) } : lost[0];
+  return openBook(player, {
+    head: t("gui.kingdomsatwar.chronicle.title"),
+    chapters: PARTS.map(other => ({
+      name: t(`chapter.kingdomsatwar.${other.id}.short`), here: other === part, state: other.first.index > now.index ? "locked" : other.last.index < now.index ? "done" : "active",
+      run: other.first.index > now.index ? undefined : p => {
+        p.playSound("item.book.page_turn");
+        return openAt(p, other);
+      },
+    })),
+    signs: RING.map(element => ({ element, lit: seal.data.broken || seal.data.inserted.includes(element) })),
+    seal: seal.data.broken ? join("§5", said("seal.broken")) : said("seal.count", seal.data.inserted.length),
+    label, title: t(`chapter.kingdomsatwar.${part.id}`),
+    goals: tasks.length ? [join("§l§m", said("goals"), "§r"), ...tasks, ...nests] : [],
+    tale: para(`chronicle.kingdomsatwar.${part.id}.text`),
+    tabs: [called, steps, guide, places, bosses, help].filter(Boolean),
+    back: { text: t("kaw.story.back"), run: openHub },
   });
 }
 

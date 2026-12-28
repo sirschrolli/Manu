@@ -5,6 +5,7 @@
 //   ask("tarot", { player })  ->  die Karte, die er heute gezogen hat („star“), oder nichts
 import { ItemStack, world } from "@minecraft/server";
 import { TAROT } from "../data/events.js";
+import { CLOTH, PAGES } from "../data/windows.js";
 import { pose } from "../core/body.js";
 import { answer, emit } from "../core/bus.js";
 import { alive } from "../core/combat.js";
@@ -13,7 +14,7 @@ import { canAfford, hand, pay, price } from "../core/coins.js";
 import { addLuck, apply, define, level } from "../core/effects.js";
 import { particle, sound } from "../core/fx.js";
 import { kind } from "../core/kinds.js";
-import { list, slipped } from "../core/menu.js";
+import { drawn as painted, grid, list, slipped } from "../core/menu.js";
 import { mark, preload } from "../core/screen.js";
 import { stat } from "../core/stats.js";
 import { playerBook } from "../core/store.js";
@@ -24,6 +25,7 @@ import { chance, dist, pick, randInt } from "../core/vec.js";
 import { walkTo } from "../core/walk.js";
 import { DAY, day, time } from "./clock.js";
 import { feat } from "./frame.js";
+import { tint } from "./words.js";
 
 export const TELLER = "kingdomsatwar:fortune_teller", PRICE = 27;
 const REACH = 8, SHORTEST = 2400, READING = 70, CURSED = 2400, MAGICIAN_XP = 30;
@@ -91,14 +93,37 @@ export function openTarot(player, teller) {
     return undefined;
   }
   voice(teller, "yes");
+  const title = t("gui.kingdomsatwar.tarot.title", nameOf(teller)), cost = t("gui.kingdomsatwar.tarot.price", price(PRICE)), choose = t("gui.kingdomsatwar.tarot.choose");
+  if (painted(player)) {
+    const cells = ROMAN.map((number, slot) => ({ text: number, run() {
+      const card = draw(player, teller, undefined, slot);
+      return card && spread(player, title, cost, card, slot);
+    } }));
+    Object.assign(cells, { [CLOTH.price]: { text: cost }, [CLOTH.choose]: { text: choose }, length: CLOTH.count });
+    return grid(player, { page: PAGES.tarot, title, cells });
+  }
   return list(player, {
-    title: t("gui.kingdomsatwar.tarot.title", nameOf(teller)), body: lines(t("gui.kingdomsatwar.tarot.price", price(PRICE)), "", t("gui.kingdomsatwar.tarot.choose")),
+    title, body: lines(cost, "", choose),
     cards: true, entries: ROMAN.map(number => ({ text: join("§5§l", number), icon: "textures/kaw/gui/tarot/back_icon", card: "textures/kaw/gui/karten/tarot", bare: true, run: () => draw(player, teller) })),
   });
 }
 
-/** Er zieht: bezahlen, wenden, wirken lassen, das Andenken geben. Gibt die Karte zurück (nichts, wenn es nicht ging). `card`: nur für Proben. */
-export function draw(player, teller, card) {
+const roman = number => [["X", 10], ["IX", 9], ["V", 5], ["IV", 4], ["I", 1]].reduce(([text, left], [sign, worth]) => [text + sign.repeat(Math.floor(left / worth)), left % worth], ["", number])[0];
+/** Etwas heller: So steht der Name der Karte in ihrer Farbe auf dem dunklen Samt. */
+const bright = color => [16, 8, 0].reduce((sum, bits) => { const part = color >> bits & 255; return sum | part + (255 - part >> 2) << bits; }, 0);
+/** Auf dem Tuch (tools/kaw/tarot_ui.py) liegt sie nun offen, darunter steht, was sie sagt; die beiden anderen dunkeln ab. Ein Klick irgendwohin schließt es, wie in Java. */
+function spread(player, title, cost, card, slot) {
+  const own = `tarot.kingdomsatwar.${card.id}`, cells = [0, 1, 2].map(i => (i === slot ? { ready: "§c§1", icon: `textures/kaw/gui/tarot/${card.id}` } : { ready: "§c§2" }));
+  Object.assign(cells, {
+    [CLOTH.glows + slot]: { icon: `textures/kaw/gui/fenster/tarot_schein_${card.id}` }, [CLOTH.price]: { text: cost },
+    [CLOTH.name]: { text: join(`${tint(bright(card.color))}§l${roman(card.number)} · `, t(own)) }, [CLOTH.prophecy]: { text: join("§o", t(`${own}.prophecy`)) },
+    [CLOTH.effect]: { text: join(card.blessing ? "§e" : "§c", t(`${own}.effect`)) }, [CLOTH.close]: { text: t("gui.kingdomsatwar.tarot.close"), run: () => undefined }, length: CLOTH.count,
+  });
+  return grid(player, { page: PAGES.tarot, title, cells });
+}
+
+/** Er zieht: bezahlen, wenden, wirken lassen, das Andenken geben. Gibt die Karte zurück (nichts, wenn es nicht ging). `card`: nur für Proben; `slot`: Sie liegt offen auf dem Tuch. */
+export function draw(player, teller, card, slot) {
   if (!teller.isValid || !alive(player) || dist(teller.location, player.location) > REACH || refuses(player) || !pay(player, PRICE, "tarot")) return undefined;
   let drawn = card ? cards.get(card) : pick(TAROT);
   // Segensglück (Talent): Mitunter legt die Hand den Fluch zurück und zieht noch einmal
@@ -106,7 +131,7 @@ export function draw(player, teller, card) {
   Object.assign(book.of(player), { day: day(), card: drawn.id });
   book.touch(player);
   hand(player, new ItemStack(`kingdomsatwar:tarot_${drawn.id}`));
-  reveal(player, drawn);
+  reveal(player, drawn, slot !== undefined);
   const own = mind(teller), { x, y, z } = teller.location;
   Object.assign(own, { left: READING, client: player });
   holds(teller, `kingdomsatwar:tarot_${drawn.id}`);
@@ -118,30 +143,32 @@ export function draw(player, teller, card) {
   return drawn;
 }
 
-/** Die Karte wendet sich groß im Bild; dann wirkt sie. */
-function reveal(player, card) {
+/** Die Karte wendet sich – auf dem Tuch (`laid`), sonst groß im Bild –, dann wirkt sie. */
+function reveal(player, card, laid) {
   const { dimension } = player, name = t(`tarot.kingdomsatwar.${card.id}`);
-  mark(player, "kaw:evT", "back");
+  if (!laid) mark(player, "kaw:evT", "back");
   preload(player, `textures/kaw/gui/tarot/${card.id}`);
   sound(dimension, "BOOK_PAGE_TURN", player.location, { volume: 0.8, pitch: 0.9 });
   later(14, () => {
     if (!player.isValid) return;
-    mark(player, "kaw:evT", card.id);
     const at = player.location;
     if (card.effect) apply(player, card.effect, untilDawn(), 0, { quiet: true });
     else {
       player.addExperience(MAGICIAN_XP);
       emit("xp_given", { player, amount: MAGICIAN_XP });
     }
-    actionbar(player, card.blessing ? "§6" : "§c", "§l", name, "§r", card.blessing ? "§6" : "§c", " – ", t(`tarot.kingdomsatwar.${card.id}.effect`));
-    tell(player, card.blessing ? "§6" : "§c", name, "§7§o – ", t(`tarot.kingdomsatwar.${card.id}.prophecy`));
+    if (!laid) {
+      mark(player, "kaw:evT", card.id);
+      actionbar(player, card.blessing ? "§6" : "§c", "§l", name, "§r", card.blessing ? "§6" : "§c", " – ", t(`tarot.kingdomsatwar.${card.id}.effect`));
+      tell(player, card.blessing ? "§6" : "§c", name, "§7§o – ", t(`tarot.kingdomsatwar.${card.id}.prophecy`));
+    }
     if (card.blessing) {
       sound(dimension, "AMETHYST_BLOCK_CHIME", at, { volume: 1.6, pitch: 1.2 });
       sound(dimension, "PLAYER_LEVELUP", at, { volume: 0.35, pitch: 1.4 });
     } else sound(dimension, "ELDER_GUARDIAN_CURSE", at, { volume: 0.35, pitch: 1.3 });
     particle(dimension, "enchant", { ...at, y: at.y + 1.2 }, { count: 30, spread: { x: 0.5, y: 0.6, z: 0.5 }, speed: 0.6 });
   }, "Tarot");
-  later(100, () => player.isValid && mark(player, "kaw:evT", "aus"), "Tarot");
+  if (!laid) later(100, () => player.isValid && mark(player, "kaw:evT", "aus"), "Tarot");
 }
 
 // ------------------------------------------------------------------------------------------- Ihr Fluch

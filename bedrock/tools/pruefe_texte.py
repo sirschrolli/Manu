@@ -23,7 +23,8 @@ HOLE = re.compile(r"%(?:(\d)\$)?[sd]")
 COORDS, MASTER = re.compile(r"\b[xXzZ]:? ?%|\((?:%s, ){1,2}%s\)|\((?:bei |at )?%s,? %s,? %s\)|\b(?:bei|at) %s ?[/,] ?%s"), re.compile(r"^(?:kaw\.admin\.|kaw\.\w+\.admin\.|commands\.|kaw\.war\.spy\.where$)")
 RAW = re.compile(r"\bundefined\b|\bnull\b|\[object|\bNaN\b|\bTODO\b|\bFIXME\b|\b[Ll]orem\b|\((?:[A-Z]|F\d{1,2})\)|\bF3\b|\w\(s\)|\w/\w+e\b(?= )")
 KEYISH = re.compile(r"(?<![\w/:.-])(?:kaw|gui|message|hero|item|block|entity|tile|lore|book|quest|screen|kitchen)\.[a-z_]+\.[a-z_.]+\b")
-ODD = [(re.compile(r"(?<!\d) - "), "ein Bindestrich als Gedankenstrich"), (re.compile(r"\S  +\S"), "zwei Leerzeichen"), (re.compile(r"\w [,;!?](?: |$)|\w \.(?: |$)"), "ein Leerzeichen vor dem Satzzeichen"),
+#: (gesperrt geschrieben – „K A P I T E L   I V“ – gehören zwischen zwei Wörter drei)
+ODD = [(re.compile(r"(?<!\d) - "), "ein Bindestrich als Gedankenstrich"), (re.compile(r"\S(?<! [A-Z])  +\S"), "zwei Leerzeichen"), (re.compile(r"\w [,;!?](?: |$)|\w \.(?: |$)"), "ein Leerzeichen vor dem Satzzeichen"),
        (re.compile(r"\.\.\."), "drei Punkte statt „…“"), (re.compile(r"(?<!\w)(\w{2,}) \1(?!\w)"), "ein doppeltes Wort"), (re.compile(r'"'), "ein gerades Anführungszeichen"),
        (re.compile(r"[«»]"), "ein fremdes Anführungszeichen")]
 #: Doppelte Wörter, die so gemeint sind

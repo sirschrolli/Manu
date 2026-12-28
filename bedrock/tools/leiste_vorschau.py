@@ -40,7 +40,11 @@ VAMPIRE = {"held": "l1000a6x0700t1000", "neu": "n10201", "blut": "b03100210", "s
 GROUP = friends((1, 1, 0, 1000, "c", "a", "§6 23 §fAlina", "§734 m"), (2, 0, 450, 1000, "g", "d", "§6 42 §cBruno", "§c30 s  §712 m"), (4, 0, 0, 1000, "x", "h", "§6 61 §fCedric", "§7Der Nether"),
                 (3, 0, 1000, 1000, "x", "c", "§8Dora", "§8nicht da"))
 TALE, ITEM = "Ein Banner im Wind. Von jetzt an\nist dies keine Wildnis mehr.", "§eStadtbanner\n§7Aufstellen gründet deine Siedlung.\nNur du kannst dein Banner abbauen."
-MATCH, TOAST = "kaw:hudT§r§6Turnier §f2 : 1", f"kaw:toast{ICON}§6Bestiarium\n§fAuge in Auge: Kuno von Rabenfels, der Raubritter"
+MATCH, TOAST = "kaw:hudT§r§6Turnier §f2 : 1", f"kaw:toasta^{ICON}§6Bestiarium  §72/3\n§fAuge in Auge: Kuno von Rabenfels, der Raubritter"
+#: Was sanft kommt und geht, hat vorn sein Zeichen (core/screen.js, `raise`): a^ klein, b^ groß wie am Fernseher
+CHAPTER = ("§rK A P I T E L   I\n§rEin neues Königreich\n§r§oNiemand bezwingt sechs Drachen allein. Such dir ein Stück Land, pflanze dort dein Banner – und gewinne den Ersten, der dir sein Schwert anvertraut.§r\n\n"
+           "§pDein Ziel: Gründe eine Siedlung und heuere deinen ersten Getreuen an")
+SPOKEN = "§r§oAnni, der Troll. Hier stimmt\netwas nicht. Hier stimmt etwas\nnicht. Hier stimmt … etwas nicht."
 
 #: Name -> (Nachrichten, Aktionsleiste, Name des Gegenstands, Lage: „luft“ unter Wasser, „reiten“ (Herzen des Reittiers), „kreativ“, „zuschauer“, Sekunde einer Szene)
 SCENES = {
@@ -65,8 +69,14 @@ SCENES = {
     "Auf dem Drachen unter Wasser": ([schirm.state(**HERO, **rows(47, 8, 23), magie=schirm.magic(37, 60, above=3), ritt="m01x0340n0152"), MATCH], TALE, ITEM, "reiten,luft"),
     "Kreativ": ([schirm.state(**HERO, magie=schirm.magic(37, 60, "whirlwind", above=0)), MATCH], TALE, ITEM, "kreativ"),
     "Zuschauer": ([schirm.state(evS="rot")], TALE, "", "zuschauer"),
-    "Kapitel": (["kaw:karte§rKapitel III\n§rDas Banner im Wind\n§rZiel: Gründe eine Siedlung und lass drei Bürger bei dir wohnen", schirm.state(**HERO)], "", ""),
-    "Titel und Gruppe": (["kaw:titel§r§cAnni der Troll 2.0\n§r§7Jetzt mit noch mehr Fehlern!", GROUP, schirm.state(**HERO, **rows(47, 0, 27, "v"))], "", ""),
+    "Kapitel": ([f"kaw:kartea^{CHAPTER}", schirm.state(**HERO)], "", ""),
+    "Kapitel groß": ([f"kaw:karteb^{CHAPTER}", schirm.state(**HERO)], "", ""),
+    "Warteraum": (["kaw:karteb^§rAllein oder gemeinsam?\n§r2 von 3 sind bereit\n§rHier geschieht euch nichts."], "", ""),
+    "Erzähler": ([f"kaw:worta^{SPOKEN}", schirm.state(**HERO, **rows(47, 8, 23), magie=MANA)], "", ""),
+    "Erzähler groß": ([f"kaw:wortb^{SPOKEN}", schirm.state(**HERO, **rows(47, 8, 23), magie=MANA)], "", ""),
+    "Titel groß": (["kaw:titelb^§r§cAnni der Troll 2.0\n§r§7Jetzt mit noch mehr Fehlern!", schirm.state(**HERO, **rows(47, 0, 27, "v"))], "", ""),
+    "Titel und Gruppe": (["kaw:titela^§r§cAnni der Troll 2.0\n§r§7Jetzt mit noch mehr Fehlern!", GROUP, schirm.state(**HERO, **rows(47, 0, 27, "v"))], "", ""),
+    "Meldung groß": ([f"kaw:toastb^{ICON}§eFortschritt erzielt!\n§fDie Wilde Jagd", schirm.state(**HERO, **rows(47, 0, 27), dunV="halb", dunU="sand5", dunZ="§e4:50")], "", ""),
     "Meldung und Sanduhr": ([TOAST, schirm.state(**HERO, **rows(47, 0, 27), dunV="halb", dunU="sand5", dunZ="§e4:50")], "", ""),
     "Am Boden": (["kaw:bodenh0x1000§rDu bist gefallen\n§r27\n§rWarte auf Hilfe\n§r§7Ducken: aufgeben", schirm.state(**rows(1, 0, 27))], "", ""),
     "Hilfe naht": (["kaw:bodenh1x0350§rDu bist gefallen\n§r27\n§r§aJemand hilft dir auf", schirm.state(**rows(1, 0, 27))], "", ""),
@@ -74,17 +84,21 @@ SCENES = {
     "Soldat im Blick": (["kaw:soldats110400§r§6★★ Hauptmann Friedrich\n§rStufe 12\n§r120 / 300", schirm.state(**rows(47))], "", ""),
     "Kombo-Schlag": (["kaw:kombok111§eKombo-Schlag!", schirm.state(**rows(47))], "", ""),
     "Fernrohr": (["kaw:blickk20x0350§bDer Drache\n§7Segen: Sprungkraft\n§7Schon auf deiner Sternkarte", schirm.state(**rows(47, 0, 27))], "", ""),
+    "Fernrohr groß": (["kaw:blickg20x0350§bDer Drache\n§7Segen: Sprungkraft\n§7Schon auf deiner Sternkarte", schirm.state(**rows(47, 0, 27))], "", ""),
     "Leerer Himmel": (["kaw:blickk10x1000§9Heute Nacht zeigt sich kein Sternbild\n§7Vielleicht morgen – in mondlosen Nächten oft sogar zwei\n§r", schirm.state(**rows(47, 0, 27))], "", ""),
     "Zusehen": (["kaw:blickk01x0352§rDu siehst Bert zu\n§r\n§7Ducken: der Nächste – Springen: heim", schirm.state(dunU="sand5", dunZ="§e4:50")], "", "", "zuschauer"),
     "Tarot": ([schirm.state(**HERO, evS="rot", evT="hanged_man")], "", ""),
-    "Intro": (["kaw:introt0§r§8Ducken oder springen: überspringen\n§rVor langer Zeit, als die Drachen noch über den Reichen kreisten,\nschworen fünf Könige einen Eid."], "", ""),
-    "Titelbild": (["kaw:introt1§r\n§r"], "", ""),
+    "Zusehen groß": (["kaw:blickg01x0352§rDu siehst Bert zu\n§r\n§7Ducken: der Nächste – Springen: heim", schirm.state(dunU="sand5", dunZ="§e4:50")], "", "", "zuschauer"),
+    "Intro": (["kaw:introk0§r§8Ducken oder springen: überspringen\n§rVor langer Zeit, als die Drachen noch über den Reichen kreisten,\nschworen fünf Könige einen Eid."], "", ""),
+    "Intro groß": (["kaw:introg0§r§8Ducken oder springen: überspringen\n§rVor langer Zeit, als die Drachen noch über den Reichen kreisten,\nschworen fünf Könige einen Eid."], "", ""),
+    "Titelbild": (["kaw:introk1§r\n§r"], "", ""),
 }
 
 
 def draw(rp: Path, name: str, wide: int, high: int, kind: str, zoom: float) -> tuple:
     messages, bar, item, *more = SCENES[name]
-    how, seconds = set(more[0].split(",")) if more else set(), more[1] if len(more) > 1 else 0.5
+    # (was sanft kommt, steht erst nach einer Weile ganz da)
+    how, seconds = set(more[0].split(",")) if more else set(), more[1] if len(more) > 1 else 3 if any("^" in message[:12] for message in messages) else 0.5
     survival = not {"kreativ", "zuschauer"} & how
     one, m = schirm.Screen(rp, VANILLA, wide, high, kind, {"#show_survival_ui": survival, "#is_armor_visible": survival, "#survival_horse_hearts": "reiten" in how, "#horse_hearts_touch": "reiten" in how}), wide / 2
     jsonui.trouble.clear()

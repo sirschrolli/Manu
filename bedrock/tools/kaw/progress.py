@@ -277,6 +277,40 @@ def new_goal(ctx, tab: str, name: str, data: dict, known: dict, sites: dict) -> 
 
 
 # ---------------------------------------------------------------------------------------------------------------- Reiter
+LAST = 10 ** 9
+
+
+def listed_order(ctx, tab: str, order: list, parent: dict) -> dict:
+    """In welcher Reihenfolge die Einträge einer Gruppe im Fenster stehen: so, wie der Quelltext sie aufzählt (das erzeugte JSON weiß davon nichts mehr). Gesucht wird, wo der Name im
+    Abschnitt seiner Gruppe zuerst vorkommt, ganz oder ohne seine ersten Wörter („seen_snow_leopard“ steht dort als "snow_leopard", „build_map_house“ als BuildingType.MAP_HOUSE,
+    „kills_250“ in der Reihe "kills"); Gerichte und Schmuckstücke zählt ihr eigener Quelltext auf."""
+    def places(text: str) -> dict:
+        """Wort -> wo es zum ersten Mal steht"""
+        out = {}
+        for m in re.finditer(r"\w+", text):
+            out.setdefault(m[0], m.start())
+        return out
+
+    source, dishes, jewels = (java(ctx, path).text for path in (f"advancement/{NEW[tab]}.java", "kitchen/Dishes.java", "accessory/Accessory.java"))
+    parts, rank, own = {}, {}, {"dish": places(dishes), "jewel": places(jewels)} if tab in ("kitchen", "armoury") else {}
+    for head, after in zip(order, [*order[1:], None]):
+        start = source.index(f'tab.group("{head}"')
+        # von hinter dem letzten Text der Gruppe selbst bis zur nächsten oder bis die Methode endet
+        begin = start + len(re.match(r'tab\.group\((?:"(?:[^"\\]|\\.)*"|\((?:"(?:[^"\\]|\\.)*")?\)|[^")])*\)', source[start:])[0])
+        ends = [at for at in (source.find("\n    }", begin), source.find(f'tab.group("{after}"') if after else -1) if at > 0]
+        parts[head] = places(source[begin:min(ends, default=len(source))])
+    for name, head in parent.items():
+        if head not in parts:
+            continue
+        tails = [tail for whole in (name, re.sub(r"_\d+$", "", name)) for form in (str, str.upper) for i in range(whole.count("_") + 1) for tail in [form(whole.split("_", i)[-1])] if not tail.isdigit()]
+        for offset, text in enumerate((own.get(name.split("_")[0], {}), parts[head])):
+            found = [text[tail] for tail in tails if tail in text]
+            if found:
+                rank[name] = offset * len(source) + found[0]
+                break
+    return rank
+
+
 def run(ctx) -> None:
     KNOWN.update(name.split(":")[-1] for name in [*ctx.items, *ctx.blocks])
     pictures = Pictures(ctx)
@@ -294,8 +328,8 @@ def run(ctx) -> None:
         known = source_goals(ctx, tab) if tab in NEW else {}
         order = re.findall(r'tab\.group\("(\w+)"', java(ctx, f"advancement/{NEW[tab]}.java").text) if tab in NEW else []
         parent = {name: data.get("parent", "").split("/")[-1] for name, data in entries.items()}
-        children = {}
-        for name in sorted(entries, key=natural):
+        children, rank = {}, listed_order(ctx, tab, order, parent) if tab in NEW else {}
+        for name in sorted(entries, key=lambda name: (rank.get(name, LAST), natural(name))):
             children.setdefault(parent[name], []).append(name)
 
         def row(name: str) -> str:
@@ -328,7 +362,8 @@ def run(ctx) -> None:
                 ctx.warn(f"Fortschritte ohne Gruppe: {tab} {loose[:6]}")
             groups.append([row(n) for n in ("root", "complete")])
         else:
-            groups.append([row(n) for n in branch("root")])
+            tree = branch("root")                                                   # dahinter, der Wievielte hier der ist, an dem er hängt (progress/tree.js)
+            groups.append([row(n) + ("" if n == "root" else f"|{tree.index(parent[n])}") for n in tree])
         listed = sum(map(len, groups))
         if listed != len(entries):
             ctx.warn(f"Fortschritte: {tab} hat {len(entries)}, in Gruppen {listed}")

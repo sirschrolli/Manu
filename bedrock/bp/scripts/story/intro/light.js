@@ -45,9 +45,9 @@ export function beam(players, from, to, color, width, seconds, alpha = 1) {
 export const pillar = (players, at, seconds, height, width, color, { alpha = 1, rise = 1.4, sink = 1.2 } = {}) =>
   emit(players, "intro_pillar", at, color, { life: seconds, height, width, alpha, rise, sink });
 /** Die Säule der Dunkelheit: wächst in `grow` Sekunden; nach `press` Sekunden drückt das Licht sie in `down` Sekunden unter die Erde. */
-export function column(players, at, seconds, { height = 70, width = 13, grow = 4, press = 999, down = 1 } = {}) {
+export function column(players, at, seconds, { height = 70, width = 13, grow = 4, press = 999, down = 1, sink = 0.5 } = {}) {
   for (const [wide, speed, alpha] of [[1, 60, 0.95], [1.65, -34, 0.7]]) {
-    emit(players, "intro_column", { ...at, y: at.y - 4 }, WHITE, { life: seconds, height: height * (wide > 1 ? 0.8 : 1), width: width * wide, grow, press, down, speed, alpha, rise: 0.4, sink: 0.5 });
+    emit(players, "intro_column", { ...at, y: at.y - 4 }, WHITE, { life: seconds, height: height * (wide > 1 ? 0.8 : 1), width: width * wide, grow, press, down, speed, alpha, rise: 0.4, sink });
   }
 }
 /** Funken und Ringe aus dem Werkzeugkasten der Bosse (boss/core/fx.js). */

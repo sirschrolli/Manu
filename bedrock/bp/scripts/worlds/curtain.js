@@ -6,7 +6,7 @@
 import { system } from "@minecraft/server";
 import { onDamage } from "../core/damage.js";
 import { soundTo } from "../core/fx.js";
-import { mark, marked } from "../core/screen.js";
+import { lower, marked } from "../core/screen.js";
 import { actionbar, hold, join, t, title } from "../core/text.js";
 import { later } from "../core/time.js";
 
@@ -70,7 +70,7 @@ export async function veiled(player, promise, { to, share, after = 70, rest = 1 
     const card = marked(player, "kaw:titel");
     if (card) {
       hold(player, after, "title");
-      later(after, () => player.isValid && marked(player, "kaw:titel") === card && mark(player, "kaw:titel", ""), "Reisetafel");
+      later(after, () => player.isValid && marked(player, "kaw:titel") === card && lower(player, "kaw:titel"), "Reisetafel");
     }
   }
   return done;

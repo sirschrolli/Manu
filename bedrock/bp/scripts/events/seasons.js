@@ -5,14 +5,14 @@
 // Schneefall: Flocken um jeden Spieler, dazu Schnee und Eis, die nach und nach liegen bleiben. Für alle Ereignisse zählt er als Regen (weather.js).
 // Auch die Farbe des Laubs kann ein Addon zur Laufzeit nicht ändern – dafür fallen im Herbst rote, orange und goldene Blätter von den Bäumen, im
 // Frühling Blüten.
-import { BlockPermutation, BlockVolume, world } from "@minecraft/server";
+import { BlockPermutation, BlockVolume, system, world } from "@minecraft/server";
 import { LIGHTS } from "../data/events.js";
 import { emit } from "../core/bus.js";
 import { particle } from "../core/fx.js";
 import { playerBook } from "../core/store.js";
 import { actionbar, t } from "../core/text.js";
 import { every, guard, later, wait } from "../core/time.js";
-import { chance, rand, randInt } from "../core/vec.js";
+import { chance, pick, rand, randInt } from "../core/vec.js";
 import { dayInSeason, days, nextStart, season, SEASON_COLOR, seasonOf, SEASONS, turnDays } from "./calendar.js";
 import { DAY, day, time, wind } from "./clock.js";
 import { feat, memory, onLeave, overworldPlayers, remember, titleAll } from "./frame.js";
@@ -200,16 +200,20 @@ const hue = biome => [...biome].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) 
 const blend = (a, b, f) => [16, 8, 0].reduce((sum, s) => sum | Math.round(((a >> s) & 255) * (1 - f) + ((b >> s) & 255) * f) << s, 0);
 /** Wie weit sich das Laub in dieser Jahreszeit schon umgefärbt hat (bis 1). */
 export const turned = (d = day()) => Math.min(1, (dayInSeason(d) + 1) / turnDays());
+/** Spieler -> { color, until, gust }: in welcher Farbe es um ihn gerade fällt, bis wann das gilt, wann der nächste Windstoß kommt (Ticks) */
+const groves = new Map();
 every(12, () => {
-  const now = current, share = turned();
+  const now = current, share = turned(), autumn = now === "autumn";
   // (im Winter fällt in diesen Tagen das letzte)
   if (now === "summer" || (now === "winter" && dayInSeason(day()) >= turnDays()) || raining()) return;
-  const dimension = overworld();
+  // Weil sich die Bäume selbst nicht umfärben lassen, regnet es im Herbst Laub (wie viel ein Gerät davon verträgt, rechnet core/fx.js: `mere`)
+  const dimension = overworld(), tries = autumn ? 2 + Math.round(5 * share) : 2;
   for (const player of overworldPlayers()) {
     if (openness(player) < 0.3) continue;
     const look = player.getViewDirection(), at = player.location;
-    for (let i = 0; i < 2; i++) {
-      const x = Math.floor(at.x + look.x * 7 + rand(-9, 9)), z = Math.floor(at.z + look.z * 7 + rand(-9, 9));
+    for (let i = 0; i < tries; i++) {
+      // vor allem dort, wohin er blickt, im Herbst auch ringsum
+      const ahead = i % 3 === 2 ? 0 : 7, far = ahead ? 9 : 14, x = Math.floor(at.x + look.x * ahead + rand(-far, far)), z = Math.floor(at.z + look.z * ahead + rand(-far, far));
       const top = crown(dimension, x, z, at.y + 40);
       if (!top || !isLeaves(top.typeId) || /spruce|jungle|mangrove|_cherry|cherry_/.test(top.typeId) || !seasonal(biomeAt(dimension, top.location))) continue;
       // unter die Krone
@@ -217,8 +221,58 @@ every(12, () => {
       while (y > top.y - 6 && isLeaves(idAt(dimension, { x, y: y - 1, z }))) y--;
       if (now === "spring") {
         if (chance(0.6)) particle(player, "cherry_leaves", { x: x + rand(0, 1), y: y - 0.1, z: z + rand(0, 1) }, { mere: true });
-      } else particle(player, "tinted_leaves", { x: x + rand(0, 1), y: y - 0.1, z: z + rand(0, 1) },
-        { mere: true, count: now === "autumn" ? 1 + Math.round(3 * share) : 2, spread: { x: 1.4, y: 0.2, z: 1.4 }, color: now === "winter" ? 0x8a6a48 : blend(GREEN, /birch/.test(top.typeId) ? BIRCH : AUTUMN[Math.abs(hue(biomeAt(dimension, top.location))) % 3], share) });
+        continue;
+      }
+      // (jede Landschaft hat ihre Farbe, dazwischen fällt auch einmal ein andersfarbiges Blatt)
+      const own = /birch/.test(top.typeId) ? BIRCH : AUTUMN[Math.abs(hue(biomeAt(dimension, top.location))) % 3], color = autumn ? blend(GREEN, chance(0.75) ? own : pick(AUTUMN), share) : 0x8a6a48;
+      particle(player, "tinted_leaves", { x: x + rand(0, 1), y: y - 0.1, z: z + rand(0, 1) }, { mere: true, count: autumn ? 2 + Math.round(3 * share) : 2, spread: { x: 1.4, y: 0.2, z: 1.4 }, color });
+      if (!autumn) continue;
+      const grove = groves.get(player.id) ?? { gust: system.currentTick + randInt(60, 200) };
+      groves.set(player.id, Object.assign(grove, { color, until: system.currentTick + 40 }));
     }
   }
 }, "Laub");
+
+/** So lange (Ticks) treibt ein Windstoß Laub vorbei. */
+const GUST = 36;
+every(4, () => {
+  if (!groves.size) return;
+  const now = system.currentTick, angle = wind(), wx = Math.cos(angle), wz = Math.sin(angle);
+  for (const player of overworldPlayers()) {
+    const grove = groves.get(player.id);
+    if (!grove) continue;
+    if (now > grove.until) {
+      groves.delete(player.id);
+      continue;
+    }
+    const { color } = grove, at = player.location;
+    if (now > grove.gust + GUST) grove.gust = now + randInt(200, 460);
+    else if (now >= grove.gust) {
+      const eye = player.getHeadLocation(), look = player.getViewDirection(), d = rand(2, 8), speed = rand(0.35, 0.6);
+      particle(player, "tinted_leaves", { x: eye.x + look.x * d - wx * 5, y: eye.y + rand(-0.6, 2.4), z: eye.z + look.z * d - wz * 5 },
+        { mere: true, count: 5, spread: { x: 2.6, y: 1.4, z: 2.6 }, motion: { x: wx * speed, y: rand(-0.02, 0.06), z: wz * speed }, color });
+    }
+    // Wer unter den Bäumen läuft, wirbelt es auf
+    const { x, z } = player.getVelocity();
+    if (now % 8 < 4 && player.isOnGround && Math.hypot(x, z) > 0.12) {
+      particle(player, "tinted_leaves", { x: at.x, y: at.y + 0.15, z: at.z }, { mere: true, count: 2, spread: { x: 0.5, y: 0.1, z: 0.5 }, motion: { x: x * 0.5, y: 0.16, z: z * 0.5 }, color });
+    }
+  }
+}, "Laub im Wind");
+world.afterEvents.playerLeave.subscribe(({ playerId }) => groves.delete(playerId));
+
+/** Der Dunst der Jahreszeit, dort, wo man sie spürt: Im Herbst steht die Ferne in warmem Licht, und in den ersten Stunden des Tages hängt Nebel über dem Land; im Winter ist sie
+ *  blass und kalt (rp/fogs/ereignis_autumn….json, ereignis_winter.json). Jeder andere Dunst – ein Sturm, der Schneefall – geht vor. */
+const MISTY = [22800, 1500];
+export function haze(now = current, share = turned(), at = time()) {
+  if (now === "autumn") return at >= MISTY[0] || at < MISTY[1] ? "autumn_mist" : share < 0.5 ? "autumn_1" : "autumn_2";
+  return now === "winter" && share === 1 ? "winter" : undefined;
+}
+every(40, () => {
+  const wanted = haze();
+  for (const player of overworldPlayers()) {
+    const at = player.location, there = wanted && at.y > 50 && seasonal(biomeAt(player.dimension, at));
+    fog(player, "season", there ? wanted : undefined, 1);
+  }
+}, "Dunst der Jahreszeit");
+onLeave(player => fog(player, "season"));

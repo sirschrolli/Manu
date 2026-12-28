@@ -208,8 +208,8 @@ kaw.waystone.forget=Vergessen
 ## Rätselkarte
 kaw.riddle.waking=Auf dem Blatt treten Verse hervor …
 kaw.riddle.close=Zusammenrollen
-kaw.riddle.start=Entrollt hast du sie etwa %s Blöcke von hier, Richtung %s.
-kaw.riddle.start.here=Hier hast du sie entrollt.
+kaw.riddle.start=Entrollt etwa %s Blöcke von hier, Richtung %s
+kaw.riddle.start.here=Hier entrollt
 kaw.riddle.rose=Morgen: wo die Sonne aufgeht · Mittag: wo sie am höchsten steht (Süden) · Abend: wo sie untergeht · Mitternacht: Norden
 kaw.riddle.name.lantern=Die Weglaterne
 kaw.riddle.from.lantern=Von der Weglaterne aus
@@ -219,6 +219,7 @@ kaw.riddle.verse.treasure.0=Dort liegt ein Ring aus grober Erde im Boden – gra
 kaw.riddle.verse.treasure.1=Such den Ring aus grober Erde; zwei Spaten tief unter seiner Mitte ruht, was verborgen wurde.
 ## Verlorenes
 kaw.story.lost=Verloren: %s
+kaw.story.lost.some=Verlorenes zurückrufen (%s)
 kaw.story.lost.info=Die Chronik ruft es zurück
 kaw.story.lost.body=Niemand in dieser Welt trägt gerade: %s. Liegt es in einer Truhe, hol es lieber dort. Sonst ruft die Chronik es zurück – höchstens alle zwanzig Minuten.
 kaw.story.lost.yes=Zurückrufen

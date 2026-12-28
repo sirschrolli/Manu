@@ -17,9 +17,11 @@ from PIL import Image
 STEP = 79          # nach Geschichte und Ereignissen: Der Vorrat kennt deren Bilder
 STATE = [("kaw:held", 17), ("kaw:neu", 6), ("kaw:blut", 9), ("kaw:leben", 17), ("kaw:gold", 17), ("kaw:panzer", 17), ("kaw:weh", 6), ("kaw:magie", 48), ("kaw:zauber", 19), ("kaw:ritt", 13), ("kaw:evS", 8), ("kaw:evT", 12), ("kaw:dunV", 4), ("kaw:dunU", 6), ("kaw:dunZ", 10), ("kaw:szene", 4), ("kaw:tor", 2), ("kaw:stein", 5), ("kaw:vorrat", 2), ("kaw:wirk", 16)]
 #: Fächer mit eigener Nachricht
-BOXES = ["hudT", "karte", "titel", "toast", "intro", "boden", "gruppe", "hilfe", "kombo", "blick", "bald", "spielN", "spielZ", "stufe", "offen", "relikt"]
+BOXES = ["hudT", "karte", "titel", "toast", "wort", "intro", "boden", "gruppe", "hilfe", "kombo", "blick", "bald", "spielN", "spielZ", "stufe", "offen", "relikt"]
 #: Stellen des Bildpfads vor dem Text einer Meldung (scripts/progress/toast.js) und der Talente eines Aufstiegs (scripts/hero/level.js)
 ICON = 56
+#: Vor allem, was kommt und geht, stehen zwei Zeichen (core/screen.js, `raise`): a^, b^, c^ oder d^. Eins allein genügte nicht: Abgezogen wird es überall im Text, nicht nur vorn
+SIGN = 2
 HEAD = sum(room for _, room in STATE)
 #: Wo ein Stück des Zustands beginnt
 START = {name: sum(room for _, room in STATE[:i]) for i, (name, _) in enumerate(STATE)}
@@ -132,33 +134,79 @@ def post() -> dict:
 
 
 # ------------------------------------------------------------------------------------------------------------ Karten und Meldungen
-def chapter() -> dict:
-    """Die Karte eines Kapitels: „Kapitel III“, der Titel, ein Zierstrich, das Ziel (story/narrator.js; auch der Warteraum, story/start.js)."""
-    stroke = {"type": "panel", "size": ["100%", 11], "controls": [{"linie": picture("textures/kaw/gui/story_line", [220, 9], 2)}]}
-    return shown("karte", size=["100%", "100%cm"], layer=20, **at("top_middle", 0, "11%"), controls=[
-        {"band": picture("textures/kaw/gui/story_band", ["100%", "100%sm + 34px"], 1)},
-        {"zeilen": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "layer": 2, "controls": [
-            {"kapitel": line("karte", 0, 1, 1, color=GOLD)}, {"luft1": space(3)}, {"titel": line("karte", 1, 2, 1, color=CREAM)}, {"strich": stroke}, {"ziel": line("karte", 2, 1, 1, rows=2, color=WARM)}]}}])
+def marked(box: str, sign: str, target: str = "#visible") -> dict:
+    """Beginnt die Nachricht mit diesem Zeichen?"""
+    return read(box, f"({cut(0, 1)} = '{sign}')", target)
 
 
-def headline() -> dict:
+def staged(box: str, build, come: dict, go: dict, big: float) -> tuple:
+    """Eine Karte, die kommt und geht wie in Java und die es in zwei Größen gibt. Ihr erstes Zeichen sagt es (core/screen.js, `raise`): a kommt und steht, b ebenso, aber `big`-mal
+    so groß (für Fernseher und große Fenster); c und d sind dieselben im Gehen. Das Gerät bewegt nur, was neu entsteht (ANI-37) – darum hat jeder der vier Zustände
+    seine Fabrik; solange das Zeichen bleibt, darf sich der Text darin ändern. `build(scale)` baut sie, `come` und `go` sind die Bewegungen."""
+    parts, stages = {}, []
+    for sign, scale, way in (("a", 1, come), ("b", big, come), ("c", 1, go), ("d", big, go)):
+        name, own_way = f"{box}_{sign}", {}
+        for i, (key, move) in enumerate(way.items()):
+            move = {"duration": 0.5, "easing": "linear", **move(scale)} if callable(move) else {"duration": 0.5, "easing": "linear", **move}
+            parts[f"{name}_zug{i}"] = {"anim_type": key, **move}
+            own_way |= {"alpha": f"@kaw_geschichte.{name}_zug{i}", "propagate_alpha": True} if key == "alpha" else {"anims": [f"@kaw_geschichte.{name}_zug{i}"]}
+        parts[name] = {**awake(build(scale), "textures/kaw/gui/veil/aus"), **own_way}
+        stages.append({sign: {"type": "collection_panel", "size": ["100%", "100%"], "property_bag": {"#collection_length": 0}, "factory": {"name": f"kaw_{name}", "control_name": f"kaw_geschichte.{name}"},
+                              "bindings": [marked(box, sign, "#da"), {**own("(1 * #da)", "#collection_length"), "binding_condition": "always"}]}})
+    return {"type": "panel", "size": ["100%", "100%"], "controls": stages}, parts
+
+
+def flowing(box: str, before: int, scale: float, first: int = SIGN, wide=360, color=(1, 1, 1), **more) -> dict:
+    """Alles hinter den ersten `before` Zeilen, so hoch, wie es eben ist: Der Rahmen ist um diese Zeilen niedriger als der ganze Text und schneidet sie oben ab."""
+    gone_ = 10 * scale * before
+    return {"type": "panel", "size": ["100%", "100%c"], "layer": 1, "controls": [{"feld": {
+        "type": "panel", "clips_children": True, "size": ["92%", f"100%c - {gone_:g}px"], "max_size": [wide * scale, 1000], **at("top_middle"), "controls": [
+            {"text": label(box, rest(first), scale, layer=1, size=["100%", "default"], color=list(color), **at("top_middle", 0, -gone_ - 0.75 * scale))}]}}], **more}
+
+
+def chapter() -> tuple:
+    """Die Karte eines Kapitels wie in Java: „K A P I T E L  I“ zwischen zwei Zierlinien, der Titel, darunter schräg, was der Erzähler gerade sagt, und golden das Ziel
+    (story/narrator.js; auch der Warteraum, story/start.js)."""
+    def build(s):
+        ornament = lambda side, x: {f"zier_{side}": picture(f"textures/kaw/gui/story_zier_{side}", [46 * s, 5 * s], 3, **at("center", x * s, 0))}  # noqa: E731
+        label_ = {"type": "panel", "size": ["100%", 10 * s], "controls": [{"wort": line("karte", 0, s, 1, rest(SIGN), color=GOLD)}, ornament("links", -85), ornament("rechts", 85)]}
+        return {"type": "panel", "size": ["100%", "100%cm"], "layer": 20, **at("top_middle", 0, "11%"), "controls": [
+            {"band": picture("textures/kaw/gui/story_band", ["100%", f"100%sm + {34 * s:g}px"], 1)},
+            {"zeilen": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "layer": 2, "controls": [
+                {"kapitel": label_}, {"luft1": space(5 * s)}, {"titel": line("karte", 1, 2 * s, 1, rest(SIGN), color=CREAM)}, {"luft2": space(4 * s)}, {"worte": flowing("karte", 2, s, color=(0.85, 0.8, 0.72))}]}}]}
+    return staged("karte", build, {"alpha": {"from": 0.0, "to": 1.0, "duration": 1.25}}, {"alpha": {"from": 1.0, "to": 0.0, "duration": 1.75}}, 2)
+
+
+def subtitle() -> tuple:
+    """Der Erzähler ohne Karte: schräg unten in der Mitte auf dunklem Grund, über allem, was sonst über der Schnellleiste steht (story/narrator.js)."""
+    build = lambda s: {"type": "panel", "size": ["100%c", "100%c"], "layer": 13, **at("bottom_middle", 0, -128), "controls": [  # noqa: E731
+        {"text": label("wort", rest(SIGN), s, layer=2, size=["default", "default"], color=[0.93, 0.89, 0.78], controls=[
+            {"grund": picture("textures/ui/Black", [f"100% + {20 * s:g}px", f"100% + {10 * s:g}px"], -1, alpha=0.47)}])}]}
+    return staged("wort", build, {"alpha": {"from": 0.0, "to": 1.0, "duration": 0.6}}, {"alpha": {"from": 1.0, "to": 0.0, "duration": 1.2}}, 2)
+
+
+def headline() -> tuple:
     """Große Titel (core/text.js `title`): ein Boss, ein Aufstieg, eine Rettung. Steht über der Bildmitte, damit das Fadenkreuz frei bleibt."""
-    return shown("titel", size=["100%", "100%cm"], layer=27, **at("center", 0, "-13%"), controls=[
-        {"band": picture("textures/kaw/gui/title_band", ["100%", "100%sm + 30px"], 1)},
+    build = lambda s: {"type": "panel", "size": ["100%", "100%cm"], "layer": 27, **at("center", 0, "-13%"), "controls": [  # noqa: E731
+        {"band": picture("textures/kaw/gui/title_band", ["100%", f"100%sm + {30 * s:g}px"], 1)},
         {"zeilen": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "layer": 2, "controls": [
-            {"oben": line("titel", 0, 2.5, 1, wide="100%")}, {"luft": space(2)}, {"unten": line("titel", 1, 1.25, 1, rows=2)}]}}])
+            {"oben": line("titel", 0, 2.5 * s, 1, rest(SIGN), wide="100%")}, {"luft": space(2 * s)}, {"unten": line("titel", 1, 1.25 * s, 1, rest(SIGN), rows=2)}]}}]}
+    # (größer als 1,6-mal, und der längste Titel bräche auf dem Fernseher um)
+    return staged("titel", build, {"alpha": {"from": 0.0, "to": 1.0, "duration": 0.35}}, {"alpha": {"from": 1.0, "to": 0.0, "duration": 0.5}}, 1.6)
 
 
 #: Das Kärtchen für Fortschritte (storyart.py `card` malt es): breiter liefe es in den Balken eines Bosses, schmaler brauchten die längsten Titel eine vierte Zeile
 CARD = [190, 36]
 
 
-def message() -> dict:
-    """Das Kärtchen oben rechts (progress/toast.js): vorn der Bildpfad auf festen Stellen, dahinter zwei bis drei Zeilen."""
-    return shown("toast", size=CARD, layer=34, **at("top_right", -34, 38), controls=[
-        {"rahmen": picture("textures/kaw/gui/story_toast", CARD, 1)},
-        {"bild": picture("#texture", [16, 16], 2, **at("left_middle", 8, 0), bindings=[read("toast", cut(0, ICON), "#roh"), own("(#roh - '.')", "#texture")])},
-        {"text": label("toast", rest(ICON), layer=2, size=[CARD[0] - 36, "default"], text_alignment="left", **at("left_middle", 31, 0))}])
+def message() -> tuple:
+    """Das Kärtchen oben rechts (progress/toast.js): vorn der Bildpfad auf festen Stellen, dahinter zwei bis drei Zeilen. Es schiebt sich herein und hinaus wie in Java."""
+    build = lambda s: {"type": "panel", "size": [CARD[0] * s, CARD[1] * s], "layer": 34, **at("top_right", -34, 38), "controls": [  # noqa: E731
+        {"rahmen": picture("textures/kaw/gui/story_toast", ["100%", "100%"], 1)},
+        {"bild": picture("#texture", [16 * s, 16 * s], 2, **at("left_middle", 8 * s, 0), bindings=[read("toast", cut(SIGN, SIGN + ICON), "#roh"), own("(#roh - '.')", "#texture")])},
+        {"text": label("toast", rest(SIGN + ICON), s, layer=2, size=[(CARD[0] - 36) * s, "default"], text_alignment="left", **at("left_middle", 31 * s, 0))}]}
+    slide = lambda out: lambda s: {"from": [CARD[0] * s + 8, 38] if not out else [-34, 38], "to": [-34, 38] if not out else [CARD[0] * s + 8, 38], "duration": 0.45, "easing": "out_cubic" if not out else "in_cubic"}  # noqa: E731
+    return staged("toast", build, {"offset": slide(False)}, {"offset": slide(True)}, 1.5)
 
 
 def fallen() -> dict:
@@ -176,40 +224,56 @@ def fallen() -> dict:
             {"luft2": space(3)}, {"rat": text(2, 1, rows=3)}]}}])
 
 
+def sized(box: str, small: list, large: list) -> list:
+    """Dieselbe Anzeige in zwei Größen (core/screen.js, `large`): Beginnt die Nachricht mit k, ist die kleine zu sehen, bei g die große."""
+    return [{name: {"type": "panel", "visible": False, "size": ["100%", "100%"], "layer": 2, "bindings": [marked(box, name[0])], "controls": controls}} for name, controls in (("klein", small), ("gross", large))]
+
+
 def gaze() -> dict:
-    """Was einer gerade ansieht (k10x0450, dahinter drei Zeilen). Erste Ziffer: ein Sternbild im Fernrohr (events/stars.js) – Name, Segen, ein Faden, der sich
-    füllt, Rat; bei einer 2 kennt er es schon, dann stehen Sterne am Faden. Zweite Ziffer: der Gefährte, dem ein Gefallener zusieht (dungeon/watch.js) – Name, seine zehn Herzen, die Tasten. Die Zahl sagt, was noch fehlt."""
+    """Was einer gerade ansieht (k10x0450, dahinter drei Zeilen; g statt k: für den Fernseher). Erste Ziffer: ein Sternbild im Fernrohr (events/stars.js) – Name,
+    Segen, ein Faden, der sich füllt, Rat; bei einer 2 kennt er es schon, dann stehen Sterne am Faden. Zweite Ziffer: der Gefährte, dem ein Gefallener zusieht
+    (dungeon/watch.js) – Name, seine zehn Herzen, die Tasten. Die Zahl sagt, was noch fehlt."""
     kind = lambda first, **more: {"type": "panel", "visible": False, "bindings": [read("blick", some(first, first + 1), "#visible")], **more}  # noqa: E731
     text = lambda number, scale, **more: line("blick", number, scale, 2, rest(8), **more)  # noqa: E731
     left_out = lambda texture, size, layer, **more: picture(texture, size, layer, clip_direction="left", clip_pixelperfect=False,  # noqa: E731
                                                             bindings=[read("blick", f"(.001 * {cut(4, 8)})", "#clip_ratio")], **more)
-    known = lambda x: picture("textures/kaw/gui/szene/funke", [13, 13], 1, visible=False, color=[1, 0.86, 0.45], **at("center", x, 0), bindings=[  # noqa: E731
-        read("blick", cut(1, 2), "#n"), own("(#n = 2)", "#visible")])
-    thread = {"type": "panel", "size": ["100%", 5], "controls": [{"stern_links": known(-56)}, {"stern_rechts": known(56)}, {"faden": {"type": "panel", "visible": False, "size": [92, 5], "bindings": [read("blick", f"(1000 > {cut(4, 8)})", "#visible")], "controls": [
-        {"rahmen": picture("textures/ui/Black", ["100%", "100%"], 1, alpha=0.55)}, {"fuellung": left_out("textures/kaw/gui/szene/weiss", ["100% - 2px", 3], 2, color=[0.82, 0.88, 1])}]}}]}
-    stars = kind(1, size=["100%", "100%c"], **at("top_middle", 0, 22), controls=[{"zeilen": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "controls": [
-        {"name": {"type": "panel", "size": ["100%", 18], "controls": [
-            {"schein": picture("textures/kaw/gui/szene/licht", [300, 86], 1, bilinear=True, alpha=0.4, color=[0.5, 0.58, 0.95])}, {"text": text(0, 1.6)}]}},
-        {"segen": text(1, 0.85)}, {"luft": space(4)}, {"faden": thread}, {"luft2": space(3)}, {"rat": text(2, 0.75)}]}}])
-    hearts = {"type": "panel", "size": ["100%", 13], "controls": [{"leer": picture("textures/kaw/gui/hero/hud/reihe_x", [81, 9], 2)}, {"voll": left_out("textures/kaw/gui/hero/hud/reihe_a", [81, 9], 3)}]}
-    friend = kind(2, size=[230, 46], **at("bottom_middle", 0, -10), controls=[
-        {"grund": picture("textures/kaw/gui/title_band", ["100%", "100%"], 1)},
-        {"zeilen": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "controls": [{"name": text(0, 1, color=GOLD)}, {"luft": space(2)}, {"herzen": hearts}, {"tasten": text(2, 0.75)}]}}])
-    return {"type": "panel", "size": ["100%", "100%"], "layer": 12, "controls": [{"sterne": stars}, {"gefaehrte": friend}]}
+
+    def stars(s: float) -> dict:
+        known = lambda x: picture("textures/kaw/gui/szene/funke", [13 * s, 13 * s], 1, visible=False, color=[1, 0.86, 0.45], **at("center", x * s, 0), bindings=[  # noqa: E731
+            read("blick", cut(1, 2), "#n"), own("(#n = 2)", "#visible")])
+        thread = {"type": "panel", "size": ["100%", 5 * s], "controls": [{"stern_links": known(-56)}, {"stern_rechts": known(56)}, {"faden": {
+            "type": "panel", "visible": False, "size": [92 * s, 5 * s], "bindings": [read("blick", f"(1000 > {cut(4, 8)})", "#visible")], "controls": [
+                {"rahmen": picture("textures/ui/Black", ["100%", "100%"], 1, alpha=0.55)}, {"fuellung": left_out("textures/kaw/gui/szene/weiss", [f"100% - {2 * s:g}px", 3 * s], 2, color=[0.82, 0.88, 1])}]}}]}
+        return kind(1, size=["100%", "100%c"], **at("top_middle", 0, 22 * s), controls=[{"zeilen": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "controls": [
+            {"name": {"type": "panel", "size": ["100%", 18 * s], "controls": [
+                {"schein": picture("textures/kaw/gui/szene/licht", [300 * s, 86 * s], 1, bilinear=True, alpha=0.4, color=[0.5, 0.58, 0.95])}, {"text": text(0, 1.6 * s)}]}},
+            {"segen": text(1, 0.85 * s)}, {"luft": space(4 * s)}, {"faden": thread}, {"luft2": space(3 * s)}, {"rat": text(2, 0.75 * s)}]}}])
+
+    def friend(s: float) -> dict:
+        hearts = {"type": "panel", "size": ["100%", 13 * s], "controls": [{"leer": picture("textures/kaw/gui/hero/hud/reihe_x", [81 * s, 9 * s], 2)}, {"voll": left_out("textures/kaw/gui/hero/hud/reihe_a", [81 * s, 9 * s], 3)}]}
+        return kind(2, size=[230 * s, 46 * s], **at("bottom_middle", 0, -10), controls=[
+            {"grund": picture("textures/kaw/gui/title_band", ["100%", "100%"], 1)},
+            {"zeilen": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "controls": [
+                {"name": text(0, s, color=GOLD)}, {"luft": space(2 * s)}, {"herzen": hearts}, {"tasten": text(2, 0.75 * s)}]}}])
+
+    return {"type": "panel", "size": ["100%", "100%"], "layer": 12, "controls": sized("blick", [{"sterne": stars(1)}, {"gefaehrte": friend(1)}], [{"sterne": stars(2)}, {"gefaehrte": friend(1.5)}])}
 
 
 def intro() -> dict:
-    """Das Intro (story/intro): t0 oder t1 – steht der große Name da? –, dahinter eine Zeile Hinweis und darunter, was der Erzähler sagt."""
+    """Das Intro (story/intro): k0 oder k1 – steht der große Name da? –, dahinter eine Zeile Hinweis und darunter, was der Erzähler sagt (g statt k: doppelt so groß, wie
+    in Java am Fernseher)."""
     bar = lambda high, edge, controls: {"type": "panel", "size": ["100%", high], **at(f"{edge}_middle"), "controls": [  # noqa: E731
         {"schwarz": picture("textures/ui/Black", ["100%", "100%"], 1)}, *controls]}
+    hint = lambda s: [{"hinweis": line("intro", 0, s, 2, rest(2), side="right", color=[0.72, 0.69, 0.62], **at("center"))}]  # noqa: E731
+    words = lambda s: [{"worte": line("intro", 1, s, 2, rest(2), rows=5, color=[0.93, 0.89, 0.8], **at("center"))}]  # noqa: E731
     named = shown("intro", layer=3, controls=[
         {"dunkel": picture("textures/ui/Black", ["100%", "100%"], 1, alpha=0.45)},
         {"name": picture("textures/kaw/gui/intro_title", ["72%", "22.4%x"], 2, **at("center", 0, "-10%"))},
         {"untertitel": picture("textures/kaw/gui/intro_dragon_warfare", ["50%", "9.1%x"], 2, **at("center", 0, "13%"))}])
     named["bindings"] = [read("intro", some(1, 2), "#visible")]
     return shown("intro", layer=40, controls=[
-        {"oben": bar("10%", "top", [{"hinweis": line("intro", 0, 1, 2, rest(2), side="right", color=[0.72, 0.69, 0.62], **at("center"))}])},
-        {"unten": bar("22%", "bottom", [{"worte": line("intro", 1, 1, 2, rest(2), rows=5, color=[0.93, 0.89, 0.8], **at("center"))}])},
+        {"oben": bar("10%", "top", sized("intro", hint(1), hint(1.5)))},
+        {"unten": bar("22%", "bottom", sized("intro", words(1), words(2)))},
         {"titelbild": named}])
 
 
@@ -218,9 +282,10 @@ def story() -> dict:
     # (eine Bewegung läuft auch auf dem, was niemand sieht: Der pulsende Rand entsteht erst, wenn einer am Boden liegt)
     edge = {"type": "collection_panel", "size": ["100%", "100%"], "layer": -15, "property_bag": {"#collection_length": 0}, "factory": {"name": "kaw_rand", "control_name": "kaw_geschichte.rand_bild"},
             "bindings": [filled("boden", "#da"), {**own("(1 * #da)", "#collection_length"), "binding_condition": "always"}]}
-    parts = {"rand": edge, "karte": chapter(), "titel": headline(), "meldung": message(), "boden": fallen(), "intro": intro(), "blick": gaze()}
+    cards = {"karte": chapter(), "titel": headline(), "meldung": message(), "wort": subtitle()}
+    parts = {"rand": edge, **{name: stages for name, (stages, _) in cards.items()}, "boden": fallen(), "intro": intro(), "blick": gaze()}
     return {"namespace": "kaw_geschichte", "puls_an": pulse(0.6, 1.0, "puls_ab"), "puls_ab": pulse(1.0, 0.6, "puls_an"),
-            "rand_bild": picture("textures/kaw/gui/story_downed", ["100%", "100%"], 1, bilinear=True, anims=["@kaw_geschichte.puls_an"]), **parts,
+            "rand_bild": picture("textures/kaw/gui/story_downed", ["100%", "100%"], 1, bilinear=True, anims=["@kaw_geschichte.puls_an"]), **{key: one for _, made in cards.values() for key, one in made.items()}, **parts,
             "alles": {"type": "panel", "size": ["100%", "100%"], "controls": [{f"{name}@kaw_geschichte.{name}": {}} for name in parts]}}
 
 
@@ -259,7 +324,7 @@ def stock(ctx) -> dict:
     names = [f"hero/{folder}/{f.stem}" for folder in ("hud", "ability") for f in sorted((gui / f"hero/{folder}").glob("*.png")) if not f.stem.endswith("_rest")]
     names += [f"{folder}/{f.stem}" for folder in ("szene", "veil", "tarot", "dungeon", "wirk") for f in sorted((gui / folder).glob("*.png")) if folder != "dungeon" or f.stem.startswith(("uhr_", "grau_"))]
     names += [f"magic/{name}" for name in ("aether_bolt", "earth", "fire", "ice", "lightning", "nature", "water")]
-    names += ["story_band", "story_line", "story_toast", "story_downed", "title_band"]
+    names += ["story_band", "story_zier_links", "story_zier_rechts", "story_toast", "story_downed", "title_band"]
     from .window_ui import EVERYWHERE                                                  # was jedes gezeichnete Fenster braucht (Talentbaum und Zubehör lädt das Hauptmenü nach)
     names += [f"fenster/{name}" for name in EVERYWHERE]
     names = [f"gui/{name}" for name in names] + [f"item/{f.stem}" for f in sorted((ctx.rp / "textures/kaw/item").glob("*.png")) if f.stem.startswith("totem_") or f.stem == "immortal_apple"]
@@ -328,6 +393,7 @@ def too_long(bp, rp, vanilla=None) -> list[str]:
     import re
 
     from . import jsonui
+    from .progress import OLD
     source, out = bp / "scripts/data/progress.js", []
     if not source.is_file():
         return out
@@ -358,7 +424,7 @@ def too_long(bp, rp, vanilla=None) -> list[str]:
         roots = {tab: title(tab, entry, said) for tab, entry, _, _, _, said, _ in entries if entry == "root"}
         for tab, entry, flags, _, _, said, _ in entries:
             kind = flags.replace("h", "")
-            head = words.get({"g": "kaw.progress.toast.goal", "c": "kaw.progress.toast.challenge"}[kind], "") if kind else roots.get(tab, "")
+            head = words.get({"": "kaw.progress.toast.task", "g": "kaw.progress.toast.goal", "c": "kaw.progress.toast.challenge"}[kind], "") if kind or tab in OLD else f"{roots.get(tab, '')} 3/10"
             if (lines := round(jsonui.spoken(f"{head}\n{title(tab, entry, said)}", CARD[0] - 36)[1] / jsonui.LINE)) > 3:
                 out.append(f"Fortschritt {tab}/{entry} ({code}): {lines} Zeilen, auf das Kärtchen passen drei: {title(tab, entry, said)}")
     return out
@@ -446,7 +512,7 @@ def walk_through(rp, vanilla) -> list[str]:
 
     panels = {"kaw_oben/held_gross": True, "kaw_oben/held_klein": False, "kaw_oben/vampir_gross": False, f"{corner}abzeichen/zwei": True, f"{corner}abzeichen/eine": False, f"{corner}abzeichen/drei": False, f"{corner}ziel": False,
               f"{keys}kunst": True, f"{keys}zauber": True, f"{keys}mana": True, f"{keys}mana/mana/kostet": True,f"{keys}reihen/leben": True, f"{keys}reihen/gold": True, f"{keys}reihen/panzer": True, "middle/heart_rend": False,
-              "middle/armor_rend": False, "kaw_dungeonuhr": True, "kaw_schleier": True, "kaw_dungeonschleier": False, "kaw_tarotkarte": False, "/karte": False, "/meldung": False, "/intro": False,
+              "middle/armor_rend": False, "kaw_dungeonuhr": True, "kaw_schleier": True, "kaw_dungeonschleier": False, "kaw_tarotkarte": False, "/karte/a/karte_a": False, "/meldung/a/toast_a": False, "/intro": False,
               "kaw_tiefe/stein": False}
     right = {f"{corner}abzeichen/zwei/ziffer_0": ("#texture", "textures/kaw/gui/hero/hud/gross7"), f"{corner}abzeichen/zwei/ziffer_1": ("#texture", "textures/kaw/gui/hero/hud/gross0"),
              f"{keys}reihen/leben/unten": ("#texture", "textures/kaw/gui/hero/hud/reihe_b"), f"{keys}reihen/leben/oben": ("#texture", "textures/kaw/gui/hero/hud/reihe_c"),
@@ -460,13 +526,22 @@ def walk_through(rp, vanilla) -> list[str]:
     want("ehe etwas ankam", seen=nothing)
     one.send(full)
     want("nach dem Zustand", seen=panels, bag=right)
-    one.send(f"kaw:toast{'textures/kaw/item/chronicle'.ljust(ICON, '.')}§6Siedlung\n§fHier bleiben wir", frames=1)
-    one.send("kaw:karte§rKapitel III\n§rDas Banner\n§rZiel", frames=1)
+    card = "§rK A P I T E L   I I I\n§rDas Banner\n§r§oa bis d: Alles davon bleibt stehen, auch das Dach.§r\n\n§pDein Ziel"
+    one.send(f"kaw:toasta^{'textures/kaw/item/chronicle'.ljust(ICON, '.')}§6Siedlung\n§fHier bleiben wir", frames=1)
+    one.send(f"kaw:kartea^{card}", frames=1)
     one.send("Ein Titel aus der Konsole")
-    want("nach drei Nachrichten in drei Bildern", seen=panels | {"/karte": True, "/meldung": True, "hud_title_text_area": True}, bag=right | {
-        "/meldung/bild": ("#texture", "textures/kaw/item/chronicle"), "/meldung/text": ("#text", "§6Siedlung\n§fHier bleiben wir")})
+    want("nach drei Nachrichten in drei Bildern", seen=panels | {"/karte/a/karte_a": True, "/meldung/a/toast_a": True, "hud_title_text_area": True}, bag=right | {
+        "/toast_a/bild": ("#texture", "textures/kaw/item/chronicle"), "/toast_a/text": ("#text", "§6Siedlung\n§fHier bleiben wir"), "/karte_a/zeilen/titel/text": ("#text", card)})
     one.paint(Image.new("RGBA", (960, 540)))
     out += [f"Bildschirm: {line}" for line in one.problems if "kaw_" in line]
+    # Die Karten in ihren vier Zuständen: klein und groß, stehend und gehend
+    for sign in "bcd":
+        one.send(f"kaw:karte{sign}^{card}")
+        want(f"mit der Karte im Zustand {sign}", seen={f"/karte/{own_}/karte_{own_}": own_ == sign for own_ in "abcd"}, bag={f"/karte_{sign}/zeilen/worte/feld/text": ("#text", card)})
+    for box, name in (("wort", "wort"), ("titel", "titel")):
+        one.send(f"kaw:{box}b^§rEs wird Nacht\n§rBleibt beisammen")
+        want(f"mit dem Fach {box}", seen={f"/{name}/{own_}/{box}_{own_}": own_ == "b" for own_ in "abcd"})
+        one.send(f"kaw:{box}")
     for flags, low, high in (("10", True, False), ("01", False, True)):
         one.send(schirm.state(ritt=f"m{flags}x0340n0152"))
         want("auf einem Drachen", seen={f"{keys}ritt/tief": low, f"{keys}ritt/hoch": high, "middle/horse_heart_rend_1": False}, bag={

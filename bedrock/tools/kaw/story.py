@@ -96,7 +96,13 @@ def entity_id(name: str) -> str:
 
 # ---------------------------------------------------------------------------------------------------------------- Geschichte
 def chapters(ctx) -> list:
-    return [[e.args[0], e.args[1]] for e in java(ctx, "story/Chapter.java").enum("Chapter")]
+    """Die Kapitel und ihre Ziffern; dazu als `kaw.card.<kapitel>`, was über ihrer Titelkarte steht: „K A P I T E L   I I I“ (wie `ChapterCardOverlay.label`)."""
+    found = [[e.args[0], e.args[1]] for e in java(ctx, "story/Chapter.java").enum("Chapter")]
+    label = f"chapter.{MOD}.label"
+    for name, numeral in found:
+        key = {"prolog": f"{label}.prolog", "end": f"{label}.epilog"}.get(name, label)
+        ctx.text(f"kaw.card.{name}", *(" ".join(ctx.name(key, code).replace("%s", numeral).upper()) for code in ("de_DE", "en_US")))
+    return found
 
 
 def narration(ctx) -> dict:

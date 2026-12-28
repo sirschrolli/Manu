@@ -1,0 +1,22 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "kingdomsatwar:event_winter"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 0.5,
+        "fog_end": 1.0,
+        "fog_color": "#D8E3EE",
+        "render_distance_type": "render"
+      },
+      "weather": {
+        "fog_start": 0.25,
+        "fog_end": 0.9,
+        "fog_color": "#B4C0CC",
+        "render_distance_type": "render"
+      }
+    }
+  }
+}

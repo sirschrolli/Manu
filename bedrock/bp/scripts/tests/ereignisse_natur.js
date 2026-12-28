@@ -95,6 +95,7 @@ probe("Schneesturm", async ({ ok, equal, player, dimension, at, wait }) => {
       await wait(5);
       for (const mob of [yeti, husk]) if (mob.isValid && mob.getEffect("slowness")) slowed.push(mob.typeId);
     }
+    for (let i = 0; i < 24 && pace() === 0; i++) await wait(5);                 // (brüllt er gerade wieder, steht er still)
     equal([slowed, pace()], [[], 1.25], "im Schneesturm: gelähmt, Tempo des Yetis");
   } finally {
     pretend.biome = undefined;

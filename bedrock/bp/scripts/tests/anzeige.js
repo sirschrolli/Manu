@@ -148,7 +148,7 @@ probe("Anzeige: Bote", async ({ ok, equal, player, wait }) => {
     title(me, join("§6", "Oben"), "Unten", { fadeIn: 5, stay: 40, fadeOut: 5 });
     await wait(70);
   });
-  ok(big.some(({ text }) => text === "kaw:titel§r§6Oben\n§rUnten"), "Titelkarte");
+  ok(["a", "c"].every(sign => big.some(({ text }) => text === `kaw:titel${sign}^§r§6Oben\n§rUnten`)), "Titelkarte: Sie steht, dann verblasst sie");
   ok(!JSON.stringify(marked(me, "kaw:titel") ?? "").includes("Oben"), "sie geht von selbst");          // (ein Reich, das er gerade entdeckt, darf dort stehen)
   ok(big.every(({ text }) => text.startsWith("kaw:")), "kein echter Titel dazwischen");
   ok(Object.entries(ZERO).every(([name, nothing]) => nothing.length <= STATE.get(name)) && pending(me) < 4, "Ruhe");

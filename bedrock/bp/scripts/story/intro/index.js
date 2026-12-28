@@ -7,7 +7,7 @@ import { ButtonState, EquipmentSlot, HudElement, InputButton, InputPermissionCat
 import { playPiece, stopPiece } from "../../ambience/music.js";
 import { alive } from "../../core/combat.js";
 import { soundTo } from "../../core/fx.js";
-import { mark, only } from "../../core/screen.js";
+import { large, mark, only } from "../../core/screen.js";
 import { mute, para, t as text } from "../../core/text.js";
 import { guard, later, report } from "../../core/time.js";
 import { has, reach } from "../state.js";
@@ -90,12 +90,12 @@ const LOCKED = [Input.LateralMovement, Input.Mount], FREED = [...LOCKED, Input.J
 const allow = (player, what, on) => what.forEach(category => player.inputPermissions.setPermissionCategory(category, on));
 const ARMOR = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet];
 
-/** Was der Zuschauer sieht und liest – eine Nachricht: Steht der große Name da (t1)?, eine Zeile Hinweis oben, darunter der Satz des Erzählers. */
+/** Was der Zuschauer sieht und liest – eine Nachricht: klein oder groß (k, g), steht der große Name da (1)?, eine Zeile Hinweis oben, darunter der Satz des Erzählers. */
 const words = new Map();
 function say(player, change) {
   const now = { name: false, hint: "", line: "", ...words.get(player.id), ...change };
   words.set(player.id, now);
-  mark(player, "kaw:intro", [`t${now.name ? 1 : 0}`, "§r", ...[now.hint].flat(), "\n§r", ...[now.line].flat()]);
+  mark(player, "kaw:intro", [`${large(player) ? "g" : "k"}${now.name ? 1 : 0}`, "§r", ...[now.hint].flat(), "\n§r", ...[now.line].flat()]);
 }
 
 /** Der Vorhang fällt: Bild schwarz, Leisten und fremde Meldungen weg, Musik aus. */

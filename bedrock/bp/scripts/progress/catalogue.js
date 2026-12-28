@@ -7,6 +7,9 @@ import { job } from "../core/time.js";
 import { PROGRESS } from "../data/progress.js";
 import { creatureName, thingName } from "../story/names.js";
 
+/** Die älteren Reiter (OLD in tools/kaw/progress.py): Dort feiert jeder Fortschritt für sich, die übrigen sind eine große Sammlung. */
+export const OLDER = new Set(["adventure", "kingdoms", "bosses", "dragons", "hero", "worlds"]);
+
 const full = id => (id.startsWith("~") ? `minecraft:${id.slice(1)}` : `kingdomsatwar:${id}`);
 
 /** Sechs Zeichen, an denen ein Fortschritt im Spielstand wiedererkannt wird (aus seiner Kennung gerechnet, also in jeder Fassung gleich). */
@@ -20,7 +23,7 @@ export function mark(id) {
 const IDS = new Set([..."skKtTbrhHwuUm"]);
 
 function entry(tab, row) {
-  const [name, flags, icon, goal, title, description] = row.split("|");
+  const [name, flags, icon, goal, title, description, hangs] = row.split("|");
   const kind = goal[0];
   const found = { id: `${tab.id}/${name}`, tab: tab.id, name, frame: flags.replace("h", ""), hidden: flags.includes("h"), icon: `textures/${PROGRESS.icons[icon]}`, kind, amount: 1, list: [], words: [title, description] };
   found.mark = mark(found.id);
@@ -33,6 +36,8 @@ function entry(tab, row) {
     found.list = list.split(",").map(id => (IDS.has(kind) ? full(id) : id.replace("~", "minecraft:")));
     found.amount = Number(amount ?? 1);
   }
+  // in den älteren Reitern: an welchem er hängt (erst dessen Nummer, `build` setzt ihn selbst ein)
+  if (hangs) found.parent = Number(hangs);
   return found;
 }
 
@@ -48,6 +53,7 @@ function* build() {
     for (const text of source.rows) {
       const entries = text.split("\n").map(row => entry(tab, row));
       for (const found of entries) {
+        if (found.parent !== undefined) found.parent = entries[found.parent];
         index.all.push(found);
         index.byId.set(found.id, found);
         index.byMark.set(found.mark, found);

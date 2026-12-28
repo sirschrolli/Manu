@@ -12,7 +12,7 @@ import { onDamage } from "../core/damage.js";
 import { everyone } from "../core/everyone.js";
 import { soundTo } from "../core/fx.js";
 import { confirm, form, list, windowOpen } from "../core/menu.js";
-import { mark, only } from "../core/screen.js";
+import { mark, only, raise } from "../core/screen.js";
 import { book } from "../core/store.js";
 import { join, lines, mute, t, tell, title } from "../core/text.js";
 import { every, guard, later, soon, wait } from "../core/time.js";
@@ -300,7 +300,7 @@ function changed() {
 }
 function card(player) {
   const all = members().length;
-  mark(player, "kaw:karte", ["§r", lobby("title"), "\n§r", all > 1 ? lobby("count", number(), all) : lobby("alone_here"), "\n§r", lobby("safe")]);
+  raise(player, "kaw:karte", ["§r", lobby("title"), "\n§r", all > 1 ? lobby("count", number(), all) : lobby("alone_here"), "\n§r", lobby("safe")]);
 }
 const clearCard = player => mark(player, "kaw:karte", "");
 

@@ -1,0 +1,22 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "kingdomsatwar:event_autumn_mist"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 0.08,
+        "fog_end": 0.8,
+        "fog_color": "#E7D3B6",
+        "render_distance_type": "render"
+      },
+      "weather": {
+        "fog_start": 0.1,
+        "fog_end": 0.8,
+        "fog_color": "#AEA08F",
+        "render_distance_type": "render"
+      }
+    }
+  }
+}

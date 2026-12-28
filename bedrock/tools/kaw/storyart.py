@@ -308,19 +308,10 @@ def band() -> Image.Image:
     return image
 
 
-def line() -> Image.Image:
-    """Goldene Zierlinie mit einer Raute in der Mitte."""
-    width, height = 220, 9
-    image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    for x in range(width):
-        strength = 1 - abs(x - width / 2 + 0.5) / (width / 2)
-        for y, share in ((3, 0.45), (4, 1.0), (5, 0.45)):
-            image.putpixel((x, y), (232, 194, 106, round(255 * share * min(1.0, strength * 1.6))))
-    for y in range(height):
-        half = 4 - abs(y - 4)
-        for x in range(width // 2 - half - 1, width // 2 + half + 1):
-            image.putpixel((x, y), (255, 232, 160, 255) if abs(y - 4) < 2 and half > 2 and abs(x - width // 2 + 0.5) < 2 else (232, 194, 106, 255))
-    return image
+def ornaments(ctx) -> dict:
+    """Die beiden Zierlinien neben „K A P I T E L  I“: aus dem Bild der Chronik, wie sie dort für die Titelkarte liegen (ChapterCardOverlay)."""
+    book = Image.open(ctx.source(f"assets/{MOD}/textures/gui/chronicle.png")).convert("RGBA")
+    return {"links": book.crop((400, 80, 446, 85)), "rechts": book.crop((400, 86, 446, 91))}
 
 
 def card() -> Image.Image:
@@ -436,7 +427,8 @@ def run(ctx) -> None:
 
     save(glyphs(ctx), "font/glyph_E5.png")
     save(band(), "textures/kaw/gui/story_band.png")
-    save(line(), "textures/kaw/gui/story_line.png")
+    for side, image in ornaments(ctx).items():
+        save(image, f"textures/kaw/gui/story_zier_{side}.png")
     save(card(), "textures/kaw/gui/story_toast.png")
     save(edge(ctx), "textures/kaw/gui/story_downed.png")
     save(crystal(ctx), "textures/kaw/particle/waystone_crystal.png")

@@ -302,10 +302,29 @@ every(STEP, () => {
   }
 }, "Anzeige");
 
+// ------------------------------------------------------------------------------------------- Karten, die kommen und gehen
+/**
+ * Titelkarte, großer Titel, Kärtchen und Erzähler kommen sanft und verblassen sanft, in zwei Größen (tools/kaw/anzeigen.py, `staged`). Das erste Zeichen ihrer Nachricht sagt
+ * beides: a steht, b steht groß, c und d sind dieselben im Gehen. (Das Dach dahinter braucht das Gerät: Es zieht das Vorzeichen ab, wo immer es im Text steht – ein bloßes „a“
+ * verschwände aus jedem Wort.) Solange eine Karte steht, darf sich ihr Text ändern.
+ */
+export function raise(player, name, content, options) {
+  const parts = [content].flat(), [start, ...others] = parts;
+  mark(player, name, [`${large(player) ? "b" : "a"}^${typeof start === "string" ? start : ""}`, ...(typeof start === "string" ? others : parts)], options);
+}
+/** Lässt sie verblassen und räumt sie nach `ticks` weg. Kam inzwischen eine andere, bleibt die. */
+export function lower(player, name, ticks = 12) {
+  const [start = "", ...others] = [marked(player, name) ?? []].flat();
+  if (!/^[ab]/.test(start)) return;
+  const going = [`${start[0] === "a" ? "c" : "d"}${start.slice(1)}`, ...others];
+  mark(player, name, going, { first: true });
+  later(ticks, () => player.isValid && marked(player, name) === going && mark(player, name, ""), "Karte weg");
+}
+
 // ------------------------------------------------------------------------------------------- Große Titel
 /** Die Bildmitte gehört immer nur einem (CenterStage der Java-Mod): Läuft der Aufstieg oder steht die Titelkarte eines Kapitels da, wartet der Titel und kommt danach ganz. Kommt
- *  inzwischen noch einer, gilt der letzte. (Die Reisetafel wartet nicht: Sie steht, bis worlds/curtain.js sie abräumt.) */
-const BOARD = 400;
+ *  inzwischen noch einer, gilt der letzte. (Die Reisetafel wartet nicht: Sie steht, bis worlds/curtain.js sie abräumt.) Seine letzten Ticks (FAREWELL) verblasst er. */
+const BOARD = 400, FAREWELL = 10;
 titles(function card(player, big, small, ticks) {
   const own = screen(player), next = (own.next = {}), wait = ticks > BOARD ? 0 : rising(player) ? own.stage - now : carded(player) ? 10 : 0;
   if (ask("plain_screen", { player }, false)) {
@@ -317,9 +336,9 @@ titles(function card(player, big, small, ticks) {
     later(wait, () => player.isValid && own.next === next && card(player, big, small, ticks), "Großer Titel");
     return true;
   }
-  const content = small === undefined ? ["§r", big] : ["§r", big, "\n§r", small], text = JSON.stringify(content);
-  mark(player, "kaw:titel", content, { first: true });
-  later(ticks, () => player.isValid && screens.get(player.id)?.fields.get("kaw:titel")?.text === text && mark(player, "kaw:titel", ""), "Großer Titel");
+  raise(player, "kaw:titel", small === undefined ? ["§r", big] : ["§r", big, "\n§r", small], { first: true });
+  const standing = marked(player, "kaw:titel");
+  later(Math.max(1, ticks - FAREWELL), () => player.isValid && marked(player, "kaw:titel") === standing && lower(player, "kaw:titel", FAREWELL), "Großer Titel");
   return true;
 });
 

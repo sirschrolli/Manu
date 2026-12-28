@@ -1,72 +1,86 @@
-// Die Meldung beim Erreichen: ein Kärtchen oben rechts (rp/ui/kaw_geschichte.json, Feld „kaw:toast“). Kommen mehrere auf einmal,
-// teilen sie sich ein Kärtchen; sind es viele, nennt es zum Schluss nur noch ihre Zahl (wie `CollectionToast` in Java).
+// Die Meldung beim Erreichen: ein Kärtchen, das sich oben rechts hereinschiebt (rp/ui/kaw_geschichte.json, Feld „kaw:toast“). Ziele, Herausforderungen und alles aus den
+// älteren Reitern melden sich einzeln („Fortschritt erzielt!“). Die vielen Einträge zum Sammeln teilen sich ein Kärtchen, das einen nach dem anderen zeigt („Bestiarium 2/3“);
+// sind es viele, nennt es zum Schluss nur noch ihre Zahl (wie `CollectionToast` in Java).
 import { system, world } from "@minecraft/server";
 import { answer, ask } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
+import { soundTo } from "../core/fx.js";
 import { windowOpen } from "../core/menu.js";
-import { arriving, mark, preload } from "../core/screen.js";
+import { arriving, lower, marked, preload, raise } from "../core/screen.js";
 import { raw, t } from "../core/text.js";
 import { every } from "../core/time.js";
-import { tabOf, title } from "./catalogue.js";
+import { OLDER, tabOf, title } from "./catalogue.js";
 
 /** Stellen des Bildpfads vor dem Text (ICON in tools/kaw/anzeigen.py): So kommen Bild und Text zusammen an. */
 const ICON = 56;
-const SINGLE = 4, EACH = 40, LAST = 80, SPECIAL = 100;
-const FRAME = { g: ["kaw.progress.toast.goal", "§e"], c: ["kaw.progress.toast.challenge", "§d"] };
+/** So viele Einträge zeigt das Kärtchen einzeln, und so lange steht jeder, wenn noch einer folgt – und der letzte (Ticks). */
+const SINGLE = 4, EACH = 36, LAST = 72;
+/** Die einzelnen Meldungen: Java stellt sie untereinander, hier folgen sie einander, dafür kürzer, solange noch eine wartet. */
+const OWN = 100, NEXT = 52;
+/** So lange schiebt es sich hinaus. */
+const AWAY = 10;
+const HEADING = { "": ["kaw.progress.toast.task", "§e"], g: ["kaw.progress.toast.goal", "§e"], c: ["kaw.progress.toast.challenge", "§d"] };
 
 /** So lange vor der Meldung lädt das Gerät schon ihr Bild (Ticks). */
 const LOAD = 10;
 const CHRONICLE = "textures/kaw/item/chronicle";
-/** Spieler -> { queue, until (dann kommt das nächste), small (kleine bisher), open, loaded (dieses Bild ist unterwegs) } */
+/** Spieler -> { own: einzelne Meldungen, small: Einträge zum Sammeln, shown: wie viele davon er schon sah, until (dann kommt das nächste), open, loaded (dieses Bild ist unterwegs) } */
 const cards = new Map();
 
 export function toast(player, entry) {
   let mine = cards.get(player.id);
-  if (!mine) cards.set(player.id, (mine = { queue: [], until: 0, small: 0, open: false }));
-  // Ziele und Herausforderungen drängeln sich vor die vielen kleinen Einträge
-  const small = mine.queue.findIndex(other => !other.frame);
-  if (entry.frame && small >= 0) mine.queue.splice(small, 0, entry);
-  else mine.queue.push(entry);
+  if (!mine) cards.set(player.id, (mine = { own: [], small: [], shown: 0, until: 0, open: false }));
+  (entry.frame || OLDER.has(entry.tab) ? mine.own : mine.small).push(entry);
 }
 
-function show(player, heading, color, text, icon) {
-  mark(player, "kaw:toast", [icon.padEnd(ICON, "."), color, raw(heading), "\n§f", raw(text)]);
+/** Steht noch eines, wechselt nur, was darauf ist; sonst schiebt es sich herein. */
+function show(player, mine, icon, heading, text, ticks) {
+  raise(player, "kaw:toast", [icon.padEnd(ICON, "."), ...heading, "\n§f", raw(text)]);
+  if (!mine.open) soundTo(player, "UI_TOAST_IN");
+  Object.assign(mine, { open: true, until: system.currentTick + ticks });
+}
+function close(player, mine) {
+  if (!mine.open) return;
+  mine.open = false;
+  lower(player, "kaw:toast", AWAY);
+  soundTo(player, "UI_TOAST_OUT");
 }
 
 function next(player, mine) {
   const now = system.currentTick;
   if (now < mine.until || windowOpen(player) || arriving(player) || ask("waiting", { player })) return;
   // Die Titelkarte eines Kapitels reicht in schmalen Fenstern bis unter das Kärtchen: Es tritt ab, die übrigen warten, bis sie vorüber ist
-  if (ask("chapter_card", { player })) {
-    if (mine.open) mark(player, "kaw:toast", "");
-    mine.open = false;
+  if (ask("chapter_card", { player })) return close(player, mine);
+  const { own, small } = mine;
+  if (!own.length && !small.length) {
+    close(player, mine);
+    // (erst wenn es fort ist – sonst nähme das Hinausschieben dem nächsten das Bild weg)
+    if (!marked(player, "kaw:toast")) cards.delete(player.id);
     return;
   }
-  if (!mine.queue.length) {
-    if (mine.open) mark(player, "kaw:toast", "");
-    cards.delete(player.id);
-    return;
-  }
-  const small = mine.queue.filter(entry => !entry.frame).length, many = !mine.queue[0].frame && mine.small >= SINGLE && small > 1, icon = many ? CHRONICLE : mine.queue[0].icon;
+  const many = !own.length && mine.shown >= SINGLE && small.length > 1, entry = own[0] ?? small[0], icon = many ? CHRONICLE : entry.icon;
   if (mine.loaded !== icon) {
     mine.loaded = icon;
     preload(player, icon);
     mine.until = now + LOAD;
     return;
   }
-  if (many) {
-    mine.queue = [];
-    show(player, t("kaw.progress.toast.more", small), "§6", t("kaw.progress.toast.more.hint"), CHRONICLE);
-    mine.until = now + LAST;
+  if (own.length) {
+    own.shift();
+    const [key, color] = HEADING[entry.frame];
+    show(player, mine, icon, [color, raw(t(key))], title(entry), own.length || small.length ? NEXT : OWN);
+    if (entry.frame === "c") soundTo(player, "UI_TOAST_CHALLENGE_COMPLETE");
     return;
   }
-  const entry = mine.queue.shift();
-  if (!entry.frame) mine.small++;
-  const [key, color] = FRAME[entry.frame] ?? [undefined, "§6"];
-  show(player, key ? t(key) : title(tabOf(entry.tab).root), color, title(entry), entry.icon);
-  player.playSound(entry.frame === "c" ? "random.levelup" : "random.toast", { volume: entry.frame ? 0.8 : 0.45, pitch: entry.frame === "c" ? 0.8 : 1 });
-  mine.until = now + (entry.frame ? SPECIAL : mine.queue.length ? EACH : LAST);
-  mine.open = true;
+  if (many) {
+    const rest = small.splice(0).length;
+    mine.shown += rest;
+    return show(player, mine, icon, ["§6", raw(t("kaw.progress.toast.more", rest))], t("kaw.progress.toast.more.hint"), LAST);
+  }
+  small.shift();
+  // (rechts daneben, der wievielte es ist)
+  const all = ++mine.shown + small.length;
+  show(player, mine, icon, ["§6", raw(title(tabOf(entry.tab).root)), ...(all > 1 ? [`  §7${mine.shown}/${all}`] : [])], title(entry), small.length ? EACH : LAST);
 }
 
 every(4, () => {
@@ -80,4 +94,4 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => cards.delete(playerId)
 answer("toast_card", ({ player }) => !!cards.get(player.id)?.open);
 
 /** Nur für Proben: wie viele Meldungen noch warten. */
-export const pending = player => cards.get(player.id)?.queue.length ?? 0;
+export const pending = player => (cards.get(player.id)?.own.length ?? 0) + (cards.get(player.id)?.small.length ?? 0);

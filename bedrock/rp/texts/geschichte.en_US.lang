@@ -208,8 +208,8 @@ kaw.waystone.forget=Forget
 ## Riddle map
 kaw.riddle.waking=Verses are appearing on the sheet …
 kaw.riddle.close=Roll it up
-kaw.riddle.start=You unrolled it about %s blocks from here, towards %s.
-kaw.riddle.start.here=This is where you unrolled it.
+kaw.riddle.start=Unrolled about %s blocks from here, towards %s
+kaw.riddle.start.here=Unrolled here
 kaw.riddle.rose=Sunrise: where the sun comes up · Noon: where it stands highest (south) · Sunset: where it goes down · Midnight: north
 kaw.riddle.name.lantern=The wayside lantern
 kaw.riddle.from.lantern=From the wayside lantern
@@ -219,6 +219,7 @@ kaw.riddle.verse.treasure.0=There a ring of coarse earth lies in the ground – 
 kaw.riddle.verse.treasure.1=Look for the ring of coarse earth; two spades beneath its middle rests what was hidden.
 ## Lost things
 kaw.story.lost=Lost: %s
+kaw.story.lost.some=Call back lost things (%s)
 kaw.story.lost.info=The chronicle calls it back
 kaw.story.lost.body=Nobody in this world is carrying it right now: %s. If it lies in a chest, better fetch it there. Otherwise the chronicle calls it back – at most every twenty minutes.
 kaw.story.lost.yes=Call it back

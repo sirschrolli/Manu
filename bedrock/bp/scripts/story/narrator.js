@@ -1,11 +1,11 @@
-// Der Erzähler (wie `ChapterCardOverlay` in Java): Die Titelkarte eines Kapitels steht im oberen Bildteil (rp/ui/kaw_geschichte.json, Feld
-// „kaw:karte“), seine Sätze laufen als Untertitel über der Schnellleiste. Eins nach dem anderen; solange ein Fenster offen ist, wartet
-// er – niemand soll etwas verpassen.
+// Der Erzähler (wie `ChapterCardOverlay` in Java): Beginnt ein Kapitel, steht oben seine Titelkarte – darin schräg, was er gerade sagt, darunter golden das Ziel
+// (rp/ui/kaw_geschichte.json, Feld „kaw:karte“) –, und sie bleibt, bis er zu Ende gesprochen hat. Zu besonderen Augenblicken spricht er ohne Karte, unten in der Mitte
+// auf dunklem Grund („kaw:wort“). Eins nach dem anderen; solange ein Fenster offen ist, wartet er – niemand soll etwas verpassen.
 import { system, world } from "@minecraft/server";
 import { answer, ask } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
 import { windowOpen } from "../core/menu.js";
-import { arriving, mark } from "../core/screen.js";
+import { arriving, lower, mark, raise } from "../core/screen.js";
 import { free, hold, para, t, tell } from "../core/text.js";
 import { every, later } from "../core/time.js";
 import { STORY } from "../data/story.js";
@@ -14,19 +14,22 @@ import { own } from "./state.js";
 
 const STEP = 5;                   // so oft (Ticks) schaut der Erzähler nach
 const FADE_IN = 25, HOLD = 150, FADE_OUT = 35;
+const LEAD = 6;                   // so viel früher steht ein Satz schon da, als seine Zeit beginnt
 const SETTLE = 30, GAP = 10;      // Pause nach einem Fenster und zwischen zwei Sätzen
 const MOMENT_PATIENCE = 900;      // so lange wartet ein besonderer Augenblick auf ein freies Bild …
 const BOSS_PATIENCE = 160;        // … und so lange die Ansage eines Bosses
 const BOSS_AGAIN = 30000;         // zu demselben Boss spricht er erst nach 25 Minuten wieder
-const REPEAT = 30;                // der Untertitel verblasst nach drei Sekunden, darum wird er so oft erneuert
+const REPEAT = 30;                // wer unsere Anzeigen nicht hat, liest ihn über der Schnellleiste: Diese Zeile verblasst nach drei Sekunden, darum wird sie so oft erneuert
 
 const LINES = STORY.lines ?? {};
+/** Feld der Titelkarte und das des Erzählers ohne Karte. */
+const CARD = "kaw:karte", WORDS = "kaw:wort";
 
-/** Spieler -> { queue, current, age, settle, sent } */
+/** Spieler -> { queue, current, age, settle, shown: was gerade dasteht, sent } */
 const stages = new Map();
 const stage = player => {
   let found = stages.get(player.id);
-  if (!found) stages.set(player.id, (found = { queue: [], current: null, age: 0, settle: 0, sent: -1, bosses: new Map() }));
+  if (!found) stages.set(player.id, (found = { queue: [], current: null, age: 0, settle: 0, shown: undefined, sent: -1, bosses: new Map() }));
   return found;
 };
 
@@ -56,7 +59,7 @@ export function boss(player, id) {
 /** Was gerade zu sehen ist: { chapter, line } oder nichts (für Proben und die Musik). */
 export function showing(player) {
   const { current, age } = stages.get(player.id) ?? {};
-  return current ? { chapter: current.chapter, line: lineAt(current, age)?.name } : undefined;
+  return current ? { chapter: current.chapter, line: lineAt(current, age) } : undefined;
 }
 export const waiting = player => stages.get(player.id)?.queue.length ?? 0;
 
@@ -65,14 +68,14 @@ const fighting = player => ask("line_busy", { player }, false);
 
 /** Steht die Titelkarte eines Kapitels, oder ist sie als Nächstes dran? (Wartet sie auf das Ende eines Kampfs, darf sonst alles weitergehen.) */
 answer("chapter_card", ({ player }) => {
-  const { current, age, queue } = stages.get(player.id) ?? {};
-  return current ? !!current.chapter && age < current.cardEnd : !!queue?.[0]?.chapter && !fighting(player);
+  const { current, queue } = stages.get(player.id) ?? {};
+  return current ? !!current.chapter : !!queue?.[0]?.chapter && !fighting(player);
 });
 
 export function silence(player) {
   const own = stages.get(player.id);
   if (!own) return;
-  if (own.current?.chapter) hide(player);
+  clear(player, own);
   Object.assign(own, { queue: [], current: null, settle: 0 });
 }
 
@@ -83,44 +86,63 @@ export const chapterName = ({ id }) => t(`chapter.kingdomsatwar.${id}`);
 /** Was in diesem Kapitel zu tun ist (Prolog und Ende haben kein Ziel). */
 export const chapterGoal = ({ id }) => (id === "prolog" || id === "end" ? undefined : t(`chapter.kingdomsatwar.${id}.goal`));
 
-/** Wann jeder Satz beginnt und endet und wie lange die Karte bleibt (Ticks ab ihrem Beginn). */
+/** Wann jeder Satz beginnt, wann die Karte zu verblassen beginnt und wann sie fort ist (Ticks ab ihrem Beginn). Sie steht mindestens acht Sekunden und so lange, wie er spricht. */
 function plan(card) {
-  let at = card.chapter ? FADE_IN + 8 : 8;
+  let at = card.chapter ? FADE_IN + 8 : 8, end = 0;
   card.times = card.lines.map(name => {
     const from = at;
-    at += LINES[name] + GAP;
-    return { name, from, to: at - GAP };
+    end = at + LINES[name];
+    at = end + GAP;
+    return { name, from };
   });
-  card.cardEnd = card.chapter ? FADE_IN + HOLD + FADE_OUT : 0;
-  card.end = Math.max(card.cardEnd, card.times.length ? at - GAP + 30 : 0);
+  card.leave = Math.max(card.chapter ? FADE_IN + HOLD : 0, end ? end + 30 : 0);
+  card.end = card.leave + FADE_OUT;
 }
 
-const lineAt = (card, age) => card.times?.find(line => age >= line.from && age < line.to);
+/** Der Satz, der gerade zu lesen ist; der erste steht von Anfang an da. */
+const lineAt = (card, age) => card.times?.findLast(({ from }) => age >= from - LEAD)?.name ?? card.lines[0];
 
-function show(player, found) {
+/** Zeigt, was gerade zu lesen ist (nur, wenn es sich geändert hat). Wer unsere Anzeigen nicht hat, liest den Erzähler über der Schnellleiste. */
+function show(player, mine) {
+  const card = mine.current, line = lineAt(card, mine.age);
+  if (ask("plain_screen", { player }, false)) {
+    if (!line || mine.shown === line && mine.age - mine.sent < REPEAT) return;
+    Object.assign(mine, { shown: line, sent: mine.age });
+    hold(player, REPEAT + STEP);
+    player.onScreenDisplay.setActionBar(para(`kaw.narr.${line}`));
+    return;
+  }
+  if (mine.shown === (line ?? CARD)) return;
+  mine.shown = line ?? CARD;
+  if (!card.chapter) return void raise(player, WORDS, ["§r§o", para(`kaw.narr.${line}`)]);
+  const found = chapter(card.chapter), goal = chapterGoal(found);
+  raise(player, CARD, ["§r", t(`kaw.card.${found.id}`), "\n§r", chapterName(found), "\n§r§o", t(line ? `kaw.narr.${line}` : `chapter.kingdomsatwar.${found.id}.card`), ...(goal ? ["§r\n\n§p", t("chapter.kingdomsatwar.goal", goal)] : [])]);
+}
+/** Eine Titelkarte erscheint: zwei Klänge, und im Chat steht es zum Nachlesen – wer weggeschaut hat, weiß trotzdem, was als Nächstes zu tun ist. */
+function announce(player, found) {
   const goal = chapterGoal(found);
-  mark(player, "kaw:karte", ["§r", chapterLabel(found), "\n§r", chapterName(found), "\n§r", goal ? t("chapter.kingdomsatwar.goal", goal) : t(`chapter.kingdomsatwar.${found.id}.card`)]);
   player.playSound("block.bell.hit", { volume: 0.5, pitch: 0.6 });
   player.playSound("resonate.amethyst_block", { volume: 0.7, pitch: 0.5 });
-  // im Chat steht es zum Nachlesen – wer weggeschaut hat, weiß trotzdem, was als Nächstes zu tun ist
   tell(player, "§6", chapterLabel(found), " – ", chapterName(found), ...(goal ? ["§r\n§e", t("chapter.kingdomsatwar.goal", goal)] : []));
 }
-
-function hide(player) {
-  mark(player, "kaw:karte", "");
+/** Nimmt sofort weg, was dasteht. */
+function clear(player, mine) {
+  if (mine.shown === undefined) return;
+  mine.shown = undefined;
+  mark(player, CARD, "");
+  mark(player, WORDS, "");
 }
 
-/** Jetzt nicht: Ein Fenster ist offen, der Spieler liegt am Boden, wartet im Warteraum oder ist tot. */
-function blocked(player) {
-  if (windowOpen(player) || arriving(player) || ask("downed", { player }) || ask("waiting", { player })) return true;
-  return (player.getComponent("minecraft:health")?.currentValue ?? 1) <= 0;
-}
+/** Wer am Boden liegt, tot ist oder im Warteraum steht, liest jetzt keine Geschichte. */
+const away = player => !!ask("downed", { player }) || !!ask("waiting", { player }) || (player.getComponent("minecraft:health")?.currentValue ?? 1) <= 0;
+/** Jetzt nicht: Ein Fenster ist offen, oder er lädt noch. */
+const busyNow = player => windowOpen(player) || arriving(player);
 
 function run(player, mine) {
   const now = system.currentTick;
   if (mine.queue.length) mine.queue = mine.queue.filter(card => card.expires > now);
   if (!mine.current && !mine.queue.length) return;
-  const busy = blocked(player);
+  const gone = away(player), busy = gone || busyNow(player);
   if (!mine.current) {
     // im Bosskampf wartet die Titelkarte, bloße Sätze des Erzählers gehen solange vor
     const at = fighting(player) ? mine.queue.findIndex(card => !card.chapter) : 0, next = mine.queue[at];
@@ -130,25 +152,20 @@ function run(player, mine) {
     if (busy || (next.chapter && (!free(player, "title") || ask("toast_card", { player })))) return void (mine.settle = SETTLE);
     if (mine.settle > 0) return void (mine.settle -= STEP);
     [mine.current] = mine.queue.splice(at, 1);
-    Object.assign(mine, { age: 0, sent: -REPEAT });
+    Object.assign(mine, { age: 0, sent: -REPEAT, shown: undefined });
     plan(mine.current);
-    if (mine.current.chapter) show(player, chapter(mine.current.chapter));
-    return;
+    if (mine.current.chapter) announce(player, chapter(mine.current.chapter));
+    return show(player, mine);
   }
-  const card = mine.current;
-  if (busy && mine.age >= FADE_IN) return void (mine.sent = -REPEAT);
+  if (gone) return clear(player, mine);
+  const { leave, end, chapter: id } = mine.current;
+  // (im Gehen läuft die Zeit weiter, auch wenn jetzt ein Fenster aufgeht: Zu lesen gibt es dann nichts mehr)
+  if (busy && mine.age >= FADE_IN && mine.age < leave) return;
   const before = mine.age;
   mine.age += STEP;
-  if (card.chapter && before < card.cardEnd && mine.age >= card.cardEnd) hide(player);
-  const line = lineAt(card, mine.age);
-  const last = card.times.at(-1);
-  if (last && mine.age < last.to) hold(player, STEP + 2);
-  if (line && (line.name !== mine.line || (mine.age - mine.sent >= REPEAT && line.to - mine.age > 40))) {
-    mine.line = line.name;
-    mine.sent = mine.age;
-    player.onScreenDisplay.setActionBar(para(`kaw.narr.${line.name}`));
-  }
-  if (mine.age >= card.end) Object.assign(mine, { current: null, line: undefined, settle: 20 });
+  if (mine.age < leave) show(player, mine);
+  else if (before < leave) lower(player, id ? CARD : WORDS, FADE_OUT);
+  if (mine.age >= end) Object.assign(mine, { current: null, shown: undefined, settle: 20 });
 }
 
 every(STEP, () => {
@@ -161,5 +178,5 @@ every(STEP, () => {
 world.afterEvents.playerLeave.subscribe(({ playerId }) => stages.delete(playerId));
 // Wer die Welt verlässt, während eine Karte steht, soll sie beim nächsten Mal nicht noch einmal sehen
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
-  if (initialSpawn) later(20, () => player.isValid && hide(player), "Karte weg");
+  if (initialSpawn) later(20, () => player.isValid && !stages.get(player.id)?.current && [CARD, WORDS].forEach(name => mark(player, name, "")), "Karte weg");
 });

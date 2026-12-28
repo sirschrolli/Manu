@@ -1,4 +1,5 @@
-// Das Fenster der Fortschritte: vorn der ganze Stand, „fast geschafft“ und die Reiter; darin die Gruppen, darin die Einträge.
+// Die Fortschritte als Listen (das gemalte Fenster ist window.js): vorn der ganze Stand, „fast geschafft“ und die Reiter; darin die Gruppen, darin die Einträge.
+import { onTouch } from "../core/device.js";
 import { menuEntry } from "../core/hub.js";
 import { drawn, list, turnsOf } from "../core/menu.js";
 import { join, lines, t } from "../core/text.js";
@@ -6,6 +7,7 @@ import * as icons from "../story/icons.js";
 import { catalogue, description, title } from "./catalogue.js";
 import { progress } from "./engine.js";
 import { done, has, last } from "./store.js";
+import { openWindow } from "./window.js";
 
 const PAGE = 20;
 const FRAME = { g: "§e", c: "§d" };
@@ -55,7 +57,11 @@ export function almost(player, limit = 20) {
   return found.sort((a, b) => b.share - a.share).filter(next).slice(0, limit).map(({ entry }) => entry);
 }
 
+const lately = player => last(player).map(mark => catalogue().byMark.get(mark)).filter(Boolean);
+
 export function openProgress(player) {
+  // wer eine Maus oder einen Controller hat, sieht das Fenster aus Java; unter dem Finger gibt es keine Schildchen, dort bleiben die Listen
+  if (drawn(player) && !onTouch(player)) return openWindow(player, { almost, last: lately });
   const { tabs, all } = catalogue();
   const mine = done(player).size;
   return list(player, {
@@ -77,7 +83,7 @@ const openAlmost = player => {
   return pages(player, { name: t("kaw.progress.almost"), head: [t(entries.length ? "kaw.progress.almost.body" : "kaw.progress.almost.none")], entries, from: openProgress, where: true });
 };
 const openLast = player => {
-  const entries = last(player).map(mark => catalogue().byMark.get(mark)).filter(Boolean);
+  const entries = lately(player);
   return pages(player, { name: t("kaw.progress.last"), head: entries.length ? [] : [t("kaw.progress.last.none")], entries, from: openProgress, where: true });
 };
 

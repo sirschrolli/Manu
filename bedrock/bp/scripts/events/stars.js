@@ -10,7 +10,7 @@ import { sound } from "../core/fx.js";
 import { onTouch } from "../core/device.js";
 import { drawn, list } from "../core/menu.js";
 import { onUse } from "../core/press.js";
-import { gone, mark } from "../core/screen.js";
+import { gone, large, mark } from "../core/screen.js";
 import { playerBook } from "../core/store.js";
 import { actionbar, join, lines, t } from "../core/text.js";
 import { every, guard, soon } from "../core/time.js";
@@ -129,7 +129,7 @@ every(STEP, () => {
 
 /** Oben im Bild: drei Zeilen, dazwischen der Faden (tools/kaw/anzeigen.py, `gaze`); wer unsere Anzeigen nicht hat, liest es über der Schnellleiste. */
 function see(player, share, words, known = false) {
-  if (!ask("plain_screen", { player }, false)) mark(player, "kaw:blick", words ? [`k${known ? 2 : 1}0x${gone(share)}`, ...words] : "");
+  if (!ask("plain_screen", { player }, false)) mark(player, "kaw:blick", words ? [`${large(player) ? "g" : "k"}${known ? 2 : 1}0x${gone(share)}`, ...words] : "");
   else if (words) actionbar(player, ...words);
 }
 

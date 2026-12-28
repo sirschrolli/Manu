@@ -2,7 +2,7 @@
 // merkt sich bis zu acht; antippen öffnet sein Fenster mit Richtung und Entfernung, und solange man ihn hält, weist er mit seiner Nadel, einem Pfeil und
 // einem Punkt auf der Ortungsleiste zu dem, den man gewählt hat – ohne Ziel nach Norden. (Im Fach dreht sich in Bedrock nur der Kompass von Minecraft; in
 // der Hand kann es auch unserer.) Reisen kann man mit den Steinen nicht, das konnte man auch in Java nie.
-import { GameMode, ItemStack, LocationWaypoint, system, WaypointTexture, world } from "@minecraft/server";
+import { GameMode, ItemStack, LocationWaypoint, system, TextPrimitive, WaypointTexture, world } from "@minecraft/server";
 import { landOf } from "../ambience/land.js";
 import { block as blockPart } from "../core/components.js";
 import { everyone } from "../core/everyone.js";
@@ -395,17 +395,33 @@ every(10, () => {
     hold(player, !!slot, goal);
     if (goal || marks.has(player.id)) mark(player, goal);
     if (slot && (calm.get(player.id) ?? 0) < now) actionbar(player, ...point(player, goal));
-    else if (!slot && near.size) look(player);
+    if (near.size || plates.has(player.id)) plate(player, seen(player));
   }
   if (now % 100 < 10) for (const [key, { at }] of near) if (now - at > 2 * BEAT) near.delete(key);
 }, "Wegkompass");
-/** Wer einen Wegstein ansieht, liest seinen Namen. */
-function look(player) {
-  if (![...near.values()].some(({ block }) => block.dimension.id === player.dimension.id && dist(block.location, player.location) < 8)) return;
+
+/** Wer einen Wegstein ansieht, liest darüber seinen Namen – nur er, wie in Java (WaystoneRenderer): Spieler -> { key, shape } */
+const plates = new Map();
+/** Dimension|x,y,z|Name, wie er gerade über dem angesehenen Stein steht (Proben) */
+export const plateOf = player => plates.get(player.id)?.key;
+/** Der Wegstein, den jemand ansieht. */
+function seen(player) {
+  if (![...near.values()].some(({ block }) => block.dimension.id === player.dimension.id && dist(block.location, player.location) < 8)) return undefined;
   const found = struck(player.dimension, player.getHeadLocation(), player.getViewDirection(), 7)?.block;
-  if (found?.typeId === STONE && (calm.get(player.id) ?? 0) < system.currentTick) actionbar(player, "§b", spoken(nameAt(found)));
+  return found?.typeId === STONE ? found : undefined;
 }
-world.afterEvents.playerLeave.subscribe(({ playerId }) => [touched, calm, marks, aims, needles, carried].forEach(map => map.delete(playerId)));
+function plate(player, block) {
+  const name = block && nameAt(block), key = block && `${keyOf(block.dimension.id, block.location)}|${name.b ?? name}`, old = plates.get(player.id), stands = old?.shape.timeLeft > 0;
+  if (stands && old.key === key) return void (old.shape.timeLeft = 1);
+  if (stands) old.shape.remove();
+  plates.delete(player.id);
+  if (!block) return;
+  const shape = new TextPrimitive({ ...middle(block.location, 1.75), dimension: block.dimension }, join("§b", spoken(name)));
+  Object.assign(shape, { visibleTo: [player], maximumRenderDistance: 24, timeLeft: 1 });
+  world.primitiveShapesManager.addText(shape);
+  plates.set(player.id, { key, shape });
+}
+world.afterEvents.playerLeave.subscribe(({ playerId }) => [touched, calm, marks, aims, needles, carried, plates].forEach(map => map.delete(playerId)));
 
 /** Ein Wegkompass, der diese Steine schon kennt (Proben, Belohnungen). */
 export function compassWith(blocks, goal = 0) {

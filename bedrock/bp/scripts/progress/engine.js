@@ -1,8 +1,8 @@
 // Vergeben: Was jemand tut, landet hier – als Ereignis (`happened`), als Zahl (`gauge`) oder als Meldung eines anderen Themas (`grant`).
-import { world } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
-import { t } from "../core/text.js";
-import { catalogue, find, tabOf, title, waiting } from "./catalogue.js";
+import { join, t } from "../core/text.js";
+import { catalogue, find, OLDER, tabOf, title, waiting } from "./catalogue.js";
 import { asked, value } from "./meters.js";
 import { add, clearSteps, count, done, has, mark, onCount, step, steps } from "./store.js";
 import { toast } from "./toast.js";
@@ -10,7 +10,7 @@ import { toast } from "./toast.js";
 const ANNOUNCE_GAP = 100;
 /** Heldenerfahrung bringen (wie in Java) nur die älteren Reiter – die große Sammlung ist zum Sammeln da, sonst machte sie jeden zur Legende – und auch dort nicht,
  *  was ein Thema selbst verleiht: Das feiert, was schon Erfahrung gebracht hat. */
-const PAID = new Set(["adventure", "kingdoms", "bosses", "dragons", "hero", "worlds"]), OWN = new Set(["a", "f", "F"]);
+const OWN = new Set(["a", "f", "F"]);
 const RANK = { "": "task", g: "goal", c: "challenge" };
 const announced = new Map();
 
@@ -23,7 +23,7 @@ export function give(player, entry) {
     toast(player, entry);
     announce(player, entry);
   }
-  emit("achievement", { player, id: entry.id, frame: RANK[entry.frame], xp: PAID.has(entry.tab) && !OWN.has(entry.kind) });
+  emit("achievement", { player, id: entry.id, frame: RANK[entry.frame], xp: OLDER.has(entry.tab) && !OWN.has(entry.kind) });
   const tab = tabOf(entry.tab);
   const { group } = entry;
   // die volle Gruppe erreicht ihren Kopf, alle Köpfe zusammen den ganzen Reiter
@@ -32,14 +32,21 @@ export function give(player, entry) {
   return true;
 }
 
-/** Gruppen, ganze Reiter und Herausforderungen erfahren alle in der Welt (nicht mehr als eine Meldung alle fünf Sekunden). */
+/** Im Chat erfahren es alle, wie in Java: aus den älteren Reitern jeden Fortschritt (nur nicht, was einfach und geheim ist), aus der großen Sammlung bloß volle Gruppen und
+ *  ganze Reiter, und davon nicht mehr als eine Meldung alle fünf Sekunden. */
 function announce(player, entry) {
-  if (!["g", "c"].includes(entry.kind) && entry.frame !== "c") return;
-  const now = world.getAbsoluteTime();
-  if (Math.abs(now - (announced.get(player.id) ?? -Infinity)) < ANNOUNCE_GAP) return;
-  announced.set(player.id, now);
-  world.sendMessage(t(entry.frame === "c" ? "kaw.progress.told.challenge" : "kaw.progress.told.goal", player.name, { rawtext: [{ text: "§e[" }, title(entry), { text: "]§r" }] }));
+  if (OLDER.has(entry.tab)) {
+    if (entry.hidden && !entry.frame) return;
+  } else {
+    const now = system.currentTick;
+    if (!["g", "c"].includes(entry.kind) || now - (announced.get(player.id) ?? -Infinity) < ANNOUNCE_GAP) return;
+    announced.set(player.id, now);
+  }
+  // („[47] Dev“, wie auf seinem Namensschild: hero/names.js)
+  const name = player.nameTag.startsWith("§6[") ? `${player.nameTag.split("\n")[0]}§r` : player.name, color = entry.frame === "c" ? "§5" : "§a";
+  world.sendMessage(t(`kaw.progress.told.${RANK[entry.frame]}`, name, join(`${color}[`, title(entry), `${color}]§r`)));
 }
+world.afterEvents.playerLeave.subscribe(({ playerId }) => announced.delete(playerId));
 
 /** Ein Teil von mehreren (ein Sternbild von allen): Sind alle da, ist der Fortschritt erreicht. */
 export function part(player, entry, name) {

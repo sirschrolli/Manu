@@ -9,12 +9,13 @@ import { BlockPermutation, system, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { block as blockPart } from "../core/components.js";
 import { particle, soundTo } from "../core/fx.js";
-import { list, windowOpen } from "../core/menu.js";
+import { drawn, grid, list, windowOpen } from "../core/menu.js";
 import { onUse } from "../core/press.js";
 import { book } from "../core/store.js";
-import { actionbar, join, lines, t } from "../core/text.js";
+import { actionbar, join, lines, suited, t } from "../core/text.js";
 import { every, guard, report, soon, wait } from "../core/time.js";
 import { chance, flat, pick, rand } from "../core/vec.js";
+import { LEAF, PAGES } from "../data/windows.js";
 import { isFirm } from "../world/ground.js";
 import { NotNow, withLoaded } from "../world/load.js";
 import { placeAt } from "../world/places.js";
@@ -335,7 +336,7 @@ const words = (kind, { mark, sign }, verse) => {
 function verse(hunt, i) {
   const clue = hunt.clues[i], direction = t(`riddle.kingdomsatwar.dir.${clue.direction}`);
   const way = i ? t("riddle.kingdomsatwar.way.next", words("from", hunt.clues[i - 1]), clue.steps, direction) : t("riddle.kingdomsatwar.way.first", clue.steps, direction);
-  return join("§f", way, " ", words("verse", clue, clue.verse), "§r");
+  return join(way, " ", words("verse", clue, clue.verse));
 }
 const NUMERALS = ["I", "II", "III"];
 /** „Entrollt etwa 40 Blöcke im Süden“ – Zahlen von Koordinaten bekommt niemand zu sehen. */
@@ -346,12 +347,25 @@ function origin(player, { start }) {
 export function sheet(player, { hunt, now }) {
   const rows = hunt.clues.map((clue, i) => {
     if (i < hunt.found) return join(`§8${NUMERALS[i]}  ${icons.DONE} `, i === now ? "§a" : "§7", t(`riddle.kingdomsatwar.${i === now ? "found_now" : "found"}`, words("name", clue)), "§r");
-    return i === hunt.found ? join(`§c${NUMERALS[i]}  `, verse(hunt, i)) : join(`§8${NUMERALS[i]}  `, t("riddle.kingdomsatwar.hidden"), "§r");
+    return i === hunt.found ? join(`§c${NUMERALS[i]}  §f`, verse(hunt, i), "§r") : join(`§8${NUMERALS[i]}  `, t("riddle.kingdomsatwar.hidden"), "§r");
   });
   const solved = hunt.found >= hunt.clues.length;
   return lines(...rows.flatMap(row => [row, ""]), ...(solved ? [join("§a", t("riddle.kingdomsatwar.solved"), "§r")] : [
     ...(hunt.found ? [] : [join("§7", origin(player, hunt), "§r")]), join("§7", t("riddle.kingdomsatwar.hint"), "§r"), join("§8", t("kaw.riddle.rose"), "§r"),
   ]));
+}
+const ROSE = ["north", "south", "west", "east"];
+/** Dasselbe Blatt gemalt, wie Java es zeigt (tools/kaw/riddle_ui.py): Hier steht nur, was auf welchen Platz kommt. */
+function unrolled(player, { hunt, now }) {
+  const cells = [], put = (at, text) => void (cells[at] = { ready: suited(player, join(text)) }), left = hunt.clues.length - hunt.found;
+  hunt.clues.slice(0, hunt.found).forEach((clue, i) => put((i === now ? LEAF.now : LEAF.old) + i, t(`riddle.kingdomsatwar.${i === now ? "found_now" : "found"}`, words("name", clue))));
+  if (left) put(LEAF.verse + hunt.found, verse(hunt, hunt.found));
+  if (left > 1) put(LEAF.hidden + hunt.found, t("riddle.kingdomsatwar.hidden"));
+  put(left ? LEAF.hint : LEAF.stamp, t(`riddle.kingdomsatwar.${left ? "hint" : "solved"}`));
+  put(LEAF.start, origin(player, hunt));
+  ROSE.forEach((side, i) => put(LEAF.rose + i, t(`riddle.kingdomsatwar.compass.${side}`)));
+  cells.length = LEAF.count;
+  return grid(player, { page: PAGES.riddle, title: t("riddle.kingdomsatwar.title"), cells });
 }
 export async function open(player) {
   if (reading.has(player.id) || windowOpen(player)) return;
@@ -359,7 +373,8 @@ export async function open(player) {
   try {
     const found = await read(player);
     if (!found || !player.isValid) return;
-    await list(player, { title: t("riddle.kingdomsatwar.title"), body: sheet(player, found), picture: "textures/kaw/item/riddle_map", entries: [{ text: t("kaw.riddle.close"), icon: "textures/kaw/item/riddle_map", run: () => undefined }] });
+    if (drawn(player)) await unrolled(player, found);
+    else await list(player, { title: t("riddle.kingdomsatwar.title"), body: sheet(player, found), picture: "textures/kaw/item/riddle_map", entries: [{ text: t("kaw.riddle.close"), icon: "textures/kaw/item/riddle_map", run: () => undefined }] });
   } finally {
     reading.delete(player.id);
   }

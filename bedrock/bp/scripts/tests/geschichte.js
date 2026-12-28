@@ -2,6 +2,7 @@
 import { BlockPermutation, DimensionTypes, ItemStack } from "@minecraft/server";
 import { openAdmin } from "../core/admin.js";
 import { ask, emit, on } from "../core/bus.js";
+import { pretendDevice } from "../core/device.js";
 import { openHub } from "../core/hub.js";
 import { openGauge } from "../boss/core/gauge.js";
 import { windowOpen } from "../core/menu.js";
@@ -111,7 +112,7 @@ probe("Geschichte", async ({ ok, equal, player, dimension, at, wait }) => {
       equal(lost(me), [], "nichts fehlt");
       seal.data.inserted.pop();
       equal(lost(me), [`kingdomsatwar:${element}_seal_shard`], "ein Splitter fehlt");
-      answers(me, [0, true]);
+      answers(me, ["kaw.story.lost", true]);
       await openChronicle(me);
       await wait(4);
       const slot = holds(me, `kingdomsatwar:${element}_seal_shard`);
@@ -167,7 +168,8 @@ probe("Geschichte", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(waiting(me) > 5, `Karten warten der Reihe nach (${waiting(me)})`);
   silence(me);
 
-  // --- Die Chronik: jede Seite einmal aufschlagen
+  // --- Die Chronik: jede Seite einmal aufschlagen (mit dem Finger, da sind es Listen; das Buch prüft chronik_buch.js)
+  pretendDevice(me, "Touch");
   own.of(me).places.push(["crypt", 100, -240, "overworld"], ["void_throne", 5, 5, "the_void"]);
   for (const way of [["kaw.story.read", "kaw.story.back", 0], ["kaw.story.chapters", "chapter.kingdomsatwar.dragons.short", "kaw.story.back"], ["kaw.story.places"], ["kaw.story.bosses", "kaw.story.bosses.great"],
     ["kaw.story.guide", "place.kingdomsatwar.gruft"]]) {
@@ -176,6 +178,7 @@ probe("Geschichte", async ({ ok, equal, player, dimension, at, wait }) => {
   }
   answers(me, ["kaw.story.menu", "kaw.story.read"]);
   await openHub(me);
+  pretendDevice(me);
   equal(target(me)?.place, { x: 100, y: me.location.y, z: -240, dimension: "minecraft:overworld" }, "Wegweiser zeigt zum gewählten Ort");
   ok(JSON.stringify(pointer(me)).includes("kaw.story.guide.blocks"), "Pfeil und Entfernung");
   await wait(45);

@@ -4,12 +4,13 @@ import { CameraShakeType, EntityComponentTypes, EquipmentSlot, GameMode, Weather
 import { answer, emit } from "../core/bus.js";
 import { block } from "../core/components.js";
 import { everyone } from "../core/everyone.js";
-import { line, particle, sound } from "../core/fx.js";
+import { particle, sound } from "../core/fx.js";
 import { actionbar, t, tell } from "../core/text.js";
 import { every } from "../core/time.js";
 import { add, dist, flat } from "../core/vec.js";
 import { ELEMENTS } from "./chapters.js";
 import { once } from "./moments.js";
+import { kindle, shine } from "./seal_light.js";
 import { reach, seal } from "./state.js";
 import { dragonName, update } from "./track.js";
 
@@ -106,8 +107,8 @@ function awaken(center, socket, element) {
   const dimension = overworld();
   const middle = { x: 0.5, y: 0.5, z: 0.5 };
   const top = add(add(monolith(center, element), { x: 0, y: HEIGHT, z: 0 }), middle);
-  line(dimension, "minecraft:endrod", top, add(top, { x: 0, y: 30, z: 0 }), 1);
-  line(dimension, "kingdomsatwar:effect", add(socket, middle), add(add(center, middle), { x: 0, y: 1, z: 0 }), 0.6, { color: LIGHT[element] });
+  kindle(audience(center), element, top, add(socket, middle), add(add(center, middle), { x: 0, y: 1, z: 0 }));
+  for (let y = 0; y < 30; y += 2) particle(dimension, "minecraft:endrod", add(top, { x: 0, y, z: 0 }));
   sound(dimension, "beacon.activate", socket, { volume: 2, pitch: 0.6 });
   sound(dimension, "resonate.amethyst_block", socket, { volume: 2, pitch: 0.5 });
   sound(dimension, "respawn_anchor.charge", socket, { volume: 1.5, pitch: 0.7 });
@@ -159,6 +160,7 @@ function tickBreak(center, t0) {
   const tops = RING.map(element => [element, add(monolith(center, element), { x: 0.5, y: HEIGHT + 1, z: 0.5 })]);
   const now = tick => t0 <= tick && tick < t0 + STEP;
   const each = n => t0 % n < STEP;
+  shine(audience(center), { heart, gate: add(center, { x: 0.5, y: 1.05, z: 0.5 }), tops }, t0, { now, each });
   if (now(0)) {
     for (const element of ELEMENTS) light(center, element);
     sound(dimension, "conduit.activate", center, { volume: 4, pitch: 0.5 });
@@ -166,22 +168,12 @@ function tickBreak(center, t0) {
     shake(center, 0.25, 60);
     for (const player of audience(center)) tell(player, "§5", t("message.kingdomsatwar.seal.trembles"));
   }
-  if (t0 < 130 && each(6)) {
-    // Lichtsäulen aus den Decksteinen, sie wachsen in den Himmel
-    const height = Math.min(48, 4 + t0 * 0.8);
-    for (const [element, top] of tops) line(dimension, "kingdomsatwar:effect", top, add(top, { x: 0, y: height, z: 0 }), 1.5, { color: LIGHT[element] });
-  }
   for (const tick of [40, 70, 100]) if (now(tick)) sound(dimension, "respawn_anchor.charge", center, { volume: 3, pitch: 0.5 + tick / 400 });
   if (now(80)) sound(dimension, "beacon.power", center, { volume: 4, pitch: 0.5 });
   if (t0 >= 80 && t0 < SHATTER && each(6)) {
-    // Strahlen von den Monolithen zur Mitte, darüber wächst eine Kugel aus Licht
-    const grow = Math.min(1, (t0 - 80) / 30);
-    for (const [element, top] of tops) {
-      const to = { x: top.x + (heart.x - top.x) * grow, y: top.y + (heart.y - top.y) * grow, z: top.z + (heart.z - top.z) * grow };
-      line(dimension, "kingdomsatwar:effect", top, to, 0.9, { color: LIGHT[element] });
-    }
+    // um die Kugel aus Licht (seal_light.js) stieben Funken
     const size = Math.min(1, (t0 - 80) / 120) * 2.5;
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 8; i++) {
       const a = Math.random() * Math.PI * 2, b = Math.acos(2 * Math.random() - 1);
       particle(dimension, "minecraft:endrod", add(heart, { x: Math.cos(a) * Math.sin(b) * size, y: Math.cos(b) * size, z: Math.sin(a) * Math.sin(b) * size }));
     }
@@ -198,26 +190,18 @@ function tickBreak(center, t0) {
       particle(dimension, "minecraft:critical_hit_emitter", add(place, { x: 0.5, y: 1.1, z: 0.5 }));
     }
     if (each(20)) shake(center, 0.2 + (t0 - CRACKS) / 300, 25);
-    if (each(4)) line(dimension, "minecraft:endrod", heart, add(center, { x: 0.5, y: 1.1, z: 0.5 }), 1.2);
   }
   if (now(SHATTER)) {
     openGate(center);
     const middle = add(center, { x: 0.5, y: 1.5, z: 0.5 });
     for (let i = 0; i < 3; i++) particle(dimension, "minecraft:huge_explosion_emitter", add(middle, { x: i - 1, y: i / 2, z: 1 - i }));
-    for (let i = 0; i < 60; i++) particle(dimension, "minecraft:endrod", add(middle, { x: (Math.random() - 0.5) * 6, y: Math.random() * 4, z: (Math.random() - 0.5) * 6 }));
-    // Druckwelle aus Licht über den Boden
-    for (let r = 3; r <= 18; r += 3) for (let i = 0; i < r * 3; i++) {
-      const a = i / (r * 3) * Math.PI * 2;
-      particle(dimension, "kingdomsatwar:effect", add(middle, { x: Math.cos(a) * r, y: 0.2, z: Math.sin(a) * r }), { color: { red: 0.75, green: 0.55, blue: 1 } });
-    }
     for (const [id, volume, pitch] of [["block.end_portal.spawn", 5, 0.7], ["random.explode", 4, 0.5], ["mob.wither.spawn", 3, 0.6], ["ambient.weather.thunder", 4, 0.8]]) sound(dimension, id, center, { volume, pitch });
-    for (const player of audience(center, 96)) player.camera.fade({ fadeColor: { red: 0.95, green: 0.9, blue: 1 }, fadeTime: { fadeInTime: 0.05, holdTime: 0.1, fadeOutTime: 0.9 } });
     shake(center, 1.6, 50);
     dimension.setWeather(WeatherType.Thunder, 6000);
   }
   if (t0 > SHATTER && each(4)) {
     // Schatten quellen aus dem Tor
-    for (let i = 0; i < 6; i++) particle(dimension, i % 2 ? "minecraft:large_explosion" : "kingdomsatwar:effect", add(center, { x: 0.5 + (Math.random() - 0.5) * 4.4, y: 1 + Math.random() * 2, z: 0.5 + (Math.random() - 0.5) * 4.4 }), { color: { red: 0.23, green: 0.08, blue: 0.38 } });
+    for (let i = 0; i < 4; i++) particle(dimension, "kingdomsatwar:effect", add(center, { x: 0.5 + (Math.random() - 0.5) * 4.4, y: 1 + Math.random() * 2, z: 0.5 + (Math.random() - 0.5) * 4.4 }), { color: { red: 0.23, green: 0.08, blue: 0.38 } });
   }
   if (t0 > SHATTER && each(40)) sound(dimension, "mob.elderguardian.curse", center, { volume: 2, pitch: 0.5 });
   if (now(SHATTER + 40)) for (const player of audience(center)) tell(player, "§d", t("message.kingdomsatwar.seal.broken"));

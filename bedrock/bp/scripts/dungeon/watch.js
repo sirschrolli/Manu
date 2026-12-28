@@ -5,7 +5,7 @@ import { ask, emit } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { confirm } from "../core/menu.js";
 import { dismount, lightly } from "../core/riding.js";
-import { gone, mark } from "../core/screen.js";
+import { gone, large, mark } from "../core/screen.js";
 import { standNear } from "../core/walk.js";
 import { actionbar, t } from "../core/text.js";
 import { guard, later, report } from "../core/time.js";
@@ -132,7 +132,7 @@ function tellWhom(player, target) {
   const { currentValue, effectiveMax } = target.getComponent("minecraft:health"), halves = Math.ceil((20 * currentValue) / Math.max(1, effectiveMax));
   const whom = t("hud.kingdomsatwar.dungeon_watch.watching", target.name), keys = t("kaw.dungeon.watch.hint");
   // (jedes halbe Herz ist vier Bildpunkte breit)
-  if (!ask("plain_screen", { player }, false)) mark(player, "kaw:blick", [`k01x${halves >= 20 ? "0000" : gone((4 * halves + 0.5) / 81)}`, "§r", whom, "\n§r\n§7", keys]);
+  if (!ask("plain_screen", { player }, false)) mark(player, "kaw:blick", [`${large(player) ? "g" : "k"}01x${halves >= 20 ? "0000" : gone((4 * halves + 0.5) / 81)}`, "§r", whom, "\n§r\n§7", keys]);
   else if (watchers.get(player.id)?.turn % 20 < 4) actionbar(player, "§7", whom, " §c", HEART, ` ${Math.ceil(currentValue / 2)}`, " §8· ", keys);
 }
 /** Er sieht nicht mehr zu (und ist noch, wo er ist). */

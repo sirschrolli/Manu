@@ -1,6 +1,7 @@
 // Fortschritte an einem echten Spieler: sehen, besiegen, einsammeln, essen, abbauen, laufen, tragen – und das Fenster dazu.
 import { EquipmentSlot, ItemStack, world } from "@minecraft/server";
 import { answer, emit, on } from "../core/bus.js";
+import { pretendDevice } from "../core/device.js";
 import { PROGRESS } from "../data/progress.js";
 import { catalogue, description, find, title } from "../progress/catalogue.js";
 import { gaugeAll, give, grant, progress, survey } from "../progress/engine.js";
@@ -158,7 +159,8 @@ probe("Fortschritte", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(has(me, tab.complete), "ganzer Reiter vollständig");
   equal(new Set(got).size, got.length, "nichts wird zweimal gemeldet");
 
-  // --- das Fenster, Seite für Seite
+  // --- die Listen (unter dem Finger), Seite für Seite; das gemalte Fenster prüft fortschritte_fenster.js
+  pretendDevice(me, "Touch");
   for (const way of [["kaw.progress.almost", "kaw.story.back", 0], ["kaw.progress.last"], ["kaw.a.hunt/root", "kaw.a.hunt/undead", "kaw.story.back", "kaw.story.back"], ["kaw.a.adventure/root", "kaw.menu.next", "kaw.menu.previous"],
     ["kaw.a.armoury/root", "kaw.a.armoury/rings", "kaw.menu.next"]]) {
     answers(me, way);

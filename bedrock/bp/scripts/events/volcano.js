@@ -97,6 +97,7 @@ export function erupt(crater, phase, state) {
   if (phase < RUMBLE) {
     if (say(state, "rumble", crater)) {
       for (const player of players) tell(player, "§6", t("message.kingdomsatwar.volcano.rumble"));
+      narrate(players, "eruption");                                                   // „… Lauf!“: solange noch Zeit dazu ist
       emit("eruption", { phase: "rumble", crater, players });
     }
     if (phase % 40 < 2) {
@@ -112,7 +113,6 @@ export function erupt(crater, phase, state) {
       for (const player of players) titleFor(player, ["§c§l", t("title.kingdomsatwar.volcano")], ["§6", t("title.kingdomsatwar.volcano.subtitle")], { fadeIn: 10, stay: 60, fadeOut: 30 });
       sound(dimension, "GENERIC_EXPLODE", top, { volume: 10, pitch: 0.45 });
       quake(players, top, 1);
-      narrate(players, "eruption");
       emit("eruption", { phase: "start", crater, players: [] });
     }
     for (const player of players) state.witnesses.add(player.id);
