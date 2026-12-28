@@ -5,7 +5,7 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 
 ## Was geschickt ist
 - **Java 1.1.2** (28.12., 21:23; Commit 6a91b05d, Lauf 52375138943, 1382 Spieltests): Am Schmiedeamboss kostet auch das Aufhören, die Zone schrumpft sichtbar und der Zeiger wird schneller (`smithing/ForgeRhythm`, `Forging`); wer einen Gegner in den letzten zwei Minuten selbst
-  traf, bekommt seine Erfahrung auch, wenn eine Wache den letzten Schlag setzt (`hero/KillCredit`). Er lädt die JAR von https://github.com/sirschrolli/Manu/actions/runs/52375138943
+  traf, bekommt seine Erfahrung auch, wenn eine Wache den letzten Schlag setzt (`hero/KillCredit`). Am 28.12., 21:53 als Datei in den Chat geschickt.
 - **Bedrock 1.0.14** (28.12., 16:49; Commit 113edf64, Kennungen in `bedrock/tools/kaw/ids.json` festgehalten): der Siedlungsrand zum Bauplan wie in Java 1.1.1.
 - Davor: Bedrock 1.0.13 (bc6f4c92), Java 1.1.1 (d5206276, Lauf 52293235490).
 
@@ -34,6 +34,7 @@ aufgeräumt 40,3 MB nach 5 Minuten, 41,1 und 41,7 MB nach 17,5 Minuten. Der Rest
 Spricht Deutsch, liest am Handy, spielt auf PS5 über einen Realm mit Tastatur und Maus, Freunde auch mit Tastatur. Letzte Worte: 28.12., 20:42 (Fehler am Amboss und bei der Erfahrung, darauf kam Java 1.1.2). Offene Bitten an ihn: Wie schwer fühlen sich Angeln, Kochen,
 Zähmen an? Lagerfeuer als Notlösung (Schalter `campfireCooksFood`, jetzt aus)? Was genau war beim Wegkompass falsch?
 Zu 1.0.12 fragte ich: Geht der Rucksack in der Hand mit EINEM Klick auf? Ist er auf dem Rücken ohne Brustpanzer zu sehen? (keine Antwort)
+**Fest vorgegeben (28.12., 21:58): „Mache die Mod immer hier. Ich möchte das du das auch fest hinterlegst.“ Jede fertige Datei, Java und Bedrock, kommt direkt in den Chat, nie nur ein Link.** Steht auch in `CLAUDE.md`.
 Grundsätze von ihm: „Immer weiter bis du fertig bist.“ · „Nutze so viele Agenten wie möglich!“ · „Achte auf deine Limits und mach automatisch weiter“ · „Lieber zu schön als 8 mal Hässlich“ · Bestehende Welten müssen weiterlaufen · schwer, aber nicht zu viel ·
 Keine Nazirunen, Pentagramme, religiösen Zeichen · Bedrock 1:1 wie Java, der Quelltext von Java ist der Maßstab · Version 2.0 erst nach Bedrock.
 
@@ -47,5 +48,5 @@ Tauschen/Duelle, zum Freund springen, Rangliste. Truppen und Erzähler sprechen 
 
 ## Java-Umgebung
 Muss neu her (Minecraft 26.3, NeoForge 26.3.0.98, JDK 25; örtlich ist maven.neoforged.net gesperrt, darum früher aus einem GitHub-Lauf geholt). **Der Versuch, sie wieder über einen GitHub-Lauf (verschlüsselt auf ci/probe-output) hierher zu holen, wurde am 28.12. gegen 1:25 von einer
-Sicherheitsprüfung abgelehnt. Nicht auf anderem Weg versuchen**, sondern ihm sagen, was gebraucht wird, und nur wieder angehen, wenn er es in einer späteren Nachricht ausdrücklich erlaubt. Bis dahin übersetzt und prüft GitHub (`build.yml` bei jedem Push ohne `[skip ci]`); eine
-neue Java-Datei holt er sich selbst von der Seite des Laufs.
+Sicherheitsprüfung abgelehnt. Nicht auf anderem Weg versuchen**, sondern ihm sagen, was gebraucht wird, und nur wieder angehen, wenn er es in einer späteren Nachricht ausdrücklich erlaubt. Bis dahin übersetzt und prüft GitHub (`build.yml` bei jedem Push ohne `[skip ci]`); die
+fertige JAR holt `java_holen.sh LAUF` hierher (Weg über `ci/probe-output`, von ihm am 28.12., 21:50 ausdrücklich erlaubt, aber nur für die JAR), dann mit SendUserFile in den Chat.
