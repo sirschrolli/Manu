@@ -5,7 +5,7 @@ import { give, level as effectLevel } from "../core/effects.js";
 import { blockColor } from "../core/fx.js";
 import { actionbar, t } from "../core/text.js";
 import { later } from "../core/time.js";
-import { beam, crystal, flash, flatOf, lineOf, ringOf, shake, shock } from "../magic/fx.js";
+import { beam, crystal, flash, flatOf, lineOf, ringOf, shock } from "../magic/fx.js";
 import { guardFor } from "./guard.js";
 import { attackOf, ahead, aimed, away, body, boss, burn, cone, count, eyes, firm, foe, fx, ground, hostile, inflict, leap, lined, near, pierce, prolong, roll, sees, shove, sight, snd, strike, target, through, under, wet } from "./lib.js";
 import { stall } from "./time.js";
@@ -178,7 +178,6 @@ gearItem("morning_star", {
     if (block && !block.isAir) for (const d of [1.5, 3, 4.5]) fx(dimension, "BLOCK", up(aimed(from, dir, d), 0.1), 16, { x: 0.3 * d, y: 0.05, z: 0.3 * d }, 0.15, { block });
     flatOf(dimension, "cracks", aimed(from, dir, 2.6), 0.6, 2.6, 24, { color: 0x3a3028, glow: false });
     fx(dimension, "CRIT", up(aimed(from, dir, 1.2), 0.2), 12, { x: 0.3, y: 0.1, z: 0.3 }, 0.2);
-    shake(dimension, from, 7, 0.7, 6);
     for (const other of near(dimension, from, 5, 2.5, e => foe(player, e))) {
       const x = other.location.x - from.x, z = other.location.z - from.z, d = Math.hypot(x, z);
       if (d > 0.8 && (x * dir.x + z * dir.z) / d < Math.cos(Math.PI / 4)) continue;
@@ -425,7 +424,6 @@ gearItem("draconium_warhammer", {
       ringOf(dimension, "smoke", up(at, 0.2), 4.4, { n: 14, up: 0.8, ticks: 22, size: 0.5 });
       fx(dimension, "EXPLOSION", up(at, 0.3));
       fx(dimension, "LAVA", up(at, 0.3), 12, { x: 1.2, y: 0.2, z: 1.2 }, 0.1);
-      shake(dimension, at, 10, 1, 8);
       snd(dimension, "MACE_SMASH_GROUND_HEAVY", at, 1.2, 0.7);
       snd(dimension, "GENERIC_EXPLODE", at, 0.7, 0.6);
       wear(3);

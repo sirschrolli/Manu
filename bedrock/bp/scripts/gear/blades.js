@@ -6,7 +6,7 @@ import { stat } from "../core/stats.js";
 import { actionbar, t } from "../core/text.js";
 import { BREAKS } from "../data/magic.js";
 import { isBane } from "../items/shots.js";
-import { burstOf, flash, flatOf, ringOf, shake } from "../magic/fx.js";
+import { burstOf, flash, flatOf, ringOf } from "../magic/fx.js";
 import { attackOf, body, burn, burning, away, ahead, fireproof, firm, foe, fx, hostile, inHand, inflict, isPlayer, near, night, note, place, ready, roll, short, shove, snd, strike, undead, under, wet } from "./lib.js";
 import { whileWorn } from "./armor.js";
 import { gearItem } from "./use.js";
@@ -35,7 +35,12 @@ export function blast(player, center, { damage, radius, push, spare, burnSeconds
 }
 
 // ------------------------------------------------------------------------------------------- Draconium, Mondsilber
-for (const [name, seconds] of [["draconium_sword", 4], ["draconium_axe", 5]]) gearItem(name, { hit: ({ target }) => burn(target, seconds) });
+for (const [name, seconds] of [["draconium_sword", 4], ["draconium_axe", 5]]) gearItem(name, {
+  hit({ target, dimension }) {
+    burn(target, seconds);
+    fx(dimension, "FLAME", body(target, 0.6), 8, { x: 0.25, y: 0.35, z: 0.25 }, 0.02);
+  },
+});
 
 gearItem("moonsilver_blade", {
   bonus: (hit, { target, extra }) => isBane(target) && extra(6),
@@ -313,7 +318,6 @@ export function meteorMark(dimension, at, small) {
   const block = under(dimension, at);
   if (block && !block.isAir) fx(dimension, "BLOCK", floor, small ? 14 : 40, { x: radius * 0.45, y: 0.05, z: radius * 0.45 }, 0.2, { block });
   fx(dimension, "LAVA", { ...at, y: at.y + 0.3 }, small ? 2 : 6, { x: 0.4, y: 0.1, z: 0.4 });
-  if (!small) shake(dimension, at, 8, 0.6, 6);
   snd(dimension, "GENERIC_EXPLODE", at, small ? 0.35 : 0.6, small ? 1.7 : 1.4);
 }
 

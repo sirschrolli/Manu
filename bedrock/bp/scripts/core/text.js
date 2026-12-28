@@ -4,6 +4,7 @@ import { LINES } from "../data/lines.js";
 import { DEVICES, ONES } from "../data/wording.js";
 import { onGamepad, onKeyboard } from "./device.js";
 import { ink } from "./ink.js";
+import { later } from "./time.js";
 
 // Auf dem Prüfserver sieht `known` jeden Schlüssel an, ehe er hinausgeht (tests/lib/probe.js); im fertigen Paket ist es leer.
 let known;
@@ -93,7 +94,7 @@ export function mute(player, on = true) {
   if (player.isValid) for (const message of kept.slice(-20)) player.sendMessage(message);
 }
 
-world.afterEvents.playerLeave.subscribe(({ playerId }) => [muted, lately].forEach(map => map.delete(playerId)));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => [muted, lately, turns].forEach(map => map.delete(playerId)));
 
 export function tell(player, ...parts) {
   if (!player?.isValid) return;                          // eben gegangen
@@ -136,17 +137,28 @@ export function actionbar(player, ...parts) {
 /** Wer die großen Titel zeichnet (core/screen.js: eine Karte): (player, oben, unten, ticks) => zeigt er ihn? Sonst zeigt ihn das Spiel. */
 let card;
 export const titles = fn => void (card = fn);
+/** Die Bildmitte gehört immer nur einem (CenterStage der Java-Mod): Läuft der Aufstieg eines Helden oder steht die Titelkarte eines Kapitels da, wartet ein Titel und kommt danach
+ *  ganz; kommt inzwischen noch einer, gilt der letzte. `fn(player)`: wie viele Ticks noch (core/screen.js). Die Reisetafel wartet nicht: Sie steht, bis worlds/curtain.js sie abräumt. */
+let taken;
+export const centre = fn => void (taken = fn);
+const BOARD = 400, turns = new Map();
 /**
  * Große Schrift in der Bildmitte, darunter eine kleinere Zeile. Zeiten in Ticks; `loud`: auch, wenn sonst Stille gilt (`mute`); `draw(player, ticks)`: zeigt
- * ihn selbst, etwa als gemalte Karte (boss/core/card.js), und sagt, ob es ging.
+ * ihn selbst, etwa als gemalte Karte (boss/core/card.js), und sagt, ob es ging; `urgent`: wartet auf niemanden.
  */
-export function title(player, main, sub, { fadeIn = 10, stay = 60, fadeOut = 20, loud = false, draw } = {}) {
+export function title(player, main, sub, { fadeIn = 10, stay = 60, fadeOut = 20, loud = false, draw, urgent = false } = {}) {
   if (muted.has(player.id) && !loud) return;
-  const big = ink(suited(player, main), "chat"), small = sub === undefined ? undefined : ink(suited(player, sub), "chat");
+  const big = ink(suited(player, main), "chat"), small = sub === undefined ? undefined : ink(suited(player, sub), "chat"), ticks = fadeIn + stay + fadeOut, turn = {};
   heard?.(player, "title", big, small);
-  hold(player, fadeIn + stay + fadeOut, "title");
-  if (draw?.(player, fadeIn + stay + fadeOut) || card?.(player, big, small, fadeIn + stay + fadeOut)) return;
-  player.onScreenDisplay.setTitle(big, { subtitle: small, fadeInDuration: fadeIn, stayDuration: stay, fadeOutDuration: fadeOut });
+  turns.set(player.id, turn);
+  const show = () => {
+    const wait = urgent || ticks > BOARD ? 0 : taken?.(player) ?? 0;
+    hold(player, wait + ticks, "title");
+    if (wait > 0) return void later(wait, () => player.isValid && turns.get(player.id) === turn && show(), "Großer Titel");
+    if (draw?.(player, ticks) || card?.(player, big, small, ticks)) return;
+    player.onScreenDisplay.setTitle(big, { subtitle: small, fadeInDuration: fadeIn, stayDuration: stay, fadeOutDuration: fadeOut });
+  };
+  show();
 }
 
 /** Name eines Gegenstands oder Blocks der Mod. */

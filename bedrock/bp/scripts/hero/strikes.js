@@ -152,7 +152,7 @@ function rise(player) {
   sound(dimension, "block.beacon.activate", at, { volume: 1, pitch: 1.4 });
   sound(dimension, "block.amethyst_block.resonate", at, { volume: 1, pitch: 0.8 });
   const main = t("hero.kingdomsatwar.immortal.title"), sub = t("hero.kingdomsatwar.immortal.subtitle", minutes);
-  title(player, join("§6", main), join("§e", sub), { fadeIn: 5, stay: 60, fadeOut: 20,
+  title(player, join("§6", main), join("§e", sub), { fadeIn: 5, stay: 60, fadeOut: 20, urgent: true,
     draw: () => scene(player, "unsterblich", 88, { "kaw:stufe": ["§r", String(levelOf(player)), "\n§r", main, "\n§r", sub] }) });
   tell(player, "§6", t("hero.kingdomsatwar.immortal.saved", minutes));
 }

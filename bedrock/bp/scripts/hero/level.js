@@ -92,7 +92,7 @@ function present(player) {
   const milestone = isMilestone(before, level), opened = openedBy(hero(player), before, level), ticks = milestone || opened.length ? 92 : 68;
   const main = t("hero.kingdomsatwar.level_up.title", level), one = points === 1 ? "kaw.hero.level_up.point" : "kaw.hero.level_up.points";
   const sub = key ? t(`${one}.key`, points, join("§6", key)) : t(one, points);
-  title(player, join("§6", main), join("§e", sub), { fadeIn: 5, stay: ticks - 20, fadeOut: 15, draw: () => ascent(player, level, main, sub, opened, milestone, ticks) });
+  title(player, join("§6", main), join("§e", sub), { fadeIn: 5, stay: ticks - 20, fadeOut: 15, urgent: true, draw: () => ascent(player, level, main, sub, opened, milestone, ticks) });
 }
 
 /** Der Aufstieg: das Abzeichen auf dem Bildschirm, ein Lichtring, Klang – alle hundert Stufen mit Fanfare; für die anderen eine Spirale, Funken und Feuerwerk um ihn. */

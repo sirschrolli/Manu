@@ -4,7 +4,7 @@ import { system } from "@minecraft/server";
 import { alive, dooms, heal } from "../core/combat.js";
 import { epitaph } from "../core/epitaph.js";
 import { later } from "../core/time.js";
-import { burstOf, circle, flash, pillar, shake, shock } from "../magic/fx.js";
+import { burstOf, circle, flash, pillar, shock } from "../magic/fx.js";
 import { aimed, away, ahead, body, burn, eyes, foe, fx, gear, hostile, inflict, near, pierce, roll, short, shove, sight, snd, strike, undead } from "./lib.js";
 import { whileWorn } from "./armor.js";
 import { shoot } from "./shots.js";
@@ -80,7 +80,6 @@ function lightPillar({ player, dimension, power }, at) {
     shock(dimension, at, 3.2, 0.25, 14, GOLD, "star");
     flash(dimension, up(at, 1), HOLY);
     fx(dimension, "END_ROD", up(at, 1), 16, { x: 1, y: 2, z: 1 }, 0.2);
-    shake(dimension, at, 14, 1, 8);
     snd(dimension, "kingdomsatwar:entity.schrolli.pillar", at, 1.8, 1.2);
     for (const other of near(dimension, up(at, 9), 3.5, 11, e => foe(player, e))) if (strike(other, power(other, 30), player, "magic")) shove(other, 0, 0.8, 0);
   }, "Lichtsäule");

@@ -442,9 +442,9 @@ def check(bp, rp, vanilla=None) -> list[str]:
         out.append(f"core/screen.js: Die Stellen des Zustands sind andere als in tools/kaw/anzeigen.py: {table}")
     out += [f"{name}: Der Bildpfad steht nicht auf {ICON} Stellen" for name in ("progress/toast.js", "hero/level.js") if not re.search(rf"const ICON = {ICON};", plain(name))]
     from . import szenen
-    numbers = re.search(r"const SCENES = \{(.*?)\}", plain("core/screen.js"))
-    if not numbers or [(name, int(n)) for name, n in re.findall(r"(\w+): (\d+)", numbers[1])] != [(name, n) for n, name in enumerate(szenen.ORDER, 1)]:
-        out.append("core/screen.js: Die Nummern der Szenen sind andere als in tools/kaw/szenen.py")
+    order = re.search(r"const SCENES = \[(.*?)\]", plain("core/screen.js"), re.S)
+    if not order or re.findall(r'"(\w+)"', order[1]) != szenen.ORDER:
+        out.append("core/screen.js: Die Szenen stehen in anderer Reihenfolge als in tools/kaw/szenen.py")
     boxes = {key.split("@")[0]: one.get("$mark") for entry in json.loads((rp / "ui/kaw_post.json").read_text(encoding="utf-8"))["post"]["controls"] for key, one in entry.items()}
     known = {f"kaw:{name.removeprefix('kaw_post_')}" for name in boxes} | {name for name, _ in STATE} | {"kaw:satz"}
     out += [f"ui/kaw_post.json: Fach {name} hört auf {mark}" for name, mark in boxes.items() if mark and mark != f"kaw:{name.removeprefix('kaw_post_')}"]
@@ -547,9 +547,11 @@ def walk_through(rp, vanilla) -> list[str]:
         want("auf einem Drachen", seen={f"{keys}ritt/tief": low, f"{keys}ritt/hoch": high, "middle/horse_heart_rend_1": False}, bag={
             f"{keys}ritt/tief/zahl": ("#text", "§r152"), f"{keys}ritt/hoch/leiste/fuellung": ("#clip_ratio", 0.34)})
     # Szenen und Tore: Fabriken bauen sie auf und wieder ab
-    for scene, gate, right in (("a1b0", "t0", (1, 0, 0, 0, 0)), ("a0b1", "t2", (0, 1, 1, 0, 0)), ("a3b0", "t0", (0, 0, 0, 1, 0)), ("a0b4", "t0", (0, 0, 0, 0, 1)), ("a0b0", "t0", (0, 0, 0, 0, 0))):
+    for scene, gate, right in (("a1b0", "t0", (1, 0, 0, 0, 0, 0)), ("a0b1", "t2", (0, 1, 1, 0, 0, 0)), ("a3b0", "t0", (0, 0, 0, 1, 0, 0)), ("a0b4", "t0", (0, 0, 0, 0, 1, 0)), ("a0bB", "t0", (0, 0, 0, 0, 0, 1)),
+                               ("a0b0", "t0", (0, 0, 0, 0, 0, 0))):
         one.send(schirm.state(szene=scene, tor=gate))
-        got = tuple(len(one.find(path).children) for path in ("kaw_szenen/aufstieg_a", "kaw_szenen/aufstieg_b", "kaw_tiefe/tor_tide_da", "kaw_szenen/firmament_a", "kaw_szenen/sun_heart_b"))
+        got = tuple(len(one.find(path).children) for path in ("kaw_szenen/aufstieg_a", "kaw_szenen/aufstieg_b", "kaw_tiefe/tor_tide_da", "kaw_szenen/firmament_a", "kaw_szenen/sun_heart_b",
+                                                               "kaw_szenen/unsterblich_klein_b"))
         if got != right:
             out.append(f"Bildschirm: Szene {scene}, Tor {gate} baut {got} statt {right}")
     one.send(schirm.state(stein="s0600"))

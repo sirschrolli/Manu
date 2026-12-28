@@ -1,6 +1,6 @@
 // Der Bote zum Bildschirm (core/screen.js): alles in einer Nachricht, nie zwei auf einmal, Verlorenes kommt wieder, Leeres dreimal, der Untertitel reist mit.
 import { ScreenDisplay, system } from "@minecraft/server";
-import { STATE, ZERO, activation, carry, digits, gone, mark, marked, nudge, odd, only, pending, refresh, scene } from "../core/screen.js";
+import { STATE, ZERO, activation, carry, digits, gone, mark, marked, nudge, odd, only, pending, playing, refresh, scene } from "../core/screen.js";
 import { join, title } from "../core/text.js";
 import { probe } from "./lib/probe.js";
 
@@ -94,7 +94,7 @@ probe("Anzeige: Bote", async ({ ok, equal, player, wait }) => {
   scene(me, "unsterblich", 40);
   const second = marked(me, "kaw:szene");
   await wait(16);
-  equal([[first_scene, second].sort().join(" ").replace("a0b1 a2b0", "a0b2 a1b0"), marked(me, "kaw:szene")], ["a0b2 a1b0", second], "Aufstieg, dann Unsterblichkeit");
+  equal([first_scene.startsWith("a0") !== second.startsWith("a0"), /^a(?:[1-9A-F]b0|0b[1-9A-F])$/.test(second), playing(me), marked(me, "kaw:szene")], [true, true, "unsterblich", second], "Aufstieg, dann Unsterblichkeit");
   await wait(30);
   equal(marked(me, "kaw:szene"), undefined, "danach ist die Bühne leer");
 

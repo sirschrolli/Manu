@@ -20,16 +20,20 @@ from .anzeigen import ICON, at, awake, cut, filled, label, own, picture, read, r
 from .common import MOD
 
 GUI = "textures/kaw/gui/szene"
-#: Ein Punkt der Oberfläche von Java in Punkten von hier (dort sind es am Fernseher 480 × 270, hier 960 × 540; etwas kleiner, damit es auch aufs Handy passt)
-UNIT = 1.7
+#: Ein Punkt der Oberfläche von Java in Punkten von hier. Am Fernseher einer Konsole hat sie 960 × 540 (in Java 480 × 270), sonst ist sie kaum größer als dort: Darum gibt es, was
+#: aus vielen Zeilen besteht, zweimal, und core/screen.js (`large`) nimmt die Fassung, die passt
+UNITS, SMALL = {False: 1.7, True: 1.0}, "_klein"
+#: Schriftgrößen: groß -> klein (die kleinen wie in Java)
+FONTS = {3.4: 2.0, 3.1: 1.8, 2.9: 1.7, 2.4: 1.4, 1.6: 1.0, 1.4: 0.85}
 WHITE, GOLD, PALE, INK, DIM = (255, 255, 255), (242, 193, 78), (255, 231, 160), (237, 227, 200), (201, 192, 220)
 #: Der Held steigt auf oder steht wieder auf: Sekunden · davon verblassend (dieselben Zeiten in hero/level.js und hero/strikes.js) · Maßstab des Abzeichens · seine Lage
-#: (Anteil der Höhe, von der Bühne aus) · Ringe (von, bis, Größe, Farbe) · Funken · öffnen sich Talente? · volles Hundert?
+#: (Anteil der Höhe, von der Bühne aus; klein rückt höher, was viele Zeilen hat: Sie liefen sonst in die Herzen) · Ringe (von, bis, Größe, Farbe) · Funken · öffnen sich Talente? · volles
+#: Hundert?
 RISES = {
-    "aufstieg": (3.4, 0.7, 1.4, "5%", ((0.06, 0.95, 300, GOLD),), 22, False, False),
-    "aufstieg_offen": (4.6, 0.7, 1.4, "5%", ((0.06, 0.95, 300, GOLD),), 22, True, False),
-    "aufstieg_gross": (4.6, 0.7, 1.6, "5%", ((0.06, 0.95, 300, GOLD), (0.4, 1.45, 420, WHITE), (0.75, 1.9, 360, GOLD)), 34, True, True),
-    "unsterblich": (4.4, 0.9, 1.5, "1%", ((0.04, 1.0, 540, WHITE), (0.3, 1.4, 460, (255, 226, 122)), (0.6, 1.85, 400, (168, 228, 255))), 30, False, False)}
+    "aufstieg": (3.4, 0.7, 1.4, ("5%", "3%"), ((0.06, 0.95, 300, GOLD),), 22, False, False),
+    "aufstieg_offen": (4.6, 0.7, 1.4, ("5%", "-5%"), ((0.06, 0.95, 300, GOLD),), 22, True, False),
+    "aufstieg_gross": (4.6, 0.7, 1.6, ("5%", "-7%"), ((0.06, 0.95, 300, GOLD), (0.4, 1.45, 420, WHITE), (0.75, 1.9, 360, GOLD)), 34, True, True),
+    "unsterblich": (4.4, 0.9, 1.5, ("1%", "1%"), ((0.04, 1.0, 540, WHITE), (0.3, 1.4, 460, (255, 226, 122)), (0.6, 1.85, 400, (168, 228, 255))), 30, False, False)}
 #: Die Lichtfunken der Unsterblichkeit
 MOTES = ((255, 233, 166), WHITE, (168, 228, 255), (255, 184, 232), (255, 210, 122))
 #: Ein Totem hält den Tod auf: Sekunde -> wie breit man es sieht (0: von der Kante); dieselbe Drehung wie beim Totem von Minecraft, nur die allerersten Runden fehlen
@@ -161,9 +165,11 @@ def risen(box: str, number: int, scale: float, color, anim, seen, when) -> dict:
 
 def rise(name: str, moves: dict) -> dict:
     """Der Held steigt auf – oder steht wieder auf. Maße, Zeiten und Farben wie in Java; alles liegt um das Abzeichen herum."""
-    seconds, out, base, low, rings, sparks, talents, great = RISES[name]
-    anim, end, again = chain(name, moves), seconds - out, name == "unsterblich"
-    px, both = lambda gui: round(gui * UNIT), lambda gui: [round(gui * UNIT)] * 2                                              # noqa: E731
+    small = name.endswith(SMALL)
+    seconds, out, base, low, rings, sparks, talents, great = RISES[name.removesuffix(SMALL)]
+    anim, end, again, unit = chain(name, moves), seconds - out, name.startswith("unsterblich"), UNITS[small]
+    px, both = lambda gui: round(gui * unit), lambda gui: [round(gui * unit)] * 2                                              # noqa: E731
+    font, fit = lambda big: FONTS[big] if small else big, lambda big: max(1, round(big * unit / UNITS[False]))                 # noqa: E731
     light = lambda sprite, size, layer, color, **more: picture(f"{GUI}/{sprite}", size, layer, bilinear=True, color=tone(color), **more)  # noqa: E731
 
     def seen(what: str, much: float, start: float, long: float, easing="out_cubic") -> str:
@@ -194,7 +200,7 @@ def rise(name: str, moves: dict) -> dict:
                                                 alpha=anim(f"strahl_{turn}", *steps, ("alpha", steps[-1][2], 0.0, out)))})
     crest += [{"bild": picture(f"{GUI}/abzeichen", both(wide), 3, anims=[anim("gross", ("size", both(wide / 4), both(wide / 4), start), ("size", both(wide / 4), both(wide), 0.6, "out_back"))],
                                alpha=seen("abzeichen", 1.0, start, 0.2, "linear"))},
-              {"zahl": word("stufe", 0, 2.4 if great or again else 2.9, 4, PALE, seen("zahl", 1.0, 0.35, 0.3, "linear"), offset=[1, round(base * UNIT + 1)])},
+              {"zahl": word("stufe", 0, font(2.4 if great or again else 2.9), 4, PALE, seen("zahl", 1.0, 0.35, 0.3, "linear"), offset=[1, round(base * unit + 1)])},
               {"funkelt": light("licht", both(90 * base), 5, WHITE, alpha=anim("funkelt", ("alpha", 0.0, 0.0, 1.0), ("alpha", 0.5, 0.0, 0.45)))}]
     parts.append({"abzeichen": {"type": "panel", "size": both(wide), "layer": 3, "anims": [anim("hebt", ("offset", [0, 0], [0, 0], end), ("offset", [0, 0], [0, -px(12)], out))], "controls": crest}})
     for i in range(sparks):
@@ -209,30 +215,31 @@ def rise(name: str, moves: dict) -> dict:
             far = speed / 1.2 * (1 - math.exp(-2.4 * life))
             way = [0, 0], [px(far * math.cos(a)), px(far * math.sin(a) + 38 * life * life)]
             shine = (("alpha", 1.0, 0.0, round(life, 2)),)
-        parts.append({f"funke_{i}": light("stern", [size, size], 6, color, anims=[anim(f"flug_{i}", ("offset", way[0], way[0], wait), ("offset", *way, round(life, 2), "linear" if again else "out_quad"))],
+        parts.append({f"funke_{i}": light("stern", [size, size], 9, color, anims=[anim(f"flug_{i}", ("offset", way[0], way[0], wait), ("offset", *way, round(life, 2), "linear" if again else "out_quad"))],
                                           alpha=anim(f"funke_{i}", ("alpha", 0.0, 0.0, wait), *shine))})
     # darunter Zeile um Zeile, auf einem weichen Schatten
-    lines = [{"titel": risen("stufe", 1, 3.1 if again else 3.4, (255, 246, 220) if again else PALE, anim, seen, ("titel", 0.5 if again else 0.45, 0.4, 14))}, {"luft_1": space(4 if again else 6)}]
-    points = risen("stufe", 2, 1.6, INK, anim, seen, ("punkte", 0.95 if again else 0.8, 0.4, 8))
+    lines = [{"titel": risen("stufe", 1, font(3.1 if again else 3.4), (255, 246, 220) if again else PALE, anim, seen, ("titel", 0.5 if again else 0.45, 0.4, fit(14)))}, {"luft_1": space(4 if again else 6)}]
+    points = risen("stufe", 2, font(1.6), INK, anim, seen, ("punkte", 0.95 if again else 0.8, 0.4, fit(8)))
     if great:                                                        # ein goldenes Band
-        points["controls"] = [{"schein": light("licht", [640, 44], 0, GOLD, alpha=seen("band", 0.6, 0.8, 0.4))},
-                              *({f"strich_{y}": light("licht", [700, 5], 0, GOLD, offset=[0, y], alpha=seen(f"strich_{i}", 0.9, 0.8, 0.4))} for i, y in enumerate((-15, 15)))] + points["controls"]
+        points["controls"] = [{"schein": light("licht", [fit(640), fit(44)], 0, GOLD, alpha=seen("band", 0.6, 0.8, 0.4))},
+                              *({f"strich_{i}": light("licht", [fit(700), fit(5)], 0, GOLD, offset=[0, y], alpha=seen(f"strich_{i}", 0.9, 0.8, 0.4))} for i, y in enumerate((-fit(15), fit(15))))] + points["controls"]
     lines.append({"punkte": points})
     if talents:                                                      # was sich im Talentbaum öffnet: Bild und Name; was leer ist, nimmt keinen Platz weg
         cell = lambda i: read("offen", cut(ICON * i, ICON * (i + 1)), "#roh")  # noqa: E731
-        images = [{f"bild_{i}": {"type": "panel", "visible": False, "size": [18, 22], "bindings": [cell(i), own("(not ((#roh - '.') = ''))", "#visible")], "controls": [
-            {"bild": picture("#texture", [18, 18], 1, property_bag={"#texture": f"{GUI}/leer"}, alpha=seen(f"bild_{i}", 1.0, 1.25, 0.45), bindings=[cell(i), own("(#roh - '.')", "#texture")])}]}} for i in range(3)]
-        names = label("offen", rest(3 * ICON), 1.6, layer=1, size=["default", "default"], text_alignment="left", line_padding=6, alpha=seen("namen", 1.0, 1.25, 0.45), **at("top_left", 0, 3))
+        side, high = (13, 16) if small else (18, 22)
+        images = [{f"bild_{i}": {"type": "panel", "visible": False, "size": [side, high], "bindings": [cell(i), own("(not ((#roh - '.') = ''))", "#visible")], "controls": [
+            {"bild": picture("#texture", [side, side], 1, property_bag={"#texture": f"{GUI}/leer"}, alpha=seen(f"bild_{i}", 1.0, 1.25, 0.45), bindings=[cell(i), own("(#roh - '.')", "#texture")])}]}} for i in range(3)]
+        names = label("offen", rest(3 * ICON), font(1.6), layer=1, size=["default", "default"], text_alignment="left", line_padding=6, alpha=seen("namen", 1.0, 1.25, 0.45), **at("top_left", 0, 3))
         rows = {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", "100%cm"], **at("top_middle"), "controls": [
-            {"bilder": {"type": "stack_panel", "orientation": "vertical", "size": [18, "100%c"], "controls": images}}, {"luft": {"type": "panel", "size": [8, 1]}},
+            {"bilder": {"type": "stack_panel", "orientation": "vertical", "size": [side, "100%c"], "controls": images}}, {"luft": {"type": "panel", "size": [fit(8), 1]}},
             {"namen": {"type": "panel", "size": ["100%c", "100%c"], "controls": [{"text": names}]}}]}
         lines += [{"luft_2": space(6)}, {"offen": {"type": "panel", "visible": False, "size": ["100%", "100%cm"], "bindings": [filled("offen")], "controls": [{"reihen": rows}]}}]
     if not again:
-        lines += [{"luft_3": space(6)}, {"ziel": risen("stufe", 3, 1.4, DIM, anim, seen, ("ziel", 1.9, 0.45, 8))}]
-    parts.append({"worte": {"type": "panel", "size": ["100%", "100%cm"], "layer": 8, "anchor_from": "center", "anchor_to": "top_middle", "offset": [0, px(24 * base + (10 if again else 12))], "controls": [
+        lines += [{"luft_3": space(6)}, {"ziel": risen("stufe", 3, font(1.4), DIM, anim, seen, ("ziel", 1.9, 0.45, fit(8)))}]
+    parts.append({"worte": {"type": "panel", "size": ["100%", "100%cm"], "layer": 10, "anchor_from": "center", "anchor_to": "top_middle", "offset": [0, px(24 * base + (10 if again else 12))], "controls": [
         {"schatten": picture(f"{GUI}/schatten", [px(340), f"100%sm + {px(46)}px"], 0, bilinear=True, alpha=seen("schatten", 0.3 if again else 0.62, 0.35, 0.45))},
         {"zeilen": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "layer": 1, "controls": lines}}]}})
-    return {"type": "panel", "size": ["100%", "100%"], "offset": [0, low], "controls": parts}
+    return {"type": "panel", "size": ["100%", "100%"], "offset": [0, low[small]], "controls": parts}
 
 
 def relic(moves: dict) -> dict:
@@ -268,20 +275,21 @@ def stage(name: str, moves: dict) -> dict:
         {"titel": title}, {"beiname": word("beiname", f"{key}.subtitle", 1.1, 0.85, **at("center", 0, "-8% + 35px"))}]}
 
 
-#: Die Nummer jeder Szene ist ihr Platz hier (ab 1); dieselbe Reihenfolge wie SCENES in scripts/core/screen.js, anzeigen.py vergleicht beide
-ORDER = ["aufstieg", "unsterblich", "firmament", "sun_heart", "aufstieg_offen", "aufstieg_gross", "relikt"]
+#: Das Zeichen jeder Szene ist ihr Platz hier (ab 1, nach der 9 kommt A); dieselbe Reihenfolge wie SCENES in scripts/core/screen.js, anzeigen.py vergleicht beide
+ORDER = ["aufstieg", "unsterblich", "firmament", "sun_heart", "aufstieg_offen", "aufstieg_gross", "relikt", *(f"{name}{SMALL}" for name in RISES)]
 
 
 def screen() -> dict:
     moves, scenes = {}, {}
     for name in ORDER:
-        scenes[name] = rise(name, moves) if name in RISES else stage(name, moves) if name in STAGES else relic(moves)
+        scenes[name] = rise(name, moves) if name.removesuffix(SMALL) in RISES else stage(name, moves) if name in STAGES else relic(moves)
     factories = []
     for turn, first in (("a", 1), ("b", 3)):
         for n, name in enumerate(ORDER, 1):
             factories.append({f"{name}_{turn}": {
                 "type": "collection_panel", "size": ["100%", "100%"], "factory": {"name": f"kaw_{name}_{turn}", "control_name": f"kaw_szenen.{name}"},
-                "property_bag": {"#collection_length": 0}, "bindings": [read("szene", cut(first, first + 1), "#n"), {**own(f"(1 * (#n = {n}))", "#collection_length"), "binding_condition": "none"}]}})
+                "property_bag": {"#collection_length": 0}, "bindings": [read("szene", cut(first, first + 1), "#n"),
+                                                                 {**own(f"(1 * (#n = {n if n < 10 else repr(f'{n:X}')}))", "#collection_length"), "binding_condition": "none"}]}})
     below = [{"stein": stone()}]
     for n, name in enumerate(GATES, 1):
         scenes[f"tor_{name}"] = gate(name, moves)

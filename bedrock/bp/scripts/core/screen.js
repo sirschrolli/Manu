@@ -35,7 +35,7 @@ import { world } from "@minecraft/server";
 import { ask } from "./bus.js";
 import { onTouch } from "./device.js";
 import { everyone } from "./everyone.js";
-import { hold, join, titles } from "./text.js";
+import { centre, join, titles } from "./text.js";
 import { every, guard, later, report } from "./time.js";
 
 /** Abstand zweier Nachrichten (Ticks): So hat auch ein langsames Gerät sicher ein Bild dazwischen gezeichnet, und die Leitung bündelt sie selten. */
@@ -61,7 +61,7 @@ const width = text => {
  * Spieler -> { fields: Map(Feld -> { text, content, since: ungeschickt seit, again: dann noch einmal, left: so oft wird das Leere noch wiederholt }),
  *   parts: Map(Feld des Zustands -> { text, content }), fresh: bis dahin öfter wiederholen, nudged: der Untertitel ist neu, last: letzte Nachricht,
  *   stock: bis dahin steht der Vorrat da (0: gar nicht), due: vorher ist sicher nichts zu tun, real: bis dahin steht ein echter Titel da, away: bis dahin lädt er wohl noch, pose: so stand er dabei, turn: welche Fabrik dran ist,
- *   words: die Felder der Szene, die gerade läuft, run: ihr Zeichen, stage: bis dahin gehört die Bildmitte dem Aufstieg, next: das Zeichen des Titels, der darauf wartet }
+ *   words: die Felder der Szene, die gerade läuft, run: { name }: sie selbst, stage: bis dahin gehört die Bildmitte dem Aufstieg }
  */
 const screens = new Map();
 const screen = player => {
@@ -200,32 +200,38 @@ export function arriving(player) {
   return now < own.away;
 }
 
-const SCENES = { aufstieg: 1, unsterblich: 2, firmament: 3, sun_heart: 4, aufstieg_offen: 5, aufstieg_gross: 6, relikt: 7 };
+/** Im Feld steht eine Szene mit ihrem Platz hier (ab 1, nach der 9 kommt A); dieselbe Reihenfolge wie ORDER in tools/kaw/szenen.py. „_klein“: dieselbe für Bildschirme mit wenig Platz. */
+const SCENES = ["aufstieg", "unsterblich", "firmament", "sun_heart", "aufstieg_offen", "aufstieg_gross", "relikt", "aufstieg_klein", "aufstieg_offen_klein", "aufstieg_gross_klein",
+  "unsterblich_klein"];
 /**
  * Zwei Fabriken je Szene wechseln sich ab: Nur was neu entsteht, bewegt sich von vorn. Falsch, wenn seine Anzeige keine Szenen kennt.
  * `words`: was darin steht (Feld -> Inhalt; geht vor ihr hinaus und verschwindet mit ihr).
  */
 export function scene(player, name, ticks = 70, words = {}) {
   if (ask("plain_screen", { player }, false)) return false;
-  const own = screen(player), run = {}, drop = kept => own.words.filter(field => !(field in kept)).forEach(field => unmark(player, field));
+  const spot = !large(player) && SCENES.indexOf(`${name}_klein`) + 1 || SCENES.indexOf(name) + 1, sign = spot.toString(16).toUpperCase();
+  const own = screen(player), run = { name }, drop = kept => own.words.filter(field => !(field in kept)).forEach(field => unmark(player, field));
   own.turn = !own.turn;
   drop(words);
   Object.assign(own, { words: Object.keys(words), run, stage: name.startsWith("aufstieg") ? now + ticks : 0 });
   for (const field of own.words) mark(player, field, words[field], { first: true });
-  mark(player, "kaw:szene", own.turn ? `a${SCENES[name]}b0` : `a0b${SCENES[name]}`);
+  mark(player, "kaw:szene", own.turn ? `a${sign}b0` : `a0b${sign}`);
   later(ticks, () => {
     if (!player.isValid || own.run !== run) return;                               // (die nächste läuft schon, vielleicht mit denselben Feldern)
     mark(player, "kaw:szene", "");
     drop({});
-    own.words = [];
+    Object.assign(own, { words: [], run: undefined });
   }, "Szene");
   return true;
 }
+/** Welche Szene läuft bei ihm gerade (für Proben)? */
+export const playing = player => screens.get(player.id)?.run?.name;
 /** Ein Gegenstand (sein Bild in textures/kaw/item) wirbelt groß ins Bild und wieder fort, wie das Totem von Minecraft. */
 export const activation = (player, item) => scene(player, "relikt", 44, { "kaw:relikt": item });
-/** Läuft bei ihm gerade die Szene des Aufstiegs? Steht die Titelkarte eines Kapitels da (story/narrator.js)? */
+/** Läuft bei ihm gerade die Szene des Aufstiegs? Steht die Titelkarte eines Kapitels da (story/narrator.js)? Dann warten große Titel (`title` in core/text.js). */
 export const rising = player => (screens.get(player.id)?.stage ?? 0) > now;
 export const carded = player => !!marked(player, "kaw:karte") && !!ask("chapter_card", { player }, false);
+centre(player => (rising(player) ? screen(player).stage - now : carded(player) ? 10 : 0));
 
 /** Tore, deren Schimmer es gibt (dieselbe Reihenfolge wie GATES in tools/kaw/szenen.py). */
 const GATES = ["", "fae", "tide", "shadow", "void", "abyss"];
@@ -322,19 +328,12 @@ export function lower(player, name, ticks = 12) {
 }
 
 // ------------------------------------------------------------------------------------------- Große Titel
-/** Die Bildmitte gehört immer nur einem (CenterStage der Java-Mod): Läuft der Aufstieg oder steht die Titelkarte eines Kapitels da, wartet der Titel und kommt danach ganz. Kommt
- *  inzwischen noch einer, gilt der letzte. (Die Reisetafel wartet nicht: Sie steht, bis worlds/curtain.js sie abräumt.) Seine letzten Ticks (FAREWELL) verblasst er. */
-const BOARD = 400, FAREWELL = 10;
-titles(function card(player, big, small, ticks) {
-  const own = screen(player), next = (own.next = {}), wait = ticks > BOARD ? 0 : rising(player) ? own.stage - now : carded(player) ? 10 : 0;
+/** Der große Titel als gemalte Karte; seine letzten Ticks verblasst er. (Dass er wartet, solange die Bildmitte vergeben ist, regelt `title` in core/text.js mit `centre`.) */
+const FAREWELL = 10;
+titles((player, big, small, ticks) => {
   if (ask("plain_screen", { player }, false)) {
-    own.real = now + ticks;
+    screen(player).real = now + ticks;
     return false;
-  }
-  if (wait > 0) {
-    hold(player, wait + ticks, "title");
-    later(wait, () => player.isValid && own.next === next && card(player, big, small, ticks), "Großer Titel");
-    return true;
   }
   raise(player, "kaw:titel", small === undefined ? ["§r", big] : ["§r", big, "\n§r", small], { first: true });
   const standing = marked(player, "kaw:titel");
