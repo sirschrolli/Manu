@@ -1,0 +1,4 @@
+artefakt=18097012958
+name=kingdomsatwar-1.1.4.jar
+sha256=9854bce612a84bb46dd95a6f22f40f877a71dd0a52a53fff860a0df9638cc57a
+zeit=1798500476
