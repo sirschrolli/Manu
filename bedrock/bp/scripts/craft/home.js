@@ -7,6 +7,7 @@ import { ItemStack, world } from "@minecraft/server";
 import { G } from "../data/craft_glyphs.js";
 import { HOME, HOME_ICONS } from "../data/recipes_home.js";
 import { COOK, PAGES } from "../data/windows.js";
+import { pictured } from "../core/board.js";
 import { emit } from "../core/bus.js";
 import { iconOf } from "../core/icons.js";
 import { drawn, form, grid, list } from "../core/menu.js";
@@ -14,6 +15,7 @@ import { actionbar, join, lines, t } from "../core/text.js";
 import { clamp } from "../core/vec.js";
 import { isFish, speciesOf } from "../fishing/kinds.js";
 import { consume, creative, give, nameOf, plan, stock } from "./bag.js";
+import { openBook } from "./cookbook.js";
 import { QUALITY, qualityOf } from "./dishes.js";
 import { GAMES, proud } from "./games.js";
 import { ease, kindle, served, starts, stationOf } from "./hearth.js";
@@ -24,9 +26,9 @@ export const homeAt = station => HOME.filter(d => d.station === station);
 /** „Seltsamer Eintopf (Mohn)“, sonst der Name dessen, was herauskommt. */
 export const homeName = d => (d.with ? t("kitchen.kingdomsatwar.home.with", nameOf(d.item), nameOf(d.with)) : nameOf(d.item));
 /** Das Bild eines Dings – die von Minecraft stehen in der Tabelle. */
-const picture = id => (id.startsWith("minecraft:") && HOME_ICONS[id.slice(10)] ? `textures/${HOME_ICONS[id.slice(10)]}` : iconOf(id));
+export const picture = id => (id.startsWith("minecraft:") && HOME_ICONS[id.slice(10)] ? `textures/${HOME_ICONS[id.slice(10)]}` : iconOf(id));
 /** In Listen: Zehn Eintöpfe sähen gleich aus, dort steht ihre Blume. */
-const sign = d => picture(d.with ?? d.item);
+export const sign = d => picture(d.with ?? d.item);
 
 // ------------------------------------------------------------------------------------------- Zutaten
 const ours = id => id.startsWith("kingdomsatwar:") && isFish(id);
@@ -59,16 +61,16 @@ export const yieldOf = (d, full, score) => (score < 45 ? full - Math.floor(full 
 /** Was mehrerlei sein darf und einen gemeinsamen Namen hat. */
 const KINDS = [["fish", need => need.fish], ["slab", need => need.tag], ["egg", need => need.items.includes("minecraft:egg")], ["tulip", need => need.items.length > 2 && need.items.every(id => id.endsWith("_tulip"))],
   ["mushroom", need => need.items.length > 2 && need.items.some(id => id.endsWith("_mushroom"))]];
-const labelOf = need => {
+export const labelOf = need => {
   const kind = KINDS.find(([, is]) => is(need))?.[0];
   return kind ? t(`kaw.cook.any.${kind}`) : join(...need.items.flatMap((id, i) => (i ? [" / ", nameOf(id)] : [nameOf(id)])));
 };
 /** Das Bild einer Zutat: was er davon dabeihat, sonst das erste. */
-const pictureOf = (need, have) => {
+export const pictureOf = (need, have) => {
   const own = have.find(h => suits(need, h.stack))?.stack.typeId;
   return own?.startsWith("kingdomsatwar:") || own && HOME_ICONS[own.slice(10)] ? picture(own) : need.fish ? "textures/kaw/item/fish/river_perch" : picture(need.items[0]);
 };
-const held = (need, have) => have.reduce((sum, h) => sum + (suits(need, h.stack) ? h.stack.amount : 0), 0);
+export const held = (need, have) => have.reduce((sum, h) => sum + (suits(need, h.stack) ? h.stack.amount : 0), 0);
 
 // ------------------------------------------------------------------------------------------- Kochen
 /** Gibt, was herauskam: im Gepäck, und was dort keinen Platz hat, liegt vor seinen Füßen (core/coins.js, hand). */
@@ -128,7 +130,7 @@ function gain(player, at, experience) {
 // ------------------------------------------------------------------------------------------- Fenster
 const gameName = d => t(`kitchen.kingdomsatwar.game.${d.game}`);
 /** Topf, Flamme, Pfanne, Messer: die Zeichen der vier Kochspiele */
-const gameSign = game => `textures/kaw/gui/spiel/zeichen_${Object.keys(GAMES).indexOf(game)}`;
+export const gameSign = game => `textures/kaw/gui/spiel/zeichen_${Object.keys(GAMES).indexOf(game)}`;
 const where = d => t(`kitchen.kingdomsatwar.station.${d.station}`);
 /** Eine Zeile für eine Zutat: Haken oder Kreuz, wie viel, was – und fehlt etwas, wie viel da ist. */
 const needLine = (need, loads, have) => {
@@ -148,6 +150,7 @@ function lacking(d, have) {
  */
 export async function showHome(player, block, d, back, amount = 1, pressed = undefined) {
   if (!player.isValid) return undefined;
+  if (pictured(player)) return openBook(player, block, { dish: d, amount });
   const have = stock(player), can = most(player, d, have), loads = clamp(amount, 1, Math.max(1, can));
   const again = (next, place) => () => showHome(player, block, d, back, next, place);
   const cook = block && can > 0 ? () => void cookHome(player, block, d, loads, () => showHome(player, block, d, back, loads)) : undefined;
@@ -204,6 +207,7 @@ export function homeRows(player, block, back, have = stock(player)) {
 
 /** Alle einfachen Gerichte einer Kochstelle: oben, was jetzt geht, darunter, wofür noch etwas fehlt. */
 export function showAll(player, block, name, back) {
+  if (pictured(player)) return openBook(player, block, { group: "home" });
   const have = stock(player), mine = homeAt(name).map(d => ({ d, can: most(player, d, have) })), again = () => showAll(player, block, name, back);
   const row = ({ d, can }) => ({ text: homeName(d), icon: sign(d), info: can ? t("kaw.cook.home.upto", d.count * can) : t("kaw.cook.home.lacks", lacking(d, have)), run: () => showHome(player, block, d, again) });
   const ready = mine.filter(({ can }) => can), rest = mine.filter(({ can }) => !can);
@@ -214,13 +218,13 @@ export function showAll(player, block, name, back) {
 }
 
 /** Im Kochbuch der Chronik: die drei Kochstellen und was es dort Einfaches gibt. */
-export const homeBook = (player, back) => list(player, {
+export const homeBook = (player, back) => (pictured(player) ? openBook(player, undefined, { group: "home" }) : list(player, {
   title: t("kitchen.kingdomsatwar.home"), body: t("kaw.cook.home.book"),
   entries: [...Object.entries({ stove: "stir", oven: "heat", board: "chop" }).map(([name, game]) => ({
     text: t(`kitchen.kingdomsatwar.station.${name}`), info: t("kaw.cook.home.dishes", homeAt(name).length), icon: gameSign(game),
     run: () => showAll(player, undefined, name, () => homeBook(player, back)),
   })), { text: t("kaw.menu.back"), run: back }],
-});
+}));
 
 /** Roh -> Gericht: was man früher in den Ofen oder aufs Lagerfeuer legte (wer es noch versucht: habit.js) */
 const ROASTS = HOME.filter(d => d.xp && d.needs.length === 1);

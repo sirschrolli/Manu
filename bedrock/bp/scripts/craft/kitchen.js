@@ -3,6 +3,7 @@
 import { ItemStack, world } from "@minecraft/server";
 import { G } from "../data/craft_glyphs.js";
 import { wave } from "../core/arm.js";
+import { pictured } from "../core/board.js";
 import { answer, emit } from "../core/bus.js";
 import { particle, sound } from "../core/fx.js";
 import { menuEntry } from "../core/hub.js";
@@ -15,6 +16,7 @@ import { pick } from "../core/vec.js";
 import { fits, isFish, speciesOf, RARITIES } from "../fishing/kinds.js";
 import { consume, countOf, creative, give, nameOf, plan, spend, stock } from "./bag.js";
 import { dish, DISHES, dishStack, qualityName, qualityOf, QUALITY, scoreOf } from "./dishes.js";
+import { openBook } from "./cookbook.js";
 import { GAMES, proud } from "./games.js";
 import { ease, forgotten, kindle, served, starts, STATIONS, stationOf } from "./hearth.js";
 import { homeBook, homeRows } from "./home.js";
@@ -103,9 +105,9 @@ const wanted = (d, choice = []) => {
   });
 };
 export const planDish = (player, d, choice, have) => plan(player, wanted(d, choice), have);
-const maker = (player, d) => creative(player) || knows(d.id);
+export const maker = (player, d) => creative(player) || knows(d.id);
 /** Die verschiedenen Fische, die für eine Fischzutat da sind, gewöhnliche zuerst. */
-function fishFor(player, group) {
+export function fishFor(player, group) {
   const found = new Map();
   for (const { stack } of stock(player)) {
     if (!isFish(stack.typeId)) continue;
@@ -147,10 +149,12 @@ export async function cook(player, block, d, choice = []) {
 }
 
 // ------------------------------------------------------------------------------------------- Fenster
+// Am Rechner und an der Konsole ist alles ein Fenster, das Kochbuch (cookbook.js); die Listen hier sind für Finger und für einfache Fenster.
 const amount = (have, need) => `${have >= need ? "§a" : "§c"}${have}/${need}§r`;
 
 /** Ein Gericht: was hineinkommt, was es tut, welcher Fisch. Ohne `block` nur zum Nachschlagen (Kochbuch). */
 export async function showDish(player, block, d, choice = []) {
+  if (pictured(player)) return openBook(player, block, { dish: d, choice });
   const ready = maker(player, d) && planDish(player, d, choice);
   let n = 0;
   const fishes = [];
@@ -207,6 +211,7 @@ function showWorld(player, block, realm) {
 /** Die Küche einer Kochstelle: zuoberst die einfache Küche, dann die Gerichte mit Rezept – beide Male zuerst, was man jetzt gleich kochen kann. */
 export function open(player, block) {
   if (!stationOf(block)) return undefined;                                       // abgebaut, während er in einem Gericht blätterte
+  if (pictured(player)) return openBook(player, block);
   const mine = DISHES.filter(d => d.station === stationOf(block));
   const have = stock(player), now = mine.filter(d => maker(player, d) && planDish(player, d, [], have.map(h => ({ ...h }))));
   const simple = homeRows(player, block, () => open(player, block), have), all = now.length + simple.now.length;
@@ -226,6 +231,7 @@ export function open(player, block) {
 
 /** Das Kochbuch im Hauptmenü: unterwegs nachsehen, was man kochen kann, was hineinkommt und was davon schon da ist. */
 export function cookbook(player, realm) {
+  if (pictured(player)) return openBook(player, undefined, { group: realm });
   const known = DISHES.filter(d => maker(player, d) && (!realm || d.world === realm));
   if (realm) {
     return list(player, {

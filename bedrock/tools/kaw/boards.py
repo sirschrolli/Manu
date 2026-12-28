@@ -4,7 +4,7 @@ import json
 
 from PIL import Image, ImageDraw
 
-from . import boards_court, boards_craft, boards_fish, boards_hero, boards_misc, boards_quest, boards_start, boards_war, paper_ui
+from . import boards_court, boards_craft, boards_fish, boards_hero, boards_kitchen, boards_misc, boards_quest, boards_start, boards_war, paper_ui
 from .board_ui import (BAD, CHOSEN, CORNER, CREAM, FILLED, GOLD, HOME, ICONS, INK, LINE, MUTED, RIBBON, SPACE, UNCHOSEN, WARN, Board, blend, flat, parchment, share, when)
 from .common import MOD
 
@@ -487,14 +487,15 @@ def every(ctx) -> list:
     return [overview(ctx), hire(ctx), residents(ctx), build(ctx), buildings(ctx), reign(ctx), council(ctx), realms(ctx), crown(ctx), trade(ctx), boards_hero.character(ctx), boards_hero.abilities(ctx), boards_hero.wheel(ctx),
             boards_quest.quests(ctx), boards_quest.chains(ctx), boards_start.start(ctx), boards_start.lobby(ctx), boards_start.group(ctx), boards_war.table(ctx), boards_war.mercenaries(ctx),
             boards_fish.waters(ctx), boards_fish.kinds(ctx), boards_fish.bag(ctx), *boards_court.every(ctx), *boards_misc.every(ctx),
-            *boards_craft.every(ctx)]
+            *boards_craft.every(ctx), boards_kitchen.book(ctx)]
 
 
 def table(ctx) -> str:
     """Zahlen, die das Script braucht."""
     return (f"/** Bilder dieser Fenster; so viele Bauten passen auf eine Seite, so viele Angebote in den Handel. */\n"
             f'export const ART = "{HOME}/", BUILD_SPOTS = {SPOTS}, OFFERS = {OFFERS}, FISH_SPOTS = {boards_fish.FISH}, BAG_SPOTS = {boards_fish.BAG}, RIDERS = {boards_court.RIDERS};\n'
-            f"/** Gewässer mit langem Namen: Sie stehen im Fischbuch in kleiner Schrift. */\nexport const LONG_WATERS = new Set({json.dumps(boards_fish.long_names(ctx))});\n")
+            f"/** Gewässer mit langem Namen: Sie stehen im Fischbuch in kleiner Schrift. */\nexport const LONG_WATERS = new Set({json.dumps(boards_fish.long_names(ctx))});\n"
+            + boards_kitchen.table())
 
 
 __all__ = ["every", "table", "GOLD", "RIBBON", "INK", "share", "blend", "paper_ui"]
