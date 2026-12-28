@@ -12,6 +12,10 @@ Neu angelegt am 28.12.2026 nach dem Austausch der Maschine. Nur was gemessen ode
 - `bedrock/rp/textures/kaw/entity/*.png` liegen als letzter Schritt über allem. Wird das Bild in Java besser, verdeckt sie das Handbild weiter. Übrig ist nur noch `thorn_queen.png` (ihr Modell braucht 64 × 128).
 - Malschritte, die nach einem Muster suchen, halten neue Zeichen leicht für das alte: `tabard()` nahm Javas Raute für ein Kreuz. Nach jeder Änderung an Java-Bildern `tools/kreuzsuche.py PAKET --tafel bild.png` und Vergleich gegen Java.
 
+- Verbotene Zeichen entstehen in kleinen Bildern meist nebenbei: Eine Zeichentabelle mit 3 × 3 Punkten, die Zacken wie S und Z enthält, setzt sie irgendwann nebeneinander (Ärmelsaum des Nekromanten: doppelte Sig-Rune).
+  Ein Strich mit zwei Ästen ist die Lebens- oder Todesrune (Stirn des Runen-Beschwörers). `tools/runensuche.py` kennt nur Tyr, Algiz und Odal in ihrer reinen Form und hat beides nicht gefunden, gefunden hat es das Auge.
+  Tabellen also beim Schreiben prüfen: `_GLYPHS`, `_RUNES`, `WHEEL_RUNES`, `RUNE_GLYPHS` in `tools/`.
+
 ## Werkzeuge
 - `tools/kompass_schau.py PAKET BILD.png --pruefen`: Wegkompass in der Hand, alle 32 Nummern durch die echten Formeln.
 - `tools/kreuzsuche.py PAKET|ORDNER --tafel BILD.png`: gut eine Minute Rechenzeit für das ganze Paket. Findet auch Nähte, Buchstaben und Pluszeichen, ansehen muss man selbst.
