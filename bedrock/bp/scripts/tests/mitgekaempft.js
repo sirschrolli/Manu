@@ -147,7 +147,7 @@ probe("mitgekaempft_beute", async t => {
   });
   const near = type => dimension.getEntities({ type, location: s.spot(6), maxDistance: 20 });
   for (const [name, pause, killer, own] of [["Anna selbst", 12, () => anna], ["eine Wache nach 0,6 s", 12, () => cow], ["6,5 s", 130, () => cow],
-    ...[360, 370, 378, 384, 388, 392, 395, 397, 398, 399, 400, 401, 403, 406].map(ticks => [`${ticks / 20} s`, ticks, () => cow]), ["eine Wache, Anna traf nie", 12, () => cow, false]]) {
+    ...[200, 360, 376, 379, 380, 381, 384, 396, 399, 400, 401, 404, 900].map(ticks => [`${ticks / 20} s`, ticks, () => cow]), ["eine Wache, Anna traf nie", 12, () => cow, false]]) {
     Object.assign(seen, { early: 0, later: 0, earlyPlate: 0, laterPlate: 0 });
     const pack = Array.from({ length: PACK }, (_, k) => {
       const one = dimension.spawnEntity(TURTLE, s.spot(4 + (k % 3) * 3, (k % 4) * 3 - 4));

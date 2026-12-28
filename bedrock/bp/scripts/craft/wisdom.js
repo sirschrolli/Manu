@@ -7,7 +7,7 @@ import { world } from "@minecraft/server";
 import { definitionOf } from "../boss/core/define.js";
 import { on } from "../core/bus.js";
 import { culprit } from "../core/combat.js";
-import { earned, latestOf, REMEMBERED } from "../core/credit.js";
+import { earned, latestOf, ORBS_REMEMBERED } from "../core/credit.js";
 import { guard } from "../core/time.js";
 import { XP } from "../data/craft_nature.js";
 import { BODIES } from "../data/bosses.js";
@@ -41,7 +41,7 @@ world.afterEvents.entityDie.subscribe(guard("Erfahrung", ({ deadEntity: dead, da
   // Setzt eine Wache oder das Feuer den letzten Schlag, gelten die Kugeln dem, der ihn zuletzt selbst traf (Java: KillCredit.onDeath, seit 1.1.2). Nach zwanzig Sekunden legt sie das Spiel
   // nicht mehr selbst hin
   const last = earned(damageSource.cause) ? latestOf(dead) : undefined;
-  if (last) addXp(last.player, xpOf(dead), dead.dimension, dead.location, dead, last.ago > REMEMBERED);
+  if (last) addXp(last.player, xpOf(dead), dead.dimension, dead.location, dead, last.ago >= ORBS_REMEMBERED);
 }));
 on("boss_defeated", ({ id, killer, at, dimension }) => at && addXp(culprit({ damagingEntity: killer }), xpOfBoss(id), dimension, { x: at.x, y: at.y + 1, z: at.z }));
 

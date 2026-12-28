@@ -70,15 +70,16 @@ export function latestOf(entity) {
   }
   return last && { player: last.player, ago: system.currentTick - last.at };
 }
-/** So lange (Ticks) weiß das Spiel selbst noch, dass ein Spieler ein Wesen traf: zwanzig Sekunden (in Java nur fünf; hier am 28.12. gemessen, tests/mitgekaempft.js). Fällt es danach durch
- *  einen anderen, gibt es weder Kugeln noch die Beute, die es nur für Spieler gibt. Dann legen craft/wisdom.js und mobs/spoils.js sie hin – vorher käme beides doppelt. */
-export const REMEMBERED = 400;
+/** So lange (Ticks) weiß das Spiel selbst noch, dass ein Spieler ein Wesen traf: zwanzig Sekunden (in Java nur fünf; hier am 28.12. auf den Tick gemessen, tests/mitgekaempft.js). Fällt es
+ *  danach durch einen anderen, gibt es weder Kugeln noch die Beute, die es nur für Spieler gibt. Dann legen craft/wisdom.js und mobs/spoils.js sie hin – vorher käme beides doppelt. Die Beute
+ *  fällt mit dem Tod, die Kugeln erst, wenn das Wesen eine Sekunde später vergeht: Für sie endet es darum um so viel früher. */
+export const REMEMBERED = 400, ORBS_REMEMBERED = REMEMBERED - 20;
 /** Zählt dieser Tod überhaupt jemandem außer dem, der ihn herbeiführte? */
 export const earned = cause => !NOBODY.has(cause);
 
 world.afterEvents.entityDie.subscribe(guard("Mitgekämpft", ({ deadEntity: entity, damageSource }) => {
   if (!entity.isValid || isPlayer(entity) || !fights.has(entity.id) || !earned(damageSource.cause) || ask("party_boss", { entity }, false)) return;
   const killer = culprit(damageSource), players = fightersOf(entity).filter(player => player.id !== killer?.id);
-  if (players.length) emit("enemy_fought", { players, entity, id: entity.typeId, killer, late: !isPlayer(killer) && latestOf(entity).ago > REMEMBERED });
+  if (players.length) emit("enemy_fought", { players, entity, id: entity.typeId, killer, late: !isPlayer(killer) && latestOf(entity).ago >= REMEMBERED });
 }));
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => fights.delete(removedEntityId));
