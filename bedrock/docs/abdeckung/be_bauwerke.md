@@ -21,7 +21,7 @@ wird, fällt an keinem der sechs Drachennester mehr etwas (nachgemessen, auch f�
 | Bauwerke der Oberwelt | fertig | An den Grenzen der Reiche stehen Wachtürme, und manches Dorf hat Höfe vor den Häusern: Schafstall, Scheune, Windmühle, Sägewerk, Stollen, Fischerhütte. Minecrafts eigene Bauwerke entstehen wie in Java in neuem Land nicht mehr: Die meisten gar nicht erst (`tools/kaw/lands.py`), Minen, Portalruinen und Festungen mit Endportal räumt ein Script weg, bevor jemand hinkommt. Enderaugen fliegen zum Sternensturz, sein Portal öffnet sich mit dem zwölften Auge. |
 | Bauwerke des Nethers | fertig |  |
 | Bauwerke des Ends | fertig | Die Elytren hängen in drei von fünf Sternwarten. |
-| Das Urmeer | fertig | Weniger als halb so tief wie in Java (Wasser zu setzen kostet auf Bedrock mehr als jeder Stein). Die Reise dauert rund 15 Sekunden; der Tang wächst noch, wenn man schon angekommen ist. |
+| Das Urmeer | fertig | Weniger als halb so tief wie in Java (Wasser zu setzen kostet auf Bedrock mehr als jeder Stein). Die Reise dauert rund 15 Sekunden; der Tang wächst noch, wenn man schon angekommen ist. Seit 1.0.13 gehen Boote dort unter wie in Java 1.1 (`gear/boats.js`, Probe `tests/boote.js`). Gegenstände schwimmen in Bedrock nicht von selbst: Die Ladung hält ein Script oben (`boss/core/keep.js`). |
 | Das Feenreich | fertig | Die Sonne steht dort nicht still: Die Tageszeit gilt auf Bedrock für alle Welten. |
 | Bauwerke in der Welt | fertig | Burgruinen in Ebenen, Wäldern und Taiga, manche mit Banditen. |
 
