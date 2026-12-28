@@ -3,7 +3,7 @@
 // für die ganze Ladung ein einziges kurzes Minispiel. Die Liste baut tools/kaw/homecooking.py aus den Rezepten selbst (data/recipes_home.js); dort steht auch, wie die alten Rezepte verschwinden.
 //
 // Zutaten gehen erst, wenn das Spiel gespielt ist – zusammen mit dem, was herauskommt, im selben Augenblick. Wer aufhört, weggeht, stirbt oder das Spiel verlässt, behält alles.
-import { ItemStack, system, world } from "@minecraft/server";
+import { ItemStack, world } from "@minecraft/server";
 import { G } from "../data/craft_glyphs.js";
 import { HOME, HOME_ICONS } from "../data/recipes_home.js";
 import { COOK, PAGES } from "../data/windows.js";
@@ -11,16 +11,13 @@ import { emit } from "../core/bus.js";
 import { iconOf } from "../core/icons.js";
 import { drawn, form, grid, list } from "../core/menu.js";
 import { actionbar, join, lines, t } from "../core/text.js";
-import { guard } from "../core/time.js";
 import { clamp } from "../core/vec.js";
 import { isFish, speciesOf } from "../fishing/kinds.js";
 import { consume, creative, give, nameOf, plan, stock } from "./bag.js";
 import { QUALITY, qualityOf } from "./dishes.js";
 import { GAMES, plate } from "./games.js";
-import { grills, lay } from "./grill.js";
 import { ease, kindle, served, starts, stationOf } from "./hearth.js";
 import { finale, play, tag, wipe } from "./play.js";
-import { mainhand } from "./station.js";
 
 export const homeDish = new Map(HOME.map(d => [d.id, d]));
 export const homeAt = station => HOME.filter(d => d.station === station);
@@ -223,21 +220,6 @@ export const homeBook = (player, back) => list(player, {
   })), { text: t("kaw.menu.back"), run: back }],
 });
 
-// ------------------------------------------------------------------------------------------- Am alten Platz
-/** Roh -> Gericht: was man früher in den Ofen oder aufs Lagerfeuer legte */
+/** Roh -> Gericht: was man früher in den Ofen oder aufs Lagerfeuer legte (wer es noch versucht: habit.js) */
 const ROASTS = HOME.filter(d => d.xp && d.needs.length === 1);
 export const roast = stack => stack && ROASTS.find(d => suits(d.needs[0], stack));
-const OLD = /^minecraft:((lit_)?(furnace|smoker)|(soul_)?campfire)$/;
-/** Wer rohes Essen an einen Ofen, Räucherofen oder ein Lagerfeuer trägt, erfährt, wo es jetzt gar wird (in Java dieselbe Zeile). Das Spiel selbst täte wortlos nichts. Gart das Lagerfeuer in dieser
- *  Welt (grill.js), liegt das Stück dort – und er beißt nicht hinein, wenn er die Taste hält. */
-world.beforeEvents.playerInteractWithBlock.subscribe(guard("Kochen am alten Platz", event => {
-  const { player, block, itemStack, isFirstEvent } = event;
-  if (!itemStack || player.isSneaking || !OLD.test(block.typeId)) return;
-  const d = roast(itemStack), grill = d?.fire && block.typeId.endsWith("campfire") && grills();
-  if (grill) event.cancel = true;
-  if (d && isFirstEvent) system.run(guard("Hinweis zur Küche", () => {
-    if (!player.isValid) return;
-    if (!grill) actionbar(player, "§6", t("kitchen.kingdomsatwar.home.elsewhere", where(d)));
-    else if (roast(mainhand(player)) === d) lay(player, block, d);
-  }));
-}));

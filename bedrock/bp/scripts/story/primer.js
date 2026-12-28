@@ -14,7 +14,7 @@ const PAGES = {
   realms: [KAW("steel_sword"), ["kaw.help.realms.1", "kaw.war.discover.envoy", "kaw.help.realms.2"]],
   animals: [OWN("bone"), ["kaw.help.animals.1", "kaw.help.animals.2"]],
   town: [KAW("blueprint"), ["kaw.step.town.how", "kaw.help.town.1", "kaw.help.town.2"]],
-  craft: [KAW("recipe_card"), ["kaw.help.craft.1", "kaw.help.craft.3", "kaw.help.craft.2"]],
+  craft: [KAW("recipe_card"), ["kaw.help.craft.1", "kaw.help.craft.4", "kaw.help.craft.3", "kaw.help.craft.2"]],
   sky: [OWN("clock_item"), ["kaw.help.sky.1", "kaw.help.sky.2"]],
 };
 

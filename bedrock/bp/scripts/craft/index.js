@@ -1,6 +1,7 @@
 // Handwerk: Küche, Brauerei, Räucherei, Schmiede, Schneider, Glas, Pfeile, Fallen, Runen, Verzauberungen, Flüche, Tränke, Lagerfeuer.
 import "./dishes.js";
 import "./kitchen.js";
+import "./habit.js";
 import "./brewery.js";
 import "./larder.js";
 import "./gear.js";

@@ -7,6 +7,7 @@ import { answers as prepare } from "../core/menu.js";
 import { countOf, give, leftover } from "../craft/bag.js";
 import { chop, flip, heat, stir } from "../craft/games.js";
 import { grills, lay, onFire, setGrills, turnAll } from "../craft/grill.js";
+import { begin, done, look, meant, stands } from "../craft/habit.js";
 import { stationOf } from "../craft/hearth.js";
 import { cookHome, homeAt, homeDish, most, planHome, roast, serveHome, showAll, showHome, yieldOf } from "../craft/home.js";
 import { open } from "../craft/kitchen.js";
@@ -249,6 +250,38 @@ probe("Einfache Küche: Lagerfeuer", async ({ ok, equal, player, dimension, at, 
   setGrills(false);
   for (const item of dimension.getEntities({ type: "minecraft:item" })) item.remove();
 }, { seconds: 60 });
+
+// Wer Essen noch an der Werkbank oder im Ofen machen will (craft/habit.js), erfährt danach, wo es jetzt entsteht – und wer nur sortiert oder einen Heuballen presst, erfährt nichts
+probe("Einfache Küche: alte Gewohnheit", async ({ equal, player, dimension, at, wait }) => {
+  const { me } = await player(), bag = me.getComponent("minecraft:inventory").container, stack = (id, n = 1) => new ItemStack(mc(id), n);
+  const meal = grid => meant(Object.entries(grid).map(([id, count]) => ({ stack: stack(id), count })))?.id.slice(10);
+  equal([{ wheat: 3 }, { wheat: 2 }, { wheat: 2, cocoa_beans: 1 }, { gold_ingot: 8, apple: 1 }, { gold_ingot: 8 }, { wheat: 3, stick: 1 }, { red_mushroom: 1, brown_mushroom: 1, bowl: 1 },
+    { red_mushroom: 1, brown_mushroom: 1, bowl: 1, poppy: 1 }].map(meal), ["bread", undefined, "cookie", "golden_apple", undefined, undefined, "mushroom_stew", "suspicious_stew_from_poppy"], "was jemand meint");
+  const bench = dimension.getBlock({ x: at.x + 2, y: at.y, z: at.z }), oven = dimension.getBlock({ x: at.x + 2, y: at.y, z: at.z + 2 });
+  bench.setType("minecraft:crafting_table");
+  oven.setType("minecraft:furnace");
+  /** Stellt sich davor, bewegt den Weizen im Gepäck wie angegeben ([Anzahl, Ticks danach]) und geht wieder. */
+  const stand = async (block, ...steps) => {
+    bag.clearAll();
+    bag.setItem(0, stack("wheat", 10));
+    begin(me, block);
+    for (const [count, ticks, more] of steps) {
+      bag.setItem(0, count ? stack("wheat", count) : undefined);
+      if (more) bag.setItem(1, stack(more));
+      look(stands(me));
+      await wait(ticks);
+    }
+    return done(stands(me))?.id;
+  };
+  equal(await stand(bench, [7, 30], [10, 1]), "minecraft:bread", "drei Weizen im Gitter, eine Weile gewartet, geschlossen");
+  equal(await stand(bench, [7, 4], [10, 1]), undefined, "nur sortiert");
+  equal(await stand(bench, [1, 30], [1, 1, "hay_block"]), undefined, "daraus wurde ein Heuballen");
+  equal(await stand(bench, [9, 30], [10, 1]), undefined, "ein Weizen ist noch kein Brot");
+  equal(await stand(oven), undefined, "leerer Ofen");
+  oven.getComponent("minecraft:inventory").container.setItem(0, stack("beef", 4));
+  equal(await stand(oven), "minecraft:cooked_beef", "rohes Fleisch im Ofen");
+  equal(stands(me), undefined, "danach ist es vergessen");
+}, { seconds: 40 });
 
 probe("Einfache Küche: jedes Fenster", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player(), bag = me.getComponent("minecraft:inventory").container, broken = [];
