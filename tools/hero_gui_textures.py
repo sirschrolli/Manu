@@ -197,7 +197,7 @@ def plus(state: str) -> Image.Image:
                 px[x, y] = mix(dk, mid, shade * 1.7) if shade < 0.6 else mix(mid, hi, (shade - 0.6) * 2.5)
             elif d <= 6.5:
                 px[x, y] = INK
-    for k in range(-3, 4):
+    for k in range(-3, 3):  # sechs lang, zwei breit: alle vier Arme gleich lang (sonst wirkt das Plus wie ein Kreuz)
         for t in (0, 1):
             px[int(c) + k, int(c) - 1 + t] = sign
             px[int(c) - 1 + t, int(c) + k] = sign

@@ -231,10 +231,17 @@ def icon_last_stand() -> Image.Image:
     fill_mask(img, flames, vertical(BIG, rgba("#ffd25a"), rgba("#c81e10"), 4 * SS, 21 * SS))
     fill_mask(img, poly_mask([(7.0, 21.0), (8.4, 15.0), (10.2, 17.0), (12.0, 12.0), (13.8, 17.0), (15.6, 15.0), (17.0, 21.0)]),
               rgba("#ffe9a0"))
-    blade = poly_mask([(10.8, 3.0), (13.2, 3.0), (13.2, 17.6), (12.0, 19.6), (10.8, 17.6)])
+
+    def tilted(points: list[tuple[float, float]]) -> Image.Image:
+        """Das Schwert steckt schräg im Boden, der Griff oben rechts (aufrecht wirkt es im Feuer wie ein brennendes Kreuz)."""
+        c, s = math.cos(math.radians(32)), math.sin(math.radians(32))
+        return poly_mask([(7.6 + (x - 12) * c - (y - 19.6) * s, 20.2 + (x - 12) * s + (y - 19.6) * c) for x, y in points])
+
+    blade = tilted([(10.6, 3.0), (13.4, 3.0), (13.4, 17.2), (12.0, 19.6), (10.6, 17.2)])
     fill_mask(img, blade, vertical(BIG, rgba("#ffffff"), rgba("#9aa6ba"), 3 * SS, 19 * SS))
-    fill_mask(img, poly_mask([(7.4, 3.6), (16.6, 3.6), (16.6, 5.2), (7.4, 5.2)]), rgba("#f2c14e"))
-    fill_mask(img, poly_mask([(11.0, 0.4), (13.0, 0.4), (13.0, 3.6), (11.0, 3.6)]), rgba("#6a3a1a"))
+    fill_mask(img, tilted([(7.8, 3.2), (16.2, 3.2), (16.2, 4.9), (7.8, 4.9)]), rgba("#f2c14e"))
+    fill_mask(img, tilted([(11.0, -0.8), (13.0, -0.8), (13.0, 3.2), (11.0, 3.2)]), rgba("#6a3a1a"))
+    fill_mask(img, tilted([(10.6, -2.2), (13.4, -2.2), (13.4, -0.4), (10.6, -0.4)]), rgba("#f2c14e"))
     fill_mask(img, poly_mask([(1.0, 20.6), (23.0, 20.6), (23.0, 23.0), (1.0, 23.0)]), rgba("#4a3a30"))
     return finish_icon(img, outline=(44, 6, 4, 255), glow=rgba("#ff4a30"))
 

@@ -173,8 +173,9 @@ CRESCENT = [
 
 def chiseled_moonstone() -> tuple[Image.Image, Image.Image]:
     """
-    Gemeißelter Mondstein: eine polierte Platte mit eingelassenem Feld, darin eine erhabene Mondsichel mit drei kleinen
-    Sternen. Sichel und Sterne leuchten (eigene Ebene).
+    Gemeißelter Mondstein: eine polierte Platte mit eingelassenem Feld, darin eine erhabene Mondsichel mit einzelnen
+    Lichtpunkten. Sichel und Punkte leuchten (eigene Ebene). Keine Sterne im Bogen: Halbmond mit Stern ist ein religiöses
+    Zeichen, und vierstrahlige Sterne wirken in dieser Größe wie Kreuze.
     """
     g = vs.polished(63401, shares=(0.2, 0.45, 0.35))
     for y in range(N):
@@ -194,13 +195,9 @@ def chiseled_moonstone() -> tuple[Image.Image, Image.Image]:
         c = moon[2] if edge_light else moon[0] if edge_dark else moon[1]
         img.putpixel((x, y), c)
         glow.putpixel((x, y), c)
-    for (sx, sy) in ((11, 4), (12, 9), (9, 12)):
-        for dx, dy, c in ((0, 0, hexc("#ffffff")), (1, 0, hexc("#ffe8a8")), (-1, 0, hexc("#ffe8a8")), (0, 1, hexc("#ffe8a8")),
-                          (0, -1, hexc("#ffe8a8"))):
-            if (sx, sy) == (9, 12) and (dx or dy):
-                continue
-            img.putpixel((sx + dx, sy + dy), c)
-            glow.putpixel((sx + dx, sy + dy), c)
+    for x, y, c in ((12, 4, "#ffe8a8"), (11, 9, "#ffffff"), (13, 11, "#ffe8a8")):
+        img.putpixel((x, y), hexc(c))
+        glow.putpixel((x, y), hexc(c))
     return img, glow
 
 

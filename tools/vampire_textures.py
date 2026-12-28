@@ -268,7 +268,7 @@ MOON = [
     "...sss...",
     "..smmms..",
     ".smMms...",
-    ".smMs..n.",
+    ".smMs....",
     ".smMs....",
     ".smMms...",
     "..smmmms.",

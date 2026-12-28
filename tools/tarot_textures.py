@@ -957,7 +957,7 @@ ILLUSTRATIONS: dict[str, Callable[[], Image.Image]] = {
 # =============================================================================================
 
 def back() -> Image.Image:
-    """Der Kartenrücken: tiefer Purpur mit Rautenmuster, Goldrahmen, in der Mitte Sichel und Stern, Funkeln in den Ecken."""
+    """Der Kartenrücken: tiefer Purpur mit Rautenmuster, Goldrahmen, in der Mitte eine Mondsichel, Funkeln in den Ecken."""
     cv = Canvas(W, H)
     for (x, y) in SHAPE:
         lattice = (x + y) % 8 == 0 or (x - y) % 8 == 0
@@ -973,15 +973,13 @@ def back() -> Image.Image:
     for (x, y) in ((7, 7), (W - 8, 7), (7, H - 8), (W - 8, H - 8)):
         d = {(x + dx, y + dy) for dx in range(-2, 3) for dy in range(-2, 3) if abs(dx) + abs(dy) <= 2}
         shade(cv, d, GOLD, radius=1.5, outline=INK)
-    # die Mitte: ein Kreis, darin Sichel und Stern
+    # die Mitte: ein Kreis, darin die Mondsichel (ohne Stern im Bogen: Halbmond mit Stern ist ein religiöses Zeichen)
     cx, cy = 32, 52
     glow(cv, cx, cy, 20, hexc("#c8a0ff"), 0.45)
     shade(cv, ring(cx, cy, 13, 15.2), GOLD, radius=1.5)
-    disc = ellipse(cx - 1, cy, 9.5, 9.5)
-    crescent = disc - ellipse(cx + 4, cy - 2.5, 8.2, 8.2)
+    disc = ellipse(cx, cy, 9.5, 9.5)
+    crescent = disc - ellipse(cx + 4.6, cy - 2.8, 7.6, 7.6)
     shade(cv, crescent, GOLD, radius=3)
-    sm = star(cx + 4.5, cy - 1.5, 4.6, 1.6, 4)
-    shade(cv, sm, ramp("#d8c0ff", "#f4ecff", "#ffffff"), radius=1.5, outline=hexc("#2a1048"))
     for i in range(8):
         a = i * math.pi / 4 + math.pi / 8
         cv.put(round(cx + math.cos(a) * 18.5), round(cy + math.sin(a) * 18.5), GOLD[4])
