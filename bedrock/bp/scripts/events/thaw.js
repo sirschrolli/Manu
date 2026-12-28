@@ -181,25 +181,25 @@ function* round() {
     for (const [, key, piece] of [...fresh.sort((a, b) => a[0] - b[0]), ...due]) {
       yield;
       if (season() !== now) return;
-      // (inzwischen entladen: Kommt es wieder, meldet es sich neu)
-      if (!isLoaded(dimension, piece.x, piece.z)) {
+      const here = () => isLoaded(dimension, piece.x, piece.z);
+      let done;
+      try {
+        if (here()) done = yield* melt(dimension, piece.x, piece.z, { now, all: piece.fresh });
+      } catch (error) {
+        if (here()) report("Tauwetter", error);
+      }
+      // Entladen, vielleicht mitten in der Arbeit: Kommt es wieder, meldet es sich neu
+      if (!here()) {
         pieces.delete(key);
         continue;
       }
-      let left = false;
-      try {
-        const done = yield* melt(dimension, piece.x, piece.z, { now, all: piece.fresh });
-        left = done.left;
-        if (piece.fresh && done.melted) {
-          freed.spots += done.melted;
-          freed.pieces++;
-        }
-      } catch (error) {
-        report("Tauwetter", error);
+      if (piece.fresh && done?.melted) {
+        freed.spots += done.melted;
+        freed.pieces++;
       }
       piece.fresh = false;
-      piece.due = system.currentTick + (left ? ROUND : CALM);
-      if (left || season() !== now) continue;
+      piece.due = system.currentTick + (done?.left ? ROUND : CALM);
+      if (!done || done.left || season() !== now) continue;
       free.add(key);
       if (free.size > MANY) free.delete(free.values().next().value);
     }
