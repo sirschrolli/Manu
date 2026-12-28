@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# gesamt.sh NAME GRUPPEN [SAMEN] [QUELLE] – ein Gesamtlauf: alle Proben aus QUELLE/bedrock (sonst der Hauptzweig), auf GRUPPEN Server in der Cloud verteilt, etwa gleich lang.
+# gesamt.sh NAME GRUPPEN [SAMEN] [QUELLE] – ein Gesamtlauf: alle Proben aus QUELLE/bedrock (sonst der Hauptzweig, wie er jetzt ist), auf GRUPPEN Server in der Cloud verteilt, etwa gleich lang.
 #   NUR=a,b,c davor: nur diese Dateien. GRUND=ORDNER: anderes Grundpaket als bau/grund.
 # Gebaut wird nach /tmp/gesamt/NAMEi, das Protokoll liegt in bds/NAMEi.log. Zusammenfassen: tools/rote.sh NAME
 set -uo pipefail
 export PYTHONDONTWRITEBYTECODE=1 KAW_JAVA=${KAW_JAVA:-/home/claude/manu}
-S=/home/claude/werk; NAME=${1:?Name}; N=${2:?Zahl der Gruppen}; SAMEN=${3:-7}; Q=${4:-/home/claude/manu}/bedrock; GRUND=${GRUND:-$S/bau/grund}
+S=/home/claude/werk; NAME=${1:?Name}; N=${2:?Zahl der Gruppen}; SAMEN=${3:-7}; Q=${4:-$S/agenten/lauf_$NAME}/bedrock; GRUND=${GRUND:-$S/bau/grund}
+# (ein eigener, fester Stand: Im Hauptzweig kann mitten im Bauen gerade etwas geholt werden – so gingen am 28.12. neun Gruppen verloren)
+[ -n "${4:-}" ] || [ -d "${Q%/bedrock}" ] || git -C /home/claude/manu worktree add -q --detach "${Q%/bedrock}" phase-1-grundprojekt || exit 2
 Z=/tmp/gesamt; mkdir -p "$Z"
 mapfile -t GRUPPE < <(python3 "$S/tools/verteilen.py" "$Q/bp/scripts/tests" "$N" ${NUR:+--nur=$NUR} $(ls "$S"/bds/voll*.log 2>/dev/null) 2> "$Z/$NAME.dauern")
 [ "${#GRUPPE[@]}" -gt 0 ] || { echo "keine Gruppen"; exit 2; }
