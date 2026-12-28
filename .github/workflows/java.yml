@@ -8,8 +8,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: java-probe
-  cancel-in-progress: true
+  group: java-probe-${{ github.sha }}
+  cancel-in-progress: false
 jobs:
   probe:
     runs-on: ubuntu-latest
