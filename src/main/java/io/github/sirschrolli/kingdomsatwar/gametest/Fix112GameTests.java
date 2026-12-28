@@ -121,7 +121,14 @@ final class Fix112GameTests {
         helper.succeed();
     }
 
-    /** Ein langer Kampf: Sechs Sekunden nach seinem Treffer fällt der Gegner durch die Wache. Minecraft hat ihn da schon vergessen, wir nicht. */
+    private static int orbs(ServerLevel level, Mob near) {
+        return level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, near.getBoundingBox().inflate(1.5)).size();
+    }
+
+    /**
+     * Ein langer Kampf: Sechs Sekunden nach seinem Treffer fällt der Gegner durch die Wache. Minecraft rechnet ihn da nicht mehr an, wir schon:
+     * Heldenerfahrung und Erfahrungskugeln. Wen nur die Wache traf, der lässt wie immer keine fallen.
+     */
     private static void longFight(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerPlayer fighter = VampireGameTests.survivor(helper, new Vec3(2.5, 2.0, 2.5));
@@ -131,12 +138,16 @@ final class Fix112GameTests {
         hurt(level, husk, level.damageSources().playerAttack(fighter), 1.0f);
         helper.runAfterDelay(120, () -> {
             try {
-                helper.assertTrue(husk.isAlive() && husk.getLastHurtByPlayer() == null, "Minecraft vergisst den Treffer nicht nach fünf Sekunden");
+                helper.assertTrue(husk.isAlive(), "Der Wüstenzombie lebt nicht mehr");
+                Mob stranger = helper.spawnWithNoFreeWill(EntityTypes.HUSK, 2, 2, 6);
+                hurt(level, stranger, level.damageSources().mobAttack(guard), 1000.0f);
+                helper.assertValueEqual(orbs(level, stranger), 0, "Erfahrungskugeln, wenn nur die Wache kämpfte");
                 int before = HeroLevel.of(fighter).experience();
                 hurt(level, husk, level.damageSources().mobAttack(guard), 1000.0f);
                 helper.assertTrue(!husk.isAlive(), "Der Wüstenzombie lebt noch");
                 helper.assertTrue(gained(fighter, before) >= HeroLevel.killExperience(husk), "keine Heldenerfahrung nach einem langen Kampf");
-                helper.assertTrue(husk.getLastHurtByPlayer() == fighter, "Erfahrungskugeln und Beute für Spieler fallen nicht");
+                helper.assertTrue(husk.getLastHurtByPlayer() == fighter, "Der Sieg gilt nicht dem, der zuletzt traf");
+                helper.assertTrue(orbs(level, husk) > 0, "keine Erfahrungskugeln nach einem langen Kampf");
             } finally {
                 guard.discard();
                 level.getServer().getPlayerList().remove(fighter);

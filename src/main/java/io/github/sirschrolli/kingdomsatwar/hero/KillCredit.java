@@ -141,18 +141,24 @@ public final class KillCredit {
     }
 
     /**
-     * Minecraft selbst vergisst schon nach fünf Sekunden, dass ein Spieler getroffen hat: Dann fielen weder Erfahrungskugeln noch die Beute,
-     * die es nur für Spieler gibt. Wer mitgekämpft hat, dem gilt der Sieg auch hier. (Bosse: {@link BossParty} weiß es selbst.)
+     * Minecraft selbst rechnet einen Treffer nur fünf Sekunden lang an: Danach fielen weder Erfahrungskugeln noch die Beute, die es nur für
+     * Spieler gibt (es weiß dann noch, wer es war, zählt es aber nicht mehr). Wer mitgekämpft hat, dem gilt der Sieg auch hier: Setzt kein
+     * Spieler den letzten Schlag, hat ihn, wer zuletzt selbst traf. (Bosse: {@link BossParty} weiß es selbst.)
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void onDeath(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
-        if (victim instanceof Player || BossParty.isBoss(victim) || victim.getLastHurtByPlayer() != null) {
+        if (victim instanceof Player || BossParty.isBoss(victim) || event.getSource().getEntity() instanceof ServerPlayer) {
             return;
         }
-        List<ServerPlayer> victors = victors(event);
-        if (!victors.isEmpty()) {
-            victim.setLastHurtByPlayer(victors.getLast(), 100);
+        ServerPlayer latest = null;
+        for (ServerPlayer fighter : victors(event)) {
+            if (latest == null || part(victim, fighter).own() > part(victim, latest).own()) {
+                latest = fighter;
+            }
+        }
+        if (latest != null) {
+            victim.setLastHurtByPlayer(latest, 100);
         }
     }
 }
