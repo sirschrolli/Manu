@@ -183,7 +183,9 @@ export async function showHome(player, block, d, back, amount = 1, pressed = und
   if (cook) cells[COOK.start] = { text: join("§l", t("kitchen.kingdomsatwar.cook")), run: cook };
   else cells[COOK.shut] = { text: block ? t("kitchen.kingdomsatwar.missing") : t("kaw.cook.home.where", where(d)) };
   cells.length = COOK.count;
-  return grid(player, { page: PAGES.cook, title: where(d), body: cook ? join("§7", hint) : "", cells, way: { text: t("kaw.menu.back"), run: back }, focus: pressed ?? (cook ? COOK.start : 0), quick: pressed });
+  // (wo Einer- und Zehnerschritte lange brauchen, steht dabei, dass man die Zahl drücken kann)
+  const more = can > 10 ? ["\n", t("kitchen.kingdomsatwar.home.amount_hint")] : [];
+  return grid(player, { page: PAGES.cook, title: where(d), body: cook ? join("§7", hint, ...more) : "", cells, way: { text: t("kaw.menu.back"), run: back }, focus: pressed ?? (cook ? COOK.start : 0), quick: pressed });
 }
 
 /** Die Zeilen der einfachen Küche für das Fenster einer Kochstelle: zuerst, was jetzt gleich geht (`now`), dann der Weg zu allen. */

@@ -41,6 +41,7 @@ kaw.cook.home.where=Das kochst du hier: %s
 kaw.cook.home.hint=Gelingt es meisterhaft, kommt eins von acht dazu. Misslingt es, geht höchstens ein Viertel verloren.
 kaw.cook.home.gold=Misslingt es, geht höchstens ein Viertel verloren. Goldenes wird auch meisterhaft nicht mehr.
 kaw.cook.home.take=Übernehmen
+kitchen.kingdomsatwar.home.amount_hint=Die Zahl selbst öffnet einen Regler.
 kaw.card.hint=Benutzen: lernen – dann kann es hier jeder kochen
 kaw.dish.better=Wirkt %s so lange
 # Getränke

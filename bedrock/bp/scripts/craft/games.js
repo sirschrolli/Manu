@@ -130,7 +130,7 @@ export function stir({ ease = 1, dish, step: which, quick = false } = {}) {
 /** `PUFF`: Ein Mausklick ist ein Stoß mit dem Blasebalg – wie lange die Maus drückt, meldet das Spiel nicht. `RISE`: So viele Ticks (und den Weg zum Server) lang zählt noch
  *  nichts, da kommt das Feuer erst hoch. `HALF`: das halbe Feld (in Java 0,11, dort ohne Weg). Das Feuer ist so träge wie in Java seit 1.1: Mit 1,7 und 1,2 schoss es beim
  *  kleinsten Druck durch das Feld (nachgespielt mit 250 ms Reaktion: 82 statt 62 Punkte, misslungen 0 statt 13 von 100) */
-const PUFF = 0.25, RISE = 20, HALF = 0.12;
+const PUFF = 0.3, RISE = 20, HALF = 0.12;
 /** Halten facht das Feuer an, Loslassen lässt es sinken; das grüne Feld wandert, und Windstöße rütteln daran. */
 export function heat({ ease = 1, dish, step: which, quick = false } = {}) {
   const TICKS = quick ? 100 : 200, meal = plate(dish) + shortly(quick), TUBE = 104;                                    // so viele Bildpunkte ist das Thermometer hoch

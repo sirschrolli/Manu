@@ -29,6 +29,7 @@ probe("Essen nur an den Kochstellen", async ({ ok, equal, player, dimension, at,
   // unsere eigenen, wie sie in der Werkbank lagen: formlos, was hineinpasst
   const ours = HOME.filter(d => d.id.startsWith("kingdomsatwar:") && !d.xp && !d.needs.some(need => need.fish)).map(d => [d.id, d.needs.flatMap(need => Array(need.count).fill(need.items[0]))]).filter(([, grid]) => grid.length <= 9);
   const rows = [...Object.entries(OLD), ...ours, ...STAYS.map(([grid], i) => [`bleibt ${i}`, grid])], made = new Map();
+  const fill = (p, slot, id) => dimension.runCommand(`replaceitem block ${p.x} ${p.y} ${p.z} slot.container ${slot} ${id}`);
   ok(ours.length >= 40, `${ours.length} eigene Rezepte`);
   // je Reihe acht Crafter mit einer Truhe davor; ein Block Rotsteinblock dahinter lässt sie einmal arbeiten
   for (let from = 0; from < rows.length; from += 40) {
@@ -37,8 +38,7 @@ probe("Essen nur an den Kochstellen", async ({ ok, equal, player, dimension, at,
       const p = spot(i);
       dimension.getBlock({ ...p, z: p.z - 1 }).setType("minecraft:chest");
       dimension.runCommand(`setblock ${p.x} ${p.y} ${p.z} minecraft:crafter ["orientation"="north_up"]`);
-      const box = dimension.getBlock(p).getComponent("minecraft:inventory").container;
-      grid.forEach((id, slot) => id && box.setItem(slot, new ItemStack(full(id))));
+      grid.forEach((id, slot) => id && fill(p, slot, full(id)));                          // (seine Fächer kennt ein Script nicht, der Befehl schon)
     }
     await wait(6);
     for (const i of part.keys()) dimension.getBlock({ ...spot(i), z: spot(i).z + 1 }).setType("minecraft:redstone_block");
@@ -47,11 +47,11 @@ probe("Essen nur an den Kochstellen", async ({ ok, equal, player, dimension, at,
       const chest = dimension.getBlock({ ...spot(i), z: spot(i).z - 1 }).getComponent("minecraft:inventory").container;
       made.set(name, Array.from({ length: chest.size }, (_1, slot) => chest.getItem(slot)).filter(Boolean).map(stack => `${stack.typeId}×${stack.amount}`));
       chest.clearAll();
-      dimension.getBlock(spot(i)).getComponent("minecraft:inventory").container.clearAll();
+      for (let slot = 0; slot < 9; slot++) fill(spot(i), slot, "air");
     }
     dimension.runCommand(`fill ${at.x - 16} ${at.y} ${at.z - 16} ${at.x + 16} ${at.y + 1} ${at.z + 16} air`);
-    for (const item of dimension.getEntities({ type: "minecraft:item" })) item.remove();
     await wait(2);
+    for (const item of dimension.getEntities({ type: "minecraft:item" })) item.remove();
   }
   equal([...made].filter(([name, out]) => !name.startsWith("bleibt") && out.length), [], `${rows.length - STAYS.length} Essensrezepte an der Werkbank`);
   STAYS.forEach(([grid, want], i) => {

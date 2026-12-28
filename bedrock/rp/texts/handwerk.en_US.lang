@@ -41,6 +41,7 @@ kaw.cook.home.where=You cook this at: %s
 kaw.cook.home.hint=Cooked masterfully, you get one in eight extra. If it goes wrong, at most a quarter is lost.
 kaw.cook.home.gold=If it goes wrong, at most a quarter is lost. Golden food never gives extra, not even cooked masterfully.
 kaw.cook.home.take=Take this amount
+kitchen.kingdomsatwar.home.amount_hint=The number itself opens a slider.
 kaw.card.hint=Use: learn it – then everyone here can cook it
 kaw.dish.better=Lasts %s as long
 # Drinks

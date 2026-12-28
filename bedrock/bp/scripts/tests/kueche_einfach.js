@@ -117,7 +117,7 @@ probe("Einfache Küche: am Herd", async ({ ok, equal, player, dimension, at, wai
   ok(meat()[0] === 0 && meat()[1] >= 15 && meat()[1] <= 22, `alles gebraten: ${meat()}`);
   // Schritte und Regler; beim zweiten Mal geht es von selbst los
   raw(40);
-  answers(me, ["cooked_beef", "+10", "+1", "-1", COOK.number, [23], "kitchen.kingdomsatwar.cook"]);
+  answers(me, ["cooked_beef", "+10", "+1", COOK.less, COOK.number, [23], "kitchen.kingdomsatwar.cook"]);
   await open(me, stove);
   await wait(4);
   const s = session(me);
