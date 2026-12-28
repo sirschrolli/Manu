@@ -2,6 +2,7 @@
 // werfen, Wirbel, die einen in die Höhe reißen, und der Sturzflug auf einen Kreis im Sand. Ist er in Rage, fegt der Sturm der Arena alle auf eine Seite –
 // geduckt hält man stand. Zahlen und Ablauf wie in Java (VentorEntity, WindVortexEntity, GladiatorNetEntity).
 import { alive } from "../../core/combat.js";
+import { particle } from "../../core/fx.js";
 import { snare } from "../../items/shots.js";
 import { attack, clear, defineShot, fx, placeFor, shoot, spin, stands, toward } from "../core/index.js";
 import { SKY } from "../welten/common.js";
@@ -10,12 +11,18 @@ import { flat, footing, ill, isPlayer, middle, play, rand, sparks } from "./tool
 
 const WIND = 0x62dbe8, BRONZE = 0xd7b25e, ARENA = 22, NET = "kingdomsatwar:gladiator_net";
 const say = (kind, volume = 2.5, pitch = 1) => [`kingdomsatwar:entity.ventor.${kind}`, volume, pitch];
-const GUST = { sprite: "cloud", color: 0xe6ffff }, DUST = { sprite: "dust" };
+const CLOUD = { sprite: "cloud", color: 0xe6ffff }, GUST = { sprite: "gust", color: 0xe6ffff }, DUST = { sprite: "dust" };
 const wild = boss => boss.phase > 1;
 const hand = (boss, right, up) => boss.point(right ? -0.9 : 0.9, up, 0.5);
 const armed = boss => boss.age >= (boss.data.lost ?? 0);
 const netted = boss => boss.age >= (boss.data.cast ?? 0);
-const gustRing = (boss, at, radius, n = 24) => fx.ring(boss.dimension, "cloud", { ...at, y: at.y + 0.2 }, radius * 0.4, { n, grow: radius * 4, ticks: 10, size: 0.4, color: 0xe6ffff });
+/** Ein Ring kleiner Böen; `burst`: Dazu bricht in der Mitte der Windstoß los, den die Windkugel des Spiels hinterlässt (GUST_EMITTER_SMALL, am Ende LARGE). */
+function gustRing(boss, at, radius, n = 24, burst) {
+  fx.ring(boss.dimension, "gust", { ...at, y: at.y + 0.3 }, radius * 0.4, { n, grow: radius * 4, ticks: 11, size: 0.42, color: 0xe6ffff });
+  if (burst) particle(boss.dimension, `gust_emitter_${burst}`, { ...at, y: at.y + 0.4 });
+}
+/** Kleine Böen an einer Stelle (SMALL_GUST). */
+const puffs = (boss, at, n = 3, radius = 0.4) => sparks(boss, GUST, at, { n, radius, speed: 0.3, size: 0.34, ticks: 13 });
 
 /** Hängt jemand in einem Netz? */
 function tangled(e) {
@@ -52,8 +59,8 @@ defineShot("gladiatornetz", {
 defineShot("sturmdreizack", {
   entity: "kingdomsatwar:storm_trident", size: 0.6, radius: 2.4, trail: "cloud", push: 0.8, sound: ["kingdomsatwar:item.storm_trident.burst", 2, 1],
   burst({ boss }, at) {
-    gustRing(boss, at, 2.6);
-    sparks(boss, GUST, at, { n: 26, radius: 0.4, speed: 5 });
+    gustRing(boss, at, 2.6, 24, "small");
+    puffs(boss, { ...at, y: at.y + 0.4 }, 10, 0.9);
   },
 });
 defineShot("windladung", { entity: "minecraft:wind_charge_projectile", size: 0.5, radius: 1.4, push: 1.2, trail: undefined, burst: ({ boss }, at) => gustRing(boss, at, 2, 14) });
@@ -124,6 +131,7 @@ function storm(boss) {
   for (const e of boss.around(c, ARENA, 10)) {
     const power = e.isSneaking ? 0.7 : 1.4;
     boss.fling(e, { x: wind.x * power, y: 0.35, z: wind.z * power });
+    puffs(boss, middle(e));
   }
   data.wind = undefined;
 }
@@ -135,7 +143,7 @@ const pick = (near, middle, far, ready = () => true, spear = 0) => (boss, target
 };
 
 guardian("ventor", {
-  color: WIND, element: "wind", music: "warrior", xp: 450, arena: ARENA, low: 9, high: 15, leash: 25, wakeAt: 12, patience: 600, dust: GUST, sound: { away: say("gather", 2, 1.2) }, stride: pace(1, 1.15), stopAt: 3.6, turnRate: 14,
+  color: WIND, element: "wind", music: "warrior", xp: 450, arena: ARENA, low: 9, high: 15, leash: 25, wakeAt: 12, patience: 600, dust: CLOUD, sound: { away: say("gather", 2, 1.2) }, stride: pace(1, 1.15), stopAt: 3.6, turnRate: 14,
   pause(boss) {
     const k = wild(boss) ? 0.65 : 1, long = boss.lastAttack === "dive" ? 8 : 0;
     return [16 * k + long, 32 * k + long];
@@ -179,14 +187,15 @@ guardian("ventor", {
     }
     const hands = (armed(boss) ? 0 : 1) + (netted(boss) ? 0 : 2);
     if (hands !== data.hands) boss.entity.setProperty("kingdomsatwar:hands", (data.hands = hands));
-    if (data.lost === boss.age) sparks(boss, { sprite: "star", color: BRONZE }, hand(boss, true, 1.9), { n: 14, radius: 0.3, speed: 2 });
+    if (data.lost === boss.age) puffs(boss, hand(boss, true, 1.9), 6, 0.3);
   },
   awaken: {
     ticks: 80, clip: "attack_1",
     tick(boss, i) {
       if (i === 1) play(boss, say("awaken", 3));
       if (i < 30 && i % 4 === 0) fx.helix(boss.dimension, "cloud", boss.pos, { height: 3.4 * i / 30 + 0.6, r0: 1.4, r1: 0.8, n: 26, ticks: 8, spin: 600, color: 0xe6ffff });
-      if (i === 30) gustRing(boss, boss.pos, 4, 36);
+      if (i < 30 && i % 4 === 2) puffs(boss, boss.point(0, 1.2, 0), 4, 1);
+      if (i === 30) gustRing(boss, boss.pos, 4, 36, "small");
       if (i === 46) play(boss, say("shout", 3));
       if (i === 62) play(boss, say("crowd", 3.5));
     },
@@ -197,9 +206,10 @@ guardian("ventor", {
       if (i === 1) play(boss, say("rage", 3.5));
       if (i === 12) play(boss, say("crowd", 3, 1.1));
       if (i < 24 && i % 4 === 0) fx.helix(boss.dimension, "cloud", boss.pos, { height: 4, r0: 2.2, r1: 1.2, n: 30, ticks: 8, spin: 700, color: 0xe6ffff });
+      if (i < 24 && i % 4 === 2) fx.ring(boss.dimension, "gust", { ...boss.pos, y: boss.pos.y + 0.5 + i * 0.1 }, 2, { n: 8, spin: 220, ticks: 12, size: 0.36, color: 0xe6ffff });
       if (i !== 24) return;
       boss.shake(30, 0.6, 14);
-      for (const r of [3, 6]) gustRing(boss, boss.pos, r, 40);
+      for (const r of [3, 6]) gustRing(boss, boss.pos, r, 40, r === 3 ? "small" : undefined);
       boss.hit(boss.around(boss.pos, 6, 3), { push: [1.6, 0.5] });
     },
   },
@@ -211,9 +221,12 @@ guardian("ventor", {
         const f = boss.forward, a = Math.atan2(f.z, f.x), w = 42 * Math.PI / 180;
         if (t === 2) play(boss, say("gather", 2.2));
         if (t === 4) fx.fan(boss.dimension, boss.pos, f, 42, 9.4, 11, { color: WIND });
+        if (t < 14 && t % 3 === 0) puffs(boss, hand(boss, false, 1.7), 3);
         if (t !== 14) return;
         play(boss, say("gust", 3));
-        for (const y of [0.5, 1.4]) fx.sector(boss.dimension, "cloud", { ...boss.pos, y: boss.pos.y + y }, a - w, a + w, 1.2, 3, { n: 40, grow: 13, color: 0xe6ffff, ticks: 10, size: 0.55 });
+        // Böen über den ganzen Kegel, an seinem Ende große (SMALL_GUST, GUST)
+        for (const y of [0.6, 1.3]) fx.sector(boss.dimension, "gust", { ...boss.pos, y: boss.pos.y + y }, a - w, a + w, 1.2, 3, { n: 40, grow: 13, color: 0xe6ffff, ticks: 11, size: 0.5 });
+        for (const turn of [-0.8, 0, 0.8]) particle(boss.dimension, "gust", { x: boss.pos.x + Math.cos(a + turn * w) * 8, y: boss.pos.y + 1.2, z: boss.pos.z + Math.sin(a + turn * w) * 8 });
         for (const e of boss.around(boss.pos, 9.3, 4).filter(stands(l => flat(l, boss.pos) <= 1 || boss.angleTo(l) <= 42))) {
           const d = flat(e.location, boss.pos);
           boss.hit([e], { damage: 6 });
@@ -298,6 +311,7 @@ guardian("ventor", {
           }
           for (const at of run.spots) fx.circle(boss.dimension, at, 1.8, 18, { color: WIND });
         }
+        if (t < 22 && t % 4 === 0) puffs(boss, boss.point(0, 3.4, 0), 5, 0.9);
         if (t === 22) for (const at of run.spots ?? []) vortex(boss, at);
       },
     }),
@@ -311,7 +325,7 @@ guardian("ventor", {
           boss.setMode("water");
           run.top = pos.y + 7;
           play(boss, say("rise", 2.6));
-          gustRing(boss, pos, 2.4);
+          gustRing(boss, pos, 2.4, 24, "small");
         }
         if (t >= 6 && t < 24) {
           const free = clear(dimension, { ...pos, y: pos.y + boss.body.height }, { ...pos, y: pos.y + boss.body.height + 0.8 }), d = toward(pos, target.location);
@@ -339,6 +353,7 @@ guardian("ventor", {
         play(boss, say("impact", 3.2));
         boss.shake(30, 0.8, 14);
         const at = boss.ground(pos, 2, 6);
+        gustRing(boss, at, 3.6, 24, "small");
         fx.wave(dimension, at, 0.6, 4, 8, { color: WIND, sprite: "dust" });
         fx.flat(dimension, "cracks", at, 1.8, 3.4, 40, { color: BRONZE });
         sparks(boss, DUST, { ...at, y: at.y + 0.3 }, { n: 60, radius: 1.4, speed: 5, size: 0.45 });
@@ -356,7 +371,8 @@ guardian("ventor", {
         if (t < 10 || t >= 62) return;
         const d = toward(boss.pos, target.location);
         boss.vel = { x: d.x * 0.17, y: 0, z: d.z * 0.17 };
-        if (t % 5 === 0) fx.helix(boss.dimension, "cloud", boss.pos, { height: 3.6, r0: 2.6, r1: 1.6, turns: 1.2, spin: 700, angle: t, n: 34, ticks: 7, color: 0xe6ffff, size: 0.42 });
+        if (t % 5 === 0) fx.helix(boss.dimension, "cloud", boss.pos, { height: 3.6, r0: 2.6, r1: 1.6, turns: 1.2, spin: 700, angle: t, n: 26, ticks: 7, color: 0xe6ffff, size: 0.42 });
+        if (t % 5 === 2) fx.helix(boss.dimension, "gust", { ...boss.pos, y: boss.pos.y + 0.5 }, { height: 2.7, r0: 2.4, r1: 2.4, turns: 1, spin: 300, angle: t, n: 9, ticks: 12, color: 0xe6ffff, size: 0.38 });
         for (const e of boss.around(boss.pos, 6.5, 3)) {
           const far = flat(e.location, boss.pos), way = toward(e.location, boss.pos), k = 0.05 * (1 - far / 6.5) + 0.015;
           if (far > 0.05) boss.fling(e, { x: way.x * k, y: 0, z: way.z * k });
@@ -376,8 +392,8 @@ guardian("ventor", {
       if (i < 40 && i % 5 === 0) fx.helix(boss.dimension, "cloud", boss.pos, { height: 3.2, r0: 1.4, r1: 0.6, n: 18, ticks: 8, color: 0xe6ffff });
     },
     end(boss) {
-      for (const r of [3, 6]) gustRing(boss, boss.pos, r, 40);
-      sparks(boss, GUST, boss.center, { n: 90, radius: 1.2, speed: 6, size: 0.6, ticks: 30 });
+      for (const r of [3, 6]) gustRing(boss, boss.pos, r, 40, r === 3 ? "large" : undefined);
+      sparks(boss, CLOUD, boss.center, { n: 70, radius: 1.2, speed: 6, size: 0.6, ticks: 30 });
       play(boss, say("crowd", 4));
     },
   },

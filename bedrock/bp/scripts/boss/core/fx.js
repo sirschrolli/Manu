@@ -28,7 +28,7 @@ import { later } from "../../core/time.js";
 import { dist } from "../../core/vec.js";
 
 /** Reihen und Felder der Bilder (wie in tools/kaw/bossart.py). */
-export const SPRITES = ["flame", "frost", "spark", "spore", "dust", "water", "shadow", "smoke", "fire", "glow", "cloud", "leaf", "snow", "star", "drop", "pixel", "lick", "crumb", "soul", "splash", "bubble"];
+export const SPRITES = ["flame", "frost", "spark", "spore", "dust", "water", "shadow", "smoke", "fire", "glow", "cloud", "leaf", "snow", "star", "drop", "pixel", "lick", "crumb", "soul", "splash", "bubble", "gust"];
 export const SHAPES = ["ring", "fill", "glow", "swirl", "wave", "cracks", "circle", "disk", "pillar", "bolt", "bolt2", "spike", "crystal", "vine", "fist", "coral"];
 /** Farben der Elemente (wie DragonType und FuryElement). */
 export const COLORS = {

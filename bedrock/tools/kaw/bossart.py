@@ -11,7 +11,7 @@ from PIL import Image
 from .common import MOD
 
 #: Reihen von boss_small (in dieser Reihenfolge auch in boss/core/fx.js: SPRITES)
-SPRITES = ["flame", "frost", "spark", "spore", "dust", "water", "shadow", "smoke", "fire", "glow", "cloud", "leaf", "snow", "star", "drop", "pixel", "lick", "crumb", "soul", "splash", "bubble"]
+SPRITES = ["flame", "frost", "spark", "spore", "dust", "water", "shadow", "smoke", "fire", "glow", "cloud", "leaf", "snow", "star", "drop", "pixel", "lick", "crumb", "soul", "splash", "bubble", "gust"]
 #: Felder von boss_shapes (in boss/core/fx.js: SHAPES)
 SHAPES = ["ring", "fill", "glow", "swirl", "wave", "cracks", "circle", "disk", "pillar", "bolt", "bolt2", "spike", "crystal", "vine", "fist", "coral"]
 JAVA = {"flame": "boss_flame", "frost": "boss_frost", "spark": "boss_spark", "spore": "boss_spore", "dust": "boss_dust", "water": "boss_water", "shadow": "boss_shadow", "smoke": "vent_smoke"}
@@ -81,7 +81,7 @@ def small(ctx) -> Image.Image:
             elif name == "splash":                     # Spritzer (SPLASH): vier helle Tropfen, die auseinanderfliegen und einer nach dem anderen vergehen
                 drops = np.zeros((16, 16, 4), np.float32)
                 for dx, dy in ((-5, 2), (1, -6), (6, 1), (-1, 5))[:4 - i // 3]:
-                    cx, cy = round(7 + dx * (0.55 + 0.6 * t)), round(6 + dy * (0.55 + 0.6 * t))
+                    cx, cy = (min(max(round(at + d * (0.55 + 0.6 * t)), 0), 13) for at, d in ((7, dx), (6, dy)))
                     drops[cy:cy + 3, cx:cx + 2] = (0.55, 0.8, 1.0, 1.0)
                     drops[cy, cx] = drops[cy + 1, cx] = (0.93, 0.98, 1.0, 1.0)
                 tile = _image(drops)
@@ -89,6 +89,14 @@ def small(ctx) -> Image.Image:
                 far, dots = np.abs(r - (0.42 + 0.3 * t)), np.abs((np.arctan2(y, x) / (np.pi / 3) + 0.25) % 1 - 0.5) > 0.3
                 glint = np.hypot(x + 0.24 + 0.08 * t, y + 0.24 + 0.08 * t) < 0.15
                 tile = _image(_white((far < 0.09) * dots * 0.9 if i == 7 else np.maximum((far < 0.075) * 0.95, glint * 1.0)) * np.array([0.78, 0.93, 1.0, 1.0]))
+            elif name == "gust":                       # Windstoß (SMALL_GUST): zwei Bögen, die sich umeinander drehen, weiter werden und vergehen
+                fine = (np.arange(64) + 0.5) / 32 - 1
+                u, v = np.meshgrid(fine, fine)
+                far, a = np.hypot(u, v), np.arctan2(v, u)
+                off = (a / np.pi - far * 1.1 + 0.24 * i) % 1                 # (zwei Arme: der halbe Kreis wiederholt sich)
+                near = np.clip((far - 0.12 - 0.3 * t) / 0.12, 0, 1) * np.clip((0.55 + 0.4 * t - far) / 0.12, 0, 1)
+                arc = (off < 0.42 - 0.2 * t) * near
+                tile = _image(_white((arc.reshape(16, 4, 16, 4).mean((1, 3)) > 0.4) * (1 - 0.6 * t * t)))
             elif name == "cloud":                      # Staubwolke (färbbar)
                 bumps = np.zeros_like(r)
                 for _ in range(5):
