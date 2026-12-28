@@ -29,8 +29,10 @@ export const MARKS = ["cairn", "stone_circle", "dead_tree", "lantern"];
 export const STEPS = [[120, 210], [90, 160], [8, 16]];
 /** So nah muss man einem Wahrzeichen sein – beim Schatz näher. */
 const REACH = 7, REACH_TREASURE = 3.5;
-/** So oft wird höchstens nachgesehen (dafür lädt das Land) und so oft gewürfelt. */
-const LOOKS = 24, ROLLS = 40, SEA = 63;
+/** So oft wird höchstens nachgesehen (dafür lädt das Land), so oft gewürfelt und so lange (Ticks) gesucht: Danach bleibt sie lieber stumm, als dass er minutenlang davorsteht. */
+const LOOKS = 24, ROLLS = 40, LONGEST = 900, SEA = 63;
+/** So lange (Ticks) wartet sie auf das Land an einer Stelle, dann sieht sie woanders nach. */
+const PATIENT = 240;
 const WET = /ocean|river|beach|shore/;
 
 const between = ([low, high]) => low + Math.floor(Math.random() * (high - low + 1));
@@ -50,28 +52,48 @@ function landAt(dimension, { x, z }) {
   return sides.every(side => side && Math.abs(side.y - found.y) <= 4) ? found : undefined;
 }
 
+/** Sieht sich eine Stelle an, sobald ihr Land geladen ist. Kommt es nicht an, taugt sie nicht (die nächste kommt in eine andere Reihe, sonst stünde sie hinter dieser an). */
+const look = (dimension, box, see, search) => Promise.race([
+  withLoaded(dimension, box, see, `raetsel${search.looks++ % 3}`).catch(error => (error instanceof NotNow ? undefined : Promise.reject(error))),
+  wait(Math.max(1, Math.min(PATIENT, search.until - system.currentTick))),
+]);
+const goes = ({ rolls, looks, until }) => rolls < ROLLS && looks < LOOKS && system.currentTick < until;
+/** Geradewegs zurück geht es nie. */
+const returns = (direction, last) => last !== undefined && (direction - last + 8) % 8 === 4;
+
+/** Ein Wahrzeichen, `steps` Schritte von `from`: { direction, steps, x, y, z } – oder nichts. */
+async function landmark(dimension, from, steps, last, search) {
+  for (search.rolls = 0; goes(search); search.rolls++) {
+    await wait(1);
+    const direction = Math.floor(Math.random() * 8), far = Math.floor(between(steps) / 10) * 10, to = step(from, direction, far);
+    if (returns(direction, last) || wet(dimension, to)) continue;
+    const land = await look(dimension, around(to), () => landAt(dimension, to), search);
+    if (land) return { direction, steps: far, ...land };
+  }
+  return undefined;
+}
+/** Der Schatz, `steps` Schritte vom letzten Wahrzeichen, in einer der vier Hauptrichtungen: Das Land ringsum wird nur einmal geladen und dann jede Stelle angesehen. */
+async function hoard(dimension, from, [low, high], last, search) {
+  const spots = [0, 2, 4, 6].filter(direction => !returns(direction, last)).flatMap(direction => Array.from({ length: high - low + 1 }, (_, i) => ({ direction, steps: low + i })));
+  const see = () => {
+    for (const spot of spots.sort(() => Math.random() - 0.5)) {
+      const land = landAt(dimension, step(from, spot.direction, spot.steps));
+      if (land) return { ...spot, ...land };
+    }
+    return undefined;
+  };
+  return (await look(dimension, around(from, high + 9), see, search)) ?? look(dimension, around(from, high + 9), see, search);
+}
+
 /** Legt die Jagd von `start` aus fest – oder nichts, wenn sich kein Weg findet. */
 export async function create(dimension, start) {
-  const clues = [], marks = [...MARKS];
-  let from = { x: Math.floor(start.x), z: Math.floor(start.z) }, last, looks = 0;
+  const clues = [], marks = [...MARKS], search = { rolls: 0, looks: 0, until: system.currentTick + LONGEST };
+  let from = { x: Math.floor(start.x), z: Math.floor(start.z) }, last;
   for (const [i, steps] of STEPS.entries()) {
-    const treasure = i === 2;
-    let clue;
-    for (let rolls = 0; rolls < ROLLS && looks < LOOKS && !clue; rolls++) {
-      await wait(1);
-      // der Schatz liegt in einer der vier Hauptrichtungen; nie geht es geradewegs zurück
-      const direction = treasure ? Math.floor(Math.random() * 4) * 2 : Math.floor(Math.random() * 8);
-      if (last !== undefined && (direction - last + 8) % 8 === 4) continue;
-      const far = treasure ? between(steps) : Math.floor(between(steps) / 10) * 10, to = step(from, direction, far);
-      if (wet(dimension, to)) continue;
-      looks++;
-      const land = await withLoaded(dimension, around(to), () => landAt(dimension, to), "raetsel");
-      if (land) clue = { mark: treasure ? TREASURE : marks.splice(Math.floor(Math.random() * marks.length), 1)[0], ...(treasure ? { sign: "x" } : {}), direction, steps: far, verse: Math.floor(Math.random() * 2), ...land };
-    }
-    if (!clue) return undefined;
-    clues.push(clue);
-    from = clue;
-    last = clue.direction;
+    const treasure = i === 2, land = await (treasure ? hoard : landmark)(dimension, from, steps, last, search);
+    if (!land) return undefined;
+    clues.push({ mark: treasure ? TREASURE : marks.splice(Math.floor(Math.random() * marks.length), 1)[0], ...(treasure ? { sign: "x" } : {}), verse: Math.floor(Math.random() * 2), ...land });
+    [from, last] = [land, land.direction];
   }
   return { start: { x: Math.floor(start.x), z: Math.floor(start.z) }, clues, found: 0 };
 }

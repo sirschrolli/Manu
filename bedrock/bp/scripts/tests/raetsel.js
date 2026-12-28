@@ -1,6 +1,7 @@
 // Die Rätselkarte: erwachen, zwei Wahrzeichen und ein Schatz in der wirklichen Welt, jedes am Ziel gelesen; alle Formen stehen fest auf dem Boden.
 import { EquipmentSlot, ItemStack } from "@minecraft/server";
 import { on } from "../core/bus.js";
+import { wet } from "../story/ambush.js";
 import { build, huntOf, MAP, mapOf, MARKS, open, read, sheet, STEPS, STONE, TREASURE } from "../story/riddle.js";
 import { answers, probe } from "./lib/probe.js";
 import { awake } from "./lib/wach.js";
@@ -38,7 +39,8 @@ probe("Rätselkarte", async ({ ok, equal, player, dimension, at, wait }) => {
 
   // --- mitten im Meer findet sich kein Weg, die Karte bleibt stumm und unverbraucht
   gear.setEquipment(EquipmentSlot.Mainhand, new ItemStack(MAP));
-  const sea = /ocean/.test(dimension.getBiome(at)?.id ?? "");
+  // (nur, wenn auch ringsum keins ist: Sonst erwacht sie, und ihr Blatt wartet auf eine Antwort)
+  const sea = Array.from({ length: 8 }, (_, i) => i * Math.PI / 4).every(turn => [120, 165, 210].every(far => wet(dimension, { x: at.x + Math.sin(turn) * far, z: at.z - Math.cos(turn) * far })));
   if (sea) {
     await open(anna);
     ok(!huntOf(mapOf(anna)), "über dem Meer bleibt sie stumm");
