@@ -9,6 +9,7 @@ Meldet alles, was auf dem Gerät anders aussähe als gedacht: fehlende Bilder, T
 Ersatzschrift kippen, und was auf derselben Schicht übereinanderliegt."""
 import argparse
 import math
+import os
 import re
 import sys
 from pathlib import Path
@@ -19,6 +20,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kaw import jsonui  # noqa: E402
 
+SAMPLES = Path(os.environ.get("BEDROCK_SAMPLES", "/home/claude/mojang/bedrock-samples")) / "resource_pack"
 MARK, FACTORY = "kaw:spiel", ("hud_actionbar_text_factory", "hud_actionbar_text")
 #: Ein gewöhnlicher Bildschirm: Tastatur, keine Bedienelemente zum Tippen
 WORLD = {"#hud_title_text_string": "", "#hud_visible_centered": True, "#hud_visible_centered_touch": False, "#hud_visible_not_centered": False}
@@ -65,7 +67,7 @@ class Screen:
             for node in one.walk():
                 node.clock = t
         jsonui.measure(root, (0, 0, *size))
-        brush = jsonui.Painter(self.rp, s)
+        brush = jsonui.Painter(self.rp, s, [SAMPLES])                        # (Brot, Steak, Kabeljau … malt das Gerät aus Minecrafts eigenen Bildern)
         brush.paint(image, root)
         problems.update(brush.problems, jsonui.trouble)
         jsonui.trouble.clear()
