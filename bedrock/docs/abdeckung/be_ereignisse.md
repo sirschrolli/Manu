@@ -16,7 +16,7 @@
 | Neu in 3.3.8: Sandstürme und wandernde Dünen | fertig | Wen ein Monster jagt, verrät Bedrock nicht: Verirrt ist, wer weiter als acht Blöcke vom nächsten Spieler weg ist. (Im Schneesturm verirrt sich wie in Java niemand; nur der Yeti ist dort schneller.) |
 | Neu in 2.4.3: Dorffeste | fertig | Die Leckerei gibt es auch an jedem Mast. |
 | Neu in 2.4.2: Sternschnuppen und Meteoriten | fertig |  |
-| Neu in 2.4.1: Jahreszeiten | fertig | Die Farbe von Gras und Laub kann ein Addon zur Laufzeit nicht ändern: Dafür fallen im Herbst rote, orange und goldene Blätter, im Frühling Blüten. Im Winter schneit eigener Schnee, im Herbst in der Taiga Schneeregen. |
+| Neu in 2.4.1: Jahreszeiten | fertig | Die Farbe von Gras und Laub kann ein Addon zur Laufzeit nicht ändern: Dafür fallen im Herbst rote, orange und goldene Blätter, im Frühling Blüten. Im Winter schneit eigener Schnee, im Herbst in der Taiga Schneeregen. Seit 1.0.13 wie Java 1.1: 32 Tage je Jahreszeit (`events/calendar.js`, Regler im Spielleiter-Menü), und es taut überall um die Spieler (`events/thaw.js`) – so weit, wie das Land läuft: Auf einem Realm sieht man den Schnee in der Ferne noch, bis man auf etwa vier Chunks heran ist. |
 | Neu in 2.4.0: Blutmond | fertig | Dass die Monster die Hälfte weiter wittern, regelt ein Script (`mobs/scent.js`). |
 | Neu in 2.3.3: Vampire im Sarg | fertig | Ein schlafender wilder Vampir ist solange kein Wesen, sondern im Sarg vermerkt (er kann nicht verschwinden). |
 | Neu in 2.3.0: Marktstand und Blutpfad | teils | Der Blutpfad ist fertig (in der Chronik unter „Vampir“). Der Marktstand gehört zur Siedlung. |
