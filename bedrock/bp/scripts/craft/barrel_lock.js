@@ -116,10 +116,23 @@ function unpack(block) {
   for (const stack of stacks) drop(block, box.addItem(stack));
 }
 
-/** Bringt ein Schloss mit diesen Ziffern an. Falsch: Es ging nicht (jemand war schneller, das Schloss ist nicht mehr da, hier darf man nicht). */
+/** Schaut gerade ein anderer in dieses Fass? Den Deckel zuschlagen kann ihm kein Script, er behielte auch das verschlossene vor sich offen: Dann wartet das Schloss, bis er fertig ist. */
+function peeked(player, spot) {
+  for (const [id, own] of looking) {
+    if (id === player.id || !same(own, spot)) continue;
+    const other = world.getEntity(id), { x, y, z } = other?.isValid && other.dimension.id === spot.world ? other.location : { x: Infinity, y: 0, z: 0 };
+    if (Math.hypot(x - spot.x, y - spot.y, z - spot.z) < 12) {
+      note(player, "§c", t("kaw.lock.busy"));
+      return true;
+    }
+    looking.delete(id);                                                    // (er ging fort, und das Spiel sagte nichts)
+  }
+  return false;
+}
+/** Bringt ein Schloss mit diesen Ziffern an. Falsch: Es ging nicht (jemand war schneller oder schaut hinein, das Schloss ist nicht mehr da, hier darf man nicht). */
 export function lock(player, spot, pin) {
   const block = at(player, spot), slot = lockIn(player);
-  if (block?.typeId !== BARREL || !slot || !mayBuild(player, block)) return false;
+  if (block?.typeId !== BARREL || !slot || !mayBuild(player, block) || peeked(player, spot)) return false;
   unpack(block);
   opened(player, block, false);                                            // (liegt noch ein Zettel für geborgte Beute darin, wird er jetzt zu dieser Beute)
   swap(block, BlockPermutation.resolve(LOCKED, { [FACING]: block.permutation.getState("facing_direction") ?? 1 }));
@@ -138,18 +151,17 @@ function lockIn(player) {
   const { container } = player.getComponent("minecraft:inventory"), order = [player.selectedSlotIndex, ...Array(container.size).keys()];
   return order.map(i => container.getSlot(i)).find(slot => slot.hasItem() && slot.typeId === LOCK);
 }
-/** Nimmt das Schloss ab: Es steht wieder Minecrafts Fass da. Wer die PIN eben wusste oder gerade hineinschaut, für den gilt das nicht mehr – hier hängt vielleicht gleich ein anderes Schloss. */
+/** Nimmt das Schloss ab: Es steht wieder Minecrafts Fass da. Wer die PIN eben wusste, für den ist es damit wieder zu – hier hängt vielleicht gleich ein anderes Schloss. */
 export function unlock(block) {
   const here = spotOf(block);
   for (const [id, own] of ajar) if (same(own.spot, here)) ajar.delete(id);
-  for (const [id, spot] of looking) if (same(spot, here)) looking.delete(id);
   swap(block, BlockPermutation.resolve(BARREL, { facing_direction: block.permutation.getState(FACING) }));
 }
 
 // ------------------------------------------------------------------------------------------- Die PIN
 /** Wer zuletzt falsch lag: { count, last (Tick), spot: das Fass, wenn es immer dasselbe war }. Nur für die laufende Welt; nach PAUSE Ticks ist es vergessen. */
 const fails = new Map();
-/** Spieler -> { spot, until }: Für ihn steht dieses Fass gerade offen; Spieler -> Fass, in das er gerade schaut */
+/** Spieler -> { spot, until }: Für ihn steht dieses Fass gerade offen; Spieler -> Fass (mit oder ohne Schloss), in das er gerade schaut */
 const ajar = new Map(), looking = new Map();
 function failsOf(player) {
   const own = fails.get(player.id);
@@ -283,7 +295,7 @@ export function used(event) {
   soon(() => {
     if (!player.isValid || player.getGameMode() === GameMode.Spectator) return undefined;
     const there = at(player, spot);
-    if (fresh) return there?.typeId === BARREL && mayBuild(player, there) ? choose(player, spot) : undefined;
+    if (fresh) return there?.typeId === BARREL && mayBuild(player, there) && !peeked(player, spot) ? choose(player, spot) : undefined;
     if (!isLocked(there)) return undefined;
     if (!lockOf(there)) return unlock(there);                               // (ein Befehl stellte es hin: Es ist niemandes)
     return waits(player) ? patience(player) : enter(player, spot);
@@ -296,8 +308,9 @@ function lid(block, open) {
   block.setPermutation(block.permutation.withState(OPEN, open));
   sound(block.dimension, open ? "block.barrel.open" : "block.barrel.close", block.center(), { volume: 0.5, pitch: 0.95 });
 }
+const isBarrel = block => isLocked(block) || block?.typeId === BARREL;
 world.afterEvents.blockContainerOpened.subscribe(guard("Fass geht auf", ({ block, openSource: { entity: player } }) => {
-  if (!isLocked(block) || player?.typeId !== "minecraft:player") return;
+  if (!isBarrel(block) || player?.typeId !== "minecraft:player") return;
   const own = lockOf(block);
   if (own && !isAjar(player, block)) {
     // Auf irgendeinem Weg kam er ohne PIN hinein: Das Fass wird im selben Augenblick ein anderes und wieder dieses, und sein Fenster schließt sich
@@ -307,7 +320,7 @@ world.afterEvents.blockContainerOpened.subscribe(guard("Fass geht auf", ({ block
     memory(block).set("lock", own);
     return;
   }
-  ajar.delete(player.id);                                                  // (einmal: Das nächste Öffnen fragt wieder)
+  if (isLocked(block)) ajar.delete(player.id);                             // (einmal: Das nächste Öffnen fragt wieder)
   looking.set(player.id, spotOf(block));
   lid(block, true);
 }));
@@ -318,7 +331,7 @@ function closes(id, block) {
   if (block && ![...looking.values()].some(other => same(other, spot))) lid(block, false);
 }
 world.afterEvents.blockContainerClosed.subscribe(guard("Fass geht zu", ({ block, closeSource: { entity: player } }) => {
-  if (player && isLocked(block)) closes(player.id, block);
+  if (player && isBarrel(block)) closes(player.id, block);
 }));
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   const spot = looking.get(playerId);

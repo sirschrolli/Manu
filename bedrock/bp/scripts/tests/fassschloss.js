@@ -182,7 +182,7 @@ probe("schloss_umzug", async ({ ok, equal, player, dimension, at, wait }) => {
 
 probe("schloss_zu_zweit", async ({ ok, equal, player, dimension, at, wait }) => {
   // Zwei zugleich am selben Fass: Einer tippt noch, während der andere das Schloss abnimmt oder schneller ist
-  const { me } = await player(), { me: friend } = await player(), spot = { x: at.x + 2, y: at.y, z: at.z + 2 }, block = () => dimension.getBlock(spot), mine = me.getComponent("minecraft:inventory").container, theirs = friend.getComponent("minecraft:inventory").container;
+  const { me } = await player(), { me: friend, act: does } = await player(), spot = { x: at.x + 2, y: at.y, z: at.z + 2 }, block = () => dimension.getBlock(spot), mine = me.getComponent("minecraft:inventory").container, theirs = friend.getComponent("minecraft:inventory").container;
   const home = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, later = (ticks, value) => wait(ticks).then(() => value), click = who => used({ player: who, block: block(), itemStack: who.getComponent("minecraft:inventory").container.getItem(0), isFirstEvent: true, cancel: false });
   const locks = () => (inBag(mine).barrel_lock ?? 0) + (inBag(theirs).barrel_lock ?? 0), rest = () => [inBag(bagOf(block())), near(dimension, spot).length];
   for (const who of [me, friend]) {
@@ -234,6 +234,19 @@ probe("schloss_zu_zweit", async ({ ok, equal, player, dimension, at, wait }) => 
   click(friend);
   await wait(30);
   equal([block().typeId, lockOf(block())?.owner === me.id, lockOf(block())?.pin, locks(), rest()], [LOCKED, true, PIN, 1, [{ diamond: 40 }, 0]], "zwei verschließen zugleich");
+  // Der Freund schaut in ein offenes Fass: Solange lässt es sich nicht verschließen – sonst behielte er das verschlossene vor sich offen
+  unlock(block());
+  mine.setItem(0, new ItemStack(LOCK));
+  await wait(2);
+  await does("interactBlock", spot, "North");
+  await wait(6);
+  answers(me, [...PINS, 11]);
+  click(me);
+  await wait(20);
+  equal([block().typeId, lock(me, spotIn(dimension, spot), PIN), inBag(mine).barrel_lock], [BARREL, false, 1], "solange jemand hineinschaut, wartet das Schloss");
+  await does("leave");
+  await wait(5);
+  equal([lock(me, spotIn(dimension, spot), PIN), block().typeId, inBag(bagOf(block()))], [true, LOCKED, { diamond: 40 }], "danach geht es");
   block().setType("minecraft:air");
   for (const entity of near(dimension, spot, 12)) entity.remove();
 }, { seconds: 60 });
@@ -538,7 +551,8 @@ probe("schloss_pin", async ({ ok, equal, player, dimension, at, wait }) => {
     answers(me, windows === "plain" ? [["4709"], 1] : [3, 6, ZERO, 8, OFF]);
     equal([await click(undefined, 30), block().typeId, inBag(bagOf(block())), inBag(bag).barrel_lock], [true, BARREL, { diamond: 12 }, 3], `${windows}: Schloss abgenommen`);
     ok(told("lock.kingdomsatwar.removed"), `${windows}: keine Meldung beim Abnehmen`);
-    said.length = 0;
+    await act("leave");
+    await wait(5);
   }
   hears[0].unsubscribe(up);
   hears[1].unsubscribe(down);
