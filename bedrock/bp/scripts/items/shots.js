@@ -282,6 +282,8 @@ kind([`${MOD}ice_chunk`, `${MOD}gladiator_net`, TRIDENT], { spawn: begin });
 // ------------------------------------------------------------------------------------------------ Geworfene Waffen sind Einzelstücke (Java: ThrownGear)
 /** Minecrafts eigener Dreizack verrät nicht, was an ihm hängt (Name, Verzauberungen, Abnutzung): Wir merken es uns beim Wurf. */
 const PLAIN = "minecraft:thrown_trident";
+/** So schnell (Blöcke je Tick) prallt er höchstens ab: Treffen kann er seinen Werfer hier nicht, und mit den vier, mit denen er kommt, flöge er vierzig Blöcke weit über ihn hinaus. */
+const BOUNCE = 1.4;
 kind(PLAIN, {
   spawn(shot) {
     const owner = ownerOf(shot), stack = isPlayer(owner) ? used.get(owner.id) : undefined;
@@ -316,7 +318,7 @@ export function deflect(shot, by, from, dir, speed) {
     if (!entity.isValid) return entity;
     entity.teleport(from, { keepVelocity: false });
     entity.clearVelocity();
-    entity.applyImpulse(mul(dir, speed));
+    entity.applyImpulse(mul(dir, Math.min(speed, BOUNCE)));
     return entity;
   }
   if (entity.isValid) entity.remove();

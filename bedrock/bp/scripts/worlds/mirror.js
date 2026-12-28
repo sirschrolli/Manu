@@ -7,7 +7,7 @@ import { alive } from "../core/combat.js";
 import { everyoneIn } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
 import { handy } from "../core/handy.js";
-import { dismount } from "../core/riding.js";
+import { dismount, offShoulders } from "../core/riding.js";
 import { book } from "../core/store.js";
 import { actionbar, t } from "../core/text.js";
 import { every, guard, soon } from "../core/time.js";
@@ -74,7 +74,12 @@ async function enter(player, block) {
   const realm = world.getDimension(REALM), goal = from(hall, ARRIVAL, 0.5);
   await veiled(player, (async () => {
     if (!hall.built) await raiseHall(hall, realm);
-    await docked(realm, goal, () => player.isValid && (dismount(player), player.teleport({ ...goal, y: FLOOR }, { dimension: realm, rotation: { x: 0, y: 180 } })));
+    await docked(realm, goal, async () => {
+      if (player.isValid) await offShoulders(player);
+      if (!player.isValid) return;
+      dismount(player);
+      player.teleport({ ...goal, y: FLOOR }, { dimension: realm, rotation: { x: 0, y: 180 } });
+    });
   })(), { to: "mirror" });
   await system.waitTicks(20);
   if (!player.isValid) return;
@@ -85,8 +90,9 @@ async function leave(player) {
   const hall = hallAt(player.location.x), back = hall?.back[player.id], spawn = world.getDefaultSpawnLocation();
   const goal = back ?? { d: "minecraft:overworld", x: spawn.x + 0.5, y: undefined, z: spawn.z + 0.5, yaw: 0 }, dimension = world.getDimension(goal.d);
   sound(player.dimension, "AMETHYST_BLOCK_RESONATE", player.location, { volume: 1.2, pitch: 1.2 });
-  await veiled(player, docked(dimension, goal, () => {
+  await veiled(player, docked(dimension, goal, async () => {
     const y = goal.y ?? (dimension.getTopmostBlock({ x: Math.floor(goal.x), z: Math.floor(goal.z) })?.y ?? 100) + 1;
+    if (player.isValid) await offShoulders(player);
     if (!player.isValid) return;
     dismount(player);
     player.teleport({ x: goal.x, y, z: goal.z }, { dimension, rotation: { x: 0, y: goal.yaw } });

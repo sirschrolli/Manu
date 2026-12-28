@@ -31,7 +31,7 @@ import { every, guard, later, report } from "../../core/time.js";
 import { flat } from "../../core/vec.js";
 import { thrownGear } from "../../items/shots.js";
 import { isFirm } from "../../world/ground.js";
-import { dismount, offShoulders } from "../../core/riding.js";
+import { dismount, lightly, offShoulders } from "../../core/riding.js";
 import { NotNow } from "../../world/load.js";
 import { homeward } from "../../worlds/arrive.js";
 import { veiled } from "../../worlds/curtain.js";
@@ -169,7 +169,6 @@ function veil(player, hold = 1) {
 function enter(fight, entity, at, isPlayer) {
   if (!entity.isValid) return;                           // während des Aufbaus gegangen oder gefallen
   dismount(entity);                                      // (sonst zöge ihn das Reittier zurück, und er stünde nicht auf der Bühne: Der Kampf wäre nach einem Augenblick wieder aus)
-  if (isPlayer) offShoulders(entity);
   const to = place(fight), { x, y, z } = entity.location;
   fight.fighters = fight.fighters.filter(f => f.id !== entity.id);
   fight.fighters.push({ id: entity.id, name: isPlayer ? entity.name : undefined, player: isPlayer, dimension: entity.dimension.id, x, y, z, yaw: entity.getRotation().y });
@@ -208,6 +207,7 @@ export async function startArena(options) {
       const to = place(fight);
       let players = [];
       await withArea(to, fight.center, 32, async () => {
+        await Promise.all(who().map(offShoulders));            // (Papageien bleiben daheim: Solange einer auf der Schulter sitzt, lässt das Spiel niemanden hinüber)
         players = who();
         if (!players.length) return;
         const men = troops(players);
@@ -261,6 +261,7 @@ export async function joinArena(fight, player) {
   if (other && other !== fight || drawn.has(player.id)) return false;
   const to = place(fight);
   await withArea(to, fight.center, 24, async () => {
+    if (player.isValid) await offShoulders(player);
     // (jede halbe Sekunde wird gefragt, wer noch dort steht: Vielleicht ist er inzwischen schon hier)
     if (!player.isValid || fight.ending || !fighter(player) || inside(player, fight)) return;
     veil(player, 0.6);
@@ -420,11 +421,11 @@ on("boss_transformed", ({ from, to }) => {
 });
 
 // ------------------------------------------------------------------------------------------------------------ Ende
-function sendHome(player, entry) {
+const sendHome = (player, entry) => lightly(player, () => {
   dismount(player);
   player.clearVelocity?.();
   player.teleport({ x: entry.x, y: entry.y, z: entry.z }, { dimension: world.getDimension(entry.dimension), rotation: { x: 0, y: entry.yaw } });
-}
+});
 
 /** Beendet einen Kampf: Sieg (alle samt Beute zurück) oder Niederlage (der Boss verschwindet, der Hort ruht wieder). */
 export async function finish(fight, won) {

@@ -39,7 +39,7 @@ export function setGrade(stack, grade) {
 export const forgeable = stack => single(stack) && !!materials(stack) && (isWeapon(stack) || isTool(stack) || !!armorSlot(stack));
 
 // ------------------------------------------------------------------------------------------- der Takt
-/** So lange (Millisekunden) braucht der Zeiger bei jedem Schlag über die Leiste. Langsamer als in Java (dort 1,2 bis 0,6 Sekunden): Der Schlag geht übers Netz. */
+/** So lange (Millisekunden) braucht der Zeiger bei jedem Schlag über die Leiste (in Java seit 1.1 fast ebenso lange: 1667 bis 1000). */
 const TIMES = [1600, 1350, 1150, 1000, 900];                          // dieselben in tools/kaw/spiele.py (FORGE_TIMES)
 const CHANNEL = 176;                                                  // so viele Bildpunkte hat die Bahn: Was zählt, ist genau das, was man sieht
 const PAUSE = 10, LAST = 14;
@@ -51,8 +51,9 @@ export function rhythm({ ease = 1, struck, holds, id = "" } = {}) {
   // halbe Breiten: gut und – golden in der Mitte – meisterhaft
   // seit wann der Zeiger läuft und von welcher Seite; der wievielte Lauf es ist; meisterhafte Schläge in Folge; wo der Zeiger des Geräts war, als der Schlag ankam
   let from, side = 0, beat = 0, place = 0, rest = 0, wide = 1, run = 0, shown = 0;
-  // (Die goldene Mitte bleibt gleich breit, schwerer macht sie schon das Tempo. In Java schrumpft sie von 0,034 auf 0,022; damit gelang über einen Realm einem mittleren Spieler,
-  // der auf 55 Millisekunden genau trifft, eins von sieben legendären Stücken. So ist es jedes zweite, einem ungeübten jedes achte.)
+  // (Die goldene Mitte bleibt gleich breit, schwerer macht sie schon das Tempo. Einem mittleren Spieler, der auf 55 Millisekunden genau trifft, gelingt so über einen Realm jedes zweite
+  // legendäre Stück, einem ungeübten jedes achte. In Java ist sie seit 1.1 breiter, 0,068 bis 0,060, und es sind gut vier von zehn: Hier zählt dafür die beste von drei Stellen des Ticks, in
+  // dem er drückte, und auf einem langen Weg zum Server werden die Felder breiter.)
   const good = n => clamp(Math.round((0.12 - 0.012 * n) * ease * wide * CHANNEL), 6, 40) / CHANNEL, best = () => clamp(Math.round(0.046 * ease * wide * CHANNEL), 3, 20) / CHANNEL;
   const n = () => Math.min(hits.length - (rest ? 1 : 0), STRIKES - 1), time = () => TIMES[n()];
   /** Wo steht der Zeiger zu diesem Zeitpunkt, und wohin läuft er? */

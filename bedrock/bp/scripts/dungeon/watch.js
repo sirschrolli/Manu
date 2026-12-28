@@ -4,7 +4,7 @@ import { InputButton, system, world } from "@minecraft/server";
 import { ask, emit } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { confirm } from "../core/menu.js";
-import { dismount } from "../core/riding.js";
+import { dismount, lightly } from "../core/riding.js";
 import { gone, mark } from "../core/screen.js";
 import { standNear } from "../core/walk.js";
 import { actionbar, t } from "../core/text.js";
@@ -66,12 +66,14 @@ export function begin(player, dungeon) {
   player.setDynamicProperty(NOTE, JSON.stringify({ n: dungeon.index, mode: player.getGameMode() }));
   // (er steht vor dem Schlund: Dorthin kehrt er zurück, ob er nun aufhört zuzusehen oder am Schrein wieder mitspielt)
   if (!dungeon.returnOf(player)) dungeon.remember(player, { d: player.dimension.id, ...player.location, yaw: player.getRotation().y });
-  dismount(player);
-  player.setGameMode("Spectator");
-  player.teleport(first.getHeadLocation(), { dimension: dungeon.dimension });
-  watchers.set(player.id, { player, dungeon, target: first, mode: "Survival", sneaks: true, jumps: true, turn: 0 });
-  say(player, "§7", "watch_begin");
-  running ??= system.runInterval(guard("Zusehen", follow), 2);
+  lightly(player, () => {
+    dismount(player);
+    player.setGameMode("Spectator");
+    player.teleport(first.isValid ? first.getHeadLocation() : player.location, { dimension: first.isValid ? dungeon.dimension : player.dimension });
+    watchers.set(player.id, { player, dungeon, target: first, mode: "Survival", sneaks: true, jumps: true, turn: 0 });
+    say(player, "§7", "watch_begin");
+    running ??= system.runInterval(guard("Zusehen", follow), 2);
+  });
   return true;
 }
 const pressed = (player, button) => player.inputInfo.getButtonState(button) === "Pressed";

@@ -2,7 +2,7 @@
 // nichts, wird eine kleine Plattform gelegt.
 import { system } from "@minecraft/server";
 import { ask } from "../core/bus.js";
-import { dismount } from "../core/riding.js";
+import { dismount, offShoulders } from "../core/riding.js";
 import { isFirm } from "../world/ground.js";
 import { withLoaded } from "../world/load.js";
 
@@ -41,6 +41,7 @@ function platform(dimension, x, z) {
 }
 
 async function arrive(player, dimension, spot) {
+  if (player.isValid) await offShoulders(player);
   if (!player.isValid) return;
   dismount(player);
   player.teleport(spot, { dimension });

@@ -9,7 +9,7 @@ import { alive, effect, hurt } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
 import { everyone } from "../core/everyone.js";
 import { soundTo } from "../core/fx.js";
-import { dismount } from "../core/riding.js";
+import { dismount, offShoulders } from "../core/riding.js";
 import { actionbar, t, tell } from "../core/text.js";
 import { every, guard, report } from "../core/time.js";
 import { footing } from "../world/ground.js";
@@ -183,6 +183,7 @@ export async function travel(player, name, at = player.location, { prepare, ther
         watcher?.(who, "Land");
         if (spot.raft && !prepare) raft(realm, dimension, spot);
         const goal = (await prepare?.(dimension, spot)) ?? spot;
+        if (player.isValid && !lost) await offShoulders(player);
         if (!player.isValid || lost) return goal;
         watcher?.(who, "Tor");
         mist(player, realm, goal.x, goal.z, goal.y);
@@ -215,6 +216,7 @@ export async function crossing(player, dimension, at, prepare) {
   try {
     const goal = await veiled(player, docked(dimension, at, async () => {
       const spot = await prepare(dimension, at);
+      if (player.isValid && spot) await offShoulders(player);
       if (!player.isValid || !spot) return undefined;
       dismount(player);
       player.teleport(spot, { dimension, rotation: { x: 0, y: spot.yaw ?? player.getRotation().y } });
