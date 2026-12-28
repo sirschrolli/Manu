@@ -53,7 +53,9 @@ probe("Essen nur an den Kochstellen", async ({ ok, equal, player, dimension, at,
     await wait(2);
     for (const item of dimension.getEntities({ type: "minecraft:item" })) item.remove();
   }
-  equal([...made].filter(([name, out]) => !name.startsWith("bleibt") && out.length), [], `${rows.length - STAYS.length} Essensrezepte an der Werkbank`);
+  // (aus dem Weizen einer Semmel darf an der Werkbank Mehl werden – Essen nicht)
+  const food = new Set(HOME.map(d => d.item));
+  equal([...made].filter(([name, out]) => !name.startsWith("bleibt") && out.some(what => food.has(what.split("×")[0]))), [], `${rows.length - STAYS.length} Essensrezepte an der Werkbank`);
   STAYS.forEach(([grid, want], i) => {
     const out = made.get(`bleibt ${i}`)[0] ?? "nichts";
     ok(want instanceof RegExp ? want.test(out) : out === want, `${grid.filter(Boolean)} gibt ${out} statt ${want}`);
