@@ -1,11 +1,11 @@
 // Schrollis Handwerkszeug: Gestalt und Maße, Schweben und Schreiten, Strahlen, Speere, Säulen und Ringe aus Licht – und seine Stimme. Die Künste selbst
 // stehen in schrolli_himmel.js (Luft), schrolli_klinge.js (Boden), schrolli_wahr.js und schrolli_sonne.js (Wahre Gestalt, der Allmächtige).
 // Zeiten in Ticks seit Beginn der Kunst, wie in Java (SchrolliAttacks).
-import { attack, bossCard, fx, height, middle, midst, over, segmentDistance, stands, unit, wrap } from "../core/index.js";
+import { attack, bossCard, fx, height, middle, midst, segmentDistance, stands, unit, wrap } from "../core/index.js";
 import { scene } from "../../core/screen.js";
 import { join, t, tell, title } from "../../core/text.js";
 import { dist, flat, lerp, rand, randInt } from "../../core/vec.js";
-import { conceal, flash, groundWave } from "./common.js";
+import { conceal, crescent, flash, groundWave } from "./common.js";
 import { dart, prop, propsOf } from "./props.js";
 
 export const VOICE = "kingdomsatwar:entity.schrolli";
@@ -164,11 +164,10 @@ export const glare = (boss, p, color, size = 4, ticks = 7) => flash(boss.dimensi
 export const circle = (boss, p, radius, ticks, color) => fx.circle(boss.dimension, p, radius, ticks, { color: HEX[color] });
 /** Staub vom Boden, im Kreis. */
 export const dust = (boss, p, radius, n = 16) => fx.ring(boss.dimension, "dust", raised(p, 0.2), radius, { n, grow: 3, up: 1.5, size: 0.5, ticks: 16 });
-/** Ein Riss läuft über den Boden: ein gezackter Spalt, in dem Licht glüht. */
-export function fissure(boss, a, b, color, width = 1, ticks = 40) {
-  const d = flat(a, b), n = Math.max(2, Math.min(10, Math.round(d / 3.2)));
-  fx.line(boss.dimension, "glow", raised(a, 0.12), raised(b, 0.12), { n: d * 3, spread: width * 0.22, size: 0.32 * width, ticks, up: 0.1, color: HEX[color] });
-  for (let i = 0; i < n; i++) fx.flat(boss.dimension, "cracks", lerp(a, b, (i + 0.5) / n), width * 1.5, width * 1.7, ticks, { color: HEX[color], alpha: 0.95, angle: randInt(0, 360) });
+/** Ein Riss läuft über den Boden: ein gezackter Spalt, in dem Licht glüht. Nach `late` Ticks reißt er auf; bis dahin zeigt ihn nur ein Streif aus Funken. */
+export function fissure(boss, a, b, color, width = 1, ticks = 40, late = 0) {
+  fx.fissure(boss.dimension, raised(a, 0.05), raised(b, 0.05), ticks, { color: HEX[color], width, late, ground: p => boss.ground(p, 3, 6)?.y });
+  fx.line(boss.dimension, "glow", raised(a, 0.12), raised(b, 0.12), { n: flat(a, b), spread: width * 0.3, size: 0.22, ticks: late ? late + 6 : 20, up: 0.6, color: HEX[color] });
 }
 
 // ---------------------------------------------------------------------------------------------------------------- Licht, das trifft
@@ -327,34 +326,8 @@ export function falling(boss, mark, { look = STAR, size = 1, height = 30, speed 
   return ticks;
 }
 /** Eine Sichel aus Licht gleitet über den Boden (springen!). `span`: Breite. */
-const BULGE = 1.1;
-export function sickle(boss, from, yaw, { span = 8, speed = 0.85, life = 34, damage = 14, color = HOLY } = {}) {
-  const f = dirOf(yaw), side = { x: -f.z, z: f.x }, half = span / 2, struck = new Set();
-  const p = prop(boss, "lichtsichel", from, {
-    kind: "sichel", life, yaw,
-    tick(q, i) {
-      const c = boss.ground({ x: q.at.x + f.x * speed, y: q.at.y, z: q.at.z + f.z * speed }, 2, 6);
-      q.go(raised(c, 0.1));
-      if (i % 3 === 0) {
-        const x = rand(-0.9, 0.9), s = BULGE * (1 - x * x) - 0.2;
-        fx.burst(q.dimension, "star", { x: c.x + side.x * x * half + f.x * s, y: c.y + 0.8, z: c.z + side.z * x * half + f.z * s }, { n: 2, radius: 0.2, speed: 0.5, size: 0.24, ticks: 14, color: HEX[color] });
-      }
-      if (i < fx.DELAY) return;
-      const seen = { x: c.x - f.x * speed * fx.DELAY, y: c.y, z: c.z - f.z * speed * fx.DELAY };           // (sie trifft, wo man sie sieht)
-      for (const e of boss.around(seen, half + 1.6, 2.2)) {
-        const l = e.location, rx = l.x - seen.x, rz = l.z - seen.z, across = rx * side.x + rz * side.z, up = l.y - c.y;
-        if (struck.has(e.id) || Math.abs(across) > half + 0.3 || up < -1 || over(e, c.y, 1.1)) continue;
-        const x = Math.max(-1, Math.min(1, across / half)), ahead = rx * f.x + rz * f.z - BULGE * (1 - x * x);
-        if (ahead < -1.2 || ahead > 0.8) continue;
-        boss.hit([e], { damage, cause: "magic", once: struck });
-        boss.fling(e, { x: f.x * 0.6, y: 0.35, z: f.z * 0.6 });
-      }
-    },
-  });
-  if (!p) return;
-  if (color) p.look(color);
-  p.entity.setProperty("kingdomsatwar:size", span / 8);
-}
+export const sickle = (boss, from, yaw, { span = 8, speed = 0.85, life = 34, damage = 14, color = HOLY } = {}) =>
+  crescent(boss, from, dirOf(yaw), { span, speed, life, damage, color: HEX[color], push: [0.6, 0.35] });
 /** Die Spur eines Hiebs: Bogen aus Licht vor ihm. `tilt`: Neigung in Grad (positiv: rechts hoch, links tief), `right`: Er kommt von rechts. */
 export function trail(boss, { yaw = boss.yaw, tilt = 0, right = true, size = 1, up = 3.2, color } = {}) {
   const p = prop(boss, "lichthieb", at(boss, 0, up, 0), { kind: "hieb", life: 7, yaw });

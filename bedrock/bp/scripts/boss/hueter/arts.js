@@ -65,7 +65,7 @@ export const rift = (name, look, { shape = "spike", tint = look.color, size = 1,
     run.from = boss.ground(boss.pos, 2, 4);
     run.once = new Set();
     const end = segments * 2 + 1, at = far => ({ x: run.from.x + run.dir.x * far, y: run.from.y + 0.14, z: run.from.z + run.dir.z * far });
-    fx.line(boss.dimension, "glow", at(1.2), at(end), { n: end * 2.2, color: look.color, size: 0.18, spread: 0.5, ticks: OPEN + segments });
+    fx.fissure(boss.dimension, at(1.2), at(end), OPEN + segments * 2 + 8, { color: look.color, width: 0.7, late: 3, ground: p => footing(boss, p)?.y });
     play(boss, look.charge);
   },
   tick(boss, target, t, run) {
@@ -74,12 +74,11 @@ export const rift = (name, look, { shape = "spike", tint = look.color, size = 1,
       return footing(boss, p) ?? p;
     };
     if (t < OPEN) {
-      // der Riss öffnet sich Stück um Stück
+      // aus dem offenen Riss steigen Funken
       const k = Math.floor(t * segments / OPEN);
       if (k !== run.open) {
         run.open = k;
         const g = spot(k);
-        fx.flat(dimension, "cracks", g, 0.8, 1.5, OPEN + segments * 2 - t + 6, { color: look.color, angle: rand(0, 360) });
         sparks(boss, look, { ...g, y: g.y + 0.2 }, { n: 3, radius: 0.4, speed: 1 });
       }
       return;
@@ -131,7 +130,8 @@ export const barrage = (name, look, { impact = "pillar", tint = look.color, coun
 export const vortex = (name, look, { radius = 9, pull = 20, strength = 0.18, damage, hit, ...more }) => attack({
   name, ticks: pull + 12, turn: pull, ...common(more, { near: 2.5, far: radius }),
   start(boss) {
-    fx.flat(boss.dimension, "swirl", boss.ground(boss.pos, 2, 4), radius, radius * 0.5, pull + 4, { color: look.color, spin: -300, alpha: 0.8 });
+    fx.vortex(boss.dimension, { x: boss.pos.x, y: boss.pos.y + boss.body.height * 0.5, z: boss.pos.z }, Math.min(3.5, radius * 0.35), pull + 8, look.color);
+    fx.flat(boss.dimension, "swirl", boss.ground(boss.pos, 2, 4), radius, radius * 0.5, pull + 4, { color: look.color, spin: -300, alpha: 0.6 });
     fx.circle(boss.dimension, boss.ground(boss.pos, 2, 4), 3.2, pull, { color: look.color });
     play(boss, look.charge);
   },

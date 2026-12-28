@@ -2,7 +2,8 @@
 
   kingdomsatwar:spell_fx          was plastisch aus dem Boden bricht oder rollt, aus den Modellen der Java-Mod: Felsspitzen im Kreis, Eiskristalle im Hauch,
                                   Eiskerker, Ranken, Flutwelle, dazu Mondkristalle, Korallen, Steinfaust und Giftblüte der Bosse und der Bebenring, eine niedrige
-                                  leuchtende Wand, die über den Boden nach außen läuft (jede Druckwelle in Java), Netz der Spinnen, Zahnrad des Uhrwerks, eiserner Käfig. Ein Wesen je Zauber, nicht eines
+                                  leuchtende Wand, die über den Boden nach außen läuft (jede Druckwelle in Java), Netz der Spinnen, Zahnrad des Uhrwerks, eiserner Käfig, der glühende Riss
+                                  im Boden, das Schwarze Loch, die vier kreisenden Strahlen des Zorns und die Sichel aus Licht. Ein Wesen je Zauber, nicht eines
                                   je Spitze: Wo jede steht und wie hoch dort der Boden ist, bekommt es als Zahlen (bp/scripts/core/shapes.js); Wachsen, Wiegen und
                                   Versinken rechnet das Gerät allein.
   kingdomsatwar:spell_projectile  Phönix (0), Frostlanze (1) und Feuerblitz (2): fliegen mit der Spitze voran, der Phönix schlägt mit den Schwingen
@@ -30,6 +31,8 @@ P = lambda name: f"query.property('{MOD}:{name}')"
 SPELL = "entity/spell/{0}/{0}"
 #: So viele Felsspitzen und Kristalle trägt das Modell; so weit reicht die Verschiebung nach oben und unten (halbe Blöcke, siehe core/shapes.js)
 SPIKES, CRYSTALS, VINES = 12, 9, 3
+#: Ein Riss im Boden: aus so vielen Stücken, jedes so lang (Blöcke; dieselben Zahlen stehen in core/shapes.js)
+CRACKS, CRACK = 8, 2.4
 #: Schwankung von Winkel (Grad) und Seite (Anteil des Abstands): dieselben Zahlen stehen in core/shapes.js
 jitter = lambda i: rig.rnd(9 * math.sin(math.radians(i * 137)), 2)
 aside = lambda i: rig.rnd(0.25 * math.sin(math.radians(i * 97 + 40)), 3)
@@ -111,11 +114,18 @@ def floor(i) -> str:
     return f"(math.mod(math.floor(variable.h{i // 6} / {8 ** (i % 6)}), 8) - 4) * 8"
 
 
+def tinted(pale=0.0, alpha=1.0) -> dict:
+    """Für den Zeichner: Es leuchtet von selbst, in der Farbe des Zaubers. `pale`: so viel Weiß ist darin, `alpha`: Deckkraft."""
+    return {"ignore_lighting": True, "overlay_color": {"r": 0.0, "g": 0.0, "b": 0.0, "a": 0.0},
+            "color": {**{k: f"variable.{v} * {rig.rnd(1 - pale)} + {rig.rnd(pale)}" if pale else f"variable.{v}" for k, v in (("r", "rot"), ("g", "gruen"), ("b", "blau"))}, "a": alpha}}
+
+
 class Forms:
     """Die Gestalten von spell_fx: Name -> Knochen, Bild, Bewegung, Zeichner."""
 
     def __init__(self, ctx):
         self.ctx, self.shapes, self.moves, self.renders, self.textures = ctx, [], {}, {}, {}
+        self.before = []                # Rechnungen vor jedem Bild, die nur eine Gestalt braucht
 
     def add(self, name, bones, size, wide, high, picture, material, moves, like=None, **controller) -> None:
         """Eine Gestalt mehr; `like`: Sie sieht aus wie eine frühere und bewegt sich nur anders."""
@@ -349,26 +359,144 @@ class Forms:
     def hoop(self) -> None:
         sides, wall = 40, 0.9 * 16
         beam = load(self.ctx, "entity/spell/beam")[..., 0].T[::-1]                      # Zeilen: die Höhe der Wand, Spalten: rings herum
-        flicker = 0.86 + 0.14 * np.sin(np.arange(beam.shape[1]) * 2 * np.pi * 5 / beam.shape[1] + 1) * np.sin(np.arange(beam.shape[1]) * 2 * np.pi * 3 / beam.shape[1])
-        band = np.clip(beam * flicker, 0, 1) ** 0.75
-        picture = np.dstack([np.ones((*band.shape, 3)), band])
-        high, long = band.shape
+        high, long = beam.shape
+        turn = np.arange(long) * 2 * np.pi / long
+        flicker = 0.86 + 0.14 * np.sin(turn * 5 + 1) * np.sin(turn * 3)
+        # der Kern züngelt: mal schmal, mal bis an den Rand seines Bandes
+        up, reach = np.abs((np.arange(high) + 0.5) / high * 2 - 1)[:, None], 0.42 + 0.2 * np.sin(turn * 7 + 2) * np.sin(turn * 4 + 1) + 0.12 * np.sin(turn * 13)
         wide = 2 * 16 * math.tan(math.pi / sides) * 1.015
-        cubes = {}
-        for part, low, top in (("schein", 0, wall * 1.35), ("kern", wall * 0.15, wall * 0.85)):
-            cubes[part] = [{"origin": rig.vec(-wide / 2, low, -16), "size": rig.vec(wide, top - low, 0), "pivot": [0, 0, 0], "rotation": rig.vec(0, i * 360 / sides, 0), "uv": {
-                "north": {"uv": rig.vec(i * long / sides, 0), "uv_size": rig.vec(long / sides, high)}, "south": {"uv": rig.vec((i + 1) * long / sides, 0), "uv_size": rig.vec(-long / sides, high)}}} for i in range(sides)]
+        band = lambda low, top, r: [{"origin": rig.vec(-wide / 2, low, -r), "size": rig.vec(wide, top - low, 0), "pivot": [0, 0, 0], "rotation": rig.vec(0, i * 360 / sides, 0), "uv": {
+            "north": {"uv": rig.vec(i * long / sides, 0), "uv_size": rig.vec(long / sides, high)}, "south": {"uv": rig.vec((i + 1) * long / sides, 0), "uv_size": rig.vec(-long / sides, high)}}} for i in range(sides)]
         far = "math.lerp(variable.s, variable.weit * 0.0625, math.clamp(variable.t / variable.life, 0.0, 1.0))"
-        colour = lambda part, strength: {"part_visibility": [{part: False}], "ignore_lighting": True, "overlay_color": {"r": 0.0, "g": 0.0, "b": 0.0, "a": 0.0}, "color": {
-            **{k: f"variable.{v}" if strength < 1 else f"variable.{v} * 0.35 + 0.65" for k, v in {"r": "rot", "g": "gruen", "b": "blau"}.items()}, "a": f"variable.wand * {strength}"}}
-        self.add("beben", [bone("beben", "root"), bone("schein", "beben", cubes=cubes["schein"]), bone("kern", "beben", cubes=cubes["kern"])], (long, high), 128, 5, picture, GLASSY, {
-            "beben": {"scale": [far, "variable.takt * (0.4 + 0.6 * variable.wand)", far]}, "schein": {"rotation": [0, "variable.t * 2.5", 0]}, "kern": {"rotation": [0, "variable.t * -4.0", 0]}}, **colour("kern", 0.75))
-        self.renders["beben_kern"] = (self.renders["beben"][0], GLASSY, colour("schein", 1.0), "beben")
+        self.add("beben", [bone("beben", "root"), bone("schein", "beben", cubes=band(0, wall * 1.35, 16))], (long, high), 128, 5, white(np.clip(beam * flicker, 0, 1) ** 0.75), GLASSY, {
+            "beben": {"scale": [far, "variable.takt * (0.4 + 0.6 * variable.wand)", far]}, "schein": {"rotation": [0, "variable.t * 2.5", 0]},
+            "kern": {"rotation": [0, "variable.t * -4.0", 0], "scale": [1, "variable.wand", 1]}}, **tinted(0, "variable.wand"))
+        # (der Kern steht innen und außen ein Stück vor dem Schein: In derselben Ebene flackerten beide am Gerät)
+        core = [cube for r in (15.7, 16.3) for cube in band(wall * 0.2, wall * 0.8, r)]
+        self.core("beben", [bone("beben", "root"), bone("kern", "beben", (0, wall * 0.5, 0), cubes=core)], (long, high), 128, 5, white((up < reach) * 1.0), 0.7)
+
+    # ---------------------------------------------------------------- Auf demselben Leib darf nur EINE durchscheinende Schicht liegen (schichten.py: Die zweite fiele am Gerät durch oder verschwände). Was gleißt, ist
+    # darum ein fester Kern mit eigenem Modell: Er kommt zuerst, fast weiß, und der Schein in der Farbe des Zaubers legt sich um ihn. Beide bewegt dieselbe Bewegung.
+    def core(self, form, bones, size, wide, high, picture, pale=0.65, **more) -> None:
+        name = f"{form}_kern"
+        self.shapes.append(geometry(f"spell_fx.{name}", [bone("root"), *bones], size, wide, high))
+        self.textures[name] = save(self.ctx, f"entity/spell_fx_{name}", picture)
+        self.renders[name] = (self.renders[form][0], CUTOUT, {**tinted(pale), **more}, name)
+
+    # ---------------------------------------------------------------- Riss im Boden (FISSURE): ein dunkler, gezackter Spalt, an beiden Enden spitz, in dem Licht glüht; er reißt vom Ursprung her auf (`takt`: nach
+    # so vielen Ticks) und schließt sich wieder. Er besteht aus Stücken: Wie viele es sind und wie lang jedes wird, sagt das Script.
+    def crack(self) -> None:
+        rng, step, dark = np.random.default_rng(5), CRACK * 16 / 3, np.array([20, 6, 31]) / 255
+        across, y = np.abs((np.arange(16) + 0.5) / 8 - 1)[None], np.arange(32)[:, None] / 32 * 2 * np.pi
+        flow = 0.86 + 0.14 * np.sin(y * 3 + 1) * np.sin(y * 2)
+        glow = (np.clip(1.08 - across / 0.86, 0, 1) ** 0.9 * flow)[..., None]
+        gap = np.dstack([dark * (1 - glow) + glow, np.repeat(0.94 * smooth(1 - across, 0, 0.22), 32, 0)])
+        light = white((np.abs((np.arange(8) + 0.5) / 4 - 1)[None] < 0.62 + 0.24 * np.sin(y * 5 + 2) * np.sin(y * 3) + 0.14 * np.sin(y * 9)) * 1.0)
+        bones, lit, moves = [], [], {}
+        for i, piece in enumerate(["anfang", *(f"mitte{k}" for k in range(1, CRACKS - 1)), "ende"]):
+            last, slim = piece == "ende", {"anfang": (0.36, 0.64, 0.86), "ende": (0.86, 0.64, 0.36)}.get(piece, (1, 1, 1))
+            jag = [0, *(rng.choice([-1, 1], 2) * rng.uniform(2, 5.6, 2)), 0]
+            for into, wide, up, uv in ((bones, 16.0, 1.0, [16, 32]), (lit, 4.6, 1.8, [8, 32])):
+                cubes = []
+                for k in range(3):
+                    w, dx, x, z = wide * slim[k], jag[k + 1] - jag[k], (jag[k] + jag[k + 1]) / 2, -(k + 0.5) * step
+                    long, face, y0 = math.hypot(dx, step) + 1.2, {"uv": [0, 0], "uv_size": uv}, up + 0.07 * k + 0.2 * (i % 2)          # (wo sich zwei Stücke überlappen, liegt eines höher)
+                    cubes.append({"origin": rig.vec(x - w / 2, y0, z - long / 2), "size": rig.vec(w, 0, long), "pivot": rig.vec(x, y0, z), "rotation": rig.vec(0, -math.degrees(math.atan2(dx, step)), 0), "uv": {"up": face, "down": face}})
+                into.append(bone(piece, "root", cubes=cubes))
+            index = "(variable.n - 1.0)" if last else str(i)
+            grown = f"math.clamp(variable.riss * variable.n - {index}, 0.0, 1.0)"
+            there = f"{grown} > 0.0" if last or not i else f"variable.n > {i + 1} && {grown} > 0.0"
+            low = "(math.mod(math.floor((variable.n > 6 ? variable.h1 : variable.h0) / math.pow(8, math.mod(variable.n - 1.0, 6.0))), 8) - 4) * 8" if last else floor(i)
+            moves[piece] = {"position": [0, low, f"-{index} * variable.weit / variable.n"], "scale": [f"{there} ? variable.spalt : 0", 1, f"{there} ? {grown} * variable.weit / variable.n / {rig.rnd(CRACK * 16)} : 0"]}
+        self.add("riss", bones, (16, 32), 64, 8, gap, GLASSY, moves, **tinted(0, "math.clamp((variable.life - variable.t) / 5.0, 0.0, 1.0)"))
+        self.core("riss", lit, (8, 32), 64, 8, light, 0.62)
+
+    # ---------------------------------------------------------------- Schwarzes Loch (VORTEX): dunkler Kern in einem gleißenden Lichtring, dahinter ein Wirbel, der zum Betrachter schaut, dazu die gekippte Scheibe
+    # in zwei Lagen, die innere schneller. Zum Schluss stürzt alles in sich zusammen. (Den weichen Schein darum macht ein Funke: Eine so große Fläche schnitte alles ab, was dahinter fliegt.)
+    def hole(self) -> None:
+        grey, dark = (lambda name: load(self.ctx, f"entity/spell/{name}")[..., :3].max(-1)), np.array([28, 11, 51]) / 255
+        lens = np.zeros((128, 128), np.float32)
+        lens[29:99, 29:99] = np.asarray(Image.fromarray((grey("lens") * 255).astype(np.uint8)).resize((70, 70), Image.BILINEAR), np.float32) / 255
+        arms = np.maximum(grey("disk"), lens * 0.9)[..., None]
+        whirl = np.dstack([dark * (1 - arms) + arms, np.maximum(load(self.ctx, "entity/spell/swirl")[..., 3:] * 0.82, arms)])
+        lying = lambda half, up=0.0: {"origin": rig.vec(-half, up, -half), "size": rig.vec(2 * half, 0, 2 * half), "uv": {face: {"uv": [128, 0], "uv_size": [128, 128]} for face in ("up", "down")}}
+        eyes = {"rotation": ["query.camera_rotation(0)", "query.camera_rotation(1) - variable.yaw", 0]}
+        grown, fallen = ease("variable.t / 10.0"), "math.clamp((variable.life - variable.t) / 6.0, 0.0, 1.0)"
+        self.add("loch", [bone("loch", "root"), bone("lage", "loch", rotation=(24, 0, 0)), bone("aussen", "lage", cubes=[lying(16)]), bone("innen", "lage", cubes=[lying(9.9, 0.7)]),
+                          bone("blick", "loch"), bone("arme", "blick", cubes=[plane(12.5, [0, 0, 128, 128], 0.4)])], (256, 128), 40, 40, np.concatenate([whirl, white(grey("disk"))], 1), GLASSY, {
+            "loch": {"scale": f"variable.s * {grown} * {fallen} * {fallen}"}, "blick": eyes, "arme": {"rotation": [0, 0, "variable.t * 9.0"]},
+            "aussen": {"rotation": [0, "variable.t * -5.0", 0]}, "innen": {"rotation": [0, "variable.t * -11.0", 0]}, "auge": eyes,
+            "mitte": {"scale": f"variable.s * {grown} * (0.35 + 0.65 * {fallen}) * (1.0 + 0.05 * math.sin(variable.t * 40.1))"}}, **tinted(0.08))
+        yy, xx = (np.mgrid[0:32, 0:32] + 0.5) / 16 - 1
+        r = np.hypot(xx, yy)
+        eye = np.dstack([np.repeat(np.where(r < 0.76, 0.012, 1.0)[..., None], 3, 2), (r < 0.93) * 1.0])
+        self.core("loch", [bone("mitte", "root"), bone("auge", "mitte"), bone("kern", "auge", cubes=[plane(6.4, [0, 0, 32, 32], -0.8)])], (32, 32), 40, 40, eye, 0.6)
+
+    # ---------------------------------------------------------------- vier Strahlen, die sich um ihre Mitte drehen (BEAM): je zwei gekreuzte Bänder, in denen das Licht nach außen läuft, und ein Schein an jedem Ende.
+    # `takt`: Grad je Tick, `count` 1: andersherum.
+    def rays(self) -> None:
+        beam, y = load(self.ctx, "entity/spell/beam")[..., 0], np.arange(256)[:, None] / 256 * 2 * np.pi
+        picture = np.zeros((128, 96, 4), np.float32)
+        picture[:, :32], picture[:64, 32:] = np.tile(white(np.clip(beam, 0, 1) ** 0.8), (2, 1, 1)), white(load(self.ctx, "entity/spell/glow")[..., 0])
+        # der Kern ist ein Stab, kein Band: Läge er in der Ebene des Scheins, flackerten beide am Gerät. Heller und dunkler läuft das Licht durch ihn nach außen
+        light = np.ones((128, 8, 4)) * np.dstack([np.repeat((0.95 + 0.05 * np.sin(y[::2] * 9) * np.sin(y[::2] * 4 + 1))[..., None], 3, 2), np.ones((128, 1, 1))])
+        turn = "(variable.n > 0 ? -1.0 : 1.0) * variable.takt * variable.t"
+        moves, bones, lit = {"dreh": {"rotation": [0, turn, 0]}}, [bone("dreh", "root")], [bone("dreh", "root")]
+        for k in range(4):
+            face = {side: {"uv": [0, 0], "uv_size": [32, 128]} for side in ("up", "down")}
+            strip = lambda n: {"origin": rig.vec(-19.2, 0, -16 * (n + 1) / 3), "size": rig.vec(38.4, 0, 16 / 3), "uv": face}  # noqa: B023
+            bones += [bone(f"arm{k}", "dreh", rotation=(0, 90 * k, 0)), bone(f"lang{k}", f"arm{k}", cubes=[cube for n in range(3) for cube in (strip(n), {**strip(n), "pivot": [0, 0, -8], "rotation": [0, 0, 90]})])]
+            # (das Bild läuft bei den liegenden Seiten längs, bei den stehenden quer: Die tragen darum nur eine Farbe)
+            sides = {**{side: {"uv": [0, 0], "uv_size": [8, 64]} for side in ("up", "down")}, **{side: {"uv": [0, 0], "uv_size": [8, 1]} for side in ("east", "west")}}
+            lit += [bone(f"arm{k}", "dreh", rotation=(0, 90 * k, 0)), bone(f"lang{k}", f"arm{k}", cubes=[{"origin": rig.vec(-2.6, -2.6, -16), "size": rig.vec(5.2, 5.2, 16), "uv": sides}])]
+            bones.append(bone(f"licht{k}", f"arm{k}", cubes=[plane(30, [32, 0, 64, 64])]))
+            moves[f"lang{k}"] = {"scale": ["variable.s * variable.strahl", "variable.s * variable.strahl", "variable.weit * 0.0625"]}
+            moves[f"licht{k}"] = {"position": [0, 0, "-variable.weit"], "scale": "variable.s * variable.strahl * (1.0 + 0.15 * math.sin(variable.t * 74.5))",
+                                  "rotation": ["query.camera_rotation(0)", f"query.camera_rotation(1) - variable.yaw - {turn} - {90 * k}.0", 0]}
+        bones.append(bone("lichtmitte", "root", cubes=[plane(24, [32, 0, 64, 64])]))
+        moves["lichtmitte"] = {"scale": "variable.s * variable.strahl", "rotation": ["query.camera_rotation(0)", "query.camera_rotation(1) - variable.yaw", 0]}
+        self.add("strahlen", bones, (96, 128), 44, 8, picture, GLASSY, moves, **tinted(0.1, 0.95))
+        self.core("strahlen", lit, (8, 128), 44, 8, light, 0.7, uv_anim={"offset": [0, "math.mod(variable.t * 0.09, 1.0) * 0.5"], "scale": [1, 1]})
+
+    # ---------------------------------------------------------------- Sichel aus Licht (CRESCENT): eine nach vorn gewölbte Klinge, stehend und liegend, in der Mitte hoch, zu den Spitzen hin schmal, mit gleißendem
+    # Kern und einem blassen Nachbild. Sie gleitet `weit` Blöcke voran und folgt dabei dem Boden (dessen Höhe kennt sie an SPIKES Stellen). Gebaut für acht Blöcke Breite; ihr Umriss ist gemalt.
+    def sickle(self) -> None:
+        half, bulge, middle, tall, parts = 64, 1.1 * 16, 0.85 * 16, 0.95 * 16, 16
+        light = lambda v: np.interp(np.clip(v, 0, 1) * 31, np.arange(32), load(self.ctx, "entity/spell/beam")[..., 0].mean(0)) * (np.abs(v - 0.5) < 0.5)
+        x = (np.arange(128) + 0.5) / 64 - 1
+        bow, rows = 1 - x * x, np.arange(32)[:, None] + 0.5
+        flicker = 0.9 + 0.1 * np.sin(x * 23) * np.sin(x * 9 + 1)
+        standing = light(((rows - 16) / 16 / np.maximum(bow ** 0.6, 1e-3) + 1) / 2)
+        ahead = (bulge * bow - (24 - rows)) / np.hypot(1, 2 * bulge * x / half)                       # wie weit vor der Mitte der Klinge (nach vorn: weniger)
+        lying = light(0.36 - ahead / (0.75 * 16 * 1.25 * np.maximum(bow ** 0.8, 1e-3)))
+        spot = lambda k: (k * half, -bulge * (1 - k * k))
+
+        def blade(low, high, top, uv_high, thick=0.0):
+            """`thick`: Vorder- und Rückseite stehen so weit auseinander (der Kern umschließt den Schein, statt in seiner Ebene zu flackern)."""
+            out = []
+            for i in range(parts):
+                (ax, az), (bx, bz) = spot(2 * i / parts - 1), spot(2 * (i + 1) / parts - 1)
+                wide, mx, mz, u = math.hypot(bx - ax, bz - az) + 0.1, (ax + bx) / 2, (az + bz) / 2, 128 / parts
+                out.append({"origin": rig.vec(mx - wide / 2, low, mz - thick / 2), "size": rig.vec(wide, high - low, thick), "pivot": rig.vec(mx, 0, mz), "rotation": rig.vec(0, math.degrees(math.atan2(az - bz, bx - ax)), 0), "uv": {
+                    "north": {"uv": rig.vec((i + 1) * u, top), "uv_size": rig.vec(-u, uv_high)}, "south": {"uv": rig.vec(i * u, top), "uv_size": rig.vec(u, uv_high)}}})
+            return out
+        flat = lambda top, thick=0.0: {"origin": rig.vec(-half, middle - thick / 2, -24), "size": rig.vec(2 * half, thick, 32), "uv": {"up": {"uv": [0, top], "uv_size": [128, 32]}, "down": {"uv": [0, top], "uv_size": [128, 32]}}}
+        frame = lambda *more: [bone("gleit", "root"), bone("breit", "gleit"), *more]
+        k, last = "math.clamp(variable.t / variable.life, 0.0, 1.0)", "(variable.n - 1.0)"
+        moves = {"gleit": {"position": [0, "math.lerp(variable.stufe0, variable.stufe1, variable.rest)", f"-variable.weit * {k}"]}, "breit": {"scale": ["variable.s / 8.0 * (0.75 + 0.25 * variable.klinge)", 1, 1]},
+                 "nachbild": {"position": [0, 0, "math.min(1.4, variable.weit * 0.0625 / variable.life * 1.8) * 16.0"], "scale": [0.92, 0.7, 0.92]}, "kern": {"scale": [1, "0.1 + 0.9 * variable.klinge", 1]}}
+        self.add("sichel", frame(bone("nachbild", "breit", (0, middle, 0), cubes=blade(middle - tall, middle + tall, 64, 32)), bone("schneide", "breit", cubes=[*blade(middle - tall, middle + tall, 0, 32), flat(32)])), (128, 96), 24, 6,
+                 white(np.concatenate([standing * flicker, lying * flicker, standing * 0.42], 0) ** 0.8), GLASSY, moves, **tinted(0.05, "variable.klinge"))
+        hard = np.concatenate([(np.abs(rows - 16) / 16 < 0.36 * bow ** 0.6 * flicker) & (bow > 0.1), (lying > 0.62) & (bow > 0.16)], 0) * 1.0          # (die Spitzen laufen im Schein aus)
+        self.core("sichel", frame(bone("kern", "breit", (0, middle, 0), cubes=[*blade(middle - tall, middle + tall, 0, 32, 1.8), flat(32, 1.8)])), (128, 64), 24, 6, white(hard), 0.75)
+        index = lambda i: f"(math.mod(math.floor(({i} > 5.5 ? variable.h1 : variable.h0) / math.pow(8.0, math.mod({i}, 6.0))), 8.0) - 4.0) * 8.0"
+        self.before = [f"variable.klinge = {ease('variable.t / 3.0')} * math.clamp((variable.life - variable.t) / 6.0, 0.0, 1.0);", f"variable.stelle = {k} * {last};", "variable.rest = variable.stelle - math.floor(variable.stelle);",
+                       f"variable.stufe0 = {index('math.floor(variable.stelle)')};", f"variable.stufe1 = {index(f'math.min(math.floor(variable.stelle) + 1.0, {last})')};"]
 
     def write(self) -> None:
         name = "spell_fx"
         properties = {"form": ("int", 0, len(self.moves) - 1), "count": ("int", 0, SPIKES), "size": ("float", 0, 16), "far": ("float", 0, 128), "life": ("float", 0, 400), "yaw": ("float", -360, 720), "tint": ("int", 0, 0xFFFFFF),
-                      "h0": ("float", 0, 262143), "h1": ("float", 0, 262143), "pace": ("float", 0, 10)}
+                      "h0": ("float", 0, 262143), "h1": ("float", 0, 262143), "pace": ("float", 0, 100)}
         self.ctx.write("bp", f"entities/{name}.json", props(name, {
             f"{MOD}:{k}": {"type": kind, "range": [low, high] if kind == "int" else [float(low), float(high)], "default": (high if k == "tint" else 0) if kind == "int" else 0.0, "client_sync": True} for k, (kind, low, high) in properties.items()}))
         self.ctx.write("rp", f"models/entity/{name}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": self.shapes})
@@ -393,6 +521,10 @@ class Forms:
                 f"variable.bruch = math.clamp((variable.t - {life} + 3.0) / 3.0, 0.0, 1.0);",
                 f"variable.wand = {ease('variable.t / 2.0')} * math.clamp(({life} - variable.t) / 6.0, 0.0, 1.0);",
                 f"variable.ranke = math.min({ease('variable.t / 5.0')}, {ease(f'({life} - variable.t) / 9.0')});", f"variable.griff = {ease('(variable.t - 3.0) / 9.0')};",
+                # ein Riss: vor dem Komma von `takt`, wann er aufreißt, dahinter (Hundertstel), wie lange er dafür braucht (nichts: fünf Ticks, erst schnell, dann langsam)
+                "variable.lang = math.round(math.mod(variable.takt, 1.0) * 100.0);",
+                f"variable.riss = variable.lang > 0.5 ? math.clamp((variable.t - math.floor(variable.takt)) / variable.lang, 0.0, 1.0) : {ease('(variable.t - variable.takt) / 5.0')};", f"variable.spalt = variable.s * (0.6 + 0.4 * variable.riss) * math.clamp(({life} - variable.t) / 5.0, 0.0, 1.0);",
+                f"variable.strahl = math.clamp(variable.t / 1.5, 0.0, 1.0) * math.clamp(({life} - variable.t) / 4.0, 0.0, 1.0);", *self.before,
                 f"variable.hoch = {ease('variable.t / 5.0')} * (0.4 + 0.6 * math.clamp(({life} - variable.t) / 8.0, 0.0, 1.0)) * math.clamp(({life} - variable.t) / 2.5, 0.0, 1.0);"]},
             "render_controllers": [{f"controller.render.kaw.{name}.{form}": condition} for form, condition in when.items()]}}})
 
@@ -730,7 +862,7 @@ def table(ctx) -> None:
 
 def run(ctx) -> None:
     forms = Forms(ctx)
-    for make in (forms.stone, forms.frost, forms.prison, forms.roots, forms.wave, forms.single, forms.few, forms.hoop, forms.silk, forms.wheel, forms.bars):
+    for make in (forms.stone, forms.frost, forms.prison, forms.roots, forms.wave, forms.single, forms.few, forms.hoop, forms.silk, forms.wheel, forms.bars, forms.crack, forms.hole, forms.rays, forms.sickle):
         make()
     forms.write()
     if (ctx.bp / "entities/spell_projectile.json").is_file():

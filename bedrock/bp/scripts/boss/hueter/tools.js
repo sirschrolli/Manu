@@ -36,6 +36,12 @@ export function footing(boss, at, up = 2, depth = 5) {
   return y === undefined ? undefined : { x: at.x, y, z: at.z };
 }
 
+/** Vom Einschlag `at` läuft ein Riss in Richtung `yaw` (Grad, wie die Drehung eines Wesens) über den Boden, von `from` bis `to` Blöcke weit. */
+export function crackle(boss, at, yaw, from, to, color, { width = 0.6, ticks = 30 } = {}) {
+  const a = yaw * Math.PI / 180, on = r => ({ x: at.x - Math.sin(a) * r, y: at.y + 0.05, z: at.z + Math.cos(a) * r });
+  fx.fissure(boss.dimension, on(from), on(to), ticks, { color, width, late: 0, ground: p => footing(boss, p)?.y });
+}
+
 /** Hat der Boss an diesem Platz Luft zum Stehen, ohne seinen Raum zu verlassen? */
 export function roomy(boss, at) {
   const { dimension, body } = boss, r = Math.max(0.3, body.width * 0.4);

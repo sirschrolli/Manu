@@ -77,7 +77,7 @@ probe("springen_koenig", async t => {
         return 3 + (6 - 3) / (17 / 24);
       },
     },
-    Sichel: { run: () => (crescent(boss, { ...at }, { x: 1, y: 0, z: 0 }, { push: [0, 0] }), 6 / 0.8 - 1) } })) {
+    Sichel: { run: () => (crescent(boss, { ...at }, { x: 1, y: 0, z: 0 }, { push: [0, 0] }), (6 - fx.BULGE) / 0.8 - 1) } })) {
     ok(await roll(options) === 1, `${name}: wer stehen bleibt, wird nicht genau einmal getroffen`);
     const hits = [];
     for (const jump of JUMPS) hits.push(await roll(options, jump));
@@ -131,7 +131,7 @@ probe("springen_rest", async t => {
     return body.take().length;
   };
   for (const [name, art] of Object.entries({
-    "Sichel aus Licht": { run: () => (sickle(boss, { ...at }, -90, { life: 24 }), (6 - 1.1) / 0.85) },
+    "Sichel aus Licht": { run: () => (sickle(boss, { ...at }, -90, { life: 24 }), (6 - fx.BULGE) / 0.85 - 1) },
     Brandungswelle: { run: () => (surf(boss, { ...at }), (6 - 2) / 0.45) },
     "rote Zeile": { run: () => (line(boss, true, -90, 8), 8 + 90 / 8) },
     "blaue Zeile": { duck: true, run: () => (line(boss, false, 90, -8), 8 + 90 / 8) },

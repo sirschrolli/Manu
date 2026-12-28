@@ -44,8 +44,7 @@ function carry(boss, from, dir) {
 /** Ein Schallstoß: durch Rüstung hindurch, durch Mauern – nur nicht durch Wolle. */
 function sonic(boss, dir) {
   const { dimension } = boss, from = fork(boss), far = carry(boss, from, dir), end = { x: from.x + dir.x * far, y: from.y + dir.y * far, z: from.z + dir.z * far };
-  fx.line(dimension, "glow", from, end, { n: far * 3.4, color: SCULK, size: 0.5, ticks: 10, spread: 0.25 });
-  for (let d = 1.5; d < far; d += 3) fx.burst(dimension, "glow", { x: from.x + dir.x * d, y: from.y + dir.y * d, z: from.z + dir.z * d }, { n: 9, radius: 0.9, speed: 1, color: CRYSTAL, size: 0.3, ticks: 8 });
+  fx.boom(dimension, from, end);
   if (far < 24) sparks(boss, { sprite: "cloud", color: 0xf0f0f0 }, end, { n: 16, radius: 0.4, speed: 2 });
   boss.hit(boss.foes.all().filter(stands((l, e) => segmentDistance(midst(l, e), from, end) < 1.6)), { damage: 10, cause: "sonicBoom", afflict: e => boss.fling(e, { x: dir.x * 1.2, y: 0.35, z: dir.z * 1.2 }) });
 }
@@ -150,7 +149,9 @@ guardian("sordin", {
       stance(boss, "fortissimo");
       boss.shake(40, 0.9, 20);
       wave(boss, boss.ground(boss.pos), 1, 13, 16);
-      sparks(boss, DUST, boss.center, { n: 90, radius: 1, speed: 9, size: 0.45, ticks: 24 });
+      sparks(boss, DUST, boss.center, { n: 60, radius: 1, speed: 9, size: 0.4, ticks: 24 });
+      fx.burst(boss.dimension, "glow", boss.center, { n: 2, radius: 0.05, speed: 0, size: 4.5, ticks: 6, color: SCULK });
+      for (let a = 0; a < 16; a++) fx.boom(boss.dimension, { x: boss.pos.x + Math.cos(a * Math.PI / 8) * 3, y: boss.pos.y + 1.2, z: boss.pos.z + Math.sin(a * Math.PI / 8) * 3 });
       boss.hit(boss.around(boss.pos, 9, 4), { damage: 5, cause: "sonicBoom", push: [1.6, 0.55] });
     },
   },
@@ -258,6 +259,7 @@ guardian("sordin", {
           play(boss, ["SCULK_CLICKING", 1.4, 1.3], at);
           boss.after(12, () => {
             wave(boss, at, 0.4, 2.4, 6);
+            fx.boom(dimension, { x: at.x, y: at.y + 0.9, z: at.z });
             fx.column(dimension, "glow", at, 1.2, 1.6, { n: 26, up: 5, color: SCULK, ticks: 12 });
             play(boss, ["WARDEN_SONIC_BOOM", 1.2, 1.6], at);
             boss.hit(boss.around(at, 2.3, 2.5), { damage: 6, cause: "sonicBoom", push: [0, 0.35], from: at, afflict: ill("slowness", 30) });
@@ -275,16 +277,14 @@ guardian("sordin", {
     ticks: 100,
     tick(boss, i) {
       if (i === 1) play(boss, say("death", 4));
-      if (i % 6 === 0) sparks(boss, DUST, boss.center, { n: 12, radius: 1, speed: 1.6, lift: 1.4 });
-      if (i % 20 === 10) {
-        play(boss, say("chord", 2, 1.2 - i * 0.007));
-        wave(boss, boss.ground(boss.pos), 0.6, 5, 14);
-      }
+      if (i % 4 === 0) sparks(boss, DUST, boss.center, { n: 12, radius: 1, speed: 0.8, lift: 0.8, ticks: 26 });
     },
+    // (die Pfeifen sind verstummt: Kein Ton mehr, nur die Stille nimmt ihn zurück)
     end(boss) {
-      play(boss, say("organ", 3, 0.6));
-      wave(boss, boss.ground(boss.pos), 1, 14, 22);
-      sparks(boss, DUST, boss.center, { n: 90, radius: 1.2, speed: 7, size: 0.5, ticks: 30 });
+      play(boss, say("hush", 3, 0.6));
+      sparks(boss, DUST, boss.center, { n: 90, radius: 1.4, speed: 3.5, lift: 1, size: 0.45, ticks: 36 });
+      sparks(boss, { sprite: "shadow", color: 0x0a3a40 }, boss.center, { n: 60, radius: 1.2, speed: 2, lift: 1.4, size: 0.5, ticks: 34 });
+      fx.burst(boss.dimension, "glow", boss.center, { n: 2, radius: 0.05, speed: 0, size: 4.5, ticks: 6, color: SCULK });
     },
   },
 });

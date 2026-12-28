@@ -34,6 +34,7 @@ const shriek = attack({
     if (t !== 14) return;
     boss.sound(SHRIEK, 8, 0.6, mouth);
     boss.sound("WARDEN_SONIC_BOOM", 5, 0.5, mouth);
+    fx.boom(boss.dimension, mouth);
     boss.shake(70, 0.8, 25);
     fx.wave(boss.dimension, boss.ground(boss.pos, 2, 40), 2, 18, 14, { color: VIOLET, sprite: "shadow", height: 1.6 });
     fx.ring(boss.dimension, "shadow", mouth, 1, { n: 40, grow: 22, ticks: 14, size: 0.5 });

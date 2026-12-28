@@ -25,6 +25,11 @@ const roots = attack({
       run.spots = boss.around(pos, 34, 10).map(e => boss.ground(e.location, 2, 8));
       for (const spot of run.spots) fx.circle(dimension, spot, 1.8, 16, { color: GREEN, sprite: "dust" });
     }
+    // die Erde grollt unter den Gegnern
+    if (t > 22 && t < 38) for (const spot of run.spots) {
+      if (t % 3 === 0) fx.burst(dimension, "dust", { ...spot, y: spot.y + 0.1 }, { n: 7, radius: 0.8, speed: 0.8, lift: 1, size: 0.3, ticks: 12 });
+      if (t % 5 === 0) boss.sound("ROOTED_DIRT_STEP", 1.5, 0.5, spot);
+    }
     if (t !== 38) return;
     for (const spot of run.spots) {
       const x = Math.floor(spot.x), y = Math.floor(spot.y + 0.1), z = Math.floor(spot.z);
@@ -209,7 +214,7 @@ const wave = attack({
 /** Sonnenstrahl: Sie trinkt das Licht, eine blasse Linie zeigt, wohin sie zielt, dann bricht ein gerader Strahl hervor. Jeder Treffer gibt ihr Kraft zurück. */
 const sun = beam({
   name: "solar_beam", color: 0xffe36a, damage: 18, range: 30, width: 1.2, load: 30, last: 22, track: 0, thick: 0.8, single: true, cooldown: 320, phase: 2, weight: when(6, { near: 8, far: 30, otherwise: 1 }),
-  charging: ["BEACON_POWER_SELECT", 3, 0.6], sound: ["BEACON_ACTIVATE", 5, 0.8], at: { 30: boss => boss.say("roar", 4, 1.25) },
+  charging: ["BEACON_POWER_SELECT", 3, 0.6], sound: ["BEACON_ACTIVATE", 5, 0.8], at: { ...Object.fromEntries([32, 36, 40, 44, 48].map(t => [t, boss => boss.sound("FIRE_AMBIENT", 3, 1.4)])), 30: boss => boss.say("roar", 4, 1.25) },
   afflict(e, boss) {
     AFFLICT.burn(e, 4);
     give(e, "blindness", 40, 0);

@@ -297,6 +297,7 @@ guardian("phasmor", {
         if (t !== 40 || !run.spots) return;
         play(boss, say("rift_erupt", 3, rand(0.9, 1.1)));
         for (const at of run.spots) {
+          fx.vortex(boss.dimension, { x: at.x, y: at.y + 0.3, z: at.z }, 1.8, 22, PHASIT);
           fx.pillar(boss.dimension, at, 1.3, 5, 14, PHASIT);
           fx.helix(boss.dimension, "glow", at, { height: 5, r0: 1.8, r1: 0.6, n: 30, ticks: 10, color: PHASIT });
           boss.hit(boss.around(at, 2.1, 2.5), { damage: more(boss, 9, 2), afflict: swallow });
@@ -354,11 +355,11 @@ guardian("phasmor", {
         for (const e of mirrors(boss)) dispel(e, boss);
       }
       if (i % 4 === 0) phase(boss, { ...boss.center, y: boss.pos.y + boss.body.height * rand(0.2, 0.9) });
-      if (i % 24 === 12) play(boss, say("blink", 1.6, 1.4 - i * 0.008));
+      if (i === 45) play(boss, say("blink", 3, 0.5));
     },
     end(boss) {
-      play(boss, say("rift_erupt", 3, 0.7));
-      fx.pillar(boss.dimension, boss.ground(boss.pos), 1.4, 7, 20, PHASIT);
+      play(boss, say("rift_erupt", 3, 0.6));
+      fx.burst(boss.dimension, "glow", boss.center, { n: 2, radius: 0.05, speed: 0, size: 4.5, ticks: 6, color: PHASIT });
       sparks(boss, DUST, boss.center, { n: 90, radius: 1.2, speed: 8, size: 0.5, ticks: 30 });
       sparks(boss, VOID, boss.center, { n: 60, radius: 1, speed: 5, ticks: 26 });
     },

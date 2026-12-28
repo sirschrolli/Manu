@@ -408,7 +408,6 @@ guardian("hour_warden", {
     ticks: 100,
     tick(boss, i) {
       if (i === 1) {
-        boss.gesture("attack_10");
         play(boss, say("death", 4));
       }
       if (i % 6 === 0) sparks(boss, { sprite: "smoke", color: 0x807468 }, boss.center, { n: 5, radius: 0.8, speed: 0.8 });

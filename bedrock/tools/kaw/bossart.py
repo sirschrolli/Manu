@@ -11,7 +11,7 @@ from PIL import Image
 from .common import MOD
 
 #: Reihen von boss_small (in dieser Reihenfolge auch in boss/core/fx.js: SPRITES)
-SPRITES = ["flame", "frost", "spark", "spore", "dust", "water", "shadow", "smoke", "fire", "glow", "cloud", "leaf", "snow", "star", "drop", "pixel"]
+SPRITES = ["flame", "frost", "spark", "spore", "dust", "water", "shadow", "smoke", "fire", "glow", "cloud", "leaf", "snow", "star", "drop", "pixel", "lick"]
 #: Felder von boss_shapes (in boss/core/fx.js: SHAPES)
 SHAPES = ["ring", "fill", "glow", "swirl", "wave", "cracks", "circle", "disk", "pillar", "bolt", "bolt2", "spike", "crystal", "vine", "fist", "coral"]
 JAVA = {"flame": "boss_flame", "frost": "boss_frost", "spark": "boss_spark", "spore": "boss_spore", "dust": "boss_dust", "water": "boss_water", "shadow": "boss_shadow", "smoke": "vent_smoke"}
@@ -57,6 +57,18 @@ def small(ctx) -> Image.Image:
                 width = (0.62 * (1 - h) ** 0.7 + 0.06) * (1 - 0.45 * t)
                 flame = np.clip(1 - np.abs(x + 0.18 * np.sin(h * 5 + i)) / np.maximum(width, 0.01), 0, 1) * (h < 0.98 - 0.4 * t)
                 tile = _image(_white((flame > 0.12) * (0.55 + 0.45 * flame) * (1 - 0.5 * t), np.where(flame > 0.55, 1.0, 0.72)))
+            elif name == "lick":                       # kleine Flamme, wie sie in Java überall züngelt (FLAME), in eigenen Farben: innen gleißend, am Rand rot; sie schrumpft
+                fine = (np.arange(64) + 0.5) / 32 - 1
+                u, v = np.meshgrid(fine / 0.74, fine / 0.74)
+                h, tall = (0.92 - v) / 1.84, 1 - 0.5 * t
+                g = np.clip(h / tall, 0, 1)
+                wide = 0.62 * np.sqrt(np.clip(np.sin(np.pi * g ** 0.55), 0, 1)) * (1 - 0.3 * t) * (h >= 0) * (h <= tall)
+                away = np.abs(u - 0.16 * np.sin(g * 3.4 + i * 1.7) * g) / np.maximum(wide, 1e-3)
+                heat = np.clip(1 - away, 0, 1) * (1.15 - 0.75 * g)
+                flame = np.dstack([np.interp(heat, [0, 0.3, 0.6], k) for k in ((0.93, 1.0, 1.0), (0.38, 0.72, 0.97), (0.05, 0.18, 0.72))] + [(away < 1) * 1.0])
+                small_one = flame.reshape(16, 4, 16, 4, 4)
+                cover = small_one[..., 3:].mean((1, 3))
+                tile = _image(np.concatenate([(small_one[..., :3] * small_one[..., 3:]).sum((1, 3)) / np.maximum(small_one[..., 3:].sum((1, 3)), 1e-3), (cover > 0.34) * 1.0], -1))
             elif name == "cloud":                      # Staubwolke (färbbar)
                 bumps = np.zeros_like(r)
                 for _ in range(5):

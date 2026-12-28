@@ -102,7 +102,7 @@ guardian("sea_witch", {
         if (t !== 18) return;
         const { at, radius: r } = run;
         play(boss, say("whirlpool", 3), at);
-        fx.flat(boss.dimension, "swirl", at, r * 1.4, r * 1.4, 58, { color: 0x2fb8d0, spin: 420, alpha: 0.9 });
+        fx.vortex(boss.dimension, { x: at.x, y: at.y + 0.6, z: at.z }, r, 58, 0x2fb8d0);
         boss.during(56, i => {
           if (i % 6 === 0) fx.helix(boss.dimension, "water", at, { height: 3.4, r0: 0.6, r1: r, turns: 1.4, spin: 460, angle: i, n: 24, ticks: 8, size: 0.34 });
           for (const e of boss.around(at, r * 1.8, r * 1.4)) {

@@ -372,8 +372,8 @@ guardian("ventor", {
     ticks: 70,
     tick(boss, i) {
       if (i === 1) play(boss, say("death", 4));
-      if (i === 24) play(boss, say("fall", 3)), sparks(boss, DUST, boss.pos, { n: 40, radius: 1.2, speed: 3 });
-      if (i % 5 === 0) fx.helix(boss.dimension, "cloud", boss.pos, { height: 3.2, r0: 1.4, r1: 0.6, n: 18, ticks: 8, color: 0xe6ffff });
+      if (i === 52) play(boss, say("fall", 2.6)), sparks(boss, DUST, boss.pos, { n: 40, radius: 1.2, speed: 3 });      // (da schlägt das Standbild auf)
+      if (i < 40 && i % 5 === 0) fx.helix(boss.dimension, "cloud", boss.pos, { height: 3.2, r0: 1.4, r1: 0.6, n: 18, ticks: 8, color: 0xe6ffff });
     },
     end(boss) {
       for (const r of [3, 6]) gustRing(boss, boss.pos, r, 40);

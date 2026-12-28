@@ -26,7 +26,7 @@ from kaw import blick  # noqa: E402
 STUB = """
 const calls = [];
 let now = 0;
-const later = [];
+const queue = [], later = (ticks, fn) => queue.push([now + ticks, fn]);
 class MolangVariableMap {
   constructor() { this.v = {}; }
   setFloat(k, x) { this.v[k.replace("variable.", "")] = x; }
@@ -36,9 +36,9 @@ class MolangVariableMap {
 const CameraShakeType = {}, system = { get currentTick() { return now; } };
 const everyoneIn = () => EYE;
 const particleRoom = (d, at, n) => n;
-const playSound = () => undefined;
+const playSound = () => undefined, particle = (d, name, at) => d.spawnParticle(`kingdomsatwar:${name}`, at);
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-const single = () => false, hoop = () => false;      // Gestalten (core/shapes.js) zeigt diese Vorschau nicht: Es kommen die Bilder und Funken, die sie ersetzen
+const single = () => false, hoop = single, crack = single, hole = single, rays = single, sickle = single;      // Gestalten (core/shapes.js) zeigt diese Vorschau nicht: Es kommen die Bilder und Funken, die sie ersetzen
 """
 
 
@@ -46,15 +46,15 @@ def recorded(scenes, dark=False, eye=None):
     """Alle Aufrufe der Szenen: [(Tick, Teilchen, Ort, Werte)]. `eye`: Dort steht der Spieler (freie Sicht für ihn)."""
     text = (HERE.parent / "bp/scripts/boss/core/fx.js").read_text(encoding="utf-8")
     text = "\n".join(line for line in text.splitlines() if not line.startswith("import ")).replace("export ", "")
-    names = [w for w in ("burst", "spray", "ring", "disc", "sector", "column", "helix", "line", "beam", "fan", "lane", "flat", "circle", "castCircle", "wave", "stand", "pillar", "bolt", "arc", "lance", "blast") if f" {w} =" in text or f"function {w}(" in text]
+    names = [w for w in ("burst", "spray", "ring", "disc", "sector", "column", "helix", "line", "beam", "fan", "lane", "flat", "circle", "castCircle", "wave", "stand", "pillar", "bolt", "arc", "lance", "blast", "fissure", "vortex", "wheel", "ray", "streak", "laser") if f" {w} =" in text or f"function {w}(" in text]
     seen = f"[{{ location: {{ x: {eye[0]}, y: {eye[1] - 1.6}, z: {eye[2]} }}, spawnParticle: () => undefined }}]" if eye else "[]"
     script = f"const EYE = {seen};" + STUB + text + f"""
 const fx = {{ {", ".join(names)} }};
 const d = {{ spawnParticle: (id, at, map) => calls.push([now, id, at, {{ ...(map?.v ?? {{}}) }}]), getPlayers: () => [], getSkyLightLevel: () => {0 if dark else 15} }};
 const at = (x, z, y = 0) => ({{ x, y, z }});
-const nach = (ticks, fn) => later.push([ticks, fn]);
+const nach = (ticks, fn) => queue.push([ticks, fn]);
 {chr(10).join(s + ";" for s in scenes)}
-while (later.length) {{ later.sort((a, b) => a[0] - b[0]); const [t, fn] = later.shift(); now = t; fn(); }}
+while (queue.length) {{ queue.sort((a, b) => a[0] - b[0]); const [t, fn] = queue.shift(); now = t; fn(); }}
 console.log(JSON.stringify(calls));
 """
     with tempfile.TemporaryDirectory() as folder:

@@ -175,10 +175,8 @@ defineBoss("kingdomsatwar:ice_mage", mage("ice", {
       boss.armor(true);
       return boss.perform({ ...cocoon, left: barOf(boss) * 0.08 });
     }
-    if (data.ward > 0) {
-      if (boss.age % 10 === 0) fx.ring(boss.dimension, "frost", boss.center, 1.25, { n: Math.ceil(data.ward / (WARD * boss.power) * 6) * 2, spin: 130, height: 0.5, ticks: 12, size: 0.34 });
-      return;
-    }
+    data.blades = data.ward > 0 ? Math.min(6, Math.ceil(data.ward / (WARD * boss.power) * 6)) : 0;                 // (so viele Eisklingen kreisen um sie: common.js, `mantle`)
+    if (data.ward > 0) return;
     if (data.ward !== undefined && --data.regrow > 0) return;
     data.ward = WARD * boss.power;
     boss.armor(true);
@@ -203,5 +201,6 @@ defineBoss("kingdomsatwar:ice_mage", mage("ice", {
   },
   onReset(boss) {
     boss.data.keep = boss.data.ward = undefined;
+    boss.data.blades = 0;
   },
 }));

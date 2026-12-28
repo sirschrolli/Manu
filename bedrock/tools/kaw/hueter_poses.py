@@ -459,4 +459,4 @@ STANCES = {
 #: Wer beim Tod zur Seite fällt, und wie dick er dabei liegt (Bildpunkte)
 FALLS = {"gorrak": 5, "chain_lord": 4, "ghost_captain": 4, "chorus_warden": 4, "shadow_archivist": 4, "void_keeper": 4, "thorn_queen": 4, "crypt_king": 4, "necromancer": 4, "rune_warden": 8,
          "minotaur": 7, "troll_father": 9, "cyclops": 7, "sand_pharaoh": 5, "jackal_warden": 4, "clockmaker": 4, "brass_sentinel": 8, "fungal_colossus": 7, "mycelium_mother": 7,
-         "robber_knight": 5}
+         "robber_knight": 5, "moth_queen": 6}

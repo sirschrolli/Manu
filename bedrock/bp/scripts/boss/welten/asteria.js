@@ -3,7 +3,7 @@
 import { attack, clear, defineBoss, fx, give, groundY, middle, midst, phased, segmentDistance, stands, toward, unit } from "../core/index.js";
 import { t } from "../../core/text.js";
 import { clamp, dist, flat, rand } from "../../core/vec.js";
-import { crescent, fallingStar, shine, SKY, STEADY } from "./common.js";
+import { crescent, fallingStar, flash, shine, SKY, STEADY, swallow } from "./common.js";
 import { dart } from "./props.js";
 
 const STAR = 0x9ad8ff, BRIGHT = 0xeaf6ff, HOLE = 0x7c6cff;
@@ -194,12 +194,18 @@ const hole = art("black_hole", 9, 96, {
     if (i < OPEN) return void (i % 3 === 0 && fx.line(dimension, "star", hand(boss), c, { n: 24, color: STAR, size: 0.16, ticks: 7, spread: 0.15 }));
     if (i < COLLAPSE) {
       const k = (i - OPEN) / (COLLAPSE - OPEN), pull = (radiant(boss) ? 0.045 : 0.035) + 0.055 * k;
-      if ((i - OPEN) % 6 === 0) {
+      if (i === OPEN) {
+        run.hole = fx.vortex(dimension, c, 5.2, COLLAPSE - OPEN + 6, HOLE);
+        flash(dimension, c, 0x8e7cff, 4);
+      }
+      if (!run.hole && (i - OPEN) % 6 === 0) {
         fx.flat(dimension, "swirl", { ...c, y: c.y - 0.1 }, 5.4, 4.6, 9, { color: HOLE, spin: -420, alpha: 0.9 });
         fx.flat(dimension, "swirl", { ...c, y: c.y + 0.12 }, 3, 2.4, 9, { color: 0xc4b8ff, spin: -640, alpha: 0.9 });
         fx.burst(dimension, "shadow", c, { n: 14, radius: 0.5, speed: 0.2, size: 1, ticks: 9, color: 0x060210, glow: false });
         fx.ring(dimension, "glow", c, 1.25, { n: 20, spin: 600, ticks: 8, size: 0.24, color: 0xf0ecff });
       }
+      // Pfeile und andere Geschosse biegen in den Wirbel ab und vergehen im Kern
+      if (i % 2 === 0) for (const shot of dimension.getEntities({ location: c, maxDistance: PULL, families: ["projectile"] })) swallow(boss, shot, c);
       if (i % 8 === 0) fx.ring(dimension, "star", { ...run.floor, y: run.floor.y + 0.4 }, PULL * 0.8, { n: 26, grow: -12, up: 2.4, spin: 120, ticks: 18, color: STAR, size: 0.2 });
       for (const e of boss.around(c, PULL, 12)) {
         const m = middle(e), d = { x: c.x - m.x, y: c.y - m.y, z: c.z - m.z }, l = Math.hypot(d.x, d.y, d.z);

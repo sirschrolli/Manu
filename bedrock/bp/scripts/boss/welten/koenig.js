@@ -201,8 +201,12 @@ const rift = art("rift", "rift", 64, {
         if (points.length > 1) run.lines.push([{ ...o }, ...points]);
       }
       for (const line of run.lines) {
-        for (let j = 3; j < line.length + 2; j += 3) fx.line(dimension, "glow", up(line[j - 3]), up(line[Math.min(j, line.length - 1)]), { n: 20, size: 0.3, ticks: 20 + j, spread: 0.1, color: RIFT });
-        for (let j = 2; j < line.length; j += 3) fx.flat(dimension, "cracks", line[j], 0.6, 1.9, 24 + j, { color: RIFT, angle: j * 70 });
+        // Stück um Stück reißt der Boden auf, von ihm fort; so lange klafft er, bis die Leere aus ihm gebrochen ist
+        for (let j = 4, piece = 0; j < line.length + 3; j += 4, piece++) {
+          const end = Math.min(j, line.length - 1);
+          if (end > j - 4) fx.fissure(dimension, up(line[j - 4]), up(line[end]), 23 + end, { color: RIFT, width: 0.85, late: piece * 2, ground: p => groundY(dimension, p, 1.6, 2.6) });
+        }
+        fx.streak(dimension, up(o), up(line.at(-1)), { color: RIFT, size: 0.18, ticks: 8, jag: 0.5 });
       }
     }
     const k = i - 36;

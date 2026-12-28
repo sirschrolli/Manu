@@ -20,6 +20,7 @@ from PIL import Image, ImageDraw
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gestalten_schau  # noqa: E402
 import vorschau  # noqa: E402
 from kaw import blick, molang  # noqa: E402
 
@@ -58,6 +59,10 @@ class Cast:
     """Modelle, Bilder und Bewegungen aus dem Paket; was es nicht gibt, bleibt unsichtbar."""
     def __init__(self, folder):
         self.folder = folder
+
+    @functools.cached_property
+    def shapes(self):
+        return gestalten_schau.Shapes(self.folder)
 
     @functools.lru_cache(maxsize=200)
     def model(self, name, look, poses):
@@ -124,16 +129,22 @@ def frame(cast, effects, sheets, film, tick, ground, size, behind):
     gesture = next((g for g in reversed(film["g"]) if g[0] <= tick), None)
     clips = [("idle", tick / 20)] + ([(gesture[1], (tick - gesture[0]) / 20 * gesture[2])] if gesture and gesture[1] else [])
     cast.draw(view, image, depth, film["e"], film["l"], film["s"], (boss[:3], boss[3], 1), clips)
-    for name, look, track in film["o"]:
+    formed = []
+    for name, look, track, *form in film["o"]:
         if track and track[0][0] - 2 <= tick <= track[-1][0] + 1:
             now = at_time(track, tick)
-            cast.draw(view, image, depth, name, int(look or 0), 0, (now[:3], now[3], 1), [("idle", tick / 20)])
+            if form:
+                formed.append((form[0], now, max(0, tick - track[0][0])))
+            else:
+                cast.draw(view, image, depth, name, int(look or 0), 0, (now[:3], now[3], 1), [("idle", tick / 20)])
     if behind:                                             # der Spieler selbst, als Klötzchen
         for low, high, wide in ((0, 0.75, 0.22), (0.75, 1.45, 0.25), (1.45, 1.95, 0.22)):
             for side in range(4):
                 a = side * math.pi / 2
                 out = np.array([math.cos(a), 0, math.sin(a)]) * wide
                 view.picture(image, depth, np.array([me[0], me[1] + (low + high) / 2, me[2]]) + out, np.array([-math.sin(a), 0, math.cos(a)]) * wide, np.array([0, (high - low) / 2, 0]), np.full((2, 2, 4), 255.0), [0.25 + 0.2 * (side % 2), 0.45, 0.8, 1], False, True)
+    for values, now, age in formed:                        # Zauberformen (Risse, Strahlen, Ringe …) zuletzt: Sie leuchten durch
+        cast.shapes.draw(view, image, depth, {k: v for k, v in values.items() if v is not None}, blick.vec(*now[:3]), age, (pitch, yaw))
     random.seed(4)
     np.random.seed(4)
     calls = [(t, f"kingdomsatwar:{name}", {"x": x, "y": y, "z": z}, {**values, "color.r": (color >> 16 & 255) / 255, "color.g": (color >> 8 & 255) / 255, "color.b": (color & 255) / 255,

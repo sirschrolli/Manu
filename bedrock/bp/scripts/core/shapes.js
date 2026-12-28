@@ -11,14 +11,23 @@
 //   hoop(dimension, at, r0, r1, { ticks: 12, tint, height: 0.9 })       Bebenring: eine niedrige, leuchtende Wand, die von `r0` nach `r1` läuft
 //   single(dimension, at, "moon", { size: 1, ticks: 24 })          ein einzelnes Stück: spike, vine, moon (Mondkristalle), coral, fist, flower, cage, bars (eiserner
 //                                                                 Käfig), web (Netz um jemanden), cog (Zahnrad; `fall`: stürzt aus so vielen Blöcken herab, in vier Ticks ist es unten)
+//   crack(dimension, from, to, { width: 0.8, ticks: 44, late: 4, tint, ground })       ein dunkler, gezackter Riss im Boden, in dem Licht glüht; nach `late` Ticks reißt er von `from` her auf
+//                                                                 (`grow`: so viele Ticks braucht er dafür, höchstens 99; ohne Angabe fünf)
+//   hole(dimension, at, { size: 2.4, ticks: 56, tint })          Schwarzes Loch (Halbmesser seiner Scheibe): dunkler Kern, Lichtring, Wirbel; am Ende stürzt es in sich zusammen
+//   rays(dimension, at, yaw, { far: 15, size: 0.5, ticks: 70, spin: 2.2, tint })       vier Strahlen über dem Boden, die sich drehen (`spin`: Grad je Tick, negativ: andersherum)
+//   sickle(dimension, at, yaw, { span: 8, far: 24, ticks: 30, tint, ground })       Sichel aus Licht, `span` breit, die `far` Blöcke weit dicht über den Boden gleitet
 //
 // `ground(punkt)`: wie hoch dort der Boden liegt (oder nichts, wo keiner ist). Größen wie die Maßstäbe in Java, `yaw` wie die Drehung eines Wesens,
 // `tint` (0xRRGGBB) tönt das Bild.
-// Alle geben zurück, ob es zu sehen ist: Sind schon zu viele da oder ist das Land nicht geladen, zeichnet der Aufrufer besser Teilchen.
+// Alle geben das Wesen zurück, wenn es zu sehen ist: Sind schon zu viele da oder ist das Land nicht geladen, zeichnet der Aufrufer besser Teilchen.
 import { later } from "./time.js";
 import { clamp } from "./vec.js";
 
-const ID = "kingdomsatwar:spell_fx", FORM = { ring: 0, path: 1, cage: 2, roots: 3, wave: 4, moon: 5, coral: 6, fist: 7, flower: 8, spike: 9, vine: 10, row: 11, hoop: 12, web: 13, cog: 14, bars: 15 }, MOST = 32, RAD = Math.PI / 180;
+const ID = "kingdomsatwar:spell_fx", FORM = { ring: 0, path: 1, cage: 2, roots: 3, wave: 4, moon: 5, coral: 6, fist: 7, flower: 8, spike: 9, vine: 10, row: 11, hoop: 12, web: 13, cog: 14, bars: 15, crack: 16, hole: 17, rays: 18, sickle: 19 }, MOST = 32, RAD = Math.PI / 180;
+/** So lang (Blöcke) ist ein Stück eines Risses, und aus so vielen besteht er höchstens (wie in tools/kaw/spells.py). */
+const PIECE = 2.4, PIECES = 8;
+/** An so vielen Stellen ihres Wegs kennt eine Sichel den Boden. */
+const STEPS = 12;
 /** Schwankung von Winkel (Grad) und Seite (Anteil des Abstands) – dieselben Zahlen wie in tools/kaw/spells.py. */
 const jitter = i => 9 * Math.sin(i * 137 * RAD), aside = i => 0.25 * Math.sin((i * 97 + 40) * RAD);
 let shown = 0;
@@ -41,7 +50,7 @@ function show(dimension, at, form, ticks, values) {
   }, "Zauberbild");
   entity.setProperty("kingdomsatwar:form", FORM[form]);
   for (const name in values) if (values[name] !== undefined) entity.setProperty(`kingdomsatwar:${name}`, values[name]);
-  return true;
+  return entity;
 }
 
 /** Die Höhen an den Stellen, gepackt: je drei Bit halbe Blöcke von −2 (auch: kein Boden) bis +1,5, sechs Stellen je Zahl. */
@@ -90,3 +99,15 @@ export const hoop = (dimension, at, r0, r1, { ticks = 12, tint, height = 0.9 } =
 export function single(dimension, at, kind, { size = 1, ticks = 24, yaw, tint, fall } = {}) {
   return show(dimension, at, kind, ticks, { count: 1, size, life: ticks, yaw: yaw ?? Math.random() * 360, tint, pace: fall });
 }
+export function crack(dimension, from, to, { width = 0.8, ticks = 44, late = 4, grow = 0, tint, ground } = {}) {
+  const x = to.x - from.x, z = to.z - from.z, far = Math.hypot(x, z), count = clamp(Math.round(far / PIECE), 2, PIECES);
+  const spots = Array.from({ length: count }, (_, i) => ({ x: from.x + x * (i + 0.5) / count, y: from.y, z: from.z + z * (i + 0.5) / count }));
+  // (laufen mehrere von einer Stelle fort, liegt jeder ein Haar höher als der andere: Flächen in einer Ebene flackern)
+  return show(dimension, { x: from.x, y: from.y + (shown % 8) * 0.012, z: from.z }, "crack", ticks, { count, size: width, far, life: ticks, yaw: Math.atan2(-x, z) / RAD, pace: clamp(Math.floor(late), 0, 99) + clamp(Math.round(grow), 0, 99) / 100, tint, ...heights(from, spots, ground) });
+}
+export function sickle(dimension, at, yaw, { span = 8, far = 24, ticks = 30, tint, ground } = {}) {
+  const spots = Array.from({ length: STEPS }, (_, i) => ({ x: at.x - Math.sin(yaw * RAD) * far * i / (STEPS - 1), y: at.y, z: at.z + Math.cos(yaw * RAD) * far * i / (STEPS - 1) }));
+  return show(dimension, at, "sickle", ticks, { count: STEPS, size: span, far, life: ticks, yaw, tint, ...heights(at, spots, ground) });
+}
+export const hole = (dimension, at, { size = 2.4, ticks = 56, tint } = {}) => show(dimension, at, "hole", ticks, { size, life: ticks, yaw: 0, tint });
+export const rays = (dimension, at, yaw, { far = 15, size = 0.5, ticks = 70, spin = 2.2, tint } = {}) => show(dimension, at, "rays", ticks, { count: spin < 0 ? 1 : 0, far, size, life: ticks, yaw, pace: Math.abs(spin), tint });

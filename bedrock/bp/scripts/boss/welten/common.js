@@ -93,20 +93,23 @@ export const toss = (victim, to, ticks = 16) => {
 export function crescent(boss, from, dir, { span = 6, speed = 0.8, life = 30, damage = 8, color = 0xffffff, sprite = "glow", push = [0.55, 0.3], afflict, cause = "magic", hit = new Set() } = {}) {
   const { dimension } = boss, half = span / 2, side = { x: -dir.z, z: dir.x };
   let at = boss.ground(from, 2, 12);
+  const shown = fx.blade(dimension, at, dir, { span, speed, ticks: life, color, ground: p => boss.ground(p, 1.6, 5)?.y });
   boss.during(life + fx.DELAY, i => {
     at = boss.ground({ x: at.x + dir.x * speed, y: at.y, z: at.z + dir.z * speed }, 1.6, 5);
+    const tip = (x, up) => fx.edge(at, dir, span, x, up);
     if (i % 2 === 0 && i < life) {
-      const tip = x => ({ x: at.x + side.x * x * half - dir.x * 1.3 * x * x, y: at.y + 0.35, z: at.z + side.z * x * half - dir.z * 1.3 * x * x });
-      for (const [a, b] of [[-1, -0.35], [-0.35, 0.35], [0.35, 1]]) {
+      // Funken lösen sich von der Schneide und bleiben glitzernd zurück
+      if (shown) fx.burst(dimension, "star", tip(Math.random() * 1.8 - 0.9), { n: 3, radius: 0.35, speed: 0.4, size: 0.22, ticks: 16, color });
+      else for (const [a, b] of [[-1, -0.35], [-0.35, 0.35], [0.35, 1]]) {
         fx.beam(dimension, tip(a), tip(b), { wide: 0.24, ticks: 4, color });
         fx.line(dimension, sprite, tip(a), tip(b), { n: span * 0.8, size: 0.42, ticks: 5, up: 0.4, spread: 0.06, color });
       }
     }
     if (i < fx.DELAY) return;
     const seen = { x: at.x - dir.x * speed * fx.DELAY, y: at.y, z: at.z - dir.z * speed * fx.DELAY };            // (sie trifft, wo man sie sieht)
-    for (const e of boss.around(seen, half + 1.4, 2)) {
-      const x = e.location.x - seen.x, z = e.location.z - seen.z, across = (x * side.x + z * side.z) / half, along = x * dir.x + z * dir.z + 1.3 * across * across;
-      if (Math.abs(across) > 1.12 || along < -1.1 || along > 0.9 || over(e, at.y, 1.1)) continue;
+    for (const e of boss.around(seen, half + 1.5, 2.5)) {
+      const x = e.location.x - seen.x, z = e.location.z - seen.z, across = (x * side.x + z * side.z) / half, along = x * dir.x + z * dir.z - fx.BULGE * Math.max(0, 1 - across * across);
+      if (Math.abs(across) > 1.1 || along < -1.2 || along > 0.8 || over(e, at.y, 1.1)) continue;
       boss.hit([e], { damage, once: hit, cause, afflict });
       if (!hit.has(`${e.id}!`)) boss.fling(e, { x: dir.x * push[0], y: push[1], z: dir.z * push[0] });
       hit.add(`${e.id}!`);
@@ -129,6 +132,22 @@ export function fallingStar(boss, at, { wait = 20, fall = 15, height = 21, radiu
     boss.hit(boss.around(at, radius + 0.4, 3), { damage, push, from: at, cause: "magic" });
     then?.(boss, at);
   }));
+}
+
+/**
+ * Ein Schwarzes Loch in `c` zieht ein Geschoss an (alle zwei Ticks gerufen): Es biegt ab und vergeht in seinem Kern. Geworfene Waffen lässt es in Ruhe:
+ * Java lässt sie als Gegenstand herausfallen, hier wüsste niemand, wessen Dreizack mit welchem Zauber es war.
+ */
+export function swallow(boss, shot, c) {
+  if (/trident|thrown|spear/.test(shot.typeId) || shot.getComponent("minecraft:projectile")?.owner?.id === boss.entity.id) return;
+  const l = shot.location, d = { x: c.x - l.x, y: c.y - l.y, z: c.z - l.z }, far = Math.hypot(d.x, d.y, d.z);
+  if (far < 1.3) {
+    fx.burst(boss.dimension, "glow", l, { n: 7, radius: 0.15, speed: 1, size: 0.2, color: 0xb070ff });
+    return shot.remove();
+  }
+  const v = shot.getVelocity();
+  shot.clearVelocity();
+  shot.applyImpulse({ x: v.x * 0.92 + d.x / far * 0.28, y: v.y * 0.92 + d.y / far * 0.28, z: v.z * 0.92 + d.z / far * 0.28 });
 }
 
 /** Hetzt einen gerufenen Diener auf seinen Gegner: Ein Nadelstich in dessen Namen, und er wehrt sich – auch friedliche Tiere, auch unter Wasser. */

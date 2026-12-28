@@ -20,7 +20,7 @@ const SMOKE = { sprite: "smoke", color: 0x4a2e6a };
 const voice = (kind, volume = 2, pitch = 1) => [`kingdomsatwar:entity.dungeon_master.${kind}`, volume, pitch];
 const key = name => `message.kingdomsatwar.dungeon_master.${name}`;
 const laugh = boss => play(boss, voice("laugh", 2.4, rand(0.95, 1.05)));
-const clatter = (boss, at = boss.pos, volume = 1.2) => play(boss, [0, 1, 2].map(k => ["BONE_BLOCK_HIT", volume, 1.4 + k * 0.15]), at);
+const clatter = (boss, at = boss.pos, volume = 1.2) => play(boss, [...[0, 1, 2].map(k => ["BONE_BLOCK_HIT", volume, 1.4 + k * 0.15]), ["DECORATED_POT_INSERT", volume, 1.6]], at);
 /** Er sagt etwas (im Chat, wie in Java) – allen, die ihn hören. */
 const says = (boss, name) => {
   for (const player of boss.dimension.getPlayers({ location: boss.pos, maxDistance: 40 })) tell(player, "§d", text(key("says"), boss.title, text(key(name))));

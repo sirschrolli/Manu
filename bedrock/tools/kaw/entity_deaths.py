@@ -17,7 +17,7 @@ from .entity_waves import ALL, WHOLE
 CLIENT = ROOT / "src/main/java/io/github/sirschrolli/kingdomsatwar/client"
 #: Dauer in Ticks (DEATH_TICKS der Wesen; Mini-Bosse sterben wie jedes Wesen in zwanzig, das Script gibt ihnen 24)
 TICKS = {"sordin": 100, "ventor": 70, "ignara": 80, "phasmor": 90, "sea_witch": 60, "soul_shepherd": 70, "star_weaver": 80, "stone_keeper": 70, "shattered_king": 80, "reef_colossus": 100,
-         "glutschmied": 60, "asteria": 80, "spider_queen": 24, "spider_knight": 24}
+         "glutschmied": 60, "asteria": 80, "spider_queen": 24, "spider_knight": 24, "hour_warden": 100, "anni_troll": 80, "brood_mother": 24}
 POSED = {"sordin": ("renderer/deep/Sordin", "P_READY", "P_DEATH", 30), "ignara": ("renderer/nether/Ignara", "P_READY", "P_DEATH", 24), "phasmor": ("renderer/end/Phasmor", "P_READY", "P_DEATH", 26),
          "stone_keeper": ("renderer/fae/StoneKeeper", "P_READY", "P_DEATH", 22), "glutschmied": ("renderer/nether/Glutschmied", "P_READY", "P_DEATH", 18),
          "ventor": ("renderer/arena/Ventor", "P_IDLE", "DEATH", 0)}
@@ -114,7 +114,39 @@ def _asteria(t, at, turn):
     return out
 
 
-DYING = {"sea_witch": _witch, "soul_shepherd": _shepherd, "star_weaver": _weaver, "spider_queen": _curl, "spider_knight": _curl, "reef_colossus": _colossus, "shattered_king": _king, "asteria": _asteria}
+def _warden(t, at, turn):
+    """Er sinkt auf die Knie, die Zeiger fallen nach unten (halb sieben), dann sackt er vornüber."""
+    k, slump = min(1.0, t / 24), min(1.0, max(0.0, (t - 40) / 30))
+    minute, hour = min(1.0, max(0.0, (t - 30) / 20)), min(1.0, max(0.0, (t - 34) / 20))
+    down = (0, 8 * k, 0)
+    return {"body": ((31.51 * slump, 0, 0), down, None), "hips": (None, down, None), "leg_l": ((2.86 * k, 0, 0), down, None), "leg_r": ((-85.94 * k, 0, 0), down, None), "shin_l": ((83.08 * k, 0, 0), None, None),
+            "shin_r": ((85.94 * k, 0, 0), None, None), "chest": ((10.31 * k, 0, 0), None, None), "head": ((28.65 * slump, 0, 0), None, None),
+            **{part: ((22.92 * slump, 0, 0), None, None) for part in ("arm_l", "arm_r")}, **{part: ((28.65 * slump, 0, 0), None, None) for part in ("minute_blade", "hour_blade")},
+            "hand_minute": ((0, 0, (180 - turn("hand_minute")[2]) * minute * minute), None, None), "hand_hour": ((0, 0, (170 - turn("hand_hour")[2]) * hour), None, None)}
+
+
+#: Wie Annis Haltungen in AnniTrollModel stehen: Teil, so viele Werte (Drehung um x, y, z)
+_ANNI = (("right_arm", 3), ("right_forearm", 3), ("hammer", 1), ("left_arm", 3), ("left_forearm", 3), ("body", 3), ("head", 3), ("jaw", 1), ("right_leg", 1), ("left_leg", 1))
+
+
+def _anni(t, at, turn):
+    """Er bricht vornüber zusammen, und als Bildfehler springt immer wieder ein Glied für einen Augenblick in eine falsche Haltung."""
+    text = (CLIENT / "renderer/glitch/AnniTrollModel.java").read_text(encoding="utf-8")
+    rest, dead = (np.array([float(v) for v in re.search(rf"float\[\] {name} = \{{([^}}]+)\}}", text)[1].split(",")]) for name in ("IDLE", "DEATH"))
+    way, out, i, dice = (dead - rest) * min(1.0, t / 14), {}, 0, np.random.default_rng(int(t) + 7)
+    for part, n in _ANNI:
+        out[part] = ((*way[i:i + n], 0, 0)[:3], None, None)
+        i += n
+    if 0 < t < TICKS["anni_troll"] and dice.random() < 0.4:
+        part = _ANNI[dice.integers(len(_ANNI))][0]
+        out[part] = (tuple(a + (dice.random() - 0.5) * wide for a, wide in zip(out[part][0], (92, 92, 69))), None, None)
+    return out
+
+
+#: Spinnen rollen dabei auf den Rücken (WildSpiderRenderer): so viele Bildpunkte hebt es sie, damit der Leib auf dem Boden liegt
+ROLLS = {"brood_mother": 10.56}
+DYING = {"sea_witch": _witch, "soul_shepherd": _shepherd, "star_weaver": _weaver, "spider_queen": _curl, "spider_knight": _curl, "reef_colossus": _colossus, "shattered_king": _king, "asteria": _asteria,
+         "hour_warden": _warden, "anni_troll": _anni, "brood_mother": _curl}
 
 
 def _hangs(name, pose, t, ticks):
@@ -233,4 +265,7 @@ def clip(name, geometry, rest):
         before, last, by = MELTS[name]
         begin = ticks - before
         bones[ALL] = {"scale": {"0": [1, 1, 1], f"{begin / 20:g}": [1, 1, 1], f"{(begin + last) / 20:g}": [round(1 + v, 3) for v in by]}}
+    if name in ROLLS:
+        fall = {t: min(1.0, math.sqrt(max(0.0, (t - 1) / 20 * 1.6))) for t in range(0, 15)}
+        bones[ALL] = {"rotation": {f"{t / 20:g}": [0, 0, round(180 * f, 1)] for t, f in fall.items()}, "position": {f"{t / 20:g}": [0, round(ROLLS[name] * (1 - math.cos(f * math.pi)) / 2, 2), 0] for t, f in fall.items()}}
     return bones, ticks / 20

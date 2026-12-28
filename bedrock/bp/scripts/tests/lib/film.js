@@ -3,7 +3,7 @@
 import { system } from "@minecraft/server";
 import { signs } from "../../boss/core/fx.js";
 
-const reels = new Set(), PIECE = 1500, REACH = 60;
+const reels = new Set(), PIECE = 1500, REACH = 60, SHAPE = ["form", "count", "size", "far", "life", "yaw", "tint", "pace", "h0", "h1"];
 const r = (v, n = 100) => Math.round(v * n) / n;
 const property = (entity, name) => {
   try {
@@ -40,6 +40,7 @@ export function film(boss, me, at) {
         thing[1] = property(e, "look") || thing[1];                  // (im selben Tick, in dem sie gesetzt wird, nennt das Spiel noch die alte)
         const turn = e.getRotation();
         thing[2].push([t, ...spot(e.location), r(turn.y, 1), r(turn.x, 1), property(e, "stage") ?? 0]);
+        if (thing[0] === "spell_fx" && thing[2].length < 3) thing[3] = Object.fromEntries(SHAPE.map(name => [name, property(e, name)]));      // (Zauberform: was, wie groß, wohin)
       }
     },
   };

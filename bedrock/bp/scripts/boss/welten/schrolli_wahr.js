@@ -3,7 +3,7 @@
 import { clear, freeze, fx, give, middle, wallAt } from "../core/index.js";
 import { actionbar, t as text } from "../../core/text.js";
 import { dist, flat, lerp, rand, randInt } from "../../core/vec.js";
-import { conceal } from "./common.js";
+import { conceal, swallow } from "./common.js";
 import { touches } from "./props.js";
 import { cut } from "./schrolli_himmel.js";
 import {
@@ -341,7 +341,7 @@ const split = art("world_split", 27, 100, {
     if (t === 24 || t === 58) {
       const g = boss.ground(boss.pos, 2, 48), base = yawTo(g, target.location) + (t === 58 ? 30 : 0);
       run.lines = Array.from({ length: 6 }, (_, k) => [g, boss.ground(plus(g, dirOf(base + k * 60), 28), 6, 48)]);
-      run.lines.forEach(([a, b], k) => fissure(boss, a, b, k % 2 ? HOLY : COSMIC, 1.3, 44));
+      run.lines.forEach(([a, b], k) => fissure(boss, a, b, k % 2 ? HOLY : COSMIC, 1.3, 44, 14));
       snd(boss, "impact", 3, 1.2);
     }
     if (t !== 38 && t !== 72) return;
@@ -442,6 +442,7 @@ const blackHole = art("black_hole", 41, 150, {
         run.seen.set(e.id, t + 10);
         boss.hit([e], { damage: 7, cause: "magic", afflict: v => give(v, "slowness", 30, 1) });
       }
+      if (t > 16 && t % 2 === 0) for (const shot of boss.dimension.getEntities({ location: run.mark, maxDistance: PULL, families: ["projectile"] })) swallow(boss, shot, run.mark);
       if (t % 4 === 0) gather(boss, run.mark, 10 + 8 * k, 12, HEX[COSMIC]);
       if (t % 24 === 0) snd(boss, "orb", 3, 0.5 + k * 0.3, run.mark);
       if (t === LAST - 20) {

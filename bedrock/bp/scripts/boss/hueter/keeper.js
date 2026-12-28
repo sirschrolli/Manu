@@ -64,6 +64,7 @@ guardian("stone_keeper", {
     boss.data.armor -= hit.amount;                          // (der volle Schaden, ehe Panzer und Rüstung ihn mindern: nach siebzig zerspringt er)
     boss.after(1, () => {
       sparks(boss, CRYSTAL, boss.center, { n: 12, radius: 1.4, speed: 4 });
+      play(boss, ["AMETHYST_BLOCK_HIT", 2, 0.7]);
       if (boss.data.armor > 0 || boss.state !== "fight") return;
       boss.data.armor = 0;
       play(boss, say("shatter", 4));
@@ -94,6 +95,7 @@ guardian("stone_keeper", {
         boss.shake(30, 0.8, 14);
         fx.wave(boss.dimension, run.at, 0.6, 3.8, 7, { color: MOON, sprite: "dust" });
         fx.flat(boss.dimension, "cracks", run.at, 2.2, 4.2, 40, { color: MOON, angle: rand(0, 360) });
+        fx.fissure(boss.dimension, { ...run.at, y: run.at.y + 0.05 }, { x: run.at.x + boss.forward.x * 4.5, y: run.at.y, z: run.at.z + boss.forward.z * 4.5 }, 34, { color: 0x8ec8ff, width: 0.7, late: 0, ground: p => footing(boss, p)?.y });
         boss.hit(boss.around(run.at, 3.4, 3), { damage: fierce(boss, 12), push: [1, 0.5], from: boss.pos });
       },
     }),
@@ -154,7 +156,7 @@ guardian("stone_keeper", {
         }
         if (t === 14) {
           play(boss, say("smash", 2.4, 1.3));
-          play(boss, say("crystal", 3, 0.7), run.at);
+          play(boss, [say("crystal", 3, 0.7), ["AMETHYST_CLUSTER_PLACE", 2.5, 0.6]], run.at);
           for (let i = 0; i < run.n; i++) {
             if (i === run.gap) continue;
             const a = i * Math.PI * 2 / run.n, at = footing(boss, { x: run.at.x + Math.cos(a) * 3.2, y: run.at.y + 0.5, z: run.at.z + Math.sin(a) * 3.2 });
@@ -175,7 +177,7 @@ guardian("stone_keeper", {
         }
         if (t === 34) fx.circle(boss.dimension, run.at, 3, 10, { color: 0xff6a50 });
         if (t !== 44) return;
-        play(boss, [say("smash", 3), say("shatter", 2.5)], run.at);
+        play(boss, [say("smash", 3), say("shatter", 2.5), ["AMETHYST_BLOCK_BREAK", 3, 0.5]], run.at);
         boss.shake(28, 0.7, 12);
         for (let i = 0; i < 6; i++) fx.stand(boss.dimension, "crystal", { x: run.at.x + Math.cos(i) * 1.1, y: run.at.y, z: run.at.z + Math.sin(i) * 1.1 }, { width: 1.8, height: 2.8, ticks: 14, rise: 0.05 });
         fx.burst(boss.dimension, "frost", { ...run.at, y: run.at.y + 0.8 }, { n: 30, radius: 1.6, speed: 6, size: 0.4 });
@@ -242,6 +244,7 @@ guardian("stone_keeper", {
         fx.burst(boss.dimension, "dust", boss.center, { n: 18, radius: 1.5, speed: 3 });
         fx.burst(boss.dimension, "frost", boss.center, { n: 10, radius: 1.3, speed: 4 });
       }
+      if (i === 35) play(boss, ["AMETHYST_BLOCK_BREAK", 3, 0.5]);
       if (i === 56) boss.shake(40, 0.9, 20);
     },
     end(boss) {

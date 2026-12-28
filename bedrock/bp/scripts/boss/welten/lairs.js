@@ -36,7 +36,7 @@ const LAIRS = {
   kraken_core: { boss: "kraken", home: [0, 72, 0], wake: [30, -76, 40], warn: [72, -70, 70], text: "kraken.kingdomsatwar.warning", color: 0x5ad8e8, rest: 1200, yaw: 180,
     omen: ["AMBIENT_UNDERWATER_LOOP_ADDITIONS_ULTRA_RARE", 1.2, 0.5] },
   moth_cocoon: { boss: "moth_queen", home: [0, 0, 0], gift: "fae_dust", quiet: true, color: 0xe6c8ff,
-    before: core => core.setType("minecraft:air"), after: (dimension, at) => cocoon(dimension, at) },
+    before: core => tear(core), after: (dimension, at) => cocoon(dimension, at) },
   stage_hat: { boss: "miss_mystik", omen: tune, watch: music, fell: ["AMETHYST_BLOCK_CHIME", 2, 0.6, "star"], again: [`${OWN}entity.miss_mystik.card_trick`, 2, 1.2, "star"], home: [0, 0, 0], wake: [10, -5, 10], warn: [40, -30, 30], phases: ["waiting", "show", "empty"], texts: ["hint", "show", "empty"], gift: "fae_dust", color: 0xe88aff,
     arena: { world: "moon_stage", island: { radius: 31, below: 18, above: 32, salt: 11, taper: 0.86 }, origin: [0, -3, 6], loot: [0, 0, 3] } },
   glut_anvil: { boss: "glutschmied", fell: ["FIRE_EXTINGUISH", 2, 0.6, "smoke"], again: [`${OWN}entity.glutschmied.stoke`, 2, 1.2, "flame"], ready: spear, home: { ahead: 2 }, wake: [7, -3, 8], warn: [40, -50, 20], phases: ["dormant", "awake", "cold"], texts: ["hint", "awake", "cold"], gift: "minecraft:netherite_ingot", posted: true, color: 0xff8a2a,
@@ -137,6 +137,15 @@ function sign(core, [id, volume, pitch, sprite]) {
   fx.burst(core.dimension, sprite, at, { n: 40, radius: 0.5, speed: 3, color: sprite === "smoke" ? undefined : LAIRS[nameOf(core)].color });
 }
 
+/** Der Kokon reißt auf: Seide platzt, die Schale knackt, Funken und zwanzig Wölkchen stieben davon (MothCocoonBlock). */
+function tear(core) {
+  const { dimension } = core;
+  fx.sound(dimension, "WOOL_BREAK", spot(core, [0, 0.5, 0]), 2, 0.6);
+  fx.sound(dimension, "SNIFFER_EGG_CRACK", spot(core, [0, 0.5, 0]), 2, 0.7);
+  fx.burst(dimension, "star", spot(core, [0, 1, 0]), { n: 60, radius: 0.8, speed: 1.6, size: 0.22, ticks: 26, color: 0xe6c8ff });
+  fx.burst(dimension, "cloud", spot(core, [0, 0.8, 0]), { n: 20, radius: 0.6, speed: 0.5, size: 0.35, ticks: 22 });
+  core.setType("minecraft:air");
+}
 /** Noctuas Kokon spinnt sich nach jedem Kampf neu – an der alten Stelle, wenn dort Platz ist. */
 function cocoon(dimension, at) {
   const block = dimension.getBlock(at);

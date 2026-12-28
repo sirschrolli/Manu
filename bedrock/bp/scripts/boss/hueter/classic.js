@@ -9,7 +9,7 @@ import { attack, blink, bossOf, charge, cool, defineShot, field, free, fx, give,
 import { call, nova, rift } from "./arts.js";
 import { mini, stance } from "./mini.js";
 import { crumble, hoist, hurl, rockfall } from "./stones.js";
-import { both, flat, footing, hold, ill, isPlayer, middle, places, play, rand, roomy, servant, sparks } from "./tools.js";
+import { both, crackle, flat, footing, hold, ill, isPlayer, middle, places, play, rand, roomy, servant, sparks } from "./tools.js";
 
 const voice = (name, kind) => `kingdomsatwar:entity.${name}.${kind}`;
 
@@ -133,7 +133,7 @@ mini("crypt_king", {
       } },
     }),
     // Grabeskälte: Ein Kreis um ihn füllt sich, dann kriecht der Frost in die Glieder
-    nova("chill", GHOST, { clip: "chill", radius: 5.5, windup: 20, damage: 7, knock: 0.2, up: 0.1, rest: [120, 40], hit: both(ill("slowness", 70, 1), e => cool(e, 140, 60)) }),
+    nova("chill", { ...GHOST, charge: [GHOST.charge, ["POWDER_SNOW_STEP", 2, 0.5]] }, { clip: "chill", radius: 5.5, windup: 20, damage: 7, knock: 0.2, up: 0.1, rest: [120, 40], hit: both(ill("slowness", 70, 1), e => cool(e, 140, 60)) }),
     // Pfad der Knochen (Rage)
     rift("bones", { ...GHOST, charge: ["WARDEN_DIG", 1.6, 0.9], strike: [king("hurt"), 1.4, 0.9] }, { clip: "bones", shape: "bone", segments: 8, damage: 8, up: 0.6, rest: [160, 40], rage: true }),
   ],
@@ -278,7 +278,7 @@ mini("troll_father", {
     nova("stomp", { ...DUST, color: MOSS, charge: [troll("ambient"), 2, 0.5], strike: [["GENERIC_EXPLODE", 1.8, 0.45], [troll("smash"), 2.5, 0.5]] }, {
       clip: "stomp", radius: 6, windup: 18, damage: 10, knock: 0.7, up: 0.7, weight: 5, rest: [90, 40], hit: ill("slowness", 50, 1),
       also: { at: { 18(boss, target, run) {
-        fx.flat(boss.dimension, "cracks", run.at, 3, 6.5, 40, { color: 0xff9a3a, angle: rand(0, 90) });
+        for (const a of [45, 135, 225, 315]) crackle(boss, run.at, boss.yaw + a, 1.2, 7, 0xff9a3a);
         crumble(boss, run.at, 6);
       } } },
     }),
@@ -355,7 +355,7 @@ mini("minotaur", {
     // Hornstoß: Er scharrt, die Bahn glüht (zehn Ticks vor dem Start steht sie fest), dann stürmt er dreißig Ticks geradeaus – gegen eine Wand gelockt taumelt er drei Sekunden
     charge({
       name: "charge", clip: "charge", aim: 26, lock: 16, run: 30, speed: 0.82, wide: 1.35, damage: 15, push: [1.6, 0.6], stun: 60, cooldown: 145, weight: when(6, { near: 5, far: 22 }), trail: "dust", over: 25,
-      sound: [bull("roar"), 2.5, 1.05], step: [bull("step"), 1.6, 1],
+      sound: [bull("roar"), 2.5, 1.05], step: [bull("step"), 1.6, 1], afflict: (e, boss) => boss.sound("PLAYER_ATTACK_KNOCKBACK", 2, 0.6),
       start: boss => play(boss, [bull("ambient"), 2.2, 1]),
       tick(boss, target, t, run) {
         if (run.phase === "aim" && t % 8 === 0) {
@@ -677,7 +677,7 @@ mini("cyclops", {
       tick(boss, target, t, run) {
         if (t !== 20) return;
         fx.wave(boss.dimension, run.at, 0.4, 2.6, 7, { color: AMBER, sprite: "dust" });
-        fx.flat(boss.dimension, "cracks", run.at, 1.6, 3.4, 40, { color: 0xc08a40, angle: rand(0, 360) });
+        for (const a of [-32, 0, 32]) crackle(boss, run.at, run.yaw + a, 0.8, 4.5, 0xc08a40);
         play(boss, [[troll("smash"), 2.6, 0.55], ["GENERIC_EXPLODE", 1.4, 0.5]], run.at);
         boss.shake(22, 0.6, 12);
         crumble(boss, run.at, 6);

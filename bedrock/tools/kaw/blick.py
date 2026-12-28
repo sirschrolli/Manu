@@ -246,6 +246,8 @@ def particles(call, effect, second, eye):
         spin = c.get("minecraft:particle_initial_spin", {})
         angle = run(spin.get("rotation", 0), own) + run(spin.get("rotation_rate", 0), own) * age
         board = c["minecraft:particle_appearance_billboard"]
+        if board.get("direction", {}).get("mode") == "custom":                    # Strahl, Blitz: Das Bild liegt längs einer Richtung, die das Script nennt
+            way = [run(x, own) for x in board["direction"]["custom_direction"]]
         uv = board["uv"]
         if "flipbook" in uv:
             book = uv["flipbook"]

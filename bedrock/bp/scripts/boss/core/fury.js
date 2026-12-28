@@ -11,7 +11,7 @@ import { alive } from "../../core/combat.js";
 import { flat, randInt } from "../../core/vec.js";
 import { chill } from "../../mobs/frost.js";
 import { AFFLICT, caught, fighter, give, impulse, isPlayer, middle, width } from "./foes.js";
-import { blast, bolt, burst, castCircle, circle, COLORS, DELAY, fan, flat as lying, lane, line, pillar, ring, sector, sound, stand, wave } from "./fx.js";
+import { beam, blast, bolt, boom, burst, castCircle, circle, COLORS, DELAY, fan, fissure, flat as lying, line, pillar, ring, sector, sound, stand, vortex, wave, wheel } from "./fx.js";
 import { clear, groundY, toward } from "./space.js";
 
 const RANGE = 32, FIRST = 200, ENRAGE_AT = 0.5, NOVA_RADIUS = 16, SECTOR_RADIUS = 13, BEAM = 15, PULL_RADIUS = 6.5;
@@ -19,6 +19,8 @@ const DAMAGE = { rain: 6, waves: 5, lines: 6, pull: 9, beams: 4, sectors: 6, nov
 const TAU = Math.PI * 2;
 /** So hoch reicht ein Ring über dem Boden; wer im Sprung höher ist, bleibt unversehrt. */
 export const JUMP = 0.9;
+/** Diese Einschläge sind Gestalten (Kristall, Ranke, Fels), die anderen nur Bilder. */
+const SOLID = new Set(["ice", "nature", "earth", "steel"]);
 
 const HIT = {
   fire: "FIRECHARGE_USE", ice: "GLASS_BREAK", lightning: "LIGHTNING_BOLT_IMPACT", nature: "CAVE_VINES_PLACE", earth: "MACE_SMASH_GROUND", water: "GENERIC_SPLASH", shadow: "ENDERMAN_TELEPORT",
@@ -54,7 +56,10 @@ export function impact(dimension, element, at, size = 1, { quiet = false, mute =
     case "nature": stand(dimension, "vine", at, { width: size * 2.2, height: size * 3.4, ticks: 16 }); break;
     case "earth": case "steel": stand(dimension, "spike", at, { width: size * 2.4, height: size * 2.4, ticks: 18 }); break;
     case "sound": lying(dimension, "wave", at, 0.4, 3.6, 14, { color }); break;
-    case "void": lying(dimension, "disk", at, size * 0.6, size * 1.6, 14, { color, spin: 500 }); break;
+    case "void":
+      if (quiet) lying(dimension, "disk", at, size * 0.6, size * 1.6, 14, { color, spin: 500 });
+      else vortex(dimension, { x: at.x, y: at.y + 0.6, z: at.z }, size * 0.6, 14, color);
+      break;
     case "wind": lying(dimension, "wave", at, 0.4, 2.4, 8, { color }); break;
     default: pillar(dimension, at, size * 0.55, 6, 14, color, quiet);
   }
@@ -70,6 +75,8 @@ export class Fury {
     this.attacks = profile.attacks;
     this.profile = profile;
     this.color = COLORS[this.element];
+    /** Wie hoch der Boden an einer Stelle liegt (dem folgen die Risse). */
+    this.floor = p => this.ground(p, 3)?.y;
     this.reset();
   }
   reset() {
@@ -141,7 +148,8 @@ export class Fury {
   }
   stop() {
     if (this.current) this.cooldown = this.enraged ? 180 + randInt(0, 100) : 320 + randInt(0, 140);
-    this.current = undefined;
+    if (this.thing?.isValid) this.thing.remove();             // (Schwarzes Loch, kreisende Strahlen: Sie vergehen mit dem Angriff)
+    this.current = this.thing = undefined;
     this.t = 0;
   }
 
@@ -186,9 +194,20 @@ export class Fury {
       last = Math.max(last, spot.due);
       if (spot.due !== i) continue;
       impact(dimension, element, spot.at, 1.3);
+      if (element === "steel") this.arrows(spot.at);
       for (const e of this.fighters()) if (this.over(e, spot.at, 1.8, 3)) this.strike(e, DAMAGE.rain);
     }
     return i < Math.max(last + 2, 50);
+  }
+  /** Pfeilhagel: Ein Schwarm Pfeile prasselt herab. */
+  arrows({ x, y, z }) {
+    const { dimension } = this.boss;
+    for (let k = 0; k < 7; k++) {
+      const a = Math.random() * TAU, r = Math.random() * 1.2, to = { x: x + Math.cos(a) * r, y: y + 0.1, z: z + Math.sin(a) * r };
+      beam(dimension, { x: to.x + 0.5, y: to.y + 2.6 + Math.random() * 2, z: to.z + 0.3 }, to, { wide: 0.05, ticks: 5 + k % 3, color: 0xe8ecf4 });
+    }
+    burst(dimension, "star", { x, y: y + 1.6, z }, { n: 24, radius: 0.8, speed: 1.2, size: 0.2, ticks: 12, color: 0xfff2c8 });
+    sound(dimension, "ARROW_HIT", { x, y, z }, 1.2, 0.7 + Math.random() * 0.4);
   }
 
   /** Drei Ringe laufen nacheinander vom Boss aus – darüber springen. */
@@ -228,11 +247,8 @@ export class Fury {
         base = Math.atan2(d.z, d.x);
       }
       for (let k = this.dirs.length; k < 5; k++) this.dirs.push({ x: Math.cos(base + TAU * k / 5 + 0.3), y: 0, z: Math.sin(base + TAU * k / 5 + 0.3) });
+      for (const d of this.dirs) fissure(dimension, this.along(d, 1.5, 0), this.along(d, 19, 0), 44, { color: this.color, ground: this.floor });
       boss.sound("WARDEN_DIG", 2, 0.8);
-    }
-    if (i === 0) for (const d of this.dirs) lane(dimension, this.along(d, 1.5, 0), this.along(d, 19, 0), 1.3, open + 6, { color: this.color });
-    if (i <= open && i % 6 === 0) {
-      for (const d of this.dirs) lying(dimension, "cracks", this.along(d, 1 + i * 1.2, 0), 0.6, 1.5, 44 - i, { color: this.color, angle: Math.random() * 360 });
     }
     const k = (i - open) / 2;
     if (k >= 0 && Number.isInteger(k) && k <= 11) {
@@ -258,6 +274,7 @@ export class Fury {
     const { boss } = this, { dimension } = boss, end = 56;
     const hole = { x: this.center.x, y: Math.min(boss.pos.y + boss.body.height + 1.6, this.center.y + 6), z: this.center.z };
     if (i === 0) {
+      this.thing = vortex(dimension, hole, 2.4, end, this.color);                // das schwarze Loch schwebt über ihm
       circle(dimension, this.center, PULL_RADIUS, end, { color: this.color });
       boss.sound("WARDEN_SONIC_CHARGE", 2.5, 0.6);
     }
@@ -300,6 +317,7 @@ export class Fury {
     }
     const a0 = this.angle + this.spin * Math.max(0, i - arm), late = this.spin * Math.min(DELAY, Math.max(0, i - arm));       // (er trifft, wo man ihn sieht)
     const from = { x: this.center.x, y: this.center.y + 0.55, z: this.center.z }, foes = i < arm ? [] : this.fighters();
+    if (i === arm) this.thing = wheel(dimension, from, this.angle, { far: BEAM, spin: this.spin, ticks: end - arm + 2, color: this.color });
     for (let k = 0; k < n; k++) {
       const a = a0 + TAU * k / n, d = { x: Math.cos(a), z: Math.sin(a) }, seen = { x: Math.cos(a - late), z: Math.sin(a - late) };
       const to = { x: from.x + d.x * BEAM, y: from.y, z: from.z + d.z * BEAM };
@@ -307,7 +325,7 @@ export class Fury {
         if (i % 4 === 0) line(dimension, "glow", from, to, { n: 15, color: this.color, size: 0.12, ticks: 6 });
         continue;
       }
-      if (i % 3 === 0) line(dimension, "glow", from, to, { n: 36, color: this.color, size: 0.42, ticks: 4, spread: 0.12 });
+      if (!this.thing && i % 3 === 0) line(dimension, "glow", from, to, { n: 36, color: this.color, size: 0.42, ticks: 4, spread: 0.12 });
       if (i % 8 === k) line(dimension, this.element, from, to, { n: 12, size: 0.3, ticks: 10, spread: 0.4, up: 0.8 });
       for (const e of foes) {
         const x = e.location.x - from.x, z = e.location.z - from.z, along = x * seen.x + z * seen.z, y = e.location.y - this.center.y;
@@ -329,11 +347,16 @@ export class Fury {
       castCircle(dimension, this.center, 3, first, this.color);
       boss.sound("WARDEN_SONIC_CHARGE", 1.8, 1.5);
       boss.sound("WARDEN_DIG", 1.6, 1.2);
+      // Risse teilen den Boden in acht Felder
+      for (let s = 0; s < 8; s++) {
+        const d = { x: Math.cos(this.angle + part * s), z: Math.sin(this.angle + part * s) };
+        fissure(dimension, this.along(d, 1.6, 0), this.along(d, SECTOR_RADIUS, 0), second + 6, { color: this.color, width: 0.6, late: 2, ground: this.floor });
+      }
     }
     if (i === 0 || i === first + 1) {
       for (let s = i ? 1 : 0; s < 8; s += 2) {
         const a = this.angle + part * (s + 0.5);
-        fan(dimension, this.center, { x: Math.cos(a), y: 0, z: Math.sin(a) }, 22, SECTOR_RADIUS, i ? second - i : first, { color: this.color, inner: 1.6 });
+        fan(dimension, this.center, { x: Math.cos(a), y: 0, z: Math.sin(a) }, 22, SECTOR_RADIUS, i ? second - i : first, { color: this.color, inner: 1.6, sides: false });
       }
     }
     const early = i < first + 2, blastAt = early ? first : second;
@@ -344,10 +367,11 @@ export class Fury {
       }
     }
     if (i === first || i === second) {
-      const odd = i === first ? 0 : 1;
+      // je Feld sechs, zwei innen und vier außen; was plastisch hervorbricht, nur vier (sonst stünden zu viele Gestalten zugleich)
+      const odd = i === first ? 0 : 1, solid = SOLID.has(element), near = solid ? 1 : 2, count = solid ? 4 : 6;
       for (let s = odd; s < 8; s += 2) {
-        for (let k = 0; k < 4; k++) {
-          const a = this.angle + part * (s + (k < 1 ? 0.5 : 0.2 + 0.3 * (k - 1))), r = k < 1 ? 4 + Math.random() : 8 + Math.random() * 3.5;
+        for (let k = 0; k < count; k++) {
+          const inner = k < near, a = this.angle + part * (s + (inner ? (k + 1) / (near + 1) : 0.12 + 0.76 * (k - near) / (count - near - 1))), r = inner ? 3.5 + Math.random() * 1.5 : 8 + Math.random() * 3.5;
           const g = this.ground({ x: this.center.x + Math.cos(a) * r, y: this.center.y + 2, z: this.center.z + Math.sin(a) * r }, 6);
           if (g) impact(dimension, element, g, 1.1, { quiet: true });
         }
@@ -393,6 +417,7 @@ export class Fury {
     if (i === end) {
       wave(dimension, this.center, 1, NOVA_RADIUS + 1, 15, { color: this.color, sprite: this.element, height: 3 });
       blast(dimension, eye, true);
+      boom(dimension, eye);
       burst(dimension, this.element, eye, { n: 90, radius: 2, speed: 18, size: 0.6, ticks: 24, drag: 0.6 });
       boss.sound("GENERIC_EXPLODE", 4, 0.6);
       boss.sound("WARDEN_SONIC_BOOM", 3, 0.8);

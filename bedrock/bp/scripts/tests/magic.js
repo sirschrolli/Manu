@@ -10,7 +10,7 @@ import { chosen, choose, known, openSpells, RANKS, restOf, staffXp, withSpells }
 import { inscriptions, openTable } from "../magic/table.js";
 import { castSpell, manaCost, ORDER } from "../magic/spells.js";
 import { set } from "../hero/settings.js";
-import { hoop, row, shapesShown, single } from "../core/shapes.js";
+import { crack, hole, hoop, rays, row, shapesShown, single } from "../core/shapes.js";
 import { foe } from "../gear/lib.js";
 
 const say = (...parts) => console.warn(`[KAW] MESSUNG ${parts.map(p => (typeof p === "string" ? p : JSON.stringify(p))).join(" ")}`);
@@ -186,7 +186,7 @@ probe("magie_gestalten", async ({ ok, equal, player, dimension, at, wait }) => {
   dimension.getEntities({ type: "kingdomsatwar:spell_projectile" }).forEach(e => e.remove());
   // Was die Bosse brauchen: jede Gestalt entsteht und vergeht
   const kinds = ["spike", "vine", "moon", "coral", "fist", "flower", "web", "cog", "bars"];
-  equal(kinds.map((kind, i) => single(dimension, { ...s.home, x: s.home.x + i - 3 }, kind, { size: 0.8, ticks: 10, tint: 0xd8c890 })), kinds.map(() => true), "einzelne Stücke");
+  equal(kinds.map((kind, i) => Boolean(single(dimension, { ...s.home, x: s.home.x + i - 3 }, kind, { size: 0.8, ticks: 10, tint: 0xd8c890 }))), kinds.map(() => true), "einzelne Stücke");
   await wait(2);
   equal(shapes().map(e => [prop(e, "form"), prop(e, "tint")]).sort((a, b) => a[0] - b[0]), [5, 6, 7, 8, 9, 10, 13, 14, 15].map(form => [form, 0xd8c890]), "neun Gestalten, getönt");
   await wait(12);
@@ -202,6 +202,20 @@ probe("magie_gestalten", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(2);
   equal(shapes().map(e => ["form", "size", "far", "life", "pace", "tint"].map(name => Math.round(prop(e, name) * 10) / 10)), [[12, 0.6, 40, 8, 1, 0xffd24a]], "Bebenring: woher, wie weit, wie hoch");
   await wait(8);
+  // Was im Zorn der Bosse aufreißt: ein Riss nach Westen (zwölf Blöcke: fünf Stücke), ein Schwarzes Loch, vier Strahlen andersherum
+  const looks = names => shapes().map(e => names.map(name => Math.round(prop(e, name) * 10) / 10));
+  const signsOf = [
+    [crack(dimension, s.home, { ...s.home, x: s.home.x - 12 }, { ticks: 8, tint: 0xff6a1a }), ["form", "count", "far", "yaw", "life", "pace", "tint"], [16, 5, 12, 90, 8, 4, 0xff6a1a], "Riss"],
+    [hole(dimension, s.home, { ticks: 8, tint: 0xc060ff }), ["form", "size", "life", "tint"], [17, 2.4, 8, 0xc060ff], "Schwarzes Loch"],
+    [rays(dimension, s.home, 30, { ticks: 8, spin: -2.2, tint: 0xffe070 }), ["form", "count", "far", "yaw", "pace", "tint"], [18, 1, 15, 30, 2.2, 0xffe070], "Strahlen"],
+  ];
+  ok(signsOf.every(([entity]) => entity), "Riss, Loch und Strahlen sind da");
+  await wait(2);
+  const seen = looks(["form"]).flat().sort();
+  equal(seen, [16, 17, 18], "drei neue Gestalten");
+  for (const [entity, names, want, text] of signsOf) equal(names.map(name => Math.round(prop(entity, name) * 10) / 10), want, text);
+  await wait(10);
+  equal(shapes().length, 0, "Riss, Loch und Strahlen vergehen");
   // Zu viele auf einmal: Der Rest wird mit Teilchen gezeichnet
   const all = Array.from({ length: 40 }, (_, i) => single(dimension, { ...s.home, x: s.home.x + (i % 10) - 5, z: s.home.z + Math.floor(i / 10) }, "spike", { ticks: 8 }));
   equal([all.filter(Boolean).length, shapesShown()], [32, 32], "höchstens zweiunddreißig zugleich");

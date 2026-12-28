@@ -41,10 +41,15 @@ const tornado = attack({
         }
       }
       if (t % 2 === 0 && power > 0.02) {
-        fx.helix(dimension, "fire", whirl.at, { height: TALL * power, r0: 0.45, r1: 2.4 * power + 0.3, angle: t * 0.45 + whirl.wobble, n: 22, size: 0.55, ticks: 7, up: 1 });
+        // drei dichte Arme aus kleinen Flammen, darin ein engerer aus Glut, der andersherum läuft; oben Rauch, am Fuß ein Kranz
+        fx.helix(dimension, "flame", whirl.at, { height: TALL * power, r0: 0.45, r1: 2.4 * power + 0.3, angle: t * 0.45 + whirl.wobble, n: 60, size: 0.26, ticks: 12, up: 0.8 });
+        if (t % 4 === 0) {
+          fx.helix(dimension, "flame", whirl.at, { height: TALL * 0.8 * power, r0: 0.2, r1: 1.2 * power + 0.2, turns: 2.4, spin: -600, angle: -t * 0.58 - whirl.wobble, n: 34, size: 0.22, ticks: 12, up: 0.8 });
+          fx.burst(dimension, "smoke", { ...whirl.at, y: whirl.at.y + TALL * power }, { n: 6, radius: 1.3 * power, speed: 0.6, lift: 0.8, size: 0.5, ticks: 30 });
+        }
         if (t % 6 === 0) {
-          fx.ring(dimension, "flame", { ...whirl.at, y: whirl.at.y + 0.1 }, 1.4 * power + 0.6, { n: 10, spin: 260 });
-          fx.burst(dimension, "smoke", { ...whirl.at, y: whirl.at.y + TALL * power }, { n: 4, radius: 1.2, speed: 0.8, size: 0.8, ticks: 26 });
+          fx.ring(dimension, "flame", { ...whirl.at, y: whirl.at.y + 0.1 }, 1.4 * power + 0.6, { n: 16, spin: 260, size: 0.24 });
+          fx.burst(dimension, "flame", { ...whirl.at, y: whirl.at.y + 0.5 }, { n: 1, radius: 0.3, speed: 0.2, size: 0.8, ticks: 16 });
         }
       }
       for (const e of foes) {
@@ -79,6 +84,13 @@ const fissures = attack({
       boss.shake(60, 0.6, 25);
       fx.ring(dimension, "dust", pos, 5, { n: 40, grow: 6, up: 2, size: 0.6, ticks: 20 });
       for (let i = boss.phase === 1 ? 5 : boss.phase === 2 ? 6 : 8; i > 0; i--) cracks.push([]);
+      // jede reißt einen Block je Tick weit auf und glüht, bis sie aufbricht
+      cracks.forEach((_, i) => {
+        const a = run.aim + i * 2 * Math.PI / cracks.length, on = r => ({ x: pos.x + Math.cos(a) * r, y: pos.y + 0.04, z: pos.z + Math.sin(a) * r });
+        let far = 4 + LENGTH;
+        while (far > 6 && flat(on(far), boss.arena) > boss.reach) far--;
+        fx.fissure(dimension, on(4), on(far), ERUPT - IMPACT + 12, { color: 0xff7a20, width: 0.75, late: 0, grow: far - 4, ground: p => boss.ground(p, 2.5, 6)?.y });
+      });
     }
     const step = t - IMPACT;
     if (step > 0 && step <= LENGTH) {
@@ -87,11 +99,13 @@ const fissures = attack({
         const at = boss.ground({ x: pos.x + Math.cos(a) * r, y: crack.at(-1)?.y ?? pos.y, z: pos.z + Math.sin(a) * r }, 2.5, 6);
         if (flat(at, boss.arena) > boss.reach) return;
         crack.push(at);
-        if (step % 2 === 0) fx.flat(dimension, "cracks", at, 0.7, 1.3, ERUPT - t + 8, { color: 0xff7a20, angle: Math.random() * 360 });
-        if (step % 3 === i % 3) fx.burst(dimension, "flame", { ...at, y: at.y + 0.2 }, { n: 3, radius: 0.4, speed: 0.5, lift: 1.5 });
+        if (step % 3 === i % 3) fx.burst(dimension, "flame", { ...at, y: at.y + 0.2 }, { n: 4, radius: 0.35, speed: 0.5, lift: 1.5 });
+        if (step % 6 === i % 6) fx.burst(dimension, "smoke", { ...at, y: at.y + 0.3 }, { n: 2, radius: 0.3, speed: 0.3, lift: 0.8, size: 0.5 });
       });
       if (step % 4 === 0) boss.sound("LAVA_POP", 3, 0.6);
     }
+    // die Glut pulsiert, bis die Spalten aufbrechen
+    if (step > LENGTH && t < ERUPT && step % 3 === 0) for (const crack of cracks) if (crack.length > 1) fx.line(dimension, "flame", crack[0], crack.at(-1), { n: crack.length * 0.6, size: 0.24, ticks: 8, up: 0.5, spread: 0.25 });
     if (t === ERUPT) {
       boss.sound("FIRECHARGE_USE", 5, 0.4);
       boss.sound("GENERIC_EXPLODE", 3, 0.8);
@@ -100,7 +114,9 @@ const fissures = attack({
     if ((t - ERUPT) % 3 === 0) {
       for (const crack of cracks) {
         if (crack.length < 2) continue;
-        fx.line(dimension, "fire", crack[0], crack.at(-1), { n: crack.length * 1.6, size: 0.7, ticks: 13, up: 5 + (t - ERUPT) * 0.4, spread: 0.45 });
+        // eine Wand aus Flammenzungen, dazwischen ballt sich die Glut
+        fx.line(dimension, "flame", crack[0], crack.at(-1), { n: crack.length * 2.4, size: 0.34, ticks: 13, up: 5 + (t - ERUPT) * 0.4, spread: 0.4 });
+        fx.line(dimension, "flame", crack[0], crack.at(-1), { n: crack.length * 0.4, size: 0.95, ticks: 15, up: 2.6, spread: 0.3 });
       }
     }
     for (const e of boss.around(pos, 4 + LENGTH + 2, 6)) {
@@ -129,27 +145,29 @@ const crescents = attack({
       const base = Math.atan2(target.location.z - boss.pos.z, target.location.x - boss.pos.x), n = boss.phase >= 2 ? 5 : 3;
       const from = boss.ground({ x: boss.pos.x + Math.cos(base) * 3, y: boss.pos.y, z: boss.pos.z + Math.sin(base) * 3 });
       run.sweeps = Array.from({ length: n }, (_, i) => {
-        const a = base + (i - (n - 1) / 2) * 22 * RAD;
-        return { a, at: from, d: { x: Math.cos(a), z: Math.sin(a) }, hit: new Set() };
+        const a = base + (i - (n - 1) / 2) * 22 * RAD, d = { x: Math.cos(a), z: Math.sin(a) };
+        return { a, at: from, d, hit: new Set(), seen: fx.blade(dimension, from, d, { span: SPAN, speed: SPEED, ticks: LIFE, color: 0xff6a1e, ground: p => boss.ground(p, 2, 4)?.y }) };
       });
-      boss.sound("FIRECHARGE_USE", 4, 0.6);
-      boss.sound("PLAYER_ATTACK_SWEEP", 4, 0.5);
+      boss.sound("FIRECHARGE_USE", 5, 0.5);
+      boss.sound("BLAZE_SHOOT", 4, 0.6);
+      fx.burst(dimension, "flame", { ...from, y: from.y + 0.5 }, { n: 34, radius: 1.5, speed: 2.4, lift: 1 });
     }
     const i = t - RELEASE;
     if (i > LIFE) return;
     for (const sweep of run.sweeps) {
       const { d } = sweep;
       sweep.at = boss.ground({ x: sweep.at.x + d.x * SPEED, y: sweep.at.y, z: sweep.at.z + d.z * SPEED }, 2, 4);
-      // die Mitte läuft voraus, die Enden bleiben zurück
+      // Flammen an der Schneide (ohne Klinge – zu viele Gestalten auf einmal – sind sie größer)
       if (i % 3 === 0) {
-        const side = x => ({ x: sweep.at.x - d.z * x * SPAN / 2 - d.x * 1.6 * x * x, y: sweep.at.y + 0.3, z: sweep.at.z + d.x * x * SPAN / 2 - d.z * 1.6 * x * x });
-        for (const [a, b] of [[-1, -0.35], [-0.35, 0.35], [0.35, 1]]) fx.line(dimension, "fire", side(a), side(b), { n: 7, size: 0.7, ticks: 8, up: 2.2, spread: 0.12 });
+        const side = (x, up = 0.3) => fx.edge(sweep.at, d, SPAN, x, up);
+        for (const [a, b] of [[-0.9, -0.3], [-0.3, 0.3], [0.3, 0.9]]) fx.line(dimension, sweep.seen ? "flame" : "fire", side(a), side(b), { n: sweep.seen ? 4 : 7, size: sweep.seen ? 0.34 : 0.7, ticks: 9, up: 1.6, spread: 0.18 });
+        fx.burst(dimension, "star", side(rand(-0.9, 0.9), 0.9), { n: 2, radius: 0.25, speed: 0.4, size: 0.2, ticks: 14, color: 0xffb060 });
       }
       // (sie trifft, wo man sie sieht)
       const seen = { x: sweep.at.x - d.x * SPEED * fx.DELAY, y: sweep.at.y, z: sweep.at.z - d.z * SPEED * fx.DELAY };
-      if (i >= fx.DELAY) for (const e of boss.around(seen, SPAN / 2 + 1, 3)) {
-        const l = e.location, x = l.x - seen.x, z = l.z - seen.z, across = (x * -d.z + z * d.x) / (SPAN / 2), along = x * d.x + z * d.z + 1.6 * across * across;
-        if (Math.abs(across) > 1.05 || along < -1.3 || along > 0.9 || over(e, seen.y, 1.1)) continue;
+      if (i >= fx.DELAY) for (const e of boss.around(seen, SPAN / 2 + 1.5, 4)) {
+        const l = e.location, x = l.x - seen.x, z = l.z - seen.z, across = (x * -d.z + z * d.x) / (SPAN / 2), bow = Math.max(0, 1 - across * across), along = x * d.x + z * d.z - fx.BULGE * bow;
+        if (Math.abs(across) > 1.07 || along < -1.3 || along > 0.9 || over(e, seen.y, 1.1)) continue;
         boss.hit([e], { damage: 12, once: sweep.hit, push: [0.9, 0.35], from: { x: l.x - d.x, y: l.y, z: l.z - d.z }, afflict: burn(5) });
       }
     }

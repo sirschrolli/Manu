@@ -74,14 +74,14 @@ const images = attack({
   },
 });
 
-/** Schild aus kreisenden Funken: hält vier Schläge ab oder verglimmt nach sechs Sekunden. */
+/** Schild aus zwei Runenringen und einem Schleier (`mantle`): hält vier Schläge ab oder verglimmt nach sechs Sekunden. */
 const shield = attack({
   name: "shield", clip: CLIP.shield, ticks: 22, cooldown: 380, phase: 2, weight: boss => (boss.shielded ? 0 : 2.5), ...CALM,
   at: {
     8(boss) {
       boss.sound("AMETHYST_BLOCK_RESONATE", 2, 0.6);
       boss.sound("BEACON_POWER_SELECT", 1.4, 1.6);
-      raise(boss, { last: 120, hits: 4, stun: 0, shatter: ["GLASS_BREAK", 2, 0.7] });
+      raise(boss, { last: 120, hits: 4, stun: 0, shatter: ["GLASS_BREAK", 2, 0.7], drawn: true });
     },
   },
 });
@@ -175,6 +175,17 @@ function drift(boss, target) {
     boss.force("blink", target);
   }
 }
+/**
+ * Was ihn umhüllt, zeichnet das Gerät (tools/kaw/mages.py): das Siegel aus Licht unter ihm (meditiert er, ist es heller), die Runenringe und den Schleier seines Schilds und
+ * Isoldes Eisklingen (`data.blades`: so viele hält ihr Frostpanzer noch). Gesagt wird es ihm nur, wenn sich etwas ändert.
+ */
+function mantle(boss) {
+  const { data, entity, state } = boss, worn = (data.blades ?? 0) + (boss.shielded ? 8 : 0) + (state === "sleep" ? 16 : 0) + (state === "dying" ? 32 : 0);
+  if (data.worn !== worn) entity.setProperty("kingdomsatwar:huelle", (data.worn = worn));
+  if (boss.age % 5) return;
+  const floor = groundY(boss.dimension, boss.pos, 0.5, 4), up = clamp(floor === undefined ? 0.55 : boss.pos.y - floor, 0, 4);
+  if (Math.abs(up - (data.up ?? 0.55)) > 0.16) entity.setProperty("kingdomsatwar:boden", (data.up = Math.round(up * 20) / 20));
+}
 /** Schwebt eine Handbreit über dem Boden, sanft auf und ab. */
 function hover(boss) {
   const { data } = boss;
@@ -236,6 +247,7 @@ export function mage(element, { spell, sign, reach = 30, strike, trap, ultimate,
     },
 
     tick(boss) {
+      mantle(boss);
       if (boss.state === "sleep") {
         if (!boss.data.dozes) {
           boss.data.dozes = true;

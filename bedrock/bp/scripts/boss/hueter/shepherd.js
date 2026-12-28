@@ -167,7 +167,8 @@ guardian("soul_shepherd", {
         play(boss, say("crash", 3.5, 0.95), run.at);
         boss.shake(26, 0.6, 12);
         fx.wave(boss.dimension, run.at, 0.5, 3.4, 7, { color: 0x8ef0e4, sprite: "fire" });
-        fx.line(boss.dimension, "fire", run.at, { x: run.at.x + run.dir.x * 3.5, y: run.at.y, z: run.at.z + run.dir.z * 3.5 }, { n: 24, color: SOUL, glow: true, spread: 0.5, ticks: 24 });
+        fx.fissure(boss.dimension, { ...run.at, y: run.at.y + 0.05 }, { x: run.at.x + run.dir.x * 3.5, y: run.at.y, z: run.at.z + run.dir.z * 3.5 }, 30, { color: 0x6fe8d8, width: 0.6, late: 0, ground: p => footing(boss, p)?.y });
+        fx.burst(boss.dimension, "fire", { ...run.at, y: run.at.y + 0.3 }, { n: 20, radius: 0.8, speed: 1.6, lift: 1.2, color: SOUL, glow: true, size: 0.32, ticks: 20 });
         boss.hit(boss.around(run.at, 3, 2.5), { damage: fierce(boss, 13), push: [0.7, 0.62], from: boss.pos });
       },
     }),
@@ -179,6 +180,7 @@ guardian("soul_shepherd", {
         play(boss, say("storm", 3.5));
       },
       tick(boss, target, t) {
+        if (t === 6) fx.vortex(boss.dimension, { ...boss.pos, y: boss.pos.y + 1.2 }, 3.2, 60, 0x6fe8d8);
         if (t < 10 || t > 64) return;
         if (t % 5 === 0) fx.helix(boss.dimension, "fire", boss.pos, { height: 5, r0: 1.6, r1: 5, spin: 420, angle: t * 0.35, n: 40, ticks: 7, color: SOUL, glow: true, size: 0.4 });
         for (const e of boss.around(boss.pos, 8, 3)) {

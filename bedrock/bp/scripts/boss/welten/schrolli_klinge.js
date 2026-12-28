@@ -228,7 +228,7 @@ const dash = art("dash", 33, 66, {
     if (t !== end) return;
     snd(boss, "slash", 3, 0.9);
     const p = boss.ground(run.from, 2, 12), q = run.to, len = flat(p, q);
-    fissure(boss, p, q, own(boss), 1, 34);
+    fissure(boss, p, q, own(boss), 1, 34, 8);
     for (let d = 3; d < len; d += 3.5) warnPillar(boss, boss.ground(lerp(p, q, d / len), 4, 24), 1.6, 14, 12, pale(boss), 12);
   },
 });
@@ -436,7 +436,7 @@ const worldBlade = art("world_blade", 38, 134, {
       snd(boss, "impact", 5, 0.6);
       boss.shake(70, 0.9, 18);
       aside(boss, onLine(boss, a, b, 1.9, 3), a, b, 24, 1.2, 0.6);
-      fissure(boss, a, b, COSMIC, 1.6, 60);
+      fissure(boss, a, b, COSMIC, 1.6, 60, ERUPT - CHOP);
       glare(boss, raised(hit, 1), WHITE, 7);
       sparks(boss, raised(hit, 0.5), 50, 1.5, 7, HEX[COSMIC]);
       dust(boss, hit, 2.5, 16);
@@ -474,7 +474,7 @@ const sunCleave = art("sun_cleave", 47, 84, {
         const foes = onLine(boss, a, b, 2, 3).filter(e => !done.has(e.id));
         foes.forEach(e => done.add(e.id));
         aside(boss, foes, a, b, 22, 1.1, 0.6, 4);
-        fissure(boss, a, b, EMBER, 1.5, 60);
+        fissure(boss, a, b, EMBER, 1.5, 60, 10);
       }
       glare(boss, raised(hit, 1), WHITE, 7);
       sparks(boss, raised(hit, 0.5), 60, 1.6, 8, HEX[EMBER]);

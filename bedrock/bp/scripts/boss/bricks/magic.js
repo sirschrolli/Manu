@@ -80,13 +80,13 @@ export const ward = ({ hit = 14, last = 160, strength, hits, until, broken, stun
   },
 }, more);
 
-/** Zieht einen Schild hoch (auch außerhalb eines Angriffs). */
-export function raise(boss, { last = 160, strength, hits, until, broken, stun = 40, sprite = "glow", color, shatter } = {}) {
+/** Zieht einen Schild hoch (auch außerhalb eines Angriffs). `drawn`: Man sieht ihn schon am Modell (die Erzmagier), dann kreisen keine Funken. */
+export function raise(boss, { last = 160, strength, hits, until, broken, stun = 40, sprite = "glow", color, shatter, drawn = false } = {}) {
   boss.shield({ hits, left: strength === undefined ? Infinity : strength * barOf(boss) });
   const r = boss.body.width * 0.7 + 0.5;
   boss.during(last, i => {
     if (!boss.shielded) return false;
-    if (i % 8 === 0) {
+    if (!drawn && i % 8 === 0) {
       ring(boss.dimension, sprite, { ...boss.pos, y: boss.pos.y + 0.2 }, r, { n: 22, up: boss.body.height * 1.6, ticks: 14, size: 0.24, color: color ?? boss.color, spin: 90 });
       ring(boss.dimension, sprite, boss.center, r + 0.3, { n: 16, spin: 200, ticks: 9, size: 0.3, color: color ?? boss.color });
     }

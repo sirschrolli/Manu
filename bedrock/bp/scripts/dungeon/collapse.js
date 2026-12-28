@@ -109,8 +109,8 @@ onDungeon((dungeon, people) => {
 const FRAMES = 8;
 function show(people, { left, total, kind }) {
   const seconds = Math.ceil(left / 20), last = left <= QUAKE, text = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-  // (bis zur letzten Minute genügt alle zehn Sekunden ein Wort)
-  if (!last && seconds % 10 && system.currentTick % 200 >= 10) return;
+  // (sie zählt wie in Java jede Sekunde; öfter braucht es keine Nachricht)
+  if (!last && system.currentTick % 20 >= 10) return;
   for (const player of people) {
     mark(player, "kaw:dunU", `${kind}${Math.max(left > 0 ? 1 : 0, Math.ceil((left / total) * FRAMES))}`);        // sand5, won3, fall1: textures/kaw/gui/dungeon/uhr_…
     mark(player, "kaw:dunZ", (last ? (seconds % 2 ? "§c" : "§v") : "§e") + text);
