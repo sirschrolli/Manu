@@ -3,7 +3,7 @@
 # Bilder einer Vorführung (Klasse client/dev/…Showcase) und zeigt, was eine Klasse anbietet. Nichts davon wird im Hauptzweig festgeschrieben.
 #   Protokoll: bds/NAME.java.log, Bilder: bilder_java/NAME/*.jpg. Dauer: 4 Minuten ohne Bilder, etwa 10 mit.
 #   SICHT=10 (Sichtweite), BREITE=960 (der Bilder), SEKUNDEN=1500 (höchstens so lange läuft das Spiel)
-# Es gibt nur einen Lauf zugleich: Ein neuer bricht den alten ab.
+# Mehrere Läufe zugleich gehen (seit 28.12., 18:15). Viele große Bilder in einem Lauf kürzt GitHub: höchstens etwa zwanzig mit BREITE=1280, sonst lieber 960.
 set -uo pipefail
 S=/home/claude/werk; NAME=${1:?Name}; SZENEN=${2:-}; SIGNATUREN=${3:-}; M=/home/claude/manu; C=$S/ci-tools; NEU=$(mktemp -d)
 exec 9> "$S/locks/bds.lock"; flock 9
@@ -31,7 +31,10 @@ log, out = Path(sys.argv[1]), Path(sys.argv[2])
 text = log.read_text(encoding="utf-8", errors="replace").replace("\r", "")
 for name, data in re.findall(r"^BILD BEGINNT (\S+)\n(.*?)^BILD ENDET", text, re.S | re.M):
     out.mkdir(parents=True, exist_ok=True)
-    (out / f"{name}.jpg").write_bytes(base64.b64decode(re.sub(r"\s", "", data)))
+    try:
+        (out / f"{name}.jpg").write_bytes(base64.b64decode(re.sub(r"\s", "", data)))
+    except ValueError as error:                       # (im Protokoll fehlt ein Stück: dieses Bild noch einmal holen)
+        print("unvollständig:", name, error)
 print("Bilder:", ", ".join(sorted(p.name for p in out.glob("*.jpg"))) if out.exists() else "keine")
 P
-echo "fertig: $Z"; sed -n '/^PROBE BEGINNT/,/^PROBE ENDET/p' "$L" | grep -av "^[A-Za-z0-9+/=]\{300,\}$" | head -"${ZEILEN:-60}"
+echo "fertig: $Z"; sed -n '/^PROBE BEGINNT/,/^PROBE ENDET/p' "$L" | grep -av "^[A-Za-z0-9+/=]\{300,\}$\|\] Screenshot\|^BILD " | head -"${ZEILEN:-60}"
