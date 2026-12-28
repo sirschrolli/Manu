@@ -24,8 +24,11 @@ ART = Path(os.environ["SPIELBILDER"]) if os.environ.get("SPIELBILDER") else None
 #: Bildschirm in echten Punkten und Vergrößerung der Oberfläche: So groß stellt das Spiel sie von sich aus ein (Fernseher und Full HD 960 x 540, WQHD 853 x 480)
 SCREENS = {"fernseher": (1920, 1080, 2), "pc": (2560, 1440, 3), "klein": (1366, 768, 3), "eng": (1680, 1050, 4), "handy": (2340, 1080, 4.5)}
 SIZES = {"normal": "§1", "big": "§2", "huge": "§3"}
-#: So lang ist das Kennzeichen vor der Größe
+#: So lang ist das Kennzeichen vor der Größe; so lang mit Größe und Fensterart
 LEAD = len(jsonui.VEIL)
+KIND = LEAD + 6
+#: So deutlich muss sich das Kreuz zum Schließen abheben (Mojangs dunkles auf unserem Nachtblau: 1,7 : 1; über der Welt beim Zauberkreis steht es ohne eigenen Grund)
+CLEAR = 2.5
 
 
 class Painter:
@@ -123,6 +126,24 @@ class Painter:
                     out.append((y + h - py - ph, node.path.split("/", 2)[-1], re.sub("§.", "", text).replace("\n", " / ")))
         return sorted(out, reverse=True)
 
+    def cross(self, form: dict):
+        """Wie deutlich hebt sich das Kreuz zum Schließen von seinem Grund ab (1 = gar nicht, 21 = weiß auf schwarz)? Am Handy führt oft nur das Kreuz sichtbar hinaus.
+        Gelesen wird aus dem fertigen Bild: die Mitte des Knopfs gegen die Stellen links und rechts daneben. None: Das Fenster hat kein Kreuz."""
+        image, _, nodes = self.paint(form, "fernseher")
+        button = next((n for n in nodes if n.name == "kreuz"), None)
+        if button is None:
+            return None
+        zoom, (x, y, w, h) = SCREENS["fernseher"][2], button.box
+        look = lambda part: light(image.getpixel((round((x + w * part) * zoom), round((y + h / 2) * zoom))))
+        mark, ground = look(0.5), (look(0.29) + look(0.71)) / 2
+        return (max(mark, ground) + 0.05) / (min(mark, ground) + 0.05)
+
+
+def light(color) -> float:
+    """Leuchtdichte einer Farbe von 0 bis 1, wie sie das Auge gewichtet."""
+    linear = [c / 12.92 if (c := v / 255) <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for v in color[:3]]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
 
 def forms(log: Path, reader) -> list:
     """Die Fenster einer Probe als (wo, {„#title_text“, „#form_text“, buttons}), mit eingesetzten Texten."""
@@ -149,13 +170,14 @@ def main() -> None:
     p.add_argument("--nr", default="")
     p.add_argument("--bilder", default="fernseher")
     p.add_argument("--groesse", choices=SIZES)
-    p.add_argument("--pruefen", action="store_true", help="keine Bilder: nur nennen, welcher Text nicht in seine Fläche passt")
+    p.add_argument("--pruefen", action="store_true", help="keine Bilder: nur nennen, welcher Text nicht in seine Fläche passt und wo das Kreuz zum Schließen kaum zu sehen ist")
     p.add_argument("--zaehlen", action="store_true", help="keine Bilder: nur, aus wie vielen Bausteinen jedes Fenster besteht")
     a = p.parse_args()
     painter = Painter(a.paket, a.sprache)
     reader = augen.Reader(augen.texts(a.paket, a.sprache))
     times = {"normal": 1, "big": 1.5, "huge": 2}[a.groesse or "normal"]
     mouse = tuple(float(v) * times for v in a.maus.split(",")) if a.maus else None
+    crosses = {}
     for number, (where, form) in enumerate(forms(a.protokoll, reader)):
         title = f"{where}: {re.sub('§.', '', form['#title_text'])}".replace("\n", " – ")
         if a.nur and a.nur not in title or a.nr and str(number) not in a.nr.split(","):
@@ -171,6 +193,11 @@ def main() -> None:
             print(number, title, len(form["buttons"]), "Knöpfe,", f"{len(tight)} Texte zu lang" if tight else "alles passt")
             for more, where, text in tight[:4]:
                 print(f"     {more:4.0f} Punkte zu viel: {where}: {text[:230]}")
+            kind = form["#title_text"][:KIND]                                      # das Kreuz einmal je Fensterart, denn dafür wird gemalt
+            if kind not in crosses:
+                crosses[kind] = painter.cross(form)
+                if crosses[kind] and crosses[kind] < CLEAR:
+                    print(f"     Das Kreuz zum Schließen ist kaum zu sehen ({crosses[kind]:.1f} : 1, nötig {CLEAR} : 1)")
             continue
         for screen in a.bilder.split(","):
             image, *_ = painter.paint(form, screen, mouse)

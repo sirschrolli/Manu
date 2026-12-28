@@ -191,7 +191,9 @@
   "size": ["100%", "100%"],
   "controls": [
    {
-    "kreuz@common.close_button": { "$close_button_offset": [-3, 3], "anims": ["@kaw_gitter.gleich_weg"] }
+    "kreuz@common.close_button": {
+     "$close_button_offset": [-3, 3], "$close_button_default_texture": "textures/ui/close_button_default_light", "anims": ["@kaw_gitter.gleich_weg"]
+    }
    },
    {
     "flucht@kaw_gitter.flucht_e": {}

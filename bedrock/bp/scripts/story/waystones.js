@@ -264,7 +264,8 @@ export async function openCompass(player) {
     title: window("title"), page: "compass", middle: painted ? dial(player, stones, target) : undefined,
     body: lines(target ? join("§6", painted ? spoken(target.n) : t("item.kingdomsatwar.waystone_compass.target", spoken(target.n)), "§r") : join("§7", window("no_target"), "§r"),
       target ? painted && where(player, target) : facing(player), spawn && join("§8", window("spawn"), ": ", brief(player, spawn), "§r"),
-      join("§8", window("count", stones.length, MAX), "§r"), !stones.length && lines("", join("§7", window("free_hint"), "§r"))),
+      // ohne Steine steht im gemalten Fenster nur der Rat: Acht freie Plätze sieht man selbst, und mehr als acht Zeilen passen nicht unter das Zifferblatt
+      (stones.length || !painted) && join("§8", window("count", stones.length, MAX), "§r"), !stones.length && join(painted ? "§7" : "\n§7", window("free_hint"), "§r")),
     entries: [
       ...places,
       target && { text: window("clear"), info: painted ? undefined : window("clear_hint"), run: () => aim(player, undefined) },

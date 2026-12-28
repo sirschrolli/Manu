@@ -1,4 +1,4 @@
-// Das Fenster des Wegkompasses in fünf Zuständen: was darin steht, und seine Formulardaten fürs Nachzeichnen (tools/fenster.py PAKET PROTOKOLL ZIEL).
+// Das Fenster des Wegkompasses in sechs Zuständen: was darin steht, und seine Formulardaten fürs Nachzeichnen (tools/fenster.py PAKET PROTOKOLL ZIEL).
 import { EquipmentSlot } from "@minecraft/server";
 import { pretendDevice } from "../core/device.js";
 import { decides } from "../core/menu.js";
@@ -39,6 +39,8 @@ probe("Kompassfenster", async ({ ok, equal, player, dimension, at, wait }) => {
   const says = (body, ...keys) => keys.filter(key => !body.includes(key));
 
   equal(says(await show("leer, Blick nach Norden", 0, -1, 180), `${WINDOW}no_target`, `${WINDOW}to_north`, "direction.kingdomsatwar.north\"", `${WINDOW}spawn`, `${WINDOW}free_hint`), [], "ohne Steine: kein Ziel, wohin man blickt, der Weltspawn");
+  // die längste Richtung: Sie braucht zwei Zeilen, der Rat vier; dann darf „0/8 Wegsteine“ nicht auch noch darunterstehen (ob alles passt, sagt tools/fenster.py --pruefen)
+  equal((await show("leer, Blick nach Nordwesten", 0, -1, 135)).includes(`${WINDOW}count`), false, "ohne Steine steht der Rat statt der Zahl der Steine da");
   equal(says(await show("ohne Ziel, Blick nach Nordosten", 3, -1, -135), `${WINDOW}no_target`, "direction.kingdomsatwar.northeast\""), [], "die Blickrichtung stimmt");
   const aimed = await show("mit Ziel, Blick nach Süden", 5, 0, 0);
   equal([says(aimed, "Heimat", `${WINDOW}distance"`), aimed.includes("no_target") || aimed.includes("to_north")], [[], false], "mit Ziel: sein Name und wie weit es ist");
