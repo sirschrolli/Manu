@@ -1,9 +1,9 @@
 // Spawner rufen auch bei Licht (Java: rules/LitSpawners): Eine Fackel daneben stellt keinen mehr ab, weder die von Minecraft noch unsere. Alles andere gilt weiter:
 // Es braucht Platz und jemanden in der Nähe, mehr als sechs stehen nie darum, und wo es friedlich ist, kommt niemand.
 //
-// Bedrocks Spawner fragt selbst nach dem Licht und ruft nur, wo es ganz finster ist (gemessen: tests/spawner.js); ein Script kann ihn nicht umstimmen. Darum ruft
-// dieses Script an seiner Stelle, aber nur an die hellen Plätze – die finsteren bleiben ihm, sonst kämen dort zweimal so viele. Bauende stört es nicht: Es
-// braucht jemanden, der nicht im Kreativmodus spielt.
+// Bedrocks Spawner fragt selbst nach dem Licht (gemessen: tests/spawner.js): Lohen und Silberfischchen ruft er bis zur Helligkeit 11, alle anderen nur, wo es ganz
+// finster ist. Ein Script kann ihn nicht umstimmen. Darum ruft dieses an seiner Stelle, aber nur an die Plätze, die ihm zu hell sind – sonst kämen an den übrigen
+// zweimal so viele. Bauende stört es nicht: Es braucht jemanden, der nicht im Kreativmodus spielt.
 //
 // Wer im Käfig sitzt, verrät das Spiel einem Script nicht, darum merkt es sich ihn: Fast jeder betritt so einen Raum zuerst im Dunkeln, und dann ruft der Spawner
 // selbst. Für die übrigen weiß es, wen wir in unsere Bauwerke gesetzt haben, und bei denen des Spiels sagt es das, was ringsum verbaut ist.
@@ -21,15 +21,14 @@ const CAGE = "minecraft:mob_spawner", CRAWLER = "kingdomsatwar:crystal_crawler";
 /** Wie in Java (BaseSpawner): So nah muss jemand sein, so weit um den Käfig erscheinen sie, so viele auf einmal; stehen so viele darum, kommt keiner mehr; so viele
  *  Ticks ruht er danach. */
 const RANGE = 16, SPREAD = 4, COUNT = 4, MOST = 6, PAUSE = [200, 800];
-/** Ab diesem Licht ruft der Spawner des Spiels niemanden mehr. */
-export const BRIGHT = 1;
-/** Wen er nur im Finstern ruft: [Breite, Höhe]. (Silberfischchen kommen bei jedem Licht, da gibt es nichts zu helfen.) */
+/** Wen dieses Script ruft: [Breite, Höhe, ab diesem Licht ruft ihn das Spiel nicht mehr selbst]. */
 const SHY = Object.fromEntries(Object.entries({
-  zombie: [0.6, 1.95], zombie_villager_v2: [0.6, 1.95], husk: [0.6, 1.95], drowned: [0.6, 1.95], skeleton: [0.6, 1.99], stray: [0.6, 1.99], bogged: [0.6, 1.99],
-  creeper: [0.6, 1.7], spider: [1.4, 0.9], cave_spider: [0.7, 0.5], enderman: [0.6, 2.9], witch: [0.6, 1.95], blaze: [0.6, 1.8], magma_cube: [1.04, 1.04],
-}).map(([name, size]) => [`minecraft:${name}`, size]).concat([[CRAWLER, [1.2, 0.65]]]));
-/** Wer sonst noch in einem Käfig sitzen kann: Den ruft das Spiel auch im Hellen. */
-const BOLD = new Set(["minecraft:silverfish", "minecraft:slime"]);
+  zombie: [0.6, 1.95, 1], zombie_villager_v2: [0.6, 1.95, 1], husk: [0.6, 1.95, 1], drowned: [0.6, 1.95, 1], skeleton: [0.6, 1.99, 1], stray: [0.6, 1.99, 1], bogged: [0.6, 1.99, 1],
+  creeper: [0.6, 1.7, 1], spider: [1.4, 0.9, 1], cave_spider: [0.7, 0.5, 1], enderman: [0.6, 2.9, 1], witch: [0.6, 1.95, 1], magma_cube: [1.04, 1.04, 1],
+  blaze: [0.6, 1.8, 12], silverfish: [0.4, 0.3, 12],
+}).map(([name, traits]) => [`minecraft:${name}`, traits]).concat([[CRAWLER, [1.2, 0.65, 1]]]));
+/** Ab welchem Licht das Spiel diese Art nicht mehr selbst ruft. */
+export const silentFrom = id => SHY[id]?.[2];
 
 const centre = ({ x, y, z }) => ({ x: x + 0.5, y: y + 0.5, z: z + 0.5 });
 const keyOf = ({ id }, { x, y, z }) => `${id.slice(id.indexOf(":") + 1)} ${x} ${y} ${z}`;
@@ -57,8 +56,10 @@ export function learn(dimension, at, id) {
 }
 /** Wen dieses Script selbst gerufen hat (daraus lernt es nichts). */
 const called = new Set();
+/** Wer kann in einem Käfig sitzen? Jedes Tier und jedes Ungeheuer des Spiels, denn ein Ei stellt ihn um; unsere eigenen setzt nur die Kristallmine hinein. */
+const caged = entity => entity.typeId === CRAWLER || entity.typeId.startsWith("minecraft:") && entity.hasComponent("minecraft:health");
 world.afterEvents.entitySpawn.subscribe(guard("Spawner", ({ entity, cause }) => {
-  if (cause !== "Spawned" || !entity.isValid || called.delete(entity.id) || !SHY[entity.typeId] && !BOLD.has(entity.typeId)) return;
+  if (cause !== "Spawned" || !entity.isValid || called.delete(entity.id) || !caged(entity)) return;
   const { dimension, location } = entity;
   // (von selbst erscheint niemand so nah bei einem Spieler)
   if (!dimension.getPlayers({ location, maxDistance: RANGE + 6, closest: 1 }).length) return;
@@ -95,28 +96,27 @@ function roomy(dimension, { x, y, z }, [wide, high]) {
     return block && !block.isLiquid && !isFirm(block);
   })));
 }
+/** Ist es dem Spawner des Spiels an dieser Stelle zu hell? */
+const glaring = (dimension, spot, id) => dimension.getLightLevel(spot) >= silentFrom(id);
 /** Ruft einmal an die hellen Plätze um diesen Käfig; gibt zurück, ob er danach ruht (sonst versucht er es gleich wieder, wie in Java). */
 function call(dimension, at, id) {
   const { x, y, z } = at;
   let room = MOST - dimension.getEntities({ type: id, location: { x: x - SPREAD, y: y - SPREAD, z: z - SPREAD }, volume: { x: SPREAD * 2 + 1, y: SPREAD * 2 + 1, z: SPREAD * 2 + 1 } }).length;
   if (room <= 0) return true;
-  let done = false;
-  for (let i = 0; i < COUNT && room > 0; i++) {
+  let came = 0, left = 0;
+  for (let i = 0; i < COUNT && came < room; i++) {
     const spot = { x: x + 0.5 + (Math.random() - Math.random()) * SPREAD, y: y + randInt(-1, 1), z: z + 0.5 + (Math.random() - Math.random()) * SPREAD };
     if (!roomy(dimension, spot, SHY[id])) continue;
-    // Im Finstern ruft er selbst
-    if (dimension.getLightLevel(spot) < BRIGHT) {
-      done = true;
+    if (!glaring(dimension, spot, id)) {
+      left++;                                        // (dorthin ruft er selbst)
       continue;
     }
-    const mob = dimension.spawnEntity(id, spot, { initialRotation: rand(-180, 180) });
-    called.add(mob.id);
+    called.add(dimension.spawnEntity(id, spot, { initialRotation: rand(-180, 180) }).id);
     particle(dimension, "poof", { ...spot, y: spot.y + 0.5 }, { count: 6, spread: 0.3, speed: 0.02 });
-    done = true;
-    room--;
+    came++;
   }
-  if (done) for (const name of ["flame", "smoke"]) particle(dimension, name, centre(at), { count: 10, spread: 0.5, speed: 0.01 });
-  return done;
+  if (came) for (const name of ["flame", "smoke"]) particle(dimension, name, centre(at), { count: 10, spread: 0.5, speed: 0.01 });
+  return came + left > 0;
 }
 
 /** Käfig -> ab diesem Tick ruft er wieder. */

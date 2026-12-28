@@ -1,7 +1,7 @@
 // Spawner und Licht (mobs/cages.js). Was das Spiel selbst tut, wird hier nachgemessen – ändert es sich, fällt es auf: Riefe sein Spawner eines Tages auch im Hellen, kämen
 // zweimal so viele. Danach: Das Script ruft im Hellen, wen es kennt oder errät, nie zu viele, nie ohne Platz, nicht für Bauende und nicht, wo es friedlich ist.
 import { Difficulty, ItemStack, world } from "@minecraft/server";
-import { awake, BRIGHT, learn, look, tenant } from "../mobs/cages.js";
+import { awake, learn, look, silentFrom, tenant } from "../mobs/cages.js";
 import { probe } from "./lib/probe.js";
 
 const say = (...parts) => console.warn(`[KAW] MESSUNG Spawner: ${parts.map(p => (typeof p === "string" ? p : JSON.stringify(p))).join(" ")}`);
@@ -44,15 +44,14 @@ async function cage({ dimension, wait }, { me, act }, { x, y, z, kind }) {
   await act("useOnBlock", 0, { x, y, z }, "East");
 }
 
-/** Bis zu welchem Licht ruft das Spiel selbst? In jeder Kammer fällt es von einer Ecke her von 15 auf 0. Gibt je Art { Licht: Anzahl } zurück. */
+/** Bis zu welchem Licht ruft das Spiel selbst? In jeder Kammer fällt es von einer Ecke her gleichmäßig ab: bei den Arten, die nur im Finstern kommen, auf mehr als der
+ *  Hälfte des Bodens bis auf null, bei den anderen von 15 an. Gibt je Kammer zurück, wer kam. */
 async function measure(tools, kinds, rounds) {
-  const { player, dimension, at, wait } = tools, builder = await player({ mode: "Creative", at: { x: at.x + 0.5, y: at.y + 6, z: at.z + 0.5 } });
-  const { rooms, clear, close, y } = await chambers(tools, kinds.map(name => ({ kind: name.includes(":") ? name : `minecraft:${name}`, light: 15, lamps: [[-4, 0, -3]] })));
-  const table = list => Object.fromEntries([...list.reduce((map, light) => map.set(light, (map.get(light) ?? 0) + 1), new Map())].sort((a, b) => a[0] - b[0]));
+  const { ok, equal, player, dimension, at, wait } = tools, builder = await player({ mode: "Creative", at: { x: at.x + 0.5, y: at.y + 6, z: at.z + 0.5 } });
+  const list = kinds.map(name => (name.includes(":") ? name : `minecraft:${name}`));
+  const { rooms, clear, close, y } = await chambers(tools, list.map(kind => ({ kind, light: silentFrom(kind) > 1 ? 15 : 7, lamps: [[-4, 0, -3]] })));
+  const table = lights => Object.fromEntries([...lights.reduce((map, light) => map.set(light, (map.get(light) ?? 0) + 1), new Map())].sort((a, b) => a[0] - b[0]));
   try {
-    const [{ x, z }] = rooms, cells = [];
-    for (let dx = -4; dx <= 4; dx++) for (let dz = -3; dz <= 3; dz++) cells.push(dimension.getLightLevel({ x: x + dx, y, z: z + dz }));
-    say("Plätze am Boden je Licht", table(cells));
     for (let round = 0; round < rounds; round++) {
       for (const room of rooms) await cage(tools, builder, room);
       // (mitten über allen: Er muss auf sechzehn Blöcke heran sein, sonst ruft keiner)
@@ -62,26 +61,51 @@ async function measure(tools, kinds, rounds) {
       clear();
       await wait(2);
     }
-    for (const room of rooms) say(`${room.kind}: ${room.seen.length} gerufen, je Licht`, table(room.seen.map(mob => mob.light)), [...new Set(room.seen.map(mob => mob.id))].join(" "));
-    return rooms.map(room => room.seen);
+    for (const { kind, seen } of rooms) {
+      say(`${kind}: ${seen.length} gerufen, je Licht`, table(seen.map(mob => mob.light)));
+      ok(seen.length > 0, `${kind}: Der Spawner ruft gar nicht – die Messung taugt nichts`);
+      equal(seen.filter(mob => mob.light >= silentFrom(kind) || `minecraft:${mob.id}` !== kind && !kind.endsWith(`:${mob.id}`)), [], `${kind} kommt nur unter Licht ${silentFrom(kind)}`);
+    }
   } finally {
     close();
   }
 }
+probe("Spawner des Spiels", tools => measure(tools, ["zombie", "skeleton", "cave_spider", "spider", "blaze", "magma_cube"], 12), { seconds: 120 });
+probe("Spawner des Spiels, die übrigen", tools => measure(tools, ["silverfish", "creeper", "husk", "stray", "enderman", "kingdomsatwar:crystal_crawler"], 12), { seconds: 120 });
 
-probe("Spawner des Spiels", async tools => {
-  const seen = await measure(tools, ["zombie", "skeleton", "cave_spider", "spider", "blaze", "magma_cube"], 12);
-  tools.ok(seen.flat().length > 10, `der Spawner ruft gar nicht (${seen.flat().length}) – die Messung taugt nichts`);
-}, { seconds: 120 });
-probe("Spawner des Spiels, die übrigen", async tools => {
-  const seen = await measure(tools, ["silverfish", "creeper", "husk", "stray", "enderman", "kingdomsatwar:crystal_crawler"], 12);
-  tools.ok(seen.flat().length > 10, `der Spawner ruft gar nicht (${seen.flat().length}) – die Messung taugt nichts`);
-}, { seconds: 120 });
+// Nachts im Freien gibt es kein Licht außer dem des Himmels (4)
+probe("Spawner des Spiels, nachts im Freien", async ({ ok, player, dimension, at, wait }) => {
+  const builder = await player({ mode: "Creative", at: { x: at.x + 0.5, y: at.y, z: at.z + 0.5 } }), y = Math.floor(at.y), before = world.getAbsoluteTime(), seen = [];
+  const listener = world.afterEvents.entitySpawn.subscribe(({ entity }) => {
+    if (!entity.isValid || entity.typeId === "minecraft:player" || entity.typeId === "minecraft:item") return;
+    seen.push([entity.typeId.split(":")[1], dimension.getLightLevel(entity.location), dimension.getSkyLightLevel(entity.location)]);
+  });
+  const mobs = () => dimension.getEntities({ location: at, maxDistance: 40, excludeTypes: ["minecraft:player", "minecraft:item"] });
+  try {
+    world.setAbsoluteTime(Math.floor(before / 24000) * 24000 + 18000);
+    await wait(10);
+    const spots = [-10, 0, 10].map(dx => ({ x: Math.floor(at.x) + dx, y, z: Math.floor(at.z) + 6, kind: "minecraft:zombie" }));
+    for (let round = 0; round < 8; round++) {
+      for (const spot of spots) await cage({ dimension, wait }, builder, spot);
+      builder.me.teleport({ x: at.x + 0.5, y, z: at.z + 0.5 });
+      await wait(60);
+      for (const spot of spots) dimension.setBlockType({ x: spot.x, y, z: spot.z }, "minecraft:air");
+      mobs().forEach(entity => entity.remove());
+      await wait(2);
+    }
+    say(`nachts im Freien: ${seen.length} gerufen [Art, Licht, Himmel]`, seen.slice(0, 6), "Licht dort", dimension.getLightLevel({ x: at.x, y, z: at.z }), dimension.getSkyLightLevel({ x: at.x, y, z: at.z }));
+    ok(true, "gemessen");
+  } finally {
+    world.afterEvents.entitySpawn.unsubscribe(listener);
+    mobs().forEach(entity => entity.remove());
+    world.setAbsoluteTime(before);
+  }
+}, { seconds: 80 });
 
 probe("Spawner bei Licht", async tools => {
   const { equal, ok, player, dimension, at, wait } = tools, builder = await player({ name: "Bauherr", mode: "Creative", at: { x: at.x + 0.5, y: at.y + 6, z: at.z + 0.5 } });
   const lit = { light: 15 };
-  const { rooms, clear, close, fill, y } = await chambers(tools, [{ kind: "minecraft:skeleton" }, lit, lit, lit, lit, lit]), [dark, skeletons, web, plain, full, fish] = rooms;
+  const { rooms, clear, close, fill, y } = await chambers(tools, [{ kind: "minecraft:skeleton" }, lit, lit, lit, lit, lit]), [dark, skeletons, web, plain, full, farm] = rooms;
   const names = room => [...new Set(room.seen.map(mob => mob.id))], fresh = () => rooms.forEach(room => (room.seen.length = 0));
   try {
     // Im Dunkeln ruft er selbst, und das Script merkt sich, wen
@@ -91,11 +115,11 @@ probe("Spawner bei Licht", async tools => {
     equal([names(dark), tenant(dimension, dark)], [["skeleton"], "minecraft:skeleton"], "im Dunkeln gelernt");
     dimension.setBlockType(dark, "minecraft:air");
     clear();
-    // Fünf helle Kammern: gelernt, erraten (Spinnweben), unbekannt, zugebaut, und einer, den das Spiel auch im Hellen ruft (diese Käfige sind leer: Von selbst kommt hier niemand)
-    for (const { x, z } of [skeletons, web, plain, full, fish]) dimension.setBlockType({ x, y, z }, CAGE);
+    // Fünf helle Kammern: gelernt, erraten (Spinnweben), unbekannt, zugebaut, und eine mit einem Tier darin (diese Käfige sind leer: Von selbst kommt hier niemand)
+    for (const { x, z } of [skeletons, web, plain, full, farm]) dimension.setBlockType({ x, y, z }, CAGE);
     learn(dimension, skeletons, "minecraft:skeleton");
     learn(dimension, full, "minecraft:skeleton");
-    learn(dimension, fish, "minecraft:silverfish");
+    learn(dimension, farm, "minecraft:pig");
     dimension.setBlockType({ x: web.x + 4, y: y + 3, z: web.z }, "minecraft:web");
     fill([full.x - 4, y, full.z - 3], [full.x + 4, y + 3, full.z + 3], "stone");
     dimension.setBlockType(full, CAGE);
@@ -113,8 +137,8 @@ probe("Spawner bei Licht", async tools => {
     awake();
     await wait(50);
     say("bei Licht kamen", rooms.map(room => [names(room), room.seen.length, Math.min(...room.seen.map(mob => mob.light))]));
-    equal([skeletons, web, plain, full, fish].map(names), [["skeleton"], ["cave_spider"], ["zombie"], [], []], "im Hellen kommt, wer darin sitzt");
-    ok([skeletons, web, plain].every(room => room.seen.length <= 8 && room.seen.every(mob => mob.light >= BRIGHT)), "höchstens vier auf einmal, und nur ins Helle");
+    equal([skeletons, web, plain, full, farm].map(names), [["skeleton"], ["cave_spider"], ["zombie"], [], []], "im Hellen kommt, wer darin sitzt");
+    ok([skeletons, web, plain].every(room => room.seen.length <= 8 && room.seen.every(mob => mob.light >= 1)), "höchstens vier auf einmal, und nur ins Helle");
     // Nie mehr als sechs
     for (let i = 0; i < 8; i++) {
       awake();

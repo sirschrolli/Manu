@@ -24,7 +24,7 @@ const ROUND = 400, PATIENCE = 5;
 /** Wo nichts mehr tauen kann, wird nur noch so selten nachgesehen. */
 const CALM = 6000;
 /** So viele Stücke weit um jeden Spieler; nach so vielen Funden eine Atempause. */
-const REACH = 8, BREATH = 40;
+const REACH = 8, BREATH = 20;
 
 let layers;
 /** Die Schneeschichten nach ihrer Höhe (0 bis 7). */
