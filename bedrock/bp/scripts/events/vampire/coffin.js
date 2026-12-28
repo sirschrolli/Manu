@@ -38,8 +38,8 @@ export function lid(dimension, parts, closed) {
     const half = blockAt(dimension, at);
     if (half?.typeId === COFFIN && half.permutation.getState(OCCUPIED) !== closed) half.setPermutation(half.permutation.withState(OCCUPIED, closed));
   }
-  sound(dimension, closed ? "WOODEN_TRAPDOOR_CLOSE" : "WOODEN_TRAPDOOR_OPEN", parts.head, { volume: 0.9, pitch: 0.55 });
-  sound(dimension, closed ? "CHEST_CLOSE" : "CHEST_OPEN", parts.head, { volume: 0.6, pitch: 0.5 });
+  sound(dimension, closed ? "WOODEN_TRAPDOOR_CLOSE" : "WOODEN_TRAPDOOR_OPEN", parts.head, closed ? { volume: 0.9, pitch: 0.55 } : { volume: 0.6, pitch: 0.6 });
+  sound(dimension, closed ? "CHEST_CLOSE" : "CHEST_OPEN", parts.head, { volume: closed ? 0.6 : 0.7, pitch: 0.5 });
 }
 
 const say = (player, key, ...args) => actionbar(player, "§7", t(`block.kingdomsatwar.coffin.${key}`, ...args));

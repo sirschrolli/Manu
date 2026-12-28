@@ -96,7 +96,8 @@ onDamage("Schilde", 130, hit => {
 /** Ein abgefangener Treffer: Klang, Abnutzung und was der Schild besonderes kann. */
 function block(player, shield, { attacker, shot, look, amount, weapon, melee }) {
   const { dimension } = player, front = { x: player.location.x + look.x * 0.7, y: player.location.y + 1.1, z: player.location.z + look.z * 0.7 };
-  snd(dimension, "SHIELD_BLOCK", player.location, 1, 0.8 + Math.random() * 0.4);
+  if (shot) snd(dimension, "SHIELD_BLOCK", player.location, 0.7, 1.8);                 // heller, wenn der Spiegel es zurückwirft
+  else snd(dimension, "SHIELD_BLOCK", player.location, 1, 0.8 + Math.random() * 0.4);
   if (amount >= 3) wear(player, 1 + Math.floor(amount * shield.wear), shield.slot);
   emit("blocked", { player, attacker, amount, shield: shield.name });
   if (shot) {

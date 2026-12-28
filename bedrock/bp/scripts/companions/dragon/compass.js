@@ -19,9 +19,9 @@ export const COMPASS = "kingdomsatwar:dragon_compass";
 export const ORDER = ["nature", "water", "earth", "ice", "lightning", "fire"];
 const TARGET = "kaw:nest";
 const ELSEWHERE = {
-  "kingdomsatwar:the_void": { id: "void_throne", key: "item.kingdomsatwar.dragon_compass.throne", color: "§d" },
-  "kingdomsatwar:the_abyss": { id: "world_eater_hoard", key: "item.kingdomsatwar.dragon_compass.hoard", color: "§c" },
-  "kingdomsatwar:shadow_world": { id: "shadow_citadel", key: "item.kingdomsatwar.dragon_compass.citadel", color: "§5" },
+  "kingdomsatwar:the_void": { id: "void_throne", key: "item.kingdomsatwar.dragon_compass.throne", color: "§d", pitch: 0.4 },
+  "kingdomsatwar:the_abyss": { id: "world_eater_hoard", key: "item.kingdomsatwar.dragon_compass.hoard", color: "§c", pitch: 0.35 },
+  "kingdomsatwar:shadow_world": { id: "shadow_citadel", key: "item.kingdomsatwar.dragon_compass.citadel", color: "§5", pitch: 0.5 },
 };
 const defeated = book("kaw:lairs_defeated", () => ({}));
 on("boss_defeated", ({ id }) => {
@@ -68,6 +68,7 @@ function use(player) {
   if (!slot.hasItem() || slot.typeId !== COMPASS) return;
   let target = aim(player, slot);
   if (!target) return void actionbar(player, "§7", t("item.kingdomsatwar.dragon_compass.no_nests"));
+  if (!target.element) sound(player.dimension, "minecraft:item.lodestone_compass.lock", player.location, { pitch: ELSEWHERE[player.dimension.id]?.pitch ?? 1 });
   if (target.element && (player.isSneaking || keys(player).sneak)) {
     const next = following(target.element, player);
     slot.setDynamicProperty(TARGET, next);

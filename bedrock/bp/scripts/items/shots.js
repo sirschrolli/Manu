@@ -16,7 +16,7 @@ import { placeForAWhile } from "../core/temporary.js";
 import { guard, later } from "../core/time.js";
 import { add, dist, floor, len, mul, norm, rand, sub } from "../core/vec.js";
 import { momentum, mountBelow } from "../core/riding.js";
-import { chill as freeze } from "../mobs/frost.js";
+import { chill as freeze, freeze as frozen } from "../mobs/frost.js";
 import { pack, unpack } from "./stack.js";
 
 const MOD = "kingdomsatwar:";
@@ -94,7 +94,7 @@ const hits = new Map();
 /** Der Frostspeer: jeder Treffer macht langsam, jeder dritte am selben Gegner friert ihn für einige Augenblicke ein. */
 export function chill(victim) {
   effect(victim, "slowness", 60, 1);
-  particle(victim.dimension, "minecraft:snowflake_particle", middle(victim, 0.6));
+  particle(victim.dimension, "SNOWFLAKE", middle(victim, 0.6), { count: 10, spread: { x: 0.3, y: 0.4, z: 0.3 }, speed: 0.02 });
   const count = (hits.get(victim.id) ?? 0) + 1;
   if (count < 3) return void hits.set(victim.id, count);
   hits.delete(victim.id);
@@ -102,7 +102,10 @@ export function chill(victim) {
   effect(victim, "slowness", 70, 5);
   effect(victim, "mining_fatigue", 70, 2);
   effect(victim, "weakness", 70, 1);
-  sound(victim.dimension, "random.glass", victim.location, { volume: 0.8, pitch: 1.6 });
+  frozen(victim, 140);                                                    // die Kälte beißt noch eine Weile
+  particle(victim.dimension, "BLOCK", middle(victim, 0.5), { count: 30, spread: { x: 0.35, y: 0.6, z: 0.35 }, speed: 0.1, block: "minecraft:packed_ice" });
+  sound(victim.dimension, "POWDER_SNOW_BREAK", victim.location, { volume: 1.2, pitch: 0.6 });
+  sound(victim.dimension, "GLASS_BREAK", victim.location, { volume: 0.6, pitch: 1.6 });
 }
 
 /** Die Bola: ein paar Sekunden fast kein Vorankommen, auch für das Reittier. */
@@ -374,7 +377,7 @@ export function throwTrident(player, speed = 2.5) {
   flight.owner = player;
   begin(trident);
   flight.shoot(add(mul(look, speed), momentum(player)), { uncertainty: 0.4 });
-  sound(player.dimension, "item.trident.throw", from);
+  sound(player.dimension, "item.trident.throw", from, { pitch: 0.9 });
   return trident;
 }
 

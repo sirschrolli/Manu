@@ -8,6 +8,7 @@ import { onDamage } from "../core/damage.js";
 import { guard, soon } from "../core/time.js";
 import { dist } from "../core/vec.js";
 import { PAT } from "../data/hero.js";
+import { shake } from "../magic/fx.js";
 import { belongs, isEnemy, isPlayer } from "./foes.js";
 import { body, cloud, particle, sound } from "./light.js";
 import { ready, rest } from "./rest.js";
@@ -39,6 +40,7 @@ export function pat(player, target) {
   const { dimension } = target;
   wave(player);
   duck(target);
+  if (isPlayer(target)) shake(dimension, target.location, 0.5, 0.08, 5);          // wer selbst gestreichelt wird, dem wackelt kurz das Bild
   sound(dimension, "hero.pat", top, { volume: 1, pitch: 0.95 + Math.random() * 0.1 });
   particle(dimension, "kingdomsatwar:hero_pat", { x: top.x, y: top.y + 0.12, z: top.z });
   if (belongs(target, player) && health(target).currentValue < health(target).effectiveMax && ready(target, "patted")) {
