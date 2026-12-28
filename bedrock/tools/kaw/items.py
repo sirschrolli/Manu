@@ -295,6 +295,9 @@ class Items:
                                         "charge_on_draw": art == "crossbow"}
             out["minecraft:use_modifiers"] = {"use_duration": 3600, "movement_modifier": 0.2}
             out["minecraft:use_animation"] = art
+        if art == "rod":
+            # Er hält sie fest, solange er die Taste hält, ohne langsamer zu werden: Nur so erfährt der Drill auf den Tick genau, wann er loslässt (scripts/craft/keys.js)
+            out["minecraft:use_modifiers"] = {"use_duration": 3600, "movement_modifier": 1.0, "emit_vibrations": False}
         if projectile := PROJECTILES.get(name):
             entity, throw = projectile
             out["minecraft:projectile"] = {"projectile_entity": f"{MOD}:{entity}"}

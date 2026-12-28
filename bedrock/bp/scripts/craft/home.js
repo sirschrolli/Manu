@@ -15,9 +15,9 @@ import { clamp } from "../core/vec.js";
 import { isFish, speciesOf } from "../fishing/kinds.js";
 import { consume, creative, give, nameOf, plan, stock } from "./bag.js";
 import { QUALITY, qualityOf } from "./dishes.js";
-import { GAMES, plate } from "./games.js";
+import { GAMES, proud } from "./games.js";
 import { ease, kindle, served, starts, stationOf } from "./hearth.js";
-import { finale, play, tag, wipe } from "./play.js";
+import { asPicture, play, wipe } from "./play.js";
 
 export const homeDish = new Map(HOME.map(d => [d.id, d]));
 export const homeAt = station => HOME.filter(d => d.station === station);
@@ -80,28 +80,21 @@ function hand(player, d, count) {
   return undefined;
 }
 
-/** Wer welches Spiel schon kennt (seit er da ist): Beim ersten Mal wartet die Anleitung, danach geht es von selbst los. */
-const seen = new Map();
-world.afterEvents.playerLeave.subscribe(({ playerId }) => seen.delete(playerId));
-const SOON = 18;
-
-/** Kocht `amount` Ladungen; gibt { score, count } zurück oder nichts, wenn nichts daraus wurde (dann kostet es auch nichts). */
-export async function cookHome(player, block, d, amount = 1) {
+/** Kocht `amount` Ladungen; gibt { score, count } zurück oder nichts, wenn nichts daraus wurde (dann kostet es auch nichts). `again`: wohin der Klick auf das fertige Gericht führt. */
+export async function cookHome(player, block, d, amount = 1, again = undefined) {
   if (stationOf(block) !== d.station) return undefined;                  // abgebaut, während das Fenster offen war
   const at = block.location, dimension = block.dimension, loads = clamp(Math.floor(amount), 1, d.most);
   const refuse = key => void actionbar(player, "§c", t(key));
   if (!planHome(player, d, loads)) return refuse("kitchen.kingdomsatwar.missing");
   kindle(block);
   starts(dimension, at, d.station);
-  const known = seen.get(player.id) ?? new Set();
-  const score = await play(player, { ...GAMES[d.game]({ ease: ease(player), dish: d, quick: true }), soon: known.has(d.game) ? SOON : undefined }, { at, block, keep: true });
+  const score = await play(player, GAMES[d.game]({ ease: ease(player), dish: d, quick: true }), { at, block, keep: true });
   if (score === undefined) return undefined;                             // aufgehört: kostet nichts
-  seen.set(player.id, known.add(d.game));
-  return serveHome(player, dimension, at, d, loads, score);
+  return serveHome(player, dimension, at, d, loads, score, { block, again });
 }
 
 /** Das Spiel ist gespielt: Zutaten fort und Essen her, beides jetzt. Fehlt inzwischen etwas (verschenkt, hineingeworfen, gestorben), wird nichts daraus, und nichts ist fort. */
-export function serveHome(player, dimension, at, d, loads, score) {
+export function serveHome(player, dimension, at, d, loads, score, { block, again } = {}) {
   const takes = planHome(player, d, loads);
   if (!takes) {
     wipe(player);
@@ -113,13 +106,10 @@ export function serveHome(player, dimension, at, d, loads, score) {
   const above = served(dimension, at, d.station, quality);
   gain(player, above, (d.xp ?? 0) * loads);
   const off = Math.abs(count - full), lost = count < full;
-  // Als Bild: das fertige Gericht mit Sternen und Punkten, darüber, wie viel es wurde – so kurz, dass auch „Gebratenes Schweinefleisch“ in eine Zeile passt (§r: Was mit einer
-  // Ziffer beginnt, zeigt das Gerät dort nicht). Wer die Spiele als Zeile spielt, liest den ganzen Satz aus Java.
-  const short = ["K§r", `${count}× `, nameOf(d.item), ...(!off ? [] : lost ? [" §c", t("kitchen.kingdomsatwar.home.lost", off)] : [` §a+${off}`])];
-  if (!finale(player, `E${tag("q", quality)}${tag("c", Math.min(100, score), 3)}${plate(d)}`, 50, short)) {
-    const told = !off ? [] : [lost ? " §c" : " §a", t(`kitchen.kingdomsatwar.home.${lost ? "lost" : "more"}`, off)];
-    actionbar(player, lost ? "§e" : QUALITY[quality].color, t("kitchen.kingdomsatwar.home.done", count, homeName(d)), ...told, "\n§7", t("kaw.cook.points", score));
-  }
+  const told = !off ? [] : [lost ? " §c" : " §a", t(`kitchen.kingdomsatwar.home.${lost ? "lost" : "more"}`, off)];
+  // als Bild: das fertige Gericht mit Sternen und Punkten; wer die Spiele als Zeile spielt, liest den Satz aus Java
+  if (block && asPicture(player)) proud(player, block, d, { quality, again, line: [t("kitchen.kingdomsatwar.result", count, homeName(d), score), ...(off ? ["\n", ...told] : [])] });
+  else actionbar(player, lost ? "§e" : QUALITY[quality].color, t("kitchen.kingdomsatwar.home.done", count, homeName(d)), ...told, "\n§7", t("kaw.cook.points", score));
   emit("crafted", { player, id: d.item, count });
   return { score, count };
 }
@@ -160,7 +150,7 @@ export async function showHome(player, block, d, back, amount = 1, pressed = und
   if (!player.isValid) return undefined;
   const have = stock(player), can = most(player, d, have), loads = clamp(amount, 1, Math.max(1, can));
   const again = (next, place) => () => showHome(player, block, d, back, next, place);
-  const cook = block && can > 0 ? () => void cookHome(player, block, d, loads) : undefined;
+  const cook = block && can > 0 ? () => void cookHome(player, block, d, loads, () => showHome(player, block, d, back, loads)) : undefined;
   const choose = async () => {
     const wanted = await form(player, { title: homeName(d), fields: [{ type: "slider", label: t("kitchen.kingdomsatwar.home.amount"), min: 1, max: can, value: loads }], submit: t("kaw.cook.home.take") });
     return showHome(player, block, d, back, wanted ? Math.round(wanted[0]) : loads);
@@ -174,7 +164,7 @@ export async function showHome(player, block, d, back, amount = 1, pressed = und
       body: lines(join("§7", block ? t("kitchen.kingdomsatwar.home") : where(d), " · ", gameName(d)), "", ...d.needs.map(need => needLine(need, loads, have)), "", join("§7", made), ...(cook ? [join("§7", hint)] : [])),
       entries: [
         cook && { text: join("§l", t("kitchen.kingdomsatwar.cook"), "§r ", `${d.count * loads}× `, homeName(d)), icon: picture(d.item), run: cook },
-        cook && loads < can && { text: join(t("kitchen.kingdomsatwar.cook"), " ", all), run: () => void cookHome(player, block, d, can) },
+        cook && loads < can && { text: join(t("kitchen.kingdomsatwar.cook"), " ", all), run: () => void cookHome(player, block, d, can, () => showHome(player, block, d, back, can)) },
         can > 1 && { text: join(t("kitchen.kingdomsatwar.home.amount"), `: ${loads}`), run: choose },
         { text: t("kaw.menu.back"), run: back },
       ],

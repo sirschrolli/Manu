@@ -6,10 +6,11 @@ import { sound } from "../core/fx.js";
 import { actionbar, join, t, title } from "../core/text.js";
 import { later, report } from "../core/time.js";
 import { creative } from "../craft/bag.js";
+import { asPicture } from "../craft/play.js";
 import { hand } from "../core/coins.js";
 import { fished } from "../craft/enchant.js";
 import { vanilla } from "../craft/pieces.js";
-import { deposit } from "./bag.js";
+import { deposit, rustle } from "./bag.js";
 import { record, treasure } from "./log.js";
 import { RARITIES } from "./kinds.js";
 import { rollSize } from "./pick.js";
@@ -40,20 +41,21 @@ function deliver(cast, stack) {
   return undefined;
 }
 
-/** Die Rute nutzt sich ab (Haltbarkeit schützt wie gewohnt). */
-function wearRod(cast) {
+/** Die Rute nutzt sich um `points` ab: ein Fang kostet einen, ein Wesen am Haken fünf, ein Gegenstand drei (Haltbarkeit schützt wie gewohnt, jeden Punkt für sich). */
+export function wearRod(cast, points = 1) {
   const { player } = cast;
   if (creative(player)) return;
   const slot = player.getComponent("minecraft:equippable").getEquipmentSlot(cast.hand);
   if (!slot.hasItem() || slot.typeId !== cast.rod) return;
-  const stack = slot.getItem(), state = stack.getComponent("minecraft:durability");
-  if (!state || Math.random() > 1 / (1 + vanilla(stack, "unbreaking"))) return;
-  if (state.damage + 1 >= state.maxDurability) {
+  const stack = slot.getItem(), state = stack.getComponent("minecraft:durability"), firm = 1 / (1 + vanilla(stack, "unbreaking"));
+  const worn = Array.from({ length: points }, Math.random).filter(roll => roll <= firm).length;
+  if (!state || !worn) return;
+  if (state.damage + worn >= state.maxDurability) {
     slot.setItem(undefined);
     sound(player.dimension, "random.break", player.location);
     return;
   }
-  state.damage += 1;
+  state.damage += worn;
   slot.setItem(stack);
 }
 
@@ -74,14 +76,19 @@ export function land({ cast, fish, junk, perfect, chest, luck }) {
     deliver(cast, fishStack(fish.id));
   }
   if (put === 0) actionbar(player, "§6", t("message.kingdomsatwar.fish_bag.full"));
-  else if (put) actionbar(player, "§7", t("kaw.fish.bagged", fishName(fish.id)));
+  else if (put) {
+    if (!asPicture(player)) actionbar(player, "§7", t("kaw.fish.bagged", fishName(fish.id)));
+    rustle(player, "insert", 0.7);
+  }
   const items = chest ? loot(TREASURE[cast.medium], rod).flatMap(stack => fished(stack)) : [];
   for (const stack of items) deliver(cast, stack);
   if (chest) treasure(player);
-  title(player, join(rarityColor(fish.rarity), fishName(fish.id)), join("§f", `${cm} cm`, "§7 · ", t(`fishing.kingdomsatwar.rarity.${RARITIES[fish.rarity]}`), ...(news ? ["§6 · ", t(news === 2 ? "kaw.fish.new" : "kaw.fish.record")] : []), perfect ? ` ${G.star}` : "", chest ? ` ${G.chest_open}` : ""),
-    { fadeIn: 4, stay: 50, fadeOut: 14 });
-  player.playSound(fish.rarity >= 3 || news === 2 ? "random.levelup" : "random.orb", { volume: 0.5, pitch: 1.2 });
-  const caught = { player, id: fish.id, rarity: fish.rarity, length: cm, first: news === 2, perfect: !!perfect, chest: !!chest, at: cast.at, dimension: cast.dimension, luck };
+  // (als Bild steht das alles auf dem Band über der Säule, cast.js)
+  if (!asPicture(player)) {
+    title(player, join(rarityColor(fish.rarity), fishName(fish.id)), join("§f", `${cm} cm`, "§7 · ", t(`fishing.kingdomsatwar.rarity.${RARITIES[fish.rarity]}`), ...(news ? ["§6 · ", t(news === 2 ? "kaw.fish.new" : "kaw.fish.record")] : []), perfect ? ` ${G.star}` : "", chest ? ` ${G.chest_open}` : ""),
+      { fadeIn: 4, stay: 50, fadeOut: 14 });
+  }
+  const caught = { player, id: fish.id, rarity: fish.rarity, length: cm, first: news === 2, perfect: !!perfect, chest: !!chest, record: news === 1, bagged: !!put, at: cast.at, dimension: cast.dimension, luck };
   emit("fish_caught", caught);
   return caught;
 }

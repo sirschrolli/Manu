@@ -7,6 +7,7 @@ import { luck as heroLuck } from "../core/effects.js";
 import { particle, sound } from "../core/fx.js";
 import { kind } from "../core/kinds.js";
 import { onUse } from "../core/press.js";
+import { mountBelow } from "../core/riding.js";
 import { raining, thundering } from "../core/sky.js";
 import { stat } from "../core/stats.js";
 import { actionbar, t } from "../core/text.js";
@@ -15,9 +16,10 @@ import { clamp, dist, rand, randInt } from "../core/vec.js";
 import { setting } from "../hero/settings.js";
 import { creative } from "../craft/bag.js";
 import { magic, vanilla } from "../craft/pieces.js";
-import { justPlayed, lagOf, play, playing, quit } from "../craft/play.js";
+import { asPicture, justPlayed, lagOf, play, playing, quit, show, tag, wipe } from "../craft/play.js";
 import { loaded } from "../craft/station.js";
-import { land } from "./catch.js";
+import { fling } from "../mobs/strike.js";
+import { land, wearRod } from "./catch.js";
 import { drill, manners } from "./fight.js";
 import { begin, end, lean, tell, tipOf } from "./line.js";
 import { has } from "./log.js";
@@ -26,9 +28,10 @@ import { openWater, spotOf } from "./places.js";
 import { fishName } from "./stack.js";
 
 export const BOBBER = "kingdomsatwar:bobber";
-export const isRod = id => id === "minecraft:fishing_rod" || /^kingdomsatwar:\w+_fishing_rod$/.test(id ?? "");
+const ours = id => /^kingdomsatwar:\w+_fishing_rod$/.test(id ?? "");
+export const isRod = id => id === "minecraft:fishing_rod" || ours(id);
 const DROP = 5, CLEAR = 24, FAR = 33;
-/** Spieler -> { player, hook, rod, at, speed, state: fly|rest|wait|near|bite|fight, medium, deep, ticks … } */
+/** Spieler -> { player, hook, rod, at, speed, state: fly|rest|held|wait|near|bite|fight, prey (was am Haken hängt), medium, deep, ticks … } */
 const casts = new Map();
 export const castOf = player => casts.get(player.id);
 /** Nur für Proben: Beim nächsten Biss beißt diese Art. */
@@ -61,7 +64,10 @@ export function useRod(player) {
   const cast = casts.get(player.id);
   if (!cast) return throwHook(player);
   if (cast.state === "bite") return void fight(cast);
-  if (cast.state !== "fight") reelIn(cast);
+  if (cast.state === "fight") return;
+  if (cast.state === "held") tug(cast);
+  else if (cast.state === "rest") wearRod(cast, 2);                    // (vom Boden aufgelesen, wie in Minecraft)
+  reelIn(cast);
 }
 
 function throwHook(player) {
@@ -154,18 +160,65 @@ function fly(cast) {
   speed.x *= drag;
   speed.y = speed.y * drag - (medium ? 0.005 : 0.045);
   speed.z *= drag;
-  // in halben Schritten, damit er nicht durch Wände fliegt
+  // in halben Schritten, damit er nicht durch Wände fliegt – und an niemandem vorbei
+  const near = around(cast);
   for (let i = 0; i < 2; i++) {
+    const prey = near.length ? near.find(entity => grazes(entity, cast.at, clamp((cast.ticks - 2) / 20, 0, 0.3))) : undefined;
+    if (prey) return void Object.assign(cast, { state: "held", prey });
     const to = { x: cast.at.x + speed.x / 2, y: cast.at.y + speed.y / 2, z: cast.at.z + speed.z / 2 }, wall = to.y > dimension.heightRange.min ? dimension.getBlock(to) : undefined;
     if (wall && !wall.isAir && !mediumAt(wall) && !/grass$|flower|fern|snow_layer|torch|vine|web/.test(wall.typeId)) {
       speed.x *= -0.1;
       speed.z *= -0.1;
-      if (wall.y < Math.floor(cast.at.y)) speed.y = 0;
+      if (wall.y < Math.floor(cast.at.y)) {
+        if (!medium) return void (cast.state = "rest");                 // am Boden bleibt er liegen (Java: `onGround`)
+        speed.y = 0;                                                    // (ein Taucher am Grund: Dort wartet er gleich auf Fische)
+      }
       break;
     }
     cast.at = to;
   }
   return undefined;
+}
+
+// ------------------------------------------------------------------------------------------- an einem Wesen
+// Wie bei der Angel von Minecraft (Java: FishingHook, `hookedIn`) hakt der fliegende Schwimmer an allem fest, was ein Geschoss träfe – Tiere, Monster, Mitspieler, Boote – und an dem, was am
+// Boden liegt. Er bleibt daran hängen, wohin es auch läuft; wer dann einholt, reißt es zu sich heran.
+/** Was keine Herzen hat und trotzdem am Haken hängen bleibt. */
+const THINGS = /^minecraft:(\w*boat|\w*raft|\w*minecart|armor_stand|item)$/;
+/** Wen er in diesem Tick streifen könnte: nie den Angler selbst, nie, worauf er sitzt oder was auf seiner Schulter sitzt. */
+function around({ player, hook, dimension, at }) {
+  const found = dimension.getEntities({ location: at, maxDistance: 4 });
+  if (found.length < 2) return [];                                    // (der Schwimmer selbst ist immer dabei)
+  const own = [player.id, hook.id, mountBelow(player)?.id, ...(player.getComponent("minecraft:rideable")?.getRiders() ?? []).map(rider => rider.id)];
+  return found.filter(entity => !own.includes(entity.id) && (THINGS.test(entity.typeId)
+    || !!entity.getComponent("minecraft:health") && alive(entity) && !entity.getComponent("minecraft:type_family")?.hasTypeFamily("inanimate")
+      && !(entity.typeId === "minecraft:player" && entity.getGameMode() === "Spectator")));
+}
+/** Liegt die Stelle in ihm oder höchstens `margin` daneben? */
+function grazes(entity, at, margin) {
+  const { center: c, extent: e } = entity.getAABB();
+  return Math.abs(at.x - c.x) <= e.x + margin && Math.abs(at.y - c.y) <= e.y + margin && Math.abs(at.z - c.z) <= e.z + margin;
+}
+/** Der Haken geht mit, wohin es läuft. Ist es fort (tot, in einer anderen Welt, aufgehoben), fällt er dort herab. */
+function cling(cast) {
+  const { prey } = cast;
+  if (!alive(prey) || prey.dimension.id !== cast.dimension.id) return void Object.assign(cast, { state: "fly", prey: undefined, speed: { x: 0, y: 0, z: 0 }, ticks: 60 });
+  const { x, y, z } = prey.location;
+  cast.at = { x, y: y + prey.getAABB().extent.y * 1.6, z };
+  cast.hook.teleport(cast.at, { rotation: { x: 0, y: 0 } });
+}
+/** Einholen reißt heran, was daran hängt: ein Zehntel der Entfernung je Tick, wie in Java (dort auch den Boss – unsere steuert ein Script, sie stehen fest). Das geht auf die Rute. */
+function tug(cast) {
+  const { player, prey, at } = cast, to = player.location, pull = { x: (to.x - at.x) * 0.1, y: (to.y - at.y) * 0.1, z: (to.z - at.z) * 0.1 };
+  if (!prey.isValid) return;
+  wearRod(cast, prey.typeId === "minecraft:item" ? 3 : 5);
+  if (prey.typeId === "minecraft:player") return void fling(prey, pull.x, pull.y, pull.z);
+  if (prey.getComponent("minecraft:type_family")?.hasTypeFamily("kaw_boss")) return;
+  try {
+    prey.applyImpulse(pull);
+  } catch {
+    // was sich nicht stoßen lässt, bleibt stehen
+  }
 }
 
 function settle(cast, medium, y, deep = false) {
@@ -213,9 +266,16 @@ const mediumOf = cast => (cast.deep ? "D" : cast.medium);
 const clouds = (dimension, at, all) => {
   for (const [name, count, spread, speed, high = 0] of all) particle(dimension, name, high ? { ...at, y: at.y + high } : at, { count: Math.max(1, Math.round(count)), spread, speed });
 };
-function splash(cast, count) {
+/** So klingt der Biss (biteSound; `p`: ein Zufall um null) … */
+const BITE = {
+  D: p => [["BUBBLE_COLUMN_UPWARDS_INSIDE", 0.7, 0.9 + p / 2], ["mob.fishing_bobber.splash", 0.4, 0.55 + p / 2]], W: p => [["mob.fishing_bobber.splash", 0.7, 1 + p]],
+  L: p => [["BUCKET_FILL_LAVA", 0.5, 1.1 + p / 2], ["LAVA_POP", 0.8, 1 + p]], V: p => [["AMETHYST_BLOCK_RESONATE", 0.9, 1.3 + p / 2]],
+};
+/** … und so, wenn der Fisch gelandet oder entkommen ist (splashSound). */
+const OUT = { D: "mob.fishing_bobber.splash", W: "mob.fishing_bobber.splash", L: "BUCKET_EMPTY_LAVA", V: "CHORUS_FRUIT_TELEPORT" };
+function splash(cast, count, sounds = [[NOISE[mediumOf(cast)], 0.4, rand(0.9, 1.2)]]) {
   clouds(cast.dimension, { ...cast.at, y: cast.at.y + 0.1 }, BURST[mediumOf(cast)](count));
-  sound(cast.dimension, NOISE[mediumOf(cast)], cast.at, { volume: 0.4, pitch: rand(0.9, 1.2) });
+  for (const [name, volume, pitch] of sounds) sound(cast.dimension, name, cast.at, { volume, pitch });
 }
 /** Während er wartet, regt sich hin und wieder etwas in der Nähe. */
 function stir(cast) {
@@ -236,6 +296,9 @@ function step(cast) {
     if (cast.ticks > 200 || cast.at.y < cast.dimension.heightRange.min + 1) return reelIn(cast, true);
     const { aside } = cast, left = cast.state === "fly" ? 0.8 ** cast.ticks : 0;
     hook.teleport({ x: cast.at.x + aside.x * left, y: cast.at.y + aside.y * left, z: cast.at.z + aside.z * left }, { rotation: { x: 0, y: 0 } });
+  } else if (cast.state === "held") cling(cast);
+  else if (cast.state === "rest") {
+    if ((cast.lain = (cast.lain ?? 0) + 1) > 1200) return reelIn(cast, true);       // nach einer Minute im Gras ist er fort
   } else if (cast.state === "wait") {
     if (--cast.left <= 0) Object.assign(cast, { state: "near", left: Math.round(randInt(20, 80) * cast.pace) });
     else stir(cast);
@@ -261,8 +324,7 @@ function bite(cast) {
   cast.state = "bite";
   cast.left = randInt(20, 40) + Math.round(lagOf(cast.player));       // so lange wie bei Minecraft, dazu der Weg zum Gerät und zurück
   cast.hook.setProperty("kingdomsatwar:state", 2);
-  splash(cast, 14);
-  sound(cast.dimension, "mob.fishing_bobber.splash", cast.at, { volume: 0.7, pitch: rand(0.8, 1.2) });
+  splash(cast, 14, BITE[mediumOf(cast)](rand(-0.2, 0.2)));
   cast.player.playSound("note.pling", { volume: 0.5, pitch: 1.6 });
   actionbar(cast.player, G.bite, " §6§l", t("kaw.fish.bite"), "§r ", G.bite);
 }
@@ -292,7 +354,7 @@ async function fight(cast) {
   const chest = (medium !== "W" || cast.deep || openWater(dimension, cast.at)) && Math.random() < Math.min(0.45, 0.1 + 0.05 * luck);
   const known = has(player, fish.id);
   const result = await play(player, drill(fish, {
-    bonus: zoneBonus(luck, magic(rod?.stack, "angler"), power.zone, stat(player, "fishing_zone")), chest,
+    bonus: zoneBonus(luck, magic(rod?.stack, "angler"), power.zone, stat(player, "fishing_zone")), chest, grips: stack => ours(stack?.typeId),
     name: known ? fishName(fish.id) : t(`kaw.fish.unknown.${fish.rarity}`), known, medium, manner: manners(setting(player, "games"), lagOf(player)),
     scene(me) {
       if (!cast.hook.isValid) return;
@@ -301,16 +363,36 @@ async function fight(cast) {
       if (medium === "L" && Math.random() < 0.25) particle(dimension, "lava", at);
       if (me.t % 16 === 0) sound(dimension, SWIM[mediumOf(cast)], cast.at, { volume: medium === "W" ? 0.5 : 0.35, pitch: rand(0.8, 1.3) });
     },
-  }), { at: player.location, reach: 5 });
-  if (!casts.has(player.id) || !cast.hook.isValid) return undefined;
+  }), { at: player.location, reach: 5, keep: true });
+  if (!casts.has(player.id) || !cast.hook.isValid) return void wipe(player);
   if (!result?.success) {
-    splash(cast, 10);
-    if (result) actionbar(player, "§7", t("kaw.fish.escaped"));
+    splash(cast, 10, [[OUT[mediumOf(cast)], 0.35, 0.7]]);
+    if (result) escaped(player, result.marks);
     return wait(cast);                                                // der Haken bleibt draußen und wartet auf den nächsten
   }
-  land({ cast, fish, perfect: result.perfect, chest: result.chest, luck });
-  splash(cast, 16);
-  return reelIn(cast, true, false);
+  const caught = land({ cast, fish, perfect: result.perfect, chest: result.chest, luck });
+  splash(cast, 16, [[OUT[mediumOf(cast)], 0.6, 1]]);
+  reelIn(cast, true, false);
+  return praise(player, result.marks, caught);
+}
+function escaped(player, marks) {
+  player.playSound("bubble.pop", { pitch: 0.6, volume: 0.8 });
+  player.playSound("note.bass", { pitch: 0.5, volume: 0.5 });
+  if (asPicture(player)) show(player, `${marks}${tag("z", 3)}`, { stay: 22, line: ["D", t("gui.kingdomsatwar.fishing.escaped")] });
+  else actionbar(player, "§7", t("kaw.fish.escaped"));
+}
+/** Über der Säule das Band: was es ist, wie lang, und ob es etwas Neues war – wie in Java zwei Sekunden, bei einer neuen Art, einem Rekord oder einem Schatz drei. */
+function praise(player, marks, { id, first, record, rarity, length, chest, bagged, perfect }) {
+  player.playSound("entity.generic.splash", { pitch: 1.1, volume: 0.35 });
+  player.playSound("random.orb", { pitch: 1.2, volume: 0.35 });
+  if (first || rarity === 4) player.playSound("random.levelup", { pitch: rarity === 4 ? 1 : 1.3, volume: 0.45 });
+  if (!asPicture(player)) return undefined;
+  const word = first ? "new_species" : record ? "new_record" : perfect ? "perfect" : "caught", more = [...(chest ? [t("gui.kingdomsatwar.fishing.with_chest")] : []), ...(bagged ? [t("gui.kingdomsatwar.fishing.into_bag")] : [])];
+  // (mit Schatz und Beutel wird die Zeile lang: C und F sind dasselbe Feld in kleinerer Schrift)
+  return void show(player, `${marks}${tag("z", 1)}`, {
+    stay: first || record || chest ? 60 : 38, name: ["A", "§l", fishName(id)],
+    line: ["BCF"[more.length], "§l§e", t(`gui.kingdomsatwar.fishing.${word}`), "§r\n§f", t("gui.kingdomsatwar.fishing.size", fishName(id), length), ...more],
+  });
 }
 
 // ------------------------------------------------------------------------------------------- Lauf
@@ -355,7 +437,8 @@ export function rodUsed(player) {
 /** Die Angel von Minecraft wirft bei uns denselben Schwimmer aus: Ihr eigener kann weder Lava noch Drill. */
 world.beforeEvents.itemUse.subscribe(guard("Angel", event => {
   if (!isRod(event.itemStack?.typeId) || playing(event.source)) return;
-  event.cancel = true;
+  // (unsere halten fest, solange er die Taste hält – so erfährt der Drill auf den Tick genau, wann er sie loslässt, craft/keys.js)
+  if (!ours(event.itemStack.typeId)) event.cancel = true;
   rodUsed(event.source);
 }));
 // (steht ein Tier oder ein Boot vor ihm, meldet das Spiel unsere Angeln nicht, siehe core/press.js)

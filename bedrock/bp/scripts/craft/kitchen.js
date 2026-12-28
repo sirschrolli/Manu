@@ -15,12 +15,12 @@ import { pick } from "../core/vec.js";
 import { fits, isFish, speciesOf, RARITIES } from "../fishing/kinds.js";
 import { consume, countOf, creative, give, nameOf, plan, spend, stock } from "./bag.js";
 import { dish, DISHES, dishStack, qualityName, qualityOf, QUALITY, scoreOf } from "./dishes.js";
-import { between, GAMES, plate, titleOf } from "./games.js";
+import { GAMES, proud } from "./games.js";
 import { ease, forgotten, kindle, served, starts, STATIONS, stationOf } from "./hearth.js";
 import { homeBook, homeRows } from "./home.js";
 import { mark } from "./marks.js";
 import { commas, effectText } from "./names.js";
-import { finale, play, tag, wipe } from "./play.js";
+import { asPicture, play, wipe } from "./play.js";
 import { mainhand, station } from "./station.js";
 
 export const WORLDS = ["overworld", "nether", "end", "shadow", "fae", "sea", "abyss", "legend"];
@@ -126,11 +126,9 @@ export async function cook(player, block, d, choice = []) {
   starts(dimension, at, d.station);
   const scores = [];
   for (const [i, name] of d.games.entries()) {
-    const step = d.games.length > 1 ? [i + 1, d.games.length] : undefined;
-    const score = await play(player, GAMES[name]({ ease: ease(player), dish: d, step }), { at, block, keep: true });
+    const score = await play(player, GAMES[name]({ ease: ease(player), dish: d, step: [i + 1, d.games.length] }), { at, block, keep: true });
     if (score === undefined) return undefined;                          // aufgehört: kostet nichts
     scores.push(score);
-    if (i + 1 < d.games.length && !(await play(player, between(d, name, score, step), { at, block, keep: true }))) return undefined;
   }
   const takes = planDish(player, d, choice);
   if (!takes) {
@@ -141,15 +139,11 @@ export async function cook(player, block, d, choice = []) {
   const score = scoreOf(scores, fish.length ? Math.max(...fish) : undefined), quality = qualityOf(score);
   if (!creative(player)) consume(player, takes);
   give(player, dishStack(d.id, quality, d.portions));
-  celebrate(player, dimension, at, d, quality, score);
-  return { quality, score, scores };
-}
-
-function celebrate(player, dimension, at, d, quality, score) {
   served(dimension, at, d.station, quality);
-  // als Bild: das fertige Gericht mit Sternen und Punkten; sonst eine Zeile
-  if (!finale(player, `E${tag("q", quality)}${tag("c", Math.min(120, score), 3)}${plate(d)}`, 50, titleOf(d))) actionbar(player, QUALITY[quality].color, G.star.repeat(quality), quality ? " " : "", t("kitchen.kingdomsatwar.done", d.portions, dishName(d.id), qualityName(quality)), "\n§7", t("kaw.cook.points", score));
   emit("cooked", { player, id: d.id, quality, world: d.world });
+  if (asPicture(player)) proud(player, block, d, { quality, score, line: [t("kitchen.kingdomsatwar.result", d.portions, dishName(d.id), score)], again: () => showDish(player, block, d, choice) });
+  else actionbar(player, QUALITY[quality].color, G.star.repeat(quality), quality ? " " : "", t("kitchen.kingdomsatwar.result", d.portions, dishName(d.id), score), " – ", qualityName(quality));
+  return { quality, score, scores };
 }
 
 // ------------------------------------------------------------------------------------------- Fenster

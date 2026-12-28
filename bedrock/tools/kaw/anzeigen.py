@@ -17,7 +17,7 @@ from PIL import Image
 STEP = 79          # nach Geschichte und Ereignissen: Der Vorrat kennt deren Bilder
 STATE = [("kaw:held", 17), ("kaw:leben", 17), ("kaw:gold", 17), ("kaw:panzer", 17), ("kaw:magie", 56), ("kaw:zauber", 18), ("kaw:ritt", 13), ("kaw:evS", 8), ("kaw:evT", 12), ("kaw:dunV", 4), ("kaw:dunU", 6), ("kaw:dunZ", 10), ("kaw:szene", 4), ("kaw:tor", 2), ("kaw:stein", 5), ("kaw:vorrat", 2), ("kaw:wirk", 16)]
 #: Fächer mit eigener Nachricht
-BOXES = ["hudT", "karte", "titel", "toast", "intro", "boden", "gruppe", "hilfe", "kombo", "blick", "bald", "spielN"]
+BOXES = ["hudT", "karte", "titel", "toast", "intro", "boden", "gruppe", "hilfe", "kombo", "blick", "bald", "spielN", "spielZ"]
 #: Stellen des Bildpfads vor dem Text einer Meldung (scripts/progress/toast.js)
 ICON = 56
 HEAD = sum(room for _, room in STATE)

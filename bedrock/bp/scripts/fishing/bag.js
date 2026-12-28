@@ -11,6 +11,7 @@ import { onUse } from "../core/press.js";
 import { actionbar, join, lines, t } from "../core/text.js";
 import { guard, soon } from "../core/time.js";
 import { buyPrice, discount } from "../core/trade.js";
+import { rand } from "../core/vec.js";
 import { slots } from "../craft/bag.js";
 import { find, isFish, numberOf, RARITIES, speciesOf } from "./kinds.js";
 import { bookMenu, picture } from "./book.js";
@@ -56,6 +57,9 @@ export function deposit(player, id, count = 1) {
   return count - left;
 }
 
+/** Der Beutel raschelt wie Minecrafts Bündel. */
+export const rustle = (player, what, volume = 1, pitch = 1) => sound(player.dimension, `bundle.${what}`, player.location, { volume, pitch });
+
 /** Nimmt höchstens `count` einer Art heraus ins Inventar. */
 function withdraw(player, slot, id, count) {
   const bag = contents(slot.getItem()), want = Math.min(count, bag.fish[id] ?? 0), bagOfPlayer = player.getComponent("minecraft:inventory").container;
@@ -70,7 +74,7 @@ function withdraw(player, slot, id, count) {
     if (bag.fish[id] > moved) bag.fish[id] -= moved;
     else delete bag.fish[id];
     save(slot, bag);
-    sound(player.dimension, "random.pop", player.location, { volume: 0.5, pitch: 1.1 });
+    rustle(player, "remove_one", 0.8, rand(0.9, 1.2));
   }
   if (moved < want) actionbar(player, "§7", t("message.kingdomsatwar.fish_bag.inventory_full"));
   return moved;
@@ -88,7 +92,7 @@ export function stow(player) {
     moved += put;
     if (put < stack.amount) break;                                      // voll
   }
-  if (moved) sound(player.dimension, "random.pop", player.location, { volume: 0.5, pitch: 0.9 });
+  rustle(player, moved ? "insert" : "insert_fail", 0.8, rand(0.8, 1.2));
   return moved;
 }
 
@@ -132,7 +136,10 @@ function open(player) {
   });
 }
 onUse(guard("Fischbeutel", ({ source, itemStack }) => {
-  if (itemStack.typeId === BAG) soon(() => open(source), "Fischbeutel");
+  if (itemStack.typeId === BAG) soon(() => {
+    if (source.isValid) rustle(source, "drop_contents", 0.7);
+    return open(source);
+  }, "Fischbeutel");
 }));
 
 // ------------------------------------------------------------------------------------------- für den Fischer
@@ -158,29 +165,29 @@ export function fishCount(player, rarity) {
   return looseFish(player, rarity).reduce((sum, slot) => sum + slot.amount, 0)
     + bagSlots(player).reduce((sum, slot) => sum + Object.entries(contents(slot.getItem()).fish).reduce((n, [id, c]) => n + (fits(id) ? c : 0), 0), 0);
 }
-/** Fische einer Seltenheit (0 bis 4) verkaufen: erst aus dem Beutel, dann aus dem Inventar. */
+/** Fische einer Seltenheit (0 bis 4) verkaufen: erst lose aus dem Inventar, dann aus den Beuteln – dort zuerst die Art, von der er am meisten hat (Einzelstücke bleiben ihm am längsten). */
 export function takeFish(player, rarity, count) {
-  const fits = ofRarity(rarity), loose = looseFish(player, rarity), bags = bagSlots(player);
   if (fishCount(player, rarity) < count) return false;
+  const fits = ofRarity(rarity);
   let left = count;
-  for (const slot of bags) {
-    const bag = contents(slot.getItem());
-    for (const id of Object.keys(bag.fish)) {
-      if (left <= 0 || !fits(id)) continue;
-      const some = Math.min(left, bag.fish[id]);
-      left -= some;
-      if (bag.fish[id] > some) bag.fish[id] -= some;
-      else delete bag.fish[id];
-    }
-    save(slot, bag);
+  for (const slot of looseFish(player, rarity)) {
     if (!left) return true;
-  }
-  for (const slot of loose) {
-    if (!left) break;
     const some = Math.min(left, slot.amount);
     left -= some;
     if (some === slot.amount) slot.setItem(undefined);
     else slot.amount -= some;
+  }
+  for (const slot of bagSlots(player)) {
+    if (!left) return true;
+    const bag = contents(slot.getItem());
+    for (const [id, own] of Object.entries(bag.fish).filter(([id]) => fits(id)).sort((a, b) => b[1] - a[1])) {
+      if (!left) break;
+      const some = Math.min(left, own);
+      left -= some;
+      if (own > some) bag.fish[id] = own - some;
+      else delete bag.fish[id];
+    }
+    save(slot, bag);
   }
   return true;
 }

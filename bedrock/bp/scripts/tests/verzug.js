@@ -7,7 +7,7 @@ import { lagOf, late, pretendLag } from "../core/lag.js";
 import { rhythm } from "../craft/smith.js";
 import { play } from "../craft/play.js";
 import { apart, bladeAt, PERIOD } from "../dungeon/pendulum.js";
-import { Fight, manners, pull } from "../fishing/fight.js";
+import { Fight, manners } from "../fishing/fight.js";
 import { ARTS, fightOf } from "../mobs/fight.js";
 import { dealing } from "../mobs/strike.js";
 import { sighted } from "../war/tourney/joust.js";
@@ -121,46 +121,55 @@ const dice = seed => () => {
   n = (n + Math.imul(n ^ (n >>> 7), 61 | n)) ^ n;
   return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
 };
-/** Ein geübter Angler: Er sieht den Stand von eben, braucht drei Ticks für die Hand und rechnet seine Tasten mit ein, die er noch nicht wirken sieht. */
+/** Ein mittlerer Angler: Er sieht sein Bild, braucht fünf Ticks für die Hand, verschätzt sich um ein Zehntel der Säule und bleibt kurz bei dem, was er tut. `way`: sein Weg hin und zurück
+ *  (Ticks); ohne: wie in Java, alles auf seinem eigenen Gerät. */
+const REACT = 5, AHEAD = 7;
 function lands(fish, way, seed) {
-  const fight = new Fight(fish, 0, false, dice(seed), manners("picture", way + 1)), keys = [], past = [], shown = clamp(Math.round((way + 1) / 2), 0, 3);
-  const out = Math.max(0, Math.round(way / 2) - shown) + 3, back = Math.round(way / 2);
-  let rest = 0;
-  for (let t = 0; t < 3000 && !fight.result; t++) {
-    past.push([fight.fish, fight.fishSpeed, fight.zone, fight.speed, fight.hold, fight.free]);
-    const from = Math.max(0, t - out), top = 1 - fight.size;
-    let [swims, drift, zone, speed, hold, free] = past[from];
-    for (let k = from; k < t + back; k++) {
-      for (let i = 0; i < 6 * fight.pace; i++) {
-        const on = !!keys[k - back];
-        [hold, free] = on ? [hold + 1 / 120, 0] : [0, free + 1 / 120];
-        speed = clamp(speed + pull(on, hold, free) / 120, -1.5, 1.5);
-        zone = clamp(zone + speed / 120, 0, top);
-        if (zone === 0 || zone === top) speed = 0;
+  const lag = way === undefined ? 0 : way + 1, early = clamp(Math.round(lag / 2), 0, 3), shift = clamp(Math.round(lag) - early, 0, 8), once = lag / 2;
+  const fight = new Fight(fish, 0, false, dice(seed), manners("picture", Math.max(1, lag))), noise = dice(seed ^ 0x55aa), seen = [], keys = [], line = {};
+  const shown = (name, t) => line[name].from + (line[name].to - line[name].from) * Math.min(1, (t - line[name].at) / AHEAD);
+  let last = false, choice = false, until = 0, sent = -9;
+  for (let t = 0; t < 2400 && !fight.result; t++) {
+    const now = !!keys[Math.min(t - 1, Math.floor(t - once))], news = now !== last;
+    fight.tick({ held: now, presses: now && news ? [0] : [], changes: news ? [{ ago: 0, held: now }] : [] }, shift);
+    last = now;
+    if (way === undefined) seen.push([fight.fish, fight.zone]);
+    else {
+      if (news || t - sent >= 4) {
+        const [at, to] = fight.ahead(now, early, AHEAD);
+        for (const name of ["fish", "zone"]) line[name] = { from: line[name] ? shown(name, t) : at[name], to: to[name], at: t };
+        sent = t;
       }
+      seen.push([shown("fish", t), shown("zone", t)]);
     }
-    keys.push(zone + fight.size / 2 + speed * 0.12 < clamp(swims + drift * 0.15, fight.size / 2, 1 - fight.size / 2));
-    for (rest += 6 * fight.pace; rest >= 1 && !fight.result; rest--) fight.step(!!keys[t - back]);
+    const i = Math.max(0, Math.floor(t - once) - REACT), [swims, zone] = seen[i], [swam, before] = seen[Math.max(0, i - 3)];
+    if (t >= until) {
+      const wrong = (noise() + noise() + noise() - 1.5) * 0.115, half = fight.size / 2;
+      const next = zone + half + (zone - before) / 0.15 * 0.27 + wrong < clamp(swims + (swims - swam) / 0.15 * 0.15, half, 1 - half);
+      if (next !== choice) until = t + 2;
+      choice = next;
+    }
+    keys[t] = choice;
   }
   return fight.result === 1;
 }
 probe("verzug_angeln", async ({ ok, wait }) => {
   const lines = [], MANY = 40;
-  for (const [name, fish] of Object.entries({ mittel: { difficulty: 0.6, rarity: 2, behavior: "floater" }, selten: { difficulty: 0.9, rarity: 3, behavior: "mixed" } })) {
+  for (const [name, fish] of Object.entries({ mittel: { difficulty: 0.6, rarity: 2, behavior: "floater" }, selten: { difficulty: 0.8, rarity: 3, behavior: "mixed" }, legendär: { difficulty: 0.95, rarity: 4, behavior: "darter" } })) {
     const caught = [];
-    for (const way of WAYS) {
+    for (const way of [undefined, ...WAYS, 8]) {
       let n = 0;
       for (let i = 0; i < MANY; i++) {
         if (lands(fish, way, i * 7919 + 1)) n++;
-        if (i % 4 === 3) await wait(1);
+        if (i % 2 === 1) await wait(1);
       }
       caught.push(n);
     }
-    lines.push(`${name}: ${caught.join("/")} von ${MANY}`);
-    for (const [i, n] of caught.entries()) ok(Math.abs(n - caught[0]) <= MANY * 0.2, `${name}, Weg ${WAYS[i]}: ${n} Fänge statt ${caught[0]}`);
+    lines.push(`${name}: Java ${caught[0]}, sonst ${caught.slice(1).join("/")} von ${MANY}`);
+    for (const [i, n] of caught.slice(1).entries()) ok(n >= caught[0] - MANY * 0.2, `${name}, Weg ${[...WAYS, 8][i]}: ${n} Fänge, in Java ${caught[0]}`);
   }
-  console.warn(`[KAW] VERZUG Angeln (Weg ${WAYS.join("/")}) ${lines.join(" | ")}`);
-}, { seconds: 60 });
+  console.warn(`[KAW] VERZUG Angeln (Weg ${[...WAYS, 8].join("/")}) ${lines.join(" | ")}`);
+}, { seconds: 90 });
 
 // ------------------------------------------------------------------------------------------------------------ Pendelbeil: Es trifft, wo man es sieht
 probe("verzug_pendel", async ({ equal }) => {

@@ -12,7 +12,8 @@ Bilder von Gerichten, Fischen und Schwertern liegen auf Blättern zu sechzehn (�
 achttausend Fischarten passen in keine Liste – schickt der Server einmal je Spiel über core/screen.js (kaw:spielN); er steht in einem Feld, das bleibt (`namen`).
 
 Gerechnet ist alles in Punkten der Java-Mod. `fluid` macht daraus zum Schluss Anteile: Auf Bildschirmen, die höher sind als REF Punkte (PS5 mit kleiner Oberfläche:
-960 × 540), wächst das Spiel mit; die Schrift bleibt so groß wie überall. Welche Marke was heißt, steht bei jedem Spiel; das Gegenstück ist `picture` im jeweiligen
+960 × 540), wächst das Spiel mit – und die Schrift, wenn das Script sagt, dass er an einer Konsole sitzt (L1_; Texte vom Server: ihr Buchstabe ist dann klein
+geschrieben). Welche Marke was heißt, steht bei jedem Spiel; das Gegenstück ist `picture` im jeweiligen
 Script (craft/smith.js, craft/games.js, fishing/fight.js). tools/spiel_schau.py zeichnet alles nach."""
 import json
 import math
@@ -32,6 +33,8 @@ SPACE, FOLDER, TEXT = "kaw_handwerk", "textures/kaw/gui/spiel", "$t"
 MARK = "kaw:spiel"
 #: Ab dieser Höhe des Bildschirms (Punkte) wachsen die Spiele mit
 REF = 360
+#: Um so viel wächst dabei die Schrift, die Marke dazu, und welche Schriftgrößen vorkommen (in Hundertsteln; `run` legt sie fest)
+TALL, LARGE, SCALES = 540 / REF, "L1_", set()
 #: Schlüssel -> (deutsch, englisch): alles, was in einem Spiel steht; `run` füllt es
 WORDS: dict = {}
 
@@ -80,11 +83,17 @@ def fit(names, scale: float, room) -> float:
     return scale
 
 
+def grown(scale: float) -> str:
+    """Eine Schriftgröße, die am Fernseher mitwächst: Die Werte setzt `run` einmal je Spiel ganz außen."""
+    SCALES.add(round(scale * 100))
+    return f"$g{round(scale * 100)}"
+
+
 def words(key, x, y, layer, color=(1, 1, 1), scale=1.0, room=None, side="middle", **more) -> dict:
     """Eine Zeile, mittig bei x (`side`: left, right – dort beginnt oder endet sie). Die Texte sind Schlüssel: Übersetzt wird auf dem Gerät. `room`: so viel Platz ist da."""
     if key in WORDS:
         scale = fit([key], scale, room)
-    return {"type": "label", "text": key, "localize": True, "shadow": True, "color": list(color), "font_scale_factor": scale, "text_alignment": {"middle": "center"}.get(side, side), "layer": layer,
+    return {"type": "label", "text": key, "localize": True, "shadow": True, "color": list(color), "font_scale_factor": grown(scale), "text_alignment": {"middle": "center"}.get(side, side), "layer": layer,
             "anchor_from": "top_left", "anchor_to": f"top_{side}", "offset": [x, y], **more}
 
 
@@ -96,11 +105,12 @@ def keys(name: str, x, y, layer, color, scale=1.0, room=None, side="middle", **m
         {"requires": f"($is_ps4 and not {lacks('k2_')})", **text(3)}]}                        # gilt von beiden das spätere
 
 
-def hints(name: str, left, right, y, layer, scale=0.9, **more) -> list:
-    """Unter jedem Spiel: links, was zu tun ist, rechts (leiser), wie man aufhört."""
-    half = (right - left) * 0.64
-    return [{f"tasten_{name}": keys(name, left, y, layer, PALE, scale, half, "left", **more)},
-            {f"stopp_{name}": words("handwerk.spiel.stopp", right, y, layer, MUTED, round(scale * 0.9, 2), right - left - half, "right", **more)}]
+def told(key, x, y, width, layer, color, scale=1.0, **more) -> dict:
+    """Ein Satz, der umbricht: mittig bei x, die erste Zeile beginnt bei y."""
+    for text in WORDS.get(key, ()):
+        assert not jsonui.foreign(text), f"{key}: „{jsonui.foreign(text)}“ gibt es in der Grundschrift nicht: {text}"
+    return {"type": "label", "text": key, "localize": True, "shadow": True, "color": list(color), "font_scale_factor": grown(scale), "size": [width, "default"], "text_alignment": "center", "layer": layer,
+            "anchor_from": "top_left", "anchor_to": "top_middle", "offset": [x, y], **more}
 
 
 #: Der Druck kommt später an, als er kam; so lange lief der Zeiger auf dem Gerät weiter. Er springt dann nicht zurück, er schnappt: dorthin, wo er beim Druck stand
@@ -129,16 +139,37 @@ def slide(x, y, layer, letters, top, controls, across=False, sign=1, scale=1, se
     return panel(x, y, 1, 1, layer, [{"zehner": tens}], **more)
 
 
-def sheets(ctx, group: str, paths: list, others=()) -> list:
-    """Viele kleine Bilder zu sechzehnt auf Blättern: `$blatt` und `$stelle` je Marke y#_ und Y##_. `others`: was sich nicht auf ein Blatt legen lässt (Bilder von Minecraft), ab y100_."""
+def roam(x, y, layer, across: str, down: str, top, controls, **more) -> dict:
+    """Gleitet frei in der Fläche: quer von `across[0]` nach `across[1]`, hinunter mit den beiden Buchstaben in `down`."""
+    return slide(x, y, layer, across, top, [{"hoch": slide(0, 0, 1, down, top, controls)}], across=True, **more)
+
+
+def pendulum(x, y, layer, letter: str, length: int, controls, first: list, times: list, **more) -> dict:
+    """Läuft von allein hin und her (`length` Bildpunkte) und fängt mittendrin an: bei der Zahl hinter `letter` (Zehner klein, Einer groß), nach rechts (h0_) oder links (h1_). Der Rest des
+    ersten Laufs dauert so lange, wie g##_ sagt (`first`: Sekunden je Nummer), jeder weitere so lange wie s#_ (`times`). Beide Ziffern laufen zugleich, zusammen eine gerade Fahrt."""
+    def part_(code, count, unit, end, inner):
+        return {"type": "panel", "size": [1, 1], "anchor_from": "top_left", "anchor_to": "top_left", "offset": ref("anlauf"), "$von|default": [0, 0], "$bis|default": [0, 0], "$gegen|default": [0, 0],
+                "variables": choose({f"{code}{i}_": {"$von": [unit * i, 0]} for i in range(count)}, {"h0_": {"$bis": [end, 0], "$gegen": [0, 0]}, "h1_": {"$bis": [0, 0], "$gegen": [end, 0]}}), "controls": inner}
+
+    ones = part_(letter.upper(), 10, 1, length % 10, controls)
+    return panel(x, y, 1, 1, layer, [{"zehner": part_(letter, length // 10 + 1, 10, length // 10 * 10, [{"einer": ones}])}], **more) | {
+        "$erst|default": first[-1], "$dauer|default": times[0], "variables": choose({f"g{i:02d}_": {"$erst": v} for i, v in enumerate(first)}, {f"s{i}_": {"$dauer": v} for i, v in enumerate(times)})}
+
+
+def sheets(ctx, group: str, paths: list, others=(), tilts=(0,)) -> list:
+    """Viele kleine Bilder zu sechzehnt auf Blättern: `$blatt` und `$stelle` je Marke y#_ und Y##_. `others`: was sich nicht auf ein Blatt legen lässt (Bilder von Minecraft), ab y100_.
+    `tilts`: dieselben noch einmal gekippt (Grad), in den Reihen darunter (Y16_ aufwärts); `$gerade` ist immer die Stelle in der ersten Reihe."""
     rows = {}
     for n in range(0, len(paths), 16):
-        sheet = Image.new("RGBA", (256, 16))
+        sheet = Image.new("RGBA", (256, 16 * len(tilts)))
         for i, path in enumerate(paths[n:n + 16]):
-            sheet.paste(Image.open(ctx.rp / f"{path}.png").convert("RGBA").resize((16, 16), Image.NEAREST), (i * 16, 0))
+            one = Image.open(ctx.rp / f"{path}.png").convert("RGBA").resize((16, 16), Image.NEAREST)
+            for row, tilt in enumerate(tilts):
+                sheet.paste(one.rotate(tilt, Image.NEAREST) if tilt else one, (i * 16, row * 16))
         save(ctx, f"blatt_{group}_{n // 16}", sheet)
         rows[f"y{n // 16}_"] = {"$blatt": f"{FOLDER}/blatt_{group}_{n // 16}"}
-    return choose(rows, {f"y{100 + i}_": {"$blatt": path} for i, path in enumerate(others)}, {f"Y{i}_": {"$stelle": [i * 16, 0]} for i in range(16)})
+    straight = lambda i: {"$gerade": [i % 16 * 16, 0]} if len(tilts) > 1 else {}  # noqa: E731
+    return choose(rows, {f"y{100 + i}_": {"$blatt": path} for i, path in enumerate(others)}, {f"Y{i}_": {"$stelle": [i % 16 * 16, i // 16 * 16], **straight(i)} for i in range(16 * len(tilts))})
 
 
 def piece(x, y, size, layer, **more) -> dict:
@@ -149,14 +180,20 @@ def piece(x, y, size, layer, **more) -> dict:
 PIECE = {"$blatt|default": f"{FOLDER}/dunkel", "$stelle|default": [0, 0]}
 
 
-def named(letter: str, x, y, width, color, scale=1.0, centered=True) -> dict:
-    """Der Name, den der Server über core/screen.js geschickt hat – nur, wenn er mit diesem Buchstaben beginnt (K Küche, A Angel). Ist er zu lang, bricht er um: dann nach
-    oben und unten, denn y ist seine Mitte."""
-    kept, mark = {"binding_type": "view", "source_control_name": "kaw_post_spielN"}, f"'kaw:spielN{letter}'"
-    return {"type": "label", "text": "#text", "localize": False, "visible": False, "shadow": centered, "color": list(color), "font_scale_factor": scale, "layer": 46, "size": [width, "default"],
-            "text_alignment": "center" if centered else "left", "anchor_from": "top_left", "anchor_to": "center" if centered else "left_middle",
+def named(letter: str, x, y, width, color, scale=1.0, centered=True, box="spielN", top=False, layer=58, shadow=None) -> dict:
+    """Ein Text, den der Server über core/screen.js geschickt hat – nur, wenn er mit diesem Buchstaben beginnt (kaw:spielN: K Küche, S Schmiede, A Angel; kaw:spielZ: was gerade herauskam). Ist er zu
+    lang, bricht er um: dann nach oben und unten, denn y ist seine Mitte (`top`: Dort beginnt er)."""
+    kept, mark = {"binding_type": "view", "source_control_name": f"kaw_post_{box}"}, f"'kaw:{box}{letter}'"
+    return {"type": "label", "text": "#text", "localize": False, "visible": False, "shadow": centered if shadow is None else shadow, "color": list(color), "font_scale_factor": scale, "layer": layer, "size": [width, "default"],
+            "text_alignment": "center" if centered else "left", "anchor_from": "top_left", "anchor_to": "top_middle" if top else "center" if centered else "left_middle",
             "offset": [x, y], "bindings": [{**kept, "source_property_name": f"(#kept - {mark})", "target_property_name": "#text"},
                                            {**kept, "source_property_name": f"(('%.11s' * #kept) = {mark})", "target_property_name": "#visible"}]}
+
+
+def taller(label: dict) -> dict:
+    """Derselbe Text für den Fernseher: größer, und sein Buchstabe klein geschrieben."""
+    twin = json.loads(re.sub(r"'kaw:(spiel[NZ])([A-Z])'", lambda m: f"'kaw:{m[1]}{m[2].lower()}'", json.dumps(label)))
+    return twin | {"font_scale_factor": round(label["font_scale_factor"] * TALL, 3)}
 
 
 def only(code: str, element: dict) -> dict:
@@ -168,9 +205,9 @@ def ref(name: str) -> str:
     return f"@{SPACE}.{name}"
 
 
-def before(element: dict) -> dict:
-    """Nur, solange die Anleitung steht."""
-    return {name: only("i1_", inner) for name, inner in element.items()}
+def before(element: dict, *codes) -> dict:
+    """Nur, solange die Titelkarte steht."""
+    return {name: inner | {"ignored": lacks(*(codes or ("i1_",)))} for name, inner in element.items()}
 
 
 def pictures(tree) -> set:
@@ -194,7 +231,8 @@ def stock_up(game: dict, without=(), extra=(), **more) -> dict:
 
 #: So heißt das Bild auf dem Gerät: Was eine Fabrik erzeugt, bekommt den Schlüssel aus `control_ids` als Namen – oder den seiner Vorlage, darum heißen beide gleich
 ROOT = "hud_actionbar_text"
-GOLD, PALE, MUTED = (1, 0.82, 0.29), (0.94, 0.86, 0.71), (0.78, 0.74, 0.7)
+shade = lambda rgb: tuple(round((rgb >> move & 255) / 255, 3) for move in (16, 8, 0))  # noqa: E731
+GOLD, PALE, HINT, QUIET = map(shade, (0xFFD24A, 0xF0DCB4, 0xB8AEA4, 0x8C8478))
 #: Bewegungen, die mehrere Spiele benutzen. $dauer, $von, $bis setzt das Teil, das sie benutzt
 MOVES = {
     "ende": {"anim_type": "alpha", "easing": "linear", "duration": 9.5, "from": 0, "to": 0, "destroy_at_end": ROOT},        # kommt nichts mehr nach, ist das Bild weg
@@ -208,6 +246,11 @@ MOVES = {
     "puls_aus": {"anim_type": "alpha", "easing": "in_sine", "duration": 0.5, "from": "$hell", "to": "$matt", "next": ref("puls_an")},
     "verblassen": {"anim_type": "alpha", "easing": "in_quart", "duration": 0.9, "from": 1, "to": 0},
     "erscheinen": {"anim_type": "alpha", "easing": "out_sine", "duration": 0.35, "from": 0, "to": 1},
+    "anlauf": {"anim_type": "offset", "easing": "linear", "duration": "$erst", "from": "$von", "to": "$bis", "next": ref("pendel_her")},
+    "pendel_her": {"anim_type": "offset", "easing": "linear", "duration": "$dauer", "from": "$bis", "to": "$gegen", "next": ref("pendel_hin")},
+    "pendel_hin": {"anim_type": "offset", "easing": "linear", "duration": "$dauer", "from": "$gegen", "to": "$bis", "next": ref("pendel_her")},
+    "ankommen": {"anim_type": "offset", "easing": "out_cubic", "duration": 0.35, "from": "$draussen", "to": "$drinnen"},
+    "warten": {"anim_type": "alpha", "easing": "linear", "duration": "$spaeter", "from": 0, "to": 0, "next": ref("erscheinen")},
     "ruck_a": {"anim_type": "offset", "easing": "linear", "duration": 0.04, "from": [2, 0], "to": [-2, 0], "next": ref("ruck_b")},
     "ruck_b": {"anim_type": "offset", "easing": "linear", "duration": 0.05, "from": [-2, 0], "to": [1, 0], "next": ref("ruck_c")},
     "ruck_c": {"anim_type": "offset", "easing": "out_sine", "duration": 0.08, "from": [1, 0], "to": [0, 0]},
@@ -276,7 +319,7 @@ def looped(*widths) -> tuple:
 
 # ------------------------------------------------------------------------------------------------ Schmieden (Java: client/smithing/ForgeScreen)
 CHANNEL = 176                     # so lang ist die Bahn des Zeigers
-FORGE_TIMES = (1600, 1350, 1150, 1000, 900)
+FORGE_TIMES = (1667, 1429, 1250, 1111, 1000)
 GRADES = ("none", "solid", "fine", "master", "legendary")
 
 
@@ -329,7 +372,7 @@ def stock(ctx) -> list:
 
 
 def forge(ctx) -> tuple:
-    """Marken: i1_ wartet auf den ersten Druck · h0_/h1_ der Zeiger startet links/rechts · s0_…s4_ wie schnell · x#_ der wievielte Lauf · z#_Z#_ Mitte der Zone (0 bis 88, je zwei Bildpunkte) ·
+    """Marken: i1_ gleich geht es los (beim ersten Mal steht da, wie), i2_ ohne Anleitung · u0_…u4_ dieser Schlag ist dran · h0_/h1_ der Zeiger startet links/rechts · s0_…s4_ wie schnell · x#_ der wievielte Lauf · z#_Z#_ Mitte der Zone (0 bis 88, je zwei Bildpunkte) ·
     w##_ halbe Breite „gut“ · g##_ halbe Breite „meisterhaft“ · a0_…e2_ was der erste … fünfte Schlag war · r#_R#_ p#_P#_ von hier schnappt der Zeiger dorthin, wo er beim
     Druck stand (0 bis 88) · v0_…v2_ das Urteil ·
     q0_…q4_ die Güte am Ende · y#_Y#_ das Stück auf dem Amboss · k0_/k1_/k2_ Tastatur, Bildschirm, Gerät mit Knöpfen"""
@@ -353,35 +396,36 @@ def forge(ctx) -> tuple:
     runs = {"h0_": {"$von": [0, -3], "$bis": [CHANNEL, -3]}, "h1_": {"$von": [CHANNEL, -3], "$bis": [0, -3]}}
     pace = {f"s{i}_": {"$dauer": ms / 1000} for i, ms in enumerate(FORGE_TIMES)}
     zone = lambda name, letter, widths, layer: {name: picture(name, 0, 0, 8, 10, layer, size="$breite", anchor_to="top_middle", alpha=ref("puls_an")) | {
-        "$breite|default": [8, 10], "$hell|default": 1.0, "$matt|default": 0.72, "variables": choose({f"{letter}{i:02d}_": {"$breite": [i * 2, 10]} for i in widths})}}
-    words_ = (("miss", (0.66, 0.62, 0.58)), ("good", (0.9, 0.95, 0.9)), ("perfect", (1, 0.82, 0.29)))
+        "$breite|default": [8, 10], "$hell|default": 1.0, "$matt|default": 0.6, "variables": choose({f"{letter}{i:02d}_": {"$breite": [i * 2, 10]} for i in widths})}}
+    words_ = (("miss", 0x9A8F86), ("good", 0xE6E6F0), ("perfect", 0xFFD24A))
     bar = {"leiste": picture("leiste", 12, 132, 184, 18, 2, controls=[
-        {"zone": slide(4, 4, 1, "z", 88, [zone("gut", "w", range(6, 41), 1), zone("best", "g", range(2, 21), 2)], across=True, scale=2, ignored=lacks("z"))},
-        {"zeiger": picture("zeiger", 0, -3, 9, 24, 4, offset=ref("lauf_hin"), ignored=has("i1_", "q", "v")) | {"$von|default": [0, -3], "$bis|default": [CHANNEL, -3], "$dauer|default": 1.5, "variables": choose(runs, pace)}},
-        {"schlag": slide(0, -3, 4, "rp", 88, [{"zeiger": picture("zeiger", 0, 0, 9, 24, 1)}, *({f"wort_{i}": only(f"v{i}_", words(f"gui.{MOD}.forge.{key}", 4, -9, 2, color, 1.1, 90, offset=ref("steigen"), alpha=ref("verblassen"))) | {
-            "$wort_von": [4, -9], "$wort_bis": [4, -19]}} for i, (key, color) in enumerate(words_))], across=True, scale=2, **SNAP, ignored=lacks("v"))}])}
+        {"zone": slide(4, 4, 1, "z", 88, [zone("gut", "w", range(6, 45), 1), zone("best", "g", range(3, 25), 2)], across=True, scale=2, ignored=lacks("z"))},
+        {"zeiger": picture("zeiger", 0, -3, 9, 24, 4, offset=ref("lauf_hin"), ignored=has("i1_", "i2_", "q", "v")) | {"$von|default": [0, -3], "$bis|default": [CHANNEL, -3], "$dauer|default": 1.5, "variables": choose(runs, pace)}},
+        {"schlag": slide(0, -3, 4, "rp", 88, [{"zeiger": picture("zeiger", 0, 0, 9, 24, 1)}, *({f"wort_{i}": only(f"v{i}_", words(f"gui.{MOD}.forge.{key}", 4, -9, 2, shade(color), 1.0, 90, offset=ref("steigen"), alpha=ref("verblassen"))) | {
+            "$wort_von": [4, -9], "$wort_bis": [4, -18]}} for i, (key, color) in enumerate(words_))], across=True, scale=2, **SNAP, ignored=lacks("v"))}])}
+    save(ctx, "naechster", Image.new("RGBA", (4, 4), (232, 192, 112, 255)))
     marks = [{f"schlag_{n}": picture("schlag_0", 62 + n * 18, 156, 13, 13, 3, texture="$zeichen") | {
-        "$zeichen|default": f"{FOLDER}/schlag_0", "variables": choose({f"{'abcde'[n]}{r}_": {"$zeichen": f"{FOLDER}/schlag_{r + 1}"} for r in range(3)})}} for n in range(5)]
+        "$zeichen|default": f"{FOLDER}/schlag_0", "variables": choose({f"{'abcde'[n]}{r}_": {"$zeichen": f"{FOLDER}/schlag_{r + 1}"} for r in range(3)})}} for n in range(5)] + [{f"naechster_{n}": only(f"u{n}_", picture("naechster", 67 + n * 18, 170, 3, 1, 3))} for n in range(5)]
     hits = [{f"funken_{i}": only(f"v{i}_", picture(f"funken_{i}", 24, 4, 160, 90, 6, uv=ref("funkenflug"), uv_size=[160, 90]))} for i in range(3)]
-    star = lambda n, total: {f"stern_{n}": picture("stern_3", 104 - 5 + (n - (total - 1) / 2) * 12, 102, 9, 9, 2, alpha=ref("erscheinen"))}  # noqa: E731
+    star = lambda n, total: {f"stern_{n}": picture("stern_3", 104 - 4 + (n - (total - 1) / 2) * 9, 103, 8, 8, 2, alpha=ref("erscheinen"))}  # noqa: E731
     ends = [{f"guete_{i}": only(f"q{i}_", {"type": "panel", "size": [208, 176], "layer": 8, "controls": [
         {"band": picture("band", 4, 76, 200, 38, 1, alpha=ref("erscheinen"))},
-        {"name": words(f"forge_quality.{MOD}.{key}", 104, 80, 2, color, 2.0, 192, alpha=ref("erscheinen"))}, *(star(n, i) for n in range(i)),
-        {"zeile": words(f"gui.{MOD}.forge.done" if i else "handwerk.spiel.schlicht", 104, 181, 2, PALE, 1.0, 240)}]})}
-            for i, (key, color) in enumerate(zip(GRADES, ((0.7, 0.68, 0.66), (0.95, 0.95, 0.95), (0.45, 0.85, 1), (0.8, 0.55, 1), (1, 0.75, 0.25))))]
-    whole = {"type": "panel", "size": [208, 176], "offset": "$ruck", **PIECE, "$ruck|default": [0, 0], "variables": choose({"v2_": {"$ruck": ref("ruck_a")}}) + stock(ctx), "controls": [
+        {"name": words(f"forge_quality.{MOD}.{key}", 104, 82, 2, shade(color), 2.0, 192, alpha=ref("erscheinen"))}, *(star(n, i) for n in range(i)),
+        {"zeile": keys("fertig" if i else "schlicht", 104, 182, 2, HINT, 1.0, 300)}]})}
+            for i, (key, color) in enumerate(zip(GRADES, (0xAAAAAA, 0xFFFFFF, 0xFFFF55, 0x55FFFF, 0xFF55FF)))]
+    # (beim Öffnen rückt das Fenster zwölf Bildpunkte herauf, bei einem meisterhaften Schlag zittert es)
+    whole = {"type": "panel", "size": [208, 176], "offset": "$ruck", **PIECE, "$ruck|default": [0, 0], "$draussen": [0, 12], "$drinnen": [0, 0],
+             "variables": choose({"v2_": {"$ruck": ref("ruck_a")}, "i1_": {"$ruck": ref("ankommen")}, "i2_": {"$ruck": ref("ankommen")}}) + stock(ctx), "controls": [
         {"grund": picture("schmiede", 0, 0, 208, 176, 1)},
-        {"titel": words(f"gui.{MOD}.forge.title", 104, 6, 3, PALE, 1.0, 190)},
         {"glut": picture("glut", 80, 32, 48, 48, 2, alpha=ref("puls_an")) | {"$hell|default": 0.62, "$matt|default": 0.4, "variables": choose({"v2_": {"$hell": 1.0, "$matt": 0.8}, "v1_": {"$hell": 0.85, "$matt": 0.6}})}},
         {"stueck": piece(88, 40, 32, 3)},
         {"hammer_oben": picture("hammer_oben", 88, 6, 64, 64, 5, ignored=has("v"))},
         *({f"hammer_{i}": only(f"v{i}_", picture("hammer", 88, 6, 64, 64, 5, uv=ref("hammerschlag"), uv_size=[64, 64]))} for i in range(3)),
         *hits, bar, *marks, *ends,
         {"los": {"type": "panel", "size": [208, 176], "layer": 7, "ignored": lacks("i1_"), "controls": [
-            {"band": picture("band", 4, 80, 200, 46, 1)}, {"wie_1": words("kaw.forge.how.1", 104, 84, 2, room=194)}, {"wie_2": words("kaw.forge.how.2", 104, 95, 2, room=194)},
-            {"start": keys("los", 104, 111, 2, (0.55, 1, 0.55), 1.0, 194, alpha=ref("puls_an")) | {"$hell|default": 1.0, "$matt|default": 0.55}}]}},
-        *hints("schlag", -16, 224, 181, 3, ignored=has("q"))]}
-    whole["controls"].append(before(stock_up(whole, ("blatt",))))
+            {"band": picture("band", 4, 78, 200, 34, 1)}, {"wie_1": words("kaw.forge.how.1", 104, 85, 2, room=194)}, {"wie_2": words("kaw.forge.how.2", 104, 96, 2, room=194)}]}},
+        {"tasten": keys("schmieden", 104, 182, 3, HINT, 1.0, 300, "middle", ignored=has("q"))}]}
+    whole["controls"].append(before(stock_up(whole, ("blatt",)), "i1_", "i2_"))
     return whole, {"hammerschlag": book(len(hammer), 64, 20, once=True), "funkenflug": book(10, 160, 20, once=True)}
 
 
@@ -392,7 +436,7 @@ SOUPS = {"pancakes": 0xF2E2B6, "soul_berry_pancakes": 0xF2E2B6, "farmhouse_bread
          "royal_fish_feast": 0xF0C860, "truffle_risotto": 0xE6D6A6, "potato_soup": 0xE8CC80, "goulash": 0x9A3818, "venison_ragout": 0x74301A, "onion_soup": 0xB87A34,
          "deep_sea_glow_soup": 0x3CB0C8, "seafood_stew": 0xDA6C3C, "mussels_in_wine": 0xE8DCA4, "float_berry_compote": 0xC89AE8}
 LANDS = {"overworld": 0xD08A40, "nether": 0xC8402A, "end": 0xB88CD8, "shadow": 0x7C6CC0, "fae": 0xF0A6CC, "sea": 0x4CBCAA, "abyss": 0xB24E9E, "legend": 0xE8C060}
-QUALITIES = (("simple", (0.75, 0.75, 0.75)), ("good", (0.49, 0.9, 0.45)), ("delicious", (1, 0.72, 0.25)), ("masterful", (0.8, 0.55, 1)))
+QUALITIES = (("simple", 0xC8C8C8), ("good", 0x7CDC6C), ("delicious", 0xFFB640), ("masterful", 0xF07CFF))
 
 
 #: Dieselbe für die einfache Küche: das erste Wort, das in der Kennung steht
@@ -431,7 +475,9 @@ class Kitchen:
         save(ctx, "stern_0", tinted(empty, (255, 255, 255), 0.6))
         for i, tint in enumerate(((192, 138, 90), (216, 220, 232), (255, 255, 255)), 1):
             save(ctx, f"stern_{i}", tinted(full, tint))
-        save(ctx, "nacht", Image.new("RGBA", (4, 4), (16, 10, 6, 205)))
+        save(ctx, "nacht", Image.new("RGBA", (4, 4), (16, 10, 6, 200)))
+        save(ctx, "streifen", Image.new("RGBA", (4, 4), (16, 10, 6, 170)))
+        self.book.cut("schleife", 0, 224, 200, 40)
         save(ctx, "zeit_rahmen", Image.new("RGBA", (4, 4), (32, 24, 16, 192)))
         save(ctx, "zeit", Image.new("RGBA", (4, 4), (232, 192, 112, 255)))
         ours = [d["id"] for d in self.dishes] + [d["item"].split(":")[1] for d in self.home if not d["item"].startswith("minecraft:")]
@@ -441,25 +487,29 @@ class Kitchen:
         self.food, self.baked = own + theirs("stove", "oven", "board"), own + theirs("oven")
 
     def scene(self, letter: str, number: int, game: str, parts: list, hint: str, **stage) -> dict:
-        """Rahmen, Bühne und Zeilen eines Spiels der Küche. `letter`: mit diesem Buchstaben beginnt seine Nachricht."""
+        """Rahmen, Bühne und Zeilen eines Spiels der Küche, wie KitchenScreen sie setzt. `letter`: mit diesem Buchstaben beginnt seine Nachricht. Marken für alle: i1_ die Titelkarte steht davor
+        (G0_, G1_ was darauf steht, kurze Fassung; G2_, G3_ dasselbe für Bildschirm und Knöpfe) · V##_ das erste von zweien (12) · J1_ es ist vorbei: ein Streifen, darauf die Punkte (`named`)"""
         x, y, w, h = STAGE
-        # die kurzen Fassungen von Wenden und Schneiden haben einen eigenen zweiten Satz
-        second = f"kaw.cook.how.{game}.2"
-        shorter = f"kaw.cook.how.quick.{game}" if game in ("flip", "chop") else second
-        told = words("$wie", w / 2, 88, 2, (0.91, 0.86, 0.78), fit([second, shorter], 1.0, 264)) | {"$wie|default": second, "variables": choose({QUICK: {"$wie": shorter}})}
+        short = f"quick.{game}" if game in ("flip", "chop") else game
+        ways = {"G0_": f"handwerk.spiel.wie.maus.{game}", "G1_": f"handwerk.spiel.wie.maus.{short}", "G2_": f"handwerk.spiel.wie.{game}", "G3_": f"handwerk.spiel.wie.{short}"}
+        for key in ways.values():
+            told(key, 0, 0, 0, 0, PALE)
         how = {"type": "panel", "size": [w, h], "layer": 12, "ignored": lacks("i1_"), "controls": [
-            {"nacht": picture("nacht", 0, 0, w, h, 1)}, {"zeichen": picture(f"zeichen_{number}", w / 2 - 8, 22, 16, 16, 2)},
-            {"name": words(f"kitchen.{MOD}.game.{game}", w / 2, 44, 2, (1, 0.91, 0.7), 1.8, 260)}, {"wie_1": words(f"kaw.cook.how.{game}.1", w / 2, 76, 2, (0.91, 0.86, 0.78), 1.0, 264)},
-            {"wie_2": told},
-            {"start": keys("lenken" if game == "stir" else "los", w / 2, 116, 2, (0.55, 1, 0.55), 1.0, 264, alpha=ref("puls_an")) | {"$hell|default": 1.0, "$matt|default": 0.55}}]}
+            {"nacht": picture("nacht", 0, 0, w, h, 1, alpha=ref("erscheinen"))}, {"zeichen": picture(f"zeichen_{number}", w / 2 - 8, 30, 16, 16, 2)},
+            {"name": words(f"kitchen.{MOD}.game.{game}", w / 2, 52, 2, shade(0xFFE8B4), 2.0, 270)},
+            {"wie": told("$wie", w / 2, 80, w - 40, 2, shade(0xE8DCC8)) | {"$wie|default": ways["G0_"], "variables": choose({code: {"$wie": key} for code, key in ways.items()})}}]}
         # was gebraucht wird, kommt auch gleich in den Vorrat – samt dem fertigen Gericht am Ende
         later = {**before(stock_up({"spiel": parts, "ende": stage}, ("blatt", "suppe", "schnittgut", "brat", "wurf"), [
-            *(f"{FOLDER}/{name}" for name in ("glut", "stern_3", *(f"zeichen_{i}" for i in range(4)))), *sorted(pictures(self.food)), *(f"${kind}_{state}" for kind in ("brat", "wurf") for state in range(3) if letter == "W")]))}
+            *(f"{FOLDER}/{name}" for name in ("schleife", "stern_3", *(f"zeichen_{i}" for i in range(4)))), *sorted(pictures(self.food)), *(f"${kind}_{state}" for kind in ("brat", "wurf") for state in range(3) if letter == "W")]))}
+        step = lambda i: f"handwerk.spiel.schritt.{game}.{i}"  # noqa: E731
+        fit([step(i) for i in (11, 12, 22)], 1.0, 150)
+        season = {"ignored": has("z")} if letter == "S" else {}
         return {"type": "panel", "size": list(PANEL), "controls": [
             {"grund": picture("kueche", 0, 0, *PANEL, 1)},
-            {"buehne": panel(x, y, w, h, 1, [later, *parts, {"los": how}], clips_children=True, **stage)},
-            {"spiel": words(f"kitchen.{MOD}.game.{game}", PANEL[0] / 2, y + h + 6, 3, (0.91, 0.78, 0.47), 1.0, 260)},
-            *hints(hint, x + 6, x + w - 6, y + h + 21, 3, 1.0, **({"ignored": has("z")} if letter == "S" else {}))]}
+            {"buehne": panel(x, y, w, h, 1, [later, *parts, {"vorbei": only("J1_", picture("streifen", 0, 54, w, 42, 13, alpha=ref("erscheinen")))}, {"los": how}], clips_children=True, **stage)},
+            {"schritt": words("$schritt", x + 2, y + h + 8, 3, shade(0xE8C878), 1.0, None, "left", shadow=False) | {"$schritt|default": step(11), "variables": choose({f"V{i}_": {"$schritt": step(i)} for i in (12, 22)})}},
+            {f"tasten_{hint}": keys(hint, x + w - 2, y + h + 8, 3, HINT, 1.0, 130, "right", shadow=False, **season)},
+            {"stopp": words("handwerk.spiel.stopp", PANEL[0] / 2, y + h + 24, 3, QUIET, 1.0, 270)}]}
 
     def clock(self, y: int, width: int, steps: int, middle=STAGE[2] / 2) -> list:
         """Die Zeitleiste: t00_ bis t##_, jeder Schritt eine halbe Sekunde (in der kurzen Fassung eine viertel: Dort läuft sie doppelt so schnell)."""
@@ -468,20 +518,27 @@ class Kitchen:
                 {"zeit": picture("zeit", left, y, width, 3, 9, size=ref("strecken")) | {"$von|default": [width, 3], "$bis|default": [width, 3], "$dauer|default": 0.35,
                                                                                        "variables": choose({f"t{i:02d}_": {"$von": [width * i / steps, 3], "$bis": [max(0, width * (i - 0.7) / steps), 3]} for i in range(steps + 1)}, {QUICK: {"$dauer": 0.18}})}}]
 
-    def verdicts(self, letter: str, texts: list, x, y, rise=12) -> list:
+    def verdicts(self, letter: str, texts: list, x, y, rise=11) -> list:
         """Das Urteil steigt auf und verblasst; `letter` und die Nummer sagen, welches."""
-        return [{f"wort_{letter}{i}": only(f"{letter}{i}_", words(key, x, y, 11, color, 1.1, offset=ref("steigen"), alpha=ref("verblassen"))) | {
+        return [{f"wort_{letter}{i}": only(f"{letter}{i}_", words(key, x, y, 11, color, 1.0, offset=ref("steigen"), alpha=ref("verblassen"))) | {
             "$wort_von": [x, y], "$wort_bis": [x, y - rise]}} for i, (key, color) in enumerate(texts)]
 
-    def stars(self, letters: str, x, y, step=12, size=9, layer=9, long="") -> list:
-        """`long`: Diese gibt es in der kurzen Fassung nicht."""
-        return [{f"stern_{c}": picture("stern_0", x + i * step, y, size, size, layer, texture="$stern", **({"ignored": has(QUICK)} if c in long else {})) | {"$stern|default": f"{FOLDER}/stern_0", "variables": choose(
-            {f"{c}{r}_": {"$stern": f"{FOLDER}/stern_{r}"} for r in range(1, 4)})}} for i, c in enumerate(letters)]
+    def stars(self, codes: list, places: list, y, quick: dict = {}, now: dict = {}, layer=9) -> list:
+        """Sterne für einzelne Schritte: `codes` (dahinter 0 bis 3: leer, bronzen, silbern, golden) an diesen Orten. `quick`: Nummer -> Ort in der kurzen Fassung (None: Dort gibt es ihn nicht);
+        `now`: Nummer -> Marke, solange er dran ist: Dann blinkt er."""
+        out = []
+        for i, (code, x) in enumerate(zip(codes, places)):
+            star = picture("stern_0", x, y, 9, 9, layer, texture="$stern", offset="$ort", alpha="$puls") | {"$stern|default": f"{FOLDER}/stern_0", "$ort|default": [x, y], "$puls|default": 0.75,
+                "$hell|default": 1.0, "$matt|default": 0.3, "variables": choose({QUICK: {"$ort": [quick[i], y]}} if quick.get(i) else {}, {now[i]: {"$puls": ref("puls_an")}} if i in now else {},
+                                                                                {f"{code}{r}_": {"$stern": f"{FOLDER}/stern_{r}", "$puls": 1.0} for r in range(1, 4)})}
+            out.append({f"stern_{i}": star | ({"ignored": has(QUICK)} if i in quick and quick[i] is None else {})})
+        return out
 
     # ---------------------------------------------------------------- Rühren
     def stir(self) -> tuple:
-        """a##_ b##_ der leuchtende Punkt gleitet von hier nach dort (64 Schritte im Kreis) · c##_ d##_ der Löffel ebenso (16 Schritte; 99: in der Mitte) · g1_ der Löffel trifft ·
-        r0_/r1_ linksherum, rechtsherum · y#_ welche Suppe · p00_…p15_ wie gut bisher (einfach, gut, köstlich, meisterhaft) · z#_Z#_ dasselbe in Punkten · t00_…t16_ die Zeit · n0_…n7_ Takt der Schleifen (looped)"""
+        """a#_A#_ b#_B#_ der leuchtende Punkt gleitet quer von hier nach dort (0 bis 80 Bildpunkte, 40 ist die Mitte des Topfs), c, d ebenso hinunter · e, f, g, h: der Löffel · o1_ er ist nah dran · s##_ der
+        Schweif des Punkts (0 bis 15: Richtung, ab 16 linksherum) · r0_/r1_/r2_ die Suppe dreht sich linksherum, rechtsherum, gar nicht · y#_ welche Suppe · p00_…p15_ wie gut bisher (einfach, gut, köstlich,
+        meisterhaft) · z#_Z#_ dasselbe in Punkten · t00_…t16_ die Zeit · n0_…n7_ Takt der Schleifen (looped)"""
         ctx, cut, cx, cy = self.ctx, self.stove.cut, 142, 76
         cut("herd", 0, 0, 284, 150)
         cut("topf", 0, 152, 112, 112)
@@ -522,15 +579,24 @@ class Kitchen:
         save(ctx, "stand_striche", lines)
         for i, c in enumerate(METER):
             save(ctx, f"stand_{i}", liquid(c))
-        ring = lambda radius, dx, dy, steps: {i: [round(cx + radius * math.sin(i * math.tau / steps) - dx, 1), round(cy - radius * math.cos(i * math.tau / steps) - dy, 1)] for i in range(steps)}
-        dot, tip = ring(33, 8, 8, 64), ring(27, 12, 36, 16) | {99: [cx - 12, cy - 36]}
-        glide = lambda name, w, h, layer, spots, first, then, seconds, **more: picture(name, 0, 0, w, h, layer, offset=ref("gleiten"), **more) | {"$von|default": spots[0], "$bis|default": spots[0], "$dauer": seconds, "variables": choose(
-            {f"{first}{i:02d}_": {"$von": p} for i, p in spots.items()}, {f"{then}{i:02d}_": {"$bis": p} for i, p in spots.items()})}
+        # der Schweif: drei Punkte auf der Bahn hinter dem Licht, für sechzehn Richtungen und zwei Drehsinne
+        tails = Image.new("RGBA", (8 * 48, 4 * 48))
+        for n in range(32):
+            frame, around, way = Image.new("RGBA", (48, 48)), n % 16 * math.tau / 16, 1 if n < 16 else -1
+            for i in (3, 2, 1):
+                a = around - way * i * 0.22
+                px, py = round(24 + 24 * (math.cos(a) - math.cos(around))), round(24 + 24 * (math.sin(a) - math.sin(around)))
+                ImageDraw.Draw(frame).rectangle((px - 1, py - 1, px + 1, py + 1), fill=(255, 240, 200, 50 + (3 - i) * 40))
+            tails.paste(frame, (n % 8 * 48, n // 8 * 48))
+        save(ctx, "schweif", tails)
         loop, turning = looped(96)
         parts = [{"herd": picture("herd", 0, 0, 284, 150, 1)}, {"suppe": picture("suppe_0", cx - 48, cy - 48, 96, 96, 2, texture="$suppe")},
                  *({f"strudel_{n}": picture(f"strudel_{n}", cx - 48, cy - 48, 96, 96, 3, uv="$schleife_96", uv_size=[96, 96], ignored=lacks(code))} for n, code in (("r", "r1_"), ("l", "r0_"))),
-                 {"punkt": glide("punkt_0", 16, 16, 4, dot, "a", "b", 0.35, texture="$punkt", ignored=has("i1_"))}, {"topf": picture("topf", cx - 56, cy - 56, 112, 112, 5)},
-                 {"dampf": picture("dampf", cx - 48, 2, 96, 44, 6, uv="$schleife_96", uv_size=[96, 44])}, {"loeffel": glide("loeffel", 48, 48, 7, tip, "c", "d", 0.12)},
+                 {"strudel_still": picture("strudel_r", cx - 48, cy - 48, 96, 96, 3, uv=[0, 0], uv_size=[96, 96], ignored=lacks("r2_", "i1_"))},
+                 {"licht": roam(cx - 40, cy - 40, 4, "ab", "cd", 80, [
+                     {"schweif": picture("schweif", -24, -24, 48, 48, 1, uv="$schweif", uv_size=[48, 48]) | {"$schweif|default": [0, 0], "variables": choose({f"s{n:02d}_": {"$schweif": [n % 8 * 48, n // 8 * 48]} for n in range(32)})}},
+                     {"punkt": picture("punkt_0", -8, -8, 16, 16, 2, texture="$punkt")}], ignored=has("i1_"))}, {"topf": picture("topf", cx - 56, cy - 56, 112, 112, 5)},
+                 {"dampf": picture("dampf", cx - 48, 2, 96, 44, 6, uv="$schleife_96", uv_size=[96, 44])}, {"loeffel": roam(cx - 40, cy - 40, 7, "ef", "gh", 80, [{"loeffel": picture("loeffel", -12, -36, 48, 48, 1)}], ignored=has("i1_"))},
                  {"stand_rahmen": picture("stand_rahmen", bar, 18, 16, 94, 6)}, {"stand_striche": picture("stand_striche", bar, 18, 16, 94, 8)},
                  {"punkte": panel(bar + 8, 114, 1, 1, 8, [
                      {name: {"type": "label", "text": f"${name}", "localize": False, "shadow": True, "color": list(PALE), "layer": 1, "anchor_from": "top_left", "anchor_to": f"top_{side}", "offset": "$mitte"}}
@@ -539,7 +605,7 @@ class Kitchen:
                  {"stand": part("image", bar + 3, 110, 10, 90, 7, texture="$farbe", size="$stand", anchor_to="bottom_left", ignored=has("i1_")) | {"$farbe|default": f"{FOLDER}/stand_3", "$stand|default": [10, 90], "variables": choose(
                      {f"p{i:02d}_": {"$stand": [10, i * 6], "$farbe": f"{FOLDER}/stand_{3 if i >= 14 else 2 if i >= 11 else 1 if i >= 7 else 0}"} for i in range(16)})}},
                  *self.clock(141, 180, 16)]
-        loop["variables"] += choose({"g1_": {"$punkt": f"{FOLDER}/punkt_1"}}, {f"y{i}_": {"$suppe": f"{FOLDER}/suppe_{i}"} for i in range(len(kinds))})
+        loop["variables"] += choose({"o1_": {"$punkt": f"{FOLDER}/punkt_1"}}, {f"y{i}_": {"$suppe": f"{FOLDER}/suppe_{i}"} for i in range(len(kinds))})
         return self.scene("R", 0, "stir", parts, "ruehren", **loop, **{"$punkt|default": f"{FOLDER}/punkt_0", "$suppe|default": f"{FOLDER}/suppe_0"}), turning
 
     # ---------------------------------------------------------------- Hitze halten
@@ -587,13 +653,13 @@ class Kitchen:
                      {"feld_pfeile": part("image", 0, 0, 28, 5, 7, texture=f"{FOLDER}/feld_pfeile", anchor_to="center")}], sign=-1, ignored=has("i1_"))},
                  {"roehre": panel(tx + 9, ty, 4, 118, 5, [{"steigt": slide(0, 112, 1, "ab", span, [{"saeule": picture("saeule", 0, 0, 4, 128, 1)}], sign=-1)}], clips_children=True)},
                  {"thermometer": picture("thermometer", tx, ty, 22, 132, 8)},
-                 *({f"lage_{i}": only(f"u{i}_", words(f"kitchen.{MOD}.heat.{key}", mx, 13, 9, color, 1.2, 150))} for i, (key, color) in enumerate((("cold", (0.55, 0.78, 1)), ("right", (0.55, 0.91, 0.55)), ("hot", (1, 0.55, 0.42))))),
+                 *({f"lage_{i}": only(f"u{i}_", words(f"kitchen.{MOD}.heat.{key}", mx, 14, 9, shade(color), 1.0, 150))} for i, (key, color) in enumerate((("cold", 0x8CC8FF), ("right", 0x8CE88C), ("hot", 0xFF8C6C)))),
                  *self.clock(6, 150, 20, mx)]
         return self.scene("H", 1, "heat", parts, "halten", **loop, **PIECE, **{"$flamme|default": [28, 27], "$glut|default": 0.5}), burning
 
     # ---------------------------------------------------------------- Wenden
     def flip(self) -> tuple:
-        """s0_…s4_ die Bräune läuft, so schnell · x#_ zum wievielten Mal · z#_Z#_ Mitte des goldenen Felds (0 bis 80, je zwei Bildpunkte) · w##_ seine halbe Breite · a#_ b#_ c#_ die drei Versuche als
+        """s0_…s9_ die Bräune läuft, so schnell · g0_…g2_ zum wievielten Mal · x#_ zum wievielten Mal · z#_Z#_ Mitte des goldenen Felds (0 bis 80, je zwei Bildpunkte) · w##_ seine halbe Breite · a#_ b#_ c#_ die drei Versuche als
         Sterne · r#_R#_ p#_P#_ von hier schnappt der Strich dorthin, wo er beim Druck stand · v0_…v5_ das Urteil · f0_ roh, f1_ golden, f2_ schwarz fliegt es durch die Luft · o0_ Fladen, o1_ Fisch, o2_ Schnitzel"""
         ctx, cut, bar = self.ctx, self.stove.cut, 160
         cut("kuechenwand", 0, 264, 284, 150)
@@ -643,7 +709,7 @@ class Kitchen:
         pan_food = lambda i, layer, **more: {f"brat_{i}": picture("brat_20", cx - 24, bottom - 18, 48, 18, layer, texture=f"$brat_{i}", ignored=has("v", "i1_") if i else has("v"), **more)}
         flying = [{f"wurf_{i}": only(f"f{i}_", picture(f"wurf_2{i}", cx - 26, bottom - 35, 52, 52, 7, texture=f"$wurf_{i}", offset=ref("wurf_hoch"), uv=ref("drehen"), uv_size=[52, 52])) | {
             "$unten": [cx - 26, bottom - 35], "$oben": [cx - 26, bottom - 91]}} for i in range(3)]
-        texts = [(f"kitchen.{MOD}.flip.{key}", color) for key, color in (("perfect", GOLD), ("good", (0.9, 0.95, 0.9)), ("close", (0.9, 0.82, 0.6)), ("raw", (0.75, 0.88, 1)), ("dark", (1, 0.66, 0.5)), ("burnt", (1, 0.5, 0.4)))]
+        texts = [(f"kitchen.{MOD}.flip.{key}", shade(color)) for key, color in (("perfect", 0xFFD24A), ("good", 0xE6E6F0), ("close", 0xC8B890), ("raw", 0x9A8F86), ("dark", 0x9A8F86), ("burnt", 0x8A7A70))]
         parts = [{"kuechenwand": picture("kuechenwand", 0, 0, 284, 150, 1)}, {"herdfeuer": picture("herdfeuer", 88, py + 18, 88, 28, 2, uv=ref("herdlodern"), uv_size=[88, 28])},
                  pan_food(0, 3), pan_food(1, 4, alpha=ref("golden")), pan_food(2, 5, alpha=ref("schwelen")), {"pfanne": picture("pfanne", px, py - 8, 160, 40, 6)},
                  {"spritzer": picture("spritzer", cx - 36, py - 40, 72, 40, 7, uv=ref("spritzen"), uv_size=[72, 40], ignored=has("v"))}, *flying,
@@ -651,7 +717,7 @@ class Kitchen:
                      {"feld": slide(2, 3, 1, "z", 80, [zone("goldfeld", 1, 1), zone("goldkern", 0.5, 2)], across=True, scale=2, ignored=lacks("z"))},
                      {"strich": picture("strich", 0, -2, 4, 16, 3, offset=ref("braeunen"), ignored=has("i1_", "v")) | {"$a": [0, -2], "$b": [round(0.458 * bar), -2], "$c": [bar, -2]}},
                      {"strich_still": slide(0, -2, 3, "rp", 80, [{"strich": picture("strich", 0, 0, 4, 16, 1)}], across=True, scale=2, **SNAP, ignored=lacks("v"))}])},
-                 *self.stars("abc", 200, 124, 22, 18, long="c"),*self.verdicts("v", texts, cx, bottom - 40)]          # vor dem dunklen Herd: Oben flog das Essen darüber
+                 *self.stars("abc", [126, 138, 150], 29, {2: None}, {0: "g0_", 1: "g1_", 2: "g2_"}), *self.verdicts("v", texts, cx, bottom - 40)]
         moves = {"braeunen": {"anim_type": "offset", "easing": "linear", "duration": "$dauer", "from": "$a", "to": "$b", "next": ref("braeunen_2")},
                  "braeunen_2": {"anim_type": "offset", "easing": "linear", "duration": "$dauer", "from": "$b", "to": "$c"},
                  "golden": {"anim_type": "alpha", "easing": "linear", "duration": "$golden", "from": 0, "to": 1},
@@ -665,9 +731,10 @@ class Kitchen:
 
     # ---------------------------------------------------------------- Schneiden und Würzen
     def chop(self) -> tuple:
-        """s0_…s4_ das Messer gleitet, so schnell · h0_/h1_ es beginnt links/rechts · m####_: m0022_ die erste Marke liegt bei 22 … m4121_ die fünfte bei 121 (von 144) · u#_ welche dran ist ·
-        a#_…e#_ die fünf Schnitte als Sterne · r#_R#_ p#_P#_ von hier schnappt das Messer dorthin, wo es beim Druck stand, und fällt (0 bis 72, je zwei Bildpunkte) · v0_…v3_ das Urteil · o0_ würzen, o1_ es rieselt · z#_Z#_ bis hierher soll das Salz
-        (0 bis 84) · w##_ halbe Höhe des Ziels · l#_L#_ so viel wurde es · q0_…q5_ das Urteil darüber · f#_ als Stern · j0_ Fisch, j1_ Wurzel, j2_ Grünes liegt auf dem Brett"""
+        """s0_…s4_ das Messer gleitet, so schnell · h0_/h1_ nach rechts oder links · t#_T#_ von hier aus (0 bis 144) · g##_ so lange noch bis zum Rand (je 25 Millisekunden) · m####_: m0022_ die erste Marke liegt bei 22 …
+        m4122_ die fünfte bei 122 (nur die, die noch kommen) · u#_ welche dran ist · K##_: K03_ der erste Schnitt sitzt genau (Sterne) · a#_A#_ … e#_E#_ dort wurde geschnitten · r#_R#_ p#_P#_ von hier schnappt das
+        Messer dorthin, wo es beim Druck stand, und fällt (0 bis 72, je zwei Bildpunkte) · v0_…v3_ das Urteil · o0_ würzen, o1_ es rieselt · z#_Z#_ bis hierher soll das Salz (0 bis 84) · w##_ halbe Höhe des Ziels ·
+        l#_L#_ so viel wurde es · q0_…q5_ das Urteil darüber · f#_ als Stern · j0_ Fisch, j1_ Wurzel, j2_ Grünes liegt auf dem Brett"""
         ctx, cut, path, left, food_y, salt = self.ctx, self.board.cut, 144, 70, 84, 84
         cut("brett", 0, 0, 284, 150)
         cut("messer", 288, 0, 24, 52)
@@ -685,10 +752,6 @@ class Kitchen:
             ImageDraw.Draw(bright).rectangle((0, y, 2, y + 2), fill=(255, 226, 120, 255))
         save(ctx, "marke", dashes)
         save(ctx, "marke_hell", bright)
-        gap = self.board.image.crop((140, 60, 143, 108))                   # ein Streifen Brett: Hier ist es durchgeschnitten
-        shade = np.asarray(gap).copy()
-        shade[:, 0, :3] = shade[:, 0, :3] * 0.55
-        save(ctx, "spalt", Image.fromarray(shade))
         r = random.Random(2)
         grains, frames = [(4 + r.random() * 40, r.random()) for _ in range(26)], []
         for n in range(8):
@@ -702,22 +765,23 @@ class Kitchen:
         save(ctx, "salz", Image.new("RGBA", (4, 4), (244, 244, 248, 255)))
         save(ctx, "salzziel", Image.new("RGBA", (4, 4), (255, 210, 74, 200)))
         top = food_y - 20 - 4 - 52
-        runs = {"h0_": {"$von": [left - 12, top], "$bis": [left + path - 12, top]}, "h1_": {"$von": [left + path - 12, top], "$bis": [left - 12, top]}}
-        pace = {f"s{i}_": {"$dauer": ms / 1000} for i, ms in enumerate(GLIDES)}
         lines = []
-        for i in range(5):
-            spots = {f"m{i * 1000 + p:04d}_": {"$ort": [left + p, food_y]} for p in range(round((0.15 + i * 0.174 - 0.036) * path), round((0.15 + i * 0.174 + 0.036) * path) + 1)}
-            lines.append({f"marke_{i}": part("image", 0, 0, 3, 48, 4, texture="$marke", offset="$ort", anchor_to="center", alpha="$blink", ignored=has("i1_", *([QUICK] if i % 2 else []))) | {
-                "$marke|default": f"{FOLDER}/marke", "$ort|default": [left, food_y], "$blink|default": 1.0, "$hell|default": 1.0, "$matt|default": 0.6,
-                "variables": choose(spots, {f"u{i}_": {"$marke": f"{FOLDER}/marke_hell", "$blink": ref("puls_an")}}, {f"{'abcde'[i]}{r}_": {"$marke": f"{FOLDER}/spalt", "$blink": 1.0} for r in range(4)})}})
+        # wo die Marken liegen können: fünf Schnitte – oder drei, auf dem ersten, dritten und fünften Platz
+        spots = [{*range(8 + 14 + 25 * i - 5, 8 + 14 + 25 * i + 6), *(range(8 + 20 + 22 * i - 5, 8 + 20 + 22 * i + 6) if i % 2 == 0 else ())} for i in range(5)]
+        for i, places in enumerate(spots):
+            lines.append({f"marke_{i}": part("image", 0, 0, 3, 48, 4, texture="$marke", offset="$ort", anchor_to="center", alpha="$blink") | {
+                "$marke|default": f"{FOLDER}/marke", "$ort|default": [-400, food_y], "$blink|default": 1.0, "$hell|default": 1.0, "$matt|default": 0.6,
+                "variables": choose({f"m{i * 1000 + p:04d}_": {"$ort": [left + p, food_y]} for p in sorted(places)}, {f"u{i}_": {"$marke": f"{FOLDER}/marke_hell", "$blink": ref("puls_an")}})}})
+            # (hier ist es durchgeschnitten: ein drei Bildpunkte breites Fenster auf das Brett darunter – das Brett darin rückt um ebenso viel zurück, wie das Fenster vor)
+            wood = [{"brett": picture("brett", -left, -(food_y - 24), 284, 150, 1)}]
+            lines.append({f"schnitt_{i}": slide(left - 1, food_y - 24, 4, "abcde"[i], path, [{"spalt": panel(0, 0, 3, 48, 1, [{"zurueck": slide(1, 0, 1, "abcde"[i], path, wood, across=True, sign=-1)}], clips_children=True)}], across=True, ignored=lacks(*(f"K{i}{r}_" for r in range(4))))})
         sx, sy, low = 252, 28, 28 + 88
-        texts = lambda group, table: [(f"kitchen.{MOD}.{group}.{key}", color) for key, color in table]
-        grey, fair = (0.7, 0.66, 0.62), (0.9, 0.82, 0.6)
+        texts = lambda group, table: [(f"kitchen.{MOD}.{group}.{key}", shade(color)) for key, color in table]
+        gold, silver, fair, grey = 0xFFD24A, 0xE6E6F0, 0xC8B890, 0x9A8F86
         parts = [{"brett": picture("brett", 0, 0, 284, 150, 1)},
                  {"schnittgut": part("image", 78 + 64, food_y, 128, 40, 2, texture="$gut", size="$masse", anchor_to="center") | {"$gut|default": f"{FOLDER}/schnittgut_1", "$masse|default": [128, 32],
                      "variables": choose({f"j{i}_": {"$gut": f"{FOLDER}/schnittgut_{i}", "$masse": [128, 32 if i else 40]} for i in range(3)})}}, *lines,
-                 {"messer": picture("messer", left - 12, top, 24, 52, 7, offset=ref("lauf_hin"), ignored=has("z", "v")) | {
-                     "$von|default": [left - 12, top], "$bis|default": [left + path - 12, top], "$dauer|default": 2.0, "variables": choose(runs, pace)}},
+                 {"messer": pendulum(left - 12, top, 7, "t", path, [{"messer": picture("messer", 0, 0, 24, 52, 1)}], [max(0.01, i * NOTCH / 1000) for i in range(GLIDES[0] // NOTCH + 1)], [ms / 1000 for ms in GLIDES], ignored=lacks("t"))},
                  {"schnitt": slide(left - 12, top, 7, "rp", path // 2, [{"messer": picture("messer", 0, 0, 24, 52, 1, offset=ref("fallen"))}], across=True, scale=2, **SNAP, ignored=lacks("v"))},
                  {"wuerzen": panel(0, 0, 284, 150, 5, [
                      {"streuer_0": picture("streuer_0", 130, 4, 40, 40, 2, ignored=has("o1_"))}, {"streuer_1": picture("streuer_1", 130, 4, 40, 40, 2, ignored=lacks("o1_"))},
@@ -728,31 +792,30 @@ class Kitchen:
                          {"steht": slide(0, salt, 1, "l", salt, [{"salz": picture("salz", 0, 0, 6, salt, 1)}], sign=-1, ignored=lacks("q"))}], clips_children=True)},
                      {"ziel": slide(sx + 7, low, 6, "z", salt, [{"salzziel": part("image", 0, 0, 20, 8, 1, texture=f"{FOLDER}/salzziel", size="$hoehe", anchor_to="center", alpha=ref("puls_an")) | {
                          "$hoehe|default": [20, 8], "$hell|default": 0.95, "$matt|default": 0.55, "variables": choose({f"w{i:02d}_": {"$hoehe": [20, i * 2]} for i in range(3, 12)})}}], sign=-1)}], ignored=lacks("z"))},
-                 *self.stars("abcde", 104, 137, long="bd"), *self.stars("f", 170, 137, long="f"),
-                 *self.verdicts("v", texts("chop", (("perfect", GOLD), ("good", (0.9, 0.95, 0.9)), ("close", fair), ("miss", grey))), 142, food_y + 30),
-                 *self.verdicts("q", texts("season", (("perfect", GOLD), ("good", (0.9, 0.95, 0.9)), ("little", fair), ("much", fair), ("bland", grey), ("over", grey))), 142, food_y + 30)]
+                 *self.stars([*(f"K{i}" for i in range(5)), "f"], [104, 116, 128, 140, 152, 170], 137, {0: 126, 1: None, 2: 138, 3: None, 4: 150, 5: None}, {**{i: f"u{i}_" for i in range(5)}, 5: "o"}),
+                 {"urteil": slide(left, 0, 11, "p", path // 2, self.verdicts("v", texts("chop", (("perfect", gold), ("good", silver), ("close", fair), ("miss", grey))), 0, food_y + 30, 7), across=True, scale=2, ignored=lacks("v"))},
+                 *self.verdicts("q", texts("season", (("perfect", gold), ("good", silver), ("little", fair), ("much", fair), ("bland", grey), ("over", grey))), 142, food_y + 30, 7)]
         moves = {"fallen": {"anim_type": "offset", "easing": "in_sine", "duration": 0.08, "from": [0, 0], "to": [0, 44], "next": ref("heben")},
                  "heben": {"anim_type": "offset", "easing": "out_sine", "duration": 0.14, "from": [0, 44], "to": [0, 0]}, "rieseln": book(8, 48, 16)}
         whole = self.scene("S", 3, "chop", parts, "schneiden")
-        whole["controls"] += hints("wuerzen", STAGE[0] + 6, STAGE[0] + STAGE[2] - 6, STAGE[1] + STAGE[3] + 21, 3, 1.0, ignored=lacks("z"))
+        whole["controls"].append({"tasten_wuerzen": keys("wuerzen", STAGE[0] + STAGE[2] - 2, STAGE[1] + STAGE[3] + 8, 3, HINT, 1.0, 130, "right", shadow=False, ignored=lacks("z"))})
         return whole, moves
 
     # ---------------------------------------------------------------- das fertige Gericht
     def result(self) -> tuple:
-        """q0_…q3_ die Güte des Gerichts · y#_Y#_ sein Bild · c000_…c120_ die Punkte · b0_…b3_ statt des Gerichts: So gut war dieses Spiel (Reihenfolge von GAMES), gleich kommt das nächste"""
+        """q0_…q3_ die Güte des Gerichts · y#_Y#_ sein Bild. Was es wurde und wie viele Punkte es gab, steht darunter (`named`, E)"""
         x, y, w, h = STAGE
-        lines = [{f"guete_{i}": only(f"q{i}_", {"type": "panel", "size": [w, h], "layer": 3, "controls": [
-            {"name": words(f"kitchen.{MOD}.quality.{key}", w / 2, 84, 1, color, 2.0, alpha=ref("erscheinen"))}, *({f"stern_{n}": picture("stern_3", w / 2 - 5 + (n - (i - 1) / 2) * 13, 106, 9, 9, 1)} for n in range(i))]})}
-                 for i, (key, color) in enumerate(QUALITIES)]
-        below, games = f"kitchen.{MOD}.result_line", [f"kitchen.{MOD}.game.{game}" for game in ("stir", "heat", "flip", "chop")]
+        lines = [{f"guete_{i}": only(f"q{i}_", {"type": "panel", "size": [w, h], "layer": 4, "controls": [
+            {"name": words(f"kitchen.{MOD}.quality.{key}", w / 2, 81, 1, shade(color), 1.5, 180, alpha=ref("erscheinen"))},
+            *({f"stern_{n}": picture("stern_3", w / 2 - 15 + n * 11, 98, 9, 9, 2, alpha=ref("warten")) | {"$spaeter": round(0.4 + n * 0.25, 2)}} for n in range(i))]})} for i, (key, color) in enumerate(QUALITIES)]
         return {"type": "panel", "size": list(PANEL), **PIECE, "variables": self.food, "controls": [
             {"grund": picture("kueche", 0, 0, *PANEL, 1)},
-            {"buehne": {"type": "panel", "size": [w, h], "offset": [x, y], "anchor_from": "top_left", "anchor_to": "top_left", "layer": 1, "controls": [
-                {"nacht": picture("nacht", 0, 0, w, h, 1)}, {"schein": picture("glut", w / 2 - 48, 0, 96, 96, 2, alpha=ref("puls_an")) | {"$hell|default": 0.95, "$matt|default": 0.6}},
-                {"speise": piece(w / 2 - 24, 22, 48, 3)}, *({f"spiel_{n}": only(f"b{n}_", picture(f"zeichen_{n}", w / 2 - 16, 32, 32, 32, 3))} for n in range(4)), *lines,
-                {"zahl": words("$zahl", w / 2, 122, 3, PALE, localize=False) | {"$zahl|default": "", "variables": choose({f"c{i:03d}_": {"$zahl": f"{i} / 100"} for i in range(121)})}}]}},
-            {"fertig": words("$unten", PANEL[0] / 2, y + h + 14, 3, (0.91, 0.78, 0.47), fit([below, *games], 1.0, 260)) | {
-                "$unten|default": below, "variables": choose({f"b{n}_": {"$unten": key} for n, key in enumerate(games)})}}]}, {}
+            {"buehne": panel(x, y, w, h, 1, [
+                {"nacht": picture("nacht", 0, 0, w, h, 1)}, {"schein": picture("glut", w / 2 - 40, 0, 80, 80, 2, alpha=ref("puls_an")) | {"$hell|default": 0.7, "$matt|default": 0.45}},
+                {"schleife": picture("schleife", w / 2 - 100, 74, 200, 40, 3, alpha=ref("erscheinen"))}, {"speise": piece(w / 2 - 24, 16, 48, 3, offset=ref("huepfen")) | {"$oben": [w / 2 - 24, 12], "$unten": [w / 2 - 24, 16]}},
+                *({f"leer_{n}": picture("stern_0", w / 2 - 15 + n * 11, 98, 9, 9, 4, alpha=ref("erscheinen"))} for n in range(3)), *lines])},
+            {"weiter": keys("zurueck", PANEL[0] / 2, y + h + 16, 3, HINT, 1.0, 270, alpha=ref("warten")) | {"$spaeter": 0.6}}]}, {
+                "huepfen": {"anim_type": "offset", "easing": "out_sine", "duration": 0.2, "from": "$unten", "to": "$oben", "next": ref("landen")}, "landen": {"anim_type": "offset", "easing": "in_sine", "duration": 0.2, "from": "$oben", "to": "$unten"}}
 
 
 # ------------------------------------------------------------------------------------------------ Drill (Java: client/fishing/FishingScreen)
@@ -761,9 +824,11 @@ RARITIES = ("common", "uncommon", "rare", "epic", "legendary")
 
 
 def fight(ctx) -> tuple:
-    """y#_Y#_ die Gestalt (ITEMS in fishing/species.js; die vier von Minecraft ab y100_) · l0_…l4_ wie selten · s1_…s5_ wie schwer · u0_/u1_ unbekannt (nur ein Schatten), bekannt · o0_…o2_ Wasser, Lava, Leere · a#_A#_ b#_B#_ der Fisch gleitet von hier nach dort (0 bis 144) ·
-    c#_C#_ d#_D#_ die Oberkante der Fangzone ebenso · w##_ ihre halbe Höhe · g0_/g1_ er wird gezogen · e#_E#_ f#_F#_ so weit ist er da (0 bis 150) · r1_ gleich reißt er sich los · h#_H#_ dort hängt eine
-    Truhe · i0_…i7_ so weit ist sie gehoben · j1_ sie ist an Bord · m#_M#_ n#_N#_ so weit zieht das Wasser (0 bis 80 Bildpunkte) · x0_ noch ein Rat, x1_ bisher makellos · z1_ gefangen, z2_ makellos gefangen, z3_ entkommen"""
+    """y#_Y##_ die Gestalt (ITEMS in fishing/species.js; Y16_ aufwärts: Er schwimmt hinauf, Y32_: hinunter; die vier von Minecraft ab y100_) · l0_…l4_ wie selten · s1_…s5_ wie schwer · u0_/u1_ unbekannt (nur
+    ein Schatten), bekannt · o0_…o2_ Wasser, Lava, Leere · a#_A#_ b#_B#_ der Fisch gleitet von hier nach dort (0 bis 144) · c#_C#_ d#_D#_ die Oberkante der Fangzone ebenso · w##_ ihre halbe Höhe · g0_/g1_ er
+    wird gezogen · e#_E#_ f#_F#_ so weit ist er da (0 bis 150) · r1_/r2_ gleich reißt er sich los (hell, matt) · h#_H#_ dort hängt eine Truhe · i0_…i7_ so weit ist sie gehoben · j1_ sie ist an Bord · m#_M#_ n#_N#_
+    so weit zieht das Wasser (0 bis 136 Bildpunkte) · T0_ „Biss!“, das Fenster geht auf, T1_…T3_ es verblasst · q1_/q2_ er schießt hinauf, hinunter: Es spritzt · x0_ noch ein Rat, x1_ bisher makellos · z1_
+    gefangen, z3_ entkommen (das Band; was darauf steht: `named`, B bis F)"""
     sheet, usable, cx, cy = Sheet(ctx, "fishing/minigame"), 144, 10, 22
     for i in range(3):
         sheet.cut(f"saeule_{i}", i * 48, 0, 46, 182)
@@ -772,6 +837,13 @@ def fight(ctx) -> tuple:
         for n in range(5):
             tall.paste(veil, (0, n * 64))
         save(ctx, f"schleier_{i}", tall)
+    sheet.cut("biss", 360, 116, 10, 16)
+    sheet.cut("funkel", 372, 116, 9, 9)
+    splash = Image.new("RGBA", (18, 7))
+    for i, down in enumerate((0, 3, 1)):
+        ImageDraw.Draw(splash).line((i * 8, down, i * 8, down + 2), fill=(255, 255, 255, 170))
+    save(ctx, "spritzer_fisch", splash)
+    save(ctx, "lichtkante", Image.new("RGBA", (4, 4), (255, 255, 255, 192)))
     sheet.cut("fangkarte", 256, 0, 118, 74)
     sheet.cut("fischfeld", 376, 0, 36, 36)
     sheet.cut("banner", 256, 78, 176, 34)
@@ -800,8 +872,8 @@ def fight(ctx) -> tuple:
     vanilla = {"cod": "fish_raw", "salmon": "fish_salmon_raw", "tropical_fish": "fish_clownfish_raw", "pufferfish": "fish_pufferfish_raw"}
     own = [i for i in items if i.startswith(MOD)]
     assert items[:len(own)] == own, "die Fische von Minecraft stehen nicht am Ende"
-    looks = sheets(ctx, "fische", [ctx.item_textures[f"kaw.{i.split(':')[1]}"]["textures"] for i in own], [f"textures/items/{vanilla[i.split(':')[1]]}" for i in items[len(own):]])
-    ranks = {f"l{i}_": {"$rang": f"fishing.{MOD}.rarity.{key}", "$farbe": [round(c / 255, 2) for c in INKS[i]], "$fremd": f"kaw.fish.unknown.{i}"} for i, key in enumerate(RARITIES)}
+    looks = sheets(ctx, "fische", [ctx.item_textures[f"kaw.{i.split(':')[1]}"]["textures"] for i in own], [f"textures/items/{vanilla[i.split(':')[1]]}" for i in items[len(own):]], (0, 20, -20))
+    ranks = {f"l{i}_": {"$rang": f"fishing.{MOD}.rarity.{key}", "$farbe": [round(c / 255, 2) for c in INKS[i]]} for i, key in enumerate(RARITIES)}
     hard = {f"s{i}_": {"$schwer": f"{FOLDER}/schwer_{i}er"} for i in range(1, 6)}
     for n in range(1, 6):
         line = Image.new("RGBA", (39, 7))
@@ -811,32 +883,58 @@ def fight(ctx) -> tuple:
     themes = {f"o{i}_": {"$wasser": f"{FOLDER}/wasser_{i}", "$schleier": f"{FOLDER}/schleier_{i}", "$rahmen": f"{FOLDER}/saeule_{i}"} for i in range(3)}
     heights = {f"w{h // 2:02d}_": {"$zone_0": [n * 24, 0], "$zone_1": [n * 24, 84], "$zonenbild": [24, h], "$zonenmass": [24, h]} for n, h in enumerate(range(24, 84, 2))}
     zones = [{f"fangzone_{p}": picture("fangzone", 0, 0, 24, 40, 1, size="$zonenmass", uv=f"$zone_{p}", uv_size="$zonenbild", ignored=has("g1_") if p == 0 else lacks("g1_"))} for p in (0, 1)]
-    chest = {"truhe": slide(6, 3 + usable, 4, "h", usable, [{"truhe": picture("truhe_zu", 0, -6, 14, 12, 1, controls=[
-        {"truhenstand": part("image", 0, 13, 0, 2, 1, texture=f"{FOLDER}/truhenstand", size="$gehoben") | {"$gehoben|default": [0, 2], "variables": choose({f"i{i}_": {"$gehoben": [i * 2, 2]} for i in range(8)})}}])}], sign=-1, ignored=lacks("h"))}
+    chest = {"truhe": slide(6, 3 + usable, 5, "h", usable, [{"truhe": picture("truhe_zu", 0, -6, 14, 12, 1, controls=[
+        {"truhenstand_leer": part("image", 0, 13, 14, 2, 1, texture=f"{FOLDER}/fangstand_leer", ignored=has("i0_"))},
+        {"truhenstand": part("image", 0, 13, 0, 2, 2, texture=f"{FOLDER}/truhenstand", size="$gehoben") | {"$gehoben|default": [0, 2], "variables": choose({f"i{i}_": {"$gehoben": [i * 2, 2]} for i in range(8)})}}])}], sign=-1, ignored=lacks("h"))}
+    fish = piece(0, 0, 16, 1, anchor_to="center", color="$tinte")
+    swimming = [{"fisch": fish | {"ignored": has("z")}}, {"flucht": only("z3_", fish | {"offset": ref("ankommen"), "$draussen": [0, 0], "$drinnen": [0, -90]})},
+                {"spritzer_1": only("q1_", picture("spritzer_fisch", -9, 8, 18, 7, 1))}, {"spritzer_2": only("q2_", picture("spritzer_fisch", -9, -15, 18, 7, 1))}]
+    veil = lambda x, scale, layer, alpha: slide(x, -64, layer, "mn", 136, [{"schleier": picture("schleier_0", 0, 0, 26, 320, 1, texture="$schleier", alpha=alpha)}], sign=-1, scale=scale, seconds=0.35)  # noqa: E731
+    enters = lambda x, y, dx, dy: {"offset": "$platz", "$platz|default": [x, y], "$draussen": [x + dx, y + dy], "$drinnen": [x, y]}  # noqa: E731
+    # (die zweite, langsamere Lage des Wassers liegt versetzt darüber und gibt Tiefe)
     column = panel(126, 0, 46, 182, 1, [
         {"becken": panel(cx, cy, 26, 150, 1, [
-            {"wasser": picture("wasser_0", 0, 0, 26, 150, 1, texture="$wasser")},
-            {"schleier": slide(0, -64, 2, "mn", 80, [{"schleier": picture("schleier_0", 0, 0, 26, 320, 1, texture="$schleier")}], sign=-1, seconds=0.35)}, chest,
-            {"zone": slide(1, 3, 3, "cd", usable, zones)}, {"fisch": slide(13, 3 + usable, 5, "ab", usable, [{"fisch": piece(0, 0, 16, 1, anchor_to="center", color="$tinte")}], sign=-1)}], clips_children=True)},
-        {"rahmen": picture("saeule_0", 0, 0, 46, 182, 8, texture="$rahmen")}, {"truhe_auf": only("j1_", picture("truhe_auf", 16, 4, 14, 12, 9))}], variables=choose(themes, heights), **{f"{k}|default": v for table in (themes, heights) for k, v in next(iter(table.values())).items()})
-    line = lambda name, text, y, color, scale, **more: {name: {"type": "label", "text": text, "localize": True, "shadow": False, "color": color, "font_scale_factor": scale, "layer": 2, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [49, y], **more}}
+            {"wasser": picture("wasser_0", 0, 0, 26, 150, 1, texture="$wasser")}, {"schleier": veil(0, 1, 2, 1.0)}, {"schleier_2": veil(9, 0.5, 3, 0.44)}, chest,
+            {"zone": slide(1, 3, 9, "cd", usable, zones)}, {"fisch": slide(13, 3 + usable, 11, "ab", usable, swimming, sign=-1)}], clips_children=True)},
+        {"rahmen": picture("saeule_0", 0, 0, 46, 182, 15, texture="$rahmen")}, {"truhe_auf": only("j1_", picture("truhe_auf", 16, 4, 14, 12, 16))},
+        {"truhe_funkel": only("j1_", picture("funkel", 26, -1, 9, 9, 17, alpha=ref("puls_an")) | {"$hell": 1.0, "$matt": 0.5})}], variables=choose(themes, heights, {"T0_": {"$platz": ref("ankommen")}}),
+        **{f"{k}|default": v for table in (themes, heights) for k, v in next(iter(table.values())).items()}) | enters(126, 0, 0, 14)
+    line = lambda name, text, y, color, scale, **more: {name: {"type": "label", "text": text, "localize": True, "shadow": False, "color": color, "font_scale_factor": grown(scale), "layer": 2, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [49, y], **more}}
     ink = [round(c / 255, 2) for c in (0x3A, 0x24, 0x14)]
-    card = {"type": "panel", "size": [118, 74], "offset": [0, 60], "anchor_from": "top_left", "anchor_to": "top_left", "layer": 1, "controls": [
-        {"karte": picture("fangkarte", 0, 0, 118, 74, 1)}, {"feld": picture("fischfeld", 8, 8, 36, 36, 2)}, {"bild": piece(10, 10, 32, 3, color="$tinte")}, line("fremd", "$fremd", 10, ink, fit([f"kaw.fish.unknown.{i}" for i in range(5)], 0.8, 64), ignored=lacks("u0_")),
-        line("rang", "$rang", 22, "$farbe", fit([f"fishing.{MOD}.rarity.{key}" for key in RARITIES], 0.8, 64)), {"schwer": picture("schwer_1er", 49, 33, 39, 7, 2, texture="$schwer")},
-        {"rat_1": only("x0_", words("handwerk.spiel.drill.a", 59, 47, 2, (0.42, 0.33, 0.24), 0.8, 106, shadow=False))}, {"rat_2": only("x0_", words("handwerk.spiel.drill.b", 59, 56, 2, (0.42, 0.33, 0.24), 0.8, 106, shadow=False))},
-        {"makellos": only("x1_", words("handwerk.spiel.drill.makellos", 59, 51, 2, (0.62, 0.42, 0.05), 0.85, 106, shadow=False))}]}
+    muted = shade(0x7A6248)
+    advice = told("$rat", 59, 48, 102, 2, muted, 0.75, shadow=False, ignored=lacks("x0_")) | {"$rat|default": "handwerk.spiel.drill.rat.0", "variables": choose({"k1_": {"$rat": "handwerk.spiel.drill.rat.1"}, "k2_": {
+        "$rat": "handwerk.spiel.drill.rat.2"}}) + [{"requires": f"($is_ps4 and not {lacks('k2_')})", "$rat": "handwerk.spiel.drill.rat.3"}]}
+    for key in (*(f"handwerk.spiel.drill.rat.{i}" for i in range(4)), f"gui.{MOD}.fishing.perfect_so_far"):
+        told(key, 0, 0, 0, 0, muted)
+        for text in WORDS[key]:
+            assert jsonui.width(text, 0.75) < 3 * 94, f"{key}: „{text}“ braucht mehr als drei Zeilen"
+    card = {"type": "panel", "size": [118, 74], "anchor_from": "top_left", "anchor_to": "top_left", "layer": 1, **enters(0, 60, -14, 0), "variables": choose({"T0_": {"$platz": ref("ankommen")}}), "controls": [
+        {"karte": picture("fangkarte", 0, 0, 118, 74, 1)}, {"feld": picture("fischfeld", 8, 8, 36, 36, 2)}, {"bild": piece(10, 10, 32, 3, color="$tinte") | {"uv": "$gerade"}},
+        line("fremd", "§l? ? ?", 9, ink, 1.0, localize=False, ignored=lacks("u0_")),
+        line("rang", "$rang", 21, "$farbe", fit([f"fishing.{MOD}.rarity.{key}" for key in RARITIES], 1.0, 62)), {"schwer": picture("schwer_1er", 49, 33, 39, 7, 2, texture="$schwer")},
+        {"rat": advice}, {"makellos": told(f"gui.{MOD}.fishing.perfect_so_far", 59, 48, 102, 2, muted, 0.75, shadow=False, ignored=lacks("x1_"))}]}
     gauge = panel(176, 17, 14, 160, 1, [
-        {"stand": picture("fangstand", 0, 0, 14, 160, 1)}, {"roehre": panel(4, 5, 6, 150, 2, [{"steigt": slide(0, 0, 1, "ef", 150, [{"leer": picture("fangstand_leer", 0, 0, 6, 150, 1)}], sign=-1)}], clips_children=True)},
-        {"warnung": only("r1_", picture("warnung", 4, 5, 6, 150, 3))}])
-    ends = [{f"ende_{i}": only(f"z{i}_", picture("banner", 7, -15, 176, 34, 12, controls=[{"wort": words(key, 88, 11, 1, color, 1.2, 140)}]))} for i, (key, color) in enumerate(((f"gui.{MOD}.fishing.caught", (1, 0.89, 0.48)), (f"gui.{MOD}.fishing.perfect", (1, 0.89, 0.48)), ("handwerk.spiel.drill.weg", (1, 0.77, 0.71))), 1)]
+        {"stand": picture("fangstand", 0, 0, 14, 160, 1)}, {"roehre": panel(4, 5, 6, 150, 2, [{"steigt": slide(0, 0, 1, "ef", 150, [{"leer": picture("fangstand_leer", 0, 0, 6, 150, 1)}, {"kante": picture("lichtkante", 0, 150, 6, 1, 2)}],
+                                                                                                          sign=-1)}], clips_children=True)},
+        {"warnung": only("r1_", picture("warnung", 4, 5, 6, 150, 3))}, {"warnung_matt": only("r2_", picture("warnung", 4, 5, 6, 150, 3, alpha=0.35))}], variables=choose({"T0_": {"$platz": ref("ankommen")}})) | enters(176, 17, 0, 14)
+    # „Biss!“ springt über der Karte auf und verblasst
+    bite = jsonui.width(WORDS[f"gui.{MOD}.fishing.bite"][0], 1.0) + 14
+    bites = [{f"biss_{i}": only(f"T{i}_", {"type": "panel", "size": [bite, 16], "anchor_from": "top_left", "anchor_to": "top_left", "layer": 9, "controls": [
+        {"biss": picture("biss", 0, 0, 10, 16, 1, alpha=alpha)}, {"wort": words(f"gui.{MOD}.fishing.bite", 14, 4, 1, shade(0xFFE27A), 1.0, None, "left", alpha=alpha)}],
+        **({"offset": ref("aufspringen"), "$unten": [59 - bite / 2, 50], "$oben": [59 - bite / 2, 38], "$ruhe_ort": [59 - bite / 2, 40]} if not i else {"offset": [59 - bite / 2, 40]})})} for i, alpha in enumerate((1.0, 1.0, 0.65, 0.3))]
+    # das Band über allem; sechs Funken glitzern darum, jeder in seinem Takt
+    twinkles = [{f"funkel_{i}": only("z1_", picture("funkel", 7 - 8 + i * 37 % 190, -22 - 6 + i * 23 % 42, 9, 9, 22, alpha=ref("puls_an" if i % 2 else "puls_aus")) | {"$hell": (1.0, 0.8, 0.9)[i % 3], "$matt": (0.0, 0.1, 0.25)[i % 3]})}
+                for i in range(6)]
+    band = {"band": picture("banner", 7, -22, 176, 34, 20, offset=ref("ankommen"), alpha=ref("erscheinen"), ignored=lacks("z")) | {"$draussen": [7, -32], "$drinnen": [7, -22]}}
     empty = {f"{k}|default": v for table in (ranks, hard) for k, v in next(iter(table.values())).items()}
-    whole = {"type": "panel", "size": [190, 182], **empty, **PIECE, "$tinte|default": [0.1, 0.11, 0.15], "variables": choose(ranks, hard, {"u1_": {"$tinte": [1, 1, 1]}}) + looks, "controls": [
-        {"karte": card}, {"saeule": column}, {"stand": gauge}, *ends, *hints("drill", -4, 196, 187, 2)]}
-    return whole, {}
+    whole = {"type": "panel", "size": [190, 182], **empty, **PIECE, "$gerade|default": [0, 0], "$tinte|default": [0.1, 0.11, 0.15], "variables": choose(ranks, hard, {"u1_": {"$tinte": [1, 1, 1]}, "z1_": {"$tinte": [1, 1, 1]}}) + looks, "controls": [
+        {"karte": card}, {"saeule": column}, {"stand": gauge}, *bites, band, *twinkles, {"stopp": keys("drill.stopp", 95, 188, 2, QUIET, 0.9, 260, "middle", ignored=has("z"))}]}
+    return whole, {"aufspringen": {"anim_type": "offset", "easing": "out_back", "duration": 0.25, "from": "$unten", "to": "$oben", "next": ref("absetzen")},
+                   "absetzen": {"anim_type": "offset", "easing": "in_out_sine", "duration": 0.2, "from": "$oben", "to": "$ruhe_ort"}}
 
 
-BROWNING, GLIDES, POUR = (2800, 2500, 2250, 2000, 1800), (2300, 2100, 1950, 1800, 1650), 2400            # dieselben in scripts/craft/games.js
+#: Zeiten (Millisekunden) von Bräune, Messer, Salz und der Schritt, in dem der Rest eines Laufs gemessen wird – dieselben in scripts/craft/games.js
+BROWNING, GLIDES, POUR, NOTCH = (2800, 2650, 2500, 2350, 2200, 2050, 1900, 1800, 1700, 1620), (1516, 1404, 1307, 1222, 1148), 2381, 25
 
 
 def tinted(image: Image.Image, color, alpha=1.0) -> Image.Image:
@@ -868,8 +966,8 @@ def liquid(color) -> Image.Image:
 
 # ------------------------------------------------------------------------------------------------ alles zusammen
 #: Buchstabe, Bauplan und Feld jedes Spiels: (breit, hoch) samt Rand, an welcher Ecke darin es sitzt. Die Ränder rücken es aus der Mitte des Bildschirms
-FIELDS = {"schmiede": ("F", 208, 192, "top_middle"), "ruehren": ("R", 316, 234, "top_middle"), "hitze": ("H", 316, 234, "top_middle"), "wenden": ("W", 316, 234, "top_middle"),
-          "schneiden": ("S", 316, 234, "top_middle"), "gericht": ("E", 316, 234, "top_middle"), "drill": ("A", 414, 206, "top_left")}
+FIELDS = {"schmiede": ("F", 208, 192, "top_middle"), "ruehren": ("R", 316, 222, "top_middle"), "hitze": ("H", 316, 222, "top_middle"), "wenden": ("W", 316, 222, "top_middle"),
+          "schneiden": ("S", 316, 222, "top_middle"), "gericht": ("E", 316, 222, "top_middle"), "drill": ("A", 190, 182, "top_middle")}
 
 
 def games(ctx) -> dict:
@@ -919,14 +1017,19 @@ class Fluid:
             v = one.get(key)
             if isinstance(v, list):
                 one[key] = self.pair(v, pw, ph, trim if key == "size" else 0.0)
-            for name in self.names(v, pw, ph):
+            todo, known = sorted(self.names(v, pw, ph)), set()
+            while todo:
+                name = todo.pop()
+                if name in known:
+                    continue
+                known.add(name)
                 places = [d for d in (one, *(one.get("variables") or [])) for k in d if k.split("|")[0] == name]
                 if not places:
                     assert self.later.setdefault(name, (pw, ph)) == (pw, ph), f"{name} gilt in Feldern verschiedener Größe"
                 for d in places:
                     for k in d:
                         if k.split("|")[0] == name:
-                            self.names(d[k], pw, ph)
+                            todo += sorted(self.names(d[k], pw, ph))                  # (dahinter kann eine Bewegung stecken, die ihren Weg wieder in Variablen hat)
                             d[k] = self.pair(d[k], pw, ph, trim if key == "size" else 0.0)
         inside = own if isinstance(own, list) and all(isinstance(x, (int, float)) for x in own) else (pw, ph) if own in (None, ["100%", "100%"]) else None
         for row in one.get("controls") or []:
@@ -975,7 +1078,10 @@ def run(ctx) -> None:
         game, own = build()
         assert not (moves.keys() & own.keys()) or all(moves[k] == own[k] for k in moves.keys() & own.keys()), "zwei Bewegungen mit demselben Namen"
         moves |= own
-        screen[name] = fluid(game, moves, width, height, corner, ignored=f"(not {begins(letter)})")
+        SCALES.clear()
+        SCALES.update(int(size[2:]) for size in re.findall(r'"\$g\d+"', json.dumps(game)) for size in [size.strip('"')])
+        sizes = {f"$g{n}|default": n / 100 for n in sorted(SCALES)} | {"variables": choose({LARGE: {f"$g{n}": round(n / 100 * TALL, 3) for n in sorted(SCALES)}})}
+        screen[name] = fluid(game, moves, width, height, corner, ignored=f"(not {begins(letter)})", **sizes)
         parts.append({f"{name}@{SPACE}.{name}": {}})
     # Kein Bild soll beim ersten Gebrauch fehlen (die PS5 zeigt es dann 183 ms lang gar nicht). Geladen wird ein Bild, wenn es zum ersten Mal gezeichnet wird, und sein eigenes
     # Steuerelement hält es fest: Darum steht nach jedem Neuaufbau der Anzeige jedes ein paar Sekunden lang als fast durchsichtiger Punkt da, zusammen mit dem Vorrat der übrigen
@@ -987,12 +1093,17 @@ def run(ctx) -> None:
         {"ende": {"type": "image", "size": [1, 1], "texture": f"{FOLDER}/dunkel", "alpha": ref("ende"), "ignored": f"(not {begins('')})"}},
         {"dunkel": {"type": "panel", "size": ["100%", "100%"], "ignored": f"(not {begins('')})", "controls": [
             {"bild": {"type": "image", "size": ["100%", "100%"], "keep_ratio": False, "texture": f"{FOLDER}/dunkel", "ignored": f"((('%.{len(MARK) + 1}s' * {TEXT}) - '{MARK}_') = '')"}}]}}, *parts]}
-    # die Namen bleiben stehen, während das Bild darunter mehrmals je Sekunde neu entsteht: gleiches Feld, gleicher Platz
-    title = named("K", PANEL[0] / 2, 12, 276, PALE)
-    card = named("A", 49, 60 + 14, 66, [round(c / 255, 2) for c in (0x3A, 0x24, 0x14)], 0.8, centered=False)
+    # Was der Server als Text schickt, bleibt stehen, während das Bild darunter mehrmals je Sekunde neu entsteht: gleiches Feld, gleicher Platz. K, S, A: der Titel; P: „Rühren: 87 Punkte“ auf dem
+    # Streifen; E: was es wurde; M: noch eine Zeile unter der Schmiede; B, C, F: der Fang auf dem Band (je länger die Zeile, desto kleiner die Schrift), D: entkommen
+    ink, line = [round(c / 255, 2) for c in (0x3A, 0x24, 0x14)], {"box": "spielZ", "layer": 78}
+    texts = {
+        "kueche": ("gericht", list(PANEL), [named("K", PANEL[0] / 2, 12, 290, PALE), named("P", PANEL[0] / 2, 24 + 72, 290, (1, 1, 1), 1.5, **line), named("E", PANEL[0] / 2, 24 + 116, 290, PALE, top=True, **line)]),
+        "schmiede": ("schmiede", [208, 176], [named("S", 104, 11, 200, PALE), named("M", 104, 193, 300, (1, 1, 1), top=True, **line)]),
+        "angel": ("drill", [190, 182], [named("A", 49, 60 + 13, 64, ink, 0.9, centered=False), named("B", 95, -22 + 8, 170, (1, 1, 1), 0.95, top=True, **line), named("C", 95, -22 + 8, 172, (1, 1, 1), 0.85, top=True, **line), named("F", 95, -22 + 9, 172, (1, 1, 1), 0.72, top=True, **line),
+                                        named("D", 95, -22 + 17, 160, shade(0xFFC4B4), **line)])}
     names = {"type": "panel", "size": ["100%", "100%"], "controls": [{"sammlung": keep}, *(
-        {name: fluid({"type": "panel", "size": size, "controls": [{"name": label}]}, moves, *FIELDS[field][1:])}
-        for name, field, size, label in (("kueche", "gericht", list(PANEL), title), ("angel", "drill", [190, 182], card)))]}
+        {name: fluid({"type": "panel", "size": size, "controls": [{f"text_{i}": label} for i, label in enumerate(two for label in labels for two in (label, taller(label)))]}, moves, *FIELDS[field][1:])}
+        for name, (field, size, labels) in texts.items())]}
     steady(root)
     for whole in screen.values():
         steady(whole)

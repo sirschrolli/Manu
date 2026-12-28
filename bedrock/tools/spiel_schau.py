@@ -3,7 +3,7 @@ gemeinsamen Modell (tools/kaw/jsonui.py: gemessene Regeln, am ersten Foto geeich
 
     spiel_schau.py PAKET BILD.png 'Fh0_s2_x1_z4_Z0_w17_g05_a2_b1_@0.4' …     je Nachricht ein Feld; hinter @ die Sekunden seit ihrer Ankunft
     spiel_schau.py PAKET BILD.png --liste DATEI                               dasselbe aus einer Datei (eine Nachricht je Zeile, „Text | Nachricht“)
-Der Name des Stücks (Feld kaw:spielN) steht, wo nötig, hinter einem weiteren Strich: „Text | Nachricht | KGulasch“.
+Was der Server als Text schickt (Felder kaw:spielN und kaw:spielZ), steht, wo nötig, hinter weiteren Strichen: „Text | Nachricht | KKüchenherd – Gulasch | P§6Rühren: 87 Punkte“.
 
 Meldet alles, was auf dem Gerät anders aussähe als gedacht: fehlende Bilder, Texte und Variablen, gestauchte Bilder, verzerrte Bilderfolgen, Texte, die in die
 Ersatzschrift kippen, und was auf derselben Schicht übereinanderliegt."""
@@ -46,9 +46,10 @@ class Screen:
                 node.own = {**node.own, "text": self.texts.get(key, key)}
 
     def build(self, message: str, name="", size=(480, 270)):
-        """Der ganze Bildschirm, nachdem der Server erst den Namen und dann die Nachricht geschickt hat. (Wurzel, das Spiel)"""
+        """Der ganze Bildschirm, nachdem der Server erst seine Texte (`name`: einer oder zwei, dazwischen ein Strich) und dann die Nachricht geschickt hat. (Wurzel, das Spiel)"""
         root, world = jsonui.grow(self.ui, "bild@hud.root_panel", {"size": ["100%", "100%"]}, {}, "hud"), dict(WORLD)
-        for title in ("", f"{MARK}N{name}"):
+        name, _, line = name.partition("|")
+        for title in ("", f"{MARK}N{name}", f"{MARK}Z{line}".replace("\\n", "\n")):
             world["#hud_title_text_string"] = title
             jsonui.settle(root, world)
         made = jsonui.announce(root, *FACTORY, {"$actionbar_text": jsonui.Engine(message), "$actionbar_text_background_alpha": 0.6})

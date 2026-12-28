@@ -137,6 +137,7 @@ probe("handwerk_drill", async ({ ok, equal, player, dimension, wait }) => {
   useRod(me);
   await wait(3);
   ok(playing(me), "der Drill läuft nicht");
+  await wait(16);                                                      // („Biss!“ steht eine halbe Sekunde da, so lange ruht alles)
   // Ein einzelner Mausklick ist ein Schubs, mehr nicht: Bis 1.0.11 galt er sieben Ticks lang als gehalten und warf die Zone durch die ganze Säule
   const { fight } = session(me).game;
   let high = 0;

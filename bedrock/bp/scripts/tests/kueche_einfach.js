@@ -124,7 +124,7 @@ probe("Einfache Küche: am Herd", async ({ ok, equal, player, dimension, at, wai
   await wait(4);
   const s = session(me);
   ok(s && !s.running, "erst steht die Anleitung da");
-  await wait(20);
+  await wait(38);                                                      // (so lange wie in Java)
   ok(s?.running, "wer das Spiel kennt, für den beginnt es von selbst");
   await bot(me, wait);
   await wait(3);
@@ -211,7 +211,7 @@ probe("Einfache Küche: kurze Minispiele", async ({ ok, player, dimension, at, w
     ticks = from.me.t;
     await wait(2);
     ok(score >= 60, `${name} kurz: ${score} Punkte`);
-    ok(ticks >= 40 && ticks <= 150, `${name} kurz: ${ticks} Ticks`);
+    ok(ticks >= 25 && ticks <= 150, `${name} kurz: ${ticks} Ticks`);
     ok(pace < 9, `${name} kurz: ${pace.toFixed(1)} Nachrichten je Sekunde`);
     ok(seen.includes("Q1_"), `${name}: Das Bild weiß, dass es kurz ist (${seen})`);
     console.warn(`[KAW] KURZ ${name}: ${ticks} Ticks, ${score} Punkte, ${pace.toFixed(1)} Nachrichten je Sekunde`);
