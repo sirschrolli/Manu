@@ -220,7 +220,7 @@ final class StirGame extends CookingGame {
         KitchenArt.stove(g, x + Math.round(this.spoonX) - KitchenArt.SPOON_TIP_X, y + Math.round(this.spoonY) - KitchenArt.SPOON_TIP_Y,
                 KitchenArt.SPOON_U, KitchenArt.POT_V, KitchenArt.SPOON_SIZE, KitchenArt.SPOON_SIZE);
         // rechts: wie gut es gerade läuft; unten: die Zeit
-        this.meter(g, font, x + 246, y + 20);
+        this.meter(g, font, x + 262, y + 20);                       // neben dem Kohl, nicht darauf
         int barW = 180;
         int bx = x + (KitchenArt.STAGE_W - barW) / 2;
         int by = y + KitchenArt.STAGE_H - 9;

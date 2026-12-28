@@ -438,6 +438,19 @@ def _down(img: Image.Image, w: int, h: int) -> Image.Image:
     return img.resize((w, h), Image.LANCZOS)
 
 
+def petal(c: float, angle: float, inner: float, outer: float, wide: float) -> list:
+    """Ein Blütenblatt als zwei Bögen: von der Mitte aus gesehen in Richtung `angle` (0 = oben), von Abstand `inner` bis `outer`, an der dicksten Stelle `wide` (Bogenmaß) nach jeder Seite."""
+    lines = []
+    for side in (-1, 1):
+        line = []
+        for step in range(25):
+            t = step / 24
+            a, r = angle + side * wide * math.sin(math.pi * t ** 0.8), inner + (outer - inner) * t
+            line.append((c + math.sin(a) * r, c - math.cos(a) * r))
+        lines.append(line)
+    return lines
+
+
 def wheel_base() -> Image.Image:
     size = 200
     c = size / 2
@@ -459,12 +472,11 @@ def wheel_base() -> Image.Image:
         r0, r1 = (93.0, 97.5) if i % 8 == 0 else (95.5, 97.5)
         d.line([((c + math.cos(a) * r0) * k, (c + math.sin(a) * r0) * k), ((c + math.cos(a) * r1) * k, (c + math.sin(a) * r1) * k)],
                fill=GOLD_MID[:3] + (230 if i % 8 == 0 else 150,), width=max(1, round(0.8 * k)))
-    # Siebenstern durch die sieben Fassungen (Abstand 74)
-    pts = [(c + math.sin(math.radians(i * 360 / 7)) * 74, c - math.cos(math.radians(i * 360 / 7)) * 74) for i in range(7)]
-    for step, alpha in ((3, 70), (2, 45)):
+    # eine Blüte: von der Mitte zu jeder der sieben Fassungen (Abstand 74) ein Blütenblatt, dazwischen sieben schmalere (bis 1.1.2 ein Siebenstern)
+    for turn, reach, wide, alpha in ((0.0, 74, 0.40, 70), (0.5, 66, 0.30, 45)):
         for i in range(7):
-            a, b = pts[i], pts[(i + step) % 7]
-            d.line([(a[0] * k, a[1] * k), (b[0] * k, b[1] * k)], fill=ARCANE[:3] + (alpha,), width=max(1, round(0.9 * k)))
+            for line in petal(c, (i + turn) * math.tau / 7, 40, reach, wide):
+                d.line([(x * k, y * k) for x, y in line], fill=ARCANE[:3] + (alpha,), width=max(1, round(0.9 * k)), joint="curve")
     _ring(d, k, c, c, 74.0, 0.8, ARCANE[:3] + (60,))
     # Mittelfeld
     for r in range(52, 0, -1):
@@ -858,26 +870,30 @@ def table_crystal() -> Image.Image:
     return img
 
 
+#: Die acht Zeichen des Magietischs als Striche auf 16x16: Aether, Feuer, Eis, Blitz, Natur, Erde, Wasser, Siegel
+SIGNS = [
+    [((8, 2), (8, 14)), ((3, 8), (13, 8)), ((5, 5), (11, 11)), ((11, 5), (5, 11))],                 # Aether
+    [((8, 2), (5, 9)), ((5, 9), (8, 14)), ((8, 14), (11, 9)), ((11, 9), (8, 2)), ((8, 8), (8, 12))],  # Feuer
+    [((2, 3), (14, 3)), ((2, 3), (4, 10)), ((4, 10), (6, 3)), ((6, 3), (8, 14)), ((8, 14), (10, 3)),
+     ((10, 3), (12, 10)), ((12, 10), (14, 3))],                                                        # Eis: drei Zapfen
+    [((3, 8), (3, 6)), ((3, 6), (6, 5)), ((6, 5), (8, 2)), ((8, 2), (11, 4)), ((11, 4), (13, 6)), ((13, 6), (13, 8)), ((13, 8), (3, 8)),
+     ((5, 11), (4, 13)), ((9, 11), (7, 14)), ((12, 11), (11, 13))],                                    # Blitz: eine Gewitterwolke
+    [((5, 11), (4, 7)), ((4, 7), (7, 3)), ((7, 3), (13, 3)), ((13, 3), (13, 8)), ((13, 8), (9, 12)), ((9, 12), (5, 11)),
+     ((3, 14), (10, 6))],                                                                              # Natur: ein Blatt
+    [((3, 13), (13, 13)), ((3, 13), (8, 3)), ((8, 3), (13, 13)), ((6, 9), (10, 9))],                   # Erde
+    [((2, 6), (5, 4)), ((5, 4), (8, 6)), ((8, 6), (11, 4)), ((11, 4), (14, 6)),
+     ((2, 11), (5, 9)), ((5, 9), (8, 11)), ((8, 11), (11, 9)), ((11, 9), (14, 11))],                   # Wasser
+    [((6, 3), (10, 3)), ((10, 3), (13, 6)), ((13, 6), (13, 10)), ((13, 10), (10, 13)), ((10, 13), (6, 13)), ((6, 13), (3, 10)),
+     ((3, 10), (3, 6)), ((3, 6), (6, 3)), ((8, 8), (8, 8))],                                           # Siegel: ein Ring mit einem Punkt
+]
+
+
 def table_glyphs() -> Image.Image:
     """Acht leuchtende Runen (je 16x16) für den Runenkreis über dem Tisch: weiße Striche mit weichem Schein. Frei erfunden: Bis Java 1.1 war das Eis eine
-    Hagal-Rune, die Natur ein Ypsilon nahe an der Lebensrune und das Siegel ein Stab mit drei Querbalken wie ein Kreuz."""
+    Hagal-Rune, die Natur ein Ypsilon nahe an der Lebensrune und das Siegel ein Stab mit drei Querbalken wie ein Kreuz; bis 1.1.2 sah der Blitz aus wie eine Rune."""
     out = Image.new("RGBA", (128, 16), CLEAR)
     k = 8
-    strokes = [
-        [((8, 2), (8, 14)), ((3, 8), (13, 8)), ((5, 5), (11, 11)), ((11, 5), (5, 11))],                 # Aether
-        [((8, 2), (5, 9)), ((5, 9), (8, 14)), ((8, 14), (11, 9)), ((11, 9), (8, 2)), ((8, 8), (8, 12))],  # Feuer
-        [((2, 3), (14, 3)), ((2, 3), (4, 10)), ((4, 10), (6, 3)), ((6, 3), (8, 14)), ((8, 14), (10, 3)),
-         ((10, 3), (12, 10)), ((12, 10), (14, 3))],                                                        # Eis: drei Zapfen
-        [((10, 2), (5, 9)), ((5, 9), (11, 8)), ((11, 8), (6, 14))],                                       # Blitz
-        [((5, 11), (4, 7)), ((4, 7), (7, 3)), ((7, 3), (13, 3)), ((13, 3), (13, 8)), ((13, 8), (9, 12)), ((9, 12), (5, 11)),
-         ((3, 14), (10, 6))],                                                                              # Natur: ein Blatt
-        [((3, 13), (13, 13)), ((3, 13), (8, 3)), ((8, 3), (13, 13)), ((6, 9), (10, 9))],                   # Erde
-        [((2, 6), (5, 4)), ((5, 4), (8, 6)), ((8, 6), (11, 4)), ((11, 4), (14, 6)),
-         ((2, 11), (5, 9)), ((5, 9), (8, 11)), ((8, 11), (11, 9)), ((11, 9), (14, 11))],                   # Wasser
-        [((6, 3), (10, 3)), ((10, 3), (13, 6)), ((13, 6), (13, 10)), ((13, 10), (10, 13)), ((10, 13), (6, 13)), ((6, 13), (3, 10)),
-         ((3, 10), (3, 6)), ((3, 6), (6, 3)), ((8, 8), (8, 8))],                                           # Siegel: ein Ring mit einem Punkt
-    ]
-    for i, lines in enumerate(strokes):
+    for i, lines in enumerate(SIGNS):
         core = Image.new("L", (16 * k, 16 * k), 0)
         d = ImageDraw.Draw(core)
         for (x0, y0), (x1, y1) in lines:
@@ -1184,8 +1200,8 @@ def _empty_icon(art: str) -> Image.Image:
 # =============================================================================================
 
 def mage_sigil() -> Image.Image:
-    """Leuchtendes Siegel (128x128, weiß – wird im Spiel in der Farbe des Elements getönt): zwei Ringe mit Runen,
-    ein Siebenstern und ein innerer Kreis."""
+    """Leuchtendes Siegel (128x128, weiß – wird im Spiel in der Farbe des Elements getönt): zwei Ringe mit den Zeichen des Magietischs,
+    darin eine Blüte aus sieben Blättern und ein innerer Kreis. (Bis 1.1.2 ein Siebenstern mit runenähnlichen Zeichen.)"""
     size = 128
     k = 4
     big = Image.new("L", (size * k, size * k), 0)
@@ -1200,22 +1216,21 @@ def mage_sigil() -> Image.Image:
     ring(44, 1.2)
     ring(20, 1.0, 220)
     pts = [(c + math.sin(i * math.tau / 7) * 44 * k, c - math.cos(i * math.tau / 7) * 44 * k) for i in range(7)]
-    for i in range(7):
-        a, b = pts[i], pts[(i + 3) % 7]
-        d.line([a, b], fill=170, width=round(0.9 * k))
+    for turn, reach, wide in ((0.0, 44, 0.42), (0.5, 38, 0.30)):
+        for i in range(7):
+            for line in petal(c / k, (i + turn) * math.tau / 7, 20, reach, wide):
+                d.line([(x * k, y * k) for x, y in line], fill=190, width=round(0.9 * k), joint="curve")
     for (x, y) in pts:
         d.ellipse([x - 2.4 * k, y - 2.4 * k, x + 2.4 * k, y + 2.4 * k], fill=255)
-    # Runen zwischen den Ringen (aus dem Zauberkreis)
+    # die Zeichen des Magietischs zwischen den Ringen, jedes zweimal
     for i in range(14):
-        rows = WHEEL_RUNES[i % len(WHEEL_RUNES)]
-        a = i * math.tau / 14
+        a = (i + 0.5) * math.tau / 14
         cx, cy = c + math.sin(a) * 50.5 * k, c - math.cos(a) * 50.5 * k
-        glyph = Image.new("L", (7 * k, 9 * k), 0)
+        s = 10 * k / 16
+        glyph = Image.new("L", (10 * k, 10 * k), 0)
         gd = ImageDraw.Draw(glyph)
-        for y, row in enumerate(rows):
-            for x, ch in enumerate(row):
-                if ch == "#":
-                    gd.rectangle([x * k, y * k, x * k + k - 1, y * k + k - 1], fill=255)
+        for (x0, y0), (x1, y1) in SIGNS[i % 7]:
+            gd.line([(x0 * s, y0 * s), (x1 * s, y1 * s)], fill=255, width=round(0.9 * k))
         glyph = glyph.rotate(-math.degrees(a), expand=True, resample=Image.BICUBIC)
         big.paste(255, (int(cx - glyph.width / 2), int(cy - glyph.height / 2)), glyph)
     halo = big.filter(ImageFilter.GaussianBlur(3 * k))

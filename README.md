@@ -9,6 +9,13 @@ zerfällt. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine Bur
 sie. Aus jedem bleibt ein Ei, aus dem dein eigener Drache schlüpft, und ein Splitter. Bring alle sechs in den Kreis der Steine, öffne
 das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder gemeinsam mit deinen Freunden.
 
+> **1.1.3 – Aufgeräumt.** Beim Vergleich mit der Bedrock-Fassung aufgefallen und behoben: Wer **schleicht**, gibt jetzt wirklich den
+> **ganzen Stapel** in **Braukessel** und **Feldküche** (bisher geschah dabei nichts), und lässt so auch mit etwas in der Hand den Fang aus
+> der **Falle** frei. **Ansicht und Grundriss** eigener Baupläne stehen nicht mehr spiegelverkehrt. Am **Küchenherd** steigt der Dampf aus dem
+> Topf statt daneben auf, und beim **Rühren** verdeckt die Punkteanzeige den Kohl nicht mehr. Unter den **Erzmagiern** und auf dem
+> **Zauberrad** blüht jetzt eine Blüte statt eines Sterns, und das Zeichen für den **Blitz** am Magietisch ist eine Gewitterwolke: Das alte
+> sah aus wie eine Rune. 1.1 bis 1.1.3 vertragen sich miteinander. Alle **1384 Spieltests** bestanden.
+
 > **1.1.2 – Schmieden will gekonnt sein, Erfahrung für alle, die mitkämpfen.** Gewünscht: „Beim Schmiedeamboss verbraucht man die
 > Materialien nicht, wenn man abbricht, und der Balken wird nicht kleiner und es ist viel zu leicht.“ Das **Material** liegt jetzt im
 > Feuer, sobald man anfängt: Wer aufhört, verliert es. Die Zone wird mit jedem Schlag **sichtbar kleiner** und der Zeiger deutlich

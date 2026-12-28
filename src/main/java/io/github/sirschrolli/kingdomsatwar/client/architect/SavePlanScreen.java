@@ -339,7 +339,7 @@ public class SavePlanScreen extends Screen implements UiTheme.ParchmentStyle {
             // Eingang: ein grüner Pfeil unter der Vorderseite
             BlockPos door = this.door;
             int doorX = door == null ? scan.sizeX / 2 : door.getX();
-            int ax = t[0] + Math.round((doorX + 0.5f) * t[2] / scan.sizeX);
+            int ax = t[0] + Math.round((scan.sizeX - doorX - 0.5f) * t[2] / scan.sizeX);    // (wer davorsteht, hat die hohen x links)
             int ay = Math.min(t[1] + t[3] + 1, ty + h - 6);
             for (int i = 0; i < 4; i++) {
                 g.fill(ax - i, ay + i, ax + i + 1, ay + i + 1, GROUND);

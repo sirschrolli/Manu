@@ -157,10 +157,10 @@ public class KitchenStationBlock extends HorizontalDirectionalBlock {
                 level.addParticle(ParticleTypes.SMALL_FLAME, fx + (random.nextDouble() - 0.5) * 0.3, y + 0.25, fz + (random.nextDouble() - 0.5) * 0.3,
                         0.0, 0.0, 0.0);
             }
-            // Dampf aus dem Topf (hinten links, vom Herd aus gesehen)
-            Direction left = facing.getCounterClockWise();
-            double px = x - facing.getStepX() * 0.12 + left.getStepX() * 0.19;
-            double pz = z - facing.getStepZ() * 0.12 + left.getStepZ() * 0.19;
+            // Dampf aus dem Topf (hinten; wer davorsteht, sieht ihn links)
+            Direction side = facing.getClockWise();
+            double px = x - facing.getStepX() * 0.22 + side.getStepX() * 0.22;
+            double pz = z - facing.getStepZ() * 0.22 + side.getStepZ() * 0.22;
             if (random.nextInt(2) == 0) {
                 level.addParticle(ParticleTypes.WHITE_SMOKE, px + (random.nextDouble() - 0.5) * 0.2, y + 1.2, pz + (random.nextDouble() - 0.5) * 0.2,
                         0.0, 0.02, 0.0);

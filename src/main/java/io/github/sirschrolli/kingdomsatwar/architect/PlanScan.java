@@ -816,7 +816,7 @@ public final class PlanScan {
     }
 
     /**
-     * Grundriss (vorn ist unten im Bild), höchstens {@code max} Bildpunkte breit und hoch: ein waagrechter Schnitt in
+     * Grundriss (vorn ist unten im Bild, und links ist, was links hat, wer davorsteht), höchstens {@code max} Bildpunkte breit und hoch: ein waagrechter Schnitt in
      * Augenhöhe über dem Erdgeschoss wie auf einer echten Bauzeichnung – Mauern, Türen und Möbel hell, darunter der
      * Fußboden dunkel; das Dach bleibt weg. Bei großen Bauten steht ein Bildpunkt für mehrere Säulen: dann zählt die
      * höchste Mauer darin (so verschwinden schmale Mauern nicht).
@@ -838,7 +838,7 @@ public final class PlanScan {
                         continue;
                     }
                     for (int dx = 0; dx < step; dx++) {
-                        int x = px * step + dx;
+                        int x = (w - 1 - px) * step + dx;
                         if (x >= this.sizeX) {
                             continue;
                         }
@@ -863,7 +863,7 @@ public final class PlanScan {
     }
 
     /**
-     * Ansicht von vorn (unten im Bild die unterste Lage), höchstens {@code max} Bildpunkte breit und hoch; bei großen
+     * Ansicht von vorn (unten im Bild die unterste Lage, links, was links hat, wer davorsteht), höchstens {@code max} Bildpunkte breit und hoch; bei großen
      * Bauten zählt je Bildpunkt der vorderste Block der Säulen darin.
      */
     public Picture front(int max) {
@@ -882,7 +882,7 @@ public final class PlanScan {
                         continue;
                     }
                     for (int dx = 0; dx < step; dx++) {
-                        int x = px * step + dx;
+                        int x = (w - 1 - px) * step + dx;
                         if (x >= this.sizeX) {
                             continue;
                         }
