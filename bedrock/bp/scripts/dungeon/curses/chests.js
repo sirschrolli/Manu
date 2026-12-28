@@ -32,6 +32,8 @@ function note(dungeon, at, bit) {
 }
 /** Jede dritte Truhe (nach ihrem Ort) ist ein Truhenmonster – oder, beim Truhenjäger, eine Schatztruhe. */
 export const mimic = ({ x, y, z }) => floorMod(x * 7 + y * 13 + z * 31, 3) === 0;
+/** Davon jede vierte, also jede zwölfte Truhe, ist seit Java 1.1 auch in Dungeons ohne den Fluch eine Mimik. */
+export const stray = at => mimic(at) && floorMod(at.x * 11 + at.y * 5 + at.z * 17, 4) === 0;
 const over = at => ({ x: at.x + 0.5, y: at.y + 0.9, z: at.z + 0.5 });
 
 /** Ein Biss: Schaden und ein Stoß zurück. */
@@ -104,17 +106,19 @@ export function open(player, block, stack, act = fn => system.run(fn)) {
       hint(player, "§4", "blood_price");
     });
   }
-  if (has("MIMICS") && mimic(at) && !(was & BITTEN)) {
+  // (was ein Gewölbeschlüssel geöffnet hat, bleibt, wie es ist: weder Truhenmonster noch Schatztruhe)
+  const vault = tableAt(dungeon, room, at) === "dungeon_locked", rich = has("MIMIC_HUNTER") && mimic(at) && !vault;
+  if (!vault && !(was & BITTEN) && (has("MIMICS") ? mimic(at) : !has("MIMIC_HUNTER") && stray(at))) {
     note(dungeon, at, BITTEN | OPENED);
     return stay(() => rise(dungeon, dimension.getBlock(at), player, room));
   }
-  note(dungeon, at, OPENED | (has("MIMIC_HUNTER") && mimic(at) ? RICH : 0));
+  note(dungeon, at, OPENED | (rich ? RICH : 0));
   act(() => {
     const container = dimension.getBlock(at)?.getComponent("minecraft:inventory")?.container;
     if (!container) return;
     const kind = tableAt(dungeon, room, at), floor = room?.floor ?? 0, power = luck(player), tell = lucky(player, dimension, at);
     bless(dungeon, kind, floor, container, power, tell);
-    if (has("MIMIC_HUNTER") && mimic(at)) {
+    if (rich) {
       fill(container, contents(dungeon, kind, floor, power, tell));
       particle(dimension, "end_rod", over(at), { count: 16, spread: 0.3, speed: 0.05 });
       sound(dimension, "AMETHYST_BLOCK_CHIME", over(at), { volume: 1.2, pitch: 1.2 });

@@ -43,7 +43,7 @@
           }
         ]
       },
-      "minecraft:trusting": {"probability": 0.33, "trust_items": ["minecraft:cod", "minecraft:salmon"], "trust_event": {"event": "kaw:trust", "target": "self"}}
+      "minecraft:trusting": {"probability": 0.33, "trust_items": ["minecraft:cod", "minecraft:salmon", "kingdomsatwar:fish_fillet_cooked"], "trust_event": {"event": "kaw:accepts", "target": "self"}}
     },
     "kaw:trusts": {
       "minecraft:persistent": {},
@@ -78,6 +78,7 @@
       ]
     },
     "minecraft:entity_born": {"add": null, "sequence": [{"randomize": [{"weight": 9}, {"weight": 1, "trigger": "kaw:breed_here"}]}, {"add": {"component_groups": ["kaw:baby", "kaw:shy"]}}]},
+    "kaw:accepts": {},
     "kaw:trust": {"remove": {"component_groups": ["kaw:shy"]}, "add": {"component_groups": ["kaw:trusts"]}}
   }
 }

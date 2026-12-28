@@ -5,7 +5,7 @@
 // Was eine Art besonders macht, steht in ihrer eigenen Datei:
 //
 //   pet("kingdomsatwar:raven", {
-//     food: ["minecraft:gold_nugget"], chance: 5,      einer von so vielen Bissen zähmt
+//     food: ["minecraft:gold_nugget"], chance: 5,      bis 1.0 zähmte einer von so vielen Bissen; seit Java 1.1 rechnet taming.js daraus
 //     shy: state => …,                                 nur geduckt; wer aufrecht kommt, vor dem geschieht das
 //     refuses: (state, player) => …,                   von dem nimmt er nichts (true)
 //     heal: 4,                                         so viel heilt ein Bissen (Zahl oder item => Zahl)
@@ -24,9 +24,10 @@ import { heal, health } from "../core/combat.js";
 import { particle, sound } from "../core/fx.js";
 import { actionbar, t } from "../core/text.js";
 import { later, report } from "../core/time.js";
-import { chance, facing } from "../core/vec.js";
+import { facing } from "../core/vec.js";
 import { bond, companionButton, feelings, isTame, nameOf, note, onCall, ownerId, ownerName, ownerOf, owns, presentOwner, welcome } from "./bond.js";
 import { creature, creatureOf } from "./creatures.js";
+import { wins } from "./taming.js";
 import { consume, touch } from "./touch.js";
 
 export const FOLLOW = 0, SIT = 1, WILD = 2;
@@ -95,13 +96,14 @@ export function tame(state, player, mode = state.kind.sits === false ? FOLLOW : 
   else welcome(player, pet, k.hint);
 }
 
-function offer(state, player, item) {
+/** Er hält einem Wilden sein Lieblingsfutter hin (Proben rufen es selbst). */
+export function offer(state, player, item) {
   const { pet, kind: k } = state;
   if (k.refuses?.(state, player)) return undefined;
   if (k.shy && !player.isSneaking) return k.shy(state, player);
   consume(player);
   nibble(state, item.typeId);
-  if (chance(1 / k.chance)) return tame(state, player);
+  if (wins(pet, player, k.chance)) return tame(state, player);
   feelings(pet, false);
   return k.refused?.(state, player);
 }

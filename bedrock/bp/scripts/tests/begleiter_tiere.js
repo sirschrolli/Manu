@@ -233,20 +233,20 @@ probe("Gaben der Begleiter", async ({ ok, equal, player, dimension, at, wait }) 
   save();
   hound.beast.remove();
   hold();
-  // ---- Wolf: fünf bis zehn Knochen, dann steht er im Buch der Gefährten
+  // ---- Wolf: zehn bis zwanzig Knochen (seit Java 1.1), dann steht er im Buch der Gefährten
   const wolf = dimension.spawnEntity("minecraft:wolf", { x: -11.5, y: at.y, z: -13.5 });
   wolf.triggerEvent("minecraft:ageable_grow_up");
   wolf.addEffect("slowness", 600, { amplifier: 10 });
   await wait(3);
   me.teleport({ x: -13.5, y: at.y, z: -13.5 });
-  hold("minecraft:bone", 16);
+  hold("minecraft:bone", 26);
   let bones = 0;
   // (ein simulierter Spieler tippt nur auf dem Weg des Spiels: Dort zähmt schon jeder dritte Knochen)
-  for (; bones < 14 && !wolf.hasComponent("minecraft:is_tamed"); bones++) {
+  for (; bones < 24 && !wolf.hasComponent("minecraft:is_tamed"); bones++) {
     giveBone(wolf, me);
     await wait(3);
   }
-  ok(wolf.hasComponent("minecraft:is_tamed") && bones >= 5 && bones <= 10 && count("minecraft:bone") === 16 - bones, `Wolf: nach ${bones} Knochen ${wolf.hasComponent("minecraft:is_tamed") ? "zahm" : "wild"}, übrig ${count("minecraft:bone")}`);
+  ok(wolf.hasComponent("minecraft:is_tamed") && bones >= 10 && bones <= 20 && count("minecraft:bone") === 26 - bones, `Wolf: nach ${bones} Knochen ${wolf.hasComponent("minecraft:is_tamed") ? "zahm" : "wild"}, übrig ${count("minecraft:bone")}`);
   ok(ownerId(wolf) === me.id && companionsOf(me).some(([key]) => key === wolf.id), "Wolf: steht nicht bei den Gefährten");
   wolf.remove();
   hold();

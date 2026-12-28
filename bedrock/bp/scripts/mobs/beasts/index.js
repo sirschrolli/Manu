@@ -9,6 +9,7 @@ import "./basilisk.js";
 import "./statue.js";
 import "./kobold.js";
 import "./burrows.js";
+import "./lairs.js";
 import "./centaur.js";
 import "./fae.js";
 import "./star_ray.js";

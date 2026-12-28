@@ -4,7 +4,8 @@ import { ask } from "../core/bus.js";
 import { stat } from "../core/stats.js";
 import { release, under, visitOf } from "../dungeon/banes.js";
 import { crumble, tire } from "../dungeon/curses/body.js";
-import { burn, halve, mimic, open, tapBarrel } from "../dungeon/curses/chests.js";
+import { burn, halve, mimic, open, stray, tapBarrel } from "../dungeon/curses/chests.js";
+import { holds } from "../dungeon/loot.js";
 import { lurk, snatch, steal } from "../dungeon/curses/haunts.js";
 import { drank, rewind } from "../dungeon/curses/magic.js";
 import { drop, floodRoom, hexed, nicheDoor, plate, pull, shift } from "../dungeon/curses/place.js";
@@ -202,7 +203,8 @@ probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
 
   // ---- Truhen
   const chest = await (async () => {
-    const at = { x: Math.floor(here.x) + 1, y: Math.floor(here.y), z: Math.floor(here.z) + 1 };
+    // (nicht gerade dort, wo auch ohne Fluch eine Mimik steht)
+    const at = [0, 1, 2].map(k => ({ x: Math.floor(here.x) + 1 + k, y: Math.floor(here.y), z: Math.floor(here.z) + 1 })).find(spot => !stray(spot));
     dimension.setBlockType(at, "minecraft:chest");
     await wait(2);
     return at;
@@ -246,6 +248,26 @@ probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
   await wait(4);
   ok(dimension.getEntities({ location: here, maxDistance: 10, type: "minecraft:item" }).some(e => marked(e.getComponent("minecraft:item").itemStack)), "Die Mimik gibt keine Dungeonbeute her");
   for (const item of dimension.getEntities({ location: here, maxDistance: 12, type: "minecraft:item" })) item.remove();
+  // ---- Auch ohne den Fluch ist jede zwölfte Truhe eine Mimik – nur die nicht, die ein Gewölbeschlüssel geöffnet hat
+  await curse("GREED");
+  const cells = [];
+  for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) cells.push({ x: Math.floor(here.x) + dx, y: Math.floor(here.y), z: Math.floor(here.z) + dz });
+  const lone = cells.find(spot => stray(spot) && dimension.getBlock(spot)?.isAir), plain = cells.find(spot => mimic(spot) && !stray(spot) && dimension.getBlock(spot)?.isAir);
+  if (ok(lone && plain, "kein Platz für eine Mimik ohne Fluch")) {
+    const put = async spot => (dimension.setBlockType(spot, "minecraft:chest"), await wait(2), fresh(), dimension.getBlock(spot));
+    equal(open(me, await put(plain), undefined, now), false, "Ohne den Fluch beißt auch, was nur mit ihm eine Mimik wäre");
+    dimension.setBlockType(plain, "minecraft:air");
+    equal(open(me, await put(lone), undefined, now), true, "Ohne den Fluch ist die zwölfte Truhe keine Mimik");
+    const [quiet] = dimension.getEntities({ location: here, maxDistance: 10, type: `${OWN}mimic` });
+    ok(quiet && dimension.getBlock(lone)?.isAir, "keine Mimik ohne Fluch");
+    quiet?.remove();
+    const loot = dungeon.data.loot;
+    dungeon.data.loot = { ...loot };
+    holds(dungeon, lone, "dungeon_locked");
+    equal(open(me, await put(lone), undefined, now), false, "Die Truhe aus dem Gewölbe wird zur Mimik");
+    dungeon.data.loot = loot;
+    dimension.setBlockType(lone, "minecraft:air");
+  }
   dimension.setBlockType(beast, "minecraft:barrel");
   me.teleport(here);
   await curse("LIVING_BARRELS");

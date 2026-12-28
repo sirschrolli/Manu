@@ -54,9 +54,10 @@ probe("Reittiere", async ({ ok, equal, player, dimension, at, wait }) => {
     hold();
     await tap(beast);
     ok(ridingOn(me)?.id === beast.id, `${name}: wild kann man nicht aufsitzen`);
-    taming.tameToPlayer(true, me);
-    await wait(3);
+    // (wer oben sitzt, muss es sich siebenmal verdienen, zaehmen.js: Hier wird es ihm geschenkt)
     beast.getComponent("minecraft:rideable").ejectRiders();
+    await wait(3);
+    taming.tameToPlayer(true, me);
     await wait(3);
     ok(beast.hasComponent("minecraft:is_tamed") && ownerId(beast) === me.id && companionsOf(me).some(([key]) => key === beast.id), `${name}: zahm, aber niemandes Gefährte`);
     beast.teleport({ x: 0.5, y: at.y, z: -11.5 }, { rotation: { x: 0, y: 0 } });

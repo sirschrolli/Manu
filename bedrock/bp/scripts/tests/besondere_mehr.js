@@ -98,7 +98,9 @@ probe("Meer, Beute und Boden", async ({ ok, player, dimension, at, wait }) => {
   me.teleport({ x: x + 0.5, y, z: z + 0.5 }, { rotation: { x: 0, y: 0 } });
   await until(() => dimension.getSkyLightLevel(me.location) === 0, 200, 10);
   let kobold;
-  job(emerge(me, made => void (kobold = made)));
+  job(function* () {
+    kobold = yield* emerge(me);
+  }());
   await until(() => kobold, 80);
   const view = me.getViewDirection(), way = kobold?.isValid && { x: kobold.location.x - me.location.x, z: kobold.location.z - me.location.z };
   ok(way && (way.x * view.x + way.z * view.z) / Math.hypot(way.x, way.z) < 0.4, `ein Kobold gräbt sich hinter dem Rücken heraus (Licht ${dimension.getSkyLightLevel(me.location)})`);

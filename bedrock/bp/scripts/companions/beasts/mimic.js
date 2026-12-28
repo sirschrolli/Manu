@@ -73,6 +73,13 @@ export function rise(dimension, at, { loot, yaw = 0, victim } = {}) {
   return mimic;
 }
 
+/** Stellt eine wilde als Truhe hin, nach dieser Seite gewandt (mobs/beasts/lairs.js). */
+export function lie(dimension, at, yaw) {
+  const mimic = dimension.spawnEntity(MIMIC, at, { initialRotation: yaw });
+  creatureOf(mimic).faces = yaw;
+  return mimic;
+}
+
 /** Wer den Talisman der Wahrheit trägt, sieht es zwischen Deckel und Kasten rot schimmern. */
 function shimmer(mimic) {
   const front = facing(mimic.getRotation().y), seam = { x: mimic.location.x + front.x * 0.46, y: mimic.location.y + 0.57, z: mimic.location.z + front.z * 0.46 };
@@ -144,7 +151,7 @@ pet(MIMIC, {
   spawn(state) {
     later(1, () => {
       if (!state.pet.isValid || state.risen || awake(state.pet)) return;
-      state.pet.setRotation({ x: 0, y: randInt(0, 3) * 90 });
+      state.pet.setRotation({ x: 0, y: state.faces ?? randInt(0, 3) * 90 });
       settle(state);
     }, "Mimik");
   },

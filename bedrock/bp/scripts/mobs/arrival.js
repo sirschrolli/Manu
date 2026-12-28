@@ -25,8 +25,8 @@ export function arrived(entity) {
   for (const fn of greeters.get(entity.typeId) ?? []) guard("Ankunft", fn)(entity);
 }
 
-/** Wie viele seiner Art sind im Umkreis (es selbst nicht mitgezählt)? */
-const others = (entity, radius) => entity.dimension.getEntities({ type: entity.typeId, location: entity.location, maxDistance: radius }).length - 1;
+/** Wie viele wilde seiner Art sind im Umkreis (es selbst nicht mitgezählt)? Eine zahme Mimik an jemandes Seite hält keine wilde fern. */
+const others = (entity, radius) => entity.dimension.getEntities({ type: entity.typeId, location: entity.location, maxDistance: radius }).filter(e => e.id !== entity.id && !e.hasComponent("minecraft:is_tamed")).length;
 
 function blocks(entity, reach, from, to, test) {
   const { x, y, z } = entity.location;

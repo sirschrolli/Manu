@@ -1,14 +1,15 @@
-// Der Sternenrochen der Leere: Er zieht friedlich seine Bögen und flieht, wenn man ihn trifft. Mit Leerenblüten gefüttert fasst er Vertrauen (jede dritte)
+// Der Sternenrochen der Leere: Er zieht friedlich seine Bögen und flieht, wenn man ihn trifft. Mit Leerenblüten gefüttert fasst er Vertrauen (im Mittel nach neun)
 // und trägt seinen Freund durch die Leere: Der Blick lenkt, Springen steigt, Ducken sinkt (companions/ride.js). Verletzt heilt ihn eine Blüte.
 import { feelings, bond, isTame, nameOf, ownerName, owns } from "../../companions/bond.js";
 import { flyingMount, passengers } from "../../companions/ride.js";
+import { wins } from "../../companions/taming.js";
 import { consume, touch } from "../../companions/touch.js";
 import { pose } from "../../core/body.js";
 import { emit } from "../../core/bus.js";
 import { heal, health } from "../../core/combat.js";
 import { kind } from "../../core/kinds.js";
 import { actionbar, t } from "../../core/text.js";
-import { chance, clamp, norm, sub } from "../../core/vec.js";
+import { clamp, norm, sub } from "../../core/vec.js";
 import { own } from "../fx.js";
 import { drift, halt } from "./lib.js";
 
@@ -22,7 +23,7 @@ touch(RAY, [
     run({ entity, player }) {
       consume(player);
       if (isTame(entity)) return heal(entity, 8, { plain: true }), feelings(entity, true);
-      if (!chance(1 / 3)) return feelings(entity, false);
+      if (!wins(entity, player, 3)) return feelings(entity, false);
       bond(entity, player);
       entity.triggerEvent("kaw:be_tame");
       halt(entity);

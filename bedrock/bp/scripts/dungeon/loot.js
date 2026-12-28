@@ -172,6 +172,11 @@ const HOARD = new Map([[Kind.TREASURE, "dungeon_treasure"], [Kind.ALTAR, "dungeo
 const usual = room => HOARD.get(room?.kind) ?? "dungeon_room";
 /** Aus welcher Tabelle die Truhe an diesem Ort zieht: Meist verrät es ihr Raum, sonst steht es beim Dungeon (die hinter dem Drehregal einer Bibliothek, die auf einer Empore). */
 export const tableAt = (dungeon, room, at) => dungeon.data.loot?.[key(at)] ?? usual(room);
+/** Merkt sich, dass in dieser Truhe etwas anderes liegt als in ihrem Raum sonst. */
+export function holds(dungeon, at, kind) {
+  (dungeon.data.loot ??= {})[key(at)] = kind;
+  dungeon.save();
+}
 
 /** Füllt eine frisch gesetzte Truhe. `chest`: { at, loot }. */
 export function fillChest(dungeon, room, { at, loot }) {

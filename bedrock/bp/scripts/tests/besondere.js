@@ -285,7 +285,7 @@ probe("Eigenheiten der besonderen Wesen", async ({ ok, equal, player, dimension,
   ray.remove();
   await wait(4);
 
-  // --- Kobold: nimmt die Fackel, greift in die Tasche, lässt im Tod alles fallen
+  // --- Kobold: nimmt die Fackel, wenn keiner nah ist, und lässt im Tod alles fallen (wie er rennt und im Vorbeirennen in die Tasche greift: tiefe.js)
   me.teleport({ x: spot.x - 14, y: spot.y, z: spot.z }, { rotation: { x: 0, y: 90 } });
   const torch = dimension.getBlock({ x: at.x + 8, y: at.y, z: at.z });
   torch.setType("minecraft:torch");
@@ -296,15 +296,6 @@ probe("Eigenheiten der besonderen Wesen", async ({ ok, equal, player, dimension,
   if (mob.isValid) mob.kill();
   await wait(4);
   ok(dimension.getEntities({ type: "minecraft:item", location: spot, maxDistance: 24 }).some(e => e.getComponent("minecraft:item").itemStack.typeId === "minecraft:torch"), "im Tod gibt er sie zurück");
-  const bag = me.getComponent("minecraft:inventory").container;
-  bag.setItem(9, new ItemStack("minecraft:coal", 20));
-  mob = summon("kobold", -9);
-  me.teleport(spot, { rotation: { x: 0, y: -90 } });
-  log = [];
-  const took = await until(() => (bag.getItem(9)?.amount ?? 0) < 20, 500, 4);
-  await wait(3);
-  ok(took && log.some(h => h.to === me.id && h.by === mob.id), `der Kobold greift in die Tasche (${took} T) und zwickt`);
-  if (mob.isValid) mob.remove();
   for (const e of dimension.getEntities({ type: "minecraft:item", location: spot, maxDistance: 24 })) e.remove();
   world.setTimeOfDay(time);
 }, { seconds: 120 });

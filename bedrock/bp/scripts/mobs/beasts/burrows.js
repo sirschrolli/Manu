@@ -1,61 +1,48 @@
-// Woher Kobolde kommen (3.4.2): Wer lange genug in der Tiefe zu tun hat, hinter dem gräbt sich ab und zu einer aus dem Boden – nie, wo man hinsieht,
-// nie auf Gebautem und nur, wo er auch bis zu ihm käme.
-import { world } from "@minecraft/server";
-import { everyone } from "../../core/everyone.js";
-import { all } from "../../core/kinds.js";
-import { clear } from "../../core/ray.js";
-import { every, job } from "../../core/time.js";
-import { dist, facing } from "../../core/vec.js";
-import { search, standNear } from "../../core/walk.js";
-import { valid } from "../foes.js";
+// Woher Kobolde kommen (3.4.2): Wer unter Tage unterwegs ist – in Höhlen wie in den Gängen, die er selbst gräbt, auch hell erleuchtet –, bei dem wühlt sich mitunter ein Kobold aus dem Gestein,
+// ein paar Schritte hinter ihm, wo er gerade nicht hinsieht. Seit Java 1.1 im Mittel gut alle vier Minuten (vorher alle sieben), aber nur, solange man wirklich unterwegs ist (depths.js), nie auf
+// Gebautem, nie, wenn schon einer in der Nähe ist, und nur, wo er auch bis zu einem käme.
+import { reachable } from "../../core/walk.js";
+import { dist, rand } from "../../core/vec.js";
+import { encounters, floor, Pace, sees } from "./depths.js";
 import { digUp } from "./kobold.js";
 
-const SETTLE = 1200, CHECK = 600, ODDS = 8, PAUSE = 3600, CROWD = 40, LOW = 56;
-const NATURAL = /^minecraft:(stone|granite|diorite|andesite|tuff|calcite|deepslate|dirt|coarse_dirt|dirt_with_roots|podzol|mud|gravel|sand|red_sand|cobblestone|mossy_cobblestone|cobbled_deepslate|moss_block|dripstone_block)$|_ore$/;
-/** Spieler -> { below: so lange ist er schon unten, rest: so lange kommt keiner mehr } */
-const states = new Map();
+const KOBOLD = "kingdomsatwar:kobold";
+/** In diesem Umkreis darf noch kein Kobold sein; so weit weg kommt er heraus. */
+const CROWD = 40, NEAR = 6, FAR = 13;
+const crowded = (player, crowd) => player.dimension.getEntities({ type: KOBOLD, location: player.location, maxDistance: crowd }).length > 0;
 
-const dark = (dimension, at) => {
-  try {
-    return dimension.getSkyLightLevel(at) === 0;
-  } catch {
-    return false;
+/** Mischt eine Liste. */
+export function shuffled(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
   }
-};
-export const underground = player => player.location.y <= LOW && player.dimension.id === "minecraft:overworld" && valid(player) && dark(player.dimension, player.getHeadLocation());
-
-/** Sucht einen Platz hinter dem Rücken des Spielers (sonst neben ihm) und lässt dort einen Kobold heraus. */
-export function* emerge(player, then) {
-  const { dimension } = player, at = player.location, back = player.getRotation().y + 180, eye = player.getHeadLocation(), view = player.getViewDirection();
-  for (let i = 0; i < 24; i++) {
-    const way = facing(back + (Math.random() - 0.5) * (i < 14 ? 150 : 300)), far = 6 + Math.random() * 7;
-    const spot = standNear(dimension, { x: at.x + way.x * far, y: at.y, z: at.z + way.z * far }, { to: 1, up: 3, down: 3 });
-    yield;
-    if (!spot || !player.isValid || dist(spot, at) < 5 || !dark(dimension, { ...spot, y: spot.y + 0.5 })) continue;
-    if (!NATURAL.test(dimension.getBlock({ x: spot.x, y: spot.y - 0.5, z: spot.z })?.typeId ?? "")) continue;
-    const to = { x: spot.x - eye.x, y: spot.y + 0.5 - eye.y, z: spot.z - eye.z }, len = Math.hypot(to.x, to.y, to.z);
-    if ((to.x * view.x + to.y * view.y + to.z * view.z) / len > 0.35 && clear(dimension, eye, { ...spot, y: spot.y + 0.5 })) continue;
-    const path = yield* search(dimension, spot, at, { reach: 2, limit: 500 });
-    if (!path.reached || !player.isValid) continue;
-    then?.(digUp(dimension, spot, back));
-    return;
-  }
+  return list;
 }
 
-every(20, () => {
-  for (const player of everyone()) {
-    if (!player.isValid) continue;
-    let state = states.get(player.id);
-    if (!state) states.set(player.id, (state = { below: 0, rest: 0 }));
-    if (state.rest > 0) state.rest -= 20;
-    if (!underground(player)) {
-      state.below = 0;
-      continue;
-    }
-    state.below += 20;
-    if (state.below < SETTLE || state.rest > 0 || state.below % CHECK || Math.random() * ODDS >= 1 || !world.gameRules.doMobSpawning || world.getDifficulty() === "Peaceful") continue;
-    if (all("kingdomsatwar:kobold").some(e => dist(e.location, player.location) < CROWD)) continue;
-    job(emerge(player, () => void (state.rest = PAUSE)), "Kobold gräbt sich heraus");
+/**
+ * Lässt bei einem Spieler einen Kobold aus dem Boden kommen und gibt ihn zurück (nichts: Es ist schon einer da, oder es findet sich kein Fleck) – sechs bis dreizehn Schritte entfernt, wo er
+ * nicht hinsieht, am liebsten hinter ihm. In einem schmalen Gang ist es so der Fleck hinter einem.
+ */
+export function* emerge(player, crowd = CROWD) {
+  const { dimension } = player, home = { ...player.location };
+  if (crowded(player, crowd)) return undefined;
+  const behind = [], aside = [], view = player.getViewDirection();
+  // (nur, wohin man zu Fuß käme: nicht in eine abgeschlossene Blase im Fels)
+  for (const spot of yield* reachable(dimension, home, { far: 24, limit: 700 })) {
+    const x = spot.x - Math.floor(home.x), z = spot.z - Math.floor(home.z), square = x * x + z * z;
+    if (square >= NEAR * NEAR && square <= FAR * FAR && Math.abs(spot.y - home.y) <= 3.5) (view.x * x + view.z * z < 0 ? behind : aside).push(spot);
   }
-}, "Kobolde");
-world.afterEvents.playerLeave.subscribe(({ playerId }) => states.delete(playerId));
+  let looks = 0;
+  for (const spot of [...shuffled(behind), ...shuffled(aside)]) {
+    if (++looks % 8 === 0) yield;
+    if (!player.isValid || player.dimension.id !== dimension.id || looks > 160) return undefined;
+    if (!floor(dimension, spot) || sees(player, spot) || dist(player.location, spot) < NEAR - 1) continue;
+    return crowded(player, crowd) ? undefined : digUp(dimension, { x: spot.x + 0.5, y: spot.y, z: spot.z + 0.5 }, rand(0, 360));
+  }
+  return undefined;
+}
+
+/** Erst nach vierzig Sekunden unterwegs, dann alle zwanzig eins zu fünf, danach zweieinhalb Minuten Ruhe: im Mittel gut vier Minuten. */
+export const pace = () => new Pace(40, 20, 5, 150);
+encounters("Kobolde", pace, emerge);

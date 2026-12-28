@@ -11,6 +11,7 @@
 //   walking(wesen)           geht er gerade?
 //   seen(dimension, ort)     könnte es ein Spieler sehen?
 //   standNear(dimension, ort, { from, to })   ein freier Platz zum Stehen in der Nähe
+//   escape(dimension, von, vor)   der Weg fort von jemandem (für `walkAlong`), reachable(dimension, von)   wohin man von hier überall käme
 //   changed(dimension, ort)  hier hat ein Script einen Block gesetzt (sonst weiß es die Wegsuche erst nach ein paar Sekunden)
 //
 // Das Wesen braucht im Verhalten "minecraft:variable_max_auto_step" mit 1.3 (dann steigt es über ganze Blöcke, auch aus Schlamm oder Schnee, ohne zu springen – und
@@ -365,19 +366,95 @@ export function* search(dimension, from, to, { reach = 1, up = 1.6, limit = LIMI
       if (flat > 0 && clear(ground.kind(x + dx, y, z + dz))) visit(x + dx, y, z + dz, cost + flat * 1.414, node);
     }
   }
+  const points = trace(ground, best);
+  if (reached && best.x === gx && best.z === gz) {                         // die letzten Zentimeter genau
+    const end = points[points.length - 1];
+    if (!end.gate && !end.climb) [end.x, end.z] = [gx + Math.max(0.3, Math.min(0.7, to.x - gx)), gz + Math.max(0.3, Math.min(0.7, to.z - gz))];
+  }
+  return { points: shorten(ground, points), reached, steps };
+}
+/** Der Weg bis zu diesem Platz, vom Anfang an. */
+function trace(ground, end) {
   const points = [];
-  for (let node = best; node; node = node.parent) {
+  for (let node = end; node; node = node.parent) {
     const kind = ground.kind(node.x, node.y, node.z);
     points.unshift({ x: node.x + 0.5, y: node.y + ground.lift(node.x, node.y, node.z), z: node.z + 0.5, climb: kind === CLIMB, gate: kind === DOOR || kind === GATE,
       plain: clear(kind) && ground.kind(node.x, node.y - 1, node.z) !== FIELD, snow: kind === SNOW, low: !ground.open(node.x, node.y + 2, node.z) });
   }
   // Unter ein niedriges Dach oder darunter hervor, und es liegt Schnee: Dort wird gefegt
   for (let i = 1; i < points.length; i++) points[i].sweep = (points[i].snow || points[i - 1].snow) && (points[i].low || points[i - 1].low);
-  if (reached && best.x === gx && best.z === gz) {                         // die letzten Zentimeter genau
-    const end = points[points.length - 1];
-    if (!end.gate && !end.climb) [end.x, end.z] = [gx + Math.max(0.3, Math.min(0.7, to.x - gx)), gz + Math.max(0.3, Math.min(0.7, to.z - gz))];
+  return points;
+}
+
+// ------------------------------------------------------------------------------------------- Fort von hier – und wohin man von hier aus überall käme
+/** `visit(x, y, z, cost)` für jeden Platz, auf den man von hier mit einem Schritt kommt: eben, einen Block hinauf, höchstens `drop` hinunter. */
+function around(ground, { x, y, z }, drop, visit) {
+  const lift = ground.lift(x, y, z), roof = ground.open(x, y + 2, z);
+  for (const [dx, dz] of SIDES) {
+    const nx = x + dx, nz = z + dz, flat = ground.cost(nx, y, nz);
+    if (flat > 0) {
+      if (ground.lift(nx, y, nz) - lift <= 0.6) visit(nx, y, nz, flat);
+      continue;
+    }
+    const above = roof ? ground.cost(nx, y + 1, nz) : 0;
+    if (above > 0 && 1 + ground.lift(nx, y + 1, nz) - lift <= 1.07) {
+      visit(nx, y + 1, nz, above + 0.6);
+      continue;
+    }
+    if (!ground.open(nx, y, nz) || !ground.open(nx, y + 1, nz)) continue;
+    for (let down = 1; down <= drop; down++) {
+      const low = ground.cost(nx, y - down, nz);
+      if (low > 0 && ground.kind(nx, y - down - 1, nz) !== FIELD) visit(nx, y - down, nz, low + down);
+      if (low > 0 || !ground.open(nx, y - down, nz)) break;
+    }
   }
-  return { points: shorten(ground, points), reached, steps };
+}
+const cellOf = (ground, from) => {
+  const cell = [Math.floor(from.x), Math.floor(from.y + 0.05), Math.floor(from.z)];
+  return ground.cost(...cell) ? cell : footing(ground, from) ?? cell;
+};
+
+/**
+ * Der Weg fort von `danger`. Statt eines Ziels sucht er den Platz, an dem er am weitesten von ihr weg wäre, ohne dass der Weg dicht an ihr vorbeiführt; nur in der Sackgasse bleibt
+ * der. Auch im schmalen Gang findet er so immer einen. Ein Generator wie `search`; Ergebnis: Stehplätze für `walkAlong` (leer: Er kann keinen Schritt tun).
+ */
+export function* escape(dimension, from, danger, { far = 15, limit = 200 } = {}) {
+  const ground = new Ground(dimension), away = (x, y, z) => Math.hypot(x + 0.5 - danger.x, y - danger.y, z + 0.5 - danger.z);
+  const [x, y, z] = cellOf(ground, from), start = away(x, y, z), known = new Set([code(x, y, z)]), heap = new Heap();
+  heap.push({ x, y, z, cost: 0, long: 0, near: Infinity, parent: null }, 0);
+  let best, top = -Infinity, steps = 0;
+  while (heap.items.length) {
+    const node = heap.pop();
+    if (node.worth > top) [best, top] = [node, node.worth];
+    if (node.gain >= far || ++steps > limit) break;
+    if (steps % BREATH === 0) yield;
+    around(ground, node, 3, (nx, ny, nz, step) => {
+      const key = code(nx, ny, nz);
+      if (known.has(key)) return;
+      known.add(key);
+      const gone = away(nx, ny, nz), near = Math.min(node.near, gone), long = node.long + 1, cost = node.cost + step, value = gone + Math.min(near, 8);
+      // (nur ein, zwei Schritte weit lohnt es nicht: In die Enge getrieben, träte er sonst auf der Stelle, statt hin und her zu rennen)
+      heap.push({ x: nx, y: ny, z: nz, cost, long, near, parent: node, gain: gone - start, worth: value - Math.max(0, 4 - long) * 3 }, cost * 0.3 - value);
+    });
+  }
+  return best ? shorten(ground, trace(ground, best)) : [];
+}
+
+/** Alle Plätze, auf die man von hier aus zu Fuß kommt und von denen man auch wieder zurückkäme, die nächsten zuerst: [{ x, y, z, long }] (höchstens `far` Schritte weit). Ein Generator wie `search`. */
+export function* reachable(dimension, from, { far = 24, limit = 900 } = {}) {
+  const ground = new Ground(dimension), [x, y, z] = cellOf(ground, from), known = new Set([code(x, y, z)]), found = [{ x, y, z, long: 0 }];
+  for (let i = 0; i < found.length && i < limit; i++) {
+    const node = found[i];
+    if (i % BREATH === BREATH - 1) yield;
+    if (node.long >= far) break;
+    around(ground, node, 1, (nx, ny, nz) => {
+      const key = code(nx, ny, nz);
+      if (known.has(key)) return;
+      known.add(key);
+      found.push({ x: nx, y: ny, z: nz, long: node.long + 1 });
+    });
+  }
+  return found;
 }
 
 /** Zieht den Weg gerade: Wo man quer über freien, ebenen Boden gehen kann, fallen die Ecken dazwischen weg. */
@@ -511,6 +588,17 @@ export function walkTo(entity, to, { speed = WALK, reach = 1, up = 1.6, jump = t
   walk.strict = strict;
   walk.asked = system.currentTick;
   return walk.lost ? "lost" : "going";
+}
+
+/** Geht einen Weg, der schon feststeht (`escape`), ohne dabei stehen zu bleiben. Gibt sein Ziel zurück; danach wie immer `walkTo` dorthin (`jump: false`). */
+export function walkAlong(entity, points, { speed = WALK, reach = 1, up = 1.6 } = {}) {
+  const { x, y, z } = points[points.length - 1], old = walks.get(entity.id), now = system.currentTick;
+  const walk = { entity, id: entity.id, to: { x, y, z }, reach, up, speed, jump: false, wait: 160, limit: LIMIT, strict: false, fields: false, index: 0, since: now, stuck: 0, tries: 0, next: now + REPLAN, turns: 0,
+    asked: now, token: ++tokens, last: old?.last, yaw: old?.yaw, watched: old?.watched };
+  walks.set(entity.id, walk);
+  tally.walks++;
+  take(walk, { points, reached: true });
+  return walk.to;
 }
 
 /** So oft (Ticks) wird höchstens neu gesucht, wenn sich das Ziel bewegt. */

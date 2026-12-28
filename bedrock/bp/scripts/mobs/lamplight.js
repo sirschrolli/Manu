@@ -17,7 +17,8 @@ const game = names => names.map(name => `minecraft:${name}`), ours = names => na
 /** Wer in Java die Dunkelheit braucht (Monster.checkMonsterSpawnRules). Schleime, Phantome, Plünderer und Lindwürmer kommen auch dort im Licht. */
 const NIGHT = new Set([
   ...game(["zombie", "zombie_villager", "zombie_villager_v2", "husk", "drowned", "skeleton", "stray", "bogged", "parched", "creeper", "spider", "cave_spider", "enderman", "witch"]),
-  ...ours(["bandit", "bandit_archer", "werewolf", "mire_shambler"]),
+  // (Kobold und Mimik seit Java 1.1: Sie gehören dort zu denselben siebzig. Ihr Gewicht ist jetzt viermal so hoch; zählten sie nicht mit, stünden hier in jeder Höhle immerzu drei)
+  ...ours(["bandit", "bandit_archer", "werewolf", "mire_shambler", "kobold", "mimic"]),
 ]);
 /** Wer zur Menge zählt: sie alle und die übrigen, die an Land umgehen. (Ertrunkene haben ihr eigenes Maß: das Wasser.) */
 const CROWD = new Set([...NIGHT, ...game(["slime", "zombie_horse", "camel_husk", "frostbite"]), ...ours(["yeti", "bone_caller", "scarab"])]);
