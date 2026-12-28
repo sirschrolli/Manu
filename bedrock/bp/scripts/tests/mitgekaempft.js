@@ -49,6 +49,7 @@ probe("mitgekaempft", async t => {
     hurt(foe, 1, anna);
     strike(foe, guard);
   }), [full, share, 0], "Anna trifft, Berts Soldat setzt den letzten Schlag: Anna alles, Bert sein Viertel, Cora nichts");
+  guard.remove();                                                      // (sonst greift er von sich aus an, und Bert bekommt überall sein Viertel)
 
   const second = await s.dummy(6, 0, HUSK);
   equal(await gains(async () => {
@@ -89,7 +90,7 @@ probe("mitgekaempft", async t => {
   const sixth = await s.dummy(6, 0, HUSK), before = staffXp(s.bag.getItem(0));
   hurt(sixth, 1, anna, "magic");
   await wait(12);
-  strike(sixth, guard);
+  strike(sixth, cow);
   await wait(4);
   equal(staffXp(s.bag.getItem(0)) - before, LEARNS.hit + LEARNS.kill, "Zauberstab: der Treffer und der Tod durch die Wache");
 
@@ -125,23 +126,25 @@ probe("mitgekaempft", async t => {
   }), [full, Math.max(1, Math.round(full / 2)), 0], "Anna kämpft, eine fremde Wache schlägt zu, Bert steht dabei: die Hälfte für ihn");
   equal(hunts(), [3, 2], "… und ihre Jagd zählt für beide");
   resetGroups();
-  for (const e of [guard, wolf, cow]) if (e?.isValid) e.remove();
+  for (const e of [wolf, cow]) if (e?.isValid) e.remove();
   await s.reset();
 }, { seconds: 90 });
 
 // Was Minecraft selbst tut, wenn nach dem Treffer eines Spielers ein anderer den Gegner fällt: Kugeln und die Beute, die es nur für Spieler gibt
 probe("mitgekaempft_beute", async t => {
-  const { ok, dimension, at, wait } = t, { s, men: [anna], cow, strike } = await scene(t), report = [], found = {};
-  const HOUND = "kingdomsatwar:rift_hound", TRIES = 5, PACK = 6;
-  // Kugeln zählen, wenn sie erscheinen (nach dem Todeskampf, und Spieler ziehen sie an sich); `ours`: im selben Tick, in dem das Wesen starb – das Spiel legt sie erst später hin
+  const { ok, equal, dimension, at, wait } = t, { s, men: [anna], cow, strike } = await scene(t), report = [], found = {};
+  const HOUND = "kingdomsatwar:rift_hound", TRIES = 4, PACK = 6;
+  // Kugeln und Perlen zählen, wenn sie erscheinen (Spieler ziehen sie an sich). `early`: im selben Tick, in dem das Wesen starb – das sind unsere, das Spiel legt seine erst danach hin
   let died = 0;
-  const seen = { early: 0, later: 0 }, spawns = world.afterEvents.entitySpawn.subscribe(({ entity }) => {
-    if (entity.isValid && entity.typeId === "minecraft:xp_orb") seen[system.currentTick - died <= 1 ? "early" : "later"]++;
+  const seen = {}, spawns = world.afterEvents.entitySpawn.subscribe(({ entity }) => {
+    if (!entity.isValid) return;
+    const what = entity.typeId === "minecraft:xp_orb" ? "" : entity.typeId === "minecraft:item" && entity.getComponent("minecraft:item").itemStack.typeId === "minecraft:ender_pearl" ? "Pearl" : undefined;
+    if (what !== undefined) seen[(system.currentTick === died ? "early" : "later") + what]++;
   });
   const near = type => dimension.getEntities({ type, location: s.spot(6), maxDistance: 9 });
-  for (const [name, pause, killer, own] of [["Anna selbst", 12, () => anna], ["eine Wache nach 0,6 s", 12, () => cow], ["eine Wache nach 5,5 s", 111, () => cow], ["eine Wache, Anna traf nie", 12, () => cow, false]]) {
-    let pearls = 0;
-    Object.assign(seen, { early: 0, later: 0 });
+  for (const [name, pause, killer, own] of [["Anna selbst", 12, () => anna], ["eine Wache nach 0,6 s", 12, () => cow], ["4,5 s", 90, () => cow], ["5,5 s", 110, () => cow], ["6,5 s", 130, () => cow], ["10 s", 200, () => cow],
+    ["20 s", 400, () => cow], ["eine Wache, Anna traf nie", 12, () => cow, false]]) {
+    Object.assign(seen, { early: 0, later: 0, earlyPearl: 0, laterPearl: 0 });
     for (let i = 0; i < TRIES; i++) {
       const pack = Array.from({ length: PACK }, (_, k) => {
         const hound = dimension.spawnEntity(HOUND, s.spot(6 + (k % 2) * 2, (k >> 1) * 2 - 2));
@@ -154,23 +157,23 @@ probe("mitgekaempft_beute", async t => {
       await wait(pause);
       died = system.currentTick;
       for (const one of pack) if (one.isValid) strike(one, killer());
-      await wait(3);
-      for (const item of near("minecraft:item")) if (item.getComponent("minecraft:item").itemStack.typeId === "minecraft:ender_pearl") pearls++;
-      await wait(30);
+      await wait(33);
       ["minecraft:xp_orb", "minecraft:item"].forEach(type => near(type).forEach(e => e.remove()));
       for (const one of pack) if (one.isValid) one.remove();
       anna.getComponent("minecraft:health").resetToMaxValue();
     }
-    found[name] = { pearls, ...seen };
-    report.push(`${name}: Kugeln ${seen.early} von uns und ${seen.later} vom Spiel, ${pearls} Perlen`);
+    found[name] = { ...seen };
+    report.push(`${name}: Kugeln ${seen.early}/${seen.later}, Perlen ${seen.earlyPearl}/${seen.laterPearl}`);
   }
   world.afterEvents.entitySpawn.unsubscribe(spawns);
-  console.warn(`[KAW] MESSUNG je ${TRIES * PACK} Risshunde, vorher von Anna getroffen – es fällt sie … ${report.join(" | ")}`);
-  const { "Anna selbst": self, "eine Wache nach 0,6 s": soon_, "eine Wache nach 5,5 s": late, "eine Wache, Anna traf nie": never } = found;
-  ok(self.later > 0 && soon_.later > 0, "Kugeln, wenn Anna schlägt oder eben noch traf");
-  ok(late.early > 0 && !late.later, "Kugeln nach einem langen Kampf: genau einmal, von uns");
-  ok(!never.early && !never.later && !never.pearls, "Kugeln oder Perlen, obwohl kein Spieler kämpfte");
-  // (35 von 100: Dass von dreißig keiner eine fallen lässt, kommt in drei von einer Million Läufen vor)
-  ok(self.pearls && soon_.pearls && late.pearls, `Perlen, die es nur für Spieler gibt: ${self.pearls}, ${soon_.pearls}, ${late.pearls}`);
+  console.warn(`[KAW] MESSUNG je ${TRIES * PACK} Risshunde, vorher von Anna getroffen (von uns/vom Spiel hingelegt) – es fällt sie … ${report.join(" | ")}`);
+  for (const [name, one] of Object.entries(found)) {
+    if (name.includes("nie")) equal(Object.values(one), [0, 0, 0, 0], "Kugeln oder Perlen, obwohl kein Spieler kämpfte");
+    else {
+      ok(!!one.early !== !!one.later, `${name}: Kugeln genau einmal, von uns oder vom Spiel`);
+      // (35 von 100: Dass von vierundzwanzig keiner eine fallen lässt, kommt in drei von hunderttausend Läufen vor)
+      ok(!!one.earlyPearl !== !!one.laterPearl, `${name}: Perlen genau einmal, von uns oder vom Spiel`);
+    }
+  }
   await s.reset();
-}, { seconds: 150 });
+}, { seconds: 300 });

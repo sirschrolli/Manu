@@ -229,7 +229,7 @@ function treat(victors, victim, { life, lord } = {}) {
   const xp = heads.length ? ask("kill_xp", { entity: victim, life }, 0) : 0;
   if (!(xp > 0)) return;
   const done = new Set(victors.map(player => player.id));
-  for (const mate of heads.flatMap(matesNear)) {
+  for (const mate of heads.flatMap(head => matesNear(head))) {
     if (done.has(mate.id)) continue;
     done.add(mate.id);
     emit("hero_xp", { player: mate, amount: Math.max(1, Math.round(xp * SHARE)), reason: "friend" });

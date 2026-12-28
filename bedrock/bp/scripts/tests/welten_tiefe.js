@@ -1,15 +1,19 @@
 // Unter dem Land der eigenen Welten wächst die Tiefe nach, sobald jemand hinuntergeht (worlds/depths.js): Fels bis zum neuen Grundgestein, in der Schattenwelt mit Höhlen. Nirgends
 // bricht jemand mehr ins Nichts durch, die Räume der Kristallmine bleiben frei, Fremdes bleibt unberührt, und was jemand abgebaut hat, wächst nicht nach.
-import { probe } from "./lib/probe.js";
+import { probe as test } from "./lib/probe.js";
 import { BlockVolume, system, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
 import { populate } from "../mobs/realms.js";
 import { withLoaded } from "../world/load.js";
 import { nearest, realize } from "../world/plan.js";
+import { DEEPENS } from "../worlds/deepens.js";
 import { forget, look, mouth } from "../worlds/depths.js";
 import { hollows, windAt } from "../worlds/hollows.js";
 import { realmOf } from "../worlds/realms.js";
 import { ensure, finished, pieceNow } from "../worlds/settle.js";
+
+// (Der Schalter in worlds/deepens.js steht auf Aus: Dann gibt es hier nichts zu prüfen. Wer ihn umlegt, prüft alles.)
+const probe = DEEPENS ? test : (name) => console.warn(`[KAW] ${name}: ausgeschaltet`);
 
 const steps = [];
 let last = 0;

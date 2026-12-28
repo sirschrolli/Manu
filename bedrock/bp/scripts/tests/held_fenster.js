@@ -112,7 +112,7 @@ probe("Held: Baumfenster", async ({ ok, equal, player, wait }) => {
   await openHub(me);
   ok(path.length === 3 && path[0].includes("kaw.hub.title") && path[1].includes("tree.title") && path[2] === path[0], `Hauptmenü, Baum, zurück: ${path}`);
   path.length = 0;
-  way.push(b => b.findIndex(x => JSON.stringify(x.text ?? "").includes("accessories.title")), () => SINGLE + 5);
+  way.push(b => b.findIndex(x => JSON.stringify(x.text ?? "").includes("accessories.title")), b => b.findIndex(x => JSON.stringify(x.text ?? "").includes("kaw.hero.back")));
   await openHub(me);
   ok(path.length === 3 && path[1].includes("accessories.title") && path[2] === path[0], `Hauptmenü, Zubehör, zurück: ${path}`);
   // kennt ein Gerät die Zeichnung nicht, stellt der oberste Knopf auf die Listen um
@@ -250,7 +250,7 @@ probe("Held: Hauptmenü, Einstellungen, Größe der Fenster", async ({ ok, equal
   // Was dort als Griff steht, muss stimmen: Zahl der Chronik, 1 (Held), 2 (Fähigkeiten)
   me.getComponent("inventory").container.setItem(8, new ItemStack("kingdomsatwar:chronicle"));
   const page = JSON.stringify((await click(openHub, "kaw.hero.keys.tile"))[1]?.body ?? ""), wheel = (await click(openHub, 1, 2))[2];
-  equal([page.includes("kaw.hero.keys.wheel"), page.includes("9, 1, 2"), page.includes("fish_book.title"), JSON.stringify(wheel?.title ?? "").includes("character.tab.abilities")], [true, true, true, true],
+  equal([page.includes("kaw.hero.keys.wheel"), page.includes("9, 1, 2"), page.includes("fish_book.title"), JSON.stringify(wheel?.buttons ?? []).includes("kaw.hero.abilities.round")], [true, true, true, true],
     "die Tastenseite nennt das Fähigkeitenrad und das Fischbuch, und 9, 1, 2 öffnet das Rad");
   equal(hub.buttons.filter(b => b.run && !b.icon).length, 0, "jede Kachel hat ein Bild");
   // Ein Gefährte, der gerade fort ist: zwei Zeilen Text, darum hängt sein Bild daneben

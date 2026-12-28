@@ -220,7 +220,9 @@ probe("zauber_schaetze", async ({ ok, equal, player, dimension, at, wait }) => {
   const chest = dimension.getBlock(spot).getComponent("minecraft:inventory").container, bare = [], strange = [], seen = new Set();
   for (const [tables, ids] of HOARDS) {
     const met = new Set();
-    for (const table of tables) {
+    // (fehlt am Ende noch eine, kommt die letzte Truhe höchstens dreimal wieder dran: Eine seltene bleibt unter dreißig Büchern schon einmal aus)
+    for (let n = 0; n < tables.length + 3 && (n < tables.length || ids.some(id => !met.has(id))); n++) {
+      const table = tables[Math.min(n, tables.length - 1)];
       // so oft gefüllt, bis dreißig Bücher daraus kamen (höchstens vierhundertmal; die Grabesruhe ist selten)
       let books = 0, fills = 0;
       bag.clearAll();
