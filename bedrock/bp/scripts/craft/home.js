@@ -131,14 +131,19 @@ function gain(player, at, experience) {
 
 // ------------------------------------------------------------------------------------------- Fenster
 const gameName = d => t(`kitchen.kingdomsatwar.game.${d.game}`);
+/** Topf, Flamme, Pfanne, Messer: die Zeichen der vier Kochspiele */
+const gameSign = game => `textures/kaw/gui/spiel/zeichen_${Object.keys(GAMES).indexOf(game)}`;
 const where = d => t(`kitchen.kingdomsatwar.station.${d.station}`);
 /** Eine Zeile für eine Zutat: Haken oder Kreuz, wie viel, was – und fehlt etwas, wie viel da ist. */
 const needLine = (need, loads, have) => {
   const own = held(need, have), wanted = need.count * loads;
   return own >= wanted ? join(`${G.yes} §r${wanted}× `, labelOf(need)) : join(`${G.no} §c${wanted}× `, labelOf(need), `§r §7(${own})`);
 };
-/** Was für eine Ladung fehlt, als Aufzählung. */
-const lacking = (d, have) => join(...d.needs.filter(need => held(need, have) < need.count).flatMap((need, i) => [i ? ", " : "", `${need.count - held(need, have)}× `, labelOf(need)]));
+/** Was für eine Ladung fehlt, als Aufzählung – vom dritten an nur, wie viel es noch ist: Beim Drachenapfel liefe es sonst über die nächsten Zeilen der Liste. */
+function lacking(d, have) {
+  const gone = d.needs.filter(need => held(need, have) < need.count), named = gone.slice(0, 2);
+  return join(...named.flatMap((need, i) => [i ? ", " : "", `${need.count - held(need, have)}× `, labelOf(need)]), ...(gone.length > 2 ? [" ", t("kaw.cook.home.others", gone.length - 2)] : []));
+}
 
 /**
  * Ein Gericht der einfachen Küche: was hineinkommt, wie viel auf einmal, und los. `back`: was „Zurück“ tut; `amount`: so viele Ladungen, `pressed`: Diesen Platz drückte er eben (den darf er
@@ -174,7 +179,7 @@ export async function showHome(player, block, d, back, amount = 1, pressed = und
   };
   const cells = [];
   cells[COOK.dish] = { icon: picture(d.item), text: join("§f", homeName(d), "\n§7", t("kitchen.kingdomsatwar.home")) };
-  cells[COOK.game] = { icon: `textures/kaw/gui/spiel/zeichen_${Object.keys(GAMES).indexOf(d.game)}`, text: gameName(d) };
+  cells[COOK.game] = { icon: gameSign(d.game), text: gameName(d) };
   d.needs.forEach((need, i) => void (cells[COOK.needs + i] = { icon: pictureOf(need, have), text: needLine(need, loads, have) }));
   cells[COOK.less10] = step("less10", -10);
   cells[COOK.less] = step("less", -1);
@@ -195,7 +200,7 @@ export async function showHome(player, block, d, back, amount = 1, pressed = und
 export function homeRows(player, block, back, have = stock(player)) {
   const mine = homeAt(stationOf(block)), row = d => {
     const can = most(player, d, have);
-    return can > 0 && { text: homeName(d), info: join(gameName(d), " · ", t("kaw.cook.home.upto", d.count * can)), icon: sign(d), run: () => showHome(player, block, d, back) };
+    return can > 0 && { text: homeName(d), info: t("kaw.cook.home.upto", d.count * can), icon: sign(d), run: () => showHome(player, block, d, back) };
   };
   return { now: mine.map(row).filter(Boolean), all: { text: t("kaw.cook.home.everything", mine.length), icon: `textures/${HOME_ICONS.bread}`, run: () => showAll(player, block, stationOf(block), back) } };
 }
@@ -203,10 +208,10 @@ export function homeRows(player, block, back, have = stock(player)) {
 /** Alle einfachen Gerichte einer Kochstelle: oben, was jetzt geht, darunter, wofür noch etwas fehlt. */
 export function showAll(player, block, name, back) {
   const have = stock(player), mine = homeAt(name).map(d => ({ d, can: most(player, d, have) })), again = () => showAll(player, block, name, back);
-  const row = ({ d, can }) => ({ text: homeName(d), icon: sign(d), info: can ? join(gameName(d), " · ", t("kaw.cook.home.upto", d.count * can)) : t("kaw.cook.home.lacks", lacking(d, have)), run: () => showHome(player, block, d, again) });
+  const row = ({ d, can }) => ({ text: homeName(d), icon: sign(d), info: can ? t("kaw.cook.home.upto", d.count * can) : t("kaw.cook.home.lacks", lacking(d, have)), run: () => showHome(player, block, d, again) });
   const ready = mine.filter(({ can }) => can), rest = mine.filter(({ can }) => !can);
   return list(player, {
-    title: join(t(`kitchen.kingdomsatwar.station.${name}`), ": ", t("kitchen.kingdomsatwar.home")), body: "",
+    title: t(`kitchen.kingdomsatwar.station.${name}`), body: t("kaw.cook.home.list"),
     entries: [...ready.map(row), ready.length > 0 && rest.length > 0 && { header: t("kaw.cook.home.not_yet") }, ...rest.map(row), { text: t("kaw.menu.back"), run: back }],
   });
 }
@@ -214,8 +219,8 @@ export function showAll(player, block, name, back) {
 /** Im Kochbuch der Chronik: die drei Kochstellen und was es dort Einfaches gibt. */
 export const homeBook = (player, back) => list(player, {
   title: t("kitchen.kingdomsatwar.home"), body: t("kaw.cook.home.book"),
-  entries: [...["stove", "oven", "board"].map(name => ({
-    text: t(`kitchen.kingdomsatwar.station.${name}`), info: t("kaw.cook.home.dishes", homeAt(name).length), icon: `textures/kaw/item/${{ stove: "kitchen_stove", oven: "bake_oven", board: "cutting_board" }[name]}`,
+  entries: [...Object.entries({ stove: "stir", oven: "heat", board: "chop" }).map(([name, game]) => ({
+    text: t(`kitchen.kingdomsatwar.station.${name}`), info: t("kaw.cook.home.dishes", homeAt(name).length), icon: gameSign(game),
     run: () => showAll(player, undefined, name, () => homeBook(player, back)),
   })), { text: t("kaw.menu.back"), run: back }],
 });

@@ -125,8 +125,8 @@ def check_particles(bp, rp):
         if image.startswith("textures/kaw/"):
             if not (rp / f"{image}.png").is_file():
                 faults.append(f"{where}: Bild {image} fehlt")
-        elif vanilla_images and image not in vanilla_images:
-            faults.append(f"{where}: {image} benutzt kein Teilchen von Minecraft")
+        elif vanilla_images and image not in vanilla_images and not any((SAMPLES / f"resource_pack/{image}{kind}").is_file() for kind in (".png", ".tga")):
+            faults.append(f"{where}: {image} gibt es bei Minecraft nicht")              # (Bilder von Gegenständen gehen auch: „slime“ und „cobweb“ nehmen selbst welche)
         if where.startswith("particles/kaw/"):
             try:
                 cloud(data, {"count": 5, "spread": 0.3, "speed": 0.05, "motion": (0.01, 0.02, 0), "color": (1, 0.5, 0.2), "life": 1}, (0.1, 0.6))

@@ -23,7 +23,7 @@ probe("Küche: Fenster zum Ansehen", async ({ ok, player, dimension, at, wait })
   ok(things.every(id => /^(item|tile)\./.test(nameOf(id).translate)), `${things.length} Dinge von Minecraft haben einen Namen`);
   open();
   pretendDevice(me, "KeyboardAndMouse");
-  const look = async show => { prepare(me, []); await show(); clearAnswers(me); await wait(1); };
+  const look = async show => { prepare(me, []); await show(); clearAnswers(); await wait(1); };
   let i = 0;
   for (const [name, type] of Object.entries(STATIONS)) {
     const block = dimension.getBlock({ x: at.x + 2, y: at.y, z: at.z + 2 * i++ });
