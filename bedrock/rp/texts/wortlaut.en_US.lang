@@ -26,6 +26,7 @@ gui.kingdomsatwar.map_table.click=Tap to choose
 gui.kingdomsatwar.quests.abandon_confirm=Tap again to give up
 gui.kingdomsatwar.tarot.close=Tap to close
 gui.kingdomsatwar.town.build.castle_pieces=%s building blocks – sneak + tap switches between them
+gui.kingdomsatwar.town.build.foreign=Only its lord can build here.
 gui.kingdomsatwar.town.build.hint=Tap a building to take its blueprint.
 gui.kingdomsatwar.town.build.take=Tap: take the blueprint
 gui.kingdomsatwar.town.buildings.demolish.confirm=Tap again: tear down %s

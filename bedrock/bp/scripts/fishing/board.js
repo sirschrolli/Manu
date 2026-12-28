@@ -17,11 +17,13 @@ const F = (id, ...args) => t(`fishing.kingdomsatwar.${id}`, ...args), B = (id, .
 const PAPER = ["", "§2", "§t", "§5", "§6"], DOT = ["§f", "§a", "§9", "§d", "§6"];
 const LEGEND = RARITIES.length - 1;
 
+/** In der Liste stünden „Abgetragene Tafelberge“ in der Zahl daneben. */
+const listed = biome => (biome === "minecraft:eroded_badlands" ? t("kaw.biome.eroded_badlands.short") : biomeName(biome));
 /** Die Gewässer eines Kapitels in der Reihenfolge des Buchs: erst „Überall“, dann die Landschaften (die eigenen der Mod zuerst). */
 const chapters = new Map();
 function watersIn(name) {
   if (!chapters.has(name)) {
-    const all = watersOf(name).map(([biome, fish]) => ({ key: biome ?? "wide", name: biome ? biomeName(biome) : F(name === "legends" ? "book.all_worlds" : "book.everywhere"), fish }));
+    const all = watersOf(name).map(([biome, fish]) => ({ key: biome ?? "wide", name: biome ? listed(biome) : F(name === "legends" ? "book.all_worlds" : "book.everywhere"), fish }));
     chapters.set(name, [...all.filter(water => water.key === "wide"), ...all.filter(water => water.key !== "wide")]);
   }
   return chapters.get(name);

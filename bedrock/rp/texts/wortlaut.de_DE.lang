@@ -28,6 +28,7 @@ gui.kingdomsatwar.map_table.click=Antippen zum Auswählen
 gui.kingdomsatwar.quests.abandon_confirm=Zum Aufgeben noch einmal antippen
 gui.kingdomsatwar.tarot.close=Tippe, um das Tuch zu schließen
 gui.kingdomsatwar.town.build.castle_pieces=%s Bausteine – Ducken + antippen wechselt zwischen ihnen
+gui.kingdomsatwar.town.build.foreign=Nur der Stadtherr baut hier.
 gui.kingdomsatwar.town.build.hint=Tippe einen Bau an, um seinen Bauplan zu nehmen.
 gui.kingdomsatwar.town.build.take=Antippen: Bauplan nehmen
 gui.kingdomsatwar.town.buildings.demolish.confirm=Noch einmal antippen: %s abreißen

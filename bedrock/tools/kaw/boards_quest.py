@@ -118,7 +118,7 @@ def chains(ctx) -> Board:
         gift(b, f"{n}_dazu", LEFT + 114, y + HIGH - 17)
         b.zone(f"{n}_tipp", LEFT, y, COLUMN, HIGH, look="glanz")
     x, w = RIGHT, COLUMN
-    b.words("geschichte", x + 1, 48, w - 2, color=MUTED, lines=4)
+    b.words("geschichte", x + 1, 48, w - 2, color=MUTED, scale=.9, lines=4)            # (etwas kleiner: Die der Karawane bräuchte sonst fünf Zeilen)
     for i in range(CHAPTERS):
         b.words(f"kapitel{i}", x + 1, 93 + i * 11, w - 2, lines=1)
     box = b.drawn("jetzt", w, 66, lambda: flat_box(w, 66))
