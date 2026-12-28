@@ -8,6 +8,7 @@ import { afterDamage, onDamage } from "../core/damage.js";
 import { ahead } from "../core/lag.js";
 import { actionbar, t } from "../core/text.js";
 import { soon } from "../core/time.js";
+import { deflect, glimpseOf } from "../items/shots.js";
 import { raises } from "../mobs/shield.js";
 import { whileWorn } from "./armor.js";
 import { hasRings } from "./creator.js";
@@ -57,26 +58,15 @@ function covers(player, at, angle) {
   return (-Math.sin(yaw) * x + Math.cos(yaw) * z) / long > Math.cos(angle * Math.PI / 180);
 }
 
-/** Schickt ein Geschoss zurück: Das getroffene ist fort, ein gleiches fliegt los und gehört nun ihm. */
+/** Schickt ein Geschoss zurück: Es gehört nun ihm, eine geworfene Waffe bleibt die ihres Werfers (items/shots.js, `deflect`). */
 export function sendBack(player, shot, dir, least) {
   try {
-    const from = eyes(player), { dimension } = player, speed = Math.max(least, shot.speed * 1.1);
-    if (shot.entity.isValid) shot.entity.remove();
-    const back = dimension.spawnEntity(shot.type, { x: from.x + dir.x * 1.1, y: from.y - 0.2 + dir.y * 1.1, z: from.z + dir.z * 1.1 });
-    const flight = back.getComponent("minecraft:projectile");
-    if (!flight) return void back.remove();
-    // (es bleibt, was es war: der Speer des Werfers mit Namen und Verzauberungen, nicht der, den der Träger zuletzt selbst warf – items/shots.js)
-    for (const [id, value] of Object.entries({ ...shot.own, "kaw:back": true })) back.setDynamicProperty(id, value);
-    flight.owner = player;
-    flight.shoot({ x: dir.x * speed, y: dir.y * speed, z: dir.z * speed });
+    const from = eyes(player);
+    deflect(shot, player, { x: from.x + dir.x * 1.1, y: from.y - 0.2 + dir.y * 1.1, z: from.z + dir.z * 1.1 }, dir, Math.max(least, shot.speed * 1.1));
   } catch {
     // Dieses Geschoss lässt sich nicht nachbilden; abgewehrt ist es trotzdem
   }
 }
-const seen = projectile => {
-  const v = projectile.getVelocity();
-  return { entity: projectile, type: projectile.typeId, speed: Math.hypot(v.x, v.y, v.z), own: Object.fromEntries(projectile.getDynamicPropertyIds().map(id => [id, projectile.getDynamicProperty(id)])) };
-};
 
 onDamage("Schilde", 130, hit => {
   const { target: player, attacker, projectile, amount } = hit;
@@ -84,14 +74,14 @@ onDamage("Schilde", 130, hit => {
   const shield = blocking(player), source = projectile ?? attacker;
   if (shield && source && covers(player, source.location, shield.angle)) {
     hit.cancel = true;
-    const shot = shield.name === "mirror_shield" && projectile ? seen(projectile) : undefined, look = player.getViewDirection(), weapon = hit.melee ? hit.weapon : undefined;
+    const shot = shield.name === "mirror_shield" && projectile ? glimpseOf(projectile) : undefined, look = player.getViewDirection(), weapon = hit.melee ? hit.weapon : undefined;
     soon(() => player.isValid && block(player, shield, { attacker, shot, look, amount, weapon, melee: hit.melee }), "Schild");
     return;
   }
   // Die Augenringe des Schöpfers: Manches Geschoss prallt ab und fliegt zu dem zurück, der es schoss
   if (projectile && projectile.getComponent("minecraft:projectile")?.owner?.id !== player.id && hasRings(player) && Math.random() < 0.3) {
     hit.cancel = true;
-    const shot = seen(projectile), from = eyes(player), to = attacker && attacker.id !== player.id ? eyes(attacker) : undefined, at = { ...projectile.location };
+    const shot = glimpseOf(projectile), from = eyes(player), to = attacker && attacker.id !== player.id ? eyes(attacker) : undefined, at = { ...projectile.location };
     const back = to ? { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z } : player.getViewDirection(), long = Math.hypot(back.x, back.y, back.z) || 1;
     soon(() => {
       if (!player.isValid) return;

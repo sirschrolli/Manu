@@ -71,6 +71,8 @@ function host(player) {
   }
   return undefined;
 }
+/** Nennt der nächste Schritt schon einen Freund, bei dem er mitregieren kann? */
+export const invited = player => nextStep(player) === "town" && !!host(player);
 const name = id => t(`kaw.step.${id}`);
 function how(player, id) {
   const text = t(`kaw.step.${id}.how`), found = id === "town" ? host(player) : undefined;

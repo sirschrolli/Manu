@@ -12,6 +12,7 @@ import { every, guard, later, soon } from "../core/time.js";
 import { norm, sub } from "../core/vec.js";
 import { mountBelow } from "../core/riding.js";
 import { BRANCHES, JEWEL } from "../data/hero.js";
+import { deflect, glimpseOf } from "../items/shots.js";
 import { lucky, roll, spark } from "./crowns.js";
 import { belongs, fling, foes, is, isMighty, isPlayer, owner } from "./foes.js";
 import { beam, body, cloud, dot, dust, orbit, ripple, sound } from "./light.js";
@@ -154,8 +155,6 @@ export function execute(player, hit) {
 const wreaths = new Map();
 export const starsOf = player => wreaths.get(player.id)?.[0] ?? 0;
 
-/** Waffen, die ein Mitspieler wirft und wieder aufhebt: Sie prallen nicht ab. Zurück flöge ein neues Geschoss, und seine – benannt, verzaubert – wäre fort. */
-const KEPT = /trident$|^kingdomsatwar:thrown_/;
 /** Bevor ein Hieb oder Geschoss ihn erreicht. Gibt `true` zurück, wenn es ihn gar nicht trifft (Schattentanz, Spiegelbann). */
 export function jewelsDefend(player, hit) {
   const { attacker, projectile, cause, melee } = hit;
@@ -167,9 +166,9 @@ export function jewelsDefend(player, hit) {
     soon(() => dodge(player, from), "Schattentanz");
     return true;
   }
-  if (projectile && projectile.typeId !== "minecraft:shulker_bullet" && !(isPlayer(attacker) && KEPT.test(projectile.typeId)) && has(player, "spell_mirror") && roll(player, JEWEL.MIRROR_CHANCE)) {
-    const { typeId } = projectile, v = projectile.getVelocity(), speed = Math.max(0.6, Math.hypot(v.x, v.y, v.z));
-    soon(() => mirror(player, projectile, typeId, attacker, speed), "Spiegelbann");
+  if (projectile && projectile.typeId !== "minecraft:shulker_bullet" && has(player, "spell_mirror") && roll(player, JEWEL.MIRROR_CHANCE)) {
+    const shot = glimpseOf(projectile);
+    soon(() => mirror(player, shot, attacker), "Spiegelbann");
     return true;
   }
   if (isPlayer(attacker) || belongs(attacker, player)) return false;
@@ -205,18 +204,13 @@ function dodge(player, from) {
   sound(dimension, "entity.enderman.teleport", at, { volume: 0.25, pitch: 1.8 });
 }
 
-/** Spiegelbann: Das Geschoss prallt ab und fliegt zu seinem Schützen zurück. */
-function mirror(player, old, typeId, shooter, speed) {
+/** Spiegelbann: Das Geschoss prallt ab und fliegt zu seinem Schützen zurück. (Eine geworfene Waffe bleibt dabei die ihres Werfers: `deflect`) */
+function mirror(player, shot, shooter) {
   if (!alive(player)) return;
-  if (old.isValid) old.remove();
   const head = player.getHeadLocation(), goal = alive(shooter) ? body(shooter, 0.8) : undefined;
   const dir = goal ? norm({ ...sub(goal, head), y: goal.y - head.y + Math.hypot(goal.x - head.x, goal.z - head.z) * 0.06 }) : player.getViewDirection();
   const from = { x: head.x + dir.x * 0.8, y: head.y - 0.2 + dir.y * 0.8, z: head.z + dir.z * 0.8 };
-  const back = player.dimension.spawnEntity(typeId, from), flight = back.getComponent("minecraft:projectile");
-  if (flight) {
-    flight.owner = player;
-    flight.shoot({ x: dir.x * speed, y: dir.y * speed, z: dir.z * speed });
-  } else back.applyImpulse({ x: dir.x * speed, y: dir.y * speed, z: dir.z * speed });
+  deflect(shot, player, from, dir, Math.max(0.6, shot.speed));
   cloud(player.dimension, "enchanted_hit", from, 12, 0.2, 0.3);
   dust(player.dimension, from, BRANCHES.enchanter.color, 10, 0.25);
   sound(player.dimension, "item.shield.block", from, { volume: 0.8, pitch: 1.4 });

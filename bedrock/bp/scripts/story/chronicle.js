@@ -19,7 +19,7 @@ import { creatureName, worldName } from "./names.js";
 import { locate, placeName, placesOf } from "./places.js";
 import { openPrimer } from "./primer.js";
 import { AWAKE, current, defeated, DEFEATED, has, lair, own, reach, seal } from "./state.js";
-import { begin, newcomer, nextHow, nextLine, stepsEntry } from "./steps.js";
+import { begin, invited, newcomer, nextHow, nextLine, stepsEntry } from "./steps.js";
 import { COLORS, TARGETS, update } from "./track.js";
 
 export const BOOK = "kingdomsatwar:chronicle";
@@ -44,6 +44,9 @@ function targetHint(player, part) {
   return hint(placeHint(player, `target.${part.id}`, id && locate(id, player.location, player.dimension.id)));
 }
 
+/** Spielt gerade noch jemand mit? */
+const company = player => everyone().some(other => other.id !== player.id);
+
 /** Was zur Krönung nötig ist, in der Reihenfolge, in der man es angeht. */
 const CROWN = [["city", 1], ["reputation", 2], ["hall", 3], ["crown", 4]];
 
@@ -55,7 +58,10 @@ export function goals(player, part) {
   switch (part.id) {
     case "kingdom": {
       const next = past ? undefined : nextLine(player);
-      return [goal(said("goal.town"), reached("town_founded")), goal(said("goal.recruit"), reached("recruited")), ...(next ? ["", join("§e", next, "§r"), nextHow(player)] : [])];
+      // (wer bei einem Freund mitregiert, hat auch ein Zuhause. Hat schon einer eine Siedlung, nennt ihn der nächste Schritt beim Namen)
+      const together = !reached("town_founded") && company(player) && !invited(player);
+      return [goal(said("goal.town"), reached("town_founded")), goal(said("goal.recruit"), reached("recruited")), ...(together ? [hint(said("hint.rule_together"))] : []),
+        ...(next ? ["", join("§e", next, "§r"), nextHow(player)] : [])];
     }
     case "chronicle": return [goal(said("goal.read"), true), goal(said("goal.find_circle"), reached("found_circle")), hint(placeHint(player, "circle", circle(player)))];
     case "dragons": return [
@@ -70,8 +76,9 @@ export function goals(player, part) {
       const done = reached("crowned");
       const steps = ask("crown", { player }), town = ask("town", { player });
       const before = done ? [] : !town ? [goal(said("goal.town"), false)] : steps ? CROWN.map(([, bit]) => goal(t(`gui.kingdomsatwar.town.crown.${bit}`), !!steps[bit])) : [];
-      // (wer nur mitregiert, wird nie gekrönt; durch den Riss, den der Herr öffnet, darf er trotzdem: story/gate.js)
-      return [...before, goal(said("goal.crown"), done), ...(!done && town && !steps ? [hint(t("kaw.story.hint.co_ruler", town.name))] : [])];
+      // (wer nur mitregiert oder gar keine Siedlung hat, wird nie gekrönt; durch den Riss, den ein Gekrönter öffnet, darf er trotzdem: story/gate.js)
+      const friend = done || steps ? undefined : town ? t("kaw.story.hint.co_ruler", town.name) : reached("town_founded") || company(player) ? said("hint.friend_crowned") : undefined;
+      return [...before, goal(said("goal.crown"), done), ...(friend ? [hint(friend)] : [])];
     }
     case "void": return [goal(said("goal.enter_void"), reached("entered_void")), goal(said("goal.king"), reached("king_defeated")), ...(past ? [] : [targetHint(player, part)])];
     case "abyss": return [goal(said("goal.enter_abyss"), reached("entered_abyss")), goal(said("goal.eater"), reached("eater_defeated")), ...(past ? [] : [targetHint(player, part)])];

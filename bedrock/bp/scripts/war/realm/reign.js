@@ -12,7 +12,7 @@ import { every } from "../../core/time.js";
 import { standNear } from "../../core/walk.js";
 import { duty } from "../army/brain.js";
 import { towards } from "../compass.js";
-import { dismiss, nameOf, raise, report, salute } from "../army/men.js";
+import { dismiss, nameOf, raise, report, returnGear, salute } from "../army/men.js";
 import { today } from "../army/roster.js";
 import { edges } from "../fight.js";
 import { allTowns, reignButtons } from "../links.js";
@@ -60,6 +60,7 @@ duty((f, now) => {
   f.recall = now + 100;
   if (gameTime() < f.me.lv || f.target) return false;
   report(f.me, f.entity.location, ["§7", say("levy_home", nameOf(f.me))], { chat: true, range: 96 });
+  returnGear(f);
   dismiss(f.me);
   return true;
 });

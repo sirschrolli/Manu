@@ -18,3 +18,6 @@ export function momentum(entity) {
 /** Absteigen, ehe ein Script ihn in eine andere Welt setzt: Sonst zieht ihn sein Reittier im nächsten Tick an seine alten Koordinaten, nur eben drüben – in den Fels oder über das Nichts
  *  (gemessen: tests/reiter_teleport.js). */
 export const dismount = entity => void mountBelow(entity)?.getComponent("minecraft:rideable")?.ejectRider(entity);
+/** Papageien fliegen von der Schulter und bleiben daheim (Java: `DungeonFollowers.leaveShoulders`): In Bedrock reiten sie auf ihrem Herrn, und wer in einen Dungeon oder eine Kampfwelt
+ *  gezogen wird, nähme sie mit – oder verlöre sie auf dem Weg. */
+export const offShoulders = player => void player.getComponent("minecraft:rideable")?.ejectRiders();

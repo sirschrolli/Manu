@@ -8,7 +8,7 @@ import { alive, doom } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
 import { epitaph } from "../core/epitaph.js";
 import { particle, sound } from "../core/fx.js";
-import { dismount } from "../core/riding.js";
+import { dismount, offShoulders } from "../core/riding.js";
 import { stat } from "../core/stats.js";
 import { actionbar, t, title } from "../core/text.js";
 import { every, guard, later, report, soon, stop, wait } from "../core/time.js";
@@ -134,6 +134,7 @@ export async function travel(player, dungeon, back, { patience = PATIENCE } = {}
       dungeon.remember(player, back);
       const to = entryOf(dungeon, 0);
       dismount(player);                                                      // (saß er im Dunkeln noch auf)
+      offShoulders(player);
       player.teleport(to, { dimension: dungeon.dimension, rotation: { x: 0, y: 0 }, keepVelocity: false });
       cool(player);
       for (let i = 0; i < 100 && player.isValid && !dungeon.contains(player); i += 2) await wait(2);

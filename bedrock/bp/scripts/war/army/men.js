@@ -3,6 +3,8 @@
 import { system, world } from "@minecraft/server";
 import { look } from "../../core/body.js";
 import { emit, answer } from "../../core/bus.js";
+import { hand } from "../../core/coins.js";
+import { alive } from "../../core/combat.js";
 import { everyone } from "../../core/everyone.js";
 import { particle } from "../../core/fx.js";
 import { read, write } from "../../core/store.js";
@@ -10,6 +12,7 @@ import { actionbar, join, letters, t, tell } from "../../core/text.js";
 import { ATTACK } from "../../data/war.js";
 import { arm, gesture, hands, rest } from "../blows.js";
 import { forged, shotOf } from "./edge.js";
+import { gearStack } from "./gear.js";
 import { everyFighter, fighterOf, fighters, fullLife, life, rethink, setShare, share, wake } from "../fighter.js";
 import { place } from "../march.js";
 import { reside } from "../scene.js";
@@ -189,6 +192,20 @@ export function recruit(player, f, { field = false, quiet = false } = {}) {
 export function raise(player, type, dimension, at, { rank = 0, more = {} } = {}) {
   const me = enlist({ ...person(type, rank), o: player.id, ra: START_RATIONS, fed: today(), ca: true, m: FOLLOW, sw: !!TYPES[type].mounted, ...more });
   return embody(me, dimension, standNear(dimension, at, { to: 4 }) ?? at);
+}
+/**
+ * Er geht (sein Tag im Heerbann ist um): Was sein Herr ihm an Waffen gab, bekommt der zurück – ist er nicht da oder gerade tot, liegt es am Boden. (Bis 1.0.12 verschwand das
+ * Netheritschwert mit dem Mann. Wer ihn selbst entlässt, bekommt es im Fenster: windows.js)
+ */
+export function returnGear({ me, entity }) {
+  const lord = lordOf(me);
+  for (const key of ["w", "s"]) {
+    const stack = me[key] && gearStack(me[key]);
+    delete me[key];
+    if (!stack) continue;
+    if (lord && alive(lord)) hand(lord, stack);
+    else entity.dimension.spawnItem(stack, entity.location);
+  }
 }
 /** Aus dem Dienst: Er grüßt nicht mehr, er geht. */
 export function dismiss(me) {

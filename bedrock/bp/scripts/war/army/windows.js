@@ -212,7 +212,8 @@ export function rankUp(player, f) {
 export function promote(player, f, type) {
   const { me } = f, cost = PROMOTIONS[me.t]?.[type];
   if (!f.entity.isValid || !serves(f)) return "not_here";
-  if (!cost) return "max_rank";
+  // (ein Geliehener bleibt, was er ist – und sein Rüstzeug, das hier zurückginge, gehört seinem eigentlichen Herrn)
+  if (!cost || me.lent) return "max_rank";
   if (!affordable(player, cost)) return "not_enough";
   settle(player, cost);
   if (me.w || me.s) giveBack(player, f);
@@ -293,7 +294,7 @@ export function openTraining(player, at, f) {
   }
   const ways = [
     cost && ready(f) && { text: join(t("gui.kingdomsatwar.recruitment.rank_up"), " → ", rankName(next)), info: costText(player, cost), icon: `${K}gold_coin`, run: () => done(rankUp(player, f)) },
-    ...promotions(me.t).map(type => ({
+    ...(me.lent ? [] : promotions(me.t)).map(type => ({
       text: t("kaw.war.train", typeName(type)), info: costText(player, PROMOTIONS[me.t][type]), icon: typeIcon[type],
       run: async () => {
         const yes = await confirm(player, {

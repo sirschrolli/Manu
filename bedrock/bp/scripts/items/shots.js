@@ -279,6 +279,57 @@ for (const [id, { item }] of Object.entries(THROWN)) kind(id, { every: 5, spawn:
 for (const [id, item] of Object.entries(ARROWS)) kind(id, { every: 5, spawn: begin, load: resume, tick: shot => lie(shot, item) });
 kind([`${MOD}ice_chunk`, `${MOD}gladiator_net`, TRIDENT], { spawn: begin });
 
+// ------------------------------------------------------------------------------------------------ Geworfene Waffen sind Einzelstücke (Java: ThrownGear)
+/** Minecrafts eigener Dreizack verrät nicht, was an ihm hängt (Name, Verzauberungen, Abnutzung): Wir merken es uns beim Wurf. */
+const PLAIN = "minecraft:thrown_trident";
+kind(PLAIN, {
+  spawn(shot) {
+    const owner = ownerOf(shot), stack = isPlayer(owner) ? used.get(owner.id) : undefined;
+    if (stack?.typeId !== "minecraft:trident") return;
+    if (owner.getGameMode() === "Creative") shot.setDynamicProperty("kaw:free", true);
+    else shot.setDynamicProperty(NOTE, JSON.stringify(pack(stack)));
+  },
+});
+/**
+ * Das Stück, das in dieser geworfenen Waffe steckt – oder nichts: ein Pfeil, eine Waffe aus der Hand eines Gegners, eine aus dem Kreativmodus. Wer den Ort aufräumt, an dem sie noch
+ * steckt (eine Kampfwelt nach dem Sieg), gibt sie damit ihrem Werfer zurück. Der Sturmdreizack kehrt von selbst heim (gear/thrown.js).
+ */
+export function thrownGear(shot) {
+  const mine = THROWN[shot.typeId], item = mine?.item ?? (shot.typeId === PLAIN ? "minecraft:trident" : undefined);
+  if (!item || !shot.isValid || shot.getDynamicProperty("kaw:free")) return undefined;
+  const note = shot.getDynamicProperty(NOTE);
+  return note || mine && shot.getProperty(STUCK) || isPlayer(ownerOf(shot)) ? unpack(note ? JSON.parse(note) : { id: item }) : undefined;
+}
+/** Ein Geschoss, wie es gerade ist: Im nächsten Tick ist es vielleicht schon fort. */
+export function glimpseOf(shot) {
+  const v = shot.getVelocity();
+  return { entity: shot, type: shot.typeId, thrower: isPlayer(ownerOf(shot)), speed: len(v), own: Object.fromEntries(shot.getDynamicPropertyIds().map(id => [id, shot.getDynamicProperty(id)])) };
+}
+/**
+ * Ein abgelenktes Geschoss (`glimpseOf`) fliegt von `from` aus in Richtung `dir` davon: Das getroffene ist fort, ein gleiches fliegt los und gehört nun `by`. Eine geworfene Waffe bleibt
+ * dabei die ihres Werfers: Unsere nehmen mit, was an ihnen hängt; Minecrafts Dreizack fliegt selbst zurück (ein neuer hätte weder Namen noch Verzauberungen, und einer mit Treue käme
+ * beim Falschen an).
+ */
+export function deflect(shot, by, from, dir, speed) {
+  const { entity } = shot;
+  if (shot.type === PLAIN && shot.thrower) {
+    if (!entity.isValid) return entity;
+    entity.teleport(from, { keepVelocity: false });
+    entity.clearVelocity();
+    entity.applyImpulse(mul(dir, speed));
+    return entity;
+  }
+  if (entity.isValid) entity.remove();
+  const back = by.dimension.spawnEntity(shot.type, from), flight = back.getComponent("minecraft:projectile");
+  // (es bleibt, was es war: der Speer des Werfers, nicht der, den der Ablenkende zuletzt selbst warf)
+  for (const [id, value] of Object.entries({ ...shot.own, "kaw:back": true })) back.setDynamicProperty(id, value);
+  if (flight) {
+    flight.owner = by;
+    flight.shoot(mul(dir, speed));
+  } else back.applyImpulse(mul(dir, speed));
+  return back;
+}
+
 /** Die Bola hängt um die Beine, geht mit und fällt ab (oder reißt). */
 kind(`${MOD}thrown_bola`, {
   every: 1,

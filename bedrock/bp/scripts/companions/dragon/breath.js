@@ -9,7 +9,7 @@ import { LAG, particle, sound } from "../../core/fx.js";
 import { clear, struck } from "../../core/ray.js";
 import { now } from "../../core/time.js";
 import { add, clamp, dist, dot, facing, len, mul, norm, sub } from "../../core/vec.js";
-import { isAlly, ownerId } from "../bond.js";
+import { hasYielded, isAlly, ownerId } from "../bond.js";
 import { SIT, flies, isDragon, stageOf } from "./data.js";
 
 export const BREATH_TICKS = 36;
@@ -89,7 +89,7 @@ export function tickBreath(state, rider, foe) {
   const v = dragon.getVelocity();
   const aim = rider ? riderAim(rider, mouth, range, v) : foe?.isValid ? norm(sub(foe.getHeadLocation(), mouth)) : state.aim ?? dragon.getViewDirection();
   blow(state, aim, range, v);
-  if (left % 4 === 0) strike(state, mouth, aim, range, left, other => !rider && other.id !== foe?.id && (isPlayer(other) || ownerId(other) !== undefined));
+  if (left % 4 === 0) strike(state, mouth, aim, range, left, other => !rider && other.id !== foe?.id && (isPlayer(other) || ownerId(other) !== undefined || hasYielded(other)));
 }
 const isPlayer = entity => entity.typeId === "minecraft:player";
 
@@ -112,8 +112,8 @@ function reachable(dimension, mouth, target) {
 }
 
 /**
- * `spares(wesen)`: Wen er verschont, wenn ihn niemand führt – Mitspieler und was ihnen gehört. Er greift nie von sich aus einen Spieler an; steht der Freund beim Kampf gegen denselben
- * Zombie im Strahl, verbrannte er sonst mit (uralt: gut fünfzig Schaden in anderthalb Sekunden). In Java ist es so, außer beide sind in einem Team. Lenkt ihn ein Reiter, gilt, was PvP sagt.
+ * `spares(wesen)`: Wen er verschont, wenn ihn niemand führt – Mitspieler, was ihnen gehört, und Gefangene (Java: `DragonBreath.isBystander`). Er greift nie von sich aus einen Spieler
+ * an; steht der Freund beim Kampf gegen denselben Zombie im Strahl, verbrannte er sonst mit (uralt: gut fünfzig Schaden in anderthalb Sekunden). Lenkt ihn ein Reiter, gilt, was PvP sagt.
  */
 function strike(state, mouth, aim, range, left, spares) {
   const { dragon, element } = state, { dimension } = dragon;

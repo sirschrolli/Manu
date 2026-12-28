@@ -29,8 +29,9 @@ import { book } from "../../core/store.js";
 import { actionbar, t, tell } from "../../core/text.js";
 import { every, guard, later, report } from "../../core/time.js";
 import { flat } from "../../core/vec.js";
+import { thrownGear } from "../../items/shots.js";
 import { isFirm } from "../../world/ground.js";
-import { dismount } from "../../core/riding.js";
+import { dismount, offShoulders } from "../../core/riding.js";
 import { NotNow } from "../../world/load.js";
 import { homeward } from "../../worlds/arrive.js";
 import { veiled } from "../../worlds/curtain.js";
@@ -168,6 +169,7 @@ function veil(player, hold = 1) {
 function enter(fight, entity, at, isPlayer) {
   if (!entity.isValid) return;                           // während des Aufbaus gegangen oder gefallen
   dismount(entity);                                      // (sonst zöge ihn das Reittier zurück, und er stünde nicht auf der Bühne: Der Kampf wäre nach einem Augenblick wieder aus)
+  if (isPlayer) offShoulders(entity);
   const to = place(fight), { x, y, z } = entity.location;
   fight.fighters = fight.fighters.filter(f => f.id !== entity.id);
   fight.fighters.push({ id: entity.id, name: isPlayer ? entity.name : undefined, player: isPlayer, dimension: entity.dimension.id, x, y, z, yaw: entity.getRotation().y });
@@ -439,11 +441,16 @@ export async function finish(fight, won) {
       for (const e of leftovers(fight)) takeAlong(fight, e);
       emit("arena_over", { id: fight.id, world: fight.world, lair: fight.lair, won, players: came, boss: boss?.entity, fight });
       const rest = won ? leftovers(fight) : [], orbs = rest.filter(e => e.typeId === "minecraft:xp_orb");
-      const goods = rest.filter(e => e.typeId === "minecraft:item").map(e => e.getComponent("minecraft:item")?.itemStack).filter(Boolean);
+      /** Was gerade da liegt – auch geworfene Waffen, die noch irgendwo stecken: Sie sind Einzelstücke und vergingen sonst mit der Arena. */
+      const lying = () => leftovers(fight).map(e => ({ e, at: { ...e.location }, stack: e.typeId === "minecraft:item" ? e.getComponent("minecraft:item")?.itemStack : thrownGear(e) })).filter(({ stack }) => stack);
+      const found = won ? lying() : [];
       let handing;
       /** Beute und Kämpfer kehren heim, genau einmal. `near`: Die Gegend dort ist geladen. */
       const handOver = near => (handing ??= (async () => {
         const about = () => ({ x: fight.loot.x + Math.random() * 2 - 1, y: fight.loot.y + 0.4, z: fight.loot.z + Math.random() * 2 - 1 });
+        // (noch einmal nachgesehen: Was einer aufhob, während die Gegend daheim lud, hat er schon. Nur was inzwischen im Ungeladenen liegt, zählt so, wie es eben noch dalag)
+        const here = won ? lying() : [], goods = [...here, ...found.filter(({ e, at }) => !e.isValid && !to.isChunkLoaded(at))].map(({ stack }) => stack);
+        for (const { e } of here) clearItem(e);
         if (near) {
           for (const stack of goods) leave(home, stack, about());
           // die Kugeln kommen selbst mit: Wie viel eine wert ist, verrät das Spiel nicht
@@ -471,7 +478,7 @@ export async function finish(fight, won) {
         const area = withArea(home, fight.from, wide, () => handOver(true)).catch(error => {
           if (handing || !(error instanceof NotNow)) throw error;
         });
-        await (came.length ? Promise.race([area, system.waitTicks(goods.length ? 200 : 60)]) : area);
+        await (came.length ? Promise.race([area, system.waitTicks(found.length ? 200 : 60)]) : area);
       }
       await handOver(false);
       for (const e of leftovers(fight)) {

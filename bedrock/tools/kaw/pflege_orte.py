@@ -332,6 +332,26 @@ def tower_door(sample):
     return sample
 
 
+@rule(r"site/hortfeste/\d+")
+def pen_gates(sample):
+    """In den Ställen der Hortfeste hat jede Koppel ihr Tor in der Mitte – vor zweien steht dort aber ein Pfeiler der Arkaden, und niemand kommt hinein. Ihr Tor rückt einen Block
+    daneben, zur Mitte des Hofs hin (so auch in Java seit 1.1; der Export ist älter)."""
+    work = Work(sample)
+    for x, y, z in work.find(r":crimson_fence_gate\["):
+        state = work.at(x, y, z)
+        front = STEP[re.search(r"facing=(\w+)", state)[1]]
+        if not work.full(x + front[0], y, z + front[1]):
+            continue
+        beside = [(x + dx, z + dz) for dx, dz in STEP.values() if (dx, dz) not in (front, (-front[0], -front[1]))]
+        for a, c in sorted(beside, key=lambda p: abs(p[0]) + abs(p[1])):
+            fence = work.at(a, y, c)
+            if work.name(a, y, c) == "crimson_fence" and not work.full(a + front[0], y, c + front[1]) and not work.full(a - front[0], y, c - front[1]):
+                work.put(a, y, c, state, True)
+                work.put(x, y, z, fence, True)
+                break
+    return work.done()
+
+
 # ---------------------------------------------------------------------------------------------------------------- Muster auf Böden
 @rule(r"arena/arcane_sphere/\w+")
 def arcane_sphere(sample):
