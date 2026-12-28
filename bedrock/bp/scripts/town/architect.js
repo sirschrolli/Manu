@@ -11,16 +11,20 @@ import { count as countItems, hand, price as coins, take as takeItems } from "..
 import { particle, sound } from "../core/fx.js";
 import { nameOf as blockName } from "../core/icons.js";
 import { LOCKED, unlocked } from "../core/locked.js";
-import { confirm, form, list } from "../core/menu.js";
+import { confirm, drawn, form, list } from "../core/menu.js";
+import { lookedAt } from "../core/ray.js";
 import { everyone } from "../core/everyone.js";
 import { book, read, write } from "../core/store.js";
 import { actionbar, german, join, lines, t, tell } from "../core/text.js";
 import { every, job, report } from "../core/time.js";
 import { MATERIAL, PRECIOUS, TERRAIN, UNBUILDABLE } from "../data/town_goods.js";
-import { blueprint, line } from "./blueprint.js";
+import { blueprint } from "./blueprint.js";
+import { BAD, BLUE, EVERY, GOLD, GREEN, LABEL, PALE, WARN, arrow, frame, label, sheet, stroke } from "./ink.js";
 import { Grid, HANGS, isGreat, sheetBox, sorter } from "./parts.js";
+import { artOf, dropArt, painted, sheetOf } from "./planart.js";
 import { customPlans, turn } from "./plans.js";
 import { CASTLE, castle } from "./royal.js";
+import { unsign } from "./signs.js";
 import { towns } from "./state.js";
 import { extra } from "./windows.js";
 import { materialName } from "./types.js";
@@ -33,7 +37,7 @@ export const limits = { blocks: 600000 };
 /** Verzeichnis: { next, plans: { id: { name, author, authorName, size: [x, y, z], ground, n, cost, precious, price, hidden } } } */
 const index = book("kaw:plans", () => ({ next: 1, plans: {} }));
 const keyOf = id => `kaw:plan:${id}`;
-const say = (player, key, ...args) => (actionbar(player, "§c", t(`message.kingdomsatwar.architect.${key}`, ...args)), sound(player.dimension, "entity.human_male.no", player.location, { volume: 0.5, pitch: 1.2 }), undefined);
+const say = (player, key, ...args) => (actionbar(player, "§c", t(`message.kingdomsatwar.architect.${key}`, ...args)), sound(player.dimension, "VILLAGER_NO", player.location, { volume: 0.5, pitch: 1.4 }), undefined);
 
 // ------------------------------------------------------------------------------------------------ Was in einen Plan darf
 const precious = new Set(PRECIOUS), terrain = new Set(TERRAIN), never = new Set(UNBUILDABLE);
@@ -86,13 +90,13 @@ export function groundLine(dimension, min, max) {
 export function frontOf(dimension, min, max, ground, viewer) {
   const cx = (min.x + max.x + 1) / 2, cz = (min.z + max.z + 1) / 2, dx = viewer.x - cx, dz = viewer.z - cz, own = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 1 : 3) : dz > 0 ? 2 : 0;
   let best = own, least = Infinity;
-  const doors = [...DOORS()], from = { ...min, y: Math.min(max.y, min.y + ground) };
-  for (const at of dimension.getBlocks(new BlockVolume(from, max), { includeTypes: doors }, true).getBlockLocationIterator()) {
+  for (const at of doorsIn(dimension, min, max, ground)) {
     const far = [at.z - min.z, max.x - at.x, max.z - at.z, at.x - min.x];
     for (let i = 0; i < 4; i++) if (far[i] < least || far[i] === least && i === own) [best, least] = [i, far[i]];
   }
   return best;
 }
+const doorsIn = (dimension, min, max, ground) => [...dimension.getBlocks(new BlockVolume({ ...min, y: Math.min(max.y, min.y + ground) }, max), { includeTypes: [...DOORS()] }, true).getBlockLocationIterator()];
 let doors;
 const DOORS = () => doors ??= Object.keys(MATERIAL).filter(id => /_door$/.test(id) && !/trapdoor/.test(id)).concat("minecraft:wooden_door", "minecraft:iron_door").filter((id, i, all) => all.indexOf(id) === i && known(id));
 function known(id) {
@@ -124,6 +128,14 @@ function turned(dimension, at, permutation) {
   }
 }
 
+/** Die Kartenfarbe dieses Blocks für das Bild des Plans (planart.js), als 0xRRGGBB; −1: Er hat keine, man sieht hindurch. */
+function tintAt(block) {
+  const color = block?.getComponent("minecraft:map_color")?.tintedColor;
+  if (!color) return undefined;
+  const share = value => Math.round(Math.max(0, Math.min(1, value)) * 255);
+  return color.alpha === 0 ? -1 : share(color.red) << 16 | share(color.green) << 8 | share(color.blue);
+}
+
 /** Stelle des Bereichs -> Stelle des Plans, dessen Vorderseite nach Norden zeigt. */
 const laid = (front, x, z, rx, rz) => (front === 1 ? [z, rx - 1 - x] : front === 2 ? [rx - 1 - x, rz - 1 - z] : front === 3 ? [rz - 1 - z, x] : [x, z]);
 
@@ -139,7 +151,7 @@ const unpack = value => {
  * Vermisst einen Bereich: { palette: [[id, Baustoff, [Eigenschaften je Drehung], kleines Bauwerk oder 0, Grunddrehung, andere Teile]], cells: [Zahl …], left } – als Generator.
  * Gelände unter der Bodenlinie bleibt, wie es ist (und wo unter ihr Luft ist, wird ein Keller ausgehoben).
  */
-export function* measure(id, dimension, min, max, ground, front, progress = () => {}) {
+export function* measure(id, dimension, min, max, ground, front, progress = () => {}, light = false) {
   const rx = max.x - min.x + 1, ry = max.y - min.y + 1, rz = max.z - min.z + 1, numbers = new Map(), palette = [], cells = [], left = new Map();
   let seen = 0;
   // was zusammengehört (Bett, Tür, Statue, hohe Blume): wo seine anderen Teile stehen
@@ -159,10 +171,10 @@ export function* measure(id, dimension, min, max, ground, front, progress = () =
     return out;
   };
   const number = (permutation, at) => {
-    const name = permutation.type.id, states = JSON.stringify(permutation.getAllStates()), telling = TELLING.test(name), parts = mates(at, permutation), key = `${name}|${states}|${JSON.stringify(parts)}${telling ? `|${at.x},${at.y},${at.z}` : ""}`;
+    const name = permutation.type.id, states = JSON.stringify(permutation.getAllStates()), telling = !light && TELLING.test(name), parts = mates(at, permutation), key = `${name}|${states}|${JSON.stringify(parts)}${telling ? `|${at.x},${at.y},${at.z}` : ""}`;
     let n = numbers.get(key);
     if (n === undefined) {
-      const all = turned(dimension, min, permutation), back = (4 - front) & 3, own = [0, 1, 2, 3].map(r => all[(back + r) & 3]), entry = [name, materialOf(name), own, 0, back, parts.map(([dx, dy, dz]) => {
+      const all = light ? undefined : turned(dimension, min, permutation), back = (4 - front) & 3, own = light ? [permutation.getAllStates()] : [0, 1, 2, 3].map(r => all[(back + r) & 3]), entry = [name, materialOf(name), own, 0, back, parts.map(([dx, dy, dz]) => {
         const [mx, mz] = turn(back, dx, dz);
         return [mx, dy, mz];
       })];
@@ -174,6 +186,7 @@ export function* measure(id, dimension, min, max, ground, front, progress = () =
         const low = { x: Math.min(at.x, other.x), y: at.y, z: Math.min(at.z, other.z) }, high = { x: Math.max(at.x, other.x), y: at.y, z: Math.max(at.z, other.z) };
         world.structureManager.createFromWorld(entry[3], dimension, low, high, { includeEntities: false, saveMode: StructureSaveMode.World });
       }
+      entry[6] = tintAt(dimension.getBlock(at));
       n = palette.push(entry) - 1;
       numbers.set(key, n);
     }
@@ -291,8 +304,8 @@ export function* composed({ palette, cells }, ground) {
 // ------------------------------------------------------------------------------------------------ Der fertige Plan
 const ready = new Map();
 class Own {
-  constructor([id, material, states, structure, base, mates]) {
-    Object.assign(this, { id, mates, material: material > 2 ? -1 : material, item: material > 2 ? id : undefined, air: id === "minecraft:air", plant: material < 0 && /sapling|flower|grass$|fern|wheat|carrots|potatoes|beetroot/.test(id), traps: false, water: LIQUID.test(id), states, structure, base, crop: false, turned: [] });
+  constructor([id, material, states, structure, base, mates, tint]) {
+    Object.assign(this, { id, mates, tint: tint ?? undefined,material: material > 2 ? -1 : material, item: material > 2 ? id : undefined, air: id === "minecraft:air", plant: material < 0 && /sapling|flower|grass$|fern|wheat|carrots|potatoes|beetroot/.test(id), traps: false, water: LIQUID.test(id), states, structure, base, crop: false, turned: [] });
   }
 
   permutation(r) {
@@ -396,8 +409,9 @@ export async function draw(player, dimension, min, max, { name, ground, front })
   index.data.plans[id] = info;
   index.now();
   hand(player, blueprint("custom", 0, id));
+  artOf(id, () => find(id)).catch(error => report("Bauplan malen", error));           // (nebenher: Öffnet er gleich das Fenster, liegt das Bild schon da)
   sound(dimension, "ui.cartography_table.take_result", player.location);
-  for (let i = 0; i < 30; i++) particle(dimension, "minecraft:wax_particle", { x: min.x + Math.random() * (max.x - min.x + 1), y: max.y + 1.2, z: min.z + Math.random() * (max.z - min.z + 1) });
+  particle(dimension, "wax_on", { x: (min.x + max.x + 1) / 2, y: max.y + 1.2, z: (min.z + max.z + 1) / 2 }, { count: 30, spread: { x: (max.x - min.x) / 3, y: 0.4, z: (max.z - min.z) / 3 } });
   tell(player, "§a", t("message.kingdomsatwar.architect.saved", info.name, plan.size[0], plan.size[1] - plan.ground, plan.size[2], info.n));
   if (plan.left.size) tell(player, "§6", t("message.kingdomsatwar.architect.skipped", countList([...plan.left], 4)));
   return id;
@@ -410,10 +424,54 @@ const A = "gui.kingdomsatwar.architect.";
 on("survey", ({ player, dimension, min, max }) => {
   survey(player, dimension, min, max).catch(error => report("Architekt", error));
 });
+/** So viele Stellen hat ein Bereich höchstens, den man sich vor dem Zeichnen ansehen kann: Mehr zu vermessen dauert zu lange, um es nach jedem Drehen neu zu tun. */
+const GLANCE = 60000;
+/** Der Plan, wie er würde – Maße, Kosten und beide Bilder –, ohne dass in der Welt etwas davon bleibt. */
+function* glimpse(dimension, min, max, ground, front) {
+  const raw = yield* measure("", dimension, min, max, ground, front, undefined, true), { data, ...plan } = yield* composed(raw, ground);
+  const pieces = data.palette.map(([id, , , , , , tint]) => ({ id, tint: tint ?? undefined, air: id === "minecraft:air" }));
+  const all = laidOut(data.cells ?? data.parts.map(part => part[5]).filter(Boolean).join(","), pieces, { air: true });
+  return { ...plan, left: [...raw.left], beds: data.beds.length, door: data.door, art: yield* painted({ box: data.box, door: data.door, ...all }) };
+}
+/** Das Fenster „Bauplan zeichnen“ wie in Java (client/architect/SavePlanScreen): Ansicht mit der Bodenlinie, Grundriss mit dem Eingang, was der Bau kostet. Vorderseite und Bodenlinie lassen
+ *  sich ändern, dann wird neu vermessen; erst „Zeichnen“ fragt nach dem Namen und verbraucht das Papier. */
+async function ponder(player, dimension, min, max, ground, front) {
+  const most = Math.min(GROUND, max.y - min.y), doors = doorsIn(dimension, min, max, ground).length > 0, given = front;
+  const title = german(player) ? "Mein Bauwerk" : "My Building";
+  for (;;) {
+    const seen = await new Promise(done => job(scanning(player, done, glimpse(dimension, min, max, ground, front)), "Vermessen"));
+    if (!seen || !player.isValid) return undefined;
+    const free = player.getGameMode() === "Creative", paper = free || countItems(player, PAPER) > 0;
+    const next = await list(player, {
+      title: t(`${A}title`), page: "blueprint", chart: sheetOf(seen.art, true),
+      body: lines(join(t(`${A}front_label`), ": §l", t(`${A}side.${SIDES[front]}`), "§r"), join("§8", t(`${A}${doors && front === given ? "front_door_hint" : "front_hint"}`)), join(t(`${A}ground_label`), ": §l", t(`${A}${ground === 1 ? "layer" : "layers"}`, ground), "§r"), join("§8", t(`${A}ground_hint`))),
+      facts: lines(join(`${seen.size[0]} × ${seen.size[1] - seen.ground} × ${seen.size[2]} · `, t(`${A}blocks`, seen.n)), seen.beds > 0 && t("item.kingdomsatwar.blueprint.beds", seen.beds), join("§7", t(`${A}price`), " ", coins(9 + Math.floor(seen.n / 8))),
+        needs(seen), seen.left.length > 0 && join("§4", t(`${A}skipped`, countList(seen.left, 2)))),
+      entries: [
+        { text: join("§l", t(`${A}save`)), info: paper ? join("§8", t(`${A}${free ? "paper_free" : "paper"}`)) : join("§4", t("message.kingdomsatwar.architect.no_paper")), icon: "textures/kaw/item/blueprint_custom", run: () => "draw" },
+        { text: t("kaw.town.architect.front.turn"), icon: "textures/ui/refresh_light", run: () => "turn" },
+        ground < most && { text: t("kaw.town.architect.ground.up"), icon: "textures/ui/locator_arrow_up", run: () => "up" },
+        ground > 0 && { text: t("kaw.town.architect.ground.down"), icon: "textures/ui/locator_arrow_down", run: () => "down" },
+        { text: t("kaw.town.stall.close"), run: () => undefined },
+      ],
+    });
+    if (next === "turn") front = (front + 1) & 3;
+    else if (next === "up") ground++;
+    else if (next === "down") ground--;
+    else if (next !== "draw" || !player.isValid) return undefined;
+    else if (!paper) return say(player, "no_paper");
+    else {
+      const answer = await form(player, { title: t(`${A}title`), submit: t(`${A}save`), fields: [{ type: "text", label: t(`${A}name`), value: title }] });
+      if (answer) return draw(player, dimension, min, max, { name: answer[0], front, ground });      // (abgebrochen: zurück zum Bild)
+      if (!player.isValid) return undefined;
+    }
+  }
+}
 export async function survey(player, dimension, min, max) {
   if (max.x - min.x >= WIDE || max.z - min.z >= WIDE || max.y - min.y >= HIGH) return say(player, "too_large", WIDE, HIGH);
   if (!dimension.isChunkLoaded(min) || !dimension.isChunkLoaded(max)) return say(player, "not_loaded");
   const ground = groundLine(dimension, min, max), front = frontOf(dimension, min, max, ground, player.location);
+  if (drawn(player) && (max.x - min.x + 1) * (max.y - min.y + 1) * (max.z - min.z + 1) <= GLANCE) return ponder(player, dimension, min, max, ground, front);
   const answer = await form(player, {
     title: t(`${A}title`), submit: t(`${A}save`),
     fields: [
@@ -426,52 +484,65 @@ export async function survey(player, dimension, min, max) {
   const [name, side, line] = answer;
   return draw(player, dimension, min, max, { name, front: Number(side), ground: Math.round(line) });
 }
-/** Solange er den Vermessungsstab hält, sieht er, was er vermessen hat: den Bereich in Gold, die Bodenlinie in Grün, einen Pfeil an der Vorderseite. */
-const ROD = "kingdomsatwar:surveyors_rod", GOLD = { red: 1, green: 0.8, blue: 0.25 }, GREEN = { red: 0.35, green: 0.95, blue: 0.4 };
+/**
+ * Solange er den Vermessungsstab hält, sieht er wie in Java, was er vermisst: die erste Ecke grün, die zweite blau (vorher die, auf die er zeigt), dazwischen den
+ * Bereich in Gold (rot, wenn er zu groß ist) mit seinen Maßen – und steht er fest, die Bodenlinie und einen Pfeil auf die Vorderseite zu.
+ */
+const ROD = "kingdomsatwar:surveyors_rod", TAGS = ["corner", "size", "size2", "front"], REACH = 6;
 const sights = new Map();
 const corner = text => {
   if (typeof text !== "string") return undefined;
   const [dimension, x, y, z] = text.split("|");
   return { dimension, x: Number(x), y: Number(y), z: Number(z) };
 };
-function outline(player, a, b, color) {
-  const low = { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), z: Math.min(a.z, b.z) }, high = { x: Math.max(a.x, b.x) + 1, y: Math.max(a.y, b.y) + 1, z: Math.max(a.z, b.z) + 1 };
-  const around = [[low.x, low.z], [high.x, low.z], [high.x, high.z], [low.x, high.z]];
-  around.forEach(([x, z], i) => {
-    const [nx, nz] = around[(i + 1) & 3];
-    line(player, { x, y: low.y, z }, { x: nx, y: low.y, z: nz }, color);
-    line(player, { x, y: high.y, z }, { x: nx, y: high.y, z: nz }, color);
-    line(player, { x, y: low.y, z }, { x, y: high.y, z }, color);
-  });
-  return { low, high, around };
-}
+const grown = (a, b, by) => [{ x: Math.min(a.x, b.x) - by, y: Math.min(a.y, b.y) - by, z: Math.min(a.z, b.z) - by }, { x: Math.max(a.x, b.x) + 1 + by, y: Math.max(a.y, b.y) + 1 + by, z: Math.max(a.z, b.z) + 1 + by }];
 export function sight(player) {
   const slot = player.getComponent("minecraft:equippable")?.getEquipmentSlot("Mainhand");
-  if (!slot?.hasItem() || slot.typeId !== ROD) return void sights.delete(player.id);
-  const texts = ["kaw:first", "kaw:second"].map(key => slot.getDynamicProperty(key)), [a, b] = texts.map(corner), here = player.dimension.id, key = texts.join();
+  if (!slot?.hasItem() || slot.typeId !== ROD) {
+    if (sights.delete(player.id)) for (const name of TAGS) unsign(`${name} ${player.id}`);
+    return;
+  }
+  const texts = ["kaw:first", "kaw:second"].map(key => slot.getDynamicProperty(key)), here = player.dimension.id, [a, b] = texts.map(corner).map(p => (p?.dimension === here ? p : undefined)), key = texts.join();
   let own = sights.get(player.id);
   if (own?.key !== key) sights.set(player.id, (own = { key, since: system.currentTick }));
-  const quiet = system.currentTick - own.since < 60;                       // eben hat der Stab selbst etwas gesagt
-  if (!a || a.dimension !== here) return void (quiet || actionbar(player, "§7", t("kaw.town.architect.hint.first")));
-  if (!b || b.dimension !== here) {
-    outline(player, a, a, GOLD);
-    return void (quiet || actionbar(player, "§7", t("kaw.town.architect.hint.second")));
-  }
-  const { low, high, around } = outline(player, a, b, GOLD), top = { x: high.x - 1, y: high.y - 1, z: high.z - 1 };
-  if (own.ground === undefined && player.dimension.isChunkLoaded(low) && player.dimension.isChunkLoaded(top)) {
-    own.ground = groundLine(player.dimension, low, top);
-    own.front = frontOf(player.dimension, low, top, own.ground, player.location);
-  }
-  if (own.ground !== undefined) {
-    const y = low.y + own.ground + 0.03, cx = (low.x + high.x) / 2, cz = (low.z + high.z) / 2, [dx, dz] = [[0, -1], [1, 0], [0, 1], [-1, 0]][own.front];
-    around.forEach(([x, z], i) => line(player, { x, y, z }, { x: around[(i + 1) & 3][0], y, z: around[(i + 1) & 3][1] }, GREEN));
-    const from = { x: cx + dx * (high.x - low.x) / 2, y, z: cz + dz * (high.z - low.z) / 2 }, tip = { x: from.x + dx * 2, y, z: from.z + dz * 2 };
-    line(player, from, tip, GREEN);
-    for (const side of [-1, 1]) line(player, tip, { x: tip.x - dx * 0.7 - dz * side * 0.6, y, z: tip.z - dz * 0.7 + dx * side * 0.6 }, GREEN);
-  }
-  if (!quiet) actionbar(player, "§6", `${high.x - low.x} × ${high.y - low.y} × ${high.z - low.z}`, " §7", t("kaw.town.architect.hint.save"));
+  const said = new Set(), tag = (name, ...rest) => (said.add(name), label(player, name, ...rest));
+  outline(player, own, a, b, tag);
+  for (const name of TAGS) if (!said.has(name)) unsign(`${name} ${player.id}`);
 }
-every(10, () => {
+function outline(player, own, a, b, tag) {
+  const { dimension } = player, aim = !b && lookedAt(player, REACH)?.block.location, mark = (p, color) => frame(player, ...grown(p, p, 0.006), color), above = p => ({ x: p.x + 0.5, y: p.y + 1.45, z: p.z + 0.5 });
+  // (eben hat der Stab selbst etwas gesagt; und zeigt er auf einen Block, steht es dort)
+  const hint = what => !aim && system.currentTick - own.since > 60 && actionbar(player, "§7", t(`kaw.town.architect.hint.${what}`));
+  if (!a) {
+    if (aim) mark(aim, GREEN), tag("corner", above(aim), t(`${A}corner1`), GREEN, 0.4);
+    return void hint("first");
+  }
+  mark(a, GREEN);
+  const end = b ?? aim;
+  if (!end) return void hint("second");
+  const [low, high] = grown(a, end, 0.012), size = ["x", "y", "z"].map(axis => Math.abs(a[axis] - end[axis]) + 1), fits = size[0] <= WIDE && size[2] <= WIDE && size[1] <= HIGH;
+  frame(player, low, high, fits ? GOLD : BAD, b ? 1 : 0.7);
+  mark(end, BLUE);
+  const mid = { x: (low.x + high.x) / 2, z: (low.z + high.z) / 2 }, eye = player.getHeadLocation(), k = Math.min(6, Math.max(1, Math.hypot(mid.x - eye.x, high.y + 0.75 - eye.y, mid.z - eye.z) / 8)), top = { ...mid, y: high.y + 0.75 + 0.25 * k }, below = { ...mid, y: top.y - 0.42 * k };
+  tag("size", top, size.join(" × "), fits ? LABEL : WARN, 0.6);
+  if (!fits) return void tag("size2", below, t(`${A}too_large`, WIDE, HIGH), WARN, 0.4);
+  if (!b) return void tag("corner", above(end), t(`${A}corner2`), BLUE, 0.4);
+  const min = { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), z: Math.min(a.z, b.z) }, max = { x: Math.max(a.x, b.x), y: Math.max(a.y, b.y), z: Math.max(a.z, b.z) };
+  if (own.ground === undefined && dimension.isChunkLoaded(min) && dimension.isChunkLoaded(max)) {
+    own.ground = groundLine(dimension, min, max);
+    own.front = frontOf(dimension, min, max, own.ground, player.location);
+    own.door = doorsIn(dimension, min, max, own.ground).length > 0;
+  }
+  if (own.ground === undefined) return;
+  const y = min.y + own.ground + 0.06, [dx, dz] = [[0, -1], [1, 0], [0, 1], [-1, 0]][own.front], around = [[low.x, low.z], [high.x, low.z], [high.x, high.z], [low.x, high.z]];
+  around.forEach(([x, z], i) => stroke(player, { x, y, z }, { x: around[(i + 1) & 3][0], y, z: around[(i + 1) & 3][1] }, GREEN));
+  sheet(player, low, high, y, GREEN, 0.18);
+  const half = dx ? (high.x - low.x) / 2 : (high.z - low.z) / 2, out = r => ({ x: mid.x + dx * (half + r), y: y + 1, z: mid.z + dz * (half + r) }), tail = out(2.6);
+  arrow(player, tail, out(0.25), GREEN);
+  tag("front", { ...tail, y: tail.y + 0.55 }, t(`${A}${own.door ? "front_door" : "front"}`), GREEN, 0.4);
+  tag("size2", below, t(`${A}save_hint`), PALE, 0.38);
+}
+every(EVERY, () => {
   for (const player of everyone()) if (player.isValid) sight(player);
 }, "Vermessungsstab");
 
@@ -482,11 +553,13 @@ const needs = info => join(...info.cost.flatMap((n, m) => (n ? [`${n} `, materia
 extra.count = player => plansOf(player.id).length;
 extra.plans = async player => {
   const all = plansOf(player.id);
+  // (die Königsburg zu malen dauert drei Sekunden: Bis er sie antippt, ist es geschafft, und dann ist es das für immer)
+  if (drawn(player)) artOf(CASTLE, castle).catch(error => report("Bauplan malen", error));
   await list(player, {
-    title: t("kaw.town.architect.title"), body: all.length ? undefined : lines(t("message.kingdomsatwar.architect.how"), join("§7", t(`${A}save_hint`))),
+    title: t("kaw.town.architect.title"), body: lines(t("message.kingdomsatwar.architect.how"), join("§7", t(`${A}save_hint`))),
     entries: [
       { text: join("§6", t("gui.kingdomsatwar.town.import.royal")), info: join("§8", t("gui.kingdomsatwar.town.import.royal.info")), icon: "textures/kaw/item/gemstone_crown", run: () => royal(player) },
-      ...all.map(([id, info]) => ({ text: info.name, info: join("§8", `${info.size[0]} × ${info.size[1] - info.ground} × ${info.size[2]} · `, t(`${A}blocks`, info.n)), icon: "textures/kaw/item/blueprint", run: () => one(player, id, info) })),
+      ...all.map(([id, info]) => ({ text: info.name, info: join("§8", `${info.size[0]} × ${info.size[1] - info.ground} × ${info.size[2]} · `, t(`${A}blocks`, info.n)), icon: "textures/kaw/item/blueprint_custom", run: () => one(player, id, info) })),
       { text: t("kaw.town.architect.rod"), icon: "textures/kaw/item/surveyors_rod", run: () => rod(player) },
       { text: t("kaw.town.stall.close"), run: () => undefined },
     ],
@@ -499,8 +572,9 @@ function rod(player) {
 /** Die Königsburg: ein fertiger Plan, den jeder abzeichnen darf. */
 async function royal(player) {
   const plan = castle(), R = "gui.kingdomsatwar.town.import.royal";
+  const chart = drawn(player) && await artOf(CASTLE, () => plan);
   await list(player, {
-    title: t(R), body: lines(...[1, 2, 3].map(i => t(`${R}.hint${i}`)), "", join("§7", t(`${A}blocks`, plan.n)), join("§7", t(`${A}price`), " ", coins(plan.price)), needs(plan)),
+    title: t(R), page: "blueprint", chart, body:lines(...[1, 2, 3].map(i => t(`${R}.hint${i}`)), "", join("§7", t(`${A}blocks`, plan.n)), join("§7", t(`${A}price`), " ", coins(plan.price)), needs(plan)),
     entries: [
       { text: t("kaw.town.architect.copy"), info: join("§8", t(`${A}paper`)), icon: "textures/items/paper", run: () => copy(player, CASTLE) },
       { text: t("kaw.town.stall.close"), run: () => extra.plans(player) },
@@ -508,8 +582,9 @@ async function royal(player) {
   });
 }
 async function one(player, id, info) {
+  const chart = drawn(player) && await artOf(id, () => find(id));
   await list(player, {
-    title: info.name, body: lines(join("§7", t(`${A}price`), " ", coins(info.price)), needs(info)),
+    title: info.name, page: "blueprint", chart, body:lines(join("§7", t(`${A}price`), " ", coins(info.price)), needs(info)),
     entries: [
       { text: t("kaw.town.architect.copy"), info: join("§8", t(`${A}paper`)), icon: "textures/items/paper", run: () => copy(player, id) },
       { text: t("kaw.town.architect.rename"), icon: "textures/items/name_tag", run: async () => {
@@ -540,6 +615,7 @@ export function forget(id) {
     const data = read(world, keyOf(id), undefined);
     for (const [, , , structure] of data?.palette ?? []) if (structure) world.structureManager.delete(structure);
     write(world, keyOf(id), undefined);
+    dropArt(id);
     delete index.data.plans[id];
     ready.delete(id);
   }

@@ -22,7 +22,7 @@ from pathlib import Path
 MOD = "kingdomsatwar"
 #: Was nur ein Script ausgibt -> wo (am 26.12.2026 im Quelltext nachgesehen)
 BY_SCRIPT = {
-    "blood_moon_shard": "events/bloodmoon.js (Beute im Blutmond)", "blueprint": "town/architect.js, town/windows.js (Baumeister)", "bronze_angler_trophy": "fishing/contest.js (Preis)",
+    "blood_moon_shard": "events/bloodmoon.js (Beute im Blutmond)", "blueprint": "town/architect.js, town/windows.js (Baumeister)", "blueprint_custom": "town/architect.js (selbst gezeichnet)","bronze_angler_trophy": "fishing/contest.js (Preis)",
     "silver_angler_trophy": "fishing/contest.js (Preis)", "gold_angler_trophy": "fishing/contest.js (Preis)", "candy_apple": "events/festival.js (Erntedankfest)",
     "captain_ring": "war/bounty/captive.js (Hauptmann der Bande)", "field_stew": "war/camp/kitchen.js (Feldküche)", "raw_meteoric_iron": "events/meteors.js (Meteorit)",
     "shadow_heart": "boss/dragons/nyxar.js", "tide_spear": "boss/welten/karkinos.js", "truffle": "companions/beasts/truffle_pig.js", "vinegar": "craft/brewery.js (gesäuert)",

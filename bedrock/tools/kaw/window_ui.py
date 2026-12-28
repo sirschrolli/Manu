@@ -34,6 +34,8 @@ ICONS, CORNER, PITCH, FIRST_ICON = (9, 8), (5, 5), 26, 5
 CHART = 4
 #: Ebenso eine Bauzeichnung (drawings.py): so hoch ist ihr Bogen – etwas niedriger, damit darunter mehr Text steht
 BOARD, SHEET = (228, 146), (228, 134)
+#: Eigene Baupläne: zwei Blätter aus Bildzeichen (planart.js: je 26 mal 34 Felder, ein Feld vier Punkte groß) – ihre linken oberen Ecken auf dem Bogen und ihre Größe
+PANELS, PANEL, BLUEPRINT = ((6, 5), (118, 5)), (104, 136), "§n§9"
 #: Knöpfe unter einem Brief, rechts neben „Zurück“: Größe, Zahl
 FOOT, FEET = (134, 22), 2
 #: Rahmen für das Bild eines Briefs
@@ -125,6 +127,16 @@ def art(ctx) -> None:
         for i, color in enumerate(((20, 14, 10), (150, 108, 48), (92, 62, 26), (46, 32, 18))):
             pen.rectangle((i, i, board.width - 1 - i, board.height - 1 - i), outline=color)
         save(ctx, name, board, HOME)
+    # Blaupausen-Papier für eigene Baupläne (scripts/town/planart.js): der Bogen, und was über den Bildzeichen liegt – der Rahmen und die Ränder der beiden Blätter
+    blue, over = Image.new("RGB", (BOARD[0] * FLAT, BOARD[1] * FLAT), (0x1D, 0x3A, 0x66)), Image.new("RGBA", (BOARD[0] * FLAT, BOARD[1] * FLAT))
+    for board in (blue, over):
+        pen = ImageDraw.Draw(board)
+        for i, color in enumerate(((20, 14, 10), (150, 108, 48), (92, 62, 26), (46, 32, 18))):
+            pen.rectangle((i, i, board.width - 1 - i, board.height - 1 - i), outline=color)
+        for left, top in PANELS:
+            pen.rectangle((left * FLAT - 2, top * FLAT - 2, (left + PANEL[0]) * FLAT + 1, (top + PANEL[1]) * FLAT + 1), outline=(0x9D, 0xBB, 0xE4), width=2)
+    save(ctx, "blaupause", blue, HOME)
+    save(ctx, "blaupause_rand", over, HOME)
     hung = Image.new("RGB", (PICTURE * FLAT, PICTURE * FLAT), (30, 23, 46))
     pen = ImageDraw.Draw(hung)
     for i, color in enumerate(((10, 8, 16), (224, 176, 74), (150, 104, 36), (14, 11, 22))):
@@ -308,7 +320,7 @@ def menu_screen(stars: list) -> dict:
             {"knoepfe": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", FOOT[1]], "layer": 3, "collection_name": "form_buttons", "anchor_from": "top_right", "anchor_to": "top_right",
                          "offset": [-6, BAR], "controls": [{f"knopf{i}@kaw_menue.fussknopf": {"collection_index": 1 + i}} for i in range(FEET)]}}]}
 
-    def table(sheet: str, size: tuple, inside: dict) -> dict:
+    def table(sheet: str, size: tuple, *inside: dict) -> dict:
         """Links ein großes Bild im Rahmen, darunter der Text, rechts die Reihen. Was im Rahmen liegt, steht im Knopf nach der Leiste (CHART)."""
         below = 7 + size[1]
         return {"type": "panel", "size": list(WINDOW), "controls": [
@@ -317,7 +329,7 @@ def menu_screen(stars: list) -> dict:
             {"ruhe@kaw_gitter.ruhe": {"layer": 1}},
             {"rand@kaw_gitter.bild": {"size": list(size), "offset": [9, 6], "texture": f"{HOME}/{sheet}", "layer": 1}},
             {"feld": {"type": "collection_panel", "size": list(size), "collection_name": "form_buttons", "layer": 3, **corner, "offset": [9, 6], "controls": [
-                {"karte": {"type": "panel", "size": ["100%", "100%"], "collection_index": CHART, "controls": [inside]}}]}},
+                {"karte": {"type": "panel", "size": ["100%", "100%"], "collection_index": CHART, "controls": list(inside)}}]}},
             {"text@common.scrolling_panel": {**SCROLL, **corner, "size": [234, 212 - below], "offset": [6, below], "layer": 2, "$scrolling_content": "kaw_gitter.langtext"}},
             {"rolle@common.scrolling_panel": {**SCROLL, **corner, "size": [153, 208], "offset": [243, 32], "layer": 2, "$scrolling_content": "kaw_gitter.reihen"}},
             {"leiste@kaw_menue.leiste": {"layer": 3}}]}
@@ -340,9 +352,17 @@ def menu_screen(stars: list) -> dict:
                 {"hover": {"type": "image", "keep_ratio": False, "texture": f"{HOME}/fuss_an", "size": ["100%", "100%"], "layer": 1}},
                 {"bild@kaw_gitter.knopfbild": {"size": [16, 16], "layer": 2, "anchor_from": "left_middle", "anchor_to": "left_middle", "offset": [5, 0]}},
                 {"wort@kaw_gitter.knopftext": {"color": [1, 1, 1], "size": ["100% - 46px", "default"], "max_size": ["100% - 46px", 20], "layer": 2, "text_alignment": "center", "shadow": True}}]}}]},
-        # Landkarte: eine Karte aus Bildzeichen (17 mal 11); Bauplan: die Zeichnung eines Baus
-        "landkarte": table("landkarte", BOARD, {"bild@kaw_gitter.knopftext": {"color": [1, 1, 1], "size": [222, "default"], "font_scale_factor": 0.75, "line_padding": 5, "text_alignment": "center"}}),
+        # Landkarte: eine Karte aus Bildzeichen (17 mal 11 große, 59 mal 11 schmale: landmap.py). Zwischen zwei Zeichen lässt das Spiel einen Spalt; damit dort nicht der Grund
+        # durchscheint, liegt dieselbe Karte noch dreimal darunter, um einen Punkt verschoben. Bauplan: die Zeichnung eines Baus
+        "landkarte": table("landkarte", BOARD, *({f"{name}@kaw_gitter.knopftext": {"color": [1, 1, 1], "size": [222, "default"], "font_scale_factor": 0.75, "line_padding": 5, "text_alignment": "center",
+                                                                                   "offset": list(shift), "layer": 1 + i}} for i, (name, shift) in enumerate((("ecke", (1, 1)), ("unten", (0, 1)), ("rechts", (1, 0)), ("bild", (0, 0)))))),
         "bauplan": table("bauplan", SHEET, {"bild@kaw_gitter.knopfbild": {"size": [drawings.SIZE[0] // FLAT, drawings.SIZE[1] // FLAT], "layer": 1, "anchor_from": "center", "anchor_to": "center"}}),
+        # Ein eigener Bauplan: Ansicht und Grundriss aus Bildzeichen, darüber ihre Ränder und wie sie heißen
+        "blaupause": table("blaupause", BOARD, *({f"{name}@kaw_gitter.knopftext": {"color": [1, 1, 1], "size": [222, "default"], "font_scale_factor": 0.5, "line_padding": 3, "text_alignment": "center",
+                                                                                   "offset": list(shift), "layer": 1 + i}} for i, (name, shift) in enumerate((("rechts", (1, 0)), ("bild", (0, 0))))),
+                           {"rand@kaw_gitter.bild": {"size": list(BOARD), "texture": f"{HOME}/blaupause_rand", "layer": 4}},
+                           *({f"wort_{key}": {"type": "label", "text": f"gui.{MOD}.plan.{key}", "color": [0.75, 0.84, 0.95], "shadow": True, "font_scale_factor": 0.8, "layer": 5, **corner, "offset": [left + 3, top + 3]}}
+                             for key, (left, top) in zip(("front", "top"), PANELS))),
         "raster": {"type": "panel", "size": list(WINDOW), "controls": [
             {"grund@kaw_gitter.bild": {"size": ["100%", "100%"], "texture": f"{HOME}/raster", "layer": 0}},
             {"kopf@kaw_gitter.kopf": {"layer": 4}},
@@ -385,7 +405,7 @@ def joined(ours: dict, theirs: dict) -> dict:
 
 def pages(ways: list) -> dict:
     """Kennzeichen (ohne Größe) -> Baustein der Seite"""
-    out = {f"§m§{i}": f"kaw_baum.seite_{name}" for i, name in enumerate(ways)}
+    out = {**{f"§m§{i}": f"kaw_baum.seite_{name}" for i, name in enumerate(ways)}, BLUEPRINT: "kaw_menue.blaupause"}
     out.update({"§g§0": "kaw_zubehoer.seite", "§h§0": "kaw_menue.seite", "§h§1": "kaw_menue.seite_erst", "§n§0": "kaw_gitter.liste", "§n§1": "kaw_gitter.lesen", "§n§2": "kaw_menue.brief", "§n§3": "kaw_menue.raster", "§n§4": "kaw_menue.karten", "§n§5": "kaw_menue.landkarte", "§n§6": "kaw_menue.kompass", "§n§7": "kaw_menue.bildbrief", "§n§8": "kaw_menue.bauplan", "§q§0": "kaw_menue.rad7", "§q§1": "kaw_menue.rad8", "§q§2": "kaw_menue.heldenblatt", "§q§3": "kaw_menue.himmel", "§q§4": "kaw_menue.kochen"})
     return joined({**out, **{mark.replace("§n", "§p"): f"kaw_papier.{page.split('.')[1]}" for mark, page in out.items() if mark.startswith("§n")}}, joined(board_ui.pages(), joined(spell_ui.PAGES, lock_ui.PAGES)))
 
@@ -488,6 +508,7 @@ def build(ctx) -> str:
     marks = joined(joined(marks, board_ui.marks()), joined(spell_ui.MARKS, lock_ui.MARKS))
     if len(set(marks.values())) < len(marks):
         raise ValueError(f"Fenster: Kennzeichen doppelt vergeben in {marks}")
+    marks["blueprint"] = BLUEPRINT
     fixed = {"note": FEET, "picture": FEET, "cards": cards_ui.MOST, **{key: count for key, (count, _) in zip(("wheel", "wheel_wide"), wheel_ui.WHEELS.values())}, "sheet": sheet_ui.TILES, "compass": compass_ui.STONES + compass_ui.FEET, "sky": len(stars)}
     return ("// Kennzeichen und Plätze der gezeichneten Fenster (rp/ui/kaw_fenster.json) – erzeugt von tools/kaw/window_ui.py, nicht von Hand ändern.\n"
             f'export const VEIL = "{VEIL}", SIZE = {json.dumps({name: sign for name, (_, sign, _) in SIZES.items()}, ensure_ascii=False)};\n'

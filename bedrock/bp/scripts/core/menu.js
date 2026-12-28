@@ -234,18 +234,20 @@ export const homeOf = (player, title) => withHome(player, title, [])[0];
  * `sheet`: bis zu acht Kacheln neben der Figur des Spielers, `middle` steht unter ihr (sheet_ui.py). `chart`: eine Karte aus Bildzeichen (17 mal 11), sie bekommt
  * ihren eigenen Platz neben den Knöpfen; in Mojangs Listen steht sie über dem Text. `page`: ein Fenster, das es nur einmal gibt – "compass" (compass_ui.py) oder
  * "sky" (sky_ui.py); `middle` darf dort eine Reihe von Texten sein – oder "plan": links groß die Bauzeichnung `picture` (drawings.py), darunter der Text, rechts die
- * Knöpfe und unter ihnen die Zahlen (`facts`, sonst stehen sie hinter dem Text). `picture` allein: Ist das Fenster ein Brief, hängt dieses Bild groß daneben. `turns`: Das Fenster hat selbst mehrere Seiten (siehe turnsOf).
+ * Knöpfe und unter ihnen die Zahlen (`facts`, sonst stehen sie hinter dem Text); ebenso "blueprint" mit `chart`: Ansicht und Grundriss eines eigenen Plans (town/planart.js). `picture` allein: Ist das Fenster ein Brief, hängt dieses Bild groß daneben. `turns`: Das Fenster hat selbst mehrere Seiten (siehe turnsOf).
  */
 export async function list(player, { title, body, facts, entries, icons, rows, cards, wheel, sheet, page, middle, chart, picture, turns: own }) {
   if (!player.isValid) return undefined;                                              // er ging, während noch gesucht oder gerechnet wurde
-  if (facts && page === "plan" && picture && look.of(player)) entries = [...entries, { text: facts }];
+  if (facts && (page === "plan" && picture || page === "blueprint" && chart) && look.of(player)) entries = [...entries, { text: facts }];
   else if (facts) body = body === undefined ? facts : join(body, "\n\n", facts);
+  // (die Blaupause ist breiter als Mojangs Fenster: Dort bleibt es bei den Zahlen)
+  if (chart && page === "blueprint" && !look.of(player)) chart = undefined;
   if (chart && !look.of(player)) body = body === undefined ? chart : join(chart, "\n\n", body);
   if (icons && look.of(player) && !onTouch(player)) return showcase(player, { title, body, entries: withHome(player, title, entries.filter(Boolean)) });
   const every = withHome(player, title, entries.filter(Boolean)), pages = Array.isArray(prepared.get(player.id)) ? [every] : pagesOf(every);
   if (pages.length === 1) return choose(player, { title, body, entries: every, rows, cards, wheel, sheet, page, middle, chart, picture, turns: own });
   const ways = every.filter(isBack);
-  return leaf(player, title, pages.length, (now, turns) => choice(player, look.of(player) ? { title, body, entries: [...pages[now], ...ways], turns, chart } : {
+  return leaf(player, title, pages.length, (now, turns) => choice(player, look.of(player) ? { title, body, entries: [...pages[now], ...ways], turns, chart, page: chart && page } : {
     title, body: now ? t("kaw.menu.page", now + 1, pages.length) : body,
     entries: [
       turns.before && { text: t("kaw.menu.previous"), run: turns.before },
@@ -305,10 +307,10 @@ function frame(player, { title, body, entries, turns, way, rows, cards, wheel, s
   // auf Pergament und auf Mojangs hellen Knöpfen dunkle Schrift, sonst helle
   const own = look.of(player), paper = own && onPaper(title), ground = own && !paper ? "dark" : "light", plain = paper ? "light" : "dark";
   way ??= entries.find(isBack) ?? (own && (entries.find(isEnd) ?? shut));
-  const plan = own && page === "plan" && !!picture;
-  const rest = entries.filter(entry => entry !== way), wanted = [page && !plan && PAGES[page], wheel && PAGES.wheel, wheel && PAGES.wheel_wide, sheet && PAGES.sheet, cards && PAGES.cards].filter(Boolean);
+  const plan = own && page === "plan" && !!picture, blue = page === "blueprint" && !!chart;
+  const rest = entries.filter(entry => entry !== way), wanted = [page && !plan && !blue && PAGES[page], wheel && PAGES.wheel, wheel && PAGES.wheel_wide, sheet && PAGES.sheet, cards && PAGES.cards].filter(Boolean);
   // Karten, Rad, Blatt und Brief haben feste Plätze; passt es nicht darauf, wird es doch eine Liste
-  const fit = own && (chart ? PAGES.chart : plan ? PAGES.plan : wanted.find(mark => rest.length && rest.length <= PLACES[mark] && (wheel || page || rest.every(({ run }) => run))) ?? pageFor(body, rest, rows));
+  const fit = own && (blue ? PAGES.blueprint : chart ? PAGES.chart : plan ? PAGES.plan : wanted.find(mark => rest.length && rest.length <= PLACES[mark] && (wheel || page || rest.every(({ run }) => run))) ?? pageFor(body, rest, rows));
   const drawing = picture && fit === PAGES.note ? PAGES.picture : fit, places = PLACES[drawing] ?? 0, round = !!drawing && (wheel || sheet || page) && wanted.includes(drawing);
   const shown = { grid: drawing, title: own ? led(veil(player, (paper && PAPER[drawing]) || drawing), title) : { rawtext: [{ text: "§r" }, ...ink(title, "light").rawtext] }, body: body === undefined ? undefined : led("§r", body, plain), entries: [] };
   const form = new ActionFormData().title(shown.title), buttons = [];

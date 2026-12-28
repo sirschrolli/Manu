@@ -1,13 +1,13 @@
 // Was Leute sammeln und wohin sie es bringen: Tagsüber kommt es in die Truhe der Werkstatt, abends trägt jeder alles ins Lager der Siedlung – und
 // zwischendurch, was dort dringend fehlt oder nicht mehr in die Truhe passt. Die Tasche steht im Eintrag des Bürgers (`me.bag`) und geht nie verloren.
 import { system } from "@minecraft/server";
-import { sound } from "../../core/fx.js";
 import { face, stroll } from "../../core/mind.js";
 import { standNear } from "../../core/walk.js";
 import { gesture, hold, workUntil } from "../citizens.js";
 import { reach } from "../doorsteps.js";
 import { P, clock, save, today, workplaceOf } from "../state.js";
 import { MANY, brought, chests, containerAt, hasRoom, houseChest, nearestChest, nutrition, store as putAway, storeAll } from "../storage.js";
+import { lid } from "../strokes.js";
 
 const EVENING = 900;
 
@@ -38,7 +38,7 @@ export function* toChest(body, at) {
   yield* reach(body, stand ?? { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { reach: stand ? 1 : 2.4, patience: 1200 });
   face(entity, { x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
   gesture(entity, "work");
-  sound(dimension, "random.chestopen", at, { volume: 0.4 });
+  lid(dimension, at);
   yield 12;
 }
 

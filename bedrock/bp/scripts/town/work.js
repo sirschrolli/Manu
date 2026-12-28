@@ -5,7 +5,6 @@
 // Eine Großbaustelle (parts.js) hat immer nur einen Abschnitt offen: `site.part` ist seine Nummer, und `site.n` zählt in ihm. Steht er, geht es mit `next()`
 // weiter – beim Wegräumen einer aufgegebenen Burg rückwärts.
 import { BlockVolume, system } from "@minecraft/server";
-import { particle, sound } from "../core/fx.js";
 import { LOCKED, isLocked } from "../core/locked.js";
 import { job } from "../core/time.js";
 import { changed } from "../core/walk.js";
@@ -15,6 +14,7 @@ import { bounds, planOf, put, spot, stands, unturn } from "./plans.js";
 import { clearScaffolds, completeSite, costs, isGrowth, isWater, tidy } from "./sites.js";
 import { dimensionOf, key, save } from "./state.js";
 import { countItem, stock, sum } from "./storage.js";
+import { cleared, laid } from "./strokes.js";
 import { missing, standsStill } from "./upkeep.js";
 
 const AROUND = [[0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0]];
@@ -215,9 +215,9 @@ class Work {
     return changedAny;
   }
 
-  /** Tut einen Schritt (ohne nach Baustoff zu fragen). */
+  /** Tut einen Schritt (ohne nach Baustoff zu fragen). `loud`: true mit Klang und Splittern, "still" nur mit Splittern (der nächste Block im selben Zug), false ohne beides. */
   apply(i, loud = true) {
-    const at = this.at(i), piece = this.piece(i);
+    const at = this.at(i), piece = this.piece(i), gone = loud && piece?.air ? this.dimension.getBlock(at)?.typeId : undefined;
     this.site.begun = true;
     if (this.isColumn(i)) this.foundation(i, at, true);
     else {
@@ -225,7 +225,8 @@ class Work {
       changed(this.dimension, at);
       this.join(i, piece);
     }
-    if (loud) sound(this.dimension, `dig.${piece?.material === 0 ? "wood" : piece?.material < 0 ? "grass" : "stone"}`, at, { volume: 0.6, pitch: 0.85 });
+    if (gone && gone !== "minecraft:air") cleared(this.dimension, at, gone, loud === true);
+    else if (loud && !gone) laid(this.dimension, at, piece?.id ?? this.columns[-this.steps[i] - 1][1]?.type.id ?? "minecraft:dirt", loud === true);
     this.finish(i);
   }
 
@@ -443,7 +444,4 @@ export function spare(town, m) {
   return Math.max(0, have - Math.max(0, workOf(town, town.sites[0]).demand()[m] - carried(town)[m]));
 }
 
-export function dust(dimension, at, n = 3) {
-  for (let i = 0; i < n; i++) particle(dimension, "minecraft:basic_smoke_particle", { x: at.x + Math.random(), y: at.y + Math.random(), z: at.z + Math.random() });
-}
 export { sum };

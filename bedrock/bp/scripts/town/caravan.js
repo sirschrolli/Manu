@@ -4,13 +4,14 @@
 import { system, world } from "@minecraft/server";
 import { look } from "../core/body.js";
 import { onDamage } from "../core/damage.js";
-import { particle, sound } from "../core/fx.js";
+import { sound } from "../core/fx.js";
 import { go, mind, rethink, stroll } from "../core/mind.js";
 import { guard } from "../core/time.js";
 import { flat, norm } from "../core/vec.js";
 import { STROLL, standNear, standable } from "../core/walk.js";
 import { groundAt } from "../world/ground.js";
 import { hold } from "./people.js";
+import { puff } from "./strokes.js";
 
 const LEADER = "kingdomsatwar:caravan_leader", LLAMA = "minecraft:trader_llama", PACK = "kaw_caravan_pack";
 /** So lange ist er höchstens zu sehen; so weit zieht er davon; so weit weg taucht er bei der Heimkehr auf. */
@@ -104,8 +105,8 @@ function away(entity) {
     train.deliver?.();
     for (const one of [...train.pack, entity]) {
       if (!one.isValid) continue;
-      const p = one.location;
-      for (let i = 0; i < 5; i++) particle(one.dimension, "minecraft:basic_smoke_particle", { x: p.x + Math.random() - 0.5, y: p.y + Math.random() * 1.6, z: p.z + Math.random() - 0.5 });
+      const p = one.location, wide = one === entity ? 0.3 : 0.4;
+      puff(one.dimension, { ...p, y: p.y + 0.9 }, 5, { x: wide, y: wide + 0.1, z: wide });
       one.remove();
     }
   });

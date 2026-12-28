@@ -418,6 +418,17 @@
     }
    }
   },
+  "animation.kaw.people.bareheaded": {
+   "loop": true,
+   "bones": {
+    "headwear": {
+     "scale": 0
+    },
+    "feather": {
+     "scale": 0
+    }
+   }
+  },
   "animation.kaw.people.lie": {
    "loop": true,
    "bones": {

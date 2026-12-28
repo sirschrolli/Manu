@@ -8,6 +8,7 @@ import { bodyOf } from "../core/mind.js";
 import { actionbar, join, t, tell, title } from "../core/text.js";
 import { report } from "../core/time.js";
 import { walkTo } from "../core/walk.js";
+import { firework } from "../events/festival.js";
 import { citizensOf } from "./citizens.js";
 import { spot, planOf } from "./plans.js";
 import { addReputation, points, rankOf, standingOf, touchStanding } from "./reputation.js";
@@ -54,24 +55,26 @@ export function sit(player, at) {
 // (nur, wer wirklich sitzt: Das Antippen selbst zu fragen sagte einem echten Spieler alles zweimal, was ihm zur Krönung noch fehlt)
 on("sat", ({ player, block, id }) => id === THRONE && sit(player, { ...block.location }));
 
+/** Die Farben der Raketen, je zwei. */
+const COLORS = [[0xf2c23a, 0xffffff], [0xc0392b, 0xf2c23a], [0x2e5cb8, 0xffffff], [0x8e44ad, 0xf2c23a]];
 async function ceremony(player, town, at) {
-  const { dimension } = player, throne = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
+  const { dimension } = player, throne = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, seated = () => !!player.getComponent("minecraft:riding"), sat = seated();
   gather(town, at);
   for (let i = 0; i < LENGTH; i++) {
-    if (!player.isValid || Math.hypot(player.location.x - throne.x, player.location.z - throne.z) > 4) {
+    // (wer vorher aufsteht, wird nicht gekrönt)
+    if (!player.isValid || Math.hypot(player.location.x - throne.x, player.location.z - throne.z) > 2.5 || sat && !seated()) {
       if (player.isValid) tell(player, "§c", t("message.kingdomsatwar.crown.aborted"));
       return;
     }
+    // goldenes Licht steigt in Spiralen um den Thron auf
     const a = i * 0.35, r = 2.2 - Math.min(1.6, i / 140);
-    if (i % 2 === 0) {
-      particle(dimension, "minecraft:endrod", { x: throne.x + Math.cos(a) * r, y: throne.y + 0.2 + (i % 60) / 20, z: throne.z + Math.sin(a) * r });
-      particle(dimension, "minecraft:wax_particle", { x: throne.x - Math.cos(a) * r, y: throne.y + 0.4 + (i % 40) / 16, z: throne.z - Math.sin(a) * r });
-    }
-    if (i % 40 === 0 && i <= 160) sound(dimension, "block.bell.hit", at, { volume: 2, pitch: 0.8 + i / 400 });
-    if (i === 60 || i === 90) sound(dimension, "note.chime", at, { volume: 1.5 }), sound(dimension, "note.bell", at, { volume: 1.5 });
+    particle(dimension, "end_rod", { x: throne.x + Math.cos(a) * r, y: throne.y + 0.2 + (i % 60) / 20, z: throne.z + Math.sin(a) * r });
+    particle(dimension, "wax_on", { x: throne.x - Math.cos(a) * r, y: throne.y + 0.4 + (i % 40) / 16, z: throne.z - Math.sin(a) * r });
+    if (i % 40 === 0 && i <= 160) sound(dimension, "BELL_BLOCK", at, { volume: 2, pitch: 0.8 + i / 400 });
+    if (i === 60 || i === 90) sound(dimension, "NOTE_BLOCK_BELL", at, { volume: 1.5 }), sound(dimension, "NOTE_BLOCK_CHIME", at, { volume: 1.5, pitch: 1.5 });
     if (i >= 120 && i % 12 === 0 && i <= 200) {
       const x = throne.x + Math.cos(i * 0.9) * 8, z = throne.z + Math.sin(i * 0.9) * 8, top = dimension.getTopmostBlock({ x, z });
-      if (top) dimension.spawnEntity("minecraft:fireworks_rocket", { x, y: top.y + 1.5, z });
+      if (top) firework(dimension, { x, y: top.y + 1.5, z }, COLORS[i / 12 % COLORS.length], 20);
     }
     if (i === 150) coronate(player, town, throne);
     await system.waitTicks(1);
@@ -87,8 +90,8 @@ function coronate(player, town, throne) {
     title(other, join("§6", t(`message.kingdomsatwar.crown.${town.queen ? "title_queen" : "title"}`)), t("message.kingdomsatwar.crown.subtitle", player.name, town.name), { fadeIn: 20, stay: 100, fadeOut: 30 });
     tell(other, "§6", t(`message.kingdomsatwar.crown.${town.queen ? "announce_queen" : "announce"}`, player.name, town.name));
   }
-  sound(player.dimension, "random.levelup", throne, { volume: 1.2 });
-  for (let i = 0; i < 30; i++) particle(player.dimension, "minecraft:totem_particle", { x: throne.x + Math.random() * 2 - 1, y: throne.y + Math.random() * 2.4, z: throne.z + Math.random() * 2 - 1 });
+  sound(player.dimension, "UI_TOAST_CHALLENGE_COMPLETE", throne, { volume: 1.2 });
+  particle(player.dimension, "totem_of_undying", { ...player.location, y: player.location.y + 1.6 }, { count: 80, spread: { x: 0.6, y: 0.8, z: 0.6 }, speed: 0.4 });
   tell(player, "§e", t("message.kingdomsatwar.crown.free"));
 }
 

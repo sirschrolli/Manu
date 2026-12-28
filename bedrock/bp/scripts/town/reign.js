@@ -17,6 +17,7 @@ import { outOfPlay } from "../war/sides.js";
 import { CITIZEN, citizensOf, hold, say, uprising } from "./citizens.js";
 import { GLUM, MERRY, START_MOOD, UNREST, comfort, employed } from "./life.js";
 import { P, contains, rules, rulersOnline, save, today, towns } from "./state.js";
+import { puff } from "./strokes.js";
 import { DECREES, JOBS, TAXES } from "./types.js";
 
 const FIEF = 4, MARKET_FEE = 2, FEAST = 9, WEEK = 7, MAX_REBELS = 6;
@@ -135,7 +136,7 @@ export function rise(town, wanted) {
     reside(body.entity.id);                                // (er gehört jetzt zu niemandem: Das Heer seines Herrn soll es gleich wissen)
     rule.rebels.push(body.me.id);
     const at = body.entity.location;
-    for (let i = 0; i < 3; i++) particle(body.entity.dimension, "minecraft:villager_angry", { x: at.x + Math.random() - 0.5, y: at.y + 2.1, z: at.z + Math.random() - 0.5 });
+    particle(body.entity.dimension, "angry_villager", { ...at, y: at.y + 2.1 }, { count: 3, spread: { x: 0.3, y: 0.1, z: 0.3 } });
     nudge(body);
   }
   rule.risen = rule.rebels.length;
@@ -271,6 +272,7 @@ function surrender(body, by) {
   quit(body);
   nudge(body);
   say(body, "no", 1);
+  puff(entity.dimension, { ...entity.location, y: entity.location.y + 0.6 }, 6, { x: 0.3, y: 0.2, z: 0.3 });
   rule.rebels = rule.rebels.filter(id => id !== me.id);
   save();
   if (by?.isValid && by.typeId === "minecraft:player") actionbar(by, "§6", t("reign.kingdomsatwar.rebel_yields", me.name, rule.risen - rule.rebels.length, rule.risen));

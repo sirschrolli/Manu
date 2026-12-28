@@ -11,6 +11,7 @@ import { eaters, meal } from "../life.js";
 import { planOf, spot } from "../plans.js";
 import { dimensionOf, key, workplaceOf } from "../state.js";
 import { nutrition, pantry } from "../storage.js";
+import { broke } from "../strokes.js";
 import { JOBS } from "../types.js";
 import { bagCount, carry, closing, deliver, gatherAll, has, haul, jobless, spend, ticks } from "./goods.js";
 
@@ -92,15 +93,18 @@ jobTasks.farmer = function* (body) {
     if (due(dimension, c) !== what) continue;
     const seed = SEEDS[c.piece.id];
     if (what === "reif") {
+      broke(dimension, c, c.piece.id);
       gatherAll(me, reap(dimension, c));
       if (seed && has(me, seed)) spend(me, seed);
-      sound(dimension, "dig.grass", c, { volume: 0.7 });
     } else {
       const block = dimension.getBlock(c), below = block.below(1);
-      if (below.typeId !== "minecraft:farmland") below.setType("minecraft:farmland");
+      if (below.typeId !== "minecraft:farmland") {
+        below.setType("minecraft:farmland");
+        sound(dimension, "HOE_TILL", below.location, { volume: 0.9 });
+      }
       block.setPermutation(withAge(c.piece.permutation(c.r), 0));
       changed(dimension, c);
-      sound(dimension, "dig.grass", c, { volume: 0.5, pitch: 1.3 });
+      sound(dimension, "CROP_PLANTED", c, { volume: 0.8 });
     }
     yield 2;
   }
@@ -114,10 +118,12 @@ function* tend(body, dimension, field) {
   face(body.entity, { x: c.x + 0.5, y: c.y, z: c.z + 0.5 });
   gesture(body.entity, "hoe");
   const block = dimension.getBlock(c);
-  if (block?.typeId === c.piece.id && ageOf(block) < RIPE && Math.random() < 0.34) {
-    block.setPermutation(withAge(block.permutation, ageOf(block) + 1));
-    emit("plant_fed", { dimension, location: c });
-    particle(dimension, "minecraft:crop_growth_emitter", { x: c.x + 0.5, y: c.y + 0.4, z: c.z + 0.5 });
+  if (block?.typeId === c.piece.id && ageOf(block) < RIPE) {
+    particle(dimension, "happy_villager", { x: c.x + 0.5, y: c.y + 0.4, z: c.z + 0.5 }, { count: 3, spread: { x: 0.25, y: 0.2, z: 0.25 } });
+    if (Math.random() < 0.34) {
+      block.setPermutation(withAge(block.permutation, ageOf(block) + 1));
+      emit("plant_fed", { dimension, location: c });
+    }
   }
   yield 60;
 }

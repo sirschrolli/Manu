@@ -1,6 +1,6 @@
-// Karten, die zu einem Ort führen: Schatzkarten, die Seekarte, Sagenkarten, die Karten der Händler. Bedrock kann Orte, die noch niemand gesehen hat,
-// nicht zeichnen – hier merkt sich das Blatt sein Ziel. In der Hand zeigt es Pfeil und Entfernung und einen roten Punkt auf der Ortungsleiste,
-// Antippen öffnet es.
+// Karten, die zu einem Ort führen: Schatzkarten, die Seekarte, Sagenkarten, die Karten der Händler. Minecrafts eigenes Kartenblatt kann in Bedrock nichts zeigen, was noch
+// niemand gesehen hat – hier merkt sich das Blatt sein Ziel. In der Hand zeigt es Pfeil und Entfernung und einen roten Punkt auf der Ortungsleiste, Antippen öffnet es: Dann
+// ist das Land ringsum gezeichnet (town/landmap.js), mit einem roten X.
 //
 //   import { chart, mapTo } from "../finds/maps.js";
 //   const map = await chart("dig_site", { dimension, from: trader.location, away: 48 })     // sucht das nächste, das passt; undefined, wenn es keins gibt
@@ -17,11 +17,12 @@ import { list } from "../core/menu.js";
 import { onUse } from "../core/press.js";
 import { read } from "../core/store.js";
 import { actionbar, join, lines, t } from "../core/text.js";
-import { every, guard, report, soon } from "../core/time.js";
+import { every, guard, report, soon, wait } from "../core/time.js";
 import { flat, yawTo } from "../core/vec.js";
 import { legendsOf } from "../craft/campfire.js";
 import { arrow, PIN } from "../story/icons.js";
 import { placeName } from "../story/places.js";
+import { NEAR, chartOf, mapRows, sketched, urgently } from "../town/landmap.js";
 import { eagerly } from "../world/climate.js";
 import { work } from "../world/pace.js";
 import { SITES, WORLDS, placeById, placesNear, worldOf } from "../world/places.js";
@@ -281,6 +282,7 @@ every(10, () => {
       continue;
     }
     mark(player, found);
+    landAround(found);                                                    // (das Land ringsum wird schon vermessen, während er sie nur in der Hand hält)
     actionbar(player, ...pointer(player, own.stack, found));
   }
 }, "Karten");
@@ -297,19 +299,50 @@ function where(player, found) {
 }
 const worldName = id => t(`kaw.story.world.${id.split(":")[1]}`);
 
+/** Die Mitte des Blatts, auf ein grobes Raster gelegt: Rückt das Ziel ein Stück (sobald das Bauwerk steht, ist es genau), muss niemand das Land neu vermessen. */
+const GRID = 128, middleOf = ({ x, z }) => ({ x: Math.round(x / GRID) * GRID, z: Math.round(z / GRID) * GRID });
+/** Das Land um das Ziel (town/landmap.js), so weit es schon gemessen ist; nur von der Oberwelt gibt es Landkarten. */
+const landAround = found => (found.d === OVERWORLD ? chartOf(world.getDimension(OVERWORLD), middleOf(found)) : undefined);
+/** In groben Zügen soll das Land zu sehen sein, bevor das Blatt aufgeht; länger als vier Sekunden (je Schritt vier Ticks) studiert es niemand. */
+const STEPS = 20;
+/** Wie in Java: das Land ringsum, darauf das rote X – und er selbst, wo er steht (weiter weg am Rand, in seiner Richtung). */
+async function sketch(player, found) {
+  const own = landAround(found);
+  if (!own) return undefined;
+  if (!sketched(own)) {
+    actionbar(player, "§7", t("kaw.map.reading"));
+    await urgently(own, (async () => {
+      for (let i = 0; i < STEPS && !sketched(own); i++) await wait(4);
+    })());
+  }
+  if (!player.isValid) return undefined;
+  const at = middleOf(found), on = (p, sign) => ({ x: p.x - at.x, z: p.z - at.z, sign, must: true });
+  // (er selbst ist ein Zeiger, der dorthin zeigt, wohin er schaut: here0 nach Norden, dann im Uhrzeigersinn)
+  const way = Math.round((player.getRotation().y + 180) / 45) & 7;
+  return lines(...mapRows(own.land, [on(found, "cross"), ...(player.dimension.id === found.d ? [on(player.location, `here${way}`)] : [])], NEAR));
+}
+const opening = new Set();
 export async function open(player, stack = held(player)?.stack) {
   const found = stack && goal(stack);
   if (!found || found.lost) return void actionbar(player, "§7", t("kaw.map.reading"));
+  if (opening.has(player.id)) return undefined;
   sound(player.dimension, "minecraft:item.book.page_turn", player.location, { volume: 0.8 });
-  const kind = BY_ITEM.get(stack.typeId), id = stack.typeId.slice(MOD.length);
+  const kind = BY_ITEM.get(stack.typeId), id = stack.typeId.slice(MOD.length), { id: who } = player;
   emit("map_read", { player, kind, place: found.id });
-  return list(player, {
-    title: name(stack, found), body: lines(join("§7", t(`kaw.map.about.${kind}`)), "", join("§6", where(player, found)), "", join("§8", t("kaw.map.hint"))), picture: `textures/kaw/ui/${id}`,
-    entries: [{ text: t("kaw.map.close"), icon: `textures/kaw/ui/${id}`, run: () => undefined }],
-  });
+  opening.add(who);
+  let chart;
+  try {
+    chart = await sketch(player, found);
+  } finally {
+    opening.delete(who);
+  }
+  if (!player.isValid) return undefined;
+  const about = join("§7", t(`kaw.map.about.${kind}`)), there = join("§6", where(player, found)), hint = join("§8", t("kaw.map.hint")), picture = `textures/kaw/ui/${id}`;
+  const close = { text: t("kaw.map.close"), icon: picture, run: () => undefined };
+  return list(player, chart ? { title: name(stack, found), chart, body: there, entries: [{ text: about }, { text: hint }, close] } : { title: name(stack, found), body: lines(about, "", there, "", hint), picture, entries: [close] });
 }
 onUse(guard("Karte", ({ source, itemStack }) => {
-  if (source.typeId === "minecraft:player" && isMap(itemStack.typeId)) soon(() => open(source, itemStack));
+  if (source.typeId === "minecraft:player" && isMap(itemStack.typeId)) soon(() => open(source, itemStack)?.catch(error => report("Karte", error)));
 }));
 
 export { WORLDS, worldOf };

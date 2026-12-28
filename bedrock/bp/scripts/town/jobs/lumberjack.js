@@ -11,6 +11,7 @@ import { gesture, hold, jobTasks } from "../citizens.js";
 import { bounds, inside } from "../plans.js";
 import { P, dimensionOf, houseAt, workplaceOf } from "../state.js";
 import { material } from "../storage.js";
+import { broke, struck } from "../strokes.js";
 import { JOBS } from "../types.js";
 import { lack } from "../work.js";
 import { bagCount, carry, closing, deliver, haul, jobless, ticks } from "./goods.js";
@@ -131,14 +132,14 @@ jobTasks.lumberjack = function* (body) {
     face(entity, { x: base.x + 0.5, y: base.y, z: base.z + 0.5 });
     for (let i = 0; i < 3; i++) {
       gesture(entity, "work");
-      sound(dimension, "hit.wood", top, { volume: 0.7 });
+      struck(dimension, top, kind);
       yield ticks(body, 6);
     }
     if (dimension.getBlock(top)?.typeId !== kind) continue;
     carry(me, kind);
+    broke(dimension, top, kind);
     block.setType("minecraft:air");
     changed(dimension, top);
-    sound(dimension, "dig.wood", top);
     tree.logs.pop();
   }
 };
@@ -157,7 +158,7 @@ function replant(dimension, { base, log }) {
   const block = dimension.getBlock(base);
   if (!block?.isAir || !EARTH.has(block.below(1)?.typeId)) return;
   block.setType(saplingOf(log));
-  sound(dimension, "dig.grass", base, { volume: 0.7 });
+  sound(dimension, "GRASS_PLACE", base, { volume: 0.8 });
 }
 
 /** Kein Baum in der Nähe: Er zieht selbst welche hoch (bis zu fünf Setzlinge) und pflegt sie. */
@@ -184,11 +185,11 @@ function* nurse(body, hut) {
     if (!block) return;
     if (block.isAir && EARTH.has(block.below(1)?.typeId)) {
       block.setType(body.sapling ?? (COLD.test(dimension.getBiome(at)?.id) ? "minecraft:spruce_sapling" : "minecraft:oak_sapling"));
-      sound(dimension, "dig.grass", at, { volume: 0.7 });
+      sound(dimension, "GRASS_PLACE", at, { volume: 0.8 });
       return;
     }
     if (!SAPLINGS.includes(block.typeId)) return;                          // vielleicht ist er gerade zum Baum geworden
-    particle(dimension, "minecraft:crop_growth_emitter", { x: at.x + 0.5, y: at.y + 0.4, z: at.z + 0.5 });
+    particle(dimension, "happy_villager", { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 }, { count: 3, spread: 0.25 });
     if (Math.random() > 1 / 7) continue;
     // gepflegte Setzlinge wachsen schneller: erst kräftiger, dann zum Baum
     if (block.permutation.getState("age_bit") === false) block.setPermutation(block.permutation.withState("age_bit", true));

@@ -15,12 +15,12 @@ import { book } from "../core/store.js";
 import { actionbar, join, lines, t, tell } from "../core/text.js";
 import { every, guard, report, soon, wait } from "../core/time.js";
 import { picture } from "../core/trade.js";
-import { TILES } from "../data/war.js";
 import { octant, rough } from "../war/compass.js";
-import { eagerly } from "../world/climate.js";
+import { work as paced } from "../world/pace.js";
 import { nearest } from "../world/plan.js";
 import { placeById, placesNear } from "../world/places.js";
 import { appear, setOff } from "./caravan.js";
+import { COLS, WIDE, mapRows, mapped, sketched, survey, urgently } from "./landmap.js";
 import { GROUPS, alike, groupOf, lotOf, worth } from "./market.js";
 import { toward } from "./rumors.js";
 import { piped, putOut, spill, takeBack, wareName } from "./stall.js";
@@ -35,7 +35,7 @@ const SPEED = 6, MARKET = 1200, WANTED = 0.2, NEAREST = 150, FARTHEST = 4000;
 const WATCH = 48, HOMECOMING = 1200;
 const KINDS = ["village_timber", "village_clay", "village_nordic", "village_stilt"];
 
-/** „Welt|x,y,z“ -> { o, on, g: Ladung, till, goal, escort, trip, last: { pay, robbed, to }, trips, total, scouted } */
+/** „Welt|x,y,z“ -> { o, on, g: Ladung, till, goal, escort, trip, last: { pay, robbed, to }, trips, total, scouted, land: die Landkarte (landmap.js) } */
 const tables = book("kaw:tables", () => ({}));
 const keyOf = (dimension, { x, y, z }) => `${dimension.id}|${x},${y},${z}`;
 const placeOf = key => {
@@ -122,7 +122,7 @@ export function dispatch(player, key) {
   own.trip = { to: name, x: Math.round(to.x), z: Math.round(to.z), start: now, back: now + duration(far), escort: !!own.escort, pay: Math.floor(revenue(cargo, far, demand(to))), robbed: Math.random() < risk(far, own.escort), load: cargo.map(({ id, n }) => [id, n]) };
   tables.now();
   setOff(dimension, middle(at), own.trip);
-  sound(dimension, "block.cartography_table.use", at, { volume: 0.8 });
+  sound(dimension, "VILLAGER_WORK_CARTOGRAPHER", at, { volume: 0.8 });
   tell(player, "§6", t("message.kingdomsatwar.map_table.departed", name, Math.max(1, Math.round((own.trip.back - now) / 1200))));
   emit("feat", { player, id: "kingdoms/caravan" });
   return true;
@@ -142,7 +142,7 @@ export function arrive(key) {
   if (dimension.isChunkLoaded(at)) {
     sound(dimension, "minecraft:block.chain.hit", at, { volume: 0.6, pitch: 1.6 });
     sound(dimension, "mob.llama.idle", at, { volume: 0.6, pitch: 1.1 });
-    for (let i = 0; i < 6; i++) particle(dimension, trip.robbed ? "minecraft:basic_smoke_particle" : "minecraft:villager_happy", { x: at.x + 0.2 + Math.random() * 0.6, y: at.y + 1.1, z: at.z + 0.2 + Math.random() * 0.6 });
+    particle(dimension, trip.robbed ? "smoke" : "happy_villager", { x: at.x + 0.5, y: at.y + 1.1, z: at.z + 0.5 }, { count: 6, spread: { x: 0.3, y: 0.1, z: 0.3 } });
   }
   const player = everyone().find(p => p.id === own.o);
   if (trip.robbed) own.robbers = { x: trip.x, z: trip.z, loot: trip.pay - payout };
@@ -197,7 +197,7 @@ function lost(key) {
 block(TABLE, {
   beforeOnPlayerPlace({ player, block: found, dimension }) {
     const at = found.location;
-    if (player) soon(() => player.isValid && dimension.getBlock(at)?.typeId === TABLE && tableAt(dimension, at, player));
+    if (player) soon(() => player.isValid && dimension.getBlock(at)?.typeId === TABLE && (tableAt(dimension, at, player), explore(keyOf(dimension, at))));
   },
   onPlayerInteract({ player, block: found }) {
     if (!player) return;
@@ -219,26 +219,19 @@ world.beforeEvents.playerBreakBlock.subscribe(guard("Kartentisch", event => {
 
 // ------------------------------------------------------------------------------------------------ Fenster
 const G = "gui.kingdomsatwar.map_table.";
-const ARROWS = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"], STEP = 480, WIDE = 8, HIGH = 5;
+const ARROWS = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"], SPAN = Math.round(COLS * WIDE.across / 1000) * 1000;
 const arrow = (from, to) => ARROWS[((Math.round(Math.atan2(to.x - from.x, from.z - to.z) * 4 / Math.PI) % 8) + 8) % 8];
 const clockOf = ticks => `${Math.floor(ticks / 1200)}:${String(Math.floor(ticks / 20) % 60).padStart(2, "0")}`;
 const percent = part => `${Math.round(part * 100)} %`;
 /** Die Lager gesuchter Banden ringsum. */
 const camps = at => ask("camps", { from: at, radius: FARTHEST }, []);
-/** Die Karte als Zeilen aus Zeichen: der Tisch in der Mitte, ringsum die Dörfer, das gewählte in Gold, Lager gesuchter Banden in Rot. */
-export function drawing(at, all, chosen, gangs = camps(at)) {
-  const rows = [];
-  for (let j = -HIGH; j <= HIGH; j++) {
-    let row = "", last = "";
-    for (let i = -WIDE; i <= WIDE; i++) {
-      const here = p => Math.round((p.x - at.x) / STEP) === i && Math.round((p.z - at.z) / STEP) === j, there = all.filter(here), mine = there.some(p => p.id === chosen), camp = !there.length && gangs.some(here);
-      const color = !i && !j ? "§f" : mine ? "§6" : there.length ? "§e" : camp ? "§c" : "§q", tile = !i && !j ? TILES.you : there.length ? TILES.town : camp ? TILES.castle : TILES.land;
-      if (color !== last) row += (last = color);
-      row += tile;
-    }
-    rows.push(`${row}§r`);
-  }
-  return rows;
+/** Bauart eines Dorfs -> sein Zeichen auf der Karte (in Java VillageStyle) */
+const STYLES = { village_timber: 0, village_nordic: 1, village_clay: 2, village_stilt: 3 };
+/** Die Karte als Zeilen aus Zeichen: das Land, in der Mitte das Fähnchen des Tischs, die Dörfer nach ihrer Bauart, das gewählte im goldenen Ring, Lager gesuchter Banden als Klingen. */
+export function drawing(at, all, chosen, land, gangs = camps(at)) {
+  const mark = (p, sign, must) => ({ x: p.x - at.x, z: p.z - at.z, sign, must }), goal = all.find(place => place.id === chosen);
+  return mapRows(land, [mark(at, "flag", true), ...(goal ? [mark(goal, `chosen${STYLES[goal.kind] ?? 0}`, true)] : []), ...all.filter(place => place !== goal).map(place => mark(place, `village${STYLES[place.kind] ?? 0}`)),
+    ...gangs.map(gang => mark(gang, "camp"))]);
 }
 const wants = place => join(...demand(place).flatMap((group, i) => [i ? ", " : "", t(`trade.kingdomsatwar.category.${group}`)]));
 const trek = (at, place) => t(`${G}distance`, Math.round(place.distance(at)), Math.max(1, Math.round(duration(place.distance(at)) / 1200)));
@@ -246,7 +239,7 @@ const trek = (at, place) => t(`${G}distance`, Math.round(place.distance(at)), Ma
 async function choose(player, own, at, dimension) {
   const all = villages(dimension, at).slice(0, 24);
   await list(player, {
-    title: t(`${G}hint.1`), chart: all.length ? lines(...drawing(at, all, own.goal)) : undefined, body: all.length ? join("§8", t("kaw.town.table.scale", STEP)) : lines(join("§c", t(`${G}no_villages.1`)), join("§7", t(`${G}no_villages.2`))),
+    title: t(`${G}hint.1`), chart: all.length ? lines(...drawing(at, all, own.goal, own.land)) : undefined, body: all.length ? join("§8", t("kaw.town.table.scale", SPAN)) : lines(join("§c", t(`${G}no_villages.1`)), join("§7", t(`${G}no_villages.2`))),
     entries: [...all.map(place => ({
       text: join(place.id === own.goal ? "§2" : "", villageName(place), " §f", arrow(at, place), ` §8${Math.round(place.distance(at))}`), info: join("§8", t("kaw.town.table.wants", wants(place))), icon: `textures/items/${place.standing ? "map_filled" : "map_empty"}`,
       run: () => (own.goal = place.id, tables.touch()),
@@ -266,16 +259,28 @@ function listen(key, own) {
     tables.touch();
   }).catch(error => report("Kartentisch", error)).finally(() => scouting.delete(key));
 }
-/** Bis das erste Dorf auf der Karte steht – die anderen kommen dazu, während er schon liest. Wahr, wenn er dann noch davorsteht. */
+/** Welche Tische gerade ihr Land vermessen. */
+const charting = new Set();
+/** Vermisst nebenher das Land ringsum (landmap.js), einmal je Tisch: gleich, wenn er aufgestellt wird, oder wenn ihn das erste Mal jemand öffnet. */
+function explore(key) {
+  const own = tables.data[key], { dimension, at } = placeOf(key);
+  if (!own || mapped(own) || charting.has(key)) return;
+  charting.add(key);
+  paced(survey(dimension, at, own, WIDE, () => tables.touch(), () => tables.data[key] === own), "Landkarte").catch(error => report("Landkarte", error)).finally(() => charting.delete(key));
+}
+/** In groben Zügen soll die Karte stehen, bevor das Fenster aufgeht – aber länger als fünf Sekunden wartet darauf niemand. */
+const LONGEST = 100;
+/** Bis das erste Dorf auf der Karte steht und das Land in der Mitte – alles Weitere kommt dazu, während er schon liest. Wahr, wenn er dann noch davorsteht. */
 async function drawn(player, key) {
-  const { dimension, at } = placeOf(key), done = () => !scouting.has(key) || villages(dimension, at).length > 0;
+  const { dimension, at } = placeOf(key), own = tables.data[key], since = system.currentTick;
+  const done = () => (!scouting.has(key) || villages(dimension, at).length > 0) && (!charting.has(key) || sketched(own) || system.currentTick - since > LONGEST);
   if (done()) return true;
   if (patient.has(player.id)) return false;
   const { id } = player;
   patient.add(id);
   try {
     actionbar(player, "§7", t(`${G}drawing`));
-    await eagerly((async () => {
+    await urgently(own, (async () => {
       while (!done()) await wait(5);
     })());
   } finally {
@@ -285,10 +290,11 @@ async function drawn(player, key) {
 }
 export async function openTable(player, key) {
   const { dimension, at } = placeOf(key);
-  sound(dimension, "item.book.page_turn", at, { volume: 0.8 });
+  sound(dimension, "BOOK_PAGE_TURN", at, { volume: 0.9, pitch: 0.9 });
   const first = tables.data[key];
   poster(key, first, player);
   listen(key, first);
+  explore(key);
   if (!await drawn(player, key)) return;
   for (;;) {
     const own = tables.data[key];
@@ -305,7 +311,7 @@ export async function openTable(player, key) {
     for (const camp of camps(at).slice(0, 3)) body.push(join("§c", t(`${G}camp`, camp.name), " §f", arrow(at, camp), " §7", rough(camp.x - at.x, camp.z - at.z), " · ", t(`${G}camp.${camp.state}`), " · ", price(camp.reward)));
     if (own.last) body.push(join(own.last.robbed ? "§c" : "§7", t(`${G}${own.last.robbed ? "last.robbed" : "last"}`), " ", price(own.last.pay)));
     const again = await list(player, {
-      title: nameOf(TABLE), chart: lines(...drawing(at, all, own.goal)), body: lines(...body, "", join("§8", t("kaw.town.table.scale", STEP))),
+      title: nameOf(TABLE), chart: lines(...drawing(at, all, own.goal, own.land)), body: lines(...body, "", join("§8", t("kaw.town.table.scale", SPAN))),
       entries: [
         !trip && { text: t(`${G}hint.1`), info: to ? join("§2", villageName(to)) : undefined, icon: "textures/items/map_filled", run: () => choose(player, own, at, dimension).then(() => true) },
         { text: t("kaw.town.table.load"), info: join("§8", t("kaw.town.stall.room", SHELVES - own.g.length)), icon: "textures/ui/color_plus", run: () => putOut(player, own.g, SHELVES, () => tables.data[key] === own).then(() => (tables.touch(), true)) },

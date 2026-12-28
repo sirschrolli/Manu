@@ -13,7 +13,7 @@ import { sound } from "../core/fx.js";
 import { advice } from "./advice.js";
 import { showTown } from "./board.js";
 import { blueprint } from "./blueprint.js";
-import { bodyOfPerson, dismiss, idleReason, say, spawnCitizen } from "./citizens.js";
+import { bodyOfPerson, dismiss, idleReason, spawnCitizen } from "./citizens.js";
 import { crown } from "./coronation.js";
 import { window as banner } from "./founding.js";
 import { lackText } from "./jobs/builder.js";
@@ -195,7 +195,6 @@ export function hire(player, town, job) {
   if (!me) return "no_space";
   pay(player, cost, "hire");
   addReputation(player, GAIN.hire);
-  say({ woman: me.look === 2, entity: bodyOfPerson(me)?.entity ?? player }, "yes");
   tell(player, "§a", t("message.kingdomsatwar.town.hired", me.name, jobName(job)));
   emit("recruited", { player, entity: bodyOfPerson(me)?.entity, id: "kingdomsatwar:citizen" });
   return "hired";

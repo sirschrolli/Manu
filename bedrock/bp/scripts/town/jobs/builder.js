@@ -17,8 +17,9 @@ import { REACH as CHEST_REACH, chests, containerAt, hasStorage, nearestChest, se
 import { asItem, tear } from "../upkeep.js";
 import { sign, unsign } from "../signs.js";
 import { JOBS, materialName } from "../types.js";
-import { carried, dust, lack, lacksItem, workOf, wrapUp } from "../work.js";
+import { carried, lack, lacksItem, workOf, wrapUp } from "../work.js";
 import { corvee } from "../reign.js";
+import { broke, cleared, crumbs, lid, puff } from "../strokes.js";
 
 const REACH = 4, UP = 4, DOWN = 3, WINDOW = 140, LOAD = 256, AHEAD = 640, MAX_SCAFFOLD = 28;
 const SCAFFOLD = "kingdomsatwar:builder_scaffold";
@@ -28,6 +29,8 @@ const SCAFFOLD = "kingdomsatwar:builder_scaffold";
  * Geräten der Spieler neu zeichnen. So sind es zwei Mal je Sekunde statt sieben.
  */
 const BEAT = 10, PER_BLOCK = 3, FAST = 2, FAST_GREAT = 10 / 3;
+/** Von so vielen Blöcken eines Schlags stieben Splitter; der erste klingt auch. */
+const SHOWN = 4;
 /** Ticks bis zum nächsten Schlag. Auf eiligen Baustellen schlägt jeder für sich: Zusammen setzten sie sonst hundert Blöcke in einem Tick. */
 const beat = (body, site) => BEAT - ((system.currentTick + (site.fast ? Number(String(body.id).slice(-2)) || 0 : 0)) % BEAT);
 const sameCube = (a, b) => a.x >> 4 === b.x >> 4 && a.y >> 4 === b.y >> 4 && a.z >> 4 === b.z >> 4;
@@ -140,15 +143,13 @@ function* clearing(body, work) {
     gesture(entity, "work");
     credit += body.pace * many * Math.min(BEAT, system.currentTick - last);
     last = system.currentTick;
-    let loud = true;
+    let shown = 0;
     for (; credit >= 1 && work.clear.length; credit--) {
       const next = work.clear.findIndex(p => p.y === at.y && Math.hypot(p.x - at.x, p.z - at.z) < wide), p = work.clear.splice(Math.max(0, next), 1)[0];
       const block = dimension.getBlock(p);
       if (!block || block.isAir) continue;
-      if (loud) sound(dimension, "dig.grass", p, { volume: 0.5 });
-      loud = false;
+      if (shown < SHOWN) cleared(dimension, p, block.typeId, !shown++);
       tear(work.town, work.site, block, { id: block.typeId, material: -1 });
-      if (Math.random() < 0.3) dust(dimension, p, 1);
     }
     yield beat(body, work.site);
   }
@@ -247,11 +248,15 @@ function* raising(body, work) {
     const ticks = Math.min(BEAT, system.currentTick - last);
     last = system.currentTick;
     credit = Math.min(2 * BEAT / PER_BLOCK, credit + (body.pace ?? 1) * (corvee(town) ? 1.5 : 1) * ticks / PER_BLOCK);
-    let loud = true;
+    let shown = 0;
     for (let most = site.fast ? Math.ceil(ticks * (work.parts ? FAST_GREAT : FAST)) : Math.floor(credit); most > 0 && step; most--) {
-      lay(body, work, step.i, loud);
+      const { x, y, z } = step;
+      lay(body, work, step.i, !shown || shown < SHOWN && "still");
       if (!site.fast) credit--;
-      loud = false;
+      if (++shown === SHOWN && site.fast) {                                 // eilig: Es staubt, und die Balken poltern
+        puff(work.dimension, { x: x + 0.5, y: y + 0.8, z: z + 0.5 });
+        sound(work.dimension, "WOOD_PLACE", step, { volume: 0.6, pitch: 0.75 });
+      }
       if (most > 1) {
         step = pick(body, work, step);
         if (step && !has(step.m)) step = undefined;
@@ -276,9 +281,40 @@ function* lastLook(body, work) {
       work.apply(i);
       yield 3;
     }
+    yield* takeDown(body, work);
   } finally {
     work.looking = false;
   }
+}
+
+/** So viele Gerüstlagen nimmt er auf einmal fort, alle fünf Ticks. */
+const LAYERS = 10;
+/** Das Gerüst kommt wieder weg, Lage für Lage von oben. (Was aus früheren Tagen noch irgendwo steht, räumt clearScaffolds.) */
+function* takeDown(body, work) {
+  const { dimension, town } = work, layers = [];
+  for (const { x, z, y0, y1 } of work.columnsUp.values()) for (let y = y0; y <= y1; y++) layers.push({ x, y, z });
+  layers.sort((a, b) => b.y - a.y);
+  // erst müssen alle herunter sein
+  for (let i = 0; layers.length && i < 20 && citizensOf(town).some(mate => mate.me.job === "builder" && mate.entity?.isValid && onScaffold(mate)); i++) yield 10;
+  body.phase = "baut das Gerüst ab";
+  while (layers.length) {
+    if (!work.loaded || !body.entity.isValid) return;
+    let last, shown = 0;
+    for (const at of layers.splice(0, LAYERS)) {
+      const block = dimension.getBlock(at);
+      if (block?.typeId !== SCAFFOLD) continue;
+      if (!shown++) broke(dimension, at, SCAFFOLD);
+      else crumbs(dimension, at, SCAFFOLD, 7);
+      block.setType("minecraft:air");
+      changed(dimension, at);
+      last ??= at;
+    }
+    if (!last) continue;
+    lookAt(body, last);
+    gesture(body.entity, "work");
+    yield 5;
+  }
+  work.columnsUp.clear();
 }
 
 /** Setzt einen Block und bezahlt ihn aus der Tasche. */
@@ -429,9 +465,9 @@ function* raise(body, work, top) {
       if (y > start.y && willBe(work, { ...at, y: y + 1 })) return true;
       block.setType(SCAFFOLD);
       changed(dimension, at);
-      sound(dimension, "dig.wood", at, { volume: 0.5, pitch: 1.1 });
+      sound(dimension, "SCAFFOLDING_PLACE", at, { volume: 0.8, pitch: 0.9 });
       tally.raises++;
-    }
+    } else sound(dimension, "LADDER_STEP", at, { volume: 0.6 });
     column.y1 = Math.max(column.y1, y);
     entity.clearVelocity();
     entity.teleport({ x, y: y + 1, z });
@@ -446,9 +482,10 @@ function* climbDown(body, work) {
   const { entity } = body, { dimension } = work, start = feetOf(entity), x = start.x + 0.5, z = start.z + 0.5;
   let y = start.y;
   while (isScaffold(dimension, { x: start.x, y: y - 1, z: start.z })) y--;
-  for (let at = start.y; at > y; at -= 0.6) {
+  for (let at = start.y, n = 0; at > y; at -= 0.6) {
     entity.clearVelocity();
     entity.teleport({ x, y: Math.max(y, at), z });
+    if (n++ % 4 === 0) sound(dimension, "SCAFFOLDING_STEP", { x, y: at, z }, { volume: 0.4 });
     yield 1;
   }
   const exit = standNear(dimension, { x: start.x, y, z: start.z }, { from: 1, to: 3, up: 1, down: 2 });
@@ -498,7 +535,7 @@ function* comeDown(body, work) {
     if (block?.isAir) block.setType(SCAFFOLD), changed(dimension, block.location);
     column.y1 = Math.max(column.y1, y);
   }
-  sound(dimension, "dig.wood", { x, y: feet.y - 1, z }, { volume: 0.5, pitch: 1.1 });
+  sound(dimension, "SCAFFOLDING_PLACE", { x, y: feet.y - 1, z }, { volume: 0.8, pitch: 0.9 });
   for (let i = 1; i <= n; i++) {
     entity.clearVelocity();
     entity.teleport({ x: p.x + (x + 0.5 - p.x) * i / n, y: feet.y, z: p.z + (z + 0.5 - p.z) * i / n });
@@ -517,8 +554,8 @@ function lookAt(body, at) {
 const ITEM = 3;
 /** „40 Holz, 12 Stein und 1 × Glocke“, jeder Baustoff mit seinem Bild */
 const PICTURES = [G.wood, G.stone, G.metal];
-export function lackText(need) {
-  const parts = need.map((n, m) => n > 0 && join(PICTURES[m], " ", t("message.kingdomsatwar.town.lack.units", n, materialName(m)))).filter(Boolean);
+export function lackText(need, pictures = true) {
+  const parts = need.map((n, m) => n > 0 && join(pictures ? `${PICTURES[m]} ` : "", t("message.kingdomsatwar.town.lack.units", n, materialName(m)))).filter(Boolean);
   for (const [id, n] of need.items ?? []) parts.push(join(`${n} × `, itemName(id)));
   return parts.length ? join(...parts.flatMap((part, i) => [i === 0 ? "" : t(`message.kingdomsatwar.town.lack.${i === parts.length - 1 ? "and" : "comma"}`), part])) : "";
 }
@@ -545,7 +582,7 @@ function* fetch(body, work, m) {
   hold(body, undefined);
   yield* toStorage(body, chest, work);
   lookAt(body, chest);
-  sound(dimension, "random.chestopen", chest, { volume: 0.5 });
+  lid(dimension, chest);
   gesture(entity, "work");
   yield 12;
   const many = work.parts ? 2 : 1, want = work.demand(AHEAD * many);      // zur Großbaustelle nimmt er den Karren
@@ -555,7 +592,7 @@ function* fetch(body, work, m) {
     if (n > 0) me.mat[k] += take(town, k, n);
   }
   save();
-  sound(dimension, "random.chestclosed", chest, { volume: 0.5 });
+  lid(dimension, chest, true);
   if (me.mat[m] > 0) unsign(`lack ${town.id}`);
 }
 
@@ -606,11 +643,12 @@ function* wait(body, work, m) {
   body.phase = "wartet auf Baustoffe";
   site.wait = m;
   hold(body, undefined);
+  unsign(`woe ${body.id}`);
   const missing = () => town.sites[0] === site && (m === ITEM ? work.front.length > 0 && work.front.every(step => lacksItem(town, step)) : !(hasStorage(town) && stock(town)[m] > 0));
   const show = ticks => {
-    const need = lack(town, site), text = join("§c", t("kaw.town.lack"), " §e", lackText(need));
-    sign(`lack ${body.id}`, entity, text, { ticks });
-    sign(`lack ${town.id}`, { dimension: entity.dimension, at: { x: town.banner[0] + 0.5, y: town.banner[1], z: town.banner[2] + 0.5 } }, join(siteName(site), "\n", text), { ticks, high: 2.9 });
+    const need = lack(town, site), picture = PICTURES[m], says = pictures => join("§f", t("kaw.town.lack"), " §e", lackText(need, pictures));
+    sign(`lack ${body.id}`, entity, says(!picture), { ticks, distance: 32, picture });
+    sign(`lack ${town.id}`, { dimension: entity.dimension, at: { x: town.banner[0] + 0.5, y: town.banner[1], z: town.banner[2] + 0.5 } }, join(siteName(site), "\n", says(true)), { ticks, high: 2.9 });
     return need;
   };
   try {
@@ -648,7 +686,7 @@ function* bringBack(body) {
   if (!containerAt(entity.dimension, chest)) return;
   lookAt(body, chest);
   gesture(entity, "work");
-  sound(entity.dimension, "random.chestopen", chest, { volume: 0.5 });
+  lid(entity.dimension, chest);
   for (let k = 0; k < 3; k++) {
     while (me.mat[k] > 0) {
       const n = Math.min(64, me.mat[k]), rest = store(town, asItem(k, n), chest);
@@ -685,16 +723,16 @@ function* tearDown(body, work) {
     lookAt(body, at);
     gesture(entity, "work");
     credit = Math.min(work.parts ? 40 : 12, credit + (work.parts ? 24 : 5) * (body.pace ?? 1));
-    let loud = true;
+    let shown = 0;
     while (credit >= 1 && !work.finished) {
       credit--;
       const k = work.site.n, block = work.needs(k) && dimension.getBlock(work.at(k));
       if (block) {
+        if (!shown) broke(dimension, work.at(k), block.typeId);
+        else if (shown < SHOWN) crumbs(dimension, work.at(k), block.typeId);
+        shown++;
         const kind = tear(town, site, block, work.piece(k));
         if (kind >= 0 && ++work.torn[kind] % 2 === 0) (me.mat ??= [0, 0, 0])[kind]++;      // die Hälfte lässt sich wieder verwenden
-        if (loud) sound(dimension, "dig.stone", work.at(k), { volume: 0.7 });
-        loud = false;
-        dust(dimension, work.at(k), 1);
       }
       work.finish(k);
     }

@@ -1,0 +1,25 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "kingdomsatwar:plan_floor",
+      "basic_render_parameters": { "material": "particles_blend", "texture": "textures/kaw/particle/plan" }
+    },
+    "components": {
+      "minecraft:emitter_rate_instant": { "num_particles": 1 },
+      "minecraft:emitter_lifetime_once": { "active_time": 0.05 },
+      "minecraft:emitter_shape_point": {},
+      "minecraft:particle_initial_speed": 0,
+      "minecraft:particle_motion_dynamic": {},
+      "minecraft:particle_lifetime_expression": { "max_lifetime": "variable.life" },
+      "minecraft:particle_appearance_billboard": {
+        "size": ["variable.wide", "variable.deep"],
+        "facing_camera_mode": "emitter_transform_xz",
+        "uv": { "texture_width": 8, "texture_height": 8, "uv": [3, 3], "uv_size": [2, 2] }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": ["variable.color.r", "variable.color.g", "variable.color.b", "variable.alpha * (1 - math.abs(2 * variable.particle_age / variable.particle_lifetime - 1))"]
+      }
+    }
+  }
+}

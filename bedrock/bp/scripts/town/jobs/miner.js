@@ -7,10 +7,10 @@ import { reach } from "../doorsteps.js";
 import { planOf, spot } from "../plans.js";
 import { dimensionOf, workplaceOf } from "../state.js";
 import { material } from "../storage.js";
+import { struck } from "../strokes.js";
 import { JOBS } from "../types.js";
 import { lack } from "../work.js";
 import { bagCount, carry, closing, deliver, haul, jobless, ticks } from "./goods.js";
-import { dust } from "../work.js";
 
 const LOAD = 16, FIND = 110;
 const roll = n => Math.floor(Math.random() * n);
@@ -63,14 +63,13 @@ jobTasks.miner = function* (body) {
     while (bagCount(me) < LOAD && !closing(me, 1000)) {
       face(entity, middle(wall));
       for (let i = 0; i < 8; i++) {
+        const at = { ...wall, y: wall.y + roll(2) }, block = dimension.getBlock(at);
         gesture(entity, "work");
-        sound(dimension, "hit.stone", wall, { volume: 0.6 });
-        if (i % 2) dust(dimension, { ...wall, y: wall.y + 0.8 }, 1);
+        struck(dimension, at, !block || block.isAir ? "minecraft:stone" : block.typeId);
         yield ticks(body, FIND / 8);
       }
       const [id, n] = find(lacking(town));
       carry(me, id, n);
-      sound(dimension, "dig.stone", wall, { volume: 0.7 });
     }
     hold(body, undefined);
     yield* go(body, middle(bottom), { reach: 0.9, wait: 40, patience: 300 });

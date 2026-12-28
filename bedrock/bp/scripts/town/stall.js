@@ -8,6 +8,7 @@ import { give, hand, price, split, stacks } from "../core/coins.js";
 import { block } from "../core/components.js";
 import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
+import { kind } from "../core/kinds.js";
 import { everyBody, face, go, quit } from "../core/mind.js";
 import { list, form } from "../core/menu.js";
 import { book } from "../core/store.js";
@@ -19,6 +20,7 @@ import { picture } from "../core/trade.js";
 import { front, setState } from "../craft/station.js";
 import { DYES, dyeItem } from "../craft/dyes.js";
 import { spouts } from "../craft/hoppers.js";
+import { SHELF } from "../data/town_shelf.js";
 import { layOut, lotOf, restock, room, stackOf, wares, worth } from "./market.js";
 import { gesture, hold, say } from "./people.js";
 import { clock, now } from "./state.js";
@@ -73,6 +75,8 @@ function counter(dimension, at) {
   return undefined;
 }
 
+/** Die Farbe der Krümel, je Warengruppe (market.js, GROUPS) */
+const DUST = [0xd9b24a, 0xc8502e, 0xb5553f, 0x8fa3ad, 0x9a6a2c, 0xe0ddd2, 0x9a7a4f, 0xc08a4a];
 /** Verkauft einen Posten (an diesen Kunden); wahr, wenn etwas über die Theke ging. */
 export function sell(key, body) {
   const own = stalls.data[key], { dimension, at } = placeOf(key), state = live.get(key) ?? {};
@@ -91,13 +95,14 @@ export function sell(key, body) {
   own.total += bronze;
   stalls.touch();
   show(key);
-  // Münzen klimpern, der Kunde freut sich
+  // Münzen klimpern, ein wenig von der Ware stäubt, der Kunde freut sich
   sound(dimension, "minecraft:block.chain.hit", at, { volume: 0.5, pitch: 1.7 });
+  particle(dimension, "item", { x: at.x + 0.5, y: at.y + 0.85, z: at.z + 0.5 }, { color: DUST[lotOf(shelf.id)[2]], count: 6, spread: { x: 0.15, y: 0.05, z: 0.15 }, speed: 0.05 });
   if (body?.entity.isValid) {
     const p = body.entity.location;
     gesture(body.entity, "nod");
     say(body, "yes", 0.6);
-    for (let i = 0; i < 4; i++) particle(dimension, "minecraft:villager_happy", { x: p.x + Math.random() * 0.5 - 0.25, y: p.y + 2 + Math.random() * 0.2, z: p.z + Math.random() * 0.5 - 0.25 });
+    particle(dimension, "happy_villager", { ...p, y: p.y + 2.02 }, { count: 4, spread: { x: 0.25, y: 0.15, z: 0.25 } });
   }
   const owner = everyone().find(player => player.id === own.o);
   if (owner?.isValid) {
@@ -144,8 +149,9 @@ export function serve(key, own) {
   const found = dimension.getBlock(at);
   if (!found?.typeId) return;                                             // (sein Land kommt oder geht gerade: Ob er noch steht, weiß niemand)
   if (found.typeId !== STALL) return void lost(key);
-  if (piped(found, own, SHELVES)) stalls.touch(), show(key);
   if (!live.has(key)) live.set(key, {});
+  if (piped(found, own, SHELVES)) stalls.touch();
+  show(key);
   const state = live.get(key), today = Math.floor(now() / DAY.length);
   if (today !== own.day) Object.assign(own, { day: today, sold: 0, earned: 0 });
   const market = open(), around = market ? customers(dimension, at) : [];
@@ -177,16 +183,46 @@ every(20, () => {
 export const hurry = key => (stalls.data[key].next = 0);
 export const visitorOf = key => live.get(key)?.visitor;
 
-/** Was ausliegt, sieht man auf der Theke. */
-function show(key) {
-  const { dimension, at } = placeOf(key), found = dimension.isChunkLoaded(at) && dimension.getBlock(at);
-  if (!found || found.typeId !== STALL || found.permutation.getState("kaw:goods") === undefined) return;
-  const counts = {};
-  for (const { id } of stalls.data[key].g) if (lotOf(id)) counts[lotOf(id)[2]] = (counts[lotOf(id)[2]] ?? 0) + 1;
-  const most = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-  // (beide Hälften zugleich: Unterscheiden sie sich, hält das Spiel den Stand für zerbrochen)
-  for (const half of [found, found.above()]) if (half?.typeId === STALL) setState(half, "kaw:goods", most ? Number(most[0]) + 1 : 0);
+/** Auf der Theke liegt, was ausliegt: ein unsichtbares Wesen trägt die Waren (tools/kaw/shelf.py), denn ein Block kennt nur ein paar Zustände, der Markt vierhundert Dinge. */
+const GOODS = "kingdomsatwar:market_goods", PLACES = 6;
+/** Das Wesen dieses Stands: das von vorhin, eines, das hier schon steht, oder ein neues – aber erst beim dritten Mal: Nach dem Laden kommen die Wesen später als die Blöcke. */
+function trayOf(key, found) {
+  const state = live.get(key) ?? live.set(key, {}).get(key);
+  if (state.tray?.isValid) return state.tray;
+  const { x, y, z } = found.location, { dimension } = found, home = { x: x + 0.5, y, z: z + 0.5 }, [first, ...more] = dimension.getEntities({ type: GOODS, location: home, maxDistance: 0.7 });
+  for (const one of more) one.remove();
+  state.missing = first ? 0 : (state.missing ?? 0) + 1;
+  if (!first && state.missing < 3) return undefined;
+  const f = front(found), yaw = Math.atan2(-f.x, f.z) * 180 / Math.PI;
+  state.tray = first ?? dimension.spawnEntity(GOODS, home, { initialPersistence: true, initialRotation: yaw });
+  state.tray.setRotation({ x: 0, y: yaw });
+  state.missing = 0;
+  state.shown = undefined;
+  return state.tray;
 }
+/** Zeigt die ersten sechs Waren (ab 8 und ab 32 Stück als Häufchen) und ein Türmchen aus der größten Münze der Kasse. */
+function show(key) {
+  const { dimension, at } = placeOf(key), found = dimension.isChunkLoaded(at) && dimension.getBlock(at), own = stalls.data[key];
+  if (!found || found.typeId !== STALL || !own) return;
+  // (bis zum 28.12.2026 lagen dort sechs Muster der häufigsten Warengruppe, gemalt als Blockzustand; beide Hälften zugleich, sonst hält das Spiel den Stand für zerbrochen)
+  if (found.permutation.getState("kaw:goods")) for (const half of [found, found.above()]) if (half?.typeId === STALL) setState(half, "kaw:goods", 0);
+  const tray = trayOf(key, found);
+  if (!tray) return;
+  const wares = own.g.filter(({ id }) => SHELF[id]).slice(0, PLACES).map(({ id, n }) => SHELF[id] + (n >= 32 ? 2 : n >= 8 ? 1 : 0)), coins = split(own.till), top = coins.findIndex(({ n }) => n);
+  const till = top < 0 ? 0 : 4 * (coins.length - top) + Math.min(3, Math.floor(coins.reduce((sum, { n }) => sum + n, 0) / 8)), told = [...wares, till].join(), state = live.get(key);
+  if (state.shown === told) return;
+  state.shown = told;
+  for (let i = 0; i < PLACES; i++) tray.setProperty(`kingdomsatwar:g${i}`, wares[i] ?? 0);
+  tray.setProperty("kingdomsatwar:coins", till);
+}
+// Ist der Stand fort (gesprengt, mit einem Befehl weggeräumt), während sein Land nicht geladen war, gehen die Waren mit
+kind(GOODS, {
+  load: tray => soon(() => {
+    if (!tray.isValid) return;
+    const { x, y, z } = tray.location, at = { x: Math.floor(x), y: Math.floor(y + 0.01), z: Math.floor(z) };
+    if (!stalls.data[keyOf(tray.dimension, at)]) tray.remove();
+  }, "Auslage"),
+});
 
 // ------------------------------------------------------------------------------------------------ Aufstellen, umfärben, abbauen
 /** Der Stand ist fort: Waren und Münzen fallen zu Boden. */
@@ -195,6 +231,7 @@ function lost(key) {
   delete stalls.data[key];
   live.delete(key);
   stalls.touch();
+  if (dimension.isChunkLoaded(at)) for (const tray of dimension.getEntities({ type: GOODS, location: { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, maxDistance: 0.7 })) tray.remove();
   if (own) spill(own, dimension, { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 });
 }
 /** Schüttet Auslage und Kasse aus (auch die des Kartentischs). Danach ist beides leer: Wer noch das Fenster davor offen hat, bekäme sonst alles ein zweites Mal. */
@@ -235,7 +272,7 @@ export const wareName = ({ id, n, s }) => join(`${n} × `, nameOf(id), s ? ` §6
 const lotLine = id => join("§8", t(`${G}price`, lotOf(id)[0], price(Math.max(1, Math.round(worth({ id, n: lotOf(id)[0] }))))));
 
 export async function openStall(player, key) {
-  sound(player.dimension, "random.chestopen", placeOf(key).at, { volume: 0.4, pitch: 1.3 });
+  sound(player.dimension, "WOOL_PLACE", placeOf(key).at, { volume: 0.7, pitch: 1.1 });
   for (;;) {
     const own = stalls.data[key];
     if (!own || !player.isValid) return;

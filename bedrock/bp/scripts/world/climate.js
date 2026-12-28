@@ -43,6 +43,8 @@ export async function briskly(promise) {
 }
 /** Wartet gerade jemand auf eine Antwort? (Dann tritt auch die Suche nach den einmaligen Orten nicht zurück, siehe yard.js) */
 export const awaited = () => waiting + brisk > 0;
+/** … und wie viele es sind (town/landmap.js misst selbst zügig, will aber jedem anderen den Vortritt lassen) */
+export const asking = () => waiting + brisk;
 /** So viele Millisekunden je Tick darf das Fragen im Hintergrund kosten, alle Suchen zusammen. (Vorher fragte jede für sich einmal je Tick: Beim Reiten waren das acht bis
  *  elf Millisekunden, der größte Posten aller Scripts.) */
 const SHARE = 1, BRISK = 3, MOST = 60;

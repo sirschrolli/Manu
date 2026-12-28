@@ -25,7 +25,7 @@ export async function hall(me, dimension, at, wait) {
   dimension.runCommand(`fill ${at.x - 8} ${at.y + 1} ${at.z} ${at.x - 3} ${at.y + 1} ${at.z} water`);
   set(-6, 3, -2, "lantern", { hanging: true });
   await wait(10);
-  answers(me, [["Halle", 0, 0]]);
+  answers(me, ["architect.save", ["Halle"]]);                              // (Vorderseite Norden, Bodenlinie null: So findet es das Fenster von selbst)
   await survey(me, dimension, { x: x0, y: at.y, z: z0 }, { x: x0 + LONG - 1, y: at.y + 4, z: z0 + DEEP - 1 });
   return plansOf(me.id)[0]?.[0];
 }

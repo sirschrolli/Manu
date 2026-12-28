@@ -13,7 +13,7 @@ export const SEEDS = ["wheat_seeds", "melon_seeds", "pumpkin_seeds", "beetroot_s
 
 bird(PIGEON, {
   cruise: 0.5, radius: 7, height: 8, air: [160, 360], ground: [500, 1200], flee: 3, follow: 4, landing: 1.8, circle: 2.4, rest: "sit",
-  flap: ["entity.carrier_pigeon.flap", 0.6], cry: "call", peck: "peck", task: errand,
+  flap: ["entity.carrier_pigeon.flap", 0.8], cry: "call", peck: "peck", task: errand,
   spot: (id, block) => (block.isLiquid ? undefined : /fence|wall$|_log$|planks|bricks|stairs|slab/.test(id) ? 0.5 : 0),
 });
 pet(PIGEON, {

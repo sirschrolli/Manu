@@ -1,6 +1,7 @@
 // Eigene Baupläne: ein kleines Haus vermessen (Tür, Bett, Treppen, Schild, Fackel, Glocke, Keller), der Plan steht in jeder Drehung wie das Vorbild, der
 // Baumeister braucht die Glocke aus dem Lager, und in der Siedlung steht am Ende dasselbe Haus.
 import { BlockPermutation, BlockVolume, ItemStack, world } from "@minecraft/server";
+import { open as look, scene } from "./lib/augen.js";
 import { answers, probe } from "./lib/probe.js";
 import { count } from "../core/coins.js";
 import { endTown, newTown, storage } from "./lib/siedlung.js";
@@ -42,11 +43,14 @@ probe("town_architect", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(frontOf(dimension, min, max, 3, me.location), 2, "Vorderseite mit der Tür");
 
   // ohne Papier geht es nicht
-  answers(me, [["Mein Haus", 2, 3]]);
+  answers(me, ["architect.save"]);
   await survey(me, dimension, min, max);
   equal(plansOf(me.id).length, 0, "Pläne ohne Papier");
   bag.addItem(new ItemStack("minecraft:paper", 4));
-  answers(me, [["Mein §Haus", 2, 3]]);
+  // (im Fenster steht wie in Java das Bild; erst die Bodenlinie hin und her und einmal ganz herum gedreht: Es bleibt derselbe Plan)
+  scene("Bauplan zeichnen");
+  look();
+  answers(me, ["ground.down", "ground.up", ...Array(4).fill("front.turn"), "architect.save", ["Mein §Haus"]]);
   const id = await survey(me, dimension, min, max);
   if (!ok(id, "Kein Plan")) return;
   equal(count(me, "minecraft:paper"), 3, "Papier");
@@ -57,12 +61,12 @@ probe("town_architect", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(own.beds.length, 1, "Betten");
   equal(own.door?.[2], own.box[2], "Die Tür ist vorn");
   ok(info.precious.length === 2 && info.precious.every(([, n]) => n === 1), `Kostbar: ${JSON.stringify(info.precious)}`);
-  equal([...Array(bag.size).keys()].map(i => bag.getItem(i)).filter(item => item?.typeId === "kingdomsatwar:blueprint").length, 1, "Bauplan im Inventar");
+  equal([...Array(bag.size).keys()].map(i => bag.getItem(i)).filter(item => item?.typeId === "kingdomsatwar:blueprint_custom").length, 1, "Bauplan im Inventar");
 
   // Zu viele Blöcke (jemand vermisst den ganzen Berg mit): kein Plan, das Papier bleibt, und nichts Halbes liegt in der Welt herum
   const kept = () => world.structureManager.getWorldStructureIds().filter(one => one.startsWith("kaw:plan_")).length, most = limits.blocks, before = [kept(), plansOf(me.id).length, count(me, "minecraft:paper")];
   limits.blocks = 60;
-  answers(me, [["Mein Berg", 2, 3]]);
+  answers(me, ["architect.save", ["Mein Berg"]]);
   const heavy = await survey(me, dimension, { x: at.x - 15, y: at.y - 3, z: at.z - 15 }, { x: at.x + 15, y: at.y + 8, z: at.z + 15 });
   limits.blocks = most;
   equal([heavy, kept(), plansOf(me.id).length, count(me, "minecraft:paper")], [undefined, ...before], "Zu viele Blöcke: Plan, beiseitegelegte Stücke, Pläne, Papier");

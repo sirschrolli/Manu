@@ -2,6 +2,7 @@
 // höchstens zwei Arbeitstage, und nur für Zeit, in der die Welt lief. Dazu eine Sicherung: Kommt eine versorgte Baustelle eine Weile nicht voran
 // (jemand steht verkeilt), geht sie trotzdem weiter.
 import { ItemStack, system, world } from "@minecraft/server";
+import { sound } from "../core/fx.js";
 import { t, tell } from "../core/text.js";
 import { turn, work as paced } from "../world/pace.js";
 import { bodyOfPerson, citizensOf } from "./citizens.js";
@@ -13,6 +14,7 @@ import { GLUM, MERRY, UNREST, alarm, eaters, meal } from "./life.js";
 import { bounds } from "./plans.js";
 import { P, clock, dimensionOf, greatSite, key, rulersOnline, save, workplaceOf } from "./state.js";
 import { brought, containerAt, countItem, eat, houseChest, material, nutrition, pantry, stock, storeAll, take, takeItem } from "./storage.js";
+import { puff } from "./strokes.js";
 import { DAY } from "./types.js";
 import { tear } from "./upkeep.js";
 import { lack, workOf, wrapUp } from "./work.js";
@@ -222,5 +224,10 @@ export function guard(town) {
   if (m >= 0 && stock(town)[m] <= 0 && !town.people.some(p => p.mat?.[m] > 0)) return;
   rescues.count++;
   rescues.tell?.(town, work, crew);
+  const next = work.front[0];
+  if (next) {
+    puff(work.dimension, { x: next.x + 0.5, y: next.y + 0.8, z: next.z + 0.5 }, 8);
+    sound(work.dimension, "WOOD_PLACE", next, { volume: 0.7, pitch: 0.8 });
+  }
   paced(build(town, Math.round(STANDSTILL * BUILD_RATE), true), "Baustelle weiterschieben");
 }

@@ -136,7 +136,7 @@ export function placeSite(player, b) {
   const cost = buildPrice(town, b, player);
   if (!pay(player, cost, "building")) return "not_enough";
   startSite(town, b).paid = cost;
-  sound(dimension, "dig.wood", P(b.at), { pitch: 0.8 });
+  sound(dimension, "WOOD_PLACE", P(b.at), { pitch: 0.8 });
   const builder = count(town, "builder") > 0;
   tell(player, builder ? "§a" : "§6", t(`message.kingdomsatwar.town.${builder ? "project_started" : "project_no_builder"}`, nameOf(b)));
   tellCosts(player, town, b);
@@ -196,8 +196,10 @@ export function clearScaffolds(town, b, box = bounds(b)) {
 }
 
 export function celebrate(dimension, at) {
-  sound(dimension, "block.bell.hit", at);
-  for (let i = 0; i < 12; i++) particle(dimension, "minecraft:villager_happy", { x: at.x + Math.random() * 3 - 1, y: at.y + Math.random() * 2 + 0.5, z: at.z + Math.random() * 3 - 1 });
+  const x = Math.floor(at.x) + 0.5, z = Math.floor(at.z) + 0.5;
+  sound(dimension, "BELL_BLOCK", at);
+  particle(dimension, "happy_villager", { x, y: at.y + 1.5, z }, { count: 24, spread: { x: 1.2, y: 1, z: 1.2 } });
+  particle(dimension, "firework", { x, y: at.y + 2.5, z }, { count: 30, spread: { x: 0.6, y: 0.8, z: 0.6 }, speed: 0.08 });
 }
 
 /** Letzte Handgriffe: Was beim Bauen verrutscht oder vergessen ist (wenige Blöcke), wird nachgesetzt. */

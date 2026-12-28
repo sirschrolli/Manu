@@ -421,6 +421,21 @@ def worth(goods: Goods, java: dict) -> dict:
 RESTING = ("citizen", "villager", "traveler", "caravan_leader", "dungeon_trader", "archaeologist", "wanderer", "guild_herald", "umbrer")
 
 
+def headwear(ctx, name: str) -> None:
+    """Hut und Krempe gehören im Modell zum Kopf (alles, was am Kopf keine Haut ist): Hier bekommen sie einen eigenen Knochen, damit man sie abnehmen kann."""
+    file = ctx.rp / f"models/entity/{name}.geo.json"
+    data = json.loads(file.read_text(encoding="utf-8"))
+    for shape in data["minecraft:geometry"]:
+        bones = shape["bones"]
+        head = next(b for b in bones if b["name"] == "head")
+        worn = [c for c in head.get("cubes", ()) if c["uv"] != [0, 0]]
+        if worn and not any(b["name"] == "headwear" for b in bones):
+            head["cubes"] = [c for c in head["cubes"] if c["uv"] == [0, 0]]
+            bones.insert(bones.index(head) + 1, {"name": "headwear", "parent": "head", "pivot": head["pivot"], "cubes": worn})
+    file.unlink()                                                         # (vielleicht nur ein Verweis auf das Grundpaket)
+    file.write_text(js(data), encoding="utf-8")
+
+
 def resting(ctx) -> None:
     """Hängt Liegen und Sitzen an die Steuerung der Menschen (ihre Dateien schreibt der Schritt „entities“)."""
     for name in RESTING:
@@ -429,11 +444,17 @@ def resting(ctx) -> None:
             continue
         data = json.loads(file.read_text(encoding="utf-8"))
         look = data["minecraft:client_entity"]["description"]
-        if "people_lie" in look.get("animations", {}):
+        moves, when = look.setdefault("animations", {}), look["scripts"].setdefault("animate", [])
+        # (ein Reisender nimmt zum Schlafen den Hut ab, in Java client/renderer/TravelerRenderer)
+        wanted = [("lie", 1), ("sit", 2), *([("bareheaded", 1)] if name == "traveler" else [])]
+        fresh = [(how, number) for how, number in wanted if f"people_{how}" not in moves]
+        if not fresh:
             continue
-        for number, how in enumerate(("lie", "sit"), 1):
-            look.setdefault("animations", {})[f"people_{how}"] = f"animation.kaw.people.{how}"
-            look["scripts"].setdefault("animate", []).append({f"people_{how}": f"query.property('kingdomsatwar:rest') == {number}"})
+        for how, number in fresh:
+            moves[f"people_{how}"] = f"animation.kaw.people.{how}"
+            when.append({f"people_{how}": f"query.property('kingdomsatwar:rest') == {number}"})
+            if how == "bareheaded":
+                headwear(ctx, name)
         file.unlink()                                                     # (vielleicht nur ein Verweis auf das Grundpaket)
         file.write_text(js(data), encoding="utf-8")
 

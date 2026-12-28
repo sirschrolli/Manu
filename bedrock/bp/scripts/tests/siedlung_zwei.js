@@ -9,7 +9,7 @@ import { bodyOf } from "../core/mind.js";
 import { openTable, tableAt } from "../town/maptable.js";
 import { planOf, spot as spotOf } from "../town/plans.js";
 import { openShop } from "../town/shop.js";
-import { cancelSite, placeSite } from "../town/sites.js";
+import { cancelSite, groundAt, placeSite } from "../town/sites.js";
 import { openStall, stallAt } from "../town/stall.js";
 import { TRAVELER, setup } from "../town/travelers.js";
 import { raw } from "../core/text.js";
@@ -78,7 +78,10 @@ probe("siedlung_zwei", async ({ ok, equal, player, dimension, at, wait }) => {
   town.rulers.push({ id: bert.id, name: bert.name });
   // (dem gekrönten Herrn baut man umsonst: Gibt sein Mitregent den Bau auf, bekommt er nichts, was nie bezahlt wurde)
   town.crowned = true;
-  equal(placeSite(anna, { type: "field", d: 0, r: 0, at: [at.x - 9, at.y, at.z + 9] }), "placed", "Die Gekrönte lässt ein Feld anlegen");
+  const laid = placeSite(anna, { type: "field", d: 0, r: 0, at: [at.x - 9, at.y, at.z + 9] });
+  // (geht es nicht, steht im Protokoll, wie hoch der Boden wo liegt: Eine Probe davor hat etwas stehen lassen)
+  if (laid !== "placed") for (let z = 0; z <= 27; z++) console.warn(`[KAW] BODEN ${z}: ${Array.from({ length: 28 }, (_, x) => (groundAt(dimension, at.x - 24 + x, at.z + z)?.y ?? NaN) - at.y).join(" ")}`);
+  equal(laid, "placed", "Die Gekrönte lässt ein Feld anlegen");
   if (town.sites[0]) cancelSite(bert, town, town.sites[0]);
   equal([coins(), town.sites.length], [0, 0], "Ihr Mitregent gibt es auf (Münzen, Baustellen)");
   town.crowned = false;

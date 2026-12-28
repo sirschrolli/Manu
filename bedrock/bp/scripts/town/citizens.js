@@ -18,13 +18,14 @@ import { NotNow, withLoaded } from "../world/load.js";
 import { settle } from "./beds.js";
 import { reach } from "./doorsteps.js";
 import { alarm, food, meal, pace, raiseAlarm } from "./life.js";
-import { besideBed, chat, freeFromWall, gesture, heal, hold, menace, rest, serve, serving, sleepIn } from "./people.js";
+import { besideBed, chat, freeFromWall, gesture, heal, hold, menace, rest, say, serve, serving, sleepIn } from "./people.js";
 import { bounds, planOf, spot } from "./plans.js";
 import { addReputation } from "./reputation.js";
 import { A, P, awake, clock, contains, count, dimensionOf, hasWork, having, key, nextNumber, now, person, radius, rules, rulersOnline, same, save, tier, today, town as townById, towns, workplaceOf,
   freeBeds, freeWorkplace } from "./state.js";
-import { sign, unsign } from "./signs.js";
+import { sign, signed, unsign } from "./signs.js";
 import { eat, eaten, pantry, storeAll } from "./storage.js";
+import { puff } from "./strokes.js";
 import { CAMP, DAY, GAIN, JOBS, jobName, newName } from "./types.js";
 
 export { gesture, hold, rest, say } from "./people.js";
@@ -48,11 +49,14 @@ export function spawnCitizen(town, job) {
   const place = JOBS[job].place && freeWorkplace(town, job);
   if (place) me.work = key(place.at);
   town.people.push(me);
-  embody(town, me, at);
+  const entity = embody(town, me, at);
   settle(town);
-  for (let i = 0; i < 8; i++) particle(dimension, "minecraft:villager_happy", { x: at.x + Math.random() - 0.5, y: at.y + 0.5 + Math.random() * 1.2, z: at.z + Math.random() - 0.5 });
+  particle(dimension, "happy_villager", { ...at, y: at.y + 1 }, { count: 14, spread: { x: 0.4, y: 0.6, z: 0.4 } });
+  say({ entity, woman: me.look === 2 }, "yes", 0.8);
   return me;
 }
+/** Er geht: Zurück bleibt eine kleine Wolke. */
+const vanish = (entity, count, high, tall) => puff(entity.dimension, { ...entity.location, y: entity.location.y + high }, count, { x: 0.3, y: tall, z: 0.3 }, 0.02);
 
 /** Gibt einem Eintrag (wieder) einen Körper. */
 function embody(town, me, at) {
@@ -97,8 +101,7 @@ export function dismiss(town, me) {
   unload(town, me, body?.entity.location ?? P(town.banner));
   town.people.splice(town.people.indexOf(me), 1);
   if (body) {
-    const at = body.entity.location;
-    for (let i = 0; i < 8; i++) particle(body.entity.dimension, "minecraft:basic_smoke_particle", { x: at.x + Math.random() - 0.5, y: at.y + Math.random() * 1.8, z: at.z + Math.random() - 0.5 });
+    vanish(body.entity, 10, 1, 0.5);
     body.entity.remove();
   }
   settle(town);
@@ -188,8 +191,9 @@ function adopt(entity) {
 /** Was ihm fehlt, sieht man über seinem Kopf, sobald man näher kommt: etwas zu essen, ein Bett, Arbeit, ein Baum, Platz im Lager. */
 const WOES = { hungry: G.bread, no_bed: G.bed, no_workplace: G.work, no_tree: G.tree, full: G.full };
 function showWoe(body) {
-  const why = body.resting === 1 ? undefined : idleReason(body.town, body.me, body);
-  if (WOES[why]) sign(`woe ${body.id}`, body.entity, join(WOES[why], " §e", t(`entity.kingdomsatwar.citizen.woe.${why}`)), { ticks: 50, distance: 16, scale: 0.7 });
+  // (hungrig sind auch der Bauer und der Baumeister, die trotzdem arbeiten – und wer auf Baustoffe wartet, zeigt schon den, der fehlt: jobs/builder.js)
+  const { me } = body, why = body.resting === 1 || me.rebel || signed(`lack ${body.id}`) ? undefined : me.hungry ? "hungry" : idleReason(body.town, me, body);
+  if (WOES[why]) sign(`woe ${body.id}`, body.entity, join("§e", t(`entity.kingdomsatwar.citizen.woe.${why}`)), { ticks: 50, distance: 16, scale: 0.7, picture: WOES[why] });
   else if (body.woe) unsign(`woe ${body.id}`);
   body.woe = !!WOES[why];
 }
@@ -222,6 +226,8 @@ function decide(body) {
 }
 mind(CITIZEN, { adopt, decide });
 
+/** die Farbe der Brotkrümel */
+const BREAD = 0xc48e3f;
 /** Jeder nimmt sich am Morgen eine Mahlzeit aus dem Lager. */
 function breakfast(body) {
   const { me, town } = body, day = today();
@@ -237,7 +243,9 @@ function breakfast(body) {
     eaten(town, need);
     me.fed = day;
     delete me.hungry;
-    sound(body.entity.dimension, "random.eat", body.entity.location, { volume: 0.6 });
+    const p = body.entity.location;
+    sound(body.entity.dimension, "random.eat", p, { volume: 0.6 });
+    particle(body.entity.dimension, "item", { ...p, y: p.y + 1.42 }, { color: BREAD, count: 6, spread: { x: 0.15, y: 0.1, z: 0.15 }, speed: 0.03 });
     gesture(body.entity, "eat");
     save();
   } else if (!me.hungry) {
@@ -385,6 +393,7 @@ onDamage("Bürger", 280, event => {
   const body = bodyOf(target), attacker = event.attacker;
   if (event.cause === "suffocation" || event.cause === "contact") event.cancel = true;     // eingemauert: decide setzt ihn gleich ins Freie
   if (!body?.me || event.cancel) return;
+  body.struck = system.currentTick;
   if (body.me.rebel) return;
   if (attacker?.isValid && attacker !== target) system.run(() => raiseAlarm(body.town, target, attacker));
   const mortal = attacker?.isValid && (attacker.typeId === "minecraft:player" || ENEMIES.some(family => attacker.matches({ families: [family] })));
@@ -393,12 +402,21 @@ onDamage("Bürger", 280, event => {
   system.run(() => escape(body));
 });
 
+/** Wer verletzt ist, kommt auch am Tag wieder zu Kräften: langsam, solange er satt ist und ihn zehn Sekunden lang nichts getroffen hat. Alle fünf Sekunden (tick.js); im Bett
+ *  geht es schneller (people.js, heal). Vorher blieb, wen ein Zombie erwischt hatte, den ganzen Tag angeschlagen. */
+export function recover(town) {
+  for (const { me, entity, resting, struck = -Infinity } of citizensOf(town)) {
+    if (me.rebel || me.hungry || resting === 1 || system.currentTick - struck < 200) continue;
+    const health = entity.getComponent("minecraft:health");
+    if (health && health.currentValue < health.effectiveMax) health.setCurrentValue(Math.min(health.effectiveMax, health.currentValue + 0.25));
+  }
+}
+
 /** Schwer verletzt: Er rettet sich nach Hause und arbeitet nach einer Minute weiter. */
 function escape(body) {
   const { entity, me, town } = body;
   if (!entity.isValid) return;
-  const at = entity.location;
-  for (let i = 0; i < 10; i++) particle(entity.dimension, "minecraft:basic_smoke_particle", { x: at.x + Math.random() - 0.5, y: at.y + Math.random() * 1.6, z: at.z + Math.random() - 0.5 });
+  vanish(entity, 12, 0.8, 0.6);
   entity.extinguishFire(false);
   entity.getComponent("minecraft:health")?.setCurrentValue(4);
   quit(body);

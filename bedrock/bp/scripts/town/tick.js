@@ -4,7 +4,7 @@ import { system } from "@minecraft/server";
 import { every, guard as shield } from "../core/time.js";
 import { checkBeds, settle } from "./beds.js";
 import { GAP, catchUp, guard, ready } from "./catchup.js";
-import { gatherStrays } from "./citizens.js";
+import { gatherStrays, recover } from "./citizens.js";
 import { settlers } from "./life.js";
 import { checkRebels, newDay } from "./reign.js";
 import { P, awake, now, save, towns } from "./state.js";
@@ -36,6 +36,7 @@ const pulse = shield("Siedlung", town => {
     settlers(town);
     newDay(town);
     checkRebels(town);
+    recover(town);
   }
   if (second % 10 === 3) gatherStrays(town);
   if (second % 4 === 1) guard(town);

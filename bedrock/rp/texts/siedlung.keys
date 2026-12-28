@@ -37,5 +37,6 @@ trade.kingdomsatwar.category.*
 entity.kingdomsatwar.caravan_leader*
 gui.kingdomsatwar.architect.*
 message.kingdomsatwar.architect.*
+gui.kingdomsatwar.plan.*
 entity.kingdomsatwar.citizen.woe.*
 entity.kingdomsatwar.citizen.lacking

@@ -1,6 +1,6 @@
 // Der Bauplan in der Hand: Ein Rahmen steht immer vor dem Spieler, nie um ihn herum. Antippen hält ihn fest und öffnet das Fenster „Hier bauen“;
 // Ducken + Antippen dreht ihn (beim Burgplan: nächster Baustein). Alles geht am Handy mit einem Finger.
-import { ItemStack, MolangVariableMap, system, world } from "@minecraft/server";
+import { ItemStack, system, world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
 import { handy } from "../core/handy.js";
 import { nameOf as blockName } from "../core/icons.js";
@@ -9,14 +9,20 @@ import { onUse } from "../core/press.js";
 import { lookedAt } from "../core/ray.js";
 import { actionbar, join, lines, t, tell } from "../core/text.js";
 import { every, guard, report } from "../core/time.js";
+import { artOf } from "./planart.js";
 import { bounds, customPlans, designs, drawingOf, nextDesign, planOf, sketchOf, spot } from "./plans.js";
 import { buildPrice, buildingName, check, costLine, costs, groundAt, nameOf, place, placeSite, snap } from "./sites.js";
 import { showEdge } from "./edge.js";
+import { BAD, EVERY, GOLD, GREEN, LABEL, WARN, arrow, frame, label, sheet } from "./ink.js";
+import { unsign } from "./signs.js";
 import { dimensionOf, managedAt } from "./state.js";
 import { stock } from "./storage.js";
 import { BUILDINGS, materialName } from "./types.js";
 
 export const BLUEPRINT = "kingdomsatwar:blueprint";
+/** Ein selbst gezeichneter ist blau, wie in Java (tools/kaw/landmap.py: own_blueprint). */
+export const OWN_BLUEPRINT = "kingdomsatwar:blueprint_custom";
+const isPaper = id => id === BLUEPRINT || id === OWN_BLUEPRINT;
 const PINNED = 1200;                                                      // so lange bleibt ein festgehaltener Rahmen (Ticks)
 
 const PRECIOUS = 4;
@@ -41,12 +47,19 @@ function words(type, d, custom) {
 }
 /** Ein Bauplan als Gegenstand. */
 export function blueprint(type, d, custom) {
-  const stack = new ItemStack(BLUEPRINT);
+  const stack = new ItemStack(custom ? OWN_BLUEPRINT : BLUEPRINT);
   stack.setDynamicProperty("kaw:type", type);
   stack.setDynamicProperty("kaw:design", d);
   if (custom) stack.setDynamicProperty("kaw:plan", custom);
   stack.setLore(words(type, d, custom));
   return stack;
+}
+/** Ein eigener Plan, gezeichnet, als er noch aussah wie jeder andere: jetzt auf blauem Papier, gedreht wie zuvor. */
+function renew(slot, { type, d, turn, plan: custom }) {
+  const stack = blueprint(type, d, custom);
+  if (turn) stack.setDynamicProperty("kaw:turn", turn);
+  stack.amount = slot.amount;
+  slot.setItem(stack);
 }
 /** Der nächste Baustein, ein anderer Entwurf: Auch die Beschreibung ist dann eine andere. */
 function redraw(slot, type, d) {
@@ -63,7 +76,7 @@ function read(stack) {
 const slotOf = player => player.getComponent("minecraft:equippable")?.getEquipmentSlot("Mainhand");
 const held = player => {
   const slot = slotOf(player);
-  return slot?.hasItem() && slot.typeId === BLUEPRINT ? slot : undefined;
+  return slot?.hasItem() && isPaper(slot.typeId) ? slot : undefined;
 };
 
 // ------------------------------------------------------------------------------------------------ Wohin?
@@ -115,60 +128,47 @@ export function clearOf(player, b) {
 }
 
 // ------------------------------------------------------------------------------------------------ Der Rahmen
-const GOOD = { red: 0.45, green: 1, blue: 0.5 }, BAD = { red: 1, green: 0.35, blue: 0.3 }, DOOR = { red: 1, green: 0.82, blue: 0.3 };
-
-/** So viele Punkte hat eine Linie höchstens: Der Rahmen einer ganzen Burg soll kein Handy ausbremsen. */
-const MOST = 60;
-export function line(player, from, to, color, size = 0.07) {
-  const dir = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z }, n = Math.max(2, Math.min(MOST, Math.round(Math.hypot(dir.x, dir.y, dir.z) * 1.5))), map = new MolangVariableMap();
-  map.setVector3("variable.dir", dir);
-  map.setColorRGB("variable.color", color);
-  map.setFloat("variable.n", n);
-  map.setFloat("variable.size", size);
-  try {
-    player.spawnParticle("kingdomsatwar:plan_line", from, map);
-  } catch {
-    // nicht geladen
-  }
-}
-
-/** Zeichnet den Umriss: unten und oben ein Rechteck, vier Kanten, ein heller Pfosten am Eingang. */
-export function frame(player, b, good) {
-  const box = bounds(b), x0 = box.x0, x1 = box.x1 + 1, y0 = Math.max(box.y0, b.at[1]) + 0.05, y1 = box.y1 + 1, z0 = box.z0, z1 = box.z1 + 1, color = good ? GOOD : BAD;
-  const corners = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
-  corners.forEach(([x, z], i) => {
-    const [nx, nz] = corners[(i + 1) & 3];
-    line(player, { x, y: y0, z }, { x: nx, y: y0, z: nz }, color, 0.09);
-    line(player, { x, y: y1, z }, { x: nx, y: y1, z: nz }, color);
-    line(player, { x, y: y0, z }, { x, y: y1, z }, color);
-  });
-  const door = planOf(b).door;
+/** Zeichnet, wo der Bau stünde: goldene Kanten (rote, wenn es hier nicht geht), der Boden getönt, ein grüner Pfeil von draußen auf die Tür zu, darüber der Name. */
+export function show(player, b, result) {
+  const box = bounds(b), y = b.at[1], good = result === "placed", color = good ? GOLD : BAD;
+  const low = { x: box.x0 - 0.01, y: Math.max(box.y0, y) + 0.03, z: box.z0 - 0.01 }, high = { x: box.x1 + 1.01, y: box.y1 + 1.01, z: box.z1 + 1.01 };
+  frame(player, low, high, color);
+  sheet(player, low, high, y + 0.04, color, good ? 0.17 : 0.23);
+  const { door } = planOf(b);
   if (door) {
-    const at = spot(b, door);
-    line(player, { x: at.x + 0.5, y: at.y + 0.1, z: at.z + 0.5 }, { x: at.x + 0.5, y: at.y + 2.4, z: at.z + 0.5 }, DOOR, 0.12);
+    const at = spot(b, door), [a, c] = [spot(b, [0, 0, 0]), spot(b, [0, 0, -1])], out = r => ({ x: at.x + 0.5 + (c.x - a.x) * r, y: at.y + 0.3, z: at.z + 0.5 + (c.z - a.z) * r });
+    arrow(player, out(2.2), out(-0.4), GREEN);
   }
+  const top = { x: (low.x + high.x) / 2, y: high.y + 0.7, z: (low.z + high.z) / 2 }, over = result === "outside";
+  if (over) top.y += 0.42 * label(player, "over", top, t("gui.kingdomsatwar.town.edge_over"), WARN, 0.42);
+  else unsign(`over ${player.id}`);
+  label(player, "plan", top, nameOf(b), LABEL, 0.55);
 }
+/** Er hat den Plan weggelegt. */
+const hide = player => ["over", "plan", "edge"].forEach(name => unsign(`${name} ${player.id}`));
 
 // ------------------------------------------------------------------------------------------------ Je Spieler
 /** Spieler -> { b, pinned, until, result, checked, tapped } */
 const views = new Map();
 export const viewOf = player => views.get(player.id);
 
-every(5, () => {
+every(EVERY, () => {
   for (const player of everyone()) {
     if (!player.isValid) continue;
     const slot = held(player), view = views.get(player.id);
     if (!slot) {
+      if (view) hide(player);
       if (view && !view.pinned || view?.until < system.currentTick) views.delete(player.id);
       continue;
     }
     const paper = read(slot);
     if (!paper || paper.type === "custom" && !customPlans.find(paper.plan)) continue;
-    show(player, paper);
+    if (paper.plan && slot.typeId === BLUEPRINT) renew(slot, paper);
+    look(player, paper);
   }
 }, "Bauplan zeigen");
 
-function show(player, paper) {
+function look(player, paper) {
   const now = system.currentTick;
   let view = views.get(player.id);
   if (!view || view.pinned && (view.until < now || view.type !== paper.type)) views.set(player.id, (view = { type: paper.type }));
@@ -179,9 +179,9 @@ function show(player, paper) {
     view.checked = now;
     view.result = judge(player, view.b, true);
   }
+  show(player, view.b, view.result);
   if (now - (view.drawn ?? 0) >= 10) {
     view.drawn = now;
-    frame(player, view.b, view.result === "placed");
     // … und rings um die Siedlung, wie weit man bauen darf
     const town = townFor(player, view.b);
     if (town && dimensionOf(town)?.id === player.dimension.id) showEdge(player, town);
@@ -216,7 +216,6 @@ function tap(player, hit) {
   }
   view.until = now + PINNED;
   view.result = judge(player, view.b, false);
-  frame(player, view.b, view.result === "placed");
   ask(player, view).catch(error => report("Bauplan", error));
 }
 
@@ -244,6 +243,7 @@ function spin(player, view) {
 }
 
 async function ask(player, view) {
+  const chart = view.b.plan && drawn(player) && await artOf(view.b.plan, () => planOf(view.b));
   const { b } = view, town = townFor(player, b), box = bounds(b), need = costs(b), have = town ? stock(town) : [0, 0, 0];
   const good = view.result === "placed", all = b.plan || b.type === "castle" ? [] : designs(b.type), picture = drawingOf(b), leafed = drawn(player) && !!picture && all.length > 0;
   const verdict = good ? join("§2", t("kaw.town.plan.fits"), "§r") : join("§4", place(view.result), "§r"), about = !b.plan && t(`building.kingdomsatwar.${b.type}.description`);
@@ -255,10 +255,10 @@ async function ask(player, view) {
   await list(player, {
     title: nameOf(b),
     body: lines(...told), facts: lines(...facts),
-    page: "plan", picture, turns: leafed && turnsOf(player, all.indexOf(b.d), all.length, to => () => leaf(player, view, all[to])),
+    page: chart ? "blueprint" : "plan", chart, picture, turns: leafed && turnsOf(player, all.indexOf(b.d), all.length, to => () => leaf(player, view, all[to])),
     entries: [
       good && { text: join("§l", t("kaw.town.plan.build")), icon: "textures/items/iron_shovel", run: () => build(player, view) },
-      { text: t("kaw.town.plan.rotate"), icon: "textures/ui/Rotate", run: () => {
+      { text: t("kaw.town.plan.rotate"), icon: "textures/ui/refresh_light", run: () => {
         if (b.type === "castle") return again(player, view);
         spin(player, view);
         return again(player, view);
@@ -281,7 +281,6 @@ function swap(player, view, d) {
 function leaf(player, view, d) {
   swap(player, view, d);
   Object.assign(view, { key: undefined, until: system.currentTick + PINNED, result: judge(player, view.b, false) });
-  frame(player, view.b, view.result === "placed");
   return ask(player, view);
 }
 /** Zeigt kurz den Rahmen, dann geht das Fenster wieder auf. */
@@ -289,7 +288,6 @@ async function again(player, view) {
   view.key = undefined;
   view.until = system.currentTick + PINNED;
   view.result = judge(player, view.b, false);
-  frame(player, view.b, view.result === "placed");
   view.tapped = system.currentTick;
   actionbar(player, "§7", t("kaw.town.plan.pinned"));
 }
@@ -337,11 +335,11 @@ function build(player, view) {
 world.beforeEvents.playerInteractWithBlock.subscribe(guard("Bauplan", event => {
   const { player, itemStack, block, blockFace } = event;
   // (Türen, Truhen und das Banner gehen auch mit dem Plan in der Hand auf, wie in Java)
-  if (itemStack?.typeId !== BLUEPRINT || handy(player, block)) return;
+  if (!isPaper(itemStack?.typeId) || handy(player, block)) return;
   event.cancel = true;
   if (event.isFirstEvent) system.run(() => player.isValid && tap(player, { block, face: blockFace }));
 }));
 onUse(guard("Bauplan", event => {
-  if (event.itemStack.typeId === BLUEPRINT) system.run(() => event.source.isValid && tap(event.source));
+  if (isPaper(event.itemStack.typeId)) system.run(() => event.source.isValid && tap(event.source));
 }));
 export { buildingName };

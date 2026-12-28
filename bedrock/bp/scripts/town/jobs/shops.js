@@ -105,8 +105,8 @@ jobTasks.smith = function* (body) {
     hold(body, JOBS.smith.tool);
     for (let i = 0; i < 8; i++) {
       gesture(entity, "work");
-      if (i % 2 === 0) sound(dimension, "random.anvil_use", anvil, { volume: 0.22, pitch: 1.1 + Math.random() * 0.2 });
-      particle(dimension, "minecraft:lava_particle", { x: middle.x, y: anvil.y + 1, z: middle.z });
+      sound(dimension, "ANVIL_USE", anvil, { volume: 0.35, pitch: 1.1 + Math.random() * 0.2 });
+      particle(dimension, "lava", { ...middle, y: anvil.y + 1 }, { count: 2, spread: { x: 0.1, y: 0.05, z: 0.1 } });
       yield ticks(body, SMELT / 8);
     }
     forge(body);
@@ -122,8 +122,8 @@ function forge(body) {
     if (iron > raw) spend(me, IRON, iron - raw);
     town.life.toolsDay = today();
     save();
-    sound(entity.dimension, "smithing_table.use", at, { volume: 0.8 });
-    for (let i = 0; i < 5; i++) particle(entity.dimension, "minecraft:villager_happy", { x: at.x + Math.random() - 0.5, y: at.y + 1.4 + Math.random() * 0.4, z: at.z + Math.random() - 0.5 });
+    sound(entity.dimension, "SMITHING_TABLE_USE", at, { volume: 0.8 });
+    particle(entity.dimension, "happy_villager", { ...at, y: at.y + 1.4 }, { count: 6, spread: { x: 0.4, y: 0.3, z: 0.4 } });
     return;
   }
   const melt = MELTS.find(([raw]) => has(me, raw)), coal = COALS.find(id => has(me, id));
@@ -135,7 +135,8 @@ function forge(body) {
   body.glow--;
   spend(me, melt[0]);
   carry(me, melt[1]);
-  particle(entity.dimension, "minecraft:basic_flame_particle", { x: at.x, y: at.y + 1.1, z: at.z });
+  particle(entity.dimension, "flame", { ...at, y: at.y + 1.1 }, { count: 6, spread: { x: 0.3, y: 0.2, z: 0.3 }, speed: 0.01 });
+  sound(entity.dimension, "FIRE_EXTINGUISH", at, { volume: 0.25, pitch: 1.6 });
 }
 
 // ------------------------------------------------------------------------------------------------ Wirt, Händler, Kartograf, Glasbläser
@@ -156,11 +157,15 @@ function* keep(body) {
       const bench = spot(shop, planOf(shop).at.bench ?? [-2, 1, -1]);
       face(entity, { x: bench.x + 0.5, y: bench.y, z: bench.z + 0.5 });
       hold(body, JOBS.glassblower.tool);
-      gesture(entity, "work");
-      sound(dimension, "mob.blaze.shoot", bench, { volume: 0.08, pitch: 1.7 });
-      particle(dimension, "minecraft:basic_flame_particle", { x: bench.x + 0.5, y: bench.y + 0.9, z: bench.z + 0.5 });
-      if (Math.random() < 0.3) sound(dimension, "chime.amethyst_block", bench, { volume: 0.4, pitch: 1.3 });
-      yield 40;
+      // die Pfeife drehen und blasen; ab und zu klingt das Glas
+      for (let i = 0; i < 3; i++) {
+        gesture(entity, "work");
+        sound(dimension, "FIRECHARGE_USE", bench, { volume: 0.15, pitch: 1.6 + Math.random() * 0.2 });
+        particle(dimension, "small_flame", { x: bench.x + 0.5, y: bench.y + 0.9, z: bench.z + 0.5 }, { count: 3, spread: { x: 0.15, y: 0.05, z: 0.15 } });
+        yield 15;
+        if (i === 1) sound(dimension, "AMETHYST_BLOCK_CHIME", bench, { volume: 0.4, pitch: 1.3 });
+        yield 15;
+      }
       continue;
     }
     hold(body, undefined);

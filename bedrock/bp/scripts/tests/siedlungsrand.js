@@ -3,6 +3,7 @@
 import { blueprint } from "../town/blueprint.js";
 import { spawnCitizen } from "../town/citizens.js";
 import { spy } from "../town/edge.js";
+import { spy as pen } from "../town/ink.js";
 import { check } from "../town/sites.js";
 import { contains, radius } from "../town/state.js";
 import { stage } from "./lib/boss.js";
@@ -20,6 +21,8 @@ probe("siedlungsrand", async ({ ok, equal, player, dimension, wait }) => {
   const town = newTown(me, dimension, { x: at.x, y: at.y, z: at.z });
   let seen = [];
   spy.strip = (who, from, to, tile) => seen.push({ who: who.name, from, to, tile });
+  let names = [];
+  pen.ink = (who, what, spot, text) => what === "label" && text.translate === "gui.kingdomsatwar.town.edge" && names.push({ who: who.name, spot, town: text.with.rawtext[0].text });
   const cx = at.x + 0.5, cz = at.z + 0.5, bag = me.getComponent("minecraft:inventory").container, far = p => Math.hypot(p.x - cx, p.z - cz);
   /** Was in den nächsten zwanzig Ticks gezeichnet wird: die Linie auf dem Boden, ihre Stufen und der Schleier. */
   const drawn = async () => {
@@ -42,6 +45,9 @@ probe("siedlungsrand", async ({ ok, equal, player, dimension, wait }) => {
     ok(Math.abs(first.long - 2 * Math.PI * r) < 3, `Der Kreis schließt sich nicht: ${first.long.toFixed(1)} von ${(2 * Math.PI * r).toFixed(1)} Blöcken`);
     const off = first.flat.flatMap(({ from, to }) => [from, to]).filter(p => Math.abs(far(p) - r) > 0.12);
     equal(off.length, 0, `Punkte neben dem Kreis: ${off.slice(0, 3).map(p => far(p).toFixed(2))}`);
+    // wessen Rand es ist, steht dort, wo er ihm am nächsten ist: über dem Boden, genau auf dem Kreis
+    ok(names.length > 0 && names.every(n => n.who === me.name && n.town === town.name && Math.abs(far(n.spot) - r) < 0.05 && Math.abs(n.spot.y - at.y - 2.2) < 0.01),
+      `Schrift am Rand: ${names.length}, ${JSON.stringify(names[0])}`);
     // auf dem Boden, zwei Blöcke höher auf der Stufe, unter dem Laub hindurch, auf dem Schnee
     const height = p => {
       const x = Math.floor(p.x) - at.x, z = Math.floor(p.z) - at.z;
@@ -70,7 +76,7 @@ probe("siedlungsrand", async ({ ok, equal, player, dimension, wait }) => {
     await wait(10);
     equal((await drawn()).all.length, 0, "Er bleibt stehen, obwohl der Plan fort ist");
   } finally {
-    spy.strip = undefined;
+    spy.strip = pen.ink = undefined;
     endTown(town);
     ground(12, -wide, wide - 1, 11, at.y, at.y + 1, "air");
     ground(-wide, -8, -28, 8, at.y, at.y, "air");

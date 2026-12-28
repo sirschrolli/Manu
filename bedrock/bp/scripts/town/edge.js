@@ -2,18 +2,22 @@
 // client/architect/TownEdgeLine). Nur er sieht sie. Den Boden misst sie von ihm aus Stück für Stück: Um eine Stadt herum sind es fünfhundert Säulen, zu viele für einen Augenblick.
 import { MolangVariableMap, system, world } from "@minecraft/server";
 import { rgb } from "../core/fx.js";
+import { t } from "../core/text.js";
+import { GOLD as TONE, LABEL, label } from "./ink.js";
 import { groundAt, isWet } from "./sites.js";
 import { radius } from "./state.js";
 
-/** So weit (Blöcke) sieht er sie, auf dem letzten Stück vergeht sie. */
-const SEEN = 52, FADE = 14;
+/** So weit (Blöcke) sieht er sie, auf dem letzten Stück vergeht sie (in Java 104: So weit ist hier nichts geladen, und der Boden bliebe unbekannt). */
+const SEEN = 72, FADE = 22;
+/** So nah muss er ihr sein, damit dasteht, wessen Rand es ist. */
+const NAMED = 28;
 /** Alle so viele Ticks wird sie neu gezeichnet, und so lange lebt sie: ein wenig länger, damit nichts blinkt. */
 const EVERY = 20, LIFE = 25;
 /** So viele Säulen misst sie höchstens auf einmal, und so lange (Ticks) gilt ein Maß. */
 const MEASURES = 40, KNOWN = 300;
 /** Ein Stück ist höchstens vier Blöcke lang: Auf dem kleinsten Kreis weicht es keine sieben Hundertstel vom Bogen ab. */
 const PIECE = 4, STEP = 0.5;
-const GOLD = rgb(0xf2c94c), SOFT = 0, SEAMED = 1, LIFT = 0.1;
+const GOLD = rgb(TONE), SOFT = 0, SEAMED = 1, LIFT = 0.1;
 /** Für Proben: `strip(player, from, to, tile, alpha)` hört mit. */
 export const spy = {};
 
@@ -32,10 +36,9 @@ function circle(cx, cz, r) {
   });
 }
 
-/** Wie hoch der Boden unter den Punkten liegt, die er sieht (undefined: zu weit weg, nicht geladen oder noch nicht gemessen) – von dem aus, der ihm am nächsten ist. */
-function survey(player, points, cx, cz) {
+/** Wie hoch der Boden unter den Punkten liegt, die er sieht (undefined: zu weit weg, nicht geladen oder noch nicht gemessen) – von dem aus, der ihm am nächsten ist (`first`). */
+function survey(player, points, first) {
   const { dimension, location: p } = player, n = points.length, now = system.currentTick, found = new Array(n);
-  const first = Math.round(((Math.atan2(p.z - cz, p.x - cx) / (2 * Math.PI)) + 1) * n) % n;
   let left = MEASURES;
   const look = i => {
     const q = points[i];
@@ -112,14 +115,19 @@ export function showEdge(player, town) {
   const [bx, , bz] = town.banner, cx = bx + 0.5, cz = bz + 0.5, r = radius(town) + 0.5, key = `${town.id} ${bx} ${bz} ${r}`;
   let view = views.get(player.id);
   if (view?.key !== key) views.set(player.id, (view = { key, points: circle(cx, cz, r), drawn: -EVERY }));
-  const now = system.currentTick, found = survey(player, view.points, cx, cz), p = player.location;
+  const now = system.currentTick, p = player.location, n = view.points.length, out = Math.hypot(p.x - cx, p.z - cz);
+  const first = Math.round((Math.atan2(p.z - cz, p.x - cx) / (2 * Math.PI) + 1) * n) % n, found = survey(player, view.points, first);
+  // an der Stelle, die ihm am nächsten ist: wessen Rand es ist
+  if (out >= 1 && Math.abs(out - r) <= NAMED && found[first] !== undefined)
+    label(player, "edge", { x: cx + (p.x - cx) / out * r, y: found[first] + 2.2, z: cz + (p.z - cz) / out * r }, t("gui.kingdomsatwar.town.edge", town.name), LABEL, 0.45);
   if (now - view.drawn < EVERY) return;
   view.drawn = now;
   for (const { a, b, y, from } of pieces(view.points, found)) {
-    const strength = Math.min(1, (SEEN - Math.hypot((a.x + b.x) / 2 - p.x, (a.z + b.z) / 2 - p.z)) / FADE);
+    // (in Java ist die Linie überall gleich viele Bildpunkte breit: je weiter weg, desto breiter in Blöcken)
+    const away = Math.hypot((a.x + b.x) / 2 - p.x, (a.z + b.z) / 2 - p.z), strength = Math.min(1, (SEEN - away) / FADE), wide = Math.max(0.06, Math.min(0.3, away * 0.005));
     if (strength <= 0.05) continue;
-    strip(player, { ...a, y: y + LIFT }, { ...b, y: y + LIFT }, SEAMED, 0.085, strength);
+    strip(player, { ...a, y: y + LIFT }, { ...b, y: y + LIFT }, SEAMED, wide, strength);
     strip(player, { ...a, y: y + 0.6 }, { ...b, y: y + 0.6 }, SOFT, 0.6, 0.34 * strength);
-    if (from !== undefined) strip(player, { ...a, y: Math.min(from, y) + LIFT }, { ...a, y: Math.max(from, y) + LIFT }, SEAMED, 0.085, strength);
+    if (from !== undefined) strip(player, { ...a, y: Math.min(from, y) + LIFT }, { ...a, y: Math.max(from, y) + LIFT }, SEAMED, wide, strength);
   }
 }
