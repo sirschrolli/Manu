@@ -133,50 +133,48 @@ probe("mitgekaempft", async t => {
   await s.reset();
 }, { seconds: 90 });
 
-// Was Minecraft selbst tut, wenn nach dem Treffer eines Spielers ein anderer den Gegner fällt: Kugeln und die Beute, die es nur für Spieler gibt
+// Was Minecraft selbst tut, wenn nach dem Treffer eines Spielers ein anderer den Gegner fällt: Kugeln und die Beute, die es nur für Spieler gibt. (Riesenschildkröten: Sie wehren sich nicht,
+// laufen kaum und lassen in 35 von 100 Fällen eine Hornplatte fallen, wenn ein Spieler kämpfte)
 probe("mitgekaempft_beute", async t => {
   const { ok, equal, dimension, at, wait } = t, { s, men: [anna], cow, strike } = await scene(t), report = [], found = {};
-  const HOUND = "kingdomsatwar:rift_hound", TRIES = 4, PACK = 6;
-  // Kugeln und Perlen zählen, wenn sie erscheinen (Spieler ziehen sie an sich). `early`: im selben Tick, in dem das Wesen starb – das sind unsere, das Spiel legt seine erst danach hin
+  const TURTLE = "kingdomsatwar:giant_turtle", PACK = 12, SCUTE = "minecraft:turtle_scute";
+  // Kugeln und Platten zählen, wenn sie erscheinen (Spieler ziehen sie an sich). `early`: im selben Tick, in dem das Wesen starb – das sind unsere, das Spiel legt seine erst danach hin
   let died = 0;
   const seen = {}, spawns = world.afterEvents.entitySpawn.subscribe(({ entity }) => {
     if (!entity.isValid) return;
-    const what = entity.typeId === "minecraft:xp_orb" ? "" : entity.typeId === "minecraft:item" && entity.getComponent("minecraft:item").itemStack.typeId === "minecraft:ender_pearl" ? "Pearl" : undefined;
+    const what = entity.typeId === "minecraft:xp_orb" ? "" : entity.typeId === "minecraft:item" && entity.getComponent("minecraft:item").itemStack.typeId === SCUTE ? "Plate" : undefined;
     if (what !== undefined) seen[(system.currentTick === died ? "early" : "later") + what]++;
   });
-  const near = type => dimension.getEntities({ type, location: s.spot(6), maxDistance: 9 });
-  for (const [name, pause, killer, own] of [["Anna selbst", 12, () => anna], ["eine Wache nach 0,6 s", 12, () => cow], ["4,5 s", 90, () => cow], ["5,5 s", 110, () => cow], ["6,5 s", 130, () => cow], ["10 s", 200, () => cow],
-    ["20 s", 400, () => cow], ["eine Wache, Anna traf nie", 12, () => cow, false]]) {
-    Object.assign(seen, { early: 0, later: 0, earlyPearl: 0, laterPearl: 0 });
-    for (let i = 0; i < TRIES; i++) {
-      const pack = Array.from({ length: PACK }, (_, k) => {
-        const hound = dimension.spawnEntity(HOUND, s.spot(6 + (k % 2) * 2, (k >> 1) * 2 - 2));
-        for (const [effect, n] of [["slowness", 9], ["health_boost", 24], ["weakness", 200]]) hound.addEffect(effect, 9999, { amplifier: n, showParticles: false });
-        return hound;
-      });
-      await wait(2);
-      for (const one of pack) if (one.isValid) one.getComponent("minecraft:health").resetToMaxValue();
-      if (own !== false) for (const one of pack) if (one.isValid) hurt(one, 1, anna);
-      await wait(pause);
-      died = system.currentTick;
-      for (const one of pack) if (one.isValid) strike(one, killer());
-      await wait(33);
-      ["minecraft:xp_orb", "minecraft:item"].forEach(type => near(type).forEach(e => e.remove()));
-      for (const one of pack) if (one.isValid) one.remove();
-      anna.getComponent("minecraft:health").resetToMaxValue();
-    }
+  const near = type => dimension.getEntities({ type, location: s.spot(6), maxDistance: 20 });
+  for (const [name, pause, killer, own] of [["Anna selbst", 12, () => anna], ["eine Wache nach 0,6 s", 12, () => cow], ["4,5 s", 90, () => cow], ["6,5 s", 130, () => cow], ["10 s", 200, () => cow], ["15 s", 300, () => cow],
+    ["30 s", 600, () => cow], ["55 s", 1100, () => cow], ["85 s", 1700, () => cow], ["eine Wache, Anna traf nie", 12, () => cow, false]]) {
+    Object.assign(seen, { early: 0, later: 0, earlyPlate: 0, laterPlate: 0 });
+    const pack = Array.from({ length: PACK }, (_, k) => {
+      const one = dimension.spawnEntity(TURTLE, s.spot(4 + (k % 3) * 3, (k % 4) * 3 - 4));
+      one.addEffect("slowness", 9999, { amplifier: 9, showParticles: false });
+      return one;
+    });
+    await wait(4);
+    if (own !== false) for (const one of pack) if (one.isValid) hurt(one, 1, anna);
+    await wait(pause);
+    const left = pack.filter(one => one.isValid);
+    died = system.currentTick;
+    for (const one of left) strike(one, killer());
+    await wait(33);
+    ["minecraft:xp_orb", "minecraft:item"].forEach(type => near(type).forEach(e => e.remove()));
+    for (const one of pack) if (one.isValid) one.remove();
     found[name] = { ...seen };
-    report.push(`${name}: Kugeln ${seen.early}/${seen.later}, Perlen ${seen.earlyPearl}/${seen.laterPearl}`);
+    report.push(`${name}: ${left.length} gefallen, Kugeln ${seen.early}/${seen.later}, Platten ${seen.earlyPlate}/${seen.laterPlate}`);
   }
   world.afterEvents.entitySpawn.unsubscribe(spawns);
-  console.warn(`[KAW] MESSUNG je ${TRIES * PACK} Risshunde, vorher von Anna getroffen (von uns/vom Spiel hingelegt) – es fällt sie … ${report.join(" | ")}`);
+  console.warn(`[KAW] MESSUNG je ${PACK} Schildkröten, vorher von Anna getroffen (von uns/vom Spiel hingelegt) – es fällt sie … ${report.join(" | ")}`);
   for (const [name, one] of Object.entries(found)) {
-    if (name.includes("nie")) equal(Object.values(one), [0, 0, 0, 0], "Kugeln oder Perlen, obwohl kein Spieler kämpfte");
+    if (name.includes("nie")) equal(Object.values(one), [0, 0, 0, 0], "Kugeln oder Platten, obwohl kein Spieler kämpfte");
     else {
-      ok(!!one.early !== !!one.later, `${name}: Kugeln genau einmal, von uns oder vom Spiel`);
-      // (35 von 100: Dass von vierundzwanzig keiner eine fallen lässt, kommt in drei von hunderttausend Läufen vor)
-      ok(!!one.earlyPearl !== !!one.laterPearl, `${name}: Perlen genau einmal, von uns oder vom Spiel`);
+      ok(!!one.early !== !!one.later, `${name}: Kugeln genau einmal, von uns oder vom Spiel (${one.early}/${one.later})`);
+      // (Dass von zwölf keine eine fallen lässt, kommt in einem von hundertfünfundsiebzig Fällen vor: Rot ist nur, was doppelt käme)
+      ok(!(one.earlyPlate && one.laterPlate), `${name}: Hornplatten von uns und vom Spiel (${one.earlyPlate}/${one.laterPlate})`);
     }
   }
   await s.reset();
-}, { seconds: 300 });
+}, { seconds: 330 });

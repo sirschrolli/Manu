@@ -2,6 +2,28 @@
 
 (Neu angelegt am 28.12.2026, nachdem die Umgebung um 1:20 ausgetauscht wurde. Die alte Liste bis 1.0.12 ist fort; jeder trägt für seinen Teil nach, was er noch weiß.)
 
+## Seit 1.0.15
+Am 28.12. wurden alle Gebiete neu neben Java gelegt; jeder einzelne Unterschied steht mit Fundstelle in `M_anzeige.md`, `M_bosse.md`, `M_fenster.md`, `M_geschichte.md`, `M_handwerk.md`, `M_held.md`, `M_krieg.md`, `M_siedlung.md`, `M_welten.md`, `M_wesen.md`. Hier nur, was bleibt.
+
+### Geht in Bedrock nicht
+- **Taste halten für ein Rad:** Fähigkeitenrad und Zauberkreis öffnen als Fenster (Zahlentasten wählen darin wie in Java). Der Talentbaum lässt sich nicht ziehen und zoomen: acht Blätter und „Ganzer Baum“.
+- **Rollen in Listen, die nach jedem Klick neu kommen** (Handel): Pfeile zum Blättern statt Mausrad.
+- **Umrisse durch Wände** (Freunde, Ziele): Zeichen über dem Kopf. Häute der Mitspieler in Fenstern: gemalte Gesichter.
+- **Gefärbte Namen, Schimmer und Fluchmal je Stück** im Gepäck: Die Güte steht in der Beschreibung, Runen und Flüche als Marke in der Schnellleiste.
+- **Was am Boden liegt**, zeichnet Bedrock flach aus dem Inventarbild. Banner wehen nicht.
+- **Gruppenchat umschalten:** Ein Script liest den Chat in der stabilen Fassung nicht mit; `/kaw:g` bleibt.
+- **Eigene Uhr je Welt:** Schattenwelt, Leere und Abgrund sind nachts dunkler als in Java; Feenreich und Spiegelreich hellt Nachtsicht auf.
+- **Leben und Sprungkraft je Pferderasse**; Spektralpfeile; Rassen freigelassener Füchse und Hasen; Sprüche der Truppen.
+- **Räucherkammer** zeigt, wovon am meisten darin hängt, nicht jeden Haken einzeln.
+
+### Mit Absicht anders
+- Hämmer und Sensen schwingen auf ihre Art, große Waffen sind vor den eigenen Augen etwas kleiner (seine Rückmeldung vom 27.12.); leichte Waffen haben einen Punkt mehr Schaden statt des Angriffstempos.
+- Der Zauberkreis ist eine Blüte statt eines Sterns, das Zeichen für den Blitz fehlt (es sähe aus wie eine Rune).
+- **Tiefe unter den eigenen Welten** (`worlds/depths.js`, `worlds/hollows.js`): fertig geschrieben, aber ausgeschaltet (`DEEPENS = false` in `worlds/deepens.js`), weil sie auch in alten Welten nachwüchse und noch niemand sie im Spiel gesehen hat. Unter dem Land ist darum nach 14 Schichten Schluss (Urmeer: 7).
+
+### Mitgekämpft (Java 1.1.2, `core/credit.js`)
+- Gleiche Regel wie `hero/KillCredit`: zwei Minuten, 128 Blöcke. Kugeln, Münzen und die Beute, die es nur für Spieler gibt, legt ein Script hin, wenn das Spiel den Treffer nicht mehr anrechnet.
+
 ## Seit 1.0.14
 - **Siedlungsrand zum Bauplan** (`town/edge.js`, Java 1.1.1 `client/architect/TownEdgeLine`): dieselbe Linie, derselbe Schleier, dieselbe Regel. Anders: Der Name („Rand von …“) schwebt nicht darüber (Text in der Welt braucht auf Bedrock ein eigenes Wesen), und der Rahmen des Hauses
   bleibt grün statt golden, wenn alles passt. Ragt es hinaus, ist er rot wie bei jedem anderen Hindernis, und über der Leiste steht der Grund. Die Linie reicht 52 statt 104 Blöcke weit und baut sich von dem aus auf, der sie sieht (40 Säulen je halbe Sekunde).

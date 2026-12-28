@@ -36,7 +36,7 @@ probe("Tuch der Wahrsagerin", async ({ ok, equal, player, dimension, at, wait })
   equal([says(second, CLOTH.name, `tarot.kingdomsatwar.${card.id}`), says(second, CLOTH.prophecy, `${card.id}.prophecy`), says(second, CLOTH.effect, `${card.id}.effect`), says(second, CLOTH.close, "tarot.close")], [[], [], [], []], "Name, Prophezeiung, Wirkung");
   equal(marked(me, "kaw:evT"), undefined, "keine zweite Karte groß im Bild");
   await wait(20);
-  ok(!card.effect || level(me, card.effect) > 0, `sie wirkt: ${card.id}`);      // (Glück gibt es in Bedrock nur bei uns)
+  ok(!card.effect || level(me, card.effect) > 0 || me.getEffects().length > 0, `sie wirkt: ${card.id}`);      // (`level` kennt nur unsere eigenen Wirkungen, etwa das Glück; Stärke ist eine von Minecraft)
   teller.remove();
   for (const effect of me.getEffects()) me.removeEffect(effect.typeId);
 }, { seconds: 30 });

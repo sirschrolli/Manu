@@ -162,7 +162,9 @@ export function buildWagon(dimension, x, z) {
   set(-1, 0, 1, wheel("wall", SOUTH));
   set(2, 0, 1, wheel("wall", SOUTH));
   set(3, 0, 3, wheel("floor", EAST));
-  for (const [dx, dz] of [[-1, -2], [0, -2], [1, -3], [2, -2], [0, -3], [1, -2]]) set(dx, 0, dz, block("minecraft:white_carpet"));
+  // die Plane: zerrissen am Boden, eine Falte
+  for (const [dx, dz] of [[-1, -2], [0, -2], [1, -3], [2, -2], [0, -3]]) set(dx, 0, dz, block("minecraft:white_carpet"));
+  set(1, 0, -2, block("minecraft:white_wool_slab", { "minecraft:vertical_half": "bottom" }));
   for (const [dx, dz, color] of [[-3, -3, "red"], [-2, -3, "red"], [3, -3, "yellow"]]) set(dx, 0, dz, block(`minecraft:${color}_carpet`));
   set(-3, 0, -1, block("minecraft:barrel", { facing_direction: 5 }));
   set(4, 0, 0, block("minecraft:barrel", { facing_direction: 1 }));
