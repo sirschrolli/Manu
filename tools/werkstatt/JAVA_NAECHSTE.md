@@ -17,7 +17,8 @@ Der alte Abschnitt ist fort, seine Punkte weiß ich nicht mehr einzeln. Neu gese
 ## Beim Abgleich mit Bedrock gefunden (28.12.)
 - Erledigt für 1.1.3: schleichend der ganze Stapel in Braukessel und Feldküche, Fang aus der Falle mit etwas in der Hand (`event/SneakUse`), Ansicht und Grundriss eigener Baupläne spiegelverkehrt (`architect/PlanScan`), Dampf neben dem Topf (`kitchen/KitchenStationBlock`), Punkteanzeige
   über dem Kohl (`client/kitchen/StirGame`), Siebenstern unter den Erzmagiern und auf dem Zauberrad, Blitzzeichen am Magietisch wie eine Rune (`tools/magic_textures.py`).
-- Erledigt für 1.1.4 (seine Meldungen vom 28.12., 23:03 und 23:23): Mimiken nur noch in Bauwerken (`MimicLairs`), Soldaten gegen Creeper (`DodgeFuseGoal`), keine Zähne an der geschlossenen Truhe (`MimicModel`).
+- Erledigt für 1.1.4 (seine Meldungen vom 28.12., 23:03, 23:23 und 23:36): Mimiken nur noch in Bauwerken (`MimicLairs`), Soldaten gegen Creeper (`DodgeFuseGoal`), keine Zähne an der geschlossenen Truhe (`MimicModel`),
+  Zaubertafeln in Truhen nur noch mit 0,0001 % (`ModChestLootProvider.tablets`).
 - **Merksatz:** Eine Probe, die `BlockState.useItemOn` ruft, geht am Spiel vorbei. Schleichend mit etwas in der Hand überspringt Minecraft den Block; das sieht nur, wer über `player.gameMode.useItemOn` klickt.
 - Acht Fortschritte teilen sich mit einem anderen den Namen („Vom Himmel gefallen“, „Spieglein, Spieglein“, „Ruhe in Frieden“, „Halali“, „Feinschmecker“); in Bedrock heißen sie verschieden (M_geschichte.md, Nr. 6).
 - Lauf im Rucksack: Die Parole eines Gefangenen stapelt in Java, in Bedrock nicht (ohne Folgen).

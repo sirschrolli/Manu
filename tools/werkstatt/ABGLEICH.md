@@ -21,10 +21,16 @@ Am 28.12. wurden alle Gebiete neu neben Java gelegt; jeder einzelne Unterschied 
 - Der Zauberkreis ist eine Blüte statt eines Sterns, das Zeichen für den Blitz fehlt (es sähe aus wie eine Rune).
 - **Tiefe unter den eigenen Welten** (`worlds/depths.js`, `worlds/hollows.js`): fertig geschrieben, aber ausgeschaltet (`DEEPENS = false` in `worlds/deepens.js`), weil sie auch in alten Welten nachwüchse und noch niemand sie im Spiel gesehen hat. Unter dem Land ist darum nach 14 Schichten Schluss (Urmeer: 7).
 
-### Mimiken nur in Bauwerken, Soldaten gegen Creeper (Java 1.1.4)
+### Mimiken nur in Bauwerken, Soldaten gegen Creeper, Zaubertafeln (Java 1.1.4)
 - **Mimiken** (`mobs/beasts/lairs.js`, Java `MimicLairs`): jede achte volle Truhe eines Bauwerks, dieselben Ausnahmen (Dörfer, Burgen, Horte; der Umwandler liest sie aus `MimicLairs.java`). Anders: Ob eine Truhe noch voll
   ist, verrät Bedrock keinem Script. Wo schon jemand war, bevor es das gab, bleibt darum jede Truhe eine Truhe. Bauwerke, die das Spiel selbst setzt (Prüfungskammern, Antike Stätten), haben keine.
 - **Creeper** (`war/fuse.js`, Java `DodgeFuseGoal`): Die Lunte sieht das Script an den Ereignissen, die jeder Creeper beim Zünden auslöst. Sie brennt aus, sobald sein Ziel sechs Blöcke fort ist (Java: sieben).
+  In beiden: Wer getroffen hat, springt gleich zurück; wer noch nicht zum Hieb kam, erst nach zehn Ticks. Dabei sind alle gleich schnell, auch die Schweren. **Merksatz:** Weicht einer zu früh, schlägt er nie
+  zu und tanzt ewig um den Creeper; weicht er zu spät, knallt es (dreißig Ticks).
+- **Schildträger** gehen mit erhobenem Schild so schnell wie ohne (in Java bremst nichts; Bedrock ließ sie bis 1.0.14 schleichen).
+- **Zaubertafeln** liegen in den drei Truhentabellen (Bibliothek der Magiertürme, Sturmwarte, Thron der Tiefe) nur noch mit 0,0001 %, von ihm am 28.12., 23:36 so festgelegt. Die Erzmagier geben ihre weiter in
+  einem von fünf Kämpfen her. Runensteine der Zwerge sind nicht gemeint (seine Antwort: „Nur Zaubertafeln“).
+- **Glück im Dungeon:** Die Truhe wird beim ersten Öffnen neu gezogen, wenn der Finder Glück hat; vorher kam nur ungefähr dazu, was fehlte (sechs von hundert zu wenig).
 - **Die Zähne der Mimik** sind an der Truhe nicht zu sehen; der Spalt, durch den sie sich verrät, ist so schmal wie in Java (vorher klappte der Deckel für einen Augenblick halb auf).
 
 ### Mitgekämpft (Java 1.1.2, `core/credit.js`)
