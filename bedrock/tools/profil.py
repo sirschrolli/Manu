@@ -58,6 +58,8 @@ def report(file: Path, name: str) -> None:
 def main() -> None:
     names = [n.strip() for n in sys.argv[2].split("|") if n.strip()] if len(sys.argv) > 2 else []
     files = sorted(Path(sys.argv[1]).rglob("*.cpuprofile"), key=lambda f: f.stat().st_mtime)
+    # Laufen mehrere Fassungen nacheinander (Ordner „reihe“), liegen die Aufzeichnungen der früheren noch da: Die Namen gehören zu den letzten
+    files = files[-len(names):] if names else files
     if not files:
         print("[PROFIL] keine Aufzeichnung gefunden")
     for i, file in enumerate(files):
