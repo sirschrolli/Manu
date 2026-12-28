@@ -82,7 +82,7 @@ final class HoardGameTests {
         }
         // der Kampf dauert: Erwachen, Biss, Weltenspucke, Treffer an den Gliedern, Zerfall
         event.registerTest(WORLD_EATER_FIGHT.getId(), new FunctionGameTestInstance(WORLD_EATER_FIGHT.key(),
-                new TestData<>(environment, Level.OVERWORLD, ARENA, 1700, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+                new TestData<>(environment, Level.OVERWORLD, ARENA, 2600, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
     }
 
     private static void floor(GameTestHelper helper, int size) {
@@ -266,11 +266,51 @@ final class HoardGameTests {
                                 "Er speit keine Weltbrocken");
                         float spitBefore = knight.getHealth();
                         await(helper, field, () -> knight.getHealth() < spitBefore, 80, () -> "Die Weltbrocken treffen nicht", () ->
-                                helper.runAfterDelay(WorldEaterEntity.SPIT_TICKS, field.guard(() -> parts(helper, level, field, eater, seal, witness))));
+                                helper.runAfterDelay(WorldEaterEntity.SPIT_TICKS, field.guard(() -> sweep(helper, level, field, eater, knight, 3,
+                                        () -> parts(helper, level, field, eater, seal, witness)))));
                     }));
                 }));
             });
         });
+    }
+
+    /**
+     * Der Leibhieb, {@code rounds}-mal, jedes Mal von woanders her: Er fegt wirklich die Bahn entlang, die er anzeigt (bis 1.1 flog er meist an
+     * ihr vorbei, manchmal hundert Blöcke weit ins Nichts), und bleibt in der Nähe des Rings.
+     */
+    private static void sweep(GameTestHelper helper, ServerLevel level, Field field, WorldEaterEntity eater, LivingEntity knight, int rounds,
+            Runnable then) {
+        BlockPos center = field.center();
+        knight.setHealth(knight.getMaxHealth());
+        knight.setDeltaMovement(Vec3.ZERO);
+        knight.teleportTo(center.getX() + 0.5, center.getY(), center.getZ() + 2.5);
+        Vec3 over = knight.position().add(0.0, 2.6, 0.0);
+        eater.forceAttack(level, "sweep", knight);
+        // so nah kam sein Kopf dem Ziel, so weit entfernte er sich von der Mitte
+        double[] seen = {99.0, 0.0};
+        watch(helper, field, WorldEaterEntity.SWEEP_TICKS + 20 + 15 * rounds, () -> {
+            Vec3 head = eater.headCenter();
+            seen[0] = Math.min(seen[0], head.distanceTo(over));
+            seen[1] = Math.max(seen[1], Math.hypot(head.x - center.getX() - 0.5, head.z - center.getZ() - 0.5));
+        }, () -> {
+            helper.assertTrue(seen[0] < 4.5, "Der Leibhieb fegt an seiner Bahn vorbei: " + seen[0] + " Blöcke neben dem Ziel");
+            helper.assertTrue(seen[1] < 58.0, "Beim Leibhieb fliegt er " + seen[1] + " Blöcke weit hinaus");
+            if (rounds > 1) {
+                sweep(helper, level, field, eater, knight, rounds - 1, then);
+            } else {
+                then.run();
+            }
+        });
+    }
+
+    /** Sieht {@code ticks} Takte lang jeden Takt nach, dann geht es weiter; räumt bei einem Fehlschlag das Feld. */
+    private static void watch(GameTestHelper helper, Field field, int ticks, Runnable look, Runnable then) {
+        field.guard(look).run();
+        if (ticks <= 0) {
+            field.guard(then).run();
+        } else {
+            helper.runAfterDelay(1, () -> watch(helper, field, ticks - 1, look, then));
+        }
     }
 
     /** Wie {@link #await}, räumt bei einem Fehlschlag das Feld. */

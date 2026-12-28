@@ -102,7 +102,9 @@ public class WorldEaterEntity extends Monster implements io.github.sirschrolli.k
     public static final int DEVOUR_TICKS = 104;
     public static final int DEVOUR_SNAP = 80;
     public static final int SPIT_TICKS = 62;
-    public static final int SWEEP_TICKS = 100;
+    public static final int SWEEP_TICKS = 118;
+    /** So lange (Takte) leuchtet die Bahn des Leibhiebs, und so viel Zeit hat er, davor Anlauf zu nehmen. */
+    public static final int SWEEP_RUN = 46;
     public static final int BREATH_TICKS = 124;
     public static final int BREATH_START = 34;
     public static final int BREATH_STOP = 104;
@@ -112,6 +114,8 @@ public class WorldEaterEntity extends Monster implements io.github.sirschrolli.k
     public static final int WRATH_TICKS = 70;
     public static final int DEATH_TICKS = 170;
     public static final double ORBIT = 40.0;
+    /** Weiter als das (und die paar Blöcke, die er zum Wenden braucht) entfernt er sich nie von der Mitte. */
+    public static final double EDGE = 48.0;
     /** Erfahrung beim Sieg (wie beim Zerbrochenen König und bei Asteria). */
     public static final int XP_REWARD = 500;
     /** So viel Lebenskraft hat er (mehr, als Minecraft erlaubt: Treffer zählen entsprechend weniger, siehe BossHealth). */
@@ -159,6 +163,8 @@ public class WorldEaterEntity extends Monster implements io.github.sirschrolli.k
     private Vec3 aim = Vec3.ZERO;
     private Vec3 aim2 = Vec3.ZERO;
     private int volley;
+    /** Ist er an dem Ort, von dem aus er angreift? */
+    private boolean arrived;
     private float breathAngle;
     private final Set<UUID> struck = new HashSet<>();
     private final List<UUID> summoned = new ArrayList<>();
@@ -561,6 +567,7 @@ public class WorldEaterEntity extends Monster implements io.github.sirschrolli.k
     private void setPhase(Phase phase) {
         this.phase = phase;
         this.phaseTick = 0;
+        this.arrived = false;
         this.struck.clear();
         this.entityData.set(DATA_BREATH, false);
     }
@@ -571,9 +578,24 @@ public class WorldEaterEntity extends Monster implements io.github.sirschrolli.k
 
     // ------------------------------------------------------------------ Fliegen
 
-    /** Lenkt den Kopf auf {@code goal} zu: höchstens {@code turn} Grad Wendung je Tick, {@code speed} Blöcke je Tick. */
+    /**
+     * Lenkt den Kopf auf {@code goal} zu: höchstens {@code turn} Grad Wendung je Tick, {@code speed} Blöcke je Tick. Die Richtung nähert sich dem
+     * Ziel nur an; das gibt die weiten Bögen seiner Bahn, doch je mehr er wenden muss, desto langsamer dreht er sich: Mit dem Ziel im Rücken
+     * flöge er noch hundert Blöcke weit davon. Für alles, wobei er rechtzeitig irgendwo sein muss, gibt es {@code sharp}.
+     */
     private void steer(Vec3 goal, double speed, double turn) {
+        this.steer(goal, speed, turn, false);
+    }
+
+    /** {@code sharp}: Er wendet wirklich {@code turn} Grad je Tick. Weiter draußen als {@link #EDGE} kehrt er auf jeden Fall um. */
+    private void steer(Vec3 goal, double speed, double turn, boolean sharp) {
         Vec3 head = this.headCenter();
+        Vec3 c = this.center();
+        if (Math.hypot(head.x - c.x, head.z - c.z) > EDGE) {
+            goal = new Vec3(c.x, goal.y, c.z);
+            turn = Math.max(turn, 24.0);
+            sharp = true;
+        }
         Vec3 want = goal.subtract(head);
         double dist = want.length();
         if (dist < 1.0e-3) {
@@ -586,6 +608,8 @@ public class WorldEaterEntity extends Monster implements io.github.sirschrolli.k
         Vec3 dir;
         if (angle <= max) {
             dir = want;
+        } else if (sharp) {
+            dir = swing(this.heading, want, max);
         } else {
             double t = max / angle;
             dir = this.heading.add(want.subtract(this.heading).scale(t));
@@ -605,6 +629,39 @@ public class WorldEaterEntity extends Monster implements io.github.sirschrolli.k
         this.setXRot(pitch);
         this.yBodyRot = yaw;
         this.yHeadRot = yaw;
+    }
+
+    /** Dreht die Richtung {@code now} um {@code angle} (Bogenmaß) zu {@code want} hin; liegt das genau in seinem Rücken, zur Seite. */
+    private static Vec3 swing(Vec3 now, Vec3 want, double angle) {
+        Vec3 side = want.subtract(now.scale(now.dot(want)));
+        if (side.lengthSqr() < 1.0e-6) {
+            side = Math.abs(now.y) > 0.9 ? new Vec3(1.0, 0.0, 0.0) : new Vec3(-now.z, 0.0, now.x);
+        }
+        return now.scale(Math.cos(angle)).add(side.normalize().scale(Math.sin(angle))).normalize();
+    }
+
+    /** Bleibt fast auf der Stelle und wendet den Kopf zu {@code look}. */
+    private void face(Vec3 look, double turn) {
+        Vec3 h = this.headCenter();
+        this.steer(h.add(look.subtract(h).normalize()), 0.03, turn, true);
+    }
+
+    /** So schnell muss er sein, um in {@code ticks} Takten dort zu sein. */
+    private double pace(Vec3 at, int ticks, double least) {
+        return Mth.clamp(this.headCenter().distanceTo(at) / Math.max(1, ticks), least, 2.4);
+    }
+
+    /**
+     * Fliegt nach {@code at}, so dass er im Takt {@code by} des Angriffs dort ist, und bleibt dann dort, den Blick auf {@code look}. (In Bögen träfe
+     * er den Fleck nie genau: Ist er fast da, bleibt er.)
+     */
+    private void perch(Vec3 at, int by, Vec3 look) {
+        this.arrived = this.headCenter().distanceTo(at) < (this.arrived ? 9.0 : 3.0);
+        if (this.arrived) {
+            this.face(look, 14.0);
+        } else {
+            this.steer(at, this.pace(at, by - this.phaseTick, 1.0), 12.0, true);
+        }
     }
 
     /** Ein Punkt der Umlaufbahn um den Ring. */
@@ -703,8 +760,10 @@ public class WorldEaterEntity extends Monster implements io.github.sirschrolli.k
                 Vec3 side = new Vec3(-across.z, 0.0, across.x);
                 double off = target.position().subtract(c).dot(across);
                 Vec3 mid = c.add(across.scale(Mth.clamp(off, -14.0, 14.0)));
-                this.aim = mid.add(side.scale(HoardPiece.R_OUT + 14.0)).add(0.0, 2.6, 0.0);
-                this.aim2 = mid.subtract(side.scale(HoardPiece.R_OUT + 14.0)).add(0.0, 2.6, 0.0);
+                // Er kommt von der Seite, auf der er gerade ist ({@code aim}: die Mitte der Bahn, {@code aim2}: wohin er sie entlangfegt)
+                this.aim = mid.add(0.0, 2.6, 0.0);
+                this.aim2 = this.headCenter().subtract(mid).dot(side) > 0.0 ? side.scale(-1.0) : side;
+                this.volley = 0;
             }
             case BREATH -> this.breathAngle = (float) Math.atan2(target.getZ() - c.z, target.getX() - c.x);
             case GRAVITY -> this.gravityCooldown = 600;
@@ -786,7 +845,7 @@ public class WorldEaterEntity extends Monster implements io.github.sirschrolli.k
             away = new Vec3(away.x, 0.0, away.z);
             away = away.lengthSqr() < 1.0 ? new Vec3(1.0, 0.0, 0.0) : away.normalize();
             Vec3 high = this.aim.add(away.scale(-7.0)).add(0.0, 15.0, 0.0);
-            this.steer(high, t < 20 ? 1.4 : 0.6, 10.0);
+            this.steer(high, this.pace(high, BITE_STRIKE - 6 - t, t < 20 ? 1.4 : 0.6), 12.0, true);
             this.setMaw(Mth.clamp((t - 14) / 14.0f, 0.2f, 1.0f));
             if (t % 3 == 0) {
                 this.warnRing(level, this.aim, 4.0);
@@ -797,7 +856,7 @@ public class WorldEaterEntity extends Monster implements io.github.sirschrolli.k
             return;
         }
         if (t < BITE_STRIKE + 10) {
-            this.steer(this.aim.add(0.0, 1.0, 0.0), 2.4, 24.0);
+            this.steer(this.aim.add(0.0, 1.0, 0.0), 2.4, 24.0, true);
             this.setMaw(1.0f);
             if (this.headCenter().distanceTo(this.aim) < 3.2 || t == BITE_STRIKE + 9) {
                 if (this.struck.isEmpty()) {
@@ -826,15 +885,16 @@ public class WorldEaterEntity extends Monster implements io.github.sirschrolli.k
     private void tickDevour(ServerLevel level) {
         int t = this.phaseTick;
         Vec3 c = this.center();
+        if (t < DEVOUR_SNAP) {
+            // am Rand verharren, den Rachen zur Mitte gewandt …
+            this.perch(this.aim, 26, c.add(0.0, 1.5, 0.0));
+        }
         if (t < 26) {
-            this.steer(this.aim, 1.4, 10.0);
             this.setMaw(0.4f);
             return;
         }
         if (t < DEVOUR_SNAP) {
-            // am Rand verharren, den Rachen zur Mitte gewandt, und alles ansaugen
-            Vec3 face = c.add(0.0, 1.5, 0.0);
-            this.steer(this.aim.add(face.subtract(this.aim).normalize().scale(0.6)), 0.08, 14.0);
+            // … und alles ansaugen
             this.setMaw(1.0f);
             if (t == 28) {
                 level.playSound(null, BlockPos.containing(this.headCenter()), ModSounds.WORLD_EATER_INHALE.get(), SoundSource.HOSTILE, 4.0f, 1.0f);
@@ -900,8 +960,7 @@ public class WorldEaterEntity extends Monster implements io.github.sirschrolli.k
         if (t < 18) {
             this.steer(spot, 1.3, 9.0);
         } else {
-            Vec3 h = this.headCenter();
-            this.steer(h.add(this.aim.subtract(h).normalize().scale(0.3)), 0.05, 12.0);
+            this.face(this.aim, 12.0);
         }
         int shots = this.wrath ? 5 : 4;
         int first = 20;
@@ -927,36 +986,43 @@ public class WorldEaterEntity extends Monster implements io.github.sirschrolli.k
 
     private void tickSweep(ServerLevel level) {
         int t = this.phaseTick;
-        if (t < 34) {
-            this.steer(this.aim, 1.5, 9.0);
-            this.setMaw(0.3f);
-            if (t == 20) {
-                this.roar(level, 1.0f);
+        double far = HoardPiece.R_OUT + 8.0;
+        double along = this.headCenter().subtract(this.aim).dot(this.aim2);
+        this.setMaw(t < SWEEP_RUN ? 0.3f : 0.7f);
+        if (t == 20) {
+            this.roar(level, 1.0f);
+        }
+        if (t < SWEEP_RUN && t % 4 == 0) {
+            // die Bahn glüht auf dem Ring auf
+            for (int k = 0; k <= 16; k++) {
+                Vec3 p = this.aim.add(this.aim2.scale(far * (k / 8.0 - 1.0)));
+                level.sendParticles(new DustParticleOptions(0xFF5A1E, 2.0f), p.x, this.center().y + 0.2, p.z, 2, 0.6, 0.05, 0.6, 0.0);
             }
-            if (t % 4 == 0) {
-                // die Bahn glüht auf dem Ring auf
-                Vec3 a = this.aim;
-                Vec3 b = this.aim2;
-                for (int k = 0; k <= 16; k++) {
-                    Vec3 p = a.add(b.subtract(a).scale(k / 16.0));
-                    level.sendParticles(new DustParticleOptions(0xFF5A1E, 2.0f), p.x, this.center().y + 0.2, p.z, 2, 0.6, 0.05, 0.6, 0.0);
-                }
-            }
+        }
+        if (t < SWEEP_RUN && !this.arrived) {
+            // draußen Anlauf nehmen
+            Vec3 start = this.aim.add(this.aim2.scale(-far - 10.0)).add(0.0, 5.0, 0.0);
+            this.steer(start, 1.9, 13.0, true);
+            this.arrived = this.headCenter().distanceTo(start) < 6.0;
             return;
         }
-        if (t < 78) {
-            if (t == 34) {
+        if (along < far && t < SWEEP_TICKS - 14) {
+            if (t < SWEEP_RUN && along > -far - 4.0) {
+                this.face(this.aim, 14.0);
+            } else {
+                this.steer(this.aim.add(this.aim2.scale(Math.max(along + 9.0, -far + 4.0))), 1.75, 13.0, true);
+            }
+            if (along > -far && this.volley == 0) {
+                this.volley = 1;
                 level.playSound(null, BlockPos.containing(this.headCenter()), ModSounds.WORLD_EATER_SWEEP.get(), SoundSource.HOSTILE, 4.0f, 1.0f);
             }
-            Vec3 beyond = this.aim2.add(this.aim2.subtract(this.aim).normalize().scale(20.0));
-            this.steer(t < 66 ? this.aim2 : beyond, 1.75, 4.0);
-            this.setMaw(0.7f);
-            this.sweepHits(level);
-            return;
+        } else {
+            Vec3 c = this.center();
+            this.steer(this.orbitPoint(Math.atan2(this.headCenter().z - c.z, this.headCenter().x - c.x), 10.0), 1.1, 7.0);
         }
-        this.sweepHits(level);
-        Vec3 c = this.center();
-        this.steer(this.orbitPoint(Math.atan2(this.headCenter().z - c.z, this.headCenter().x - c.x), 10.0), 1.1, 7.0);
+        if (t >= SWEEP_RUN - 8) {
+            this.sweepHits(level);
+        }
         if (t >= SWEEP_TICKS) {
             this.backToOrbit();
         }
@@ -991,12 +1057,7 @@ public class WorldEaterEntity extends Monster implements io.github.sirschrolli.k
         Vec3 c = this.center();
         Vec3 perch = c.add(Math.cos(this.breathAngle + Math.PI) * 9.0, 20.0, Math.sin(this.breathAngle + Math.PI) * 9.0);
         if (t < BREATH_START) {
-            Vec3 h = this.headCenter();
-            if (h.distanceTo(perch) > 1.5) {
-                this.steer(perch, 1.4, 10.0);
-            } else {
-                this.steer(h.add(c.subtract(h).normalize().scale(0.2)), 0.02, 10.0);
-            }
+            this.perch(perch, BREATH_START - 6, c);
             this.setMaw(Mth.clamp((t - 14) / 16.0f, 0.2f, 1.0f));
             if (t == 16) {
                 level.playSound(null, BlockPos.containing(this.headCenter()), ModSounds.WORLD_EATER_BREATH.get(), SoundSource.HOSTILE, 5.0f, 1.0f);
@@ -1015,8 +1076,7 @@ public class WorldEaterEntity extends Monster implements io.github.sirschrolli.k
             Vec3 point = new Vec3(c.x + Math.cos(a) * r, c.y + 0.1, c.z + Math.sin(a) * r);
             this.entityData.set(DATA_BREATH, true);
             this.entityData.set(DATA_BREATH_POINT, new org.joml.Vector3f((float) point.x, (float) point.y, (float) point.z));
-            Vec3 h = this.headCenter();
-            this.steer(h.add(point.subtract(h).normalize().scale(0.25)), 0.02, 16.0);
+            this.face(point, 16.0);
             this.setMaw(1.0f);
             if (t % 4 == 0) {
                 Vec3 maw = this.mawPosition();
@@ -1053,8 +1113,8 @@ public class WorldEaterEntity extends Monster implements io.github.sirschrolli.k
         Vec3 c = this.center();
         Vec3 high = c.add(0.0, 26.0, 0.0);
         Vec3 h = this.headCenter();
-        if (h.distanceTo(high) > 2.0 && t < GRAVITY_DROP) {
-            this.steer(high, 1.3, 10.0);
+        if (t < GRAVITY_DROP) {
+            this.perch(high, 24, c);
         } else {
             this.steer(h.add(0.0, -0.3, 0.0), 0.01, 10.0);
         }
@@ -1103,7 +1163,7 @@ public class WorldEaterEntity extends Monster implements io.github.sirschrolli.k
         Vec3 c = this.center();
         Vec3 high = c.add(0.0, 22.0, 0.0);
         Vec3 h = this.headCenter();
-        this.steer(h.distanceTo(high) > 2.0 ? high : h.add(this.heading.scale(0.05)), h.distanceTo(high) > 2.0 ? 1.3 : 0.02, 10.0);
+        this.perch(high, 20, c);
         this.setMaw(t > 10 && t < 50 ? 0.9f : 0.2f);
         if (t == 10) {
             level.playSound(null, BlockPos.containing(h), ModSounds.WORLD_EATER_CALL.get(), SoundSource.HOSTILE, 5.0f, 1.0f);
@@ -1138,7 +1198,7 @@ public class WorldEaterEntity extends Monster implements io.github.sirschrolli.k
         Vec3 c = this.center();
         Vec3 high = c.add(0.0, 30.0, 0.0);
         Vec3 h = this.headCenter();
-        this.steer(h.distanceTo(high) > 2.0 ? high : h.add(0.0, 0.2, 0.0), h.distanceTo(high) > 2.0 ? 1.4 : 0.02, 10.0);
+        this.perch(high, 16, c);
         this.setMaw(t > 14 && t < 54 ? 1.0f : 0.3f);
         if (t == 16) {
             level.broadcastEntityEvent(this, EVENT_WRATH);
