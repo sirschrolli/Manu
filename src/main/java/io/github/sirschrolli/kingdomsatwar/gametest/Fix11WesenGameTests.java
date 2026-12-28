@@ -58,13 +58,15 @@ final class Fix11WesenGameTests {
             ModGameTests.TEST_FUNCTIONS.register("fix11_taming_cat", () -> Fix11WesenGameTests::tamingCat);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TAMING_HORSE =
             ModGameTests.TEST_FUNCTIONS.register("fix11_taming_horse", () -> Fix11WesenGameTests::tamingHorse);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TAMING_NAUTILUS =
+            ModGameTests.TEST_FUNCTIONS.register("fix11_taming_nautilus", () -> Fix11WesenGameTests::tamingNautilus);
 
     private Fix11WesenGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(KOBOLD_RUN, KOBOLD_TUNNEL, KOBOLD_EMERGES, CAVE_PACE, MIMIC_LURKS, TAMING_ODDS, TAMING_CAT, TAMING_HORSE)) {
+        for (var test : List.of(KOBOLD_RUN, KOBOLD_TUNNEL, KOBOLD_EMERGES, CAVE_PACE, MIMIC_LURKS, TAMING_ODDS, TAMING_CAT, TAMING_HORSE, TAMING_NAUTILUS)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     // (viel Zeit: Im großen Lauf rechnet das Licht der Gänge den Ticks hinterher; wer fertig ist, wartet nicht)
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 6000, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
@@ -249,6 +251,28 @@ final class Fix11WesenGameTests {
             blooms++;
         }
         helper.assertTrue(ray.isTamed() && blooms <= 18, "der Sternenrochen ist nach " + blooms + " Leerenblüten " + (ray.isTamed() ? "erst zahm" : "noch wild"));
+        leave(player);
+        helper.succeed();
+    }
+
+    /** Den Nautilus aus dem Eimer füttern: Er frisst den Kugelfisch, der Wassereimer bleibt einem (in 1.1 war er fort), und zahm wird er wie die anderen. */
+    private static void tamingNautilus(GameTestHelper helper) {
+        yard(helper);
+        ServerPlayer player = player(helper, "test-taming-nautilus", helper.absoluteVec(new Vec3(4.5, 1, 1.5)), 0.0f);
+        var nautilus = helper.spawnWithNoFreeWill(ModEntities.NAUTILUS.get(), new BlockPos(4, 1, 5));
+        nautilus.setAge(0);
+        int fish = 0;
+        while (!nautilus.isTame() && fish < 40) {
+            player.getInventory().clearContent();
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.PUFFERFISH_BUCKET));
+            player.interactOn(nautilus, InteractionHand.MAIN_HAND, nautilus.position());
+            fish++;
+            helper.assertTrue(player.getMainHandItem().is(Items.WATER_BUCKET), "nach dem " + fish + ". Kugelfisch hält er " + player.getMainHandItem() + " statt des Wassereimers");
+        }
+        helper.assertTrue(nautilus.isTame() && fish <= 18, "der Nautilus ist nach " + fish + " Kugelfischen " + (nautilus.isTame() ? "erst zahm" : "noch wild"));
+        var second = helper.spawnWithNoFreeWill(ModEntities.NAUTILUS.get(), new BlockPos(6, 1, 5));
+        second.setAge(0);
+        helper.assertTrue(offer(player, second, Items.PUFFERFISH), "den Kugelfisch ohne Eimer frisst er nicht");
         leave(player);
         helper.succeed();
     }

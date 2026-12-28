@@ -22,6 +22,7 @@ import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -143,7 +144,12 @@ public final class Taming {
         }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS_SERVER);
-        stack.consume(1, player);
+        if (stack.is(Items.PUFFERFISH_BUCKET)) {
+            // (der Nautilus frisst den Fisch, nicht den Eimer: Das Wasser bleibt einem, wie beim Füttern sonst auch)
+            player.setItemInHand(event.getHand(), ItemUtils.createFilledResult(stack, player, new ItemStack(Items.WATER_BUCKET)));
+        } else {
+            stack.consume(1, player);
+        }
         SoundEvent eating = animal instanceof Parrot ? SoundEvents.PARROT_EAT
                 : animal instanceof AbstractNautilus ? SoundEvents.NAUTILUS_EAT : SoundEvents.GENERIC_EAT.value();
         animal.playSound(eating, 1.0f, 1.0f);
