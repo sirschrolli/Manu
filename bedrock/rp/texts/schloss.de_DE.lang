@@ -1,0 +1,9 @@
+kaw.lock.ajar=Aufgeschlossen – öffne jetzt das Fass
+kaw.copy.title=Reparatur abschreiben
+kaw.copy.write=Abschreiben
+kaw.copy.ready=Alles da. Das alte Buch bleibt dir.
+kaw.copy.lacks=Was rot umrandet ist, fehlt dir noch.
+kaw.copy.mixed=Dein Buch trägt außer Reparatur noch mehr. Abschreiben lässt sich nur eines mit Reparatur allein.
+kaw.copy.keeps=Die Vorlage – sie bleibt dir
+kaw.copy.flasks=Du hast %s von %s
+kaw.copy.done=Abgeschrieben: Jetzt hast du zwei Bücher mit Reparatur

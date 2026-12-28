@@ -54,7 +54,7 @@ FUEL = {"minecraft:cooking/time_coal": 80, "minecraft:cooking/time_blaze_rod": 1
 #: und Tasten – im Nahkampf ging also keine Kunst los. (Am Handy tippt man damit in die Luft wie mit einem Schneeball.)
 USABLE = re.compile(r"\.(CoinItem|CrystalItem|DragonHornItem|TideHornItem|SoulChimeItem|DragonCompassItem|WaystoneCompassItem|DepthCompassItem|ChronicleItem|ReturnScrollItem"
                     r"|MasterDieItem|StarChartItem|RiddleMapItem|ExpeditionNoteItem|WantedPosterItem|RecipeCardItem|TarotCardItem|ShadowHeartItem|RiftKeyItem|FaeDustItem|BlueprintItem"
-                    r"|SurveyorsRodItem|SiegeKitItem|BackpackItem|FishBagItem|AccessoryItem|GarmentItem|QuintainItem|SealShardItem|ParoleItem|RoomKeyItem|VolcanicAshItem|GoalMapItem|OreSeekerItem)$")
+                    r"|SurveyorsRodItem|SiegeKitItem|BackpackItem|FishBagItem|AccessoryItem|GarmentItem|QuintainItem|SealShardItem|ParoleItem|RoomKeyItem|VolcanicAshItem|GoalMapItem|OreSeekerItem|BlankBookItem)$")
 
 
 def kind(name: str, item: dict) -> str:

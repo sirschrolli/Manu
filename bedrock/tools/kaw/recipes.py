@@ -177,7 +177,7 @@ def run(ctx) -> None:
             ovens[name] = java
         elif kind == "smithing_transform":
             recipes.smithing(name, java)
-        elif kind not in ("brewing", "crafting_dye"):          # Tränke: potions.py; Färben: Kessel
+        elif kind not in ("brewing", "crafting_dye", "crafting_copying"):          # Tränke: potions.py; Färben: Kessel; Reparatur abschreiben: scripts/craft/copying.js
             skipped[kind] += 1
     recipes.ovens(ovens, {n: [c for ref in wanted.get(n, []) for c in recipes.choices(ref)] for n in ovens})
     for sand in recipes.members("minecraft:smelts_to_glass"):       # Schattensand und Abgrundsand: Java nennt sie in einem Merkmal, das Bedrock nicht kennt

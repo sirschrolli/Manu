@@ -95,7 +95,7 @@ const SLIP = 10;
 export const slipped = player => system.currentTick - (chose.get(player.id) ?? -100) <= SLIP || (open.get(player.id)?.some(underway) ?? false);
 /** Eben hat er in einem Fenster etwas gewählt oder ein Formular abgeschickt. (Proben sagen es selbst.) */
 export const clicked = player => void chose.set(player.id, system.currentTick);
-/** Zeigt ein Formular, bis er wirklich etwas gewählt hat, und gibt die Nummer zurück. `quick`: ein Knopf, der auch gleich noch einmal gedrückt werden darf. */
+/** Zeigt ein Formular, bis er wirklich etwas gewählt hat, und gibt die Nummer zurück. `quick`: ein Knopf, der auch gleich noch einmal gedrückt werden darf (true: jeder). */
 async function pick(form, player, name, { quick, takes = () => true } = {}) {
   const inOurs = !!look.of(player);
   let follows = system.currentTick - (chose.get(player.id) ?? -100) < 2 * HASTY;
@@ -107,7 +107,7 @@ async function pick(form, player, name, { quick, takes = () => true } = {}) {
       return undefined;
     }
     if (inOurs) look.used?.(player);
-    if (takes(selection) && (selection === quick || !follows || system.currentTick - since >= HASTY)) return selection;
+    if (takes(selection) && (quick === true || selection === quick || !follows || system.currentTick - since >= HASTY)) return selection;
     follows = true;
   }
 }
@@ -421,7 +421,8 @@ async function showcase(player, { title, body, entries }) {
 /**
  * Ein gezeichnetes Fenster mit festen Plätzen (nur, wenn `drawn(player)` etwas sagt): `cells[i]` ist { text, icon, run }, nur Auskunft (ohne `run`: Unter der
  * Maus zeigt sich der Text, ein Klick tut nichts) oder leer. `page`: welche Seite, `focus`: Auf diesem Platz steht mit dem Controller die Auswahl, wenn es
- * aufgeht (der zuletzt gewählte), `quick`: Diesen Platz darf man auch gleich noch einmal drücken. `way`: { text, run } für „Zurück“ in der Leiste unten (Platz 0).
+ * aufgeht (der zuletzt gewählte), `quick`: Diesen Platz darf man auch gleich noch einmal drücken (true: jeden – ein Zahlenfeld tippt man schnell).
+ * `way`: { text, run } für „Zurück“ in der Leiste unten (Platz 0).
  */
 export async function grid(player, content) {
   if (!player.isValid) return undefined;

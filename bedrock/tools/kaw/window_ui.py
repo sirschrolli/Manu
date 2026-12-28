@@ -11,7 +11,7 @@ import re
 from PIL import Image, ImageDraw, ImageOps
 
 from .common import BEDROCK, MOD
-from . import cards_ui, compass_ui, cook_ui, drawings, paper_ui, sheet_ui, sky_ui, spell_ui, wheel_ui
+from . import cards_ui, compass_ui, cook_ui, drawings, lock_ui, paper_ui, sheet_ui, sky_ui, spell_ui, wheel_ui
 from .hero_ui import FLAT, QUIT, SHOULDER, SIDE, WINDOW, corners, golden, mix, save, shortcut, side_column
 from .town import RETIRED
 from .worn_ui import WIDE, slot
@@ -350,7 +350,7 @@ def menu_screen(stars: list) -> dict:
             {"text@common.scrolling_panel": {**SCROLL, "anchor_from": "top_left", "anchor_to": "top_left", "size": [153, 208], "offset": [243, 32], "layer": 2, "$scrolling_content": "kaw_gitter.langtext"}},
             {"leiste@kaw_menue.leiste": {"layer": 3}},
             {"zellen": {**panel, "layer": 3, "controls": [*icons, act]}}]},
-        **cards_ui.page(title, filled), **wheel_ui.pages(SCROLL), **sheet_ui.page(SCROLL, TILE), **compass_ui.page(title, FOOT, BAR), **cook_ui.page(), **sky_ui.page(title, stars),
+        **cards_ui.page(title, filled), **wheel_ui.pages(SCROLL), **sheet_ui.page(SCROLL, TILE), **compass_ui.page(title, FOOT, BAR), **cook_ui.page(), **sky_ui.page(title, stars), **lock_ui.pages(),
         "groesse": {"type": "panel", "size": list(WINDOW), "controls": [
             *frames,
             {"grund@kaw_gitter.bild": {"size": ["100%", "100%"], "texture": f"{HOME}/lesen", "layer": 3}},
@@ -387,7 +387,7 @@ def pages(ways: list) -> dict:
     """Kennzeichen (ohne Größe) -> Baustein der Seite"""
     out = {f"§m§{i}": f"kaw_baum.seite_{name}" for i, name in enumerate(ways)}
     out.update({"§g§0": "kaw_zubehoer.seite", "§h§0": "kaw_menue.seite", "§h§1": "kaw_menue.seite_erst", "§n§0": "kaw_gitter.liste", "§n§1": "kaw_gitter.lesen", "§n§2": "kaw_menue.brief", "§n§3": "kaw_menue.raster", "§n§4": "kaw_menue.karten", "§n§5": "kaw_menue.landkarte", "§n§6": "kaw_menue.kompass", "§n§7": "kaw_menue.bildbrief", "§n§8": "kaw_menue.bauplan", "§q§0": "kaw_menue.rad7", "§q§1": "kaw_menue.rad8", "§q§2": "kaw_menue.heldenblatt", "§q§3": "kaw_menue.himmel", "§q§4": "kaw_menue.kochen"})
-    return joined({**out, **{mark.replace("§n", "§p"): f"kaw_papier.{page.split('.')[1]}" for mark, page in out.items() if mark.startswith("§n")}}, spell_ui.PAGES)
+    return joined({**out, **{mark.replace("§n", "§p"): f"kaw_papier.{page.split('.')[1]}" for mark, page in out.items() if mark.startswith("§n")}}, joined(spell_ui.PAGES, lock_ui.PAGES))
 
 
 def root(ways) -> dict:
@@ -456,6 +456,7 @@ def build(ctx) -> str:
     sheet_ui.art(ctx, BAR, TILE)
     compass_ui.art(ctx)
     cook_ui.art(ctx)
+    lock_ui.art(ctx)
     stars = sky_ui.art(ctx)
     drawn = drawings.build(ctx, BEDROCK / "export/bauplaene.tar.xz", RETIRED)
     paper_ui.art(ctx, [grid_spot(i) for i in range(ICONS[0] * ICONS[1])], PITCH, BAR, BAR_KNOB, FOOT, (228, 26), WIDE)
@@ -482,7 +483,7 @@ def build(ctx) -> str:
             ctx.write("rp", f"ui/{name}{tail}.json", big)
     ctx.report(f"{len(pages(ways))} gezeichnete Seiten in {len(SIZES)} Größen, {drawn} Bauzeichnungen")
     marks = {"tree": "§m", "worn": "§g§0", "hub": "§h§0", "hub_first": "§h§1", "list": "§n§0", "read": "§n§1", "note": "§n§2", "icons": "§n§3", "cards": "§n§4", "chart": "§n§5", "compass": "§n§6", "picture": "§n§7", "plan": "§n§8", "wheel": "§q§0", "wheel_wide": "§q§1", "sheet": "§q§2", "sky": "§q§3", "cook": "§q§4", "size": "§s§0"}
-    marks = joined(marks, spell_ui.MARKS)
+    marks = joined(marks, joined(spell_ui.MARKS, lock_ui.MARKS))
     if len(set(marks.values())) < len(marks):
         raise ValueError(f"Fenster: Kennzeichen doppelt vergeben in {marks}")
     fixed = {"note": FEET, "picture": FEET, "cards": cards_ui.MOST, **{key: count for key, (count, _) in zip(("wheel", "wheel_wide"), wheel_ui.WHEELS.values())}, "sheet": sheet_ui.TILES, "compass": compass_ui.STONES + compass_ui.FEET, "sky": len(stars)}
