@@ -15,7 +15,7 @@ import { carries } from "../../mobs/shield.js";
 const GOLD = 0xe4c254, RED = 0xc03a2a;
 const say = (kind, volume = 2.5, pitch = 1) => [`kingdomsatwar:entity.robber_knight.${kind}`, volume, pitch];
 const horse = (kind, volume = 2, pitch = 0.9) => [`HORSE_${kind}`, volume, pitch];
-const DUST = { sprite: "dust", color: 0xd8c8a4 };
+const DUST = { sprite: "dust" };
 const riding = boss => !boss.data.foot;
 const cloud = (boss, at, n = 20, radius = 0.8) => sparks(boss, DUST, { ...at, y: at.y + 0.3 }, { n, radius, speed: 2.4, size: 0.4 });
 
@@ -109,7 +109,7 @@ const mounted = (near, middle, far) => (boss, target, d) => (riding(boss) ? (d <
 const afoot = (near, middle, far) => (boss, target, d) => (riding(boss) ? 0 : d < 4.2 ? near : d < 10 ? middle : far);
 
 guardian("robber_knight", {
-  color: GOLD, element: "steel", music: "warrior", xp: 450, arena: 30, low: 10, high: 16, leash: 40, wakeAt: 14, wakeTall: 12, dust: DUST, sound: { away: horse("GALLOP", 2, 0.8) }, stride: pace(1.15, 1), stopAt: boss => (riding(boss) ? 4.4 : 2.4), pause: boss => (riding(boss) ? [18, 34] : [14, 28]),
+  color: GOLD, element: "steel", music: "warrior", xp: 450, arena: 30, low: 10, high: 16, leash: 40, wakeAt: 14, wakeTall: 12, dust: { sprite: "cloud" }, sound: { away: horse("GALLOP", 2, 0.8) }, stride: pace(1.15, 1), stopAt: boss => (riding(boss) ? 4.4 : 2.4), pause: boss => (riding(boss) ? [18, 34] : [14, 28]),
   fury: { element: "steel", attacks: ["rain", "lines"], voice: "horn", pitch: 1 }, sky: SKY.raven,
   onSpawn: boss => dismount(boss, false),
   onReset: boss => dismount(boss, false),

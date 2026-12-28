@@ -8,7 +8,7 @@ const voice = (name, kind) => `kingdomsatwar:entity.${name}.${kind}`;
 // ------------------------------------------------------------------------------------------------------------ Sandgrab
 const SAND = { color: 0xd8b070, sprite: "dust", charge: ["SAND_FALL", 2.2, 0.6], strike: ["SAND_BREAK", 2.2, 0.6] };
 const CURSE = { color: 0xf2c14a, sprite: "star", charge: [voice("sand_pharaoh", "chant"), 2.2, 1], strike: [voice("sand_pharaoh", "cast"), 2.2, 1] };
-const TOMB_SOUL = { color: 0x7af0e0, sprite: "fire", glow: true, charge: [voice("sand_pharaoh", "chant"), 2.2, 1], strike: ["particle.soul_escape", 2.4, 1] };
+const TOMB_SOUL = { color: 0x7af0e0, sprite: "soul", glow: true, charge: [voice("sand_pharaoh", "chant"), 2.2, 1], strike: ["particle.soul_escape", 2.4, 1] };
 
 mini("sand_pharaoh", {
   speed: [0.26, 0.3], color: 0xf2c14a, element: "earth", music: "dark",

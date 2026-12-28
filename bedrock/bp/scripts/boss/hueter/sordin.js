@@ -14,7 +14,7 @@ import { appear, flat, footing, ill, isPlayer, middle, play, rand, sparks, vanis
 
 const SCULK = 0x29dfeb, CRYSTAL = 0x9cd8ff;
 const say = (kind, volume = 2.5, pitch = 1) => [`kingdomsatwar:entity.sordin.${kind}`, volume, pitch];
-const DUST = { sprite: "glow", color: SCULK };
+const DUST = { sprite: "soul", color: SCULK, glow: true }, POP = { sprite: "glow", color: SCULK };
 const wild = boss => boss.phase > 1;
 const more = (boss, plain, extra = 2) => plain + (wild(boss) ? extra : 0);
 /** Die Spitze seiner Stimmgabel. */
@@ -118,9 +118,9 @@ guardian("sordin", {
   onLoad: boss => stance(boss, "fortissimo", boss.state !== "sleep" && wild(boss)),
   tick(boss) {
     const { age, state } = boss;
-    if (state !== "sleep") return void (age % 16 === 0 && sparks(boss, DUST, boss.center, { n: 3, radius: 0.9, speed: 0.4, lift: 0.5, ticks: 24, size: 0.18 }));
+    if (state !== "sleep") return void (age % 16 === 0 && sparks(boss, DUST, boss.center, { n: 3, radius: 0.9, speed: 0.4, lift: 0.5, ticks: 24, size: 0.27 }));
     if (age % 140 === 30) play(boss, say("organ", 1.4, rand(0.9, 1.1)));
-    if (age % 20 === 0) sparks(boss, DUST, boss.point(0, 2, -0.6), { n: 3, radius: 0.6, speed: 0.3, lift: 0.6, ticks: 26, size: 0.18 });
+    if (age % 20 === 0) sparks(boss, DUST, boss.point(0, 2, -0.6), { n: 3, radius: 0.6, speed: 0.3, lift: 0.6, ticks: 26, size: 0.27 });
     if (age % 8) return;
     for (const player of boss.players(EARSHOT)) {
       const v = player.getVelocity();
@@ -133,7 +133,7 @@ guardian("sordin", {
       if (i === 4) play(boss, say("awaken", 3));
       if (i === 52) {
         play(boss, say("fork", 2.6));
-        sparks(boss, DUST, boss.point(0, 2.4, 0.8), { n: 50, radius: 0.5, speed: 5 });
+        sparks(boss, POP, boss.point(0, 2.4, 0.8), { n: 50, radius: 0.5, speed: 5 });
       }
       if (i !== 72) return;
       play(boss, say("swing", 2.2, 0.85));
@@ -149,7 +149,7 @@ guardian("sordin", {
       stance(boss, "fortissimo");
       boss.shake(40, 0.9, 20);
       wave(boss, boss.ground(boss.pos), 1, 13, 16);
-      sparks(boss, DUST, boss.center, { n: 60, radius: 1, speed: 9, size: 0.4, ticks: 24 });
+      sparks(boss, POP, boss.center, { n: 60, radius: 1, speed: 9, size: 0.4, ticks: 24 });
       fx.burst(boss.dimension, "glow", boss.center, { n: 2, radius: 0.05, speed: 0, size: 4.5, ticks: 6, color: SCULK });
       for (let a = 0; a < 16; a++) fx.boom(boss.dimension, { x: boss.pos.x + Math.cos(a * Math.PI / 8) * 3, y: boss.pos.y + 1.2, z: boss.pos.z + Math.sin(a * Math.PI / 8) * 3 });
       boss.hit(boss.around(boss.pos, 9, 4), { damage: 5, cause: "sonicBoom", push: [1.6, 0.55] });

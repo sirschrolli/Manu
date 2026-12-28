@@ -13,7 +13,7 @@ const smooth = x => x * x * (3 - 2 * x);
 const tide = boss => did(boss, "tide");
 
 /** Aufgewühlter Sand. */
-const sand = (boss, at, radius, n = 14) => fx.burst(boss.dimension, "dust", { x: at.x, y: at.y + 0.3, z: at.z }, { n, radius, speed: 2.4, lift: 2, size: 0.4, ticks: 18, color: 0xe8d8a8 });
+const sand = (boss, at, radius, n = 14) => fx.burst(boss.dimension, "dust", { x: at.x, y: at.y + 0.3, z: at.z }, { n, radius, speed: 2.4, size: 0.4, ticks: 18 });
 const splash = (boss, at, radius, n = 20) => fx.burst(boss.dimension, "water", { x: at.x, y: at.y + 0.4, z: at.z }, { n, radius, speed: 4, lift: 4, size: 0.35, ticks: 20 });
 /** Der Einschlag seiner Scheren: alles bebt, Wasser und Sand spritzen. */
 const slam = (boss, at, radius, damage, away, up) => {
@@ -105,7 +105,7 @@ const jet = attack({
     if (i === 2) boss.say("roar", 2, 1.3);
     if (i < 18) {
       if (i % 3) return;
-      fx.burst(boss.dimension, "water", from, { n: 4, radius: 0.5, speed: 0.6 });
+      fx.burst(boss.dimension, "bubble", from, { n: 4, radius: 0.5, speed: 0.6 });
       return void fx.beam(boss.dimension, from, { x: from.x + dir.x * JET, y: from.y + dir.y * JET, z: from.z + dir.z * JET }, { wide: 0.07, ticks: 4, color: AQUA });
     }
     if (i === 18 || i === 44) boss.say("jet", 3, i === 18 ? 1 : 0.9);
@@ -350,7 +350,7 @@ const bubbles = attack({
   tick(boss, target, i, run) {
     const m = boss.point(0, 1.5, 2.6);
     if (i === 2) boss.say("roar", 2, 1.5);
-    if (i < 14) return void (i % 3 === 0 && fx.burst(boss.dimension, "water", m, { n: 5, radius: 0.5, speed: 0.6 }));
+    if (i < 14) return void (i % 3 === 0 && fx.burst(boss.dimension, "bubble", m, { n: 5, radius: 0.5, speed: 0.6 }));
     if (i === 14) {
       boss.say("jet", 2.5, 1.6);
       run.prey = [target, ...boss.around(boss.pos, 22, 10).filter(e => e.id !== target.id && e.typeId === "minecraft:player")].slice(0, 3);
@@ -403,7 +403,7 @@ defineBoss("kingdomsatwar:reef_colossus", {
       boss.glide({ x: home.x, y: home.y - BURIED * (1 - rise), z: home.z });
       if (i % 3 === 0) {
         sand(boss, home, 2.8, 18);
-        fx.column(boss.dimension, "water", home, 2.4, 1, { n: 8, up: 3 });
+        fx.column(boss.dimension, "bubble", home, 2.4, 1, { n: 8, up: 3 });
       }
       if (i === 14 || i === 34) {
         boss.say("erupt", 3, 0.8);

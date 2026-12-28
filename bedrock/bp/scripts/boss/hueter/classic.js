@@ -111,7 +111,7 @@ mini("crypt_king", {
   speed: [0.27, 0.31], color: SOUL, element: "shadow", music: "dark", weapon: { id: "kingdomsatwar:nightsteel_sword", chance: 0.12 }, immune: ["poison"],
   melee: { clip: "hieb", damage: 9, rage: ill("wither", 60) },
   aura: { sprite: "fire", glow: true, color: SOUL, lift: 0.8, every: 16, size: 0.18 },
-  wakes: { clip: "ruf", look: GHOST, sound: [[king("ambient"), 2.5, 0.85], ["particle.soul_escape", 2, 0.6]] },
+  wakes: { clip: "ruf", look: { ...GHOST, sprite: "soul" }, sound: [[king("ambient"), 2.5, 0.85], ["particle.soul_escape", 2, 0.6]] },
   rages: { look: GHOST, sound: [[king("hurt"), 2.2, 0.7], [king("ambient"), 2.2, 0.75]] },
   attacks: [
     // Leibgarde: zwei (in Rage drei) Gerippe mit Eisenschwertern
@@ -119,6 +119,10 @@ mini("crypt_king", {
       clip: "raise", id: "minecraft:skeleton", count: 2, max: 4, windup: 28, rest: [380, 80], near: 2, far: 4.5, gear: () => ({ Mainhand: new ItemStack("minecraft:iron_sword") }),
       also: { tick(boss, target, t, run) {
         if (t === 20) for (const at of run.spots) fx.stand(boss.dimension, "hand", at, { width: 1, height: 1.3, ticks: 16, rise: 0.3 });
+        if (t === 28) for (const at of run.spots) {
+          fx.burst(boss.dimension, "soul", { ...at, y: at.y + 0.8 }, { n: 14, radius: 0.5, speed: 1, lift: 0.8, ticks: 24, color: SOUL, glow: true });
+          fx.burst(boss.dimension, "dust", { ...at, y: at.y + 0.2 }, { n: 10, radius: 0.3, speed: 3, color: 0x77553b });
+        }
       } },
     }),
     // Seelenspalter: Der Bogen leuchtet am Boden, dann fährt die Klinge hindurch
@@ -247,7 +251,7 @@ mini("rune_warden", {
 // ------------------------------------------------------------------------------------------------------------ Troll-Vater
 const MOSS = 0xb8b44a;
 const troll = kind => voice("cave_troll", kind);
-const DUST = { color: 0xc8b8a0, sprite: "dust" };
+const DUST = { sprite: "dust" };
 /** Über den Händen eines Riesen. */
 const overhead = high => boss => boss.point(0, boss.body.height * high, boss.body.width * 0.15);
 
@@ -572,13 +576,15 @@ mini("necromancer", {
         if (t < 30) {
           if (t % 5 === 0) for (const e of servants) {
             fx.line(boss.dimension, "fire", middle(e, 0.65), boss.center, { n: 8, color: GREEN, glow: true, size: 0.24, ticks: 9, spread: 0.3 });
+            fx.burst(boss.dimension, "soul", middle(e, 0.65), { n: 2, radius: 0.3, speed: 0.6, lift: 0.8, ticks: 22, color: 0x9af0e8, glow: true });
             e.addEffect("slowness", 12, { amplifier: 9, showParticles: false });
           }
           return;
         }
         if (t !== 30) return;
         for (const e of servants) {
-          fx.burst(boss.dimension, "fire", middle(e), { n: 16, color: GREEN, glow: true, speed: 3 });
+          fx.burst(boss.dimension, "soul", middle(e), { n: 10, radius: 0.4, speed: 1.4, lift: 0.6, ticks: 24, color: 0x9af0e8, glow: true });
+          fx.burst(boss.dimension, "dust", middle(e), { n: 6, radius: 0.4, speed: 2.4, color: 0xe0dcc4 });
           boss.minions.delete(e.id);
           e.remove();
         }

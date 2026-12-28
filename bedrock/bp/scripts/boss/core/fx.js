@@ -22,13 +22,13 @@
 // die Wolke einer Explosion bekommt nicht zu sehen, wer in ihr steht (`blast`).
 import { CameraShakeType, MolangVariableMap, system } from "@minecraft/server";
 import { everyoneIn } from "../../core/everyone.js";
-import { particle, particleRoom, sound as playSound } from "../../core/fx.js";
+import { blockColor, particle, particleRoom, sound as playSound } from "../../core/fx.js";
 import { crack, hole, hoop, rays, sickle, single } from "../../core/shapes.js";
 import { later } from "../../core/time.js";
 import { dist } from "../../core/vec.js";
 
 /** Reihen und Felder der Bilder (wie in tools/kaw/bossart.py). */
-export const SPRITES = ["flame", "frost", "spark", "spore", "dust", "water", "shadow", "smoke", "fire", "glow", "cloud", "leaf", "snow", "star", "drop", "pixel", "lick"];
+export const SPRITES = ["flame", "frost", "spark", "spore", "dust", "water", "shadow", "smoke", "fire", "glow", "cloud", "leaf", "snow", "star", "drop", "pixel", "lick", "crumb", "soul", "splash", "bubble"];
 export const SHAPES = ["ring", "fill", "glow", "swirl", "wave", "cracks", "circle", "disk", "pillar", "bolt", "bolt2", "spike", "crystal", "vine", "fist", "coral"];
 /** Farben der Elemente (wie DragonType und FuryElement). */
 export const COLORS = {
@@ -139,15 +139,43 @@ function spawn(dimension, effect, at, color, values, dir, set = "boss") {
   }
 }
 
-/** Bilder, die grau gemalt sind und ohne eigene Farbe weiß wären: Laub ist grün. */
-const PLAIN = { leaf: 0x7fbf4a };
+/** Bilder, die grau gemalt sind und ohne eigene Farbe weiß wären: Laub ist grün, Seelen sind türkis. */
+const PLAIN = { leaf: 0x7fbf4a, soul: 0x9af0e8 };
 /** Überwiegt Blau oder Grün das Rot, ist es Seelen- oder Leichenfeuer. */
 const cold = color => Math.max((color >> 8) & 255, color & 255) > ((color >> 16) & 255);
 
 /** Feuer züngelt in Java als kleine Flamme (FLAME); nur was so groß oder größer ist, ballt sich und verraucht (BOSS_FLAME: Odem, Ausbrüche). */
 const PUFF = 0.75, LICK = SPRITES.indexOf("lick"), GLOWS = "_glow";
+/** Ebenso Staub: Was ein Tritt aufwirft, sind in Java Brocken des Bodens in dessen Farbe (BLOCK), dazwischen ein paar Wölkchen; nur Großes ist eine braune Staubwolke
+ *  (BOSS_DUST: der Odem). Sie fallen mit 14 Blöcken je Sekunde im Quadrat. */
+const CRUMB = SPRITES.indexOf("crumb"), WISP = SPRITES.indexOf("cloud"), FALL = 14;
+/** Und Wasser: Es spritzt in hellen Tropfen (SPLASH); die blauen Ballen (BOSS_WATER) gehören zum Odem und zu den Wasserschlangen. */
+const SPLASH = SPRITES.indexOf("splash");
+/** Die Farbe des Bodens unter dieser Stelle, gemerkt je Fleck (vier Blöcke) für zehn Sekunden. */
+const soils = new Map();
+function soil(dimension, at) {
+  const key = `${dimension.id} ${at.x >> 2} ${at.y >> 2} ${at.z >> 2}`, now = system.currentTick, known = soils.get(key);
+  if (known && now < known.until) return known.color;
+  let color = known?.color ?? 0x8a8378;
+  try {
+    for (let down = 0.5; down < 5; down++) {
+      const block = dimension.getBlock({ x: at.x, y: at.y - down, z: at.z });
+      if (!block || block.isAir || block.isLiquid) continue;
+      const { red, green, blue } = blockColor(block);
+      color = Math.round(red * 255) << 16 | Math.round(green * 255) << 8 | Math.round(blue * 255);
+      break;
+    }
+  } catch {
+    // unter der Welt oder nicht geladen
+  }
+  if (soils.size > 200) soils.clear();
+  soils.set(key, { color, until: now + 200 });
+  return color;
+}
 /** Ein Funkenbild: Name („flame“) oder Element („fire“) -> [Reihe, Farbe, Endung]. Kaltes Feuer nimmt das farblose Bild: Das orange der Elementfunken würde mit Blau braun. */
 function look(sprite, color, glow, dimension, at, size = PUFF) {
+  if (size < PUFF && sprite === "dust") return [CRUMB, color ?? soil(dimension, at), ""];
+  if (size < PUFF && sprite === "water") return [SPLASH, color ?? 0xffffff, ""];
   if (size < PUFF && (sprite === "flame" || sprite === "fire") && !(color !== undefined && cold(color))) return [LICK, 0xffffff, (glow ?? true) && gloom(dimension, at) ? GLOWS : ""];
   const own = sprite === "fire" && color !== undefined && cold(color) ? ["fire", color, true] : SPARKS[sprite];
   const row = SPRITES.indexOf(own ? own[0] : sprite);
@@ -160,8 +188,17 @@ const few = (n, dimension, at, ticks, sign = false) => particleRoom(dimension, a
 
 export function burst(dimension, sprite, at, { n = 16, radius = 0.6, speed = 2, size = 0.3, ticks = 16, lift = 0, drag = 1.2, color, glow } = {}) {
   const [row, tone, end] = look(sprite, color, glow, dimension, at, size), big = sprite === "glow" && size >= 2;          // (ein großes Licht bekommt das feine Bild)
+  if (row === CRUMB && speed > 0) return crumbs(dimension, at, tone, n, radius, speed, ticks);
   const picture = big ? { tile: SHAPES.indexOf("glow") } : { row };
   spawn(dimension, (big ? "licht" : "burst") + end, at, tone, { ...picture, n: few(n, dimension, at, ticks), radius, speed, size, life: ticks / 20, lift, drag });
+}
+
+/** Brocken fliegen auf und fallen zu Boden (dasselbe Teilchen wie BLOCK in Java), dazwischen steigen ein paar Wölkchen (BossFx.groundDust). */
+function crumbs(dimension, at, tone, n, radius, speed, ticks) {
+  const count = Math.min(60, Math.ceil(n * 2));
+  signs.drawn?.("boss_burst", at, tone, { row: CRUMB, n: count, radius, speed: speed * 1.2, size: 0.2, life: ticks / 20, lift: -FALL, drag: 0.4 });
+  particle(dimension, "block", at, { color: tone, count, spread: { x: radius * 0.4, y: Math.min(0.2, radius * 0.2), z: radius * 0.4 }, speed: speed * 0.03 });
+  if (n >= 12) spawn(dimension, "burst", at, 0xffffff, { row: WISP, n: few(n / 4, dimension, at, 14), radius, speed: speed * 0.5, size: 0.3, life: 0.7, lift: 0.3, drag: 1.2 });
 }
 
 /**
@@ -178,7 +215,9 @@ export function spray(dimension, sprite, at, dir, { n = 8, speed = 16, spread = 
 function round(dimension, sprite, at, { n, r0, r1 = r0, grow = 0, a0 = 0, span = 360, spin = 0, height = 0.1, up = 0, size = 0.28, ticks = 12, color, glow }) {
   const [row, tone, end] = look(sprite, color, glow, dimension, at, size);
   signs.heard?.(span < 360 ? "ausschnitt" : "funken", at, r1 + grow * ticks / 20, ticks);
-  spawn(dimension, "ring" + end, at, tone, { row, n: few(n, dimension, at, ticks, span < 360), r0, r1, grow, a0, span, spin, height, up, size, life: ticks / 20 });
+  // (Brocken springen auf und fallen; ein Spritzer besteht aus mehreren Tropfen und braucht darum mehr Platz)
+  const hops = row === CRUMB ? { up: up + 2.6, fall: FALL, size: Math.min(size, 0.3) * 0.7 } : { up, fall: 0, size: row === SPLASH ? Math.max(size, 0.32) : size };
+  spawn(dimension, "ring" + end, at, tone, { row, n: few(n, dimension, at, ticks, span < 360), r0, r1, grow, a0, span, spin, height, ...hops, life: ticks / 20 });
 }
 
 /** Ring aus Funken; `grow` Blöcke je Sekunde nach außen, `up` nach oben. */

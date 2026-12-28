@@ -10,7 +10,7 @@ import { flat, footing, ill, isPlayer, middle, play, rand, sparks } from "./tool
 
 const WIND = 0x62dbe8, BRONZE = 0xd7b25e, ARENA = 22, NET = "kingdomsatwar:gladiator_net";
 const say = (kind, volume = 2.5, pitch = 1) => [`kingdomsatwar:entity.ventor.${kind}`, volume, pitch];
-const GUST = { sprite: "cloud", color: 0xe6ffff }, DUST = { sprite: "dust", color: 0xe0c890 };
+const GUST = { sprite: "cloud", color: 0xe6ffff }, DUST = { sprite: "dust" };
 const wild = boss => boss.phase > 1;
 const hand = (boss, right, up) => boss.point(right ? -0.9 : 0.9, up, 0.5);
 const armed = boss => boss.age >= (boss.data.lost ?? 0);

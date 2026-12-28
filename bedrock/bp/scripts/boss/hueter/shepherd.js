@@ -9,7 +9,7 @@ import { homing } from "./witch.js";
 
 const SOUL = 0x7ae8dc;
 const say = (kind, volume = 2.5, pitch = 1) => [`kingdomsatwar:entity.soul_shepherd.${kind}`, volume, pitch];
-const FIRE = { sprite: "fire", color: SOUL, glow: true }, FOG = { sprite: "smoke", color: 0x8ab8b4 };
+const FIRE = { sprite: "fire", color: SOUL, glow: true }, FOG = { sprite: "smoke", color: 0x8ab8b4 }, SOULS = { sprite: "soul", color: 0x9af0e8, glow: true };
 /** Die Laterne an der Krücke. */
 const lantern = boss => boss.point(-0.87, 3.1, 1.3);
 defineShot("irrlicht", {
@@ -21,13 +21,18 @@ defineShot("irrlicht", {
 const toll = (boss, damage) => {
   play(boss, say("bell", 4, 0.95));
   boss.shake(30, 0.4, 14);
+  sparks(boss, SOULS, boss.center, { n: 20, radius: 0.9, speed: 1.6, lift: 0.6, ticks: 26 });
   ripple(boss, boss.ground(boss.pos), { r0: 1.4, r1: 14.4, speed: 0.72, damage, push: [0.4, 0.45], color: SOUL, sprite: "fire", cause: "magic", afflict: both(ill("slowness", 80, 1), ill("weakness", 80)) });
 };
 
 guardian("soul_shepherd", {
   color: SOUL, element: "shadow", music: "dark", xp: 450, rest: 8, pause: phased([20, 36], [12, 24]), arena: 27, low: 8, high: Infinity, leash: 34, wakeAt: 12, dust: FOG, sound: { away: say("fog", 2.5, 0.9), sleep: say("ambient", 2, 0.7) }, stride: pace(1, 1.2), stopAt: 3.4,
   fury: { element: "shadow", attacks: ["lines", "pull"], voice: "fury", pitch: 1 }, sky: SKY.ash,
-  tick: boss => boss.state !== "sleep" && boss.age % 10 === 0 && sparks(boss, FIRE, lantern(boss), { n: 2, radius: 0.2, speed: 0.3, lift: 0.8, size: 0.2 }),
+  tick(boss) {
+    if (boss.state === "sleep" || boss.age % 10) return;
+    sparks(boss, FIRE, lantern(boss), { n: 2, radius: 0.2, speed: 0.3, lift: 0.8, size: 0.2 });
+    if (boss.age % 20 === 0) sparks(boss, SOULS, boss.center, { n: 2, radius: 1, speed: 0.2, lift: 0.5, ticks: 26 });
+  },
   awaken: {
     ticks: 72,
     start: boss => play(boss, say("awaken", 3)),
@@ -36,7 +41,7 @@ guardian("soul_shepherd", {
       if (i !== 44) return;
       play(boss, say("bell", 4, 0.85));
       fx.wave(boss.dimension, boss.ground(boss.pos), 1, 10, 15, { color: SOUL, sprite: "fire" });
-      sparks(boss, FOG, boss.center, { n: 60, radius: 1.2, speed: 4, size: 0.6 });
+      sparks(boss, SOULS, boss.center, { n: 40, radius: 1.4, speed: 2, lift: 0.6, ticks: 28 });
     },
   },
   // Er läutet dreimal im Zorn: drei Ringe zum Überspringen
@@ -110,6 +115,7 @@ guardian("soul_shepherd", {
         if (t === 4) {
           play(boss, say("fog", 2.5));
           sparks(boss, FOG, boss.center, { n: 50, radius: 1, speed: 2.4, size: 0.7 });
+          sparks(boss, SOULS, boss.center, { n: 14, radius: 1, speed: 1.2, lift: 0.6, ticks: 24 });
         }
         if (t === 8) vanish(boss, 14);
         if (t > 8 && t < 20 && t % 3 === 0) sparks(boss, FOG, boss.center, { n: 8, radius: 1, speed: 1, size: 0.6 });
@@ -119,6 +125,7 @@ guardian("soul_shepherd", {
           appear(boss);
           boss.turnTo(target.location, 360);
           sparks(boss, FOG, boss.center, { n: 50, radius: 1, speed: 3, size: 0.7 });
+          sparks(boss, SOULS, boss.center, { n: 14, radius: 1, speed: 1.2, lift: 0.6, ticks: 24 });
         }
         if (t !== 24 || flat(target.location, boss.pos) > 4) return;
         play(boss, say("hook", 2, 1.2));
@@ -168,7 +175,7 @@ guardian("soul_shepherd", {
         boss.shake(26, 0.6, 12);
         fx.wave(boss.dimension, run.at, 0.5, 3.4, 7, { color: 0x8ef0e4, sprite: "fire" });
         fx.fissure(boss.dimension, { ...run.at, y: run.at.y + 0.05 }, { x: run.at.x + run.dir.x * 3.5, y: run.at.y, z: run.at.z + run.dir.z * 3.5 }, 30, { color: 0x6fe8d8, width: 0.6, late: 0, ground: p => footing(boss, p)?.y });
-        fx.burst(boss.dimension, "fire", { ...run.at, y: run.at.y + 0.3 }, { n: 20, radius: 0.8, speed: 1.6, lift: 1.2, color: SOUL, glow: true, size: 0.32, ticks: 20 });
+        sparks(boss, SOULS, { ...run.at, y: run.at.y + 0.3 }, { n: 24, radius: 0.8, speed: 1.6, lift: 1.2, ticks: 24 });
         boss.hit(boss.around(run.at, 3, 2.5), { damage: fierce(boss, 13), push: [0.7, 0.62], from: boss.pos });
       },
     }),
@@ -195,14 +202,15 @@ guardian("soul_shepherd", {
     ticks: 70,
     tick(boss, i) {
       if (i % 4 === 0) {
-        sparks(boss, FIRE, boss.center, { n: 12, radius: 1, speed: 1.6, lift: 2 });
+        sparks(boss, SOULS, boss.center, { n: 5, radius: 1, speed: 1, lift: 1, ticks: 26 });
         sparks(boss, FOG, boss.pos, { n: 8, radius: 1.2, speed: 1, size: 0.6 });
       }
       if (i === 35) play(boss, say("bell", 2.5, 0.6));
       if (i === 60) play(boss, say("death", 4));
     },
     end(boss) {
-      sparks(boss, FOG, boss.center, { n: 90, radius: 1.6, speed: 4, size: 0.9, ticks: 34 });
+      sparks(boss, FOG, boss.center, { n: 70, radius: 1.6, speed: 4, size: 0.9, ticks: 34 });
+      sparks(boss, SOULS, boss.center, { n: 60, radius: 1.4, speed: 3, lift: 0.8, ticks: 34 });
       for (let i = 0; i < 4; i++) fx.stand(boss.dimension, "shade", boss.point(rand(-2, 2), rand(0, 1), rand(-2, 2)), { width: 1.4, height: 2, ticks: 40, rise: 0.6, sink: 1, color: SOUL, glow: true, alpha: 0.7 });
     },
   },

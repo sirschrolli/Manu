@@ -152,7 +152,7 @@ const prison = attack({
       if (t < POP) {
         if (t % 2) continue;
         // die schimmernde Blase: drei Ringe, die umeinander laufen
-        for (const [up, r] of [[-0.75, 0.95], [0, 1.35], [0.75, 0.95]]) fx.ring(dimension, "drop", { ...c, y: c.y + up }, r, { n: 9, spin: 260, up: 0, ticks: 5, size: 0.2, color: 0xbfeeff });
+        for (const [up, r] of [[-0.75, 0.95], [0, 1.35], [0.75, 0.95]]) fx.ring(dimension, "bubble", { ...c, y: c.y + up }, r, { n: 9, spin: 260, up: 0, ticks: 5, size: 0.2 });
         if (t % 10 === 0) e.extinguishFire(false);
         continue;
       }
@@ -177,7 +177,7 @@ const leap = attack({
     if (t < GATHER) {
       const x = sea.x - l.x, z = sea.z - l.z, d = Math.hypot(x, z) || 1;
       swim(boss, within(sea, { x: sea.x + x / d * sea.r * 0.6, y: sea.y - 10, z: sea.z + z / d * sea.r * 0.6 }, 3), 0.6, 0.15);
-      if (t % 4 === 0) fx.burst(dimension, "drop", { ...pos, y: pos.y + 1.5 }, { n: 10, radius: 1.6, speed: 0.6, lift: 3 });
+      if (t % 4 === 0) fx.burst(dimension, "bubble", { ...pos, y: pos.y + 1.5 }, { n: 10, radius: 1.6, speed: 0.6, lift: 3 });
       if (t === GATHER - 1) {
         run.from = { ...pos };
         run.to = within(sea, { x: l.x, y: sea.y - 1.5, z: l.z }, 4);
@@ -280,7 +280,7 @@ const blade = attack({
   tick(boss, target, t, run) {
     const { dimension, pos, mouth } = boss;
     if (t < WINDUP) {
-      if (t % 2 === 0) fx.burst(dimension, "drop", mouth, { n: 5, radius: 1.2, speed: -2, size: 0.25, ticks: 9 });
+      if (t % 2 === 0) fx.burst(dimension, "bubble", mouth, { n: 5, radius: 1.2, speed: -2, size: 0.25, ticks: 9 });
       if (t === WINDUP - 4) run.aim = Math.atan2(target.location.z - pos.z, target.location.x - pos.x);
       return;
     }

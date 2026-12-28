@@ -57,7 +57,7 @@ guardian("sea_witch", {
     start: boss => play(boss, say("awaken", 3)),
     tick(boss, i) {
       boss.vel = { x: 0, y: i < 36 ? 0.03 : 0, z: 0 };
-      if (i > 6 && i < 40 && i % 4 === 0) fx.helix(boss.dimension, "water", { ...boss.pos, y: boss.pos.y - 0.4 }, { height: 4, r0: 1.6, r1: 0.6, n: 26, ticks: 9 });
+      if (i > 6 && i < 40 && i % 4 === 0) fx.helix(boss.dimension, "bubble", { ...boss.pos, y: boss.pos.y - 0.4 }, { height: 4, r0: 1.6, r1: 0.6, n: 26, ticks: 9 });
       if (i !== 40) return;
       play(boss, say("laugh", 4));
       fx.wave(boss.dimension, boss.ground(boss.pos), 1, 8, 12, { color: GLOW, sprite: "water" });
@@ -104,7 +104,7 @@ guardian("sea_witch", {
         play(boss, say("whirlpool", 3), at);
         fx.vortex(boss.dimension, { x: at.x, y: at.y + 0.6, z: at.z }, r, 58, 0x2fb8d0);
         boss.during(56, i => {
-          if (i % 6 === 0) fx.helix(boss.dimension, "water", at, { height: 3.4, r0: 0.6, r1: r, turns: 1.4, spin: 460, angle: i, n: 24, ticks: 8, size: 0.34 });
+          if (i % 6 === 0) fx.helix(boss.dimension, "bubble", at, { height: 3.4, r0: 0.6, r1: r, turns: 1.4, spin: 460, angle: i, n: 24, ticks: 8, size: 0.34 });
           for (const e of boss.around(at, r * 1.8, r * 1.4)) {
             const d = flat(e.location, at), way = toward(e.location, at), y = Math.max(-0.04, Math.min(0.03, (at.y + 0.6 - e.location.y) * 0.02));
             boss.fling(e, { x: way.x * 0.07 - way.z * 0.09, y, z: way.z * 0.07 + way.x * 0.09 });
@@ -161,9 +161,10 @@ guardian("sea_witch", {
           ill("mining_fatigue", 50, 2)(e);
           boss.join(e);
           hold(boss, e, 50, {
-            tick: (v, i) => i % 10 === 0 && fx.burst(boss.dimension, "water", middle(v), { n: 6, radius: 0.6, speed: 0.6, lift: 1.4 }),
+            tick: (v, i) => i % 10 === 0 && fx.burst(boss.dimension, "bubble", middle(v), { n: 6, radius: 0.6, speed: 0.6, lift: 1.4 }),
             end(v) {
               fx.burst(boss.dimension, "water", middle(v), { n: 30, radius: 0.8, speed: 4 });
+              fx.burst(boss.dimension, "bubble", middle(v), { n: 16, radius: 0.8, speed: 1.6 });
               play(boss, say("bubble", 1.6, 1.6), v.location);
               boss.hurt(v, fierce(boss, 5), "magic");
             },

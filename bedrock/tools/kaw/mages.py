@@ -95,7 +95,8 @@ def faces(cube) -> dict:
 
 
 def rune_model(ctx) -> tuple:
-    """Zwei Ringe aus je zehn Runen (die Zeichen des Magietischs: Stern, Flamme, Eis, Blitz, Blatt, Berg, Welle, Kreis) und sechs Eislanzen."""
+    """Zwei Ringe aus je zehn Runen (die Zeichen des Magietischs: Stern, Flamme, Eis, Blatt, Berg, Welle, Kreis – ohne den gezackten Blitz, der in einem Runenring wie eine
+    verbotene Rune aussähe) und sechs Eislanzen."""
     import numpy as np
     from PIL import Image
 
@@ -112,7 +113,7 @@ def rune_model(ctx) -> tuple:
     for ring, up in ((0, 0.7), (1, 2.0)):
         cubes = []
         for i in range(10):
-            sign = (i + ring * 3) % 8 * 16
+            sign = (0, 1, 2, 4, 5, 6, 7)[(i + ring * 3) % 7] * 16
             cubes.append({"origin": rig.vec(-size / 2, up * B - size / 2, -r), "size": rig.vec(size, size, 0), "pivot": [0, 0, 0], "rotation": rig.vec(0, i * 36, 0),
                           "uv": {"north": {"uv": [sign, 0], "uv_size": [16, 16]}, "south": {"uv": [sign + 16, 0], "uv_size": [-16, 16]}}})
         bones.append(bone(f"ring{ring}", cubes=cubes))

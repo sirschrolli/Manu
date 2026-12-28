@@ -11,7 +11,7 @@ from PIL import Image
 from .common import MOD
 
 #: Reihen von boss_small (in dieser Reihenfolge auch in boss/core/fx.js: SPRITES)
-SPRITES = ["flame", "frost", "spark", "spore", "dust", "water", "shadow", "smoke", "fire", "glow", "cloud", "leaf", "snow", "star", "drop", "pixel", "lick"]
+SPRITES = ["flame", "frost", "spark", "spore", "dust", "water", "shadow", "smoke", "fire", "glow", "cloud", "leaf", "snow", "star", "drop", "pixel", "lick", "crumb", "soul", "splash", "bubble"]
 #: Felder von boss_shapes (in boss/core/fx.js: SHAPES)
 SHAPES = ["ring", "fill", "glow", "swirl", "wave", "cracks", "circle", "disk", "pillar", "bolt", "bolt2", "spike", "crystal", "vine", "fist", "coral"]
 JAVA = {"flame": "boss_flame", "frost": "boss_frost", "spark": "boss_spark", "spore": "boss_spore", "dust": "boss_dust", "water": "boss_water", "shadow": "boss_shadow", "smoke": "vent_smoke"}
@@ -69,6 +69,26 @@ def small(ctx) -> Image.Image:
                 small_one = flame.reshape(16, 4, 16, 4, 4)
                 cover = small_one[..., 3:].mean((1, 3))
                 tile = _image(np.concatenate([(small_one[..., :3] * small_one[..., 3:]).sum((1, 3)) / np.maximum(small_one[..., 3:].sum((1, 3)), 1e-3), (cover > 0.34) * 1.0], -1))
+            elif name == "crumb":                      # Brocken eines Blocks (BLOCK, färbbar): vier mal vier Punkte, jeder in seiner Helligkeit
+                grain = np.random.default_rng(11).choice([0.66, 0.78, 0.88, 0.96], (4, 4)).repeat(2, 0).repeat(2, 1)
+                tile = _image(_white(np.pad(np.ones((8, 8)), 4), np.pad(grain, 4)))
+            elif name == "soul":                       # entweichende Seele (SOUL, SCULK_SOUL, färbbar): ein Kopf mit Augen und offenem Mund, sein Schweif windet sich und vergeht
+                v, s = y + 0.36, np.clip((y + 0.05) / 0.95, 0, 1)
+                head = np.hypot(x, v) < 0.54 - 0.16 * t
+                tail = (y > -0.05) & (np.abs(x - 0.3 * np.sin(s * 4 + i * 0.9) * s) < 0.46 * (1 - s) ** 0.8) & (s < 1 - 0.45 * t)
+                face = (np.hypot((np.abs(x) - 0.21) / 0.12, (v + 0.08) / 0.15) < 1) | (np.hypot(x / 0.13, (v - 0.25) / 0.14) < 1)
+                tile = _image(_white(((head | tail) & ~face) * (0.95 - 0.5 * t * t), np.where(np.hypot(x, v) < 0.36 - 0.1 * t, 1.0, 0.74)))
+            elif name == "splash":                     # Spritzer (SPLASH): vier helle Tropfen, die auseinanderfliegen und einer nach dem anderen vergehen
+                drops = np.zeros((16, 16, 4), np.float32)
+                for dx, dy in ((-5, 2), (1, -6), (6, 1), (-1, 5))[:4 - i // 3]:
+                    cx, cy = round(7 + dx * (0.55 + 0.6 * t)), round(6 + dy * (0.55 + 0.6 * t))
+                    drops[cy:cy + 3, cx:cx + 2] = (0.55, 0.8, 1.0, 1.0)
+                    drops[cy, cx] = drops[cy + 1, cx] = (0.93, 0.98, 1.0, 1.0)
+                tile = _image(drops)
+            elif name == "bubble":                     # Luftblase (BUBBLE): ein heller Rand mit Glanzpunkt; im letzten Bild zerplatzt sie
+                far, dots = np.abs(r - (0.42 + 0.3 * t)), np.abs((np.arctan2(y, x) / (np.pi / 3) + 0.25) % 1 - 0.5) > 0.3
+                glint = np.hypot(x + 0.24 + 0.08 * t, y + 0.24 + 0.08 * t) < 0.15
+                tile = _image(_white((far < 0.09) * dots * 0.9 if i == 7 else np.maximum((far < 0.075) * 0.95, glint * 1.0)) * np.array([0.78, 0.93, 1.0, 1.0]))
             elif name == "cloud":                      # Staubwolke (färbbar)
                 bumps = np.zeros_like(r)
                 for _ in range(5):
@@ -353,10 +373,14 @@ EFFECTS = {
         "minecraft:particle_lifetime_expression": {"max_lifetime": f"{V}life * (0.75 + {RND[0]} * 0.4)"},
         "minecraft:particle_appearance_billboard": _small(f"{V}size * (0.35 + 1.9 * {PART}) * (0.7 + {RND[3]} * 0.6) * {NEAR} * {PASS}"),
         "minecraft:particle_appearance_tinting": _tint(f"{FADE} * math.max({PASS}, 0.5)")}),
-    # Rundes am Boden: Ring, Scheibe, Kreisausschnitt, Welle, Säule – von Winkel a0 über span, zwischen r0 und r1, wächst mit grow, steigt mit up
+    # Rundes am Boden: Ring, Scheibe, Kreisausschnitt, Welle, Säule – von Winkel a0 über span, zwischen r0 und r1, wächst mit grow, steigt mit up; Brocken (fall) springen
+    # verschieden hoch und fallen wieder
     "ring": ("boss_small", {
         **CLEAR, "minecraft:emitter_shape_point": {},
-        "minecraft:particle_motion_parametric": {"relative_position": [f"math.cos({TURN}) * {REACH}", f"{RND[1]} * {V}height + {V}up * {AGE}", f"math.sin({TURN}) * {REACH}"]},
+        "minecraft:particle_motion_parametric": {"relative_position": [
+            f"math.cos({TURN}) * {REACH}",
+            f"{RND[1]} * {V}height + ({V}up * (({V}fall ?? 0) > 0 ? 0.4 + {RND[3]} * 1.2 : 1) - ({V}fall ?? 0) * 0.5 * {AGE}) * {AGE}",
+            f"math.sin({TURN}) * {REACH}"]},
         "minecraft:particle_lifetime_expression": {"max_lifetime": f"{V}life * (0.8 + {RND[1]} * 0.25)"},
         "minecraft:particle_appearance_billboard": _small(f"{SIZE} * {HALF}"), "minecraft:particle_appearance_tinting": _tint(FADE)}),
     # Linie von hier bis hier + dir, gestreut um spread

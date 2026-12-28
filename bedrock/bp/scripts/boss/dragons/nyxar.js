@@ -12,14 +12,16 @@ import { ARENA, bite, breathOf, buffet, claw, diveOf, dragon, novaOf, tail } fro
 const VIOLET = 0xb46cff, PALE = 0x8fe3ff, NIGHT = 0x6a2fb8;
 const SHRIEK = "kingdomsatwar:entity.nyxar.shriek", BREATH = "kingdomsatwar:entity.nyxar.breath";
 const wither = seconds => e => AFFLICT.wither(e, seconds);
-/** Seelenfunken: dunkle Wolke mit fahlblauen Lichtern darin. */
+/** Seelen, die sich aus einer dunklen Wolke winden (SCULK_SOUL und BOSS_SHADOW). */
+const SOUL = 0x58dcea;
 function souls(boss, at, n = 14, radius = 2.5, speed = 1.5, more) {
-  fx.burst(boss.dimension, "shadow", at, { n, radius, speed, size: 0.5, ticks: 22, ...more });
-  fx.burst(boss.dimension, "glow", at, { n: n * 0.4, radius, speed: speed * 0.7, size: 0.22, ticks: 26, color: PALE, lift: 0.8 });
+  fx.burst(boss.dimension, "shadow", at, { n: n * 0.8, radius, speed, size: 0.5, ticks: 22, ...more });
+  fx.burst(boss.dimension, "soul", at, { n: n * 0.7, radius, speed: speed * 0.7, size: 0.34, ticks: 28, color: SOUL, glow: true, lift: 0.8 });
 }
 /** Ein Faden aus Seelen zwischen zwei Punkten. */
 function thread(boss, from, to, color = VIOLET) {
-  fx.line(boss.dimension, "shadow", from, to, { n: 24, spread: 0.45, size: 0.3, ticks: 7 });
+  fx.line(boss.dimension, "shadow", from, to, { n: 20, spread: 0.45, size: 0.3, ticks: 7 });
+  fx.line(boss.dimension, "soul", from, to, { n: 8, spread: 0.4, size: 0.28, ticks: 9, color: SOUL, glow: true });
   fx.line(boss.dimension, "glow", from, to, { n: 14, spread: 0.12, size: 0.18, ticks: 5, color });
 }
 
