@@ -859,19 +859,23 @@ def table_crystal() -> Image.Image:
 
 
 def table_glyphs() -> Image.Image:
-    """Acht leuchtende Runen (je 16x16) für den Runenkreis über dem Tisch: weiße Striche mit weichem Schein."""
+    """Acht leuchtende Runen (je 16x16) für den Runenkreis über dem Tisch: weiße Striche mit weichem Schein. Frei erfunden: Bis Java 1.1 war das Eis eine
+    Hagal-Rune, die Natur ein Ypsilon nahe an der Lebensrune und das Siegel ein Stab mit drei Querbalken wie ein Kreuz."""
     out = Image.new("RGBA", (128, 16), CLEAR)
     k = 8
     strokes = [
         [((8, 2), (8, 14)), ((3, 8), (13, 8)), ((5, 5), (11, 11)), ((11, 5), (5, 11))],                 # Aether
         [((8, 2), (5, 9)), ((5, 9), (8, 14)), ((8, 14), (11, 9)), ((11, 9), (8, 2)), ((8, 8), (8, 12))],  # Feuer
-        [((8, 2), (8, 14)), ((3, 5), (13, 11)), ((13, 5), (3, 11)), ((6, 2), (8, 4)), ((10, 2), (8, 4))],  # Eis
+        [((2, 3), (14, 3)), ((2, 3), (4, 10)), ((4, 10), (6, 3)), ((6, 3), (8, 14)), ((8, 14), (10, 3)),
+         ((10, 3), (12, 10)), ((12, 10), (14, 3))],                                                        # Eis: drei Zapfen
         [((10, 2), (5, 9)), ((5, 9), (11, 8)), ((11, 8), (6, 14))],                                       # Blitz
-        [((8, 14), (8, 6)), ((8, 9), (4, 5)), ((8, 7), (12, 3)), ((4, 5), (4, 3)), ((12, 3), (13, 4))],   # Natur
+        [((5, 11), (4, 7)), ((4, 7), (7, 3)), ((7, 3), (13, 3)), ((13, 3), (13, 8)), ((13, 8), (9, 12)), ((9, 12), (5, 11)),
+         ((3, 14), (10, 6))],                                                                              # Natur: ein Blatt
         [((3, 13), (13, 13)), ((3, 13), (8, 3)), ((8, 3), (13, 13)), ((6, 9), (10, 9))],                   # Erde
         [((2, 6), (5, 4)), ((5, 4), (8, 6)), ((8, 6), (11, 4)), ((11, 4), (14, 6)),
          ((2, 11), (5, 9)), ((5, 9), (8, 11)), ((8, 11), (11, 9)), ((11, 9), (14, 11))],                   # Wasser
-        [((4, 3), (12, 3)), ((8, 3), (8, 13)), ((5, 13), (11, 13)), ((5, 8), (11, 8))],                    # Siegel
+        [((6, 3), (10, 3)), ((10, 3), (13, 6)), ((13, 6), (13, 10)), ((13, 10), (10, 13)), ((10, 13), (6, 13)), ((6, 13), (3, 10)),
+         ((3, 10), (3, 6)), ((3, 6), (6, 3)), ((8, 8), (8, 8))],                                           # Siegel: ein Ring mit einem Punkt
     ]
     for i, lines in enumerate(strokes):
         core = Image.new("L", (16 * k, 16 * k), 0)

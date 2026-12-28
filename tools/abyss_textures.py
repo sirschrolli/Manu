@@ -273,7 +273,8 @@ SEAL_RING = 5.6
 
 
 def hoard_seal() -> tuple[Image.Image, Image.Image]:
-    """Siegel des Horts: poliertes Chaosgestein, darin ein eingelassener Ring mit sieben Speichen, die rot glimmen."""
+    """Siegel des Horts: poliertes Chaosgestein, darin ein eingelassener Ring und eine Raute um den Kern, die rot glimmen. (Bis Java 1.1 waren es Speichen;
+    von sieben blieben in dieser Größe sechs, und das las sich als Hagal-Rune im Kreis.)"""
     g = vs.polished(73311)
     img = _img(g, POLISHED)
     px = img.load()
@@ -284,14 +285,9 @@ def hoard_seal() -> tuple[Image.Image, Image.Image]:
         for x in range(N):
             dx, dy = x - cx, y - cy
             r = math.hypot(dx, dy)
-            a = math.atan2(dy, dx)
             ring = abs(r - SEAL_RING) < 0.5
-            spoke = False
-            if 1.4 < r < SEAL_RING - 0.4:
-                k = round((a + math.pi / 2) / (2 * math.pi / 7))
-                ang = -math.pi / 2 + k * 2 * math.pi / 7
-                spoke = abs(math.sin(a - ang)) * r < 0.42 and math.cos(a - ang) > 0
-            if ring or spoke:
+            diamond = abs(abs(dx) + abs(dy) - 4.0) < 0.5
+            if ring or diamond:
                 hot = 0.15 + 0.55 * (1.0 - min(r, SEAL_RING) / SEAL_RING)
                 col = pa.mix(EMBER[1], EMBER[3], hot)
                 px[x, y] = col
