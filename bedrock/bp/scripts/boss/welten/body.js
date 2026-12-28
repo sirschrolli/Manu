@@ -3,7 +3,7 @@
 //
 //   boss.data.leib = new Body(boss, { up: 2.25, limbs: [{ name: "weltenglied", back: 5.4, tall: 4.4, look: 0, share: 0.55 }, …] })
 //   leib.follow()   je Tick, nachdem feststeht, wohin der Kopf gleitet (boss.vel)
-//   steer(boss, ziel, tempo, wende)   lenkt den Kopf: höchstens `wende` Grad je Tick
+//   steer(boss, ziel, tempo, wende)   lenkt den Kopf: höchstens `wende` Grad je Tick (`true` dahinter: wirklich so viel, siehe unten)
 import { fx, unit } from "../core/index.js";
 import { clamp } from "../../core/vec.js";
 import { passOn, prop } from "./props.js";
@@ -20,8 +20,19 @@ export function align(boss, dir = headingOf(boss)) {
   boss.pitch = -Math.asin(clamp(dir.y, -1, 1)) * DEG;
 }
 
-/** Lenkt den Kopf auf `goal` zu: `speed` Blöcke je Tick, höchstens `turn` Grad Wendung. Gibt den Abstand zurück. */
-export function steer(boss, goal, speed, turn) {
+/** Dreht die Richtung `now` um `angle` (Bogenmaß) zu `want` hin. */
+function swing(now, want, angle) {
+  const along = now.x * want.x + now.y * want.y + now.z * want.z, side = { x: want.x - now.x * along, y: want.y - now.y * along, z: want.z - now.z * along };
+  // (liegt es genau in seinem Rücken, bricht er zur Seite aus)
+  const way = Math.hypot(side.x, side.y, side.z) > 1e-3 ? unit(side) : Math.abs(now.y) > 0.9 ? { x: 1, y: 0, z: 0 } : unit({ x: -now.z, y: 0, z: now.x });
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return unit({ x: now.x * c + way.x * s, y: now.y * c + way.y * s, z: now.z * c + way.z * s });
+}
+/**
+ * Lenkt den Kopf auf `goal` zu: `speed` Blöcke je Tick, höchstens `turn` Grad Wendung. Gibt den Abstand zurück. Wie in Java wird die Richtung dem Ziel nur angenähert; das gibt die weiten
+ * Bögen, doch je mehr er wenden muss, desto langsamer dreht er sich, und wer das Ziel im Rücken hat, fliegt noch vierzig Blöcke und weiter davon. `sharp`: Er wendet wirklich so schnell.
+ */
+export function steer(boss, goal, speed, turn, sharp = false) {
   const h = headOf(boss), d = { x: goal.x - h.x, y: goal.y - h.y, z: goal.z - h.z }, far = Math.hypot(d.x, d.y, d.z);
   if (far < 1e-3) {
     boss.vel = { x: 0, y: 0, z: 0 };
@@ -30,7 +41,8 @@ export function steer(boss, goal, speed, turn) {
   const want = { x: d.x / far, y: d.y / far, z: d.z / far }, now = headingOf(boss);
   const angle = Math.acos(clamp(now.x * want.x + now.y * want.y + now.z * want.z, -1, 1)), max = turn / DEG;
   let dir = want;
-  if (angle > max) {
+  if (angle > max && sharp) dir = swing(now, want, max);
+  else if (angle > max) {
     const f = max / angle;
     dir = { x: now.x + (want.x - now.x) * f, y: now.y + (want.y - now.y) * f, z: now.z + (want.z - now.z) * f };
     dir = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z < 1e-6 ? unit({ x: now.x + 0.1, y: now.y, z: now.z + 0.1 }) : unit(dir);
@@ -45,7 +57,7 @@ export function steer(boss, goal, speed, turn) {
 /** Bleibt auf der Stelle und wendet den Kopf zu einem Punkt. */
 export function face(boss, point, turn = 10) {
   const h = headOf(boss), d = unit({ x: point.x - h.x, y: point.y - h.y, z: point.z - h.z });
-  steer(boss, { x: h.x + d.x, y: h.y + d.y, z: h.z + d.z }, 0.03, turn);
+  steer(boss, { x: h.x + d.x, y: h.y + d.y, z: h.z + d.z }, 0.03, turn, true);
 }
 
 export class Body {

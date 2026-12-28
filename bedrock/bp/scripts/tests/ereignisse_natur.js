@@ -169,9 +169,11 @@ probe("Waldbrand", async ({ ok, equal, player, dimension, at, wait }) => {
   strikeAt(dimension, top);
   equal([blazes().length, heard[0]], [1, "wildfire:start"], "ein Brand beginnt");
   let most = 0;
-  for (let i = 0; i < 70 && !(most >= 5 && leaves() < all * 0.6 && heard.includes("adventure/wildfire")); i++) {
+  for (let i = 0; i < 100 && !(most >= 5 && leaves() < all * 0.6 && heard.includes("adventure/wildfire")); i++) {
     await wait(5);
     most = Math.max(most, flames());
+    // (manchmal verlischt die erste Flamme, ehe sie überspringt: Dann schlägt es noch einmal ein)
+    if (!flames() && !blazes().length && most < 5) strikeAt(dimension, top);
   }
   ok(most >= 5, `höchstens ${most} Flammen`);
   ok(leaves() < all * 0.6, `noch ${leaves()} von ${all} Blättern`);

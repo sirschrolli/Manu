@@ -80,7 +80,8 @@ probe("Himmel wandert mit", async ({ ok, equal, player, dimension, wait }) => {
 
   // eine Wand weit hinter den Sternen (weiter als FAR): Sie verblassen
   const eyes = me.getHeadLocation(), turned = starDirection(index), spot = { x: Math.floor(eyes.x + turned.x * (FAR + 6)), y: Math.floor(eyes.y + turned.y * (FAR + 6)), z: Math.floor(eyes.z + turned.z * (FAR + 6)) };
-  const wall = (block, r) => dimension.runCommand(`fill ${spot.x - r} ${spot.y - 1} ${spot.z - r} ${spot.x + r} ${spot.y} ${spot.z + r} ${block}`).successCount;
+  // (ein Würfel: Eine Platte sähe er von der Seite, wenn die Sterne tief stehen)
+  const wall = (block, r) => dimension.runCommand(`fill ${spot.x - r} ${spot.y - r} ${spot.z - r} ${spot.x + r} ${spot.y + r} ${spot.z + r} ${block}`).successCount;
   // (Der Himmel dreht sich weiter, in zehn Sekunden um drei Grad: darum neu gemessen und breit genug)
   if (wall("stone", 7)) {
     await wait(20);

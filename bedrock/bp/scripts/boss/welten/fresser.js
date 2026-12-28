@@ -23,12 +23,23 @@ const mouth = boss => {
   const h = headOf(boss), d = headingOf(boss);
   return { x: h.x + d.x * 3.6, y: h.y + d.y * 3.6, z: h.z + d.z * 3.6 };
 };
-/** Weiter hinaus darf er nicht: Rund 64 Blöcke um die Mitte hält core/arena.js seine Welt wach (HOLD). Dahinter bliebe er stehen, bis jemand kommt. */
-const EDGE = 54;
-function go(boss, goal, speed, turn) {
-  const h = headOf(boss), c = center(boss);
-  if (flat(h, c) > EDGE) [goal, turn] = [{ x: c.x, y: goal.y, z: c.z }, Math.max(turn, 18)];
-  return steer(boss, goal, speed * (wrath(boss) ? 1.18 : 1), turn);
+/** Weiter hinaus darf er nicht: 56 Blöcke um die Mitte hält core/arena.js seine Welt wach (HOLD), nach allen vier Himmelsrichtungen. Dahinter nähme er keinen Anstoß mehr an und bliebe draußen
+ *  stehen (so geschehen: nach einem Leibhieb, für den ganzen Rest des Kampfs). Bis er mit so viel Grad je Tick umgekehrt ist, vergehen noch bis zu acht Blöcke. */
+const EDGE = 48, BACK = 24;
+/** Fliegt auf `goal` zu. `sharp`: Er wendet wirklich so viel Grad je Tick (body.js) – für alles, wobei er rechtzeitig an einem Ort sein muss. */
+function go(boss, goal, speed, turn, sharp = false) {
+  const h = headOf(boss), c = center(boss), out = Math.max(Math.abs(h.x - c.x), Math.abs(h.z - c.z)) > EDGE;
+  return steer(boss, out ? { x: c.x, y: goal.y, z: c.z } : goal, speed * (wrath(boss) ? 1.18 : 1), out ? Math.max(turn, BACK) : turn, out || sharp);
+}
+/** So schnell muss er sein, um in `ticks` Ticks dort zu sein. */
+const pace = (boss, at, ticks, least) => clamp(dist(headOf(boss), at) / Math.max(1, ticks), least, 2.4);
+/** Fliegt nach `at`, so dass er im Tick `by` des Angriffs dort ist, und bleibt dann dort, den Blick auf `look`. (In Bögen träfe er den Fleck nie genau: Ist er fast da, bleibt er – sonst
+ *  kreiste er mitten im Einsaugen um seinen eigenen Platz.) Gibt zurück, ob er dort ist. */
+function perch(boss, run, at, i, by, look) {
+  run.there = dist(headOf(boss), at) < (run.there ? 9 : 3);
+  if (run.there) face(boss, look, 14);
+  else go(boss, at, pace(boss, at, by - i, 1), 12, true);
+  return run.there;
 }
 const orbit = (boss, angle, up) => ({ x: center(boss).x + Math.cos(angle) * ORBIT, y: center(boss).y + up, z: center(boss).z + Math.sin(angle) * ORBIT });
 const bearing = boss => {
@@ -58,8 +69,8 @@ const bite = art("bite", 72, {
     const c = center(boss);
     if (i < 26) run.at = boss.ground(target.location, 3, 12);
     if (i < 34) {
-      const d = toward(c, run.at, { x: 1, y: 0, z: 0 });
-      go(boss, { x: run.at.x - d.x * 7, y: run.at.y + 15, z: run.at.z - d.z * 7 }, i < 20 ? 1.4 : 0.6, 10);
+      const d = toward(c, run.at, { x: 1, y: 0, z: 0 }), above = { x: run.at.x - d.x * 7, y: run.at.y + 15, z: run.at.z - d.z * 7 };
+      go(boss, above, pace(boss, above, 28 - i, i < 20 ? 1.4 : 0.6), 12, true);
       maw(boss, clamp((i - 14) / 14, 0.2, 1));
       if (i < 26 && i % 6 === 0) fx.ring(boss.dimension, "flame", { ...run.at, y: run.at.y + 0.15 }, 4, { n: 26, ticks: 9, size: 0.26, up: 0.4 });
       if (i === 26) fx.circle(boss.dimension, run.at, 4.2, 14, { color: GLOW });
@@ -67,7 +78,7 @@ const bite = art("bite", 72, {
       return;
     }
     if (i < 44 && !run.done) {
-      const far = go(boss, { ...run.at, y: run.at.y + 1 }, 2.4, 24);
+      const far = go(boss, { ...run.at, y: run.at.y + 1 }, 2.4, 24, true);
       maw(boss, 1);
       if (far > 3.4 && i < 43) return;
       run.done = true;
@@ -89,19 +100,16 @@ const devour = art("devour", 104, {
   },
   tick(boss, target, i, run) {
     const { dimension } = boss, c = center(boss);
-    if (i < 26) {
-      maw(boss, 0.4);
-      return void go(boss, run.at, 1.6, 10);
-    }
+    if (i < 80) perch(boss, run, run.at, i, 26, { ...c, y: c.y + 1.5 });
+    if (i < 26) return void maw(boss, 0.4);
     if (i < 80) {
-      const h = headOf(boss);
-      if (dist(h, run.at) > 3) go(boss, run.at, 1, 14);
-      else face(boss, { ...c, y: c.y + 1.5 }, 14);
       maw(boss, 1);
       const m = mouth(boss), d = headingOf(boss);
       if (i === 28) {
         boss.say("inhale", 4, 1);
-        fx.circle(dimension, boss.ground(m, 2, 12), 6, 52, { color: GLOW });       // hier schnappt er zu
+        // hier schnappt er zu (vielleicht dreht er sich gerade noch: Es zählt, wo sein Rachen steht, wenn er zur Mitte blickt)
+        const s = toward(run.at, c, { x: 1, y: 0, z: 0 });
+        fx.circle(dimension, boss.ground({ x: run.at.x + s.x * 4.4, y: run.at.y, z: run.at.z + s.z * 4.4 }, 2, 12), 6, 52, { color: GLOW });
       }
       if (i % 5 === 0) {
         for (const k of [6, 13]) fx.burst(dimension, "cloud", { x: m.x + d.x * k, y: m.y + d.y * k, z: m.z + d.z * k }, { n: 14, radius: k * 0.5, speed: -k * 0.9, drag: 0, ticks: 10, size: 0.45, color: 0xe8c8b0 });
@@ -187,12 +195,12 @@ const sweep = art("sweep", 118, {
       fx.line(dimension, side ? "glow" : "flame", { x: a.x + s.x, y, z: a.z + s.z }, { x: b.x + s.x, y, z: b.z + s.z }, { n: side ? 40 : 60, ticks: 9, size: side ? 0.22 : 0.4, spread: 0.3, up: 0.3, color: side ? GLOW : undefined });
     }
     if (i < RUN && !run.ready) {                          // weit draußen Anlauf nehmen
-      run.ready = go(boss, on(-far - 14, 5), 1.9, 13) < 6;
+      run.ready = go(boss, on(-far - 10, 5), 1.9, 13, true) < 6;
       return;
     }
     if (along < far && i < 104) {
       if (i < RUN && along > -far - 4) face(boss, on(0), 14);
-      else go(boss, on(Math.max(along + 9, -far + 4)), 1.75, 13);
+      else go(boss, on(Math.max(along + 9, -far + 4)), 1.75, 13, true);
       if (along > -far && !run.loud) {
         run.loud = true;
         boss.say("sweep", 4, 1);
@@ -217,9 +225,7 @@ const breath = art("breath", 124, {
   tick(boss, target, i, run) {
     const c = center(boss), { dimension } = boss;
     if (i < 34) {
-      const perch = { x: c.x - Math.cos(run.angle) * 9, y: c.y + 20, z: c.z - Math.sin(run.angle) * 9 };
-      if (dist(headOf(boss), perch) > 2) go(boss, perch, 1.6, 12);
-      else face(boss, c, 12);
+      perch(boss, run, { x: c.x - Math.cos(run.angle) * 9, y: c.y + 20, z: c.z - Math.sin(run.angle) * 9 }, i, 28, c);
       maw(boss, clamp((i - 14) / 16, 0.2, 1));
       if (i === 16) boss.say("breath", 5, 1);
       if (i > 18 && i % 3 === 0) fx.burst(dimension, "flame", mouth(boss), { n: 10, radius: 0.7, speed: 1.5, size: 0.6 });
@@ -246,10 +252,9 @@ const breath = art("breath", 124, {
 /** Schwerkraftsturz (unter 70 von hundert): Alle schweben empor – Schleichen hält am Boden –, dann kehrt die Schwere mit aller Wucht zurück. */
 const gravity = art("gravity", 100, {
   cooldown: 600, weight: boss => (boss.share < 0.7 ? 1 : 0),
-  tick(boss, target, i) {
-    const c = center(boss), high = { ...c, y: c.y + 26 }, { dimension } = boss;
-    if (i < 66 && dist(headOf(boss), high) > 3) go(boss, high, 1.4, 11);
-    else if (i < 66) face(boss, c, 10);
+  tick(boss, target, i, run) {
+    const c = center(boss), { dimension } = boss;
+    if (i < 66) perch(boss, run, { ...c, y: c.y + 26 }, i, 24, c);
     else leave(boss, 14);
     maw(boss, i > 12 && i < 66 ? 0.8 : 0.2);
     if (i === 12) {
@@ -275,10 +280,9 @@ const gravity = art("gravity", 100, {
 /** Ruf der Welten (bei zwei und einem Drittel): Risse reißen auf, Zerrlinge und Rissjäger springen hervor. */
 const call = art("call", 64, {
   weight: 0,
-  tick(boss, target, i) {
-    const c = center(boss), high = { ...c, y: c.y + 22 }, k = (i - 20) / 9;
-    if (dist(headOf(boss), high) > 3) go(boss, high, 1.4, 11);
-    else face(boss, target.location, 10);
+  tick(boss, target, i, run) {
+    const c = center(boss), k = (i - 20) / 9;
+    perch(boss, run, { ...c, y: c.y + 22 }, i, 20, target.location);
     maw(boss, i > 10 && i < 50 ? 0.9 : 0.2);
     if (i === 10) {
       boss.say("call", 5, 1);
@@ -296,10 +300,9 @@ const call = art("call", 64, {
 /** Zorn (einmal, bei halber Kraft): Der Ring bricht – sein äußerer Rand stürzt ins Nichts. */
 const rage = art("wrath", 70, {
   weight: 0,
-  tick(boss, target, i) {
-    const c = center(boss), high = { ...c, y: c.y + 30 };
-    if (dist(headOf(boss), high) > 3) go(boss, high, 1.5, 11);
-    else face(boss, c, 10);
+  tick(boss, target, i, run) {
+    const c = center(boss);
+    perch(boss, run, { ...c, y: c.y + 30 }, i, 16, c);
     maw(boss, i > 14 && i < 54 ? 1 : 0.3);
     if (i === 16) {
       (boss.data.keep ??= {}).wrath = 1;

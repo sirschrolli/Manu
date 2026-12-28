@@ -1,13 +1,14 @@
 // Der Bauhof: Was der Weltgenerator nicht setzt (Dörfer, Burgen, Buchten, Wachtürme), entsteht in der Nähe eines Spielers – aber nie vor seinen Augen, eins
 // nach dem anderen und ohne vorher Land zum Nachsehen zu laden. Wo er selbst gebaut hat, entsteht nichts mehr. (Der Server hat dieselbe Tickweite wie ein Realm:
 // vier Chunks. Ein simulierter Spieler lädt nicht einmal die – der Bauhof muss mit seinem eigenen Ladegebiet auskommen.)
-import { ItemStack } from "@minecraft/server";
+import { ItemStack, system } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { every, stop } from "../core/time.js";
 import { landAt, tempo } from "../world/climate.js";
 import { foretell } from "../world/grid.js";
 import { watchBuilding, withLoaded } from "../world/load.js";
 import { work } from "../world/pace.js";
+import { calm } from "../world/pulse.js";
 import { cellPlaces, isSettled, placesNear } from "../world/places.js";
 import { prepareUnique } from "../world/plan.js";
 import { chores } from "../world/yard.js";
@@ -35,10 +36,10 @@ function* survey(dimension) {
 
 probe("Bauhof", async ({ ok, player, dimension, at, wait }) => {
   const { me, act } = await player({ name: "Bauherr", mode: "Creative" }), areas = [];
-  const steps = [];
+  const steps = [], when = [];
   watchBuilding(text => {
     if (/^lade kaw_bau/.test(text)) areas.push(text.split(" ").slice(2).map(Number));
-    if (!/^(ebne|forme)/.test(text)) steps.push(text);
+    if (!/^(ebne|forme)/.test(text)) steps.push(text), when.push(system.currentTick);
   });
   tempo.rest = 0;
   await prepareUnique();
@@ -51,7 +52,7 @@ probe("Bauhof", async ({ ok, player, dimension, at, wait }) => {
     const told = await work(landAt(dimension, wx, wz), "Höhe");
     const standing = () => [...cellPlaces("overworld", cx, cz)].find(place => place.kind === kind && place.standing), z = (box.z0 + box.z1) / 2;
     // zu nah: Er steht dreißig Blöcke davor, nichts geschieht
-    steps.length = 0;
+    steps.length = when.length = 0;
     const done = isSettled("overworld", cx, cz);
     me.teleport({ x: box.x0 - 30, y: 200, z });
     await wait(300);
@@ -60,17 +61,34 @@ probe("Bauhof", async ({ ok, player, dimension, at, wait }) => {
     // hundert Blöcke weit weg: Jetzt entsteht es
     areas.length = 0;
     me.teleport({ x: box.x0 - 100, y: 200, z });
-    let ticks = 0;
+    const from = system.currentTick;
+    let ticks = 0, uneasy = 0;
     // (ist das Feld erledigt und nichts steht, passte es nicht)
     // (Versprochenes geht vor: Kommen ringsum erst ein Dorf, eine Insel und ein Hort an die Reihe, wartet eine Burg auch einmal zwei, drei Minuten)
-    for (; ticks < 5400 && !standing() && (done || !isSettled("overworld", cx, cz)); ticks += 10) await wait(10);
+    // (kommt der Server nicht mit, ruht der Bauhof nach jedem Bau bis zu zwei Minuten und wartet dann noch drei auf einen ruhigen Augenblick: Das ist dann kein Fehler)
+    for (; ticks < 5400 && !standing() && (done || !isSettled("overworld", cx, cz)); ticks += 10) {
+      await wait(10);
+      if (!calm()) uneasy += 10;
+      // (entstand nebenan inzwischen ein Dorf, rückt die Burg vielleicht zweihundert Blöcke weiter: Dann muss er mit, sonst ist er zu weit weg, und niemand baut)
+      if (ticks % 400 || done) continue;
+      const now = (await work(chores("overworld", cx, cz), "Nachsehen")).find(j => j.kinds[0] === kind)?.box;
+      if (now && Math.hypot(now.x0 - box.x0, now.z0 - box.z0) > 30 && now.x0 - 100 !== Math.round(me.location.x)) {
+        say(`${kind} rückte nach ${now.x0},${now.z0}`);
+        me.teleport({ x: now.x0 - 100, y: 200, z: (now.z0 + now.z1) / 2 });
+      }
+    }
     const place = standing();
     const chunks = areas.map(([x0, z0, x1, z1]) => ((x1 >> 4) - (x0 >> 4) + 1) * ((z1 >> 4) - (z0 >> 4) + 1));
     say(`${kind}: ${place ? `steht nach ${(ticks / 20).toFixed(0)} s bei ${place.x},${place.y},${place.z}, vorhergesagt ${wx},${told?.y + 1},${wz} (${told?.biome.split(":")[1]})` : `kam nicht (Feld erledigt: ${isSettled("overworld", cx, cz)})`}; geladen: ${chunks.join(" + ") || "nichts"} Chunks${place ? "" : `; vorher ${done ? "schon erledigt" : "offen"}; ${steps.slice(-8).join(" / ")}`}`);
+    // (blieb etwas hängen? Dann die Schritte, vor denen es am längsten dauerte – gerechnet ab dem Augenblick, in dem er weit genug weg war)
+    if (!place && !isSettled("overworld", cx, cz)) {
+      const slow = steps.map((text, i) => [when[i] - Math.max(from, when[i - 1] ?? from), when[i] - from, text]).filter(([took]) => took > 60).slice(0, 14);
+      console.warn(`[KAW] MESS ${kind}, wo es stockte: ${slow.map(([took, tick, text]) => `${tick}t nach ${took}t: ${text.slice(0, 70)}`).join(" | ")}; zuletzt bei ${(when.at(-1) ?? from) - from}t von ${system.currentTick - from}t, davon unruhig ${uneasy}t`);
+    }
     // (Buchten und Wachtürme dürfen ausfallen, wenn das Land nicht passt)
-    if (/village|castle/.test(kind)) ok(place, `${kind} steht`);
+    if (/village|castle/.test(kind) && (place || uneasy < ticks * 0.2)) ok(place, `${kind} steht (unruhig ${uneasy} von ${ticks} Ticks)`);
     // (hat die Geschichte ihm genau dieses Dorf als Ziel genannt, ist es versprochen und darf näher bei ihm entstehen)
-    if (place && !asked.has(place.id)) ok(away(place.box, box.x0 - 100, z) >= 72, `${kind}: ${away(place.box, box.x0 - 100, z).toFixed(0)} Blöcke von ihm entfernt`);
+    if (place && !asked.has(place.id)) ok(away(place.box, me.location.x, me.location.z) >= 72, `${kind}: ${away(place.box, me.location.x, me.location.z).toFixed(0)} Blöcke von ihm entfernt`);
   }
   // Wo jemand gebaut hat, baut niemand
   const village = await work((function* () {
@@ -102,4 +120,4 @@ probe("Bauhof", async ({ ok, player, dimension, at, wait }) => {
   stop(heed);
   watchBuilding(undefined);
   me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
-}, { seconds: 640 });
+}, { seconds: 960 });

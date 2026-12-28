@@ -1,7 +1,7 @@
 // Wer einen Boss ruft, behält ihn; wer sich im Kampf verirrt, kommt zurück; und wenn niemand mehr kämpft: Heimkehr, Einschlafen, Heilen, seine Diener. Teil der Klasse Boss
 // (boss.js).
 import { emit } from "../../core/bus.js";
-import { report } from "../../core/time.js";
+import { report, trail } from "../../core/time.js";
 import { flat } from "../../core/vec.js";
 import { hideBar } from "./bar.js";
 import { fighter, middle } from "./foes.js";
@@ -18,6 +18,8 @@ export const ALONE = 3600;
 /** Verirrt (`astray`): so weit neben seinem Kampfplatz; so tief unter ihm und seinem Gegner, wenn er so lange (Ticks) keine Höhe gewinnt; im Abgrund gleich, auch wenn er schon
  *  steigt. */
 const WIDE = 12, BELOW = 6, LATE = 160, ABYSS = 24, SOON = 40;
+/** Erstarrt (`numb`): So lange (Ticks) rührte er sich in der Luft oder im Wasser nicht von der Stelle, obwohl er wollte, und so weit (Blöcke) ist kein Spieler. */
+const NUMB = 40, REMOTE = 40;
 
 /** So tief darf er unter seinem Platz sein, ohne dass es ihn wundert. */
 const deepOf = boss => (typeof boss.def.deep === "function" ? boss.def.deep(boss) : boss.def.deep ?? BELOW);
@@ -35,12 +37,26 @@ function foothold(boss) {
 
 export const HOMING = {
   /**
+   * Ist er erstarrt? Die Welt tickt nur ein paar Chunks um jeden Spieler und um das, was arena.js wach hält. Wer weiter hinausfliegt, nimmt keinen Anstoß mehr an und hinge dort, bis jemand
+   * kommt – über dem Nichts also für immer. (Wird mit `astray` alle zehn Ticks gefragt.)
+   */
+  get numb() {
+    const { pos, vel, stood } = this;
+    this.stood = pos;
+    if (this.mode === "ground" || !stood || Math.hypot(pos.x - stood.x, pos.y - stood.y, pos.z - stood.z) > 0.01) this.stiff = 0;
+    else if (Math.hypot(vel.x, vel.y, vel.z) > 0.15) this.stiff += 10;
+    if (this.stiff < NUMB || this.dimension.getPlayers({ location: pos, maxDistance: REMOTE }).length) return false;
+    trail.note?.(`${this.name} war erstarrt, ${Math.round(flat(pos, this.home))} Blöcke neben seinem Platz`);
+    return true;
+  },
+  /**
    * Hat er sich verirrt? Er ist ins Nichts gestürzt, weit neben seinen Kampfplatz geraten, oder er steckt unter ihm fest: unter einer schwebenden Insel, am Fuß einer Klippe, wohin er
    * einem Gegner nachsprang, der längst wieder oben ist. Wer dort unten noch jemanden vor sich hat, kämpft da weiter; wer Höhe gewinnt, findet selbst zurück. In Java prüft
    * das jeder Hüter für sich (`keepInArena` …), hier gilt es für alle. `def.deep`: So tief taucht er von sich aus.
    */
   get astray() {
-    const { pos, home, def, target } = this, deep = deepOf(this), far = flat(pos, home);
+    const { pos, home, def, target, numb } = this, deep = deepOf(this), far = flat(pos, home);
+    if (numb) return true;
     if (pos.y < Math.min(this.dimension.heightRange.min + 2, home.y - 1)) return true;
     // (ein Drache fliegt von so weit her selbst heim)
     if (far > Math.max(this.reach, def.leash ?? 0) + WIDE && !(def.flies && this.state === "returning" && this.stateTicks < 600)) return true;
@@ -60,7 +76,7 @@ export const HOMING = {
     if (!dimension.isChunkLoaded(this.home)) return;                         // (dort ist noch kein Land, er fragt gleich wieder)
     if (this.attack) this.endAttack();
     this.depth = this.recoil = this.detour = undefined;
-    this.blocked = this.lonely = 0;
+    this.blocked = this.lonely = this.stiff = 0;
     if (def.comeBack) def.comeBack(this);
     else {
       const at = foothold(this), high = def.flies ? 26 : this.flying ? 10 : 0;

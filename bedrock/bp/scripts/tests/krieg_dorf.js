@@ -33,7 +33,8 @@ probe("Dorf: Wachen, Söldner, Tafel, Fahne", async ({ ok, player, dimension, wa
     };
     const guards = all.filter(f => f.side.guard && !f.me.hall), halls = boards("mercenary_board"), posters = boards("wanted_board"), men = halls.flatMap(at => mercenariesAt(dimension, at));
     say(place.id, place.spec.name, { Zustand: place.entry.s, Wachen: guards.map(f => [f.me.t, f.me.name, f.me.guard, f.me.m]), Söldnertafeln: halls.length, Söldner: men.map(f => [f.me.t, f.me.r, f.me.guardName]), Steckbrieftafeln: posters.length });
-    ok(guards.length >= 1 && guards.some(f => f.me.m === PATROL) && guards.every(f => (f.me.m === PATROL || f.me.m === HOLD) && f.me.guard.length > 1), "keine Wache auf Streife oder auf ihrem Turm");
+    // (ein Weiler hat vielleicht nur einen, und der steht auf seinem Turm)
+    ok(guards.length >= 1 && (guards.length < 2 || guards.some(f => f.me.m === PATROL)) && guards.every(f => (f.me.m === PATROL || f.me.m === HOLD) && f.me.guard.length > 1), "keine Wache auf Streife oder auf ihrem Turm");
     // (nicht jeder Weiler ist groß genug für ein Söldnerhaus)
     ok(halls.length ? men.length >= 1 && men.length <= 3 * halls.length : /weiler/.test(place.spec.name), `${halls.length} Söldnertafeln, ${men.length} Söldner in ${place.spec.name}`);
     ok(posters.length >= 1 && offers(dimension, posters[0]).length >= 1, "keine Steckbriefe");

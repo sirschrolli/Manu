@@ -88,9 +88,10 @@ probe("Blöcke: Türen und Geheimnisse", async ({ ok, equal, player, dimension: 
   equal([state(d, at, "kaw:open"), state(d, spot(at, 0, 1), "kaw:open")], [true, true], "Tür offen, beide Hälften");
   await act("interactBlock", spot(at, 0, 1), "North"); await wait(5);
   equal(state(d, at, "kaw:open"), false, "oben angetippt schließt sie");
-  put(d, spot(at, 1), "minecraft:redstone_block"); await wait(8);
+  // (meist nach drei Ticks; erfährt sie nichts davon, sieht sie selbst nach, siehe „Türen am Strom“)
+  put(d, spot(at, 1), "minecraft:redstone_block"); await wait(30);
   equal(state(d, at, "kaw:open"), true, "Redstone öffnet");
-  d.setBlockType(spot(at, 1), "minecraft:air"); await wait(8);
+  d.setBlockType(spot(at, 1), "minecraft:air"); await wait(30);
   equal(state(d, at, "kaw:open"), false, "und schließt wieder");
   hold(me, K + "shadow_door", 1); await act("useOnBlock", 0, spot(at, state(d, at, "kaw:hinge") === "left" ? -1 : 1, -1), "Up"); await wait(5);
   const twin = spot(at, state(d, at, "kaw:hinge") === "left" ? -1 : 1);
@@ -108,6 +109,69 @@ probe("Blöcke: Türen und Geheimnisse", async ({ ok, equal, player, dimension: 
   await wait(20); await act("interactBlock", spot(at, -3), "North"); await wait(20);
   equal([state(d, spot(at, -5, 1), "kaw:open"), id(d, spot(at, -4, 0, 2))], [false, "air"], "noch einmal: wieder zu");
 }, { seconds: 70 });
+
+// Das Spiel meldet einer Tür ihren Strom nicht immer (blocks/doors.js): kurz angetippt, von Hand bewegt, ein Draht, der nur vorbeiführt
+probe("Blöcke: Türen am Strom", async ({ ok, equal, player, dimension: d, at, wait }) => {
+  const { me, act } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 2.5 } }), took = { auf: [], zu: [], kurz: [] };
+  const until = async (here, open) => {
+    for (let n = 0; n < 60; n++) {
+      if (state(d, here, "kaw:open") === open) return n;
+      await wait(1);
+    }
+    return 60;
+  };
+  for (const dx of [-6, 0, 7]) {
+    const here = spot(at, dx), power = spot(at, dx + 1), touch = async part => { await act("interactBlock", spot(here, 0, part), "North"); await wait(5); };
+    me.teleport({ x: here.x + 0.5, y: here.y, z: here.z - 2.5 });
+    await act("lookAt", { x: here.x + 0.5, y: here.y + 1, z: here.z + 0.5 });
+    await wait(4);
+    hold(me, K + "shadow_door", 2);
+    await act("useOnBlock", 0, spot(here, 0, -1), "Up");
+    await wait(5);
+    hold(me);
+    for (let i = 0; i < 8; i++) {
+      // von Hand auf und zu, dann Strom, und nach einer Weile keiner mehr
+      await touch(0);
+      await touch(1);
+      put(d, power, "minecraft:redstone_block");
+      took.auf.push(await until(here, true));
+      await wait(25);
+      equal(state(d, here, "kaw:open"), true, "mit Strom bleibt sie offen");
+      d.setBlockType(power, "minecraft:air");
+      took.zu.push(await until(here, false));
+      await wait(15);
+      // nur ganz kurz Strom
+      put(d, power, "minecraft:redstone_block");
+      await until(here, true);
+      d.setBlockType(power, "minecraft:air");
+      took.kurz.push(await until(here, false));
+      await wait(15);
+    }
+    // Von Hand geschlossen bleibt sie zu, auch wenn der Strom noch da ist und wenn er geht
+    put(d, power, "minecraft:redstone_block");
+    await until(here, true);
+    await wait(20);
+    await touch(0);
+    await wait(30);
+    const shut = state(d, here, "kaw:open");
+    d.setBlockType(power, "minecraft:air");
+    await wait(30);
+    equal([shut, state(d, here, "kaw:open")], [false, false], "von Hand geschlossen bleibt sie zu");
+    // Ein Draht, der hinter ihr vorbeiführt, gilt ihr nicht
+    for (let x = -2; x <= 2; x++) put(d, spot(here, x, 0, 1), "minecraft:redstone_wire");
+    put(d, spot(here, 3, 0, 1), "minecraft:redstone_block");
+    await wait(40);
+    equal([d.getBlock(spot(here, 0, 0, 1)).getRedstonePower() > 0, state(d, here, "kaw:open")], [true, false], "ein Draht, der nur vorbeiführt, öffnet sie nicht");
+    for (let x = -2; x <= 3; x++) d.setBlockType(spot(here, x, 0, 1), "minecraft:air");
+    await wait(10);
+    d.setBlockType(here, "minecraft:air");
+    await wait(5);
+  }
+  sweep(d);
+  console.warn(`[KAW] MESSUNG Türen am Strom: auf nach ${took.auf.join(" ")}, zu nach ${took.zu.join(" ")}, nach kurzem Strom zu nach ${took.kurz.join(" ")} Ticks`);
+  ok(Math.max(...took.auf) < 30, `geht erst nach ${Math.max(...took.auf)} Ticks auf`);
+  ok(Math.max(...took.zu, ...took.kurz) < 30, `geht erst nach ${Math.max(...took.zu, ...took.kurz)} Ticks zu`);
+}, { seconds: 200 });
 
 probe("Blöcke: wachsen", async ({ ok, equal, player, dimension: d, at, wait }) => {
   const { me, act } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 2.5 } });

@@ -107,8 +107,9 @@ async function journey({ ok, player, wait }, { realm, kind, core }) {
 /**
  * Ein Hort in seinem echten Bauwerk: hinreisen, es entsteht, der Hort liegt richtig, der Boss erwacht (in seiner Kampfwelt, wo er eine hat), er kämpft, und wer
  * verliert, steht wieder am Hort. `step`: von hier aus weckt ihn der Spieler (Blöcke vom Block des Horts), `floats`: er schwebt, unter ihm muss kein Boden sein.
+ * `extra(t, { foe, me, body })`: was nach dem freien Kampf noch zu sehen ist.
  */
-export async function site(t, boss, { realm, kind, core: name, step = [3, 1, 3], floats = false, seconds = 14 }) {
+export async function site(t, boss, { realm, kind, core: name, step = [3, 1, 3], floats = false, seconds = 14, extra }) {
   const { ok, wait } = t, trip = await journey(t, { realm, kind, core: name });
   if (!trip) return;
   const { me, body, dimension, mark } = trip, core = () => dimension.getBlock(mark), id = `${dimension.id}|${mark.x},${mark.y},${mark.z}`;
@@ -138,6 +139,7 @@ export async function site(t, boss, { realm, kind, core: name, step = [3, 1, 3],
   ok(!inside || inside.isAir || inside.isLiquid || !/stone|deepslate|basalt|marble|netherrack|dirt|soul|sand|gravel|nylium|log|brick/.test(inside.typeId), `${boss}: steckt in ${inside?.typeId}`);
   console.warn(`[KAW] ${kind}: ${boss} kämpft in ${foe.dimension.id.replace(OWN, "")}, Boden ${floor === undefined ? "keiner" : (floor - foe.home.y).toFixed(1)}, Spieler ${far.toFixed(0)} entfernt, dort ${inside?.typeId}`);
   await brawl(t, foe, me, async () => {}, body, { seconds, walk: false, least: 2 });
+  if (foe.valid && foe.fighting) await extra?.(t, { foe, me, body });
   // … und wer ins Bodenlose stürzt, steht gleich wieder an seinem Platz (boss/core/home.js)
   for (let i = 0; i < 80 && foe.valid && (foe.scene || foe.transition > 0); i++) await wait(5);
   if (foe.valid && foe.fighting) {
