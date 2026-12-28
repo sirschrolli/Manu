@@ -2,7 +2,7 @@
 import { EnchantmentType, ItemStack, world } from "@minecraft/server";
 import { answers, probe } from "./lib/probe.js";
 import { bot } from "./lib/bot.js";
-import { playing } from "../craft/play.js";
+import { playing, quit } from "../craft/play.js";
 import { set as choose } from "../hero/settings.js";
 import { countOf, give } from "../craft/bag.js";
 import { choices, curse, liftPrice } from "../craft/curses.js";
@@ -11,10 +11,11 @@ import { outfit, outfitStats, refit, spellShare, strength, strikeBonus } from ".
 import { windowOf, windowStack } from "../craft/glass.js";
 import { curseOf, forgeOf, isArmor, isWeapon, magicOf, materials, runeOf } from "../craft/pieces.js";
 import { inscribe } from "../craft/runes.js";
-import { gradeOf, setGrade } from "../craft/smith.js";
+import { BEST_HALF, GOOD_HALF, gradeOf, setGrade } from "../craft/smith.js";
 import { redeem, stamp } from "../craft/stamps.js";
 import { dishOnCard } from "../craft/kitchen.js";
 import { stat } from "../core/stats.js";
+import { watchTexts } from "../core/text.js";
 import { ask, on } from "../core/bus.js";
 import { armorOf } from "../core/attributes.js";
 import { total } from "../core/coins.js";
@@ -28,6 +29,7 @@ const lore = stack => JSON.stringify(stack.getRawLore());
 probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
   // Rechnen
   equal([3, 4, 6, 8, 10].map(gradeOf), [0, 1, 2, 3, 4], "Güte aus Schlägen");
+  ok([GOOD_HALF, BEST_HALF].every(half => half.length === 5 && half.every((w, i) => !i || w < 0.9 * half[i - 1])), "Zone und goldene Mitte werden mit jedem Schlag sichtbar schmaler");
   const s = id => new ItemStack(id), feats = [];
   on("feat", ({ id }) => feats.push(id.replace(/^\w+\//, "")));
   equal([spellShare(0), Math.round(spellShare(16) * 1000), Math.round(spellShare(16, 0) * 1000)], [0, 267, -1778], "Schutzzauber wirken 1,15-mal so stark, unter toter Magie gar nicht");
@@ -82,6 +84,23 @@ probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(forgeOf(bag.getItem(3)) >= 2, `auch als Textzeile: Güte ${forgeOf(bag.getItem(3))}`);
   ok(pace < 2.5 && asText > 7, `Nachrichten je Sekunde: als Bild ${pace.toFixed(1)}, als Textzeile ${asText.toFixed(1)}`);
   console.warn(`[KAW] SPIEL Schmieden: ${pace.toFixed(2)} Nachrichten je Sekunde als Bild, ${asText.toFixed(2)} als Textzeile`);
+  // aufgehört: Das Material liegt gleich im Feuer und ist fort (Java 1.1.2); ohne Material fängt er gar nicht an
+  const iron = () => countOf(me, x => x.typeId === "minecraft:iron_ingot"), told = [];
+  watchTexts((who, kind, text) => who.id === me.id && told.push(JSON.stringify(text)));
+  bag.setItem(3, s("minecraft:iron_sword"));
+  give(me, "minecraft:iron_ingot", 1);
+  await wait(20);
+  await tap(anvil, 3);
+  equal([playing(me), iron()], [true, 0], "Der Barren liegt nicht gleich im Feuer");
+  await wait(20);
+  quit(me);
+  await wait(4);
+  equal([playing(me), iron(), forgeOf(bag.getItem(3)) ?? 0], [false, 0, 0], "Aufgehört: Barren zurück oder Stück geschmiedet");
+  ok(told.some(text => text.includes("smithing_anvil.wasted")), "Niemand sagt ihm, dass das Material verloren ist");
+  await wait(20);
+  await tap(anvil, 3);
+  ok(!playing(me) && told.some(text => text.includes("smithing_anvil.material")), "Ohne Material geht es trotzdem los");
+  watchTexts(undefined);
   bag.setItem(3, undefined);
   give(me, "minecraft:iron_ingot", 1);
 
