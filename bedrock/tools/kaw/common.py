@@ -675,7 +675,7 @@ class Context:
             (pack / "contents.json").unlink(missing_ok=True)
             names = sorted(f.relative_to(pack).as_posix() for f in pack.rglob("*") if f.is_file() and f.suffix != ".md")
             (pack / "contents.json").write_text(json.dumps({"content": [{"path": name} for name in names]}, separators=(",", ":")), encoding="utf-8")
-        target = self.out / f"KingdomsAtWar-Bedrock-{version}.mcaddon"
+        target = self.out / f"KingdomsAtWar-Bedrock-Addon-{version}.mcaddon"
         with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
             for pack, name in ((self.bp, "KingdomsAtWar_BP"), (self.rp, "KingdomsAtWar_RP")):
                 for file in sorted(pack.rglob("*")):

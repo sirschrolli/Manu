@@ -5,8 +5,6 @@ import io.github.sirschrolli.kingdomsatwar.entity.creature.CavePace;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.Taming;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.kobold.Kobold;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.kobold.KoboldBurrows;
-import io.github.sirschrolli.kingdomsatwar.entity.creature.mimic.Mimic;
-import io.github.sirschrolli.kingdomsatwar.entity.creature.mimic.MimicLairs;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.wild.HouseCat;
 import io.github.sirschrolli.kingdomsatwar.registry.Legends;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
@@ -21,7 +19,6 @@ import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -38,7 +35,7 @@ import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-/** Tests zu Version 1.1, Wesen: Der Kobold rennt immer davon; er und die Mimik begegnen einem unter Tage öfter; Zähmen ist schwerer. */
+/** Tests zu Version 1.1, Wesen: Der Kobold rennt immer davon und begegnet einem unter Tage öfter; Zähmen ist schwerer. */
 final class Fix11WesenGameTests {
     private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
 
@@ -50,8 +47,6 @@ final class Fix11WesenGameTests {
             ModGameTests.TEST_FUNCTIONS.register("fix11_kobold_emerges", () -> Fix11WesenGameTests::koboldEmerges);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CAVE_PACE =
             ModGameTests.TEST_FUNCTIONS.register("fix11_cave_pace", () -> Fix11WesenGameTests::cavePace);
-    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MIMIC_LURKS =
-            ModGameTests.TEST_FUNCTIONS.register("fix11_mimic_lurks", () -> Fix11WesenGameTests::mimicLurks);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TAMING_ODDS =
             ModGameTests.TEST_FUNCTIONS.register("fix11_taming_odds", () -> Fix11WesenGameTests::tamingOdds);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TAMING_CAT =
@@ -66,7 +61,7 @@ final class Fix11WesenGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(KOBOLD_RUN, KOBOLD_TUNNEL, KOBOLD_EMERGES, CAVE_PACE, MIMIC_LURKS, TAMING_ODDS, TAMING_CAT, TAMING_HORSE, TAMING_NAUTILUS)) {
+        for (var test : List.of(KOBOLD_RUN, KOBOLD_TUNNEL, KOBOLD_EMERGES, CAVE_PACE, TAMING_ODDS, TAMING_CAT, TAMING_HORSE, TAMING_NAUTILUS)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     // (viel Zeit: Im großen Lauf rechnet das Licht der Gänge den Ticks hinterher; wer fertig ist, wartet nicht)
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 6000, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
@@ -77,7 +72,7 @@ final class Fix11WesenGameTests {
     // Hilfen
     // =====================================================================================
 
-    private static ServerPlayer player(GameTestHelper helper, String name, Vec3 at, float yaw) {
+    static ServerPlayer player(GameTestHelper helper, String name, Vec3 at, float yaw) {
         ServerPlayer player = MageGameTests.survivalPlayer(helper, name, new io.netty.channel.embedded.EmbeddedChannel[1], 0);
         player.connection.markClientLoaded();
         player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
@@ -88,7 +83,7 @@ final class Fix11WesenGameTests {
         return player;
     }
 
-    private static void leave(ServerPlayer player) {
+    static void leave(ServerPlayer player) {
         if (player.level().getServer().getPlayerList().getPlayer(player.getUUID()) != null) {
             player.level().getServer().getPlayerList().remove(player);
         }
@@ -295,12 +290,10 @@ final class Fix11WesenGameTests {
         return seconds / 60.0 / met;
     }
 
-    /** Unter Tage taucht gut alle vier Minuten ein Kobold auf, alle acht steht eine Mimik da; wer stehen bleibt oder oben ist, hat Ruhe. */
+    /** Unter Tage taucht gut alle vier Minuten ein Kobold auf; wer stehen bleibt oder oben ist, hat Ruhe. */
     private static void cavePace(GameTestHelper helper) {
         double kobold = minutesBetween(KoboldBurrows.pace());
         helper.assertTrue(kobold > 3.0 && kobold < 5.0, "ein Kobold alle " + kobold + " Minuten statt alle vier");
-        double mimic = minutesBetween(MimicLairs.pace());
-        helper.assertTrue(mimic > 6.5 && mimic < 10.0, "eine Mimik alle " + mimic + " Minuten statt alle acht");
         RandomSource random = RandomSource.create(5L);
         CavePace still = KoboldBurrows.pace();
         CavePace above = KoboldBurrows.pace();
@@ -370,38 +363,6 @@ final class Fix11WesenGameTests {
                     helper.assertTrue(farthest[0] > 5.0, "im schmalen Gang rennt er nicht davon (nach zweieinhalb Sekunden höchstens "
                             + farthest[0] + " Blöcke weit)");
                     kobold.discard();
-                    leave(player);
-                })
-                .thenSucceed();
-    }
-
-    /** In einem Gang steht die Mimik als Truhe am Ende, mit dem Rücken zur Wand, wo der Spieler nicht hinsieht – und daneben keine zweite. */
-    private static void mimicLurks(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        ServerPlayer player = corridor(helper, "test-mimic-lurks");
-        BlockPos end = helper.absolutePos(new BlockPos(7, 1, 4));
-        Mimic[] mimic = {null};
-        helper.startSequence()
-                .thenIdle(20)
-                .thenWaitUntil(() -> helper.assertTrue(level.getBrightness(LightLayer.SKY, end) == 0, "im Gang ist es noch hell"))
-                .thenWaitUntil(() -> {
-                    mimic[0] = mimic[0] != null ? mimic[0] : MimicLairs.lurk(player, 6.0, 3, 7);
-                    helper.assertTrue(mimic[0] != null, "es findet sich kein Platz für eine Mimik");
-                })
-                .thenExecute(() -> {
-                    helper.assertTrue(mimic[0].isDisguised() && end.equals(mimic[0].blockPosition()),
-                            "sie steht nicht als Truhe am Ende des Gangs, sondern bei " + mimic[0].blockPosition() + " statt " + end);
-                    helper.assertTrue(Math.abs(Mth.wrapDegrees(mimic[0].getYRot() - 90.0f)) < 1.0f,
-                            "sie steht nicht mit dem Rücken zur Wand (" + mimic[0].getYRot() + " Grad)");
-                    helper.assertTrue(MimicLairs.lurk(player, 6.0, 3, 7) == null, "neben einer Mimik lauert gleich die nächste");
-                    mimic[0].discard();
-                    helper.setBlock(new BlockPos(6, 1, 4), Blocks.TORCH);
-                })
-                .thenWaitUntil(() -> helper.assertTrue(level.getBrightness(LightLayer.BLOCK, end) > 7, "die Fackel leuchtet nicht"))
-                .thenExecute(() -> {
-                    for (int i = 0; i < 20; i++) {
-                        helper.assertTrue(MimicLairs.lurk(player, 6.0, 3, 7) == null, "eine Mimik taucht mitten im Hellen auf");
-                    }
                     leave(player);
                 })
                 .thenSucceed();

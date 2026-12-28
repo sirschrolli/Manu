@@ -14,6 +14,13 @@ Der alte Abschnitt ist fort, seine Punkte weiß ich nicht mehr einzeln. Neu gese
 - Gesehen und mit Absicht geblieben: gefüllte Fünfsterne (`block/temple/symbol_star`, `mob_effect/star_stride`, Bewertungssterne in Angel- und Küchenbuch, Sternbonbon, Sternfrucht, Seestern, Sternanis-Kekse), das Wurfnetz des Gladiators (`entity/ventor/net`, runde Maschen mit zwei dicken Hauptseilen) und der Zauberring (`entity/spell/ring`, vier dünne Speichen).
 - `glass/WindowPattern.java`: Die Kommentare nennen noch „Kreuz: lateinisch“ und „gevierter Schild mit goldenem Kreuz“. Die Bilder zeigen längst einen Baum und einen Schrägbalken.
 
+## Beim Abgleich mit Bedrock gefunden (28.12.)
+- Erledigt für 1.1.3: schleichend der ganze Stapel in Braukessel und Feldküche, Fang aus der Falle mit etwas in der Hand (`event/SneakUse`), Ansicht und Grundriss eigener Baupläne spiegelverkehrt (`architect/PlanScan`), Dampf neben dem Topf (`kitchen/KitchenStationBlock`), Punkteanzeige
+  über dem Kohl (`client/kitchen/StirGame`), Siebenstern unter den Erzmagiern und auf dem Zauberrad, Blitzzeichen am Magietisch wie eine Rune (`tools/magic_textures.py`).
+- **Merksatz:** Eine Probe, die `BlockState.useItemOn` ruft, geht am Spiel vorbei. Schleichend mit etwas in der Hand überspringt Minecraft den Block; das sieht nur, wer über `player.gameMode.useItemOn` klickt.
+- Acht Fortschritte teilen sich mit einem anderen den Namen („Vom Himmel gefallen“, „Spieglein, Spieglein“, „Ruhe in Frieden“, „Halali“, „Feinschmecker“); in Bedrock heißen sie verschieden (M_geschichte.md, Nr. 6).
+- Lauf im Rucksack: Die Parole eines Gefangenen stapelt in Java, in Bedrock nicht (ohne Folgen).
+
 ## Proben, die auf langsamen Rechnern umfielen (behoben am 28.12. für 1.1.1)
 `fix11_lit_spawners`, `realm_chorus_maw`, `volcano_site` und `triton_defends` warten jetzt auf das, was nebenher gerechnet wird, oder versuchen es noch einmal. **Merksatz:** Der Testserver lässt seine Ticks rennen, Licht und Chunks rechnet er nebenher. Wer darauf wartet, nimmt
 `ModGameTests.awaitLoading(…)` in einem `thenWaitUntil` und zählt keine Ticks.

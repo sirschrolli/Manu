@@ -20,7 +20,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -293,7 +292,7 @@ public final class SiegeCrew {
         LivingEntity best = null;
         double bestDist = Double.MAX_VALUE;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, weapon.getBoundingBox().inflate(reach, 24.0, reach),
-                e -> e.isAlive() && e instanceof Enemy && !(e instanceof Creeper) && !crew.isAlliedTo(e) && crew.canAttack(e))) {
+                e -> e.isAlive() && e instanceof Enemy && !crew.isAlliedTo(e) && crew.canAttack(e))) {
             double d = e.distanceToSqr(weapon);
             if (d < bestDist && inRange(level, weapon, e.position())) {
                 best = e;

@@ -391,7 +391,6 @@ public final class ModWorldgen {
     public static final ResourceKey<BiomeModifier> CAVE_TROLL_SPAWNS = spawnModifier("add_cave_troll_spawns");
     public static final ResourceKey<BiomeModifier> LINDWORM_SPAWNS = spawnModifier("add_lindworm_spawns");
     public static final ResourceKey<BiomeModifier> BASILISK_SPAWNS = spawnModifier("add_basilisk_spawns");
-    public static final ResourceKey<BiomeModifier> MIMIC_SPAWNS = spawnModifier("add_mimic_spawns");
     public static final ResourceKey<BiomeModifier> KOBOLD_SPAWNS = spawnModifier("add_kobold_spawns");
     public static final ResourceKey<BiomeModifier> YETI_SPAWNS = spawnModifier("add_yeti_spawns");
     public static final ResourceKey<BiomeModifier> MAMMOTH_SPAWNS = spawnModifier("add_mammoth_spawns");
@@ -579,10 +578,7 @@ public final class ModWorldgen {
         // der Basilisk (3.4.0): tief in den Tropfsteinhöhlen, selten (die Spawnregel verlangt Tiefe und Abstand zum nächsten)
         context.register(BASILISK_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_BASILISKS,
                 io.github.sirschrolli.kingdomsatwar.registry.Legends.BASILISK.get(), 4, 1, 1));
-        // die Mimik (3.4.1): als Truhe in dunklen Höhlen (die Spawnregel verlangt Tiefe, Dunkel und Abstand zur nächsten); seit 1.1 fünfmal so
-        // oft, die meisten kommen aber aus MimicLairs
-        context.register(MIMIC_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_MIMICS,
-                io.github.sirschrolli.kingdomsatwar.registry.Legends.MIMIC.get(), 15, 1, 1));
+        // (die Mimik erscheint seit 1.1.4 nicht mehr von selbst: Sie lauert nur in Bauwerken, wo eine Truhe steht, siehe MimicLairs)
         // der Kobold (3.4.2): in dunklen Höhlen, einzeln oder zu zweit (die Spawnregel verlangt Tiefe und Dunkel und begrenzt die Zahl); seit
         // 1.1 viermal so oft, die meisten kommen aus KoboldBurrows
         context.register(KOBOLD_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_KOBOLDS,

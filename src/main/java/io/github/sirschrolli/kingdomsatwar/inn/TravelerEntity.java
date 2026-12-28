@@ -52,6 +52,7 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -168,6 +169,12 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(0, new io.github.sirschrolli.kingdomsatwar.entity.soldier.DodgeFuseGoal(this, 0.85) {
+            @Override
+            public boolean canUse() {
+                return TravelerEntity.this.isEmployed() && super.canUse();
+            }
+        });
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 0.8, true) {
             @Override
             public boolean canUse() {
@@ -459,10 +466,10 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader {
         this.depart();
     }
 
-    /** Ein Gegner, gegen den der Söldner für seinen Herrn kämpft: nie ein Spieler, kein Bewohner, kein zahmes Tier, kein Creeper. */
+    /** Ein Gegner, gegen den der Söldner für seinen Herrn kämpft (seit 1.1.4 auch Creeper): nie ein Spieler, kein Bewohner, kein zahmes Tier. */
     boolean foe(@Nullable LivingEntity target, LivingEntity employer, boolean attacker) {
         if (target == null || !target.isAlive() || target == this || target == employer || target instanceof Player
-                || target instanceof TravelerEntity || !Companions.wantsToAttack(target, employer)) {
+                || target instanceof TravelerEntity || !(target instanceof Creeper) && !Companions.wantsToAttack(target, employer)) {
             return false;
         }
         return target instanceof Enemy || attacker && target instanceof Mob;

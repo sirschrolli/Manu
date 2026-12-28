@@ -53,13 +53,14 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -69,13 +70,12 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Die Mimik (seit 3.4.1): eine Truhe, die beißt. Sie steht still wie jede andere Truhe – in dunklen Höhlen, und in Dungeons wird jede
- * dritte Truhe, die das Truhenmonster verflucht hat, zu einer. Wer sie öffnen will oder zu lange neben ihr steht, den beißt sie:
+ * Die Mimik (seit 3.4.1): eine Truhe, die beißt. Sie steht still wie jede andere Truhe, in einem Bauwerk genau dort, wo eine stand
+ * ({@link MimicLairs}; bis 1.1.3 auch in Höhlen), und in Dungeons wird jede dritte Truhe, die das Truhenmonster verflucht hat, zu einer. Wer sie öffnen will oder zu lange neben ihr steht, den beißt sie:
  * Der Deckel springt auf, darunter Zähne, eine lange Zunge und zwei gelbe Augen, und auf vier krummen Beinen rennt sie ihm nach. Findet
  * sie eine Weile niemanden mehr, setzt sie sich wieder hin, genau ausgerichtet, und ist wieder eine Truhe. Verraten tut sie sich nur
  * selten: Ab und zu hebt sich ihr Deckel einen Spalt mit leisem Knarren – und wer den Talisman der Wahrheit trägt, sieht es zwischen
@@ -306,6 +306,7 @@ public class Mimic extends TamableAnimal {
             this.calm--;
         }
         if (!this.isTame() && level.getDifficulty() == Difficulty.PEACEFUL) {
+            this.restore(level);
             this.discard();
             return;
         }
@@ -463,6 +464,7 @@ public class Mimic extends TamableAnimal {
             this.setTarget(null);
             this.setAggressive(false);
             this.getNavigation().stop();
+            this.unpack(level, player);
             level.broadcastEntityEvent(this, (byte) 7);
             if (player instanceof ServerPlayer server) {
                 Achievements.grant(server, "adventure/mimic_tame");
@@ -497,13 +499,26 @@ public class Mimic extends TamableAnimal {
         return data;
     }
 
-    // ------------------------------------------------------------------ aus einer verfluchten Truhe
+    // ------------------------------------------------------------------ aus einer Truhe
 
     /**
      * Die verfluchte Truhe bei {@code pos} wird zur Mimik: Die Truhe verschwindet (ihre Beute steckt nun in der Mimik und fällt, wenn
      * sie stirbt), an ihrer Stelle steht die Mimik, nach derselben Seite gewandt, erwacht und schnappt nach {@code victim}.
      */
     public static @Nullable Mimic rise(ServerLevel level, BlockPos pos, ChestBlockEntity chest, @Nullable LivingEntity victim) {
+        Mimic mimic = lie(level, pos, chest);
+        if (mimic == null) {
+            return null;
+        }
+        mimic.wake();
+        if (victim != null) {
+            mimic.snap(level, victim);
+        }
+        return mimic;
+    }
+
+    /** Wie {@link #rise}, aber sie bleibt, was sie scheint: An der Stelle der Truhe steht eine, die genauso aussieht ({@link MimicLairs}). */
+    static @Nullable Mimic lie(ServerLevel level, BlockPos pos, ChestBlockEntity chest) {
         Mimic mimic = Legends.MIMIC.get().create(level, EntitySpawnReason.TRIGGERED);
         if (mimic == null) {
             return null;
@@ -520,12 +535,46 @@ public class Mimic extends TamableAnimal {
         mimic.setYBodyRot(yaw);
         mimic.setYHeadRot(yaw);
         mimic.setPersistenceRequired();
+        mimic.setOnGround(true);
         level.addFreshEntity(mimic);
-        mimic.wake();
-        if (victim != null) {
-            mimic.snap(level, victim);
-        }
         return mimic;
+    }
+
+    /** Im friedlichen Spiel gibt es sie nicht: Dann steht dort wieder die Truhe, die sie war, mit ihrer Beute. */
+    private void restore(ServerLevel level) {
+        BlockPos pos = this.blockPosition();
+        if (this.belly == null || !level.getBlockState(pos).canBeReplaced()) {
+            return;
+        }
+        level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.fromYRot(this.yBodyRot)), Block.UPDATE_ALL);
+        if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest) {
+            chest.setLootTable(this.belly, this.bellySeed);
+        }
+        this.belly = null;
+    }
+
+    /** Gezähmt: Was in der Truhe war, die sie zu sein schien, liegt jetzt in ihr (was nicht hineinpasst, spuckt sie aus). */
+    private void unpack(ServerLevel level, Player owner) {
+        this.pour(level, owner, stack -> {
+            ItemStack rest = this.pack.addItem(stack);
+            if (!rest.isEmpty()) {
+                this.spawnAtLocation(level, rest);
+            }
+        });
+    }
+
+    /** Würfelt die Beute der Truhe, die sie war – einmal. */
+    private void pour(ServerLevel level, @Nullable Player taker, java.util.function.Consumer<ItemStack> out) {
+        if (this.belly == null) {
+            return;
+        }
+        LootTable table = level.getServer().reloadableRegistries().getLootTable(this.belly);
+        LootParams.Builder builder = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, this.position());
+        if (taker != null) {
+            builder.withLuck(taker.getLuck()).withParameter(LootContextParams.THIS_ENTITY, taker);
+        }
+        this.belly = null;
+        table.getRandomItems(builder.create(LootContextParamSets.CHEST), this.bellySeed, out);
     }
 
     // ------------------------------------------------------------------ Tod und Beute
@@ -540,14 +589,7 @@ public class Mimic extends TamableAnimal {
             super.dropFromLootTable(level, source, playerKilled);
             return;
         }
-        LootTable table = level.getServer().reloadableRegistries().getLootTable(this.belly);
-        LootParams.Builder builder = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, this.position());
-        Player killer = this.getLastHurtByPlayer();
-        if (killer != null) {
-            builder.withLuck(killer.getLuck()).withParameter(LootContextParams.THIS_ENTITY, killer);
-        }
-        table.getRandomItems(builder.create(LootContextParamSets.CHEST), this.bellySeed, stack -> this.spawnAtLocation(level, stack));
-        this.belly = null;
+        this.pour(level, this.getLastHurtByPlayer(), stack -> this.spawnAtLocation(level, stack));
     }
 
     @Override
@@ -558,23 +600,10 @@ public class Mimic extends TamableAnimal {
 
     // ------------------------------------------------------------------ Spawnregeln
 
-    /**
-     * Tief und dunkel, auf festem Boden – und nie zwei wilde nah beieinander. (Seit 1.1 öfter: vorher nur unter 50 und nur jedes fünfte Mal;
-     * die meisten stellt ohnehin {@link MimicLairs} auf.)
-     */
+    /** Von selbst erscheint sie nirgends mehr (seit 1.1.4): Sie lauert nur, wo in einem Bauwerk eine Truhe stand ({@link MimicLairs}). */
     public static boolean checkMimicSpawnRules(EntityType<? extends Mob> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos,
             RandomSource random) {
-        if (EntitySpawnReason.isSpawner(reason)) {
-            return true;
-        }
-        if (level.getDifficulty() == Difficulty.PEACEFUL || pos.getY() > io.github.sirschrolli.kingdomsatwar.entity.creature.kobold.KoboldBurrows.DEPTH
-                || level.canSeeSky(pos)) {
-            return false;
-        }
-        BlockPos below = pos.below();
-        return level.getBlockState(below).isFaceSturdy(level, below, Direction.UP) && Monster.isDarkEnoughToSpawn(level, pos, random)
-                && level.getEntitiesOfClass(Mimic.class, new AABB(pos).inflate(48.0), m -> !m.isTame()).isEmpty()
-                && Mob.checkMobSpawnRules(type, level, reason, pos, random);
+        return EntitySpawnReason.isSpawner(reason);
     }
 
     // ------------------------------------------------------------------ im Client

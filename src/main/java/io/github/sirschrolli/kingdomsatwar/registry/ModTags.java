@@ -214,8 +214,6 @@ public final class ModTags {
         public static final TagKey<Biome> HAS_LINDWORMS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_lindworms"));
         /** Wo tief unten Basilisken hausen (seit 3.4.0): die Tropfsteinhöhlen. */
         public static final TagKey<Biome> HAS_BASILISKS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_basilisks"));
-        /** Wo in dunklen Höhlen Mimiken als Truhen lauern (seit 3.4.1): überall in der Oberwelt (die Spawnregel will Tiefe und Dunkel). */
-        public static final TagKey<Biome> HAS_MIMICS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_mimics"));
         /** Wo Kobolde in den Höhlen stehlen (seit 3.4.2): überall in der Oberwelt (die Spawnregel will Tiefe und Dunkel). */
         public static final TagKey<Biome> HAS_KOBOLDS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_kobolds"));
         public static final TagKey<Biome> HAS_WEREWOLVES = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_werewolves"));

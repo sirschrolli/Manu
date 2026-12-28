@@ -3,7 +3,7 @@
 #   bau         baut den Hauptzweig in einem eigenen Arbeitsordner (agenten/auslieferung) nach bau/VERSION und packt ihn; danach check.py
 #   formeln     Mojangs Server liest alle Formeln und Bewegungen des Ressourcenpakets (Cloud, zwei Minuten)
 #   umzug       geht beim Wechsel von ALT.mcaddon auf diese Fassung etwas verloren? (Cloud, Samen 7 und 4711)
-#   bereit      legt das .mcaddon nach ausgabe/bedrock-VERSION
+#   bereit      legt das .mcaddon nach ausgabe/bedrock-VERSION, mit „Addon“ im Namen (so vom Nutzer festgelegt, siehe CLAUDE.md)
 #   festhalten  schreibt die Kennungen in tools/kaw/ids.json des Hauptzweigs (erst NACH dem Ausliefern; danach festschreiben)
 # Was sich gegen die letzte Fassung wirklich ändert: paketvergleich.py ALT.mcaddon NEU.mcaddon
 set -uo pipefail
@@ -22,7 +22,7 @@ case $SCHRITT in
   umzug)
     ( cd "$A/bedrock" && bash tools/umzug.sh "${3:?ALT.mcaddon}" "$Z" ); echo "Umzug: $?";;
   bereit)
-    O=$S/ausgabe/bedrock-$V; mkdir -p "$O"; F=$(ls "$Z"/*.mcaddon | head -1); cp "$F" "$O/KingdomsAtWar-Bedrock-$V.mcaddon" && ls -la "$O" | cut -c20-;;
+    O=$S/ausgabe/bedrock-$V; mkdir -p "$O"; F=$(ls "$Z"/*.mcaddon | head -1); cp "$F" "$O/KingdomsAtWar-Bedrock-Addon-$V.mcaddon" && ls -la "$O" | cut -c20-;;
   festhalten)
     ( cd /home/claude/manu/bedrock && python3 tools/ids.py "$Z" --festhalten "$V" ); git -C /home/claude/manu status --short | head -5;;
   *) echo "Schritte: bau formeln umzug bereit festhalten"; exit 2;;

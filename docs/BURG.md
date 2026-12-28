@@ -608,9 +608,12 @@ und `entity.mimic.munch`; wild mit `TAME_CHANCE` (1 zu 3) zahm (`EventHooks.onAn
 `wake`); ein Fremder, der hineingreift, wird gebissen (danach setzt sie sich nach 40 Ticks wieder hin). **Beute**: wild `entities/mimic`
 (3–8 Goldkörner, 2–5 Silbermünzen, ein Goldbarren zur Hälfte, ein Edelstein zu einem Fünftel); `belly` (die Beutetafel einer
 verfluchten Truhe mit ihrem Samen) wird stattdessen als Truhenbeute gewürfelt (Ort, der Sieger mit seinem Glück); zahm nur `pack`.
-Gespeichert: `Disguised`, `Belly`, `BellySeed`, `Pack`. Spawnregel `checkMimicSpawnRules`: nicht im Frieden, unter y = 50, ohne Himmel,
-dunkel genug (`Monster.isDarkEnoughToSpawn`), fester Boden, jeder fünfte Versuch, keine andere in 48 Blöcken (Merkmal
-`kingdomsatwar:has_mimics` = `#minecraft:is_overworld`; `add_mimic_spawns`, Gewicht 3). **Der Fluch** `dungeon/DungeonBaneEvents.chest`:
+Gespeichert: `Disguised`, `Belly`, `BellySeed`, `Pack`. **Wo** (seit 1.1.4): von selbst nirgends (`checkMimicSpawnRules` lässt nur Spawner
+zu). `MimicLairs` sieht alle zwei Sekunden die Truhen in drei Chunks um jeden Spieler durch und macht aus jeder achten vollen (`chosen`,
+nach Ort und Welt) eine Mimik (`Mimic.lie`: gleiche Stelle, gleiche Seite, Beutetafel und Samen im Bauch) – nur in den Bauteilen eines
+Bauwerks (nicht in Dörfern, Burgen, Drachen- und Bosshorten), nur aus einer einzelnen, trockenen, die aufginge, keine zweite in 24 Blöcken,
+nie vor jemandes Augen oder näher als acht Blöcke. Im Frieden steht dort wieder die Truhe (`restore`), gezähmt liegt ihre Beute im `pack`
+(`unpack`). **Der Fluch** `dungeon/DungeonBaneEvents.chest`:
 Truhenmonster lässt die volle Truhe (jede dritte nach `mimic(pos)`) nicht mehr nur zubeißen – `Mimic.rise` nimmt ihr Beutetafel und
 Samen, leert und entfernt sie, setzt die Mimik nach derselben Seite an ihre Stelle (bleibt, `setPersistenceRequired`), weckt sie und
 lässt sie zuschnappen; Text `dungeon.kingdomsatwar.bane.mimics` „Jede dritte Truhe ist eine Mimik.“ (Truhen, die vor 3.4.1 schon gebissen

@@ -1,7 +1,7 @@
 # Kingdoms at War für Bedrock
 
 Die Bedrock-Fassung von Version 1.0 (gewünscht am 22. Dezember 2026). Bedrock kann keine Java-Mods laden: Hier entsteht dasselbe Spiel
-noch einmal als **Addon** – ein Verhaltenspaket (`bp`) und ein Ressourcenpaket (`rp`), zusammen `KingdomsAtWar-Bedrock-<Version>.mcaddon`.
+noch einmal als **Addon** – ein Verhaltenspaket (`bp`) und ein Ressourcenpaket (`rp`), zusammen `KingdomsAtWar-Bedrock-Addon-<Version>.mcaddon`.
 
 Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC und Konsole (dort über einen Server oder Realm).
 

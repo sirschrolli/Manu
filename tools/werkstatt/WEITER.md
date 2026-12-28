@@ -35,6 +35,7 @@ Spricht Deutsch, liest am Handy, spielt auf PS5 über einen Realm mit Tastatur u
 Zähmen an? Lagerfeuer als Notlösung (Schalter `campfireCooksFood`, jetzt aus)? Was genau war beim Wegkompass falsch?
 Zu 1.0.12 fragte ich: Geht der Rucksack in der Hand mit EINEM Klick auf? Ist er auf dem Rücken ohne Brustpanzer zu sehen? (keine Antwort)
 **Fest vorgegeben (28.12., 21:58): „Mache die Mod immer hier. Ich möchte das du das auch fest hinterlegst.“ Jede fertige Datei, Java und Bedrock, kommt direkt in den Chat, nie nur ein Link.** Steht auch in `CLAUDE.md`.
+**Fest vorgegeben (28.12., 23:03): „Ich möchte das du bei der Bedrock Datei immer Addon dazu schreibst und bei der Java die normale Version!!!“** Datei: `KingdomsAtWar-Bedrock-Addon-VERSION.mcaddon`; im Text „Bedrock-Addon 1.0.15“ und „Java 1.1.4“.
 Grundsätze von ihm: „Immer weiter bis du fertig bist.“ · „Nutze so viele Agenten wie möglich!“ · „Achte auf deine Limits und mach automatisch weiter“ · „Lieber zu schön als 8 mal Hässlich“ · Bestehende Welten müssen weiterlaufen · schwer, aber nicht zu viel ·
 Keine Nazirunen, Pentagramme, religiösen Zeichen · Bedrock 1:1 wie Java, der Quelltext von Java ist der Maßstab · Version 2.0 erst nach Bedrock.
 

@@ -345,11 +345,12 @@ public final class ModGameTests {
         Fix11GameTests.init(); // seit 1.1: kleine Fehlerbehebungen
         Fix112GameTests.init(); // seit 1.1.2: Erfahrung für alle, die mitgekämpft haben
         Fix113GameTests.init(); // seit 1.1.3: der ganze Stapel mit Schleichen, Baupläne richtig herum
+        Fix114GameTests.init(); // seit 1.1.4: Mimiken nur in Bauwerken, Soldaten gegen Creeper
         Fix11WeltGameTests.init(); // seit 1.1: Tauwetter, lange Jahreszeiten, Spawner bei Licht, keine Boote im Urmeer
         Beta12GameTests.init(); // seit 1.0 Beta 12: Haltung in der Hand, schönere Burgen
         Fix11SchlossGameTests.init(); // seit 1.1: Blutmondsplitter, Leeres verzaubertes Buch, Fassschloss
         CurseGameTests.init(); // seit 3.6.3: verfluchte Gegenstände und der Priester
-        Fix11WesenGameTests.init(); // seit 1.1: Kobold, Mimik, Zähmen
+        Fix11WesenGameTests.init(); // seit 1.1: Kobold, Zähmen
         ConstellationGameTests.init(); // seit 3.6.4: die Sternbilder
         EclipseGameTests.init(); // seit 3.7.0: die Sonnenfinsternis
         VolcanoGameTests.init(); // seit 3.7.1: der Vulkanausbruch
@@ -613,6 +614,7 @@ public final class ModGameTests {
         Fix11GameTests.register(event, environment);
         Fix112GameTests.register(event, environment);
         Fix113GameTests.register(event, environment);
+        Fix114GameTests.register(event);
         Beta12GameTests.register(event, environment);
         Fix11SchlossGameTests.register(event, environment);
         CurseGameTests.register(event, environment);

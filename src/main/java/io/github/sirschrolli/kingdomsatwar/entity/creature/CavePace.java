@@ -9,8 +9,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Der Takt unter Tage (seit 1.1): Er zählt für einen Spieler, wie lange er in der Tiefe unterwegs ist, und würfelt, wann ihm etwas begegnet –
- * der Kobold ({@code KoboldBurrows}) oder die Mimik ({@code MimicLairs}). Der natürliche Spawn allein reicht dafür nicht: Unter all den
- * anderen Monstern, die unter der Erde leben dürfen, wären es ein, zwei im ganzen Umkreis von 128 Blöcken.
+ * der Kobold ({@code KoboldBurrows}; bis 1.1.3 auch die Mimik). Der natürliche Spawn allein reicht dafür nicht: Unter all den anderen
+ * Monstern, die unter der Erde leben dürfen, wären es ein, zwei im ganzen Umkreis von 128 Blöcken.
  *
  * <p>Wer sich nicht vom Fleck rührt (zehn Sekunden lang keine drei Blöcke), bei dem steht der Takt still: Am Ofen in der eigenen Halle
  * unter der Erde soll nicht alle paar Minuten ein Dieb auftauchen.

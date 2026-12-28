@@ -69,7 +69,6 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
-import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
@@ -977,7 +976,7 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         return lord != null && !lord.equals(owner) && io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.enemies(level.getServer(), owner, lord);
     }
 
-    /** Monster (außer Creepern und "neutralen" Wesen wie Endermen) und Banditen sind Feinde. */
+    /** Monster (außer "neutralen" Wesen wie Endermen) und Banditen sind Feinde – seit 1.1.4 auch Creeper ({@link DodgeFuseGoal}). */
     private boolean isHostile(LivingEntity target) {
         // seit 3.0.4: Bürger, die sich gegen den Herrn erhoben haben
         if (io.github.sirschrolli.kingdomsatwar.war.Reign.rebelAgainst(target, this.getOwnerId())) {
@@ -987,7 +986,7 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         if (this.feudFoe(target)) {
             return this.post == null || this.getMode() == MODE_FOLLOW || target.blockPosition().closerThan(this.post, 20.0);
         }
-        if (!(target instanceof Enemy) || target instanceof Creeper || target instanceof NeutralMob || this.isAlliedTo(target)) {
+        if (!(target instanceof Enemy) || target instanceof NeutralMob || this.isAlliedTo(target)) {
             return false;
         }
         // seit 3.0.2: die Krieger eines Reichs, mit dem der Herr nicht im Krieg liegt, sind keine Feinde
@@ -1836,6 +1835,14 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new OpenDoorGoal(this, true));
+        this.goalSelector.addGoal(1, new DodgeFuseGoal(this, 1.4) {
+            @Override
+            protected void waiting() {
+                if (SoldierEntity.this.canRaiseShield()) {
+                    SoldierEntity.this.raiseShield(20);
+                }
+            }
+        });
         this.goalSelector.addGoal(4, new FollowOwnerGoal());
         this.goalSelector.addGoal(5, new ReturnToPostGoal());
         this.goalSelector.addGoal(6, new PatrolGoal());
