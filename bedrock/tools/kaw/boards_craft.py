@@ -62,7 +62,7 @@ def place(b: Board, left: int, name: str, x: int, y: int, *, ghost=None, wide=15
     """Ein Fach: Bild und Anzahl, darüber die Fläche mit Glanz, Hinweis und Klick (`<name>_tipp`). `ghost`: ein Schattenbild, solange es leer ist; `over`: was noch über dem Bild liegt."""
     px, py = left + K * x, K * y
     shadow = [b.still(f"{HOME}/{ghost}", 24, 24, layer=1, name="schatten", rule=EMPTY)] if ghost else []
-    b.put(b.cell(name, px, py, 24, 24, *shadow, b.art(24, 24, 0, 0, 2), b.label(26, x=0, y=13, color=WHITE, scale=1.2, align="right", shadow=True, layer=9, lines=1), night=True, layer=3))
+    b.put(b.cell(name, px, py, 24, 24, *shadow, b.art(24, 24, 0, 0, 2), b.label(26, x=0, y=12, color=WHITE, scale=1.2, align="right", shadow=True, layer=9, lines=1), night=True, layer=3))
     for part in over:
         b.picture(f"{name}_{part}", px, py, 24, 24, layer=8)
     b.zone(f"{name}_tipp", px, py, 24, 24, look="fachglanz", wide=wide, layer=16)
