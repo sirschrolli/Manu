@@ -5,8 +5,9 @@
 #   umzug       geht beim Wechsel von ALT.mcaddon auf diese Fassung etwas verloren? (Cloud, Samen 7 und 4711)
 #   bereit      legt das .mcaddon nach ausgabe/bedrock-VERSION
 #   festhalten  schreibt die Kennungen in tools/kaw/ids.json des Hauptzweigs (erst NACH dem Ausliefern; danach festschreiben)
+# Was sich gegen die letzte Fassung wirklich ändert: paketvergleich.py ALT.mcaddon NEU.mcaddon
 set -uo pipefail
-export PYTHONDONTWRITEBYTECODE=1
+export PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0   # (fester Zufall: gleiche Quellen, gleiches Paket)
 S=/home/claude/werk; V=${1:?Version}; SCHRITT=${2:?Schritt}; A=$S/agenten/auslieferung; Z=$S/bau/$V; T=$A/bedrock/tools
 case $SCHRITT in
   bau)
