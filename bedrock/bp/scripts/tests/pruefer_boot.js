@@ -44,7 +44,15 @@ probe("Prüfer: Reisegepäck im sinkenden Boot", async ({ ok, equal, player, dim
   finish(sessionOf(me));
   const pack = hand.getItem(0);
   hand.clearAll();
-  const goods = [sword, shulker, bundle, pack, withSpells({ fire: 2, nature: 1 }, 777), new ItemStack("minecraft:elytra"), new ItemStack("minecraft:ender_pearl", 16), new ItemStack("minecraft:diamond", 64)];
+  // (Ein verzaubertes Schwert, das zum ersten Mal in einer Tasche liegt, bekommt manchmal noch eine unserer Verzauberungen dazu, wie in Java. Das soll vorher geschehen sein)
+  const tried = [];
+  for (let i = 0; i < 2; i++) {
+    hand.setItem(0, i ? undefined : sword);
+    await wait(12);
+    if (!i) tried.push(hand.getItem(0));
+  }
+  const [mine] = tried;
+  const goods = [mine, shulker, bundle, pack, withSpells({ fire: 2, nature: 1 }, 777), new ItemStack("minecraft:elytra"), new ItemStack("minecraft:ender_pearl", 16), new ItemStack("minecraft:diamond", 64)];
   const before = goods.map(print).sort();
   await wait(2);
   fill([x, y - 9, z], [x + 8, y - 1, z + 8], "stone");

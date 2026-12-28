@@ -55,7 +55,8 @@ function frame(player, data, level) {
   if (goal) {
     const from = total(GATES.filter(gate => gate <= level).at(-1) ?? 0), to = total(goal.level), left = goal.level - level;
     Object.assign(slots, {
-      ziel: { text: join(goalTone(goal), goalName(goal)), icon: goalIcon(goal) }, ziel_rest: left === 1 ? C("goal.one") : C("goal.levels", left), ziel_balken: { bar: ["gold", to > from ? (xp - from) / (to - from) : 1] },
+      // (neben „noch 11“ ist wenig Platz: Hier steht „18 Talente“, wer mit der Maus hinzeigt, liest alles)
+      ziel: { text: join(goalTone(goal), goal.known.length ? goalName(goal) : t(`kaw.hero.goal.talent${goal.count === 1 ? "" : "s"}`, goal.count)), icon: goalIcon(goal) }, ziel_rest: left === 1 ? C("goal.one") : C("goal.levels", left), ziel_balken: { bar: ["gold", to > from ? (xp - from) / (to - from) : 1] },
       ziel_tipp: lines(join("§6", C("goal")), join(goalTone(goal), C("goal.at", goalName(goal), goal.level)),
         join("§7", goal.known.length ? t("hero.kingdomsatwar.goal.reward.opens", join(...goal.known.flatMap((name, i) => [i ? ", " : "", skillName(name)]))) : t("hero.kingdomsatwar.goal.reward.hidden", goal.count)),
         join("§e", C("goal.experience", number(Math.max(0, to - Math.floor(xp))))), later.length > 0 && join("§8", C("goal.later")), ...later.map(next => join("§7", C("goal.at", goalName(next), next.level)))),

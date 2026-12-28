@@ -36,6 +36,10 @@ probe("Kärtchen der Fortschritte", async ({ ok, equal, player, wait }) => {
     for (let i = 0; i < ticks / 2; i++) {
       if (ask("chapter_card", { player: me })) silence(me);                  // (die Titelkarte ginge vor)
       const now = plain(marked(me, "kaw:toast") ?? ""), short = now && `${now[0]} ${now.slice(58)}`;
+      if (/kaw\.a\.story\.title/.test(short)) {                              // (ein Meilenstein der Geschichte kommt von selbst dazwischen: Um den geht es hier nicht)
+        await wait(2);
+        continue;
+      }
       if (short !== (seen.at(-1) ?? "")) seen.push(short);
       if (seen.length && !now && !pending(me)) break;
       await wait(2);

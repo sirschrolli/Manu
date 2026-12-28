@@ -162,8 +162,10 @@ def left(ctx, b: Board) -> None:
     rule(b.image, x + w - 16, y + 3, 16)
     b.words("ziel_titel", x + 14, y - 1, w - 28, color=(206, 152, 60), scale=.8, align="center", lines=1)
     y += 9
-    b.put(b.cell("ziel", x, y, w, 11, b.art(9, 9, 2, 1, 1), b.label(w - 46, x=14, y=1, color=(244, 212, 130), scale=.8, layer=1, shadow=True, lines=1)))
-    b.words("ziel_rest", x + w - 41, y + 1, 40, color=MUTED, scale=.8, align="right", lines=1)
+    # (ein langer Name bricht um: Die zweite Zeile stünde sonst halb im Balken darunter. In Java wird er kleiner und dann gekürzt)
+    b.put(b.cell("ziel", x, y, w, 11, b.art(9, 9, 2, 1, 1), {"name": {"type": "panel", "size": [w - 45, 9], **CORNER, "offset": [14, 1], "layer": 1, "clips_children": True, "controls": [
+        b.label(w - 45, color=(244, 212, 130), scale=.75, layer=1, shadow=True, lines=1)]}}))
+    b.words("ziel_rest", x + w - 41, y + 1, 40, color=MUTED, scale=.75, align="right", lines=1)
     b.pasted(nine(sprite(ctx, "inset"), (w - 2, 5), 2), x + 1, y + 12)
     b.put(b.cell("ziel_balken", x + 2, y + 13, w - 4, 3, {"balken@kaw_brett.balken": {}}))
     for i, fade in enumerate((.85, .72, .6)):

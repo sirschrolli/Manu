@@ -9,6 +9,7 @@ import { mountBelow, offShoulders } from "../core/riding.js";
 import { thrownGear } from "../items/shots.js";
 import { PARTS } from "../story/chapters.js";
 import { goals } from "../story/chronicle.js";
+import { resetPlayer, resetWorld } from "../story/state.js";
 import { invited } from "../story/steps.js";
 import { gearOf } from "../war/army/gear.js";
 import { lend, recall } from "../war/army/loans.js";
@@ -258,6 +259,8 @@ probe("elf_heer", async ({ ok, equal, player, dimension, at, wait }) => {
 
 probe("elf_chronik", async ({ equal, player, at }) => {
   const { me } = await player(), [kingdom, crown] = ["kingdom", "crown"].map(id => PARTS.find(part => part.id === id));
+  resetWorld();                                                          // (eine andere Probe ist mit der Geschichte vielleicht schon weiter)
+  resetPlayer(me);
   const told = () => [JSON.stringify(goals(me, kingdom)).includes("hint.rule_together"), JSON.stringify(goals(me, crown)).includes("hint.friend_crowned")];
   const alone = world.getAllPlayers().length === 1;
   if (alone) equal(told(), [false, false], "allein: kein Wort von Freunden");
