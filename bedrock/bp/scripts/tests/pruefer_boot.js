@@ -9,19 +9,19 @@ import { withSpells } from "../magic/staff.js";
 import { probe } from "./lib/probe.js";
 
 const HERE = "minecraft:overworld", bagOf = holder => holder.getComponent("minecraft:inventory").container;
-/** Alles, was ein Script an einem Stapel sehen kann. */
+/** Alles, was ein Script an einem Stapel sehen kann. („kaw:seen“ schreibt craft/enchant.js an jedes verzauberte Stück, das jemand in die Tasche bekommt: Das ist kein Verlust.) */
 function print(stack) {
   if (!stack) return "";
   const part = name => stack.getComponent(`minecraft:${name}`), bag = part("inventory")?.container;
   return JSON.stringify([stack.typeId, stack.amount, stack.nameTag, stack.getRawLore(), part("enchantable")?.getEnchantments().map(e => [e.type.id, e.level]), part("durability")?.damage,
-    stack.getDynamicPropertyIds().sort().map(id => [id, stack.getDynamicProperty(id)]), bag && Array.from({ length: bag.size }, (_, i) => print(bag.getItem(i)))]);
+    stack.getDynamicPropertyIds().filter(id => id !== "kaw:seen").sort().map(id => [id, stack.getDynamicProperty(id)]), bag && Array.from({ length: bag.size }, (_, i) => print(bag.getItem(i)))]);
 }
 
 probe("Prüfer: Reisegepäck im sinkenden Boot", async ({ ok, equal, player, dimension, at, wait }) => {
   const x = Math.floor(at.x) + 4, y = Math.floor(at.y), z = Math.floor(at.z) + 4;
   const fill = (a, b, what) => dimension.runCommand(`fill ${a.join(" ")} ${b.join(" ")} ${what}`);
   const items = () => dimension.getEntities({ type: "minecraft:item", location: { x: x + 4, y, z: z + 4 }, maxDistance: 14 });
-  const { me } = await player({ at: { x: at.x - 6.5, y: at.y, z: at.z - 6.5 } }), hand = bagOf(me);
+  const { me, act } = await player({ at: { x: at.x - 6.5, y: at.y, z: at.z - 6.5 } }), hand = bagOf(me);
   items().forEach(item => item.remove());
   // sein Gepäck
   const sword = new ItemStack("minecraft:diamond_sword");
@@ -78,14 +78,30 @@ probe("Prüfer: Reisegepäck im sinkenden Boot", async ({ ok, equal, player, dim
     await wait(10);
     const mine = Array.from({ length: hand.size }, (_, i) => hand.getItem(i)).filter(stack => stack && !["minecraft:chest", "minecraft:stick", "kingdomsatwar:chronicle"].includes(stack.typeId));
     equal(mine.map(print).sort(), before, "in seiner Tasche");
-    // Steckt in der Kiste wirklich noch alles?
-    const box = mine.find(stack => stack.typeId === "minecraft:blue_shulker_box");
-    if (ok(box, "die Kiste ist da")) {
-      dimension.runCommand(`fill ${at.x + 2} ${at.y} ${at.z - 6} ${at.x + 2} ${at.y} ${at.z - 6} air`);
-      const slot = Array.from({ length: hand.size }, (_, i) => i).find(i => hand.getItem(i)?.typeId === box.typeId), spot = dimension.getBlock({ x: at.x + 2, y: at.y, z: at.z - 6 });
-      equal(bagOf(hand.getItem(slot)) ? Array.from({ length: 27 }, (_, i) => print(bagOf(hand.getItem(slot)).getItem(i))) : "kein Inhalt lesbar", inBox, "in der Kiste");
-      spot.setType("minecraft:air");
-    }
+    // Was man einem Stapel nicht ansieht, zeigt sich erst beim Öffnen: der Rucksack und die Shulkerkiste
+    const slotOf = id => Array.from({ length: hand.size }, (_, i) => i).find(i => hand.getItem(i)?.typeId === id);
+    const into = (id, slot) => {
+      const old = slotOf(id), was = hand.getItem(slot), stack = hand.getItem(old);
+      if (old === slot) return;
+      hand.setItem(slot, stack);
+      hand.setItem(old, was);
+    };
+    into("kingdomsatwar:backpack", 0);
+    me.selectedSlotIndex = 0;
+    me.teleport({ x: at.x - 6.5, y: at.y, z: at.z - 6.5 });
+    await wait(4);
+    openPack(me);
+    const own = sessionOf(me), held = own && Array.from({ length: inside(own.entity).size }, (_, i) => inside(own.entity).getItem(i)).filter(Boolean).map(stack => [stack.typeId, stack.amount]);
+    equal(held, [["minecraft:netherite_ingot", 11]], "im Rucksack");
+    if (own) finish(own);
+    into("minecraft:blue_shulker_box", 3);
+    const spot = { x: at.x - 9, y: at.y, z: at.z - 7 };
+    await act("useOnBlock", 3, { ...spot, y: spot.y - 1 }, "Up");
+    await wait(6);
+    const box = dimension.getBlock(spot);
+    equal([box.typeId, box.typeId.includes("shulker") && Array.from({ length: 27 }, (_, i) => print(bagOf(box).getItem(i)))], ["minecraft:blue_shulker_box", inBox], "in der Shulkerkiste");
+    ok(inBox.every(Boolean) && inBox[13].includes("Morgenrot"), "Gegenprobe: Sie war voll, ein Schwert darin");
+    box.setType("minecraft:air");
   } finally {
     SEAS.delete(HERE);
     dimension.getEntities({ type: "minecraft:item", location: at, maxDistance: 24 }).forEach(item => item.remove());

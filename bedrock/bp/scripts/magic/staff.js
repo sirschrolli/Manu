@@ -286,8 +286,10 @@ const AFTERMATH = 100;
 const struck = new Map();
 /** Kam dieser Treffer (oder Sieg) aus dem Stab, von einem Zauber oder einem Schlag mit ihm? (Die Waffe erst ansehen, wenn es darauf ankommt.) */
 const byStaff = hit => hit.cause === "magic" || hit.cause === "entityAttack" && isStaff(hit.weapon);
-/** Nur Mobs zählen, und nicht seine eigenen Tiere, Drachen und Soldaten. */
-const counts = (player, entity) => !isPlayer(entity) && entity.typeId !== "minecraft:armor_stand" && entity.hasComponent("minecraft:health") && !ally(player, entity);
+/** Nur Mobs zählen, und nicht seine eigenen Tiere, Drachen und Soldaten. Auch ein Belagerungsgerät hat in Bedrock Leben, ist aber keiner: Am eigenen Rammbock lernte der Stab sonst, so oft man
+ *  ihn schlägt und wieder flickt. */
+const lifeless = entity => entity.typeId === "minecraft:armor_stand" || !entity.hasComponent("minecraft:health") || !!entity.getComponent("minecraft:type_family")?.hasTypeFamily("inanimate");
+const counts = (player, entity) => !isPlayer(entity) && !lifeless(entity) && !ally(player, entity);
 afterDamage("Stab lernt", hit => {
   const { attacker: player, target } = hit;
   if (!isPlayer(player) || !(hit.amount > 0) || !byStaff(hit) || !counts(player, target)) return;

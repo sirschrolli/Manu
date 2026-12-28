@@ -2,7 +2,7 @@
 // Und: zweimal schnell auf „Kochen“ gedrückt, Zutaten in der zweiten Hand, zwei am selben Herd zur selben Zeit.
 import { HOME } from "../data/recipes_home.js";
 import { countOf, give, stock } from "../craft/bag.js";
-import { cookHome, homeDish, homeRows, most, planHome, serveHome } from "../craft/home.js";
+import { cookHome, homeDish, homeRows, most, planHome, serveHome, showAll, showHome } from "../craft/home.js";
 import { open } from "../craft/kitchen.js";
 import { hands, playing, quit } from "../craft/play.js";
 import { species, speciesOf } from "../fishing/kinds.js";
@@ -38,6 +38,10 @@ probe("Prüfer: Angler am Herd", async ({ ok, equal, player, dimension, at, wait
   const one = cost(() => planHome(me, fillet, 1)), all = cost(() => planHome(me, fillet, 64)), search = cost(() => most(me, fillet)), rows = cost(() => homeRows(me, stove, () => undefined));
   console.warn(`[KAW] MESSUNG Herd: leeres Gepäck ${empty.map(n => n.toFixed(1)).join(" / ")} ms (Filet, alle Zeilen); 36 Fische: eine Ladung ${one.toFixed(1)}, 64 Ladungen ${all.toFixed(1)}, Suche ${search.toFixed(1)}, alle Zeilen des Herds ${rows.toFixed(1)} ms`);
   ok(rows < 40, `der Herd geht auf, ohne dass der Server stockt: ${rows.toFixed(1)} ms`);
+  // (bis zur Behebung waren es 600 Millisekunden, und das Fenster des Gerichts und die Liste aller Gerichte rechneten jedes Mal neu)
+  const shown = [() => open(me, stove), () => showAll(me, stove, "stove", () => undefined), () => showHome(me, stove, fillet, () => undefined)].map(show => cost(() => (answers(me, []), void show()), 3));
+  console.warn(`[KAW] MESSUNG Herd: mit 36 Fischen im Gepäck: der Herd ${shown[0].toFixed(1)}, alle Gerichte ${shown[1].toFixed(1)}, das Filet ${shown[2].toFixed(1)} ms`);
+  ok(shown.every(ms => ms < 60), `kein Fenster lässt den Server stocken: ${shown.map(ms => ms.toFixed(1))}`);
   // die gewöhnlichsten gehen zuerst
   const taken = planHome(me, fillet, 20).map(take => speciesOf(take.stack).rarity), left = stock(me).map(({ stack }) => speciesOf(stack).rarity).sort((a, b) => a - b);
   equal(taken, left.slice(0, taken.length), "die gewöhnlichsten zuerst");
@@ -84,7 +88,4 @@ probe("Prüfer: zweimal gedrückt", async ({ ok, equal, player, dimension, at, w
   equal(results.find(([who]) => who === "erster")[1] ?? "nichts", "nichts", "der erste Druck ist abgelöst und kostet nichts");
   ok(raw === 2 && done >= 6 && done <= 9 || raw === 10 && done === 0, `einmal gekocht oder gar nicht: ${raw} roh, ${done} gar`);
   ok(rawF === 0 && doneF >= 4 && doneF <= 5 || rawF === 5 && doneF === 0, `der Freund: ${rawF} roh, ${doneF} gar`);
-  answers(me);
-  open(me, stove);
-  await wait(5);
 }, { seconds: 60 });
