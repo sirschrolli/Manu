@@ -150,6 +150,8 @@ TABLE = {
                        "shake_anim": "query.is_shaking_wetness", "wet_shade": ""}},
     "fox": {"mouth": "nose", "states": {"names": ["", "_sleep"], "index": "query.is_sleeping"}, "poses": {"head_roll_angle": "query.is_interested", "crouch": "query.is_stalking && query.is_on_ground", "sleeping": "query.is_sleeping",
                       "sitting": "query.is_sitting || query.property('kingdomsatwar:mode') == 1", "faceplanted": "", "pouncing": "query.is_stalking && !query.is_on_ground"}},
+    # Zum Graben zieht er die Hacke vom Gürtel (sonst schlüge er mit der leeren Faust auf den Fels)
+    "kobold": {"parts": {"pick": "variable.p_dig > 0.3", "pick_belt": "variable.p_dig <= 0.3"}},
     # Mund der Mimik: 1 offen, 2 kaut; beißt sie zu, klappt der Deckel von selbst auf
     "mimic": {"poses": {"lid": "query.property('kingdomsatwar:mouth') == 1 || (query.property('kingdomsatwar:mouth') == 2 && math.sin(query.life_time * 1200) > 0) || variable.attack_time > 0"},
               "seconds": {"lid": 0.12},
@@ -251,7 +253,7 @@ TABLE = {
     "glow_squid": {"poses": {"tentacle_angle": "query.is_moving"}, "seconds": {"tentacle_angle": 0.6}},
     "dolphin": {**chosen("variable.look = t.r < (query.entity_biome_has_any_tags('cold', 'frozen') ? 55 : 85) ? 0 : 1;"), "poses": {"moving": "query.is_moving"}},
     "turtle": {**chosen("variable.look = t.r < (query.entity_biome_has_any_tags('warm', 'lukewarm') ? 55 : 80) ? 0 : 1;"),
-               "poses": {"on_land": "!query.is_in_water", "laying_egg": "query.is_laying_egg", "has_egg": "query.is_pregnant"}},
+               "poses": {"on_land": "!query.is_in_water", "laying_egg": "query.is_laying_egg", "has_egg": "query.is_pregnant"}, "parts": {"egg_belly": "query.is_pregnant && !query.is_baby"}},
     # Bedrock: 0 rosa, 1 cyan, 2 gold, 3 wild, 4 blau – wie in Java
     "axolotl": {"look_variable": "query.variant", "rest_as": None, "poses": {"playing_dead": "query.is_playing_dead", "in_water": "query.is_in_water", "on_ground": "query.is_on_ground"},
                 "skip": ["swim", "walk", "walk_under_water", "idle_under_water", "idle_under_water_on_ground", "idle_on_ground", "play_dead"]},

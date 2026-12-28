@@ -188,6 +188,7 @@ function* raid(body) {
     try {
       for (let t = 0; t < DIG; t += 10) {
         if (!prize(mob, block)) break;
+        play(mob, "hit", { quiet: true });
         own(mob, "dig", 0.8, rand(0.9, 1.1));
         dimension.playSound("hit.stone", middle, { volume: 0.7, pitch: 0.8 });
         groundDust(dimension, { x: middle.x, y: block.y + 1, z: middle.z }, 6, 0.4, 1);

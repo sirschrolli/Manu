@@ -1,7 +1,7 @@
 // Die Riesenschildkröte (GiantTurtle): Wer sie angreift, vor dem zieht sie sich in den Panzer – fast alles prallt ab. Gezähmt (Seegras, Seetang)
 // und gesattelt trägt sie zwei Reiter, taucht, wohin man schaut, und niemandem auf ihr geht die Luft aus. Springen: ein kräftiger Flossenschlag.
 import { ItemStack } from "@minecraft/server";
-import { hasPose, pose } from "../../core/body.js";
+import { hasPose, play, pose } from "../../core/body.js";
 import { emit } from "../../core/bus.js";
 import { onDamage } from "../../core/damage.js";
 import { particle, sound } from "../../core/fx.js";
@@ -56,7 +56,10 @@ onPress((player, button) => {
   if (!turtle || turtle.typeId !== TURTLE || !saddledUp(turtle) || now() < (petOf(turtle).dash ?? 0)) return;
   petOf(turtle).dash = now() + DASH;
   sound(turtle.dimension, "entity.giant_turtle.dash", turtle.location, { volume: 1.2 });
-  if (turtle.isInWater) particle(turtle.dimension, "bubble", turtle.location, { count: 14, spread: 0.9, speed: 0.1 });
+  if (turtle.isInWater) {
+    play(turtle, "dash", { quiet: true });
+    particle(turtle.dimension, "bubble", turtle.location, { count: 14, spread: 0.9, speed: 0.1 });
+  }
   // Sie ist wieder bei Kräften: Das hört, wer auf ihr sitzt
   later(DASH, () => turtle.isValid && passengers(turtle).length && sound(turtle.dimension, "entity.giant_turtle.dash_ready", turtle.location, { volume: 0.8 }), "Flossenschlag");
 });

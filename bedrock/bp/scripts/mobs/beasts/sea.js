@@ -66,6 +66,7 @@ beast("kingdomsatwar:shark", {
         headFor(f.mob, middle(f.target), 0.46);
         if (dist(f.mob.location, middle(f.target)) < halfWidth(f.mob) + halfWidth(f.target) + 1.1) {
           bubbles(f.mob, 12);
+          play(f.mob, "attack", { quiet: true });                    // (den Biss hört man, wenn er trifft)
           f.strike(f.target);
           f.data.turn = "retreat";
           return false;
@@ -104,6 +105,7 @@ beast("kingdomsatwar:anglerfish", {
           headFor(mob, target.location, 0.1);
           glide(mob, { x: way.x * 0.75, y: way.y * 0.75, z: way.z * 0.75 });
           own(mob, "snap", 1);
+          play(mob, "attack", { quiet: true });
           bubbles(mob, 10);
         }
         if (dist(mob.location, middle(target)) >= halfWidth(mob) + halfWidth(target) + 1.1) return t < 12;

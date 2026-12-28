@@ -18,6 +18,7 @@ beast("kingdomsatwar:night_ram", {
       windup: 30, recover: 10, cooldown: [110, 60], first: 40, reach: [5, 16], level: 3, ground: true, sight: true, lock: 6, longest: 90,
       begin(f) {
         pose(f.mob, "lowered", true);
+        play(f.mob, "prepare", { quiet: true });
         own(f.mob, "bleat", 2.2, 0.85);
       },
       // scharrt zweimal: Erde und Frost fliegen hinter ihm auf
@@ -29,7 +30,11 @@ beast("kingdomsatwar:night_ram", {
       },
       act(f, t) {
         if (t === 0) own(f.mob, "charge", 2.4, 1), (f.a = f.mob.location);
-        if (f.n) return t < f.n;                                    // benommen: steht und taumelt
+        if (f.n) {                                                  // benommen: steht und taumelt, Sterne kreisen um den Kopf
+          const at = f.mob.location, ahead = facing(f.yaw), a = system.currentTick * 0.35;
+          if (t % 4 === 0) crit(f.dimension, { x: at.x + ahead.x * 1.1 + Math.cos(a) * 0.5, y: at.y + 1.8, z: at.z + ahead.z * 1.1 + Math.sin(a) * 0.5 }, 1);
+          return t < f.n;
+        }
         const blocked = f.run(0.62);
         if (t % 2 === 0) groundDust(f.dimension, f.mob.location, 4, 0.3, 0.8);
         for (const victim of f.within(f.beside(0, 0.4, 0), 1.2)) {
@@ -42,6 +47,8 @@ beast("kingdomsatwar:night_ram", {
         if (blocked && t > 2) {
           f.n = t + 50;
           f.data.dazed = system.currentTick + 50;
+          pose(f.mob, "lowered", false);
+          play(f.mob, "stun", { quiet: true });
           own(f.mob, "impact", 2.4, 0.7);
           crit(f.dimension, f.beside(0, 0.3, 0.8), 16);
           return true;
@@ -158,7 +165,7 @@ beast("kingdomsatwar:soul_heron", {
           const far = flat(here, at), way = norm({ x: at.x - here.x, y: 0, z: at.z - here.z });
           propel(mob, way.x * 0.55, Math.max(-0.1, Math.min(0.2, (at.y + 5 - here.y) * 0.2)), way.z * 0.55);
           mob.setRotation({ x: 0, y: yawTo(here, at) });
-          if (far < 5 || t > 58) f.n = t, own(mob, "call", 2.6, 0.8);
+          if (far < 5 || t > 58) f.n = t, own(mob, "call", 2.6, 0.8), play(mob, "dive", { quiet: true });
           return true;
         }
         const to = norm(sub(middle(target), here));
