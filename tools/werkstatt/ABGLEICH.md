@@ -2,6 +2,10 @@
 
 (Neu angelegt am 28.12.2026, nachdem die Umgebung um 1:20 ausgetauscht wurde. Die alte Liste bis 1.0.12 ist fort; jeder trägt für seinen Teil nach, was er noch weiß.)
 
+## Seit 1.0.14
+- **Siedlungsrand zum Bauplan** (`town/edge.js`, Java 1.1.1 `client/architect/TownEdgeLine`): dieselbe Linie, derselbe Schleier, dieselbe Regel. Anders: Der Name („Rand von …“) schwebt nicht darüber (Text in der Welt braucht auf Bedrock ein eigenes Wesen), und der Rahmen des Hauses
+  bleibt grün statt golden, wenn alles passt. Ragt es hinaus, ist er rot wie bei jedem anderen Hindernis, und über der Leiste steht der Grund. Die Linie reicht 52 statt 104 Blöcke weit und baut sich von dem aus auf, der sie sieht (40 Säulen je halbe Sekunde).
+
 ## Seit 1.0.13
 
 ### Welt (q-welt)

@@ -11,7 +11,8 @@ import { actionbar, join, lines, t, tell } from "../core/text.js";
 import { every, guard, report } from "../core/time.js";
 import { bounds, customPlans, designs, drawingOf, nextDesign, planOf, sketchOf, spot } from "./plans.js";
 import { buildPrice, buildingName, check, costLine, costs, groundAt, nameOf, place, placeSite, snap } from "./sites.js";
-import { managedAt } from "./state.js";
+import { showEdge } from "./edge.js";
+import { dimensionOf, managedAt } from "./state.js";
 import { stock } from "./storage.js";
 import { BUILDINGS, materialName } from "./types.js";
 
@@ -181,6 +182,9 @@ function show(player, paper) {
   if (now - (view.drawn ?? 0) >= 10) {
     view.drawn = now;
     frame(player, view.b, view.result === "placed");
+    // … und rings um die Siedlung, wie weit man bauen darf
+    const town = townFor(player, view.b);
+    if (town && dimensionOf(town)?.id === player.dimension.id) showEdge(player, town);
     if (now - (view.tapped ?? 0) > 30) {
       const hint = view.pinned ? "kaw.town.plan.pinned" : paper.type === "castle" ? "kaw.town.plan.hint_castle" : "kaw.town.plan.hint";
       actionbar(player, "§6", nameOf(view.b), ":§r ", view.result === "placed" ? "" : join("§c", place(view.result), "§r "), "§7", t(hint));
@@ -188,8 +192,10 @@ function show(player, paper) {
   }
 }
 
+/** Die Siedlung, in der er hier bauen würde. */
+const townFor = (player, b) => managedAt(player.id, player.dimension.id, { x: b.at[0], y: b.at[1], z: b.at[2] });
 function judge(player, b, quick) {
-  const town = managedAt(player.id, player.dimension.id, { x: b.at[0], y: b.at[1], z: b.at[2] });
+  const town = townFor(player, b);
   return town ? check(town, b, player.dimension, { quick }) : "no_town";
 }
 
@@ -238,7 +244,7 @@ function spin(player, view) {
 }
 
 async function ask(player, view) {
-  const { b } = view, town = managedAt(player.id, player.dimension.id, { x: b.at[0], y: b.at[1], z: b.at[2] }), box = bounds(b), need = costs(b), have = town ? stock(town) : [0, 0, 0];
+  const { b } = view, town = townFor(player, b), box = bounds(b), need = costs(b), have = town ? stock(town) : [0, 0, 0];
   const good = view.result === "placed", all = b.plan || b.type === "castle" ? [] : designs(b.type), picture = drawingOf(b), leafed = drawn(player) && !!picture && all.length > 0;
   const verdict = good ? join("§2", t("kaw.town.plan.fits"), "§r") : join("§4", place(view.result), "§r"), about = !b.plan && t(`building.kingdomsatwar.${b.type}.description`);
   // neben der Zeichnung steht das Urteil bei den Zahlen unter den Knöpfen, sonst ganz oben
