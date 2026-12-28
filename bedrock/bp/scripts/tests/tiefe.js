@@ -260,8 +260,9 @@ probe("tiefe_plaetze", async ({ ok, equal, player, dimension, at, wait }) => {
 }, { seconds: 80 });
 
 // Was die beiden Suchen kosten: der Weg fort (für jeden fliehenden Kobold höchstens alle fünf Ticks) und der Blick auf alle Plätze ringsum (alle paar Minuten einmal)
-probe("tiefe_kosten", async ({ ok, player, dimension, at }) => {
+probe("tiefe_kosten", async ({ ok, player, dimension, at, wait }) => {
   await player();
+  await wait(STALE);
   const cost = generator => {
     const start = Date.now();
     let steps = 0, worst = 0, found;

@@ -5,9 +5,10 @@ import { ItemStack, world } from "@minecraft/server";
 import { hand as give } from "../../core/coins.js";
 import { alive, heal, health } from "../../core/combat.js";
 import { sound } from "../../core/fx.js";
+import { all, kind } from "../../core/kinds.js";
 import { actionbar, t } from "../../core/text.js";
-import { guard, soon } from "../../core/time.js";
-import { chance, dist, randInt } from "../../core/vec.js";
+import { later } from "../../core/time.js";
+import { chance, randInt } from "../../core/vec.js";
 import { feelings, nameOf } from "../bond.js";
 import { consume, touch } from "../touch.js";
 import { trusts, wins } from "../taming.js";
@@ -78,35 +79,32 @@ export function treat(pet, player, item) {
   else feelings(pet, false);
 }
 touch([WOLF, ...Object.keys(SNACKS)], [{
-  // (im Kreativmodus würfelt das Spiel wie immer)
-  name: "treat", when: ({ entity, player, item }) => tempts(entity, item) && player.getGameMode() !== "Creative" || !!TREATS[entity.typeId]?.[item?.typeId] && hungry(entity),
+  // (im Kreativmodus würfelt das Spiel wie immer; nur unser Futter kennt es nicht)
+  name: "treat", when: ({ entity, player, item }) => tempts(entity, item) && (player.getGameMode() !== "Creative" || item.typeId.startsWith("kingdomsatwar:")) ||!!TREATS[entity.typeId]?.[item?.typeId] && hungry(entity),
   run: ({ entity, player, item }) => treat(entity, player, item),
 }]);
 
-// ------------------------------------------------------------------------------------------- Der Ozelot
-// Zahm wird er nie, aber er verliert die Scheu: Jeder dritte Fisch bringt ihn näher, beim dritten Mal traut er einem. Unsere Wildkatze meldet es selbst („kaw:accepts“, tools/kaw/minds/wildcat.json).
-const OCELOT = "minecraft:ocelot", FISH = new Set(["minecraft:cod", "minecraft:salmon", "kingdomsatwar:fish_fillet_cooked"]), TRUST = 3, KNOWS = "kaw:trusts";
-/** Er mochte den Fisch. Traut er ihm jetzt? */
-export function warms(cat, player) {
-  const won = trusts(cat, player, TRUST);
+// ------------------------------------------------------------------------------------------- Ozelot und Wildkatze
+// Zahm werden sie nie, aber sie verlieren die Scheu: Jeder dritte Fisch bringt sie näher, beim dritten Mal trauen sie einem. (Dem Spiel genügte das erste Mal, und danach fragt es nicht wieder.)
+const OCELOT = "minecraft:ocelot", LYNX = "kingdomsatwar:wildcat", FISH = new Set(["minecraft:cod", "minecraft:salmon", "kingdomsatwar:fish_fillet_cooked"]), TRUST = 3, KNOWS = "kaw:trusts";
+export const trusting = cat => (cat.typeId === LYNX ? cat.getProperty("kingdomsatwar:trusts") : cat.getDynamicProperty(KNOWS)) === true;
+/** Ein Fisch für eine scheue Katze; wahr, wenn sie ihm jetzt traut. */
+export function lure(cat, player) {
+  consume(player);
+  sound(cat.dimension, "mob.cat.eat", cat.location, { volume: 1 });
+  const won = chance(1 / 3) && trusts(cat, player, TRUST);
   if (won) {
-    cat.setDynamicProperty(KNOWS, true);
+    if (cat.typeId === OCELOT) cat.setDynamicProperty(KNOWS, true);
     cat.triggerEvent(cat.typeId === OCELOT ? "minecraft:on_trust" : "kaw:trust");
   }
   feelings(cat, won);
+  return won;
 }
-touch(OCELOT, [{
-  name: "treat", when: ({ entity, player, item }) => FISH.has(item?.typeId) && !entity.getDynamicProperty(KNOWS) && player.getGameMode() !== "Creative",
-  run({ entity, player, item }) {
-    if (!FISH.has(item?.typeId)) return;
-    consume(player);
-    sound(entity.dimension, "mob.cat.eat", entity.location, { volume: 1 });
-    if (chance(1 / 3)) warms(entity, player);
-    else feelings(entity, false);
-  },
+touch([OCELOT, LYNX], [{
+  name: "treat", when: ({ entity, player, item }) => FISH.has(item?.typeId) && !trusting(entity) && player.getGameMode() !== "Creative",
+  run: ({ entity, player, item }) => FISH.has(item?.typeId) && !trusting(entity) && lure(entity, player),
 }]);
-world.afterEvents.dataDrivenEntityTrigger.subscribe(guard("Wildkatze", ({ entity, eventId }) => {
-  if (eventId !== "kaw:accepts" || !entity.isValid) return;
-  const [player] = entity.dimension.getPlayers({ location: entity.location, maxDistance: 8 }).sort((a, b) => dist(a.location, entity.location) - dist(b.location, entity.location));
-  if (player) soon(() => entity.isValid && player.isValid && warms(entity, player), "Wildkatze");
-}));
+// Welche Wildkatze schon vertraute, ehe es gezählt wurde (bis 1.0.12), sieht man an ihrem Verhalten
+const recall = cat => cat.isValid && cat.triggerEvent("kaw:recall");
+kind(LYNX, { load: recall });
+world.afterEvents.worldLoad.subscribe(() => later(40, () => all(LYNX).forEach(recall), "Wildkatzen"));

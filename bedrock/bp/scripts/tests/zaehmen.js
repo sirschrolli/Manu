@@ -1,14 +1,16 @@
 // Zähmen ist schwerer, wie in Java 1.1 (dort: Fix11WesenGameTests): im Mittel dreimal so viele Versuche (wo es schon selten war, zweimal), nie mehr als das Doppelte des Mittels, und jeder zählt.
 // Unsere Tiere und die von Minecraft; Pferde und ihresgleichen erst beim siebten Mal, wenn sie ihren Reiter hinnehmen wollen.
 import { GameMode, ItemStack, system, world } from "@minecraft/server";
-import { giveBone, treat, warms } from "../companions/beasts/vanilla.js";
+import { giveBone, lure, treat, trusting } from "../companions/beasts/vanilla.js";
 import { companionsOf, isTame, ownerId } from "../companions/bond.js";
 import { offer, petOf } from "../companions/pets.js";
-import { RIDES, attempts, mean, share } from "../companions/taming.js";
+import { RIDES, attempts, graze, judge, mean, share, temperOf } from "../companions/taming.js";
+import { health } from "../core/combat.js";
 import { probe } from "./lib/probe.js";
 
 const OWN = "kingdomsatwar:", GAME = "minecraft:";
 const round = n => Math.round(n * 100) / 100;
+const average = list => round(list.reduce((sum, n) => sum + n, 0) / list.length);
 const tamed = pet => pet.hasComponent("minecraft:is_tamed");
 const hold = (me, id, n = 64) => me.getComponent("minecraft:equippable").setEquipment("Mainhand", id ? new ItemStack(id, n) : undefined);
 const held = me => me.getComponent("minecraft:equippable").getEquipment("Mainhand")?.amount ?? 0;
@@ -77,8 +79,8 @@ probe("zaehmen_futter", async ({ ok, equal, player, dimension, at, wait }) => {
         hold(me, GAME + food);
         treat(pet, me, { typeId: GAME + food });
         if (!ok(held(me) === 63, `${name}: nimmt „${food}“ nicht`)) break;
-        if (tries === 0 && !tamed(pet)) equal(attempts(pet), 1, `${name}: merkt sich den ersten Versuch`);
         await wait(1);
+        if (tries === 0 && !tamed(pet)) equal(attempts(pet), 1, `${name}: merkt sich den ersten Versuch`);
       }
       counts.push(tries);
       ok(tamed(pet) && ownerId(pet) === me.id, `${name}: gehört ihm nicht (nach ${tries})`);
@@ -103,6 +105,34 @@ probe("zaehmen_futter", async ({ ok, equal, player, dimension, at, wait }) => {
   }
   ok(bones.every(n => n >= 10 && n <= 20), `Wolf: nach ${bones} Knochen, zehn bis zwanzig sollten es sein`);
   told.push(`Wolf ${bones.join("/")}`);
+
+  // --- Ozelot und Wildkatze: Jeder dritte Fisch bringt sie näher, beim dritten Mal trauen sie ihm
+  for (const id of ["kingdomsatwar:wildcat", "minecraft:ocelot"]) {
+    const cat = dimension.spawnEntity(id, spot), steps = [];
+    await wait(3);
+    if (id === "kingdomsatwar:wildcat") {
+      cat.triggerEvent("kaw:recall");
+      await wait(2);
+      ok(!trusting(cat), "Eine scheue Wildkatze gilt als zutraulich");
+    }
+    let fish = 0;
+    for (; fish < 80 && !trusting(cat); fish++) {
+      hold(me, "minecraft:cod");
+      lure(cat, me);
+      if (attempts(cat) !== (steps.at(-1) ?? 0)) steps.push(attempts(cat));
+      await wait(1);
+    }
+    equal([trusting(cat), steps], [true, [1, 2, 0]], `${id}: Vertrauen beim dritten Mal (${fish} Fische)`);
+    if (id === "kingdomsatwar:wildcat") {
+      // (eine aus der Zeit, als es noch nicht gezählt wurde: Sie vertraute schon, nur steht es nirgends)
+      cat.setProperty("kingdomsatwar:trusts", false);
+      cat.triggerEvent("kaw:recall");
+      await wait(2);
+      ok(trusting(cat), "Wer schon vertraute, muss von vorn anfangen");
+    }
+    told.push(`${id.split(":")[1]} ${fish}`);
+    cat.remove();
+  }
   console.warn(`[KAW] ZAEHMEN Bissen: ${told.join(" · ")}`);
 
   // --- Im Kreativmodus gilt die alte Aussicht, und nichts wird gemerkt
@@ -113,39 +143,76 @@ probe("zaehmen_futter", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(attempts(small), 0, "Im Kreativmodus zählt es mit");
   small.remove();
   hold(me);
-}, { seconds: 90 });
-
-// Was das Spiel tut, wenn man ihm das Zureiten verbietet (nur zum Nachlesen im Protokoll; der Reiter ist im Kreativmodus, damit unsere Regel schweigt)
-probe("zaehmen_ritt_roh", async ({ ok, player, dimension, at, wait }) => {
-  const { me } = await player({ mode: "Creative" }), horse = dimension.spawnEntity("minecraft:horse", { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }), log = [];
-  horse.triggerEvent("minecraft:ageable_grow_up");
-  await wait(3);
-  const born = system.currentTick, seat = () => horse.getComponent("minecraft:rideable");
-  let asked = 0, rides = 0, threw = 0, sat = false;
-  const forbid = world.beforeEvents.entityTamed.subscribe(event => {
-    if (event.entity.id !== horse.id) return;
-    asked++;
-    const tick = system.currentTick, on = seat()?.getRiders().length;
-    if (asked < 4) event.cancel = true;
-    system.run(() => log.push(`${tick - born}: gefragt (oben ${on}), gleich danach oben ${seat()?.getRiders().length}, zahm ${tamed(horse)}`));
-  });
-  for (let i = 0; i < 1500 && !tamed(horse) && horse.isValid; i++) {
-    const on = !!seat()?.getRiders().length;
-    if (sat && !on) threw++;
-    if (!on) {
-      if (horse.location.y < at.y - 2 || Math.hypot(horse.location.x - at.x, horse.location.z - at.z) > 11) horse.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
-      if (seat()?.addRider(me)) rides++;
-    }
-    sat = true;
-    await wait(1);
-  }
-  world.beforeEvents.entityTamed.unsubscribe(forbid);
-  console.warn(`[KAW] ZAEHMEN roh: ${rides} Ritte, ${threw} Mal abgeworfen, ${asked} Mal gefragt, zahm ${tamed(horse)}, gehört ihm ${ownerId(horse) === me.id} | ${log.join(" | ")}`);
-  ok(asked >= 1, "Das Spiel fragt nicht, bevor es ein Pferd zahm macht");
-  horse.remove();
 }, { seconds: 100 });
 
-// Vier Reiter, vier Tiere: Erst beim siebten Mal gehört es einem
+// Darauf bauen wir: Das Spiel würfelt nie, bevor jemand sechzig Ticks oben sitzt – so lange entscheiden wir (der Reiter ist im Kreativmodus, damit unsere Regel schweigt)
+probe("zaehmen_ritt_roh", async ({ ok, player, dimension, at, wait }) => {
+  const { me } = await player({ mode: "Creative" }), home = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, spans = [], first = [];
+  for (let n = 0; n < 5; n++) {
+    const horse = dimension.spawnEntity("minecraft:horse", home), seat = () => horse.getComponent("minecraft:rideable");
+    horse.triggerEvent("minecraft:ageable_grow_up");
+    await wait(3);
+    let asked, start = system.currentTick, rides = 1;
+    const listen = world.beforeEvents.entityTamed.subscribe(({ entity }) => entity.id === horse.id && (asked = system.currentTick));
+    seat().addRider(me);
+    for (let i = 0; i < 400 && !tamed(horse); i++) {
+      await wait(1);
+      if (asked === undefined && !seat()?.getRiders().length) {              // abgeworfen
+        spans.push(system.currentTick - start);
+        horse.teleport(home);
+        if (seat()?.addRider(me)) start = system.currentTick, rides++;
+      }
+    }
+    world.beforeEvents.entityTamed.unsubscribe(listen);
+    if (asked !== undefined) spans.push(asked - start);
+    first.push(rides);
+    horse.remove();
+    await wait(2);
+  }
+  console.warn(`[KAW] ZAEHMEN roh: Ritte bis zahm ${first.join("/")}, entschieden nach ${spans.join("/")} Ticks`);
+  ok(spans.length && Math.min(...spans) >= 55, `Das Spiel entscheidet schon nach ${Math.min(...spans)} Ticks: Es käme uns zuvor`);
+}, { seconds: 120 });
+
+probe("zaehmen_gemuet", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player(), spot = { x: at.x + 0.5, y: at.y, z: at.z + 5.5 }, told = [];
+  // --- Ritt für Ritt gerechnet, ohne zu warten: im Mittel 17 beim Pferd (Lama 11, Mammut 21), nie unter sieben
+  for (const [id, wanted] of [["minecraft:horse", 17], ["minecraft:llama", 11], ["kingdomsatwar:mammoth", 21]]) {
+    const counts = [];
+    for (let n = 0; n < 12; n++) {
+      const mount = dimension.spawnEntity(id, spot);
+      mount.triggerEvent("minecraft:ageable_grow_up");
+      await wait(2);
+      let rides = 0, own = false;
+      while (!own && rides < 60) own = judge(mount, me), rides++;
+      await wait(2);
+      counts.push(rides);
+      if (n === 0) ok(tamed(mount) && ownerId(mount) === me.id && !attempts(mount) && !temperOf(mount), `${id}: gehört ihm nicht, oder es zählt weiter`);
+      mount.remove();
+    }
+    ok(Math.min(...counts) >= RIDES && Math.abs(average(counts) - wanted) < wanted * 0.3, `${id}: ${counts} Ritte, im Mittel ${average(counts)} statt ${wanted}`);
+    told.push(`${id.split(":")[1]} ${average(counts)} (${Math.min(...counts)} bis ${Math.max(...counts)})`);
+  }
+  // --- Futter hebt das Gemüt, bis es nicht höher geht, und heilt
+  const llama = dimension.spawnEntity("minecraft:llama", spot);
+  llama.triggerEvent("minecraft:ageable_grow_up");
+  await wait(2);
+  const life = health(llama);
+  life.setCurrentValue(life.effectiveMax);
+  const steps = [];
+  for (let i = 0; i < 7; i++) {
+    hold(me, "minecraft:hay_block");
+    steps.push(graze(llama, me, { typeId: "minecraft:hay_block" }) ? temperOf(llama) : -held(me));
+  }
+  equal(steps, [6, 12, 18, 24, 30, -64, -64], "Lama und Heuballen: Gemüt nach jedem");
+  life.setCurrentValue(5);
+  ok(graze(llama, me, { typeId: "minecraft:hay_block" }) && Math.round(life.currentValue) === 15, `Ein Heuballen heilt das Lama nicht um zehn (${life.currentValue})`);
+  ok(!graze(llama, me, { typeId: "minecraft:bone" }), "Ein Lama frisst Knochen");
+  llama.remove();
+  hold(me);
+  console.warn(`[KAW] ZAEHMEN Ritte gerechnet: ${told.join(" · ")}`);
+}, { seconds: 60 });
+
+// Vier Reiter, vier Tiere, wirklich geritten: Sie werfen ab, und erst beim siebten Mal gehört eines einem
 probe("zaehmen_ritte", async ({ ok, equal, player, dimension, at, wait }) => {
   const told = [], asked = new Map();
   const count = world.beforeEvents.entityTamed.subscribe(({ entity, cancel }) => void asked.set(entity.id, [...(asked.get(entity.id) ?? []), cancel]));
@@ -154,57 +221,25 @@ probe("zaehmen_ritte", async ({ ok, equal, player, dimension, at, wait }) => {
     const { me } = await player(), home = { x: at.x + dx + 0.5, y: at.y, z: at.z + dz + 0.5 }, mount = dimension.spawnEntity(id, home), name = id.split(":")[1];
     mount.triggerEvent("minecraft:ageable_grow_up");
     await wait(3);
-    let rides = 0, most = 0;
-    for (let i = 0; i < 3000 && mount.isValid && !tamed(mount); i++) {
+    let rides = 0, most = 0, on = 0, longest = 0;
+    for (let i = 0; i < 3200 && mount.isValid && !tamed(mount); i++) {
       const seat = mount.getComponent("minecraft:rideable");
       if (!seat?.getRiders().length) {
+        on = 0;
         if (mount.location.y < at.y - 2 || Math.hypot(mount.location.x - home.x, mount.location.z - home.z) > 6) mount.teleport(home);
         if (seat?.addRider(me)) rides++;
-      }
+      } else longest = Math.max(longest, ++on);
       most = Math.max(most, attempts(mount));
       await wait(1);
     }
+    const rode = !!mount.getComponent("minecraft:rideable")?.getRiders().some(one => one.id === me.id);
     await wait(5);
-    const list = asked.get(mount.id) ?? [];
-    ok(tamed(mount) && ownerId(mount) === me.id && companionsOf(me).some(([key]) => key === mount.id), `${name}: nach ${rides} Ritten nicht zahm (Vertrauen ${attempts(mount)}, gefragt ${list.length})`);
-    equal([list.length, list.filter(cancel => cancel).length, most, attempts(mount)], [RIDES, RIDES - 1, RIDES - 1, 0], `${name}: gefragt, verboten, gemerkt, danach vergessen`);
-    told.push(`${name} ${rides}`);
+    ok(tamed(mount) && ownerId(mount) === me.id && companionsOf(me).some(([key]) => key === mount.id), `${name}: nach ${rides} Ritten nicht zahm (Vertrauen ${attempts(mount)}, Gemüt ${temperOf(mount)}, gefragt ${asked.get(mount.id)})`);
+    ok(rides >= RIDES && most === RIDES - 1 && longest < 60, `${name}: ${rides} Ritte, höchstes Vertrauen ${most}, der längste Ritt ${longest} Ticks`);
+    ok(rode, `${name}: Beim letzten Mal wirft es ihn trotzdem ab`);
+    told.push(`${name} ${rides} (gefragt ${(asked.get(mount.id) ?? []).join(",") || "nie"})`);
     if (mount.isValid) mount.remove();
   }));
   world.beforeEvents.entityTamed.unsubscribe(count);
   console.warn(`[KAW] ZAEHMEN Ritte: ${told.join(" · ")}`);
-}, { seconds: 175 });
-
-probe("zaehmen_katzen", async ({ ok, equal, player, dimension, at, wait }) => {
-  const { me, act } = await player();
-  // --- Die Wildkatze: Das Spiel würfelt je Fisch, wir zählen bis drei
-  const cat = dimension.spawnEntity("kingdomsatwar:wildcat", { x: at.x + 0.5, y: at.y, z: at.z + 2.5 });
-  cat.triggerEvent("minecraft:ageable_grow_up");
-  cat.addEffect("slowness", 4000, { amplifier: 20, showParticles: false });
-  await wait(3);
-  let fish = 0, accepts = 0, trusted = 0;
-  const heard = world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
-    if (entity.id !== cat.id) return;
-    if (eventId === "kaw:accepts") accepts++;
-    if (eventId === "kaw:trust") trusted++;
-  });
-  for (; fish < 70 && !trusted; fish++) {
-    hold(me, "minecraft:cod", 60);
-    cat.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 2.5 });
-    me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { facingLocation: cat.location });
-    await act("lookAtEntity", cat.id);
-    await act("interactEntity", cat.id);
-    await wait(3);
-  }
-  world.afterEvents.dataDrivenEntityTrigger.unsubscribe(heard);
-  console.warn(`[KAW] ZAEHMEN Wildkatze: ${fish} Fische, ${accepts} Mal gemocht, vertraut ${trusted}`);
-  equal([accepts, trusted], [3, 1], "Wildkatze: Vertrauen beim dritten Mal");
-  cat.remove();
-  // --- Der Ozelot des Spiels
-  const ocelot = dimension.spawnEntity("minecraft:ocelot", { x: at.x + 0.5, y: at.y, z: at.z + 3.5 });
-  await wait(3);
-  const steps = [];
-  for (let i = 0; i < 3; i++) warms(ocelot, me), steps.push(attempts(ocelot));
-  equal([steps, ocelot.getDynamicProperty("kaw:trusts")], [[1, 2, 0], true], "Ozelot: Vertrauen beim dritten Mal");
-  ocelot.remove();
-}, { seconds: 60 });
+}, { seconds: 185 });
