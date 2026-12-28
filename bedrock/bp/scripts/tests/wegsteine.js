@@ -1,8 +1,9 @@
 // Wegsteine: Name nach der Landschaft und vom Namensschild, merken, wählen, vergessen, voll, verschwunden, Richtung in der Hand; abgebaut behält er seinen Namen.
-import { EquipmentSlot, ItemStack } from "@minecraft/server";
-import { FACE } from "../data/windows.js";
+import { EquipmentSlot, ItemStack, world } from "@minecraft/server";
+import { flat, yawTo } from "../core/vec.js";
+import { FACE, NEEDLE } from "../data/windows.js";
 import { target } from "../story/guide.js";
-import { aimOf, compassOf, compassWith, COMPASS, dial, known, markOf, MAX, nameAt, openCompass, STONE } from "../story/waystones.js";
+import { aimOf, compassOf, compassWith, COMPASS, dial, known, markOf, MAX, nameAt, needleOf, openCompass, STONE } from "../story/waystones.js";
 import { answers, probe } from "./lib/probe.js";
 
 probe("Wegsteine", async ({ ok, equal, player, dimension, at, wait }) => {
@@ -51,10 +52,37 @@ probe("Wegsteine", async ({ ok, equal, player, dimension, at, wait }) => {
   anna.setRotation({ x: 0, y: 0 });
   await wait(2);
   const stones = known(compassOf(anna)).list, plain = part => part.rawtext?.map(plain).join("") ?? part.text ?? "?", parts = goal => dial(anna, stones, goal).map(word => (typeof word === "string" ? word : plain(word)));
-  const face = parts(stones[0]), letters = face.slice(1, 17), jewels = face.slice(17);
-  equal([face.length, face[0], [0, 4, 8, 12].map(i => letters[i]), letters.filter(Boolean).length], [33, FACE.needles[12], ["§7?", "§7?", "§c?", "§7?"], 4], "die Nadel zeigt nach links, Norden (rot) ist hinten");
+  const face = parts(stones[0]), letters = face.slice(1, 17), jewels = face.slice(17, 33), home = world.getDefaultSpawnLocation(), away = { x: home.x + 0.5, z: home.z + 0.5 };
+  equal([face.length, face[0], [0, 4, 8, 12].map(i => letters[i]), letters.filter(Boolean).length], [34, FACE.needles[12], ["§7?", "§7?", "§c?", "§7?"], 4], "die Nadel zeigt nach links, Norden (rot) ist hinten");
   equal([jewels[12], jewels[4], jewels.filter(Boolean).length], [`${FACE.tones[0]}${FACE.jewel}`, `${FACE.tones[1]}${FACE.jewel}`, 2], "jeder Edelstein in seiner Richtung");
-  ok(FACE.needles.indexOf(parts(undefined)[0]) >= 16 || parts(undefined)[0] === "-", "ohne Ziel zum Spawn");
+  equal([parts(undefined)[0], parts({ ...stones[0], d: "minecraft:nether" })[0]], [FACE.needles[24], FACE.needles[24]], "ohne Ziel und mit einem in einer anderen Welt: rot nach Norden, also nach hinten");
+  equal(face[33], flat(anna.location, away) < 3 ? "" : FACE.needles[((Math.round(yawTo(anna.location, away) / 22.5) % 16) + 16) % 16], "der Weltspawn ist ein eigener Punkt");
+
+  // --- die Nadel in der Hand: Das Skript nennt der Hand die Nummer des Bilds als Wartezeit (tools/kaw/needle.py), 0 geradeaus, dann rechtsherum
+  const shows = () => {
+    const left = anna.getItemCooldown(NEEDLE.sign) - NEEDLE.base;
+    return left < 0 ? undefined : Math.floor(left / NEEDLE.step);
+  };
+  const looks = async (yaw, ticks = 60) => {
+    anna.setRotation({ x: 0, y: yaw });
+    await wait(ticks);
+    return [shows(), needleOf(anna)];
+  };
+  hand(new ItemStack(COMPASS));
+  await wait(12);
+  const turned = [];
+  for (const yaw of [180, -90, 0, 90, 135]) turned.push(await looks(yaw));
+  equal(turned, [[0, 0], [24, 24], [16, 16], [8, 8], [4, 4]], "ohne Ziel zeigt sie nach Norden, wohin man auch blickt");
+  await wait(NEEDLE.step + 40);
+  equal(shows(), 4, "auch wer lange stillsteht, sieht sie noch");
+  hand(compassWith([first], 0));
+  await wait(12);
+  equal(await looks(0), [24, 24], "mit Ziel zeigt sie zum Wegstein");
+  hand(undefined);
+  await wait(12);
+  equal([shows(), needleOf(anna)], [undefined, undefined], "weggelegt ruht sie");
+  hand(compassWith([first, second], -1));
+  await wait(3);
   answers(anna, ["kaw.waystone.forget", 0, true]);
   await openCompass(anna);
   await wait(3);
@@ -103,4 +131,4 @@ probe("Wegsteine", async ({ ok, equal, player, dimension, at, wait }) => {
     if (placed.typeId === STONE) placed.setType("minecraft:air");
   }
   third.setType("minecraft:air");
-}, { seconds: 45 });
+}, { seconds: 100 });

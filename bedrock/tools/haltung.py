@@ -19,7 +19,7 @@ from PIL import Image, ImageDraw
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kaw import attach, itemrender as render, magic, sight, swing  # noqa: E402
+from kaw import attach, itemrender as render, magic, needle, sight, swing  # noqa: E402
 from kaw.common import MOD, Context  # noqa: E402
 from kaw.equipment import RAISED, SPEARS, Equipment, display  # noqa: E402
 from kaw.itemmodel import ItemModels  # noqa: E402
@@ -296,6 +296,9 @@ def java_faces(name: str, first: bool, side: str, state: dict, t=0.0) -> list:
                 calm = model if name == "aetherit_staff" else calm
                 FITS[name, side] = sight.fit(calm, display(calm, True, side), side) if calm["elements"] else np.eye(4)          # flache Bilder bleiben, wie sie sind
             fit = attach.TO_JAVA @ FITS[name, side] @ np.linalg.inv(attach.TO_JAVA)
+        if name == needle.NAME:          # sein ganzes Zifferblatt soll zu sehen sein
+            fit, down = needle.view(MODELS, model, shown, side)
+            fit = attach.TO_JAVA @ fit @ np.linalg.inv(attach.TO_JAVA)
         if using and art == "bow":
             extra = attach.use_bow(state["bent"])
         elif art == "crossbow" and side == "right" and (using or state.get("loaded")):

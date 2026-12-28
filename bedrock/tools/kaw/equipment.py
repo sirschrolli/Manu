@@ -5,9 +5,10 @@ import re
 
 import numpy as np
 
-from . import armor, attach, maps, sight, swing
+from . import armor, attach, maps, needle, sight, swing
 from .common import MOD
 from .itemmodel import ItemModels, color_of
+from .itemrender import flat
 from .items import kind, mine
 
 FORMAT = "1.26.50"
@@ -15,6 +16,8 @@ FORMAT = "1.26.50"
 #: Speisen, Schmuck – zeigt sein Bild; das Spiel gibt ihm selbst einen Bildpunkt Tiefe.)
 SHOWN = re.compile(r"totem_\w+|\w+_apple|dragon_horn|tide_horn|soul_chime|chronicle|rift_key|vault_key|return_scroll|master_die|basilisk_eye|\w+_seal_shard|shadow_heart"
                    r"|\w+_crystal|crab_claw|creator_spark|fish_bag|molten_glob|gemstone|crown_\w+|surveyors_rod|command_baton|mystic_deck|\w*backpack")
+#: Flache Dinge, die trotzdem ein eigenes Modell brauchen, weil sich ihr Bild in der Hand ändert: der Wegkompass
+FLAT = (needle.NAME,)
 FACES3D = ("tool:sword", "tool:axe", "tool:pickaxe", "tool:shovel", "tool:hoe", "weapon", "spear", "throwing", "rod", "shield", "bow", "crossbow", "magic")
 RIGHT, LEFT = "right", "left"
 SPOTS = {"first": ("c.is_first_person && c.item_slot == 'main_hand'", RIGHT), "first_off": ("c.is_first_person && c.item_slot == 'off_hand'", LEFT),
@@ -109,7 +112,10 @@ class Equipment:
 
     def variant(self, name: str, using=False, stage=None, charged=None, context="thirdperson_righthand") -> tuple:
         ref, tints = self.models.pick(self.models.definition(name), context, using, stage, charged)[0]
-        return ref, self.models.model(ref), dict(enumerate(color_of(t) for t in tints))
+        model = self.models.model(ref)
+        if name in FLAT and not model["elements"]:
+            model = model | {"elements": flat(self.models.texture(model["textures"]["layer0"]))}
+        return ref, model, dict(enumerate(color_of(t) for t in tints))
 
     def fit(self, name: str, model=None, side=RIGHT) -> np.ndarray:
         """Wie klein ein Gegenstand in eigener Sicht sein muss (sight.py) – einmal gemessen in Ruhe, dann gilt es für jede Haltung dieser Hand."""
@@ -146,6 +152,8 @@ class Equipment:
             shown = display(model, first, side)
             raised = spear and side == RIGHT            # nur den rechten Arm hebt das Spiel für einen Speer
             down = self.down(model, shown, side, art) if first else None
+            if first and name == needle.NAME:
+                fit, down = needle.view(self.models, model, shown, side)
             lay = attach.first(shown, side, raised, fit=fit, down=down) if first else attach.third(shown, side, raised, name in SPEARS)
             d["animations"][spot] = self.holds.add(attach.as_bone(lay), f"{label}.{spot}")
             d["scripts"]["animate"].append({spot: when})
@@ -158,6 +166,8 @@ class Equipment:
             self.crossbow(name, d)
         elif name in RAISED:
             self.thrown(name, model, d)
+        elif name == needle.NAME:
+            needle.turn(self, d)
         elif art == "spear":
             swing.charge(d, SPOTS, self.ctx.items[f"{MOD}:{name}"]["components"]["minecraft:kinetic_weapon"], self.holds.animations)
         elif "minecraft:consumable" in self.ctx.items[f"{MOD}:{name}"]["components"]:
@@ -290,7 +300,7 @@ def run(ctx) -> None:
     equipment = Equipment(ctx)
     for name in mine(ctx):
         art = kind(name, ctx.items[f"{MOD}:{name}"])
-        if art in FACES3D or SHOWN.fullmatch(name):
+        if art in FACES3D or name in FLAT or SHOWN.fullmatch(name):
             equipment.item(name, art)
     armor.run(ctx, equipment)
     maps.hold(ctx, equipment)

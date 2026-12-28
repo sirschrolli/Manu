@@ -1,11 +1,11 @@
 """Der Wegkompass, wie ihn die Java-Mod zeichnet (WaystoneCompassScreen): links und rechts die acht Plätze für Wegsteine, jeder mit einem Edelstein in seiner Farbe, in
-der Mitte das große Zifferblatt. Oben ist vorne, dorthin sieht der Spieler gerade; die Nadel zeigt zum Ziel (ohne Ziel rot zum Spawn), die Himmelsrichtungen
-und die Edelsteine in der Lünette stehen, wo sie liegen. Ein Fenster steht still, solange es offen ist, und der Spieler auch: Darum genügt ein Bild.
+der Mitte das große Zifferblatt. Oben ist vorne, dorthin sieht der Spieler gerade; die Nadel zeigt zum Ziel (ohne Ziel rot nach Norden), die Himmelsrichtungen,
+die Edelsteine in der Lünette und der helle Punkt des Weltspawns stehen, wo sie liegen. Ein Fenster steht still, solange es offen ist, und der Spieler auch: Darum genügt ein Bild.
 
     list(player, { …, page: "compass", middle })        story/waystones.js: acht Plätze, dann bis zu FEET Knöpfe unten
 
-`middle` malt das Zifferblatt, eine Reihe kurzer Texte: ein Zeichen für die Nadel (FACE.needles: sechzehn Richtungen zum Ziel, sechzehn zum Spawn), dann sechzehn
-Felder für die Himmelsrichtungen und sechzehn für die Edelsteine, immer von vorne rechtsherum. Jedes steht in seinem eigenen Knopf des Formulars, genau wie die Zahlen
+`middle` malt das Zifferblatt, eine Reihe kurzer Texte: ein Zeichen für die Nadel (FACE.needles: sechzehn Richtungen zum Ziel, sechzehn nach Norden), dann sechzehn
+Felder für die Himmelsrichtungen und sechzehn für die Edelsteine, immer von vorne rechtsherum, zuletzt eins der ersten sechzehn Zeichen für den Weltspawn. Jedes steht in seinem eigenen Knopf des Formulars, genau wie die Zahlen
 im Fenster des Zubehörs. Fehlte das Zifferblatt doch einmal, steht alles Nötige noch da: Entfernung und Himmelsrichtung auf jedem Platz und unter dem Blatt."""
 import json
 import math
@@ -19,13 +19,15 @@ HOME = "textures/kaw/gui/fenster"
 STONES, FEET, FIELDS = 8, 2, 16
 #: Platz eines Steins, die beiden Spalten, erste Zeile und Abstand; Zifferblatt, seine linke obere Ecke; so groß ist das Feld der Nadel
 CARD, SIDES, TOP, STEP, DIAL, SPOT, NEEDLE = (122, 42), (9, 269), 30, 45, 97, (151, 31), 69
-#: So weit sind Edelsteine und Buchstaben von der Mitte weg (wie in Java)
-MARKS, LETTERS = 43, 30
+#: So weit sind Edelsteine, Buchstaben und der Weltspawn von der Mitte weg (wie in Java)
+MARKS, LETTERS, SPAWN = 43, 30, 37
 COLORS = (0x4FD2E0, 0xF2C14E, 0xF07C9A, 0x7BD86B, 0xB48CF0, 0xF59A4A, 0x6FA8FF, 0xE8EEF2)
 NEEDLES = "0123456789abcdefABCDEFGHIJKLMNOP"
 #: Der Knopf mit der Nadel; dahinter die Buchstaben, dann die Edelsteine
 FIRST = 1 + STONES + FEET
 FACE = {"needles": NEEDLES, "jewel": "\ue302", "tones": ["§b", "§g", "§d", "§a", "§u", "§6", "§9", "§f"]}
+#: Die Nadel in der Hand (needle.py): So sagt ihr das Skript, welches der `count` Bilder gilt – als Wartezeit `sign` von base + Nummer * step Ticks und etwas
+HAND = {"sign": "kaw_nadel", "base": 2400, "step": 240, "count": 32}
 corner = {"anchor_from": "top_left", "anchor_to": "top_left"}
 word = {"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons", "binding_condition": "always"}
 
@@ -73,6 +75,9 @@ def art(ctx) -> None:
     save(ctx, "kompass_blatt", dial, HOME)
     save(ctx, "kompass_stein", whole.crop((408, 0, 417, 9)), HOME)
     save(ctx, "kompass_schein", whole.crop((420, 0, 439, 19)), HOME)
+    point = Image.new("RGBA", (5, 5), (*rgb(0x182629), 255))
+    point.paste((*rgb(0xF4ECD8), 255), (1, 1, 4, 4))
+    save(ctx, "kompass_spawn", point, HOME)
     strip = Image.new("RGBA", (NEEDLE * FIELDS, NEEDLE * 2))
     for i in range(2 * FIELDS):
         frame = needle(i % FIELDS * 2 * math.pi / FIELDS, i < FIELDS)
@@ -127,7 +132,7 @@ def card(i: int) -> dict:
 
 
 def fields() -> list:
-    """Nadel, Buchstaben und Edelsteine auf dem Zifferblatt."""
+    """Nadel, Buchstaben, Edelsteine und der Weltspawn auf dem Zifferblatt."""
     middle = {"anchor_from": "center", "anchor_to": "center"}
     out = [{"nadel": {"type": "panel", "size": [NEEDLE, NEEDLE], **middle, "collection_index": FIRST, "layer": 4, "controls": [
         {f"richtung{i}": picture("kompass_nadel", [NEEDLE, NEEDLE], f"(('%.10s' * #form_button_text) = '§c§0§r{sign}')", uv=[i % FIELDS * NEEDLE, i // FIELDS * NEEDLE], uv_size=[NEEDLE, NEEDLE])}
@@ -138,6 +143,10 @@ def fields() -> list:
             # (abgeschnitten: Ein falscher Text liefe sonst quer übers Fenster)
             out.append({f"{name}{i}": {"type": "panel", "size": [14, 12], "clips_children": True, **middle, "layer": layer, "collection_index": first + i, "offset": [round(math.sin(a) * far, 1), round(-math.cos(a) * far, 1)], "controls": [
                 {"wort@kaw_gitter.knopftext": {"color": [1, 1, 1], "size": ["100%", "default"], "text_alignment": "center", **more, **middle}}]}})
+    turns = [i * 2 * math.pi / FIELDS for i in range(FIELDS)]
+    out.append({"weltspawn": {"type": "panel", "size": ["100%", "100%"], **middle, "collection_index": FIRST + 1 + 2 * FIELDS, "layer": 6, "controls": [
+        {f"spawn{i}": picture("kompass_spawn", [5, 5], f"(('%.10s' * #form_button_text) = '§c§0§r{sign}')", **middle, offset=[round(math.sin(a) * SPAWN), round(-math.cos(a) * SPAWN)])}
+        for i, (sign, a) in enumerate(zip(NEEDLES, turns))]}})
     return out
 
 
@@ -158,5 +167,7 @@ def page(title: dict, foot: tuple, bar: int) -> dict:
 def table() -> str:
     return ("/** Der Wegkompass (tools/kaw/compass_ui.py): so viele Plätze für Steine; womit sein Zifferblatt gemalt wird – Zeichen für die Nadel, ein Edelstein, die Farben der Plätze. */\n"
             f"export const STONES = {STONES}, FACE = {json.dumps(FACE, ensure_ascii=True)};\n"
+            "/** Die Nadel des Wegkompasses in der Hand (tools/kaw/needle.py): Wartezeit `sign` von base + Nummer * step Ticks; Nummer 0: geradeaus, dann rechtsherum. */\n"
+            f"export const NEEDLE = {json.dumps(HAND)};\n"
             "/** Der goldene Stern mitten im Text (Zeichenseite des Helden). */\n"
             'export const STAR = "\\ue30c";\n')

@@ -1,7 +1,7 @@
 // Wegsteine und Wegkompass (wie `waystone` in Java): Ein Wegstein heißt nach seiner Landschaft oder so, wie ein Namensschild ihn tauft. Der Kompass
-// merkt sich bis zu acht; antippen öffnet sein Fenster mit Richtung und Entfernung, und solange man ihn hält, weist er mit einem Pfeil und einem
-// Punkt auf der Ortungsleiste zu dem, den man gewählt hat – ohne Ziel zum Anfang der Welt. (Eine drehende Nadel hat in Bedrock nur der Kompass von
-// Minecraft.) Reisen kann man mit den Steinen nicht, das konnte man auch in Java nie.
+// merkt sich bis zu acht; antippen öffnet sein Fenster mit Richtung und Entfernung, und solange man ihn hält, weist er mit seiner Nadel, einem Pfeil und
+// einem Punkt auf der Ortungsleiste zu dem, den man gewählt hat – ohne Ziel nach Norden. (Im Fach dreht sich in Bedrock nur der Kompass von Minecraft; in
+// der Hand kann es auch unserer.) Reisen kann man mit den Steinen nicht, das konnte man auch in Java nie.
 import { GameMode, ItemStack, LocationWaypoint, system, WaypointTexture, world } from "@minecraft/server";
 import { landOf } from "../ambience/land.js";
 import { block as blockPart } from "../core/components.js";
@@ -14,9 +14,9 @@ import { book } from "../core/store.js";
 import { actionbar, join, lines, t } from "../core/text.js";
 import { every, guard, later } from "../core/time.js";
 import { dist, flat, yawTo } from "../core/vec.js";
-import { FACE, STONES } from "../data/windows.js";
+import { FACE, NEEDLE, STONES } from "../data/windows.js";
 import { biomeName } from "../hero/level.js";
-import { rough } from "../war/compass.js";
+import { direction, rough, short } from "../war/compass.js";
 import { bearing, roundish } from "./chapters.js";
 import * as icons from "./icons.js";
 
@@ -213,15 +213,32 @@ function where(player, stone) {
   const found = bearing(player.location, stone);
   return found.distance < HERE ? window("here") : window("distance", rough(found.distance, 0), wind(found));
 }
+/** „240 Bl. · SO“, wie auf den Karten in Java */
+function brief(player, stone) {
+  if (stone.d !== player.dimension.id) return where(player, stone);
+  const dx = stone.x + 0.5 - player.location.x, dz = stone.z + 0.5 - player.location.z;
+  return Math.hypot(dx, dz) < HERE ? window("here") : window("distance_short", rough(dx, dz), short(dx, dz));
+}
 const ICON = "textures/kaw/item/waystone_compass_16";
+const turnsOf = turns => ((turns % 1) + 1) % 1;
+/** Wo Norden liegt, von jemandem aus gesehen, der in diese Richtung blickt: 0 geradeaus, 0,25 rechts, 0,5 hinter ihm (Java: WaystoneCompass.north) */
+export const north = yaw => turnsOf((180 - yaw) / 360);
+/** „Du blickst nach Nordosten“ */
+const facing = player => {
+  const yaw = player.getRotation().y * Math.PI / 180;
+  return window("to_north", direction(-Math.sin(yaw), Math.cos(yaw)));
+};
+/** Der Weltspawn, wenn man in seiner Welt ist */
+const spawnOf = player => (player.dimension.id === "minecraft:overworld" ? { d: player.dimension.id, ...world.getDefaultSpawnLocation() } : undefined);
 
-/** Das Zifferblatt für unser Fenster (Aufbau: tools/kaw/compass_ui.py). Oben ist vorne: Wer es öffnet, steht still und sieht, wohin er gehen muss. */
+/** Das Zifferblatt für unser Fenster (Aufbau: tools/kaw/compass_ui.py). Oben ist vorne: Wer es öffnet, steht still und sieht, wohin er gehen muss.
+ *  Die Nadel zeigt zum Ziel, ohne eins (oder wenn es in einer anderen Welt liegt) rot nach Norden; wer schon am Ziel steht, sieht keine. */
 export function dial(player, stones, target) {
   const yaw = player.getRotation().y, field = degrees => ((Math.round((degrees - yaw) / 22.5) % 16) + 16) % 16;
   const near = (from, at) => Math.abs(at.x + 0.5 - from.x) < 1.5 && Math.abs(at.z + 0.5 - from.z) < 1.5;
   const toward = at => (near(player.location, at) ? undefined : field(yawTo(player.location, { x: at.x + 0.5, z: at.z + 0.5 })));
-  const here = stone => stone.d === player.dimension.id, spot = target ? here(target) && target : player.dimension.id === "minecraft:overworld" && world.getDefaultSpawnLocation();
-  const way = spot ? toward(spot) : undefined;
+  const here = stone => stone.d === player.dimension.id, found = !!target && here(target), spawn = spawnOf(player);
+  const way = found ? toward(target) : field(180), home = spawn && toward(spawn);
   const letters = Array(16).fill(""), jewels = Array(16).fill("");
   for (const [name, degrees] of [["south", 0], ["west", 90], ["north", 180], ["east", 270]]) letters[field(degrees)] = join(name === "north" ? "§c" : "§7", window(name));
   // zwei in derselben Richtung: Der spätere rückt ein Feld weiter; das Ziel kommt zuerst
@@ -230,27 +247,24 @@ export function dial(player, stones, target) {
     const at = toward(stones[i]), free = at === undefined ? undefined : [0, 1, -1, 2, -2].map(k => (at + k + 16) % 16).find(k => !jewels[k]);
     if (free !== undefined) jewels[free] = `${FACE.tones[i]}${FACE.jewel}`;
   }
-  return [way === undefined ? "-" : FACE.needles[way + (target ? 0 : 16)], ...letters, ...jewels];
+  return [way === undefined ? "-" : FACE.needles[way + (found ? 0 : 16)], ...letters, ...jewels, home === undefined ? "" : FACE.needles[home]];
 }
 
 /** Ein Klick auf einen Stein macht ihn zum Ziel, noch einer hebt es auf – wie in Java; vergessen lässt sich einer über den Knopf unten. */
 export async function openCompass(player) {
   const slot = compassOf(player);
   if (!slot || windowOpen(player)) return undefined;
-  const { list: stones, goal } = known(slot), target = stones[goal], painted = !!drawn(player);
-  const short = stone => {
-    const found = bearing(player.location, stone);
-    return stone.d === player.dimension.id && found.distance >= HERE ? window("distance_short", rough(found.distance, 0), wind(found)) : where(player, stone);
-  };
+  const { list: stones, goal } = known(slot), target = stones[goal], painted = !!drawn(player), spawn = spawnOf(player);
   const places = stones.map((stone, i) => ({
-    text: join(i === goal ? (painted ? "§l" : `${icons.PIN} §l`) : "", spoken(stone.n), "§r"), info: painted ? join("§8", short(stone)) : where(player, stone), icon: painted ? undefined : ICON,
+    text: join(i === goal ? (painted ? "§l" : `${icons.PIN} §l`) : "", spoken(stone.n), "§r"), info: painted ? join("§8", brief(player, stone)) : where(player, stone), icon: painted ? undefined : ICON,
     focus: i === goal, run: () => aim(player, i === goal ? undefined : stone),
   }));
   while (painted && places.length < STONES) places.push({ text: join("§8", window("free")), closed: true });
   return list(player, {
     title: window("title"), page: "compass", middle: painted ? dial(player, stones, target) : undefined,
-    body: lines(join(target ? "§6" : "§7", target ? said("target", spoken(target.n)) : window(player.dimension.id === "minecraft:overworld" ? "to_spawn" : "spinning"), "§r"),
-      target && painted && where(player, target), join("§8", window("count", stones.length, MAX), "§r"), !stones.length && lines("", join("§7", window("free_hint"), "§r"))),
+    body: lines(target ? join("§6", painted ? spoken(target.n) : t("item.kingdomsatwar.waystone_compass.target", spoken(target.n)), "§r") : join("§7", window("no_target"), "§r"),
+      target ? painted && where(player, target) : facing(player), spawn && join("§8", window("spawn"), ": ", brief(player, spawn), "§r"),
+      join("§8", window("count", stones.length, MAX), "§r"), !stones.length && lines("", join("§7", window("free_hint"), "§r"))),
     entries: [
       ...places,
       target && { text: window("clear"), info: painted ? undefined : window("clear_hint"), run: () => aim(player, undefined) },
@@ -321,8 +335,47 @@ const turn = (player, at) => icons.arrow((yawTo(player.location, { x: at.x + 0.5
 function point(player, goal) {
   if (goal && goal.d !== player.dimension.id) return ["§7", spoken(goal.n), " – ", where(player, goal)];
   if (goal) return dist(player.location, goal) < HERE ? [icons.PIN, " §b", spoken(goal.n), " §7– ", window("here")] : [turn(player, goal), " §b", spoken(goal.n), " §7– ", t("kaw.map.blocks", roundish(flat(player.location, goal)))];
-  if (player.dimension.id !== "minecraft:overworld") return ["§7", window("spinning")];
-  return [turn(player, world.getDefaultSpawnLocation()), " §7", window("to_spawn")];
+  return [icons.arrow(north(player.getRotation().y) * 8), " §c", window("north"), " §7– ", facing(player)];
+}
+
+// Die Nadel in der Hand (Bilder: tools/kaw/needle.py) schwingt wie die von Java: Sie hat Schwung, schießt ein wenig über und beruhigt sich (CompassAngleState)
+/** Wer gerade einen Wegkompass hält: Spieler -> { player, goal, at (0 vorn, 0,25 rechts …), speed, sent, when } */
+const needles = new Map();
+/** Welches Bild die Hand dieses Spielers gerade zeigt (Proben) */
+export const needleOf = player => needles.get(player.id)?.sent;
+/** Wohin sie will. Ein Ziel in einer anderen Welt findet sie nicht: Dann irrt sie umher, wie jeder Kompass, dessen Ziel anderswo liegt. */
+function wanted(player, goal) {
+  if (goal && goal.d !== player.dimension.id) return Math.random();
+  const yaw = player.getRotation().y;
+  return goal ? turnsOf((yawTo(player.location, { x: goal.x + 0.5, z: goal.z + 0.5 }) - yaw) / 360) : north(yaw);
+}
+function swing(needle, want) {
+  needle.speed = (needle.speed + (turnsOf(want - needle.at + 0.5) - 0.5) * 0.1) * 0.8;
+  needle.at = turnsOf(needle.at + needle.speed);
+}
+/** Die Nummer des Bilds geht als Wartezeit hinaus und wird aufgefrischt, ehe sie in die nächste Spanne rutscht. */
+function show(player, needle, now) {
+  const number = Math.round(needle.at * NEEDLE.count) % NEEDLE.count;
+  if (number === needle.sent && now - needle.when < NEEDLE.step / 2) return;
+  Object.assign(needle, { sent: number, when: now });
+  player.startItemCooldown(NEEDLE.sign, NEEDLE.base + (number + 1) * NEEDLE.step - 20);
+}
+every(2, () => {
+  for (const [id, needle] of needles) {
+    const { player, goal } = needle;
+    if (!player.isValid) {
+      needles.delete(id);
+      continue;
+    }
+    const want = wanted(player, goal);
+    for (let i = 0; i < 2; i++) swing(needle, want);
+    show(player, needle, system.currentTick);
+  }
+}, "Kompassnadel");
+/** Nimmt ein Spieler den Kompass in die Hand, wacht seine Nadel auf; legt er ihn weg, ruht sie. */
+function hold(player, held, goal) {
+  if (held) needles.set(player.id, Object.assign(needles.get(player.id) ?? { at: 0, speed: 0 }, { player, goal }));
+  else if (needles.delete(player.id)) player.startItemCooldown(NEEDLE.sign, 0);
 }
 every(10, () => {
   const now = system.currentTick;
@@ -338,6 +391,7 @@ every(10, () => {
     }
     if (goal) aims.set(player.id, keyOf(goal.d, goal));
     else aims.delete(player.id);
+    hold(player, !!slot, goal);
     if (goal || marks.has(player.id)) mark(player, goal);
     if (slot && (calm.get(player.id) ?? 0) < now) actionbar(player, ...point(player, goal));
     else if (!slot && near.size) look(player);
@@ -350,7 +404,7 @@ function look(player) {
   const found = struck(player.dimension, player.getHeadLocation(), player.getViewDirection(), 7)?.block;
   if (found?.typeId === STONE && (calm.get(player.id) ?? 0) < system.currentTick) actionbar(player, "§b", spoken(nameAt(found)));
 }
-world.afterEvents.playerLeave.subscribe(({ playerId }) => [touched, calm, marks, aims, carried].forEach(map => map.delete(playerId)));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => [touched, calm, marks, aims, needles, carried].forEach(map => map.delete(playerId)));
 
 /** Ein Wegkompass, der diese Steine schon kennt (Proben, Belohnungen). */
 export function compassWith(blocks, goal = 0) {
