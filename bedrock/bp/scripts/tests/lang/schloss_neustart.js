@@ -23,7 +23,8 @@ probe("Fassschloss: Neustart und Absturz", async ({ ok, equal, player, dimension
   const base = { x: at.x + 22, y: at.y, z: at.z + 22 }, spot = i => ({ x: base.x + i % 8, y: base.y, z: base.z + 2 * Math.floor(i / 8) }), block = i => dimension.getBlock(spot(i));
   for (let i = 0; i < 100 && !dimension.isChunkLoaded(base); i++) await wait(5);
   const saved = JSON.parse(world.getDynamicProperty(KEY) ?? "null");
-  const { me } = await player(saved ? { id: saved.owner } : {});
+  // (ein echter Spieler behält seine Kennung, ein simulierter bekommt nach jedem Start eine neue: Darum merkt sich die Probe alle, die hier Schlösser angebracht haben)
+  const { me } = await player(), owners = saved?.owners ?? [];
   const lying = () => {
     const out = {};
     for (const entity of dimension.getEntities({ type: "minecraft:item", location: base, maxDistance: 40 })) {
@@ -35,7 +36,7 @@ probe("Fassschloss: Neustart und Absturz", async ({ ok, equal, player, dimension
   const whole = text => {
     const states = Array.from({ length: MANY }, (_, i) => {
       const b = block(i), own = lockOf(b), { diamond = 0, dirt = 0 } = [LOCKED, BARREL].includes(b.typeId) ? sums(bagOf(b)) : {};
-      return `${b.typeId === LOCKED ? own?.owner === saved.owner && own.pin === PIN + i ? "zu" : `zu, aber ${JSON.stringify(own)}` : b.typeId === BARREL ? "offen" : b.typeId}${diamond === i + 1 && dirt === 64 ? "" : ` ${diamond}/${i + 1} Diamanten, ${dirt} Erde`}`;
+      return `${b.typeId === LOCKED ? owners.includes(own?.owner) && own.pin === PIN + i ? "zu" : `zu, aber ${JSON.stringify(own)}` : b.typeId === BARREL ? "offen" : b.typeId}${diamond === i + 1 && dirt === 64 ? "" : ` ${diamond}/${i + 1} Diamanten, ${dirt} Erde`}`;
     }), count = {};
     for (const state of states) count[state] = (count[state] ?? 0) + 1;
     say(`${text}: ${JSON.stringify(count)}, am Boden ${JSON.stringify(lying())}`);
@@ -56,7 +57,7 @@ probe("Fassschloss: Neustart und Absturz", async ({ ok, equal, player, dimension
       me.getComponent("minecraft:inventory").container.setItem(0, new ItemStack(LOCK));
       if (i % 4 !== 3) ok(lock(me, { world: dimension.id, ...spot(i) }, PIN + i), `Fass ${i} ließ sich nicht verschließen`);
     }
-    world.setDynamicProperty(KEY, JSON.stringify({ owner: me.id, phase: 1 }));
+    world.setDynamicProperty(KEY, JSON.stringify({ owners: [me.id], phase: 1 }));
     await wait(40);
     console.warn("[KAW] NEUSTART");
     await wait(600);
@@ -64,7 +65,7 @@ probe("Fassschloss: Neustart und Absturz", async ({ ok, equal, player, dimension
   }
   if (saved.phase === 1) {
     equal(whole("nach dem Neustart"), { zu: 30, offen: 10 }, "nach dem Neustart");
-    ok(mayBreak(me, lockOf(block(0))), "der Besitzer darf es nach dem Neustart nicht mehr abbauen");
+    equal([mayBreak({ id: owners[0], getGameMode: () => "Survival" }, lockOf(block(0))), mayBreak(me, lockOf(block(0)))], [true, false], "abbauen darf es auch nach dem Neustart nur, wer es verschlossen hat");
     me.teleport({ x: base.x + 0.5, y: base.y + 1, z: base.z + 0.5 });
     await wait(2);
     equal([check(me, block(0), 1), check(me, block(0), PIN)], [4, "right"], "die PIN gilt noch");
@@ -74,7 +75,7 @@ probe("Fassschloss: Neustart und Absturz", async ({ ok, equal, player, dimension
     used({ player: me, block: block(0), isFirstEvent: true, cancel: false });
     await wait(30);
     equal([block(0).typeId, sums(bagOf(block(0)))], [BARREL, { diamond: 1, dirt: 64 }], "abgenommen nach dem Neustart");
-    world.setDynamicProperty(KEY, JSON.stringify({ owner: saved.owner, phase: 2 }));
+    world.setDynamicProperty(KEY, JSON.stringify({ owners: [...owners, me.id], phase: 2 }));
     await wait(200);
     // Bis zum letzten Augenblick wird auf- und zugeschlossen, dann ist der Strom weg
     let turns = 0;

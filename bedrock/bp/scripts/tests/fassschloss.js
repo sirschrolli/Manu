@@ -35,6 +35,15 @@ function print(stack) {
     part("potion")?.potionEffectType.id, bag && Array.from({ length: bag.size }, (_, i) => print(bag.getItem(i)))]);
 }
 const all = bag => Array.from({ length: bag.size }, (_, i) => print(bag.getItem(i)));
+/** Dieselben Dinge, gleich in wie viele Stapel geteilt: Fällt ein Behälter auseinander, teilt das Spiel volle Stapel wie in Java. */
+function merged(stacks) {
+  const out = {};
+  for (const stack of stacks) {
+    const parts = JSON.parse(print(stack)), [n] = parts.splice(1, 1), key = JSON.stringify(parts);
+    out[key] = (out[key] ?? 0) + n;
+  }
+  return Object.fromEntries(Object.entries(out).sort());
+}
 /** Wie viele Stücke von jeder Art. */
 function sums(stacks) {
   const out = {};
@@ -147,14 +156,20 @@ probe("schloss_umzug", async ({ ok, equal, player, dimension, at, wait }) => {
   for (let i = 0; i < 20 && block().typeId === LOCKED; i++) await wait(3);
   await wait(4);
   world.afterEvents.entitySpawn.unsubscribe(falls);
-  equal([block().typeId, caught.map(print).sort()], ["minecraft:air", [...before, print(new ItemStack(BARREL)), print(new ItemStack(LOCK))].sort()], "nach dem Abbau durch den Besitzer: jedes Stück genau einmal");
-  const found = id => caught.find(stack => stack.typeId === id);
-  ok(found("minecraft:banner")?.isStackableWith(banner), "das Muster des Banners ist fort");
-  // Was ein Script an einem Stapel nicht sieht, zeigt sich erst beim Hinstellen: der Inhalt der Shulkerkiste und des Rucksacks
-  for (const entity of near(dimension, spot, 12)) entity.remove();
-  const other = { x: at.x - 4, y: at.y, z: at.z };
+  equal([block().typeId, merged(caught)], ["minecraft:air", merged([...things, new ItemStack(BARREL), new ItemStack(LOCK)])], "nach dem Abbau durch den Besitzer: jedes Stück genau einmal");
+  ok(caught.find(stack => stack.typeId === "minecraft:banner")?.isStackableWith(banner), "das Muster des Banners ist fort");
+  // Was ein Script an einem Stapel nicht sieht, zeigt sich erst beim Hinstellen: der Inhalt der Shulkerkiste und des Rucksacks. Dafür hebt er alles auf
   bag.clearAll();
-  bag.setItem(3, found("minecraft:blue_shulker_box"));
+  me.teleport({ x: spot.x + 0.5, y: spot.y, z: spot.z + 0.5 });
+  await wait(30);
+  const slotOf = id => Array.from({ length: bag.size }, (_, i) => i).find(i => bag.getItem(i)?.typeId === id), other = { x: at.x - 4, y: at.y, z: at.z };
+  equal([slotOf("minecraft:blue_shulker_box") !== undefined, slotOf("kingdomsatwar:backpack") !== undefined, near(dimension, spot, 6).length], [true, true, 0], "aufgehoben");
+  openPack(me);
+  equal(sessionOf(me) && inBag(inside(sessionOf(me).entity)), { netherite_ingot: 11 }, "der Rucksack ist gefüllt wie zuvor");
+  if (sessionOf(me)) finish(sessionOf(me));
+  const [from, was] = [slotOf("minecraft:blue_shulker_box"), bag.getItem(3)];
+  bag.setItem(3, bag.getItem(from));
+  bag.setItem(from, was);
   me.teleport({ x: at.x - 2.5, y: at.y, z: at.z + 0.5 });
   await wait(4);
   await act("useOnBlock", 3, { x: other.x, y: other.y - 1, z: other.z }, "Up");
@@ -163,12 +178,6 @@ probe("schloss_umzug", async ({ ok, equal, player, dimension, at, wait }) => {
   equal([box.typeId, box.typeId.includes("shulker") && all(bagOf(box))], ["minecraft:blue_shulker_box", chest], "die Shulkerkiste nach dreizehn Umzügen und dem Abbau: voll wie zuvor");
   ok(chest[13].includes("Morgenrot") && chest.every(Boolean), "Gegenprobe: Sie war voll, ein Schwert darin");
   box.setType("minecraft:air");
-  for (const entity of near(dimension, other, 12)) entity.remove();
-  bag.clearAll();
-  bag.setItem(0, found("kingdomsatwar:backpack"));
-  openPack(me);
-  equal(sessionOf(me) && inBag(inside(sessionOf(me).entity)), { netherite_ingot: 11 }, "der Rucksack ist gefüllt wie zuvor");
-  if (sessionOf(me)) finish(sessionOf(me));
 }, { seconds: 90 });
 
 probe("schloss_zu_zweit", async ({ ok, equal, player, dimension, at, wait }) => {
