@@ -17,8 +17,8 @@ from PIL import Image
 STEP = 79          # nach Geschichte und Ereignissen: Der Vorrat kennt deren Bilder
 STATE = [("kaw:held", 17), ("kaw:neu", 6), ("kaw:blut", 9), ("kaw:leben", 17), ("kaw:gold", 17), ("kaw:panzer", 17), ("kaw:weh", 6), ("kaw:magie", 48), ("kaw:zauber", 19), ("kaw:ritt", 13), ("kaw:evS", 8), ("kaw:evT", 12), ("kaw:dunV", 4), ("kaw:dunU", 6), ("kaw:dunZ", 10), ("kaw:szene", 4), ("kaw:tor", 2), ("kaw:stein", 5), ("kaw:vorrat", 2), ("kaw:wirk", 16)]
 #: Fächer mit eigener Nachricht
-BOXES = ["hudT", "karte", "titel", "toast", "intro", "boden", "gruppe", "hilfe", "kombo", "blick", "bald", "spielN", "spielZ"]
-#: Stellen des Bildpfads vor dem Text einer Meldung (scripts/progress/toast.js)
+BOXES = ["hudT", "karte", "titel", "toast", "intro", "boden", "gruppe", "hilfe", "kombo", "blick", "bald", "spielN", "spielZ", "stufe", "offen", "relikt"]
+#: Stellen des Bildpfads vor dem Text einer Meldung (scripts/progress/toast.js) und der Talente eines Aufstiegs (scripts/hero/level.js)
 ICON = 56
 HEAD = sum(room for _, room in STATE)
 #: Wo ein Stück des Zustands beginnt
@@ -262,7 +262,8 @@ def stock(ctx) -> dict:
     names += ["story_band", "story_line", "story_toast", "story_downed", "title_band"]
     from .window_ui import EVERYWHERE                                                  # was jedes gezeichnete Fenster braucht (Talentbaum und Zubehör lädt das Hauptmenü nach)
     names += [f"fenster/{name}" for name in EVERYWHERE]
-    dots = [{f"bild_{i}": picture(f"textures/kaw/gui/{name}", [1, 1], 0, alpha=0.01, **at("bottom_left", i % 200, -(i // 200)))} for i, name in enumerate(names)]
+    names = [f"gui/{name}" for name in names] + [f"item/{f.stem}" for f in sorted((ctx.rp / "textures/kaw/item").glob("*.png")) if f.stem.startswith("totem_") or f.stem == "immortal_apple"]
+    dots = [{f"bild_{i}": picture(f"textures/kaw/{name}", [1, 1], 0, alpha=0.01, **at("bottom_left", i % 200, -(i // 200)))} for i, name in enumerate(names)]
     return {"namespace": "kaw_vorrat", "alles": {"type": "panel", "size": ["100%", "100%"], "layer": -30, "controls": [
         {"alle": {"type": "panel", "visible": False, "size": ["100%", "100%"], "bindings": [read("vorrat", some(1, 2), "#visible")], "controls": dots}},
         {"bald": picture("#texture", [1, 1], 0, visible=False, alpha=0.01, **at("bottom_right"), bindings=[read("bald", "#p", "#texture"), filled("bald")])}]}}
@@ -373,8 +374,11 @@ def check(bp, rp, vanilla=None) -> list[str]:
     table = [(name, int(room)) for name, room in re.findall(r'\["(kaw:\w+)", (\d+)\]', plain("core/screen.js"))]
     if table != STATE:
         out.append(f"core/screen.js: Die Stellen des Zustands sind andere als in tools/kaw/anzeigen.py: {table}")
-    if not re.search(rf"const ICON = {ICON};", plain("progress/toast.js")):
-        out.append(f"progress/toast.js: Der Bildpfad steht nicht auf {ICON} Stellen")
+    out += [f"{name}: Der Bildpfad steht nicht auf {ICON} Stellen" for name in ("progress/toast.js", "hero/level.js") if not re.search(rf"const ICON = {ICON};", plain(name))]
+    from . import szenen
+    numbers = re.search(r"const SCENES = \{(.*?)\}", plain("core/screen.js"))
+    if not numbers or [(name, int(n)) for name, n in re.findall(r"(\w+): (\d+)", numbers[1])] != [(name, n) for n, name in enumerate(szenen.ORDER, 1)]:
+        out.append("core/screen.js: Die Nummern der Szenen sind andere als in tools/kaw/szenen.py")
     boxes = {key.split("@")[0]: one.get("$mark") for entry in json.loads((rp / "ui/kaw_post.json").read_text(encoding="utf-8"))["post"]["controls"] for key, one in entry.items()}
     known = {f"kaw:{name.removeprefix('kaw_post_')}" for name in boxes} | {name for name, _ in STATE} | {"kaw:satz"}
     out += [f"ui/kaw_post.json: Fach {name} hört auf {mark}" for name, mark in boxes.items() if mark and mark != f"kaw:{name.removeprefix('kaw_post_')}"]

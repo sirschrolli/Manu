@@ -1,9 +1,12 @@
 // Regeln des Talentbaums (HeroLevel.Hero, HeroLevel.blocked/spend/reset der Java-Mod): was offen ist, was sich zeigt, was ein Punkt kostet, was
 // als Nächstes sinnvoll ist. Rechnet mit den gespeicherten Daten (`data`), damit man es auch ohne Spieler prüfen kann.
-import { BRANCHES, LEVEL, NODES, PER } from "../data/hero.js";
+import { t } from "../core/text.js";
+import { BRANCHES, LEVEL, NODES, PER, SITUATIONS, STATS } from "../data/hero.js";
 import { levelFor } from "./state.js";
 
 export const NAMES = Object.keys(NODES);
+/** Sein Bild: ein eigenes, sonst das des Werts, den er hebt, oder der Lage, in der er wirkt. */
+export const iconOf = name => NODES[name].i ?? STATS[NODES[name].stat]?.icon ?? SITUATIONS[NODES[name].when]?.icon;
 /** Knoten -> die Knoten, die er öffnet */
 export const CHILDREN = Object.fromEntries(NAMES.map(name => [name, []]));
 /** Ast -> seine Knoten von innen nach außen */
@@ -95,6 +98,8 @@ export function nextGoal(data, skip = 0) {
   const there = NAMES.filter(name => NODES[name].l === gate);
   return { level: gate, count: there.length, known: there.filter(name => reached(data, name)) };
 }
+/** Was es dort gibt: der Knoten, den er schon sieht, sonst nur, wie viele es sind. */
+export const goalName = ({ known, count }) => (known.length ? t(`hero.kingdomsatwar.skill.${known[0]}`) : t(count === 1 ? "hero.kingdomsatwar.goal.talent" : "hero.kingdomsatwar.goal.talents", count));
 
 /**
  * Was als Nächstes sinnvoll ist (steht im Fenster ganz oben): zuerst eine offene Krone oder ein Kleinod, dann Fähigkeiten, dann der Knoten, mit

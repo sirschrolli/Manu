@@ -4,9 +4,11 @@
 //
 // Größen in Blöcken, Zeiten in Ticks, Farben als 0xRRGGBB wie in Java.
 import { MolangVariableMap } from "@minecraft/server";
-import { bolt, burst, circle as drawCircle, column, disc, flat, helix, line, pillar as drawPillar, ray, ring, shake as drawShake, spray, stand, streak, wave as drawWave } from "../boss/core/fx.js";
+import { bolt, burst, circle as drawCircle, column, defineShapes, disc, flat, helix, line, pillar as drawPillar, ray, ring, shake as drawShake, spray, stand, streak, wave as drawWave } from "../boss/core/fx.js";
 import * as shapes from "../core/shapes.js";
 import { later, report } from "../core/time.js";
+
+defineShapes?.("spell", ["wreath"]);                        // der Zeichenkranz um den Zauberkreis (tools/kaw/spells.py)
 
 const draw = (fn, ...args) => {
   if (typeof fn !== "function") return;
@@ -22,10 +24,13 @@ const up = (at, y) => ({ x: at.x, y: at.y + y, z: at.z });
 export const circle = (dimension, at, radius, ticks, color) => draw(drawCircle, dimension, at, radius, ticks, { color });
 /** Runenkreis, der kurz unter dem Zaubernden aufblitzt. */
 export const sigil = (dimension, at, radius, ticks, color) => draw(flat, dimension, "circle", at, radius * 0.7, radius * 1.05, ticks, { color, spin: 90, alpha: 0.9 });
-/** Ein Stück des Zauberkreises beim Aufladen (alle paar Ticks neu): `angle` dreht ihn weiter, `charge` 0 bis 1. */
+/** Ein Stück des Zauberkreises beim Aufladen (alle paar Ticks neu): `angle` dreht ihn weiter, `charge` 0 bis 1. Außen herum laufen zehn Zeichen in die andere Richtung,
+ *  und vom Rand steigen Funken auf, immer dichter und schneller. */
 export function charging(dimension, at, charge, angle, color, ticks = 5) {
-  const radius = 0.8 + 0.8 * charge;
+  const radius = 0.8 + 0.8 * charge, slower = (1 + 5 * charge) / (3 + 6 * charge);
   draw(flat, dimension, "circle", at, radius, radius + 0.03, ticks, { color, angle, spin: 60 + 180 * charge, alpha: 0.35 + 0.5 * charge, sink: 0.35 });
+  draw(flat, dimension, "wreath", at, radius * 1.4, (radius + 0.03) * 1.4, ticks, { color, angle: -angle * slower, spin: -20 - 100 * charge, alpha: 0.25 + 0.6 * charge, sink: 0.35 });
+  draw(ring, dimension, "glow", at, radius, { n: 1 + 2 * charge, up: 0.7 + charge, ticks: 14, size: 0.08 + 0.06 * charge, color });
   if (charge >= 1) draw(flat, dimension, "ring", at, radius * 1.3, radius * 1.34, ticks, { color, angle: -angle, spin: -80, alpha: 0.7, sink: 0.35 });
 }
 /** Gerader Lichtstrahl; `width` wie die Breite in Java. */

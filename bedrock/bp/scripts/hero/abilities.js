@@ -185,6 +185,7 @@ export function land(player) {
 every(2, () => {
   for (const player of everyone()) {
     if (lasts(player, "skyfall") && !lasts(player, "leaping") && (player.isOnGround || player.isInWater)) guard("Himmelssturz", land)(player);
+    else if (lasts(player, "skyfall")) cloud(player.dimension, "cloud", body(player, 0.17), 1, 0.1);                  // unterwegs zieht er Wolken hinter sich her
     if (lasts(player, "last_stand") && system.currentTick % 4 < 2) dust(player.dimension, body(player, 0.55), ABILITIES.last_stand.color, 3, { x: 0.35, y: 0.6, z: 0.35 }, 1);
   }
 }, "Himmelssturz");

@@ -285,6 +285,9 @@ class Items:
         entry = {"slot": slot, "set": worn.get("asset_id", "").split(":")[-1] or name, "armor": out["minecraft:wearable"]["protection"], **rest}
         if "glider" in c:
             entry["glider"] = True
+        # Wie das Anlegen klingt („armor.equip_…“, gear/armor.js); Schildkröte und Schuppen haben in Bedrock keinen eigenen Klang
+        if (noise := worn.get("equip_sound", "")).startswith("minecraft:item.armor.equip_"):
+            entry["equip"] = noise.rsplit("_", 1)[-1].replace("turtle", "generic")
         self.gear.setdefault(name, {}).update(entry)
 
     def shooting(self, out, name, art) -> None:

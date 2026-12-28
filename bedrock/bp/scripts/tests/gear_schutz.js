@@ -1,6 +1,7 @@
 import { world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { burns, life, round, stage } from "./lib/fight.js";
+import { heard, listening } from "./lib/hear.js";
 import { stat } from "../core/stats.js";
 import { worn } from "../gear/armor.js";
 import { markCount } from "../gear/reveal.js";
@@ -168,3 +169,20 @@ probe("gear_schutz", async ({ ok, player, dimension, at, wait }) => {
   say("angezogen", worn(me));
   await s.reset();
 }, { seconds: 240 });
+
+// Jedes Stück klingt beim Anlegen nach dem, woraus es ist (equip_sound der Java-Mod), beim Ablegen nicht
+probe("Rüstung: Klang beim Anlegen", listening(async ({ equal, player, dimension, at, wait }) => {
+  const { me, act } = await player(), s = stage({ me, act, dimension, at, wait });
+  const clang = async (slot, name) => {
+    heard.length = 0;
+    s.put(slot, name);
+    await wait(3);
+    return heard.map(({ id }) => id).filter(id => id.startsWith("armor.equip_")).join();
+  };
+  await wait(10);
+  for (const [slot, name, kind] of [["Chest", "steel_chestplate", "iron"], ["Chest", "steel_chestplate"], ["Chest"], ["Feet", "konterit_boots", "diamond"], ["Head", "dusk_hood", "leather"],
+    ["Head", "fire_dragon_scale_helmet", "generic"], ["Chest", "star_wings", "elytra"], ["Legs", "minecraft:iron_leggings"]]) {
+    equal(await clang(slot, name), kind ? `armor.equip_${kind}` : "", `${slot} ${name ?? "abgelegt"}`);
+  }
+  await s.reset();
+}));

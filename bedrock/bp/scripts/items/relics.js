@@ -19,6 +19,7 @@ import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
 import { loreLines, relore } from "../core/lore.js";
 import { belongs } from "../core/owner.js";
+import { activation } from "../core/screen.js";
 import { setStats } from "../core/stats.js";
 import { join, t, tell, title } from "../core/text.js";
 import { every, guard, now, soon } from "../core/time.js";
@@ -200,7 +201,7 @@ function announce(player, name) {
   const { dimension, location: at } = player;
   sound(dimension, "item.totem.use", at, { volume: 1 });
   particle(dimension, "totem_of_undying", { ...at, y: at.y + 1 }, { count: 60, spread: { x: 0.5, y: 0.9, z: 0.5 }, speed: 0.4 });
-  title(player, join(TOTEMS[name].color, t(`item.${PREFIX}${name}`)), join("§7", t("kaw.relic.saved")), { fadeIn: 2, stay: 30, fadeOut: 14 });
+  if (!activation(player, `totem_${name}`)) title(player, join(TOTEMS[name].color, t(`item.${PREFIX}${name}`)), join("§7", t("kaw.relic.saved")), { fadeIn: 2, stay: 30, fadeOut: 14 });
 }
 
 export function revive(player, found) {
@@ -398,7 +399,7 @@ export function secondLife(player) {
   particle(dimension, "totem_of_undying", { ...at, y: at.y + 1 }, { count: 40, spread: { x: 0.4, y: 0.8, z: 0.4 }, speed: 0.4 });
   noise(player, "item.totem.use", 0.8, 1.2);
   noise(player, "block.amethyst_block.resonate", 1, 1);
-  title(player, join("§6", t("effect.kingdomsatwar.second_life")), join("§7", t("kaw.relic.saved")), { fadeIn: 2, stay: 30, fadeOut: 14 });
+  if (!activation(player, "immortal_apple")) title(player, join("§6", t("effect.kingdomsatwar.second_life")), join("§7", t("kaw.relic.saved")), { fadeIn: 2, stay: 30, fadeOut: 14 });
   tell(player, "§6", t("message.kingdomsatwar.second_life"));
   emit("saved", { player, by: "second_life" });
 }

@@ -1,24 +1,40 @@
-"""Szenen auf dem Bildschirm: der Aufstieg des Helden (HeroLevelUpOverlay in Java) und das Licht der Unsterblichkeit (ImmortalOverlay). Hinter dem großen Titel
-blitzt es, ein Ring läuft nach außen, Strahlen schimmern, das Abzeichen mit der neuen Stufe springt herein, Funken stieben davon. Und wenn im Kampf gegen den
-Schöpfer der Hof wechselt (`stage`, CreatorClient in Java): gleißendes Licht über allem, darin der Name der neuen Bühne.
+"""Szenen auf dem Bildschirm: der Aufstieg des Helden (HeroLevelUpOverlay in Java) und das Licht der Unsterblichkeit (ImmortalOverlay). Es blitzt, Ringe laufen
+nach außen, Strahlen schimmern, das Abzeichen mit der neuen Stufe springt herein, Funken stieben davon; darunter erscheint Zeile um Zeile, was es bringt. Und wenn
+im Kampf gegen den Schöpfer der Hof wechselt (`stage`, CreatorClient in Java): gleißendes Licht über allem, darin der Name der neuen Bühne. Hält ein Totem den Tod
+auf, fliegt es groß ins Bild und dreht sich wie das von Minecraft (`relic`, RelicClient).
+
+Die Worte stehen im Fach „kaw:stufe“ (Zeile für Zeile: Stufe, Titel, Unterzeile, Ziel), was sich im Talentbaum öffnet, in „kaw:offen“ (drei Bildpfade auf festen
+Stellen, dahinter die Namen), der Name des Totems in „kaw:relikt“ – hero/level.js, hero/strikes.js, core/screen.js.
 
 Ganz unten (`depth`) liegt, was zwischen Auge und Welt kommt: der Schimmer dessen, der in einem Tor steht (FaePortalOverlay, TideGateOverlay; Schattentor und Risse
 haben hier auch einen), und der Stein, der unter dem Blick des Basilisken vom Rand her wächst (BasiliskClient).
 
 Alles bewegt das Gerät selbst; der Server sagt nur an, dass es losgeht (`scene` in scripts/core/screen.js, Feld „kaw:szene“: a1b0). Eine Bewegung beginnt nur dann
 von vorn, wenn ihr Steuerelement neu entsteht (gemessen, ANI-37) – darum liegt jede Szene in einer Fabrik, und es gibt jede zweimal (a und b): Folgen zwei Aufstiege
-dicht aufeinander, löst die eine die andere ab. Käme die Fabrik auf einem Gerät nicht in Gang, fehlte nur der Schmuck: Der Titel steht für sich."""
+dicht aufeinander, löst die eine die andere ab."""
 import math
 
 from PIL import Image
 
-from .anzeigen import at, awake, cut, label, own, picture, read, some
+from .anzeigen import ICON, at, awake, cut, filled, label, own, picture, read, rest, some, space
 from .common import MOD
 
 GUI = "textures/kaw/gui/szene"
-#: Name -> (Farbe des Lichts, Farbe der Strahlen, steigen die Funken auf?)
-SCENES = {"aufstieg": ((255, 224, 150), (255, 206, 104), False), "unsterblich": ((255, 250, 226), (255, 236, 176), True)}
-SPARKS = 14
+#: Ein Punkt der Oberfläche von Java in Punkten von hier (dort sind es am Fernseher 480 × 270, hier 960 × 540; etwas kleiner, damit es auch aufs Handy passt)
+UNIT = 1.7
+WHITE, GOLD, PALE, INK, DIM = (255, 255, 255), (242, 193, 78), (255, 231, 160), (237, 227, 200), (201, 192, 220)
+#: Der Held steigt auf oder steht wieder auf: Sekunden · davon verblassend (dieselben Zeiten in hero/level.js und hero/strikes.js) · Maßstab des Abzeichens · seine Lage
+#: (Anteil der Höhe, von der Bühne aus) · Ringe (von, bis, Größe, Farbe) · Funken · öffnen sich Talente? · volles Hundert?
+RISES = {
+    "aufstieg": (3.4, 0.7, 1.4, "5%", ((0.06, 0.95, 300, GOLD),), 22, False, False),
+    "aufstieg_offen": (4.6, 0.7, 1.4, "5%", ((0.06, 0.95, 300, GOLD),), 22, True, False),
+    "aufstieg_gross": (4.6, 0.7, 1.6, "5%", ((0.06, 0.95, 300, GOLD), (0.4, 1.45, 420, WHITE), (0.75, 1.9, 360, GOLD)), 34, True, True),
+    "unsterblich": (4.4, 0.9, 1.5, "1%", ((0.04, 1.0, 540, WHITE), (0.3, 1.4, 460, (255, 226, 122)), (0.6, 1.85, 400, (168, 228, 255))), 30, False, False)}
+#: Die Lichtfunken der Unsterblichkeit
+MOTES = ((255, 233, 166), WHITE, (168, 228, 255), (255, 184, 232), (255, 210, 122))
+#: Ein Totem hält den Tod auf: Sekunde -> wie breit man es sieht (0: von der Kante); dieselbe Drehung wie beim Totem von Minecraft, nur die allerersten Runden fehlen
+TURNS = ((0, 1), (0.04, 0), (0.08, 1), (0.11, 0), (0.14, 1), (0.18, 0), (0.23, 1), (0.31, 0), (0.4, 0.85), (0.5, 0.98), (0.7, 1), (1.4, 1), (1.6, 0.95), (1.74, 0), (1.81, 1), (1.85, 0), (1.89, 1),
+         (1.93, 0), (1.97, 1), (2, 1))
 #: Bühnen des Schöpfers: Name -> (Licht, Tinte, Sekunden: hell werden, hell bleiben, klären; wann der Name fort ist). Dieselben Zeiten wie in boss/welten/schrolli.js
 STAGES = {"firmament": ((255, 253, 244), (58, 42, 106), (0.6, 1.2, 0.9), 1.8), "sun_heart": ((255, 241, 210), (138, 48, 8), (0.8, 1.4, 1.2), 3.0)}
 #: Tor -> (dunkle Wolken, helle Wolken, Rand, Sekunden bis zur vollen Stärke); dieselbe Reihenfolge wie GATES in scripts/core/screen.js
@@ -58,11 +74,17 @@ def border() -> Image.Image:
     return image
 
 
+def from_dark(image: Image.Image, spread: int = 1, turn: float = 0) -> Image.Image:
+    """Java legt seine Lichter auf das, was dahinter ist (schwarz gemalt heißt unsichtbar); hier wird aus der Helligkeit die Deckkraft. `turn`: um so viele Grad gedreht."""
+    image = image.convert("RGBA").resize((image.width * spread, image.height * spread), Image.BILINEAR if spread > 1 else Image.NEAREST).rotate(turn, Image.BILINEAR)
+    out = Image.new("RGBA", image.size, (255, 255, 255, 0))
+    out.putalpha(Image.merge("RGB", image.split()[:3]).convert("L"))
+    return out
+
+
 def pictures() -> dict:
-    fade = lambda r: max(0.0, 1 - r) ** 1.5  # noqa: E731
-    rays = lambda turn, n: lambda r, a: fade(r) * max(0.0, math.cos((a + turn) * n / 2)) ** 9 * (0.55 + 0.45 * math.cos((a + turn) * n)) * min(1.0, r * 5) * 1.9  # noqa: E731
     return {"licht": painted(64, lambda r, a: max(0.0, 1 - r) ** 2), "ring": painted(128, lambda r, a: math.exp(-(((r - 0.88) / 0.035) ** 2)) + 0.35 * math.exp(-(((r - 0.8) / 0.1) ** 2))),
-            "wolken_a": clouds(1), "wolken_b": clouds(4), "rand": border(), "strahlen_a": painted(128, rays(0, 12)), "strahlen_b": painted(128, rays(math.pi / 12, 12)), "funke": painted(12, lambda r, a: max(0.0, 1 - r) ** 1.2 + max(0.0, 1 - 6 * abs(math.sin(a) * math.cos(a)) - 0.2 * r))}
+            "wolken_a": clouds(1), "wolken_b": clouds(4), "rand": border(), "funke": painted(12, lambda r, a: max(0.0, 1 - r) ** 1.2 + max(0.0, 1 - 6 * abs(math.sin(a) * math.cos(a)) - 0.2 * r))}
 
 
 # ------------------------------------------------------------------------------------------------------------ Bewegungen
@@ -121,42 +143,109 @@ def stone() -> dict:
     return {"type": "panel", "visible": False, "size": ["100%", "100%"], "bindings": [read("stein", some(1, 5), "#visible")], "controls": [{"schicht": grow}, {"grau": grey}]}
 
 
-def scene(name: str, moves: dict) -> dict:
-    """Baut eine Szene; ihre Bewegungen kommen in `moves`."""
-    light, warm, rising = SCENES[name]
-    anim = chain(name, moves)
+def word(box: str, number: int, scale: float, layer: int, color, alpha, **more) -> dict:
+    """Die Zeile `number` eines Fachs in eigener Größe (wie `line` in anzeigen.py), hier aber mit eigener Deckkraft. Unten fehlt ein Streifen: Ein Zeichen in der nächsten
+    Zeile (das Schloss vor dem Ziel) ragt über seine Zeile hinaus."""
+    high = 10 * scale
+    return {"type": "panel", "clips_children": True, "size": ["100%", round(9.2 * scale, 1)], "layer": layer, "controls": [
+        {"text": label(box, "#p", scale, layer=1, size=["100%", "default"], color=tone(color), alpha=alpha, **at("top_middle", 0, -number * high - (0.75 * scale if number else 0)))}], **more}
 
-    big = 1.25 if rising else 1
-    parts = [
-        {"blitz": picture(f"{GUI}/licht", ["170%", "170%"], 1, bilinear=True, color=tone(light), alpha=anim("blitz", ("alpha", 0.75 if rising else 0.5, 0.0, 1.1 if rising else 0.6, "out_quad")))},
-        {"welle": picture(f"{GUI}/ring", [20, 20], 2, bilinear=True, color=tone(light), anims=[anim("welle", ("size", [20, 20], [round(420 * big)] * 2, 0.9, "out_cubic"))],
-                          alpha=anim("welle_hell", ("alpha", 0.95, 0.0, 0.9, "in_quad")))},
-        {"welle_2": picture(f"{GUI}/ring", [10, 10], 2, bilinear=True, color=tone(warm), anims=[anim("nach", ("size", [10, 10], [10, 10], 0.22), ("size", [10, 10], [round(300 * big)] * 2, 0.9, "out_cubic"))],
-                            alpha=anim("nach_hell", ("alpha", 0.0, 0.0, 0.22), ("alpha", 0.7, 0.0, 0.9, "in_quad")))}]
-    for turn, first in (("a", 0.6), ("b", 0.1)):                    # zwei Sterne, die einander ablösen: Es schimmert, als drehten sie sich
-        steps = [("alpha", 0.0, first, 0.25, "out_quad")]
-        for _ in range(3):
-            steps += [("alpha", first, 0.7 - first, 0.32, "in_out_sine"), ("alpha", 0.7 - first, first, 0.32, "in_out_sine")]
-        steps.append(("alpha", first, 0.0, 0.45, "in_quad"))
-        parts.append({f"strahlen_{turn}": picture(f"{GUI}/strahlen_{turn}", [round(230 * big)] * 2, 3, bilinear=True, color=tone(warm), alpha=anim(f"strahl_{turn}", *steps))})
-    for i in range(SPARKS):
-        a = 2 * math.pi * (i + 0.5 * (i % 3)) / SPARKS
-        far = (70 + 37 * (i * 7 % 5) / 4) * big
-        if rising:                                                   # Lichtfunken steigen vom unteren Rand auf
-            x = round((i - (SPARKS - 1) / 2) * 34 + 9 * (i * 5 % 3 - 1))
-            start, end = [x, 230], [x + 8 * (i % 3 - 1), 230 - 160 - 22 * (i * 3 % 5)]
+
+def risen(box: str, number: int, scale: float, color, anim, seen, when) -> dict:
+    """Dieselbe, und sie gleitet dabei von unten an ihren Platz. `when`: (Name, ab Sekunde, Dauer, so weit)."""
+    what, start, long, far = when
+    return {"type": "panel", "size": ["100%", 10 * scale], "controls": [
+        {"zeile": word(box, number, scale, 1, color, seen(what, 1.0, start, long), anchor_from="top_middle", anchor_to="top_middle",
+                       anims=[anim(f"{what}_gleitet", ("offset", [0, far], [0, far], start), ("offset", [0, far], [0, 0], long, "out_cubic"))])}]}
+
+
+def rise(name: str, moves: dict) -> dict:
+    """Der Held steigt auf – oder steht wieder auf. Maße, Zeiten und Farben wie in Java; alles liegt um das Abzeichen herum."""
+    seconds, out, base, low, rings, sparks, talents, great = RISES[name]
+    anim, end, again = chain(name, moves), seconds - out, name == "unsterblich"
+    px, both = lambda gui: round(gui * UNIT), lambda gui: [round(gui * UNIT)] * 2                                              # noqa: E731
+    light = lambda sprite, size, layer, color, **more: picture(f"{GUI}/{sprite}", size, layer, bilinear=True, color=tone(color), **more)  # noqa: E731
+
+    def seen(what: str, much: float, start: float, long: float, easing="out_cubic") -> str:
+        """Kommt, bleibt und vergeht mit dem Ganzen."""
+        return anim(what, *([("alpha", 0.0, 0.0, start)] if start else []), ("alpha", 0.0, much, long, easing), ("alpha", much, much, round(end - start - long, 2)), ("alpha", much, 0.0, out))
+
+    parts = []
+    if again:                                                        # gleißendes Licht, das in Warm übergeht; von unten und von den Seiten schimmert es weiter
+        middle = "24%"
+        parts += [{"weiss": picture(f"{GUI}/weiss", ["100%", "100%"], 7, color=tone((255, 246, 220)), offset=[0, middle], alpha=anim("weiss", ("alpha", 0.84, 0.0, 1.1, "out_cubic")))},
+                  {"warm": light("licht", ["160%", "110%"], 1, (255, 200, 112), offset=[0, "77%"], alpha=seen("warm", 0.5, 0, 0.25))},
+                  *({f"seite_{side}": light("licht", ["34%", "140%"], 1, color, offset=[x, middle], alpha=seen(f"seite_{side}", 0.3, 0, 0.25))}
+                    for side, x, color in (("links", "-50%", (168, 228, 255)), ("rechts", "50%", (255, 184, 232))))]
+    else:
+        parts.append({"blitz": light("licht", both(120), 1, GOLD, anims=[anim("blitz", ("size", both(120), both(340), 0.4, "out_cubic"))], alpha=anim("blitz_hell", ("alpha", 0.85, 0.0, 0.4)))})
+    for i, (first, last, size, color) in enumerate(rings):
+        parts.append({f"welle_{i}": light("ring", both(30), 2, color, anims=[anim(f"welle_{i}", ("size", both(30), both(30), first), ("size", both(30), both(30 + size), round(last - first, 2), "out_cubic"))],
+                                          alpha=anim(f"welle_hell_{i}", ("alpha", 0.0, 0.0, first), ("alpha", 0.9, 0.0, round(last - first, 2), "out_quad")))})
+    # das Abzeichen: Schein und Strahlen dahinter (zwei Sterne, die einander ablösen: Es schimmert, als drehten sie sich), darin die Stufe; am Ende hebt es sich
+    start, wide = 0.12 if again else 0.05, 48 * base
+    crest = [{"schein": light("licht", both(70 * base), 1, (255, 236, 176) if again else GOLD, alpha=seen("schein", 0.5, start, 0.3))}]
+    for turn, first in (("a", 0.6), ("b", 0.2)):
+        beats = int((end - start - 0.25) / 0.32)
+        steps = [("alpha", 0.0, 0.0, start), ("alpha", 0.0, first, 0.25, "out_quad")]
+        for i in range(beats):
+            steps.append(("alpha", steps[-1][2], round(0.8 - steps[-1][2], 2), round((end - start - 0.25) / beats, 3), "in_out_sine"))
+        crest.append({f"strahlen_{turn}": light(f"strahlen_{turn}", both((190 if again else 92) * base), 2, (255, 246, 220) if again else PALE,
+                                                alpha=anim(f"strahl_{turn}", *steps, ("alpha", steps[-1][2], 0.0, out)))})
+    crest += [{"bild": picture(f"{GUI}/abzeichen", both(wide), 3, anims=[anim("gross", ("size", both(wide / 4), both(wide / 4), start), ("size", both(wide / 4), both(wide), 0.6, "out_back"))],
+                               alpha=seen("abzeichen", 1.0, start, 0.2, "linear"))},
+              {"zahl": word("stufe", 0, 2.4 if great or again else 2.9, 4, PALE, seen("zahl", 1.0, 0.35, 0.3, "linear"), offset=[1, round(base * UNIT + 1)])},
+              {"funkelt": light("licht", both(90 * base), 5, WHITE, alpha=anim("funkelt", ("alpha", 0.0, 0.0, 1.0), ("alpha", 0.5, 0.0, 0.45)))}]
+    parts.append({"abzeichen": {"type": "panel", "size": both(wide), "layer": 3, "anims": [anim("hebt", ("offset", [0, 0], [0, 0], end), ("offset", [0, 0], [0, -px(12)], out))], "controls": crest}})
+    for i in range(sparks):
+        size, color = px(5 + 8 * (i * 3 % 4) / 3), WHITE if i % 3 == 0 else GOLD
+        if again:                                                    # Lichtfunken steigen vom unteren Rand auf, über die ganze Breite
+            life, wait, x = 1.5 + 1.5 * (i * 7 % 11) / 10, round(0.05 + 1.65 * (i * 5 % 13) / 12, 2), round(100 * (i + 0.5) / sparks - 50 + 1.5 * (i * 5 % 3 - 1), 1)
+            size, color = px(5 + 8 * (i * 5 % 7) / 6), MOTES[i % 5]
+            way = [f"{x}%", "78%"], [f"{x + 1.5 * (i % 3 - 1):.1f}%", f"{78 - ((45 + 115 * (i * 3 % 8) / 7) * life + 18 * life * life) / 2.7:.0f}%"]
+            shine = ("alpha", 0.0, 0.9, round(life * 0.4, 2), "out_sine"), ("alpha", 0.9, 0.0, round(life * 0.6, 2), "in_sine")
         else:
-            start, end = [0, 0], [round(far * math.cos(a)), round(far * math.sin(a) + 12)]
-        wait, stay = round(0.03 * (i * 5 % 7), 2), round((1.7 if rising else 0.95) + 0.08 * (i % 4), 2)
-        size = 8 + 3 * (i % 3)
-        parts.append({f"funke_{i}": picture(f"{GUI}/funke", [size, size], 4, color=tone(light), anims=[anim(f"flug_{i}", ("offset", start, start, max(0.01, wait)), ("offset", start, end, stay, "out_cubic"))],
-                                            alpha=anim(f"funke_{i}", ("alpha", 0.0, 0.0, max(0.01, wait)), ("alpha", 1.0, 0.0, stay, "in_quad")))})
-    pop = anim("abzeichen", ("size", [2, 2], [58, 58], 0.28, "out_quad"), ("size", [58, 58], [44, 44], 0.16, "in_out_sine"), ("size", [44, 44], [48, 48], 0.12, "in_out_sine"))
-    parts.append({"abzeichen": {"type": "panel", "size": [48, 48], "layer": 6, "anims": [pop], "controls": [
-        {"ring": picture("textures/kaw/gui/hero/hud/medaille", ["100%", "100%"], 0)},
-        {"zahl": label("held", f"('§l§6' + {cut(2, 5)})", 1.5, layer=1, size=[48, 15], **at("center", 0.75, 1.5)) if name == "aufstieg" else
-         picture("textures/kaw/gui/hero/hud/reihe_herz", [21, 21], 1, **at("center", 0, 1))}]}})
-    return {"type": "panel", "size": ["100%", "100%"], "controls": parts}
+            a, speed, life, wait = 2 * math.pi * (i + 0.5 * (i % 3)) / sparks, 55 + (150 if great else 110) * (i * 7 % 5) / 4, 0.8 + 1.1 * (i * 5 % 7) / 6, 0.12
+            far = speed / 1.2 * (1 - math.exp(-2.4 * life))
+            way = [0, 0], [px(far * math.cos(a)), px(far * math.sin(a) + 38 * life * life)]
+            shine = (("alpha", 1.0, 0.0, round(life, 2)),)
+        parts.append({f"funke_{i}": light("stern", [size, size], 6, color, anims=[anim(f"flug_{i}", ("offset", way[0], way[0], wait), ("offset", *way, round(life, 2), "linear" if again else "out_quad"))],
+                                          alpha=anim(f"funke_{i}", ("alpha", 0.0, 0.0, wait), *shine))})
+    # darunter Zeile um Zeile, auf einem weichen Schatten
+    lines = [{"titel": risen("stufe", 1, 3.1 if again else 3.4, (255, 246, 220) if again else PALE, anim, seen, ("titel", 0.5 if again else 0.45, 0.4, 14))}, {"luft_1": space(4 if again else 6)}]
+    points = risen("stufe", 2, 1.6, INK, anim, seen, ("punkte", 0.95 if again else 0.8, 0.4, 8))
+    if great:                                                        # ein goldenes Band
+        points["controls"] = [{"schein": light("licht", [640, 44], 0, GOLD, alpha=seen("band", 0.6, 0.8, 0.4))},
+                              *({f"strich_{y}": light("licht", [700, 5], 0, GOLD, offset=[0, y], alpha=seen(f"strich_{i}", 0.9, 0.8, 0.4))} for i, y in enumerate((-15, 15)))] + points["controls"]
+    lines.append({"punkte": points})
+    if talents:                                                      # was sich im Talentbaum öffnet: Bild und Name; was leer ist, nimmt keinen Platz weg
+        cell = lambda i: read("offen", cut(ICON * i, ICON * (i + 1)), "#roh")  # noqa: E731
+        images = [{f"bild_{i}": {"type": "panel", "visible": False, "size": [18, 22], "bindings": [cell(i), own("(not ((#roh - '.') = ''))", "#visible")], "controls": [
+            {"bild": picture("#texture", [18, 18], 1, property_bag={"#texture": f"{GUI}/leer"}, alpha=seen(f"bild_{i}", 1.0, 1.25, 0.45), bindings=[cell(i), own("(#roh - '.')", "#texture")])}]}} for i in range(3)]
+        names = label("offen", rest(3 * ICON), 1.6, layer=1, size=["default", "default"], text_alignment="left", line_padding=6, alpha=seen("namen", 1.0, 1.25, 0.45), **at("top_left", 0, 3))
+        rows = {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", "100%cm"], **at("top_middle"), "controls": [
+            {"bilder": {"type": "stack_panel", "orientation": "vertical", "size": [18, "100%c"], "controls": images}}, {"luft": {"type": "panel", "size": [8, 1]}},
+            {"namen": {"type": "panel", "size": ["100%c", "100%c"], "controls": [{"text": names}]}}]}
+        lines += [{"luft_2": space(6)}, {"offen": {"type": "panel", "visible": False, "size": ["100%", "100%cm"], "bindings": [filled("offen")], "controls": [{"reihen": rows}]}}]
+    if not again:
+        lines += [{"luft_3": space(6)}, {"ziel": risen("stufe", 3, 1.4, DIM, anim, seen, ("ziel", 1.9, 0.45, 8))}]
+    parts.append({"worte": {"type": "panel", "size": ["100%", "100%cm"], "layer": 8, "anchor_from": "center", "anchor_to": "top_middle", "offset": [0, px(24 * base + (10 if again else 12))], "controls": [
+        {"schatten": picture(f"{GUI}/schatten", [px(340), f"100%sm + {px(46)}px"], 0, bilinear=True, alpha=seen("schatten", 0.3 if again else 0.62, 0.35, 0.45))},
+        {"zeilen": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "layer": 1, "controls": lines}}]}})
+    return {"type": "panel", "size": ["100%", "100%"], "offset": [0, low], "controls": parts}
+
+
+def relic(moves: dict) -> dict:
+    """Ein Totem hält den Tod auf: Sein Bild (kaw:relikt) wirbelt ins Bild, steht groß in der Mitte und wirbelt wieder fort. Weg und Größe rechnet Minecraft genauso
+    (displayItemActivation: 50 bis 225 Punkte bei 270 Punkten Höhe, zwei Sekunden), darum hier in Teilen der Bildschirmhöhe."""
+    anim, wave = chain("relikt", moves), lambda f: math.pi * (10.25 * f ** 5 - 24.95 * f ** 4 + 25.5 * f ** 3 - 13.8 * f ** 2 + 4 * f)  # noqa: E731
+    big = lambda t: (50 + 175 * math.sin(wave(t / 2))) / 2.7  # noqa: E731
+    sizes = [(t, [f"{max(1.5, big(t) * wide):.1f}%", f"{big(t):.1f}%"]) for t, wide in TURNS]
+    places = [(t, [f"{15 * abs(math.sin(2 * wave(t / 2))):.1f}%", f"{-11 * abs(math.sin(2 * wave(t / 2))):.1f}%"]) for t in (0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.7, 1, 1.3, 1.5, 1.6, 1.7, 1.8, 1.9, 2)]
+    way = lambda kind, spots: [(kind, a, b, round(end - start, 3)) for (start, a), (end, b) in zip(spots, spots[1:])]  # noqa: E731
+    return {"type": "panel", "size": ["100%", "100%"], "offset": [0, "25%"], "layer": 34, "controls": [{"flug": {"type": "panel", "size": ["100%y", "100%"], "anims": [anim("flug", *way("offset", places))], "controls": [
+        {"bild": picture("#texture", sizes[0][1], 1, visible=False, property_bag={"#texture": f"{GUI}/leer"}, anims=[anim("dreht", *way("size", sizes))],
+                         bindings=[read("relikt", "('textures/kaw/item/' + #p)", "#texture"), filled("relikt")])}]}}]}
 
 
 def stage(name: str, moves: dict) -> dict:
@@ -179,15 +268,17 @@ def stage(name: str, moves: dict) -> dict:
         {"titel": title}, {"beiname": word("beiname", f"{key}.subtitle", 1.1, 0.85, **at("center", 0, "-8% + 35px"))}]}
 
 
+#: Die Nummer jeder Szene ist ihr Platz hier (ab 1); dieselbe Reihenfolge wie SCENES in scripts/core/screen.js, anzeigen.py vergleicht beide
+ORDER = ["aufstieg", "unsterblich", "firmament", "sun_heart", "aufstieg_offen", "aufstieg_gross", "relikt"]
+
+
 def screen() -> dict:
     moves, scenes = {}, {}
-    for name in SCENES:
-        scenes[name] = scene(name, moves)
-    for name in STAGES:
-        scenes[name] = stage(name, moves)
+    for name in ORDER:
+        scenes[name] = rise(name, moves) if name in RISES else stage(name, moves) if name in STAGES else relic(moves)
     factories = []
     for turn, first in (("a", 1), ("b", 3)):
-        for n, name in enumerate([*SCENES, *STAGES], 1):
+        for n, name in enumerate(ORDER, 1):
             factories.append({f"{name}_{turn}": {
                 "type": "collection_panel", "size": ["100%", "100%"], "factory": {"name": f"kaw_{name}_{turn}", "control_name": f"kaw_szenen.{name}"},
                 "property_bag": {"#collection_length": 0}, "bindings": [read("szene", cut(first, first + 1), "#n"), {**own(f"(1 * (#n = {n}))", "#collection_length"), "binding_condition": "none"}]}})
@@ -201,8 +292,11 @@ def screen() -> dict:
 
 
 def run(ctx) -> None:
-    from_java = Image.open(ctx.source(f"assets/{MOD}/textures/misc/stone_gaze.png")).convert("RGBA")
-    for name, image in {**pictures(), "stein": from_java, "weiss": Image.new("RGBA", (4, 4), (255, 255, 255, 255)), **ornaments()}.items():
+    java = lambda path: Image.open(ctx.source(f"assets/{MOD}/textures/{path}.png")).convert("RGBA")  # noqa: E731
+    rays, gui = java("gui/sprites/hero/rays"), "gui/sprites/hero"
+    own_ones = {"stein": java("misc/stone_gaze"), "weiss": Image.new("RGBA", (4, 4), (255, 255, 255, 255)), "leer": Image.new("RGBA", (4, 4)), "abzeichen": java(f"{gui}/emblem/knight"),
+                "schatten": java(f"{gui}/shade"), "stern": from_dark(java(f"{gui}/sparkle")), "strahlen_a": from_dark(rays, 2), "strahlen_b": from_dark(rays, 2, 9)}
+    for name, image in {**pictures(), **ornaments(), **own_ones}.items():
         file = ctx.rp / f"{GUI}/{name}.png"
         ctx._make_room(file)
         file.parent.mkdir(parents=True, exist_ok=True)

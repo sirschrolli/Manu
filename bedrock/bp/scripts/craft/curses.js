@@ -16,6 +16,7 @@ import { outfit, refit } from "./gear.js";
 import { curseOf, isArmor, isCursed, isWeapon, WORN } from "./pieces.js";
 import { talk } from "./talk.js";
 import { noSleep } from "../events/sleep.js";
+import { onlookers } from "../hero/light.js";
 import { refuse, speak, titleOf } from "../town/keepers.js";
 
 /** Fluch -> worauf er liegen kann */
@@ -73,14 +74,21 @@ export function weight(player, id) {
 }
 const carries = (player, id) => stock(player).some(({ stack }) => isCursed(stack) && (!id || curseOf(stack).id === id)) || !!outfit(player)?.pieces.some(stack => isCursed(stack) && (!id || curseOf(stack).id === id));
 
+/** Ein violetter Hauch steigt von der Hand auf, die eine verfluchte Waffe führt – nur für die anderen: Vor den eigenen Augen stünden die Funken groß im Bild (CurseClient der Java-Mod). */
+function wisp(player) {
+  const viewers = player.isValid ? onlookers(player, 32) : [];
+  if (!viewers.length || player.getEffect("invisibility")) return;
+  const yaw = player.getRotation().y * Math.PI / 180, sin = Math.sin(yaw), cos = Math.cos(yaw), { x, y, z } = player.location;
+  const at = { x: x - cos * 0.38 - sin * 0.15, y: y + (player.isSneaking ? 0.5 : 0.72) + Math.random() * 0.6, z: z - sin * 0.38 + cos * 0.15 };
+  const look = Math.random() < 0.2 ? ["witch", at] : ["dust", at, { color: 0x9b3fd8, size: 0.6, count: 1, spread: { x: 0.09, y: 0, z: 0.09 }, motion: { x: 0, y: 0.02, z: 0 } }];
+  for (const viewer of viewers) particle(viewer, ...look);
+}
+
 every(20, () => {
   for (const player of everyone()) {
     const now = outfit(player);
     if (!now?.cursed) continue;
-    if (isWeapon(now.main) && isCursed(now.main)) {                      // ein violetter Hauch um die Waffe
-      const view = player.getViewDirection(), head = player.getHeadLocation();
-      particle(player.dimension, "dust", { x: head.x + view.x * 0.7 - view.z * 0.35, y: head.y - 0.55, z: head.z + view.z * 0.7 + view.x * 0.35 }, { color: 0x9b3fd8, size: 0.6, count: 3, spread: { x: 0.08, y: 0.14, z: 0.08 }, motion: { x: 0, y: 0.02, z: 0 } });
-    }
+    if (isWeapon(now.main) && isCursed(now.main)) for (let i = 1; i < 20; i += 4) later(i, () => wisp(player), "Flüche");
     if (creative(player)) continue;
     const hungry = weight(player, "hunger"), tired = player.getComponent("minecraft:player.exhaustion");
     if (hungry && tired) tired.setCurrentValue(Math.min(tired.effectiveMax, tired.currentValue + 0.1 * hungry));

@@ -9,7 +9,8 @@
 //   nudge(player)                                 der Untertitel hat sich geändert: bald etwas schicken, auch wenn sonst nichts ansteht
 //   preload(player, "textures/kaw/item/crown")    gleich wird dieses Bild gebraucht: laden lassen (siehe BILDER)
 //   arriving(player)                              er lädt wohl noch eine Welt: Meldungen warten besser
-//   scene(player, "aufstieg")                     Schmuck hinter einem großen Titel, den das Gerät von selbst abspielt (tools/kaw/szenen.py)
+//   scene(player, "aufstieg", 68, { "kaw:stufe": […] })       eine Szene, die das Gerät von selbst abspielt (tools/kaw/szenen.py), samt den Worten darin
+//   activation(player, "totem_ember")             ein Gegenstand wirbelt groß ins Bild und wieder fort (das Totem von Minecraft)
 //   shimmer(player, "fae")                        er steht in einem Tor: Der Schimmer nimmt zu, bis `shimmer(player)` ihn beendet
 //   large(player)                                 sein Bildschirm hat Platz für die große Fassung einer Anzeige (jede sagt es ihrem Feld selbst)
 //
@@ -34,7 +35,7 @@ import { world } from "@minecraft/server";
 import { ask } from "./bus.js";
 import { onTouch } from "./device.js";
 import { everyone } from "./everyone.js";
-import { join, titles } from "./text.js";
+import { hold, join, titles } from "./text.js";
 import { every, guard, later, report } from "./time.js";
 
 /** Abstand zweier Nachrichten (Ticks): So hat auch ein langsames Gerät sicher ein Bild dazwischen gezeichnet, und die Leitung bündelt sie selten. */
@@ -59,12 +60,13 @@ const width = text => {
 /**
  * Spieler -> { fields: Map(Feld -> { text, content, since: ungeschickt seit, again: dann noch einmal, left: so oft wird das Leere noch wiederholt }),
  *   parts: Map(Feld des Zustands -> { text, content }), fresh: bis dahin öfter wiederholen, nudged: der Untertitel ist neu, last: letzte Nachricht,
- *   stock: bis dahin steht der Vorrat da (0: gar nicht), due: vorher ist sicher nichts zu tun, real: bis dahin steht ein echter Titel da, away: bis dahin lädt er wohl noch, pose: so stand er dabei, turn: welche Fabrik dran ist }
+ *   stock: bis dahin steht der Vorrat da (0: gar nicht), due: vorher ist sicher nichts zu tun, real: bis dahin steht ein echter Titel da, away: bis dahin lädt er wohl noch, pose: so stand er dabei, turn: welche Fabrik dran ist,
+ *   words: die Felder der Szene, die gerade läuft, run: ihr Zeichen, stage: bis dahin gehört die Bildmitte dem Aufstieg, next: das Zeichen des Titels, der darauf wartet }
  */
 const screens = new Map();
 const screen = player => {
   let found = screens.get(player.id);
-  if (!found) screens.set(player.id, (found = { fields: new Map(), parts: new Map(), fresh: 0, nudged: false, last: 0, stock: 0, due: 0, real: 0, away: 0, pose: "", turn: false }));
+  if (!found) screens.set(player.id, (found = { fields: new Map(), parts: new Map(), fresh: 0, nudged: false, last: 0, stock: 0, due: 0, real: 0, away: 0, pose: "", turn: false, words: [], stage: 0 }));
   return found;
 };
 
@@ -198,17 +200,32 @@ export function arriving(player) {
   return now < own.away;
 }
 
-const SCENES = { aufstieg: 1, unsterblich: 2, firmament: 3, sun_heart: 4 };
-/** Zwei Fabriken je Szene wechseln sich ab: Nur was neu entsteht, bewegt sich von vorn. Falsch, wenn seine Anzeige keine Szenen kennt. */
-export function scene(player, name, ticks = 70) {
+const SCENES = { aufstieg: 1, unsterblich: 2, firmament: 3, sun_heart: 4, aufstieg_offen: 5, aufstieg_gross: 6, relikt: 7 };
+/**
+ * Zwei Fabriken je Szene wechseln sich ab: Nur was neu entsteht, bewegt sich von vorn. Falsch, wenn seine Anzeige keine Szenen kennt.
+ * `words`: was darin steht (Feld -> Inhalt; geht vor ihr hinaus und verschwindet mit ihr).
+ */
+export function scene(player, name, ticks = 70, words = {}) {
   if (ask("plain_screen", { player }, false)) return false;
-  const own = screen(player);
+  const own = screen(player), run = {}, drop = kept => own.words.filter(field => !(field in kept)).forEach(field => unmark(player, field));
   own.turn = !own.turn;
-  const content = own.turn ? `a${SCENES[name]}b0` : `a0b${SCENES[name]}`;
-  mark(player, "kaw:szene", content);
-  later(ticks, () => player.isValid && marked(player, "kaw:szene") === content && mark(player, "kaw:szene", ""), "Szene");
+  drop(words);
+  Object.assign(own, { words: Object.keys(words), run, stage: name.startsWith("aufstieg") ? now + ticks : 0 });
+  for (const field of own.words) mark(player, field, words[field], { first: true });
+  mark(player, "kaw:szene", own.turn ? `a${SCENES[name]}b0` : `a0b${SCENES[name]}`);
+  later(ticks, () => {
+    if (!player.isValid || own.run !== run) return;                               // (die nächste läuft schon, vielleicht mit denselben Feldern)
+    mark(player, "kaw:szene", "");
+    drop({});
+    own.words = [];
+  }, "Szene");
   return true;
 }
+/** Ein Gegenstand (sein Bild in textures/kaw/item) wirbelt groß ins Bild und wieder fort, wie das Totem von Minecraft. */
+export const activation = (player, item) => scene(player, "relikt", 44, { "kaw:relikt": item });
+/** Läuft bei ihm gerade die Szene des Aufstiegs? Steht die Titelkarte eines Kapitels da (story/narrator.js)? */
+export const rising = player => (screens.get(player.id)?.stage ?? 0) > now;
+export const carded = player => !!marked(player, "kaw:karte") && !!ask("chapter_card", { player }, false);
 
 /** Tore, deren Schimmer es gibt (dieselbe Reihenfolge wie GATES in tools/kaw/szenen.py). */
 const GATES = ["", "fae", "tide", "shadow", "void", "abyss"];
@@ -286,10 +303,19 @@ every(STEP, () => {
 }, "Anzeige");
 
 // ------------------------------------------------------------------------------------------- Große Titel
-titles((player, big, small, ticks) => {
+/** Die Bildmitte gehört immer nur einem (CenterStage der Java-Mod): Läuft der Aufstieg oder steht die Titelkarte eines Kapitels da, wartet der Titel und kommt danach ganz. Kommt
+ *  inzwischen noch einer, gilt der letzte. (Die Reisetafel wartet nicht: Sie steht, bis worlds/curtain.js sie abräumt.) */
+const BOARD = 400;
+titles(function card(player, big, small, ticks) {
+  const own = screen(player), next = (own.next = {}), wait = ticks > BOARD ? 0 : rising(player) ? own.stage - now : carded(player) ? 10 : 0;
   if (ask("plain_screen", { player }, false)) {
-    screen(player).real = now + ticks;
+    own.real = now + ticks;
     return false;
+  }
+  if (wait > 0) {
+    hold(player, wait + ticks, "title");
+    later(wait, () => player.isValid && own.next === next && card(player, big, small, ticks), "Großer Titel");
+    return true;
   }
   const content = small === undefined ? ["§r", big] : ["§r", big, "\n§r", small], text = JSON.stringify(content);
   mark(player, "kaw:titel", content, { first: true });

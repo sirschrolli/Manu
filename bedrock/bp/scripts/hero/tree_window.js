@@ -9,7 +9,7 @@ import { learn, reset } from "./learn.js";
 import { tone } from "./level.js";
 import { hero, levelFor, total } from "./state.js";
 import { branchName, branchTone, effectOf, hint, nodeLines, sign, skillName } from "./texts.js";
-import { blocked, branchFull, CROWNS, crownOf, earned, IN_BRANCH, inArm, inBranch, isCrown, JEWELS, jewelOf, LEGEND, nextGoal, points, resetCost, revealed, spent, suggest, unspent } from "./tree.js";
+import { blocked, branchFull, CROWNS, crownOf, earned, goalName, iconOf, IN_BRANCH, inArm, inBranch, isCrown, JEWELS, jewelOf, LEGEND, nextGoal, points, resetCost, revealed, spent, suggest, unspent } from "./tree.js";
 
 const ICONS = "textures/kaw/gui/hero/";
 const back = (text, run) => ({ text: join("§8", text), icon: `${ICONS}lock`, run });
@@ -30,7 +30,7 @@ function nodeButton(data, name, run) {
   return {
     text: join(sign(data, name), " ", tint, skillName(name), "§r §7", `${points(data, name)}/${node.m}`),
     info: join(...hint(data, name)),
-    icon: node.i,
+    icon: iconOf(name),
     run,
   };
 }
@@ -40,8 +40,7 @@ export function goalLine(data) {
   if (!levelFor(data.xp)) return ["§7", t("kaw.hero.goal.first", total(1) - Math.floor(data.xp))];
   const goal = nextGoal(data);
   if (!goal) return undefined;
-  const what = goal.known.length ? skillName(goal.known[0]) : t(goal.count === 1 ? "hero.kingdomsatwar.goal.talent" : "hero.kingdomsatwar.goal.talents", goal.count);
-  return ["§7", t("hero.kingdomsatwar.level_up.goal", what, goal.level)];
+  return ["§7", t("hero.kingdomsatwar.level_up.goal", goalName(goal), goal.level)];
 }
 
 /** Der ganze Baum: Vorschläge, die acht Wege, die Legende in der Mitte. */

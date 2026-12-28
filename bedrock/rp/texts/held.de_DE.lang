@@ -1,5 +1,7 @@
 # Held: Stufe, Talentbaum, Anzeige, Zubehör, Rucksack, Regeln (was es schon in der Java-Mod gibt, kommt über held.keys)
 kaw.hero.thousands=%s.%s
+kaw.hero.level_up.point.key=+%s Talentpunkt für den Talentbaum – drücke die %s
+kaw.hero.level_up.points.key=+%s Talentpunkte für den Talentbaum – drücke die %s
 kaw.hero.level_up.point=+%s Talentpunkt für den Talentbaum
 kaw.hero.level_up.points=+%s Talentpunkte für den Talentbaum
 kaw.hero.hud.point=%s Punkt frei

@@ -578,6 +578,23 @@ def pillar_sheet(ctx) -> np.ndarray:
     return white(sheet)
 
 
+#: So weit reicht das Bild des Zeichenkranzes, in Halbmessern des Zauberkreises (dieselbe Zahl in magic/fx.js)
+WREATH = 1.4
+
+
+def wreath_sheet(ctx) -> np.ndarray:
+    """Die zehn Zeichen, die um den Zauberkreis laufen (SpellFxRenderer.castCircle): bei 1,18 Halbmessern, je 0,3 groß. Der Blitz fehlt: Allein und eckig läse er sich
+    als Rune."""
+    signs, half = Image.open(ctx.source(f"assets/{MOD}/textures/block/magic_table_glyphs.png")).convert("RGBA"), 128
+    ring, unit = Image.new("RGBA", (2 * half, 2 * half)), half / WREATH
+    for i, kind in enumerate((0, 4, 6, 1, 5, 7, 2, 4, 1, 6)):                     # Stern, Blatt, Wellen, Flamme, Berg, Sonne, Reif …
+        side, a = round(0.3 * unit * 2), math.radians(36 * i)
+        sign = signs.crop((16 * kind, 0, 16 * kind + 16, 16)).resize((side // 2 * 2, side // 2 * 2), Image.NEAREST).rotate(-36 * i, Image.BICUBIC, expand=True)
+        sign = sign.resize((sign.width // 2, sign.height // 2), Image.LANCZOS)
+        ring.alpha_composite(sign, (round(half + math.sin(a) * 1.18 * unit - sign.width / 2), round(half - math.cos(a) * 1.18 * unit - sign.height / 2)))
+    return white(np.asarray(ring, np.float32)[..., 3] / 255 * np.asarray(ring, np.float32)[..., :3].max(-1) / 255)
+
+
 def tint(alpha) -> dict:
     return {"color": [f"{V}color.r", f"{V}color.g", f"{V}color.b", alpha]}
 
@@ -615,13 +632,17 @@ def layered(row) -> dict:
 BUBBLE = {"minecraft:emitter_shape_point": {}, "minecraft:particle_initial_speed": [f"{V}dir.x", f"{V}dir.y", f"{V}dir.z"], "minecraft:particle_motion_dynamic": {}, "minecraft:particle_appearance_tinting": tint(f"{V}alpha * math.clamp(({LIFE} - {AGE}) * 6.7, 0, 1)"),
           "minecraft:particle_appearance_billboard": board([f"{V}size * 0.5 * (1 - math.pow(1 - math.clamp({AGE} * 6.7, 0, 1), 2)) * (1 + {s} * math.sin({AGE} * {w}) + 0.2 * math.clamp(1 - ({LIFE} - {AGE}) * 6.7, 0, 1))"
                                                             for s, w in ((0.04, 573), (0.05, 424))], "lookat_xyz", (64, 64), [0, 0], [64, 64])}
+#: Der Zeichenkranz: ein liegendes Bild wie boss_flat (tools/kaw/bossart.py), mit denselben Werten
+WREATHED = {"minecraft:emitter_shape_point": {}, "minecraft:particle_initial_spin": {"rotation": f"{V}a0", "rotation_rate": f"{V}spin"}, "minecraft:particle_motion_dynamic": {},
+            "minecraft:particle_appearance_tinting": tint(f"{V}alpha * math.clamp({AGE} * 10, 0, 1) * math.clamp(({LIFE} - {AGE}) / {V}sink, 0, 1)"),
+            "minecraft:particle_appearance_billboard": board([f"math.lerp({V}r0, {V}r1, {AGE} / {LIFE})"] * 2, "emitter_transform_xz", (256, 256), [0, 0], [256, 256])}
 #: Name -> Stoff, Bild, Bestandteile
 PARTICLES = {**{name + end: (material, name, parts) for row, (end, material) in enumerate((("", "particles_blend"), ("_core", "particles_add"))) for name, parts in layered(row).items()},
-             "bubble": ("particles_blend", "bubble", BUBBLE)}
+             "bubble": ("particles_blend", "bubble", BUBBLE), "flat": ("particles_blend", "wreath", WREATHED), "flat_glow": ("particles_add", "wreath", WREATHED)}
 
 
 def particles(ctx) -> None:
-    for name, sheet in (("beam", beam_sheet()), ("arc", bolt_sheet()), ("pillar", pillar_sheet(ctx)), ("bubble", load(ctx, "entity/spell/bubble"))):
+    for name, sheet in (("beam", beam_sheet()), ("arc", bolt_sheet()), ("pillar", pillar_sheet(ctx)), ("bubble", load(ctx, "entity/spell/bubble")), ("wreath", wreath_sheet(ctx))):
         save(ctx, f"particle/spell_{name}", sheet)
     for name, (material, picture, components) in PARTICLES.items():
         ctx.write("rp", f"particles/spell_{name}.particle.json", {"format_version": "1.10.0", "particle_effect": {

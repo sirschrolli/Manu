@@ -1,6 +1,6 @@
 // Der Bote zum Bildschirm (core/screen.js): alles in einer Nachricht, nie zwei auf einmal, Verlorenes kommt wieder, Leeres dreimal, der Untertitel reist mit.
 import { ScreenDisplay, system } from "@minecraft/server";
-import { STATE, ZERO, carry, digits, gone, mark, marked, nudge, odd, only, pending, refresh, scene } from "../core/screen.js";
+import { STATE, ZERO, activation, carry, digits, gone, mark, marked, nudge, odd, only, pending, refresh, scene } from "../core/screen.js";
 import { join, title } from "../core/text.js";
 import { probe } from "./lib/probe.js";
 
@@ -97,6 +97,22 @@ probe("Anzeige: Bote", async ({ ok, equal, player, wait }) => {
   equal([[first_scene, second].sort().join(" ").replace("a0b1 a2b0", "a0b2 a1b0"), marked(me, "kaw:szene")], ["a0b2 a1b0", second], "Aufstieg, dann Unsterblichkeit");
   await wait(30);
   equal(marked(me, "kaw:szene"), undefined, "danach ist die Bühne leer");
+
+  // Was in einer Szene steht, ist vor ihr da und geht mit ihr; die nächste räumt fort, was sie nicht braucht
+  const words = () => ["kaw:stufe", "kaw:offen", "kaw:relikt"].map(name => marked(me, name));
+  const told = await listen(async () => {
+    scene(me, "aufstieg_offen", 60, { "kaw:stufe": "§r5", "kaw:offen": "textures/items/feather" });
+    await wait(16);
+  });
+  const order = ["kaw:stufe", "kaw:offen", "kaw:z"].map(name => told.findIndex(({ text }) => text.startsWith(name)));
+  ok(order[0] >= 0 && order[1] > order[0] && order[2] > order[1], `erst die Worte, dann die Szene: ${order}`);
+  scene(me, "unsterblich", 20, { "kaw:stufe": "§r6" });
+  equal(words(), ["§r6", undefined, undefined], "die nächste Szene räumt auf");
+  await wait(26);
+  equal(words(), [undefined, undefined, undefined], "die Worte gehen mit der Szene");
+  ok(activation(me, "totem_ember") && words()[2] === "totem_ember", "das Totem fliegt");
+  await wait(50);
+  equal(words(), [undefined, undefined, undefined], "und ist wieder fort");
 
   // Der Untertitel: reist mit allem mit; ändert nur er sich, geht der Zustand mit ihm hinaus
   await wait(120);

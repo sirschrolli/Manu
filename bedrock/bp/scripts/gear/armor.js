@@ -9,6 +9,7 @@ import { EquipmentSlot, world } from "@minecraft/server";
 import { answer } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { everyone } from "../core/everyone.js";
+import { sound } from "../core/fx.js";
 import { onJoin, setStats, stat } from "../core/stats.js";
 import { every, guard } from "../core/time.js";
 import { GEAR } from "../data/gear.js";
@@ -103,6 +104,11 @@ export function dress(player) {
   const water = dolphin(own) && player.isInWater, old = wardrobe.get(player.id);
   own.key = `${own.head}|${own.chest}|${own.legs}|${own.feet}|${own.main}|${own.off}|${own.elytra}|${water}`;
   if (old?.key === own.key) return old;
+  // Anlegen klingt nach dem, woraus es ist (das Spiel selbst kennt für eigene Rüstungen nur ein Rascheln)
+  if (old) for (const slot of ["head", "chest", "legs", "feet"]) {
+    const kind = own[slot] !== old[slot] && GEAR[own[slot]]?.equip;
+    if (kind) sound(player.dimension, `armor.equip_${kind}`, player.location);
+  }
   wardrobe.set(player.id, own);
   setStats(player, "getragen", sheet(own, water));
   for (const watcher of watchers) {

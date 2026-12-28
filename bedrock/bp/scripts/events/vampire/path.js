@@ -36,6 +36,7 @@ export function gain(player, drops) {
   }
   titleFor(player, ["§4", t("vampire.kingdomsatwar.path.title", level)], ["§7", t("kaw.events.vampire.path_hint")], { fadeIn: 5, stay: 45, fadeOut: 20 });
   tell(player, "§4§l", t("vampire.kingdomsatwar.path.level_up", level));
+  tell(player, "§7", t("kaw.events.vampire.path_hint"));
   if (level >= MAX_LEVEL) feat(player, "hero/blood_path");
 }
 export const canLearn = (player, skill) => unspent(player) > 0 && levelOf(player) >= SKILLS[skill] && rank(player, skill) < MAX_RANK;

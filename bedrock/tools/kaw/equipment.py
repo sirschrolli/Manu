@@ -12,8 +12,8 @@ from .itemrender import flat
 from .items import kind, mine
 
 FORMAT = "1.26.50"
-#: Gegenstände ohne Waffe oder Werkzeug zu sein, die in der Hand trotzdem ihr 3D-Modell zeigen: was man benutzt oder vorzeigt. (Der Rest – Barren,
-#: Speisen, Schmuck – zeigt sein Bild; das Spiel gibt ihm selbst einen Bildpunkt Tiefe.)
+#: Gegenstände ohne Waffe oder Werkzeug zu sein, die in der Hand trotzdem ihr 3D-Modell zeigen: was man benutzt oder vorzeigt. Dazu kommt alles, was Java als Relief
+#: in die Hand legt (`carved`): Speisen, Barren, Schmuck, Münzen. (Der Rest zeigt sein Bild; das Spiel gibt ihm selbst einen Bildpunkt Tiefe.)
 SHOWN = re.compile(r"totem_\w+|\w+_apple|dragon_horn|tide_horn|soul_chime|chronicle|rift_key|vault_key|return_scroll|master_die|basilisk_eye|\w+_seal_shard|shadow_heart"
                    r"|\w+_crystal|crab_claw|creator_spark|fish_bag|molten_glob|gemstone|crown_\w+|surveyors_rod|command_baton|mystic_deck|\w*backpack")
 #: Flache Dinge, die trotzdem ein eigenes Modell brauchen, weil sich ihr Bild in der Hand ändert: der Wegkompass
@@ -90,11 +90,11 @@ def along(lays: list, way: str) -> dict:
 class Equipment:
     def __init__(self, ctx):
         self.ctx, self.models, self.holds = ctx, ItemModels(ctx), Holds()
-        self.controllers, self.done, self.fits = {}, [], {}
+        self.controllers, self.done, self.fits, self.shapes = {}, [], {}, {}
 
     # ---------------------------------------------------------------- Bilder und Modelle
-    def dress(self, label: str, model: dict, colors=None) -> tuple:
-        """Bild und Geometrie eines Modells: (Bild, Bild ohne Leuchten, Geometrie, leuchtet)."""
+    def dress(self, label: str, model: dict, colors=None, share=False) -> tuple:
+        """Bild und Geometrie eines Modells: (Bild, Bild ohne Leuchten, Geometrie, leuchtet). `share`: Gleiche Geometrien stehen nur einmal im Paket."""
         sheet = attach.Sheet(self.models, model, colors)
         if single := sheet.single:
             path = plain = self.ctx.copy_texture(single, single)
@@ -107,7 +107,12 @@ class Equipment:
                 self.ctx._make_room(target)
                 sheet.image(glowing and sheet.glows).save(target, optimize=True)
         geometry = f"geometry.kaw.item.{label}"
-        self.ctx.write("rp", f"models/entity/item/{label}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [attach.held(geometry, model, sheet)]})
+        shape = attach.held(geometry, model, sheet)
+        if share:                                                       # Reliefs mit demselben Umriss (Münzen, Barren, Ringe) teilen sich ein Modell
+            alike = json.dumps([shape["bones"], {k: v for k, v in shape["description"].items() if k != "identifier"}], sort_keys=True)
+            geometry = self.shapes.setdefault(alike, geometry)
+        if geometry.endswith(f".{label}"):
+            self.ctx.write("rp", f"models/entity/item/{label}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [shape]})
         return path, plain, geometry, sheet.glows
 
     def variant(self, name: str, using=False, stage=None, charged=None, context="thirdperson_righthand") -> tuple:
@@ -116,6 +121,11 @@ class Equipment:
         if name in FLAT and not model["elements"]:
             model = model | {"elements": flat(self.models.texture(model["textures"]["layer0"]))}
         return ref, model, dict(enumerate(color_of(t) for t in tints))
+
+    def carved(self, name: str) -> bool:
+        """Liegt es in Java als Relief in der Hand (tools/relief_models.py: aus dem Bild gewölbt, in der Mitte dicker)? Was man anzieht, hat schon ein Attachable (armor.py, `carried`)."""
+        return "minecraft:equippable" not in self.ctx.items[f"{MOD}:{name}"]["components"] and self.ctx.source(f"assets/{MOD}/items/{name}.json") is not None \
+            and "/relief/" in self.variant(name)[0]
 
     def fit(self, name: str, model=None, side=RIGHT) -> np.ndarray:
         """Wie klein ein Gegenstand in eigener Sicht sein muss (sight.py) – einmal gemessen in Ruhe, dann gilt es für jede Haltung dieser Hand."""
@@ -138,7 +148,7 @@ class Equipment:
         if not model["elements"]:
             return False
         spear = art == "spear" or name in attach.STABS
-        path, plain, geometry, glows = self.dress(name, model, colors)
+        path, plain, geometry, glows = self.dress(name, model, colors, share="/relief/" in ref)
         d = {"identifier": f"{MOD}:{name}", "materials": {"default": "entity_emissive_alpha" if glows else "entity_alphatest", "enchanted": "entity_alphatest_glint"},
              "textures": {"default": path, "enchanted": "textures/misc/enchanted_item_glint"}, "geometry": {"default": geometry},
              "animations": {}, "scripts": {"animate": []}, "render_controllers": ["controller.render.item_default"]}
@@ -300,7 +310,7 @@ def run(ctx) -> None:
     equipment = Equipment(ctx)
     for name in mine(ctx):
         art = kind(name, ctx.items[f"{MOD}:{name}"])
-        if art in FACES3D or name in FLAT or SHOWN.fullmatch(name):
+        if art in FACES3D or name in FLAT or SHOWN.fullmatch(name) or equipment.carved(name):
             equipment.item(name, art)
     armor.run(ctx, equipment)
     maps.hold(ctx, equipment)

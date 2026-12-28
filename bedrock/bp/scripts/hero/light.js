@@ -1,6 +1,7 @@
 // Licht und Klang des Helden: Ringe, Spiralen, Säulen. Alles aus wenigen Teilchen – die Ringe sind ein einziges, das wächst.
 import { system, world } from "@minecraft/server";
 import { ray, streak } from "../boss/core/fx.js";
+import { everyoneIn } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
 
 export const color = value => ({ red: (value >> 16 & 255) / 255, green: (value >> 8 & 255) / 255, blue: (value & 255) / 255 });
@@ -43,6 +44,8 @@ export function orbit(player, name, { dots = 3, sparks = false, gold = false, co
     "variable.a": color(colors[0]), "variable.b": color(colors[1 % colors.length]), "variable.c": color(colors[2 % colors.length]),
   });
 }
+/** Wer ihm von nahem zusieht. Was dicht um ihn aufsteigt (Spirale, Funken), sehen wie in Java nur sie: Ihm selbst flöge es vor den Augen vorbei. */
+export const onlookers = ({ id, dimension, location: at }, reach = 48) => everyoneIn(dimension.id).filter(p => p.id !== id && Math.hypot(p.location.x - at.x, p.location.z - at.z) < reach);
 /** Goldene Funken wie beim Totem. */
 export const sparks = (dimension, at) => particle(dimension, "minecraft:totem_particle", up(at, 1));
 

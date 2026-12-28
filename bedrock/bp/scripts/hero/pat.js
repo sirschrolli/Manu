@@ -21,6 +21,15 @@ const gentle = player => player.isSneaking && has(player, "pat") && setting(play
 /** Lebt es wirklich (kein Rüstungsständer)? */
 const living = entity => !!health(entity) && entity.typeId !== "minecraft:armor_stand";
 
+/** Das Wesen duckt sich unter der Hand: im tiefsten Punkt um 0,425 Blöcke, kleine also stärker (PatClient der Java-Mod; rp/animations/held.animation.json, `low`: Sein Wurzelknochen liegt am Boden). */
+const DEPTHS = [8, 12, 18, 25, 35, 50, 70, 85], LOW = new Set(["minecraft:player", "minecraft:frog", "minecraft:allay", "minecraft:sulfur_cube",
+  ...["fairy", "light_dove", "quetzara", "spiderling"].map(name => `kingdomsatwar:${name}`)]);
+function duck(target) {
+  const share = 42.5 / Math.max(0.1, target.getAABB().extent.y * 2);
+  const depth = DEPTHS.reduce((best, d) => (Math.abs(d - share) < Math.abs(best - share) ? d : best));
+  target.playAnimation(`animation.kaw.pat.${LOW.has(target.typeId) ? "low" : "high"}_${depth}`, { controller: "kaw_pat", blendOutTime: 0 });
+}
+
 /** Streichelt; `false`: zu weit weg, zu schnell oder kein Lebewesen. */
 export function pat(player, target) {
   if (!alive(target) || target.id === player.id || !living(target) || target.dimension.id !== player.dimension.id) return false;
@@ -29,6 +38,7 @@ export function pat(player, target) {
   rest(player, "pat", PAT.COOLDOWN);
   const { dimension } = target;
   wave(player);
+  duck(target);
   sound(dimension, "hero.pat", top, { volume: 1, pitch: 0.95 + Math.random() * 0.1 });
   particle(dimension, "kingdomsatwar:hero_pat", { x: top.x, y: top.y + 0.12, z: top.z });
   if (belongs(target, player) && health(target).currentValue < health(target).effectiveMax && ready(target, "patted")) {

@@ -5,6 +5,7 @@ import { gameTime } from "../core/clock.js";
 import { mana, maxMana, setMana, spendMana } from "../core/mana.js";
 import { marked } from "../core/screen.js";
 import { setStats } from "../core/stats.js";
+import { title } from "../core/text.js";
 import { award, oreXp, setXp } from "../hero/level.js";
 import { killXp } from "../hero/foes.js";
 import { hudLine } from "../hero/hud.js";
@@ -87,6 +88,38 @@ probe("Held: Stufe", async ({ ok, equal, player, dimension, at, wait }) => {
   setXp(me, total(50));
   equal(levelOf(me), 50, "zurückgesetzt");
   ok(gameTime() > 0, "Spielzeit läuft");
+});
+
+probe("Held: Aufstieg auf dem Bildschirm", async ({ ok, equal, player, wait }) => {
+  const { me } = await player(), number = () => Number(marked(me, "kaw:szene")?.replace(/a0b|^a|b0/g, "")), opened = () => marked(me, "kaw:offen");
+  await wait(20);
+  // die erste Stufe öffnet alle acht Wege: drei davon stehen da, mit Bild (feste Stellen) und Namen; danach das nächste Ziel
+  setXp(me, total(1));
+  const [icons, ...names] = opened() ?? [""], said = text(marked(me, "kaw:stufe"));
+  equal([number(), icons.length, names.filter(part => part.translate || part.rawtext).length], [5, 168, 3], "Talente öffnen sich");
+  ok([0, 1, 2].every(i => /^\.*textures\/[\w/]+\.*$/.test(icons.slice(56 * i, 56 * i + 56))) && new Set([0, 1, 2].map(i => icons.slice(56 * i, 56 * i + 56))).size === 3, `drei Bilder: ${icons}`);
+  ok(said.includes("level_up.title") && said.includes("level_up.point") && said.includes("level_up.goal"), `Titel, Punkte und Ziel: ${said}`);
+  // die zweite nichts Neues, die hundertste wird groß gefeiert
+  setXp(me, total(2));
+  equal([number(), opened()], [1, undefined], "ohne neue Talente");
+  setXp(me, total(100));
+  equal(number(), 6, "volles Hundert");
+  await wait(100);
+  equal([marked(me, "kaw:szene"), marked(me, "kaw:stufe"), opened()], [undefined, undefined, undefined], "danach ist alles fort");
+  // Die Bildmitte gehört immer nur einem: Steht dort ein großer Titel, wartet der Aufstieg (zwei kommen dann in einem Zug); läuft er, wartet der Titel
+  title(me, "erster", undefined, { fadeIn: 0, stay: 20, fadeOut: 0 });
+  setXp(me, total(101));
+  setXp(me, total(103));
+  equal([marked(me, "kaw:szene"), text(marked(me, "kaw:titel")).includes("erster")], [undefined, true], "der Aufstieg wartet");
+  await wait(35);
+  const both = text(marked(me, "kaw:stufe"));
+  ok(number() > 0 && both.includes("103") && both.includes("level_up.points"), `beide in einem Zug: ${both}`);
+  title(me, "zweiter", undefined, { fadeIn: 0, stay: 40, fadeOut: 0 });
+  await wait(20);
+  equal([number() > 0, text(marked(me, "kaw:titel")).includes("zweiter")], [true, false], "der Titel wartet");
+  await wait(85);
+  // (entdeckt er inzwischen ein Reich, steht dessen Name da: Es gilt der letzte)
+  ok(!marked(me, "kaw:szene") && !!marked(me, "kaw:titel"), `und kommt danach: ${text(marked(me, "kaw:szene"))} ${text(marked(me, "kaw:titel"))}`);
 });
 
 probe("Held: Anzeige", async ({ ok, equal, player, wait }) => {

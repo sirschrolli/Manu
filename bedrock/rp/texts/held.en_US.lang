@@ -1,5 +1,7 @@
 # Hero: level, talent tree, display, accessories, backpack, rules (what the Java mod already has comes through held.keys)
 kaw.hero.thousands=%s,%s
+kaw.hero.level_up.point.key=+%s talent point for the talent tree – %s opens the menu
+kaw.hero.level_up.points.key=+%s talent points for the talent tree – %s opens the menu
 kaw.hero.level_up.point=+%s talent point for the talent tree
 kaw.hero.level_up.points=+%s talent points for the talent tree
 kaw.hero.hud.point=%s point free

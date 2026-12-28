@@ -7,7 +7,8 @@ import { everyone } from "../core/everyone.js";
 import { join, t, tell } from "../core/text.js";
 import { guard } from "../core/time.js";
 import { ABILITIES, BRANCHES, NODES } from "../data/hero.js";
-import { burst, cloud, dust, body, ripple, sound, sparks, spiral } from "./light.js";
+import { helixOf, ringOf } from "../magic/fx.js";
+import { cloud, body, onlookers, ripple, sound, sparks, spiral } from "./light.js";
 import { tone } from "./level.js";
 import { refresh } from "./powers.js";
 import { bookKey, setting } from "./settings.js";
@@ -20,17 +21,17 @@ const branchName = id => t(`hero.kingdomsatwar.branch.${id}`);
 const skillName = id => t(`hero.kingdomsatwar.skill.${id}`);
 const others = (player, ...parts) => everyone().filter(p => p.id !== player.id).forEach(p => tell(p, ...parts));
 
-/** Licht um den Helden: ein doppelter Ring in der Farbe und in Gold, eine Spirale, Totem-Funken – für eine Krone ein Feuerwerk über dem Kopf. */
+/** Licht um den Helden: ein doppelter Ring in der Farbe und in Gold; für die anderen dazu eine Spirale, Totem-Funken und für eine Krone ein Feuerwerk über seinem Kopf. */
 function shine(player, tint, fireworks) {
   const { dimension, location: at } = player;
   ripple(dimension, at, tint, 4, 1);
   ripple(dimension, at, GOLD, 5.5, 1.3);
-  spiral(dimension, at, tint);
-  sparks(dimension, at);
-  cloud(dimension, "end_rod", body(player, 0.7), 30, { x: 0.2, y: 0.9, z: 0.2 }, 0.03);
-  if (!fireworks) return;
-  burst(dimension, body(player, 1.8), tint, 40, 1.3);
-  cloud(dimension, "firework", body(player, 1.8), 40, 0.15, 0.12);
+  for (const viewer of onlookers(player, 64)) {
+    spiral(viewer, at, tint, 1.1);
+    sparks(viewer, at);
+    cloud(viewer, "end_rod", body(player, 0.7), 40, { x: 0.15, y: 1, z: 0.15 }, 0.03);
+    if (fireworks) cloud(viewer, "firework", body(player, 1.8), 40, 0.1, 0.12);
+  }
 }
 
 /** Eine Krone ist errungen – und alle anderen hören davon. */
@@ -44,7 +45,7 @@ function crowned(player, name) {
   sound(dimension, "block.amethyst_block.resonate", at, { volume: 1, pitch: 0.7 });
   shine(player, tint, true);
 }
-/** Ein Kleinod: ein Ring aus Licht in der Farbe des Asts, Funken, ein heller Klang. */
+/** Ein Kleinod: ein Ring aus Licht in der Farbe des Asts, sechs Funkenlinien wie die Kanten eines Edelsteins, ein heller Klang. */
 function jewel(player, name) {
   const { b: branch } = NODES[name], tint = BRANCHES[branch].color, { dimension, location: at } = player;
   tell(player, "§b", t("hero.kingdomsatwar.jewel.won", join(tone(tint), branchName(branch), "§b"), join(tone(tint), "§l", skillName(name), "§r")));
@@ -52,8 +53,8 @@ function jewel(player, name) {
   sound(dimension, "block.amethyst_block.resonate", at, { volume: 1, pitch: 1.3 });
   sound(dimension, "entity.player.levelup", at, { volume: 0.6, pitch: 1.5 });
   sound(dimension, "block.amethyst_cluster.break", at, { volume: 0.8, pitch: 1.2 });
-  ripple(dimension, at, tint, 2.5, 0.9);
-  dust(dimension, body(player, 0.7), tint, 30, { x: 0.6, y: 0.9, z: 0.6 }, 1.2);
+  ringOf(dimension, "glow", { ...at, y: at.y + 0.1 }, 1.6, { n: 36, ticks: 24, size: 0.17, color: tint });
+  for (const angle of [0, Math.PI / 3]) helixOf(dimension, "glow", at, { height: 2.4, r0: 1.1, r1: 0.5, turns: 0.16, spin: 0, angle, n: 27, size: 0.18, ticks: 26, color: tint });
   cloud(dimension, "end_rod", body(player, 0.7), 16, { x: 0.3, y: 0.6, z: 0.3 }, 0.04);
 }
 /** Der erste Punkt in der Legende (ab Heldenstufe 800): gefeiert wie eine Krone. */

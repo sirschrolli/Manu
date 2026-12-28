@@ -308,7 +308,8 @@ function phoenix({ caster, dimension, enemy }, from, dir, damage, goal) {
       away(e, at, 0.8 * share, 0.4 * share);
     }
   };
-  shoot(SHOT, caster, from, { x: dir.x * 0.72, y: dir.y * 0.72, z: dir.z * 0.72 }, {
+  const start = goal ? 0.72 : 0.9;                          // (wer ein Ziel hat, fliegt träge los)
+  shoot(SHOT, caster, from, { x: dir.x * start, y: dir.y * start, z: dir.z * start }, {
     life: 130, gravity: 0, inertia: 1, look: PHOENIX, canHit: enemy,
     trail(at) {
       flame(dimension, at, 2, { x: 0.4, y: 0.25, z: 0.4 }, 0.02);

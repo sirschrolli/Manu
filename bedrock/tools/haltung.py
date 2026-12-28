@@ -572,8 +572,8 @@ def main() -> None:
     if a.pruefen:
         worst, n, swings, bad = [], 0, [], []
         for file in sorted((a.paket / "rp/attachables").glob("*.json")):
-            name = file.stem
-            if f"{MOD}:{name}" not in CTX.items or not (a.paket / f"rp/models/entity/item/{name}.geo.json").exists():
+            name, shape = file.stem, json.loads(file.read_text(encoding="utf-8"))["minecraft:attachable"]["description"]["geometry"].get("default", "")
+            if f"{MOD}:{name}" not in CTX.items or not (a.paket / f"rp/models/entity/item/{shape.split('.')[-1]}.geo.json").exists():
                 continue
             art = kind_of(name)
             distance, wrong = check_swing(bedrock, name)

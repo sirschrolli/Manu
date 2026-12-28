@@ -6,18 +6,19 @@ import { EnchantmentTypes, GameMode, world } from "@minecraft/server";
 import { answer, ask, emit, on } from "../core/bus.js";
 import * as effects from "../core/effects.js";
 import { everyone } from "../core/everyone.js";
-import { scene } from "../core/screen.js";
+import { carded, rising, scene } from "../core/screen.js";
 import { stat } from "../core/stats.js";
-import { actionbar, join, t, tell, title } from "../core/text.js";
+import { actionbar, free, join, t, tell, title } from "../core/text.js";
 import { every, guard, later } from "../core/time.js";
 import { ORES } from "../data/foes.js";
 import { BRANCHES, LEVEL, NODES } from "../data/hero.js";
+import { G } from "./glyphs.js";
 import { gain } from "./hud.js";
 import { isPlayer, killXp, owner } from "./foes.js";
-import { burst, particle, ripple, sound, sparks, spiral } from "./light.js";
+import { cloud, onlookers, ripple, sound, spiral } from "./light.js";
 import { publish } from "./names.js";
 import { complete, hero, levelFor, levelOf, save, total } from "./state.js";
-import { NAMES, reached } from "./tree.js";
+import { goalName, iconOf, NAMES, nextGoal, reached } from "./tree.js";
 
 /** Ausgeruht aus der Herberge: ein Viertel mehr (Inn.RESTED_XP). */
 const RESTED = 1.25;
@@ -59,34 +60,62 @@ function rise(player, before, level) {
   emit("level_up", { player, level, before });
 }
 
-/** Der Aufstieg: große goldene Schrift, ein Lichtring, eine Spirale, Klang – alle hundert Stufen mit Feuerwerk und Fanfare. */
+/** So viele Stellen hat ein Bildpfad im Feld „kaw:offen“ (ICON in tools/kaw/anzeigen.py), so viele Talente stehen darin. */
+const ICON = 56;
+const ROWS = 3;
+/**
+ * Der Aufstieg auf dem Bildschirm (HeroLevelUpOverlay, gebaut in tools/kaw/szenen.py): das Abzeichen mit der Stufe, was sie bringt, was sich im Talentbaum öffnet und
+ * das nächste Ziel. Die Bildpfade rücken von Platz zu Platz eine Stelle weiter: Zwei gleiche hielte die Oberfläche für einen.
+ */
+function ascent(player, level, main, sub, opened, milestone, ticks) {
+  const goal = nextGoal(hero(player)), shown = opened.slice(0, ROWS);
+  const words = { "kaw:stufe": ["§r", String(level), "\n§r", main, "\n§r", sub, "\n§r", ...(goal ? [`${G.lock} `, t("hero.kingdomsatwar.level_up.goal", goalName(goal), goal.level)] : [])] };
+  if (shown.length) {
+    words["kaw:offen"] = [Array.from({ length: ROWS }, (_, i) => (shown[i] ? "".padEnd(i, ".") + iconOf(shown[i]) : "").padEnd(ICON, ".")).join(""),
+      ...shown.flatMap((name, i) => [`${i ? "\n" : ""}§r${tone(BRANCHES[NODES[name].b].color)}`, t("hero.kingdomsatwar.level_up.opened", t(`hero.kingdomsatwar.skill.${name}`))])];
+  }
+  return scene(player, milestone ? "aufstieg_gross" : shown.length ? "aufstieg_offen" : "aufstieg", ticks, words);
+}
+
+/** Ein volles Hundert? – und was sich mit den Stufen im Baum öffnet (nur, was der Held schon sieht). */
+const isMilestone = (before, level) => Math.floor(level / 100) > Math.floor(before / 100);
+const openedBy = (data, before, level) => NAMES.filter(name => NODES[name].l > before && NODES[name].l <= level && reached(data, name));
+
+/** Spieler -> { before, level }: ein Aufstieg, der wartet, bis die Bildmitte frei ist (CenterStage der Java-Mod). Steigt er inzwischen weiter, kommt beides in einem Zug. */
+const waiting = new Map();
+world.afterEvents.playerLeave.subscribe(({ playerId }) => waiting.delete(playerId));
+function present(player) {
+  if (!player.isValid) return;
+  if (carded(player) || !free(player, "title") && !rising(player)) return void later(10, () => present(player), "Aufstieg");
+  const { before, level } = waiting.get(player.id), points = level - before, key = ask("menu_key", { player });
+  waiting.delete(player.id);
+  const milestone = isMilestone(before, level), opened = openedBy(hero(player), before, level), ticks = milestone || opened.length ? 92 : 68;
+  const main = t("hero.kingdomsatwar.level_up.title", level), one = points === 1 ? "kaw.hero.level_up.point" : "kaw.hero.level_up.points";
+  const sub = key ? t(`${one}.key`, points, join("§6", key)) : t(one, points);
+  title(player, join("§6", main), join("§e", sub), { fadeIn: 5, stay: ticks - 20, fadeOut: 15, draw: () => ascent(player, level, main, sub, opened, milestone, ticks) });
+}
+
+/** Der Aufstieg: das Abzeichen auf dem Bildschirm, ein Lichtring, Klang – alle hundert Stufen mit Fanfare; für die anderen eine Spirale, Funken und Feuerwerk um ihn. */
 export function celebrate(player, before, level) {
-  const { dimension, location: at } = player;
-  const milestone = Math.floor(level / 100) > Math.floor(before / 100);
-  const points = level - before;
-  title(player, join("§6", t("hero.kingdomsatwar.level_up.title", level)), join("§e", t(points === 1 ? "kaw.hero.level_up.point" : "kaw.hero.level_up.points", points)),
-    { fadeIn: 5, stay: milestone ? 70 : 40, fadeOut: 15 });
-  scene(player, "aufstieg", milestone ? 90 : 60);
+  const { dimension, location: at } = player, data = hero(player), late = waiting.get(player.id);
+  const milestone = isMilestone(before, level), opened = openedBy(data, before, level);
+  waiting.set(player.id, { before: late?.before ?? before, level: Math.max(late?.level ?? 0, level) });
+  if (!late) present(player);
   ripple(dimension, at, COLOR, milestone ? 6 : 3.5, 1);
-  spiral(dimension, at, COLOR);
-  sparks(dimension, at);
+  for (const viewer of onlookers(player)) {
+    spiral(viewer, at, COLOR);
+    cloud(viewer, "totem_of_undying", { ...at, y: at.y + 1.3 }, milestone ? 60 : 26, { x: 0.35, y: 0.6, z: 0.35 }, milestone ? 0.5 : 0.28);
+    cloud(viewer, "enchant", { ...at, y: at.y + 1 }, 40, { x: 0.6, y: 0.8, z: 0.6 }, 1.2);
+    if (milestone) cloud(viewer, "firework", { ...at, y: at.y + 2.6 }, 60, 0.15, 0.22);
+  }
   sound(dimension, "random.levelup", at, { volume: 0.8, pitch: 0.8 });
   sound(dimension, "resonate.amethyst_block", at, { volume: 1, pitch: 1.2 });
   if (milestone) {
     ripple(dimension, at, 0xFFF6DC, 9, 1.4);
-    burst(dimension, { ...at, y: at.y + 2.4 }, COLOR, 40, 1.4);
-    particle(dimension, "minecraft:large_explosion", { ...at, y: at.y + 3 });
-    sound(dimension, "beacon.power", at, { volume: 0.8, pitch: 1.1 });
-    sound(dimension, "firework.large_blast", at, { volume: 0.8, pitch: 1 });
-    try {
-      player.camera.addShake({ type: "Rotational", intensity: 0.03, duration: 0.5 });
-    } catch {
-      // ohne Kamera (Probenspieler) geht es auch
-    }
+    sound(dimension, "ui.toast.challenge_complete", at, { volume: 0.7 });
+    sound(dimension, "block.beacon.power_select", at, { volume: 0.8, pitch: 1.1 });
   }
-  // was sich mit der Stufe im Baum öffnet – nur, was der Held schon sieht (beim ersten Mal alle acht Wege auf einmal: Da genügt der Hinweis auf den Baum selbst)
-  const data = hero(player);
-  const opened = NAMES.filter(name => NODES[name].l > before && NODES[name].l <= level && reached(data, name));
+  // im Chat noch einmal, und alle (beim ersten Mal sind es alle acht Wege auf einmal: Da genügt der Hinweis auf den Baum selbst)
   if (opened.length && before > 0) {
     const names = opened.slice(0, 8).flatMap((name, i) => [i ? "§7, §r" : "", tone(BRANCHES[NODES[name].b].color), t(`hero.kingdomsatwar.skill.${name}`)]);
     tell(player, "§6", t("hero.kingdomsatwar.tree_opened", join(...names, opened.length > 8 ? "§7 …" : "")));

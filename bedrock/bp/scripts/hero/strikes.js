@@ -19,7 +19,7 @@ import { body, burst, cloud, dust, ripple, sound, sparks } from "./light.js";
 import { reveal } from "./marks.js";
 import { situationsOf } from "./powers.js";
 import { situational } from "./situations.js";
-import { has, hero, rank, save } from "./state.js";
+import { has, hero, levelOf, rank, save } from "./state.js";
 import { lasts, rest } from "./rest.js";
 import { ItemStack } from "@minecraft/server";
 
@@ -151,8 +151,9 @@ function rise(player) {
   sound(dimension, "item.totem.use", at, { volume: 0.6, pitch: 1.3 });
   sound(dimension, "block.beacon.activate", at, { volume: 1, pitch: 1.4 });
   sound(dimension, "block.amethyst_block.resonate", at, { volume: 1, pitch: 0.8 });
-  title(player, join("§6", t("hero.kingdomsatwar.immortal.title")), join("§e", t("hero.kingdomsatwar.immortal.subtitle", minutes)), { fadeIn: 5, stay: 60, fadeOut: 20 });
-  scene(player, "unsterblich", 85);
+  const main = t("hero.kingdomsatwar.immortal.title"), sub = t("hero.kingdomsatwar.immortal.subtitle", minutes);
+  title(player, join("§6", main), join("§e", sub), { fadeIn: 5, stay: 60, fadeOut: 20,
+    draw: () => scene(player, "unsterblich", 88, { "kaw:stufe": ["§r", String(levelOf(player)), "\n§r", main, "\n§r", sub] }) });
   tell(player, "§6", t("hero.kingdomsatwar.immortal.saved", minutes));
 }
 
