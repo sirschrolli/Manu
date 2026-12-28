@@ -1,0 +1,43 @@
+name: Java-Probe (vorübergehend)
+# Übersetzt den Hauptzweig mit einer Änderung (java/aenderung.patch), zeigt auf Wunsch, welche Methoden eine Klasse anbietet, und macht Bilder einer Vorführung.
+# Nur zur Prüfung: Heraus kommt allein ein Protokoll. Was zu tun ist, steht in java/auftrag.env.
+on:
+  push:
+    branches: [ 'ci/dev-tools' ]
+    paths: [ 'java/**' ]
+permissions:
+  contents: read
+concurrency:
+  group: java-probe
+  cancel-in-progress: true
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: auftrag
+      - uses: actions/checkout@v7
+        with:
+          ref: phase-1-grundprojekt
+          path: mod
+      - uses: actions/setup-java@v6
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+          cache-read-only: false
+      - name: Änderung einspielen
+        working-directory: mod
+        run: |
+          if [ -s ../auftrag/java/aenderung.patch ]; then git apply --whitespace=nowarn ../auftrag/java/aenderung.patch; fi
+          git status --short | head -40
+      - name: Probe
+        working-directory: mod
+        run: bash ../auftrag/java/probe.sh
