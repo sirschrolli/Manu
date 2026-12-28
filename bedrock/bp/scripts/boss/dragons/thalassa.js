@@ -367,7 +367,7 @@ defineBoss("kingdomsatwar:water_dragon_boss", dragon("water", {
         if (t % 12 === 0) fx.flat(dimension, "swirl", c, r * 1.4, r * 1.7, 16, { color: boss.color, spin: 160 + t * 2, alpha: 0.3 + t / 200 });
         if (t % 4 === 0) {
           fx.ring(dimension, "water", c, r, { n: 20, spin: 140, up: 0.8, ticks: 12, size: 0.4 });
-          fx.helix(dimension, "drop", { ...c, y: c.y - 4 }, { height: 4, r0: r * 0.5, r1: r, n: 16, angle: t * 0.35, up: 2, ticks: 12, size: 0.25 });
+          fx.helix(dimension, "bubble", { ...c, y: c.y - 4 }, { height: 4, r0: r * 0.5, r1: r, n: 16, angle: t * 0.35, up: 2, ticks: 12, size: 0.25 });
         }
         if (t % 20 === 0) {
           boss.sound("BUBBLE_COLUMN_WHIRLPOOL_AMBIENT", 4, 0.5, c);
@@ -399,7 +399,7 @@ defineBoss("kingdomsatwar:water_dragon_boss", dragon("water", {
     tick(boss, t) {
       const sea = lake(boss);
       boss.vel = { x: 0, y: boss.pos.y > sea.y - 11 ? -0.15 : 0, z: 0 };
-      if (t % 5 === 0) fx.burst(boss.dimension, "drop", { ...boss.pos, y: boss.pos.y + 2 }, { n: 10, radius: 2.2, speed: 0.5, lift: 3, ticks: 24 });
+      if (t % 5 === 0) fx.burst(boss.dimension, "bubble", { ...boss.pos, y: boss.pos.y + 2 }, { n: 10, radius: 2.2, speed: 0.5, lift: 3, ticks: 24 });
     },
   },
   // Sie windet sich, erschlafft und sinkt auf den Grund
@@ -412,7 +412,7 @@ defineBoss("kingdomsatwar:water_dragon_boss", dragon("water", {
         if (t % 4 === 0) splash(boss, surface(boss, { x: body.x + rand(-3, 3), z: body.z + rand(-3, 3) }), 1.4);
         if (t % 8 === 0) boss.sound("GENERIC_SPLASH", 3, 0.5);
       } else if (t < 150) {
-        if (t % 4 === 0) fx.burst(dimension, "drop", body, { n: 12, radius: 2.6, speed: 0.5, lift: 3.5, ticks: 26 });
+        if (t % 4 === 0) fx.burst(dimension, "bubble", body, { n: 12, radius: 2.6, speed: 0.5, lift: 3.5, ticks: 26 });
         if (t % 6 === 0) fx.burst(dimension, "water", surface(boss, { x: body.x + rand(-2, 2), z: body.z + rand(-2, 2) }), { n: 5, radius: 0.5, speed: 1.4, lift: -4 });
       } else if (t === 155) {
         fx.pillar(dimension, c, 2.6, 12, 30, 0xd6f4ff);
