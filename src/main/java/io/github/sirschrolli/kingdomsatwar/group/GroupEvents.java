@@ -2,10 +2,13 @@ package io.github.sirschrolli.kingdomsatwar.group;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
+import io.github.sirschrolli.kingdomsatwar.hero.KillCredit;
 import io.github.sirschrolli.kingdomsatwar.network.GroupActionPayload;
 import io.github.sirschrolli.kingdomsatwar.network.GroupPayload;
 import io.github.sirschrolli.kingdomsatwar.war.PlayerRealms;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
@@ -137,30 +140,43 @@ public final class GroupEvents {
         }
     }
 
-    /** Ein gemeinsamer Sieg: Wer in der Nähe steht, bekommt die Hälfte der Heldenerfahrung, und gemeinsame Jagden zählen weiter. */
+    /**
+     * Ein gemeinsamer Sieg: Wer in der Nähe steht, bekommt die Hälfte der Heldenerfahrung, und gemeinsame Jagden zählen weiter. Wer den Gegner
+     * selbst getroffen hat, hat schon die ganze ({@link KillCredit}, seit 1.1.2).
+     */
     @SubscribeEvent
     static void onDeath(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
         Entity killer = event.getSource().getEntity();
-        if (killer == null || victim.level().isClientSide()) {
+        if (victim.level().isClientSide()) {
             return;
         }
-        UUID lord = PlayerRealms.lordOf(killer);
-        ServerPlayer player = lord == null ? null : victim.level().getServer().getPlayerList().getPlayer(lord);
-        if (player == null || player == victim) {
+        List<ServerPlayer> victors = KillCredit.victors(event);
+        Set<ServerPlayer> heads = new LinkedHashSet<>(victors);
+        UUID lord = killer == null ? null : PlayerRealms.lordOf(killer);
+        ServerPlayer master = lord == null ? null : victim.level().getServer().getPlayerList().getPlayer(lord);
+        if (master != null) {
+            heads.add(master);
+        }
+        heads.removeIf(head -> head == victim);
+        if (heads.isEmpty()) {
             return;
         }
         // bei Bossen bekommt schon jeder Mitstreiter seine volle Erfahrung (BossParty)
         boolean experience = HeroLevel.givesKillExperience(victim) && !io.github.sirschrolli.kingdomsatwar.entity.boss.BossParty.isBoss(victim);
-        for (ServerPlayer mate : Groups.matesNear(player, SHARE_RANGE)) {
-            if (mate == victim) {
-                continue;
-            }
-            if (experience) {
-                HeroLevel.award(mate, Math.max(1, Math.round(HeroLevel.killExperience(victim) * SHARE)));
-            }
-            if (killer == player) {
-                SharedQuests.hunted(mate, victim);
+        Set<ServerPlayer> rewarded = new HashSet<>();
+        Set<ServerPlayer> hunted = new HashSet<>();
+        for (ServerPlayer head : heads) {
+            for (ServerPlayer mate : Groups.matesNear(head, SHARE_RANGE)) {
+                if (mate == victim || victors.contains(mate)) {
+                    continue;
+                }
+                if (experience && rewarded.add(mate)) {
+                    HeroLevel.award(mate, Math.max(1, Math.round(HeroLevel.killExperience(victim) * SHARE)));
+                }
+                if (victors.contains(head) && hunted.add(mate)) {
+                    SharedQuests.hunted(mate, victim);
+                }
             }
         }
     }

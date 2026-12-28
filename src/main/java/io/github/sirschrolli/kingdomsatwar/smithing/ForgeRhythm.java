@@ -9,9 +9,10 @@ import net.minecraft.util.RandomSource;
  * in der Zone {@linkplain #GOOD gut} (einer), daneben {@linkplain #MISS verfehlt}. Mit jedem Schlag wird der Zeiger schneller und
  * die Zone schmaler. Aus den Punkten (höchstens zehn) folgt die {@link ForgeQuality Güte}.
  *
- * <p>Seit 1.1 wandert der Zeiger gemächlicher, und die goldene Mitte ist doppelt so breit: Vorher blieben beim fünften Schlag zu beiden
- * Seiten dreizehn Millisekunden Spielraum, und ein mittlerer Spieler schaffte ein legendäres Stück in einem von dreihundert Versuchen.
- * Jetzt sind es gut vier von zehn, ein geübter schafft neun (mit nachgestellten Spielern gerechnet).
+ * <p>Seit 1.1.2 (gewünscht: „der Balken wird nicht kleiner und es ist viel zu leicht“) schrumpft die Zone mit jedem Schlag sichtbar, und der
+ * Zeiger läuft jedes Mal deutlich schneller: Beim ersten Schlag bleiben für die goldene Mitte zu beiden Seiten 88 Millisekunden, beim
+ * fünften noch 18. Legendär wird ein Stück einem geübten Schmied in einem von fünf Versuchen, einem mittleren in einem von dreißig; in 1.1
+ * waren es neun und vier von zehn (mit nachgestellten Spielern gerechnet: Sie treffen den Augenblick auf 30 und auf 55 Millisekunden genau).
  */
 public final class ForgeRhythm {
     public static final int STRIKES = 5;
@@ -21,7 +22,16 @@ public final class ForgeRhythm {
     /** Höchstens so viele Punkte. */
     public static final int MAX_POINTS = STRIKES * PERFECT;
 
+    /** Je Schlag: wie schnell der Zeiger wandert (Leisten je Sekunde), halbe Breite der Zone und der goldenen Mitte. */
+    private static final float[] SPEED = {0.66f, 0.79f, 0.93f, 1.08f, 1.25f};
+    private static final float[] GOOD_HALF = {0.125f, 0.106f, 0.088f, 0.072f, 0.057f};
+    private static final float[] PERFECT_HALF = {0.058f, 0.048f, 0.038f, 0.029f, 0.022f};
+
     private ForgeRhythm() {}
+
+    private static float of(float[] table, int strike) {
+        return table[Mth.clamp(strike, 0, table.length - 1)];
+    }
 
     /** Wo die Zone für den Schlag {@code strike} liegt (0–1 auf der Leiste), aus dem Samen der Sitzung. */
     public static float zone(long seed, int strike) {
@@ -31,17 +41,17 @@ public final class ForgeRhythm {
 
     /** Halbe Breite der Zone (gut). */
     public static float goodHalf(int strike) {
-        return 0.13f - strike * 0.007f;
+        return of(GOOD_HALF, strike);
     }
 
     /** Halbe Breite der Mitte (meisterhaft). */
     public static float perfectHalf(int strike) {
-        return 0.068f - strike * 0.002f;
+        return of(PERFECT_HALF, strike);
     }
 
     /** Wie schnell der Zeiger wandert (Leisten je Sekunde). */
     public static float speed(int strike) {
-        return 0.6f + strike * 0.1f;
+        return of(SPEED, strike);
     }
 
     /** Wo der Zeiger nach {@code seconds} steht: von links nach rechts und zurück. */

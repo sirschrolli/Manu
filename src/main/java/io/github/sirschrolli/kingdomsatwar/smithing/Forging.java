@@ -26,9 +26,10 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Ein Schmiedegang auf dem Server (seit 2.2): Er beginnt am Amboss, das Spiel meldet jeden der fünf Schläge (wie gut er saß), und
- * nach dem fünften wird das Stück geschmiedet – das kostet ein Stück seines Materials. Die anderen hören den Hammer und sehen
- * die Funken. Wer zu schnell schlägt (schneller, als ein Zeiger wandern kann), dem zählt der Schlag nicht; wer sich vom Amboss
- * entfernt oder das Stück aus der Hand gibt, bricht ab.
+ * nach dem fünften wird das Stück geschmiedet. Das kostet ein Stück seines Materials, und zwar gleich zu Beginn (seit 1.1.2,
+ * gewünscht): Wer aufhört, bekommt es nicht zurück – vorher brach man nach einem schlechten Schlag einfach ab und fing umsonst von vorn an.
+ * Die anderen hören den Hammer und sehen die Funken. Wer zu schnell schlägt (schneller, als ein Zeiger wandern kann), dem zählt der
+ * Schlag nicht; wer sich vom Amboss entfernt oder das Stück aus der Hand gibt, bricht ab.
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class Forging {
@@ -39,6 +40,8 @@ public final class Forging {
      */
     public static final int PACE = 8;
     private static final double REACH = 6.0;
+    /** Klickt jemand den Amboss gleich noch einmal an (Ticks), ehe sein Fenster aufging, ist das kein zweiter Gang – und kostet nichts. */
+    private static final int TWICE = 20;
 
     private record Session(int id, BlockPos anvil, InteractionHand hand, Item item, long seed, List<Integer> strikes, long start) {
     }
@@ -54,10 +57,19 @@ public final class Forging {
         if (!ForgeQuality.forgeable(stack)) {
             return -1;
         }
-        if (!player.isCreative() && ForgeQuality.materialSlot(player, stack) < 0) {
-            player.sendOverlayMessage(Component.translatable("block.kingdomsatwar.smithing_anvil.material",
-                    ForgeQuality.material(stack).getHoverName()).withStyle(ChatFormatting.RED));
-            return -1;
+        Session open = SESSIONS.get(player.getUUID());
+        if (open != null && open.strikes().isEmpty() && open.anvil().equals(anvil) && player.level().getGameTime() - open.start() < TWICE
+                && stack.is(open.item())) {
+            return open.id();
+        }
+        if (!player.isCreative()) {
+            int slot = ForgeQuality.materialSlot(player, stack);
+            if (slot < 0) {
+                player.sendOverlayMessage(Component.translatable("block.kingdomsatwar.smithing_anvil.material",
+                        ForgeQuality.material(stack).getHoverName()).withStyle(ChatFormatting.RED));
+                return -1;
+            }
+            player.getInventory().getItem(slot).shrink(1);
         }
         int id = nextId++;
         long seed = player.getRandom().nextLong();
@@ -87,6 +99,10 @@ public final class Forging {
         }
         if (rating < 0 || player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(session.anvil())) > REACH * REACH || !player.getItemInHand(session.hand()).is(session.item())) {
             SESSIONS.remove(player.getUUID());
+            if (!player.isCreative()) {
+                player.sendOverlayMessage(Component.translatable("block.kingdomsatwar.smithing_anvil.wasted").withStyle(ChatFormatting.RED));
+                player.level().playSound(null, session.anvil(), SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.4f, 1.3f);
+            }
             return null;
         }
         if (index != session.strikes().size()) {
@@ -115,15 +131,6 @@ public final class Forging {
         ItemStack stack = player.getItemInHand(session.hand());
         if (!ForgeQuality.forgeable(stack)) {
             return null;
-        }
-        if (!player.isCreative()) {
-            int slot = ForgeQuality.materialSlot(player, stack);
-            if (slot < 0) {
-                player.sendOverlayMessage(Component.translatable("block.kingdomsatwar.smithing_anvil.material",
-                        ForgeQuality.material(stack).getHoverName()).withStyle(ChatFormatting.RED));
-                return null;
-            }
-            player.getInventory().getItem(slot).shrink(1);
         }
         int points = session.strikes().stream().mapToInt(Integer::intValue).sum();
         ForgeQuality quality = ForgeRhythm.tier(points);

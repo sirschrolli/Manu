@@ -9,6 +9,15 @@ zerfällt. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine Bur
 sie. Aus jedem bleibt ein Ei, aus dem dein eigener Drache schlüpft, und ein Splitter. Bring alle sechs in den Kreis der Steine, öffne
 das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder gemeinsam mit deinen Freunden.
 
+> **1.1.2 – Schmieden will gekonnt sein, Erfahrung für alle, die mitkämpfen.** Gewünscht: „Beim Schmiedeamboss verbraucht man die
+> Materialien nicht, wenn man abbricht, und der Balken wird nicht kleiner und es ist viel zu leicht.“ Das **Material** liegt jetzt im
+> Feuer, sobald man anfängt: Wer aufhört, verliert es. Die Zone wird mit jedem Schlag **sichtbar kleiner** und der Zeiger deutlich
+> schneller; ein legendäres Stück gelingt einem geübten Schmied noch in einem von fünf Versuchen statt in neun von zehn. Und: „Wenn Wachen
+> von anderen ein Mob killen, obwohl eine Person auch Schaden gemacht hat, bekommt diese keine XP.“ Jetzt gehört der Sieg **jedem, der den
+> Gegner in den letzten zwei Minuten selbst getroffen hat**: volle Heldenerfahrung, Erfahrung für seinen Zauberstab, Erfahrungskugeln,
+> und seine Jagden zählen weiter, auch wenn eine Wache, ein Mitspieler oder das Feuer den letzten Schlag setzt. 1.1, 1.1.1 und 1.1.2
+> vertragen sich miteinander, aber nur mit 1.1.2 auf beiden Seiten gelten die neuen Regeln am Amboss. Alle **1382 Spieltests** bestanden.
+
 > **1.1.1 – Der Siedlungsrand, andere Zeichen.** Gewünscht: „Mit einem Bauplan für ein Haus in der Siedlung soll man auch den
 > Siedlungsrand sehen können.“ Wer einen **Bauplan** in der Hand hält, sieht jetzt rings um seine Siedlung eine **goldene Linie** auf dem
 > Boden: Bis dorthin darf gebaut werden. Ragt ein Haus darüber hinaus, ist sein Rahmen rot. Außerdem sind auf Zauberrad, Magierkreis,
@@ -5455,7 +5464,8 @@ dabeihat (Eisen für Eisernes, Diamant für Diamantenes, Bretter für Holz …) 
 Zeiger über die Leiste, und für jeden Schlag liegt die Zone an einer anderen Stelle: Mit der Leertaste (oder einem Klick)
 schlägt man zu. In der goldenen Mitte ist der Schlag **meisterhaft** (zwei Punkte, der Amboss klingt hell, die Funken
 stieben), in der grünen Zone **gut** (ein Punkt), daneben **verfehlt**. Mit jedem Schlag wird der Zeiger schneller und die Zone
-schmaler. Wer daneben steht, hört den Hammer und sieht die Funken. Esc bricht ab – dann kostet es nichts.
+schmaler. Wer daneben steht, hört den Hammer und sieht die Funken. Esc bricht ab – das Material ist dann verloren (seit 1.1.2; davor
+kostete es nichts).
 
 | Punkte | Güte | Waffen und Werkzeuge | Rüstung | Haltbarkeit | Name |
 |---|---|---|---|---|---|
@@ -5465,7 +5475,7 @@ schmaler. Wer daneben steht, hört den Hammer und sieht die Funken. Esc bricht a
 | 8–9 | meisterhaft | +1,5 Schaden, +4 Abbautempo | +1,5 Rüstung, +1 Härte | +35 % | türkis |
 | 10 | legendär | +2,5 Schaden, +6 Abbautempo | +2 Rüstung, +1,5 Härte | +60 % | violett |
 
-Jeder Schmiedegang kostet ein Stück des Materials. Neu geschmiedet ersetzt die alte Güte – auch durch eine schlechtere; wer
+Jeder Schmiedegang kostet ein Stück des Materials, gleich zu Beginn. Neu geschmiedet ersetzt die alte Güte – auch durch eine schlechtere; wer
 meisterhaft hat, überlegt sich den nächsten Gang also gut. Die Güte steht unter dem Namen („Schmiedegüte: Meisterhaft ★★★“).
 In den Schmieden der Dörfer steht jetzt ein Schmiedeamboss statt des alten Ambosses. Neue Fortschritte: **Schmiede das
 Eisen**, **Meisterstück** und **Legende der Esse** (fünf meisterhafte Schläge).

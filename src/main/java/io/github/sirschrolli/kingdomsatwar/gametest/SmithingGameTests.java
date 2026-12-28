@@ -35,7 +35,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 /**
  * Tests des Schmiedens (2.2): der Takt (Zeiger, Zonen, Wertung, Güte aus den Punkten), was sich schmieden lässt, was eine Güte
  * bewirkt (Schaden, Abbauen, Rüstung, Härte, Haltbarkeit, Seltenheit – und dass neu Geschmiedetes die alte Güte ersetzt), ein
- * ganzer Schmiedegang am Amboss (kostet ein Stück Material, zu schnelle Schläge zählen nicht, ohne Material geht es nicht).
+ * ganzer Schmiedegang am Amboss (kostet gleich zu Beginn ein Stück Material, zu schnelle Schläge zählen nicht, ohne Material geht es nicht,
+ * wer aufhört, verliert es).
  */
 final class SmithingGameTests {
     private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
@@ -76,6 +77,8 @@ final class SmithingGameTests {
             if (s > 0) {
                 helper.assertTrue(ForgeRhythm.goodHalf(s) < ForgeRhythm.goodHalf(s - 1) && ForgeRhythm.speed(s) > ForgeRhythm.speed(s - 1),
                         "Die Schläge werden nicht schwerer");
+                // seit 1.1.2 sieht man es auch: Jede goldene Mitte ist um mindestens ein Zehntel schmaler als die davor
+                helper.assertTrue(ForgeRhythm.perfectHalf(s) < 0.9f * ForgeRhythm.perfectHalf(s - 1), "Die goldene Mitte wird nicht sichtbar kleiner");
             }
         }
         helper.assertTrue(ForgeRhythm.zone(42L, 0) == ForgeRhythm.zone(42L, 0) && ForgeRhythm.zone(42L, 0) != ForgeRhythm.zone(43L, 0),
@@ -146,6 +149,10 @@ final class SmithingGameTests {
             player.getInventory().add(new ItemStack(Items.IRON_INGOT, 2));
             int id = Forging.start(player, anvil, InteractionHand.MAIN_HAND);
             helper.assertTrue(id > 0, "Der Schmiedegang beginnt nicht");
+            helper.assertTrue(player.getInventory().countItem(Items.IRON_INGOT) == 1, "Das Eisen liegt nicht gleich im Feuer");
+            // zweimal geklickt, ehe das Fenster aufging: derselbe Gang, kein zweites Eisen
+            helper.assertTrue(Forging.start(player, anvil, InteractionHand.MAIN_HAND) == id && player.getInventory().countItem(Items.IRON_INGOT) == 1,
+                    "Ein Doppelklick kostet zweimal");
             long t = level.getGameTime() + 100;
             int[] strikes = {ForgeRhythm.PERFECT, ForgeRhythm.PERFECT, ForgeRhythm.GOOD, ForgeRhythm.PERFECT, ForgeRhythm.PERFECT};
             ForgeQuality result = null;
@@ -163,13 +170,13 @@ final class SmithingGameTests {
             }
             helper.assertTrue(result != null && result.ordinal() < ForgeQuality.MASTER.ordinal(), "Zu schnelle Schläge zählen: " + result);
             helper.assertTrue(player.getInventory().countItem(Items.IRON_INGOT) == 0, "Der zweite Schmiedegang kostet kein Eisen");
-            // abgebrochen: kostet nichts
+            // abgebrochen: Das Eisen ist verloren (seit 1.1.2)
             player.getInventory().add(new ItemStack(Items.IRON_INGOT));
             id = Forging.start(player, anvil, InteractionHand.MAIN_HAND);
             Forging.strike(player, id, 0, ForgeRhythm.PERFECT, t + 400);
             Forging.strike(player, id, 1, -1, t + 410);
             helper.assertTrue(Forging.strike(player, id, 1, ForgeRhythm.PERFECT, t + 420) == null, "Der abgebrochene Gang geht weiter");
-            helper.assertTrue(player.getInventory().countItem(Items.IRON_INGOT) == 1, "Der abgebrochene Gang kostet Eisen");
+            helper.assertTrue(player.getInventory().countItem(Items.IRON_INGOT) == 0, "Der abgebrochene Gang kostet kein Eisen");
         } finally {
             level.getServer().getPlayerList().remove(player);
         }

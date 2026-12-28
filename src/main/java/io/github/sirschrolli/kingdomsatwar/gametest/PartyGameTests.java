@@ -174,8 +174,8 @@ final class PartyGameTests {
 
     /**
      * Setzt ein Soldat den letzten Treffer, zählt der Sieg trotzdem für alle Mitstreiter – auch für seinen Herrn, der ihn
-     * nie selbst getroffen hat: Statistik (also der erste eigene Sieg), eigene Beute und Heldenerfahrung (so viel, wie der
-     * Herr eines Soldaten bekommt). Die Beute am Boden gehört dem, der den Fürsten zuletzt traf.
+     * nie selbst getroffen hat: Statistik (also der erste eigene Sieg), eigene Beute und Heldenerfahrung (seit 1.1.2 die volle für den, der
+     * selbst traf, das Viertel für den Herrn des Soldaten). Die Beute am Boden gehört dem, der den Fürsten zuletzt traf.
      */
     private static void soldier(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -205,7 +205,7 @@ final class PartyGameTests {
             int share = Math.round(full * HeroLevel.FOLLOWER_SHARE);
             int gainA = HeroLevel.of(a).experience() - heroA;
             int gainB = HeroLevel.of(b).experience() - heroB;
-            helper.assertTrue(gainA >= share && gainA < full, "Heldenerfahrung des Spielers: " + gainA + " statt " + share);
+            helper.assertTrue(gainA >= full, "Heldenerfahrung des Spielers: " + gainA + " statt " + full);
             helper.assertTrue(gainB >= share && gainB < full, "Heldenerfahrung des Herrn: " + gainB + " statt " + share);
             helper.succeed();
         } finally {

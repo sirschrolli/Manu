@@ -414,8 +414,9 @@ public final class QuestChains {
         if (!(victim.level() instanceof ServerLevel level)) {
             return;
         }
-        if (event.getSource().getEntity() instanceof ServerPlayer killer) {
-            hunted(killer, victim);
+        // seit 1.1.2 für jeden, der selbst mitgekämpft hat, auch wenn eine Wache den letzten Schlag setzt
+        for (ServerPlayer hunter : io.github.sirschrolli.kingdomsatwar.hero.KillCredit.victors(event)) {
+            hunted(hunter, victim);
         }
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(victim) <= SLAY_REACH * SLAY_REACH) {

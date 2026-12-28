@@ -192,6 +192,15 @@ final class GroupGameTests {
             helper.assertTrue(HeroLevel.of(b).experience() > before, "b bekommt keine Erfahrung");
             helper.assertValueEqual(Quests.of(a).active().getFirst().progress(), 1, "Jagd von a");
             helper.assertValueEqual(Quests.of(b).active().getFirst().progress(), 1, "Jagd von b");
+            // beide schlagen zu (seit 1.1.2 zählt der Sieg beiden selbst): jede Jagd eins weiter, die Erfahrung einmal ganz, nicht noch die Hälfte dazu
+            int earned = HeroLevel.of(b).experience();
+            Mob another = helper.spawnWithNoFreeWill(ModEntities.ZOMBIE.get(), new BlockPos(5, 1, 6));
+            strike(level, another, b, 1.0f);
+            another.damageCooldownTime = 0;
+            strike(level, another, a, 1000.0f);
+            helper.assertValueEqual(HeroLevel.of(b).experience() - earned, HeroLevel.killExperience(another), "Heldenerfahrung für den gemeinsamen Kampf");
+            helper.assertValueEqual(Quests.of(a).active().getFirst().progress(), 2, "Jagd von a nach dem gemeinsamen Kampf");
+            helper.assertValueEqual(Quests.of(b).active().getFirst().progress(), 2, "Jagd von b nach dem gemeinsamen Kampf");
         } finally {
             remove(helper, a, b);
         }

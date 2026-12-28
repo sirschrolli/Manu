@@ -29,8 +29,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Das Schmieden im Takt (seit 2.2): Auf dem Amboss liegt das Stück, darüber hebt sich der Hammer. Unten wandert ein Zeiger über
  * die Leiste; mit der Leertaste (oder einem Klick) schlägt man zu, wenn er in der Zone steht – golden in ihrer Mitte. Fünf
- * Schläge, jeder schneller und enger; Funken stieben, der Amboss klingt. Danach steht die Güte über dem Amboss. Esc bricht ab
- * (dann kostet es nichts).
+ * Schläge, jeder schneller und enger; Funken stieben, der Amboss klingt. Danach steht die Güte über dem Amboss. Esc bricht ab, das
+ * Material ist dann verloren (seit 1.1.2).
  */
 public class ForgeScreen extends Screen {
     private static final Identifier ATLAS = KingdomsAtWar.id("textures/gui/smithing/forge.png");
@@ -269,7 +269,7 @@ public class ForgeScreen extends Screen {
 
     @Override
     public void removed() {
-        // geschlossen, ehe der fünfte Schlag saß: abgebrochen (es kostet nichts)
+        // geschlossen, ehe der fünfte Schlag saß: abgebrochen (das Material bleibt im Feuer)
         if (!this.sent && this.session > 0) {
             this.sent = true;
             ClientPacketDistributor.sendToServer(new ForgeStrikePayload(this.session, this.strike, -1));
@@ -386,6 +386,7 @@ public class ForgeScreen extends Screen {
             this.drawResult(g, left, top);
         } else {
             g.centeredText(this.font, Component.translatable("gui.kingdomsatwar.forge.hint"), left + PANEL_W / 2, top + PANEL_H + 6, 0xFFB8AEA4);
+            g.centeredText(this.font, Component.translatable("gui.kingdomsatwar.forge.warning"), left + PANEL_W / 2, top + PANEL_H + 17, 0xFFD08A5C);
         }
     }
 

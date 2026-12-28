@@ -195,8 +195,9 @@ public final class BossParty {
      * Schreibt jedem Mitstreiter in der Nähe den Sieg gut. Was das Spiel dem Sieger selbst gutschreibt, bekommt er nicht
      * doppelt: die Statistik „getötet“ dem Spieler, der den letzten Treffer setzt, Punkte und Fortschritte dem, der den Boss
      * zuletzt traf. Setzt ein Soldat den letzten Treffer, zählt der Sieg trotzdem für alle Mitstreiter (auch für seinen
-     * Herrn). Heldenerfahrung bekommt jeder so viel wie der Sieger (beim letzten Treffer eines Soldaten den Anteil, den sein
-     * Herr bekommt). Gibt zurück, wie vielen Mitstreitern der Sieg gutgeschrieben wurde.
+     * Herrn). Heldenerfahrung bekommt jeder so viel wie der Sieger; beim letzten Treffer eines Soldaten bekommt die volle, wer den Boss
+     * selbst getroffen hat (seit 1.1.2), die übrigen den Anteil, den sein Herr bekommt. Gibt zurück, wie vielen Mitstreitern der Sieg
+     * gutgeschrieben wurde.
      */
     public static int honour(ServerLevel level, LivingEntity boss, DamageSource source) {
         Entity blow = source.getEntity();
@@ -204,11 +205,10 @@ public final class BossParty {
         ServerPlayer followerOwner = victor == null && blow instanceof OwnableEntity ownable && ownable.getOwner() instanceof ServerPlayer owner
                 ? owner : null;
         LivingEntity credit = boss.getKillCredit();
-        int hero = 0;
-        if (HeroLevel.givesKillExperience(boss)) {
-            int full = HeroLevel.killExperience(boss);
-            hero = victor != null ? full : followerOwner != null ? Math.round(full * HeroLevel.FOLLOWER_SHARE) : 0;
-        }
+        int full = HeroLevel.givesKillExperience(boss) ? HeroLevel.killExperience(boss) : 0;
+        int hero = victor != null ? full : followerOwner != null ? Math.round(full * HeroLevel.FOLLOWER_SHARE) : 0;
+        // (was /kill oder die Leere holt, hat niemand besiegt)
+        boolean beaten = !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY);
         var killed = Stats.ENTITY_KILLED.get(boss.getType());
         int honoured = 0;
         for (ServerPlayer member : nearby(level, boss)) {
@@ -218,8 +218,9 @@ public final class BossParty {
             if (member != credit) {
                 member.awardKillScore(boss, source);   // Punkte, „Monster getötet“ und Fortschritte
             }
-            if (hero > 0 && member != victor && member != followerOwner) {
-                HeroLevel.award(member, hero);
+            int earned = beaten && io.github.sirschrolli.kingdomsatwar.hero.KillCredit.fought(boss, member) ? full : hero;
+            if (earned > 0 && member != victor && member != followerOwner) {
+                HeroLevel.award(member, earned);
             }
             honoured++;
         }

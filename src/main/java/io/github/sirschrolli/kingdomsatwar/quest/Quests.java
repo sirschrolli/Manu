@@ -309,7 +309,8 @@ public final class Quests {
 
     @SubscribeEvent
     static void onDeath(LivingDeathEvent event) {
-        if (event.getSource().getEntity() instanceof ServerPlayer player) {
+        // seit 1.1.2 für jeden, der selbst mitgekämpft hat, auch wenn eine Wache den letzten Schlag setzt
+        for (ServerPlayer player : io.github.sirschrolli.kingdomsatwar.hero.KillCredit.victors(event)) {
             hunted(player, event.getEntity());
         }
     }

@@ -56,8 +56,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * Das eigene Levelsystem des Helden – ganz getrennt von der Erfahrung von Minecraft (Erfahrungskugeln, Stufen und
  * Verzauberungen bleiben, wie sie sind).
  *
- * <p>Der Held sammelt <b>Heldenerfahrung</b>: für besiegte Monster und Bosse (auch ein Viertel dessen, was seine
- * Soldaten und gezähmten Drachen besiegen), für Erz, das er abbaut, für jeden Fortschritt (Aufgabe, Ziel, Herausforderung),
+ * <p>Der Held sammelt <b>Heldenerfahrung</b>: für besiegte Monster und Bosse (seit 1.1.2 volle für jeden, der selbst mitgekämpft hat, auch
+ * wenn eine Wache den letzten Schlag setzt, {@link KillCredit}; ein Viertel dessen, was seine Soldaten und gezähmten Drachen besiegen), für Erz, das er abbaut, für jeden Fortschritt (Aufgabe, Ziel, Herausforderung),
  * für jedes Biom, das er zum ersten Mal betritt, und für jede eroberte Burg. Damit steigt er seit 3.8.0 bis zur
  * <b>Heldenstufe {@value #MAX_LEVEL}</b> auf (bis 0.76: 100, bis 1.9: 200, bis 3.7: 500) – und Stufe 1000 braucht so viel Erfahrung wie
  * zuvor Stufe 500 (rund 21 Millionen): Die Stufen kommen doppelt so oft, wer schon unterwegs war, steht etwa auf der doppelten Stufe.
@@ -999,10 +999,29 @@ public final class HeroLevel {
         if (!(victim.level() instanceof ServerLevel) || !givesKillExperience(victim)) {
             return;
         }
-        if (event.getSource().getEntity() instanceof ServerPlayer player) {
-            award(player, killExperience(victim));
-        } else if (event.getSource().getEntity() instanceof OwnableEntity follower && follower.getOwner() instanceof ServerPlayer owner) {
-            award(owner, Math.round(killExperience(victim) * FOLLOWER_SHARE));
+        int full = killExperience(victim);
+        int share = Math.round(full * FOLLOWER_SHARE);
+        ServerPlayer killer = event.getSource().getEntity() instanceof ServerPlayer player ? player : null;
+        ServerPlayer master = killer == null && event.getSource().getEntity() instanceof OwnableEntity follower
+                && follower.getOwner() instanceof ServerPlayer owner ? owner : null;
+        // Seit 1.1.2: Wer den Gegner selbst getroffen hat, bekommt die volle Erfahrung, auch wenn ein anderer den letzten Schlag setzt.
+        // (Bei Bossen gibt sie den übrigen Mitstreitern BossParty#honour.)
+        boolean boss = io.github.sirschrolli.kingdomsatwar.entity.boss.BossParty.isBoss(victim);
+        List<ServerPlayer> victors = KillCredit.victors(event);
+        for (ServerPlayer victor : victors) {
+            if (!boss || victor == killer || victor == master) {
+                award(victor, full);
+            }
+        }
+        if (master != null && !victors.contains(master)) {
+            award(master, share);
+        }
+        if (!boss) {
+            for (ServerPlayer lord : KillCredit.lords(event)) {
+                if (lord != master && !victors.contains(lord)) {
+                    award(lord, share);
+                }
+            }
         }
     }
 

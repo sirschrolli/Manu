@@ -8,10 +8,11 @@ final class SmithingLang {
         text.add("block.kingdomsatwar.smithing_anvil", "Smithing Anvil", "Schmiedeamboss");
         text.add("lore.kingdomsatwar.smithing_anvil.1", "Use it with a weapon, tool or armour in hand", "Mit Waffe, Werkzeug oder Rüstung in der Hand benutzen");
         text.add("lore.kingdomsatwar.smithing_anvil.2", "Five strikes in rhythm – the truer, the finer", "Fünf Schläge im Takt – je genauer, desto feiner");
-        text.add("lore.kingdomsatwar.smithing_anvil.3", "Costs one piece of its material", "Kostet ein Stück seines Materials");
+        text.add("lore.kingdomsatwar.smithing_anvil.3", "Costs one piece of its material, even if you stop", "Kostet ein Stück seines Materials, auch wenn du aufhörst");
         text.add("block.kingdomsatwar.smithing_anvil.hint", "Hold a weapon, tool or piece of armour – and some of its material.",
                 "Halte eine Waffe, ein Werkzeug oder eine Rüstung in der Hand – und etwas von ihrem Material.");
         text.add("block.kingdomsatwar.smithing_anvil.material", "To forge this you need: %s", "Zum Schmieden brauchst du: %s");
+        text.add("block.kingdomsatwar.smithing_anvil.wasted", "Stopped – the material is lost", "Abgebrochen – das Material ist verloren");
         text.add("block.kingdomsatwar.smithing_anvil.done", "Forged: %s %s", "Geschmiedet: %s %s");
         text.add("block.kingdomsatwar.smithing_anvil.master_hand", "✦ A master's hand – one quality better: %s %s",
                 "✦ Meisterhand – eine Güte besser: %s %s");
@@ -24,6 +25,8 @@ final class SmithingLang {
         text.add("gui.kingdomsatwar.forge.title", "Smithing", "Schmieden");
         text.add("gui.kingdomsatwar.forge.title_item", "Forging: %s", "Schmieden: %s");
         text.add("gui.kingdomsatwar.forge.hint", "Space or click: strike · Esc: stop", "Leertaste oder Klick: zuschlagen · Esc: aufhören");
+        text.add("gui.kingdomsatwar.forge.warning", "The material is already in the fire: stop, and it is lost.",
+                "Das Material liegt schon im Feuer: Wer aufhört, verliert es.");
         text.add("gui.kingdomsatwar.forge.perfect", "Perfect!", "Meisterhaft!");
         text.add("gui.kingdomsatwar.forge.good", "Good", "Gut");
         text.add("gui.kingdomsatwar.forge.miss", "Missed", "Daneben");

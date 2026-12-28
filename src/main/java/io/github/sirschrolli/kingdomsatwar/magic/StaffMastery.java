@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.magic;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonWar;
+import io.github.sirschrolli.kingdomsatwar.hero.KillCredit;
 import io.github.sirschrolli.kingdomsatwar.registry.ModDataComponents;
 import java.util.List;
 import java.util.Locale;
@@ -40,7 +41,8 @@ import org.jspecify.annotations.Nullable;
  * prächtiger.
  *
  * <p>Seit 1.1 lernt ein Stab nur noch im Kampf: {@value #HIT_XP} Erfahrung für jeden Treffer auf einen Mob (mit einem Zauber oder mit dem
- * Stab selbst), {@value #KILL_XP} für seinen Tod – auch wenn er erst an den Flammen, am Frost oder am Sturz danach stirbt. Heilen bringt
+ * Stab selbst), {@value #KILL_XP} für seinen Tod – auch wenn er erst an den Flammen, am Frost oder am Sturz danach stirbt oder (seit 1.1.2)
+ * eine Wache oder ein Mitspieler den letzten Schlag setzt. Heilen bringt
  * {@value #HEAL_XP} für jeden, der dabei wirklich Leben zurückbekam. Zaubern ins Leere bringt nichts mehr, und alle Stäbe von früher fangen von vorn an ({@link #renew}).
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
@@ -249,6 +251,7 @@ public final class StaffMastery {
         CompoundTag data = target.getPersistentData();
         data.store(STRUCK_BY, UUIDUtil.CODEC, player.getUUID());
         data.putLong(STRUCK_AT, player.level().getGameTime());
+        KillCredit.struckByStaff(target, player);
     }
 
     /** Wer {@code target} in den letzten {@code within} Ticks mit seinem Stab traf (und noch im Spiel ist). */
@@ -259,21 +262,32 @@ public final class StaffMastery {
                 ? level.getServer().getPlayerList().getPlayer(by) : null;
     }
 
-    /** Stirbt ein Mob durch den Stab (oder gleich danach an den Flammen, am Frost, am Sturz), bringt das noch mehr. */
+    /**
+     * Stirbt ein Mob durch den Stab (oder gleich danach an den Flammen, am Frost, am Sturz), bringt das noch mehr. Seit 1.1.2 auch dem, der ihn
+     * mit dem Stab getroffen hat, wenn ein anderer den letzten Schlag setzt: eine Wache, ein Soldat, ein Mitspieler.
+     */
     @SubscribeEvent
     static void onDeath(LivingDeathEvent event) {
-        ServerPlayer player = null;
-        if (event.getSource().getEntity() instanceof ServerPlayer killer) {
-            player = isStaff(event.getSource()) ? killer : null;
-        } else if (event.getSource().getEntity() == null) {
-            player = struckBy(event.getEntity(), AFTERMATH);
+        net.minecraft.world.entity.Entity killer = event.getSource().getEntity();
+        java.util.Set<ServerPlayer> mages = new java.util.LinkedHashSet<>();
+        if (killer == null) {
+            ServerPlayer player = struckBy(event.getEntity(), AFTERMATH);
+            if (player != null) {
+                mages.add(player);
+            }
+        } else {
+            mages.addAll(KillCredit.mages(event));
+            // wer ihn am Ende selbst mit etwas anderem erschlägt, dem lernt der Stab daraus nichts
+            mages.remove(killer);
+            if (killer instanceof ServerPlayer slayer && isStaff(event.getSource())) {
+                mages.add(slayer);
+            }
         }
-        if (player == null || !counts(event.getEntity(), player)) {
-            return;
-        }
-        ItemStack staff = AetheritStaffItem.heldStaff(player);
-        if (!staff.isEmpty()) {
-            award(player, staff, KILL_XP);
+        for (ServerPlayer player : mages) {
+            ItemStack staff = counts(event.getEntity(), player) ? AetheritStaffItem.heldStaff(player) : ItemStack.EMPTY;
+            if (!staff.isEmpty()) {
+                award(player, staff, KILL_XP);
+            }
         }
     }
 
