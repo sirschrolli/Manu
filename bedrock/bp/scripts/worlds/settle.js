@@ -228,10 +228,23 @@ async function finishUp(realm, sx, sz, piece, ease) {
     if (realm.hasty) return;
   }
   if (stateOf(realm, sx, sz) === BARE) await work(ores(realm, piece), "Erze", ease);
+  glade(realm, piece);
   for (const [name, fn] of extras) await work(fn(realm, piece), name, ease);
   seal(realm, piece);
   mark(realm, sx, sz, DONE);
   tell(realm);
+}
+/** Wo gleich jemand ankommt, bleibt eine Lichtung: Dort steht bald sein Tor – mitten in einer Baumkrone, aus der es ein Stück herausschneidet, sähe das nicht gut aus. */
+const GLADE = 6;
+function glade(realm, piece) {
+  for (const { realm: own, x, z } of [...calls, ...dreams]) {
+    const cx = Math.floor(x) - piece.X, cz = Math.floor(z) - piece.Z;
+    if (own !== realm || cx < -GLADE || cz < -GLADE || cx >= SIDE + GLADE || cz >= SIDE + GLADE) continue;
+    piece.taken ??= new Uint8Array(SIDE * SIDE);
+    for (let a = Math.max(0, cx - GLADE); a <= Math.min(SIDE - 1, cx + GLADE); a++) {
+      for (let b = Math.max(0, cz - GLADE); b <= Math.min(SIDE - 1, cz + GLADE); b++) if (Math.hypot(a - cx, b - cz) <= GLADE) piece.taken[a * SIDE + b] = 1;
+    }
+  }
 }
 
 // ------------------------------------------------------------------------------------------------------------ Nach einem Absturz
