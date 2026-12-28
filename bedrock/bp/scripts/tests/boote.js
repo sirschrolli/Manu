@@ -76,7 +76,7 @@ probe("Boote im Urmeer", async ({ ok, equal, player, dimension, at, wait }) => {
       took += 2;
     }
     ok(took >= FILLING - 4 && took <= FILLING + 8, `an Land zerbricht es nach ${took} Ticks`);
-    // Setzen: Anderswo entsteht ein Boot, hier bleibt es in der Hand. (Ein Probenspieler löst nur `itemUse` aus; entsteht auch anderswo keins, prüft das hier nichts)
+    // Setzen: Anderswo entsteht beim Tippen auf das Wasser ein Boot, hier bleibt es in der Hand
     const hand = me.getComponent("minecraft:inventory").container, boats = () => dimension.getEntities({ type: "minecraft:boat", location: at, maxDistance: 24 });
     const launch = async () => {
       const seen = [];
@@ -96,7 +96,7 @@ probe("Boote im Urmeer", async ({ ok, equal, player, dimension, at, wait }) => {
     SEAS.add(HERE);
     const there = await launch();
     say("gesetzt [Boote, noch in der Hand] in die Luft und auf das Wasser getippt: anderswo", elsewhere, "im Urmeer", there);
-    ok(there[0] === 0 && there[1] === 1, `im Urmeer bleibt das Boot in der Hand: ${there}`);
+    equal([elsewhere.slice(2), there], [[1, 0], [0, 1, 0, 1]], "anderswo lässt es sich setzen, im Urmeer bleibt es in der Hand");
   } finally {
     SEAS.delete(HERE);
     items().forEach(item => item.remove());
