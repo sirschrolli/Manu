@@ -1,12 +1,12 @@
 // Fenster des Heers: ein Soldat, die Heerschau, der Feldherrentisch, die Söldnertafel.
-import { ItemStack } from "@minecraft/server";
 import { block } from "../../core/components.js";
 import { canAfford, count, hand, pay, price, take, total as purse } from "../../core/coins.js";
 import { menuEntry } from "../../core/hub.js";
 import { confirm, drawn, list } from "../../core/menu.js";
 import { emit } from "../../core/bus.js";
 import { particle, sound } from "../../core/fx.js";
-import { actionbar, decimal, itemName, join, lines, t, tell } from "../../core/text.js";
+import { nameOf as goodsName } from "../../core/icons.js";
+import { actionbar, decimal, join, lines, t, tell } from "../../core/text.js";
 import { dist } from "../../core/vec.js";
 import { bar as cells } from "../../story/icons.js";
 import { fighterOf, fullLife, life, mend, rethink, setShare, stats } from "../fighter.js";
@@ -52,7 +52,7 @@ export function portrait(f, narrow = false) {
     out.push(join(me.hu ? "§c" : "§7", me.hu ? t("gui.kingdomsatwar.recruitment.rations.hungry") : t("gui.kingdomsatwar.recruitment.rations", me.ra), "§r · ", t(`message.kingdomsatwar.soldier_mode.${me.m}`),
       t(`gui.kingdomsatwar.recruitment.${me.ca ? "on_campaign" : townOf(me.o) ? "in_garrison" : "no_garrison"}`)));
   }
-  if (me.w || me.s) out.push(join("§7", t("kaw.war.carries", ...[me.w, me.s].filter(Boolean).map(g => (g.name ? g.name : itemName(g.id))).flatMap((n, i) => (i ? [", ", n] : [n])).slice(0, 1)), "§r"));
+  if (me.w || me.s) out.push(join("§7", t("kaw.war.carries", ...[me.w, me.s].filter(Boolean).map(g => (g.name ? g.name : goodsName(g.id))).flatMap((n, i) => (i ? [", ", n] : [n])).slice(0, 1)), "§r"));
   return out;
 }
 
@@ -240,7 +240,7 @@ function celebrate(player, f) {
   actionbar(player, "§6", t("message.kingdomsatwar.soldier_trained", nameOf(f.me)));
 }
 
-const costText = (player, cost) => join(price(cost.coins), ...cost.items.flatMap(([id, n]) => [" + ", creative(player) || count(player, id) >= n ? "" : "§c", `${n}× `, id.startsWith("minecraft:") ? { translate: new ItemStack(id).localizationKey } : itemName(id), "§r"]));
+const costText = (player, cost) => join(price(cost.coins), ...cost.items.flatMap(([id, n]) => [" + ", creative(player) || count(player, id) >= n ? "" : "§c", `${n}× `, goodsName(id), "§r"]));
 
 export function openTable(player, at) {
   if (!atTable(player, at)) return undefined;
