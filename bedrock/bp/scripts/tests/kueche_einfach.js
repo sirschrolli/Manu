@@ -247,6 +247,15 @@ probe("Einfache Küche: Lagerfeuer", async ({ ok, equal, player, dimension, at, 
   block.setType("minecraft:air");
   await turns(1);
   equal([onFire(block).length, count("beef")], [0, 2], "wer das Lagerfeuer abbaut, bekommt das Rohe wieder");
+  // … und einen geangelten Fisch als das, was er war
+  const kind = fishOf(3), kinds = () => dimension.getEntities({ type: "minecraft:item", location: spot, maxDistance: 5 }).map(e => speciesOf(e.getComponent("minecraft:item").itemStack)?.id).filter(Boolean);
+  burns(true);
+  bag.clearAll();
+  give(me, fishStack(kind));
+  equal([lay(me, block, roast(fishStack(kind))), onFire(block).length], [true, 1], "auch ein geangelter Fisch kommt aufs Feuer");
+  block.setType("minecraft:air");
+  await turns(1);
+  equal([onFire(block).length, ...kinds(), ...[bag.getItem(0)].map(stack => speciesOf(stack)?.id).filter(Boolean)], [0, kind], "der Fisch kommt als dieselbe Art zurück");
   setGrills(false);
   for (const item of dimension.getEntities({ type: "minecraft:item" })) item.remove();
 }, { seconds: 60 });

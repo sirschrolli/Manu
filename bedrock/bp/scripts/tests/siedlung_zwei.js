@@ -71,7 +71,9 @@ probe("siedlung_zwei", async ({ ok, equal, player, dimension, at, wait }) => {
   }
   anna.runCommand("clear @s"), bert.runCommand("clear @s"), sweep();
 
-  // Zwei Regenten vor demselben Haus
+  // Zwei Regenten vor demselben Haus (der Boden der Probe reicht nicht ganz unter das Feld)
+  const floor = (x0, z0, x1, z1, id) => dimension.runCommand(`fill ${at.x + x0} ${at.y - 1} ${at.z + z0} ${at.x + x1} ${at.y - 1} ${at.z + z1} ${id}`);
+  floor(-26, -4, -17, 26, "stone"), floor(-16, 17, 6, 26, "stone");
   const town = newTown(anna, dimension, { x: at.x + 6, y: at.y, z: at.z });
   town.rulers.push({ id: bert.id, name: bert.name });
   // (dem gekrönten Herrn baut man umsonst: Gibt sein Mitregent den Bau auf, bekommt er nichts, was nie bezahlt wurde)
@@ -125,4 +127,5 @@ probe("siedlung_zwei", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(175);
   equal(priests().length, 1, "Priester im Dorf");
   for (const one of priests()) one.remove();
+  floor(-26, -4, -17, 26, "air"), floor(-16, 17, 6, 26, "air");
 }, { seconds: 90 });

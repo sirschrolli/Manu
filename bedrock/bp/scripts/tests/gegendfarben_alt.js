@@ -37,13 +37,17 @@ probe("gegendfarben_alt", async ({ ok, equal, player, wait }) => {
     };
     await withLoaded(dimension, { x0: X, z0: Z, x1: X + SIDE - 1, z1: Z + SIDE - 1 }, async () => {
       const before = await count();
-      for (let x = X; x < X + SIDE; x += 16) for (let z = Z; z < Z + SIDE; z += 16) {
-        for (let y = 32; y < 240; y += 16) for (const plain of kinds) for (let land = 1; land <= realm.lands.length; land++) {
-          dimension.fillBlocks(area(x, y, z), plain, { blockFilter: { includePermutations: [plain.withState(LAND, land)] }, ignoreChunkBoundErrors: true });
+      let stripped;
+      // (wächst nebenan gerade noch ein Bauwerk, bringt es gefärbtes Laub mit: dann noch einmal)
+      for (let turn = 0; turn < 4 && stripped?.[0] !== 0; turn++) {
+        for (let x = X; x < X + SIDE; x += 16) for (let z = Z; z < Z + SIDE; z += 16) {
+          for (let y = 32; y < 240; y += 16) for (const plain of kinds) for (let land = 1; land <= realm.lands.length; land++) {
+            dimension.fillBlocks(area(x, y, z), plain, { blockFilter: { includePermutations: [plain.withState(LAND, land)] }, ignoreChunkBoundErrors: true });
+          }
+          await wait(1);
         }
-        await wait(1);
+        stripped = await count();                                    // (ein, zwei Pflanzen verliert jede Scholle dabei: Unter ihnen wechselt der Boden)
       }
-      const stripped = await count();                                // (ein, zwei Pflanzen verliert jede Scholle dabei: Unter ihnen wechselt der Boden)
       ok(before[0] > 200 && stripped[0] === 0 && stripped[1] >= before[0] - 8, `${name}: abgewaschen ${before} -> ${stripped}`);
       setPale(realm, sx, sz, true);
       const from = Date.now();

@@ -9,12 +9,14 @@ import { option, optionNote } from "../core/options.js";
 import { book } from "../core/store.js";
 import { join, t } from "../core/text.js";
 import { every } from "../core/time.js";
+import { isFish, speciesOf } from "../fishing/kinds.js";
+import { fishStack } from "../fishing/stack.js";
 import { spend } from "./bag.js";
 import { loaded, mainhand, watched } from "./station.js";
 
 export const GRILL = 600;
 const PLACES = 4, EVERY = 20, FIRE = /^minecraft:(soul_)?campfire$/;
-/** on: gart es? food: „Welt|x,y,z“ -> bis zu vier Stücke [roh, gegart, Bild, Ticks noch], leere Plätze `null` */
+/** on: gart es? food: „Welt|x,y,z“ -> bis zu vier Stücke [roh, gegart, Bild, Ticks noch, bei Fischen die Art], leere Plätze `null` */
 const fires = book("kaw:lagerfeuer", () => ({ on: false, food: {} }));
 export const grills = () => fires.data.on;
 export function setGrills(value) {
@@ -35,11 +37,11 @@ function show(block, i, picture) {
 
 /** Legt ein Stück aus seiner Hand aufs Feuer. `d`: das Gericht, das daraus wird (data/recipes_home.js). Gibt zurück, ob dort noch Platz war. */
 export function lay(player, block, d) {
-  const raw = mainhand(player)?.typeId, key = keyOf(block), food = fires.data.food[key] ?? [], free = Array.from({ length: PLACES }, (_, i) => i).find(i => !food[i]);
+  const held = mainhand(player), raw = held?.typeId, key = keyOf(block), food = fires.data.food[key] ?? [], free = Array.from({ length: PLACES }, (_, i) => i).find(i => !food[i]);
   if (!raw || free === undefined || !FIRE.test(block.typeId)) return false;
-  const picture = d.needs[0].fish ? "fish" : raw.slice(raw.indexOf(":") + 1);
+  const picture = d.needs[0].fish ? "fish" : raw.slice(raw.indexOf(":") + 1), kind = isFish(raw) && speciesOf(held)?.id;
   spend(player);
-  food[free] = [raw, d.item, picture, GRILL];
+  food[free] = [raw, d.item, picture, GRILL, ...(kind ? [kind] : [])];
   fires.data.food[key] = food;
   fires.touch();
   sound(block.dimension, "block.campfire.crackle", block.center(), { volume: 0.7, pitch: 1.2 });
@@ -54,7 +56,7 @@ export function turnAll() {
     const there = FIRE.test(block.typeId), lit = there && !block.permutation.getState("extinguished"), seen = there && watched(block, 24);
     food.forEach((piece, i) => {
       if (!piece) return;
-      const [raw, cooked, picture] = piece;
+      const [raw, cooked, picture, , kind] = piece;
       if (there && !(lit && (piece[3] -= EVERY) <= 0)) {
         if (!seen) return;
         show(block, i, picture);
@@ -62,7 +64,7 @@ export function turnAll() {
         return;
       }
       food[i] = null;
-      block.dimension.spawnItem(new ItemStack(there ? cooked : raw), { x: x + 0.5, y: y + 0.6, z: z + 0.5 });
+      block.dimension.spawnItem(there ? new ItemStack(cooked) : kind ? fishStack(kind) : new ItemStack(raw), { x: x + 0.5, y: y + 0.6, z: z + 0.5 });
       if (there) sound(block.dimension, "random.pop", block.center(), { volume: 0.4, pitch: 0.9 });
     });
     if (!food.some(Boolean)) delete fires.data.food[key];

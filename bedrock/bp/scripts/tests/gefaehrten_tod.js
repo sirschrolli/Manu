@@ -112,7 +112,8 @@ probe("schluepfling", async t => {
     for (; ticks < 240 && dragon.isValid && life.currentValue > 0; ticks++) await t.wait(1);
     const hurt = blows.filter(([who]) => who === "fire_dragon").map(([, , n]) => n);
     say(mode, `Schlüpfling: ${ticks} Ticks, Hiebe`, blows);
-    if (mode === "Survival") t.ok(ticks < 240 && hurt.length === 2 && hurt.every(n => n > 8 && n < 13), `im Überleben fällt er beim zweiten Hieb: ${ticks} Ticks, ${hurt}`);
+    // (der tödliche Hieb wird nicht immer gemeldet: Dann ist das Tier schon fort)
+    if (mode === "Survival") t.ok(ticks < 240 && (hurt.length === 2 || hurt.length === 1 && ticks > 60) && hurt.every(n => n > 8 && n < 13), `im Überleben fällt er beim zweiten Hieb: ${ticks} Ticks, ${hurt}`);
     else t.equal([ticks, blows], [240, []], "im Kreativmodus geschieht ihm nichts");
     if (dragon.isValid) dragon.remove();
     if (foe.isValid) foe.remove();

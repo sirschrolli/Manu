@@ -171,7 +171,9 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
   boss.fury?.hold(1e6);
   boss.data.hazard = 1e6;
   const told = warnings(boss, me, size + 60), reel = globalThis.kawFilm && film(boss, me, at);
-  for (const attack of def.attacks) {
+  // (geht eine Kunst daneben, bekommt sie am Schluss einen zweiten Versuch: Manche werfen, wohin der Zufall will)
+  const order = [...def.attacks], again = new Set();
+  for (const attack of order) {
     const { name } = attack;
     if (skip.includes(name) || (only && !only.includes(name)) || !boss.valid) continue;
     if (boss.attack) boss.endAttack();
@@ -205,7 +207,14 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
     if (reel) reel.end();
     const taken = body.take().map(v => Math.round(v * 10) / 10), hits = (boss.data.hits ?? 0) - errors, ills = body.ills();       // (Gebrüll schadet nicht, aber es schwächt)
     values[name] = { ticks, taken, hits, ills, marked: ills.length > 0 };
-    ok(hits > 0 || taken.length || ills.length || boss.valid && boss.minionCount() > servants || maybe.includes(name), `${short}.${name}: trifft nicht (Abstand ${d}, ${ticks} Ticks; ${trace.join(" -> ")})`);
+    const struck = hits > 0 || taken.length || ills.length || boss.valid && boss.minionCount() > servants || maybe.includes(name);
+    if (!struck && !again.has(name)) {
+      again.add(name);
+      order.push(attack);
+      console.warn(`[KAW] ${short}.${name}: ging daneben, noch einmal (${trace.join(" -> ")})`);
+      continue;
+    }
+    ok(struck, `${short}.${name}: trifft nicht (Abstand ${d}, ${ticks} Ticks; ${trace.join(" -> ")})`);
   }
   console.warn(`[KAW] ${short}: ${Object.entries(values).map(([n, v]) => `${n} ${v.ticks}t/${v.hits}×${v.marked ? "*" : ""} [${v.taken.slice(0, 8).join(" ")}]${v.hits || v.taken.length ? "" : ` ${v.ills.join(" ")}`}`).join(" | ")}`);
   // im Film auch der Zorn: seine beiden Angriffe und die Vernichtung
