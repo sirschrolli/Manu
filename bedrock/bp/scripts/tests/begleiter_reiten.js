@@ -58,7 +58,7 @@ probe("Reittiere", async ({ ok, equal, player, dimension, at, wait }) => {
     beast.getComponent("minecraft:rideable").ejectRiders();
     await wait(3);
     taming.tameToPlayer(true, me);
-    await wait(3);
+    await wait(6);                                                         // (das Buch der Gefährten trägt es drei Ticks später ein)
     ok(beast.hasComponent("minecraft:is_tamed") && ownerId(beast) === me.id && companionsOf(me).some(([key]) => key === beast.id), `${name}: zahm, aber niemandes Gefährte`);
     beast.teleport({ x: 0.5, y: at.y, z: -11.5 }, { rotation: { x: 0, y: 0 } });
     me.teleport({ x: 0.5, y: at.y, z: -14.5 });

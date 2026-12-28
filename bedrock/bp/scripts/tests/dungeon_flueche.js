@@ -257,6 +257,7 @@ probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
     const put = async spot => (dimension.setBlockType(spot, "minecraft:chest"), await wait(2), fresh(), dimension.getBlock(spot));
     equal(open(me, await put(meek), undefined, now), false, "Ohne den Fluch beißt auch, was nur mit ihm eine Mimik wäre");
     dimension.setBlockType(meek, "minecraft:air");
+    await calm();                                                        // (sie beißt gleich zu, und der Biss der vorigen steckt ihm noch in den Knochen)
     equal(open(me, await put(lone), undefined, now), true, "Ohne den Fluch ist die zwölfte Truhe keine Mimik");
     const [quiet] = dimension.getEntities({ location: here, maxDistance: 10, type: `${OWN}mimic` });
     ok(quiet && dimension.getBlock(lone)?.isAir, "keine Mimik ohne Fluch");
@@ -267,6 +268,7 @@ probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
     equal(open(me, await put(lone), undefined, now), false, "Die Truhe aus dem Gewölbe wird zur Mimik");
     dungeon.data.loot = loot;
     dimension.setBlockType(lone, "minecraft:air");
+    await calm();
   }
   dimension.setBlockType(beast, "minecraft:barrel");
   me.teleport(here);
