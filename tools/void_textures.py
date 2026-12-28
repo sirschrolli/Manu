@@ -466,7 +466,7 @@ def void_bloom() -> tuple[Image.Image, Image.Image]:
 
 
 def star_vines(plant: bool) -> tuple[Image.Image, Image.Image]:
-    """Sternenranke: dünne, hängende Strähnen; die Spitze trägt einen kleinen, leuchtenden Stern."""
+    """Sternenranke: dünne, hängende Strähnen; die Spitze trägt eine kleine, leuchtende Knospe."""
     img = pa.new()
     glow = pa.new()
     px, gp = img.load(), glow.load()
@@ -484,10 +484,11 @@ def star_vines(plant: bool) -> tuple[Image.Image, Image.Image]:
                 px[x, y] = CYAN[2]
                 gp[x, y] = CYAN[2]
         if not plant:
-            for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+            # eine Lichtknospe in Tropfenform (nur mit den vier Nachbarn wäre der Stern ein leuchtendes Kreuz)
+            for dx, dy in ((1, 1), (-1, 1), (0, 2), (1, 0), (-1, 0), (0, 1), (0, -1), (0, 0)):
                 xx, yy = x + dx, end + dy
                 if 0 <= xx < N and 0 <= yy < N:
-                    c = hexc("#ffffff") if (dx, dy) == (0, 0) else CYAN[3]
+                    c = hexc("#ffffff") if (dx, dy) == (0, 0) else CYAN[2] if dy == 2 or dx and dy else CYAN[3]
                     px[xx, yy] = c
                     gp[xx, yy] = c
     return img, glow

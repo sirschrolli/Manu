@@ -238,7 +238,7 @@ def _star(cx: float, cy: float, x: int, y: int, arm: float, width: float) -> flo
 
 
 def starstone_base(top: bool) -> Image.Image:
-    """Quarz mit Goldsaum. Oben: ein achtzackiger Stern aus Gold mit blauem Kern; an den Seiten: ein kleiner Stern."""
+    """Quarz mit Goldsaum. Oben: ein achtzackiger Stern aus Gold mit blauem Kern; an den Seiten: eine blaue Raute."""
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
     px = img.load()
     for y in range(16):
@@ -264,9 +264,10 @@ def starstone_base(top: bool) -> Image.Image:
                     px[x, y] = QUARTZ[1]
                 elif y == 14:
                     px[x, y] = GOLD[2]
-                k = _star(8, 8.5, x, y, 4.2, 0.8)
-                if k > 0.05:
-                    px[x, y] = CRYSTAL[3 if k < 0.5 else 5]
+                # eine Raute (ein Stern mit vier Strahlen ist in dieser Größe ein Kreuz)
+                reach = abs(x + 0.5 - 8) + abs(y + 0.5 - 8)
+                if reach < 3.6:
+                    px[x, y] = CRYSTAL[5 if reach < 1.6 else 4 if x + y < 15 else 3]
     return img
 
 

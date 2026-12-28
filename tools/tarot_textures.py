@@ -1091,12 +1091,13 @@ ICON_SKY = {
 
 # Die Zeichen auf den kleinen Karten (8 x 9, mittig): Zeichen -> Farbe
 ICON_ART = {
-    "magician": ["......w.", ".....www", "......w.", ".....d..", "....d...", "...d....", "..d.....", ".g......", "........"],
+    "magician": [".....sws", ".....wWw", ".....sws", ".....d..", "....d...", "...d....", "..d.....", ".g......", "........"],
     "lovers": ["........", ".rr..rr.", "rRRrrRRr", "rRRRRRRr", "rRRRRRRr", ".rRRRRr.", "..rRRr..", "...rr...", "........"],
     "chariot": ["..gggg..", ".gd.d.g.", "g..dd..g", "gddGGddg", "gddGGddg", "g..dd..g", ".gd.d.g.", "..gggg..", "........"],
     "strength": [".oOoOo..", "oOyyyyO.", "Oy.yy.yo", "oyyyyyyO", "OyyNNyyo", "oyyyyyyO", ".oOyyOo.", "..oOOo..", "........"],
-    "hermit": ["...s....", "...s....", "..ggg...", ".gggggg.", ".gYWYg..", ".gWWWg..", ".gYWYg..", ".ggggg..", "........"],
-    "star": ["...w....", "...w....", "..wWw...", "wwWWWww.", "..wWw...", "...w....", "...w....", "........", "........"],
+    "hermit": ["...s....", "...s....", "..ggg...", ".gggggg.", ".gYYYg..", ".gYWYg..", ".gYYYg..", ".ggggg..", "........"],
+    # acht Strahlen: mit vieren wäre es ein weißes Kreuz auf dunklem Grund
+    "star": ["w..w..w.", ".w.w.w..", "..wWw...", "wwWWWww.", "..wWw...", ".w.w.w..", "w..w..w.", "........", "........"],
     "sun": ["y..y..y.", ".yyyyy..", "yyYYYyy.", ".yYYYy..", "yyYYYyy.", ".yyyyy..", "y..y..y.", "........", "........"],
     "hanged_man": ["dddddddd", "....r...", "..rrr...", "....r...", "...bbb..", "...bbb..", "...SSS..", "...hhh..", "........"],
     "death": ["..www...", ".wwwww..", "wkwwkww.", "wkwwkww.", ".wwkww..", "..wwww..", "..w.w...", "........", "........"],

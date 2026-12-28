@@ -327,7 +327,8 @@ def flash_of(name: str) -> Image.Image | None:
 # =============================================================================
 
 def spark(frame: int) -> Image.Image:
-    """Göttlicher Funke: ein vierzackiger goldener Stern (vier Bilder: groß -> klein)."""
+    """Göttlicher Funke: ein goldener Stern mit vier spitzen Zacken und breiter Mitte (vier Bilder: groß -> klein). Gerade
+    Strahlen gleicher Breite wären ein leuchtendes Kreuz."""
     n = 16
     img = Image.new("RGBA", (n, n), CLEAR)
     px = img.load()
@@ -335,11 +336,9 @@ def spark(frame: int) -> Image.Image:
     c = 7.5
     for yy in range(n):
         for xx in range(n):
-            dx, dy = abs(xx - c), abs(yy - c)
-            d = min(dx, dy)
-            m = max(dx, dy)
-            if d < 0.6 and m <= arm + 0.5 or dx + dy < 2.2 - frame * 0.3:
-                v = 1.0 - m / (arm + 1.5)
+            dx, dy = abs(xx - c) - 0.5, abs(yy - c) - 0.5
+            if dx ** 0.72 + dy ** 0.72 <= arm ** 0.72 + 0.02:
+                v = 1.0 - (dx + dy) / (arm + 1.5)
                 col = LIGHT[min(6, 3 + int(v * 4))]
                 px[xx, yy] = col
     return img
