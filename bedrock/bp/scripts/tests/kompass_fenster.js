@@ -2,7 +2,7 @@
 import { EquipmentSlot } from "@minecraft/server";
 import { pretendDevice } from "../core/device.js";
 import { decides } from "../core/menu.js";
-import { compassWith, openCompass, rename, STONE } from "../story/waystones.js";
+import { compassWith, openCompass, STONE } from "../story/waystones.js";
 import { open, scene } from "./lib/augen.js";
 import { probe } from "./lib/probe.js";
 
@@ -21,14 +21,11 @@ probe("Kompassfenster", async ({ ok, equal, player, dimension, at, wait }) => {
   const stone = dimension.getBlock({ x: at.x + 2, y: at.y, z: at.z });
   stone.setType(STONE);
   await wait(3);
-  const names = NAMES.map(name => {
-    if (name) rename(stone, name);
-    return name;
-  });
   /** Öffnet das Fenster mit den ersten `count` Steinen; `worlds`: Nummer -> andere Welt */
   const show = async (title, count, goal, yaw, worlds = {}) => {
     const stack = compassWith(Array(count).fill(stone), goal), state = JSON.parse(stack.getDynamicProperty("kaw:stones"));
-    state.list.forEach((one, i) => Object.assign(one, { x: at.x + AWAY[i][0], z: at.z + AWAY[i][1], n: names[i] ?? { b: "minecraft:snowy_taiga" }, d: worlds[i] ?? one.d }));
+    // (nur die Merkliste des Kompasses bekommt die Namen, nicht der Stein: Sonst hieße er in der nächsten Probe noch so)
+    state.list.forEach((one, i) => Object.assign(one, { x: at.x + AWAY[i][0], z: at.z + AWAY[i][1], n: NAMES[i] ?? one.n, d: worlds[i] ?? one.d }));
     stack.setDynamicProperty("kaw:stones", JSON.stringify(state));
     gear.setEquipment(EquipmentSlot.Mainhand, stack);
     me.setRotation({ x: 0, y: yaw });

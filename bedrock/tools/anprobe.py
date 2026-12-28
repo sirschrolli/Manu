@@ -290,7 +290,7 @@ class Fitting:
                 faces += java_box(body, 0, 16, (-4.5, -.4, -2.6), np.array([9, 3, 5.2]), np.ones(3) * .55, False)
             out += self.painted(faces, d["textures"][f"hood_{hood - 1}"], (64, 32))
         if pack:
-            m = body @ (render.move(0, -1, 0) @ render.scaled(1, 1, 1.34) if armored else np.eye(4))
+            m = body @ (render.move(0, -1, 0) @ render.scaled(1, 1, 1.31) if armored else np.eye(4))          # (seit Java 1.1; davor 1,34: Da standen die Enden aus dem Kopf)
             for x in (-3.5, 1.5):
                 straps = java_box(m, 0, 0, (x, 0, -3), np.array([2, 8, 1]), np.zeros(3), False) + java_box(m, 0, 9, (x, -1, -3), np.array([2, 1, 6]), np.zeros(3), False)
                 out += self.painted(straps, d["textures"]["straps"], (32, 16))
