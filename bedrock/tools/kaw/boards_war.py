@@ -105,8 +105,8 @@ def table(ctx) -> Board:
         b.put(b.cell(f"{n}_zug", x + LIST_W - 40, y + 25, 9, 9, b.still("textures/items/iron_sword", 9, 9, layer=1, name="schwert"), rule=FILLED, layer=6))
         b.put(b.cell(f"{n}_brot", x + LIST_W - 28, y + 25, 26, 10, b.still("textures/items/bread", 9, 9, 0, 0, 1, "brot"), b.label(15, x=11, y=1, scale=.8, layer=1, lines=1), rule=FILLED, layer=6))
     # im Tuch, links neben der Armee, das Lager: Zelte, Eintopf, Feldschere
-    for i, icon in enumerate(("tent", "field_kitchen", "bandage")):
-        b.put(b.cell(f"lager{i}", 176 + 30 * i, 8, 28, 14, b.still(f"textures/kaw/item/{icon}{'' if icon == 'bandage' else '_icon'}", 12, 12, 0, 1, 1, "bild"), b.label(16, x=13, y=4, color=(233, 221, 191), scale=.8, shadow=True, layer=1, lines=1), rule=FILLED, night=True, layer=5))
+    for i, icon in enumerate(("tent_block", "field_kitchen_icon", "bandage")):
+        b.put(b.cell(f"lager{i}", 176 + 30 * i, 8, 28, 14, b.still(f"textures/kaw/item/{icon}", 12, 12, 0, 1, 1, "bild"), b.label(16, x=13, y=4, color=(233, 221, 191), scale=.8, shadow=True, layer=1, lines=1), rule=FILLED, night=True, layer=5))
         b.zone(f"lager{i}_tipp", 176 + 30 * i, 8, 28, 14, look=None, press=False, layer=6)
     b.knob("mehr", FRAME[0] + FRAME[2] - 19, FRAME[1] + 5, 14, 14, icon=("textures/kaw/item/command_baton", 11), wide=130)
     b.words("rang_titel", INFO, 107, INFO_W, lines=1)

@@ -7,6 +7,7 @@ import { world } from "@minecraft/server";
 import { definitionOf } from "../boss/core/define.js";
 import { on } from "../core/bus.js";
 import { culprit } from "../core/combat.js";
+import { earned, latestOf, REMEMBERED } from "../core/credit.js";
 import { guard } from "../core/time.js";
 import { XP } from "../data/craft_nature.js";
 import { BODIES } from "../data/bosses.js";
@@ -23,17 +24,24 @@ export function moreXp(order, fn) {
   steps.push({ order, fn });
   steps.sort((a, b) => a.order - b.order);
 }
-/** Legt zu `base` das hin, was diesem Sieger mehr zusteht. */
-export function addXp(killer, base, dimension, at, dead) {
-  if (!(base > 0) || killer?.typeId !== "minecraft:player" || !killer.isValid) return;
-  const xp = steps.reduce((sum, { fn }) => fn(sum, { killer, dead, base }), base);
-  if (xp > base) dimension.spawnXp(at, xp - base);
+const isPlayer = entity => entity?.typeId === "minecraft:player";
+/** Legt zu `base` das hin, was diesem Sieger mehr zusteht (`all`: auch `base` selbst). */
+export function addXp(killer, base, dimension, at, dead, all = false) {
+  if (!(base > 0) || !isPlayer(killer) || !killer.isValid) return;
+  const xp = steps.reduce((sum, { fn }) => fn(sum, { killer, dead, base }), base), more = all ? xp : xp - base;
+  if (more > 0) dimension.spawnXp(at, more);
 }
 
 /** Gerufene Gebeine geben keine Erfahrung (mobs/beasts/dungeon/crypt.js); Wächter und Endgegner zählen unten. */
 const SUMMONED = "kaw_bone_summon";
 world.afterEvents.entityDie.subscribe(guard("Erfahrung", ({ deadEntity: dead, damageSource }) => {
-  if (dead.isValid && !dead.hasTag(SUMMONED) && !dead.hasTag(TAG.boss)) addXp(culprit(damageSource), xpOf(dead), dead.dimension, dead.location, dead);
+  if (!dead.isValid || isPlayer(dead) || dead.hasTag(SUMMONED) || dead.hasTag(TAG.boss)) return;
+  const killer = culprit(damageSource);
+  if (isPlayer(killer)) return addXp(killer, xpOf(dead), dead.dimension, dead.location, dead);
+  // Setzt eine Wache oder das Feuer den letzten Schlag, gelten die Kugeln dem, der ihn zuletzt selbst traf (Java: KillCredit.onDeath, seit 1.1.2). Nach fünf Sekunden legt sie das Spiel
+  // nicht mehr selbst hin
+  const last = earned(damageSource.cause) ? latestOf(dead) : undefined;
+  if (last) addXp(last.player, xpOf(dead), dead.dimension, dead.location, dead, last.ago > REMEMBERED);
 }));
 on("boss_defeated", ({ id, killer, at, dimension }) => at && addXp(culprit({ damagingEntity: killer }), xpOfBoss(id), dimension, { x: at.x, y: at.y + 1, z: at.z }));
 

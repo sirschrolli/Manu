@@ -9,7 +9,7 @@
 //   pack_lost          stack                                          wer einen Rucksack für immer verschwinden lässt (sein Inhalt wird vergessen)
 //   enemy_killed       player, entity, id, weapon, cause              core (unten; cause: EntityDamageCause des tödlichen Treffers)
 //                      … bei Bossen dazu: boss, solo (Mini-Boss: zählt wie ein Monster), first, drops (Beute dieses Spielers), life (sein gedachtes Leben), share (Anteil an der Heldenerfahrung)
-//   enemy_fought       players, entity, id, life, killer              core/credit.js (alle, die mitkämpften, ohne den, dem enemy_killed gilt: einmal je Tod)
+//   enemy_fought       players, entity, id, life, killer, late        core/credit.js (alle, die mitkämpften, ohne den, dem enemy_killed gilt: einmal je Tod)
 //   boss_started       boss, id, players, home, lair, music           Bosse (er erwacht; `lair`: woran er gebunden ist – Hort, Schrein, Dungeonraum)
 //   boss_phase         boss, id, lair, phase                          Bosse (die nächste Phase beginnt)
 //   boss_defeated      boss, id, life, players, killer, home, lair, at      Bosse (`players`: alle, die mitkämpften, leben und in der Nähe sind)

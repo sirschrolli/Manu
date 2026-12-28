@@ -42,7 +42,8 @@ KEYS = {"type", "size", "offset", "layer", "anchor_from", "anchor_to", "controls
         "text_alignment", "font_scale_factor", "line_padding", "bilinear", "keep_ratio", "orientation", "collection_name", "collection_index", "default_control",
         "hover_control", "pressed_control", "locked_control", "button_mappings", "focus_enabled", "visible", "ignored", "factory", "modifications", "max_size",
         "renderer", "property_bag", "localize", "sound_name", "sound_volume", "sound_pitch", "clips_children", "default_focus_precedence", "anims", "min_size",
-        "clip_direction", "clip_pixelperfect"}                                       # (die Balken der Fenster; in den Anzeigen am Bildschirm laufen sie auf seiner PS5)
+        "clip_direction", "clip_pixelperfect",                                         # (die Balken der Fenster; in den Anzeigen am Bildschirm laufen sie auf seiner PS5)
+        "allow_clipping"}                                                              # (false: Ein Hinweis wird am Rand seines Rollfelds nicht abgeschnitten, wie Mojangs „hover_text“)
 BOUND = {"#title_text", "#form_text", "#form_button_contents", "#form_button_text", "#form_button_texture", "#form_button_texture_file_system"}
 PICTURED = {"#texture", "#texture_file_system", "#visible", "#text", "#collection_length", "#default_focus_precedence", "#default_focus_precedence_gamepad", "#enabled", "#alpha", "#clip_ratio"}
 
@@ -1315,7 +1316,9 @@ def check(rp: Path, vanilla=None, pictures=frozenset()) -> list[str]:
     for space, own in STUBS.items():
         for name, stub in own.items():
             screens.spaces.setdefault(space, {}).setdefault(name, stub)
-    texts = {line.split("=", 1)[0] for line in (rp / "texts/en_US.lang").read_text(encoding="utf-8").splitlines() if "=" in line}
+    texts = {line.split("=", 1)[0] for file in (rp / "texts/en_US.lang", vanilla and vanilla.parent / "texts/en_US.lang") if file and file.exists()
+             for line in file.read_text(encoding="utf-8-sig").splitlines() if "=" in line}
+    pictures = pictures and pictures | {"textures/ui/icon_steve", "textures/ui/armor_full"}      # (liegen in Mojangs Paket, auch wenn keines seiner Fenster sie nennt)
     out = screens.problems + lint(screens, names) + [f"{name}{path}: {why}: {text}" for (name, text), (path, why) in wrong.items()]
     try:
         root = grow(screens, f"fenster@{ROOT}", {}, {}, ROOT.split(".")[0])
@@ -1348,7 +1351,8 @@ def check(rp: Path, vanilla=None, pictures=frozenset()) -> list[str]:
                 x, y, w, h = node.box
                 inside = any(up.get("type") in ("scroll_view", "scroll_track") or up.name.startswith(("rahmen_", "name_")) for up in lineage(node))
                 veil = x <= x0 and y <= y0 and x + w >= x0 + wide and y + h >= y0 + high                # ein Schleier über dem ganzen Bildschirm (Zauberkreis) ist nichts Verrutschtes
-                if node.get("type") in ("button", "image") and w and not inside and not veil and (x < x0 - .01 or y < y0 - .01 or x + w > x0 + wide + .01 or y + h > y0 + high + .01):
+                glow = node.name == "hell"                                                               # der goldene Schein um eine Karte darf hinausreichen (boards_start.py)
+                if node.get("type") in ("button", "image") and w and not inside and not veil and not glow and (x < x0 - .01 or y < y0 - .01 or x + w > x0 + wide + .01 or y + h > y0 + high + .01):
                     out.append(f"{node.path}: ragt aus dem Fenster ({x - x0:.0f}, {y - y0:.0f}, {w:.0f} x {h:.0f})")
     return sorted(set(out))
 

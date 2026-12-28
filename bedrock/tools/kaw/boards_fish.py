@@ -25,8 +25,8 @@ def atlas(ctx, name: str):
 def front(name: str, size: int, w, *, x=0, y=0, **style) -> dict:
     """Nur die ersten Bytes eines Knopftexts (der ganze Text ist der Hinweis): der Punkt der Seltenheit, die Zahl im Fach."""
     (_, spec), = Board("", "", Image.new("RGBA", (1, 1))).label(w, x=x, y=y, lines=1, **style).items()
-    return {name: {"type": "label", "text": f"#{name}", "localize": False, **spec, "bindings": [
-        WORD, {"binding_type": "view", "binding_condition": "always", "source_property_name": f"('%.{size}s' * #form_button_text)", "target_property_name": f"#{name}"}]}}
+    return {name: {"type": "label", "text": "#text", "localize": False, **spec, "bindings": [
+        WORD, {"binding_type": "view", "binding_condition": "always", "source_property_name": f"('%.{size}s' * #form_button_text)", "target_property_name": "#text"}]}}
 
 
 def either(b: Board, w, *, x=0, y=0, wider=0, **style) -> list:

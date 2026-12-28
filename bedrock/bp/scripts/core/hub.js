@@ -36,7 +36,7 @@ const body = (player, all) => heads.filter(({ tiles }) => all || !tiles).map(({ 
   }
 }).filter(part => part.length);
 
-const MOST = { keyboard: 11, other: 8 }, BOOK = [59.5, 69], BOOKS_ICON = "textures/kaw/item/loose_book_icon", MORE_ICON = "textures/ui/permissions_custom_dots";
+const MOST = { keyboard: 11, other: 8 }, BOOK = [59.5, 69], BOOKS_ICON = "textures/kaw/item/loose_book_block", MORE_ICON = "textures/ui/permissions_custom_dots";
 const isBook = ({ order = 100 }) => order >= BOOK[0] && order <= BOOK[1];
 const asked = (question, player) => {
   try {

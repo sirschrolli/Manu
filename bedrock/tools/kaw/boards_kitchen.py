@@ -21,9 +21,9 @@ TITLE, NAME, GOLDEN, LABEL = (244, 232, 208), (255, 240, 208), (232, 200, 120), 
 
 def looks(*signs: str) -> str:
     """Trägt der Knopf eines dieser Zeichen?"""
-    one, *more = (f"(('%.6s' * #form_button_text) = '{sign}')" for sign in signs)
-    for other in more:
-        one = f"({one} or {other})"
+    one, *more = (f"(('%.6s' * #form_button_text) = '{sign}')" for sign in reversed(signs))
+    for other in more:                                                 # (von hinten geschachtelt: Nach „))“ darf nichts mehr folgen, EXP-59)
+        one = f"({other} or {one})"
     return one
 
 

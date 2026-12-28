@@ -47,6 +47,8 @@ DEPTH_BOOKS = ("ench:dungeon_common", "ench:grave_rest")
 SPARED = {f"minecraft:{n}" for n in ("blaze_rod", "ender_pearl", "ghast_tear", "shulker_shell", "wither_skeleton_skull", "nether_star", "totem_of_undying", "breeze_rod", "echo_shard")}
 THEMES = ("crypt", "forge", "ice", "sunken", "tomb", "nest", "fungal", "clockwork")
 FLOORS = 7
+#: Die Bedingung, dass ein Spieler es erlegte
+SPIELER = {"condition": "killed_by_player"}
 #: In welcher Welt eine Truhe steht (sonst: Oberwelt, oder was SiteKind.java sagt) – danach richten sich in Java Funde und Rezeptkarten. Geprüft an den Biomen, in denen
 #: die Java-Mod die Bauwerke setzt; None: Dort liegt nichts extra (Dungeons hinter den Portalen, Spiegelreich). Der Tiefe Kerker und das Atoll liegen in der Oberwelt.
 WORLDS = {"void_ruin": "void", "star_web": "void", "fae_ruin": "fae", "moonstone_quarry": "fae", "witch_grotto": "urmeer", "kraken_maw": "urmeer", "sea_village": "urmeer", "clock_tower": "abyss",
@@ -688,7 +690,7 @@ def run(ctx) -> None:
     loot, done = Loot(ctx), Counter()
     done["Blöcke"] = len(block_tables(ctx))
     coins = Table(loot, "gameplay/monster_coins", loot.tables["gameplay/monster_coins"]).pools()
-    firsts = {}
+    firsts, alone = {}, []
     for path, java in loot.tables.items():
         folder, _, rest = path.partition("/")
         if folder == "blocks" or path == "gameplay/froglights":        # Froschlichter gibt es bei den Fröschen von Minecraft von selbst
@@ -718,6 +720,12 @@ def run(ctx) -> None:
                 if '"minecraft:killed"' in json.dumps(pool.get("condition")):
                     firsts.setdefault(rest, []).append({**pool, "condition": None})
         loot.write(path, pools)
+        # Fällt ein Gegner erst durch eine Wache, lange nachdem ein Spieler ihn traf, erfüllt niemand mehr „killed_by_player“ – auch das Script nicht, das ihn dann belohnt
+        # (mobs/spoils.js): Es würfelt dieselben Töpfe ohne die Bedingung.
+        mine = [{**p, "conditions": [c for c in p["conditions"] if c != SPIELER]} for p in pools if SPIELER in p.get("conditions", [])] if folder == "entities" else []
+        if mine:
+            loot.write(f"{path}.player", mine)
+            alone.append(rest)
         done[{"entities": "Wesen", "chests": "Truhen"}.get(folder, "andere")] += 1
     for path, own in BORROWED.items():
         loot.write(own, [{"rolls": 1, "entries": [note(path)]}])
@@ -728,6 +736,8 @@ def run(ctx) -> None:
         loot.write(f"entities/{name}.first", Table(loot, f"entities/{name}", {"pools": pools}).pools())
     ctx.write("bp", "scripts/data/loot.js", "// Erzeugt von tools/kaw/loot.py: Wesen, deren erster Tod von Spielerhand sicher etwas gibt (loot_tables/entities/<name>.first.json).\n"
               f"export const FIRST_KILLS = {json.dumps(sorted(firsts))};\n"
+              "/** Wesen, die manches nur für Spieler fallen lassen (loot_tables/entities/<name>.player.json: nur das, ohne die Bedingung). */\n"
+              f"export const FOR_PLAYERS = {json.dumps(sorted(alone))};\n"
               "/** Karge Truhen (Java: loot/LeanLootModifier): so oft fällt ein Stapel weg, so oft ein kostbarer, so viel bleibt von den übrigen. */\n"
               f"export const LEAN = {json.dumps({'drop': loot.lean['drop'], 'precious': loot.lean['drop_valuable'], 'keep': loot.lean['keep']})};\n"
               "/** Schmuck, den man nur in den Truhen einer Welt findet (Java: RealmJewelLootModifier). */\n"

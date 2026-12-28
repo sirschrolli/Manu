@@ -4,8 +4,9 @@
 // seine Jagden (story). Wessen Soldaten, Drachen oder Wölfe mitkämpften, der bekommt das Viertel, das ihm auch für deren letzten Schlag zusteht.
 //
 //   fightersOf(entity)   Spieler, die es selbst trafen (Hand, Pfeil, Zauber)      lordsOf(entity)   deren Getreue es trafen      magesOf(entity)   die es mit ihrem Stab trafen
-//   staffHit(entity, player)   sagt magic/staff.js
-//   on("enemy_fought", ({ players, entity, id, life, killer }) => …)   einmal je Tod: alle, die mitkämpften, ohne den, dem „enemy_killed“ gilt
+//   staffHit(entity, player)   sagt magic/staff.js      latestOf(entity)   { player, ago }: wer es zuletzt selbst traf, und vor wie vielen Ticks
+//   on("enemy_fought", ({ players, entity, id, life, killer, late }) => …)   einmal je Tod: alle, die mitkämpften, ohne den, dem „enemy_killed“ gilt. `late`: Das Spiel selbst rechnet es
+//                                                                            keinem Spieler mehr an (REMEMBERED)
 //
 // Bei Bossen, die ihren Tod ausspielen (boss/core), und beim Herrscher eines Reichs (`answer("party_boss", …)`) teilt deren eigene Rechnung, wer was bekommt; sie fragt hier nach.
 import { system, world } from "@minecraft/server";
@@ -61,12 +62,23 @@ function present(entity, how) {
 export const fightersOf = entity => present(entity, "own");
 export const lordsOf = entity => present(entity, "follower");
 export const magesOf = entity => present(entity, "staff");
+export function latestOf(entity) {
+  let last;
+  for (const player of fightersOf(entity)) {
+    const at = fights.get(entity.id).players.get(player.id).own;
+    if (!last || at > last.at) last = { player, at };
+  }
+  return last && { player: last.player, ago: system.currentTick - last.at };
+}
+/** So lange (Ticks) weiß das Spiel selbst noch, dass ein Spieler ein Wesen traf – gemessen, und in Java ebenso: Fällt es danach durch einen anderen, gibt es weder Kugeln noch die Beute,
+ *  die es nur für Spieler gibt. Dann legen craft/wisdom.js und mobs/spoils.js sie hin. */
+export const REMEMBERED = 100;
 /** Zählt dieser Tod überhaupt jemandem außer dem, der ihn herbeiführte? */
 export const earned = cause => !NOBODY.has(cause);
 
 world.afterEvents.entityDie.subscribe(guard("Mitgekämpft", ({ deadEntity: entity, damageSource }) => {
   if (!entity.isValid || isPlayer(entity) || !fights.has(entity.id) || !earned(damageSource.cause) || ask("party_boss", { entity }, false)) return;
   const killer = culprit(damageSource), players = fightersOf(entity).filter(player => player.id !== killer?.id);
-  if (players.length) emit("enemy_fought", { players, entity, id: entity.typeId, killer });
+  if (players.length) emit("enemy_fought", { players, entity, id: entity.typeId, killer, late: !isPlayer(killer) && latestOf(entity).ago > REMEMBERED });
 }));
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => fights.delete(removedEntityId));

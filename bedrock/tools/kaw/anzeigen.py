@@ -421,8 +421,8 @@ def too_long(bp, rp, vanilla=None) -> list[str]:
             queue = iter(values)
             return re.sub(r"%%|%(?:(\d)\$)?s", lambda m: "%" if m[0] == "%%" else values[int(m[1]) - 1] if m[1] else next(queue, ""), words.get(f"kaw.a.{pattern}", pattern))
 
-        roots = {tab: title(tab, entry, said) for tab, entry, _, _, _, said, _ in entries if entry == "root"}
-        for tab, entry, flags, _, _, said, _ in entries:
+        roots = {tab: title(tab, entry, said) for tab, entry, _, _, _, said, *_ in entries if entry == "root"}
+        for tab, entry, flags, _, _, said, *_ in entries:
             kind = flags.replace("h", "")
             head = words.get({"": "kaw.progress.toast.task", "g": "kaw.progress.toast.goal", "c": "kaw.progress.toast.challenge"}[kind], "") if kind or tab in OLD else f"{roots.get(tab, '')} 3/10"
             if (lines := round(jsonui.spoken(f"{head}\n{title(tab, entry, said)}", CARD[0] - 36)[1] / jsonui.LINE)) > 3:

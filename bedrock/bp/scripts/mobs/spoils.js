@@ -1,10 +1,12 @@
 // Beute der Monster mit Minecraft-Kennung (die eigenen haben eigene Beutelisten, tools/kaw/loot.py): Die Welt ist karg – jeder Haufen, den sie fallen
 // lassen, geht mit 35 Prozent verloren (nie, was man für den Fortgang braucht, und nichts Seltenes) –, dafür steckt bei jedem zehnten eine Bronzemünze in der Tasche. Gerufene Gebeine zerfallen ohne Beute.
 import { ItemStack, system, world } from "@minecraft/server";
+import { roll } from "../boss/core/reward.js";
 import { on } from "../core/bus.js";
 import { onDamage } from "../core/damage.js";
 import { guard, later, soon } from "../core/time.js";
 import { chance, dist } from "../core/vec.js";
+import { FOR_PLAYERS } from "../data/loot.js";
 import { dust } from "./fx.js";
 import { middle } from "./strike.js";
 
@@ -42,6 +44,16 @@ on("enemy_killed", ({ player, entity, id, weapon }) => {
   if (!POOR.has(id) || !entity?.isValid || !player?.isValid || !world.gameRules.doMobLoot) return;
   const looting = weapon?.getComponent("minecraft:enchantable")?.getEnchantment("looting")?.level ?? 0;
   if (chance(looting ? 0.1 + 0.03 * looting : 0.1)) entity.dimension.spawnItem(new ItemStack(COIN), { ...entity.location, y: entity.location.y + 0.3 });
+});
+/** Eigene Wesen, die etwas nur für Spieler fallen lassen (loot_tables/entities/<name>.player.json: dieselben Würfe ohne die Bedingung) */
+const RARE = new Set(FOR_PLAYERS);
+// Wer mitgekämpft hat, dem gilt der Sieg auch, wenn eine Wache den letzten Schlag setzt (core/credit.js): Die Münze gibt es dann ebenso, und was das Spiel nach fünf Sekunden nicht mehr
+// herausrückt, legen wir hin
+on("enemy_fought", ({ entity, id, killer, late }) => {
+  if (killer?.typeId === "minecraft:player" || !entity?.isValid || !world.gameRules.doMobLoot) return;
+  const { dimension } = entity, at = { ...entity.location, y: entity.location.y + 0.3 }, name = id.replace("kingdomsatwar:", "");
+  if (POOR.has(id) && chance(0.1)) dimension.spawnItem(new ItemStack(COIN), at);
+  if (late && id !== name && RARE.has(name)) for (const stack of roll(`entities/${name}.player`)) dimension.spawnItem(stack, at);
 });
 
 // ------------------------------------------------------------------------------------------- Gerufene Gebeine
