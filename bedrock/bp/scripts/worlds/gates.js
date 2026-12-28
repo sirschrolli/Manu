@@ -207,6 +207,23 @@ const VEILS = {
   [`${OWN}void_rift`]: [20, (player, at) => throughRift(player, "void", at), "void"],
   [`${OWN}abyss_rift`]: [20, (player, at) => throughRift(player, "abyss", at), "abyss"],
 };
+/** Was man hört, sobald man in den Schleier tritt: im Feentor das gläserne Wirbeln, im Gezeitentor die Strömung (FaePortalOverlay, TideGateOverlay), sonst das Ziehen des Netherportals */
+const ENTER = {
+  fae: () => ["kingdomsatwar:block.fae_portal.travel", { volume: 0.6, pitch: 0.9 + Math.random() * 0.2 }],
+  tide: () => ["CONDUIT_ACTIVATE", { volume: 0.7, pitch: 0.85 + Math.random() * 0.2 }],
+};
+/** … und was dabei um einen tanzt, alle STEP Ticks: Feenfunken; im Meer Leuchten im Kreis und Wellenzeichen, die herbeitreiben */
+const ringed = (dimension, name, { x, y, z }, from, to, low, high, options) => {
+  const a = Math.random() * Math.PI * 2, wide = from + Math.random() * (to - from);
+  particle(dimension, name, { x: x + Math.cos(a) * wide, y: y + low + Math.random() * (high - low), z: z + Math.sin(a) * wide }, options?.(a));
+};
+const STIR = {
+  fae: (dimension, at) => { for (let i = 0; i < 3; i++) ringed(dimension, "kingdomsatwar:fae_spark", at, 0.8, 0.8, 0.2, 2, () => ({ motion: { x: 0, y: 0.03, z: 0 } })); },
+  tide(dimension, at) {
+    for (let i = 0; i < 5; i++) ringed(dimension, "kingdomsatwar:sea_glow", at, 0.7, 1.2, 0.2, 2, a => ({ motion: { x: -Math.sin(a) * 0.05, y: 0.02, z: Math.cos(a) * 0.05 } }));
+    for (let i = 0; i < 2; i++) ringed(dimension, "nautilus", at, 1.6, 1.6, 1, 1);
+  },
+};
 const STEP = 5, standing = new Map();
 /** Geht mit jemandem hindurch. Ist gerade kein Platz zum Laden (viele sind unterwegs), versucht es das Tor von selbst noch einmal. */
 async function pass(player, go, at, axis) {
@@ -231,7 +248,8 @@ every(STEP, () => {
     // wer gerade erst ankam, muss den Schleier zuerst verlassen
     if (before?.done || travelling(player)) continue;
     const ticks = (before?.ticks ?? 0) + STEP, [wait, go, light] = VEILS[found.typeId];
-    if (!before) soundTo(player, "PORTAL_TRIGGER", { volume: 0.4, pitch: 1.4 }), shimmer(player, light);
+    if (!before) soundTo(player, ...(ENTER[light]?.() ?? ["PORTAL_TRIGGER", { volume: 0.4, pitch: 1.4 }])), shimmer(player, light);
+    STIR[light]?.(player.dimension, player.location);
     if (ticks < wait && player.getGameMode() !== "Creative") {
       standing.set(player.id, { ticks });
       continue;
@@ -254,8 +272,10 @@ function roomy(dimension, bottom, axis, high) {
   return isFirm(see(dimension, { ...bottom, y: bottom.y - 1 })) && bottom.y + high + 2 < dimension.heightRange.max;
 }
 const RITUAL = {
-  void: { ticks: 70, beats: [10, 28, 46], start: ["BEACON_ACTIVATE", 1.6, 0.5], beat: [["WARDEN_HEARTBEAT", 2, 0.6]], spark: "reverse_portal", dust: 0xb98cff, burst: [["reverse_portal", 300, 0.4], ["end_rod", 120, 0.15]], opened: ["END_PORTAL_SPAWN", 1.4, 0.75] },
-  abyss: { ticks: 80, beats: [12, 32, 52], start: ["RESPAWN_ANCHOR_CHARGE", 1.6, 0.5], beat: [["DEEPSLATE_BREAK", 2.4, 0.5], ["WARDEN_HEARTBEAT", 2, 0.5]], spark: "flame", dust: 0xe8381a, burst: [["flame", 160, 0.2], ["large_smoke", 80, 0.05], ["lava", 40, 0]], opened: ["END_PORTAL_SPAWN", 1.4, 0.55] },
+  void: { ticks: 70, beats: [10, 28, 46], start: ["BEACON_ACTIVATE", 1.6, 0.5], beat: [["WARDEN_HEARTBEAT", 2, 0.6]], thump: ["sculk_soul", 20, 0.05], near: [56, "PORTAL_TRIGGER", 0.8, 0.6], spark: "reverse_portal", dust: 0xb98cff,
+    burst: [["reverse_portal", 300, 0.4], ["end_rod", 120, 0.15]], opened: [["END_PORTAL_SPAWN", 1.4, 0.75]] },
+  abyss: { ticks: 80, beats: [12, 32, 52], start: ["RESPAWN_ANCHOR_CHARGE", 1.6, 0.5], beat: [["DEEPSLATE_BREAK", 2.4, 0.5], ["WARDEN_HEARTBEAT", 2, 0.5]], thump: ["lava", 6, 0], spark: "flame", dust: 0xe8381a,
+    burst: [["flame", 160, 0.2], ["large_smoke", 80, 0.05], ["lava", 40, 0]], opened: [["END_PORTAL_SPAWN", 1.4, 0.55], ["GENERIC_EXPLODE", 1.2, 0.6]] },
 };
 /** Drei Herzschläge, Funken sammeln sich an der Linse – dann reißt es auf. */
 async function tear(dimension, kind, bottom, axis) {
@@ -264,7 +284,12 @@ async function tear(dimension, kind, bottom, axis) {
   sound(dimension, r.start[0], heart, { volume: r.start[1], pitch: r.start[2] });
   for (let age = 2; age < r.ticks; age += 2) {
     await system.waitTicks(2);
-    if (r.beats.includes(age)) for (const [id, volume, pitch] of r.beat) sound(dimension, id, heart, { volume, pitch: pitch + age / 200 });
+    if (r.beats.includes(age)) {
+      for (const [id, volume, pitch] of r.beat) sound(dimension, id, heart, { volume, pitch: pitch + age / 200 });
+      particle(dimension, r.thump[0], heart, { count: r.thump[1], speed: r.thump[2], spread: { x: 0.4, y: 0.9, z: 0.4 } });
+    }
+    // (kurz bevor es aufreißt, zieht es schon hörbar)
+    if (age === r.near?.[0]) sound(dimension, r.near[1], heart, { volume: r.near[2], pitch: r.near[3] });
     const grow = age / r.ticks;
     for (let i = 0; i < 6; i++) {
       const a = Math.random() * Math.PI * 2, wide = Math.cos(a) * 2.6 * grow;
@@ -277,7 +302,7 @@ async function tear(dimension, kind, bottom, axis) {
     gates.data.rifts.push({ k: kind, d: dimension.id, at: list(bottom), a: axis });
     gates.touch();
   }
-  sound(dimension, r.opened[0], heart, { volume: r.opened[1], pitch: r.opened[2] });
+  for (const [id, volume, pitch] of r.opened) sound(dimension, id, heart, { volume, pitch });
   for (const [id, count, speed] of r.burst) particle(dimension, id, heart, { count, speed, spread: { x: 1.2, y: 2.3, z: 1.2 } });
 }
 
@@ -326,7 +351,7 @@ function kindle(dimension, kind, clicked, face) {
   gates.data[kind].push({ d: dimension.id, at: list(foot), a: frame.axis });
   gates.touch();
   sound(dimension, kind === "fae" ? "kingdomsatwar:block.fae_portal.light" : "CONDUIT_ACTIVATE", heart, { volume: 1.2 });
-  particle(dimension, kind === "fae" ? "kingdomsatwar:fae_spark" : "kingdomsatwar:sea_glow", { x: heart.x + 0.5, y: heart.y, z: heart.z + 0.5 }, { count: 60, speed: 0.05, spread: { x: frame.wide * 0.4, y: frame.high * 0.4, z: frame.wide * 0.4 } });
+  particle(dimension, kind === "fae" ? "kingdomsatwar:fae_spark" : "kingdomsatwar:sea_glow", { x: heart.x + 0.5, y: heart.y, z: heart.z + 0.5 }, { count: 120, speed: 0.05, spread: { x: frame.wide * 0.4, y: frame.high * 0.4, z: frame.wide * 0.4 } });
   return true;
 }
 answer("use_gate", ({ player, key, block, face }) => {

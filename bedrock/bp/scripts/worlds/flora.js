@@ -119,7 +119,7 @@ class Site {
   }
 
   /** Merkt eine Form vor: gewürfelte Spielart, gedreht und gespiegelt; große in Scheiben. Gesetzt wird sie mit allen anderen ihres Chunks (`raise`). */
-  stand(name, x, y, z, highest = 999) {
+  stand(name, x, y, z, highest = 999, order = 0) {
     const { dice, piece } = this, all = SHAPES[name].forms, forms = highest < 999 ? all.filter(f => f[4] <= highest) : all;
     if (!forms.length) return false;
     const form = forms[dice.int(forms.length)], n = all.indexOf(form), [cx, cz, wide, long, , ...cuts] = form, turn = dice.int(4), flip = dice.int(2) === 1;
@@ -135,7 +135,7 @@ class Site {
       let wanted = !this.only;
       for (let cx = 0; !wanted && cx < wide1 + 15; cx += 16) for (let cz = 0; !wanted && cz < long1 + 15; cz += 16) wanted = this.open(x - a + Math.min(cx, wide1 - 1), z - b + Math.min(cz, long1 - 1));
       if (!wanted) continue;
-      this.waiting[(hold(x) >> 4) * 4 + (hold(z) >> 4)].push([tile, { x: corner.x, y: y + cuts[k], z: corner.z }, options, turn % 2 ? { x: south, y: high, z: east } : tile.size]);
+      this.waiting[(hold(x) >> 4) * 4 + (hold(z) >> 4)].push([tile, { x: corner.x, y: y + cuts[k], z: corner.z }, options, turn % 2 ? { x: south, y: high, z: east } : tile.size, order]);
     }
     return true;
   }
@@ -144,6 +144,8 @@ class Site {
   *raise() {
     const { realm: { sea }, dimension, piece } = this;
     for (const [chunk, list] of this.waiting.entries()) {
+      // Kleines zuerst: Ragt es in einen Riesen hinein, bleibt der ganz
+      list.sort((a, b) => a[4] - b[4]);
       for (let i = 0; i < list.length;) {
         const touched = new Set(), group = [];
         let wet = false;
@@ -198,7 +200,7 @@ function draw(dice, list) {
 const WORK = {
   /** Alles, was es als Vorlage gibt */
   *shape(site, e, land) {
-    const { foot, reach, deep, forms } = SHAPES[e.of], { layers } = site.piece, sea = site.realm.sea, wide = Math.max(1, foot);
+    const { foot, reach, deep, forms, room = foot } = SHAPES[e.of], { layers } = site.piece, sea = site.realm.sea, wide = Math.max(1, foot);
     for (const p of site.spots(e, land)) {
       const { x, z, i, k } = p;
       let { y } = p, highest = 999;
@@ -231,8 +233,8 @@ const WORK = {
           if (!headroom(site, x, y, z, k, forms)) continue;
         }
       }
-      if (crowded(site, x, z, k, wide, reach)) continue;
-      if (site.stand(e.of, x, y, z, highest)) site.big.push([x, z, k, wide, reach, false, SHAPES[e.of].shade]);
+      if (crowded(site, x, z, k, room, reach)) continue;
+      if (site.stand(e.of, x, y, z, highest, e.o)) site.big.push([x, z, k, room, reach, false, SHAPES[e.of].shade]);
     }
   },
 
@@ -518,7 +520,7 @@ function floats({ piece: { layers } }, x, y, z, reach) {
 }
 /** Steht zu nah etwas Großes, oder kommt hier ein Bauwerk hin? */
 function crowded(site, x, z, k, foot, reach) {
-  for (const [a, b, c, f, r] of site.big) if (c === k && Math.hypot(a - x, b - z) < Math.max(foot + f + 1.5, 0.5 * Math.max(reach, r) + 1)) return true;
+  for (const [a, b, c, f, r] of site.big) if (c === k && Math.hypot(a - x, b - z) < Math.max(foot + f + 1.5, 0.3 * Math.max(reach, r) + 1)) return true;
   if (!site.piece.taken) return false;
   return RING.some(([a, b]) => [0.5, 1].some(s => site.taken(Math.round(x + a * reach * s), Math.round(z + b * reach * s))));
 }
@@ -528,8 +530,10 @@ export function* grow(realm, piece, only) {
   const site = new Site(realm, piece, only), present = new Set(piece.land), tasks = [];
   if (piece.above !== undefined && piece.layers.length > 1) present.add(piece.above);
   for (const land of present) for (const entry of FLORA[realm.lands[land]] ?? []) tasks.push([entry, land]);
-  // über die ganze Scholle: erst, was den Boden ändert, dann Großes, dann Kleines
-  tasks.sort((a, b) => a[0].o - b[0].o);
+  // über die ganze Scholle: erst, was den Boden ändert, dann Großes, dann Kleines. Unter den Formen suchen sich die Riesen ihren Platz zuerst (sonst ist er längst vergeben: In den
+  // Glimmerwäldern stand kein einziger); gesetzt werden sie zuletzt (`raise`).
+  const turnOf = ({ k, o }) => (k === "shape" && o >= 10 ? 80 - o : o);
+  tasks.sort((a, b) => turnOf(a[0]) - turnOf(b[0]));
   // (fehlt kein Chunk von ihr, sondern einer nebenan, zählt nur, was dort hineinragt: die Formen. Was danach käme, bliebe in der Scholle – und sie ist jetzt nicht ganz geladen)
   if (only && !Array.from({ length: 16 }, (_, c) => site.open((c >> 2) * 16, (c & 3) * 16)).includes(true)) tasks.length = tasks.findLastIndex(([entry]) => entry.k === "shape") + 1;
   // frisch eingelassenes Wasser muss sich erst setzen

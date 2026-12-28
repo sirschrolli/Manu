@@ -215,14 +215,15 @@ class Pack:
                     values[s] = ["bottom", "top"]
                 if s == "minecraft:cardinal_connections":
                     values.update({f"minecraft:connection_{k}": [False, True] for k in ("north", "south", "west", "east")})
-        return values | d.get("states", {})
+        own = {k: v if isinstance(v, list) else list(range(v["values"]["min"], v["values"]["max"] + 1)) for k, v in d.get("states", {}).items()}      # (Grenzstein, Anker: von … bis)
+        return values | own
 
 
 def truth(expression, state) -> bool:
     """Wertet eine Bedingung aus (nur q.block_state, Vergleiche und Verknüpfungen)."""
     text = re.sub(r"q(?:uery)?\.block_state\('([^']+)'\)", lambda m: f"S[{m[1]!r}]", expression)
     text = re.sub(r"!(?!=)", " not ", text).replace("&&", " and ").replace("||", " or ")
-    return bool(eval(text, {"__builtins__": {}}, {"S": state}))      # noqa: S307 – nur eigene Ausdrücke
+    return bool(eval(text, {"__builtins__": {}}, {"S": state, "true": True, "false": False}))      # noqa: S307 – nur eigene Ausdrücke
 
 
 def cube_corners(cube, side):

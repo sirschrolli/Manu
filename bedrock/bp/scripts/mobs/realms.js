@@ -21,8 +21,8 @@ for (const pools of Object.values(LANDS)) for (const [pool, rows] of Object.entr
 /** Versucht einmal, in der Gegend dieses Spielers ein Rudel zu setzen; gibt zurück, wer kam. */
 export function populate(player) {
   const { dimension, location } = player, angle = rand(0, Math.PI * 2), far = rand(NEAR, FAR);
-  const x = Math.floor(location.x + Math.cos(angle) * far), z = Math.floor(location.z + Math.sin(angle) * far);
-  const land = LANDS[ask("land", { dimension: dimension.id, x, y: Math.floor(location.y), z })];
+  let x = Math.floor(location.x + Math.cos(angle) * far), z = Math.floor(location.z + Math.sin(angle) * far);
+  const name = ask("land", { dimension: dimension.id, x, y: Math.floor(location.y), z }), land = LANDS[name];
   if (!land) return [];
   // An manchen Bauwerken geht niemand um
   const lists = { ...land, ...SITES[placeAt(dimension, { x, y: location.y, z }, 8)?.kind] };
@@ -38,7 +38,11 @@ export function populate(player) {
   if (!pools.length) return [];
   const [id, , low, high] = draw(lists[pools[randInt(0, pools.length - 1)]]), need = NEEDS[id] ?? { limit: 3 }, room = need.limit - (kinds[id] ?? 0);
   if (room <= 0 || (need.wide && dimension.getEntities({ type: id, location, maxDistance: WIDE }).length >= need.wide)) return [];
-  const from = location.y + (need.where === "air" ? rand(-4, 20) : rand(3, 22)), found = [];
+  let from = location.y + (need.where === "air" ? rand(-4, 20) : rand(3, 22));
+  const found = [];
+  // In den Höhlen der Schattentiefen ist ringsum fast nur Fels: Wo man stehen kann, weiß, wer sie gräbt (worlds/depths.js)
+  const cave = name === "shadow_depths" && need.where !== "air" ? ask("cave", { dimension, location, near: NEAR, far: FAR }) : undefined;
+  if (cave) [x, z, from] = [cave.x, cave.z, cave.y + 3];
   for (let i = 0, n = Math.min(room, randInt(low, high)); i < n; i++) {
     const at = findSpot(dimension, x + (i && randInt(-4, 4)), z + (i && randInt(-4, 4)), from, need);
     if (!at) {

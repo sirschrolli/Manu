@@ -34,7 +34,7 @@ WET_SLICE = 110
 SHAPES = {
     "fae/glimmer_trees": ("glimmer_tree", 6), "fae/glimmer_giants": ("glimmer_giant", 6), "fae/meadow_trees": ("rose_glimmer_tree", 5),
     "fae/weeping_glimmers": ("weeping_azure_glimmer", 5), "fae/weeping_glimmers_rare": ("weeping_glimmer", 5), "fae/giant_mushrooms": ("giant_mushroom", 6),
-    "fae/giant_mushrooms_rare": ("giant_mushroom", 6), "fae/giant_mushroom_clusters": ("mushroom_cluster", 5), "fae/thorn_trees": ("thorn_tree", 6),
+    "fae/giant_mushrooms_rare": ("giant_mushroom", 6), "fae/giant_mushroom_clusters": ("mushroom_cluster", 6), "fae/thorn_trees": ("thorn_tree", 6),
     "fae/ruins": ("fae_ruin", 8), "fae/boulders": ("fae_boulder", 5), "fae/mossy_boulders": ("mossy_fae_boulder", 5), "fae/shore_boulders": ("fae_shore_boulder", 4),
     "shadow/trees_forest": ("shadow_tree", 6), "shadow/trees_sparse": ("shadow_tree", 6), "abyss/shadow_trees": ("shadow_tree", 6), "shadow/tree_giant": ("shadow_giant", 6),
     "shadow/trees_marsh": ("marsh_tree", 6), "shadow/trees_isle": ("isle_tree", 6), "shadow/trees_bleached": ("bleached_tree", 6), "shadow/bone_arch": ("bone_arch", 5),
@@ -58,12 +58,18 @@ MORE = {"giant_mushroom": ("fae/giant_mushrooms", "fae/giant_mushrooms_rare"), "
 SINKS = re.compile(r"spire|boulder|rock|arch|remnant")
 #: Schräge Splitter liegen fast auf: Für den Platz zählt nur, wo sie im Boden stecken
 FOOT = {"shard_spire": 1, "great_shard_spire": 3, "hanging_shard_spire": 1, "coral": 1, "palm": 1, "marsh_tree": 3}
+#: So viel Platz lassen ihnen die Nachbarn (ohne Angabe: so weit der Fuß reicht): Eine Gruppe aus zwei, drei Pilzen ist mehr Lücke als Fuß, und die Bäume der Schattenwelt stehen in
+#: Java dicht an dicht, eine Wurzel neben der anderen
+ROOM = {"mushroom_cluster": 3, "shadow_tree": 1, "marsh_tree": 1, "isle_tree": 1}
 #: Muss ganz unter Wasser passen
 DROWNED = re.compile(r"^(coralwood|pearlwood)_tree$|^sea_(kelp|abyss)wood$|^coral$|vent_fields")
 #: Schwebt frei: Luft im Muster ist Luft, und Sand braucht auch am unteren Rand festen Stein
 LOOSE = ("shard_", "great_shard", "void_debris")
 #: Welche Spielarten des Exports es sein sollen (die Bruchlande sind Wiesen und Wälder „dazwischen Eis- und Wüstenstücke“, darunter auch kopfüber hängende)
-PICKS = {"shard_lands": (7, 5, 9, 4, 8), "great_shard": (7, 3, 1, 4, 0)}
+#: Beim Riesenpilz würfelt Java aus dreien gleich oft: Violettglocke, Rosenschirmling, Himmelskuppe. (Nach dem ersten Muster geordnet blieben fünf blaue, ein rosafarbener und kein
+#: violetter – der höchste und auffälligste – übrig.) Mustername statt Nummer: aus einem anderen Muster
+PICKS = {"shard_lands": (7, 5, 9, 4, 8), "great_shard": (7, 3, 1, 4, 0),
+         "giant_mushroom": (3, "fae/giant_mushrooms_rare_2", 0, "fae/giant_mushrooms_rare_3", "fae/giant_mushrooms_rare_5", 1)}
 _TREE = {"tags": ["dirt", "grass"], "names": [K + n for n in ("ender_moss", "shadow_sand", "fae_moss", "glimmer_moss")] + ["minecraft:sand"]}
 _GREEN = {"names": ["minecraft:grass_block", "minecraft:dirt"]}
 #: Form -> worauf sie nur steht
@@ -125,14 +131,15 @@ class Flora:
             size = max(size, blocks)
             roofs.append(self.roof(cells, mason, int(corner[1])))
             entries.append([int(corner[0]), int(corner[2]), int(cells.shape[0]), int(cells.shape[2]), int(cells.shape[1] + corner[1]), *(int(corner[1]) + y for y in cuts)])
-        self.shapes[name] = {"foot": FOOT.get(name, min(foot, 8)), "reach": reach, "deep": deep, "shade": round(sum(roofs) / max(1, len(roofs)), 1), "forms": entries, "size": size}
+        self.shapes[name] = {"foot": FOOT.get(name, min(foot, 8)), "reach": reach, "deep": deep, "shade": round(sum(roofs) / max(1, len(roofs)), 1), "forms": entries, "size": size, **({"room": ROOM[name]} if name in ROOM else {})}
         return self.shapes[name]
 
     @staticmethod
     def roof(cells, mason, low: int) -> float:
         """Wie weit ihr Dach reicht: der Halbmesser eines Kreises, so groß wie alle Säulen, in denen höher als einen Block über dem Boden etwas Festes oder Laub steht."""
         java = getattr(mason, "java", None) or mason.data["palette"]
-        thin = [i for i, state in enumerate(java) if re.search(r"air$|air\[|vine|sprout|fern|grass(\[|$)|flower|water|rose|bush|briar", state)]
+        # (nur der Name zählt: „waterlogged=false“ steht auch am Laub – da warf keine Krone einen Schatten –, und „rose_glimmer_leaves“ ist keine Rose)
+        thin = [i for i, state in enumerate(java) if re.search(r"air$|vine|sprout|fern|grass$|flower|water|rose$|bush|briar", state.split("[")[0])]
         high = cells[:, max(0, 1 - low):, :]
         return math.sqrt(int(((high >= 0) & ~np.isin(high, thin)).any(axis=1).sum()) / math.pi)
 
@@ -173,7 +180,7 @@ class Flora:
         if name.startswith(("shard_", "great_shard")):      # die mittleren: weder Krümel noch Berge, die eine Scholle lahmlegen
             found.sort(key=lambda f: abs(int((f[1] >= 0).sum()) - (2100 if name.startswith("great") else 640)))
         if name in PICKS:                                    # wo sonst nur Wüste herauskäme: von jeder Landschaft etwas
-            order = [f"feature/{paths[0]}_{n}" for n in PICKS[name]]
+            order = [f"feature/{n}" if isinstance(n, str) else f"feature/{MORE.get(name, paths)[0]}_{n}" for n in PICKS[name]]
             found.sort(key=lambda f: order.index(f[2].name) if f[2].name in order else len(order))
         return found
 

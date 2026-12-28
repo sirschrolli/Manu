@@ -1,5 +1,6 @@
 // Die Schattenwelt: dunkle Wälder und Moore, Felsnadeln, tiefschwarze Meere, trockene Abgründe voller Kristalle und schwebende Inseln. Großformen und
 // Gegenden wie in Java (shadow/ShadowTerrain, ShadowSurface); die Formkurven der Oberwelt sind hier durch einfache ersetzt.
+import { DEEPENS } from "./deepens.js";
 import { Noise, ramp } from "./noise.js";
 import { columns, COLUMNS, each, Layer, N, nearest, PATCHES, sample, samples, steep, under } from "./piece.js";
 
@@ -15,7 +16,9 @@ const THICK = 14;
 export const lands = ["shadow_forest", "soul_marsh", "glimmer_meadows", "crystal_chasms", "pale_wastes", "shadow_peaks", "shadow_depths", "abyssal_sea", "floating_isles"];
 const [FOREST, MARSH, MEADOWS, CHASMS, WASTES, PEAKS, , DEEP, ISLES_LAND] = lands.keys();
 const own = name => `kingdomsatwar:${name}`;
-const rock = { rock: own("shadow_stone"), floor: "minecraft:bedrock", deep: [6, own("deep_shadow_stone"), 6] };
+// (den dunklen Fels gibt es wie in Java nur tief unten: am Grund der Abgründe und in der Tiefe, die unter dem Land nachwächst – depths.js. Wächst sie nicht, liegt er in den
+// untersten Schichten des Landes)
+const rock = { rock: own("shadow_stone"), floor: "minecraft:bedrock", deep: [DEEPENS ? 0 : 6, own("deep_shadow_stone"), 6] };
 export const skins = [
   { top: own("shadow_grass"), soil: own("shadow_soil"), ...rock }, { top: own("glimmer_moss"), soil: own("shadow_soil"), ...rock }, { top: own("shadow_soil"), ...rock },
   { top: own("shadow_sand"), ...rock }, { top: own("shadow_stone"), depth: 0, ...rock }, { top: own("ash_snow_block"), soil: own("shadow_stone"), ...rock }, { top: "minecraft:gravel", depth: 2, ...rock },
@@ -95,4 +98,4 @@ function isle(v) {
 }
 /** Steht in dieser Säule Wasser? (nicht in den Abgründen) */
 const dry = (piece, i) => piece.dry[nearest(i)] === 1;
-export const realm = { thick: THICK, name: "shadow", id: "kingdomsatwar:shadow_world", lands, skins, shape, sea: SEA, dry, fall: -58, high: 150, deep: DEPTHS, depths: lands.indexOf("shadow_depths") };
+export const realm = { thick: THICK, name: "shadow", id: "kingdomsatwar:shadow_world", lands, skins, shape, sea: SEA, dry, fall: DEEPENS ? -60 : -58, high: 150, deep: DEPTHS, depths: lands.indexOf("shadow_depths") };

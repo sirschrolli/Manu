@@ -25,7 +25,7 @@ const MOST = 12;
 /** Von wo bis wo liegt dieser Fels in einer Säule? [unten, oben] oder nichts */
 function band(realm, { top, low, skin }, i, rock) {
   if (top[i] === NONE) return undefined;
-  const s = realm.skins[skin[i]], soil = top[i] - (s.depth ?? 3), foot = low[i] + (s.floor ? 1 : 0), deep = s.deep ? Math.min(soil, Math.max(low[i] + s.deep[0], s.deep[2])) : foot;
+  const s = realm.skins[skin[i]], soil = top[i] - (s.depth ?? 3), foot = low[i] + (s.floor ? 1 : 0), deep = s.deep ? Math.min(soil, Math.max(foot, low[i] + s.deep[0], s.deep[2])) : foot;
   const [from, to] = s.deep && rock === s.deep[1] ? [foot, deep - 1] : rock === undefined || rock === s.rock ? [deep, soil - 1] : [1, 0];
   return from <= to ? [from, to] : undefined;
 }

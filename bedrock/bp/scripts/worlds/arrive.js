@@ -17,6 +17,7 @@ import { withLoaded } from "../world/load.js";
 import { hurry, work } from "../world/pace.js";
 import { mist } from "./air.js";
 import { veiled } from "./curtain.js";
+import { mouth } from "./depths.js";
 import { block, COLUMNS, NONE, SIDE } from "./piece.js";
 import { realmOf } from "./realms.js";
 import { dream, ensure, pieceNow, pieceOf, progress, settled, siteNear } from "./settle.js";
@@ -37,13 +38,15 @@ const APART = 96;
  *  Rand einer Scholle und neben einem Bauplatz. */
 function* search(realm, piece, x, z, radius) {
   const reach = [[-radius, -radius], [radius, -radius], [-radius, radius], [radius, radius], [0, radius], [radius, 0], [-radius, 0], [0, -radius]];
-  const site = siteNear(realm, piece.X + 32, piece.Z + 32, APART + 46)?.box;
+  const site = siteNear(realm, piece.X + 32, piece.Z + 32, APART + 46)?.box, hole = mouth(realm, piece);
   let best;
   for (const [k, { top }] of piece.layers.entries()) {
     for (let i = 0; i < COLUMNS; i += (i & 63) === 62 ? 66 : 2) {
       if ((i & 511) === 0) yield;
       const a = i >> 6, b = i & 63, h = top[i];
       if (h === NONE || a < radius || b < radius || a > 63 - radius || b > 63 - radius || (realm.sea !== undefined && h <= Math.max(realm.sea, 40))) continue;
+      // (nicht am Eingang einer Höhle: depths.js)
+      if (hole && Math.hypot(piece.X + a - hole.x, piece.Z + b - hole.z) < 16) continue;
       const rim = Math.max(0, INSIDE - Math.min(a, b, 63 - a, 63 - b));
       let cost = Math.hypot(piece.X + a - x, piece.Z + b - z) + rim * 3 + (realm.home === undefined ? k * 300 : Math.abs(h - realm.home) * 0.6);
       if (best && cost >= best.cost) continue;

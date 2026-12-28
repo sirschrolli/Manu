@@ -57,6 +57,8 @@ export function distrust(list = doubts("boden/")) {
   }
 }
 const cell = v => Math.floor(v / SIDE);
+/** Ist diese Scholle ganz fertig? */
+export const finished = (realm, sx, sz) => stateOf(realm, sx, sz) === DONE;
 /** Kann man an dieser Stelle stehen (oder schwimmen)? */
 export const settled = (realm, x, z) => {
   const state = stateOf(realm, cell(x), cell(z));
@@ -106,7 +108,8 @@ export function landAt(realm, x, z, y) {
     return undefined;
   }
   if (piece.above !== undefined && y > realm.high) return realm.lands[piece.above];
-  if (y < realm.deep) return realm.lands[realm.depths];
+  // (unter der alten Sohle beginnt die Tiefe: depths.js)
+  if (realm.depths !== undefined && (y < realm.deep || y < piece.layers[0].low[(Math.floor(x) - piece.X) * SIDE + Math.floor(z) - piece.Z])) return realm.lands[realm.depths];
   return realm.lands[piece.land[Math.round((x - piece.X) / STEP) * N + Math.round((z - piece.Z) / STEP)]];
 }
 

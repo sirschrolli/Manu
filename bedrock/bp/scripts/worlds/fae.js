@@ -1,5 +1,6 @@
 // Das Feenreich: sanfte Hügel im ewigen Abendlicht, Mondseen, Pilzhaine und darüber schwebende Eilande. Höhen und Gegenden wie in Java (fae/FaeTerrain,
 // FaeSurface); der Boden ist hier nur so dick, wie man gräbt.
+import { DEEPENS } from "./deepens.js";
 import { Noise, ramp } from "./noise.js";
 import { columns, COLUMNS, each, Layer, N, nearest, PATCHES, samples, steep, under } from "./piece.js";
 
@@ -74,4 +75,4 @@ function isle(v, land) {
   }
   return layer;
 }
-export const realm = { thick: THICK, name: "fae", id: "kingdomsatwar:fae_realm", lands, skins, shape, sea: SEA, fall: 30, high: 110 };
+export const realm = { thick: THICK, name: "fae", id: "kingdomsatwar:fae_realm", lands, skins, shape, sea: SEA, fall: DEEPENS ? 1 : 30, high: 110 };

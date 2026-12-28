@@ -7,8 +7,11 @@ import { answer } from "../core/bus.js";
 import "./air.js";
 import { travel } from "./arrive.js";
 import "./gates.js";
+import "./light.js";
 import "./mirror.js";
 import "./ores.js";
+// (vor dem Bewuchs: Wo eine Höhle mündet, wächst nichts)
+import "./depths.js";
 import "./flora.js";
 import { realmOf } from "./realms.js";
 import "./rest.js";

@@ -31,6 +31,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kaw import arenas, mcstructure, pflege, structures  # noqa: E402
 from kaw.common import BEDROCK, MOD, Context  # noqa: E402
+from kaw.blockstates import LAND  # noqa: E402
 from kaw.vanillastates import entity, parse, translate  # noqa: E402
 import zustaende as Z  # noqa: E402
 
@@ -575,9 +576,14 @@ class Compare:
         """Bäume, Büsche, Felsen (structures/kaw/feature) gegen export/gewaechse.tar.xz. Aus welchem Muster eine Vorlage entstand, steht nirgends: Es ist das, dem sie am meisten gleicht.
         Was keinem gleicht, ist hier gezeichnet (trees.py, flora.py: Bäume von Minecraft in neuer Gestalt, Korallen, Drachenknochen …) und hat kein Muster: `self.drawn`."""
         self.drawn, forms, air = Counter(), defaultdict(dict), BED["minecraft:air[]"]
+
+        def plain(field):
+            """Laub und Gras ohne die Nummer ihrer Gegend (flora.color): „shadow_tree_land2_0“ ist die Vorlage „shadow_tree_0“ in den Farben der zweiten Gegend, Java kennt nur die eine."""
+            return np.array([BED[re.sub(rf"\b{LAND}=\d+", f"{LAND}=0", state)] for state in list(BED.list)] + [-1], np.int32)[field]
         for file in sorted((self.pack.folder / "feature").glob("*.mcstructure")):
-            name, n, k = re.fullmatch(r"(.*?\D)_(\d+)(?:_(\d+))?", file.stem).groups()
-            forms[f"{name}_{n}", k is not None][int(k or 0)] = self.pack.tile(file)
+            name, land, n, k = re.fullmatch(r"(.*?\D)(_land\d+)?_(\d+)(?:_(\d+))?", file.stem).groups()
+            field, *more = self.pack.tile(file)
+            forms[f"{name}{land or ''}_{n}", k is not None][int(k or 0)] = plain(field) if land else field, *more
         for (title, sliced), tiles in list(forms.items()):       # Scheiben eines Ganzen liegen übereinander; andere Stücke stehen für sich
             if sliced and (len(tiles) < 2 or len({(a.shape[0], a.shape[2]) for a, _, _ in tiles.values()}) > 1):
                 del forms[title, sliced]

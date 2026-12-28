@@ -1,5 +1,6 @@
 // Das Urmeer: ein Ozean ohne Ufer mit Tangwäldern, Perlengründen, Riffen, Gräben und wenigen Inseln. Nach Java (urmeer/UrmeerTerrain, UrmeerSurface), nur
 // weniger als halb so tief: Wasser zu setzen ist auf Bedrock teurer als jeder Stein.
+import { DEEPENS } from "./deepens.js";
 import { Noise, ramp } from "./noise.js";
 import { columns, COLUMNS, each, Layer, N, nearest, PATCHES, samples, steep, under } from "./piece.js";
 
@@ -52,4 +53,4 @@ export function* shape(X, Z) {
   under(ground, THICK);
   return { X, Z, layers: [ground], land, height, sea: SEA };
 }
-export const realm = { thick: THICK, name: "urmeer", id: "kingdomsatwar:urmeer", lands, skins, shape, sea: SEA, fall: 30, rings: 1, hasty: true };
+export const realm = { thick: THICK, name: "urmeer", id: "kingdomsatwar:urmeer", lands, skins, shape, sea: SEA, fall: DEEPENS ? -30 : 30, rings: 1, hasty: true };
