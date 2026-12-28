@@ -75,7 +75,12 @@ probe("eingaben_angel", async ({ ok, equal, player, dimension, wait }) => {
   next.species = find("river_perch");
   await press();
   if (ok(playing(me), "zweiter Drill läuft")) session(me).game.fight.progress = 0.001;
-  for (let i = 0; i < 80 && playing(me); i++) await wait(1);
+  // (die Hand zieht immer dorthin, wo der Fisch nicht ist: Sonst steht er manchmal von selbst im Feld und bleibt dran)
+  for (let i = 0; i < 160 && playing(me); i++) {
+    hands(me, { held: session(me).game.fight.fish < 0.5 });
+    await wait(1);
+  }
+  hands(me, { held: false });
   await wait(3);
   await press();
   equal(castOf(me)?.state, "wait", "er entkam: Der Haken bleibt draußen, trotz des Klicks zu viel");

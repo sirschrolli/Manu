@@ -17,6 +17,8 @@ probe("asteria_frei", async t => {
   if (boss.attack) boss.endAttack();
   boss.jobs = [];
   boss.fury.hold(1e6);
+  // (nach dem freien Kampf schwebt sie manchmal genau über ihm: Von oben hilft keine Mauer)
+  boss.place({ x: at.x - 2, y: at.y + 3, z: at.z });
   boss.force("supernova", me);
   await t.wait(12);
   body.heal();

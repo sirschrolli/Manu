@@ -191,9 +191,12 @@ export async function askPair(t, name, spec, { dimension, at, both, own, place, 
   bags.forEach(bag => bag.clearAll());
   pair.forEach(me => again.join(me, true));
   Object.assign(again, { phase: 4, lastStand: true });
-  again.health.setCurrentValue(1);
-  again.entity.applyDamage(1e5, { cause: "entityAttack", damagingEntity: pair[0] });
-  await wait(1);
+  // (Karkinos ist im Sand vergraben unverwundbar: dann eben, sobald er wieder auftaucht)
+  for (let k = 0; k < 300 && again.valid && again.state !== "dying"; k++) {
+    again.health.setCurrentValue(1);
+    again.entity.applyDamage(1e5, { cause: "entityAttack", damagingEntity: pair[0] });
+    await wait(1);
+  }
   ok(!again.valid || again.state === "dying", `${name}: fällt nicht (${again.state})`);
   await leave();
   await back();

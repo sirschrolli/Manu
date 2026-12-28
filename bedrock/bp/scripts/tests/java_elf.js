@@ -259,7 +259,8 @@ probe("elf_chronik", async ({ equal, player, at }) => {
   const told = () => [JSON.stringify(goals(me, kingdom)).includes("hint.rule_together"), JSON.stringify(goals(me, crown)).includes("hint.friend_crowned")];
   const alone = world.getAllPlayers().length === 1;
   if (alone) equal(told(), [false, false], "allein: kein Wort von Freunden");
-  await player({ name: "Freund", at: { x: at.x + 3.5, y: at.y, z: at.z + 0.5 } });
+  // (ein eigener Name: „Freund“ hat aus einer anderen Probe vielleicht schon eine Siedlung, dann lädt er ihn mit Namen ein)
+  await player({ name: "Mitleser", at: { x: at.x + 3.5, y: at.y, z: at.z + 0.5 } });
   equal(told(), [true, true], "zu zweit, noch ohne Siedlung: Es geht auch gemeinsam");
 }, { seconds: 20 });
 
