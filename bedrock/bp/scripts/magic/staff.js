@@ -294,23 +294,34 @@ afterDamage("Stab lernt", hit => {
   struck.set(target.id, { by: player.id, at: hit.now });
   award(player, LEARNS.hit);
 });
-/** Wer einen Boss zuletzt traf und ob mit dem Stab: Sein Gerüst (boss/core) lässt ihn erst später fallen und meldet den Sieg jedem, der mitkämpfte. */
-const blows = new Map();
-onDamage("Stab: letzter Treffer", 205, hit => {
-  const { target, attacker, now } = hit, state = bossOf(target)?.state, last = blows.get(target.id);
-  if (!state || state === "dying" || !attacker && last?.staff && now - last.at <= AFTERMATH) return;
-  blows.set(target.id, { by: attacker?.id, staff: !!attacker && byStaff(hit), at: now });
+/** Wer dieses Wesen eben noch mit dem Stab traf (und im Spiel ist): Ihm gilt ein Tod, an dem gerade niemand schuld ist. */
+function lately(entity) {
+  const last = struck.get(entity.id), player = last && system.currentTick - last.at <= AFTERMATH ? world.getEntity(last.by) : undefined;
+  return player?.isValid ? player : undefined;
+}
+// Den letzten Treffer an einem Boss fängt sein Gerüst ab (boss/core/health.js: `hit.fell`), er stirbt dann erst nach und nach – und den Sieg meldet es jedem, der mitkämpfte. Hier zählt, wer ihn fällte.
+/** Bosse, deren Tod schon angerechnet ist */
+const felled = new Set();
+onDamage("Stab: ein Boss fällt", 205, hit => {
+  const { target, attacker } = hit, boss = bossOf(target);
+  if (!boss || boss.state === "dying") return;
+  const direct = isPlayer(attacker) && byStaff(hit), player = direct ? attacker : attacker ? undefined : lately(target);
+  if (!player) return;
+  const { id } = target;
+  later(4, () => {
+    if (boss.state !== "dying" || boss.slayer !== (direct ? player.id : undefined) || felled.has(id) || !player.isValid) return;
+    felled.add(id);
+    award(player, LEARNS.kill + (direct ? LEARNS.hit : 0));
+  }, "Stab: ein Boss fällt");
 });
 on("enemy_killed", won => {
-  const { player, entity } = won, last = blows.get(entity.id);
-  if ((last ? last.staff && last.by === player.id : byStaff(won)) && counts(player, entity)) award(player, LEARNS.kill);
+  if (!won.boss && !won.solo && byStaff(won) && counts(won.player, won.entity)) award(won.player, LEARNS.kill);
 });
 world.afterEvents.entityDie.subscribe(guard("Stab: in den Flammen danach", ({ deadEntity: dead, damageSource }) => {
-  if (!dead.isValid || damageSource.damagingEntity || bossOf(dead)) return;
-  const last = struck.get(dead.id), player = last && system.currentTick - last.at <= AFTERMATH ? world.getEntity(last.by) : undefined;
-  if (player?.isValid && counts(player, dead)) award(player, LEARNS.kill);
+  const player = dead.isValid && !damageSource.damagingEntity && !bossOf(dead) ? lately(dead) : undefined;
+  if (player && counts(player, dead)) award(player, LEARNS.kill);
 }));
-world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => (blows.delete(removedEntityId), struck.delete(removedEntityId)));
+world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => (felled.delete(removedEntityId), struck.delete(removedEntityId)));
 
 // ------------------------------------------------------------------------------------------- Zauber wählen
 /** Wählt einen Zauber und sagt, welcher es nun ist. */
