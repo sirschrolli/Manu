@@ -29,12 +29,17 @@ export function launch(dimension, shot, from, v) {
   }
   return own;
 }
+/** Geräusch und Staub beim Abschuss (Java: SiegeImpacts.launchEffects): Schwung und Flug, je laut und hoch; Teilchen, wie viele, wie weit, wie schnell. */
+const LAUNCH = {
+  catapult: [["SoundEvents.PLAYER_ATTACK_SWEEP", 1.6, 0.45], [1.2, 0.5], ["cloud", 6, 0.3, 0.2, 0.02]],
+  trebuchet: [["SoundEvents.PLAYER_ATTACK_SWEEP", 2.4, 0.3], [2, 0.35], ["cloud", 10, 0.5, 0.3, 0.03]],
+  ballista: [["crossbow.shoot", 2, 0.45], [1.2, 0.7], ["crit", 6, 0.2, 0.1, 0.15]],
+};
 function effects(id, dimension, at) {
-  const [volume, pitch] = { catapult: [1.6, 0.45], trebuchet: [2.4, 0.3], ballista: [2, 0.45] }[id];
-  sound(dimension, id === "ballista" ? "crossbow.shoot" : "game.player.attack.nodamage", at, { volume, pitch });
-  sound(dimension, "item.trident.throw", at, { volume: 1.2, pitch: id === "ballista" ? 0.7 : pitch });
-  if (id === "ballista") particle(dimension, "crit", at, { count: 6, spread: { x: 0.2, y: 0.1, z: 0.2 }, speed: 0.15 });
-  else particle(dimension, "cloud", at, { count: id === "catapult" ? 6 : 10, spread: 0.4, speed: 0.02 });
+  const [[swing, loud, deep], [volume, pitch], [dust, count, wide, high, speed]] = LAUNCH[id];
+  sound(dimension, swing, at, { volume: loud, pitch: deep });
+  sound(dimension, "item.trident.throw", at, { volume, pitch });
+  particle(dimension, dust, at, { count, spread: { x: wide, y: high, z: wide }, speed });
 }
 let areas = 0;
 /** Ein weiter Wurf: Das Ziel wird geladen, bis der Stein unten ist. */
@@ -71,11 +76,12 @@ function strike(own, at, v, target) {
   if (own.entity.isValid) own.entity.remove();
   stone(own.dimension, own, at, unit(v), target);
 }
-function stick(own, at) {
+/** Der Bolzen bleibt stecken; `block`: worin, davon spritzen die Splitter. */
+function stick(own, at, block) {
   flying.delete(own.entity.id);
   if (own.entity.isValid) stuck.set(own.entity.id, { ...own, until: system.currentTick + STUCK });
-  sound(own.dimension, "item.trident.hit_ground", at, { volume: 1.2, pitch: 0.6 });
-  particle(own.dimension, "crit", at, { count: 6, spread: 0.2, speed: 0.1 });
+  sound(own.dimension, "item.trident.hit", at, { volume: 1.2, pitch: 0.6 });
+  particle(own.dimension, "block", at, { block: block?.isValid && !block.isAir ? block.typeId : "minecraft:stone", count: 14, spread: 0.2, speed: 0.1 });
 }
 
 world.afterEvents.projectileHitBlock.subscribe(guard("Einschlag", event => {
@@ -84,7 +90,7 @@ world.afterEvents.projectileHitBlock.subscribe(guard("Einschlag", event => {
   const { location: at, hitVector: v } = event;
   if (own.type.lobs) return void strike(own, at, v ?? own.v);
   const { block } = event.getBlockHit();
-  if (!shatters(block)) return void stick(own, at);
+  if (!shatters(block)) return void stick(own, at, block);
   own.dimension.runCommand(`setblock ${block.location.x} ${block.location.y} ${block.location.z} air destroy`);
   again(own, at, 0.8);
 }));

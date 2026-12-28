@@ -61,7 +61,7 @@ duty((f, now) => {
   if (gameTime() < f.me.lv || f.target) return false;
   report(f.me, f.entity.location, ["§7", say("levy_home", nameOf(f.me))], { chat: true, range: 96 });
   returnGear(f);
-  dismiss(f.me);
+  dismiss(f.me, true);
   return true;
 });
 

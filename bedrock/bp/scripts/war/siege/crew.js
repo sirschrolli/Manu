@@ -139,9 +139,13 @@ function tinker(f, now) {
   }
   halt(f);
   turnTo(f, g.entity.location);
+  // alle zehn Ticks ein Hammerschlag auf seiner Seite der Waffe: Es klopft, und Splitter fliegen
+  const p = g.entity.location, q = f.entity.location, far = flat(p, q) || 1, side = g.type.wide * 0.4 / far, at = { x: p.x + (q.x - p.x) * side, y: p.y + 0.7, z: p.z + (q.z - p.z) * side };
   gesture(f.entity, "smash");
-  mendEngine(g, 0.015);
-  return 20;
+  particle(g.entity.dimension, "block", at, { block: "minecraft:oak_planks", count: 6, spread: 0.2, speed: 0.05 });
+  sound(g.entity.dimension, "hit.wood", at, { volume: 0.9, pitch: 0.9 + Math.random() * 0.3 });
+  mendEngine(g, 0.0075);
+  return 10;
 }
 
 // ------------------------------------------------------------------------------------------------ Was die Mannschaft tut
@@ -202,6 +206,7 @@ function aid(g, f, now) {
   if (share(g) < 1 && now % 40 === 0) {
     mendEngine(g, 0.015);
     gesture(f.entity, "smash");
+    sound(g.entity.dimension, "hit.wood", g.entity.location, { volume: 0.7 });
   }
 }
 /** Steht vor dem Widderkopf etwas, das er brechen kann? */

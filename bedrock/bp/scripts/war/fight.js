@@ -87,7 +87,11 @@ function cleave(f, target) {
     any = true;
   }
   sound(dimension, "mace.smash_ground", at, { volume: 0.55, pitch: 0.9 + Math.random() * 0.2 });
-  if (any) sound(dimension, "SoundEvents.PLAYER_ATTACK_SWEEP", f.entity.location, { volume: 0.9, pitch: 0.8 });
+  if (!any) return;
+  // der Bogen, den der Streitkolben vor ihm schlägt
+  const p = f.entity.location, a = f.entity.getRotation().y * Math.PI / 180;
+  particle(dimension, "sweep_attack", { x: p.x - Math.sin(a) * 1.2, y: p.y + 1, z: p.z + Math.cos(a) * 1.2 });
+  sound(dimension, "SoundEvents.PLAYER_ATTACK_SWEEP", p, { volume: 0.9, pitch: 0.8 });
 }
 const blowAside = (f, target) => hurt(target, stats(f).attack * 0.5, f.entity);
 

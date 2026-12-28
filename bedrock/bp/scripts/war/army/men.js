@@ -207,12 +207,13 @@ export function returnGear({ me, entity }) {
     else entity.dimension.spawnItem(stack, entity.location);
   }
 }
-/** Aus dem Dienst: Er grüßt nicht mehr, er geht. */
-export function dismiss(me) {
+/** Aus dem Dienst: Er grüßt nicht mehr, er geht. `levy`: ein Mann des Heerbanns, der seinen Tag gedient hat. */
+export function dismiss(me, levy = false) {
   const f = bodyOfMan(me);
   if (f) {
     const { entity } = f, p = entity.location;
-    particle(entity.dimension, "poof", { ...p, y: p.y + 1 }, { count: 12, spread: { x: 0.3, y: 0.6, z: 0.3 }, speed: 0.02 });
+    if (levy) particle(entity.dimension, "cloud", { ...p, y: p.y + 0.6 }, { count: 10, spread: { x: 0.35, y: 0.5, z: 0.35 }, speed: 0.02 });
+    else particle(entity.dimension, "poof", { ...p, y: p.y + 1 }, { count: 12, spread: { x: 0.3, y: 0.6, z: 0.3 }, speed: 0.02 });
     f.dead = true;
     if (f.mount?.isValid) {
       f.mount.getComponent("minecraft:rideable")?.ejectRiders();

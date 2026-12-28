@@ -453,17 +453,15 @@ function refill(g, player) {
   actionbar(player, "§6", S("loaded", g.own.a, g.type.capacity, ammo));
 }
 function mendWith(g, player) {
+  const p = g.entity.location;
   consume(player);
   mendEngine(g, 0.1);
-  actionbar(player, "§a", S("repaired", Math.round(share(g) * 100)));
-}
-/** Bessert aus (Bretter, Belagerungsknecht). */
-export function mendEngine(g, part) {
-  setShare(g, share(g) + part);
-  const p = g.entity.location;
   sound(g.entity.dimension, "dig.wood", p, { volume: 1, pitch: 0.9 });
   particle(g.entity.dimension, "block", { x: p.x, y: p.y + g.type.tall / 2, z: p.z }, { block: "minecraft:oak_planks", count: 12, spread: { x: g.type.wide * 0.3, y: 0.4, z: g.type.wide * 0.3 }, speed: 0.05 });
+  actionbar(player, "§a", S("repaired", Math.round(share(g) * 100)));
 }
+/** Bessert aus (Bretter; der Belagerungsknecht mit jedem Hammerschlag ein wenig, crew.js). */
+export const mendEngine = (g, part) => void setShare(g, share(g) + part);
 /** Das Fenster eines Geräts: was es kann, wer es bedient, zerlegen. `pages`: andere hängen Knöpfe an (Mannschaft, Laderaum, Stockwerke). */
 export const pages = [];
 export function openEngine(player, g) {

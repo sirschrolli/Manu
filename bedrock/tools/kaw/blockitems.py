@@ -184,6 +184,8 @@ class BlockItems:
         item = ctx.items.get(full)
         if item is None or item.get("block") != full:
             return None, {}
+        if name == "stained_window":                                        # der Gegenstand zum Block ist die Rosette; ihre Farben schreibt das Script an jeden Stapel, eine feste Zeile widerspräche ihnen
+            item = {**item, "name": f"block.{MOD}.stained_window.rose", "tooltip": []}
         if self.texts:
             shown = self.texts.add(name, item)
         else:
@@ -195,7 +197,7 @@ class BlockItems:
         flat_model = d["model"] if d["type"].endswith(":model") else next((case["model"]["model"] for case in d.get("cases", []) if case.get("when") == "gui"), None)
         layers = self.flat(flat_model) if isinstance(flat_model, str) else None
         if name == "stained_window":
-            self.windows(full, item)
+            self.windows(full)
             out["minecraft:icon"] = {"textures": {"default": self.window_picture("rose")}}
         elif layers:
             out["minecraft:icon"] = {"textures": {"default": self.picture(name, layers, d.get("tints", []))}}
@@ -248,17 +250,16 @@ class BlockItems:
         out = np.where(lead[..., 3:] > 0, lead, np.where(figure[..., 3:] > 0, figure, ground))
         return self.save("window_" + pattern, out)
 
-    def windows(self, full: str, item: dict) -> None:
-        """Je Muster ein eigener Gegenstand; welche Farben er hat, steht als Beschreibung am Stapel (scripts/blocks/window.js)."""
+    def windows(self, full: str) -> None:
+        """Je Muster ein eigener Gegenstand, der wie in Java heißt („Lilienfenster“); welche Farben er hat, steht als Beschreibung am Stapel (scripts/craft/glass.js)."""
         ctx = self.ctx
-        names = {code: ctx.name(item["name"], code) for code in ("de_DE", "en_US")}
         for pattern in WINDOWS:
             de, en = ctx.name(f"window_pattern.{MOD}.{pattern}"), ctx.name(f"window_pattern.{MOD}.{pattern}", "en_US")
             ctx.text(f"window.{MOD}.{pattern}", de, en)
             if pattern == "rose":
                 continue
             key = f"item.{MOD}:window_{pattern}"
-            ctx.text(key, f"{names['de_DE']}: {de}", f"{names['en_US']}: {en}")
+            ctx.text_from(key, f"block.{MOD}.stained_window.{pattern}")
             self.write("window_" + pattern, {"minecraft:display_name": {"value": key}, "minecraft:icon": {"textures": {"default": self.window_picture(pattern)}},
                                              "minecraft:block_placer": {"block": full}}, self.placed.get("window_" + pattern))
 

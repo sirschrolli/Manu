@@ -93,8 +93,10 @@ export function stone(dimension, shot, at, dir, direct) {
   sound(dimension, "random.explode", at, { volume: heavy ? 1.6 : 0.9, pitch: heavy ? 1.05 : 1.4 });
   sound(dimension, "dig.stone", at, { volume: heavy ? 3 : 2, pitch: 0.5 });
   sound(dimension, "random.anvil_land", at, { volume: heavy ? 0.8 : 0.5, pitch: 0.5 });
-  particle(dimension, "block", at, { block: broken.struck ?? "minecraft:cobblestone", count: heavy ? 60 : 36, spread: 0.6, speed: 0.25 });
-  particle(dimension, "poof", at, { count: heavy ? 26 : 14, spread: { x: 0.8, y: 0.4, z: 0.8 }, speed: 0.05 });
+  // (was getroffen wurde und die Brocken der Kugel selbst)
+  particle(dimension, "block", at, { block: broken.struck ?? "minecraft:cobblestone", count: heavy ? 70 : 40, spread: { x: 0.6, y: 0.5, z: 0.6 }, speed: 0.25 });
+  particle(dimension, "block", at, { block: "minecraft:cobblestone", count: heavy ? 30 : 16, spread: 0.4, speed: 0.3 });
+  particle(dimension, "poof", at, { count: heavy ? 30 : 16, spread: { x: 0.8, y: 0.4, z: 0.8 }, speed: 0.05 });
   particle(dimension, "campfire_cosy_smoke", { ...at, y: at.y + 0.3 }, { count: heavy ? 8 : 4, spread: { x: 0.8, y: 0.3, z: 0.8 }, speed: 0.01 });
   if (heavy || broken.n) particle(dimension, "explosion", at, { count: heavy ? 2 : 1, spread: 0.3 });
   quake(dimension, at, heavy ? 0.9 : 0.45, heavy ? 14 : 8, heavy ? 28 : 16);
@@ -190,7 +192,7 @@ export function ram(dimension, shot, head, dir, blow) {
     }
   }
   if (!struck) {
-    sound(dimension, "game.player.attack.nodamage", hit, { volume: 1, pitch: 0.5 });
+    sound(dimension, "SoundEvents.PLAYER_ATTACK_SWEEP", hit, { volume: 1, pitch: 0.5 });
     return { broke, struck };
   }
   sound(dimension, thud ?? "random.anvil_land", hit, { volume: thud ? 1.4 : 0.7, pitch: thud ? 0.7 : 0.45 });

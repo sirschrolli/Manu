@@ -333,7 +333,7 @@ function score(t, own, dimension, player, helm) {
     splinter(dimension, spot);
   }
   if (n === 3) {
-    sound(dimension, "game.player.attack.strong", spot, { volume: 1, pitch: 1.2 });
+    sound(dimension, "game.player.attack.critical", spot, { volume: 1 });
     particle(dimension, "crit", spot, { count: 18, spread: 0.3, speed: 0.3 });
   }
   hit(player, n === 0 ? "§c" : n === 3 ? "§6" : "§e", n === 0 ? "weak" : n === 1 ? "shield" : n === 3 ? "master" : helm ? "helm" : "broken");

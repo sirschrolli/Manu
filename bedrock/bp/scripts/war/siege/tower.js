@@ -96,7 +96,7 @@ export function lower(g, by) {
   }
   Object.assign(g, { bridgeGoal: found.angle, fall: 0, rest: found.rest, landing: found.spot, cross: 12, active: true });
   sound(dimension, "block.chain.break", h, { volume: 1.2, pitch: 0.55 });
-  sound(dimension, "random.door_open", h, { volume: 1.2, pitch: 0.5 });
+  sound(dimension, "open.wooden_trapdoor", h, { volume: 1.2, pitch: 0.5 });
   stir(g);
   return true;
 }
@@ -123,7 +123,7 @@ chores.push((g, now) => {
       if (g.bridge >= goal) slam(g);
     } else {
       g.bridge = Math.max(goal, g.bridge - 2.2);
-      if (!g.bridge) sound(g.entity.dimension, "random.door_close", hinge(g), { volume: 1.2, pitch: 0.5 }), g.active = false;
+      if (!g.bridge) sound(g.entity.dimension, "close.wooden_trapdoor", hinge(g), { volume: 1.2, pitch: 0.5 }), g.active = false;
       else if (now % 6 === 0) sound(g.entity.dimension, "crossbow.loading.middle", hinge(g), { volume: 0.7, pitch: 0.4 });
     }
     g.entity.setProperty("kingdomsatwar:bridge", g.bridge);

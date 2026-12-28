@@ -9,7 +9,7 @@ import { raise } from "../war/army/men.js";
 import { FOLLOW, HOLD } from "../war/army/types.js";
 import { path, reach, solve } from "../war/siege/aim.js";
 import { command, dismiss, man, soldiersOn } from "../war/siege/crew.js";
-import { dismantle, engineOf, loadFrom, muzzle, muzzleVelocity, ready, riders, share } from "../war/siege/engine.js";
+import { dismantle, engineOf, loadFrom, muzzle, muzzleVelocity, ready, riders, setShare, share } from "../war/siege/engine.js";
 import { breakable, ramHits } from "../war/siege/impacts.js";
 import { setUp } from "../war/siege/kits.js";
 import { inFlight } from "../war/siege/shots.js";
@@ -147,6 +147,14 @@ probe("Belagerung: Mannschaft", async ({ ok, equal, player, dimension, at, wait 
   dismiss(me, g);
   await wait(10);
   equal([soldiersOn(g).length, men[1].me.m, men[1].entity.getProperty("kingdomsatwar:rest")], [0, FOLLOW, 0], "Mannschaft abgezogen");
+  // eine beschädigte Waffe bessert der Belagerungsknecht mit dem Hammer aus: alle zehn Ticks ein Schlag, drei Hundertstel in zwei Sekunden
+  setShare(g, 0.5);
+  for (let i = 0; i < 30 && share(g) < 0.502; i++) await wait(10);
+  const before = share(g);
+  await wait(80);
+  const gained = share(g) - before;
+  say("ausgebessert", { von: before, um: gained });
+  ok(gained > 0.035 && gained < 0.08, `der Knecht bessert nicht richtig aus: ${gained.toFixed(3)} in vier Sekunden`);
   ballista.remove();
   // der Rammbock bricht ein Tor
   const ramEntity = setUp(dimension, { x: at.x - 5.5, y: at.y, z: at.z - 8.5 }, SIEGE.battering_ram, { owner: me.id });
