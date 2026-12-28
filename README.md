@@ -16,6 +16,7 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 > Zeichen ersetzt; Schwertwappen, Türen und Fenster zeigen keine Kreuze mehr. Dazu zwei Fehler weniger: Der Leibhieb des **Weltenfressers** fegt jetzt wirklich über die Bahn, die er anzeigt (bisher flog er
 > meist daran vorbei, weit hinaus ins Nichts), auch Biss und Weltenhunger kommen rechtzeitig an ihren Platz. Und wer einen wilden
 > Nautilus aus dem Eimer füttert, behält den Wassereimer. 1.1 und 1.1.1 vertragen sich miteinander (mit 1.1 sieht man nur den Rand nicht).
+> Alle **1380 Spieltests** bestanden.
 
 > **1.1 – Lange Jahreszeiten, Essen aus der Küche, Schloss am Fass.** Gewünscht: „Die Tage zwischen den Jahreszeiten sind viel zu
 > kurz“, „Schnee und Eis schmelzen nicht“, „alle Essens-Sachen über Kochblöcke“, „Fässer mit einem Schloss zuschließen“. Eine

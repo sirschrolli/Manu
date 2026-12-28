@@ -6,8 +6,9 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 ## Was geschickt ist
 - **Bedrock 1.0.13** (Commit bc6f4c92, Kennungen in `bedrock/tools/kaw/ids.json` festgehalten): dieselben Wünsche wie Java 1.1. Umzug von 1.0.12 auf zwei Weltsamen geprüft (je 139 gut, 0 schlecht), Tempo wie 1.0.12 (beim Rennen etwa ein Prozent langsamer).
   In den letzten Gesamtläufen gefunden und behoben: Der Weltenfresser flog bis zu 120 Blöcke hinaus und erstarrte dort, wo nichts tickt (`boss/welten/fresser.js`, Netz in `boss/core/home.js`: `numb`); Türen erfuhren nicht immer von ihrem Strom (`blocks/doors.js` sieht selbst nach).
-- **Java 1.1.1** (Commit e5f5d8da): andere Zeichen statt der Runen und Kreuze, dazu der Wassereimer beim Nautilus und der Weltenfresser, dessen Schweif sein gezeigtes Feld nur in 7 von 100 Fällen überstrich. Gebaut und geprüft von GitHub (`build.yml`, Lauf 52217162140,
-  1379 Proben), er lädt die JAR selbst von der Seite des Laufs: https://github.com/sirschrolli/Manu/actions/runs/52217162140
+- **Java 1.1.1** (Commit d5206276, 28.12. mittags; **ersetzt** den ersten Bau von 1.1.1 aus Lauf 52217162140, er wollte die Nummer behalten): der Siedlungsrand zum Bauplan (sein Wunsch von 12:50), andere Zeichen statt der Runen und Kreuze, der Wassereimer beim Nautilus,
+  der Weltenfresser. Gebaut und geprüft von GitHub (`build.yml`, Lauf 52293235490, 1380 Proben), er lädt die JAR selbst von der Seite des Laufs: https://github.com/sirschrolli/Manu/actions/runs/52293235490
+- **Noch nicht geschickt, fertig im Hauptzweig für Bedrock 1.0.14:** derselbe Siedlungsrand (`town/edge.js`, Commit dfcc3d21, Probe `siedlungsrand` 17/0 auf beiden Samen). Vor dem Ausliefern: `ausliefern.sh 1.0.14 bau|formeln|umzug …1.0.13.mcaddon|bereit`, Gesamtlauf.
 
 ## Was als Nächstes kommt
 1. Meldet er einen Fehler in 1.0.13 oder 1.1/1.1.1: sofort beheben.
