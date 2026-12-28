@@ -65,7 +65,8 @@ probe("Rätselkarte", async ({ ok, equal, player, dimension, at, wait }) => {
   for (const [i, clue] of hunt.clues.entries()) {
     const spot = { x: clue.x + 0.5, y: clue.y + 6, z: clue.z + 0.5 };
     anna.teleport(spot);
-    for (let k = 0; k < 60; k++) {
+    // (kommt das Land beim ersten Mal nicht an, versucht es der Bauhof nach zwanzig Sekunden noch einmal: world/load.js)
+    for (let k = 0; k < 220; k++) {
       await wait(5);
       try {
         if (near(clue, clue.mark === TREASURE ? "minecraft:chest" : STONE).length) break;
@@ -82,4 +83,4 @@ probe("Rätselkarte", async ({ ok, equal, player, dimension, at, wait }) => {
   }
   equal(heard, ["adventure/riddle_treasure"], "des Rätsels Lösung");
   equal((await read(anna)).now, undefined, "danach schweigt sie");
-}, { seconds: 90 });
+}, { seconds: 200 });

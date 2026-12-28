@@ -1,7 +1,9 @@
 // Was als Bauwerk aufgehoben ist (Rucksäcke, Taubenpost, Diebesgut: core/vault.js), kommt in jeder Welt wieder heraus – auch wenn eben der letzte Spieler daraus
 // fortging und wiederkommt: Dann gibt das Spiel das Land dort gerade frei, und `structureManager.place` stellt kein Wesen mehr hin, ohne Fehler.
 import { EnchantmentType, ItemStack, world } from "@minecraft/server";
+import { every, stop } from "../core/time.js";
 import { lock, unlock } from "../core/vault.js";
+import { cool } from "../dungeon/passage.js";
 import { finish, openPack } from "../hero/backpack.js";
 import { inside } from "../hero/pack_store.js";
 import { probe } from "./lib/probe.js";
@@ -11,6 +13,8 @@ const CARRIER = "kingdomsatwar:open_backpack", WORLDS = ["minecraft:overworld", 
 probe("Aufgehobenes nach dem Wiederkommen", async ({ equal, player, dimension: over, wait }) => {
   let { me } = await player(), silent = 0;
   const home = { ...me.location }, words = [];
+  // (wer in einer Dungeonwelt steht, aber in keinem Dungeon, den bringt der Schlund heim – hier soll er bleiben)
+  const stay = every(5, () => me.isValid && cool(me), "Probe: bleibt hier");
   for (const id of WORLDS) {
     const dimension = world.getDimension(id), at = { x: 4008.5, y: 101, z: 4008.5 }, area = `aufheben_${id.split(":")[1]}`, name = `kaw:probe_${id.split(":")[1]}`;
     await world.tickingAreaManager.createTickingArea(area, { dimension, from: { x: 4000, y: 0, z: 4000 }, to: { x: 4015, y: 0, z: 4015 } });
@@ -55,5 +59,6 @@ probe("Aufgehobenes nach dem Wiederkommen", async ({ equal, player, dimension: o
     await wait(20);
     world.tickingAreaManager.removeTickingArea(area);
   }
+  stop(stay);
   console.warn(`[KAW] Aufgehobenes: In ${silent} von ${WORLDS.length} Welten stellte „place“ nach dem Wiederkommen nichts mehr hin (${words.join(", ") || "–"})`);
 }, { seconds: 120 });

@@ -77,7 +77,11 @@ probe("Minen: nichts bleibt", async ({ ok, wait }) => {
     ok(dirty.most <= 25, `${name}: ein Schritt dauerte ${dirty.most} ms`);
     // (Spinnweben ohne jedes Holz: die Höhle einer unserer Spinnen)
     const webs = Object.keys(before).every(id => id === "web");
-    ok(webs || (!after.rail && !after.oak_fence && !after.dark_oak_fence && total(after) * 100 <= total(before)), `${name}: übrig blieb ${JSON.stringify(after)}`);
+    if (!ok(webs || (!after.rail && !after.oak_fence && !after.dark_oak_fence && total(after) * 100 <= total(before)), `${name}: übrig blieb ${JSON.stringify(after)}`)) {
+      const outside = k => ((x, y, z) => !own.some(b => x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1))(...k.split(" ").map(Number));
+      const rest = [...await run(spots(d, box, -64, top), wait)].filter(([k]) => outside(k));
+      console.warn(`[KAW] MINEN ${name}, Reste: ${rest.slice(0, 12).map(([k, id]) => `${id.replace("minecraft:", "")} ${k}`).join(", ")}; unsere Kästen: ${own.map(b => `${b.x0}…${b.x1}/${b.z0}…${b.z1}`).join(", ")}`);
+    }
     hold.on = false;
     const left = await settled(d, box, wait);
     ok(!left, `${name}: ${left} Merksteine warten noch`);
@@ -114,12 +118,14 @@ probe("Minen: Unseres bleibt stehen", async ({ ok, wait }) => {
     await load("unseres", all);
     await wait(80);
     // (an der Oberfläche weiß erst das Verzeichnis, wie hoch es steht: Darunter darf eine Mine verschwinden)
-    const y = found.y ?? placesNear(d, { x: found.x, z: found.z }, 60, found.kind)[0]?.y, low = (y ?? 60) + (spec.parts ?? [spec]).reduce((m, p) => Math.min(m, p.box[1]), 0);
-    const before = await run(spots(d, box, Math.max(-64, low), 140), wait), chunks = tally.chunks;
+    const y = found.y ?? placesNear(d, { x: found.x, z: found.z }, 60, found.kind)[0]?.y, parts = spec.parts ?? [spec], low = Math.max(-64, (y ?? 60) + parts.reduce((m, p) => Math.min(m, p.box[1]), 0));
+    // (… und über einem Bauwerk der Tiefe auch)
+    const high = y === undefined ? 140 : Math.min(140, y + parts.reduce((m, p) => Math.max(m, p.box[4]), 0));
+    const before = await run(spots(d, box, low, high), wait), chunks = tally.chunks;
     hold.on = false;
     const left = await settled(d, all, wait);
     await wait(20);
-    const after = await run(spots(d, box, Math.max(-64, low), 140), wait), lost = [...before].filter(([k, id]) => after.get(k) !== id);
+    const after = await run(spots(d, box, low, high), wait), lost = [...before].filter(([k, id]) => after.get(k) !== id);
     if (before.size) seen++;
     console.warn(`[KAW] MINEN ${found.kind}/${found.variant} bei ${found.x} ${y} ${found.z}: ${before.size} Stellen, davon fort ${lost.length}, ${tally.chunks - chunks} Chunks`);
     ok(!left && !lost.length, `${found.kind}: ${lost.length} von ${before.size} fort, etwa ${lost.slice(0, 3).map(([k, id]) => `${id} ${k}`).join(", ")}; ${left} Merksteine warten`);

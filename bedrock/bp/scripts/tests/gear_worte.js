@@ -216,25 +216,25 @@ probe("gear_worte_ruestung", async ({ ok, player, dimension, at, wait }) => {
   await s.reset();
   // Endermen bleiben ruhig (angestarrt wird im Leeren niemand wütend; darum ein Hieb, den wir ihn vergessen lassen)
   set("voidwalker");
-  // (Endermänner springen, wohin sie wollen, auch in Land, das nicht geladen ist)
-  let man;
-  for (let i = 0; i < 6 && !man?.isValid; i++) {
-    man = dimension.spawnEntity("minecraft:enderman", s.spot(5));
+  // (Endermänner springen, wohin sie wollen, auch in Land, das nicht geladen ist, und im Regen jeder: Dann zählt der Versuch nicht)
+  dimension.setWeather("Clear", 6000);
+  let angry, calm;
+  for (let i = 0; i < 10 && calm === undefined; i++) {
+    const man = dimension.spawnEntity("minecraft:enderman", s.spot(5));
     await wait(4);
-  }
-  if (man.isValid) man.applyDamage(1, { cause: "entityAttack", damagingEntity: me });
-  await wait(8);
-  const angry = man.isValid && man.target?.id === me.id;
-  provoked.delete(man.id);
-  // (wieder zornig, diesmal nur, weil wir ihn ansehen)
-  if (man.isValid) {
+    if (man.isValid) man.applyDamage(1, { cause: "entityAttack", damagingEntity: me });
+    await wait(8);
+    if (!man.isValid) continue;
+    angry = man.target?.id === me.id;
+    provoked.delete(man.id);
+    // (wieder zornig, diesmal nur, weil wir ihn ansehen)
     await s.face(man.getHeadLocation());
-    man.triggerEvent("minecraft:become_angry");
+    if (man.isValid) man.triggerEvent("minecraft:become_angry");
+    await wait(14);
+    if (man.isValid) calm = man.target?.id !== me.id;
   }
-  await wait(14);
-  const calm = man.isValid && man.target?.id !== me.id;
   say("Enderman wütend", angry, "danach ruhig", calm);
-  ok(calm, "Leerwandler: Der Enderman bleibt wütend");
+  ok(calm, `Leerwandler: ${calm === undefined ? "Kein Enderman blieb lange genug" : "Der Enderman bleibt wütend"}`);
   await s.reset();
   // Glutwurm: Wer dich trifft, fängt Feuer; Zeitwächter: gerät ins Stocken
   set("ember_scale");
