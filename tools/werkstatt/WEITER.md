@@ -10,6 +10,8 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 - **Bedrock 1.0.13** (Commit bc6f4c92): dieselben Wünsche wie Java 1.1.
 - **Java 1.1.1** (Commit d5206276, 28.12. mittags; **ersetzt** den ersten Bau von 1.1.1 aus Lauf 52217162140, er wollte die Nummer behalten): der Siedlungsrand zum Bauplan (sein Wunsch von 12:50), andere Zeichen statt der Runen und Kreuze, der Wassereimer beim Nautilus,
   der Weltenfresser. Gebaut und geprüft von GitHub (`build.yml`, Lauf 52293235490, 1380 Proben), er lädt die JAR selbst von der Seite des Laufs: https://github.com/sirschrolli/Manu/actions/runs/52293235490
+- **Noch nicht geschickt, fertig im Hauptzweig für Bedrock 1.0.15** (erst schicken, wenn mehr zusammenkommt oder er einen Fehler meldet): Die Rätselkarte sucht nie länger als 45 Sekunden (`story/riddle.js`, Commit 6f08c88c, Probe `raetsel` grün auf den Samen 7, 11 und 4711).
+  Vorher brach die Suche wortlos ab, wenn das Land an einer Stelle nicht ankam. Er weiß davon.
 
 ## Was als Nächstes kommt
 1. Meldet er einen Fehler in 1.0.14 oder 1.1.1: sofort beheben.
@@ -24,6 +26,9 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 **Letzte Läufe vor 1.0.14 (28.12.):** abnG (Samen 7, alles): 835 Proben, 13.704 Prüfungen gut, 3 rot. abnH (Samen 4711, Bosse, Blöcke, Bauhof, Siedlungsrand, Küche): 173 Proben, 3.641 gut, 2 rot. Jedes Rot nachgesehen: `tiefe_zu_zweit` war echt (zwei Kobolde für zwei Freunde; behoben,
 gezielt nachgestellt, auf beiden Samen grün). `elf_chronik`, `town_jobs`, `Rätselkarte` und einmal `elf_spiegelschild` lagen an der Probe und sind gerichtet; der Chorusgarten braucht Samen 7. Formeln 416 von 416, `check.py` 0 Fehler, Umzug von 1.0.13 je 139 gut.
 **Merksatz:** Ein Probenspieler lädt kein Land. Wer ihn irgendwohin schickt, braucht `awake(me)` aus `tests/lib/wach.js`, sonst sieht er nur, was vom Bauen zufällig noch geladen ist.
+
+**Speicher der Skripte (28.12., Stand 1.0.14, `speicher,waechst,dauerlauf` und `speicher_rest,dauerlauf`, vier Spieler wandern 20 Minuten durch neues Land):** belegt anfangs 52 MB, höchstens 76 MB, gewarnt wird ab 100, die Welt schließt bei 250. Was wirklich gebraucht wird, wächst kaum:
+aufgeräumt 40,3 MB nach 5 Minuten, 41,1 und 41,7 MB nach 17,5 Minuten. Der Rest ist Abfall, den die Maschine erst später wegräumt. Kein Schritt über 100 ms.
 
 ## Der Nutzer
 Spricht Deutsch, liest am Handy, spielt auf PS5 über einen Realm mit Tastatur und Maus, Freunde auch mit Tastatur. Letzte Worte: 28.12., 15:30 „Dann mach mit der Bedrock weiter“ (darauf kam 1.0.14). Offene Bitten an ihn: Wie schwer fühlen sich Angeln, Kochen,
