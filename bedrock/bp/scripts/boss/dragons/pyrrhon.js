@@ -60,7 +60,10 @@ const tornado = attack({
         if (d < REACH && t % 10 === 0) boss.hit([e], { damage: 5 * power, afflict: burn(4) });
       }
     }
-    if (t === 150) for (const whirl of list) boss.sound("FIRE_EXTINGUISH", 2, 0.6, whirl.at);
+    if (t === 150) for (const whirl of list) {
+      boss.sound("FIRE_EXTINGUISH", 2, 0.6, whirl.at);
+      fx.spatter(boss.dimension, { ...whirl.at, y: whirl.at.y + 0.5 }, 12, 0.8);
+    }
   },
 });
 
@@ -101,6 +104,7 @@ const fissures = attack({
         crack.push(at);
         if (step % 3 === i % 3) fx.burst(dimension, "flame", { ...at, y: at.y + 0.2 }, { n: 4, radius: 0.35, speed: 0.5, lift: 1.5 });
         if (step % 6 === i % 6) fx.burst(dimension, "smoke", { ...at, y: at.y + 0.3 }, { n: 2, radius: 0.3, speed: 0.3, lift: 0.8, size: 0.5 });
+        if (step % 4 === i % 4) fx.spatter(dimension, at, 2, 0.3);
       });
       if (step % 4 === 0) boss.sound("LAVA_POP", 3, 0.6);
     }
@@ -203,7 +207,7 @@ defineBoss("kingdomsatwar:fire_dragon_boss", dragon("fire", {
           fx.burst(dimension, "smoke", { ...home, y: home.y + 1 }, { n: 8, radius: 3, speed: 0.8, size: 0.8, ticks: 30 });
           boss.sound("LAVA_POP", 3, 0.5, home);
           boss.sound("LAVA_AMBIENT", 3, 0.6, home);
-        }
+        } else if (t % 8 === 4) fx.spatter(dimension, { ...home, y: home.y + 0.2 }, 10, 4.5);
         if (t === 30) boss.say("ambient", 5, 0.95);
         return;
       }
@@ -211,6 +215,7 @@ defineBoss("kingdomsatwar:fire_dragon_boss", dragon("fire", {
         boss.sound("GENERIC_EXPLODE", 5, 0.5, home);
         fx.blast(dimension, { ...home, y: home.y + 1 }, true);
         fx.column(dimension, "fire", home, 3, 6, { n: 80, up: 9, size: 0.8, ticks: 26 });
+        fx.spatter(dimension, { ...home, y: home.y + 2 }, 60, 3.5);
       }
       if (t < 125) {
         if (t % 3 === 0) fx.burst(dimension, "flame", { ...boss.pos, y: boss.pos.y + 2 }, { n: 16, radius: 3.5, speed: 1.4, lift: 2 });

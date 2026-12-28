@@ -10,23 +10,23 @@ import { late } from "../../core/lag.js";
 import { every, guard, report } from "../../core/time.js";
 import { dist } from "../../core/vec.js";
 import { AFFLICT, isPlayer, middle, midst, stands } from "./foes.js";
-import { blast, burst, flat, sound } from "./fx.js";
+import { blast, burst, flat, sound, spatter } from "./fx.js";
 import { groundY, unit } from "./space.js";
 import { placeFor } from "./temp.js";
 
 /**
  * Größe, Wirkungskreis, Dauer der Wirkung in Sekunden, fällt es (Blöcke je Tick²), Funken der Spur, Klang, Stoß. `direct`: trifft nur den, den es berührt;
- * `look`: Nummer der Gestalt (KINDS in tools/kaw/bossshots.py); `least`: so viel des Schadens bleibt am Rand (Anteil). `guided`: `guide(shot)` lenkt es (`shot.v`), `returns`: Ein Schlag wirft es zurück auf den Boss.
+ * `look`: Nummer der Gestalt (KINDS in tools/kaw/bossshots.py); `chips`: Farbe der Splitter, in die es zerspringt (Eis, Tuffstein); `least`: so viel des Schadens bleibt am Rand (Anteil). `guided`: `guide(shot)` lenkt es (`shot.v`), `returns`: Ein Schlag wirft es zurück auf den Boss.
  */
 export const KINDS = {
   fireball: { look: 2, size: 1, radius: 3, seconds: 4, trail: "flame", hit: AFFLICT.burn, sound: ["GENERIC_EXPLODE", 1.6, 0.8], big: false },
   meteor: { look: 3, size: 2.2, radius: 4.2, seconds: 5, falls: 0.04, cause: "entityAttack", trail: "flame", hit: AFFLICT.burn, sound: ["GENERIC_EXPLODE", 3, 0.8], big: true },
-  ice_spear: { look: 0, size: 1, radius: 2.6, seconds: 4, trail: "frost", hit: AFFLICT.freeze, sound: ["GLASS_BREAK", 1.6, 0.7] },
-  icicle: { look: 1, size: 1.3, radius: 3, seconds: 4, falls: 0.04, cause: "entityAttack", trail: "frost", hit: AFFLICT.freeze, sound: ["GLASS_BREAK", 1.6, 0.7] },
+  ice_spear: { look: 0, size: 1, radius: 2.6, seconds: 4, trail: "frost", chips: 0x9cc3f8, hit: AFFLICT.freeze, sound: ["GLASS_BREAK", 1.6, 0.7] },
+  icicle: { look: 1, size: 1.3, radius: 3, seconds: 4, falls: 0.04, cause: "entityAttack", trail: "frost", chips: 0x9cc3f8, hit: AFFLICT.freeze, sound: ["GLASS_BREAK", 1.6, 0.7] },
   thorn: { look: 4, size: 0.8, radius: 2.4, seconds: 5, trail: "spore", hit: AFFLICT.poison, sound: ["SWEET_BERRY_BUSH_BREAK", 1.6, 0.8] },
   seed: { look: 5, size: 1, radius: 2.8, seconds: 4, falls: 0.04, trail: "spore", hit: AFFLICT.poison, sound: ["ROOTED_DIRT_BREAK", 1.6, 0.6], brambles: true },
-  boulder: { look: 6, size: 2.2, radius: 4, seconds: 0, falls: 0.05, cause: "entityAttack", trail: "dust", sound: ["GENERIC_EXPLODE", 3, 0.5], push: 1.4, big: true },
-  rolling: { look: 7, size: 2, radius: 3, seconds: 0, rolls: true, life: 90, trail: "dust", sound: ["GENERIC_EXPLODE", 3, 0.5], push: 1.4 },
+  boulder: { look: 6, size: 2.2, radius: 4, seconds: 0, falls: 0.05, cause: "entityAttack", trail: "dust", chips: 0x74756e, sound: ["GENERIC_EXPLODE", 3, 0.5], push: 1.4, big: true },
+  rolling: { look: 7, size: 2, radius: 3, seconds: 0, rolls: true, life: 90, trail: "dust", chips: 0x74756e, sound: ["GENERIC_EXPLODE", 3, 0.5], push: 1.4 },
   spark: { look: 8, size: 1.1, radius: 3.2, seconds: 2, trail: "spark", hit: AFFLICT.stun, sound: ["LIGHTNING_BOLT_IMPACT", 1.6, 1.2] },
   bubble: { look: 9, size: 1.5, radius: 3.2, seconds: 4, cause: "entityAttack", trail: "water", hit: AFFLICT.soak, sound: ["GENERIC_SPLASH", 1.6, 0.6], push: 1 },
   soul_bolt: { look: 10, size: 1.1, radius: 3, seconds: 3, trail: "shadow", hit: AFFLICT.wither, sound: ["SCULK_SHRIEKER_SHRIEK", 1.2, 1.4] },
@@ -98,7 +98,14 @@ export function explode(shot, at, touched) {
   if (kind.burst) kind.burst(shot, at);
   else {
     if (kind.big || kind.hit === AFFLICT.burn) blast(dimension, at);
-    burst(dimension, kind.trail, at, { n: 26, radius: r * 0.3, speed: 5, size: 0.4, ticks: 18 });
+    const stone = kind.trail === "dust";
+    burst(dimension, kind.trail, at, { n: 26, radius: r * 0.3, speed: 5, size: 0.4, ticks: 18, color: stone ? kind.chips : undefined });
+    if (kind.trail === "flame") spatter(dimension, at, 12, r * 0.3);
+    else if (stone) burst(dimension, "dust", at, { n: 12, radius: r * 0.45, speed: 1.2, size: 0.85, ticks: 24 });
+    else if (kind.chips !== undefined) {
+      burst(dimension, "dust", at, { n: 20, radius: r * 0.3, speed: 5, color: kind.chips });
+      burst(dimension, "snow", at, { n: 14, radius: r * 0.4, speed: 1.6, lift: -2, size: 0.2, ticks: 26 });
+    }
     flat(dimension, "glow", at, r * 0.4, r, 8, { color: 0xffffff, alpha: 0.35 });
     if (kind.brambles) brambles(dimension, at);
   }
@@ -153,7 +160,7 @@ every(1, () => {
     if (!kind.rolls) shot.at = at;                      // es fliegt mit der Bewegung des Spiels, so gleitet es auf jedem Bildschirm
     if (shot.steered && !guide(shot)) continue;
     const rare = flying.size > 8 ? 4 : 2;                 // viele zugleich: Jedes zieht eine dünnere Spur
-    if (kind.trail && (shot.age + shot.odd) % rare === 0) burst(boss.dimension, kind.trail, shot.at, { n: kind.size > 1.5 ? 4 : 2, radius: kind.size * 0.35, speed: 0.4, size: kind.size * 0.3, ticks: 8 + rare * 2 });
+    if (kind.trail && (shot.age + shot.odd) % rare === 0) burst(boss.dimension, kind.trail, shot.at, { n: kind.size > 1.5 ? 4 : 2, radius: kind.size * 0.35, speed: 0.4, size: kind.size * 0.3, ticks: 8 + rare * 2, color: kind.trail === "dust" ? kind.chips : undefined });
     kind.fly?.(shot);
   }
 }, "Geschosse der Bosse");

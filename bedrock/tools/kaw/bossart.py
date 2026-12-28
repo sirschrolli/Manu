@@ -11,7 +11,7 @@ from PIL import Image
 from .common import MOD
 
 #: Reihen von boss_small (in dieser Reihenfolge auch in boss/core/fx.js: SPRITES)
-SPRITES = ["flame", "frost", "spark", "spore", "dust", "water", "shadow", "smoke", "fire", "glow", "cloud", "leaf", "snow", "star", "drop", "pixel", "lick", "crumb", "soul", "splash", "bubble", "gust"]
+SPRITES = ["flame", "frost", "spark", "spore", "dust", "water", "shadow", "smoke", "fire", "glow", "cloud", "leaf", "snow", "star", "drop", "pixel", "lick", "crumb", "soul", "splash", "bubble", "gust", "ember"]
 #: Felder von boss_shapes (in boss/core/fx.js: SHAPES)
 SHAPES = ["ring", "fill", "glow", "swirl", "wave", "cracks", "circle", "disk", "pillar", "bolt", "bolt2", "spike", "crystal", "vine", "fist", "coral"]
 JAVA = {"flame": "boss_flame", "frost": "boss_frost", "spark": "boss_spark", "spore": "boss_spore", "dust": "boss_dust", "water": "boss_water", "shadow": "boss_shadow", "smoke": "vent_smoke"}
@@ -89,6 +89,10 @@ def small(ctx) -> Image.Image:
                 far, dots = np.abs(r - (0.42 + 0.3 * t)), np.abs((np.arctan2(y, x) / (np.pi / 3) + 0.25) % 1 - 0.5) > 0.3
                 glint = np.hypot(x + 0.24 + 0.08 * t, y + 0.24 + 0.08 * t) < 0.15
                 tile = _image(_white((far < 0.09) * dots * 0.9 if i == 7 else np.maximum((far < 0.075) * 0.95, glint * 1.0)) * np.array([0.78, 0.93, 1.0, 1.0]))
+            elif name == "ember":                      # Glutspritzer (LAVA): ein Klümpchen, innen gelb, am Rand dunkle Schlacke; es wird im Flug kleiner
+                far = np.maximum(np.maximum(np.abs(x), np.abs(y)), (np.abs(x) + np.abs(y)) * 0.72) / (0.72 * (1 - 0.72 * t * t))
+                glut = np.dstack([np.interp(far, [0.2, 0.6, 1], k) for k in ((1.0, 1.0, 0.45), (0.93, 0.5, 0.1), (0.5, 0.08, 0.03))] + [(far < 1) * 1.0])
+                tile = _image(glut)
             elif name == "gust":                       # Windstoß (SMALL_GUST): zwei Bögen, die sich umeinander drehen, weiter werden und vergehen
                 fine = (np.arange(64) + 0.5) / 32 - 1
                 u, v = np.meshgrid(fine, fine)

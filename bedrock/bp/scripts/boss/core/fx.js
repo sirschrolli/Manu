@@ -4,7 +4,7 @@
 //
 //   burst(dim, "flame", at, { n: 20, radius: 1, speed: 4 })          Wolke
 //   spray(dim, "flame", from, dir, { speed: 18, spread: 2 })          Odem
-//   ring / disc / sector / column / helix / line                      Formen aus Funken
+//   ring / disc / sector / column / helix / line                      Formen aus Funken; spatter(dim, at, n, radius): Glut spritzt hoch und fällt
 //   beam(dim, from, to, { wide, color, ticks })                       klare Linie: Laser, Faden, Blitz
 //   circle(dim, at, radius, ticks, { color })                         Warnkreis: füllt sich, bis es einschlägt
 //   fan(dim, at, dir, half, radius, ticks, { color })                 Fächer am Boden: So weit reicht der Hieb
@@ -28,7 +28,7 @@ import { later } from "../../core/time.js";
 import { dist } from "../../core/vec.js";
 
 /** Reihen und Felder der Bilder (wie in tools/kaw/bossart.py). */
-export const SPRITES = ["flame", "frost", "spark", "spore", "dust", "water", "shadow", "smoke", "fire", "glow", "cloud", "leaf", "snow", "star", "drop", "pixel", "lick", "crumb", "soul", "splash", "bubble", "gust"];
+export const SPRITES = ["flame", "frost", "spark", "spore", "dust", "water", "shadow", "smoke", "fire", "glow", "cloud", "leaf", "snow", "star", "drop", "pixel", "lick", "crumb", "soul", "splash", "bubble", "gust", "ember"];
 export const SHAPES = ["ring", "fill", "glow", "swirl", "wave", "cracks", "circle", "disk", "pillar", "bolt", "bolt2", "spike", "crystal", "vine", "fist", "coral"];
 /** Farben der Elemente (wie DragonType und FuryElement). */
 export const COLORS = {
@@ -216,7 +216,7 @@ function round(dimension, sprite, at, { n, r0, r1 = r0, grow = 0, a0 = 0, span =
   const [row, tone, end] = look(sprite, color, glow, dimension, at, size);
   signs.heard?.(span < 360 ? "ausschnitt" : "funken", at, r1 + grow * ticks / 20, ticks);
   // (Brocken springen auf und fallen; ein Spritzer besteht aus mehreren Tropfen und braucht darum mehr Platz)
-  const hops = row === CRUMB ? { up: up + 2.6, fall: FALL, size: Math.min(size, 0.3) * 0.7 } : { up, fall: 0, size: row === SPLASH ? Math.max(size, 0.32) : size };
+  const hops = row === CRUMB ? { up: up + 2.6, fall: FALL, size: Math.min(size, 0.3) * 0.7 } : { up, fall: sprite === "ember" ? 12 : 0, size: row === SPLASH ? Math.max(size, 0.32) : size };
   spawn(dimension, "ring" + end, at, tone, { row, n: few(n, dimension, at, ticks, span < 360), r0, r1, grow, a0, span, spin, height, ...hops, life: ticks / 20 });
 }
 
@@ -224,6 +224,8 @@ function round(dimension, sprite, at, { n, r0, r1 = r0, grow = 0, a0 = 0, span =
 export const ring = (dimension, sprite, at, radius, { n = radius * 6 + 6, ...more } = {}) => round(dimension, sprite, at, { n, r0: radius, ...more });
 /** Gefüllte Scheibe. */
 export const disc = (dimension, sprite, at, radius, { n = radius * radius * 1.6 + 4, ...more } = {}) => round(dimension, sprite, at, { n, r0: 0, r1: radius, ...more });
+/** Glut, die hochspritzt und in Bögen fällt (LAVA). */
+export const spatter = (dimension, at, n = 10, radius = 0.6) => disc(dimension, "ember", at, radius, { n, up: 5.5, size: 0.24, ticks: 22, glow: true });
 /** Kreisausschnitt: Winkel wie Math.atan2(z, x), im Bogenmaß. */
 export const sector = (dimension, sprite, at, from, to, r0, r1, { n = 18, ...more } = {}) =>
   round(dimension, sprite, at, { n, r0, r1, a0: from * 180 / Math.PI, span: (to - from) * 180 / Math.PI, ...more });

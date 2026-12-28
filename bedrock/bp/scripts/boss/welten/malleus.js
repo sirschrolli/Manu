@@ -18,6 +18,7 @@ const hammer = (boss, far = 2.2, pitch = 0.9) => {
   boss.shake(24, 0.45, 10);
   fx.blast(boss.dimension, at);
   fx.burst(boss.dimension, "flame", at, { n: 20, radius: 0.6, speed: 4, lift: 4, size: 0.35 });
+  fx.spatter(boss.dimension, at, 16, 0.8);
 };
 
 /** Speerstoß: drei schnelle Stöße, gut fünf Blöcke weit – jeder setzt in Brand. */
@@ -61,6 +62,7 @@ const sparks = attack({
     if (i % 12 === 10) boss.say("sparks", 2.5, rand(0.9, 1.1));
     if (i % 2 === 0) fx.spray(boss.dimension, "spark", from, { x: f.x, y: -0.12, z: f.z }, { n: 8, speed: 13, spread: 5, size: 0.3, ticks: 14, lift: -4, color: 0xffc060 });
     if (i % 4 === 0) fx.spray(boss.dimension, "flame", from, { x: f.x, y: -0.1, z: f.z }, { n: 7, speed: 11, spread: 4.4, size: 0.45, ticks: 14 });
+    if (i % 4 === 2) fx.spray(boss.dimension, "ember", from, { x: f.x, y: 0.15, z: f.z }, { n: 5, speed: 10, spread: 3.6, size: 0.2, ticks: 20, lift: -11, glow: true });
     if (i % 3) return;
     boss.hit(boss.around(boss.pos, 8.8, 3).filter(stands(l => boss.angleTo(l) <= 36 || flat(l, boss.pos) < 0.6)), { damage: glows(boss, 3, 4), afflict: burn(3) });
   },
@@ -92,6 +94,7 @@ const call = attack({
     for (const side of [-1, 1]) {
       const at = boss.ground(boss.point(side * 3, 0.5, 0.6), 2, 5);
       fx.column(boss.dimension, "flame", at, 0.6, 2.2, { n: 24, up: 2 });
+      fx.spatter(boss.dimension, at, 10);
       fx.burst(boss.dimension, "smoke", { ...at, y: at.y + 1 }, { n: 8, radius: 0.4, speed: 0.8, size: 0.5 });
       boss.summon("minecraft:wither_skeleton", at);
     }
@@ -212,6 +215,7 @@ const stoke = attack({
     boss.pose("stoked");
     boss.shake(32, 0.6, 16);
     for (const r of [1.5, 3, 4.5]) fx.ring(boss.dimension, "fire", { ...boss.pos, y: boss.pos.y + 0.2 }, r, { n: 22, up: 3, ticks: 18, size: 0.5 });
+    fx.spatter(boss.dimension, { ...boss.pos, y: boss.pos.y + 0.5 }, 30, 1.8);
     boss.hit(boss.around(boss.pos, 5.2, 3), { damage: 6, push: [1, 0.5], afflict: burn(5) });
   },
 });
@@ -232,6 +236,7 @@ defineBoss("kingdomsatwar:glutschmied", {
     if (age % 10 === 0) shine(boss, hot(boss) && boss.attack?.name !== "stoke");
     if (state === "sleep") return forges(boss);
     if (age % (hot(boss) ? 5 : 12) === 0) fx.burst(dimension, "flame", { ...boss.center, y: boss.pos.y + 2.4 }, { n: 2, radius: 0.7, speed: 0.4, lift: 1.4, size: 0.3 });
+    if (age % 30 === 0) fx.spatter(dimension, { ...boss.center, y: boss.pos.y + 2.4 }, 2);
     if (state !== "fight") return;
     // weißglühend: Wer ihm zu nahe kommt, verbrennt
     if (hot(boss) && age % 20 === 0) {
@@ -262,6 +267,7 @@ defineBoss("kingdomsatwar:glutschmied", {
       boss.say("roar", 4, 1);
       boss.shake(48, 0.6, 24);
       fx.burst(boss.dimension, "flame", { ...boss.pos, y: boss.pos.y + 3.4 }, { n: 50, radius: 0.8, speed: 3, lift: 2 });
+      fx.spatter(boss.dimension, boss.center, 20, 1);
     },
   },
   slumber: { ticks: 30 },
@@ -272,6 +278,7 @@ defineBoss("kingdomsatwar:glutschmied", {
       if (i === 1) {
         boss.say("death", 4, 1);
         fx.burst(dimension, "flame", center, { n: 70, radius: 1.2, speed: 4, lift: 1 });
+        fx.spatter(dimension, center, 40, 1.3);
       }
       if (i % 4 === 0) fx.burst(dimension, i % 8 ? "smoke" : "flame", center, { n: 10, radius: 0.7, speed: 0.9, lift: 1.2, size: 0.5, ticks: 24 });
       if (i === 30) boss.sound("FIRE_EXTINGUISH", 3, 0.5);
@@ -279,6 +286,7 @@ defineBoss("kingdomsatwar:glutschmied", {
         boss.sound("BASALT_BREAK", 3, 0.5);
         fx.burst(dimension, "dust", center, { n: 60, radius: 0.9, speed: 4, color: 0x5a5450 });
         fx.burst(dimension, "smoke", center, { n: 30, radius: 0.8, speed: 1.6, size: 0.7, ticks: 30 });
+        fx.spatter(dimension, center, 24, 0.9);
       }
     },
   },
@@ -293,6 +301,7 @@ function forges(boss) {
   if (beat >= 13 && beat < 17) {
     boss.sound("kingdomsatwar:entity.glutschmied.clang", 1.8, rand(0.92, 1.08), top);
     fx.burst(dimension, "spark", top, { n: 10, radius: 0.2, speed: 3, lift: 3, size: 0.25, color: 0xffb050 });
+    fx.spatter(dimension, top, 4, 0.25);
   }
   if (age % (BEAT * 5) < 4) {
     boss.sound("LAVA_EXTINGUISH", 0.6, 1.4, top);

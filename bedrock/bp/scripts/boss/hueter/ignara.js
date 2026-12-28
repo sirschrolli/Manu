@@ -18,6 +18,7 @@ const ground = (boss, p) => ({ x: p.x, y: floorOf(boss), z: p.z });
 /** Eine Säule aus Feuer bricht aus dem Boden. */
 const column = (boss, at, radius, height = 6) => {
   fx.pillar(boss.dimension, at, radius, height, 18, FLAME);
+  fx.spatter(boss.dimension, { ...at, y: at.y + 0.3 }, 8, 0.8);
   sparks(boss, FIRE, { ...at, y: at.y + 0.4 }, { n: 16, radius: radius * 0.6, speed: 4, lift: 3 });
 };
 /** Sie schwebt um ihr Ziel, gut fünf Blöcke Abstand, und nie aus dem Heiligtum hinaus. */
@@ -114,6 +115,7 @@ guardian("ignara", {
       boss.shake(36, 0.8, 18);
       sparks(boss, FIRE, boss.center, { n: 90, radius: 1.4, speed: 9, size: 0.6, ticks: 24 });
       sparks(boss, { sprite: "star", color: 0xffe0a0 }, boss.center, { n: 40, radius: 1, speed: 6 });
+      fx.spatter(boss.dimension, boss.center, 30, 1.5);
       fx.wave(boss.dimension, ground(boss, boss.pos), 1, 7, 12, { color: FLAME, sprite: "flame" });
       boss.hit(boss.around(boss.pos, 7, 7), { damage: 10, push: [1.2, 0.6], afflict: burn(6) });
     },
@@ -171,6 +173,7 @@ guardian("ignara", {
         if (t !== 18 && !(t === 30 && wild(boss))) return;
         play(boss, say("wave", 3.5, t === 18 ? 0.9 : 1.05));
         boss.shake(28, 0.5, 12);
+        fx.spatter(boss.dimension, ground(boss, boss.pos), 18, 1);
         ripple(boss, ground(boss, boss.pos), { r0: 1.5, r1: 15.8, speed: 0.55, damage: more(boss, 9, 2), push: [0.5, 0.7], color: FLAME, sprite: "flame", afflict: burn(4) });
       },
     }),
@@ -289,6 +292,7 @@ guardian("ignara", {
       sparks(boss, { sprite: "smoke", color: 0x4a4440 }, boss.center, { n: 90, radius: 1.2, speed: 3, size: 0.7, ticks: 34 });
       sparks(boss, FIRE, boss.center, { n: 60, radius: 1, speed: 6, lift: -2 });
       sparks(boss, { sprite: "star", color: 0xffc070 }, boss.center, { n: 30, radius: 0.8, speed: 7 });
+      fx.spatter(boss.dimension, boss.center, 30, 1);
     },
   },
 });
