@@ -429,18 +429,19 @@ def key() -> Canvas:
 
 
 def sword() -> Canvas:
-    """Ein aufrechtes Schwert mit der Spitze nach oben."""
-    c = Canvas()
-    c.poly([(9.0, 25.0), (9.0, 9.0), (10.0, 6.0), (11.0, 9.0), (11.0, 25.0)])
-    c.poly([(5.0, 25.0), (15.0, 25.0), (14.4, 26.6), (5.6, 26.6)])
-    c.ellipse(5.0, 25.8, 0.9, 0.9)
-    c.ellipse(15.0, 25.8, 0.9, 0.9)
-    c.rect(9.3, 26.6, 10.7, 31.0)
-    c.ellipse(10.0, 31.8, 1.4, 1.3)
-    # Hohlkehle und Wicklung
-    c.line([(10.0, 9.4), (10.0, 24.2)], 0.45, "detail")
-    for y in (27.6, 28.8, 30.0):
-        c.line([(9.3, y), (10.7, y + 0.4)], 0.4, "detail")
+    """Ein schräges Schwert, die Spitze rechts oben (aufrecht läse es sich als umgekehrtes Kreuz)."""
+    c, turn = Canvas(), math.radians(45)
+
+    def at(*points):
+        """Aufrecht gedacht (Spitze oben, Mitte bei 10, 20) und um 45 Grad geneigt."""
+        return [(10.0 + (x - 10.0) * math.cos(turn) - (y - 20.0) * math.sin(turn), 20.0 + (x - 10.0) * math.sin(turn) + (y - 20.0) * math.cos(turn)) for x, y in points]
+
+    c.poly(at((8.8, 24.4), (8.8, 11.0), (10.0, 8.6), (11.2, 11.0), (11.2, 24.4)))
+    c.poly(at((5.8, 24.2), (14.2, 24.2), (14.2, 25.8), (5.8, 25.8)))
+    c.poly(at((9.1, 25.8), (10.9, 25.8), (10.9, 29.4), (9.1, 29.4)))
+    c.ellipse(*at((10.0, 30.2))[0], 1.4, 1.4)
+    # Hohlkehle
+    c.line(at((10.0, 11.6), (10.0, 23.4)), 0.45, "detail")
     return c
 
 
