@@ -382,7 +382,7 @@ def _rail(g: vs.Grid, y: int, light: bool) -> None:
 def shadow_door() -> tuple[Image.Image, Image.Image]:
     """
     Tür aus Schattenholz: Rahmen und drei senkrechte Bretter; oben ein rundes Mondfenster (durchsichtig) mit einem
-    Ring und einem Sprossenkreuz aus Mondsilber, unten zwei Bänder aus Mondsilber und ein Griff.
+    Ring und zwei senkrechten Stäben aus Mondsilber, unten zwei Bänder aus Mondsilber und ein Griff.
     """
     # oben
     g = _door_wood(32701)
@@ -402,12 +402,11 @@ def shadow_door() -> tuple[Image.Image, Image.Image]:
                 light = (x - cx) + (y - cy) < -1.0
                 dark = (x - cx) + (y - cy) > 1.5
                 top.putpixel((x, y), MOONSILVER_FITTING[2] if light else MOONSILVER_FITTING[0] if dark else MOONSILVER_FITTING[1])
-    for i in range(N):
-        if math.hypot(7 - cx, i - cy) <= 3.9:
-            top.putpixel((7, i), MOONSILVER_FITTING[1])
-        if math.hypot(i - cx, 8 - cy) <= 3.9:
-            top.putpixel((i, 8), MOONSILVER_FITTING[1])
-    top.putpixel((7, 8), MOONSILVER_FITTING[2])
+    # zwei senkrechte Stäbe, spiegelgleich zur Mitte (kein Sprossenkreuz: das wäre im runden Fenster ein Radkreuz)
+    for x in (6, 9):
+        for y in range(N):
+            if math.hypot(x - cx, y - cy) <= 3.9:
+                top.putpixel((x, y), MOONSILVER_FITTING[2] if y == 6 else MOONSILVER_FITTING[1])
 
     # unten
     g = _door_wood(32702)

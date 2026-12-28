@@ -277,7 +277,7 @@ def stage_hat_brim() -> Image.Image:
 
 
 def stage_hat_band(lit: bool) -> Image.Image:
-    """Das Satinband (Zeilen 5–10): Magenta mit zwei Goldlinien, vorn ein goldener Stern – leuchtend oder erloschen.
+    """Das Satinband (Zeilen 5–10): Magenta mit zwei Goldlinien, vorn eine goldene Raute – leuchtend oder erloschen.
     Darüber und darunter Filz (für die Seiten des Bandes)."""
     img = stage_hat_side()
     px = img.load()
@@ -288,12 +288,14 @@ def stage_hat_band(lit: bool) -> Image.Image:
             else:
                 level = (3.6 if lit else 2.2) + (0.8 if y == 6 else 0.0) + noise(x, y, 37) * 0.3
                 px[x, y] = col(MAGENTA, level)
-    # der Stern
+    # die Raute: heller Kern, die rechte untere Hälfte im Schatten (ein Stern mit vier Strahlen wirkt hier wie ein Kreuz)
     for y in range(5, 11):
         for x in range(4, 12):
-            dx, dy = abs(x + 0.5 - 8), abs(y + 0.5 - 8)
-            if (dx < 0.6 and dy < 3.0) or (dy < 0.6 and dx < 3.4) or (dx + dy < 1.6):
-                px[x, y] = col(GOLD, 6.0 if lit else 3.0) if dx + dy < 1.0 else col(GOLD, 5.0 if lit else 2.6)
+            dx, dy = x + 0.5 - 8, y + 0.5 - 8
+            reach = abs(dx) + abs(dy)
+            if reach < 3.6:
+                level = (6.0, 3.0) if reach < 1.6 else (5.0, 2.6) if dx + dy <= 0 else (3.2, 1.8)
+                px[x, y] = col(GOLD, level[0] if lit else level[1])
     return img
 
 
