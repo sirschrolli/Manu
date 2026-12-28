@@ -249,9 +249,9 @@ probe("Held: Hauptmenü, Einstellungen, Größe der Fenster", async ({ ok, equal
   equal([at("kaw.hero.keys.tile") > at("kaw.hub.books"), (await click(openHub, "kaw.hero.keys.tile"))[1]?.page, (await click(openHub, 4))[1]?.page], [true, PAGES.note, PAGES.note], "Tasten und der Weg zum Rucksack: je ein Brief");
   // Was dort als Griff steht, muss stimmen: Zahl der Chronik, 1 (Held), 2 (Fähigkeiten)
   me.getComponent("inventory").container.setItem(8, new ItemStack("kingdomsatwar:chronicle"));
-  const page = JSON.stringify((await click(openHub, "kaw.hero.keys.tile"))[1]?.body ?? ""), wheel = (await click(openHub, 1, 2))[2];
-  equal([page.includes("kaw.hero.keys.wheel"), page.includes("9, 1, 2"), page.includes("fish_book.title"), JSON.stringify(wheel?.buttons ?? []).includes("kaw.hero.abilities.round")], [true, true, true, true],
-    "die Tastenseite nennt das Fähigkeitenrad und das Fischbuch, und 9, 1, 2 öffnet das Rad");
+  const page = JSON.stringify((await click(openHub, "kaw.hero.keys.tile"))[1]?.body ?? ""), marks = (await click(openHub, 1))[1], wheel = (await click(openHub, 1, "zeichen1"))[2];
+  equal([page.includes("kaw.hero.keys.wheel"), page.includes("9, 1, 2"), page.includes("fish_book.title"), text(marks?.buttons.find(b => b.place === "zeichen1") ?? {}).includes("tab.abilities"),
+    JSON.stringify(wheel?.buttons ?? []).includes("kaw.hero.abilities.round")], [true, true, true, true, true], "die Tastenseite nennt das Fähigkeitenrad und das Fischbuch, und 9, 1, 2 öffnet die Fähigkeiten samt Rad");
   equal(hub.buttons.filter(b => b.run && !b.icon).length, 0, "jede Kachel hat ein Bild");
   // Ein Gefährte, der gerade fort ist: zwei Zeilen Text, darum hängt sein Bild daneben
   scene("Gefährte");

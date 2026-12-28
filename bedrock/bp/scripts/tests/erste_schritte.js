@@ -192,10 +192,11 @@ probe("Erste Schritte: alte Bekannte und Rückwege", async ({ ok, equal, player,
   equal([heard("kaw.step.group"), read.some(line => line.includes("Freund"))], [1, true], `Hinweis auf die Gruppe: ${read}`);
   friend.teleport({ x: at.x + 15, y: at.y, z: at.z + 15 });
 
-  // --- ein neues Reich: der große Titel, sonst nichts
+  // --- ein neues Reich: der große Titel, und im Chat drei Zeilen wie in Java (wer es ist, was es kann, wohin mit Gesandten)
   read.length = 0;
   announceRealm(me, realmAt(3000, 3000));
-  equal([read.length, read[0]?.startsWith("title")], [1, true], `neues Reich: ${read}`);
+  equal([read.filter(line => line.startsWith("title")).length, ["discover.hint", "discover.traits", "discover.envoy"].map(key => read.filter(line => line.startsWith("chat") && line.includes(key)).length), read.length], [1, [1, 1, 1], 4],
+    `neues Reich: ${read}`);
 
   // --- wie weit ist es zum ersten Dorf? (acht Orte, an denen man erwachen könnte)
   const far = [];

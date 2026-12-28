@@ -8,7 +8,7 @@ from PIL import Image, ImageChops, ImageDraw
 from . import spell_ui
 from .board_ui import CHOSEN, CORNER, CREAM, FILLED, HOME, PLAIN, UNCHOSEN, Board, share, when
 from .common import MOD
-from .hero_ui import mix
+from .hero_ui import mix, press
 
 CHARACTER = "gui.kingdomsatwar.character"
 #: Farben aus HeroGui.java
@@ -131,7 +131,7 @@ def frame(ctx, name: str, mark: str) -> Board:
     for i in range(MARKS):
         y = MARK_Y + MARK_STEP * i
         tip = b.hint(WIDE - 6, y, MARK, MARK, 150)
-        b.put(b.cell(f"zeichen{i}", WIDE - 6, y, MARK + 2, MARK, b.key(b.still(f"{HOME}/lesezeichen_an", MARK, MARK, layer=1, name="hell"), tip, default=b.fixed("", f"{HOME}/lesezeichen", MARK, MARK, 0, 0, 1)[""]),
+        b.put(b.cell(f"zeichen{i}", WIDE - 6, y, MARK + 2, MARK, b.key(b.still(f"{HOME}/lesezeichen_an", MARK, MARK, layer=1, name="hell"), tip, default=b.fixed("", f"{HOME}/lesezeichen", MARK, MARK, 0, 0, 1)[""], **press(i + 1)),
                      b.still(f"{HOME}/lesezeichen_offen", MARK + 2, MARK, layer=4, name="offen", rule=CHOSEN), b.look(tip), b.art(18, 18, 5, 4, 7), rule=FILLED, night=True, layer=8))
     b.notice(HIGH - 26)
     return b
@@ -296,7 +296,7 @@ def wheel(ctx) -> Board:
         color, (sx, sy) = rgb(ORDER[i][1]), spell_ui.spot(i, ABILITIES)
         at = lambda point: [round(point[0] - x, 1), round(point[1] - y, 1)]
         return {f"{name}@kaw_zauber.{kind}": {"collection_index": b.slot(f"kann{i}"), "offset": [left + x, top + y], "layer": 4, "$t": [w, h], "$ring": at((sx - area / 2, sy - area / 2)),
-                                              "$punkt": at(around(i * 2 * math.pi / ABILITIES, 52, 14)), "$mitte": at((disc / 2 - 49, disc / 2 - 49)), "$farbe": share(mix(color, (255, 255, 255), .35)), "$rein": share(color)}}
+                                              "$punkt": at(around(i * 2 * math.pi / ABILITIES, 52, 14)), "$mitte": at((disc / 2 - 49, disc / 2 - 49)), "$farbe": share(mix(color, (255, 255, 255), .35)), "$rein": share(color), **(press(i + 1) if kind == "feld" else {})}}
 
     for i, areas in enumerate(spell_ui.zones(ABILITIES)):
         b.put(*(field(i, box, "weite", f"weite{i}_{k}") for k, box in enumerate(areas)))

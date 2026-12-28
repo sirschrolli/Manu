@@ -40,6 +40,11 @@ def shortcut(number: int) -> dict:
     return {"$kuerzel": f"button.slot{number}", "$ohne_kuerzel": False, "$ziffer": f"§7{number}"} if number <= 9 else {}
 
 
+def press(number: int) -> dict:
+    """Dasselbe ohne Ziffer: Lesezeichen am Heldenfenster, Fähigkeitenrad, Zauberkreis (in Java drücken dort die Zahlen 1 bis 8 und 1 bis 7)."""
+    return {key: value for key, value in shortcut(number).items() if key != "$ziffer"}
+
+
 # ------------------------------------------------------------------------------------------------------------ Wo was sitzt
 def shape(node: dict, ability: bool) -> str:
     tier = node.get("tier")

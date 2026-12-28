@@ -8,7 +8,7 @@ import math
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from .common import MOD
-from .hero_ui import FLAT, SIDE, WINDOW, box, buttons, corners, golden, mix, save, side_column
+from .hero_ui import FLAT, SIDE, WINDOW, box, buttons, corners, golden, mix, press, save, side_column
 
 HOME = "textures/kaw/gui/zauber"
 SPELLS = ["aether_bolt", "fire", "ice", "lightning", "nature", "earth", "water"]
@@ -216,7 +216,7 @@ def screen() -> dict:
         out = []
         for i, name in enumerate(SPELLS):
             x, y = (round(v) - AREA // 2 for v in spot(i))
-            out.append(field(i, left, top, (x, y, AREA, AREA), f"zauber_{name}@kaw_zauber.{cell}", **{"$weg": [SIDE[0] - x - left, SIDE[1] - y - top]}))
+            out.append(field(i, left, top, (x, y, AREA, AREA), f"zauber_{name}@kaw_zauber.{cell}", **{"$weg": [SIDE[0] - x - left, SIDE[1] - y - top]}, **(press(i + 1) if cell == "feld" else {})))
         return out
 
     # die Lichter am Rand der Scheibe: Drei Wellen laufen reihum

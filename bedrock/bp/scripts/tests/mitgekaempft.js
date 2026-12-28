@@ -40,8 +40,7 @@ async function scene({ player, dimension, at, wait }) {
 
 probe("mitgekaempft", async t => {
   const { ok, equal, dimension, at, wait } = t, { s, men, cow, gains, strike } = await scene(t), [anna, bert, cora] = men;
-  const guard = raise(bert, "swordsman", dimension, { x: at.x + 8, y: at.y, z: at.z - 8 }).entity, wolf = dimension.spawnEntity("minecraft:wolf", { x: at.x - 8, y: at.y, z: at.z - 8 });
-  wolf.getComponent("minecraft:tameable").tame(bert);
+  const guard = raise(bert, "swordsman", dimension, { x: at.x + 8, y: at.y, z: at.z - 8 }).entity;
   await wait(6);
   const foe = await s.dummy(6, 0, HUSK), full = killXp(foe), share = Math.max(1, Math.round(full * LEVEL.FOLLOWER_SHARE));
   ok(full >= 4, `ein Wüstenzombie bringt ${full}`);
@@ -65,7 +64,10 @@ probe("mitgekaempft", async t => {
     strike(third, cow);
   }), [full, 0, 0], "nach sechseinhalb Sekunden fällt ihn eine fremde Wache");
 
-  const fourth = await s.dummy(6, 0, HUSK);
+  // (der Wolf kommt erst jetzt: Auch er griffe sonst von sich aus an)
+  const fourth = await s.dummy(6, 0, HUSK), wolf = dimension.spawnEntity("minecraft:wolf", { x: at.x - 8, y: at.y, z: at.z - 8 });
+  wolf.getComponent("minecraft:tameable").tame(bert);
+  await wait(2);
   equal(await gains(async () => {
     wolf.isValid && fourth.applyDamage(1, { cause: "entityAttack", damagingEntity: wolf });
     await wait(12);
@@ -73,6 +75,7 @@ probe("mitgekaempft", async t => {
     await wait(12);
     strike(fourth);
   }), [full, share, 0], "getroffen, dann verbrannt; Berts Wolf hat mitgekämpft");
+  wolf.remove();
 
   const fifth = await s.dummy(6, 0, HUSK), causes = [], listen = world.afterEvents.entityDie.subscribe(({ damageSource }) => causes.push(damageSource.cause));
   equal(await gains(async () => {
@@ -126,7 +129,7 @@ probe("mitgekaempft", async t => {
   }), [full, Math.max(1, Math.round(full / 2)), 0], "Anna kämpft, eine fremde Wache schlägt zu, Bert steht dabei: die Hälfte für ihn");
   equal(hunts(), [3, 2], "… und ihre Jagd zählt für beide");
   resetGroups();
-  for (const e of [wolf, cow]) if (e?.isValid) e.remove();
+  if (cow.isValid) cow.remove();
   await s.reset();
 }, { seconds: 90 });
 
@@ -152,8 +155,8 @@ probe("mitgekaempft_beute", async t => {
         return hound;
       });
       await wait(2);
-      for (const one of pack) one.getComponent("minecraft:health").resetToMaxValue();
-      if (own !== false) for (const one of pack) hurt(one, 1, anna);
+      for (const one of pack) if (one.isValid) one.getComponent("minecraft:health").resetToMaxValue();
+      if (own !== false) for (const one of pack) if (one.isValid) hurt(one, 1, anna);
       await wait(pause);
       died = system.currentTick;
       for (const one of pack) if (one.isValid) strike(one, killer());
