@@ -14,6 +14,7 @@ import { guard, now, soon } from "../../core/time.js";
 import { add, dist, mul } from "../../core/vec.js";
 import { isAlly, isFamily, isFoe, nameOf, note, ownerOf } from "../bond.js";
 import { keys } from "../inputs.js";
+import { bossOf } from "../../boss/core/define.js";
 import { FOLLOW, allStates, flies, isDragon, keep, ridden, setLage, stageOf, toOrders } from "./data.js";
 import { recall, roar, takeOff } from "./mind.js";
 
@@ -39,8 +40,10 @@ export function isEnemy(state, entity) {
   if (isFamily(entity, "kaw_realm") || isFamily(entity, "kaw_soldier")) return enemyRules.some(rule => rule(state.saved.owner, entity));
   return isFoe(entity);
 }
+/** Schläft dieser Boss noch an seinem Platz? Ihn weckt ein Drache nur, wenn sein Herr mit dem Horn auf ihn zeigt (wie in Java 1.1). */
+const asleep = entity => bossOf(entity)?.state === "sleep";
 export function nearestEnemy(state, at, radius, also) {
-  return state.dragon.dimension.getEntities({ location: at, maxDistance: radius }).filter(e => isEnemy(state, e) && (!also || also(e)))
+  return state.dragon.dimension.getEntities({ location: at, maxDistance: radius }).filter(e => isEnemy(state, e) && !asleep(e) && (!also || also(e)))
     .sort((a, b) => dist(a.location, state.dragon.location) - dist(b.location, state.dragon.location))[0];
 }
 
@@ -148,7 +151,10 @@ export function horn(player) {
   if (aim?.at) return strike(states, { x: aim.at.x + 0.5, y: aim.at.y, z: aim.at.z + 0.5 }, player);
   return recallAll(states, player);
 }
-// (ein langer Druck ist ein Befehl: Wer das Horn festhielt und dabei den Kopf hob, rief seine Drachen nach anderthalb Sekunden gleich wieder zurück)
+// Ein langer Druck ist ein Befehl: Wer das Horn festhielt und dabei den Kopf hob, rief seine Drachen nach anderthalb Sekunden gleich wieder zurück. Solange es ruht, meldet
+// das Spiel die Taste nicht – darum gilt auch, was gleich nach der Pause kommt, noch als festgehalten (`stillHeld` sieht nur die letzten acht Ticks).
+const STILL = 8;
 onUse(guard("Drachenhorn", ({ source, itemStack }) => {
-  if (itemStack.typeId === HORN && source.typeId === "minecraft:player" && !source.getComponent("minecraft:riding") && !stillHeld(source)) soon(() => horn(source));
+  if (itemStack.typeId !== HORN || source.typeId !== "minecraft:player" || source.getComponent("minecraft:riding") || stillHeld(source)) return;
+  if (now() - (blown.get(source.id) ?? -Infinity) > PAUSE + STILL) soon(() => horn(source));
 }));

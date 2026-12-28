@@ -246,12 +246,12 @@ probe("Gegenprobe Drachen: weit fort", async ({ ok, player, dimension, at, wait 
       if (dragon.isValid) near = Math.min(near, flat(dragon.location, place));
       return near < 24;
     }, 600), `der Drache kommt nur bis auf ${n(near)} Blöcke heran (${dragon.isValid ? n(dragon.location.x) : "fort"})`);
-    const land = areas.getAllTickingAreas().map(a => a.identifier).filter(name => name.startsWith("kaw_drache_"));
-    ok(land.length <= 3, `zu viel Land unterwegs (${land})`);
+    const land = areas.getAllTickingAreas().map(a => a.identifier).filter(name => name.startsWith("kaw_drache"));
+    ok(land.length <= 1, `zu viel Land unterwegs (${land})`);
     recallAll([state], me);
     ok(await until(() => world.getEntity(id)?.isValid && flat(world.getEntity(id).location, me.location) < 40, 200), "er kommt nach dem Rückruf nicht heim");
     await wait(30);
-    ok(!areas.getAllTickingAreas().some(a => a.identifier.startsWith("kaw_drache_")), "sein Land bleibt geladen");
+    ok(!areas.getAllTickingAreas().some(a => a.identifier.startsWith("kaw_drache")), "sein Land bleibt geladen");
   } finally {
     if (areas.hasTickingArea("kaw_probe_weit")) areas.removeTickingArea("kaw_probe_weit");
     world.getEntity(id)?.remove();

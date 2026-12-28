@@ -12,7 +12,7 @@ import { besides, hasYielded, isAlly, isFoe, mayFight, nameOf, ownerOf, presentO
 import { forgetFlight, groundAt, onFloor, seldom, settle, steer } from "../wings.js";
 import { ROAM, SIT, FOLLOW, flies, keepDistance, maxTurn, ridden, setLage, stageOf, toOrders } from "./data.js";
 import { middleOf, mouthOf, startBreath } from "./breath.js";
-import { leaveLand, takeLand } from "./errand.js";
+import { crossing, leaveLand, takeLand } from "./errand.js";
 import { IDLE_TICKS, RETREAT_HEALTH, canWar, nearestEnemy, retreat } from "./war.js";
 
 const voice = (state, name, volume = 1) => sound(state.dragon.dimension, `kaw.entity.${name}`, state.dragon.location, { volume: volume + stageOf(state).scale, pitch: stageOf(state).pitch + rand(-0.05, 0.05) });
@@ -220,6 +220,7 @@ function roam(state) {
 function warFlight(state) {
   const { dragon, order } = state, stage = stageOf(state), at = dragon.location;
   if (!flies(state)) takeOff(state);
+  if (crossing(state)) return undefined;
   const foe = state.foe;
   order.ticks++;
   order.roar = Math.max(0, order.roar - 1);
