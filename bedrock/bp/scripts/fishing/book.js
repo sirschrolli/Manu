@@ -3,6 +3,7 @@
 import { COUNT, CHAPTERS, HABITATS, RARITIES, rarityOf, species, watersOf } from "./kinds.js";
 import { NOTES } from "./notes.js";
 import { G } from "../data/craft_glyphs.js";
+import { sound, soundTo } from "../core/fx.js";
 import { menuEntry } from "../core/hub.js";
 import { iconOf } from "../core/icons.js";
 import { list } from "../core/menu.js";
@@ -44,6 +45,7 @@ const tally = (have, all) => (have >= all ? join("§6", G.star, `${have} / ${all
 export function bookMenu(player) {
   if (pictured(player)) return showBook(player);
   const log = logOf(player), kinds = sumsOf(player).species;
+  sound(player.dimension, "BOOK_PAGE_TURN", player.location, { volume: 0.8, pitch: 1.1 });
   return list(player, {
     title: t("gui.kingdomsatwar.fish_book.title"),
     body: lines(t("fishing.kingdomsatwar.book.treasures", log.total, log.treasures), join("§7", t("kaw.book.kinds", kinds, COUNT)), "", join("§b", whenNext())),
@@ -59,6 +61,7 @@ function nearFirst(player, all) {
 }
 
 function chapterMenu(player, name) {
+  soundTo(player, "BOOK_PAGE_TURN");
   return list(player, {
     title: t(`fishing.kingdomsatwar.chapter.${name}`), body: t(`fishing.kingdomsatwar.chapter.${name}.tip`),
     entries: [...nearFirst(player, waters(name)).map(group => ({ text: group.name, info: tally(caught(player, name, group), group.fish.length), icon: `textures/kaw/gui/fenster/wasser_${name}`, run: () => waterMenu(player, name, group) })), back(() => bookMenu(player))],
@@ -73,6 +76,7 @@ const order = (log, fish) => {
 
 function waterMenu(player, name, group) {
   const log = logOf(player);
+  soundTo(player, "BOOK_PAGE_TURN");
   return list(player, {
     icons: true, title: group.name, body: lines(t(`fishing.kingdomsatwar.chapter.${name}`), join("§7", tally(caught(player, name, group), group.fish.length))),
     entries: [

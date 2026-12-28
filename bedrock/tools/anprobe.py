@@ -246,7 +246,7 @@ class Fitting:
     # ---- Java
     def java(self, name: str, slot: str, asset: str, pose: dict, state=None) -> list:
         d = self.attachable(name)
-        if name == "outfit":
+        if name.startswith("outfit"):
             return self.outfit(pose, state)
         if name.startswith("creator_"):
             return self.painted(getattr(self, name)(pose, state or {}), d["textures"]["default"], (128, 64))
@@ -479,8 +479,8 @@ def check(fitting: Fitting) -> None:
 
 def wardrobe(fitting: Fitting) -> None:
     """Kleider über einem Brustpanzer zeichnet der Brustpanzer: genau das, was das Kleider-Teil allein zeichnete, und dieses schweigt dann."""
-    pieces_ = [f.relative_to(fitting.rp / "attachables").as_posix()[:-5] for f in sorted((fitting.rp / "attachables").rglob("*.json")) if "variable.tabard" in f.read_text(encoding="utf-8")]
-    pieces_.remove("outfit")
+    pieces_ = [f.relative_to(fitting.rp / "attachables").as_posix()[:-5] for f in sorted((fitting.rp / "attachables").rglob("*.json"))
+               if not f.stem.startswith("outfit") and "variable.tabard" in f.read_text(encoding="utf-8")]
     named = " ".join(fitting.attachable("outfit")["scripts"]["pre_animation"])
     count, far = 0, 0.0
     for name in pieces_:
@@ -532,8 +532,8 @@ def packs(fitting: Fitting) -> None:
         return int((np.abs(shots[0] - shots[1]).max(2) > 60).sum())
 
     fitting.attachable, wrong, out = attachable, [], 0.0
-    names = [f.relative_to(fitting.rp / "attachables").as_posix()[:-5] for f in sorted((fitting.rp / "attachables").rglob("*.json")) if "variable.tabard" in f.read_text(encoding="utf-8")]
-    names.remove("outfit")          # (schweigt, wenn im Brustplatz etwas sitzt)
+    names = [f.relative_to(fitting.rp / "attachables").as_posix()[:-5] for f in sorted((fitting.rp / "attachables").rglob("*.json"))
+             if not f.stem.startswith("outfit") and "variable.tabard" in f.read_text(encoding="utf-8")]          # (die Kleider-Teile schweigen, wenn im Brustplatz etwas sitzt)
     for name in names:
         strap = fitting.image(straps)[0]
         corners = np.concatenate([f[0] for f in worn_with(name, "stand", 2) if f[2] is strap])
@@ -592,8 +592,11 @@ def main() -> None:
             faces, before = doll(pose), fitting.human(old)
             for name in text.split("+"):
                 name, _, number = name.partition("@")
-                extra |= OUTFITS[int(number or 0)] if name == "outfit" else {}
-                found = [("outfit", "body", "")] if name == "outfit" else pieces(fitting, name)
+                clothes, _, crest = name.partition("_")
+                if clothes == "outfit":                    # @ Nummer aus OUTFITS oder „=“ und die Zahl selbst; „outfit_80“: mit diesem Wappen (crests.looks)
+                    extra |= {"armor_damage_slot": float(number[1:])} if number.startswith("=") else OUTFITS[int(number or 0)]
+                    extra |= {f"equipped_item_any_tag(w{bit})": float(bool(int(crest or 0) & bit)) for bit in armor.BITS}
+                found = [(name, "body", "")] if clothes == "outfit" else pieces(fitting, name)
                 assert found, name
                 java += found
             if any(slot == "chest" for _, slot, _ in java):

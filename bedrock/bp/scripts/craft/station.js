@@ -10,6 +10,8 @@
 import { world } from "@minecraft/server";
 import { block as component } from "../core/components.js";
 import { everyoneIn } from "../core/everyone.js";
+import { sound } from "../core/fx.js";
+import { guard } from "../core/time.js";
 import { justPlayed } from "./play.js";
 
 const stations = new Map();
@@ -46,6 +48,16 @@ component("kingdomsatwar:station", {
 }, { hears: ({ name }) => !!stations.get(name)?.use });
 /** Eigener Baustein, weil das Spiel jeden Block mit onTick beanstandet, der kein „minecraft:tick“ hat. */
 component("kingdomsatwar:station_tick", { onTick: ({ block }, { params }) => call("tick", params.name, { block }) });
+
+/** Eigene Behälter gehen in Bedrock lautlos auf und zu. Wie sie in Java klingen: `lid("smokehouse", { open: [Klang, Lautstärke, Tonhöhe], close: [ … ] })` */
+const lids = new Map();
+export const lid = (name, sounds) => void lids.set(`kingdomsatwar:${name}`, sounds);
+const creaks = step => guard("Deckel", ({ block, openSource, closeSource }) => {
+  const [name, volume, pitch] = lids.get(block?.typeId)?.[step] ?? [];
+  if (name && (openSource ?? closeSource)?.entity?.typeId === "minecraft:player") sound(block.dimension, name, block.center(), { volume, pitch });
+});
+world.afterEvents.blockContainerOpened.subscribe(creaks("open"));
+world.afterEvents.blockContainerClosed.subscribe(creaks("close"));
 
 /** Setzt einen Blockzustand, wenn er sich ändert. Steht dort inzwischen ein anderer Block, der ihn nicht kennt, geschieht nichts. */
 export function setState(block, name, value) {

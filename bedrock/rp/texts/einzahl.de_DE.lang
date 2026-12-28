@@ -27,6 +27,7 @@ kaw.admin.tree.sure.one=Alle deine Talente werden verlernt. Den %s Punkt bekomms
 kaw.alt.folk.one=Ein Bewohner oder Tier zieht weg.
 kaw.alt.warn.foreign.one=§cHier hat schon jemand gebaut: Ein Block gehört nicht zum Dorf. Er bleibt stehen.§r
 kaw.alt.warn.full.one=§cIn einer Truhe oder einem Ofen liegt etwas. Das bleibt stehen.§r
+kaw.hero.backpack.more.one=und noch %s …
 kaw.cook.hidden.one=%s Rezept fehlt noch – Rezeptkarten gibt es beim Wirt, bei Händlern und in Truhen.
 kaw.craft.admin.learned.one=%s neues Rezept gelernt. Diese Welt kennt jetzt alle %s.
 kaw.helfer.ruckel.stops.one=%s Hänger, der längste %s s

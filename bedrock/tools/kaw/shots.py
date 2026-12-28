@@ -41,6 +41,18 @@ THROWN = {
 }
 #: Pfeil: Bild, Grundschaden (mal Tempo, wie bei Minecraft)
 ARROWS = {"steel_arrow_shot": ("steel_arrow", 3), "silver_arrow_shot": ("silver_arrow", 2), "barbed_arrow_shot": ("barbed_arrow", 2), "fire_arrow_shot": ("fire_arrow", 2), "star_arrow": ("star_arrow", 2), "tipped_arrow_shot": ("steel_arrow", 2)}
+#: Was es im Flug hinter sich herzieht (Java: `tick` der Geschosse) – solange die Bedingung gilt, von jedem Teilchen alle so viele Sekunden eines mit diesen Werten. Das Gerät streut
+#: sie selbst, an der Stelle, an der das Geschoss gerade zu sehen ist: Ein Script käme bei fünfzig Blöcken je Sekunde immer zu spät.
+FLYING = "!query.property('kingdomsatwar:stuck')"
+WEB = "query.property('kingdomsatwar:look') == 1"
+TRAILS = {
+    "silver_arrow_shot": (FLYING, [("dust", .1, "variable.size = 0.7; variable.color.r = 0.902; variable.color.g = 0.933; variable.color.b = 1;")]),
+    "fire_arrow_shot": (f"{FLYING} && !query.is_in_water", [("flame", .05, "variable.motion.x = 0; variable.motion.y = 0.01; variable.motion.z = 0;"),
+                                                             ("smoke", .1, "variable.motion.x = 0; variable.motion.y = 0.02; variable.motion.z = 0;")]),
+    "star_arrow": (FLYING, [("dust", .05, f"variable.size = {WEB} ? 0.9 : 0.8; variable.color.r = {WEB} ? 0.894 : 0.722; variable.color.g = {WEB} ? 0.941 : 0.831; variable.color.b = 1;"), ("end_rod", .15, "")]),
+    "storm_trident": (f"{FLYING} || query.property('kingdomsatwar:returning')", [("cloud", .05, "")]),
+    "ice_chunk": ("!query.property('kingdomsatwar:held')", [("snowflake", .1, "variable.spread.x = 0.12; variable.spread.y = 0; variable.spread.z = 0.12;")]),
+}
 
 
 def exactly(damage) -> dict:
@@ -69,7 +81,11 @@ class Shots:
             **(more or {})}}})
 
     # ---------------------------------------------------------------- Aussehen
-    def look(self, name: str, bones: list, picture: str, size, moves: dict, material=CUTOUT, state=(), scale=None, textures=None, bright=False, reach=3) -> None:
+    def look(self, name: str, bones: list, picture: str, size, moves: dict, material=CUTOUT, state=(), scale=None, textures=None, bright=False, reach=3, tail=(0, 0, 0)) -> None:
+        """`tail`: Dort am ersten Knochen beginnt die Spur (TRAILS)."""
+        when, trail = TRAILS.get(name, ("", ()))
+        if trail:
+            bones = [{**bones[0], "locators": {"tail": attach.vec(tail)}}, *bones[1:]]
         self.ctx.write("rp", f"models/entity/shots/{name}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [attach.geometry(f"geometry.kaw.shot.{name}", bones, size, reach)]})
         self.animations[f"animation.kaw.shot.{name}"] = {"loop": True, "bones": moves}
         d = {"identifier": f"{MOD}:{name}", "min_engine_version": "1.26.0", "materials": {"default": material}, "textures": textures or {"default": picture},
@@ -86,6 +102,13 @@ class Shots:
             d["render_controllers"] = [f"controller.render.kaw.shot_{name}"]
         elif bright:
             d["render_controllers"] = ["controller.render.kaw.shot_bright"]
+        for effect, every, values in trail:
+            key = f"animation.kaw.shot.{name}_{effect}"
+            self.animations[key] = {"loop": True, "animation_length": every, "particle_effects": {"0.0": {
+                "effect": effect, "locator": "tail", "bind_to_actor": False, "pre_effect_script": f"variable.count = 1; {values}"}}}
+            d.setdefault("particle_effects", {})[effect] = f"{MOD}:{effect}"
+            d["animations"][effect] = key
+            d["scripts"]["animate"].append({effect: when})
         self.ctx.write("rp", f"entity/{name}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": d}})
         self.done.append(name)
 
@@ -149,7 +172,8 @@ class Shots:
         cubes = [{"origin": attach.vec([0, -2 * k, -4 * k]), "size": attach.vec([0, 4 * k, 16 * k]), "pivot": [0, 0, 0], "rotation": [0, 0, a], "uv": side} for a in (45, -45)]
         back = {"uv": [0, 5], "uv_size": [5, 5]}
         cubes.append({"origin": attach.vec([-2 * k, -2 * k, tail]), "size": attach.vec([4 * k, 4 * k, 0]), "pivot": attach.vec([0, 0, tail]), "rotation": [0, 0, 45], "uv": {"north": back, "south": back}})
-        self.look(name, [{"name": "body", "pivot": [0, 0, 0], "cubes": cubes}], self.ctx.copy_texture(f"entity/projectiles/{picture}", f"shot/{picture}"), (32, 32), {"body": AIM}, state=[SHAKE])
+        self.look(name, [{"name": "body", "pivot": [0, 0, 0], "cubes": cubes}], self.ctx.copy_texture(f"entity/projectiles/{picture}", f"shot/{picture}"), (32, 32), {"body": AIM}, state=[SHAKE],
+                  tail=(0, 0, tail))
 
     def ice(self, name="ice_chunk") -> None:
         """Ein Klotz Packeis, der sich überschlägt; Gestalt 1 ist der große des Yetis (den Schaden rundum rechnet das Script)."""
@@ -162,7 +186,7 @@ class Shots:
         cube["origin"][1] = attach.number(cube["origin"][1] + 8)
         bones = [{"name": "body", "pivot": pivot}, {"name": "tumble", "parent": "body", "pivot": pivot}, {"name": "tilt", "parent": "tumble", "pivot": pivot, "rotation": [0, 0, -12], "cubes": [cube]}]
         spin = "(query.property('kingdomsatwar:held') ? 0.0 : query.life_time * (query.property('kingdomsatwar:look') == 1 ? 220.0 : 480.0))"
-        self.look(name, bones, "textures/blocks/ice_packed", (16, 16), {"body": {"rotation": [0, f"{spin} * -0.7 - 25.0", 0]}, "tumble": {"rotation": [spin, 0, 0]}}, scale="query.property('kingdomsatwar:look') == 1 ? 0.8 : 0.42")
+        self.look(name, bones, "textures/blocks/ice_packed", (16, 16), {"body": {"rotation": [0, f"{spin} * -0.7 - 25.0", 0]}, "tumble": {"rotation": [spin, 0, 0]}}, scale="query.property('kingdomsatwar:look') == 1 ? 0.8 : 0.42", tail=(0, 11, 0))
 
     def net(self, name="gladiator_net") -> None:
         """Ein rundes Netz mit Gewichten am Rand: öffnet sich, dreht sich und hängt nach hinten durch (vier Viertel, zur Mitte geneigt)."""
@@ -208,7 +232,7 @@ class Shots:
         bones = [{"name": "body", "pivot": [0, 0, 0]}, {"name": "way", "parent": "body", "pivot": [0, 0, 0]}, {"name": "lay", "parent": "way", "pivot": [0, 0, 0]}]
         for b in geometry["minecraft:geometry"][0]["bones"]:
             bones.append({**b, "name": "t_" + b["name"], "parent": "t_" + b["parent"] if "parent" in b else "lay"})
-        self.look(name, bones, picture, size, {"body": AIM, "way": {"rotation": [0, "query.property('kingdomsatwar:returning') ? 180.0 : 0.0", 0]}, "lay": lay}, GLOWING, ["variable.shake = 0.0;"], reach=4)
+        self.look(name, bones, picture, size, {"body": AIM, "way": {"rotation": [0, "query.property('kingdomsatwar:returning') ? 180.0 : 0.0", 0]}, "lay": lay}, GLOWING, ["variable.shake = 0.0;"], reach=4, tail=(0, 0, 10))
 
     def board(self, name: str, size: float, textures: dict, picture=None, bright=False) -> None:
         """Ein Bild, das immer zum Betrachter schaut."""

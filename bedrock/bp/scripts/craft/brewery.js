@@ -16,7 +16,7 @@ import { heated, onCampfire } from "./heat.js";
 import { hoppers } from "./hoppers.js";
 import { mark } from "./marks.js";
 import { commas } from "./names.js";
-import { memory, setState, spotOn, station } from "./station.js";
+import { lid, memory, setState, spotOn, station } from "./station.js";
 
 export const brews = new Map(BREWS.map(b => [b.id, b]));
 const INGREDIENTS = new Set(BREWS.flatMap(b => Object.keys(b.needs)));
@@ -202,7 +202,7 @@ function useKettle({ player, block, item }) {
     const made = evaluate(kettle);
     Object.assign(kettle, { stars: made.stars, kind: made.kind });
     swap(player, mustStack(made.kind, made.stars));
-    clink("bucket.fill_water", 1.4);
+    clink("bottle.fill");
     if (level === 1) empty(block);
     else {
       keep(block, kettle);
@@ -317,6 +317,7 @@ export function fermentAll(block, ticks) {
 }
 
 const BARREL_STEP = 100;
+lid("fermenting_barrel", { open: ["block.barrel.open", 0.6, 0.9], close: ["block.barrel.close", 0.6, 0.9] });
 station("fermenting_barrel", {
   tick({ block }) {
     hoppers(block, stack => ferments(stack) !== undefined, stack => ferments(stack) === undefined);       // heraus kommt erst, was ausgereift ist
@@ -326,7 +327,7 @@ station("fermenting_barrel", {
     if (now === last) return;
     if (fermentAll(block, now - last)) {
       const at = block.bottomCenter();
-      sound(block.dimension, "bucket.fill_water", at, { volume: 0.6, pitch: 0.7 });
+      sound(block.dimension, "bottle.fill", at, { volume: 0.7, pitch: 0.7 });
       particle(block.dimension, "bubble_pop", { x: at.x, y: at.y + 1.02, z: at.z }, { count: 6, spread: { x: 0.2, y: 0.02, z: 0.2 }, speed: 0.02 });
     }
   },
@@ -374,7 +375,7 @@ station("still", {
     const still = stillOf(block), family = familyOf(item?.typeId);
     if (item?.typeId === "minecraft:glass_bottle" && still.out.length) {
       swap(player, brewStack(FAMILY[still.family], still.out.shift()));
-      sound(block.dimension, "bucket.fill_water", block.center(), { pitch: 1.3 });
+      sound(block.dimension, "bottle.fill", block.center(), { pitch: 1.2 });
       emit("distilled", { player, id: FAMILY[still.family] });
       if (!still.in.length && !still.out.length) still.family = undefined;
     } else if (family) {
@@ -383,7 +384,7 @@ station("still", {
       still.family = family;
       still.in.push(starsOf(item));
       swap(player, "minecraft:glass_bottle");
-      sound(block.dimension, "bucket.empty_water", block.center(), { pitch: 0.9 });
+      sound(block.dimension, "bottle.empty", block.center(), { pitch: 0.9 });
     }
     memory(block).set("still", still);
     return actionbar(player, stillStatus(block, still));

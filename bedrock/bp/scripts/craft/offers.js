@@ -4,7 +4,7 @@
 //   ask("recipe_card", { dish: "goulash" })  oder  { realm: "nether" } („any“: irgendeine Welt)      eine Rezeptkarte
 //   ask("tome", { id: "owl_eye", level: 1 })  oder  { group: "realm" }                                ein Buch mit einer Verzauberung der Mod
 //   ask("curse_item", { item, id })      derselbe Gegenstand, verflucht (ohne `id` irgendwie)     ask("forge_item", { item, grade }) mit Schmiedegüte
-//   ask("dish", { id, quality, count })  ask("drink", { id, stars, count })  ask("fish", { id, count })
+//   ask("dish", { id, quality, count, player })  (`player`: in seiner Sprache steht der Name)     ask("drink", { id, stars, count })  ask("fish", { id, count })
 //   ask("fish_bag", { player })          sein Fischbeutel: { level, capacity, total, price } (`price`: nächste Erweiterung in Bronze)
 //   ask("upgrade_fish_bag", { player })  erweitert ihn      ask("take_fish", { player, rarity, count })  nimmt so viele dieser Seltenheit (0 bis 4)
 import { answer } from "../core/bus.js";
@@ -23,7 +23,7 @@ answer("recipe_card", ({ dish: id, realm = "any", count = 1 }) => (id === undefi
 answer("tome", ({ id, level = 1, group }) => (id === undefined ? BOOKS[group] && randomTome(group) : MAGIC[own(id)] && tome(own(id), level)) || undefined);
 answer("curse_item", ({ item, id }) => (choices(item).length ? curse(item, id) : undefined));
 answer("forge_item", ({ item, grade }) => (forgeable(item) ? setGrade(item, grade) : undefined));
-answer("dish", ({ id, quality = 0, count = 1 }) => (dish.has(own(id)) ? dishStack(own(id), quality, count) : undefined));
+answer("dish", ({ id, quality = 0, count = 1, player }) => (dish.has(own(id)) ? dishStack(own(id), quality, count, player) : undefined));
 answer("drink", ({ id, stars = 3, count = 1 }) => brewStack(`kingdomsatwar:${own(id)}`, stars, count));
 answer("fish", ({ id, count = 1 }) => (find(own(id)) ? fishStack(own(id), count) : undefined));
 answer("fish_bag", ({ player }) => bagOf(player));

@@ -4,7 +4,7 @@ import json
 
 from PIL import Image, ImageDraw
 
-from . import boards_court, boards_fish, boards_hero, boards_misc, boards_quest, boards_start, boards_war, paper_ui
+from . import boards_court, boards_craft, boards_fish, boards_hero, boards_misc, boards_quest, boards_start, boards_war, paper_ui
 from .board_ui import (BAD, CHOSEN, CORNER, CREAM, FILLED, GOLD, HOME, ICONS, INK, LINE, MUTED, RIBBON, SPACE, UNCHOSEN, WARN, Board, blend, flat, parchment, share, when)
 from .common import MOD
 
@@ -486,7 +486,8 @@ def every(ctx) -> list:
     boards_war.soldiers(ctx)
     return [overview(ctx), hire(ctx), residents(ctx), build(ctx), buildings(ctx), reign(ctx), council(ctx), realms(ctx), crown(ctx), trade(ctx), boards_hero.character(ctx), boards_hero.abilities(ctx), boards_hero.wheel(ctx),
             boards_quest.quests(ctx), boards_quest.chains(ctx), boards_start.start(ctx), boards_start.lobby(ctx), boards_start.group(ctx), boards_war.table(ctx), boards_war.mercenaries(ctx),
-            boards_fish.waters(ctx), boards_fish.kinds(ctx), boards_fish.bag(ctx), *boards_court.every(ctx), *boards_misc.every(ctx)]
+            boards_fish.waters(ctx), boards_fish.kinds(ctx), boards_fish.bag(ctx), *boards_court.every(ctx), *boards_misc.every(ctx),
+            *boards_craft.every(ctx)]
 
 
 def table(ctx) -> str:

@@ -142,7 +142,10 @@ class Checker:
         # nur, was es noch gibt und was auch außerhalb des Weltenbaus gilt
         now = lambda e: "version_ranges" not in e or any("last_version" not in r and "default" in r.get("query_sets", ["default"]) for r in e["version_ranges"])  # noqa: E731
         read = lambda key: {e["name"].lower().split(".", 1)[1]: (e.get("min_args", 0), e.get("max_args")) for e in data[key] if now(e)}  # noqa: E731
-        return read("queries"), read("math_functions")
+        queries = read("queries")
+        # Hier nennt das Verzeichnis höchstens eine Angabe. Gemeint sind ein Platz und dahinter die Marken: So steht es im Text daneben, und so fragt Mojangs eigener Speer
+        queries.update({name: (2, None) for name in ("equipped_item_any_tag", "equipped_item_all_tags")})
+        return queries, read("math_functions")
 
     def read_properties(self) -> dict:
         """Kennung -> Eigenschaften des Wesens (unsere Datei geht vor)."""

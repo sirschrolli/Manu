@@ -7,6 +7,7 @@ import { onDamage } from "../core/damage.js";
 import { guard, later } from "../core/time.js";
 import { chill } from "../items/shots.js";
 import { blast, meteorMark } from "./blades.js";
+import { borrowed, isLent, lend, settle } from "./lent.js";
 import { burn, creative, enchantment, eyes, fx, gear, inHand, isPlayer, short, snd } from "./lib.js";
 import { adopt } from "./shots.js";
 import { cool, cooling } from "./use.js";
@@ -72,9 +73,10 @@ const BOWS = {
 };
 // ------------------------------------------------------------------------------------------- Die Pfeile der Mod auf Minecrafts Bogen und Armbrust
 // Minecrafts Bogen spannt sich nur für Minecrafts Pfeile. Liegt ein Pfeil der Mod weiter vorn (zweite Hand, dann das Inventar der Reihe nach, wie in
-// Java), fliegt trotzdem der: Der gewöhnliche kommt zurück. Einer davon muss also dabei sein – so steht es auch in ihrer Beschreibung.
+// Java), fliegt trotzdem der: Der gewöhnliche kommt zurück. Hat jemand keinen gewöhnlichen dabei, borgt ihm lent.js einen.
 const SHOTS = Object.fromEntries(["steel_arrow", "silver_arrow", "barbed_arrow", "fire_arrow"].map(name => [`kingdomsatwar:${name}`, `kingdomsatwar:${name}_shot`]));
 const PLAIN = "minecraft:arrow";
+lend(id => id in SHOTS);
 /** Andere Themen geben weitere Pfeile dazu; `dress(pfeil, gegenstand)` macht zurecht, was dann fliegt. */
 const dressing = new Map();
 export function arrowKind(item, shot, dress) {
@@ -94,9 +96,12 @@ function ownArrow(player, bow, arrow, v) {
   if (!shot && gift) return;                                           // der erste war ein gewöhnlicher: Dann sind es die Zugaben auch
   if (!shot) {
     const place = gear(player), bag = player.getComponent("minecraft:inventory").container, off = place.getEquipment("Offhand");
-    const all = [["Offhand", off], ...Array.from({ length: bag.size }, (_, i) => [i, bag.getItem(i)])].filter(([, stack]) => stack && (stack.typeId === PLAIN || SHOTS[stack.typeId]));
+    const all = [["Offhand", off], ...Array.from({ length: bag.size }, (_, i) => [i, bag.getItem(i)])].filter(([, stack]) => stack && !isLent(stack) && (stack.typeId === PLAIN || SHOTS[stack.typeId]));
     const [first] = all;
-    if (!first || !SHOTS[first[1].typeId]) return;
+    if (!first || !SHOTS[first[1].typeId]) {
+      if (borrowed(player, bow) && !first) arrow.addTag(SPARE);
+      return;
+    }
     item = first[1].typeId;
     shot = SHOTS[item];
     volleys.set(player.id, { tick, shot, item });
@@ -108,8 +113,10 @@ function ownArrow(player, bow, arrow, v) {
       if (!enchantment(bow, "infinity")) {
         const back = all.find(([, s]) => s.typeId === PLAIN)?.[1].clone() ?? new ItemStack(PLAIN);
         back.amount = 1;
-        const left = stash(bag, back);
-        if (left) dimension.spawnItem(left, player.location);
+        settle(player, bow, () => {
+          const left = stash(bag, back);
+          if (left) dimension.spawnItem(left, player.location);
+        });
       }
     }
   }

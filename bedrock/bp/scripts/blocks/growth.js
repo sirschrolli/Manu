@@ -184,13 +184,16 @@ export function feed(b, face, dry) {
 }
 
 // ------------------------------------------------------------------------------------------- Pflücken
+/** So klingt es, je [Lautstärke, tiefste und höchste Tonhöhe]: im Wasser hell und leise, der Seelenbeerenstrauch dunkel. */
+const RUSTLE = { sea_grape_plant: [0.8, 1.2, 1.5], sea_lettuce_plant: [0.8, 1.2, 1.5], soul_berry_bush: [1, 0.7, 1] };
 /** Früchte abnehmen: Der Strauch bleibt stehen und trägt später wieder. */
 function harvest(b, info) {
   const ripe = age(b);
   if (ripe < 2) return false;
   const at = b.center();
   b.dimension.spawnItem(new ItemStack(OWN + info.fruit, (ripe === 3 ? 2 : 1) + randInt(0, 1)), at);
-  sound(b.dimension, "SWEET_BERRY_BUSH_PICK_BERRIES", at, { pitch: 0.8 + Math.random() * 0.4 });
+  const [volume, low, high] = RUSTLE[short(b.typeId)] ?? [1, 0.8, 1.2];
+  sound(b.dimension, "SWEET_BERRY_BUSH_PICK_BERRIES", at, { volume, pitch: low + Math.random() * (high - low) });
   set(b, { "kaw:age": 1 });
   return true;
 }

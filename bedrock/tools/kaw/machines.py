@@ -3,9 +3,12 @@ bp/scripts/data/recipes_kitchen.js (Küchenherd, Backofen, Schneidebrett), recip
 recipes_rune.js (Runenschmiede), recipes_forge.js (Schmiedeamboss), recipes_glass.js (Glasbank)."""
 import json
 import re
+import textwrap
 
 from . import vanilla
 from .common import MOD, ROOT
+from .itemtext import WIDTH
+from .wording import polish
 
 JAVA = ROOT / "src/main/java/io/github/sirschrolli/kingdomsatwar"
 #: Wirkungen von Java, die es in Bedrock nicht gibt -> das Nächste (Glück: eigene Wirkung aus core/effects.js)
@@ -117,9 +120,26 @@ def kitchen(ctx, names) -> int:
         assert f"{MOD}:{dish['id']}" in ctx.items, dish["id"]
         dishes.append(dish)
     write(ctx, "kitchen", "Gerichte: needs = Zutaten (items: eine davon; fish: ein Fisch dieser Gruppe, siehe fishGroup in items/fish.js), known = von Anfang an bekannt;\n"
-          "// GAMES = Minispiele [ungefähre, mindeste Dauer in s]; Güte ab 45, 70 und 90 Punkten (items/dishes.js).",
-          DISHES=dishes, GAMES={"stir": [8, 7], "heat": [10, 9], "flip": [7.5, 4], "chop": [7, 4.5]})
+          "// GAMES = Minispiele [ungefähre, mindeste Dauer in s]; Güte ab 45, 70 und 90 Punkten (items/dishes.js).\n"
+          "// TITLES = Name auf Deutsch und Englisch (einen Namen in Farbe übersetzt das Spiel nicht) und wie viele Zeilen kaw.dish.about.<Gericht>.1, .2 … lang ist, was darunter steht",
+          DISHES=dishes, GAMES={"stir": [8, 7], "heat": [10, 9], "flip": [7.5, 4], "chop": [7, 4.5]}, TITLES={d["id"]: title(ctx, d["id"]) for d in dishes})
     return len(dishes)
+
+
+def title(ctx, dish: str) -> list:
+    """[deutsch, englisch, Zeilen]: Unter einem Gericht mit eigenem Namen stehen seine festen Zeilen nicht mehr, also braucht das Script, was es ist, in Stücken von der Breite eines Schilds – in beiden
+    Sprachen gleich viele, damit nirgends eine leere Zeile bleibt."""
+    about = [textwrap.wrap(polish(ctx.name(f"lore.{MOD}.{dish}.1", code), code), WIDTH, break_on_hyphens=False) for code in ("de_DE", "en_US")]
+    rows = max(map(len, about))
+    for i, lines in enumerate(about):
+        width = WIDTH
+        while len(lines) < rows:
+            width -= 1
+            lines = textwrap.wrap(" ".join(about[i]), width, break_on_hyphens=False)
+        about[i] = lines[:rows - 1] + [" ".join(lines[rows - 1:])]
+    for i, (de, en) in enumerate(zip(*about), 1):
+        ctx.text(f"kaw.dish.about.{dish}.{i}", de, en)
+    return [ctx.name(f"item.{MOD}.{dish}"), ctx.name(f"item.{MOD}.{dish}", "en_US"), rows]
 
 
 def brewery(ctx, names) -> int:

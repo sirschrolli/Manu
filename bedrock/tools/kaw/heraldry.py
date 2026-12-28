@@ -106,17 +106,24 @@ class Emblems:
         return self.known[key]
 
 
+def shape(name: str, w: int, h: int):
+    """Teilungen und Balken als Formel: wo sie auf einem Feld dieser Größe decken – `None`, wenn es keine ist, sondern ein Zeichen."""
+    yy, xx = np.mgrid[0:h, 0:w]
+    u, v = (xx + 0.5) / w, (yy + 0.5) / h
+    return {"stripe_downright": np.abs(u - v) < 0.17, "stripe_downleft": np.abs(1 - u - v) < 0.17, "stripe_center": np.abs(u - 0.5) < 0.17, "stripe_top": v < 0.32, "half_horizontal": v < 0.47,
+            "circle": (u - 0.5) ** 2 + ((v - 0.44) * h / w) ** 2 < 0.29 ** 2, "half_vertical": u < 0.5, "stripe_middle": np.abs(v - 0.44) < 0.14,
+            "chevron": np.abs(v - 0.34 - np.abs(u - 0.5) * 0.62) < 0.11, "rhombus": np.abs(u - 0.5) / 0.42 + np.abs(v - 0.44) / 0.3 < 1,
+            "squares": (np.floor(u * 4) + np.floor(v * 4 * max(1, round(h / w)))) % 2 == 0}.get(name)
+
+
 def paint(emblems: Emblems, coat: dict, w: int, h: int, center=None, room=None) -> np.ndarray:
     """Ein rechteckiges Feld mit dem Wappen (h, w, 3) – ohne Rand und Schatten."""
     out = np.tile(rgb(coat["field"]), (h, w, 1))
-    yy, xx = np.mgrid[0:h, 0:w]
-    u, v = (xx + 0.5) / w, (yy + 0.5) / h
     for pattern, color in coat["layers"]:
         name, value = pattern.split(":")[1], rgb(color)
-        shape = {"stripe_downright": np.abs(u - v) < 0.17, "stripe_downleft": np.abs(1 - u - v) < 0.17, "stripe_center": np.abs(u - 0.5) < 0.17, "stripe_top": v < 0.32, "half_horizontal": v < 0.47,
-                 "circle": (u - 0.5) ** 2 + ((v - 0.44) * h / w) ** 2 < 0.29 ** 2}.get(name)
-        if shape is not None:
-            out[shape] = value
+        whole = shape(name, w, h)
+        if whole is not None:
+            out[whole] = value
             continue
         rw, rh = room or (round(w * 0.68), round(h * 0.56))
         mark = emblems.sized(name, rw, rh)

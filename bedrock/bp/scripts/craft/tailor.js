@@ -1,6 +1,9 @@
 // Schneidertisch: gibt Kapuze, Wappenrock und Umhang ihre Farbe. Ein Banner ist nur die Vorlage und bleibt; ohne Banner kostet es einen Farbstoff.
-// Das Muster eines Banners kann Bedrock auf Kleidung nicht zeigen (Java: das ganze Wappen). Wie die Kleider am Körper aussehen: items/outfit.js.
+// Nach einem Banner gefärbt, tragen Wappenrock und Umhang wie in Java auch ein Wappen. Was auf dem Banner ist, verrät Bedrock keinem Script: Darum sucht man es sich hier aus – ein Zeichen in
+// Gold, Silber oder Schwarz, mit oder ohne Bord, oder das ganze Wappen eines Reichs in dessen Farbe (Bilder: tools/kaw/crests.py). Wie die Kleider am Körper aussehen: items/outfit.js.
 import { ItemStack, world } from "@minecraft/server";
+import { COATS, MARKS, TINTS } from "../data/crests.js";
+import { pictured } from "../core/board.js";
 import { emit } from "../core/bus.js";
 import { sound } from "../core/fx.js";
 import { iconOf } from "../core/icons.js";
@@ -9,7 +12,7 @@ import { list } from "../core/menu.js";
 import { actionbar, join, lines, t } from "../core/text.js";
 import { guard, soon } from "../core/time.js";
 import { dist } from "../core/vec.js";
-import { shade } from "../items/outfit.js";
+import { CREST, shade } from "../items/outfit.js";
 import { pack } from "../items/stack.js";
 import { greatRealms, realmsAround, shortName } from "../war/realm/realms.js";
 import { consume, countOf, creative, nameOf, plan } from "./bag.js";
@@ -17,25 +20,45 @@ import { BANNERS, colorName, dyeItem, DYES, rgb } from "./dyes.js";
 import { commas } from "./names.js";
 import { pieces } from "./runes.js";
 import { station } from "./station.js";
+import { showTailor } from "./tailor_board.js";
 
-const HOOD = "kingdomsatwar:hood";
+export const HOOD = "kingdomsatwar:hood";
 export const GARMENTS = [HOOD, "kingdomsatwar:tabard", "kingdomsatwar:cloak"];
+
+const WHOLE = Object.keys(COATS), FIRST = MARKS.length * TINTS.length;
+/** Die Nummer eines Wappens, wie sie am Gegenstand steht: 1 + Bord + 2 · Stelle in der Liste (erst jedes Zeichen in jeder Farbe, dann die ganzen Wappen der Reiche). */
+export const crestNumber = (mark, tint = 0, border = false) => 1 + (border ? 1 : 0) + 2 * (MARKS.includes(mark) ? MARKS.indexOf(mark) * TINTS.length + tint : FIRST + WHOLE.indexOf(mark));
+/** … und was eine Nummer zeigt: { mark, tint, border } – beim ganzen Wappen eines Reichs nur { coat }. */
+export function crestOf(number) {
+  const at = Math.floor((number - 1) / 2), coat = WHOLE[at - FIRST];
+  return coat ? { coat } : { mark: MARKS[Math.floor(at / TINTS.length)], tint: at % TINTS.length, border: number % 2 === 0 };
+}
+/** Wessen ganzes Wappen das ist: Die vier großen Reiche nennt es beim Namen, von den kleinen teilen sich mehrere eines. */
+const coatName = coat => (/^r\d+$/.test(coat) ? t("kaw.wappen.realm") : coat === "army" || coat === "robber" ? t(`kaw.wappen.${coat}`) : t(`realm.kingdomsatwar.${coat}.short`));
+export function crestLine(number) {
+  const { coat, mark, tint, border } = crestOf(number);
+  if (coat) return join("§6", t("kaw.wappen.arms", coatName(coat)));
+  return join("§6", t("kaw.wappen.arms", t(`kaw.wappen.${mark}`)), " §7(", t(`kaw.wappen.tint.${TINTS[tint]}`), ...(border && mark !== "border" ? [", ", t("kaw.wappen.bordered")] : []), ")");
+}
 loreLines("Kleidung", 50, stack => {
   if (!GARMENTS.includes(stack.typeId)) return [];
-  const color = stack.getDynamicProperty("kaw:color"), arms = !!stack.getDynamicProperty("kaw:arms");
-  if (!color) return [join("§7", t("item.kingdomsatwar.garment.plain"))];
-  // nach dem Banner eines Reichs gefärbt, halten einen dessen Krieger für einen der Ihren (war/realm/disguise.js) – die Kapuze zählt nicht
-  return [join("§7", t(arms ? "kaw.tailor.arms" : "kaw.tailor.color", colorName(color))), ...(arms && stack.typeId !== HOOD ? [join("§7", t("item.kingdomsatwar.garment.disguise"))] : [])];
+  const color = stack.getDynamicProperty("kaw:color"), arms = !!stack.getDynamicProperty("kaw:arms"), crest = stack.getDynamicProperty(CREST);
+  if (!color && !crest) return [join("§7", t("item.kingdomsatwar.garment.plain"))];
+  // nach dem Banner eines Reichs gefärbt, halten einen dessen Krieger für einen der Ihren (war/realm/disguise.js) – die Kapuze zählt nicht, und unter einem fremden Zeichen glaubt es niemand
+  return [
+    ...(color ? [join("§7", t(arms ? "kaw.tailor.arms" : "kaw.tailor.color", colorName(color)))] : []), ...(crest ? [crestLine(crest)] : []),
+    ...(arms && stack.typeId !== HOOD && (!crest || crestOf(crest).coat) ? [join("§7", t("item.kingdomsatwar.garment.disguise"))] : []),
+  ];
 });
 keepLore(...GARMENTS);
 /** Wessen Farbe das ist: die Reiche ringsum und die vier großen – so weiß man, womit man sich verkleidet. */
-function realmsOf(block) {
-  const found = block.dimension.id === "minecraft:overworld" ? [...realmsAround(block.x, block.z), ...greatRealms()] : [], names = new Map();
+export function realmsOf(block) {
+  const found = block.dimension.id === "minecraft:overworld" ? [...realmsAround(block.x, block.z), ...greatRealms()] : [], byColor = new Map();
   for (const realm of new Map(found.map(realm => [realm.id, realm])).values()) {
-    if (!names.has(realm.dye)) names.set(realm.dye, []);
-    if (names.get(realm.dye).length < 3) names.get(realm.dye).push(shortName(realm));
+    if (!byColor.has(realm.dye)) byColor.set(realm.dye, []);
+    if (byColor.get(realm.dye).length < 3) byColor.get(realm.dye).push(realm);
   }
-  return names;
+  return byColor;
 }
 
 /** Färbt ein Kleidungsstück; `banner`: nach der Vorlage eines Banners (wer die Farben eines Reichs trägt, soll es daran erkennen können). */
@@ -51,7 +74,19 @@ export function dye(stack, color, banner = false) {
 export const bannerColors = player => (countOf(player, stack => stack.typeId === "minecraft:banner")
   ? BANNERS.filter((_, data) => player.runCommand(`testfor @s[hasitem={item=minecraft:banner,data=${data}}]`).successCount > 0) : []);
 
+/** Die Banner mit dem ganzen Wappen eines Reichs, die er dabeihat (war/realm/banners.js): Farbe ihres Tuchs -> [Wappen]. Sie sagen selbst, was darauf ist. */
+export function coatsCarried(player) {
+  const found = new Map();
+  for (const slot of pieces(player, stack => /^kingdomsatwar:\w+_banner$/.test(stack.typeId))) {
+    const name = slot.typeId.slice(14, -7), field = Object.hasOwn(COATS, name) ? COATS[name] : undefined, same = found.get(field) ?? [];
+    if (field && !same.includes(name)) found.set(field, [...same, name]);
+  }
+  return found;
+}
+
+/** Mit Maus oder Controller das Fenster aus Java, sonst Listen: erst das Stück, dann die Farbe, dann das Wappen. */
 function open(player, block) {
+  if (pictured(player)) return showTailor(player, block);
   const found = pieces(player, stack => GARMENTS.includes(stack.typeId));
   return list(player, {
     title: t("container.kingdomsatwar.tailor_table"), body: t(found.length ? "kaw.tailor.which" : "kaw.tailor.none"),
@@ -60,32 +95,78 @@ function open(player, block) {
 }
 
 function choose(player, block, slot) {
-  const banners = new Set(bannerColors(player)), dyes = Object.keys(DYES).filter(color => creative(player) || countOf(player, stack => stack.typeId === dyeItem(color)));
+  const plain = new Set(bannerColors(player)), whole = coatsCarried(player), banners = new Set([...plain, ...whole.keys()]), dyes = Object.keys(DYES).filter(color => creative(player) || countOf(player, stack => stack.typeId === dyeItem(color)));
   const colors = Object.keys(DYES).filter(color => banners.has(color) || dyes.includes(color)), realms = slot.typeId === HOOD ? new Map() : realmsOf(block);
   return list(player, {
     title: nameOf(slot.typeId), body: lines(t(colors.length ? "kaw.tailor.choose" : "kaw.tailor.no_color"), "", join("§7", t("kaw.tailor.how"))),
     entries: [
       ...colors.map(color => ({
-        text: colorName(color), icon: iconOf(dyeItem(color)), info: join(t(banners.has(color) ? "kaw.tailor.banner" : "kaw.tailor.dye"), ...(realms.has(color) ? [" · ", t("kaw.tailor.realm", commas(realms.get(color)))] : [])),
+        text: colorName(color), icon: iconOf(dyeItem(color)), info: join(t(banners.has(color) ? "kaw.tailor.banner" : "kaw.tailor.dye"), ...(realms.has(color) ? [" · ", t("kaw.tailor.realm", commas(realms.get(color).map(shortName)))] : [])),
         run: () => {
-          if (!slot.hasItem() || !GARMENTS.includes(slot.typeId)) return;
-          const banner = banners.has(color);
-          if (!banner && !creative(player)) {
-            const takes = plan(player, [{ items: [dyeItem(color)], count: 1 }]);
-            if (!takes) return;
-            consume(player, takes);
-          }
-          const stack = dye(slot.getItem(), color, banner);
-          slot.setItem(stack);
-          sound(block.dimension, "block.loom.use", block.center());
-          actionbar(player, "§a", t("kaw.tailor.done", nameOf(stack.typeId), colorName(color)));
-          emit("tailored", { player, id: stack.typeId, color, banner });
+          // Ein Banner mit dem Wappen eines Reichs: Das kommt gleich mit darauf, wie in Java. Sonst sucht er es sich aus
+          const banner = banners.has(color), arms = whole.get(color) ?? [], sure = arms.length === 1 && !plain.has(color);
+          const { ok, text } = fashion(player, block, slot, color, banner, sure ? crestNumber(arms[0]) : 0);
+          actionbar(player, ok ? "§a" : "§c", text);
+          return ok && banner && !sure && slot.typeId !== HOOD ? chooseCrest(player, block, slot, color, realms.get(color) ?? [], arms) : undefined;
         },
       })),
       { text: t("kaw.menu.back"), run: () => open(player, block) },
     ],
   });
 }
+/** Färbt das Stück in diesem Fach: { ok, text }. Ein Banner ist nur die Vorlage und gibt sein Wappen mit (`crest`, 0: keins; eine Kapuze trägt nie eines). Ein Farbstoff wird verbraucht und lässt
+ *  ein Wappen, wie es ist. */
+export function fashion(player, block, slot, color, banner, crest = 0) {
+  if (!slot.hasItem() || !GARMENTS.includes(slot.typeId)) return { ok: false, text: t("kaw.tailor.none") };
+  if (!banner && !creative(player)) {
+    const takes = plan(player, [{ items: [dyeItem(color)], count: 1 }]);
+    if (!takes) return { ok: false, text: t("kaw.tailor.no_color") };
+    consume(player, takes);
+  }
+  const stack = dye(slot.getItem(), color, banner);
+  if (banner) stack.setDynamicProperty(CREST, stack.typeId !== HOOD && crest || undefined);
+  slot.setItem(relore(stack));
+  sound(block.dimension, "block.loom.use", block.center());
+  emit("tailored", { player, id: stack.typeId, color, banner });
+  return { ok: true, text: t("kaw.tailor.done", nameOf(stack.typeId), colorName(color)) };
+}
+
+// ------------------------------------------------------------------------------------------- Das Wappen
+/** Metall auf Farbe: Ein goldenes Zeichen auf gelbem Tuch sähe niemand. */
+export const LOST = { gold: ["yellow"], silver: ["white"], black: ["black"] };
+/** Stickt es auf (0: nimmt es ab). */
+function embroider(player, block, slot, crest) {
+  if (!slot.hasItem() || !GARMENTS.includes(slot.typeId)) return;
+  const stack = slot.getItem();
+  stack.setDynamicProperty(CREST, crest || undefined);
+  slot.setItem(relore(stack));
+  sound(block.dimension, "block.loom.use", block.center(), { pitch: 1.1 });
+  actionbar(player, crest ? crestLine(crest) : join("§7", t("kaw.wappen.none")));
+}
+/** `realms`: die Reiche dieser Farbe ringsum; `carried`: die Wappen auf seinen Bannern. */
+function chooseCrest(player, block, slot, color, realms, carried) {
+  const names = new Map(carried.map(coat => [coat, t("kaw.wappen.carried")]));
+  for (const realm of realms) if (COATS[realm.design] === color) names.set(realm.design, t("kaw.wappen.of", shortName(realm)));
+  return list(player, {
+    icons: true, title: t("kaw.wappen.title"), body: t("kaw.wappen.which", nameOf(slot.typeId)),
+    entries: [
+      { text: t("kaw.wappen.none"), icon: iconOf(slot.typeId), run: () => embroider(player, block, slot, 0) },
+      ...[...names].map(([coat, text]) => ({ text, icon: `textures/kaw/gui/arms/${coat}`, run: () => embroider(player, block, slot, crestNumber(coat)) })),
+      ...MARKS.map(mark => ({ text: t(`kaw.wappen.${mark}`), icon: `textures/kaw/gui/crest/${mark}`, run: () => chooseTint(player, block, slot, color, realms, carried, mark) })),
+      { text: t("kaw.menu.back"), run: () => choose(player, block, slot) },
+    ],
+  });
+}
+function chooseTint(player, block, slot, color, realms, carried, mark) {
+  const ways = TINTS.flatMap((tint, i) => (LOST[tint].includes(color) ? [] : (mark === "border" ? [false] : [true, false]).map(border => ({
+    text: join(t(`kaw.wappen.tint.${tint}`), ...(border ? [" ", t("kaw.wappen.bordered")] : [])), icon: iconOf(TINT_ICONS[tint]), run: () => embroider(player, block, slot, crestNumber(mark, i, border)),
+  }))));
+  return list(player, {
+    title: t(`kaw.wappen.${mark}`), body: t("kaw.wappen.tint"),
+    entries: [...ways, { text: t("kaw.menu.back"), run: () => chooseCrest(player, block, slot, color, realms, carried) }],
+  });
+}
+const TINT_ICONS = { gold: "minecraft:gold_ingot", silver: "minecraft:iron_ingot", black: "minecraft:black_dye" };
 station("tailor_table", { use: ({ player, block }) => soon(() => open(player, block), "Schneider") });
 
 // ------------------------------------------------------------------------------------------- Werkbank und Kessel

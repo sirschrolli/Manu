@@ -53,6 +53,8 @@ probe("Held: Rucksack", async ({ ok, equal, player, dimension, at, wait }) => {
   const mine = () => bag(me).getItem(0), id = packId(mine());
   equal([packs(dimension).length, usedOf(mine()), stampOf(mine()), sessionOf(me)], [0, 4, versions(id).at(-1), undefined], "zu, gesichert, weggeräumt, Nummer am Gegenstand");
   ok(JSON.stringify(mine().getRawLore()).includes("backpack.slots"), "am Gegenstand steht, wie voll er ist");
+  const told = JSON.stringify(mine().getRawLore());
+  ok(told.includes("cobblestone") && told.includes("×64") && told.includes("Morgenlicht") && !told.includes("backpack.more"), `… und was darin liegt, wie in Java: ${told}`);
   // wieder öffnen: alles noch da, an seinem Platz
   openPack(me);
   [pack] = packs(dimension);

@@ -7,7 +7,7 @@ import { rand } from "../core/vec.js";
 import { feed } from "./dishes.js";
 import { campfire, onCampfire } from "./heat.js";
 import { hoppers } from "./hoppers.js";
-import { front, memory, setState, station } from "./station.js";
+import { front, lid, memory, setState, station } from "./station.js";
 
 /** So lange (Ticks) räuchert ein Stapel. */
 export const smokeTicks = count => 500 + 80 * count;
@@ -46,6 +46,7 @@ function display(block) {
   if (hang) setState(block, "kaw:goods", goods);
 }
 
+lid("smokehouse", { open: ["block.wooden_trapdoor.open", 0.6, 0.8] });
 station("smokehouse", {
   place: ({ block }) => setState(block, "kaw:low", onCampfire(block)),
   tick({ block }) {

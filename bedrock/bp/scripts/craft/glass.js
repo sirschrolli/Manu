@@ -2,6 +2,7 @@
 // Farben ein Fenster gemacht ist; beim Setzen bekommt der Block sie, beim Abbauen kommt dasselbe Fenster wieder heraus. Regeln: Java glass/*.
 import { ItemStack, system, world } from "@minecraft/server";
 import { BATCH, PATTERNS } from "../data/recipes_glass.js";
+import { pictured } from "../core/board.js";
 import { emit } from "../core/bus.js";
 import { particle, sound } from "../core/fx.js";
 import { iconOf } from "../core/icons.js";
@@ -11,13 +12,15 @@ import { guard, soon } from "../core/time.js";
 import { rand } from "../core/vec.js";
 import { consume, countOf, creative, give, plan } from "./bag.js";
 import { colorName, dyeItem, DYES } from "./dyes.js";
+import { showGlass } from "./glass_board.js";
 import { mark } from "./marks.js";
 import { spotOn, station, watched } from "./station.js";
 
-const GLASS = ["minecraft:glass_pane", "kingdomsatwar:leaded_glass_pane"], WINDOW = "kingdomsatwar:stained_window";
+export const GLASS = ["minecraft:glass_pane", "kingdomsatwar:leaded_glass_pane"];
+const WINDOW = "kingdomsatwar:stained_window";
 const itemOf = pattern => (pattern === "rose" ? WINDOW : `kingdomsatwar:window_${pattern}`);
 export const patternOf = id => (id === WINDOW ? "rose" : /^kingdomsatwar:window_(\w+)$/.exec(id)?.[1]);
-const windowName = pattern => t(`block.kingdomsatwar.stained_window.${pattern}`);
+export const windowName = pattern => t(`block.kingdomsatwar.stained_window.${pattern}`);
 
 export function windowStack(pattern, ground, figure, count = 1) {
   const stack = new ItemStack(itemOf(pattern), count);
@@ -32,10 +35,12 @@ export function windowOf(stack) {
   return { pattern, ground: DYES[colors?.[0]] === undefined ? usual.ground : colors[0], figure: DYES[colors?.[1]] === undefined ? usual.figure : colors[1] };
 }
 
-const panes = player => (creative(player) ? BATCH : Math.min(BATCH, countOf(player, stack => GLASS.includes(stack.typeId))));
+const panes = (player, types = GLASS) => (creative(player) ? BATCH : Math.min(BATCH, countOf(player, stack => types.includes(stack.typeId))));
 const dyesOf = player => Object.keys(DYES).filter(color => creative(player) || countOf(player, stack => stack.typeId === dyeItem(color)));
 
+/** Mit Maus oder Controller das Fenster aus Java, sonst Listen. */
 function open(player, block) {
+  if (pictured(player)) return showGlass(player, block);
   const glass = panes(player), colors = dyesOf(player);
   return list(player, {
     title: t("container.kingdomsatwar.glass_bench"), body: lines(t("kaw.glass.how"), "", join(glass ? "§a" : "§c", t("kaw.glass.panes", glass)), join(colors.length ? "§a" : "§c", t("kaw.glass.dyes", colors.length))),
@@ -48,22 +53,25 @@ const chooseGround = (player, block, pattern) => list(player, {
 });
 const chooseFigure = (player, block, pattern, ground) => list(player, {
   title: windowName(pattern), picture: `textures/kaw/item/window_${pattern}`, body: lines(join(t("gui.kingdomsatwar.glass_bench.ground"), ": ", colorName(ground)), t("gui.kingdomsatwar.glass_bench.figure")),
-  entries: [...dyesOf(player).map(figure => ({ text: colorName(figure), icon: iconOf(dyeItem(figure)), run: () => blow(player, block, pattern, ground, figure) })), { text: t("kaw.menu.back"), run: () => chooseGround(player, block, pattern) }],
+  entries: [...dyesOf(player).map(figure => ({ text: colorName(figure), icon: iconOf(dyeItem(figure)), run: () => {
+    const { ok, text } = blow(player, block, pattern, ground, figure);
+    actionbar(player, ok ? "§a" : "§c", text);
+  } })), { text: t("kaw.menu.back"), run: () => chooseGround(player, block, pattern) }],
 });
 
-function blow(player, block, pattern, ground, figure) {
-  const count = panes(player);
-  if (!count) return actionbar(player, "§c", t("kaw.glass.no_glass"));
+/** Bläst bis zu vier Fenster aus Scheiben dieser Arten und sagt, was daraus wurde: { ok, text }. */
+export function blow(player, block, pattern, ground, figure, types = GLASS) {
+  const count = panes(player, types);
+  if (!count) return { ok: false, text: t("kaw.glass.no_glass") };
   if (!creative(player)) {
-    const takes = plan(player, [{ items: GLASS, count }, { items: [dyeItem(ground)], count: 1 }, { items: [dyeItem(figure)], count: 1 }]);
-    if (!takes) return actionbar(player, "§c", t("kaw.glass.no_dye"));
+    const takes = plan(player, [{ items: types, count }, { items: [dyeItem(ground)], count: 1 }, { items: [dyeItem(figure)], count: 1 }]);
+    if (!takes) return { ok: false, text: t("kaw.glass.no_dye") };
     consume(player, takes);
   }
   give(player, windowStack(pattern, ground, figure, count));
   sound(block.dimension, "block.glass.place", block.center(), { volume: 0.8, pitch: 1.4 });
-  actionbar(player, "§a", t("kaw.glass.done", count, windowName(pattern)));
   emit("glass_blown", { player, pattern, count });
-  return undefined;
+  return { ok: true, text: t("kaw.glass.done", count, windowName(pattern)) };
 }
 station("glass_bench", {
   use: ({ player, block }) => soon(() => open(player, block), "Glasbläser"),

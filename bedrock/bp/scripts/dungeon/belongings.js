@@ -4,7 +4,7 @@ import { emit } from "../core/bus.js";
 import { report } from "../core/time.js";
 import { bagOf, finish, sessionOf, stampAt } from "../hero/backpack.js";
 import { thaw } from "../hero/freeze.js";
-import { KINDS, bring, current, inside, isPack, packId, stampOf, store, used, usedOf } from "../hero/pack_store.js";
+import { KINDS, bring, current, inside, isPack, listOf, packId, stampOf, store, used, usedOf } from "../hero/pack_store.js";
 import { refreshWorn, replace, worn } from "../hero/worn.js";
 import { marked, unmark } from "./loot.js";
 
@@ -34,7 +34,7 @@ function unpack(player, change) {
         bag.setItem(i, after ?? undefined);
         touched = true;
       }
-      if (touched && store(entity)) stampAt(player, id, current(id), used(entity));
+      if (touched && store(entity)) stampAt(player, id, current(id), used(entity), listOf(entity));
       any ||= touched;
     } catch (error) {
       report("Beute im Rucksack", error);

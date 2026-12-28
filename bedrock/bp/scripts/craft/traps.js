@@ -60,9 +60,9 @@ export const lucky = (random = Math.random) => random() < 1 / (dark() ? 5 : 10);
 export function spring(block, prey) {
   setState(block, "kaw:prey", prey);
   if (block.permutation.getState("kaw:bait") !== undefined) setState(block, "kaw:bait", "none");
-  const at = block.center();
-  sound(block.dimension, block.typeId.endsWith("snare") ? "block.tripwire.click" : "open.iron_trapdoor", at, { volume: 0.9, pitch: 0.8 });
-  sound(block.dimension, isHare(prey) ? "mob.rabbit.hurt" : "mob.fox.ambient", at, { volume: 0.8 });
+  const at = block.center(), snare = block.typeId.endsWith("snare");
+  sound(block.dimension, snare ? "block.tripwire.click" : "close.iron_trapdoor", at, snare ? { volume: 0.6, pitch: 0.8 } : { volume: 0.9, pitch: 1.1 });
+  sound(block.dimension, isHare(prey) ? "mob.rabbit.hurt" : "mob.fox.ambient", at, { volume: snare ? 0.8 : 0.7 });
 }
 
 /** Lässt das Tier frei – vor der Tür, oder oben hinaus, wenn dort kein Platz ist. */
@@ -84,7 +84,7 @@ function tear(block) {
   const at = block.center(), dimension = block.dimension;
   block.setType("minecraft:air");
   dimension.spawnItem(new ItemStack("minecraft:string"), at);
-  sound(dimension, "block.tripwire.click", at, { volume: 0.8, pitch: 0.6 });
+  sound(dimension, "block.tripwire.click", at, { volume: 0.8, pitch: 0.9 });
 }
 station("snare", {
   use({ player, block }) {
@@ -138,7 +138,7 @@ station("animal_trap", {
       } else take(player, block, prey, 2, 10);
     } else if (bait && block.permutation.getState("kaw:bait") === "none") {
       setState(block, "kaw:bait", bait);
-      sound(block.dimension, "dig.grass", block.center());
+      sound(block.dimension, "CROP_PLANTED", block.center());
       spend(player);
     } else if (block.permutation.getState("kaw:bait") === "none") actionbar(player, "§7", t("kaw.trap.bait"));
     else actionbar(player, "§7", t("kaw.trap.waiting"));

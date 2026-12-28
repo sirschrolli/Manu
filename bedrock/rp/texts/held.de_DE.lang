@@ -229,6 +229,7 @@ kaw.hero.backpack.how.wear=Leg ihn im Fenster „Zubehör“ auf den Rücken, da
 kaw.hero.backpack.how.large=Mit einer Rucksack-Erweiterung wird daraus am Schmiedetisch ein großer mit %s Plätzen.
 kaw.hero.breeding.rests=Es braucht noch etwas Ruhe, ehe es wieder Junge bekommt.
 kaw.hero.backpack.tap=Tippe den Rucksack an, dann geht er auf.
+kaw.hero.backpack.more=und %s weitere …
 kaw.hero.backpack.busy=Diesen Rucksack hat gerade jemand anderes offen.
 kaw.hero.backpack.failed=Hier geht der Rucksack gerade nicht auf. Versuche es ein paar Schritte weiter.
 kaw.hero.backpack.not_yours=Das ist nicht dein Rucksack.

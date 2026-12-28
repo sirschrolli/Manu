@@ -77,7 +77,8 @@ def molang(text, env) -> float:
                 take(",")
         space, _, name = word.partition(".")
         if space != "math":
-            key = f"{name}({str(values[0]).split(':')[-1]})" if values else name          # mit Angabe: „property(stuck)“, sonst nur der Name
+            which = values[-1 if name == "equipped_item_any_tag" else 0] if values else ""
+            key = f"{name}({str(which).split(':')[-1]})" if values else name          # mit Angabe: „property(stuck)“, bei Marken die Marke, sonst nur der Name
             nonlocal lost
             lost |= space in ("v", "variable", "c", "context") and key not in env and name not in env
             return env.get(key, env.get(name, 0.0))

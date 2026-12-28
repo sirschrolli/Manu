@@ -20,8 +20,8 @@ export const KINDS = {
   "kingdomsatwar:large_backpack": { entity: "kingdomsatwar:open_large_backpack", size: 54 },
 };
 export const OPEN = Object.values(KINDS).map(kind => kind.entity);
-/** Eigenschaften am Gegenstand: Kennung, Fassung, belegte Plätze. Das Wesen trägt seine Kennung auch. */
-export const ID = "kaw:pack", VERSION = "kaw:pack_version", USED = "kaw:pack_used";
+/** Eigenschaften am Gegenstand: Kennung, Fassung, belegte Plätze und was obenauf liegt (`listOf`). Das Wesen trägt seine Kennung auch. */
+export const ID = "kaw:pack", VERSION = "kaw:pack_version", USED = "kaw:pack_used", INSIDE = "kaw:pack_inside";
 /** So lange bleibt eine überholte Fassung liegen (Ticks): sechsmal so lange, wie das Spiel zum Selbstsichern braucht. */
 const KEEP = 3600;
 const START = "kaw:pack_";
@@ -40,6 +40,7 @@ export function label(stack) {
   stack.setDynamicProperty(ID, id);
   stack.setDynamicProperty(VERSION, 0);
   stack.setDynamicProperty(USED, undefined);
+  stack.setDynamicProperty(INSIDE, undefined);
   return id;
 }
 
@@ -47,11 +48,20 @@ export function label(stack) {
 export const idOf = entity => entity.getDynamicProperty(ID);
 export const inside = entity => entity.getComponent("minecraft:inventory").container;
 export const used = entity => inside(entity).size - inside(entity).emptySlotsCount;
+/** Die ersten fünf Stapel für die Beschreibung, wie in Java: [[Schlüssel des Namens (oder „=“ und der eigene Name), Anzahl], …] */
+export function listOf(entity) {
+  const bag = inside(entity), list = [];
+  if (bag.emptySlotsCount < bag.size) for (let slot = 0; slot < bag.size && list.length < 5; slot++) {
+    const stack = bag.getItem(slot);
+    if (stack) list.push([stack.nameTag ? `=${stack.nameTag.slice(0, 40)}` : stack.typeId.startsWith("kingdomsatwar:") ? `item.${stack.typeId}` : stack.localizationKey, stack.amount]);
+  }
+  return list;
+}
 
 // ------------------------------------------------------------------------------------------------ Fassungen
 /** Was dieser Lauf der Welt weiß: Kennung -> { v: die gültige Fassung, top: höchste je vergebene Nummer, kept: [{ v, since }] älteste zuerst } */
 const live = new Map();
-/** Fassungen, die am Gegenstand nicht nachgetragen werden konnten (er war gerade nirgends zu finden): Kennung -> { v, n: belegte Plätze } */
+/** Fassungen, die am Gegenstand nicht nachgetragen werden konnten (er war gerade nirgends zu finden): Kennung -> { v, n: belegte Plätze, list } */
 const loose = book("kaw:packs_loose", () => ({}));
 /** Vergessene Rucksäcke, die noch eine Weile liegen: Kennung -> Spielzeit, zu der sie gelöscht werden */
 const trash = book("kaw:packs_trash", () => ({}));
@@ -134,9 +144,9 @@ function larger(old, type) {
 }
 
 /** Merkt sich, dass der Gegenstand seine Nummer (noch) nicht bekam – oder, ohne `v`, dass er sie jetzt hat. */
-export function owe(id, v, n) {
+export function owe(id, v, n, list) {
   if (!v && !loose.data[id]) return;
-  if (v) loose.data[id] = { v, n };
+  if (v) loose.data[id] = { v, n, list };
   else delete loose.data[id];
   loose.touch();
   loose.save();
@@ -188,6 +198,6 @@ export function stray(entity) {
   const id = idOf(entity);
   if (!id || !alive(entity) || forgotten(id) || live.has(id) || stored(id).length || !used(entity)) return true;
   if (!store(entity)) return false;
-  owe(id, current(id), used(entity));
+  owe(id, current(id), used(entity), listOf(entity));
   return true;
 }

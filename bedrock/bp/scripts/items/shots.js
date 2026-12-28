@@ -120,7 +120,8 @@ const effects = {
   silver_arrow_shot(victim) {
     if (!isBane(victim)) return;
     give(victim, "glowing", 60, 0, { quiet: true });
-    for (let i = 0; i < 8; i++) particle(victim.dimension, "minecraft:endrod", add(middle(victim, 0.6), { x: Math.random() - 0.5, y: Math.random() - 0.5, z: Math.random() - 0.5 }));
+    particle(victim.dimension, "end_rod", middle(victim, 0.6), { count: 18, spread: { x: 0.3, y: 0.45, z: 0.3 }, speed: 0.05 });
+    particle(victim.dimension, "dust", middle(victim, 0.6), { color: 0xe6eeff, size: 1.3, count: 10, spread: { x: 0.35, y: 0.5, z: 0.35 } });
     sound(victim.dimension, "chime.amethyst_block", victim.location, { volume: 1.2, pitch: 1.5 });
   },
   barbed_arrow_shot: victim => give(victim, "bleeding", 95, 0, { quiet: true }),
@@ -129,6 +130,9 @@ const effects = {
     if (shot.look !== 1) return;
     effect(victim, "slowness", 50, 5);
     give(victim, "glowing", 50, 0, { quiet: true });
+    const at = middle(victim), wide = { x: 0.4, y: 0.6, z: 0.4 };
+    particle(victim.dimension, "end_rod", at, { count: 16, spread: wide, speed: 0.02 });
+    particle(victim.dimension, "dust", at, { color: 0xe4f0ff, size: 1.2, count: 20, spread: wide });
   },
   thrown_axe: (victim, shot) => push(victim, sub(victim.location, shot.way), 0.45, 0.12),
   thrown_frost_spear: chill,
@@ -151,8 +155,9 @@ function strike({ type }, { dimension, location }, place) {
 /** Wo ein Brandpfeil einschlägt, fängt alles daneben Feuer (nicht der Schütze, nie ein Block). */
 function flare(dimension, at, owner, victim) {
   for (const near of around(dimension, at, 1.5, owner)) if (near.id !== victim?.id) near.setOnFire(4, true);
-  for (let i = 0; i < 6; i++) particle(dimension, "minecraft:basic_flame_particle", add(at, { x: (Math.random() - 0.5) * 0.7, y: Math.random() * 0.4, z: (Math.random() - 0.5) * 0.7 }));
-  sound(dimension, "mob.ghast.fireball", at, { volume: 0.4, pitch: 1.4 });
+  particle(dimension, "flame", at, { count: 16, spread: { x: 0.35, y: 0.25, z: 0.35 }, speed: 0.04 });
+  particle(dimension, "large_smoke", { ...at, y: at.y + 0.2 }, { count: 4, spread: { x: 0.2, y: 0.1, z: 0.2 }, speed: 0.02 });
+  sound(dimension, "FIRECHARGE_USE", at, { volume: 0.6, pitch: 1.3 });
 }
 
 /** Er zündet wie jeder brennende Pfeil, was er trifft: Lagerfeuer, Kerzen und TNT. */
@@ -187,6 +192,7 @@ function begin(shot) {
   const owner = ownerOf(shot), thrown = THROWN[shot.typeId];
   const flight = { type: shot.typeId.slice(MOD.length), owner, way: owner ? owner.getViewDirection() : { x: 0, y: 0, z: 1 }, look: shot.getProperty(`${MOD}look`), born: system.currentTick };
   flights.set(shot.id, flight);
+  if (flight.type === "fire_arrow_shot") shot.setOnFire(100, false);                    // der Brandsatz brennt schon im Flug
   // (nur, wer es wirklich in der Hand hatte: Künste, die dieselben Geschosse benutzen, haben ihre eigenen Klänge)
   const cast = CASTS[flight.type];
   if (cast && owner && used.get(owner.id)?.typeId === (thrown?.item ?? shot.typeId)) sound(shot.dimension, cast[0], owner.location, { volume: cast[1], pitch: rand(cast[2], cast[3]) });
@@ -226,6 +232,7 @@ world.afterEvents.projectileHitBlock.subscribe(guard("Einschlag", event => {
   if (flight.type === "fire_arrow_shot" && !flight.struck) {
     flare(event.dimension, event.location, flight.owner);
     kindle(event.getBlockHit()?.block);
+    later(80, () => shot.isValid && shot.extinguishFire(false), "Brandpfeil");          // im Boden glimmt er nur noch ein paar Sekunden
   }
   if (flight.type === "gladiator_net" && !flight.struck) {          // daneben: Es bleibt als Falle liegen
     const { block, face } = event.getBlockHit();
@@ -349,15 +356,13 @@ kind(`${MOD}thrown_bola`, {
   },
 });
 
-/** Spuren im Flug. */
-const TRAILS = { fire_arrow_shot: "minecraft:basic_flame_particle", silver_arrow_shot: "minecraft:endrod", star_arrow: "minecraft:endrod" };
-kind(Object.keys(TRAILS).map(name => MOD + name), {
+/** Nach drei Sekunden im Flug erlischt der Sternenpfeil. (Was Pfeile, Dreizack und Eisbrocken hinter sich herziehen, streut das Gerät selbst: tools/kaw/shots.py, TRAILS.) */
+kind(`${MOD}star_arrow`, {
   every: 2,
   tick(shot) {
-    if (shot.getProperty(STUCK)) return;
-    const name = shot.typeId.slice(MOD.length);
-    if (name !== "silver_arrow_shot" || Math.random() < 0.5) particle(shot.dimension, TRAILS[name], shot.location);
-    if (name === "star_arrow" && system.currentTick - (flights.get(shot.id)?.born ?? 0) > 60) shot.remove();          // nach drei Sekunden erlischt er
+    if (shot.getProperty(STUCK) || system.currentTick - (flights.get(shot.id)?.born ?? 0) <= 60) return;
+    particle(shot.dimension, "end_rod", shot.location, { count: 6, spread: 0.1, speed: 0.03 });
+    shot.remove();
   },
 });
 

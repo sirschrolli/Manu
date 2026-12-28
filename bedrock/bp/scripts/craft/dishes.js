@@ -1,18 +1,20 @@
 // Was man isst und trinkt: Güte der Gerichte, Sterne der Getränke, Wirkungen, der Rausch. Regeln wie in der Java-Mod (kitchen/DishQuality,
 // kitchen/Dish, brewing/BrewQuality, brewing/Drinks, item/ChaosFood).
 import { ItemStack, system, world } from "@minecraft/server";
-import { DISHES as WRITTEN } from "../data/recipes_kitchen.js";
+import { DISHES as WRITTEN, TITLES } from "../data/recipes_kitchen.js";
 import { DRINKS } from "../data/recipes_brewery.js";
 import { G } from "../data/craft_glyphs.js";
 import { apply } from "../core/effects.js";
 import { emit } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";
 import { item } from "../core/components.js";
+import { everyone } from "../core/everyone.js";
 import { playerBook } from "../core/store.js";
-import { actionbar, decimal, join, t } from "../core/text.js";
-import { guard, later } from "../core/time.js";
+import { actionbar, decimal, german, join, t } from "../core/text.js";
+import { guard, later, soon } from "../core/time.js";
 import { pick } from "../core/vec.js";
 import { mark } from "./marks.js";
+import { effectText } from "./names.js";
 
 /** Alle Gerichte. Brot und Kekse wirken nicht – in der Tabelle fehlt ihnen das Feld, hier haben alle jedes. */
 export const DISHES = WRITTEN.map(d => ({ effects: [], ...d }));
@@ -46,15 +48,38 @@ export function dishQuality(stack) {
 export const dishEffects = (effects, quality) => effects.map(([id, ticks, amplifier], i) => [id, Math.round(ticks * QUALITY[quality].duration),
   i ? amplifier : Math.min(Math.max(amplifier, 1), amplifier + QUALITY[quality].amplifier)]);
 
-export function dishStack(id, quality, count = 1) {
-  const stack = new ItemStack(`kingdomsatwar:${id}`, count);
-  if (quality) {
-    const lines = [join(QUALITY[quality].color, G.star.repeat(quality), " ", qualityName(quality))];
-    const longer = dishEffects(dish.get(id)?.effects ?? [], quality);
-    if (longer.length) lines.push(join("§9", t("kaw.dish.better", join("×", decimal(QUALITY[quality].duration)))));
-    stack.setLore(lines);
-  }
+/** Nährwert und Sättigung in dieser Güte. */
+const filling = (d, quality) => {
+  const nutrition = d.nutrition + QUALITY[quality].nutrition;
+  return [nutrition, nutrition * Math.min(1.6, d.saturation * QUALITY[quality].saturation) * 2];
+};
+
+/**
+ * Ein Gericht, das besser als einfach ist, sieht aus wie in Java: Der Name leuchtet in der Farbe der Güte, darunter stehen sie und ihre Sterne, was es so bewirkt, wie sehr es sättigt und was es ist. (Ein eigener
+ * Name verdrängt die festen Zeilen am Gegenstand, darum steht hier alles.) Übersetzen kann das Spiel ihn nicht: Er steht in der Sprache dessen, der es bekommt, sonst in der des Ersten, der da ist.
+ */
+function dress(stack, quality, player) {
+  const id = stack.typeId.slice(14), d = dish.get(id), { color } = QUALITY[quality], [de, en, rows] = TITLES[id], [nutrition, saturation] = filling(d, quality);
+  stack.nameTag = `§r${color}${german(player ?? everyone()[0]) ? de : en}`;
+  stack.setLore([
+    join(color, qualityName(quality), " §6", G.star.repeat(quality)),
+    ...dishEffects(d.effects, quality).map(effect => join("§9 ", effectText(effect))),
+    // (mehr als 20 Sättigung kann niemand haben)
+    join("§2", t("kitchen.kingdomsatwar.tooltip.food", nutrition, decimal(Math.min(20, saturation), 1))),
+    ...Array.from({ length: rows }, (_, i) => join("§7", t(`kaw.dish.about.${id}.${i + 1}`))),
+  ]);
   return stack;
+}
+export function dishStack(id, quality, count = 1, player = undefined) {
+  const stack = new ItemStack(`kingdomsatwar:${id}`, count);
+  return quality ? dress(stack, quality, player) : stack;
+}
+/** Trägt dieses Gericht noch den Namen, den es in der Küche bekam (und keinen vom Amboss)? */
+export const plainlyNamed = stack => !stack.nameTag || dishQuality(stack) > 0 && !!TITLES[stack.typeId.slice(14)]?.includes(stack.nameTag.slice(4));
+/** Ein Gericht, das nur noch seine Zeilen hat (aus der Auslage des Markts, aus einer früheren Fassung), bekommt seinen Namen in Farbe wieder. */
+export function titled(stack, player) {
+  const quality = stack.nameTag || !BASE.has(stack.typeId) ? 0 : dishQuality(stack);
+  return quality ? dress(stack, quality, player) : stack;
 }
 
 /** Mehr Nährwert und Sättigung, als im Gegenstand steht. Satter als hungrig kann keiner sein, und die Grenze zieht das Spiel erst im nächsten Tick nach. */
@@ -139,12 +164,10 @@ export function eaten(player, stack, effects = []) {
   const id = stack.typeId, made = BASE.get(id), drink = DRINKS[id];
   let given = effects;
   if (made) {
-    const quality = dishQuality(stack), better = QUALITY[quality];
+    const quality = dishQuality(stack), [nutrition, saturation] = filling(made, quality);
     given = dishEffects(made.effects, quality);
-    if (quality) {
-      const base = made.nutrition * made.saturation * 2;
-      feed(player, better.nutrition, (made.nutrition + better.nutrition) * Math.min(1.6, made.saturation * better.saturation) * 2 - base);
-    }
+    // (was in einem einfachen steckt, gibt schon das Spiel)
+    if (quality) feed(player, nutrition - made.nutrition, saturation - made.nutrition * made.saturation * 2);
   } else if (drink) given = drinkEffects(id, starsOf(stack));
   for (const [effect, ticks, amplifier] of given) apply(player, effect, ticks, amplifier);
   if (drink) drank(player, drink.strength);
@@ -170,3 +193,12 @@ world.afterEvents.itemCompleteUse.subscribe(guard("Essen", ({ source, itemStack 
   if (BASE.has(id) || SPECIAL[id] || DRINKS[id]) finish(source, itemStack);
 }));
 world.afterEvents.playerLeave.subscribe(({ playerId }) => last.delete(playerId));
+
+// Gerichte aus der Zeit, als nur die Güte daranstand: Sobald sich im Gepäck eines rührt, sieht es aus wie die neuen (und passt wieder mit ihnen auf einen Stapel)
+world.afterEvents.playerInventoryItemChange.subscribe(guard("Gericht", ({ player, slot, itemStack }) => {
+  if (!itemStack || itemStack.nameTag || !BASE.has(itemStack.typeId) || !dishQuality(itemStack)) return;
+  soon(() => {
+    const bag = player.isValid && player.getComponent("minecraft:inventory")?.container, now = bag && bag.getItem(slot);
+    if (now && !now.nameTag && now.typeId === itemStack.typeId) bag.setItem(slot, titled(now, player));
+  }, "Gericht");
+}));

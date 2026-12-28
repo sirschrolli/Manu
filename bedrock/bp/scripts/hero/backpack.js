@@ -28,7 +28,7 @@ import { dist } from "../core/vec.js";
 import { footing } from "../world/ground.js";
 import { cloud } from "./light.js";
 import { heroEntry } from "./menu_window.js";
-import { bring, current, forgetPack, ID, idOf, inside, isPack, KINDS, label, OPEN, owe, owed, packId, stampOf, store, stray, used, USED, usedOf, VERSION } from "./pack_store.js";
+import { bring, current, forgetPack, ID, idOf, INSIDE, inside, isPack, KINDS, label, listOf, OPEN, owe, owed, packId, stampOf, store, stray, used, USED, usedOf, VERSION } from "./pack_store.js";
 import { equip, replace, showPack, worn } from "./worn.js";
 import { packAction } from "./worn_window.js";
 
@@ -54,35 +54,41 @@ export const slotOf = (player, test) => {
 loreLines("rucksack", 10, stack => {
   const n = isPack(stack) ? usedOf(stack) : 0;
   if (!n) return [];
-  const { size } = KINDS[stack.typeId];
-  return [join(n >= size ? "§c" : "§7", t("item.kingdomsatwar.backpack.slots", n, size))];
+  const { size } = KINDS[stack.typeId], list = JSON.parse(stack.getDynamicProperty(INSIDE) ?? "[]");
+  // darunter wie in Java, was obenauf liegt: die ersten fünf Stapel, und wie viele es noch sind
+  return [
+    join(n >= size ? "§c" : "§7", t("item.kingdomsatwar.backpack.slots", n, size)),
+    ...list.map(([name, count]) => join("§7", ...(name[0] === "=" ? ["§o", name.slice(1), "§r§7"] : [t(name)]), ` ×${count}`)),
+    ...(list.length && n > list.length ? [join("§7§o", t("kaw.hero.backpack.more", n - list.length))] : []),
+  ];
 });
-/** Schreibt Fassung und Füllstand an einen Rucksack. */
-export function inscribe(stack, v, n) {
+/** Schreibt Fassung, Füllstand und was obenauf liegt an einen Rucksack. */
+export function inscribe(stack, v, n, list) {
   stack.setDynamicProperty(VERSION, v);
   stack.setDynamicProperty(USED, n || undefined);
+  stack.setDynamicProperty(INSIDE, list?.length ? JSON.stringify(list) : undefined);
   return relore(stack);
 }
 /** … wo immer dieser Spieler ihn gerade hat; `false`: Er hat ihn nicht. */
-export function stampAt(player, id, v, n) {
+export function stampAt(player, id, v, n, list) {
   if (!player.isValid) return false;
   const slot = slotOf(player, stack => isPack(stack) && packId(stack) === id);
-  if (slot !== undefined) bagOf(player).setItem(slot, inscribe(bagOf(player).getItem(slot), v, n));
-  else if (worn(player)[0]?.own?.[ID] === id) replace(player, 0, stack => inscribe(stack, v, n));
+  if (slot !== undefined) bagOf(player).setItem(slot, inscribe(bagOf(player).getItem(slot), v, n, list));
+  else if (worn(player)[0]?.own?.[ID] === id) replace(player, 0, stack => inscribe(stack, v, n, list));
   else return false;
   owe(id);
   return true;
 }
 /** Ist er nirgends zu finden (am Zeiger, gerade weggeworfen), merkt es sich die Welt, bis er wieder auftaucht (pack_guard.js). */
 function stamp({ id, player, entity }) {
-  const v = current(id), n = used(entity);
-  if (!stampAt(player, id, v, n)) owe(id, v, n);
+  const v = current(id), n = used(entity), list = listOf(entity);
+  if (!stampAt(player, id, v, n, list)) owe(id, v, n, list);
 }
 /** Trägt nach, was die Welt sich gemerkt hat. */
 export function repay(player) {
   const bag = bagOf(player), ids = [worn(player)[0]?.own?.[ID]];
   for (let slot = 0; slot < bag.size; slot++) if (isPack(bag.getItem(slot))) ids.push(packId(bag.getItem(slot)));
-  for (const id of ids) if (id && owed(id)) stampAt(player, id, owed(id).v, owed(id).n);
+  for (const id of ids) if (id && owed(id)) stampAt(player, id, owed(id).v, owed(id).n, owed(id).list);
 }
 
 // ------------------------------------------------------------------------------------------------ Hinstellen

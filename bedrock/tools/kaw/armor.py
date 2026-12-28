@@ -15,7 +15,7 @@ from types import SimpleNamespace
 import numpy as np
 from PIL import Image
 
-from . import attach, dazu_kampf_form, swing, wingart, wings
+from . import attach, crests, dazu_kampf_form, swing, wingart, wings
 from .common import MOD, ROOT
 from .entity_looks import CUTOUT, GLOWING, Pictures
 from .itemrender import display_matrix, move, scaled, turn
@@ -179,12 +179,24 @@ WINGS = ("fae_elytra", "glitch_wings", "star_wings", "wyvernit_glider", "creator
 PACKS = {"backpack": (.66, 7.75, 3.0, .34), "large_backpack": (.6, 9.0, 2.0, .36)}          # Größe, Mitte der Höhe, Rückwand, wie tief am Rücken
 #: Was jemand trägt, steht als eine Zahl im Schadenswert des unsichtbaren Kleider-Teils (siehe bp/scripts/items/outfit.js):
 #: Kapuze + 18 · (Wappenrock + 18 · (Umhang oder Schwinge + 23 · Rucksack)); 0 = nichts, 1 = ungefärbt, 2 bis 17 = Farben
-CODE = ["variable.code = query.armor_damage_slot(4);", "variable.hood = math.mod(variable.code, 18.0);", "variable.tabard = math.mod(math.floor(variable.code / 18.0), 18.0);",
-        "variable.back = math.mod(math.floor(variable.code / 324.0), 23.0);", "variable.pack = math.floor(variable.code / 7452.0);"]
 CODES = 18 * 18 * 23 * 3
+#: Trägt er ein Wappen, liegt statt „outfit“ ein „outfit_<Nummer>“ da (crests.looks). Es sitzt auf Wappenrock und Umhang; hat er beide an und nur eines trägt es, steht das in der Zahl:
+#: CODES + BOTH · (0 nur der Wappenrock, 1 nur der Umhang) + Kapuze + 18 · (Wappenrock − 1 + 17 · (Umhang − 1)). Mehr geht nicht: Über 32766 merkt sich das Spiel eine 0 (gemessen)
+BOTH = 18 * 17 * 17
+WORN = ["variable.worn = query.armor_damage_slot(4);", f"variable.rest = math.mod(math.max(variable.worn - {CODES}.0, 0.0), {BOTH}.0);",
+        f"variable.code = variable.worn < {CODES}.0 ? variable.worn : math.mod(variable.rest, 18.0) + 18.0 * (math.mod(math.floor(variable.rest / 18.0), 17.0) + 1.0) + 324.0 * (math.floor(variable.rest / 306.0) + 1.0);"]
+BACK = "variable.back = math.mod(math.floor(variable.code / 324.0), 23.0);"
+CODE = [*WORN, "variable.hood = math.mod(variable.code, 18.0);", "variable.tabard = math.mod(math.floor(variable.code / 18.0), 18.0);", BACK, "variable.pack = math.floor(variable.code / 7452.0);",
+        f"variable.only = variable.worn < {CODES}.0 ? 0.0 : math.floor((variable.worn - {CODES}.0) / {BOTH}.0) + 1.0;"]
+#: Ein Brustpanzer liest die Nummer des Wappens an Marken ab, eine je Zweierstufe (kaw:w1, kaw:w2, kaw:w4 …): 1 + Bord + 2 · Stelle in crests.NAMES
+BITS = [1 << i for i in range((2 * len(crests.NAMES)).bit_length())]
+CREST = ["variable.crest = " + " + ".join(f"{bit}.0 * query.equipped_item_any_tag('slot.armor.body', 'kaw:w{bit}')" for bit in BITS) + " - 1.0;", "variable.mark = math.floor(variable.crest / 2.0);"]
+#: Wo hängt was: der Umhang (nicht unter Schwingen oder Rucksack), der Wappenrock – und wo davon das Wappen
+CLOAK, TABARD = "variable.back > 0.0 && variable.back < 18.0 && variable.pack < 1.0", "variable.tabard > 0.0"
+MARKED_CLOAK, MARKED_TABARD = f"{CLOAK} && variable.only != 1.0", f"{TABARD} && variable.only != 2.0"
 #: Schwingen liegen über dem, was sonst noch am Rücken hängt: über einem Rucksack und über einem Wappenrock (Bildpunkte). Geduckt neigen sie sich an den Leib: Der Boden
 #: des Rucksacks stach dann hindurch
-UNDER = [CODE[0], "variable.under = (variable.code >= 7452.0) * (5.2 + query.is_sneaking * 1.2) + (math.mod(math.floor(variable.code / 18.0), 18.0) > 0.0) * 0.7;"]
+UNDER = [*WORN, "variable.under = (variable.code >= 7452.0) * (5.2 + query.is_sneaking * 1.2) + (math.mod(math.floor(variable.code / 18.0), 18.0) > 0.0) * 0.7;"]
 
 
 def above(*bones) -> dict:
@@ -194,12 +206,13 @@ def above(*bones) -> dict:
 ARMORED = "variable.armored"
 
 
-def drape(holder: Part, name: str, at, lengths) -> None:
-    """Ein Tuch, groß wie das eines Banners (20 × 40 Bildpunkte), aus Bahnen untereinander: Jede ist ein Glied an der vorigen, so fällt es weich."""
+def drape(holder: Part, name: str, at, lengths, grow=0.0) -> None:
+    """Ein Tuch, groß wie das eines Banners (20 × 40 Bildpunkte), aus Bahnen untereinander: Jede ist ein Glied an der vorigen, so fällt es weich.
+    `grow`: um so viel liegt es darüber (das Wappen auf dem Tuch)."""
     top = 0
     for i, length in enumerate(lengths):
         holder = holder.add(f"kaw_{name}" + ("" if i == 0 else f"_{i}"), at)
-        holder.box(0, top, -10, 0, -.5, 20, length, 1)
+        holder.box(0, top, -10, 0, -.5, 20, length, 1, grow)
         at, top = (0, length, 0), top + length
 
 
@@ -319,17 +332,18 @@ def outfit_parts() -> dict:
     head, body = Part("head"), Part("body")
     head.box(0, 0, -4, -8, -4, 8, 8, 8, .7).add("tip", (0, -8.2, 3.6), (-.95, 0, 0)).box(32, 0, -1.5, 0, 0, 3, 2, 5)
     body.add("kaw_collar").box(0, 16, -4.5, -.4, -2.6, 9, 3, 5.2, .55)
-    rock, back, straps = Part("body"), Part("body"), Part("body")
-    size = np.array([.4, .475, .5])
-    drape(rock, "front", np.array([0, 0, -2.45]) / size, (25, 15))
-    drape(rock, "behind", np.array([0, 0, 2.45]) / size, (25, 15))
-    long = np.array([.5, .5, .6])
-    drape(back, "cloak", np.array([0, 0, 2.1]) / long, (15, 13, 12))
+    straps, size, long, draped = Part("body"), np.array([.4, .475, .5]), np.array([.5, .5, .6]), {}
+    # das Tuch selbst, einen Hauch darüber das Wappen, darüber sein Bord
+    for over, grow in (("", 0.0), ("_crest", .2), ("_bord", .3)):
+        rock, back = Part("body"), Part("body")
+        drape(rock, "front", np.array([0, 0, -2.45]) / size, (25, 15), grow)
+        drape(rock, "behind", np.array([0, 0, 2.45]) / size, (25, 15), grow)
+        drape(back, "cloak", np.array([0, 0, 2.1]) / long, (15, 13, 12), grow)
+        draped |= {f"tabard{over}": ({"body": rock}, (64, 64), size), f"cloak{over}": ({"body": back}, (64, 64), long)}
     holder = straps.add("kaw_straps")
     for x in (-3.5, 1.5):
         holder.box(0, 0, x, 0, -3, 2, 8, 1).box(0, 9, x, -1, -3, 2, 1, 6)
-    return {"hood": ({"head": head, "body": body}, (64, 32), 1.0), "tabard": ({"body": rock}, (64, 64), size), "cloak": ({"body": back}, (64, 64), long),
-            "straps": ({"body": straps}, (32, 16), 1.0)}
+    return {"hood": ({"head": head, "body": body}, (64, 32), 1.0), **draped, "straps": ({"body": straps}, (32, 16), 1.0)}
 
 
 def on_back(pack: str) -> np.ndarray:
@@ -542,7 +556,7 @@ class Armor:
                 "render_controllers": ["controller.render.armor"]}
 
     def write(self, name: str, d: dict) -> None:
-        if d["identifier"] == f"{MOD}:{name}" and name != "outfit":
+        if d["identifier"] == f"{MOD}:{name}" and name.partition("_")[0] != "outfit":          # (die Kleider-Teile hält niemand in der Hand)
             self.carried(name, d)
         self.ctx.write("rp", f"attachables/{name}.json", {"format_version": FORMAT, "minecraft:attachable": {"description": d}})
         self.done.append(name)
@@ -720,7 +734,7 @@ class Armor:
             "geometry": {"default": "geometry.elytra", **{w: made[w]["geometry"]["default"] for w in WINGS}},
             "animations": {"default_controller": "controller.animation.elytra.default", **moves, "states": steer + "_elytra", "above": "animation.kaw.worn.elytra.above", "over": "animation.kaw.worn.creator_wings.above",
                            **jumps, **{k: f"animation.kaw.worn.creator_wings.{k}" for run in wings.PLAYS.values() for e in run for k in ([e] if isinstance(e, str) else e)}},
-            "scripts": {"parent_setup": "variable.chest_layer_visible = 0.0;", "pre_animation": [*UNDER, CODE[3]],
+            "scripts": {"parent_setup": "variable.chest_layer_visible = 0.0;", "pre_animation": [*UNDER, BACK],
                         "animate": [{"default_controller": f"!({ours})"}, {"above": f"!({ours})"}, {"states": ours}, {"over": ours}, *({w: f"variable.back == {18 + WINGS.index(w)}.0"} for w in jumps)]},
             "render_controllers": [{"controller.render.armor": f"!({ours})"}, {"controller.render.kaw.wings": ours}]}
         self.clothe(d, False, plate=False)
@@ -745,6 +759,7 @@ class Armor:
         textures |= {f"cloth_{i}": self.dye(f"cloth_{i}", linen, c) for i, c in enumerate(DYES.values(), 1)}
         textures |= {f"cloth_{k}": self.dye(f"cloth_{k}", linen, UNDYED[k]) for k in ("tabard", "cloak")}
         textures["straps"] = self.ctx.copy_texture("entity/backpack_straps", "outfit/straps")
+        crests.write(self.ctx, linen)
         geometry, files = {}, []
         for key, (where, size, scale) in parts.items():
             geometry[key] = f"geometry.kaw.outfit.{key}"
@@ -762,18 +777,26 @@ class Armor:
         names["cloth_states"] = names.pop("states")
         colors = [f"Texture.cloth_{i}" for i in range(1, 17)]
         layers = {"hood": ("Geometry.hood", ["Texture.hood_0", *(f"Texture.hood_{i}" for i in range(1, 17))], "variable.hood - 1.0", "variable.hood > 0.0 && !query.has_head_gear"),
-                  "tabard": ("Geometry.tabard", ["Texture.cloth_tabard", *colors], "variable.tabard - 1.0", "variable.tabard > 0.0"),
-                  "cloak": ("Geometry.cloak", ["Texture.cloth_cloak", *colors], "variable.back - 1.0", "variable.back > 0.0 && variable.back < 18.0 && variable.pack < 1.0"),
+                  "tabard": ("Geometry.tabard", ["Texture.cloth_tabard", *colors], "variable.tabard - 1.0", TABARD), "cloak": ("Geometry.cloak", ["Texture.cloth_cloak", *colors], "variable.back - 1.0", CLOAK),
                   "straps": ("Geometry.straps", ["Texture.straps"], None, "variable.pack > 0.0"), "pack": (None, [f"Texture.{k}" for k in PACKS], "variable.pack - 1.0", "variable.pack > 0.0")}
-        for key, (shape, pictures, index, _) in layers.items():
+        # Wappen und Bord: am Brustpanzer eines von allen (nach der Nummer), am Kleider-Teil mit dieser Nummer nur seines
+        marks, borders = [f"Texture.{name}" for name in crests.paths()], [f"Texture.crest_border_{tint}" for tint in crests.TINTS]
+        any_crest, any_bord, own_crest, own_bord = {}, {}, {}, {}
+        for part, when in (("tabard", MARKED_TABARD), ("cloak", MARKED_CLOAK)):
+            any_crest[f"{part}_crest"] = (f"Geometry.{part}_crest", marks, "variable.mark", f"variable.crest >= 0.0 && {when}")
+            any_bord[f"{part}_bord"] = (f"Geometry.{part}_bord", borders, "math.mod(variable.mark, 3.0)", f"variable.crest >= 0.0 && math.mod(variable.crest, 2.0) > 0.0 && {when}")
+            own_crest[f"{part}_crest_own"] = (f"Geometry.{part}_crest", ["Texture.crest"], None, when)
+            own_bord[f"{part}_bord_own"] = (f"Geometry.{part}_bord", ["Texture.bord"], None, when)
+        for key, (shape, pictures, index, _) in (layers | any_crest | any_bord | own_crest | own_bord).items():
             controller = {"geometry": shape or f"Array.shapes[{index}]", "materials": [{"*": "Material.cloth"}], "textures": [f"Array.pictures[{index}]" if index else pictures[0]]}
             if index:
                 controller["arrays"] = {"textures": {"Array.pictures": pictures}}
                 if shape is None:
                     controller["arrays"]["geometries"] = {"Array.shapes": [f"Geometry.{k}" for k in PACKS]}
             self.controllers[f"controller.render.kaw.outfit_{key}"] = controller
+        shown = lambda group: {key: when for key, (_, _, _, when) in group.items()}  # noqa: E731
         self.clothes = {"textures": textures, "geometry": geometry, "animations": names, "plays": ["cloth_states" if e == "states" else e for e in plays],
-                        "steps": [*CODE, f"{ARMORED} = query.has_armor_slot(1);", LEG], "layers": {key: when for key, (_, _, _, when) in layers.items()}}
+                        "steps": [*CODE, f"{ARMORED} = query.has_armor_slot(1);", LEG], "layers": shown(layers), "marked": shown(any_crest | any_bord), "crest": shown(own_crest), "bord": shown(own_bord)}
 
     def clothe(self, d: dict, cloak=True, plate=True) -> None:
         """Ein Brustpanzer zeichnet mit, was jemand darüber trägt. Ob das Spiel den Platz des Kleider-Teils bei Spielern zeichnet, steht nirgends sicher; den
@@ -783,26 +806,32 @@ class Armor:
         own, scripts = self.clothes, d["scripts"]
         self.covered.append(next(iter(d.get("item", {})), d["identifier"]))
         d["materials"]["cloth"] = CUTOUT
-        d["textures"] |= own["textures"]
+        d["textures"] |= own["textures"] | crests.paths()
         d["geometry"] |= own["geometry"]
         d.setdefault("animations", {}).update(own["animations"])
         steps = scripts.setdefault("pre_animation", [])
-        steps += [line if plate or not line.startswith(f"{ARMORED} =") else f"{ARMORED} = 0.0;" for line in own["steps"] if line not in steps]
+        steps += [line if plate or not line.startswith(f"{ARMORED} =") else f"{ARMORED} = 0.0;" for line in (*own["steps"], *CREST) if line not in steps]
         scripts.setdefault("animate", []).extend({e: "variable.code > 0.0"} for e in own["plays"])
-        d["render_controllers"] = [*d["render_controllers"], *({f"controller.render.kaw.outfit_{k}": f"{SEEN} && {when}"} for k, when in own["layers"].items() if cloak or k != "cloak")]
+        d["render_controllers"] = [*d["render_controllers"], *({f"controller.render.kaw.outfit_{k}": f"{SEEN} && {when}"} for k, when in (own["layers"] | own["marked"]).items() if cloak or not k.startswith("cloak"))]
 
     def outfit(self) -> None:
-        """Das Kleider-Teil: ein Gegenstand in einem Platz, den kein Fenster zeigt. Kommt nach allen Brustpanzern dran."""
-        name, own = "outfit", self.clothes
-        self.ctx.text(f"item.{MOD}:{name}", "Kleidung", "Clothes")
-        self.ctx.write("bp", f"items/{name}.json", {"format_version": "1.26.70", "minecraft:item": {"description": {"identifier": f"{MOD}:{name}"}, "components": {
-            "minecraft:display_name": {"value": f"item.{MOD}:{name}"}, "minecraft:icon": {"textures": {"default": "kaw.cloak"}}, "minecraft:max_stack_size": 1,
-            "minecraft:wearable": {"slot": "slot.armor.body", "protection": 0}, "minecraft:durability": {"max_durability": CODES, "damage_chance": {"min": 0, "max": 0}}}}})
+        """Das Kleider-Teil: ein Gegenstand in einem Platz, den kein Fenster zeigt, und eines für jedes Wappen. Kommt nach allen Brustpanzern dran."""
+        own = self.clothes
+        self.ctx.text(f"item.{MOD}:outfit", "Kleidung", "Clothes")
         alone = "variable.alone = !query.is_item_name_any('slot.armor.chest', " + ", ".join(f"'{n}'" for n in self.covered) + ");"
-        self.write(name, {
-            "identifier": f"{MOD}:{name}", "materials": {"default": CUTOUT, "cloth": CUTOUT}, "textures": own["textures"], "geometry": own["geometry"], "animations": own["animations"],
-            "scripts": {"pre_animation": [*own["steps"], alone], "animate": own["plays"]},
-            "render_controllers": [{f"controller.render.kaw.outfit_{k}": f"variable.alone && {SEEN} && {when}"} for k, when in own["layers"].items()]})
+        for number, crest, bord in [(0, None, None), *crests.looks()]:
+            name, pictures = f"outfit_{number}" if number else "outfit", crests.paths()
+            self.ctx.write("bp", f"items/{name}.json", {"format_version": "1.26.70", "minecraft:item": {"description": {"identifier": f"{MOD}:{name}"}, "components": {
+                "minecraft:display_name": {"value": f"item.{MOD}:outfit"}, "minecraft:icon": {"textures": {"default": "kaw.cloak"}}, "minecraft:max_stack_size": 1,
+                "minecraft:wearable": {"slot": "slot.armor.body", "protection": 0},
+                "minecraft:durability": {"max_durability": CODES + (2 * BOTH if number else 0), "damage_chance": {"min": 0, "max": 0}},
+                **({"minecraft:tags": {"tags": [f"kaw:w{bit}" for bit in BITS if number & bit]}} if number else {})}}})
+            layers = own["layers"] | (own["crest"] if crest else {}) | (own["bord"] if bord else {})
+            self.write(name, {
+                "identifier": f"{MOD}:{name}", "materials": {"default": CUTOUT, "cloth": CUTOUT},
+                "textures": own["textures"] | ({"crest": pictures[crest]} if crest else {}) | ({"bord": pictures[bord]} if bord else {}), "geometry": own["geometry"], "animations": own["animations"],
+                "scripts": {"pre_animation": [*own["steps"], alone], "animate": own["plays"]},
+                "render_controllers": [{f"controller.render.kaw.outfit_{k}": f"variable.alone && {SEEN} && {when}"} for k, when in layers.items()]})
 
     def vanilla(self) -> None:
         """Auch die Rüstungen von Minecraft bekommen ihre 3D-Teile, wie in Java am Spieler und auf Rüstungsständern: dieselbe Fassung wie im Spiel (nur

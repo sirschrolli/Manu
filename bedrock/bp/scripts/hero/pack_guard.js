@@ -47,8 +47,8 @@ const hopper = (dimension, at) => [0, -1, -2].some(dy => dimension.getBlock({ ..
   || dimension.getEntities({ type: "minecraft:hopper_minecart", location: at, maxDistance: 2.5 }).length > 0;
 /** Er flog aus der Hand, während er offen war: Die neue Nummer kommt auf einen neuen Gegenstand am selben Fleck. */
 function rewrite(own) {
-  const { entity, id, dimension } = own, stack = entity.getComponent(ITEM).itemStack, { v, n } = owed(id), motion = entity.getVelocity();
-  const fresh = dimension.spawnItem(inscribe(stack, v, n), entity.location);
+  const { entity, id, dimension } = own, stack = entity.getComponent(ITEM).itemStack, { v, n, list } = owed(id), motion = entity.getVelocity();
+  const fresh = dimension.spawnItem(inscribe(stack, v, n, list), entity.location);
   fresh.clearVelocity();
   fresh.applyImpulse(motion);
   owe(id);

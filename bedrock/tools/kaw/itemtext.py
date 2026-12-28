@@ -25,9 +25,8 @@ HERE = {
     "lore.kingdomsatwar.starwalker_armor.1": ("Jedes Teil: leichter – höher springen, sanfter landen (die Stiefel noch mehr)", "Each piece: lighter – jump higher, land softer (the boots even more)"),
     "lore.kingdomsatwar.listener_armor.3": ("Stiefel: Wollsohlen – schleichend kommst du viel schneller voran", "Boots: woollen soles – you sneak much faster"),
 }
-#: Eine Zeile mehr, wo man in Bedrock etwas wissen muss
-ARROW = ("Mit Minecrafts eigenem Bogen: Ein gewöhnlicher Pfeil muss dabei sein", "With Minecraft's own bow: keep one plain arrow with you")
-MORE = {"steel_arrow": [ARROW], "silver_arrow": [ARROW], "barbed_arrow": [ARROW], "fire_arrow": [ARROW]}
+#: Eine Zeile mehr, wo man in Bedrock etwas wissen muss: Gegenstand -> [(deutsch, englisch), …]
+MORE = {}
 
 EFFECTS = {
     "speed": ("Schnelligkeit", "Speed"), "slowness": ("Langsamkeit", "Slowness"), "haste": ("Eile", "Haste"), "mining_fatigue": ("Abbaulähmung", "Mining Fatigue"),

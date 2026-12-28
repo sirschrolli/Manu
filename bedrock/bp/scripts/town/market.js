@@ -2,7 +2,7 @@
 // Bronze; wie beim Handel mit den Dörfern gibt es 70 % davon. Getränke bringen je Stern ein Drittel ihres Preises. Eine Auslage ist eine Liste von Fächern
 // { id, n, s: Sterne, l: Beschreibung } – was darin liegt, lässt sich speichern und kommt als derselbe Gegenstand wieder heraus.
 import { ItemStack } from "@minecraft/server";
-import { starsOf } from "../craft/dishes.js";
+import { plainlyNamed, starsOf, titled } from "../craft/dishes.js";
 import { MARKET } from "../data/town_goods.js";
 
 /** So viel vom Preis der Tabelle zahlt der Markt (wie die Händler, core/trade.js). */
@@ -18,14 +18,14 @@ export const worth = ({ id, n, s }) => (MARKET[id] ? MARKET[id][1] / MARKET[id][
 
 /** Das Fach zu einem Stapel aus dem Inventar – nichts, wenn der Markt ihn nicht nimmt (oder etwas Besonderes daran ist, das verloren ginge). */
 export function shelfOf(stack) {
-  if (!stack || !MARKET[stack.typeId] || stack.nameTag || stack.getComponent("minecraft:durability")?.damage || stack.getComponent("minecraft:enchantable")?.getEnchantments().length) return undefined;
+  if (!stack || !MARKET[stack.typeId] || !plainlyNamed(stack) || stack.getComponent("minecraft:durability")?.damage || stack.getComponent("minecraft:enchantable")?.getEnchantments().length) return undefined;
   const l = stack.getRawLore(), s = l.length && groupOf(stack.typeId) === "drink" ? starsOf(stack) : undefined;
   return { id: stack.typeId, n: stack.amount, ...(s ? { s } : {}), ...(l.length ? { l } : {}) };
 }
 export function stackOf({ id, l }, n) {
   const stack = new ItemStack(id, n);
   if (l) stack.setLore(l);
-  return stack;
+  return titled(stack);                                                             // ein gelungenes Gericht trägt seinen Namen in Farbe
 }
 export const alike = (a, b) => a.id === b.id && JSON.stringify(a.l) === JSON.stringify(b.l);
 const most = id => new ItemStack(id).maxAmount;

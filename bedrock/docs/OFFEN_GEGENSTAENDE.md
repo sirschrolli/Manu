@@ -65,7 +65,7 @@ Wer danach drankommt, fragt nicht mehr, ob jemand gerettet wurde. Nachricht: `sa
 
 ## Anders als in Java
 
-- Gerüstete zeigen Besatz und Wappen nur, soweit das Spiel es kann: Besatz ja, Bannermuster auf Kleidern nein.
+- Gerüstete zeigen Besatz und Wappen nur, soweit das Spiel es kann: Besatz ja; das Wappen auf Umhang und Wappenrock wählt man am Schneidertisch, statt es vom Banner zu nehmen.
 - Getränkte Pfeile der eigenen Tränke fliegen von Minecrafts Bogen und Armbrust; Sternen-, Reif- und Meteorbogen verschießen, was sie immer verschießen.
 - Karten zeigen Richtung und Entfernung statt eines gezeichneten Geländes (Bedrock lässt Scripts keine Karten zeichnen).
 - Glück verbessert Truhen und Beute nur dort, wo ein Script die Tabelle zieht (`luck(player)` aus `core/effects.js`).

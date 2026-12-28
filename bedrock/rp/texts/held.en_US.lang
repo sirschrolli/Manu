@@ -229,6 +229,7 @@ kaw.hero.backpack.how.wear=Put it on your back in the "Accessories" window, then
 kaw.hero.backpack.how.large=With a backpack upgrade it becomes a large one with %s slots at the smithing table.
 kaw.hero.breeding.rests=It needs some rest before it can have young again.
 kaw.hero.backpack.tap=Tap the backpack to open it.
+kaw.hero.backpack.more=and %s more …
 kaw.hero.backpack.busy=Someone else has this backpack open.
 kaw.hero.backpack.failed=The backpack will not open here right now. Try a few steps further on.
 kaw.hero.backpack.not_yours=This is not your backpack.
