@@ -38,17 +38,17 @@ PALETTES = {
 
 _LIT = {"top": 0.1, "front": 0.04, "west": 0.0, "east": -0.03, "back": -0.06, "bottom": -0.16}
 
-# Runen: kleine Zeichen aus 3 × 3 Texeln (1 = leuchtet)
+# Runen: kleine Zeichen aus 3 × 3 Texeln (1 = leuchtet). Keine Zacken wie S oder Z: zwei davon nebeneinander wären Sig-Runen
 _GLYPHS = (
     ("010", "011", "010"),
     ("101", "010", "101"),
-    ("110", "010", "011"),
+    ("110", "101", "110"),
     ("010", "101", "010"),
     ("100", "110", "101"),
-    ("011", "010", "110"),
-    ("111", "010", "010"),
+    ("011", "101", "011"),
+    ("111", "101", "101"),
     ("101", "111", "101"),
-    ("010", "110", "011"),
+    ("111", "101", "111"),
 )
 
 

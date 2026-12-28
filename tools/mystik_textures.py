@@ -134,7 +134,7 @@ def _card_outline(img: Image.Image) -> None:
 
 
 def card_back() -> Image.Image:
-    """Rücken: Goldrand, innen Harlekin-Rauten in Violett und Pflaume, in der Mitte ein Medaillon mit einem Stern."""
+    """Rücken: Goldrand, innen Harlekin-Rauten in Violett und Pflaume, in der Mitte ein Medaillon mit einer goldenen Raute."""
     img = Image.new("RGBA", (CARD_W, CARD_H), CLEAR)
     px = img.load()
     for y in range(CARD_H):
@@ -152,15 +152,13 @@ def card_back() -> Image.Image:
             if edge:
                 level = 3.6
             px[x, y] = col(VIOLET, level + noise(x, y, 7) * 0.3)
-    # Medaillon mit Stern
+    # Medaillon mit einer Raute (kein Fünfstern im Kreis)
     for y in range(CARD_H):
         for x in range(CARD_W):
             d = math.hypot(x + 0.5 - 16, y + 0.5 - 24)
             if d <= 7.5:
                 px[x, y] = col(GOLD, 2.0) if d > 6.4 else col(VIOLET, 1.2)
-            ang = math.atan2(y + 0.5 - 24, x + 0.5 - 16)
-            r_star = 2.4 + 2.8 * max(0.0, math.cos(ang * 5 / 2.0) ** 2) if d > 0 else 0
-            if d <= 5.4 and d <= r_star:
+            if abs(x + 0.5 - 16) / 4.0 + abs(y + 0.5 - 24) / 5.6 <= 1.0:
                 px[x, y] = col(GOLD, 5.6 - d * 0.35)
     _card_outline(img)
     return img

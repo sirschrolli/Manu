@@ -14,7 +14,7 @@ Mützen, Bärte, Mäntel, Roben, Schürze, Köcher) steckt in eigenen Knochen un
       - berserker: wilde rote Mähne, Waidbemalung im Gesicht, Bärenfell über den Schultern, Lederriemen
   * Beschwörer (statt Magier, ruft Plagegeister und Fangzähne):
       - schatten: tiefe Kapuze, aus der nur zwei violette Augen leuchten, schwarzviolette Robe mit goldenen Runen
-      - runen:    kahler Runenpriester mit leuchtenden Zeichen auf Stirn und Robe, langer weißer Bart, Knochenkragen
+      - runen:    kahler Runenpriester mit leuchtenden Punkten auf Scheitel und Robe, langer weißer Bart, Knochenkragen
   * Gaukler (statt Illusionist): Narrenkappe mit zwei Zipfeln und Schellen, weiße Halbmaske, Rautenmuster in Blau und
     Karmin
 """
@@ -322,10 +322,9 @@ def _face(ctx: Ctx):
         if t == 1 and s in (3, 4):
             return pick(ctx.pal["paint"], 0.55)
     if v == "beschwoerer_runen":
-        if t == 1 and 2 <= s <= 5 or t == 0 and s in (3, 4):
-            return _glow(ctx, pick(ctx.pal["rune"], 0.85 if s in (3, 4) else 0.6), 0.25)   # Rune auf der Stirn
-        if t == 4 and s in (0, 7):
-            return _glow(ctx, pick(ctx.pal["rune"], 0.6), 0.35)
+        if t == 0 and s in (3, 4):
+            # der letzte einer Reihe leuchtender Punkte (ein Strich mit zwei Ästen nach unten wäre die Todesrune)
+            return _glow(ctx, pick(ctx.pal["rune"], 0.85), 0.25)
     if v == "gaukler" and t == 6 and s in (2, 5):
         return pick(ctx.pal["skin"], 0.4)                                       # spöttisches Lächeln
     return col
@@ -343,8 +342,8 @@ def _head(ctx: Ctx):
     if face == "top":
         if bald:
             col = _skin(ctx, 0.62)
-            if ctx.s in (3, 4) and ctx.t >= 4:
-                return _glow(ctx, pick(ctx.pal["rune"], 0.7), 0.3)               # Rune läuft über den Scheitel
+            if ctx.s in (3, 4) and ctx.t in (2, 4, 6):
+                return _glow(ctx, pick(ctx.pal["rune"], 0.7), 0.3)               # leuchtende Punkte über den Scheitel
             return col
         return _hair(ctx, 0.42)
     # Seiten und Hinterkopf: Haar oben, Ohren und Nacken
@@ -738,11 +737,9 @@ def _robe(ctx: Ctx):
             return pick(ctx.pal["trim"], 0.45)
         return col
     if v == "beschwoerer_runen":
-        # dunkelrote Robe: vorn eine Kette leuchtender Runen, am Saum eine geflochtene Knochenborte
+        # dunkelrote Robe: vorn eine Kette leuchtender Steine (keine S-Zeichen), am Saum eine geflochtene Knochenborte
         if face == "front" and s in (3, 4) and 3 <= t < ctx.h - 3:
-            glyph = (t - 3) % 5
-            on = {0: (3, 4), 1: (3,), 2: (3, 4), 3: (4,), 4: ()}[glyph]
-            if s in on:
+            if (t - 3) % 5 < 2:
                 return _glow(ctx, pick(ctx.pal["rune"], 0.82), 0.25)
             return pick(ctx.pal["cloth"], 0.24)
         if face == "front" and s in (2, 5) and t >= 3:
