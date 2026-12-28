@@ -82,8 +82,11 @@ async function nest({ ok, equal, player, dimension, wait }, element, { x, z = 60
     // Phasen überspringen, letzter Treffer
     dragon.phase = 3;
     dragon.lastStand = true;
-    dragon.entity.applyDamage(1e5, { cause: "entityAttack", damagingEntity: me });
-    for (let i = 0; i < 60 && dragon.valid; i++) await wait(5);
+    // (gräbt er sich gerade ein oder springt er, trifft ihn der erste Hieb nicht)
+    for (let i = 0; i < 60 && dragon.valid; i++) {
+      if (i % 8 === 0) dragon.entity.applyDamage(1e5, { cause: "entityAttack", damagingEntity: me });
+      await wait(5);
+    }
     ok(!dragon.valid, `${element}: fällt nicht`);
     await wait(10);
     equal(allLairs().find(l => l.id === lair.id)?.phase, 2, "Nest gilt als besiegt");

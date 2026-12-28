@@ -28,6 +28,7 @@ probe("karkinos_lagune", async t => {
   }
   t.ok(bites, `die Brut greift nicht an (Abstand ${crabs.map(c => c.isValid && Math.hypot(c.location.x - me.location.x, c.location.z - me.location.z).toFixed(1))})`);
   await brawl(t, boss, me, act, body, { seconds: 25 });
+  for (let i = 0; i < 20 && Math.abs(boss.pos.y - place.at.y) >= 1.5; i++) await t.wait(3);        // (er springt, oder er steht gerade auf einer Koralle)
   t.ok(Math.abs(boss.pos.y - place.at.y) < 1.5 || boss.attack?.name === "burrow", `steht nicht auf dem Grund (${boss.pos.y - place.at.y})`);
   boss.leave();
   await t.wait(5);

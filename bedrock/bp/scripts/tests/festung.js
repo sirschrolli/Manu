@@ -48,6 +48,9 @@ probe("Festung mit dem Endportal", async ({ ok, equal, player, wait }) => {
   const at = fort => [(fort.cx - 6) * 16, (fort.cz - 6) * 16, (fort.cx + 6) * 16 + 15, (fort.cz + 6) * 16 + 15];
   // erst, wie sie dasteht (die Merksteine warten)
   hold.on = true;
+  // (der Bauhof hält vielleicht noch Land für die Probe davor: Mehr als 300 Chunks gibt das Spiel keinem)
+  const { tickingAreaManager: manager } = world;
+  for (let i = 0; i < 90 && manager.maxChunkCount - manager.chunkCount < 13 * 13; i++) await wait(10);
   await load("festung", first, 6);
   await wait(60);
   const before = await census(d, ...at(first), wait);

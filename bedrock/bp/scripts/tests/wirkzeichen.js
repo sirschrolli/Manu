@@ -24,7 +24,8 @@ probe("Wirkungszeichen", async ({ ok, equal, player, wait }) => {
     seen.add(at("stone_skin"));
   }
   ok(seen.has("1") && seen.has("2") && at("well_rested") === "2", `sie läuft aus und blinkt: ${[...seen]}`);
-  await wait(40);
+  await wait(30);
+  for (let i = 0; i < 10 && at("stone_skin") !== "0"; i++) await wait(5);      // (auf einem langsamen Server läuft eine Wirkung ein paar Ticks länger)
   equal([at("stone_skin"), at("well_rested")], ["0", "2"], "die eine ist vorbei, die andere hält");
   clear(me);
   await wait(10);

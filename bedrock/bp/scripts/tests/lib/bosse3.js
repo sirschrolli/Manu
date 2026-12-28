@@ -90,13 +90,18 @@ export async function visit(t, name, { realm, kind, core, deep, last = "defeated
     if (i % 4 === 0) me.teleport({ x: mark.x + 0.5, y: mark.y + 14, z: mark.z + 0.5 });
   }
   if (!ok(boss, `${name}: erscheint nicht (${dimension.getBlock(mark)?.typeId} bei ${JSON.stringify(mark)})`)) return;
-  await wait(30);
   // so schläft er: an seinem Platz, auf festem Boden, nicht im Fels
+  const drift = [];
+  for (let i = 0; i < 15; i++) {
+    const { x, y, z } = boss.pos, here = [x - boss.home.x, y - boss.home.y, z - boss.home.z].map(v => v.toFixed(1)).join("/");
+    if (drift.at(-1) !== here) drift.push(here);
+    await wait(2);
+  }
   const { home, body: shape } = boss, spot = p => `${(p.x - mark.x - 0.5).toFixed(1)}/${(p.y - mark.y).toFixed(1)}/${(p.z - mark.z - 0.5).toFixed(1)}`;
   const floor = groundY(dimension, { ...home, y: home.y + 0.6 }, 0.6, 6), rock = [0.15, 0.5, 0.85].map(k => dimension.getBlock({ x: boss.pos.x, y: boss.pos.y + shape.height * k, z: boss.pos.z })).filter(b => isFirm(b) && !/slab|stairs/.test(b.typeId)).map(b => b.typeId);       // (der Gruftkönig sitzt)
   equal(boss.state, "sleep", `${name}: schläft nicht`);
   equal(rock, [], `${name}: steckt fest`);
-  ok(flat(boss.pos, home) < off && Math.abs(boss.pos.y - home.y - hangs) < 1, `${name}: nicht an seinem Platz (${spot(boss.pos)}, Heim ${spot(home)})`);
+  ok(flat(boss.pos, home) < off && Math.abs(boss.pos.y - home.y - hangs) < 1, `${name}: nicht an seinem Platz (${spot(boss.pos)}, Heim ${spot(home)}; Weg ${drift.join(" ")}; bei ihm ${dimension.getEntities({ location: boss.pos, maxDistance: 5 }).map(e => e.typeId)})`);
   ok(boss.def.floats || floor !== undefined && Math.abs(floor - home.y) < 0.8, `${name}: kein Boden unter seinem Platz (${floor === undefined ? "keiner" : (floor - home.y).toFixed(2)})`);
   const stand = standBy(dimension, home), first = stand(4, 8);
   if (!ok(first, `${name}: nirgends Platz für einen Spieler`)) return;
