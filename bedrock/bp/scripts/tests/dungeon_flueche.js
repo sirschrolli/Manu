@@ -252,11 +252,11 @@ probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
   await curse("GREED");
   const cells = [];
   for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) cells.push({ x: Math.floor(here.x) + dx, y: Math.floor(here.y), z: Math.floor(here.z) + dz });
-  const lone = cells.find(spot => stray(spot) && dimension.getBlock(spot)?.isAir), plain = cells.find(spot => mimic(spot) && !stray(spot) && dimension.getBlock(spot)?.isAir);
-  if (ok(lone && plain, "kein Platz für eine Mimik ohne Fluch")) {
+  const lone = cells.find(spot => stray(spot) && dimension.getBlock(spot)?.isAir), meek = cells.find(spot => mimic(spot) && !stray(spot) && dimension.getBlock(spot)?.isAir);
+  if (ok(lone && meek, "kein Platz für eine Mimik ohne Fluch")) {
     const put = async spot => (dimension.setBlockType(spot, "minecraft:chest"), await wait(2), fresh(), dimension.getBlock(spot));
-    equal(open(me, await put(plain), undefined, now), false, "Ohne den Fluch beißt auch, was nur mit ihm eine Mimik wäre");
-    dimension.setBlockType(plain, "minecraft:air");
+    equal(open(me, await put(meek), undefined, now), false, "Ohne den Fluch beißt auch, was nur mit ihm eine Mimik wäre");
+    dimension.setBlockType(meek, "minecraft:air");
     equal(open(me, await put(lone), undefined, now), true, "Ohne den Fluch ist die zwölfte Truhe keine Mimik");
     const [quiet] = dimension.getEntities({ location: here, maxDistance: 10, type: `${OWN}mimic` });
     ok(quiet && dimension.getBlock(lone)?.isAir, "keine Mimik ohne Fluch");
