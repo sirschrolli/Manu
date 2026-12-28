@@ -49,6 +49,9 @@ probe("Kopfgeld: Steckbrief und Lager", async ({ ok, equal, player, dimension, a
   await openPoster(me, paper);
   equal(ask("trail", { player: me, poster: paper })?.gang, gang.id, "der Spürhund kennt die Fährte");
   // das Lager entsteht, wenn man näher kommt
+  // (im Meer zöge die Bande erst eine Weile umher, bis sie Land findet: Hier soll sie gleich welches haben)
+  const land = ["plains", "forest", "savanna", "taiga"].map(id => dimension.calculateClosestBiomeFromSeed({ x: gang.x, y: 64, z: gang.z }, `minecraft:${id}`, { boundingSize: { x: 4096, y: 128, z: 4096 } })).find(Boolean);
+  if (land) Object.assign(gang, { x: Math.round(land.x), z: Math.round(land.z) });
   me.addEffect("slow_falling", 20000, { amplifier: 1, showParticles: false });
   me.teleport({ x: gang.x + 12, y: 200, z: gang.z });
   // (ein simulierter Spieler lädt ferne Gegenden nur, solange vor ihm keiner weit weg war: Eine Tickfläche hilft nach)

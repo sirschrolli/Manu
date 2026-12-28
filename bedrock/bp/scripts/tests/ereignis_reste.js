@@ -163,6 +163,8 @@ probe("Reste: Schmuck vom vorigen Fest", async ({ ok, equal, player, dimension, 
   try {
     const may = feast("may");
     await jump(may, 2000, wait);
+    // (geschmückt wird gleich zu Beginn – war das Land da noch nicht geladen, beim nächsten Nachsehen, alle fünf Sekunden)
+    await until(() => here("pole") > 0, wait);
     equal([running("festival")?.id, both()], ["may", [8, 8]], "das Dorf feiert");
     // Das Fest geht zu Ende, während niemand dort ist
     place.drop();

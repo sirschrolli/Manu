@@ -6,6 +6,7 @@ import { travel, sendHome } from "../dungeon/passage.js";
 import { create, forget } from "../dungeon/record.js";
 import { DungeonTheme } from "../dungeon/theme.js";
 import { cost, waiting } from "../dungeon/work.js";
+import { isFirm } from "../world/ground.js";
 import { until } from "./lib/dungeon.js";
 import { probe } from "./lib/probe.js";
 import { scene } from "./lib/scene.js";
@@ -24,6 +25,8 @@ probe("Leistung im Dungeon", async ({ ok, player, dimension, wait }) => {
   dungeon.own = ["DYING_TORCHES", "SHADOW_STALKERS", "WHISPERING_WALLS", "CAVE_IN", "WILL_O_WISP"].map(name => DungeonBane[name]).filter(bane => bane);
   // (eine Fackel neben ihm, die er nach dem ersten Blick schon eine Minute kennt)
   const torch = { x: Math.floor(me.location.x) + 1, y: Math.floor(me.location.y), z: Math.floor(me.location.z) }, key = `${torch.x} ${torch.y} ${torch.z}`;
+  // (ohne Boden darunter fiele sie gleich wieder ab)
+  if (!isFirm(dungeon.dimension.getBlock({ ...torch, y: torch.y - 1 }))) dungeon.dimension.setBlockType({ ...torch, y: torch.y - 1 }, "minecraft:stone");
   dungeon.dimension.setBlockType(torch, "minecraft:torch");
   ok(await scene("Dungeon, fünf Flüche", 15, wait) > 19, "Dungeon, fünf Flüche: unter 19 Ticks je Sekunde");
   const seen = torches.get(dungeon.index);
