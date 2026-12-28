@@ -192,6 +192,7 @@ final class Showcase {
                 case "reichswelt" -> RealmsShowcase.world(steps);
                 case "grenzen" -> BordersShowcase.borders(steps);
                 case "grenzland" -> BordersShowcase.landOnly(steps);
+                case "grenzland_bauplan" -> TownEdgeShowcase.edge(steps);
                 case "verhandeln" -> DiplomacyShowcase.diplomacy(steps);
                 case "mehrspieler" -> LordsShowcase.lords(steps);
                 case "herrschen" -> ReignShowcase.reign(steps);

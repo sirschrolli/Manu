@@ -73,7 +73,7 @@ final class VolcanoGameTests {
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
         event.registerTest(SITE.getId(), new FunctionGameTestInstance(SITE.key(),
-                new TestData<>(environment, Level.OVERWORLD, ARENA, 400, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+                new TestData<>(environment, Level.OVERWORLD, ARENA, 1200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
     }
 
     // =====================================================================================
@@ -352,6 +352,13 @@ final class VolcanoGameTests {
         if (vents < 2) {
             problems.add(vents + " Schlote");
         }
+        // (eben erst geladenes Land zeigt seine Wesen auf einem langsamen Rechner noch nicht: Dann fände man keine einzige Bombe)
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(ModGameTests.awaitLoading(level.isPositionEntityTicking(crater)), "Das Land um den Krater ist noch nicht so weit"))
+                .thenExecute(() -> eruption(helper, level, o, reach, crater, area, forced, problems));
+    }
+
+    /** Der zweite Teil von {@link #site}: der Ausbruch, was danach übrig ist, und das Aufräumen. */
+    private static void eruption(GameTestHelper helper, ServerLevel level, BlockPos o, int reach, BlockPos crater, BoundingBox area, List<long[]> forced, List<String> problems) {
         // der Zeuge am Fuß (unverwundbar – eine Bombe trifft ihn vielleicht)
         ServerPlayer witness = helper.makeMockServerPlayerInLevel();
         witness.setPermanentlyInvulnerable(true);

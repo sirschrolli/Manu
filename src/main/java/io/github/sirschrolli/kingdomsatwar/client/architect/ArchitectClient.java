@@ -41,7 +41,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Dragon Architect im Spiel: der goldene Rahmen des Vermessungsstabs (mit Maßen, Bodenlinie und Vorderseite), die
- * Vorschau eines Bauplans am Bauplatz, das Fenster „Bauplan zeichnen“ und die Bilder im Tooltip der eigenen Pläne.
+ * Vorschau eines Bauplans am Bauplatz (seit 1.1.1 mit dem Rand der Siedlung, {@link TownEdgeLine}), das Fenster „Bauplan
+ * zeichnen“ und die Bilder im Tooltip der eigenen Pläne.
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
 public final class ArchitectClient {
@@ -71,6 +72,12 @@ public final class ArchitectClient {
         event.register(OpenSavePlanPayload.TYPE, ArchitectClient::onOpenSave);
         event.register(PlanListPayload.TYPE, ArchitectClient::onPlanList);
         event.register(io.github.sirschrolli.kingdomsatwar.network.ImportListPayload.TYPE, ArchitectClient::onImportList);
+        event.register(io.github.sirschrolli.kingdomsatwar.network.TownEdgePayload.TYPE, (payload, context) -> {
+            LocalPlayer player = Minecraft.getInstance().player;
+            if (player != null) {
+                TownEdgeLine.hear(payload, player);
+            }
+        });
     }
 
     private static void onImportList(io.github.sirschrolli.kingdomsatwar.network.ImportListPayload payload, IPayloadContext context) {
@@ -114,6 +121,7 @@ public final class ArchitectClient {
         }
         ItemStack plan = held(player, ModItems.BLUEPRINT.get());
         if (!plan.isEmpty()) {
+            TownEdgeLine.draw(player, camera);
             preview(mc, player, plan);
         }
     }
@@ -229,23 +237,30 @@ public final class ArchitectClient {
             rotation = spot.rotation();
         }
         BoundingBox box = BlueprintItem.outline(stack, type, origin, rotation);
+        PlanInfo plan = BlueprintItem.plan(stack);
+        // ragt der Bau über den Rand der Siedlung, ist sein Rahmen rot (seit 1.1.1; dort lehnt ihn der Server ab)
+        boolean over = TownEdgeLine.crossed(player.level(), box, origin, type.castle(), plan != null);
         AABB aabb = new AABB(box.minX(), box.minY(), box.minZ(), box.maxX() + 1, box.maxY() + 1, box.maxZ() + 1);
-        Gizmos.cuboid(aabb.inflate(0.012), GizmoStyle.strokeAndFill(GOLD, 2.5f, 0x0EF2C23A));
+        Gizmos.cuboid(aabb.inflate(0.012), GizmoStyle.strokeAndFill(over ? BAD : GOLD, 2.5f, over ? 0x16E0473A : 0x0EF2C23A));
         double fy = origin.getY() + 0.02;
         Gizmos.rect(new Vec3(aabb.minX, fy, aabb.minZ), new Vec3(aabb.maxX, fy, aabb.minZ), new Vec3(aabb.maxX, fy, aabb.maxZ),
-                new Vec3(aabb.minX, fy, aabb.maxZ), GizmoStyle.fill(0x22F2C23A));
+                new Vec3(aabb.minX, fy, aabb.maxZ), GizmoStyle.fill(over ? 0x30E0473A : 0x22F2C23A));
         // Eingang: ein grüner Pfeil von draußen auf die Tür zu
         BlockPos entrance = BlueprintItem.entrance(stack, type, origin, rotation);
         Direction out = rotation.rotate(Direction.NORTH);
         Vec3 at = Vec3.atBottomCenterOf(entrance).add(0, 0.3, 0);
         Gizmos.arrow(at.add(out.getStepX() * 2.2, 0, out.getStepZ() * 2.2), at.add(-out.getStepX() * 0.4, 0, -out.getStepZ() * 0.4), FIRST, 3.0f);
-        PlanInfo plan = BlueprintItem.plan(stack);
         String name = plan != null ? plan.name() : I18n.get(type.castle() ? type.designKey(BlueprintItem.design(stack)) : type.translationKey());
-        text(name, new Vec3((aabb.minX + aabb.maxX) / 2.0, aabb.maxY + 0.7, (aabb.minZ + aabb.maxZ) / 2.0), LABEL, 0.55f);
+        Vec3 top = new Vec3((aabb.minX + aabb.maxX) / 2.0, aabb.maxY + 0.7, (aabb.minZ + aabb.maxZ) / 2.0);
+        if (over) {
+            text(I18n.get("gui.kingdomsatwar.town.edge_over"), top, 0xFFFF8E80, 0.42f);
+            top = top.add(0, 0.42 * Math.max(1.0, camera.distanceTo(top) / 8.0), 0);
+        }
+        text(name, top, LABEL, 0.55f);
     }
 
     /** Beschriftung, die mit der Entfernung wächst (damit sie auch von Weitem lesbar bleibt). */
-    private static void text(String text, Vec3 pos, int color, float scale) {
+    static void text(String text, Vec3 pos, int color, float scale) {
         float grow = (float) Math.max(1.0, camera.distanceTo(pos) / 8.0);
         Gizmos.billboardText(text, pos, TextGizmo.Style.forColorAndCentered(color).withScale(Math.min(scale * grow, scale * 6.0f)))
                 .setAlwaysOnTop();

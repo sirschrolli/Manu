@@ -26,6 +26,9 @@ final class ArchitectLang {
         t.add("gui.kingdomsatwar.architect.front", "Front", "Vorderseite");
         t.add("gui.kingdomsatwar.architect.front_door", "Front (door)", "Vorderseite (Tür)");
         t.add("gui.kingdomsatwar.architect.save_hint", "Sneak + use: draw blueprint", "Schleichen + Rechtsklick: Bauplan zeichnen");
+        // seit 1.1.1: der Rand der Siedlung zum Bauplan in der Hand
+        t.add("gui.kingdomsatwar.town.edge", "Edge of %s", "Rand von %s");
+        t.add("gui.kingdomsatwar.town.edge_over", "Reaches beyond the edge", "Ragt über den Rand hinaus");
     }
 
     private static void screen(EconomyLang.Text t) {

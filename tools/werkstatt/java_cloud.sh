@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# java_cloud.sh NAME [SZENEN] [SIGNATUREN] – übersetzt den Hauptzweig samt den Änderungen im Arbeitsordner (git diff HEAD, auch neue Dateien) in der Cloud, macht auf Wunsch
+# Bilder einer Vorführung (Klasse client/dev/…Showcase) und zeigt, was eine Klasse anbietet. Nichts davon wird im Hauptzweig festgeschrieben.
+#   Protokoll: bds/NAME.java.log, Bilder: bilder_java/NAME/*.jpg. Dauer: 4 Minuten ohne Bilder, etwa 10 mit.
+#   SICHT=10 (Sichtweite), BREITE=960 (der Bilder), SEKUNDEN=1500 (höchstens so lange läuft das Spiel)
+# Es gibt nur einen Lauf zugleich: Ein neuer bricht den alten ab.
+set -uo pipefail
+S=/home/claude/werk; NAME=${1:?Name}; SZENEN=${2:-}; SIGNATUREN=${3:-}; M=/home/claude/manu; C=$S/ci-tools; NEU=$(mktemp -d)
+exec 9> "$S/locks/bds.lock"; flock 9
+git -C "$M" fetch -q origin phase-1-grundprojekt
+git -C "$M" add -N src gradle.properties build.gradle; git -C "$M" diff --binary origin/phase-1-grundprojekt -- src gradle.properties build.gradle > "$NEU/aenderung.patch"
+printf 'NAME=%q\nSIGNATUREN=%q\nSZENEN=%q\nSICHT=%q\nBREITE=%q\nSEKUNDEN=%q\n' "$NAME" "$SIGNATUREN" "$SZENEN" "${SICHT:-10}" "${BREITE:-960}" "${SEKUNDEN:-1500}" > "$NEU/auftrag.env"
+mv "$NEU/aenderung.patch" "$C/java/aenderung.patch"; mv "$NEU/auftrag.env" "$C/java/auftrag.env"; rmdir "$NEU"
+cd "$C" || exit 2
+git add java .github/workflows/java.yml && git commit -q --allow-empty -m "Java-Probe $NAME $(date +%H:%M:%S)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01WtHWA3vocSHZRRDbAFtTSP"
+SHA=$(git rev-parse HEAD); git push -q -f origin HEAD:ci/dev-tools 2>&1 | grep -v "moved\|remote:"; flock -u 9
+echo "$NAME: $(wc -l < java/aenderung.patch) Zeilen Änderung, unterwegs seit $(date +%H:%M:%S)"
+for _ in $(seq 1 "${GEDULD:-400}"); do
+  Z=$(gh api "repos/sirschrolli/Manu/actions/runs?head_sha=$SHA&per_page=10" --jq '.workflow_runs[] | select(.name | startswith("Java-Probe")) | "\(.id) \(.status) \(.conclusion)"' 2>/dev/null | head -1)
+  [ "$(echo "$Z" | cut -d' ' -f2)" = completed ] && break; sleep 10
+done
+JOB=$(gh api "repos/sirschrolli/Manu/actions/runs/${Z%% *}/jobs" --jq '.jobs[0].id'); L=$S/bds/$NAME.java.log
+for _ in 1 2 3 4 5 6; do gh api "repos/sirschrolli/Manu/actions/jobs/$JOB/logs" 2>/dev/null | cut -c30- > "$L"; [ -s "$L" ] && break; sleep 6; done
+python3 -I - "$L" "$S/bilder_java/$NAME" <<'P'
+import base64, re, sys
+from pathlib import Path
+log, out = Path(sys.argv[1]), Path(sys.argv[2])
+text = log.read_text(encoding="utf-8", errors="replace").replace("\r", "")
+for name, data in re.findall(r"^BILD BEGINNT (\S+)\n(.*?)^BILD ENDET", text, re.S | re.M):
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{name}.jpg").write_bytes(base64.b64decode(re.sub(r"\s", "", data)))
+print("Bilder:", ", ".join(sorted(p.name for p in out.glob("*.jpg"))) if out.exists() else "keine")
+P
+echo "fertig: $Z"; sed -n '/^PROBE BEGINNT/,/^PROBE ENDET/p' "$L" | grep -av "^[A-Za-z0-9+/=]\{300,\}$" | head -"${ZEILEN:-60}"

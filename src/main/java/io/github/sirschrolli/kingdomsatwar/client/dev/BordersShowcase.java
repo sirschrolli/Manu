@@ -75,7 +75,7 @@ final class BordersShowcase {
     }
 
     /** Die Kamera an (Auge) mit Blick auf (Ziel); die Füße stehen 1,62 unter dem Auge. */
-    private static void look(Minecraft minecraft, double ex, double ey, double ez, double tx, double ty, double tz) {
+    static void look(Minecraft minecraft, double ex, double ey, double ez, double tx, double ty, double tz) {
         double lx = tx - ex;
         double ly = ty - ey;
         double lz = tz - ez;
@@ -85,11 +85,11 @@ final class BordersShowcase {
                 ex, ey - 1.62, ez, yaw, pitch));
     }
 
-    private static ServerPlayer player(ServerLevel level) {
+    static ServerPlayer player(ServerLevel level) {
         return level.getServer().getPlayerList().getPlayers().getFirst();
     }
 
-    private static void load(ServerLevel level, int x, int z, int radius) {
+    static void load(ServerLevel level, int x, int z, int radius) {
         for (int cx = (x - radius) >> 4; cx <= (x + radius) >> 4; cx++) {
             for (int cz = (z - radius) >> 4; cz <= (z + radius) >> 4; cz++) {
                 level.getChunk(cx, cz, ChunkStatus.FULL, true);
@@ -121,7 +121,7 @@ final class BordersShowcase {
      * Wie das Land rings um (x, z) liegt – nach dem Gelände, wie es entsteht (schnell, erzeugt nichts): wie viele der Proben im Wasser
      * liegen, die tiefste und die höchste.
      */
-    private static int[] terrain(ServerLevel level, int x, int z, int radius, int step) {
+    static int[] terrain(ServerLevel level, int x, int z, int radius, int step) {
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         var random = level.getChunkSource().randomState();
         int lo = Integer.MAX_VALUE;
@@ -142,7 +142,7 @@ final class BordersShowcase {
     }
 
     /** Wie viel Laub rings um (x, z) steht: der Anteil der Säulen mit Laub über dem Boden (das Land wird dafür erzeugt). */
-    private static double leafy(ServerLevel level, int x, int z, int radius, int step) {
+    static double leafy(ServerLevel level, int x, int z, int radius, int step) {
         load(level, x, z, radius);
         int columns = 0;
         int leaves = 0;
@@ -159,7 +159,7 @@ final class BordersShowcase {
     }
 
     /** Offenes Land nach dem Biom (Ebene, Wiese, Savanne) – schnell, erzeugt nichts. */
-    private static boolean open(ServerLevel level, BiomeResolver biomes, int x, int z) {
+    static boolean open(ServerLevel level, BiomeResolver biomes, int x, int z) {
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         int y = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
         Holder<Biome> biome = biomes.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z));

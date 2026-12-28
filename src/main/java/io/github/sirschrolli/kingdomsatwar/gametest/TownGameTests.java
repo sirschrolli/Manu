@@ -18,6 +18,7 @@ import io.github.sirschrolli.kingdomsatwar.economy.town.TownFood;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownStorage;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Profession;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
+import io.github.sirschrolli.kingdomsatwar.economy.town.TownEdge;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownManager;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownTier;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownView;
@@ -123,6 +124,8 @@ final class TownGameTests {
             ModGameTests.TEST_FUNCTIONS.register("town_reload", () -> TownGameTests::townReload);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TOWN_FIELD_REPAIR =
             ModGameTests.TEST_FUNCTIONS.register("town_field_repair", () -> TownGameTests::townFieldRepair);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TOWN_EDGE =
+            ModGameTests.TEST_FUNCTIONS.register("town_edge", () -> TownGameTests::townEdge);
 
     private TownGameTests() {}
 
@@ -152,6 +155,89 @@ final class TownGameTests {
         own(event, TOWN_CATCH_UP, "town_catch_up", 1200);
         own(event, TOWN_RELOAD, "town_reload", 2800);
         own(event, TOWN_FIELD_REPAIR, "town_field_repair", 1600);
+        own(event, TOWN_EDGE, "town_edge", 200);
+    }
+
+    /**
+     * Seit 1.1.1 (gewünscht: „soll man mit einem Bauplan für ein Haus in der Siedlung auch den Siedlungsrand sehen können“): Wer einen Bauplan in der Hand hält, erfährt,
+     * wo der Rand seiner Siedlung verläuft – auch der Mitregent, auch wenn er gerade davor steht, und niemand, den die Siedlung nichts angeht. Der Rand wächst mit ihr.
+     * Und die Vorschau färbt ihren Rahmen genau dort rot, wo der Server den Bau als „außerhalb“ ablehnt.
+     */
+    private static void townEdge(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        clearTowns(server);
+        io.netty.channel.embedded.EmbeddedChannel[] channels = new io.netty.channel.embedded.EmbeddedChannel[3];
+        ServerPlayer lord = MageGameTests.survivalPlayer(helper, "edge-lord", channels, 0);
+        ServerPlayer friend = MageGameTests.survivalPlayer(helper, "edge-friend", channels, 1);
+        ServerPlayer guest = MageGameTests.survivalPlayer(helper, "edge-guest", channels, 2);
+        try {
+            for (ServerPlayer p : List.of(lord, friend, guest)) {
+                Vec3 at = helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(p == lord ? 22 : p == friend ? 26 : 28, 1, 22)));
+                p.teleportTo(level, at.x, at.y, at.z, java.util.Set.of(), 0.0f, 0.0f, true);
+            }
+            Town town = found(helper, lord, new BlockPos(24, 1, 24));
+            helper.assertValueEqual(TownManager.appoint(lord, town, friend), TownManager.CouncilResult.APPOINTED, "Ernennen");
+            ItemStack plan = io.github.sirschrolli.kingdomsatwar.item.BlueprintItem.of(BuildingType.HOUSE);
+            helper.assertTrue(TownEdge.of(lord) == null, "Ohne Bauplan in der Hand kommt der Rand");
+            var edge = new io.github.sirschrolli.kingdomsatwar.network.TownEdgePayload(town.banner(), TownTier.CAMP.radius(), town.name());
+            lord.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, plan.copy());
+            helper.assertValueEqual(TownEdge.of(lord), edge, "Bauplan in der Nebenhand");
+            for (ServerPlayer p : List.of(lord, friend, guest)) {
+                p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, plan.copy());
+            }
+            helper.assertValueEqual(TownEdge.of(lord), edge, "Der Herr");
+            helper.assertValueEqual(TownEdge.of(friend), edge, "Der Mitregent");
+            helper.assertTrue(TownEdge.of(guest) == null, "Ein Gast sieht den Rand einer fremden Siedlung");
+            for (ServerPlayer p : List.of(lord, friend)) {
+                p.teleportTo(level, town.banner().getX() + 60.5, town.banner().getY(), town.banner().getZ() + 0.5, java.util.Set.of(), 0.0f, 0.0f, true);
+                helper.assertValueEqual(TownEdge.of(p), edge, "Vor der Siedlung: " + p.getName().getString());
+            }
+            // (hat niemand ein Spiel, das die Nachricht versteht, geht sie nur nicht hinaus)
+            TownEdge.show(server);
+
+            // vier Bürger mehr, und der Rand rückt hinaus
+            for (int i = 0; i < TownTier.HAMLET.residents(); i++) {
+                helper.assertTrue(TownManager.spawnCitizen(level, town, Profession.BUILDER) != null, "Kein Bürger");
+            }
+            var grown = TownEdge.of(lord);
+            helper.assertTrue(grown != null && grown.radius() == TownTier.HAMLET.radius() && grown.radius() == town.radius(), "Nach vier Bürgern: " + grown);
+
+            // Rahmen und Server sind sich an jeder Stelle einig, in jeder Drehung
+            int inside = 0;
+            int outside = 0;
+            for (Rotation rotation : Rotation.values()) {
+                for (int dx = -48; dx <= 48; dx += 4) {
+                    for (int dz = -48; dz <= 48; dz += 4) {
+                        BlockPos origin = town.banner().offset(dx, 0, dz);
+                        BoundingBox box = io.github.sirschrolli.kingdomsatwar.item.BlueprintItem.outline(plan, BuildingType.HOUSE, origin, rotation);
+                        boolean allowed = TownEdge.allows(grown.banner(), grown.radius(), box, origin, false, false);
+                        TownManager.PlaceResult result = TownManager.check(level, town, BuildingType.HOUSE, 0, origin, rotation);
+                        helper.assertTrue(allowed == (result != TownManager.PlaceResult.OUTSIDE), "Haus bei " + dx + "/" + dz + " (" + rotation + "): Der Rahmen ist "
+                                + (allowed ? "golden" : "rot") + ", der Server sagt " + result);
+                        boolean corners = town.contains(level.dimension(), new BlockPos(box.minX(), 0, box.minZ())) && town.contains(level.dimension(), new BlockPos(box.maxX(), 0, box.maxZ()))
+                                && town.contains(level.dimension(), new BlockPos(box.minX(), 0, box.maxZ())) && town.contains(level.dimension(), new BlockPos(box.maxX(), 0, box.minZ()));
+                        helper.assertValueEqual(allowed, corners, "Vier Ecken in der Siedlung, bei " + dx + "/" + dz);
+                        if (allowed) {
+                            inside++;
+                        } else {
+                            outside++;
+                        }
+                    }
+                }
+            }
+            helper.assertTrue(inside > 200 && outside > 200, "Der Versuch taugt nichts: " + inside + " drinnen, " + outside + " draußen");
+            // ein Burgbaustein steht auf dem Rand, ein Haus an derselben Stelle ragte hinaus
+            BlockPos onEdge = town.banner().offset(town.radius() - 1, 0, 0);
+            BoundingBox wide = new BoundingBox(onEdge.getX() - 5, onEdge.getY(), onEdge.getZ() - 5, onEdge.getX() + 5, onEdge.getY() + 8, onEdge.getZ() + 5);
+            helper.assertTrue(TownEdge.allows(town.banner(), town.radius(), wide, onEdge, true, false) && !TownEdge.allows(town.banner(), town.radius(), wide, onEdge, false, false),
+                    "Burgbaustein auf dem Rand");
+            helper.succeed();
+        } finally {
+            clearTowns(server);
+            leave(helper, lord, friend, guest);
+        }
     }
 
     /**

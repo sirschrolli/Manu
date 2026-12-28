@@ -760,13 +760,7 @@ public final class Town {
     }
 
     public boolean contains(ResourceKey<Level> dimension, BlockPos pos) {
-        if (!dimension.equals(this.dimension)) {
-            return false;
-        }
-        long dx = pos.getX() - this.banner.getX();
-        long dz = pos.getZ() - this.banner.getZ();
-        int r = this.radius();
-        return dx * dx + dz * dz <= (long) r * r;
+        return dimension.equals(this.dimension) && TownEdge.inside(this.banner, this.radius(), pos.getX(), pos.getZ());
     }
 
     // ---------------------------------------------------------------- Bewohner

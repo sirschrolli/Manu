@@ -14344,6 +14344,8 @@
   "gui.kingdomsatwar.town.discount": "Citizen discount: %s %%",
   "gui.kingdomsatwar.town.dismiss": "Dismiss %s",
   "gui.kingdomsatwar.town.dismiss_confirm": "Click again to dismiss %s",
+  "gui.kingdomsatwar.town.edge": "Edge of %s",
+  "gui.kingdomsatwar.town.edge_over": "Reaches beyond the edge",
   "gui.kingdomsatwar.town.export": "Save as schematic",
   "gui.kingdomsatwar.town.export.done": "Saved as schematic: %s",
   "gui.kingdomsatwar.town.export.failed": "Could not save %s",

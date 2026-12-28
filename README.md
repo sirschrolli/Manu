@@ -9,11 +9,13 @@ zerfällt. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine Bur
 sie. Aus jedem bleibt ein Ei, aus dem dein eigener Drache schlüpft, und ein Splitter. Bring alle sechs in den Kreis der Steine, öffne
 das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder gemeinsam mit deinen Freunden.
 
-> **1.1.1 – Andere Zeichen.** Auf Zauberrad, Magierkreis, Siegeln, Magietisch und den Roben von Beschwörer und Nekromant sind alle
-> Runen, die die Nationalsozialisten benutzt haben, durch andere Zeichen ersetzt. Schwertwappen, Türen und Fenster zeigen keine Kreuze
-> mehr. Dazu zwei Fehler weniger: Der Leibhieb des **Weltenfressers** fegt jetzt wirklich über die Bahn, die er anzeigt (bisher flog er
+> **1.1.1 – Der Siedlungsrand, andere Zeichen.** Gewünscht: „Mit einem Bauplan für ein Haus in der Siedlung soll man auch den
+> Siedlungsrand sehen können.“ Wer einen **Bauplan** in der Hand hält, sieht jetzt rings um seine Siedlung eine **goldene Linie** auf dem
+> Boden: Bis dorthin darf gebaut werden. Ragt ein Haus darüber hinaus, ist sein Rahmen rot. Außerdem sind auf Zauberrad, Magierkreis,
+> Siegeln, Magietisch und den Roben von Beschwörer und Nekromant alle Runen, die die Nationalsozialisten benutzt haben, durch andere
+> Zeichen ersetzt; Schwertwappen, Türen und Fenster zeigen keine Kreuze mehr. Dazu zwei Fehler weniger: Der Leibhieb des **Weltenfressers** fegt jetzt wirklich über die Bahn, die er anzeigt (bisher flog er
 > meist daran vorbei, weit hinaus ins Nichts), auch Biss und Weltenhunger kommen rechtzeitig an ihren Platz. Und wer einen wilden
-> Nautilus aus dem Eimer füttert, behält den Wassereimer. Sonst ist nichts anders als in 1.1; beide vertragen sich miteinander.
+> Nautilus aus dem Eimer füttert, behält den Wassereimer. 1.1 und 1.1.1 vertragen sich miteinander (mit 1.1 sieht man nur den Rand nicht).
 
 > **1.1 – Lange Jahreszeiten, Essen aus der Küche, Schloss am Fass.** Gewünscht: „Die Tage zwischen den Jahreszeiten sind viel zu
 > kurz“, „Schnee und Eis schmelzen nicht“, „alle Essens-Sachen über Kochblöcke“, „Fässer mit einem Schloss zuschließen“. Eine
@@ -7668,7 +7670,9 @@ reicht.
 
 **Bauen:** Im Stadtfenster nimmst du einen **Bauplan** – er trägt einen der Entwürfe des Gebäudes, zufällig gewählt
 (Tooltip: Name des Entwurfs und seine Baustoffe); mit ihm in der Hand zeigt ein goldener Rahmen den Umriss und ein
-grüner Pfeil den Eingang, Rechtsklick auf den Boden richtet die Baustelle ein (Schleichen + Rechtsklick dreht den Plan). Der **Baumeister** räumt den Platz,
+grüner Pfeil den Eingang, Rechtsklick auf den Boden richtet die Baustelle ein (Schleichen + Rechtsklick dreht den Plan). Eine goldene
+Linie auf dem Boden zeigt dabei den **Rand der Siedlung** (seit 1.1.1): Ein Haus muss ganz darin stehen, sonst ist sein Rahmen rot; Burgbausteine
+dürfen auf dem Rand stehen. Wächst die Siedlung, rückt auch er hinaus. Der **Baumeister** räumt den Platz,
 legt das Fundament und setzt dann Block für Block – mit Hammerschlag und Staub. Er arbeitet immer aus der Nähe (nie
 dort, wo später noch etwas hinkommt, damit er sich nicht einmauert) und stellt sich an hohen Mauern ein **Baugerüst** auf,
 das er nach dem Bau wieder abbaut.

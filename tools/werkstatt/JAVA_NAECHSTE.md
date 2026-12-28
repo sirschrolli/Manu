@@ -14,9 +14,10 @@ Der alte Abschnitt ist fort, seine Punkte weiß ich nicht mehr einzeln. Neu gese
 - Gesehen und mit Absicht geblieben: gefüllte Fünfsterne (`block/temple/symbol_star`, `mob_effect/star_stride`, Bewertungssterne in Angel- und Küchenbuch, Sternbonbon, Sternfrucht, Seestern, Sternanis-Kekse), das Wurfnetz des Gladiators (`entity/ventor/net`, runde Maschen mit zwei dicken Hauptseilen) und der Zauberring (`entity/spell/ring`, vier dünne Speichen).
 - `glass/WindowPattern.java`: Die Kommentare nennen noch „Kreuz: lateinisch“ und „gevierter Schild mit goldenem Kreuz“. Die Bilder zeigen längst einen Baum und einen Schrägbalken.
 
-## Proben, die auf langsamen Rechnern umfallen (gesehen am 28.12.)
-Derselbe Stand (e5f5d8da) bestand im Lauf 52217162140 alle 1379 Proben. Im gleichzeitigen PR-Lauf 52217173077 fielen beim ersten Mal zwei, beim zweiten Mal zwei andere. Das Spiel ist in Ordnung, die Proben warten nur nicht lange genug oder verlassen sich auf den Würfel:
-- `fix11_lit_spawners` („Licht 0“): Nach 20 Ticks ist das Licht noch nicht gerechnet. Statt `runAfterDelay(20, …)` mit `startSequence().thenWaitUntil(Licht > 10)` warten.
-- `realm_chorus_maw` („Er verpflanzt sich nicht“): In etwa einem von hundert Läufen landet er weniger als einen halben Block neben sich selbst. Die Schleife soll weiterversuchen, bis er wirklich woanders steht (`moved && distanceTo(from) > 0.5`), nicht nur bis `forceReplant()` wahr ist.
-- `volcano_site` („0 Lavabomben“): Vermutlich ist der Chunk des Kraters unter Last noch nicht zugänglich, dann findet `getEntitiesOfClass` die frischen Bomben nicht. Vorher auf den geladenen Chunk warten oder den Ausbruch im nächsten Tick wiederholen.
-- `triton_defends` („Die Wache greift den Hai nicht an“ nach 400 Ticks): Die Wache beginnt alle hundert Ticks von vorn, das reicht unter Last nicht immer. Mehr Zeit geben.
+## Proben, die auf langsamen Rechnern umfielen (behoben am 28.12. für 1.1.1)
+`fix11_lit_spawners`, `realm_chorus_maw`, `volcano_site` und `triton_defends` warten jetzt auf das, was nebenher gerechnet wird, oder versuchen es noch einmal. **Merksatz:** Der Testserver lässt seine Ticks rennen, Licht und Chunks rechnet er nebenher. Wer darauf wartet, nimmt
+`ModGameTests.awaitLoading(…)` in einem `thenWaitUntil` und zählt keine Ticks.
+
+## Übersetzen und Bilder ohne eigene Java-Umgebung
+`java_cloud.sh NAME [SZENEN] [SIGNATUREN]` schickt den Arbeitsstand des Hauptordners (ohne ihn festzuschreiben) auf `ci/dev-tools`; dort wird er übersetzt, und eine Vorführung (`client/dev/…Showcase`) macht Bilder. Vier Minuten ohne Bilder, fünf mit. Zurück kommt nur das Protokoll
+(`bds/NAME.java.log`) mit den Bildern darin (`bilder_java/NAME/`). `SIGNATUREN`: Klassen, deren Methoden `javap` auflisten soll.

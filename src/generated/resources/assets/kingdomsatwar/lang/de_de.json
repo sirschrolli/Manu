@@ -14344,6 +14344,8 @@
   "gui.kingdomsatwar.town.discount": "Bürger-Rabatt: %s %%",
   "gui.kingdomsatwar.town.dismiss": "%s entlassen",
   "gui.kingdomsatwar.town.dismiss_confirm": "Nochmal klicken, um %s zu entlassen",
+  "gui.kingdomsatwar.town.edge": "Rand von %s",
+  "gui.kingdomsatwar.town.edge_over": "Ragt über den Rand hinaus",
   "gui.kingdomsatwar.town.export": "Als Schematik ablegen",
   "gui.kingdomsatwar.town.export.done": "Als Schematik abgelegt: %s",
   "gui.kingdomsatwar.town.export.failed": "%s ließ sich nicht ablegen",

@@ -173,8 +173,9 @@ final class Fix11WeltGameTests {
         }
         BlockPos lit = helper.absolutePos(new BlockPos(3, 1, 4));
         BlockPos wet = helper.absolutePos(new BlockPos(6, 1, 2));
-        helper.runAfterDelay(20, () -> {
-            helper.assertTrue(level.getBrightness(LightLayer.BLOCK, lit) > 10, "Der Versuch taugt nichts: Licht " + level.getBrightness(LightLayer.BLOCK, lit));
+        // (das Licht wird nebenher gerechnet, und die Ticks eines Testservers rennen: Er muss darauf warten)
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(ModGameTests.awaitLoading(level.getBrightness(LightLayer.BLOCK, lit) > 10),
+                "Der Versuch taugt nichts: Licht " + level.getBrightness(LightLayer.BLOCK, lit))).thenExecute(() -> {
             BaseSpawner spawner = ((SpawnerBlockEntity) level.getBlockEntity(helper.absolutePos(new BlockPos(6, 1, 6)))).getSpawner();
             for (EntityType<? extends Mob> type : List.of(EntityTypes.ZOMBIE, ModEntities.ZOMBIE.get(), ModEntities.SKELETON.get(), ModEntities.CAVE_SPIDER.get())) {
                 String name = EntityType.getKey(type).toString();

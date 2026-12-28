@@ -157,6 +157,8 @@ public final class RealmWar {
         }
         if (time % 10L == 3L) {
             TownLand.show(level);
+            // seit 1.1.1: der Rand der Siedlung für den, der einen Bauplan hält
+            io.github.sirschrolli.kingdomsatwar.economy.town.TownEdge.show(level.getServer());
         }
         if (time % 10L == 7L) {
             beckon(level);

@@ -75,7 +75,7 @@ final class MerfolkGameTests {
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
         for (var test : List.of(MERFOLK_TRADES, MERFOLK_SWIM, TRITON_DEFENDS)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
-                    new TestData<>(environment, Level.OVERWORLD, ARENA, 400, 0, true, Rotation.NONE, false, 1, 1, true, 12)));
+                    new TestData<>(environment, Level.OVERWORLD, ARENA, test == TRITON_DEFENDS ? 1200 : 400, 0, true, Rotation.NONE, false, 1, 1, true, 12)));
         }
         // das Dorf reicht weit über den Testplatz hinaus
         event.registerTest(SEA_VILLAGE.getId(), new FunctionGameTestInstance(SEA_VILLAGE.key(),

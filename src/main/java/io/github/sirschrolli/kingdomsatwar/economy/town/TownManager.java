@@ -728,18 +728,8 @@ public final class TownManager {
             return PlaceResult.LIMIT;
         }
         BoundingBox box = plan.worldBounds(origin, rotation);
-        if (castle) {
-            if (!town.contains(level.dimension(), origin)) {
-                return PlaceResult.OUTSIDE;
-            }
-        } else {
-            for (BlockPos corner : new BlockPos[] {new BlockPos(box.minX(), origin.getY(), box.minZ()),
-                    new BlockPos(box.maxX(), origin.getY(), box.maxZ()), new BlockPos(box.minX(), origin.getY(), box.maxZ()),
-                    new BlockPos(box.maxX(), origin.getY(), box.minZ())}) {
-                if (!town.contains(level.dimension(), corner)) {
-                    return PlaceResult.OUTSIDE;
-                }
-            }
+        if (!level.dimension().equals(town.dimension()) || !TownEdge.allows(town.banner(), town.radius(), box, origin, castle, false)) {
+            return PlaceResult.OUTSIDE;
         }
         if (town.overlaps(box, castle)) {
             return PlaceResult.OVERLAP;
@@ -785,17 +775,10 @@ public final class TownManager {
             return PlaceResult.LIMIT;
         }
         BoundingBox box = info.worldBounds(origin, rotation);
-        boolean inside = true;
-        for (BlockPos corner : new BlockPos[] {new BlockPos(box.minX(), origin.getY(), box.minZ()),
-                new BlockPos(box.maxX(), origin.getY(), box.maxZ()), new BlockPos(box.minX(), origin.getY(), box.maxZ()),
-                new BlockPos(box.maxX(), origin.getY(), box.minZ())}) {
-            inside &= town.contains(level.dimension(), corner);
+        if (!level.dimension().equals(town.dimension()) || !TownEdge.allows(town.banner(), town.radius(), box, origin, false, true)) {
+            return PlaceResult.OUTSIDE;
         }
-        if (!inside) {
-            int span = Math.max(box.getXSpan(), box.getZSpan());
-            if (span <= town.radius() * 1.4 || !level.dimension().equals(town.dimension()) || !touches(box, town.banner(), town.radius())) {
-                return PlaceResult.OUTSIDE;
-            }
+        if (!TownEdge.inside(town.banner(), town.radius(), box)) {
             for (Town other : Towns.of(level.getServer()).all()) {
                 if (other != town && other.dimension().equals(level.dimension()) && touches(box, other.banner(), other.radius())) {
                     return PlaceResult.FOREIGN;
@@ -860,7 +843,7 @@ public final class TownManager {
     }
 
     /** Berührt ein Bereich den Kreis um einen Punkt? */
-    private static boolean touches(BoundingBox box, BlockPos center, int radius) {
+    static boolean touches(BoundingBox box, BlockPos center, int radius) {
         long dx = center.getX() - Math.max(box.minX(), Math.min(center.getX(), box.maxX()));
         long dz = center.getZ() - Math.max(box.minZ(), Math.min(center.getZ(), box.maxZ()));
         return dx * dx + dz * dz <= (long) radius * radius;

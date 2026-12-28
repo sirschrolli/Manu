@@ -526,8 +526,9 @@ final class RealmGameTests {
                 place(helper, maw, 4.5, 4.5, 4.5, 8.5);
                 Vec3 from = maw.position();
                 boolean moved = false;
-                for (int i = 0; i < 4 && !moved; i++) {
-                    moved = maw.forceReplant();
+                // (in einem von hundert Fällen wurzelt er fast an derselben Stelle wieder)
+                for (int i = 0; i < 12 && !(moved && maw.position().distanceTo(from) > 0.5); i++) {
+                    moved |= maw.forceReplant();
                 }
                 helper.assertTrue(moved && maw.position().distanceTo(from) > 0.5, "Er verpflanzt sich nicht");
                 // höchstens sechs Blöcke in jede Richtung (und sechs hinauf, dann sinkt er auf festen Boden): gut zehn Blöcke weit

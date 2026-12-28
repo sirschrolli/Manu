@@ -143,6 +143,8 @@ public final class ModNetwork {
         // seit 1.0 Beta 17: allein oder gemeinsam, der Warteraum
         toServer(registrar, LobbyActionPayload.TYPE, LobbyActionPayload.STREAM_CODEC, LobbyActionPayload::handle);
         toClient(registrar, LobbyPayload.TYPE, LobbyPayload.STREAM_CODEC);
+        // seit 1.1.1: der Siedlungsrand zum Bauplan. Freiwillig – wer noch 1.1 spielt, kann weiter mitspielen und sieht ihn nur nicht
+        toClient(registrar.optional(), TownEdgePayload.TYPE, TownEdgePayload.STREAM_CODEC);
     }
 
     private static <T extends CustomPacketPayload> void toServer(PayloadRegistrar registrar, CustomPacketPayload.Type<T> type,
