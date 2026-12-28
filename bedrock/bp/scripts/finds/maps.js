@@ -13,7 +13,7 @@ import { ask, emit, on } from "../core/bus.js";
 import { hand } from "../core/coins.js";
 import { everyone } from "../core/everyone.js";
 import { sound } from "../core/fx.js";
-import { list } from "../core/menu.js";
+import { drawn, list } from "../core/menu.js";
 import { onUse } from "../core/press.js";
 import { read } from "../core/store.js";
 import { actionbar, join, lines, t } from "../core/text.js";
@@ -307,7 +307,8 @@ const landAround = found => (found.d === OVERWORLD ? chartOf(world.getDimension(
 const STEPS = 20;
 /** Wie in Java: das Land ringsum, darauf das rote X – und er selbst, wo er steht (weiter weg am Rand, in seiner Richtung). */
 async function sketch(player, found) {
-  const own = landAround(found);
+  // (wer die einfachen Fenster hat, bekommt wie bisher nur die Worte: Dort ist die Karte breiter als das Fenster und bräche um)
+  const own = drawn(player) && landAround(found);
   if (!own) return undefined;
   if (!sketched(own)) {
     actionbar(player, "§7", t("kaw.map.reading"));

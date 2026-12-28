@@ -10,7 +10,7 @@ import { block } from "../core/components.js";
 import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
 import { nameOf } from "../core/icons.js";
-import { list } from "../core/menu.js";
+import { list, drawn as pictured } from "../core/menu.js";
 import { book } from "../core/store.js";
 import { actionbar, join, lines, t, tell } from "../core/text.js";
 import { every, guard, report, soon, wait } from "../core/time.js";
@@ -236,10 +236,12 @@ export function drawing(at, all, chosen, land, gangs = camps(at)) {
 const wants = place => join(...demand(place).flatMap((group, i) => [i ? ", " : "", t(`trade.kingdomsatwar.category.${group}`)]));
 const trek = (at, place) => t(`${G}distance`, Math.round(place.distance(at)), Math.max(1, Math.round(duration(place.distance(at)) / 1200)));
 
+/** Die Karte fürs Fenster. In den einfachen Fenstern wäre sie breiter als das Fenster und bräche um: Dort stehen Richtung und Entfernung bei jedem Dorf. */
+const chartFor = (player, at, all, own) => (pictured(player) ? lines(...drawing(at, all, own.goal, own.land)) : undefined);
 async function choose(player, own, at, dimension) {
   const all = villages(dimension, at).slice(0, 24);
   await list(player, {
-    title: t(`${G}hint.1`), chart: all.length ? lines(...drawing(at, all, own.goal, own.land)) : undefined, body: all.length ? join("§8", t("kaw.town.table.scale", SPAN)) : lines(join("§c", t(`${G}no_villages.1`)), join("§7", t(`${G}no_villages.2`))),
+    title: t(`${G}hint.1`), chart: all.length ? chartFor(player, at, all, own) : undefined, body: all.length ? pictured(player) && join("§8", t("kaw.town.table.scale", SPAN)) : lines(join("§c", t(`${G}no_villages.1`)), join("§7", t(`${G}no_villages.2`))),
     entries: [...all.map(place => ({
       text: join(place.id === own.goal ? "§2" : "", villageName(place), " §f", arrow(at, place), ` §8${Math.round(place.distance(at))}`), info: join("§8", t("kaw.town.table.wants", wants(place))), icon: `textures/items/${place.standing ? "map_filled" : "map_empty"}`,
       run: () => (own.goal = place.id, tables.touch()),
@@ -311,7 +313,7 @@ export async function openTable(player, key) {
     for (const camp of camps(at).slice(0, 3)) body.push(join("§c", t(`${G}camp`, camp.name), " §f", arrow(at, camp), " §7", rough(camp.x - at.x, camp.z - at.z), " · ", t(`${G}camp.${camp.state}`), " · ", price(camp.reward)));
     if (own.last) body.push(join(own.last.robbed ? "§c" : "§7", t(`${G}${own.last.robbed ? "last.robbed" : "last"}`), " ", price(own.last.pay)));
     const again = await list(player, {
-      title: nameOf(TABLE), chart: lines(...drawing(at, all, own.goal, own.land)), body: lines(...body, "", join("§8", t("kaw.town.table.scale", SPAN))),
+      title: nameOf(TABLE), chart: chartFor(player, at, all, own), body: lines(...body, ...(pictured(player) ? ["", join("§8", t("kaw.town.table.scale", SPAN))] : [])),
       entries: [
         !trip && { text: t(`${G}hint.1`), info: to ? join("§2", villageName(to)) : undefined, icon: "textures/items/map_filled", run: () => choose(player, own, at, dimension).then(() => true) },
         { text: t("kaw.town.table.load"), info: join("§8", t("kaw.town.stall.room", SHELVES - own.g.length)), icon: "textures/ui/color_plus", run: () => putOut(player, own.g, SHELVES, () => tables.data[key] === own).then(() => (tables.touch(), true)) },
