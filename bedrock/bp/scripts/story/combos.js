@@ -8,7 +8,7 @@ import { onDamage } from "../core/damage.js";
 import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
 import { ownerId } from "../core/owner.js";
-import { large, mark } from "../core/screen.js";
+import { large, mark, marked } from "../core/screen.js";
 import { t } from "../core/text.js";
 import { every, soon } from "../core/time.js";
 
@@ -78,6 +78,7 @@ function unleash(player, victim, splash) {
 /** Spieler -> Tick, in dem die Zahl verschwindet */
 const shown = new Map();
 function show(player, hits, burst) {
+  if (marked(player, "kaw:hilfe")) return;                       // (er hilft gerade jemandem auf: Das steht an derselben Stelle)
   // von Gold (die Grundfarbe der Zeile) über Orange nach Rot, je höher die Kombo
   const color = burst || hits < 4 ? "§r" : hits < 6 ? "§6" : "§c";
   // vorn auf festen Stellen (tools/kaw/mitte.py): die Größe, der wievielte Hieb (im Wechsel, damit die Bewegung von vorn beginnt), ob sie sich entlädt

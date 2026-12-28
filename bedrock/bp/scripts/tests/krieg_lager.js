@@ -4,7 +4,7 @@ import { BlockPermutation, InputPermissionCategory, ItemStack, system, world } f
 import { give, total as purse } from "../core/coins.js";
 import { emit } from "../core/bus.js";
 import { alive } from "../core/combat.js";
-import { marked } from "../core/screen.js";
+import { mark, marked, unmark } from "../core/screen.js";
 import { gather, resetGroups } from "../story/group.js";
 import { answers, probe } from "./lib/probe.js";
 import { endTown, newTown } from "./lib/siedlung.js";
@@ -95,6 +95,11 @@ probe("Lager: Feldscher und Feldherrentisch", async ({ ok, equal, player, dimens
     plate = JSON.stringify(marked(me, "kaw:soldat") ?? "");
   }
   ok(/^\["s\d1\d{4}"/.test(plate) && plate.includes(target.me.name) && plate.includes("soldier.kingdomsatwar.level"), `kein Schild über dem Soldaten ${target.me.name}: ${plate.slice(0, 700)}`);
+  // Unter dem Fadenkreuz steht immer nur eines: Eine Kombo geht vor
+  mark(me, "kaw:kombo", ["k010", "§rProbe"]);
+  await wait(22);
+  equal(marked(me, "kaw:soldat"), undefined, "während einer Kombo steht dort kein Soldat");
+  unmark(me, "kaw:kombo");
   clearMen(me);
   await wait(10);
 }, { seconds: 60 });
