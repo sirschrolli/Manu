@@ -477,6 +477,11 @@ def troops(scene) -> dict:
             for bone in pieces[piece]:
                 if bone not in base:
                     rules.setdefault(bone, []).append(tests[0] if len(tests) == 1 else f"({' || '.join(tests)})")
+        if role == "footman":                                               # lenkt er einen Streitwagen, sind die Hände frei und das Schwert steckt in der Scheide (TroopLook, `reins`)
+            for piece in [*outfit["wear"], *choices]:
+                for bone in pieces[piece] if piece.startswith("wp_") else ():
+                    rules.setdefault(bone, []).append(f"!{P('lenkt')}")
+            rules.update({bone: [P("lenkt")] for bone in pieces["k_hilt"]})
         folk = {"n_neck_neck": []}
         for n, face in enumerate(data["faces"], 1):
             folk["face_" + face] = [f"variable.gesicht == {n}"]
@@ -571,7 +576,8 @@ def troops(scene) -> dict:
             trail(scene, look, "truppe", 0xF4F6FF, len(motion.trails))
             scene.renders.setdefault("controller.render.kaw.reich.spur", {"geometry": "Geometry.spur", "materials": [{"*": "Material.spur"}], "textures": ["Texture.spur_truppe"],
                                                                          "ignore_lighting": True})
-            look["render"].append({"controller.render.kaw.reich.spur": f"variable.zeit > {FADE} && variable.nr > 0 && variable.nr <= {shine} && query.distance_from_camera < 40"})
+            look["render"].append({"controller.render.kaw.reich.spur": f"variable.zeit > {FADE} && variable.nr > 0 && variable.nr <= {shine} && query.distance_from_camera < 40"
+                                                                       + (f" && !{P('lenkt')}" if role == "footman" else "")})
         way = strides(motion, 1)
         guards = " || ".join(f"variable.nr == {n}" for clip, n in number.items() if reichsleute.GUARDS.fullmatch(clip)) or "0"
         still = " || ".join(f"variable.nr == {n}" for clip, n in number.items() if clip in ("taumelt", "kniet_nieder", "kniet", "faellt", "faellt2", "steht_auf"))
@@ -696,15 +702,6 @@ def drives(scene, look, motion, played, play) -> list:
     reins = [{f"z_{k}": w for k, w in e.items()} if isinstance(e, dict) else f"z_{e}" for e in [*gait(motion, ""), "reihe_a", "reihe_b", "blick"]]
     scene.controllers["controller.animation.kaw.reich.fuss"] = {"initial_state": "geht", "states": {
         "geht": {"animations": play, "transitions": [{"lenkt": P("lenkt")}]}, "lenkt": {"animations": reins, "transitions": [{"geht": f"!{P('lenkt')}"}]}}}
-    for controller in ("rest", "stoff"):
-        rows_ = scene.renders[f"controller.render.kaw.reich.truppe_footman_{controller}"]["part_visibility"]
-        for rule in rows_[1:]:
-            (bone, test), = rule.items()
-            if bone.startswith("wp_"):
-                rule[bone] = f"{test} && !{P('lenkt')}"
-        known = {next(iter(r)) for r in rows_}
-        bones = {b["name"] for f in [json.loads((scene.ctx.rp / f"models/entity/realm_footman_{controller}.geo.json").read_text())] for b in f["minecraft:geometry"][0]["bones"] if b.get("cubes")}
-        rows_ += [{bone: f"!{P('lenkt')}"} for bone in sorted(bones - known) if bone.startswith("wp_")]
     return ["fuss"]
 
 
