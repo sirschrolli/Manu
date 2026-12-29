@@ -1352,6 +1352,10 @@ public class RealmLordEntity extends RealmWarriorEntity {
             if (killer != null) {
                 killer.awardKillScore(this, source);
             }
+            // (zählt den Sieg in der Statistik – daran hängen auch die Fortschritte und die Beute des ersten Siegs)
+            if (source.getEntity() != null) {
+                source.getEntity().killedEntity(level, this, source);
+            }
             this.dropAllDeathLoot(level, source);
         }
         this.fate(KNEELS);
