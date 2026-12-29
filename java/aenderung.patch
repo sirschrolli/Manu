@@ -198,7 +198,7 @@ index 73381258..c8e8558e 100644
          ChunkPos chunk = RealmLocator.find(level, realm);
          Holder<Structure> holder = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ModStructures.REALM_CASTLE_STRUCTURE);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java
-index 36f4c05e..a4cd2992 100644
+index 36f4c05e..345b8cde 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java
 @@ -151,6 +151,46 @@ final class RealmTroopShowcase {
@@ -214,7 +214,7 @@ index 36f4c05e..a4cd2992 100644
 +        steps.add(Step.server(level -> {
 +            RulerShowcase.clear(level, stage);
 +            for (int i = 0; i < 4; i++) {
-+                var envoy = ModEntities.REALM_ENVOY.get().create(level, EntitySpawnReason.COMMAND);
++                var envoy = io.github.sirschrolli.kingdomsatwar.registry.Envoys.REALM_ENVOY.get().create(level, EntitySpawnReason.COMMAND);
 +                envoy.setRealm(realms.get(i));
 +                RulerShowcase.place(level, envoy, new Vec3(OX + i * 2.0 - 3.0, stage.y, OZ), 0.0f, true);
 +                envoy.setCustomNameVisible(false);
