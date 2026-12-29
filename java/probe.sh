@@ -9,7 +9,7 @@ grep -aE "\.java:[0-9]+: (error|Fehler)|^[0-9]+ error|BUILD |went wrong" -A4 ../
 if [ -n "${SIGNATUREN:-}" ]; then
   CP=$(find build/moddev ~/.gradle/caches -name "*.jar" -size +1M 2>/dev/null | grep -E "moddev/artifacts|minecraft|neoforge" | paste -sd:)
   # (c:Klasse: auch die privaten Methoden und was sie tun)
-  for c in $SIGNATUREN; do echo "== $c"; F=""; M=70; case $c in c:*) F="-p -c"; M=900; c=${c#c:};; esac; javap $F -cp "$CP" "$c" 2>&1 | grep -v "^Compiled" | cut -c1-260 | head -$M; done
+  for c in $SIGNATUREN; do echo "== $c"; F=""; M=70; case $c in c:*) F="-p -c"; M=2600; c=${c#c:};; l:*) F="-protected"; M=600; c=${c#l:};; esac; javap $F -cp "$CP" "$c" 2>&1 | grep -v "^Compiled" | cut -c1-260 | head -$M; done
 fi
 # Nur bestimmte Tests (TESTS='kingdomsatwar:realm_troop_*'), auf Wunsch vorher die Datengenerierung (DATEN=1)
 if [ "$R" = 0 ] && [ -n "${TESTS:-}" ]; then
