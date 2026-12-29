@@ -108,8 +108,14 @@ def _horse(m: Model, p: str, x: float) -> None:
     n = f"{p}_neck"
     m.cube(n, (-2.6, -8.0, -2.6), (5.2, 10.6, 6.6), "coat", tag="neck")
     m.cube(n, (-2.2, -13.4, -2.0), (4.4, 6.0, 5.4), "coat", tag="neck")
-    m.cube(n, (-0.9, -14.6, 3.0), (1.8, 16.4, 2.6), "mane", tag="crest")
-    m.cube(n, (1.7, -13.4, 0.8), (1.2, 12.6, 4.2), "mane", tag="drape")
+    # die Mähne in Strähnen: oben ein Kamm aus Büscheln, die Strähnen fallen nach links über den Hals
+    for i in range(7):
+        w = (1.7, 1.5, 1.8, 1.4, 1.7, 1.5, 1.3)[i]
+        m.cube(n, (-w * 0.5, -14.7 + 2.3 * i, 3.1 - 0.12 * (i % 2)), (w, 2.7, (2.0, 2.7, 2.3, 2.9, 2.4, 2.6, 1.8)[i]), "mane", tag="crest")
+    for i in range(6):
+        lock = f"{p}_lock{i}"
+        m.bone(lock, n, pivot=(0.6, -12.6 + 2.35 * i, 4.4), rotation=(0, (6, 2, 8, 3, 7, 4)[i], (-9, -5, -12, -6, -10, -7)[i]))
+        m.cube(lock, (1.5, -0.4, -(3.4, 4.2, 3.7, 4.5, 3.9, 3.2)[i]), (0.9, (2.5, 2.8, 2.4, 2.9, 2.6, 2.3)[i], (3.4, 4.2, 3.7, 4.5, 3.9, 3.2)[i]), "mane", tag="drape")
     m.bone(f"{p}_head", n, pivot=(0, -12.4, 0.8), rotation=(4, 0, 0))
     h = f"{p}_head"
     m.cube(h, (-2.7, -2.6, -4.2), (5.4, 5.0, 6.2), "coat", tag="skull")
