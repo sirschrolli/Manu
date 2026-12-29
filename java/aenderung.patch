@@ -143,6 +143,681 @@ index b66cc644..72f79738 100644
          event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.RulerEntities.THROWN_SCYTHE.get(),
                  io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.ThrownScytheRenderer::new);
          event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.RulerEntities.WAR_RAVEN.get(),
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RulerShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RulerShowcase.java
+index 5c8ae251..0a1192c8 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RulerShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RulerShowcase.java
+@@ -44,22 +44,22 @@ import net.minecraft.world.phys.Vec3;
+  */
+ final class RulerShowcase {
+     private static final String TAG = "kaw_ruler_stage";
+-    private static final int OX = 0;
+-    private static final int OZ = 3200;
++    static final int OX = 0;
++    static final int OZ = 3200;
+ 
+     private static final List<RulerLook> GREAT = List.of(RulerLook.HARALD, RulerLook.MORWEN, RulerLook.KASIMIR, RulerLook.ANSGAR);
+     private static final List<RulerLook> LESSER = List.of(RulerLook.KNIGHT, RulerLook.BRUTE, RulerLook.FENCER, RulerLook.FOX);
+ 
+     private RulerShowcase() {}
+ 
+-    private static final class Stage {
++    static final class Stage {
+         int y;
+         int lord = -1;
+         int foe = -1;
+         boolean ready;
+     }
+ 
+-    private static void prepare(Deque<Step> steps, Stage stage) {
++    static void prepare(Deque<Step> steps, Stage stage) {
+         steps.add(Step.hud(false));
+         steps.add(Step.once(minecraft -> {
+             minecraft.options.renderDistance().set(8);
+@@ -115,7 +115,7 @@ final class RulerShowcase {
+     }
+ 
+     /** {@code count} erzeugte Reiche, deren Herrscher so kämpfen: möglichst jeder Rang einmal, Männer und Frauen, verschiedene Farben. */
+-    private static List<Realm> realms(RulerLook look, int count) {
++    static List<Realm> realms(RulerLook look, int count) {
+         List<Realm> out = new ArrayList<>();
+         for (int round = 0; round < 3 && out.size() < count; round++) {
+             for (int i = 0; i < 6000 && out.size() < count; i++) {
+@@ -141,7 +141,7 @@ final class RulerShowcase {
+         return lord;
+     }
+ 
+-    private static void place(ServerLevel level, Mob mob, Vec3 at, float yaw, boolean still) {
++    static void place(ServerLevel level, Mob mob, Vec3 at, float yaw, boolean still) {
+         mob.setNoAi(still);
+         mob.setPersistenceRequired();
+         mob.addTag(TAG);
+@@ -151,7 +151,7 @@ final class RulerShowcase {
+         level.addFreshEntity(mob);
+     }
+ 
+-    private static void clear(ServerLevel level, Stage stage) {
++    static void clear(ServerLevel level, Stage stage) {
+         AABB box = new AABB(OX - 60, stage.y - 10, OZ - 60, OX + 60, stage.y + 60, OZ + 60);
+         for (Entity e : level.getEntitiesOfClass(Entity.class, box, e -> !(e instanceof net.minecraft.world.entity.player.Player))) {
+             e.discard();
+@@ -160,11 +160,11 @@ final class RulerShowcase {
+         stage.foe = -1;
+     }
+ 
+-    private static Step at(Stage stage, double x, double y, double z, double tx, double ty, double tz) {
++    static Step at(Stage stage, double x, double y, double z, double tx, double ty, double tz) {
+         return Step.once(minecraft -> look(minecraft, new Vec3(OX + x, stage.y + y, OZ + z), new Vec3(OX + tx, stage.y + ty, OZ + tz)));
+     }
+ 
+-    private static void look(Minecraft minecraft, Vec3 eye, Vec3 target) {
++    static void look(Minecraft minecraft, Vec3 eye, Vec3 target) {
+         Vec3 look = target.subtract(eye);
+         float yaw = (float) (-Math.atan2(look.x, look.z) * 180.0 / Math.PI);
+         float pitch = (float) (-Math.atan2(look.y, Math.sqrt(look.x * look.x + look.z * look.z)) * 180.0 / Math.PI);
+@@ -172,7 +172,7 @@ final class RulerShowcase {
+     }
+ 
+     /** Die Welt läuft {@code ticks} Ticks, einen nach dem anderen (jeder wird gezeichnet); bei den genannten Ticks entsteht ein Bild. */
+-    private static Step stepwise(int ticks, Map<Integer, String> shots, Consumer<Minecraft> before) {
++    static Step stepwise(int ticks, Map<Integer, String> shots, Consumer<Minecraft> before) {
+         int[] state = new int[3];
+         return (minecraft, t) -> {
+             switch (state[1]) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+index af4423ab..31564738 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+@@ -144,6 +144,9 @@ final class Showcase {
+                 case "herrscher_urteil" -> RulerShowcase.verdict(steps);
+                 case "herrscher_thron" -> RulerShowcase.throne(steps);
+                 case "herrscher_film" -> RulerShowcase.film(steps);
++                case "truppen" -> TroopShowcase.portraits(steps);
++                case "truppen_kampf" -> TroopShowcase.attacks(steps);
++                case "truppen_schlacht" -> TroopShowcase.battle(steps);
+                 case "troops" -> TroopShowcase.troops(steps);
+                 case "dragonwar" -> DragonWarShowcase.dragonWar(steps);
+                 case "architect" -> ArchitectShowcase.architect(steps);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TroopShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TroopShowcase.java
+index 37d6e09c..b7206257 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TroopShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TroopShowcase.java
+@@ -1,351 +1,265 @@
+ package io.github.sirschrolli.kingdomsatwar.client.dev;
+ 
+-import io.github.sirschrolli.kingdomsatwar.client.army.WarTableScreen;
++import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
++import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OZ;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.Stage;
+ import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
+-import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RulerLook;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RulerTimes;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopStyle;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopTimes;
+ import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
+-import io.github.sirschrolli.kingdomsatwar.entity.soldier.Warhorse;
+-import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+-import io.github.sirschrolli.kingdomsatwar.siege.SiegeType;
+-import io.github.sirschrolli.kingdomsatwar.siege.SiegeWeaponEntity;
++import io.github.sirschrolli.kingdomsatwar.war.Realm;
++import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
+ import java.util.Deque;
+-import java.util.Locale;
+-import net.minecraft.client.CameraType;
+-import net.minecraft.client.Minecraft;
+-import net.minecraft.core.BlockPos;
+-import net.minecraft.core.Direction;
+-import net.minecraft.core.component.DataComponents;
++import java.util.List;
++import java.util.Map;
++import java.util.TreeMap;
+ import net.minecraft.server.level.ServerLevel;
+-import net.minecraft.world.InteractionHand;
+ import net.minecraft.world.entity.EntitySpawnReason;
+ import net.minecraft.world.entity.Mob;
+ import net.minecraft.world.entity.ai.attributes.Attributes;
+-import net.minecraft.world.entity.player.Player;
+-import net.minecraft.world.item.ItemStackTemplate;
+-import net.minecraft.world.item.Items;
+-import net.minecraft.world.item.component.ChargedProjectiles;
+-import net.minecraft.world.level.block.Block;
+-import net.minecraft.world.level.block.Blocks;
+-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+-import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.Vec3;
+ 
+ /**
+- * Vorführung der neuen Truppen: alle Arten in einer Reihe (vorn, hinten, nah), zwei Lanzenreiter auf ihren Schlachtrossen,
+- * ein Lanzenangriff mit gesenkter Lanze, die Schlachtreihe aus Schildträgern, Speerträgern und Armbrustschützen, ein
+- * Belagerungsknecht am Katapult und die Wahl der Ausbildung am Feldherrentisch.
++ * Vorführung der Truppen (seit 2.0): {@code truppen} zeigt alle zweiundzwanzig Rollen in den Farben der Reiche, {@code truppen_kampf} ihre
++ * Angriffe im Augenblick des Treffers, {@code truppen_schlacht} eine Schlacht (und schreibt auf, wie schnell das Bild dabei läuft).
+  */
+ final class TroopShowcase {
+-    private static final int X0 = 200;
+-    private static final int Z0 = -200;
+-    /** Die Reihe aller Arten (von links nach rechts, von vorn gesehen). */
+-    private static final SoldierType[] LINE = {SoldierType.SWORDSMAN, SoldierType.SPEARMAN, SoldierType.SHIELDBEARER, SoldierType.ENGINEER,
+-            SoldierType.KNIGHT, SoldierType.LANCER, SoldierType.MAN_AT_ARMS, SoldierType.CAPTAIN, SoldierType.ARCHER, SoldierType.CROSSBOWMAN};
++    private static final List<WarriorRole> LINE = List.of(WarriorRole.FOOTMAN, WarriorRole.PIKEMAN, WarriorRole.HALBERDIER, WarriorRole.GREATSWORD, WarriorRole.BERSERKER, WarriorRole.KNIGHT,
++            WarriorRole.CAPTAIN, WarriorRole.GUARD);
++    private static final List<WarriorRole> FAR = List.of(WarriorRole.ARCHER, WarriorRole.LONGBOWMAN, WarriorRole.CROSSBOWMAN, WarriorRole.PAVISIER, WarriorRole.DRAGONHUNTER,
++            WarriorRole.FIREPOT, WarriorRole.BATTLEMAGE);
++    private static final List<WarriorRole> REST = List.of(WarriorRole.SCOUT, WarriorRole.ASSASSIN, WarriorRole.HEALER, WarriorRole.DRUMMER, WarriorRole.BANNERMAN);
++    private static final List<WarriorRole> RIDERS = List.of(WarriorRole.LANCER, WarriorRole.HORSE_ARCHER);
+ 
+     private TroopShowcase() {}
+ 
+-    static void troops(Deque<Step> steps) {
+-        SoldierEntity[] charger = {null};
+-        Mob[] dummy = {null};
+-        SiegeWeaponEntity[] catapult = {null};
+-        SoldierEntity[] crossbowmen = new SoldierEntity[4];
+-        steps.add(Step.hud(false));
+-        steps.add(Step.command("time set 1000"));
+-        steps.add(Step.command("weather clear"));
+-        steps.add(Step.server(level -> {
+-            int g = Showcase.ground;
+-            for (int cx = (X0 - 40) >> 4; cx <= (X0 + 70) >> 4; cx++) {
+-                for (int cz = (Z0 - 70) >> 4; cz <= (Z0 + 30) >> 4; cz++) {
+-                    level.getChunk(cx, cz);
+-                    level.setChunkForced(cx, cz, true);
+-                }
+-            }
+-            Showcase.fill(level, new BlockPos(X0 - 36, g - 1, Z0 - 66), new BlockPos(X0 + 66, g - 1, Z0 + 26), Blocks.GRASS_BLOCK.defaultBlockState());
+-            Showcase.fill(level, new BlockPos(X0 - 36, g, Z0 - 66), new BlockPos(X0 + 66, g + 10, Z0 + 26), Blocks.AIR.defaultBlockState());
+-            Player owner = level.players().isEmpty() ? null : level.players().getFirst();
+-            // 1) die Reihe: jede Art einmal, die neuen dazwischen
+-            double x = X0;
+-            for (SoldierType type : LINE) {
+-                double step = type.mounted() ? 3.2 : 1.9;
+-                x += step / 2.0;
+-                pose(level, type, type == SoldierType.LANCER ? 0 : 1, x, Z0, 0.0f, null);
+-                x += step / 2.0;
+-            }
+-            // 2) zwei Lanzenreiter (Rappe und Schimmel), seitlich
+-            pose(level, SoldierType.LANCER, 0, X0 + 40.5, Z0 + 0.5, 90.0f, null);
+-            pose(level, SoldierType.LANCER, 1, X0 + 40.5, Z0 + 4.0, 90.0f, null);
+-            // 3) die Schlachtreihe: vorn Schildträger mit erhobenem Schild, dahinter Speerträger, ganz hinten Armbrustschützen
+-            for (int i = 0; i < 4; i++) {
+-                double fx = X0 + 0.5 + i * 1.3;
+-                SoldierEntity bearer = pose(level, SoldierType.SHIELDBEARER, i % 3, fx, Z0 - 24.0, 0.0f, owner);
+-                bearer.startUsingItem(InteractionHand.OFF_HAND);
+-                SoldierEntity spear = pose(level, SoldierType.SPEARMAN, i % 3, fx + 0.4, Z0 - 25.4, 0.0f, owner);
+-                spear.setAggressive(true);
+-                SoldierEntity xbow = pose(level, SoldierType.CROSSBOWMAN, i % 3, fx - 0.1, Z0 - 27.0, 0.0f, owner);
+-                xbow.setAggressive(true);
+-                if (i % 2 == 0) {
+-                    xbow.getMainHandItem().set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.of(new ItemStackTemplate(Items.ARROW)));
+-                }
+-                crossbowmen[i] = xbow;
+-            }
+-            // 4) Belagerungsknecht am beschädigten Katapult (mit eigenem Willen: er geht hin und bessert aus)
+-            catapult[0] = ModEntities.siegeWeapon(SiegeType.CATAPULT).create(level, EntitySpawnReason.COMMAND);
+-            if (catapult[0] != null && owner != null) {
+-                catapult[0].snapTo(X0 + 22.5, g, Z0 - 24.5, 200.0f, 0.0f);
+-                catapult[0].setYHeadRot(200.0f);
+-                catapult[0].setOwner(owner.getUUID());
+-                catapult[0].setHealthFraction(0.35f);
+-                level.addFreshEntity(catapult[0]);
+-                SoldierEntity engineer = live(level, SoldierType.ENGINEER, 0, X0 + 24.5, Z0 - 20.5, 180.0f, owner);
+-                engineer.setMode(SoldierEntity.MODE_HOLD, engineer.blockPosition());
+-            }
+-            // 5) Feldherrentisch: ein Schwertkämpfer davor, im Feldlager auch die neuen Truppen
+-            level.setBlock(new BlockPos(X0 + 50, g, Z0 - 40), ModBlocks.RECRUITMENT_TABLE.get().defaultBlockState()
+-                    .setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH), Block.UPDATE_ALL);
+-            if (owner != null) {
+-                pose(level, SoldierType.SWORDSMAN, 2, X0 + 49.5, Z0 - 37.5, 180.0f, owner).setRank(1);
+-                pose(level, SoldierType.SPEARMAN, 0, X0 + 46.5, Z0 - 38.5, 90.0f, owner);
+-                SoldierEntity bearer = pose(level, SoldierType.SHIELDBEARER, 1, X0 + 53.5, Z0 - 38.5, -90.0f, owner);
+-                bearer.setRank(2);
+-                bearer.setHealth(bearer.getMaxHealth() * 0.55f);
+-                pose(level, SoldierType.CROSSBOWMAN, 2, X0 + 46.5, Z0 - 42.5, 90.0f, owner);
+-                pose(level, SoldierType.LANCER, 1, X0 + 55.5, Z0 - 44.5, -90.0f, owner).setRank(1);
+-            }
+-        }));
+-        steps.add(Step.until(() -> catapult[0] != null, 400));
+-        steps.add(Step.waitTicks(40));
+-
+-        // Reihe von vorn, von hinten und nah
+-        double mid = X0 + lineWidth() / 2.0;
+-        steps.add(look(mid, 2.2, Z0 + 10.5, mid, 1.2, Z0));
+-        steps.add(Step.waitForChunks(600));
+-        steps.add(Step.waitTicks(40));
+-        steps.add(Step.screenshot("troops_lineup"));
+-        steps.add(look(mid, 2.2, Z0 - 10.5, mid, 1.2, Z0));
+-        steps.add(Step.waitTicks(30));
+-        steps.add(Step.screenshot("troops_lineup_back"));
+-        steps.add(look(X0 + 4.6, 1.75, Z0 + 3.6, X0 + 4.6, 1.15, Z0));
+-        steps.add(Step.waitTicks(30));
+-        steps.add(Step.screenshot("troops_close_left"));
+-        steps.add(look(X0 + 11.4, 2.1, Z0 + 4.4, X0 + 11.4, 1.35, Z0));
+-        steps.add(Step.waitTicks(30));
+-        steps.add(Step.screenshot("troops_close_mid"));
+-        steps.add(look(X0 + lineWidth() - 3.2, 1.75, Z0 + 3.6, X0 + lineWidth() - 3.2, 1.15, Z0));
+-        steps.add(Step.waitTicks(30));
+-        steps.add(Step.screenshot("troops_close_right"));
+-
+-        // Lanzenreiter auf ihren Rossen
+-        steps.add(look(X0 + 36.2, 2.3, Z0 - 2.6, X0 + 40.2, 1.6, Z0 + 2.0));
+-        steps.add(Step.waitTicks(30));
+-        steps.add(Step.screenshot("troops_lancers"));
++    private static RealmWarriorEntity troop(ServerLevel level, Stage stage, WarriorRole role, Realm realm, double x, double z, float yaw, boolean still) {
++        RealmWarriorEntity man = ModEntities.REALM_WARRIORS.get(role).get().create(level, EntitySpawnReason.COMMAND);
++        man.setRealm(realm);
++        man.snapTo(OX + x, stage.y, OZ + z, yaw, 0.0f);
++        man.finalizeSpawn(level, level.getCurrentDifficultyAt(man.blockPosition()), EntitySpawnReason.EVENT, null);
++        man.setRealm(realm);
++        RulerShowcase.place(level, man, new Vec3(OX + x, stage.y, OZ + z), yaw, still);
++        if (man.getVehicle() instanceof Mob horse) {
++            horse.snapTo(OX + x, stage.y, OZ + z, yaw, 0.0f);
++            horse.setYBodyRot(yaw);
++            horse.setYHeadRot(yaw);
++            horse.setNoAi(still);
++        }
++        return man;
++    }
+ 
+-        // Schlachtreihe – zwei der Armbrustschützen spannen gerade
+-        steps.add(look(X0 + 7.6, 3.3, Z0 - 20.2, X0 + 2.6, 1.0, Z0 - 25.6));
+-        steps.add(Step.waitTicks(30));
++    static void portraits(Deque<Step> steps) {
++        Stage stage = new Stage();
++        RulerShowcase.prepare(steps, stage);
++        List<Realm> realms = List.of(Realm.EISENMARK, Realm.RABENSTEIN, Realm.DORNFELS, Realm.SILBERAU, RulerShowcase.realms(RulerLook.KNIGHT, 6).get(2),
++                RulerShowcase.realms(RulerLook.FOX, 6).get(4));
++        // je Reihe andere Reiche: So sieht man jede Rolle und jedes Haus
++        row(steps, stage, "reihe_eisenmark", LINE, List.of(realms.get(0)));
++        row(steps, stage, "reihe_rabenstein", LINE, List.of(realms.get(1)));
++        row(steps, stage, "schuetzen_dornfels", FAR, List.of(realms.get(2)));
++        row(steps, stage, "schuetzen_silberau", FAR, List.of(realms.get(3)));
++        row(steps, stage, "helfer_bunt", REST, realms);
++        row(steps, stage, "reihe_klein", LINE, List.of(realms.get(4)));
++        row(steps, stage, "garde", List.of(WarriorRole.GUARD, WarriorRole.GUARD, WarriorRole.GUARD, WarriorRole.GUARD, WarriorRole.GUARD, WarriorRole.GUARD), realms);
++        row(steps, stage, "fussknechte", List.of(WarriorRole.FOOTMAN, WarriorRole.FOOTMAN, WarriorRole.FOOTMAN, WarriorRole.FOOTMAN, WarriorRole.FOOTMAN, WarriorRole.FOOTMAN), List.of(realms.get(5)));
++        // zu Pferd
+         steps.add(Step.server(level -> {
+-            for (int i = 1; i < crossbowmen.length; i += 2) {
+-                if (crossbowmen[i] != null) {
+-                    crossbowmen[i].startUsingItem(InteractionHand.MAIN_HAND);
+-                }
+-            }
+-        }));
+-        steps.add(Step.waitTicks(12));
+-        steps.add(Step.screenshot("troops_formation"));
+-
+-        // Belagerungsknecht bei der Arbeit: die Kamera seitlich, Knecht und Katapult im Bild
+-        steps.add(look(X0 + 27.0, 2.4, Z0 - 19.8, X0 + 22.5, 1.0, Z0 - 24.0));
+-        steps.add(Step.until(() -> engineer(catapult[0]) != null, 600));
+-        steps.add(Step.once(minecraft -> {
+-            SoldierEntity e = engineer(catapult[0]);
+-            if (e != null) {
+-                double cx = catapult[0].getX();
+-                double cz = catapult[0].getZ();
+-                double dx = e.getX() - cx;
+-                double dz = e.getZ() - cz;
+-                double len = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));
+-                // vom Katapult zum Knecht, um 65 Grad gedreht und etwas weiter weg
+-                double a = Math.toRadians(65.0);
+-                double rx = (dx * Math.cos(a) - dz * Math.sin(a)) / len;
+-                double rz = (dx * Math.sin(a) + dz * Math.cos(a)) / len;
+-                double mx = (cx + e.getX()) / 2.0;
+-                double mz = (cz + e.getZ()) / 2.0;
+-                lookAbs(minecraft, mx + rx * 5.0, Showcase.ground + 2.3, mz + rz * 5.0, mx, Showcase.ground + 1.0, mz);
++            RulerShowcase.clear(level, stage);
++            for (int i = 0; i < 4; i++) {
++                troop(level, stage, RIDERS.get(i % 2), realms.get(i), i * 3.4 - 5.1, 0.0, i < 2 ? -40.0f : 40.0f, true);
+             }
+         }));
+-        steps.add(Step.until(() -> working(catapult[0]), 200));
+-        steps.add(Step.waitTicks(1));
+-        steps.add(Step.screenshot("troops_engineer"));
++        steps.add(RulerShowcase.at(stage, 0.0, 2.6, 10.5, 0.0, 1.7, 0.0));
++        steps.add(Step.waitTicks(70));
++        steps.add(Step.waitForChunks(800));
++        steps.add(Step.screenshot("reiter"));
++        steps.add(RulerShowcase.at(stage, -5.6, 2.4, 5.4, -5.1, 1.9, 0.0));
++        steps.add(Step.waitTicks(16));
++        steps.add(Step.screenshot("reiter_lanze"));
++        steps.add(RulerShowcase.at(stage, -2.6, 2.4, 5.4, -1.7, 1.9, 0.0));
++        steps.add(Step.waitTicks(16));
++        steps.add(Step.screenshot("reiter_bogen"));
++    }
+ 
+-        // Lanzenangriff: ein Lanzenreiter mit eigenem Willen gegen eine Strohpuppe (Mumie ohne Willen)
+-        steps.add(Step.server(level -> {
+-            Player owner = level.players().isEmpty() ? null : level.players().getFirst();
+-            int g = Showcase.ground;
+-            charger[0] = live(level, SoldierType.LANCER, 0, X0 + 10.5, Z0 - 44.5, 180.0f, owner);
+-            charger[0].setMode(SoldierEntity.MODE_HOLD, charger[0].blockPosition());
+-            var husk = ModEntities.HUSK.get().create(level, EntitySpawnReason.COMMAND);
+-            if (husk != null) {
+-                husk.snapTo(X0 + 10.5, g, Z0 - 62.5, 0.0f, 0.0f);
+-                husk.setNoAi(true);
+-                husk.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400.0);
+-                husk.setHealth(400.0f);
+-                husk.setPersistenceRequired();
+-                level.addFreshEntity(husk);
+-                dummy[0] = husk;
+-            }
+-        }));
+-        steps.add(Step.until(() -> charger[0] != null && charger[0].getVehicle() instanceof Warhorse, 200));
++    private static void row(Deque<Step> steps, Stage stage, String name, List<WarriorRole> roles, List<Realm> realms) {
++        if (!Step.wanted(name)) {
++            return;
++        }
++        double gap = 1.75;
++        double left = (roles.size() - 1) * -0.5 * gap;
+         steps.add(Step.server(level -> {
+-            if (charger[0] != null && dummy[0] != null) {
+-                charger[0].setTarget(dummy[0]);
+-            }
+-        }));
+-        steps.add(look(X0 + 18.5, 2.0, Z0 - 50.0, X0 + 10.5, 1.4, Z0 - 56.0));
+-        // im Anritt: Lanze gesenkt, auf den Gegner zu, noch ein paar Schritte entfernt – dann die Kamera von der Seite
+-        steps.add(Step.until(() -> charging(charger[0], dummy[0]), 900));
+-        steps.add(Step.once(minecraft -> {
+-            if (charger[0] != null && dummy[0] != null) {
+-                double lx = charger[0].getX();
+-                double lz = charger[0].getZ();
+-                double tx = dummy[0].getX();
+-                double tz = dummy[0].getZ();
+-                double dx = tx - lx;
+-                double dz = tz - lz;
+-                double len = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));
+-                double mx = lx + dx * 0.55;
+-                double mz = lz + dz * 0.55;
+-                lookAbs(minecraft, mx - dz / len * 6.5, Showcase.ground + 2.2, mz + dx / len * 6.5, mx, Showcase.ground + 1.2, mz);
++            RulerShowcase.clear(level, stage);
++            for (int i = 0; i < roles.size(); i++) {
++                double x = left + i * gap;
++                troop(level, stage, roles.get(i), realms.get(i % realms.size()), x, 0.0, (float) (x * -3.0), true);
+             }
+         }));
+-        steps.add(Step.screenshot("troops_charge"));
+-
+-        // Ausbildung am Feldherrentisch: Schwertkämpfer, Wahl Speerträger
+-        steps.add(look(X0 + 50.5, 1.4, Z0 - 36.4, X0 + 50.5, 0.8, Z0 - 40.0));
+-        steps.add(Step.command("gamemode creative"));
+-        steps.add(Step.waitTicks(20));
+-        steps.add(Step.hud(true));
+-        steps.add(Step.screen(minecraft -> new WarTableScreen(new BlockPos(X0 + 50, Showcase.ground, Z0 - 40), 32, 6, true)));
+-        steps.add(Step.waitTicks(10));
+-        steps.add(Step.once(minecraft -> {
+-            if (minecraft.gui.screen() instanceof WarTableScreen screen) {
+-                screen.choose(SoldierType.SPEARMAN);
+-            }
+-        }));
+-        steps.add(Step.once(Showcase::parkMouse));
+-        steps.add(Step.waitTicks(15));
+-        steps.add(Step.screenshot("troops_war_table"));
+-        steps.add(Step.once(minecraft -> {
+-            if (minecraft.gui.screen() instanceof WarTableScreen screen) {
+-                screen.choose(SoldierType.ENGINEER);
+-            }
+-        }));
+-        steps.add(Step.waitTicks(10));
+-        steps.add(Step.screenshot("troops_war_table_2"));
+-        steps.add(Step.screen(minecraft -> null));
+-        steps.add(Step.command("gamemode spectator"));
+-        steps.add(Step.hud(false));
+-    }
+-
+-    /** Wie breit die Reihe aller Arten ist. */
+-    private static double lineWidth() {
+-        double w = 0.0;
+-        for (SoldierType type : LINE) {
+-            w += type.mounted() ? 3.2 : 1.9;
++        steps.add(RulerShowcase.at(stage, 0.0, 2.1, 10.6, 0.0, 1.15, 0.0));
++        steps.add(Step.waitTicks(70));
++        steps.add(Step.waitForChunks(800));
++        steps.add(Step.screenshot(name));
++        for (int i = 1; i < roles.size(); i += 3) {
++            double x = left + i * gap;
++            steps.add(RulerShowcase.at(stage, x + 0.6, 1.8, 4.6, x, 1.12, 0.0));
++            steps.add(Step.waitTicks(14));
++            steps.add(Step.screenshot(name + "_" + i));
+         }
+-        return w;
+     }
+ 
+-    /** Der Belagerungsknecht am Katapult (wenn er schon dort ist). */
+-    private static SoldierEntity engineer(SiegeWeaponEntity weapon) {
+-        var server = Minecraft.getInstance().getSingleplayerServer();
+-        if (server == null || weapon == null) {
+-            return null;
+-        }
+-        ServerLevel level = server.overworld();
+-        var list = level.getEntitiesOfClass(SoldierEntity.class, new AABB(weapon.blockPosition()).inflate(3.2),
+-                s -> s.getSoldierType() == SoldierType.ENGINEER && s.getNavigation().isDone());
+-        return list.isEmpty() ? null : list.getFirst();
+-    }
++    // =====================================================================================
++    // Angriffe
++    // =====================================================================================
+ 
+-    /** Reitet der Lanzenreiter gerade mit gesenkter Lanze auf den Gegner zu (noch 4 bis 8 Blöcke entfernt)? */
+-    private static boolean charging(SoldierEntity lancer, Mob target) {
+-        var server = Minecraft.getInstance().getSingleplayerServer();
+-        if (server == null || lancer == null || target == null || !(lancer.getVehicle() instanceof Warhorse horse)) {
+-            return false;
+-        }
+-        double d = lancer.distanceTo(target);
+-        double toward = (target.getX() - horse.getX()) * horse.getDeltaMovement().x + (target.getZ() - horse.getZ()) * horse.getDeltaMovement().z;
+-        return lancer.isUsingItem() && d > 4.0 && d < 8.0 && toward > 0.3;
+-    }
++    /** Angriff, Tick des Bilds (0: der erste Treffer), Winkel der Kamera zur Linie Krieger–Gegner (Grad), Abstand, Höhe, Abstand des Gegners. */
++    private record Shot(WarriorRole role, String clip, int tick, double angle, double distance, double height, double foe) {}
+ 
+-    /** Hämmert der Belagerungsknecht gerade am Katapult? */
+-    private static boolean working(SiegeWeaponEntity weapon) {
+-        var server = Minecraft.getInstance().getSingleplayerServer();
+-        if (server == null || weapon == null) {
+-            return false;
+-        }
+-        ServerLevel level = server.overworld();
+-        return level.getEntitiesOfClass(SoldierEntity.class, new AABB(weapon.blockPosition()).inflate(4.0),
+-                s -> s.getSoldierType() == SoldierType.ENGINEER && s.getCurrentSwing() != null).size() > 0;
+-    }
++    private static final Shot[] SHOTS = {
++            new Shot(WarriorRole.FOOTMAN, "oberhau", 0, 60, 4.8, 1.8, 1.9),
++            new Shot(WarriorRole.FOOTMAN, "schildstoss", 0, 60, 4.8, 1.8, 1.6),
++            new Shot(WarriorRole.KNIGHT, "stich", 0, 60, 4.8, 1.8, 2.1),
++            new Shot(WarriorRole.KNIGHT, "wall", 14, 40, 4.6, 1.8, 6.0),
++            new Shot(WarriorRole.CAPTAIN, "zornhau", 0, 60, 5.2, 1.9, 2.2),
++            new Shot(WarriorRole.CAPTAIN, "scheitelhau", 16, 65, 6.4, 2.1, 4.0),
++            new Shot(WarriorRole.CAPTAIN, "befehl", 17, 40, 4.6, 1.8, 7.0),
++            new Shot(WarriorRole.CAPTAIN, "blaest", 18, 35, 4.2, 1.8, 10.0),
++            new Shot(WarriorRole.PIKEMAN, "stoss", 0, 65, 6.2, 1.9, 3.5),
++            new Shot(WarriorRole.PIKEMAN, "stemmt", 20, 60, 6.2, 1.9, 7.0),
++            new Shot(WarriorRole.GREATSWORD, "rundhieb", 0, 60, 5.6, 1.9, 2.6),
++            new Shot(WarriorRole.GREATSWORD, "zornhau", 0, 60, 5.6, 1.9, 2.6),
++            new Shot(WarriorRole.HALBERDIER, "haken", 12, 62, 5.4, 1.9, 2.5),
++            new Shot(WarriorRole.GUARD, "spalter", 15, 60, 5.6, 2.0, 2.4),
++            new Shot(WarriorRole.BERSERKER, "wechsel", 0, 58, 4.6, 1.8, 1.6),
++            new Shot(WarriorRole.BERSERKER, "sprung", 12, 68, 6.4, 2.1, 5.0),
++            new Shot(WarriorRole.BERSERKER, "gebruell", 14, 38, 4.4, 1.8, 6.0),
++            new Shot(WarriorRole.ASSASSIN, "genickstich", 0, 60, 4.4, 1.7, 1.5),
++            new Shot(WarriorRole.ASSASSIN, "messerwurf", 8, 55, 5.0, 1.8, 6.0),
++            new Shot(WarriorRole.SCOUT, "blaest", 18, 35, 4.2, 1.8, 10.0),
++            new Shot(WarriorRole.ARCHER, "spannt", 21, 62, 5.0, 1.8, 9.0),
++            new Shot(WarriorRole.LONGBOWMAN, "spannt_hoch", 21, 62, 5.4, 1.9, 9.0),
++            new Shot(WarriorRole.CROSSBOWMAN, "schiesst", 2, 58, 4.8, 1.8, 9.0),
++            new Shot(WarriorRole.CROSSBOWMAN, "laedt", 16, 48, 4.6, 1.8, 9.0),
++            new Shot(WarriorRole.PAVISIER, "stellt", 16, 62, 5.0, 1.8, 9.0),
++            new Shot(WarriorRole.PAVISIER, "duckt", 12, 62, 5.0, 1.8, 9.0),
++            new Shot(WarriorRole.FIREPOT, "wirft", 20, 60, 5.4, 2.0, 8.0),
++            new Shot(WarriorRole.BATTLEMAGE, "feuerball", 16, 60, 5.6, 2.0, 8.0),
++            new Shot(WarriorRole.BATTLEMAGE, "flammenwand", 40, 62, 8.6, 2.8, 8.0),
++            new Shot(WarriorRole.BATTLEMAGE, "blitz", 42, 62, 9.0, 3.0, 8.0),
++            new Shot(WarriorRole.HEALER, "verbindet", 24, 50, 4.4, 1.7, 6.0),
++            new Shot(WarriorRole.DRUMMER, "trommelt", 10, 42, 4.4, 1.7, 9.0),
++            new Shot(WarriorRole.BANNERMAN, "schwenkt", 14, 50, 6.0, 2.3, 9.0),
++            new Shot(WarriorRole.LANCER, "lanzenstoss", 0, 62, 7.0, 2.4, 3.8),
++            new Shot(WarriorRole.HORSE_ARCHER, "spannt", 21, 58, 6.4, 2.4, 9.0),
++    };
+ 
+-    /** Ein Soldat ohne eigenen Willen für die Bilder (Lanzenreiter samt Ross). */
+-    private static SoldierEntity pose(ServerLevel level, SoldierType type, int variant, double x, double z, float yaw, Player owner) {
+-        SoldierEntity soldier = spawn(level, type, variant, x, z, yaw, owner);
+-        soldier.setNoAi(true);
+-        if (type.mounted()) {
+-            Warhorse horse = Warhorse.saddleUp(level, soldier);
+-            if (horse != null) {
+-                horse.setNoAi(true);
+-                soldier.mountSteed(horse);
++    static void attacks(Deque<Step> steps) {
++        Stage stage = new Stage();
++        RulerShowcase.prepare(steps, stage);
++        steps.add(RulerShowcase.at(stage, 5.0, 2.2, 6.0, 0.0, 1.3, 0.0));
++        steps.add(Step.waitTicks(40));
++        steps.add(Step.waitForChunks(800));
++        Realm[] realms = {Realm.EISENMARK, Realm.RABENSTEIN, Realm.DORNFELS, Realm.SILBERAU};
++        int number = 0;
++        for (Shot shot : SHOTS) {
++            String name = shot.role.id() + "_" + shot.clip;
++            Realm realm = realms[number++ % realms.length];
++            if (!Step.wanted(name)) {
++                continue;
+             }
++            steps.add(Step.server(level -> {
++                RulerShowcase.clear(level, stage);
++                RealmWarriorEntity man = troop(level, stage, shot.role, realm, 0.0, 0.0, -90.0f, false);
++                stage.lord = man.getId();
++                Mob foe = ModEntities.SOLDIERS.get(SoldierType.KNIGHT).get().create(level, EntitySpawnReason.COMMAND);
++                foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
++                foe.setHealth(1000.0f);
++                RulerShowcase.place(level, foe, new Vec3(OX + shot.foe, stage.y, OZ), 90.0f, true);
++                stage.foe = foe.getId();
++                man.setTarget(foe);
++                if (shot.role == WarriorRole.PAVISIER && shot.clip.equals("duckt")) {
++                    man.plantPavise(level, man.position().add(0.95, 0.0, 0.0));
++                }
++            }));
++            steps.add(Step.command("tick freeze"));
++            steps.add(Step.waitTicks(8));
++            steps.add(Step.server(level -> {
++                if (level.getEntity(stage.lord) instanceof RealmWarriorEntity man && man.fighter() != null) {
++                    man.setTarget(level.getEntity(stage.foe) instanceof Mob foe ? foe : null);
++                    man.fighter().start(level, shot.clip);
++                }
++            }));
++            RulerTimes.Move move = TroopTimes.of(TroopStyle.of(shot.role).kind()).get(shot.clip);
++            int tick = shot.tick > 0 ? shot.tick : Math.round(move.at("hit")[0]);
++            Map<Integer, String> shots = new TreeMap<>();
++            shots.put(tick, name);
++            double mid = Math.min(shot.foe * 0.42, 2.4);
++            double a = Math.toRadians(shot.angle);
++            steps.add(RulerShowcase.at(stage, mid + Math.cos(a) * shot.distance, shot.height, Math.sin(a) * shot.distance, mid * 0.8, 1.1, 0.0));
++            steps.add(RulerShowcase.stepwise(tick + 1, shots, minecraft -> { }));
++            steps.add(Step.command("tick unfreeze"));
++            steps.add(Step.waitTicks(4));
+         }
+-        return soldier;
+     }
+ 
+-    /** Ein Soldat mit eigenem Willen. */
+-    private static SoldierEntity live(ServerLevel level, SoldierType type, int variant, double x, double z, float yaw, Player owner) {
+-        return spawn(level, type, variant, x, z, yaw, owner);
+-    }
++    // =====================================================================================
++    // Eine Schlacht
++    // =====================================================================================
+ 
+-    private static SoldierEntity spawn(ServerLevel level, SoldierType type, int variant, double x, double z, float yaw, Player owner) {
+-        SoldierEntity soldier = ModEntities.SOLDIERS.get(type).get().create(level, EntitySpawnReason.COMMAND);
+-        soldier.equip();
+-        soldier.setVariant(Math.min(variant, type.variants() - 1));
+-        soldier.giveRandomName();
+-        soldier.setHealth(soldier.getMaxHealth());
+-        soldier.snapTo(x, Showcase.ground, z, yaw, 0.0f);
+-        soldier.setYBodyRot(yaw);
+-        soldier.setYHeadRot(yaw);
+-        if (owner != null) {
+-            soldier.setOwner(owner);
+-            soldier.setMode(SoldierEntity.MODE_HOLD, soldier.blockPosition());
++    /** Ein Heer aus {@code count} Kriegern gegen ebenso viele eines anderen Reichs; aufgeschrieben wird, wie schnell das Bild läuft. */
++    static void battle(Deque<Step> steps) {
++        Stage stage = new Stage();
++        RulerShowcase.prepare(steps, stage);
++        List<WarriorRole> army = List.of(WarriorRole.CAPTAIN, WarriorRole.BANNERMAN, WarriorRole.FOOTMAN, WarriorRole.PIKEMAN, WarriorRole.FOOTMAN, WarriorRole.HALBERDIER, WarriorRole.GREATSWORD,
++                WarriorRole.BERSERKER, WarriorRole.KNIGHT, WarriorRole.FOOTMAN, WarriorRole.ARCHER, WarriorRole.CROSSBOWMAN, WarriorRole.LONGBOWMAN, WarriorRole.PAVISIER, WarriorRole.FIREPOT,
++                WarriorRole.HEALER, WarriorRole.DRUMMER, WarriorRole.BATTLEMAGE, WarriorRole.LANCER, WarriorRole.HORSE_ARCHER);
++        for (int size : new int[] {20, 40}) {
++            steps.add(Step.server(level -> {
++                RulerShowcase.clear(level, stage);
++                RealmWarriorEntity[] first = new RealmWarriorEntity[2];
++                for (int side = 0; side < 2; side++) {
++                    for (int i = 0; i < size; i++) {
++                        WarriorRole role = army.get(i % army.size());
++                        int rank = TroopStyle.of(role).way() == TroopStyle.Way.LINE ? 0 : 1;
++                        double x = (i % 10 - 4.5) * 1.6;
++                        double z = (side == 0 ? -1 : 1) * (4.5 + rank * 3.0 + i / 20 * 1.5);
++                        RealmWarriorEntity man = troop(level, stage, role, side == 0 ? Realm.EISENMARK : Realm.RABENSTEIN, x, z, side == 0 ? 0.0f : 180.0f, false);
++                        if (i == 0) {
++                            first[side] = man;
++                        }
++                    }
++                }
++                AABBs.fight(level, stage, first);
++            }));
++            steps.add(RulerShowcase.at(stage, 13.0, 5.0, 9.0, 0.0, 1.0, 0.0));
++            steps.add(Step.waitTicks(60));
++            steps.add(Step.screenshot("schlacht_" + size + "_a"));
++            steps.add(RulerShowcase.at(stage, -11.0, 2.4, 6.0, 0.0, 1.2, 0.0));
++            steps.add(Step.waitTicks(50));
++            steps.add(Step.screenshot("schlacht_" + size + "_b"));
++            steps.add(Step.once(minecraft -> KingdomsAtWar.LOGGER.info("[Showcase] Schlacht mit {} Kriegern: {} Bilder je Sekunde", size * 2, minecraft.getFps())));
++            steps.add(RulerShowcase.at(stage, 6.0, 2.0, 3.0, 0.0, 1.2, 0.0));
++            steps.add(Step.waitTicks(50));
++            steps.add(Step.screenshot("schlacht_" + size + "_c"));
++            steps.add(RulerShowcase.at(stage, 0.0, 9.0, 14.0, 0.0, 0.0, 0.0));
++            steps.add(Step.waitTicks(80));
++            steps.add(Step.screenshot("schlacht_" + size + "_d"));
+         }
+-        level.addFreshEntity(soldier);
+-        return soldier;
+-    }
+-
+-    /** Kamera an eine Stelle (absolute Höhen), Blick auf einen Punkt. */
+-    private static void lookAbs(Minecraft minecraft, double ex, double ey, double ez, double tx, double ty, double tz) {
+-        double lx = tx - ex;
+-        double ly = ty - ey;
+-        double lz = tz - ez;
+-        float yaw = (float) (-Math.atan2(lx, lz) * 180.0 / Math.PI);
+-        float pitch = (float) (-Math.atan2(ly, Math.sqrt(lx * lx + lz * lz)) * 180.0 / Math.PI);
+-        minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+-        minecraft.player.connection.sendCommand(String.format(Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", ex, ey - 1.62, ez, yaw, pitch));
+     }
+ 
+-    private static Step look(double ex, double ey, double ez, double tx, double ty, double tz) {
+-        return Step.once(minecraft -> {
+-            int g = Showcase.ground;
+-            double lx = tx - ex;
+-            double ly = ty - ey;
+-            double lz = tz - ez;
+-            float yaw = (float) (-Math.atan2(lx, lz) * 180.0 / Math.PI);
+-            float pitch = (float) (-Math.atan2(ly, Math.sqrt(lx * lx + lz * lz)) * 180.0 / Math.PI);
+-            minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+-            minecraft.player.connection.sendCommand(String.format(Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", ex, g + ey - 1.62, ez, yaw,
+-                    pitch));
+-        });
++    /** Damit zwei Heere derselben Vorführung wirklich gegeneinander kämpfen: Jeder sucht sich den nächsten Gegner. */
++    private static final class AABBs {
++        static void fight(ServerLevel level, Stage stage, RealmWarriorEntity[] first) {
++            var box = new net.minecraft.world.phys.AABB(OX - 40, stage.y - 5, OZ - 40, OX + 40, stage.y + 20, OZ + 40);
++            List<RealmWarriorEntity> all = level.getEntitiesOfClass(RealmWarriorEntity.class, box);
++            for (RealmWarriorEntity man : all) {
++                all.stream().filter(other -> other.realm() != man.realm()).min(java.util.Comparator.comparingDouble(man::distanceToSqr)).ifPresent(man::setTarget);
++            }
++        }
+     }
+ }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/model/ModModelLayers.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/model/ModModelLayers.java
 index 7400b6b6..ae874be8 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/model/ModModelLayers.java
@@ -564,7 +1239,7 @@ index b0389605..59df2777 100644
          if (entity instanceof Player player) {
              return !player.isCreative() && !player.isSpectator()
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopArts.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopArts.java
-index e9a317e6..89c201fd 100644
+index e9a317e6..54fca8d8 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopArts.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopArts.java
 @@ -28,11 +28,12 @@ import org.jspecify.annotations.Nullable;
@@ -582,7 +1257,7 @@ index e9a317e6..89c201fd 100644
                  case "sword" -> sword();
                  case "long" -> longsword();
                  case "great" -> greatsword();
-@@ -53,6 +54,7 @@ public final class TroopArts {
+@@ -53,11 +54,12 @@ public final class TroopArts {
                  default -> List.of();
              });
          }
@@ -590,6 +1265,12 @@ index e9a317e6..89c201fd 100644
      }
  
      private TroopArts() {}
+ 
+-    public static List<TroopAct> of(WarriorRole role) {
++    public static List<TroopAct> arts(WarriorRole role) {
+         return ALL.get(role);
+     }
+ 
 @@ -406,7 +408,7 @@ public final class TroopArts {
          return List.of(
                  of("wirft").range(4.5, 17.0).weight(10).rest(60, 34).free().track(18, 12)
@@ -614,6 +1295,43 @@ index e9a317e6..89c201fd 100644
                  of("duckt").weight(0).rest(0, 0).free().soft().hold(30),
 -                of("kolben").range(0.0, 1.9).weight(10).rest(36, 14).hit(1.0f, 55.0f, 0.8));
 +                of("kolben").range(0.0, 1.9).weight(10).rest(36, 14).hit(0.55f, 55.0f, 0.8));
+     }
+ 
+     // =====================================================================================
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopFighter.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopFighter.java
+index 52a3e773..c6e865b3 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopFighter.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopFighter.java
+@@ -111,7 +111,7 @@ public final class TroopFighter {
+         this.me = me;
+         this.style = TroopStyle.of(me.role());
+         this.moves = TroopTimes.of(this.style.kind());
+-        this.acts = TroopArts.of(me.role());
++        this.acts = TroopArts.arts(me.role());
+         this.ready = new long[this.acts.size()];
+         this.poise = this.style.poise();
+         this.ways = new TroopWays(this);
+@@ -729,11 +729,12 @@ public final class TroopFighter {
+         if (act != null && act.flurry) {
+             victim.damageCooldownTime = 0;
+         }
+-        boolean hurt = victim.hurtServer(level, this.me.damageSources().mobAttack(this.me), amount);
++        DamageSource source = this.me.damageSources().mobAttack(this.me);
++        boolean hurt = victim.hurtServer(level, source, amount);
+         if (hurt) {
+             this.me.setLastHurtMob(victim);
+             if (knock > 0.0) {
+-                victim.knockback(knock, -away.x, -away.z);
++                victim.knockback(knock, -away.x, -away.z, source, amount);
+             }
+             if (lift > 0.0) {
+                 victim.push(0.0, lift, 0.0);
+@@ -766,7 +767,7 @@ public final class TroopFighter {
+             this.gesture("getroffen_vorn");
+             this.pause = 16;
+         }
+-        this.me.knockback(0.35, player.getX() - this.me.getX(), player.getZ() - this.me.getZ());
++        this.me.knockback(0.35, player.getX() - this.me.getX(), player.getZ() - this.me.getZ(), this.me.damageSources().playerAttack(player), 1.0f);
      }
  
      // =====================================================================================
