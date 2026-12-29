@@ -197,7 +197,11 @@ probe("Reiche: Eroberung", async ({ ok, equal, player, wait }) => {
   ok(!mine || !realm.great || blades > 0, `der Herrscher eines großen Reichs lässt sein Schwert fallen (${blades})`);
   await slay(defenders(place, realm), me, wait);
   for (const f of defenders(place, realm)) vanish(f);
+  // eine Wache, die der Herrscher noch gerufen hat: Sie steht auf einem Posten, gehört aber zu keiner Besatzung (draußen vor der Mauer, damit sie die Eroberung nicht aufhält)
+  const { x0, z0 } = place.box, late = muster(place.dimension, "footman", realm, { x: x0 - 12.5, y: s.y, z: z0 - 12.5 }, { p: [x0 - 13, s.y, z0 - 13] }, 0);
   equal(seize(me, place, realm), true, "Eroberung");
+  await wait(2);
+  ok(!!late && !late.entity.isValid, "auch die gerufene Wache zieht ab");
   await wait(60);
   if (lord.entity.isValid) lord.entity.remove();                              // (der Abgesetzte geht noch zum Tor)
   equal([isConquered(realm.id), warriorsOf(realm.id).length, envoysOf(realm.id).length], [true, 0, 0], `die Besatzung ist fort (${warriorsOf(realm.id).map(f => `${f.role.id} ${JSON.stringify(f.w)} ${f.yields ? "ergibt sich" : ""}`).join("; ").slice(0, 300)})`);

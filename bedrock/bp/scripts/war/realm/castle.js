@@ -290,7 +290,9 @@ function take(player, place, realm) {
   conquer(realm.id, player.id);
   const { dimension } = place, s = place.anchor("standard");
   hand(player, bannerStack(realm.design));                                // das alte Reichsbanner nimmt er mit, hinter dem Thron hängt fortan sein eigenes
-  for (const f of [...everyFighter()].filter(f => f.w?.r === realm.id && f.w.c === place.id)) vanish(f);
+  // (wie in Java alle seines Reichs in und um die Burg, auch die Wachen, die der Herrscher eben erst gerufen hat: Die gehören zu keiner Besatzung)
+  const { x0, y0, z0, x1, y1, z1 } = place.box, near = ({ x, y, z }) => x >= x0 - 32 && x <= x1 + 33 && y >= y0 - 32 && y <= y1 + 33 && z >= z0 - 32 && z <= z1 + 33;
+  for (const f of [...everyFighter()].filter(({ w, entity }) => w?.r === realm.id && (w.c === place.id || entity.isValid && entity.dimension.id === dimension.id && near(entity.location)))) vanish(f);
   for (const envoy of envoysOf(realm.id)) envoy.remove();
   repaint(place);
   sound(dimension, "ui.toast.challenge_complete", s, { volume: 1.2 });
