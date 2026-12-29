@@ -24,6 +24,8 @@ import { BANNERS, bannerAt, bannerStack, isWall, rehang } from "./banners.js";
 import { MAX_TRIBUTE_DAYS, DAY, garrisonOf } from "./diplomacy.js";
 import { ensureEnvoy, envoysOf } from "./envoy.js";
 import { colored, has, realmOf, reinforcementFactor, ruler, shortName, traits, tributeScale } from "./realms.js";
+import { awaited, seated } from "../reich/dynasty.js";
+import { spoils } from "../reich/lord.js";
 import { castleOf, deaths, muster, vanish, warriorsOf } from "./warriors.js";
 import { conquer, conqueror, entry, isConquered, isLordless, losses, peek, sabotaged, save } from "./state.js";
 
@@ -137,6 +139,27 @@ export function relieve(place, realm, now = gameTime(), force = false) {
   return came;
 }
 
+/** Wer auf dem Thron sitzen soll, sitzt dort: Ein Zurückgekehrter (oder ein Erbe) erscheint, sobald die Burg geladen ist; ein Herrscher, der inzwischen stärker wurde
+ *  oder die Krone abgab, macht Platz. */
+export function enthrone(place, realm) {
+  if (!awaited(realm)) return undefined;
+  const { p, yaw } = postsOf(place, realm).find(({ role }) => role === "lord") ?? {};
+  if (!p || !place.dimension.isChunkLoaded({ x: p[0], y: p[1], z: p[2] })) return undefined;
+  for (const f of warriorsOf(realm.id, g => g.role.id === "lord" && !g.w.raid && g.brain.fate() === 0)) f.entity.remove();
+  const f = muster(place.dimension, "lord", realm, { x: p[0] + 0.5, y: p[1], z: p[2] + 0.5 }, { c: place.id, p, y: yaw }, yaw ?? 0);
+  if (f) seated(realm);
+  return f;
+}
+/** Seine Waffe bleibt liegen, abgenutzt vom Kampf; bei den kleineren Reichen nur manchmal, denn es gibt viele von ihnen. */
+export function dropSword(f) {
+  if (!chance(f.realm.great ? 1 : 0.25)) return;
+  // (das Schwert selbst festhalten: Ohne es gibt es auch seinen Bestandteil nicht mehr, und die Frage nach der Haltbarkeit wirft)
+  const sword = new ItemStack("kingdomsatwar:steel_sword"), whole = sword.getComponent("minecraft:durability").maxDurability;
+  f.entity.dimension.spawnItem(unpack({ id: "kingdomsatwar:steel_sword", damage: whole - 1 - randInt(0, randInt(0, whole - 4)), magic: [["sharpness", 2], ["unbreaking", 2]] }), f.entity.location);
+}
+
+spoils.push(dropSword);
+
 /** Was man über ein Reich und seine Burg wissen muss: Das steht im Chat, sobald sich das Reich mit seinem großen Titel vorstellt (land.js). Jeder liest es einmal. */
 const IN_SIGHT = 60, briefed = playerBook("kaw:castles_told", () => []);
 export function brief(player, realm) {
@@ -166,6 +189,7 @@ every(100, () => {
       save();
     }
     restock(place, realm);
+    enthrone(place, realm);
     relieve(place, realm);
     payTribute(place, realm);
     ensureEnvoy(place, realm);
@@ -177,12 +201,7 @@ deaths.push((f, by) => {
   if (f.role.id !== "lord") return;
   entry(f.realm.id).lordless = true;
   save();
-  // Sein Schwert bleibt liegen, abgenutzt vom Kampf; bei den kleineren Reichen nur manchmal, denn es gibt viele von ihnen
-  if (by && chance(f.realm.great ? 1 : 0.25)) {
-    // (das Schwert selbst festhalten: Ohne es gibt es auch seinen Bestandteil nicht mehr, und die Frage nach der Haltbarkeit wirft)
-    const sword = new ItemStack("kingdomsatwar:steel_sword"), whole = sword.getComponent("minecraft:durability").maxDurability;
-    f.entity.dimension.spawnItem(unpack({ id: "kingdomsatwar:steel_sword", damage: whole - 1 - randInt(0, randInt(0, whole - 4)), magic: [["sharpness", 2], ["unbreaking", 2]] }), f.entity.location);
-  }
+  if (by) dropSword(f);
   for (const player of everyone()) {
     if (!f.entity.isValid || player.dimension.id !== f.entity.dimension.id || Math.hypot(player.location.x - f.entity.location.x, player.location.z - f.entity.location.z) > 96) continue;
     tell(player, "§6", t("realm.kingdomsatwar.lord_fallen", ruler(f.realm), shortName(f.realm)));

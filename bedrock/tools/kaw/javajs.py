@@ -68,7 +68,7 @@ STATIC = {
     "RandomSource": {"create": T("RandomSource")},
     "VillageBuilder": {"stairs": T("BlockState"), "slab": T("BlockState"), "ringStair": T("BlockState")},
 }
-MATH = {"sqrt": DOUBLE, "sin": DOUBLE, "cos": DOUBLE, "atan2": DOUBLE, "hypot": DOUBLE, "pow": DOUBLE, "ceil": DOUBLE, "floor": DOUBLE, "exp": DOUBLE, "log": DOUBLE, "tan": DOUBLE, "random": DOUBLE,
+MATH = {"acos": DOUBLE, "asin": DOUBLE, "sqrt": DOUBLE, "sin": DOUBLE, "cos": DOUBLE, "atan2": DOUBLE, "hypot": DOUBLE, "pow": DOUBLE, "ceil": DOUBLE, "floor": DOUBLE, "exp": DOUBLE, "log": DOUBLE, "tan": DOUBLE, "random": DOUBLE,
         "signum": DOUBLE, "toRadians": DOUBLE, "toDegrees": DOUBLE}
 
 
@@ -369,7 +369,7 @@ class Translator:
                 if not init.static:
                     body += self.statements(init.body.body)
             rest = self.statements(stmts)
-            hoist = [f"let {', '.join(self.hoisted)};"] if self.hoisted else []
+            hoist = [f"let {', '.join(dict.fromkeys(self.hoisted))};"] if self.hoisted else []
             if args or start or body or rest:
                 lines += [f"constructor({', '.join(args)}) {{", *start, *hoist, *body, *rest, "}"]
         # ---- Methoden
@@ -415,7 +415,7 @@ class Translator:
         stepwise = f"{info.js}.{m.js}" in self.steps
         body = self.stepwise(m.body.body) if stepwise else self.statements(m.body.body)
         if self.hoisted:
-            body.insert(0, f"let {', '.join(self.hoisted)};")
+            body.insert(0, f"let {', '.join(dict.fromkeys(self.hoisted))};")
         return [f"{static}{'*' if stepwise else ''}{m.js}({', '.join(args)}) {{", *("  " + x for x in body), "}"]
 
     def stepwise(self, body) -> list:

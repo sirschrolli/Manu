@@ -70,3 +70,21 @@ jeder Richtung, Drohgesten, Siegerpose. Reihenfolge: neue Waffen → nichts stec
    `reins`, sein Aussehen kommt aus `TroopLook.driver`), eigene **Klänge** (`tools/audio/truppen_sounds.py`: Trommel, vier Hornsignale, Klingen, Schilde, Wagen). Alles in Vorschau 1.
    **Ausprobieren ohne Macht:** `/kaw krieg rat|lager|angriff|weiter|stop` (`WarCommand`, nur mit Cheats). Bürger, Dorfbewohner und Reisende haben jetzt auch die 3D-Haut (`ReliefState`, `SkinReliefLayer.dress`; Vorführung `leute`).
 6. **Noch offen:** danach alles für Bedrock. Nur eine Kampfart neu rechnen (Minuten statt einer halben Stunde): `truppen_export.run(TEX, RES, only=("reins",))`; `times.json` schreibt nur der volle Lauf.
+
+## Bedrock: das Gegenstück (seit 29.12., vormittags; wird Bedrock-Addon 1.0.16)
+
+**Fertig – das Aussehen** (`bedrock/tools/kaw/reichsleute.py`, `reichskleider.py`, `reiche.py`, Schritt 58): acht Gestalten der Herrscher, 22 Rollen, der Gesandte: Modelle, Farben, alle Bewegungen, Überblendung, Leuchtspuren der Klingen. Nur das Ressourcenpaket und
+`scripts/data/reiche.js`. Ansehen: `(bash /tmp/vs/reich_bauen.sh &)` baut nur diesen Schritt nach `/home/claude/werk/bau/reich`, dann `wesen_schau.py` (Gerätenachbau).
+**Vorsicht:** Solange die Wesen im Verhaltenspaket und die Scripts fehlen, taugt ein voller Bau aus dem Hauptzweig nicht als Auslieferung (die Krieger hätten keine Tracht). Muss 1.0.15 vorher noch ausgebessert werden: aus Commit `f85cc7c5` bauen oder in `reiche.py` und
+`reichskampf.py` das `STEP` auskommentieren.
+
+**Eigenschaften, die das Ressourcenpaket liest** (alle `kingdomsatwar:…`): Herrscher `realm_lord`: `gestalt` 0–7, `zug` 0–140 (Nummer der Bewegung, 71–140 dieselben in der zweiten Reihe – abwechselnd setzen, dann beginnt auch dieselbe Bewegung neu; 0 = keine), `bruch` 0/1
+(zweite Phase), `gang` 0–3, `neck` −75–75, dazu bei den kleineren `gesicht`, `haar`, `bart`, `helm`, `rang`, `satz`, `wappen`. Truppen und Gesandter: `zug`, `gang`, `neck`, `wut` (Kampfhaltung), `wappen`, `tracht`, `kopf`, `leute` (die drei stehen je Person in
+`ROLES[rolle].looks[0–95]`), `geladen`, `gestellt`, `leise`, `trab`, `lenkt`.
+
+**Der Kampf** wird nicht abgeschrieben, sondern übersetzt: `bedrock/tools/kaw/javaleben.py` (Unterklasse von `javajs.py`) macht aus den Java-Klassen JavaScript, `reichskampf.py` (Schritt 59) sagt, welche, und führt die Tabelle `API`: was es von Minecraft in
+`bp/scripts/war/reich/` von Hand gibt (`Vec3`, `LivingEntity`, `ServerLevel` … mit denselben Namen) und was es liefert. Was fehlt, ist ein Baufehler. Mit `survey=True` bricht nichts ab, `wrong` nennt alle Lücken.
+- **B1 Herrscher:** Wesen `realm_lord` mit den neuen Eigenschaften, `RealmLordEntity` und seine Künste übersetzt, Leiste mit Fassung, Thron, Befehle, Raben, Sense, Knien, Urteil, Kette, Kerker, Erben, Rache.
+- **B2 Truppen:** neue Wesen für alle Rollen, Beute, `TroopFighter/Ways/Command/Arts/Act`, `Engagement`, Kriegshund, Streitwagen, Setzschild, Feuertopf.
+- **B3 Kriege:** `WarPlans`, `WarCamp`, `WarCouncil`, `Threat`, `Muster`, `WarLessons`, `BountyHunters`.
+Danach voller Bau, `check.py`, Proben in der Cloud, Umzug von 1.0.15, Auslieferung.

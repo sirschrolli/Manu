@@ -40,15 +40,16 @@ def geometry() -> dict:
         "identifier": "geometry.kaw.captive_chain", "texture_width": 16, "texture_height": 16, "visible_bounds_width": 16, "visible_bounds_height": 8, "visible_bounds_offset": [0, 1, 0]}, "bones": bones}]}
 
 
-def script() -> list:
-    """Was das Gerät in jedem Bild rechnet. Blöcke der Welt, vom Räuber aus; am Ende Bildpunkte des Modells: x wie in der Welt, z andersherum."""
-    p = "q.property('kingdomsatwar:chain_%s')"
-    out = ["t.k = v.chained > 0.0 ? math.min(1.0, q.delta_time * 14.0) : 1.0;", "v.chained = 1.0;"]
+def script(size="1.0") -> list:
+    """Was das Gerät in jedem Bild rechnet. Blöcke der Welt, vom Räuber aus; am Ende Bildpunkte des Modells: x wie in der Welt, z andersherum. `size`: so groß ist er gegenüber seinem Modell
+    (ein Ausdruck) – die Kette wüchse sonst mit."""
+    p, unit = "q.property('kingdomsatwar:chain_%s')", "16.0" if size == "1.0" else "v.gross"
+    out = [*([f"v.gross = 16.0 / ({size});"] if size != "1.0" else []), "t.k = v.chained > 0.0 ? math.min(1.0, q.delta_time * 14.0) : 1.0;", "v.chained = 1.0;"]
     for i, k in enumerate("xyz"):
         # die Hand in der Welt: der Rest, der ihm am nächsten liegt
         out += [f"t.d = {p % k} - q.position({i});", f"t.d = t.d - {TURN}.0 * math.round(t.d / {TURN}.0) + q.position({i});", f"v.hand_{k} = v.hand_{k} + (t.d - v.hand_{k}) * t.k;"]
     out += ["v.csx = -math.sin(q.body_y_rotation) * %s;" % round(AHEAD * 16, 3), "v.csz = -math.cos(q.body_y_rotation) * %s;" % round(AHEAD * 16, 3),
-            "v.cdx = (v.hand_x - q.position(0)) * 16.0 - v.csx;", f"v.cdy = (v.hand_y - q.position(1) - {NECK}) * 16.0;", "v.cdz = -(v.hand_z - q.position(2)) * 16.0 - v.csz;",
+            f"v.cdx = (v.hand_x - q.position(0)) * {unit} - v.csx;", f"v.cdy = (v.hand_y - q.position(1)) * {unit} - {round(NECK * 16, 3)};", f"v.cdz = -(v.hand_z - q.position(2)) * {unit} - v.csz;",
             "v.cflat = math.sqrt(v.cdx * v.cdx + v.cdz * v.cdz) + 0.01;", "v.cturn = math.atan2(-v.cdx, -v.cdz);",
             # lose hängt sie durch, umso mehr, je weiter die Hand ist; straff ist sie fast gerade
             "v.csag = v.cflat > 88.0 ? 0.32 : math.clamp(v.cflat * 0.12, 0.96, 8.0);",
@@ -69,7 +70,7 @@ def animation() -> dict:
     return {"format_version": "1.8.0", "animations": {"animation.kaw.captive_chain": {"loop": True, "bones": moves}}}
 
 
-def run(ctx, names) -> None:
+def run(ctx, names, size="1.0") -> None:
     from .war import save
     texture = save(ctx, "textures/kaw/entity/captive_chain", picture())
     ctx.rewrite("rp", "models/entity/captive_chain.geo.json", geometry())
@@ -93,7 +94,7 @@ def run(ctx, names) -> None:
         scripts["initialize"] = [*(line for line in scripts.get("initialize", []) if "chain" not in line and "hand_" not in line),
                                  "v.chain = 0; v.csx = 0; v.csz = 0; v.cdx = 0; v.cdy = 0; v.cdz = 0; v.cflat = 1; v.cturn = 0; v.csag = 0; v.clink = 1;", "v.chained = 0;", *(f"v.hand_{k} = 0;" for k in "xyz")]
         # (nur wer an der Kette geht, rechnet sie auch)
-        scripts["pre_animation"] = [*(line for line in scripts.get("pre_animation", []) if "chain" not in line), "v.chain = q.property('kingdomsatwar:chain');", f"v.chain > 0 ? {{ {' '.join(script())} }};",
+        scripts["pre_animation"] = [*(line for line in scripts.get("pre_animation", []) if "chain" not in line), "v.chain = q.property('kingdomsatwar:chain');", f"v.chain > 0 ? {{ {' '.join(script(size))} }};",
                                     "v.chain < 1 ? { v.chained = 0.0; };"]
         scripts["animate"] = [*(a for a in scripts["animate"] if not (isinstance(a, dict) and "chain" in a)), {"chain": ON}]
         d["render_controllers"] = [*(c for c in d["render_controllers"] if not (isinstance(c, dict) and "controller.render.kaw.captive_chain" in c)), {"controller.render.kaw.captive_chain": ON}]

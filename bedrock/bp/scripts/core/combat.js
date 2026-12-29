@@ -4,8 +4,10 @@ import { ARMORED, through, warded, wornBy } from "./armor.js";
 import { epitaph } from "./epitaph.js";
 import { dist, norm, sub } from "./vec.js";
 
+/** Wer schon besiegt ist und nur noch zu Boden geht (Kennungen): Niemand schlägt mehr nach ihm. */
+export const fallen = new Set();
 export const alive = entity => {
-  if (!entity?.isValid) return false;
+  if (!entity?.isValid || fallen.has(entity.id)) return false;
   const health = entity.getComponent("minecraft:health");
   return !health || health.currentValue > 0;
 };

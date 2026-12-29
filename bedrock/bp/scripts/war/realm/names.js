@@ -23,6 +23,14 @@ export function placeName(dice) {
     if (!TAKEN.includes(low + second) && !low.startsWith(second) && !low.endsWith(second)) return first + second;
   }
 }
+/** Der Erbe eines Herrschers: ein anderer Vorname und ein anderer Beiname als sein Vorgänger, und alt ist er noch nicht. */
+export function heir(dice, { place = "", first, epithet }) {
+  const female = dice.int(3) === 0;
+  for (;;) {
+    const own = { place, female, first: dice.pick(female ? WOMEN : MEN), epithet: dice.pick(EPITHETS) };
+    if (own.first !== first && own.epithet !== epithet && own.epithet !== "old") return own;
+  }
+}
 /** { place, first, female, epithet, strength, weakness } */
 export function generate(dice) {
   const strength = dice.pick(STRENGTHS);

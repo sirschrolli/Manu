@@ -18,6 +18,7 @@ import { everyFighter, fighterOf, roomFor } from "../fighter.js";
 import { enemies } from "./lords.js";
 import { barColor, has, raidFactor, realmOf, seatOf, shortName } from "./realms.js";
 import { atWar, isConquered, wars } from "./state.js";
+import { field, leads as leadsHimself, returned } from "../reich/dynasty.js";
 import { chores, falls, keep, muster, vanish, warriorsOf } from "./warriors.js";
 import { rules } from "../siege/impacts.js";
 
@@ -79,8 +80,9 @@ export function march(realm, player, town, { roles } = {}) {
   feud.count++;
   feud.last = gameTime();
   const list = roles ?? band(realm, feud.count, townTier(town) ?? 0);
+  if (leadsHimself(realm)) list.unshift("lord");                          // der Zurückgekehrte, der Erbe: Er führt sein Heer selbst an
   const raid = { id: `raid${store.data.next++}`, realm: realm.id, player: player.id, town: town.id, name: town.name, dim: town.dim, banner: town.banner, muster: [Math.floor(at.x), Math.floor(at.y), Math.floor(at.z)], started: gameTime(), number: feud.count,
-    total: list.length, dead: 0, waiting: list, quiet: 0 };
+    total: list.length, dead: 0, waiting: list, quiet: 0, led: list[0] === "lord" || undefined };
   raids().push(raid);
   wave(raid);
   store.touch();
@@ -140,6 +142,8 @@ function bar(raid, left) {
 }
 function end(raid, how) {
   store.data.raids = raids().filter(r => r !== raid);
+  const realm = raid.led && realmOf(raid.realm);
+  if (realm) returned(realm);
   store.touch();
   shown.delete(raid.id);
   for (const player of everyone()) emit("plain_bar", { player, source: raid.id });
@@ -216,6 +220,16 @@ every(20, () => {
     }
   }
 }, "Heerhaufen");
+
+Object.assign(field, {
+  start: march, against: raidOn, led: realm => raids().some(raid => raid.realm === realm.id && raid.led),
+  /** Er sinnt auf Rache: Sein Heer kommt, sobald der Spieler das nächste Mal daheim ist. */
+  hurry(realm, player) {
+    const feud = (store.data.feuds[`${realm.id}|${player}`] ??= { last: 0, count: 0 });
+    feud.last = gameTime() - interval() * DAY * raidFactor(realm);
+    store.touch();
+  },
+});
 
 /** Siedlung -> wann wieder nach einem Sammelplatz gesucht wird (rings nur Wasser oder Dächer: Das ändert sich nicht alle fünf Sekunden) */
 const seekAgain = new Map();

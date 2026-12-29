@@ -20,10 +20,10 @@ import { fighterOf } from "../fighter.js";
 import { declareWar, garrisonOf } from "./diplomacy.js";
 import { countFiefs, realmsSeen } from "./land.js";
 import { fullName, has, realmOf, ruler, seatOf, shortName } from "./realms.js";
-import { atWar, entry, isConquered, isLordless, pact, pactIf, peek, sabotaged, save } from "./state.js";
+import { WEAKNESS, atWar, entry, isConquered, isLordless, pact, pactIf, peek, sabotaged, save } from "./state.js";
 import { announceWar } from "./warriors.js";
 
-const DAY = 24000, PER_FIEF = 2, MOST = 3, COOLDOWN = 3, SPY_COST = 18, SPY_TIME = 12000, EFFECT = 3 * DAY, CHANCE = 0.65, INTEL = 1.15, WEAKNESS = 0.8;
+const DAY = 24000, PER_FIEF = 2, MOST = 3, COOLDOWN = 3, SPY_COST = 18, SPY_TIME = 12000, EFFECT = 3 * DAY, CHANCE = 0.65, INTEL = 1.15;
 /** Siedlung -> { levy: Tag des letzten Heerbanns, spy: { realm, mission, by, back }, report: { realm, mission, outcome } } */
 const store = book("kaw:reign", () => ({}));
 const ruleOf = town => (store.data[town.id] ??= {});

@@ -36,6 +36,8 @@ export const pactIf = (id, player) => peek(id)?.pacts?.[player];
 export const prisoners = (id, player) => ((entry(id).prisoners ??= {})[player] ??= []);
 export const prisonersIf = (id, player) => peek(id)?.prisoners?.[player] ?? [];
 export const sabotaged = (id, now = gameTime()) => (peek(id)?.sabotaged ?? 0) > now;
+/** So schwach schlagen die Krieger eines Reichs zu, in dem Spione am Werk waren. */
+export const WEAKNESS = 0.8;
 
 export function conquer(id, player, now = gameTime()) {
   const e = entry(id);

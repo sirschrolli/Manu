@@ -31,23 +31,15 @@ import { fooled, fools } from "./disguise.js";
 import { YIELDS, declareWar, rumoured, treachery, welcome } from "./diplomacy.js";
 import { whiteFlag } from "./flag.js";
 import { lordBar } from "./lordbar.js";
-import { arouse } from "./lordfury.js";
+import { atRest } from "../reich/dynasty.js";
+import { crown } from "../reich/lord.js";
+import { ROLES, WARRIORS } from "./roles.js";
 import { aimFactor, fullName, greatRealms, healthFactor, pauseFactor, realmAt, realmOf, shortName } from "./realms.js";
 import { alarm, atWar, isConquered, losses } from "./state.js";
 import { giveParole } from "./parole.js";
 
-const S = "kingdomsatwar:", M = "minecraft:", KEY = "kaw:warrior";
-/** engage: so weit vom Posten stellt er jemanden; walks: geht umher; posted: bleibt auf dem Wehrgang stehen. */
-export const ROLES = {
-  footman: { health: 30, armor: 9, tough: 0, attack: 3, speed: 0.3, stand: 0.1, faces: 3, engage: 40, walks: true, shielded: true, main: `${M}iron_sword` },
-  archer: { health: 24, armor: 4, tough: 0, attack: 2, speed: 0.31, stand: 0, faces: 3, engage: 4, ranged: true, posted: true, main: `${M}bow` },
-  crossbowman: { health: 28, armor: 9, tough: 0, attack: 2, speed: 0.28, stand: 0.1, faces: 2, engage: 4, ranged: true, crossbow: true, posted: true, main: `${M}crossbow` },
-  knight: { health: 50, armor: 16, tough: 4, attack: 4, speed: 0.28, stand: 0.5, faces: 2, engage: 14, shielded: true, main: `${S}steel_sword` },
-  captain: { health: 60, armor: 14, tough: 3, attack: 5, speed: 0.3, stand: 0.4, faces: 1, engage: 40, walks: true, main: `${S}steel_axe` },
-  lord: { health: 180, armor: 16, tough: 6, attack: 8.5, speed: 0.3, stand: 0.8, faces: 1, engage: 12, main: `${S}steel_sword` },
-};
-for (const [id, role] of Object.entries(ROLES)) role.id = id;
-export const WARRIORS = Object.keys(ROLES).map(id => `${S}realm_${id}`);
+const S = "kingdomsatwar:", KEY = "kaw:warrior";
+export { ROLES, WARRIORS };
 /** Farben des Waffenrocks: erst die großen Reiche, dann die der kleinen (tools/kaw/war.py, LIVERIES). */
 export const LIVERY = ["eisenmark", "rabenstein", "dornfels", "silberau", "black", "blue", "green", "purple", "red", "white", "yellow"];
 export const liveryOf = realm => Math.max(0, LIVERY.indexOf(realm.great ? realm.id : realm.dye));
@@ -94,14 +86,20 @@ export function keep(f) {
 const HARD = 2, HARD_LORD = 1.25;
 /** Der Herrscher hält mit jedem weiteren Mitstreiter mehr aus. */
 const crowd = f => 1 + PER_ALLY * (Math.min(MAX_PARTY, Math.max(1, f.w.m?.length ?? 1)) - 1);
-const stats = f => ({ health: f.role.health * (f.role.id === "lord" ? HARD_LORD : HARD) * healthFactor(f.realm) * crowd(f), armor: f.role.armor, tough: f.role.tough, stand: f.role.stand, attack: (f.role.attack + (f.role.ranged ? 0 : ATTACK[f.role.main] ?? 0)) * (f.rage ?? 1) });
+function stats(f) {
+  if (f.brain) {
+    const own = f.brain._stats;
+    return { ...own, health: own.health * HARD_LORD * healthFactor(f.realm) * crowd(f) };
+  }
+  const { role } = f;
+  return { health: role.health * HARD * healthFactor(f.realm), armor: role.armor, tough: role.tough, stand: role.stand, attack: role.attack + (role.ranged ? 0 : ATTACK[role.main] ?? 0) };
+}
 function dress(f) {
   const { entity, realm, role, w } = f, face = Math.min(w.v ?? 0, 2);
   entity.setProperty("kingdomsatwar:livery", liveryOf(realm) * 3 + face);
-  if (role.id !== "captain" && role.id !== "lord" && role.faces > 1) look(entity, Math.min(face, role.faces - 1));
+  if (role.id !== "captain" && role.faces > 1) look(entity, Math.min(face, role.faces - 1));
   arm(entity, "main", role.main);
   if (role.shielded) arm(entity, "off", realm.shield);
-  if (role.id === "lord") entity.nameTag = realm.names ? `${realm.names.first} · ${realm.names.place}` : { eisenmark: "Harald · Eisenmark", rabenstein: "Morwen · Rabenstein", dornfels: "Kasimir · Dornfels", silberau: "Ansgar · Silberau" }[realm.id];
 }
 
 /** Stellt einen Krieger auf; `duty`: seine Angaben (siehe oben), ohne das Reich. */
@@ -132,7 +130,7 @@ function hostile(side, seen) {
   const realm = realmOf(side.realm);
   if (!realm || welcome(realm, lord, kind.player && whiteFlag(e.id))) return false;         // (ohne Reich: einer aus dem Spawn-Ei)
   const war = atWar(realm.id, lord);
-  if (!side.raid && !side.wild && isConquered(realm.id)) return false;
+  if (!side.raid && !side.wild && isConquered(realm.id) || atRest(realm.id)) return false;
   if (kind.player && fools(e, realm)) {
     fooled(e, realm);
     return false;
@@ -211,6 +209,11 @@ export const chores = [];
 export function think(f, now) {
   const { entity, w, role } = f;
   if (f.yields) return now >= f.yields ? void vanish(f) : 10;
+  if (f.brain?.fate()) {                                                   // besiegt: Er kniet, geht an der Kette, sitzt im Kerker (reich/dynasty.js)
+    f.target = undefined;
+    lordBar(f, now);
+    return undefined;
+  }
   if (now >= (f.chore ?? 0)) {
     f.chore = now + 20;
     if (w.lord && gameTime() >= w.until) {
@@ -229,13 +232,17 @@ export function think(f, now) {
       f.unseen = views(f, target) ? 0 : f.unseen + 1;
       if (f.unseen > 5 || strays(f, target)) f.target = undefined;
     }
-    if (!f.target) hands(f, 0);
+    if (!f.target && !f.brain) hands(f, 0);
   }
   if (!f.target) {
     const found = pick(f, now);
     if (found) engage(f, found.e);
   }
-  if (role.id === "lord") lordBar(f, now);
+  if (role.id === "lord") {
+    lordBar(f, now);
+    // (wie er kämpft, denkt er selbst, jeden Tick: reich/lord.js)
+    return f.target || f.brain.busy ? undefined : idle(f, now);
+  }
   if (f.target) return fight(f, now);
   hands(f, 0);
   return idle(f, now);
@@ -340,7 +347,7 @@ const playerBehind = attacker => (attacker?.typeId === "minecraft:player" ? atta
  *  geändert werden – was daraus folgt, geschieht im nächsten Augenblick.) */
 function shielding(f, hit) {
   if (f.yields) return void (hit.cancel = true);
-  if (f.tough > hit.now) hit.amount *= 0.8;                                                // der Trank des Herrschers
+
   const player = playerBehind(hit.attacker), { realm } = f;
   if (!player || player.getGameMode() === "Creative" || f.w.lord || isConquered(realm.id)) return undefined;
   const flag = whiteFlag(player.id);
@@ -365,6 +372,7 @@ export function announceWar(player, realm, news) {
 }
 /** Der letzte Hieb: Manchmal ergibt sich ein Ritter oder Hauptmann einem Spieler, statt zu fallen. */
 function last(f, hit) {
+  if (f.brain) return void f.brain._last(hit);
   const player = playerBehind(hit.attacker), odds = YIELDS[f.role.id];
   if (!player || !odds || f.w.lord || !chance(odds * (rumoured(f.realm, player.id) ? 2 : 1))) return;
   hit.cancel = true;
@@ -397,16 +405,8 @@ function fell(f) {
 export const falls = [];
 
 function hurt(f, hit) {
-  const { entity, role } = f, foe = hit.attacker;
-  sound(entity.dimension, "kingdomsatwar:entity.soldier.hurt", entity.location, { pitch: 0.94 + Math.random() * 0.1 });
-  if (role.id === "lord" && !f.drank && share(f) < 0.3 && f.target) {
-    f.drank = true;
-    mend(f, 60);
-    f.brave = hit.now + 400;
-    f.tough = hit.now + 400;
-    sound(entity.dimension, "random.drink", entity.location, { volume: 1, pitch: 0.9 });
-    sound(entity.dimension, "kingdomsatwar:entity.soldier.warcry", entity.location, { volume: 0.9 });
-  }
+  const { entity } = f, foe = hit.attacker;
+  sound(entity.dimension, "kingdomsatwar:entity.soldier.hurt", entity.location, { pitch: (0.94 + Math.random() * 0.1) * (f.brain ? 0.8 : 1) });
   if (!foe?.isValid || foe.id === f.id || f.yields) return;
   const from = fighterOf(foe);
   if (from?.w && from.side.realm === f.side.realm || allied(f.side, from?.side ?? {})) return;
@@ -428,12 +428,18 @@ export const deaths = [];
 fighters(WARRIORS, {
   adopt, stats, think, hurt, die, last, guard: shielding,
   start(f) {
-    dress(f);
-    hands(f, 0);
+    if (f.role.id !== "lord") {
+      dress(f);
+      hands(f, 0);
+      return;
+    }
+    crown(f);
     // Wer den Herrscher eines Reichs stellt, hört „Schwert und Schild“ (in Java hängt das an seiner Leiste: 28 Blöcke weit, solange er kämpft)
-    if (f.role.id !== "lord") return;
     accompany(f.entity, { theme: "warrior", range: 28, share: () => share(f), active: () => !!f.target && !f.yields });
-    arouse(f);
+  },
+  /** Weicht der Herrscher aus, wehrt er ab? */
+  glance(f, hit) {
+    if (f.brain && !f.brain._struck(hit)) hit.cancel = true;
   },
   blocked(f) {
     sound(f.entity.dimension, "item.shield.block", f.entity.location, { volume: 1, pitch: 0.8 + Math.random() * 0.4 });

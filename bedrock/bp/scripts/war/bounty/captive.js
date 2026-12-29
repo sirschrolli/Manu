@@ -22,6 +22,7 @@ import { ring, setState, gangOf, BROKEN, CAPTURED, CLOSED } from "./gangs.js";
 import { gangIdOf } from "./hideout.js";
 import { arm, hands } from "../blows.js";
 import { giveReputation } from "../links.js";
+import { chain } from "../reich/lord.js";
 import { consume, touch } from "../touch.js";
 
 const S = "kingdomsatwar:", KEY = "kaw:captive", QUEST = "kaw_quest_gang";
@@ -163,6 +164,8 @@ function unchain(entity) {
   if (entity.getProperty("kingdomsatwar:chain")) entity.setProperty("kingdomsatwar:chain", 0);
   untie(entity);
 }
+// Auch einen besiegten Herrscher führt man so (reich/lord.js)
+Object.assign(chain, { on: show, off: unchain, keep: (entity, player) => void (chained.has(entity.id) || show(entity, player)) });
 /** Bis Fassung 1.0.14 führte man sie an einem Strick des Spiels. Löst man ihn, fällt eine Leine herunter – es war aber keine: Was eben erst dazukam, ist gleich wieder fort. */
 function untie(entity) {
   const leash = entity.getComponent("minecraft:leashable");

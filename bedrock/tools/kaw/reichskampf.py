@@ -1,0 +1,478 @@
+"""Der Kampf der Herrscher und Truppen: übersetzt ihre Klassen aus der Java-Mod (javaleben.py), damit in Bedrock dieselben Regeln gelten – jede Attacke, jede Zahl, jede
+Entscheidung. Ändert sich drüben etwas, gilt es nach dem nächsten Bau auch hier.
+
+Von Hand geschrieben ist nur, worauf sie stehen: bp/scripts/war/reich/ (Wesen, Welt, Weg, Klang, Teilchen mit den Namen von Java) und was in Bedrock anders gehen muss
+(Leiste, Urteil, Speichern). Die Tabelle `API` sagt dem Übersetzer, was es dort gibt."""
+import json
+import re
+
+from . import bounty, chainleash
+from .javaleben import Leben
+
+STEP = 59
+
+J = "entity/realm/"
+#: Klassen, die übersetzt werden (die Datei heißt wie die Klasse)
+RULERS = ["ruler/RulerAttack", "ruler/RulerLook", "ruler/RealmLordEntity", "ruler/RulerOrders", "ruler/RulerArts", "ruler/LordArts", "ruler/RulerAttacks", "ruler/WarRavenEntity", "ruler/ThrownScytheEntity"]
+
+API = """
+class Object
+  equals : boolean
+  toString : String
+class Vec3
+  .x .y .z : double
+  .ZERO : Vec3
+  add subtract scale multiply normalize yRot lerp cross reverse with : Vec3
+  dot length lengthSqr distanceTo distanceToSqr horizontalDistance horizontalDistanceSqr : double
+  atCenterOf atBottomCenterOf : Vec3
+class BlockPos
+  getX getY getZ : int
+  above below offset immutable mutable containing relative north south east west : BlockPos
+  distSqr : double
+  closerThan : boolean
+  move : BlockPos
+class MutableBlockPos < BlockPos
+class AABB
+  .minX .minY .minZ .maxX .maxY .maxZ : double
+  inflate move expandTowards : AABB
+  intersects contains : boolean
+  getCenter : Vec3
+class RandomSource
+  nextInt : int
+  nextFloat : float
+  nextDouble nextGaussian : double
+  nextBoolean : boolean
+class UUID
+class Component
+  withStyle append copy : Component
+  translatable literal empty : Component
+class ItemStack
+  .EMPTY : ItemStack
+  isEmpty is has : boolean
+  getItem : Item
+  get : BlocksAttacks
+class Item
+class BowItem < Item
+class CrossbowItem < Item
+class BlocksAttacks
+  disable : void
+class BlockState
+  isAir isSolid is : boolean
+  getCollisionShape : VoxelShape
+  getBlock : Block
+  getValue : Direction
+class VoxelShape
+  isEmpty : boolean
+  max : double
+class Block
+  defaultBlockState : BlockState
+  pick : Block
+class StairBlock < Block
+  .FACING : Property
+class Property
+class Direction
+  .DOWN .UP .NORTH .SOUTH .EAST .WEST : Direction
+  getStepX getStepY getStepZ : int
+  toYRot : float
+  getOpposite : Direction
+class RemovalReason
+  .KILLED .DISCARDED : RemovalReason
+class Axis
+  .X .Y .Z : Axis
+class Rotation
+  rotate : Direction
+class SoundEvent
+  value : SoundEvent
+class SoundSource
+  .HOSTILE .PLAYERS .NEUTRAL : SoundSource
+class ParticleOptions
+class BlockParticleOption < ParticleOptions
+class MobEffectInstance
+class MobEffect
+class AttributeInstance
+  getBaseValue getValue : double
+  setBaseValue : void
+class Attribute
+class DamageSource
+  getEntity getDirectEntity : Entity
+  getSourcePosition : Vec3
+  is : boolean
+class DamageSources
+  mobAttack playerAttack : DamageSource
+class TagKey
+class Class<T>
+class Optional<T>
+  orElse : T
+  isPresent isEmpty : boolean
+  get : T
+  ifPresent(Consumer<T>) : void
+class Entry<K, V>
+  getKey : K
+  getValue : V
+class Supplier<T>
+  get : T
+class Holder<T>
+  value : T
+
+class EntityDataAccessor<T>
+class SynchedEntityData
+  defineId(_, EntityDataAccessor<Object>) : EntityDataAccessor<Object>
+  get : A
+  set : void
+const EntityDataSerializers : Object
+class ServerBossEvent
+  setName setColor setProgress removeAllPlayers removePlayer addPlayer setVisible : void
+class Entity
+  .entityData : SynchedEntityData
+  .xo .yo .zo : double
+  .tickCount .id : int
+  .random : RandomSource
+  .horizontalCollision .needsSync .verticalCollision : boolean
+  getX getY getZ getEyeY distanceToSqr distanceTo : double
+  getYRot getXRot getBbWidth getBbHeight getEyeHeight : float
+  setYRot setXRot setYBodyRot setYHeadRot setPos snapTo teleportTo push setDeltaMovement discard remove stopRiding igniteForSeconds igniteForTicks extinguishFire setNoGravity resetFallDistance setInvisible : void
+  position getDeltaMovement getEyePosition getLookAngle getViewVector getForward : Vec3
+  blockPosition : BlockPos
+  getBoundingBox : AABB
+  level : ServerLevel
+  isAlive isRemoved isPassenger onGround isInWater isOnFire startRiding isInvisible isSilent isSpectator killedEntity : boolean
+  getUUID : UUID
+  getRandom : RandomSource
+  getVehicle getFirstPassenger : Entity
+  getSoundSource : SoundSource
+  playSound tick setYBodyRot : void
+  .noPhysics : boolean
+  getId : int
+  damageSources : DamageSources
+  getBlockX getBlockY getBlockZ : int
+class LivingEntity < Entity
+  .deathTime .hurtTime .damageCooldownTime .xpReward : int
+  getHealth getMaxHealth : float
+  setHealth setLastHurtMob stopUsingItem setSprinting : void
+  hurtServer addEffect isBlocking isUsingItem isDeadOrDying hasLineOfSight hasEffect removeAllEffects removeEffect doHurtTarget killedEntity : boolean
+  getMainHandItem getItemBySlot getUseItem getItemBlockingWith : ItemStack
+  getTicksUsingItem : int
+  getAttribute : AttributeInstance
+  getAttributeValue : double
+  awardKillScore die dropAllDeathLoot : void
+  canBeSeenAsEnemy : boolean
+  getLastHurtByMob getLastHurtMob getKillCredit : LivingEntity
+class ArmorStand < LivingEntity
+class Player < LivingEntity
+  isCreative isSpectator : boolean
+  sendSystemMessage : void
+class ServerPlayer < Player
+class Mob < LivingEntity
+  .navigation : PathNavigation
+  .goalSelector .targetSelector : GoalSelector
+  getTarget : LivingEntity
+  setTarget setPersistenceRequired setAggressive setItemSlot finalizeSpawn : void
+  getNavigation : PathNavigation
+  getMoveControl : MoveControl
+  getLookControl : LookControl
+  getSensing : Sensing
+  isLeashed : boolean
+  setLeashedTo removeLeash dropLeash customServerAiStep : void
+class Enemy
+class OwnableEntity
+  getOwnerReference : EntityReference
+class EntityReference
+  getUUID : UUID
+class Projectile < Entity
+  getOwner : Entity
+  setOwner shoot : void
+class AbstractArrow < Projectile
+  .pickup : Pickup
+  setBaseDamage : void
+class Arrow < AbstractArrow
+class Pickup
+  .DISALLOWED : Pickup
+class PathNavigation
+  moveTo isDone isStuck : boolean
+  stop setSpeedModifier : void
+class MoveControl
+  strafe setWantedPosition : void
+class LookControl
+  setLookAt : void
+class Sensing
+  hasLineOfSight : boolean
+class GoalSelector
+  addGoal : void
+
+class Level < ServerLevel
+class ServerLevel
+  getGameTime : long
+  getEntitiesOfClass(Class<C>, _, Predicate<C>) : List<C>
+  players : List<ServerPlayer>
+  getEntity : Entity
+  getBlockState : BlockState
+  sendParticles : int
+  playSound : void
+  canSeeSky addFreshEntity addFreshEntityWithPassengers noCollision containsAnyLiquid isClientSide : boolean
+  getNearestPlayer(_, _, _, _, Predicate<Entity>) : Player
+  getRandom : RandomSource
+  getPlayerByUUID : Player
+  getCurrentDifficultyAt : Object
+
+static Mth
+  clamp : num
+  sin cos sqrt square abs wrapDegrees approachDegrees rotLerp rotateIfNecessary : float
+  lerp atan2 : double
+  floor ceil : int
+  .DEG_TO_RAD .RAD_TO_DEG .TWO_PI .PI : float
+static CommonHooks
+  onLivingDeath : boolean
+
+const SoundEvents : SoundEvent
+const ModSounds : Supplier<SoundEvent>
+const ParticleTypes : ParticleOptions
+const MobEffects : MobEffect
+const Blocks : Block
+const Items : Item
+const Attributes : Attribute
+const DamageTypeTags : TagKey
+const DamageTypes : TagKey
+const DataComponents : Object
+const EntitySpawnReason : Object
+const InteractionHand : InteractionHand
+const ChatFormatting : Object
+
+class DyeColor
+  .WHITE .ORANGE .MAGENTA .LIGHT_BLUE .YELLOW .LIME .PINK .GRAY .LIGHT_GRAY .CYAN .PURPLE .BLUE .BROWN .GREEN .RED .BLACK : DyeColor
+  getName getSerializedName : String
+class InteractionHand
+
+class Realm
+  id : String
+  kind : Realm.Kind
+  seat : Seat
+  great femaleRuler has : boolean
+  color ordinal : int
+  field charge accent : DyeColor
+  name fullName shortName ruler displayName : Component
+  healthFactor aimFactor pauseFactor : double
+  epithet : String
+  barColor : Object
+  byId : Realm
+class Realm.Kind
+  .BARONY .COUNTY .MARCH .PRINCIPALITY .DUCHY .KINGDOM : Realm.Kind
+  id : String
+class RulerHead
+  .LAST : int
+  realm : Realm
+  reign : int
+  great female : boolean
+  look : RulerLook
+  name : Component
+  epithet key : String
+  first : RulerHead
+class RulerTimes
+  of : Table
+class Table
+  get : Move
+  has : boolean
+  number : int
+class Move
+  name : String
+  ticks stride step : float
+  loop : boolean
+  length : int
+  at : float[]
+class WarriorRole
+  .FOOTMAN .ARCHER .CROSSBOWMAN .KNIGHT .CAPTAIN .LORD .PIKEMAN .GREATSWORD .HALBERDIER .BERSERKER .LONGBOWMAN .PAVISIER .FIREPOT .HEALER .DRUMMER .BANNERMAN .BATTLEMAGE .ASSASSIN .GUARD .DRAGONHUNTER .LANCER .HORSE_ARCHER .SCOUT .HOUND .CHARIOT : WarriorRole
+  id : String
+  attack health speed : double
+  beast archer crossbow ranged support mounted patrols : boolean
+class RealmWarriorEntity < Mob
+  barColor : Object
+  role : WarriorRole
+  realm : Realm
+  raid escortOf : UUID
+  post castle : BlockPos
+  setRealm setPost sound : void
+  sidesWith isIntruder hasYielded holdsPost holdsGround : boolean
+  customServerAiStep lordTick : void
+class RealmEnvoyEntity < Mob
+class SoldierEntity < Mob
+  getOwnerId : UUID
+class RavenEntity < Mob
+  setFlying flyTo : void
+  isFlying : boolean
+class ThrownWeaponEntity < AbstractArrow
+class ThrowingWeaponItem.Kind
+  .KNIFE .AXE .JAVELIN .BOLA : ThrowingWeaponItem.Kind
+class SpellFxEntity < Entity
+  create param end : SpellFxEntity
+  onTick(Consumer<SpellFxEntity>) : SpellFxEntity
+  onExpire(Consumer<SpellFxEntity>) : SpellFxEntity
+  spawn : SpellFxEntity
+  ringRadius : double
+class SpellFxEntity.Kind
+  .CIRCLE .QUAKE .FISSURE .RING .NOVA .CONE .BEAM : SpellFxEntity.Kind
+class RulerEntities
+  .WAR_RAVEN : Supplier<EntityType<WarRavenEntity>>
+  .THROWN_SCYTHE : Supplier<EntityType<ThrownScytheEntity>>
+class EntityType<T>
+  create : T
+class RealmCastlePiece
+  realm : Realm
+  world : BlockPos
+  plan : CastlePlan
+  rotation : Rotation
+class CastlePlan
+  throne : BlockPos
+static RealmWar
+  castleAt : RealmCastlePiece
+class ModEntities
+  .REALM_WARRIORS : Map<WarriorRole, Supplier<WarriorType>>
+class WarriorType
+  create : RealmWarriorEntity
+const Knights : Supplier<Item>
+static Jail
+  reseat : void
+static Reign
+  sabotage : float
+static Dynasty
+  victor : ServerPlayer
+  slain beaten escaped ask : void
+static BossBars
+  near : boolean
+  seen : void
+static ModNetwork
+  send : void
+class ScreenShakePayload
+"""
+
+
+def sources(ctx, names) -> dict:
+    root = ctx.main.parent / "java/io/github/sirschrolli/kingdomsatwar"
+    return {name.split("/")[-1]: (root / f"{J}{name}.java").read_text(encoding="utf-8") for name in names}
+
+
+#: Was von Hand geschrieben ist oder hier niemand braucht
+SKIP = {
+    "RealmLordEntity": {"createBodyControl", "defineSynchedData", "onSyncedDataUpdated", "FateGoal", "DATA_MOVE", "DATA_PHASE", "DATA_POISE", "DATA_REIGN", "DATA_FATE",
+                        "addAdditionalSaveData", "readAdditionalSaveData", "interact", "getLeashOffset", "bar", "tickBar", "stopSeenByPlayer", "<init>", "travel", "moveTime", "dropLeash",
+                        "canBeLeashed", "causeFallDamage"},
+    "WarRavenEntity": {"createAttributes", "registerGoals", "mobInteract", "shouldBeSaved", "removeWhenFarAway"},
+    "ThrownScytheEntity": {"defineSynchedData", "isPickable", "isPushable", "isAttackable", "shouldRenderAtSqrDistance", "addAdditionalSaveData", "readAdditionalSaveData"},
+}
+#: Woher die übersetzten Klassen ihre Umgebung haben (bp/scripts/war/reich/…)
+PLACES = {
+    "mc": "J Vec3 BlockPos AABB Direction Mth RandomSource Axis Component SoundSource MobEffectInstance BlockParticleOption ScreenShakePayload DamageTypeTags DamageTypes SynchedEntityData",
+    "beings": "Entity LivingEntity Mob Player ServerPlayer SoldierEntity ArmorStand Enemy OwnableEntity Projectile AbstractArrow Arrow ItemStack BowItem CrossbowItem StairBlock SpellFxEntity "
+              "SpellFxEntity_Kind ServerLevel ModNetwork Pickup RemovalReason",
+    "realm": "Realm Realm_Kind DyeColor RulerHead RulerTimes",
+    "warrior": "RealmWarriorEntity RealmEnvoyEntity",
+    "summon": "WarriorRole ModEntities RulerEntities RavenEntity ThrownWeaponEntity ThrowingWeaponItem_Kind Reign CommonHooks RealmWar",
+    "dynasty": "Dynasty Jail",
+}
+
+
+def constants(ctx, leben) -> str:
+    """Klänge, Teilchen, Wirkungen, Blöcke: was die übersetzten Klassen davon nennen, mit den Namen von Java."""
+    registry = (ctx.main.parent / "java/io/github/sirschrolli/kingdomsatwar/registry/ModSounds.java").read_text(encoding="utf-8")
+    ours = dict(re.findall(r"SoundEvent> (\w+) = register\(\"([\w.]+)\"", registry))
+    out = ['import { blockNamed } from "../beings.js";', "const sound = id => {", "  const own = { id };", "  own.value = () => own;", "  return own;", "};"]
+    forms = {
+        "SoundEvents": lambda n: f'sound("{n}")', "ParticleTypes": lambda n: f'{{ name: "{n.lower()}" }}', "MobEffects": lambda n: f'{{ id: "{n.lower()}" }}', "Blocks": lambda n: f'blockNamed("{n}")',
+        "Items": lambda n: f'{{ id: "minecraft:{n.lower()}" }}', "Attributes": lambda n: f'{{ id: "{n}" }}', "Knights": lambda n: f'() => ({{ id: "kingdomsatwar:{n.lower()}" }})',
+        "DataComponents": lambda n: f'{{ id: "{n}" }}', "EntitySpawnReason": lambda n: f'"{n}"',
+    }
+    by_hand = {name for names in PLACES.values() for name in names.split()}
+    for holder, names in sorted(leben.used.items()):
+        if holder in by_hand:
+            continue
+        if holder == "ModSounds":
+            if missing := sorted(n for n in names if n not in ours):
+                raise ValueError(f"Klänge unbekannt: {missing}")
+            rows = [f'{n}: () => {n}$' for n in sorted(names)]
+            out += [f'const {n}$ = sound("kingdomsatwar:{ours[n]}");' for n in sorted(names)]
+        elif holder in forms:
+            rows = [f"{n}: {forms[holder](n)}" for n in sorted(names)]
+        else:
+            raise ValueError(f"woher kommt {holder}? ({', '.join(sorted(names)[:5])})")
+        out.append(f"export const {holder} = {{ {', '.join(rows)} }};")
+    return "// Erzeugt von tools/kaw/reichskampf.py. Nicht von Hand ändern.\n" + "\n".join(out) + "\n"
+
+
+def imports(body: str, places: dict, used) -> list:
+    words = set(re.findall(r"(?<![.\w$])([A-Z]\w*)", body))
+    lines = []
+    for file, names in places.items():
+        if wanted := [n for n in names.split() if n in words]:
+            lines.append(f'import {{ {", ".join(wanted)} }} from "../{file}.js";')
+    if wanted := sorted(n for n in used if n in words and not any(n in names.split() for names in places.values())):
+        lines.append(f'import {{ {", ".join(wanted)} }} from "./names.js";')
+    return lines
+
+
+def fight(ctx) -> None:
+    leben = Leben(sources(ctx, RULERS), API, skip=SKIP)
+    body = leben.module([n.split("/")[-1] for n in RULERS])
+    head = f"// Erzeugt von tools/kaw/reichskampf.py aus der Java-Mod ({', '.join(n.split('/')[-1] for n in RULERS)}). Nicht von Hand ändern.\n"
+    ctx.write("bp", "scripts/war/reich/generated/rulers.js", head + "\n".join(imports(body, PLACES, leben.used)) + "\n" + body + "\n")
+    ctx.write("bp", "scripts/war/reich/generated/names.js", constants(ctx, leben))
+
+
+def whole(low, high, default=0, sync=True) -> dict:
+    return {"type": "int", "range": [low, high], "default": default, "client_sync": sync}
+
+
+#: Schwebt (im Sprung, auf dem Thron) oder steht auf dem Boden: beings.js, setNoGravity
+FLOATS = {"component_groups": {"kaw:luft": {"minecraft:physics": {"has_gravity": False}}, "kaw:boden": {"minecraft:physics": {}}},
+          "events": {"kaw:luft": {"remove": {"component_groups": ["kaw:boden"]}, "add": {"component_groups": ["kaw:luft"]}},
+                     "kaw:boden": {"remove": {"component_groups": ["kaw:luft"]}, "add": {"component_groups": ["kaw:boden"]}}}}
+
+
+def lord(ctx) -> None:
+    """Der Herrscher im Verhaltenspaket: Seine Eigenschaften liest das Ressourcenpaket (reiche.py), alles andere tut das Script."""
+    file = ctx.bp / "entities/realm_lord.json"
+    data = json.loads(file.read_text(encoding="utf-8"))
+    own = data["minecraft:entity"]
+    own["description"]["properties"] = {f"kingdomsatwar:{k}": v for k, v in {
+        "gestalt": whole(0, 7), "zug": whole(0, 140), "bruch": whole(0, 1), "gang": whole(0, 3), "neck": whole(-75, 75), "gesicht": whole(0, 9), "haar": whole(0, 9), "bart": whole(0, 6),
+        "helm": whole(0, 1), "rang": whole(0, 5), "satz": whole(0, 6), "wappen": whole(0, 19)}.items()}
+    parts = own["components"]
+    for name in ("minecraft:equipment", "minecraft:behavior.look_at_player", "minecraft:behavior.random_look_around", "minecraft:movement.basic", "minecraft:navigation.walk", "minecraft:jump.static"):
+        parts.pop(name, None)
+    parts |= {
+        "minecraft:health": {"value": 3000, "max": 3000}, "minecraft:knockback_resistance": {"value": 0.95}, "minecraft:collision_box": {"width": 0.7, "height": 2.1},
+        "minecraft:movement": {"value": 0.3},
+        "minecraft:leashable": {"presets": [{"soft_distance": 3, "hard_distance": 5, "max_distance": 24}], "can_be_stolen": False}}
+    # besiegt kniet er: Dann spricht man ihn an (reich/dynasty.js)
+    own["component_groups"] = {**own.get("component_groups", {}), **FLOATS["component_groups"], "kaw:kniet": {"minecraft:interact": bounty.touchable("gui.kingdomsatwar.verdict.title")}}
+    own["events"] = {**own.get("events", {}), **FLOATS["events"], "kaw:kniet": {"add": {"component_groups": ["kaw:kniet"]}}, "kaw:steht": {"remove": {"component_groups": ["kaw:kniet"]}}, "kaw:touch": {}}
+    ctx.write("bp", "entities/realm_lord.json", data)
+    chainleash.run(ctx, ["realm_lord"], "variable.look == 0 ? 1.2 : 1.08")
+
+
+def prop(name, size, families=(), health=None, more=None, properties=None) -> dict:
+    """Etwas, das nur Scripts bewegen: ohne Schwere, ohne Verstand, nie gespeichert."""
+    return {"format_version": "1.26.50", "minecraft:entity": {
+        "description": {"identifier": f"kingdomsatwar:{name}", "is_spawnable": False, "is_summonable": True, **({"properties": properties} if properties else {})},
+        "components": {
+            "minecraft:type_family": {"family": ["kaw", name, *families]}, "minecraft:collision_box": {"width": size[0], "height": size[1]}, "minecraft:physics": {"has_gravity": False},
+            "minecraft:health": {"value": health or 1, "max": health or 1}, "minecraft:transient": {},
+            "minecraft:conditional_bandwidth_optimization": {}, **(more or {})}}}
+
+
+#: Man kann es weder treffen noch verbrennen
+UNTOUCHABLE = {"minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}, "minecraft:fire_immune": {}}
+
+
+def props(ctx) -> None:
+    ctx.write("bp", "entities/war_raven.json", prop("war_raven", (0.5, 0.55), ("mob",), 4, {"minecraft:despawn": {"despawn_from_distance": {"min_distance": 64, "max_distance": 96}}}, {
+        "kingdomsatwar:look": whole(0, 1), "kingdomsatwar:poses": whole(0, 3, 1)}))
+    raven = json.loads((ctx.rp / "entity/raven.entity.json").read_text(encoding="utf-8"))
+    look = raven["minecraft:client_entity"]["description"]
+    look["identifier"] = "kingdomsatwar:war_raven"
+    look.pop("spawn_egg", None)
+    ctx.write("rp", "entity/war_raven.entity.json", raven)
+    ctx.write("bp", "entities/thrown_scythe.json", prop("thrown_scythe", (0.4, 0.4), ("inanimate",), 1, UNTOUCHABLE))
+
+
+def run(ctx):
+    fight(ctx)
+    lord(ctx)
+    props(ctx)

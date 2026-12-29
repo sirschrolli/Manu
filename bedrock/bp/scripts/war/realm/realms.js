@@ -75,11 +75,16 @@ export const realmsAround = (x, z, radius = 1600) => seatsAround(x, z, Math.ceil
 // ------------------------------------------------------------------------------------------------ Namen
 export const fullName = realm => (realm.names ? t(`realm.kingdomsatwar.kind.${realm.kind}`, realm.names.place) : t(`realm.kingdomsatwar.${realm.id}`));
 export const shortName = realm => (realm.names ? { text: realm.names.place } : t(`realm.kingdomsatwar.${realm.id}.short`));
-export function ruler(realm) {
-  if (!realm.names) return t(`realm.kingdomsatwar.${realm.id}.ruler`);
-  const sex = realm.female ? "f" : "m";
-  return t("realm.kingdomsatwar.ruler_name", t(`realm.kingdomsatwar.title.${realm.kind}.${sex}`), realm.names.first, t(`realm.kingdomsatwar.epithet.${realm.names.epithet}.${sex}`));
+/** So heißt ein Herrscher mit diesen Namen ({ first, epithet, female }); ohne: einer der vier großen. */
+export function rulerName(realm, names) {
+  if (!names) return t(`realm.kingdomsatwar.${realm.id}.ruler`);
+  const sex = names.female ? "f" : "m";
+  return t("realm.kingdomsatwar.ruler_name", t(`realm.kingdomsatwar.title.${realm.kind}.${sex}`), names.first, t(`realm.kingdomsatwar.epithet.${names.epithet}.${sex}`));
 }
+let heirOf = () => undefined;
+/** Wer nach dem ersten Herrscher die Krone trägt (reich/dynasty.js trägt sich ein): `fn(reich)` -> seine Namen oder nichts. */
+export const heirs = fn => void (heirOf = fn);
+export const ruler = realm => rulerName(realm, heirOf(realm) ?? realm.names);
 /** Der Name in der Farbe seines Wappens, danach geht es in `after` weiter. */
 export const colored = (realm, name = fullName(realm), after = "§r") => join(realm.color, name, after);
 export const trait = id => t(`realm.kingdomsatwar.trait.${id}`);

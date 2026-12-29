@@ -1,128 +1,160 @@
-// Die Leiste des Herrschers: Sie erscheint, sobald er kämpft, trägt Wappen und Namen seines Reichs, zeigt den Heiltrank und vergeht mit ihm. Und sein Zorn: die beiden
-// Zornangriffe der Reihe nach, ab halber Kraft der Ausbruch und das Letzte Gefecht, vor dem nur Deckung schützt.
-import { system } from "@minecraft/server";
-import { BARS } from "../data/bars.js";
+// Die Herrscher der Reiche (war/reich/): Jede Attacke jeder Gestalt läuft zu Ende, trifft, wer davor steht, und verschont, wer weit weg ist; Schild und Parade, Taumeln, die zweite
+// Phase, Leben und Rüstung wie in Java.
+import { ItemStack, system } from "@minecraft/server";
 import { afterDamage } from "../core/damage.js";
-import { watchTexts } from "../core/text.js";
-import { setShare, stats } from "../war/fighter.js";
-import { message } from "../boss/core/gauge.js";
+import { soundId } from "../core/sounds.js";
+import { LORDS } from "../data/reiche.js";
+import { fullLife, setShare, share, stats } from "../war/fighter.js";
+import { bars } from "./lib/leiste.js";
+import { levelOf, load, wrap } from "../war/reich/beings.js";
+import * as names from "../war/reich/generated/names.js";
+import { RulerAttacks, RulerLook } from "../war/reich/generated/rulers.js";
 import { muster, vanish } from "../war/realm/warriors.js";
 import { greatRealms, realmOf } from "../war/realm/realms.js";
 import { probe } from "./lib/probe.js";
-import { bars, decode } from "./lib/leiste.js";
 import { steel } from "./lib/boss.js";
 
-/** Irgendein kleineres Reich dieser Welt. */
-function small() {
-  for (let i = 1; i < 40; i++) for (let j = -i; j <= i; j++) {
+/** Die vier großen Reiche und je ein kleineres für die vier Gestalten der übrigen. */
+function realmsFor() {
+  const found = new Map(greatRealms().map(realm => [realm.id, realm]));
+  for (let i = 1; i < 60 && found.size < 8; i++) for (let j = -i; j <= i && found.size < 8; j++) {
     const realm = realmOf(`r_${i}_${j}`);
-    if (realm?.names) return realm;
+    if (!realm?.names) continue;
+    const look = lookOf(realm);
+    if (![...found.keys()].includes(look)) found.set(look, realm);
   }
+  return [...found.values()];
 }
+const EPITHETS = { brute: "bold iron grim great red", fencer: "young splendid quiet fair proud", fox: "cunning black lame wise" };
+const lookOf = realm => Object.keys(EPITHETS).find(look => EPITHETS[look].split(" ").includes(realm.names.epithet)) ?? "knight";
 
-probe("herrscher", async ({ ok, equal, player, dimension, at, wait }) => {
-  const { me } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z + 0.5 } }), body = steel(me);
-  // (sein Schwert fällt einen Ungerüsteten mit einem Hieb und wirft ihn weit)
-  const stay = () => (body.heal(), me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 }));
-  for (const realm of [greatRealms()[0], small()]) {
-    stay();
-    if (!ok(realm, "kein Reich gefunden")) continue;
-    const lord = muster(dimension, "lord", realm, { x: at.x + 5.5, y: at.y, z: at.z + 0.5 }, {}, 90), { entity } = lord, life = entity.getComponent("minecraft:health");
-    // er steht im Niemandsland: Jeder Fremde ist ihm ein Feind
-    let seen;
-    for (let i = 0; i < 60 && !(seen = bars(me)?.[0]); i++) await wait(3);
-    const bar = realm.names ? realm.design : realm.id;
-    equal(seen?.bar, bar, `${realm.id}: keine Leiste (Ziel ${lord.target?.typeId}, Leben ${me.getComponent("minecraft:health").currentValue}, dort ${JSON.stringify(me.location)})`);
-    if (!seen) {
-      vanish(lord);
-      continue;
+const taken = [];
+afterDamage("Probe: Herrscher", hit => {
+  if (hit.target.typeId === "minecraft:player") taken.push({ by: hit.attacker?.typeId, n: Math.round(hit.amount * 10) / 10 });
+});
+
+probe("Herrscher: Klänge", async ({ equal }) => {
+  const missing = [...Object.values(names.SoundEvents), ...Object.values(names.ModSounds).map(get => get())].map(s => s.id).filter(id => !soundId(id));
+  equal(missing, [], "Klänge, die es nicht gibt");
+});
+
+probe("Herrscher: Attacken", async ({ ok, equal, player, dimension, at, wait }) => {
+  const spot = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { me } = await player({ at: spot }), body = steel(me), level = levelOf(dimension);
+  for (const realm of realmsFor()) {
+    const f = muster(dimension, "lord", realm, { x: at.x + 3.2, y: at.y, z: at.z + 0.5 }, {}, 90), { brain, entity } = f, look = brain.look(), wrong = [], hits = {};
+    const life = { barony: 1200, county: 1600, march: 1800, principality: 2000, duchy: 2400, kingdom: 3000 }[realm.kind] * 1.25 * (realm.strength === "stalwart" ? 1.25 : 1);
+    equal(Math.round(fullLife(f)), Math.round(life), `${realm.id}: Leben`);
+    equal([stats(f).armor, stats(f).tough, share(f)], [12, 4, 1], `${realm.id}: Rüstung und Anteil`);
+    equal(entity.getProperty("kingdomsatwar:gestalt"), look.ordinal(), `${realm.id}: Gestalt`);
+    for (const phase of [1, 2]) {
+      brain.forcePhase(phase);
+      for (const attack of RulerAttacks.of(look)) {
+        if (!attack.in(phase)) continue;
+        brain.interrupt(0);
+        brain.setDeltaMovement(0, 0, 0);
+        entity.teleport({ x: at.x + 0.5 + Math.min(2.4, brain.look().distance()), y: at.y, z: at.z + 0.5 });
+        me.teleport(spot);
+        body.heal();
+        f.target = me;
+        await wait(3);
+        taken.length = 0;
+        brain._set = undefined;
+        brain.setYRot(90);
+        brain.start(level, attack);
+        const name = attack.clip(), long = brain.move.length(), began = system.currentTick;
+        for (let i = 0; i < long + 4 && brain.plays(name); i++) {
+          if (i % 3 === 0) body.heal(), me.teleport(spot);
+          await wait(1);
+        }
+        const lasted = system.currentTick - began;
+        if (brain.plays(name)) wrong.push(`${name} endet nicht`);
+        if (lasted < long * 0.5 && !attack.follows().length) wrong.push(`${name}: ${lasted} statt ${long}`);
+        hits[`${name}/${phase}`] = taken.map(t => t.n).join("+") || "-";
+        brain.interrupt(0);
+      }
     }
-    ok(BARS[bar] && !BARS[bar].free === !realm.names, `${bar}: Name gemalt?`);
-    const name = decode(message(me)).name;
-    ok(realm.names ? name.includes(realm.names.first) && !/undefined|^ | $/.test(name) && name.length < 40 : name === "", `${realm.id}: Name „${name}“`);
-    if (realm.names) console.warn(`[KAW] Herrscher: ${bar} „${name}“`);
-    for (let i = 0; i < 10; i++) stay(), await wait(5);
-    if (!ok(bars(me)?.[0]?.jetzt === 1000, `keine volle Leiste (${JSON.stringify(bars(me)?.[0])}, Ziel ${lord.target?.typeId})`)) continue;
-    // in höchster Not der Trank: Leben steigt, die Flamme brennt
-    entity.applyDamage(life.effectiveMax * 0.68, { cause: "entityAttack", damagingEntity: me });
-    for (let i = 0; i < 14 && !lord.drank && entity.isValid; i++) entity.applyDamage(12, { cause: "magic", damagingEntity: me }), stay(), await wait(11);
-    for (let i = 0; i < 6; i++) stay(), await wait(5);
-    const now = bars(me)?.[0];
-    ok(now && now.zorn === "x" && now.jetzt > 300, `Heiltrank nicht zu sehen (${JSON.stringify(now)}, Leben ${life.currentValue.toFixed(0)} von ${life.effectiveMax})`);
-    stay();
-    entity.applyDamage(1e5, { cause: "entityAttack", damagingEntity: me });
-    let empty = false;
-    for (let i = 0; i < 100 && bars(me)?.length; i++) empty ||= bars(me)[0].jetzt < 60, await wait(1);
-    ok(empty && !bars(me)?.length, `sie läuft nicht leer (${JSON.stringify(bars(me)?.[0])})`);
-    await wait(30);
+    equal(wrong, [], `${look.id()}: Attacken`);
+    const missed = Object.entries(hits).filter(([, n]) => n === "-").map(([name]) => name);
+    console.warn(`[KAW] ${look.id()} (${realm.kind}): ${Object.entries(hits).map(([k, v]) => `${k} ${v}`).join(", ")}`);
+    ok(missed.length < Object.keys(hits).length * 0.4, `${look.id()}: trifft zu selten (${missed})`);
+    vanish(f);
+    await wait(5);
   }
-  equal(message(me), "", "danach steht nichts mehr da");
-}, { seconds: 90 });
+  console.warn(`[KAW] Rechenzeit: ${(load.ms / load.ticks).toFixed(2)} ms je Tick, höchstens ${load.most} ms, ${(load.count / load.ticks).toFixed(1)} Denkende`);
+}, { seconds: 900 });
 
-probe("Herrscher: Zorn", async ({ ok, equal, player, dimension, at, wait }) => {
+probe("Herrscher: Kampf", async ({ ok, equal, player, dimension, at, wait }) => {
   const spot = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { me } = await player({ at: spot }), body = steel(me);
-  const lord = muster(dimension, "lord", greatRealms()[0], { x: at.x + 8.5, y: at.y, z: at.z + 0.5 }, {}, 90), { entity, fury } = lord;
-  if (!ok(!!fury, "Er hat keinen Zorn")) return;
-  const told = [], hits = [];
-  watchTexts((who, kind, text) => who.id === me.id && JSON.stringify(text).includes("fury.kingdomsatwar") && told.push(JSON.stringify(text)));
-  afterDamage("Probe: Zorn des Herrschers", hit => hit.target.id === me.id && hit.attacker?.id === entity.id && hits.push(Math.round(hit.amount * 10) / 10));
-  let round = 0, weak = false;
-  /** Er steht acht Blöcke weg und schlägt nicht zu: Was jetzt trifft, ist sein Zorn. */
-  const hold = async ticks => {
-    for (let i = 0; i < ticks && entity.isValid; i += 2) {
-      Object.assign(lord, { cool: system.currentTick + 200, target: me });
-      entity.teleport({ x: at.x + 8.5, y: at.y, z: at.z + 0.5 });
-      weak ||= !!me.getEffect("weakness");
-      if (round++ % 5 === 0) body.heal(), me.teleport(spot);
-      await wait(2);
+  for (const realm of greatRealms()) {
+    const f = muster(dimension, "lord", realm, { x: at.x + 9.5, y: at.y, z: at.z + 0.5 }, {}, 90), { brain } = f, seen = new Map();
+    let last = -1, far = [];
+    taken.length = 0;
+    for (let i = 0; i < 500; i++) {
+      if (i % 4 === 0) body.heal();
+      if (i % 40 === 0) me.teleport(spot);
+      if (brain.moveSequence() !== last) {
+        last = brain.moveSequence();
+        if (brain.moveName()) seen.set(brain.moveName(), (seen.get(brain.moveName()) ?? 0) + 1);
+      }
+      if (i % 10 === 0) far.push(brain.flat(wrap(me)));
+      await wait(1);
     }
+    ok(f.target?.id === me.id, `${realm.id}: kein Ziel`);
+    ok(seen.size >= 4, `${realm.id}: zu wenig Abwechslung (${[...seen]})`);
+    ok(bars(me)?.length, `${realm.id}: keine Leiste`);
+    const mean = far.slice(12).reduce((a, b) => a + b, 0) / (far.length - 12);
+    ok(mean < 6, `${realm.id}: hält sich fern (${mean.toFixed(1)})`);
+    console.warn(`[KAW] ${realm.id} in 25 s: ${[...seen].map(([k, n]) => `${k}×${n}`).join(", ")}; ${taken.length} Treffer, ${taken.reduce((a, t) => a + t.n, 0).toFixed(0)} Schaden, Abstand ${mean.toFixed(1)}`);
+    // die zweite Phase
+    setShare(f, 0.45);
+    for (let i = 0; i < 200 && !brain.isBroken(); i++) i % 4 || body.heal(), await wait(1);
+    equal([brain.phase(), f.entity.getProperty("kingdomsatwar:bruch"), stats(f).armor], [2, 1, 4], `${realm.id}: zweite Phase`);
+    vanish(f);
+    await wait(5);
+  }
+}, { seconds: 240 });
+
+probe("Herrscher: Schild und Taumeln", async ({ ok, equal, player, dimension, at, wait }) => {
+  const spot = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { me } = await player({ at: spot }), body = steel(me), level = levelOf(dimension);
+  const f = muster(dimension, "lord", greatRealms()[0], { x: at.x + 3, y: at.y, z: at.z + 0.5 }, {}, 90), { brain } = f, equip = me.getComponent("minecraft:equippable");
+  equip.setEquipment("Offhand", new ItemStack("minecraft:shield"));
+  const round = async (duck, name = "hieb") => {
+    brain.interrupt(400);
+    brain.poise = brain.look().poise();
+    f.entity.teleport({ x: at.x + 2.8, y: at.y, z: at.z + 0.5 });
+    me.isSneaking = false;
+    me.teleport(spot, { rotation: { x: 0, y: -90 } });
+    body.heal();
+    await wait(12);
+    f.target = me;
+    brain.setYRot(90);
+    taken.length = 0;
+    const before = brain.poise;
+    brain.start$2(level, name);
+    const hit = Math.round(brain.move.at("hit")[0]);
+    for (let i = 0; i < hit + 4; i++) {
+      if (i === hit - duck) me.isSneaking = true;
+      await wait(1);
+    }
+    const out = { hits: taken.map(t => t.n), lost: Math.round((before - brain.poise) * 10) / 10, plays: brain.moveName(), shield: me.getItemCooldown("shield") };
+    me.isSneaking = false;
+    return out;
   };
-  const during = async name => {
-    for (let i = 0; i < 60 && fury.current !== name; i++) await hold(2);
-    const began = fury.current;
-    hits.length = 0;
-    for (let i = 0; i < 80 && fury.current === name; i++) await hold(2);
-    return [began, hits.length];
-  };
-  await hold(190);
-  equal([fury.current, told.length], [undefined, 0], "die ersten zehn Sekunden kämpft er ohne");
-  const waves = await during("waves");
-  ok(waves[0] === "waves" && waves[1] >= 1 && waves[1] <= 3, `Kriegswellen: ${waves}`);
-  ok(weak, "Stahl schwächt");
-  fury.cooldown = 1;
-  const lanes = await during("lines");
-  equal(lanes, ["lines", 1], "Klingenbahnen treffen jeden einmal");
-  ok(told.some(text => text.includes("waves.steel")) && told.some(text => text.includes("lines.steel")), `angesagt: ${told}`);
-
-  // ab halber Kraft
-  const calm = stats(lord).attack;
-  hits.length = 0;
-  setShare(lord, 0.45);
-  await hold(12);
-  ok(fury.enraged && told.some(text => text.includes("fury.kingdomsatwar.enraged")), "er gerät in Zorn");
-  equal([Math.round(stats(lord).attack / calm * 100), lord.haste], [112, 1.12], "härter und schneller");
-  equal(hits.length, 1, "der Ausbruch trifft, wer nah steht");
-
-  // das Letzte Gefecht: hinter einer Mauer geschieht nichts
-  const wall = [-1, 0, 1].flatMap(z => [0, 1, 2].map(y => ({ x: at.x + 2, y: at.y + y, z: at.z + z })));
-  for (const block of wall) dimension.setBlockType(block, "minecraft:stone");
-  Object.assign(fury, { nova: 0, cooldown: 1 });
-  equal(await during("nova_"), ["nova_", 0], "Deckung hält das Letzte Gefecht auf");
-  for (const block of wall) dimension.setBlockType(block, "minecraft:air");
-  ok(fury.nova > 500, `danach ruht es lange (${fury.nova})`);
-  const before = fury.nova;
-  fury.start("waves");
-  await hold(20);
-  ok(fury.nova <= before - 18, `die Pause läuft auch während der Kriegswellen (${before} -> ${fury.nova})`);
-  Object.assign(fury, { nova: 0, cooldown: 1, current: undefined });
-  equal(await during("nova_"), ["nova_", 1], "ohne Deckung trifft es");
-
-  // der Kampf ist vorbei, er hat sich erholt: Der Zorn verraucht
-  watchTexts(undefined);
-  setShare(lord, 1);
-  me.teleport({ x: at.x + 0.5, y: at.y + 60, z: at.z + 0.5 });
-  me.setGameMode("Creative");
-  for (let i = 0; i < 70; i++) lord.target = undefined, await wait(2);
-  equal([fury.enraged, lord.haste], [false, 1], "der Zorn verraucht");
-  vanish(lord);
-}, { seconds: 60 });
+  const open = await round(-99), held = await round(16), parry = await round(7);
+  console.warn(`[KAW] ohne ${JSON.stringify(open)}, Schild ${JSON.stringify(held)}, Parade ${JSON.stringify(parry)}`);
+  ok(open.hits.length === 1 && open.hits[0] > 0, "ohne Schild trifft er");
+  ok(!held.hits.some(n => n > 0) && held.lost > 3, "der Schild hält ihn auf und kostet ihn Fassung");
+  ok(!parry.hits.some(n => n > 0) && parry.lost > 30, "die Parade bricht seine Haltung");
+  // genug Hiebe bringen ihn ins Taumeln
+  brain.interrupt(400);
+  let staggered = false;
+  for (let i = 0; i < 60 && !staggered; i++) {
+    brain.lastGuard = brain.lastEvade = brain.tickCount;
+    f.entity.applyDamage(20, { cause: "entityAttack", damagingEntity: me });
+    staggered = brain.isStaggered();
+    await wait(6);
+  }
+  ok(staggered, `er taumelt nie (Fassung ${brain.poise})`);
+  vanish(f);
+  void LORDS, RulerLook;
+}, { seconds: 90 });
