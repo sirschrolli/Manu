@@ -16,6 +16,7 @@ import { finish, isDown } from "../story/downed.js";
 import { resetGroups } from "../story/group.js";
 import { stage, steel } from "./lib/boss.js";
 import { bars } from "./lib/leiste.js";
+import { topple } from "./lib/herrscher.js";
 import { probe } from "./lib/probe.js";
 
 const life = entity => entity.getComponent("minecraft:health").currentValue, bag = player => player.getComponent("minecraft:inventory").container;
@@ -255,17 +256,15 @@ probe("Mehrspieler: Herrscher", async ({ ok, equal, player, dimension, at, wait 
   ok(f.gauge?.name === "eisenmark", "Oben steht seine Leiste");
   heard.length = 0;
   const told = [];
-  watchTexts((who, kind, text) => JSON.stringify(text).includes("realm.kingdomsatwar.lord_fallen") && told.push(who.name));
-  for (let i = 0; i < 40 && f.entity.isValid && !f.dead; i++) {
-    hurt(f.entity, 500, anna);
-    await wait(11);
-  }
+  watchTexts((who, kind, text) => JSON.stringify(text).includes("dynasty.kingdomsatwar.kneels.hint") && told.push(who.name));
+  equal(await topple(f, anna, wait, undefined), 1, "Er kniet");
   await wait(5);
   watchTexts(undefined);
   const swords = [...dimension.getEntities({ type: "minecraft:item", location: at, maxDistance: 24 }).map(e => e.getComponent("minecraft:item").itemStack), ...all.flatMap(me => Array.from({ length: bag(me).size }, (_, i) => bag(me).getItem(i)))]
     .filter(stack => stack?.typeId === "kingdomsatwar:steel_sword");
-  equal([told.sort(), swords.length], [["Anna", "Bert", "Cora"], 1], "Alle lesen, dass er gefallen ist, und sein Schwert bleibt liegen (genau eines)");
+  equal([told.sort(), swords.length], [["Anna", "Bert", "Cora"], 1], "Alle lesen, dass er kniet, und sein Schwert bleibt liegen (genau eines)");
   equal(heard.filter(e => e.name === "enemy_killed" && e.id === "kingdomsatwar:realm_lord").map(e => e.who).sort(), ["Anna", "Bert", "Cora"], "Sein Fall zählt für alle drei, für jeden einmal");
+  f.entity.remove();
   const coins = all.map(me => count(me, "kingdomsatwar:bronze_coin"));
   ok(coins[1] >= 12 && coins[2] >= 12, `Bert und Cora haben eigene Beute (Bronze ${coins})`);
 }, { seconds: 60 });

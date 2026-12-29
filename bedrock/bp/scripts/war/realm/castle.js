@@ -175,7 +175,7 @@ export function enthrone(place, realm) {
 }
 /** Seine Waffe bleibt liegen, abgenutzt vom Kampf; bei den kleineren Reichen nur manchmal, denn es gibt viele von ihnen. */
 export function dropSword(f) {
-  if (!chance(f.realm.great ? 1 : 0.25)) return;
+  if (!chance(f.realm.great ? 1 : 0.25) || !f.entity.dimension.isChunkLoaded(f.entity.location)) return;
   // (das Schwert selbst festhalten: Ohne es gibt es auch seinen Bestandteil nicht mehr, und die Frage nach der Haltbarkeit wirft)
   const sword = new ItemStack("kingdomsatwar:steel_sword"), whole = sword.getComponent("minecraft:durability").maxDurability;
   f.entity.dimension.spawnItem(unpack({ id: "kingdomsatwar:steel_sword", damage: whole - 1 - randInt(0, randInt(0, whole - 4)), magic: [["sharpness", 2], ["unbreaking", 2]] }), f.entity.location);

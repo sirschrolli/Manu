@@ -9,6 +9,7 @@ import { greatRealms } from "../war/realm/realms.js";
 import { muster } from "../war/realm/warriors.js";
 import { stage, steel } from "./lib/boss.js";
 import { AWAY, Y } from "./lib/hier.js";
+import { topple } from "./lib/herrscher.js";
 import { probe } from "./lib/probe.js";
 
 const OWN = "kingdomsatwar:", won = [];
@@ -107,13 +108,13 @@ probe("hier_zwei_herrscher", async t => {
     equal([most, again?.id === id, f?.w.m?.length], [1, true, 2], "Sie kommen mitten im Kampf wieder (Herrscher, derselbe, Mitstreiter)");
     if (!ok(f, "er führt keinen Krieger mehr")) return;
     ok(Math.abs(share(f) - left) < 0.2, `sein Leben stimmt nicht mehr (${left.toFixed(2)} -> ${share(f).toFixed(2)})`);
-    again.applyDamage(1e5, { cause: "entityAttack", damagingEntity: pair[0] });
-    await wait(1);
+    const fate = await topple(f, pair[0], wait, undefined);
     await leave();
     await back();
     most = 0;
-    for (let i = 0; i < 60; i++) await wait(2), (most = Math.max(most, lords().filter(e => e.getComponent("minecraft:health")?.currentValue > 0).length));
-    equal([most, won.filter(line => line.includes("realm_lord")).sort()], [0, ["reich_a realm_lord", "reich_b realm_lord"]], "Er ist gefallen, und beide waren gleich fort (Herrscher, Siege)");
+    for (let i = 0; i < 60; i++) await wait(2), (most = Math.max(most, lords().length));
+    equal([fate, most, fighterOf(lords()[0])?.brain?.fate(), won.filter(line => line.includes("realm_lord")).sort()], [1, 1, 1, ["reich_a realm_lord", "reich_b realm_lord"]],
+      "Er kniet, beide waren gleich fort, und er kniet noch immer (Herrscher, Siege)");
   } finally {
     for (const e of lords()) e.remove();
     await clean();

@@ -5,6 +5,7 @@ import { ask, on } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";
 import { count, give, total } from "../core/coins.js";
 import { STONE_ARMS } from "../data/war.js";
+import { slay } from "./lib/herrscher.js";
 import { answers, probe } from "./lib/probe.js";
 import { endTown, newTown, storage } from "./lib/siedlung.js";
 import { dismiss, raise } from "../war/army/men.js";
@@ -106,7 +107,8 @@ probe("Herrschen: Reiche der Spieler", async ({ equal, player, dimension, at, wa
 }, { seconds: 60 });
 
 probe("Herrschen: Heerhaufen vor der Siedlung", async ({ ok, equal, player, dimension, at, wait }) => {
-  const { me } = await player({ at: { x: at.x + 14.5, y: at.y, z: at.z + 14.5 } }), realm = realmsAround(at.x, at.z, 3000).find(r => !r.great), town = newTown(me, dimension, { x: at.x, y: at.y, z: at.z });
+  // (weit genug fort: Wen sie sehen, den greifen sie an, ehe sie ans Plündern denken)
+  const away = { x: at.x - 34.5, y: at.y, z: at.z + 34.5 }, { me } = await player({ at: away }), realm = realmsAround(at.x, at.z, 3000).find(r => !r.great), town = newTown(me, dimension, { x: at.x, y: at.y, z: at.z });
   me.addEffect("resistance", 20000, { amplifier: 255, showParticles: false });
   // ebenes Feld bis zum Sammelplatz: Unten im Gelände kämen je nach Welt nicht alle an
   const field = block => {
@@ -122,7 +124,7 @@ probe("Herrschen: Heerhaufen vor der Siedlung", async ({ ok, equal, player, dime
   // niemand am Banner: Sie plündern und ziehen ab
   for (let i = 0; i < 90 && raids().includes(raid); i++) {
     await wait(20);
-    if (me.location.y < at.y - 3) me.teleport({ x: at.x + 14.5, y: at.y, z: at.z + 14.5 });
+    if (me.location.y < at.y - 3) me.teleport(away);
   }
   say("geplündert", { Sammelplatz: raid.muster, gefallen: raid.dead, vorher: before, nachher: stock(), vorbei: !raids().includes(raid), abgezogen: raid.home !== undefined });
   ok(!raids().includes(raid) && raid.home !== undefined && stock() < before && stock() > before * 0.5, `nicht geplündert: ${before} -> ${stock()}`);
@@ -133,7 +135,7 @@ probe("Herrschen: Heerhaufen vor der Siedlung", async ({ ok, equal, player, dime
   me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 3.5 });
   const guard = raise(me, "knight", dimension, { x: at.x - 2, y: at.y, z: at.z + 2 });
   await wait(40);
-  for (const f of warriorsOf(realm.id, one => one.w.raid === raid.id)) f.entity.applyDamage(2000, { cause: "entityAttack", damagingEntity: guard.entity });
+  await slay(warriorsOf(realm.id, one => one.w.raid === raid.id), guard.entity, wait);
   await wait(50);
   const silver = [...Array(box.size).keys()].reduce((n, i) => n + (box.getItem(i)?.typeId === "kingdomsatwar:silver_coin" ? box.getItem(i).amount : 0), 0);
   ok(!raids().includes(raid) && silver + count(me, "kingdomsatwar:silver_coin") >= 4 && feats.includes(`${me.name} war/warband`), `kein Sieg: Silber ${silver}`);

@@ -16,7 +16,7 @@ import { particle, sound } from "../../core/fx.js";
 import { ahead } from "../../core/lag.js";
 import { groundY, wallAt } from "../../core/ray.js";
 import { mountBelow } from "../../core/riding.js";
-import { every, guard, report } from "../../core/time.js";
+import { every, faded, guard, report } from "../../core/time.js";
 import { blocking as shieldUp, breakShield } from "../../mobs/shield.js";
 import { footing, isFirm } from "../../world/ground.js";
 import { blocking as ownShield } from "../../gear/shields.js";
@@ -995,8 +995,8 @@ export class Arrow extends AbstractArrow {
   static release() {
     return false;
   }
-  setDeltaMovement(v) {
-    this._dm = v;
+  setDeltaMovement(x, y, z) {
+    this._dm = typeof x === "number" ? new Vec3(x, y, z) : x;
   }
   _enter(level) {
     if (Arrow.release(this)) return true;
@@ -1101,7 +1101,7 @@ every(1, () => {
     try {
       body.tick();
     } catch (error) {
-      if (body.e.isValid) report(`Reiche: ${body.e.typeId}`, error);
+      if (body.e.isValid && !faded(error)) report(`Reiche: ${body.e.typeId}`, error);
     }
   }
   for (const fx of [...shows]) {
@@ -1109,7 +1109,7 @@ every(1, () => {
       fx.tick();
     } catch (error) {
       shows.delete(fx);
-      report("Reiche: Bild", error);
+      if (!faded(error)) report("Reiche: Bild", error);
     }
   }
   const spent = Date.now() - clock;

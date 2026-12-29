@@ -11,6 +11,7 @@ import { windowOpen } from "../core/menu.js";
 import { standNear } from "../core/walk.js";
 import { count, give, total as purse } from "../core/coins.js";
 import { alive } from "../core/combat.js";
+import { slay, topple } from "./lib/herrscher.js";
 import { answers, probe } from "./lib/probe.js";
 import { endTown, newTown } from "./lib/siedlung.js";
 import { settleCell } from "../world/plan.js";
@@ -189,16 +190,16 @@ probe("Reiche: Eroberung", async ({ ok, equal, player, wait }) => {
   say("im Thronsaal", { eigene: men.filter(f => f && f.entity.isValid && alive(f.entity)).length, wachen: defenders(place, realm).map(f => `${f.role.id} ${share(f).toFixed(2)}`), herr: lord.entity.isValid ? share(lord).toFixed(2) : "tot" });
   // Rest abkürzen
   const mine = lord.entity.isValid && alive(lord.entity);
-  if (mine) lord.entity.applyDamage(2000, { cause: "entityAttack", damagingEntity: me });
+  if (mine) equal(await topple(lord, me, wait), 3, "er kniet und wird abgesetzt");
   await wait(10);
   equal(isLordless(realm.id), true, "das Reich ist ohne Kopf");
   const blades = me.dimension.getEntities({ type: "minecraft:item", location: t, maxDistance: 40 }).filter(e => e.getComponent("minecraft:item").itemStack.typeId === "kingdomsatwar:steel_sword").length;
   ok(!mine || !realm.great || blades > 0, `der Herrscher eines großen Reichs lässt sein Schwert fallen (${blades})`);
-  for (const f of defenders(place, realm)) f.entity.applyDamage(2000, { cause: "entityAttack", damagingEntity: me });
-  await wait(30);
+  await slay(defenders(place, realm), me, wait);
   for (const f of defenders(place, realm)) vanish(f);
   equal(seize(me, place, realm), true, "Eroberung");
   await wait(60);
+  if (lord.entity.isValid) lord.entity.remove();                              // (der Abgesetzte geht noch zum Tor)
   equal([isConquered(realm.id), warriorsOf(realm.id).length, envoysOf(realm.id).length], [true, 0, 0], "die Besatzung ist fort");
   ok(count(me, `kingdomsatwar:${realm.design}_banner`) === 1, "das alte Reichsbanner als Trophäe");
   const e = entry(realm.id);
@@ -245,9 +246,14 @@ probe("Reiche: Farben, Gefangene, Dörfer", async ({ ok, equal, player, dimensio
   await wait(140);
   equal([doubted, suspected(me)], [true, false], "Verdacht: aus der Nähe, sieben Sekunden später in der Ferne");
   me.teleport(spot);
-  await wait(150);
+  const course = [];
+  for (let i = 0, last; i < 170; i++) {
+    const p = knight.entity.location, q = me.location, now = `${knight.target ? "hinterher" : "ruhig"}${fools(me, realm) ? " getäuscht" : ""}${alive(me) ? "" : " tot"}`;
+    if (now !== last) course.push(`${i} ${(last = now)} ${Math.hypot(p.x - q.x, p.z - q.z).toFixed(1)}/${(p.y - q.y).toFixed(1)}`);
+    await wait(1);
+  }
+  say("Ritter und Verkleideter", course);
   equal(fools(me, realm), false, "nach sieben Sekunden nicht enttarnt");
-  await wait(20);
   equal(knight.target?.id, me.id, "der Ritter greift den Enttarnten nicht an");
   unequip(me, rack);
   // zwölf Soldaten fallen durch seine Hand: Einige geraten in Gefangenschaft

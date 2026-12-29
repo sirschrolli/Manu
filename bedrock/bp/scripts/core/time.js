@@ -4,6 +4,8 @@ import { Block, system } from "@minecraft/server";
 const seen = new Map();
 
 /** Schreibt einen Fehler ins Protokoll. */
+/** Kam der Fehler nur daher, dass die Gegend gerade entladen wurde (oder das Wesen mit ihr)? Dann gibt es dort nichts mehr zu tun. */
+export const faded = error => /^(LocationInUnloadedChunk|LocationOutOfWorldBoundaries|UnloadedChunks|InvalidEntity)Error/.test(String(error));
 export function report(name, error) {
   const key = `${name}|${error}`;
   const count = (seen.get(key) ?? 0) + 1;
