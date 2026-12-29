@@ -181,6 +181,15 @@ final class ZombieGameTests {
             helper.assertTrue(near(old.getAttributeBaseValue(Attributes.MOVEMENT_SPEED), ZombieMotor.SPEED, 1.0e-4), name + ", von früher: Tempo " + old.getAttributeBaseValue(Attributes.MOVEMENT_SPEED));
             old.discard();
         }
+        // aus einem Zombie von Minecraft (Spawner, Spawn-Ei, alte Welt) wird einer von uns mit vollem Leben, aus einem verwundeten ein ebenso verwundeter
+        for (float share : new float[] {1.0f, 0.5f}) {
+            Zombie vanilla = net.minecraft.world.entity.EntityTypes.HUSK.create(level, EntitySpawnReason.COMMAND);
+            vanilla.setHealth(vanilla.getMaxHealth() * share);
+            net.minecraft.world.entity.Mob ours = io.github.sirschrolli.kingdomsatwar.entity.creature.farm.FarmAnimalConversion.convert(level, vanilla);
+            helper.assertTrue(ours instanceof Shambler && near(ours.getMaxHealth(), 40.0, 0.01) && near(ours.getHealth(), 40.0 * share, 0.01), "umgewandelt: " + ours);
+            vanilla.discard();
+            ours.discard();
+        }
         // keine andere Familie kann, was die Zombies können
         List<MoveKind> own = List.of(MoveKind.TOPPLE, MoveKind.BILE, MoveKind.ARM_THROW, MoveKind.GRAVE_HANDS, MoveKind.HORDE);
         helper.assertTrue(Family.UNTOTE.pool(false).size() == own.size() && Family.UNTOTE.pool(false).containsAll(own), "Attacken der Zombies: " + Family.UNTOTE.pool(false));

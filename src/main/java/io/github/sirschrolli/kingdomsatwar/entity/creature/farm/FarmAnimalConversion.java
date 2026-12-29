@@ -486,6 +486,10 @@ public final class FarmAnimalConversion {
             tag.remove("UUID");
         }
         replacement.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
+        if (replacement instanceof io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.Shambler) {
+            // Zombies haben seit 2.0 mehr Leben als die von Minecraft: derselbe Anteil, nicht dieselbe Zahl
+            replacement.setHealth(original.getHealth() / Math.max(1.0f, original.getMaxHealth()) * replacement.getMaxHealth());
+        }
         if (original.getPose() != net.minecraft.world.entity.Pose.STANDING) {
             replacement.setPose(original.getPose());          // z. B. ein Wärter, der gerade aus dem Boden auftaucht
         }
