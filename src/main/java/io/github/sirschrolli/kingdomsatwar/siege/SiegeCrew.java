@@ -237,7 +237,8 @@ public final class SiegeCrew {
         boolean gateAhead = gateAhead(level, ram);
         if (goal != null) {
             double dist = goal.subtract(ram.position()).horizontalDistance();
-            boolean there = gateAhead || head.distanceTo(goal) < 1.2;
+            // (nah heran: Kommt er schräg an, reichte der Widder sonst nicht bis ans Tor, und sie hielten es für offen)
+            boolean there = gateAhead || head.distanceTo(goal) < 0.6;
             float yaw = !there ? steer(level, ram, orders, goal, 2.7) : orders.route != null ? ram.getYRot() : yawTo(ram.position(), goal);
             ram.turnToward(yaw, ram.siege().turnRate());
             crew.getLookControl().setLookAt(goal.x, goal.y + 1.0, goal.z);
