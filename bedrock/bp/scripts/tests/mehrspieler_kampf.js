@@ -16,7 +16,7 @@ import { finish, isDown } from "../story/downed.js";
 import { resetGroups } from "../story/group.js";
 import { stage, steel } from "./lib/boss.js";
 import { bars } from "./lib/leiste.js";
-import { topple } from "./lib/herrscher.js";
+import { enlist, topple } from "./lib/herrscher.js";
 import { probe } from "./lib/probe.js";
 
 const life = entity => entity.getComponent("minecraft:health").currentValue, bag = player => player.getComponent("minecraft:inventory").container;
@@ -246,8 +246,7 @@ probe("Mehrspieler: Herrscher", async ({ ok, equal, player, dimension, at, wait 
   setShare(f, 0.8);
   const steps = [];
   for (const me of all) {
-    hurt(f.entity, 1, me);
-    await wait(12);
+    await enlist(f, me, wait);
     steps.push([fullLife(f), share(f)]);
   }
   equal(steps.map(([full]) => Math.round(full / steps[0][0] * 100)), [100, 135, 170], "Der Herrscher hält mit jedem mehr aus");

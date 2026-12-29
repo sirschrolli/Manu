@@ -17,6 +17,14 @@ export async function topple(f, me, wait, verdict = "depose") {
   }
   return f.brain.fate();
 }
+/** `me` trifft ihn, bis er sein Gegner ist: Was der Herrscher mit dem Schild abfängt, zählt nicht. */
+export async function enlist(f, me, wait, amount = 1) {
+  for (let i = 0; i < 20 && !f.w.m?.includes(me.id); i++) {
+    f.brain.lastGuard = f.brain.lastEvade = f.brain.tickCount;
+    f.entity.applyDamage(amount, { cause: "entityAttack", damagingEntity: me });
+    await wait(12);
+  }
+}
 /** Schlägt zu, bis sie liegen und fort sind: Manchen Hieb fangen sie ab, und wer fällt, liegt noch zwei Sekunden. */
 export async function slay(men, by, wait) {
   const up = () => men.filter(f => f.entity.isValid && !f.man?._dying);

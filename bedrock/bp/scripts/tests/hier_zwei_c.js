@@ -9,7 +9,7 @@ import { greatRealms } from "../war/realm/realms.js";
 import { muster } from "../war/realm/warriors.js";
 import { stage, steel } from "./lib/boss.js";
 import { AWAY, Y } from "./lib/hier.js";
-import { topple } from "./lib/herrscher.js";
+import { enlist, topple } from "./lib/herrscher.js";
 import { probe } from "./lib/probe.js";
 
 const OWN = "kingdomsatwar:", won = [];
@@ -95,7 +95,7 @@ probe("hier_zwei_herrscher", async t => {
   const lords = () => dimension.getEntities({ type: ID });
   try {
     const lord = muster(dimension, "lord", greatRealms()[0], { x: at.x, y: Y, z: at.z + 6 }, {}, 180), { id } = lord.entity;
-    for (const me of pair) lord.entity.applyDamage(5, { cause: "entityAttack", damagingEntity: me }), await wait(12);
+    for (const me of pair) await enlist(lord, me, wait, 5);
     setShare(lord, 0.7);
     for (let i = 0; i < 10; i++) await wait(4), heal();
     const left = share(lord);
