@@ -7,6 +7,7 @@
 
 Die Künste selbst stehen in scripts/mobs/moves; sie holen sich Fristen, Reichweiten und Stärken aus den Daten."""
 import json
+import math
 import re
 from pathlib import Path
 
@@ -148,6 +149,21 @@ def effects(body, names):
     return found
 
 
+def performed(source):
+    """Die Attacken der Zombies: Wann darin etwas geschieht, sagt ihre Bewegung („ZombieClip.GALLE.first("spit")“, „this.clip().length()“) – hier stehen dafür schon die Zahlen."""
+    clips = {}
+    for m in re.finditer(r"^\s*([A-Z_0-9]+)\(([\d.]+)F, (?:true|false), [\d.]+F, Map\.of\((.*?)\), new float", strip(source("entity/creature/zombie/ZombieClip.java")), re.M):
+        clips[m[1]] = (math.ceil(float(m[2])), {k: round(float(v.split("F")[0])) for k, v in re.findall(r'"(\w+)", new float\[\] \{([^}]*)\}', m[3])})
+    text = strip(source("entity/combat/moves/ZombieMoves.java"))
+    out = {}
+    for m in re.finditer(r"static final class (\w+) extends Performed", text):
+        body = block(text, m.start())
+        body = re.sub(r'ZombieClip\.([A-Z_]+)\.first\("(\w+)"\)', lambda c: str(clips[c[1]][1].get(c[2], clips[c[1]][0])), body)
+        body = body.replace("this.clip().length()", str(clips[re.search(r"return ZombieClip\.([A-Z_]+);", body)[1]][0]))
+        out[f"ZombieMoves.{m[1]}"] = re.sub(r"RANGE \+ ([\d.]+)", lambda c: str(constants(body)["RANGE"] + float(c[1])), body)
+    return out
+
+
 def moves(source):
     """Alle Künste mit ihren Zahlen, Schlüssel wie in MoveKind."""
     kinds = strip(source("entity/combat/MoveKind.java"))
@@ -156,6 +172,7 @@ def moves(source):
         text = strip(source(f"entity/combat/moves/{group}Moves.java"))
         for m in re.finditer(r"static final class (\w+) extends Move", text):
             bodies[f"{group}Moves.{m[1]}"] = block(text, m.start())
+    bodies |= performed(source)
     base = strip(source("entity/combat/Move.java"))
     usual = {"windup": int(re.search(r"return (\d+);", method(base, "windup"))[1]), "recover": int(re.search(r"return (\d+);", method(base, "recover"))[1]),
              "cooldown": [int(x) for x in re.search(r"return (\d+) \+ random\.nextInt\((\d+)\)", method(base, "cooldown")).groups()]}
@@ -178,7 +195,7 @@ def moves(source):
         entry["cooldown"] = [int(x) for x in re.search(r"return (\d+) \+ random\.nextInt\((\d+)\)", text).groups()] if text else usual["cooldown"]
         ready = method(body, "ready")
         entry["reach"] = flat(reach(ready, names, helpers))
-        entry["ground"], entry["sight"] = "onGround()" in ready, "sees(" in ready
+        entry["ground"], entry["sight"] = "onGround()" in ready or "able(f)" in ready, "sees(" in ready or "able(f)" in ready
         level = re.search(r"Math\.abs\([^)]*\)[^)]*\)\s*<\s*([\d.]+)", ready)
         if level:
             entry["level"] = float(level[1])
