@@ -123,13 +123,13 @@ export function arm(entity, side, id = "air") {
 }
 /** Was die Hände tun: 0 nichts, 1 Schild erhoben, 2 Bogen gespannt, 3 Armbrust spannen, 4 Armbrust im Anschlag, 5 Lanze eingelegt, 6 ergibt sich, 7 gefesselt, 8 arbeitet (rp/animations/krieg). */
 export function hands(f, n) {
-  if (f.hands === n) return;
+  if (f.hands === n || f.man || f.brain) return;                             // (die Krieger und Herrscher der Reiche haben ihre eigenen Bewegungen: war/reich)
   f.hands = n;
   f.entity.setProperty("kingdomsatwar:hands", n);
 }
 /** 0 steht, 1 liegt, 2 sitzt, 3 steht an einem Belagerungsgerät. */
 export function rest(f, n) {
-  if (f.resting === n) return;
+  if (f.resting === n || f.man || f.brain) return;
   f.resting = n;
   f.entity.setProperty("kingdomsatwar:rest", n);
 }
