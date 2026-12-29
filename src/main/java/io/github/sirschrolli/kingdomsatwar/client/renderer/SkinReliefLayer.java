@@ -3,13 +3,15 @@ package io.github.sirschrolli.kingdomsatwar.client.renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
-import io.github.sirschrolli.kingdomsatwar.client.model.SoldierModel;
+import io.github.sirschrolli.kingdomsatwar.client.model.CitizenModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.SkinRelief.Limb;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
@@ -17,8 +19,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 
-/** Zeichnet die zweite Hautschicht der Soldaten, Banditen und Piraten aus der Nähe als Relief (seit 2.0, siehe {@link SkinRelief}). */
-public class SkinReliefLayer<M extends SoldierModel> extends RenderLayer<KingdomHumanoidRenderState, M> {
+/** Zeichnet die zweite Hautschicht der Soldaten, Banditen, Piraten, Bürger und Reisenden aus der Nähe als Relief (seit 2.0, siehe {@link SkinRelief}). */
+public class SkinReliefLayer<S extends HumanoidRenderState & ReliefState, M extends HumanoidModel<S>> extends RenderLayer<S, M> {
     /** Bis hierher (Blöcke) sieht man das Relief höchstens – und so viele Leute mit Relief stehen höchstens in einem Bild (bei mehr rückt die Grenze heran). */
     private static final double FAR = 24.0;
     private static final double NEAR = 5.0;
@@ -27,33 +29,41 @@ public class SkinReliefLayer<M extends SoldierModel> extends RenderLayer<Kingdom
     private static double reach = FAR;
     private static int shown;
 
-    public SkinReliefLayer(RenderLayerParent<KingdomHumanoidRenderState, M> renderer) {
+    public SkinReliefLayer(RenderLayerParent<S, M> renderer) {
         super(renderer);
     }
 
     /** Ist er nah genug (und seine Haut eine, die ein Relief hat)? Beim Auslesen seines Zustands zu fragen. */
-    public static boolean wanted(KingdomHumanoidRenderState state) {
-        if (state.texture == null || state.isInvisible || state.distanceToCameraSq > reach * reach || !SkinRelief.has(state.texture)) {
+    public static <S extends HumanoidRenderState & ReliefState> boolean wanted(S state) {
+        Identifier texture = state.reliefTexture();
+        if (texture == null || state.isInvisible || state.isBaby || state.distanceToCameraSq > reach * reach || !SkinRelief.has(texture)) {
             return false;
         }
         shown++;
         return true;
     }
 
+    /** Ein Bürger, Dorfbewohner oder Reisender: Unter der Gugel bleibt der Leib flach (sie liegt eng an). Zuletzt beim Auslesen seines Zustands. */
+    public static void dress(CitizenRenderState state) {
+        state.relief = !wanted(state) ? 0 : (state.parts & CitizenModel.HOOD) != 0 ? ReliefState.ALL & ~ReliefState.BODY : ReliefState.ALL;
+    }
+
     @Override
-    public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, KingdomHumanoidRenderState state, float yRot, float xRot) {
-        if (state.relief && state.texture != null && !state.isInvisible) {
-            draw(this.getParentModel(), state.texture, false, poseStack, collector, light, state);
+    public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, S state, float yRot, float xRot) {
+        Identifier texture = state.reliefTexture();
+        if (state.relief() != 0 && texture != null && !state.isInvisible) {
+            draw(this.getParentModel(), texture, false, poseStack, collector, light, state);
         }
     }
 
     /** Ein Relief über dem Modell ({@code sash}: ein Abzeichen, das über allem liegt). */
-    static void draw(SoldierModel model, Identifier texture, boolean sash, PoseStack poseStack, SubmitNodeCollector collector, int light, KingdomHumanoidRenderState state) {
+    static <S extends HumanoidRenderState & ReliefState> void draw(HumanoidModel<S> model, Identifier texture, boolean sash, PoseStack poseStack, SubmitNodeCollector collector,
+            int light, S state) {
         model.setupAnim(state);
         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0.0f);
         for (Limb limb : Limb.values()) {
-            if (state.kneel > 0.0f && (limb == Limb.RIGHT_LEG || limb == Limb.LEFT_LEG)) {
-                continue;                                                                   // beim Knien sind die Beine geteilt: flach
+            if (!ReliefState.raised(state.relief(), limb)) {
+                continue;
             }
             float[] mesh = SkinRelief.of(texture, limb, sash);
             if (mesh.length == 0) {

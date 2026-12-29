@@ -113,6 +113,44 @@ final class RealmTroopShowcase {
         }
     }
 
+    /** Bürger und Dorfbewohner mit 3D-Haut: jeder Beruf einmal, von vorn und von hinten. */
+    static void folk(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        for (int set = 0; set < 3; set++) {
+            int which = set;
+            steps.add(Step.server(level -> {
+                RulerShowcase.clear(level, stage);
+                for (int i = 0; i < 9; i++) {
+                    Mob one;
+                    if (which == 0) {
+                        var professions = io.github.sirschrolli.kingdomsatwar.economy.town.Profession.values();
+                        var citizen = ModEntities.CITIZEN.get().create(level, EntitySpawnReason.COMMAND);
+                        citizen.setProfession(professions[i % professions.length]);
+                        citizen.setVariant(i % 3);
+                        one = citizen;
+                    } else {
+                        var professions = io.github.sirschrolli.kingdomsatwar.entity.villager.VillageProfession.values();
+                        var villager = ModEntities.VILLAGER.get().create(level, EntitySpawnReason.COMMAND);
+                        villager.setProfession(professions[(i + (which - 1) * 9) % professions.length]);
+                        villager.setVariant(i % 3);
+                        one = villager;
+                    }
+                    RulerShowcase.place(level, one, new Vec3(OX + i * 1.35 - 5.4, stage.y, OZ), i % 4 == 3 ? 150.0f : 0.0f, true);
+                }
+            }));
+            for (int i = 0; i < 3; i++) {
+                double x = (i - 1) * 4.05;
+                steps.add(RulerShowcase.at(stage, x + 0.4, 1.9, 3.9, x, 1.05, 0.0));
+                steps.add(Step.waitTicks(i == 0 ? set == 0 ? 60 : 24 : 10));
+                if (i == 0 && set == 0) {
+                    steps.add(Step.waitForChunks(800));
+                }
+                steps.add(Step.screenshot("leute_" + set + (char) ('a' + i)));
+            }
+        }
+    }
+
     /** Die Streitwagen: alle vier Gespanne, von allen Seiten, steigend, in voller Fahrt und zerbrochen. */
     static void chariots(Deque<Step> steps) {
         Stage stage = new Stage();

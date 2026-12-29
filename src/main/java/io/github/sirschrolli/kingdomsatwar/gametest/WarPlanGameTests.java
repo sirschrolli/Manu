@@ -124,9 +124,26 @@ final class WarPlanGameTests {
                 })
                 .thenExecute(() -> {
                     helper.assertTrue(site[0].count(Coin.SILVER.item()) >= 10, "keine Kriegskasse im Lager");
+                    command(helper, site[0]);
                     site[0].close(helper);
                 })
                 .thenSucceed();
+    }
+
+    /** /kaw krieg: ruft den Rat, lässt keinen zweiten Krieg zu, bringt den laufenden voran und sagt ihn ab. */
+    private static void command(GameTestHelper helper, Site site) {
+        var source = site.owner().createCommandSourceStack();
+        try {
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.war.WarCommand.start(source, Stage.COUNCIL) == 1, "der Befehl ruft keinen Rat zusammen");
+            War called = WarPlans.against(site.level(), site.town().id());
+            helper.assertTrue(called != null && called.stage() == Stage.COUNCIL && called.total() >= WarPlans.LEAST, "kein Krieg nach dem Befehl");
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.war.WarCommand.start(source, Stage.ASSAULT) == 0, "zwei Kriege zugleich gegen dieselbe Siedlung");
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.war.WarCommand.next(source) == 1, "der Befehl bringt den Krieg nicht voran");
+            io.github.sirschrolli.kingdomsatwar.war.WarCommand.stop(source);
+            helper.assertTrue(WarPlans.against(site.level(), site.town().id()) == null, "der Krieg lässt sich nicht absagen");
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException error) {
+            helper.fail("der Befehl /kaw krieg geht nicht: " + error.getMessage());
+        }
     }
 
     /** Das Lager: Palisade, Zelte, vier Stapel Vorräte, sechzehn Wachen. Ohne Vorräte und Wachen fällt der Krieg aus, und das Land ist wieder wie zuvor. */

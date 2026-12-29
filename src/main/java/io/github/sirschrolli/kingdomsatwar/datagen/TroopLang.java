@@ -24,6 +24,15 @@ final class TroopLang {
         text.add("entity.kingdomsatwar.realm_scout", "Scout", "Späher");
         text.add("entity.kingdomsatwar.realm_hound", "War Hound", "Kriegshund");
         text.add("entity.kingdomsatwar.realm_chariot", "War Chariot", "Streitwagen");
+        // der Befehl /kaw krieg
+        text.add("command.kingdomsatwar.war.council", "The rulers are called to a council of war", "Die Herrscher werden zum Kriegsrat gerufen");
+        text.add("command.kingdomsatwar.war.camp", "The army pitches its camp outside your town", "Das Heer schlägt vor deiner Siedlung sein Lager auf");
+        text.add("command.kingdomsatwar.war.assault", "The assault begins", "Der Angriff beginnt");
+        text.add("command.kingdomsatwar.war.next", "The war moves on to its next stage", "Der Krieg geht in die nächste Stufe");
+        text.add("command.kingdomsatwar.war.stopped", "The planned wars have been called off", "Die geplanten Kriege sind abgesagt");
+        text.add("command.kingdomsatwar.war.running", "A war against your town is already under way (/kaw krieg weiter moves it on)",
+                "Gegen deine Siedlung ist schon ein Krieg im Gang (/kaw krieg weiter bringt ihn voran)");
+        text.add("command.kingdomsatwar.war.none", "No war is planned against your town", "Gegen deine Siedlung ist kein Krieg geplant");
         // was man von einem Heer hört
         text.add("subtitles.kingdomsatwar.entity.troop.drum", "War drum beats", "Kriegstrommel schlägt");
         text.add("subtitles.kingdomsatwar.entity.troop.drum_roll", "Drum roll", "Trommelwirbel");

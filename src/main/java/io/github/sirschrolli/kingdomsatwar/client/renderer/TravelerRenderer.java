@@ -28,6 +28,7 @@ public class TravelerRenderer extends HumanoidMobRenderer<TravelerEntity, Citize
 
     public TravelerRenderer(EntityRendererProvider.Context context) {
         super(context, new CitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)), 0.5f);
+        this.addLayer(new SkinReliefLayer<>(this));
     }
 
     /** Die Zusatzteile einer Art. */
@@ -54,6 +55,7 @@ public class TravelerRenderer extends HumanoidMobRenderer<TravelerEntity, Citize
         state.working = false;
         state.hammer = false;
         state.ready = 0.0f;
+        SkinReliefLayer.dress(state);
     }
 
     @Override

@@ -68,4 +68,5 @@ jeder Richtung, Drohgesten, Siegerpose. Reihenfolge: neue Waffen → nichts stec
    `BountyHunters`. Tests: `WarPlanGameTests`, `RealmTroopGameTests`. Vorführung: `krieg`.
 5. **Kriegshunde und Wachhunde** (`WarHoundEntity`), **Streitwagen** (`WarChariotEntity`: Lenker und Schütze steigen im ersten Tick auf, `Drive` fährt ohne Wegfindung nach der Höhenkarte; Modell `tools/entitygen/models/war_chariot.py`; der Lenker trägt die Bewegungen
    `reins`, sein Aussehen kommt aus `TroopLook.driver`), eigene **Klänge** (`tools/audio/truppen_sounds.py`: Trommel, vier Hornsignale, Klingen, Schilde, Wagen). Alles in Vorschau 1.
-6. **Noch offen:** 3D-Haut für die Bürger, danach alles für Bedrock. Nur eine Kampfart neu rechnen (Minuten statt einer halben Stunde): `truppen_export.run(TEX, RES, only=("reins",))`; `times.json` schreibt nur der volle Lauf.
+   **Ausprobieren ohne Macht:** `/kaw krieg rat|lager|angriff|weiter|stop` (`WarCommand`, nur mit Cheats). Bürger, Dorfbewohner und Reisende haben jetzt auch die 3D-Haut (`ReliefState`, `SkinReliefLayer.dress`; Vorführung `leute`).
+6. **Noch offen:** danach alles für Bedrock. Nur eine Kampfart neu rechnen (Minuten statt einer halben Stunde): `truppen_export.run(TEX, RES, only=("reins",))`; `times.json` schreibt nur der volle Lauf.

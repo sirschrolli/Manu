@@ -149,6 +149,7 @@ final class Showcase {
                 case "truppen_schlacht" -> RealmTroopShowcase.battle(steps);
                 case "hunde" -> RealmTroopShowcase.hounds(steps);
                 case "wagen" -> RealmTroopShowcase.chariots(steps);
+                case "leute" -> RealmTroopShowcase.folk(steps);
                 case "film_lager", "film_marsch", "film_plan", "film_getuemmel", "film_reiter", "film_hunde", "film_wagen" -> WarFilmShowcase.scene(steps, scene);
                 case "krieg" -> WarPlanShowcase.war(steps);
                 case "rat" -> WarPlanShowcase.council(steps);

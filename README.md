@@ -23,7 +23,8 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 > **Geplante Kriege:** Wirst du den Reichen zu mächtig, leihen sie einander Truppen, sperren den Handel und setzen ein **Kopfgeld** aus; dann tagt der
 > **Rat der Herrscher** (belausche oder sprenge ihn), **Späher** umkreisen deine Siedlung (einer trägt einen Brief mit dem Plan bei sich), vor der
 > Stadt entsteht ein **Heerlager** (verbrenne die Vorräte), und im Morgengrauen greifen **150 bis 240 Krieger** in Kolonnen aus mehreren Richtungen an.
-> Auch deine Soldaten, die Banditen und Piraten haben jetzt aus der Nähe eine **3D-Haut**.
+> Mit Cheats lässt sich ein Krieg sofort ausprobieren: `/kaw krieg rat`, `lager`, `angriff`, `weiter` oder `stop` (du brauchst eine Siedlung mit Banner).
+> Auch deine Soldaten und Bürger, die Dorfbewohner, Banditen und Piraten haben jetzt aus der Nähe eine **3D-Haut**.
 
 > **1.1.4 – Mimiken nur in Bauwerken, Soldaten gegen Creeper.** Gewünscht: „Die Mimiks spawnen nicht nur in Strukturen, obwohl sie nur in
 > Strukturen spawnen sollen, damit es nicht so auffällt.“ Mitten in einer Höhle steht jetzt **keine Mimik** mehr. Sie lauert nur noch in

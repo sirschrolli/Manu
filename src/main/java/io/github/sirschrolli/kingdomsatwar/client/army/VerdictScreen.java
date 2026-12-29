@@ -166,7 +166,8 @@ public class VerdictScreen extends Screen implements UiTheme.ParchmentStyle {
             ArmyWidgets.header(g, this.font, x0, y0, banner, this.title.copy().withStyle(ChatFormatting.BOLD), Component.literal(realm.shortName().getString()), null, true);
             ArmyWidgets.portrait(g, x0 + PORTRAIT_X, y0 + PORTRAIT_Y);
             if (this.minecraft.level != null && this.minecraft.level.getEntity(this.view.lord()) instanceof RealmLordEntity lord) {
-                InventoryScreen.extractEntityInInventoryFollowsMouse(g, x0 + PORTRAIT_X + 4, y0 + PORTRAIT_Y + 4, x0 + PORTRAIT_X + 64, y0 + PORTRAIT_Y + 92, 34, 0.18f,
+                // (er kniet: Sein Leib füllt den Rahmen, der Kopf steht im oberen Drittel)
+                InventoryScreen.extractEntityInInventoryFollowsMouse(g, x0 + PORTRAIT_X + 4, y0 + PORTRAIT_Y + 4, x0 + PORTRAIT_X + 64, y0 + PORTRAIT_Y + 92, 42, -0.14f,
                         mouseX, mouseY, lord);
             }
             Parchment.item(g, banner, x0 + PORTRAIT_X + 18, y0 + PORTRAIT_Y + 102, 2.0f);

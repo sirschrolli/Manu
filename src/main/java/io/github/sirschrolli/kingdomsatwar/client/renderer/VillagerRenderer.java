@@ -19,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 public class VillagerRenderer extends HumanoidMobRenderer<VillagerEntity, CitizenRenderState, CitizenModel> {
     public VillagerRenderer(EntityRendererProvider.Context context) {
         super(context, new CitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)), 0.5f);
+        this.addLayer(new SkinReliefLayer<>(this));
         // die Vampire der Vampirdörfer: rot glühende Augen, auch in finsterer Nacht
         this.addLayer(new io.github.sirschrolli.kingdomsatwar.client.renderer.monster.GlowLayer<>(this,
                 state -> state.glow == null ? null : net.minecraft.client.renderer.rendertype.RenderTypes.eyes(state.glow)));
@@ -60,6 +61,7 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerEntity, Citize
         state.hammer = profession.hammer();
         state.ready = Anim.follow(villager, 0,
                 state.working && state.hammer ? 1.0f : 0.0f, state.ageInTicks, 5.0f);
+        SkinReliefLayer.dress(state);
     }
 
     @Override
