@@ -457,33 +457,33 @@ every(20, () => {
 every(200, () => void (rules().raids !== false && hunt()), "Kopfgeldjäger");
 
 // ------------------------------------------------------------------------------------------------ Für den Spielleiter und Proben
-const NOTE = (key, ...args) => t(`command.kingdomsatwar.${key}`, ...args), HOMELESS = "raid.no_town", GREAT = ["eisenmark", "rabenstein", "dornfels", "silberau"], MEN = 160;
+const NOTE = key => t(`command.kingdomsatwar.war.${key}`), HOMELESS = t("command.kingdomsatwar.raid.no_town"), GREAT = ["eisenmark", "rabenstein", "dornfels", "silberau"], MEN = 160;
 /** Beginnt einen Krieg gegen die Siedlung des Spielers, gleich in dieser Stufe (Java: /kaw krieg rat | lager | angriff). Gibt zurück, was dabei herauskam. */
 export function start(player, stage) {
   const town = ownTownOf(player.id);
-  if (!town?.up || town.dim !== OVER) return NOTE(HOMELESS);
-  if (against(town.id)) return NOTE("war.running");
+  if (!town?.up || town.dim !== OVER) return HOMELESS;
+  if (against(town.id)) return t("kaw.war.admin.plan.running");
   // wer mitmacht: die verfeindeten Reiche, dazu so viele der vier großen, dass es drei sind (sie erklären den Krieg)
   const allies = hostileTo(player.id).slice(0, 3).map(realm => realm.id);
   for (const id of GREAT) if (allies.length < 3 && !allies.includes(id) && !isConquered(id) && !isLordless(id) && realmOf(id)) makeEnemy(id, player.id), allies.push(id);
-  if (!allies.length) return NOTE("raid.conquered");
+  if (!allies.length) return t("command.kingdomsatwar.raid.conquered");
   if (stage === "council") call(player, town, Math.max(COUNCIL + 40, threatOf(player, town)));
   else force(player.id, town, allies, stage, MEN);
-  return NOTE(`war.${stage}`);
+  return NOTE(stage);
 }
 /** Der Krieg gegen die eigene Siedlung kommt sofort in die nächste Stufe. */
 export function next(player) {
   const town = ownTownOf(player.id), war = town && against(town.id);
-  if (!war) return NOTE(town ? "war.none" : HOMELESS);
+  if (!war) return town ? NOTE("none") : HOMELESS;
   hurry(war);
-  return NOTE("war.next");
+  return NOTE("next");
 }
 /** Alle geplanten Kriege sind abgesagt: Die Krieger verschwinden, die Lager werden abgebrochen. */
 export function callOff() {
   [...wars()].forEach(dismiss);
   Object.assign(book$(), { quiet: {}, bounty: {}, hunted: {} });
   save();
-  return NOTE("war.stopped");
+  return NOTE("stopped");
 }
 /** Ein Krieg gegen diese Siedlung, gleich in dieser Stufe. */
 export function force(player, town, allies, stage, total) {

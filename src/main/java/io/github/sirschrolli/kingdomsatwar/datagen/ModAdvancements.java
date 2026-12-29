@@ -494,7 +494,7 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("kingdoms/war_camp", "kingdoms/war_letter", vanilla(Items.CAMPFIRE)).goal().when("camp", p -> granted())
                 .text("Night Without Sleep", "Schlaflose Nacht", "Raze an army camp before the attack begins", "Schleif ein Heerlager, bevor der Angriff beginnt");
         node("kingdoms/war_won", "kingdoms/war_letter", vanilla(Items.DIAMOND_SWORD)).challenge().when("won", p -> granted())
-                .text("They Shall Not Pass", "Hier kommt keiner durch", "Beat back a planned war of the realms", "Wehre einen geplanten Krieg der Reiche ab");
+                .text("They Shall Not Pass", "Kein Schritt weiter", "Beat back a planned war of the realms", "Wehre einen geplanten Krieg der Reiche ab");
         node("kingdoms/realm_castle", "kingdoms/realm_warrior", vanilla(Items.STONE_BRICKS)).when("castle", p -> p.visit("realm_castle"))
                 .text("At the Castle Gates", "Vor den Burgtoren", "Find the castle of a foreign realm", "Finde die Burg eines fremden Reiches");
         node("kingdoms/realm_lord", "kingdoms/realm_castle", ModItems.GEMSTONE_CROWN).challenge()

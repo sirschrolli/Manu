@@ -9,10 +9,14 @@ unwiederbringlich fort. Darum hält jede ausgelieferte Fassung hier fest, was es
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
 STORE = Path(__file__).with_name("kaw") / "ids.json"
+#: Was mit Absicht fort ist: Die Krieger der Reiche tragen seit 1.0.16 (Java 2.0) andere Eigenschaften. Die alten sagten nur, wie einer aussieht; das wird neu bestimmt, und in den
+#: Büchern der Welt steht davon nichts (geprüft: tests/lang/umzug.js, „die Krieger der Reiche“).
+DROPPED = re.compile(r"kingdomsatwar:realm_\w+ kingdomsatwar:(hands|livery|look|poses|rest)")
 
 
 def load(file):
@@ -67,7 +71,7 @@ def missing(bp: Path) -> list:
         if id not in new["entities"]:
             out.append(f"entities: {id} gab es in {old['version']}, jetzt nicht mehr")
             continue
-        out += [f"entities: {id}: Eigenschaft {name} fehlt" for name in properties if name not in new["entities"][id]]
+        out += [f"entities: {id}: Eigenschaft {name} fehlt" for name in properties if name not in new["entities"][id] and not DROPPED.fullmatch(f"{id} {name}")]
     return out
 
 
