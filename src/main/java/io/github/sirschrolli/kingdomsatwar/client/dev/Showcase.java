@@ -221,6 +221,7 @@ final class Showcase {
                 case "castleworld" -> CastleShowcase.castleWorld(steps);
                 case "conquest" -> CastleShowcase.conquest(steps);
                 case "burgkampf" -> CastleFightShowcase.fight(steps);
+                case "thronsaal" -> CastleFightShowcase.halls(steps);
                 case "crystals" -> HeroShowcase.crystals(steps);
                 case "character" -> HeroShowcase.character(steps);
                 case "vampir" -> VampireShowcase.vampire(steps);

@@ -42,6 +42,36 @@ final class CastleFightShowcase {
         int seen;
     }
 
+    /** {@code thronsaal}: Jeder der vier großen Herrscher auf seinem Thron, neben ihm der Gesandte. */
+    static void halls(Deque<Step> steps) {
+        steps.add(Step.hud(false));
+        steps.add(Step.command("difficulty normal"));
+        steps.add(Step.command("gamemode creative"));
+        steps.add(Step.once(minecraft -> minecraft.options.renderDistance().set(6)));
+        steps.add(Step.command("time set 6000"));
+        steps.add(Step.command("gamerule doDaylightCycle false"));
+        steps.add(Step.command("weather clear"));
+        for (Realm realm : Realm.values()) {
+            Court court = new Court();
+            steps.add(Step.server(level -> CastleShowcase.generate(level, realm, court.c)));
+            steps.add(Step.until(() -> court.c[3] != 0, 6000));
+            steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(String.format(Locale.ROOT,
+                    "tp @s %.2f %.2f %.2f", court.c[0], court.c[2] + 9.0, court.c[1]))));
+            steps.add(Step.waitTicks(100));
+            steps.add(Step.waitForChunks(1500));
+            steps.add(Step.server(level -> find(level, realm, court)));
+            steps.add(Step.waitTicks(10));
+            double[][] views = {{5.6, 0.6, 0.0, 1.1}, {5.0, -1.9, -0.2, 0.9}, {4.2, 2.6, 0.1, 1.3}};
+            for (int i = 0; i < views.length; i++) {
+                double[] v = views[i];
+                steps.add(Step.once(minecraft -> look(minecraft, court.seat.add(court.south.scale(v[0])).add(court.south.z * v[1], -0.9 + v[2], -court.south.x * v[1]),
+                        court.seat.add(court.south.z * 0.9, v[3], -court.south.x * 0.9))));
+                steps.add(Step.waitTicks(i == 0 ? 120 : 40));
+                steps.add(Step.screenshot("thronsaal_" + realm.id() + "_" + i));
+            }
+        }
+    }
+
     static void fight(Deque<Step> steps) {
         steps.add(Step.hud(false));
         steps.add(Step.command("difficulty normal"));
