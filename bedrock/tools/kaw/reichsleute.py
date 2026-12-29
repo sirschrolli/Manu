@@ -3,7 +3,8 @@
 daraus Geometrie und Animationen für Bedrock.
 
 - In der .moves-Datei steht je Bild (vierzig in der Sekunde) die ganze Haltung: die Drehung jedes gesteuerten Knochens, nicht der Unterschied zu seiner Ruhe.
-  Darum haben diese Knochen in der Geometrie keine eigene Drehung, und es läuft immer genau eine Bewegung (oder zwei, die ineinander übergehen).
+  Bedrock mischt zwei Bewegungen, indem es ihre Winkel zusammenzählt; bei großen Winkeln käme dazwischen Unsinn heraus. Darum hängt jeder gesteuerte Knochen an
+  einem Halter („arm_r_0“), der seine Drehung im Stand schon hat, und in der Bewegung steht nur, was davon abweicht (`stance`, `rigged`).
 - Umhang, Haar und Bart rechnet das Java-Spiel beim Zeichnen. Hier schwingen sie schon in der Bewegung: Der Stoff wird dafür einmal durchgerechnet
   (`bake`, dieselbe Rechnung wie RulerAnimator.swing), bei Schleifen so lange, bis er sich wiederholt.
 - Schlüsselbilder stehen nur dort, wo die Gerade dazwischen mehr als `TURN` Grad (Stoff: `SWAY`) neben der wirklichen Drehung läge."""
@@ -166,7 +167,12 @@ def turning(t, m, limit):
         return None if out == [0, 0, 0] else out
     e = angles(m)
     keep = _thin(t, len(m), lambda a, b, f: apart(turned(e[a] + (e[b] - e[a]) * f), m[a + 1:b]) / limit)
-    return {_stamp(t[i]): [rnd(v, 1) for v in np.degrees(e[i])] for i in keep}
+    out = {_stamp(t[i]): [rnd(v, 1) for v in np.degrees(e[i])] for i in keep}
+    # Hat er sich dabei einmal um sich selbst gedreht, steht er am Ende bei 360 Grad: dieselbe Haltung, aber beim Übergang in die nächste drehte er sich zurück
+    last = angles(m[-1:])[0]
+    if np.degrees(np.abs(e[-1] - last)).max() > 90:
+        out[_stamp(t[-1])] = {"pre": out[_stamp(t[-1])], "post": [rnd(v, 1) for v in np.degrees(last)]}
+    return out
 
 
 def moving(t, v, limit=SHIFT):
@@ -265,24 +271,44 @@ def bake(motion, clip, chains):
 
 
 # ------------------------------------------------------------------------------------------- Heraus
+#: Bewegungen, bei denen er weitergeht: oben die Deckung, unten der Gang (RulerAnimator.guards, overlay)
+GUARDS = re.compile(r"wall|parade|abwehr|stemmt|laedt|schildwall|trommelt.*|spannt.*")
+LEGS = re.compile(r"hips|thigh.*|shin.*|foot.*|skirt.*|tasset.*")
 
 
-def geometry(name, parts, size, motion, chains):
-    """Das Modell: Gesteuerte Knochen und wehende Glieder stehen ohne eigene Drehung darin, die bekommen sie aus der Bewegung."""
-    free = {bone for bone, _, _ in motion.bones} | {bone for _, _, links, _ in chains for bone, _ in links}
-    return rig.geometry(name, [{**p, "rot": [0, 0, 0]} if p["name"] in free else p for p in parts], size)[0]
+def stance(motion, clip="steht") -> dict:
+    """Die Drehung im Stand, für jeden gesteuerten Knochen und jedes wehende Glied."""
+    out = {name: motion.clips[clip].turn[name][0] for name, _, _ in motion.bones}
+    out.update({bone: turned(np.radians([rx, ry, rz]))[0] for _, _, links, _ in motion.chains for bone, (_, _, _, rx, ry, rz, _) in links})
+    return out
 
 
-def animation(motion, clip, chains):
-    t, bones = np.linspace(0, clip.seconds, clip.frames), {}
+def rigged(parts, rest) -> list:
+    """Die Teile eines Modells (wie in javageo.parts), bereit für die Bewegungen: Vor jedem Knochen aus `rest` steht sein Halter."""
+    out = []
+    for p in parts:
+        if p["name"] in rest:
+            out.append({**p, "name": p["name"] + "_0", "rot": list(angles(rest[p["name"]][None])[0]), "cubes": []})
+            out.append({**p, "parent": p["name"] + "_0", "at": [0, 0, 0], "rot": [0, 0, 0]})
+        else:
+            out.append(p)
+    return out
+
+
+def animation(motion, clip, rest, chains=None, only=None) -> dict:
+    """Eine Bewegung für Bedrock. `chains`: diese wehenden Ketten rechnen (sonst alle); `only(knochen)`: nur diese Knochen."""
+    t, bones, chains = np.linspace(0, clip.seconds, clip.frames), {}, motion.chains if chains is None else chains
 
     def put(bone, channel, value):
         if value is not None:
             bones.setdefault(bone, {})[channel] = value
     for name, _, _ in motion.bones:
-        put(name, "rotation", turning(t, clip.turn[name], TURN))
+        if only and not only(name):
+            continue
+        put(name, "rotation", turning(t, rest[name].T @ clip.turn[name], TURN))
         if name in clip.shift:
-            put(name, "position", moving(t, clip.shift[name]))
+            put(name + "_0", "position", moving(t, clip.shift[name]))
     for bone, m in bake(motion, clip, chains).items():
-        put(bone, "rotation", turning(t, m, SWAY))
-    return {**({"loop": True} if clip.loop else {}), "animation_length": rnd(clip.seconds, 3), "bones": bones}
+        if not only or only(bone):
+            put(bone, "rotation", turning(t, rest[bone].T @ m, SWAY))
+    return {**({"loop": True} if clip.loop else {"loop": "hold_on_last_frame"}), "animation_length": rnd(clip.seconds, 3), "bones": bones}

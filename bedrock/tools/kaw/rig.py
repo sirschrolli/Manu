@@ -22,8 +22,8 @@ def vec(*v, n=3):
 # ------------------------------------------------------------------------------------------- Geometrie
 
 
-def cube(raw, pivot, size):
-    """Ein Quader. Wo die Textur wie gewohnt abgewickelt ist, genügt ihre Ecke; sonst steht jede Seite einzeln da."""
+def cube(raw, pivot, size, single=False):
+    """Ein Quader. Wo die Textur wie gewohnt abgewickelt ist, genügt ihre Ecke; sonst (und mit `single` immer) steht jede Seite einzeln da."""
     tw, th = size
     lo, hi = np.array(raw["min"], float), np.array(raw["max"], float)
     w, h, d = hi - lo
@@ -75,7 +75,7 @@ def cube(raw, pivot, size):
         return v[0, 3], v[0, 4]
 
     whole = all(abs(x - round(x)) < EPS for x in (w, h, d))
-    if len(faces) == 6 and whole and even:          # (bei krummen Maßen rundet Bedrock die Abwicklung ab – dann lieber jede Seite einzeln)
+    if len(faces) == 6 and whole and even and not single:          # (bei krummen Maßen rundet Bedrock die Abwicklung ab – dann lieber jede Seite einzeln)
         (ul, vt), (ur, vb) = at("z-", x=0, y=0), at("z-", x=1, y=1)
         mirror = ul > ur + EPS
         u0, v0 = min(ul, ur) - d, vt - d
