@@ -7,6 +7,7 @@ import json
 import re
 
 from . import bounty, chainleash
+from .reichskleider import save
 from .javaleben import Leben
 
 STEP = 59
@@ -472,7 +473,45 @@ def props(ctx) -> None:
     ctx.write("bp", "entities/thrown_scythe.json", prop("thrown_scythe", (0.4, 0.4), ("inanimate",), 1, UNTOUCHABLE))
 
 
+#: Wie die Herrscher in ihren Fenstern aussehen: Gestalt -> Eigenschaften (die vier großen; bei den kleineren irgendeiner ihrer Art)
+FACES = {"harald": {}, "morwen": {}, "kasimir": {}, "ansgar": {}, "knight": {"gesicht": 1, "haar": 0, "bart": 1, "rang": 2, "satz": 1, "wappen": 5}, "brute": {"gesicht": 1, "haar": 1, "bart": 2, "rang": 1, "satz": 3, "wappen": 8},
+         "fencer": {"gesicht": 1, "haar": 3, "bart": 0, "rang": 3, "satz": 0, "wappen": 11}, "fox": {"gesicht": 0, "haar": 1, "bart": 1, "rang": 2, "satz": 2, "wappen": 14}}
+
+
+def portraits(ctx) -> None:
+    """Zwei Bilder je Gestalt, gezeichnet wie auf dem Gerät: wie er kniet (Fenster des Urteils) und sein Gesicht (Kerkerbuch)."""
+    import sys
+    from pathlib import Path
+
+    import numpy as np
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    import wesen_schau as schau
+    pack = schau.Pack(ctx.rp.parent)
+    clips = json.loads(re.search(r"export const LORDS = (\{.*?\});\n", (ctx.bp / "scripts/data/reiche.js").read_text(encoding="utf-8"), re.S)[1])
+    for number, (name, traits) in enumerate(FACES.items()):
+        for picture, clip, time, size, view, part in (("bogen/figur/herrscher", "kniet", 0.5, (296, 432), schau.camera(24, 8), None), ("wanted/herrscher", "", 0.5, (96, 96), schau.camera(18, 6), "head")):
+            device = schau.Device(pack, "realm_lord", {"gestalt": number, "zug": clips[name]["clips"][clip][0] if clip else 0, **traits})
+            for _ in range(round(time * 20)):
+                device.step()
+            layers = device.layers()
+            low, high = schau.extent(layers, view)
+            if part:                                                       # nur der Kopf: oben die Mitte
+                wide = (high[1] - low[1]) * 0.24
+                top = high[1] - (high[1] - low[1]) * 0.005
+                center, scale = np.array([(low[0] + high[0]) / 2, top - wide / 2]), min(size) / wide
+            else:
+                center, scale = (low + high) / 2, min(size[0] / (high[0] - low[0]), size[1] / (high[1] - low[1])) * 0.96
+            shots = []
+            for ground in ((0, 0, 0), (255, 255, 255)):                    # auf Schwarz und auf Weiß: Daraus folgt, was durchsichtig ist
+                schau.GROUND = ground
+                shots.append(np.asarray(schau.paint(layers, view, size, scale, center), dtype=np.float32)[..., :3])
+            alpha = 1 - (shots[1] - shots[0]).mean(axis=-1) / 255
+            color = np.where(alpha[..., None] > 0.02, shots[0] / np.maximum(alpha[..., None], 0.02), 0)
+            save(ctx, f"textures/kaw/gui/{picture}_{name}", np.dstack([color.clip(0, 255), alpha.clip(0, 1) * 255]).round().astype(np.uint8), 255)
+
+
 def run(ctx):
     fight(ctx)
     lord(ctx)
     props(ctx)
+    portraits(ctx)

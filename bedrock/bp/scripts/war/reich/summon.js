@@ -44,7 +44,7 @@ export const RulerEntities = { WAR_RAVEN: () => (raven ??= new EntityType("war_r
 export class RavenEntity extends Mob {
   static own = true;
   _entered() {
-    this.setNoGravity(true);
+    this._light = true;                                                    // (Schwere kennt sein Wesen gar nicht)
     this.e.setProperty("kingdomsatwar:poses", 1);
   }
   isFlying() {

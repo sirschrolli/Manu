@@ -208,9 +208,29 @@ def jail(ctx) -> Board:
     return b
 
 
+def verdict(ctx) -> Board:
+    """Das Urteil über einen besiegten Herrscher (VerdictScreen): links kniet er im Bilderrahmen, darunter sein Wappen; rechts drei Karten, ein Klick ist das Urteil."""
+    b, x, w = Board("urteil", "§e§1", parchment(ctx)), 106, 283
+    b.head("textures/kaw/item/shackles", right=None)
+    b.pasted(boards_war.canvas(ctx, 84, 118), 12, 33)
+    b.put(b.cell("figur", 12, 33, 84, 118, b.art(74, 108, 5, 5, 2)))
+    b.picture("wappen", 38, 160, 32, 32)
+    b.words("wer", x, 34, w, lines=1)
+    b.words("reich", x, 45, w, color=MUTED, lines=1)
+    b.line(x, 57, w)
+    for i, (name, picture) in enumerate((("pardon", "textures/items/book_writable"), ("depose", "textures/items/gold_helmet"), ("capture", "textures/kaw/item/shackles"))):
+        y = 62 + 50 * i
+        b.card(x, y, w, 46)
+        b.put(b.fixed(f"zeichen_{name}", picture, 16, 16, x + 6, y + 6, 3))
+        b.words(f"name_{name}", x + 28, y + 5, w - 34, lines=1)
+        b.words(f"text_{name}", x + 28, y + 16, w - 34, color=MUTED, lines=3, high=30)
+        b.zone(f"tun_{name}", x, y, w, 46, wide=0)
+    return b
+
+
 def every(ctx) -> list:
     crooks(ctx)
-    return [envoy(ctx), tourney(ctx), wanted_board(ctx), poster(ctx), jail(ctx)]
+    return [envoy(ctx), tourney(ctx), wanted_board(ctx), poster(ctx), jail(ctx), verdict(ctx)]
 
 
 __all__ = ["every", "BAD", "INK", "STILL", "flat"]

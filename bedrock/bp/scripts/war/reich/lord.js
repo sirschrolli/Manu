@@ -95,7 +95,8 @@ export class Lord extends RealmLordEntity {
   /** Beute und Ehre, obwohl er lebt. */
   dropAllDeathLoot(level, source) {
     const by = source.by?.e?.isValid ? source.by.e : undefined, player = playerBy(this.victor$);
-    act(() => spoils.forEach(fn => fn(this.f, player, by)));
+    // (jedes für sich, einen Augenblick später: Was dabei schiefgeht, hält ihn nicht davon ab zu knien)
+    spoils.forEach(fn => soon(() => this.e.isValid && fn(this.f, player, by), "Beute des Herrschers"));
   }
   setLeashedTo(holder) {
     this._lead = holder.id;
@@ -174,8 +175,8 @@ export class Lord extends RealmLordEntity {
   _asleep() {
     if (this.f.target || ![RealmLordEntity.FREE, RealmLordEntity.JAILED].includes(this.fate()) || this.move && !this.move.loop() || this._dying) return false;
     const now = system.currentTick;
-    if (now >= (this._look ?? 0)) {
-      this._look = now + 20;
+    if (now >= (this._peer ?? 0)) {
+      this._peer = now + 20;
       this._watched = everyone().some(p => p.isValid && p.dimension.id === this.e.dimension.id && dist(p.location, this.e.location) < SEEN);
     }
     return !this._watched;
@@ -243,6 +244,9 @@ export class Lord extends RealmLordEntity {
     return best;
   }
 
+  /** (seine Leiste: realm/lordbar.js) */
+  tickBar() {}
+
   // ------------------------------------------------------------------------------------------------ Boden und Treffer
   ground(at) {
     const y = groundY(this.e.dimension, { x: at.x, y: at.y + 0.5, z: at.z }, 1.2, 8);
@@ -264,7 +268,7 @@ export class Lord extends RealmLordEntity {
     let most = angle;
     const f = this.forward();
     stands(other, at => {
-      const d = this.toward(at);
+      const d = this.toward(Vec3.of(at));
       most = Math.max(most, Math.acos(Mth.clamp(f.x * d.x + f.z * d.z, -1, 1)) * Mth.RAD_TO_DEG);
       return true;
     });

@@ -22,6 +22,7 @@ import { blocking as ownShield } from "../../gear/shields.js";
 import { fighterOf } from "../fighter.js";
 import { go, halt, pace } from "../march.js";
 import { scene } from "../scene.js";
+import { ownerId } from "../../core/owner.js";
 import { kindOf, outOfPlay } from "../sides.js";
 import { AABB, AttributeInstance, BlockPos, DamageSource, Mth, SynchedEntityData, Vec3, luck } from "./mc.js";
 
@@ -395,10 +396,10 @@ export class Entity {
     return this;
   }
   getYRot() {
-    return this._look().yaw;
+    return this._look()._yaw;
   }
   getXRot() {
-    return this._look().pitch;
+    return this._look()._pitch;
   }
   setYRot(yaw) {
     this._look();
@@ -821,6 +822,11 @@ export class Mob extends LivingEntity {
     return wrap(fighterOf(this.e)?.target ?? this.e.target);
   }
   setTarget() {}
+  /** Gehört es jemandem? */
+  getOwnerReference() {
+    const id = ownerId(this.e);
+    return id ? { getUUID: () => id } : null;
+  }
   setPersistenceRequired() {}
   setAggressive() {}
   setItemSlot() {}

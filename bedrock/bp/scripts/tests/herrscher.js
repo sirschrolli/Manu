@@ -45,6 +45,7 @@ probe("Herrscher: Attacken", async ({ ok, equal, player, dimension, at, wait }) 
     const life = { barony: 1200, county: 1600, march: 1800, principality: 2000, duchy: 2400, kingdom: 3000 }[realm.kind] * 1.25 * (realm.strength === "stalwart" ? 1.25 : 1);
     equal(Math.round(fullLife(f)), Math.round(life), `${realm.id}: Leben`);
     equal([stats(f).armor, stats(f).tough, share(f)], [12, 4, 1], `${realm.id}: Rüstung und Anteil`);
+    await wait(2);
     equal(entity.getProperty("kingdomsatwar:gestalt"), look.ordinal(), `${realm.id}: Gestalt`);
     for (const phase of [1, 2]) {
       brain.forcePhase(phase);
@@ -58,7 +59,6 @@ probe("Herrscher: Attacken", async ({ ok, equal, player, dimension, at, wait }) 
         f.target = me;
         await wait(3);
         taken.length = 0;
-        brain._set = undefined;
         brain.setYRot(90);
         brain.start(level, attack);
         const name = attack.clip(), long = brain.move.length(), began = system.currentTick;
@@ -73,10 +73,10 @@ probe("Herrscher: Attacken", async ({ ok, equal, player, dimension, at, wait }) 
         brain.interrupt(0);
       }
     }
-    equal(wrong, [], `${look.id()}: Attacken`);
+    equal(wrong.slice(0, 6), [], `${look.id()}: Attacken`);
     const missed = Object.entries(hits).filter(([, n]) => n === "-").map(([name]) => name);
     console.warn(`[KAW] ${look.id()} (${realm.kind}): ${Object.entries(hits).map(([k, v]) => `${k} ${v}`).join(", ")}`);
-    ok(missed.length < Object.keys(hits).length * 0.4, `${look.id()}: trifft zu selten (${missed})`);
+    ok(missed.length < Object.keys(hits).length * 0.4, `${look.id()}: trifft zu selten (${missed.length} von ${Object.keys(hits).length})`);
     vanish(f);
     await wait(5);
   }
