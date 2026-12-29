@@ -1,699 +1,247 @@
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/VerdictScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/VerdictScreen.java
-index f31b9c6c..76fe0cbe 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/VerdictScreen.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/VerdictScreen.java
-@@ -166,7 +166,8 @@ public class VerdictScreen extends Screen implements UiTheme.ParchmentStyle {
-             ArmyWidgets.header(g, this.font, x0, y0, banner, this.title.copy().withStyle(ChatFormatting.BOLD), Component.literal(realm.shortName().getString()), null, true);
-             ArmyWidgets.portrait(g, x0 + PORTRAIT_X, y0 + PORTRAIT_Y);
-             if (this.minecraft.level != null && this.minecraft.level.getEntity(this.view.lord()) instanceof RealmLordEntity lord) {
--                InventoryScreen.extractEntityInInventoryFollowsMouse(g, x0 + PORTRAIT_X + 4, y0 + PORTRAIT_Y + 4, x0 + PORTRAIT_X + 64, y0 + PORTRAIT_Y + 92, 34, 0.18f,
-+                // (er kniet: Sein Leib füllt den Rahmen, der Kopf steht im oberen Drittel)
-+                InventoryScreen.extractEntityInInventoryFollowsMouse(g, x0 + PORTRAIT_X + 4, y0 + PORTRAIT_Y + 4, x0 + PORTRAIT_X + 64, y0 + PORTRAIT_Y + 92, 42, -0.14f,
-                         mouseX, mouseY, lord);
-             }
-             Parchment.item(g, banner, x0 + PORTRAIT_X + 18, y0 + PORTRAIT_Y + 102, 2.0f);
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/curse/PriestRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/curse/PriestRenderer.java
-index 4a95f344..b901663d 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/curse/PriestRenderer.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/curse/PriestRenderer.java
-@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.client.model.CitizenModel;
- import io.github.sirschrolli.kingdomsatwar.client.model.ModModelLayers;
- import io.github.sirschrolli.kingdomsatwar.client.model.creature.Anim;
- import io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderState;
-+import io.github.sirschrolli.kingdomsatwar.client.renderer.SkinReliefLayer;
- import io.github.sirschrolli.kingdomsatwar.curse.PriestEntity;
- import net.minecraft.client.renderer.entity.EntityRendererProvider;
- import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
-@@ -17,6 +18,7 @@ import net.minecraft.resources.Identifier;
- public class PriestRenderer extends HumanoidMobRenderer<PriestEntity, CitizenRenderState, CitizenModel> {
-     public PriestRenderer(EntityRendererProvider.Context context) {
-         super(context, new CitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)), 0.5f);
-+        this.addLayer(new SkinReliefLayer<>(this));
-     }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java
+index 5324f334..b36d0bf0 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java
+@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.realm;
+ import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
++import io.github.sirschrolli.kingdomsatwar.war.Muster;
+ import io.github.sirschrolli.kingdomsatwar.war.Realm;
+ import io.github.sirschrolli.kingdomsatwar.war.RealmState;
+ import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
+@@ -125,18 +126,16 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
+     private long fireArrows;
+     /** Er kundschaftet nur (nicht gespeichert: Nach dem Laden kämpft er wie jeder andere). */
+     private boolean spying;
++    /** Seit wann es die Krieger so gibt (steht in der Welt; fehlt die Zahl, stammt er aus der Zeit vor 2.0). */
++    private static final int ERA = 2;
++    private boolean fromBefore;
+     /** Für Tests: nur wer so nah ist, wird getroffen – sonst träfe er die Nachbartests. */
+     private double confine = Double.MAX_VALUE;
  
-     @Override
-@@ -36,6 +38,7 @@ public class PriestRenderer extends HumanoidMobRenderer<PriestEntity, CitizenRen
-         float walk = Math.min(1.0f, state.walkAnimationSpeed * 2.5f);
-         state.blessing = Anim.follow(priest, 0, priest.isBlessing() ? 1.0f : 0.0f, state.ageInTicks, 6.0f);
-         state.folded = Anim.follow(priest, 1, priest.isBlessing() ? 0.0f : 1.0f - walk, state.ageInTicks, 5.0f);
-+        SkinReliefLayer.dress(state);
-     }
- 
-     @Override
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java
-index 404640f1..494ee92c 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java
-@@ -113,6 +113,44 @@ final class RealmTroopShowcase {
+     public RealmWarriorEntity(EntityType<? extends RealmWarriorEntity> type, Level level, WarriorRole role) {
+         super(type, level);
+         this.role = role;
+-        this.setBase(Attributes.MAX_HEALTH, role.health());
+-        this.setBase(Attributes.ARMOR, role.armor());
+-        this.setBase(Attributes.ARMOR_TOUGHNESS, role.toughness());
+-        this.setBase(Attributes.ATTACK_DAMAGE, role.attack());
+-        this.setBase(Attributes.MOVEMENT_SPEED, role.speed());
+-        this.setBase(Attributes.KNOCKBACK_RESISTANCE, role.knockback());
++        this.stats();
+         this.setHealth(this.getMaxHealth());
+         this.xpReward = role.xp();
+         if (this.navigation instanceof GroundPathNavigation ground) {
+@@ -159,6 +158,29 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
          }
      }
  
-+    /** Bürger und Dorfbewohner mit 3D-Haut: jeder Beruf einmal, von vorn und von hinten. */
-+    static void folk(Deque<Step> steps) {
-+        Stage stage = new Stage();
-+        RulerShowcase.prepare(steps, stage);
-+        for (int set = 0; set < 3; set++) {
-+            int which = set;
-+            steps.add(Step.server(level -> {
-+                RulerShowcase.clear(level, stage);
-+                for (int i = 0; i < 9; i++) {
-+                    Mob one;
-+                    if (which == 0) {
-+                        var professions = io.github.sirschrolli.kingdomsatwar.economy.town.Profession.values();
-+                        var citizen = ModEntities.CITIZEN.get().create(level, EntitySpawnReason.COMMAND);
-+                        citizen.setProfession(professions[i % professions.length]);
-+                        citizen.setVariant(i % 3);
-+                        one = citizen;
-+                    } else {
-+                        var professions = io.github.sirschrolli.kingdomsatwar.entity.villager.VillageProfession.values();
-+                        var villager = ModEntities.VILLAGER.get().create(level, EntitySpawnReason.COMMAND);
-+                        villager.setProfession(professions[(i + (which - 1) * 9) % professions.length]);
-+                        villager.setVariant(i % 3);
-+                        one = villager;
-+                    }
-+                    RulerShowcase.place(level, one, new Vec3(OX + i * 1.35 - 5.4, stage.y, OZ), i % 4 == 3 ? 150.0f : 0.0f, true);
-+                }
-+            }));
-+            for (int i = 0; i < 3; i++) {
-+                double x = (i - 1) * 4.05;
-+                steps.add(RulerShowcase.at(stage, x + 0.4, 1.9, 3.9, x, 1.05, 0.0));
-+                steps.add(Step.waitTicks(i == 0 ? set == 0 ? 60 : 24 : 10));
-+                if (i == 0 && set == 0) {
-+                    steps.add(Step.waitForChunks(800));
-+                }
-+                steps.add(Step.screenshot("leute_" + set + (char) ('a' + i)));
++    /** Leben, Rüstung, Kraft und Tempo nach seiner Rolle. */
++    private void stats() {
++        this.setBase(Attributes.MAX_HEALTH, this.role.health());
++        this.setBase(Attributes.ARMOR, this.role.armor());
++        this.setBase(Attributes.ARMOR_TOUGHNESS, this.role.toughness());
++        this.setBase(Attributes.ATTACK_DAMAGE, this.role.attack());
++        this.setBase(Attributes.MOVEMENT_SPEED, this.role.speed());
++        this.setBase(Attributes.KNOCKBACK_RESISTANCE, this.role.knockback());
++    }
++
++    /**
++     * Er wurde vor 2.0 aufgestellt: Seine Werte von damals stehen in der Welt und gälten sonst für immer. Er bekommt die von heute (verwundet
++     * bleibt verwundet) und macht, sobald er sich regt, auf der Burg vielleicht einem der neuen Krieger Platz ({@link Muster#renew}).
++     */
++    private void refit() {
++        if (this.role != WarriorRole.LORD) {
++            float share = this.getHealth() / Math.max(1.0f, this.getMaxHealth());
++            this.stats();
++            this.setHealth(share >= 0.999f ? this.getMaxHealth() : Math.max(1.0f, share * this.getMaxHealth()));
++        }
++        this.fromBefore = true;
++    }
++
+     private void setBase(Holder<Attribute> attribute, double value) {
+         var instance = this.getAttribute(attribute);
+         if (instance != null) {
+@@ -672,6 +694,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
+     @Override
+     protected void addAdditionalSaveData(ValueOutput output) {
+         super.addAdditionalSaveData(output);
++        output.putInt("Era", this.fromBefore ? 0 : ERA);
+         output.putString("Realm", this.realm().id());
+         output.putInt("Variant", this.variant());
+         output.storeNullable("Pavise", net.minecraft.core.UUIDUtil.CODEC, this.pavise);
+@@ -708,6 +731,9 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
+     @Override
+     protected void readAdditionalSaveData(ValueInput input) {
+         super.readAdditionalSaveData(input);
++        if (input.getIntOr("Era", 0) < ERA) {
++            this.refit();
++        }
+         this.setRealm(Realm.byId(input.getStringOr("Realm", Realm.EISENMARK.id())));
+         this.setVariant(input.getIntOr("Variant", 0));
+         this.pavise = input.read("Pavise", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+@@ -950,6 +976,12 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
+             }
+             return;
+         }
++        if (this.fromBefore) {
++            this.fromBefore = false;
++            if (Muster.renew(level, this)) {
++                return;
 +            }
 +        }
-+    }
-+
-     /** Die Streitwagen: alle vier Gespanne, von allen Seiten, steigend, in voller Fahrt und zerbrochen. */
-     static void chariots(Deque<Step> steps) {
-         Stage stage = new Stage();
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index ba8c65be..d4e9faa9 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -149,6 +149,7 @@ final class Showcase {
-                 case "truppen_schlacht" -> RealmTroopShowcase.battle(steps);
-                 case "hunde" -> RealmTroopShowcase.hounds(steps);
-                 case "wagen" -> RealmTroopShowcase.chariots(steps);
-+                case "leute" -> RealmTroopShowcase.folk(steps);
-                 case "film_lager", "film_marsch", "film_plan", "film_getuemmel", "film_reiter", "film_hunde", "film_wagen" -> WarFilmShowcase.scene(steps, scene);
-                 case "krieg" -> WarPlanShowcase.war(steps);
-                 case "rat" -> WarPlanShowcase.council(steps);
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/model/CitizenModel.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/model/CitizenModel.java
-index 16ec7f75..47f32878 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/model/CitizenModel.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/model/CitizenModel.java
-@@ -1,6 +1,8 @@
- package io.github.sirschrolli.kingdomsatwar.client.model;
- 
- import io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderState;
-+import io.github.sirschrolli.kingdomsatwar.client.renderer.ReliefState;
-+import io.github.sirschrolli.kingdomsatwar.client.renderer.SkinRelief;
- import net.minecraft.client.model.HumanoidModel;
- import net.minecraft.client.model.geom.ModelPart;
- import net.minecraft.client.model.geom.PartPose;
-@@ -68,9 +70,19 @@ public class CitizenModel extends HumanoidModel<CitizenRenderState> {
-     private final ModelPart pack;
-     private final ModelPart kettle;
-     private final ModelPart lantern;
-+    private final ModelPart jacket;
-+    private final ModelPart rightSleeve;
-+    private final ModelPart leftSleeve;
-+    private final ModelPart rightPants;
-+    private final ModelPart leftPants;
- 
-     public CitizenModel(ModelPart root) {
-         super(root);
-+        this.jacket = this.body.getChild("jacket");
-+        this.rightSleeve = this.rightArm.getChild("right_sleeve");
-+        this.leftSleeve = this.leftArm.getChild("left_sleeve");
-+        this.rightPants = this.rightLeg.getChild("right_pants");
-+        this.leftPants = this.leftLeg.getChild("left_pants");
-         this.crown = this.head.getChild("crown");
-         this.brim = this.head.getChild("brim");
-         this.cap = this.head.getChild("cap");
-@@ -149,6 +161,14 @@ public class CitizenModel extends HumanoidModel<CitizenRenderState> {
-     @Override
-     public void setupAnim(CitizenRenderState state) {
-         super.setupAnim(state);
-+        // seit 2.0: Was gerade als Relief hervorsteht, zeichnet SkinReliefLayer – die flache Schicht bleibt dort weg
-+        int raised = state.relief;
-+        this.hat.visible = !ReliefState.raised(raised, SkinRelief.Limb.HEAD);
-+        this.jacket.visible = !ReliefState.raised(raised, SkinRelief.Limb.BODY);
-+        this.rightSleeve.visible = !ReliefState.raised(raised, SkinRelief.Limb.RIGHT_ARM);
-+        this.leftSleeve.visible = !ReliefState.raised(raised, SkinRelief.Limb.LEFT_ARM);
-+        this.rightPants.visible = !ReliefState.raised(raised, SkinRelief.Limb.RIGHT_LEG);
-+        this.leftPants.visible = !ReliefState.raised(raised, SkinRelief.Limb.LEFT_LEG);
-         int p = state.parts;
-         this.brim.visible = (p & BRIM) != 0;
-         this.crown.visible = (p & CROWN) != 0;
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ArchaeologistRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ArchaeologistRenderer.java
-index 22046c01..7cba1d15 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ArchaeologistRenderer.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ArchaeologistRenderer.java
-@@ -17,6 +17,7 @@ public class ArchaeologistRenderer extends HumanoidMobRenderer<Archaeologist, Ci
- 
-     public ArchaeologistRenderer(EntityRendererProvider.Context context) {
-         super(context, new CitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)), 0.5f);
-+        this.addLayer(new SkinReliefLayer<>(this));
-     }
- 
-     @Override
-@@ -33,6 +34,7 @@ public class ArchaeologistRenderer extends HumanoidMobRenderer<Archaeologist, Ci
-         state.working = false;
-         state.hammer = false;
-         state.ready = 0.0f;
-+        SkinReliefLayer.dress(state);
-     }
- 
-     @Override
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/CitizenRenderState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/CitizenRenderState.java
-index 33822f7e..cd4eefbb 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/CitizenRenderState.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/CitizenRenderState.java
-@@ -5,7 +5,7 @@ import net.minecraft.resources.Identifier;
- import org.jspecify.annotations.Nullable;
- 
- /** Was das Modell eines Bürgers oder Dorfbewohners für ein Bild braucht. */
--public class CitizenRenderState extends HumanoidRenderState {
-+public class CitizenRenderState extends HumanoidRenderState implements ReliefState {
-     public @Nullable Identifier texture;
-     /** Ein Vampir aus dem Vampirdorf (seit 2.1): seine Augen glühen rot ({@code null}: keine leuchtenden Augen). */
-     public @Nullable Identifier glow;
-@@ -37,4 +37,16 @@ public class CitizenRenderState extends HumanoidRenderState {
-     public final net.minecraft.client.renderer.item.ItemStackRenderState lacking = new net.minecraft.client.renderer.item.ItemStackRenderState();
-     /** … und darunter „Fehlt: Stein“ ({@code null}: zu weit weg oder nichts fehlt). */
-     public net.minecraft.network.chat.@Nullable Component lackingText;
-+    /** Seit 2.0: Diese Glieder stehen als Relief hervor (Bitmaske, siehe {@link ReliefState}; setzt {@link SkinReliefLayer#dress}). */
-+    public int relief;
-+
-+    @Override
-+    public @Nullable Identifier reliefTexture() {
-+        return this.texture;
-+    }
-+
-+    @Override
-+    public int relief() {
-+        return this.relief;
-+    }
- }
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/CitizenRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/CitizenRenderer.java
-index 74d346b3..c9144b9d 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/CitizenRenderer.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/CitizenRenderer.java
-@@ -37,6 +37,7 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
- 
-     public CitizenRenderer(EntityRendererProvider.Context context) {
-         super(context, new CitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)), 0.5f);
-+        this.addLayer(new SkinReliefLayer<>(this));
-         this.items = context.getItemModelResolver();
-     }
- 
-@@ -93,6 +94,7 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
-             state.lacking.clear();
-             state.lackingText = null;
+         if (this.escortOf != null && this.tickCount % 20 == 7) {
+             this.escortTick(level);
          }
-+        SkinReliefLayer.dress(state);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
+index ecc37a40..b7d82aa9 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
+@@ -24,10 +24,15 @@ import java.io.InputStreamReader;
+ import java.nio.charset.StandardCharsets;
+ import java.util.ArrayList;
+ import java.util.List;
++import java.util.HashSet;
+ import java.util.Set;
+ import java.util.TreeSet;
+ import java.util.function.Consumer;
+ import net.minecraft.core.BlockPos;
++import net.minecraft.nbt.CompoundTag;
++import net.minecraft.util.ProblemReporter;
++import net.minecraft.world.level.storage.TagValueInput;
++import net.minecraft.world.level.storage.TagValueOutput;
+ import net.minecraft.gametest.framework.GameTestHelper;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.util.RandomSource;
+@@ -71,6 +76,8 @@ final class RealmTroopGameTests {
+             ModGameTests.TEST_FUNCTIONS.register("realm_troop_hound", () -> RealmTroopGameTests::hound);
+     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHARIOT =
+             ModGameTests.TEST_FUNCTIONS.register("realm_troop_chariot", () -> RealmTroopGameTests::chariot);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BEFORE =
++            ModGameTests.TEST_FUNCTIONS.register("realm_troop_old_world", () -> RealmTroopGameTests::oldWorld);
+ 
+     private RealmTroopGameTests() {}
+ 
+@@ -89,6 +96,7 @@ final class RealmTroopGameTests {
+         TownGameTests.own(event, MUSTER, "realm_troop_muster", 40);
+         TownGameTests.own(event, HOUND, "realm_troop_hound", 1200);
+         TownGameTests.own(event, CHARIOT, "realm_troop_chariot", 1800);
++        TownGameTests.own(event, BEFORE, "realm_troop_old_world", 100);
      }
  
-     /** Der Name des Fehlenden: bei den Bildern der Baustoffe der Baustoff („Holz“, nicht „Eichenstamm“), sonst der Block. */
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DungeonTraderRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DungeonTraderRenderer.java
-index 58595617..f5a3de7f 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DungeonTraderRenderer.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DungeonTraderRenderer.java
-@@ -18,6 +18,7 @@ public class DungeonTraderRenderer extends HumanoidMobRenderer<DungeonTrader, Ci
- 
-     public DungeonTraderRenderer(EntityRendererProvider.Context context) {
-         super(context, new CitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)), 0.5f);
-+        this.addLayer(new SkinReliefLayer<>(this));
+     // =====================================================================================
+@@ -231,6 +239,57 @@ final class RealmTroopGameTests {
+                 });
      }
  
-     @Override
-@@ -34,6 +35,7 @@ public class DungeonTraderRenderer extends HumanoidMobRenderer<DungeonTrader, Ci
-         state.working = false;
-         state.hammer = false;
-         state.ready = 0.0f;
-+        SkinReliefLayer.dress(state);
-     }
- 
-     @Override
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/GuildHeraldRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/GuildHeraldRenderer.java
-index 9735728d..9ca1a891 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/GuildHeraldRenderer.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/GuildHeraldRenderer.java
-@@ -17,6 +17,7 @@ public class GuildHeraldRenderer extends HumanoidMobRenderer<GuildHerald, Citize
- 
-     public GuildHeraldRenderer(EntityRendererProvider.Context context) {
-         super(context, new CitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)), 0.5f);
-+        this.addLayer(new SkinReliefLayer<>(this));
-     }
- 
-     @Override
-@@ -33,6 +34,7 @@ public class GuildHeraldRenderer extends HumanoidMobRenderer<GuildHerald, Citize
-         state.working = false;
-         state.hammer = false;
-         state.ready = 0.0f;
-+        SkinReliefLayer.dress(state);
-     }
- 
-     @Override
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/KingdomHumanoidRenderState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/KingdomHumanoidRenderState.java
-index 2318e304..39f1c63a 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/KingdomHumanoidRenderState.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/KingdomHumanoidRenderState.java
-@@ -5,7 +5,7 @@ import net.minecraft.resources.Identifier;
- import org.jspecify.annotations.Nullable;
- 
- /** Was das Modell von Soldaten und Banditen für ein Bild braucht. */
--public class KingdomHumanoidRenderState extends HumanoidRenderState {
-+public class KingdomHumanoidRenderState extends HumanoidRenderState implements ReliefState {
-     public @Nullable Identifier texture;
-     /** Fortschritt der Gesten (0 = keine). */
-     public float salute;
-@@ -28,4 +28,15 @@ public class KingdomHumanoidRenderState extends HumanoidRenderState {
-     /** Wie weit der Umhang nach hinten weht (Grad) und wie er flattert. */
-     public float capeLean;
-     public float capeFlap;
++    // =====================================================================================
++    // Welten von früher
++    // =====================================================================================
 +
-+    @Override
-+    public @Nullable Identifier reliefTexture() {
-+        return this.texture;
-+    }
-+
-+    /** Beim Knien sind die Beine geteilt: Dort bleibt es flach. */
-+    @Override
-+    public int relief() {
-+        return !this.relief ? 0 : this.kneel > 0.0f ? ALL & ~LEGS : ALL;
-+    }
- }
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ReliefState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ReliefState.java
-new file mode 100644
-index 00000000..9ee0b9ca
---- /dev/null
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ReliefState.java
-@@ -0,0 +1,24 @@
-+package io.github.sirschrolli.kingdomsatwar.client.renderer;
-+
-+import io.github.sirschrolli.kingdomsatwar.client.renderer.SkinRelief.Limb;
-+import net.minecraft.resources.Identifier;
-+import org.jspecify.annotations.Nullable;
-+
-+/** Ein Mensch, dessen zweite Hautschicht aus der Nähe als Relief hervorsteht (seit 2.0, siehe {@link SkinReliefLayer}). */
-+public interface ReliefState {
-+    /** Alle Glieder (Bitmaske nach der Reihenfolge von {@link Limb}). */
-+    int ALL = (1 << Limb.values().length) - 1;
-+    int BODY = 1 << Limb.BODY.ordinal();
-+    int LEGS = 1 << Limb.RIGHT_LEG.ordinal() | 1 << Limb.LEFT_LEG.ordinal();
-+
-+    /** Seine Haut. */
-+    @Nullable Identifier reliefTexture();
-+
-+    /** Welche Glieder gerade als Relief gezeichnet werden (0: alles flach); die flache Schicht blendet das Modell dort aus. */
-+    int relief();
-+
-+    /** Ist dieses Glied gerade ein Relief? */
-+    static boolean raised(int mask, Limb limb) {
-+        return (mask >> limb.ordinal() & 1) != 0;
-+    }
-+}
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/SkinReliefLayer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/SkinReliefLayer.java
-index 18f93dfe..82e30383 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/SkinReliefLayer.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/SkinReliefLayer.java
-@@ -3,13 +3,15 @@ package io.github.sirschrolli.kingdomsatwar.client.renderer;
- import com.mojang.blaze3d.vertex.PoseStack;
- import com.mojang.blaze3d.vertex.VertexConsumer;
- import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
--import io.github.sirschrolli.kingdomsatwar.client.model.SoldierModel;
-+import io.github.sirschrolli.kingdomsatwar.client.model.CitizenModel;
- import io.github.sirschrolli.kingdomsatwar.client.renderer.SkinRelief.Limb;
-+import net.minecraft.client.model.HumanoidModel;
- import net.minecraft.client.model.geom.ModelPart;
- import net.minecraft.client.renderer.SubmitNodeCollector;
- import net.minecraft.client.renderer.entity.LivingEntityRenderer;
- import net.minecraft.client.renderer.entity.RenderLayerParent;
- import net.minecraft.client.renderer.entity.layers.RenderLayer;
-+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
- import net.minecraft.client.renderer.rendertype.RenderTypes;
- import net.minecraft.resources.Identifier;
- import net.neoforged.api.distmarker.Dist;
-@@ -17,8 +19,8 @@ import net.neoforged.bus.api.SubscribeEvent;
- import net.neoforged.fml.common.EventBusSubscriber;
- import net.neoforged.neoforge.client.event.RenderFrameEvent;
- 
--/** Zeichnet die zweite Hautschicht der Soldaten, Banditen und Piraten aus der Nähe als Relief (seit 2.0, siehe {@link SkinRelief}). */
--public class SkinReliefLayer<M extends SoldierModel> extends RenderLayer<KingdomHumanoidRenderState, M> {
-+/** Zeichnet die zweite Hautschicht der Soldaten, Banditen, Piraten, Bürger und Reisenden aus der Nähe als Relief (seit 2.0, siehe {@link SkinRelief}). */
-+public class SkinReliefLayer<S extends HumanoidRenderState & ReliefState, M extends HumanoidModel<S>> extends RenderLayer<S, M> {
-     /** Bis hierher (Blöcke) sieht man das Relief höchstens – und so viele Leute mit Relief stehen höchstens in einem Bild (bei mehr rückt die Grenze heran). */
-     private static final double FAR = 24.0;
-     private static final double NEAR = 5.0;
-@@ -27,33 +29,41 @@ public class SkinReliefLayer<M extends SoldierModel> extends RenderLayer<Kingdom
-     private static double reach = FAR;
-     private static int shown;
- 
--    public SkinReliefLayer(RenderLayerParent<KingdomHumanoidRenderState, M> renderer) {
-+    public SkinReliefLayer(RenderLayerParent<S, M> renderer) {
-         super(renderer);
-     }
- 
-     /** Ist er nah genug (und seine Haut eine, die ein Relief hat)? Beim Auslesen seines Zustands zu fragen. */
--    public static boolean wanted(KingdomHumanoidRenderState state) {
--        if (state.texture == null || state.isInvisible || state.distanceToCameraSq > reach * reach || !SkinRelief.has(state.texture)) {
-+    public static <S extends HumanoidRenderState & ReliefState> boolean wanted(S state) {
-+        Identifier texture = state.reliefTexture();
-+        if (texture == null || state.isInvisible || state.isBaby || state.distanceToCameraSq > reach * reach || !SkinRelief.has(texture)) {
-             return false;
-         }
-         shown++;
-         return true;
-     }
- 
-+    /** Ein Bürger, Dorfbewohner oder Reisender: Unter der Gugel bleibt der Leib flach (sie liegt eng an). Zuletzt beim Auslesen seines Zustands. */
-+    public static void dress(CitizenRenderState state) {
-+        state.relief = !wanted(state) ? 0 : (state.parts & CitizenModel.HOOD) != 0 ? ReliefState.ALL & ~ReliefState.BODY : ReliefState.ALL;
-+    }
-+
-     @Override
--    public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, KingdomHumanoidRenderState state, float yRot, float xRot) {
--        if (state.relief && state.texture != null && !state.isInvisible) {
--            draw(this.getParentModel(), state.texture, false, poseStack, collector, light, state);
-+    public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, S state, float yRot, float xRot) {
-+        Identifier texture = state.reliefTexture();
-+        if (state.relief() != 0 && texture != null && !state.isInvisible) {
-+            draw(this.getParentModel(), texture, false, poseStack, collector, light, state);
-         }
-     }
- 
-     /** Ein Relief über dem Modell ({@code sash}: ein Abzeichen, das über allem liegt). */
--    static void draw(SoldierModel model, Identifier texture, boolean sash, PoseStack poseStack, SubmitNodeCollector collector, int light, KingdomHumanoidRenderState state) {
-+    static <S extends HumanoidRenderState & ReliefState> void draw(HumanoidModel<S> model, Identifier texture, boolean sash, PoseStack poseStack, SubmitNodeCollector collector,
-+            int light, S state) {
-         model.setupAnim(state);
-         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0.0f);
-         for (Limb limb : Limb.values()) {
--            if (state.kneel > 0.0f && (limb == Limb.RIGHT_LEG || limb == Limb.LEFT_LEG)) {
--                continue;                                                                   // beim Knien sind die Beine geteilt: flach
-+            if (!ReliefState.raised(state.relief(), limb)) {
-+                continue;
-             }
-             float[] mesh = SkinRelief.of(texture, limb, sash);
-             if (mesh.length == 0) {
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/TravelerRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/TravelerRenderer.java
-index b6e57d4a..4d1b739a 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/TravelerRenderer.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/TravelerRenderer.java
-@@ -28,6 +28,7 @@ public class TravelerRenderer extends HumanoidMobRenderer<TravelerEntity, Citize
- 
-     public TravelerRenderer(EntityRendererProvider.Context context) {
-         super(context, new CitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)), 0.5f);
-+        this.addLayer(new SkinReliefLayer<>(this));
-     }
- 
-     /** Die Zusatzteile einer Art. */
-@@ -54,6 +55,7 @@ public class TravelerRenderer extends HumanoidMobRenderer<TravelerEntity, Citize
-         state.working = false;
-         state.hammer = false;
-         state.ready = 0.0f;
-+        SkinReliefLayer.dress(state);
-     }
- 
-     @Override
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/TravelingMerchantRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/TravelingMerchantRenderer.java
-index d784f0a0..4c7a0446 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/TravelingMerchantRenderer.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/TravelingMerchantRenderer.java
-@@ -21,6 +21,7 @@ public class TravelingMerchantRenderer extends HumanoidMobRenderer<TravelingMerc
- 
-     public TravelingMerchantRenderer(EntityRendererProvider.Context context) {
-         super(context, new CitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)), 0.5f);
-+        this.addLayer(new SkinReliefLayer<>(this));
-     }
- 
-     @Override
-@@ -37,6 +38,7 @@ public class TravelingMerchantRenderer extends HumanoidMobRenderer<TravelingMerc
-         state.working = false;
-         state.hammer = false;
-         state.ready = 0.0f;
-+        SkinReliefLayer.dress(state);
-     }
- 
-     @Override
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/VillagerRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/VillagerRenderer.java
-index 284d750f..921bb67c 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/VillagerRenderer.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/VillagerRenderer.java
-@@ -19,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
- public class VillagerRenderer extends HumanoidMobRenderer<VillagerEntity, CitizenRenderState, CitizenModel> {
-     public VillagerRenderer(EntityRendererProvider.Context context) {
-         super(context, new CitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)), 0.5f);
-+        this.addLayer(new SkinReliefLayer<>(this));
-         // die Vampire der Vampirdörfer: rot glühende Augen, auch in finsterer Nacht
-         this.addLayer(new io.github.sirschrolli.kingdomsatwar.client.renderer.monster.GlowLayer<>(this,
-                 state -> state.glow == null ? null : net.minecraft.client.renderer.rendertype.RenderTypes.eyes(state.glow)));
-@@ -60,6 +61,7 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerEntity, Citize
-         state.hammer = profession.hammer();
-         state.ready = Anim.follow(villager, 0,
-                 state.working && state.hammer ? 1.0f : 0.0f, state.ageInTicks, 5.0f);
-+        SkinReliefLayer.dress(state);
-     }
- 
-     @Override
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/WandererRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/WandererRenderer.java
-index 15ba8cfa..781c6d78 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/WandererRenderer.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/WandererRenderer.java
-@@ -20,6 +20,7 @@ public class WandererRenderer extends HumanoidMobRenderer<WandererEntity, Citize
- 
-     public WandererRenderer(EntityRendererProvider.Context context) {
-         super(context, new CitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)), 0.5f);
-+        this.addLayer(new SkinReliefLayer<>(this));
-     }
- 
-     @Override
-@@ -39,6 +40,7 @@ public class WandererRenderer extends HumanoidMobRenderer<WandererEntity, Citize
-         if (wanderer.isSitting()) {
-             state.isPassenger = true;
-         }
-+        SkinReliefLayer.dress(state);
-     }
- 
-     @Override
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/trade/CaravanLeaderRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/trade/CaravanLeaderRenderer.java
-index 63d5055e..fec128d6 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/trade/CaravanLeaderRenderer.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/trade/CaravanLeaderRenderer.java
-@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.client.trade;
- import io.github.sirschrolli.kingdomsatwar.client.model.CitizenModel;
- import io.github.sirschrolli.kingdomsatwar.client.model.ModModelLayers;
- import io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderState;
-+import io.github.sirschrolli.kingdomsatwar.client.renderer.SkinReliefLayer;
- import io.github.sirschrolli.kingdomsatwar.entity.villager.TravelingMerchant;
- import io.github.sirschrolli.kingdomsatwar.trade.CaravanLeader;
- import net.minecraft.client.renderer.entity.EntityRendererProvider;
-@@ -18,6 +19,7 @@ public class CaravanLeaderRenderer extends HumanoidMobRenderer<CaravanLeader, Ci
- 
-     public CaravanLeaderRenderer(EntityRendererProvider.Context context) {
-         super(context, new CitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)), 0.5f);
-+        this.addLayer(new SkinReliefLayer<>(this));
-     }
- 
-     @Override
-@@ -34,6 +36,7 @@ public class CaravanLeaderRenderer extends HumanoidMobRenderer<CaravanLeader, Ci
-         state.working = false;
-         state.hammer = false;
-         state.ready = 0.0f;
-+        SkinReliefLayer.dress(state);
-     }
- 
-     @Override
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/TroopLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/TroopLang.java
-index 31dc72c8..593f289f 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/TroopLang.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/TroopLang.java
-@@ -24,6 +24,15 @@ final class TroopLang {
-         text.add("entity.kingdomsatwar.realm_scout", "Scout", "Späher");
-         text.add("entity.kingdomsatwar.realm_hound", "War Hound", "Kriegshund");
-         text.add("entity.kingdomsatwar.realm_chariot", "War Chariot", "Streitwagen");
-+        // der Befehl /kaw krieg
-+        text.add("command.kingdomsatwar.war.council", "The rulers are called to a council of war", "Die Herrscher werden zum Kriegsrat gerufen");
-+        text.add("command.kingdomsatwar.war.camp", "The army pitches its camp outside your town", "Das Heer schlägt vor deiner Siedlung sein Lager auf");
-+        text.add("command.kingdomsatwar.war.assault", "The assault begins", "Der Angriff beginnt");
-+        text.add("command.kingdomsatwar.war.next", "The war moves on to its next stage", "Der Krieg geht in die nächste Stufe");
-+        text.add("command.kingdomsatwar.war.stopped", "The planned wars have been called off", "Die geplanten Kriege sind abgesagt");
-+        text.add("command.kingdomsatwar.war.running", "A war against your town is already under way (/kaw krieg weiter moves it on)",
-+                "Gegen deine Siedlung ist schon ein Krieg im Gang (/kaw krieg weiter bringt ihn voran)");
-+        text.add("command.kingdomsatwar.war.none", "No war is planned against your town", "Gegen deine Siedlung ist kein Krieg geplant");
-         // was man von einem Heer hört
-         text.add("subtitles.kingdomsatwar.entity.troop.drum", "War drum beats", "Kriegstrommel schlägt");
-         text.add("subtitles.kingdomsatwar.entity.troop.drum_roll", "Drum roll", "Trommelwirbel");
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java
-index 0a8ca65a..d74da849 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java
-@@ -90,6 +90,7 @@ public final class ModGameEvents {
-                 .then(sealCommand())
-                 .then(io.github.sirschrolli.kingdomsatwar.war.RealmWar.command())
-                 .then(io.github.sirschrolli.kingdomsatwar.war.RealmRaids.command())
-+                .then(io.github.sirschrolli.kingdomsatwar.war.WarCommand.command())
-                 .then(io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.command())
-                 .then(io.github.sirschrolli.kingdomsatwar.group.Groups.command())
-                 .then(io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.command())
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WarPlanGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WarPlanGameTests.java
-index 0393784a..da6d5086 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WarPlanGameTests.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WarPlanGameTests.java
-@@ -124,11 +124,28 @@ final class WarPlanGameTests {
-                 })
-                 .thenExecute(() -> {
-                     helper.assertTrue(site[0].count(Coin.SILVER.item()) >= 10, "keine Kriegskasse im Lager");
-+                    command(helper, site[0]);
-                     site[0].close(helper);
-                 })
-                 .thenSucceed();
-     }
- 
-+    /** /kaw krieg: ruft den Rat, lässt keinen zweiten Krieg zu, bringt den laufenden voran und sagt ihn ab. */
-+    private static void command(GameTestHelper helper, Site site) {
-+        var source = site.owner().createCommandSourceStack();
-+        try {
-+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.war.WarCommand.start(source, Stage.COUNCIL) == 1, "der Befehl ruft keinen Rat zusammen");
-+            War called = WarPlans.against(site.level(), site.town().id());
-+            helper.assertTrue(called != null && called.stage() == Stage.COUNCIL && called.total() >= WarPlans.LEAST, "kein Krieg nach dem Befehl");
-+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.war.WarCommand.start(source, Stage.ASSAULT) == 0, "zwei Kriege zugleich gegen dieselbe Siedlung");
-+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.war.WarCommand.next(source) == 1, "der Befehl bringt den Krieg nicht voran");
-+            io.github.sirschrolli.kingdomsatwar.war.WarCommand.stop(source);
-+            helper.assertTrue(WarPlans.against(site.level(), site.town().id()) == null, "der Krieg lässt sich nicht absagen");
-+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException error) {
-+            helper.fail("der Befehl /kaw krieg geht nicht: " + error.getMessage());
++    /** Burgwachen, wie sie 1.1.4 in die Welt schrieb: Sie bekommen die Werte von heute, und auf manchen Posten stehen gleich neue Truppen. */
++    private static void oldWorld(GameTestHelper helper) {
++        TownGameTests.clearArea(helper);
++        ServerLevel level = helper.getLevel();
++        Vec3 stand = helper.absoluteVec(new Vec3(8.5, TownGameTests.ground(helper), 24.5));
++        BlockPos castle = BlockPos.containing(stand.add(10.0, 0.0, 0.0));
++        Set<BlockPos> posts = new HashSet<>();
++        for (int i = 0; i < 16; i++) {
++            Vec3 at = stand.add(i % 4 * 2.0, 0.0, i / 4 * 2.0 - 4.0);
++            RealmWarriorEntity man = ModEntities.REALM_WARRIORS.get(WarriorRole.FOOTMAN).get().create(level, EntitySpawnReason.MOB_SUMMONED);
++            man.setRealm(Realm.RABENSTEIN);
++            turn(man, at, 0.0f);
++            man.setPost(BlockPos.containing(at), castle);
++            man.finalizeSpawn(level, level.getCurrentDifficultyAt(man.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
++            man.setPersistenceRequired();
++            posts.add(BlockPos.containing(at));
++            TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
++            man.saveWithoutId(out);
++            CompoundTag tag = out.buildResult();
++            tag.remove("Era");
++            for (var entry : tag.getListOrEmpty("attributes")) {
++                if (entry instanceof CompoundTag attribute && attribute.getStringOr("id", "").equals("minecraft:max_health")) {
++                    attribute.putDouble("base", 30.0);
++                }
++            }
++            tag.putFloat("Health", 30.0f);
++            RealmWarriorEntity old = ModEntities.REALM_WARRIORS.get(WarriorRole.FOOTMAN).get().create(level, EntitySpawnReason.LOAD);
++            old.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
++            helper.assertTrue(Math.abs(old.getMaxHealth() - WarriorRole.FOOTMAN.health()) < 0.01 && old.getHealth() == old.getMaxHealth(),
++                    "ein alter Fußknecht hat " + old.getHealth() + " von " + old.getMaxHealth() + " Leben");
++            helper.assertTrue(old.realm() == Realm.RABENSTEIN && posts.contains(old.post()), "er vergisst sein Reich oder seinen Posten");
++            old.setUUID(java.util.UUID.randomUUID());
++            level.addFreshEntity(old);
 +        }
++        helper.runAfterDelay(20, () -> {
++            List<RealmWarriorEntity> men = level.getEntitiesOfClass(RealmWarriorEntity.class, new net.minecraft.world.phys.AABB(stand, stand).inflate(20.0), w -> w.isAlive());
++            Set<WarriorRole> roles = new HashSet<>();
++            for (RealmWarriorEntity man : men) {
++                roles.add(man.role());
++                helper.assertTrue(man.realm() == Realm.RABENSTEIN && posts.contains(man.post()) && castle.equals(man.castle()), man.role().id() + " steht ohne Posten da");
++            }
++            helper.assertValueEqual(men.size(), 16, "Wachen nach dem Laden");
++            helper.assertTrue(roles.size() >= 2, "auf der alten Burg stehen nur " + roles);
++            helper.succeed();
++        });
 +    }
 +
-     /** Das Lager: Palisade, Zelte, vier Stapel Vorräte, sechzehn Wachen. Ohne Vorräte und Wachen fällt der Krieg aus, und das Land ist wieder wie zuvor. */
-     private static void camp(GameTestHelper helper) {
-         Site[] site = {null};
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCommand.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCommand.java
-new file mode 100644
-index 00000000..6960fc72
---- /dev/null
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCommand.java
-@@ -0,0 +1,117 @@
-+package io.github.sirschrolli.kingdomsatwar.war;
-+
-+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-+import com.mojang.brigadier.exceptions.CommandSyntaxException;
-+import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
-+import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
-+import io.github.sirschrolli.kingdomsatwar.war.WarState.Stage;
-+import io.github.sirschrolli.kingdomsatwar.war.WarState.War;
-+import java.util.ArrayList;
-+import java.util.List;
-+import net.minecraft.commands.CommandSourceStack;
-+import net.minecraft.commands.Commands;
-+import net.minecraft.network.chat.Component;
+     // =====================================================================================
+     // Die Daten
+     // =====================================================================================
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java
+index fcb13f56..dd9d5dab 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java
+@@ -1,11 +1,16 @@
+ package io.github.sirschrolli.kingdomsatwar.war;
+ 
++import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
++import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+ import java.util.ArrayList;
+ import java.util.EnumMap;
+ import java.util.List;
+ import java.util.Map;
++import net.minecraft.core.BlockPos;
 +import net.minecraft.server.level.ServerLevel;
-+import net.minecraft.server.level.ServerPlayer;
-+import net.minecraft.world.level.Level;
-+import org.jspecify.annotations.Nullable;
-+
-+/**
-+ * {@code /kaw krieg} (seit 2.0, nur mit Cheats): die geplanten Kriege ausprobieren, ohne erst mächtig zu werden. {@code rat} ruft die Herrscher
-+ * zusammen, {@code lager} schlägt gleich das Heerlager auf, {@code angriff} lässt sie sofort anrücken, {@code weiter} bringt den laufenden
-+ * Krieg zur nächsten Stufe, {@code stop} sagt ihn ab. Die Reiche, die mitmachen, erklären dafür den Krieg.
-+ */
-+public final class WarCommand {
-+    /** So viele Krieger kommen, wenn der Befehl sie ruft. */
-+    private static final int MEN = 160;
-+
-+    private WarCommand() {}
-+
-+    public static LiteralArgumentBuilder<CommandSourceStack> command() {
-+        return Commands.literal("krieg").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-+                .executes(context -> start(context.getSource(), Stage.COUNCIL))
-+                .then(Commands.literal("rat").executes(context -> start(context.getSource(), Stage.COUNCIL)))
-+                .then(Commands.literal("lager").executes(context -> start(context.getSource(), Stage.CAMP)))
-+                .then(Commands.literal("angriff").executes(context -> start(context.getSource(), Stage.ASSAULT)))
-+                .then(Commands.literal("weiter").executes(context -> next(context.getSource())))
-+                .then(Commands.literal("stop").executes(context -> stop(context.getSource())));
+ import net.minecraft.util.Mth;
+ import net.minecraft.util.RandomSource;
++import net.minecraft.world.entity.EntitySpawnReason;
+ import org.jspecify.annotations.Nullable;
+ 
+ /**
+@@ -190,6 +195,34 @@ public final class Muster {
+         };
+     }
+ 
++    /**
++     * Ein Burgmann aus der Zeit vor 2.0 überlässt seinen Posten vielleicht einem der neuen Krieger (wie bei einer frisch gebauten Burg), damit
++     * auch die Burgen bestehender Welten die Truppen ihres Reichs haben. {@code true}: Er ist abgelöst.
++     */
++    public static boolean renew(ServerLevel level, RealmWarriorEntity old) {
++        BlockPos post = old.post();
++        if (post == null || old.castle() == null || old.raid() != null || old.watch() != null || old.escortOf() != null || old.hasYielded() || old.isSpying()
++                || old.hasCustomName() || old.getTarget() != null) {
++            return false;
++        }
++        WarriorRole role = post(old.realm(), old.role().id(), old.getRandom());
++        RealmWarriorEntity warrior = role == old.role() ? null : ModEntities.REALM_WARRIORS.get(role).get().create(level, EntitySpawnReason.CONVERSION);
++        if (warrior == null) {
++            return false;
++        }
++        warrior.setRealm(old.realm());
++        warrior.snapTo(old.getX(), old.getY(), old.getZ(), old.getYRot(), 0.0f);
++        warrior.setYHeadRot(old.getYRot());
++        warrior.setYBodyRot(old.getYRot());
++        warrior.setPost(post, old.castle());
++        warrior.finalizeSpawn(level, level.getCurrentDifficultyAt(post), EntitySpawnReason.CONVERSION, null);
++        warrior.setPersistenceRequired();
++        warrior.setHealth(Math.max(1.0f, warrior.getMaxHealth() * old.getHealth() / old.getMaxHealth()));
++        old.discard();
++        level.addFreshEntity(warrior);
++        return true;
 +    }
 +
-+    /** Beginnt einen Krieg gegen die Siedlung des Spielers, gleich in dieser Stufe. */
-+    public static int start(CommandSourceStack source, Stage stage) throws CommandSyntaxException {
-+        ServerPlayer player = source.getPlayerOrException();
-+        ServerLevel level = source.getServer().overworld();
-+        Town town = town(source, player);
-+        if (town == null) {
-+            return 0;
-+        }
-+        if (WarPlans.against(level, town.id()) != null) {
-+            source.sendFailure(Component.translatable("command.kingdomsatwar.war.running"));
-+            return 0;
-+        }
-+        List<Realm> allies = allies(level, player);
-+        if (allies.isEmpty()) {
-+            source.sendFailure(Component.translatable("command.kingdomsatwar.raid.conquered"));
-+            return 0;
-+        }
-+        War war = stage == Stage.COUNCIL ? WarPlans.call(level, player, town, Math.max(Threat.COUNCIL + 40, Threat.of(level, player, town)))
-+                : WarPlans.force(level, player.getUUID(), town, allies, stage, MEN);
-+        if (war == null) {
-+            source.sendFailure(Component.translatable("command.kingdomsatwar.raid.no_room"));
-+            return 0;
-+        }
-+        source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.war." + (stage == Stage.COUNCIL ? "council" : stage == Stage.CAMP ? "camp" : "assault")), true);
-+        return 1;
-+    }
-+
-+    /** Der Krieg gegen die eigene Siedlung kommt sofort in die nächste Stufe. */
-+    public static int next(CommandSourceStack source) throws CommandSyntaxException {
-+        Town town = town(source, source.getPlayerOrException());
-+        War war = town == null ? null : WarPlans.against(source.getServer().overworld(), town.id());
-+        if (war == null) {
-+            if (town != null) {
-+                source.sendFailure(Component.translatable("command.kingdomsatwar.war.none"));
-+            }
-+            return 0;
-+        }
-+        WarPlans.hurry(source.getServer().overworld(), war);
-+        source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.war.next"), true);
-+        return 1;
-+    }
-+
-+    public static int stop(CommandSourceStack source) {
-+        WarPlans.reset(source.getServer().overworld());
-+        source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.war.stopped"), true);
-+        return 1;
-+    }
-+
-+    private static @Nullable Town town(CommandSourceStack source, ServerPlayer player) {
-+        Town town = Towns.of(source.getServer()).byOwner(player.getUUID());
-+        if (town == null || !town.hasBanner() || town.dimension() != Level.OVERWORLD) {
-+            source.sendFailure(Component.translatable("command.kingdomsatwar.raid.no_town"));
-+            return null;
-+        }
-+        return town;
-+    }
-+
-+    /** Wer mitmacht: die verfeindeten Reiche, dazu so viele der vier großen, dass es drei sind (sie erklären den Krieg). */
-+    private static List<Realm> allies(ServerLevel level, ServerPlayer player) {
-+        RealmState realms = RealmState.of(level);
-+        List<Realm> out = new ArrayList<>(WarPlans.hostile(level, player.getUUID()));
-+        while (out.size() > 3) {
-+            out.removeLast();
-+        }
-+        boolean declared = false;
-+        for (Realm realm : List.of(Realm.EISENMARK, Realm.RABENSTEIN, Realm.DORNFELS, Realm.SILBERAU)) {
-+            if (out.size() < 3 && !out.contains(realm) && !realms.isConquered(realm) && !realms.isLordFallen(realm)) {
-+                realms.declareWar(realm, player.getUUID());
-+                declared = true;
-+                out.add(realm);
-+            }
-+        }
-+        if (declared) {
-+            realms.save(level);
-+        }
-+        return out;
-+    }
-+}
+     /** Wie viele Leute ein Heerhaufen hat: 7 beim ersten, dann immer mehr; große Siedlungen und große Heere locken mehr an. */
+     static int bandSize(@Nullable Realm realm, int number, int tier, int max) {
+         int bonus = 0;
