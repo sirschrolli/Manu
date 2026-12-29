@@ -10,7 +10,7 @@ import { disc } from "../../boss/core/fx.js";
 import { shoot } from "../../mobs/shots.js";
 import { fighterOf } from "../fighter.js";
 import { realmOf } from "../realm/realms.js";
-import { Entity, EntityType, LivingEntity, Player, SpellFxEntity, act, enliven, form, wrap } from "./beings.js";
+import { Entity, EntityType, LivingEntity, Player, SpellFxEntity, act, enliven, form, stands, wrap } from "./beings.js";
 import { AABB, DamageSource, Vec3 } from "./mc.js";
 
 const S = "kingdomsatwar:", KEY = "kaw:pavise";
@@ -72,8 +72,10 @@ afterDamage("Setzschild", hit => {
 /** Trifft das Feuer dieses Werfers das Wesen? Die eigenen Leute nicht, Spieler im Kreativmodus auch nicht. */
 function harms(owner, victim) {
   if (victim === owner || !victim.isAlive() || victim instanceof Player && (victim.isCreative() || victim.isSpectator())) return false;
-  return owner?.fighter?.()?.canStrike(victim) ?? true;
+  return owner?.fighter?.()?.mayStrike(victim) ?? true;
 }
+/** Wer auf seinem eigenen Bild schon aus dem Feuer heraus ist, den trifft es nicht. */
+const within = (at, reach) => p => Math.abs(p.x - at.x) <= reach && Math.abs(p.z - at.z) <= reach;
 export const FirePotEntity = {
   /** Er fliegt im Bogen; wo er zerspringt, brennt der Boden. */
   toss(level, owner, from, velocity, damage) {
@@ -86,7 +88,7 @@ function burst(level, owner, at, damage) {
   disc(dimension, "flame", at, 1.4, { n: 26, up: 2.4, size: 0.4, ticks: 14, glow: true });
   particle(dimension, "lava", { ...at, y: at.y + 0.2 }, { count: 8, spread: { x: 0.4, y: 0.1, z: 0.4 }, speed: 0 });
   const source = new DamageSource(owner, null, "projectile", at);
-  for (const victim of level.getEntitiesOfClass(LivingEntity, new AABB(at, at).inflate(2.2, 1.6, 2.2), body => harms(owner, body))) if (victim.hurtServer(level, source, damage)) victim.igniteForTicks(60);
+  for (const victim of level.getEntitiesOfClass(LivingEntity, new AABB(at, at).inflate(2.2, 1.6, 2.2), body => harms(owner, body) && stands(body, within(at, 2.5)))) if (victim.hurtServer(level, source, damage)) victim.igniteForTicks(60);
   spill(level, owner, at, 1.9, 90, damage * 0.35);
 }
 /** Eine Lache aus brennendem Öl: Sie brennt ein paar Sekunden, und wer darin steht, brennt mit. */
@@ -98,7 +100,7 @@ function spill(level, owner, at, radius, life, damage) {
     if (t % 22 === 1) sound(dimension, "FIRE_AMBIENT", spot, { volume: 1, pitch: 0.9 + Math.random() * 0.2 });
     if (t % 10 !== 5) return;
     const by = owner.isAlive() ? owner : null, source = new DamageSource(by, null, "magic", spot);
-    for (const victim of level.getEntitiesOfClass(LivingEntity, box, body => harms(by, body))) {
+    for (const victim of level.getEntitiesOfClass(LivingEntity, box, body => harms(by, body) && stands(body, within(spot, radius)))) {
       const p = victim._p;
       if ((p.x - spot.x) ** 2 + (p.z - spot.z) ** 2 < radius * radius && victim.hurtServer(level, source, damage)) victim.igniteForTicks(40);
     }

@@ -2,7 +2,7 @@
 // mit vierzig Mann den Server kostet.
 import { system, world } from "@minecraft/server";
 import { alive } from "../core/combat.js";
-import { afterDamage } from "../core/damage.js";
+import { afterDamage, onDamage } from "../core/damage.js";
 import { MOVES, ROLES as LOOKS } from "../data/reiche.js";
 import { fullLife, share, stats } from "../war/fighter.js";
 import { levelOf, load } from "../war/reich/beings.js";
@@ -68,11 +68,15 @@ probe("Truppen: Feuertopf", async ({ ok, player, dimension, at, wait }) => {
     try {
       if (event.projectile.typeId !== "kingdomsatwar:fire_pot") return;
       const p = event.location, l = me.location;
-      bursts.push({ far: Math.hypot(p.x - l.x, p.z - l.z), high: p.y - l.y, on: event.getEntityHit ? "ihm" : "Boden" });
+      bursts.push({ far: Math.hypot(p.x - l.x, p.z - l.z), high: p.y - l.y, on: event.getEntityHit ? "ihm" : "Boden", now: system.currentTick });
     } catch { /* (schon fort) */ }
   };
   const a = world.afterEvents.projectileHitBlock.subscribe(note), b = world.afterEvents.projectileHitEntity.subscribe(note);
+  const tries = [];
+  onDamage("Probe: Feuertopf, vorher", 0, hit => void (hit.target.id === me.id && tries.push([`${hit.now} ${hit.cause} ${hit.amount.toFixed(1)} über ${hit.over ?? "–"}`])));
+  onDamage("Probe: Feuertopf, nachher", 299, hit => void (hit.target.id === me.id && tries[tries.length - 1]?.push(`${hit.cancel ? "abgesagt" : hit.amount.toFixed(1)}`)));
   for (const far of [6, 10, 14, 17]) {
+    tries.length = 0;
     const f = muster(dimension, "firepot", realm, { x: spot.x + far, y: at.y, z: spot.z }, {}, 90);
     await wait(3);
     f.target = me;
@@ -87,8 +91,11 @@ probe("Truppen: Feuertopf", async ({ ok, player, dimension, at, wait }) => {
       last = now;
       await wait(1);
     }
-    lines.push(`aus ${far}: ${threw} Würfe, zersprungen ${bursts.map(p => `${p.far.toFixed(1)}/${p.high.toFixed(1)} an ${p.on}`).join(" ")}, ${taken.length} Treffer (${taken.slice(0, 9).map(t => t.n).join(" ")})`);
-    ok(bursts.length >= threw - 1 && bursts.every(p => p.far < 2.2) && taken.length >= bursts.length, lines[lines.length - 1]);
+    console.warn(`[KAW] Feuertopf aus ${far}: ${tries.map(t => t.join(" → ")).join(" | ")}`);
+    lines.push(`aus ${far}: ${threw} Würfe, zersprungen ${bursts.map(p => `${p.now}: ${p.far.toFixed(1)}/${p.high.toFixed(1)} an ${p.on}`).join(" ")}, ${taken.length} Treffer (${taken.slice(0, 9).map(t => t.n).join(" ")})`);
+    ok(bursts.length >= threw - 1 && bursts.every(p => p.far < 2.2), lines[lines.length - 1]);
+    // (7,5 beim Zerspringen, in der Lache des vorigen noch 4,9, danach brennt sie alle zehn Ticks mit 2,6)
+    ok(taken.filter(t => t.n >= 4.5).length >= bursts.length && taken.filter(t => t.n < 4.5).length >= bursts.length * 3, `aus ${far}: zu wenig Schaden bei ${bursts.length} Töpfen (${taken.map(t => t.n).join(" ")})`);
     clear(dimension, at);
     await wait(110);
   }

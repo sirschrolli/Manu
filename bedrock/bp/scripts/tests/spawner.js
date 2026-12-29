@@ -160,6 +160,14 @@ probe("Spawner: wen und wie viele", async tools => {
     }
     const crowd = [skeletons, web, plain].map(room => dimension.getEntities({ location: { x: room.x - 4, y: y - 4, z: room.z - 4 }, volume: { x: 9, y: 9, z: 9 }, excludeTypes: NOBODY }).map(entity => entity.typeId.split(":")[1]));
     ok(crowd.every(list => list.length >= 4 && list.length <= 6), `höchstens sechs um jeden Käfig: ${crowd.map(list => `${list.length} ${[...new Set(list)].map(id => `${id}×${list.filter(one => one === id).length}`)}`).join(" | ")}; es sitzen ${[skeletons, web, plain].map(room => tenant(dimension, room))}`);
+    // Eine Spinne mit einem Skelett auf dem Rücken: Der Käfig bleibt bei Spinnen
+    const mount = dimension.spawnEntity("minecraft:cave_spider", { x: web.x + 2.5, y, z: web.z + 0.5 }, { spawnEvent: "minecraft:entity_spawned_with_default_jockey" });
+    await wait(4);
+    const riders = dimension.getEntities({ type: "minecraft:skeleton", location: web, maxDistance: 6 });
+    say("Reiter auf der Spinne", riders.map(entity => [entity.typeId, entity.getComponent("minecraft:riding")?.entityRidingOn?.typeId]));
+    ok(riders.length === 1, "die Spinne brachte keinen Reiter mit");
+    equal(tenant(dimension, web), "minecraft:cave_spider", "ein Reiter lehrt nichts");
+    for (const entity of [mount, ...riders]) if (entity.isValid) entity.remove();
     // Umlernen braucht zwei, ein einzelner kann sich verirrt haben
     learn(dimension, plain, "minecraft:creeper");
     learn(dimension, plain, "minecraft:creeper");

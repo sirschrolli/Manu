@@ -1,9 +1,12 @@
-# Stand 29.12.2026, vormittags – Java 2.0 Vorschau 2, davor Java 1.1.4 und Bedrock-Addon 1.0.15
+# Stand 29.12.2026, abends – Java 1.1.5 und Java 2.0 Vorschau 3, davor Bedrock-Addon 1.0.15
 
 **Sicher:** alles, was auf `phase-1-grundprojekt` liegt. Am 28.12. um 1:20 wurde die Umgebung ausgetauscht; dabei gingen /home/claude/werk (Werkzeuge, Blätter, Java-Entwicklungsumgebung, fertige Pakete), örtliche Zweige (agent/*, wip/*) und der geparkte Anfang der
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 1.1.5** (29.12., 18:54; Commit a9708266, Lauf 52576150390, 1390 Spieltests grün; `kingdomsatwar-1.1.5.jar`). Sein Video vom 29.12., 18:11: „Sobald du das fertig hast guck dir das an das musst du fixxen. Das gehört aber nicht direkt zur Version 2.0 sondern zu der davor.“
+  Das Rezeptbuch hielt jedes verzauberte Buch (seines: Schutz III) für das mit Reparatur. Behoben in `enchant/ExactIngredients` mit drei Mixins (auch in 2.0), Gegenprobe ohne die Mixins rot, im echten Fenster angesehen (Vorführung `rezeptbuch`). Sonst wie 1.1.4, dazu der Ort der Mimik im
+  Bestiarium. **So baut man eine Fassung vor 2.0:** ein Commit auf `phase-1-grundprojekt` mit `src/` und `gradle.properties` der alten Fassung samt Verbesserung (über einen eigenen Index: `git read-tree`, `commit-tree`), hochladen mit CI, danach sofort ein Commit, der 2.0 wiederherstellt (`[skip ci]`).
 - **Java 2.0 Vorschau 3** (29.12., 16:55; Commit 9f9af40f, Lauf 52551702037, alle Spieltests grün; `kingdomsatwar-2.0.0-vorschau3.jar`): Mannschaften lenken Rammbock und Belagerungsturm um Hindernisse herum (`siege/SiegeRoute`), Stufen am Hang halten den Widder nicht mehr auf, Geräte
   wälzen Gestrüpp nieder; die Gäste des Kriegsrats stehen in der Halle statt in der Wand; ein doppelter Erfolgstitel ist weg.
 - **Java 2.0 Vorschau 2** (29.12., 10:08; Commit 37c414cb, Lauf 52485391869, alle Spieltests grün; `kingdomsatwar-2.0.0-vorschau2.jar`), mit Bild 4 (die vier Throne) und Bild 5 (die Eier). Neu: Spawn-Eier für alle 25 Rollen (`registry/RealmEggs`, Bilder aus

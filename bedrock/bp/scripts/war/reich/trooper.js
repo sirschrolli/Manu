@@ -16,7 +16,7 @@ import { fullLife, setShare, share } from "../fighter.js";
 import { halt } from "../march.js";
 import { afoot } from "../realm/warriors.js";
 import { Arrow, Player, Projectile, act, enliven, stands, striking, wrap } from "./beings.js";
-import { TroopFighter } from "./generated/troops.js";
+import { TroopFighter, TroopWays } from "./generated/troops.js";
 import { DamageSource, Mth, Vec3 } from "./mc.js";
 import { Pavise } from "./props.js";
 import { RealmWarriorEntity } from "./warrior.js";
@@ -310,10 +310,27 @@ export class Trooper extends RealmWarriorEntity {
   }
 }
 
-/** Wer auf seinem eigenen Bild schon außer Reichweite ist, wird nicht getroffen (über einen Realm hinkt der Server hinterher). */
-const canStrike = TroopFighter.prototype.canStrike;
+/**
+ * Wer auf seinem eigenen Bild schon außer Reichweite ist, wird nicht getroffen (über einen Realm hinkt der Server hinterher). Bei Hieben zählt der Abstand zu ihm. Was anderswo einschlägt –
+ * Flammen und Blitz des Kampfmagiers (`burn`), der Feuertopf (props.js) –, misst von dort aus: Mit dem Abstand zum Werfer traf es einen Spieler fast nie (bis 1.0.16).
+ */
+const { canStrike } = TroopFighter.prototype, { burn } = TroopWays.prototype;
+/** Darf er ihm überhaupt schaden, gleich von wo? */
+TroopFighter.prototype.mayStrike = canStrike;
 TroopFighter.prototype.canStrike = function (body) {
-  return canStrike.call(this, body) && (!(body instanceof Player) || !this.act || stands(body, at => Math.hypot(at.x - this.me.getX(), at.z - this.me.getZ()) - 0.3 <= this.reach(0) + 1.2));
+  if (!canStrike.call(this, body)) return false;
+  if (!(body instanceof Player)) return true;
+  const { spot$ } = this;
+  if (spot$) return stands(body, at => Math.hypot(at.x - spot$.x, at.z - spot$.z) - 0.3 <= spot$.radius);
+  return !this.act || stands(body, at => Math.hypot(at.x - this.me.getX(), at.z - this.me.getZ()) - 0.3 <= this.reach(0) + 1.2);
+};
+TroopWays.prototype.burn = function (level, at, radius, damage, ticks) {
+  this.f.spot$ = { x: at.x, z: at.z, radius };
+  try {
+    return burn.call(this, level, at, radius, damage, ticks);
+  } finally {
+    this.f.spot$ = undefined;
+  }
 };
 /** Der Boden unter einer Stelle, mit einem Strahl statt Block für Block. */
 TroopFighter.prototype.ground = function (at) {

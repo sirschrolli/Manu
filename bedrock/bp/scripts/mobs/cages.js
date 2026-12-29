@@ -59,8 +59,10 @@ const near = new Map();
 const called = new Set();
 /** Wer kann in einem Käfig sitzen? Jedes Tier und jedes Ungeheuer des Spiels, denn ein Ei stellt ihn um; unsere eigenen setzt nur die Kristallmine hinein. */
 const caged = entity => entity.typeId === CRAWLER || entity.typeId.startsWith("minecraft:") && entity.hasComponent("minecraft:health");
+/** Wer reitet, kam nicht aus dem Käfig: Jede hundertste Spinne bringt ein Skelett auf dem Rücken mit, und danach riefe ihr Käfig sonst Skelette. */
+const rides = entity => !!entity.getComponent("minecraft:riding")?.entityRidingOn;
 world.afterEvents.entitySpawn.subscribe(guard("Spawner", ({ entity, cause }) => {
-  if (cause !== "Spawned" || !entity.isValid || called.delete(entity.id) || !caged(entity)) return;
+  if (cause !== "Spawned" || !entity.isValid || called.delete(entity.id) || !caged(entity) || rides(entity)) return;
   const { dimension, location } = entity;
   // (von selbst erscheint niemand so nah bei einem Spieler)
   if (!dimension.getPlayers({ location, maxDistance: RANGE + 6, closest: 1 }).length) return;
