@@ -29,6 +29,7 @@
       }
     },
     "kaw:kept": {"minecraft:persistent": {}, "minecraft:loot": {"table": "loot_tables/empty.json"}},
+    "kaw:stays": {"minecraft:persistent": {}},
     "kaw:tame": {
       "minecraft:loot": {"table": "loot_tables/empty.json"},
       "minecraft:inventory": {"container_type": "minecart_chest", "inventory_size": 27, "can_be_siphoned_from": false, "restrict_to_owner": true, "private": false},
@@ -115,6 +116,7 @@
       "set_property": {"kingdomsatwar:mode": 1, "kingdomsatwar:awake": 0}
     },
     "kaw:be_kept": {"add": {"component_groups": ["kaw:kept"]}},
+    "kaw:be_placed": {"add": {"component_groups": ["kaw:stays"]}},
     "kaw:halt": null,
     "kaw:go": null,
     "kaw:be_busy": null,

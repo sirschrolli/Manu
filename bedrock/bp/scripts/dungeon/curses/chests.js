@@ -33,8 +33,8 @@ function note(dungeon, at, bit) {
 }
 /** Jede dritte Truhe (nach ihrem Ort) ist ein Truhenmonster – oder, beim Truhenjäger, eine Schatztruhe. */
 export const mimic = ({ x, y, z }) => floorMod(x * 7 + y * 13 + z * 31, 3) === 0;
-/** Davon jede vierte, also jede zwölfte Truhe, ist seit Java 1.1 auch in Dungeons ohne den Fluch eine Mimik. */
-export const stray = at => mimic(at) && floorMod(at.x * 11 + at.y * 5 + at.z * 17, 4) === 0;
+/** Davon jede zweite, also jede sechste Truhe, ist auch in Dungeons ohne den Fluch eine Mimik (von Java 1.1 bis 1.1.5 jede vierte, also jede zwölfte). */
+export const stray = at => mimic(at) && floorMod(at.x * 11 + at.y * 5 + at.z * 17, 2) === 0;
 const over = at => ({ x: at.x + 0.5, y: at.y + 0.9, z: at.z + 0.5 });
 
 /** Ein Biss: Schaden und ein Stoß zurück. */

@@ -1,7 +1,8 @@
 // Mimiken lauern nur in Bauwerken, genau dort, wo eine volle Truhe stand (Java 1.1.4: MimicLairs, dort: Fix114GameTests): Aus der Truhe wird an derselben Stelle eine, die genauso dasteht und ihre
-// Beute im Bauch hat – nie vor jemandes Augen, nie neben jemandem, nie zwei beieinander, nie aus einer offenen. In Dörfern, Burgen und Horten ist jede Truhe echt.
+// Beute im Bauch hat – nie vor jemandes Augen, nie neben jemandem, nie zwei beieinander, nie aus einer offenen. In Dörfern, Burgen, Horten und Höhlen ist jede Truhe echt. Nach der Jagd kehrt sie an
+// ihren Platz zurück, und die alten aus den Höhlen verschwinden (Java 1.1.6, dort: Fix116GameTests).
 import { BlockPermutation, Difficulty, ItemStack, world } from "@minecraft/server";
-import { rise } from "../companions/beasts/mimic.js";
+import { homeOf, judge, rise, wake } from "../companions/beasts/mimic.js";
 import { petOf, tame } from "../companions/pets.js";
 import { chosen, lurk, ODDS, search } from "../mobs/beasts/lairs.js";
 import { SITES } from "../world/generated/sites.js";
@@ -80,13 +81,14 @@ probe("mimik_truhe", async ({ ok, equal, player, dimension, at, wait }) => {
 
 probe("mimik_orte", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player();
-  // --- Wo Truhen genannt sind, die eine sein könnten: nicht in Dörfern, Burgen, Türmen der Reiche, Horten der Drachen und Bosse
-  const HONEST = /^(village_|(umbrer|sea)_village|fae_market|realm_|.*_dragon_lair|sea_dragon|seal_circle|trial_arena|world_eater_hoard|void_throne|kraken_maw|error_zone|mirror$|castle_ruin|moonstone_quarry)/;
+  // --- Wo Truhen genannt sind, die eine sein könnten: nicht in Dörfern, Burgen, Türmen der Reiche, Horten der Drachen und Bosse, nicht in Grotten, Höhlen und Gruben
+  const HONEST = new RegExp(["^(village_|(umbrer|sea)_village|fae_market|realm_|.*_dragon_lair|sea_dragon|seal_circle|trial_arena|world_eater_hoard|void_throne|kraken_maw|error_zone|mirror$|castle_ruin",
+    "moonstone_quarry|(crystal|frost|brood|witch)_grotto|smuggler_cove|troll_den|cyclops_isle|crystal_mine|gold_mine|giant_bones|volcano)"].join("|"));
   const count = kind => SITES[kind].variants.reduce((n, spec) => n + (spec.parts ?? [spec]).reduce((m, part) => m + (part.chests?.length ?? 0), 0), 0);
   const kinds = Object.keys(SITES), with_ = kinds.filter(count);
   equal(with_.filter(kind => HONEST.test(kind)), [], "Truhen in Dörfern, Burgen oder Horten");
   ok(with_.length > 70 && ["crypt", "labyrinth", "dwarf_hall", "pirate_ship", "apiary"].every(kind => with_.includes(kind)), `nur ${with_.length} Arten von Bauwerken mit Truhen`);
-  // --- Jede achte trifft es
+  // --- Jede vierte trifft es
   let hits = 0;
   for (let i = 0; i < 8000; i++) hits += chosen({ x: i * 7 - 9000, y: 40 + i % 60, z: i * 13 % 4001 });
   ok(Math.abs(hits / 8000 - 1 / ODDS) < 0.02, `es trifft ${hits} von 8000`);
@@ -134,6 +136,97 @@ probe("mimik_orte", async ({ ok, equal, player, dimension, at, wait }) => {
       search(me);
       equal([quick.place.entry.m, wild().length, dimension.getBlock(c).typeId], [0, 0, CHEST], "eine geöffnete Truhe");
       dimension.getBlock(c).setType("minecraft:air");
+    }
+  } finally {
+    strike("overworld", cx, cz);
+    if (before) enter("overworld", cx, cz, before);
+  }
+}, { seconds: 60 });
+
+// Nach der Jagd geht sie zu Fuß an ihren Platz zurück und ist erst dort wieder eine Truhe; eingesperrt steht sie dort, sobald niemand hinsieht; ist er verbaut, setzt sie sich daneben
+probe("mimik_heim", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player(), spot = (x, z, y = 0) => ({ x: at.x + x, y: at.y + y, z: at.z + z }), mid = p => ({ x: p.x + 0.5, y: p.y, z: p.z + 0.5 });
+  const until = async (done, ticks) => {
+    for (let i = 0; i < ticks && !done(); i += 2) await wait(2);
+  };
+  // er steht im Westen und schaut fort
+  me.teleport({ x: at.x - 15.5, y: at.y, z: at.z + 0.5 }, { rotation: { x: 0, y: 90 } });
+  await wait(4);
+  const place = spot(-4, 0);
+  put(dimension, place);
+  const mimic = lurk(dimension, place, LOOT, 1);
+  if (!ok(mimic?.isValid, "aus der Truhe wird keine")) return;
+  await wait(5);
+  equal(homeOf(mimic), [place.x, place.y, place.z, -90], "ihr Platz");
+  const state = petOf(mimic), away = async to => {
+    wake(state, false);
+    mimic.teleport(mid(to), { rotation: { x: 0, y: 53 } });
+    await wait(5);
+  };
+  const sits = () => mimic.getProperty("kingdomsatwar:awake") === 0, where = () => [Math.floor(mimic.location.x), Math.floor(mimic.location.y + 0.01), Math.floor(mimic.location.z), yawOf(mimic)];
+  await away(spot(7, 4));
+  await wait(120);
+  ok(!sits(), "sie setzt sich hin, bevor sie zurück ist");
+  // zu Fuß: Einmal muss sie auf halbem Weg zu sehen sein
+  let half = Infinity;
+  await until(() => {
+    half = Math.min(half, Math.abs(Math.hypot(mimic.location.x - place.x - 0.5, mimic.location.z - place.z - 0.5) - 6));
+    return sits();
+  }, 500);
+  equal(where(), [place.x, place.y, place.z, 270], "nach der Jagd");
+  ok(half < 1.5, `sie geht nicht zu Fuß zurück (${half.toFixed(1)} Blöcke daneben)`);
+  // eingesperrt
+  const cage = [];
+  for (let x = 9; x <= 11; x++) for (let z = -1; z <= 1; z++) for (let y = 0; y <= 2; y++) if (x !== 10 || z !== 0 || y === 2) cage.push(spot(x, z, y));
+  for (const p of cage) dimension.getBlock(p).setType("minecraft:stone");
+  await away(spot(10, 0));
+  await wait(300);
+  ok(!sits(), "eingesperrt setzt sie sich hin, wo sie ist");
+  await until(sits, 200);
+  equal(where(), [place.x, place.y, place.z, 270], "eingesperrt");
+  for (const p of cage) dimension.getBlock(p).setType("minecraft:air");
+  // verbaut
+  await away(spot(3, 0));
+  dimension.getBlock(place).setType("minecraft:stone");
+  await until(sits, 500);
+  const [x, y, z] = where();
+  ok(sits() && (x !== place.x || z !== place.z) && Math.abs(x - place.x) + Math.abs(y - place.y) + Math.abs(z - place.z) <= 3, `ihr Platz ist verbaut, und sie sitzt bei ${where()} statt neben ${place.x} ${place.y} ${place.z}`);
+  mimic.remove();
+}, { seconds: 120 });
+
+// Aus älteren Fassungen: die aus den Höhlen (bis 1.0.14) sind fort; die aus Bauwerken (1.0.15, 1.0.16) bleiben im Bauwerk, werden in einer Grotte wieder die Truhe und verschwinden anderswo
+probe("mimik_frueher", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player();
+  me.teleport({ x: at.x - 14.5, y: at.y, z: at.z - 14.5 }, { rotation: { x: 0, y: 135 } });
+  const cx = Math.floor(at.x / CELL), cz = Math.floor(at.z / CELL), before = entryAt("overworld", cx, cz)?.entry;
+  /** Eine, die nichts davon weiß, woher sie kommt (`belly`: aus einer Truhe). */
+  const former = async (x, belly) => {
+    const mimic = dimension.spawnEntity(MIMIC, { x: at.x + x + 0.5, y: at.y, z: at.z + 0.5 });
+    await wait(4);
+    for (const id of ["kaw:placed", "kaw:home"]) mimic.setDynamicProperty(id, undefined);
+    if (belly) mimic.setDynamicProperty("kaw:belly", LOOT);
+    return mimic;
+  };
+  try {
+    strike("overworld", cx, cz);
+    const cave = await former(0), placed = dimension.spawnEntity(MIMIC, { x: at.x + 4.5, y: at.y, z: at.z + 0.5 }), named = await former(8);
+    named.nameTag = "Kiste";
+    await wait(4);
+    for (const mimic of [cave, placed, named]) judge(mimic);
+    equal([cave, placed, named].map(m => m.isValid), [false, true, true], "aus der Höhle, aus dem Ei, benannt");
+    for (const mimic of [placed, named]) mimic.remove();
+    const lost = await former(0, true);
+    judge(lost);
+    equal([lost.isValid, dimension.getBlock(at).typeId], [false, "minecraft:air"], "aus einem Bauwerk, aber mitten in der Landschaft");
+    for (const [kind, stays] of [["crypt", true], ["crystal_grotto", false]]) {
+      enter("overworld", cx, cz, { k: kind, v: 0, p: [at.x, at.y, at.z], s: STANDING });
+      const mimic = await former(0, true), here = { x: at.x, y: at.y, z: at.z }, yaw = yawOf(mimic);
+      judge(mimic);
+      if (stays) equal([mimic.isValid, homeOf(mimic)?.slice(0, 3)], [true, [Math.floor(at.x), Math.floor(at.y), Math.floor(at.z)]], `${kind}: sie bleibt`);
+      else equal([mimic.isValid, dimension.getBlock(here).typeId, filled(boxOf(dimension.getBlock(here))).length > 0], [false, CHEST, true], `${kind}: wieder die Truhe (sie sah nach ${yaw} Grad)`);
+      if (mimic.isValid) mimic.remove();
+      dimension.getBlock(here).setType("minecraft:air");
+      strike("overworld", cx, cz);
     }
   } finally {
     strike("overworld", cx, cz);

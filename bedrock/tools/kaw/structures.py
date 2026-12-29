@@ -673,10 +673,12 @@ class Mason:
 
 
 def honest(kind: str) -> bool:
-    """Wo jede Truhe eine Truhe ist: in Dörfern und Burgen, in den Horten der Bosse – und in dem, was in Java gar kein Bauwerk ist, sondern ein Merkmal der Landschaft."""
+    """Wo jede Truhe eine Truhe ist: in Dörfern und Burgen, in den Horten der Bosse, in Höhlen und Grotten – und in dem, was in Java gar kein Bauwerk ist, sondern ein Merkmal der Landschaft."""
     if not _HONEST:
         text = (ROOT / "src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/mimic/MimicLairs.java").read_text(encoding="utf-8")
-        _HONEST.update(re.findall(r'"([a-z_]+)"', text[text.index("HONEST = Set.of("):].split(";", 1)[0]), GROWN.values())
+        for name in ("HONEST", "CAVES"):
+            _HONEST.update(re.findall(r'"([a-z_]+)"', text[text.index(f"{name} = Set.of("):].split(";", 1)[0]))
+        _HONEST.update(GROWN.values())
     return kind in _HONEST or kind.startswith("village_") or kind.endswith("_dragon_lair")
 
 
