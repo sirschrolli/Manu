@@ -244,7 +244,7 @@ final class ZombieShowcase {
         record(steps, "film_zombies_gang", 200, cues, minecraft -> {
             if (!all.isEmpty()) {
                 Vec3 middle = all.getFirst().position();
-                RulerShowcase.look(minecraft, new Vec3(middle.x + 2.6, stage.y + 1.8, OZ + 8.2), new Vec3(middle.x + 0.4, stage.y + 0.95, OZ + 0.4));
+                RulerShowcase.look(minecraft, new Vec3(middle.x + 3.4, stage.y + 1.7, OZ + 7.0), new Vec3(middle.x + 1.2, stage.y + 0.9, OZ + 0.6));
             }
         });
     }
@@ -282,7 +282,7 @@ final class ZombieShowcase {
         int[] frame = {0};
         record(steps, "film_zombies_" + moves.getFirst().getSerializedName(), frames, cues, minecraft -> {
             double x = frame[0]++ < half ? -7.0 : 7.0;
-            RulerShowcase.look(minecraft, new Vec3(OX + x + 0.8, stage.y + 1.9, OZ + 6.2), new Vec3(OX + x, stage.y + 0.95, OZ));
+            RulerShowcase.look(minecraft, new Vec3(OX + x + 0.8, stage.y + 1.7, OZ + 4.8), new Vec3(OX + x + 0.1, stage.y + 0.85, OZ));
         });
     }
 
@@ -355,7 +355,7 @@ final class ZombieShowcase {
                 all.add(put(level, stage, new int[] {1, 6, 0, 3, 8}[i], i * 2.4 - 4.8, 0.0, 0.0f, true));
             }
         }));
-        steps.add(RulerShowcase.at(stage, 0.8, 2.3, 8.0, 0.0, 0.7, 0.0));
+        steps.add(RulerShowcase.at(stage, 0.6, 2.0, 6.6, 0.0, 0.7, 0.0));
         List<Cue> cues = new ArrayList<>();
         for (int i = 0; i < ends.length; i++) {
             int index = i;

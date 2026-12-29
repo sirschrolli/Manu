@@ -4,6 +4,7 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 4 – Die Zombies** (29.12., 23:37; Commit 668ef121, Lauf 52625693889, 1440 Spieltests grün; `kingdomsatwar-2.0.0-vorschau4.jar`, dazu der Film „Java 2.0 Zombies im Spiel.mp4“). **Offen: sein Urteil.** Bedrock folgt mit 1.0.17.
 - **Java 1.1.6** (29.12., 21:52; Commit 34794527, Lauf 52608859669, 1394 Spieltests grün; `kingdomsatwar-1.1.6.jar`). Seine Worte, 21:15: „Die Mimiken in der Java spawnen immernoch in Höhlen!!! Die sollen nur häufiger in Strukturen spawnen“. Alte Mimiken aus den Höhlen
   verschwinden beim Laden, Grotten und Gruben gelten nicht als Bauwerk, nach der Jagd kehrt sie an ihren Platz zurück, jede vierte statt jede achte Truhe. 21:38 schrieb er: „Ja aber die spawnen sogar noch neu in den Höhlen“. Neue setzt nur der Server, und zwar nur bis Java 1.1.3 – ich habe ihn
   gebeten, im `mods`-Ordner des Servers nachzusehen. **Offen: seine Antwort.** Liegt dort schon 1.1.4 oder neuer, weitersuchen. Im Hauptzweig warten dafür auf 1.1.7 oder 2.0: Kammern im gewachsenen Fels zählen nicht als Bauwerk (`MimicLairs.rock`), und beim Betreten sagt eine Zeile, wenn auf dem
@@ -35,7 +36,7 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 - **Zwei Pakete im selben Ordner:** `ausliefern.sh bereit` nahm das erste nach dem Alphabet, und das war das alte ohne „Addon“ im Namen. Jetzt gilt nur der genaue Name.
 
 ## Woran gerade gearbeitet wird: Version 2.0, Teil 2: Die Zombies (seit 29.12., 21:53)
-Auftrag, seine Wahl, Bauplan und Stand stehen in **`ZOMBIES_2_0.md`**. Der Film der Bewegungen ist geschickt (22:17). Danach die Java-Datei (Vorschau 4), dann Bedrock.
+Auftrag, seine Wahl, Bauplan und Stand stehen in **`ZOMBIES_2_0.md`**. Java ist fertig und geschickt (Vorschau 4). **Jetzt: dieselben Zombies für Bedrock** (Abschnitt „Bedrock“ dort).
 
 ## Teil 1: Die Reiche (seit 29.12., 1:50)
 **Teil 1 ist in Java (Vorschau 3) und Bedrock (1.0.16) geschickt.** Als Nächstes: auf seine Rückmeldung eingehen (Java zuerst, Bedrock folgt mit einem neuen Bau); schreibt er „weiter“, die Fragerunden 6 bis 16 (`RUNDEN_2_0.md`) für die weiteren Teile von 2.0. Stand am Ende von `REICHE_2_0.md`.

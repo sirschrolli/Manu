@@ -20,3 +20,19 @@ Angefangen am 29.12.2026, 21:55. Java zuerst, Bedrock danach. Erst ein Film der 
 2. **Bild:** Die Bilder (Texturen) bleiben, wie sie sind. Das Modell bekommt beim Laden Gelenke: Leib, Arme und Beine werden an Hüfte, Ellbogen, Knie und Knöchel geteilt (`client/model/monster/…`), auch bei Rüstung, Kindern, untoten Dorfbewohnern und Moderborstlingen.
 3. **Kampf (Server):** Attribute, Taumeln, Verlust von Arm und Beinen, Kriechen, fünf neue `MoveKind`, Tode.
 4. Klänge, Tests, Vorführung, Bilder, README.
+
+## Stand Java (fertig, geschickt am 29.12., 23:37 als 2.0 Vorschau 4)
+- **Server:** `entity/creature/zombie/` (`ZombieMotor` ist die Mitte: Werte, Ausholen, Taumeln, Glieder, Kriechen, Tod; `Shambler` tragen die fünf Klassen; `SeveredLimb`, `BilePuddle`, `GraveHands` nicht gespeichert), `entity/combat/moves/ZombieMoves` (die fünf Attacken),
+  `entity/combat/Floored` (umgeworfene Spieler). Alte Welten: `ZombieMotor.settle` beim Betreten; umgewandelte Zombies von Minecraft behalten ihren Anteil am Leben (`FarmAnimalConversion.convert`).
+- **Client:** `client/renderer/monster/Zombie*` (`ZombieJoints` teilt die gebackenen Modelle, `ZombieAnimator` mischt die Bewegungen, `ZombiePartsLayer` Stümpfe), `JointedArmorModel` für Rüstung.
+- **Tempo:** Temperament und Raserei wirken bei Zombies halb so stark (`Family.pace`). Wer eine Tür einschlägt, holt sichtbar aus.
+- **Proben:** `ZombieGameTests` (11), Vorführung `zombies` und sechs Filme `film_zombies_*` (`client/dev/ZombieShowcase`, je Film ein Lauf von `java_cloud.sh` mit `BREITE=1280`).
+
+## Bedrock (angefangen 29.12., 23:45, für Bedrock-Addon 1.0.17)
+**Weg:** Die fünf Zombies bleiben die Wesen von Minecraft (`zombie`, `husk`, `drowned`, `zombie_villager_v2`, `zombie_pigman`), bekommen aber **eigenes Verhalten** wie schon Rind, Schwein und Fuchs (`entity_minds.OWN_MIND`): Nur so gibt es Eigenschaften, die jeder Mitspieler
+sieht (was fehlt, welche Gestalt), einen flachen Kasten fürs Kriechen und das richtige Leben. Gruppen und Ereignisse heißen wie bei Minecraft, damit Zombies aus alten Welten sie wiederfinden. Nichts daraus abschreiben: selbst formulieren (`tools/kaw/untote.py`).
+1. **Bild** (`tools/kaw/untote.py`): Gelenke in die fertige Geometrie schneiden (`gelenke`), Bewegungen aus `zombie.moves` mit `reichsleute.Motion/animation`, Stümpfe und fehlende Glieder über die Eigenschaft `kingdomsatwar:lost`, Rüstung selbst gezeichnet und mitgeteilt (`hide_armor`,
+   Bilder von Minecraft nur über ihren Pfad), abgefallene Glieder, Pfütze und Hände als eigene Wesen.
+2. **Verhalten:** Leben 40 (Härte verdoppelt), Tempo gemessen drei Viertel, Umwandlungen, Türen, Reiter, Ausrüstung wie bisher.
+3. **Kampf** (`bp/scripts/mobs/untote/`): Ausholen vor dem Treffer, Taumeln, Glieder, Kriechen, fünf Attacken, Tode, umgeworfene Spieler – die Zahlen aus Java.
+4. Proben auf dem Testserver, alte Welt, dann die Datei.
