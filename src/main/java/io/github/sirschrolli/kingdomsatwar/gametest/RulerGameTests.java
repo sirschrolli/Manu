@@ -44,8 +44,18 @@ final class RulerGameTests {
             ModGameTests.TEST_FUNCTIONS.register("ruler_attacks_kasimir", () -> helper -> attacks(helper, RulerLook.KASIMIR));
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ANSGAR =
             ModGameTests.TEST_FUNCTIONS.register("ruler_attacks_ansgar", () -> helper -> attacks(helper, RulerLook.ANSGAR));
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KNIGHT =
+            ModGameTests.TEST_FUNCTIONS.register("ruler_attacks_knight", () -> helper -> attacks(helper, RulerLook.KNIGHT));
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BRUTE =
+            ModGameTests.TEST_FUNCTIONS.register("ruler_attacks_brute", () -> helper -> attacks(helper, RulerLook.BRUTE));
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FENCER =
+            ModGameTests.TEST_FUNCTIONS.register("ruler_attacks_fencer", () -> helper -> attacks(helper, RulerLook.FENCER));
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FOX =
+            ModGameTests.TEST_FUNCTIONS.register("ruler_attacks_fox", () -> helper -> attacks(helper, RulerLook.FOX));
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FIGHT =
-            ModGameTests.TEST_FUNCTIONS.register("ruler_fight", () -> RulerGameTests::fight);
+            ModGameTests.TEST_FUNCTIONS.register("ruler_fight", () -> helper -> fight(helper, List.of(RulerLook.HARALD, RulerLook.MORWEN, RulerLook.KASIMIR, RulerLook.ANSGAR)));
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LORDS =
+            ModGameTests.TEST_FUNCTIONS.register("lord_fight", () -> helper -> fight(helper, List.of(RulerLook.KNIGHT, RulerLook.BRUTE, RulerLook.FENCER, RulerLook.FOX)));
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GUARD =
             ModGameTests.TEST_FUNCTIONS.register("ruler_guard", () -> RulerGameTests::guard);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> THRONE =
@@ -61,7 +71,12 @@ final class RulerGameTests {
         TownGameTests.own(event, MORWEN, "ruler_attacks_morwen", 4200);
         TownGameTests.own(event, KASIMIR, "ruler_attacks_kasimir", 4200);
         TownGameTests.own(event, ANSGAR, "ruler_attacks_ansgar", 4200);
+        TownGameTests.own(event, KNIGHT, "ruler_attacks_knight", 4200);
+        TownGameTests.own(event, BRUTE, "ruler_attacks_brute", 4200);
+        TownGameTests.own(event, FENCER, "ruler_attacks_fencer", 4200);
+        TownGameTests.own(event, FOX, "ruler_attacks_fox", 4200);
         TownGameTests.own(event, FIGHT, "ruler_fight", 7000);
+        TownGameTests.own(event, LORDS, "lord_fight", 7000);
         TownGameTests.own(event, GUARD, "ruler_guard", 60);
         TownGameTests.own(event, THRONE, "ruler_throne", 400);
     }
@@ -76,7 +91,13 @@ final class RulerGameTests {
                 return realm;
             }
         }
-        throw new IllegalStateException("kein großes Reich für " + look);
+        for (int i = 0; i < 4000; i++) {                                                     // sonst ein erzeugtes, dessen Herrscher so kämpft
+            Realm realm = Realm.lesser(i % 61 - 30, i / 61 - 25, 0x5DEECE66DL + i);
+            if (RulerLook.of(realm) == look) {
+                return realm;
+            }
+        }
+        throw new IllegalStateException("kein Reich für " + look);
     }
 
     private static RealmLordEntity lord(GameTestHelper helper, RulerLook look, Vec3 at, float yaw) {
@@ -113,6 +134,9 @@ final class RulerGameTests {
     // Die Daten
     // =====================================================================================
 
+    /** Hier trifft er unterwegs (wen er streift), nicht in einem bestimmten Augenblick. */
+    private static final Set<String> RUNS = Set.of("rabenflug", "pfeilschritt", "rabenzug", "schildstoss", "sprungwirbel", "ansturm", "rempler", "fleche", "schattenschritt");
+
     /** Jede Attacke zeigt eine Bewegung, die es gibt; jede Wirkung hängt an einer Marke darin; jede Folge und jede Regung gibt es. */
     private static void data(GameTestHelper helper) {
         List<String> problems = new ArrayList<>();
@@ -135,9 +159,8 @@ final class RulerGameTests {
                         problems.add(at + ": Marke " + mark + " fehlt in der Bewegung");
                     }
                 }
-                for (String mark : List.of("hit", "hook", "pull", "throw", "jump")) {
-                    if (move.at(mark).length > 0 && attack.effect(mark) == null && !attack.clip().equals("rabenflug") && !attack.clip().equals("pfeilschritt")
-                            && !attack.clip().equals("rabenzug") && !attack.clip().equals("schildstoss") && !attack.clip().equals("sprungwirbel")) {
+                for (String mark : List.of("hit", "hook", "pull", "throw", "jump", "shoot", "smoke", "vanish")) {
+                    if (move.at(mark).length > 0 && attack.effect(mark) == null && !RUNS.contains(attack.clip())) {
                         problems.add(at + ": Marke " + mark + " bewirkt nichts");
                     }
                     for (float time : move.at(mark)) {
@@ -157,7 +180,7 @@ final class RulerGameTests {
                 count[1] += attack.in(1) ? 1 : 0;
                 count[2] += attack.in(2) ? 1 : 0;
             }
-            if (names.size() < 19 || count[1] < 10 || count[2] < 10) {
+            if (look.great() ? names.size() < 19 || count[1] < 10 || count[2] < 10 : names.size() < 14 || count[1] < 8 || count[2] < 6) {
                 problems.add(look.id() + ": nur " + names.size() + " Attacken (" + count[1] + " / " + count[2] + ")");
             }
             for (String clip : List.of("steht", "geht", "taumelt", "bruch", "faellt", "sitzt", "erhebt", "kniet", "droht", "siegt", "waffenspiel", "blockt",
@@ -201,7 +224,7 @@ final class RulerGameTests {
                 String clip = all.get(state[0]).clip();
                 over = lord.moveName() == null || state[1] > 130;
                 if (over) {
-                    boolean quiet = clip.equals("wall") || clip.equals("parade");
+                    boolean quiet = clip.equals("wall") || clip.equals("parade") || clip.equals("sand");
                     if (!quiet && foe.getHealth() >= foe.getMaxHealth()) {
                         problems.add(clip + " trifft nicht (Abstand am Ende " + Math.round(lord.flat(foe) * 10.0) / 10.0 + ")");
                     }
@@ -248,7 +271,7 @@ final class RulerGameTests {
     // =====================================================================================
 
     /** Gegen einen zähen Ritter: Er nutzt viele verschiedene Attacken, die Rüstung bricht, er taumelt – und er bleibt bei seinem Gegner. */
-    private static void fight(GameTestHelper helper) {
+    private static void fight(GameTestHelper helper, List<RulerLook> looks) {
         TownGameTests.clearArea(helper);
         ServerLevel level = helper.getLevel();
         int y = TownGameTests.ground(helper);
@@ -259,7 +282,7 @@ final class RulerGameTests {
         boolean[] broke = {false, false};
         List<String> problems = new ArrayList<>();
         helper.onEachTick(() -> {
-            if (state[0] >= RulerLook.values().length) {
+            if (state[0] >= looks.size()) {
                 return;
             }
             state[1]++;
@@ -284,7 +307,7 @@ final class RulerGameTests {
                 String who = lord[0].look().id();
                 Set<String> strikes = new TreeSet<>(seen);
                 strikes.removeIf(clip -> RulerAttacks.of(lord[0].look()).stream().noneMatch(a -> a.clip().equals(clip)));
-                if (strikes.size() < 11) {
+                if (strikes.size() < (lord[0].look().great() ? 11 : 9)) {
                     problems.add(who + " nutzt nur " + strikes);
                 }
                 if (!broke[0]) {
@@ -307,13 +330,13 @@ final class RulerGameTests {
             seen.clear();
             broke[0] = false;
             broke[1] = false;
-            if (state[0] >= RulerLook.values().length) {
+            if (state[0] >= looks.size()) {
                 helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
                 helper.succeed();
                 return;
             }
             Vec3 stand = helper.absoluteVec(new Vec3(24.5, y, 24.5));
-            lord[0] = lord(helper, RulerLook.values()[state[0]], stand, -90.0f);
+            lord[0] = lord(helper, looks.get(state[0]), stand, -90.0f);
             lord[0].confine(20.0);
             foe[0] = dummy(helper, stand.add(4.0, 0.0, 0.0), 1000.0);
             lord[0].setTarget(foe[0]);
@@ -338,7 +361,8 @@ final class RulerGameTests {
             int front = strikes(level, lord, foe, stand, -90.0f, 120, 200);
             int rear = strikes(level, lord, foe, stand, 90.0f, 60, 200);
             int quick = strikes(level, lord, foe, stand, -90.0f, 60, 5);
-            if (front < 8 || front > 72) {
+            double expected = 120.0 * (look.guard() + look.evade());
+            if (front < expected * 0.35 || front > expected * 1.5 + 10.0) {
                 problems.add(look.id() + " wehrt von vorn " + front + " von 120 ab");
             }
             if (rear > 0) {

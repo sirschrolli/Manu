@@ -7,7 +7,8 @@ import net.minecraft.sounds.SoundEvent;
 
 /**
  * Die Gestalt eines Herrschers und wie sie sich trägt (seit 2.0): die vier großen Herrscher mit eigenem Leib, eigener Waffe und eigenen
- * Bewegungen ({@code assets/kingdomsatwar/ruler/<id>.moves}).
+ * Bewegungen ({@code assets/kingdomsatwar/ruler/<id>.moves}) – und die vier Kampfarten der kleineren Reiche, in denen jeder Herrscher
+ * anders aussieht (LordTraits im Spielclient würfelt Gesicht, Haar, Rüstung und Farben aus der Kennung des Reichs).
  */
 public enum RulerLook {
     /** König Harald der Graue: Kriegshammer und Turmschild – schwer, langsam, der Boden bebt. */
@@ -17,7 +18,15 @@ public enum RulerLook {
     /** Fürst Kasimir: die Doppelklinge – ein Rad aus Stahl. */
     KASIMIR("kasimir", 1.10f, 0.125, 0.26, 19.0f, 2.7, 100.0f, 0xD38A2C, () -> ModSounds.PHASMOR_SWING.get(), 1.0f),
     /** Graf Ansgar: zwei Silberklingen – Parade und Antwort. */
-    ANSGAR("ansgar", 1.06f, 0.128, 0.28, 24.0f, 2.8, 85.0f, 0x3F8B4C, () -> ModSounds.PHASMOR_SWING.get(), 1.25f);
+    ANSGAR("ansgar", 1.06f, 0.128, 0.28, 24.0f, 2.8, 85.0f, 0x3F8B4C, () -> ModSounds.PHASMOR_SWING.get(), 1.25f),
+    /** Der Ritter: Langschwert und Wappenschild – gerade, sauber, gedeckt. */
+    KNIGHT("knight", 1.08f, 0.112, 0.25, 17.0f, 2.7, 95.0f, 0xC8CCD4, () -> ModSounds.ROBBER_KNIGHT_SWING.get(), 1.05f),
+    /** Der Haudegen: die Streitaxt – alles Wucht, kaum Deckung. */
+    BRUTE("brute", 1.15f, 0.104, 0.245, 13.0f, 2.5, 115.0f, 0xB4552A, () -> ModSounds.ROBBER_KNIGHT_SWING.get(), 0.80f),
+    /** Der Fechter: Rapier und Linkhand – Stiche, Paraden, schnelle Füße. */
+    FENCER("fencer", 1.03f, 0.130, 0.29, 25.0f, 3.0, 72.0f, 0xE0C878, () -> ModSounds.PHASMOR_SWING.get(), 1.4f),
+    /** Der Fuchs: Falchion und kleine Armbrust, Rauch und Sand – nie dort, wo man hinschlägt. */
+    FOX("fox", 1.03f, 0.124, 0.29, 24.0f, 2.7, 74.0f, 0xD0702C, () -> ModSounds.PHASMOR_SWING.get(), 1.1f);
 
     private final String id;
     private final float scale;
@@ -54,14 +63,24 @@ public enum RulerLook {
                 default -> HARALD;
             };
         }
-        if (realm.femaleRuler()) {
-            return MORWEN;
-        }
-        return switch (Math.floorMod(realm.id().hashCode(), 3)) {
-            case 0 -> HARALD;
-            case 1 -> KASIMIR;
-            default -> ANSGAR;
+        // die kleineren Reiche: wie einer kämpft, sagt sein Beiname
+        String epithet = realm.epithet();
+        return switch (epithet == null ? "" : epithet) {
+            case "bold", "iron", "grim", "great", "red" -> BRUTE;
+            case "young", "splendid", "quiet", "fair", "proud" -> FENCER;
+            case "cunning", "black", "lame", "wise" -> FOX;
+            default -> KNIGHT;                                                              // fromm, streng, gerecht, alt, milde, freigebig
         };
+    }
+
+    /** Einer der vier großen Herrscher mit fester Gestalt? */
+    public boolean great() {
+        return this.ordinal() <= ANSGAR.ordinal();
+    }
+
+    /** Trägt er in der ersten Phase einen Schild? */
+    public boolean shielded() {
+        return this == HARALD || this == KNIGHT;
     }
 
     public static RulerLook byId(String id) {
@@ -137,16 +156,23 @@ public enum RulerLook {
             case MORWEN -> 0.14f;
             case KASIMIR -> 0.18f;
             case ANSGAR -> 0.24f;
+            case KNIGHT -> 0.30f;
+            case BRUTE -> 0.12f;
+            case FENCER -> 0.24f;
+            case FOX -> 0.10f;
         };
     }
 
-    /** Wie oft er stattdessen zur Seite tritt (Harald nie). */
+    /** Wie oft er stattdessen zur Seite tritt (Harald und der Haudegen nie). */
     public float evade() {
         return switch (this) {
-            case HARALD -> 0.0f;
+            case HARALD, BRUTE -> 0.0f;
             case MORWEN -> 0.16f;
             case KASIMIR -> 0.14f;
             case ANSGAR -> 0.18f;
+            case KNIGHT -> 0.06f;
+            case FENCER -> 0.22f;
+            case FOX -> 0.26f;
         };
     }
 

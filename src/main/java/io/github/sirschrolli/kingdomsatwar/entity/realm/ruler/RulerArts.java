@@ -407,7 +407,7 @@ final class RulerArts {
     // =====================================================================================
 
     /** Hakt alle ein, die vor ihm stehen (merkt sie sich): Ein erhobener Schild wird heruntergezogen. */
-    private static void hook(RealmLordEntity lord, ServerLevel level, double reach, float half) {
+    static void hook(RealmLordEntity lord, ServerLevel level, double reach, float half) {
         lord.fresh();
         for (LivingEntity victim : lord.around(level, reach)) {
             if (lord.angleTo(victim) < half) {
@@ -421,7 +421,7 @@ final class RulerArts {
     }
 
     /** Zieht die Eingehakten bis auf {@code stop} Blöcke heran. */
-    private static void pull(RealmLordEntity lord, ServerLevel level, float damage, double stop) {
+    static void pull(RealmLordEntity lord, ServerLevel level, float damage, double stop) {
         for (LivingEntity victim : lord.around(level, 6.5)) {
             if (lord.once(victim)) {
                 continue;                                                           // nicht eingehakt
@@ -447,7 +447,7 @@ final class RulerArts {
     }
 
     /** Knöchelhoch: trifft nur, wer am Boden steht. */
-    private static void low(RealmLordEntity lord, ServerLevel level, int index, float half, float damage) {
+    static void low(RealmLordEntity lord, ServerLevel level, int index, float half, float damage) {
         for (LivingEntity victim : lord.around(level, lord.reach(index))) {
             if (lord.angleTo(victim) < half && victim.getY() < lord.getY() + HOP) {
                 lord.strike(level, victim, damage, lord.toward(victim.position()), 0.3, 0.32);
@@ -459,7 +459,7 @@ final class RulerArts {
     }
 
     /** Benommen: langsam, und was er gerade benutzt, fällt ihm aus der Hand. */
-    private static void daze(RealmLordEntity lord, LivingEntity victim, int ticks) {
+    static void daze(RealmLordEntity lord, LivingEntity victim, int ticks) {
         victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 2), lord);
         if (victim instanceof Player player && player.isUsingItem() && !player.isBlocking()) {
             player.stopUsingItem();
@@ -467,7 +467,7 @@ final class RulerArts {
     }
 
     /** Ein Schritt auf dem Kreis um sein Ziel (Grad je Tick), dabei auf den Abstand {@code want}. */
-    private static void orbit(RealmLordEntity lord, double degrees, double want) {
+    static void orbit(RealmLordEntity lord, double degrees, double want) {
         LivingEntity target = lord.getTarget();
         if (target == null) {
             return;
@@ -482,7 +482,7 @@ final class RulerArts {
         lord.steer(length > 1.05 ? step.scale(1.05 / length) : step);
     }
 
-    private static void face(RealmLordEntity lord) {
+    static void face(RealmLordEntity lord) {
         LivingEntity target = lord.getTarget();
         if (target != null) {
             lord.turnTo(target.position(), 360.0f);
@@ -491,7 +491,7 @@ final class RulerArts {
     }
 
     /** Ein Satz durch den Gegner hindurch: {@code ticks} lang ab {@code lord.blocked}; dazwischen dreht er sich wieder zu ihm. */
-    private static void through(RealmLordEntity lord, ServerLevel level, int t, int ticks, double speed, double reach, float damage) {
+    static void through(RealmLordEntity lord, ServerLevel level, int t, int ticks, double speed, double reach, float damage) {
         if (lord.blocked > 0 && t >= lord.blocked && t < lord.blocked + ticks) {
             lord.steer(lord.heading.scale(speed));
             for (LivingEntity victim : lord.around(level, reach)) {

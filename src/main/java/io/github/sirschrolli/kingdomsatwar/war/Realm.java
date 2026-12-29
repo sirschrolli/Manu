@@ -437,6 +437,16 @@ public final class Realm implements StringRepresentable {
                 Component.translatable("realm.kingdomsatwar.epithet." + this.names.epithet() + "." + sex));
     }
 
+    /** Der Beiname des Herrschers (bei den großen Reichen {@code null}) – nach ihm richtet sich auch, wie er kämpft. */
+    public @Nullable String epithet() {
+        return this.names == null ? null : this.names.epithet();
+    }
+
+    /** Die Schichten des Wappens der kleineren Reiche. */
+    public List<Layer> layers() {
+        return this.layers;
+    }
+
     /** Ist der Herrscher eine Frau? */
     public boolean femaleRuler() {
         return this.names != null ? this.names.female() : this == RABENSTEIN;

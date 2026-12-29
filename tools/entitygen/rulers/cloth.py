@@ -58,6 +58,35 @@ CHAINS = {
     ),
 }
 
+
+def _lesser(hair: tuple, beard: tuple, *more: Chain, cape: tuple = (-2, 46)) -> tuple:
+    """Was an den kleineren Herrschern weht: der Umhang, alle Haar- und Barttrachten, unter denen das Reich wählt, und Eigenes."""
+    locks = {
+        "long": (Chain("hair_long", ("long1", "long2"), (4.2, 4.0), (-4, 55), (-18, 18), 0.14, 0.14),),
+        "tail": (Chain("hair_tail", ("tail1", "tail2"), (4.8, 4.2), (-10, 60), (-26, 26), 0.12, 0.12),),
+        "braids": (Chain("hair_braids", ("braid_r", "braid_r2"), (4.9, 4.4), (-40, 30), (-12, 24), 0.14, 0.13), Chain("hair_braids", ("braid_l", "braid_l2"), (4.9, 4.4), (-40, 30), (-24, 12), 0.14, 0.13)),
+        "wild": (Chain("hair_wild", ("mane1", "mane2"), (3.7, 3.8), (-4, 50), (-16, 16), 0.18, 0.14),),
+        "curls": (Chain("hair_curls", ("curls1",), (3.2,), (-4, 35), (-14, 14), 0.25, 0.15),),
+    }
+    chins = {
+        "long": (Chain("beard_long", ("beard_long1", "beard_long2"), (3.4, 3.0), (-60, 6), (-22, 22), 0.24, 0.14),),
+        "fork": (Chain("beard_fork", ("beard_fork1",), (3.4,), (-50, 6), (-20, 20), 0.26, 0.15),),
+    }
+    out = [Chain("chest", ("cape1", "cape2", "cape3"), (6.9, 6.9, 6.2), cape, (-16, 16), 0.05, 0.19, 1.2)]
+    for h in hair:
+        out += locks.get(h, ())
+    for b in beard:
+        out += chins.get(b, ())
+    return tuple(out) + more
+
+
+CHAINS |= {
+    "knight": _lesser(("long", "tail", "curls"), ("long",)),
+    "brute": _lesser(("wild", "braids", "long", "tail"), ("long", "fork")),
+    "fencer": _lesser(("long", "tail", "curls"), (), Chain("hips", ("sash1", "sash2"), (4.8, 3.4), (-60, 20), (-26, 26), 0.05, 0.11), cape=(-2, 52)),
+    "fox": _lesser(("long", "tail", "curls"), (), Chain("pelt", ("brush1", "brush2", "brush3"), (3.2, 3.8, 3.8), (-10, 60), (-30, 30), 0.07, 0.12, 1.1), Chain("scarf", ("scarf_end",), (4.2,), (-50, 10), (-30, 30), 0.10, 0.12)),
+}
+
 GRAVITY = 16 * 14.0                              # Einheiten je Sekunde²
 #: so weit (Grad gegen die Senkrechte) schwingt ein Glied höchstens hoch, jedes weitere ein Stück mehr
 SWING_LIMIT, SWING_MORE = 56.0, 9.0

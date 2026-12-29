@@ -191,6 +191,11 @@ public final class ClientSetup {
         event.registerLayerDefinition(ModModelLayers.ruler("morwen"), io.github.sirschrolli.kingdomsatwar.client.model.geom.MorwenGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.ruler("kasimir"), io.github.sirschrolli.kingdomsatwar.client.model.geom.KasimirGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.ruler("ansgar"), io.github.sirschrolli.kingdomsatwar.client.model.geom.AnsgarGeometry::createLayer);
+        // die vier Kampfarten der kleineren Reiche (in jedem Modell stecken alle Gesichter, Kronen und Rüstungen)
+        event.registerLayerDefinition(ModModelLayers.ruler("knight"), io.github.sirschrolli.kingdomsatwar.client.model.geom.KnightGeometry::createLayer);
+        event.registerLayerDefinition(ModModelLayers.ruler("brute"), io.github.sirschrolli.kingdomsatwar.client.model.geom.BruteGeometry::createLayer);
+        event.registerLayerDefinition(ModModelLayers.ruler("fencer"), io.github.sirschrolli.kingdomsatwar.client.model.geom.FencerGeometry::createLayer);
+        event.registerLayerDefinition(ModModelLayers.ruler("fox"), io.github.sirschrolli.kingdomsatwar.client.model.geom.FoxGeometry::createLayer);
         event.registerLayerDefinition(io.github.sirschrolli.kingdomsatwar.client.creator.CreatorGearLayer.LAYER,
                 io.github.sirschrolli.kingdomsatwar.client.creator.CreatorGearLayer::createLayer);
         event.registerLayerDefinition(io.github.sirschrolli.kingdomsatwar.client.accessory.BackpackLayer.STRAPS,

@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.client.dev;
 
+import io.github.sirschrolli.kingdomsatwar.client.boss.BossBarRenderer;
 import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RulerLook;
@@ -9,7 +10,10 @@ import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
 import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
@@ -35,12 +39,16 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Vorführung der Herrscher (seit 2.0): {@code herrscher} zeigt die vier großen Herrscher in beiden Phasen, {@code herrscher_kampf} ihre
  * Attacken im Augenblick des Treffers (die Welt läuft dabei Tick für Tick, damit Umhang und Leuchtspur stimmen), {@code herrscher_film}
- * einen Zweikampf als Bildfolge.
+ * einen Zweikampf als Bildfolge. Die kleineren: {@code herrscher_klein}, {@code herrscher_klein_kampf}; alle Bossleisten:
+ * {@code herrscher_leisten}.
  */
 final class RulerShowcase {
     private static final String TAG = "kaw_ruler_stage";
     private static final int OX = 0;
     private static final int OZ = 3200;
+
+    private static final List<RulerLook> GREAT = List.of(RulerLook.HARALD, RulerLook.MORWEN, RulerLook.KASIMIR, RulerLook.ANSGAR);
+    private static final List<RulerLook> LESSER = List.of(RulerLook.KNIGHT, RulerLook.BRUTE, RulerLook.FENCER, RulerLook.FOX);
 
     private RulerShowcase() {}
 
@@ -103,12 +111,32 @@ final class RulerShowcase {
                 return realm;
             }
         }
-        return Realm.values()[0];
+        return realms(look, 1).getFirst();
+    }
+
+    /** {@code count} erzeugte Reiche, deren Herrscher so kämpfen: möglichst jeder Rang einmal, Männer und Frauen, verschiedene Farben. */
+    private static List<Realm> realms(RulerLook look, int count) {
+        List<Realm> out = new ArrayList<>();
+        for (int round = 0; round < 3 && out.size() < count; round++) {
+            for (int i = 0; i < 6000 && out.size() < count; i++) {
+                Realm realm = Realm.lesser(i % 61 - 30, i / 61 - 25, 0x5DEECE66DL + i * 7L + round);
+                boolean fresh = out.stream().noneMatch(o -> o.kind() == realm.kind() || o.field() == realm.field() && o.charge() == realm.charge());
+                if (RulerLook.of(realm) == look && (fresh || round > 0) && !out.contains(realm) && realm.femaleRuler() == (out.size() % 3 == 1)) {
+                    out.add(realm);
+                }
+            }
+        }
+        out.sort(Comparator.comparingDouble(realm -> RulerLook.life(realm.kind())));
+        return out;
     }
 
     private static RealmLordEntity lord(ServerLevel level, Stage stage, RulerLook look, double x, double z, float yaw, boolean still) {
+        return lord(level, stage, realm(look), x, z, yaw, still);
+    }
+
+    private static RealmLordEntity lord(ServerLevel level, Stage stage, Realm realm, double x, double z, float yaw, boolean still) {
         RealmLordEntity lord = (RealmLordEntity) ModEntities.REALM_WARRIORS.get(WarriorRole.LORD).get().create(level, EntitySpawnReason.COMMAND);
-        lord.setRealm(realm(look));
+        lord.setRealm(realm);
         place(level, lord, new Vec3(OX + x, stage.y, OZ + z), yaw, still);
         return lord;
     }
@@ -184,7 +212,7 @@ final class RulerShowcase {
             steps.add(Step.server(level -> {
                 clear(level, stage);
                 double x = -5.4;
-                for (RulerLook look : RulerLook.values()) {
+                for (RulerLook look : GREAT) {
                     lord(level, stage, look, x, 0.0, (float) (x * -3.0), true).forcePhase(p);
                     x += 3.6;
                 }
@@ -194,13 +222,109 @@ final class RulerShowcase {
             steps.add(Step.waitForChunks(800));
             steps.add(Step.screenshot("herrscher_alle_" + phase));
             double x = -5.4;
-            for (RulerLook look : RulerLook.values()) {
+            for (RulerLook look : GREAT) {
                 steps.add(at(stage, x + 1.2, 1.9, 4.6, x + 0.1, 1.42, 0.0));
                 steps.add(Step.waitTicks(16));
                 steps.add(Step.screenshot("herrscher_" + look.id() + "_" + phase));
                 x += 3.6;
             }
         }
+    }
+
+    // =====================================================================================
+    // Die kleineren Herrscher
+    // =====================================================================================
+
+    /** Je Kampfart sechs Herrscher verschiedener Ränge nebeneinander, heil und mit gebrochener Rüstung, dann einzelne von nahem. */
+    static void lesser(Deque<Step> steps) {
+        Stage stage = new Stage();
+        prepare(steps, stage);
+        for (RulerLook look : LESSER) {
+            List<Realm> realms = realms(look, 6);
+            for (int phase = 1; phase <= 2; phase++) {
+                int p = phase;
+                steps.add(Step.server(level -> {
+                    clear(level, stage);
+                    for (int i = 0; i < realms.size(); i++) {
+                        double x = (i - (realms.size() - 1) * 0.5) * 2.5;
+                        lord(level, stage, realms.get(i), x, 0.0, (float) (x * -3.0), true).forcePhase(p);
+                    }
+                }));
+                steps.add(at(stage, 0.0, 2.4, 12.0, 0.0, 1.25, 0.0));
+                steps.add(Step.waitTicks(70));
+                steps.add(Step.waitForChunks(800));
+                steps.add(Step.screenshot("klein_" + look.id() + "_" + phase));
+                for (int i : phase == 1 ? new int[] {0, 1, 3, 5} : new int[] {2, 4}) {
+                    if (i < realms.size()) {
+                        double x = (i - (realms.size() - 1) * 0.5) * 2.5;
+                        steps.add(at(stage, x + 1.0, 1.9, 4.1, x + 0.05, 1.35, 0.0));
+                        steps.add(Step.waitTicks(14));
+                        steps.add(Step.screenshot("klein_" + look.id() + "_" + phase + "_" + realms.get(i).kind().id()));
+                    }
+                }
+            }
+        }
+    }
+
+    /** Die Bossleisten der Herrscher: die vier großen und acht kleinere, dann von nahem, zuletzt im Kampf. */
+    static void bars(Deque<Step> steps) {
+        Stage stage = new Stage();
+        prepare(steps, stage);
+        steps.add(at(stage, 5.0, 3.0, 8.0, 0.0, 6.0, -12.0));
+        List<Realm> all = new ArrayList<>();
+        for (RulerLook look : GREAT) {
+            all.add(realm(look));
+        }
+        for (int i = 0; i < 2; i++) {
+            for (RulerLook look : LESSER) {
+                all.add(realms(look, 6).get(i * 3 + 1));
+            }
+        }
+        float[] progress = {0.9f, 0.62f, 0.44f, 0.3f, 0.93f, 0.7f, 0.42f, 0.24f, 0.8f, 0.58f, 0.36f, 0.95f};
+        steps.add(Step.once(minecraft -> {
+            minecraft.options.guiScale().set(2);
+            minecraft.resizeGui();
+            BossBarRenderer.devReset();
+            minecraft.gui.setScreen(BossBarGalleryScreen.rulers(all, progress, 2, 14));
+        }));
+        steps.add(Step.waitTicks(90));
+        steps.add(Step.screenshot("leisten_alle"));
+        for (int i = 4; i < all.size(); i += 2) {
+            List<Realm> pair = all.subList(i, i + 2);
+            steps.add(Step.once(minecraft -> {
+                minecraft.options.guiScale().set(4);
+                minecraft.resizeGui();
+                BossBarRenderer.devReset();
+                minecraft.gui.setScreen(BossBarGalleryScreen.rulers(pair, new float[] {0.86f, 0.41f}, 1, 12));
+            }));
+            steps.add(Step.waitTicks(90));
+            steps.add(Step.screenshot("leisten_nah_" + i));
+        }
+        steps.add(Step.once(minecraft -> {
+            minecraft.gui.setScreen(null);
+            minecraft.options.guiScale().set(3);
+            minecraft.resizeGui();
+        }));
+        // zwei zugleich im Kampf: Jeder hat seine eigene Leiste
+        steps.add(Step.server(level -> {
+            clear(level, stage);
+            List<Realm> two = List.of(realms(RulerLook.KNIGHT, 6).get(1), realms(RulerLook.FENCER, 6).get(1));
+            for (int i = 0; i < 2; i++) {
+                RealmLordEntity lord = lord(level, stage, two.get(i), i * 5.0 - 2.5, 0.0, 0.0f, false);
+                Mob soldier = ModEntities.SOLDIERS.get(SoldierType.KNIGHT).get().create(level, EntitySpawnReason.COMMAND);
+                soldier.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+                soldier.setHealth(1000.0f);
+                place(level, soldier, new Vec3(OX + i * 5.0 - 2.5, stage.y, OZ + 3.0), 180.0f, true);
+                lord.setTarget(soldier);
+            }
+        }));
+        steps.add(Step.command("gamemode creative"));
+        steps.add(Step.hud(true));
+        steps.add(at(stage, 0.0, 3.0, 11.0, 0.0, 1.6, 0.0));
+        steps.add(Step.waitTicks(70));
+        steps.add(Step.screenshot("leisten_im_kampf"));
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.hud(false));
     }
 
     // =====================================================================================
@@ -239,13 +363,52 @@ final class RulerShowcase {
             new Shot(RulerLook.ANSGAR, 2, "sturzflug", 0, 66, 8.4, 2.6, 6.0),
             new Shot(RulerLook.ANSGAR, 2, "schwanengesang", 30, 60, 7.6, 2.4, 2.8)};
 
+    private static final Shot[] LESSER_SHOTS = {
+            new Shot(RulerLook.KNIGHT, 1, "oberhau", 0, 60, 6.6, 1.9, 2.6),
+            new Shot(RulerLook.KNIGHT, 1, "schildstoss", 8, 60, 6.6, 1.9, 2.8),
+            new Shot(RulerLook.KNIGHT, 1, "wall", 16, 55, 6.4, 1.9, 5.0),
+            new Shot(RulerLook.KNIGHT, 2, "windmuehle", 0, 60, 7.0, 2.0, 2.8),
+            new Shot(RulerLook.KNIGHT, 2, "halbschwert", 0, 62, 7.0, 1.9, 4.4),
+            new Shot(RulerLook.KNIGHT, 2, "scheitelhau", 16, 66, 8.6, 2.6, 6.0),
+            new Shot(RulerLook.BRUTE, 1, "spalter", 0, 58, 7.4, 2.4, 2.8),
+            new Shot(RulerLook.BRUTE, 1, "bartgriff", 14, 60, 7.0, 2.0, 3.2),
+            new Shot(RulerLook.BRUTE, 1, "rempler", 14, 62, 8.0, 2.2, 6.0),
+            new Shot(RulerLook.BRUTE, 2, "wirbelwind", 26, 60, 8.0, 2.4, 3.0),
+            new Shot(RulerLook.BRUTE, 2, "baumfaeller", 0, 58, 7.4, 2.2, 3.0),
+            new Shot(RulerLook.BRUTE, 2, "gebruell", 16, 55, 7.4, 2.0, 3.4),
+            new Shot(RulerLook.FENCER, 1, "stoss", 0, 62, 6.8, 1.9, 3.6),
+            new Shot(RulerLook.FENCER, 1, "fleche", 10, 62, 8.4, 2.0, 7.0),
+            new Shot(RulerLook.FENCER, 1, "mantelwirbel", 0, 58, 6.6, 1.9, 2.6),
+            new Shot(RulerLook.FENCER, 2, "stichregen", 0, 60, 6.6, 1.9, 3.0),
+            new Shot(RulerLook.FENCER, 2, "sprungstoss", 14, 64, 8.0, 2.6, 5.0),
+            new Shot(RulerLook.FENCER, 2, "schattenschritt", 9, 60, 8.0, 2.4, 4.0),
+            new Shot(RulerLook.FOX, 1, "bolzen", 15, 62, 8.4, 2.1, 7.0),
+            new Shot(RulerLook.FOX, 1, "sand", 12, 58, 6.8, 2.0, 2.8),
+            new Shot(RulerLook.FOX, 1, "rauch", 14, 58, 8.0, 2.6, 3.4),
+            new Shot(RulerLook.FOX, 2, "doppelzahn", 0, 60, 6.6, 1.9, 2.6),
+            new Shot(RulerLook.FOX, 2, "messerwurf", 12, 60, 8.0, 2.2, 6.0),
+            new Shot(RulerLook.FOX, 2, "wirbelklinge", 0, 58, 6.8, 2.0, 2.6)};
+
     static void attacks(Deque<Step> steps) {
         Stage stage = new Stage();
         prepare(steps, stage);
+        shots(steps, stage, SHOTS);
+        // die Befehle: Pfeilregen, Raben
+        order(steps, stage, RulerLook.KASIMIR, "arrows", 46, "kasimir_pfeilregen", 9.0);
+        order(steps, stage, RulerLook.MORWEN, "ravens", 54, "morwen_raben", 6.0);
+    }
+
+    static void lesserAttacks(Deque<Step> steps) {
+        Stage stage = new Stage();
+        prepare(steps, stage);
+        shots(steps, stage, LESSER_SHOTS);
+    }
+
+    private static void shots(Deque<Step> steps, Stage stage, Shot[] list) {
         steps.add(at(stage, 5.0, 2.2, 6.0, 0.0, 1.3, 0.0));
         steps.add(Step.waitTicks(40));
         steps.add(Step.waitForChunks(800));
-        for (Shot shot : SHOTS) {
+        for (Shot shot : list) {
             String name = shot.look.id() + "_" + shot.clip;
             if (!Step.wanted(name)) {
                 continue;
@@ -265,9 +428,6 @@ final class RulerShowcase {
             steps.add(Step.command("tick unfreeze"));
             steps.add(Step.waitTicks(4));
         }
-        // die Befehle: Pfeilregen, Raben
-        order(steps, stage, RulerLook.KASIMIR, "arrows", 46, "kasimir_pfeilregen", 9.0);
-        order(steps, stage, RulerLook.MORWEN, "ravens", 54, "morwen_raben", 6.0);
     }
 
     private static void duel(Deque<Step> steps, Stage stage, RulerLook look, int phase, double foe) {

@@ -33,6 +33,8 @@ REGAL = ("mantle",)
 HELM = ("helm",)
 WHOLE = ("surcoat", "breast2", "breast3", "spaulder_l", "cap_l", "pauld2_l", "pauld3_l", "gorget3", "helm", "shield", "mantle")
 BROKEN = ("wrap_arm", "wrap_chest", "strap")
+#: gibt nach, wenn eine Waffe vorbeistreicht
+LOOSE = ("plume1",)
 
 
 # =============================================================================================

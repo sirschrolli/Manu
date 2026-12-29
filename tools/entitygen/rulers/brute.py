@@ -31,6 +31,8 @@ REGAL = ("beast",)
 HELM = ("helm",)
 WHOLE = ("harness", "hauberk", "scales", "strap2", "pelt", "pauld2_l", "pauld3_r", "helm")
 BROKEN = ("bare_chest", "wrap_arm", "torn_belt")
+#: gibt nach, wenn eine Waffe vorbeistreicht
+LOOSE = ("horn_r0", "horn_l0", "beast")
 
 
 # =============================================================================================

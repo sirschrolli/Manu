@@ -172,7 +172,10 @@ def of(name: str, model: Model, broken: bool) -> Probe:
     """Die Prüfung für einen der vier Herrscher in einer der beiden Phasen."""
     from . import cloth, export
     mod = export.module(name)
-    return Probe(model, mod.WHOLE if broken else mod.BROKEN, loose=[b for c in cloth.CHAINS[name] for b in c.bones])
+    loose = [b for c in cloth.CHAINS[name] for b in c.bones]
+    if name in export.LESSER:                                     # gerechnet wird mit allen Rüstungen zugleich; Haar, Bart und Helmschmuck geben nach
+        loose += [b for b in model.bones if b.startswith(("hair_", "beard_"))] + list(mod.LOOSE)
+    return Probe(model, mod.WHOLE if broken else mod.BROKEN, loose=loose)
 
 
 def touch(ca, ra, ha, cb, rb, hb) -> np.ndarray:

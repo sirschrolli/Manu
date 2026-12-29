@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib
+import json
 import multiprocessing
 import os
 import struct
@@ -17,7 +18,7 @@ import numpy as np
 from ..geometry import Model
 from ..paint import paint_model
 from ..stage import bake, occlusion
-from . import cloth, mehr_moves, waffen
+from . import cloth, lords, mehr_moves, waffen
 from .moves import RATE
 from .rig import DRIVEN, MOVED, PIVOTS, quat
 
@@ -32,12 +33,25 @@ RULERS = {
     "ansgar": ("AnsgarGeometry", "Geometrie des Grafen Ansgar (2.0): das Gerüst der Herrscher, dazu Halbharnisch mit Schwan, Federkragen (ruff), Schwanenflügel an "
                "Reif und Schulter, Umhang aus Gefieder und zwei Silberklingen (sword_r, sword_l)."),
 }
+#: die vier Gestalten der kleineren Herrscher (siehe lords.py)
+LESSER = {
+    "knight": ("KnightGeometry", "Geometrie des Ritters unter den kleineren Herrschern (2.0): das Gerüst der Herrscher, dazu drei Rüstungsklassen, Gesichter, Haar, Bärte und "
+               "Kronen zur Auswahl (LordTraits), Langschwert (sword) und Wappenschild (shield)."),
+    "brute": ("BruteGeometry", "Geometrie des Haudegens unter den kleineren Herrschern (2.0): Pelz, bloße Arme oder schwere Schultern, Hörnerhelm, Streitaxt (axe) mit einem oder zwei Blättern."),
+    "fencer": ("FencerGeometry", "Geometrie des Fechters unter den kleineren Herrschern (2.0): Wams mit Puffärmeln, Halskrause, Barett, Rapier (rapier) und Linkhand (dagger)."),
+    "fox": ("FoxGeometry", "Geometrie des Fuchses unter den kleineren Herrschern (2.0): Kapuze, langer Mantel, Fuchspelz mit Schwanz, Falchion (falchion), kleine Armbrust (crossbow) und Messer (knife)."),
+}
+RULERS |= LESSER
 #: Leuchtspuren der Waffen: (Knochen, Anfang, Spitze, Phasen als Bits)
 TRAILS = {
     "harald": (("weapon_r", (0, -18.4, -5.2), (0, -24.2, -6.6), 3),),
     "morwen": (("weapon_r", (0, -22.2, -2.6), (0, -14.0, -18.0), 3),),
     "kasimir": (("weapon_r", (0, -6.5, 0), (0, -22.6, 0), 3), ("weapon_r", (0, 9.5, 0), (0, 25.6, 0), 1), ("weapon_l", (0, -6.5, 0), (0, -22.6, 0), 2)),
     "ansgar": (("weapon_r", (0, -5, 0), (0, -21.2, 2.4), 3), ("weapon_l", (0, -5, 0), (0, -19.2, 2.2), 3)),
+    "knight": (("weapon_r", (0, -5, 0), (0, -27.6, 0), 3),),
+    "brute": (("weapon_r", (0, -15.6, -5.6), (0, -24.6, -5.8), 3),),
+    "fencer": (("weapon_r", (0, -8, 0), (0, -27.4, 0), 3), ("weapon_l", (0, -4.4, 0), (0, -14.2, 0), 3)),
+    "fox": (("weapon_r", (0, -4.4, -0.6), (0, -21.6, 0.4), 3), ("weapon_l", (0, -3.4, 0), (0, -12.8, 0.6), 2)),
 }
 GROUPS = {"weapon_r": (2, 2), "weapon_l": (4, 4)} | waffen.BLANK
 #: so tief darf die Waffe bei diesen Bewegungen in den Boden fahren (Einheiten; sonst gar nicht)
@@ -46,6 +60,10 @@ GROUND = {
     "morwen": {"mondbogen": 4.0, "reigen": 4.0, "todesrad": 3.0, "sichelsprung": 4.0},
     "kasimir": {"stabsprung": 3.0, "wirbeldach": 1.0, "kniet_nieder": 3.0, "kniet": 3.0, "steht_auf": 3.0},
     "ansgar": {"sturzflug": 4.0, "schwanengesang": 1.0, "kniet_nieder": 3.0, "kniet": 3.0, "steht_auf": 3.0},
+    "knight": {"scheitelhau": 1.4, "unterhau": 0.8, "faellt": 1.0},
+    "brute": {"spalter": 2.4, "sprunghieb": 2.4, "wechselhieb": 2.4, "raserei": 0.8, "faellt": 1.0},
+    "fencer": {"sprungstoss": 3.0, "kniet_nieder": 1.0, "kniet": 1.0, "steht_auf": 1.0},
+    "fox": {"sprungschnitt": 2.0, "feger": 0.5},
 }
 
 
@@ -59,6 +77,10 @@ SECOND = {
     "morwen": ("reigen", "federsturm", "sensenwurf", "rueckschnitt", "todesrad", "sichelsprung", "krallen", "rabenzug", "aufspiessen", "rueckwirbel"),
     "kasimir": ("zwilling", "kreuzsprung", "sonnenrad", "scherenlauf", "fontaene", "trommelfeuer", "doppelstoss", "kreisel", "klingenkreuz"),
     "ansgar": ("klingentanz", "pfeilschritt", "sturzflug", "acht", "windmuehle", "rueckkehr", "federschritt", "schwanengesang"),
+    "knight": ("zornhau", "halbschwert", "scheitelhau", "windmuehle", "unterhau", "wirbelhau"),
+    "brute": ("raserei", "wirbelwind", "sprunghieb", "baumfaeller", "gebruell", "wechselhieb"),
+    "fencer": ("stichregen", "kreuzschnitt", "sprungstoss", "rueckzugsstich", "schattenschritt", "wirbelstoss"),
+    "fox": ("doppelzahn", "genickstich", "messerwurf", "wirbelklinge", "sprungschnitt"),
 }
 #: was jeder erst nach dem Bruch der Rüstung tut (oder erleidet)
 LATE = ("taumelt", "kniet_nieder", "kniet", "steht_auf", "faellt", "siegt")
@@ -72,8 +94,12 @@ def clips(name: str) -> list:
     """Alle Bewegungen eines Herrschers (noch ohne das Ausweichen der Waffen, siehe :func:`free`)."""
     mod = importlib.import_module(f"entitygen.rulers.{name}_moves")
     heavy = name == "harald"
-    out = mod.clips() + getattr(mehr_moves, name)(mod.S, mod.T) + mehr_moves.gestures(name, mod.S, mod.T, heavy)
-    out += mehr_moves.reactions(mod.S, mod.T, heavy, 1.6 if heavy else 1.0, 0.0 if heavy else 34.0)
+    if name in LESSER:
+        out = mod.clips() + mehr_moves.lesser_gestures(name, mod.S, mod.T, name == "knight")
+        out += mehr_moves.reactions(mod.S, mod.T, name == "knight", {"knight": 1.2, "brute": 1.5}.get(name, 1.0), {"brute": 0.0, "knight": 28.0}.get(name, 38.0))
+    else:
+        out = mod.clips() + getattr(mehr_moves, name)(mod.S, mod.T) + mehr_moves.gestures(name, mod.S, mod.T, heavy)
+        out += mehr_moves.reactions(mod.S, mod.T, heavy, 1.6 if heavy else 1.0, 0.0 if heavy else 34.0)
     for c in out:
         c.ground = 8.0 if c.name in ("sitzt", "erhebt") else GROUND.get(name, {}).get(c.name, 0.15)      # auf dem Thron liegt der Boden tiefer
     return out
@@ -146,6 +172,11 @@ def model(name: str) -> Model:
 def textures(name: str, m: Model, target: Path) -> None:
     mod = module(name)
     target.mkdir(parents=True, exist_ok=True)
+    if name in LESSER:                                                  # kodiert: Die Farben setzt erst das Spiel ein
+        for broken in (False, True):
+            for part, img in zip("ab", lords.textures(mod, m, broken, {k: GROUPS[k] for k in ("weapon_r", "weapon_l")} | {b: (0, 0) for b in m.bones if "blade" in b or b in ("axe_single", "axe_double")})):
+                img.save(target / f"{name}{'_broken' if broken else ''}_{part}.png", optimize=True)
+        return
     for broken in (False, True):
         v = name + ("_broken" if broken else "")
         img, glow = paint_model(m, mod.materials(v), mod.PALETTES[v], seed=100, params={"variant": v, "res": m.tex_res, "broken": broken})
@@ -372,6 +403,23 @@ public final class RulerTimes {{
 """
 
 
+def choices() -> dict:
+    """lords.json: die Tonleitern und woraus jede der vier Gestalten wählt (gelesen von LordTraits und LordTextures)."""
+    kinds = {}
+    for key, table in lords.CHOICES.items():
+        kinds.setdefault(id(table), (key, table))
+    return {
+        "keys": list(lords.KEYS), "crest": lords.CREST,
+        "choices": {key: kinds[id(table)][0] for key, table in lords.CHOICES.items()},
+        "ramps": {key: {n: list(r) for n, r in table.items()} for key, table in kinds.values()},
+        "fixed": {k: list(r) for k, r in lords.FIXED.items()},
+        "ranks": lords.ARMOR,
+        "faces": {n: {"female": f.female, "old": f.old} for n, f in lords.FACES.items()},
+        "looks": {n: {"faces": list(module(n).FACES), "hair": list(module(n).HAIR), "beard": list(module(n).BEARD), "classes": {b: list(v) for b, v in module(n).CLASSES.items()},
+                      "regal": list(module(n).REGAL), "helm": list(module(n).HELM)} for n in LESSER},
+    }
+
+
 def trail_texture(target: Path) -> None:
     """Der Weg einer Klinge durch die Luft: oben (Spitze) eine helle Schneide, zum Heft hin feine Schlieren, die sich verlieren."""
     from PIL import Image
@@ -409,6 +457,7 @@ def run(only: set[str], java_geom: Path, package: str, textures_dir: Path, resou
         (target / f"{n}.moves").write_bytes(data)
         print(f"{cls}: {len(m.all_cubes())} Quader, {len(all_moves[n])} Bewegungen, {len(data) // 1024} kB")
     trail_texture(textures_dir / "ruler")
+    (resources / "assets/kingdomsatwar/ruler/lords.json").write_text(json.dumps(choices(), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     t = java_root / "entity/realm/ruler"
     t.mkdir(parents=True, exist_ok=True)
     (t / "RulerTimes.java").write_text(times(all_moves), encoding="utf-8")

@@ -79,7 +79,7 @@ public final class RulerOrders {
 
     private static RulerAttack order(String clip, RulerAttack.Effect effect) {
         return RulerAttack.of(clip).rest(0, 8).track(16, 16.0f)
-                .begin((lord, level, i) -> lord.sound(ModSounds.SOLDIER_WARCRY.get(), 2.2f, 0.82f * lord.look().pitch()))
+                .begin((lord, level, i) -> lord.cry(2.2f, 0.82f * lord.look().pitch()))
                 .on("order", effect);
     }
 

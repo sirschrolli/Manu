@@ -7,12 +7,12 @@ import io.github.sirschrolli.kingdomsatwar.client.model.ModModelLayers;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RulerLook;
-import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -23,16 +23,20 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Zeichnet die Herrscher der Reiche (seit 2.0): vier Gestalten mit eigenem Modell und eigenen Bewegungen ({@link RulerMotion}), Umhang und
- * Haar schwingen nach, und wo eine Klinge schnell durch die Luft fährt, blitzt für einen Augenblick ihr Weg auf.
+ * Zeichnet die Herrscher der Reiche (seit 2.0): die vier großen und die vier Kampfarten der kleineren, jede mit eigenem Modell und eigenen
+ * Bewegungen ({@link RulerMotion}); Umhang und Haar schwingen nach, und wo eine Klinge schnell durch die Luft fährt, blitzt für einen
+ * Augenblick ihr Weg auf. Bei den kleineren sieht jeder anders aus ({@link LordTraits}, {@link LordTextures}).
  */
 public class RulerRenderer extends MobRenderer<RealmWarriorEntity, RulerRenderState, RulerModel> {
     private static final RenderType TRAIL = RenderTypes.entityTranslucentEmissive(KingdomsAtWar.id("textures/entity/ruler/trail.png"));
@@ -44,14 +48,17 @@ public class RulerRenderer extends MobRenderer<RealmWarriorEntity, RulerRenderSt
 
     static {
         for (RulerLook look : RulerLook.values()) {
-            WHOLE.put(look, texture(look.id()));
-            BROKEN.put(look, texture(look.id() + "_broken"));
+            if (look.great()) {
+                WHOLE.put(look, texture(look.id()));
+                BROKEN.put(look, texture(look.id() + "_broken"));
+            }
         }
         GLOW.put(RulerLook.MORWEN, RenderTypes.eyes(texture("morwen_glow")));
     }
 
-    /** Je Gestalt der Herrscher, den man zuletzt sah (für seine Bossleiste). */
-    private static final Map<String, WeakReference<RealmLordEntity>> SEEN = new HashMap<>();
+    /** Die Herrscher, die man in dieser Welt sah (für ihre Bossleisten). */
+    private static final Set<RealmLordEntity> SEEN = Collections.newSetFromMap(new WeakHashMap<>());
+    private static long searched;
 
     private final Map<RulerLook, RulerModel> models = new EnumMap<>(RulerLook.class);
     /** Haltung und Schwung jedes Herrschers, den man gerade sieht. */
@@ -76,11 +83,44 @@ public class RulerRenderer extends MobRenderer<RealmWarriorEntity, RulerRenderSt
         });
     }
 
-    /** Der Herrscher dieser Gestalt, den man zuletzt sah, solange es ihn in dieser Welt noch gibt. */
-    public static @Nullable RealmLordEntity nearest(String look) {
-        WeakReference<RealmLordEntity> seen = SEEN.get(look);
-        RealmLordEntity lord = seen == null ? null : seen.get();
-        return lord == null || lord.isRemoved() || lord.level() != Minecraft.getInstance().level ? null : lord;
+    /**
+     * Der Herrscher zu einer Bossleiste: {@code key} ist bei den großen die Gestalt, sonst der Rang seines Reichs, {@code name} der Name auf
+     * der Leiste (zwei Grafen zugleich hat jeder seine eigene). Gibt es mehrere, der nächste.
+     */
+    public static @Nullable RealmLordEntity nearest(String key, @Nullable Component name) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.player == null) {
+            return null;
+        }
+        RealmLordEntity best = best(key, name);
+        if (best == null && Util.getMillis() - searched > 400L) {
+            searched = Util.getMillis();                                                    // er steht vielleicht im Rücken und wurde noch nie gezeichnet
+            for (Entity entity : minecraft.level.entitiesForRendering()) {
+                if (entity instanceof RealmLordEntity lord) {
+                    SEEN.add(lord);
+                }
+            }
+            best = best(key, name);
+        }
+        return best != null || name == null ? best : best(key, null);
+    }
+
+    private static @Nullable RealmLordEntity best(String key, @Nullable Component name) {
+        Minecraft minecraft = Minecraft.getInstance();
+        RealmLordEntity best = null;
+        double near = Double.MAX_VALUE;
+        for (RealmLordEntity lord : SEEN) {
+            if (lord.isRemoved() || lord.level() != minecraft.level || !key.equals(lord.realm().great() ? lord.look().id() : lord.realm().kind().id())
+                    || name != null && !name.equals(lord.realm().ruler())) {
+                continue;
+            }
+            double d = lord.distanceToSqr(minecraft.player);
+            if (d < near) {
+                near = d;
+                best = lord;
+            }
+        }
+        return best;
     }
 
     private static Identifier texture(String name) {
@@ -88,7 +128,7 @@ public class RulerRenderer extends MobRenderer<RealmWarriorEntity, RulerRenderSt
     }
 
     private static RulerModel model(EntityRendererProvider.Context context, RulerLook look) {
-        return new RulerModel(context.bakeLayer(ModModelLayers.ruler(look.id())), RulerMotion.of(look.id()));
+        return new RulerModel(context.bakeLayer(ModModelLayers.ruler(look.id())), RulerMotion.of(look.id()), look.great() ? Set.of() : LordTraits.options(look.id()));
     }
 
     @Override
@@ -98,7 +138,7 @@ public class RulerRenderer extends MobRenderer<RealmWarriorEntity, RulerRenderSt
 
     @Override
     public Identifier getTextureLocation(RulerRenderState state) {
-        return (state.broken ? BROKEN : WHOLE).get(RulerLook.byId(state.look));
+        return state.texture == null ? WHOLE.get(RulerLook.HARALD) : state.texture;
     }
 
     @Override
@@ -109,12 +149,19 @@ public class RulerRenderer extends MobRenderer<RealmWarriorEntity, RulerRenderSt
         }
         RulerLook look = lord.look();
         RulerMotion motion = RulerMotion.of(look.id());
-        WeakReference<RealmLordEntity> seen = SEEN.get(look.id());
-        if (seen == null || seen.get() != lord) {
-            SEEN.put(look.id(), new WeakReference<>(lord));
-        }
+        SEEN.add(lord);
         state.look = look.id();
         state.broken = lord.isBroken();
+        if (look.great()) {
+            state.texture = (state.broken ? BROKEN : WHOLE).get(look);
+            state.hidden = Set.of();
+            state.trail = trailColor(look);
+        } else {
+            LordTraits traits = LordTraits.of(lord.realm());
+            state.texture = LordTextures.get(traits, state.broken);
+            state.hidden = traits.hidden(state.broken);
+            state.trail = ARGB.srgbLerp(0.30f, 0xFFFFFFFF, 0xFF000000 | traits.bright(0.8f)) & 0xFFFFFF;
+        }
         state.move = lord.moveNumber();
         state.moveTime = lord.moveTime(partialTicks);
         if (entity.deathTime > 0) {
@@ -173,12 +220,15 @@ public class RulerRenderer extends MobRenderer<RealmWarriorEntity, RulerRenderSt
 
     @Override
     public void submit(RulerRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        if (state.texture == null) {
+            return;                                                                         // seine Farben werden gerade erst gemischt
+        }
         this.model = this.models.get(RulerLook.byId(state.look));
         super.submit(state, poseStack, collector, camera);
         if (state.isInvisible) {
             return;
         }
-        int color = trailColor(RulerLook.byId(state.look));
+        int color = state.trail;
         for (List<float[]> points : state.trails) {
             if (visible(points)) {
                 List<float[]> copy = List.copyOf(points);
@@ -203,6 +253,7 @@ public class RulerRenderer extends MobRenderer<RealmWarriorEntity, RulerRenderSt
             case MORWEN -> 0xFFD9DC;
             case KASIMIR -> 0xFFE7B0;
             case ANSGAR -> 0xE4F6FF;
+            default -> 0xFFFFFF;
         };
     }
 

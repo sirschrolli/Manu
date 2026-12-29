@@ -642,3 +642,108 @@ def gestures(name: str, S: Rig, T: Rig, bar: bool) -> list[Clip]:
         c.hold(24).to(14, T)
         out.append(c)
     return out
+
+
+# =============================================================================================
+# Die kleineren Herrscher: Gesten und Abwehr
+# =============================================================================================
+
+def lesser_gestures(name: str, S: Rig, T: Rig, bar: bool) -> list[Clip]:
+    """Abfangen, drohen, mit der Waffe spielen, siegen – je Kampfart anders."""
+    out = []
+    proud = dict(hip=(0, -0.2, 0.2), hipr=(-3, 8, 0), belly=(-5, 2, 0), chest=(-10, 6, 0), look=(-12, 0, 0))
+    first = {
+        "knight": dict(lh=(4.0, 6.0, -12.0), ledge=(0.10, 0.05, -0.99), rh=(-10.8, 5.4, -1.6), rup=(-0.40, -0.80, 0.45), redge=(-0.2, -0.4, -0.9)),
+        "brute": dict(rh=(-6.8, -0.6, -11.8), rup=(-0.93, -0.36, -0.05), redge=(0, 0, -1)),
+        "fencer": dict(lh=(4.0, 0.6, -12.6), lup=(-0.80, -0.60, -0.05), ledge=(-0.1, 0.1, -0.99), rh=(-7.6, 5.4, -8.0), rup=(0.20, -0.36, -0.91)),
+        "fox": dict(rh=(-4.4, 1.6, -12.4), rup=(0.80, -0.58, -0.12), redge=(-0.1, 0.0, -0.99), relb=(-0.8, 0.3, 0.3)),
+    }[name]
+    late = {
+        "knight": dict(rh=(-6.2, -0.4, -11.8), rup=(-0.93, -0.36, -0.05), redge=(0, 0, -1)),
+        "brute": first["rh"] and first, "fencer": first,
+        "fox": dict(rh=(-5.4, 3.0, -12.4), rup=(0.55, -0.83, -0.05), redge=(-0.1, 0, -0.99), lh=(5.6, 4.6, -11.0), lup=(-0.55, -0.83, -0.05), ledge=(0.1, 0, -0.99)),
+    }[name]
+    for q, B, d, b in (("", S, first, bar), ("2", T, late, False)):
+        c = Clip("blockt" + q, B, b)
+        up = B.but(hip=(B.hip[0], B.hip[1] + 0.8, B.hip[2] - 0.4), hipr=(B.hipr[0] + 3, B.hipr[1] * 0.5, 0), chest=(B.chest[0] + 2, B.chest[1] * 0.4, 0), **d)
+        shift = {k: tuple(a + s for a, s in zip(d[k], (0, 0.4, 2.0))) for k in ("rh", "lh") if k in d}
+        c.to(2.5, up, "snap").to(2.5, up.but(hip=(B.hip[0], B.hip[1] + 1.6, B.hip[2] + 1.6), hipr=(B.hipr[0] - 5, B.hipr[1] * 0.6, 0), chest=(B.chest[0] - 6, B.chest[1] * 0.6, 0), look=(-6, 0, 0), **shift), "out").to(6, B)
+        out.append(c)
+    point = dict(rh=(-6.6, 1.0, -12.8), rup=(0.10, -0.28, -0.95), redge=(0, 0.95, -0.28), relb=(-0.8, 0.0, 0.4))
+    raised = dict(rh=(-8.8, -7.6, -2.8), rup=(-0.10, -0.99, 0.0), redge=(0.2, 0, -0.98), relb=(-0.8, -0.2, 0.3))
+    salute = dict(rh=(-3.4, 2.4, -9.4), rup=(-0.02, -0.99, 0.08), redge=(0, -0.08, -0.99))
+    if name == "knight":
+        c = Clip("droht", S, True)                                                                  # der Gruß, dann die Klinge auf ihn
+        c.to(8, S.but(hip=(0, 0.0, 0.2), hipr=(0, 4, 0), belly=(-1, 0, 0), chest=(-3, 0, 0), look=(4, 0, 0), **salute, lh=(10.0, 9.0, -4.0), ledge=(0.75, 0, -0.66), fr=(-2.4, 0.8, 16, 0, 0), fl=(2.4, -0.8, 10, 0, 0))).hold(7)
+        c.to(5, S.but(hip=(0, 1.0, -1.0), hipr=(4, -6, 0), chest=(2, -10, 0), **point, lh=(10.8, 9.4, -3.0), ledge=(0.85, 0, -0.52)), "strike").hold(7).to(9, S)
+        out.append(c)
+        c = Clip("droht2", T)
+        c.to(8, T.but(**proud, rh=(-10.6, -2.6, -3.4), rup=(-0.30, -0.94, 0.12), redge=(0.2, 0, -0.98), lhold=0.0, lh=(10.6, 6.0, -5.6), lup=(0, 0, -1), relb=(-0.7, 0.0, 0.5), lelb=(0.7, 0.3, 0.4)))
+        c.hold(4).to(5, c._here().but(lh=(8.0, 3.0, -9.6), look=(-6, 8, 4))).hold(5).to(9, T)
+        out.append(c)
+        p = S.but(hip=(0, 0.4, 0.2), rh=(-9.6, 3.4, -10.0), rup=(-0.30, -0.94, -0.10), redge=(0.9, -0.3, 0), look=(6, -8, 0))
+        c = Clip("waffenspiel", S, True)
+        c.to(7, p).swing(12, -360, axis=(0.0, 0.0, 1), body=p, center=p.rh, ease="io").to(10, S)
+        out.append(c)
+        c = Clip("siegt", T)
+        c.to(11, T.but(hip=(0, -0.1, 0.2), hipr=(0, 6, 0), belly=(-3, 0, 0), chest=(-7, 2, 0), look=(-8, 0, 0), **raised, lhold=0.0, lh=(10.6, 9.6, -2.4), lup=(0, 0, -1), lelb=(0.7, 0.3, 0.5), fr=(-2.6, 1.2, 22, 0, 0), fl=(2.6, -1.2, 12, 0, 0)))
+        c.hold(14).to(7, T.but(hip=(0, 0.2, 0.2), hipr=(2, 0, 0), chest=(2, 0, 0), look=(14, 0, 0), **salute, lhold=0.0, lh=(9.8, 9.6, -2.8), lup=(0, 0, -1), fr=(-2.6, 1.0, 20, 0, 0), fl=(2.6, -1.0, 12, 0, 0))).hold(10).to(12, T)
+        out.append(c)
+    elif name == "brute":
+        side = dict(rh=(-12.4, 6.0, -4.0), rup=(-0.56, -0.82, 0.10), redge=(0.2, 0, -0.98), lhold=0.0, relb=(-0.7, 0.3, 0.6), lelb=(1, 0.5, 0.2))
+        c = Clip("droht", S)                                                                        # die Faust trommelt auf die Brust
+        beat, off = S.but(hip=(0, 1.0, 0), hipr=(0, 0, 0), belly=(-3, 0, 0), chest=(-7, 0, 0), look=(-10, 0, 0), **side, lh=(2.0, 2.0, -7.6), lup=(0, -0.2, -0.98)), S.but(hip=(0, 0.8, 0), hipr=(0, 0, 0), belly=(-3, 0, 0), chest=(-8, 4, 0), look=(-12, 0, 0), **side,
+                                                                                                                                                                             lh=(7.6, 1.6, -10.4), lup=(0, -0.2, -0.98))
+        c.to(7, off)
+        for _ in range(3):
+            c.to(2.6, beat, "strike").mark("thump", c.t - 0.4).to(3.4, off, "out")
+        c.to(10, S)
+        out.append(c)
+        c = Clip("droht2", T)
+        c.to(6, T.but(hip=(0, 1.6, 0), hipr=(-2, 0, 0), belly=(-9, 0, 0), chest=(-15, 0, 0), look=(-22, 0, 0), **side, lh=(13.0, 5.0, -3.6), lup=(0.3, -0.4, -0.86), fr=(-4.6, 1.6, 26, 0, 0), fl=(4.4, -1.6, 20, 0, 0)))
+        c.mark("roar").shake(14, 0.8).to(9, T)
+        out.append(c)
+        c = Clip("waffenspiel", S)                                                                  # die Axt auf die Schulter, die Hand in die Hüfte
+        rest = S.but(hip=(0.6, 0.6, 0.2), hipr=(0, 6, -3), belly=(0, 2, 0), chest=(-3, 4, 3), look=(6, 12, 0), rh=(-10.4, 4.2, -8.4), rup=(-0.30, -0.70, 0.65), redge=(0, -0.68, -0.73), lhold=0.0, lh=(8.4, 9.4, -1.6), lup=(0, 0, -1), lelb=(1, 0.2, 0.4))
+        c.to(11, rest).hold(24, rest.but(look=(4, -14, 0))).to(11, S)
+        out.append(c)
+        c = Clip("siegt", T)
+        c.to(10, T.but(hip=(0, 0.2, 0.2), hipr=(-4, 0, 0), belly=(-8, 0, 0), chest=(-13, 0, 0), look=(-20, 0, 0), rh=(-7.6, -9.6, -5.6), rup=(-0.97, -0.20, 0.0), redge=(0, 0, -1), relb=(-0.9, -0.1, 0.2), lelb=(0.9, -0.1, 0.2), fr=(-4.6, 1.2, 24, 0, 0), fl=(4.4, -1.2, 20, 0, 0)))
+        c.mark("roar").shake(18, 0.8).hold(8).to(13, T)
+        out.append(c)
+    elif name == "fencer":
+        c = Clip("droht", S)
+        c.to(7, S.but(hip=(0, -0.1, 0.2), hipr=(0, -6, 0), belly=(-1, 0, 0), chest=(-3, -2, 0), look=(4, 0, 0), **salute, lh=(9.0, 8.4, -3.2), lup=(0.3, -0.3, -0.9), ledge=(0, 0.9, -0.3), fr=(-1.4, -0.8, 6, 0, 0), fl=(1.4, 1.4, 40, 0, 0))).hold(6)
+        c.to(5, S.but(hip=(0, 0.2, 0.0), hipr=(0, -10, 0), chest=(-1, -6, 0), look=(2, 0, 0), rh=(-12.0, 8.8, -5.4), rup=(-0.52, 0.42, -0.74), redge=(-0.5, -0.7, -0.5), lh=(9.0, 8.4, -3.2), lup=(0.3, -0.3, -0.9), ledge=(0, 0.9, -0.3)), "strike").hold(4).to(8, S)
+        out.append(c)
+        c = Clip("droht2", T)                                                                       # ein Schlag aus dem Handgelenk: das Blut fliegt von der Klinge
+        p = T.but(hip=(0, 1.0, 0.2), rh=(-9.4, 2.0, -9.4), rup=(-0.40, -0.80, -0.44), redge=(0.4, 0.3, -0.86))
+        c.to(5, p).to(3, p.but(rh=(-11.6, 9.6, -7.4), rup=(-0.50, 0.46, -0.73), redge=(-0.3, -0.8, -0.4)), "strike").hold(8, p.but(rh=(-11.6, 9.6, -7.4), rup=(-0.50, 0.46, -0.73), redge=(-0.3, -0.8, -0.4), look=(-4, 6, 0))).to(8, T)
+        out.append(c)
+        c = Clip("waffenspiel", S)
+        p = S.but(hip=(0, 0.4, 0.2), rh=(-8.0, 2.4, -10.8), rup=(-0.30, -0.94, -0.10), redge=(0.9, -0.3, 0), look=(6, -8, 0))
+        c.to(6, p).swing(13, -720, axis=(0.0, 0.0, 1), body=p, center=p.rh, ease="io").to(9, S)
+        out.append(c)
+        c = Clip("siegt", T)                                                                        # die Verbeugung
+        c.to(9, T.but(hip=(0, -0.1, 0.2), hipr=(0, 0, 0), belly=(-2, 0, 0), chest=(-4, 0, 0), look=(0, 0, 0), **salute, lh=(9.6, 7.6, -3.0), lup=(0.3, -0.3, -0.9), fr=(-1.4, 0.4, 14, 0, 0), fl=(1.4, -0.4, 8, 0, 0))).hold(5)
+        c.to(10, T.but(hip=(0, 1.0, 1.6), hipr=(22, 0, 0), belly=(10, 0, 0), chest=(12, 0, 0), look=(46, 0, 0), rh=(-13.6, 7.4, -6.4), rup=(-0.86, 0.10, -0.50), redge=(-0.5, 0, 0.86), lh=(3.4, 8.8, -10.0), lup=(-0.5, -0.6, -0.6), ledge=(0, 0.7, -0.7),
+                       fr=(-1.6, 3.0, 26, 0, 0), fl=(1.4, -2.0, 4, 0, 0))).hold(12).to(12, T)
+        out.append(c)
+    else:
+        c = Clip("droht", S)                                                                        # Kopf schief, ein Wink: Komm nur
+        lure = S.but(hip=(0.6, 1.6, 0.6), hipr=(4, 22, 0), chest=(2, 12, 0), look=(4, 6, 12), lh=(6.4, 3.4, -10.4), lup=(0, -0.5, 0.86), ledge=(0, -0.86, -0.5), rh=(-11.0, 9.0, -3.2), rup=(-0.50, 0.30, -0.81), redge=(0, -0.9, -0.4))
+        c.to(7, lure).to(4, lure.but(lh=(5.8, 2.6, -8.4), look=(2, 6, 14))).to(4, lure).to(4, lure.but(lh=(5.8, 2.6, -8.4), look=(2, 6, 14))).hold(4).to(8, S)
+        out.append(c)
+        c = Clip("droht2", T)                                                                       # die Klingen schaben aneinander
+        x = T.but(hip=(0, 2.0, 0.2), hipr=(8, 14, 0), chest=(6, 4, 0), look=(4, 0, 0), rh=(-4.6, 4.6, -9.6), rup=(0.42, -0.88, -0.20), redge=(0.9, 0.3, 0.1), lh=(5.0, 5.2, -10.2), lup=(-0.42, -0.88, -0.20), ledge=(-0.9, 0.3, 0.1))
+        c.to(6, x).to(7, x.but(rh=(-9.6, 5.8, -6.4), rup=(-0.40, -0.76, -0.50), lh=(9.6, 6.4, -7.0), lup=(0.40, -0.76, -0.50)), "io").mark("clang", 7).hold(4).to(7, T)
+        out.append(c)
+        c = Clip("waffenspiel", S)
+        p = S.but(hip=(0, 1.4, 0.2), rh=(-9.2, 3.6, -9.8), rup=(-0.30, -0.94, -0.10), redge=(0.9, -0.3, 0), look=(8, -8, 0))
+        c.to(6, p).swing(8, 360, axis=(0.0, 0.0, 1), body=p, center=p.rh, ease="io").swing(8, -360, axis=(0.0, 0.0, 1), body=p, center=p.rh, ease="io").to(9, S)
+        out.append(c)
+        c = Clip("siegt", T)                                                                        # Er wischt die Klinge am Mantel ab
+        w = T.but(hip=(0.4, 1.0, 0.2), hipr=(2, 10, 0), belly=(2, 0, 0), chest=(3, 4, 0), look=(20, 14, 0), rh=(-4.6, 8.4, -9.8), rup=(0.80, -0.30, -0.52), redge=(0.3, 0.9, -0.2), lh=(8.4, 9.4, -5.6), lup=(0.2, -0.9, -0.38), ledge=(0, 0.38, -0.9))
+        c.to(10, w).to(6, w.but(rh=(-8.6, 9.4, -7.6))).to(6, w).to(9, w.but(hip=(0, 0.6, 0.2), look=(-2, 0, 8), rh=(-11.0, 9.2, -3.6), rup=(-0.44, 0.40, -0.80), redge=(0, -0.9, -0.4))).hold(8).to(12, T)
+        out.append(c)
+    return out

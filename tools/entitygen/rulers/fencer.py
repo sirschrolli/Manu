@@ -29,6 +29,8 @@ REGAL = ("order",)
 HELM = ("hat",)
 WHOLE = ("breast2", "breast3", "collar3", "ruff", "gorget2", "order", "hat", "puff3_l", "puff1_l")
 BROKEN = ("shirt", "wrap_arm")
+#: gibt nach, wenn eine Waffe vorbeistreicht
+LOOSE = ("hat", "ruff")
 
 
 # =============================================================================================

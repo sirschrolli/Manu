@@ -41,6 +41,10 @@ public final class RulerAttacks {
         ALL.put(RulerLook.MORWEN, both(morwen(), RulerArts.morwen()));
         ALL.put(RulerLook.KASIMIR, both(kasimir(), RulerArts.kasimir()));
         ALL.put(RulerLook.ANSGAR, both(ansgar(), RulerArts.ansgar()));
+        ALL.put(RulerLook.KNIGHT, LordArts.knight());
+        ALL.put(RulerLook.BRUTE, LordArts.brute());
+        ALL.put(RulerLook.FENCER, LordArts.fencer());
+        ALL.put(RulerLook.FOX, LordArts.fox());
     }
 
     private static List<RulerAttack> both(List<RulerAttack> first, List<RulerAttack> more) {
@@ -240,7 +244,8 @@ public final class RulerAttacks {
         lord.leap(to, ticks, height);
         lord.sound(SoundEvents.GOAT_LONG_JUMP, 1.4f, 0.6f);
         lord.dust(level, lord.position(), 20, 0.6);
-        SpellFxEntity.create(level, SpellFxEntity.Kind.CIRCLE, lord.mark.add(0.0, 0.05, 0.0), null, lord.look().color(), ticks + 1, (float) radius).spawn();
+        SpellFxEntity.create(level, SpellFxEntity.Kind.CIRCLE, lord.mark.add(0.0, 0.05, 0.0), null, lord.look().great() ? lord.look().color() : lord.realm().color(), ticks + 1,
+                (float) radius).spawn();
     }
 
     /** Der Boden reißt vor ihm auf: eine Linie aus Brocken; wer darauf steht, fliegt hoch. */
@@ -524,7 +529,7 @@ public final class RulerAttacks {
     }
 
     /** Ein Satz zur Seite (+1: nach seiner Linken). */
-    private static void aside(RealmLordEntity lord, int t, double side) {
+    static void aside(RealmLordEntity lord, int t, double side) {
         if (t < 5) {
             Vec3 f = lord.forward();
             lord.slide(new Vec3(f.z * side, 0.0, -f.x * side), 0.52);
@@ -542,9 +547,9 @@ public final class RulerAttacks {
             return false;
         }
         switch (clip) {
-            case "wall", "sturm" -> {
+            case "wall", "sturm", "ansturm" -> {
                 lord.blocked += clip.equals("wall") && !arrow ? 1 : 0;
-                lord.sound(SoundEvents.SHIELD_BLOCK.value(), 1.5f, 0.65f + level.getRandom().nextFloat() * 0.15f);
+                lord.sound(SoundEvents.SHIELD_BLOCK.value(), 1.5f, 0.65f * lord.look().pitch() + level.getRandom().nextFloat() * 0.15f);
                 sparks(lord, level, 1.0);
                 bounce(source, arrow);
                 return true;
@@ -612,13 +617,15 @@ public final class RulerAttacks {
             case MORWEN -> new Block[] {Blocks.CONCRETE.pick(DyeColor.BLACK), Blocks.WOOL.pick(DyeColor.RED)};
             case KASIMIR -> new Block[] {Blocks.GOLD_BLOCK, Blocks.WOOL.pick(DyeColor.ORANGE)};
             case ANSGAR -> new Block[] {Blocks.IRON_BLOCK, Blocks.WOOL.pick(DyeColor.WHITE)};
+            case KNIGHT, BRUTE -> new Block[] {Blocks.IRON_BLOCK, Blocks.WOOL.pick(lord.realm().field())};
+            case FENCER, FOX -> new Block[] {Blocks.WOOL.pick(lord.realm().charge()), Blocks.WOOL.pick(lord.realm().field())};
         };
         for (Block block : bits) {
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, block.defaultBlockState()), lord.getX(), lord.getY(0.62), lord.getZ(), 70, 0.5, 0.6, 0.5, 0.35);
         }
         lord.sound(SoundEvents.ITEM_BREAK.value(), 2.4f, 0.55f);
         lord.sound(ModSounds.ROBBER_KNIGHT_LANCE_BREAK.get(), 2.4f, 0.8f);
-        lord.sound(ModSounds.SOLDIER_WARCRY.get(), 2.0f, 0.75f * lord.look().pitch());
+        lord.cry(2.0f, 0.75f * lord.look().pitch());
         lord.quake(level, 22.0, 0.8f, 14);
         for (LivingEntity victim : lord.around(level, 5.0)) {
             Vec3 away = lord.toward(victim.position());

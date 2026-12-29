@@ -727,17 +727,28 @@ public class RealmLordEntity extends RealmWarriorEntity {
         }
         for (float clang : move.at("clang")) {
             if (Math.round(clang) == t) {
-                this.sound(this.look() == RulerLook.HARALD ? SoundEvents.SHIELD_BLOCK.value() : ModSounds.PHASMOR_SWING.get(), 1.6f, this.look() == RulerLook.HARALD ? 0.6f : 1.5f);
+                this.sound(this.look().shielded() ? SoundEvents.SHIELD_BLOCK.value() : ModSounds.PHASMOR_SWING.get(), 1.6f, this.look().shielded() ? 0.6f : 1.5f);
                 RulerAttacks.sparks(this, level, 0.9);
+            }
+        }
+        for (float thump : move.at("thump")) {
+            if (Math.round(thump) == t) {
+                this.sound(SoundEvents.PLAYER_ATTACK_STRONG, 1.4f, 0.6f);
+            }
+        }
+        for (float roar : move.at("roar")) {
+            if (Math.round(roar) == t) {
+                this.cry(2.4f, 0.7f);
             }
         }
         return false;
     }
 
-    /** Weicht er gerade aus (oder rollt er unter dem Hieb hindurch), trifft ihn nichts. */
+    /** Weicht er gerade aus (rollt er unter dem Hieb hindurch, steht er mitten in seinem Rauch), trifft ihn nichts. */
     private boolean untouchable() {
         String clip = this.moveName();
-        return clip != null && (clip.startsWith("ausweichen_") && this.moveTick < 7 || clip.equals("rolle") && this.moveTick < 11);
+        return clip != null && (clip.startsWith("ausweichen_") && this.moveTick < 7 || clip.equals("rolle") && this.moveTick < 11
+                || clip.startsWith("rauch") && this.moveTick > 5);
     }
 
     /**
@@ -762,7 +773,7 @@ public class RealmLordEntity extends RealmWarriorEntity {
             this.lastGuard = this.tickCount;
             this.gesture("blockt");
             this.pause = 5;
-            if (this.look() == RulerLook.HARALD && !this.isBroken()) {
+            if (this.look().shielded() && !this.isBroken()) {
                 this.sound(SoundEvents.SHIELD_BLOCK.value(), 1.4f, 0.7f);
             } else {
                 this.sound(SoundEvents.ANVIL_LAND, 0.35f, 1.8f);
@@ -1237,6 +1248,17 @@ public class RealmLordEntity extends RealmWarriorEntity {
 
     public void sound(SoundEvent sound, float volume, float pitch) {
         this.level().playSound(null, this.getX(), this.getY() + 1.0, this.getZ(), sound, SoundSource.HOSTILE, volume, pitch);
+    }
+
+    /** Ein Ruf: bei einer Herrscherin höher als bei einem Herrscher. */
+    public void cry(float volume, float pitch) {
+        this.sound(ModSounds.SOLDIER_WARCRY.get(), volume, this.realm().femaleRuler() ? Math.min(2.0f, pitch * 1.55f) : pitch);
+    }
+
+    /** Darf er dorthin versetzt werden? Nicht weit fort von seinem Platz (und in Prüfungen nicht aus dem Feld). */
+    public boolean mayStand(Vec3 to) {
+        BlockPos post = this.post();
+        return (post == null || to.distanceToSqr(Vec3.atCenterOf(post)) < 40.0 * 40.0) && to.distanceToSqr(this.position()) < Math.min(400.0, this.confine * this.confine);
     }
 
     /** Staub und Brocken des Bodens an dieser Stelle. */

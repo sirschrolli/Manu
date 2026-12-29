@@ -1,9 +1,9 @@
 package io.github.sirschrolli.kingdomsatwar.client.renderer.ruler;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -14,20 +14,22 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Das Modell eines Herrschers (seit 2.0): Es rechnet nichts selbst, sondern legt die Haltung aus dem {@link RulerAnimator} auf seine
- * Knochen – Leib und Waffen, Umhang und Haar – und zeigt je nach Phase den heilen Harnisch oder seine Reste.
+ * Knochen – Leib und Waffen, Umhang und Haar – und zeigt je nach Phase den heilen Harnisch oder seine Reste. Bei den kleineren Herrschern
+ * stecken in einem Modell viele Gesichter, Frisuren, Kronen und Rüstungen; zu sehen ist, was zu diesem einen gehört ({@link LordTraits}).
  */
 public class RulerModel extends EntityModel<RulerRenderState> {
     private final RulerMotion motion;
     private final @Nullable ModelPart[] parts;
     private final @Nullable ModelPart[][] links;
-    private final List<ModelPart> whole = new ArrayList<>();
-    private final List<ModelPart> broken = new ArrayList<>();
-    /** Knochen, die eine Bewegung zeitweise verbirgt (geworfene Waffen). */
-    private final Map<String, ModelPart> hideable = new HashMap<>();
+    /** Ein Knochen, der nicht immer zu sehen ist: nur in einer der Phasen, nur bei manchen Herrschern, nicht in jeder Bewegung. */
+    private record Toggle(String bone, ModelPart part, boolean whole, boolean broken, boolean option, boolean moves) {}
+
+    private final List<Toggle> toggles = new ArrayList<>();
     private final Quaternionf turn = new Quaternionf();
     private final Vector3f angles = new Vector3f();
 
-    public RulerModel(ModelPart root, RulerMotion motion) {
+    /** {@code options}: Knochen, die es nur bei manchen Herrschern dieser Gestalt gibt. */
+    public RulerModel(ModelPart root, RulerMotion motion, Set<String> options) {
         super(root, RenderTypes::entityCutout);
         this.motion = motion;
         Function<String, @Nullable ModelPart> find = root.createPartLookup();
@@ -43,23 +45,22 @@ public class RulerModel extends EntityModel<RulerRenderState> {
                 this.links[c][k] = find.apply(chain[k].bone());
             }
         }
-        collect(find, motion.whole, this.whole);
-        collect(find, motion.broken, this.broken);
+        Set<String> whole = Set.copyOf(List.of(motion.whole));
+        Set<String> broken = Set.copyOf(List.of(motion.broken));
+        Set<String> moves = new HashSet<>();
         for (RulerMotion.Clip clip : motion.clips) {
             for (RulerMotion.Hide hide : clip.hides) {
-                ModelPart part = find.apply(hide.bone());
-                if (part != null) {
-                    this.hideable.put(hide.bone(), part);
-                }
+                moves.add(hide.bone());
             }
         }
-    }
-
-    private static void collect(Function<String, @Nullable ModelPart> find, String[] names, List<ModelPart> out) {
-        for (String name : names) {
-            ModelPart part = find.apply(name);
+        Set<String> all = new HashSet<>(options);
+        all.addAll(whole);
+        all.addAll(broken);
+        all.addAll(moves);
+        for (String bone : all) {
+            ModelPart part = find.apply(bone);
             if (part != null) {
-                out.add(part);
+                this.toggles.add(new Toggle(bone, part, whole.contains(bone), broken.contains(bone), options.contains(bone), moves.contains(bone)));
             }
         }
     }
@@ -67,13 +68,11 @@ public class RulerModel extends EntityModel<RulerRenderState> {
     @Override
     public void setupAnim(RulerRenderState state) {
         super.setupAnim(state);
-        this.whole.forEach(part -> part.visible = !state.broken);
-        this.broken.forEach(part -> part.visible = state.broken);
         RulerMotion.Clip clip = this.motion.clip(state.move);
-        this.hideable.forEach((bone, part) -> {
-            boolean there = !this.whole.contains(part) || !state.broken;
-            part.visible = there && (clip == null || !clip.hides(bone, state.moveTime));
-        });
+        for (Toggle t : this.toggles) {
+            t.part.visible = !(state.broken ? t.whole : t.broken) && !(t.option && state.hidden.contains(t.bone))
+                    && !(t.moves && clip != null && clip.hides(t.bone, state.moveTime));
+        }
         float[] pose = state.pose;
         if (pose == null || pose.length != this.motion.size()) {
             return;
