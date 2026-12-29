@@ -320,7 +320,7 @@ index 00000000..75d5c334
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/CraftingMenuMixin.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/CraftingMenuMixin.java
-index 61991a09..587012b4 100644
+index 61991a09..728c28e4 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/CraftingMenuMixin.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/CraftingMenuMixin.java
 @@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.mixin;
@@ -331,7 +331,15 @@ index 61991a09..587012b4 100644
  import io.github.sirschrolli.kingdomsatwar.kitchen.HomeCooking;
  import net.minecraft.server.level.ServerLevel;
  import net.minecraft.server.level.ServerPlayer;
-@@ -40,6 +41,7 @@ public abstract class CraftingMenuMixin {
+@@ -26,6 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+  * schon gezeichnet, bevor es jemand nimmt (auch mit Umschalt-Klick, Stapel für Stapel).
+  *
+  * <p>Seit 1.1 entsteht Essen nur noch an den Kochstellen: Liegen seine Zutaten in der Werkbank, sagt eine Zeile, wo ({@link HomeCooking#hint}).
++ * Ebenso, wenn beim Abschreiben ein Buch im Feld liegt, das sich nicht abschreiben lässt ({@link CopyingRecipe#hint}).
+  */
+ @Mixin(CraftingMenu.class)
+ public abstract class CraftingMenuMixin {
+@@ -40,6 +42,7 @@ public abstract class CraftingMenuMixin {
              ResultContainer resultSlots, @Nullable RecipeHolder<CraftingRecipe> recipeHint, CallbackInfo info) {
          if (resultSlots.getItem(0).isEmpty() && !container.isEmpty() && player instanceof ServerPlayer cook) {
              HomeCooking.hint(cook, container.asCraftInput());
@@ -391,26 +399,3 @@ index 00000000..9647abee
 +        return craftable && ExactIngredients.available(this.craftingRequirements());
 +    }
 +}
-diff --git a/src/main/resources/kingdomsatwar.mixins.json b/src/main/resources/kingdomsatwar.mixins.json
-index fc01576e..b7d04250 100644
---- a/src/main/resources/kingdomsatwar.mixins.json
-+++ b/src/main/resources/kingdomsatwar.mixins.json
-@@ -4,6 +4,7 @@
-   "package": "io.github.sirschrolli.kingdomsatwar.mixin",
-   "compatibilityLevel": "JAVA_25",
-   "mixins": [
-+    "AbstractCraftingMenuMixin",
-     "AdvancementTreeMixin",
-     "BarrelBlockEntityMixin",
-     "BiomeMixin",
-@@ -16,8 +17,10 @@
-     "FishingHookMixin",
-     "GameTestInfoMixin",
-     "HolderReferenceAccess",
-+    "InventoryMixin",
-     "OreFeatureMixin",
-     "RangedAttributeMixin",
-+    "RecipeDisplayEntryMixin",
-     "RecipeManagerMixin",
-     "ServerPlayerMixin",
-     "ServerPlayerShoulderAccess",
