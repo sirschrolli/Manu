@@ -394,7 +394,8 @@ probe("Gegenprobe Tiere: über die Lava", async ({ ok, player, dimension, at, wa
       herd.forEach((one, i) => one.isValid && ways[i].push(one.location.z));
       return herd.every(one => one.location.z > 3.5);
     }, 400, 2);
-    const walked = ways.filter(way => way.at(-1) > 3.5 && way.filter(z => Math.abs(z - 0.5) < 2).length > 4);
+    // (wer drüben war, darf dort auch wieder umherstreifen)
+    const walked = ways.filter(way => Math.max(...way) > 3.5 && way.filter(z => Math.abs(z - 0.5) < 2).length > 4);
     ok(walked.length >= 3, `über die Lava kamen nur ${walked.length} von 4 (${ways.map(way => way.filter((z, i) => i % 12 === 0).map(n).join(" ")).join(" | ")})`);
     ok(herd.every(one => alive(one)) && health(beast).currentValue >= whole, "die Lava verbrennt sie");
     herd.slice(1).forEach(one => one.remove());

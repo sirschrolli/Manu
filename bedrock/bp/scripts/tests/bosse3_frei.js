@@ -33,7 +33,9 @@ async function fight({ ok, player, dimension, wait }, name, x, seconds = 26) {
   ok(used.size >= 3 && hits + wounds > 0, `${name}: kämpft nicht (${used.size} Künste, ${hits} Treffer)`);
   ok(boss.phase === 2, `${name}: der zweite Akt beginnt nicht`);
   ok(idle < 80, `${name}: steht nur noch da`);
-  ok(out < 31 && Math.abs(boss.pos.y - at.y) < 12, `${name}: hat seinen Platz verlassen (${out.toFixed(1)}, Höhe ${(boss.pos.y - at.y).toFixed(1)})`);
+  // (der Sturmlauf des Minotauren trägt ihn einen Augenblick lang weiter hinaus; er kehrt danach um)
+  const wide = used.has("charge") ? 36 : 31, home = boss.valid ? Math.hypot(boss.pos.x - at.x, boss.pos.z - at.z) : 0;
+  ok(out < wide && home < 34 && Math.abs(boss.pos.y - at.y) < 12, `${name}: hat seinen Platz verlassen (${out.toFixed(1)}, Höhe ${(boss.pos.y - at.y).toFixed(1)})`);
   if (boss.valid) boss.leave();
   await wait(4);
   place.clean();

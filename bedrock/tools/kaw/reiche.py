@@ -164,7 +164,7 @@ def before(stride: str, wund: str, deckt: str, soft: bool) -> list:
 
 
 START = [f"variable.{name} = {value};" for name, value in (("zug0", 0), ("zeit", 0), ("tat", 0), ("wut", 0), ("vor", 1), ("rueck", 0), ("links", 0), ("rechts", 0), ("schritt", 0), ("weg", 0),
-                                                           ("hals", 0), ("blick", 0))]
+                                                           ("hals", 0), ("blick", 0), ("geht", 0), ("renn", 0))]
 
 
 def mix(values: list) -> str:
@@ -686,7 +686,9 @@ def stages(data, motion, number, bones, rules) -> dict:
 
 def drives(scene, look, motion, played, play) -> list:
     """Der Lenker eines Streitwagens: ein Fußknecht mit Zügeln in den Fäusten (Bewegungen „reins“) und dem Schwert in der Scheide."""
-    names, _, controllers, _ = played
+    names, number, _, _ = played
+    # Hier heißen seine Bewegungen „z_…“: Unter ihrem einfachen Namen fände die Regie der Zügel „treibt“ und „reisst“ nicht und nähme bei Treffern die mit dem Schwert
+    controllers = rows(scene, "lenker", motion, "z_", number)
     look["before"] += ["variable.geht = " + f"{P('lenkt')} ? {P('trab')} > 0 : variable.geht;", f"variable.renn = {P('lenkt')} ? {P('trab')} > 1 : variable.renn;",
                        f"variable.schritt = {P('lenkt')} ? math.mod(variable.schritt + query.delta_time * (1.7 + 0.5 * variable.renn), 1) : variable.schritt;"]
     look["animations"].update({f"z_{k}": v for k, v in names.items()})

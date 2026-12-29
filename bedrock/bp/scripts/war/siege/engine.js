@@ -24,6 +24,7 @@ import { handOf, consume, touch } from "../touch.js";
 import { sideOf } from "../sides.js";
 import { forward, range, solve, trace, velocity } from "./aim.js";
 import { friendly, protection, ram, wreck } from "./impacts.js";
+import { BRUSH, search, solid, tall } from "./route.js";
 import { launch } from "./shots.js";
 import { ENGINES, SALVAGE, typeOf } from "./types.js";
 
@@ -190,25 +191,33 @@ export function loadFrom(g, player, most = 64) {
 }
 
 // ------------------------------------------------------------------------------------------------ Fahren
-const solid = block => !!block && !block.isAir && !block.isLiquid && !/grass$|tall_grass|fern|flower|torch|sapling|bush|vine|snow_layer|carpet|rail|button|lever|sign|banner|dandelion|poppy|leaf_litter|petals|mushroom$|web/.test(block.typeId);
-/** Ist der Weg frei? Sieht vorn an der Kante auf Rad- und Rahmenhöhe nach; eine Stufe von einem Block nimmt das Gerät. Gibt "", "step" oder "wall" zurück. */
-function barrier(g, dir, front) {
-  const { dimension, location: p } = g.entity, half = g.type.wide / 2 - 0.15, side = { x: -dir.z, z: dir.x };
+/** Die Säulen, in die das Gerät neu hineinragte, rückte es `reach` Blöcke weiter in diese Richtung. (Der Raum, den es im Spiel einnimmt, dreht sich nicht mit: Schräg
+ *  voran stößt es mit der Ecke an.) */
+function entering(g, dir, reach) {
+  const { x, z } = g.entity.location, half = g.type.wide / 2 - 0.05, out = [];
+  const [ax, bx, az, bz] = [x - half, x + half, z - half, z + half].map(Math.floor), [cx, dx, cz, dz] = [x + dir.x * reach - half, x + dir.x * reach + half, z + dir.z * reach - half, z + dir.z * reach + half].map(Math.floor);
+  for (let i = cx; i <= dx; i++) for (let k = cz; k <= dz; k++) if (i < ax || i > bx || k < az || k > bz) out.push([i, k]);
+  return out;
+}
+/** Ist der Weg frei? Sieht auf Rad- und Rahmenhöhe nach; eine Stufe von einem Block nimmt das Gerät (keinen Zaun). Gibt "", "step" oder "wall" zurück. */
+function barrier(g, dir, reach) {
+  const { dimension, location: p } = g.entity;
   let step = false;
-  for (const w of [-half, 0, half]) {
-    const x = p.x + dir.x * front + side.x * w, z = p.z + dir.z * front + side.z * w;
-    if (solid(dimension.getBlock({ x, y: p.y + 1.1, z })) || solid(dimension.getBlock({ x, y: p.y + 2.05, z }))) return "wall";
-    if (solid(dimension.getBlock({ x, y: p.y + 0.1, z }))) step = true;
+  for (const [x, z] of entering(g, dir, reach)) {
+    const low = dimension.getBlock({ x, y: p.y + 0.1, z });
+    if (tall(low) || solid(dimension.getBlock({ x, y: p.y + 1.1, z })) || solid(dimension.getBlock({ x, y: p.y + 2.05, z }))) return "wall";
+    step ||= solid(low);
   }
   return step ? "step" : "";
 }
-/** Laub, Ranken und Gestrüpp hielten in Java jedes Gerät auf. So ein Ungetüm walzt sie nieder – nur in Siedlungen, und wo nichts zu Bruch gehen darf, bleibt alles heil. */
-const BRUSH = /leaves|vine|bamboo|cactus|azalea|mangrove_roots|reeds|berry_bush|hanging_moss|cocoa/;
-function flatten(g, dir, front) {
-  const { dimension, location: p } = g.entity, half = g.type.wide / 2, found = new Map();
-  for (const w of [-half, -half / 2, 0, half / 2, half]) {
+/** Laub, Ranken und Gestrüpp hielten in Java jedes Gerät auf. So ein Ungetüm walzt sie nieder – nur in Siedlungen, und wo nichts zu Bruch gehen darf, bleibt alles heil.
+ *  `head`: auch, was der Widderkopf vor sich hat. */
+function flatten(g, dir, head) {
+  const { dimension, location: p } = g.entity, half = g.type.wide / 2, found = new Map(), cells = entering(g, dir, 0.4);
+  if (head) for (const w of [-half, -half / 2, 0, half / 2, half]) cells.push([Math.floor(p.x + dir.x * 2.6 - dir.z * w), Math.floor(p.z + dir.z * 2.6 + dir.x * w)]);
+  for (const [x, z] of cells) {
     for (const h of [0.1, 1.1, 2.05]) {
-      const at = { x: Math.floor(p.x + dir.x * front - dir.z * w), y: Math.floor(p.y + h), z: Math.floor(p.z + dir.z * front + dir.x * w) }, block = dimension.getBlock(at);
+      const at = { x, y: Math.floor(p.y + h), z }, block = dimension.getBlock(at);
       if (block && BRUSH.test(block.typeId)) found.set(`${at.x},${at.y},${at.z}`, block);
     }
   }
@@ -226,15 +235,48 @@ function flatten(g, dir, front) {
 }
 /** So weit (Grad) sieht ein Soldat links und rechts, ob er an einem Hindernis vorbeikommt. */
 const FEELERS = [30, -30, 60, -60, 90, -90, 120, -120];
-/** Wohin ein Soldat das Gerät lenkt, um nach `goal` zu kommen: geradeaus – oder ein Stück an dem vorbei, was im Weg steht. In Grad; undefined: eingekeilt. */
-export function steer(g, goal, now) {
-  const p = g.entity.location, straight = Math.atan2(p.x - goal.x, goal.z - p.z) * 180 / Math.PI, fresh = g.detour && now - g.detour.since < 30;
+/** So lange (Ticks) sucht er nach einer Suche nicht noch einmal. */
+const SOUGHT = 60;
+/**
+ * Wohin ein Soldat das Gerät lenkt, um nach `goal` zu kommen: geradeaus. Steht etwas im Weg, sucht er sich einen Weg darum herum (route.js, bis `stop` Blöcke vor das Ziel) und
+ * fährt ihn von Punkt zu Punkt; findet er keinen, tastet er sich ein Stück daran vorbei. In Grad; undefined: Er überlegt noch, oder sie sind eingekeilt.
+ */
+export function steer(g, goal, now, stop = 2.7) {
+  const p = g.entity.location, toward = at => Math.atan2(p.x - at.x, at.z - p.z) * 180 / Math.PI, straight = toward(goal), blocked = g.barrier === "wall" && !g.speed;
+  if (g.route && Math.hypot(g.route.goal.x - goal.x, g.route.goal.z - goal.z) > 2) g.route = undefined;
+  if (g.route) {
+    const { route, route: { points } } = g;
+    while (points.length && Math.hypot(points[0].x - p.x, points[0].z - p.z) < 0.5) points.shift();
+    if (points.length) {
+      // Der Widderkopf stößt oft schon an, ehe sie am Wendepunkt sind: Dann geht es gleich mit dem nächsten weiter
+      if (!blocked || Math.abs(wrap(toward(points[0]) - g.yaw)) > 20) route.seen = now;
+      else if (now - route.seen > 15) {
+        points.shift();
+        route.seen = now;
+        g.barrier = "";
+      }
+    }
+    if (points.length) return toward(points[0]);
+    g.route = undefined;
+    return straight;
+  }
+  const fresh = g.detour && now - g.detour.since < 30;
   if (g.detour && now < g.detour.until && (fresh || g.barrier !== "wall")) return g.detour.yaw;
   g.detour = undefined;
-  if (g.barrier !== "wall" || g.speed) return straight;
+  if (!blocked) return straight;
+  if (g.seeking) return undefined;
+  if (now >= (g.sought ?? 0)) {
+    g.seeking = true;
+    search(g, { x: goal.x, z: goal.z }, stop, points => {
+      g.seeking = false;
+      g.sought = system.currentTick + SOUGHT;
+      if (points?.length) Object.assign(g, { route: { goal: { x: goal.x, z: goal.z }, points, seen: system.currentTick }, barrier: "" });
+    });
+    return undefined;
+  }
   for (const off of FEELERS) {
-    const yaw = wrap(straight + off), way = forward(yaw), half = g.type.wide / 2;
-    if (![0.2, 1.2, 2.2, 3.2].every(d => barrier(g, way, half + d) !== "wall")) continue;
+    const yaw = wrap(straight + off), way = forward(yaw);
+    if (![0.2, 1.2, 2.2, 3.2].every(d => barrier(g, way, d) !== "wall")) continue;
     g.detour = { yaw, since: now, until: now + 40 + Math.round(3 / g.type.speed) };
     g.barrier = "";
     return yaw;
@@ -250,11 +292,14 @@ function roll(g, want) {
   const f = forward(g.yaw), way = Math.sign(g.speed), dir = { x: f.x * way, z: f.z * way };
   if (now % 4 === 0 || g.way !== way) {
     g.way = way;
-    flatten(g, dir, type.wide / 2 + 0.4);
-    if (type.id === "battering_ram" && way > 0) flatten(g, dir, 2.6);
-    g.barrier = barrier(g, dir, type.wide / 2 + 0.12);
-    // der Widderkopf ragt vorn hinaus: Er legt sich ans Tor an
-    if (!g.barrier && type.id === "battering_ram" && way > 0) for (const h of [0.7, 1.15, 1.6]) if (solid(entity.dimension.getBlock({ x: entity.location.x + f.x * 2.5, y: entity.location.y + h, z: entity.location.z + f.z * 2.5 }))) g.barrier = "wall";
+    const head = type.id === "battering_ram" && way > 0;
+    flatten(g, dir, head);
+    g.barrier = barrier(g, dir, 0.12);
+    // der Widderkopf ragt vorn hinaus: Er legt sich ans Tor an (eine Stufe am Hang ist kein Tor)
+    if (g.barrier !== "wall" && head) {
+      const { x, y, z } = entity.location, at = { x: x + f.x * 2.5, z: z + f.z * 2.5 };
+      if (solid(entity.dimension.getBlock({ ...at, y: y + 1.4 })) || tall(entity.dimension.getBlock({ ...at, y: y + 0.7 }))) g.barrier = "wall";
+    }
   }
   if (g.barrier === "wall") return void (g.speed = 0);
   if (g.barrier === "step" && entity.isOnGround) {

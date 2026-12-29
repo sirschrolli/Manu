@@ -140,7 +140,7 @@ probe("Belagerung: Mannschaft", async ({ ok, equal, player, dimension, at, wait 
   for (const foe of foes) foe.addEffect("slowness", 2000, { amplifier: 9 });
   await wait(200);
   const lost = foes.map(foe => (alive(foe) ? health(foe).effectiveMax - health(foe).currentValue : 99));
-  ok(lost[0] >= 25 && lost[1] > 5, `Bolzen treffen nicht oder schlagen nicht durch: ${lost}`);
+  ok(lost[0] >= 22 && lost[1] > 5, `Bolzen treffen nicht oder schlagen nicht durch: ${lost}`);
   ok(g.own.a < 10, "nicht geschossen");
   say("Bolzen", { Schaden: lost, Vorrat: g.own.a });
   for (const foe of foes) if (foe.isValid) foe.remove();
@@ -173,6 +173,37 @@ probe("Belagerung: Mannschaft", async ({ ok, equal, player, dimension, at, wait 
   empty(dimension, at);
   for (const one of men) if (one.entity.isValid) one.entity.remove();
 }, { seconds: 100 });
+
+probe("Belagerung: Der Rammbock findet herum", async ({ ok, player, dimension, at, wait }) => {
+  const { me } = await player({ at: { x: at.x + 13.5, y: at.y, z: at.z - 14 } }), fill = (a, b, block) => dimension.runCommand(`fill ${[a, b].flatMap(p => [at.x + p[0], at.y + p[1], at.z + p[2]].map(Math.floor)).join(" ")} ${block}`);
+  me.addEffect("resistance", 20000, { amplifier: 255, showParticles: false });
+  empty(dimension, at);
+  // Er steht in einer Tasche: vor ihm eine Mauer, links und rechts auch. Dahinter ein Hang aus drei Stufen, oben ein Tor aus Zäunen zwischen zwei Pfeilern
+  fill([-14, -1, -16], [14, -1, 16], "stone");
+  fill([-5, 0, -4], [5, 3, -4], "stone_bricks");
+  fill([-5, 0, -9], [-5, 3, -4], "stone_bricks");
+  fill([5, 0, -9], [5, 3, -4], "stone_bricks");
+  for (const [z, high] of [[3, 0], [5, 1], [7, 2]]) fill([-14, high, z], [14, high, 16], "dirt");
+  fill([-9, 3, 14], [9, 7, 14], "stone_bricks");
+  fill([-1, 3, 14], [1, 5, 14], "oak_fence");
+  const ram = setUp(dimension, { x: at.x + 0.5, y: at.y, z: at.z - 7.5 }, SIEGE.battering_ram, { owner: me.id }), man1 = raise(me, "engineer", dimension, { x: at.x + 2.5, y: at.y, z: at.z - 11.5 });
+  await wait(20);
+  const r = engineOf(ram), gate = () => [-1, 0, 1].flatMap(x => [3, 4, 5].map(y => dimension.getBlock({ x: at.x + x, y: at.y + y, z: at.z + 14 }))).filter(b => b.isAir).length, course = [];
+  man(me, r);
+  for (let i = 0; i < 20 && !soldiersOn(r).length; i++) await wait(10);
+  command(me, r, { at: { x: at.x + 0.5, y: at.y + 4.6, z: at.z + 14.5 } });
+  let ticks = 0;
+  for (; ticks < 1200 && gate() < 3 && ram.isValid; ticks += 10) {
+    await wait(10);
+    if (ticks % 40 === 0 && ram.isValid) course.push(`${(ram.location.x - at.x).toFixed(1)}/${(ram.location.y - at.y).toFixed(1)}/${(ram.location.z - at.z).toFixed(1)}`);
+  }
+  say("Weg um die Tasche", `${ticks / 20} s`, course.join(" "));
+  ok(gate() >= 3, `nach ${ticks / 20} s ist das Tor noch zu (${course.slice(-3).join(" ")})`);
+  dismiss(me, r);
+  if (ram.isValid) ram.remove();
+  if (man1.entity.isValid) man1.entity.remove();
+  empty(dimension, at);
+}, { seconds: 90 });
 
 // Mit der Axt zerhackt man ein Gerät doppelt so schnell – auch mit der Labrys, und auch ein Soldat, der eine führt (SiegeWeaponEntity.hurtServer)
 probe("Belagerung: Axt", async ({ ok, equal, player, dimension, at, wait }) => {

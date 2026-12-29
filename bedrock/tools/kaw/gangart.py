@@ -106,7 +106,7 @@ def giant_turtle(f):
     f.before(f"variable.schlag = math.mod(variable.schlag + query.delta_time * ({degrees(0.09 * 20)} + {degrees(0.16 * 20)} * {SPEED}), 3600);")
     key = f.look["animations"]["swimming"]
     text = json.dumps(f.animations[key])
-    for old, new in (("103.13 * query.life_time", "variable.schlag"), ("51.57 * query.life_time", "0.5 * variable.schlag"), ("22.92 * math.sin", f"({degrees(0.4)} + {degrees(0.25)} * {SPEED}) * math.sin")):
+    for old, new in (("query.life_time*103.13", "variable.schlag"), ("query.life_time*51.57", "0.5*variable.schlag"), ("22.92*math.sin", f"({degrees(0.4)}+{degrees(0.25)}*{SPEED})*math.sin")):
         if old not in text and new not in text:
             f.ctx.warn(f"gangart: giant_turtle – „{old}“ steht nicht mehr in der Aufzeichnung")
         text = text.replace(old, new)

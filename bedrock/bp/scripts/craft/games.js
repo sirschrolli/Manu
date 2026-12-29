@@ -187,11 +187,11 @@ export function stir({ ease = 1, dish, step: which, quick = false } = {}) {
 // ------------------------------------------------------------------------------------------- Hitze halten
 /** So lange (Ticks) zählt es noch nicht: Das Feuer kommt erst hoch. Ein kurzer Druck facht drei Ticks lang an. */
 const WARM = 20, BRIEF = 3;
-/** Halten facht das Feuer an, Loslassen lässt es sinken; das grüne Feld wandert, und Windstöße rütteln daran. */
-export function heat({ ease = 1, dish, step: which, quick = false } = {}) {
+/** Halten facht das Feuer an, Loslassen lässt es sinken; das grüne Feld wandert, und Windstöße rütteln daran (`calm`: nicht; für Proben). */
+export function heat({ ease = 1, dish, step: which, quick = false, calm = false } = {}) {
   const TICKS = quick ? 100 : 200, meal = plate(dish) + shortly(quick) + partOf(which), TUBE = 104, half = 0.11 * ease;                                    // (so viele Bildpunkte ist das Thermometer hoch)
   const phase = rand(0, TWO_PI), gusts = new Map(), middle = time => wave(time, phase, 0.36, 0.72);
-  for (let at = rand(1, 2); at < 10; at += rand(1.2, 2.4)) gusts.set(Math.ceil(at * 20), (Math.random() < 0.5 ? 1 : -1) * rand(0.1, 0.2));
+  for (let at = rand(1, 2); at < 10 && !calm; at += rand(1.2, 2.4)) gusts.set(Math.ceil(at * 20), (Math.random() < 0.5 ? 1 : -1) * rand(0.1, 0.2));
   const fire = { level: 0.25, speed: 0, credit: 0, counted: 0, brief: 0 };
   // (`wider`: Wer weit weg spielt, sieht das Feuer erst später gehorchen: Dafür zählt etwas mehr als das Feld)
   let marks = "", held = false, rang = -99, puffed = -99, wider = 0;

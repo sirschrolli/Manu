@@ -245,8 +245,8 @@ function ramming(g, now) {
   }
   o.idle = 0;
   if ((o.shots ?? 0) >= SHOTS * 2) return g.orders = {}, g.active = false, 0;
-  // ein Stamm oder Zaun neben der Mitte: Auch den stößt er um
-  if (g.barrier === "wall" && !g.speed && (now % 5 ? g.beside : (g.beside = gateAhead(g, 1)))) {
+  // ein Stamm oder Zaun neben der Mitte: Auch den stößt er um (gibt das nach sechs Stößen den Weg nicht frei, geht es außen herum)
+  if (!g.route && (o.shots ?? 0) < 6 && g.barrier === "wall" && !g.speed && (now % 5 ? g.beside : (g.beside = gateAhead(g, 1)))) {
     if (ready(g)) fire(g, riders(g)[0]);
     return 0;
   }

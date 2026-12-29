@@ -137,7 +137,7 @@ probe("eingaben_ofen", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(12);
 
   // Ein Mausklick ist ein kurzer Stoß mit dem Blasebalg. Meldet er sich doppelt (Hieb und Benutzung), bleibt es einer
-  const two = await begin(heat()), rises = [];
+  const two = await begin(heat({ calm: true })), rises = [];               // (ein Windstoß im selben Augenblick verfälschte die Messung)
   for (const twice of [false, true]) {
     for (let i = 0; i < 60 && two.state().level > 0; i++) await wait(1);
     let high = 0;

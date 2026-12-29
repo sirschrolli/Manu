@@ -189,7 +189,7 @@ vehicles.storm = (g, f, now) => {
   const { orders: o, entity } = g;
   if (!o.at || !bridgeUp(g)) return 0;
   g.active = true;
-  const p = entity.location, far = Math.hypot(o.at.x - p.x, o.at.z - p.z), straight = Math.atan2(p.x - o.at.x, o.at.z - p.z) / RAD, left = turnToward(g, far > 7 ? steer(g, o.at, now) ?? straight : straight, g.type.turn), stands = g.barrier === "wall" || far < HINGE + 1;
+  const p = entity.location, far = Math.hypot(o.at.x - p.x, o.at.z - p.z), straight = Math.atan2(p.x - o.at.x, o.at.z - p.z) / RAD, left = turnToward(g, far > 7 ? steer(g, o.at, now, 6.5) ?? straight : straight, g.type.turn), stands = g.barrier === "wall" || far < HINGE + 1;
   if (left < 12 && now % 10 === 0 && (stands || (o.idle ?? 0) > 40) && !survey(g).problem) {
     lower(g, f.entity);
     o.at = undefined;

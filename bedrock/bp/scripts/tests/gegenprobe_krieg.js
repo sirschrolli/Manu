@@ -331,6 +331,7 @@ probe("Gegenprobe Krieg: Sturm auf die Burg", async ({ ok, player, dimension, wa
     man(me, g);
     for (let i = 0; i < 20 && !soldiersOn(g).length; i++) await wait(20);
     ok(soldiersOn(g).length === 1, "niemand bedient den Rammbock");
+    await wait(Math.floor(Math.random() * 20));                            // (er soll aus jedem Takt heraus ankommen)
     command(me, g, { at: { x: place.x + 0.5, y: place.y + 1.2, z: place.z + 33.5 } });
     const lord = warriorsOf(realm.id, f => f.role.id === "lord")[0], begin = system.currentTick, clock = Date.now(), searches = tally.searches;
     attack(me, lord.entity, men.filter(f => !f.gun));
@@ -342,13 +343,17 @@ probe("Gegenprobe Krieg: Sturm auf die Burg", async ({ ok, player, dimension, wa
         const p = ram.location, yaw = g.yaw * Math.PI / 180, before = [2, 3].map(d => dimension.getBlock({ x: p.x - Math.sin(yaw) * d, y: p.y + 1.1, z: p.z + Math.cos(yaw) * d })?.typeId.split(":")[1]);
         course.push(`${i}: ${(p.x - place.x).toFixed(1)}/${(p.y - place.y).toFixed(1)}/${(p.z - place.z).toFixed(1)} ${Math.round(g.yaw)}° ${g.barrier || "frei"} ${g.detour ? "Umweg" : ""} ${before}`);
       }
-      if (!breachesOf(place).length) shut = Math.max(shut, men.filter(f => f.entity.isValid && inside(f.entity.location)).length);
+      if (!breachesOf(place).length) {
+        const early = men.filter(f => f.entity.isValid && inside(f.entity.location));
+        if (early.length > shut) say(`nach ${i} s drinnen, und das Tor ist zu:`, early.map(f => `${f.me.t} ${["x", "y", "z"].map(k => (f.entity.location[k] - place[k]).toFixed(1)).join("/")} Leben ${Math.round(f.entity.getComponent("minecraft:health")?.currentValue ?? 0)} ${f.entity.isOnGround ? "am Boden" : "in der Luft"}`));
+        shut = Math.max(shut, early.length);
+      }
     }
     const opened = Math.round((system.currentTick - begin) / 20);
+    say("Weg des Rammbocks", course.join(" | "));
     if (!breachesOf(place).length && ram.isValid) {
       const near = {};
       for (const e of dimension.getEntities({ location: ram.location, maxDistance: 7 })) near[e.typeId.replace("kingdomsatwar:", "")] = (near[e.typeId.replace("kingdomsatwar:", "")] ?? 0) + 1;
-      say("Weg des Rammbocks", course);
       say("der Rammbock steckt bei", ["x", "y", "z"].map(k => (ram.location[k] - place[k]).toFixed(1)), "Mannschaft", soldiersOn(g).length, "um ihn herum", near);
     }
     ok(breachesOf(place).length === 1, `nach ${opened} s ist das Tor noch zu, der Rammbock steht bei ${Math.round((ram.isValid ? ram.location.z : 0) - place.z)}`);
