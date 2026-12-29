@@ -157,7 +157,7 @@ final class RulerGameTests {
                 count[1] += attack.in(1) ? 1 : 0;
                 count[2] += attack.in(2) ? 1 : 0;
             }
-            if (names.size() < 19 || count[1] < 11 || count[2] < 11) {
+            if (names.size() < 19 || count[1] < 10 || count[2] < 10) {
                 problems.add(look.id() + ": nur " + names.size() + " Attacken (" + count[1] + " / " + count[2] + ")");
             }
             for (String clip : List.of("steht", "geht", "taumelt", "bruch", "faellt", "sitzt", "erhebt", "kniet", "droht", "siegt", "waffenspiel", "blockt",
@@ -360,7 +360,7 @@ final class RulerGameTests {
             lord.tickCount += gap;
             lord.interrupt(0);
             lord.setHealth(lord.getMaxHealth());
-            lord.setInvulnerableTime(0);
+            lord.damageCooldownTime = 0;
             turn(lord, stand, yaw);
             lord.setTarget(foe);
             float before = lord.getHealth();

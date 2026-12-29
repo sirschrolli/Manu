@@ -192,7 +192,8 @@ final class RulesGameTests {
             zombie.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0f, 0.0f);
             lord.setRealm(Realm.SILBERAU);
             float zombieBase = zombie.getMaxHealth();
-            float lordBase = lord.getMaxHealth();
+            // die Leiste fasst nur 1.024 – gerechnet wird mit der Lebenskraft, die für ihn vorgesehen ist
+            double lordBase = io.github.sirschrolli.kingdomsatwar.entity.boss.BossHealth.designed(lord);
             double rangeBase = zombie.getAttributeBaseValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
             boolean first = Hardness.strengthen(zombie);
             boolean second = Hardness.strengthen(zombie);
@@ -208,8 +209,9 @@ final class RulesGameTests {
             if (Math.abs(range - Math.max(rangeBase, Math.min(rangeBase * 2.0, Hardness.MAX_FOLLOW_RANGE))) > 0.01) {
                 problems.add("Witterung: " + rangeBase + " → " + range);
             }
-            if (!Hardness.isBoss(lord) || Math.abs(lord.getMaxHealth() - lordBase * 1.25f) > 0.01f) {
-                problems.add("Herrscher: " + lordBase + " → " + lord.getMaxHealth());
+            double lordNow = io.github.sirschrolli.kingdomsatwar.entity.boss.BossHealth.designed(lord);
+            if (!Hardness.isBoss(lord) || Math.abs(lordNow - lordBase * 1.25) > 0.01) {
+                problems.add("Herrscher: " + lordBase + " → " + lordNow);
             }
             // eine Verstärkung aus 1.2 (50 %) wird auf die neue gehoben, der Anteil am Leben bleibt
             Mob old = ModEntities.ZOMBIE.get().create(level, EntitySpawnReason.MOB_SUMMONED);

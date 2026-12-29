@@ -32,7 +32,9 @@ public final class BattleThemes {
         put(BOSSES, "beast", "world_eater", "kraken", "reef", "quetzara", "moth", "star_weaver", "keeper", "anni", "anni2");
         put(BOSSES, "dark", "phasmor", "sordin", "soul_shepherd", "void");
         put(BOSSES, "warrior", "forge", "robber_knight", "ventor", "hour_warden");
-        put(BOSSES, "royal", "ruler_harald", "ruler_morwen", "ruler_kasimir", "ruler_ansgar");       // seit 2.0: Krone und Klinge
+        // seit 2.0: Krone und Klinge – die vier großen Herrscher und die der kleineren Reiche nach ihrem Rang
+        put(BOSSES, "royal", "ruler_harald", "ruler_morwen", "ruler_kasimir", "ruler_ansgar", "ruler_barony", "ruler_county", "ruler_march",
+                "ruler_principality", "ruler_duchy", "ruler_kingdom");
         put(MINI_BOSSES, "beast", "brood_mother", "chorus_warden", "cyclops", "fungal_colossus", "jackal_warden", "keeper", "minotaur",
                 "moth", "mycelium_mother", "spider_queen", "star_weaver", "thorn_queen", "troll_father", "anni", "anni2");
         put(MINI_BOSSES, "dark", "chain_lord", "crypt_king", "ghost_captain", "necromancer", "sand_pharaoh", "shadow_archivist",

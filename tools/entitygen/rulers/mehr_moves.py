@@ -104,7 +104,7 @@ def harald(S: Rig, T: Rig) -> list[Clip]:
     # ---- der Drehschritt: er weicht zurück, dreht sich einmal herum und schlägt aus der Drehung
     c = Clip("drehschritt", T)
     c.mark("dash").spin(9, -1.0, B2.but(hip=(0, 2.0, 0.6)), ease="io", go=-22, dance=1.8)
-    c.through(6.5, MOW2, F2, go=10).mark("hit", c.t - 2.6)
+    c.through(6.5, MOW2, F2, go=26).mark("hit", c.t - 2.4)
     back2(c.hold(1), 12, step=(0.2, 1.0))
     out.append(c)
     # ---- die Bebenkette: drei Schläge, jeder einen Schritt weiter
@@ -296,7 +296,8 @@ def kasimir(S: Rig, T: Rig) -> list[Clip]:
     # ---- der Rückensprung: hoch und fort, im Flug ein Schnitt
     c = Clip("rueckensprung", S)
     c.to(4, R0.but(hip=(0, 4.0, 0.4), hipr=(12, 30, 0), rh=(-9.4, 6.6, 0.4)))
-    c.mark("dash").through(9, MOW, R1.but(hip=(0, 0.0, 0.6), hipr=(-4, -28, 0), chest=(-2, -24, 0), fr=(-2.4, 1.6, 10, 30, 2.0), fl=(2.2, -2.6, 8, 30, 1.0)), go=-44, air=8.0).mark("hit", c.t - 4.6)
+    c.through(6, MOW, R1.but(hip=(0, 3.4, 0.0), hipr=(8, -28, 0)), go=-3).mark("hit", c.t - 2.6).mark("dash", c.t - 1.0)
+    c.to(9, R1.but(hip=(0, 0.0, 0.8), hipr=(-6, -28, 0), chest=(-4, -24, 0), fr=(-2.4, 1.6, 10, 30, 2.0), fl=(2.2, -2.6, 8, 30, 1.0)), "io", go=-44, air=8.0)
     c.to(4, R1.but(hip=(0, 4.4, -0.4), hipr=(12, -30, 0)), "out")
     back(c, 9)
     out.append(c)

@@ -290,7 +290,7 @@ def times(all_moves: dict) -> str:
             stride = getattr(c, "stride", 0.0)
             rows.append(f'                new Move("{c.name}", {_f(c.t)}, {str(c.loop).lower()}, {_f(stride)}, Map.of({marks}), new float[] {{{", ".join(_f(a) for a in adv)}}})')
         body.append(f'    private static List<Move> {name}() {{\n        return List.of(\n' + ",\n".join(rows) + ");\n    }")
-    puts = "\n".join(f'        ALL.put("{n}", index({n}()));' for n in all_moves)
+    puts = ",\n            ".join(f'Map.entry("{n}", index({n}()))' for n in all_moves)
     lists = "\n\n".join(body)
     return f"""package io.github.sirschrolli.kingdomsatwar.entity.realm.ruler;
 
@@ -346,11 +346,8 @@ public final class RulerTimes {{
         }}
     }}
 
-    private static final Map<String, Table> ALL = new LinkedHashMap<>();
-
-    static {{
-{puts}
-    }}
+    private static final Map<String, Table> ALL = Map.ofEntries(
+            {puts});
 
     private RulerTimes() {{}}
 

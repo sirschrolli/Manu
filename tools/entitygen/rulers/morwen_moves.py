@@ -171,9 +171,10 @@ def clips() -> list[Clip]:
     out.append(c)
     # der Rückzugsschnitt: ein Satz zurück, im Sprung ein tiefer Schnitt
     c = Clip("rueckschnitt", T)
-    c.to(4, R0.but(hip=(0, 3.0, 0), rh=(-9.6, 5.6, 2.4))).mark("dash")
-    c.through(8, MOW, R1.but(hip=(0, 1.0, 0.6), fr=(-2.2, 1.0, 10, 20, 0), fl=(2.0, -3.0, 8, 20, 0)), go=-40, air=3.6).mark("hit", c.t - 3.6)
-    _back(c, 11, T)
+    c.to(4, R0.but(hip=(0, 3.0, 0), rh=(-9.6, 5.6, 2.4)))
+    c.through(6, MOW, R1.but(hip=(0, 2.4, 0.0)), go=-3).mark("hit", c.t - 2.7).mark("dash", c.t - 1.0)
+    c.to(7, R1.but(hip=(0, 0.6, 0.8), hipr=(-4, -26, 0), chest=(-3, -24, 0), fr=(-2.2, 1.0, 10, 20, 0), fl=(2.0, -3.0, 8, 20, 0)), "io", go=-40, air=3.6)
+    _back(c, 10, T)
     out.append(c)
 
     # ================================================================== der Mantel zerreißt

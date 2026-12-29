@@ -51,11 +51,15 @@ def pick(r: list[RGBA], v: float) -> RGBA:
 
 
 def mix(a: RGBA, b: RGBA, t: float) -> RGBA:
+    if type(a) is not tuple:                                     # kodierte Farbe (rulers/lords.py): erst das Spiel setzt Farben ein
+        return a.blend(b, t)
     t = max(0.0, min(1.0, t))
     return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3)) + (255,)
 
 
 def shade(c: RGBA, f: float) -> RGBA:
+    if type(c) is not tuple:
+        return c.lit(f)
     return tuple(max(0, min(255, round(c[i] * f))) for i in range(3)) + (c[3],)
 
 
@@ -172,8 +176,9 @@ def _world_face(m, face: str) -> str:
 
 
 def paint_model(model: Model, materials: dict[str, Painter], pal: dict, seed: int = 1,
-                params: dict | None = None) -> tuple[Image.Image, Image.Image]:
-    """Gibt (Textur, Leucht-Textur) zurück. Die Leucht-Textur enthält nur selbstleuchtende Texel."""
+                params: dict | None = None, sink=None) -> tuple[Image.Image, Image.Image]:
+    """Gibt (Textur, Leucht-Textur) zurück. Die Leucht-Textur enthält nur selbstleuchtende Texel. ``sink(x, y, farbe)`` nimmt die Farben
+    stattdessen selbst entgegen."""
     res = getattr(model, "tex_res", 1)
     img = Image.new("RGBA", (model.tex_w * res, model.tex_h * res), (0, 0, 0, 0))
     glow = Image.new("RGBA", (model.tex_w * res, model.tex_h * res), (0, 0, 0, 0))
@@ -224,6 +229,9 @@ def paint_model(model: Model, materials: dict[str, Painter], pal: dict, seed: in
                         color = shade(color, 1.06)
                     elif face == "bottom":
                         color = shade(color, 0.86)
+                    if sink is not None:
+                        sink(u0 + s, v0 + t, color)
+                        continue
                     px[u0 + s, v0 + t] = color
                     if ctx.glow is not None:
                         gx[u0 + s, v0 + t] = ctx.glow

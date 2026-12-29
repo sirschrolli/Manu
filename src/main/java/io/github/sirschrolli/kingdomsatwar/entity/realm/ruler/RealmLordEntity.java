@@ -746,7 +746,7 @@ public class RealmLordEntity extends RealmWarriorEntity {
      */
     private boolean avoids(ServerLevel level, DamageSource source, boolean arrow, float amount) {
         if (this.move != null && !this.soft || this.seated || source.getDirectEntity() == null || !(source.getEntity() instanceof LivingEntity attacker) || attacker == this
-                || !this.canStrike(attacker) || !this.fromFront(source, 0.25)) {
+                || !this.canStrike(attacker) || source.getDirectEntity().distanceToSqr(this) > 100.0 || !this.fromFront(source, 0.25)) {
             return false;
         }
         RulerLook look = this.look();
@@ -1105,7 +1105,7 @@ public class RealmLordEntity extends RealmWarriorEntity {
                 amount *= 0.45f;
             }
         }
-        victim.setInvulnerableTime(0);
+        victim.damageCooldownTime = 0;
         boolean hurt = victim.hurtServer(level, this.damageSources().mobAttack(this), amount);
         if (hurt || heavy) {
             victim.push(away.x * knock, lift, away.z * knock);

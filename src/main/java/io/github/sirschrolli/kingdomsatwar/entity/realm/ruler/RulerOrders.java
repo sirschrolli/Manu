@@ -122,7 +122,7 @@ public final class RulerOrders {
                     lord.fresh();
                     level.playSound(null, ground.x, ground.y, ground.z, SoundEvents.ARROW_HIT, SoundSource.HOSTILE, 2.0f, 0.8f);
                     for (LivingEntity victim : lord.near(level, ground, FIELD, 2.4)) {
-                        victim.setInvulnerableTime(0);
+                        victim.damageCooldownTime = 0;
                         victim.hurtServer(level, lord.damageSources().mobAttack(lord), 9.0f * RulerLook.might(lord.realm().kind()));
                     }
                 }).spawn();

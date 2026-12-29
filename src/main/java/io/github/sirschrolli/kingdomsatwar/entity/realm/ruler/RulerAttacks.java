@@ -362,11 +362,6 @@ public final class RulerAttacks {
                         .on("throw", (lord, level, i) -> ThrownScytheEntity.hurl(lord, level, 22)),
                 RulerAttack.of("rueckschnitt").range(0.0, 3.2).weight(5.0f).rest(120, 4).track(4, 20.0f).second()
                         .favor(s -> s.struck() > 2 ? 5.0 : 0.6)
-                        .each((lord, level, t) -> {
-                            if (t >= 4 && t < 10) {
-                                lord.slide(lord.forward(), -0.44);
-                            }
-                        })
                         .on("hit", (lord, level, i) -> slash(lord, lord.sweep(level, i, 100.0f, 10.0f, 0.5, 0.2))));
     }
 
