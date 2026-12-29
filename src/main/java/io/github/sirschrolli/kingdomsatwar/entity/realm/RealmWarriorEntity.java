@@ -1411,7 +1411,8 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
             @Nullable SpawnGroupData groupData) {
         SpawnGroupData data = super.finalizeSpawn(level, difficulty, reason, groupData);
         if (reason == EntitySpawnReason.SPAWN_ITEM_USE || reason == EntitySpawnReason.COMMAND || reason == EntitySpawnReason.DISPENSER) {
-            this.setRealm(Realm.values()[this.random.nextInt(Realm.values().length)]);
+            // der Reihe nach: Viermal dasselbe Ei zeigt alle vier Reiche
+            this.setRealm(Realm.values()[Math.floorMod(nextRealm++, Realm.values().length)]);
         }
         this.setVariant(this.random.nextInt(this.role.variants()));
         this.populateDefaultEquipmentSlots(this.random, difficulty);
@@ -1424,6 +1425,9 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
         }
         return data;
     }
+
+    /** Welchem Reich der nächste dient, der aus einem Ei kommt oder herbeigerufen wird. */
+    private static int nextRealm;
 
     /** Mit dem Rückstoß seiner Waffe reißt nur ein wuchtiger Hieb einen Schild herunter (siehe TroopFighter), nicht jeder Schlag mit der Axt. */
     @Override

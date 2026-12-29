@@ -97,6 +97,10 @@ public final class Dynasty {
         if (lord.grudge() > 0 || lord.head().reign() > 0) {
             Achievements.grant(player, "kingdoms/once_more");
         }
+        if (realm.great()) {
+            Achievements.grant(player, "kingdoms/ruler_" + realm.id());
+            Achievements.grantCriterion(player, "kingdoms/four_crowns", realm.id());
+        }
         state.hush(realm, level.getGameTime() + RealmLordEntity.PATIENCE + 200L);
         state.save(level);
         // wer mit ihm kämpfte, senkt die Waffe

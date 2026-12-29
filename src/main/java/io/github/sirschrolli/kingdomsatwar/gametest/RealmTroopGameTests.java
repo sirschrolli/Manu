@@ -307,6 +307,17 @@ final class RealmTroopGameTests {
             throw new IllegalStateException(error);
         }
         for (WarriorRole role : WarriorRole.values()) {
+            // jeder hat sein Ei im Kreativmodus und steht im Bestiarium und auf der Jagdliste
+            if (!net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id(role.entityId() + "_spawn_egg"))) {
+                problems.add(role.id() + ": kein Spawn-Ei");
+            }
+            for (String entry : List.of("bestiary/seen_", "hunt/kill_")) {
+                if (io.github.sirschrolli.kingdomsatwar.advancement.Catalogue.index().entry(entry + role.entityId()) == null) {
+                    problems.add(role.id() + ": kein Fortschritt " + entry + role.entityId());
+                }
+            }
+        }
+        for (WarriorRole role : WarriorRole.values()) {
             if (role == WarriorRole.LORD || role.beast()) {
                 continue;
             }

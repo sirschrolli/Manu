@@ -64,6 +64,7 @@ import items_armor  # noqa: E402
 import items_dragonwar  # noqa: E402
 import items_architect  # noqa: E402
 import items_eggs  # noqa: E402
+import items_eggs_realm  # noqa: E402
 import items_food  # noqa: E402
 import items_cuisine  # noqa: E402
 import items_harvest  # noqa: E402
@@ -466,6 +467,7 @@ def build_all() -> dict[str, Image.Image]:
     items_cuisine.build(put)
     items_harvest.build(put)
     items_eggs.build(put)
+    items_eggs_realm.build(put)
     items_misc.build(put)
     items_rods.build(put)
     toolset_textures.build(put)

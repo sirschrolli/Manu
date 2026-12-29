@@ -4,6 +4,10 @@ package io.github.sirschrolli.kingdomsatwar.datagen;
 final class TroopLang {
     private TroopLang() {}
 
+    private static void egg(WarLang.Text text, String role, String english, String german) {
+        text.add("item.kingdomsatwar.realm_" + role + "_spawn_egg", english + " Spawn Egg", german + "-Spawn-Ei");
+    }
+
     static void register(WarLang.Text text) {
         text.add("entity.kingdomsatwar.realm_pikeman", "Pikeman", "Pikenier");
         text.add("entity.kingdomsatwar.realm_greatsword", "Greatswordsman", "Doppelsöldner");
@@ -24,6 +28,32 @@ final class TroopLang {
         text.add("entity.kingdomsatwar.realm_scout", "Scout", "Späher");
         text.add("entity.kingdomsatwar.realm_hound", "War Hound", "Kriegshund");
         text.add("entity.kingdomsatwar.realm_chariot", "War Chariot", "Streitwagen");
+        // ihre Eier im Kreativmodus
+        egg(text, "footman", "Footman", "Fußknecht");
+        egg(text, "archer", "Wall Archer", "Wallschützen");
+        egg(text, "crossbowman", "Crossbowman", "Armbrustschützen");
+        egg(text, "knight", "Castle Knight", "Burgritter");
+        egg(text, "captain", "Castle Captain", "Burghauptmann");
+        egg(text, "lord", "Ruler", "Herrscher");
+        egg(text, "pikeman", "Pikeman", "Pikenier");
+        egg(text, "greatsword", "Greatswordsman", "Doppelsöldner");
+        egg(text, "halberdier", "Halberdier", "Hellebardier");
+        egg(text, "berserker", "Berserker", "Berserker");
+        egg(text, "longbowman", "Longbowman", "Langbogenschützen");
+        egg(text, "pavisier", "Pavisier", "Setzschildschützen");
+        egg(text, "firepot", "Fire Thrower", "Feuertopfwerfer");
+        egg(text, "healer", "Field Healer", "Feldheiler");
+        egg(text, "drummer", "Drummer", "Trommler");
+        egg(text, "bannerman", "Standard Bearer", "Bannerträger");
+        egg(text, "battlemage", "Battle Mage", "Kampfmagier");
+        egg(text, "assassin", "Assassin", "Meuchler");
+        egg(text, "guard", "Royal Guard", "Leibgardisten");
+        egg(text, "dragonhunter", "Dragon Hunter", "Drachenjäger");
+        egg(text, "lancer", "Lancer", "Lanzenreiter");
+        egg(text, "horse_archer", "Mounted Archer", "Reiterschützen");
+        egg(text, "scout", "Scout", "Späher");
+        egg(text, "hound", "War Hound", "Kriegshund");
+        egg(text, "chariot", "War Chariot", "Streitwagen");
         // der Befehl /kaw krieg
         text.add("command.kingdomsatwar.war.council", "The rulers are called to a council of war", "Die Herrscher werden zum Kriegsrat gerufen");
         text.add("command.kingdomsatwar.war.camp", "The army pitches its camp outside your town", "Das Heer schlägt vor deiner Siedlung sein Lager auf");

@@ -500,6 +500,22 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("kingdoms/realm_lord", "kingdoms/realm_castle", ModItems.GEMSTONE_CROWN).challenge()
                 .when("lord", p -> p.kill(ModEntities.REALM_WARRIORS.get(WarriorRole.LORD).get()))
                 .text("Regicide", "Thronsturz", "Defeat the ruler of a foreign realm", "Besiege den Herrscher eines fremden Reiches");
+        // die vier großen Herrscher, jeder mit seiner eigenen Kampfkunst (2.0)
+        node("kingdoms/ruler_eisenmark", "kingdoms/realm_lord", io.github.sirschrolli.kingdomsatwar.registry.Armory.STEEL_HALBERD).goal().when("beaten", p -> granted())
+                .text("Under the Hammer", "Unter dem Hammer", "Defeat King Harald the Grey – or whoever wears the crown of the Eisenmark after him",
+                        "Besiege König Harald den Grauen – oder wer nach ihm die Krone der Eisenmark trägt");
+        node("kingdoms/ruler_rabenstein", "kingdoms/realm_lord", vanilla(Items.FEATHER)).goal().when("beaten", p -> granted())
+                .text("The Ravens Fall Silent", "Die Raben schweigen", "Defeat Duchess Morwen – or whoever rules Rabenstein after her",
+                        "Besiege Herzogin Morwen – oder wer nach ihr über Rabenstein herrscht");
+        node("kingdoms/ruler_dornfels", "kingdoms/realm_lord", ModItems.STEEL_SWORD).goal().when("beaten", p -> granted())
+                .text("Double-Edged", "Zweischneidig", "Defeat Prince Kasimir – or whoever rules Dornfels after him",
+                        "Besiege Fürst Kasimir – oder wer nach ihm über Dornfels herrscht");
+        node("kingdoms/ruler_silberau", "kingdoms/realm_lord", ModItems.SILVER_COIN).goal().when("beaten", p -> granted())
+                .text("Tarnished Silver", "Silber läuft an", "Defeat Count Ansgar – or whoever rules Silberau after him",
+                        "Besiege Graf Ansgar – oder wer nach ihm über Silberau herrscht");
+        node("kingdoms/four_crowns", "kingdoms/ruler_eisenmark", ModItems.GEMSTONE_CROWN).challenge().when("eisenmark", p -> granted())
+                .when("rabenstein", p -> granted()).when("dornfels", p -> granted()).when("silberau", p -> granted())
+                .text("Four Crowns", "Vier Kronen", "Defeat the rulers of all four great realms", "Besiege die Herrscher aller vier großen Reiche");
         // das Urteil über einen besiegten Herrscher (2.0)
         node("kingdoms/mercy", "kingdoms/realm_lord", vanilla(Items.WRITABLE_BOOK)).when("mercy", p -> granted())
                 .text("Mercy Before Justice", "Gnade vor Recht", "Pardon a defeated ruler", "Begnadige einen besiegten Herrscher");
