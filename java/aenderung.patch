@@ -1732,7 +1732,7 @@ index 00000000..7a094b92
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCamp.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCamp.java
 new file mode 100644
-index 00000000..58f7730a
+index 00000000..580943db
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCamp.java
 @@ -0,0 +1,308 @@
@@ -1970,7 +1970,7 @@ index 00000000..58f7730a
 +            put(level, war, at.above(), Blocks.HAY_BLOCK.defaultBlockState());
 +            war.supplies.add(at.immutable());
 +            if (level.getBlockEntity(at) instanceof RandomizableContainerBlockEntity barrel) {
-+                barrel.setLootTable(io.github.sirschrolli.kingdomsatwar.registry.ModLootTables.REALM_STORES, level.getSeed() ^ at.asLong() ^ number);
++                barrel.setLootTable(io.github.sirschrolli.kingdomsatwar.loot.ModLootTables.REALM_STORES, level.getSeed() ^ at.asLong() ^ number);
 +            }
 +        }
 +    }
@@ -2365,7 +2365,7 @@ index 00000000..16c1aa0d
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java
 new file mode 100644
-index 00000000..05bbbbb4
+index 00000000..01cf7da8
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java
 @@ -0,0 +1,994 @@
@@ -2841,7 +2841,7 @@ index 00000000..05bbbbb4
 +        pages.add(Filterable.passThrough(Component.translatable("war.kingdomsatwar.letter.page1", war.leader().ruler(), player.getDisplayName())));
 +        pages.add(Filterable.passThrough(Component.translatable("war.kingdomsatwar.letter.page2", names(war.allies), details(level, war))));
 +        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
-+        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Kriegsbrief"), scout.getTypeName().getString(), 0, pages, true));
++        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Kriegsbrief"), scout.getName().getString(), 0, pages, true));
 +        book.set(DataComponents.CUSTOM_NAME, Component.translatable("war.kingdomsatwar.letter").withStyle(style -> style.withItalic(false)));
 +        ItemEntity item = new ItemEntity(level, scout.getX(), scout.getY() + 0.6, scout.getZ(), book);
 +        level.addFreshEntity(item);
