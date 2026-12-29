@@ -5,7 +5,10 @@ Zeiten der Treffer für den Server (RulerTimes.java, erzeugt).
 """
 from __future__ import annotations
 
+import hashlib
 import importlib
+import multiprocessing
+import os
 import struct
 from pathlib import Path
 
@@ -31,18 +34,18 @@ RULERS = {
 }
 #: Leuchtspuren der Waffen: (Knochen, Anfang, Spitze, Phasen als Bits)
 TRAILS = {
-    "harald": (("weapon_r", (0, -14.5, -6), (0, -22, -6), 3),),
-    "morwen": (("weapon_r", (0, -18.5, -5), (0, -12.5, -25), 3),),
-    "kasimir": (("weapon_r", (0, -9, 0), (0, -28.5, 0), 3), ("weapon_r", (0, 9, 0), (0, 28.5, 0), 1), ("weapon_l", (0, -9, 0), (0, -28.5, 0), 2)),
-    "ansgar": (("weapon_r", (0, -5, 0), (0, -23.5, 0.8), 3), ("weapon_l", (0, -5, 0), (0, -21.5, 0.8), 3)),
+    "harald": (("weapon_r", (0, -18.4, -5.2), (0, -24.2, -6.6), 3),),
+    "morwen": (("weapon_r", (0, -22.2, -2.6), (0, -14.0, -18.0), 3),),
+    "kasimir": (("weapon_r", (0, -6.5, 0), (0, -22.6, 0), 3), ("weapon_r", (0, 9.5, 0), (0, 25.6, 0), 1), ("weapon_l", (0, -6.5, 0), (0, -22.6, 0), 2)),
+    "ansgar": (("weapon_r", (0, -5, 0), (0, -21.2, 2.4), 3), ("weapon_l", (0, -5, 0), (0, -19.2, 2.2), 3)),
 }
 GROUPS = {"weapon_r": (2, 2), "weapon_l": (4, 4)} | waffen.BLANK
 #: so tief darf die Waffe bei diesen Bewegungen in den Boden fahren (Einheiten; sonst gar nicht)
 GROUND = {
     "harald": {"beben": 1.2, "dreischlag": 1.2, "sprung": 1.4, "erdspalter": 2.4, "pendel": 1.2, "fallbeil": 1.4, "bebenkette": 1.2, "geroell": 2.0, "schildbeben": 1.4, "schildkante": 0.8},
     "morwen": {"mondbogen": 4.0, "reigen": 4.0, "todesrad": 3.0, "sichelsprung": 4.0},
-    "kasimir": {"stabsprung": 3.0, "wirbeldach": 1.0},
-    "ansgar": {"sturzflug": 4.0, "schwanengesang": 1.0},
+    "kasimir": {"stabsprung": 3.0, "wirbeldach": 1.0, "kniet_nieder": 3.0, "kniet": 3.0, "steht_auf": 3.0},
+    "ansgar": {"sturzflug": 4.0, "schwanengesang": 1.0, "kniet_nieder": 3.0, "kniet": 3.0, "steht_auf": 3.0},
 }
 
 
@@ -72,8 +75,65 @@ def clips(name: str) -> list:
     out = mod.clips() + getattr(mehr_moves, name)(mod.S, mod.T) + mehr_moves.gestures(name, mod.S, mod.T, heavy)
     out += mehr_moves.reactions(mod.S, mod.T, heavy, 1.6 if heavy else 1.0, 0.0 if heavy else 34.0)
     for c in out:
-        c.ground = GROUND.get(name, {}).get(c.name, 0.15)
+        c.ground = 8.0 if c.name in ("sitzt", "erhebt") else GROUND.get(name, {}).get(c.name, 0.15)      # auf dem Thron liegt der Boden tiefer
     return out
+
+
+#: bei jeder Änderung an der Rechnung in durchdringung.py hochzählen
+SOLVER = 3
+CACHE = Path.home() / ".cache/kingdomsatwar/herrscher"
+
+
+def _key(states: list, probe, ground: float, hides, loop: bool) -> str:
+    h = hashlib.sha256(f"{SOLVER} {ground} {hides} {loop}".encode())
+    for a in (probe.boxes.mid, probe.boxes.half):
+        h.update(np.round(a, 4).tobytes())
+    h.update(" ".join(probe.boxes.bone).encode())
+    for s in states:
+        for k in sorted(s):
+            h.update(np.round(s[k], 5).tobytes())
+    return h.hexdigest()[:32]
+
+
+def _free_one(job: tuple) -> tuple:
+    """Räumt die Waffen einer Bewegung aus dem Körper (siehe durchdringung.clear); Ergebnis: die vier Kanäle beider Fäuste je Bild."""
+    from . import durchdringung as d
+    name, index = job
+    if name not in _LOADED:
+        m = model(name)
+        _LOADED[name] = (clips(name), {b: d.of(name, m, b) for b in (False, True)})
+    all_clips, probes = _LOADED[name]
+    c = all_clips[index]
+    probe = probes[second(name, c.name)]
+    states = c.states()
+    file = CACHE / f"{_key(states, probe, c.ground, c.hide, c.loop)}.npz"
+    if not file.exists():
+        new, rest = d.clear(c, states, lambda s: {k: v for k, v in c.pose(s, False).items() if k != "_world"}, probe, ground=c.ground, hides=c.hide)
+        CACHE.mkdir(parents=True, exist_ok=True)
+        part = file.with_suffix(f".{os.getpid()}.npz")
+        np.savez_compressed(part, rest=rest, **{k: np.array([s[k] for s in new]) for k in ("rh", "rq", "lh", "lq")})
+        os.replace(part, file)
+    return name, index, str(file)
+
+
+_LOADED: dict = {}
+
+
+def free(names: list[str], all_moves: dict) -> None:
+    """Setzt in allen Bewegungen die freigeräumten Haltungen ein (gerechnet auf allen Kernen, was sich nicht geändert hat, kommt aus dem Zwischenspeicher)."""
+    jobs = [(n, i) for n in names for i in range(len(all_moves[n]))]
+    with multiprocessing.get_context("fork").Pool(os.cpu_count()) as pool:
+        for name, index, file in pool.imap_unordered(_free_one, jobs, chunksize=1):
+            c = all_moves[name][index]
+            data = np.load(file)
+            states = c.states()
+            for f, s in enumerate(states):
+                for k in ("rh", "rq", "lh", "lq"):
+                    s[k] = data[k][f]
+            c.cleared, c.rest = states, float(data["rest"])
+    for n in names:
+        rest = sorted(((c.rest, c.name) for c in all_moves[n]), reverse=True)
+        print(f"{n}: Waffen frei in {sum(r <= 0.35 for r, _ in rest)} von {len(rest)} Bewegungen; schlimmste Reste " + ", ".join(f"{b} {r:.2f}" for r, b in rest[:5]))
 
 
 def model(name: str) -> Model:
@@ -340,6 +400,7 @@ def run(only: set[str], java_geom: Path, package: str, textures_dir: Path, resou
     if not wanted and "RulerTimes" not in only:
         return
     all_moves = {n: clips(n) for n in RULERS}
+    free(list(RULERS), all_moves)
     for n in wanted:
         cls, doc = RULERS[n]
         m = model(n)

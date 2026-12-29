@@ -85,19 +85,23 @@ def plume(m: Model, name: str, parent: str, pivot, rotation, ln: float, half: fl
 
 def war_hammer(m: Model, w: str = "weapon_r"):
     """Der Kriegshammer: ein langer, schlanker Schaft, ein achteckiger Kopf mit ausgestellter Schlagfläche, hinten ein gebogener Rabenschnabel."""
-    b = "hammer"
+    b, u = "hammer", "hammer_up"
     m.bone(b, w)
-    octa(m, b, -17.4, 8.8, 0.56, "shaft", False)
-    wrap(m, b, -3.5, 3.5, 0.80, "grip", "grip_dark")
-    wrap(m, b, 5.3, 8.3, 0.76, "grip", "grip_dark")
-    for y in (-4.3, 3.75, 4.75):
-        octa(m, b, y, y + 0.42, 1.02, "ring")
+    # er fasst tief am Schaft: unter der Faust steht wenig heraus (sonst ginge es ihm bei jedem Schwung durch den Leib)
+    m.bone(u, b, pivot=(0, -3.2, 0))
+    octa(m, b, -4.0, 7.6, 0.56, "shaft", False)
+    octa(m, u, -17.4, -0.6, 0.56, "shaft", False)
+    wrap(m, b, -3.5, 3.4, 0.80, "grip", "grip_dark")
+    wrap(m, b, 4.5, 7.2, 0.76, "grip", "grip_dark")
+    for y in (-4.3, 3.6, 4.1):
+        octa(m, b, y, y + 0.42, 1.02 if y != 4.1 else 0.90, "ring")
     octa(m, b, -4.75, -4.35, 0.82, "gold_ring", False)
-    octa(m, b, 8.6, 9.0, 0.95, "ring")
-    octa(m, b, 9.0, 9.9, 1.22, "pommel")
-    octa(m, b, 9.9, 10.3, 0.92, "gold_ring")
-    box(m, b, -0.34, 0.34, 10.3, 11.1, -0.34, 0.34, "hammer_spike")
-    box(m, b, -0.17, 0.17, 11.1, 11.9, -0.17, 0.17, "hammer_spike")
+    octa(m, b, 7.4, 7.8, 0.95, "ring")
+    octa(m, b, 7.8, 8.6, 1.22, "pommel")
+    octa(m, b, 8.6, 9.0, 0.92, "gold_ring")
+    box(m, b, -0.34, 0.34, 9.0, 9.5, -0.34, 0.34, "hammer_spike")
+    box(m, b, -0.17, 0.17, 9.5, 10.0, -0.17, 0.17, "hammer_spike")
+    b = u
     # Schaftfedern: vier schmale Stahlbänder, unten spitz
     for x0, x1, z0, z1 in ((-0.3, 0.3, -0.92, -0.5), (-0.3, 0.3, 0.5, 0.92), (-0.92, -0.5, -0.3, 0.3), (0.5, 0.92, -0.3, 0.3)):
         box(m, b, x0, x1, -15.8, -8.6, z0, z1, "langet")
