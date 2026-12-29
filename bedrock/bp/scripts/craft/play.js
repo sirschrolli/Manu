@@ -17,7 +17,7 @@
 import { InputPermissionCategory, PlatformType, system, world } from "@minecraft/server";
 import { G } from "../data/craft_glyphs.js";
 import { alive } from "../core/combat.js";
-import { keepLag, lagOf, learnLag } from "../core/lag.js";
+import { astrayBy, keepLag, lagOf, learnLag } from "../core/lag.js";
 import { engage } from "../core/menu.js";
 import { mountBelow } from "../core/riding.js";
 import { mark } from "../core/screen.js";
@@ -61,7 +61,7 @@ export const busy = (dimension, at) => [...sessions.values()].some(s => s.block 
 // ------------------------------------------------------------------------------------------- wie weit das Bild nachhinkt
 /** Jeder Spieler sieht die Anzeige ein paar Ticks später und sein Tippen kommt später an. Wie viel, lernen wir aus seinen Schlägen (core/lag.js); im Kampf hilft es
  *  ihm dann auch. */
-export { lagOf, learnLag };
+export { astrayBy, lagOf, learnLag };
 /** Je weiter der Weg, desto ungenauer kommt auch an, wann er drückte: bis zu einem halben Tick. Das gleicht die Wertung aus, zu sehen ist es nicht – die Felder sind so breit wie in Java. */
 const slack = lag => clamp((lag - 2) * 5, 0, 25);
 /** Zu welchem Augenblick (Millisekunden) passte das, was der Spieler sah, als er drückte? Genauer als ein Tick lässt es sich nicht sagen: drei Stellen darin, die mittlere

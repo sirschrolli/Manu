@@ -158,8 +158,8 @@ probe("Spawner: wen und wie viele", async tools => {
       awake();
       await wait(22);
     }
-    const crowd = [skeletons, web, plain].map(room => dimension.getEntities({ location: { x: room.x - 4, y: y - 4, z: room.z - 4 }, volume: { x: 9, y: 9, z: 9 }, excludeTypes: NOBODY }).length);
-    ok(crowd.every(n => n >= 4 && n <= 6), `höchstens sechs um jeden Käfig: ${crowd}`);
+    const crowd = [skeletons, web, plain].map(room => dimension.getEntities({ location: { x: room.x - 4, y: y - 4, z: room.z - 4 }, volume: { x: 9, y: 9, z: 9 }, excludeTypes: NOBODY }).map(entity => entity.typeId.split(":")[1]));
+    ok(crowd.every(list => list.length >= 4 && list.length <= 6), `höchstens sechs um jeden Käfig: ${crowd.map(list => `${list.length} ${[...new Set(list)].map(id => `${id}×${list.filter(one => one === id).length}`)}`).join(" | ")}; es sitzen ${[skeletons, web, plain].map(room => tenant(dimension, room))}`);
     // Umlernen braucht zwei, ein einzelner kann sich verirrt haben
     learn(dimension, plain, "minecraft:creeper");
     learn(dimension, plain, "minecraft:creeper");

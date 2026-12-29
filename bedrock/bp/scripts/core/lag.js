@@ -7,6 +7,7 @@
 //   waiting(n, deal)       führt `deal` aus: Was dabei trifft, hat schon n Ticks gewartet
 //   ahead(entity)          so viele Ticks ist er auf seinem Bild noch weiter, als der Server weiß, wenn ihn dieser Treffer ereilt (late, ohne das schon Gewartete)
 //   learnLag(player, n)    ein Schlag im Minispiel kam n Ticks nach dem schon ausgeglichenen Ziel
+//   astrayBy(place, goal, lag)   so viele Ticks kam ein Schlag auf einen Zeiger, der hin und her läuft, nach dem schon ausgeglichenen Ziel – auch wenn der Zeiger seitdem umgekehrt ist
 //   measured(player, ms)   so lange war eine Nachricht an sein Gerät und die Antwort unterwegs (core/menu.js misst das nebenbei)
 //
 // Nach dem Weg fragen kann man das Spiel nicht. Am genauesten verraten ihn die eigenen Schläge am Amboss und in der Küche; bis dahin gilt, was gemessen ist, und
@@ -21,7 +22,7 @@ const PATIENT = 8;
 const SPARE = 0.3;
 /** Am Spieler gemerkt – der Weg zu dieser Welt ist morgen noch derselbe: aus Schlägen gelernt, sonst gemessen. */
 const LEARNED = "kaw:lag", TOLD = "kaw:weg";
-/** Kennung -> { lag, learned: aus Schlägen?, guess: noch der wievielte Schlag ins Blaue?, times: die letzten Messungen (Ticks), saved } */
+/** Kennung -> { lag, learned: aus Schlägen?, guess: noch der wievielte Schlag ins Blaue?, times: die letzten Messungen (Ticks), saved, astray: der letzte Schlag lag so weit daneben, dass er nicht zählte } */
 const known = new Map(), GONE = { lag: FIRST, learned: false, guess: 0, times: [], saved: 0 };
 
 const isPlayer = entity => entity?.typeId === "minecraft:player";
@@ -55,10 +56,32 @@ export const ahead = entity => Math.max(0, late(entity) - waited);
 const ASTRAY = 9;
 /** So viel zählt jeder Schlag – und so viel die ersten, solange noch gar nichts bekannt ist: Nach zweien ist er da, ob einer im eigenen Spiel steht oder weit weg. */
 const PART = 0.25, GUESSES = [0.6, 0.4, 0.3];
+/** Zweimal hintereinander gleich weit daneben ist kein Versehen: So weit ist er wirklich weg, und unsere Schätzung liegt weit darunter (sonst träfe er nie wieder etwas). */
+const AGAIN = 2.5;
 export function learnLag(player, error) {
-  if (Math.abs(error) >= ASTRAY) return;
-  const it = own(player);
+  if (error === undefined) return;
+  const it = own(player), { astray } = it;
+  it.astray = Math.abs(error) >= ASTRAY ? error : undefined;
+  if (it.astray !== undefined && !(Math.abs(error - astray) < AGAIN)) return;
   Object.assign(it, { lag: clamp(it.lag + error * (GUESSES[it.guess] ?? PART), LEAST, MOST), learned: true, guess: it.guess + 1 });
+}
+
+/**
+ * Vor wie vielen Ticks war ein Zeiger, der hin und her läuft, an seinem Ziel – und wie viele davon hat der Weg `lag` nicht erklärt? `place(t)` sagt, wo er vor t Ticks war (t < 0: wo er gleich
+ * sein wird). Von mehreren Durchgängen zählt der, der `lag` am nächsten liegt; ohne Durchgang kommt nichts zurück. Wer nur sähe, wie weit und in welche Richtung er am Ziel vorbei ist, hielte
+ * einen weiten Weg für einen kurzen, sobald der Zeiger inzwischen umgekehrt ist: So geriet mancher mit zehn Ticks Weg an eine Schätzung von einem halben und traf am Amboss nichts mehr.
+ */
+export function astrayBy(place, goal, lag) {
+  let found, last = place(-6) - goal;
+  for (let t = -5.75; t <= MOST + 2.5; t += 0.25) {
+    const off = place(t) - goal;
+    if (off * last <= 0 && off !== last) {
+      const when = t - 0.25 * Math.abs(off) / Math.abs(off - last);
+      if (found === undefined || Math.abs(when - lag) < Math.abs(found - lag)) found = when;
+    }
+    last = off;
+  }
+  return found === undefined ? undefined : found - lag;
 }
 
 /** Antworten liest der Server nur zu Beginn eines Ticks: Im Mittel ist der Weg gut einen halben kürzer als gemessen (im eigenen Spiel fast nichts, gemessen einer). */

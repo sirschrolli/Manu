@@ -4,6 +4,7 @@
 import { BlockVolume, world } from "@minecraft/server";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { lagOf, late, pretendLag } from "../core/lag.js";
+import { chop } from "../craft/games.js";
 import { rhythm } from "../craft/smith.js";
 import { play } from "../craft/play.js";
 import { apart, bladeAt, PERIOD } from "../dungeon/pendulum.js";
@@ -111,6 +112,32 @@ probe("verzug_schmieden", async ({ ok, player, at, wait }) => {
   }));
   console.warn(`[KAW] VERZUG Schmieden ${scores.join(" | ")}`);
 }, { seconds: 90 });
+
+// Wer erst zusieht und dann zuschlägt: Nach drei Läufen setzt der Server den Zeiger am Rand neu an. Kam der Schlag kurz danach an, galt er als daneben, obwohl der Zeiger auf seinem Bild genau im
+// Ziel stand (über einen Realm jeder fünfte), und die Schätzung des Wegs geriet dabei ins Rutschen (behoben für 1.0.16).
+probe("verzug_geduldig", async ({ ok, player, at, wait }) => {
+  const lines = await Promise.all([...WAYS, 9].map(async (way, i) => {
+    const { me } = await player({ name: `Geduld${way}`, at: { x: at.x - 6.5 + i * 4, y: at.y, z: at.z + 0.5 } }), points = [];
+    away(me, way);
+    for (let n = 0; n < 3; n++) {
+      let hits;
+      play(me, rhythm({ id: "minecraft:iron_sword" }), { at: me.location }).then(result => (hits = result ?? []));
+      await bot(me, wait, { lag: way + 1, pass: 3 });
+      for (let k = 0; k < 10 && !hits; k++) await wait(1);
+      points.push(hits?.reduce((a, b) => a + b, 0) ?? -1);
+    }
+    ok(points.every(n => n >= 8), `Weg ${way}: beim dritten Durchgang zugeschlagen, ${points.join(", ")} von je 10 Punkten`);
+    // dasselbe mit dem Messer am Schneidebrett
+    let cut;
+    play(me, chop(), { at: me.location }).then(result => (cut = result ?? -1));
+    await bot(me, wait, { lag: way + 1, pass: 3 });
+    for (let k = 0; k < 10 && cut === undefined; k++) await wait(1);
+    ok(cut >= 80, `Weg ${way}: beim dritten Durchgang geschnitten, ${cut} von 100 Punkten`);
+    ok(Math.abs(lagOf(me) - way - 1) < 1.6, `Weg ${way}: gelernt sind ${lagOf(me).toFixed(1)} Ticks`);
+    return `Weg ${way}: ${points.join(", ")} von 10, geschnitten ${cut} von 100, gelernt ${lagOf(me).toFixed(1)}`;
+  }));
+  console.warn(`[KAW] VERZUG Geduldig ${lines.join(" | ")}`);
+}, { seconds: 120 });
 
 // ------------------------------------------------------------------------------------------------------------ Angeln: gleich viele Fänge, gleich, wie weit er weg ist
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

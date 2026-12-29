@@ -248,6 +248,7 @@ final class Showcase {
                 case "kueche" -> KitchenShowcase.kitchen(steps);         // seit 1.0 Beta 9: die große Küche
                 case "kuecheklick" -> KitchenShowcase.clickTest(steps);  // seit 1.0 Beta 11: echte Klicks in der Küche
                 case "beta11" -> Beta11Showcase.show(steps);             // seit 1.0 Beta 11: Zubehör, Meteoreisen, Rezepte, Stufe 0
+                case "rezeptbuch" -> RecipeBookShowcase.book(steps);     // seit 1.1.5: „Reparatur abschreiben“ im Rezeptbuch
                 case "griff" -> GripShowcase.grip(steps);                // seit 1.0 Beta 12: wie jeder Gegenstand in der Hand liegt
                 case "griffprobe" -> GripShowcase.probe(steps);          // seit 1.0 Beta 12: Versuche mit Puppen
                 case "griff_f5" -> GripShowcase.thirdPerson(steps);      // seit 1.0 Beta 12: lange Waffen mit F5 und von der Seite

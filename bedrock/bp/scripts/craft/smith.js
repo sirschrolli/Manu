@@ -15,7 +15,7 @@ import { bar, stars, WIDTH } from "./bar.js";
 import { creative, consume, nameOf, plan } from "./bag.js";
 import { refit } from "./gear.js";
 import { armorSlot, forgeOf, isMaterial, isTool, isWeapon, materialId, materials } from "./pieces.js";
-import { asPicture, digits, learnLag, moments, play, playing, RUNS, sheet, show, tag, wipe } from "./play.js";
+import { asPicture, astrayBy, digits, learnLag, moments, play, playing, RUNS, sheet, show, tag, wipe } from "./play.js";
 import { mainhand, station } from "./station.js";
 import { tomeMenu, TOME } from "./enchant.js";
 
@@ -56,17 +56,19 @@ export function rhythm({ ease = 1, struck, holds, id = "", name } = {}) {
   const zones = Array.from({ length: STRIKES }, () => Math.round(rand(0.18, 0.82) * CHANNEL / 2) * 2 / CHANNEL), hits = [];
   // halbe Breiten in ganzen Bildpunkten, damit gilt, was zu sehen ist: gut und – golden in der Mitte – meisterhaft
   const good = n => clamp(Math.round(GOOD_HALF[n] * ease * CHANNEL), 6, 44) / CHANNEL, best = n => clamp(Math.round(BEST_HALF[n] * ease * CHANNEL), 3, 24) / CHANNEL;
-  // seit wann der Zeiger läuft und von welcher Seite; der wievielte Lauf es ist; wo der Zeiger des Geräts war, als der Schlag ankam
-  let from, side = 0, beat = 0, place = 0, rest = 0, shown = 0;
+  // seit wann der Zeiger läuft und von welcher Seite (und wie er lief, ehe er zuletzt am Rand neu ansetzte); der wievielte Lauf es ist; wo der Zeiger des Geräts war, als der Schlag ankam
+  let from, side = 0, past, beat = 0, place = 0, rest = 0, shown = 0;
   const n = () => Math.min(hits.length - (rest ? 1 : 0), STRIKES - 1), time = () => TIMES[n()];
-  /** Wo steht der Zeiger zu diesem Zeitpunkt, und wohin läuft er? */
+  /** Wo steht der Zeiger zu diesem Zeitpunkt, und wohin läuft er? (Wessen Schlag gleich nach dem Neuansetzen ankommt, der sah noch den Lauf davor: Ein Treffer dicht am Rand galt sonst als daneben.) */
   const at = now => {
-    const gone = Math.max(0, now - from) / time(), leg = Math.floor(gone), part = gone - leg, left = (leg + side) % 2 === 0;
+    const run = past && now < from ? past : { from, side };
+    const gone = Math.max(0, now - run.from) / time(), leg = Math.floor(gone), part = gone - leg, left = (leg + run.side) % 2 === 0;
     return { place: left ? part : 1 - part, way: left ? 1 : -1, leg };
   };
-  const begin = (me, where = 0) => {
+  const begin = (me, where = 0, before = undefined) => {
     from = me.now;
     side = where;
+    past = before;
     beat = (beat + 1) % 10;
   };
   return {
@@ -82,11 +84,11 @@ export function rhythm({ ease = 1, struck, holds, id = "", name } = {}) {
       const { place: here, leg } = at(me.now);
       place = here;
       // das Gerät lässt ihn von allein hin und her laufen; erst nach ein paar Läufen fängt das Bild am Rand neu an, damit Gerät und Server im selben Takt bleiben
-      if (leg >= RUNS) begin(me, (leg + side) % 2);
+      if (leg >= RUNS) begin(me, (leg + side) % 2, { from, side });
       if (!input.tap) return undefined;
-      const zone = zones[hits.length], seen = moments(input, me, DOUBT).map(at), middle = seen[1];
+      const zone = zones[hits.length], seen = moments(input, me, DOUBT).map(at);
       const hit = seen.reduce((a, b) => (Math.abs(b.place - zone) < Math.abs(a.place - zone) ? b : a)), off = Math.max(0, Math.abs(hit.place - zone) - me.slack / time());
-      learnLag(me.player, (middle.place - zone) * middle.way * time() / 50);
+      learnLag(me.player, astrayBy(t => at(me.now - t * 50 - input.since * 0.5).place, zone, input.lag));
       const rating = off <= best(hits.length) ? 2 : off <= good(hits.length) ? 1 : 0;
       shown = here;
       place = hit.place;

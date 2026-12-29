@@ -297,7 +297,8 @@ probe("Wildtiere", async t => {
   const flamingo = await spawn("kingdomsatwar:flamingo", 0.5, 0.5);
   await wait(30);
   say("Flamingo im Becken", { y: flamingo.location.y - at.y, wasser: flamingo.isInWater });
-  ok(hasPose(flamingo, "wading") && flamingo.location.y - at.y < 0.35, `Flamingo: watet nicht (${(flamingo.location.y - at.y).toFixed(2)})`);
+  // (gerade hüpft er vielleicht: ein paar Sekunden zusehen)
+  ok(await until(() => hasPose(flamingo, "wading") && flamingo.location.y - at.y < 0.35, 80), `Flamingo: watet nicht (${(flamingo.location.y - at.y).toFixed(2)})`);
   creatureOf(flamingo).does = undefined;
   place(flamingo.location.x + 1.5, flamingo.location.z);
   ok(await until(() => creatureOf(flamingo).air && hasPose(flamingo, "fly"), 60, 2), "Flamingo: fliegt nicht auf");

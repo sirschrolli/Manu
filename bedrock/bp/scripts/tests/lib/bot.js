@@ -4,11 +4,12 @@ import { lagOf } from "../../core/lag.js";
 
 /**
  * Gibt zurück, wie viele Nachrichten je Sekunde das Spiel an den Schirm schickte. `lag`: So viele Ticks, nachdem der Zeiger am Ziel war, kommt sein Druck an (sein wirklicher
- * Weg zum Server); ohne Angabe genau so viele, wie das Spiel ihm zutraut. Steht am Ende das Ergebnis da, klappt er es zu (`show`: lässt es stehen).
+ * Weg zum Server); ohne Angabe genau so viele, wie das Spiel ihm zutraut. Steht am Ende das Ergebnis da, klappt er es zu (`show`: lässt es stehen). `pass`: Er lässt den Zeiger so oft übers Ziel
+ * laufen, bis er zuschlägt.
  */
-export async function bot(me, wait, { until = 1400, lag: real, show = false } = {}) {
+export async function bot(me, wait, { until = 1400, lag: real, show = false, pass = 1 } = {}) {
   const run = session(me), start = Date.now(), before = run?.sent ?? 0, trail = [];
-  let spent = 0;
+  let spent = 0, near = false, passes = 0;
   for (let i = 0; i < until && playing(me); i++) {
     const s = session(me), game = s.game, state = game.state?.() ?? {}, lag = real ?? lagOf(me);
     if (game.shown) {
@@ -28,10 +29,13 @@ export async function bot(me, wait, { until = 1400, lag: real, show = false } = 
       // Er drückt, wenn der Zeiger (das Messer) auf SEINEM Bild am Ziel ist: vor so vielen Ticks war er wirklich dort. (Inzwischen kann er am Rand gewendet haben: Wer nur auf den Abstand sähe,
       // fände bei zehn Ticks Weg nie den Augenblick für ein Ziel in der Mitte.)
       const place = state.place ?? state.knife, goal = state.place === undefined ? state.mark : state.zone;
-      if (state.rest) trail.length = 0;
+      if (state.rest) trail.length = passes = 0;
       else trail.push(place);
       const i = trail.length - 1 - lag, a = trail[Math.floor(i)], b = trail[Math.ceil(i)], seen = a + (b - a) * (i - Math.floor(i));
-      hands(me, { held: false, tap: goal !== undefined && Math.abs(seen - goal) <= 0.55 * state.pace });
+      const now = goal !== undefined && Math.abs(seen - goal) <= 0.55 * state.pace;
+      if (now && !near) passes++;
+      near = now;
+      hands(me, { held: false, tap: now && passes >= pass });
     } else if (state.seasoning) hands(me, { held: !state.over && state.salt < state.goal + (lag - 1) * state.fill });
     await wait(1);
   }

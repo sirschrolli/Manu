@@ -1,6 +1,6 @@
 // Die Truppen der Reiche (war/reich/trooper.js): Jede Rolle kämpft mit ihrer eigenen Kunst, trifft, wird getroffen, taumelt, fällt; ein Hauptmann führt seinen Trupp; was eine Schlacht
 // mit vierzig Mann den Server kostet.
-import { system } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { alive } from "../core/combat.js";
 import { afterDamage } from "../core/damage.js";
 import { MOVES, ROLES as LOOKS } from "../data/reiche.js";
@@ -60,6 +60,42 @@ probe("Truppen: Einzeln", async ({ ok, equal, player, dimension, at, wait }) => 
   }
   equal(missed, [], "was fehlt");
 }, { seconds: 600 });
+
+/** Der Feuertopf: Wo zerspringt er, wenn sein Ziel steht, und trifft er es? Auch von weit her und am Boden vorbei. */
+probe("Truppen: Feuertopf", async ({ ok, player, dimension, at, wait }) => {
+  const spot = { x: at.x - 8.5, y: at.y, z: at.z + 0.5 }, { me } = await player({ at: spot }), body = steel(me), realm = greatRealms()[0], lines = [], bursts = [];
+  const note = event => {
+    try {
+      if (event.projectile.typeId !== "kingdomsatwar:fire_pot") return;
+      const p = event.location, l = me.location;
+      bursts.push({ far: Math.hypot(p.x - l.x, p.z - l.z), high: p.y - l.y, on: event.getEntityHit ? "ihm" : "Boden" });
+    } catch { /* (schon fort) */ }
+  };
+  const a = world.afterEvents.projectileHitBlock.subscribe(note), b = world.afterEvents.projectileHitEntity.subscribe(note);
+  for (const far of [6, 10, 14, 17]) {
+    const f = muster(dimension, "firepot", realm, { x: spot.x + far, y: at.y, z: spot.z }, {}, 90);
+    await wait(3);
+    f.target = me;
+    bursts.length = taken.length = 0;
+    let threw = 0, last = 0;
+    for (let i = 0; i < 260; i++) {
+      if (i % 4 === 0) body.heal();
+      me.teleport(spot);
+      f.entity.clearVelocity();
+      const now = f.entity.getProperty("kingdomsatwar:zug");
+      if (now !== last && nameOf("firepot")[now > 70 ? now - 70 : now] === "wirft") threw++;
+      last = now;
+      await wait(1);
+    }
+    lines.push(`aus ${far}: ${threw} Würfe, zersprungen ${bursts.map(p => `${p.far.toFixed(1)}/${p.high.toFixed(1)} an ${p.on}`).join(" ")}, ${taken.length} Treffer (${taken.slice(0, 9).map(t => t.n).join(" ")})`);
+    ok(bursts.length >= threw - 1 && bursts.every(p => p.far < 2.2) && taken.length >= bursts.length, lines[lines.length - 1]);
+    clear(dimension, at);
+    await wait(110);
+  }
+  world.afterEvents.projectileHitBlock.unsubscribe(a);
+  world.afterEvents.projectileHitEntity.unsubscribe(b);
+  console.warn(`[KAW] Feuertopf ${lines.join(" | ")}`);
+}, { seconds: 160 });
 
 /** Was nach dem letzten Hieb wann geschieht: Er liegt eine Weile, erst dann gibt es Beute und Erfahrung, und er ist fort. */
 probe("Truppen: Ende", async ({ ok, player, dimension, at, wait }) => {

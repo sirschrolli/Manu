@@ -15,7 +15,7 @@ import { HOME } from "../data/recipes_home.js";
 import { SOUPS } from "../data/spiele.js";
 import { nameOf } from "../core/icons.js";
 import { DISHES, qualityOf, QUALITY } from "./dishes.js";
-import { digits, glide, learnLag, moments, RUNS, sheet, show, tag } from "./play.js";
+import { astrayBy, digits, glide, learnLag, moments, RUNS, sheet, show, tag } from "./play.js";
 import { rewind } from "./rewind.js";
 
 /** Sanftes Schwanken zwischen `low` und `high` (Zeit in Sekunden). */
@@ -346,13 +346,17 @@ export function chop({ ease = 1, dish, step: which, quick = false } = {}) {
   let from, side = 0, beat = 0, knife = 0, shown = 0, rest = 0, pouring, salt = 0, seasoned, over = 0, said = 0, first = 0, begun = 0;
   const n = () => Math.min(cuts.length - (rest ? 1 : 0), CUTS - 1), time = () => GLIDES[n()];
   const grade = (off, a, b, c) => (off <= a * ease ? 100 : off <= b * ease ? 70 : off <= c * ease ? 35 : 0);
+  /** (`past`: wie es lief, ehe es zuletzt neu ansetzte – wessen Schnitt gleich danach ankommt, der sah es noch so.) */
+  let past;
   const at = now => {
-    const gone = Math.max(0, now - from) / time(), leg = Math.floor(gone), part = gone - leg, left = (leg + side) % 2 === 0;
+    const run = past && now < from ? past : { from, side };
+    const gone = Math.max(0, now - run.from) / time(), leg = Math.floor(gone), part = gone - leg, left = (leg + run.side) % 2 === 0;
     return { place: (left ? part : 1 - part) * PATH, way: left ? 1 : -1, leg };
   };
   /** Das Messer läuft (weiter): von `place` aus nach rechts (`way` 1) oder links. */
-  const begin = (me, place = 0, way = 1) => {
+  const begin = (me, place = 0, way = 1, before = undefined) => {
     side = way > 0 ? 0 : 1;
+    past = before;
     beat = (beat + 1) % 10;
     // (der Rest dieses Laufs in ganzen Schritten: Dafür rückt der Anfang höchstens drei Bildpunkte weiter)
     first = Math.floor((way > 0 ? PATH - place : place) / PATH * time() / NOTCH);
@@ -389,11 +393,11 @@ export function chop({ ease = 1, dish, step: which, quick = false } = {}) {
       if (cuts.length < CUTS) {
         const { place, way, leg } = at(me.now);
         knife = shown = place;
-        if (leg >= RUNS) begin(me, place, way);
+        if (leg >= RUNS) begin(me, place, way, { from, side });
         if (!input.tap) return undefined;
-        const mark = marks[cuts.length], seen = moments(input, me).map(at), middle = seen[1], tick = 50 / time() * PATH;
+        const mark = marks[cuts.length], seen = moments(input, me).map(at), tick = 50 / time() * PATH;
         const best = seen.reduce((a, b) => (Math.abs(b.place - mark) < Math.abs(a.place - mark) ? b : a));
-        learnLag(me.player, (middle.place - mark) * middle.way / tick);
+        learnLag(me.player, astrayBy(t => at(me.now - t * 50 - input.since * 0.5).place, mark, input.lag));
         const score = grade(Math.max(0, Math.abs(best.place - mark) - tick * me.slack / 50), 5, 9, 14);
         knife = best.place;
         side = best.way > 0 ? 0 : 1;
