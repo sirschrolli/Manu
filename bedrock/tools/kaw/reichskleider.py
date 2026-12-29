@@ -12,7 +12,7 @@ import struct
 import numpy as np
 from PIL import Image
 
-from . import heraldry, javageo, rig
+from . import heraldry, javageo, rig, weld
 
 MAGIC = 0x4B474531
 #: Für diese Farben gibt es Tonleitern; die anderen werden, was Java daraus macht (LordTraits.dye)
@@ -161,6 +161,23 @@ class Sheet:
         return out
 
 
+def melt(geometry, keep) -> set:
+    """Schmilzt alles, was sich an diesen Modellen nie von selbst rührt, in das ein, woran es hängt (wie weld.py; hier weiß man es genau): `keep` bleiben eigene
+    Knochen, also was sich bewegt und was mal zu sehen ist und mal nicht. Gibt die Namen der Knochen mit Quadern zurück."""
+    bones = geometry["minecraft:geometry"][0]["bones"]
+    names = {b["name"]: b for b in bones}
+    for b in list(reversed(bones)):
+        into = names.get(b.get("parent"))
+        below = [c for c in bones if c.get("parent") == b["name"]]
+        if into is None or b["name"] in keep or below and any(b.get("rotation", ())):
+            continue
+        weld.absorb(b, into)
+        for child in below:
+            child["parent"] = into["name"]
+        bones.remove(b)
+    return {b["name"] for b in bones if b.get("cubes")}
+
+
 def rect(face, scale) -> tuple:
     (u, v), (w, h) = face["uv"], face["uv_size"]
     x0, x1, y0, y1 = (int(round(n * scale)) for n in (min(u, u + w), max(u, u + w), min(v, v + h), max(v, v + h)))
@@ -192,8 +209,13 @@ class Figure:
             name = self.parent.get(name)
         return out
 
+    def around(self, bones) -> set:
+        """Diese Knochen, alles, woran sie hängen, und alles, was an ihnen hängt."""
+        return {b for bone in bones for b in self.line(bone)} | {b["name"] for b, _ in self.bones if any(up in bones for up in self.line(b["name"]))}
+
     def fill(self, sheet, mask, only=None):
         """Merkt sich im Bild alle Seiten, auf denen `mask` etwas hat."""
+        only = only and self.around(only)
         for bone, cubes in self.bones:
             if only is None or bone["name"] in only:
                 for c in cubes:
@@ -202,9 +224,9 @@ class Figure:
                         if w * h and mask[y:y + h, x:x + w].any():
                             sheet.add(r)
 
-    def geometry(self, name, sheet, only=None, bounds=(7, 5, 1.5)) -> tuple:
-        """Das Modell mit den Seiten, die im Bild stehen: (Geometriedatei, Namen der Knochen mit Quadern)."""
-        kept, full = {}, set()
+    def geometry(self, name, sheet, keep, only=None, bounds=(7, 5, 1.5)) -> tuple:
+        """Das Modell mit den Seiten, die im Bild stehen: (Geometriedatei, Namen der Knochen mit Quadern). `keep` wie in melt."""
+        kept = {}
         for bone, cubes in self.bones:
             if only is not None and bone["name"] not in only:
                 continue
@@ -222,13 +244,13 @@ class Figure:
                     out.append({**{k: v for k, v in c.items() if k != "uv"}, "uv": faces})
             if out:
                 kept[bone["name"]] = out
-                full.add(bone["name"])
         needed = {n for name_ in kept for n in self.line(name_)}
         bones = [{**bone, **({"cubes": kept[bone["name"]]} if bone["name"] in kept else {})} for bone, _ in self.bones if bone["name"] in needed]
         width, height, middle = bounds
-        return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
+        out = {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
             "identifier": name, "texture_width": sheet.width, "texture_height": sheet.height, "visible_bounds_width": width, "visible_bounds_height": height,
-            "visible_bounds_offset": [0, middle, 0]}, "bones": bones}]}, full
+            "visible_bounds_offset": [0, middle, 0]}, "bones": bones}]}
+        return out, melt(out, keep)
 
 
 def save(ctx, path, pixels, colors=None) -> str:

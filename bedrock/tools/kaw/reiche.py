@@ -39,23 +39,38 @@ SETS = [dict(zip(("hair", "skin", "eye", "steel", "trim", "leather", "hide", "fu
     "white pale grey dark gold black black white amethyst")]
 
 
+class Once(dict):
+    """Jeder Name nur einmal: Es gibt den Ritter als Herrscher und den Ritter als Truppe."""
+
+    def __setitem__(self, key, value):
+        if key in self:
+            raise ValueError(f"zweimal vergeben: {key}")
+        super().__setitem__(key, value)
+
+
 class Scene:
     """Was beide, Herrscher und Truppen, für ein Wesen zusammentragen."""
 
     def __init__(self, ctx):
-        self.ctx, self.animations, self.controllers, self.renders, self.models = ctx, {}, {}, {}, []
+        self.ctx, self.animations, self.controllers, self.renders = ctx, Once(), Once(), Once()
 
 
-def numbers(motion) -> dict:
-    """Nummer jeder Bewegung, die keine des Gehens ist (ab 1)."""
-    names = [name for name in motion.clips if name not in STILL]
+def swept(motion, scale=1.0, count=None) -> dict:
+    """Die Leuchtspuren der Hiebe: { Bewegung: Knochen }."""
+    out = {name: reichsleute.sweeps(motion, clip, scale, count) for name, clip in motion.clips.items() if name not in STILL and not reichsleute.GUARDS.fullmatch(name)}
+    return {name: bones for name, bones in out.items() if bones}
+
+
+def numbers(motion, bright=()) -> dict:
+    """Nummer jeder Bewegung, die keine des Gehens ist (ab 1) – die mit einer Leuchtspur zuerst, dann genügt ein Vergleich, um zu wissen, ob eine zu zeichnen ist."""
+    names = sorted((name for name in motion.clips if name not in STILL), key=lambda name: name not in bright)
     if len(names) > ROW:
         raise ValueError(f"{motion.name}: {len(names)} Bewegungen, höchstens {ROW}")
     return {name: i for i, name in enumerate(names, 1)}
 
 
-def clips(scene, key, motion, rest, mark) -> dict:
-    """Alle Bewegungen einer Kampfart. `mark`: Anfang ihrer Kurznamen am Wesen. Gibt { Kurzname: voller Name } zurück."""
+def clips(scene, key, motion, rest, mark, bright) -> dict:
+    """Alle Bewegungen einer Kampfart. `mark`: Anfang ihrer Kurznamen am Wesen, `bright`: ihre Leuchtspuren. Gibt { Kurzname: voller Name } zurück."""
     out = {}
 
     def put(name, value):
@@ -77,7 +92,9 @@ def clips(scene, key, motion, rest, mark) -> dict:
             put(name, reichsleute.animation(motion, clip, rest, chains, lambda b: not legs(b)))
             put(name + "_beine", reichsleute.animation(motion, clip, rest, [], legs))
         else:
-            put(name, reichsleute.animation(motion, clip, rest, chains))
+            value = reichsleute.animation(motion, clip, rest, chains)
+            value["bones"].update(bright.get(name, {}))
+            put(name, value)
     # der Kopf folgt dem Ziel: vier Zehntel der Hals, den Rest er selbst
     yaw, nod = "math.clamp(query.target_y_rotation + variable.hals, -60, 60) * variable.blick", "math.clamp(query.target_x_rotation, -35, 35) * variable.blick"
     put("blick", {"loop": True, "bones": {"neck_0": {"rotation": [f"0.4 * {nod}", f"0.4 * {yaw}", 0]}, "head_0": {"rotation": [f"0.6 * {nod}", f"0.6 * {yaw}", 0]}}})
@@ -159,6 +176,17 @@ def mix(values: list) -> str:
     return f"math.max(0.4, variable.vor * {ahead} + variable.rueck * {b} + variable.links * {c} + variable.rechts * {d})"
 
 
+def trail(scene, look, key, color, count, pick="0") -> None:
+    """Eine Schicht für die Leuchtspuren: dieselben Blätter für alle, je Gestalt ein winziges Bild in ihrer Farbe (vom Heft, durchsichtig, zur Spitze, hell)."""
+    source = np.array(Image.open(scene.ctx.source(f"{ROOT}/textures/entity/ruler/trail.png")).convert("RGBA"))
+    along = np.array(Image.fromarray(source[::-1, 4:5, 3]).resize((1, 16), Image.BOX))[:, 0] * 0.8
+    pixels = np.zeros((4, 16, 4), np.uint8)
+    pixels[..., :3], pixels[..., 3] = [color >> 16 & 255, color >> 8 & 255, color & 255], along
+    look["textures"][f"spur_{key}"] = save(scene.ctx, f"textures/kaw/entity/reich/spur_{key}", pixels)
+    look["geometry"].setdefault("spur", f"geometry.kaw.reich_spur{count}")
+    look["materials"]["spur"] = "entity_alphablend"
+
+
 def shown(parents: dict, rules: dict, bones) -> list:
     """Welche Knochen wann zu sehen sind. Ein verborgenes Teil verbirgt in Bedrock nicht, was an ihm hängt: Darum gilt für jeden, was für alle über ihm gilt."""
     out = [{"*": True}]
@@ -238,11 +266,14 @@ def lords(scene) -> dict:
     values, times = ruler_values(ctx), ruler_times(ctx)
     emblems, coats, info = heraldry.Emblems(ctx), heraldry.coats(ctx), designs(ctx)
     look = {"textures": {}, "geometry": {}, "animations": {}, "render": [], "materials": {"default": "entity_alphatest", "glow": "entity_emissive_alpha"}}
-    out, states, decks, steps = {}, {}, [], []
+    out, states, decks, steps, shine = {}, {}, [], [], []
     cloths = {d: arms(data, emblems, coats[d], info[d]["field"]) for d in DESIGNS}
     for i, name in enumerate(LORDS):
         motion = reichsleute.Motion(ctx.source(f"{ROOT}/ruler/{name}.moves"))
-        rest, number, mark = reichsleute.stance(motion), numbers(motion), name[0:2] + "_"
+        bright = swept(motion, values[name]["scale"], 3)
+        rest, number, mark = reichsleute.stance(motion), numbers(motion, bright), name[0:2] + "_"
+        trail(scene, look, name, {"harald": 0xFFF1DC, "morwen": 0xFFD9DC, "kasimir": 0xFFE7B0, "ansgar": 0xE4F6FF}.get(name, 0xFFFFFF), 3)
+        shine.append(len(bright))
         geom = name.capitalize() + "Geometry"
         text = java(ctx, f"client/model/geom/{geom}")
         size = [int(re.search(rf"TEXTURE_{side} = (\d+)", text).group(1)) for side in ("WIDTH", "HEIGHT")]
@@ -253,7 +284,7 @@ def lords(scene) -> dict:
             rules.setdefault(bone, []).append(f"!({during(motion, number, bone)})")
         when = f"variable.look == {i}"
         if i < GREAT:
-            geometry(scene, f"reich_{name}", parts, size)
+            full = geometry(scene, f"reich_{name}", parts, size, reichsleute.living(motion) | set(rules))
             look["geometry"][name] = f"geometry.kaw.reich_{name}"
             glow = ctx.source(f"{ROOT}/textures/entity/ruler/{name}_glow.png")
             for state in ("", "_broken"):
@@ -261,10 +292,9 @@ def lords(scene) -> dict:
                 if glow:
                     pixels = shining(pixels, np.array(Image.open(glow).convert("RGBA")))
                 look["textures"][f"{name}{state}"] = save(ctx, f"textures/kaw/entity/reich/{name}{state}", pixels, None if glow else 255)
-            full = [p["name"] for p in parts if p["cubes"]]
             scene.renders[f"controller.render.kaw.reich.{name}"] = {
                 "arrays": {"textures": {"Array.bild": [f"Texture.{name}", f"Texture.{name}_broken"]}}, "geometry": f"Geometry.{name}",
-                "materials": [{"*": "Material.glow" if glow else "Material.default"}], "textures": ["Array.bild[variable.bruch]"], "part_visibility": shown(parents, rules, full)}
+                "materials": [{"*": "Material.glow" if glow else "Material.default"}], "textures": ["Array.bild[variable.bruch]"], "part_visibility": shown(parents, rules, [p["name"] for p in parts if p["name"] in full])}
             look["render"].append({f"controller.render.kaw.reich.{name}": when})
         else:
             choice = data["looks"][name]
@@ -290,7 +320,7 @@ def lords(scene) -> dict:
                 masks = [p.stuff if layer == "stoff" else p.seen & ~p.stuff for p in pictures]
                 figure.fill(sheet, masks[0] | masks[1])
                 sheet.pack()
-                file, full = figure.geometry(f"geometry.kaw.reich_{name}_{layer}", sheet)
+                file, full = figure.geometry(f"geometry.kaw.reich_{name}_{layer}", sheet, reichsleute.living(motion) | set(rules))
                 ctx.write("rp", f"models/entity/reich_{name}_{layer}.geo.json", file)
                 look["geometry"][f"{name}_{layer}"] = f"geometry.kaw.reich_{name}_{layer}"
                 table = []
@@ -307,7 +337,7 @@ def lords(scene) -> dict:
                     "arrays": {"textures": {"Array.bild": table}}, "geometry": f"Geometry.{name}_{layer}", "materials": [{"*": "Material.default"}],
                     "textures": [f"Array.bild[{pick} * 2 + variable.bruch]"], "part_visibility": shown(figure.parent, rules, [b["name"] for b, _ in figure.bones if b["name"] in full])}
                 look["render"].append({f"controller.render.kaw.reich.{name}_{layer}": when})
-        look["animations"].update(clips(scene, name, motion, rest, mark))
+        look["animations"].update(clips(scene, name, motion, rest, mark, bright))
         for row, controller in zip("ab", rows(scene, name, motion, mark, number)):
             look["animations"][f"{mark}reihe_{row}"] = controller
         states[name] = {"animations": [*gait(motion, mark), f"{mark}reihe_a", f"{mark}reihe_b", f"{mark}blick"],
@@ -331,8 +361,294 @@ def lords(scene) -> dict:
                       *before(stride, "variable.bruch", choose([d for d, _ in decks]), False),
                       f"variable.blick = variable.blick + ((variable.zug ? ({choose([s for _, s in decks])} ? 0 : 0.3) : 0.85) - variable.blick) * math.min(1, 8 * query.delta_time);"]
     look["scale"] = choose([str(values[name]["scale"]) for name in LORDS]).replace("(", "").replace(")", "")
+    # (was noch von der vorigen Bewegung übrig ist, vergeht im Übergang – erst danach dürfen die Blätter zu sehen sein)
+    scene.renders["controller.render.kaw.reich.spur_lord"] = {
+        "arrays": {"textures": {"Array.spur": [f"Texture.spur_{name}" for name in LORDS]}}, "geometry": "Geometry.spur", "materials": [{"*": "Material.spur"}],
+        "textures": ["Array.spur[variable.look]"], "ignore_lighting": True}
+    look["render"].append({"controller.render.kaw.reich.spur_lord": f"variable.zeit > {FADE} && variable.nr > 0 && variable.nr <= ({choose([str(n) for n in shine])})"})
+    for count in (1, 2, 3):
+        ctx.write("rp", f"models/entity/reich_spur{count}.geo.json", reichsleute.blades(f"geometry.kaw.reich_spur{count}", count))
     client(scene, "realm_lord", look, ["reich"])
     return out
+
+
+# ------------------------------------------------------------------------------------------- Truppen
+#: Beschläge, Stahl, Leder, Riemen, Pelz, Tuch, Stein. Die vier großen Reiche wie in Java (TroopTextures.choice); für die kleineren würfelt Java jedes für sich,
+#: hier gibt es fünf Sätze, je Wappen einen, der zu seinen Farben passt
+KIT = [dict(zip(("trim", "steel", "leather", "hide", "fur", "cloth", "gem"), row.split())) for row in (
+    "silver dark black black wolf grey amethyst", "iron dark black black black night ruby", "gold warm brown brown bear ochre topaz", "silver bright tan brown white moss emerald",
+    "silver bright brown black wolf grey ruby", "bronze warm brown brown bear ochre topaz", "iron dark black black black night amethyst", "gold blue red brown fox wine sapphire",
+    "silver blue tan brown white moss emerald")]
+#: So viele verschiedene Leute gibt es je Rolle (TroopLook.VARIETY)
+VARIETY = 96
+#: Wer im Sattel sitzt, geht nicht selbst: Ob sein Ross steht, trabt oder rennt (0, 1, 2), sagt das Script; der Takt läuft dann nach der Uhr
+SEATED = ("rider", "riderbow", "reins")
+SEATED_WAY = {"variable.geht": f"variable.geht = variable.geht + (({P('trab')} > 0) - variable.geht) * math.min(1, 7 * query.delta_time);",
+              "variable.renn": f"variable.renn = variable.renn + (({P('trab')} > 1) - variable.renn) * math.min(1, 7 * query.delta_time);",
+              "variable.schritt": "variable.schritt = math.mod(variable.schritt + query.delta_time * (1.7 + 0.5 * variable.renn), 1);"}
+
+
+class Random:
+    """java.util.Random: Aus derselben Nummer wird hier derselbe Krieger wie in Java."""
+
+    def __init__(self, seed):
+        self.seed = (seed ^ 0x5DEECE66D) & (1 << 48) - 1
+
+    def bits(self, n):
+        self.seed = (self.seed * 0x5DEECE66D + 0xB) & (1 << 48) - 1
+        value = self.seed >> 48 - n
+        return value - (1 << 32) if n == 32 and value >> 31 else value
+
+    def below(self, bound):
+        if bound & bound - 1 == 0:
+            return bound * self.bits(31) >> 31
+        while True:
+            value = self.bits(31)
+            if value - value % bound + bound - 1 < 1 << 31:
+                return value % bound
+
+    def coin(self):
+        return self.bits(1) != 0
+
+
+def java_hash(text) -> int:
+    h = 0
+    for c in text:
+        h = (31 * h + ord(c)) & 0xFFFFFFFF
+    return h - (1 << 32) if h >> 31 else h
+
+
+def dressed(data, role, number) -> tuple:
+    """TroopLook.dress: (Wahl je Zeile, Gesicht, Haar, Bart, Leute) – Nummern ab 1, 0 heißt: nicht zu sehen; beim Haar dazu, ob es oben unter der Mütze verschwindet."""
+    outfit, berserker = data["roles"][role], role == "berserker"
+    random = Random((number * 0x9E3779B97F4A7C15 ^ java_hash(role) * 31) & (1 << 64) - 1)
+    random.bits(32)
+    picks = [random.below(len(row)) for row in outfit["pick"]]
+    wear = outfit["wear"] + [row[k] for row, k in zip(outfit["pick"], picks) if row[k]]
+    helmet = next((p for p in reversed(wear) if p.startswith("h_")), None)
+    female = not berserker and random.below(4) == 0
+    faces = [f for f, v in data["faces"].items() if v["female"] == female]
+    face = faces[random.below(len(faces))]
+    if berserker:
+        hair = "bald" if random.below(3) == 0 else "wild"
+    elif female:
+        hair = "tail" if random.coin() else "long" if random.coin() else "curls"
+    else:
+        hair = ("short", "short", "short", "tail", "long", "curls", "bald")[random.below(7)]
+    beard = None if female or random.below(100) < (6 if berserker else 42) else data["beard"][random.below(len(data["beard"]))]
+    under = lambda covers: helmet in data["closed"] or helmet in data[covers]  # noqa: E731
+    return (picks, 0 if under("closed") else list(data["faces"]).index(face) + 1, 0 if under("coversHair") else data["hair"].index(hair) + 1,
+            0 if not beard or under("coversFace") else data["beard"].index(beard) + 1, int(helmet in data["coversTop"]), random.below(len(data["people"])))
+
+
+def roles(ctx) -> dict:
+    """Die Werte der Rollen (WarriorRole)."""
+    row = re.compile(r'^    [A-Z_]+\("(\w+)", ([\d., ]+)\)[,;]', re.M)
+    names = ("health", "armor", "tough", "attack", "speed", "stand", "variants", "xp")
+    return {m[1]: dict(zip(names, (rnd(float(x)) for x in m[2].split(",")))) for m in row.finditer(java(ctx, "war/WarriorRole"))}
+
+
+def troops(scene) -> dict:
+    """Alle Truppen und der Gesandte: ein Wesen je Rolle, alle aus demselben Kleiderschrank."""
+    ctx = scene.ctx
+    data = json.loads(ctx.source(f"{ROOT}/troop/troops.json").read_text(encoding="utf-8"))
+    times = json.loads(ctx.source(f"{ROOT}/troop/times.json").read_text(encoding="utf-8"))
+    emblems, coats, info, stats = heraldry.Emblems(ctx), heraldry.coats(ctx), designs(ctx), roles(ctx)
+    models = {kind: wardrobe(ctx.source(f"{ROOT}/troop/{kind}.geo")) for kind in ("gear", "folk")}
+    coded = {kind: Coded(ctx, data, f"troop/{kind}") for kind in models}
+    masks = {"rest": coded["gear"].seen & ~coded["gear"].stuff, "stoff": coded["gear"].stuff, "leute": coded["folk"].seen}
+    source = {"rest": "gear", "stoff": "gear", "leute": "folk"}
+    # ---- was jede Rolle tragen kann: Knochen -> Bedingungen
+    pieces, worn = {**data["gear"], **data["folk"]}, {}
+    for role, outfit in data["roles"].items():
+        rules, base, radix = {}, set(), 1
+        choices = {}
+        for piece in outfit["wear"]:
+            base.update(pieces.get(piece, ()))
+        for row, options in enumerate(outfit["pick"]):
+            for k, piece in enumerate(options):
+                if piece:
+                    choices.setdefault(piece, []).append(f"variable.w{row} == {k}")
+        if role == "guard":
+            for k, house in enumerate((*DESIGNS[:GREAT], "")):
+                for piece in data["guards"][house]:
+                    choices.setdefault(piece, []).append(f"variable.wappen == {k}" if house else f"variable.wappen > {GREAT - 1}")
+        for piece, tests in choices.items():
+            for bone in pieces[piece]:
+                if bone not in base:
+                    rules.setdefault(bone, []).append(tests[0] if len(tests) == 1 else f"({' || '.join(tests)})")
+        folk = {"n_neck_neck": []}
+        for n, face in enumerate(data["faces"], 1):
+            folk["face_" + face] = [f"variable.gesicht == {n}"]
+        for n, hair in enumerate(data["hair"], 1):
+            folk["hair_" + hair] = [f"variable.haar == {n}"]
+            folk[f"hair_{hair}_top"] = ["!variable.muetze"]
+        for n, beard in enumerate(data["beard"], 1):
+            folk["beard_" + beard] = [f"variable.bart == {n}"]
+        looks = [dressed(data, role, n) for n in range(VARIETY)]
+        used = [{look[i] for look in looks} for i in range(1, 5)]
+        drop = {f"face_{f}" for n, f in enumerate(data["faces"], 1) if n not in used[0]} | {f"beard_{b}" for n, b in enumerate(data["beard"], 1) if n not in used[2]}
+        drop |= {f"hair_{h}{top}" for n, h in enumerate(data["hair"], 1) if n not in used[1] for top in ("", "_top")}
+        folk = {b: t for b, t in folk.items() if b not in drop and not (b.endswith("_top") and used[3] == {0})}
+        if role == "guard":                                                 # jedes Haus trägt einen geschlossenen Helm, nur Silberau nicht (h_swan): dort sieht man Gesicht und Bart
+            folk = {b: [*t, f"variable.wappen == {DESIGNS.index('silberau')}"] if t else t for b, t in folk.items() if not b.startswith("hair_")}
+        for piece in outfit["wear"]:                                       # bloße Hände und Arme gehören zu den Leuten
+            folk.update({b: [] for b in data["folk"].get(piece, ())})
+        worn[role] = {"rules": {**rules, **folk}, "bones": base | set(rules) | set(folk), "looks": looks, "radix": [len(r) for r in outfit["pick"]]}
+    # ---- je Kampfart: Bewegungen und Gerippe
+    groups = {}
+    for role, outfit in data["roles"].items():
+        groups.setdefault(outfit["moves"], []).append(role)
+    groups["reins"] = ["footman"]                                          # (ein Fußknecht lenkt den Streitwagen)
+    out, sheets, figures, motions = {}, {}, {}, {}
+    for moves in groups:
+        motion = motions[moves] = reichsleute.Motion(ctx.source(f"{ROOT}/ruler/troop_{moves}.moves"))
+        for kind, (size, parts) in models.items():
+            figures[moves, kind] = figures["sword", kind] if moves == "reins" else Figure(reichsleute.rigged(parts, reichsleute.stance(motion)), size, coded[kind].a.shape[1] / size[0])
+    for layer, mask in masks.items():
+        sheet = sheets[layer] = Sheet()
+        for role, wear in worn.items():
+            figures[data["roles"][role]["moves"], source[layer]].fill(sheet, mask, wear["bones"])
+        sheet.pack()
+    # ---- Bilder
+    common = {}
+    for n, kit in enumerate(KIT):
+        common[f"r{n}"] = save(ctx, f"textures/kaw/entity/reich/truppe_r{n}", sheets["rest"].cut(coded["gear"].paint(kit), masks["rest"]), 255)
+    for n, design in enumerate(DESIGNS):
+        colors = {k: dye(data, info[design][v]) for k, v in (("field", "field"), ("charge", "charge"), ("border", "accent"))}
+        cloth = arms(data, emblems, coats[design], info[design]["field"])
+        common[f"s{n}"] = save(ctx, f"textures/kaw/entity/reich/truppe_s{n}", sheets["stoff"].cut(coded["gear"].paint({**KIT[0], **colors}, cloth), masks["stoff"]), 160)
+    for n, (skin, hair, eye) in enumerate(data["people"]):
+        common[f"l{n}"] = save(ctx, f"textures/kaw/entity/reich/leute_{n}", sheets["leute"].cut(coded["folk"].paint({"skin": skin, "hair": hair, "eye": eye}), masks["leute"]), 128)
+    kits = [n if n < GREAT else GREAT + kit_for(info[d], n) for n, d in enumerate(DESIGNS)]
+    # ---- Bewegungen, je Kampfart einmal
+    played = {}
+    for moves, motion in motions.items():
+        bones = {b for role in groups[moves] for kind in models for b in figures[moves, kind].around(worn[role]["bones"])}
+        rest = reichsleute.stance(motions["sword"] if moves == "reins" else motion)
+        motion.chains = [c for c in motion.chains if any(link in bones for link, _ in c[2])]
+        bright = swept(motion)
+        number = numbers(motion, bright)
+        played[moves] = clips(scene, f"troop_{moves}", motion, rest, "", bright), number, rows(scene, f"troop_{moves}", motion, "", number), len(bright)
+        # (die Zeiten des Gesandten stehen nicht dabei: Er kämpft nicht)
+        when = {clip: {"t": rnd(c.ticks, 2), "loop": c.loop, "stride": rnd(c.stride, 3), "marks": {}, "adv": []} for clip, c in motion.clips.items()} | times.get(moves, {})
+        out[moves] = {"clips": {clip: [number.get(clip, 0), when[clip]["t"], int(when[clip]["loop"]), *(when[clip][k] for k in ("stride", "marks", "adv"))] for clip in motion.clips}}
+    # ---- die Wesen
+    people = {}
+    for role, wear in worn.items():
+        moves = data["roles"][role]["moves"]
+        name, motion = f"realm_{role}", motions[moves]
+        names, number, controllers, shine = played[moves]
+        look = {"textures": dict(common), "geometry": {}, "animations": {**names, "reihe_a": controllers[0], "reihe_b": controllers[1]}, "render": [], "materials": {"default": "entity_alphatest"}}
+        rules = {b: list(t) for b, t in wear["rules"].items()}
+        for bone in data["fine"]:
+            if bone in wear["bones"]:
+                rules.setdefault(bone, []).append("variable.nah")
+        rules.update(stages(data, motion, number, figures[moves, "gear"].around(wear["bones"]), rules))
+        if "k_pavise_chest" in wear["bones"]:
+            rules.setdefault("k_pavise_chest", []).append(f"!{P('gestellt')}")
+        for layer in masks:
+            figure = figures[moves, source[layer]]
+            file, full = figure.geometry(f"geometry.kaw.{name}_{layer}", sheets[layer], reichsleute.living(motion) | set(rules), figure.around(wear["bones"]))
+            if not full:
+                continue
+            ctx.write("rp", f"models/entity/{name}_{layer}.geo.json", file)
+            look["geometry"][layer] = f"geometry.kaw.{name}_{layer}"
+            table, pick = {"rest": ([f"Texture.r{k}" for k in kits], "variable.wappen"), "stoff": ([f"Texture.s{n}" for n in range(len(DESIGNS))], "variable.wappen"),
+                           "leute": ([f"Texture.l{n}" for n in range(len(data["people"]))], P("leute"))}[layer]
+            scene.renders[f"controller.render.kaw.reich.truppe_{role}_{layer}"] = {
+                "arrays": {"textures": {"Array.bild": table}}, "geometry": f"Geometry.{layer}", "materials": [{"*": "Material.default"}], "textures": [f"Array.bild[{pick}]"],
+                "part_visibility": shown(figure.parent, rules, [b["name"] for b, _ in figure.bones if b["name"] in full])}
+            look["render"].append(f"controller.render.kaw.reich.truppe_{role}_{layer}")
+        if shine:
+            trail(scene, look, "truppe", 0xF4F6FF, len(motion.trails))
+            scene.renders.setdefault("controller.render.kaw.reich.spur", {"geometry": "Geometry.spur", "materials": [{"*": "Material.spur"}], "textures": ["Texture.spur_truppe"],
+                                                                         "ignore_lighting": True})
+            look["render"].append({"controller.render.kaw.reich.spur": f"variable.zeit > {FADE} && variable.nr > 0 && variable.nr <= {shine} && query.distance_from_camera < 40"})
+        way = strides(motion, 1)
+        guards = " || ".join(f"variable.nr == {n}" for clip, n in number.items() if reichsleute.GUARDS.fullmatch(clip)) or "0"
+        still = " || ".join(f"variable.nr == {n}" for clip, n in number.items() if clip in ("taumelt", "kniet_nieder", "kniet", "faellt", "faellt2", "steht_auf"))
+        a, b = mix(way[:5]), mix(way[5:])
+        digits, step = [], 1
+        for row, size in enumerate(wear["radix"]):
+            digits.append(f"variable.w{row} = math.mod(math.floor({P('tracht')} / {step}), {size});")
+            step *= size
+        look["before"] = [
+            f"variable.wappen = {P('wappen')};", *digits, f"variable.gesicht = math.mod({P('kopf')}, 9);", f"variable.haar = math.mod(math.floor({P('kopf')} / 9), 7);",
+            f"variable.bart = math.mod(math.floor({P('kopf')} / 63), 5);", f"variable.muetze = {P('kopf')} >= 315;", "variable.nah = query.distance_from_camera < 20;",
+            *([f"variable.geladen = {P('geladen')};"] if moves == "xbow" else []),
+            *(line if moves not in SEATED else SEATED_WAY.get(line.split(" ")[0], line) for line in before(a if a == b else f"(variable.wut > 0.5 ? {b} : {a})", P("wut"), guards, True)),
+            f"variable.blick = variable.blick + ((variable.zug ? ({still} ? 0 : 0.3) : 0.85) - variable.blick) * math.min(1, 8 * query.delta_time);"]
+        play = [*gait(motion, ""), "reihe_a", "reihe_b", "blick"]
+        if "schleicht" in motion.clips:                                     # der Meuchler schleicht sich an
+            play = [{"geht": f"{e['geht']} * (1 - {P('leise')})"} if isinstance(e, dict) and "geht" in e else {"geht2": f"{e['geht2']} * (1 - {P('leise')})"}
+                    if isinstance(e, dict) and "geht2" in e else e for e in play]
+            play.insert(1, {"schleicht": f"(1 - variable.tat) * variable.geht * variable.vor * {P('leise')}"})
+        if role == "footman":                                               # er lenkt auch die Streitwagen
+            play = drives(scene, look, motions["reins"], played["reins"], play)
+        client(scene, name, look, play)
+        people[role] = {"moves": moves, "radix": wear["radix"], "looks": [pack(wear["radix"], *look_) for look_ in wear["looks"]], **stats.get(role, {})}
+    return {"MOVES": out, "ROLES": people, "DESIGNS": list(DESIGNS)}
+
+
+def pack(radix, picks, face, hair, beard, cap, people) -> list:
+    """Die Eigenschaften tracht, kopf und leute zu einem Krieger."""
+    step = dress = 0
+    step = 1
+    for size, k in zip(radix, picks):
+        dress += k * step
+        step *= size
+    return [dress, face + 9 * hair + 63 * beard + 315 * cap, people]
+
+
+def kit_for(info, n) -> int:
+    """Welcher der fünf Sätze zu den Farben eines kleineren Reichs passt."""
+    field = info["field"]
+    return {"black": 2, "yellow": 1, "blue": 0, "light_blue": 4, "red": 3 if n % 2 else 0, "purple": 2 if n % 2 else 0, "green": 4 if n % 2 else 1, "lime": 4, "white": 4, "orange": 1}.get(field, n % 5)
+
+
+def stages(data, motion, number, bones, rules) -> dict:
+    """Bogen und Armbrust in ihren Spannungen, das Horn an den Lippen, der offene Brief: Was sonst nie zu sehen ist, zeigt eine Bewegung (TroopModel.stages)."""
+    out = {}
+    for bone in bones & {b for clip in motion.clips.values() for b, _, _ in clip.hides}:
+        if bone not in data["shown"]:
+            out[bone] = [*rules.get(bone, ()), f"!({during(motion, number, bone)})"]
+    for bone in bones & set(data["shown"]):
+        staged = re.fullmatch(r"(\w+_d)(\d)", bone)
+        stage, group = (int(staged[2]), staged[1]) if staged else (-1, bone)
+        shows, crossbow = during(motion, number, bone, True), group.startswith(("wp_cross", "wp_arba"))
+        told = [n for clip, n in number.items() if any(h[0].startswith("+" + group) for h in motion.clips[clip].hides)]
+        if crossbow:
+            rest = {0: "!variable.geladen", 2: "variable.geladen"}.get(stage, "0")
+            tells = " || ".join(f"variable.nr == {n}" for n in told)
+            test = f"(({tells}) ? ({shows or 0}) : {rest})" if told else rest
+        else:
+            hidden = during(motion, number, bone)
+            test = (f"!({hidden})" if hidden else "1") if stage == 0 else f"({shows or 0})"
+        out[bone] = [*rules.get(bone, ()), test]
+    return out
+
+
+def drives(scene, look, motion, played, play) -> list:
+    """Der Lenker eines Streitwagens: ein Fußknecht mit Zügeln in den Fäusten (Bewegungen „reins“) und dem Schwert in der Scheide."""
+    names, _, controllers, _ = played
+    look["before"] += ["variable.geht = " + f"{P('lenkt')} ? {P('trab')} > 0 : variable.geht;", f"variable.renn = {P('lenkt')} ? {P('trab')} > 1 : variable.renn;",
+                       f"variable.schritt = {P('lenkt')} ? math.mod(variable.schritt + query.delta_time * (1.7 + 0.5 * variable.renn), 1) : variable.schritt;"]
+    look["animations"].update({f"z_{k}": v for k, v in names.items()})
+    look["animations"].update({"z_reihe_a": controllers[0], "z_reihe_b": controllers[1], "fuss": "controller.animation.kaw.reich.fuss"})
+    reins = [{f"z_{k}": w for k, w in e.items()} if isinstance(e, dict) else f"z_{e}" for e in [*gait(motion, ""), "reihe_a", "reihe_b", "blick"]]
+    scene.controllers["controller.animation.kaw.reich.fuss"] = {"initial_state": "geht", "states": {
+        "geht": {"animations": play, "transitions": [{"lenkt": P("lenkt")}]}, "lenkt": {"animations": reins, "transitions": [{"geht": f"!{P('lenkt')}"}]}}}
+    for controller in ("rest", "stoff"):
+        rows_ = scene.renders[f"controller.render.kaw.reich.truppe_footman_{controller}"]["part_visibility"]
+        for rule in rows_[1:]:
+            (bone, test), = rule.items()
+            if bone.startswith("wp_"):
+                rule[bone] = f"{test} && !{P('lenkt')}"
+        known = {next(iter(r)) for r in rows_}
+        bones = {b["name"] for f in [json.loads((scene.ctx.rp / f"models/entity/realm_footman_{controller}.geo.json").read_text())] for b in f["minecraft:geometry"][0]["bones"] if b.get("cubes")}
+        rows_ += [{bone: f"!{P('lenkt')}"} for bone in sorted(bones - known) if bone.startswith("wp_")]
+    return ["fuss"]
 
 
 def designs(ctx) -> dict:
@@ -349,12 +665,14 @@ def designs(ctx) -> dict:
     return out
 
 
-def geometry(scene, name, parts, size) -> None:
-    """Ein Modell, das sein Bild behält."""
+def geometry(scene, name, parts, size, keep) -> set:
+    """Ein Modell, das sein Bild behält. Gibt die Namen der Knochen mit Quadern zurück."""
     from . import rig
     file, _ = rig.geometry(f"geometry.kaw.{name}", parts, size)
     file["minecraft:geometry"][0]["description"].update(BOUNDS)
+    full = reichskleider.melt(file, keep)
     scene.ctx.write("rp", f"models/entity/{name}.geo.json", file)
+    return full
 
 
 #: Waffen und Umhänge ragen weit hinaus; was aus diesem Kasten ragt, verschwindet am Bildrand mit
@@ -383,7 +701,7 @@ def finish(scene) -> None:
 
 def run(ctx):
     scene = Scene(ctx)
-    data = {"LORDS": lords(scene)}
+    data = {"LORDS": lords(scene), **troops(scene)}
     finish(scene)
     ctx.write("bp", "scripts/data/reiche.js", "// Erzeugt von tools/kaw/reiche.py: Bewegungen der Herrscher und Truppen (Nummer, Ticks, Schleife, Schrittlänge, Zeichen, Weg) und was sie tragen können.\n"
               + "".join(f"export const {k} = {json.dumps(v, separators=(',', ':'), ensure_ascii=False)};\n" for k, v in data.items()))

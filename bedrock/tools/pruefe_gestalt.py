@@ -78,9 +78,10 @@ def value(expression, v, q):
 
 def at_time(channel, t, v, q, before):
     """Wert eines Kanals ([x, y, z] oder Schlüsselbilder) zur Zeit `t`; `before`: was davor schon galt (Molang: this)."""
-    def three(entry):
+    def three(entry, ahead=False):
+        """`ahead`: der Wert, auf den es zuläuft – ein Schlüsselbild kann davor und danach verschiedene haben („pre“, „post“)."""
         if isinstance(entry, dict):
-            entry = entry.get("post", entry.get("pre"))
+            entry = entry.get("pre", entry.get("post")) if ahead else entry.get("post", entry.get("pre"))
         out = []
         for i, x in enumerate(entry if isinstance(entry, list) else [entry] * 3):
             q["this"] = float(before[i])
@@ -93,7 +94,9 @@ def at_time(channel, t, v, q, before):
     if after is None or after == 0:
         return three(keys[-1 if after is None else 0][1])
     (a, x), (b, y) = keys[after - 1], keys[after]
-    return three(x) + (three(y) - three(x)) * (t - a) / (b - a)
+    if t >= b:
+        return three(y)
+    return three(x) + (three(y, True) - three(x)) * (t - a) / (b - a)
 
 
 class Pack:

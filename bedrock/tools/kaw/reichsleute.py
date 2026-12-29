@@ -8,14 +8,22 @@ daraus Geometrie und Animationen für Bedrock.
 - Umhang, Haar und Bart rechnet das Java-Spiel beim Zeichnen. Hier schwingen sie schon in der Bewegung: Der Stoff wird dafür einmal durchgerechnet
   (`bake`, dieselbe Rechnung wie RulerAnimator.swing), bei Schleifen so lange, bis er sich wiederholt.
 - Schlüsselbilder stehen nur dort, wo die Gerade dazwischen mehr als `TURN` Grad (Stoff: `SWAY`) neben der wirklichen Drehung läge."""
+import hashlib
+import inspect
+import json
 import math
+import os
 import re
 import struct
+import tempfile
+from pathlib import Path
 
 import numpy as np
 
 from . import rig
 from .rig import rnd
+
+
 
 #: Erlaubte Abweichung zwischen zwei Schlüsselbildern: Glieder (Grad), Stoff und Haar (Grad), Orte (Einheiten)
 TURN, SWAY, SHIFT = 1.6, 3.0, 0.08
@@ -283,6 +291,12 @@ def stance(motion, clip="steht") -> dict:
     return out
 
 
+def living(motion) -> set:
+    """Alles, was sich bewegt: die gesteuerten Knochen, die wehenden Glieder und ihre Halter."""
+    names = [name for name, _, _ in motion.bones] + [bone for _, _, links, _ in motion.chains for bone, _ in links]
+    return {name + end for name in names for end in ("", "_0")}
+
+
 def rigged(parts, rest) -> list:
     """Die Teile eines Modells (wie in javageo.parts), bereit für die Bewegungen: Vor jedem Knochen aus `rest` steht sein Halter."""
     out = []
@@ -296,7 +310,29 @@ def rigged(parts, rest) -> list:
 
 
 def animation(motion, clip, rest, chains=None, only=None) -> dict:
-    """Eine Bewegung für Bedrock. `chains`: diese wehenden Ketten rechnen (sonst alle); `only(knochen)`: nur diese Knochen."""
+    """Eine Bewegung für Bedrock. `chains`: diese wehenden Ketten rechnen (sonst alle); `only(knochen)`: nur diese Knochen. Gerechnet wird jede nur einmal (ein paar
+    Zehntelsekunden, zusammen Minuten): Danach liegt sie im Zwischenspeicher, bis sich ihr Inhalt oder diese Rechnung ändert."""
+    if os.environ.get("KAW_OHNE_VORRAT"):
+        return _animation(motion, clip, rest, chains, only)
+    mark = hashlib.sha256("".join(inspect.getsource(f) for f in (matrices, turned, angles, apart, _thin, _stamp, turning, moving, places, Cloth, bake, _animation)).encode()
+                          + repr((TURN, SWAY, SHIFT, GRAVITY, SWING_LIMIT, SWING_MORE)).encode())
+    for name, _, _ in motion.bones:
+        mark.update(f"{name}{clip.turn[name].shape}{bool(only and not only(name))}".encode() + clip.turn[name].tobytes() + rest[name].tobytes())
+    for name, shift in clip.shift.items():
+        mark.update(name.encode() + shift.tobytes())
+    mark.update(repr((clip.name, clip.ticks, clip.loop, clip.stride, clip.frames, motion.bones, motion.chains if chains is None else chains)).encode())
+    file = Path(os.environ.get("KAW_CACHE") or Path(tempfile.gettempdir()) / "kaw_cache") / "reich" / f"{mark.hexdigest()[:24]}.json"
+    if file.exists():
+        return json.loads(file.read_text())
+    out = _animation(motion, clip, rest, chains, only)
+    file.parent.mkdir(parents=True, exist_ok=True)
+    part = file.with_name(f"{file.name}.{os.getpid()}")
+    part.write_text(json.dumps(out, separators=(",", ":")))
+    part.replace(file)
+    return out
+
+
+def _animation(motion, clip, rest, chains, only) -> dict:
     t, bones, chains = np.linspace(0, clip.seconds, clip.frames), {}, motion.chains if chains is None else chains
 
     def put(bone, channel, value):
@@ -312,3 +348,75 @@ def animation(motion, clip, rest, chains=None, only=None) -> dict:
         if not only or only(bone):
             put(bone, "rotation", turning(t, rest[bone].T @ m, SWAY))
     return {**({"loop": True} if clip.loop else {"loop": "hold_on_last_frame"}), "animation_length": rnd(clip.seconds, 3), "bones": bones}
+
+
+# ------------------------------------------------------------------------------------------- Leuchtspuren
+#: So viele Stücke zeichnet jede Klinge höchstens zugleich in die Luft; so lange (Sekunden) steht eines (RulerAnimator.TRAIL_TICKS); so weit (Grad) dreht sich die Klinge
+#: höchstens in einem; so schnell (Einheiten je Tick) muss ihre Spitze sein, damit überhaupt etwas leuchtet, und so schnell, damit es ganz hell ist
+PIECES, LINGER, ARC, SLOW, FAST = 9, 0.225, 17.0, 5.0, 14.0
+
+
+def sweeps(motion, clip, scale=1.0, count=None) -> dict:
+    """Wo eine Klinge schnell durch die Luft fährt, blitzt für einen Augenblick ihr Weg auf. Java zeichnet dafür ein Band aus den letzten Lagen der Klinge; hier liegt es in
+    Stücken schon in der Bewegung: Jedes ist ein flaches Blatt (Knochen spur0, spur1 …, 16 mal 16 Einheiten, die Spitze der Klinge bei x = 0, zum Heft hin -16), das an
+    seiner Stelle erscheint, zur Spitze hin schmaler wird und wieder verschwindet. `count`: So viele Klingen haben Blätter im Modell. Gibt die Knochen der Bewegung zurück
+    ({} – nichts leuchtet)."""
+    if not motion.trails or clip.loop or clip.frames < 4:
+        return {}
+    turns, spots = places(motion, clip)
+    names, out, t = [n for n, _, _ in motion.bones], {}, np.linspace(0, clip.seconds, clip.frames)
+    phases = 2 if clip.name.endswith("2") else 3
+    for number, (bone, (ax, ay, az, bx, by, bz), phase) in enumerate(motion.trails):
+        if not phase & phases:
+            continue
+        k = names.index(bone)
+        a, b = (np.einsum("nij,j->ni", turns[:, k], np.array(p)) + spots[:, k] for p in ((ax, ay, az), (bx, by, bz)))
+        step = np.linalg.norm(np.diff(b, axis=0), axis=1) * scale / np.diff(t) / 20                    # Einheiten je Tick
+        bright = np.clip((step - SLOW) / (FAST - SLOW), 0, 1)
+        blade = (b - a) / np.linalg.norm(b - a, axis=1, keepdims=True)
+        pieces, i = [], 0
+        while i < len(step):
+            if bright[i] < 0.08:
+                i += 1
+                continue
+            j = i + 1
+            while j < len(step) and bright[j] >= 0.08 and math.degrees(math.acos(max(-1, min(1, float(blade[i] @ blade[j + 1]))))) < ARC and np.linalg.norm(b[j + 1] - b[i]) < 14:
+                j += 1
+            pieces.append((i, j, float(bright[i:j].mean())))
+            i = j
+        ring = [f"spur{number * PIECES + n}" for n in range(PIECES)]
+        for bone_ in ring if pieces else ():
+            out[bone_] = {"position": {"0": [0, 0, 0]}, "rotation": {"0": [0, 0, 0]}, "scale": {"0": [0, 0, 0]}}
+        for n, (i, j, light) in enumerate(pieces):
+            x, way = unit(blade[i] + blade[j]), b[j] - b[i]
+            z = unit(way - (way @ x) * x)
+            m = np.stack([x, np.cross(z, x), z], -1)
+            length, wide = float(np.linalg.norm(b[j] - a[j]) + np.linalg.norm(b[i] - a[i])) / 2 * (0.45 + 0.55 * light), float(np.linalg.norm(way)) * 1.12
+            middle, start, end = (b[i] + b[j]) / 2, float(t[j]), float(t[j]) + LINGER
+            bone_ = out[ring[n % PIECES]]
+            before = {c: list(bone_[c].values())[-1] for c in ("position", "rotation")}
+            last = {c: v["post"] if isinstance(v, dict) else v for c, v in before.items()}
+            shut = float(list(bone_["scale"])[-1])
+            if start <= shut:                                                                         # dieses Blatt steht noch: Es verschwindet eben früher
+                bone_["scale"].pop(_stamp(shut))
+                bone_["scale"][_stamp(start - 0.002)] = [0, 0, 0]
+            bone_["position"][_stamp(start)] = {"pre": last["position"], "post": [rnd(middle[0], 2), rnd(24 - middle[1], 2), rnd(middle[2], 2)]}
+            bone_["rotation"][_stamp(start)] = {"pre": last["rotation"], "post": [rnd(v, 1) for v in np.degrees(angles(m[None])[0])]}
+            full = [rnd(length / 16, 3), 1, rnd(wide / 16, 3)]
+            bone_["scale"][_stamp(start)] = {"pre": [0, 0, 0], "post": full}
+            bone_["scale"][_stamp(end)] = {"pre": [rnd(full[0] * 0.2, 3), 1, full[2]], "post": [0, 0, 0]}
+    if out:                                                                                            # wer hier nichts zeichnet, darf auch nicht herumliegen
+        out.update({f"spur{n}": {"scale": [0, 0, 0]} for n in range((count or len(motion.trails)) * PIECES) if f"spur{n}" not in out})
+    return out
+
+
+def unit(v):
+    return v / max(1e-9, float(np.linalg.norm(v)))
+
+
+def blades(name, count) -> dict:
+    """Die Blätter für die Leuchtspuren von `count` Klingen."""
+    leaf = {"origin": [-16, 0, -8], "size": [16, 0, 16], "uv": {side: {"uv": [0, 0], "uv_size": [16, 16]} for side in ("up", "down")}}
+    return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
+        "identifier": name, "texture_width": 16, "texture_height": 16, "visible_bounds_width": 7, "visible_bounds_height": 5, "visible_bounds_offset": [0, 1.5, 0]},
+        "bones": [{"name": f"spur{n}", "pivot": [0, 0, 0], "cubes": [leaf]} for n in range(count * PIECES)]}]}
