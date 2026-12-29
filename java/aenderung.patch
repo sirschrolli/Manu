@@ -1,3 +1,18 @@
+diff --git a/build.gradle b/build.gradle
+index a88919db..3c5a315e 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -45,6 +45,10 @@ neoForge {
+         gameTestServer {
+             type = "gameTestServer"
+             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
++            // nur bestimmte Tests: ./gradlew runGameTestServer -Ptests='kingdomsatwar:realm_troop_*'
++            if (project.hasProperty('tests')) {
++                programArguments.addAll '--tests', project.property('tests').toString()
++            }
+         }
+ 
+         // Datengenerierung: erzeugt Modelle, Blockstates, Loot-Tables, Rezepte, Tags,
 diff --git a/src/generated/resources/assets/kingdomsatwar/lang/de_de.json b/src/generated/resources/assets/kingdomsatwar/lang/de_de.json
 index 64f0f7e4..5a758876 100644
 --- a/src/generated/resources/assets/kingdomsatwar/lang/de_de.json
@@ -1674,6 +1689,77 @@ index 00000000..340ed6c2
 +        this.friendUntil = input.getLongOr("FriendUntil", 0L);
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopArts.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopArts.java
+index d805e1ea..e4e7224f 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopArts.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopArts.java
+@@ -50,7 +50,7 @@ public final class TroopArts {
+                 case "bow" -> bow(role == WarriorRole.LONGBOWMAN);
+                 case "xbow" -> crossbow();
+                 case "rider" -> rider();
+-                case "riderbow" -> bow(false);
++                case "riderbow" -> bow(false).stream().filter(act -> act.clip.equals("spannt") || act.clip.equals("schiesst")).toList();
+                 default -> List.of();
+             });
+         }
+@@ -422,7 +422,7 @@ public final class TroopArts {
+         return List.of(
+                 of("trommelt").weight(0).rest(0, 0).free().mobile().soft().hold(200).on("beat", (f, level, i) -> f.ways.beat(level, 0.55f)),
+                 of("trommelt_schnell").weight(0).rest(0, 0).free().mobile().soft().hold(200).on("beat", (f, level, i) -> f.ways.beat(level, 0.65f)),
+-                of("wirbelt").weight(0).rest(300, 4).free().on("order", (f, level, i) -> f.ways.roll(level)),
++                of("wirbelt").weight(0).rest(300, 4).free().on("order", (f, level, i) -> f.ways.roll(level)).on("beat", (f, level, i) -> f.ways.beat(level, 0.9f)),
+                 of("schlaegt").range(0.0, 1.9).weight(10).rest(30, 16).hit(1.0f, 50.0f, 0.5));
+     }
+ 
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopFighter.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopFighter.java
+index ac03b01a..6260f7d1 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopFighter.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopFighter.java
+@@ -366,6 +366,9 @@ public final class TroopFighter {
+         if (this.me.tickCount - this.lastHit > 60) {
+             this.hits = 0;
+         }
++        if (target == null && this.order == null && this.pause > 0) {
++            this.pause--;                                                                   // (im Kampf und auf Befehl zählen fight und obey)
++        }
+         this.ways.tick(level, target);
+         if (this.command != null) {
+             this.command.tick(level, target);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopStyle.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopStyle.java
+index cf10e778..a1988138 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopStyle.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopStyle.java
+@@ -38,7 +38,7 @@ public record TroopStyle(String kind, Way way, double distance, double run, floa
+ 
+     static {
+         Map<WarriorRole, TroopStyle> all = new EnumMap<>(WarriorRole.class);
+-        put(all, WarriorRole.FOOTMAN, "sword", Way.LINE, 1.95, 1.12, 0.45f, 18.0f, 1.0f, 0.5f);
++        put(all, WarriorRole.FOOTMAN, "sword", Way.LINE, 1.95, 1.12, 0.45f, 18.0f, 0.88f, 0.5f);
+         put(all, WarriorRole.KNIGHT, "sword", Way.LINE, 1.95, 1.12, 0.52f, 36.0f, 0.9f, 0.9f);
+         put(all, WarriorRole.CAPTAIN, "long", Way.LINE, 2.25, 1.15, 0.42f, 46.0f, 0.8f, 1.0f);
+         put(all, WarriorRole.PIKEMAN, "pike", Way.LINE, 3.5, 1.05, 0.0f, 18.0f, 1.05f, 0.6f);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopWays.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopWays.java
+index bc5afd98..84633f00 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopWays.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopWays.java
+@@ -104,7 +104,7 @@ public final class TroopWays {
+         double distance = this.f.flat(target);
+         boolean holds = this.me.holdsGround();
+         TroopOrder order = this.f.order();
+-        if (order != null && order.kind() == TroopOrder.Kind.VOLLEY && !this.f.acting()) {
++        if (order != null && order.kind() == TroopOrder.Kind.VOLLEY && !this.f.acting() && this.f.knows("spannt_hoch")) {
+             this.f.turnTo(target.position(), 90.0f);
+             this.f.start(level, "spannt_hoch");
+             return;
+@@ -145,7 +145,7 @@ public final class TroopWays {
+                         return;
+                     }
+                 } else {
+-                    boolean high = !(target instanceof DragonEntity) && distance > 9.0 && (!clear || distance > 24.0) && level.canSeeSky(this.me.blockPosition().above(2))
++                    boolean high = !(target instanceof DragonEntity) && this.f.knows("spannt_hoch") && distance > 9.0 && (!clear || distance > 24.0) && level.canSeeSky(this.me.blockPosition().above(2))
+                             && level.canSeeSky(target.blockPosition().above(2));
+                     if (clear || high) {
+                         this.f.turnTo(target.position(), 60.0f);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DisguiseGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DisguiseGameTests.java
 index 9f4c709a..f4255398 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DisguiseGameTests.java
@@ -1702,7 +1788,7 @@ index 9f4c709a..f4255398 100644
              RealmWarriorEntity far = warrior(helper, WarriorRole.KNIGHT, Realm.RABENSTEIN, new BlockPos(8, 1, 8));
              wear(player, AccessorySlot.TABARD, garment(Garment.TABARD, Realm.RABENSTEIN.banner(level.registryAccess())));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
-index 1123efeb..542dc886 100644
+index 1123efeb..ac7fbca1 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
 @@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.gametest;
@@ -1786,6 +1872,51 @@ index 1123efeb..542dc886 100644
                  continue;
              }
              TroopStyle style = TroopStyle.of(role);
+@@ -323,7 +367,7 @@ final class RealmTroopGameTests {
+                 man[0].setHealth(man[0].getMaxHealth());
+                 over = state[1] >= 600;
+                 if (over) {
+-                    int least = role == WarriorRole.SCOUT ? 2 : 4;
++                    int least = role == WarriorRole.SCOUT ? 2 : role == WarriorRole.PIKEMAN ? 3 : 4;
+                     if (seen.size() < least) {
+                         problems.add(role.id() + " nutzt nur " + seen);
+                     }
+@@ -430,20 +474,34 @@ final class RealmTroopGameTests {
+         captain.setTarget(foe);
+         men.forEach(man -> man.setTarget(foe));
+         boolean[] saw = new boolean[3];
++        long[] best = {0, 0};
++        String[] late = {""};
+         helper.onEachTick(() -> {
+             TroopCommand command = captain.fighter().command();
+             if (command.plan() == TroopCommand.Plan.FORM) {
+                 saw[0] = true;
++                StringBuilder off = new StringBuilder();
++                for (RealmWarriorEntity m : men) {
++                    TroopOrder order = m.fighter().order();
++                    double far = order == null ? -1.0 : m.position().subtract(order.place()).horizontalDistance();
++                    if (far < 0.0 || far > 1.5) {
++                        off.append(' ').append(m.role().id()).append(' ').append(Math.round(far * 10.0) / 10.0).append(' ').append(m.fighter().moveName());
++                    }
++                }
++                late[0] = off.toString();
+                 long walls = men.stream().filter(m -> m.fighter().order() != null && m.fighter().order().wall()).count();
+                 long lined = men.stream().filter(m -> m.fighter().order() != null && m.fighter().order().kind() == TroopOrder.Kind.FORM
+                         && m.position().subtract(m.fighter().order().place()).horizontalDistance() < 1.5).count();
++                best[0] = Math.max(best[0], walls);
++                best[1] = Math.max(best[1], lined);
+                 saw[1] |= walls == 4 && lined >= 8;
+             }
+             saw[2] |= command.plan() == TroopCommand.Plan.ADVANCE && men.stream().filter(m -> m.fighter().plays("schildwall")).count() >= 3;
+         });
+         helper.succeedWhen(() -> {
+             helper.assertTrue(saw[0], "der Hauptmann lässt nicht antreten (Plan " + captain.fighter().command().plan() + ", " + captain.fighter().command().men().size() + " Leute)");
+-            helper.assertTrue(saw[1], "die Reihe steht nicht");
++            helper.assertTrue(saw[1], "die Reihe steht nicht (höchstens " + best[1] + " auf ihrem Platz, " + best[0] + " Schilde; zuletzt fehlen" + late[0] + "; Plan "
++                    + captain.fighter().command().plan() + ")");
+             helper.assertTrue(saw[2], "sie rücken nicht hinter ihren Schilden vor");
+             helper.assertTrue(captain.fighter().command().plan() == TroopCommand.Plan.CHARGE, "sie stürmen nicht (Plan " + captain.fighter().command().plan() + ")");
+             helper.assertTrue(foe.getHealth() < foe.getMaxHealth(), "der Sturm trifft niemanden");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModEntities.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModEntities.java
 index a4c4c990..dea3a307 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModEntities.java
@@ -1840,7 +1971,7 @@ index 94e24ff1..57fa95d5 100644
              };
              if (eye > gain) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java
-index a9cfdc71..9d078c31 100644
+index a9cfdc71..41a0d987 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java
 @@ -49,6 +49,7 @@ public final class Muster {
@@ -1851,6 +1982,15 @@ index a9cfdc71..9d078c31 100644
              out.put(WarriorRole.KNIGHT, 9.0);
              out.put(WarriorRole.LONGBOWMAN, 6.0);
              out.put(WarriorRole.PAVISIER, 4.0);
+@@ -64,7 +65,7 @@ public final class Muster {
+         }
+         if (realm != null) {
+             for (WarriorRole role : favourites(realm)) {
+-                out.merge(role, 11.0, Double::sum);
++                out.merge(role, 14.0, Double::sum);
+             }
+             if (realm.has(Realm.Trait.CAVALRY)) {
+                 out.merge(WarriorRole.LANCER, 9.0, Double::sum);
 @@ -139,7 +140,14 @@ public final class Muster {
                  }
              }

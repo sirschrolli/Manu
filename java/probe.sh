@@ -10,6 +10,15 @@ if [ -n "${SIGNATUREN:-}" ]; then
   CP=$(find build/moddev ~/.gradle/caches -name "*.jar" -size +1M 2>/dev/null | grep -E "moddev/artifacts|minecraft|neoforge" | paste -sd:)
   for c in $SIGNATUREN; do echo "== $c"; javap -cp "$CP" "$c" 2>&1 | grep -v "^Compiled" | cut -c1-260 | head -70; done
 fi
+# Nur bestimmte Tests (TESTS='kingdomsatwar:realm_troop_*'), auf Wunsch vorher die Datengenerierung (DATEN=1)
+if [ "$R" = 0 ] && [ -n "${TESTS:-}" ]; then
+  if [ -n "${DATEN:-}" ]; then ./gradlew runData --console=plain > ../daten.log 2>&1; echo "DATEN $?"; fi
+  for t in $TESTS; do
+    timeout "${SEKUNDEN:-1500}" ./gradlew runGameTestServer -Ptests="$t" --console=plain > ../tests.log 2>&1; echo "TESTS $t: $?"
+    grep -aE "LogTestReporter\]: |required tests|All [0-9]+ required|GameTestServer\]" ../tests.log | cut -c1-900 | tail -40
+    grep -aE "Exception|Caused by|\bat io\.github\.sirschrolli" ../tests.log | cut -c1-260 | sort | uniq -c | sort -rn | head -20
+  done
+fi
 if [ "$R" = 0 ] && [ -n "${SZENEN:-}" ]; then
   sudo apt-get install -y -q xvfb libgl1-mesa-dri libglx-mesa0 libegl1 mesa-vulkan-drivers imagemagick > ../apt.log 2>&1 || tail -3 ../apt.log
   mkdir -p run
