@@ -16,6 +16,9 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 - **Schlafende Bosse** hält ihr Script fest: Wasser aus einem Weltensplitter schob den Stundenwächter vom Uhrturm (`sleeps()` in `boss/core/boss.js`, wie `tickDormant` in Java).
 - **Zwei Pakete im selben Ordner:** `ausliefern.sh bereit` nahm das erste nach dem Alphabet, und das war das alte ohne „Addon“ im Namen. Jetzt gilt nur der genaue Name.
 
+## Woran gerade gearbeitet wird: Version 2.0, Teil 1: Die Reiche (seit 29.12., 1:50)
+Auftrag, seine Wahl und der Plan stehen in **`REICHE_2_0.md`**. Java zuerst; ausgeliefert wird eine „Java 2.0 Vorschau“, sobald dieser Teil fertig ist (seine Wahl). Helfer nur, wenn er „Helfer an“ schreibt (angeboten am 29.12., 2:05).
+
 ## Was danach kommt
 1. Meldet er einen Fehler: sofort beheben.
 2. Sagt er „weiter mit 2.0“: Fragerunden 6 bis 16 aus `RUNDEN_2_0.md`, je Runde ein Aufruf von AskUserQuestion (8 Fragen, je 4 Vorschläge, mehrere wählbar).
