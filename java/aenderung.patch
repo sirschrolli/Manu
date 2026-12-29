@@ -1,11 +1,1096 @@
+diff --git a/src/generated/resources/assets/kingdomsatwar/lang/de_de.json b/src/generated/resources/assets/kingdomsatwar/lang/de_de.json
+index 265bc909..64f0f7e4 100644
+--- a/src/generated/resources/assets/kingdomsatwar/lang/de_de.json
++++ b/src/generated/resources/assets/kingdomsatwar/lang/de_de.json
+@@ -1265,6 +1265,14 @@
+   "advancements.kingdomsatwar.kingdoms.village.title": "Willkommen, Fremder",
+   "advancements.kingdomsatwar.kingdoms.wanted.description": "Nimm einen Steckbrief von einer Steckbrieftafel",
+   "advancements.kingdomsatwar.kingdoms.wanted.title": "Gesucht!",
++  "advancements.kingdomsatwar.kingdoms.war_camp.description": "Schleif ein Heerlager, bevor der Angriff beginnt",
++  "advancements.kingdomsatwar.kingdoms.war_camp.title": "Schlaflose Nacht",
++  "advancements.kingdomsatwar.kingdoms.war_council.description": "Belausche den Rat der Herrscher – oder spreng ihn",
++  "advancements.kingdomsatwar.kingdoms.war_council.title": "Ungebetener Gast",
++  "advancements.kingdomsatwar.kingdoms.war_letter.description": "Nimm einem feindlichen Späher seinen Brief ab",
++  "advancements.kingdomsatwar.kingdoms.war_letter.title": "Post vom Feind",
++  "advancements.kingdomsatwar.kingdoms.war_won.description": "Wehre einen geplanten Krieg der Reiche ab",
++  "advancements.kingdomsatwar.kingdoms.war_won.title": "Hier kommt keiner durch",
+   "advancements.kingdomsatwar.kingdoms.watchtower.description": "Lass dich von der Wache eines Grenzturms entdecken",
+   "advancements.kingdomsatwar.kingdoms.watchtower.title": "Entdeckt",
+   "advancements.kingdomsatwar.kingdoms.world_kitchen.description": "Koche ein Gericht aus jeder der sieben Welten",
+@@ -29765,6 +29773,53 @@
+   "villager.kingdomsatwar.rumor.village": "Im %s liegt %s, ein Dorf wie unseres – vielleicht %s Schritte. Grüß mir die Leute dort!",
+   "villager.kingdomsatwar.rumor.weaponsmith.1": "Mein Stahl hat schon Wölfe, Räuber und einen Troll gesehen. Der Troll hat mich ein Auge gekostet.",
+   "villager.kingdomsatwar.rumor.weaponsmith.2": "Eine Klinge ist nur so gut wie die Hand, die sie führt. Aber eine schlechte Klinge macht jede Hand schlecht.",
++  "war.kingdomsatwar.and": " und ",
++  "war.kingdomsatwar.bar.assault": "%1$s – noch %2$s von %3$s Kriegern",
++  "war.kingdomsatwar.bar.camp": "Heerlager: %1$s – %2$s Krieger, Angriff im Morgengrauen",
++  "war.kingdomsatwar.bar.council": "%1$s beraten",
++  "war.kingdomsatwar.bar.regroup": "%1$s sammeln sich – noch %2$s von %3$s Kriegern",
++  "war.kingdomsatwar.bar.scouts": "%1$s schicken Späher",
++  "war.kingdomsatwar.begins": "%1$s greifen %2$s mit %3$s Kriegern an! Halte das Stadtbanner.",
++  "war.kingdomsatwar.bounty": "%1$s: Auf deinen Kopf sind %2$s Silbermünzen ausgesetzt – und in ihren Dörfern zahlst du doppelt drauf.",
++  "war.kingdomsatwar.bounty.hint": "Kopfgeldjäger kommen nachts, in der Wildnis und von hinten. Friede mit diesen Reichen macht dem ein Ende.",
++  "war.kingdomsatwar.bounty.over": "Niemand zahlt mehr für deinen Kopf. Auch die Handelssperre ist vorbei.",
++  "war.kingdomsatwar.camp": "Rauch am Horizont! Im %1$s, %3$s Blöcke vor %2$s, lagert ein Heer. Im Morgengrauen greift es an.",
++  "war.kingdomsatwar.camp.hidden": "Das feindliche Heer steht vor %s, aber niemand weiß, wo es lagert. Im Morgengrauen greift es an.",
++  "war.kingdomsatwar.camp.razed": "Das Lager ist geschleift! %s blasen den Krieg ab.",
++  "war.kingdomsatwar.camp.supplies": "Ihre Vorräte sind dahin! %1$s Krieger weniger. (Noch %2$s Stapel)",
++  "war.kingdomsatwar.council.disturbed": "Der Rat ist geplatzt! Sie brauchen einen Tag länger, und es kommen weniger.",
++  "war.kingdomsatwar.council.disturbed.leaves": "Der Rat ist geplatzt! %s will mit diesem Bündnis nichts mehr zu tun haben.",
++  "war.kingdomsatwar.council.heard": "Du hast genug gehört: Du kennst ihren Plan.",
++  "war.kingdomsatwar.council.hint": "Sie beraten vom Mittag bis zum Abend. Schleich dich ein (in den Farben des Reichs) und hör zu, dann kennst du ihren Plan – oder spreng den Rat.",
++  "war.kingdomsatwar.council.line": "%1$s: „%2$s“",
++  "war.kingdomsatwar.council.line.1": "%s wird uns zu mächtig.",
++  "war.kingdomsatwar.council.line.2": "Allein kommt keiner von uns dagegen an.",
++  "war.kingdomsatwar.council.line.3": "Dann ziehen wir gemeinsam. Meine Leute stehen bereit.",
++  "war.kingdomsatwar.council.line.4": "Erst die Späher. Ich will jedes Tor kennen.",
++  "war.kingdomsatwar.council.line.5": "Wir lagern außer Sichtweite und greifen im Morgengrauen an.",
++  "war.kingdomsatwar.council.line.6": "Nicht nur von einer Seite. Von allen zugleich.",
++  "war.kingdomsatwar.council.line.7": "Und wenn sie uns zurückschlagen?",
++  "war.kingdomsatwar.council.line.8": "Dann sammeln wir uns und kommen wieder – mit Feuer.",
++  "war.kingdomsatwar.council.rumour": "Gerüchte gehen um: %1$s fürchten deine Macht. Morgen treffen sich ihre Herrscher %2$s.",
++  "war.kingdomsatwar.council.somewhere": "am Hof von %s",
++  "war.kingdomsatwar.council.where": "in der Burg von %1$s, rund %2$s Blöcke im %3$s (%4$s / %5$s)",
++  "war.kingdomsatwar.declared": "%s haben sich gegen dich verbündet. Der Krieg kommt zu deiner Siedlung!",
++  "war.kingdomsatwar.details": "Ihr Heer: %1$s Krieger, sie kommen im Morgengrauen aus Richtung %2$s.",
++  "war.kingdomsatwar.king": "%s führt den letzten Sturm selbst an!",
++  "war.kingdomsatwar.leaves": "Das Heer von %s ist des Wartens müde und zieht heim.",
++  "war.kingdomsatwar.lent": "%1$s hat %2$s Leute geliehen – die Reiche fangen an, sich gegen dich zusammenzutun.",
++  "war.kingdomsatwar.letter": "Brief des Spähers",
++  "war.kingdomsatwar.letter.found": "Der Späher trug einen Brief bei sich. Ohne seinen Bericht kommen weniger Krieger.",
++  "war.kingdomsatwar.letter.page1": "An %1$s\n\nHoheit, wir haben die Mauern gesehen, hinter denen %2$s regiert. Viele Hände arbeiten dort, und sie fürchten uns nicht.\n\nKommt mit großer Macht.",
++  "war.kingdomsatwar.letter.page2": "Das Bündnis: %1$s.\n\n%2$s",
++  "war.kingdomsatwar.lost": "%1$s haben %2$s geplündert (%3$s Gegenstände) und ziehen heim.",
++  "war.kingdomsatwar.retreat": "Sie weichen zurück! %s sammeln ihr Heer und schmieden einen neuen Plan. Nutz die Zeit.",
++  "war.kingdomsatwar.scouts": "Fremde beobachten %1$s, draußen im %2$s. Stell sie, ehe sie Bericht erstatten!",
++  "war.kingdomsatwar.subtitle": "%1$s – %2$s Krieger",
++  "war.kingdomsatwar.title": "Krieg!",
++  "war.kingdomsatwar.title.again": "Sie kommen wieder!",
++  "war.kingdomsatwar.won": "Sieg! Das Heer von %1$s ist geschlagen. Seine Kriegskasse (%2$s Silber) liegt in deinem Lager.",
++  "war.kingdomsatwar.won.hint": "Ihre Burgen stehen jetzt fast leer – und über Frieden lassen sie mit sich reden.",
+   "window_pattern.kingdomsatwar.cross": "Baum",
+   "window_pattern.kingdomsatwar.crown": "Krone",
+   "window_pattern.kingdomsatwar.dragon": "Drache",
+diff --git a/src/generated/resources/assets/kingdomsatwar/lang/en_us.json b/src/generated/resources/assets/kingdomsatwar/lang/en_us.json
+index 270ac1d2..d96d32a3 100644
+--- a/src/generated/resources/assets/kingdomsatwar/lang/en_us.json
++++ b/src/generated/resources/assets/kingdomsatwar/lang/en_us.json
+@@ -1265,6 +1265,14 @@
+   "advancements.kingdomsatwar.kingdoms.village.title": "Welcome, Stranger",
+   "advancements.kingdomsatwar.kingdoms.wanted.description": "Take a wanted poster from a wanted board",
+   "advancements.kingdomsatwar.kingdoms.wanted.title": "Wanted!",
++  "advancements.kingdomsatwar.kingdoms.war_camp.description": "Raze an army camp before the attack begins",
++  "advancements.kingdomsatwar.kingdoms.war_camp.title": "Night Without Sleep",
++  "advancements.kingdomsatwar.kingdoms.war_council.description": "Listen in on the council of the rulers – or break it up",
++  "advancements.kingdomsatwar.kingdoms.war_council.title": "Uninvited Guest",
++  "advancements.kingdomsatwar.kingdoms.war_letter.description": "Take the letter from an enemy scout",
++  "advancements.kingdomsatwar.kingdoms.war_letter.title": "Read Between the Lines",
++  "advancements.kingdomsatwar.kingdoms.war_won.description": "Beat back a planned war of the realms",
++  "advancements.kingdomsatwar.kingdoms.war_won.title": "They Shall Not Pass",
+   "advancements.kingdomsatwar.kingdoms.watchtower.description": "Be spotted by the watch of a border tower",
+   "advancements.kingdomsatwar.kingdoms.watchtower.title": "Spotted",
+   "advancements.kingdomsatwar.kingdoms.world_kitchen.description": "Cook a dish from each of the seven worlds",
+@@ -29765,6 +29773,53 @@
+   "villager.kingdomsatwar.rumor.village": "To the %s lies %s, a village much like ours – maybe %s paces. Give the folk there my regards!",
+   "villager.kingdomsatwar.rumor.weaponsmith.1": "My steel has met wolves, bandits and a troll. The troll cost me an eye.",
+   "villager.kingdomsatwar.rumor.weaponsmith.2": "A blade is only as good as the hand that holds it. But a bad blade makes any hand bad.",
++  "war.kingdomsatwar.and": " and ",
++  "war.kingdomsatwar.bar.assault": "%1$s – %2$s of %3$s soldiers",
++  "war.kingdomsatwar.bar.camp": "The camp of %1$s – %2$s soldiers, attack at dawn",
++  "war.kingdomsatwar.bar.council": "%1$s confer",
++  "war.kingdomsatwar.bar.regroup": "%1$s are gathering – %2$s of %3$s soldiers",
++  "war.kingdomsatwar.bar.scouts": "%1$s send scouts",
++  "war.kingdomsatwar.begins": "%1$s are attacking %2$s with %3$s soldiers! Hold the town banner.",
++  "war.kingdomsatwar.bounty": "%1$s have put a bounty of %2$s silver on your head – and their villages charge you double.",
++  "war.kingdomsatwar.bounty.hint": "Bounty hunters strike at night, out in the wild and from behind. Peace with these realms ends it.",
++  "war.kingdomsatwar.bounty.over": "Nobody pays for your head any more. The trade ban is lifted, too.",
++  "war.kingdomsatwar.camp": "Smoke on the horizon! An army has set up camp %3$s blocks to the %1$s of %2$s. They will attack at dawn.",
++  "war.kingdomsatwar.camp.hidden": "The enemy army is near %s, but nobody knows where it is camping. It will attack at dawn.",
++  "war.kingdomsatwar.camp.razed": "You have razed the camp! %s call off the war.",
++  "war.kingdomsatwar.camp.supplies": "Their supplies are gone! %1$s soldiers fewer. (%2$s stacks left)",
++  "war.kingdomsatwar.council.disturbed": "The council has broken up in a hurry! They need a day longer, and fewer will come.",
++  "war.kingdomsatwar.council.disturbed.leaves": "The council has broken up in a hurry! %s wants nothing more to do with this alliance.",
++  "war.kingdomsatwar.council.heard": "You have heard enough: You know their plan.",
++  "war.kingdomsatwar.council.hint": "They confer from noon until evening. Listen in (in the colours of the realm) and you will know their plan – or break up the meeting.",
++  "war.kingdomsatwar.council.line": "%1$s: “%2$s”",
++  "war.kingdomsatwar.council.line.1": "%s is getting too powerful.",
++  "war.kingdomsatwar.council.line.2": "Alone, none of us stands a chance.",
++  "war.kingdomsatwar.council.line.3": "Then we march together. My men are ready.",
++  "war.kingdomsatwar.council.line.4": "First the scouts. I want to know every gate.",
++  "war.kingdomsatwar.council.line.5": "We camp just out of sight and attack at dawn.",
++  "war.kingdomsatwar.council.line.6": "Not from one side only. From all of them.",
++  "war.kingdomsatwar.council.line.7": "And if they drive us back?",
++  "war.kingdomsatwar.council.line.8": "Then we gather and come again – with fire.",
++  "war.kingdomsatwar.council.rumour": "Rumours: %1$s are getting worried about you. Tomorrow their rulers will meet %2$s.",
++  "war.kingdomsatwar.council.somewhere": "at the court of %s",
++  "war.kingdomsatwar.council.where": "at the castle of %1$s, about %2$s blocks to the %3$s (%4$s / %5$s)",
++  "war.kingdomsatwar.declared": "%s have formed an alliance against you. War is coming to your settlement!",
++  "war.kingdomsatwar.details": "Their army: %1$s soldiers, attacking from the %2$s, at dawn.",
++  "war.kingdomsatwar.king": "%s leads the last assault in person!",
++  "war.kingdomsatwar.leaves": "The army of %s is tired of waiting and marches home.",
++  "war.kingdomsatwar.lent": "%1$s has lent soldiers to %2$s – the realms are starting to work together against you.",
++  "war.kingdomsatwar.letter": "The Scout’s Letter",
++  "war.kingdomsatwar.letter.found": "The scout was carrying a letter. Without his report, fewer soldiers will come.",
++  "war.kingdomsatwar.letter.page1": "To %1$s\n\nMy liege, we have seen the walls of %2$s. Many hands are at work there, and they are not afraid of us.\n\nCome in strength.",
++  "war.kingdomsatwar.letter.page2": "The alliance: %1$s.\n\n%2$s",
++  "war.kingdomsatwar.lost": "%1$s have plundered %2$s (%3$s items) and march home.",
++  "war.kingdomsatwar.retreat": "They are falling back! %s gather their army and make a new plan. Use the time.",
++  "war.kingdomsatwar.scouts": "Strangers are watching %1$s, off to the %2$s. Hunt them down before they report back!",
++  "war.kingdomsatwar.subtitle": "%1$s – %2$s soldiers",
++  "war.kingdomsatwar.title": "War!",
++  "war.kingdomsatwar.title.again": "They are back!",
++  "war.kingdomsatwar.won": "Victory! The army of %1$s is beaten. Its war chest (%2$s silver) is in your storage.",
++  "war.kingdomsatwar.won.hint": "Their castles are almost empty now – and they are ready to talk about peace.",
+   "window_pattern.kingdomsatwar.cross": "Tree",
+   "window_pattern.kingdomsatwar.crown": "Crown",
+   "window_pattern.kingdomsatwar.dragon": "Dragon",
+diff --git a/src/generated/resources/data/kingdomsatwar/advancement/kingdoms/war_camp.json b/src/generated/resources/data/kingdomsatwar/advancement/kingdoms/war_camp.json
+new file mode 100644
+index 00000000..8e3013ba
+--- /dev/null
++++ b/src/generated/resources/data/kingdomsatwar/advancement/kingdoms/war_camp.json
+@@ -0,0 +1,26 @@
++{
++  "parent": "kingdomsatwar:kingdoms/war_letter",
++  "criteria": {
++    "camp": {
++      "trigger": "minecraft:impossible"
++    }
++  },
++  "display": {
++    "description": {
++      "translate": "advancements.kingdomsatwar.kingdoms.war_camp.description"
++    },
++    "frame": "goal",
++    "icon": {
++      "id": "minecraft:campfire"
++    },
++    "title": {
++      "translate": "advancements.kingdomsatwar.kingdoms.war_camp.title"
++    }
++  },
++  "requirements": [
++    [
++      "camp"
++    ]
++  ],
++  "sends_telemetry_event": true
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/data/kingdomsatwar/advancement/kingdoms/war_council.json b/src/generated/resources/data/kingdomsatwar/advancement/kingdoms/war_council.json
+new file mode 100644
+index 00000000..fe4e6cdc
+--- /dev/null
++++ b/src/generated/resources/data/kingdomsatwar/advancement/kingdoms/war_council.json
+@@ -0,0 +1,26 @@
++{
++  "parent": "kingdomsatwar:kingdoms/war_letter",
++  "criteria": {
++    "council": {
++      "trigger": "minecraft:impossible"
++    }
++  },
++  "display": {
++    "description": {
++      "translate": "advancements.kingdomsatwar.kingdoms.war_council.description"
++    },
++    "frame": "goal",
++    "icon": {
++      "id": "minecraft:spyglass"
++    },
++    "title": {
++      "translate": "advancements.kingdomsatwar.kingdoms.war_council.title"
++    }
++  },
++  "requirements": [
++    [
++      "council"
++    ]
++  ],
++  "sends_telemetry_event": true
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/data/kingdomsatwar/advancement/kingdoms/war_letter.json b/src/generated/resources/data/kingdomsatwar/advancement/kingdoms/war_letter.json
+new file mode 100644
+index 00000000..9dbfc4a9
+--- /dev/null
++++ b/src/generated/resources/data/kingdomsatwar/advancement/kingdoms/war_letter.json
+@@ -0,0 +1,25 @@
++{
++  "parent": "kingdomsatwar:kingdoms/realm_warrior",
++  "criteria": {
++    "letter": {
++      "trigger": "minecraft:impossible"
++    }
++  },
++  "display": {
++    "description": {
++      "translate": "advancements.kingdomsatwar.kingdoms.war_letter.description"
++    },
++    "icon": {
++      "id": "minecraft:writable_book"
++    },
++    "title": {
++      "translate": "advancements.kingdomsatwar.kingdoms.war_letter.title"
++    }
++  },
++  "requirements": [
++    [
++      "letter"
++    ]
++  ],
++  "sends_telemetry_event": true
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/data/kingdomsatwar/advancement/kingdoms/war_won.json b/src/generated/resources/data/kingdomsatwar/advancement/kingdoms/war_won.json
+new file mode 100644
+index 00000000..6a4cde37
+--- /dev/null
++++ b/src/generated/resources/data/kingdomsatwar/advancement/kingdoms/war_won.json
+@@ -0,0 +1,26 @@
++{
++  "parent": "kingdomsatwar:kingdoms/war_letter",
++  "criteria": {
++    "won": {
++      "trigger": "minecraft:impossible"
++    }
++  },
++  "display": {
++    "description": {
++      "translate": "advancements.kingdomsatwar.kingdoms.war_won.description"
++    },
++    "frame": "challenge",
++    "icon": {
++      "id": "minecraft:diamond_sword"
++    },
++    "title": {
++      "translate": "advancements.kingdomsatwar.kingdoms.war_won.title"
++    }
++  },
++  "requirements": [
++    [
++      "won"
++    ]
++  ],
++  "sends_telemetry_event": true
++}
+\ No newline at end of file
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
+index 159cbfd9..26b918ef 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
+@@ -484,6 +484,15 @@ final class ModAdvancements extends AdvancementSubProvider {
+             warriors.when(role.name().toLowerCase(Locale.ROOT), p -> p.kill(ModEntities.REALM_WARRIORS.get(role).get()));
+         }
+         warriors.text("War of the Realms", "Krieg der Reiche", "Defeat a warrior of a foreign realm", "Besiege einen Krieger eines fremden Reiches");
++        // die geplanten Kriege (2.0)
++        node("kingdoms/war_letter", "kingdoms/realm_warrior", vanilla(Items.WRITABLE_BOOK)).when("letter", p -> granted())
++                .text("Read Between the Lines", "Post vom Feind", "Take the letter from an enemy scout", "Nimm einem feindlichen Späher seinen Brief ab");
++        node("kingdoms/war_council", "kingdoms/war_letter", vanilla(Items.SPYGLASS)).goal().when("council", p -> granted())
++                .text("Uninvited Guest", "Ungebetener Gast", "Listen in on the council of the rulers – or break it up", "Belausche den Rat der Herrscher – oder spreng ihn");
++        node("kingdoms/war_camp", "kingdoms/war_letter", vanilla(Items.CAMPFIRE)).goal().when("camp", p -> granted())
++                .text("Night Without Sleep", "Schlaflose Nacht", "Raze an army camp before the attack begins", "Schleif ein Heerlager, bevor der Angriff beginnt");
++        node("kingdoms/war_won", "kingdoms/war_letter", vanilla(Items.DIAMOND_SWORD)).challenge().when("won", p -> granted())
++                .text("They Shall Not Pass", "Hier kommt keiner durch", "Beat back a planned war of the realms", "Wehre einen geplanten Krieg der Reiche ab");
+         node("kingdoms/realm_castle", "kingdoms/realm_warrior", vanilla(Items.STONE_BRICKS)).when("castle", p -> p.visit("realm_castle"))
+                 .text("At the Castle Gates", "Vor den Burgtoren", "Find the castle of a foreign realm", "Finde die Burg eines fremden Reiches");
+         node("kingdoms/realm_lord", "kingdoms/realm_castle", ModItems.GEMSTONE_CROWN).challenge()
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/TroopLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/TroopLang.java
+index 5b826eee..54eed57a 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/TroopLang.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/TroopLang.java
+@@ -25,5 +25,70 @@ final class TroopLang {
+         text.add("entity.kingdomsatwar.fire_pot", "Fire Pot", "Feuertopf");
+         text.add("entity.kingdomsatwar.fire_pool", "Burning Oil", "Brennendes Öl");
+         text.add("entity.kingdomsatwar.pavise", "Pavise", "Setzschild");
++        // geliehene Truppen, Kopfgeld, Handelssperre
++        text.add("war.kingdomsatwar.lent", "%1$s has lent soldiers to %2$s – the realms are starting to work together against you.",
++                "%1$s hat %2$s Leute geliehen – die Reiche fangen an, sich gegen dich zusammenzutun.");
++        text.add("war.kingdomsatwar.bounty", "%1$s have put a bounty of %2$s silver on your head – and their villages charge you double.",
++                "%1$s: Auf deinen Kopf sind %2$s Silbermünzen ausgesetzt – und in ihren Dörfern zahlst du doppelt drauf.");
++        text.add("war.kingdomsatwar.bounty.hint", "Bounty hunters strike at night, out in the wild and from behind. Peace with these realms ends it.",
++                "Kopfgeldjäger kommen nachts, in der Wildnis und von hinten. Friede mit diesen Reichen macht dem ein Ende.");
++        text.add("war.kingdomsatwar.bounty.over", "Nobody pays for your head any more. The trade ban is lifted, too.", "Niemand zahlt mehr für deinen Kopf. Auch die Handelssperre ist vorbei.");
++        // der Rat der Herrscher
++        text.add("war.kingdomsatwar.and", " and ", " und ");
++        text.add("war.kingdomsatwar.council.rumour", "Rumours: %1$s are getting worried about you. Tomorrow their rulers will meet %2$s.",
++                "Gerüchte gehen um: %1$s fürchten deine Macht. Morgen treffen sich ihre Herrscher %2$s.");
++        text.add("war.kingdomsatwar.council.where", "at the castle of %1$s, about %2$s blocks to the %3$s (%4$s / %5$s)", "in der Burg von %1$s, rund %2$s Blöcke im %3$s (%4$s / %5$s)");
++        text.add("war.kingdomsatwar.council.somewhere", "at the court of %s", "am Hof von %s");
++        text.add("war.kingdomsatwar.council.hint", "They confer from noon until evening. Listen in (in the colours of the realm) and you will know their plan – or break up the meeting.",
++                "Sie beraten vom Mittag bis zum Abend. Schleich dich ein (in den Farben des Reichs) und hör zu, dann kennst du ihren Plan – oder spreng den Rat.");
++        text.add("war.kingdomsatwar.council.line", "%1$s: “%2$s”", "%1$s: „%2$s“");
++        text.add("war.kingdomsatwar.council.line.1", "%s is getting too powerful.", "%s wird uns zu mächtig.");
++        text.add("war.kingdomsatwar.council.line.2", "Alone, none of us stands a chance.", "Allein kommt keiner von uns dagegen an.");
++        text.add("war.kingdomsatwar.council.line.3", "Then we march together. My men are ready.", "Dann ziehen wir gemeinsam. Meine Leute stehen bereit.");
++        text.add("war.kingdomsatwar.council.line.4", "First the scouts. I want to know every gate.", "Erst die Späher. Ich will jedes Tor kennen.");
++        text.add("war.kingdomsatwar.council.line.5", "We camp just out of sight and attack at dawn.", "Wir lagern außer Sichtweite und greifen im Morgengrauen an.");
++        text.add("war.kingdomsatwar.council.line.6", "Not from one side only. From all of them.", "Nicht nur von einer Seite. Von allen zugleich.");
++        text.add("war.kingdomsatwar.council.line.7", "And if they drive us back?", "Und wenn sie uns zurückschlagen?");
++        text.add("war.kingdomsatwar.council.line.8", "Then we gather and come again – with fire.", "Dann sammeln wir uns und kommen wieder – mit Feuer.");
++        text.add("war.kingdomsatwar.council.heard", "You have heard enough: You know their plan.", "Du hast genug gehört: Du kennst ihren Plan.");
++        text.add("war.kingdomsatwar.council.disturbed", "The council has broken up in a hurry! They need a day longer, and fewer will come.",
++                "Der Rat ist geplatzt! Sie brauchen einen Tag länger, und es kommen weniger.");
++        text.add("war.kingdomsatwar.council.disturbed.leaves", "The council has broken up in a hurry! %s wants nothing more to do with this alliance.",
++                "Der Rat ist geplatzt! %s will mit diesem Bündnis nichts mehr zu tun haben.");
++        text.add("war.kingdomsatwar.declared", "%s have formed an alliance against you. War is coming to your settlement!", "%s haben sich gegen dich verbündet. Der Krieg kommt zu deiner Siedlung!");
++        text.add("war.kingdomsatwar.details", "Their army: %1$s soldiers, attacking from the %2$s, at dawn.", "Ihr Heer: %1$s Krieger, sie kommen im Morgengrauen aus Richtung %2$s.");
++        // Späher
++        text.add("war.kingdomsatwar.scouts", "Strangers are watching %1$s, off to the %2$s. Hunt them down before they report back!",
++                "Fremde beobachten %1$s, draußen im %2$s. Stell sie, ehe sie Bericht erstatten!");
++        text.add("war.kingdomsatwar.letter", "The Scout’s Letter", "Brief des Spähers");
++        text.add("war.kingdomsatwar.letter.found", "The scout was carrying a letter. Without his report, fewer soldiers will come.", "Der Späher trug einen Brief bei sich. Ohne seinen Bericht kommen weniger Krieger.");
++        text.add("war.kingdomsatwar.letter.page1", "To %1$s\n\nMy liege, we have seen the walls of %2$s. Many hands are at work there, and they are not afraid of us.\n\nCome in strength.",
++                "An %1$s\n\nHoheit, wir haben die Mauern gesehen, hinter denen %2$s regiert. Viele Hände arbeiten dort, und sie fürchten uns nicht.\n\nKommt mit großer Macht.");
++        text.add("war.kingdomsatwar.letter.page2", "The alliance: %1$s.\n\n%2$s", "Das Bündnis: %1$s.\n\n%2$s");
++        // das Heerlager
++        text.add("war.kingdomsatwar.camp", "Smoke on the horizon! An army has set up camp %3$s blocks to the %1$s of %2$s. They will attack at dawn.",
++                "Rauch am Horizont! Im %1$s, %3$s Blöcke vor %2$s, lagert ein Heer. Im Morgengrauen greift es an.");
++        text.add("war.kingdomsatwar.camp.hidden", "The enemy army is near %s, but nobody knows where it is camping. It will attack at dawn.",
++                "Das feindliche Heer steht vor %s, aber niemand weiß, wo es lagert. Im Morgengrauen greift es an.");
++        text.add("war.kingdomsatwar.camp.supplies", "Their supplies are gone! %1$s soldiers fewer. (%2$s stacks left)", "Ihre Vorräte sind dahin! %1$s Krieger weniger. (Noch %2$s Stapel)");
++        text.add("war.kingdomsatwar.camp.razed", "You have razed the camp! %s call off the war.", "Das Lager ist geschleift! %s blasen den Krieg ab.");
++        text.add("war.kingdomsatwar.leaves", "The army of %s is tired of waiting and marches home.", "Das Heer von %s ist des Wartens müde und zieht heim.");
++        // der Angriff
++        text.add("war.kingdomsatwar.title", "War!", "Krieg!");
++        text.add("war.kingdomsatwar.title.again", "They are back!", "Sie kommen wieder!");
++        text.add("war.kingdomsatwar.subtitle", "%1$s – %2$s soldiers", "%1$s – %2$s Krieger");
++        text.add("war.kingdomsatwar.begins", "%1$s are attacking %2$s with %3$s soldiers! Hold the town banner.", "%1$s greifen %2$s mit %3$s Kriegern an! Halte das Stadtbanner.");
++        text.add("war.kingdomsatwar.king", "%s leads the last assault in person!", "%s führt den letzten Sturm selbst an!");
++        text.add("war.kingdomsatwar.retreat", "They are falling back! %s gather their army and make a new plan. Use the time.",
++                "Sie weichen zurück! %s sammeln ihr Heer und schmieden einen neuen Plan. Nutz die Zeit.");
++        text.add("war.kingdomsatwar.won", "Victory! The army of %1$s is beaten. Its war chest (%2$s silver) is in your storage.",
++                "Sieg! Das Heer von %1$s ist geschlagen. Seine Kriegskasse (%2$s Silber) liegt in deinem Lager.");
++        text.add("war.kingdomsatwar.won.hint", "Their castles are almost empty now – and they are ready to talk about peace.", "Ihre Burgen stehen jetzt fast leer – und über Frieden lassen sie mit sich reden.");
++        text.add("war.kingdomsatwar.lost", "%1$s have plundered %2$s (%3$s items) and march home.", "%1$s haben %2$s geplündert (%3$s Gegenstände) und ziehen heim.");
++        text.add("war.kingdomsatwar.bar.council", "%1$s confer", "%1$s beraten");
++        text.add("war.kingdomsatwar.bar.scouts", "%1$s send scouts", "%1$s schicken Späher");
++        text.add("war.kingdomsatwar.bar.camp", "The camp of %1$s – %2$s soldiers, attack at dawn", "Heerlager: %1$s – %2$s Krieger, Angriff im Morgengrauen");
++        text.add("war.kingdomsatwar.bar.assault", "%1$s – %2$s of %3$s soldiers", "%1$s – noch %2$s von %3$s Kriegern");
++        text.add("war.kingdomsatwar.bar.regroup", "%1$s are gathering – %2$s of %3$s soldiers", "%1$s sammeln sich – noch %2$s von %3$s Kriegern");
+     }
+ }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java
+index b81364ab..88a71b5a 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java
+@@ -123,6 +123,8 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
+     private java.util.@Nullable UUID pavise;
+     /** Bis dahin (Spielzeit) schießt er mit brennenden Pfeilen. */
+     private long fireArrows;
++    /** Er kundschaftet nur (nicht gespeichert: Nach dem Laden kämpft er wie jeder andere). */
++    private boolean spying;
+     /** Für Tests: nur wer so nah ist, wird getroffen – sonst träfe er die Nachbartests. */
+     private double confine = Double.MAX_VALUE;
+ 
+@@ -567,6 +569,29 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
+         return this.patrolHome != null;
+     }
+ 
++    /** Der Krieg ist vorbei: Er zieht zu {@code home} ab und verschwindet dort (seit 2.0). Wer ihn unterwegs angreift, bekommt es noch mit ihm zu tun. */
++    public void goHome(BlockPos home) {
++        this.spying = false;
++        this.raid = PATROL;
++        this.raidGoal = home.immutable();
++        this.patrolHome = home.immutable();
++        this.quarry = null;
++        this.patrolUntil = this.level().getGameTime();
++        this.setTarget(null);
++        if (this.fighter != null) {
++            this.fighter.order(null);
++        }
++    }
++
++    /** Ein Kundschafter: Er schaut sich um und geht jedem Kampf aus dem Weg, solange ihn niemand angreift (seit 2.0). */
++    public void spy(boolean spying) {
++        this.spying = spying;
++    }
++
++    public boolean isSpying() {
++        return this.spying;
++    }
++
+     /**
+      * Die Turmwache hat einen Feind ihres Reichs gesehen: Sie läutet die Glocke des Turms, und – wenn der letzte Alarm lange genug
+      * her ist – zieht eine Streife aus, die ihn jagt.
+@@ -743,7 +768,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
+     }
+ 
+     private boolean intruder(LivingEntity target) {
+-        if (target instanceof RealmWarriorEntity || !target.isAlive() || this.yielded > 0 || this.escortOf != null) {
++        if (target instanceof RealmWarriorEntity || !target.isAlive() || this.yielded > 0 || this.escortOf != null || this.spying) {
+             return false;
+         }
+         // seit 2.0: Kniet ihr Herrscher, ruhen die Waffen, bis das Urteil gesprochen ist
+@@ -798,14 +823,16 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
+             return false;
+         }
+         RealmState state = RealmState.of(level);
++        // seit 2.0: Geliehene Leute kämpfen gegen den, gegen den der Heerhaufen zieht, auch wenn ihr eigenes Reich nicht im Krieg mit ihm liegt
++        java.util.UUID against = this.raid == null ? null : io.github.sirschrolli.kingdomsatwar.war.WarPlans.quarry(level, this.raid);
+         if (target instanceof Player player) {
+-            return !player.isCreative() && !player.isSpectator() && state.atWar(this.realm(), player.getUUID())
++            return !player.isCreative() && !player.isSpectator() && (state.atWar(this.realm(), player.getUUID()) || player.getUUID().equals(against))
+                     && !io.github.sirschrolli.kingdomsatwar.war.Diplomacy.welcome(level, this.realm(), player);
+         }
+         if (target instanceof SoldierEntity || target instanceof io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity) {
+             java.util.UUID owner = io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonWar.ownerOf(target);
+             boolean airborne = target instanceof io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity dragon && dragon.isFlying();
+-            return owner != null && state.atWar(this.realm(), owner) && (!airborne || this.role.ranged());
++            return owner != null && (state.atWar(this.realm(), owner) || owner.equals(against)) && (!airborne || this.role.ranged());
+         }
+         return false;
+     }
+@@ -1012,6 +1039,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
+         }
+         boolean hurt = super.hurtServer(level, source, amount * this.fighter.exposed());
+         if (hurt && this.isAlive()) {
++            this.spying = false;                                                             // ertappt: Jetzt wehrt er sich (oder ruft Hilfe)
+             this.fighter.wounded(level, source, amount);
+         }
+         return hurt;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopAct.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopAct.java
+index 8d35d384..067eb1ae 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopAct.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopAct.java
+@@ -79,6 +79,24 @@ public final class TroopAct {
+         return this.clip;
+     }
+ 
++    /** (für Tests) */
++    public java.util.Set<String> marks() {
++        return this.marks.keySet();
++    }
++
++    public List<Follow> follows() {
++        return this.follows;
++    }
++
++    /** Ein Abstand, aus dem er es gern beginnt. */
++    public double favourite() {
++        return Math.max(this.min + 0.1, Math.min(this.max - 0.3, this.min + (this.max - this.min) * 0.6));
++    }
++
++    public boolean isFree() {
++        return this.free;
++    }
++
+     /** Abstand zum Ziel, in dem er es beginnt. */
+     TroopAct range(double min, double max) {
+         this.min = min;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/soldier/Warhorse.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/soldier/Warhorse.java
+index 056a1104..f1ed1e18 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/soldier/Warhorse.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/soldier/Warhorse.java
+@@ -29,10 +29,50 @@ import org.jspecify.annotations.Nullable;
+  * Fällt der Reiter, bleibt das Ross dem Herrn des Heeres – man kann es selbst reiten.
+  */
+ public class Warhorse extends FarmHorse {
++    /** So lange (Ticks) wartet ein herrenloses Ross der fremden Reiche auf einen neuen Herrn, dann läuft es davon. */
++    private static final int STRAY = 3600;
++    /** Seit 2.0: Es trug einen Reiter der fremden Reiche. Wer sich in den leeren Sattel schwingt, dem gehört es. */
++    private boolean foreign;
++    private int alone;
++
+     public Warhorse(EntityType<? extends Warhorse> type, Level level) {
+         super(type, level);
+     }
+ 
++    @Override
++    public void tick() {
++        super.tick();
++        if (!this.foreign || !(this.level() instanceof ServerLevel level)) {
++            return;
++        }
++        Entity rider = this.getFirstPassenger();
++        if (rider instanceof Player player) {
++            this.foreign = false;
++            this.setOwner(player);
++        } else if (rider != null || this.isLeashed()) {
++            this.alone = 0;
++        } else if (++this.alone > STRAY) {
++            level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, this.getX(), this.getY() + 1.0, this.getZ(), 20, 0.7, 0.7, 0.7, 0.02);
++            this.discard();
++        }
++    }
++
++    @Override
++    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
++        super.addAdditionalSaveData(output);
++        if (this.foreign) {
++            output.putBoolean("Foreign", true);
++            output.putInt("Alone", this.alone);
++        }
++    }
++
++    @Override
++    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
++        super.readAdditionalSaveData(input);
++        this.foreign = input.getBooleanOr("Foreign", false);
++        this.alone = input.getIntOr("Alone", 0);
++    }
++
+     public static AttributeSupplier.Builder createAttributes() {
+         return AbstractHorse.createBaseHorseAttributes()
+                 .add(Attributes.MAX_HEALTH, 40.0)
+@@ -74,7 +114,7 @@ public class Warhorse extends FarmHorse {
+ 
+     /**
+      * Ein Schlachtross für einen Reiter der fremden Reiche (seit 2.0): gesattelt, im Stahlharnisch unter der Schabracke in den Farben seines
+-     * Reichs. Fällt der Reiter, läuft es herrenlos umher – wer will, kann es zähmen.
++     * Reichs. Fällt der Reiter, wartet es ein paar Minuten auf einen neuen Herrn.
+      */
+     public static @Nullable Warhorse saddleUp(ServerLevel level, io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity rider) {
+         Warhorse horse = ModEntities.WARHORSE.get().create(level, EntitySpawnReason.MOB_SUMMONED);
+@@ -86,6 +126,7 @@ public class Warhorse extends FarmHorse {
+         horse.setYBodyRot(rider.getYRot());
+         horse.setBreed(level.getRandom().nextInt(3) == 0 ? Breed.SCHIMMEL : Breed.FRIESE);
+         horse.setTamed(true);
++        horse.foreign = true;
+         horse.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
+         boolean heavy = rider.role() == io.github.sirschrolli.kingdomsatwar.war.WarriorRole.LANCER;
+         horse.setItemSlot(EquipmentSlot.BODY, io.github.sirschrolli.kingdomsatwar.knight.Bardings.caparisoned(
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
+index 531eae7f..15cb4675 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
+@@ -347,6 +347,7 @@ public final class ModGameTests {
+         Fix113GameTests.init(); // seit 1.1.3: der ganze Stapel mit Schleichen, Baupläne richtig herum
+         Fix114GameTests.init(); // seit 1.1.4: Mimiken nur in Bauwerken, Soldaten gegen Creeper
+         RulerGameTests.init(); // seit 2.0: die Kampfkunst der Herrscher
++        RealmTroopGameTests.init(); // seit 2.0: die Truppen der Reiche
+         DynastyGameTests.init(); // seit 2.0: das Urteil über besiegte Herrscher
+         Fix11WeltGameTests.init(); // seit 1.1: Tauwetter, lange Jahreszeiten, Spawner bei Licht, keine Boote im Urmeer
+         Beta12GameTests.init(); // seit 1.0 Beta 12: Haltung in der Hand, schönere Burgen
+@@ -618,6 +619,7 @@ public final class ModGameTests {
+         Fix113GameTests.register(event, environment);
+         Fix114GameTests.register(event);
+         RulerGameTests.register(event);
++        RealmTroopGameTests.register(event);
+         DynastyGameTests.register(event);
+         Beta12GameTests.register(event, environment);
+         Fix11SchlossGameTests.register(event, environment);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RaidGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RaidGameTests.java
+index 3c42a6b1..5fdf9317 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RaidGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RaidGameTests.java
+@@ -194,11 +194,11 @@ final class RaidGameTests {
+     // Tests
+     // =====================================================================================
+ 
+-    /** Zusammensetzung: ein Hauptmann, wachsende Größe (6 … 14), Ritter erst ab dem zweiten Heerhaufen. */
++    /** Zusammensetzung: ein Hauptmann, wachsende Größe (7 … 18), Ritter erst ab dem zweiten Heerhaufen. */
+     private static void band(GameTestHelper helper) {
+         RandomSource random = RandomSource.create(5);
+         List<WarriorRole> first = RealmRaids.band(1, 0, random);
+-        helper.assertValueEqual(first.size(), 6, "Größe des ersten Heerhaufens");
++        helper.assertValueEqual(first.size(), 7, "Größe des ersten Heerhaufens");
+         helper.assertTrue(!first.contains(WarriorRole.KNIGHT) && !first.contains(WarriorRole.LORD), "erster Heerhaufen mit Ritter oder Herrscher");
+         int previous = first.size();
+         for (int number = 2; number <= 12; number++) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
+new file mode 100644
+index 00000000..1123efeb
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
+@@ -0,0 +1,484 @@
++package io.github.sirschrolli.kingdomsatwar.gametest;
++
++import com.google.gson.JsonObject;
++import com.google.gson.JsonParser;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RulerTimes;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopAct;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopArts;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopCommand;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopFighter;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopOrder;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopStyle;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopTimes;
++import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
++import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
++import io.github.sirschrolli.kingdomsatwar.war.Muster;
++import io.github.sirschrolli.kingdomsatwar.war.Realm;
++import io.github.sirschrolli.kingdomsatwar.war.WarLessons;
++import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
++import java.io.IOException;
++import java.io.InputStreamReader;
++import java.nio.charset.StandardCharsets;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Set;
++import java.util.TreeSet;
++import java.util.function.Consumer;
++import net.minecraft.core.BlockPos;
++import net.minecraft.gametest.framework.GameTestHelper;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.entity.Mob;
++import net.minecraft.world.entity.ai.attributes.Attributes;
++import net.minecraft.world.phys.Vec3;
++import net.neoforged.neoforge.event.RegisterGameTestsEvent;
++import net.neoforged.neoforge.registries.DeferredHolder;
++
++/**
++ * Tests der Truppen (seit 2.0): Jede Rolle hat ihre Bewegungen, jeder Angriff trifft, Schützen treffen aus der Ferne, der Schildwall hält nur
++ * von vorn, der Heiler heilt, der Reiter kämpft zu Fuß weiter, und der Hauptmann lässt seine Leute antreten, vorrücken und stürmen.
++ */
++final class RealmTroopGameTests {
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DATA =
++            ModGameTests.TEST_FUNCTIONS.register("realm_troop_data", () -> RealmTroopGameTests::data);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BLADES =
++            ModGameTests.TEST_FUNCTIONS.register("realm_troop_blades", () -> helper -> attacks(helper, List.of(WarriorRole.FOOTMAN, WarriorRole.CAPTAIN, WarriorRole.GREATSWORD, WarriorRole.BERSERKER)));
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> POLES =
++            ModGameTests.TEST_FUNCTIONS.register("realm_troop_poles", () -> helper -> attacks(helper, List.of(WarriorRole.PIKEMAN, WarriorRole.HALBERDIER, WarriorRole.ASSASSIN, WarriorRole.SCOUT,
++                    WarriorRole.BANNERMAN)));
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FAR =
++            ModGameTests.TEST_FUNCTIONS.register("realm_troop_far", () -> RealmTroopGameTests::far);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FIGHT =
++            ModGameTests.TEST_FUNCTIONS.register("realm_troop_fight", () -> RealmTroopGameTests::fight);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WALL =
++            ModGameTests.TEST_FUNCTIONS.register("realm_troop_wall", () -> RealmTroopGameTests::wall);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HEALER =
++            ModGameTests.TEST_FUNCTIONS.register("realm_troop_healer", () -> RealmTroopGameTests::healer);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RIDER =
++            ModGameTests.TEST_FUNCTIONS.register("realm_troop_rider", () -> RealmTroopGameTests::rider);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CAPTAIN =
++            ModGameTests.TEST_FUNCTIONS.register("realm_troop_captain", () -> RealmTroopGameTests::captain);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MUSTER =
++            ModGameTests.TEST_FUNCTIONS.register("realm_troop_muster", () -> RealmTroopGameTests::muster);
++
++    private RealmTroopGameTests() {}
++
++    static void init() {}
++
++    static void register(RegisterGameTestsEvent event) {
++        TownGameTests.own(event, DATA, "realm_troop_data", 40);
++        TownGameTests.own(event, BLADES, "realm_troop_blades", 5000);
++        TownGameTests.own(event, POLES, "realm_troop_poles", 5000);
++        TownGameTests.own(event, FAR, "realm_troop_far", 5000);
++        TownGameTests.own(event, FIGHT, "realm_troop_fight", 7000);
++        TownGameTests.own(event, WALL, "realm_troop_wall", 80);
++        TownGameTests.own(event, HEALER, "realm_troop_healer", 400);
++        TownGameTests.own(event, RIDER, "realm_troop_rider", 900);
++        TownGameTests.own(event, CAPTAIN, "realm_troop_captain", 900);
++        TownGameTests.own(event, MUSTER, "realm_troop_muster", 40);
++    }
++
++    // =====================================================================================
++    // Hilfen
++    // =====================================================================================
++
++    private static RealmWarriorEntity troop(GameTestHelper helper, WarriorRole role, Vec3 at, float yaw) {
++        ServerLevel level = helper.getLevel();
++        RealmWarriorEntity man = ModEntities.REALM_WARRIORS.get(role).get().create(level, EntitySpawnReason.MOB_SUMMONED);
++        man.setRealm(Realm.EISENMARK);
++        turn(man, at, yaw);
++        man.finalizeSpawn(level, level.getCurrentDifficultyAt(man.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
++        man.setPersistenceRequired();
++        man.confine(26.0);
++        level.addFreshEntityWithPassengers(man);
++        return man;
++    }
++
++    private static void turn(Mob mob, Vec3 at, float yaw) {
++        mob.snapTo(at.x, at.y, at.z, yaw, 0.0f);
++        mob.setYBodyRot(yaw);
++        mob.setYHeadRot(yaw);
++        mob.setDeltaMovement(Vec3.ZERO);
++    }
++
++    /** Ein Ritter, der sich nicht rührt und viel aushält. */
++    private static Mob dummy(GameTestHelper helper, Vec3 at, double life) {
++        ServerLevel level = helper.getLevel();
++        Mob knight = ModEntities.SOLDIERS.get(SoldierType.KNIGHT).get().create(level, EntitySpawnReason.MOB_SUMMONED);
++        knight.getAttribute(Attributes.MAX_HEALTH).setBaseValue(life);
++        knight.setHealth((float) life);
++        knight.setNoAi(true);
++        knight.setPersistenceRequired();
++        turn(knight, at, 90.0f);
++        level.addFreshEntity(knight);
++        return knight;
++    }
++
++    // =====================================================================================
++    // Die Daten
++    // =====================================================================================
++
++    /** Diese Marken sagen nur etwas über das Bild oder den Klang. */
++    private static final Set<String> SILENT = Set.of("dash", "land", "reach", "ready", "clang", "pull");
++
++    /** Jede Rolle kämpft mit den Bewegungen, die auch der Zeichner für sie kennt; jede Bewegung und jede Marke gibt es. */
++    private static void data(GameTestHelper helper) {
++        List<String> problems = new ArrayList<>();
++        JsonObject roles;
++        try (var raw = RealmTroopGameTests.class.getResourceAsStream("/assets/kingdomsatwar/troop/troops.json")) {
++            roles = JsonParser.parseReader(new InputStreamReader(raw, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("roles");
++        } catch (IOException error) {
++            throw new IllegalStateException(error);
++        }
++        for (WarriorRole role : WarriorRole.values()) {
++            if (role == WarriorRole.LORD) {
++                continue;
++            }
++            TroopStyle style = TroopStyle.of(role);
++            if (!roles.has(role.id()) || !roles.getAsJsonObject(role.id()).get("moves").getAsString().equals(style.kind())) {
++                problems.add(role.id() + ": der Zeichner kennt die Rolle nicht oder nimmt andere Bewegungen als " + style.kind());
++            }
++            RulerTimes.Table table = TroopTimes.of(style.kind());
++            Set<String> names = new TreeSet<>();
++            for (TroopAct act : TroopArts.arts(role)) {
++                String at = role.id() + "/" + act.clip();
++                if (!names.add(act.clip())) {
++                    problems.add(at + " doppelt");
++                }
++                if (!table.has(act.clip())) {
++                    problems.add(at + ": keine Bewegung");
++                    continue;
++                }
++                RulerTimes.Move move = table.get(act.clip());
++                for (String mark : act.marks()) {
++                    if (move.at(mark).length == 0) {
++                        problems.add(at + ": Marke " + mark + " fehlt in der Bewegung");
++                    }
++                }
++                for (String mark : List.of("hit", "hook", "throw", "jump", "shoot", "cast", "order", "beat", "roar", "heal", "horn", "plant", "click")) {
++                    if (move.at(mark).length > 0 && !act.marks().contains(mark) && !SILENT.contains(mark)) {
++                        problems.add(at + ": Marke " + mark + " bewirkt nichts");
++                    }
++                }
++                for (TroopAct.Follow follow : act.follows()) {
++                    if (TroopArts.arts(role).stream().noneMatch(a -> a.clip().equals(follow.clip()))) {
++                        problems.add(at + ": Folge " + follow.clip() + " unbekannt");
++                    }
++                }
++            }
++            for (String clip : List.of("steht", "steht2", "geht", "geht2", "weicht2", "links2", "rechts2", "rennt", "taumelt", "faellt", "jubelt")) {
++                if (!table.has(clip)) {
++                    problems.add(role.id() + ": " + clip + " fehlt");
++                }
++            }
++        }
++        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
++        helper.succeed();
++    }
++
++    // =====================================================================================
++    // Jeder Angriff trifft
++    // =====================================================================================
++
++    private record Try(WarriorRole role, TroopAct act) {}
++
++    /** Einer nach dem anderen gegen einen Ritter in dem Abstand, für den er gedacht ist: Jeder verletzt ihn, und danach steht der Krieger wieder ruhig. */
++    private static void attacks(GameTestHelper helper, List<WarriorRole> roles) {
++        TownGameTests.clearArea(helper);
++        ServerLevel level = helper.getLevel();
++        Vec3 stand = helper.absoluteVec(new Vec3(20.5, TownGameTests.ground(helper), 24.5));
++        List<Try> all = new ArrayList<>();
++        for (WarriorRole role : roles) {
++            for (TroopAct act : TroopArts.arts(role)) {
++                if (TroopTimes.of(TroopStyle.of(role).kind()).get(act.clip()).at("hit").length > 0) {
++                    all.add(new Try(role, act));
++                }
++            }
++        }
++        List<String> problems = new ArrayList<>();
++        RealmWarriorEntity[] man = {null};
++        Mob foe = dummy(helper, stand.add(2.0, 0.0, 0.0), 1000.0);
++        int[] state = {-1, 0};
++        helper.onEachTick(() -> {
++            if (state[0] >= all.size()) {
++                return;
++            }
++            boolean over = state[0] < 0;
++            if (!over) {
++                state[1]++;
++                Try now = all.get(state[0]);
++                TroopFighter fighter = man[0].fighter();
++                over = fighter.moveName() == null || !fighter.moveName().equals(now.act.clip()) || state[1] > 90;
++                if (over) {
++                    if (foe.getHealth() >= foe.getMaxHealth()) {
++                        problems.add(now.role.id() + "/" + now.act.clip() + " trifft nicht (Abstand am Ende " + Math.round(fighter.flat(foe) * 10.0) / 10.0 + ")");
++                    }
++                    if (state[1] > 90) {
++                        problems.add(now.role.id() + "/" + now.act.clip() + " endet nicht");
++                    }
++                    man[0].discard();
++                }
++            }
++            if (!over) {
++                return;
++            }
++            state[0]++;
++            state[1] = 0;
++            if (state[0] >= all.size()) {
++                helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
++                helper.succeed();
++                return;
++            }
++            Try next = all.get(state[0]);
++            foe.setHealth(foe.getMaxHealth());
++            foe.removeAllEffects();
++            foe.damageCooldownTime = 0;
++            boolean brace = next.act.clip().equals("stemmt");
++            double distance = next.act.clip().equals("wallstich") || next.act.clip().equals("konter") ? 1.7 : next.act.favourite();
++            turn(foe, stand.add(distance, 0.0, 0.0), 90.0f);
++            man[0] = troop(helper, next.role, stand, -90.0f);
++            man[0].setTarget(foe);
++            helper.assertTrue(brace || man[0].fighter().start(level, next.act.clip()), next.role.id() + "/" + next.act.clip() + " beginnt nicht");
++        });
++    }
++
++    /** Schützen, Werfer und Kampfmagier aus zwölf Blöcken Entfernung: Jeder verletzt den Ritter in seiner Zeit. */
++    private static void far(GameTestHelper helper) {
++        TownGameTests.clearArea(helper);
++        Vec3 stand = helper.absoluteVec(new Vec3(14.5, TownGameTests.ground(helper), 24.5));
++        List<WarriorRole> roles = List.of(WarriorRole.ARCHER, WarriorRole.LONGBOWMAN, WarriorRole.CROSSBOWMAN, WarriorRole.PAVISIER, WarriorRole.DRAGONHUNTER, WarriorRole.FIREPOT,
++                WarriorRole.BATTLEMAGE);
++        List<String> problems = new ArrayList<>();
++        RealmWarriorEntity[] man = {null};
++        Mob foe = dummy(helper, stand.add(12.0, 0.0, 0.0), 1000.0);
++        int[] state = {-1, 0};
++        helper.onEachTick(() -> {
++            if (state[0] >= roles.size()) {
++                return;
++            }
++            boolean over = state[0] < 0;
++            if (!over) {
++                state[1]++;
++                boolean hurt = foe.getHealth() < foe.getMaxHealth();
++                over = hurt || state[1] > 420;
++                if (over && !hurt) {
++                    problems.add(roles.get(state[0]).id() + " trifft nicht aus der Ferne (Abstand " + Math.round(man[0].distanceTo(foe)) + ", tut gerade " + man[0].fighter().moveName() + ")");
++                }
++                if (over) {
++                    man[0].takePavise(helper.getLevel());
++                    man[0].discard();
++                }
++            }
++            if (!over) {
++                return;
++            }
++            state[0]++;
++            state[1] = 0;
++            if (state[0] >= roles.size()) {
++                helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
++                helper.succeed();
++                return;
++            }
++            foe.clearFire();
++            foe.setHealth(foe.getMaxHealth());
++            foe.removeAllEffects();
++            man[0] = troop(helper, roles.get(state[0]), stand, -90.0f);
++            man[0].setTarget(foe);
++        });
++    }
++
++    // =====================================================================================
++    // Ein ganzer Kampf
++    // =====================================================================================
++
++    /** Jede Rolle kämpft eine halbe Minute allein: Sie nutzt mehrere Angriffe, verletzt den Ritter und bleibt bei ihm. */
++    private static void fight(GameTestHelper helper) {
++        TownGameTests.clearArea(helper);
++        Vec3 stand = helper.absoluteVec(new Vec3(18.5, TownGameTests.ground(helper), 24.5));
++        List<WarriorRole> roles = List.of(WarriorRole.FOOTMAN, WarriorRole.KNIGHT, WarriorRole.CAPTAIN, WarriorRole.PIKEMAN, WarriorRole.GREATSWORD, WarriorRole.HALBERDIER, WarriorRole.BERSERKER,
++                WarriorRole.GUARD, WarriorRole.SCOUT, WarriorRole.ASSASSIN);
++        List<String> problems = new ArrayList<>();
++        RealmWarriorEntity[] man = {null};
++        Mob foe = dummy(helper, stand.add(6.0, 0.0, 0.0), 1000.0);
++        Set<String> seen = new TreeSet<>();
++        float[] damage = {0.0f};
++        int[] state = {-1, 0};
++        helper.onEachTick(() -> {
++            if (state[0] >= roles.size()) {
++                return;
++            }
++            boolean over = state[0] < 0;
++            if (!over) {
++                state[1]++;
++                String clip = man[0].fighter().moveName();
++                WarriorRole role = roles.get(state[0]);
++                if (clip != null && TroopArts.arts(role).stream().anyMatch(a -> a.clip().equals(clip))) {
++                    seen.add(clip);
++                }
++                damage[0] += foe.getMaxHealth() - foe.getHealth();
++                foe.setHealth(foe.getMaxHealth());
++                man[0].setHealth(man[0].getMaxHealth());
++                over = state[1] >= 600;
++                if (over) {
++                    int least = role == WarriorRole.SCOUT ? 2 : 4;
++                    if (seen.size() < least) {
++                        problems.add(role.id() + " nutzt nur " + seen);
++                    }
++                    if (damage[0] < 60.0f || damage[0] > 520.0f) {
++                        problems.add(role.id() + " richtet in einer halben Minute " + Math.round(damage[0]) + " Schaden an");
++                    }
++                    if (man[0].distanceTo(foe) > 12.0f) {
++                        problems.add(role.id() + " verliert seinen Gegner (" + Math.round(man[0].distanceTo(foe)) + " Blöcke)");
++                    }
++                    man[0].discard();
++                }
++            }
++            if (!over) {
++                return;
++            }
++            state[0]++;
++            state[1] = 0;
++            seen.clear();
++            damage[0] = 0.0f;
++            if (state[0] >= roles.size()) {
++                helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
++                helper.succeed();
++                return;
++            }
++            turn(foe, stand.add(6.0, 0.0, 0.0), 90.0f);
++            foe.removeAllEffects();
++            man[0] = troop(helper, roles.get(state[0]), stand, -90.0f);
++            man[0].setTarget(foe);
++        });
++    }
++
++    // =====================================================================================
++    // Schildwall, Heiler, Reiter, Hauptmann
++    // =====================================================================================
++
++    /** Hinter dem Schildwall hält von vorn alles, von hinten nichts; eine Axt reißt den Schild herunter. */
++    private static void wall(GameTestHelper helper) {
++        TownGameTests.clearArea(helper);
++        ServerLevel level = helper.getLevel();
++        Vec3 stand = helper.absoluteVec(new Vec3(20.5, TownGameTests.ground(helper), 24.5));
++        RealmWarriorEntity man = troop(helper, WarriorRole.FOOTMAN, stand, -90.0f);
++        Mob front = dummy(helper, stand.add(1.8, 0.0, 0.0), 200.0);
++        Mob back = dummy(helper, stand.add(-1.8, 0.0, 0.0), 200.0);
++        helper.runAfterDelay(4, () -> {
++            helper.assertTrue(man.fighter().start(level, "schildwall"), "der Schildwall beginnt nicht");
++            float whole = man.getHealth();
++            helper.assertTrue(!man.hurtServer(level, level.damageSources().mobAttack(front), 6.0f) && man.getHealth() == whole, "von vorn geht ein Hieb durch den Schildwall");
++            helper.assertTrue(man.hurtServer(level, level.damageSources().mobAttack(back), 6.0f) && man.getHealth() < whole, "auch von hinten hält der Schildwall");
++            helper.assertTrue(man.fighter().shielded(), "der Schildwall endet nach einem Treffer von hinten");
++            front.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_AXE));
++        });
++        helper.runAfterDelay(20, () -> {
++            float before = man.getHealth();
++            helper.assertTrue(man.hurtServer(level, level.damageSources().mobAttack(front), 6.0f) && man.getHealth() < before, "die Axt schlägt den Schild nicht herunter");
++            helper.assertTrue(!man.fighter().shielded(), "der Schild bleibt nach der Axt oben");
++            helper.succeed();
++        });
++    }
++
++    private static void healer(GameTestHelper helper) {
++        TownGameTests.clearArea(helper);
++        Vec3 stand = helper.absoluteVec(new Vec3(20.5, TownGameTests.ground(helper), 24.5));
++        troop(helper, WarriorRole.HEALER, stand, -90.0f);
++        RealmWarriorEntity hurt = troop(helper, WarriorRole.KNIGHT, stand.add(7.0, 0.0, 0.0), 90.0f);
++        hurt.setHealth(hurt.getMaxHealth() * 0.3f);
++        helper.succeedWhen(() -> helper.assertTrue(hurt.getHealth() > hurt.getMaxHealth() * 0.75f, "der Verwundete hat erst " + Math.round(hurt.getHealth()) + " von " + Math.round(hurt.getMaxHealth())));
++    }
++
++    /** Der Lanzenreiter reitet an und trifft; fällt sein Ross, kämpft an seiner Stelle ein Ritter zu Fuß weiter. */
++    private static void rider(GameTestHelper helper) {
++        TownGameTests.clearArea(helper);
++        ServerLevel level = helper.getLevel();
++        Vec3 stand = helper.absoluteVec(new Vec3(8.5, TownGameTests.ground(helper), 24.5));
++        RealmWarriorEntity lancer = troop(helper, WarriorRole.LANCER, stand, -90.0f);
++        Mob foe = dummy(helper, stand.add(16.0, 0.0, 0.0), 1000.0);
++        lancer.setTarget(foe);
++        helper.startSequence()
++                .thenExecuteAfter(5, () -> helper.assertTrue(lancer.getVehicle() instanceof Mob, "der Lanzenreiter sitzt nicht im Sattel"))
++                .thenWaitUntil(() -> helper.assertTrue(foe.getHealth() < foe.getMaxHealth(), "die Lanze trifft nicht (Abstand " + Math.round(lancer.distanceTo(foe)) + ")"))
++                .thenExecute(() -> {
++                    if (lancer.getVehicle() instanceof LivingEntity horse) {
++                        horse.kill(level);
++                    }
++                })
++                .thenWaitUntil(() -> {
++                    List<RealmWarriorEntity> knights = level.getEntitiesOfClass(RealmWarriorEntity.class, foe.getBoundingBox().inflate(40.0), w -> w.role() == WarriorRole.KNIGHT);
++                    helper.assertTrue(lancer.isRemoved() && knights.size() == 1, "aus dem Sattel: " + knights.size() + " Ritter, der Reiter ist " + (lancer.isRemoved() ? "fort" : "noch da"));
++                    helper.assertTrue(knights.getFirst().getTarget() == foe, "der Ritter hat seinen Gegner vergessen");
++                }).thenSucceed();
++    }
++
++    /** Ein Hauptmann mit zehn Leuten: Sie treten an (vorn die Schilde), rücken vor und stürmen erst aus der Nähe los. */
++    private static void captain(GameTestHelper helper) {
++        TownGameTests.clearArea(helper);
++        Vec3 stand = helper.absoluteVec(new Vec3(8.5, TownGameTests.ground(helper), 24.5));
++        RealmWarriorEntity captain = troop(helper, WarriorRole.CAPTAIN, stand, -90.0f);
++        List<WarriorRole> roles = List.of(WarriorRole.FOOTMAN, WarriorRole.FOOTMAN, WarriorRole.FOOTMAN, WarriorRole.FOOTMAN, WarriorRole.PIKEMAN, WarriorRole.PIKEMAN, WarriorRole.ARCHER,
++                WarriorRole.ARCHER, WarriorRole.HEALER, WarriorRole.BANNERMAN);
++        List<RealmWarriorEntity> men = new ArrayList<>();
++        for (int i = 0; i < roles.size(); i++) {
++            men.add(troop(helper, roles.get(i), stand.add(-3.0 + i % 3 * 1.3, 0.0, i - 5.0), -90.0f));
++        }
++        Mob foe = dummy(helper, stand.add(27.0, 0.0, 0.0), 1000.0);
++        captain.setTarget(foe);
++        men.forEach(man -> man.setTarget(foe));
++        boolean[] saw = new boolean[3];
++        helper.onEachTick(() -> {
++            TroopCommand command = captain.fighter().command();
++            if (command.plan() == TroopCommand.Plan.FORM) {
++                saw[0] = true;
++                long walls = men.stream().filter(m -> m.fighter().order() != null && m.fighter().order().wall()).count();
++                long lined = men.stream().filter(m -> m.fighter().order() != null && m.fighter().order().kind() == TroopOrder.Kind.FORM
++                        && m.position().subtract(m.fighter().order().place()).horizontalDistance() < 1.5).count();
++                saw[1] |= walls == 4 && lined >= 8;
++            }
++            saw[2] |= command.plan() == TroopCommand.Plan.ADVANCE && men.stream().filter(m -> m.fighter().plays("schildwall")).count() >= 3;
++        });
++        helper.succeedWhen(() -> {
++            helper.assertTrue(saw[0], "der Hauptmann lässt nicht antreten (Plan " + captain.fighter().command().plan() + ", " + captain.fighter().command().men().size() + " Leute)");
++            helper.assertTrue(saw[1], "die Reihe steht nicht");
++            helper.assertTrue(saw[2], "sie rücken nicht hinter ihren Schilden vor");
++            helper.assertTrue(captain.fighter().command().plan() == TroopCommand.Plan.CHARGE, "sie stürmen nicht (Plan " + captain.fighter().command().plan() + ")");
++            helper.assertTrue(foe.getHealth() < foe.getMaxHealth(), "der Sturm trifft niemanden");
++        });
++    }
++
++    /** Die Heere: Jedes große Reich hat seine Lieblingstruppen, und gegen einen Bogenschützen kommen mehr Schilde und Reiter, gegen Drachen Drachenjäger. */
++    private static void muster(GameTestHelper helper) {
++        List<String> problems = new ArrayList<>();
++        RandomSource random = RandomSource.create(11);
++        for (Realm realm : List.of(Realm.EISENMARK, Realm.RABENSTEIN, Realm.DORNFELS, Realm.SILBERAU)) {
++            List<WarriorRole> army = Muster.troop(realm, 80, 4, WarLessons.Lesson.NONE, random);
++            if (army.size() != 80 || army.stream().filter(r -> r == WarriorRole.CAPTAIN).count() != 5 || !army.contains(WarriorRole.BANNERMAN) || !army.contains(WarriorRole.HEALER)) {
++                problems.add(realm.id() + ": ein Heer aus " + army.size() + " Leuten ohne Hauptleute, Banner oder Heiler");
++            }
++            for (WarriorRole liked : Muster.favourites(realm)) {
++                if (army.stream().filter(r -> r == liked).count() < 4) {
++                    problems.add(realm.id() + " stellt kaum " + liked.id());
++                }
++            }
++            if (army.contains(WarriorRole.LORD)) {
++                problems.add(realm.id() + ": ein Herrscher im gewöhnlichen Heer");
++            }
++        }
++        WarLessons.Lesson dragons = new WarLessons.Lesson(0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
++        long without = Muster.troop(Realm.EISENMARK, 80, 4, WarLessons.Lesson.NONE, random).stream().filter(r -> r == WarriorRole.DRAGONHUNTER).count();
++        long with = Muster.troop(Realm.EISENMARK, 80, 4, dragons, random).stream().filter(r -> r == WarriorRole.DRAGONHUNTER).count();
++        if (without != 0 || with < 4) {
++            problems.add("gegen Drachen: " + with + " Drachenjäger (ohne Drachen " + without + ")");
++        }
++        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
++        helper.succeed();
++    }
++
++    static BlockPos at(Vec3 pos) {
++        return BlockPos.containing(pos);
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java
-index 2abbc146..8b70fd2d 100644
+index 2abbc146..2a9df739 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java
-@@ -97,6 +97,11 @@ public final class ModAttachments {
+@@ -97,6 +97,16 @@ public final class ModAttachments {
              () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.RealmRaids.State::new)
                      .serialize(io.github.sirschrolli.kingdomsatwar.war.RealmRaids.State.CODEC.fieldOf("raids")).build());
  
++    /** Die geplanten Kriege der Reiche (seit 2.0, an der Oberwelt). */
++    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.WarState>> WARS = ATTACHMENTS.register("wars",
++            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.WarState::new)
++                    .serialize(io.github.sirschrolli.kingdomsatwar.war.WarState.CODEC.fieldOf("wars")).build());
++
 +    /** Was die Reiche aus den Kämpfen mit den Spielern gelernt haben (seit 2.0, an der Oberwelt). */
 +    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.WarLessons.Book>> WAR_LESSONS = ATTACHMENTS.register("war_lessons",
 +            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.WarLessons.Book::new)
@@ -14,6 +1099,122 @@ index 2abbc146..8b70fd2d 100644
      /** Die laufenden Kämpfe in der Arkanen Sphäre (an der Oberwelt). */
      public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.arena.ArenaFights>> ARENA_FIGHTS = ATTACHMENTS.register(
              "arena_fights", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.arena.ArenaFights::new)
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/BountyHunters.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/BountyHunters.java
+new file mode 100644
+index 00000000..affa125c
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/BountyHunters.java
+@@ -0,0 +1,110 @@
++package io.github.sirschrolli.kingdomsatwar.war;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
++import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
++import java.util.List;
++import java.util.Map;
++import java.util.UUID;
++import net.minecraft.ChatFormatting;
++import net.minecraft.core.BlockPos;
++import net.minecraft.network.chat.Component;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.util.Mth;
++import net.minecraft.world.entity.EntitySpawnReason;
++
++/**
++ * Das Kopfgeld (seit 2.0): Fürchten die Reiche einen Spieler, setzen sie einen Preis auf ihn aus und sperren ihm den Handel in ihren Dörfern.
++ * Solange es steht, können ihm nachts in der Wildnis Kopfgeldjäger auflauern – Meuchler, die von hinten kommen, und ein Schütze, der sie
++ * deckt. In einer Siedlung wagen sie nichts. Friede mit den Reichen (oder ein gewonnener Krieg) macht dem ein Ende.
++ */
++final class BountyHunters {
++    private static final long DAY = 24000L;
++    /** So lange steht ein Kopfgeld, und so viel Zeit vergeht mindestens zwischen zwei Überfällen. */
++    private static final long STANDS = DAY * 10;
++    private static final long PAUSE = DAY * 2;
++
++    private BountyHunters() {}
++
++    /** Setzt ein Kopfgeld aus. */
++    static void post(ServerLevel level, ServerPlayer player, List<Realm> realms, int threat) {
++        WarState state = WarPlans.state(level);
++        long now = level.getGameTime();
++        boolean first = state.bountyUntil.put(player.getUUID(), now + STANDS) == null;
++        if (first) {
++            state.huntedAt.put(player.getUUID(), now - PAUSE / 2);
++        }
++        WarPlans.save(level);
++        player.sendSystemMessage(Component.translatable("war.kingdomsatwar.bounty", WarPlans.names(realms), 10 + threat / 2).withStyle(ChatFormatting.RED));
++        player.sendSystemMessage(Component.translatable("war.kingdomsatwar.bounty.hint").withStyle(ChatFormatting.YELLOW));
++    }
++
++    static void tick(ServerLevel level) {
++        WarState state = WarPlans.state(level);
++        if (state.bountyUntil.isEmpty()) {
++            return;
++        }
++        long now = level.getGameTime();
++        long clock = WarPlans.clock(level);
++        for (Map.Entry<UUID, Long> entry : Map.copyOf(state.bountyUntil).entrySet()) {
++            ServerPlayer player = level.getServer().getPlayerList().getPlayer(entry.getKey());
++            if (player == null) {
++                continue;
++            }
++            List<Realm> hostile = WarPlans.hostile(level, player.getUUID());
++            if (entry.getValue() < now || hostile.isEmpty()) {
++                state.bountyUntil.remove(entry.getKey());
++                WarPlans.save(level);
++                player.sendSystemMessage(Component.translatable("war.kingdomsatwar.bounty.over").withStyle(ChatFormatting.GREEN));
++                continue;
++            }
++            if (clock < 13500L || clock > 22000L || player.level() != level || player.isCreative() || player.isSpectator() || player.isSleeping()
++                    || now - state.huntedAt.getOrDefault(player.getUUID(), 0L) < PAUSE || level.getRandom().nextInt(12) != 0
++                    || !level.canSeeSky(player.blockPosition().above()) || Towns.of(level.getServer()).at(level.dimension(), player.blockPosition()) != null) {
++                continue;
++            }
++            if (ambush(level, player, hostile.get(level.getRandom().nextInt(hostile.size()))) > 0) {
++                state.huntedAt.put(player.getUUID(), now);
++                WarPlans.save(level);
++            }
++        }
++    }
++
++    /** Sie kommen aus dem Dunkel hinter ihm. Gibt zurück, wie viele es sind. */
++    static int ambush(ServerLevel level, ServerPlayer player, Realm realm) {
++        WarLessons.Lesson lesson = WarLessons.of(level, player.getUUID());
++        List<WarriorRole> roles = List.of(WarriorRole.ASSASSIN, WarriorRole.ASSASSIN, lesson.dragons() > 0.2f ? WarriorRole.DRAGONHUNTER : WarriorRole.CROSSBOWMAN);
++        int count = 0;
++        float behind = player.getYRot() + 180.0f;
++        for (int i = 0; i < roles.size(); i++) {
++            BlockPos at = null;
++            for (int tries = 0; tries < 8 && at == null; tries++) {
++                float a = (behind + (level.getRandom().nextFloat() - 0.5f) * 90.0f) * Mth.DEG_TO_RAD;
++                double r = 20.0 + level.getRandom().nextDouble() * 8.0;
++                at = WarPlans.ground(level, player.blockPosition().offset((int) Math.round(-Mth.sin(a) * r), 0, (int) Math.round(Mth.cos(a) * r)));
++                if (at != null && Math.abs(at.getY() - player.getY()) > 10.0) {
++                    at = null;
++                }
++            }
++            RealmWarriorEntity man = at == null ? null : ModEntities.REALM_WARRIORS.get(roles.get(i)).get().create(level, EntitySpawnReason.EVENT);
++            if (man == null) {
++                continue;
++            }
++            man.setRealm(realm);
++            man.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, player.getYRot(), 0.0f);
++            man.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
++            man.setRealm(realm);
++            man.joinPatrol(at, player, level.getGameTime() + 3600L);
++            man.setPersistenceRequired();
++            level.addFreshEntity(man);
++            man.setTarget(player);
++            count++;
++        }
++        if (count > 0) {
++            KingdomsAtWar.LOGGER.info("{} Kopfgeldjäger von {} lauern {} auf", count, realm.id(), player.getScoreboardName());
++        }
++        return count;
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Diplomacy.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Diplomacy.java
 index 86bfac84..5e7b248e 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Diplomacy.java
@@ -29,6 +1230,28 @@ index 86bfac84..5e7b248e 100644
          long until = level.getGameTime() + AID_TIME;
          int sent = 0;
          for (int i = 0; i < count; i++) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Dynasty.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Dynasty.java
+index 0fb361c2..44aaaeec 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Dynasty.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Dynasty.java
+@@ -419,6 +419,17 @@ public final class Dynasty {
+         return lord(level, realm);
+     }
+ 
++    /** Der Herrscher zieht selbst in einen geplanten Krieg ({@code null}: Es gibt gerade keinen, der reiten könnte). */
++    static @Nullable RealmLordEntity warlord(ServerLevel level, Realm realm) {
++        RealmState state = RealmState.of(level);
++        RealmState.Throne throne = state.throne(realm);
++        if (state.isConquered(realm) || state.isLordFallen(realm) || throne.fate != RealmState.Fate.REIGNS) {
++            return null;
++        }
++        throne.campaign = true;
++        return leader(level, realm);
++    }
++
+     /** Der Heerhaufen, den er selbst anführte, ist vorbei. Wurde er nicht besiegt, kehrt er heim – oder versucht es später noch einmal. */
+     static void home(ServerLevel level, Realm realm) {
+         RealmState state = RealmState.of(level);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java
 new file mode 100644
 index 00000000..a9cfdc71
@@ -224,7 +1447,7 @@ index 00000000..a9cfdc71
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmRaids.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmRaids.java
-index 2817399f..1106ca90 100644
+index 2817399f..5349acbd 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmRaids.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmRaids.java
 @@ -82,8 +82,8 @@ public final class RealmRaids {
@@ -238,7 +1461,45 @@ index 2817399f..1106ca90 100644
      /** Spieler in diesem Umkreis um das Banner sehen die Leiste des Heerhaufens. */
      private static final double BAR_RANGE = 160.0;
  
-@@ -397,7 +397,7 @@ public final class RealmRaids {
+@@ -248,14 +248,14 @@ public final class RealmRaids {
+         level.getServer().overworld().setData(ModAttachments.RAIDS, state);
+     }
+ 
+-    /** Gibt es den Heerhaufen mit dieser Kennung noch? */
++    /** Gibt es den Heerhaufen (oder den geplanten Krieg) mit dieser Kennung noch? */
+     public static boolean underway(ServerLevel level, UUID id) {
+         for (Raid raid : state(level).raids) {
+             if (raid.id.equals(id)) {
+                 return true;
+             }
+         }
+-        return false;
++        return WarPlans.underway(level, id);
+     }
+ 
+     /** Der laufende Heerhaufen gegen diese Siedlung (oder keiner). */
+@@ -293,7 +293,7 @@ public final class RealmRaids {
+                 return true;
+             }
+         }
+-        return false;
++        return WarPlans.led(level, realm);
+     }
+ 
+     /** Seit 2.0: Dieses Reich wartet nicht mehr lange – sein nächster Heerhaufen kommt, sobald der Spieler wieder in seiner Siedlung ist. */
+@@ -350,6 +350,11 @@ public final class RealmRaids {
+                     || player.distanceToSqr(Vec3.atCenterOf(town.banner())) > PRESENT * PRESENT || against(level, town) != null) {
+                 continue;
+             }
++            // seit 2.0: Während sie einen großen Krieg vorbereiten, schicken sie keine kleinen Heerhaufen mehr
++            WarState.War war = WarPlans.against(level, town.id());
++            if (war != null && war.stage() != WarState.Stage.COUNCIL) {
++                continue;
++            }
+             Feud due = null;
+             // seit 3.0 alle Reiche, mit denen der Spieler im Krieg liegt (auch die kleineren); zerstrittene kommen seltener
+             for (Realm realm : realms.wars(player.getUUID())) {
+@@ -397,13 +402,29 @@ public final class RealmRaids {
              raid.led = true;
              warriors.add(leader);
          }
@@ -247,7 +1508,29 @@ index 2817399f..1106ca90 100644
              RealmWarriorEntity warrior = ModEntities.REALM_WARRIORS.get(role).get().create(level, EntitySpawnReason.EVENT);
              if (warrior != null) {
                  warrior.setRealm(realm);
-@@ -431,8 +431,9 @@ public final class RealmRaids {
+                 warriors.add(warrior);
+             }
+         }
++        // seit 2.0: Fürchten die Reiche den Spieler, leiht ihnen ein anderes ein paar Leute – in seinen eigenen Farben
++        List<Realm> friends = new ArrayList<>(WarPlans.hostile(level, player.getUUID()));
++        friends.remove(realm);
++        if (!friends.isEmpty() && Threat.of(level, player, town) >= Threat.LEND) {
++            Realm friend = friends.get(random.nextInt(friends.size()));
++            List<WarriorRole> liked = Muster.favourites(friend);
++            for (int i = 0; i < 4; i++) {
++                RealmWarriorEntity warrior = ModEntities.REALM_WARRIORS.get(i < 2 ? liked.get(i % liked.size()) : i == 2 ? WarriorRole.FOOTMAN : WarriorRole.ARCHER).get()
++                        .create(level, EntitySpawnReason.EVENT);
++                if (warrior != null) {
++                    warrior.setRealm(friend);
++                    warriors.add(warrior);
++                }
++            }
++            player.sendSystemMessage(Component.translatable("war.kingdomsatwar.lent", friend.shortName(), realm.shortName()).withStyle(ChatFormatting.RED));
++        }
+         for (RealmWarriorEntity warrior : warriors) {
+             BlockPos at = ground(level, muster.offset(random.nextInt(7) - 3, 0, random.nextInt(7) - 3));
+             if (at == null) {
+@@ -431,8 +452,9 @@ public final class RealmRaids {
      }
  
      /**
@@ -259,7 +1542,7 @@ index 2817399f..1106ca90 100644
       */
      public static List<WarriorRole> band(int number, int tier, RandomSource random) {
          return band(null, number, tier, random);
-@@ -444,38 +445,11 @@ public final class RealmRaids {
+@@ -444,38 +466,11 @@ public final class RealmRaids {
       * bringen mehr Bogenschützen, schlechte weniger.
       */
      public static List<WarriorRole> band(@Nullable Realm realm, int number, int tier, RandomSource random) {
@@ -303,6 +1586,46 @@ index 2817399f..1106ca90 100644
      }
  
      /**
+@@ -684,6 +679,15 @@ public final class RealmRaids {
+ 
+     /** Plündern: von jedem Stapel im Lager ein Teil. @return wie viele Gegenstände */
+     static int plunder(ServerLevel level, Raid raid, Town town) {
++        int taken = loot(level, town);
++        message(level, raid, Component.translatable("raid.kingdomsatwar.plunder", raid.realm.shortName(), town.name(), taken)
++                .withStyle(ChatFormatting.DARK_RED));
++        level.playSound(null, raid.banner, SoundEvents.PILLAGER_CELEBRATE, SoundSource.HOSTILE, 2.0f, 0.8f);
++        KingdomsAtWar.LOGGER.info("Heerhaufen Nr. {} von {} plündert {} ({} Gegenstände)", raid.number, raid.realm.id(), town.name(), taken);
++        return taken;
++    }
++
++    static int loot(ServerLevel level, Town town) {
+         int taken = 0;
+         for (BlockPos pos : TownStorage.containers(level, town)) {
+             if (!(level.getBlockEntity(pos) instanceof Container container)) {
+@@ -700,10 +704,6 @@ public final class RealmRaids {
+             }
+             container.setChanged();
+         }
+-        message(level, raid, Component.translatable("raid.kingdomsatwar.plunder", raid.realm.shortName(), town.name(), taken)
+-                .withStyle(ChatFormatting.DARK_RED));
+-        level.playSound(null, raid.banner, SoundEvents.PILLAGER_CELEBRATE, SoundSource.HOSTILE, 2.0f, 0.8f);
+-        KingdomsAtWar.LOGGER.info("Heerhaufen Nr. {} von {} plündert {} ({} Gegenstände)", raid.number, raid.realm.id(), town.name(), taken);
+         return taken;
+     }
+ 
+@@ -751,10 +751,12 @@ public final class RealmRaids {
+      */
+     public static void yielded(ServerLevel level, RealmWarriorEntity warrior) {
+         lost(level, warrior);
++        WarPlans.fallen(level, warrior, null);
+     }
+ 
+     /** Ein Reiter des Heerhaufens ist aus dem Sattel und kämpft als {@code man} zu Fuß weiter (seit 2.0). */
+     public static void replaced(ServerLevel level, RealmWarriorEntity rider, RealmWarriorEntity man) {
++        WarPlans.replaced(level, rider, man);
+         State state = state(level);
+         for (Raid raid : state.raids) {
+             int at = raid.raiders.indexOf(rider.getUUID());
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmTowers.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmTowers.java
 index 148a9763..ac0b626e 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmTowers.java
@@ -321,6 +1644,29 @@ index 148a9763..ac0b626e 100644
          for (int i = 0; out.size() < size; i++) {
              out.add(rest[i % rest.length]);
          }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmVillages.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmVillages.java
+index c1cd20b8..ebebbc71 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmVillages.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmVillages.java
+@@ -250,7 +250,7 @@ public final class RealmVillages {
+         paint(level, pos, want);
+     }
+ 
+-    private static void paint(ServerLevel level, BlockPos pos, ItemStack heraldry) {
++    static void paint(ServerLevel level, BlockPos pos, ItemStack heraldry) {
+         if (level.getBlockEntity(pos) instanceof BannerBlockEntity banner) {
+             banner.applyComponentsFromItemStack(heraldry);
+             banner.setChanged();
+@@ -280,6 +280,9 @@ public final class RealmVillages {
+         if (state.isConquered(owner)) {
+             return player.getUUID().equals(state.conqueror(owner)) ? CONQUERED_DISCOUNT : 0;
+         }
++        if (WarPlans.blockaded(level, owner, player.getUUID())) {
++            return -2 * WAR_MARKUP;                                                          // seit 2.0: Handelssperre der Verbündeten
++        }
+         if (state.atWar(owner, player.getUUID())) {
+             return -WAR_MARKUP;
+         }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmWar.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmWar.java
 index 952744fd..9eb504ca 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmWar.java
@@ -334,6 +1680,583 @@ index 952744fd..9eb504ca 100644
              if (warrior == null) {
                  continue;
              }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Threat.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Threat.java
+new file mode 100644
+index 00000000..7a094b92
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Threat.java
+@@ -0,0 +1,44 @@
++package io.github.sirschrolli.kingdomsatwar.war;
++
++import io.github.sirschrolli.kingdomsatwar.army.ArmyRoster;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonWar;
++import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++
++/**
++ * Wie sehr ein Spieler den Reichen Angst macht (seit 2.0): seine Siedlung, sein Heer, seine Drachen, eroberte Burgen, sein Rang als Held.
++ * Solange er klein ist, streitet jedes Reich für sich; wird er mächtig, leihen sie einander Truppen, sperren den Handel, setzen ein
++ * Kopfgeld aus – und zuletzt setzen sich ihre Herrscher an einen Tisch.
++ */
++public final class Threat {
++    /** Ab hier schicken befreundete Reiche einem Heerhaufen ein paar Leute mit. */
++    public static final int LEND = 35;
++    /** Ab hier sperren sie den Handel und setzen ein Kopfgeld aus. */
++    public static final int BOUNTY = 55;
++    /** Ab hier beraten die Herrscher einen gemeinsamen Krieg. */
++    public static final int COUNCIL = 70;
++    /** Ab hier zieht der Herrscher selbst mit in den Krieg. */
++    public static final int KING = 120;
++
++    private Threat() {}
++
++    /** Die Bedrohung in Punkten (0: niemand kennt ihn; über 100: ein Großkönig). */
++    public static int of(ServerLevel level, ServerPlayer player, Town town) {
++        double points = town.tier().ordinal() * 11.0 + Math.min(12.0, town.residents().size() * 0.5);
++        if (town.crowned()) {
++            points += 12.0;
++        }
++        points += Math.min(36.0, ArmyRoster.of(level.getServer()).count(player.getUUID()) * 1.2);
++        points += Math.min(24.0, DragonWar.warDragons(level, player.getUUID(), player.position(), 128.0).size() * 8.0);
++        points += Math.min(24.0, HeroLevel.of(player).level() * 0.5);
++        RealmState state = RealmState.of(level);
++        for (Realm realm : state.known()) {
++            if (state.isConquered(realm) && player.getUUID().equals(state.conqueror(realm))) {
++                points += realm.great() ? 18.0 : 9.0;
++            }
++        }
++        return (int) Math.round(points);
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCamp.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCamp.java
+new file mode 100644
+index 00000000..58f7730a
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCamp.java
+@@ -0,0 +1,308 @@
++package io.github.sirschrolli.kingdomsatwar.war;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
++import io.github.sirschrolli.kingdomsatwar.war.WarState.Placed;
++import io.github.sirschrolli.kingdomsatwar.war.WarState.War;
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.Iterator;
++import java.util.List;
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.Direction;
++import net.minecraft.core.particles.ParticleTypes;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.sounds.SoundEvents;
++import net.minecraft.sounds.SoundSource;
++import net.minecraft.tags.BlockTags;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.level.Level;
++import net.minecraft.world.level.block.BannerBlock;
++import net.minecraft.world.level.block.Block;
++import net.minecraft.world.level.block.Blocks;
++import net.minecraft.world.level.block.RotatedPillarBlock;
++import net.minecraft.world.level.block.StairBlock;
++import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
++import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.level.levelgen.Heightmap;
++import net.minecraft.world.phys.Vec3;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Das Heerlager vor der Siedlung (seit 2.0): eine Palisade, Zelte in den Farben der Verbündeten, ein großes Feuer und vier Stapel Vorräte.
++ * Jeder verbrannte oder zerschlagene Stapel kostet das Heer Leute; wer die Wachen schlägt und alle Vorräte vernichtet, hat den Krieg
++ * verhindert. Das Lager merkt sich, was vorher da war: Ist der Krieg vorbei und niemand mehr in der Nähe, sieht das Land wieder aus wie zuvor.
++ */
++final class WarCamp {
++    private static final int RADIUS = 14;
++    /** So viele Wachen hat das Lager. */
++    private static final int GUARDS = 16;
++
++    private WarCamp() {}
++
++    /** Ein ebener, freier Platz neunzig bis hundertzwanzig Blöcke vor der Siedlung, auf der Seite, von der sie kommen ({@code null}: keiner). */
++    static @Nullable BlockPos site(ServerLevel level, War war, Town town) {
++        int base = war.sides.isEmpty() ? 0 : war.sides.getFirst();
++        BlockPos best = null;
++        int flattest = 6;
++        for (double distance : new double[] {town.radius() + 42.0, town.radius() + 58.0, town.radius() + 30.0}) {
++            for (int off : new int[] {0, 15, -15, 30, -30, 45, -45, 65, -65, 90, -90}) {
++                double a = Math.toRadians(base + off);
++                BlockPos at = war.banner.offset((int) Math.round(Math.cos(a) * distance), 0, (int) Math.round(Math.sin(a) * distance));
++                int rough = roughness(level, at);
++                if (rough < flattest) {
++                    flattest = rough;
++                    best = top(level, at);
++                }
++                if (flattest <= 2) {
++                    return best;
++                }
++            }
++        }
++        return best;
++    }
++
++    /** Wie uneben der Platz ist (Unterschied zwischen höchstem und tiefstem Punkt; 99: ungeeignet). */
++    private static int roughness(ServerLevel level, BlockPos center) {
++        int low = Integer.MAX_VALUE;
++        int high = Integer.MIN_VALUE;
++        for (int x = -RADIUS; x <= RADIUS; x += 7) {
++            for (int z = -RADIUS; z <= RADIUS; z += 7) {
++                BlockPos at = center.offset(x, 0, z);
++                if (!level.isLoaded(at) || Towns.of(level.getServer()).at(Level.OVERWORLD, at) != null) {
++                    return 99;
++                }
++                BlockPos top = top(level, at);
++                BlockState ground = level.getBlockState(top.below());
++                if (!ground.is(BlockTags.DIRT) && !ground.is(BlockTags.SAND) && !ground.is(Blocks.SNOW_BLOCK) && !ground.is(Blocks.GRASS_BLOCK) && !ground.is(Blocks.GRAVEL)
++                        && !ground.is(BlockTags.TERRACOTTA) && !ground.is(BlockTags.BASE_STONE_OVERWORLD)) {
++                    return 99;
++                }
++                low = Math.min(low, top.getY());
++                high = Math.max(high, top.getY());
++            }
++        }
++        return high - low;
++    }
++
++    private static BlockPos top(ServerLevel level, BlockPos at) {
++        BlockPos.MutableBlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at).mutable();
++        // unter Baumstämme und Schneedecken: der Boden selbst
++        while (pos.getY() > level.getMinY() + 2 && (level.getBlockState(pos.below()).is(BlockTags.LOGS) || level.getBlockState(pos.below()).is(BlockTags.LEAVES)
++                || level.getBlockState(pos.below()).canBeReplaced())) {
++            pos.move(Direction.DOWN);
++        }
++        return pos.immutable();
++    }
++
++    /** Schlägt das Lager auf und stellt die Wachen auf. */
++    static void build(ServerLevel level, War war, BlockPos center) {
++        war.camp = center.immutable();
++        RandomSource random = level.getRandom();
++        double gate = Math.atan2(war.banner.getZ() - center.getZ(), war.banner.getX() - center.getX());
++        palisade(level, war, center, gate);
++        fire(level, war, center);
++        int tents = Math.max(4, war.allies.size() * 2);
++        for (int i = 0; i < tents; i++) {
++            double a = gate + Math.PI + (i - (tents - 1) * 0.5) * (Math.PI * 1.35 / tents);
++            BlockPos at = center.offset((int) Math.round(Math.cos(a) * 9.0), 0, (int) Math.round(Math.sin(a) * 9.0));
++            Realm realm = war.allies.get(i % war.allies.size());
++            tent(level, war, top(level, at), realm, i < war.allies.size());
++        }
++        for (int i = 0; i < 4; i++) {
++            double a = gate + Math.PI * 0.5 + i * Math.PI / 3.0 + 0.3;
++            supplies(level, war, top(level, center.offset((int) Math.round(Math.cos(a) * 5.4), 0, (int) Math.round(Math.sin(a) * 5.4))), i);
++        }
++        for (int i = 0; i < war.allies.size(); i++) {
++            double a = gate + (i - (war.allies.size() - 1) * 0.5) * 0.5;
++            standard(level, war, top(level, center.offset((int) Math.round(Math.cos(a) * 11.0), 0, (int) Math.round(Math.sin(a) * 11.0))), war.allies.get(i), gate);
++        }
++        // die Wachen: zwei am Tor, die anderen gehen um
++        List<WarriorRole> roles = Muster.troop(war.leader(), GUARDS, 2, WarLessons.of(level, war.player), random);
++        for (int i = 0; i < roles.size(); i++) {
++            double a = i < 3 ? gate + (i - 1) * 0.16 : random.nextDouble() * Math.PI * 2.0;
++            double r = i < 3 ? 12.0 : 3.5 + random.nextDouble() * 7.0;
++            BlockPos spot = WarPlans.ground(level, center.offset((int) Math.round(Math.cos(a) * r), 0, (int) Math.round(Math.sin(a) * r)));
++            RealmWarriorEntity man = WarPlans.muster(level, war, roles.get(i).mounted() ? WarriorRole.HALBERDIER : roles.get(i), war.allies.get(i % war.allies.size()),
++                    spot == null ? center.above() : spot);
++            if (man != null) {
++                man.setRaidGoal(man.blockPosition());
++            }
++        }
++        KingdomsAtWar.LOGGER.info("Heerlager bei {} mit {} Zelten und {} Wachen", center.toShortString(), tents, war.men.size());
++    }
++
++    /** Setzt einen Block und merkt sich, was vorher da war. Was jemand gebaut hat (oder Truhen und dergleichen), bleibt unberührt. */
++    private static boolean put(ServerLevel level, War war, BlockPos pos, BlockState state) {
++        BlockState before = level.getBlockState(pos);
++        if (before == state || before.hasBlockEntity() || !before.canBeReplaced() && !before.is(BlockTags.LEAVES) && !before.is(BlockTags.LOGS) && !before.is(BlockTags.FLOWERS)) {
++            return false;
++        }
++        war.blocks.add(new Placed(pos.immutable(), before, state));
++        level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
++        return true;
++    }
++
++    private static void palisade(ServerLevel level, War war, BlockPos center, double gate) {
++        int posts = 84;
++        BlockPos last = BlockPos.ZERO;
++        for (int i = 0; i < posts; i++) {
++            double a = Math.PI * 2.0 * i / posts;
++            double off = Math.abs(Math.atan2(Math.sin(a - gate), Math.cos(a - gate)));
++            if (off < 0.17) {
++                continue;                                                                   // das Tor
++            }
++            BlockPos at = top(level, center.offset((int) Math.round(Math.cos(a) * RADIUS), 0, (int) Math.round(Math.sin(a) * RADIUS)));
++            if (at.getX() == last.getX() && at.getZ() == last.getZ()) {
++                continue;
++            }
++            last = at;
++            boolean tall = i % 6 == 0 || off < 0.26;
++            put(level, war, at, Blocks.SPRUCE_LOG.defaultBlockState());
++            put(level, war, at.above(), Blocks.SPRUCE_LOG.defaultBlockState());
++            if (tall) {
++                put(level, war, at.above(2), Blocks.SPRUCE_LOG.defaultBlockState());
++                put(level, war, at.above(3), i % 12 == 0 || off < 0.26 ? Blocks.LANTERN.defaultBlockState() : Blocks.SPRUCE_FENCE.defaultBlockState());
++            } else {
++                put(level, war, at.above(2), Blocks.SPRUCE_FENCE.defaultBlockState());
++            }
++        }
++    }
++
++    private static void fire(ServerLevel level, War war, BlockPos center) {
++        put(level, war, center, Blocks.CAMPFIRE.defaultBlockState());
++        for (Direction side : Direction.Plane.HORIZONTAL) {
++            BlockPos seat = top(level, center.relative(side, 3));
++            Direction along = side.getClockWise();
++            for (int i = -1; i <= 1; i++) {
++                put(level, war, top(level, seat.relative(along, i)), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, along.getAxis()));
++            }
++        }
++    }
++
++    /** Ein Zelt aus Wolle in den Farben des Reichs: groß mit vier Pfosten für die Herren, sonst ein einfaches Satteldach. */
++    private static void tent(ServerLevel level, War war, BlockPos at, Realm realm, boolean grand) {
++        BlockState field = Blocks.WOOL.pick(realm.field()).defaultBlockState();
++        BlockState charge = Blocks.WOOL.pick(realm.charge()).defaultBlockState();
++        if (grand) {
++            for (int x = -2; x <= 2; x++) {
++                for (int z = -2; z <= 2; z++) {
++                    int edge = Math.max(Math.abs(x), Math.abs(z));
++                    BlockState cloth = (x + z & 1) == 0 ? field : charge;
++                    if (edge == 2) {
++                        boolean corner = Math.abs(x) == 2 && Math.abs(z) == 2;
++                        for (int y = 0; y < 3; y++) {
++                            if (corner) {
++                                put(level, war, at.offset(x, y, z), Blocks.SPRUCE_FENCE.defaultBlockState());
++                            } else if (!(z == 0 && x != 0 || x == 0 && z != 0) || y == 2) {
++                                put(level, war, at.offset(x, y, z), y == 2 ? charge : field);
++                            }
++                        }
++                        put(level, war, at.offset(x, 3, z), cloth);
++                    } else if (edge == 1) {
++                        put(level, war, at.offset(x, 4, z), cloth);
++                        put(level, war, at.offset(x, 0, z), Blocks.CARPET.pick(realm.field()).defaultBlockState());
++                    } else {
++                        put(level, war, at.offset(x, 5, z), field);
++                        put(level, war, at.offset(x, 6, z), Blocks.SPRUCE_FENCE.defaultBlockState());
++                    }
++                }
++            }
++            return;
++        }
++        for (int z = -2; z <= 2; z++) {
++            put(level, war, at.offset(-2, 0, z), field);
++            put(level, war, at.offset(2, 0, z), field);
++            put(level, war, at.offset(-1, 1, z), z % 2 == 0 ? field : charge);
++            put(level, war, at.offset(1, 1, z), z % 2 == 0 ? field : charge);
++            put(level, war, at.offset(0, 2, z), field);
++        }
++        put(level, war, at.offset(-1, 0, 1), Blocks.HAY_BLOCK.defaultBlockState());
++        put(level, war, at.offset(1, 0, -1), Blocks.BARREL.defaultBlockState());
++    }
++
++    /** Ein Stapel Vorräte: ein Fass zwischen Heuballen. Fehlt das Fass, ist er verloren. */
++    private static void supplies(ServerLevel level, War war, BlockPos at, int number) {
++        put(level, war, at.east(), Blocks.HAY_BLOCK.defaultBlockState());
++        put(level, war, at.south(), Blocks.HAY_BLOCK.defaultBlockState());
++        put(level, war, at.west(), Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.EAST));
++        if (put(level, war, at, Blocks.BARREL.defaultBlockState())) {
++            put(level, war, at.above(), Blocks.HAY_BLOCK.defaultBlockState());
++            war.supplies.add(at.immutable());
++            if (level.getBlockEntity(at) instanceof RandomizableContainerBlockEntity barrel) {
++                barrel.setLootTable(io.github.sirschrolli.kingdomsatwar.registry.ModLootTables.REALM_STORES, level.getSeed() ^ at.asLong() ^ number);
++            }
++        }
++    }
++
++    /** Eine Stange mit dem Banner des Reichs. */
++    private static void standard(ServerLevel level, War war, BlockPos at, Realm realm, double gate) {
++        for (int y = 0; y < 3; y++) {
++            put(level, war, at.above(y), Blocks.SPRUCE_FENCE.defaultBlockState());
++        }
++        float yaw = (float) Math.toDegrees(gate) - 90.0f;
++        BlockPos top = at.above(3);
++        if (put(level, war, top, realm.standingBanner().defaultBlockState().setValue(BannerBlock.ROTATION, net.minecraft.world.level.block.state.properties.RotationSegment.convertToSegment(yaw)))) {
++            RealmVillages.paint(level, top, realm.banner(level.registryAccess()));
++        }
++    }
++
++    /** Sieht nach den Vorräten: Wie viele Stapel sind seit dem letzten Mal verloren gegangen? */
++    static int burnt(ServerLevel level, War war) {
++        int lost = 0;
++        for (Iterator<BlockPos> it = war.supplies.iterator(); it.hasNext();) {
++            BlockPos at = it.next();
++            if (level.isLoaded(at) && !level.getBlockState(at).is(Blocks.BARREL)) {
++                it.remove();
++                lost++;
++                level.sendParticles(ParticleTypes.LARGE_SMOKE, at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5, 30, 0.5, 0.6, 0.5, 0.03);
++                level.playSound(null, at, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1.0f, 0.7f);
++            }
++        }
++        return lost;
++    }
++
++    /** Der Krieg ist vorbei: Das Lager wird abgebrochen, sobald niemand mehr in der Nähe ist ({@link #restore}). */
++    static void strike(ServerLevel level, War war) {
++        if (!war.blocks.isEmpty()) {
++            List<Placed> back = new ArrayList<>(war.blocks);
++            Collections.reverse(back);
++            WarPlans.state(level).ruins.addAll(back);
++            war.blocks.clear();
++        }
++        war.camp = null;
++        war.supplies.clear();
++    }
++
++    /** Stellt das Land wieder her, wo gerade niemand hinsieht. Was jemand inzwischen verändert hat, bleibt. */
++    static void restore(ServerLevel level) {
++        List<Placed> ruins = WarPlans.state(level).ruins;
++        if (ruins.isEmpty()) {
++            return;
++        }
++        boolean changed = false;
++        int budget = 400;
++        for (Iterator<Placed> it = ruins.iterator(); it.hasNext() && budget > 0;) {
++            Placed placed = it.next();
++            if (!level.isLoaded(placed.pos()) || !WarPlans.near(level, placed.pos(), 40.0).isEmpty()) {
++                continue;
++            }
++            budget--;
++            BlockState now = level.getBlockState(placed.pos());
++            if (now.is(placed.now().getBlock())) {
++                level.setBlock(placed.pos(), placed.before(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
++            }
++            it.remove();
++            changed = true;
++        }
++        if (changed) {
++            WarPlans.save(level);
++        }
++    }
++
++    static Vec3 middle(BlockPos pos) {
++        return Vec3.atCenterOf(pos);
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCouncil.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCouncil.java
+new file mode 100644
+index 00000000..448e5ce1
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCouncil.java
+@@ -0,0 +1,207 @@
++package io.github.sirschrolli.kingdomsatwar.war;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity;
++import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
++import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
++import io.github.sirschrolli.kingdomsatwar.war.WarState.Stage;
++import io.github.sirschrolli.kingdomsatwar.war.WarState.War;
++import io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece;
++import java.util.ArrayList;
++import java.util.List;
++import net.minecraft.ChatFormatting;
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.Direction;
++import net.minecraft.network.chat.Component;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.sounds.SoundSource;
++import net.minecraft.util.Mth;
++import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.level.ChunkPos;
++import net.minecraft.world.level.Level;
++import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.Vec3;
++import net.neoforged.bus.api.SubscribeEvent;
++import net.neoforged.fml.common.EventBusSubscriber;
++import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
++import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Der Rat der Herrscher (seit 2.0): Vom Mittag bis zum Abend des verabredeten Tages stehen die Verbündeten im Thronsaal des Anführers
++ * beisammen und beraten, wie sie den Spieler loswerden. Wer sich hineinschleicht (in den Farben des Reichs, siehe {@link Disguise}) und
++ * eine halbe Minute zuhört, kennt danach ihren Plan. Wer entdeckt wird oder zuschlägt, sprengt den Rat: Ein Verbündeter springt ab.
++ */
++@EventBusSubscriber(modid = KingdomsAtWar.MODID)
++final class WarCouncil {
++    /** Die Gäste sind so gekennzeichnet; sie kämpfen nicht und verschwinden nach dem Rat. */
++    static final String GUEST = "kaw_council";
++    /** So lange (Ticks) beraten sie. */
++    private static final long WINDOW = 8000L;
++    /** So nah muss man sein, um etwas zu verstehen, und so lange (Sekunden) zuhören. */
++    private static final double EARSHOT = 15.0;
++    static final int LISTEN = 30;
++    private static final int LINES = 8;
++
++    private WarCouncil() {}
++
++    /** Wo sie sich treffen, so gut man es weiß. */
++    static Component where(ServerLevel level, War war, ServerPlayer player) {
++        ChunkPos seat = RealmWar.seatChunk(level.getServer().overworld(), war.leader());
++        if (seat == null) {
++            return Component.translatable("war.kingdomsatwar.council.somewhere", war.leader().shortName());
++        }
++        int dx = seat.getMiddleBlockX() - player.getBlockX();
++        int dz = seat.getMiddleBlockZ() - player.getBlockZ();
++        return Component.translatable("war.kingdomsatwar.council.where", war.leader().shortName(), (int) Math.round(Math.sqrt((double) dx * dx + (double) dz * dz) / 10.0) * 10,
++                Reign.compass(dx, dz), seat.getMiddleBlockX(), seat.getMiddleBlockZ());
++    }
++
++    static void tick(ServerLevel level, War war) {
++        long now = level.getGameTime();
++        if (now < war.due - WINDOW || war.disturbed) {
++            return;
++        }
++        RealmCastlePiece piece = RealmWar.castle(level, war.leader());
++        if (piece == null) {
++            return;
++        }
++        BlockPos throne = piece.world(piece.plan().throne());
++        List<ServerPlayer> players = WarPlans.near(level, throne, 80.0);
++        if (players.isEmpty() || !level.isPositionEntityTicking(throne)) {
++            return;
++        }
++        Vec3 table = Vec3.atBottomCenterOf(throne).add(Vec3.atLowerCornerOf(piece.rotation().rotate(Direction.SOUTH).getUnitVec3i()).scale(4.5));
++        List<RealmLordEntity> guests = guests(level, throne);
++        if (guests.isEmpty()) {
++            guests = assemble(level, war, piece, throne, table);
++            if (guests.isEmpty()) {
++                return;
++            }
++        }
++        // entdeckt?
++        for (RealmWarriorEntity man : level.getEntitiesOfClass(RealmWarriorEntity.class, new AABB(throne).inflate(44.0, 20.0, 44.0), w -> w.isAlive() && w.getTarget() instanceof ServerPlayer)) {
++            if (man.getTarget() instanceof ServerPlayer player && player.distanceToSqr(table) < 40.0 * 40.0) {
++                disturb(level, war, player);
++                return;
++            }
++        }
++        if (now % 80 < 20) {
++            RealmLordEntity speaker = guests.get(level.getRandom().nextInt(guests.size()));
++            speaker.perform(level.getRandom().nextBoolean() && speaker.look().moves().has("befehl") ? "befehl" : "droht");
++            int line = 1 + (int) (now / 80 % LINES);
++            for (ServerPlayer player : players) {
++                if (player.distanceToSqr(table) < EARSHOT * EARSHOT) {
++                    player.sendSystemMessage(Component.translatable("war.kingdomsatwar.council.line", speaker.rulerName(),
++                            Component.translatable("war.kingdomsatwar.council.line." + line, player.getDisplayName())), true);
++                }
++            }
++        }
++        for (ServerPlayer player : players) {
++            if (player.distanceToSqr(table) < EARSHOT * EARSHOT && (war.known & War.HEARD) == 0 && ++war.heard >= LISTEN) {
++                war.known |= War.HEARD;
++                player.sendSystemMessage(Component.translatable("war.kingdomsatwar.council.heard").withStyle(ChatFormatting.GREEN));
++                player.sendSystemMessage(WarPlans.details(level, war).withStyle(ChatFormatting.GOLD));
++                Achievements.grant(player, "kingdoms/war_council");
++                WarPlans.save(level);
++            }
++        }
++    }
++
++    static List<RealmLordEntity> guests(ServerLevel level, BlockPos throne) {
++        return level.getEntitiesOfClass(RealmLordEntity.class, new AABB(throne).inflate(28.0, 14.0, 28.0), lord -> lord.isAlive() && lord.entityTags().contains(GUEST));
++    }
++
++    /** Die Gäste treffen ein: im Halbkreis vor dem Thron, einander zugewandt. */
++    private static List<RealmLordEntity> assemble(ServerLevel level, War war, RealmCastlePiece piece, BlockPos throne, Vec3 table) {
++        List<RealmLordEntity> out = new ArrayList<>();
++        for (int i = 1; i < war.allies.size(); i++) {
++            if (!(ModEntities.REALM_WARRIORS.get(WarriorRole.LORD).get().create(level, EntitySpawnReason.EVENT) instanceof RealmLordEntity lord)) {
++                continue;
++            }
++            Realm realm = war.allies.get(i);
++            RealmState.Throne seat = RealmState.of(level).throne(realm);
++            double a = (i - war.allies.size() * 0.5) * 1.1;
++            Vec3 forward = Vec3.atLowerCornerOf(piece.rotation().rotate(Direction.SOUTH).getUnitVec3i());
++            Vec3 side = new Vec3(-forward.z, 0.0, forward.x);
++            Vec3 at = table.add(side.scale(Math.sin(a) * 2.6)).add(forward.scale(Math.cos(a) * 1.4));
++            lord.setRealm(realm);
++            lord.setHead(seat.reign, seat.grudge);
++            float yaw = (float) (Mth.atan2(throne.getZ() + 0.5 - at.z, throne.getX() + 0.5 - at.x) * Mth.RAD_TO_DEG) - 90.0f;
++            lord.snapTo(at.x, throne.getY(), at.z, yaw, 0.0f);
++            lord.setYBodyRot(yaw);
++            lord.setYHeadRot(yaw);
++            lord.addTag(GUEST);
++            lord.setNoAi(true);
++            lord.setPersistenceRequired();
++            level.addFreshEntity(lord);
++            out.add(lord);
++        }
++        if (!out.isEmpty()) {
++            KingdomsAtWar.LOGGER.info("Der Rat der Herrscher tagt bei {}: {} Gäste", war.leader().id(), out.size());
++        }
++        return out;
++    }
++
++    /** Der Rat ist geplatzt: Die Gäste eilen davon, einer traut dem Bündnis nicht mehr, und der Krieg verschiebt sich um einen Tag. */
++    static void disturb(ServerLevel level, War war, @Nullable ServerPlayer player) {
++        if (war.disturbed || war.stage != Stage.COUNCIL) {
++            return;
++        }
++        adjourn(level, war);
++        war.disturbed = true;
++        war.due += 24000L;
++        Component gone = null;
++        if (war.allies.size() > 1) {
++            gone = war.allies.removeLast().displayName();
++        }
++        war.total = Math.max(90, Math.round(war.total * 0.75f));
++        WarPlans.tell(level, war, gone == null ? Component.translatable("war.kingdomsatwar.council.disturbed").withStyle(ChatFormatting.GREEN)
++                : Component.translatable("war.kingdomsatwar.council.disturbed.leaves", gone).withStyle(ChatFormatting.GREEN));
++        if (player != null) {
++            Achievements.grant(player, "kingdoms/war_council");
++            level.playSound(null, player.blockPosition(), ModSounds.SOLDIER_WARCRY.get(), SoundSource.HOSTILE, 1.5f, 0.7f);
++        }
++        WarPlans.save(level);
++    }
++
++    /** Die Gäste gehen nach Hause (falls ihre Halle geladen ist; sonst verschwinden sie beim nächsten Laden). */
++    static void adjourn(ServerLevel level, War war) {
++        RealmCastlePiece piece = RealmWar.castle(level, war.leader());
++        if (piece == null) {
++            return;
++        }
++        for (RealmLordEntity guest : guests(level, piece.world(piece.plan().throne()))) {
++            WarPlans.puff(level, guest.position());
++            guest.discard();
++        }
++    }
++
++    /** Wer die Hand gegen einen Gast erhebt, sprengt den Rat (die Gäste selbst sind unverletzlich – sie lassen sich nicht wehrlos töten). */
++    @SubscribeEvent
++    static void onDamage(LivingIncomingDamageEvent event) {
++        if (event.getEntity() instanceof RealmLordEntity lord && lord.level() instanceof ServerLevel level && lord.entityTags().contains(GUEST)) {
++            event.setCanceled(true);
++            if (event.getSource().getEntity() instanceof ServerPlayer player) {
++                for (War war : WarPlans.state(level).wars()) {
++                    if (war.stage == Stage.COUNCIL && war.allies.contains(lord.realm())) {
++                        disturb(level, war, player);
++                        return;
++                    }
++                }
++            }
++        }
++    }
++
++    /** Ein Gast, dessen Rat längst vorbei ist (seine Burg war beim Ende nicht geladen). */
++    @SubscribeEvent
++    static void onJoin(EntityJoinLevelEvent event) {
++        if (event.loadedFromDisk() && event.getEntity() instanceof RealmLordEntity lord && lord.entityTags().contains(GUEST) && event.getLevel() instanceof ServerLevel level
++                && level.dimension() == Level.OVERWORLD && WarPlans.state(level).wars().stream().noneMatch(war -> war.stage == Stage.COUNCIL)) {
++            event.setCanceled(true);
++        }
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarLessons.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarLessons.java
 new file mode 100644
 index 00000000..16c1aa0d
@@ -440,6 +2363,1292 @@ index 00000000..16c1aa0d
 +        return Mth.clamp(lesson.arrows() + lesson.blades() + lesson.dragons() + lesson.magic(), 0.0f, 1.0f);
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java
+new file mode 100644
+index 00000000..05bbbbb4
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java
+@@ -0,0 +1,994 @@
++package io.github.sirschrolli.kingdomsatwar.war;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
++import io.github.sirschrolli.kingdomsatwar.config.ModServerConfig;
++import io.github.sirschrolli.kingdomsatwar.economy.Coin;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
++import io.github.sirschrolli.kingdomsatwar.economy.town.TownStorage;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopFighter;
++import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
++import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
++import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
++import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
++import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
++import io.github.sirschrolli.kingdomsatwar.war.WarState.Stage;
++import io.github.sirschrolli.kingdomsatwar.war.WarState.War;
++import java.util.ArrayList;
++import java.util.Comparator;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.UUID;
++import net.minecraft.ChatFormatting;
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.component.DataComponents;
++import net.minecraft.core.particles.ParticleTypes;
++import net.minecraft.network.chat.Component;
++import net.minecraft.network.chat.MutableComponent;
++import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
++import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
++import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
++import net.minecraft.server.level.ServerBossEvent;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.server.network.Filterable;
++import net.minecraft.sounds.SoundEvents;
++import net.minecraft.sounds.SoundSource;
++import net.minecraft.util.Mth;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.BossEvent;
++import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.entity.item.ItemEntity;
++import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.Items;
++import net.minecraft.world.item.component.WrittenBookContent;
++import net.minecraft.world.level.Level;
++import net.minecraft.world.level.levelgen.Heightmap;
++import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.Vec3;
++import net.neoforged.bus.api.SubscribeEvent;
++import net.neoforged.fml.common.EventBusSubscriber;
++import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
++import net.neoforged.neoforge.event.tick.LevelTickEvent;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Geplante Kriege (seit 2.0): Wird ein Spieler den Reichen zu mächtig ({@link Threat}), verbünden sie sich. Ihre Herrscher treffen sich zum
++ * Rat ({@link WarCouncil}: man kann ihn belauschen oder stören), schicken Späher vor die Siedlung, schlagen in der Nacht davor ein
++ * Heerlager auf ({@link WarCamp}: man kann es überfallen und die Vorräte verbrennen) und greifen im Morgengrauen an – mit mehr als
++ * hundertfünfzig Kriegern, in Wellen, aus mehreren Richtungen. Läuft es schlecht, ziehen sie sich zurück, sammeln sich und kommen mit
++ * einem neuen Plan wieder. Steht am Banner niemand mehr, plündern sie die Siedlung.
++ */
++@EventBusSubscriber(modid = KingdomsAtWar.MODID)
++public final class WarPlans {
++    private static final long DAY = 24000L;
++    /** So viele Krieger stehen höchstens zugleich im Feld (weniger, wenn der Server nicht mitkommt). */
++    public static final int FIELD = 72;
++    private static final int FIELD_SLOW = 40;
++    /** So viele Leute hat eine Kolonne – jede kommt aus einer Richtung und hat ihren Hauptmann. */
++    public static final int COLUMN = 14;
++    /** So stark ist das kleinste Heer und das größte. */
++    public static final int LEAST = 150;
++    public static final int MOST = 240;
++    /** So nah am Banner muss der Spieler sein, damit Späher, Heer und Angriff kommen. */
++    private static final double PRESENT = 128.0;
++    private static final double BAR_RANGE = 176.0;
++    /** So lange (Ticks) sammeln sie sich nach einem Rückzug. */
++    private static final int REGROUP = 2600;
++    /** So lange muss das Banner unverteidigt sein, bis sie plündern. */
++    private static final int PLUNDER = 500;
++    /** So lange wartet das Heer auf einen Spieler, der nicht da ist. */
++    private static final long PATIENCE = DAY * 6;
++    /** So lange haben die Reiche nach einem Krieg genug. */
++    private static final long PEACE_WON = DAY * 14;
++    private static final long PEACE_LOST = DAY * 10;
++
++    /** Laufende Leisten (nicht gespeichert). */
++    private static final Map<UUID, ServerBossEvent> BARS = new HashMap<>();
++
++    private WarPlans() {}
++
++    // =====================================================================================
++    // Daten
++    // =====================================================================================
++
++    public static WarState state(ServerLevel level) {
++        return level.getServer().overworld().getData(ModAttachments.WARS);
++    }
++
++    static void save(ServerLevel level) {
++        ServerLevel overworld = level.getServer().overworld();
++        overworld.setData(ModAttachments.WARS, state(level));
++    }
++
++    public static @Nullable War byId(ServerLevel level, UUID id) {
++        for (War war : state(level).wars) {
++            if (war.id.equals(id)) {
++                return war;
++            }
++        }
++        return null;
++    }
++
++    /** Der geplante Krieg gegen diese Siedlung (oder keiner). */
++    public static @Nullable War against(ServerLevel level, UUID town) {
++        for (War war : state(level).wars) {
++            if (war.town.equals(town)) {
++                return war;
++            }
++        }
++        return null;
++    }
++
++    /** Ist der Herrscher dieses Reichs gerade selbst im Feld? */
++    static boolean led(ServerLevel level, Realm realm) {
++        for (War war : state(level).wars) {
++            if (war.kingOut && war.leader() == realm) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /** Ziehen Krieger mit dieser Kennung noch in einem Krieg? */
++    public static boolean underway(ServerLevel level, UUID id) {
++        return byId(level, id) != null;
++    }
++
++    /** Gegen wen dieser Heerhaufen oder dieser Krieg zieht ({@code null}: gegen niemanden mehr). */
++    public static @Nullable UUID quarry(ServerLevel level, UUID raid) {
++        War war = byId(level, raid);
++        if (war != null) {
++            return war.player;
++        }
++        for (RealmRaids.Raid other : RealmRaids.state(level).raids()) {
++            if (other.id().equals(raid)) {
++                return other.player;
++            }
++        }
++        return null;
++    }
++
++    /** Sperrt dieses Reich dem Spieler den Handel (es hat sich mit anderen gegen ihn verbündet)? */
++    public static boolean blockaded(ServerLevel level, Realm realm, UUID player) {
++        for (War war : state(level).wars) {
++            if (war.player.equals(player) && war.stage != Stage.COUNCIL && war.allies.contains(realm)) {
++                return true;
++            }
++        }
++        return state(level).bountyUntil.getOrDefault(player, 0L) > level.getGameTime() && RealmState.of(level).atWar(realm, player);
++    }
++
++    // =====================================================================================
++    // Jede Sekunde, jede Minute
++    // =====================================================================================
++
++    @SubscribeEvent
++    static void onLevelTick(LevelTickEvent.Post event) {
++        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) {
++            return;
++        }
++        long now = level.getGameTime();
++        if (now % 20 == 3) {
++            tick(level);
++        }
++        if (now % 1200 == 7 && ModServerConfig.REALM_RAIDS.get()) {
++            brew(level);
++        }
++        if (now % 100 == 17) {
++            WarCamp.restore(level);
++        }
++        if (now % 200 == 11 && ModServerConfig.REALM_RAIDS.get()) {
++            BountyHunters.tick(level);
++        }
++    }
++
++    /** So viele Ticks sind es bis zur nächsten Tageszeit {@code clock} (0 = Sonnenaufgang). */
++    static long until(ServerLevel level, long clock) {
++        return Math.floorMod(clock - level.getOverworldClockTime(), DAY);
++    }
++
++    static long clock(ServerLevel level) {
++        return Math.floorMod(level.getOverworldClockTime(), DAY);
++    }
++
++    /** Die Reiche, die mit dem Spieler im Krieg liegen und noch einen Herrscher auf dem Thron haben. */
++    static List<Realm> hostile(ServerLevel level, UUID player) {
++        RealmState realms = RealmState.of(level);
++        List<Realm> out = new ArrayList<>();
++        for (Realm realm : realms.wars(player)) {
++            if (!realms.isConquered(realm) && !realms.isLordFallen(realm) && realms.throne(realm).fate != RealmState.Fate.CAPTIVE) {
++                out.add(realm);
++            }
++        }
++        return out;
++    }
++
++    /** Braut sich etwas zusammen? Für jeden Spieler mit einer Siedlung. */
++    private static void brew(ServerLevel level) {
++        WarState state = state(level);
++        long now = level.getGameTime();
++        for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
++            Town town = Towns.of(level.getServer()).byOwner(player.getUUID());
++            if (player.isSpectator() || town == null || !town.hasBanner() || town.dimension() != Level.OVERWORLD || against(level, town.id()) != null) {
++                continue;
++            }
++            List<Realm> hostile = hostile(level, player.getUUID());
++            if (hostile.isEmpty()) {
++                continue;
++            }
++            int threat = Threat.of(level, player, town);
++            if (threat >= Threat.BOUNTY && state.bountyUntil.getOrDefault(player.getUUID(), 0L) < now) {
++                BountyHunters.post(level, player, hostile, threat);
++            }
++            if (threat < Threat.COUNCIL) {
++                continue;
++            }
++            Long quiet = state.quietUntil.get(player.getUUID());
++            if (quiet == null) {
++                state.quietUntil.put(player.getUUID(), now + DAY);                             // sie merken es, aber sie brauchen eine Weile
++                save(level);
++            } else if (now >= quiet) {
++                call(level, player, town, threat);
++                return;
++            }
++        }
++    }
++
++    // =====================================================================================
++    // Der Rat wird einberufen
++    // =====================================================================================
++
++    /** Die Herrscher verabreden sich: Das mächtigste verfeindete Reich lädt ein, die anderen kommen dazu. */
++    public static @Nullable War call(ServerLevel level, ServerPlayer player, Town town, int threat) {
++        List<Realm> hostile = hostile(level, player.getUUID());
++        if (hostile.isEmpty()) {
++            return null;
++        }
++        hostile.sort(Comparator.comparingInt((Realm realm) -> realm.great() ? 1 : 0).thenComparingInt(realm -> realm.kind().ordinal()).reversed());
++        int count = threat >= 140 ? 4 : threat >= 100 ? 3 : 2;
++        List<Realm> allies = new ArrayList<>(List.of(hostile.getFirst()));
++        for (Realm realm : hostile) {
++            if (allies.size() < count && !allies.contains(realm)) {
++                allies.add(realm);
++            }
++        }
++        // die Nachbarn: wer nichts mit ihm abgemacht hat, lässt sich überreden
++        RealmState realms = RealmState.of(level);
++        List<RealmMap.Site> near = new ArrayList<>(RealmMap.around(level, town.banner(), 2));
++        near.sort(Comparator.comparingDouble(site -> town.banner().distToCenterSqr(site.x(), town.banner().getY(), site.z())));
++        for (RealmMap.Site site : near) {
++            Realm realm = site.realm();
++            RealmState.Pact pact = realms.pactIfPresent(realm, player.getUUID());
++            boolean bound = pact != null && (pact.treaty() != RealmState.Treaty.NONE || pact.tributary());
++            if (allies.size() < count && !allies.contains(realm) && !bound && !realms.isConquered(realm) && !realms.isLordFallen(realm)) {
++                allies.add(realm);
++            }
++        }
++        War war = new War(UUID.randomUUID(), player.getUUID(), town.id(), town.banner(), allies);
++        long now = level.getGameTime();
++        war.since = now;
++        war.due = now + until(level, 14000L) + DAY;
++        war.king = threat >= Threat.KING;
++        plan(level, war);
++        war.total = Mth.clamp(LEAST + (allies.size() - 2) * 16 + (threat - Threat.COUNCIL) / 2, LEAST, MOST);
++        state(level).wars.add(war);
++        save(level);
++        Component where = WarCouncil.where(level, war, player);
++        player.sendSystemMessage(Component.translatable("war.kingdomsatwar.council.rumour", names(allies), where).withStyle(ChatFormatting.GOLD));
++        player.sendSystemMessage(Component.translatable("war.kingdomsatwar.council.hint").withStyle(ChatFormatting.YELLOW));
++        player.level().playSound(null, player.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 0.5f, 0.7f);
++        KingdomsAtWar.LOGGER.info("Rat der Herrscher gegen {} ({}): {} – {} Krieger, Bedrohung {}", player.getScoreboardName(), town.name(), allies.stream().map(Realm::id).toList(),
++                war.total, threat);
++        return war;
++    }
++
++    /** „Eisenmark, Rabenstein und Dornfels“. */
++    static MutableComponent names(List<Realm> realms) {
++        MutableComponent out = Component.empty();
++        for (int i = 0; i < realms.size(); i++) {
++            if (i > 0) {
++                out.append(i == realms.size() - 1 ? Component.translatable("war.kingdomsatwar.and") : Component.literal(", "));
++            }
++            out.append(realms.get(i).shortName());
++        }
++        return out;
++    }
++
++    // =====================================================================================
++    // Jede Sekunde
++    // =====================================================================================
++
++    private static void tick(ServerLevel level) {
++        WarState state = state(level);
++        if (state.wars.isEmpty()) {
++            if (!BARS.isEmpty()) {
++                BARS.values().forEach(ServerBossEvent::removeAllPlayers);
++                BARS.clear();
++            }
++            return;
++        }
++        for (War war : List.copyOf(state.wars)) {
++            Town town = Towns.of(level.getServer()).byId(war.town);
++            if (town == null || !town.hasBanner() || war.allies.isEmpty()) {
++                cancel(level, war);
++                continue;
++            }
++            switch (war.stage) {
++                case COUNCIL -> council(level, war);
++                case SCOUTS -> scouts(level, war, town);
++                case CAMP -> camp(level, war, town);
++                case ASSAULT -> assault(level, war, town);
++                case REGROUP -> regroup(level, war, town);
++            }
++        }
++    }
++
++    /** Der Spieler (oder wer mit ihm regiert), wenn er bei seiner Siedlung ist. */
++    static @Nullable ServerPlayer present(ServerLevel level, War war, double range) {
++        Town town = Towns.of(level.getServer()).byId(war.town);
++        for (ServerPlayer player : level.players()) {
++            if (!player.isSpectator() && player.isAlive() && (player.getUUID().equals(war.player) || town != null && town.mayManage(player.getUUID()))
++                    && player.distanceToSqr(Vec3.atCenterOf(war.banner)) < range * range) {
++                return player;
++            }
++        }
++        return null;
++    }
++
++    private static void council(ServerLevel level, War war) {
++        WarCouncil.tick(level, war);
++        if (level.getGameTime() < war.due || !state(level).wars.contains(war)) {
++            return;
++        }
++        // sie sind sich einig
++        WarCouncil.adjourn(level, war);
++        long now = level.getGameTime();
++        war.stage = Stage.SCOUTS;
++        war.since = now;
++        war.due = now + until(level, 11800L) + (until(level, 11800L) < 8000L ? DAY : 0L);
++        for (Realm realm : war.allies) {
++            Diplomacy.war(level, realm, war.player);
++        }
++        tell(level, war, Component.translatable("war.kingdomsatwar.declared", names(war.allies)).withStyle(ChatFormatting.RED));
++        if ((war.known & War.HEARD) != 0) {
++            tell(level, war, details(level, war).withStyle(ChatFormatting.GOLD));
++        }
++        save(level);
++    }
++
++    /** Aus welchen Richtungen: die erste von der Burg des Anführers her, die anderen über die Flanken. */
++    private static void plan(ServerLevel level, War war) {
++        RandomSource random = level.getRandom();
++        BlockPos castle = RealmState.of(level).castle(war.leader());
++        if (castle == null) {
++            castle = RealmLocator.approximateCenter(level, war.leader());
++        }
++        int base = castle != null ? (int) Math.round(Math.toDegrees(Math.atan2(castle.getZ() - war.banner.getZ(), castle.getX() - war.banner.getX()))) : random.nextInt(360);
++        base += war.attempt * (60 + random.nextInt(60));
++        int count = Mth.clamp(war.allies.size() + (war.attempt > 0 ? 1 : 0), 2, 4);
++        war.sides.clear();
++        int step = count == 2 ? 100 + random.nextInt(60) : 360 / count;
++        for (int i = 0; i < count; i++) {
++            war.sides.add(Math.floorMod(base + i * step, 360));
++        }
++    }
++
++    /** Was der Plan verrät: wie viele, woher, wann. */
++    static MutableComponent details(ServerLevel level, War war) {
++        MutableComponent from = Component.empty();
++        for (int i = 0; i < war.sides.size(); i++) {
++            if (i > 0) {
++                from.append(i == war.sides.size() - 1 ? Component.translatable("war.kingdomsatwar.and") : Component.literal(", "));
++            }
++            double a = Math.toRadians(war.sides.get(i));
++            from.append(Reign.compass((int) Math.round(Math.cos(a) * 100.0), (int) Math.round(Math.sin(a) * 100.0)));
++        }
++        return Component.translatable("war.kingdomsatwar.details", war.total, from);
++    }
++
++    // =====================================================================================
++    // Späher
++    // =====================================================================================
++
++    private static void scouts(ServerLevel level, War war, Town town) {
++        long now = level.getGameTime();
++        long clock = clock(level);
++        ServerPlayer player = present(level, war, PRESENT);
++        if (!war.scoutsOut && player != null && clock > 800L && clock < 10500L && now - war.since > 600L) {
++            int sent = 0;
++            for (int i = 0; i < 3; i++) {
++                BlockPos at = ring(level, war.banner, level.getRandom().nextInt(360), town.radius() + 26.0);
++                RealmWarriorEntity scout = at == null ? null : muster(level, war, WarriorRole.SCOUT, war.allies.get(i % war.allies.size()), at);
++                if (scout != null) {
++                    scout.spy(true);
++                    sent++;
++                }
++            }
++            if (sent > 0) {
++                war.scoutsOut = true;
++                save(level);
++                KingdomsAtWar.LOGGER.info("{} Späher vor {}", sent, town.name());
++            }
++        }
++        if (war.scoutsOut && !war.men.isEmpty()) {
++            List<RealmWarriorEntity> men = men(level, war);
++            boolean enough = war.scouted >= 100 || clock > 11200L;
++            for (RealmWarriorEntity scout : men) {
++                double off = Math.sqrt(scout.distanceToSqr(Vec3.atCenterOf(war.banner)));
++                if (enough) {
++                    scout.goHome(ringSpot(level, war.banner, war.sides.isEmpty() ? 0 : war.sides.getFirst(), town.radius() + 90.0));
++                    war.men.remove(scout.getUUID());
++                    continue;
++                }
++                if (off < town.radius() + 34.0 && scout.getTarget() == null) {
++                    war.scouted = Math.min(100, war.scouted + 1);
++                }
++                // er hält sich von allen fern und schaut sich die Siedlung von allen Seiten an
++                Player close = level.getNearestPlayer(scout, 17.0);
++                if (close != null && !close.isSpectator() && !close.isCreative()) {
++                    Vec3 away = scout.position().subtract(close.position()).multiply(1.0, 0.0, 1.0).normalize().scale(22.0).add(scout.position());
++                    BlockPos to = ground(level, BlockPos.containing(away));
++                    if (to != null) {
++                        scout.setRaidGoal(to);
++                    }
++                } else if (level.getRandom().nextInt(14) == 0) {
++                    double angle = Math.toDegrees(Math.atan2(scout.getZ() - war.banner.getZ(), scout.getX() - war.banner.getX())) + 25.0 + level.getRandom().nextInt(30);
++                    BlockPos to = ring(level, war.banner, (int) angle, town.radius() + 8.0 + level.getRandom().nextInt(16));
++                    if (to != null) {
++                        scout.setRaidGoal(to);
++                    }
++                }
++            }
++            if (now % 600 < 20 && player != null && !men.isEmpty() && !enough) {
++                RealmWarriorEntity seen = men.getFirst();
++                tell(level, war, Component.translatable("war.kingdomsatwar.scouts", town.name(),
++                        Reign.compass(seen.getBlockX() - war.banner.getX(), seen.getBlockZ() - war.banner.getZ())).withStyle(ChatFormatting.YELLOW));
++            }
++            save(level);
++        }
++        if (now >= war.due && player != null) {
++            pitch(level, war, town);
++        } else if (now > war.due + PATIENCE) {
++            cancel(level, war);
++        }
++    }
++
++    /** Ein Späher ist gefallen: Er trug einen Brief bei sich. */
++    private static void letter(ServerLevel level, War war, RealmWarriorEntity scout, ServerPlayer player) {
++        war.total = Math.max(60, war.total - Math.round(war.total * 0.06f));
++        if ((war.known & War.LETTER) != 0) {
++            return;
++        }
++        war.known |= War.LETTER;
++        List<Filterable<Component>> pages = new ArrayList<>();
++        pages.add(Filterable.passThrough(Component.translatable("war.kingdomsatwar.letter.page1", war.leader().ruler(), player.getDisplayName())));
++        pages.add(Filterable.passThrough(Component.translatable("war.kingdomsatwar.letter.page2", names(war.allies), details(level, war))));
++        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
++        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Kriegsbrief"), scout.getTypeName().getString(), 0, pages, true));
++        book.set(DataComponents.CUSTOM_NAME, Component.translatable("war.kingdomsatwar.letter").withStyle(style -> style.withItalic(false)));
++        ItemEntity item = new ItemEntity(level, scout.getX(), scout.getY() + 0.6, scout.getZ(), book);
++        level.addFreshEntity(item);
++        player.sendSystemMessage(Component.translatable("war.kingdomsatwar.letter.found").withStyle(ChatFormatting.GOLD));
++        Achievements.grant(player, "kingdoms/war_letter");
++    }
++
++    // =====================================================================================
++    // Das Heerlager
++    // =====================================================================================
++
++    private static void pitch(ServerLevel level, War war, Town town) {
++        long now = level.getGameTime();
++        for (RealmWarriorEntity scout : men(level, war)) {
++            scout.discard();
++        }
++        war.men.clear();
++        BlockPos site = WarCamp.site(level, war, town);
++        war.stage = Stage.CAMP;
++        war.since = now;
++        war.due = now + until(level, 23200L);
++        if (war.due - now < 5000L) {
++            war.due += DAY;
++        }
++        if (site != null) {
++            WarCamp.build(level, war, site);
++            tell(level, war, Component.translatable("war.kingdomsatwar.camp", Reign.compass(site.getX() - war.banner.getX(), site.getZ() - war.banner.getZ()), town.name(),
++                    (int) Math.round(Math.sqrt(site.distSqr(war.banner)))).withStyle(ChatFormatting.RED));
++        } else {
++            tell(level, war, Component.translatable("war.kingdomsatwar.camp.hidden", town.name()).withStyle(ChatFormatting.RED));
++        }
++        save(level);
++    }
++
++    private static void camp(ServerLevel level, War war, Town town) {
++        long now = level.getGameTime();
++        updateBar(level, war);
++        if (war.camp != null) {
++            int burnt = WarCamp.burnt(level, war);
++            if (burnt > 0) {
++                int loss = Math.round(war.total * 0.08f) * burnt;
++                war.total = Math.max(40, war.total - loss);
++                tell(level, war, Component.translatable("war.kingdomsatwar.camp.supplies", loss, war.supplies.size()).withStyle(ChatFormatting.GREEN));
++                save(level);
++            }
++            if (war.supplies.isEmpty() && war.men.isEmpty() && level.isLoaded(war.camp)) {
++                // das Lager ist geschleift, die Wachen sind geschlagen: Der Krieg fällt aus
++                tell(level, war, Component.translatable("war.kingdomsatwar.camp.razed", names(war.allies)).withStyle(ChatFormatting.GREEN));
++                for (ServerPlayer player : near(level, war.camp, 64.0)) {
++                    Achievements.grant(player, "kingdoms/war_camp");
++                }
++                win(level, war, town);
++                return;
++            }
++        }
++        if (now >= war.due && present(level, war, PRESENT) != null) {
++            begin(level, war, town);
++        } else if (now > war.due + PATIENCE) {
++            tell(level, war, Component.translatable("war.kingdomsatwar.leaves", names(war.allies)).withStyle(ChatFormatting.GRAY));
++            cancel(level, war);
++        }
++    }
++
++    // =====================================================================================
++    // Der Angriff
++    // =====================================================================================
++
++    static void begin(ServerLevel level, War war, Town town) {
++        long now = level.getGameTime();
++        war.stage = Stage.ASSAULT;
++        war.attempt++;
++        war.wave = 0;
++        war.waveAt = now - 10000L;
++        war.since = now;
++        war.quiet = 0;
++        war.fallenBefore = war.fallen;
++        if (war.sides.isEmpty()) {
++            plan(level, war);
++        }
++        for (Realm realm : war.allies) {
++            Diplomacy.war(level, realm, war.player);
++        }
++        // die Lagerwache zieht mit der ersten Welle
++        for (RealmWarriorEntity man : men(level, war)) {
++            man.setRaidGoal(war.banner);
++        }
++        war.left = Math.max(0, war.total - war.fallen - war.men.size());
++        Component title = Component.translatable(war.attempt == 1 ? "war.kingdomsatwar.title" : "war.kingdomsatwar.title.again").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD);
++        Component subtitle = Component.translatable("war.kingdomsatwar.subtitle", names(war.allies), war.total - war.fallen).withStyle(ChatFormatting.GOLD);
++        for (ServerPlayer player : audience(level, war)) {
++            player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 80, 20));
++            player.connection.send(new ClientboundSetTitleTextPacket(title));
++            player.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
++            player.sendSystemMessage(Component.translatable("war.kingdomsatwar.begins", names(war.allies), town.name(), war.total - war.fallen).withStyle(ChatFormatting.RED));
++            if (war.known != 0 || war.attempt > 1) {
++                player.sendSystemMessage(details(level, war).withStyle(ChatFormatting.GOLD));
++            }
++        }
++        io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonWar.defend(level, war.player, war.banner, (int) (DAY / 2));
++        save(level);
++        KingdomsAtWar.LOGGER.info("Angriff Nr. {} auf {}: {} Krieger aus {} Richtungen", war.attempt, town.name(), war.total - war.fallen, war.sides.size());
++    }
++
++    private static void assault(ServerLevel level, War war, Town town) {
++        long now = level.getGameTime();
++        updateBar(level, war);
++        if (present(level, war, BAR_RANGE) == null) {
++            return;                                                                         // ohne Verteidiger ruht der Kampf (sie warten auf ihn)
++        }
++        boolean slow = level.getServer().getAverageTickTimeNanos() > 44_000_000L;
++        int cap = slow ? FIELD_SLOW : FIELD;
++        long gap = war.wave < war.sides.size() ? 60L : 320L;
++        if (war.left > 0 && war.men.size() <= cap - COLUMN && now - war.waveAt >= gap) {
++            column(level, war, town);
++        }
++        int lost = war.fallen - war.fallenBefore;
++        int strength = war.total - war.fallenBefore;
++        if (war.left <= 0 && war.men.isEmpty()) {
++            win(level, war, town);
++            return;
++        }
++        if (war.attempt == 1 && strength >= 60 && lost >= Math.round(strength * 0.5f)) {
++            retreat(level, war);
++            return;
++        }
++        if (war.attempt > 1 && lost >= Math.round(strength * 0.85f)) {
++            win(level, war, town);
++            return;
++        }
++        boolean atBanner = false;
++        for (RealmWarriorEntity man : men(level, war)) {
++            atBanner |= man.distanceToSqr(Vec3.atCenterOf(war.banner)) < RealmRaids.PLUNDER_RADIUS * RealmRaids.PLUNDER_RADIUS;
++        }
++        if (atBanner && !defended(level, war)) {
++            war.quiet += 20;
++            if (war.quiet >= PLUNDER) {
++                lose(level, war, town);
++                return;
++            }
++        } else {
++            war.quiet = 0;
++        }
++        if (now % 100 < 20) {
++            save(level);
++        }
++    }
++
++    /** Verteidigt jemand das Banner? */
++    private static boolean defended(ServerLevel level, War war) {
++        if (present(level, war, 24.0) != null) {
++            return true;
++        }
++        return !level.getEntitiesOfClass(SoldierEntity.class, new AABB(war.banner).inflate(24.0), s -> s.isAlive() && war.player.equals(s.getOwnerId())).isEmpty();
++    }
++
++    /** Die nächste Kolonne: aus der Richtung, die an der Reihe ist, mit eigenem Hauptmann und den Farben ihres Reichs. */
++    private static void column(ServerLevel level, War war, Town town) {
++        int side = war.sides.get(war.wave % war.sides.size());
++        Realm realm = war.allies.get(war.wave % war.allies.size());
++        BlockPos at = null;
++        for (double distance : new double[] {Mth.clamp(town.radius() * 0.6 + 26.0, 46.0, 76.0), 52.0, 42.0}) {
++            for (int off : new int[] {0, 12, -12, 25, -25}) {
++                at = at == null ? ring(level, war.banner, side + off, distance) : at;
++            }
++        }
++        war.waveAt = level.getGameTime();
++        if (at == null) {
++            war.wave++;
++            return;
++        }
++        int size = Math.min(COLUMN, war.left);
++        int might = 2 + war.attempt + war.wave / 3;
++        List<WarriorRole> roles = new ArrayList<>(Muster.troop(realm, size, might, WarLessons.of(level, war.player), level.getRandom()));
++        int placed = 0;
++        for (WarriorRole role : roles) {
++            BlockPos spot = ground(level, at.offset(level.getRandom().nextInt(9) - 4, 0, level.getRandom().nextInt(9) - 4));
++            RealmWarriorEntity man = muster(level, war, role, realm, spot == null ? at : spot);
++            if (man != null) {
++                placed++;
++                if (war.attempt > 1 && role.archer()) {
++                    man.lightArrows(Long.MAX_VALUE);                                       // beim zweiten Mal mit Feuer
++                }
++            }
++        }
++        war.left = Math.max(0, war.left - placed);
++        war.wave++;
++        // der Herrscher selbst führt die letzte Kolonne
++        if (war.king && war.attempt > 1 && war.left <= 0) {
++            war.king = false;
++            RealmLordEntity lord = Dynasty.warlord(level, war.leader());
++            if (lord != null) {
++                lord.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0f, 0.0f);
++                lord.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
++                lord.joinRaid(war.id, war.banner);
++                lord.setPersistenceRequired();
++                level.addFreshEntity(lord);
++                war.men.add(lord.getUUID());
++                war.kingOut = true;
++                war.total++;
++                tell(level, war, Component.translatable("war.kingdomsatwar.king", lord.rulerName()).withStyle(ChatFormatting.DARK_RED));
++            }
++        }
++        level.playSound(null, at, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 48.0f, 0.85f + level.getRandom().nextFloat() * 0.15f);
++        save(level);
++    }
++
++    /** Ein Krieger dieses Kriegs an dieser Stelle, auf dem Weg zum Banner. */
++    static @Nullable RealmWarriorEntity muster(ServerLevel level, War war, WarriorRole role, Realm realm, BlockPos at) {
++        RealmWarriorEntity man = ModEntities.REALM_WARRIORS.get(role).get().create(level, EntitySpawnReason.EVENT);
++        if (man == null) {
++            return null;
++        }
++        man.setRealm(realm);
++        float yaw = (float) (Mth.atan2(war.banner.getZ() - at.getZ(), war.banner.getX() - at.getX()) * Mth.RAD_TO_DEG) - 90.0f;
++        man.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0.0f);
++        man.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
++        man.setRealm(realm);
++        man.joinRaid(war.id, war.banner);
++        man.setPersistenceRequired();
++        level.addFreshEntity(man);
++        war.men.add(man.getUUID());
++        return man;
++    }
++
++    // =====================================================================================
++    // Zurück und noch einmal
++    // =====================================================================================
++
++    private static void retreat(ServerLevel level, War war) {
++        war.stage = Stage.REGROUP;
++        war.since = level.getGameTime();
++        war.due = war.since + REGROUP;
++        BlockPos to = war.camp != null ? war.camp : ringSpot(level, war.banner, war.sides.getFirst(), 78.0);
++        for (RealmWarriorEntity man : men(level, war)) {
++            man.setTarget(null);
++            man.setRaidGoal(to);
++            TroopFighter fighter = man.fighter();
++            if (fighter != null) {
++                fighter.order(null);
++            }
++        }
++        tell(level, war, Component.translatable("war.kingdomsatwar.retreat", names(war.allies)).withStyle(ChatFormatting.GOLD));
++        level.playSound(null, war.banner, ModSounds.ROBBER_KNIGHT_HORN.get(), SoundSource.HOSTILE, 5.0f, 0.7f);
++        save(level);
++    }
++
++    private static void regroup(ServerLevel level, War war, Town town) {
++        updateBar(level, war);
++        long now = level.getGameTime();
++        List<RealmWarriorEntity> men = men(level, war);
++        for (RealmWarriorEntity man : men) {
++            if (man.getTarget() == null && man.getHealth() < man.getMaxHealth()) {
++                man.heal(1.5f);
++            }
++        }
++        if (war.total - war.fallen < 20) {
++            win(level, war, town);
++            return;
++        }
++        if (now >= war.due && present(level, war, BAR_RANGE) != null) {
++            plan(level, war);                                                               // aus anderen Richtungen, mit anderen Leuten
++            begin(level, war, town);
++        } else if (now > war.due + PATIENCE) {
++            cancel(level, war);
++        }
++    }
++
++    // =====================================================================================
++    // Ausgang
++    // =====================================================================================
++
++    /** Geschlagen: Kriegskasse, Ruhm – und ihre Burgen stehen eine Weile fast leer. */
++    private static void win(ServerLevel level, War war, Town town) {
++        int silver = 10 + war.total / 6;
++        List<ItemStack> loot = List.of(new ItemStack(Coin.SILVER.item(), Math.min(64, silver)), new ItemStack(Coin.GOLD.item(), Math.max(1, war.total / 70)),
++                new ItemStack(Items.IRON_INGOT, 24), new ItemStack(ModItems.STEEL_INGOT.get(), 8), new ItemStack(Items.EMERALD, 8), new ItemStack(ModItems.GEMSTONE.get(), 3),
++                new ItemStack(Items.ARROW, 64));
++        for (ItemStack stack : loot) {
++            ItemStack rest = TownStorage.store(level, town, stack, war.banner);
++            if (!rest.isEmpty()) {
++                level.addFreshEntity(new ItemEntity(level, war.banner.getX() + 0.5, war.banner.getY() + 1.0, war.banner.getZ() + 0.5, rest));
++            }
++        }
++        RealmState realms = RealmState.of(level);
++        for (Realm realm : war.allies) {
++            for (int i = 0; i < 8; i++) {
++                realms.warriorFallen(realm);
++            }
++        }
++        realms.save(level);
++        tell(level, war, Component.translatable("war.kingdomsatwar.won", names(war.allies), silver).withStyle(ChatFormatting.GREEN));
++        tell(level, war, Component.translatable("war.kingdomsatwar.won.hint").withStyle(ChatFormatting.YELLOW));
++        for (ServerPlayer player : audience(level, war)) {
++            Achievements.grant(player, "kingdoms/war_won");
++            io.github.sirschrolli.kingdomsatwar.advancement.Tally.add(player, "war/warband");
++        }
++        level.playSound(null, war.banner, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.5f, 0.9f);
++        state(level).quietUntil.put(war.player, level.getGameTime() + PEACE_WON);
++        end(level, war);
++        KingdomsAtWar.LOGGER.info("Der Krieg gegen {} ist abgewehrt ({} von {} gefallen)", town.name(), war.fallen, war.total);
++    }
++
++    /** Verloren: Sie plündern die Siedlung und ziehen ab. */
++    private static void lose(ServerLevel level, War war, Town town) {
++        int taken = RealmRaids.loot(level, town) + RealmRaids.loot(level, town);
++        tell(level, war, Component.translatable("war.kingdomsatwar.lost", names(war.allies), town.name(), taken).withStyle(ChatFormatting.DARK_RED));
++        level.playSound(null, war.banner, SoundEvents.PILLAGER_CELEBRATE, SoundSource.HOSTILE, 3.0f, 0.8f);
++        for (RealmWarriorEntity man : men(level, war)) {
++            if (man.fighter() != null) {
++                man.fighter().gesture("jubelt");
++            }
++        }
++        state(level).quietUntil.put(war.player, level.getGameTime() + PEACE_LOST);
++        end(level, war);
++        KingdomsAtWar.LOGGER.info("{} ist geplündert ({} Gegenstände)", town.name(), taken);
++    }
++
++    /** Der Krieg findet nicht statt. */
++    static void cancel(ServerLevel level, War war) {
++        WarCouncil.adjourn(level, war);
++        state(level).quietUntil.put(war.player, level.getGameTime() + DAY * 5);
++        end(level, war);
++    }
++
++    private static void end(ServerLevel level, War war) {
++        // wer noch lebt, zieht ab
++        BlockPos away = ringSpot(level, war.banner, war.sides.isEmpty() ? 0 : war.sides.getFirst(), 110.0);
++        for (RealmWarriorEntity man : men(level, war)) {
++            man.goHome(away);
++        }
++        WarCamp.strike(level, war);
++        state(level).wars.remove(war);
++        if (war.kingOut) {
++            Dynasty.home(level, war.leader());
++        }
++        ServerBossEvent bar = BARS.remove(war.id);
++        if (bar != null) {
++            bar.removeAllPlayers();
++        }
++        save(level);
++    }
++
++    /** Ein Krieger ist gefallen: Der Krieg zählt mit. */
++    @SubscribeEvent
++    static void onDeath(LivingDeathEvent event) {
++        if (!(event.getEntity() instanceof RealmWarriorEntity man) || man.raid() == null || !(man.level() instanceof ServerLevel level)) {
++            return;
++        }
++        fallen(level, man, event.getSource().getEntity() instanceof ServerPlayer player ? player : null);
++    }
++
++    /** Er ist gefallen (oder hat sich ergeben). */
++    static void fallen(ServerLevel level, RealmWarriorEntity man, @Nullable ServerPlayer by) {
++        War war = man.raid() == null ? null : byId(level, man.raid());
++        if (war == null || !war.men.remove(man.getUUID())) {
++            return;
++        }
++        if (war.stage == Stage.SCOUTS) {
++            if (by != null) {
++                letter(level, war, man, by);
++            }
++        } else {
++            war.fallen++;
++        }
++        save(level);
++    }
++
++    /** Ein Reiter kämpft zu Fuß weiter. */
++    static void replaced(ServerLevel level, RealmWarriorEntity rider, RealmWarriorEntity man) {
++        War war = rider.raid() == null ? null : byId(level, rider.raid());
++        if (war != null && war.men.remove(rider.getUUID())) {
++            war.men.add(man.getUUID());
++            save(level);
++        }
++    }
++
++    // =====================================================================================
++    // Hilfen
++    // =====================================================================================
++
++    /** Die geladenen, lebenden Krieger dieses Kriegs (wer spurlos verschwand, rückt später nach). */
++    static List<RealmWarriorEntity> men(ServerLevel level, War war) {
++        List<RealmWarriorEntity> out = new ArrayList<>();
++        for (UUID id : List.copyOf(war.men)) {
++            if (level.getEntity(id) instanceof RealmWarriorEntity man) {
++                if (man.isAlive()) {
++                    out.add(man);
++                }
++            } else if (war.stage == Stage.ASSAULT && level.isPositionEntityTicking(war.banner)) {
++                war.men.remove(id);
++                war.left++;
++            }
++        }
++        return out;
++    }
++
++    static List<ServerPlayer> near(ServerLevel level, BlockPos at, double range) {
++        List<ServerPlayer> out = new ArrayList<>();
++        for (ServerPlayer player : level.players()) {
++            if (player.distanceToSqr(Vec3.atCenterOf(at)) < range * range) {
++                out.add(player);
++            }
++        }
++        return out;
++    }
++
++    /** Wen der Krieg angeht: den Spieler, wer mit ihm regiert, und wer in der Nähe ist. */
++    private static List<ServerPlayer> audience(ServerLevel level, War war) {
++        Town town = Towns.of(level.getServer()).byId(war.town);
++        List<ServerPlayer> out = new ArrayList<>();
++        for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
++            if (player.getUUID().equals(war.player) || town != null && town.mayManage(player.getUUID())
++                    || player.level() == level && player.distanceToSqr(Vec3.atCenterOf(war.banner)) < BAR_RANGE * BAR_RANGE) {
++                out.add(player);
++            }
++        }
++        return out;
++    }
++
++    static void tell(ServerLevel level, War war, Component message) {
++        for (ServerPlayer player : audience(level, war)) {
++            player.sendSystemMessage(message);
++        }
++    }
++
++    private static void updateBar(ServerLevel level, War war) {
++        ServerBossEvent bar = BARS.computeIfAbsent(war.id, id -> {
++            ServerBossEvent b = new ServerBossEvent(id, Component.empty(), war.leader().barColor(), BossEvent.BossBarOverlay.NOTCHED_20);
++            b.setDarkenScreen(false);
++            return b;
++        });
++        int alive = Math.max(0, war.total - war.fallen);
++        bar.setName(Component.translatable("war.kingdomsatwar.bar." + war.stage.getSerializedName(), names(war.allies), alive, war.total));
++        bar.setProgress(war.total == 0 ? 0.0f : Mth.clamp((float) alive / war.total, 0.0f, 1.0f));
++        Vec3 banner = Vec3.atCenterOf(war.banner);
++        for (ServerPlayer player : List.copyOf(bar.getPlayers())) {
++            if (player.isRemoved() || !player.isAlive() || player.level() != level || player.distanceToSqr(banner) >= BAR_RANGE * BAR_RANGE) {
++                bar.removePlayer(player);
++            }
++        }
++        for (ServerPlayer player : level.players()) {
++            if (player.isAlive() && player.distanceToSqr(banner) < BAR_RANGE * BAR_RANGE && !bar.getPlayers().contains(player)) {
++                bar.addPlayer(player);
++            }
++        }
++    }
++
++    /** Fester Boden in dieser Richtung (Grad) und Entfernung vom Banner ({@code null}: nicht geladen, Wasser, kein Platz). */
++    static @Nullable BlockPos ring(ServerLevel level, BlockPos center, int angle, double distance) {
++        double a = Math.toRadians(angle);
++        return ground(level, center.offset((int) Math.round(Math.cos(a) * distance), 0, (int) Math.round(Math.sin(a) * distance)));
++    }
++
++    static BlockPos ringSpot(ServerLevel level, BlockPos center, int angle, double distance) {
++        double a = Math.toRadians(angle);
++        BlockPos at = center.offset((int) Math.round(Math.cos(a) * distance), 0, (int) Math.round(Math.sin(a) * distance));
++        BlockPos ground = ground(level, at);
++        return ground == null ? at : ground;
++    }
++
++    static @Nullable BlockPos ground(ServerLevel level, BlockPos pos) {
++        if (!level.isLoaded(pos) || !level.isPositionEntityTicking(pos)) {
++            return null;
++        }
++        BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos);
++        var below = level.getBlockState(top.below());
++        if (!below.getFluidState().isEmpty() || below.getCollisionShape(level, top.below()).isEmpty() || !level.getBlockState(top).getCollisionShape(level, top).isEmpty()
++                || !level.getBlockState(top.above()).getCollisionShape(level, top.above()).isEmpty()) {
++            return null;
++        }
++        return top;
++    }
++
++    static void puff(ServerLevel level, Vec3 at) {
++        level.sendParticles(ParticleTypes.POOF, at.x, at.y + 1.0, at.z, 12, 0.3, 0.6, 0.3, 0.02);
++    }
++
++    // =====================================================================================
++    // Für Befehle, Tests und Vorführungen
++    // =====================================================================================
++
++    /** Ein Krieg gegen diese Siedlung, gleich in dieser Stufe. */
++    public static War force(ServerLevel level, UUID player, Town town, List<Realm> allies, Stage stage, int total) {
++        War war = new War(UUID.randomUUID(), player, town.id(), town.banner(), allies);
++        war.total = total;
++        war.since = level.getGameTime();
++        war.due = level.getGameTime();
++        war.stage = stage;
++        state(level).wars.add(war);
++        plan(level, war);
++        if (stage == Stage.CAMP) {
++            war.stage = Stage.SCOUTS;
++            pitch(level, war, town);
++        } else if (stage == Stage.ASSAULT) {
++            begin(level, war, town);
++        }
++        save(level);
++        return war;
++    }
++
++    /** Alles vergessen (die Krieger laufender Kriege verschwinden, die Lager auch). */
++    public static void reset(ServerLevel level) {
++        WarState state = state(level);
++        for (War war : List.copyOf(state.wars)) {
++            for (RealmWarriorEntity man : men(level, war)) {
++                man.discard();
++            }
++            war.men.clear();
++            WarCouncil.adjourn(level, war);
++            WarCamp.strike(level, war);
++        }
++        state.wars.clear();
++        state.quietUntil.clear();
++        state.bountyUntil.clear();
++        state.huntedAt.clear();
++        state.ruins.clear();
++        BARS.values().forEach(ServerBossEvent::removeAllPlayers);
++        BARS.clear();
++        save(level);
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarState.java
+new file mode 100644
+index 00000000..f75bbd76
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarState.java
+@@ -0,0 +1,268 @@
++package io.github.sirschrolli.kingdomsatwar.war;
++
++import com.mojang.serialization.Codec;
++import com.mojang.serialization.codecs.RecordCodecBuilder;
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.LinkedHashSet;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.UUID;
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.UUIDUtil;
++import net.minecraft.nbt.CompoundTag;
++import net.minecraft.util.StringRepresentable;
++import net.minecraft.world.level.block.state.BlockState;
++import org.jspecify.annotations.Nullable;
++
++/** Die geplanten Kriege der Reiche gegen die Siedlungen der Spieler (seit 2.0, gespeichert an der Oberwelt): siehe {@link WarPlans}. */
++public final class WarState {
++    /** Wie weit ein Krieg ist. */
++    public enum Stage implements StringRepresentable {
++        /** Die Herrscher haben sich verabredet und beraten. */
++        COUNCIL,
++        /** Späher kundschaften die Siedlung aus. */
++        SCOUTS,
++        /** Das Heer lagert vor der Siedlung. */
++        CAMP,
++        /** Der Angriff. */
++        ASSAULT,
++        /** Zurückgeschlagen: Das Heer sammelt sich und fasst einen neuen Plan. */
++        REGROUP;
++
++        static final Codec<Stage> CODEC = StringRepresentable.fromEnum(Stage::values);
++
++        @Override
++        public String getSerializedName() {
++            return this.name().toLowerCase(java.util.Locale.ROOT);
++        }
++    }
++
++    /** Ein Block des Lagers: wo er steht, was vorher da war und was das Lager hingesetzt hat. */
++    record Placed(BlockPos pos, BlockState before, BlockState now) {
++        static final Codec<Placed> CODEC = RecordCodecBuilder.create(i -> i.group(
++                BlockPos.CODEC.fieldOf("pos").forGetter(Placed::pos),
++                BlockState.CODEC.fieldOf("before").forGetter(Placed::before),
++                BlockState.CODEC.fieldOf("now").forGetter(Placed::now)).apply(i, Placed::new));
++    }
++
++    /** Ein geplanter Krieg. */
++    public static final class War {
++        static final Codec<War> CODEC = CompoundTag.CODEC.xmap(War::new, War::write);
++
++        final UUID id;
++        final UUID player;
++        final UUID town;
++        final BlockPos banner;
++        /** Wer sich verbündet hat; das erste Reich führt. */
++        final List<Realm> allies = new ArrayList<>();
++        Stage stage = Stage.COUNCIL;
++        /** Seit wann (Spielzeit) und wann es weitergeht. */
++        long since;
++        long due;
++        /** So viele Krieger hat das Heer, so viele warten noch, so viele sind gefallen. */
++        int total;
++        int left;
++        int fallen;
++        /** So viele waren beim Beginn dieses Angriffs schon gefallen. */
++        int fallenBefore;
++        int attempt;
++        int wave;
++        long waveAt;
++        /** Aus diesen Richtungen kommen sie (Grad, 0 = Osten, 90 = Süden). */
++        final List<Integer> sides = new ArrayList<>();
++        /** So gut haben sie die Siedlung ausgekundschaftet (0 bis 100). */
++        int scouted;
++        boolean scoutsOut;
++        /** Was der Spieler weiß: {@link #HEARD}, {@link #LETTER}. */
++        int known;
++        /** Lange hat keiner das Banner verteidigt (Ticks). */
++        int quiet;
++        /** Der Herrscher des Anführers zieht mit der letzten Kolonne; {@code kingOut}: Er ist schon im Feld. */
++        boolean king;
++        boolean kingOut;
++        /** Alle Krieger, die gerade im Feld stehen (oder das Lager bewachen). */
++        final Set<UUID> men = new LinkedHashSet<>();
++        // das Lager
++        @Nullable BlockPos camp;
++        final List<BlockPos> supplies = new ArrayList<>();
++        final List<Placed> blocks = new ArrayList<>();
++        /** Der Rat ist gestört worden: Ein Verbündeter ist abgesprungen. */
++        boolean disturbed;
++        int heard;
++
++        /** Er hat den Rat der Herrscher belauscht. */
++        public static final int HEARD = 1;
++        /** Er hat den Brief eines Spähers gelesen. */
++        public static final int LETTER = 2;
++
++        War(UUID id, UUID player, UUID town, BlockPos banner, List<Realm> allies) {
++            this.id = id;
++            this.player = player;
++            this.town = town;
++            this.banner = banner.immutable();
++            this.allies.addAll(allies);
++        }
++
++        private War(CompoundTag tag) {
++            this.id = tag.read("Id", UUIDUtil.CODEC).orElseGet(UUID::randomUUID);
++            this.player = tag.read("Player", UUIDUtil.CODEC).orElse(this.id);
++            this.town = tag.read("Town", UUIDUtil.CODEC).orElse(this.id);
++            this.banner = tag.read("Banner", BlockPos.CODEC).orElse(BlockPos.ZERO);
++            this.allies.addAll(tag.read("Allies", Realm.CODEC.listOf()).orElse(List.of()));
++            this.stage = tag.read("Stage", Stage.CODEC).orElse(Stage.COUNCIL);
++            this.since = tag.getLongOr("Since", 0L);
++            this.due = tag.getLongOr("Due", 0L);
++            this.total = tag.getIntOr("Total", 0);
++            this.left = tag.getIntOr("Left", 0);
++            this.fallen = tag.getIntOr("Fallen", 0);
++            this.fallenBefore = tag.getIntOr("FallenBefore", 0);
++            this.attempt = tag.getIntOr("Attempt", 0);
++            this.wave = tag.getIntOr("Wave", 0);
++            this.waveAt = tag.getLongOr("WaveAt", 0L);
++            this.sides.addAll(tag.read("Sides", Codec.INT.listOf()).orElse(List.of()));
++            this.scouted = tag.getIntOr("Scouted", 0);
++            this.scoutsOut = tag.getBooleanOr("ScoutsOut", false);
++            this.known = tag.getIntOr("Known", 0);
++            this.quiet = tag.getIntOr("Quiet", 0);
++            this.king = tag.getBooleanOr("King", false);
++            this.kingOut = tag.getBooleanOr("KingOut", false);
++            this.men.addAll(tag.read("Men", UUIDUtil.CODEC.listOf()).orElse(List.of()));
++            this.camp = tag.read("Camp", BlockPos.CODEC).orElse(null);
++            this.supplies.addAll(tag.read("Supplies", BlockPos.CODEC.listOf()).orElse(List.of()));
++            this.blocks.addAll(tag.read("Blocks", Placed.CODEC.listOf()).orElse(List.of()));
++            this.disturbed = tag.getBooleanOr("Disturbed", false);
++            this.heard = tag.getIntOr("Heard", 0);
++        }
++
++        private CompoundTag write() {
++            CompoundTag tag = new CompoundTag();
++            tag.store("Id", UUIDUtil.CODEC, this.id);
++            tag.store("Player", UUIDUtil.CODEC, this.player);
++            tag.store("Town", UUIDUtil.CODEC, this.town);
++            tag.store("Banner", BlockPos.CODEC, this.banner);
++            tag.store("Allies", Realm.CODEC.listOf(), List.copyOf(this.allies));
++            tag.store("Stage", Stage.CODEC, this.stage);
++            tag.putLong("Since", this.since);
++            tag.putLong("Due", this.due);
++            tag.putInt("Total", this.total);
++            tag.putInt("Left", this.left);
++            tag.putInt("Fallen", this.fallen);
++            tag.putInt("FallenBefore", this.fallenBefore);
++            tag.putInt("Attempt", this.attempt);
++            tag.putInt("Wave", this.wave);
++            tag.putLong("WaveAt", this.waveAt);
++            tag.store("Sides", Codec.INT.listOf(), List.copyOf(this.sides));
++            tag.putInt("Scouted", this.scouted);
++            tag.putBoolean("ScoutsOut", this.scoutsOut);
++            tag.putInt("Known", this.known);
++            tag.putInt("Quiet", this.quiet);
++            tag.putBoolean("King", this.king);
++            tag.putBoolean("KingOut", this.kingOut);
++            tag.store("Men", UUIDUtil.CODEC.listOf(), List.copyOf(this.men));
++            tag.storeNullable("Camp", BlockPos.CODEC, this.camp);
++            tag.store("Supplies", BlockPos.CODEC.listOf(), List.copyOf(this.supplies));
++            tag.store("Blocks", Placed.CODEC.listOf(), List.copyOf(this.blocks));
++            tag.putBoolean("Disturbed", this.disturbed);
++            tag.putInt("Heard", this.heard);
++            return tag;
++        }
++
++        public UUID id() {
++            return this.id;
++        }
++
++        public UUID player() {
++            return this.player;
++        }
++
++        public Stage stage() {
++            return this.stage;
++        }
++
++        public List<Realm> allies() {
++            return List.copyOf(this.allies);
++        }
++
++        /** Das Reich, das den Krieg führt. */
++        public Realm leader() {
++            return this.allies.isEmpty() ? Realm.EISENMARK : this.allies.getFirst();
++        }
++
++        public int total() {
++            return this.total;
++        }
++
++        public int left() {
++            return this.left;
++        }
++
++        public int fallen() {
++            return this.fallen;
++        }
++
++        public int attempt() {
++            return this.attempt;
++        }
++
++        public Set<UUID> men() {
++            return Set.copyOf(this.men);
++        }
++
++        public @Nullable BlockPos camp() {
++            return this.camp;
++        }
++
++        public List<BlockPos> supplies() {
++            return List.copyOf(this.supplies);
++        }
++
++        public int known() {
++            return this.known;
++        }
++
++        public int scouted() {
++            return this.scouted;
++        }
++
++        public BlockPos banner() {
++            return this.banner;
++        }
++
++        public List<Integer> sides() {
++            return List.copyOf(this.sides);
++        }
++    }
++
++    public static final Codec<WarState> CODEC = RecordCodecBuilder.create(i -> i.group(
++            War.CODEC.listOf().optionalFieldOf("wars", List.of()).forGetter(s -> List.copyOf(s.wars)),
++            Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG).optionalFieldOf("quiet_until", Map.of()).forGetter(s -> Map.copyOf(s.quietUntil)),
++            Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG).optionalFieldOf("bounty_until", Map.of()).forGetter(s -> Map.copyOf(s.bountyUntil)),
++            Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG).optionalFieldOf("hunted_at", Map.of()).forGetter(s -> Map.copyOf(s.huntedAt)),
++            Placed.CODEC.listOf().optionalFieldOf("ruins", List.of()).forGetter(s -> List.copyOf(s.ruins)))
++            .apply(i, WarState::new));
++
++    final List<War> wars = new ArrayList<>();
++    /** So lange kommen die Herrscher wegen dieses Spielers nicht wieder zusammen (Spielzeit). */
++    final Map<UUID, Long> quietUntil = new HashMap<>();
++    /** So lange steht ein Kopfgeld auf ihn, und wann zuletzt Kopfgeldjäger kamen. */
++    final Map<UUID, Long> bountyUntil = new HashMap<>();
++    final Map<UUID, Long> huntedAt = new HashMap<>();
++    /** Verlassene Lager: was dort noch steht und was vorher da war. */
++    final List<Placed> ruins = new ArrayList<>();
++
++    public WarState() {}
++
++    private WarState(List<War> wars, Map<UUID, Long> quietUntil, Map<UUID, Long> bountyUntil, Map<UUID, Long> huntedAt, List<Placed> ruins) {
++        this.ruins.addAll(ruins);
++        this.wars.addAll(wars);
++        this.quietUntil.putAll(quietUntil);
++        this.bountyUntil.putAll(bountyUntil);
++        this.huntedAt.putAll(huntedAt);
++    }
++
++    public List<War> wars() {
++        return List.copyOf(this.wars);
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
+index 0d4686ca..42cf4166 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
+@@ -122,6 +122,7 @@ public final class SessionState {
+             "war.RealmBorders: WARNED",
+             "war.RealmRaids: BARS",
+             "entity.realm.troop.Engagement: ALL",
++            "war.WarPlans: BARS",
+             "war.RealmVillages: IN",
+             "war.RealmWar: WHERE",
+             "war.TownLand: HULLS WARNINGS",
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/realm/RealmCastlePiece.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/realm/RealmCastlePiece.java
 index b2842811..acc95f4a 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/realm/RealmCastlePiece.java
