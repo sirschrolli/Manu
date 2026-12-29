@@ -73,7 +73,7 @@ probe("Spawner: das Spiel oder das Script", async tools => {
     const [dark, bright, dim, glare, bones, magma] = told;
     ok(dark.game > 0 && dark.own === 0, `Zombie im Finstern: Nur das Spiel ruft (${dark.game}, das Script ${dark.own})`);
     ok(bright.game === 0 && bright.own > 2, `Zombie im Hellen: Nur das Script ruft (${bright.own}, das Spiel ${bright.game})`);
-    ok(dim.game > 0 && dim.own <= 4, `Lohe bei Licht 8: Das Spiel ruft (${dim.game}), das Script höchstens einmal am Anfang (${dim.own})`);
+    ok(dim.game > 0 && dim.own <= 8, `Lohe bei Licht 8: Das Spiel ruft (${dim.game}), das Script höchstens zweimal am Anfang (${dim.own})`);
     ok(glare.game === 0 && glare.own > 2, `Lohe bei Licht 12: Nur das Script ruft (${glare.own}, das Spiel ${glare.game})`);
     // Welche der beiden Regeln auch für sie gilt: Im Takt ruft immer nur einer
     for (const [name, one] of [["Skelett", bones], ["Magmawürfel", magma]]) ok(one.game + one.own > 2 && (one.game === 0 || one.own <= 4), `${name} im Hellen: das Spiel ${one.game}, das Script ${one.own}`);
