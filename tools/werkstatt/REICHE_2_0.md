@@ -98,3 +98,11 @@ Danach voller Bau, `check.py`, Proben in der Cloud, Umzug von 1.0.15, Auslieferu
 - **Gelernt:** Eine Buchseite fasst 256 Zeichen, bei einer Nachricht zählen ihre Bausteine mit (`written()` in `events/words.js` schreibt sie aus). `minecraft:pushable` gibt es im neuen Format nicht mehr (nur `pushable_by_entity` und `pushable_by_block`).
   Schleifen mit `anim_time_update` genau auf die Länge der Bewegung springen an den Anfang zurück. Eine Siedlung ohne Banner vergeht, sobald ihr Land geladen ist (Proben!).
 - **Proben:** `truppen`, `herrscher`, `herrscher_urteil`, `kriegsplan`; Update-Probe mit Kriegern von vor 2.0 (`strecke/nachlass/hinterlassen.js`, Schritt „krieger“).
+
+**Stand 29.12., 16 Uhr – 1.0.16 ist gebaut** (`ausliefern.sh 1.0.16 bau`), die letzten Gesamtläufe laufen. Seit 14 Uhr behoben:
+- **Rat der Herrscher:** Die Gäste standen in kleinen Burgen in der Wand (Java und Bedrock) und in Bedrock zwei Blöcke zu weit vorn. `WarCouncil.place` probiert mehrere Abstände und verlangt Hallenboden und freien Raum.
+- **Nach einem Absturz** verdoppelte sich die Burgbesatzung: Wer von der Fassung vor 2.0 kommt, wird durch ein neues Wesen ersetzt, und das wusste nichts von seinem Platz (`stepsIn` in `world/places.js`).
+- **Belagerungsgeräte finden um Hindernisse herum:** `war/siege/route.js` und `siege/SiegeRoute.java` (A* auf dem Gelände, drei Blöcke breit). Vorher tastete sich der Rammbock in Bedrock mit Fühlern vor und blieb manchmal neben dem Tor in einer Ecke hängen; in Java fuhr er
+  stur geradeaus. Dazu hielt der Widderkopf jede Stufe am Hang für ein Tor. Proben: „Belagerung: Der Rammbock findet herum“, `siege_ram_route`.
+- **Der Lenker des Streitwagens** hielt in Bedrock Schwert und Schild statt der Zügel (`lenkt` in `reiche.py`, `roles` und `drives`).
+- **Speicher der Skripte mit den Reichen** (`speicher_rest,speicher,waechst,dauerlauf`): belegt anfangs 60 MB (1.0.14: 52), nach 17 Minuten 78 MB (76), gewarnt wird ab 100, geschlossen bei 250. In den Gesamtläufen warnt er gelegentlich, weil dort die Proben selbst noch mitzählen.

@@ -23,7 +23,7 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 - **Zwei Pakete im selben Ordner:** `ausliefern.sh bereit` nahm das erste nach dem Alphabet, und das war das alte ohne „Addon“ im Namen. Jetzt gilt nur der genaue Name.
 
 ## Woran gerade gearbeitet wird: Version 2.0, Teil 1: Die Reiche (seit 29.12., 1:50)
-**Stand steht am Ende von `REICHE_2_0.md`.** Vorschau 1 und 2 sind geschickt. **In Arbeit: das Gegenstück für Bedrock (1.0.16)** – Aussehen fertig, Kampf wird gerade übersetzt; Stand, Plan und eine Warnung für Zwischenauslieferungen am Ende von `REICHE_2_0.md`. Als Nächstes: auf seine Rückmeldung eingehen; dann die Fragerunden 6 bis 16 (`RUNDEN_2_0.md`) für die weiteren Teile von 2.0; danach alles Neue für Bedrock
+**Stand steht am Ende von `REICHE_2_0.md`.** Vorschau 1 und 2 sind geschickt. **In Arbeit: das Gegenstück für Bedrock (1.0.16)** – fertig gebaut (29.12., 16:14), es laufen die letzten Prüfungen (Gesamtläufe vG Samen 7, vH Samen 4711, Formeln, Umzug von 1.0.15 auf beiden Samen). Sind sie gut: `ausliefern.sh 1.0.16 bereit`, Datei und Bild 6 in den Chat, danach `festhalten`. Stand am Ende von `REICHE_2_0.md`. Als Nächstes: auf seine Rückmeldung eingehen; dann die Fragerunden 6 bis 16 (`RUNDEN_2_0.md`) für die weiteren Teile von 2.0; danach alles Neue für Bedrock
 (Gestalten und Bewegungen aus `src/main/resources/assets/kingdomsatwar/ruler/*.moves` und `troop/*.geo` umrechnen, Kampf und Kriege als Scripts).
 Auftrag, seine Wahl und der Plan stehen in **`REICHE_2_0.md`**. Java zuerst; ausgeliefert wird eine „Java 2.0 Vorschau“, sobald dieser Teil fertig ist (seine Wahl). Helfer nur, wenn er „Helfer an“ schreibt (angeboten am 29.12., 2:05).
 
