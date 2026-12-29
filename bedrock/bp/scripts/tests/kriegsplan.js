@@ -278,6 +278,7 @@ probe("Krieg: Rat der Herrscher", async ({ ok, equal, player, dimension, wait })
   const guests = warriorsOf("eisenmark", f => f.w.guest).concat(warriorsOf("dornfels", f => f.w.guest));
   say("Gäste", guests.map(f => [f.realm.id, ...["x", "y", "z"].map(k => Number((f.entity.location[k] - throne[k]).toFixed(1)))]), "Vorhaben", details(war));
   equal(guests.length, 2, "zwei Gäste");
+  ok(guests.every(f => Math.abs(f.entity.location.y - throne.y) <= 2 && Math.hypot(f.entity.location.x - throne.x, f.entity.location.z - throne.z) < 6), "die Gäste stehen nicht in der Halle");
   for (let i = 0; i < 36 && !(war.known & HEARD); i++) {
     me.teleport(hall);
     await wait(20);

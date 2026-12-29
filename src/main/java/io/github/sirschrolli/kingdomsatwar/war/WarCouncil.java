@@ -36,7 +36,7 @@ import org.jspecify.annotations.Nullable;
  * eine halbe Minute zuhört, kennt danach ihren Plan. Wer entdeckt wird oder zuschlägt, sprengt den Rat: Ein Verbündeter springt ab.
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
-final class WarCouncil {
+public final class WarCouncil {
     /** Die Gäste sind so gekennzeichnet; sie kämpfen nicht und verschwinden nach dem Rat. */
     static final String GUEST = "kaw_council";
     /** So lange (Ticks) beraten sie. */
@@ -77,7 +77,7 @@ final class WarCouncil {
         Vec3 table = Vec3.atBottomCenterOf(throne).add(Vec3.atLowerCornerOf(piece.rotation().rotate(Direction.SOUTH).getUnitVec3i()).scale(4.5));
         List<RealmLordEntity> guests = guests(level, throne);
         if (guests.isEmpty()) {
-            guests = assemble(level, war, piece, throne, table);
+            guests = assemble(level, war, piece, throne);
             if (guests.isEmpty()) {
                 return;
             }
@@ -116,7 +116,7 @@ final class WarCouncil {
     }
 
     /** Die Gäste treffen ein: im Halbkreis vor dem Thron, einander zugewandt. */
-    private static List<RealmLordEntity> assemble(ServerLevel level, War war, RealmCastlePiece piece, BlockPos throne, Vec3 table) {
+    private static List<RealmLordEntity> assemble(ServerLevel level, War war, RealmCastlePiece piece, BlockPos throne) {
         List<RealmLordEntity> out = new ArrayList<>();
         for (int i = 1; i < war.allies.size(); i++) {
             if (!(ModEntities.REALM_WARRIORS.get(WarriorRole.LORD).get().create(level, EntitySpawnReason.EVENT) instanceof RealmLordEntity lord)) {
@@ -124,14 +124,11 @@ final class WarCouncil {
             }
             Realm realm = war.allies.get(i);
             RealmState.Throne seat = RealmState.of(level).throne(realm);
-            double a = (i - war.allies.size() * 0.5) * 1.1;
-            Vec3 forward = Vec3.atLowerCornerOf(piece.rotation().rotate(Direction.SOUTH).getUnitVec3i());
-            Vec3 side = new Vec3(-forward.z, 0.0, forward.x);
-            Vec3 at = room(level, table.add(side.scale(Math.sin(a) * 2.6)).add(forward.scale(Math.cos(a) * 1.4)), forward);
+            Vec3 at = place(level, piece, i, war.allies.size());
             lord.setRealm(realm);
             lord.setHead(seat.reign, seat.grudge);
             float yaw = (float) (Mth.atan2(throne.getZ() + 0.5 - at.z, throne.getX() + 0.5 - at.x) * Mth.RAD_TO_DEG) - 90.0f;
-            lord.snapTo(at.x, floor(level, BlockPos.containing(at.x, throne.getY() + 1.0, at.z)), at.z, yaw, 0.0f);
+            lord.snapTo(at.x, at.y, at.z, yaw, 0.0f);
             lord.setYBodyRot(yaw);
             lord.setYHeadRot(yaw);
             lord.addTag(GUEST);
@@ -146,6 +143,15 @@ final class WarCouncil {
         return out;
     }
 
+    /** Wo in der Halle dieser Burg der Verbündete Nummer {@code i} (ab 1) von {@code allies} steht: im Halbkreis vor dem Thron. */
+    public static Vec3 place(ServerLevel level, RealmCastlePiece piece, int i, int allies) {
+        BlockPos throne = piece.world(piece.plan().throne());
+        Vec3 forward = Vec3.atLowerCornerOf(piece.rotation().rotate(Direction.SOUTH).getUnitVec3i());
+        Vec3 side = new Vec3(-forward.z, 0.0, forward.x);
+        double a = (i - allies * 0.5) * 1.1;
+        return room(level, throne, Vec3.atBottomCenterOf(throne).add(side.scale(Math.sin(a) * 2.6)).add(forward.scale(4.5 + Math.cos(a) * 1.4)), forward);
+    }
+
     /** Die Höhe des Bodens hier (der Thron steht auf einem Podest, sie stehen davor). */
     private static double floor(ServerLevel level, BlockPos from) {
         BlockPos at = from;
@@ -158,15 +164,25 @@ final class WarCouncil {
         return shape.isEmpty() ? at.getY() : under.getY() + shape.max(Direction.Axis.Y);
     }
 
-    /** Ein freier Platz dort oder ein, zwei Schritte davor und dahinter (wo eine Wache steht, stellt sich kein Herrscher hin). */
-    private static Vec3 room(ServerLevel level, Vec3 at, Vec3 forward) {
-        for (double step : new double[] {0.0, 1.3, -1.3, 2.4}) {
+    /**
+     * Ein freier Platz dort oder ein paar Schritte davor und dahinter: Boden der Halle unter den Füßen und Platz für den Kopf (in einem Bergfried ist
+     * nach fünf Schritten die Wand), und wo eine Wache steht, stellt sich kein Herrscher hin.
+     */
+    private static Vec3 room(ServerLevel level, BlockPos throne, Vec3 at, Vec3 forward) {
+        Vec3 crowded = null;
+        for (double step : new double[] {0.0, 1.3, -1.3, 2.4, -2.4, -3.2}) {
             Vec3 spot = at.add(forward.scale(step));
-            if (level.getEntitiesOfClass(RealmWarriorEntity.class, new AABB(spot, spot).inflate(0.7, 3.0, 0.7), man -> man.isAlive()).isEmpty()) {
-                return spot;
+            double floor = floor(level, BlockPos.containing(spot.x, throne.getY() + 1.0, spot.z));
+            AABB body = new AABB(spot.x - 0.35, floor + 0.05, spot.z - 0.35, spot.x + 0.35, floor + 1.95, spot.z + 0.35);
+            if (floor > throne.getY() + 0.6 || floor < throne.getY() - 3.0 || !level.noCollision(body)) {
+                continue;
             }
+            if (level.getEntitiesOfClass(RealmWarriorEntity.class, new AABB(spot, spot).inflate(0.7, 3.0, 0.7), man -> man.isAlive()).isEmpty()) {
+                return new Vec3(spot.x, floor, spot.z);
+            }
+            crowded = crowded == null ? new Vec3(spot.x, floor, spot.z) : crowded;
         }
-        return at;
+        return crowded == null ? at : crowded;
     }
 
     /** Der Rat ist geplatzt: Die Gäste eilen davon, einer traut dem Bündnis nicht mehr, und der Krieg verschiebt sich um einen Tag. */

@@ -257,7 +257,7 @@ probe("Mehrspieler: Herrscher", async ({ ok, equal, player, dimension, at, wait 
   heard.length = 0;
   const told = [];
   watchTexts((who, kind, text) => JSON.stringify(text).includes("dynasty.kingdomsatwar.kneels.hint") && told.push(who.name));
-  equal(await topple(f, anna, wait, undefined), 1, "Er kniet");
+  equal(await topple(f, anna, wait, ""), 1, "Er kniet");
   await wait(5);
   watchTexts(undefined);
   const swords = [...dimension.getEntities({ type: "minecraft:item", location: at, maxDistance: 24 }).map(e => e.getComponent("minecraft:item").itemStack), ...all.flatMap(me => Array.from({ length: bag(me).size }, (_, i) => bag(me).getItem(i)))]

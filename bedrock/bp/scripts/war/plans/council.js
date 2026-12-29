@@ -9,6 +9,7 @@ import { actionbar, tell } from "../../core/text.js";
 import { everyFighter } from "../fighter.js";
 import { towards } from "../compass.js";
 import { groundY } from "../../core/ray.js";
+import { isFirm } from "../../world/ground.js";
 import { nameOf } from "../reich/dynasty.js";
 import { castlePlace, postsOf } from "../realm/castle.js";
 import { fullName, realmOf, seatOf, shortName } from "../realm/realms.js";
@@ -27,7 +28,7 @@ export function whereabouts(war, player) {
 function hall(war) {
   const realm = leader(war), place = castlePlace(realm), seat = place && postsOf(place, realm).find(({ role }) => role === "lord");
   if (!seat) return undefined;
-  const [x, y, z] = seat.p, yaw = (seat.yaw ?? 0) * Math.PI / 180, forward = { x: -Math.sin(yaw), z: Math.cos(yaw) }, throne = { x: x + 0.5, y, z: z + 0.5 };
+  const { x, z } = place.anchor("throne"), [, y] = seat.p, yaw = (seat.yaw ?? 0) * Math.PI / 180, forward = { x: -Math.sin(yaw), z: Math.cos(yaw) }, throne = { x: Math.floor(x) + 0.5, y, z: Math.floor(z) + 0.5 };
   return { throne, forward, table: { x: throne.x + forward.x * 4.5, y, z: throne.z + forward.z * 4.5 } };
 }
 const guestsOf = war => [...everyFighter()].filter(f => f.w?.guest === war.id && f.entity.isValid);
@@ -67,19 +68,23 @@ function assemble(war, { throne, forward, table }) {
   for (let i = 1; i < war.allies.length; i++) {
     const a = (i - war.allies.length * 0.5) * 1.1, across = Math.sin(a) * 2.6, ahead = Math.cos(a) * 1.4;
     const at = clear({ x: table.x + side.x * across + forward.x * ahead, y: throne.y, z: table.z + side.z * across + forward.z * ahead }, forward);
-    const y = groundY(overworld(), { ...at, y: throne.y + 1.2 }, 0.2, 6) ?? throne.y, yaw = Math.atan2(throne.z - at.z, throne.x - at.x) * 180 / Math.PI - 90;
-    const f = muster(overworld(), "lord", realmOf(war.allies[i]), { ...at, y }, { guest: war.id, y: yaw }, yaw);
+    const yaw = Math.atan2(throne.z - at.z, throne.x - at.x) * 180 / Math.PI - 90, f = muster(overworld(), "lord", realmOf(war.allies[i]), at, { guest: war.id, y: yaw }, yaw);
     if (f) out.push(f);
   }
   return out;
 }
-/** Ein freier Platz dort oder ein, zwei Schritte davor und dahinter (wo eine Wache steht, stellt sich kein Herrscher hin). */
+/** Ein freier Platz dort oder ein paar Schritte davor und dahinter: Boden der Halle unter den Füßen und Platz für den Kopf (in einem Bergfried ist nach fünf Schritten die Wand),
+ *  und wo eine Wache steht, stellt sich kein Herrscher hin. */
 function clear(at, forward) {
-  for (const step of [0, 1.3, -1.3, 2.4]) {
-    const spot = { x: at.x + forward.x * step, y: at.y, z: at.z + forward.z * step };
+  let crowded;
+  for (const step of [0, 1.3, -1.3, 2.4, -2.4, -3.2]) {
+    const spot = { x: at.x + forward.x * step, y: at.y, z: at.z + forward.z * step }, y = groundY(overworld(), { ...spot, y: at.y + 2.1 }, 0.2, 5);
+    if (y === undefined || y > at.y + 1.6 || y < at.y - 2 || [0.1, 1.1, 1.9].some(up => [-0.35, 0.35].some(dx => [-0.35, 0.35].some(dz => isFirm(overworld().getBlock({ x: spot.x + dx, y: y + up, z: spot.z + dz })))))) continue;
+    spot.y = y;
     if (![...everyFighter()].some(f => f.w && f.entity.isValid && Math.hypot(f.entity.location.x - spot.x, f.entity.location.z - spot.z) < 1 && Math.abs(f.entity.location.y - spot.y) < 3)) return spot;
+    crowded ??= spot;
   }
-  return at;
+  return crowded ?? at;
 }
 /** Der Rat ist geplatzt: Die Gäste eilen davon, einer traut dem Bündnis nicht mehr, und der Krieg verschiebt sich um einen Tag. */
 function disturb(war, player) {

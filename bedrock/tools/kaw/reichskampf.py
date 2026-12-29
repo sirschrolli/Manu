@@ -665,7 +665,9 @@ def portraits(ctx) -> None:
         # (jeder von der Seite, von der man am meisten von seinem Gesicht sieht: Sie stützen sich auf ihre Waffen)
         kneels = shot(schau, pack, name, {"gestalt": number, "zug": clips[name]["clips"]["kniet"][0], **traits}, (296, 432), schau.camera({"harald": -10, "brute": 40, "morwen": 36}.get(name, 24), 8))
         save(ctx, f"textures/kaw/gui/bogen/figur/herrscher_{name}", kneels, 255)
-        save(ctx, f"textures/kaw/gui/wanted/herrscher_{name}", shot(schau, pack, name, {"gestalt": number, **traits}, (96, 96), schau.camera(18, 6), 2.05), 255)
+        face = shot(schau, pack, name, {"gestalt": number, **traits}, (96, 96), schau.camera(18, 6), 2.05)
+        for folder in ("wanted", "brett/gesicht"):                                         # (die schlichte Liste und das gemalte Kerkerbuch)
+            save(ctx, f"textures/kaw/gui/{folder}/herrscher_{name}", face, 255)
     heads(ctx, schau, pack)
 
 

@@ -108,7 +108,7 @@ probe("hier_zwei_herrscher", async t => {
     equal([most, again?.id === id, f?.w.m?.length], [1, true, 2], "Sie kommen mitten im Kampf wieder (Herrscher, derselbe, Mitstreiter)");
     if (!ok(f, "er führt keinen Krieger mehr")) return;
     ok(Math.abs(share(f) - left) < 0.2, `sein Leben stimmt nicht mehr (${left.toFixed(2)} -> ${share(f).toFixed(2)})`);
-    const fate = await topple(f, pair[0], wait, undefined);
+    const fate = await topple(f, pair[0], wait, "");
     await leave();
     await back();
     most = 0;
