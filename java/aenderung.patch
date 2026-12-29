@@ -1,0 +1,39 @@
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ZombieShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ZombieShowcase.java
+index 9c3b6855..ca5a5121 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ZombieShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ZombieShowcase.java
+@@ -313,15 +313,15 @@ final class ZombieShowcase {
+         List<Zombie> all = new ArrayList<>();
+         LivingEntity[] target = {null};
+         steps.add(Step.server(level -> {
+-            target[0] = dummy(level, stage, 1.0, 8.0, 180.0f);
++            target[0] = dummy(level, stage, -3.4, 2.4, 180.0f);
+             for (int i = 0; i < 4; i++) {
+-                Zombie z = put(level, stage, new int[] {0, 3, 5, 12}[i], i * 2.2 - 3.3, -1.0, 0.0f, false);
++                Zombie z = put(level, stage, new int[] {0, 3, 5, 12}[i], i * 2.0 - 3.0, -1.0, 0.0f, i == 3);
+                 Combat.pause(z, 100000);
+                 z.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(i == 3 ? 0.1992 : 0.02);
+                 all.add(z);
+             }
+         }));
+-        steps.add(RulerShowcase.at(stage, 0.8, 1.8, 6.4, 0.0, 0.85, 0.0));
++        steps.add(RulerShowcase.at(stage, 0.6, 1.7, 5.2, 0.0, 0.7, 0.0));
+         List<Cue> cues = new ArrayList<>();
+         cues.add(new Cue(8, level -> hit(level, all.get(0), 0.0f)));
+         cues.add(new Cue(26, level -> hit(level, all.get(1), 90.0f)));
+@@ -329,10 +329,14 @@ final class ZombieShowcase {
+         cues.add(new Cue(66, level -> ((Shambler) all.get(0)).motor().lose(level, ZombieBody.LEFT_ARM, all.get(0).position().add(-2.0, 0.0, 2.0))));
+         cues.add(new Cue(92, level -> ((Shambler) all.get(1)).motor().lose(level, ZombieBody.RIGHT_ARM, all.get(1).position().add(1.0, 0.0, 2.0))));
+         cues.add(new Cue(112, level -> {
++            all.get(3).setNoAi(false);
+             ((Shambler) all.get(3)).motor().lose(level, ZombieBody.LEGS, all.get(3).position().add(0.0, 0.0, 3.0));
+             all.get(3).setTarget(target[0]);
+         }));
+-        record(steps, "film_zombies_treffer", 210, cues, still());
++        for (int frame = 120; frame < 300; frame += 10) {
++            cues.add(new Cue(frame, level -> all.get(3).setTarget(target[0])));
++        }
++        record(steps, "film_zombies_treffer", 300, cues, still());
+     }
+ 
+     private static void hit(ServerLevel level, Zombie zombie, float from) {
