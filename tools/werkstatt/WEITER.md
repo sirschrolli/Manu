@@ -1,9 +1,12 @@
-# Stand 29.12.2026, abends – Java 1.1.5 und Java 2.0 Vorschau 3, davor Bedrock-Addon 1.0.15
+# Stand 29.12.2026, abends – Bedrock-Addon 1.0.16, Java 1.1.5 und Java 2.0 Vorschau 3
 
 **Sicher:** alles, was auf `phase-1-grundprojekt` liegt. Am 28.12. um 1:20 wurde die Umgebung ausgetauscht; dabei gingen /home/claude/werk (Werkzeuge, Blätter, Java-Entwicklungsumgebung, fertige Pakete), örtliche Zweige (agent/*, wip/*) und der geparkte Anfang der
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Bedrock-Addon 1.0.16** (29.12., 21:13; Commit b87de086, Kennungen in `bedrock/tools/kaw/ids.json` festgehalten) mit Bild 6: die Reiche aus Java 2.0 (Herrscher, Urteil, 22 Truppen, Kriegshunde, Streitwagen, geplante Kriege, 3D-Haut). Geprüft: Gesamtläufe vG, vH, vI (901 Proben,
+  14.948 Prüfungen gut), danach vJ über alles rund um Bosse, Krieg, Kampf und Minispiele (424 Proben, 7.283 gut), jedes Rot nachgesehen; Formeln 463 von 463; Umzug von 1.0.15 auf beiden Samen je 141 gut; `check.py` nur die zehn bekannten Punkte. Was die Läufe gefunden haben, steht am
+  Ende von `REICHE_2_0.md`. **Offen: sein Urteil** über Waffen, Bewegungen und Schwierigkeit der Reiche (Java und Bedrock).
 - **Java 1.1.5** (29.12., 18:54; Commit a9708266, Lauf 52576150390, 1390 Spieltests grün; `kingdomsatwar-1.1.5.jar`). Sein Video vom 29.12., 18:11: „Sobald du das fertig hast guck dir das an das musst du fixxen. Das gehört aber nicht direkt zur Version 2.0 sondern zu der davor.“
   Das Rezeptbuch hielt jedes verzauberte Buch (seines: Schutz III) für das mit Reparatur. Behoben in `enchant/ExactIngredients` mit drei Mixins (auch in 2.0), Gegenprobe ohne die Mixins rot, im echten Fenster angesehen (Vorführung `rezeptbuch`). Sonst wie 1.1.4, dazu der Ort der Mimik im
   Bestiarium. **So baut man eine Fassung vor 2.0:** ein Commit auf `phase-1-grundprojekt` mit `src/` und `gradle.properties` der alten Fassung samt Verbesserung (über einen eigenen Index: `git read-tree`, `commit-tree`), hochladen mit CI, danach sofort ein Commit, der 2.0 wiederherstellt (`[skip ci]`).
@@ -28,8 +31,7 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 - **Zwei Pakete im selben Ordner:** `ausliefern.sh bereit` nahm das erste nach dem Alphabet, und das war das alte ohne „Addon“ im Namen. Jetzt gilt nur der genaue Name.
 
 ## Woran gerade gearbeitet wird: Version 2.0, Teil 1: Die Reiche (seit 29.12., 1:50)
-**Stand steht am Ende von `REICHE_2_0.md`.** Vorschau 1 und 2 sind geschickt. **In Arbeit: das Gegenstück für Bedrock (1.0.16)** – fertig gebaut (29.12., 16:14), es laufen die letzten Prüfungen (Gesamtläufe vG Samen 7, vH Samen 4711, Formeln, Umzug von 1.0.15 auf beiden Samen). Sind sie gut: `ausliefern.sh 1.0.16 bereit`, Datei und Bild 6 in den Chat, danach `festhalten`. Stand am Ende von `REICHE_2_0.md`. Als Nächstes: auf seine Rückmeldung eingehen; dann die Fragerunden 6 bis 16 (`RUNDEN_2_0.md`) für die weiteren Teile von 2.0; danach alles Neue für Bedrock
-(Gestalten und Bewegungen aus `src/main/resources/assets/kingdomsatwar/ruler/*.moves` und `troop/*.geo` umrechnen, Kampf und Kriege als Scripts).
+**Teil 1 ist in Java (Vorschau 3) und Bedrock (1.0.16) geschickt.** Als Nächstes: auf seine Rückmeldung eingehen (Java zuerst, Bedrock folgt mit einem neuen Bau); schreibt er „weiter“, die Fragerunden 6 bis 16 (`RUNDEN_2_0.md`) für die weiteren Teile von 2.0. Stand am Ende von `REICHE_2_0.md`.
 Auftrag, seine Wahl und der Plan stehen in **`REICHE_2_0.md`**. Java zuerst; ausgeliefert wird eine „Java 2.0 Vorschau“, sobald dieser Teil fertig ist (seine Wahl). Helfer nur, wenn er „Helfer an“ schreibt (angeboten am 29.12., 2:05).
 
 ## Was danach kommt
