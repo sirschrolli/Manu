@@ -84,10 +84,10 @@ index 86b63b6b..90fcfbbe 100644
                  case "troops" -> TroopShowcase.troops(steps);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ZombieShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ZombieShowcase.java
 new file mode 100644
-index 00000000..f9a9cd44
+index 00000000..9c3b6855
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ZombieShowcase.java
-@@ -0,0 +1,353 @@
+@@ -0,0 +1,366 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
@@ -126,6 +126,8 @@ index 00000000..f9a9cd44
 +import net.minecraft.world.item.ItemStack;
 +import net.minecraft.world.item.Items;
 +import net.minecraft.world.phys.Vec3;
++import net.neoforged.neoforge.common.NeoForge;
++import net.neoforged.neoforge.event.tick.EntityTickEvent;
 +
 +/** Vorführung der Zombies von 2.0: alle Arten mit ihren Gelenken, in Rüstung, als Kinder und verstümmelt; dazu Filme von Gang, Attacken, Treffern und Toden. */
 +final class ZombieShowcase {
@@ -174,6 +176,15 @@ index 00000000..f9a9cd44
 +        }
 +    }
 +
++    /** Für die Vorführung am hellen Tag: Die Sonne steckt keinen von ihnen an. */
++    private static void shade(Deque<Step> steps) {
++        steps.add(Step.once(minecraft -> NeoForge.EVENT_BUS.addListener(EntityTickEvent.Post.class, event -> {
++            if (event.getEntity() instanceof Zombie zombie && zombie.isOnFire()) {
++                zombie.clearFire();
++            }
++        })));
++    }
++
 +    /** Einer, der alles aushält und nur dasteht. */
 +    private static LivingEntity dummy(ServerLevel level, Stage stage, double x, double z, float yaw) {
 +        Mob knight = ModEntities.SOLDIERS.get(SoldierType.SWORDSMAN).get().create(level, EntitySpawnReason.COMMAND);
@@ -191,6 +202,7 @@ index 00000000..f9a9cd44
 +
 +    static void portraits(Deque<Step> steps) {
 +        Stage stage = new Stage();
++        shade(steps);
 +        RulerShowcase.prepare(steps, stage);
 +        row(steps, stage, "zombies_reihe", 7, 0.0f, (level, i) -> put(level, stage, i, i * 1.5 - 4.5, 0.0, i * -4.0f + 12.0f, true));
 +        row(steps, stage, "zombies_reihe_seite", 7, 0.0f, (level, i) -> put(level, stage, i, i * 1.5 - 4.5, 0.0, 78.0f, true));
@@ -264,6 +276,7 @@ index 00000000..f9a9cd44
 +
 +    static void film(Deque<Step> steps, String scene) {
 +        Stage stage = new Stage();
++        shade(steps);
 +        RulerShowcase.prepare(steps, stage);
 +        steps.add(Step.server(level -> RulerShowcase.clear(level, stage)));
 +        switch (scene) {
@@ -4102,10 +4115,10 @@ index 00000000..d81b9051
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/zombie/SeveredLimb.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/zombie/SeveredLimb.java
 new file mode 100644
-index 00000000..30dadad2
+index 00000000..004d037e
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/zombie/SeveredLimb.java
-@@ -0,0 +1,224 @@
+@@ -0,0 +1,234 @@
 +package io.github.sirschrolli.kingdomsatwar.entity.creature.zombie;
 +
 +import io.github.sirschrolli.kingdomsatwar.entity.combat.Fight;
@@ -4121,6 +4134,8 @@ index 00000000..30dadad2
 +import net.minecraft.world.damagesource.DamageSource;
 +import net.minecraft.world.entity.Entity;
 +import net.minecraft.world.entity.EntityType;
++import net.minecraft.world.entity.InterpolationHandler;
++import net.minecraft.world.entity.LinearInterpolationHandler;
 +import net.minecraft.world.entity.LivingEntity;
 +import net.minecraft.world.entity.MoverType;
 +import net.minecraft.world.entity.monster.Enemy;
@@ -4153,11 +4168,11 @@ index 00000000..30dadad2
 +    /** Art, Teil und Gestalt in einer Zahl: vier Bits, vier Bits, der Rest. */
 +    private static final EntityDataAccessor<Integer> DATA_SOURCE = SynchedEntityData.defineId(SeveredLimb.class, EntityDataSerializers.INT);
 +    private static final EntityDataAccessor<Float> DATA_SCALE = SynchedEntityData.defineId(SeveredLimb.class, EntityDataSerializers.FLOAT);
++    private static final EntityDataAccessor<Boolean> DATA_LIES = SynchedEntityData.defineId(SeveredLimb.class, EntityDataSerializers.BOOLEAN);
 +
 +    private @Nullable LivingEntity thrower;
 +    private float damage;
 +    private int bounces;
-+    private boolean lies;
 +    /** Drehung im Flug (Grad), nur fürs Bild. */
 +    private float spin;
 +    private float spinO;
@@ -4226,6 +4241,13 @@ index 00000000..30dadad2
 +    protected void defineSynchedData(SynchedEntityData.Builder builder) {
 +        builder.define(DATA_SOURCE, 0);
 +        builder.define(DATA_SCALE, 1.0f);
++        builder.define(DATA_LIES, false);
++    }
++
++    /** Den Flug rechnet nur der Server; die Zuschauer gleiten ihm einen Hauch hinterher. */
++    @Override
++    protected InterpolationHandler createInterpolationHandler() {
++        return LinearInterpolationHandler.create(this, 2);
 +    }
 +
 +    public Shambler.LimbLook look() {
@@ -4243,7 +4265,7 @@ index 00000000..30dadad2
 +
 +    /** Liegt es schon? */
 +    public boolean lies() {
-+        return this.lies;
++        return this.entityData.get(DATA_LIES);
 +    }
 +
 +    public float spin(float partialTicks) {
@@ -4254,37 +4276,39 @@ index 00000000..30dadad2
 +    public void tick() {
 +        super.tick();
 +        this.spinO = this.spin;
-+        if (!this.lies) {
-+            this.fly();
++        if (!(this.level() instanceof ServerLevel level)) {
++            if (!this.lies()) {
++                this.spin += 9.0f + (float) this.position().distanceTo(new Vec3(this.xo, this.yo, this.zo)) * 34.0f;
++            }
++            return;
++        }
++        if (!this.lies()) {
++            this.fly(level);
 +        } else if (!this.level().noCollision(this, this.getBoundingBox().move(0.0, -0.06, 0.0))) {
 +            this.setDeltaMovement(Vec3.ZERO);
 +        } else {
-+            this.lies = false;                                                    // der Boden unter ihm ist fort
++            this.entityData.set(DATA_LIES, false);                                // der Boden unter ihm ist fort
 +        }
-+        if (this.level() instanceof ServerLevel && this.tickCount >= LIFE) {
++        if (this.tickCount >= LIFE) {
 +            this.discard();
 +        }
 +    }
 +
-+    private void fly() {
-+        Vec3 speed = this.getDeltaMovement();
-+        if (this.level() instanceof ServerLevel level && this.damage > 0.0f) {
-+            this.strike(level, speed);
-+            speed = this.getDeltaMovement();
++    private void fly(ServerLevel level) {
++        if (this.damage > 0.0f) {
++            this.strike(level, this.getDeltaMovement());
 +        }
-+        this.spin += 9.0f + (float) speed.length() * 34.0f;
++        Vec3 speed = this.getDeltaMovement();
 +        this.move(MoverType.SELF, speed);
 +        boolean wet = this.isInWater();
 +        if (this.onGround()) {
 +            this.damage = 0.0f;
 +            if (this.bounces++ == 0 && speed.y < -0.16) {
 +                this.setDeltaMovement(speed.x * 0.45, -speed.y * 0.32, speed.z * 0.45);
-+                if (this.level() instanceof ServerLevel level) {
-+                    level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.SLIME_SQUISH_SMALL, SoundSource.HOSTILE, 0.6f, 0.6f);
-+                }
++                level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.SLIME_SQUISH_SMALL, SoundSource.HOSTILE, 0.6f, 0.6f);
 +            } else {
 +                this.setDeltaMovement(Vec3.ZERO);
-+                this.lies = true;
++                this.entityData.set(DATA_LIES, true);
 +            }
 +            return;
 +        }
@@ -4301,7 +4325,6 @@ index 00000000..30dadad2
 +            victim.hurtServer(level, this.damageSources().mobProjectile(this, this.thrower), this.damage);
 +            this.damage = 0.0f;
 +            this.setDeltaMovement(speed.x * -0.18, 0.18, speed.z * -0.18);
-+            this.needsSync = true;
 +            level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.ROTTEN_FLESH), this.getX(), this.getY(), this.getZ(), 10, 0.15, 0.15, 0.15, 0.08);
 +            level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 1.0f, 0.7f);
 +            level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.SLIME_SQUISH, SoundSource.HOSTILE, 0.8f, 0.7f);
@@ -5144,6 +5167,42 @@ index 00000000..c19c181e
 +                pitch * (0.92f + this.mob.getRandom().nextFloat() * 0.16f));
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CombatGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CombatGameTests.java
+index 33909c0d..52a76190 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CombatGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CombatGameTests.java
+@@ -216,19 +216,19 @@ final class CombatGameTests {
+         }
+         // ein Stil wie bis Beta 7 (drei Angriffe) behält einen passenden; ein heutiger bleibt, wie er ist
+         Style old = new Style(Temper.LAUERND, List.of(MoveKind.LUNGE, MoveKind.SLAM, MoveKind.CIRCLE), 0.9f);
+-        Style settled = old.settled(level.getRandom(), Family.UNTOTE, false);
++        Style settled = old.settled(level.getRandom(), Family.BRANDGEBEIN, false);
+         helper.assertTrue(settled.moves().size() == 1 && List.of(MoveKind.LUNGE, MoveKind.SLAM).contains(settled.moves().getFirst())
+                 && settled.temper() == Temper.LAUERND && settled.tempo() == 0.9f, "alter Stil: " + settled);
+         Style foreign = new Style(Temper.ZAEH, List.of(MoveKind.GUARD), 1.0f).settled(level.getRandom(), Family.UNTOTE, false);
+         helper.assertTrue(foreign.moves().size() == 1 && Family.UNTOTE.pool(false).contains(foreign.moves().getFirst()), "fremder Stil: " + foreign);
+-        Style today = new Style(Temper.RASEND, List.of(MoveKind.TRIP), 1.1f);
++        Style today = new Style(Temper.RASEND, List.of(MoveKind.TOPPLE), 1.1f);
+         helper.assertTrue(today.settled(level.getRandom(), Family.UNTOTE, false) == today, "heutiger Stil verändert");
+         helper.assertTrue(new Style(Temper.ZAEH, List.of(MoveKind.SLAM), 1.0f).settled(level.getRandom(), Family.NACHTWIDDER, false).moves().isEmpty(),
+                 "Nachtwidder mit fremdem Angriff");
+         helper.succeed();
+     }
+ 
+-    /** Ein Wiedergänger aus einem alten Spielstand (drei Angriffe) kommt mit genau einem davon in die Welt. */
++    /** Ein Wiedergänger aus einem alten Spielstand (drei Angriffe von früher) kommt mit genau einer der Attacken in die Welt, die seit 2.0 nur Zombies haben. */
+     private static void migrate(GameTestHelper helper, ServerLevel level) {
+         Mob mob = ModEntities.ZOMBIE.get().create(level, EntitySpawnReason.MOB_SUMMONED);
+         Vec3 at = helper.absoluteVec(new Vec3(4.5, 1.0, 7.5));
+@@ -238,7 +238,7 @@ final class CombatGameTests {
+         mob.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.COMBAT_STYLE.get(), old);
+         level.addFreshEntity(mob);
+         Style now = Combat.style(mob);
+-        helper.assertTrue(now != null && now.moves().size() == 1 && old.moves().contains(now.moves().getFirst()) && now.temper() == Temper.ANFUEHRER,
++        helper.assertTrue(now != null && now.moves().size() == 1 && Family.UNTOTE.pool(false).contains(now.moves().getFirst()) && now.temper() == Temper.ANFUEHRER,
+                 "alter Spielstand: " + now);
+         helper.assertTrue(now.equals(mob.getData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.COMBAT_STYLE.get())),
+                 "neuer Stil nicht gespeichert");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
 index f50ff7d2..5d6ae19f 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
@@ -5166,10 +5225,10 @@ index f50ff7d2..5d6ae19f 100644
          DynastyGameTests.register(event);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ZombieGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ZombieGameTests.java
 new file mode 100644
-index 00000000..afed430c
+index 00000000..7d717fc6
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ZombieGameTests.java
-@@ -0,0 +1,473 @@
+@@ -0,0 +1,476 @@
 +package io.github.sirschrolli.kingdomsatwar.gametest;
 +
 +import io.github.sirschrolli.kingdomsatwar.entity.combat.Combat;
@@ -5273,20 +5332,22 @@ index 00000000..afed430c
 +        zombie.setYHeadRot(yaw);
 +        zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
 +        zombie.setPersistenceRequired();
-+        helper.getLevel().addFreshEntity(zombie);
++        helper.assertTrue(helper.getLevel().addFreshEntity(zombie), "die Welt nimmt ihn nicht an");
 +        Combat.pause(zombie, 100000);
 +        return zombie;
 +    }
 +
-+    /** Eine Kennung, mit der ihm der Arm und/oder die Beine abfallen (oder nichts davon). */
++    private static long lastId = 1000L;
++
++    /** Eine Kennung, mit der ihm der Arm und/oder die Beine abfallen (oder nichts davon) – jedes Mal eine neue: Zwei mit derselben lässt die Welt nicht zu. */
 +    private static long fate(boolean arm, boolean legs) {
-+        for (long id = 1; id < 100000; id++) {
++        while (true) {
++            long id = ++lastId;
 +            int fate = new UUID(0L, id).hashCode() * 0x9E3779B1;
 +            if ((fate >>> 8 & 255) < 132 == arm && (fate >>> 16 & 255) < 118 == legs) {
 +                return id;
 +            }
 +        }
-+        throw new IllegalStateException();
 +    }
 +
 +    private static LivingEntity knight(GameTestHelper helper, double x, double z) {
@@ -5381,9 +5442,9 @@ index 00000000..afed430c
 +        floor(helper);
 +        LivingEntity[] goals = {knight(helper, 6.5, 44.5), knight(helper, 16.5, 44.5), knight(helper, 26.5, 44.5)};
 +        Zombie now = zombie(helper, ModEntities.ZOMBIE.get(), 6.5, 6.5, 0.0f, fate(false, false));
-+        Zombie before = zombie(helper, ModEntities.ZOMBIE.get(), 16.5, 6.5, 0.0f, fate(false, false) + 100000);
++        Zombie before = zombie(helper, ModEntities.ZOMBIE.get(), 16.5, 6.5, 0.0f, fate(false, false));
 +        before.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.23);
-+        Zombie crawler = zombie(helper, ModEntities.ZOMBIE.get(), 26.5, 6.5, 0.0f, fate(false, false) + 200000);
++        Zombie crawler = zombie(helper, ModEntities.ZOMBIE.get(), 26.5, 6.5, 0.0f, fate(false, false));
 +        motor(crawler).lose(helper.getLevel(), ZombieBody.LEGS, null);
 +        Zombie[] all = {now, before, crawler};
 +        double[] start = new double[3];
@@ -5518,6 +5579,7 @@ index 00000000..afed430c
 +        int y = floor(helper);
 +        ServerPlayer player = Fix11WesenGameTests.player(helper, "test-zombie-topple", helper.absoluteVec(new Vec3(10.5, y, 12.7)), 180.0f);
 +        Zombie zombie = zombie(helper, ModEntities.ZOMBIE.get(), 10.5, 10.5, 0.0f, fate(false, false));
++        helper.onEachTick(player::doTick);                                        // (die Verbindung des Testspielers tickt ihn sonst nicht)
 +        helper.runAfterDelay(4, () -> force(helper, zombie, MoveKind.TOPPLE, player));
 +        ModGameTests.await(helper, () -> Floored.is(player), 60, () -> "er wird nicht umgeworfen (Leben " + player.getHealth() + ")", () -> {
 +            helper.assertTrue(hurt(player) > 0.0f, "umgeworfen, aber unverletzt");
@@ -5543,7 +5605,7 @@ index 00000000..afed430c
 +            BilePuddle puddle = around(helper, BilePuddle.class).getFirst();
 +            helper.assertTrue(puddle.color() == Shambler.Kind.MUMMY.bile, "falsche Farbe");
 +            float first = hurt(knight);
-+            Zombie other = zombie(helper, ModEntities.ZOMBIE.get(), 10.5, 15.9, 0.0f, fate(false, false) + 300000);
++            Zombie other = zombie(helper, ModEntities.ZOMBIE.get(), 10.5, 15.9, 0.0f, fate(false, false));
 +            other.setNoAi(true);
 +            Vec3 middle = puddle.position();
 +            knight.snapTo(middle.x, middle.y, middle.z, 180.0f, 0.0f);
@@ -5609,9 +5671,9 @@ index 00000000..afed430c
 +        floor(helper);
 +        LivingEntity knight = knight(helper, 10.5, 15.5);
 +        Zombie caller = zombie(helper, ModEntities.ZOMBIE.get(), 10.5, 10.5, 0.0f, fate(false, false));
-+        Zombie far = zombie(helper, ModEntities.HUSK.get(), 30.5, 24.5, 90.0f, fate(false, false) + 400000);
-+        Zombie dead = zombie(helper, ModEntities.ZOMBIE_VILLAGER.get(), 4.5, 30.5, 180.0f, fate(false, false) + 500000);
-+        Zombie piglin = zombie(helper, ModEntities.ZOMBIFIED_PIGLIN.get(), 20.5, 10.5, 90.0f, fate(false, false) + 600000);
++        Zombie far = zombie(helper, ModEntities.HUSK.get(), 30.5, 24.5, 90.0f, fate(false, false));
++        Zombie dead = zombie(helper, ModEntities.ZOMBIE_VILLAGER.get(), 4.5, 30.5, 180.0f, fate(false, false));
++        Zombie piglin = zombie(helper, ModEntities.ZOMBIFIED_PIGLIN.get(), 20.5, 10.5, 90.0f, fate(false, false));
 +        double usual = far.getAttributeValue(Attributes.MOVEMENT_SPEED);
 +        helper.runAfterDelay(2, () -> force(helper, caller, MoveKind.HORDE, knight));
 +        ModGameTests.await(helper, () -> far.getTarget() == knight && dead.getTarget() == knight, 60, () -> "sie kommen nicht: " + far.getTarget() + ", " + dead.getTarget(), () -> {
@@ -5734,7 +5796,7 @@ index e85cd827..a0b28c42 100644
          event.put(STRIDER.get(), net.minecraft.world.entity.monster.Strider.createAttributes().build());
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ZombieEntities.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ZombieEntities.java
 new file mode 100644
-index 00000000..9bdc1503
+index 00000000..09ef23a6
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ZombieEntities.java
 @@ -0,0 +1,28 @@
@@ -5756,7 +5818,7 @@ index 00000000..9bdc1503
 +
 +    public static final DeferredHolder<EntityType<?>, EntityType<SeveredLimb>> SEVERED_LIMB = ModEntities.ENTITIES.registerEntityType(
 +            "severed_limb", SeveredLimb::new, MobCategory.MISC,
-+            builder -> builder.sized(0.4f, 0.25f).noLootTable().noSave().noSummon().clientTrackingRange(4).updateInterval(10));
++            builder -> builder.sized(0.4f, 0.25f).noLootTable().noSave().noSummon().clientTrackingRange(4).updateInterval(1));
 +
 +    public static final DeferredHolder<EntityType<?>, EntityType<BilePuddle>> BILE_PUDDLE = ModEntities.ENTITIES.registerEntityType(
 +            "bile_puddle", BilePuddle::new, MobCategory.MISC,
