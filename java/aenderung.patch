@@ -12,3 +12,191 @@ index f31b9c6c..76fe0cbe 100644
                          mouseX, mouseY, lord);
              }
              Parchment.item(g, banner, x0 + PORTRAIT_X + 18, y0 + PORTRAIT_Y + 102, 2.0f);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/TroopLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/TroopLang.java
+index 31dc72c8..593f289f 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/TroopLang.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/TroopLang.java
+@@ -24,6 +24,15 @@ final class TroopLang {
+         text.add("entity.kingdomsatwar.realm_scout", "Scout", "Späher");
+         text.add("entity.kingdomsatwar.realm_hound", "War Hound", "Kriegshund");
+         text.add("entity.kingdomsatwar.realm_chariot", "War Chariot", "Streitwagen");
++        // der Befehl /kaw krieg
++        text.add("command.kingdomsatwar.war.council", "The rulers are called to a council of war", "Die Herrscher werden zum Kriegsrat gerufen");
++        text.add("command.kingdomsatwar.war.camp", "The army pitches its camp outside your town", "Das Heer schlägt vor deiner Siedlung sein Lager auf");
++        text.add("command.kingdomsatwar.war.assault", "The assault begins", "Der Angriff beginnt");
++        text.add("command.kingdomsatwar.war.next", "The war moves on to its next stage", "Der Krieg geht in die nächste Stufe");
++        text.add("command.kingdomsatwar.war.stopped", "The planned wars have been called off", "Die geplanten Kriege sind abgesagt");
++        text.add("command.kingdomsatwar.war.running", "A war against your town is already under way (/kaw krieg weiter moves it on)",
++                "Gegen deine Siedlung ist schon ein Krieg im Gang (/kaw krieg weiter bringt ihn voran)");
++        text.add("command.kingdomsatwar.war.none", "No war is planned against your town", "Gegen deine Siedlung ist kein Krieg geplant");
+         // was man von einem Heer hört
+         text.add("subtitles.kingdomsatwar.entity.troop.drum", "War drum beats", "Kriegstrommel schlägt");
+         text.add("subtitles.kingdomsatwar.entity.troop.drum_roll", "Drum roll", "Trommelwirbel");
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java
+index 0a8ca65a..d74da849 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java
+@@ -90,6 +90,7 @@ public final class ModGameEvents {
+                 .then(sealCommand())
+                 .then(io.github.sirschrolli.kingdomsatwar.war.RealmWar.command())
+                 .then(io.github.sirschrolli.kingdomsatwar.war.RealmRaids.command())
++                .then(io.github.sirschrolli.kingdomsatwar.war.WarCommand.command())
+                 .then(io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.command())
+                 .then(io.github.sirschrolli.kingdomsatwar.group.Groups.command())
+                 .then(io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.command())
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WarPlanGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WarPlanGameTests.java
+index 0393784a..da6d5086 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WarPlanGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WarPlanGameTests.java
+@@ -124,11 +124,28 @@ final class WarPlanGameTests {
+                 })
+                 .thenExecute(() -> {
+                     helper.assertTrue(site[0].count(Coin.SILVER.item()) >= 10, "keine Kriegskasse im Lager");
++                    command(helper, site[0]);
+                     site[0].close(helper);
+                 })
+                 .thenSucceed();
+     }
+ 
++    /** /kaw krieg: ruft den Rat, lässt keinen zweiten Krieg zu, bringt den laufenden voran und sagt ihn ab. */
++    private static void command(GameTestHelper helper, Site site) {
++        var source = site.owner().createCommandSourceStack();
++        try {
++            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.war.WarCommand.start(source, Stage.COUNCIL) == 1, "der Befehl ruft keinen Rat zusammen");
++            War called = WarPlans.against(site.level(), site.town().id());
++            helper.assertTrue(called != null && called.stage() == Stage.COUNCIL && called.total() >= WarPlans.LEAST, "kein Krieg nach dem Befehl");
++            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.war.WarCommand.start(source, Stage.ASSAULT) == 0, "zwei Kriege zugleich gegen dieselbe Siedlung");
++            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.war.WarCommand.next(source) == 1, "der Befehl bringt den Krieg nicht voran");
++            io.github.sirschrolli.kingdomsatwar.war.WarCommand.stop(source);
++            helper.assertTrue(WarPlans.against(site.level(), site.town().id()) == null, "der Krieg lässt sich nicht absagen");
++        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException error) {
++            helper.fail("der Befehl /kaw krieg geht nicht: " + error.getMessage());
++        }
++    }
++
+     /** Das Lager: Palisade, Zelte, vier Stapel Vorräte, sechzehn Wachen. Ohne Vorräte und Wachen fällt der Krieg aus, und das Land ist wieder wie zuvor. */
+     private static void camp(GameTestHelper helper) {
+         Site[] site = {null};
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCommand.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCommand.java
+new file mode 100644
+index 00000000..6960fc72
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCommand.java
+@@ -0,0 +1,117 @@
++package io.github.sirschrolli.kingdomsatwar.war;
++
++import com.mojang.brigadier.builder.LiteralArgumentBuilder;
++import com.mojang.brigadier.exceptions.CommandSyntaxException;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
++import io.github.sirschrolli.kingdomsatwar.war.WarState.Stage;
++import io.github.sirschrolli.kingdomsatwar.war.WarState.War;
++import java.util.ArrayList;
++import java.util.List;
++import net.minecraft.commands.CommandSourceStack;
++import net.minecraft.commands.Commands;
++import net.minecraft.network.chat.Component;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.level.Level;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * {@code /kaw krieg} (seit 2.0, nur mit Cheats): die geplanten Kriege ausprobieren, ohne erst mächtig zu werden. {@code rat} ruft die Herrscher
++ * zusammen, {@code lager} schlägt gleich das Heerlager auf, {@code angriff} lässt sie sofort anrücken, {@code weiter} bringt den laufenden
++ * Krieg zur nächsten Stufe, {@code stop} sagt ihn ab. Die Reiche, die mitmachen, erklären dafür den Krieg.
++ */
++public final class WarCommand {
++    /** So viele Krieger kommen, wenn der Befehl sie ruft. */
++    private static final int MEN = 160;
++
++    private WarCommand() {}
++
++    public static LiteralArgumentBuilder<CommandSourceStack> command() {
++        return Commands.literal("krieg").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
++                .executes(context -> start(context.getSource(), Stage.COUNCIL))
++                .then(Commands.literal("rat").executes(context -> start(context.getSource(), Stage.COUNCIL)))
++                .then(Commands.literal("lager").executes(context -> start(context.getSource(), Stage.CAMP)))
++                .then(Commands.literal("angriff").executes(context -> start(context.getSource(), Stage.ASSAULT)))
++                .then(Commands.literal("weiter").executes(context -> next(context.getSource())))
++                .then(Commands.literal("stop").executes(context -> stop(context.getSource())));
++    }
++
++    /** Beginnt einen Krieg gegen die Siedlung des Spielers, gleich in dieser Stufe. */
++    public static int start(CommandSourceStack source, Stage stage) throws CommandSyntaxException {
++        ServerPlayer player = source.getPlayerOrException();
++        ServerLevel level = source.getServer().overworld();
++        Town town = town(source, player);
++        if (town == null) {
++            return 0;
++        }
++        if (WarPlans.against(level, town.id()) != null) {
++            source.sendFailure(Component.translatable("command.kingdomsatwar.war.running"));
++            return 0;
++        }
++        List<Realm> allies = allies(level, player);
++        if (allies.isEmpty()) {
++            source.sendFailure(Component.translatable("command.kingdomsatwar.raid.conquered"));
++            return 0;
++        }
++        War war = stage == Stage.COUNCIL ? WarPlans.call(level, player, town, Math.max(Threat.COUNCIL + 40, Threat.of(level, player, town)))
++                : WarPlans.force(level, player.getUUID(), town, allies, stage, MEN);
++        if (war == null) {
++            source.sendFailure(Component.translatable("command.kingdomsatwar.raid.no_room"));
++            return 0;
++        }
++        source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.war." + (stage == Stage.COUNCIL ? "council" : stage == Stage.CAMP ? "camp" : "assault")), true);
++        return 1;
++    }
++
++    /** Der Krieg gegen die eigene Siedlung kommt sofort in die nächste Stufe. */
++    public static int next(CommandSourceStack source) throws CommandSyntaxException {
++        Town town = town(source, source.getPlayerOrException());
++        War war = town == null ? null : WarPlans.against(source.getServer().overworld(), town.id());
++        if (war == null) {
++            if (town != null) {
++                source.sendFailure(Component.translatable("command.kingdomsatwar.war.none"));
++            }
++            return 0;
++        }
++        WarPlans.hurry(source.getServer().overworld(), war);
++        source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.war.next"), true);
++        return 1;
++    }
++
++    public static int stop(CommandSourceStack source) {
++        WarPlans.reset(source.getServer().overworld());
++        source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.war.stopped"), true);
++        return 1;
++    }
++
++    private static @Nullable Town town(CommandSourceStack source, ServerPlayer player) {
++        Town town = Towns.of(source.getServer()).byOwner(player.getUUID());
++        if (town == null || !town.hasBanner() || town.dimension() != Level.OVERWORLD) {
++            source.sendFailure(Component.translatable("command.kingdomsatwar.raid.no_town"));
++            return null;
++        }
++        return town;
++    }
++
++    /** Wer mitmacht: die verfeindeten Reiche, dazu so viele der vier großen, dass es drei sind (sie erklären den Krieg). */
++    private static List<Realm> allies(ServerLevel level, ServerPlayer player) {
++        RealmState realms = RealmState.of(level);
++        List<Realm> out = new ArrayList<>(WarPlans.hostile(level, player.getUUID()));
++        while (out.size() > 3) {
++            out.removeLast();
++        }
++        boolean declared = false;
++        for (Realm realm : List.of(Realm.EISENMARK, Realm.RABENSTEIN, Realm.DORNFELS, Realm.SILBERAU)) {
++            if (out.size() < 3 && !out.contains(realm) && !realms.isConquered(realm) && !realms.isLordFallen(realm)) {
++                realms.declareWar(realm, player.getUUID());
++                declared = true;
++                out.add(realm);
++            }
++        }
++        if (declared) {
++            realms.save(level);
++        }
++        return out;
++    }
++}
