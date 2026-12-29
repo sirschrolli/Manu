@@ -41,7 +41,8 @@ probe("Zombies: was aus ihnen wird", async ({ ok, equal, player, dimension, at, 
   fightOf(biter)?.setStyle({ temper: null, move: null, tempo: 1 });
   let bitten = -1;
   const done = {};
-  for (let t = 0; t < 230 && Object.keys(done).length < 3; t++) {
+  // (die Heilung dauert drei bis fünf Minuten: hundert Sekunden und noch einmal achtzig bis zweihundert)
+  for (let t = 0; t < 315 && Object.keys(done).length < 3; t++) {
     await wait(20);
     if (bitten < 0 && !folk.isValid) bitten = t;
     for (const { from, into, spot } of pools) if (!done[from] && near(into, spot).length && !near(from, spot).length) done[from] = [t, near(into, spot)[0].runCommand("testfor @s[hasitem={item=iron_helmet,location=slot.armor.head}]").successCount];
@@ -54,4 +55,4 @@ probe("Zombies: was aus ihnen wird", async ({ ok, equal, player, dimension, at, 
   equal(done.heal?.[1], job, "Sein Beruf");
   ok(bitten >= 0, "Der Dorfbewohner lebt noch");
   world.setTimeOfDay(time);
-}, { seconds: 250 });
+}, { seconds: 340 });

@@ -395,6 +395,16 @@ probe("Zombies: Kinder, Dreizack, Sonne", async t => {
   ok(child.isValid && zug(child) >= CLIPS.tod_vorn[0], `Kind: fällt mit ${zug(child)}`);
   await wait(70);
   ok(!child.isValid || life(child) <= 0, "Kind: liegt noch da");
+  // Zombies bleiben langsam: Temperament und Raserei ändern an ihrem Tempo nur halb so viel wie bei anderen Monstern
+  const wild = await calm(t, "zombie", { x: at.x - 10.5, y: at.y, z: at.z - 10.5 }), legs = () => wild.mob.getComponent("minecraft:movement"), share = () => round(legs().currentValue / legs().defaultValue, 1e3);
+  const pace = [share()];
+  wild.f.setStyle({ temper: "UNGESTUEM", move: null, tempo: 1 });
+  pace.push(share());
+  wild.f.setStyle({ temper: "RASEND", move: null, tempo: 1 });
+  wild.f.frenzy();
+  pace.push(share());
+  equal(pace, [1, 1.075, 1.15], "Tempo: ruhig, ungestüm, rasend");
+  wild.mob.remove();
   // Ein Ertrunkener mit Dreizack wirft ihn – und das sieht man
   me.teleport({ x: at.x - 8.5, y: at.y, z: at.z + 0.5 });
   const sailor = dimension.spawnEntity("minecraft:drowned", { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { spawnEvent: "minecraft:as_ranged_adult" });

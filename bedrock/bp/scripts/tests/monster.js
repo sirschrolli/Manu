@@ -175,12 +175,11 @@ probe("Temperamente", async ({ ok, player, dimension, at, wait }) => {
   await wait(4);
   const wounded = hurt.health.currentValue;
   // Raserei unter halber Kraft
-  const mad = await bring("minecraft:zombie", -12, 12, { temper: "RASEND" });
+  const mad = await bring("minecraft:vindicator", -12, 12, { temper: "RASEND" });
   const walk = mad.speed();
   mad.mob.applyDamage(mad.health.currentValue * 0.6);
   await wait(3);
-  // (Zombies bleiben auch in Raserei langsam: Für sie zählt nur die Hälfte)
-  ok(mad.fight.frenzied && Math.abs(mad.speed() / walk - 1.15) < 0.02 && Math.abs(mad.fight.power - 1.35) < 0.01, `Raserei: ${mad.fight.frenzied}, Tempo ×${round(mad.speed() / walk)}, Kraft ${mad.fight.power}`);
+  ok(mad.fight.frenzied && Math.abs(mad.speed() / walk - 1.3) < 0.02 && Math.abs(mad.fight.power - 1.35) < 0.01, `Raserei: ${mad.fight.frenzied}, Tempo ×${round(mad.speed() / walk)}, Kraft ${mad.fight.power}`);
   mad.mob.remove();
   // Kampfschrei: Artgenossen werden schneller und stärker
   const crier = await bring("minecraft:vindicator", 8, 0, { temper: "ANFUEHRER" });
@@ -272,7 +271,9 @@ probe("Härte aller Feinde", async ({ ok, player, dimension, at, wait }) => {
         continue;
       }
       const life = mob.getComponent("minecraft:health"), size = /slime|magma_cube/.test(id) ? mob.getComponent("minecraft:variant")?.value ?? 1 : 0;
-      const want = (size ? size * size : ENEMIES[id][0]) * (fightOf(mob)?.style.temper === "ANFUEHRER" ? 2.3 : 2);
+      // (ein Zombiekind hat halb so viel wie die Großen)
+      const child = fightOf(mob)?.familyName === "UNTOTE" && mob.hasComponent("minecraft:is_baby");
+      const want = (size ? size * size : ENEMIES[id][0]) * (fightOf(mob)?.style.temper === "ANFUEHRER" ? 2.3 : 2) * (child ? 0.5 : 1);
       if (Math.abs(life.effectiveMax - want) > 2 || life.currentValue < life.effectiveMax) odd.push(`${short(id)} ${life.currentValue}/${life.effectiveMax} statt ${want}`);
       mob.remove();
     }
