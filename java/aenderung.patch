@@ -13,6 +13,18 @@ index a88919db..3c5a315e 100644
          }
  
          // Datengenerierung: erzeugt Modelle, Blockstates, Loot-Tables, Rezepte, Tags,
+diff --git a/gradle.properties b/gradle.properties
+index 4d9e57f6..5ed610e0 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -20,6 +20,6 @@ neo_version=26.3.0.98
+ mod_id=kingdomsatwar
+ mod_name=Kingdoms at War
+ mod_license=All Rights Reserved
+-mod_version=1.1.4
++mod_version=2.0.0-vorschau1
+ mod_group_id=io.github.sirschrolli.kingdomsatwar
+ mod_authors=sirschrolli
 diff --git a/src/generated/resources/assets/kingdomsatwar/lang/de_de.json b/src/generated/resources/assets/kingdomsatwar/lang/de_de.json
 index 64f0f7e4..5a758876 100644
 --- a/src/generated/resources/assets/kingdomsatwar/lang/de_de.json
@@ -122,7 +134,7 @@ index e78a27a1..2d8193fa 100644
      // Angriffe
      // =====================================================================================
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index e0ad2361..fcdafe24 100644
+index e0ad2361..a198d703 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 @@ -147,6 +147,8 @@ final class Showcase {
@@ -130,16 +142,16 @@ index e0ad2361..fcdafe24 100644
                  case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);
                  case "truppen_schlacht" -> RealmTroopShowcase.battle(steps);
 +                case "hunde" -> RealmTroopShowcase.hounds(steps);
-+                case "film_marsch", "film_plan", "film_getuemmel", "film_reiter", "film_hunde" -> WarFilmShowcase.scene(steps, scene);
++                case "film_lager", "film_marsch", "film_plan", "film_getuemmel", "film_reiter", "film_hunde" -> WarFilmShowcase.scene(steps, scene);
                  case "krieg" -> WarPlanShowcase.war(steps);
                  case "troops" -> TroopShowcase.troops(steps);
                  case "dragonwar" -> DragonWarShowcase.dragonWar(steps);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WarFilmShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WarFilmShowcase.java
 new file mode 100644
-index 00000000..af6ea21c
+index 00000000..201364f1
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WarFilmShowcase.java
-@@ -0,0 +1,320 @@
+@@ -0,0 +1,366 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
@@ -168,7 +180,7 @@ index 00000000..af6ea21c
 +import net.minecraft.world.phys.Vec3;
 +
 +/**
-+ * Kurze Filme der neuen Truppen (seit 2.0), je Vorführung einer ({@code film_marsch}, {@code film_plan}, {@code film_getuemmel},
++ * Kurze Filme der neuen Truppen (seit 2.0), je Vorführung einer ({@code film_lager}, {@code film_marsch}, {@code film_plan}, {@code film_getuemmel},
 + * {@code film_reiter}, {@code film_hunde}): eine Wiese mit Bäumen und sanften Hügeln am Rand, darauf Heere der Reiche. Jeder Spieltick ist
 + * ein Bild ({@link Step#record}), so laufen sie in Echtzeit, egal wie langsam der Rechner zeichnet.
 + */
@@ -185,7 +197,7 @@ index 00000000..af6ea21c
 +    static void scene(Deque<Step> steps, String which) {
 +        int[] ground = {Integer.MIN_VALUE};
 +        for (String command : new String[] {"gamerule spawn_monsters false", "gamerule spawn_wardens false", "difficulty normal", "gamerule advance_time false",
-+                "weather clear", "gamemode spectator", "tp @s " + OX + " 100 " + OZ, "time set " + (which.equals("film_marsch") ? "23400" : "2600")}) {
++                "weather clear", "gamemode spectator", "tp @s " + OX + " 100 " + OZ, "time set " + (which.equals("film_lager") ? "12500" : which.equals("film_marsch") ? "800" : "2600")}) {
 +            steps.add(Step.command(command));
 +        }
 +        steps.add(Step.hud(false));
@@ -197,10 +209,11 @@ index 00000000..af6ea21c
 +        }));
 +        steps.add(Step.waitTicks(40));
 +        steps.add(Step.waitForChunks(600));
-+        steps.add(Step.server(level -> ground[0] = meadow(level)));
++        steps.add(Step.server(level -> ground[0] = meadow(level, which.equals("film_lager"))));
 +        steps.add(Step.until(() -> ground[0] != Integer.MIN_VALUE, 2400));
 +        steps.add(Step.waitTicks(20));
 +        switch (which) {
++            case "film_lager" -> camp(steps, ground);
 +            case "film_marsch" -> march(steps, ground);
 +            case "film_plan" -> plan(steps, ground);
 +            case "film_getuemmel" -> melee(steps, ground);
@@ -212,6 +225,51 @@ index 00000000..af6ea21c
 +    // =====================================================================================
 +    // Die Filme
 +    // =====================================================================================
++
++    /** Das Heerlager dreier Reiche in der Dämmerung: Die Kamera fliegt durch das Tor bis zum Feuer. */
++    private static void camp(Deque<Step> steps, int[] ground) {
++        double[] at = new double[4];
++        boolean[] ready = {false};
++        steps.add(Step.server(level -> {
++            var player = level.getServer().getPlayerList().getPlayers().getFirst();
++            BlockPos banner = new BlockPos(OX, ground[0], OZ);
++            BlockState lower = io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.TOWN_BANNER.get().defaultBlockState();
++            level.setBlock(banner, lower, Block.UPDATE_ALL);
++            level.setBlock(banner.above(), lower.setValue(io.github.sirschrolli.kingdomsatwar.block.TownBannerBlock.HALF,
++                    net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
++            io.github.sirschrolli.kingdomsatwar.economy.town.TownManager.placeBanner(player, level, banner);
++            var town = io.github.sirschrolli.kingdomsatwar.economy.town.Towns.of(level.getServer()).byOwner(player.getUUID());
++            var war = io.github.sirschrolli.kingdomsatwar.war.WarPlans.force(level, player.getUUID(), town, List.of(Realm.EISENMARK, Realm.RABENSTEIN, Realm.DORNFELS),
++                    io.github.sirschrolli.kingdomsatwar.war.WarState.Stage.CAMP, 168);
++            BlockPos camp = war.camp() == null ? banner : war.camp();
++            at[0] = camp.getX() + 0.5 - OX;
++            at[1] = camp.getZ() + 0.5 - OZ;
++            at[2] = Math.atan2(-at[1], -at[0]);
++            RandomSource random = RandomSource.create(5L);
++            for (int i = 0; i < 260; i++) {
++                int x = random.nextInt(2 * WIDE - 8) - WIDE + 4;
++                int z = random.nextInt(2 * WIDE - 8) - WIDE + 4;
++                double off = Math.hypot(x - at[0], z - at[1]);
++                // vor dem Tor bleibt es frei
++                double side = Math.abs((x - at[0]) * -Math.sin(at[2]) + (z - at[1]) * Math.cos(at[2]));
++                boolean lane = (x - at[0]) * Math.cos(at[2]) + (z - at[1]) * Math.sin(at[2]) > 0.0 && side < 11.0;
++                if (off > 21.0 && !lane && Math.hypot(x, z) > 12.0) {
++                    tree(level, new BlockPos(OX + x, ground[0], OZ + z), random);
++                }
++            }
++            ready[0] = true;
++        }));
++        steps.add(Step.until(() -> ready[0], 1200));
++        steps.add(Step.waitTicks(40));
++        film(steps, "film_lager", ground, 170, u -> {
++            double run = 1.0 - Math.pow(1.0 - u, 1.6);
++            double far = 33.0 - run * 28.5;
++            double a = at[2] + Math.sin(u * Math.PI) * 0.12;
++            Vec3 eye = new Vec3(at[0] + Math.cos(a) * far, 5.5 - Math.sin(Math.min(1.0, u * 1.35) * Math.PI * 0.5) * 3.0 + Math.max(0.0, u - 0.74) * 6.0, at[1] + Math.sin(a) * far);
++            double look = at[2] + Math.PI - Math.max(0.0, u - 0.6) * 1.5;
++            return new View(eye, new Vec3(at[0] + Math.cos(look) * 8.0, 2.6, at[1] + Math.sin(look) * 8.0));
++        }, 30);
++    }
 +
 +    private static final List<WarriorRole> VAN = List.of(WarriorRole.KNIGHT, WarriorRole.CAPTAIN, WarriorRole.BANNERMAN, WarriorRole.KNIGHT);
 +    private static final List<WarriorRole> DRUMS = List.of(WarriorRole.FOOTMAN, WarriorRole.DRUMMER, WarriorRole.DRUMMER, WarriorRole.FOOTMAN);
@@ -233,9 +291,9 @@ index 00000000..af6ea21c
 +            marcher(level, ground[0], WarriorRole.HOUND, Realm.EISENMARK, -4.2, -12.0).setVariant(0);
 +            marcher(level, ground[0], WarriorRole.HOUND, Realm.EISENMARK, 4.2, -12.6).setVariant(3);
 +        }));
-+        film(steps, "film_marsch", ground, 160, u -> {
-+            double z = 1.5 + u * 23.0;
-+            return new View(new Vec3(5.2 - u * 7.5, 1.5 + u * 1.6, z), new Vec3(-0.4 * (1.0 - u), 1.5, z - 11.0));
++        film(steps, "film_marsch", ground, 170, u -> {
++            double z = -5.5 + u * 17.5;
++            return new View(new Vec3(4.6 - u * 8.0, 1.5 + u * 1.5, z), new Vec3(-0.6 * (1.0 - u), 1.35, z - 8.0));
 +        }, 20);
 +    }
 +
@@ -247,7 +305,7 @@ index 00000000..af6ea21c
 +            army(level, ground[0], Realm.RABENSTEIN, -15.0, 0.0f, 22);
 +            fight(level, ground[0]);
 +        }));
-+        film(steps, "film_plan", ground, 170, u -> new View(new Vec3(20.0 - u * 9.0, 7.5 - u * 4.8, 21.0 - u * 15.0), new Vec3(-3.0 + u * 2.0, 1.2, 2.0 - u * 2.0)), 12);
++        film(steps, "film_plan", ground, 180, u -> new View(new Vec3(15.0 - u * 3.5, 5.6 - u * 2.6, 23.0 - u * 17.0), new Vec3(-2.0 + u * 1.5, 1.2, 4.0 - u * 5.0)), 6);
 +    }
 +
 +    /** Mitten im Gefecht. */
@@ -305,7 +363,7 @@ index 00000000..af6ea21c
 +        }));
 +        film(steps, "film_hunde", ground, 170, u -> {
 +            float run = Mth.smoothstep(Mth.clamp((float) u * 2.6f, 0.0f, 1.0f));
-+            return new View(new Vec3(-10.0 + run * 9.5, 1.3 + u * 0.5, 7.4 - u * 1.6), new Vec3(-13.0 + run * 13.6, 0.8, 0.0));
++            return new View(new Vec3(-10.0 + run * 9.5, 1.5 + u * 1.4, 9.4 + u * 1.2), new Vec3(-13.0 + run * 13.6, 0.8, 0.0));
 +        }, 4);
 +    }
 +
@@ -401,7 +459,7 @@ index 00000000..af6ea21c
 +    // =====================================================================================
 +
 +    /** Eine Wiese mit Gras und Blumen, am Rand sanfte Hügel mit Bäumen: Gibt die Höhe zurück, auf der man in der Mitte steht. */
-+    private static int meadow(ServerLevel level) {
++    private static int meadow(ServerLevel level, boolean flat) {
 +        for (int cx = (OX - WIDE) >> 4; cx <= (OX + WIDE) >> 4; cx++) {
 +            for (int cz = (OZ - WIDE) >> 4; cz <= (OZ + WIDE) >> 4; cz++) {
 +                level.getChunk(cx, cz);
@@ -416,7 +474,7 @@ index 00000000..af6ea21c
 +            for (int z = -WIDE; z <= WIDE; z++) {
 +                double r = Math.sqrt(x * x + z * z);
 +                double wave = Math.sin(x * 0.07 + 1.0) * Math.cos(z * 0.06) * 2.2 + Math.sin((x + z) * 0.045) * 1.6 + 2.6;
-+                int high = (int) Math.round(Mth.clamp((r - 40.0) / 38.0, 0.0, 1.0) * Math.max(0.0, wave) * 1.7);
++                int high = flat ? 0 : (int) Math.round(Mth.clamp((r - 40.0) / 38.0, 0.0, 1.0) * Math.max(0.0, wave) * 1.7);
 +                for (int dy = -3; dy <= high; dy++) {
 +                    level.setBlock(new BlockPos(OX + x, y + dy - 1, OZ + z), dy == high ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
 +                }
@@ -426,7 +484,7 @@ index 00000000..af6ea21c
 +                    level.setBlock(top, Blocks.SHORT_GRASS.defaultBlockState(), Block.UPDATE_CLIENTS);
 +                } else if (roll < 0.225) {
 +                    level.setBlock(top, flowers[random.nextInt(flowers.length)], Block.UPDATE_CLIENTS);
-+                } else if (r > 46.0 && r < WIDE - 5 && roll > 0.975) {
++                } else if (!flat && r > 46.0 && r < WIDE - 5 && roll > 0.975) {
 +                    trees.add(top);
 +                }
 +            }
@@ -1791,10 +1849,19 @@ index cf10e778..a1988138 100644
          put(all, WarriorRole.CAPTAIN, "long", Way.LINE, 2.25, 1.15, 0.42f, 46.0f, 0.8f, 1.0f);
          put(all, WarriorRole.PIKEMAN, "pike", Way.LINE, 3.5, 1.05, 0.0f, 18.0f, 1.05f, 0.6f);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopWays.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopWays.java
-index bc5afd98..84633f00 100644
+index bc5afd98..762db07a 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopWays.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopWays.java
-@@ -104,7 +104,7 @@ public final class TroopWays {
+@@ -84,6 +84,8 @@ public final class TroopWays {
+                 this.f.start(level, "laedt");
+             } else if (this.me.role() == WarriorRole.HEALER) {
+                 this.tend(level, null);
++            } else if (this.me.role() == WarriorRole.SCOUT && this.me.getNavigation().isDone() && this.f.random().nextInt(5) == 0) {
++                this.f.gesture("spaeht");                                                   // die Hand über den Augen
+             }
+         }
+         if (target == null && this.me.hasPlanted() && this.me.tickCount % 20 == 3) {
+@@ -104,7 +106,7 @@ public final class TroopWays {
          double distance = this.f.flat(target);
          boolean holds = this.me.holdsGround();
          TroopOrder order = this.f.order();
@@ -1803,7 +1870,7 @@ index bc5afd98..84633f00 100644
              this.f.turnTo(target.position(), 90.0f);
              this.f.start(level, "spannt_hoch");
              return;
-@@ -145,7 +145,7 @@ public final class TroopWays {
+@@ -145,7 +147,7 @@ public final class TroopWays {
                          return;
                      }
                  } else {
