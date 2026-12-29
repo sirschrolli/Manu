@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Die Musik der Kämpfe (seit 4.0.11) – fünf Kampfthemen in je zwei Stufen und ein Siegesklang, im Code komponiert (mit den
+Die Musik der Kämpfe (seit 4.0.11) – sechs Kampfthemen in je zwei Stufen und ein Siegesklang, im Code komponiert (mit den
 Hilfen der Weltmusik, world_music.py) und mit dem Soundfont FluidR3_GM gespielt. Im Spiel wählt der Client das Thema nach der
 Bossleiste (client/music/BattleMusic): Stufe 1, solange der Boss mehr als die Hälfte seines Lebens hat, Stufe 2 darunter; fällt
 er, endet die Musik mit dem Siegesklang.
@@ -13,8 +13,11 @@ er, endet die Musik mit dem Siegesklang.
   Hörner wie ein Gebrüll; in Stufe 2 Taiko in Sechzehnteln, hohe Tremolo-Streicher, Trompeten.
 * ``music/battle_dark_<1|2>`` – „Mächte der Finsternis“ (Untote, Geister, Schatten): a-Moll mit phrygischem B, ein Chor ohne
   Worte, Röhrenglocken, pochende tiefe Streicher; in Stufe 2 Posaunen und der Chor in Oktaven.
-* ``music/battle_warrior_<1|2>`` – „Schwert und Schild“ (Ritter, Gladiatoren, Herrscher, Wächter aus Messing und Stein):
+* ``music/battle_warrior_<1|2>`` – „Schwert und Schild“ (Ritter, Gladiatoren, Wächter aus Messing und Stein):
   g-Moll, Marschtrommel, Fanfaren der Trompeten und Hörner; in Stufe 2 Becken, Chor und Trompeten in der Höhe.
+* ``music/battle_royal_<1|2>`` – „Krone und Klinge“ (die Herrscher der Reiche, seit 2.0): d-Moll mit dorischem G, ein stolzes Thema der
+  Hörner über jagenden Streichern, Pauken und Röhrenglocken; bricht die Rüstung, rückt es nach e-Moll – schneller, mit Chor, Posaunen
+  und Taiko.
 * ``music/victory`` – „Sieg“: eine kurze Fanfare in D-Dur, wenn der Boss fällt.
 
 Aufruf (aus dem Projektordner):
@@ -616,6 +619,154 @@ def warrior(stufe: int) -> Stueck:
 
 
 # =====================================================================================
+# Krone und Klinge – die Herrscher der Reiche (seit 2.0)
+# =====================================================================================
+
+def royal(stufe: int) -> Stueck:
+    voll = stufe == 2
+    st = Stueck(f"battle_royal_{stufe}", "Krone und Klinge", 150.0 if voll else 134.0, 4, 6120 + stufe)
+    st.spur("horns", 60, pan=80, melodie=True)
+    st.spur("trumpets", 56, pan=44, melodie=True)
+    st.spur("violins", 48, pan=48, melodie=True)
+    st.spur("trombones", 57, pan=84)
+    st.spur("ost", 48, pan=56)
+    st.spur("pad", 49, pan=60)
+    st.spur("lowstr", 48, pan=70)
+    st.spur("choir", 52, pan=64)
+    st.spur("choirmel", 52, pan=58, melodie=True)
+    st.spur("bass", 43, pan=66)
+    st.spur("bells", 14, pan=36, schlag=True)
+    st.spur("timpani", 47, pan=64, schlag=True)
+    schlagzeug(st)
+    hoch = 2 if voll else 0                                   # die zweite Stufe steht einen Ganzton höher
+
+    def ak_(text: str) -> str:
+        if not voll:
+            return text
+        neu = {"Dm": "Em", "C": "D", "Bb": "C", "A": "B", "F": "G", "Gm": "Am", "G": "A", "Am": "Bm", "Eb": "F"}
+        return " | ".join(" ".join(neu[t.split(":")[0]] + (":" + t.split(":")[1] if ":" in t else "") for t in takt.split())
+                          for takt in (x.strip() for x in text.split("|")))
+
+    a = ak_("Dm | C | Bb | A | Dm | F:2 C:2 | Gm:2 A:2 | Dm")
+    a_mel = ("D4:1.5 E4:.5 F4:1 A4:1 | G4:1.5 F4:.5 E4:1 C4:1 | D4:1 F4:1 Bb4:2 | A4:3 A4:1 | "
+             "D5:1.5 C5:.5 A4:1 F4:1 | A4:1.5 C5:.5 G4:1 E4:1 | Bb4:1 G4:1 A4:1 C#5:1 | D5:4")
+    b_ak = ak_("F | C | Dm | Bb | F | C | Gm | A")
+    b_mel = ("C5:2 A4:1 F4:1 | G4:3 E4:1 | F4:1 A4:1 D5:2 | D5:1 C5:1 Bb4:2 | A4:2 C5:1 F5:1 | E5:3 C5:1 | D5:1.5 C5:.5 Bb4:1 G4:1 | A4:2 C#5:2")
+    gegen = "A4:4 | G4:2 E4:2 | F4:4 | E4:2 C#4:2 | F4:2 A4:2 | C5:2 G4:2 | D4:2 E4:2 | F4:4"
+
+    def jagen(ak, vel, sechzehntel=False):
+        # die Streicher jagen: Grundton, Quinte, Oktave, Terz … in Achteln (in Stufe 2 dazwischen Sechzehntel)
+        for b, d, nm in ak:
+            _, bpc, pcs = chord(nm)
+            g0 = ab(bpc, 50)
+            q = ab(pcs[2], g0 + 1)
+            t = ab(pcs[1], g0 + 1)
+            folge = [g0, q, g0 + 12 if g0 + 12 <= 74 else q, t if t > g0 else q, g0, q, t, q]
+            for k in range(int(d * 2)):
+                p = folge[k % 8]
+                st.ton("ost", b + k * 0.5, 0.42, p, vel + (12 if k % 4 == 0 else 5 if k % 2 == 0 else 0))
+                if sechzehntel and k % 2 == 1:
+                    st.ton("ost", b + k * 0.5 + 0.25, 0.2, p, vel - 6)
+            st.ton("lowstr", b, d * 0.95, ab(bpc, 38), vel)
+
+    def blech(ak, vel):
+        for b, d, nm in ak:
+            _, _, pcs = chord(nm)
+            lage = wm.voicing(pcs[:3], None, 48, 63, 3)
+            for off in (0.0, 1.5, 2.5) if voll else (0.0, 2.5):
+                if off < d:
+                    for p in lage:
+                        st.ton("trombones", b + off, 0.55, p, vel + (6 if off == 0 else 0))
+
+    def trommeln(b0, bars, vel, dicht):
+        for i in range(bars):
+            b = b0 + i * 4
+            # Pauken: schreitend, am Ende jeder zweiten Periode ein Lauf
+            st.ton("timpani", b, 1.0, n("D2") + hoch, vel + 18, human=False)
+            st.ton("timpani", b + 1.5, 0.5, n("D2") + hoch, vel, human=False)
+            st.ton("timpani", b + 2, 1.0, n("A1") + hoch, vel + 12, human=False)
+            if i % 4 == 3:
+                for k in range(4):
+                    st.ton("timpani", b + 3 + k * 0.25, 0.25, n("A1") + hoch, vel - 4 + k * 6, human=False)
+            st.ton("drums", b, 0.5, BASS_DRUM, vel + 14)
+            st.ton("drums", b + 2, 0.5, BASS_DRUM, vel + 4)
+            if dicht:
+                for off, v in ((0.5, -14), (1, -4), (1.5, -12), (2.5, -14), (3, -2), (3.25, -14), (3.5, -8), (3.75, -14)):
+                    st.ton("drums", b + off, 0.2, SNARE, vel + v)
+            elif i % 2 == 1:
+                st.ton("drums", b + 3, 0.25, SNARE, vel - 8)
+                st.ton("drums", b + 3.5, 0.25, SNARE, vel - 12)
+
+    # Einleitung: Glocken schlagen, die Streicher setzen an
+    ak = st.akkorde(ak_("Dm | A"))
+    for k in range(4):
+        st.ton("bells", k * 2.0, 3.0, n("D4") + hoch if k % 2 == 0 else n("A3") + hoch, 84 - k * 4, human=False)
+    jagen(ak, 48 if not voll else 60, voll)
+    st.bass("bass", ak, 26, 74)
+    st.wirbel("timpani", 4.0, 4, n("A1") + hoch, 48, 108)
+    if voll:
+        becken(st, 0.0, 96)
+    st.weiter(2)
+    # A: das Thema der Hörner
+    ak = st.akkorde(a)
+    jagen(ak, 58, voll)
+    st.flaeche("pad", ak, 50, 66, 3, 52)
+    trommeln(st.beat, 8, 56 if not voll else 64, voll)
+    st.bass("bass", ak, 26, 78)
+    st.melodie("horns", st.beat, a_mel, 96, transpose=hoch, legato=1.0)
+    if voll:
+        blech(ak, 78)
+        becken(st, st.beat, 90)
+    st.ton("bells", st.beat, 3.0, n("D4") + hoch, 74, human=False)
+    st.weiter(8)
+    # A': die Trompeten antworten, der Chor hält
+    ak = st.akkorde(a)
+    jagen(ak, 62, voll)
+    st.flaeche("pad", ak, 50, 66, 3, 56)
+    blech(ak, 74)
+    trommeln(st.beat, 8, 60 if not voll else 66, True)
+    st.bass("bass", ak, 26, 80)
+    st.flaeche("choir", ak, 55, 71, 3, 64 if voll else 54)
+    st.melodie("horns", st.beat, a_mel, 96, transpose=hoch, legato=1.0)
+    st.melodie("violins", st.beat, gegen, 74, transpose=12 + hoch, legato=1.02)
+    if voll:
+        st.melodie("choirmel", st.beat, a_mel, 74, transpose=hoch, legato=1.02)
+    becken(st, st.beat, 86)
+    st.weiter(8)
+    # B: das Lied vom Reich – die Geigen singen, darunter die Hörner
+    ak = st.akkorde(b_ak)
+    jagen(ak, 54, False)
+    st.flaeche("pad", ak, 50, 66, 3, 60)
+    trommeln(st.beat, 8, 50 if not voll else 60, voll)
+    st.bass("bass", ak, 26, 76)
+    st.flaeche("choir", ak, 55, 72, 4, 62)
+    st.melodie("violins", st.beat, b_mel, 92, transpose=hoch, legato=1.03)
+    st.melodie("horns", st.beat, b_mel, 84, transpose=hoch - 12, legato=1.0)
+    st.wirbel("timpani", st.beat + 28, 4, n("A1") + hoch, 46, 112)
+    becken(st, st.beat, 78)
+    st.weiter(8)
+    # A'': alle
+    ak = st.akkorde(a)
+    jagen(ak, 66, True)
+    st.flaeche("pad", ak, 50, 66, 3, 60)
+    blech(ak, 84)
+    trommeln(st.beat, 8, 66, True)
+    st.bass("bass", ak, 26, 84)
+    st.flaeche("choir", ak, 55, 72, 4, 70)
+    st.melodie("horns", st.beat, a_mel, 102, transpose=hoch, legato=1.0)
+    st.melodie("trumpets", st.beat, a_mel, 70, transpose=hoch)
+    st.melodie("violins", st.beat, gegen, 78, transpose=12 + hoch, legato=1.02)
+    if voll:
+        st.melodie("choirmel", st.beat, a_mel, 78, transpose=hoch, legato=1.02)
+    for k in (0, 8, 16, 24):
+        st.ton("bells", st.beat + k, 3.0, n("D4") + hoch, 78, human=False)
+    becken(st, st.beat, 96)
+    becken(st, st.beat + 16, 84)
+    st.weiter(8)
+    return st
+
+
+# =====================================================================================
 # Sieg
 # =====================================================================================
 
@@ -659,6 +810,7 @@ STUECKE = {
     "battle_beast_1": lambda: beast(1), "battle_beast_2": lambda: beast(2),
     "battle_dark_1": lambda: dark(1), "battle_dark_2": lambda: dark(2),
     "battle_warrior_1": lambda: warrior(1), "battle_warrior_2": lambda: warrior(2),
+    "battle_royal_1": lambda: royal(1), "battle_royal_2": lambda: royal(2),
     "victory": victory,
 }
 
@@ -681,7 +833,7 @@ FILM = {**LEVELS, "ost": -11.5, "lowstr": -12.5, "horns": -7.0, "trumpets": -10.
         "violins": -8.0, "strings": -10.5}
 # je Thema: tiefer Schlag, dunkler Ruf, Anschwellen, Puls (dB; None: ohne) – der Totentanz im Dreivierteltakt braucht keinen Puls
 ZUTATEN = {"dragon": (-10.5, -9.5, -13.0, -15.0), "magic": (-12.5, -13.0, -13.5, None), "beast": (-10.0, -8.5, -13.0, -15.5),
-           "dark": (-10.5, -10.0, -12.5, -16.0), "warrior": (-11.0, -11.5, -13.0, -16.5)}
+           "dark": (-10.5, -10.0, -12.5, -16.0), "warrior": (-11.0, -11.5, -13.0, -16.5), "royal": (-10.5, -11.0, -12.5, -15.5)}
 
 
 def render(st: Stueck, sf2: Path, out_dir: Path, quality: float = 4.0, wav: Path | None = None) -> dict:

@@ -31,7 +31,7 @@ public final class BattleThemes {
                 "sea_witch", "ignara", "star", "dungeon_master");
         put(BOSSES, "beast", "world_eater", "kraken", "reef", "quetzara", "moth", "star_weaver", "keeper", "anni", "anni2");
         put(BOSSES, "dark", "phasmor", "sordin", "soul_shepherd", "void");
-        put(BOSSES, "warrior", "forge", "robber_knight", "ventor", "hour_warden");
+        put(BOSSES, "warrior", "forge", "robber_knight", "ventor", "hour_warden", "ruler_harald", "ruler_morwen", "ruler_kasimir", "ruler_ansgar");
         put(MINI_BOSSES, "beast", "brood_mother", "chorus_warden", "cyclops", "fungal_colossus", "jackal_warden", "keeper", "minotaur",
                 "moth", "mycelium_mother", "spider_queen", "star_weaver", "thorn_queen", "troll_father", "anni", "anni2");
         put(MINI_BOSSES, "dark", "chain_lord", "crypt_king", "ghost_captain", "necromancer", "sand_pharaoh", "shadow_archivist",

@@ -160,6 +160,25 @@ def _under(m: Model, bone: str, names) -> bool:
     return False
 
 
+def reach(name: str, c) -> list[float]:
+    """Wie weit (Blöcke, waagrecht, unvergrößert) die Klinge bei jedem Treffer reicht."""
+    marks = c.marks.get("hit") or c.marks.get("hook") or []
+    if not marks:
+        return []
+    poses = c.poses()
+    out = []
+    for h in marks:
+        best = 0.0
+        for i in range(int(h * RATE) - 2 * RATE, int(h * RATE) + 2 * RATE + 1):
+            if 0 <= i < len(poses):
+                for bone, _, tip, _ in TRAILS[name]:
+                    r, p = poses[i]["_world"][bone]
+                    q = p + r @ np.array(tip, dtype=float)
+                    best = max(best, float(np.hypot(q[0], q[2])) / 16.0)
+        out.append(best)
+    return out
+
+
 def _f(v: float) -> str:
     s = f"{v:.3f}".rstrip("0").rstrip(".")
     return ("0" if s in ("-0", "") else s) + "F"
@@ -171,7 +190,11 @@ def times(all_moves: dict) -> str:
     for name, cs in all_moves.items():
         rows = []
         for c in cs:
-            marks = ", ".join(f'"{k}", new float[] {{{", ".join(_f(x) for x in v)}}}' for k, v in sorted(c.marks.items()))
+            all_marks = dict(c.marks)
+            r = reach(name, c)
+            if r:
+                all_marks["reach"] = r
+            marks = ", ".join(f'"{k}", new float[] {{{", ".join(_f(x) for x in v)}}}' for k, v in sorted(all_marks.items()))
             adv = [] if c.loop else c.advance
             if adv and max(abs(a) for a in adv) < 1e-3:
                 adv = []
@@ -195,7 +218,8 @@ import java.util.Map;
 public final class RulerTimes {{
     /**
      * Eine Bewegung. {{@code marks}}: Augenblicke in Ticks ("hit" Treffer, "dash" Satz, "jump" Absprung, "order" Befehl, "break" die Rüstung
-     * bricht …); {{@code advance}}: Weg nach vorn in Blöcken am Ende jedes Ticks (leer: bleibt stehen); {{@code stride}}: Blöcke je Doppelschritt.
+     * bricht …) und als "reach" je Treffer, wie weit die Klinge reicht (Blöcke, unvergrößert); {{@code advance}}: Weg nach vorn in Blöcken am
+     * Ende jedes Ticks (leer: bleibt stehen); {{@code stride}}: Blöcke je Doppelschritt.
      */
     public record Move(String name, float ticks, boolean loop, float stride, Map<String, float[]> marks, float[] advance) {{
         private static final float[] NONE = {{}};
@@ -262,6 +286,26 @@ public final class RulerTimes {{
 """
 
 
+def trail_texture(target: Path) -> None:
+    """Der Weg einer Klinge durch die Luft: oben (Spitze) eine helle Schneide, zum Heft hin feine Schlieren, die sich verlieren."""
+    from PIL import Image
+
+    w, h = 64, 32
+    rng = np.random.default_rng(7)
+    streak = np.convolve(rng.random(h + 8), np.ones(3) / 3, "same")[4:4 + h]
+    v = (np.arange(h) + 0.5) / h
+    edge = np.exp(-((v - 0.10) / 0.055) ** 2)
+    body = np.clip(1.0 - v, 0.0, 1.0) ** 1.7 * (0.45 + 0.55 * streak)
+    tip = np.clip(v / 0.05, 0.0, 1.0)
+    a = np.clip((0.95 * edge + 0.62 * body) * tip, 0.0, 1.0)
+    u = (np.arange(w) + 0.5) / w
+    img = np.zeros((h, w, 4), np.uint8)
+    img[..., :3] = 255
+    img[..., 3] = np.round(255 * a[:, None] * np.clip(1.05 - 0.45 * u[None, :], 0.0, 1.0)).astype(np.uint8)
+    target.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(img, "RGBA").save(target / "trail.png")
+
+
 def run(only: set[str], java_geom: Path, package: str, textures_dir: Path, resources: Path, java_root: Path) -> None:
     wanted = [n for n, (cls, _) in RULERS.items() if not only or cls in only or "Rulers" in only]
     if not wanted and "RulerTimes" not in only:
@@ -277,6 +321,7 @@ def run(only: set[str], java_geom: Path, package: str, textures_dir: Path, resou
         data = moves(n, m, all_moves[n])
         (target / f"{n}.moves").write_bytes(data)
         print(f"{cls}: {len(m.all_cubes())} Quader, {len(all_moves[n])} Bewegungen, {len(data) // 1024} kB")
+    trail_texture(textures_dir / "ruler")
     t = java_root / "entity/realm/ruler"
     t.mkdir(parents=True, exist_ok=True)
     (t / "RulerTimes.java").write_text(times(all_moves), encoding="utf-8")

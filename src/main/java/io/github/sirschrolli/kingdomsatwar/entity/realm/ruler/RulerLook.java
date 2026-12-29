@@ -1,0 +1,149 @@
+package io.github.sirschrolli.kingdomsatwar.entity.realm.ruler;
+
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+import io.github.sirschrolli.kingdomsatwar.war.Realm;
+import java.util.function.Supplier;
+import net.minecraft.sounds.SoundEvent;
+
+/**
+ * Die Gestalt eines Herrschers und wie sie sich trägt (seit 2.0): die vier großen Herrscher mit eigenem Leib, eigener Waffe und eigenen
+ * Bewegungen ({@code assets/kingdomsatwar/ruler/<id>.moves}).
+ */
+public enum RulerLook {
+    /** König Harald der Graue: Kriegshammer und Turmschild – schwer, langsam, der Boden bebt. */
+    HARALD("harald", 1.20f, 0.092, 0.205, 11.0f, 2.6, 130.0f, 0x8A4FC0, () -> ModSounds.ROBBER_KNIGHT_SWING.get(), 0.72f),
+    /** Herzogin Morwen: die Rabensense – weite Bögen, einhaken, heranziehen. */
+    MORWEN("morwen", 1.10f, 0.108, 0.25, 17.0f, 3.1, 95.0f, 0xA62A2A, () -> ModSounds.PHASMOR_SWING.get(), 0.80f),
+    /** Fürst Kasimir: die Doppelklinge – ein Rad aus Stahl. */
+    KASIMIR("kasimir", 1.10f, 0.125, 0.26, 19.0f, 2.7, 100.0f, 0xD38A2C, () -> ModSounds.PHASMOR_SWING.get(), 1.0f),
+    /** Graf Ansgar: zwei Silberklingen – Parade und Antwort. */
+    ANSGAR("ansgar", 1.06f, 0.128, 0.28, 24.0f, 2.8, 85.0f, 0x3F8B4C, () -> ModSounds.PHASMOR_SWING.get(), 1.25f);
+
+    private final String id;
+    private final float scale;
+    private final double walk;
+    private final double run;
+    private final float turn;
+    private final double distance;
+    private final float poise;
+    private final int color;
+    private final Supplier<SoundEvent> swing;
+    private final float pitch;
+
+    RulerLook(String id, float scale, double walk, double run, float turn, double distance, float poise, int color, Supplier<SoundEvent> swing,
+            float pitch) {
+        this.id = id;
+        this.scale = scale;
+        this.walk = walk;
+        this.run = run;
+        this.turn = turn;
+        this.distance = distance;
+        this.poise = poise;
+        this.color = color;
+        this.swing = swing;
+        this.pitch = pitch;
+    }
+
+    /** Die Gestalt des Herrschers eines Reichs. */
+    public static RulerLook of(Realm realm) {
+        if (realm.great()) {
+            return switch (realm.id()) {
+                case "rabenstein" -> MORWEN;
+                case "dornfels" -> KASIMIR;
+                case "silberau" -> ANSGAR;
+                default -> HARALD;
+            };
+        }
+        if (realm.femaleRuler()) {
+            return MORWEN;
+        }
+        return switch (Math.floorMod(realm.id().hashCode(), 3)) {
+            case 0 -> HARALD;
+            case 1 -> KASIMIR;
+            default -> ANSGAR;
+        };
+    }
+
+    public static RulerLook byId(String id) {
+        for (RulerLook look : values()) {
+            if (look.id.equals(id)) {
+                return look;
+            }
+        }
+        return HARALD;
+    }
+
+    /** Lebenskraft nach Rang: vom Baron bis zum König. */
+    public static double life(Realm.Kind kind) {
+        return switch (kind) {
+            case BARONY -> 1200.0;
+            case COUNTY -> 1600.0;
+            case MARCH -> 1800.0;
+            case PRINCIPALITY -> 2000.0;
+            case DUCHY -> 2400.0;
+            case KINGDOM -> 3000.0;
+        };
+    }
+
+    /** Wie hart er zuschlägt, nach Rang. */
+    public static float might(Realm.Kind kind) {
+        return switch (kind) {
+            case BARONY -> 0.84f;
+            case COUNTY -> 0.92f;
+            case MARCH -> 0.96f;
+            case PRINCIPALITY -> 1.0f;
+            case DUCHY -> 1.06f;
+            case KINGDOM -> 1.14f;
+        };
+    }
+
+    public String id() {
+        return this.id;
+    }
+
+    /** Größer als ein Mensch: so sehr ist das Modell vergrößert. */
+    public float scale() {
+        return this.scale;
+    }
+
+    /** Schritt und Lauf (Blöcke je Tick). */
+    public double walk() {
+        return this.walk;
+    }
+
+    public double run() {
+        return this.run;
+    }
+
+    /** So schnell dreht er sich zum Gegner (Grad je Tick). */
+    public float turn() {
+        return this.turn;
+    }
+
+    /** Diesen Abstand sucht er im Kampf (Blöcke). */
+    public double distance() {
+        return this.distance;
+    }
+
+    /** Standfestigkeit: So viel Schaden bringt ihn ins Wanken. */
+    public float poise() {
+        return this.poise;
+    }
+
+    public int color() {
+        return this.color;
+    }
+
+    public SoundEvent swing() {
+        return this.swing.get();
+    }
+
+    /** Tonhöhe seiner Hiebe. */
+    public float pitch() {
+        return this.pitch;
+    }
+
+    public RulerTimes.Table moves() {
+        return RulerTimes.of(this.id);
+    }
+}

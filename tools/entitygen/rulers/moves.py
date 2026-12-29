@@ -320,7 +320,8 @@ class Clip:
             fr, fl = list(r.fr), list(r.fl)
             fr[1] += adv
             fl[1] += adv
-            fr[4], fl[4] = max(0.0, fr[4]) + s["air"][0], max(0.0, fl[4]) + s["air"][0]
+            low = min(0.0, float(s["fr"][4]), float(s["fl"][4])) if min(s["fr"][4], s["fl"][4]) < -0.8 else 0.0
+            fr[4], fl[4] = max(low, fr[4]) + s["air"][0], max(low, fl[4]) + s["air"][0]
             hip = np.array(r.hip) - np.array([0, s["air"][0], 0])
             r = r.but(fr=tuple(fr), fl=tuple(fl), hip=tuple(hip), rh=tuple(np.array(r.rh) - [0, s["air"][0], 0]),
                       lh=tuple(np.array(r.lh) - [0, s["air"][0], 0]))

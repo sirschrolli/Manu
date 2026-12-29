@@ -171,5 +171,10 @@ public final class ModModelLayers {
     public static final ModelLayerLocation WILD_HUNT = new ModelLayerLocation(KingdomsAtWar.id("wild_hunt"), "main");
     public static final ModelLayerLocation GHOST_HOUND = new ModelLayerLocation(KingdomsAtWar.id("ghost_hound"), "main");
 
+    /** Ein Herrscher der Reiche (seit 2.0): harald, morwen, kasimir, ansgar. */
+    public static ModelLayerLocation ruler(String look) {
+        return new ModelLayerLocation(KingdomsAtWar.id("ruler/" + look), "main");
+    }
+
     private ModModelLayers() {}
 }

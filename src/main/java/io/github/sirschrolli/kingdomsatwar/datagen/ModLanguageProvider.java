@@ -33,6 +33,7 @@ public class ModLanguageProvider extends LanguageProvider {
         VillageLang.register(this::text);
         QuestLang.register(this::text);
         WarLang.register(this::text);
+        RulerLang.register(this::text);
         ArchitectLang.register(this::text);
         SiegeLang.register(this::text);
         HeroLang.register(this::text);

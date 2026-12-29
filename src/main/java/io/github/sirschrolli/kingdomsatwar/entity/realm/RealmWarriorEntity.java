@@ -15,19 +15,18 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerBossEvent;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.BossEvent;
+
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
+
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -112,11 +111,9 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
     /** Nur im Spiel (Client): wie weit er schon niedergekniet ist (0 bis 1), für das Modell. */
     private float kneel;
     private float kneelO;
-    private final @Nullable ServerBossEvent bossEvent;
     private int shieldTicks;
     private int shieldCooldown;
     private int lastHurtTick = -1000;
-    private boolean drankPotion;
 
     public RealmWarriorEntity(EntityType<? extends RealmWarriorEntity> type, Level level, WarriorRole role) {
         super(type, level);
@@ -134,8 +131,9 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         }
         if (role.ranged()) {
             this.goalSelector.addGoal(3, new HoldAndShootGoal());
-        } else {
-            this.goalSelector.addGoal(3, new MeleeAttackGoal(this, role == WarriorRole.LORD ? 1.1 : 1.15, true));
+        } else if (role != WarriorRole.LORD) {
+            // (die Herrscher kämpfen seit 2.0 auf ihre eigene Art, siehe RealmLordEntity)
+            this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.15, true));
         }
         if (role.patrols()) {
             this.goalSelector.addGoal(6, new PatrolGoal());
@@ -144,11 +142,7 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
             this.setDropChance(slot, 0.05f);
         }
         if (role == WarriorRole.LORD) {
-            this.bossEvent = new ServerBossEvent(Mth.createInsecureUUID(this.random), this.getDisplayName(), BossEvent.BossBarColor.RED,
-                    BossEvent.BossBarOverlay.NOTCHED_10);
             this.setDropChance(EquipmentSlot.MAINHAND, 1.0f);
-        } else {
-            this.bossEvent = null;
         }
     }
 
@@ -233,10 +227,6 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         // die Herrscher der kleineren Reiche lassen ihr Schwert nur manchmal fallen (es gibt viele von ihnen)
         if (this.role == WarriorRole.LORD) {
             this.setDropChance(EquipmentSlot.MAINHAND, realm.great() ? 1.0f : 0.25f);
-        }
-        if (this.bossEvent != null) {
-            this.bossEvent.setName(this.getDisplayName());
-            this.bossEvent.setColor(barColor(realm));
         }
     }
 
@@ -455,7 +445,7 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
             output.putInt("CastleY", this.castle.getY());
             output.putInt("CastleZ", this.castle.getZ());
         }
-        output.putBoolean("DrankPotion", this.drankPotion);
+
         if (this.raid != null && this.raidGoal != null) {
             output.store("Raid", net.minecraft.core.UUIDUtil.CODEC, this.raid);
             output.store("RaidGoal", BlockPos.CODEC, this.raidGoal);
@@ -485,7 +475,7 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         if (input.getInt("PostX").isPresent()) {
             this.setPost(new BlockPos(input.getIntOr("PostX", 0), input.getIntOr("PostY", 0), input.getIntOr("PostZ", 0)), this.castle);
         }
-        this.drankPotion = input.getBooleanOr("DrankPotion", false);
+
         java.util.UUID raidId = input.read("Raid", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
         BlockPos goal = input.read("RaidGoal", BlockPos.CODEC).orElse(null);
         if (raidId != null && goal != null) {
@@ -512,9 +502,6 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         return Component.translatable("entity.kingdomsatwar.realm_warrior.of", super.getTypeName(), this.realm().shortName());
     }
 
-    private static BossEvent.BossBarColor barColor(Realm realm) {
-        return realm.barColor();
-    }
 
     // =====================================================================================
     // Wer ist Feind?
@@ -523,8 +510,7 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
     /** Wie weit sich der Krieger vom Posten löst, um zu kämpfen. */
     private double engageRadius() {
         return switch (this.role) {
-            case KNIGHT -> 14.0;
-            case LORD -> 12.0;
+            case KNIGHT, LORD -> 14.0;
             case ARCHER, CROSSBOWMAN -> 4.0;
             default -> 40.0;
         };
@@ -1066,38 +1052,8 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         }
     }
 
-    /** Der Herrscher: Leiste für die Spieler in der Nähe, einmal ein Heiltrank in höchster Not, Wut bei halber Kraft. */
-    private void lordTick(ServerLevel level) {
-        if (this.bossEvent == null) {
-            return;
-        }
-        this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
-        if (this.tickCount % 10 == 0) {
-            for (ServerPlayer player : level.players()) {
-                boolean close = player.distanceToSqr(this) < 28.0 * 28.0 && this.getTarget() != null;
-                if (close) {
-                    this.bossEvent.addPlayer(player);
-                } else {
-                    this.bossEvent.removePlayer(player);
-                }
-            }
-        }
-        if (!this.drankPotion && this.getHealth() < this.getMaxHealth() * 0.3f && this.getTarget() != null) {
-            this.drankPotion = true;
-            this.heal(60.0f);
-            this.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 400, 0));
-            this.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 400, 0));
-            this.playSound(SoundEvents.GENERIC_DRINK.value(), 1.0f, 0.9f);
-            this.playSound(ModSounds.SOLDIER_WARCRY.get(), 0.9f, 1.0f);     // seit 4.0.9 sein Kampfschrei statt des Verwüsters
-        }
-    }
-
-    @Override
-    public void stopSeenByPlayer(ServerPlayer player) {
-        super.stopSeenByPlayer(player);
-        if (this.bossEvent != null) {
-            this.bossEvent.removePlayer(player);
-        }
+    /** Jeder Tick eines Herrschers (seit 2.0 in {@link io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity}). */
+    protected void lordTick(ServerLevel level) {
     }
 
     @Override
@@ -1106,9 +1062,6 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
             return;   // seit 3.0.2: er ergibt sich und lebt
         }
         super.die(source);
-        if (this.bossEvent != null) {
-            this.bossEvent.removeAllPlayers();
-        }
         if (this.level() instanceof ServerLevel level) {
             RealmState state = RealmState.of(level);
             if (this.role == WarriorRole.LORD) {

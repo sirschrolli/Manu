@@ -136,6 +136,10 @@ final class Showcase {
                 case "fortschritte_streifen" -> AdvancementShowcase.strips(steps);
                 case "begleiter" -> CompanionShowcase.companions(steps);
                 case "raid" -> RaidShowcase.raid(steps);
+                case "herrscher" -> RulerShowcase.portraits(steps);
+                case "herrscher_kampf" -> RulerShowcase.attacks(steps);
+                case "herrscher_thron" -> RulerShowcase.throne(steps);
+                case "herrscher_film" -> RulerShowcase.film(steps);
                 case "troops" -> TroopShowcase.troops(steps);
                 case "dragonwar" -> DragonWarShowcase.dragonWar(steps);
                 case "architect" -> ArchitectShowcase.architect(steps);

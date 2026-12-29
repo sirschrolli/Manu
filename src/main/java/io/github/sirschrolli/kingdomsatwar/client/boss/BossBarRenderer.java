@@ -125,6 +125,20 @@ public final class BossBarRenderer {
 
     private static final Map<String, Style> STYLES = new HashMap<>();
     private static final Map<UUID, Bar> BARS = new HashMap<>();
+    /** Die Leisten der Herrscher haben mehr zu zeigen (siehe {@link #ruler}). */
+    private static final String RULER = "ruler_";
+    // Standfestigkeit: Zeile, Breite je Seite, Abstand zur Mitte (wie in tools/ruler_bars.py)
+    private static final int POISE_Y = BAR_Y + BAR_H + 5;
+    private static final int POISE_W = 46;
+    private static final int POISE_H = 3;
+    private static final int POISE_GAP = 11;
+    // was hinter dem Medaillon hervorragt, und die Spitze
+    private static final int BACK_W = 72;
+    private static final int BACK_H = 60;
+    private static final int TIP_W = 28;
+    private static final int TIP_H = 32;
+    /** Für Vorführungen und Tests: die Standfestigkeit fest (negativ: vom Herrscher in der Nähe). */
+    public static float devPoise = -1.0f;
     private static final String PREFIX = "boss.kingdomsatwar.";
     private static final String NAMED = ".named";
     /** Uhr der Leisten (Millisekunden); in Vorführungen auch verlangsamt. */
@@ -290,6 +304,12 @@ public final class BossBarRenderer {
         // der Wilde Jäger (3.5.2): Sturmwolken treiben um den Rahmen, Blitzfunken zucken
         STYLES.put("wild_huntsman", style("wild_huntsman", 0xA8E8FF, rage, new Motes(Drift.SMOKE, 2.4f, 0xB8C8D4, 0x4A5A68, 0xE8F4FF),
                 new Motes(Drift.SPARK, 1.2f, 0xE8FAFF, 0xA8E8FF)));
+        // die Herrscher der Reiche (seit 2.0): Wappenschild, Krone, Waffen hinter dem Medaillon, dazu die Standfestigkeit (tools/ruler_bars.py)
+        float[] armor = {io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity.BREAK_AT};
+        STYLES.put("ruler_harald", style("ruler_harald", 0xE2CCFF, armor, new Motes(Drift.DUST, 2.0f, 0xC8CCD8, 0x7A7E8C, 0x9A62DC)));
+        STYLES.put("ruler_morwen", style("ruler_morwen", 0xFFC2B8, armor, new Motes(Drift.LEAF, 2.4f, 0x2A2732, 0x4A4658, 0x15131A)));
+        STYLES.put("ruler_kasimir", style("ruler_kasimir", 0xFFE7A0, armor, new Motes(Drift.GLITTER, 3.0f, 0xFFF8D0, 0xFFB62E, 0xF0C040)));
+        STYLES.put("ruler_ansgar", style("ruler_ansgar", 0xD8FFE6, armor, new Motes(Drift.LEAF, 1.6f, 0xFFFFFF, 0xDDE8EC), new Motes(Drift.BUBBLE, 1.4f, 0xA4ECE0, 0xE8FFF4)));
     }
 
     private static Style style(String key, int color, float[] phases, Motes... motes) {
@@ -348,6 +368,9 @@ public final class BossBarRenderer {
         long phaseTime = -100000L;
         float phaseMark;
         int lit;
+        /** Standfestigkeit eines Herrschers, geglättet; und wann er zuletzt ins Taumeln kam. */
+        float poise = 1.0f;
+        long staggerTime = -100000L;
 
         Bar(String style, long now, boolean intro, UUID id, int kinds) {
             this.style = style;
@@ -566,6 +589,11 @@ public final class BossBarRenderer {
             g.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, 0.0f, 80.0f, FRAME_W, FRAME_H, TEX, TEX, ARGB.white(aura * appear));
         }
 
+        boolean ruler = key.startsWith(RULER);
+        if (ruler) {
+            ruler(g, bar, tex, x, y, key.substring(RULER.length()), now, dt, frameColor, last ? 0.35f * pulse : 0.0f, flash);
+        }
+
         // Rahmen, Glanz, Aufblitzen beim Phasenwechsel
         g.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, 0.0f, 0.0f, FRAME_W, FRAME_H, TEX, TEX, frameColor);
         glint(g, tex, x, y, now, bar.glintOffset, appear);
@@ -579,11 +607,16 @@ public final class BossBarRenderer {
             int gb = Math.round(255 - 110 * pulse);
             tint = ARGB.color(Math.round(255 * appear), 255, gb, gb);
         }
-        g.blit(RenderPipelines.GUI_TEXTURED, tex, x + EMB_X - 16, y + EMB_Y - 16, 0.0f, 128.0f, 32, 32, 64, 64, TEX, TEX, tint);
+        float face = ruler && last ? 192.0f : 128.0f;             // ein Herrscher in der zweiten Phase: ohne seine Rüstung
+        g.blit(RenderPipelines.GUI_TEXTURED, tex, x + EMB_X - 16, y + EMB_Y - 16, 0.0f, face, 32, 32, 64, 64, TEX, TEX, tint);
         if (hitK < 0.9f) {
             float hurt = 1.0f - hitK / 0.9f;
-            g.blit(GLOW, tex, x + EMB_X - 16, y + EMB_Y - 16, 0.0f, 128.0f, 32, 32, 64, 64, TEX, TEX,
+            g.blit(GLOW, tex, x + EMB_X - 16, y + EMB_Y - 16, 0.0f, face, 32, 32, 64, 64, TEX, TEX,
                     ARGB.color(Math.round(150 * hurt * appear), 255, 60, 40));
+        }
+        if (ruler) {
+            // die Krone sitzt vor dem Bildnis
+            g.blit(RenderPipelines.GUI_TEXTURED, tex, x + EMB_X - 10, y, EMB_X - 10.0f, 0.0f, 19, 10, TEX, TEX, frameColor);
         }
 
         // Edelsteine: leuchtend, solange die Phase noch nicht erreicht ist; der nächste pulsiert, wenn es knapp wird
@@ -640,6 +673,51 @@ public final class BossBarRenderer {
             g.pose().popMatrix();
         }
         return true;
+    }
+
+    /**
+     * Was nur die Leisten der Herrscher haben: gekreuzte Waffen (Schwingen, Sonnenkranz) hinter dem Medaillon, die Spitze am Rahmen und
+     * unter der Leiste die Standfestigkeit – sie läuft von außen zum Wappenschild hin leer; ist sie leer, taumelt er, und beide Fenster
+     * blitzen auf.
+     */
+    private static void ruler(GuiGraphicsExtractor g, Bar bar, Identifier tex, int x, int y, String look, long now, float dt, int color, float heat,
+                              float flash) {
+        g.blit(RenderPipelines.GUI_TEXTURED, tex, x + EMB_X - BACK_W / 2, y + EMB_Y - BACK_H / 2, 64.0f, 196.0f, BACK_W, BACK_H, TEX, TEX, color);
+        g.blit(RenderPipelines.GUI_TEXTURED, tex, x + BAR_X + BAR_W + 1, y + EMB_Y - TIP_H / 2, 140.0f, 196.0f, TIP_W, TIP_H, TEX, TEX, color);
+        float glow = Math.max(heat, flash * flash);
+        if (glow > 0.02f) {
+            g.blit(GLOW, tex, x + EMB_X - BACK_W / 2, y + EMB_Y - BACK_H / 2, 64.0f, 196.0f, BACK_W, BACK_H, TEX, TEX, ARGB.white(glow));
+            g.blit(GLOW, tex, x + BAR_X + BAR_W + 1, y + EMB_Y - TIP_H / 2, 140.0f, 196.0f, TIP_W, TIP_H, TEX, TEX, ARGB.white(glow));
+        }
+        float poise = devPoise;
+        boolean staggered = false;
+        if (poise < 0.0f) {
+            var lord = io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerRenderer.nearest(look);
+            poise = lord == null ? 1.0f : lord.poiseShare();
+            staggered = lord != null && lord.isReeling();
+        }
+        if (staggered && now - bar.staggerTime > 2500L) {
+            bar.staggerTime = now;
+        }
+        bar.poise += (poise - bar.poise) * (1.0f - (float) Math.exp(-dt * 12.0f));
+        int mid = x + BAR_X + BAR_W / 2;
+        int py = y + POISE_Y;
+        float alpha = ARGB.alpha(color) / 255.0f;
+        int back = ARGB.color(Math.round(235 * alpha), 14, 12, 16);
+        g.fill(mid - POISE_GAP - POISE_W, py, mid - POISE_GAP, py + POISE_H, back);
+        g.fill(mid + POISE_GAP, py, mid + POISE_GAP + POISE_W, py + POISE_H, back);
+        int w = Mth.clamp(Math.round(POISE_W * bar.poise), 0, POISE_W);
+        if (w > 0) {
+            int tint = bar.poise < 0.3f ? ARGB.color(Math.round(255 * alpha), 255, 190, 150) : color;
+            g.blit(RenderPipelines.GUI_TEXTURED, tex, mid - POISE_GAP - w, py, 64.0f + POISE_W - w, 192.0f, w, POISE_H, TEX, TEX, tint);
+            g.blit(RenderPipelines.GUI_TEXTURED, tex, mid + POISE_GAP, py, 64.0f + POISE_W, 192.0f, w, POISE_H, TEX, TEX, tint);
+        }
+        float since = (now - bar.staggerTime) / 900.0f;
+        if (since < 1.0f) {
+            int light = ARGB.white((1.0f - since) * (0.55f + 0.45f * Mth.cos(since * 25.0f)) * alpha);
+            g.fill(GLOW_FILL, mid - POISE_GAP - POISE_W, py, mid - POISE_GAP, py + POISE_H, light);
+            g.fill(GLOW_FILL, mid + POISE_GAP, py, mid + POISE_GAP + POISE_W, py + POISE_H, light);
+        }
     }
 
     /** Die Füllung ab {@code offset} der kachelbaren Textur (sie strömt, indem der Versatz wandert). */

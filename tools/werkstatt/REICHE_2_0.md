@@ -46,3 +46,10 @@ bekommen echte 3D-Skins (die äußere Schicht des Skins steht Pixel für Pixel a
 ## Grundsätze dabei
 Schwer, aber nicht zu viel. Bestehende Welten laufen weiter (Kennungen `realm_lord` … bleiben). Keine Runen, Pentagramme, religiösen Zeichen; keine Wappen, die an solche erinnern. Truppen sprechen nicht. Lieber zu schön als achtmal hässlich. Waffen müssen in jeder Sicht
 richtig in der Hand liegen. Keine Bosse in `c:bosses`. Herzkristalle nie sicher.
+
+## Rückmeldung vom 29.12., 03:14 (zum Film „Herrscher_Bewegungen.mp4“)
+
+„Okay die Bewegungen sind schon ganz gut aber die Waffen stecken teilweise in den mobs und sehen sehr klobig aus ich will eine 10/10 und das ist eine 6/10“
+
+→ Waffen neu und fein (schlank, gerundet, scharfe Schneiden); **keine Waffe darf in irgendeinem Bild im Leib, in Armen, Beinen, Kopf oder Umhang stecken** – mit `tools/entitygen/rulers/durchdringung.py`
+messen, für alle Bewegungen aller Herrscher (auch für die kleineren und die neuen Truppen). Erst das neue Waffenbild, dann den Film schicken.

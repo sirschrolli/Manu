@@ -39,14 +39,18 @@ def common(S: Rig, T: Rig, knee: dict, sit: dict, bar: bool = False, sit_bar: bo
                 lup=(0.45, 0.05, -0.9), ledge=(-0.9, 0, -0.4), fr=(-2.8, 6.8, 10, 78, 0), fl=(3.0, 6.4, 12, 78, 0)), "in")
     c.shake(6, 0.7).hold(10)
     out.append(c)
-    # auf dem Thron
+    # auf dem Thron: Er selbst steht (für das Spiel) auf der Sitzfläche; die Füße stehen einen halben Block tiefer davor
     b = bar if sit_bar is None else sit_bar
-    s = S.but(**{**dict(hip=(0, 5.6, 0.8), hipr=(-4, 0, 0), belly=(0, 0, 0), chest=(1, 4, 0), look=(4, -6, 0), relb=(-1, 0.4, 0.4), lelb=(1, 0.4, 0.4), fr=(-3.0, -6.4, 12, 0, 0),
-                      fl=(3.0, -5.4, 10, 0, 0)), **sit})
+    down = 5.6
+    s0 = S.but(**{**dict(hip=(0, 5.6, 1.2), hipr=(-4, 0, 0), belly=(0, 0, 0), chest=(1, 4, 0), look=(4, -6, 0), relb=(-1, 0.4, 0.4), lelb=(1, 0.4, 0.4), fr=(-3.0, -5.6, 12, 0, 0),
+                       fl=(3.0, -4.8, 10, 0, 0)), **sit})
+    s = s0.but(hip=(0, 5.6 + down, 1.2), rh=(s0.rh[0], s0.rh[1] + down, s0.rh[2]), lh=(s0.lh[0], s0.lh[1] + down, s0.lh[2]), fr=(*s0.fr[:4], -8.0), fl=(*s0.fl[:4], -8.0))
     out.append(breathe("sitzt", s, 80, bar=b, amp=1.2 * grace, weapon=0.0, weight=0.2))
     c = Clip("erhebt", s, b)
-    c.to(12, s.but(hip=(0, 5.0, -2.4), hipr=(24, 0, 0), belly=(6, 0, 0), chest=(8, 0, 0), look=(4, 0, 0), rh=tuple(v + d for v, d in zip(s.rh, (0.4, 0.6, -2.0)))))
-    c.to(12, s.but(hip=(0, 0.6, -1.0), hipr=(2, 4, 0), chest=(-4, 4, 0), look=(2, 0, 0), rh=tuple(v + d for v, d in zip(s.rh, (0.4, -3.0, -2.0))), fr=(-3.0, 0.8, 20, 0, 0), fl=(2.8, -3.0, 8, 0, 0)))
-    c.to(12, S)
+    c.to(12, s.but(hip=(0, 5.0 + down, -2.4), hipr=(24, 0, 0), belly=(6, 0, 0), chest=(8, 0, 0), look=(4, 0, 0), rh=tuple(v + d for v, d in zip(s.rh, (0.4, 0.6, -2.0)))))
+    # beim Aufstehen tritt er vom Thron herunter (der Server trägt ihn um "go" nach vorn, er sinkt um die Stufe)
+    c.mark("rise").to(10, s0.but(hip=(0, 0.8, -1.0), hipr=(4, 4, 0), chest=(-2, 4, 0), look=(2, 0, 0), rh=tuple(v + d for v, d in zip(s0.rh, (0.4, -3.0, -2.0))), fr=(-3.0, 0.8, 20, 0, 0),
+                                 fl=(2.8, -3.0, 8, 0, 0)), go=20)
+    c.to(14, S)
     out.append(c)
     return out

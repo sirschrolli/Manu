@@ -186,6 +186,11 @@ public final class ClientSetup {
         event.registerLayerDefinition(ModModelLayers.KEEPER_BOULDER, io.github.sirschrolli.kingdomsatwar.client.model.geom.KeeperBoulderGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.STONE_FIST, io.github.sirschrolli.kingdomsatwar.client.model.geom.StoneFistGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.THORN_VINE, io.github.sirschrolli.kingdomsatwar.client.model.geom.ThornVineGeometry::createLayer);
+        // die vier großen Herrscher der Reiche (seit 2.0)
+        event.registerLayerDefinition(ModModelLayers.ruler("harald"), io.github.sirschrolli.kingdomsatwar.client.model.geom.HaraldGeometry::createLayer);
+        event.registerLayerDefinition(ModModelLayers.ruler("morwen"), io.github.sirschrolli.kingdomsatwar.client.model.geom.MorwenGeometry::createLayer);
+        event.registerLayerDefinition(ModModelLayers.ruler("kasimir"), io.github.sirschrolli.kingdomsatwar.client.model.geom.KasimirGeometry::createLayer);
+        event.registerLayerDefinition(ModModelLayers.ruler("ansgar"), io.github.sirschrolli.kingdomsatwar.client.model.geom.AnsgarGeometry::createLayer);
         event.registerLayerDefinition(io.github.sirschrolli.kingdomsatwar.client.creator.CreatorGearLayer.LAYER,
                 io.github.sirschrolli.kingdomsatwar.client.creator.CreatorGearLayer::createLayer);
         event.registerLayerDefinition(io.github.sirschrolli.kingdomsatwar.client.accessory.BackpackLayer.STRAPS,
@@ -237,8 +242,20 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.BANDIT.get(), BanditRenderer::new);
         event.registerEntityRenderer(ModEntities.PIRATE.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.PirateRenderer::new);
         event.registerEntityRenderer(ModEntities.PIRATE_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.PirateRenderer::new);
-        ModEntities.REALM_WARRIORS.values().forEach(type -> event.registerEntityRenderer(type.get(),
-                io.github.sirschrolli.kingdomsatwar.client.renderer.RealmWarriorRenderer::new));
+        ModEntities.REALM_WARRIORS.forEach((role, type) -> {
+            if (role == io.github.sirschrolli.kingdomsatwar.war.WarriorRole.LORD) {
+                // seit 2.0: die Herrscher mit eigener Gestalt und eigenen Bewegungen
+                event.registerEntityRenderer(type.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerRenderer::new);
+            } else {
+                event.registerEntityRenderer(type.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.RealmWarriorRenderer::new);
+            }
+        });
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.RulerEntities.THROWN_SCYTHE.get(),
+                io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.ThrownScytheRenderer::new);
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.RulerEntities.WAR_RAVEN.get(),
+                context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.biome.CompanionBirdRenderer<>(context,
+                        new io.github.sirschrolli.kingdomsatwar.client.renderer.biome.RavenModel(context.bakeLayer(ModModelLayers.RAVEN)), 0.3f,
+                        KingdomsAtWar.id("textures/entity/raven/raven.png"), KingdomsAtWar.id("textures/entity/raven/raven.png")));
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Envoys.REALM_ENVOY.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.RealmEnvoyRenderer::new);
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Tourneys.TOURNEY_KNIGHT.get(),

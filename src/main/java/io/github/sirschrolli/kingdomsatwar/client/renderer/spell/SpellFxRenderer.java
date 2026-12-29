@@ -112,6 +112,9 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
         state.end = entity.endOffset();
         state.yaw = entity.getYRot();
         state.seed = entity.getId();
+        if (state.kind == SpellFxEntity.Kind.QUAKE) {
+            QuakeDebris.extract(entity, state, state.debris);
+        }
         Entity anchor = entity.anchor();
         if (anchor != null) {
             state.offset = anchor.getPosition(partialTicks).subtract(entity.getPosition(partialTicks));
@@ -159,6 +162,7 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
             case CRYSTAL -> this.model(this.crystal, "moon_crystal", false, state, poseStack, collector, 1.0f);
             case CORAL -> this.model(this.crystal, "coral_spike", false, state, poseStack, collector, 1.0f);
             case COG -> this.cog(state, poseStack, collector);
+            case QUAKE -> QuakeDebris.submit(state, poseStack, collector);
         }
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);
@@ -631,6 +635,9 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
         int glow = scale(s.color, 0.8f * pulse * fade);
         int core = scale(ARGB.srgbLerp(0.65f, s.color, 0xFFFFFF), pulse * fade);
         collector.submitCustomGeometry(poseStack, CORE_TYPE, (pose, buffer) -> flatStrip(pose, buffer, points, segments, width, 0.0f, dark, true));
+        if ((s.color & 0xFFFFFF) == 0) {
+            return;                                             // ein bloßer Erdriss (seit 2.0): kein Licht darin
+        }
         RenderType type = RenderTypes.energySwirl(BEAM, 0.0f, -s.age * 0.1f);
         collector.submitCustomGeometry(poseStack, type, (pose, buffer) -> {
             flatStrip(pose, buffer, points, segments, width * 0.95f, 0.004f, glow, false);

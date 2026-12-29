@@ -1,0 +1,1101 @@
+package io.github.sirschrolli.kingdomsatwar.entity.realm.ruler;
+
+import io.github.sirschrolli.kingdomsatwar.entity.boss.BossBars;
+import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmEnvoyEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
+import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
+import io.github.sirschrolli.kingdomsatwar.network.ScreenShakePayload;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+import io.github.sirschrolli.kingdomsatwar.war.Realm;
+import io.github.sirschrolli.kingdomsatwar.war.RealmWar;
+import io.github.sirschrolli.kingdomsatwar.war.Reign;
+import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
+import io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.BodyRotationControl;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlocksAttacks;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Der Herrscher eines Reichs (seit 2.0 mit eigener Gestalt und eigener Kampfkunst): Er sitzt auf seinem Thron, bis ein Feind den Saal
+ * betritt, erhebt sich und kämpft – jeder mit seiner Waffe und seinen Bewegungen ({@link RulerLook}, {@link RulerAttacks}). Er hält den
+ * Abstand, den seine Waffe braucht, umkreist seinen Gegner, bestraft, wer im Kampf isst oder trinkt, durchbricht Schilde, hebt gegen
+ * Schützen die Deckung und ruft seine Leute.
+ *
+ * <p><b>Standfestigkeit:</b> Jeder Treffer rüttelt an ihm; ist sie aufgebraucht, taumelt er und ist eine Weile offen. Wer den Schild
+ * genau im letzten Augenblick hebt, lenkt den Hieb ab – das bringt ihn am schnellsten ins Wanken.
+ *
+ * <p><b>Zweite Phase:</b> Unter halber Kraft bricht seine Rüstung: Er hält weniger aus, schlägt aber schneller und mit neuen Attacken zu.
+ */
+public class RealmLordEntity extends RealmWarriorEntity {
+    /** Laufende Bewegung: unten ihre Nummer + 1 (0: keine), darüber ein Zähler, damit auch dieselbe Bewegung neu beginnt. */
+    private static final EntityDataAccessor<Integer> DATA_MOVE = SynchedEntityData.defineId(RealmLordEntity.class, EntityDataSerializers.INT);
+    /** 1: heil, 2: die Rüstung ist gebrochen. */
+    private static final EntityDataAccessor<Byte> DATA_PHASE = SynchedEntityData.defineId(RealmLordEntity.class, EntityDataSerializers.BYTE);
+    /** Standfestigkeit in Hundertsteln (für die Bossleiste). */
+    private static final EntityDataAccessor<Byte> DATA_POISE = SynchedEntityData.defineId(RealmLordEntity.class, EntityDataSerializers.BYTE);
+    /** Unter diesem Anteil der Lebenskraft bricht die Rüstung. */
+    public static final float BREAK_AT = 0.5f;
+    /** So lange (Ticks) dauert sein Sterben. */
+    public static final int DEATH_TICKS = 62;
+    /** Rüstung, solange sie hält – und danach. */
+    private static final double ARMOR = 12.0;
+    private static final double TOUGHNESS = 4.0;
+    private static final double ARMOR_BROKEN = 4.0;
+    /** Taumelt er, trifft es ihn so viel härter. */
+    public static final float STAGGER_WEAKNESS = 1.5f;
+    /** So lange ohne Gegner, dann setzt er sich – und dann ist er wieder ganz der Alte. */
+    private static final int SIT_AFTER = 80;
+    private static final int RECOVER_AFTER = 700;
+    /** Wer den Schild erst so kurz (Ticks) vor dem Hieb gehoben hat, lenkt ihn ab. */
+    private static final int PARRY_WINDOW = 10;
+
+    private final ServerBossEvent bar = new ServerBossEvent(Mth.createInsecureUUID(this.random), Component.empty(), BossEvent.BossBarColor.RED,
+            BossEvent.BossBarOverlay.PROGRESS);
+    private int sequence;
+    private RulerTimes.@Nullable Move move;
+    private @Nullable RulerAttack attack;
+    private int moveTick;
+    private final Set<UUID> struck = new HashSet<>();
+    private final Map<String, Long> ready = new HashMap<>();
+    private String lastAttack = "";
+    private int pause = 10;
+    private float poise = -1.0f;
+    private int poiseRest;
+    // was er in diesem Kampf über seinen Gegner lernt
+    private int hits;
+    private int lastHit = -1000;
+    private int arrows;
+    private int lastArrow = -1000;
+    // Schritte
+    private int strafe = 1;
+    private int strafeTicks;
+    private int repath;
+    // Sprung
+    private Vec3 leapFrom = Vec3.ZERO;
+    private Vec3 leapTo = Vec3.ZERO;
+    private double leapHeight;
+    private int leapTicks;
+    private int leapTick;
+    /** Merker der laufenden Attacke: Richtung eines Satzes, abgewehrte Schläge, eine Stelle am Boden. */
+    public Vec3 heading = Vec3.ZERO;
+    public Vec3 mark = Vec3.ZERO;
+    public int blocked;
+    // Thron
+    private boolean seated;
+    private int calm;
+    private long seatTried = Long.MIN_VALUE / 2;
+    // Befehle
+    private long orderAt;
+    private int guardsCalled;
+    /** Für Tests: nur wer so nah ist, wird getroffen. */
+    private double confine = Double.MAX_VALUE;
+    private int clientMoveStart;
+
+    public RealmLordEntity(EntityType<? extends RealmWarriorEntity> type, Level level) {
+        super(type, level, WarriorRole.LORD);
+        this.rank();
+        this.setHealth(this.getMaxHealth());
+    }
+
+    // =====================================================================================
+    // Gestalt und Rang
+    // =====================================================================================
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_MOVE, 0);
+        builder.define(DATA_PHASE, (byte) 1);
+        builder.define(DATA_POISE, (byte) 100);
+    }
+
+    public RulerLook look() {
+        return RulerLook.of(this.realm());
+    }
+
+    @Override
+    public void setRealm(Realm realm) {
+        super.setRealm(realm);
+        this.rank();
+    }
+
+    /** Leben, Rüstung und Standfestigkeit nach seinem Rang (verwundet bleibt verwundet). */
+    private void rank() {
+        AttributeInstance health = this.getAttribute(Attributes.MAX_HEALTH);
+        double life = RulerLook.life(this.realm().kind());
+        if (health != null && health.getBaseValue() != life) {
+            float share = this.getHealth() / Math.max(1.0f, this.getMaxHealth());
+            health.setBaseValue(life);
+            this.setHealth(share >= 0.999f ? this.getMaxHealth() : Math.max(1.0f, share * this.getMaxHealth()));
+        }
+        boolean whole = this.phase() == 1;
+        this.base(Attributes.ARMOR, whole ? ARMOR : ARMOR_BROKEN);
+        this.base(Attributes.ARMOR_TOUGHNESS, whole ? TOUGHNESS : 0.0);
+        this.base(Attributes.KNOCKBACK_RESISTANCE, 0.95);
+        if (this.bar != null) {
+            RulerLook look = this.look();
+            this.bar.setName(this.realm().great() ? Component.translatable("boss.kingdomsatwar.ruler_" + look.id())
+                    : Component.translatable("boss.kingdomsatwar.ruler_" + this.realm().kind().id() + ".named", this.realm().ruler()));
+            this.bar.setColor(this.realm().barColor());
+        }
+    }
+
+    private void base(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double value) {
+        AttributeInstance instance = this.getAttribute(attribute);
+        if (instance != null) {
+            instance.setBaseValue(value);
+        }
+    }
+
+    /** 1: seine Rüstung hält, 2: sie ist gebrochen. */
+    public int phase() {
+        return this.entityData.get(DATA_PHASE);
+    }
+
+    public boolean isBroken() {
+        return this.phase() == 2;
+    }
+
+    /** Wie viel Standfestigkeit er noch hat (0 bis 1). */
+    public float poiseShare() {
+        return this.entityData.get(DATA_POISE) / 100.0f;
+    }
+
+    /** Taumelt er gerade? (Auch der Zuschauer weiß es.) */
+    public boolean isReeling() {
+        return this.moveNumber() >= 0 && this.moveNumber() == this.look().moves().number("taumelt");
+    }
+
+    // =====================================================================================
+    // Bewegungen (auch für das Bild)
+    // =====================================================================================
+
+    /** Nummer der laufenden Bewegung (−1: keine) und ihr Beginn (nur zum Unterscheiden zweier gleicher). */
+    public int moveNumber() {
+        return (this.entityData.get(DATA_MOVE) & 0xFF) - 1;
+    }
+
+    public int moveSequence() {
+        return this.entityData.get(DATA_MOVE) >> 8;
+    }
+
+    public float moveTime(float partialTicks) {
+        return this.tickCount - this.clientMoveStart + partialTicks;
+    }
+
+    /** Führt er eine Bewegung aus (oder sitzt), steht der Leib so, wie er es will – sonst drehte ihn Minecraft langsam seinem Kopf nach. */
+    @Override
+    protected BodyRotationControl createBodyControl() {
+        return new BodyRotationControl(this) {
+            @Override
+            public void clientTick() {
+                RealmLordEntity lord = RealmLordEntity.this;
+                if (lord.moveNumber() >= 0) {
+                    lord.yBodyRot = lord.getYRot();
+                    lord.yHeadRot = Mth.rotateIfNecessary(lord.yHeadRot, lord.yBodyRot, 65.0f);
+                } else {
+                    super.clientTick();
+                }
+            }
+        };
+    }
+
+    /** Während einer Bewegung trägt ihn nur die Bewegung selbst (kein Schritt aus der Wegfindung dazwischen); sitzend gar nichts. */
+    @Override
+    public void travel(Vec3 input) {
+        if (this.seated && this.plays("sitzt")) {
+            this.setDeltaMovement(Vec3.ZERO);
+            return;
+        }
+        super.travel(this.move != null ? Vec3.ZERO : input);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_MOVE.equals(key)) {
+            this.clientMoveStart = this.tickCount;
+        }
+    }
+
+    private void play(String clip) {
+        RulerTimes.Table table = this.look().moves();
+        this.move = table.get(clip);
+        this.moveTick = 0;
+        this.sequence = this.sequence + 1 & 0xFFFF;
+        this.entityData.set(DATA_MOVE, this.sequence << 8 | table.number(clip) + 1);
+    }
+
+    private void rest() {
+        this.move = null;
+        this.attack = null;
+        this.sequence = this.sequence + 1 & 0xFFFF;
+        this.entityData.set(DATA_MOVE, this.sequence << 8);
+        this.leapTicks = 0;
+        this.setNoGravity(false);
+    }
+
+    public @Nullable String moveName() {
+        return this.move == null ? null : this.move.name();
+    }
+
+    private boolean plays(String clip) {
+        return this.move != null && this.move.name().equals(clip);
+    }
+
+    public int moveTick() {
+        return this.moveTick;
+    }
+
+    // =====================================================================================
+    // Jeder Tick
+    // =====================================================================================
+
+    @Override
+    protected void lordTick(ServerLevel level) {
+        this.tickBar(level);
+        this.tickPoise();
+        LivingEntity target = this.getTarget();
+        if (this.seated) {
+            this.tickSeat(level, target);
+            return;
+        }
+        if (this.move != null) {
+            this.tickLeap();
+            this.tickMove(level);
+            return;
+        }
+        if (target == null || !target.isAlive()) {
+            this.calmDown(level);
+            return;
+        }
+        this.calm = 0;
+        if (this.phase() == 1 && this.getHealth() < this.getMaxHealth() * BREAK_AT) {
+            this.shatter();
+            return;
+        }
+        this.fight(level, target);
+    }
+
+    private void tickBar(ServerLevel level) {
+        this.bar.setProgress(Mth.clamp(this.getHealth() / this.getMaxHealth(), 0.0f, 1.0f));
+        if (this.tickCount % 10 != 0) {
+            return;
+        }
+        boolean fighting = this.getTarget() != null || this.move != null && this.attack != null;
+        for (ServerPlayer player : level.players()) {
+            boolean close = fighting && BossBars.near(this, player) && player.distanceToSqr(this) < 40.0 * 40.0;
+            if (close) {
+                BossBars.seen(this.bar, this, player);
+            } else if (this.calm > 40) {
+                this.bar.removePlayer(player);
+            }
+        }
+    }
+
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        this.bar.removePlayer(player);
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        super.remove(reason);
+        this.bar.removeAllPlayers();
+    }
+
+    private void tickPoise() {
+        float full = this.look().poise() * (this.isBroken() ? 1.25f : 1.0f);
+        if (this.poise < 0.0f) {
+            this.poise = full;
+        }
+        if (this.poiseRest > 0) {
+            this.poiseRest--;
+        } else if (this.poise < full) {
+            this.poise = Math.min(full, this.poise + full / 160.0f);
+        }
+        int share = this.isStaggered() ? 0 : Mth.clamp(Math.round(100.0f * this.poise / full), 0, 100);
+        int told = this.entityData.get(DATA_POISE);
+        if (share != told && (Math.abs(share - told) > 1 || share == 0 || share == 100)) {
+            this.entityData.set(DATA_POISE, (byte) share);
+        }
+        if (this.tickCount - this.lastHit > 70) {
+            this.hits = 0;
+        }
+        if (this.tickCount - this.lastArrow > 200) {
+            this.arrows = 0;
+        }
+    }
+
+    /** Kein Feind mehr: zurück zum Thron; nach einer Weile sind Wunden versorgt und die Rüstung gerichtet. */
+    private void calmDown(ServerLevel level) {
+        this.calm++;
+        if (this.calm == RECOVER_AFTER && !level.isClientSide()) {
+            this.setHealth(this.getMaxHealth());
+            this.guardsCalled = 0;
+            if (this.phase() != 1) {
+                this.entityData.set(DATA_PHASE, (byte) 1);
+                this.rank();
+            }
+        }
+        if (this.calm > SIT_AFTER && this.raid() == null && this.castle() != null && level.getGameTime() - this.seatTried > 60) {
+            this.seatTried = level.getGameTime();
+            this.sitDown(level);
+        }
+    }
+
+    // =====================================================================================
+    // Der Thron
+    // =====================================================================================
+
+    /** Setzt sich auf seinen Thron, wenn er nah genug steht und der Thron noch da ist. */
+    public boolean sitDown(ServerLevel level) {
+        RealmCastlePiece piece = RealmWar.castleAt(level, this.blockPosition());
+        if (piece == null || piece.realm() != this.realm()) {
+            return false;
+        }
+        BlockPos throne = piece.world(piece.plan().throne());
+        return this.sitOn(level, throne, piece.rotation().rotate(Direction.SOUTH));
+    }
+
+    /** Setzt sich auf die Treppe {@code throne}, mit Blick nach {@code facing}. */
+    public boolean sitOn(ServerLevel level, BlockPos throne, Direction facing) {
+        if (!(level.getBlockState(throne).getBlock() instanceof StairBlock) || this.distanceToSqr(Vec3.atCenterOf(throne)) > 5.0 * 5.0) {
+            return false;
+        }
+        Vec3 seat = Vec3.atBottomCenterOf(throne).add(facing.getStepX() * 0.36, 0.5, facing.getStepZ() * 0.36);
+        float yaw = facing.toYRot();
+        this.navigation.stop();
+        this.snapTo(seat.x, seat.y, seat.z, yaw, 0.0f);
+        this.setYBodyRot(yaw);
+        this.setYHeadRot(yaw);
+        this.setDeltaMovement(Vec3.ZERO);
+        this.setNoGravity(true);
+        this.seated = true;
+        this.play("sitzt");
+        return true;
+    }
+
+    public boolean isSeated() {
+        return this.seated;
+    }
+
+    private void tickSeat(ServerLevel level, @Nullable LivingEntity target) {
+        this.navigation.stop();
+        this.setDeltaMovement(Vec3.ZERO);
+        if (this.plays("sitzt")) {
+            this.calm++;
+            if (this.calm == RECOVER_AFTER) {
+                this.setHealth(this.getMaxHealth());
+                this.guardsCalled = 0;
+                if (this.phase() != 1) {
+                    this.entityData.set(DATA_PHASE, (byte) 1);
+                    this.rank();
+                }
+            }
+            if (target != null && target.isAlive()) {
+                this.calm = 0;
+                this.play("erhebt");
+                this.sound(ModSounds.SOLDIER_WARCRY.get(), 1.2f, 0.8f * this.look().pitch());
+            }
+            return;
+        }
+        // er erhebt sich: ein Schritt vom Thron herunter
+        int t = this.moveTick++;
+        RulerTimes.Move rise = this.move;
+        if (rise == null) {
+            this.seated = false;
+            this.setNoGravity(false);
+            return;
+        }
+        float[] at = rise.at("rise");
+        if (at.length > 0 && t >= at[0]) {
+            this.setNoGravity(false);
+            float step = rise.step(t) * this.look().scale();
+            Vec3 f = this.forward();
+            this.setDeltaMovement(f.x * step, Math.min(0.0, this.getDeltaMovement().y) - 0.08, f.z * step);
+        }
+        if (t + 1 >= rise.length()) {
+            this.seated = false;
+            this.setNoGravity(false);
+            this.pause = 6;
+            this.rest();
+        }
+    }
+
+    // =====================================================================================
+    // Kämpfen: wählen, führen, treffen
+    // =====================================================================================
+
+    private void fight(ServerLevel level, LivingEntity target) {
+        double distance = this.flat(target);
+        if (this.pause > 0) {
+            this.pause--;
+            this.footwork(target, distance);
+            return;
+        }
+        RulerAttack.Situation now = this.judge(level, target, distance);
+        if (level.getGameTime() > this.orderAt && distance < 26.0 && RulerOrders.give(this, level, target, now)) {
+            this.orderAt = level.getGameTime() + 520 + this.random.nextInt(260);
+            return;
+        }
+        RulerAttack next = this.choose(level, now);
+        if (next != null) {
+            this.start(level, next);
+        } else {
+            this.footwork(target, distance);
+        }
+    }
+
+    /** Wie es um den Kampf steht. */
+    private RulerAttack.Situation judge(ServerLevel level, LivingEntity target, double distance) {
+        int foes = 0;
+        for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.5, 2.0, 4.5), this::canStrike)) {
+            if (this.flat(other) < 4.8) {
+                foes++;
+            }
+        }
+        boolean blocking = target.isBlocking();
+        ItemStack held = target.getMainHandItem();
+        boolean shooting = held.getItem() instanceof BowItem || held.getItem() instanceof CrossbowItem;
+        boolean busy = target.isUsingItem() && !blocking && !shooting;
+        Vec3 away = target.getDeltaMovement();
+        Vec3 to = target.position().subtract(this.position());
+        boolean fleeing = distance > 4.0 && away.x * to.x + away.z * to.z > 0.12 * distance;
+        return new RulerAttack.Situation(distance, this.angleTo(target), target.getY() - this.getY(), foes, blocking, busy, shooting, fleeing, this.hits,
+                this.arrows, level.canSeeSky(this.blockPosition().above(2)), this.hasLineOfSight(target));
+    }
+
+    private @Nullable RulerAttack choose(ServerLevel level, RulerAttack.Situation now) {
+        long time = level.getGameTime();
+        double sum = 0.0;
+        List<RulerAttack> pool = RulerAttacks.of(this.look());
+        double[] wish = new double[pool.size()];
+        for (int i = 0; i < wish.length; i++) {
+            RulerAttack attack = pool.get(i);
+            if (this.ready.getOrDefault(attack.clip(), 0L) > time || !now.seen()) {
+                continue;
+            }
+            wish[i] = attack.wish(now, this.phase()) * (attack.clip().equals(this.lastAttack) ? 0.3 : 1.0);
+            sum += wish[i];
+        }
+        if (sum <= 0.0) {
+            return null;
+        }
+        double pick = this.random.nextDouble() * sum;
+        for (int i = 0; i < wish.length; i++) {
+            pick -= wish[i];
+            if (wish[i] > 0.0 && pick <= 0.0) {
+                return pool.get(i);
+            }
+        }
+        return null;
+    }
+
+    /** Beginnt eine Attacke. */
+    public void start(ServerLevel level, RulerAttack attack) {
+        this.navigation.stop();
+        this.setDeltaMovement(0.0, this.getDeltaMovement().y, 0.0);
+        this.leapTicks = 0;
+        this.setNoGravity(false);
+        this.attack = attack;
+        this.lastAttack = attack.clip();
+        this.ready.put(attack.clip(), level.getGameTime() + Math.round(attack.cooldown() * (this.isBroken() ? 0.7f : 1.0f)));
+        this.struck.clear();
+        this.blocked = 0;
+        this.play(attack.clip());
+        LivingEntity target = this.getTarget();
+        this.heading = target == null ? this.forward() : this.toward(target.position());
+        attack.begin().run(this, level, 0);
+    }
+
+    /** Beginnt eine Attacke nach ihrem Namen (für Folgen, Tests und Vorführungen). Gibt es sie nicht: {@code false}. */
+    public boolean start(ServerLevel level, String clip) {
+        for (RulerAttack attack : RulerAttacks.of(this.look())) {
+            if (attack.clip().equals(clip)) {
+                if (this.seated) {
+                    this.seated = false;
+                    this.setNoGravity(false);
+                }
+                this.start(level, attack);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void tickMove(ServerLevel level) {
+        RulerTimes.Move move = this.move;
+        if (move == null) {
+            return;
+        }
+        int t = this.moveTick++;
+        LivingEntity target = this.getTarget();
+        RulerAttack attack = this.attack;
+        if (attack != null) {
+            if (target != null && t < attack.track()) {
+                this.turnTo(target.position(), attack.turn() * (this.isBroken() ? 1.15f : 1.0f));
+            }
+            for (float hit : move.at("hit")) {
+                if (Math.round(hit) - 3 == t) {
+                    this.sound(this.look().swing(), 1.5f, this.look().pitch() * (0.94f + this.random.nextFloat() * 0.12f));
+                }
+            }
+            for (String mark : attack.marks()) {
+                float[] at = move.at(mark);
+                RulerAttack.Effect effect = attack.effect(mark);
+                for (int i = 0; i < at.length; i++) {
+                    if (Math.round(at[i]) == t && effect != null) {
+                        effect.run(this, level, i);
+                        if (this.move != move) {
+                            return;
+                        }
+                    }
+                }
+            }
+            attack.each().run(this, level, t);
+            if (this.move != move) {
+                return;
+            }
+            if (target != null && target.isAlive()) {
+                for (RulerAttack.Follow follow : attack.follows()) {
+                    if (t == follow.at() && this.random.nextFloat() < follow.chance() && this.flat(target) < 6.0 && this.start(level, follow.clip())) {
+                        return;
+                    }
+                }
+            }
+        } else if (this.special(level, move, t)) {
+            return;
+        }
+        if (move.loop()) {
+            return;
+        }
+        if (this.leapTicks == 0) {
+            float step = move.step(t) * this.look().scale();
+            Vec3 v = this.getDeltaMovement();
+            if (Math.abs(step) > 1.0e-4f) {
+                Vec3 f = this.forward();
+                this.setDeltaMovement(f.x * step, v.y, f.z * step);
+            } else {
+                this.setDeltaMovement(v.x * 0.6, v.y, v.z * 0.6);
+            }
+        }
+        if (t + 1 >= move.length()) {
+            this.pause = attack == null ? 4 : Math.round(attack.pause() * (this.isBroken() ? 0.55f : 1.0f)) + this.random.nextInt(5);
+            this.rest();
+        }
+    }
+
+    /** Bewegungen, die keine Attacken sind: Rüstungsbruch, Taumeln, Abwehr. Gibt {@code true} zurück, wenn schon alles getan ist. */
+    private boolean special(ServerLevel level, RulerTimes.Move move, int t) {
+        if (move.name().equals("bruch")) {
+            float[] at = move.at("break");
+            if (at.length > 0 && Math.round(at[0]) == t) {
+                this.entityData.set(DATA_PHASE, (byte) 2);
+                this.rank();
+                RulerAttacks.shattered(this, level);
+            }
+        }
+        return false;
+    }
+
+    /** Die Rüstung bricht: die zweite Phase beginnt. */
+    public void shatter() {
+        this.navigation.stop();
+        this.attack = null;
+        this.poise = -1.0f;
+        this.play("bruch");
+        this.sound(ModSounds.ROBBER_KNIGHT_HURT.get(), 2.0f, 0.8f * this.look().pitch());
+    }
+
+    /** Für Tests und Vorführungen: gleich die zweite Phase (ohne den Bruch). */
+    public void forcePhase(int phase) {
+        this.entityData.set(DATA_PHASE, (byte) Mth.clamp(phase, 1, 2));
+        this.rank();
+    }
+
+    /** Für Vorführungen: spielt eine Bewegung, die keine Attacke ist. */
+    public void perform(String clip) {
+        this.attack = null;
+        this.seated = false;
+        this.setNoGravity(false);
+        this.play(clip);
+    }
+
+    /** Er taumelt: eine Weile offen, jeder Treffer zählt mehr. */
+    public void stagger() {
+        this.navigation.stop();
+        this.attack = null;
+        this.leapTicks = 0;
+        this.setNoGravity(false);
+        this.poise = -1.0f;
+        this.play("taumelt");
+        this.sound(ModSounds.ROBBER_KNIGHT_HURT.get(), 1.8f, 0.9f * this.look().pitch());
+        if (this.level() instanceof ServerLevel level) {
+            level.sendParticles(ParticleTypes.CRIT, this.getX(), this.getY(0.7), this.getZ(), 24, 0.5, 0.6, 0.5, 0.3);
+        }
+    }
+
+    public boolean isStaggered() {
+        return this.plays("taumelt");
+    }
+
+    /** Seine Attacke wird abgebrochen (abgelenkt), er fängt sich. */
+    public void interrupt(int pause) {
+        this.pause = pause;
+        this.rest();
+    }
+
+    // =====================================================================================
+    // Schritte
+    // =====================================================================================
+
+    /** Heran, wenn er zu weit weg ist; sonst umkreist er den Gegner in dem Abstand, den seine Waffe braucht. */
+    private void footwork(LivingEntity target, double distance) {
+        RulerLook look = this.look();
+        double want = look.distance();
+        if (distance > want + 0.9 || !this.hasLineOfSight(target)) {
+            boolean run = distance > (this.isBroken() ? 4.5 : 6.5);
+            double speed = this.speed(run ? look.run() : look.walk());
+            if (--this.repath <= 0 || this.navigation.isDone()) {
+                this.repath = 6;
+                this.navigation.moveTo(target, speed);
+            } else {
+                this.navigation.setSpeedModifier(speed);
+            }
+            return;
+        }
+        this.navigation.stop();
+        if (--this.strafeTicks <= 0) {
+            this.strafeTicks = 25 + this.random.nextInt(45);
+            this.strafe = this.random.nextBoolean() ? 1 : -1;
+        }
+        float ahead = distance > want + 0.3 ? 0.45f : distance < want - 0.7 ? -0.5f : 0.0f;
+        this.getMoveControl().strafe(ahead, this.strafe * 0.5f);
+        this.turnTo(target.position(), look.turn());
+    }
+
+    /** Der Faktor für die Wegfindung, mit dem er so schnell geht (Blöcke je Tick). */
+    public double speed(double blocksPerTick) {
+        double base = Math.max(0.05, this.getAttributeValue(Attributes.MOVEMENT_SPEED));
+        return Math.sqrt(blocksPerTick * (this.isBroken() ? 1.12 : 1.0) / 2.16) / base;
+    }
+
+    /** Er dreht sich höchstens {@code max} Grad zu dieser Stelle. */
+    public void turnTo(Vec3 to, float max) {
+        double dx = to.x - this.getX();
+        double dz = to.z - this.getZ();
+        if (dx * dx + dz * dz < 1.0e-4) {
+            return;
+        }
+        float want = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0f;
+        float yaw = Mth.approachDegrees(this.getYRot(), want, max);
+        this.setYRot(yaw);
+        this.setYBodyRot(yaw);
+        this.setYHeadRot(yaw);
+    }
+
+    public Vec3 forward() {
+        float yaw = this.getYRot() * Mth.DEG_TO_RAD;
+        return new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
+    }
+
+    public Vec3 toward(Vec3 to) {
+        Vec3 dir = to.subtract(this.position()).multiply(1.0, 0.0, 1.0);
+        return dir.lengthSqr() < 1.0e-4 ? this.forward() : dir.normalize();
+    }
+
+    /** Waagrechter Abstand (Mitte zu Mitte). */
+    public double flat(Entity other) {
+        double dx = other.getX() - this.getX();
+        double dz = other.getZ() - this.getZ();
+        return Math.sqrt(dx * dx + dz * dz);
+    }
+
+    /** Winkel zwischen seinem Blick und dem Wesen (0 bis 180 Grad). */
+    public float angleTo(Entity other) {
+        Vec3 f = this.forward();
+        Vec3 d = this.toward(other.position());
+        return (float) Math.toDegrees(Math.acos(Mth.clamp(f.x * d.x + f.z * d.z, -1.0, 1.0)));
+    }
+
+    /** Ein Satz in Richtung {@code dir} (Blöcke in diesem Tick). */
+    public void slide(Vec3 dir, double speed) {
+        this.setDeltaMovement(dir.x * speed, this.getDeltaMovement().y, dir.z * speed);
+    }
+
+    /** Ein Sprung im Bogen zu {@code to}, der so viele Ticks dauert. */
+    public void leap(Vec3 to, int ticks, double height) {
+        this.leapFrom = this.position();
+        this.leapTo = to;
+        this.leapTicks = ticks;
+        this.leapTick = 0;
+        this.leapHeight = height;
+        this.setNoGravity(true);
+    }
+
+    private void tickLeap() {
+        if (this.leapTicks <= 0) {
+            return;
+        }
+        this.leapTick++;
+        double u = this.leapTick / (double) this.leapTicks;
+        Vec3 p = this.leapFrom.lerp(this.leapTo, u).add(0.0, 4.0 * this.leapHeight * u * (1.0 - u), 0.0);
+        this.setDeltaMovement(p.subtract(this.position()));
+        if (this.leapTick >= this.leapTicks) {
+            this.leapTicks = 0;
+            this.setNoGravity(false);
+        }
+    }
+
+    /** Der Boden unter (oder knapp über) dieser Stelle. */
+    public Vec3 ground(Vec3 at) {
+        BlockPos.MutableBlockPos pos = BlockPos.containing(at.x, at.y + 1.5, at.z).mutable();
+        for (int i = 0; i < 8; i++) {
+            BlockState below = this.level().getBlockState(pos.below());
+            if (!below.getCollisionShape(this.level(), pos.below()).isEmpty() && this.level().getBlockState(pos).getCollisionShape(this.level(), pos).isEmpty()) {
+                double top = below.getCollisionShape(this.level(), pos.below()).max(Direction.Axis.Y);
+                return new Vec3(at.x, pos.getY() - 1 + top, at.z);
+            }
+            pos.move(Direction.DOWN);
+        }
+        return at;
+    }
+
+    @Override
+    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
+        return false;
+    }
+
+    // =====================================================================================
+    // Treffen
+    // =====================================================================================
+
+    /** Wen er trifft: seine Feinde – keine eigenen Leute, keine Unbeteiligten. */
+    public boolean canStrike(LivingEntity entity) {
+        if (entity == this || !entity.isAlive() || entity instanceof ArmorStand || entity instanceof RealmEnvoyEntity
+                || entity.distanceToSqr(this.getX(), entity.getY(), this.getZ()) > this.confine * this.confine) {
+            return false;
+        }
+        if (entity instanceof RealmWarriorEntity warrior) {
+            return warrior.realm() != this.realm();
+        }
+        if (entity instanceof Player player) {
+            return !player.isCreative() && !player.isSpectator()
+                    && (player == this.getTarget() || !(player instanceof ServerPlayer server) || this.isIntruder(server) || this.raid() != null);
+        }
+        if (entity == this.getTarget() || entity instanceof SoldierEntity || entity instanceof Enemy) {
+            return true;
+        }
+        return entity instanceof Mob mob && mob.getTarget() == this || entity instanceof OwnableEntity owned && owned.getOwnerReference() != null;
+    }
+
+    /** Für Tests: Seine Attacken treffen nur, wer so nah bei ihm ist – sonst träfen sie die Nachbartests. */
+    public void confine(double radius) {
+        this.confine = radius;
+    }
+
+    /** Wie weit die Klinge beim {@code index}-ten Treffer der laufenden Bewegung reicht (Blöcke). */
+    public double reach(int index) {
+        float[] reach = this.move == null ? new float[0] : this.move.at("reach");
+        double blade = reach.length == 0 ? 2.0 : reach[Math.min(index, reach.length - 1)];
+        return blade * this.look().scale() + 0.45;
+    }
+
+    /** Ein Hieb: trifft alles in Reichweite der Klinge, das höchstens {@code half} Grad seitlich steht. Gibt die Getroffenen zurück. */
+    public List<LivingEntity> sweep(ServerLevel level, int index, float half, float damage, double knock, double lift) {
+        return this.sweep(level, this.reach(index), half, damage, knock, lift);
+    }
+
+    public List<LivingEntity> sweep(ServerLevel level, double reach, float half, float damage, double knock, double lift) {
+        List<LivingEntity> out = new ArrayList<>();
+        for (LivingEntity victim : this.around(level, reach)) {
+            if (this.flat(victim) - victim.getBbWidth() * 0.5 > 0.9 && this.angleTo(victim) > half) {
+                continue;
+            }
+            Vec3 away = this.toward(victim.position());
+            if (this.strike(level, victim, damage, away, knock, lift)) {
+                out.add(victim);
+            }
+            if (this.move == null || this.attack == null) {
+                break;                                                             // abgelenkt: der Hieb ist vorbei
+            }
+        }
+        return out;
+    }
+
+    /** Alle Feinde höchstens so weit um ihn, die er sehen kann. */
+    public List<LivingEntity> around(ServerLevel level, double reach) {
+        List<LivingEntity> out = new ArrayList<>();
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(reach + 1.0, 1.6, reach + 1.0), this::canStrike)) {
+            if (this.flat(victim) - victim.getBbWidth() * 0.5 <= reach && this.hasLineOfSight(victim)) {
+                out.add(victim);
+            }
+        }
+        return out;
+    }
+
+    /** Feinde um eine Stelle am Boden. */
+    public List<LivingEntity> near(ServerLevel level, Vec3 at, double radius, double height) {
+        return level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius + 1.0, height, radius + 1.0), e -> {
+            double dx = e.getX() - at.x;
+            double dz = e.getZ() - at.z;
+            return this.canStrike(e) && Math.sqrt(dx * dx + dz * dz) - e.getBbWidth() * 0.5 <= radius;
+        });
+    }
+
+    /** Hat dieser Hieb das Wesen schon getroffen? (Merkt es sich; {@link #fresh()} vergisst alle.) */
+    public boolean once(LivingEntity victim) {
+        return this.struck.add(victim.getUUID());
+    }
+
+    public void fresh() {
+        this.struck.clear();
+    }
+
+    /**
+     * Trifft ein Wesen. Ein Schild fängt den Hieb wie immer ab – wuchtige Hiebe schlagen ihn beiseite, und wer ihn erst im letzten
+     * Augenblick hebt, lenkt den Hieb ab und bringt den Herrscher ins Wanken.
+     */
+    public boolean strike(ServerLevel level, LivingEntity victim, float damage, Vec3 away, double knock, double lift) {
+        boolean heavy = this.attack != null && this.attack.isHeavy();
+        float amount = damage * RulerLook.might(this.realm().kind()) * Reign.sabotage(level, this.realm());
+        if (victim instanceof Player player && player.isBlocking() && this.facedBy(player)) {
+            if (player.getTicksUsingItem() <= PARRY_WINDOW) {
+                this.parried(level, player);
+                return false;
+            }
+            this.poise -= damage * 0.6f;
+            this.poiseRest = 60;
+            if (heavy) {
+                ItemStack shield = player.getItemBlockingWith();
+                BlocksAttacks blocks = shield == null ? null : shield.get(DataComponents.BLOCKS_ATTACKS);
+                if (blocks != null) {
+                    blocks.disable(level, player, 3.0f, shield);
+                }
+                amount *= 0.45f;
+            }
+        }
+        victim.setInvulnerableTime(0);
+        boolean hurt = victim.hurtServer(level, this.damageSources().mobAttack(this), amount);
+        if (hurt || heavy) {
+            victim.push(away.x * knock, lift, away.z * knock);
+            victim.needsSync = true;
+            level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.6), victim.getZ(), 8, 0.25, 0.35, 0.25, 0.25);
+        }
+        return hurt;
+    }
+
+    /** Steht der Spieler ihm mit erhobenem Schild zugewandt? */
+    private boolean facedBy(Player player) {
+        Vec3 look = player.getViewVector(1.0f).multiply(1.0, 0.0, 1.0);
+        Vec3 to = this.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
+        return look.lengthSqr() > 1.0e-4 && to.lengthSqr() > 1.0e-4 && look.normalize().dot(to.normalize()) > 0.3;
+    }
+
+    /** Der Spieler hat den Hieb im letzten Augenblick abgelenkt. */
+    private void parried(ServerLevel level, Player player) {
+        Vec3 at = this.position().lerp(player.position(), 0.6).add(0.0, 1.3, 0.0);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.2f, 1.4f);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.5f, 1.9f);
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 16, 0.2, 0.3, 0.2, 0.4);
+        this.poise -= this.look().poise() * 0.42f;
+        this.poiseRest = 80;
+        if (this.poise <= 0.0f) {
+            this.stagger();
+        } else {
+            Vec3 back = this.toward(player.position()).scale(-0.35);
+            this.setDeltaMovement(back.x, 0.1, back.z);
+            this.interrupt(16);
+        }
+    }
+
+    // =====================================================================================
+    // Getroffen werden
+    // =====================================================================================
+
+    /** Kommt der Schaden von vorn? Schaden ohne Ursprung (Gift, Feuer …) nie. */
+    private boolean fromFront(DamageSource source, double cos) {
+        Vec3 from = source.getSourcePosition();
+        if (from == null) {
+            return false;
+        }
+        Vec3 to = from.subtract(this.position()).multiply(1.0, 0.0, 1.0);
+        return to.lengthSqr() > 1.0e-4 && to.normalize().dot(this.forward()) > cos;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return super.hurtServer(level, source, amount);
+        }
+        if (this.plays("bruch") || this.plays("erhebt") && this.moveTick < 20 || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.FALL)) {
+            return false;
+        }
+        boolean arrow = source.getDirectEntity() instanceof Projectile;
+        if (this.attack != null && RulerAttacks.deflects(this, level, source, arrow, this.fromFront(source, 0.2))) {
+            return false;
+        }
+        if (this.isStaggered()) {
+            amount *= STAGGER_WEAKNESS;
+        }
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt && !this.isDeadOrDying()) {
+            this.hits = this.tickCount - this.lastHit > 45 ? 1 : this.hits + 1;
+            this.lastHit = this.tickCount;
+            if (arrow) {
+                this.arrows++;
+                this.lastArrow = this.tickCount;
+            }
+            if (source.getEntity() instanceof LivingEntity attacker && this.getTarget() == null && this.canStrike(attacker)) {
+                this.setTarget(attacker);
+            }
+            if (!this.isStaggered() && !this.seated) {
+                this.poise -= Math.min(26.0f, amount) * (arrow ? 0.45f : 0.9f);
+                this.poiseRest = 60;
+                if (this.poise <= 0.0f) {
+                    this.stagger();
+                }
+            }
+        }
+        return hurt;
+    }
+
+    /** So oft wurde er zuletzt rasch hintereinander getroffen. */
+    public int recentHits() {
+        return this.hits;
+    }
+
+    public int guardsCalled() {
+        return this.guardsCalled;
+    }
+
+    public void guardsCalled(int count) {
+        this.guardsCalled = count;
+    }
+
+    // =====================================================================================
+    // Sterben
+    // =====================================================================================
+
+    /** Er sinkt in die Knie und fällt vornüber (die Bewegung „faellt“); dann bleibt nur Staub und seine Beute. */
+    @Override
+    protected void tickDeath() {
+        this.deathTime++;
+        if (!(this.level() instanceof ServerLevel level)) {
+            return;
+        }
+        this.setDeltaMovement(this.getDeltaMovement().multiply(0.6, 1.0, 0.6));
+        if (this.deathTime == 34) {
+            this.sound(ModSounds.ROBBER_KNIGHT_FALL.get(), 2.0f, 0.85f);
+            this.dust(level, this.position().add(this.forward()), 24, 0.7);
+        }
+        if (this.deathTime >= DEATH_TICKS && !this.isRemoved()) {
+            level.sendParticles(ParticleTypes.POOF, this.getX() + this.forward().x, this.getY() + 0.4, this.getZ() + this.forward().z, 30, 0.7, 0.3, 0.7, 0.03);
+            this.bar.removeAllPlayers();
+            this.remove(RemovalReason.KILLED);
+        }
+    }
+
+    // =====================================================================================
+    // Klang, Staub, Beben
+    // =====================================================================================
+
+    public void sound(SoundEvent sound, float volume, float pitch) {
+        this.level().playSound(null, this.getX(), this.getY() + 1.0, this.getZ(), sound, SoundSource.HOSTILE, volume, pitch);
+    }
+
+    /** Staub und Brocken des Bodens an dieser Stelle. */
+    public void dust(ServerLevel level, Vec3 at, int count, double spread) {
+        BlockState ground = level.getBlockState(BlockPos.containing(at.x, at.y - 0.2, at.z));
+        if (ground.isAir()) {
+            ground = Blocks.STONE.defaultBlockState();
+        }
+        ParticleOptions chips = new BlockParticleOption(ParticleTypes.BLOCK, ground);
+        level.sendParticles(chips, at.x, at.y + 0.15, at.z, count, spread, 0.1, spread, 0.15);
+        // Erde, die aufspritzt (in der Farbe des Bodens)
+        level.sendParticles(new BlockParticleOption(ParticleTypes.DUST_PILLAR, ground), at.x, at.y + 0.1, at.z, Math.max(1, count / 3), spread * 0.8, 0.05, spread * 0.8, 0.12);
+    }
+
+    /** Der Boden bebt für alle in der Nähe. */
+    public void quake(ServerLevel level, double range, float strength, int ticks) {
+        for (ServerPlayer player : level.players()) {
+            double d = player.distanceTo(this);
+            if (d < range) {
+                ModNetwork.send(player, new ScreenShakePayload(strength * (float) (1.0 - d / range), ticks));
+            }
+        }
+    }
+
+    // =====================================================================================
+    // Speichern
+    // =====================================================================================
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("RulerPhase", this.phase());
+        output.putInt("GuardsCalled", this.guardsCalled);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.entityData.set(DATA_PHASE, (byte) Mth.clamp(input.getIntOr("RulerPhase", 1), 1, 2));
+        this.guardsCalled = input.getIntOr("GuardsCalled", 0);
+        this.setNoGravity(false);
+        this.rank();
+    }
+}

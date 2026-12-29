@@ -4,6 +4,7 @@ vorn), in der zweiten Phase der Hammer mit beiden Händen – weite Schwünge, d
 """
 from __future__ import annotations
 
+from .common_moves import common
 from .moves import Clip, breathe, gait
 from .rig import Rig
 
@@ -164,41 +165,6 @@ def clips() -> list[Clip]:
     c.hidden("shield", 25, 999)
     out.append(c)
 
-    # ================================================================== Taumeln, Knien, Fallen
-    c = Clip("taumelt", T)
-    c.to(5, T.but(hip=(1.2, 1.8, 2.2), hipr=(-10, 24, 6), belly=(-8, 6, 0), chest=(-14, 14, 6), look=(-14, 16, 8), rh=(-9.4, 6.4, -1.0), rup=(-0.7, -0.6, 0.4), lgrip=-7.0, lhold=0.0, lh=(9.6, 7.0, 1.0), lup=(0.2, 0.6, -0.8),
-                  fr=(-3.8, 6.0, 30, 0, 0), fl=(3.4, 0.6, 10, 0, 0)), "out", go=-9)
-    c.to(8, T.but(hip=(-1.0, 3.6, 1.0), hipr=(18, 0, -5), belly=(10, 0, 0), chest=(16, -4, -4), look=(30, -8, -6), rh=(-6.6, 13.2, -5.0), rup=(-0.15, 0.80, -0.6), redge=(0, -0.6, -0.8), lhold=0.0, lh=(5.6, 12.4, -4.6), lup=(0, 0.4, -0.9),
-                  fr=(-4.2, 4.4, 26, 0, 0), fl=(3.6, -2.2, 10, 0, 0)), go=-5)
-    c.hold(9, c._here().but(hip=(0.8, 3.2, 0.8), look=(24, 4, 4))).to(10, T)
-    out.append(c)
-    kneel = T.but(hip=(0, 8.4, 0.6), hipr=(12, 0, 0), belly=(8, 0, 0), chest=(12, 0, 0), look=(30, 0, 0), rh=(-1.4, 6.8, -9.4), rup=(0, 1, -0.10), redge=(0, -0.1, -1), lgrip=-2.6, lhold=1,
-                  relb=(-1, 0.3, 0.2), lelb=(1, 0.3, 0.2), fr=(-3.2, 7.2, 8, 58, 0), fl=(3.4, -4.6, 6, 0, 0))
-    c = Clip("kniet_nieder", T)
-    c.to(12, T.but(hip=(0, 3.0, 0.6), hipr=(12, 0, 0), chest=(14, 0, 0), look=(26, 0, 0), rh=(-2.4, 5.0, -9.0), rup=(0, 0.98, -0.2), redge=(0, -0.2, -1), lgrip=-3.0, fr=(-3.6, 5.4, 16, 30, 0), fl=(3.4, -4.4, 6, 0, 0)))
-    c.to(12, kneel)
-    out.append(c)
-    out.append(breathe("kniet", kneel, 56, amp=1.4, weapon=0.0, weight=0.2))
-    c = Clip("steht_auf", kneel)
-    c.to(14, T.but(hip=(0, 3.0, 0.2), hipr=(10, 0, 0), chest=(8, 0, 0), look=(6, 0, 0), rh=(-2.4, 5.0, -8.6), rup=(0, 0.98, -0.2), redge=(0, -0.2, -1), lgrip=-3.0, fr=(-3.4, 3.4, 16, 20, 0), fl=(3.4, -4.0, 6, 0, 0)))
-    c.to(14, T)
-    out.append(c)
-    c = Clip("faellt", T)
-    c.to(7, T.but(hip=(0.6, 1.6, 2.4), hipr=(-10, 10, 4), belly=(-8, 0, 0), chest=(-16, 6, 4), look=(-24, 8, 4), rh=(-8.6, 9.8, -2.0), rup=(-0.5, 0.55, -0.66), lhold=0, lh=(8.4, 9.0, -1.0), lup=(0, 0.4, -0.9), fr=(-3.8, 4.8, 28, 0, 0)), "out", go=-5)
-    c.to(9, kneel.but(hip=(0, 8.8, 1.0), chest=(16, 0, 0), look=(38, 0, 0), rh=(-7.4, 16.2, -5.0), rup=(-0.25, 0.42, -0.9), redge=(0, -0.9, -0.4), lhold=0, lh=(6.6, 15.4, -4.0), lup=(0, 0.6, -0.8), fl=(3.4, 6.0, 8, 58, 0)), "io")
-    c.hold(8)
-    c.to(9, Rig(hip=(0, 11.4, -8.0), hipr=(82, 0, 4), belly=(4, 0, 0), chest=(4, 0, 0), look=(84, 16, 0), rh=(-9.6, 21.2, -17.0), rup=(-0.45, 0.06, -0.9), redge=(0, -1, 0), lh=(8.6, 22.0, -18.0), lup=(0.3, 0, -0.95),
-                fr=(-3.2, 6.6, 10, 78, 0), fl=(3.4, 6.2, 12, 78, 0)), "in")
-    c.shake(6, 0.8).hold(10)
-    out.append(c)
-
-    # ================================================================== auf dem Thron
-    sit = S.but(hip=(0, 5.4, 0.8), hipr=(-4, 0, 0), belly=(0, 0, 0), chest=(2, 4, 0), look=(4, -6, 0), rh=(-7.6, 7.4, -5.6), rup=(0.0, 0.99, -0.12), redge=(0, -0.12, -0.99), relb=(-1, 0.4, 0.4),
-                lh=(9.6, 11.4, -4.0), ledge=(0.72, 0, -0.7), lup=(0, -1, 0), fr=(-3.8, -6.4, 14, 0, 0), fl=(3.6, -5.2, 12, 0, 0))
-    out.append(breathe("sitzt", sit, 80, bar=True, amp=1.2, weapon=0.0, weight=0.2))
-    c = Clip("erhebt", sit, True)
-    c.to(12, sit.but(hip=(0, 4.8, -2.4), hipr=(26, 0, 0), belly=(8, 0, 0), chest=(10, 0, 0), look=(4, 0, 0), rh=(-7.0, 8.0, -7.6)))
-    c.to(12, S.but(hip=(0, 0.4, -1.0), hipr=(2, 4, 0), chest=(-4, 4, 0), rh=(-7.4, 5.4, -7.6), rup=(0.0, 0.99, -0.10), redge=(0, -0.1, -1), fr=(-3.6, 0.6, 20, 0, 0), fl=(3.4, -3.2, 8, 0, 0)))
-    c.to(12, S)
-    out.append(c)
+    out += common(S, T, dict(rh=(-1.4, 6.8, -9.4), rup=(0, 1, -0.10), redge=(0, -0.1, -1), lgrip=-2.6, lhold=1),
+                  dict(rh=(-7.6, 7.4, -5.6), rup=(0.0, 0.99, -0.12), redge=(0, -0.12, -0.99), lh=(9.6, 11.4, -4.0), ledge=(0.72, 0, -0.7), lup=(0, -1, 0)), bar=True, grace=1.1)
     return out

@@ -20,6 +20,8 @@ public final class RulerAnimator {
     private static final int TRAIL = 26;
     /** So lange (Ticks) leuchtet die Spur nach. */
     static final float TRAIL_TICKS = 4.5f;
+    /** Abstand der Stellen, wenn zwischen zwei Bildern nachgerechnet wird. */
+    private static final float TRAIL_STEP = 0.4f;
     private static final float FADE = 4.0f;
     private static final float GRAVITY = 16.0f * 14.0f;
     /** Der Boden des Modells (Minecraft setzt es um diese Höhe versetzt). */
@@ -42,6 +44,7 @@ public final class RulerAnimator {
     private double lastX;
     private double lastY;
     private double lastZ;
+    private float lastYaw;
     private float headYaw;
     private float headPitch;
     // Lage der Knochen (im Modell)
@@ -134,10 +137,12 @@ public final class RulerAnimator {
         if (!fresh && dt <= 1.0e-4f) {
             return this.pose;
         }
+        double[] was = {this.lastX, this.lastY, this.lastZ, this.lastYaw};
         this.time = in.time;
         this.lastX = in.x;
         this.lastY = in.y;
         this.lastZ = in.z;
+        this.lastYaw = in.bodyYaw;
         if (fresh) {
             dt = 0.0f;
             this.fade = 0.0f;
@@ -156,6 +161,9 @@ public final class RulerAnimator {
         }
         if (clip != null) {
             float[] act = this.actBuffer();
+            if (!fresh && dt > TRAIL_STEP * 1.5f && this.motion.trails.length > 0) {
+                this.between(in, clip, act, dt, was);
+            }
             clip.sample(in.moveTime, act);
             // Deckung im Gehen: oben die Deckung, unten der Gang
             float legs = guards(clip.name) ? Mth.clamp(this.moving * 1.4f, 0.0f, 1.0f) : 0.0f;
@@ -445,6 +453,43 @@ public final class RulerAnimator {
     // Leuchtspuren
     // =====================================================================================
 
+    /**
+     * Zeichnet der Rechner langsam, liegen zwischen zwei Bildern ganze Bögen der Klinge: Für die Spur werden die Haltungen dazwischen
+     * nachgerechnet (mit dem Ort, an dem er da stand).
+     */
+    private void between(Input in, RulerMotion.Clip clip, float[] act, float dt, double[] was) {
+        double x = in.x;
+        double y = in.y;
+        double z = in.z;
+        float yaw = in.bodyYaw;
+        float time = in.time;
+        float from = Math.max(0.0f, dt - TRAIL_TICKS);
+        for (float s = from + TRAIL_STEP; s < dt - TRAIL_STEP * 0.5f; s += TRAIL_STEP) {
+            float moveTime = in.moveTime - (dt - s);
+            if (moveTime < 0.0f) {
+                continue;
+            }
+            float k = s / dt;
+            clip.sample(moveTime, act);
+            if (this.fade > 0.0f) {
+                float f = Mth.clamp(this.fade - s / FADE, 0.0f, 1.0f);
+                this.motion.mix(act, this.frozen, f * f * (3.0f - 2.0f * f));
+            }
+            this.forward(act);
+            in.x = Mth.lerp(k, was[0], x);
+            in.y = Mth.lerp(k, was[1], y);
+            in.z = Mth.lerp(k, was[2], z);
+            in.bodyYaw = Mth.rotLerp(k, (float) was[3], yaw);
+            in.time = time - (dt - s);
+            this.trails(in, false);
+        }
+        in.x = x;
+        in.y = y;
+        in.z = z;
+        in.bodyYaw = yaw;
+        in.time = time;
+    }
+
     private void trails(Input in, boolean fresh) {
         Quaternionf stand = stand(in);
         for (int t = 0; t < this.motion.trails.length; t++) {
@@ -457,9 +502,13 @@ public final class RulerAnimator {
             Vector3f p = this.place[trail.bone()];
             Vector3d a = toSpace(in, stand, q.transform(new Vector3f(trail.ax(), trail.ay(), trail.az())).add(p));
             Vector3d b = toSpace(in, stand, q.transform(new Vector3f(trail.bx(), trail.by(), trail.bz())).add(p));
-            int head = (this.trailHead[t] + 1) % TRAIL;
-            this.trailHead[t] = head;
-            this.trailCount[t] = Math.min(TRAIL, this.trailCount[t] + 1);
+            // die jüngste Stelle ist immer die von jetzt; dahinter genügt alle fünftel Ticks eine (sonst reicht der Ring bei vielen Bildern nicht)
+            int head = this.trailHead[t];
+            if (this.trailCount[t] < 2 || in.time - this.trailTime[t][Math.floorMod(head - 1, TRAIL)] >= 0.2f) {
+                head = (head + 1) % TRAIL;
+                this.trailHead[t] = head;
+                this.trailCount[t] = Math.min(TRAIL, this.trailCount[t] + 1);
+            }
             double[] ring = this.trail[t];
             ring[head * 6] = a.x;
             ring[head * 6 + 1] = a.y;
