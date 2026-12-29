@@ -518,6 +518,7 @@ def troops(ctx) -> None:
         envoy["minecraft:entity"]["components"].pop(name, None)
     ctx.write("bp", "entities/realm_envoy.json", envoy)
     beasts(ctx, table, base)
+    eggs(ctx, table)
     for role, own in table.items():
         if "health" not in own or own["moves"] == "tier":
             continue
@@ -533,6 +534,19 @@ def troops(ctx) -> None:
         entity["events"] = {**entity.get("events", {}), **FLOATS["events"]}
         ctx.write("bp", f"entities/{name}.json", data)
         ctx.text_from(f"entity.kingdomsatwar:{name}.name", f"entity.kingdomsatwar.{name}")
+
+
+def eggs(ctx, table) -> None:
+    """Ein Ei für jede Truppe im Kreativ-Inventar, mit dem Bild aus der Java-Mod (die alten von vor 2.0 standen in keinem Menü)."""
+    for role in [*(r for r, own in table.items() if "health" in own), "lord"]:
+        name = f"realm_{role}_spawn_egg"
+        if not ctx.source(f"assets/kingdomsatwar/textures/item/{name}.png"):
+            continue
+        ctx.text_from(f"item.kingdomsatwar:{name}", f"item.kingdomsatwar.{name}")
+        ctx.rewrite("bp", f"items/{name}.json", {"format_version": "1.26.70", "minecraft:item": {
+            "description": {"identifier": f"kingdomsatwar:{name}", "menu_category": {"category": "nature", "group": "minecraft:itemGroup.name.mobEgg"}},
+            "components": {"minecraft:display_name": {"value": f"item.kingdomsatwar:{name}"}, "minecraft:icon": {"textures": {"default": ctx.item_texture(name, ctx.copy_texture(f"item/{name}", f"item/{name}"))}},
+                           "minecraft:entity_placer": {"entity": f"kingdomsatwar:realm_{role}"}}}})
 
 
 def beasts(ctx, table, base) -> None:

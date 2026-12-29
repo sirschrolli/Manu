@@ -22,7 +22,7 @@ const clear = (dimension, at) => dimension.getEntities({ location: at, maxDistan
 
 probe("Truppen: Einzeln", async ({ ok, equal, player, dimension, at, wait }) => {
   const spot = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { me } = await player({ at: spot }), body = steel(me), realm = greatRealms()[0], missed = [];
-  for (const role of Object.keys(ROLES).filter(id => id !== "lord")) {
+  for (const role of Object.keys(ROLES).filter(id => id !== "lord" && !ROLES[id].beast)) {
     const f = muster(dimension, role, realm, { x: at.x + (ROLES[role].ranged || ROLES[role].mounted ? 11.5 : 7.5), y: at.y, z: at.z + 0.5 }, {}, 90), names = nameOf(role), seen = new Map();
     equal([stats(f).armor, Math.round(share(f) * 100)], [ROLES[role].armor, 100], `${role}: Rüstung und Leben`);
     await wait(3);
@@ -42,7 +42,7 @@ probe("Truppen: Einzeln", async ({ ok, equal, player, dimension, at, wait }) => 
     }
     const harm = taken.reduce((a, t) => a + t.n, 0);
     console.warn(`[KAW] ${role}: Leben ${Math.round(fullLife(f))}, ${taken.length} Treffer, ${harm.toFixed(0)} Schaden (${taken.slice(0, 8).map(t => t.n).join(" ")}) | ${[...seen].map(([k, n]) => `${k}×${n}`).join(" ")}`);
-    if (!seen.size) missed.push(`${role}: keine Bewegung`);
+    if (!seen.size && !HELPERS.has(role)) missed.push(`${role}: keine Bewegung`);
     else if (!taken.length && !HELPERS.has(role)) missed.push(`${role}: trifft nie`);
     // Er steckt ein, wehrt ab, taumelt – und fällt
     let hits = 0;

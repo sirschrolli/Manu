@@ -7,7 +7,7 @@ import { emit } from "../../core/bus.js";
 import { gameTime } from "../../core/clock.js";
 import { everyone } from "../../core/everyone.js";
 import { sound, soundTo } from "../../core/fx.js";
-import { join, tell, title } from "../../core/text.js";
+import { join, t, tell, title } from "../../core/text.js";
 import { every, job } from "../../core/time.js";
 import { ground } from "../../story/ambush.js";
 import { spoken } from "../../events/words.js";
@@ -20,7 +20,7 @@ import { declareWar } from "../realm/diplomacy.js";
 import { lessonOf } from "../realm/lessons.js";
 import { troop } from "../realm/muster.js";
 import { barColor, realmOf, realmsAround, ruler, seatOf } from "../realm/realms.js";
-import { atWar, isConquered, isLordless, losses, pactIf } from "../realm/state.js";
+import { atWar, isConquered, isLordless, losses, makeEnemy, pactIf } from "../realm/state.js";
 import { BOUNTY, COUNCIL, KING, threatOf } from "../realm/threat.js";
 import { chores, falls, keep, muster, swaps, vanish } from "../realm/warriors.js";
 import { burnt, pitch as erect, resume, strike } from "./camp.js";
@@ -457,6 +457,34 @@ every(20, () => {
 every(200, () => void (rules().raids !== false && hunt()), "Kopfgeldjäger");
 
 // ------------------------------------------------------------------------------------------------ Für den Spielleiter und Proben
+const NOTE = (key, ...args) => t(`command.kingdomsatwar.${key}`, ...args), GREAT = ["eisenmark", "rabenstein", "dornfels", "silberau"], MEN = 160;
+/** Beginnt einen Krieg gegen die Siedlung des Spielers, gleich in dieser Stufe (Java: /kaw krieg rat | lager | angriff). Gibt zurück, was dabei herauskam. */
+export function start(player, stage) {
+  const town = ownTownOf(player.id);
+  if (!town?.up || town.dim !== OVER) return NOTE("raid.no_town");
+  if (against(town.id)) return NOTE("war.running");
+  // wer mitmacht: die verfeindeten Reiche, dazu so viele der vier großen, dass es drei sind (sie erklären den Krieg)
+  const allies = hostileTo(player.id).slice(0, 3).map(realm => realm.id);
+  for (const id of GREAT) if (allies.length < 3 && !allies.includes(id) && !isConquered(id) && !isLordless(id) && realmOf(id)) makeEnemy(id, player.id), allies.push(id);
+  if (!allies.length) return NOTE("raid.conquered");
+  if (stage === "council") call(player, town, Math.max(COUNCIL + 40, threatOf(player, town)));
+  else force(player.id, town, allies, stage, MEN);
+  return NOTE(`war.${stage}`);
+}
+/** Der Krieg gegen die eigene Siedlung kommt sofort in die nächste Stufe. */
+export function next(player) {
+  const town = ownTownOf(player.id), war = town && against(town.id);
+  if (!war) return NOTE(town ? "war.none" : "raid.no_town");
+  hurry(war);
+  return NOTE("war.next");
+}
+/** Alle geplanten Kriege sind abgesagt: Die Krieger verschwinden, die Lager werden abgebrochen. */
+export function callOff() {
+  [...wars()].forEach(dismiss);
+  Object.assign(book$(), { quiet: {}, bounty: {}, hunted: {} });
+  save();
+  return NOTE("war.stopped");
+}
 /** Ein Krieg gegen diese Siedlung, gleich in dieser Stufe. */
 export function force(player, town, allies, stage, total) {
   const war = create(player, town, allies);

@@ -23,6 +23,7 @@ import { giveBeast, ownTownOf } from "./links.js";
 import { castlePlace, relieve } from "./realm/castle.js";
 import { agree, standing } from "./realm/diplomacy.js";
 import { standingName } from "./realm/map.js";
+import { callOff, next, start } from "./plans/wars.js";
 import { band, march } from "./realm/raids.js";
 import { colored, fullName, greatRealms, realmAt, realmsAround, seatOf } from "./realm/realms.js";
 import { conquer, makeEnemy, makePeace, reset } from "./realm/state.js";
@@ -88,6 +89,18 @@ export function callArmy(player, realm) {
 }
 const army = player => list(player, { title: A("army"), body: A("army.body"), entries: [
   { text: A(rules().raids === false ? "raids.off" : "raids.on"), icon: `${K}steel_buckler_icon`, run: () => (setRaids(rules().raids === false), army(player)) }, ...greatRealms().map(realm => ({ text: fullName(realm), icon: realm.icon, run: () => void callArmy(player, realm) })), back] });
+
+/** Ein geplanter Krieg dreier Reiche gegen die eigene Siedlung (plans/wars.js; in Java: /kaw krieg). */
+const plan = player => {
+  const does = (what, icon) => ({ text: A(`plan.${what}`), icon, run: () => (tell(player, "§6", what === "next" ? next(player) : what === "stop" ? callOff() : start(player, what)), plan(player)) });
+  return list(player, { title: A("plan"), body: A("plan.body"), entries: [
+    does("council", "textures/kaw/gui/arms/eisenmark"), does("camp", "textures/kaw/gui/arms/rabenstein"), does("assault", "textures/kaw/gui/arms/dornfels"), does("next", `${K}command_baton`), does("stop", `${K}steel_buckler_icon`),
+    { text: A("plan.beasts"), icon: "textures/kaw/gui/arms/silberau", run: () => {
+      const realm = greatRealms()[Math.floor(Math.random() * 4)];
+      makeEnemy(realm.id, player.id);
+      ["hound", "hound", "hound", "chariot"].forEach(role => muster(player.dimension, role, realm, around(player, role === "chariot" ? 24 : 14)));
+    } }, back] });
+};
 
 /** Wie das Reich zu diesem Spieler steht – ohne zu verhandeln. */
 export function setStanding(player, realm, state) {
@@ -185,6 +198,7 @@ function openWar(player) {
     entries: [
       { text: A("troops"), icon: `${K}command_baton`, run: () => troops(player) },
       { text: A("army"), icon: "textures/kaw/gui/arms/rabenstein", run: () => army(player) },
+      { text: A("plan"), icon: "textures/kaw/gui/arms/eisenmark", run: () => plan(player) },
       { text: A("castle"), icon: "textures/kaw/gui/arms/eisenmark", run: () => castles(player) },
       { text: A("siege"), icon: `${K}catapult`, run: () => siege(player) },
       { text: A("tourney"), icon: `${K}knight_lance`, run: async () => {

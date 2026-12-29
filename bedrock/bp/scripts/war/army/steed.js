@@ -9,7 +9,7 @@ import { particle, sound } from "../../core/fx.js";
 import { kind } from "../../core/kinds.js";
 import { groundY } from "../../core/ray.js";
 import { mountBelow } from "../../core/riding.js";
-import { soon } from "../../core/time.js";
+import { every, soon } from "../../core/time.js";
 import { fighterOf } from "../fighter.js";
 import { go, halt, pace } from "../march.js";
 import { gap, hands } from "../blows.js";
@@ -176,6 +176,33 @@ onDamage("Schlachtross", 6, hit => {
   const rider = riders(hit.target)[0], side = rider ? sideOf(rider) : sideOf(hit.target);
   if (allied(side, sideOf(hit.attacker))) hit.cancel = true;
 });
+/** Rosse der fremden Reiche (seit 2.0) -> so lange (Ticks) warten sie schon ohne Reiter. Wer sich in den leeren Sattel schwingt, dem gehört das Ross; nach drei Minuten läuft es davon. */
+const FOREIGN = "kaw:foreign", STRAY = 3600, foreign = new Map();
+export function conscript(horse, cloth) {
+  drape(horse, cloth);
+  horse.setDynamicProperty(FOREIGN, true);
+  foreign.set(horse, 0);
+}
+every(60, () => {
+  for (const [horse, alone] of foreign) {
+    if (!horse.isValid) {
+      foreign.delete(horse);                                               // (fort oder nicht geladen: Beim Laden meldet es sich wieder)
+      continue;
+    }
+    const [rider] = riders(horse);
+    if (rider?.typeId === "minecraft:player") {
+      horse.setDynamicProperty(FOREIGN);
+      foreign.delete(horse);
+      giveBeast(horse, rider);
+    } else if (rider || horse.getComponent("minecraft:leashable")?.isLeashed) foreign.set(horse, 0);
+    else if (alone + 60 <= STRAY) foreign.set(horse, alone + 60);
+    else {
+      particle(horse.dimension, "poof", { ...horse.location, y: horse.location.y + 1 }, { count: 20, spread: 0.7, speed: 0.02 });
+      foreign.delete(horse);
+      horse.remove();
+    }
+  }
+}, "Herrenlose Rosse");
 /** Fällt der Reiter, ist sein Ross wieder ein Pferd wie andere: Es grast, lässt sich lenken und gehört seinem Herrn. */
 export function release(horse, lord) {
   if (!horse?.isValid || !alive(horse)) return;
@@ -186,7 +213,7 @@ export function release(horse, lord) {
 }
 world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
   const f = fighterOf(deadEntity);
-  if (f?.mount?.isValid && f.me?.o) release(f.mount, f.me.o);
+  if (f?.mount?.isValid && (f.me?.o || f.w)) release(f.mount, f.me?.o);
   // (ein gefallenes Ross steht nicht irgendwo und wartet: Ein neues gibt es am Feldherrentisch)
   const rider = deadEntity && Object.values(roster()).find(me => me.st === deadEntity.id);
   if (rider) delete rider.st, save();
@@ -195,6 +222,7 @@ world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
 on("riderless", ({ horse, lord }) => release(horse, lord));
 // Es war in entladenem Land: Hat sein Reiter längst ein anderes, ist es fort; gibt es ihn nicht mehr (entlassen, gefallen), ist es wieder ein Pferd wie andere
 kind(HORSE, { load(horse) {
+  if (horse.getDynamicProperty(FOREIGN)) foreign.set(horse, 0);
   const lord = horse.getDynamicProperty(RIDER) && horse.getDynamicProperty("kaw:owner"), men = lord ? Object.values(roster()) : [], late = men.find(me => me.os?.includes(horse.id));
   if (late) {
     late.os = late.os.filter(id => id !== horse.id);

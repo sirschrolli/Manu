@@ -23,7 +23,7 @@ import { ATTACK } from "../../data/war.js";
 import { accompany, finale } from "../../boss/core/music.js";
 import { sees, vantage } from "../blows.js";
 import { bears } from "../army/brain.js";
-import { mount, saddleUp } from "../army/steed.js";
+import { conscript, mount, saddleUp } from "../army/steed.js";
 import { FIGHT, everyFighter, fighterOf, fighters, hunters, isBarred, mend, rethink, setShare, share, wake } from "../fighter.js";
 import { go, halt, pace, place, turn, yawOf } from "../march.js";
 import { foesOf } from "../scene.js";
@@ -103,7 +103,9 @@ export function muster(dimension, role, realm, at, duty = {}, yaw = 0) {
   write(entity, KEY, { r: realm.id, v: Math.floor(Math.random() * ROLES[role].faces), ...duty });
   const f = rethink(entity);
   if (f && ROLES[role].mounted) {
-    const horse = saddleUp(dimension, at, { yaw, face: f.w.v });
+    // (der Lanzenreiter im Stahlharnisch, der Schütze im Kettenharnisch, darüber die Schabracke in den Farben des Reichs)
+    const horse = saddleUp(dimension, at, { yaw, armor: role === "lancer" ? 2 : 1, breed: chance(1 / 3) ? "schimmel" : "friese" });
+    conscript(horse, liveryOf(realm) + 1);
     if (mount(entity, horse)) f.mount = horse;
   }
   return f;

@@ -133,7 +133,7 @@ def hound(scene, designs, infos) -> None:
         b.put(name, bones, weight, **({"animation_length": length} if length else {}))
     b.put("springt", rig.pose(got["springt"], still), "variable.springt")
     b.put("beisst", rig.clip(rig.minus(rig.tracks(got["beisst"], 45), rig.tracks(still, 1)), np.arange(45) * 0.05), "variable.beisst", animation_length=2.2, anim_time_update="variable.seit")
-    b.put("bellt", rig.clip(rig.minus(rig.tracks(got["bellt"], 25), rig.tracks(still, 1)), np.arange(25) * 0.05), f"{tat} == {HOUND['bellt']}", animation_length=1.2, anim_time_update="math.min(variable.seit, 1.2)")
+    b.put("bellt", rig.clip(rig.minus(rig.tracks(got["bellt"], 25), rig.tracks(still, 1)), np.arange(25) * 0.05), f"{tat} == {HOUND['bellt']}", animation_length=1.2, anim_time_update="math.min(variable.seit, 1.19)")
     b.put("liegt", rig.pose(got["liegt"], still), "variable.liegt")
     b.put("doest", rig.pose(got["doest"], got["liegt"]), "variable.doest")
     look = {}
@@ -178,7 +178,7 @@ def chariot(scene, designs, infos) -> None:
                              "position": [0, "-(math.sin(variable.rad * 2) * 0.35 + math.sin(variable.rad * 3.7 + 57) * 0.25) * variable.tempo", 0]}}, "variable.ganz")
     b.put("steigt", b.cycle(wheel(got["steigt"]), wheel(still), 24, 1.2), "variable.ganz * variable.steigt", animation_length=1.2)
     b.put("kurve", rig.pose(wheel(got["links"]), wheel(got["gerade"])), "variable.ganz * variable.dreh")
-    b.put("bricht", rig.clip(rig.minus(rig.tracks(got["bricht"], 17), rig.tracks(got["null"], 1)), np.arange(17) * 0.05), f"{tat} == 2", animation_length=0.8, anim_time_update="math.min(variable.seit, 0.8)")
+    b.put("bricht", rig.clip(rig.minus(rig.tracks(got["bricht"], 17), rig.tracks(got["null"], 1)), np.arange(17) * 0.05), f"{tat} == 2", animation_length=0.8, anim_time_update="math.min(variable.seit, 0.795)")      # (genau am Ende begänne die Schleife von vorn)
     textures = b.pictures(TEAMS, designs, infos)
     b.finish(textures, {"holz": (TEAMS, P("tracht")), "decke": ([f"d{i}" for i in range(len(designs))], P("wappen"))},
              {"visible_bounds_width": 9, "visible_bounds_height": 5, "visible_bounds_offset": [0, 1.5, 0]})

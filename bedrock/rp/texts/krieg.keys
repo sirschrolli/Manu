@@ -67,3 +67,7 @@ jail.kingdomsatwar.*
 pirate.kingdomsatwar.*
 item.kingdomsatwar.wanted_poster.*
 item.kingdomsatwar.captain_ring.*
+# Geplante Kriege der Reiche (war/plans)
+war.kingdomsatwar.*
+command.kingdomsatwar.war.*
+command.kingdomsatwar.raid.*

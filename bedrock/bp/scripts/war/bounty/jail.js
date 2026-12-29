@@ -60,8 +60,10 @@ export function deliver(player, ledger) {
       break;
     }
     const yaw = YAW[dimension.getBlock(bunk)?.permutation.getState("minecraft:cardinal_direction")] ?? 0;
-    if (royal(entity)) royal(entity).lockUp(ledger, bunk, yaw);
-    else lockUp(entity, ledger, bunk, yaw);
+    if (royal(entity)) {
+      royal(entity).lockUp(ledger, bunk, yaw);
+      emit("feat", { player, id: "kingdoms/royal_jail" });
+    } else lockUp(entity, ledger, bunk, yaw);
     n++;
     tell(player, "§6", J("jailed", calledOf(entity)));
   }
